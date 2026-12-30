@@ -4,69 +4,69 @@
 // «terminou», entre as que ela já teve.
 import { html, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
 import { ICONS } from "../../helpers/icons.js";
-import { etiquetaDo } from "../../../../rootfs/app/services/touch-tag.js";
-import { VERBO, fraseDo } from "../../../../rootfs/app/services/device-rules.js";
-import { deNovo, naoVeio } from "../../shared/search.js";
-import { naoDeu } from "../../helpers/util.js";
+import { tagOfThe } from "../../../../rootfs/app/services/touch-tag.js";
+import { VERB, sentenceFrom } from "../../../../rootfs/app/services/device-rules.js";
+import { again, didNotCome } from "../../shared/search.js";
+import { failedMsg } from "../../helpers/util.js";
 
 const icon = (name) =>
   html`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
 
-const maiuscula = (t) => t[0].toUpperCase() + t.slice(1);
+const capitalize = (t) => t[0].toUpperCase() + t.slice(1);
 
-const MODO = {
+const MODE = {
   marca: ["Marcar sozinha", "list-checks", "A rotina aparece feita. Os pontos não vão para ninguém."],
   lembra: ["Lembrar depois", "bell", "A rotina só aparece no dia em que isso acontece, com um aviso no celular de quem faz."],
 };
 
-export const AparelhoMixin = (Base) =>
+export const DeviceMixin = (Base) =>
   class extends Base {
     /** O aparelho de uma rotina da agenda; null sem nenhum. Os aparelhos são os do Home Assistant: sem ele, nada disto aparece. */
-    _aparelhoDo(ev) {
+    _deviceOfThe(ev) {
       if (!window.appsDoSite.casa().aparelhos) return null;
-      return (this._ix().aparelhos || {})[etiquetaDo(ev)] || null;
+      return (this._ix().aparelhos || {})[tagOfThe(ev)] || null;
     }
 
-    _aparelhoDe(f) {
-      return f.mode === "edit" ? this._aparelhoDo(f.raw) : f.aparelho || null;
+    _deviceFrom(f) {
+      return f.mode === "edit" ? this._deviceOfThe(f.raw) : f.aparelho || null;
     }
 
     /** A linha no Opções da rotina. */
-    _renderAparelho(f) {
+    _renderDevice(f) {
       if (!window.appsDoSite.casa().aparelhos) return nothing;
-      const v = this._aparelhoDe(f);
+      const v = this._deviceFrom(f);
       return html`<div class="row" data-aparelho>
-        <div class="grow"><div class="label">Aparelho</div><div class="hint">${v ? fraseDo(v) : "O robô ou a lavadora marca Feito, ou diz a hora de fazer."}</div></div>
-        <button type="button" class="btn outline sm" @click=${() => this._abreAparelho(f)}>${icon(v ? "pencil" : "plug")}<span>${v ? "Mudar" : "Escolher"}</span></button>
+        <div class="grow"><div class="label">Aparelho</div><div class="hint">${v ? sentenceFrom(v) : "O robô ou a lavadora marca Feito, ou diz a hora de fazer."}</div></div>
+        <button type="button" class="btn outline sm" @click=${() => this._openDevice(f)}>${icon(v ? "pencil" : "plug")}<span>${v ? "Mudar" : "Escolher"}</span></button>
       </div>`;
     }
 
-    _abreAparelho(f) {
-      const v = this._aparelhoDe(f);
-      if (this._busca) this._buscaLimpar("aparelho");
+    _openDevice(f) {
+      const v = this._deviceFrom(f);
+      if (this._search) this._searchClear("aparelho");
       this._openSubSheet("aparelho", { modo: v ? v.modo : "marca", id: v ? v.id : "", faz: v ? v.faz : "", aparelho: v ? v.aparelho : "", estados: (v && v.estados) || [], outros: false, tinha: !!v });
-      this._leAparelhos();
+      this._readDevices();
     }
 
     /** outros: os que dizem o estado com palavras que o CronologIA não conhece. */
-    async _leAparelhos(outros = false) {
-      this._aparelhos = null;
-      if (this._form.outros !== outros) this._setForm({ outros });
+    async _readDevices(otherItems = false) {
+      this._homeDevices = null;
+      if (this._form.outros !== otherItems) this._setForm({ outros: otherItems });
       this.requestUpdate();
-      this._aparelhos = await this.api.aparelhosDaCasa(outros).then(
+      this._homeDevices = await this.api.homeDevices(otherItems).then(
         (r) => r.aparelhos,
-        (err) => ({ erro: naoVeio(err, "CronologIA") }),
+        (err) => ({ erro: didNotCome(err, "CronologIA") }),
       );
       const { id } = this._form;
       const o = this._opcaoDoAparelho();
-      if (!outros && id && !o && Array.isArray(this._aparelhos)) return this._leAparelhos(true); // o escolhido é um dos outros
+      if (!otherItems && id && !o && Array.isArray(this._homeDevices)) return this._readDevices(true); // o escolhido é um dos outros
       if (o && o.palavras) this._leEstados(id);
       this.requestUpdate();
     }
 
     _opcaoDoAparelho() {
-      const { id, faz } = this._form;
-      return (Array.isArray(this._aparelhos) ? this._aparelhos : []).flatMap((a) => a.opcoes).find((o) => o.id === id && o.faz === faz) || null;
+      const { id, faz: does } = this._form;
+      return (Array.isArray(this._homeDevices) ? this._homeDevices : []).flatMap((a) => a.opcoes).find((o) => o.id === id && o.faz === does) || null;
     }
 
     async _leEstados(sensor) {
@@ -74,7 +74,7 @@ export const AparelhoMixin = (Base) =>
       this.requestUpdate();
       const r = await this.api.estadosDoAparelho(sensor).then(
         (x) => x.estados,
-        (err) => ({ erro: naoVeio(err, "CronologIA") }),
+        (err) => ({ erro: didNotCome(err, "CronologIA") }),
       );
       if (this._form && this._form.id === sensor) this._estadosApa = r;
       this.requestUpdate();
@@ -89,81 +89,81 @@ export const AparelhoMixin = (Base) =>
     _renderEstados(f) {
       const o = this._opcaoDoAparelho();
       if (!o || !o.palavras) return nothing;
-      const lido = this._estadosApa;
-      const marca = (estado) => this._setForm({ estados: f.estados.includes(estado) ? f.estados.filter((x) => x !== estado) : [...f.estados, estado] });
-      const botao = (on, nome, sub, toque) => html`<button type="button" class="pick ${on ? "on" : ""}" aria-pressed=${on ? "true" : "false"} @click=${toque}><span>${nome}${sub ? html`<small class="pick-sub">${sub}</small>` : nothing}</span></button>`;
-      const lista = Array.isArray(lido) ? [...lido, ...f.estados.filter((x) => !lido.some((y) => y.estado === x)).map((estado) => ({ estado, quer_dizer: "" }))] : [];
+      const readData = this._estadosApa;
+      const brand = (state) => this._setForm({ estados: f.estados.includes(state) ? f.estados.filter((x) => x !== state) : [...f.estados, state] });
+      const button = (on, name, sub, tap) => html`<button type="button" class="pick ${on ? "on" : ""}" aria-pressed=${on ? "true" : "false"} @click=${tap}><span>${name}${sub ? html`<small class="pick-sub">${sub}</small>` : nothing}</span></button>`;
+      const itemList = Array.isArray(readData) ? [...readData, ...f.estados.filter((x) => !readData.some((y) => y.estado === x)).map((state) => ({ estado: state, quer_dizer: "" }))] : [];
       return html`<div class="field" data-obrigatorio="estados"><span class="flabel">Terminou quando o estado é</span>
-        ${lido === null || lido === undefined
+        ${readData === null || readData === undefined
           ? html`<div class="imp-loading" role="status"><span class="spin">${icon("loader-circle")}</span><span>Procurando os estados…</span></div>`
-          : !Array.isArray(lido)
-            ? deNovo(lido.erro, () => this._leEstados(f.id))
+          : !Array.isArray(readData)
+            ? again(readData.erro, () => this._leEstados(f.id))
             : html`<div class="chip-row grid apa-lista" role="group" aria-label="Terminou quando o estado é">
-                ${f.outros ? nothing : botao(!f.estados.length, "Automático", "", () => this._setForm({ estados: [] }))}
-                ${lista.map((x) => botao(f.estados.includes(x.estado), x.estado, x.quer_dizer === "terminou" ? "Já reconhecido" : "", () => marca(x.estado)))}
+                ${f.outros ? nothing : button(!f.estados.length, "Automático", "", () => this._setForm({ estados: [] }))}
+                ${itemList.map((x) => button(f.estados.includes(x.estado), x.estado, x.quer_dizer === "terminou" ? "Já reconhecido" : "", () => brand(x.estado)))}
               </div>
-              <span class="field-hint">${icon("info")}<span>${lista.length ? "São os estados que o aparelho já teve. Dá para marcar mais de um." : "Nenhum estado encontrado. Use o aparelho uma vez e volte aqui."}</span></span>`}
+              <span class="field-hint">${icon("info")}<span>${itemList.length ? "São os estados que o aparelho já teve. Dá para marcar mais de um." : "Nenhum estado encontrado. Use o aparelho uma vez e volte aqui."}</span></span>`}
       </div>`;
     }
 
-    _renderAparelhoSheet() {
+    _renderDeviceSheet() {
       const f = this._form;
-      const lista = this._aparelhos;
-      const linhas = Array.isArray(lista) ? lista.flatMap((a) => a.opcoes.map((o) => ({ ...o, aparelho: [a.nome, o.nome].filter(Boolean).join(" · "), sub: [maiuscula(VERBO[o.faz]), a.onde].filter(Boolean).join(" · ") }))) : [];
-      const vistas = linhas.filter((o) => this._casa("aparelho", o.aparelho, o.sub));
-      return html`${this._sheetHead("Aparelho", () => this._voltarAoPai(), "plug")}
+      const itemList = this._homeDevices;
+      const rows = Array.isArray(itemList) ? itemList.flatMap((a) => a.opcoes.map((o) => ({ ...o, aparelho: [a.nome, o.nome].filter(Boolean).join(" · "), sub: [capitalize(VERB[o.faz]), a.onde].filter(Boolean).join(" · ") }))) : [];
+      const sights = rows.filter((o) => this._matches("aparelho", o.aparelho, o.sub));
+      return html`${this._sheetHead("Aparelho", () => this._backToParent(), "plug")}
         <div class="field"><span class="flabel">O que fazer</span>
           <div class="chip-row grid" role="group" aria-label="O que fazer">
-            ${Object.entries(MODO).map(([k, [nome, ic]]) => html`<button type="button" class="pick ${f.modo === k ? "on" : ""}" aria-pressed=${f.modo === k ? "true" : "false"} @click=${() => this._setForm({ modo: k })}>${icon(ic)}<span>${nome}</span></button>`)}
+            ${Object.entries(MODE).map(([k, [name, ic]]) => html`<button type="button" class="pick ${f.modo === k ? "on" : ""}" aria-pressed=${f.modo === k ? "true" : "false"} @click=${() => this._setForm({ modo: k })}>${icon(ic)}<span>${name}</span></button>`)}
           </div>
-          <span class="field-hint">${icon("info")}<span>${MODO[f.modo][2]}</span></span>
+          <span class="field-hint">${icon("info")}<span>${MODE[f.modo][2]}</span></span>
         </div>
         <div class="field" data-obrigatorio="aparelho"><span class="flabel">Quando</span>
-          ${lista === null
+          ${itemList === null
             ? html`<div class="imp-loading" role="status"><span class="spin">${icon("loader-circle")}</span><span>Procurando os aparelhos…</span></div>`
-            : !Array.isArray(lista)
-              ? deNovo(lista.erro, () => this._leAparelhos())
-              : linhas.length
-                ? html`${linhas.length > 8 ? this._buscaCampo("aparelho", "Procurar aparelho", !vistas.length) : nothing}
+            : !Array.isArray(itemList)
+              ? again(itemList.erro, () => this._readDevices())
+              : rows.length
+                ? html`${rows.length > 8 ? this._searchField("aparelho", "Procurar aparelho", !sights.length) : nothing}
                     <div class="chip-row grid apa-lista" role="group" aria-label="Quando">
-                      ${vistas.map((o) => {
+                      ${sights.map((o) => {
                         const on = f.id === o.id && f.faz === o.faz;
                         return html`<button type="button" class="pick ${on ? "on" : ""}" aria-pressed=${on ? "true" : "false"} @click=${() => this._escolheAparelho(o)}><span>${o.aparelho}<small class="pick-sub">${o.sub}</small></span></button>`;
                       })}
                     </div>`
                 : html`<p class="field-hint">${icon("info")}<span>${f.outros ? "Nenhum outro sensor diz o estado com palavras." : "Nenhum aparelho diz quando termina, abre ou desliga. Ligue o robô, a tomada ou o sensor no Home Assistant e abra de novo."}</span></p>`}
-          ${Array.isArray(lista) ? html`<button type="button" class="btn outline apa-outros" @click=${() => (this._setForm({ id: "", faz: "", aparelho: "", estados: [] }), this._leAparelhos(!f.outros))}>${icon(f.outros ? "chevron-left" : "plus")}<span>${f.outros ? "Voltar aos conhecidos" : "Outro aparelho"}</span></button>` : nothing}
+          ${Array.isArray(itemList) ? html`<button type="button" class="btn outline apa-outros" @click=${() => (this._setForm({ id: "", faz: "", aparelho: "", estados: [] }), this._readDevices(!f.outros))}>${icon(f.outros ? "chevron-left" : "plus")}<span>${f.outros ? "Voltar aos conhecidos" : "Outro aparelho"}</span></button>` : nothing}
         </div>
         ${this._renderEstados(f)}
         <div class="sheet-actions">
-          ${f.tinha ? html`<button type="button" class="btn danger lixeira" @click=${() => this._guardaAparelho(null)} aria-label="Tirar o aparelho">${icon("trash")}</button>` : nothing}
-          <button type="button" class="btn primary" ?disabled=${f.saving} @click=${() => this._saveAparelho()}>${icon("check")}${f.saving ? "Salvando…" : "Salvar"}</button>
+          ${f.tinha ? html`<button type="button" class="btn danger lixeira" @click=${() => this._storesDevice(null)} aria-label="Tirar o aparelho">${icon("trash")}</button>` : nothing}
+          <button type="button" class="btn primary" ?disabled=${f.saving} @click=${() => this._saveDevice()}>${icon("check")}${f.saving ? "Salvando…" : "Salvar"}</button>
         </div>`;
     }
 
-    async _saveAparelho() {
-      const { id, faz, modo, aparelho, estados, outros, saving } = this._form;
+    async _saveDevice() {
+      const { id, faz: does, modo: mode, aparelho: device, estados: states, outros: otherItems, saving } = this._form;
       if (saving) return;
-      if (!id) return this._showToast("Escolha o aparelho"), this._recusar("aparelho");
-      if (outros && !estados.length) return this._showToast("Toque no estado que quer dizer que terminou"), this._recusar("estados");
-      await this._guardaAparelho({ id, faz, modo, aparelho, ...(estados.length ? { estados } : {}) });
+      if (!id) return this._showToast("Escolha o aparelho"), this._refuse("aparelho");
+      if (otherItems && !states.length) return this._showToast("Toque no estado que quer dizer que terminou"), this._refuse("estados");
+      await this._storesDevice({ id, faz: does, modo: mode, aparelho: device, ...(states.length ? { estados: states } : {}) });
     }
 
     /** null tira. */
-    async _guardaAparelho(v) {
-      const pai = this._parentSheet.form;
-      const era = this._aparelhoDe(pai);
-      if (pai.mode === "edit") {
+    async _storesDevice(v) {
+      const parent = this._parentSheet.form;
+      const was = this._deviceFrom(parent);
+      if (parent.mode === "edit") {
         this._setForm({ saving: true });
         try {
-          await this.api.guardarAparelho(pai.origCal, pai.uid, v);
+          await this.api.storeDevice(parent.origCal, parent.uid, v);
         } catch (err) {
           if (this._sheet === "aparelho") this._setForm({ saving: false });
-          return this._showToast(naoDeu("Não consegui guardar o aparelho", err));
+          return this._showToast(failedMsg("Não consegui guardar o aparelho", err));
         }
       }
-      if (this._sheet === "aparelho") this._voltarAoPai(pai.mode === "edit" ? {} : { aparelho: v });
-      const volta = () => this.api.guardarAparelho(pai.origCal, pai.uid, era).catch((err) => this._showToast(naoDeu("Não consegui voltar", err)));
-      this._showToast(v ? "Aparelho ligado à rotina" : "Aparelho tirado da rotina", pai.mode === "edit" ? { label: "Desfazer", run: volta } : undefined);
+      if (this._sheet === "aparelho") this._backToParent(parent.mode === "edit" ? {} : { aparelho: v });
+      const back = () => this.api.storeDevice(parent.origCal, parent.uid, was).catch((err) => this._showToast(failedMsg("Não consegui voltar", err)));
+      this._showToast(v ? "Aparelho ligado à rotina" : "Aparelho tirado da rotina", parent.mode === "edit" ? { label: "Desfazer", run: back } : undefined);
     }
   };

@@ -186,8 +186,8 @@ describe("renderEquipPicker", () => {
     assert.equal(room.rows, 10, "a room without a search, too");
     assert.match(room.t, /Ver mais \(40\)/);
     assert.equal(picker({ items: many.slice(0, 10).map((m) => ({ ...m, roomId: "sala" })), room: "sala", roomName: "Sala" }).t.includes("Ver mais"), false, "10 or fewer: no Ver mais");
-    const sem = text(renderEquipPicker({ lit, icon, items: many, query: "equip", onPick() {}, onQuery() {} }));
-    assert.equal((sem.match(/class="eq-row"/g) || []).length, 50, "without onMore, all of them");
+    const without = text(renderEquipPicker({ lit, icon, items: many, query: "equip", onPick() {}, onQuery() {} }));
+    assert.equal((without.match(/class="eq-row"/g) || []).length, 50, "without onMore, all of them");
   });
 
   it("typing calls onQuery, a row calls onPick with its id", () => {
@@ -244,8 +244,8 @@ describe("equipPickerStyles", () => {
   it("a long name of the chosen one stays inside the width (2.72.2): the column can shrink; 2.177.0: the name goes to the next line, whole", () => {
     assert.match(equipPickerStyles, /\.eq-pick \{ display: grid; grid-template-columns: minmax\(0, 1fr\);/);
     assert.match(equipPickerStyles, /\.eq-sel \{[^}]*min-width: 0;/);
-    const nome = /\.eq-tx b \{([^}]*)\}/.exec(equipPickerStyles)[1];
-    assert.match(nome, /overflow-wrap: break-word;/);
-    assert.doesNotMatch(nome, /ellipsis|nowrap|overflow: hidden/);
+    const name = /\.eq-tx b \{([^}]*)\}/.exec(equipPickerStyles)[1];
+    assert.match(name, /overflow-wrap: break-word;/);
+    assert.doesNotMatch(name, /ellipsis|nowrap|overflow: hidden/);
   });
 });

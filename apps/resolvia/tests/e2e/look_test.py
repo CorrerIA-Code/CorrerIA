@@ -8,7 +8,7 @@ INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
 import asyncio, os, subprocess, time, shutil
 from playwright.async_api import async_playwright
-from database_lib import guardado
+from database_lib import kept
 SP = _os.environ["E2E_TMP"]
 n_ok, failed = 0, []
 def check(c, label):
@@ -25,17 +25,17 @@ async def run(app):
     repo = _os.environ["E2E_" + app.upper()]
     data = f"{SP}/look-{app}"; shutil.rmtree(data, ignore_errors=True); os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share")
     token = "dev" if app == "cronologia" else "test"
-    with open(f"{data}/fake.log", "w") as saida:
-        fake = subprocess.Popen(["node", f"{repo}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media", FAKE_HA_TOKEN=token, FAKE_HA_PORT="8123"), stdout=saida, stderr=subprocess.STDOUT)
+    with open(f"{data}/fake.log", "w") as exit_:
+        fake = subprocess.Popen(["node", f"{repo}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media", FAKE_HA_TOKEN=token, FAKE_HA_PORT="8123"), stdout=exit_, stderr=subprocess.STDOUT)
     time.sleep(0.6)
     aenv = dict(os.environ, TZ="America/Sao_Paulo", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN=token, DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share", PORT="8099")
     aenv["CRONOLOGIA_DEV" if app == "cronologia" else "RESOLVIA_DEV"] = "1"
-    with open(f"{data}/app.log", "w") as saida:
-        srv = subprocess.Popen(["node", f"{repo}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT)
+    with open(f"{data}/app.log", "w") as exit_:
+        srv = subprocess.Popen(["node", f"{repo}/rootfs/app/server.js"], env=aenv, stdout=exit_, stderr=subprocess.STDOUT)
     time.sleep(1.2)
     name = "CronologIA" if app == "cronologia" else "ResolvIA"
     def stored():  # nothing saved yet: no file
-        try: d = guardado(data, app=app)
+        try: d = kept(data, app=app)
         except FileNotFoundError: return {}
         return d.get("app", {}) if app == "cronologia" else d.get("prefs", {}).get("app", {})
     try:

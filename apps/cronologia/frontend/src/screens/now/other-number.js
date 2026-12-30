@@ -2,30 +2,30 @@
 // data-valor, do field-value.js), nunca «Outro».
 import { html, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
 import { ICONS } from "../../helpers/icons.js";
-import { soNumero, addDays, dateShort, fromYmd, ymd } from "../../helpers/util.js";
+import { numberOnly, addDays, dateShort, fromYmd, ymd } from "../../helpers/util.js";
 import { periodLabel } from "../../../../rootfs/app/services/score.js";
 import { datePickField } from "../../components/date-picker.js";
 
 const icon = (name) =>
   html`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
-const sim = (x) => (x ? "true" : "false");
+const yes = (x) => (x ? "true" : "false");
 
 /** As unidades: uma e várias. */
-const TEMPO = {
+const TIME = {
   minutos: ["minuto", "minutos"], horas: ["hora", "horas"], dias: ["dia", "dias"], semanas: ["semana", "semanas"], meses: ["mês", "meses"], anos: ["ano", "anos"],
 };
 /** {n: 10, unit: "dias"} -> «10 dias»; {n: 1, unit: "meses"} -> «1 mês»; sem o número (a pessoa apagou), «… dias». */
-export const quanto = (e) => `${String(e.n) === "" ? "…" : Number(e.n)} ${TEMPO[e.unit][Number(e.n) === 1 ? 0 : 1]}`;
+export const howMuch = (e) => `${String(e.n) === "" ? "…" : Number(e.n)} ${TIME[e.unit][Number(e.n) === 1 ? 0 : 1]}`;
 /** O número escrito vale nessa unidade? max: até quanto vai cada uma ({dias: 365}). */
-export const vale = (e, max, min = 1) => /^\d+$/.test(String(e.n)) && Number(e.n) >= min && Number(e.n) <= Number(max[e.unit] || 0);
+export const isValid = (e, max, min = 1) => /^\d+$/.test(String(e.n)) && Number(e.n) >= min && Number(e.n) <= Number(max[e.unit] || 0);
 /** «De 1 a 365 dias»: o que vale na unidade. */
-export const faixa = (e, max, min = 1) => `De ${min} a ${max[e.unit]} ${TEMPO[e.unit][1]}`;
+export const band = (e, max, min = 1) => `De ${min} a ${max[e.unit]} ${TIME[e.unit][1]}`;
 
 /** O botão Outro. seg: dentro de uma .seg (radiogroup); senão, um .pick da .chip-row. */
-export const outroBotao = ({ on, dito = "", abre, seg = false }) =>
-  seg
-    ? html`<button type="button" class=${on ? "on" : ""} role="radio" aria-checked=${sim(on)} data-valor=${on && dito ? dito : nothing} @click=${abre}>${icon("pencil")}<span>Outro</span></button>`
-    : html`<button type="button" class="pick ${on ? "on" : ""}" aria-pressed=${sim(on)} data-valor=${on && dito ? dito : nothing} @click=${abre}>${icon("pencil")}<span>Outro</span></button>`;
+export const otherButton = ({ on, dito: spoken = "", abre: opens, seg: sec = false }) =>
+  sec
+    ? html`<button type="button" class=${on ? "on" : ""} role="radio" aria-checked=${yes(on)} data-valor=${on && spoken ? spoken : nothing} @click=${opens}>${icon("pencil")}<span>Outro</span></button>`
+    : html`<button type="button" class="pick ${on ? "on" : ""}" aria-pressed=${yes(on)} data-valor=${on && spoken ? spoken : nothing} @click=${opens}>${icon("pencil")}<span>Outro</span></button>`;
 
 /**
  * A linha do Outro: «A cada [10] [dias|semanas|meses]». e: {n, unit} (n como a pessoa escreveu); max: as unidades, na ordem,
@@ -33,74 +33,74 @@ export const outroBotao = ({ on, dito = "", abre, seg = false }) =>
  * antes»); muda(e): o que ela mudou; sai: ao sair do número. Fora da faixa, o número fica com a borda vermelha e a faixa
  * aparece embaixo.
  */
-export function outroLinha({ e, max, min = 1, antes = "", depois = "", rotulo, muda, sai = null }) {
-  const unidades = Object.keys(max);
-  const bom = vale(e, max, min);
+export function otherRow({ e, max, min = 1, antes: before = "", depois: after = "", rotulo: label, muda: change, sai: leaves = null }) {
+  const units = Object.keys(max);
+  const bom = isValid(e, max, min);
   return html`<div class="time-row outro-row" data-do-outro>
-      ${antes ? html`<span class="tl">${antes}</span>` : nothing}
-      <input type="text" inputmode="numeric" maxlength="3" class="num-input" aria-label=${rotulo} aria-invalid=${sim(!bom)} .value=${String(e.n)} @input=${(ev) => muda({ ...e, n: soNumero(ev) })} @change=${() => sai && sai()} />
-      ${unidades.length > 1
-        ? html`<div class="seg compact" role="radiogroup" aria-label="Unidade">${unidades.map((u) => html`<button type="button" class=${e.unit === u ? "on" : ""} role="radio" aria-checked=${sim(e.unit === u)} @click=${() => muda({ ...e, unit: u })}>${icon(u === "minutos" || u === "horas" ? "clock" : "calendar")}<span>${u}</span></button>`)}</div>`
-        : html`<span class="tl">${TEMPO[unidades[0]][Number(e.n) === 1 ? 0 : 1]}${depois ? ` ${depois}` : ""}</span>`}
+      ${before ? html`<span class="tl">${before}</span>` : nothing}
+      <input type="text" inputmode="numeric" maxlength="3" class="num-input" aria-label=${label} aria-invalid=${yes(!bom)} .value=${String(e.n)} @input=${(ev) => change({ ...e, n: numberOnly(ev) })} @change=${() => leaves && leaves()} />
+      ${units.length > 1
+        ? html`<div class="seg compact" role="radiogroup" aria-label="Unidade">${units.map((u) => html`<button type="button" class=${e.unit === u ? "on" : ""} role="radio" aria-checked=${yes(e.unit === u)} @click=${() => change({ ...e, unit: u })}>${icon(u === "minutos" || u === "horas" ? "clock" : "calendar")}<span>${u}</span></button>`)}</div>`
+        : html`<span class="tl">${TIME[units[0]][Number(e.n) === 1 ? 0 : 1]}${after ? ` ${after}` : ""}</span>`}
     </div>
-    ${bom ? nothing : html`<span class="field-hint outro-faixa" role="status">${icon("info")}<span>${faixa(e, max, min)}.</span></span>`}`;
+    ${bom ? nothing : html`<span class="field-hint outro-faixa" role="status">${icon("info")}<span>${band(e, max, min)}.</span></span>`}`;
 }
 
-const ESPERA = 700; // depois da última tecla, o número grava
+const WAITING = 700; // depois da última tecla, o número grava
 
 /**
  * O Outro de uma configuração, que grava na hora. O que a pessoa escreve fica em host._outros[chave] até ela sair da tela
- * (outroSai, no _go) ou escolher uma das prontas (outroFecha); o que vale grava ao trocar a unidade, ao sair do número ou um
+ * (otherExits, no _go) ou escolher uma das prontas (otherCloses); o que vale grava ao trocar a unidade, ao sair do número ou um
  * instante depois da última tecla; o que não vale fica na tela com a faixa embaixo, e nada se grava.
  *   pronta: o guardado é uma das opções prontas; atual: o guardado, em {n, unit}; inicio: com que ele abre, quando o guardado
  *   não dá um número (o Não), e aí já grava; base: o que grava() recebe de volta como estava ao abrir (o placar conta do
  *   começo do período de quando a pessoa abriu, e não do que um número pela metade deu)
  * Devolve {on, botao, linha}.
  */
-export function outroNaHora(host, chave, { seg = false, pronta, atual, inicio = null, max, min = 1, antes = "", depois = "", rotulo, dito = quanto, base = null, grava }) {
-  const meu = (host._outros || {})[chave];
-  const on = !!meu || !pronta;
-  const e = meu ? meu.e : atual;
-  const guarda = (novo) => {
-    const antigo = (host._outros || {})[chave];
-    if (antigo) clearTimeout(antigo.t);
-    const reg = { e: novo, base: antigo ? antigo.base : base, feito: antigo ? antigo.feito : atual ? quanto(atual) : "", t: 0 };
+export function otherRightThen(host, key, { seg: sec = false, pronta: ready, atual: current, inicio: start = null, max, min = 1, antes: before = "", depois: after = "", rotulo: label, dito: spoken = howMuch, base = null, grava: writes }) {
+  const myOne = (host._outros || {})[key];
+  const on = !!myOne || !ready;
+  const e = myOne ? myOne.e : current;
+  const stashes = (newItem) => {
+    const old = (host._outros || {})[key];
+    if (old) clearTimeout(old.t);
+    const reg = { e: newItem, base: old ? old.base : base, feito: old ? old.feito : current ? howMuch(current) : "", t: 0 };
     reg.salva = () => {
       clearTimeout(reg.t);
-      if (!vale(reg.e, max, min) || quanto(reg.e) === reg.feito) return;
-      reg.feito = quanto(reg.e);
-      grava({ n: Number(reg.e.n), unit: reg.e.unit }, reg.base);
+      if (!isValid(reg.e, max, min) || howMuch(reg.e) === reg.feito) return;
+      reg.feito = howMuch(reg.e);
+      writes({ n: Number(reg.e.n), unit: reg.e.unit }, reg.base);
     };
-    host._outros = { ...host._outros, [chave]: reg };
+    host._outros = { ...host._outros, [key]: reg };
     host.requestUpdate();
     return reg;
   };
-  const muda = (novo) => {
-    const reg = guarda(novo);
-    if (novo.unit !== e.unit) reg.salva();
-    else reg.t = setTimeout(reg.salva, ESPERA);
+  const change = (newItem) => {
+    const reg = stashes(newItem);
+    if (newItem.unit !== e.unit) reg.salva();
+    else reg.t = setTimeout(reg.salva, WAITING);
   };
   // com um número guardado, ele abre com esse, e nada muda até a pessoa escrever; sem (o Não), já grava o do começo
-  const abre = () => {
-    if (!on) guarda(atual || inicio).salva();
+  const opens = () => {
+    if (!on) stashes(current || start).salva();
   };
   return {
     on,
-    botao: outroBotao({ on, seg, abre, dito: on && vale(e, max, min) ? dito(e) : "" }),
-    linha: on ? outroLinha({ e, max, min, antes, depois, rotulo, muda, sai: () => (host._outros || {})[chave] && host._outros[chave].salva() }) : nothing,
+    botao: otherButton({ on, seg: sec, abre: opens, dito: on && isValid(e, max, min) ? spoken(e) : "" }),
+    linha: on ? otherRow({ e, max, min, antes: before, depois: after, rotulo: label, muda: change, sai: () => (host._outros || {})[key] && host._outros[key].salva() }) : nothing,
   };
 }
 
 /** Uma das prontas escolhida: o Outro fecha. */
-export function outroFecha(host, chave) {
-  const { [chave]: meu, ...resto } = host._outros || {};
-  if (meu) clearTimeout(meu.t);
-  host._outros = resto;
+export function otherCloses(host, key) {
+  const { [key]: myOne, ...rest } = host._outros || {};
+  if (myOne) clearTimeout(myOne.t);
+  host._outros = rest;
   host.requestUpdate();
 }
 
 /** A pessoa saiu da tela: o que ela acabou de escrever grava, e na volta cada Outro abre com o guardado. */
-export function outroSai(host) {
+export function otherExits(host) {
   for (const reg of Object.values(host._outros || {})) reg.salva();
   host._outros = {};
 }
@@ -108,24 +108,24 @@ export function outroSai(host) {
 // ---------------------------------------------------------------- o Outro de um período: De e Até
 
 /** O fim acompanha o começo: nunca antes dele nem mais que max dias depois. */
-export function ateDe(de, ate, max) {
-  const teto = ymd(addDays(fromYmd(de), max));
-  return !ate || ate < de ? de : ate > teto ? teto : ate;
+export function untilOf(src, until, max) {
+  const ceiling = ymd(addDays(fromYmd(src), max));
+  return !until || until < src ? src : until > ceiling ? ceiling : until;
 }
 
 /** «1 a 15 de dez», «23 dez a 5 jan»; com o ano, quando não é o de agora: «23 dez 2025 a 5 jan». */
-export function datasTexto(de, ate, agora = new Date()) {
-  const [a, b] = [fromYmd(de), fromYmd(ate)];
-  const deste = (d) => d.getFullYear() === agora.getFullYear();
-  return deste(a) && deste(b) ? periodLabel(a, addDays(b, 1)) : de === ate ? dateShort(a, agora) : `${dateShort(a, agora)} a ${dateShort(b, agora)}`;
+export function datesText(src, until, now = new Date()) {
+  const [a, b] = [fromYmd(src), fromYmd(until)];
+  const ofThis = (d) => d.getFullYear() === now.getFullYear();
+  return ofThis(a) && ofThis(b) ? periodLabel(a, addDays(b, 1)) : src === until ? dateShort(a, now) : `${dateShort(a, now)} a ${dateShort(b, now)}`;
 }
 
 /** O De e o Até embaixo dos períodos. max: até quantos dias depois do De vai o Até; limite: a frase, quando ele chegou lá. */
-export function datasLinha({ de, ate, max, limite, semana = 1, bid, muda }) {
-  const teto = ymd(addDays(fromYmd(de), max));
+export function datesLine({ de: src, ate: until, max, limite: limit, semana: week = 1, bid, muda: change }) {
+  const ceiling = ymd(addDays(fromYmd(src), max));
   return html`<div class="per-datas" data-do-outro>
-      ${datePickField("De", de, (v) => v && muda({ de: v, ate: ateDe(v, ate, max) }), { kind: "nenhum", weekStart: semana, bid: `${bid}-de` })}
-      ${datePickField("Até", ate, (v) => v && muda({ de, ate: v }), { kind: "nenhum", min: de, max: teto, weekStart: semana, bid: `${bid}-ate` })}
+      ${datePickField("De", src, (v) => v && change({ de: v, ate: untilOf(v, until, max) }), { kind: "nenhum", weekStart: week, bid: `${bid}-de` })}
+      ${datePickField("Até", until, (v) => v && change({ de: src, ate: v }), { kind: "nenhum", min: src, max: ceiling, weekStart: week, bid: `${bid}-ate` })}
     </div>
-    ${ate >= teto ? html`<span class="field-hint outro-faixa">${icon("info")}<span>${limite}</span></span>` : nothing}`;
+    ${until >= ceiling ? html`<span class="field-hint outro-faixa">${icon("info")}<span>${limit}</span></span>` : nothing}`;
 }

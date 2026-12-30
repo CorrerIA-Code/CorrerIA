@@ -54,23 +54,23 @@ function fakeAI(msg) {
     const last = ((d.instructions || "").match(/Pessoa: (.*)$/) || [])[1] || "";
     console.log("fake AI chat", JSON.stringify({ entity_id: d.entity_id, last }));
     let m;
-    const acoes = [];
-    let resposta;
+    const actions = [];
+    let response;
     if ((m = /crie uma folha no (.+?) com (.+)$/i.exec(last))) {
-      acoes.push(`criar | ${m[1]} | ${m[2].replace(/;\s*/g, "\\n")}`);
-      resposta = `Posso criar uma folha em ${m[1]}.`;
+      actions.push(`criar | ${m[1]} | ${m[2].replace(/;\s*/g, "\\n")}`);
+      response = `Posso criar uma folha em ${m[1]}.`;
     } else if ((m = /acrescente (.+?) na folha (\d+) do (.+?)$/i.exec(last))) {
-      acoes.push(`acrescentar | ${m[3]} | ${m[2]} | ${m[1]}`);
-      resposta = `Posso acrescentar na folha ${m[2]} de ${m[3]}.`;
+      actions.push(`acrescentar | ${m[3]} | ${m[2]} | ${m[1]}`);
+      response = `Posso acrescentar na folha ${m[2]} de ${m[3]}.`;
     } else if ((m = /Manual do \w+:\n([\s\S]*)/.exec(d.instructions || ""))) {
       // «Como faço para…?»: a primeira tela que os trechos do manual dizem
-      const onde = /\*\*((?:Mais|Configurações) › [^*]+)\*\*/.exec(m[1]);
-      resposta = onde ? `Ligue em ${onde[1]}.` : "Não achei isso no manual.";
+      const where = /\*\*((?:Mais|Configurações) › [^*]+)\*\*/.exec(m[1]);
+      response = where ? `Ligue em ${where[1]}.` : "Não achei isso no manual.";
     } else {
-      const tela = ((d.instructions || "").match(/A pessoa está na tela: (.*)\./) || [])[1] || "?";
-      resposta = `Resposta de teste para "${last}" (tela: ${tela}).`;
+      const screen = ((d.instructions || "").match(/A pessoa está na tela: (.*)\./) || [])[1] || "?";
+      response = `Resposta de teste para "${last}" (tela: ${screen}).`;
     }
-    return { context: { id: "ctx" }, response: { conversation_id: "c1", data: { resposta, acoes } } };
+    return { context: { id: "ctx" }, response: { conversation_id: "c1", data: { resposta: response, acoes: actions } } };
   }
   // A conversa gravada: a Voz 0 é a médica e a 1, a Ana
   if (d.structure && d.structure.vozes) {

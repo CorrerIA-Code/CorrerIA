@@ -1,7 +1,7 @@
 // As páginas de fora que a tela só abre, da tabela que fica no GitHub (tables/service-addresses.json). O domínio de cada uma fica aqui. Vazia: a página saiu do ar, e a tela tira o botão
 // ou diz onde procurar.
 export const TABLE = "service-addresses";
-const PAGES = { esocial: "gov.br", ms365_calendar: "github.io" };
+const PAGES = { esocial: "gov.br", ms365_calendar: "github.io", inmet_page: "inmet.gov.br" };
 let now = {};
 
 function isPage(value, domain) {

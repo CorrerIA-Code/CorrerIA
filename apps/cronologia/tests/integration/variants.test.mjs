@@ -12,9 +12,9 @@ describe("a calendar that can't change events (Google-like)", () => {
   let stack;
   let c;
   let h;
-  const CASA = "calendar.casa";
+  const HOME = "calendar.casa";
   before(async () => {
-    stack = await startStack({ fakeEnv: { FAKE_NO_UPDATE: CASA } });
+    stack = await startStack({ fakeEnv: { FAKE_NO_UPDATE: HOME } });
     c = await stack.client();
     h = await stack.home(c);
     await h.wait((x) => x.maint.length >= 4, "the index");
@@ -22,32 +22,32 @@ describe("a calendar that can't change events (Google-like)", () => {
   after(async () => {
     if (stack) await stack.stop();
   });
-  const toalhas = async () => (await stack.events(CASA, -5, 10)).filter((e) => e.summary === "Trocar a toalha");
+  const towelList = async () => (await stack.events(HOME, -5, 10)).filter((e) => e.summary === "Trocar a toalha");
 
   it("Feito: the old event deleted, a new one on the next date; still shown as done today", async () => {
-    await c.call("calendar/event/create", { entity_id: CASA, event: { summary: "Trocar a toalha", start: day(0), end: day(1), description: "#rotina\nVolta: 2 dias depois de feita" } });
+    await c.call("calendar/event/create", { entity_id: HOME, event: { summary: "Trocar a toalha", start: day(0), end: day(1), description: "#rotina\nVolta: 2 dias depois de feita" } });
     const r = routine(await h.wait((x) => routine(x, "Trocar a toalha"), "the routine"), "Trocar a toalha");
     const out = await c.call("cronologia/check/set", { key: r.key, done: true, kind: "rotina" });
     assert.deepEqual(out, { moved: true, next: day(2) });
     const evs = await waitFor(async () => {
-      const e = await toalhas();
+      const e = await towelList();
       return e.length === 1 && e[0].start === day(2) && e;
     }, { what: "one event, on the next date" });
     assert.notEqual(evs[0].uid, r.uid, "a new event");
     assert.deepEqual(parseKind(evs[0].description).history, [day(0)]);
     const ix = await h.wait((x) => routine(x, "Trocar a toalha", (y) => y.done), "shown as done (found by its name)");
     const done = routine(ix, "Trocar a toalha");
-    assert.equal(done.key, `${CASA}|${evs[0].uid}|${day(0)}`, "1.222.0: with the uid of the event that is there");
+    assert.equal(done.key, `${HOME}|${evs[0].uid}|${day(0)}`, "1.222.0: with the uid of the event that is there");
     assert.equal(done.done.moved.recreated, true);
     // Feito on the new event, the same day: the answer says it was already done, and by whom
-    assert.deepEqual(await c.call("cronologia/check/set", { key: `${CASA}|${evs[0].uid}|${evs[0].start}`, done: true, kind: "rotina" }), { moved: false, ja: true, by: done.done.by });
-    assert.equal((await toalhas())[0].start, day(2));
+    assert.deepEqual(await c.call("cronologia/check/set", { key: `${HOME}|${evs[0].uid}|${evs[0].start}`, done: true, kind: "rotina" }), { moved: false, ja: true, by: done.done.by });
+    assert.equal((await towelList())[0].start, day(2));
   });
   it("Desfazer: back on the old date, one event only, without today in its history", async () => {
     const r = routine(h.latest, "Trocar a toalha");
     await c.call("cronologia/check/set", { key: r.key, done: false, kind: "rotina" });
     const evs = await waitFor(async () => {
-      const e = await toalhas();
+      const e = await towelList();
       return e.length === 1 && e[0].start === day(0) && e;
     }, { what: "one event, back today" });
     assert.deepEqual(parseKind(evs[0].description).history, []);
@@ -55,15 +55,15 @@ describe("a calendar that can't change events (Google-like)", () => {
   });
   it("maintenance done is recreated too; there is no undo", async () => {
     const m = h.latest.maint.find((x) => x.summary === "Dedetização");
-    const out = await c.call("cronologia/maint/done", { entity_id: CASA, uid: m.uid });
+    const out = await c.call("cronologia/maint/done", { entity_id: HOME, uid: m.uid });
     assert.equal(out.moved, true);
     assert.equal(out.undo, false);
     const evs = await waitFor(async () => {
-      const e = (await stack.events(CASA, -5, 400)).filter((x) => x.summary === "Dedetização");
+      const e = (await stack.events(HOME, -5, 400)).filter((x) => x.summary === "Dedetização");
       return e.length === 1 && e[0].start === out.next && e;
     }, { what: "the maintenance recreated" });
     assert.equal(parseKind(evs[0].description).history[0], day(0));
-    await assert.rejects(c.call("cronologia/maint/undo", { entity_id: CASA, uid: evs[0].uid }), { code: "not_found" });
+    await assert.rejects(c.call("cronologia/maint/undo", { entity_id: HOME, uid: evs[0].uid }), { code: "not_found" });
   });
   it("a calendar that can do nothing (holidays) refuses", async () => {
     await assert.rejects(c.call("calendar/event/update", { entity_id: "calendar.feriados", uid: "x", event: { summary: "x", start: day(1), end: day(2) } }), { code: "not_supported" });

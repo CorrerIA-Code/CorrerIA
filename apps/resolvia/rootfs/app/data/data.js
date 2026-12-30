@@ -3,12 +3,12 @@
 // The items live in the Home Assistant to-do lists; the files carry a copy of
 // them next to the app's own data (list names, colors, repeating tasks).
 import path from "node:path";
-import { fonte, openZip } from "../shared/zip.js";
+import { source, openZip } from "../shared/zip.js";
 import { taskKey as taskKeyOf } from "./store.js";
-import { rotulo } from "../services/repeat-types.js";
-import { BackupFolder, csvCell, dateTime, listVersions as versoes, MAX_ABERTO, MAX_DADOS, naoEBackup, readVersion as versao, safeName, versionRe } from "../shared/backup-files.js";
+import { label } from "../services/repeat-types.js";
+import { BackupFolder, csvCell, dateTime, listVersions as versions, MAX_OPEN, MAX_DATA, notABackup, readVersion as version, safeName, versionRe } from "../shared/backup-files.js";
 
-export { erroDoDisco, fileStamp, MAX_BACKUPS, receberArquivo } from "../shared/backup-files.js";
+export { diskError, fileStamp, MAX_BACKUPS, receiveFile } from "../shared/backup-files.js";
 
 export const APP = { nome: "ResolvIA", chave: "resolvia" };
 export const VERSION_RE = versionRe(APP.chave);
@@ -24,7 +24,7 @@ const dueText = (due) => {
  * Everything: the app data plus every list with its items. Idades ({todo.x: {uid: ms}}, data/ages.js), since when each pending item is there, and
  * historico (data/history.js), what the charts tell: Restaurar gives both back.
  */
-export function snapshot(store, lists, version, { idades = {}, historico = null } = {}) {
+export function snapshot(store, lists, version, { idades: ages = {}, historico: historyLog = null } = {}) {
   return {
     app_name: "ResolvIA",
     app_version: version,
@@ -55,12 +55,12 @@ export function snapshot(store, lists, version, { idades = {}, historico = null 
         const o = { uid: i.uid, summary: i.summary, status: i.status };
         if (i.due) o.due = i.due;
         if (i.description) o.description = i.description;
-        const em = i.status !== "completed" && (idades[l.entity_id] || {})[i.uid];
-        if (em) o.desde = new Date(em).toISOString();
+        const at = i.status !== "completed" && (ages[l.entity_id] || {})[i.uid];
+        if (at) o.desde = new Date(at).toISOString();
         return o;
       }),
     })),
-    ...(historico ? { historico } : {}),
+    ...(historyLog ? { historico: historyLog } : {}),
   };
 }
 
@@ -76,7 +76,7 @@ export function toCSV(snap) {
   for (const l of snap.lists) {
     for (const i of l.items) {
       const r = ruleOf(snap, l.entity_id, i);
-      rows.push([l.name, i.summary, i.status === "completed" ? "concluído" : "pendente", dueText(i.due), i.description || "", r ? (r.tipo ? rotulo(r) : `${r.days} ${r.days === 1 ? "dia" : "dias"} depois de concluir`) : "", pts(l.entity_id, i.summary)]);
+      rows.push([l.name, i.summary, i.status === "completed" ? "concluído" : "pendente", dueText(i.due), i.description || "", r ? (r.tipo ? label(r) : `${r.days} ${r.days === 1 ? "dia" : "dias"} depois de concluir`) : "", pts(l.entity_id, i.summary)]);
     }
   }
   return Buffer.from("﻿" + rows.map((r) => r.map(csvCell).join(";")).join("\r\n") + "\r\n", "utf8");
@@ -92,7 +92,7 @@ function listText(l) {
 // the same folder; each one checked by what it is (not by the name)
 const PHOTO_FILE = /^fotos\/([a-f0-9]{16}\.(jpg|png|pdf))$/;
 /** The kind of a file by its first bytes: "jpg", "png", "pdf" or null. */
-export function tipoDoArquivo(d) {
+export function fileKind(d) {
   if (!Buffer.isBuffer(d) || d.length < 4) return null;
   if (d[0] === 0xff && d[1] === 0xd8) return "jpg";
   if (d[0] === 0x89 && d[1] === 0x50 && d[2] === 0x4e && d[3] === 0x47 && d[4] === 0x0d && d[5] === 0x0a && d[6] === 0x1a && d[7] === 0x0a) return "png";
@@ -126,7 +126,7 @@ export function backupFiles(snap, version, photos = []) {
   return files;
 }
 
-export const MAX_ANEXO = 15 * 1024 * 1024; // each attachment (the server and the screen say the same)
+export const MAX_ATTACHMENT = 15 * 1024 * 1024; // each attachment (the server and the screen say the same)
 
 /**
  * A .zip backup or a .json file, in the memory or on the disk (its path) -> the raw snapshot. The attachments of the .zip (fotos_do_zip) are only
@@ -134,55 +134,55 @@ export const MAX_ANEXO = 15 * 1024 * 1024; // each attachment (the server and th
  */
 export function parseImport(x, fileName = "") {
   try {
-    return abrirCopia(x, fileName);
+    return openBackup(x, fileName);
   } catch (err) {
     // O que o shared/zip.js diz do arquivo (com senha, incompleto) é para a pessoa: ganha um code (integrations/error-phrase.js)
     throw err.code || err.name !== "Error" ? err : Object.assign(err, { code: "invalid_format" });
   }
 }
-function abrirCopia(x, fileName) {
+function openBackup(x, fileName) {
   let text;
-  let fotos = [];
-  const f = fonte(x);
+  let photos = [];
+  const f = source(x);
   const isZip = f.size > 3 && f.ler(0, 2).toString("latin1") === "PK";
   if (isZip || /\.zip$/i.test(fileName)) {
-    const entries = openZip(x, { maxTotal: MAX_ABERTO }).filter((e) => !e.name.startsWith("__MACOSX/") && !path.basename(e.name).startsWith("._"));
+    const entries = openZip(x, { maxTotal: MAX_OPEN }).filter((e) => !e.name.startsWith("__MACOSX/") && !path.basename(e.name).startsWith("._"));
     const entry = entries.find((e) => path.basename(e.name) === "resolvia.json") || entries.find((e) => /\.json$/i.test(e.name));
-    if (!entry || entry.size > MAX_DADOS) throw naoEBackup(APP.nome);
+    if (!entry || entry.size > MAX_DATA) throw notABackup(APP.nome);
     text = entry.data().toString("utf8");
-    fotos = entries
+    photos = entries
       .map((e) => [PHOTO_FILE.exec(e.name), e])
-      .filter(([m, e]) => m && e.size <= MAX_ANEXO && tipoDoArquivo(e.comeco(16)) === m[2])
+      .filter(([m, e]) => m && e.size <= MAX_ATTACHMENT && fileKind(e.comeco(16)) === m[2])
       .map(([m, e]) => ({ name: m[1], get data() { return e.data(); } }));
   } else {
-    if (f.size > MAX_DADOS) throw naoEBackup(APP.nome);
+    if (f.size > MAX_DATA) throw notABackup(APP.nome);
     text = f.ler(0, f.size).toString("utf8");
   }
   let raw;
   try {
     raw = JSON.parse(text.replace(/^﻿/, ""));
   } catch {
-    throw naoEBackup(APP.nome);
+    throw notABackup(APP.nome);
   }
   // Só o arquivo do ResolvIA (o app_name, em todo Exportar e backup desde a primeira versão deles): o de outro programa com prefs, lists ou rules
   // trocava os nomes, as cores e os pontos da casa por nada
-  if (!raw || typeof raw !== "object" || raw.app_name !== "ResolvIA" || !("prefs" in raw || "lists" in raw || "rules" in raw)) throw naoEBackup(APP.nome);
+  if (!raw || typeof raw !== "object" || raw.app_name !== "ResolvIA" || !("prefs" in raw || "lists" in raw || "rules" in raw)) throw notABackup(APP.nome);
   // the photos of the .zip, out of the way of the data (not written with it): the server puts the files back
-  if (fotos.length) Object.defineProperty(raw, "fotos_do_zip", { value: fotos, enumerable: false });
+  if (photos.length) Object.defineProperty(raw, "fotos_do_zip", { value: photos, enumerable: false });
   return raw;
 }
 
 export class Backups extends BackupFolder {
-  constructor(opcoes) {
-    super({ app: APP, ler: parseImport, ...opcoes });
+  constructor(options) {
+    super({ app: APP, ler: parseImport, ...options });
   }
 }
 
 export const listVersions = (dir) =>
-  versoes(dir, VERSION_RE, (d) => ({
+  versions(dir, VERSION_RE, (d) => ({
     lists: Object.keys((d.prefs && d.prefs.lists) || {}).length,
     rules: Object.keys(d.rules || {}).length,
     // The copy of before Começar do zero has the items of the lists (restoring brings the pending ones back)
     ...(Array.isArray(d.lists) ? { items: d.lists.reduce((n, l) => n + (Array.isArray(l && l.items) ? l.items.filter((i) => i && i.status !== "completed").length : 0), 0) } : {}),
   }));
-export const readVersion = (dir, name) => versao(dir, name, VERSION_RE);
+export const readVersion = (dir, name) => version(dir, name, VERSION_RE);

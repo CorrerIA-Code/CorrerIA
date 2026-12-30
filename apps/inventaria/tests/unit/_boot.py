@@ -52,7 +52,7 @@ def reset_store():
     """Pasta de dados nova, com a casa de teste, e tudo o que fica na memória do servidor zerado."""
     for d in (server.DATA_DIR, server.SHARE_DIR, server.MEDIA_ROOT):
         shutil.rmtree(d, ignore_errors=True)
-    server.BANCO.esquecer()  # O banco saiu com a pasta
+    server.DATABASE.forget()  # O banco saiu com a pasta
     os.makedirs(server.SHARE_DIR, exist_ok=True)
     os.makedirs(server.MEDIA_ROOT, exist_ok=True)
     server.STORE = server.Store()
@@ -64,17 +64,17 @@ def reset_store():
     server.WEB_JOBS.clear()
     server._usage_sensor.update(day=None, checked=0.0)
     server._recall_sensor.update(sig=None, at=0.0)
-    for st in server._mais_sensores.values():  # Os consumíveis e as garantias
+    for st in server._more_sensors.values():  # Os consumíveis e as garantias
         st.update(sig=None, at=0.0)
-    server._volta_sensores.update(limpo=False, sem_ia=False, visto=0.0)
-    server.CONEXAO = server.Conexao()
-    server.CORRERIA = server.correria_conexao()
+    server._restore_sensors.update(limpo=False, sem_ia=False, visto=0.0)
+    server.CONNECTION = server.Connection()
+    server.CORRERIA = server.correria_connection()
 
 
-def estragar(doc):
+def spoil(doc):
     """Um documento do banco que não abre (um pedaço dele virou outra coisa)."""
-    server.BANCO.gravar(doc, {"x": 1})
-    with contextlib.closing(sqlite3.connect(server.BANCO.arquivo)) as c, c:
+    server.DATABASE.write(doc, {"x": 1})
+    with contextlib.closing(sqlite3.connect(server.DATABASE.file)) as c, c:
         c.execute("UPDATE geral SET dados = '[1' WHERE doc = ?", (doc,))
 
 

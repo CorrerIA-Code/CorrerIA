@@ -2,26 +2,26 @@
 import { default as fs } from "node:fs";
 import { default as path } from "node:path";
 import { PHOTO_RE, photoList } from "../data/store.js";
-import { CAMPOS } from "../services/per-task.js";
-import { abre } from "../shared/access.js";
+import { FIELDS } from "../services/per-task.js";
+import { opens } from "../shared/access.js";
 import {
-  SHARE_DIR, store, PHOTO_DIR, ANEXO_TIPO, notebook, pedidos, ha, avisarDados, historico, placar, roomsOn, itemsOn, folhas, consertosTela,
+  SHARE_DIR, store, PHOTO_DIR, ATTACHMENT_KIND, notebook, requests, ha, notifyData, historyLog, scoreboard, roomsOn, itemsOn, sheets, repairsScreen,
   ai, correriaOn,
 } from "../services/context.js";
 import { inventaria } from "../services/wiring.js";
 import { sweepPhotos } from "../services/copies.js";
-import { palpitaTempos, guardaConserto, roomsState, roomsFromEquips, pessoasDaDivisao, gravaDivisao } from "../services/house.js";
+import { guessTimes, storeRepair, roomsState, roomsFromEquips, splitPeople, writeSplit } from "../services/house.js";
 import { sendPoints, pointsDone, pointsState } from "../services/points.js";
-import { chegar } from "../services/alerts.js";
+import { arrive } from "../services/alerts.js";
 import { isTodo } from "../services/lists.js";
-import { anexosInfo } from "./photos.js";
+import { attachmentsInfo } from "./photos.js";
 import { publishPresence } from "../integrations/presence.js";
 
 // Quanto tempo cada tarefa leva e o que ficou para depois
-const daTarefaTela = () => Object.fromEntries(Object.keys(CAMPOS).map((c) => [c, store.data[c] || {}]));
+const ofTaskScreen = () => Object.fromEntries(Object.keys(FIELDS).map((c) => [c, store.data[c] || {}]));
 // O Mandar ao Gemini Notebook aparece só com o CorrerIA ligado aqui e conectado ao Gemini Notebook lá
 const nbOn = () => correriaOn() && notebook.conectado();
-const notebookTela = () => notebook.paraTela(store.photosInUse(), nbOn());
+const notebookScreen = () => notebook.toScreen(store.photosInUse(), nbOn());
 
 /** O que o app guarda de cada tarefa: cômodo, equipamento, passos, fotos, pontos, quem conserta, quem divide. */
 export const taskRoutes = {
@@ -74,39 +74,39 @@ export const taskRoutes = {
 
   // ---- Quem consertou ({consertos: [...], gerencia: dá para lançar o gasto lá})
   "resolvia/consertos/get"(id) {
-    return this.result(id, consertosTela());
+    return this.result(id, repairsScreen());
   },
 
   async "resolvia/consertos/set"(id, type, msg) {
     // o mesmo pedido mandado duas vezes vale um (o gasto não entra em dobro)
-    return this.result(id, await pedidos.faz(msg.n, () => guardaConserto(msg.conserto, msg.gasto === true, msg.volta === true)));
+    return this.result(id, await requests.faz(msg.n, () => storeRepair(msg.conserto, msg.gasto === true, msg.volta === true)));
   },
 
   "resolvia/consertos/del"(id, type, msg) {
-    store.delConserto(String(msg.conserto || ""));
-    avisarDados({ consertos: true });
+    store.delRepair(String(msg.conserto || ""));
+    notifyData({ consertos: true });
     publishPresence();
-    return this.result(id, consertosTela());
+    return this.result(id, repairsScreen());
   },
 
   // ---- Quanto tempo cada tarefa leva e as paradas que ficaram para depois ({tempos, depois}: per-task.js)
   "resolvia/tarefa/get"(id) {
-    return this.result(id, daTarefaTela());
+    return this.result(id, ofTaskScreen());
   },
 
   "resolvia/tarefa/set"(id, type, msg) {
-    store.poeNasTarefas(String(msg.campo || ""), (Array.isArray(msg.itens) ? msg.itens : []).slice(0, 500).map((i) => ({ ...i, summary: String(i.summary || "") })));
-    avisarDados({ tarefa: true });
-    return this.result(id, daTarefaTela());
+    store.putInTasks(String(msg.campo || ""), (Array.isArray(msg.itens) ? msg.itens : []).slice(0, 500).map((i) => ({ ...i, summary: String(i.summary || "") })));
+    notifyData({ tarefa: true });
+    return this.result(id, ofTaskScreen());
   },
 
   // ---- Como se faz ({tem, abre} do MemorIA; com lista, {folhas: [{id, titulo, bloco}]} para escolher, ou o erro)
   async "resolvia/folhas/get"(id, type, msg) {
-    const out = { ...folhas.estado(), erro: "" };
-    if (!abre(SHARE_DIR, "memoria", this.user.id)) return this.result(id, { ...out, abre: null, fechado: true });
+    const out = { ...sheets.estado(), erro: "" };
+    if (!opens(SHARE_DIR, "memoria", this.user.id)) return this.result(id, { ...out, abre: null, fechado: true });
     if (msg.lista === true) {
       try {
-        out.folhas = await folhas.lista();
+        out.folhas = await sheets.lista();
       } catch (err) {
         out.erro = err.message;
       }
@@ -117,19 +117,19 @@ export const taskRoutes = {
   // ---- Dividir as tarefas: quem está em casa; grava {itens: [{entity_id, summary, quem}], avisar}
   async "resolvia/dividir/pessoas"(id) {
     await ha.whenReady();
-    return this.result(id, await pessoasDaDivisao());
+    return this.result(id, await splitPeople());
   },
 
   async "resolvia/dividir"(id, type, msg) {
-    const falhou = await gravaDivisao(msg.itens, msg.avisar === true);
-    return this.result(id, { ...daTarefaTela(), falhou });
+    const failed = await writeSplit(msg.itens, msg.avisar === true);
+    return this.result(id, { ...ofTaskScreen(), falhou: failed });
   },
 
   // Tenho um tempinho: o palpite da IA para as que não têm tempo ([{key: "todo.x|nome", lista, texto}])
   async "resolvia/tarefa/tempos_ia"(id, type, msg) {
     if (store.prefs.app.ai_off) return this.error(id, "ai_off", "A IA está desligada. Ligue em Mais › Configurações › Integrações › Usar IA.");
-    await palpitaTempos(msg.itens);
-    return this.result(id, daTarefaTela());
+    await guessTimes(msg.itens);
+    return this.result(id, ofTaskScreen());
   },
 
   // ---- Os passos de uma tarefa ({passos: {todo.x: {task key: [{t, f}]}}})
@@ -138,37 +138,37 @@ export const taskRoutes = {
   },
 
   "resolvia/passos/set"(id, type, msg) {
-    store.setPassos(msg.entity_id, String(msg.summary || ""), msg.passos, msg.previous_summary == null ? null : String(msg.previous_summary));
-    avisarDados({ passos: true });
+    store.setSteps(msg.entity_id, String(msg.summary || ""), msg.passos, msg.previous_summary == null ? null : String(msg.previous_summary));
+    notifyData({ passos: true });
     publishPresence();
     return this.result(id, { passos: store.passos });
   },
 
   "resolvia/passos/marcar"(id, type, msg) {
-    if (!store.marcaPasso(msg.entity_id, String(msg.summary || ""), String(msg.passo || ""), msg.feito === true)) return this.error(id, "gone", "Este passo não está mais na tarefa.");
-    avisarDados({ passos: true });
+    if (!store.markStep(msg.entity_id, String(msg.summary || ""), String(msg.passo || ""), msg.feito === true)) return this.error(id, "gone", "Este passo não está mais na tarefa.");
+    notifyData({ passos: true });
     return this.result(id, { passos: store.passos });
   },
 
   // ---- Quando chegar em ({chegar: {todo.x: {task key: ["zone.mercado"]}}, lugares: [{id, nome}]}); sem: de quem falta o celular ou a localização
   "resolvia/chegar/get"(id) {
-    return this.result(id, { chegar: store.chegar, lugares: chegar.lista() });
+    return this.result(id, { chegar: store.chegar, lugares: arrive.lista() });
   },
 
   async "resolvia/chegar/sem"(id, type) {
-    return this.result(id, { sem: await chegar.sem(await ha.send({ type: "get_states" })) });
+    return this.result(id, { sem: await arrive.sem(await ha.send({ type: "get_states" })) });
   },
 
   "resolvia/chegar/set"(id, type, msg) {
-    store.setChegar(msg.entity_id, String(msg.summary || ""), msg.lugares, msg.previous_summary == null ? null : String(msg.previous_summary));
-    avisarDados({ chegar: true });
-    return this.result(id, { chegar: store.chegar, lugares: chegar.lista() });
+    store.setArrive(msg.entity_id, String(msg.summary || ""), msg.lugares, msg.previous_summary == null ? null : String(msg.previous_summary));
+    notifyData({ chegar: true });
+    return this.result(id, { chegar: store.chegar, lugares: arrive.lista() });
   },
 
   // ---- The photos of a task ({photos: {todo.x: {task key: ["file.jpg"]}}}) 2.161.0: info, what the screen shows of each attachment; notebook, the
   // Mandar ao Gemini Notebook
   "resolvia/photos/get"(id) {
-    return this.result(id, { photos: store.photos, info: anexosInfo(), notebook: notebookTela() });
+    return this.result(id, { photos: store.photos, info: attachmentsInfo(), notebook: notebookScreen() });
   },
 
   // Apagar of an attachment that is in no task yet (Novo item): the file goes now
@@ -190,7 +190,7 @@ export const taskRoutes = {
       data = null;
     }
     if (!data) return this.error(id, "not_found", "Esse anexo não existe mais.");
-    const out = await ai.lerAnexo({ mime: ANEXO_TIPO[path.extname(file).slice(1)], data });
+    const out = await ai.readAttachment({ mime: ATTACHMENT_KIND[path.extname(file).slice(1)], data });
     if (store.prefs.app.due_off === true) delete out.sugestoes.prazo;
     return this.result(id, out);
   },
@@ -206,10 +206,10 @@ export const taskRoutes = {
     } catch {
       return this.error(id, "not_found", "Esse anexo não existe mais.");
     }
-    const tarefa = String(msg.titulo || "").replace(/\s+/g, " ").trim().slice(0, 120);
-    const nome = store.anexoMeta(file).nome || `Anexo ${path.extname(file).slice(1).toUpperCase()}`;
-    notebook.mandar(file, data, tarefa ? `${tarefa} — ${nome}` : nome);
-    return this.result(id, { notebook: notebookTela() });
+    const task = String(msg.titulo || "").replace(/\s+/g, " ").trim().slice(0, 120);
+    const name = store.attachmentMeta(file).nome || `Anexo ${path.extname(file).slice(1).toUpperCase()}`;
+    notebook.doSend(file, data, task ? `${task} — ${name}` : name);
+    return this.result(id, { notebook: notebookScreen() });
   },
 
   "resolvia/photos/set"(id, type, msg) {
@@ -219,13 +219,13 @@ export const taskRoutes = {
     // antes: as fotos que a tela via ao abrir a tarefa. A que chegou depois (a anexar_foto do CorrerIA) a tela não
     // tirou: fica, no fim (antes, a tela velha a mandava embora e o sweepPhotos apagava o arquivo)
     if (Array.isArray(msg.antes)) {
-      const viu = new Set(photoList(msg.antes));
-      const tem = [...store.photosFor(msg.entity_id, summary), ...(previous != null ? store.photosFor(msg.entity_id, previous) : [])];
-      files = photoList([...files, ...tem.filter((f) => !viu.has(f))]);
+      const saw = new Set(photoList(msg.antes));
+      const has = [...store.photosFor(msg.entity_id, summary), ...(previous != null ? store.photosFor(msg.entity_id, previous) : [])];
+      files = photoList([...files, ...has.filter((f) => !saw.has(f))]);
     }
     sweepPhotos(store.setPhotos(msg.entity_id, summary, files, previous));
     publishPresence(); // Quantos anexos a tarefa tem, para o CronologIA
-    return this.result(id, { photos: store.photos, info: anexosInfo(), notebook: notebookTela() });
+    return this.result(id, { photos: store.photos, info: attachmentsInfo(), notebook: notebookScreen() });
   },
 
   "resolvia/points/get"(id) {
@@ -243,16 +243,16 @@ export const taskRoutes = {
    * -> {points: 0} | {ask: true, points, participantes} | {key, who, points, participantes}
    */
   async "resolvia/points/done"(id, type, msg) {
-    if (!isTodo(msg.entity_id) || typeof msg.uid !== "string" || !msg.uid) return this.recusar(id, "invalid_format", "item inválido");
+    if (!isTodo(msg.entity_id) || typeof msg.uid !== "string" || !msg.uid) return this.refuse(id, "invalid_format", "item inválido");
     return this.result(id, await pointsDone({ ...msg, userId: this.user.id }));
   },
 
   async "resolvia/points/reassign"(id, type, msg) {
-    const who = placar.participant(String(msg.quem || ""));
+    const who = scoreboard.participant(String(msg.quem || ""));
     if (!who || !/^(resolvia|espelho)\|todo\.[a-z0-9_]+\|/.test(String(msg.key || ""))) return this.error(id, "invalid_format", "Essa pessoa não está no placar.");
     await sendPoints({ acao: "trocar", chave: String(msg.key), quem: who });
     const k = /^(?:resolvia|espelho)\|(todo\.[a-z0-9_]+)\|([^|]+)/.exec(String(msg.key));
-    historico.quem(k[1], k[2], who); // O Foi Beto também no Concluídas por pessoa
+    historyLog.quem(k[1], k[2], who); // O Foi Beto também no Concluídas por pessoa
     return this.result(id, { who });
   },
 };

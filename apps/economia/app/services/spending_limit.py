@@ -3,13 +3,13 @@ que vale é a escolhida nas Opções ou, sem escolha, a que tem nome de mercado;
 import re
 import unicodedata
 
-MAIS = 60
+MORE = 60
 # sem escolha, a primeira que casar, nesta ordem: Mercado, Compras do mês, Feira, Alimentação
-DE_MERCADO = tuple(re.compile(p) for p in (r"\b(?:super|hiper)?mercados?\b", r"\bcompras? (?:do mes|da casa)\b", r"\bfeira\b", r"\balimentacao\b"))
+GROCERY_ONES = tuple(re.compile(p) for p in (r"\b(?:super|hiper)?mercados?\b", r"\bcompras? (?:do mes|da casa)\b", r"\bfeira\b", r"\balimentacao\b"))
 
 
-def _simples(nome):
-    s = unicodedata.normalize("NFD", str(nome or "").lower())
+def _plain(name):
+    s = unicodedata.normalize("NFD", str(name or "").lower())
     return " ".join("".join(c for c in s if unicodedata.category(c) != "Mn").split())
 
 
@@ -17,29 +17,29 @@ def _num(v):
     return round(float(v), 2) if isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v <= 1e10 else None
 
 
-def limpa(resposta):
+def clean(response):
     """[{"nome", "gasto", "limite"}] do que o GerencIA respondeu; o que veio torto fica de fora."""
     out = []
-    for x in (resposta.get("limites") if isinstance(resposta, dict) and isinstance(resposta.get("limites"), list) else [])[:MAIS]:
+    for x in (response.get("limites") if isinstance(response, dict) and isinstance(response.get("limites"), list) else [])[:MORE]:
         if not isinstance(x, dict):
             continue
-        nome, gasto, lim = " ".join(str(x.get("nome") or "").split())[:60], _num(x.get("gasto")), _num(x.get("limite"))
-        if nome and gasto is not None and lim:
-            out.append({"nome": nome, "gasto": gasto, "limite": lim})
-    return sorted(out, key=lambda x: _simples(x["nome"]))
+        name, expense, lim = " ".join(str(x.get("nome") or "").split())[:60], _num(x.get("gasto")), _num(x.get("limite"))
+        if name and expense is not None and lim:
+            out.append({"nome": name, "gasto": expense, "limite": lim})
+    return sorted(out, key=lambda x: _plain(x["nome"]))
 
 
-def escolhe(limites, nome=""):
+def chooses(limits, name=""):
     """A categoria escolhida (pelo nome); sem escolha, ou com a escolhida fora da lista, a que tem nome de mercado; None se nenhuma."""
-    for x in limites:
-        if nome and _simples(x["nome"]) == _simples(nome):
+    for x in limits:
+        if name and _plain(x["nome"]) == _plain(name):
             return x
-    return next((x for p in DE_MERCADO for x in limites if p.search(_simples(x["nome"]))), None)
+    return next((x for p in GROCERY_ONES for x in limits if p.search(_plain(x["nome"]))), None)
 
 
-def texto(lim, ate, reais):
+def text(lim, until, brl):
     """A linha do Roteiro das ferramentas: quanto sobra (ou passou) do limite, até o dia em que o mês fecha."""
-    sobra = round(lim["limite"] - lim["gasto"], 2)
-    fim = f'até {ate[8:10]}/{ate[5:7]}'
-    return (f'Limite por mês no GerencIA ({lim["nome"]}): {reais(lim["gasto"])} de {reais(lim["limite"])}; '
-            + (f"sobram {reais(sobra)} {fim}." if sobra > 0 else f"já passou {reais(-sobra)}, e o mês vai {fim}." if sobra < 0 else f"acabou, e o mês vai {fim}."))
+    leftover = round(lim["limite"] - lim["gasto"], 2)
+    end = f'até {until[8:10]}/{until[5:7]}'
+    return (f'Limite por mês no GerencIA ({lim["nome"]}): {brl(lim["gasto"])} de {brl(lim["limite"])}; '
+            + (f"sobram {brl(leftover)} {end}." if leftover > 0 else f"já passou {brl(-leftover)}, e o mês vai {end}." if leftover < 0 else f"acabou, e o mês vai {end}."))

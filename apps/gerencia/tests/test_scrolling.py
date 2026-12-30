@@ -4,16 +4,16 @@ import re
 import unittest
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parent.parent
-ARQUIVOS = ['app/www/styles.css']
+ROOT = Path(__file__).resolve().parent.parent
+FILES = ['app/www/styles.css']
 SUPPORTS = re.compile(r"@supports not selector\(::-webkit-scrollbar\)\s*\{\s*\*\s*\{[^}]*\}\s*\}")
 
 
-class TestRolagem(unittest.TestCase):
+class TestScrolling(unittest.TestCase):
     def test_a_rolagem_fina(self):
-        for arq in ARQUIVOS:
-            css = (RAIZ / arq).read_text(encoding="utf-8")
-            with self.subTest(arq=arq):
+        for file in FILES:
+            css = (ROOT / file).read_text(encoding="utf-8")
+            with self.subTest(arq=file):
                 self.assertRegex(css, r"@media \(hover: ?hover\) and \(pointer: ?fine\)")
                 self.assertRegex(css, r"\*::-webkit-scrollbar\s*\{\s*width:\s*10px;\s*height:\s*10px")
                 self.assertRegex(css, r"\*::-webkit-scrollbar-thumb\s*\{[^}]*color-mix\(in srgb,\s*currentColor 22%")
@@ -22,17 +22,17 @@ class TestRolagem(unittest.TestCase):
                 self.assertNotRegex(css, r"::-webkit-scrollbar-thumb:hover")
 
     def test_nenhum_scrollbar_width_fino_fora_do_supports(self):
-        for arq in ARQUIVOS:
-            fora = SUPPORTS.sub("", (RAIZ / arq).read_text(encoding="utf-8"))
-            with self.subTest(arq=arq):
-                self.assertNotRegex(fora, r"scrollbar-width:\s*(thin|auto)")
-                self.assertNotRegex(fora, r"scrollbar-color:")
+        for file in FILES:
+            outside = SUPPORTS.sub("", (ROOT / file).read_text(encoding="utf-8"))
+            with self.subTest(arq=file):
+                self.assertNotRegex(outside, r"scrollbar-width:\s*(thin|auto)")
+                self.assertNotRegex(outside, r"scrollbar-color:")
 
     def test_a_pagina_do_relatorio_tambem(self):
         # o <style> do Relatório de patrimônio é uma f-string: as chaves dobradas no server.py saem simples na página
-        from tests.base import importar_servidor
-        S = importar_servidor()
-        h = S.gerar_relatorio(S.vazio())
+        from tests.base import import_server
+        S = import_server()
+        h = S.generate_report(S.empty())
         h = h.decode() if isinstance(h, bytes) else h
         self.assertIn("@media (hover:hover) and (pointer:fine){*::-webkit-scrollbar{width:10px;height:10px}", h)
         self.assertIn("*::-webkit-scrollbar-button{display:none}", h)

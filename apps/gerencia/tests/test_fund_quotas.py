@@ -10,14 +10,14 @@ import unittest.mock as mock
 import zipfile
 from datetime import date, datetime
 
-from tests.base import importar_servidor
-S = importar_servidor()
-from tests.test_integration import dados as dados_base  # noqa: E402
+from tests.base import import_server
+S = import_server()
+from tests.test_integration import data as dados_base  # noqa: E402
 from ai import tools_gerencia as F  # noqa: E402
 from assistant import definitions_gerencia as definitions  # noqa: E402
 from integrations import cvm, fund_quotas as Q  # noqa: E402
 
-LUME, BRISA, VELHO = "00000000000191", "00000000000272", "00000000000353"
+LUME, BRISA, STALE = "00000000000191", "00000000000272", "00000000000353"
 NOW = datetime(2026, 11, 16, 9, 0)
 DAILY = "TP_FUNDO_CLASSE;CNPJ_FUNDO_CLASSE;ID_SUBCLASSE;DT_COMPTC;VL_TOTAL;VL_QUOTA;VL_PATRIM_LIQ;CAPTC_DIA;RESG_DIA;NR_COTST"
 
@@ -41,7 +41,7 @@ def quota(cnpj, day, value, sub=""):
 CLASSES = ["ID_Registro_Fundo;ID_Registro_Classe;CNPJ_Classe;Tipo_Classe;Denominacao_Social;Situacao",
            f"1;10;{LUME};Classes de Cotas de Fundos FIF;LUME AÇÕES FIF RESPONSABILIDADE LIMITADA;Em Funcionamento Normal",
            "2;20;272;Classes de Cotas de Fundos FIF;BRISA RENDA FIXA FIF;Em Funcionamento Normal",  # o CNPJ sem os zeros da frente
-           f"3;30;{VELHO};Classes de Cotas de Fundos FIF;VELHO FIF;Cancelado",
+           f"3;30;{STALE};Classes de Cotas de Fundos FIF;VELHO FIF;Cancelado",
            "4;40;00000000000434;Classes de Cotas de Fundos FII;LUME IMOBILIÁRIO;Em Funcionamento Normal", "torta"]
 SUBCLASSES = ["ID_Registro_Classe;ID_Subclasse;Denominacao_Social;Situacao", "20;ABCDE1;SUBCLASSE A;Em Funcionamento Normal", "20;ABCDE2;SUBCLASSE B;Cancelado"]
 
@@ -99,21 +99,21 @@ class Base(unittest.TestCase):
         self.addCleanup(p.stop)
         for f in (Q.STATE_FILE, Q.LIST_FILE):
             self.addCleanup(lambda f=f: os.path.exists(f) and os.remove(f))
-        before = S.ler()  # o servidor é um só para todos os testes
-        self.addCleanup(lambda: S.salvar(before, versao=False))
+        before = S.load()  # o servidor é um só para todos os testes
+        self.addCleanup(lambda: S.save(before, version=False))
         self.house(fund("lume", LUME, 100), fund("brisa", BRISA, "2,5", "ABCDE1"), {"id": "cdb", "nome": "CDB", "tipo": "cdb", "valor": 500, "data_valor": "2026-01-01"})
 
     def house(self, *investments):
         d = dados_base()
         d["investimentos"] = list(investments)
-        S.salvar(d, versao=False)
+        S.save(d, version=False)
 
     def on(self):
         with mock.patch.object(Q.threading, "Thread"):
             return Q.change({"ligado": True})
 
     def one(self, iid):
-        return next(i for i in S.ler()["investimentos"] if i["id"] == iid)
+        return next(i for i in S.load()["investimentos"] if i["id"] == iid)
 
     def months(self):
         return [(n[14:20], c) for n, c in self.cvm.asked if n.startswith("inf_diario")]
@@ -150,11 +150,11 @@ class TestFinding(Base):
         self.assertEqual(self.read("CD_SUBCLASSE;CNPJ_DA_CLASSE;DT_REFERENCIA;VALOR_COTA;VL_TOTAL", f"A1;{dotted(LUME)};2026-11-12;7.5;1"), {(LUME, "A1"): {"preco": 7.5, "em": "2026-11-12"}})
         self.assertEqual(self.read('"CNPJ_FUNDO";"CNPJ_CLASSE";DT_COMPTC;VL_QUOTA', f"x;{dotted(LUME)};2026-11-12;7.5"), {(LUME, ""): {"preco": 7.5, "em": "2026-11-12"}}, "quem tem cota é a classe")
         for header in ("CNPJ_CLASSE;DT_COMPTC;VL_COTA_A;VL_COTA_B", "CNPJ_CLASSE;DT_COMPTC;VL_TOTAL", "CNPJ_CLASSE;VL_QUOTA"):
-            with self.subTest(header), self.assertRaisesRegex(cvm.Erro, "diferente do esperado"):
+            with self.subTest(header), self.assertRaisesRegex(cvm.Err, "diferente do esperado"):
                 self.read(header, f"{dotted(LUME)};2026-11-12;1;2")
 
     def test_subclasses_without_their_column_never_mix(self):
-        with self.assertRaisesRegex(cvm.Erro, "diferente do esperado"):
+        with self.assertRaisesRegex(cvm.Err, "diferente do esperado"):
             self.read("CNPJ_FUNDO_CLASSE;TIPO;DT_COMPTC;VL_QUOTA", f"{dotted(LUME)};A;2026-11-12;1.5", f"{dotted(LUME)};B;2026-11-12;2.5")
         self.assertEqual(len(self.read("CNPJ_FUNDO_CLASSE;TIPO;DT_COMPTC;VL_QUOTA", f"{dotted(LUME)};A;2026-11-12;1.5", f"{dotted(LUME)};A;2026-11-12;1.5")), 1, "a linha repetida não é outra cota")
 
@@ -165,9 +165,9 @@ class TestStopped(Base):
         with mock.patch.object(Q.working_days, "since", lambda day, today=None: 7):
             state = Q.update(NOW)
             self.assertEqual((state["paradas"], state["consulta"]), ([], Q.tables.address("cvm_fund_page")))
-        self.assertEqual(Q._stopped({LUME: {"em": "2026-11-12"}}, {LUME: "Lume", BRISA: "Brisa"}, date(2026, 11, 25)), [{"chave": LUME, "nome": "Lume", "em": "2026-11-12", "dias": 8}],
+        self.assertEqual(Q._stopped({LUME: {"em": "2026-11-12"}}, {LUME: "Lume", BRISA: "Brisa"}, date(2026, 11, 26)), [{"chave": LUME, "nome": "Lume", "em": "2026-11-12", "dias": 8}],
                          "sem o fim de semana e os feriados; quem nunca teve cota fica no sem_cota")
-        self.assertEqual(Q._stopped({LUME: {"em": "2026-11-12"}}, {LUME: "Lume"}, date(2026, 11, 24)), [])
+        self.assertEqual(Q._stopped({LUME: {"em": "2026-11-12"}}, {LUME: "Lume"}, date(2026, 11, 25)), [], "no sétimo dia útil (o 20/11 é feriado), ainda não")
         with mock.patch.object(Q.working_days, "since", lambda day, today=None: 9):
             self.assertEqual({x["nome"] for x in Q.state()["paradas"]}, {"lume", "brisa"})
             Q.change({"ligado": False})
@@ -178,7 +178,7 @@ class TestRead(Base):
     def test_the_newest_quota_that_counts(self):
         file, stamp = cvm.download(cvm.daily_url("2026-11", []))
         with file:
-            q = cvm.read_quotas(file, {(LUME, ""), (BRISA, "ABCDE1"), (VELHO, "")}, "2026-11-16")
+            q = cvm.read_quotas(file, {(LUME, ""), (BRISA, "ABCDE1"), (STALE, "")}, "2026-11-16")
         self.assertEqual((stamp, q), ("n1", {(LUME, ""): {"preco": 10.5, "em": "2026-11-12"}, (BRISA, "ABCDE1"): {"preco": 3.123456789, "em": "2026-11-12"}}))
 
     def test_the_older_columns_and_a_strange_file(self):
@@ -187,21 +187,21 @@ class TestRead(Base):
         with file:
             self.assertEqual(cvm.read_quotas(file, {(LUME, "")}, "2026-11-16"), {(LUME, ""): {"preco": 7.5, "em": "2024-01-02"}})
         for raw in (b"nada", zipped(outro=["x"]), zipped(inf_diario_fi_1=["A;B"]), zipped(inf_diario_fi_1=[])):
-            with self.assertRaisesRegex(cvm.Erro, "diferente do esperado"):
+            with self.assertRaisesRegex(cvm.Err, "diferente do esperado"):
                 cvm.read_quotas(io.BytesIO(raw), {(LUME, "")}, "2026-11-16")
         good = self.cvm.files["inf_diario_fi_202611.zip"][0]
-        with mock.patch.object(cvm, "MAX_READ", 10), self.assertRaises(cvm.Erro):
+        with mock.patch.object(cvm, "MAX_READ", 10), self.assertRaises(cvm.Err):
             cvm.read_quotas(io.BytesIO(good), {(LUME, "")}, "2026-11-16")
-        with mock.patch.object(cvm, "MAX_DOWNLOAD", 10), self.assertRaises(cvm.Erro):
+        with mock.patch.object(cvm, "MAX_DOWNLOAD", 10), self.assertRaises(cvm.Err):
             cvm.download(cvm.daily_url("2026-11", []))
 
     def test_download_not_changed_missing_and_down(self):
         self.assertEqual(cvm.download(cvm.daily_url("2026-11", []), "n1"), (None, "n1"))
         self.assertEqual(cvm.download(cvm.daily_url("2026-10", [])), (None, ""))
         self.cvm.status = 503
-        with self.assertRaisesRegex(cvm.Erro, "não respondeu"):
+        with self.assertRaisesRegex(cvm.Err, "não respondeu"):
             cvm.download(cvm.daily_url("2026-11", []))
-        with self.assertRaisesRegex(cvm.Erro, "não respondeu"):
+        with self.assertRaisesRegex(cvm.Err, "não respondeu"):
             cvm.download("http://127.0.0.1:9/x", timeout=2)
 
     def test_what_is_a_cnpj_and_a_subclass(self):
@@ -223,12 +223,12 @@ class TestUpdate(Base):
 
     def test_the_value_with_the_day_of_the_quota(self):
         self.on()
-        rev = S.ler()["rev"]
+        rev = S.load()["rev"]
         st = Q.update(NOW)
         self.assertEqual((st["fundos"], st["dia"], st["sem_cota"], st["erro"]), (2, "2026-11-12", [], ""))
         lume, brisa = self.one("lume"), self.one("brisa")
         self.assertEqual((lume["valor"], lume["data_valor"], lume["cotacao"]), (1050.0, "2026-11-12", {"preco": 10.5, "em": "2026-11-12"}))
-        self.assertEqual((brisa["valor"], self.one("cdb")["valor"], S.ler()["rev"]), (7.81, 500, rev + 1))
+        self.assertEqual((brisa["valor"], self.one("cdb")["valor"], S.load()["rev"]), (7.81, 500, rev + 1))
         self.assertEqual(self.months(), [("202611", 200)])
         with open(Q.STATE_FILE, encoding="utf-8") as f:
             self.assertEqual(len(json.load(f)["cotas"]), 2, "do arquivo inteiro, só os da casa")
@@ -240,9 +240,9 @@ class TestUpdate(Base):
         self.assertFalse(Q.is_due(NOW.replace(hour=20)))
         self.assertFalse(Q.is_due(datetime(2026, 11, 17, 6, 0)), "antes das 7h")
         self.assertTrue(Q.is_due(datetime(2026, 11, 17, 7, 0)))
-        rev = S.ler()["rev"]
+        rev = S.load()["rev"]
         Q.update(datetime(2026, 11, 17, 7, 0))
-        self.assertEqual((self.months(), S.ler()["rev"]), ([("202611", 200), ("202611", 304)], rev))
+        self.assertEqual((self.months(), S.load()["rev"]), ([("202611", 200), ("202611", 304)], rev))
         self.house(fund("lume", LUME, 200))
         self.assertFalse(Q.is_due(datetime(2026, 11, 17, 8, 0)))
         Q.update(datetime(2026, 11, 17, 8, 0))
@@ -251,7 +251,7 @@ class TestUpdate(Base):
     def test_a_new_fund_and_one_that_cvm_does_not_have(self):
         self.on()
         Q.update(NOW)
-        self.house(fund("lume", LUME, 1), fund("velho", VELHO, 1))
+        self.house(fund("lume", LUME, 1), fund("velho", STALE, 1))
         self.assertTrue(Q.is_due(NOW), "um fundo novo não espera o dia seguinte")
         st = Q.update(NOW)
         self.assertEqual((st["sem_cota"], self.months()[1:]), (["velho"], [("202611", 200), ("202610", 404)]), "procura no mês e no anterior")
@@ -294,12 +294,12 @@ class TestSearch(Base):
             self.assertEqual((len(Q.search("fif")["itens"]), Q.search("fif")["mais"]), (1, True))
         with self.assertRaisesRegex(ValueError, "3 letras"):
             Q.search("lu")
-        self.assertEqual([n for n, _ in self.cvm.asked], ["registro_fundo_classe.zip"], "a lista fica guardada")
+        self.assertEqual([n for n, _ in self.cvm.asked], ["", "registro_fundo_classe.zip"], "olha a pasta e baixa a lista uma vez só: ela fica guardada")
 
     def test_the_list_gets_old(self):
         self.on()
         self.cvm.status = 500
-        with self.assertRaises(cvm.Erro):
+        with self.assertRaises(cvm.Err):
             Q.search("lume")
         self.cvm.status = None
         Q.search("lume")
@@ -310,55 +310,55 @@ class TestSearch(Base):
 
 class TestTools(Base):
     def use(self, tool, **args):
-        return S.usar_ferramenta({"nome": tool, "argumentos": args, "cliente": "Claude"})["texto"]
+        return S.use_tool({"nome": tool, "argumentos": args, "cliente": "Claude"})["texto"]
 
     def test_the_list_follows_the_switch(self):
-        has = lambda: "procurar_fundo" in [f["nome"] for f in definitions.lista(S.recursos(S.ler()))]  # noqa: E731
+        has = lambda: "procurar_fundo" in [f["nome"] for f in definitions.item_list(S.features(S.load()))]  # noqa: E731
         self.assertFalse(has())
         self.on()
         self.assertTrue(has())
-        self.assertIn('"Cota dos fundos":true', S.o_que_esta_ligado(S.ler()))
+        self.assertIn('"Cota dos fundos":true', S.what_is_enabled(S.load()))
 
     def test_search_register_and_change(self):
-        with self.assertRaisesRegex(definitions.ErroFerramenta, "desligada"):
+        with self.assertRaisesRegex(definitions.ToolError, "desligada"):
             self.use("procurar_fundo", nome="lume")
-        d, today = S.ler(), date(2026, 11, 16)
+        d, today = S.load(), date(2026, 11, 16)
         new = {"nome": "Lume", "tipo": "fundo", "cnpj": dotted(LUME), "quantidade": 10}
-        with self.assertRaisesRegex(definitions.ErroFerramenta, "desligada"):
-            F.chamar("novo_investimento", new, d, today)
+        with self.assertRaisesRegex(definitions.ToolError, "desligada"):
+            F.call_fn("novo_investimento", new, d, today)
         self.on()
         self.assertEqual(json.loads(self.use("procurar_fundo", nome="lume ações"))["itens"][0]["cnpj"], LUME)
         for bad, why in (({"quantidade": None}, "quantidade de cotas"), ({"tipo": "cdb"}, "só no tipo fundo"), ({"cnpj": "12"}, "14 números")):
-            with self.assertRaisesRegex(definitions.ErroFerramenta, why):
-                F.chamar("novo_investimento", {**new, **bad}, d, today)
-        self.assertIn("10 cotas (o valor acompanha a cota da CVM", F.chamar("novo_investimento", new, d, today)[0])
+            with self.assertRaisesRegex(definitions.ToolError, why):
+                F.call_fn("novo_investimento", {**new, **bad}, d, today)
+        self.assertIn("10 cotas (o valor acompanha a cota da CVM", F.call_fn("novo_investimento", new, d, today)[0])
         inv = d["investimentos"][-1]
         self.assertEqual((inv["cnpj"], inv["qtd"], inv["valor"]), (LUME, 10.0, 0))
-        self.assertIn("quando a cota da CVM chegar", F.chamar("atualizar_investimento", {"id": inv["id"], "quantidade": 11}, d, today)[0])
+        self.assertIn("quando a cota da CVM chegar", F.call_fn("atualizar_investimento", {"id": inv["id"], "quantidade": 11}, d, today)[0])
         Q.apply(d, {LUME: {"preco": 10.5, "em": "2026-11-12"}})
-        text = F.chamar("atualizar_investimento", {"id": inv["id"], "quantidade": 20}, d, today)[0]
+        text = F.call_fn("atualizar_investimento", {"id": inv["id"], "quantidade": 20}, d, today)[0]
         self.assertIn("20 cotas a R$ 10,50 = R$ 210,00, com a cota de 12/11/2026", text)
         self.assertEqual((inv["valor"], inv["data_valor"]), (210.0, "2026-11-12"))
-        item = next(x for x in json.loads(F.chamar("investimentos", {}, d, today)[0])["investimentos"] if x["id"] == inv["id"])
+        item = next(x for x in json.loads(F.call_fn("investimentos", {}, d, today)[0])["investimentos"] if x["id"] == inv["id"])
         self.assertEqual((item["cnpj"], item["quantidade"], item["cota"], item["cota_do_dia"]), (LUME, 20.0, 10.5, "2026-11-12"))
 
     def test_check_now(self):
         with self.assertRaisesRegex(Exception, "desligada"):
-            S.conferir_agora("fundos")
+            S.check_now("fundos")
         self.on()
         with mock.patch.object(S.threading, "Thread") as t:
-            self.assertIn("Buscando a cota", S.conferir_agora("fundos"))
+            self.assertIn("Buscando a cota", S.check_now("fundos"))
             self.assertIs(t.call_args.kwargs["target"], Q.quietly)
             self.use("novo_investimento", nome="Brisa", tipo="fundo", cnpj=BRISA, quantidade=1)
             self.assertIs(t.call_args.kwargs["target"], Q.quietly, "o fundo novo já busca a cota")
         self.house()
         with self.assertRaisesRegex(Exception, "Nenhum investimento"):
-            S.conferir_agora("fundos")
+            S.check_now("fundos")
 
     def test_the_routes(self):
-        from tests.base import Servidor
-        s = Servidor(env={"GERENCIA_CVM": self.cvm.url})
-        self.addCleanup(s.parar)
+        from tests.base import Server
+        s = Server(env={"GERENCIA_CVM": self.cvm.url})
+        self.addCleanup(s.stop)
         self.assertEqual(s.get("/api/fundos")[2]["ligado"], False)
         self.assertEqual(s.post("/api/fundos", {"procurar": "lume"})[0], 400)
         self.assertEqual(s.post("/api/fundos", {"ligado": True})[2]["ligado"], True)

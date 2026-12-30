@@ -50,9 +50,9 @@ with sync_playwright() as p:
         pg.wait_for_timeout(700)
         # Na tela do bloco, a linha do MemorIA (.dh-brand) só com o Conversar e o Falar (e o Adicionar)
         check(a.locator(".dh-brand .full-btn").count() == 0, f"{tag}: 1.74.2: no bloco, sem a Tela cheia")
-        AGORA = "(el) => el._go('/', true)"
+        NOW = "(el) => el._go('/', true)"
         if w < 1100:
-            a.evaluate(AGORA)
+            a.evaluate(NOW)
             pg.wait_for_timeout(500)
             check(a.locator(".full-btn").count() == 0, f"{tag}: abaixo de 1100 px, sem Tela cheia também no Agora")
             check(not errs, f"{tag}: sem erros {errs}")
@@ -67,7 +67,7 @@ with sync_playwright() as p:
         check(a.locator('.leaf-top [aria-label="Opções da folha"]').count() >= 1, f"{tag}: fora da Tela cheia, o ⋯ da folha")
         before = a.evaluate(LEAF)
         # ---- o botão fica no Agora, ao lado do Conversar e do Falar
-        a.evaluate(AGORA)
+        a.evaluate(NOW)
         pg.wait_for_timeout(600)
         btn = a.locator(".brand-head .full-btn")
         row = [x.get_attribute("aria-label") for x in a.locator(".brand-head .head-row button").all() if x.is_visible()]
@@ -93,13 +93,13 @@ with sync_playwright() as p:
         check(span[0] <= 60 and span[1] >= w - 60, f"{tag}: o caderno na largura toda, pouca borda dos lados ({span} de {w})")
         nav = a.evaluate(NAV)
         check(nav[0] >= H - 10, f"{tag}: a barra de baixo escondida, só uma faixa fina ({nav})")
-        sair = a.locator(".full-sair")
-        sb = sair.bounding_box() if sair.count() == 1 else None
-        check(sb is not None and sb["y"] <= 20 and sb["x"] + sb["width"] >= w - 24 and round(sb["height"]) == 44 and sair.inner_text().strip() == "Sair da tela cheia", f"{tag}: 1.74.2: o Sair da tela cheia no alto à direita ({sb})")
+        leave = a.locator(".full-sair")
+        sb = leave.bounding_box() if leave.count() == 1 else None
+        check(sb is not None and sb["y"] <= 20 and sb["x"] + sb["width"] >= w - 24 and round(sb["height"]) == 44 and leave.inner_text().strip() == "Sair da tela cheia", f"{tag}: 1.74.2: o Sair da tela cheia no alto à direita ({sb})")
         # o fim do texto do nome (o h1 ocupa a linha toda) e o alto do caderno
-        fim = a.evaluate("(el) => { const r = document.createRange(); r.selectNodeContents(el.renderRoot.querySelector('.dh-text h1')); return Math.round(r.getBoundingClientRect().right); }")
-        topo = a.evaluate("(el) => Math.round(el.renderRoot.querySelector('.pad').getBoundingClientRect().top)")
-        check(sb is not None and fim < sb["x"] and sb["y"] + sb["height"] <= topo + 1, f"{tag}: 1.74.2: sem cobrir o nome do bloco nem o caderno ({fim}, {topo}, {sb})")
+        end = a.evaluate("(el) => { const r = document.createRange(); r.selectNodeContents(el.renderRoot.querySelector('.dh-text h1')); return Math.round(r.getBoundingClientRect().right); }")
+        top = a.evaluate("(el) => Math.round(el.renderRoot.querySelector('.pad').getBoundingClientRect().top)")
+        check(sb is not None and end < sb["x"] and sb["y"] + sb["height"] <= top + 1, f"{tag}: 1.74.2: sem cobrir o nome do bloco nem o caderno ({end}, {top}, {sb})")
         pg.screenshot(path=str(SHOTS / f"cheia-{scheme}-{w}.png"))
         # o mouse na faixa: a barra aparece, com Sair da tela cheia
         pg.mouse.move(w / 2, H - 3)

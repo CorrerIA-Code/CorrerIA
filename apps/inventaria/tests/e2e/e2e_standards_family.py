@@ -8,15 +8,15 @@
 - a janela do item sem o Conversar;
 - no Catalogar itens com IA, a Zona embaixo do Cômodo e fechando pelo título;
 - no Agora, o Abrir tudo e o Fechar tudo dos cartões."""
-from e2e_lib import OVERFLOW, adicionar, main
+from e2e_lib import OVERFLOW, add, main
 
-ATIVO = """(() => { let a = document.activeElement; while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement;
+ACTIVE = """(() => { let a = document.activeElement; while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement;
   if (!a || a === document.body) return null; const s = getComputedStyle(a);
   return { el: a.tagName + '.' + a.className + ' ' + (a.getAttribute('data-v') || ''), estilo: s.outlineStyle, largura: s.outlineWidth, cor: s.outlineColor, foco: document.documentElement.dataset.foco || '' }; })()"""
-COR_APP = "getComputedStyle(document.documentElement).getPropertyValue('--a-text').trim()"
-PINTA = """(sel) => { const e = document.querySelector(sel); if (!e) return null; const s = getComputedStyle(e);
+APP_COLOR = "getComputedStyle(document.documentElement).getPropertyValue('--a-text').trim()"
+RENDERS = """(sel) => { const e = document.querySelector(sel); if (!e) return null; const s = getComputedStyle(e);
   return [s.backgroundColor, s.borderTopColor, s.outlineStyle, s.boxShadow, s.filter, s.color].join(' | '); }"""
-ORDEM = """(() => { const v = document.querySelector('#view'); const at = (sel) => { const e = v.querySelector(sel); return e ? [...v.querySelectorAll('*')].indexOf(e) : -1; };
+ORDER = """(() => { const v = document.querySelector('#view'); const at = (sel) => { const e = v.querySelector(sel); return e ? [...v.querySelectorAll('*')].indexOf(e) : -1; };
   return [at('[data-input="room-filter"]'), at('.alto-lista .agrupar'), at('.strip'), at('#zones')]; })()"""
 
 
@@ -37,30 +37,30 @@ async def body(r, p):
     await pg.wait_for_timeout(200)
     await pg.click('.agrupar-seg button[data-v="cat"]')
     await pg.evaluate("document.querySelector('.agrupar-seg button[data-v=\"cat\"]').focus()")  # como o app faz depois de desenhar
-    a = await pg.evaluate(ATIVO)
+    a = await pg.evaluate(ACTIVE)
     r.eq([a["estilo"], a["foco"]], ["none", "ponteiro"], "depois do clique, o foco posto de volta não mostra o contorno")
     if await pg.locator('[data-input="room-filter"]').count():
         await pg.click('[data-input="room-filter"]')
-    a = await pg.evaluate(ATIVO)
+    a = await pg.evaluate(ACTIVE)
     r.check(a is None or a["estilo"] == "none", "o campo de texto clicado sem o contorno (fica a borda)")
     await pg.keyboard.press("Tab")
     await pg.wait_for_timeout(500)  # o botão anima o contorno
-    a = await pg.evaluate(ATIVO)
-    cor = rgb(await pg.evaluate(COR_APP))
-    r.eq([a["estilo"], a["largura"], a["cor"], a["foco"]], ["solid", "2px", cor, "teclado"], "com o Tab, o contorno de 2 px na cor do app (" + a["el"] + ")")
+    a = await pg.evaluate(ACTIVE)
+    color = rgb(await pg.evaluate(APP_COLOR))
+    r.eq([a["estilo"], a["largura"], a["cor"], a["foco"]], ["solid", "2px", color, "teclado"], "com o Tab, o contorno de 2 px na cor do app (" + a["el"] + ")")
     await pg.mouse.click(5, 5)
 
     # -- passar o mouse não pinta nada
     await r.open(pg, "#/mais", ".menu-list")
-    antes = await pg.evaluate(PINTA, ".menu-list li:not(.na-lateral) .menu-row")
+    before = await pg.evaluate(RENDERS, ".menu-list li:not(.na-lateral) .menu-row")
     await pg.hover(".menu-list li:not(.na-lateral) .menu-row")
-    r.eq(await pg.evaluate(PINTA, ".menu-list li:not(.na-lateral) .menu-row"), antes, "a linha do Mais não muda ao passar o mouse")
+    r.eq(await pg.evaluate(RENDERS, ".menu-list li:not(.na-lateral) .menu-row"), before, "a linha do Mais não muda ao passar o mouse")
     await r.open(pg, "#/", ".tag")
     for sel in ('.top-actions [data-act="add-menu"]', ".chat-top", ".home-busca .busca-rapida .input"):
-        antes = await pg.evaluate(PINTA, sel)
+        before = await pg.evaluate(RENDERS, sel)
         await pg.hover(sel)
         await pg.wait_for_timeout(200)
-        r.eq(await pg.evaluate(PINTA, sel), antes, f"{sel}: nada muda ao passar o mouse")
+        r.eq(await pg.evaluate(RENDERS, sel), before, f"{sel}: nada muda ao passar o mouse")
     await pg.mouse.move(5, 5)
 
     # -- o Agora: o Abrir tudo e o Fechar tudo dos cartões
@@ -76,7 +76,7 @@ async def body(r, p):
 
     # -- o cômodo: a busca e o Abrir tudo, o Agrupar por, as fotos e os grupos
     await r.open(pg, "#/c/sala", ".rhead")
-    o = await pg.evaluate(ORDEM)
+    o = await pg.evaluate(ORDER)
     # O Abrir tudo e o Fechar tudo foram para a linha da contagem, ao lado do Selecionar; a busca só com mais de 6
     o = [x for x in o[:1] if x != -1] + o[1:]
     r.check(-1 not in o and o == sorted(o), f"a busca, o Agrupar por, as fotos e os grupos, nesta ordem ({o})")
@@ -105,7 +105,7 @@ async def body(r, p):
 
     # -- o Catalogar: a Zona embaixo do Cômodo, fechando pelo título (dentro do menu Adicionar)
     await r.open(pg, "#/c/quarto", ".rhead")
-    await adicionar(pg, "catalog")
+    await add(pg, "catalog")
     await pg.wait_for_selector("#c-zone")
     pos = await pg.evaluate("(() => { const c = document.querySelector('#c-room').closest('.field').getBoundingClientRect(), z = document.querySelector('#c-zone').closest('.field'); return [z.getBoundingClientRect().top >= c.bottom - 1, z.classList.contains('dobravel')]; })()")
     r.eq(pos, [True, True], "a Zona embaixo do Cômodo, e ela fecha")

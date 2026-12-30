@@ -19,7 +19,7 @@ import fetch  # noqa: E402
 import links  # noqa: E402
 import update  # noqa: E402
 
-LOJA = "https://www.loja.com.br"
+STORE = "https://www.loja.com.br"
 NO_DOMAIN = urllib.error.URLError(socket.gaierror(socket.EAI_NONAME, "x"))
 
 
@@ -51,7 +51,7 @@ class Site:
 
 
 class LookTest(unittest.TestCase):
-    def look(self, answer, url=f"{LOJA}/planos", **more):
+    def look(self, answer, url=f"{STORE}/planos", **more):
         return Site({url: answer, **more.pop("others", {})}, **more).visitor().check(url)
 
     def test_open_dead_or_unknown(self):
@@ -75,19 +75,19 @@ class LookTest(unittest.TestCase):
 
     def test_what_the_site_does_not_allow(self):
         rules = b"User-agent: *\nDisallow: /planos"
-        site = Site({f"{LOJA}/planos": (404, ""), f"{LOJA}/": (200, "")}, robots=rules)
-        self.assertEqual(site.visitor().check(f"{LOJA}/planos"), (links.UNKNOWN, "o site não deixa robô abrir"))
-        self.assertNotIn(f"{LOJA}/planos", site.asked, "nem pede")
-        self.assertEqual(site.visitor().check(f"{LOJA}/")[0], links.OPENED)
+        site = Site({f"{STORE}/planos": (404, ""), f"{STORE}/": (200, "")}, robots=rules)
+        self.assertEqual(site.visitor().check(f"{STORE}/planos"), (links.UNKNOWN, "o site não deixa robô abrir"))
+        self.assertNotIn(f"{STORE}/planos", site.asked, "nem pede")
+        self.assertEqual(site.visitor().check(f"{STORE}/")[0], links.OPENED)
         for answer in ((503, ""), (429, "")):
-            self.assertEqual(self.look((200, ""), others={f"{LOJA}/robots.txt": answer})[0], links.UNKNOWN, "sem saber o que ele deixa, não abre")
+            self.assertEqual(self.look((200, ""), others={f"{STORE}/robots.txt": answer})[0], links.UNKNOWN, "sem saber o que ele deixa, não abre")
 
     def test_a_pause_between_two_requests_to_the_same_site(self):
-        site = Site({f"{LOJA}/planos": (200, ""), f"{LOJA}/a": (200, "")})
+        site = Site({f"{STORE}/planos": (200, ""), f"{STORE}/a": (200, "")})
         visitor = site.visitor()
-        visitor.check(f"{LOJA}/planos")
-        visitor.check(f"{LOJA}/a")
-        self.assertEqual((site.asked, site.slept), ([f"{LOJA}/robots.txt", f"{LOJA}/planos", f"{LOJA}/a"], [links.PAUSE] * 2), "o robots.txt uma vez só")
+        visitor.check(f"{STORE}/planos")
+        visitor.check(f"{STORE}/a")
+        self.assertEqual((site.asked, site.slept), ([f"{STORE}/robots.txt", f"{STORE}/planos", f"{STORE}/a"], [links.PAUSE] * 2), "o robots.txt uma vez só")
 
 
 class VisitTest(unittest.TestCase):

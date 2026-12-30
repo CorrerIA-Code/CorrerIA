@@ -6,8 +6,8 @@ import unittest.mock as mock
 from _boot import UnitBase, helpers, server as S
 
 
-def novidade(tipo, titulo, boato=False):
-    return {"tipo": tipo, "titulo": titulo, "resumo": "", "data": "2026-10-20", "fonte": "https://www.exemplo.com.br/aviso", "site": "exemplo.com.br", "boato": boato}
+def news(kind, title, rumor=False):
+    return {"tipo": kind, "titulo": title, "resumo": "", "data": "2026-10-20", "fonte": "https://www.exemplo.com.br/aviso", "site": "exemplo.com.br", "boato": rumor}
 
 
 class Recall(UnitBase):
@@ -16,22 +16,22 @@ class Recall(UnitBase):
         self.ha = self.fake_ha()
         self.store.settings.update(ha_sensors=True)
 
-    def guarda(self, iid, *novidades):
-        S.news_save_result(iid, {"produto": "", "novidades": list(novidades)})
+    def stashes(self, iid, *news_items):
+        S.news_save_result(iid, {"produto": "", "novidades": list(news_items)})
 
     def posts(self):
         return self.ha.calls("POST", "/core/api/states/" + S.RECALL_SENSOR)
 
     def test_sem_recall_fica_desligado(self):
-        self.guarda("sal-007", novidade("atualizacao", "Atualização do sistema"))
+        self.stashes("sal-007", news("atualizacao", "Atualização do sistema"))
         S.publish_recall_sensor()
         st = self.ha.state(S.RECALL_SENSOR)
         self.assertEqual((st["state"], st["attributes"]["quantidade"], st["attributes"]["device_class"]), ("off", 0, "problem"))
         self.assertEqual(st["attributes"]["icon"], "mdi:shield-check-outline")
 
     def test_recall_liga_com_o_item_e_o_comodo_sem_boato(self):
-        self.guarda("sal-007", novidade("recall", "Recall da fonte de energia"), novidade("recall", "Dizem que vai ter recall", boato=True))
-        self.guarda("sal-009", novidade("lancamento", "Modelo novo"))
+        self.stashes("sal-007", news("recall", "Recall da fonte de energia"), news("recall", "Dizem que vai ter recall", rumor=True))
+        self.stashes("sal-009", news("lancamento", "Modelo novo"))
         S.publish_recall_sensor()
         st = self.ha.state(S.RECALL_SENSOR)
         self.assertEqual(st["state"], "on")
@@ -43,7 +43,7 @@ class Recall(UnitBase):
         S.publish_recall_sensor()
         S.publish_recall_sensor()
         self.assertEqual(len(self.posts()), 1)
-        self.guarda("sal-007", novidade("recall", "Recall da fonte"))
+        self.stashes("sal-007", news("recall", "Recall da fonte"))
         S.publish_recall_sensor()
         self.assertEqual(len(self.posts()), 2)
         S._recall_sensor["at"] -= 901
@@ -51,7 +51,7 @@ class Recall(UnitBase):
         self.assertEqual(len(self.posts()), 3, "o Home Assistant reiniciou: volta em até 15 minutos")
 
     def test_um_item_apagado_ou_um_bem_escondido_sai(self):
-        self.guarda("sal-007", novidade("recall", "Recall da fonte"))
+        self.stashes("sal-007", news("recall", "Recall da fonte"))
         self.store.data["items"] = [i for i in self.store.data["items"] if i["id"] != "sal-007"]
         self.assertEqual(S.recall_state()["state"], "off")
 

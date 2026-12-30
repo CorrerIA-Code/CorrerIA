@@ -4,17 +4,17 @@ import { applyCats } from "../core/constants.js";
 import { syncLook } from "../core/look.js";
 import { S, derive } from "../core/state.js";
 import { $$, ic } from "../helpers/format.js";
-import { usaLista, usaPend } from "../screens/home.js";
-import { attrs, desenhar, html, markBusy } from "../shared/lit.js";
+import { usesList, usesPend } from "../screens/home.js";
+import { attrs, draw, html, markBusy } from "../shared/lit.js";
 
 // ------------------------------------------------------------------ API
 /* O que houve e o que fazer, com as mesmas palavras em todos. Onde a tela não carregou, só o começo (o curto), com o Tentar de novo embaixo (o
-   naoVeio); na volta, ela carrega sozinha (o conferirVolta) */
-const FORA_DO_AR = { rede: [`Sem conexão com o ${globalThis.appsDoSite?.casa().onde || "Home Assistant"}.`, "Tente de novo."], app: ["O InventarIA não respondeu.", "Espere um pouco e tente de novo."] };
-export const foraDoAr = (k, status) => Object.assign(new Error(FORA_DO_AR[k].join(" ")), { status, semRede: true, curto: FORA_DO_AR[k][0] });
-export const naoVeio = (e, attr = { 'data-act': 'de-novo' }) => html`<div class="nao-veio" role="status" ?data-volta=${e.semRede}><p class="muted">${e.curto || e.message}</p><button type="button" class="btn" ${attrs(attr)}>${ic("refresh")}Tentar de novo</button></div>`;
-export const deNovo = (b) => { markBusy(b, html`<span class="spin"></span>Carregando`); };
-export const naoCarregou = (e, ...quais) => quais.forEach((k) => $$(`#view [data-slot="${k}"]`).forEach((el) => { desenhar(naoVeio(e), el); }));
+   naoVeio); na volta, ela carrega sozinha (o checkReturn) */
+const OFFLINE = { rede: [`Sem conexão com o ${globalThis.appsDoSite?.casa().onde || "Home Assistant"}.`, "Tente de novo."], app: ["O InventarIA não respondeu.", "Espere um pouco e tente de novo."] };
+export const offline = (k, status) => Object.assign(new Error(OFFLINE[k].join(" ")), { status, semRede: true, curto: OFFLINE[k][0] });
+export const didNotCome = (e, attr = { 'data-act': 'de-novo' }) => html`<div class="nao-veio" role="status" ?data-volta=${e.semRede}><p class="muted">${e.curto || e.message}</p><button type="button" class="btn" ${attrs(attr)}>${ic("refresh")}Tentar de novo</button></div>`;
+export const again = (b) => { markBusy(b, html`<span class="spin"></span>Carregando`); };
+export const didNotLoad = (e, ...whichOnes) => whichOnes.forEach((k) => $$(`#view [data-slot="${k}"]`).forEach((el) => { draw(didNotCome(e), el); }));
 export const API = {
   async req(method, path, body) {
     if (window.INV_BACKEND) return window.INV_BACKEND(method, path, body);
@@ -26,17 +26,17 @@ export const API = {
         body: body !== undefined ? JSON.stringify(body) : undefined,
       });
     } catch {
-      throw foraDoAr("rede", 0);
+      throw offline("rede", 0);
     }
     let data = null;
     if ((res.headers.get("content-type") || "").includes("json")) { try { data = await res.json(); } catch { data = null; } }
     if (!res.ok) {
-      if (!(data && data.error) && [502, 503, 504].includes(res.status)) throw foraDoAr("app", res.status); // o app reiniciando
+      if (!(data && data.error) && [502, 503, 504].includes(res.status)) throw offline("app", res.status); // o app reiniciando
       const msg = data?.error || (res.status === 401 || res.status === 403
         ? `A sessão do ${globalThis.appsDoSite?.casa().onde || "Home Assistant"} expirou. Recarregue a página.` : `Erro ${res.status} no servidor.`);
       throw Object.assign(new Error(msg), { status: res.status, data });
     }
-    if (data === null) throw foraDoAr("app", res.status); // uma página no lugar dos dados: o app reiniciando
+    if (data === null) throw offline("app", res.status); // uma página no lugar dos dados: o app reiniciando
     if (data.tirei) toast(data.tirei, { ms: 7000 }); // «Tirei o IMEI do nome.», venha de que tela vier
     return data;
   },
@@ -60,7 +60,7 @@ export const API = {
 };
 
 export async function loadData() {
-  const desde = Date.now(), d = await API.get("api/data");
+  const since = Date.now(), d = await API.get("api/data");
   Object.assign(S, {
     rooms: d.rooms || [], items: d.items || [], rev: d.rev || 0, updatedAt: d.updatedAt, user: d.user || null,
     version: d.version || "", features: d.features || {}, settings: d.settings || {}, loaded: true, error: null, stale: false,
@@ -82,8 +82,8 @@ export async function loadData() {
   });
   applyCats(d.cats, d.consCats || null);
   derive();
-  usaLista(d.na_lista, desde, d.na_lista_todos); // Quem já está na lista de compras, do que o EconomIA disse por último
-  usaPend("novas", d.novas, desde); // e as novidades que ninguém leu
-  usaPend("notas", d.notas, desde); // e as notas fiscais por lançar
+  usesList(d.na_lista, since, d.na_lista_todos); // Quem já está na lista de compras, do que o EconomIA disse por último
+  usesPend("novas", d.novas, since); // e as novidades que ninguém leu
+  usesPend("notas", d.notas, since); // e as notas fiscais por lançar
   syncLook();
 }

@@ -2,18 +2,18 @@
 import { html, nothing, repeat } from "../../../vendor/lit-all.min.js";
 import { foldText, everyLabel, PERIODS as PERIODS_DAY, periodOfHour } from "../../../../rootfs/app/services/kinds.js";
 import { PERIODS, SCORE_MAX } from "../../../../rootfs/app/services/score.js";
-import { dizQuem } from "../../../../rootfs/app/services/take-turns.js";
-import { colorVars, ymd, comE, naoDeu } from "../../helpers/util.js";
+import { saysWho } from "../../../../rootfs/app/services/take-turns.js";
+import { colorVars, ymd, withAnd, failedMsg } from "../../helpers/util.js";
 import { KIND_UI } from "../routines/labels.js";
 import { pathOf } from "../../core/routes.js";
-import { corPessoa } from "../family/calendar-owners.js";
+import { personColor } from "../family/calendar-owners.js";
 import { timeField } from "../../components/when-picker.js";
-import { quandoBusca } from "../now/panel-rules.js";
-import { outroNaHora, outroFecha } from "../now/other-number.js";
+import { whenSearch } from "../now/panel-rules.js";
+import { otherRightThen, otherCloses } from "../now/other-number.js";
 import { icon, initial } from "./terms.js";
 
 // o Outro do O placar fecha abre com o de agora
-const CADA_DE = { semana: { n: 7, unit: "dias" }, quinzena: { n: 2, unit: "semanas" }, mes: { n: 1, unit: "meses" } };
+const EACH_OF = { semana: { n: 7, unit: "dias" }, quinzena: { n: 2, unit: "semanas" }, mes: { n: 1, unit: "meses" } };
 
 export const ScoreSettings = (Base) =>
   class extends Base {
@@ -46,7 +46,7 @@ export const ScoreSettings = (Base) =>
      * Mais › Recompensas com os Deméritos (criar, mudar, apagar) e o que vale pontos (as rotinas, manutenções e remédios com pontos; o toque abre a
      * ficha). O Placar foi para Configurações › Opções; desligado, a tela diz onde ligar.
      */
-    _renderRewardsMais(lado = nothing) {
+    _renderMoreRewards(side = nothing) {
       const s = this._score();
       if (!(s && s.enabled && s.participants.length))
         return html`<div class="panel score-off" id="recompensas-off">
@@ -54,13 +54,13 @@ export const ScoreSettings = (Base) =>
           <div class="ai-actions"><button class="btn outline" @click=${() => this._go(pathOf({ name: "more", tab: "opcoes", config: true }))}>${icon("settings-2")}Abrir as Opções</button></div>
         </div>`;
       // Um Procurar só, no alto, como nos Calendários (o Abrir tudo na mesma linha, `lado`), que procura nos Deméritos e no Valem pontos
-      const achou = this._demerits().some((d) => this._casa("rec", d.title)) || this._valemLista().some((c) => this._casa("rec", c.summary, dizQuem(c)));
-      return html`${this._buscaCampo("rec", "Procurar nos deméritos e no que vale pontos", !achou, lado)}
-        ${this._renderDemeritsSettings()} ${this._renderValemPontos()}`;
+      const didFind = this._demerits().some((d) => this._matches("rec", d.title)) || this._validList().some((c) => this._matches("rec", c.summary, saysWho(c)));
+      return html`${this._searchField("rec", "Procurar nos deméritos e no que vale pontos", !didFind, side)}
+        ${this._renderDemeritsSettings()} ${this._renderWorthPoints()}`;
     }
 
     /** O que vale pontos, do catálogo (Mais › Rotinas), do que vale mais para o que vale menos. */
-    _valemLista() {
+    _validList() {
       const all = (this._ix().catalog || []).filter((c) => c.points > 0);
       const seen = new Set();
       const list = all
@@ -75,22 +75,22 @@ export const ScoreSettings = (Base) =>
       return list;
     }
 
-    _renderValemPontos() {
-      const list = this._valemLista();
-      // O quando de cada uma depois do tipo e de quem («Rotina · Beto · amanhã às 07:00», «venceu há 2 dias»), o quandoBusca da busca da Tela cheia,
+    _renderWorthPoints() {
+      const list = this._validList();
+      // O quando de cada uma depois do tipo e de quem («Rotina · Beto · amanhã às 07:00», «venceu há 2 dias»), o whenSearch da busca da Tela cheia,
       // pelo next e o time do catálogo (a atrasada, sem a próxima, pelo late)
       const now = new Date(this._now);
-      const quando = (c) => (c.next ? ` · ${quandoBusca({ when: c.next, time: c.time || "", late: !!c.late }, now)}` : "");
-      const vistas = list.filter((c) => this._casa("rec", c.summary, dizQuem(c)));
-      if (this._buscando("rec") && !vistas.length) return nothing;
+      const when = (c) => (c.next ? ` · ${whenSearch({ when: c.next, time: c.time || "", late: !!c.late }, now)}` : "");
+      const sights = list.filter((c) => this._matches("rec", c.summary, saysWho(c)));
+      if (this._searching("rec") && !sights.length) return nothing;
       return html`<div class="panel valem-pontos" id="valem-pontos" data-resultados>
         ${this._secHead("star", "Valem pontos", list.length ? null : "Nenhuma rotina vale pontos. Escolha os pontos na ficha de cada rotina.")}
         ${repeat(
-          vistas,
+          sights,
           (c) => c.key,
           (c) => html`<button class="row cat-row vp-row" data-resultado style=${colorVars(this._colorOfEvent(c), this._dark)} @click=${() => this._openIndexItem(c)}>
             <span class="tile" aria-hidden="true">${icon(KIND_UI[c.kind] ? KIND_UI[c.kind].icon : "repeat")}</span>
-            <span class="grow"><div class="label">${c.summary}</div><div class="hint">${KIND_UI[c.kind] ? KIND_UI[c.kind].label : ""}${c.who ? ` · ${dizQuem(c)}` : ""}<span class="vp-quando">${quando(c)}</span></div></span>
+            <span class="grow"><div class="label">${c.summary}</div><div class="hint">${KIND_UI[c.kind] ? KIND_UI[c.kind].label : ""}${c.who ? ` · ${saysWho(c)}` : ""}<span class="vp-quando">${when(c)}</span></div></span>
             <span class="pts">+${c.points}</span>
             ${icon("chevron-right")}
           </button>`,
@@ -103,10 +103,10 @@ export const ScoreSettings = (Base) =>
       const people = (this._ix().people || []).filter((p) => !p.pet).map((p) => p.name);
       const names = [...new Set([...s.participants, ...people])];
       // Conta do começo do período de agora: os pontos e o prêmio dele ficam
-      const outro = outroNaHora(this, "placar", {
+      const other = otherRightThen(this, "placar", {
         seg: true,
         pronta: s.period !== "outro",
-        atual: s.every || CADA_DE[s.period] || CADA_DE.semana,
+        atual: s.every || EACH_OF[s.period] || EACH_OF.semana,
         max: SCORE_MAX,
         antes: "A cada",
         rotulo: "De quanto em quanto tempo o placar fecha",
@@ -114,8 +114,8 @@ export const ScoreSettings = (Base) =>
         base: (s.current && s.current.start) || ymd(new Date()),
         grava: (every, anchor) => this._scorePrefs({ period: "outro", every, anchor }),
       });
-      const pronta = (period) => {
-        outroFecha(this, "placar");
+      const ready = (period) => {
+        otherCloses(this, "placar");
         if (s.period !== period) this._scorePrefs({ period, anchor: ymd(new Date()) });
       };
       return html`<div class="panel score-set" id="placar">
@@ -125,12 +125,12 @@ export const ScoreSettings = (Base) =>
         <div class="field"><span class="flabel">Quem participa</span>
           <div class="chip-row">${names.map((n) => {
             const on = s.participants.includes(n);
-            return html`<button class="pick person list ${on ? "on" : ""}" style=${corPessoa(this, n)} aria-pressed=${on ? "true" : "false"} @click=${() => this._scorePrefs({ participants: on ? s.participants.filter((x) => x !== n) : [...s.participants, n] })}><span class="avatar sm">${initial(n)}</span><span>${n}</span></button>`;
+            return html`<button class="pick person list ${on ? "on" : ""}" style=${personColor(this, n)} aria-pressed=${on ? "true" : "false"} @click=${() => this._scorePrefs({ participants: on ? s.participants.filter((x) => x !== n) : [...s.participants, n] })}><span class="avatar sm">${initial(n)}</span><span>${n}</span></button>`;
           })}</div>
         </div>
         <div class="field"><span class="flabel">O placar fecha</span>
-          <div class="seg quatro" role="radiogroup" aria-label="O placar fecha">${Object.entries(PERIODS).filter(([k]) => k !== "outro").map(([k, p]) => { const on = !outro.on && s.period === k; return html`<button type="button" class=${on ? "on" : ""} role="radio" aria-checked=${on ? "true" : "false"} @click=${() => pronta(k)}>${icon({ semana: "calendar-days", quinzena: "calendar-range", mes: "calendar" }[k])}<span>${p.label}</span></button>`; })}${outro.botao}</div>
-          ${outro.linha}
+          <div class="seg quatro" role="radiogroup" aria-label="O placar fecha">${Object.entries(PERIODS).filter(([k]) => k !== "outro").map(([k, p]) => { const on = !other.on && s.period === k; return html`<button type="button" class=${on ? "on" : ""} role="radio" aria-checked=${on ? "true" : "false"} @click=${() => ready(k)}>${icon({ semana: "calendar-days", quinzena: "calendar-range", mes: "calendar" }[k])}<span>${p.label}</span></button>`; })}${other.botao}</div>
+          ${other.linha}
         </div>
         <div class="row switch-row">
           <div class="grow"><div class="label">Marcar pontos em Recompensas</div><div class="hint">Mostra o cartão <b>Para pontuar hoje</b>.</div></div>
@@ -146,14 +146,14 @@ export const ScoreSettings = (Base) =>
         </div>
         <div class="row switch-row">
           <div class="grow"><div class="label">Na tela cheia do Agora</div><div class="hint">Os pontos e quem está ganhando.</div></div>
-          <label class="switch"><input type="checkbox" switch role="switch" .checked=${this._placarFullOn()} @change=${(e) => this._saveAppPrefs({ placar_cheia: e.target.checked ? null : false })} aria-label="Placar na tela cheia do Agora" /><span class="track"></span></label>
+          <label class="switch"><input type="checkbox" switch role="switch" .checked=${this._scoreboardFullOn()} @change=${(e) => this._saveAppPrefs({ placar_cheia: e.target.checked ? null : false })} aria-label="Placar na tela cheia do Agora" /><span class="track"></span></label>
         </div>
         <div class="row switch-row">
           <div class="grow"><div class="label">Lembrete diário</div><div class="hint">Os pontos e quem está ganhando, no celular.</div></div>
           <label class="switch"><input type="checkbox" switch role="switch" .checked=${!!s.remind} @change=${(e) => this._scorePrefs({ remind: e.target.checked ? "20:00" : null })} aria-label="Lembrete diário" /><span class="track"></span></label>
         </div>
         ${s.remind ? html`<div class="sub-op"><div class="sub-box">${this._renderScoreRemind(s)}</div></div>` : nothing}
-        ${this._renderMesadaOpcao(s)}
+        ${this._renderAllowanceOption(s)}
         </div></div>
       </div>`;
     }
@@ -185,10 +185,10 @@ export const ScoreSettings = (Base) =>
         <span class="flabel quem-l">Quem recebe</span>
         <div class="chip-row quem" role="group" aria-label="Quem recebe o lembrete">${s.participants.map((n) => {
           const on = to.includes(n);
-          return html`<button class="pick quem-p list ${on ? "on" : ""} ${reach(n) ? "" : "sem"}" style=${corPessoa(this, n)} aria-pressed=${on ? "true" : "false"} @click=${() => toggle(n)}>${icon("user-round", "dot-ic")}<b>${n}</b>${reach(n) ? nothing : html`<small>sem celular</small>`}</button>`;
+          return html`<button class="pick quem-p list ${on ? "on" : ""} ${reach(n) ? "" : "sem"}" style=${personColor(this, n)} aria-pressed=${on ? "true" : "false"} @click=${() => toggle(n)}>${icon("user-round", "dot-ic")}<b>${n}</b>${reach(n) ? nothing : html`<small>sem celular</small>`}</button>`;
         })}</div>
         ${to.length && without.length
-            ? html`<span class="field-hint">${icon("info")}<span>Sem celular para ${comE(without)}: ${window.appsDoSite.casa().comoLigar}</span></span>`
+            ? html`<span class="field-hint">${icon("info")}<span>Sem celular para ${withAnd(without)}: ${window.appsDoSite.casa().comoLigar}</span></span>`
             : nothing}
         <button class="btn outline remind-test" ?disabled=${!mine} @click=${() => this._testScoreReminder()}>${icon("send")}Testar no meu celular</button>
         ${/* o porquê na tela, embaixo do botão (a skill textos, regra 6) */ ""}${mine ? nothing : html`<p class="field-hint test-why">${icon("info")}<span>${window.appsDoSite.casa().semCelular}</span></p>`}
@@ -200,7 +200,7 @@ export const ScoreSettings = (Base) =>
         await this.api.testScoreReminder();
         this._showToast("Lembrete enviado para o seu celular. Toque no lembrete para abrir Recompensas.");
       } catch (err) {
-        this._showToast(naoDeu("Não consegui enviar o lembrete", err));
+        this._showToast(failedMsg("Não consegui enviar o lembrete", err));
       }
     }
   };

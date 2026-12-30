@@ -123,16 +123,16 @@ const lit = (buf) => {
 // rect (with corners), line, polyline and polygon; a shape with fill is filled, stroke="none" has no stroke.
 const SVG_NUM = /[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g;
 const SVG_CMD = /([MmLlHhVvCcSsQqTtAaZz])([^MmLlHhVvCcSsQqTtAaZz]*)/g;
-const SVG_ATR = /([a-zA-Z][\w-]*)\s*=\s*"([^"]*)"/g;
+const SVG_ATTR = /([a-zA-Z][\w-]*)\s*=\s*"([^"]*)"/g;
 const SVG_TAG = /<(path|circle|rect|line|polyline|polygon|ellipse)\b([^>]*)\/?>/g;
-const SVG_TAM = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7 };
+const SVG_SIZE = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7 };
 
 // um arco elíptico do SVG em curvas de Bézier cúbicas: [[c1x, c1y, c2x, c2y, x, y]]
-function arcoSvg(x1, y1, rx, ry, rot, grande, horario, x2, y2) {
+function arcSvg(x1, y1, rx, ry, labelText, big, schedule, x2, y2) {
   if (x1 === x2 && y1 === y2) return [];
   if (!rx || !ry) return [[x1, y1, x2, y2, x2, y2]];
   rx = Math.abs(rx); ry = Math.abs(ry);
-  const fi = ((rot % 360) * Math.PI) / 180, cf = Math.cos(fi), sf = Math.sin(fi);
+  const fi = ((labelText % 360) * Math.PI) / 180, cf = Math.cos(fi), sf = Math.sin(fi);
   const dx = (x1 - x2) / 2, dy = (y1 - y2) / 2;
   const x1p = cf * dx + sf * dy, y1p = -sf * dx + cf * dy;
   const lam = (x1p * x1p) / (rx * rx) + (y1p * y1p) / (ry * ry);
@@ -140,42 +140,42 @@ function arcoSvg(x1, y1, rx, ry, rot, grande, horario, x2, y2) {
   const num = rx * rx * ry * ry - rx * rx * y1p * y1p - ry * ry * x1p * x1p;
   const den = rx * rx * y1p * y1p + ry * ry * x1p * x1p;
   let co = den ? Math.sqrt(Math.max(0, num / den)) : 0;
-  if (grande === horario) co = -co;
+  if (big === schedule) co = -co;
   const cxp = (co * rx * y1p) / ry, cyp = (-co * ry * x1p) / rx;
   const cx = cf * cxp - sf * cyp + (x1 + x2) / 2, cy = sf * cxp + cf * cyp + (y1 + y2) / 2;
   const ang = (ux, uy, vx, vy) => Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy);
   const t1 = ang(1, 0, (x1p - cxp) / rx, (y1p - cyp) / ry);
   let dt = ang((x1p - cxp) / rx, (y1p - cyp) / ry, (-x1p - cxp) / rx, (-y1p - cyp) / ry);
-  if (!horario && dt > 0) dt -= 2 * Math.PI;
-  else if (horario && dt < 0) dt += 2 * Math.PI;
-  const n = Math.max(1, Math.ceil(Math.abs(dt) / (Math.PI / 2) - 1e-9)), passo = dt / n, k = (4 / 3) * Math.tan(passo / 4);
+  if (!schedule && dt > 0) dt -= 2 * Math.PI;
+  else if (schedule && dt < 0) dt += 2 * Math.PI;
+  const n = Math.max(1, Math.ceil(Math.abs(dt) / (Math.PI / 2) - 1e-9)), step = dt / n, k = (4 / 3) * Math.tan(step / 4);
   const out = [];
   let t = t1;
   for (let i = 0; i < n; i++) {
-    const c1 = Math.cos(t), s1 = Math.sin(t), c2 = Math.cos(t + passo), s2 = Math.sin(t + passo);
+    const c1 = Math.cos(t), s1 = Math.sin(t), c2 = Math.cos(t + step), s2 = Math.sin(t + step);
     const pts = [];
     for (const [ex0, ey0] of [[c1 - k * s1, s1 + k * c1], [c2 + k * s2, s2 - k * c2], [c2, s2]]) {
       const ex = ex0 * rx, ey = ey0 * ry;
       pts.push(cf * ex - sf * ey + cx, sf * ex + cf * ey + cy);
     }
     out.push(pts);
-    t += passo;
+    t += step;
   }
   return out;
 }
 
 // o d de um path do SVG em [[op, números]] (m, l, c, h), tudo absoluto
-export function caminhoSvg(d) {
+export function svgPath(d) {
   const ops = [];
   let x = 0, y = 0, sx = 0, sy = 0, lc = null;
-  for (const [, cmd, resto] of String(d).matchAll(SVG_CMD)) {
-    let nums = (resto.match(SVG_NUM) || []).map(Number);
+  for (const [, cmd, rest] of String(d).matchAll(SVG_CMD)) {
+    let nums = (rest.match(SVG_NUM) || []).map(Number);
     const rel = cmd === cmd.toLowerCase();
     let C = cmd.toUpperCase();
     if (C === "Z") { ops.push(["h", []]); x = sx; y = sy; lc = null; continue; }
-    let tam = SVG_TAM[C], prim = true;
-    while (nums.length >= tam) {
-      const a = nums.slice(0, tam); nums = nums.slice(tam);
+    let size = SVG_SIZE[C], prim = true;
+    while (nums.length >= size) {
+      const a = nums.slice(0, size); nums = nums.slice(size);
       const abs = (i) => (rel ? a[i] + (i % 2 === 0 ? x : y) : a[i]);
       if (C === "M") {
         const nx = abs(0), ny = abs(1);
@@ -194,24 +194,24 @@ export function caminhoSvg(d) {
         }
         ops.push(["c", p]); lc = ["c", [p[2], p[3]]]; x = p[4]; y = p[5];
       } else if (C === "Q" || C === "T") {
-        let qc, fim;
-        if (C === "Q") { const q = [0, 1, 2, 3].map(abs); qc = [q[0], q[1]]; fim = [q[2], q[3]]; }
-        else { fim = [abs(0), abs(1)]; qc = lc && lc[0] === "q" ? [2 * x - lc[1][0], 2 * y - lc[1][1]] : [x, y]; }
-        const c1 = [x + (2 / 3) * (qc[0] - x), y + (2 / 3) * (qc[1] - y)], c2 = [fim[0] + (2 / 3) * (qc[0] - fim[0]), fim[1] + (2 / 3) * (qc[1] - fim[1])];
-        ops.push(["c", [...c1, ...c2, ...fim]]); lc = ["q", qc]; [x, y] = fim;
+        let qc, end;
+        if (C === "Q") { const q = [0, 1, 2, 3].map(abs); qc = [q[0], q[1]]; end = [q[2], q[3]]; }
+        else { end = [abs(0), abs(1)]; qc = lc && lc[0] === "q" ? [2 * x - lc[1][0], 2 * y - lc[1][1]] : [x, y]; }
+        const c1 = [x + (2 / 3) * (qc[0] - x), y + (2 / 3) * (qc[1] - y)], c2 = [end[0] + (2 / 3) * (qc[0] - end[0]), end[1] + (2 / 3) * (qc[1] - end[1])];
+        ops.push(["c", [...c1, ...c2, ...end]]); lc = ["q", qc]; [x, y] = end;
       } else {
         const fx = rel ? x + a[5] : a[5], fy = rel ? y + a[6] : a[6];
-        for (const seg of arcoSvg(x, y, a[0], a[1], a[2], !!a[3], !!a[4], fx, fy)) ops.push(["c", seg]);
+        for (const sec of arcSvg(x, y, a[0], a[1], a[2], !!a[3], !!a[4], fx, fy)) ops.push(["c", sec]);
         x = fx; y = fy; lc = null;
       }
       prim = false;
-      if (C === "M") { C = "L"; tam = 2; }
+      if (C === "M") { C = "L"; size = 2; }
     }
   }
   return ops;
 }
 
-function circuloSvg(cx, cy, rx, ry) {
+function circleSvg(cx, cy, rx, ry) {
   const k = 0.5523;
   return [["m", [cx + rx, cy]], ["c", [cx + rx, cy + k * ry, cx + k * rx, cy + ry, cx, cy + ry]],
     ["c", [cx - k * rx, cy + ry, cx - rx, cy + k * ry, cx - rx, cy]], ["c", [cx - rx, cy - k * ry, cx - k * rx, cy - ry, cx, cy - ry]],
@@ -219,15 +219,15 @@ function circuloSvg(cx, cy, rx, ry) {
 }
 
 // as formas de dentro de um ícone (o miolo do <svg>, ou o <svg> inteiro) em operações, na ordem
-export function formasSvg(svg) {
-  const lista = [];
-  for (const [, tag, atrs] of String(svg).matchAll(SVG_TAG)) {
-    const a = Object.fromEntries([...atrs.matchAll(SVG_ATR)].map((m) => [m[1], m[2]]));
+export function svgShapes(svg) {
+  const itemList = [];
+  for (const [, tag, attrs] of String(svg).matchAll(SVG_TAG)) {
+    const a = Object.fromEntries([...attrs.matchAll(SVG_ATTR)].map((m) => [m[1], m[2]]));
     const f = (k, p = 0) => (a[k] != null ? Number(a[k]) : p);
     const out = [];
-    if (tag === "path") out.push(...caminhoSvg(a.d || ""));
-    else if (tag === "circle") out.push(...circuloSvg(f("cx"), f("cy"), f("r"), f("r")));
-    else if (tag === "ellipse") out.push(...circuloSvg(f("cx"), f("cy"), f("rx"), f("ry")));
+    if (tag === "path") out.push(...svgPath(a.d || ""));
+    else if (tag === "circle") out.push(...circleSvg(f("cx"), f("cy"), f("r"), f("r")));
+    else if (tag === "ellipse") out.push(...circleSvg(f("cx"), f("cy"), f("rx"), f("ry")));
     else if (tag === "line") out.push(["m", [f("x1"), f("y1")]], ["l", [f("x2"), f("y2")]]);
     else if (tag === "polyline" || tag === "polygon") {
       const p = (a.points || "").match(SVG_NUM)?.map(Number) || [];
@@ -235,12 +235,12 @@ export function formasSvg(svg) {
       if (pts.length) out.push(["m", pts[0]], ...pts.slice(1).map((q) => ["l", q]), ...(tag === "polygon" ? [["h", []]] : []));
     } else {
       const x = f("x"), y = f("y"), w = f("width"), h = f("height"), r = f("rx", f("ry", 0));
-      if (r) out.push(...caminhoSvg(`M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w} ${y + r}V${y + h - r}A${r} ${r} 0 0 1 ${x + w - r} ${y + h}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + h - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`));
+      if (r) out.push(...svgPath(`M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w} ${y + r}V${y + h - r}A${r} ${r} 0 0 1 ${x + w - r} ${y + h}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + h - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`));
       else out.push(["m", [x, y]], ["l", [x + w, y]], ["l", [x + w, y + h]], ["l", [x, y + h]], ["h", []]);
     }
-    lista.push([out, !["none", "", undefined].includes(a.fill), a.stroke !== "none"]);
+    itemList.push([out, !["none", "", undefined].includes(a.fill), a.stroke !== "none"]);
   }
-  return lista;
+  return itemList;
 }
 
 export class Pdf {
@@ -346,8 +346,8 @@ export class Pdf {
 
   /** A photo in the box (x, y, w, h), y from the top. foto: {w, h, cores: 1 | 3, data: the bytes of the JPEG, which go as they are};
    * key: the same photo drawn twice goes once in the file. */
-  jpeg(x, y, w, h, key, foto) {
-    if (!this.jpegs.has(key)) this.jpegs.set(key, { ...foto, name: `Jp${this.jpegs.size + 1}` });
+  jpeg(x, y, w, h, key, photo) {
+    if (!this.jpegs.has(key)) this.jpegs.set(key, { ...photo, name: `Jp${this.jpegs.size + 1}` });
     this.put(`q ${n(w)} 0 0 ${n(h)} ${n(x)} ${n(this.H - y - h)} cm /${this.jpegs.get(key).name} Do Q`);
     return this;
   }
@@ -391,10 +391,10 @@ export class Pdf {
   icon(x, y, size, svg, { color = "#141a22", width = 2 } = {}) {
     const s = size / 24, c = rgb(color), num = (v) => v.toFixed(3).replace(/\.?0+$/, "") || "0";
     const out = [`q ${s.toFixed(4)} 0 0 ${(-s).toFixed(4)} ${x.toFixed(2)} ${(this.H - y).toFixed(2)} cm ${c} RG ${c} rg ${width.toFixed(2)} w 1 J 1 j`];
-    for (const [ops, cheia, traco] of formasSvg(svg)) {
-      if (!ops.length || !(cheia || traco)) continue;
+    for (const [ops, fullScreen, dash] of svgShapes(svg)) {
+      if (!ops.length || !(fullScreen || dash)) continue;
       for (const [op, v] of ops) out.push(op === "h" ? "h" : `${v.map(num).join(" ")} ${op}`);
-      out.push(cheia && traco ? "B" : cheia ? "f" : "S");
+      out.push(fullScreen && dash ? "B" : fullScreen ? "f" : "S");
     }
     this.put(`${out.join(" ")} Q`);
     return this;

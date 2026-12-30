@@ -20,18 +20,18 @@ import threading
 
 from playwright.sync_api import sync_playwright
 
-RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-WWW = os.path.join(RAIZ, "app", "www")
-DIA_DO_EXEMPLO = datetime.datetime(2026, 10, 18, 10, 0, tzinfo=datetime.timezone(datetime.timedelta(hours=-3)))
-LARGURA, ALTURA, DENSIDADE = 390, 844, 2
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+WWW = os.path.join(ROOT, "app", "www")
+SAMPLE_DAY = datetime.datetime(2026, 10, 18, 10, 0, tzinfo=datetime.timezone(datetime.timedelta(hours=-3)))
+WIDTH, HEIGHT, DENSITY = 390, 844, 2
 
 
-class Pagina(http.server.SimpleHTTPRequestHandler):
+class Page(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
 
-def calma(pg):
+def calm_down(pg):
     """Espera as animações (o cupom saindo da impressora, a troca de tela) terminarem. A barra do alto, que anda com a
     rolagem (outra linha do tempo), não termina nunca: fica de fora."""
     pg.wait_for_function("document.getAnimations().every(a => a.playState !== 'running' || a.timeline !== document.timeline"
@@ -39,67 +39,67 @@ def calma(pg):
     pg.wait_for_timeout(300)
 
 
-def rola_ate(pg, seletor, folga=12):
-    y = pg.locator(seletor).first.evaluate("e => e.getBoundingClientRect().top + scrollY")
-    pg.evaluate("y => scrollTo(0, y)", max(0, y - folga))
-    calma(pg)
+def scroll_until(pg, selector, leeway=12):
+    y = pg.locator(selector).first.evaluate("e => e.getBoundingClientRect().top + scrollY")
+    pg.evaluate("y => scrollTo(0, y)", max(0, y - leeway))
+    calm_down(pg)
 
 
-def tamanho_png(caminho):
-    with open(caminho, "rb") as f:
-        cab = f.read(24)
-    return struct.unpack(">II", cab[16:24])
+def png_size(full_path):
+    with open(full_path, "rb") as f:
+        hdr = f.read(24)
+    return struct.unpack(">II", hdr[16:24])
 
 
 def main():
-    saida = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(RAIZ, "docs")
-    os.makedirs(saida, exist_ok=True)
-    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Pagina, directory=WWW))
+    exit_ = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(ROOT, "docs")
+    os.makedirs(exit_, exist_ok=True)
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Page, directory=WWW))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{srv.server_address[1]}/index.html"
-    erros = []
+    errors = []
     with sync_playwright() as p:
         nav = p.chromium.launch()
-        ctx = nav.new_context(viewport={"width": LARGURA, "height": ALTURA}, device_scale_factor=DENSIDADE,
+        ctx = nav.new_context(viewport={"width": WIDTH, "height": HEIGHT}, device_scale_factor=DENSITY,
                               color_scheme="dark", has_touch=True, locale="pt-BR", timezone_id="America/Sao_Paulo")
         pg = ctx.new_page()
-        pg.on("pageerror", lambda e: erros.append(str(e)))
-        pg.clock.set_fixed_time(DIA_DO_EXEMPLO)
+        pg.on("pageerror", lambda e: errors.append(str(e)))
+        pg.clock.set_fixed_time(SAMPLE_DAY)
         pg.goto(url)
         pg.wait_for_selector("#wish > li")  # a lista do exemplo na tela
         pg.add_style_tag(content="#banner{display:none!important}")
-        calma(pg)
+        calm_down(pg)
 
-        def foto(nome):
-            caminho = os.path.join(saida, nome + ".png")
-            pg.screenshot(path=caminho)
-            if tamanho_png(caminho) != (LARGURA * DENSIDADE, ALTURA * DENSIDADE):
-                erros.append(f"{nome}.png com tamanho {tamanho_png(caminho)}")
-            print("ok", caminho)
+        def photo(name):
+            full_path = os.path.join(exit_, name + ".png")
+            pg.screenshot(path=full_path)
+            if png_size(full_path) != (WIDTH * DENSITY, HEIGHT * DENSITY):
+                errors.append(f"{name}.png com tamanho {png_size(full_path)}")
+            print("ok", full_path)
 
         # Minha lista, no alto: o cupom de economia e as oportunidades
-        foto("inicio")
+        photo("inicio")
         # um item da lista: a melhor compra, os outros preços com o ✓ e as ações
         lyso = pg.locator("#wish > li", has_text="Desinfetante lavanda").first
         lyso.wait_for()
-        rola_ate(pg, "#wish > li:has-text('Desinfetante lavanda')")
-        foto("lista")
+        scroll_until(pg, "#wish > li:has-text('Desinfetante lavanda')")
+        photo("lista")
         # Roteiro: paradas, total e o que comprar em cada loja
         pg.click(".tabbar [data-view=roteiro]")
-        calma(pg)
-        rola_ate(pg, "#v-roteiro .sec-meta", folga=8)
-        foto("roteiro")
+        calm_down(pg)
+        scroll_until(pg, "#v-roteiro .sec-meta", leeway=8)
+        photo("roteiro")
         # Ofertas dos mercados perto de casa
         pg.click(".tabbar [data-view=ofertas]")
-        calma(pg)
+        calm_down(pg)
         pg.locator("#cats button", has_text="Mercados").click()
-        calma(pg)
-        rola_ate(pg, "#v-ofertas .panel:has(#h-ofertas)")
-        foto("ofertas")
+        calm_down(pg)
+        scroll_until(pg, "#v-ofertas .panel:has(#h-ofertas)")
+        photo("ofertas")
         nav.close()
     srv.shutdown()
-    if erros:
-        raise SystemExit("Erros na página: " + "; ".join(erros))
+    if errors:
+        raise SystemExit("Erros na página: " + "; ".join(errors))
 
 
 if __name__ == "__main__":

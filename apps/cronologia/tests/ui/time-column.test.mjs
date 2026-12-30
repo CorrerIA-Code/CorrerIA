@@ -3,70 +3,70 @@ import "../_lit.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "../_source.mjs";
-import { repartir, medeColuna, arrumaColuna, DEPOIS_ANTES } from "../../frontend/src/screens/now/time-column.js";
+import { distribute, measureColumn, tidyColumn, AFTER_BEFORE } from "../../frontend/src/screens/now/time-column.js";
 
-const lista = (cab, ...linhas) => ({ cab, linhas });
-const PLACAR = { grande: 320, baixo: 200 };
-const soma = (r, l) => (r == null ? l.cab + l.linhas.reduce((a, h) => a + h, 0) : r);
+const itemList = (hdr, ...rows) => ({ cab: hdr, linhas: rows });
+const SCOREBOARD = { grande: 320, baixo: 200 };
+const total = (r, l) => (r == null ? l.cab + l.linhas.reduce((a, h) => a + h, 0) : r);
 
 describe("repartir: quanto cada cartão da coluna do tempo ganha", () => {
   it("cabe tudo: todas as linhas à vista e o placar grande", () => {
-    const l = { agora: lista(24, 60), seguir: lista(100, 90), depois: lista(70, 50, 50) };
-    assert.deepEqual(repartir({ livre: 24 + 60 + 100 + 90 + 70 + 100 + 320, ...l, placar: PLACAR }), { agora: null, seguir: null, depois: null, grande: true });
+    const l = { agora: itemList(24, 60), seguir: itemList(100, 90), depois: itemList(70, 50, 50) };
+    assert.deepEqual(distribute({ livre: 24 + 60 + 100 + 90 + 70 + 100 + 320, ...l, placar: SCOREBOARD }), { agora: null, seguir: null, depois: null, grande: true });
     // um pixel a menos: quem cede é o placar, que fica mais baixo, e não as linhas
-    assert.deepEqual(repartir({ livre: 24 + 60 + 100 + 90 + 70 + 100 + 319, ...l, placar: PLACAR }), { agora: null, seguir: null, depois: null, grande: false });
+    assert.deepEqual(distribute({ livre: 24 + 60 + 100 + 90 + 70 + 100 + 319, ...l, placar: SCOREBOARD }), { agora: null, seguir: null, depois: null, grande: false });
   });
 
   it("dois compromissos ao mesmo tempo aparecem inteiros antes de qualquer linha do Depois", () => {
-    const l = { agora: lista(24, 65, 65), seguir: lista(100, 110), depois: lista(70, 90, 90, 50) };
-    const livre = 24 + 130 + 210 + 70 + 200 + 95; // sobra lugar para uma linha do Depois
-    const r = repartir({ livre, ...l, placar: PLACAR });
+    const l = { agora: itemList(24, 65, 65), seguir: itemList(100, 110), depois: itemList(70, 90, 90, 50) };
+    const free = 24 + 130 + 210 + 70 + 200 + 95; // sobra lugar para uma linha do Depois
+    const r = distribute({ livre: free, ...l, placar: SCOREBOARD });
     assert.deepEqual(r, { agora: null, seguir: null, depois: 70 + 90, grande: false });
-    assert.ok(soma(r.agora, l.agora) + soma(r.seguir, l.seguir) + r.depois + PLACAR.baixo <= livre);
+    assert.ok(total(r.agora, l.agora) + total(r.seguir, l.seguir) + r.depois + SCOREBOARD.baixo <= free);
   });
 
   it("o Depois só mostra linhas inteiras; sem lugar para uma, só o título", () => {
-    const l = { seguir: lista(100, 110), depois: lista(70, 90, 90) };
-    for (const [sobra, altura] of [[0, 70], [89, 70], [90, 160], [179, 160], [180, null]])
-      assert.equal(repartir({ livre: 280 + 200 + sobra, ...l, placar: { grande: 900, baixo: 200 } }).depois, altura, `sobra ${sobra}`);
+    const l = { seguir: itemList(100, 110), depois: itemList(70, 90, 90) };
+    for (const [leftover, height] of [[0, 70], [89, 70], [90, 160], [179, 160], [180, null]])
+      assert.equal(distribute({ livre: 280 + 200 + leftover, ...l, placar: { grande: 900, baixo: 200 } }).depois, height, `sobra ${leftover}`);
   });
 
-  it(`${DEPOIS_ANTES} linhas do Depois vêm antes do placar grande; o resto delas, depois dele`, () => {
-    const depois = lista(70, 50, 50, 50, 50, 50);
-    const com = (livre) => repartir({ livre, depois, placar: PLACAR });
-    assert.deepEqual(com(70 + 150 + 320), { agora: null, seguir: null, depois: 220, grande: true }, "três linhas e o placar grande");
-    assert.deepEqual(com(70 + 150 + 319), { agora: null, seguir: null, depois: null, grande: false }, "sem lugar para o grande, o resto do Depois aproveita");
-    assert.deepEqual(com(70 + 149 + 200), { agora: null, seguir: null, depois: 170, grande: false }, "duas linhas: o placar mais baixo, e nada cortado");
-    assert.deepEqual(com(70 + 200 + 320), { agora: null, seguir: null, depois: 270, grande: true }, "sobrou: a quarta linha");
+  it(`${AFTER_BEFORE} linhas do Depois vêm antes do placar grande; o resto delas, depois dele`, () => {
+    const after = itemList(70, 50, 50, 50, 50, 50);
+    const with_ = (free) => distribute({ livre: free, depois: after, placar: SCOREBOARD });
+    assert.deepEqual(with_(70 + 150 + 320), { agora: null, seguir: null, depois: 220, grande: true }, "três linhas e o placar grande");
+    assert.deepEqual(with_(70 + 150 + 319), { agora: null, seguir: null, depois: null, grande: false }, "sem lugar para o grande, o resto do Depois aproveita");
+    assert.deepEqual(with_(70 + 149 + 200), { agora: null, seguir: null, depois: 170, grande: false }, "duas linhas: o placar mais baixo, e nada cortado");
+    assert.deepEqual(with_(70 + 200 + 320), { agora: null, seguir: null, depois: 270, grande: true }, "sobrou: a quarta linha");
   });
 
   it("muitos no A seguir na mesma hora (1.194.1): a primeira linha sempre, as outras depois de três do Depois", () => {
-    const l = { seguir: lista(100, 80, 80, 80), depois: lista(70, 50, 50, 50, 50) };
-    const r = repartir({ livre: 100 + 80 + 70 + 150 + 80 + 200, ...l, placar: PLACAR });
+    const l = { seguir: itemList(100, 80, 80, 80), depois: itemList(70, 50, 50, 50, 50) };
+    const r = distribute({ livre: 100 + 80 + 70 + 150 + 80 + 200, ...l, placar: SCOREBOARD });
     assert.deepEqual(r, { agora: null, seguir: 260, depois: 220, grande: false });
   });
 
   it("a tela mais baixa que o mínimo: a primeira linha do que acontece agora e a do A seguir aparecem assim mesmo", () => {
-    const r = repartir({ livre: 100, agora: lista(24, 65, 65), seguir: lista(100, 110, 110), depois: lista(70, 50), placar: PLACAR });
+    const r = distribute({ livre: 100, agora: itemList(24, 65, 65), seguir: itemList(100, 110, 110), depois: itemList(70, 50), placar: SCOREBOARD });
     assert.deepEqual(r, { agora: 89, seguir: 210, depois: 70, grande: false });
   });
 
   it("sem o placar (os blocos do CorrerIA) e sem uma das listas", () => {
-    assert.deepEqual(repartir({ livre: 170, depois: lista(70, 50, 50, 50) }), { agora: null, seguir: null, depois: 170, grande: false });
-    assert.deepEqual(repartir({ livre: 10, depois: lista(70) }), { agora: null, seguir: null, depois: null, grande: false }, "sem linhas: nada a cortar");
+    assert.deepEqual(distribute({ livre: 170, depois: itemList(70, 50, 50, 50) }), { agora: null, seguir: null, depois: 170, grande: false });
+    assert.deepEqual(distribute({ livre: 10, depois: itemList(70) }), { agora: null, seguir: null, depois: null, grande: false }, "sem linhas: nada a cortar");
   });
 });
 
 // ---- os cartões de mentira: a altura vem das linhas; a lista rola dentro do cartão
-const estilo = (x) => ({ display: "block", overflowY: "visible", minHeight: "auto", flexShrink: "0", marginTop: "0px", marginBottom: "0px", ...(x.estilo || {}) });
-function el(classe, alto, { id = "", ...est } = {}) {
+const style = (x) => ({ display: "block", overflowY: "visible", minHeight: "auto", flexShrink: "0", marginTop: "0px", marginBottom: "0px", ...(x.estilo || {}) });
+function el(className, topEdge, { id = "", ...est } = {}) {
   const at = new Set();
   return {
     id,
-    offsetHeight: alto,
+    offsetHeight: topEdge,
     children: [],
     estilo: est,
-    classList: { contains: (c) => classe.split(" ").includes(c) },
+    classList: { contains: (c) => className.split(" ").includes(c) },
     toggleAttribute: (n, v) => (v ? at.add(n) : at.delete(n)),
     hasAttribute: (n) => at.has(n),
     querySelector: () => null,
@@ -74,11 +74,11 @@ function el(classe, alto, { id = "", ...est } = {}) {
   };
 }
 /** Um cartão com a lista dentro: `cab` é o que ele tem além das linhas; cortado em `max`, a lista mostra menos (e rola). */
-function cartao(classe, dentro, cab, linhas, est = {}) {
-  const c = el(classe, 0, est);
-  const ln = linhas.map((l) => (typeof l === "number" ? el("pn-line", l) : l));
-  const inteira = Math.round(ln.reduce((a, x) => a + (x.classList.contains("pn-now-head") ? 0 : (x.exata || x.offsetHeight) + (parseFloat(x.estilo.marginTop) || 0) + (parseFloat(x.estilo.marginBottom) || 0)), 0));
-  const lst = el(dentro, 0);
+function card(className, inside, hdr, rows, est = {}) {
+  const c = el(className, 0, est);
+  const ln = rows.map((l) => (typeof l === "number" ? el("pn-line", l) : l));
+  const whole = Math.round(ln.reduce((a, x) => a + (x.classList.contains("pn-now-head") ? 0 : (x.exata || x.offsetHeight) + (parseFloat(x.estilo.marginTop) || 0) + (parseFloat(x.estilo.marginBottom) || 0)), 0));
+  const lst = el(inside, 0);
   lst.children = ln;
   // onde cada linha começa, com as margens dela (e com as frações, como o navegador as arredonda)
   let y = 0;
@@ -87,62 +87,62 @@ function cartao(classe, dentro, cab, linhas, est = {}) {
     x.offsetTop = Math.round(y);
     y += (x.exata || x.offsetHeight) + (parseFloat(x.estilo.marginBottom) || 0);
   }
-  const max = () => (c.style["--pn-max"] ? parseFloat(c.style["--pn-max"]) : cab + inteira);
-  Object.defineProperty(c, "offsetHeight", { get: () => Math.min(max(), cab + inteira) });
-  Object.defineProperty(lst, "offsetHeight", { get: () => c.offsetHeight - cab });
-  Object.defineProperty(lst, "scrollHeight", { get: () => inteira });
-  c.querySelector = (s) => (s === `.${dentro}` ? lst : null);
+  const max = () => (c.style["--pn-max"] ? parseFloat(c.style["--pn-max"]) : hdr + whole);
+  Object.defineProperty(c, "offsetHeight", { get: () => Math.min(max(), hdr + whole) });
+  Object.defineProperty(lst, "offsetHeight", { get: () => c.offsetHeight - hdr });
+  Object.defineProperty(lst, "scrollHeight", { get: () => whole });
+  c.querySelector = (s) => (s === `.${inside}` ? lst : null);
   return c;
 }
-const agora = (cab, linhas, est) => cartao("pn-now", "pn-now-body", cab, linhas, est);
-const seguir = (cab, linhas, est) => cartao("hero-ev ticket many", "tk-list", cab, linhas, est);
-const depois = (cab, linhas, est) => cartao("panel pn-later", "pn-tl", cab, linhas, est);
-function placar(classe = "panel board now-board") {
-  const p = el(classe, 0, { id: "placar-agora" });
+const now = (hdr, rows, est) => card("pn-now", "pn-now-body", hdr, rows, est);
+const follow = (hdr, rows, est) => card("hero-ev ticket many", "tk-list", hdr, rows, est);
+const after = (hdr, rows, est) => card("panel pn-later", "pn-tl", hdr, rows, est);
+function scoreboard(className = "panel board now-board") {
+  const p = el(className, 0, { id: "placar-agora" });
   Object.defineProperty(p, "offsetHeight", { get: () => (p.fixa ? p.fixa : p.hasAttribute("data-apertado") ? 200 : 320) });
   Object.defineProperty(p, "clientHeight", { get: () => p.offsetHeight - 2 });
   Object.defineProperty(p, "scrollHeight", { get: () => Math.max(p.clientHeight, (p.hasAttribute("data-apertado") ? 200 : 320) - 2) });
   return p;
 }
-function coluna(alto, filhos, { classe = "pn-col pn-time", overflowY = "hidden" } = {}) {
-  const c = el(classe, alto, { overflowY });
-  c.clientHeight = alto;
-  c.children = filhos;
+function column(topEdge, children, { classe: className = "pn-col pn-time", overflowY = "hidden" } = {}) {
+  const c = el(className, topEdge, { overflowY });
+  c.clientHeight = topEdge;
+  c.children = children;
   return c;
 }
 
 describe("medeColuna: o que a coluna tem agora", () => {
   it("as linhas, com o traço «Amanhã cedo» junto da de baixo; o resto do cartão; o que não é lista sai do lugar livre", () => {
-    const traco = el("pn-sep", 18, { marginTop: "8px", marginBottom: "2px" });
-    const d = depois(70, [90, 51, traco, 51, el("pn-line", 0)]);
-    const quadro = el("panel pn-quadro", 150, { marginBottom: "20px" });
-    const sumido = el("panel", 400, { display: "none" });
-    const folha = el("full-memo", 500, { flexShrink: "1", minHeight: "220px" });
-    const m = medeColuna(coluna(900, [d, sumido, folha, quadro]), null, estilo);
+    const dash = el("pn-sep", 18, { marginTop: "8px", marginBottom: "2px" });
+    const d = after(70, [90, 51, dash, 51, el("pn-line", 0)]);
+    const board = el("panel pn-quadro", 150, { marginBottom: "20px" });
+    const missingOne = el("panel", 400, { display: "none" });
+    const sheet = el("full-memo", 500, { flexShrink: "1", minHeight: "220px" });
+    const m = measureColumn(column(900, [d, missingOne, sheet, board]), null, style);
     assert.deepEqual([m.listas.depois.cab, m.listas.depois.linhas], [70, [90, 51, 79]], "a linha sem altura não conta");
     assert.equal(m.livre, 900 - 220 - 150 - 20, "a folha encolhe: conta com a altura mínima");
     assert.deepEqual([m.listas.agora, m.listas.seguir], [null, null]);
   });
 
   it("linhas de 50,75 px: o erro de arredondar não se soma (o título do cartão saía 5 px mais baixo com vinte linhas)", () => {
-    const linhas = Array.from({ length: 20 }, () => Object.assign(el("pn-line", 51), { exata: 50.75 }));
-    const c = depois(70, linhas);
+    const rows = Array.from({ length: 20 }, () => Object.assign(el("pn-line", 51), { exata: 50.75 }));
+    const c = after(70, rows);
     c.style.setProperty("--pn-max", "300px");
-    const { cab, linhas: ls } = medeColuna(coluna(900, [c]), null, estilo).listas.depois;
-    assert.ok(Math.abs(cab - 70) <= 1, `o título: ${cab}`);
+    const { cab: hdr, linhas: ls } = measureColumn(column(900, [c]), null, style).listas.depois;
+    assert.ok(Math.abs(hdr - 70) <= 1, `o título: ${hdr}`);
     for (const n of [1, 3, 12, 20]) assert.ok(Math.abs(ls.slice(0, n).reduce((a, h) => a + h, 0) - 50.75 * n) <= 1, `${n} linhas`);
   });
 
   it("um cartão já cortado é medido inteiro; o título do Acontecendo agora não é uma linha", () => {
-    const a = agora(30, [el("pn-now-head", 22), 65, 65]);
+    const a = now(30, [el("pn-now-head", 22), 65, 65]);
     a.style.setProperty("--pn-max", "95px");
-    const m = medeColuna(coluna(600, [a]), null, estilo);
+    const m = measureColumn(column(600, [a]), null, style);
     assert.deepEqual([m.listas.agora.cab, m.listas.agora.linhas], [30, [65, 65]]);
   });
 
   it("um cartão fechado não é lista: conta com a altura dele", () => {
     const f = el("panel pn-later dobra fechada", 78);
-    const m = medeColuna(coluna(600, [f, el("hero-ev ticket", 180, { marginBottom: "16px" })]), null, estilo);
+    const m = measureColumn(column(600, [f, el("hero-ev ticket", 180, { marginBottom: "16px" })]), null, style);
     assert.equal(m.livre, 600 - 78 - 180 - 16, "o A seguir de um só compromisso também é fixo");
     assert.deepEqual(m.listas, { agora: null, seguir: null, depois: null });
   });
@@ -150,77 +150,77 @@ describe("medeColuna: o que a coluna tem agora", () => {
 
 describe("arrumaColuna: o que fica na tela", () => {
   it("três ao mesmo tempo: o que acontece agora inteiro, o Depois em linhas inteiras e o placar mais baixo", () => {
-    const a = agora(24, [65, 89, 65], { marginBottom: "16px" });
-    const s = seguir(100, [110], { marginBottom: "16px" });
-    const d = depois(70, [90, 90, 50]);
-    const pl = placar();
-    const col = coluna(860, [a, s, d, el("pn-split", 20), pl]);
-    arrumaColuna(col, estilo);
+    const a = now(24, [65, 89, 65], { marginBottom: "16px" });
+    const s = follow(100, [110], { marginBottom: "16px" });
+    const d = after(70, [90, 90, 50]);
+    const pl = scoreboard();
+    const col = column(860, [a, s, d, el("pn-split", 20), pl]);
+    tidyColumn(col, style);
     assert.equal(a.style["--pn-max"], undefined, "inteiro");
     assert.equal(s.style["--pn-max"], undefined);
     assert.equal(d.style["--pn-max"], "70px", "não cabe uma linha inteira: só o título, e não um pedaço");
     assert.ok(pl.hasAttribute("data-apertado") && col.hasAttribute("data-medida"));
     // uma tela mais alta: as linhas voltam, e o Depois mostra as que cabem
     col.clientHeight = 1000;
-    arrumaColuna(col, estilo);
+    tidyColumn(col, style);
     assert.equal(d.style["--pn-max"], "250px", "duas inteiras");
     col.clientHeight = 1300;
-    arrumaColuna(col, estilo);
+    tidyColumn(col, style);
     assert.equal(d.style["--pn-max"], undefined, "coube tudo");
     assert.equal(pl.hasAttribute("data-apertado"), false, "e o placar grande de volta");
   });
 
   it("a altura escolhida na divisória vale: o duelo grande só se couber nela, e as listas ficam com o resto", () => {
-    const d = depois(70, [90, 90, 90]);
-    const pl = placar();
+    const d = after(70, [90, 90, 90]);
+    const pl = scoreboard();
     pl.fixa = 330;
-    const col = coluna(640, [d, el("pn-split", 20), pl], { classe: "pn-col pn-time alto" });
-    arrumaColuna(col, estilo);
+    const col = column(640, [d, el("pn-split", 20), pl], { classe: "pn-col pn-time alto" });
+    tidyColumn(col, style);
     assert.equal(pl.hasAttribute("data-apertado"), false, "330 px: o grande cabe, mesmo sem três linhas do Depois");
     assert.equal(d.style["--pn-max"], "250px");
     pl.fixa = 240;
-    arrumaColuna(col, estilo);
+    tidyColumn(col, style);
     assert.equal(pl.hasAttribute("data-apertado"), true, "240 px: o mais baixo");
   });
 
   it("nos blocos do CorrerIA: o placar compacto não muda; a coluna sem as listas ou com as Tarefas do dia fica com o CSS", () => {
-    const comp = placar("panel board now-board compacto");
-    const d = depois(70, [90, 90]);
-    const col = coluna(420, [d, comp], { classe: "pn-col nove pn-time" });
-    arrumaColuna(col, estilo);
+    const comp = scoreboard("panel board now-board compacto");
+    const d = after(70, [90, 90]);
+    const col = column(420, [d, comp], { classe: "pn-col nove pn-time" });
+    tidyColumn(col, style);
     assert.equal(comp.hasAttribute("data-apertado"), false);
     assert.equal(d.style["--pn-max"], "70px");
-    const so = coluna(500, [el("panel pn-quadro", 200)], { classe: "pn-col nove" });
-    arrumaColuna(so, estilo);
+    const so = column(500, [el("panel pn-quadro", 200)], { classe: "pn-col nove" });
+    tidyColumn(so, style);
     assert.equal(so.hasAttribute("data-medida"), false);
     // com as Tarefas do dia: as duas dividem o lugar (a altura mínima de cada uma), e o placar completo ainda se ajusta
     const enc = { flexShrink: "1", minHeight: "120px" };
-    const d2 = depois(70, [90, 90, 90], enc);
-    const pl = placar();
-    const junto = coluna(120 + 120 + 321, [d2, el("panel pn-tasks", 600, enc), pl], { classe: "pn-col nove pn-time" });
-    arrumaColuna(junto, estilo);
-    assert.equal(junto.hasAttribute("data-medida"), false);
+    const d2 = after(70, [90, 90, 90], enc);
+    const pl = scoreboard();
+    const together = column(120 + 120 + 321, [d2, el("panel pn-tasks", 600, enc), pl], { classe: "pn-col nove pn-time" });
+    tidyColumn(together, style);
+    assert.equal(together.hasAttribute("data-medida"), false);
     assert.equal(d2.style["--pn-max"], undefined);
     assert.equal(pl.hasAttribute("data-apertado"), true, "um pixel a menos");
-    junto.clientHeight = 120 + 120 + 320 + 2;
-    arrumaColuna(junto, estilo);
+    together.clientHeight = 120 + 120 + 320 + 2;
+    tidyColumn(together, style);
     assert.equal(pl.hasAttribute("data-apertado"), false);
   });
 
   it("empilhadas (a tela estreita): nada é cortado, e o placar fica grande", () => {
-    const d = depois(70, [90, 90]);
-    const pl = placar();
+    const d = after(70, [90, 90]);
+    const pl = scoreboard();
     pl.toggleAttribute("data-apertado", true);
-    const col = coluna(200, [d, pl], { overflowY: "visible" });
+    const col = column(200, [d, pl], { overflowY: "visible" });
     col.toggleAttribute("data-medida", true);
-    arrumaColuna(col, estilo);
+    tidyColumn(col, style);
     assert.deepEqual([col.hasAttribute("data-medida"), pl.hasAttribute("data-apertado"), d.style["--pn-max"]], [false, false, undefined]);
   });
 });
 
 describe("a coluna do tempo no desenho", () => {
   const p = readFileSync(new URL("../../frontend/src/screens/now/wall-panel.js", import.meta.url), "utf8").replace(/\s+/g, " ");
-  const estreita = p.slice(p.indexOf("@container pn-col (max-width: 380px)"), p.indexOf("@media (min-width: 1100px) and (max-height: 960px)"));
+  const narrow = p.slice(p.indexOf("@container pn-col (max-width: 380px)"), p.indexOf("@media (min-width: 1100px) and (max-height: 960px)"));
 
   it("a coluna medida: cada lista com a altura dela, rolando dentro do cartão, com o título parado", () => {
     assert.match(p, /\.painel \.pn-col\[data-medida\] > \.panel\.pn-later \{ flex: none; min-height: 0; max-height: var\(--pn-max, none\); overflow: hidden; \}/);
@@ -229,8 +229,8 @@ describe("a coluna do tempo no desenho", () => {
 
   it("CO-T22: na coluna estreita, o «1 de 3» sai de cima do título, e quem fez desce para a linha de baixo", () => {
     assert.match(p, /\.pn-cols > \.pn-col \{ container: pn-col \/ inline-size; \} @media \(min-width: 1100px\)/, "também empilhadas, no celular");
-    assert.match(estreita, /\.pn-now-badge, \.pn-nav small \{ display: none; \}/);
-    assert.match(estreita, /\.pn-tl \.pn-act \{ flex: 1 0 100%; \}[^@]*\.pn-act \.qwho \{ margin-left: 0; \}/, "numa linha só, com os pontos junto");
+    assert.match(narrow, /\.pn-now-badge, \.pn-nav small \{ display: none; \}/);
+    assert.match(narrow, /\.pn-tl \.pn-act \{ flex: 1 0 100%; \}[^@]*\.pn-act \.qwho \{ margin-left: 0; \}/, "numa linha só, com os pontos junto");
     assert.match(p, /\.pn-big small \{ font-size: 19px; color: var\(--rv-text-2\); white-space: nowrap; \}/, "«1 remédio» não quebra no meio");
   });
 

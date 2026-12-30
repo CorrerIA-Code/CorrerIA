@@ -1,5 +1,48 @@
 # Mudanças
 
+## 1.238.0
+
+- **Avisos de perigo**: com os avisos do INMET ou da Defesa Civil ligados no CronologIA, o perigo aparece primeiro na **Ronda do dia** e no **Hoje nos módulos**. Precisa do CronologIA 1.282.0.
+- **Etapas novas nas rondas**, cada uma só com a função ligada no módulo:
+  - **Finanças**: os reembolsos que faltam cair.
+  - **Semana**: os dias sem comida no cardápio, e dividir as tarefas entre vocês.
+  - **Compras**: pôr na lista os ingredientes do cardápio.
+  - **Chegada das compras**: as encomendas a caminho.
+  - **Mês**: as vacinas, os quilômetros dos carros e os documentos que vencem. Os documentos também estão na **Ronda da viagem**.
+  - **Lazer**: os livros em andamento e as continuações do que a casa já viu.
+- **A sua ronda fica como está**: numa ronda que você mudou, as etapas novas estão em **Adicionar etapa**.
+- **Cardápio da semana**: um quadro novo, com a comida de cada um dos próximos 7 dias.
+- **Baterias fracas**: a etapa diz também a pilha de cada aparelho.
+- **Combustível**: a etapa e o quadro dizem com qual abastecer, pela conta do EconomIA para o carro da casa.
+
+## 1.237.5
+
+- **Serviços de fora**: o endereço do Tavily, da OpenAI e da qualidade do ar, a versão da API do Gemini e quantos sites cabem numa pesquisa vêm das tabelas que o CorrerIA busca todo dia. Se um deles mudar, volta sem esperar uma versão nova.
+- **Crawl4AI**: o cartão não promete mais um número de páginas por mês. Quantos créditos restam, ele mostra.
+- **Crédito do ChatGPT**: quando ele acaba, a Conversa diz na hora para pôr mais, no site da OpenAI. Antes, ela tentava três vezes e dizia que era para esperar.
+- **Erros da IA**: mais mensagens de limite, de crédito e de IA fora do ar são reconhecidas.
+
+## 1.237.4
+
+- **Por dentro**: as etapas das rondas ganharam um arquivo próprio no código. Nada muda na tela nem nas suas rondas.
+- **YouTube**: quando o Google cria um motivo novo de recusa, a Tela cheia reconhece sem esperar uma versão nova.
+
+## 1.237.3
+
+- **Casa em dia**: a etapa das rondas conta a correção urgente do Home Assistant, e ela vem primeiro. Antes, só com ela pendente, a ronda não perguntava nada.
+- **Função desligada**: a etapa e o quadro dela somem das rondas, do **Adicionar etapa** e da Tela cheia. Vale para os prazos e os serviços externos do ResolvIA, as categorias do MemorIA, a garantia do InventarIA e os jogos, os livros e os concluídos do OdisseIA.
+- **Tarefas atrasadas**: o quadro mostra só tarefas. Os avisos, como «Paradas há mais de 30 dias», saíram dele.
+- **Limite por mês**: o quadro **Gastos do mês** mostra quanto do limite já foi, como «R$ 900 de R$ 800», em vermelho ao passar. A etapa **Gastos por categoria** começa pelas que passaram ou estão perto do limite, e entrou na **Revisão do mês**.
+- **Remédios para a viagem**: com os **Remédios da viagem** ligados no CronologIA, a ronda diz quantos levar e quantos faltam em casa.
+- **Tempo de hoje**: com o ar ruim, a ronda também pergunta se algum compromisso muda.
+- **Para conferir**: a etapa das finanças fala das faturas do e-mail, das compras do cartão e do extrato do banco.
+- **Abrir no CronologIA**: a etapa dos voos abre a **Família**, e a do que vai sair, o **Calendário**.
+- **Textos**: muitas frases ficaram mais curtas e dizem o que fazer. O cartão **Cotas das integrações** agora se chama **Limites das integrações**, e **Baixar banco** virou **Baixar banco de dados**.
+
+## 1.237.2
+
+- **Por dentro**: os nomes do código passaram para o inglês. Nada muda na tela nem no que está guardado.
+
 ## 1.237.1
 
 - **Telas**: os cartões que aparecem em mais de um módulo, como **IA**, **Falar** e **Exportar**, ficaram com a mesma letra, os mesmos campos e a mesma cor de fundo nos oito.

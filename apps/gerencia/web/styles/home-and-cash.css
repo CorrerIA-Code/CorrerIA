@@ -107,12 +107,12 @@
 }
 /* O Caixa do mês do Agora como um extrato: o Entrou e o Saiu em números grandes, com o ícone na cor deles e o que ainda vem embaixo do nome; o
    Sobrou de total, maior, num quadro verde (vermelho, se ficou negativo). Fechado, o Sobrou ao lado do nome. Um número que não cabe diminui (o
-   ajustarTextos) */
+   adjustTexts) */
 .cx-valores .cx-rv { color: var(--good); font: 700 21px/1 var(--font-d); white-space: nowrap; }
 .cx-valores.falta .cx-rv { color: var(--danger); }
 .cx-valores:not(.fechada) .cx-rv { display: none; }
 .cxv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 4px 18px 14px; }
-/* O nome sempre inteiro; quando os dois não cabem, é o valor que cede (o ajustarTextos encolhe a letra dele). A 320 px, as dezenas de milhar cobriam
+/* O nome sempre inteiro; quando os dois não cabem, é o valor que cede (o adjustTexts encolhe a letra dele). A 320 px, as dezenas de milhar cobriam
    o fim do «Faltou» */
 .cxv-l { --vc: var(--text); display: grid; grid-template-columns: 38px minmax(min-content, 1fr) minmax(0, auto); grid-template-areas: "ic k v" "ic s s" "bar bar bar";
   align-items: center; gap: 3px 10px; padding: 13px 14px; min-width: 0; border-radius: 14px;

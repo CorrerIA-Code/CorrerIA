@@ -10,183 +10,183 @@ from e2e_lib import SIZES, FakeHA, helpers, main
 
 SIZES.update(c390=(390, 844, True), t1000=(1000, 800, False))
 ANA, BETO = {"id": "u-ana", "is_admin": True}, {"id": "u-beto", "is_admin": False}
-TODOS = ["p-export", "p-backup", "p-tables", "p-apagados", "p-import", "p-history", "p-where", "p-zero"]
+ALL = ["p-export", "p-backup", "p-tables", "p-apagados", "p-import", "p-history", "p-where", "p-zero"]
 SO = "Só quem administra "
-NAO_ABRIU = "Não consegui abrir os dados guardados. Nada foi apagado. "
-RESTAURE, PEDE = "Restaure um backup ou importe um arquivo.", "Quem administra pode restaurar uma versão."
-DADOS = """() => { const v = (e) => !!(e && e.getClientRects().length), t = (e) => e.textContent.replace(/\\s+/g, ' ').trim(), c = document.querySelector('[data-act="backup-create"]'), s = c.closest('section'), e = getComputedStyle(s),
+DID_NOT_OPEN = "Não consegui abrir os dados guardados. Nada foi apagado. "
+RESTORE_PROMPT, ASKS = "Restaure um backup ou importe um arquivo.", "Quem administra pode restaurar uma versão."
+DATA = """() => { const v = (e) => !!(e && e.getClientRects().length), t = (e) => e.textContent.replace(/\\s+/g, ' ').trim(), c = document.querySelector('[data-act="backup-create"]'), s = c.closest('section'), e = getComputedStyle(s),
     p = parseFloat(e.paddingLeft) + parseFloat(e.borderLeftWidth), r = c.getBoundingClientRect(), k = s.getBoundingClientRect(), nao = document.querySelector('#p-nao-abriu');
   return { cartoes: [...document.querySelectorAll('#mp > section')].filter(v).map((x) => x.id), bk: [...s.querySelectorAll('.sec-acao .btn')].map(t), texto: document.querySelector('#mp').innerText,
     largura: Math.round(r.width), dentro: Math.round(k.width - 2 * p), direita: Math.round(k.right - p - r.right), aviso: nao ? [...nao.querySelectorAll('p')].map(t) : [], sobra: document.documentElement.scrollWidth - innerWidth }; }"""
-AGORA = """() => { const t = (e) => e.textContent.replace(/\\s+/g, ' ').trim(), c = document.querySelector('#home-dados'), w = document.querySelector('.welcome');
+NOW = """() => { const t = (e) => e.textContent.replace(/\\s+/g, ' ').trim(), c = document.querySelector('#home-dados'), w = document.querySelector('.welcome');
   const f = c && c.getBoundingClientRect(), u = c && [...c.children].at(-1).getBoundingClientRect();
   return { texto: c ? t(c.querySelector('.lead')) : '', botoes: c ? [...c.querySelectorAll('.btn')].map(t) : [], embaixo: c ? Math.round(f.bottom - u.bottom) : 0,
     convite: w ? t(w.querySelector('.welcome-text > p')) : '', comecar: w ? [...w.querySelectorAll('.comeco-acts .btn')].map(t) : [], sobra: document.documentElement.scrollWidth - innerWidth }; }"""
 
 
-async def na_casa(r, b, tam, tema, usuario, quem, hash_="#/", espera="#view section"):
+async def at_home(r, b, size, theme_name, user_id, who, hash_="#/", waits="#view section"):
     """O InventarIA dentro do Home Assistant: usuario é o hass.user da página em volta; quem, a pessoa que o Ingress diz ao servidor."""
-    ctx, pg = await r.page(b, tam, tema)
-    volta = f"""<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body style="margin:0"><home-assistant></home-assistant><iframe src="/app/{hash_}" style="position:fixed;inset:0;width:100%;height:100%;border:0"></iframe>
-<script>document.querySelector("home-assistant").hass = {{ themes: {{ darkMode: {json.dumps(tema == "dark")} }}, user: {json.dumps(usuario)} }};</script></body></html>"""
+    ctx, pg = await r.page(b, size, theme_name)
+    back = f"""<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body style="margin:0"><home-assistant></home-assistant><iframe src="/app/{hash_}" style="position:fixed;inset:0;width:100%;height:100%;border:0"></iframe>
+<script>document.querySelector("home-assistant").hass = {{ themes: {{ darkMode: {json.dumps(theme_name == "dark")} }}, user: {json.dumps(user_id)} }};</script></body></html>"""
 
-    async def servir(route):
+    async def serve(route):
         url = route.request.url
         if url.rstrip("/") == "http://ha.test":
-            await route.fulfill(body=volta, content_type="text/html")
+            await route.fulfill(body=back, content_type="text/html")
         elif url.startswith("http://ha.test/app/"):
-            res = await route.fetch(url=r.base.rstrip("/") + "/" + url[len("http://ha.test/app/"):], headers={**route.request.headers, "x-remote-user-id": quem})
+            res = await route.fetch(url=r.base.rstrip("/") + "/" + url[len("http://ha.test/app/"):], headers={**route.request.headers, "x-remote-user-id": who})
             await route.fulfill(response=res)
         else:
             await route.fulfill(status=404, body="")
 
-    await ctx.route("http://ha.test/**", servir)
+    await ctx.route("http://ha.test/**", serve)
     await pg.goto("http://ha.test/")
     fr = pg.frames[1]
-    await fr.wait_for_selector(espera, timeout=15000)
+    await fr.wait_for_selector(waits, timeout=15000)
     await pg.wait_for_timeout(250)
     return ctx, pg, fr
 
 
-async def fecha(ctx):
+async def closes(ctx):
     await ctx.unroute_all(behavior="ignoreErrors")  # um pedido que ainda estava no ar não derruba o teste
     await ctx.close()
 
 
-async def os_cartoes(r, b):
-    for tam, tema in (("estreito", "light"), ("c390", "dark"), ("t1000", "dark"), ("pc", "light")):
-        for usuario, dono in ((BETO, False), (ANA, True), (None, True)):
-            if usuario is None and tam != "c390":
+async def the_cards(r, b):
+    for size, theme_name in (("estreito", "light"), ("c390", "dark"), ("t1000", "dark"), ("pc", "light")):
+        for user_id, owner in ((BETO, False), (ANA, True), (None, True)):
+            if user_id is None and size != "c390":
                 continue
-            quem = f"[{tam}] " + ("quem administra" if usuario and dono else "sem saber quem é" if dono else "quem não administra")
-            ctx, pg, fr = await na_casa(r, b, tam, tema, usuario, (usuario or ANA)["id"], "#/config/dados", '[data-act="backup-create"]')
-            d = await fr.evaluate(DADOS)
-            r.eq(d["cartoes"], TODOS if dono else ["p-export", "p-backup", "p-tables", "p-apagados", "p-where"], f"{quem}: os cartões")
-            r.eq([d["bk"], max(d["sobra"], 0)], [["Criar backup", "Ver backups"] if dono else ["Criar backup"], 0], f"{quem}: os botões do Backup")
-            r.eq("Baixar banco" in d["texto"], dono, f"{quem}: o Baixar banco (1.245.0) só para quem administra")
-            if not dono:
-                r.eq([t for t in ("Importar", "Versões anteriores", "Ver versões", "Começar do zero", "Apagar tudo", "Ver backups") if t in d["texto"]], [], f"{quem}: nada na aba fala do que a pessoa não vê")
-                r.eq([d["largura"], d["direita"]], [min(280, d["dentro"]) if tam in ("t1000", "pc") else d["dentro"], 0], f"{quem}: o Criar backup sozinho, como os outros botões")
-                await r.shot(pg, f"dados-{tam}")
-            await fecha(ctx)
+            who = f"[{size}] " + ("quem administra" if user_id and owner else "sem saber quem é" if owner else "quem não administra")
+            ctx, pg, fr = await at_home(r, b, size, theme_name, user_id, (user_id or ANA)["id"], "#/config/dados", '[data-act="backup-create"]')
+            d = await fr.evaluate(DATA)
+            r.eq(d["cartoes"], ALL if owner else ["p-export", "p-backup", "p-tables", "p-apagados", "p-where"], f"{who}: os cartões")
+            r.eq([d["bk"], max(d["sobra"], 0)], [["Criar backup", "Ver backups"] if owner else ["Criar backup"], 0], f"{who}: os botões do Backup")
+            r.eq("Baixar banco de dados" in d["texto"], owner, f"{who}: o Baixar banco de dados (1.245.0) só para quem administra")
+            if not owner:
+                r.eq([t for t in ("Importar", "Versões anteriores", "Ver versões", "Começar do zero", "Apagar tudo", "Ver backups") if t in d["texto"]], [], f"{who}: nada na aba fala do que a pessoa não vê")
+                r.eq([d["largura"], d["direita"]], [min(280, d["dentro"]) if size in ("t1000", "pc") else d["dentro"], 0], f"{who}: o Criar backup sozinho, como os outros botões")
+                await r.shot(pg, f"dados-{size}")
+            await closes(ctx)
 
 
-async def o_servidor_recusa(r, b):
+async def the_server_refuses(r, b):
     """Sem saber quem é, os botões aparecem; o servidor diz não, e a tela mostra a frase dele, sem mudar nada."""
-    nova = {"rooms": [{"id": "r", "name": "Só um"}], "items": [{"id": "i", "room": "r", "name": "Item de exemplo"}]}
-    arq = {"name": "casa.json", "mimeType": "application/json", "buffer": json.dumps(nova).encode()}
-    ctx, pg, fr = await na_casa(r, b, "c390", "light", None, "u-beto", "#/config/dados", '[data-act="backup-create"]')
+    new_one = {"rooms": [{"id": "r", "name": "Só um"}], "items": [{"id": "i", "room": "r", "name": "Item de exemplo"}]}
+    file = {"name": "casa.json", "mimeType": "application/json", "buffer": json.dumps(new_one).encode()}
+    ctx, pg, fr = await at_home(r, b, "c390", "light", None, "u-beto", "#/config/dados", '[data-act="backup-create"]')
 
-    async def frase():
+    async def sentence():
         await fr.wait_for_selector("#toasts .err .tmsg")
         txt = await fr.inner_text("#toasts .err .tmsg")
         await fr.evaluate("document.querySelectorAll('#toasts > *').forEach((x) => x.remove())")
         return txt
 
-    await fr.set_input_files("#pick-import", arq)
-    r.eq(await frase(), SO + "importa dados.", "o Importar: a frase do servidor")
+    await fr.set_input_files("#pick-import", file)
+    r.eq(await sentence(), SO + "importa dados.", "o Importar: a frase do servidor")
     await fr.wait_for_selector("dialog[open]", state="detached")
     await fr.click('[data-act="erase-all"]')
     await fr.click('dialog[aria-label="Apagar tudo?"] [data-r="1"]')
-    r.eq(await frase(), SO + "apaga tudo.", "o Apagar tudo")
-    for act, lista, titulo in (("versions", "[data-ver='0']", "Restaurar esta versão?"), ("backups", "[data-bk='0']", "Restaurar este backup?")):
+    r.eq(await sentence(), SO + "apaga tudo.", "o Apagar tudo")
+    for act, item_list, title in (("versions", "[data-ver='0']", "Restaurar esta versão?"), ("backups", "[data-bk='0']", "Restaurar este backup?")):
         await fr.click(f'#mp [data-act="{act}"]')
-        await fr.click(lista)
-        await fr.click(f'dialog[aria-label="{titulo}"] [data-r="1"]')
-        r.eq(await frase(), SO + "restaura uma cópia.", titulo)
+        await fr.click(item_list)
+        await fr.click(f'dialog[aria-label="{title}"] [data-r="1"]')
+        r.eq(await sentence(), SO + "restaura uma cópia.", title)
         await fr.click("dialog[open] [data-x]")
         await fr.wait_for_selector("dialog[open]", state="detached")
     r.eq((len(r.data()["items"]), len(r.data()["rooms"])), (39, 6), "e a casa continua a mesma")
-    await fecha(ctx)
-    ctx, _pg, fr = await na_casa(r, b, "c390", "light", ANA, "u-ana", "#/config/dados", '[data-act="backup-create"]')
-    await fr.set_input_files("#pick-import", arq)
+    await closes(ctx)
+    ctx, _pg, fr = await at_home(r, b, "c390", "light", ANA, "u-ana", "#/config/dados", '[data-act="backup-create"]')
+    await fr.set_input_files("#pick-import", file)
     await fr.click('dialog[aria-label="Trocar o inventário atual?"] [data-r="1"]')
     await fr.wait_for_selector("#toasts .toast:has-text('Inventário importado')")
     r.eq((len(r.data()["items"]), len(r.data()["rooms"])), (1, 1), "quem administra importa")
-    await fecha(ctx)
+    await closes(ctx)
 
 
-async def as_chaves(r, b):
+async def the_keys(r, b):
     """As chaves da casa. Quem não administra vê o estado, o Testar e onde o SerpApi é usado, sem o campo, o Salvar e o Apagar."""
-    ver = """() => Object.fromEntries(['vision', 'serpapi', 'si5'].map((k) => { const s = document.querySelector(`[data-slot="${k}-panel"]`), t = (e) => e.textContent.replace(/\\s+/g, ' ').trim();
+    view = """() => Object.fromEntries(['vision', 'serpapi', 'si5'].map((k) => { const s = document.querySelector(`[data-slot="${k}-panel"]`), t = (e) => e.textContent.replace(/\\s+/g, ' ').trim();
       return [k, [t(s.querySelector('.api-st')), s.querySelectorAll('input[type=password]').length, [...s.querySelectorAll('.btn')].map(t), [...s.querySelectorAll('.help')].filter((e) => !e.closest('.field:has(#vis-limit)')).map(t), s.querySelectorAll('[data-input], #vis-limit').length]]; }))"""
-    dica, todos = SO + "muda as chaves e as contas da casa.", ["Salvar e testar", "Testar", "Apagar"]
+    hint, all_items = SO + "muda as chaves e as contas da casa.", ["Salvar e testar", "Testar", "Apagar"]
     r.api("PUT", "api/integracoes", {"vision": {"key": "vision-de-teste"}, "serpapi": {"key": "serp-de-teste"}})
-    for tam, tema in (("estreito", "light"), ("c390", "dark"), ("pc", "light")):
-        for usuario in (BETO, ANA):
-            dono = usuario["is_admin"]
-            ctx, pg, fr = await na_casa(r, b, tam, tema, usuario, usuario["id"], "#/config/integracoes", "#si5-st")
-            v = await fr.evaluate(ver)
-            r.eq(v["vision"], ["Ligado · usado como pista para a IA nas fotos.", int(dono), todos if dono else ["Testar"], [] if dono else [dica], int(dono)], f"[{tam}] a chave guardada e o limite do mês, administra {dono}")
-            r.eq(v["serpapi"][1:], [int(dono), todos if dono else ["Testar"], [] if dono else [dica], 2], f"[{tam}] o SerpApi, com as duas opções, administra {dono}")
-            r.eq(v["si5"], ["Desligado.", int(dono), todos[:2] if dono else [], [] if dono else [dica], 0], f"[{tam}] sem chave, administra {dono}")
-            r.check(await fr.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"[{tam}] nada sobra para o lado, administra {dono}")
+    for size, theme_name in (("estreito", "light"), ("c390", "dark"), ("pc", "light")):
+        for user_id in (BETO, ANA):
+            owner = user_id["is_admin"]
+            ctx, pg, fr = await at_home(r, b, size, theme_name, user_id, user_id["id"], "#/config/integracoes", "#si5-st")
+            v = await fr.evaluate(view)
+            r.eq(v["vision"], ["Ligado · usado como pista para a IA nas fotos.", int(owner), all_items if owner else ["Testar"], [] if owner else [hint], int(owner)], f"[{size}] a chave guardada e o limite do mês, administra {owner}")
+            r.eq(v["serpapi"][1:], [int(owner), all_items if owner else ["Testar"], [] if owner else [hint], 2], f"[{size}] o SerpApi, com as duas opções, administra {owner}")
+            r.eq(v["si5"], ["Desligado.", int(owner), all_items[:2] if owner else [], [] if owner else [hint], 0], f"[{size}] sem chave, administra {owner}")
+            r.check(await fr.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"[{size}] nada sobra para o lado, administra {owner}")
             await fr.locator('[data-slot="serpapi-panel"]').scroll_into_view_if_needed()
-            await r.shot(pg, f"chaves-{tam}-{usuario['id']}")
-            if tam == "c390" and not dono:  # a opção de todos não leva a chave junto: o servidor aceita
+            await r.shot(pg, f"chaves-{size}-{user_id['id']}")
+            if size == "c390" and not owner:  # a opção de todos não leva a chave junto: o servidor aceita
                 async with pg.expect_response(lambda x: x.url.endswith("api/integracoes") and x.request.method == "PUT") as resp:
                     await fr.evaluate("""() => { const c = document.querySelector('[data-input="serp-fotos"]'); c.checked = false; c.dispatchEvent(new Event('change', { bubbles: true })); }""")
                 x = await resp.value
                 r.eq([x.status, x.request.post_data_json], [200, {"serpapi": {"fotos": False}}], "quem não administra desliga as Fotos da internet")
-            await fecha(ctx)
+            await closes(ctx)
     # sem saber quem é, os botões aparecem, e o servidor diz não
-    ctx, pg, fr = await na_casa(r, b, "c390", "light", None, "u-beto", "#/config/integracoes", '[data-api-act="vis-del"]')
+    ctx, pg, fr = await at_home(r, b, "c390", "light", None, "u-beto", "#/config/integracoes", '[data-api-act="vis-del"]')
     await fr.click('[data-api-act="vis-del"]')
     await fr.wait_for_selector("#toasts .tmsg")
-    r.eq(await fr.inner_text("#toasts .tmsg"), dica, "o Apagar: a frase do servidor")
+    r.eq(await fr.inner_text("#toasts .tmsg"), hint, "o Apagar: a frase do servidor")
     r.check(r.api("GET", "api/integracoes")["vision"]["tem_chave"], "e a chave continua")
-    await fecha(ctx)
+    await closes(ctx)
     r.api("PUT", "api/integracoes", {"vision": None, "serpapi": None})
 
 
-async def o_agora(r, b, ha):
+async def the_now(r, b, ha):
     r.app.stop()
     r.start(seed=False, search=False, ha=ha)  # a casa nova: o Vamos começar
-    for usuario in (BETO, ANA):
-        dono = usuario["is_admin"]
-        for tam in ("estreito", "pc"):
-            ctx, pg, fr = await na_casa(r, b, tam, "light", usuario, usuario["id"], "#/", ".welcome")
-            v = await fr.evaluate(AGORA)
-            r.eq([v["convite"], v["comecar"], max(v["sobra"], 0)], ["Crie o primeiro cômodo." + (" Se você já tem um backup, importe." if dono else ""), ["Criar o primeiro cômodo"] + (["Importar backup"] if dono else []), 0],
-                 f"[{tam}] Vamos começar, administra {dono}")
-            await r.shot(pg, f"comecar-{tam}-{usuario['id']}")
-            await fecha(ctx)
+    for user_id in (BETO, ANA):
+        owner = user_id["is_admin"]
+        for size in ("estreito", "pc"):
+            ctx, pg, fr = await at_home(r, b, size, "light", user_id, user_id["id"], "#/", ".welcome")
+            v = await fr.evaluate(NOW)
+            r.eq([v["convite"], v["comecar"], max(v["sobra"], 0)], ["Crie o primeiro cômodo." + (" Se você já tem um backup, importe." if owner else ""), ["Criar o primeiro cômodo"] + (["Importar backup"] if owner else []), 0],
+                 f"[{size}] Vamos começar, administra {owner}")
+            await r.shot(pg, f"comecar-{size}-{user_id['id']}")
+            await closes(ctx)
     # o arquivo dos dados estragado: com uma versão boa, o app volta a ela
     r.app.stop()
     r.start(search=False, ha=ha)
     r.api("POST", "api/items", {"room": "sala", "name": "Luminária de mesa"})
-    raiz = r.app.root
-    for com_versao in (True, False):
+    root = r.app.root
+    for with_version in (True, False):
         r.app.stop(clean=False)
-        if not com_versao:
-            shutil.rmtree(os.path.join(raiz, "data", "history"))
-            helpers.sem_copia_do_dia(raiz)
-            helpers.um_item_ruim(raiz)
+        if not with_version:
+            shutil.rmtree(os.path.join(root, "data", "history"))
+            helpers.no_daily_copy(root)
+            helpers.one_bad_item(root)
         else:
-            helpers.write_file(os.path.join(raiz, "data", "inventaria.db"), '{"rooms": [{"id": "sala", "name": "Sala de es')
-        r.start(search=False, ha=ha, root=raiz)
-        for usuario in (BETO, ANA):
-            dono = usuario["is_admin"]
-            for tam, tema in (("c390", "dark"), ("pc", "light")):
-                ctx, pg, fr = await na_casa(r, b, tam, tema, usuario, usuario["id"], "#/", "#home-dados")
-                v = await fr.evaluate(AGORA)
-                if com_versao:
-                    r.check("Voltei à versão de" in v["texto"], f"[{tam}] voltou a uma versão ({v['texto']})")
-                    r.eq(v["botoes"], (["Ver versões"] if dono else []) + ["Entendi"], f"[{tam}] voltou a uma versão, administra {dono}: os botões")
+            helpers.write_file(os.path.join(root, "data", "inventaria.db"), '{"rooms": [{"id": "sala", "name": "Sala de es')
+        r.start(search=False, ha=ha, root=root)
+        for user_id in (BETO, ANA):
+            owner = user_id["is_admin"]
+            for size, theme_name in (("c390", "dark"), ("pc", "light")):
+                ctx, pg, fr = await at_home(r, b, size, theme_name, user_id, user_id["id"], "#/", "#home-dados")
+                v = await fr.evaluate(NOW)
+                if with_version:
+                    r.check("Voltei à versão de" in v["texto"], f"[{size}] voltou a uma versão ({v['texto']})")
+                    r.eq(v["botoes"], (["Ver versões"] if owner else []) + ["Entendi"], f"[{size}] voltou a uma versão, administra {owner}: os botões")
                 else:
-                    r.eq([v["texto"], v["botoes"]], [NAO_ABRIU + (RESTAURE if dono else PEDE), ["Ver backups"] if dono else []], f"[{tam}] não abriram, administra {dono}")
-                r.check(14 <= v["embaixo"] <= 34 and v["sobra"] <= 0, f"[{tam}] o cartão com o respiro de baixo ({v['embaixo']} px)")
-                await r.shot(pg, f"{'voltou' if com_versao else 'nao-abriu'}-{tam}-{usuario['id']}")
-                await fecha(ctx)
-    for usuario in (BETO, ANA):
-        ctx, pg, fr = await na_casa(r, b, "c390", "dark", usuario, usuario["id"], "#/config/dados", '[data-act="backup-create"]')
-        d = await fr.evaluate(DADOS)
-        r.eq([d["aviso"], d["cartoes"]], [[NAO_ABRIU + (RESTAURE if usuario["is_admin"] else PEDE), "Até lá, o Exportar e o Criar backup ficam desligados, para não guardar uma cópia vazia."],
-                                          ["p-nao-abriu"] + (TODOS if usuario["is_admin"] else ["p-export", "p-backup", "p-tables", "p-apagados", "p-where"])], f"a aba Dados sem abrir, administra {usuario['is_admin']}")
+                    r.eq([v["texto"], v["botoes"]], [DID_NOT_OPEN + (RESTORE_PROMPT if owner else ASKS), ["Ver backups"] if owner else []], f"[{size}] não abriram, administra {owner}")
+                r.check(14 <= v["embaixo"] <= 34 and v["sobra"] <= 0, f"[{size}] o cartão com o respiro de baixo ({v['embaixo']} px)")
+                await r.shot(pg, f"{'voltou' if with_version else 'nao-abriu'}-{size}-{user_id['id']}")
+                await closes(ctx)
+    for user_id in (BETO, ANA):
+        ctx, pg, fr = await at_home(r, b, "c390", "dark", user_id, user_id["id"], "#/config/dados", '[data-act="backup-create"]')
+        d = await fr.evaluate(DATA)
+        r.eq([d["aviso"], d["cartoes"]], [[DID_NOT_OPEN + (RESTORE_PROMPT if user_id["is_admin"] else ASKS), "Até lá, o Exportar e o Criar backup ficam desligados, para não guardar uma cópia vazia."],
+                                          ["p-nao-abriu"] + (ALL if user_id["is_admin"] else ["p-export", "p-backup", "p-tables", "p-apagados", "p-where"])], f"a aba Dados sem abrir, administra {user_id['is_admin']}")
         await fr.click(".tab-add")
         await fr.wait_for_selector("#toasts .err .tmsg")
-        r.eq(await fr.inner_text("#toasts .err .tmsg"), NAO_ABRIU + (RESTAURE if usuario["is_admin"] else PEDE), "e o Adicionar diz a mesma frase")
-        await fecha(ctx)
+        r.eq(await fr.inner_text("#toasts .err .tmsg"), DID_NOT_OPEN + (RESTORE_PROMPT if user_id["is_admin"] else ASKS), "e o Adicionar diz a mesma frase")
+        await closes(ctx)
 
 
 async def body(r, p):
@@ -195,10 +195,10 @@ async def body(r, p):
     r.api("POST", "api/items", {"room": "sala", "name": "Luminária"})  # a primeira mudança guarda a versão de antes
     r.api("POST", "api/backups", {})
     b = await r.browser(p)
-    await os_cartoes(r, b)
-    await as_chaves(r, b)
-    await o_servidor_recusa(r, b)
-    await o_agora(r, b, ha)
+    await the_cards(r, b)
+    await the_keys(r, b)
+    await the_server_refuses(r, b)
+    await the_now(r, b, ha)
     await b.close()
     ha.stop()
 

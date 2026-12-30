@@ -45,21 +45,21 @@ export function toEvent(cal, raw) {
  * O evento do id que as ferramentas do CorrerIA dão (occurrenceKey: calendário|uid|quando), lido agora. Se a hora ou o dia mudou, o mesmo evento, o
  * mais perto; null: não está mais no calendário. quando é o começo ou a vez da série (a do Google acaba nela).
  */
-export async function eventoDoId(api, id, agora = new Date()) {
+export async function eventFromId(api, id, now = new Date()) {
   const [i, f] = [id.indexOf("|"), id.lastIndexOf("|")];
   if (i < 1 || f <= i) return null;
-  const quando = id.slice(f + 1);
-  const m = /(\d{4})-?(\d{2})-?(\d{2})(?:T[\d:.]+(?:Z|[+-][\d:]+)?)?$/.exec(quando);
-  const dia = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : startOfDay(agora);
+  const when = id.slice(f + 1);
+  const m = /(\d{4})-?(\d{2})-?(\d{2})(?:T[\d:.]+(?:Z|[+-][\d:]+)?)?$/.exec(when);
+  const day = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : startOfDay(now);
   // o que este app recriou ou levou para outro calendário tem outro uid
-  const { entity_id: cal, uid } = await api.eventoAtual(id.slice(0, i), id.slice(i + 1, f));
-  const acha = async (de, ate) => {
-    const { events } = await api.listEvents(cal, isoLocal(de), isoLocal(ate));
+  const { entity_id: cal, uid } = await api.currentEvent(id.slice(0, i), id.slice(i + 1, f));
+  const finds = async (src, until) => {
+    const { events } = await api.listEvents(cal, isoLocal(src), isoLocal(until));
     const dele = events.filter((e) => (e.uid || e.summary) === uid).map((e) => toEvent(cal, e));
-    const era = dele.find((e) => e.key === `${cal}|${uid}|${quando}`);
-    return era || dele.sort((a, b) => Math.abs(a.start - dia) - Math.abs(b.start - dia))[0] || null;
+    const was = dele.find((e) => e.key === `${cal}|${uid}|${when}`);
+    return was || dele.sort((a, b) => Math.abs(a.start - day) - Math.abs(b.start - day))[0] || null;
   };
-  return (await acha(addDays(dia, -1), addDays(dia, 2))) || acha(addDays(dia, -60), addDays(dia, 400));
+  return (await finds(addDays(day, -1), addDays(day, 2))) || finds(addDays(day, -60), addDays(day, 400));
 }
 
 export class EventStore {
@@ -126,8 +126,8 @@ export class EventStore {
 
   /** O que já foi lido de um calendário, nas leituras em que o evento uid está: os uids e os trechos de dias, [de, até). */
   lidos(id, uid) {
-    const lidas = this.windows.map((w) => [w, w.cals.get(id)]).filter(([, c]) => c && c.loaded && !c.error && c.events.some((e) => e.uid === uid));
-    return { uids: new Set(lidas.flatMap(([, c]) => c.events.map((e) => e.uid))), dias: lidas.map(([w]) => [w.start, w.end]) };
+    const readItems = this.windows.map((w) => [w, w.cals.get(id)]).filter(([, c]) => c && c.loaded && !c.error && c.events.some((e) => e.uid === uid));
+    return { uids: new Set(readItems.flatMap(([, c]) => c.events.map((e) => e.uid))), dias: readItems.map(([w]) => [w.start, w.end]) };
   }
 
   /** After a change made here, refresh calendars that are read by polling. */
@@ -274,9 +274,9 @@ export function onDay(e, d) {
  * num bloco mais alto); so: as do nome sozinho, num bloco estreito (vários lado a lado, a Semana no celular). Letra de 12 px, em linhas de 14,4; 9
  * px são do respiro e da borda.
  */
-export function linhasDoBloco(h) {
-  const linhas = (resto, max) => Math.max(1, Math.min(max, Math.floor((h - 9 - resto) / 14.4)));
-  return { hora: h >= 34, nome: linhas(13.2, 2), so: linhas(0, 6) };
+export function blockRows(h) {
+  const rows = (rest, max) => Math.max(1, Math.min(max, Math.floor((h - 9 - rest) / 14.4)));
+  return { hora: h >= 34, nome: rows(13.2, 2), so: rows(0, 6) };
 }
 
 /** Side-by-side columns for overlapping timed events of one day. */

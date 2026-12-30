@@ -40,8 +40,8 @@ async def main():
         check(await sheet.locator(".chip-row .pick.on", has_text="Hoje").count() == 1 and got == want, f"today, at the next hour, for an hour ({got})")
         # Sem o título, o Adicionar recusa: o aviso, a borda vermelha e, no computador, o cursor no título; a janela fica
         await sheet.locator(".btn.primary", has_text="Adicionar").click(); await A.wait_for_timeout(300)
-        titulo = sheet.locator(".ev-title-input")
-        check(await titulo.get_attribute("aria-required") == "true" and await titulo.get_attribute("aria-invalid") == "true" and await a.evaluate("(el) => el._sheet") == "form", "no title: Adicionar refuses, the title goes red")
+        title = sheet.locator(".ev-title-input")
+        check(await title.get_attribute("aria-required") == "true" and await title.get_attribute("aria-invalid") == "true" and await a.evaluate("(el) => el._sheet") == "form", "no title: Adicionar refuses, the title goes red")
         # duration chips; a new start keeps the duration
         await sheet.locator(".ev-title-input").fill("Reunião de alinhamento")
         await sheet.locator(".chip-row .pick", has_text="Amanhã").click()
@@ -77,9 +77,9 @@ async def main():
         await pick_date(sheet.locator("#cr-ate"), D(12))
         check("3 dias" in await sheet.inner_text(), "until 2 days later: 3 dias")
         # Começa › Horário › Até › Repete
-        ordem = await sheet.evaluate("""(s) => { const els = [...s.querySelectorAll('.field')]; const i = (sel) => els.findIndex((e) => e.matches(sel));
+        order = await sheet.evaluate("""(s) => { const els = [...s.querySelectorAll('.field')]; const i = (sel) => els.findIndex((e) => e.matches(sel));
             return [i('.ev-hours'), i('.dp-ate'), els.findIndex((e) => e.querySelector('.rep-seg'))]; }""")
-        check(ordem[0] >= 0 and ordem[0] < ordem[1] < ordem[2], f"1.215.0: Horário, then Até, then Repete ({ordem})")
+        check(order[0] >= 0 and order[0] < order[1] < order[2], f"1.215.0: Horário, then Até, then Repete ({order})")
         await sheet.locator(".dp-ate").scroll_into_view_if_needed(); await A.wait_for_timeout(300)
         await A.screenshot(path=f"{SP}/shots/crnf-diatodo.png")
         await sheet.locator(".btn.primary", has_text="Adicionar").click()

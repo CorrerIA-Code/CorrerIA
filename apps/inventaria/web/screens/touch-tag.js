@@ -5,7 +5,7 @@ import { dlgT, oti } from "../components/item-row.js";
 import { fail, toast } from "../components/toast.js";
 import { D, S, derive, setRev, upsertRoom, zonesOf, zonesOn } from "../core/state.js";
 import { $, ic } from "../helpers/format.js";
-import { desenhar, html } from "../shared/lit.js";
+import { draw, html } from "../shared/lit.js";
 
 /** O botão do alto do cômodo e da zona. */
 export const touchTagButton = (roomId, zone = "") => html`<button type="button" class="btn" data-act="touch-tag" data-room="${roomId}" data-zona="${zone}">${ic("nfc")}Etiqueta de encostar</button>`;
@@ -53,11 +53,11 @@ export function openTouchTag(roomId, zone = "") {
   function paint() {
     if (!dlg.isConnected) return;
     if (places) {
-      desenhar([["", "O cômodo todo", "rooms"], ...zones.map((z) => [z, z, "pin"])]
+      draw([["", "O cômodo todo", "rooms"], ...zones.map((z) => [z, z, "pin"])]
         .map(([v, name, icon]) => html`<button type="button" class="pk${v === place ? " on" : ""}" data-tag-place="${v}" aria-pressed="${v === place}">${ic(icon, "sm")}<span>${name}</span></button>`), places);
     }
     $("[data-tag-hint]", dlg).textContent = hint();
-    desenhar(buttons(), $("[data-tag-f]", dlg));
+    draw(buttons(), $("[data-tag-f]", dlg));
   }
   async function save(code, said) {
     const target = place;

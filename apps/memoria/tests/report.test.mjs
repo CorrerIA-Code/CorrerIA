@@ -1,19 +1,19 @@
 // Mais › Relatório (rootfs/app/reports/report.js): what goes in, the page and the PDF. An invented house.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { anotacoes, countText, sheetParts, pdfName, reportHtml, reportPdf, graficos, lineHtml, lineRuns, wrapRuns, emojisIn, emojisOf, emojiScript } from "../rootfs/app/reports/report.js";
+import { annotations, countText, sheetParts, pdfName, reportHtml, reportPdf, charts, lineHtml, lineRuns, wrapRuns, emojisIn, emojisOf, emojiScript } from "../rootfs/app/reports/report.js";
 import { Pdf, glyphChar, isGlyph, textWidth, winAnsi } from "../rootfs/app/shared/pdf.js";
 import { drawing, problems, readTags } from "./_pdf.mjs";
 import { Emojis, oneEmoji, fileOf, SIZE } from "../rootfs/app/reports/emojis.js";
 import fs from "./_source.mjs";
 import path from "node:path";
-import { casa } from "./fixtures/home.mjs";
+import { home } from "./fixtures/home.mjs";
 import { tmpDir } from "./_helpers.mjs";
 
 const NOW = new Date(2026, 10, 8, 10, 30).getTime();
 
 test("all the blocks, in order, only the sheets with text", () => {
-  const rep = anotacoes(casa(), { now: NOW });
+  const rep = annotations(home(), { now: NOW });
   assert.deepEqual(rep.sections.map((s) => s.name), ["Mercado", "Reforma da cozinha", "Inglês", "Ideias soltas"]);
   assert.deepEqual(rep.sections.map((s) => s.pages.length), [2, 1, 1, 1]);
   assert.equal(rep.total, 5);
@@ -28,26 +28,26 @@ test("all the blocks, in order, only the sheets with text", () => {
 });
 
 test("by category, without one, by block; a choice that doesn't exist is all", () => {
-  const data = casa();
-  let rep = anotacoes(data, { categoria: "catcasa0001", now: NOW });
+  const data = home();
+  let rep = annotations(data, { categoria: "catcasa0001", now: NOW });
   assert.deepEqual(rep.sections.map((s) => s.name), ["Mercado", "Reforma da cozinha"]);
   assert.deepEqual(rep.blocks.map((b) => b.name), ["Mercado", "Reforma da cozinha"], "the blocks to choose are the category's");
   assert.equal(countText(rep), "Casa · 2 blocos · 3 folhas");
-  rep = anotacoes(data, { categoria: "sem", now: NOW });
+  rep = annotations(data, { categoria: "sem", now: NOW });
   assert.deepEqual(rep.sections.map((s) => s.name), ["Ideias soltas"]);
   assert.equal(rep.catName, "Sem categoria");
-  rep = anotacoes(data, { categoria: "catcasa0001", bloco: "reforma0001", now: NOW });
+  rep = annotations(data, { categoria: "catcasa0001", bloco: "reforma0001", now: NOW });
   assert.deepEqual(rep.sections.map((s) => s.name), ["Reforma da cozinha"]);
   assert.equal(countText(rep), "Reforma da cozinha · 1 folha");
   // a block outside the category chosen: the whole category
-  rep = anotacoes(data, { categoria: "catcasa0001", bloco: "ingles00001", now: NOW });
+  rep = annotations(data, { categoria: "catcasa0001", bloco: "ingles00001", now: NOW });
   assert.equal(rep.block, "");
   assert.equal(rep.sections.length, 2);
-  rep = anotacoes(data, { categoria: "naoexiste1", bloco: "naoexiste2", now: NOW });
+  rep = annotations(data, { categoria: "naoexiste1", bloco: "naoexiste2", now: NOW });
   assert.equal(rep.cat, "");
   assert.equal(rep.sections.length, 4);
   // without categories, "sem" is all
-  rep = anotacoes({ ...data, categories: [] }, { categoria: "sem", now: NOW });
+  rep = annotations({ ...data, categories: [] }, { categoria: "sem", now: NOW });
   assert.equal(rep.cat, "");
   assert.equal(rep.sections[0].category, "");
 });
@@ -59,30 +59,30 @@ test("sheetParts: the first line with text is the title; blank lines around the 
 });
 
 test("1.104.0: the numbers and the charts of Mais › Gráficos, of the blocks chosen", () => {
-  const rep = anotacoes(casa(), { now: NOW });
+  const rep = annotations(home(), { now: NOW });
   // Sem o Abrem sozinhos, sem escrita
-  assert.deepEqual(graficos(rep).map((c) => c.id), ["parados", "habito", "checklists", "ritmo", "pessoas"]);
+  assert.deepEqual(charts(rep).map((c) => c.id), ["parados", "habito", "checklists", "ritmo", "pessoas"]);
   assert.deepEqual(rep.numeros.map((n) => n.id), ["parados", "sem_escrever", "itens"]);
   // one block: the same charts, of it
-  const um = anotacoes(casa(), { bloco: "mercado0001", now: NOW });
-  assert.equal(graficos(um).length, 5);
-  assert.equal(um.cartoes.find((c) => c.id === "ritmo").colunas.reduce((n, m) => n + m.n, 0), 2, "the 2 sheets of Mercado");
+  const one = annotations(home(), { bloco: "mercado0001", now: NOW });
+  assert.equal(charts(one).length, 5);
+  assert.equal(one.cartoes.find((c) => c.id === "ritmo").colunas.reduce((n, m) => n + m.n, 0), 2, "the 2 sheets of Mercado");
   // no block at all: none
-  assert.deepEqual(graficos(anotacoes({ ...casa(), blocks: [], pages: [] }, { now: NOW })), []);
-  assert.deepEqual(anotacoes({ ...casa(), blocks: [], pages: [] }, { now: NOW }).numeros, []);
+  assert.deepEqual(charts(annotations({ ...home(), blocks: [], pages: [] }, { now: NOW })), []);
+  assert.deepEqual(annotations({ ...home(), blocks: [], pages: [] }, { now: NOW }).numeros, []);
   // Controle por pessoa off: no Quem escreve
-  assert.ok(!graficos(anotacoes({ ...casa(), app: { owners_off: true } }, { now: NOW })).some((c) => c.id === "pessoas"));
+  assert.ok(!charts(annotations({ ...home(), app: { owners_off: true } }, { now: NOW })).some((c) => c.id === "pessoas"));
 });
 
 test("the name of the PDF", () => {
-  assert.equal(pdfName(anotacoes(casa(), { now: NOW })), "anotacoes-2026-11-08.pdf");
-  assert.equal(pdfName(anotacoes(casa(), { bloco: "reforma0001", now: NOW })), "anotacoes-reforma-da-cozinha-2026-11-08.pdf");
-  assert.equal(pdfName(anotacoes(casa(), { categoria: "catestudo01", now: NOW })), "anotacoes-estudos-2026-11-08.pdf");
-  assert.equal(pdfName(anotacoes(casa(), { categoria: "sem", now: NOW })), "anotacoes-sem-categoria-2026-11-08.pdf");
+  assert.equal(pdfName(annotations(home(), { now: NOW })), "anotacoes-2026-11-08.pdf");
+  assert.equal(pdfName(annotations(home(), { bloco: "reforma0001", now: NOW })), "anotacoes-reforma-da-cozinha-2026-11-08.pdf");
+  assert.equal(pdfName(annotations(home(), { categoria: "catestudo01", now: NOW })), "anotacoes-estudos-2026-11-08.pdf");
+  assert.equal(pdfName(annotations(home(), { categoria: "sem", now: NOW })), "anotacoes-sem-categoria-2026-11-08.pdf");
 });
 
 test("the page: the header of the apps, the choices, Voltar and Baixar PDF, the blocks and the mark of CorrerIA Code", () => {
-  const rep = anotacoes(casa(), { categoria: "catcasa0001", now: NOW });
+  const rep = annotations(home(), { categoria: "catcasa0001", now: NOW });
   const h = reportHtml(rep, { tema: "escuro", cor: "#62B5FF" });
   assert.match(h, /<html lang="pt-BR" data-theme="dark">/);
   assert.match(h, /--a:#62B5FF/);
@@ -104,14 +104,14 @@ test("the page: the header of the apps, the choices, Voltar and Baixar PDF, the 
   assert.match(reportHtml(rep, {}), /<html lang="pt-BR"><head>/);
   assert.match(reportHtml(rep, { cor: "red;}" }), /--a:#B99BFF/);
   // without categories, no box for them
-  assert.doesNotMatch(reportHtml(anotacoes({ ...casa(), categories: [] }, { now: NOW })), /name="categoria"/);
+  assert.doesNotMatch(reportHtml(annotations({ ...home(), categories: [] }, { now: NOW })), /name="categoria"/);
 });
 
 test("1.116.1: inside the app, the letters and the colors of the app, in the light and in the dark; a page of its own keeps its own", () => {
-  const rep = anotacoes(casa(), { now: NOW });
-  for (const tema of [null, "claro", "escuro"]) {
-    const css = reportHtml(rep, { parte: true, tema }).match(/<style>([\s\S]*?)<\/style>/)[1];
-    assert.match(css, /--card:var\(--rv-surface\);--fg:var\(--rv-text\)/, String(tema));
+  const rep = annotations(home(), { now: NOW });
+  for (const themeName of [null, "claro", "escuro"]) {
+    const css = reportHtml(rep, { parte: true, tema: themeName }).match(/<style>([\s\S]*?)<\/style>/)[1];
+    assert.match(css, /--card:var\(--rv-surface\);--fg:var\(--rv-text\)/, String(themeName));
     assert.doesNotMatch(css.replaceAll('"MM Barlow Condensed"', "").replaceAll('"MM Barlow"', ""), /Barlow/, "the page that shows it has only these letters");
     assert.ok(css.indexOf("--card:var(--rv-surface)") > css.lastIndexOf("--card:#"), "the colors of the app come last");
   }
@@ -119,20 +119,20 @@ test("1.116.1: inside the app, the letters and the colors of the app, in the lig
 });
 
 test("the page escapes what was written", () => {
-  const data = casa();
+  const data = home();
   data.blocks[0].name = "<b>Mercado</b>";
   data.pages[0].text = 'Lista "<script>alert(1)</script>"\n& mais';
-  const h = reportHtml(anotacoes(data, { now: NOW }));
+  const h = reportHtml(annotations(data, { now: NOW }));
   assert.doesNotMatch(h, /<script>alert/);
   assert.match(h, /&lt;b&gt;Mercado&lt;\/b&gt;/);
   assert.match(h, /&amp; mais/);
 });
 
 test("the PDF: a file with the header, the sheets and the page at the foot", () => {
-  const data = casa();
+  const data = home();
   // a long sheet: more than one page
   data.pages.push({ id: "pglonga0001", block: "ingles00001", text: `Vocabulário\n\n${Array.from({ length: 120 }, (_, i) => `Palavra ${i + 1}: uma frase de exemplo bem comprida para quebrar a linha no PDF.`).join("\n")}`, times: [], created: NOW - 3600000, updated: NOW - 3600000 });
-  const pdf = reportPdf(anotacoes(data, { now: NOW }), { cor: "#4ED3A6" });
+  const pdf = reportPdf(annotations(data, { now: NOW }), { cor: "#4ED3A6" });
   // para o leitor de tela: o relatório, cada bloco e cada folha com o título dela
   assert.deepEqual(problems(pdf), []);
   assert.ok(["H1", "H2", "H3", "P"].every((r) => readTags(pdf).roles.has(r)));
@@ -150,15 +150,15 @@ test("the PDF: a file with the header, the sheets and the page at the foot", () 
   assert.match(s, /\(DESENVOLVIMENTO DE SOFTWARES\)/);
   assert.match(s, /\(Ingl\\352s \\\(continua\\347\\343o\\\)\)/);
   // empty
-  const empty = reportPdf(anotacoes({ ...data, blocks: [], pages: [] }, { now: NOW })).toString("latin1");
+  const empty = reportPdf(annotations({ ...data, blocks: [], pages: [] }, { now: NOW })).toString("latin1");
   assert.match(empty, /\(O relat\\363rio aparece quando houver folhas escritas\.\)/); // Era «Nenhum bloco.»
   assert.doesNotMatch(empty, /p\\341gina 1 de/);
 });
 
 test("links in the report: the name and the site, never the long address in the text", () => {
-  const data = casa();
+  const data = home();
   data.pages[0].text = "Lista da semana\n\nOfertas: https://www.google.com/search?q=ofertas+mercado&sca_esv=a1b2c3&ei=XyZ\n[Receita](https://www.receitas.com.br/bolo-de-cenoura)";
-  const rep = anotacoes(data, { bloco: "mercado0001", now: NOW });
+  const rep = annotations(data, { bloco: "mercado0001", now: NOW });
   const h = reportHtml(rep);
   assert.match(h, /<a href="https:\/\/www\.google\.com\/search\?q=ofertas\+mercado&amp;sca_esv=a1b2c3&amp;ei=XyZ" target="_blank" rel="noopener noreferrer">google\.com · ofertas mercado<\/a>/);
   assert.match(h, /<a href="https:\/\/www\.receitas\.com\.br\/bolo-de-cenoura" target="_blank" rel="noopener noreferrer">Receita \(receitas\.com\.br\)<\/a>/);
@@ -169,21 +169,21 @@ test("links in the report: the name and the site, never the long address in the 
   assert.doesNotMatch(pdf, /sca_esv/);
   // javascript: stays text, escaped
   data.pages[0].text = "Lista\n\n[x](javascript:alert(1))";
-  assert.doesNotMatch(reportHtml(anotacoes(data, { now: NOW })), /href="javascript/);
+  assert.doesNotMatch(reportHtml(annotations(data, { now: NOW })), /href="javascript/);
 });
 
 test("Arquivar bloco and De quem é (1.9.0): the archived out of all but a choice (last); whose under the name", () => {
-  const data = casa();
+  const data = home();
   data.blocks[3].archived = NOW - 86400000; // Ideias soltas
   data.blocks[0].owner = "Ana"; // Mercado
-  let rep = anotacoes(data, { now: NOW });
+  let rep = annotations(data, { now: NOW });
   assert.deepEqual(rep.sections.map((s) => s.name), ["Mercado", "Reforma da cozinha", "Inglês"]);
   assert.equal(countText(rep), "3 blocos · 4 folhas");
   assert.deepEqual(rep.blocks.map((b) => [b.name, !!b.archived]), [["Mercado", false], ["Reforma da cozinha", false], ["Inglês", false], ["Ideias soltas", true]]);
   const h = reportHtml(rep);
   // The archived ones at the end, under Arquivados (N), like at the end of Blocos
   assert.match(h, /<option value="ingles00001">Inglês<\/option><optgroup label="Arquivados \(1\)"><option value="ideias00001">Ideias soltas<\/option><\/optgroup><\/select>/);
-  assert.doesNotMatch(reportHtml(anotacoes({ ...data, blocks: data.blocks.map((b) => ({ ...b, archived: undefined })) }, { now: NOW })), /optgroup/);
+  assert.doesNotMatch(reportHtml(annotations({ ...data, blocks: data.blocks.map((b) => ({ ...b, archived: undefined })) }, { now: NOW })), /optgroup/);
   // the boxes closed like the ones of the app: no arrow of the phone, the arrow of the app
   assert.match(h, /\.barra select\{[^}]*appearance:none;-webkit-appearance:none;[^}]*background-image:linear-gradient/);
   assert.match(h, /<h2><span><span class="hic"><svg class="i"[^>]*>.*?<\/svg><\/span>Mercado<\/span><small>Casa · de Ana · 2 folhas · abre de manhã \(05:00\)<\/small><\/h2>/);
@@ -191,37 +191,37 @@ test("Arquivar bloco and De quem é (1.9.0): the archived out of all but a choic
   assert.match(h, /return false\}"><svg class="i"[^>]*><path d="m15 18-6-6 6-6"\/><\/svg><span>Voltar<\/span><\/a>/);
   assert.match(h, /<svg class="i"[^>]*>.*?<\/svg><span>Baixar PDF<\/span><\/a>/);
   // chosen: it comes, marked
-  rep = anotacoes(data, { bloco: "ideias00001", now: NOW });
+  rep = annotations(data, { bloco: "ideias00001", now: NOW });
   assert.deepEqual(rep.sections.map((s) => s.name), ["Ideias soltas"]);
   assert.match(reportHtml(rep), /<small>1 folha · arquivado<\/small>/);
   assert.match(reportPdf(rep).toString("latin1"), /\(1 folha \\267 arquivado\)/);
   // the archived ones count for Sem categoria (it can be chosen)
-  rep = anotacoes(data, { categoria: "sem", now: NOW });
+  rep = annotations(data, { categoria: "sem", now: NOW });
   assert.equal(rep.cat, "sem");
   assert.deepEqual(rep.sections, []);
   assert.match(reportHtml(rep), /<p class="vazio">Só blocos arquivados: escolha um no alto\.<\/p>/);
 });
 
 test("1.55.1: Usar categorias off: no choice, no chart and no category on the blocks; Controle por pessoa off: no whose", () => {
-  const data = casa();
+  const data = home();
   data.blocks[0].owner = "Ana"; // Mercado
   data.app = { ...(data.app || {}), cats_off: true, owners_off: true };
-  const rep = anotacoes(data, { categoria: data.blocks[0].category, now: NOW });
+  const rep = annotations(data, { categoria: data.blocks[0].category, now: NOW });
   assert.deepEqual([rep.categories, rep.cat, rep.catName], [[], "", ""], "the category chosen before is not a filter now");
   assert.ok(rep.sections.length > 1 && rep.sections.every((s) => s.category === "" && s.owner === ""));
-  assert.equal(graficos(rep).some((g) => /categoria/i.test(g.title || g.titulo || "")), false, "no chart by category");
+  assert.equal(charts(rep).some((g) => /categoria/i.test(g.title || g.titulo || "")), false, "no chart by category");
   const h = reportHtml(rep);
   assert.doesNotMatch(h, /Todas as categorias|name="categoria"|de Ana/);
   assert.match(h, /<small>2 folhas · abre de manhã \(05:00\)<\/small>/, "under the name: the sheets and when it opens");
 });
 
 // The bold, the bigger and the colors of a sheet show in the Relatório too (the page and the PDF)
-const FORMATADA = "++Feira++ de **sábado**\n{azul:Levar sacolas} e **{vermelho:não esquecer}** o pão\n\n☐ **Leite** 🥛 em [Mercado](https://mercado.example.com/ofertas)";
+const FORMATTED_ONE = "++Feira++ de **sábado**\n{azul:Levar sacolas} e **{vermelho:não esquecer}** o pão\n\n☐ **Leite** 🥛 em [Mercado](https://mercado.example.com/ofertas)";
 
 test("the page: bold, bigger and colors as on the sheet, in the title too; the marks never show", () => {
-  const data = casa();
-  data.pages[0].text = FORMATADA;
-  const h = reportHtml(anotacoes(data, { now: NOW }));
+  const data = home();
+  data.pages[0].text = FORMATTED_ONE;
+  const h = reportHtml(annotations(data, { now: NOW }));
   assert.match(h, /<h3><span class="fg">Feira<\/span> de <span class="fb">sábado<\/span><\/h3>/);
   assert.match(h, /<div class="tx"><span class="fc-azul">Levar sacolas<\/span> e <span class="fb fc-vermelho">não esquecer<\/span> o pão\n\n☐ <span class="fb">Leite<\/span> 🥛 em <a href="https:\/\/mercado\.example\.com\/ofertas"/);
   assert.doesNotMatch(h.slice(h.indexOf("<article"), h.indexOf("</article>")), /\*\*|\+\+|\{azul:/);
@@ -235,9 +235,9 @@ test("the page: bold, bigger and colors as on the sheet, in the title too; the m
 });
 
 test("the PDF: each part with its bold, size and color; the links, the boxes and the emojis as before", () => {
-  const data = casa();
-  data.pages[0].text = FORMATADA;
-  const s = reportPdf(anotacoes(data, { now: NOW })).toString("latin1");
+  const data = home();
+  data.pages[0].text = FORMATTED_ONE;
+  const s = reportPdf(annotations(data, { now: NOW })).toString("latin1");
   assert.match(s, /BT \/F2 14\.375 Tf 0\.078 0\.102 0\.133 rg 40 [\d.]+ Td \(Feira\) Tj ET/, "the bigger part of the title: 1.25 of its size");
   assert.match(s, /BT \/F2 11\.5 Tf 0\.078 0\.102 0\.133 rg [\d.]+ [\d.]+ Td \(de s\\341bado\) Tj ET/, "the rest of the title, bold as always");
   assert.match(s, /BT \/F1 10\.5 Tf 0\.043 0\.404 0\.659 rg 40 [\d.]+ Td \(Levar sacolas\) Tj ET/, "blue, not bold");
@@ -274,10 +274,10 @@ const RGBA = (v = 180) => Buffer.alloc(SIZE * SIZE * 4, v);
 test("the emojis of a text: one for each, with its variation, the joined ones, the flags and the keys", () => {
   assert.deepEqual(emojisIn("Café ☕ e 👉 isso 👨‍👩‍👧 🇧🇷 1️⃣ ok ☕ ©"), ["☕", "👉", "👨‍👩‍👧", "🇧🇷", "1️⃣"]);
   assert.deepEqual(emojisIn("sem nenhum, só ç e ã"), []);
-  const data = casa();
+  const data = home();
   data.blocks[0].name = `${data.blocks[0].name} 📓`;
   data.pages[0].text = "Feira ☕\n👉 levar sacolas\n👉 e o pão";
-  const rep = anotacoes(data, { now: NOW });
+  const rep = annotations(data, { now: NOW });
   assert.deepEqual(emojisOf(rep).sort(), ["☕", "👉", "📓"].sort(), "of the names of the blocks and of the sheets, each one once");
   assert.deepEqual(emojisOf(null), []);
 });
@@ -308,11 +308,11 @@ test("the PDF writer: a character with a picture is drawn as the picture, one em
 });
 
 test("the report in PDF with the emojis the screen sent: each one in its place; one without a picture is left out", () => {
-  const data = casa();
+  const data = home();
   data.pages[0].text = "Feira ☕ de sábado\n👉 levar **sacolas** 🛒\n👉 e o pão";
-  const rep = anotacoes(data, { now: NOW });
-  const antes = reportPdf(rep).toString("latin1");
-  assert.doesNotMatch(antes, /XObject|Do Q/, "without the pictures, no emoji (as before)");
+  const rep = annotations(data, { now: NOW });
+  const before = reportPdf(rep).toString("latin1");
+  assert.doesNotMatch(before, /XObject|Do Q/, "without the pictures, no emoji (as before)");
   const s = drawing(reportPdf(rep, { emojis: new Map([["☕", { w: SIZE, h: SIZE, rgba: RGBA() }], ["👉", { w: SIZE, h: SIZE, rgba: RGBA(90) }]]) }));
   assert.match(s, /\/XObject << \/Im1 \d+ 0 R \/Im2 \d+ 0 R >>/, "one picture for each emoji used");
   assert.equal((s.match(/\/Im1 Do/g) || []).length, 1, "the coffee, once");

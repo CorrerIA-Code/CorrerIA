@@ -2,7 +2,7 @@
 import contextlib
 import os as _os
 from pathlib import Path
-from database_lib import guardado
+from database_lib import kept
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -22,12 +22,12 @@ data = f"{SP}/crk-data"; shutil.rmtree(data, ignore_errors=True)
 os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share")
 Path(f"{data}/cronologia.json").write_text(json.dumps({"app": {"score": {"enabled": True, "participants": ["Davi", "Aurora"], "period": "semana"}}}))
 env = dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media")
-with open(f"{data}/fake.log", "w") as saida:
-    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{data}/fake.log", "w") as exit_:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(0.6)
 aenv = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-with open(f"{data}/app.log", "w") as saida:
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{data}/app.log", "w") as exit_:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 today = datetime.date.today()
 D = lambda n: (today + datetime.timedelta(days=n)).isoformat()
@@ -36,10 +36,10 @@ JS = """const [cal, a, b] = process.argv.slice(1); const ws = new WebSocket('ws:
  if (m.type === 'auth_required') ws.send(JSON.stringify({type:'auth', access_token:'dev'}));
  else if (m.type === 'auth_ok') ws.send(JSON.stringify({id:1, type:'calendar/event/subscribe', entity_id: cal, start: a, end: b}));
  else if (m.id === 1 && m.type === 'event') { console.log(JSON.stringify(m.event.events)); ws.close(); } };"""
-def events(name, cal="calendar.casa", fim=60):
-    out = json.loads(subprocess.check_output(["node", "-e", JS, cal, f"{D(-30)}T00:00:00-03:00", f"{D(fim)}T00:00:00-03:00"], timeout=20).decode())
+def events(name, cal="calendar.casa", end=60):
+    out = json.loads(subprocess.check_output(["node", "-e", JS, cal, f"{D(-30)}T00:00:00-03:00", f"{D(end)}T00:00:00-03:00"], timeout=20).decode())
     return [e for e in out if e.get("summary") == name]
-def stored(): return guardado(data)
+def stored(): return kept(data)
 def entries(): return stored()["score"]["entries"]
 def post(path, body): urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:8123{path}", data=json.dumps(body).encode(), method="POST")).read()
 async def wait_for(fn, label, tries=48):
@@ -74,9 +74,9 @@ async def main():
         a = A.locator("cronologia-app"); sheet = a.locator(".sheet")
         rows = lambda name: a.locator(".panel.chores .chore", has_text=name)
         # 1) the bed, due yesterday, comes back 1 day after: Pular -> today, still to do
-        cama = rows("Arrumar a cama")
-        check(await cama.count() == 1 and "venceu ontem" in await cama.inner_text(), f"Arrumar a cama: venceu ontem ({(await cama.inner_text()).strip()[:60] if await cama.count() else ''})")
-        await cama.locator(".chore-tx").click(); await A.wait_for_timeout(500)
+        bed = rows("Arrumar a cama")
+        check(await bed.count() == 1 and "venceu ontem" in await bed.inner_text(), f"Arrumar a cama: venceu ontem ({(await bed.inner_text()).strip()[:60] if await bed.count() else ''})")
+        await bed.locator(".chore-tx").click(); await A.wait_for_timeout(500)
         skip = sheet.locator(".btn.kind-skip", has_text="Pular")
         check(await skip.count() == 1, "the routine's sheet: Pular")
         await A.screenshot(path=f"{data}/sheet.png")
@@ -85,8 +85,8 @@ async def main():
         check("pulada" in toast and "volta hoje" in toast and "Desfazer" in toast, f"toast: pulada, volta hoje ({toast!r})")
         ev = events("Arrumar a cama")
         check(len(ev) == 1 and ev[0]["start"] == D(0) and "Feito em" not in (ev[0].get("description") or ""), f"moved to today, nothing in its history ({[(e['start'], e.get('description')) for e in ev]})")
-        cama = rows("Arrumar a cama")
-        check(await cama.count() == 1 and "done" not in (await cama.get_attribute("class")) and "venceu" not in await cama.inner_text(), f"today's, to do ({(await cama.inner_text()).strip()[:60] if await cama.count() else ''})")
+        bed = rows("Arrumar a cama")
+        check(await bed.count() == 1 and "done" not in (await bed.get_attribute("class")) and "venceu" not in await bed.inner_text(), f"today's, to do ({(await bed.inner_text()).strip()[:60] if await bed.count() else ''})")
         # 2) the vacuum, due today, comes back 2 days after: Pular -> in 2 days, today it shows as skipped
         await rows("Passar aspirador").locator(".chore-tx").click(); await A.wait_for_timeout(500)
         await sheet.locator(".btn.kind-skip").click(); await A.wait_for_timeout(1500)
@@ -97,10 +97,10 @@ async def main():
         asp = rows("Passar aspirador")
         check(await asp.count() == 1 and "skipped" in await asp.get_attribute("class") and "pulada" in await asp.inner_text(), "today: in the done ones, as pulada")
         # 3) the trash, daily: yesterday's left over -> Pular takes it out; today's stays
-        lixo = rows("Levar o lixo")
-        texts = [t.strip() for t in await lixo.all_inner_texts()]
+        garbage = rows("Levar o lixo")
+        texts = [t.strip() for t in await garbage.all_inner_texts()]
         check(any("ficou de ontem" in t for t in texts), f"Levar o lixo: yesterday's left over ({texts})")
-        await lixo.filter(has_text="ficou de ontem").locator(".chore-tx").click(); await A.wait_for_timeout(500)
+        await garbage.filter(has_text="ficou de ontem").locator(".chore-tx").click(); await A.wait_for_timeout(500)
         await sheet.locator(".btn.kind-skip").click(); await A.wait_for_timeout(1200)
         texts = [t.strip() for t in await rows("Levar o lixo").all_inner_texts()]
         check(not any("ficou de ontem" in t for t in texts) and any("pulada" not in t for t in texts), f"yesterday's left; today's stays to do ({texts})")
@@ -130,8 +130,8 @@ async def main():
         col = await ev.evaluate("(el) => getComputedStyle(el).color") if await ev.count() else ""
         check(col == YEL, f"Calendário: the skip mark in yellow ({col})")
         await ev.scroll_into_view_if_needed(); await A.screenshot(path=f"{data}/skip-cal.png")
-        cama = [t for t in await a.locator(".day-panel .ev-row .ev-title").all_inner_texts() if "Arrumar a cama" in t]
-        check(len(cama) == 1 and await a.locator(".day-panel .ev-row.done", has_text="Arrumar a cama").count() == 0, f"today: the bed once, to do ({cama})")
+        bed = [t for t in await a.locator(".day-panel .ev-row .ev-title").all_inner_texts() if "Arrumar a cama" in t]
+        check(len(bed) == 1 and await a.locator(".day-panel .ev-row.done", has_text="Arrumar a cama").count() == 0, f"today: the bed once, to do ({bed})")
         await a.locator(".cell[aria-label^='Ontem']").first.click(); await A.wait_for_timeout(1000)
         y = a.locator(".day-panel .ev-row", has_text="Arrumar a cama")
         check(await y.count() == 1 and await y.locator(".ev-done.skipped").count() == 1, "yesterday: the bed, pulada (the day it was due)")
@@ -190,12 +190,12 @@ async def main():
         due = today - datetime.timedelta(days=1)
         y, mo = due.year + (due.month + 5) // 12, (due.month + 5) % 12 + 1
         nxt = datetime.date(y, mo, min(due.day, _cal.monthrange(y, mo)[1])).isoformat()
-        ev = events("Limpar paredes", fim=240)
+        ev = events("Limpar paredes", end=240)
         check(len(ev) == 1 and ev[0]["start"] == nxt and "Feito em" not in (ev[0].get("description") or ""), f"moved to {nxt}, nothing in its history ({[(e['start'], e.get('description')) for e in ev]})")
         check(not any(e.get("title") == "Limpar paredes" for e in (stored().get("score") or {}).get("entries") or []), "no points")
         check(await a.locator(".panel.chores .maint", has_text="Limpar paredes").count() == 0, "it leaves Agora")
         await a.locator(".toast button", has_text="Desfazer").click(); await A.wait_for_timeout(1500)
-        ev = events("Limpar paredes", fim=240)
+        ev = events("Limpar paredes", end=240)
         check(len(ev) == 1 and ev[0]["start"] == D(-1), f"Desfazer: back to its date ({[e['start'] for e in ev]})")
         check(not errs, f"no page errors {errs[:2]}")
         await b.close()

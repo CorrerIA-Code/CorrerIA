@@ -20,53 +20,53 @@ from shared import browser_agent
 from shared import safe_files
 import contextlib
 
-# Escolher a marca. O item sem marca (item_generico: "Leite", "Sabão em pó") abre a janela: a busca entra na mesma fila (tipo "marcas"),
+# Escolher a marca. O item sem marca (generic_item: "Leite", "Sabão em pó") abre a janela: a busca entra na mesma fila (tipo "marcas"),
 # pergunta às lojas com busca no site e guarda TODOS os produtos que casam com o item, não só o mais barato de cada loja. O mesmo produto em
 # várias lojas é uma linha (o código de barras ou o nome), com o menor preço, a loja, o preço por litro, quilo ou unidade e a foto da loja
 # (só na memória). Os amados do InventarIA vêm primeiro, os odiados por último (só aqui eles aparecem, para a pessoa poder escolher), e o
 # resto, do mais barato por unidade para o mais caro.
 # Escolher uma linha põe os preços dela nas ofertas com o nome do produto (a página troca o nome do item). O amar e o odiar da linha gravam
 # no InventarIA (/api/integracao/gostos).
-MARCAS = os.path.join(settings.DATA, "marcas.json")
-MARCAS_GUARDADAS = 20  # os itens mais recentes
-MARCAS_POR_LOJA = 40  # os produtos pedidos a cada loja
-MARCAS_LINHAS = 40  # as linhas guardadas (os amados e os odiados entram sempre)
-MARCAS_FRESCAS = 6 * 3600  # até quando a janela mostra a busca guardada sem buscar de novo
-MARCAS_ERRO = {}  # norm(item) -> {"msg", "em"}
-SEM_MARCA_SECOES = ("hortifruti", "acougue", "frutas verduras")  # a granel; a Padaria, só sem linha de marca
-_prontas = {"arq": None}
+BRANDS = os.path.join(settings.DATA, "marcas.json")
+STORED_BRANDS = 20  # os itens mais recentes
+BRANDS_PER_STORE = 40  # os produtos pedidos a cada loja
+BRAND_ROWS = 40  # as linhas guardadas (os amados e os odiados entram sempre)
+FRESH_BRANDS = 6 * 3600  # até quando a janela mostra a busca guardada sem buscar de novo
+BRAND_ERRORS = {}  # norm(item) -> {"msg", "em"}
+NO_BRAND_SECTIONS = ("hortifruti", "acougue", "frutas verduras")  # a granel; a Padaria, só sem linha de marca
+_ready = {"arq": None}
 
 
-def _lista_pronta_marcas():
+def _ready_list_brands():
     """Da lista pronta (common_items.txt): `granel`, os itens das seções sem marca (Hortifrúti, Açougue e peixaria, Frutas e
     verduras); `padaria`, os da Padaria; `de_marca`, as linhas das seções «Marcas ·»; `palavras`, as palavras
     dessas linhas que nenhuma linha sem marca usa ("omo", "piracanjuba"); `comuns`, as palavras das linhas sem marca."""
-    if _prontas["arq"] != suggestions.ITENS_ARQ:
-        granel, padaria, comuns, de_marca, sec = set(), set(), set(), [], ""
+    if _ready["arq"] != suggestions.ITEMS_FILE:
+        bulk, bakery, common, of_brand, sec = set(), set(), set(), [], ""
         with contextlib.suppress(OSError):
-            with open(suggestions.ITENS_ARQ, encoding="utf-8") as f:
+            with open(suggestions.ITEMS_FILE, encoding="utf-8") as f:
                 for ln in f:
                     ln = ln.strip()
                     if ln.startswith("#"):
                         sec = text.norm(ln)
                         continue
-                    n = " ".join(vocabulary.palavras_busca(ln))
+                    n = " ".join(vocabulary.search_words(ln))
                     if not n:
                         continue
                     if sec.startswith("marcas"):
-                        de_marca.append(n)
+                        of_brand.append(n)
                         continue
-                    comuns.update(n.split())
-                    if sec.startswith(SEM_MARCA_SECOES):
-                        granel.add(n)
+                    common.update(n.split())
+                    if sec.startswith(NO_BRAND_SECTIONS):
+                        bulk.add(n)
                     elif sec.startswith("padaria"):
-                        padaria.add(n)
-        palavras = {w for n in de_marca for w in n.split() if w not in comuns and len(w) >= 3}
-        _prontas.update(arq=suggestions.ITENS_ARQ, granel=granel, padaria=padaria, de_marca=de_marca, palavras=palavras, comuns=comuns)
-    return _prontas
+                        bakery.add(n)
+        words = {w for n in of_brand for w in n.split() if w not in common and len(w) >= 3}
+        _ready.update(arq=suggestions.ITEMS_FILE, granel=bulk, padaria=bakery, de_marca=of_brand, palavras=words, comuns=common)
+    return _ready
 
 
-def item_generico(nome, cfg=None):
+def generic_item(name, cfg=None):
     """O item é sem marca? A regra:
     - de 1 a 3 palavras (sem o tamanho, "de" e "em"), sem código de barras;
     - nenhuma é marca, nem as de duas ou três palavras juntas, pelas marcas que as lojas mostraram (o vocabulário; a palavra que também
@@ -74,16 +74,16 @@ def item_generico(nome, cfg=None):
     - não é do que se compra a granel: uma linha do Hortifrúti, do Açougue ou das Frutas e verduras da lista pronta, ou o começo de duas
     ou mais ("Tomate", "Banana", mesmo com "Banana Boat" nas marcas; o "Feijão-verde" sozinho não tira o "Feijão");
     - nem da Padaria sem uma linha de marca começando por ele ("Pão francês"; o "Pão de forma" tem)."""
-    pi = vocabulary.palavras_busca(nome)
+    pi = vocabulary.search_words(name)
     if not 1 <= len(pi) <= 3:
         return False
-    if cfg is not None and text.norm(nome) in barcodes.eans_da_lista(cfg):
+    if cfg is not None and text.norm(name) in barcodes.list_eans(cfg):
         return False
-    pr, marcas = _lista_pronta_marcas(), vocabulary.vocab()["marcas"]
+    pr, brands = _ready_list_brands(), vocabulary.vocab()["marcas"]
     for w in pi:
-        if w in pr["palavras"] or (w in marcas and w not in pr["comuns"] and not item_name.eh_tipo(w)):
+        if w in pr["palavras"] or (w in brands and w not in pr["comuns"] and not item_name.is_kind(w)):
             return False
-    if any(" ".join(pi[i:j]) in marcas for i in range(len(pi)) for j in range(i + 2, len(pi) + 1)):
+    if any(" ".join(pi[i:j]) in brands for i in range(len(pi)) for j in range(i + 2, len(pi) + 1)):
         return False
     k = " ".join(pi)
     if k in pr["granel"] or sum(1 for g in pr["granel"] if g.startswith(k + " ")) >= 2:
@@ -93,242 +93,242 @@ def item_generico(nome, cfg=None):
     return True
 
 
-def _diretas_do_cep(cfg, cats, todas):
+def _zip_direct(cfg, cats, every_one):
     """As lojas com busca direta do tipo pedido que atendem o CEP: (chave, loja, categoria, região, unidade)."""
-    perto = {**{text.norm(l["nome"]): c for c, ls in house_stores.on_the_map().items() for l in ls}, **search_prompts.lojas_perto_cat(cfg)}
-    pode = set(cats) | ({"online"} if search_prompts.entrega_ligada(cfg) and "online" in (cfg.get("categorias") or list(settings.CATEGORIAS)) else set())
-    for k, loja in todas.items():
-        cat_id = (loja.get("categoria") or "mercados") if loja.get("da_casa") else search_prompts.categoria_da_loja(loja["nome"], perto)
-        if cat_id not in pode:
+    near = {**{text.norm(l["nome"]): c for c, ls in house_stores.on_the_map().items() for l in ls}, **search_prompts.nearby_stores_cat(cfg)}
+    can = set(cats) | ({"online"} if search_prompts.delivery_enabled(cfg) and "online" in (cfg.get("categorias") or list(settings.CATEGORIES)) else set())
+    for k, store in every_one.items():
+        cat_id = (store.get("categoria") or "mercados") if store.get("da_casa") else search_prompts.store_category(store["nome"], near)
+        if cat_id not in can:
             continue
         try:
-            reg, unidade = stores_direct.regiao_direta(k, cfg.get("cep"))
+            reg, measure_unit = stores_direct.direct_region(k, cfg.get("cep"))
         except Exception as e:  # noqa: BLE001
-            settings.log(f"busca direta {loja['nome']}: não consegui saber a loja do CEP ({e})")
-            silent_stores._emudeceu(loja["nome"], toda=True)
+            settings.log(f"busca direta {store['nome']}: não consegui saber a loja do CEP ({e})")
+            silent_stores._went_mute(store["nome"], whole=True)
             continue
         if not reg:
-            settings.log(f"busca direta {loja['nome']}: não atende o CEP {cfg.get('cep')}")
+            settings.log(f"busca direta {store['nome']}: não atende o CEP {cfg.get('cep')}")
             continue
-        yield k, loja, cat_id, reg, unidade
+        yield k, store, cat_id, reg, measure_unit
 
 
-PACOTE = re.compile(r"\b\d+\s*x\s*\d|\b(?:kit|pack|leve\s+\d|c/\s*\d+|com\s+\d+\s*(?:un|unid|unidades)\b)", re.I)
+PACKAGE = re.compile(r"\b\d+\s*x\s*\d|\b(?:kit|pack|leve\s+\d|c/\s*\d+|com\s+\d+\s*(?:un|unid|unidades)\b)", re.I)
 
 
-def _foto_id(u):
+def _photo_id(u):
     return hashlib.sha1(u.encode("utf-8")).hexdigest()[:16]
 
 
-def marcas_nas_lojas(cfg, nome, cats):
+def brands_in_stores(cfg, name, cats):
     """Os produtos de cada loja com busca no site que casam com o item (o mesmo casamento do Buscar item; sem nenhum, a busca mais solta, e
     aí `parecido`): (linhas, parecido, lojas que responderam, fotos {id: endereço}, quantas lojas atendem o CEP). O pacote ("6x1L",
     "Kit") fica sem o preço por litro: o preço é dos 6."""
-    todas = {k: v for k, v in stores_direct.todas_diretas().items() if (v.get("categoria") or "mercados") in cats or not v.get("da_casa")}
-    achados, parecido, lojas, tentadas = [], False, [], 0
-    for k, loja, cat_id, reg, _ in _diretas_do_cep(cfg, cats, todas):
-        tentadas += 1
-        state.BUSCA["etapa"] = "as marcas no site · " + loja["nome"]
+    every_one = {k: v for k, v in stores_direct.all_direct().items() if (v.get("categoria") or "mercados") in cats or not v.get("da_casa")}
+    findings, similar, stores, tried = [], False, [], 0
+    for k, store, cat_id, reg, _ in _zip_direct(cfg, cats, every_one):
+        tried += 1
+        state.SEARCH["etapa"] = "as marcas no site · " + store["nome"]
         try:
-            alts = vocabulary.alternativas(nome)
-            res = results.unicos([c for a in alts for c in stores_direct.busca_vtex(k, a, reg, MARCAS_POR_LOJA)])
-            cand = [c for c, ok in zip(res, match.casa_lista(nome, [c["busca_em"] for c in res], nomes=[c["nome"] for c in res])) if ok]
-            cand, _ = sections.filtra_secao(nome, k, cand, set())
-            if not cand:  # nada pelo nome: a busca mais solta (termos_relaxados), e o que vier é parecido
-                cand, _ = sections.filtra_secao(nome, k, loose.relaxa_vtex(k, nome, reg), set())
-                parecido = parecido or bool(cand)
+            alts = vocabulary.alternatives(name)
+            res = results.uniques([c for a in alts for c in stores_direct.search_vtex(k, a, reg, BRANDS_PER_STORE)])
+            cand = [c for c, ok in zip(res, match.home_list(name, [c["busca_em"] for c in res], names=[c["nome"] for c in res])) if ok]
+            cand, _ = sections.filter_section(name, k, cand, set())
+            if not cand:  # nada pelo nome: a busca mais solta (relaxed_terms), e o que vier é parecido
+                cand, _ = sections.filter_section(name, k, loose.relax_vtex(k, name, reg), set())
+                similar = similar or bool(cand)
         except Exception as e:  # noqa: BLE001
-            settings.log(f"marcas {loja['nome']} '{nome}': {e}")
-            silent_stores._consultou(nome, loja["nome"], False)
+            settings.log(f"marcas {store['nome']} '{name}': {e}")
+            silent_stores._queried(name, store["nome"], False)
             continue
-        silent_stores._consultou(nome, loja["nome"], True)
-        lojas.append(loja["nome"])
-        achados += [(loja["nome"], cat_id, loja.get("site") or "", c) for c in cand]
-        settings.log(f"marcas {loja['nome']} '{nome}': {len(cand)} produto(s)")
-    por, fotos = {}, {}
-    for loja, cat_id, site, c in achados:
+        silent_stores._queried(name, store["nome"], True)
+        stores.append(store["nome"])
+        findings += [(store["nome"], cat_id, store.get("site") or "", c) for c in cand]
+        settings.log(f"marcas {store['nome']} '{name}': {len(cand)} produto(s)")
+    by, photos = {}, {}
+    for store, cat_id, site, c in findings:
         k = c.get("ean") or text.norm(c["nome"])
-        l = por.get(k)
+        l = by.get(k)
         if l is None:
-            l = por[k] = {"chave": c.get("ean") or hashlib.sha1(k.encode("utf-8")).hexdigest()[:12], "nome": c["nome"][:120],
+            l = by[k] = {"chave": c.get("ean") or hashlib.sha1(k.encode("utf-8")).hexdigest()[:12], "nome": c["nome"][:120],
                           "marca": c.get("marca") or "", "tam": c.get("tam"), "ean": c.get("ean") or "", "lojas": []}
         if not l.get("foto") and text.url_ok(c.get("foto")):
-            l["foto"] = _foto_id(c["foto"])
-            fotos[l["foto"]] = c["foto"]
-        if not any(p["loja"] == loja and p["preco"] <= c["preco"] for p in l["lojas"]):
-            l["lojas"] = [p for p in l["lojas"] if p["loja"] != loja] + [{"loja": loja, "preco": c["preco"], "link": c.get("link") or "",
+            l["foto"] = _photo_id(c["foto"])
+            photos[l["foto"]] = c["foto"]
+        if not any(p["loja"] == store and p["preco"] <= c["preco"] for p in l["lojas"]):
+            l["lojas"] = [p for p in l["lojas"] if p["loja"] != store] + [{"loja": store, "preco": c["preco"], "link": c.get("link") or "",
                                                                          "cat": cat_id, "site": site}]
-    linhas = []
-    for l in por.values():
+    rows = []
+    for l in by.values():
         l["lojas"].sort(key=lambda p: p["preco"])
         l["preco"], l["loja"] = l["lojas"][0]["preco"], l["lojas"][0]["loja"]
-        tam = l.pop("tam")
-        if tam and tam[0] and not PACOTE.search(l["nome"]):
-            l.update(quantidade=tam[0], unidade=tam[1], por_unidade=round(l["preco"] / tam[0], 2))
-        linhas.append(l)
+        size = l.pop("tam")
+        if size and size[0] and not PACKAGE.search(l["nome"]):
+            l.update(quantidade=size[0], unidade=size[1], por_unidade=round(l["preco"] / size[0], 2))
+        rows.append(l)
     # a unidade de quase todos (litro no leite) primeiro, do mais barato por unidade; sem tamanho, pelo preço, no fim
-    conta = {}
-    for l in linhas:
+    account = {}
+    for l in rows:
         if l.get("unidade"):
-            conta[l["unidade"]] = conta.get(l["unidade"], 0) + 1
-    comum = max(conta, key=conta.get) if conta else None
-    linhas.sort(key=lambda l: (l.get("unidade") != comum, l.get("por_unidade") or l["preco"], l["preco"]))
-    return linhas, parecido, lojas, fotos, tentadas
+            account[l["unidade"]] = account.get(l["unidade"], 0) + 1
+    common = max(account, key=account.get) if account else None
+    rows.sort(key=lambda l: (l.get("unidade") != common, l.get("por_unidade") or l["preco"], l["preco"]))
+    return rows, similar, stores, photos, tried
 
 
-def _marcas_guardadas():
-    with safe_files.trava(MARCAS):  # a tela lê enquanto a fila grava (no Windows, ler na hora da troca dá erro)
-        d = data_files.ler_json(MARCAS, {}) or {}
+def _stored_brands():
+    with safe_files.lock(BRANDS):  # a tela lê enquanto a fila grava (no Windows, ler na hora da troca dá erro)
+        d = data_files.read_json(BRANDS, {}) or {}
     return d if isinstance(d, dict) else {}
 
 
-def guarda_marcas(nome, dado):
-    with safe_files.trava(MARCAS):
-        todas = _marcas_guardadas()
-        todas.pop(text.norm(nome), None)
-        todas[text.norm(nome)] = dado
-        data_files.gravar_json(MARCAS, dict(sorted(todas.items(), key=lambda kv: str((kv[1] or {}).get("em") or ""))[-MARCAS_GUARDADAS:]))
+def store_brands(name, datum):
+    with safe_files.lock(BRANDS):
+        every_one = _stored_brands()
+        every_one.pop(text.norm(name), None)
+        every_one[text.norm(name)] = datum
+        data_files.write_json(BRANDS, dict(sorted(every_one.items(), key=lambda kv: str((kv[1] or {}).get("em") or ""))[-STORED_BRANDS:]))
 
 
-def buscar_marcas(nome):
+def search_brands(name):
     """A busca do Escolher a marca (na fila, como as outras): guarda o que as lojas têm para o item em marcas.json."""
-    cfg = config.config_cru()
-    minha = state.BUSCA.get("vez")
-    state.BUSCA.update({"rodando": True, "erro": None, "avisos": [], "atual": 1, "total": 1, "chamadas_ia": None, "etapa": "as marcas de " + nome.lower()})
-    silent_stores.zera_consulta()
-    MARCAS_ERRO.pop(text.norm(nome), None)
+    cfg = config.raw_config()
+    my_own = state.SEARCH.get("vez")
+    state.SEARCH.update({"rodando": True, "erro": None, "avisos": [], "atual": 1, "total": 1, "chamadas_ia": None, "etapa": "as marcas de " + name.lower()})
+    silent_stores.reset_query()
+    BRAND_ERRORS.pop(text.norm(name), None)
     try:
         if not cfg.get("cep"):
-            raise settings.ErroBusca("Salve o CEP em Configurações › Casa antes de buscar.")
-        cats = [c for c in (cfg.get("categorias") or list(settings.CATEGORIAS)) if c in ("mercados", "farmacias", "petshops")]
-        if not cats or not options.opcao("lojas_diretas", cfg):
-            raise settings.ErroBusca("Ligue as lojas com busca no site (mercados, farmácias ou pet shops) em Mais › Lojas.")
-        stores_direct.atualiza_diretas(cfg)
-        linhas, parecido, lojas, fotos, tentadas = marcas_nas_lojas(cfg, nome, cats)
-        if not tentadas:
-            raise settings.ErroBusca("Nenhuma loja com busca no site atende o seu CEP. Veja em Mais › Lojas.")
-        if not lojas:  # «não achei» só quando alguma loja respondeu
-            raise settings.ErroBusca(queue.NAO_RESPONDERAM)
-        guarda_marcas(nome, {"item": nome, "em": dates.agora(), "linhas": linhas, "parecido": parecido, "lojas": lojas, "fotos": fotos})
-        settings.log(f"marcas de {nome}: {len(linhas)} produto(s) em {len(lojas)} loja(s)")
-    except settings.ErroBusca as e:
-        MARCAS_ERRO[text.norm(nome)] = {"msg": str(e), "em": time.time()}
-        settings.log(f"marcas de {nome}: {e}")
+            raise settings.SearchError("Salve o CEP em Configurações › Casa antes de buscar.")
+        cats = [c for c in (cfg.get("categorias") or list(settings.CATEGORIES)) if c in ("mercados", "farmacias", "petshops")]
+        if not cats or not options.option("lojas_diretas", cfg):
+            raise settings.SearchError("Ligue as lojas com busca no site (mercados, farmácias ou pet shops) em Mais › Lojas.")
+        stores_direct.refreshes_direct(cfg)
+        rows, similar, stores, photos, tried = brands_in_stores(cfg, name, cats)
+        if not tried:
+            raise settings.SearchError("Nenhuma loja com busca no site atende o seu CEP. Veja em Mais › Lojas.")
+        if not stores:  # «não achei» só quando alguma loja respondeu
+            raise settings.SearchError(queue.DID_NOT_REPLY)
+        store_brands(name, {"item": name, "em": dates.now(), "linhas": rows, "parecido": similar, "lojas": stores, "fotos": photos})
+        settings.log(f"marcas de {name}: {len(rows)} produto(s) em {len(stores)} loja(s)")
+    except settings.SearchError as e:
+        BRAND_ERRORS[text.norm(name)] = {"msg": str(e), "em": time.time()}
+        settings.log(f"marcas de {name}: {e}")
     except Exception as e:  # noqa: BLE001
-        MARCAS_ERRO[text.norm(nome)] = {"msg": settings.BUSCA_FALHOU, "em": time.time()}
-        settings.log(f"marcas de {nome}: {e}")
+        BRAND_ERRORS[text.norm(name)] = {"msg": settings.SEARCH_FAILED, "em": time.time()}
+        settings.log(f"marcas de {name}: {e}")
     finally:
         with contextlib.suppress(OSError):
-            vocabulary.grava_vocab()
-        queue._solta(minha)
+            vocabulary.write_vocab()
+        queue._release(my_own)
 
 
-def _estado_marcas(nome):
+def _brands_state(name):
     """(estado, mensagem) da busca das marcas do item: buscando, fila, erro, pronto (guardada) ou ""."""
-    k = text.norm(nome)
-    with state.trava:
-        queue.busca_ocupada()
-        if state.BUSCA["rodando"] and state.BUSCA.get("tipo") == "marcas" and text.norm(state.BUSCA.get("oferta") or "") == k:
+    k = text.norm(name)
+    with state.lock:
+        queue.busy_search()
+        if state.SEARCH["rodando"] and state.SEARCH.get("tipo") == "marcas" and text.norm(state.SEARCH.get("oferta") or "") == k:
             return "buscando", ""
-        if any(j["tipo"] == "marcas" and text.norm(j["arg"]) == k for j in queue.FILA):
+        if any(j["tipo"] == "marcas" and text.norm(j["arg"]) == k for j in queue.QUEUE):
             return "fila", ""
-    e = MARCAS_ERRO.get(k)
-    if e and time.time() - e["em"] < queue.ITEM_GUARDA:
+    e = BRAND_ERRORS.get(k)
+    if e and time.time() - e["em"] < queue.ITEM_GUARD:
         return "erro", e["msg"]
-    return ("pronto", "") if k in _marcas_guardadas() else ("", "")
+    return ("pronto", "") if k in _stored_brands() else ("", "")
 
 
-def marcas_do_item(nome, cfg=None, gostos=None):
+def item_brands(name, cfg=None, taste_list=None):
     """O que a janela Escolher a marca (e a ferramenta escolher_marca) mostra: {item, estado, msg, gostos (o amar e o odiar ligados), em?,
     parecido?, lojas?, linhas: [{chave, nome, marca, preco, loja, lojas (quantas), quantidade?, unidade?, por_unidade?, foto?, amado?,
     odiado?}]}."""
-    cfg = config.ler_config() if cfg is None else cfg
-    g = tastes.gostos_casa(cfg) if gostos is None else gostos
-    est, msg = _estado_marcas(nome)
-    out = {"item": nome, "estado": est, "msg": msg, "gostos": tastes.gostos_ligados(cfg)}
-    if restock.repor_ligado(cfg, "inventario") and not out["gostos"]:  # Ligado aqui, sem o InventarIA compartilhando: diz por quê
+    cfg = config.load_config() if cfg is None else cfg
+    g = tastes.home_tastes(cfg) if taste_list is None else taste_list
+    est, msg = _brands_state(name)
+    out = {"item": name, "estado": est, "msg": msg, "gostos": tastes.tastes_enabled(cfg)}
+    if restock.restock_enabled(cfg, "inventario") and not out["gostos"]:  # Ligado aqui, sem o InventarIA compartilhando: diz por quê
         out["aviso_gostos"] = inventory.INVENTARIA_NAO_COMPARTILHA
-    salvo = _marcas_guardadas().get(text.norm(nome))
-    if not isinstance(salvo, dict):
+    was_saved = _stored_brands().get(text.norm(name))
+    if not isinstance(was_saved, dict):
         return out
-    linhas = []
-    for l in salvo.get("linhas") or []:
+    rows = []
+    for l in was_saved.get("linhas") or []:
         x = {k: v for k, v in l.items() if k not in ("lojas", "ean")}
         x["lojas"] = len(l.get("lojas") or [])
         txt = f'{l["nome"]} {l.get("marca") or ""}'
-        a = tastes._amado_em(txt, g.get("amados"), nome)
-        o = None if a else tastes.odiado_em(txt, g.get("odiados"), nome)
+        a = tastes._loved_in(txt, g.get("amados"), name)
+        o = None if a else tastes.disliked_at(txt, g.get("odiados"), name)
         if a:
             x["amado"] = {"nome": a["nome"], "tipo": a.get("tipo") or "produto", **({"porque": a["porque"]} if a.get("porque") else {})}
         if o:
             x["odiado"] = {"nome": o["nome"], "tipo": o["tipo"], **({"porque": o["porque"]} if o.get("porque") else {})}
-        linhas.append(x)
+        rows.append(x)
     # Quanto cada um sai a mais por litro (ou quilo) que o menor da mesma medida
-    menor = {}
-    for x in linhas:
+    smaller = {}
+    for x in rows:
         if x.get("por_unidade"):
-            menor[x["unidade"]] = min(menor.get(x["unidade"], x["por_unidade"]), x["por_unidade"])
-    for x in linhas:
-        if x.get("por_unidade") and menor.get(x["unidade"]):
-            x["contra"] = round((x["por_unidade"] / menor[x["unidade"]] - 1) * 100)
-    linhas.sort(key=lambda x: 0 if x.get("amado") else 2 if x.get("odiado") else 1)  # a ordem do preço fica dentro de cada grupo
-    meio = [x for x in linhas if not x.get("amado") and not x.get("odiado")]
-    out.update(em=salvo.get("em"), parecido=bool(salvo.get("parecido")), lojas=list(salvo.get("lojas") or []),
-               linhas=[x for x in linhas if x.get("amado")] + meio[:MARCAS_LINHAS] + [x for x in linhas if x.get("odiado")])
+            smaller[x["unidade"]] = min(smaller.get(x["unidade"], x["por_unidade"]), x["por_unidade"])
+    for x in rows:
+        if x.get("por_unidade") and smaller.get(x["unidade"]):
+            x["contra"] = round((x["por_unidade"] / smaller[x["unidade"]] - 1) * 100)
+    rows.sort(key=lambda x: 0 if x.get("amado") else 2 if x.get("odiado") else 1)  # a ordem do preço fica dentro de cada grupo
+    middle = [x for x in rows if not x.get("amado") and not x.get("odiado")]
+    out.update(em=was_saved.get("em"), parecido=bool(was_saved.get("parecido")), lojas=list(was_saved.get("lojas") or []),
+               linhas=[x for x in rows if x.get("amado")] + middle[:BRAND_ROWS] + [x for x in rows if x.get("odiado")])
     return out
 
 
-def marcas_frescas(nome):
-    """A busca guardada das marcas do item, se é de menos de MARCAS_FRESCAS."""
-    s = _marcas_guardadas().get(text.norm(nome))
+def fresh_brands(name):
+    """A busca guardada das marcas do item, se é de menos de FRESH_BRANDS."""
+    s = _stored_brands().get(text.norm(name))
     try:
-        return isinstance(s, dict) and (datetime.now(timezone.utc) - datetime.fromisoformat(s["em"])).total_seconds() < MARCAS_FRESCAS
+        return isinstance(s, dict) and (datetime.now(timezone.utc) - datetime.fromisoformat(s["em"])).total_seconds() < FRESH_BRANDS
     except (KeyError, TypeError, ValueError):
         return False
 
 
-def pedir_marcas(nome, de_novo=False):
+def request_brands(name, once_more=False):
     """Começa a busca das marcas (na fila), a não ser que haja uma guardada fresca (e não seja de novo) ou já esteja na fila."""
-    if de_novo or not marcas_frescas(nome):
-        if _estado_marcas(nome)[0] not in ("fila", "buscando"):
-            MARCAS_ERRO.pop(text.norm(nome), None)
-            queue.pedir_busca("marcas", nome)
-    return marcas_do_item(nome)
+    if once_more or not fresh_brands(name):
+        if _brands_state(name)[0] not in ("fila", "buscando"):
+            BRAND_ERRORS.pop(text.norm(name), None)
+            queue.request_search("marcas", name)
+    return item_brands(name)
 
 
-def escolher_marca(item, chave, cfg=None):
+def choose_brand(item, key, cfg=None):
     """A linha escolhida vira os preços do produto (o nome dele) no ofertas.json, em cada loja onde a busca o achou, como
     se o Buscar item tivesse achado; a página troca o nome do item da lista. Devolve {produto, ean?}; ValueError sem ela."""
-    cfg = config.ler_config() if cfg is None else cfg
-    salvo = _marcas_guardadas().get(text.norm(item))
-    l = next((x for x in (salvo or {}).get("linhas") or [] if x.get("chave") == chave), None)
+    cfg = config.load_config() if cfg is None else cfg
+    was_saved = _stored_brands().get(text.norm(item))
+    l = next((x for x in (was_saved or {}).get("linhas") or [] if x.get("chave") == key), None)
     if not l:
         raise ValueError("Essa marca não está mais na busca. Toque em Buscar de novo.")
-    novo, tam = l["nome"], ((l["quantidade"], l["unidade"]) if l.get("quantidade") else None)
-    cfg_itens = dict(cfg, lista=[{"produto": novo}])
-    por_cat = {}
+    new_item, size = l["nome"], ((l["quantidade"], l["unidade"]) if l.get("quantidade") else None)
+    cfg_items = dict(cfg, lista=[{"produto": new_item}])
+    by_cat = {}
     for p in l.get("lojas") or []:
-        c = {"nome": novo, "curto": novo[:60], "preco": p["preco"], "de": None, "tam": tam, "link": p.get("link") or "", "ean": l.get("ean") or ""}
-        por_cat.setdefault(p.get("cat") or "mercados", {})[p["loja"]] = ([c], p.get("site") or "")
-    resultado = []
-    for cat_id, por_loja in por_cat.items():
-        ent, _ = search_direct.montar_item(novo, {loja: cs for loja, (cs, _) in por_loja.items()})
-        lojas = [{"rede": loja, "endereco": None, "distancia_km": None, "site": site, "fontes": ["Site"]} for loja, (_, site) in por_loja.items()]
-        resultado.append(results.normalizar(cat_id, {"lojas": lojas, "cupons": [], "ofertas": [], "lista": [ent], "_via": "site"}, cfg_itens))
-    merge.mesclar_resultado(resultado, cfg)
-    ean = l.get("ean") if barcodes.ean_valido(str(l.get("ean") or "")) else ""
+        c = {"nome": new_item, "curto": new_item[:60], "preco": p["preco"], "de": None, "tam": size, "link": p.get("link") or "", "ean": l.get("ean") or ""}
+        by_cat.setdefault(p.get("cat") or "mercados", {})[p["loja"]] = ([c], p.get("site") or "")
+    result = []
+    for cat_id, by_store in by_cat.items():
+        ent, _ = search_direct.build_item(new_item, {store: cs for store, (cs, _) in by_store.items()})
+        stores = [{"rede": store, "endereco": None, "distancia_km": None, "site": site, "fontes": ["Site"]} for store, (_, site) in by_store.items()]
+        result.append(results.normalize(cat_id, {"lojas": stores, "cupons": [], "ofertas": [], "lista": [ent], "_via": "site"}, cfg_items))
+    merge.blend_result(result, cfg)
+    ean = l.get("ean") if barcodes.valid_ean(str(l.get("ean") or "")) else ""
     if ean:
-        barcodes.guarda_casados(novo, [ean])
-    settings.log(f"marcas de {item}: escolhido {novo}")
-    return {"produto": novo, **({"ean": ean} if ean else {})}
+        barcodes.store_matched(new_item, [ean])
+    settings.log(f"marcas de {item}: escolhido {new_item}")
+    return {"produto": new_item, **({"ean": ean} if ean else {})}
 
 
-FOTOS_MARCA = {}  # (id, grande) -> (bytes, tipo): só na memória (o EconomIA não guarda foto de produto no disco)
-FOTOS_MARCA_MAX, FOTO_MARCA_BYTES = 120, 1_500_000
-FOTO_TIPOS = {"image/jpeg": b"\xff\xd8", "image/png": b"\x89PNG", "image/webp": b"RIFF", "image/gif": b"GIF8"}
+BRAND_PHOTOS = {}  # (id, grande) -> (bytes, tipo): só na memória (o EconomIA não guarda foto de produto no disco)
+BRAND_PHOTOS_MAX, BRAND_PHOTO_BYTES = 120, 1_500_000
+PHOTO_KINDS = {"image/jpeg": b"\xff\xd8", "image/png": b"\x89PNG", "image/webp": b"RIFF", "image/gif": b"GIF8"}
 
 
-def _tipo_foto_bytes(d):
+def _photo_bytes_type(d):
     """Identifica o tipo real da imagem pelos bytes (CDNs VTEX costumam enviar WebP com Content-Type image/jpeg)."""
     if d.startswith(b"\xff\xd8"):
         return "image/jpeg"
@@ -341,39 +341,39 @@ def _tipo_foto_bytes(d):
     return None
 
 
-def foto_marca(fid, grande=False):
+def brand_photo(fid, big=False):
     """(bytes, tipo) da foto de um produto do Escolher a marca: o endereço que a loja deu na busca guardada (nunca um que a
     página manda), pequena (120 px) ou maior (600 px com grande=True), guardada só na memória; None sem ela."""
     if not re.fullmatch(r"[0-9a-f]{16}", str(fid or "")):
         return None
-    chave = f"{fid}:g" if grande else fid
-    if chave in FOTOS_MARCA:
-        return FOTOS_MARCA[chave]
-    u = next((s["fotos"][fid] for s in _marcas_guardadas().values() if isinstance(s, dict) and isinstance(s.get("fotos"), dict)
+    key = f"{fid}:g" if big else fid
+    if key in BRAND_PHOTOS:
+        return BRAND_PHOTOS[key]
+    u = next((s["fotos"][fid] for s in _stored_brands().values() if isinstance(s, dict) and isinstance(s.get("fotos"), dict)
               and fid in s["fotos"]), None)
     if not text.url_ok(u):
         return None
-    tam = "600-600" if grande else "120-120"
-    u_red = re.sub(r"(/arquivos/ids/\d+)(?:-\d+-\d+)?/", rf"\1-{tam}/", u)
-    tentativas = [u_red, u] if u_red != u else [u]
-    achou = None
-    for url in tentativas:
+    size = "600-600" if big else "120-120"
+    u_red = re.sub(r"(/arquivos/ids/\d+)(?:-\d+-\d+)?/", rf"\1-{size}/", u)
+    attempts = [u_red, u] if u_red != u else [u]
+    did_find = None
+    for url in attempts:
         req = urllib.request.Request(url, headers={"User-Agent": browser_agent.phone(), "Accept": "image/webp,image/png,image/jpeg,*/*;q=0.8"})
         try:
-            with web._abridor_dados.open(req, timeout=10) as r:  # fora da conta das lojas que responderam (não é a busca)
-                d = web._le(r, FOTO_MARCA_BYTES + 1)
+            with web._data_opener.open(req, timeout=10) as r:  # fora da conta das lojas que responderam (não é a busca)
+                d = web._read_it(r, BRAND_PHOTO_BYTES + 1)
         except (OSError, ValueError) as e:
             settings.log(f"foto da marca: {e}")
             continue
-        if len(d) > FOTO_MARCA_BYTES:
+        if len(d) > BRAND_PHOTO_BYTES:
             continue
-        tipo = _tipo_foto_bytes(d)
-        if tipo:
-            achou = (d, tipo)
+        kind = _photo_bytes_type(d)
+        if kind:
+            did_find = (d, kind)
             break
-    if not achou:
+    if not did_find:
         return None
-    if len(FOTOS_MARCA) >= FOTOS_MARCA_MAX:
-        FOTOS_MARCA.pop(next(iter(FOTOS_MARCA)))
-    FOTOS_MARCA[chave] = achou
-    return achou
+    if len(BRAND_PHOTOS) >= BRAND_PHOTOS_MAX:
+        BRAND_PHOTOS.pop(next(iter(BRAND_PHOTOS)))
+    BRAND_PHOTOS[key] = did_find
+    return did_find

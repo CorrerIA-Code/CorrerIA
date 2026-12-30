@@ -56,10 +56,10 @@ async def body(r, p):
     # Com um Procurar na tela, o cursor vai para ele; a dica «/» some com o cursor nele
     await r.open(pg, "#/config/opcoes", "#view input[type=search]")
     await pg.evaluate("document.activeElement.blur()")
-    dica = "(() => { const k = document.querySelector('#view input[type=search] ~ kbd'); return !!k && getComputedStyle(k).display !== 'none'; })()"
-    antes = await pg.evaluate(dica)
+    hint = "(() => { const k = document.querySelector('#view input[type=search] ~ kbd'); return !!k && getComputedStyle(k).display !== 'none'; })()"
+    before = await pg.evaluate(hint)
     await pg.keyboard.press("/")
-    r.eq([antes, await pg.evaluate("[document.activeElement.type, document.activeElement.value, !!document.activeElement.closest('#view')]"), hash_(pg), await pg.evaluate(dica)],
+    r.eq([before, await pg.evaluate("[document.activeElement.type, document.activeElement.value, !!document.activeElement.closest('#view')]"), hash_(pg), await pg.evaluate(hint)],
          [True, ["search", "", True], "#/config/opcoes", False], "em Configurações, / põe o cursor no Procurar de lá")
     await r.open(pg, "#/", ".tag")
     await pg.focus('[data-input="home-q"]')
@@ -164,8 +164,8 @@ async def body(r, p):
             "Enter nos detalhes pula a linha, sem salvar")
     await pg.keyboard.press("Control+Enter")
     await pg.wait_for_selector("#f-name", state="detached", timeout=5000)
-    vela = r.item_named("Vela aromática")
-    r.check(vela is not None and vela["details"] == "Pote de vidro\nCheiro de lavanda", "Ctrl+Enter nos detalhes salva, com as duas linhas")
+    candle = r.item_named("Vela aromática")
+    r.check(candle is not None and candle["details"] == "Pote de vidro\nCheiro de lavanda", "Ctrl+Enter nos detalhes salva, com as duas linhas")
     await pg.wait_for_timeout(300)
     focus_after = await pg.evaluate(ACTIVE)
     r.eq(focus_after, "add-menu", "depois de salvar, o foco volta para Adicionar item")

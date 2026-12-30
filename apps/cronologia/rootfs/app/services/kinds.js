@@ -9,10 +9,10 @@
 //   Tomar em jejum            <- anything after the fields is a note
 //
 // Shared by the server (lib/) and the UI (bundled from frontend/src).
-import { feriado } from "../shared/holidays.js";
+import { holiday } from "../shared/holidays.js";
 
 /** Os tipos com o Como se faz, a folha do MemorIA (integrations/how-to.js); o compromisso e a conta, não. */
-export const temComo = (kind) => ["rotina", "manutencao", "remedio"].includes(kind);
+export const isPossible = (kind) => ["rotina", "manutencao", "remedio"].includes(kind);
 
 export const KINDS = {
   remedio: { tag: "#remédio", label: "Remédio", fields: { dose: "Dose", who: "Quem toma", alert: "Aviso no celular", alto: "Tocar no silencioso" } },
@@ -60,13 +60,13 @@ export function parseMoney(text) {
  * 1234567 -> "1.234.567" (só inteiros). Sem o toLocaleString de pt-BR: no Home Assistant, o Node do app (Alpine) só tem o inglês, e a conta mudada
  * pelo CorrerIA ficava «R$1,234.56» no evento, que o app lia como R$ 1,23.
  */
-export const milhar = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+export const thousands = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
 /** 1234.56 -> "R$ 1.234,56"; sem os centavos (cents: false), "R$ 1.235". */
 export function formatMoney(n, cents = true) {
   if (n == null) return "";
-  const [reais, centavos] = Math.abs(n).toFixed(cents ? 2 : 0).split(".");
-  return `${n < 0 ? "-" : ""}R$\u00a0${milhar(reais)}${centavos ? `,${centavos}` : ""}`;
+  const [brl, centsBr] = Math.abs(n).toFixed(cents ? 2 : 0).split(".");
+  return `${n < 0 ? "-" : ""}R$\u00a0${thousands(brl)}${centsBr ? `,${centsBr}` : ""}`;
 }
 
 /** "6 meses", "1 ano", "90 dias" -> {n, unit} (unit is a key of UNITS). */
@@ -80,24 +80,24 @@ export function parseEvery(text) {
 }
 
 // «a cada N dias, semanas, meses ou anos» na regra da agenda, e até quanto vai cada um
-const FREQ_DE = { dias: "DAILY", semanas: "WEEKLY", meses: "MONTHLY", anos: "YEARLY" };
-export const CADA_MAX = { dias: 365, semanas: 52, meses: 120, anos: 10 };
+const FREQ_OF = { dias: "DAILY", semanas: "WEEKLY", meses: "MONTHLY", anos: "YEARLY" };
+export const EVERY_LIMIT = { dias: 365, semanas: 52, meses: 120, anos: 10 };
 /** O {n, unit} que vale (n inteiro, dentro do máximo da unidade), ou null. */
-export function cadaVale(e) {
+export function eachValid(e) {
   const n = Number(e && e.n);
-  return Number.isInteger(n) && n >= 1 && n <= Number(CADA_MAX[e.unit] || 0) ? { n, unit: e.unit } : null;
+  return Number.isInteger(n) && n >= 1 && n <= Number(EVERY_LIMIT[e.unit] || 0) ? { n, unit: e.unit } : null;
 }
 /** {n: 2, unit: "semanas"} -> "FREQ=WEEKLY;INTERVAL=2". */
-export const rruleDe = (e) => `FREQ=${FREQ_DE[e.unit]}${e.n > 1 ? `;INTERVAL=${e.n}` : ""}`;
+export const rruleOf = (e) => `FREQ=${FREQ_OF[e.unit]}${e.n > 1 ? `;INTERVAL=${e.n}` : ""}`;
 /** "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO" -> {n: 2, unit: "semanas"}; sem regra, null. */
-export function cadaDaRegra(rrule) {
+export function ruleEach(rrule) {
   const p = Object.fromEntries(String(rrule || "").replace(/^RRULE:/, "").split(";").filter(Boolean).map((x) => x.split("=")));
-  const unit = Object.keys(FREQ_DE).find((u) => FREQ_DE[u] === p.FREQ);
+  const unit = Object.keys(FREQ_OF).find((u) => FREQ_OF[u] === p.FREQ);
   return unit ? { n: Math.max(1, Math.floor(Number(p.INTERVAL)) || 1), unit } : null;
 }
-/** A vez seguinte de quem se repete a cada {n, unit}, na mesma hora (os meses, como a regra da agenda: o mesmoDiaDepois). */
-export function vezSeguinte(d, e) {
-  if (e.unit === "meses" || e.unit === "anos") return mesmoDiaDepois(d, e.unit === "anos" ? 12 * e.n : e.n);
+/** A vez seguinte de quem se repete a cada {n, unit}, na mesma hora (os meses, como a regra da agenda: o sameDayAfter). */
+export function nextTurn(d, e) {
+  if (e.unit === "meses" || e.unit === "anos") return sameDayAfter(d, e.unit === "anos" ? 12 * e.n : e.n);
   return new Date(d.getFullYear(), d.getMonth(), d.getDate() + (e.unit === "semanas" ? 7 : 1) * e.n, d.getHours(), d.getMinutes(), d.getSeconds());
 }
 
@@ -160,15 +160,15 @@ export const periodPassed = (period, now = new Date()) => periodRank(period, now
 
 export const everyLabel = (e) => (e ? `${e.n} ${e.n === 1 ? UNITS[e.unit][1] : UNITS[e.unit][2]}` : "");
 /** O A cada de uma manutenção: «1 ano ou 10.000 km». */
-export const cadaLabel = (k) => `${everyLabel(k.every)}${k.km ? ` ou ${milhar(k.km)}\u00a0km` : ""}`;
+export const eachLabel = (k) => `${everyLabel(k.every)}${k.km ? ` ou ${thousands(k.km)}\u00a0km` : ""}`;
 
 /**
- * O mesmo dia e a mesma hora `meses` meses depois (12: um ano); no mês sem esse dia, o último dele, como a regra que o app grava (a noDiaCerto do
+ * O mesmo dia e a mesma hora `meses` meses depois (12: um ano); no mês sem esse dia, o último dele, como a regra que o app grava (a onRightDay do
  * helpers/recurrence.js): 31/01 → 28/02.
  */
-export function mesmoDiaDepois(d, meses) {
-  const ultimo = new Date(d.getFullYear(), d.getMonth() + meses + 1, 0).getDate();
-  return new Date(d.getFullYear(), d.getMonth() + meses, Math.min(d.getDate(), ultimo), d.getHours(), d.getMinutes(), d.getSeconds());
+export function sameDayAfter(d, months) {
+  const last = new Date(d.getFullYear(), d.getMonth() + months + 1, 0).getDate();
+  return new Date(d.getFullYear(), d.getMonth() + months, Math.min(d.getDate(), last), d.getHours(), d.getMinutes(), d.getSeconds());
 }
 
 /** Date (local midnight) plus an interval. Months keep the day, clamped to the month's end. */
@@ -204,7 +204,7 @@ const parsePoints = (text) => {
 };
 
 /** "10.000 km" -> 10000; sem número, 0. */
-const lerInteiro = (text) => Number((/\d[\d.]*/.exec(String(text || "")) || ["0"])[0].replace(/\./g, ""));
+const readInteger = (text) => Number((/\d[\d.]*/.exec(String(text || "")) || ["0"])[0].replace(/\./g, ""));
 
 /** Model of an event from its description, or null for a plain event. */
 export function parseKind(description) {
@@ -224,7 +224,7 @@ export function parseKind(description) {
     const hit = labels.find(([, l]) => l === label || `${l}s` === label || (l.startsWith("aviso") && label.startsWith("aviso")));
     if (!hit) break;
     // «Carro: …» só é um campo depois do Quilômetros; sozinho, é uma observação de antes
-    if (hit[0] === "km" ? !lerInteiro(f[2]) : ["carro", "kmFeita"].includes(hit[0]) && !raw.km) break;
+    if (hit[0] === "km" ? !readInteger(f[2]) : ["carro", "kmFeita"].includes(hit[0]) && !raw.km) break;
     raw[hit[0]] = f[2].trim();
   }
   const out = { kind, notes: lines.slice(i).join("\n").trim() };
@@ -251,8 +251,8 @@ export function parseKind(description) {
     // "Feriados: pular", no feriado nacional ela não fica pendente
     if (/^(pul|sim)/.test(foldText(raw.skipHolidays))) out.skipHolidays = true;
     // "Reveza: Davi; Aurora", quem se reveza, na ordem (services/take-turns.js); uma pessoa só não reveza
-    const ordem = nameList(raw.reveza, MAX_REVEZA);
-    if (ordem.length > 1) out.reveza = ordem;
+    const order = nameList(raw.reveza, MAX_TAKE_TURNS);
+    if (order.length > 1) out.reveza = order;
   } else {
     out.who = raw.who || "";
     out.every = parseEvery(raw.every) || { n: 6, unit: "meses" };
@@ -266,7 +266,7 @@ export function parseKind(description) {
     out.room = out.rooms[0] || "";
     out.equip = out.equips[0] || "";
     // A cada quantos quilômetros, de qual carro, e com quantos foi feita da última vez (car-rules.js)
-    if (raw.km) Object.assign(out, { km: lerInteiro(raw.km), carro: raw.carro || "", kmFeita: raw.kmFeita ? lerInteiro(raw.kmFeita) : null });
+    if (raw.km) Object.assign(out, { km: readInteger(raw.km), carro: raw.carro || "", kmFeita: raw.kmFeita ? readInteger(raw.kmFeita) : null });
   }
   return out;
 }
@@ -276,7 +276,7 @@ export function parseKind(description) {
  * a house can have more than 10: the last ones came back unmarked).
  */
 const MAX_ROOMS = 40;
-export const MAX_REVEZA = 12;
+export const MAX_TAKE_TURNS = 12;
 function nameList(text, max = 10) {
   const out = [];
   for (const s of String(text || "").split(";")) {
@@ -325,8 +325,8 @@ export function buildDescription(k) {
     addPlaces(add, L, k);
     if (k.skipHolidays) add(L.skipHolidays, "pular");
     // the last field: an older version reads it as a note
-    const ordem = nameList((k.reveza || []).map((n) => String(n || "").replace(/;/g, ",")).join(";"), MAX_REVEZA);
-    if (ordem.length > 1) add(L.reveza, ordem.join("; "));
+    const order = nameList((k.reveza || []).map((n) => String(n || "").replace(/;/g, ",")).join(";"), MAX_TAKE_TURNS);
+    if (order.length > 1) add(L.reveza, order.join("; "));
   } else {
     add(L.who, k.who);
     add(L.every, everyLabel(k.every));
@@ -336,9 +336,9 @@ export function buildDescription(k) {
     addPlaces(add, L, k);
     // Os últimos: uma versão de antes os lê como observação
     if (k.km > 0) {
-      add(L.km, `${milhar(k.km)} km`);
+      add(L.km, `${thousands(k.km)} km`);
       add(L.carro, k.carro);
-      if (k.kmFeita != null) add(L.kmFeita, `${milhar(k.kmFeita)} km`);
+      if (k.kmFeita != null) add(L.kmFeita, `${thousands(k.kmFeita)} km`);
     }
   }
   const notes = String(k.notes || "").trim();
@@ -348,7 +348,7 @@ export function buildDescription(k) {
 // ------------------------------------------------------------------ maintenance
 
 /** Os quilômetros de uma manutenção, para as linhas do índice; sem eles, nada. */
-const kmDe = (k) => (k.km ? { km: k.km, carro: k.carro || "", kmFeita: k.kmFeita ?? null } : {});
+const kmOf = (k) => (k.km ? { km: k.km, carro: k.carro || "", kmFeita: k.kmFeita ?? null } : {});
 
 /** Where a maintenance item is in its cycle: {due, start, progress 0..1+, days (until due, negative when late), state}. */
 export function maintStatus(k, dueYmd, today = new Date()) {
@@ -484,20 +484,20 @@ export function afterStuck(raw, k) {
  * equipment. Two people, or two rooms, may have a routine of the same name in the same calendar; the points, the notes and the days done may differ
  * (a copy left behind keeps the ones of before).
  */
-function assinatura(raw, k = parseKind(raw.description)) {
+function subscription(raw, k = parseKind(raw.description)) {
   const v = k && (k.after || k.every);
-  const nomes = (l, um) => namesOf(l, um).map(foldText).sort().join(",");
+  const names = (l, one) => namesOf(l, one).map(foldText).sort().join(",");
   return [
     foldText(raw.summary || ""),
     /^\d{4}-\d{2}-\d{2}$/.test(raw.start || "") ? "" : hmOf(msOf(raw.start)),
-    ...(k ? [k.kind, foldText(k.who || ""), k.period || "", v ? `${v.n} ${v.unit}` : "", nomes(k.rooms, k.room), nomes(k.equips, k.equip)] : [raw.location || "", raw.description || ""]),
+    ...(k ? [k.kind, foldText(k.who || ""), k.period || "", v ? `${v.n} ${v.unit}` : "", names(k.rooms, k.room), names(k.equips, k.equip)] : [raw.location || "", raw.description || ""]),
   ].join("\n");
 }
-export const mesmaCoisa = (a, b) => assinatura(a) === assinatura(b);
+export const sameThing = (a, b) => subscription(a) === subscription(b);
 
-/** Onde é: os cômodos e os equipamentos; ondeDe: numa linha só, para guardar na marcação. */
-export const lugares = (k) => [...namesOf(k.rooms, k.room), ...namesOf(k.equips, k.equip)].map(foldText).sort();
-export const ondeDe = (k) => lugares(k).join(",");
+/** Onde é: os cômodos e os equipamentos; whereOf: numa linha só, para guardar na marcação. */
+export const places = (k) => [...namesOf(k.rooms, k.room), ...namesOf(k.equips, k.equip)].map(foldText).sort();
+export const whereOf = (k) => places(k).join(",");
 
 /**
  * The same routine that comes back N days after done, twice in a calendar (a copy left behind when it moved). Only the later one counts; returns the
@@ -505,33 +505,33 @@ export const ondeDe = (k) => lugares(k).join(",");
  * history keeps.
  */
 export function afterCopies(occurrences) {
-  const grupos = new Map();
+  const groups = new Map();
   for (const o of occurrences) {
     const k = o.k || parseKind(o.raw.description);
     if (!k || k.kind !== "rotina" || !k.after || o.raw.rrule || !(k.history || []).length) continue;
-    const g = `${o.cal}|${assinatura(o.raw, k)}`;
-    if (!grupos.has(g)) grupos.set(g, []);
-    grupos.get(g).push({ raw: o.raw, h: k.history, start: msOf(o.raw.start) });
+    const g = `${o.cal}|${subscription(o.raw, k)}`;
+    if (!groups.has(g)) groups.set(g, []);
+    groups.get(g).push({ raw: o.raw, h: k.history, start: msOf(o.raw.start) });
   }
-  const fora = new Set();
-  for (const l of grupos.values()) {
+  const outside = new Set();
+  for (const l of groups.values()) {
     l.forEach((a, i) => {
-      const depois = (b, j) => b.h[0] > a.h[0] || (b.h[0] === a.h[0] && (b.start > a.start || (b.start === a.start && j < i)));
-      const mesma = (b) => b.h.includes(a.h[0]) || (b.h.length >= 8 && a.h[0] < b.h[b.h.length - 1]);
-      if (l.some((b, j) => j !== i && depois(b, j) && mesma(b))) fora.add(a.raw);
+      const after = (b, j) => b.h[0] > a.h[0] || (b.h[0] === a.h[0] && (b.start > a.start || (b.start === a.start && j < i)));
+      const identical = (b) => b.h.includes(a.h[0]) || (b.h.length >= 8 && a.h[0] < b.h[b.h.length - 1]);
+      if (l.some((b, j) => j !== i && after(b, j) && identical(b))) outside.add(a.raw);
     });
   }
-  return fora;
+  return outside;
 }
 
 /**
  * A rotina que espera um aparelho (k.espera: os dias em que ele terminou; integrations/devices.js) ainda não é para fazer neste dia. depois: a que
  * tem uma data só, ou volta depois de feita: vale o aparelho daquele dia em diante.
  */
-export const esperaAparelho = (k, dia, depois = false) => !!k.espera && !k.espera.some((d) => (depois ? d >= dia : d === dia));
+export const waitDevice = (k, day, after = false) => !!k.espera && !k.espera.some((d) => (after ? d >= day : d === day));
 
 /** Por quantos dias a conta e a rotina «Só uma vez» que ficaram para trás continuam por fazer. */
-const ATE_DIAS = 62;
+const UNTIL_DAYS = 62;
 
 /**
  * As rotinas «Só uma vez» de antes de hoje: true na que ficou por fazer (sem marca, ou com o resto de um Feito em parte), que segue atrasada até ser
@@ -539,23 +539,23 @@ const ATE_DIAS = 62;
  * sozinha com o uid dela: sem uid, ou com outras do mesmo uid, é uma série de um calendário que não diz a repetição. emCurso: também a de vários
  * dias que começou antes de hoje e não acabou. desde: as que acabaram antes deste dia ficam como eram, sem voltar (o uma_vez do store.js).
  */
-export function umaVezPassadas({ occurrences, checks = {}, parts = {}, feriados = true, now = Date.now(), emCurso = false, desde = "" }) {
+export function oncePast({ occurrences, checks = {}, parts = {}, feriados: holidays = true, now = Date.now(), emCurso: ongoing = false, desde: since = "" }) {
   const d = new Date(now);
   const t0 = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-  const vezes = new Map();
-  for (const { cal, raw } of occurrences) if (raw.uid) vezes.set(`${cal}|${raw.uid}`, (vezes.get(`${cal}|${raw.uid}`) || 0) + 1);
+  const times = new Map();
+  for (const { cal, raw } of occurrences) if (raw.uid) times.set(`${cal}|${raw.uid}`, (times.get(`${cal}|${raw.uid}`) || 0) + 1);
   const out = new Map();
   for (const o of occurrences) {
     const { cal, raw } = o;
-    if (raw.rrule || raw.recurrence_id || vezes.get(`${cal}|${raw.uid}`) !== 1) continue;
+    if (raw.rrule || raw.recurrence_id || times.get(`${cal}|${raw.uid}`) !== 1) continue;
     const end = msOf(raw.end);
-    if (!((emCurso ? msOf(raw.start) < t0 : end <= t0) && end > t0 - ATE_DIAS * DAY) || (desde && end <= dateOf(desde).getTime())) continue;
+    if (!((ongoing ? msOf(raw.start) < t0 : end <= t0) && end > t0 - UNTIL_DAYS * DAY) || (since && end <= dateOf(since).getTime())) continue;
     const k = o.k || parseKind(raw.description);
     if (!k || k.kind !== "rotina" || k.after) continue;
     const key = o.key || occurrenceKey(cal, raw);
     const c = checks[key];
-    if (!c && feriados && k.skipHolidays && feriado(ymdOf(new Date(msOf(raw.start))))) continue; // Pular feriados: não era para fazer
-    if (!c && esperaAparelho(k, ymdOf(new Date(msOf(raw.start))), true)) continue;
+    if (!c && holidays && k.skipHolidays && holiday(ymdOf(new Date(msOf(raw.start))))) continue; // Pular feriados: não era para fazer
+    if (!c && waitDevice(k, ymdOf(new Date(msOf(raw.start))), true)) continue;
     if (!c || (c.part && parts[key] && Date.parse(c.at) < t0)) out.set(raw, true);
     else if (Date.parse(c.at) >= t0) out.set(raw, false);
   }
@@ -566,12 +566,12 @@ export function umaVezPassadas({ occurrences, checks = {}, parts = {}, feriados 
  * This event is the one a mark (`c`) created again on another date (a calendar that can't change events, as the Google one): the same name and the
  * same person, with that day in its "Feito em" or on the date it went to. The mark of a maintenance, only for a maintenance.
  */
-export function recriadaDe(c, cal, raw, k) {
+export function recreatedFrom(c, cal, raw, k) {
   const m = c && c.moved;
   if (!m || !m.recreated || !m.summary || m.cal !== cal || m.summary !== raw.summary || !k || raw.rrule) return false;
   // O uid do novo é sabido (data/swap-event.js): o nome não decide mais; e o de outro cômodo, ou equipamento, é outro
   if (m.certo) return m.uid === raw.uid;
-  if (m.onde !== undefined && m.onde !== ondeDe(k)) return false;
+  if (m.onde !== undefined && m.onde !== whereOf(k)) return false;
   if (c.kind === "manutencao" ? k.kind !== "manutencao" : !k.after) return false;
   if (m.who !== undefined && m.who !== (k.who || "")) return false;
   if (!c.skipped && !c.part && (k.history || []).includes(m.day)) return true;
@@ -583,7 +583,7 @@ export function recriadaDe(c, cal, raw, k) {
  * The mark (`c`) under the key of a routine that comes back N days after done is of another time: done before today, and the event is on that same
  * date (done early, or left there by the calendar). In the first 15 minutes it is still the same time (Quem fez? answered after midnight).
  */
-export const outraVez = (c, now = Date.now()) => !!(c && c.moved && c.moved.day < ymdOf(new Date(now)) && now - Date.parse(c.visto || c.at) > 15 * 60000);
+export const oneMoreTime = (c, now = Date.now()) => !!(c && c.moved && c.moved.day < ymdOf(new Date(now)) && now - Date.parse(c.visto || c.at) > 15 * 60000);
 
 /** A day (YYYY-MM-DD) inside the vacation. */
 export const awayOn = (away, day) => !!(away && day >= away.from && day <= away.to);
@@ -591,18 +591,18 @@ export const awayOn = (away, day) => !!(away && day >= away.from && day <= away.
 /**
  * Feito em parte: where what was done of a routine is kept. One that comes back N days after done moves to the next day with each part: by its name
  * in its calendar (a calendar that can't change events gives it a new uid); one of fixed days: by the occurrence. A parte diz de quem é
- * (donaDaParte): outra rotina do mesmo nome guarda a dela pelo evento.
+ * (partOwner): outra rotina do mesmo nome guarda a dela pelo evento.
  */
 export function partIdOf(cal, raw, k, key, parts = {}) {
   if (!(k && k.kind === "rotina" && k.after && !raw.rrule)) return key;
-  const nome = `${cal}|name:${raw.summary || raw.uid || ""}`;
-  const dona = donaDaParte(cal, raw, k);
-  return Object.keys(parts).find((id) => id === dona.de || parts[id].de === dona.de) || (deOutra(parts[nome], dona) ? dona.de : nome);
+  const name = `${cal}|name:${raw.summary || raw.uid || ""}`;
+  const ownerPerson = partOwner(cal, raw, k);
+  return Object.keys(parts).find((id) => id === ownerPerson.de || parts[id].de === ownerPerson.de) || (fromAnother(parts[name], ownerPerson) ? ownerPerson.de : name);
 }
 /** De qual rotina é a parte: o evento (que segue com o uid novo: series.js) e, enquanto o novo não aparece, quem faz e onde. */
-export const donaDaParte = (cal, raw, k) => ({ de: `${cal}|${raw.uid || raw.summary || ""}`, quem: `${foldText(k.who || "")}|${ondeDe(k)}` });
+export const partOwner = (cal, raw, k) => ({ de: `${cal}|${raw.uid || raw.summary || ""}`, quem: `${foldText(k.who || "")}|${whereOf(k)}` });
 /** A parte é de outra rotina com o mesmo nome (sem dona, a de antes da 1.222.0, é de quem pedir). */
-export const deOutra = (p, dona) => !!(p && p.de && dona.de) && p.de !== dona.de && p.quem !== dona.quem;
+export const fromAnother = (p, ownerPerson) => !!(p && p.de && ownerPerson.de) && p.de !== ownerPerson.de && p.quem !== ownerPerson.quem;
 
 /** The points of the rest of a routine done in part (all of them, when nothing was done before). */
 export function partsRest(points, pc) {
@@ -621,10 +621,10 @@ export function medsList(catalog) {
   const by = new Map();
   for (const c of catalog || []) {
     if (!c || c.kind !== "remedio") continue;
-    const nome = String(c.summary || "").trim().slice(0, 120);
-    if (!nome) continue;
-    const id = foldText(nome);
-    const m = by.get(id) || { nome, dose: "", vezes: 0 };
+    const name = String(c.summary || "").trim().slice(0, 120);
+    if (!name) continue;
+    const id = foldText(name);
+    const m = by.get(id) || { nome: name, dose: "", vezes: 0 };
     if (!m.dose && c.dose) m.dose = String(c.dose).slice(0, 60);
     m.vezes += 1;
     by.set(id, m);
@@ -632,20 +632,20 @@ export function medsList(catalog) {
   return [...by.values()].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")).slice(0, 200);
 }
 
-export function buildIndex({ occurrences, checks = {}, parts = {}, turnos = new Map(), late = 30, alertsOn = true, features = () => 7, reach = () => false, now = Date.now(), away = null, feriados = true, desde = "" }) {
+export function buildIndex({ occurrences, checks = {}, parts = {}, turnos: shifts = new Map(), late = 30, alertsOn = true, features = () => 7, reach = () => false, now = Date.now(), away = null, feriados: holidays = true, desde: since = "" }) {
   // Opções › Feriados desligado: o Pular feriados das rotinas não vale (o feriado conta como um dia qualquer)
-  const pulaFeriado = (k, d) => feriados && !!k.skipHolidays && !!feriado(d);
+  const skipHoliday = (k, d) => holidays && !!k.skipHolidays && !!holiday(d);
   const today = new Date(now);
   const t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
   const t1 = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1).getTime();
   const lateMs = (late || 30) * 60000;
   const out = { at: new Date(now).toISOString(), late: late || 30, meds: [], routines: [], bills: [], maint: [], catalog: [], names: [], checks: {} };
   // A rotina que reveza vai com quem está na vez no lugar de quem faz (a feita, com quem estava), e com a ordem
-  const daVez = (sid, k, c = null) => {
-    const t = turnos.get(sid);
+  const ofThisTime = (sid, k, c = null) => {
+    const t = shifts.get(sid);
     return t && k.reveza ? { who: (c && c.vez && c.vez.nome) || t.vez, reveza: t.ordem } : { who: k.who || "" };
   };
-  if (turnos.size) out.vezes = Object.fromEntries(turnos);
+  if (shifts.size) out.vezes = Object.fromEntries(shifts);
   // Modo férias: today inside it, no routines (the medicines go on); after it, the days away
   // don't make a routine late nor leave yesterday's to do
   away = cleanAway(away);
@@ -655,27 +655,27 @@ export function buildIndex({ occurrences, checks = {}, parts = {}, turnos = new 
   const backFrom = away && away.to < todayYmd ? dateOf(away.to).getTime() + DAY : null;
   out.away = pausedToday ? away : null;
   // Mais › Rotinas: what is registered, one line per event or repeating series, at its next time
-  const series = new Map();
+  const seriesList = new Map();
   const names = new Set();
   const seenMaint = new Set();
   // routines that come back N days after being done: done today = a check that moved the event (by event)
   const movedToday = new Map();
-  const recriadas = [];
+  const recreated = [];
   const copies = afterCopies(occurrences);
-  const passadas = umaVezPassadas({ occurrences, checks, parts, feriados, now, desde });
+  const past = oncePast({ occurrences, checks, parts, feriados: holidays, now, desde: since });
   // how late, in days: due before or during the vacation, it counts from the day back; and a holiday does not make it late (due
   // on one: late from the next day that is not)
-  const atrasoDe = (k, due) => {
+  const delayOf = (k, due) => {
     let from = backFrom && due <= away.to ? Math.max(dateOf(due).getTime(), backFrom) : dateOf(due).getTime();
-    while (from < t0 && pulaFeriado(k, new Date(from))) from = dateOf(ymdOf(new Date(from + DAY + 3600000))).getTime();
+    while (from < t0 && skipHoliday(k, new Date(from))) from = dateOf(ymdOf(new Date(from + DAY + 3600000))).getTime();
     return Math.max(0, Math.round((t0 - from) / DAY));
   };
   // (a marcação da manutenção também leva o moved; ela não é de uma rotina)
-  const deHoje = Object.entries(checks).filter(([, v]) => v && v.moved && v.kind !== "manutencao" && Date.parse(v.at) >= t0);
-  for (const [ck, v] of deHoje.sort((a, b) => Date.parse(a[1].at) - Date.parse(b[1].at))) {
+  const todays = Object.entries(checks).filter(([, v]) => v && v.moved && v.kind !== "manutencao" && Date.parse(v.at) >= t0);
+  for (const [ck, v] of todays.sort((a, b) => Date.parse(a[1].at) - Date.parse(b[1].at))) {
     movedToday.set(`${v.moved.cal}|${v.moved.uid}`, [ck, v]);
     // recreated on a calendar that can't change events (Google): the new event has another uid
-    if (v.moved.recreated) recriadas.unshift([ck, v]);
+    if (v.moved.recreated) recreated.unshift([ck, v]);
   }
   // The copies left behind, for the calendar to leave them out too (only when there are any)
   if (copies.size) out.copias = occurrences.filter((o) => copies.has(o.raw)).map((o) => o.key || occurrenceKey(o.cal, o.raw));
@@ -690,15 +690,15 @@ export function buildIndex({ occurrences, checks = {}, parts = {}, turnos = new 
     const base = { key, cal, uid: raw.uid || null, rid: raw.recurrence_id || null, rrule: raw.rrule || null, summary: raw.summary || "", description: raw.description || "", location: raw.location || "", start: raw.start, end: raw.end, allDay, notes: k.notes || "" };
     if (k.who) names.add(k.who);
     const sid = `${cal}|${raw.uid || raw.summary || ""}`;
-    if (k.reveza) for (const n of (turnos.get(sid) || {}).ordem || []) names.add(n);
-    let ser = series.get(sid);
-    if (!ser) series.set(sid, (ser = { next: null, solta: null, last: null }));
-    const occ = { base, start, allDay, k, ficou: passadas.get(raw) === true };
+    if (k.reveza) for (const n of (shifts.get(sid) || {}).ordem || []) names.add(n);
+    let ser = seriesList.get(sid);
+    if (!ser) seriesList.set(sid, (ser = { next: null, solta: null, last: null }));
+    const occ = { base, start, allDay, k, ficou: past.get(raw) === true };
     // A vez que a pessoa mudou sozinha (o Amanhã, o Só este evento) vem com o uid da série e sem a regra: a linha é da série, e a próxima vez é a
     // que vier antes
-    const qual = raw.recurrence_id && !raw.rrule ? "solta" : "next";
+    const which = raw.recurrence_id && !raw.rrule ? "solta" : "next";
     if (end > t0) {
-      if (!ser[qual] || start < ser[qual].start) ser[qual] = occ;
+      if (!ser[which] || start < ser[which].start) ser[which] = occ;
     } else if (!ser.last || start > ser.last.start) ser.last = occ;
     if (k.kind === "remedio") {
       if (start < t0 || start >= t1) continue;
@@ -715,39 +715,39 @@ export function buildIndex({ occurrences, checks = {}, parts = {}, turnos = new 
       const stuck = afterStuck(raw, k);
       const due = stuck ? ymdOf(addEvery(dateOf(stuck), k.after)) : allDay ? raw.start : ymdOf(new Date(start));
       const dueMs = stuck ? dateOf(due).getTime() : start;
-      let doneToday = movedToday.get(id) || recriadas.find(([, v]) => recriadaDe(v, cal, raw, k));
+      let doneToday = movedToday.get(id) || recreated.find(([, v]) => recreatedFrom(v, cal, raw, k));
       if (!doneToday && stuck === todayYmd) doneToday = [key, { by: "", kind: "rotina", at: null }];
       // Pular feriados: on a national holiday it is not today's to do (done anyway, it shows as done)
-      if (!doneToday && (pulaFeriado(k, todayYmd) || esperaAparelho(k, due, true))) continue;
-      const common = { kind: "rotina", ...daVez(sid, k, doneToday && !doneToday[1].skipped ? doneToday[1] : null), points: k.points || 0, period: k.period || "", skipHolidays: !!k.skipHolidays, after: k.after, history: k.history || [], time: allDay ? "" : hmOf(start), next: due, yesterday: false, part: partInfo(parts[partIdOf(cal, raw, k, key, parts)]) };
+      if (!doneToday && (skipHoliday(k, todayYmd) || waitDevice(k, due, true))) continue;
+      const common = { kind: "rotina", ...ofThisTime(sid, k, doneToday && !doneToday[1].skipped ? doneToday[1] : null), points: k.points || 0, period: k.period || "", skipHolidays: !!k.skipHolidays, after: k.after, history: k.history || [], time: allDay ? "" : hmOf(start), next: due, yesterday: false, part: partInfo(parts[partIdOf(cal, raw, k, key, parts)]) };
       // skipped (Pular) and its next time is already today: it is today's, to do
       const skippedToToday = doneToday && doneToday[1].skipped && dueMs < t1;
       if (doneToday && !skippedToToday) out.routines.push({ ...base, ...common, key: doneToday[0], done: doneToday[1], late: 0 });
-      else if (dueMs < t1) out.routines.push({ ...base, ...common, done: null, late: atrasoDe(k, due) });
+      else if (dueMs < t1) out.routines.push({ ...base, ...common, done: null, late: delayOf(k, due) });
     } else if (k.kind === "rotina") {
       // today's, plus yesterday's that were not done (they can still be marked)
       if (pausedToday) continue;
       const todays = start < t1 && end > t0;
       const ck = checks[key];
-      // A «Só uma vez» que passou do dia (umaVezPassadas): atrasada até ser feita, contada do último dia dela
-      const ficou = passadas.get(raw);
-      const late = ficou ? atrasoDe(k, ymdOf(new Date(Math.max(start, end - 1)))) : 0;
-      const yesterday = ficou === undefined ? !todays && !yesterdayAway && start >= t0 - DAY && start < t0 && !ck : late === 1;
+      // A «Só uma vez» que passou do dia (oncePast): atrasada até ser feita, contada do último dia dela
+      const stayed = past.get(raw);
+      const late = stayed ? delayOf(k, ymdOf(new Date(Math.max(start, end - 1)))) : 0;
+      const yesterday = stayed === undefined ? !todays && !yesterdayAway && start >= t0 - DAY && start < t0 && !ck : late === 1;
       // Feito em parte: the rest goes to the next day (done in part today: done today; on an earlier day: to do), for a week
       const pc = parts[key];
-      const rest = ficou === undefined && !todays && !!pc && !!ck && !!ck.part && start >= t0 - 7 * DAY && start < t0;
-      if (!todays && !yesterday && !rest && ficou === undefined) continue;
-      if (ficou && pulaFeriado(k, todayYmd)) continue;
+      const rest = stayed === undefined && !todays && !!pc && !!ck && !!ck.part && start >= t0 - 7 * DAY && start < t0;
+      if (!todays && !yesterday && !rest && stayed === undefined) continue;
+      if (stayed && skipHoliday(k, todayYmd)) continue;
       // Pular feriados: on a national holiday it is neither to do nor late the next day (done anyway: shown)
-      if (!ck && pulaFeriado(k, allDay ? raw.start : ymdOf(new Date(start)))) continue;
-      if (!ck && esperaAparelho(k, allDay ? raw.start : ymdOf(new Date(start)), ficou !== undefined)) continue;
+      if (!ck && skipHoliday(k, allDay ? raw.start : ymdOf(new Date(start)))) continue;
+      if (!ck && waitDevice(k, allDay ? raw.start : ymdOf(new Date(start)), stayed !== undefined)) continue;
       const partOld = !!ck && !!ck.part && Date.parse(ck.at) < t0;
-      out.routines.push({ ...base, kind: "rotina", ...daVez(sid, k, ck && !partOld ? ck : null), points: k.points || 0, period: k.period || "", time: allDay ? "" : hmOf(start), done: ck && !partOld ? ck : null, yesterday: yesterday || rest, ...(ficou === undefined ? {} : { late }), part: partInfo(pc), rooms: k.rooms || [], equips: k.equips || [] });
+      out.routines.push({ ...base, kind: "rotina", ...ofThisTime(sid, k, ck && !partOld ? ck : null), points: k.points || 0, period: k.period || "", time: allDay ? "" : hmOf(start), done: ck && !partOld ? ck : null, yesterday: yesterday || rest, ...(stayed === undefined ? {} : { late }), part: partInfo(pc), rooms: k.rooms || [], equips: k.equips || [] });
     } else if (k.kind === "conta") {
       const paid = checks[key] || null;
       // open ones from the last 2 months and the next 8 days; paid ones around today or paid today
       const paidToday = paid && Date.parse(paid.at) >= t0;
-      if (!(start >= (paid && !paidToday ? t0 - DAY : t0 - ATE_DIAS * DAY) && start < t0 + 9 * DAY)) continue;
+      if (!(start >= (paid && !paidToday ? t0 - DAY : t0 - UNTIL_DAYS * DAY) && start < t0 + 9 * DAY)) continue;
       out.bills.push({ ...base, kind: "conta", value: k.value, due: allDay ? raw.start : ymdOf(new Date(start)), paid, overdue: !paid && start < t0 });
     } else if (k.kind === "manutencao") {
       // One item per event: its date is the next one (repeating events: the first one not done).
@@ -758,18 +758,18 @@ export function buildIndex({ occurrences, checks = {}, parts = {}, turnos = new 
       const f = features(cal);
       // O start é o dia dela na agenda (o começo do ciclo só serve para o anel): quem abria a janela pela lista e salvava levava a data para o dia
       // da última vez
-      out.maint.push({ ...base, kind: "manutencao", who: k.who, points: k.points || 0, every: k.every, warn: k.warn, history: k.history, room: k.room || "", equip: k.equip || "", rooms: k.rooms || [], equips: k.equips || [], ...kmDe(k), ...st, start: raw.start, repeating: !!raw.rrule, canMove: !!(f & 4) || (!!(f & 1) && !!(f & 2)) });
+      out.maint.push({ ...base, kind: "manutencao", who: k.who, points: k.points || 0, every: k.every, warn: k.warn, history: k.history, room: k.room || "", equip: k.equip || "", rooms: k.rooms || [], equips: k.equips || [], ...kmOf(k), ...st, start: raw.start, repeating: !!raw.rrule, canMove: !!(f & 4) || (!!(f & 1) && !!(f & 2)) });
     }
   }
   // Modo férias: a routine paused in a calendar that alerts on the phone is two series (until the day before the vacation, with UNTIL, and from the
   // day back): one line, the next one
   const pieces = new Map();
-  for (const ser of series.values()) {
+  for (const ser of seriesList.values()) {
     const { k } = ser.next || ser.solta || ser.last;
     // one event that moves after it is done (maintenance, "volta N dias depois"): late is still registered; a bill: unpaid ones from the last 2
     // months too; And a routine of one time left to do
     const moving = k.kind === "manutencao" || (k.kind === "rotina" && k.after);
-    const o = ser.next || ser.solta || (ser.last && (moving || ser.last.ficou || (k.kind === "conta" && !checks[ser.last.base.key] && ser.last.start >= t0 - ATE_DIAS * DAY)) ? ser.last : null);
+    const o = ser.next || ser.solta || (ser.last && (moving || ser.last.ficou || (k.kind === "conta" && !checks[ser.last.base.key] && ser.last.start >= t0 - UNTIL_DAYS * DAY)) ? ser.last : null);
     if (!o) continue;
     if (o.base.rrule && ser.next) {
       const id = `${o.base.cal}|${k.kind}|${o.base.summary}`;
@@ -783,13 +783,13 @@ export function buildIndex({ occurrences, checks = {}, parts = {}, turnos = new 
     const row = {
       ...o.base,
       kind: k.kind,
-      ...daVez(`${o.base.cal}|${o.base.uid || o.base.summary || ""}`, k),
+      ...ofThisTime(`${o.base.cal}|${o.base.uid || o.base.summary || ""}`, k),
       dose: k.dose || "",
       alert: k.kind === "remedio" ? !!k.alert : null,
       ...(k.alto ? { alto: true } : {}),
       points: k.points || 0,
       every: k.every || null,
-      ...kmDe(k),
+      ...kmOf(k),
       after: k.after || null,
       period: k.period || "",
       skipHolidays: !!k.skipHolidays,
@@ -843,7 +843,7 @@ export function personCalendar(name, people, cals) {
  * share/cronologia/correria.json, e o CorrerIA abre `<tela>/?novo=<tipo>&janela=1` (ou `/app/<slug>/novo/<tipo>`). A Tarefa só com uma lista do Home
  * Assistant que aceita tarefas novas (como no Tipo).
  */
-export const NOVOS = [
+export const NEW_ONES = [
   { tipo: "evento", nome: "Compromisso", ic: "calendar-plus" },
   { tipo: "tarefa", nome: "Tarefa", ic: "list-checks" },
   { tipo: "remedio", nome: "Remédio", ic: "pill" },
@@ -857,8 +857,8 @@ export const NOVOS = [
 ];
 
 /** O `novos` de agora: todos, menos a Tarefa sem uma lista que aceite (tarefas: o `todos.lists` do índice da Agora) e o
- *  Demérito sem o placar ligado (recompensas: o `placarInfo().ativo`). */
-export function novosDaqui(tarefas, { recompensas = false } = {}) {
-  const lista = (tarefas || []).some((l) => l && !l.unavailable && (Number(l.features) & 1) === 1);
-  return NOVOS.filter((n) => (n.tipo !== "tarefa" || lista) && (n.tipo !== "demerito" || recompensas)).map((n) => ({ ...n }));
+ *  Demérito sem o placar ligado (recompensas: o `scoreboardInfo().ativo`). */
+export function newFromHere(tasks, { recompensas: rewards = false } = {}) {
+  const itemList = (tasks || []).some((l) => l && !l.unavailable && (Number(l.features) & 1) === 1);
+  return NEW_ONES.filter((n) => (n.tipo !== "tarefa" || itemList) && (n.tipo !== "demerito" || rewards)).map((n) => ({ ...n }));
 }

@@ -17,8 +17,8 @@ describe("1.194.0: o histórico dos gráficos", () => {
     c = await stack.client();
     // ontem: o Regar as plantas feito (antes de o servidor fechar os dias)
     const evs = await (await fetch(`${stack.ha}/api/calendars/calendar.casa?start=${day(-1)}T00:00:00-03:00&end=${day(0)}T00:00:00-03:00`, { headers: { authorization: "Bearer dev" } })).json();
-    const regar = evs.find((e) => e.summary === "Regar as plantas");
-    await c.call("cronologia/check/set", { key: `calendar.casa|${regar.uid}|${regar.recurrence_id || pick(regar.start)}`, done: true, kind: "rotina" });
+    const waterPlants = evs.find((e) => e.summary === "Regar as plantas");
+    await c.call("cronologia/check/set", { key: `calendar.casa|${waterPlants.uid}|${waterPlants.recurrence_id || pick(waterPlants.start)}`, done: true, kind: "rotina" });
   });
   after(async () => {
     if (stack) await stack.stop();
@@ -30,9 +30,9 @@ describe("1.194.0: o histórico dos gráficos", () => {
     assert.equal(h.fechado, day(-1));
     assert.equal(h.desde, day(-90));
     assert.equal(Object.keys(h.dias).length, 90);
-    const ontem = h.dias[day(-1)]["calendar.casa"];
-    assert.ok(ontem.e >= 2 && ontem.f === 1, JSON.stringify(ontem));
-    assert.deepEqual(Object.values(ontem.pes), [{ r: 1, m: 0 }]);
+    const yesterday = h.dias[day(-1)]["calendar.casa"];
+    assert.ok(yesterday.e >= 2 && yesterday.f === 1, JSON.stringify(yesterday));
+    assert.deepEqual(Object.values(yesterday.pes), [{ r: 1, m: 0 }]);
     assert.ok(Object.values(h.dias).some((d) => d["calendar.remedios"] && d["calendar.remedios"].d.p > 0), "as doses sem marcação: esquecidas");
     assert.ok(Object.keys(h.meses).includes(day(-1).slice(0, 7)));
     // o servidor grava o arquivo e só depois escreve a linha, que chega pela saída dele um instante mais tarde: espera
@@ -64,9 +64,9 @@ describe("1.194.0: o histórico dos gráficos", () => {
     await c.call("cronologia/prefs/set_app", { prefs: { correria_on: true } });
     const f = path.join(stack.dirs.share, "cronologia", "correria.json");
     await waitFor(() => fs.existsSync(f) && JSON.parse(fs.readFileSync(f, "utf8")).chave, { what: "correria.json" });
-    const { chave } = JSON.parse(fs.readFileSync(f, "utf8"));
-    const tool = async (argumentos) => {
-      const res = await fetch(`${stack.url}/api/integracao/ferramentas`, { method: "POST", headers: { authorization: `Bearer ${chave}`, "x-app": "CorrerIA", "content-type": "application/json" }, body: JSON.stringify({ nome: "indicadores", argumentos }) });
+    const { chave: key } = JSON.parse(fs.readFileSync(f, "utf8"));
+    const tool = async (arguments_) => {
+      const res = await fetch(`${stack.url}/api/integracao/ferramentas`, { method: "POST", headers: { authorization: `Bearer ${key}`, "x-app": "CorrerIA", "content-type": "application/json" }, body: JSON.stringify({ nome: "indicadores", argumentos: arguments_ }) });
       return JSON.parse((await res.json()).texto);
     };
     const r = await tool({});
@@ -95,10 +95,10 @@ describe("1.194.0: o histórico dos gráficos", () => {
 
   // Rotinas atrasadas por cômodo, do índice de agora, no relatório e no PDF; sem cômodo em nenhuma rotina, o gráfico não aparece
   it("as Rotinas atrasadas por cômodo, no lugar do Por tipo e do Por cômodo", async () => {
-    const antes = await (await fetch(`${stack.url}/api/relatorio?periodo=30d`)).json();
-    assert.equal(antes.atrasadas, null, "nenhuma rotina com cômodo");
-    assert.equal(antes.porTipo, undefined);
-    assert.equal(antes.porComodo, undefined);
+    const before = await (await fetch(`${stack.url}/api/relatorio?periodo=30d`)).json();
+    assert.equal(before.atrasadas, null, "nenhuma rotina com cômodo");
+    assert.equal(before.porTipo, undefined);
+    assert.equal(before.porComodo, undefined);
     await c.call("calendar/event/create", { entity_id: "calendar.casa", event: { summary: "Lavar a caixa d'água", start: day(-3), end: day(-2), description: "#manutenção\nA cada: 6 meses\nCômodo: Lavanderia" } });
     let r;
     await waitFor(async () => {
@@ -120,19 +120,19 @@ describe("1.221.0: o que foi feito depois do dia, e o calendário que não respo
   let stack;
   let c;
   const pick = (v) => (v && typeof v === "object" ? v.dateTime || v.date : v);
-  const relatorio = async (qs = "periodo=30d") => (await fetch(`${stack.url}/api/relatorio?${qs}`)).json();
+  const report = async (qs = "periodo=30d") => (await fetch(`${stack.url}/api/relatorio?${qs}`)).json();
 
   before(async () => {
     stack = await startStack({ env: { CRONOLOGIA_HISTORICO_MS: "6000" } });
     c = await stack.client();
     // o histórico de antes: fechado até anteontem, com o Regar as plantas de quatro dias atrás por fazer
-    const dia = day(-4);
+    const dayDate = day(-4);
     const cal = () => ({ e: 2, f: 0, pes: {}, d: { t: 0, a: 0, p: 0, min: 0 } });
-    stack.guarda("historico", { versao: 1, desde: day(-30), fechado: day(-2), dias: { [dia]: { "calendar.casa": cal() } }, meses: { [dia.slice(0, 7)]: { "calendar.casa": cal() } } });
+    stack.guarda("historico", { versao: 1, desde: day(-30), fechado: day(-2), dias: { [dayDate]: { "calendar.casa": cal() } }, meses: { [dayDate.slice(0, 7)]: { "calendar.casa": cal() } } });
     // marcado só hoje
-    const evs = await (await fetch(`${stack.ha}/api/calendars/calendar.casa?start=${dia}T00:00:00-03:00&end=${day(-3)}T00:00:00-03:00`, { headers: { authorization: "Bearer dev" } })).json();
-    const regar = evs.find((e) => e.summary === "Regar as plantas");
-    await c.call("cronologia/check/set", { key: `calendar.casa|${regar.uid}|${regar.recurrence_id || pick(regar.start)}`, done: true, kind: "rotina", who: "Beto" });
+    const evs = await (await fetch(`${stack.ha}/api/calendars/calendar.casa?start=${dayDate}T00:00:00-03:00&end=${day(-3)}T00:00:00-03:00`, { headers: { authorization: "Bearer dev" } })).json();
+    const waterPlants = evs.find((e) => e.summary === "Regar as plantas");
+    await c.call("cronologia/check/set", { key: `calendar.casa|${waterPlants.uid}|${waterPlants.recurrence_id || pick(waterPlants.start)}`, done: true, kind: "rotina", who: "Beto" });
   });
   after(async () => {
     if (stack) await stack.stop();
@@ -148,16 +148,16 @@ describe("1.221.0: o que foi feito depois do dia, e o calendário que não respo
   });
 
   it("a manutenção feita conta no Relatório, com quem fez, e o Desfazer tira", async () => {
-    const antes = await relatorio();
+    const before = await report();
     const evs = await stack.events("calendar.casa");
     const m = evs.find((e) => /#manutenção/.test(e.description || "") && !e.rrule);
     await c.call("cronologia/maint/done", { entity_id: "calendar.casa", uid: m.uid, who: "Beto" });
-    const depois = await relatorio();
-    assert.equal(depois.resumo.rotinasFeitas, antes.resumo.rotinasFeitas + 1);
-    assert.deepEqual(depois.rotinas.filter((x) => x.nome === m.summary).map((x) => [x.tipo, x.feitas, x.previstas]), [["manutencao", 1, 1]]);
+    const after = await report();
+    assert.equal(after.resumo.rotinasFeitas, before.resumo.rotinasFeitas + 1);
+    assert.deepEqual(after.rotinas.filter((x) => x.nome === m.summary).map((x) => [x.tipo, x.feitas, x.previstas]), [["manutencao", 1, 1]]);
     await c.call("cronologia/maint/undo", { entity_id: "calendar.casa", uid: m.uid });
     // (o relatório lê o «Feito em» no índice, que é refeito logo depois do Desfazer: com o computador cheio, ainda era o de antes)
-    await waitFor(async () => (await relatorio()).resumo.rotinasFeitas === antes.resumo.rotinasFeitas, { what: "a manutenção de volta a não feita" });
+    await waitFor(async () => (await report()).resumo.rotinasFeitas === before.resumo.rotinasFeitas, { what: "a manutenção de volta a não feita" });
   });
 
   it("um calendário que não responde: a nota no relatório e no PDF; sem nenhum, o erro, e não um relatório vazio", async () => {
@@ -177,9 +177,9 @@ describe("1.221.0: o que foi feito depois do dia, e o calendário que não respo
   });
 
   it("o relatório na ordem da semana escolhida e com a cor de cada pessoa", async () => {
-    assert.equal((await relatorio()).periodo.semana, 1);
+    assert.equal((await report()).periodo.semana, 1);
     await c.call("cronologia/prefs/set_app", { prefs: { week_start: 0 } });
-    const r = await relatorio();
+    const r = await report();
     assert.equal(r.periodo.semana, 0);
     assert.ok(r.quemFaz.pessoas.every((p) => /^[a-z]+$/.test(p.cor)), JSON.stringify(r.quemFaz.pessoas));
   });

@@ -8,15 +8,15 @@ const icon = (name) =>
   html`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
 
 /** botoes: [[ícone, nome, o que faz, classe do botão]]; o primeiro é o passo certo. */
-export const comeco = (texto, botoes = []) => html`<div class="panel comeco"><div>
+export const beginning = (text, buttons = []) => html`<div class="panel comeco"><div>
   <div class="mais-head"><span class="mais-ic" aria-hidden="true">${icon("flag")}</span><h2>Vamos começar</h2></div>
-  <p class="panel-lead">${texto}</p>
-  ${botoes.length
-    ? html`<div class="comeco-acts">${botoes.map(([ic, nome, run, classe = "outline"]) => html`<button type="button" class="btn ${classe}" @click=${run}>${icon(ic)}${nome}</button>`)}</div>`
+  <p class="panel-lead">${text}</p>
+  ${buttons.length
+    ? html`<div class="comeco-acts">${buttons.map(([ic, name, run, className = "outline"]) => html`<button type="button" class="btn ${className}" @click=${run}>${icon(ic)}${name}</button>`)}</div>`
     : nothing}
 </div></div>`;
 
-export const comecoStyles = `
+export const beginningStyles = `
   .comeco .panel-lead { margin: 0 0 16px; }
   .comeco-acts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding-bottom: 16px; }
   .comeco-acts > .btn { width: 100%; min-width: 0; margin: 0; }

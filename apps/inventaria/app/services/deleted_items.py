@@ -13,104 +13,104 @@ import secrets
 import threading
 import time
 
-GUARDA = 30 * 86400
+STORES = 30 * 86400
 MAX = 300
-TIPOS = ("item", "vendido", "comodo")
+KINDS = ("item", "vendido", "comodo")
 log = logging.getLogger("inventaria")
 
 
 def _serve(x) -> bool:
     return (isinstance(x, dict) and isinstance(x.get("id"), str) and isinstance(x.get("em"), (int, float)) and not isinstance(x["em"], bool)
-            and x.get("tipo") in TIPOS and isinstance(x.get("dado"), dict) and bool(x["dado"].get("id")) and bool(x["dado"].get("name")))
+            and x.get("tipo") in KINDS and isinstance(x.get("dado"), dict) and bool(x["dado"].get("id")) and bool(x["dado"].get("name")))
 
 
-class Apagados:
+class Deleted:
     """ler(caminho, padrão) e gravar(caminho, valor): o read_json e o write_json_atomic do files.py."""
 
-    def __init__(self, arq, ler, gravar):
-        self.arq, self.ler, self.gravar = arq, ler, gravar
+    def __init__(self, file, read, write):
+        self.file, self.read, self.write = file, read, write
         self.lock = threading.RLock()
-        self.itens: list[dict] = []  # o mais novo primeiro
+        self.items: list[dict] = []  # o mais novo primeiro
 
-    def abrir(self) -> None:
+    def open_(self) -> None:
         with self.lock:
             try:
-                lido = self.ler(self.arq, {})
+                read_data = self.read(self.file, {})
             except (ValueError, OSError) as e:
-                log.warning("Apagados: não consegui ler o %s: %s. A lista recomeça.", self.arq, e)
-                lido = {}
-            lista = lido.get("itens") if isinstance(lido, dict) else None
-            agora = time.time()  # o relógio que andou para trás não guarda ninguém para sempre
-            self.itens = [dict(x, em=min(x["em"], agora)) for x in (lista if isinstance(lista, list) else []) if _serve(x)]
+                log.warning("Apagados: não consegui ler o %s: %s. A lista recomeça.", self.file, e)
+                read_data = {}
+            item_list = read_data.get("itens") if isinstance(read_data, dict) else None
+            now = time.time()  # o relógio que andou para trás não guarda ninguém para sempre
+            self.items = [dict(x, em=min(x["em"], now)) for x in (item_list if isinstance(item_list, list) else []) if _serve(x)]
 
-    def _grava(self) -> None:
+    def _writes(self) -> None:
         try:
-            self.gravar(self.arq, {"versao": 1, "itens": self.itens})
+            self.write(self.file, {"versao": 1, "itens": self.items})
         except (OSError, ValueError) as e:
-            log.warning("Apagados: não consegui gravar o %s: %s", self.arq, e)
+            log.warning("Apagados: não consegui gravar o %s: %s", self.file, e)
 
-    def _ficam(self, ficam) -> None:
-        if len(ficam) != len(self.itens):
-            self.itens = ficam
-            self._grava()
+    def _stay(self, they_stay) -> None:
+        if len(they_stay) != len(self.items):
+            self.items = they_stay
+            self._writes()
 
     # ------------------------------------------------------------ entra e sai
-    def apagou(self, tipo: str, dados: list[dict], onde, junto: bool = False) -> None:
+    def did_delete(self, kind: str, data: list[dict], where, together: bool = False) -> None:
         """Os que saíram agora; onde(dado): o cômodo dele (ou None)."""
-        if not dados:
+        if not data:
             return
-        em, novos = int(time.time()), []
-        for d in dados:
-            room = onde(d) or {}
-            novos.append({"id": secrets.token_hex(6), "em": em, "tipo": tipo, "comodo": room.get("name") or "",
-                          **({"area": room["kind"]} if room.get("kind") else {}), **({"junto": True} if junto else {}), "dado": copy.deepcopy(d)})
+        at, new_ones = int(time.time()), []
+        for d in data:
+            room = where(d) or {}
+            new_ones.append({"id": secrets.token_hex(6), "em": at, "tipo": kind, "comodo": room.get("name") or "",
+                          **({"area": room["kind"]} if room.get("kind") else {}), **({"junto": True} if together else {}), "dado": copy.deepcopy(d)})
         with self.lock:
-            self.itens = (novos + self.itens)[:MAX]
-            self._grava()
+            self.items = (new_ones + self.items)[:MAX]
+            self._writes()
 
-    def voltou(self, dados) -> None:
+    def came_back(self, data) -> None:
         """Os que estão de novo no inventário (Desfazer, restaurar, importar) saem daqui: o mesmo id, nascido na mesma hora."""
-        chaves = {(d.get("id"), d.get("createdAt")) for d in dados}
+        keys = {(d.get("id"), d.get("createdAt")) for d in data}
         with self.lock:
-            self._ficam([x for x in self.itens if (x["dado"].get("id"), x["dado"].get("createdAt")) not in chaves])
+            self._stay([x for x in self.items if (x["dado"].get("id"), x["dado"].get("createdAt")) not in keys])
 
-    def tira(self, aid: str) -> None:
+    def strip(self, aid: str) -> None:
         with self.lock:
-            self._ficam([x for x in self.itens if x["id"] != aid])
+            self._stay([x for x in self.items if x["id"] != aid])
 
-    def limpa(self, agora: float | None = None) -> None:
+    def clean(self, now: float | None = None) -> None:
         """Os que fizeram 30 dias saem do arquivo."""
         with self.lock:
-            self._ficam(self.fora(agora))
+            self._stay(self.outside(now))
 
-    def zerar(self) -> None:
+    def reset(self) -> None:
         """Começar do zero."""
         with self.lock:
-            self._ficam([])
+            self._stay([])
 
     # ------------------------------------------------------------ consultas
-    def fora(self, agora: float | None = None) -> list[dict]:
+    def outside(self, now: float | None = None) -> list[dict]:
         """Os dos últimos 30 dias."""
-        limite = (time.time() if agora is None else agora) - GUARDA
+        limit = (time.time() if now is None else now) - STORES
         with self.lock:
-            return [x for x in self.itens if x["em"] > limite]
+            return [x for x in self.items if x["em"] > limit]
 
-    def pega(self, aid) -> dict | None:
-        return next((x for x in self.fora() if x["id"] == aid), None)
+    def grab(self, aid) -> dict | None:
+        return next((x for x in self.outside() if x["id"] == aid), None)
 
-    def tem(self, iid) -> bool:
+    def has(self, iid) -> bool:
         """Um item com esse id está aqui: o que o app guarda pelo id (os recursos, o parecer, o preço) espera com ele."""
-        return any(x["tipo"] == "item" and x["dado"]["id"] == iid for x in self.fora())
+        return any(x["tipo"] == "item" and x["dado"]["id"] == iid for x in self.outside())
 
-    def anexos(self, agora: float | None = None) -> set:
+    def attachments(self, now: float | None = None) -> set:
         """Os arquivos dos anexos de quem está aqui."""
-        return {a["file"] for x in self.fora(agora) for a in x["dado"].get("anexos") or [] if isinstance(a, dict) and isinstance(a.get("file"), str)}
+        return {a["file"] for x in self.outside(now) for a in x["dado"].get("anexos") or [] if isinstance(a, dict) and isinstance(a.get("file"), str)}
 
-    def fotos(self, padrao) -> dict:
-        """{foto: quando saiu}, também dos que já fizeram 30 dias; padrao: o da foto num .json (FOTO_NO_JSON)."""
+    def photos(self, default_value) -> dict:
+        """{foto: quando saiu}, também dos que já fizeram 30 dias; padrao: o da foto num .json (PHOTO_IN_JSON)."""
         out: dict = {}
         with self.lock:
-            for x in self.itens:
-                for f in padrao.findall(json.dumps(x["dado"], ensure_ascii=False)):
+            for x in self.items:
+                for f in default_value.findall(json.dumps(x["dado"], ensure_ascii=False)):
                     out[f] = max(out.get(f, 0), int(x["em"]))
         return out

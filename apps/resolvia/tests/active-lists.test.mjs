@@ -11,8 +11,8 @@ const css = readFileSync(new URL("../frontend/src/styles/styles.js", import.meta
 const applyFolds = FoldsMixin(class {}).prototype._applyFolds;
 
 /** Um cartão de mentira, com o id, o título e as classes. */
-function cartao(id, { inicio = false, buscando = false, sobre = false } = {}) {
-  const cls = new Set(buscando ? ["buscando"] : []);
+function card(id, { inicio: start = false, buscando: searching = false, sobre: about = false } = {}) {
+  const cls = new Set(searching ? ["buscando"] : []);
   const attrs = {};
   const head = { setAttribute: (k, v) => (attrs[k] = v), attrs };
   const card = {
@@ -20,44 +20,44 @@ function cartao(id, { inicio = false, buscando = false, sobre = false } = {}) {
     dataset: {},
     head,
     classList: { add: (c) => cls.add(c), toggle: (c, on) => (on ? cls.add(c) : cls.delete(c)), contains: (c) => cls.has(c), cls },
-    hasAttribute: (n) => n === "data-inicio-fechado" && inicio,
+    hasAttribute: (n) => n === "data-inicio-fechado" && start,
     querySelector: () => null,
-    closest: (s) => (sobre && s === ".about" ? {} : null),
+    closest: (s) => (about && s === ".about" ? {} : null),
   };
   head.parentElement = card;
   return card;
 }
-const rodar = (cards, fechadas) => applyFolds.call({ renderRoot: { querySelectorAll: () => cards.map((c) => c.head) }, _closedCards: () => new Set(fechadas) });
+const run = (cards, closedList) => applyFolds.call({ renderRoot: { querySelectorAll: () => cards.map((c) => c.head) }, _closedCards: () => new Set(closedList) });
 
 describe("2.153.0: Mais › Listas, os cartões Ativas e Inativas", () => {
   it("o Inativas começa fechado; guardado, abre; procurando, fica aberto; o Ativas, como os outros cartões", () => {
-    const at = cartao("listas-ativas");
-    const ina = cartao("listas-inativas", { inicio: true });
-    rodar([at, ina], []);
+    const at = card("listas-ativas");
+    const ina = card("listas-inativas", { inicio: true });
+    run([at, ina], []);
     assert.deepEqual([at.classList.contains("fechada"), ina.classList.contains("fechada")], [false, true]);
     assert.equal(ina.head.attrs["aria-expanded"], "false");
-    rodar([at, ina], ["listas-ativas", "listas-inativas"]);
+    run([at, ina], ["listas-ativas", "listas-inativas"]);
     assert.deepEqual([at.classList.contains("fechada"), ina.classList.contains("fechada")], [true, false], "a chave guardada troca o de início");
-    const achou = cartao("listas-inativas", { inicio: true, buscando: true });
-    rodar([achou], []);
-    assert.equal(achou.classList.contains("fechada"), false, "procurando: aberto, para ver o que casou");
-    rodar([cartao("")], []);
+    const didFind = card("listas-inativas", { inicio: true, buscando: true });
+    run([didFind], []);
+    assert.equal(didFind.classList.contains("fechada"), false, "procurando: aberto, para ver o que casou");
+    run([card("")], []);
   });
 
   it("2.177.1: os cartões do Sobre dobram como os outros, e o fechado guardado vale", () => {
-    const sobre = cartao("Por que CorrerIA?", { sobre: true });
-    const outro = cartao("falar");
-    rodar([sobre, outro], ["Por que CorrerIA?"]);
-    assert.deepEqual([sobre.classList.contains("dobra"), sobre.classList.contains("fechada"), sobre.head.attrs["aria-expanded"]], [true, true, "false"]);
-    assert.deepEqual([outro.classList.contains("dobra"), outro.head.attrs["aria-expanded"]], [true, "true"]);
+    const about = card("Por que CorrerIA?", { sobre: true });
+    const other = card("falar");
+    run([about, other], ["Por que CorrerIA?"]);
+    assert.deepEqual([about.classList.contains("dobra"), about.classList.contains("fechada"), about.head.attrs["aria-expanded"]], [true, true, "false"]);
+    assert.deepEqual([other.classList.contains("dobra"), other.head.attrs["aria-expanded"]], [true, "true"]);
   });
 
   it("dois cartões com o título e quantas; o Inativas só com alguma desligada; o Abrir tudo ao lado do Procurar", () => {
     const fn = src.slice(src.indexOf("  _renderListsTab() {"), src.indexOf("  _renderRulesPanels() {"));
-    assert.match(fn, /<section class="panel lists-panel" id="listas-ativas" data-resultados>\s*\$\{cab\("list-checks", "Ativas", on\.length\)\}/);
-    assert.match(fn, /off\.length\s*\? html`<section class="panel lists-panel inativas \$\{buscando \? "buscando" : ""\}" id="listas-inativas" data-inicio-fechado data-resultados>\$\{cab\("eye-off", "Inativas", off\.length\)\}/);
-    assert.match(fn, /this\._dobrarTudo\("\.lists-panel > \.mais-head", this\._L\.length < 2\)/);
-    assert.match(fn, /this\._buscaCampo\("listas", "Procurar lista", !on\.length && !off\.length, dobrar\)/);
+    assert.match(fn, /<section class="panel lists-panel" id="listas-ativas" data-resultados>\s*\$\{hdr\("list-checks", "Ativas", on\.length\)\}/);
+    assert.match(fn, /off\.length\s*\? html`<section class="panel lists-panel inativas \$\{searching \? "buscando" : ""\}" id="listas-inativas" data-inicio-fechado data-resultados>\$\{hdr\("eye-off", "Inativas", off\.length\)\}/);
+    assert.match(fn, /this\._foldAll\("\.lists-panel > \.mais-head", this\._L\.length < 2\)/);
+    assert.match(fn, /this\._searchField\("listas", "Procurar lista", !on\.length && !off\.length, fold\)/);
     assert.doesNotMatch(src, /offFold|_renderFold|inact-head/, "saiu a linha Inativas (n)");
   });
 });

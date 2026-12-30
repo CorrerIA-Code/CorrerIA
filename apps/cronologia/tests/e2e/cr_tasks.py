@@ -1,7 +1,7 @@
 import contextlib
 import os as _os
 from pathlib import Path
-from database_lib import guardado
+from database_lib import kept
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -28,16 +28,16 @@ def start(old=False):
     os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share")
     env = dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media")
     if old: env["FAKE_HA_OLD"] = "1"
-    with open(f"{data}/fake.log", "w") as saida:
-        procs.append(subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=saida, stderr=subprocess.STDOUT))
+    with open(f"{data}/fake.log", "w") as exit_:
+        procs.append(subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=exit_, stderr=subprocess.STDOUT))
     time.sleep(0.6)
     aenv = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-    with open(f"{data}/app.log", "w") as saida:
-        procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT))
+    with open(f"{data}/app.log", "w") as exit_:
+        procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=exit_, stderr=subprocess.STDOUT))
     time.sleep(1.0)
     return data
 def fake_log(data): return Path(f"{data}/fake.log").read_text()
-def stored(data): return guardado(data)
+def stored(data): return kept(data)
 def state(entity):
     req = urllib.request.Request(f"http://127.0.0.1:8123/api/states/{entity}", headers={"authorization": "Bearer dev"})
     return json.loads(urllib.request.urlopen(req).read())
@@ -125,8 +125,8 @@ async def main():
         await a.locator(".sheet .btn.primary", has_text="Adicionar").click()
         tomorrow = (datetime.date.today() + datetime.timedelta(days=1)).isoformat()
         await wait_for(lambda: f'"item":"Comprar ração","due_datetime":"{tomorrow} 10:30:00","description":"A do pacote grande"' in fake_log(data), "task created with todo.add_item (due_datetime, description)")
-        async def racao(): return "amanhã às 10:30 · Casa" in await bb.locator(".panel.todos").inner_text()
-        await wait_for(racao, "new task on the card of the other screen")
+        async def pet_food(): return "amanhã às 10:30 · Casa" in await bb.locator(".panel.todos").inner_text()
+        await wait_for(pet_food, "new task on the card of the other screen")
         await a.locator(".tab.fab").click(); await A.wait_for_timeout(300)
         await a.locator(".sheet .model", has_text="Tarefa").click(); await A.wait_for_timeout(300)
         check(await a.locator(".sheet .pick.list.on", has_text="Casa").count() == 1, "remembers the last list")

@@ -74,7 +74,8 @@ class TheText(unittest.TestCase):
         self.assertEqual(page(product(stock="OutOfStock"))[2:], ("R$ 199,90", False))
         self.assertEqual(page(product("", "", lowPrice=99))[2:], ("R$ 99,00", None))
         self.assertEqual(page(product("", priceSpecification=[{"price": 10, "priceCurrency": "BRL"}])).price, "R$ 10,00")
-        self.assertEqual(page(product() + product().replace("Cafeteira", "Panela"))[2:], ("", None), "dois produtos: não se sabe qual")
+        self.assertEqual(page(product() + product("5.00").replace("Cafeteira", "Panela"))[2:], ("", None), "dois produtos: não se sabe qual")
+        self.assertEqual(page(product() + product().replace("Cafeteira", "Panela"))[2:], ("R$ 199,90", True), "o mesmo preço nos dois: tanto faz qual")
         self.assertEqual(page('<meta property="product:price:amount" content="49.90"><meta property="product:price:currency" content="USD">').price, "US$ 49,90")
         self.assertEqual(page('<b itemprop="price" content="7">sete</b>').price, "R$ 7,00")
         self.assertEqual(page('<meta name="price" content="combinar"><script type="application/ld+json">{quebrado</script>')[2:], ("", None))
@@ -82,7 +83,7 @@ class TheText(unittest.TestCase):
     def test_the_product_of_the_page(self):
         two = '<script type="application/ld+json">[{"@type":"Product","name":"Panela 20 cm","offers":{"price":"5.00"}},{"@type":"Product","name":"Cafeteira Aurora","offers":{"price":"199.90"}}]</script>'
         self.assertEqual(page(two).price, "", "dois produtos, e a página não diz de qual fala")
-        self.assertEqual(page("<title>Cafeteira Aurora | Loja Lume</title>" + two).price, "R$ 199,90")
+        self.assertEqual(P.parse("<title>Cafeteira Aurora | Loja Lume</title>" + two).price, "R$ 199,90")
         self.assertEqual(page('<div itemscope itemtype="https://schema.org/Product"><b itemprop="name">Cafeteira</b><i itemprop="offers" itemscope itemtype="https://schema.org/Offer"><u itemprop="price">1.299,90</u><link itemprop="availability" href="https://schema.org/SoldOut"></i></div>')[2:],
                          ("R$ 1.299,90", False))
 

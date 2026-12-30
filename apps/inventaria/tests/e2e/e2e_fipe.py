@@ -7,7 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from e2e_lib import OVERFLOW, main
 
-TABELA = [{"valor": "R$ 60.000,00", "marca": "Marca Exemplo", "modelo": "Carro Exemplo 1.0", "anoModelo": 2020, "combustivel": "Gasolina", "mesReferencia": "novembro de 2026"}]
+TABLE = [{"valor": "R$ 60.000,00", "marca": "Marca Exemplo", "modelo": "Carro Exemplo 1.0", "anoModelo": 2020, "combustivel": "Gasolina", "mesReferencia": "novembro de 2026"}]
 
 
 class Api(BaseHTTPRequestHandler):
@@ -16,11 +16,11 @@ class Api(BaseHTTPRequestHandler):
 
     def do_GET(self):
         ok = self.path.endswith("/001234-5")
-        dado = json.dumps(TABELA if ok else {"message": "x"}).encode()
+        datum = json.dumps(TABLE if ok else {"message": "x"}).encode()
         self.send_response(200 if ok else 404)
-        self.send_header("Content-Length", str(len(dado)))
+        self.send_header("Content-Length", str(len(datum)))
         self.end_headers()
-        self.wfile.write(dado)
+        self.wfile.write(datum)
 
 
 def txt(s):
@@ -31,14 +31,14 @@ async def body(r, p):
     srv = ThreadingHTTPServer(("127.0.0.1", 0), Api)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     r.start(search=False, env={"INV_FIPE": f"http://127.0.0.1:{srv.server_address[1]}"})
-    bens = r.api("POST", "/api/rooms", {"kind": "bens"})["room"]
-    carro = r.api("POST", "/api/items", {"room": bens["id"], "name": "Carro Exemplo", "cat": "veiculos", "value": 50000})["item"]
-    casa = r.api("POST", "/api/items", {"room": bens["id"], "name": "Casa Exemplo", "cat": "imoveis", "value": 300000})["item"]
+    assets = r.api("POST", "/api/rooms", {"kind": "bens"})["room"]
+    car = r.api("POST", "/api/items", {"room": assets["id"], "name": "Carro Exemplo", "cat": "veiculos", "value": 50000})["item"]
+    home = r.api("POST", "/api/items", {"room": assets["id"], "name": "Casa Exemplo", "cat": "imoveis", "value": 300000})["item"]
     b = await r.browser(p)
-    for aparelho, tema in (("cel", "dark"), ("estreito", "light")):
-        ctx, pg = await r.page(b, aparelho, tema, accent="azul")
-        if aparelho == "cel":
-            await r.open(pg, f"#/i/{casa['id']}", "dialog.sheet h1")
+    for device, theme_name in (("cel", "dark"), ("estreito", "light")):
+        ctx, pg = await r.page(b, device, theme_name, accent="azul")
+        if device == "cel":
+            await r.open(pg, f"#/i/{home['id']}", "dialog.sheet h1")
             await pg.click('dialog.sheet [data-act="item-edit"]')
             await pg.wait_for_selector('[data-ed="save"]')
             r.check(await pg.locator("#f-fipe-f").is_hidden(), "num imóvel, o campo Tabela FIPE não aparece")
@@ -47,7 +47,7 @@ async def body(r, p):
             await pg.click('[data-ed="tipo"][data-v="imoveis"]')
             await pg.go_back()
             await pg.wait_for_timeout(300)
-            await r.open(pg, f"#/i/{carro['id']}", "dialog.sheet h1")
+            await r.open(pg, f"#/i/{car['id']}", "dialog.sheet h1")
             r.check(await pg.locator('[data-slot="fipe"]').count() == 0, "sem o código, a ficha não fala da FIPE")
             await pg.click('dialog.sheet [data-act="item-edit"]')
             await pg.wait_for_selector("#f-fipe-f")
@@ -63,27 +63,27 @@ async def body(r, p):
             await r.shot(pg, "fipe-editor")
             await pg.click('[data-ed="save"]')
             await pg.wait_for_selector("dialog.modal", state="detached", timeout=8000)
-            it = next(i for i in r.data()["items"] if i["id"] == carro["id"])
+            it = next(i for i in r.data()["items"] if i["id"] == car["id"])
             r.eq((it.get("fipe"), it.get("fipeYear"), it["value"]), ("001234-5", 2020, 50000), "o código e o ano gravados; o valor do bem igual")
         else:
-            await r.open(pg, f"#/i/{carro['id']}", "dialog.sheet h1")
+            await r.open(pg, f"#/i/{car['id']}", "dialog.sheet h1")
         await pg.wait_for_selector('[data-slot="fipe-valor"]', timeout=8000)
-        r.eq(txt(await pg.text_content('[data-slot="fipe-valor"]')), "R$ 60.000", f"{aparelho}: o valor do mês na ficha")
-        r.check("novembro de 2026" in txt(await pg.text_content('[data-slot="fipe"]')), f"{aparelho}: de quando é a tabela")
+        r.eq(txt(await pg.text_content('[data-slot="fipe-valor"]')), "R$ 60.000", f"{device}: o valor do mês na ficha")
+        r.check("novembro de 2026" in txt(await pg.text_content('[data-slot="fipe"]')), f"{device}: de quando é a tabela")
         bt = pg.locator('[data-act="fipe-usar"]')
-        r.check(await bt.count() == 1 and await bt.locator("svg").count() == 1, f"{aparelho}: o Usar este valor, com ícone")
-        r.eq(round((await bt.bounding_box())["height"]), 50, f"{aparelho}: o botão com 50 px")
-        r.check(await pg.evaluate(OVERFLOW), f"{aparelho}: a ficha sem rolagem para o lado")
-        await r.shot(pg, f"fipe-ficha-{aparelho}")
-        if aparelho == "cel":
+        r.check(await bt.count() == 1 and await bt.locator("svg").count() == 1, f"{device}: o Usar este valor, com ícone")
+        r.eq(round((await bt.bounding_box())["height"]), 50, f"{device}: o botão com 50 px")
+        r.check(await pg.evaluate(OVERFLOW), f"{device}: a ficha sem rolagem para o lado")
+        await r.shot(pg, f"fipe-ficha-{device}")
+        if device == "cel":
             await bt.click()
             await pg.wait_for_function("() => document.body.innerText.includes('Desfazer')")
-            r.eq(next(i for i in r.data()["items"] if i["id"] == carro["id"])["value"], 60000, "o Usar este valor grava o valor da tabela")
+            r.eq(next(i for i in r.data()["items"] if i["id"] == car["id"])["value"], 60000, "o Usar este valor grava o valor da tabela")
             await pg.wait_for_function("() => !document.querySelector('[data-act=\"fipe-usar\"]')")
             r.check(True, "com o valor igual, o botão some")
             await pg.click("#toasts .toast button")
             await pg.wait_for_timeout(600)
-            r.eq(next(i for i in r.data()["items"] if i["id"] == carro["id"])["value"], 50000, "o Desfazer volta o valor de antes")
+            r.eq(next(i for i in r.data()["items"] if i["id"] == car["id"])["value"], 50000, "o Desfazer volta o valor de antes")
         await ctx.close()
     await b.close()
     srv.shutdown()

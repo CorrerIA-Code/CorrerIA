@@ -20,42 +20,42 @@ Explicação: {about}"""
 
 
 def is_on():
-    c = config.ler_config()
+    c = config.load_config()
     q = c["quadro"]
     return c["quadros_on"] and q["ligado"] and any(l.get("pronta") == "nasa" and l["ligada"] for l in q["listas"])
 
 
 def _ask(c, text):
     """O texto da IA que conversa, ou "" quando ela não respondeu."""
-    who, start = answer.quem_responde(c), time.time()
+    who, start = answer.who_answers(c), time.time()
     if who != "ha":
         model = c[f"{who}_modelo"]
         try:
-            said, used, model = provider_apis.gerar(who, c[f"{who}_chave"], model, text)
-        except (provider_apis.ErroProvedor, ValueError) as e:
-            used = getattr(e, "uso", None) or {}
-            providers.registrar_direta(f"quadro:{who}", used.get("modelo") or model, used, time.time() - start, getattr(e, "tecnico", str(e)))
-            settings.log("Foto da NASA: a IA não traduziu:", direct.frase(e) if isinstance(e, provider_apis.ErroProvedor) else e)
+            said, used, model = provider_apis.generate(who, c[f"{who}_chave"], model, text)
+        except (provider_apis.ProviderError, ValueError) as e:
+            used = getattr(e, "usage", None) or {}
+            providers.record_direct(f"quadro:{who}", used.get("modelo") or model, used, time.time() - start, getattr(e, "technical", str(e)))
+            settings.log("Foto da NASA: a IA não traduziu:", direct.sentence(e) if isinstance(e, provider_apis.ProviderError) else e)
             return ""
-        providers.registrar_direta(f"quadro:{who}", model, used, time.time() - start, None)
+        providers.record_direct(f"quadro:{who}", model, used, time.time() - start, None)
         return str(said)
-    body, name = {"task_name": "CorrerIA · foto da NASA", "instructions": text, **({"entity_id": c["ia_entidade"]} if c["ia_entidade"] else {})}, home_assistant.nome_da_ia(c)
+    body, name = {"task_name": "CorrerIA · foto da NASA", "instructions": text, **({"entity_id": c["ia_entidade"]} if c["ia_entidade"] else {})}, home_assistant.ai_name(c)
     try:
         r = home_assistant.ha_post("/services/ai_task/generate_data?return_response", body, timeout=120)
         said = str(((r or {}).get("service_response") or {}).get("data") or "")
     except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError) as e:
-        said, why = "", home_assistant.erro_ha(e)[1]
+        said, why = "", home_assistant.ha_error(e)[1]
         settings.log("Foto da NASA: a IA não traduziu:", why)
-        home_assistant.contar_uso("quadro", len(text), 0, time.time() - start, why, ia=name)
+        home_assistant.count_usage("quadro", len(text), 0, time.time() - start, why, ia=name)
         return said
-    home_assistant.contar_uso("quadro", len(text), len(said), time.time() - start, ia=name)
+    home_assistant.count_usage("quadro", len(text), len(said), time.time() - start, ia=name)
     return said
 
 
 def translate(title, about):
     """(título, texto) em português; ("", "") quando a IA não respondeu; None sem IA nenhuma."""
-    c = config.ler_config()
-    if not c["ia_on"] or (answer.quem_responde(c) == "ha" and not settings.TOKEN):
+    c = config.load_config()
+    if not c["ia_on"] or (answer.who_answers(c) == "ha" and not settings.TOKEN):
         return None
     lines = [x.strip().strip("*#").removeprefix("Título:").removeprefix("Explicação:").strip() for x in _ask(c, TRANSLATE.format(title=title, about=about)).splitlines() if x.strip()]
     return (lines[0], " ".join(lines[1:])) if len(lines) > 1 else ("", "")

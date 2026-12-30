@@ -1,5 +1,5 @@
 """Cobertura da tela: a moldura do app.js com o que quase nunca acontece. A entrada do microfone por cima da janela
-(ovSync), as sugestões no visual do app (o teclado e o toque), a janela de confirmar, as rotas e os endereços, o Procurar
+(ov_sync), as sugestões no visual do app (o teclado e o toque), a janela de confirmar, as rotas e os endereços, o Procurar
 da barra lateral, o alto das telas, os cartões que fecham e as linhas dos itens e dos cômodos em cada jeito."""
 from e2e_lib import main
 
@@ -7,8 +7,8 @@ from e2e_lib import main
 async def body(r, p):
     r.start(search=False)
     b = await r.browser(p)
-    ctx, pg = await r.page(b, "pc", "light", user="Ana Souza", sem_csp=True)
-    await r.por_dentro(pg, "#/", ".tag, .welcome, #view .empty, .sec")
+    ctx, pg = await r.page(b, "pc", "light", user="Ana Souza", without_csp=True)
+    await r.on_the_inside(pg, "#/", ".tag, .welcome, #view .empty, .sec")
 
     async def js(expr, arg=None):
         return await pg.evaluate(f"async (arg) => {{ const T = window.INV_T; {expr} }}", arg)
@@ -60,7 +60,7 @@ async def body(r, p):
     r.eq(await js("""
         const e = T.openDialog({ html: fromMarkup(`<div class="dlg-b"><input type="checkbox"><button aria-pressed="false" id="ap">x</button><input value="a"></div>
           <div class="dlg-f"><button data-ok>OK</button></div>`) });
-        T.guardaCampos(e); const a = await e.guard();
+        T.storeFields(e); const a = await e.guard();
         e.dlg.querySelector('#ap').setAttribute('aria-pressed', 'true');
         const p = e.guard(); await new Promise((ok) => setTimeout(ok, 150));
         const per = document.querySelector('dialog.sair[open]'); per.querySelector('[data-r="descartar"]').click();
@@ -89,9 +89,9 @@ async def body(r, p):
 
     # o Procurar da barra lateral
     r.eq(await js("""
-        T.renderSide(); T.SIDE_Q = 'nada que exista'; T.filtraSide();
+        T.renderSide(); T.SIDE_Q = 'nada que exista'; T.applySideFilter();
         const v = document.querySelector('#side .side-vazio'); const vazio = v && !v.hidden;
-        T.SIDE_Q = ''; T.filtraSide(); return [vazio, v.hidden]"""), [True, True], "filtraSide: nada casa e volta")
+        T.SIDE_Q = ''; T.applySideFilter(); return [vazio, v.hidden]"""), [True, True], "filtraSide: nada casa e volta")
 
     # o alto das telas
     r.eq(await js("""
@@ -116,7 +116,7 @@ async def body(r, p):
         T.foldPanels(); const botoes = h.querySelectorAll('button').length;
         d.remove(); return [k, k2, botoes]"""), ["Sem id", "", 0], "foldPanels e foldSecs: fora da tela, o título fica como está")
     r.eq(await js("""
-        T.BUSCA.teste = 'x'; T.renderView(true); const limpou = !('teste' in T.BUSCA);
+        T.SEARCH.teste = 'x'; T.renderView(true); const limpou = !('teste' in T.SEARCH);
         const f = T.captureFocus(); T.restoreFocus(null); T.restoreFocus({ key: 'nao-existe' });
         return [limpou, typeof f, typeof T.focusFree()]"""), [True, "object", "boolean"], "renderView limpa a busca; o foco que não existe")
 
@@ -143,7 +143,7 @@ async def body(r, p):
          [True] * 10, "itemRow em cada jeito e roomRow sem total")
 
     # a animação do Agora na primeira vez (sem o reduzir movimento)
-    ctx2, pg2 = await r.page(b, "cel", "dark", motion="no-preference", sem_csp=True)
+    ctx2, pg2 = await r.page(b, "cel", "dark", motion="no-preference", without_csp=True)
     await r.open(pg2, "#/", ".sec, .welcome, #view .empty")
     r.check(True, "o Agora com a animação da etiqueta")
     await ctx2.close()

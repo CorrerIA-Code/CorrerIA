@@ -1,5 +1,5 @@
 // O que se guarda de cada calendário: o nome, a cor, se está oculto e se ele já avisa no celular por outro aplicativo.
-import { CORES } from "../helpers/colors.js";
+import { COLORS } from "../helpers/colors.js";
 import { AVISAVAM } from "../services/notify-before.js";
 
 /** As mudanças de um calendário, conferidas ({name, color, hidden, avisa}); null tira. */
@@ -7,7 +7,7 @@ export function cleanCalendar(raw) {
   if (!raw || typeof raw !== "object") throw Object.assign(new Error("ajustes inválidos"), { code: "invalid_format" });
   const out = {};
   if ("name" in raw) out.name = raw.name == null ? null : String(raw.name).trim().slice(0, 60) || null;
-  if ("color" in raw) out.color = CORES.includes(raw.color) ? raw.color : null;
+  if ("color" in raw) out.color = COLORS.includes(raw.color) ? raw.color : null;
   if ("hidden" in raw) out.hidden = raw.hidden ? true : null;
   if ("avisa" in raw) out.avisa = typeof raw.avisa === "boolean" ? raw.avisa : null;
   return out;

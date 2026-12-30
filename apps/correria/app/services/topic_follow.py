@@ -27,7 +27,7 @@ def research(*asked):
         return web_research.research(*asked)
     except web_research.DayIsOver as e:
         raise followed_topics.NoMoreToday(str(e)) from None
-    except ia.ErroIA as e:
+    except ia.AiError as e:
         raise followed_topics.SearchFailed(str(e)) from None
 
 
@@ -47,7 +47,7 @@ def _search(topic_id, by_hand):
 
 # ------------------------------------------------------------ a tela
 def is_on():
-    return context.TOPICS.is_on() and config.ler_config()["ia_on"]
+    return context.TOPICS.is_on() and config.load_config()["ia_on"]
 
 
 def card():
@@ -57,7 +57,7 @@ def card():
 
 def _telegram():
     """{pessoa: a conta} de quem recebe pelo Telegram; None com ele desligado."""
-    return {who: p["id"] for who, p in context.TELEGRAM.read()["people"].items()} if config.ler_config()["telegram_on"] and context.TELEGRAM.bot() else None
+    return {who: p["id"] for who, p in context.TELEGRAM.read()["people"].items()} if config.load_config()["telegram_on"] and context.TELEGRAM.bot() else None
 
 
 def on_screen():
@@ -75,8 +75,8 @@ def on_screen():
 
 
 def _test_notice(user_id):
-    me = notices._meu_celular(user_id)
-    if not notices.mandar_aviso(me["celulares"], "📰 " + rules.TITLE, "Teste: é assim que chega o que saiu de novo num assunto.", "correria-assunto-teste", grupo=GROUP, canal=rules.TITLE, abrir=OPENS):
+    me = notices._my_phone(user_id)
+    if not notices.send_notice(me["celulares"], "📰 " + rules.TITLE, "Teste: é assim que chega o que saiu de novo num assunto.", "correria-assunto-teste", group=GROUP, channel=rules.TITLE, open_=OPENS):
         raise ValueError("O Home Assistant não aceitou o aviso.")
 
 
@@ -89,8 +89,8 @@ def find_site(name, subject):
     if not address:
         try:
             address = web_research.site_address(name, subject)
-        except ia.ErroIA as e:  # sem a IA, a pessoa ainda pode escrever o endereço
-            settings.log(f"{rules.TITLE}: a IA não disse o endereço do site:", e.tecnico)
+        except ia.AiError as e:  # sem a IA, a pessoa ainda pode escrever o endereço
+            settings.log(f"{rules.TITLE}: a IA não disse o endereço do site:", e.technical)
     return {"nome": address if rules.domain_of(name) else name[:rules.MAX_SITE], "endereco": address}
 
 
@@ -99,7 +99,7 @@ def answer(path, body, person, user_id):
     t, action, topic_id = context.TOPICS, path.rsplit("/", 1)[-1], str(body.get("id") or "")
     if action == "mudar":
         t.turn_on(body.get("ligado"))
-        return state.estado(user_id or "_")
+        return state.app_state(user_id or "_")
     if action == "testar":
         _test_notice(user_id)
         return {"ok": True}
@@ -155,8 +155,8 @@ def _to_phones(topic, news, waiting, people, gone):
                 continue
             buttons = ()
             if len(news) == 1 and p["usuario"]:
-                buttons = home_alerts.BOTOES.novos(BUTTON, f"{news[0]['id']} {p['id']}", BUTTONS, {p["usuario"]: {"id": p["id"], "nome": p["nome"]}}, time.time() + BUTTON_LASTS)
-            if not notices.mandar_aviso([phone], title, text, f"correria-assunto-{topic['id']}", grupo=GROUP, canal=rules.TITLE, abrir=OPENS, botoes=buttons):
+                buttons = home_alerts.BUTTONS.new_ones(BUTTON, f"{news[0]['id']} {p['id']}", BUTTONS, {p["usuario"]: {"id": p["id"], "nome": p["nome"]}}, time.time() + BUTTON_LASTS)
+            if not notices.send_notice([phone], title, text, f"correria-assunto-{topic['id']}", group=GROUP, channel=rules.TITLE, open_=OPENS, buttons=buttons):
                 return False
             gone.append(f"cel {phone}")
     return True
@@ -179,7 +179,7 @@ def _to_telegram(topic, news, waiting, accounts, gone):
             if e.code != 403:  # a pessoa bloqueou o bot: não adianta tentar de novo
                 return False
             continue
-        messages.registrar("enviada", next((p["nome"] for p in home_assistant.pessoas_ha() if p["id"] == person), person), title, canal="telegram")
+        messages.record("enviada", next((p["nome"] for p in home_assistant.ha_people() if p["id"] == person), person), title, channel="telegram")
     return True
 
 
@@ -193,7 +193,7 @@ def _deliver(topic, waiting):
         if by_telegram is not None and topic["onde"] != "celular":
             done = _to_telegram(topic, news, waiting, {p: a for p, a in by_telegram.items() if p in topic["recebe"]}, gone)
         if settings.TOKEN and (by_telegram is None or topic["onde"] != "telegram"):  # com o Telegram desligado depois, o aviso vai para o celular
-            done = _to_phones(topic, news, waiting, [p for p in notices.pessoas_com_celular(True) if p["id"] in topic["recebe"]], gone) and done
+            done = _to_phones(topic, news, waiting, [p for p in notices.people_with_phone(True) if p["id"] in topic["recebe"]], gone) and done
     except (OSError, http.client.HTTPException, ValueError) as e:
         settings.log(f"{rules.TITLE}: o aviso não saiu:", type(e).__name__)
         return False
@@ -213,7 +213,7 @@ def notify(moment=None):
                 _again.pop(topic["id"], None)
                 t.note_delivery(topic["id"], [], waiting["ids"])
             else:
-                _again[topic["id"]] = moment.timestamp() + notices.DE_NOVO_CADA
+                _again[topic["id"]] = moment.timestamp() + notices.AGAIN_EVERY
                 t.note_delivery(topic["id"], waiting["foram"])
 
 

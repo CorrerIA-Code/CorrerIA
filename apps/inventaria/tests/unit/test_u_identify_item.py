@@ -18,7 +18,7 @@ WEB = os.path.join(TESTS_DIR, "..", "..", "app", "web")
 PREVIEW = os.path.join(TESTS_DIR, "..", "..", "preview", "preview.js")
 
 
-class IdentificarItemUnit(UnitBase):
+class IdentifyItemUnit(UnitBase):
     def setUp(self):
         super().setUp()
         self.media_tmp = tempfile.TemporaryDirectory()
@@ -26,22 +26,22 @@ class IdentificarItemUnit(UnitBase):
         self.store.settings["consumiveis"] = True
         self.room = self.store.create_room({"name": "Cozinha", "code": "COZ"})
         self.cons_room = self.store.create_room({"kind": "consumiveis"})
-        self.foto1 = "abcdef1234567890.jpg"
-        self.foto2 = "1234567890abcdef.jpg"
+        self.photo1 = "abcdef1234567890.jpg"
+        self.photo2 = "1234567890abcdef.jpg"
         os.makedirs(S.PHOTOS_DIR, exist_ok=True)
-        for f in (self.foto1, self.foto2):
+        for f in (self.photo1, self.photo2):
             with open(os.path.join(S.PHOTOS_DIR, f), "wb") as fp:
                 fp.write(b"\xff\xd8\xff\xe0fakejpeg")
         self.it = self.store.create_items(
-            [{"room": self.room["id"], "name": "Utensílio vermelho", "cat": "cozinha", "value": 0, "photos": [self.foto1, self.foto2]}],
+            [{"room": self.room["id"], "name": "Utensílio vermelho", "cat": "cozinha", "value": 0, "photos": [self.photo1, self.photo2]}],
             "Ana",
         )[0]
-        self.sem_foto = self.store.create_items(
+        self.no_photo = self.store.create_items(
             [{"room": self.room["id"], "name": "Caneca azul", "cat": "cozinha", "value": 25}],
             "Ana",
         )[0]
         self.cons = self.store.create_items(
-            [{"room": self.cons_room["id"], "name": "Sabonete", "cat": "c-higiene", "dur": 0, "photos": [self.foto1]}],
+            [{"room": self.cons_room["id"], "name": "Sabonete", "cat": "c-higiene", "dur": 0, "photos": [self.photo1]}],
             "Ana",
         )[0]
 
@@ -50,49 +50,49 @@ class IdentificarItemUnit(UnitBase):
         super().tearDown()
 
     def test_prompt_e_clean(self):
-        p = S.identificar_prompt(self.it, self.room, "qual modelo é esse?")
+        p = S.identify_prompt(self.it, self.room, "qual modelo é esse?")
         self.assertIn("Utensílio vermelho", p)
         self.assertIn("qual modelo é esse?", p)
         self.assertIn("OEM", p)
-        pc = S.identificar_prompt(self.cons, self.cons_room)
+        pc = S.identify_prompt(self.cons, self.cons_room)
         self.assertIn("consumível", pc)
         self.assertIn('"dur"', pc)
 
-        limpo = S.identificar_clean({
+        cleaned = S.identify_clean({
             "name": "  Afiador manual 4 em 1  ",
             "details": "Afiador com 4 estágios.\n\n\nDica: passe num sentido.",
             "cat": "cozinha",
             "value": 45,
             "resumo": "Modelo OEM popular no Brasil.",
         })
-        self.assertEqual(limpo["name"], "Afiador manual 4 em 1")
-        self.assertEqual(limpo["cat"], "cozinha")
-        self.assertEqual(limpo["value"], 45.0)
-        self.assertNotIn("\n\n\n", limpo["details"])
+        self.assertEqual(cleaned["name"], "Afiador manual 4 em 1")
+        self.assertEqual(cleaned["cat"], "cozinha")
+        self.assertEqual(cleaned["value"], 45.0)
+        self.assertNotIn("\n\n\n", cleaned["details"])
 
-        limpo_c = S.identificar_clean({"name": "Sabonete líquido", "details": "Para mãos", "cat": "invalida", "dur": 90, "value": 50}, eh_cons=True)
-        self.assertEqual((limpo_c["cat"], limpo_c["dur"], limpo_c["value"]), ("c-outros", 90, 0.0))
+        cleaned_c = S.identify_clean({"name": "Sabonete líquido", "details": "Para mãos", "cat": "invalida", "dur": 90, "value": 50}, is_cons=True)
+        self.assertEqual((cleaned_c["cat"], cleaned_c["dur"], cleaned_c["value"]), ("c-outros", 90, 0.0))
 
     def test_erros_sem_ia_sem_item_sem_foto(self):
         with self.assertRaises(S.ApiError) as e:
-            S.ai_identificar_item({"item": "nao-existe"})
+            S.ai_identify_item({"item": "nao-existe"})
         self.assertEqual(e.exception.status, 404)
 
         with self.assertRaises(S.ApiError) as e:
-            S.ai_identificar_item({"item": self.sem_foto["id"]})
+            S.ai_identify_item({"item": self.no_photo["id"]})
         self.assertEqual(e.exception.status, 400)
 
         self.store.settings["ai"] = False
         with self.assertRaises(S.ApiError) as e:
-            S.ai_identificar_item({"item": self.it["id"]})
+            S.ai_identify_item({"item": self.it["id"]})
         self.assertEqual(e.exception.status, 409)
 
     def test_ai_mock_e_ha_request_limpa_temporarios(self):
         with patch.object(S, "AI_MOCK", True):
-            r = S.ai_identificar_item({"item": self.it["id"]})
+            r = S.ai_identify_item({"item": self.it["id"]})
             self.assertTrue(r.get("example"))
             self.assertEqual(r["item"]["cat"], "cozinha")
-            rc = S.ai_identificar_item({"item": self.cons["id"]})
+            rc = S.ai_identify_item({"item": self.cons["id"]})
             self.assertEqual((rc["item"]["dur"], rc["item"]["value"]), (180, 0.0))
 
         fake_resp = {
@@ -111,7 +111,7 @@ class IdentificarItemUnit(UnitBase):
              patch.object(S, "MEDIA_ROOT", self.media_tmp.name), \
              patch.object(S, "photo_entity", return_value="ai_task.teste"), \
              patch.object(S, "ha_request", return_value=fake_resp) as req:
-            r = S.ai_identificar_item({"item": self.it["id"], "hint": "qual afiador é esse?"})
+            r = S.ai_identify_item({"item": self.it["id"], "hint": "qual afiador é esse?"})
             self.assertEqual(r["item"]["name"], "Afiador manual de facas 4 em 1")
             self.assertEqual(r["item"]["value"], 39.0)
             payload = req.call_args[0][2]
@@ -134,7 +134,7 @@ class IdentificarItemUnit(UnitBase):
 
         with patch.object(S, "AI_MOCK", True):
             h = FakeH({"item": self.it["id"]})
-            S.r_ai_identificar_item(h, {})
+            S.r_ai_identify_item(h, {})
             self.assertIn("item", h.out)
             self.assertTrue(h.out["item"]["resumo"])
 
@@ -142,7 +142,7 @@ class IdentificarItemUnit(UnitBase):
         css = Path(os.path.join(WEB, "style.css")).read_text(encoding="utf-8")
         prev = Path(PREVIEW).read_text(encoding="utf-8")
         self.assertIn('data-act="item-identificar"', js)
-        self.assertIn("function openIdentificar(it0)", js)
+        self.assertIn("function openIdentify(it0)", js)
         self.assertIn('identificar: "Identificar item pela foto"', js)  # O nome claro no Uso da IA
         self.assertIn(".gal-id", css)
         # O botão comum, sem o fundo do tema
@@ -152,12 +152,12 @@ class IdentificarItemUnit(UnitBase):
         # Sem as janelas Escolher quais, sai também a busca dentro delas
         self.assertNotIn("buscaEscolhaHtml(", js)
         self.assertNotIn("ligarBuscaEscolha(", js)
-        # Relatório: sem a seção dos consumíveis com mostrar_cons=False (o gráfico Consumíveis por categoria saiu; só contava)
-        from reports import report_inventaria as relatorio
+        # Relatório: sem a seção dos consumíveis com show_cons=False (o gráfico Consumíveis por categoria saiu; só contava)
+        from reports import report_inventaria as report
         rooms = [{"id": "sala", "name": "Sala", "code": "SAL", "order": 0}]
         items = [{"id": "s1", "room": "sala", "seq": 1, "name": "Sofá", "cat": "moveis", "value": 1000, "qty": "1"}]
-        d = relatorio.dados(rooms, items, {"moveis": "Móveis"}, consumiveis=[{"id": "c1", "room": "cons", "seq": 1, "name": "Sabonete", "cat": "c-higiene", "dur": 30}],
-                            cons_room={"id": "cons", "name": "Consumíveis", "code": "CON", "kind": "consumiveis"}, cons_cats={"c-higiene": "Higiene"}, mostrar_cons=False)
+        d = report.data(rooms, items, {"moveis": "Móveis"}, consumables=[{"id": "c1", "room": "cons", "seq": 1, "name": "Sabonete", "cat": "c-higiene", "dur": 30}],
+                            cons_room={"id": "cons", "name": "Consumíveis", "code": "CON", "kind": "consumiveis"}, cons_cats={"c-higiene": "Higiene"}, show_cons=False)
         self.assertFalse(any(g["titulo"] == "Consumíveis" for g in d["graficos"]))
         self.assertFalse(any(s.get("cons") for s in d["secoes"]))
         # Separador entre seções temáticas da ficha, Substituir só com ícone e atalho para lista de compras
@@ -168,7 +168,7 @@ class IdentificarItemUnit(UnitBase):
         # O carrinho diz se está na lista (e o mesmo toque tira)
         self.assertIn('txt = on ? "Tirar da lista de compras" : "Pôr na lista de compras";', js)
         self.assertIn('class="ia-b ia-compra so-ic" ${classes({ "na-lista": on })} data-act="linha-compra"', js)
-        self.assertIn("async function linhaCompra(it, b)", js)
+        self.assertIn("async function purchaseRow(it, b)", js)
         self.assertIn('id="i-cart"', html)
         # Data em negrito acima da duração, linha do Abrir/Fechar tudo restaurada e Outra duração no Substituir
         self.assertIn('class="val ate', js)

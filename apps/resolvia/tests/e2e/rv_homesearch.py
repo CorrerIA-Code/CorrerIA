@@ -38,12 +38,12 @@ async def main():
         a = pg.locator("resolvia-panel")
         # Em Minhas listas, o Procurar filtra as listas pelo nome, ali mesmo, sem ir às Tarefas
         check(await a.locator("form.home-search").count() == 0 and await a.locator("#busca-minhas").count() == 1, "Minhas listas: its own Procurar")
-        nomes = await pg.evaluate("() => document.querySelector('resolvia-panel')._visible().map(l => l.name)")
-        alvo = nomes[0]
-        await a.locator("#busca-minhas").fill(alvo[:5]); await pg.wait_for_timeout(400)
+        names = await pg.evaluate("() => document.querySelector('resolvia-panel')._visible().map(l => l.name)")
+        target = names[0]
+        await a.locator("#busca-minhas").fill(target[:5]); await pg.wait_for_timeout(400)
         cards = [t.strip() for t in await a.locator(".list-card .lc-title").all_inner_texts()]
         check(await a.locator("input[data-q='buscar']").count() == 0, "it stays in Minhas listas")
-        check(cards and all(alvo[:5].lower() in c.lower() for c in cards), f"only the lists with the name ({alvo[:5]}: {cards})")
+        check(cards and all(target[:5].lower() in c.lower() for c in cards), f"only the lists with the name ({target[:5]}: {cards})")
         await a.locator("#busca-minhas").fill("zzzz nada"); await pg.wait_for_timeout(300)
         check("Nada com esse nome. Tente outra palavra." in await a.locator(".page").inner_text(), "nothing: says so")
         await a.locator("#busca-minhas").fill(""); await pg.wait_for_timeout(300)
@@ -54,12 +54,12 @@ async def main():
         ph = await box.get_attribute("aria-label")
         check(ph.startswith("Procurar entre ") and "itens" in ph and await box.get_attribute("placeholder") == "Procurar", f"2.123.0: Procurar inside, the number of items in the name ({ph})")
         # O fundo cinza, os cantos e a altura do Procurar das Configurações
-        fundo = await a.locator("form.home-search").evaluate("f => [getComputedStyle(f).backgroundColor, getComputedStyle(f).borderRadius, f.offsetHeight]")
-        check(fundo[0] not in ("rgb(255, 255, 255)", "rgba(0, 0, 0, 0)") and fundo[1] == "12px" and fundo[2] == 50, f"the gray, the corners and the height of the fields ({fundo})")
+        background = await a.locator("form.home-search").evaluate("f => [getComputedStyle(f).backgroundColor, getComputedStyle(f).borderRadius, f.offsetHeight]")
+        check(background[0] not in ("rgb(255, 255, 255)", "rgba(0, 0, 0, 0)") and background[1] == "12px" and background[2] == 50, f"the gray, the corners and the height of the fields ({background})")
         # A dica some com o cursor no campo (a barra lateral já o põe lá) e volta sem ele
-        com = await a.locator("form.home-search kbd").is_visible()
+        with_ = await a.locator("form.home-search kbd").is_visible()
         await box.evaluate("i => i.blur()"); await pg.wait_for_timeout(150)
-        check(not com and await a.locator("form.home-search kbd").is_visible(), "with the / key on the computer, while the cursor is not in it")
+        check(not with_ and await a.locator("form.home-search kbd").is_visible(), "with the / key on the computer, while the cursor is not in it")
         # typing: Buscar opens with the text, and the cursor goes on there
         await box.click(); await pg.keyboard.type("Pa")
         await pg.wait_for_timeout(500)
@@ -86,11 +86,11 @@ async def main():
         # Com um Procurar na tela, o cursor vai para ele; a dica «/» some com o cursor nele
         await a.locator("input[data-q='buscar']").fill("")
         await a.locator(".side-link", has_text="Catálogo").click(); await pg.wait_for_timeout(500)
-        ONDE = """() => { const r = document.querySelector('resolvia-panel').renderRoot, i = r.activeElement, k = [...r.querySelectorAll('.page .search-box kbd, .page .busca-rapida kbd')].find((x) => x.getClientRects().length);
+        WHERE = """() => { const r = document.querySelector('resolvia-panel').renderRoot, i = r.activeElement, k = [...r.querySelectorAll('.page .search-box kbd, .page .busca-rapida kbd')].find((x) => x.getClientRects().length);
             return [i && i.type, (i && i.dataset.q) || '', !!(i && i.closest('.page')), !!k]; }"""
         await a.locator(".page-title").first.click(); await pg.evaluate("() => document.querySelector('resolvia-panel').renderRoot.activeElement?.blur()"); await pg.wait_for_timeout(150)
-        antes = await pg.evaluate(ONDE); await pg.keyboard.press("/"); await pg.wait_for_timeout(300)
-        check(antes[3] and (await pg.evaluate(ONDE)) == ["search", "", True, False], f"no Catálogo, a tecla / põe o cursor no Procurar de lá ({antes} {await pg.evaluate(ONDE)})")
+        before = await pg.evaluate(WHERE); await pg.keyboard.press("/"); await pg.wait_for_timeout(300)
+        check(before[3] and (await pg.evaluate(WHERE)) == ["search", "", True, False], f"no Catálogo, a tecla / põe o cursor no Procurar de lá ({before} {await pg.evaluate(WHERE)})")
         await a.locator(".side-link", has_text="Tarefas").click(); await pg.wait_for_timeout(500); await a.locator("input[data-q='buscar']").fill("/")
         # Sugestões with one list of new items: still a top of more than one
         await a.locator(".side-link", has_text="Agora").click(); await pg.wait_for_timeout(1200)

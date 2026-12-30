@@ -11,40 +11,40 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-const PASTA = "mudanca";
-const FORA = new Set(["options.json", "mudanca-recebida.json"]); // o options.json é do Home Assistant: cada instalação tem o seu
-const PONTAS = ["-wal", "-shm", "-journal", ".tmp", ".parte"];
-export const GUARDA = "antes-da-mudanca";
-const FOLGA = 200 * 1024 * 1024;
+const FOLDER = "mudanca";
+const OUT_MARK = new Set(["options.json", "mudanca-recebida.json"]); // o options.json é do Home Assistant: cada instalação tem o seu
+const ENDS = ["-wal", "-shm", "-journal", ".tmp", ".parte"];
+export const STORES = "antes-da-mudanca";
+const SLACK = 200 * 1024 * 1024;
 
-export class ErroMudanca extends Error {}
+export class ChangeError extends Error {}
 
-const tirar = (p) => fs.rmSync(p, { recursive: true, force: true, maxRetries: 5 });
-const juntar = (raiz, nome) => path.join(raiz, ...nome.split("/"));
+const remove = (p) => fs.rmSync(p, { recursive: true, force: true, maxRetries: 5 });
+const doMerge = (root, name) => path.join(root, ...name.split("/"));
 
 /** Os arquivos da pasta de dados que vão, pelo caminho com barras. Nada de atalho: poderia levar para fora dela. */
-function* arquivos(raiz, rel = "") {
-  for (const e of fs.readdirSync(path.join(raiz, rel), { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
-    const nome = rel ? `${rel}/${e.name}` : e.name;
+function* files(root, rel = "") {
+  for (const e of fs.readdirSync(path.join(root, rel), { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
+    const name = rel ? `${rel}/${e.name}` : e.name;
     if (e.isDirectory()) {
-      if (rel || !(e.name.startsWith(GUARDA) || e.name.startsWith("."))) yield* arquivos(raiz, nome);
-    } else if (e.isFile() && !PONTAS.some((p) => e.name.endsWith(p)) && (rel || !FORA.has(e.name))) yield nome;
+      if (rel || !(e.name.startsWith(STORES) || e.name.startsWith("."))) yield* files(root, name);
+    } else if (e.isFile() && !ENDS.some((p) => e.name.endsWith(p)) && (rel || !OUT_MARK.has(e.name))) yield name;
   }
 }
 
 /** Copia e devolve {tamanho, sha256}. Só este app lê a cópia. */
-function copiar(de, para) {
-  fs.mkdirSync(path.dirname(para), { recursive: true, mode: 0o700 });
+function copy(src, to) {
+  fs.mkdirSync(path.dirname(to), { recursive: true, mode: 0o700 });
   const h = crypto.createHash("sha256");
   const buf = Buffer.allocUnsafe(1024 * 1024);
-  let tamanho = 0;
-  const a = fs.openSync(de, "r");
+  let dimension = 0;
+  const a = fs.openSync(src, "r");
   try {
-    const b = fs.openSync(para, "w", 0o600);
+    const b = fs.openSync(to, "w", 0o600);
     try {
-      for (let n; (n = fs.readSync(a, buf, 0, buf.length, null)); tamanho += n) {
+      for (let n; (n = fs.readSync(a, buf, 0, buf.length, null)); dimension += n) {
         h.update(buf.subarray(0, n));
-        for (let foi = 0; foi < n; ) foi += fs.writeSync(b, buf, foi, n - foi);
+        for (let wasDone = 0; wasDone < n; ) wasDone += fs.writeSync(b, buf, wasDone, n - wasDone);
       }
       fs.fsyncSync(b);
     } finally {
@@ -53,11 +53,11 @@ function copiar(de, para) {
   } finally {
     fs.closeSync(a);
   }
-  return { tamanho, sha256: h.digest("hex") };
+  return { tamanho: dimension, sha256: h.digest("hex") };
 }
 
-function ehBanco(arq) {
-  const f = fs.openSync(arq, "r");
+function isBank(file) {
+  const f = fs.openSync(file, "r");
   try {
     const b = Buffer.alloc(16);
     fs.readSync(f, b, 0, 16, 0);
@@ -68,148 +68,148 @@ function ehBanco(arq) {
 }
 
 /** O banco em uso: a cópia do próprio SQLite, inteira mesmo com alguém gravando. */
-function copiarBanco(de, para) {
+function copyDatabase(src, to) {
   const { DatabaseSync } = process.getBuiltinModule("node:sqlite");
-  const meio = `${para}.parte`;
-  fs.mkdirSync(path.dirname(para), { recursive: true, mode: 0o700 });
-  tirar(meio);
-  const onde = pathToFileURL(de);
-  onde.searchParams.set("mode", "rw");
-  const c = new DatabaseSync(onde);
+  const middle = `${to}.parte`;
+  fs.mkdirSync(path.dirname(to), { recursive: true, mode: 0o700 });
+  remove(middle);
+  const where = pathToFileURL(src);
+  where.searchParams.set("mode", "rw");
+  const c = new DatabaseSync(where);
   try {
     c.exec("PRAGMA busy_timeout=30000");
-    c.prepare("VACUUM INTO ?").run(meio);
+    c.prepare("VACUUM INTO ?").run(middle);
   } finally {
     c.close();
   }
   try {
-    return copiar(meio, para);
+    return copy(middle, to);
   } finally {
-    tirar(meio);
+    remove(middle);
   }
 }
 
-function cabe(pasta, tamanho) {
-  const s = fs.statfsSync(pasta);
-  const livre = Number(s.bavail) * Number(s.bsize);
+function fits(folder, dimension) {
+  const s = fs.statfsSync(folder);
+  const free = Number(s.bavail) * Number(s.bsize);
   const mb = (n) => Math.round(n / 1048576);
-  if (livre < tamanho + FOLGA) throw new ErroMudanca(`Falta espaço no Home Assistant: a cópia precisa de ${mb(tamanho + FOLGA)} MB, e há ${mb(livre)} MB livres.`);
+  if (free < dimension + SLACK) throw new ChangeError(`Falta espaço no Home Assistant: a cópia precisa de ${mb(dimension + SLACK)} MB, e há ${mb(free)} MB livres.`);
 }
 
-const soma = (fichas) => Object.values(fichas).reduce((t, x) => t + x.tamanho, 0);
+const total = (profiles) => Object.values(profiles).reduce((t, x) => t + x.tamanho, 0);
 
-/** No app antigo: guarda a cópia completa na pasta share. Devolve {arquivos, tamanho}. ErroMudanca: a frase para a tela. */
-export function preparar(dados, share, app, versao) {
+/** No app antigo: guarda a cópia completa na pasta share. Devolve {arquivos, tamanho}. ChangeError: a frase para a tela. */
+export function prepare(data, share, app, version) {
   try {
     fs.mkdirSync(share, { recursive: true });
   } catch (e) {
-    throw new ErroMudanca(`Não consegui abrir a pasta share do Home Assistant (${e.message}).`);
+    throw new ChangeError(`Não consegui abrir a pasta share do Home Assistant (${e.message}).`);
   }
-  const nomes = [...arquivos(dados)];
-  if (!nomes.length) throw new ErroMudanca("Este módulo ainda não tem dados para levar.");
-  cabe(share, nomes.reduce((t, n) => t + fs.statSync(juntar(dados, n)).size, 0));
-  const pronta = path.join(share, PASTA);
-  const parte = `${pronta}.parte`;
-  tirar(parte);
-  const fichas = {};
+  const names = [...files(data)];
+  if (!names.length) throw new ChangeError("Este módulo ainda não tem dados para levar.");
+  fits(share, names.reduce((t, n) => t + fs.statSync(doMerge(data, n)).size, 0));
+  const ready = path.join(share, FOLDER);
+  const part = `${ready}.parte`;
+  remove(part);
+  const profiles = {};
   try {
-    fs.mkdirSync(parte, { mode: 0o700 });
-    for (const n of nomes) {
-      const [de, para] = [juntar(dados, n), juntar(path.join(parte, "dados"), n)];
+    fs.mkdirSync(part, { mode: 0o700 });
+    for (const n of names) {
+      const [src, to] = [doMerge(data, n), doMerge(path.join(part, "dados"), n)];
       try {
-        fichas[n] = ehBanco(de) ? copiarBanco(de, para) : copiar(de, para);
+        profiles[n] = isBank(src) ? copyDatabase(src, to) : copy(src, to);
       } catch (e) {
         if (e.code !== "ENOENT") throw e; // saiu no meio (uma cópia antiga apagada na hora)
       }
     }
-    const ficha = { app, versao, em: new Date().toISOString(), arquivos: fichas };
-    fs.writeFileSync(path.join(parte, "mudanca.json"), JSON.stringify(ficha), { mode: 0o600, flush: true });
-    tirar(pronta);
-    fs.renameSync(parte, pronta);
+    const infoCard = { app, versao: version, em: new Date().toISOString(), arquivos: profiles };
+    fs.writeFileSync(path.join(part, "mudanca.json"), JSON.stringify(infoCard), { mode: 0o600, flush: true });
+    remove(ready);
+    fs.renameSync(part, ready);
   } catch (e) {
-    tirar(parte);
-    throw new ErroMudanca(`Não consegui guardar a cópia (${e.message}). Nada mudou neste módulo.`);
+    remove(part);
+    throw new ChangeError(`Não consegui guardar a cópia (${e.message}). Nada mudou neste módulo.`);
   }
-  return { arquivos: Object.keys(fichas).length, tamanho: soma(fichas) };
+  return { arquivos: Object.keys(profiles).length, tamanho: total(profiles) };
 }
 
 /** Apaga a cópia guardada na pasta share, também a que ficou pela metade: ela tem as chaves e as senhas. */
-export function desistir(share) {
-  tirar(path.join(share, PASTA));
-  tirar(path.join(share, `${PASTA}.parte`));
+export function giveUp(share) {
+  remove(path.join(share, FOLDER));
+  remove(path.join(share, `${FOLDER}.parte`));
 }
 
 /** A cópia que espera o app novo: {versao, em, arquivos, tamanho}, ou null. */
-export function guardada(share) {
+export function stored(share) {
   try {
-    const d = JSON.parse(fs.readFileSync(path.join(share, PASTA, "mudanca.json"), "utf8"));
-    return { versao: d.versao, em: d.em, arquivos: Object.keys(d.arquivos).length, tamanho: soma(d.arquivos) };
+    const d = JSON.parse(fs.readFileSync(path.join(share, FOLDER, "mudanca.json"), "utf8"));
+    return { versao: d.versao, em: d.em, arquivos: Object.keys(d.arquivos).length, tamanho: total(d.arquivos) };
   } catch {
     return null;
   }
 }
 
 /** O aviso no sino do Home Assistant: quem reinstalou não olha o Registro. Sem o Home Assistant, nada. */
-function noSino(app, servico, message) {
-  const chave = process.env.SUPERVISOR_TOKEN;
-  if (!chave) return;
-  fetch(`http://supervisor/core/api/services/persistent_notification/${servico}`, {
+function onBell(app, service, message) {
+  const key = process.env.SUPERVISOR_TOKEN;
+  if (!key) return;
+  fetch(`http://supervisor/core/api/services/persistent_notification/${service}`, {
     method: "POST",
-    headers: { authorization: `Bearer ${chave}`, "content-type": "application/json" },
+    headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
     body: JSON.stringify({ notification_id: `mudanca-${app}`, ...(message ? { title: "Os dados do módulo antigo não chegaram", message } : {}) }),
     signal: AbortSignal.timeout(15000),
   }).then((r) => r.body?.cancel(), () => {});
 }
 
-const nomeCerto = (n) => !!n && !/[\\:\0]/.test(n) && !n.split("/").some((p) => p === "" || p === "." || p === "..");
+const rightName = (n) => !!n && !/[\\:\0]/.test(n) && !n.split("/").some((p) => p === "" || p === "." || p === "..");
 
 /**
  * No app novo, antes de abrir os dados: recebe a cópia que o antigo deixou. Devolve a ficha dela, ou null. Nunca derruba o app: se algo não
  * confere, a cópia fica onde está e o app abre com o que tem.
  */
-export function receber(dados, share, app, log = console.log) {
-  const origem = path.join(share, PASTA);
-  const chegando = path.join(dados, ".chegando");
-  const conferida = path.join(dados, ".conferida");
+export function receive(data, share, app, log = console.log) {
+  const origin = path.join(share, FOLDER);
+  const arriving = path.join(data, ".chegando");
+  const checked = path.join(data, ".conferida");
   try {
-    if (!fs.existsSync(conferida)) {
+    if (!fs.existsSync(checked)) {
       // senão, faltou luz no meio da troca: segue dela
-      if (!fs.existsSync(path.join(origem, "mudanca.json"))) return null;
-      const ficha = JSON.parse(fs.readFileSync(path.join(origem, "mudanca.json"), "utf8"));
-      if (ficha?.app !== app) throw new ErroMudanca(`a cópia é do ${ficha?.app}`);
-      tirar(chegando);
-      cabe(dados, soma(ficha.arquivos));
-      for (const [n, x] of Object.entries(ficha.arquivos)) {
-        if (!nomeCerto(n)) throw new ErroMudanca(`nome de arquivo estranho: ${n.slice(0, 80)}`);
-        const de = juntar(path.join(origem, "dados"), n);
-        const c = fs.lstatSync(de).isSymbolicLink() ? {} : copiar(de, juntar(chegando, n));
-        if (c.tamanho !== x.tamanho || c.sha256 !== x.sha256) throw new ErroMudanca(`o arquivo ${n} não confere`);
+      if (!fs.existsSync(path.join(origin, "mudanca.json"))) return null;
+      const infoCard = JSON.parse(fs.readFileSync(path.join(origin, "mudanca.json"), "utf8"));
+      if (infoCard?.app !== app) throw new ChangeError(`a cópia é do ${infoCard?.app}`);
+      remove(arriving);
+      fits(data, total(infoCard.arquivos));
+      for (const [n, x] of Object.entries(infoCard.arquivos)) {
+        if (!rightName(n)) throw new ChangeError(`nome de arquivo estranho: ${n.slice(0, 80)}`);
+        const src = doMerge(path.join(origin, "dados"), n);
+        const c = fs.lstatSync(src).isSymbolicLink() ? {} : copy(src, doMerge(arriving, n));
+        if (c.tamanho !== x.tamanho || c.sha256 !== x.sha256) throw new ChangeError(`o arquivo ${n} não confere`);
       }
-      fs.writeFileSync(path.join(chegando, "mudanca-recebida.json"), JSON.stringify({ versao: ficha.versao, em: ficha.em, arquivos: Object.keys(ficha.arquivos).length }));
-      fs.renameSync(chegando, conferida);
+      fs.writeFileSync(path.join(arriving, "mudanca-recebida.json"), JSON.stringify({ versao: infoCard.versao, em: infoCard.em, arquivos: Object.keys(infoCard.arquivos).length }));
+      fs.renameSync(arriving, checked);
     }
-    const velhos = fs.readdirSync(dados).filter((n) => n !== "options.json" && n !== ".conferida" && !n.startsWith(GUARDA));
-    const novos = fs.readdirSync(conferida);
-    if (velhos.length && !novos.includes(".trocando")) {
+    const staleList = fs.readdirSync(data).filter((n) => n !== "options.json" && n !== ".conferida" && !n.startsWith(STORES));
+    const newOnes = fs.readdirSync(checked);
+    if (staleList.length && !newOnes.includes(".trocando")) {
       // o que o app novo já tinha fica ao lado
-      const base = path.join(dados, `${GUARDA}-${new Date().toISOString().replace(/\D/g, "").slice(0, 14)}`);
-      let lado = base;
-      for (let k = 2; fs.existsSync(lado); k++) lado = `${base}-${k}`; // a troca que recomeçou no mesmo segundo
-      fs.mkdirSync(lado, { mode: 0o700 });
-      for (const n of velhos) fs.renameSync(path.join(dados, n), path.join(lado, n));
+      const base = path.join(data, `${STORES}-${new Date().toISOString().replace(/\D/g, "").slice(0, 14)}`);
+      let side = base;
+      for (let k = 2; fs.existsSync(side); k++) side = `${base}-${k}`; // a troca que recomeçou no mesmo segundo
+      fs.mkdirSync(side, { mode: 0o700 });
+      for (const n of staleList) fs.renameSync(path.join(data, n), path.join(side, n));
     }
-    fs.writeFileSync(path.join(conferida, ".trocando"), "");
-    for (const n of novos) if (n !== ".trocando") fs.renameSync(path.join(conferida, n), path.join(dados, n));
-    tirar(conferida);
-    const recebida = JSON.parse(fs.readFileSync(path.join(dados, "mudanca-recebida.json"), "utf8"));
-    tirar(origem);
-    noSino(app, "dismiss");
-    log(`Mudança: ${recebida.arquivos} arquivos do módulo antigo (${recebida.versao}) recebidos e conferidos. A cópia da pasta share foi apagada.`);
-    return recebida;
+    fs.writeFileSync(path.join(checked, ".trocando"), "");
+    for (const n of newOnes) if (n !== ".trocando") fs.renameSync(path.join(checked, n), path.join(data, n));
+    remove(checked);
+    const received = JSON.parse(fs.readFileSync(path.join(data, "mudanca-recebida.json"), "utf8"));
+    remove(origin);
+    onBell(app, "dismiss");
+    log(`Mudança: ${received.arquivos} arquivos do módulo antigo (${received.versao}) recebidos e conferidos. A cópia da pasta share foi apagada.`);
+    return received;
   } catch (e) {
-    tirar(chegando);
-    log(`Mudança: não recebi os dados do módulo antigo (${e.message}). A cópia continua em ${origem}.`);
-    noSino(app, "create", `Não recebi os dados do módulo antigo (${app}): ${e.message}. **Nada se perdeu**: a cópia continua guardada. Resolva isso e reinicie o módulo, que ele tenta de novo. Até lá, não desinstale o módulo antigo.`);
+    remove(arriving);
+    log(`Mudança: não recebi os dados do módulo antigo (${e.message}). A cópia continua em ${origin}.`);
+    onBell(app, "create", `Não recebi os dados do módulo antigo (${app}): ${e.message}. **Nada se perdeu**: a cópia continua guardada. Resolva isso e reinicie o módulo, que ele tenta de novo. Até lá, não desinstale o módulo antigo.`);
     return null;
   }
 }

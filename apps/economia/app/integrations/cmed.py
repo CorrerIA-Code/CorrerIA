@@ -20,9 +20,9 @@ from array import array
 from functools import lru_cache
 
 OLD_DAYS = 60  # a Anvisa põe uma tabela nova quase todo mês: com mais que isso, o preço máximo pode ser outro
-BAIXA_MAX = 60 * 1024 * 1024  # a planilha tem uns 13 MB
-ABERTA_MAX = 400 * 1024 * 1024  # cada parte dela, aberta: a maior tem uns 70 MB
-TEXTOS_MAX, LINHAS_MAX, PEDACO = 3_000_000, 200_000, 1 << 18
+LOW_MAX = 60 * 1024 * 1024  # a planilha tem uns 13 MB
+OPEN_MAX = 400 * 1024 * 1024  # cada parte dela, aberta: a maior tem uns 70 MB
+TEXTS_MAX, MAX_ROWS, CHUNK = 3_000_000, 200_000, 1 << 18
 
 
 # ---------- a página e a planilha ----------
@@ -44,154 +44,154 @@ def _version(file, text):
     return "x" + hashlib.sha256(file.encode()).hexdigest()[:12]
 
 
-def acha_link(pagina, endereco):
+def find_link(page, address):
     """(endereço, versão) da lista do consumidor mais nova que a página mostra; (None, "") sem nenhuma. Acha pelo que o link diz que é, no texto ou no nome do arquivo: a Anvisa muda o
     jeito do nome. Só uma planilha do mesmo site."""
     found = []
-    for href, text in LINK.findall(pagina):
-        url, text = urllib.parse.urljoin(endereco, html.unescape(href).strip()), html.unescape(re.sub(r"<[^>]*>", " ", text))
+    for href, text in LINK.findall(page):
+        url, text = urllib.parse.urljoin(address, html.unescape(href).strip()), html.unescape(re.sub(r"<[^>]*>", " ", text))
         sheet = SHEET.fullmatch(urllib.parse.urlsplit(url).path)
-        if sheet and urllib.parse.urlsplit(url)[:2] == urllib.parse.urlsplit(endereco)[:2]:
+        if sheet and urllib.parse.urlsplit(url)[:2] == urllib.parse.urlsplit(address)[:2]:
             file = urllib.parse.unquote(sheet[1].rsplit("/", 1)[-1])
-            name = re.sub(r"[_-]+", " ", _limpo(f"{text} {file}"))
+            name = re.sub(r"[_-]+", " ", _cleaned(f"{text} {file}"))
             if CONSUMER.search(name) and not GOVERNMENT.search(name):
                 found.append((url, _version(file, text)))
     return max(found, key=lambda x: x[1] if x[1][0] != "x" else "", default=(None, ""))
 
 
-def _pedacos(z, nome, fim):
+def _chunks(z, name, end):
     """O texto de uma parte da planilha, aos pedaços que terminam em `fim`."""
-    if z.getinfo(nome).file_size > ABERTA_MAX:
+    if z.getinfo(name).file_size > OPEN_MAX:
         raise ValueError("planilha grande demais")
-    resto, de, total = "", codecs.getincrementaldecoder("utf-8")("replace"), 0
-    with z.open(nome) as f:
+    rest, src, total = "", codecs.getincrementaldecoder("utf-8")("replace"), 0
+    with z.open(name) as f:
         while True:
-            b = f.read(PEDACO)
+            b = f.read(CHUNK)
             total += len(b)
-            if total > ABERTA_MAX or len(resto) > 8 * PEDACO:
+            if total > OPEN_MAX or len(rest) > 8 * CHUNK:
                 raise ValueError("planilha grande demais")
-            resto += de.decode(b, not b)
-            i = resto.rfind(fim)
+            rest += src.decode(b, not b)
+            i = rest.rfind(end)
             if i >= 0:
-                yield resto[:i + len(fim)]
-                resto = resto[i + len(fim):]
+                yield rest[:i + len(end)]
+                rest = rest[i + len(end):]
             if not b:
                 return
 
 
-class _Textos:
+class _Texts:
     """Os textos da planilha (uns 340 mil), num bloco só: cada um numa string do Python gastaria muito mais memória."""
 
     def __init__(self, z):
-        self.dado, self.ini = bytearray(), array("L", [0])
+        self.datum, self.ini = bytearray(), array("L", [0])
         if "xl/sharedStrings.xml" not in z.namelist():
             return
-        for p in _pedacos(z, "xl/sharedStrings.xml", "</si>"):
+        for p in _chunks(z, "xl/sharedStrings.xml", "</si>"):
             for m in re.finditer(r"<si(?:\s[^>]*)?>(.*?)</si>|<si/>", p, re.S):
-                self.dado += html.unescape("".join(re.findall(r"<t(?:\s[^>]*)?>([^<]*)</t>", m.group(1) or "")))[:2000].encode("utf-8")
-                self.ini.append(len(self.dado))
-                if len(self.ini) > TEXTOS_MAX:
+                self.datum += html.unescape("".join(re.findall(r"<t(?:\s[^>]*)?>([^<]*)</t>", m.group(1) or "")))[:2000].encode("utf-8")
+                self.ini.append(len(self.datum))
+                if len(self.ini) > TEXTS_MAX:
                     raise ValueError("planilha grande demais")
 
     def __getitem__(self, i):
-        return self.dado[self.ini[i]:self.ini[i + 1]].decode("utf-8") if 0 <= i < len(self.ini) - 1 else ""
+        return self.datum[self.ini[i]:self.ini[i + 1]].decode("utf-8") if 0 <= i < len(self.ini) - 1 else ""
 
 
-def _linhas(z, nome, textos):
+def _rows(z, name, texts):
     """Cada linha de uma aba: {coluna: valor}."""
     n = 0
-    for p in _pedacos(z, nome, "</row>"):
+    for p in _chunks(z, name, "</row>"):
         for m in re.finditer(r"<row(?:\s[^>]*)?>(.*?)</row>", p, re.S):
             n += 1
-            if n > LINHAS_MAX:
+            if n > MAX_ROWS:
                 raise ValueError("planilha grande demais")
             out = {}
-            for col, attrs, dentro in re.findall(r'<c\s+r="([A-Z]{1,3})\d+"([^>]*?)(?:/>|>(.*?)</c>)', m.group(1), re.S):
-                v = re.search(r"<v>([^<]*)</v>", dentro)
+            for col, attrs, inside in re.findall(r'<c\s+r="([A-Z]{1,3})\d+"([^>]*?)(?:/>|>(.*?)</c>)', m.group(1), re.S):
+                v = re.search(r"<v>([^<]*)</v>", inside)
                 if v:
-                    out[col] = textos[int(v.group(1))] if 't="s"' in attrs and v.group(1).isdigit() else html.unescape(v.group(1))
+                    out[col] = texts[int(v.group(1))] if 't="s"' in attrs and v.group(1).isdigit() else html.unescape(v.group(1))
                 elif 't="inlineStr"' in attrs:
-                    out[col] = html.unescape("".join(re.findall(r"<t(?:\s[^>]*)?>([^<]*)</t>", dentro)))
+                    out[col] = html.unescape("".join(re.findall(r"<t(?:\s[^>]*)?>([^<]*)</t>", inside)))
             yield out
 
 
-CAMPOS = {"SUBSTANCIA": "subst", "CNPJ": "cnpj", "LABORATORIO": "lab", "EAN 1": "ean1", "EAN 2": "ean2", "EAN 3": "ean3", "PRODUTO": "produto",
+FIELDS = {"SUBSTANCIA": "subst", "CNPJ": "cnpj", "LABORATORIO": "lab", "EAN 1": "ean1", "EAN 2": "ean2", "EAN 3": "ean3", "PRODUTO": "produto",
           "APRESENTACAO": "apres", "REGIME DE PRECO": "regime", "RESTRICAO HOSPITALAR": "hosp", "ICMS 0%": "icms0", "TARJA": "tarja"}
-PRECISA = {"subst", "lab", "ean1", "produto", "apres", "tipo", "regime"}
+NEEDS = {"subst", "lab", "ean1", "produto", "apres", "tipo", "regime"}
 
 
-def _cabecalho(linha):
+def _header(row):
     """{coluna: campo} da linha do cabeçalho (os preços máximos viram «pmc 18», «pmc 19.5»); None se não é ela."""
     out = {}
-    for col, v in linha.items():
-        t = re.sub(r"\s+", " ", _sem_acento(v)).upper().strip()
+    for col, v in row.items():
+        t = re.sub(r"\s+", " ", _strip_accent(v)).upper().strip()
         pmc = re.fullmatch(r"PMC (\d{1,2}(?:,\d)?) ?%", t)
-        campo = CAMPOS.get(t) or ("tipo" if t.startswith("TIPO DE PRODUTO") else "vendido" if t.startswith("COMERCIALIZACAO")
+        field = FIELDS.get(t) or ("tipo" if t.startswith("TIPO DE PRODUTO") else "vendido" if t.startswith("COMERCIALIZACAO")
                                   else "pmc " + pmc.group(1).replace(",", ".") if pmc else None)
-        if campo:
-            out[col] = campo
-    return out if PRECISA <= set(out.values()) and any(c.startswith("pmc ") for c in out.values()) else None
+        if field:
+            out[col] = field
+    return out if NEEDS <= set(out.values()) and any(c.startswith("pmc ") for c in out.values()) else None
 
 
-def le_planilha(caminho):
+def read_spreadsheet(full_path):
     """Cada apresentação da planilha: {campo: valor}. ValueError quando não é a planilha da CMED."""
-    with zipfile.ZipFile(caminho) as z:
-        abas = sorted((n for n in z.namelist() if re.fullmatch(r"xl/worksheets/sheet\d+\.xml", n)), key=lambda n: int(re.search(r"\d+", n).group()))
-        textos = _Textos(z)
-        for aba in abas:
-            campos = None
-            for i, linha in enumerate(_linhas(z, aba, textos)):
-                if campos is None:
-                    campos = _cabecalho(linha)
-                    if campos is None and i >= 300:
+    with zipfile.ZipFile(full_path) as z:
+        tabs = sorted((n for n in z.namelist() if re.fullmatch(r"xl/worksheets/sheet\d+\.xml", n)), key=lambda n: int(re.search(r"\d+", n).group()))
+        texts = _Texts(z)
+        for tab in tabs:
+            fields = None
+            for i, row in enumerate(_rows(z, tab, texts)):
+                if fields is None:
+                    fields = _header(row)
+                    if fields is None and i >= 300:
                         break
                     continue
-                yield {campo: re.sub(r"\s+", " ", linha.get(col, "")).strip() for col, campo in campos.items()}
-            if campos:
+                yield {field: re.sub(r"\s+", " ", row.get(col, "")).strip() for col, field in fields.items()}
+            if fields:
                 return
     raise ValueError("a planilha não tem as colunas da CMED")
 
 
 # ---------- a substância, a dose, a forma e a quantidade ----------
 
-def _sem_acento(t):
+def _strip_accent(t):
     t = unicodedata.normalize("NFKD", str(t or ""))
     return "".join(c for c in t if not unicodedata.combining(c))
 
 
-def _limpo(t):
-    return re.sub(r"\s+", " ", _sem_acento(str(t or "").lower().replace("µ", "u").replace("μ", "u"))).strip()
+def _cleaned(t):
+    return re.sub(r"\s+", " ", _strip_accent(str(t or "").lower().replace("µ", "u").replace("μ", "u"))).strip()
 
 
-_AGUA = re.compile(r"(?:mono|di|tri|tetra|penta|hexa|hepta|hemi|sesqui|seski)?-?(?:h?idratad[oa])|hidrat[oa]|anidr[oa]")
+_WATER = re.compile(r"(?:mono|di|tri|tetra|penta|hexa|hepta|hemi|sesqui|seski)?-?(?:h?idratad[oa])|hidrat[oa]|anidr[oa]")
 _METAL = re.compile(r"(?:mono|di|dis)?(?:sodic[oa]|potassic[oa]|calcic[oa]|magnesic[oa])|(?:mono|di)?(?:sodio|potassio|calcio|magnesio)|zinco|zincic[oa]")
-_SAL = re.compile(r"(?:di|hemi|mono)?\w{3,}ato|(?:di|mono)?(?:cloridrato|bromidrato)|brometo|iodeto|cloreto|fluoreto|trometamol|arginina|olamina|medoxomila|cilexetila"
+_SALT = re.compile(r"(?:di|hemi|mono)?\w{3,}ato|(?:di|mono)?(?:cloridrato|bromidrato)|brometo|iodeto|cloreto|fluoreto|trometamol|arginina|olamina|medoxomila|cilexetila"
                   r"|axetila?|etexilato|pivoxila")
 # os sais que são só o par do metal: «cloreto de sódio» é o nome inteiro; «clavulanato de potássio» é o clavulanato
-_COMUM = re.compile(r"cloreto|brometo|iodeto|fluoreto|(?:bi)?carbonato|sulfato|(?:hidrogeno)?fosfato|citrato|gluconato|lactato|acetato|nitrato|glicerofosfato|aspartato"
+_COMMON = re.compile(r"cloreto|brometo|iodeto|fluoreto|(?:bi)?carbonato|sulfato|(?:hidrogeno)?fosfato|citrato|gluconato|lactato|acetato|nitrato|glicerofosfato|aspartato"
                     r"|ascorbato|pidolato|estearato|silicato|oxido|hidroxido")
-_LIGA = {"de", "do", "da", "dos", "das", "e", "com", "em", "a", "o"}
+_LINKS = {"de", "do", "da", "dos", "das", "e", "com", "em", "a", "o"}
 
 
-def ativos(substancia):
+def actives(substance):
     """(as palavras do princípio ativo, as do sal) de uma substância já limpa."""
-    ps = [p for p in re.findall(r"[a-z0-9]+(?:-[a-z0-9]+)*", substancia) if p not in _LIGA and not _AGUA.fullmatch(p) and not p.isdigit()]
-    sal = {p for p in ps if _METAL.fullmatch(p) or _SAL.fullmatch(p)}
-    nucleo = set(ps) - sal
-    if not nucleo:
+    ps = [p for p in re.findall(r"[a-z0-9]+(?:-[a-z0-9]+)*", substance) if p not in _LINKS and not _WATER.fullmatch(p) and not p.isdigit()]
+    salt = {p for p in ps if _METAL.fullmatch(p) or _SALT.fullmatch(p)}
+    core = set(ps) - salt
+    if not core:
         anion = {p for p in ps if not _METAL.fullmatch(p)}
-        nucleo = set(ps) if not anion or any(_COMUM.fullmatch(p) for p in anion) else anion
-    return nucleo, sal - nucleo
+        core = set(ps) if not anion or any(_COMMON.fullmatch(p) for p in anion) else anion
+    return core, salt - core
 
 
-def chave(substancia):
+def key(substance):
     """A substância sem a água (monoidratada, tri-hidratada) e sem a ordem: «amoxicilina;clavulanato potassio»."""
-    partes = []
-    for s in re.split(r"[;+]", _limpo(substancia)):
-        nucleo, sal = ativos(s)
-        if nucleo:
-            partes.append(" ".join(sorted(nucleo) + sorted(sal)))
-    return ";".join(sorted(set(partes)))
+    parts = []
+    for s in re.split(r"[;+]", _cleaned(substance)):
+        core, salt = actives(s)
+        if core:
+            parts.append(" ".join(sorted(core) + sorted(salt)))
+    return ";".join(sorted(set(parts)))
 
 
 _NUM = r"(?:\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)"
@@ -200,38 +200,38 @@ _UNI = {"mcg": 1, "ug": 1, "mg": 1000, "g": 1_000_000}
 _DOSE = re.compile(rf"\(?((?:{_NUM}\s*(?:mcg|ug|mg|g|ui)?\s*[+/]\s*)*)({_NUM})\s*\)?\s*(mcg|ug|mg|g|ui)(?![a-z0-9])(?:\s*/\s*({_NUM})?\s*(ml|g|dose|h)(?![a-z]))?")
 
 
-def _numero(n):
+def _number(n):
     if "," in n or (re.fullmatch(r"\d{1,3}(\.\d{3})+", n) and not n.startswith("0")):
         n = n.replace(".", "").replace(",", ".")
     return float(n)
 
 
-def _uma(n, uni, por, quanto):
-    v = _numero(n) * _UNI.get(uni, 1) / (_numero(por) if por else 1)
-    return f"{v:.6g}{'ui' if uni == 'ui' else ''}" + (f"/{quanto}" if quanto else "")
+def _a_single(n, uni, by, how_much):
+    v = _number(n) * _UNI.get(uni, 1) / (_number(by) if by else 1)
+    return f"{v:.6g}{'ui' if uni == 'ui' else ''}" + (f"/{how_much}" if how_much else "")
 
 
 def doses(t):
     """As doses de um texto limpo, em ordem («50000», «500000/ml»), e o texto sem elas."""
     out = []
 
-    def tira(m):
-        antes, n, uni, por, quanto = m.groups()
-        for a, u in re.findall(rf"({_NUM})\s*(mcg|ug|mg|g|ui)?", antes):
-            out.append(_uma(a, u or uni, por, quanto))
-        out.append(_uma(n, uni, por, quanto))
+    def strip(m):
+        before, n, uni, by, how_much = m.groups()
+        for a, u in re.findall(rf"({_NUM})\s*(mcg|ug|mg|g|ui)?", before):
+            out.append(_a_single(a, u or uni, by, how_much))
+        out.append(_a_single(n, uni, by, how_much))
         return " "
-    resto = _DOSE.sub(tira, t)
-    return sorted(out), resto
+    rest = _DOSE.sub(strip, t)
+    return sorted(out), rest
 
 
-_FORMA = re.compile(r"\b(com|cap|caps|drg|drag|sol|sus|po|xpe|xarope|crem|creme|pom|gel|gran|elx|loc|emu|ades|pas|ovl|sup|aer|spr|xam|sab|col|pasta|esm|past|tint|imp|filme|fil)\b")
-_EMBALA = re.compile(r"\b(?:ct|cx|fr|bl|bg|env|envol|envs?|pote|pt|est|estj|disp|cart|car|sach|sache|vd|lat|kit|str|strip|fa|amp|tb|dispens|flac|bis|seringa|ser|carp|can|caneta"
+_SHAPE = re.compile(r"\b(com|cap|caps|drg|drag|sol|sus|po|xpe|xarope|crem|creme|pom|gel|gran|elx|loc|emu|ades|pas|ovl|sup|aer|spr|xam|sab|col|pasta|esm|past|tint|imp|filme|fil)\b")
+_PACKS = re.compile(r"\b(?:ct|cx|fr|bl|bg|env|envol|envs?|pote|pt|est|estj|disp|cart|car|sach|sache|vd|lat|kit|str|strip|fa|amp|tb|dispens|flac|bis|seringa|ser|carp|can|caneta"
                       r"|al|plas|display)\b")
-_FORMA_IGNORA = {"rev", "dura", "gel", "gela", "derm", "sulc", "or", "got", "simples", "de", "p", "po", "gran"}
+_SHAPE_IGNORE = {"rev", "dura", "gel", "gela", "derm", "sulc", "or", "got", "simples", "de", "p", "po", "gran"}
 
 
-def _forma(t):
+def _shape(t):
     """«COM REV LIB PROL» → «com lib prol»; «PO SUS OR» → «sus»; «CAP GEL DURA» → «cap»."""
     ps = [p for p in re.findall(r"[a-z]+", t)]
     if not ps:
@@ -242,33 +242,33 @@ def _forma(t):
     elif "sol" in ps[1:] and ps[0] in ("po", "gran"):
         ps = ["sol", *ps[:1], *(p for p in ps[1:] if p != "sol")]
         return " ".join(dict.fromkeys(ps[:1] + [p for p in ps[1:] if p not in ("or", "de")]))
-    resto = [p for p in ps[1:] if p not in _FORMA_IGNORA]
-    return " ".join([{"caps": "cap", "creme": "crem", "drag": "drg"}.get(ps[0], ps[0]), *sorted(set(resto))])
+    rest = [p for p in ps[1:] if p not in _SHAPE_IGNORE]
+    return " ".join([{"caps": "cap", "creme": "crem", "drag": "drg"}.get(ps[0], ps[0]), *sorted(set(rest))])
 
 
-def apresenta(texto):
+def presents(text):
     """A apresentação da planilha em partes: {doses, forma, quant, dose}. «50 MG COM REV CT BL AL PLAS OPC X 30» → 50 mg, com, 30 unidades."""
-    t = _limpo(texto)
-    f = _FORMA.search(t)
+    t = _cleaned(text)
+    f = _SHAPE.search(t)
     if not f:
         return None
-    ds, resto = doses(t[:f.start()])
-    corpo = t[f.start():]
-    e = _EMBALA.search(corpo)
-    if not ds or re.search(r"\d", resto) or not e:  # sobrou número na dose: ela não foi entendida
+    ds, rest = doses(t[:f.start()])
+    body = t[f.start():]
+    e = _PACKS.search(body)
+    if not ds or re.search(r"\d", rest) or not e:  # sobrou número na dose: ela não foi entendida
         return None
-    pac = re.split(r"\s*\+|\(", corpo[e.start():])[0]
+    pac = re.split(r"\s*\+|\(", body[e.start():])[0]
     qs = re.findall(rf"\bx\s*({_NUM})\s*([a-z]*)", pac)
-    varios = re.search(r"\b(?:ct|cx)\s+(\d+)\s+[a-z]", pac)
+    several = re.search(r"\b(?:ct|cx)\s+(\d+)\s+[a-z]", pac)
     quant = ""
-    if len(qs) == 1 and not (varios and int(varios.group(1)) > 1) and qs[0][1] in ("", "ml", "g"):
-        quant = f"{_numero(qs[0][0]):g}{qs[0][1]}"
-    return {"doses": "+".join(ds), "forma": _forma(corpo[:e.start()]), "quant": quant, "dose": re.sub(r"\s*,0+(?=\D)", "", t[:f.start()]).strip()}
+    if len(qs) == 1 and not (several and int(several.group(1)) > 1) and qs[0][1] in ("", "ml", "g"):
+        quant = f"{_number(qs[0][0]):g}{qs[0][1]}"
+    return {"doses": "+".join(ds), "forma": _shape(body[:e.start()]), "quant": quant, "dose": re.sub(r"\s*,0+(?=\D)", "", t[:f.start()]).strip()}
 
 
 # ---------- a base ----------
 
-def _centavos(v):
+def _cents(v):
     v = str(v or "").strip()
     try:
         x = float(v.replace(".", "").replace(",", ".")) if "," in v else float(v)
@@ -282,13 +282,13 @@ def _ean(v):
     return v.zfill(13) if 7 <= len(v) <= 14 else ""
 
 
-TIPOS = {"generico": "g", "similar": "s"}
+KINDS = {"generico": "g", "similar": "s"}
 
 
-def monta(planilha, destino, versao=""):
+def assemble(spreadsheet, destination, version=""):
     """A planilha no banco pequeno: uma linha por apresentação que a farmácia vende. Devolve quantas."""
     import sqlite3
-    tmp = destino + ".novo"
+    tmp = destination + ".novo"
     if os.path.exists(tmp):
         os.remove(tmp)
     con = sqlite3.connect(tmp)
@@ -298,151 +298,151 @@ def monta(planilha, destino, versao=""):
                           "CREATE TABLE ap(id INTEGER PRIMARY KEY, subst TEXT, nome_subst TEXT, produto TEXT, lab TEXT, cnpj TEXT, tipo TEXT, livre INT, icms0 INT, vendido INT,"
                           " tarja TEXT, doses TEXT, forma TEXT, quant TEXT, dose TEXT, pmc TEXT);"
                           "CREATE TABLE eans(ean TEXT, ap INT);")
-        n, ali = 0, None
-        for x in le_planilha(planilha):
-            if ali is None:
-                ali = sorted((k[4:] for k in x if k.startswith("pmc ")), key=float)
-            if _limpo(x.get("hosp")) == "sim":
+        n, there = 0, None
+        for x in read_spreadsheet(spreadsheet):
+            if there is None:
+                there = sorted((k[4:] for k in x if k.startswith("pmc ")), key=float)
+            if _cleaned(x.get("hosp")) == "sim":
                 continue
-            a = apresenta(x["apres"]) or {"doses": "", "forma": "", "quant": "", "dose": ""}
-            tipo, tarja = _limpo(x["tipo"]), _limpo(x.get("tarja"))
+            a = presents(x["apres"]) or {"doses": "", "forma": "", "quant": "", "dose": ""}
+            kind, stripe_band = _cleaned(x["tipo"]), _cleaned(x.get("tarja"))
             n += 1
             con.execute("INSERT INTO ap VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                        (n, chave(x["subst"]), x["subst"][:200], x["produto"][:120], x["lab"][:120], re.sub(r"\D", "", x.get("cnpj") or "") or x["lab"][:60], TIPOS.get(tipo, "n"),
-                         int(_limpo(x["regime"]) != "regulado"), int(_limpo(x.get("icms0")) == "sim"), int(_limpo(x.get("vendido", "sim")) == "sim"),
-                         "s" if "sem tarja" in tarja else "p" if "preta" in tarja else "v" if "vermelha" in tarja else "", a["doses"], a["forma"], a["quant"], a["dose"][:80],
-                         ",".join(str(_centavos(x.get("pmc " + k))) for k in ali)))
+                        (n, key(x["subst"]), x["subst"][:200], x["produto"][:120], x["lab"][:120], re.sub(r"\D", "", x.get("cnpj") or "") or x["lab"][:60], KINDS.get(kind, "n"),
+                         int(_cleaned(x["regime"]) != "regulado"), int(_cleaned(x.get("icms0")) == "sim"), int(_cleaned(x.get("vendido", "sim")) == "sim"),
+                         "s" if "sem tarja" in stripe_band else "p" if "preta" in stripe_band else "v" if "vermelha" in stripe_band else "", a["doses"], a["forma"], a["quant"], a["dose"][:80],
+                         ",".join(str(_cents(x.get("pmc " + k))) for k in there)))
             con.executemany("INSERT INTO eans VALUES(?,?)", [(e, n) for e in {_ean(x.get(c)) for c in ("ean1", "ean2", "ean3")} if e])
         if not n:
             raise ValueError("a planilha veio vazia")
         con.executescript("CREATE INDEX ap_s ON ap(subst, doses); CREATE INDEX ean_i ON eans(ean);")
-        con.executemany("INSERT INTO meta VALUES(?,?)", [("versao", versao), ("aliquotas", json.dumps(ali)), ("linhas", str(n))])
+        con.executemany("INSERT INTO meta VALUES(?,?)", [("versao", version), ("aliquotas", json.dumps(there)), ("linhas", str(n))])
         con.commit()
     except BaseException:
         con.close()
         os.remove(tmp)
         raise
     con.close()
-    os.replace(tmp, destino)
+    os.replace(tmp, destination)
     return n
 
 
 # ---------- o nome do item ----------
 
-_FORAS = {"vet", "veterinario", "veterinaria", "pet", "cao", "caes", "cachorro", "cachorros", "gato", "gatos", "canino", "felino", "manipulado", "manipulada", "manipulados"}
+_OUTSIDES = {"vet", "veterinario", "veterinaria", "pet", "cao", "caes", "cachorro", "cachorros", "gato", "gatos", "canino", "felino", "manipulado", "manipulada", "manipulados"}
 # a forma no nome do item → como a planilha começa a dela
-_FORMAS_NOME = ((r"comp(?:rimidos?|rs?|s)?|cprs?|cps?|drageas?", ("com", "drg", "pas")), (r"caps?|capsulas?", ("cap",)), (r"xarope", ("xpe",)), (r"gotas?", ("sol", "sus", "emu")),
+_NAME_SHAPES = ((r"comp(?:rimidos?|rs?|s)?|cprs?|cps?|drageas?", ("com", "drg", "pas")), (r"caps?|capsulas?", ("cap",)), (r"xarope", ("xpe",)), (r"gotas?", ("sol", "sus", "emu")),
                 (r"suspensao", ("sus",)), (r"solucao", ("sol",)), (r"creme", ("crem",)), (r"pomada", ("pom",)), (r"gel", ("gel",)), (r"locao", ("loc",)), (r"adesivos?", ("ades",)),
                 (r"injetavel|ampolas?|canetas?|injecao", ("sol", "sus", "po")), (r"colirio", ("sol", "sus")), (r"spray|aerossol", ("sol", "sus", "aer", "spr")))
-_UNIDADES = r"(?:comp(?:rimidos?|rs?|s)?|cprs?|cps?|caps?|capsulas?|drageas?|un|und|unid|unidades?|pastilhas?|adesivos?)"
-_DE_JEITO = {"prol": r"xr|sr|er|xl|lp|ap|cr|od|retard|prolongada", "orodisp": r"odt|orodispersive(?:l|is)|flash|zydis", "mast": r"mastigave(?:l|is)", "efev": r"efervescentes?",
+_UNITS = r"(?:comp(?:rimidos?|rs?|s)?|cprs?|cps?|caps?|capsulas?|drageas?|un|und|unid|unidades?|pastilhas?|adesivos?)"
+_NO_WAY = {"prol": r"xr|sr|er|xl|lp|ap|cr|od|retard|prolongada", "orodisp": r"odt|orodispersive(?:l|is)|flash|zydis", "mast": r"mastigave(?:l|is)", "efev": r"efervescentes?",
              "subl": r"sublingua(?:l|is)", "mole": r"mole|liquigel|gelatinosas?", "vag": r"vagina(?:l|is)", "oft": r"colirio|oftalmic[oa]", "nas": r"nasa(?:l|is)", "inj": r"injetavel|ampolas?|canetas?|injecao",
              "sus": r"dispersive(?:l|is)|para suspensao"}
-_JEITOS = {"prol", "orodisp", "mast", "efev", "subl", "mole", "vag", "oft", "nas", "inj", "retard", "mod", "sus"}
+_WAYS = {"prol", "orodisp", "mast", "efev", "subl", "mole", "vag", "oft", "nas", "inj", "retard", "mod", "sus"}
 # as palavras do laboratório que não dizem qual é ele; e o nome que a farmácia usa no lugar do da empresa
-_LAB_COMUM = set("laboratorio laboratorios industria industrial comercio produtos farmaceutica farmaceutico farmaceuticos farmaceuticas quimica quimico quimicos farmoquimica brasil brasileiro"
+_COMMON_LAB = set("laboratorio laboratorios industria industrial comercio produtos farmaceutica farmaceutico farmaceuticos farmaceuticas quimica quimico quimicos farmoquimica brasil brasileiro"
                  " nacional instituto pharma ltda limitada cia fundacao para remedio popular universidade federal grande norte estado cientifica biologica medicamentos importadora importacao"
                  " exportacao distribuidora uniao nova saude vida biociencias com ind sul rio sao paulo minas geral".split())
-_LAB_NOME = {"neo quimica": "brainfarma"}
+_LAB_NAME = {"neo quimica": "brainfarma"}
 # o nome que é o do próprio produto, de qualquer laboratório: não é marca
-_NAO_MARCA = set("vitamina vitaminas complexo soro agua alcool polivitaminico calcio ferro sal oleo extrato xarope pomada creme gel acido colageno magnesio zinco glicose lactulose".split())
+_NOT_A_BRAND = set("vitamina vitaminas complexo soro agua alcool polivitaminico calcio ferro sal oleo extrato xarope pomada creme gel acido colageno magnesio zinco glicose lactulose".split())
 # o fim do nome de outros princípios ativos: com um deles sobrando, o item é uma combinação
-_OUTRO = re.compile(r"\w*(?:sartana|pril|gliptina|gliflozina|statina|tiazida|dipino|olol|formina|glitazona|terol|sona|solona|mida|talidona|lorida|pirida|mibe|fibrato|dopa"
+_OTHER = re.compile(r"\w*(?:sartana|pril|gliptina|gliflozina|statina|tiazida|dipino|olol|formina|glitazona|terol|sona|solona|mida|talidona|lorida|pirida|mibe|fibrato|dopa"
                     r"|lactona|tropio|amol|onida|diol|gestrel|sterona|lukaste|parina|cilina|floxacino|micina|azol|feno|triptana|pirona)|hctz?|composto|plus|duo|cafeina")
 
 
 @lru_cache(maxsize=4096)
-def do_nome(nome):
+def of_name(name):
     """O que o nome de um item (ou de um produto da loja) diz: {doses, palavras, formas, jeitos, quant, mais}; None sem a dose."""
-    t = _limpo(nome)
-    liquido = re.search(r"/\s*\d*\s*(?:ml|g)\b|\b(?:creme|pomada|gel|locao|xarope|gotas?|suspensao|solucao)\b", t)
+    t = _cleaned(name)
+    net = re.search(r"/\s*\d*\s*(?:ml|g)\b|\b(?:creme|pomada|gel|locao|xarope|gotas?|suspensao|solucao)\b", t)
     qs = set()
 
     def quant(m):
-        qs.add(f"{_numero(m.group(1)):g}{m.group(2) if m.lastindex and m.lastindex > 1 and m.group(2) else ''}")
+        qs.add(f"{_number(m.group(1)):g}{m.group(2) if m.lastindex and m.lastindex > 1 and m.group(2) else ''}")
         return " "
     # primeiro o que é claramente a quantidade: «30 comprimidos», «c/ 30», «20 ml» (o «/5 ml» é da dose) e, no creme, «30 g»
-    t2 = re.sub(rf"(?<![\d.,/])({_NUM})\s*{_UNIDADES}\b\.?", quant, t)
+    t2 = re.sub(rf"(?<![\d.,/])({_NUM})\s*{_UNITS}\b\.?", quant, t)
     t2 = re.sub(rf"(?:\bc/|\bcom\b|\bcx\b|\bx\b)\s*({_NUM})(?!\s*(?:mg|mcg|ug|g|ui|ml|[.,/\d]))\b", quant, t2)
     t2 = re.sub(rf"(?<![\d.,/])(?<!/ )({_NUM})\s*(ml)\b(?!\s*/)", quant, t2)
-    if liquido:
-        ultimo = list(re.finditer(rf"(?<![\d.,/])(?<!/ )({_NUM})\s*(g)\b(?!\s*/)", t2))
-        if ultimo:
-            quant(ultimo[-1])
-            t2 = t2[:ultimo[-1].start()] + " " + t2[ultimo[-1].end():]
-    ds, resto = doses(t2)
+    if net:
+        last = list(re.finditer(rf"(?<![\d.,/])(?<!/ )({_NUM})\s*(g)\b(?!\s*/)", t2))
+        if last:
+            quant(last[-1])
+            t2 = t2[:last[-1].start()] + " " + t2[last[-1].end():]
+    ds, rest = doses(t2)
     if not ds:
         return None
-    formas = [f for r, f in _FORMAS_NOME if re.search(rf"(?<![a-z])(?:{r})(?![a-z])", t)]
-    return {"doses": "+".join(ds), "palavras": re.findall(r"[a-z]+(?:-[a-z]+)*", resto), "formas": formas, "quant": qs.pop() if len(qs) == 1 else "", "mais": "+" in t and len(ds) == 1,
-            "jeitos": {j for j, r in _DE_JEITO.items() if re.search(rf"\b(?:{r})\b", t)}}
+    shapes = [f for r, f in _NAME_SHAPES if re.search(rf"(?<![a-z])(?:{r})(?![a-z])", t)]
+    return {"doses": "+".join(ds), "palavras": re.findall(r"[a-z]+(?:-[a-z]+)*", rest), "formas": shapes, "quant": qs.pop() if len(qs) == 1 else "", "mais": "+" in t and len(ds) == 1,
+            "jeitos": {j for j, r in _NO_WAY.items() if re.search(rf"\b(?:{r})\b", t)}}
 
 
-def _serve_forma(n, forma):
+def _fits_shape(n, shape):
     """A forma da planilha cabe no que o nome diz?"""
-    ps = forma.split()
+    ps = shape.split()
     if not ps:
         return False
     return all(ps[0] in fs for fs in n["formas"])
 
 
-def _escolhe_forma(n, formas):
+def _choose_method(n, shapes):
     """Das formas que cabem, a que o nome diz; None na dúvida. Sem dizer (XR, mastigável…), a comum vem antes; só há uma, é ela."""
-    formas = sorted({f for f in formas if _serve_forma(n, f)})
-    tem = {f: _JEITOS & set(f.split()[1:]) for f in formas}
+    shapes = sorted({f for f in shapes if _fits_shape(n, f)})
+    has = {f: _WAYS & set(f.split()[1:]) for f in shapes}
     if n["jeitos"]:
-        formas = [f for f in formas if any(j in tem[f] or (j == "prol" and tem[f] & {"mod", "retard"}) for j in n["jeitos"])]
-    elif any(not tem[f] for f in formas):
-        formas = [f for f in formas if not tem[f]]
-        formas = [f for f in formas if " " not in f] or formas
-    return formas[0] if len(formas) == 1 else None
+        shapes = [f for f in shapes if any(j in has[f] or (j == "prol" and has[f] & {"mod", "retard"}) for j in n["jeitos"])]
+    elif any(not has[f] for f in shapes):
+        shapes = [f for f in shapes if not has[f]]
+        shapes = [f for f in shapes if " " not in f] or shapes
+    return shapes[0] if len(shapes) == 1 else None
 
 
-_POR_EXTENSO = {"com": ("comprimido", "comprimidos"), "cap": ("cápsula", "cápsulas"), "drg": ("drágea", "drágeas"), "pas": ("pastilha", "pastilhas"),
+_SPELLED_OUT = {"com": ("comprimido", "comprimidos"), "cap": ("cápsula", "cápsulas"), "drg": ("drágea", "drágeas"), "pas": ("pastilha", "pastilhas"),
                 "ades": ("adesivo", "adesivos")}
 
 
-def quant_txt(quant, forma):
+def quant_txt(quant, shape):
     """«30 comprimidos», «20 ml»; "" sem a quantidade."""
     m = re.fullmatch(r"([\d.]+)(ml|g)?", quant or "")
     if not m:
         return ""
     n = m.group(1).replace(".", ",")
-    return f"{n} {m.group(2) or _POR_EXTENSO.get(forma.split()[0] if forma else '', ('unidade', 'unidades'))[n != '1']}"
+    return f"{n} {m.group(2) or _SPELLED_OUT.get(shape.split()[0] if shape else '', ('unidade', 'unidades'))[n != '1']}"
 
 
-_JEITO_TXT = {"prol": "XR", "orodisp": "orodispersível", "mast": "mastigável", "efev": "efervescente", "subl": "sublingual", "vag": "vaginal", "oft": "oftálmico", "nas": "nasal"}
+_WAY_TXT = {"prol": "XR", "orodisp": "orodispersível", "mast": "mastigável", "efev": "efervescente", "subl": "sublingual", "vag": "vaginal", "oft": "oftálmico", "nas": "nasal"}
 
 
-def nome_da_busca(substancia, dose, forma, quant):
+def search_name(substance, dose, shape, quant):
     """O nome com que o genérico se procura nas farmácias: «Losartana 50 mg 30 comprimidos», sem o sal e sem a água."""
-    partes = []
-    for s in substancia.split(";"):
-        nucleo = ativos(_limpo(s))[0]
-        ps = [p for p in s.lower().split() if set(re.findall(r"[a-z0-9]+(?:-[a-z0-9]+)*", _limpo(p))) & (nucleo | _LIGA)]
-        while ps and _limpo(ps[-1]) in _LIGA:
+    parts = []
+    for s in substance.split(";"):
+        core = actives(_cleaned(s))[0]
+        ps = [p for p in s.lower().split() if set(re.findall(r"[a-z0-9]+(?:-[a-z0-9]+)*", _cleaned(p))) & (core | _LINKS)]
+        while ps and _cleaned(ps[-1]) in _LINKS:
             ps.pop()
-        while ps and _limpo(ps[0]) in _LIGA:  # «cloridrato de metformina» sem o sal
+        while ps and _cleaned(ps[0]) in _LINKS:  # «cloridrato de metformina» sem o sal
             ps.pop(0)
-        partes.append(" ".join(ps))
-    nome, dose = " + ".join(p for p in partes if p), dose.lower()
+        parts.append(" ".join(ps))
+    name, dose = " + ".join(p for p in parts if p), dose.lower()
     m = re.fullmatch(r"\(([^()]+)\)\s*([a-z/]+)", dose)  # «(875 + 125) mg» → «875 mg + 125 mg»
     if m:
         dose = " + ".join(f"{x.strip()} {m.group(2)}" for x in m.group(1).split("+"))
-    jeito = " ".join(_JEITO_TXT[j] for j in forma.split()[1:] if j in _JEITO_TXT)
-    return " ".join(f"{nome[:1].upper()}{nome[1:]} {dose} {jeito} {quant}".split())
+    manner = " ".join(_WAY_TXT[j] for j in shape.split()[1:] if j in _WAY_TXT)
+    return " ".join(f"{name[:1].upper()}{name[1:]} {dose} {manner} {quant}".split())
 
 
-def frase(x, reais):
+def sentence(x, brl):
     """O remédio para a Conversa e o CorrerIA; reais: como escrever um preço."""
     ps = []
     if x["genericos"]:
         ps.append(("há 1 genérico" if x["genericos"] == 1 else f"há {x['genericos']} genéricos") + " com a mesma substância e dose"
-                  + (f", o mais barato por {reais(x['mais_barato']['preco'])} no {x['mais_barato']['loja']} ({x['mais_barato']['nome']})" if x.get("mais_barato") else ""))
+                  + (f", o mais barato por {brl(x['mais_barato']['preco'])} no {x['mais_barato']['loja']} ({x['mais_barato']['nome']})" if x.get("mais_barato") else ""))
         if x["receita"]:
             ps.append("com receita, a troca é com o farmacêutico ou o médico")
     if x["maximo"]:
-        ps.append(f"preço máximo por lei {reais(x['maximo'])}" + (f", pela tabela da Anvisa de {x['tabela_velha']}, que tem mais de {OLD_DAYS} dias" if x.get("tabela_velha") else "") + (f" ({x['quantos']})" if x.get("quantos") else "")
+        ps.append(f"preço máximo por lei {brl(x['maximo'])}" + (f", pela tabela da Anvisa de {x['tabela_velha']}, que tem mais de {OLD_DAYS} dias" if x.get("tabela_velha") else "") + (f" ({x['quantos']})" if x.get("quantos") else "")
                   + (f", e passa dele o preço de {', '.join(x['acima_nomes'])}" + ("; confirmar se é o mesmo laboratório" if x["conferir"] else "") if x.get("acima_nomes") else ""))
     return "; ".join(ps)
 
@@ -450,123 +450,123 @@ def frase(x, reais):
 class Base:
     """A base aberta para ler. Os nomes das substâncias e das marcas ficam na memória (uns 8 mil); o resto, no banco."""
 
-    def __init__(self, caminho):
+    def __init__(self, full_path):
         import sqlite3
-        self.con = sqlite3.connect("file:" + urllib.parse.quote(os.path.abspath(caminho).replace("\\", "/")) + "?mode=ro&immutable=1", uri=True, check_same_thread=False)
+        self.con = sqlite3.connect("file:" + urllib.parse.quote(os.path.abspath(full_path).replace("\\", "/")) + "?mode=ro&immutable=1", uri=True, check_same_thread=False)
         try:
-            self._le()
+            self._read()
         except BaseException:
             self.con.close()
             raise
 
-    def _le(self):
+    def _read(self):
         meta = dict(self.con.execute("SELECT k, v FROM meta"))
-        self.versao, self.aliquotas = meta.get("versao", ""), json.loads(meta["aliquotas"])
-        self.substancias, self.marcas = [], {}
-        sais = {}
+        self.version, self.tax_rates = meta.get("versao", ""), json.loads(meta["aliquotas"])
+        self.substances, self.brands = [], {}
+        salts = {}
         for s, p in self.con.execute("SELECT DISTINCT subst, produto FROM ap WHERE tipo='g'"):  # «dipirona sódica» é como a farmácia chama a dipirona
-            sais.setdefault(s, set()).update(ativos(_limpo(p).replace("+", " "))[1])
+            salts.setdefault(s, set()).update(actives(_cleaned(p).replace("+", " "))[1])
         for (s,) in self.con.execute("SELECT DISTINCT subst FROM ap WHERE subst<>''"):
-            ns = [ativos(x) for x in s.split(";")]
-            self.substancias.append((s, frozenset().union(*(n for n, _ in ns)), frozenset().union(sais.get(s, ()), *(x for _, x in ns))))
+            ns = [actives(x) for x in s.split(";")]
+            self.substances.append((s, frozenset().union(*(n for n, _ in ns)), frozenset().union(salts.get(s, ()), *(x for _, x in ns))))
         for p, s in self.con.execute("SELECT DISTINCT produto, subst FROM ap WHERE tipo<>'g' AND subst<>''"):
-            ps = tuple(re.findall(r"[a-z]+(?:-[a-z]+)*", _limpo(p)))
-            nucleo, sal = next(((a, x) for y, a, x in self.substancias if y == s), (set(), set()))
-            if ps and len(ps[0]) > 2 and ps[0] not in _NAO_MARCA and not set(ps) <= nucleo | sal | _LIGA:
-                self.marcas.setdefault(ps[0], {}).setdefault(ps, set()).add((p, s))
+            ps = tuple(re.findall(r"[a-z]+(?:-[a-z]+)*", _cleaned(p)))
+            core, salt = next(((a, x) for y, a, x in self.substances if y == s), (set(), set()))
+            if ps and len(ps[0]) > 2 and ps[0] not in _NOT_A_BRAND and not set(ps) <= core | salt | _LINKS:
+                self.brands.setdefault(ps[0], {}).setdefault(ps, set()).add((p, s))
 
-    def fecha(self):
+    def closes(self):
         self.con.close()
 
     COLS = "id, subst, nome_subst, produto, lab, cnpj, tipo, livre, icms0, vendido, tarja, doses, forma, quant, dose, pmc"
 
-    def _ap(self, onde, *vals):
-        return [dict(zip(self.COLS.split(", "), r)) for r in self.con.execute(f"SELECT {self.COLS} FROM ap WHERE {onde}", vals)]
+    def _ap(self, where, *vals):
+        return [dict(zip(self.COLS.split(", "), r)) for r in self.con.execute(f"SELECT {self.COLS} FROM ap WHERE {where}", vals)]
 
-    def _marca(self, ps):
+    def _brand(self, ps):
         """A marca mais comprida que está no nome, com as palavras juntas."""
-        melhor = None
+        best = None
         for i, p in enumerate(ps):
-            for m, quais in self.marcas.get(p, {}).items():
-                if tuple(ps[i:i + len(m)]) == m and (melhor is None or len(m) > len(melhor[0])):
-                    melhor = (m, quais)
-        return melhor
+            for m, which_ones in self.brands.get(p, {}).items():
+                if tuple(ps[i:i + len(m)]) == m and (best is None or len(m) > len(best[0])):
+                    best = (m, which_ones)
+        return best
 
-    def _pelo_nome(self, nome):
+    def _by_name(self, name):
         """(as apresentações do nome, o que ele diz, se ele diz de que laboratório é); None sem certeza da substância ou da forma."""
-        n = do_nome(nome)
-        if not n or set(n["palavras"]) & _FORAS or n["mais"]:
+        n = of_name(name)
+        if not n or set(n["palavras"]) & _OUTSIDES or n["mais"]:
             return None
         ps = set(n["palavras"])
-        marca = self._marca(n["palavras"])
-        if marca:
-            rs = [r for p, s in marca[1] for r in self._ap("subst=? AND doses=? AND produto=?", s, n["doses"], p)]
+        brand = self._brand(n["palavras"])
+        if brand:
+            rs = [r for p, s in brand[1] for r in self._ap("subst=? AND doses=? AND produto=?", s, n["doses"], p)]
             if not rs:
-                marca = None
-        if not marca:
-            cabe = [s for s in self.substancias if s[1] <= ps and not {p for p in ps - s[1] if _METAL.fullmatch(p) or _SAL.fullmatch(p)} - s[2]
-                    and not any(_OUTRO.fullmatch(p) for p in ps - s[1] - s[2])]
-            maior = max((len(s[1]) for s in cabe), default=0)
-            rs = [r for s in cabe if len(s[1]) == maior for r in self._ap("subst=? AND doses=? AND tipo='g'", s[0], n["doses"])]
+                brand = None
+        if not brand:
+            fits = [s for s in self.substances if s[1] <= ps and not {p for p in ps - s[1] if _METAL.fullmatch(p) or _SALT.fullmatch(p)} - s[2]
+                    and not any(_OTHER.fullmatch(p) for p in ps - s[1] - s[2])]
+            larger = max((len(s[1]) for s in fits), default=0)
+            rs = [r for s in fits if len(s[1]) == larger for r in self._ap("subst=? AND doses=? AND tipo='g'", s[0], n["doses"])]
             if not rs:  # sem genérico, o nome da substância vale pelo que houver
-                rs = [r for s in cabe if len(s[1]) == maior for r in self._ap("subst=? AND doses=?", s[0], n["doses"])]
-        forma = _escolhe_forma(n, {r["forma"] for r in rs})
-        rs = [r for r in rs if r["forma"] == forma and (not n["quant"] or r["quant"] == n["quant"])]
+                rs = [r for s in fits if len(s[1]) == larger for r in self._ap("subst=? AND doses=?", s[0], n["doses"])]
+        shape = _choose_method(n, {r["forma"] for r in rs})
+        rs = [r for r in rs if r["forma"] == shape and (not n["quant"] or r["quant"] == n["quant"])]
         if not rs or len({r["subst"] for r in rs}) > 1:
             return None
         # o laboratório no nome («Losartana 50 mg EMS») escolhe o genérico dele
-        quem = ps | {lab for nome_dele, lab in _LAB_NOME.items() if nome_dele in " ".join(n["palavras"])}
-        do_lab = [] if marca else [r for r in rs if {p for p in re.findall(r"[a-z]{3,}", _limpo(r["lab"])) if p not in _LAB_COMUM} & quem]
-        return do_lab or rs, n, bool(marca or do_lab)
+        who = ps | {lab for its_name, lab in _LAB_NAME.items() if its_name in " ".join(n["palavras"])}
+        from_lab = [] if brand else [r for r in rs if {p for p in re.findall(r"[a-z]{3,}", _cleaned(r["lab"])) if p not in _COMMON_LAB} & who]
+        return from_lab or rs, n, bool(brand or from_lab)
 
-    def acha(self, nome, ean=""):
+    def finds(self, name, ean=""):
         """{"linhas": as apresentações iguais ao item, "codigo": achou pelo código, "quant": a quantidade certa ou ""}; None na dúvida."""
         e = _ean(ean)
         rs = self._ap("id IN (SELECT ap FROM eans WHERE ean=?) AND doses<>'' AND subst<>''", e) if e else []
         if rs and len({(r["subst"], r["doses"], r["forma"], r["quant"]) for r in rs}) == 1:
-            n = do_nome(nome)
+            n = of_name(name)
             return {"linhas": rs, "codigo": True, "quant": rs[0]["quant"], "nome_diz": bool(n and n["quant"] and n["quant"] == rs[0]["quant"]),
-                    "lab": bool((x := self._pelo_nome(nome)) and x[2])}
-        x = self._pelo_nome(nome)
+                    "lab": bool((x := self._by_name(name)) and x[2])}
+        x = self._by_name(name)
         if not x:
             return None
         return {"linhas": x[0], "codigo": False, "quant": x[1]["quant"], "nome_diz": bool(x[1]["quant"]), "lab": x[2]}
 
-    def consulta(self, nome, ean="", rates=("", "")):
+    def query(self, name, ean="", rates=("", "")):
         """rates: o ICMS do estado, como as colunas da planilha: (o geral, o dos genéricos ou ""). O que a tela e as ferramentas dizem do remédio: {genericos (quantos laboratórios), maximo, receita, quant, nome_diz (a quantidade), lab (o nome
         diz de quem é), codigo (achou por ele), generico, substancia, dose, quantos («30 comprimidos»),
         busca (o nome para procurar o genérico), alvo}; None sem certeza."""
-        a = self.acha(nome, ean)
+        a = self.finds(name, ean)
         if not a:
             return None
         r = a["linhas"][0]
-        iguais = self._ap("subst=? AND doses=? AND forma=?", r["subst"], r["doses"], r["forma"])
-        genericos = {x["cnpj"] for x in iguais if x["tipo"] == "g" and x["vendido"] and (not a["quant"] or x["quant"] == a["quant"])}
+        equal = self._ap("subst=? AND doses=? AND forma=?", r["subst"], r["doses"], r["forma"])
+        generics = {x["cnpj"] for x in equal if x["tipo"] == "g" and x["vendido"] and (not a["quant"] or x["quant"] == a["quant"])}
         # o preço máximo é de cada laboratório: só com o código de barras, a marca ou o laboratório no nome
-        maximos = {self._pmc(x, rates) for x in a["linhas"]} if a["quant"] and (a["codigo"] or a["lab"]) else {0}
-        maximo = maximos.pop() if len(maximos) == 1 else 0
-        tarjas = [x["tarja"] for x in iguais if x["tarja"]]
+        maximums = {self._pmc(x, rates) for x in a["linhas"]} if a["quant"] and (a["codigo"] or a["lab"]) else {0}
+        maximum = maximums.pop() if len(maximums) == 1 else 0
+        stripe_bands = [x["tarja"] for x in equal if x["tarja"]]
         subst = " + ".join(x.strip().capitalize() for x in r["nome_subst"].split(";"))
-        return {"genericos": len(genericos), "maximo": maximo / 100 if maximo else None, "receita": tarjas.count("s") * 2 <= len(tarjas), "quant": a["quant"], "nome_diz": a["nome_diz"], "lab": a["lab"],
+        return {"genericos": len(generics), "maximo": maximum / 100 if maximum else None, "receita": stripe_bands.count("s") * 2 <= len(stripe_bands), "quant": a["quant"], "nome_diz": a["nome_diz"], "lab": a["lab"],
                 "codigo": a["codigo"], "generico": r["tipo"] == "g", "substancia": subst, "dose": r["dose"], "quantos": quant_txt(a["quant"], r["forma"]),
-                "busca": nome_da_busca(r["nome_subst"], r["dose"], r["forma"], quant_txt(a["quant"], r["forma"])),
+                "busca": search_name(r["nome_subst"], r["dose"], r["forma"], quant_txt(a["quant"], r["forma"])),
                 "alvo": {k: r[k] for k in ("subst", "doses", "forma")} | {"quant": a["quant"]}}
 
     def _pmc(self, r, rates):
         """O preço máximo da apresentação com o ICMS do estado, em centavos; 0 sem ele: o liberado, o isento de ICMS (depende do estado) e o estado que não se sabe."""
-        ali = (rates[1] if r["tipo"] == "g" else "") or rates[0]
-        if r["livre"] or r["icms0"] or ali not in self.aliquotas:
+        there = (rates[1] if r["tipo"] == "g" else "") or rates[0]
+        if r["livre"] or r["icms0"] or there not in self.tax_rates:
             return 0
-        return int(r["pmc"].split(",")[self.aliquotas.index(ali)])
+        return int(r["pmc"].split(",")[self.tax_rates.index(there)])
 
-    def e_generico(self, produto, alvo):
+    def is_generic(self, product, target):
         """O produto da loja é um genérico deste remédio, com a mesma dose, forma e quantidade?"""
-        n = do_nome(produto)
-        if not alvo.get("quant") or not n or n["quant"] != alvo["quant"] or n["doses"] != alvo["doses"] or self._marca(n["palavras"]):
+        n = of_name(product)
+        if not target.get("quant") or not n or n["quant"] != target["quant"] or n["doses"] != target["doses"] or self._brand(n["palavras"]):
             return False
-        x = self._pelo_nome(produto)
-        return bool(x and x[0][0]["tipo"] == "g" and x[0][0]["subst"] == alvo["subst"] and x[0][0]["forma"] == alvo["forma"])
+        x = self._by_name(product)
+        return bool(x and x[0][0]["tipo"] == "g" and x[0][0]["subst"] == target["subst"] and x[0][0]["forma"] == target["forma"])
 
 
 if __name__ == "__main__":  # o processo à parte do servidor: planilha, base e versão
-    print(monta(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else ""))
+    print(assemble(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else ""))

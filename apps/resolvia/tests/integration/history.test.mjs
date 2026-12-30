@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { Stack, waitFor, items } from "./_harness.mjs";
 
-const CASA = "todo.casa";
+const HOME = "todo.casa";
 let stack;
 let c;
 let beto;
@@ -22,7 +22,7 @@ before(async () => {
 after(() => stack && stack.stop());
 
 const hist = (ids) => c.call("resolvia/historico/get", ids ? { ids } : {});
-const dia = (n) => {
+const day = (n) => {
   const d = new Date();
   const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
   return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
@@ -37,13 +37,13 @@ describe("the history (2.159.0)", () => {
     assert.ok(h.atrasadas.serie.length === 1 && h.atrasadas.serie[0].n >= 1, "Pagar conta de luz is late");
     assert.equal(h.pessoas.linhas.length, 0);
     assert.ok(h.idades.total >= 3);
-    const so = await hist([CASA, "light.sala", 7]);
+    const so = await hist([HOME, "light.sala", 7]);
     assert.deepEqual(so.hojeTem, { p: 3, a: 1, h: 1 }, "only the lists asked for (what is not a list, out)");
   });
 
   it("done on the screen of the app: who opened it; the history saved", async () => {
-    const pano = (await items(c, CASA)).find((i) => i.summary === "Passar pano na casa");
-    await beto.call("call_service", { domain: "todo", service: "update_item", service_data: { item: pano.uid, status: "completed" }, target: { entity_id: CASA } });
+    const cloth = (await items(c, HOME)).find((i) => i.summary === "Passar pano na casa");
+    await beto.call("call_service", { domain: "todo", service: "update_item", service_data: { item: cloth.uid, status: "completed" }, target: { entity_id: HOME } });
     const h = await waitFor(async () => {
       const x = await hist();
       return x.pessoas.linhas.length ? x : null;
@@ -52,14 +52,14 @@ describe("the history (2.159.0)", () => {
     assert.equal(h.feitas7, 1);
     const disco = await waitFor(() => stack.guardado("historico_itens"), { what: "the completions saved", timeout: 8000 });
     assert.equal(disco.feitas[0].q, "Beto");
-    assert.equal(disco.feitas[0].u, pano.uid);
+    assert.equal(disco.feitas[0].u, cloth.uid);
     assert.ok(!JSON.stringify(disco).includes("Passar pano"), "no text of the tasks, only their ids");
     await waitFor(() => stack.guardado("historico_dias"), { what: "the days saved", timeout: 8000 });
   });
 
   it("done on Home Assistant's own screen: the person of the user who changed the list", async () => {
-    const luz = (await items(c, CASA)).find((i) => i.summary === "Pagar conta de luz");
-    const res = await fetch(`${stack.haUrl}/dev/item`, { method: "POST", body: JSON.stringify({ entity_id: CASA, uid: luz.uid, status: "completed", user_id: "u-ana" }) });
+    const lightPower = (await items(c, HOME)).find((i) => i.summary === "Pagar conta de luz");
+    const res = await fetch(`${stack.haUrl}/dev/item`, { method: "POST", body: JSON.stringify({ entity_id: HOME, uid: lightPower.uid, status: "completed", user_id: "u-ana" }) });
     assert.equal(res.status, 200);
     const h = await waitFor(async () => {
       const x = await hist();
@@ -83,11 +83,11 @@ describe("the history (2.159.0)", () => {
   it("the indicadores tool of the CorrerIA: the numbers, and the series of the charts when asked", async () => {
     await c.call("resolvia/prefs/set_app", { prefs: { correria_on: true } });
     const conn = JSON.parse(fs.readFileSync(path.join(stack.dirs.share, "resolvia", "correria.json"), "utf8"));
-    const call = async (argumentos) => {
+    const call = async (arguments_) => {
       const res = await fetch(`${stack.appUrl}/api/integracao/ferramentas`, {
         method: "POST",
         headers: { authorization: `Bearer ${conn.chave}`, "x-app": "CorrerIA", "content-type": "application/json" },
-        body: JSON.stringify({ nome: "indicadores", argumentos, pessoa: { id: "person.ana", nome: "Ana" }, cliente: "Claude" }),
+        body: JSON.stringify({ nome: "indicadores", argumentos: arguments_, pessoa: { id: "person.ana", nome: "Ana" }, cliente: "Claude" }),
       });
       assert.equal(res.status, 200);
       return JSON.parse((await res.json()).texto);
@@ -107,24 +107,24 @@ describe("the history (2.159.0)", () => {
 
   // O CronologIA reabre a rotina levada em segundos, com a data seguinte, e a conclusão
   // saía dos gráficos, como se alguém tivesse desfeito
-  for (const [onde, lista, comPrazo] of [["a list with dates", CASA, true], ["a list without dates (the app keeps them)", "todo.notas_da_assistente_shopping_list", false]])
-    it(`a routine the CronologIA keeps here, in ${onde}: done counts, though it comes back at once; undone there, it does not`, async () => {
-      const acha = async () => (await items(c, lista)).find((i) => i.summary === "Lavar a caixa");
-      const servico = (service, data, quem = c) => quem.call("call_service", { domain: "todo", service, service_data: data, target: { entity_id: lista } });
-      const agenda = async (quando, data) => {
-        if (!comPrazo) await stack.fire("resolvia_comodo", { entity_id: lista, tarefa: "Lavar a caixa", prazo: quando, origem: "CronologIA" });
-        await servico(data.item === "Lavar a caixa" ? "add_item" : "update_item", { ...data, ...(comPrazo ? { due_date: quando } : {}), description: "Rotina da casa do CronologIA [cr:0a1b2c3d]" });
-        await waitFor(async () => ((await acha()) || {}).due === quando && (await acha()).status === "needs_action", { what: `a tarefa para ${quando}` });
+  for (const [where, itemList, withDueDate] of [["a list with dates", HOME, true], ["a list without dates (the app keeps them)", "todo.notas_da_assistente_shopping_list", false]])
+    it(`a routine the CronologIA keeps here, in ${where}: done counts, though it comes back at once; undone there, it does not`, async () => {
+      const finds = async () => (await items(c, itemList)).find((i) => i.summary === "Lavar a caixa");
+      const service = (service, data, who = c) => who.call("call_service", { domain: "todo", service, service_data: data, target: { entity_id: itemList } });
+      const calendar = async (when, data) => {
+        if (!withDueDate) await stack.fire("resolvia_comodo", { entity_id: itemList, tarefa: "Lavar a caixa", prazo: when, origem: "CronologIA" });
+        await service(data.item === "Lavar a caixa" ? "add_item" : "update_item", { ...data, ...(withDueDate ? { due_date: when } : {}), description: "Rotina da casa do CronologIA [cr:0a1b2c3d]" });
+        await waitFor(async () => ((await finds()) || {}).due === when && (await finds()).status === "needs_action", { what: `a tarefa para ${when}` });
       };
-      const doBeto = async () => ((await hist()).pessoas.linhas.find((p) => p.nome === "Beto") || {}).n;
-      const antes = await doBeto();
-      await agenda(dia(0), { item: "Lavar a caixa" });
-      const { uid } = await acha();
-      await servico("update_item", { item: uid, status: "completed" }, beto);
-      await waitFor(async () => (await doBeto()) === antes + 1, { what: "a conclusão do Beto" });
-      await agenda(dia(1), { item: uid, status: "needs_action" });
-      assert.equal(await doBeto(), antes + 1, "the next time is not the Desfazer");
-      await agenda(dia(0), { item: uid, status: "needs_action" });
-      await waitFor(async () => (await doBeto()) === antes, { what: "a conclusão desfeita" });
+      const ofBeto = async () => ((await hist()).pessoas.linhas.find((p) => p.nome === "Beto") || {}).n;
+      const before = await ofBeto();
+      await calendar(day(0), { item: "Lavar a caixa" });
+      const { uid } = await finds();
+      await service("update_item", { item: uid, status: "completed" }, beto);
+      await waitFor(async () => (await ofBeto()) === before + 1, { what: "a conclusão do Beto" });
+      await calendar(day(1), { item: uid, status: "needs_action" });
+      assert.equal(await ofBeto(), before + 1, "the next time is not the Desfazer");
+      await calendar(day(0), { item: uid, status: "needs_action" });
+      await waitFor(async () => (await ofBeto()) === before, { what: "a conclusão desfeita" });
     });
 });

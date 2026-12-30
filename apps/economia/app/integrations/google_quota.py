@@ -18,7 +18,7 @@ ALL = {**KINDS, **TOMTOM}
 OWN = {"google_limites": KINDS, "tomtom_limites": TOMTOM}  # no segredos.json: {tipo: o limite da pessoa}
 
 
-class LimitReached(settings.ErroBusca):
+class LimitReached(settings.SearchError):
     """O limite do mês deste tipo de pedido acabou: nada foi pedido."""
 
 
@@ -27,14 +27,14 @@ def _table():
 
 
 def _own(kind):
-    own = keys.segredos().get(next(name for name, kinds in OWN.items() if kind in kinds))
+    own = keys.secret_keys().get(next(name for name, kinds in OWN.items() if kind in kinds))
     return own.get(kind) if isinstance(own, dict) else None
 
 
 def state(kind):
     """{usadas, limite, restam, padrao, gratis, proprio?} do tipo, neste mês."""
     services, counter, _, _ = ALL[kind]
-    return google_limits.quota(_table(), int((quotas.cota_ler(counter) or {}).get("usadas") or 0), _own(kind), *services)
+    return google_limits.quota(_table(), int((quotas.read_quota(counter) or {}).get("usadas") or 0), _own(kind), *services)
 
 
 def for_screen(kinds=KINDS):
@@ -48,10 +48,10 @@ def for_screen(kinds=KINDS):
 
 def card():
     """O cartão do Google Places: {tem_chave, cota?, recusada?, limites?}."""
-    if not (keys.segredos().get("google") or {}).get("key"):
-        return {"tem_chave": False, **keys.recusa_da_chave("google")}
-    total = quotas.cota_ler("google")
-    return {"tem_chave": True, **({"cota": total} if total else {}), **keys.recusa_da_chave("google"), "limites": for_screen()}
+    if not (keys.secret_keys().get("google") or {}).get("key"):
+        return {"tem_chave": False, **keys.key_refusal("google")}
+    total = quotas.read_quota("google")
+    return {"tem_chave": True, **({"cota": total} if total else {}), **keys.key_refusal("google"), "limites": for_screen()}
 
 
 def stopped(kind):
@@ -68,8 +68,8 @@ def check(kind, amount=1):
 def count(kind, amount=1):
     """Depois da resposta: o Google só cobra o pedido que deu certo."""
     if kind in KINDS:
-        quotas.cota_contar("google")
-    quotas.cota_contar(ALL[kind][1], quantas=amount)
+        quotas.count_quota("google")
+    quotas.count_quota(ALL[kind][1], how_many_of=amount)
 
 
 def kind_of(fields):

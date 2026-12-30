@@ -1,81 +1,81 @@
 /* O histórico da lista. */
 import { toast } from "../api/server.js";
 import { $, arr } from "../core/boot.js";
-import { arrumaTiles } from "../core/new-from-correria.js";
-import { salvar } from "../core/save.js";
-import { SETORES, estado } from "../core/state.js";
-import { dataBR, hojeSP, norm } from "../helpers/format.js";
-import { marcaDesde } from "../helpers/price-math.js";
+import { tidiesTiles } from "../core/new-from-correria.js";
+import { save } from "../core/save.js";
+import { DEPARTMENTS, state } from "../core/state.js";
+import { brDate, todaySP, norm } from "../helpers/format.js";
+import { markSince } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
-import { desenhar, desenhoSvg, html, pedacos } from "../shared/lit.js";
-import { temTudo } from "./ai-memory.js";
-import { listaDoAdd } from "./item-window.js";
-import { fechaPaineis } from "./list-photo.js";
-import { pintaLista } from "./list.js";
-import { podePor, porBloqueado } from "./lists.js";
-import { pintaOfertasTela } from "./offers.js";
+import { draw, desenhoSvg, html, chunks } from "../shared/lit.js";
+import { hasAll } from "./ai-memory.js";
+import { addList } from "./item-window.js";
+import { closePanels } from "./list-photo.js";
+import { renderList } from "./list.js";
+import { canPut, byBlocked } from "./lists.js";
+import { renderScreenOffers } from "./offers.js";
 
 // ===== Histórico: o que já esteve na lista (removido ou limpo), do mais comprado para o menos =====
-export function vaiProHistorico(itens){
-  var hoje = hojeSP();
-  itens.forEach(function(it){
-    var k = norm(it.produto), h = estado.historico.filter(function(x){ return norm(x.produto) === k; })[0];
+export function goesToHistory(items){
+  var today = todaySP();
+  items.forEach(function(it){
+    var k = norm(it.produto), h = state.historico.filter(function(x){ return norm(x.produto) === k; })[0];
     // Os similares ligados também (o item volta com eles, e os guardados aparecem sem outra busca)
-    if (h){ arr(it.compras).forEach(function(d){ if (h.compras.indexOf(d) < 0) h.compras.push(d); }); h.saiu = hoje; if (it.ean) h.ean = it.ean; if (it.foto) h.foto = it.foto; h.similares = it.similares ? true : undefined; h.setor = it.setor || undefined; }
-    else estado.historico.push({produto:it.produto, compras:arr(it.compras).slice(), saiu:hoje, ean:it.ean, foto:it.foto, similares:it.similares ? true : undefined, setor:it.setor || undefined});
+    if (h){ arr(it.compras).forEach(function(d){ if (h.compras.indexOf(d) < 0) h.compras.push(d); }); h.saiu = today; if (it.ean) h.ean = it.ean; if (it.foto) h.foto = it.foto; h.similares = it.similares ? true : undefined; h.setor = it.setor || undefined; }
+    else state.historico.push({produto:it.produto, compras:arr(it.compras).slice(), saiu:today, ean:it.ean, foto:it.foto, similares:it.similares ? true : undefined, setor:it.setor || undefined});
   });
-  if (estado.historico.length > 300){  // fica o que foi mais comprado e saiu por último
-    estado.historico.sort(function(a, b){ return (a.compras.length - b.compras.length) || String(a.saiu).localeCompare(String(b.saiu)); });
-    estado.historico = estado.historico.slice(-300);
+  if (state.historico.length > 300){  // fica o que foi mais comprado e saiu por último
+    state.historico.sort(function(a, b){ return (a.compras.length - b.compras.length) || String(a.saiu).localeCompare(String(b.saiu)); });
+    state.historico = state.historico.slice(-300);
   }
 }
-export function entraNaLista(nome, setor, qtd){  // item novo ou de volta do histórico, com as compras de antes (só com uma lista aberta: podePor)
-  if (!podePor()) return null;
-  var alvo = listaDoAdd(), k = norm(nome), h = estado.historico.filter(function(x){ return norm(x.produto) === k; })[0];
-  estado.historico = estado.historico.filter(function(x){ return norm(x.produto) !== k; });
-  estado.lista.push({produto:h ? h.produto : nome, compras:h ? h.compras.toSorted() : [], ean:h && h.ean ? h.ean : undefined, foto:h && h.foto ? h.foto : undefined, listas:alvo ? [alvo] : undefined, similares:h && h.similares ? true : undefined,
-    desde:marcaDesde(),  // O preço de antes (de quando estava na lista) não aparece
-    setor:SETORES[setor] ? setor : h && SETORES[h.setor] ? h.setor : undefined,  // O setor escolhido ao adicionar (ou o de antes)
-    qtd:qtd > 1 ? qtd : undefined});
+export function goesOnList(name, department, qtyCount){  // item novo ou de volta do histórico, com as compras de antes (só com uma lista aberta: canPut)
+  if (!canPut()) return null;
+  var target = addList(), k = norm(name), h = state.historico.filter(function(x){ return norm(x.produto) === k; })[0];
+  state.historico = state.historico.filter(function(x){ return norm(x.produto) !== k; });
+  state.lista.push({produto:h ? h.produto : name, compras:h ? h.compras.toSorted() : [], ean:h && h.ean ? h.ean : undefined, foto:h && h.foto ? h.foto : undefined, listas:target ? [target] : undefined, similares:h && h.similares ? true : undefined,
+    desde:markSince(),  // O preço de antes (de quando estava na lista) não aparece
+    setor:DEPARTMENTS[department] ? department : h && DEPARTMENTS[h.setor] ? h.setor : undefined,  // O setor escolhido ao adicionar (ou o de antes)
+    qtd:qtyCount > 1 ? qtyCount : undefined});
   return !!h;
 }
-export var HIST_ABERTO = false;
-export function setHIST_ABERTO(v) { return (HIST_ABERTO = v); }
-export function ordemHist(){
-  var ult = function(x){ return x.compras.length ? x.compras.toSorted().pop() : ''; };
-  return estado.historico.filter(function(x){ return !estado.lista.some(function(i){ return norm(i.produto) === norm(x.produto); }); })
-    .sort(function(a, b){ return (b.compras.length - a.compras.length) || ult(b).localeCompare(ult(a)) || String(b.saiu).localeCompare(String(a.saiu)); });
+export var HIST_OPEN = false;
+export function setHISTOPEN(v) { return (HIST_OPEN = v); }
+export function historyOrder(){
+  var last = function(x){ return x.compras.length ? x.compras.toSorted().pop() : ''; };
+  return state.historico.filter(function(x){ return !state.lista.some(function(i){ return norm(i.produto) === norm(x.produto); }); })
+    .sort(function(a, b){ return (b.compras.length - a.compras.length) || last(b).localeCompare(last(a)) || String(b.saiu).localeCompare(String(a.saiu)); });
 }
-export function pintaHist(){
-  var todos = ordemHist(), q = norm($('novoItem').value || '');
-  $('histN').hidden = !todos.length; $('histN').textContent = todos.length > 99 ? '99+' : String(todos.length);
+export function renderHist(){
+  var allItems = historyOrder(), q = norm($('novoItem').value || '');
+  $('histN').hidden = !allItems.length; $('histN').textContent = allItems.length > 99 ? '99+' : String(allItems.length);
   // O Histórico só com itens, sem a explicação
-  if (!todos.length) HIST_ABERTO = false;
-  $('histBtn').hidden = !todos.length; arrumaTiles();
-  $('histBtn').setAttribute('aria-expanded', String(HIST_ABERTO));
-  $('histBox').hidden = !HIST_ABERTO;
-  if (!HIST_ABERTO) return;
-  var lst = q ? todos.filter(function(x){ return temTudo(norm(x.produto), q); }) : todos;
+  if (!allItems.length) HIST_OPEN = false;
+  $('histBtn').hidden = !allItems.length; tidiesTiles();
+  $('histBtn').setAttribute('aria-expanded', String(HIST_OPEN));
+  $('histBox').hidden = !HIST_OPEN;
+  if (!HIST_OPEN) return;
+  var lst = q ? allItems.filter(function(x){ return hasAll(norm(x.produto), q); }) : allItems;
   $('histMeta').textContent = q ? (lst.length ? 'Com "' + $('novoItem').value.trim() + '":' : 'Nada com "' + $('novoItem').value.trim() + '" no histórico.') : 'Do que você mais compra para o que menos compra. Toque para pôr na lista.';
-  desenhar(pedacos(lst.slice(0, 40).map(function(x){
-    var n = x.compras.length, ult = n ? x.compras.toSorted().pop() : '';
-    var sub = n ? (n === 1 ? 'Comprou 1 vez' : 'Comprou ' + n + ' vezes') + ', a última em ' + dataBR(ult) : 'Saiu da lista em ' + dataBR(x.saiu);
-    var i = estado.historico.indexOf(x);
+  draw(chunks(lst.slice(0, 40).map(function(x){
+    var n = x.compras.length, last = n ? x.compras.toSorted().pop() : '';
+    var sub = n ? (n === 1 ? 'Comprou 1 vez' : 'Comprou ' + n + ' vezes') + ', a última em ' + brDate(last) : 'Saiu da lista em ' + brDate(x.saiu);
+    var i = state.historico.indexOf(x);
     // o tirar do histórico no mesmo padrão do +, com o ícone de tirar
     return html`<li class="hist-row"><button type="button" class="hist-add" data-hist="${i}"><b>${x.produto}</b><small>${sub}</small></button><button
       type="button" class="hist-mais" data-hist="${i}" aria-label="Pôr ${x.produto} na lista">+</button><button
       type="button" class="hist-mais hist-tirar" data-hist-rm="${i}" tabindex="-1" aria-label="Tirar ${x.produto} do histórico" title="Tirar do histórico"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.X)}</svg></button></li>`;
   })), $('histLista'));
 }
-$('histBtn').addEventListener('click', function(){ if (!HIST_ABERTO) fechaPaineis('hist'); HIST_ABERTO = !HIST_ABERTO; pintaHist(); });
-$('novoItem').addEventListener('input', function(){ if (HIST_ABERTO) pintaHist(); });
+$('histBtn').addEventListener('click', function(){ if (!HIST_OPEN) closePanels('hist'); HIST_OPEN = !HIST_OPEN; renderHist(); });
+$('novoItem').addEventListener('input', function(){ if (HIST_OPEN) renderHist(); });
 $('histLista').addEventListener('click', function(e){
   var rm = e.target.closest('[data-hist-rm]');
-  if (rm){ var t = estado.historico[Number(rm.dataset.histRm)]; estado.historico.splice(Number(rm.dataset.histRm), 1); salvar('"' + t.produto + '" saiu do histórico'); pintaHist(); return; }
+  if (rm){ var t = state.historico[Number(rm.dataset.histRm)]; state.historico.splice(Number(rm.dataset.histRm), 1); save('"' + t.produto + '" saiu do histórico'); renderHist(); return; }
   var b = e.target.closest('[data-hist]'); if (!b) return;
-  var h = estado.historico[Number(b.dataset.hist)]; if (!h) return;
-  if (entraNaLista(h.produto) === null){ toast(porBloqueado()); return; }
+  var h = state.historico[Number(b.dataset.hist)]; if (!h) return;
+  if (goesOnList(h.produto) === null){ toast(byBlocked()); return; }
   $('novoItem').value = '';
   $('addMsg').className = 'hint ok'; $('addMsg').textContent = '"' + h.produto + '" voltou para a lista.';
-  salvar('"' + h.produto + '" voltou para a lista'); pintaLista(); pintaOfertasTela(); pintaHist();
+  save('"' + h.produto + '" voltou para a lista'); renderList(); renderScreenOffers(); renderHist();
 });

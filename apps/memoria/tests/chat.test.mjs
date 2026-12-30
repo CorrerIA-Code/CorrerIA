@@ -1,7 +1,7 @@
 // Conversa com a IA (rootfs/app/ai/chat.js): what goes to the AI and what its actions may do.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cleanChat, chatInstructions, parseChatActions, replyOf, MAX_ACTIONS, CHAT_STRUCTURE, FAMILIA } from "../rootfs/app/ai/chat.js";
+import { cleanChat, chatInstructions, parseChatActions, replyOf, MAX_ACTIONS, CHAT_STRUCTURE, FAMILY } from "../rootfs/app/ai/chat.js";
 
 const ctx = () => ({
   tela: 'o bloco "Mercado", na folha 2 de 2',
@@ -52,9 +52,9 @@ test("chatInstructions: today, the screen, the blocks with their sheets and the 
   assert.match(chatInstructions(cleanChat({ messages: [{ role: "user", text: "oi" }] })), /\(nenhum bloco\)/);
   // The context of the family (the same sentence in every app): the other apps and that it only sees this one
   const fam = chatInstructions(cleanChat({ messages: [{ role: "user", text: "oi" }] }));
-  assert.ok(fam.includes(FAMILIA) && fam.indexOf(FAMILIA) < fam.indexOf("Hoje é"), "right after what the app is");
-  for (const app of ["ResolvIA (listas de tarefas)", "CronologIA (agenda", "GerencIA (finanças", "InventarIA (inventário", "MemorIA (blocos", "EconomIA (lista de compras", "CorrerIA (os módulos no WhatsApp"]) assert.ok(FAMILIA.includes(app), app);
-  assert.match(FAMILIA, /Você só vê os dados deste módulo: se a pessoa perguntar algo que é de outro, diga em qual módulo está, sem inventar\.$/);
+  assert.ok(fam.includes(FAMILY) && fam.indexOf(FAMILY) < fam.indexOf("Hoje é"), "right after what the app is");
+  for (const app of ["ResolvIA (listas de tarefas)", "CronologIA (agenda", "GerencIA (finanças", "InventarIA (inventário", "MemorIA (blocos", "EconomIA (lista de compras", "CorrerIA (os módulos no WhatsApp"]) assert.ok(FAMILY.includes(app), app);
+  assert.match(FAMILY, /Você só vê os dados deste módulo: se a pessoa perguntar algo que é de outro, diga em qual módulo está, sem inventar\.$/);
   // De quem é: whose the block is
   const owned = ctx();
   owned.blocos[0].dono = "Ana";
@@ -98,9 +98,9 @@ test("replyOf", () => {
 });
 
 test("1.36.0: the open block first and only then the cut of the 60; the blocks and sheets left out are said", () => {
-  const blocos = Array.from({ length: 70 }, (_, i) => ({ id: `bloco${String(i).padStart(5, "0")}`, nome: `B${i}`, total: 3, folhas: [{ n: 1, titulo: "F", texto: "F" }] }));
-  blocos[65].aberto = true; // open on screen, beyond the 60th
-  const c = cleanChat({ messages: [{ role: "user", text: "x" }], context: { blocos } });
+  const blocks = Array.from({ length: 70 }, (_, i) => ({ id: `bloco${String(i).padStart(5, "0")}`, nome: `B${i}`, total: 3, folhas: [{ n: 1, titulo: "F", texto: "F" }] }));
+  blocks[65].aberto = true; // open on screen, beyond the 60th
+  const c = cleanChat({ messages: [{ role: "user", text: "x" }], context: { blocos: blocks } });
   assert.equal(c.context.blocos.length, 60);
   assert.equal(c.context.blocos[0].nome, "B65", "the open one is in, first");
   assert.equal(c.context.blocos_total, 70);

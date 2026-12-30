@@ -1,15 +1,15 @@
 // O aviso dos documentos que vencem no celular (90 e 30 dias antes e no dia) e a faxina das fotos do documento apagado. As contas ficam no
 // document-rules.js; a foto nunca vai para a IA, o Gemini Notebook nem os outros apps (server.js).
-import { hashDe } from "./calendar-notices.js";
-import { avisosDe, nomeDoc, situacao } from "./document-rules.js";
+import { hashOf } from "./calendar-notices.js";
+import { noticesOf, docName, situation } from "./document-rules.js";
 import { ymdOf } from "./kinds.js";
-import { dataBR } from "./vaccine-rules.js";
+import { brDate } from "./vaccine-rules.js";
 
-const HORAS = [10, 20];
+const HOURS = [10, 20];
 
-export class Documentos {
-  constructor({ store, log, home, agenda }) {
-    Object.assign(this, { store, log, home, agenda });
+export class Documents {
+  constructor({ store, log, home, agenda: calendar }) {
+    Object.assign(this, { store, log, home, agenda: calendar });
     this.busy = false;
   }
 
@@ -18,22 +18,22 @@ export class Documentos {
     return new Set(Object.values(this.store.data.app.people || {}).flatMap((p) => ((p && p.docs) || []).map((d) => d.id)));
   }
 
-  async tick(agora = Date.now()) {
-    if (this.store.anexos) this.store.anexos.varrerDocumentos(this.ids(), agora);
-    const { documentos, people } = this.store.data.app;
-    if (!documentos || !documentos.on || !documentos.avisar || this.busy) return;
-    const h = new Date(agora).getHours();
-    if (h < HORAS[0] || h >= HORAS[1]) return;
+  async tick(now = Date.now()) {
+    if (this.store.anexos) this.store.anexos.scanDocuments(this.ids(), now);
+    const { documentos: documents, people } = this.store.data.app;
+    if (!documents || !documents.on || !documents.avisar || this.busy) return;
+    const h = new Date(now).getHours();
+    if (h < HOURS[0] || h >= HOURS[1]) return;
     this.busy = true;
     try {
-      const hoje = ymdOf(new Date(agora));
-      for (const { quem, d, marco } of avisosDe(people, hoje)) {
-        const chave = `documento|${d.id}|${marco}|${d.vence}`;
-        if (this.store.data.sent[chave]) continue;
-        const celulares = this.home.vacinas.celulares(quem);
-        this.store.markSent(chave, "on", celulares);
-        const t = situacao(d, hoje).texto;
-        await this.agenda.envia(celulares, `🪪 ${nomeDoc(d)} de ${quem}`, `${t[0].toUpperCase()}${t.slice(1)}${/dias$/.test(t) ? `, em ${dataBR(d.vence)}` : ""}.`, `cronologia-documento-${hashDe(d.id)}`);
+      const today = ymdOf(new Date(now));
+      for (const { quem: who, d, marco: milestone } of noticesOf(people, today)) {
+        const key = `documento|${d.id}|${milestone}|${d.vence}`;
+        if (this.store.data.sent[key]) continue;
+        const phones = this.home.vacinas.celulares(who);
+        this.store.markSent(key, "on", phones);
+        const t = situation(d, today).texto;
+        await this.agenda.envia(phones, `🪪 ${docName(d)} de ${who}`, `${t[0].toUpperCase()}${t.slice(1)}${/dias$/.test(t) ? `, em ${brDate(d.vence)}` : ""}.`, `cronologia-documento-${hashOf(d.id)}`);
       }
     } finally {
       this.busy = false;

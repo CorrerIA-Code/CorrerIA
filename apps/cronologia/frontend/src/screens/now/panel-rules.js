@@ -1,4 +1,4 @@
-import { temTudo } from "../../shared/search.js";
+import { hasAll } from "../../shared/search.js";
 import { html, unsafeSVG } from "../../../vendor/lit-all.min.js";
 import { ICONS } from "../../helpers/icons.js";
 import { PERIODS, periodInfo, periodOfHour, periodPassed, foldText } from "../../../../rootfs/app/services/kinds.js";
@@ -16,24 +16,24 @@ export const KIND_IC = { evento: "calendar", remedio: "pill", rotina: "spray-can
  * The sizes of the Tela cheia set by the dividers, on this device: {three: [fr, fr, fr], two: [fr, fr], esquerda: px, meio: px} (the widths of the
  * columns, with and without the sheet; the height of the block at the bottom of each column). A key with null goes back to the size of always.
  */
-export const PN_TAM_KEY = "cronologia-painel-tamanhos";
+export const PN_SIZE_KEY = "cronologia-painel-tamanhos";
 /** The id of the card of a block: #quadro (the left one of before), #quadro-meio, or #quadro-<block>. */
-export const pnQuadroId = (bloco) => (bloco === "meio" ? "quadro-meio" : bloco === "esquerda" ? "quadro" : `quadro-${bloco}`);
-export function pnTamanhos() {
+export const pnBoardId = (block) => (block === "meio" ? "quadro-meio" : block === "esquerda" ? "quadro" : `quadro-${block}`);
+export function pnSizes() {
   try {
-    const v = JSON.parse(localStorage.getItem(PN_TAM_KEY) || "{}");
+    const v = JSON.parse(localStorage.getItem(PN_SIZE_KEY) || "{}");
     return v && typeof v === "object" && !Array.isArray(v) ? v : {};
   } catch {
     return {};
   }
 }
-export function pnGuardar(chave, valor) {
-  const t = pnTamanhos();
-  const ok = Array.isArray(valor) ? valor.length && valor.every((n) => Number.isFinite(n) && n > 0) : Number.isFinite(valor) && valor > 0;
-  if (ok) t[chave] = valor;
-  else delete t[chave];
+export function pnStore(key, value) {
+  const t = pnSizes();
+  const ok = Array.isArray(value) ? value.length && value.every((n) => Number.isFinite(n) && n > 0) : Number.isFinite(value) && value > 0;
+  if (ok) t[key] = value;
+  else delete t[key];
   try {
-    localStorage.setItem(PN_TAM_KEY, JSON.stringify(t));
+    localStorage.setItem(PN_SIZE_KEY, JSON.stringify(t));
   } catch {
     /* sem o aparelho: vale até recarregar */
   }
@@ -44,10 +44,10 @@ export function pnGuardar(chave, valor) {
  * O left (px) da lista dos achados da Tela cheia, dentro do campo (com 1 px de borda): junto da borda esquerda dele; sem lugar à direita, junto da
  * borda direita; numa tela estreita, a `margem` px da borda da tela.
  */
-export function achadosEsquerda(campo, lista, tela, margem = 16) {
-  let x = campo.left;
-  if (x + lista > tela - margem) x = Math.max(margem, campo.right - lista);
-  return Math.round(x - campo.left) - 1;
+export function findsLeft(field, itemList, screen, margin = 16) {
+  let x = field.left;
+  if (x + itemList > screen - margin) x = Math.max(margin, field.right - itemList);
+  return Math.round(x - field.left) - 1;
 }
 
 /**
@@ -56,14 +56,14 @@ export function achadosEsquerda(campo, lista, tela, margem = 16) {
  * tasks of the ResolvIA (not done). By the name, without accents. {lista: [{kind, ref, when, time, late}], total} or null
  * (less than 2 letters).
  */
-export const BUSCA_MAX = 12;
-export function buscaTarefas(ix, q, max = BUSCA_MAX) {
+export const SEARCH_MAX = 12;
+export function searchTasks(ix, q, max = SEARCH_MAX) {
   const f = foldText(String(q || "")).trim();
   if (f.length < 2) return null;
   const out = [];
   const meds = new Map();
   for (const c of (ix && ix.catalog) || []) {
-    if (!temTudo(c.summary, f)) continue;
+    if (!hasAll(c.summary, f)) continue;
     const it = { kind: c.kind, ref: c, when: c.next || "", time: c.time || "", late: !!c.late };
     if (c.kind === "remedio") {
       const id = `${c.cal}|${foldText(c.summary)}|${foldText(c.who)}|${foldText(c.dose)}`;
@@ -75,7 +75,7 @@ export function buscaTarefas(ix, q, max = BUSCA_MAX) {
     out.push(it);
   }
   for (const t of (ix && ix.todos && ix.todos.items) || []) {
-    if (t.done || !temTudo(t.summary, f)) continue;
+    if (t.done || !hasAll(t.summary, f)) continue;
     out.push({ kind: "tarefa", ref: t, when: t.undated || !t.due ? "" : String(t.due).slice(0, 10), time: t.allDay || !t.due ? "" : hm(new Date(t.due)), late: !!t.overdue });
   }
   out.sort((a, b) => (a.when || "9999").localeCompare(b.when || "9999") || a.time.localeCompare(b.time) || a.ref.summary.localeCompare(b.ref.summary, "pt-BR"));
@@ -83,7 +83,7 @@ export function buscaTarefas(ix, q, max = BUSCA_MAX) {
 }
 
 /** When a found one is: "atrasada", "hoje às 18:00", "amanhã", "qui, 3 dez", "sem data". */
-export function quandoBusca(x, now) {
+export function whenSearch(x, now) {
   if (!x.when) return "sem data";
   const d = dayDiff(fromYmd(x.when), now);
   const at = x.time ? ` às ${x.time}` : "";
@@ -95,13 +95,13 @@ export function quandoBusca(x, now) {
 }
 /**
  * The search of the top of the panel, over everything the panel shows and what is to come: the appointments (A seguir, Depois and the next days, the
- * next one of each: a weekly one once), and what buscaTarefas finds (rotinas, remédios, manutenções, contas, the tasks of the ResolvIA), plus the
+ * next one of each: a weekly one once), and what searchTasks finds (rotinas, remédios, manutenções, contas, the tasks of the ResolvIA), plus the
  * bills of the GerencIA not paid and the sheets of the MemorIA this app already has (their title, block
  * and text). And the deméritos of Pontos e deméritos (ix.demeritos: [{id, title, points}], only with the scoreboard on and out of the vacation, as
- * their card), by the name. ix: {catalog, todos, events, gerencia, memo: the trechos, demeritos}. Grouped by kind, in BUSCA_GRUPOS order, the
+ * their card), by the name. ix: {catalog, todos, events, gerencia, memo: the trechos, demeritos}. Grouped by kind, in SEARCH_GROUPS order, the
  * nearest first, up to porGrupo in each: {grupos: [{kind, nome, lista, total}], total}, or null (less than 2 letters).
  */
-export const BUSCA_GRUPOS = [
+export const SEARCH_GROUPS = [
   ["evento", "Compromissos"],
   ["remedio", "Remédios"],
   ["rotina", "Rotinas"],
@@ -111,69 +111,69 @@ export const BUSCA_GRUPOS = [
   ["anotacao", "Anotações"],
   ["demerito", "Deméritos"],
 ];
-export const BUSCA_POR_GRUPO = 5;
+export const SEARCH_BY_GROUP = 5;
 /** How far ahead the search of the top looks for appointments (days). */
-export const BUSCA_DIAS = 90;
-export function buscaPainel(ix, q, now = new Date(), porGrupo = BUSCA_POR_GRUPO) {
-  const base = buscaTarefas(ix, q, Infinity);
+export const SEARCH_DAYS = 90;
+export function searchPanel(ix, q, now = new Date(), byGroup = SEARCH_BY_GROUP) {
+  const base = searchTasks(ix, q, Infinity);
   if (!base) return null;
   const f = foldText(String(q || "")).trim();
   const out = base.lista.slice();
   const today = startOfDay(now);
-  const prox = new Map();
+  const nxt = new Map();
   for (const e of (ix && ix.events) || []) {
     // only the appointments (the models, the tasks and the bills come from the catalog), from now on
     if (e.kind || e.todo || e.gerencia || e.odisseia || e.movedDone || e.afterDue || e.awayBack || !(e.end > now)) continue;
-    if (!temTudo(`${e.summary || ""} ${e.location || ""}`, f)) continue;
+    if (!hasAll(`${e.summary || ""} ${e.location || ""}`, f)) continue;
     const id = `${e.cal}|${e.uid || e.summary}`;
-    const old = prox.get(id);
+    const old = nxt.get(id);
     if (old && old.ref.start <= e.start) continue;
-    const dia = e.start < today ? today : startOfDay(e.start);
-    const it = { kind: "evento", ref: e, when: ymd(dia), time: e.allDay || e.start < today ? "" : hm(e.start), agora: e.start <= now };
+    const day = e.start < today ? today : startOfDay(e.start);
+    const it = { kind: "evento", ref: e, when: ymd(day), time: e.allDay || e.start < today ? "" : hm(e.start), agora: e.start <= now };
     if (old) out.splice(out.indexOf(old), 1);
-    prox.set(id, it);
+    nxt.set(id, it);
     out.push(it);
   }
   for (const c of (ix && ix.gerencia && ix.gerencia.contas) || []) {
-    if (c.pago || !temTudo(c.descricao, f)) continue;
+    if (c.pago || !hasAll(c.descricao, f)) continue;
     out.push({ kind: "conta", ref: { summary: c.descricao, key: `gerencia|${c.id}`, value: c.valor }, gerencia: c, when: c.vencimento || "", time: "", late: !!c.atrasada });
   }
   // the sheets of the MemorIA (now and the next times, today or tomorrow): the line of the text where it is
   for (const t of (ix && ix.memo) || []) {
-    if (!t || !temTudo(`${t.titulo || ""} ${t.bloco || ""} ${t.texto || ""}`, f)) continue;
-    const nome = String(t.titulo || t.bloco || "Folha");
-    const linha = String(t.texto || "").split("\n").map(semMarcas).find((l) => l && temTudo(l, f) && foldText(l) !== foldText(nome)) || "";
-    out.push({ kind: "anotacao", ref: { summary: nome, key: `memo|${t.bloco_id}|${t.inicio}|${t.amanha ? 1 : 0}`, bloco: t.bloco || "", linha, cor: t.cor, trecho: t }, when: ymd(t.amanha ? addDays(today, 1) : today), time: String(t.inicio || ""), agora: !!t.agora });
+    if (!t || !hasAll(`${t.titulo || ""} ${t.bloco || ""} ${t.texto || ""}`, f)) continue;
+    const name = String(t.titulo || t.bloco || "Folha");
+    const row = String(t.texto || "").split("\n").map(noBrands).find((l) => l && hasAll(l, f) && foldText(l) !== foldText(name)) || "";
+    out.push({ kind: "anotacao", ref: { summary: name, key: `memo|${t.bloco_id}|${t.inicio}|${t.amanha ? 1 : 0}`, bloco: t.bloco || "", linha: row, cor: t.cor, trecho: t }, when: ymd(t.amanha ? addDays(today, 1) : today), time: String(t.inicio || ""), agora: !!t.agora });
   }
   for (const d of (ix && ix.demeritos) || []) {
-    if (!d || !d.id || !temTudo(d.title, f)) continue;
+    if (!d || !d.id || !hasAll(d.title, f)) continue;
     out.push({ kind: "demerito", ref: { summary: String(d.title), key: `demerito|${d.id}`, points: Number(d.points) || 0, d }, when: "", time: "" });
   }
-  const ordem = (a, b) => Number(!!b.agora) - Number(!!a.agora) || (a.when || "9999").localeCompare(b.when || "9999") || a.time.localeCompare(b.time) || String(a.ref.summary).localeCompare(String(b.ref.summary), "pt-BR");
-  const grupos = BUSCA_GRUPOS.map(([kind, nome]) => {
-    const todos = out.filter((x) => x.kind === kind).sort(ordem);
-    return { kind, nome, lista: todos.slice(0, porGrupo), total: todos.length };
+  const order = (a, b) => Number(!!b.agora) - Number(!!a.agora) || (a.when || "9999").localeCompare(b.when || "9999") || a.time.localeCompare(b.time) || String(a.ref.summary).localeCompare(String(b.ref.summary), "pt-BR");
+  const groups = SEARCH_GROUPS.map(([kind, name]) => {
+    const allItems = out.filter((x) => x.kind === kind).sort(order);
+    return { kind, nome: name, lista: allItems.slice(0, byGroup), total: allItems.length };
   }).filter((g) => g.total);
-  return { grupos, total: out.length };
+  return { grupos: groups, total: out.length };
 }
 
 /** A line of a sheet of the MemorIA as it is read: without the box of the checklist and the marks of the format. */
-const semMarcas = (l) =>
+const noBrands = (l) =>
   String(l || "")
     .replace(/^\s*(☐|☑|\[ \]|\[[xX]\])\s*/, "")
     .replace(/\*\*|\+\+/g, "")
     .replace(/\{[a-z]+:([^{}\n]+)\}/g, "$1")
     .trim();
 
-/** When a found one of the top is: an appointment going on now says until when; the rest, as quandoBusca. */
-export function quandoPainel(x, now) {
+/** When a found one of the top is: an appointment going on now says until when; the rest, as whenSearch. */
+export function whenPanel(x, now) {
   // a demérito has no day: what it takes
   if (x.kind === "demerito") return `−${x.ref.points}`;
   // a sheet of the MemorIA: the one of now (until when it holds), or the time it starts, today or tomorrow
   if (x.kind === "anotacao") {
     const t = x.ref.trecho || {};
     if (x.agora) return t.fim ? `agora, até ${t.fim}` : "agora";
-    return quandoBusca(x, now);
+    return whenSearch(x, now);
   }
   if (x.kind === "evento" && x.agora) {
     const e = x.ref;
@@ -184,9 +184,9 @@ export function quandoPainel(x, now) {
   if (x.kind === "conta" && x.when) {
     const d = dayDiff(fromYmd(x.when), now);
     if (x.late || d < 0) return d === -1 ? "venceu ontem" : d < 0 ? `venceu há ${-d} dias` : "venceu";
-    return d === 0 ? "vence hoje" : d === 1 ? "vence amanhã" : `vence ${quandoBusca(x, now)}`;
+    return d === 0 ? "vence hoje" : d === 1 ? "vence amanhã" : `vence ${whenSearch(x, now)}`;
   }
-  return quandoBusca(x, now);
+  return whenSearch(x, now);
 }
 const KIND_NAME = { evento: ["compromisso", "compromissos"], remedio: ["remédio", "remédios"], rotina: ["rotina", "rotinas"], tarefa: ["tarefa", "tarefas"], manutencao: ["manutenção", "manutenções"] };
 // where each part of the day ends (the night: midnight, or 05:00 in the small hours)
@@ -209,7 +209,7 @@ const atTime = (day, hhmm) => {
  *   past its date); groups: what has no time today, by part of the day (manha, tarde, noite) or any time (dia);
  * - contas: the bills not paid, late or due in the next 3 days; allDay: the appointments of the whole day.
  */
-export function painelPlan({ events = [], meds = [], routines = [], maint = [], todos = [], bills = [], now = new Date(), isDone = () => false } = {}) {
+export function panelPlan({ events = [], meds = [], routines = [], maint = [], todos: allItems = [], bills = [], now = new Date(), isDone = () => false } = {}) {
   const today = startOfDay(now);
   const tomorrow = addDays(today, 1);
   const noon = atTime(tomorrow, "12:00");
@@ -247,7 +247,7 @@ export function painelPlan({ events = [], meds = [], routines = [], maint = [], 
     if (t && t > now) timed.push({ kind: "rotina", at: t, ref: r });
     else groups[per || "dia"].push({ kind: "rotina", at: null, ref: r });
   }
-  for (const t of todos) {
+  for (const t of allItems) {
     if (t.done || t.undated) continue;
     const due = t.allDay ? null : new Date(t.due);
     if (t.overdue) late.push({ kind: "tarefa", at: due, ref: t });
@@ -268,9 +268,9 @@ export function painelPlan({ events = [], meds = [], routines = [], maint = [], 
   late.sort((a, b) => (a.at ? 0 : 1) - (b.at ? 0 : 1) || (a.at && b.at ? a.at - b.at : 0));
   const next = atSameStart(timed, (x) => x.at);
   // A conta com o dia em que vou pagar (o Hoje e o Amanhã da ficha) aparece nesse dia, não antes
-  const hojeYmd = ymd(today);
-  const contas = bills.filter((b) => !b.paid && (b.plan ? b.plan <= hojeYmd : b.overdue || dayDiff(fromYmd(b.due), today) <= 3));
-  return { current, next, later: timed.slice(next.length), soon: soon.slice(0, 3), late, groups, contas, allDay };
+  const todayYmd = ymd(today);
+  const accounts = bills.filter((b) => !b.paid && (b.plan ? b.plan <= todayYmd : b.overdue || dayDiff(fromYmd(b.due), today) <= 3));
+  return { current, next, later: timed.slice(next.length), soon: soon.slice(0, 3), late, groups, contas: accounts, allDay };
 }
 
 /** How the parts of the day go on the panel: the one of now first (until when, and how long is left), then the next. */

@@ -3,15 +3,15 @@ import { default as fs } from "node:fs";
 import { default as path } from "node:path";
 import { datesInfo } from "../data/store.js";
 import { listLooks } from "../reports/report.js";
-import { paraOsApps } from "../services/repairs.js";
-import { telaGuardada } from "../shared/correria.js";
+import { toApps } from "../services/repairs.js";
+import { storedScreen } from "../shared/correria.js";
 import { VERSION } from "../helpers/version.js";
 import { log } from "../shared/http.js";
 import {
-  SHARE_DIR, store, todoStates, appDueIds, appDescIds, rawStates, roomsOn, itemsOn, ownersOn, consertosOn, TELA_ARQ,
+  SHARE_DIR, store, todoStates, appDueIds, appDescIds, rawStates, roomsOn, itemsOn, ownersOn, repairsAreOn, SCREEN_PATH,
 } from "../services/context.js";
 import { inventaria } from "../services/wiring.js";
-import { repeatMap, voltaMap, registries, lookOfLists } from "../services/lists.js";
+import { repeatMap, returnMap, registries, lookOfLists } from "../services/lists.js";
 
 export let lastRepeat = "";
 
@@ -51,45 +51,45 @@ export function publishPresence() {
     const tmp = path.join(dir, ".integracao.json.tmp");
     // sem_prazo: by what Home Assistant takes (a list with the deadlines of the app is here too: the CronologIA and the
     // InventarIA write the date in Home Assistant, which refuses it there; prazos_app has those deadlines)
-    const semPrazo = [...rawStates].filter(([id, st]) => datesInfo(store.prefs.lists[id], st && st.attributes && st.attributes.supported_features)).map(([id]) => id);
+    const noDueDate = [...rawStates].filter(([id, st]) => datesInfo(store.prefs.lists[id], st && st.attributes && st.attributes.supported_features)).map(([id]) => id);
     // pontos: what each task is worth, so the CronologIA gives the same points when a task is concluded there
-    const pontos = store.prefs.app.points_on ? store.points : {};
-    const repete = repeatMap();
-    const volta = voltaMap();
-    lastRepeat = JSON.stringify([repete, volta]);
+    const pointList = store.prefs.app.points_on ? store.points : {};
+    const repeats = repeatMap();
+    const back = returnMap();
+    lastRepeat = JSON.stringify([repeats, back]);
     // prazos: Mais › Configurações › Opções › Controlar prazos (false: the CronologIA doesn't offer a deadline for new tasks either)
-    const prazos = !store.prefs.app.due_off;
+    const dueDates = !store.prefs.app.due_off;
     // comodos: the rooms of the InventarIA and the room of each task, so the CronologIA shows and asks for them too
     // With the color of each room (the one of the InventarIA), so the CronologIA paints its buttons with it too
-    const comodos = roomsOn() && inventaria.state.comodos.length ? { lista: inventaria.state.comodos.map((c) => ({ id: c.id, nome: c.nome, ...(c.tipo ? { tipo: c.tipo } : {}), ...(c.cor ? { cor: c.cor } : {}) })), tarefas: store.rooms } : null;
+    const rooms = roomsOn() && inventaria.state.comodos.length ? { lista: inventaria.state.comodos.map((c) => ({ id: c.id, nome: c.nome, ...(c.tipo ? { tipo: c.tipo } : {}), ...(c.cor ? { cor: c.cor } : {}) })), tarefas: store.rooms } : null;
     // equipamentos: the items of the InventarIA (with their room) and the item of each task
     // Sem a resposta do InventarIA, as ligações vão mesmo sem os nomes: sem elas, ele achava Usar equipamentos desligado
-    const equipamentos = itemsOn() && (inventaria.state.itens.length || inventaria.state.erro) ? { lista: inventaria.state.itens.map((i) => ({ id: i.id, nome: i.nome, comodo: inventaria.nameOf(i.comodo) || "" })), tarefas: store.equips } : null;
+    const equipmentList = itemsOn() && (inventaria.state.itens.length || inventaria.state.erro) ? { lista: inventaria.state.itens.map((i) => ({ id: i.id, nome: i.nome, comodo: inventaria.nameOf(i.comodo) || "" })), tarefas: store.equips } : null;
     // donos: whose each list is (De quem é, 2.42.0+): the CronologIA shows it only to that person
-    const donos = ownersOn() ? store.owners : {};
+    const owners = ownersOn() ? store.owners : {};
     // listas: the lists that take a new task, as Nova tarefa here shows them (the name and the color of the app, in its
     // order; not the ones unmarked in Mais › Listas) and whether they take a deadline: the InventarIA creates tasks with it
-    const listas = publishedLists();
-    lastLists = JSON.stringify(listas);
+    const allLists = publishedLists();
+    lastLists = JSON.stringify(allLists);
     // inativas: the lists unmarked in Mais › Listas (Personalizar › Ativa off), so the CronologIA leaves them out too
-    const inativas = [...todoStates.keys()].filter((id) => (store.prefs.lists[id] || {}).hidden === true);
+    const inactiveList = [...todoStates.keys()].filter((id) => (store.prefs.lists[id] || {}).hidden === true);
     // prazos_app: the deadlines the app keeps for the lists without dates ({todo.x: {task key: deadline}}), so the
     // CronologIA shows those tasks in the calendar too (only with Controlar prazos on)
-    const prazosApp = prazos ? Object.fromEntries(Object.entries(store.dues).filter(([id]) => appDueIds.has(id) && !(store.prefs.lists[id] || {}).dates_info)) : {};
+    const appDueDates = dueDates ? Object.fromEntries(Object.entries(store.dues).filter(([id]) => appDueIds.has(id) && !(store.prefs.lists[id] || {}).dates_info)) : {};
     // notas_app e anexos: as observações que o app guarda das listas que não as aceitam, e quantos anexos cada tarefa tem ({lista: {taskKey: texto
     // ou quantos}}): o Trazer do CronologIA leva as observações e avisa dos anexos
-    const notasApp = Object.fromEntries(Object.entries(store.notas).filter(([id]) => appDescIds.has(id)));
-    const anexos = Object.fromEntries(Object.entries(store.photos).map(([id, map]) => [id, Object.fromEntries(Object.entries(map).map(([k, v]) => [k, v.length]))]));
+    const notesApp = Object.fromEntries(Object.entries(store.notas).filter(([id]) => appDescIds.has(id)));
+    const attachments = Object.fromEntries(Object.entries(store.photos).map(([id, map]) => [id, Object.fromEntries(Object.entries(map).map(([k, v]) => [k, v.length]))]));
     // passos: os de cada tarefa, só o texto: o Trazer do CronologIA os leva nas observações
-    const passos = Object.fromEntries(Object.entries(store.passos).map(([id, map]) => [id, Object.fromEntries(Object.entries(map).map(([k, v]) => [k, v.map((p) => p.t)]))]));
+    const steps = Object.fromEntries(Object.entries(store.passos).map(([id, map]) => [id, Object.fromEntries(Object.entries(map).map(([k, v]) => [k, v.map((p) => p.t)]))]));
     // com_prazo_app: the lists whose deadline the app keeps, so the CronologIA offers one in Adicionar › Tarefa (and sends it in resolvia_comodo)
-    const comPrazoApp = prazos ? [...appDueIds].filter((id) => !(store.prefs.lists[id] || {}).dates_info) : [];
+    const withDueDateApp = dueDates ? [...appDueIds].filter((id) => !(store.prefs.lists[id] || {}).dates_info) : [];
     // the start is the same in every app of the family (app, nome, versao, gravado_em); app is still the name here, for the CronologIA of before
     // The id ("resolvia") comes in a next version, the readers already take both tela: o endereço desta tela no navegador (o
     // X-Ingress-Path, o mesmo do correria.json), para o InventarIA abrir a janela Novo item daqui (?novo=item&janela=1&equipamento=<id>) na ficha de
     // um item de lá
-    const tela = telaGuardada(TELA_ARQ);
-    fs.writeFileSync(tmp, JSON.stringify({ app: "ResolvIA", nome: "ResolvIA", versao: VERSION, gravado_em: new Date().toISOString(), ...(tela ? { tela, janela_com: ["nome", "data", "hora"] } : {}), prazos, sem_prazo: semPrazo, prazos_app: prazosApp, com_prazo_app: comPrazoApp, notas_app: notasApp, anexos, passos, pontos, repete, volta, donos, listas, inativas, ...(comodos ? { comodos } : {}), ...(equipamentos ? { equipamentos } : {}), ...(consertosOn() ? { consertos: paraOsApps(store.consertos) } : {}) }, null, 1));
+    const screen = storedScreen(SCREEN_PATH);
+    fs.writeFileSync(tmp, JSON.stringify({ app: "ResolvIA", nome: "ResolvIA", versao: VERSION, gravado_em: new Date().toISOString(), ...(screen ? { tela: screen, janela_com: ["nome", "data", "hora"] } : {}), prazos: dueDates, sem_prazo: noDueDate, prazos_app: appDueDates, com_prazo_app: withDueDateApp, notas_app: notesApp, anexos: attachments, passos: steps, pontos: pointList, repete: repeats, volta: back, donos: owners, listas: allLists, inativas: inactiveList, ...(rooms ? { comodos: rooms } : {}), ...(equipmentList ? { equipamentos: equipmentList } : {}), ...(repairsAreOn() ? { consertos: toApps(store.consertos) } : {}) }, null, 1));
     fs.renameSync(tmp, path.join(dir, "integracao.json"));
     publishWarned = false;
   } catch (err) {

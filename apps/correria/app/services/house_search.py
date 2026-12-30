@@ -7,32 +7,32 @@ from services import config
 from board import now
 
 # ---------------------------------------------------------------- Procurar na casa toda, sem IA (o search_apps.py)
-PROCURAR_SEG = 20
+SEARCH_SEC = 20
 
 
-def procurar_apps():
+def find_in_apps():
     """Os apps ligados que respondem ao Procurar, na ordem da tela."""
-    lista = {a["app"]: a for a in context.APPS.lista() if a.get("ferramentas")}
-    return [lista[k] for k in search_apps.ORDEM if k in lista]
+    item_list = {a["app"]: a for a in context.APPS.item_list() if a.get("ferramentas")}
+    return [item_list[k] for k in search_apps.ORDER if k in item_list]
 
 
-def procurar_na_casa(c, pessoa):
+def search_home(c, person):
     """POST /api/procurar {app, texto}: o que um app tem com o texto, como a pessoa da tela o vê."""
-    if not config.ler_config()["procurar_on"]:
+    if not config.load_config()["procurar_on"]:
         raise ValueError("O Procurar na casa toda está desligado. Ligue em Mais › Configurações › Opções.")
-    a = next((x for x in procurar_apps() if x["app"] == c.get("app")), None)
+    a = next((x for x in find_in_apps() if x["app"] == c.get("app")), None)
     if not a:
         raise ValueError("Esse módulo não está ligado ao CorrerIA.")
 
-    def usar(nome, args):
+    def use(name, args):
         try:
-            txt = context.APPS.usar(a, nome, args, pessoa, "CorrerIA", PROCURAR_SEG, maximo=None)
-        except apps.ErroFerramenta:  # essa parte do app está desligada
+            txt = context.APPS.use(a, name, args, person, "CorrerIA", SEARCH_SEC, maximum=None)
+        except apps.ToolError:  # essa parte do app está desligada
             return ""
-        return now._ler_json(txt) or txt
+        return now._read_json(txt) or txt
     try:
-        r = search_apps.procura(a["app"], c.get("texto"), usar)
-    except apps.ErroApp:
+        r = search_apps.search(a["app"], c.get("texto"), use)
+    except apps.AppError:
         return {"app": a["app"], "itens": [], "total": 0, "erro": True}
-    painel = a.get("painel") or ""
-    return {"app": a["app"], "total": r["total"], "itens": [{"nome": x["nome"], "diz": x["diz"], "href": painel and painel + x["caminho"]} for x in r["itens"]]}
+    dashboard = a.get("painel") or ""
+    return {"app": a["app"], "total": r["total"], "itens": [{"nome": x["nome"], "diz": x["diz"], "href": dashboard and dashboard + x["caminho"]} for x in r["itens"]]}

@@ -13,8 +13,8 @@ async def body(r, p):
     _st, _, cons = r.app.request("POST", "api/rooms", {"kind": "consumiveis"})
     r.app.request("POST", "api/items", {"room": cons["room"]["id"], "name": "Detergente Exemplo", "dur": 30})
     b = await r.browser(p)
-    _ctx, pg = await r.page(b, "pc", "dark", sem_csp=True)
-    await r.por_dentro(pg, "#/", "#view")
+    _ctx, pg = await r.page(b, "pc", "dark", without_csp=True)
+    await r.on_the_inside(pg, "#/", "#view")
     r.check(await pg.evaluate(INV_FAKE), "a API trocada por dentro")
 
     async def js(expr, arg=None):
@@ -120,9 +120,9 @@ async def body(r, p):
     # -- os erros do microfone, o cartão do Falar, o separar o que foi falado
     r.eq(await js("""const res = [];
         for (const e of [{ name: 'SecurityError' }, { name: 'NotFoundError' }, { name: 'OverconstrainedError' }, { name: 'NotReadableError' }, { message: 'm' }, null, { name: 'Outro' }])
-          res.push(T.erroMicrofone(e).slice(0, 30));
+          res.push(T.microphoneError(e).slice(0, 30));
         Object.defineProperty(navigator, 'mediaDevices', { value: undefined, configurable: true });
-        try { await new T.Gravador(() => {}).start(); } catch (e) { res.push(e.name); } delete navigator.mediaDevices;
+        try { await new T.VoiceRecorder(() => {}).start(); } catch (e) { res.push(e.name); } delete navigator.mediaDevices;
         F('GET', '^api/voice/status', { __erro: 'Fora' }); await T.loadVoice(true); res.push(T.S.voice.ready);
         const sl = document.createElement('div');
         T.S.voice = { ready: true, engine: 'stt.exemplo', missing: true, engines: [{ id: 'stt.exemplo', name: 'Exemplo' }], selected: '' };

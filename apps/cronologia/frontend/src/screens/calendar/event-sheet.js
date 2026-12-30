@@ -19,7 +19,7 @@ export const EventSheet = (Base) => class extends Base {
 
   /** Semana / Dia › Qualquer hora: the day's routines, tasks, maintenance and bills, to mark. */
   _openAnyDay(d) {
-    this._buscaLimpar("qhora");
+    this._searchClear("qhora");
     this._openSheet("anyday", { day: ymd(d) });
   }
 
@@ -27,16 +27,16 @@ export const EventSheet = (Base) => class extends Base {
     const now = new Date(this._now);
     const d = fromYmd(this._form.day);
     const list = eventsOfDay(this._events(d, addDays(d, 1)), d).filter((e) => e.allDay && !this._realEvent(e));
-    const todas = [...this._byPeriod(list.filter((e) => !this._rowDone(e)), d), ...list.filter((e) => this._rowDone(e))];
+    const everyOne = [...this._byPeriod(list.filter((e) => !this._rowDone(e)), d), ...list.filter((e) => this._rowDone(e))];
     const done = list.length - list.filter((e) => !this._rowDone(e)).length;
     // O Procurar em cima da lista (o título, quem faz, a lista do ResolvIA e o calendário)
-    const rows = todas.filter((e) => this._casa("qhora", e.summary, this._quemDe(e), (e.todo && e.todo.listName) || "", this._calLabel(this._cal(e.cal) || {}) || ""));
+    const rows = everyOne.filter((e) => this._matches("qhora", e.summary, this._whoOf(e), (e.todo && e.todo.listName) || "", this._calLabel(this._cal(e.cal) || {}) || ""));
     return html`${this._sheetHead("Qualquer hora")}
       <p class="sheet-note top">${cap(dayLabel(d, now))} · ${done} de ${plural(list.length, "feita", "feitas")}</p>
-      ${todas.length ? this._buscaCampo("qhora", "Procurar no Qualquer hora", !rows.length) : nothing}
+      ${everyOne.length ? this._searchField("qhora", "Procurar no Qualquer hora", !rows.length) : nothing}
       <div class="any-list" data-resultados>
         ${this._partPickFor(rows, d)}
-        ${rows.length ? rows.map((e) => this._renderAnyRow(e, d)) : todas.length ? nothing : html`<p class="empty-line">Nada sem horário neste dia.</p>`}
+        ${rows.length ? rows.map((e) => this._renderAnyRow(e, d)) : everyOne.length ? nothing : html`<p class="empty-line">Nada sem horário neste dia.</p>`}
       </div>`;
   }
 
@@ -87,7 +87,7 @@ export const EventSheet = (Base) => class extends Base {
     const full = done && pf == null;
     const pie = pf != null ? `--f:${Math.round(pf * 100)}%` : "";
     const cal = this._cal(e.cal);
-    const sub = [this._quemDe(e), !done && part ? `falta ${Math.round((1 - part.done) * 100)}%` : "", e.todo ? e.todo.listName : cal ? this._calLabel(cal) : e.gerencia ? "GerencIA" : ""].filter(Boolean).join(" · ");
+    const sub = [this._whoOf(e), !done && part ? `falta ${Math.round((1 - part.done) * 100)}%` : "", e.todo ? e.todo.listName : cal ? this._calLabel(cal) : e.gerencia ? "GerencIA" : ""].filter(Boolean).join(" · ");
     return html`<div class="chore ${done ? "done" : ""} ${skipped ? "skipped" : ""}" data-resultado style=${colorVars(this._colorOfEvent(e), this._dark)}>
       ${mark || (done && unmark)
         ? html`<button class="chk ${full ? "on" : ""} ${pie ? "part" : ""}" style=${pie} aria-label="${done ? "Desmarcar" : "Marcar"} ${e.summary}" @click=${() => (done ? unmark && unmark() : mark(null))}>${full ? icon(skipped ? "skip-forward" : "check") : nothing}</button>`
@@ -116,18 +116,18 @@ export const EventSheet = (Base) => class extends Base {
 
   /** O alto da ficha de uma coisa (o compromisso, a conta, a tarefa), igual ao das outras janelas: o ícone dela, o nome e,
       embaixo, de onde ela é. */
-  _fichaHead(ic, nome, sub, cor = "") {
-    return html`<div class="sheet-head ev-head" style=${cor || nothing}>
+  _profileHead(ic, name, sub, color = "") {
+    return html`<div class="sheet-head ev-head" style=${color || nothing}>
       ${icon(ic, "sh-ic")}
       <div class="ev-head-text">
-        <h3 class="display">${nome}</h3>
+        <h3 class="display">${name}</h3>
         <p class="ev-cal">${sub}</p>
       </div>
       <button class="icon-btn" tabindex="-1" @click=${() => this._closeSheet()} aria-label="Fechar">${icon("x")}</button>
     </div>`;
   }
 
-  _manutAtrasada(e) {
+  _overdueMaint(e) {
     if (!e.kind || e.kind.kind !== "manutencao") return false;
     const m = (this._ix().maint || []).find((x) => x.cal === e.cal && x.uid === e.uid);
     return !!m && m.days < 0;
@@ -149,7 +149,7 @@ export const EventSheet = (Base) => class extends Base {
     const soon = e.start > now ? untilLabel(e.start - now) : e.end > now ? "acontecendo agora" : "";
     // A cor do calendário só no cabeçalho (o pontinho antes do nome dele e o «em 2 h»), não na janela toda
     return html`
-      ${this._fichaHead((KIND_UI[e.kind ? e.kind.kind : ""] || KIND_UI[""]).icon, e.summary, html`<span class="ev-swatch"></span>${cal ? this._calLabel(cal) : e.cal}${soon ? html` · <b>${soon}</b>` : nothing}${this._manutAtrasada(e) ? html` · <b class="atrasada">atrasada</b>` : nothing}`, colorVars(this._colorOfEvent(e), this._dark))}
+      ${this._profileHead((KIND_UI[e.kind ? e.kind.kind : ""] || KIND_UI[""]).icon, e.summary, html`<span class="ev-swatch"></span>${cal ? this._calLabel(cal) : e.cal}${soon ? html` · <b>${soon}</b>` : nothing}${this._overdueMaint(e) ? html` · <b class="atrasada">atrasada</b>` : nothing}`, colorVars(this._colorOfEvent(e), this._dark))}
       ${/* A hora, o Repete, o local e o resto numa seção Detalhes, que fecha como as outras; os botões (Feito, Quem fez?, Pular) embaixo dela. E os Anexos
    só no Editar */ ""}
       <div class="field ev-info">
@@ -158,9 +158,9 @@ export const EventSheet = (Base) => class extends Base {
         <div class="ev-facts">
           <div class="fact">${icon("clock")}<span>${when}</span></div>
           ${e.rrule ? html`<div class="fact">${icon("repeat")}<span>${rruleLabel(e.rrule)}</span></div>` : nothing}
-          ${this._renderTempoFato(e)}
-          ${this._renderAvisarFato(e)}
-          ${this._renderSairFato(e)}
+          ${this._renderTimeFact(e)}
+          ${this._renderNotifyFact(e)}
+          ${this._renderLeaveFact(e)}
           ${e.location ? html`<a class="fact link" href=${mapsUrl(e.location)} target="_blank" rel="noopener noreferrer">${icon("map-pin")}<span>${e.location}</span>${icon("external-link", "sm")}</a>` : nothing}
           ${e.kind ? this._renderKindFacts(e, "info") : nothing}
           ${e.description && !e.kind
@@ -169,9 +169,9 @@ export const EventSheet = (Base) => class extends Base {
         </div>
       </div>
       ${e.kind && e.kind.kind === "remedio" ? this._renderMedInfoSection(e) : nothing}
-      ${this._renderPreparos(e)}
-      ${this._renderComo(this._folhaDe(e), "btn outline como-btn")}
-      <div class="ev-acts">${e.kind ? this._renderKindFacts(e, "acoes") : !e.todo && !e.gerencia ? html`${this._renderEventDone(e)}${this._renderPrepBotao(e)}${this._renderMalaBotao(e)}${this._renderContaBotao(e)}${this._renderMandarBotao(e)}` : nothing}</div>
+      ${this._renderPreps(e)}
+      ${this._renderHow(this._sheetFor(e), "btn outline como-btn")}
+      <div class="ev-acts">${e.kind ? this._renderKindFacts(e, "acoes") : !e.todo && !e.gerencia ? html`${this._renderEventDone(e)}${this._renderPrepButton(e)}${this._renderSuitcaseButton(e)}${this._renderCountButton(e)}${this._renderSendButton(e)}` : nothing}</div>
       ${cal && !cal.canUpdate && !cal.canDelete ? html`<p class="sheet-note">${icon("lock")} Só leitura: este calendário não deixa editar pelo Home Assistant.</p>` : nothing}
       <div class="sheet-actions">
         ${cal && cal.canDelete && e.uid ? html`<button class="btn danger lixeira" @click=${() => this._askDelete(e)} aria-label="Apagar">${icon("trash")}</button>` : nothing}

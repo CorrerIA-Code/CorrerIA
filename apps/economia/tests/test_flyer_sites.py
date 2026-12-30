@@ -2,9 +2,9 @@
 import copy
 import unittest
 
-from support import servidor
+from support import server
 
-S, _, _ = servidor()
+S, _, _ = server()
 F = S.flyer_sites
 
 
@@ -15,7 +15,7 @@ class FlyerSites(unittest.TestCase):
 
     def test_the_bundled_one(self):
         F.check_table(self.data)
-        self.assertEqual({a["leitor"] for a in F.AGREGADORES}, F.READERS)
+        self.assertEqual({a["leitor"] for a in F.AGGREGATORS}, F.READERS)
         self.assertTrue(all(set(s) == {"nome", "site"} for s in F.for_screen()))
 
     def test_what_is_refused(self):
@@ -36,9 +36,9 @@ class FlyerSites(unittest.TestCase):
         self.assertEqual(F.for_screen(), [{"nome": "Exemplo", "site": "https://www.exemplo.com.br"}], "o leitor que este módulo não conhece fica de fora")
 
     def test_only_links_of_the_same_site(self):
-        site, page = F.AGREGADORES[0], "https://www.kimbino.com.br/solaris/"
+        site, page = F.AGGREGATORS[0], "https://www.kimbino.com.br/solaris/"
         text = '<a href="/solaris/ofertas-1234567/">x</a><a href="https://outro.exemplo/solaris/ofertas-7654321/">y</a>'
-        self.assertEqual([f["id"] for f in S.folhetos_da_pagina(site, page, text)], ["kimbino:1234567"])
+        self.assertEqual([f["id"] for f in S.page_flyers(site, page, text)], ["kimbino:1234567"])
         self.assertTrue(F.is_image_host("https://na.leafletscdn.com/data/1/2/3.jpg", site))
         for bad in ("https://leafletscdn.com.exemplo.org/data/1/2/3.jpg", "https://exemplo.org/leafletscdn.com/data/1/2/3.jpg", "https://meuleafletscdn.com/data/1/2/3.jpg"):
             self.assertFalse(F.is_image_host(bad, site), bad)

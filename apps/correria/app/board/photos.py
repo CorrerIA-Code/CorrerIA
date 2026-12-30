@@ -10,25 +10,25 @@ FROM_FOLDER = "pasta"  # o origem do quadro; sem ele, o Google Fotos
 
 
 def _board():
-    return next((l for l in config.ler_config()["quadro"]["listas"] if l.get("pronta") == "fotos"), {})
+    return next((l for l in config.load_config()["quadro"]["listas"] if l.get("pronta") == "fotos"), {})
 
 
 def is_from_folder():
     return _board().get("origem") == FROM_FOLDER
 
 
-def album_do_quadro():
+def board_album():
     """O link do álbum do quadro Fotos ("" sem ele). Com a pasta da casa escolhida, ele continua guardado, para a pessoa poder voltar."""
     return _board().get("album", "")
 
 
-ALBUM_FOTOS = photo_album.Fotos(os.path.join(settings.DATA_DIR, "fotos"), album_do_quadro, settings.log, paused=is_from_folder)
+PHOTO_ALBUM = photo_album.Photos(os.path.join(settings.DATA_DIR, "fotos"), board_album, settings.log, paused=is_from_folder)
 HOUSE_PHOTOS = photo_folder.PhotoFolder(settings.MEDIA_DIR, settings.log)
 
 
 def ids(from_folder=None):
     """Os códigos das fotos; from_folder: de onde, quando não é o do quadro guardado (a Prévia)."""
-    return (HOUSE_PHOTOS if (is_from_folder() if from_folder is None else from_folder) else ALBUM_FOTOS).ids()
+    return (HOUSE_PHOTOS if (is_from_folder() if from_folder is None else from_folder) else PHOTO_ALBUM).ids()
 
 
 def listing():
@@ -46,13 +46,13 @@ def summary():
 def screen_state():
     """Para a tela: quantas há e o que falta. copiadas: as do Google que continuam guardadas com a pasta escolhida."""
     if is_from_folder():
-        return {"origem": FROM_FOLDER, **HOUSE_PHOTOS.count(), "copiadas": len(ALBUM_FOTOS.ids())}
-    return ALBUM_FOTOS.estado()
+        return {"origem": FROM_FOLDER, **HOUSE_PHOTOS.count(), "copiadas": len(PHOTO_ALBUM.ids())}
+    return PHOTO_ALBUM.state()
 
 
 def read(code):
     """(os bytes, o tipo) de uma foto, ou None."""
-    copy = ALBUM_FOTOS.ler(code)
+    copy = PHOTO_ALBUM.read(code)
     return (copy, "image/jpeg") if copy else HOUSE_PHOTOS.read(code)
 
 
@@ -69,6 +69,6 @@ def check_source(board):
     if board.get("origem") == FROM_FOLDER:
         look_in_folder()
         return
-    link = photo_album.limpar_link(board.get("album"))
-    if link != album_do_quadro():
-        ALBUM_FOTOS.conferir(link)
+    link = photo_album.clean_link(board.get("album"))
+    if link != board_album():
+        PHOTO_ALBUM.check(link)

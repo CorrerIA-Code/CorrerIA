@@ -2,7 +2,7 @@
 import { InventoryLink } from "../shared/inventory-link.js";
 
 export class Inventaria extends InventoryLink {
-  constructor(opcoes) {
-    super({ app: "ResolvIA", bens: () => true, ...opcoes });
+  constructor(options) {
+    super({ app: "ResolvIA", bens: () => true, ...options });
   }
 }

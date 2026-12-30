@@ -118,10 +118,10 @@ export function buildSchedule(data, { person = "" } = {}) {
  * has its time, the sheet is what opens (the Agora puts the sheet before the block), so the block's own entry at that minute stays out. The same for
  * the lembretes_hoje tool and the lembretes_7_dias of the indicadores (services/chart-data.js).
  */
-export function lembretesDoDia(data) {
+export function dayReminders(data) {
   const entries = buildSchedule(data, { person: "" });
-  const daFolha = new Set(entries.filter((e) => e.page).map((e) => `${e.min}|${e.block}`));
-  return entries.filter((e) => e.page || !daFolha.has(`${e.min}|${e.block}`));
+  const fromSheet = new Set(entries.filter((e) => e.page).map((e) => `${e.min}|${e.block}`));
+  return entries.filter((e) => e.page || !fromSheet.has(`${e.min}|${e.block}`));
 }
 
 /**
@@ -142,7 +142,7 @@ export function currentAt(entries, min) {
 }
 
 /** Quantas anotações (blocos e folhas) estão abertas agora, as do currentAt; 0 quando nada vale agora. */
-export function abertasAgora(entries, min) {
+export function openNow(entries, min) {
   const cur = currentAt(entries, min);
   return cur ? cur.entries.length : 0;
 }

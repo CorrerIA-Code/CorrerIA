@@ -7,19 +7,19 @@ import { describe, it, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { fakeHass, hostOf, click, fire, labels, render, text } from "./_lit.mjs";
 import { ChatMixin } from "../frontend/src/screens/chat-panel.js";
-import { renderChat, chatFiles, chatAberto, chatFresh } from "../frontend/src/shared/chat.js";
+import { renderChat, chatFiles, chatOpen, chatFresh } from "../frontend/src/shared/chat.js";
 import { F } from "../frontend/src/helpers/util.js";
 
 const { html, nothing } = await import("../frontend/vendor/lit-all.min.js");
 
-const CASA = () => ({ id: "todo.casa", name: "Casa", features: F.CREATE | F.DUE_DATE, items: [
+const HOME = () => ({ id: "todo.casa", name: "Casa", features: F.CREATE | F.DUE_DATE, items: [
   { uid: "1", summary: "Regar as plantas", status: "needs_action", due: "2020-03-02" },
   { uid: "2", summary: "Trocar a lâmpada", status: "needs_action" },
   { uid: "3", status: "completed" },
 ] });
 
 const Panel = hostOf(ChatMixin);
-function panel({ view = { name: "home" }, lists = [CASA()], answers = {} } = {}) {
+function panel({ view = { name: "home" }, lists = [HOME()], answers = {} } = {}) {
   const p = new Panel(fakeHass(answers));
   p._view = () => view;
   p._visible = () => lists.filter((l) => !l.hidden);
@@ -43,45 +43,45 @@ beforeEach(() => {
 
 describe("Conversa: onde a pessoa está, dito para a IA", () => {
   it("cada tela com as suas palavras", () => {
-    const tela = (view, more = {}) => Object.assign(panel({ view }), more)._chatScreen();
-    assert.equal(tela({ name: "list", id: "todo.casa" }), 'a lista "Casa"');
-    assert.equal(tela({ name: "list", id: "todo.sumiu" }), "uma lista", "a lista que saiu enquanto a tela estava aberta");
-    assert.equal(tela({ name: "search" }), "Tarefas");
-    assert.equal(tela({ name: "search" }, { _query: "lâmpada" }), 'Tarefas, procurando "lâmpada"');
-    assert.match(tela({ name: "lists" }), /^Listas \(todas as listas/);
-    assert.match(tela({ name: "more" }), /^Mais \(o menu: Listas, Gráficos, Relatório, Configurações e Sobre\)/);
-    assert.match(tela({ name: "sobre" }), /^Mais › Sobre \(CorrerIA Code/);
-    assert.match(tela({ name: "listas" }), /^Mais › Listas \(nome, cor, ícone/);
-    assert.equal(tela({ name: "graficos" }, { _chartsLine: () => "Itens pendentes por lista." }), "Mais › Gráficos (gráficos dos itens pendentes por lista)");
-    assert.match(tela({ name: "relatorio" }), /^Mais › Relatório \(o que falta fazer nas listas/, "2.185.0: não é mais o Agora");
-    assert.match(tela({ name: "config" }), /^Mais › Configurações \(integrações, dados, aparência/);
-    assert.match(tela({ name: "home" }), /o que está atrasado, o que vence hoje/);
-    const semPrazos = panel();
-    semPrazos._app_.due_off = true;
-    assert.equal(semPrazos._chatScreen(), "Agora, o início (por onde começar)", "sem Controlar prazos, nada de atrasado");
+    const screen = (view, more = {}) => Object.assign(panel({ view }), more)._chatScreen();
+    assert.equal(screen({ name: "list", id: "todo.casa" }), 'a lista "Casa"');
+    assert.equal(screen({ name: "list", id: "todo.sumiu" }), "uma lista", "a lista que saiu enquanto a tela estava aberta");
+    assert.equal(screen({ name: "search" }), "Tarefas");
+    assert.equal(screen({ name: "search" }, { _query: "lâmpada" }), 'Tarefas, procurando "lâmpada"');
+    assert.match(screen({ name: "lists" }), /^Listas \(todas as listas/);
+    assert.match(screen({ name: "more" }), /^Mais \(o menu: Listas, Gráficos, Relatório, Configurações e Sobre\)/);
+    assert.match(screen({ name: "sobre" }), /^Mais › Sobre \(CorrerIA Code/);
+    assert.match(screen({ name: "listas" }), /^Mais › Listas \(nome, cor, ícone/);
+    assert.equal(screen({ name: "graficos" }, { _chartsLine: () => "Itens pendentes por lista." }), "Mais › Gráficos (gráficos dos itens pendentes por lista)");
+    assert.match(screen({ name: "relatorio" }), /^Mais › Relatório \(o que falta fazer nas listas/, "2.185.0: não é mais o Agora");
+    assert.match(screen({ name: "config" }), /^Mais › Configurações \(integrações, dados, aparência/);
+    assert.match(screen({ name: "home" }), /o que está atrasado, o que vence hoje/);
+    const noDueDates = panel();
+    noDueDates._app_.due_off = true;
+    assert.equal(noDueDates._chatScreen(), "Agora, o início (por onde começar)", "sem Controlar prazos, nada de atrasado");
   });
 });
 
 describe("Conversa: o que vai para a IA de cada item", () => {
   it("o item sem nome, a lista sem itens, o equipamento que saiu, o serviço externo marcado só como sim e a repetição de cada jeito", () => {
-    const vazia = { id: "todo.vazia", name: "Vazia", features: F.CREATE };
-    const p = panel({ lists: [CASA(), vazia] });
+    const blank = { id: "todo.vazia", name: "Vazia", features: F.CREATE };
+    const p = panel({ lists: [HOME(), blank] });
     p._pointsOf = () => undefined;
     p._equipIdsOf = (_l, s) => (s === "Trocar a lâmpada" ? ["e1", "e2"] : []);
     p._equipOf = (id) => (id === "e1" ? { nome: "Lustre" } : null);
     p._externalOf = (_l, s) => (s === "Trocar a lâmpada" ? true : null);
     p._ruleFor = (_l, i) => (i.uid === "1" ? { tipo: "semana", dias: [1] } : i.uid === "2" ? { days: 1 } : null);
     const c = p._chatContext();
-    const [casa, v] = c.listas;
+    const [home, v] = c.listas;
     assert.equal(c.eu, "", "sem placar nem login: ninguém");
-    assert.deepEqual(casa.concluidas_itens, [], "a concluída sem nome não vai");
-    assert.deepEqual(casa.itens.map((i) => [i.texto, i.pontos, i.equipamento, i.externo, i.repete]), [
+    assert.deepEqual(home.concluidas_itens, [], "a concluída sem nome não vai");
+    assert.deepEqual(home.itens.map((i) => [i.texto, i.pontos, i.equipamento, i.externo, i.repete]), [
       ["Regar as plantas", 0, "", "", "repete toda segunda"],
       ["Trocar a lâmpada", 0, "Lustre", "sim", "volta 1 dia depois de concluída"],
     ]);
     assert.deepEqual([v.nome, v.pendentes, v.concluidas, v.itens], ["Vazia", 0, 0, []]);
-    const semPontos = panel();
-    assert.equal(semPontos._chatContext().listas[0].itens[0].pontos, 0, "sem o mixin dos pontos: 0");
+    const noPoints = panel();
+    assert.equal(noPoints._chatContext().listas[0].itens[0].pontos, 0, "sem o mixin dos pontos: 0");
   });
 });
 
@@ -110,12 +110,12 @@ describe("Conversa: os botões da janela fazem o que dizem no painel", () => {
     click(v, "Fazer todas (2)");
     assert.deepEqual(did, [["enviar", "e a lâmpada?"], ["fazer", 1, 0], ["fazer", 1, 1], ["todas", 1]]);
     // o clipe: o menu abre (a tela é desenhada de novo) e cada escolha vai para o painel
-    const antes = p.updates;
+    const before = p.updates;
     click(v, "Anexar");
-    assert.ok(p.updates > antes, "o painel desenha a janela de novo");
-    assert.equal(chatAberto(), true, "o menu do clipe aberto: o Voltar fecha ele primeiro");
+    assert.ok(p.updates > before, "o painel desenha a janela de novo");
+    assert.equal(chatOpen(), true, "o menu do clipe aberto: o Voltar fecha ele primeiro");
     click(p._renderChatSheet(), "Tirar foto");
-    assert.equal(chatAberto(), false);
+    assert.equal(chatOpen(), false);
     click(p._renderChatSheet(), "Anexar");
     click(p._renderChatSheet(), "Escolher fotos");
     click(p._renderChatSheet(), "Anexar");
@@ -195,7 +195,7 @@ describe("Conversa: mandar, os cartões e o microfone, nos casos de borda", () =
   });
 
   it("o cartão sem prazo; o Adicionar que falha diz que não deu certo; a lista sem itens; uma mensagem que não existe", async () => {
-    const p = panel({ lists: [CASA(), { id: "todo.nova", name: "Nova", features: F.CREATE }] });
+    const p = panel({ lists: [HOME(), { id: "todo.nova", name: "Nova", features: F.CREATE }] });
     assert.equal(p._chatLabel({ tipo: "adicionar", item: "Pão", nome: "Casa" }), 'Adicionar "Pão" em Casa');
     const adds = [];
     p._addFull = async (l, f) => (adds.push([l.id, f.summary, f.date]), false);
@@ -273,8 +273,8 @@ describe("Conversa, a janela (chat.js): os casos de borda", () => {
   });
 
   it("sem perguntas nem app, a conversa vazia fica vazia; o cartão sem estado é um a fazer; uma mensagem só com cartões", () => {
-    const vazia = render(renderChat(base())).html;
-    assert.ok(!/chat-empty|chat-ex/.test(vazia), "nada no meio");
+    const blank = render(renderChat(base())).html;
+    assert.ok(!/chat-empty|chat-ex/.test(blank), "nada no meio");
     const v = renderChat(base({ messages: [{ role: "ia", actions: [{ label: "Adicionar Pão", icon: "plus" }, { label: "Feito já", state: "done" }] }] }));
     assert.match(render(v).html, /class="chat-act todo"/);
     assert.ok(!labels(v).some((l) => /^Fazer todas/.test(l)), "um só a fazer: sem o Fazer todas");
@@ -288,9 +288,9 @@ describe("Conversa, a janela (chat.js): os casos de borda", () => {
     click(renderChat(props), "Editar perguntas");
     let v = renderChat(props);
     fire(v, "Nova pergunta", "input", { target: { value: "Duas?" } });
-    const campo = { value: "Duas?" };
-    click(v, "Adicionar", { currentTarget: { closest: () => ({ querySelector: () => campo }) } });
-    assert.equal(campo.value, "", "o campo fica vazio para a próxima");
+    const field = { value: "Duas?" };
+    click(v, "Adicionar", { currentTarget: { closest: () => ({ querySelector: () => field }) } });
+    assert.equal(field.value, "", "o campo fica vazio para a próxima");
     v = renderChat(props);
     fire(v, "Nova pergunta", "input", { target: { value: "  Três?  " } });
     click(v, "Adicionar", { currentTarget: { closest: () => null } });
@@ -323,11 +323,11 @@ describe("Conversa, a janela (chat.js): os casos de borda", () => {
     const doc = globalThis.document;
     const cou = URL.createObjectURL;
     try {
-      let falha = false;
+      let failure = false;
       globalThis.FileReader = class {
         readAsDataURL() {
           setTimeout(() => {
-            if (falha) {
+            if (failure) {
               this.error = new Error("ilegível");
               this.onerror();
             } else {
@@ -342,9 +342,9 @@ describe("Conversa, a janela (chat.js): os casos de borda", () => {
       globalThis.createImageBitmap = async () => ({ width: 800, height: 600 });
       globalThis.document = { ...doc, createElement: () => ({ getContext: () => ({ fillRect() {}, drawImage() {} }), toBlob: (ok) => ok({}) }) };
       URL.createObjectURL = () => "blob:f";
-      const foto = await chatFiles([{ type: "image/png" }]);
-      assert.deepEqual(foto.files.map((f) => f.nome), ["Foto 1.jpg"]);
-      falha = true;
+      const photo = await chatFiles([{ type: "image/png" }]);
+      assert.deepEqual(photo.files.map((f) => f.nome), ["Foto 1.jpg"]);
+      failure = true;
       await assert.rejects(chatFiles([{ type: "application/pdf", size: 10 }]), /ilegível/);
     } finally {
       globalThis.FileReader = FR;

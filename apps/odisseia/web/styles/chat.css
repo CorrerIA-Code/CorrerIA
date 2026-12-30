@@ -87,7 +87,7 @@
 @media (max-width: 400px) { .sub-box { margin-left: 0; padding: 12px; } }
 .nota.campo-cima { margin: 0 0 10px; }
 .nota { margin: 12px 0 0; color: var(--muted); font-size: 13.5px; }
-.passos-box { margin-top: 14px; padding: 11px 13px; border-radius: 12px; background: color-mix(in srgb, var(--terc) 12%, var(--card)); border: 1px solid color-mix(in srgb, var(--terc) 32%, transparent); font-size: 14px; }
+.passos-box { margin-top: 14px; padding: 11px 13px; border-radius: 12px; background: color-mix(in srgb, var(--terc) 9%, var(--card)); border: 1px solid color-mix(in srgb, var(--terc) 32%, transparent); font-size: 14px; }
 .passos-box + .acoes { margin-top: 12px; }
 .copy-field { display: grid; gap: 8px; }
 .copy-field .inp { font-size: 14px; }

@@ -9,7 +9,7 @@ import asyncio, subprocess, os, json, time, shutil
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 from playwright.async_api import async_playwright
-from database_lib import guardado
+from database_lib import kept
 SP = _os.environ["E2E_TMP"]
 REPO = RESOLVIA
 HA_PORT = _os.environ.get("E2E_HA_PORT", "8123")
@@ -18,15 +18,15 @@ TZ = "America/Sao_Paulo"
 DATA, SHARE = f"{SP}/rvf-data", f"{SP}/rvf-share"
 for d in (DATA, SHARE): shutil.rmtree(d, ignore_errors=True)
 # FAKE_HA_EXTRA=1: five more lists, each allowing less (dev/fake-ha.mjs)
-with open(f"{SP}/rvf_fake.log", "w") as saida:
-    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, FAKE_HA_EXTRA="1", TZ=TZ), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rvf_fake.log", "w") as exit_:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, FAKE_HA_EXTRA="1", TZ=TZ), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-with open(f"{SP}/rvf_app.log", "w") as saida:
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, RESOLVIA_DEV="1", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rvf_app.log", "w") as exit_:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, RESOLVIA_DEV="1", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.0)
 URL = f"http://127.0.0.1:{APP_PORT}/"
-LISTAS = URL + "?aba=listas"  # The app opens on Sugestões; these checks start on Listas
-CASA, ALEXA, COMPRAS, GOOGLE, AVISOS, CHAMADOS, CALDAV = "todo.casa", "todo.notas_da_assistente_shopping_list", "todo.shopping_list", "todo.google_tasks", "todo.avisos", "todo.sem_novos", "todo.caldav"
+ALL_LISTS = URL + "?aba=listas"  # The app opens on Sugestões; these checks start on Listas
+HOME, ALEXA, SHOPPING, GOOGLE, NOTICES, TICKETS, CALDAV = "todo.casa", "todo.notas_da_assistente_shopping_list", "todo.shopping_list", "todo.google_tasks", "todo.avisos", "todo.sem_novos", "todo.caldav"
 passed, failed = 0, []
 def check(c, label):
     global passed
@@ -59,13 +59,13 @@ async def main():
             await home()
             await pg.locator(".list-card", has=pg.locator(".lc-title", has_text=name)).click(); await pg.wait_for_timeout(500)
             return await pg.locator(".detail-head h1").inner_text()
-        async def limpar():  # Inside the Concluídos group, open
+        async def clear():  # Inside the Concluídos group, open
             g = pg.locator(".feitos > .grp-h")
             if not await g.count(): return 0
-            fechado = await g.get_attribute("aria-expanded") == "false"
-            if fechado: await g.click(); await pg.wait_for_timeout(150)
+            closed = await g.get_attribute("aria-expanded") == "false"
+            if closed: await g.click(); await pg.wait_for_timeout(150)
             n = await pg.locator(".feitos .limpar").count()
-            if fechado: await g.click(); await pg.wait_for_timeout(150)
+            if closed: await g.click(); await pg.wait_for_timeout(150)
             return n
         async def facts():
             return {
@@ -74,7 +74,7 @@ async def main():
                 "grips": await pg.locator(".panel.items .grip").count(),
                 "rows": await pg.locator(".panel.items").first.locator(".item").count(),
                 "disabled": await pg.locator(".panel.items .item .check[disabled]").count(),
-                "limpar": await limpar(),
+                "limpar": await clear(),
                 "foot": " ".join(await pg.locator("p.foot").all_inner_texts()),
             }
         async def sheet_of(text):
@@ -83,7 +83,7 @@ async def main():
             return {"labels": [t.strip() for t in await pg.locator(".sheet .flabel").all_inner_texts()], "trash": await pg.locator(".sheet .btn.danger").count()}
         close = lambda: pg.locator(".sheet .icon-btn[aria-label='Fechar']").click()
 
-        await pg.goto(LISTAS); await pg.wait_for_timeout(1500)
+        await pg.goto(ALL_LISTS); await pg.wait_for_timeout(1500)
         # A lista abre agrupada por Prazo (arrastar só no Sem prazo); por Quem faz, tudo em Nós mesmos, na ordem da lista
         await pg.evaluate("() => localStorage.setItem('resolvia-lista-agrupar', '\"quem\"')")
         names = await pg.locator(".list-card .lc-title").all_inner_texts()
@@ -131,9 +131,9 @@ async def main():
         check(await nt.is_visible() and await nt.is_editable(), "Lista de compras: Observações can be filled")
         await nt.fill("A sem sal, 200 g")
         await pg.locator(".sheet .btn.primary").click(); await pg.wait_for_timeout(700)
-        it = await item(COMPRAS, "Manteiga")
-        notas = guardado(DATA).get("notas", {})
-        check(it.get("description") == "A sem sal, 200 g" and notas.get(COMPRAS) == {"manteiga": "A sem sal, 200 g"}, f"Lista de compras: the notes kept by the app ({it}, {notas})")
+        it = await item(SHOPPING, "Manteiga")
+        notes_list = kept(DATA).get("notas", {})
+        check(it.get("description") == "A sem sal, 200 g" and notes_list.get(SHOPPING) == {"manteiga": "A sem sal, 200 g"}, f"Lista de compras: the notes kept by the app ({it}, {notes_list})")
         await sheet_of("Manteiga")
         check(await pg.locator(".sheet .notes-field textarea").input_value() == "A sem sal, 200 g", "Lista de compras: reopened, with the notes")
         await close(); await pg.wait_for_timeout(300)
@@ -142,7 +142,7 @@ async def main():
         top = await pg.locator(f".item[data-key='{keys0[0]}']").bounding_box()
         await pg.mouse.move(grip["x"] + grip["width"] / 2, grip["y"] + grip["height"] / 2); await pg.mouse.down()
         await pg.mouse.move(grip["x"] + grip["width"] / 2, top["y"] + 4, steps=14); await pg.mouse.up(); await pg.wait_for_timeout(700)
-        order = [i["summary"] for i in await items(COMPRAS) if i["status"] == "needs_action"]
+        order = [i["summary"] for i in await items(SHOPPING) if i["status"] == "needs_action"]
         check(order == ["Queijo", "Pão", "Manteiga"], f"Lista de compras: reordered in Home Assistant ({order})")
         await pg.screenshot(path=f"{SP}/shots/rvf-compras.png")
 
@@ -150,10 +150,10 @@ async def main():
         await open_list("Google Tasks")
         f = await facts()
         check(f["quick"] == 1 and f["rows"] == 1 and f["grips"] == 0, f"Google Tasks: add; one item alone has no grip, there is nothing to reorder (2.177.0, {f})")
-        outro = lambda s, i: ws({"type": "call_service", "domain": "todo", "service": s, "service_data": {"item": i}, "target": {"entity_id": GOOGLE}})
-        await outro("add_item", "Pagar o seguro"); await pg.wait_for_timeout(500); f = await facts()
+        other = lambda s, i: ws({"type": "call_service", "domain": "todo", "service": s, "service_data": {"item": i}, "target": {"entity_id": GOOGLE}})
+        await other("add_item", "Pagar o seguro"); await pg.wait_for_timeout(500); f = await facts()
         check(f["rows"] == 2 and f["grips"] == 2, f"Google Tasks: with two, each one with its grip ({f})")
-        await outro("remove_item", [(await item(GOOGLE, "Pagar o seguro"))["uid"]]); await pg.wait_for_timeout(500); f = await facts()
+        await other("remove_item", [(await item(GOOGLE, "Pagar o seguro"))["uid"]]); await pg.wait_for_timeout(500); f = await facts()
         check(f["rows"] == 1 and f["grips"] == 0, f"Google Tasks: one again, no grip ({f})")
         s = await sheet_of("Renovar passaporte")
         check(s["labels"][:4] == ["Item", "Anexos", "Passos", "Prazo"] and "Observações" in s["labels"], f"Google Tasks: notes and deadline ({s['labels']})")
@@ -184,7 +184,7 @@ async def main():
         await pg.locator(".sheet .btn.primary").click(); await pg.wait_for_timeout(600)
         it = await item(ALEXA, "Leite desnatado")
         check(it and it.get("due") == tomorrow, f"Alexa: renamed, with the deadline of the app ({it})")
-        saved = guardado(DATA).get("dues", {})
+        saved = kept(DATA).get("dues", {})
         check(saved.get(ALEXA) == {"leite desnatado": tomorrow}, f"kept by the app, by the name ({saved})")
         await home()
         await pg.locator(".tab", has_text="Agora").click(); await pg.wait_for_timeout(500)
@@ -204,7 +204,7 @@ async def main():
         await pg.locator(".items .item", has_text="Assembleia").locator(".it-body").click(); await pg.wait_for_timeout(300)
         check(await pg.locator(".sheet").count() == 0, "tapping an item opens nothing")
         await pg.locator(".items .item", has_text="Assembleia").locator(".check").click(force=True); await pg.wait_for_timeout(400)
-        check((await item(AVISOS, "Assembleia na quinta"))["status"] == "needs_action", "and it cannot be completed")
+        check((await item(NOTICES, "Assembleia na quinta"))["status"] == "needs_action", "and it cannot be completed")
         await pg.locator(".feitos > .grp-h").click(); await pg.wait_for_timeout(200)
         check(await pg.locator(".feitos .limpar").count() == 0 and await pg.locator(".item.done", has_text="Dedetização").count() == 1, "its done items show, without Limpar")
         await pg.screenshot(path=f"{SP}/shots/rvf-readonly.png")
@@ -223,12 +223,12 @@ async def main():
         check(sorted(targets) == sorted(["Shopping list", "To-do list", "Problem List", "Casa", "Lista de compras", "Google Tasks"]), f"+ offers only the lists that take new items and answer ({targets})")
         await close(); await pg.wait_for_timeout(300)
         await pg.locator(".items .item", has_text="Ligar para o síndico").locator(".check").click(); await pg.wait_for_timeout(500)
-        check((await item(CHAMADOS, "Ligar para o síndico"))["status"] == "completed", "completed in Home Assistant")
+        check((await item(TICKETS, "Ligar para o síndico"))["status"] == "completed", "completed in Home Assistant")
         await pg.wait_for_timeout(1000)
         await pg.locator(".feitos > .grp-h").click(); await pg.wait_for_timeout(300)
         await pg.locator(".item.done", has_text="Ligar para o síndico").locator(".it-body").click(); await pg.wait_for_timeout(300)
         await pg.locator(".sheet .btn.danger").click(); await pg.wait_for_timeout(700)
-        check(await item(CHAMADOS, "Ligar para o síndico") is None, "deleted in Home Assistant")
+        check(await item(TICKETS, "Ligar para o síndico") is None, "deleted in Home Assistant")
         check(await pg.locator(".toast span").inner_text() == "Item apagado" and await pg.locator(".toast button").count() == 0, "no Desfazer: the list could not take it back")
         txt = await pg.locator(".page").inner_text()
         check("Lista vazia" in txt and "Esta lista não aceita itens novos por aqui." in txt, "empty: it says it takes no new items here")
@@ -240,7 +240,7 @@ async def main():
         check("Lista indisponível" in txt and await pg.locator("#busca-itens").count() == 0, "unavailable: says so, no field")
 
         # ---- no list takes new items: + says so
-        creat = [CASA, ALEXA, "todo.notas_da_assistente_to_do_list", "todo.alertas_dos_aparelhos_problem_list", COMPRAS, GOOGLE]
+        creat = [HOME, ALEXA, "todo.notas_da_assistente_to_do_list", "todo.alertas_dos_aparelhos_problem_list", SHOPPING, GOOGLE]
         for eid in creat: await ws({"type": "resolvia/prefs/set_list", "entity_id": eid, "prefs": {"hidden": True}})
         # (a reload opens where it was, the CalDAV list: Without the entry, on Agora)
         await pg.evaluate("() => history.replaceState(null, '')"); await pg.reload(); await pg.wait_for_timeout(1300)
@@ -254,7 +254,7 @@ async def main():
             "prefs": {"lists": {}, "app": {}},
             "rules": {},
             "lists": [
-                {"entity_id": AVISOS, "name": "Avisos do condomínio", "items": [{"uid": "a", "summary": "Pintar a garagem", "status": "needs_action"}]},
+                {"entity_id": NOTICES, "name": "Avisos do condomínio", "items": [{"uid": "a", "summary": "Pintar a garagem", "status": "needs_action"}]},
                 {"entity_id": "todo.outro_google", "name": "Google Tasks", "items": [{"uid": "g", "summary": "Consulta no dentista", "status": "needs_action", "due": f"{tomorrow}T15:30:00-03:00"}]},
                 {"entity_id": "todo.mercado", "name": "Mercado", "items": [{"uid": "m", "summary": "Pão", "status": "needs_action"}]},
             ],
@@ -273,7 +273,7 @@ async def main():
         check("1 item voltou para as listas" in toast, "import: what came back")
         it = await item(GOOGLE, "Consulta no dentista")
         check(it and it.get("due") == tomorrow, f"a deadline with a time goes in as a date where the list takes no time ({it})")
-        check(await item(AVISOS, "Pintar a garagem") is None, "nothing added to the read-only list")
+        check(await item(NOTICES, "Pintar a garagem") is None, "nothing added to the read-only list")
         await pg.screenshot(path=f"{SP}/shots/rvf-import.png")
         Path(f"{SP}/rvf-alheio.json").write_text(json.dumps({"foo": 1}))
         await pg.locator("#rv-data-import").set_input_files(f"{SP}/rvf-alheio.json"); await pg.wait_for_timeout(300)

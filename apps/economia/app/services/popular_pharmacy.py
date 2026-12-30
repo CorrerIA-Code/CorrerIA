@@ -10,33 +10,33 @@ from services import restock
 # conta é aqui, sem rede e sem IA). O do pet shop fica fora: o remédio de bicho pode ter o mesmo nome e a mesma dose.
 
 
-def de_graca_da_casa(cfg):
+def home_free_stuff(cfg):
     """{nome normalizado: {"nome", "para", "codigo"}} dos itens da lista e da Reposição que estão na lista oficial. O código de barras do
     item decide; sem ele, o nome com a dose."""
-    lista = [i for i in cfg.get("lista") or [] if config.nome_item(i)]
-    codigos = {text.norm(config.nome_item(i)): i.get("ean") for i in [*(cfg.get("historico") or []), *lista] if isinstance(i, dict) and i.get("ean")}
-    pet = {text.norm(config.nome_item(i)) for i in lista if isinstance(i, dict) and i.get("setor") == "petshops"}
+    item_list = [i for i in cfg.get("lista") or [] if config.name_of_item(i)]
+    codes = {text.norm(config.name_of_item(i)): i.get("ean") for i in [*(cfg.get("historico") or []), *item_list] if isinstance(i, dict) and i.get("ean")}
+    pet = {text.norm(config.name_of_item(i)) for i in item_list if isinstance(i, dict) and i.get("setor") == "petshops"}
     out = {}
-    for nome in dict.fromkeys([config.nome_item(i) for i in lista] + [r["nome"] for r in restock.itens_reposicao(cfg)]):
-        g = None if text.norm(nome) in pet else farmacia_popular.confere(nome[:200], str(codigos.get(text.norm(nome)) or ""))
+    for name in dict.fromkeys([config.name_of_item(i) for i in item_list] + [r["nome"] for r in restock.restock_items(cfg)]):
+        g = None if text.norm(name) in pet else farmacia_popular.checks(name[:200], str(codes.get(text.norm(name)) or ""))
         if g:
-            out[text.norm(nome)] = g
+            out[text.norm(name)] = g
     return out
 
 
-def de_graca_ofertas(of):
+def free_offers(of):
     """O mesmo das ofertas, pelo nome delas: {produto: {...}}."""
-    nomes = {str(o.get("produto") or "")[:200] for c in (of or {}).get("categorias") or [] if isinstance(c, dict) and c.get("id") != "petshops"
+    names = {str(o.get("produto") or "")[:200] for c in (of or {}).get("categorias") or [] if isinstance(c, dict) and c.get("id") != "petshops"
              for o in c.get("ofertas") or [] if isinstance(o, dict)}
-    return {n: g for n in nomes if (g := farmacia_popular.confere(n))}
+    return {n: g for n in names if (g := farmacia_popular.checks(n))}
 
 
-def de_graca_tela(cfg, of):
+def free_screen(cfg, of):
     """O que a página recebe: o mês da lista, a busca oficial das farmácias e o que está nela."""
-    return {"lista": farmacia_popular.mes_da_lista(), "farmacias": official_tables.address("popular_pharmacy_search"), "itens": de_graca_da_casa(cfg), "ofertas": de_graca_ofertas(of)}
+    return {"lista": farmacia_popular.list_month(), "farmacias": official_tables.address("popular_pharmacy_search"), "itens": home_free_stuff(cfg), "ofertas": free_offers(of)}
 
 
-def de_graca_txt(g):
+def free_txt(g):
     """Para a Conversa e o CorrerIA: «de graça na Farmácia Popular…»; "" fora da lista."""
-    return (f'de graça na Farmácia Popular pela lista de {farmacia_popular.mes_da_lista()} (para {g["para"]}; levar documento com foto e CPF e a '
+    return (f'de graça na Farmácia Popular pela lista de {farmacia_popular.list_month()} (para {g["para"]}; levar documento com foto e CPF e a '
             "receita médica na validade" + ("" if g["codigo"] else "; achado pelo nome e pela dose, confirmar na farmácia") + ")") if g else ""

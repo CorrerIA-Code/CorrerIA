@@ -3,7 +3,7 @@ import asyncio
 
 from playwright.async_api import async_playwright
 
-from base_e2e import CEP, App, check, pagina, resumo
+from base_e2e import CEP, App, check, page, summary
 
 ITEMS = ["Leite integral", "Café", "Arroz", "Feijão preto", "Açúcar", "Macarrão", "Óleo de soja", "Farinha de trigo", "Sal", "Manteiga", "Queijo", "Pão de forma"]
 CFG = {"cep": CEP, "raio_km": 5, "categorias": ["mercados"], "lista": [{"produto": x} for x in ITEMS]}
@@ -30,8 +30,8 @@ async def left(pg):
 
 async def main():
     async with async_playwright() as p:
-        with App(CFG, buscar=False) as app:
-            b, pg = await pagina(p, largura=390, altura=560)
+        with App(CFG, fetch=False) as app:
+            b, pg = await page(p, width=390, height=560)
             await pg.goto(app.url)
             await pg.wait_for_timeout(1000)
             for tab in ("lista", "ofertas"):
@@ -47,9 +47,9 @@ async def main():
             await pg.click("#maisVolta")
             got = await left(pg)
             check(got == [y, "auto"], f"pelo ‹ Mais, também {got}")
-            check(not pg.erros, f"sem erros na página {pg.erros}")
+            check(not pg.errors, f"sem erros na página {pg.errors}")
             await b.close()
 
 
 asyncio.run(main())
-resumo()
+summary()

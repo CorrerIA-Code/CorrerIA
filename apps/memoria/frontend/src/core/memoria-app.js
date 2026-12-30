@@ -7,30 +7,30 @@ import "../shared/site-apps.js"; // a lista de apps no site do CorrerIA (o mesmo
 import "../shared/fold-all.js"; // Abrir tudo e Fechar tudo (o mesmo arquivo em todos os apps)
 import "../shared/steady-title.js"; // O título do cartão que fecha fica no lugar (o mesmo arquivo no ResolvIA e no EconomIA)
 import "../shared/no-clipping.js"; // O texto dos botões nunca é cortado (o mesmo arquivo em todos os apps)
-import { renderMemoriaGraficos } from "../screens/charts.js";
+import { renderMemoryCharts } from "../screens/charts.js";
 import { ICONS } from "../helpers/icons.js";
-import { AcessoMixin } from "../shared/access.js";
-import { MemoriaIaMixin } from "../shared/ai-memory.js";
-import { BuscaMixin } from "../shared/search.js";
-import { GuardaMixin } from "../shared/unsaved-changes.js";
-import { SalvarMixin } from "./save.js";
-import { FolhasMixin } from "../screens/pages.js";
-import { ComprasMixin } from "../screens/shopping-list.js";
-import { CardapioMixin } from "../screens/week-menu.js";
-import { GravarMixin } from "../screens/record.js";
-import { OutroAppMixin } from "../screens/other-app.js";
-import { FotosMixin } from "../components/photos.js";
-import { ReceitaMixin } from "../screens/recipe.js";
+import { AccessMixin } from "../shared/access.js";
+import { AiMemoryMixin } from "../shared/ai-memory.js";
+import { SearchMixin } from "../shared/search.js";
+import { StoreMixin } from "../shared/unsaved-changes.js";
+import { SaveMixin } from "./save.js";
+import { SheetsMixin } from "../screens/pages.js";
+import { ShoppingMixin } from "../screens/shopping-list.js";
+import { MealPlanMixin } from "../screens/week-menu.js";
+import { WriteMixin } from "../screens/record.js";
+import { OtherAppMixin } from "../screens/other-app.js";
+import { PhotosMixin } from "../components/photos.js";
+import { RecipeMixin } from "../screens/recipe.js";
 import { WifiMixin } from "../screens/wifi.js";
-import { DadosAvisoMixin } from "../shared/data-notice.js";
+import { NoticeDataMixin } from "../shared/data-notice.js";
 import { paintFieldVals } from "../shared/field-value.js";
 import { opening } from "../shared/opening.js";
 import { ensureFonts } from "./fonts.js";
 import { ChatMixin } from "../screens/chat-panel.js";
-import { ouvirOrdens } from "./window-only.js";
+import { listenCommands } from "./window-only.js";
 import { hexToRgba, local, ymd, enterKey } from "../helpers/util.js";
 import { detectDark } from "../api/api.js";
-import { THEME_KEY, icon, LADO_CURTO } from "./keys.js";
+import { THEME_KEY, icon, SHORT_SIDE } from "./keys.js";
 import { FoldsMixin } from "../components/folds.js";
 import { FitText } from "../components/fit-text.js";
 import { BlocksCore } from "./blocks.js";
@@ -57,9 +57,9 @@ export { foldKeyOf } from "../shared/folds.js";
 if (window.__selectSheet)
   window.__selectSheet.icon = (sel) =>
     sel.matches(".time-select") ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS.clock}</svg>` : null;
-const ladoLido = () => {
+const readSide = () => {
   try {
-    return localStorage.getItem(LADO_CURTO) === "1";
+    return localStorage.getItem(SHORT_SIDE) === "1";
   } catch {
     return false;
   }
@@ -71,12 +71,12 @@ const SPREAD_SIDE_MIN = 1200;
 // From this width (out of Tela cheia), the sidebar in place of the bar at the bottom (the @media of .side in styles.js)
 const SIDE_MIN = 1000;
 
-class MemoriaApp extends FoldsMixin(FitText(BlocksCore(NotebookPaper(NavigationMixin(ReportScreen(DataScreen(EditBlock(EditPage(AddScreen(CameraMixin(ShellMixin(OtherAppsMixin(InkMixin(ShelfScreen(SelectionMixin(SettingsScreen(SettingsAi(ReceitaMixin(GravarMixin(OutroAppMixin(WifiMixin(FotosMixin(CardapioMixin(ComprasMixin(FolhasMixin(SalvarMixin(DadosAvisoMixin(GuardaMixin(BuscaMixin(MemoriaIaMixin(AcessoMixin(ChatMixin(LitElement), "MemorIA")))))))))))))))))))))))))))))))) {
+class MemoriaApp extends FoldsMixin(FitText(BlocksCore(NotebookPaper(NavigationMixin(ReportScreen(DataScreen(EditBlock(EditPage(AddScreen(CameraMixin(ShellMixin(OtherAppsMixin(InkMixin(ShelfScreen(SelectionMixin(SettingsScreen(SettingsAi(RecipeMixin(WriteMixin(OtherAppMixin(WifiMixin(PhotosMixin(MealPlanMixin(ShoppingMixin(SheetsMixin(SaveMixin(NoticeDataMixin(StoreMixin(SearchMixin(AiMemoryMixin(AccessMixin(ChatMixin(LitElement), "MemorIA")))))))))))))))))))))))))))))))) {
   static properties = {
     _ladoCurto: { state: true }, // A barra lateral recolhida
     janela: { attribute: false }, // {tipo} no modo janela (o main.js lê o ?novo=<tipo>&janela=1), ou null
-    _busca: { state: true }, // A busca rápida ({chave: texto})
-    _sair: { state: true }, // «Salvar as mudanças?»
+    _search: { state: true }, // A busca rápida ({chave: texto})
+    _leaving: { state: true }, // «Salvar as mudanças?»
     api: { attribute: false },
     env: { attribute: false },
     _data: { state: true },
@@ -88,7 +88,7 @@ class MemoriaApp extends FoldsMixin(FitText(BlocksCore(NotebookPaper(NavigationM
     _sel: { state: true },
     _sheet: { state: true },
     _form: { state: true },
-    _falta: { state: true }, // O campo obrigatório que o Salvar recusou vazio (a borda vermelha)
+    _missing: { state: true }, // O campo obrigatório que o Salvar recusou vazio (a borda vermelha)
     _toast: { state: true },
     _query: { state: true },
     _sideQ: { state: true }, // O Procurar dos blocos da barra lateral
@@ -117,7 +117,7 @@ class MemoriaApp extends FoldsMixin(FitText(BlocksCore(NotebookPaper(NavigationM
 
   constructor() {
     super();
-    this._busca = {};
+    this._search = {};
     this.api = null;
     this.env = null;
     this._data = null;
@@ -154,17 +154,17 @@ class MemoriaApp extends FoldsMixin(FitText(BlocksCore(NotebookPaper(NavigationM
     this._cache = { data: null, pages: new Map(), schedule: [] };
     this._onPopState = this._onPopState.bind(this);
     this._onVisible = this._onVisible.bind(this);
-    this._onResize = () => (this._fitTitles(), this._fitCapas(), this._fitPad(), this._measureSplit());
+    this._onResize = () => (this._fitTitles(), this._fitCovers(), this._fitPad(), this._measureSplit());
     // A letra do app chega depois do primeiro desenho: os nomes medidos com a do aparelho, de novo
     this._onLetras = () => {
       for (const el of this.renderRoot.querySelectorAll("[data-fit]")) delete el.dataset.fit;
       this._fitTitles();
-      this._fitCapas();
+      this._fitCovers();
     };
     // O cursor andou na folha (o aviso chega no documento num navegador e no próprio campo em outro)
     this._onCursor = () => {
       const t = this.renderRoot && this.renderRoot.activeElement;
-      if (t && t.matches("textarea.ink.live")) this._codigos(t);
+      if (t && t.matches("textarea.ink.live")) this._codes(t);
     };
     this._mql = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
     // A wide screen (a computer): two sheets side by side, like an open notebook
@@ -197,7 +197,7 @@ class MemoriaApp extends FoldsMixin(FitText(BlocksCore(NotebookPaper(NavigationM
       const t = (e.composedPath && e.composedPath()[0]) || e.target;
       if (t && t.closest && t.closest("input, textarea, select, [contenteditable]")) return;
       e.preventDefault();
-      if (this._focaBusca()) return;
+      if (this._focusSearch()) return;
       this._querBusca = true;
       this._goTab("/buscar");
     };
@@ -217,7 +217,7 @@ class MemoriaApp extends FoldsMixin(FitText(BlocksCore(NotebookPaper(NavigationM
 
   connectedCallback() {
     super.connectedCallback();
-    this._ladoCurto = ladoLido();
+    this._ladoCurto = readSide();
     this.toggleAttribute("lado-curto", this._ladoCurto);
     ensureFonts();
     window.addEventListener("popstate", this._onPopState);
@@ -296,8 +296,8 @@ class MemoriaApp extends FoldsMixin(FitText(BlocksCore(NotebookPaper(NavigationM
     // No modo janela, a página em volta é o CorrerIA (não o painel do Home Assistant): só as ordens dele
     if (this.janela) {
       this.toggleAttribute("janela", true);
-      ouvirOrdens(() => this._janelaFechar());
-    } else this._olharHaPath();
+      listenCommands(() => this._dialogDoClose());
+    } else this._lookHaPath();
     const foldOf = (e) => {
       const head = e.target.closest && e.target.closest(".panel.dobra > .mais-head");
       return head && !e.target.closest("button, a, input, select, textarea, label") ? head : null;
@@ -327,20 +327,20 @@ class MemoriaApp extends FoldsMixin(FitText(BlocksCore(NotebookPaper(NavigationM
     if (!this._ready || changed.has("_ready")) opening(!this._ready && !this._bootError, this._dark); // a logo, até os blocos chegarem
     // No modo janela, a janela fechou sem salvar (o X, o Cancelar, o Descartar, a ordem fechar)
     const j = this._janelaEst;
-    if (j && j.aberta && !j.fim && !j.trocando && !this._sheet && !this._cam) this._janelaFim({ novo: "fechou", tipo: j.tipo });
+    if (j && j.aberta && !j.fim && !j.trocando && !this._sheet && !this._cam) this._dialogEnd({ novo: "fechou", tipo: j.tipo });
     this._repLoad(); // A parte do relatório, na tela do relatório
     this._histLoad(); // O histórico, na tela dos Gráficos
-    this._novidadesLoad(); // As novidades da versão, no Sobre
-    this._buscaConfig();
-    if (this._querBusca && this._view().name === "search") this._querBusca = !this._focaBusca(); // A tecla «/», de outra tela
-    this._cfgPares(); // As Configurações em linhas de dois no computador (search.js)
+    this._newsLoad(); // As novidades da versão, no Sobre
+    this._searchConfig();
+    if (this._querBusca && this._view().name === "search") this._querBusca = !this._focusSearch(); // A tecla «/», de outra tela
+    this._cfgPairs(); // As Configurações em linhas de dois no computador (search.js)
     // o que se procurou, marcado depois de a tela parar de mudar (search.js). O de Folhas já vem marcado nas linhas dela e segue só na folha que ela
     // achou (antes, em todas as telas e nos botões do Filtros)
-    this._realcarDepois(this._pad && this._pad.page === this._achada ? this._query : "");
-    this._folhasVigia();
+    this._highlightLater(this._pad && this._pad.page === this._achada ? this._query : "");
+    this._sheetsWatch();
     this._overSync();
     this.toggleAttribute("full", this._fullOn());
-    for (const t of this.renderRoot.querySelectorAll("textarea.ink.live")) this._syncMirror(t), this._codigos(t);
+    for (const t of this.renderRoot.querySelectorAll("textarea.ink.live")) this._syncMirror(t), this._codes(t);
     this._fitPad();
     this._measureSplit();
     this._markTabs();
@@ -359,7 +359,7 @@ class MemoriaApp extends FoldsMixin(FitText(BlocksCore(NotebookPaper(NavigationM
     }
     // A aba Buscar abre sem o foco no campo, para o teclado não subir sozinho
     this._fitTitles();
-    this._fitCapas();
+    this._fitCovers();
     if (this._scrollChip) {
       this._scrollChip = false;
       const chip = this.renderRoot.querySelector(".tchip.on, .tchip.peek");
@@ -390,10 +390,10 @@ class MemoriaApp extends FoldsMixin(FitText(BlocksCore(NotebookPaper(NavigationM
     this._started = true;
     this.api.onStatus((up) => {
       this._online = up;
-      if (!up) this._semServidor();
+      if (!up) this._noServer();
     });
     if (this.api.onHa) this.api.onHa((up) => this._onHa(up));
-    if (this.api.onDados) this.api.onDados((d) => this._dadosMudou(d));
+    if (this.api.onDados) this.api.onDados((d) => this._dataChanged(d));
     this.api.onReconnect(() => this._boot(true));
     await this._boot(false);
     this.api.subscribe((ev) => this._onEvent(ev)).catch(() => {});
@@ -403,7 +403,7 @@ class MemoriaApp extends FoldsMixin(FitText(BlocksCore(NotebookPaper(NavigationM
   _onHa(up) {
     this._haFora = !up;
     if (!up || !this._ready) return;
-    this._voltou();
+    this._cameBack();
     this._loadPeople();
     if (!this._aiOn()) return;
     this._refreshAi();
@@ -411,8 +411,8 @@ class MemoriaApp extends FoldsMixin(FitText(BlocksCore(NotebookPaper(NavigationM
   }
 
   /** A conexão voltou: o relatório e o histórico dos Gráficos que não tinham carregado, sozinhos. */
-  _voltou() {
-    if (this._repErro) this._repDeNovo();
+  _cameBack() {
+    if (this._repErro) this._repeatAgain();
     if (this._histFalhou) {
       this._histAqui = false;
       this.requestUpdate();
@@ -420,7 +420,7 @@ class MemoriaApp extends FoldsMixin(FitText(BlocksCore(NotebookPaper(NavigationM
   }
 
   /** A faixa do alto sem conexão ("": com tudo). Sem o MemorIA, o que se escreve fica no aparelho (save.js). */
-  _semConexao() {
+  _noConnection() {
     if (!this._online) return "Sem conexão. O que você escrever fica guardado neste aparelho.";
     return this._haFora ? `Sem conexão com o ${window.appsDoSite.casa().ha ? "Home Assistant" : "site"}. Reconectando…` : "";
   }
@@ -429,7 +429,7 @@ class MemoriaApp extends FoldsMixin(FitText(BlocksCore(NotebookPaper(NavigationM
     try {
       const res = await this.api.bootstrap();
       this._version = res.version || "";
-      this._atalho = res.atalho || null;
+      this._shortcut = res.atalho || null;
       this._user = res.user || { name: "" };
       this._people = Array.isArray(res.people) ? res.people : [];
       this._pessoas = Array.isArray(res.pessoas) ? res.pessoas : [];
@@ -441,30 +441,30 @@ class MemoriaApp extends FoldsMixin(FitText(BlocksCore(NotebookPaper(NavigationM
       this._rooms = res.rooms || null; // Os cômodos e os equipamentos do InventarIA
       this._notebook = res.notebook || null;
       this._compras = res.compras === true; // O EconomIA aceita os itens daqui
-      this._gravar = res.gravar || null; // O Gravar conversa, as gravações e os apps que recebem o que fazer
-      this._recebe(res.data); // com o que falta salvar daqui por cima
+      this._recording = res.gravar || null; // O Gravar conversa, as gravações e os apps que recebem o que fazer
+      this._receives(res.data); // com o que falta salvar daqui por cima
       this._escritas = { dia: ymd(new Date()), ids: Array.isArray(res.escritas) ? res.escritas : [] };
       this._ready = true;
       this._bootError = null;
       if (!this._guardadasForam && !this.janela) {
         this._guardadasForam = true;
-        this._mandaGuardadas();
+        this._sendStored();
       }
       if (this._aiOn() && !this._voiceAsked) {
         this._voiceAsked = true;
         this._loadVoice();
       }
       if (!this._pad || !this._block(this._pad.block)) this._enterView();
-      if (this.janela) this._janelaAbrir();
+      if (this.janela) this._dialogOpen();
       else if (this._novoDepois) {
         const t = this._novoDepois;
         this._novoDepois = null;
-        this._abrirNovo(t);
-      } else if (this._folhaDepois) this._daFolha(this._folhaDepois);
-      else if (this._blocoDepois) this._doBloco(this._blocoDepois);
+        this._openNewKind(t);
+      } else if (this._folhaDepois) this._fromSheet(this._folhaDepois);
+      else if (this._blocoDepois) this._ofBlock(this._blocoDepois);
       if (again) {
         for (const [id, s] of this._saving) if (s.dirty) this._flushSave(id);
-        this._voltou();
+        this._cameBack();
       }
       this._tick();
     } catch (err) {
@@ -480,10 +480,10 @@ class MemoriaApp extends FoldsMixin(FitText(BlocksCore(NotebookPaper(NavigationM
    * pisca).
    */
   _histLoad() {
-    const aqui = this._view().name === "graficos";
-    const entrou = aqui && !this._histAqui;
-    this._histAqui = aqui;
-    if (!entrou || !this.api.historico) return;
+    const here = this._view().name === "graficos";
+    const entered = here && !this._histAqui;
+    this._histAqui = here;
+    if (!entered || !this.api.historico) return;
     this.api
       .historico()
       .then((h) => {
@@ -514,9 +514,9 @@ class MemoriaApp extends FoldsMixin(FitText(BlocksCore(NotebookPaper(NavigationM
     // No modo janela, só a janela de cadastro (e o que abre dela: a câmera, a pergunta, o aviso), na página toda
     if (this.janela) {
       return html`<div class="root" style=${style}>
-        ${this._renderSheet()} ${this._renderToast()} ${this._renderCamera()} ${this._renderFoto()}
-        <input id="mm-photos" class="sr" type="file" accept="image/*,application/pdf" ?multiple=${!this._isHaAndroid()} tabindex="-1" aria-hidden="true" @change=${(e) => this._onFiles(e)} @cancel=${() => this._sobraSai()} />
-        <input id="mm-scan" class="sr" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true" @change=${(e) => this._onFiles(e)} @cancel=${() => this._sobraSai()} />
+        ${this._renderSheet()} ${this._renderToast()} ${this._renderCamera()} ${this._renderPhoto()}
+        <input id="mm-photos" class="sr" type="file" accept="image/*,application/pdf" ?multiple=${!this._isHaAndroid()} tabindex="-1" aria-hidden="true" @change=${(e) => this._onFiles(e)} @cancel=${() => this._leftoverGoes()} />
+        <input id="mm-scan" class="sr" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true" @change=${(e) => this._onFiles(e)} @cancel=${() => this._leftoverGoes()} />
       </div>`;
     }
     let page;
@@ -526,27 +526,27 @@ class MemoriaApp extends FoldsMixin(FitText(BlocksCore(NotebookPaper(NavigationM
     else if (view.name === "more") page = this._renderMore();
     else if (view.name === "config") page = this._renderConfig();
     else if (view.name === "categorias") page = this._renderCategories();
-    else if (view.name === "graficos") page = renderMemoriaGraficos(this, icon);
+    else if (view.name === "graficos") page = renderMemoryCharts(this, icon);
     else if (view.name === "relatorio") page = this._renderReport();
     else if (view.name === "sobre") page = this._renderAbout();
-    else page = this._dadosNaoAbriu() ? html`<section class="page">${this._renderHead("Agora", null)}</section>` : this._renderNow();
+    else page = this._dataFailedToOpen() ? html`<section class="page">${this._renderHead("Agora", null)}</section>` : this._renderNow();
     return html`
       <div class="root" style=${style}>
         <div class="app">
           ${!this.env || this.env.topbar
             ? html`<header class="topbar"><div class="title">Memor<b>IA</b></div></header>`
             : nothing}
-          ${this._renderFaixaGravar()}
-          ${this._semConexao() ? html`<div class="offline" role="status">${icon("wifi-off")}<span>${this._semConexao()}</span></div>` : this._dadosFaixa()}
+          ${this._renderRecordStrip()}
+          ${this._noConnection() ? html`<div class="offline" role="status">${icon("wifi-off")}<span>${this._noConnection()}</span></div>` : this._dataRange()}
           ${this._renderSide(view)}
           <main @touchstart=${(e) => this._onSwipeStart(e)} @touchend=${(e) => this._onSwipeEnd(e)}>${page}</main>
           ${/* O Sair da tela cheia à vista, no alto à direita (o da barra de baixo continua, e o Esc) */ ""}
           ${this._fullOn() ? html`<button class="mic-top full-sair" @click=${() => this._setFull(false)} aria-label="Sair da tela cheia" title="Sair da tela cheia (Esc)">${icon("minimize")}<span class="top-lbl">Sair da tela cheia</span></button>` : nothing}
           ${this._editing != null ? this._renderWriteBar() : this._renderNav(view)}
         </div>
-        ${this._renderSheet()} ${this._renderToast()} ${this._renderCamera()} ${this._renderFoto()}
-        <input id="mm-photos" class="sr" type="file" accept="image/*,application/pdf" ?multiple=${!this._isHaAndroid()} tabindex="-1" aria-hidden="true" @change=${(e) => this._onFiles(e)} @cancel=${() => this._sobraSai()} />
-        <input id="mm-scan" class="sr" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true" @change=${(e) => this._onFiles(e)} @cancel=${() => this._sobraSai()} />
+        ${this._renderSheet()} ${this._renderToast()} ${this._renderCamera()} ${this._renderPhoto()}
+        <input id="mm-photos" class="sr" type="file" accept="image/*,application/pdf" ?multiple=${!this._isHaAndroid()} tabindex="-1" aria-hidden="true" @change=${(e) => this._onFiles(e)} @cancel=${() => this._leftoverGoes()} />
+        <input id="mm-scan" class="sr" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true" @change=${(e) => this._onFiles(e)} @cancel=${() => this._leftoverGoes()} />
         <input id="mm-import" class="sr" type="file" multiple accept=".zip,.json,.txt,.md,application/zip,application/x-zip-compressed,application/json,text/plain,text/markdown" tabindex="-1" aria-hidden="true" @change=${(e) => this._onImportFile(e)} />
       </div>
     `;

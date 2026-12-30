@@ -3,7 +3,7 @@ janela no visual do app, de baixo para cima, com as opções em linhas e a atual
 própria caixa (o app ouve como sempre); o Voltar do celular, o X e tocar fora fecham só ela, e o Voltar seguinte é o do app. No computador, no
 meio; o teclado também. A caixa fechada é igual aos outros campos: 50 px de altura (a da família; 38 nas linhas do Catalogar, como os campos de
 lá), os mesmos cantos, a seta na cor do texto apagado do tema (claro e escuro) e o texto inteiro, em 384 e 320 px."""
-from e2e_lib import CONTRASTE, main
+from e2e_lib import CONTRAST, main
 
 HEX = "(h) => { h = h.trim().replace('#', ''); return `rgb(${parseInt(h.slice(0, 2), 16)}, ${parseInt(h.slice(2, 4), 16)}, ${parseInt(h.slice(4, 6), 16)})`; }"
 
@@ -50,7 +50,7 @@ async def body(r, p):
     area = r.api("POST", "api/rooms", {"kind": "consumiveis"})["room"]["id"]
     r.api("POST", "api/items", {"room": area, "name": "Detergente Exemplo", "dur": 45})
     b = await r.browser(p)
-    PRONTO = ('[data-slot="voice-panel"] .opts, [data-slot="voice-panel"] .status')
+    READY = ('[data-slot="voice-panel"] .opts, [data-slot="voice-panel"] .status')
     for scheme in ("light", "dark"):
         ctx, pg = await r.page(b, "cel", scheme, accent="lilas")
         await r.open(pg, "#/")
@@ -69,11 +69,11 @@ async def body(r, p):
         await r.open(pg, "#/config/integracoes", ".more-tabs")
         sel = '[data-input="ai-entity"]'
         await pg.wait_for_selector(sel)
-        await pg.wait_for_selector(PRONTO, timeout=8000)
+        await pg.wait_for_selector(READY, timeout=8000)
         await pg.wait_for_timeout(600)  # os painéis de baixo terminam de carregar: a caixa não muda de lugar
         r.eq(await pg.locator(sel).evaluate("(s) => getComputedStyle(s).pointerEvents"), "none", f"{scheme}: a caixa nunca recebe o toque (a janela do celular não abre)")
         opts = [o.strip() for o in await pg.locator(f"{sel} option").all_inner_texts()]
-        atual = await pg.locator(sel).evaluate("(s) => s.selectedIndex")
+        current = await pg.locator(sel).evaluate("(s) => s.selectedIndex")
         await tap(pg, sel)
         sheet = pg.locator(".ss-wrap.in .ss-sheet")
         r.eq(await sheet.count(), 1, f"{scheme}: tocar abre a janela")
@@ -81,44 +81,44 @@ async def body(r, p):
         # O título com o ícone, como as seções
         r.eq(await sheet.locator(".ss-head .ss-ic use").get_attribute("href"), "#i-camera", f"{scheme}: o título com o ícone do que se escolhe")
         r.eq([t.strip() for t in await sheet.locator(".ss-opt").all_inner_texts()], opts, f"{scheme}: as opções em linhas")
-        r.eq([t.strip() for t in await sheet.locator(".ss-opt.on").all_inner_texts()], [opts[atual]], f"{scheme}: a atual marcada")
+        r.eq([t.strip() for t in await sheet.locator(".ss-opt.on").all_inner_texts()], [opts[current]], f"{scheme}: a atual marcada")
         # O select-sheet.js é igual nos apps: o mais novo pinta a marca e o ícone com a cor de ler do tema (--rv-accent-ink); o de antes, com a cor do
         # app, que no claro quase não se lê
-        nova = "--rv-accent-ink" in await pg.evaluate("fetch('select-sheet.js').then((x) => x.text())")
-        cores = await pg.evaluate(f"""(() => {{ const hex = {HEX}, c = getComputedStyle(document.documentElement), s = document.querySelector('.ss-sheet');
+        new_one = "--rv-accent-ink" in await pg.evaluate("fetch('select-sheet.js').then((x) => x.text())")
+        colors = await pg.evaluate(f"""(() => {{ const hex = {HEX}, c = getComputedStyle(document.documentElement), s = document.querySelector('.ss-sheet');
           return [getComputedStyle(s).backgroundColor, hex(c.getPropertyValue('--surface')), getComputedStyle(s.querySelector('.ss-opt.on svg')).color,
-                  hex(c.getPropertyValue('{"--rv-accent-ink" if nova else "--a"}')), getComputedStyle(s).color, hex(c.getPropertyValue('--ink'))]; }})()""")
-        r.eq(cores[0], cores[1], f"{scheme}: o fundo das janelas do app")
-        r.eq(cores[2], cores[3], f"{scheme}: a marca na cor do app")
-        if nova or scheme == "dark":
-            c = await pg.evaluate(CONTRASTE, [".ss-wrap.in .ss-opt.on svg", ".ss-wrap.in .ss-ic svg"])
+                  hex(c.getPropertyValue('{"--rv-accent-ink" if new_one else "--a"}')), getComputedStyle(s).color, hex(c.getPropertyValue('--ink'))]; }})()""")
+        r.eq(colors[0], colors[1], f"{scheme}: o fundo das janelas do app")
+        r.eq(colors[2], colors[3], f"{scheme}: a marca na cor do app")
+        if new_one or scheme == "dark":
+            c = await pg.evaluate(CONTRAST, [".ss-wrap.in .ss-opt.on svg", ".ss-wrap.in .ss-ic svg"])
             r.check(min(c) >= 4.5, f"{scheme}: a marca e o ícone dão para ver ({c})")
-        r.eq(cores[4], cores[5], f"{scheme}: o texto do app")
+        r.eq(colors[4], colors[5], f"{scheme}: o texto do app")
         bx = await sheet.bounding_box()
         r.check(abs(bx["y"] + bx["height"] - 854) < 2 and bx["width"] >= 383, f"{scheme}: de baixo para cima, na largura do celular ({bx})")
         await r.shot(pg, f"selecao-{scheme}")
         # escolher: entra na caixa e o app grava
-        outro = 1 if atual != 1 else 0
-        want = await pg.locator(f"{sel} option").nth(outro).get_attribute("value")
-        await tap(pg, f".ss-opt >> nth={outro}")
+        other = 1 if current != 1 else 0
+        want = await pg.locator(f"{sel} option").nth(other).get_attribute("value")
+        await tap(pg, f".ss-opt >> nth={other}")
         await pg.wait_for_timeout(700)
         r.eq(await pg.locator(".ss-wrap").count(), 0, f"{scheme}: escolher fecha")
         r.eq(await pg.input_value(sel), want, f"{scheme}: a escolha entra na caixa")
         r.eq(r.data()["settings"]["ai_entity"], want, f"{scheme}: e o app grava (ouve como sempre)")
         # Voltar, X e tocar fora: só a janela
         h = pg.url
-        for como in ("Voltar", "X", "fora"):
+        for how in ("Voltar", "X", "fora"):
             await tap(pg, sel)
-            r.eq(await pg.locator(".ss-wrap.in").count(), 1, f"{scheme} {como}: abre de novo")
-            if como == "Voltar":
+            r.eq(await pg.locator(".ss-wrap.in").count(), 1, f"{scheme} {how}: abre de novo")
+            if how == "Voltar":
                 await pg.go_back()
                 await pg.wait_for_timeout(500)
-            elif como == "X":
+            elif how == "X":
                 await tap(pg, ".ss-x")
             else:
                 await pg.touchscreen.tap(192, 40)
                 await pg.wait_for_timeout(450)
-            r.check(await pg.locator(".ss-wrap").count() == 0 and pg.url == h and await pg.input_value(sel) == want, f"{scheme} {como}: fecha só ela, nada muda ({pg.url})")
+            r.check(await pg.locator(".ss-wrap").count() == 0 and pg.url == h and await pg.input_value(sel) == want, f"{scheme} {how}: fecha só ela, nada muda ({pg.url})")
         r.check(not [l for l in r.logs if "pageerror" in l], f"{scheme}: sem erros na página")
         await ctx.close()
     # numa janela do app: o Voltar fecha a caixa, o seguinte, a janela (Integrações › IA para ler fotos fica na tela)
@@ -149,7 +149,7 @@ async def body(r, p):
     await r.open(pg, "#/config/integracoes", ".more-tabs")
     sel = '[data-input="ai-entity"]'
     await pg.wait_for_selector(sel)
-    await pg.wait_for_selector(PRONTO, timeout=8000)
+    await pg.wait_for_selector(READY, timeout=8000)
     await pg.wait_for_timeout(600)
     loc = pg.locator(sel)
     i0, n = await loc.evaluate("(s) => [s.selectedIndex, s.options.length]")
@@ -187,7 +187,7 @@ async def body(r, p):
                                     ("#/c/quarto", "catalog", "#c-room")):
                 await r.open(pg, h, "dialog.sheet h1, .rhead, .mscreen.cons .irow")
                 if opener == "catalog":  # O Catalogar do alto no computador; no celular, o + da barra
-                    await r.adicionar(pg, "catalog")
+                    await r.add(pg, "catalog")
                 else:
                     await pg.locator(opener).locator("visible=true").first.click()
                 await pg.wait_for_selector(wait, state="attached")

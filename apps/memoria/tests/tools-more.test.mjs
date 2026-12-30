@@ -6,24 +6,24 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { Store } from "../rootfs/app/data/store.js";
-import { callTool, lerArquivo, ToolError, UnknownTool } from "../rootfs/app/ai/tools.js";
-import { casa } from "./fixtures/home.mjs";
+import { callTool, readFile, ToolError, UnknownTool } from "../rootfs/app/ai/tools.js";
+import { home } from "./fixtures/home.mjs";
 import { tmpDir, fakeLog } from "./_helpers.mjs";
 
 const NOW = new Date(2026, 10, 8, 10, 30); // domingo, 8/11/2026, 10:30 (hora local)
 before(() => mock.timers.enable({ apis: ["Date"], now: NOW.getTime() }));
 after(() => mock.timers.reset());
 
-function house(mexe) {
+function house(touches) {
   const dir = tmpDir("memoria-tools-");
-  const data = casa(NOW.getTime());
-  if (mexe) mexe(data);
+  const data = home(NOW.getTime());
+  if (touches) touches(data);
   fs.writeFileSync(path.join(dir, "memoria.json"), JSON.stringify(data));
   return new Store(dir, fakeLog());
 }
-const run = (store, nome, argumentos = {}, ctx = {}) => callTool(nome, argumentos, { store, now: NOW, ...ctx });
-const read = (store, nome, argumentos, ctx) => JSON.parse(run(store, nome, argumentos, ctx).texto);
-const bad = (store, nome, argumentos, re, ctx) => assert.throws(() => run(store, nome, argumentos, ctx), (err) => err instanceof ToolError && re.test(err.message));
+const run = (store, name, arguments_ = {}, ctx = {}) => callTool(name, arguments_, { store, now: NOW, ...ctx });
+const read = (store, name, arguments_, ctx) => JSON.parse(run(store, name, arguments_, ctx).texto);
+const bad = (store, name, arguments_, re, ctx) => assert.throws(() => run(store, name, arguments_, ctx), (err) => err instanceof ToolError && re.test(err.message));
 
 test("nomes: um começo que serve a dois blocos pede o id; numa casa só com arquivados, a IA ouve que não há blocos", () => {
   const store = house();
@@ -44,8 +44,8 @@ test("categorias: apagar a que está em blocos a deixa inativa (diz em quantos);
   assert.equal(run(store, "editar_categoria", { categoria: "Casa", apagar: true }).texto, "Categoria apagada: Casa.");
   assert.equal(run(store, "editar_categoria", { categoria: "Estudos", apagar: true }).texto, "Categoria apagada: Estudos.");
   bad(store, "buscar", { categoria: "Casa" }, /^Categoria não encontrada: Casa\. Ainda não há categorias: crie com memoria_nova_categoria\.$/);
-  const nova = run(store, "nova_categoria", { nome: "Jardim" });
-  assert.match(nova.texto, /^Categoria criada: Jardim · [a-z]+\. id: /, "sem cor: a menos usada");
+  const newOne = run(store, "nova_categoria", { nome: "Jardim" });
+  assert.match(newOne.texto, /^Categoria criada: Jardim · [a-z]+\. id: /, "sem cor: a menos usada");
   assert.equal(run(store, "editar_categoria", { categoria: "Jardim", apagar: true }).texto, "Categoria apagada: Jardim.");
   bad(store, "nova_categoria", { nome: "   " }, /^Falta o nome da categoria\.$/);
   run(store, "nova_categoria", { nome: "Saúde", cor: "verde" });
@@ -75,8 +75,8 @@ test("escrever folhas: o texto que não é texto, os horários em texto, demais 
   const f = run(store, "nova_folha", { bloco: "Mercado", texto: "Remédios da Ana", horarios: "19:30, 07:00;07:00" });
   assert.match(f.texto, /Abre sozinha às 07:00, 19:30\./);
   bad(store, "nova_folha", { bloco: "Mercado", texto: "x", horarios: 7 }, /^horarios: uma lista de horários HH:MM\.$/);
-  const muitos = Array.from({ length: 25 }, (_, i) => `${String(i % 24).padStart(2, "0")}:${i < 24 ? "00" : "30"}`);
-  bad(store, "nova_folha", { bloco: "Mercado", texto: "x", horarios: muitos }, /^Horários demais \(até 24\)\.$/);
+  const many = Array.from({ length: 25 }, (_, i) => `${String(i % 24).padStart(2, "0")}:${i < 24 ? "00" : "30"}`);
+  bad(store, "nova_folha", { bloco: "Mercado", texto: "x", horarios: many }, /^Horários demais \(até 24\)\.$/);
 });
 
 test("blocos novos: os períodos em texto, um papel que não existe, períodos que não são lista", () => {
@@ -89,11 +89,11 @@ test("blocos novos: os períodos em texto, um papel que não existe, períodos q
 test("buscar por dia: hoje, ontem, amanhã, DD/MM/AAAA; uma data que não existe diz qual campo", () => {
   const store = house();
   // o Churrasco do Beto foi escrito ontem (7/11): de ontem até hoje acha; só hoje, não
-  const nomes = (a) => read(store, "buscar", a).folhas.map((f) => f.titulo);
-  assert.ok(nomes({ de: "ontem", ate: "hoje" }).includes("Churrasco do Beto"));
-  assert.ok(!nomes({ de: "hoje", ate: "amanhã" }).includes("Churrasco do Beto"));
-  assert.deepEqual(nomes({ de: "01/11/2026", ate: "2026-11-05" }), ["Lista da semana", "Orçamentos", "Viagem de férias"]);
-  assert.deepEqual(nomes({ de: "1/11/2026", ate: "04/11/2026" }), ["Orçamentos", "Viagem de férias"]);
+  const names = (a) => read(store, "buscar", a).folhas.map((f) => f.titulo);
+  assert.ok(names({ de: "ontem", ate: "hoje" }).includes("Churrasco do Beto"));
+  assert.ok(!names({ de: "hoje", ate: "amanhã" }).includes("Churrasco do Beto"));
+  assert.deepEqual(names({ de: "01/11/2026", ate: "2026-11-05" }), ["Lista da semana", "Orçamentos", "Viagem de férias"]);
+  assert.deepEqual(names({ de: "1/11/2026", ate: "04/11/2026" }), ["Orçamentos", "Viagem de férias"]);
   bad(store, "buscar", { de: "2026-02-30" }, /^de: data inválida \(2026-02-30\)\. Use AAAA-MM-DD\.$/);
   bad(store, "buscar", { ate: "semana que vem" }, /^ate: data inválida/);
   bad(store, "buscar", { de: "hoje", ate: "ontem" }, /^O fim do período \(ate\) vem antes do começo \(de\)\.$/);
@@ -101,10 +101,10 @@ test("buscar por dia: hoje, ontem, amanhã, DD/MM/AAAA; uma data que não existe
 
 test("buscar: uma folha mudada hoje entra em hoje, mesmo escrita antes; sem texto procurado, folhas em branco ficam de fora", () => {
   const store = house();
-  const lista = store.data.pages.find((p) => p.id === "pg000000001");
-  run(store, "acrescentar", { folha: lista.id, texto: "- Leite para o Beto" });
-  const hoje = read(store, "buscar", { de: "hoje" });
-  assert.deepEqual(hoje.folhas.map((f) => f.id), ["pg000000001"]);
+  const itemList = store.data.pages.find((p) => p.id === "pg000000001");
+  run(store, "acrescentar", { folha: itemList.id, texto: "- Leite para o Beto" });
+  const today = read(store, "buscar", { de: "hoje" });
+  assert.deepEqual(today.folhas.map((f) => f.id), ["pg000000001"]);
   // as Ideias soltas têm uma folha em branco: só a outra aparece
   assert.deepEqual(read(store, "buscar", { bloco: "Ideias soltas" }).folhas.map((f) => f.titulo), ["Viagem de férias"]);
 });
@@ -115,11 +115,11 @@ test("o trecho de cada folha achada: nenhum quando só há o título; com «…�
   const so = read(store, "buscar", { texto: "título da Ana" }).folhas[0];
   assert.equal(so.titulo, "Só o título da Ana");
   assert.equal(so.trecho, undefined);
-  const longe = `Pintura\n\n${"Comparar as tintas da loja do bairro. ".repeat(4)}Beto escolhe o azul.`;
-  run(store, "nova_folha", { bloco: "Reforma da cozinha", texto: longe });
-  const achada = read(store, "buscar", { texto: "Beto escolhe" }).folhas[0];
-  assert.match(achada.trecho, /^…/);
-  assert.match(achada.trecho, /Beto escolhe o azul\.$/);
+  const far = `Pintura\n\n${"Comparar as tintas da loja do bairro. ".repeat(4)}Beto escolhe o azul.`;
+  run(store, "nova_folha", { bloco: "Reforma da cozinha", texto: far });
+  const found = read(store, "buscar", { texto: "Beto escolhe" }).folhas[0];
+  assert.match(found.trecho, /^…/);
+  assert.match(found.trecho, /Beto escolhe o azul\.$/);
 });
 
 test("resumo: parados há N dias sem data nenhuma ficam de fora; com folhas demais, os últimos blocos vêm sem as últimas folhas", () => {
@@ -130,13 +130,13 @@ test("resumo: parados há N dias sem data nenhuma ficam de fora; com folhas dema
   assert.ok(!r.blocos.some((b) => b.id === "semdata0001"), "sem data: não dá para dizer há quanto tempo");
   assert.ok(r.blocos.some((b) => b.id === "reforma0001"));
 
-  const cheia = house((d) => {
+  const fullScreen = house((d) => {
     for (let i = 0; i < 16; i++) {
       d.blocks.push({ id: `cheio${String(i).padStart(6, "0")}`, name: `Caderno ${i}`, color: "azul", paper: "pautado", periods: [], times: [], order: 10 + i, created: 1, updated: 1 });
       for (let j = 0; j < 15; j++) d.pages.push({ id: `pc${String(i).padStart(3, "0")}${String(j).padStart(6, "0")}`, block: `cheio${String(i).padStart(6, "0")}`, text: `Folha ${j}`, times: [], created: 1000 + j, updated: 1000 + j });
     }
   });
-  const rc = read(cheia, "resumo", {});
+  const rc = read(fullScreen, "resumo", {});
   assert.equal(rc.mostrando_folhas, 200);
   assert.deepEqual(rc.blocos.at(-1).ultimas, [], "o orçamento acabou antes do último");
   assert.equal(rc.blocos.at(-1).folhas, 15);
@@ -201,18 +201,18 @@ test("apagar bloco: com 1 folha e sem nenhuma", () => {
 });
 
 test("marcar no Agora: nada aberto agora (e de quem pede), um bloco sem folhas, a linha já marcada ou já desmarcada", () => {
-  const vazia = house((d) => {
+  const blank = house((d) => {
     d.blocks = [];
     d.pages = [];
   });
-  bad(vazia, "marcar_no_agora", { linha: "1" }, /^Nenhuma folha vale agora no Agora de Ana:/, { pessoa: "Ana" });
-  bad(vazia, "marcar_no_agora", { linha: "1" }, /^Nenhuma folha vale agora no Agora: dá para/);
+  bad(blank, "marcar_no_agora", { linha: "1" }, /^Nenhuma folha vale agora no Agora de Ana:/, { pessoa: "Ana" });
+  bad(blank, "marcar_no_agora", { linha: "1" }, /^Nenhuma folha vale agora no Agora: dá para/);
 
-  const semFolhas = house((d) => {
+  const noSheets = house((d) => {
     d.blocks = [{ id: "agora000001", name: "Agora vazio", color: "azul", paper: "pautado", periods: [], times: ["10:00"], order: 0, created: 1, updated: 1 }];
     d.pages = [];
   });
-  bad(semFolhas, "marcar_no_agora", { linha: "1" }, /^Nenhuma folha vale agora/);
+  bad(noSheets, "marcar_no_agora", { linha: "1" }, /^Nenhuma folha vale agora/);
 
 
   const store = house();
@@ -287,8 +287,8 @@ test("agora e lembretes de hoje: um bloco sem nome, uma folha sem texto, uma cas
 
   const s2 = house();
   s2.page("pg000000002").text = null;
-  const hoje = read(s2, "lembretes_hoje").hoje;
-  assert.deepEqual(hoje.find((h) => h.hora === "09:00"), { bloco: "Mercado", hora: "09:00", passou: true }, "a folha sem texto: sem título");
+  const today = read(s2, "lembretes_hoje").hoje;
+  assert.deepEqual(today.find((h) => h.hora === "09:00"), { bloco: "Mercado", hora: "09:00", passou: true }, "a folha sem texto: sem título");
 });
 
 test("chamar: sem nome, com os argumentos numa lista (vira vazio)", () => {
@@ -299,22 +299,22 @@ test("chamar: sem nome, com os argumentos numa lista (vira vazio)", () => {
 });
 
 test("ler arquivo: um anexo que não é objeto, a IA que não devolve nada, sem o nome da IA, a dica que não é texto", async () => {
-  const falta = (p) => assert.rejects(p, (err) => err instanceof ToolError && /^Falta o arquivo/.test(err.message));
-  await falta(lerArquivo({}, "foto.jpg", async () => ({ text: "x" })));
-  await falta(lerArquivo([], { tipo: "image/png" }, async () => ({ text: "x" })));
-  const foto = { tipo: "IMAGE/PNG", b64: "iVBORw0KGgo=" };
-  assert.match(await lerArquivo({}, foto, async () => null), /não achou texto/);
-  let pedido;
-  const texto = await lerArquivo({ dica: 7 }, foto, async (x) => ((pedido = x), { text: "Recado do Beto" }));
-  assert.ok(texto.startsWith("O texto do arquivo (lido pela IA do MemorIA):\nRecado do Beto\n"));
-  assert.deepEqual(pedido, { text: "", images: [{ data: "iVBORw0KGgo=", mime: "image/png" }] });
+  const missing = (p) => assert.rejects(p, (err) => err instanceof ToolError && /^Falta o arquivo/.test(err.message));
+  await missing(readFile({}, "foto.jpg", async () => ({ text: "x" })));
+  await missing(readFile([], { tipo: "image/png" }, async () => ({ text: "x" })));
+  const photo = { tipo: "IMAGE/PNG", b64: "iVBORw0KGgo=" };
+  assert.match(await readFile({}, photo, async () => null), /não achou texto/);
+  let request;
+  const text = await readFile({ dica: 7 }, photo, async (x) => ((request = x), { text: "Recado do Beto" }));
+  assert.ok(text.startsWith("O texto do arquivo (lido pela IA do MemorIA):\nRecado do Beto\n"));
+  assert.deepEqual(request, { text: "", images: [{ data: "iVBORw0KGgo=", mime: "image/png" }] });
 });
 
 test("1.129.8: com o InventarIA fechado, a IA ouve que ele não respondeu, e não que o cômodo ou o item não existe", () => {
   const store = house();
-  const erro = "O InventarIA não respondeu. Espere um pouco e tente de novo.";
-  const inv = { rooms: true, equips: true, comodos: [{ id: "sala", nome: "Sala" }], itens: [], erro };
-  const so = new RegExp(`^${erro.replaceAll(".", "\\.")}$`);
+  const error = "O InventarIA não respondeu. Espere um pouco e tente de novo.";
+  const inv = { rooms: true, equips: true, comodos: [{ id: "sala", nome: "Sala" }], itens: [], erro: error };
+  const so = new RegExp(`^${error.replaceAll(".", "\\.")}$`);
   bad(store, "editar_bloco", { bloco: "Mercado", equipamentos: ["Geladeira"] }, so, { inv });
   bad(store, "resumo", { comodo: "Cozinha" }, so, { inv });
   // o que veio na última leitura continua valendo, e sem erro a resposta é a de sempre
@@ -325,12 +325,12 @@ test("1.129.8: com o InventarIA fechado, a IA ouve que ele não respondeu, e nã
 test("1.129.8: o bloco de um item juntado a outro no InventarIA responde pelo item que ficou, com o cômodo dele", () => {
   const store = house();
   const inv = { rooms: true, equips: true, comodos: [{ id: "sala", nome: "Sala" }, { id: "quarto", nome: "Quarto" }], itens: [{ id: "tv", nome: "TV da sala", comodo: "sala" }], juntados: new Map([["tv-2", "tv"]]) };
-  const bloco = store.data.blocks.find((b) => b.name === "Mercado");
-  bloco.equips = ["tv-2", "tv"];
-  const nomes = (args, com = inv) => JSON.parse(run(store, "resumo", args, { inv: com }).texto).blocos.map((b) => [b.nome, b.equipamentos]);
-  assert.deepEqual(nomes({ equipamento: "TV da sala" }), [["Mercado", "TV da sala"]]);
-  assert.deepEqual(nomes({ comodo: "Sala" }), [["Mercado", "TV da sala"]]);
-  bloco.equips = ["tv-2"];
-  assert.deepEqual(nomes({ equipamento: "TV da sala" }), [["Mercado", "TV da sala"]]);
-  assert.deepEqual(nomes({ equipamento: "TV da sala" }, { ...inv, juntados: undefined }), [], "sem o Juntar, o item é outro");
+  const block = store.data.blocks.find((b) => b.name === "Mercado");
+  block.equips = ["tv-2", "tv"];
+  const names = (args, with_ = inv) => JSON.parse(run(store, "resumo", args, { inv: with_ }).texto).blocos.map((b) => [b.nome, b.equipamentos]);
+  assert.deepEqual(names({ equipamento: "TV da sala" }), [["Mercado", "TV da sala"]]);
+  assert.deepEqual(names({ comodo: "Sala" }), [["Mercado", "TV da sala"]]);
+  block.equips = ["tv-2"];
+  assert.deepEqual(names({ equipamento: "TV da sala" }), [["Mercado", "TV da sala"]]);
+  assert.deepEqual(names({ equipamento: "TV da sala" }, { ...inv, juntados: undefined }), [], "sem o Juntar, o item é outro");
 });

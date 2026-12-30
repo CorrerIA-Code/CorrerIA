@@ -1,13 +1,13 @@
 // Os calendários e os eventos: quais aparecem, a cor, o nome, de quem é e as preferências. Mixed into <cronologia-app>.
 import { colorOfDay } from "../shared/look.js";
 import { parentHass } from "../api/api.js";
-import { personCalendar, ondeDe, esperaAparelho } from "../../../rootfs/app/services/kinds.js";
-import { plataforma, ordemCalendarios } from "../../../rootfs/app/helpers/colors.js";
+import { personCalendar, whereOf, waitDevice } from "../../../rootfs/app/services/kinds.js";
+import { platform, calendarOrder } from "../../../rootfs/app/helpers/colors.js";
 import { TODO_COLOR } from "../screens/routines/tasks.js";
 import { isShowOnly } from "../screens/routines/labels.js";
-import { calLabel, emCal, calOpcoes } from "../screens/family/calendar-owners.js";
-import { PALETTE, colorById, nearestColor, autoColor, ymd, startOfDay, naoDeu } from "../helpers/util.js";
-import { feriado } from "./keys.js";
+import { calLabel, onCal, calOptions } from "../screens/family/calendar-owners.js";
+import { PALETTE, colorById, nearestColor, autoColor, ymd, startOfDay, failedMsg } from "../helpers/util.js";
+import { holiday } from "./keys.js";
 
 const F = { CREATE: 1, DELETE: 2, UPDATE: 4 };
 const has = (features, bit) => (Number(features) & bit) === bit;
@@ -15,7 +15,7 @@ const has = (features, bit) => (Number(features) & bit) === bit;
 // the name of the group comes from helpers/colors.js (the server sorts the calendars the same way, for the colors of the people); here, the icon of
 // each
 const PLATFORM_IC = { google: "calendar-days", caldav: "server", ms365_calendar: "briefcase", o365: "briefcase", remote_calendar: "link", ics_calendar: "link", holiday: "party-popper", workday: "briefcase", todo: "list-checks" };
-const platformOf = (pl) => ({ label: plataforma(pl), icon: PLATFORM_IC[pl] || "calendar" });
+const platformOf = (pl) => ({ label: platform(pl), icon: PLATFORM_IC[pl] || "calendar" });
 
 export const CalendarsCore = (Base) => class extends Base {
   _onCalendar(ev) {
@@ -70,7 +70,7 @@ export const CalendarsCore = (Base) => class extends Base {
       const orig = (st.attributes && st.attributes.friendly_name) || id;
       return { id, st, reg, dev, plat, orig };
     });
-    const list = ordemCalendarios(rows.map((r) => ({ ...r, grupo: r.plat.label }))).map(({ id, st, reg, dev, plat, orig }, i) => {
+    const list = calendarOrder(rows.map((r) => ({ ...r, grupo: r.plat.label }))).map(({ id, st, reg, dev, plat, orig }, i) => {
       const p = (this._prefs.calendars || {})[id] || {};
       const features = Number(st.attributes && st.attributes.supported_features) || 0;
       return {
@@ -124,7 +124,7 @@ export const CalendarsCore = (Base) => class extends Base {
   }
 
   /** O dono de cada calendário (o mesmo do De quem), Map id → nome, guardado por render (`_donosMemo`, zerado no começo do render). */
-  _donosCal() {
+  _calOwners() {
     if (!this._donosMemo) this._donosMemo = new Map(this._peopleCals().map((x) => [x.cal, x.name]));
     return this._donosMemo;
   }
@@ -134,12 +134,12 @@ export const CalendarsCore = (Base) => class extends Base {
     return calLabel(this, c);
   }
 
-  _emCal(cal, n = 24, prep = "em") {
-    return emCal(this, cal, n, prep);
+  _onCal(cal, n = 24, prep = "em") {
+    return onCal(this, cal, n, prep);
   }
 
-  _calOpcoes(cals) {
-    return calOpcoes(this, cals);
+  _calOptions(cals) {
+    return calOptions(this, cals);
   }
 
   _defaultCal() {
@@ -161,14 +161,14 @@ export const CalendarsCore = (Base) => class extends Base {
     if (away) list = [...list.filter((e) => !(e.kind && (e.kind.kind === "rotina" || e.kind.kind === "manutencao") && this._awayDay(e.start))), ...this._awayBack(away, start, end)];
     // A routine done here whose event the calendar still shows where it was, unchanged: the copy below shows it done 1.220.1: nor a copy the
     // calendar left behind (the routine is already ahead, in another event), as on Agora
-    const copias = new Set(this._ix().copias || []);
-    list = list.filter((e) => !this._movedStale(e) && !(copias.has(e.key) && !this._afterDoneOn(e)));
+    const backups = new Set(this._ix().copias || []);
+    list = list.filter((e) => !this._movedStale(e) && !(backups.has(e.key) && !this._afterDoneOn(e)));
     // a routine done that day whose event stayed there (the calendar did not move it): the event shows it, no copy
     const stuck = list.filter((e) => this._afterDoneOn(e) === ymd(e.start));
-    const moved = this._movedDoneEvents(start, end).filter((e) => !stuck.some((s) => s.cal === e.cal && s.summary === e.summary && ymd(s.start) === ymd(e.start) && (!e.kind.who || !!e.kind.reveza || e.kind.who === (s.kind.who || "")) && (e.movedDone.onde === undefined || e.movedDone.onde === ondeDe(s.kind))));
+    const moved = this._movedDoneEvents(start, end).filter((e) => !stuck.some((s) => s.cal === e.cal && s.summary === e.summary && ymd(s.start) === ymd(e.start) && (!e.kind.who || !!e.kind.reveza || e.kind.who === (s.kind.who || "")) && (e.movedDone.onde === undefined || e.movedDone.onde === whereOf(s.kind))));
     // And on the day it is due again (Agora's "venceu ontem"), to do 1.101.0: from the window this range already has (it holds BACK_DAYS before it),
     // never a window of its own
-    const due = this._afterDueEvents(start, end, (a, b) => this._store.query(a, b).filter((e) => !copias.has(e.key))).filter((e) => !moved.some((m) => m.key === e.key && ymd(m.start) === ymd(e.start)));
+    const due = this._afterDueEvents(start, end, (a, b) => this._store.query(a, b).filter((e) => !backups.has(e.key))).filter((e) => !moved.some((m) => m.key === e.key && ymd(m.start) === ymd(e.start)));
     const bills = [...this._gerenciaEvents(start, end), ...this._odisseiaEvents(start, end), ...this._footballEvents(start, end), ...this._todoEvents(start, end), ...moved, ...due];
     return bills.length ? [...list, ...bills].sort((a, b) => a.start - b.start || Number(b.allDay) - Number(a.allDay) || a.summary.localeCompare(b.summary, "pt-BR")) : list;
   }
@@ -178,7 +178,7 @@ export const CalendarsCore = (Base) => class extends Base {
       this._setPrefs(await this.api.setCalendarPrefs(id, changes));
       return true;
     } catch (err) {
-      this._showToast(naoDeu("Não consegui salvar", err));
+      this._showToast(failedMsg("Não consegui salvar", err));
       return false;
     }
   }
@@ -194,13 +194,13 @@ export const CalendarsCore = (Base) => class extends Base {
       }
       return true;
     } catch (err) {
-      this._showToast(naoDeu("Não consegui salvar", err));
+      this._showToast(failedMsg("Não consegui salvar", err));
       return false; // A janela que grava aqui fica aberta, com o que foi escrito
     }
   }
 
   /** Quem administra importa, restaura e apaga tudo (data-notice.js e a aba Dados); o servidor confere. */
-  _administra() {
+  _manages() {
     return this._isAdmin();
   }
 
@@ -232,9 +232,9 @@ export const CalendarsCore = (Base) => class extends Base {
     const today = startOfDay(now);
     list = list.filter((e) => !isShowOnly(e)); // O que é só para ver não é algo a fazer
     // Num feriado, a rotina que pula os feriados não conta
-    if (feriado(d)) list = list.filter((e) => !(e.kind && e.kind.kind === "rotina" && e.kind.skipHolidays && !this._checkOf(e)));
+    if (holiday(d)) list = list.filter((e) => !(e.kind && e.kind.kind === "rotina" && e.kind.skipHolidays && !this._checkOf(e)));
     // Nem a que espera um aparelho, no dia em que ele não terminou
-    list = list.filter((e) => !(e.kind && e.kind.kind === "rotina" && startOfDay(d) <= today && !this._checkOf(e) && esperaAparelho({ espera: (this._aparelhoDo(e) || {}).dias }, ymd(d))));
+    list = list.filter((e) => !(e.kind && e.kind.kind === "rotina" && startOfDay(d) <= today && !this._checkOf(e) && waitDevice({ espera: (this._deviceOfThe(e) || {}).dias }, ymd(d))));
     if (startOfDay(d) > today || !list.length) return "";
     if (list.every((e) => this._rowDone(e))) return "all-done";
     return startOfDay(d) < today ? "left" : "";

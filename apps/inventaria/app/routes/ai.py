@@ -15,22 +15,22 @@ def r_ai_status(h, query):
     h.send_json(requests.ai_status())
 
 
-def r_memoria_get(h, query):
-    h.send_json(requests.memoria_estado())
+def r_memory_get(h, query):
+    h.send_json(requests.memory_state())
 
 
-def r_memoria_post(h, query):
+def r_memory_post(h, query):
     """{acao: nova, texto} guarda uma frase; {acao: apagar, id} tira. Devolve a lista de agora."""
     body = h.read_body()
     body = body if isinstance(body, dict) else {}
     try:
         if body.get("acao") == "apagar":
-            ai_memory.esquecer(body.get("id"), requests.MEMORIA_ARQ)
+            ai_memory.forget(body.get("id"), requests.MEMORY_FILE)
         else:
-            ai_memory.lembrar(body.get("texto"), "InventarIA", h.user() or "", requests.MEMORIA_ARQ)
-    except ai_memory.ErroMemoria as e:
+            ai_memory.remember(body.get("texto"), "InventarIA", h.user() or "", requests.MEMORY_FILE)
+    except ai_memory.MemoryFailure as e:
         raise settings.ApiError(400, str(e)) from None
-    h.send_json(requests.memoria_estado())
+    h.send_json(requests.memory_state())
 
 
 def r_voice_status(h, query):
@@ -58,69 +58,69 @@ def r_ai_identify(h, query):
     h.send_json(photo_items.ai_identify(h.read_body()))
 
 
-def r_ai_ler_consumivel(h, query):
-    h.send_json(photo_items.ai_ler_consumivel(h.read_body() or {}))
+def r_ai_read_consumable(h, query):
+    h.send_json(photo_items.ai_read_consumable(h.read_body() or {}))
 
 
-def r_integracoes_get(h, query):
-    h.send_json({"vision": image_search.vision_estado(), "serpapi": image_search.serpapi_estado(), "si5": image_search.si5_estado()})
+def r_integrations_get(h, query):
+    h.send_json({"vision": image_search.vision_status(), "serpapi": image_search.serpapi_status(), "si5": image_search.si5_status()})
 
 
-def r_integracoes_put(h, query):
-    dado = h.read_body() or {}
-    if not isinstance(dado, dict):
+def r_integrations_put(h, query):
+    datum = h.read_body() or {}
+    if not isinstance(datum, dict):
         raise settings.ApiError(400, "Dados inválidos.")
-    if enabled.mexe_em_chave(dado):  # Antes de gravar qualquer parte; o pedido misto é recusado inteiro
-        h.so_quem_administra("/api/integracoes")
-    seg = image_search.segredos_ler()
-    if "vision" in dado:
-        novo = dado.get("vision")
-        if not novo:
-            seg.pop("vision", None)
+    if enabled.touches_key(datum):  # Antes de gravar qualquer parte; o pedido misto é recusado inteiro
+        h.admins_only("/api/integracoes")
+    sec = image_search.read_secrets()
+    if "vision" in datum:
+        new_item = datum.get("vision")
+        if not new_item:
+            sec.pop("vision", None)
         else:
-            atual = seg.get("vision") if isinstance(seg.get("vision"), dict) else {}
-            chave = re.sub(r"\s", "", str(novo.get("key") or ""))[:160] or str(atual.get("key") or "")
-            if not chave:
+            current = sec.get("vision") if isinstance(sec.get("vision"), dict) else {}
+            key = re.sub(r"\s", "", str(new_item.get("key") or ""))[:160] or str(current.get("key") or "")
+            if not key:
                 raise settings.ApiError(400, "Falta a chave do Google Cloud Vision.")
-            limite = novo["limite"] if "limite" in novo else atual.get("limite")  # As fotos por mês que a pessoa pôs; None: o limite da tabela
-            if limite is not None and not google_limits.own_limit(limite):
+            limit = new_item["limite"] if "limite" in new_item else current.get("limite")  # As fotos por mês que a pessoa pôs; None: o limite da tabela
+            if limit is not None and not google_limits.own_limit(limit):
                 raise settings.ApiError(400, google_limits.TOO_FAR)
-            seg["vision"] = {"key": chave, **({"limite": limite} if limite else {})}
-    if "serpapi" in dado:
-        novo = dado.get("serpapi")
-        if not novo:
-            seg.pop("serpapi", None)
+            sec["vision"] = {"key": key, **({"limite": limit} if limit else {})}
+    if "serpapi" in datum:
+        new_item = datum.get("serpapi")
+        if not new_item:
+            sec.pop("serpapi", None)
             with settings.APIS_LOCK:
-                tudo = files.read_json_ok(settings.APIS_CACHE_FILE, {}) or {}
-                if "serpapi_conta" in tudo:
-                    tudo.pop("serpapi_conta", None)
-                    files.write_json_atomic(settings.APIS_CACHE_FILE, tudo)
+                everything = files.read_json_ok(settings.APIS_CACHE_FILE, {}) or {}
+                if "serpapi_conta" in everything:
+                    everything.pop("serpapi_conta", None)
+                    files.write_json_atomic(settings.APIS_CACHE_FILE, everything)
         else:
-            atual = seg.get("serpapi") if isinstance(seg.get("serpapi"), dict) else {}
-            chave = re.sub(r"\s", "", str(novo.get("key") or ""))[:160] or str(atual.get("key") or "")
-            if not chave:
+            current = sec.get("serpapi") if isinstance(sec.get("serpapi"), dict) else {}
+            key = re.sub(r"\s", "", str(new_item.get("key") or ""))[:160] or str(current.get("key") or "")
+            if not key:
                 raise settings.ApiError(400, "Falta a chave do SerpApi.")
-            seg["serpapi"] = {
-                "key": chave,
-                "fotos": bool(novo["fotos"]) if "fotos" in novo else atual.get("fotos", True),
-                "mercado": bool(novo["mercado"]) if "mercado" in novo else atual.get("mercado", True),
+            sec["serpapi"] = {
+                "key": key,
+                "fotos": bool(new_item["fotos"]) if "fotos" in new_item else current.get("fotos", True),
+                "mercado": bool(new_item["mercado"]) if "mercado" in new_item else current.get("mercado", True),
             }
-    if "si5" in dado:
-        novo = dado.get("si5")
-        if not novo:
-            seg.pop("si5", None)
+    if "si5" in datum:
+        new_item = datum.get("si5")
+        if not new_item:
+            sec.pop("si5", None)
         else:
-            chave = re.sub(r"\s", "", str(novo.get("key") or ""))[:240]
-            if not chave:
+            key = re.sub(r"\s", "", str(new_item.get("key") or ""))[:240]
+            if not key:
                 raise settings.ApiError(400, "Falta a chave da SI5 Global.")
-            seg["si5"] = {"key": chave}
-    image_search.segredos_gravar(seg)
-    h.send_json({"ok": True, "vision": image_search.vision_estado(), "serpapi": image_search.serpapi_estado(), "si5": image_search.si5_estado()})
+            sec["si5"] = {"key": key}
+    image_search.write_secrets(sec)
+    h.send_json({"ok": True, "vision": image_search.vision_status(), "serpapi": image_search.serpapi_status(), "si5": image_search.si5_status()})
 
 
-def r_integracoes_testar(h, query):
-    dado = h.read_body() or {}
-    serv = str(dado.get("servico") or "")
+def r_integrations_test(h, query):
+    datum = h.read_body() or {}
+    serv = str(datum.get("servico") or "")
     if serv == "vision":
         h.send_json(image_search.testar_vision())
     elif serv == "serpapi":
@@ -131,8 +131,8 @@ def r_integracoes_testar(h, query):
         raise settings.ApiError(400, "Serviço inválido.")
 
 
-def r_ai_identificar_item(h, query):
-    h.send_json(photo_items.ai_identificar_item(h.read_body() or {}))
+def r_ai_identify_item(h, query):
+    h.send_json(photo_items.ai_identify_item(h.read_body() or {}))
 
 
 def r_web_start(h, query):

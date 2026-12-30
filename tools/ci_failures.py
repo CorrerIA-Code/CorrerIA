@@ -23,6 +23,8 @@ STAMP = re.compile(r"(?m)^\ufeff?\S+Z ")
 UNITTEST = re.compile(r"^(?:FAIL|ERROR): (\S+) \(([^)\s]+)", re.M)
 LINES = re.compile(r"^(?:XX .+|\s*FAIL .+|✗ .+|\s+✖ .+|not ok .+|##\[error\](?!Process completed).+)$", re.M)
 CAUSE = re.compile(r"^(?:\w+\.)*\w*(?:Error|Exception|Exit|Timeout\w*)\b.*$", re.M)
+DONE = re.compile(r"^\s*(?:✔|✖|ok|XX) .+$", re.M)  # um teste que acabou
+STOPPED = ("cancelled", "timed_out")  # a parte que o GitHub parou no meio: não diz «failure», e o que não rodou parecia certo
 PLACE = re.compile(r'File "[^"]*?/((?:apps|shared|site|tools|extras)/[^"]+)", line (\d+)')
 
 
@@ -48,6 +50,12 @@ def failures(log):
     return list(dict.fromkeys(out))
 
 
+def unfinished(log):
+    """O que dizer de uma parte parada no meio: o último teste que acabou antes de ela travar."""
+    done = DONE.findall(STAMP.sub("", log))
+    return "PAROU NO MEIO: os testes não acabaram, e o que falta ninguém conferiu" + (f". O último que acabou: {' '.join(done[-1].split())[:160]}" if done else "")
+
+
 def main(args):
     names = [a for a in args if not a.startswith("--")]
     run = names[0] if names else (json.loads(gh("run", "list", "-R", REPO, "-w", "tests.yml", "-b", "main", "-L", "1", "--json", "databaseId") or "[]") or [{}])[0].get("databaseId")
@@ -61,14 +69,15 @@ def main(args):
         info = run_info(run)
     jobs = info.get("jobs") or []
     print(f"{run} {info.get('displayTitle')} ({str(info.get('headSha'))[:9]}): " + ", ".join(f"{n} {k}" for k, n in collections.Counter(j["conclusion"] or j["status"] for j in jobs).most_common()))
-    bad, folder = [j for j in jobs if j["conclusion"] == "failure"], tempfile.mkdtemp(prefix=f"ci-{run}-")
+    bad, folder = [j for j in jobs if j["conclusion"] in ("failure", *STOPPED)], tempfile.mkdtemp(prefix=f"ci-{run}-")
     with concurrent.futures.ThreadPoolExecutor(6) as pool:
         logs = list(pool.map(lambda j: gh("api", "--allow-escape-sequences", f"repos/{REPO}/actions/jobs/{j['databaseId']}/logs"), bad))
     found = collections.OrderedDict()
     for job, log in zip(bad, logs):
         with open(os.path.join(folder, f"{job['databaseId']}.txt"), "w", encoding="utf-8") as f:
             f.write(STAMP.sub("", log))
-        for what, cause, place in failures(log) or [("sem uma linha de falha conhecida: abra o registro", "", "")]:
+        said = failures(log) + ([(unfinished(log), "", "")] if job["conclusion"] in STOPPED else [])
+        for what, cause, place in said or [("sem uma linha de falha conhecida: abra o registro", "", "")]:
             found.setdefault((cause, place) if cause else (what,), []).append((job["name"], what, cause, place))
     for group in found.values():
         _, what, cause, place = group[0]

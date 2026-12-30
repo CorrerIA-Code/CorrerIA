@@ -10,18 +10,18 @@ from datetime import datetime, timezone
 
 from integrations import kindle as K
 
-CADA = 30 * 60
+EACH = 30 * 60
 
 
-class KindleCasa:
-    def __init__(self, arquivo, livros, mover, log=lambda *_: None, relogio=time.time):
-        self.arquivo, self.livros, self.mover, self.log, self.relogio = arquivo, livros, mover, log, relogio
-        self._trava, self._lendo = threading.RLock(), set()
+class HomeKindle:
+    def __init__(self, file, books, move, log=lambda *_: None, clock=time.time):
+        self.file, self.books, self.move, self.log, self.clock = file, books, move, log, clock
+        self._lock, self._is_reading = threading.RLock(), set()
 
     # ---------- o arquivo
-    def _tudo(self):
+    def _everything(self):
         try:
-            with open(self.arquivo, encoding="utf-8") as f:
+            with open(self.file, encoding="utf-8") as f:
                 d = json.load(f)
         except FileNotFoundError:
             return {}
@@ -30,118 +30,118 @@ class KindleCasa:
             return {}
         return {k: v for k, v in d.items() if isinstance(v, dict)} if isinstance(d, dict) else {}
 
-    def _guardar(self, pid, v):
+    def _store(self, pid, v):
         """Troca (ou, com None, tira) o que é dessa pessoa."""
-        with self._trava:
-            d = self._tudo()
+        with self._lock:
+            d = self._everything()
             d.pop(pid, None)
             if v is not None:
                 d[pid] = v
-            tmp = f"{self.arquivo}.{secrets.token_hex(4)}.tmp"
+            tmp = f"{self.file}.{secrets.token_hex(4)}.tmp"
             with os.fdopen(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as f:
                 json.dump(d, f, ensure_ascii=False)
-            os.replace(tmp, self.arquivo)
+            os.replace(tmp, self.file)
 
     # ---------- o que a tela pede
-    def estado(self, pid):
+    def state(self, pid):
         """O que a pessoa vê do Kindle dela, sem nenhum código da conta."""
         if not pid:
             return {"pessoa": False, "conectada": False}
-        x = self._tudo().get(pid) or {}
+        x = self._everything().get(pid) or {}
         s = x.get("sessao") or {}
         return {"pessoa": True, "conectada": bool(s.get("renovar")), "conta": s.get("conta") or "", "pais": s.get("pais") or "br", "entrando": bool(x.get("pendente")),
-                "erro": x.get("erro") or "", "em": x.get("em") or "", "lendo": pid in self._lendo, "livro": x.get("livro")}
+                "erro": x.get("erro") or "", "em": x.get("em") or "", "lendo": pid in self._is_reading, "livro": x.get("livro")}
 
-    def entrar(self, pid, pais):
-        self._precisa(pid)
-        url, p = K.entrar(pais, agora=self.relogio())
-        with self._trava:
-            self._guardar(pid, {**(self._tudo().get(pid) or {}), "pendente": p})
+    def enter(self, pid, country):
+        self._needs(pid)
+        url, p = K.enter(country, now=self.clock())
+        with self._lock:
+            self._store(pid, {**(self._everything().get(pid) or {}), "pendente": p})
         return {"url": url}
 
-    def conectar(self, pid, colado):
-        self._precisa(pid)
-        s = K.conectar((self._tudo().get(pid) or {}).get("pendente"), colado, agora=self.relogio())
-        self._guardar(pid, {"sessao": s, "visto": {}})
+    def connect(self, pid, pasted):
+        self._needs(pid)
+        s = K.connect((self._everything().get(pid) or {}).get("pendente"), pasted, now=self.clock())
+        self._store(pid, {"sessao": s, "visto": {}})
         self.log("Kindle: uma pessoa entrou na conta da Amazon.")
-        self.atualizar(pid)
-        return self.estado(pid)
+        self.refresh(pid)
+        return self.state(pid)
 
-    def sair(self, pid):
+    def leave(self, pid):
         """Esquece a conta. na_amazon False: o aparelho ficou na lista da Amazon."""
-        s = (self._tudo().get(pid) or {}).get("sessao")
-        self._guardar(pid, None)
-        return {**self.estado(pid), "na_amazon": K.sair(s) if s else True}
+        s = (self._everything().get(pid) or {}).get("sessao")
+        self._store(pid, None)
+        return {**self.state(pid), "na_amazon": K.leave(s) if s else True}
 
     @staticmethod
-    def _precisa(pid):
+    def _needs(pid):
         if not pid:
             raise ValueError("O OdisseIA não sabe quem é você. Entre com o seu login.")
 
     # ---------- ler
-    def atualizar(self, pid, espera=False):
+    def refresh(self, pid, waits=False):
         """Lê numa thread; False se já está lendo ou se a pessoa não entrou."""
-        with self._trava:
-            if pid in self._lendo or not ((self._tudo().get(pid) or {}).get("sessao") or {}).get("renovar"):
+        with self._lock:
+            if pid in self._is_reading or not ((self._everything().get(pid) or {}).get("sessao") or {}).get("renovar"):
                 return False
-            self._lendo.add(pid)
-        if espera:
-            self._ler_seguro(pid)
+            self._is_reading.add(pid)
+        if waits:
+            self._read_safe(pid)
         else:
-            threading.Thread(target=self._ler_seguro, args=(pid,), daemon=True).start()
+            threading.Thread(target=self._read_safe, args=(pid,), daemon=True).start()
         return True
 
-    def volta(self):
+    def back(self):
         """Uma vez por tique do laço: lê o Kindle de quem não é lido há meia hora."""
-        for pid, x in self._tudo().items():
-            if (x.get("sessao") or {}).get("renovar") and not 0 <= self.relogio() - (x.get("tentou") or 0) < CADA:
-                self.atualizar(pid, espera=True)
+        for pid, x in self._everything().items():
+            if (x.get("sessao") or {}).get("renovar") and not 0 <= self.clock() - (x.get("tentou") or 0) < EACH:
+                self.refresh(pid, waits=True)
 
-    def _ler_seguro(self, pid):
+    def _read_safe(self, pid):
         try:
-            self._ler(pid)
+            self._read(pid)
         except Exception as e:  # noqa: BLE001 (a thread nunca cai sem dizer; o texto do erro não vai, para não levar um código junto)
             self.log("Kindle: não terminei a leitura:", type(e).__name__)
         finally:
-            with self._trava:
-                self._lendo.discard(pid)
+            with self._lock:
+                self._is_reading.discard(pid)
 
-    def _ler(self, pid):
-        x = self._tudo().get(pid) or {}
-        chave = x["sessao"]["renovar"]
-        meus = self.livros(pid)
-        casa = lambda livro: next((t for t in meus if K.mesmo(livro, t)), None)
+    def _read(self, pid):
+        x = self._everything().get(pid) or {}
+        key = x["sessao"]["renovar"]
+        mine_list = self.books(pid)
+        home = lambda book: next((t for t in mine_list if K.same(book, t)), None)
         try:
-            lidos, s = K.ler(x["sessao"], lambda livro: casa(livro) is not None, agora=self.relogio())
-        except K.ErroKindle as e:
-            muda = {"erro": str(e), "tentou": self.relogio()}
-            if e.tipo == "sessao":  # a entrada acabou: fica só o nome da conta, e a tela pede para entrar de novo
-                muda["sessao"] = {"conta": x["sessao"].get("conta") or "", "pais": x["sessao"].get("pais") or "br"}
-            self._se_ainda(pid, chave, muda)
+            read_set, s = K.read(x["sessao"], lambda book: home(book) is not None, now=self.clock())
+        except K.KindleError as e:
+            change = {"erro": str(e), "tentou": self.clock()}
+            if e.kind == "sessao":  # a entrada acabou: fica só o nome da conta, e a tela pede para entrar de novo
+                change["sessao"] = {"conta": x["sessao"].get("conta") or "", "pais": x["sessao"].get("pais") or "br"}
+            self._if_still(pid, key, change)
             self.log("Kindle:", e)
             return
-        visto, livro = dict(x.get("visto") or {}), None
-        for lido in lidos:
-            t = casa(lido)
-            if not t or lido["pct"] is None:
+        seen, book = dict(x.get("visto") or {}), None
+        for read_data in read_set:
+            t = home(read_data)
+            if not t or read_data["pct"] is None:
                 continue
-            n = K.pagina(lido["pct"], t.get("paginas"))
-            antes = visto.get(lido["asin"]) or {}
-            if n and antes.get("pct") != lido["pct"]:
+            n = K.page(read_data["pct"], t.get("paginas"))
+            before = seen.get(read_data["asin"]) or {}
+            if n and before.get("pct") != read_data["pct"]:
                 # a página da casa só anda para a frente; se quem a pôs foi este Kindle, ela o segue também para trás
-                atual = t.get("pagina") or 0
-                if n > atual or n != atual and atual == antes.get("pagina"):
-                    self.mover(t["id"], n, pid)
-            visto[lido["asin"]] = {"pct": lido["pct"], "pagina": n if n and n != antes.get("pagina") else antes.get("pagina")}
-            if not livro or lido["em"] > livro["em"]:
-                livro = {"nome": t["nome"], "pct": lido["pct"], "pagina": n, "paginas": t.get("paginas"), "em": lido["em"]}
-        visto = {k: v for k, v in visto.items() if k in {b["asin"] for b in lidos}}
-        self._se_ainda(pid, chave, {"sessao": s, "visto": visto, "livro": livro, "erro": "", "tentou": self.relogio(),
-                                   "em": datetime.fromtimestamp(self.relogio(), timezone.utc).isoformat(timespec="seconds")})
+                current = t.get("pagina") or 0
+                if n > current or n != current and current == before.get("pagina"):
+                    self.move(t["id"], n, pid)
+            seen[read_data["asin"]] = {"pct": read_data["pct"], "pagina": n if n and n != before.get("pagina") else before.get("pagina")}
+            if not book or read_data["em"] > book["em"]:
+                book = {"nome": t["nome"], "pct": read_data["pct"], "pagina": n, "paginas": t.get("paginas"), "em": read_data["em"]}
+        seen = {k: v for k, v in seen.items() if k in {b["asin"] for b in read_set}}
+        self._if_still(pid, key, {"sessao": s, "visto": seen, "livro": book, "erro": "", "tentou": self.clock(),
+                                   "em": datetime.fromtimestamp(self.clock(), timezone.utc).isoformat(timespec="seconds")})
 
-    def _se_ainda(self, pid, chave, muda):
+    def _if_still(self, pid, key, change):
         """Grava só se a pessoa não saiu nem entrou de novo enquanto lia."""
-        with self._trava:
-            x = self._tudo().get(pid) or {}
-            if (x.get("sessao") or {}).get("renovar") == chave:
-                self._guardar(pid, {**x, **muda})
+        with self._lock:
+            x = self._everything().get(pid) or {}
+            if (x.get("sessao") or {}).get("renovar") == key:
+                self._store(pid, {**x, **change})

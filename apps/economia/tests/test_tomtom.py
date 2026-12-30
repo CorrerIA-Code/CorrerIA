@@ -6,178 +6,178 @@ import time
 import unittest.mock
 import urllib.parse
 
-from test_api_flows import Servidor
-from test_routes import LISTA, LUGAR, OFERTAS
-from test_leave_time import GoogleFalso
-from support import Cenario
+from test_api_flows import Server
+from test_routes import ITEM_LIST, PLACE, OFFERS
+from test_leave_time import FakeGoogle
+from support import Scenario
 
-HOJE = "2026-11-02"
-CHAVE = "chaveTomTomInventada1234"
+TODAY = "2026-11-02"
+KEY = "chaveTomTomInventada1234"
 
 
 class TomTomFalso(dict):
     """O Geocoding e o Routing, em /tomtom/ do servidor das lojas falsas: o que chegou e o que responder."""
 
-    def __init__(self, lojas):
-        super().__init__(lojas.rotas)
-        lojas.rotas = self
-        self.pedidos, self.estado, self.certeza, self.resultados = [], None, 0.98, True
+    def __init__(self, stores):
+        super().__init__(stores.route_list)
+        stores.route_list = self
+        self.requests, self.state, self.certeza, self.results = [], None, 0.98, True
 
     def __eq__(self, other):
         return self is other
 
     __hash__ = None
 
-    def get(self, caminho, padrao=None):
-        return self.responde if caminho.startswith("/tomtom/") else super().get(caminho, padrao)
+    def get(self, full_path, default_value=None):
+        return self.answers if full_path.startswith("/tomtom/") else super().get(full_path, default_value)
 
-    def responde(self, p):
-        q, caminho = {k: v[0] for k, v in p.query.items()}, urllib.parse.unquote(p.caminho.removeprefix("/tomtom"))
-        self.pedidos.append((caminho, q))
-        if self.estado:
-            return (self.estado, {"formatVersion": "0.0.12", "detailedError": {"code": "x", "message": "x"}})
-        return self.lugar() if "/geocode/" in caminho else self.rota(caminho, q)
+    def answers(self, p):
+        q, full_path = {k: v[0] for k, v in p.query.items()}, urllib.parse.unquote(p.full_path.removeprefix("/tomtom"))
+        self.requests.append((full_path, q))
+        if self.state:
+            return (self.state, {"formatVersion": "0.0.12", "detailedError": {"code": "x", "message": "x"}})
+        return self.place() if "/geocode/" in full_path else self.route(full_path, q)
 
-    def lugar(self):
-        achado = {"type": "Point Address", "id": "BR/PAD/p0/1", "score": 9.1, "matchConfidence": {"score": self.certeza},
+    def place(self):
+        found = {"type": "Point Address", "id": "BR/PAD/p0/1", "score": 9.1, "matchConfidence": {"score": self.certeza},
                   "address": {"streetNumber": "100", "streetName": "Rua das Flores", "municipality": "Exemplópolis", "countryCode": "BR", "freeformAddress": "Rua das Flores, 100, Centro, Exemplópolis"},
                   "position": {"lat": -23.55, "lon": -46.7}}
-        return {"summary": {"numResults": 1}, "results": [achado] if self.resultados else []}
+        return {"summary": {"numResults": 1}, "results": [found] if self.results else []}
 
-    def rota(self, caminho, q):
-        pontos = [tuple(round(float(x), 3) for x in p.split(",")) for p in caminho.split("/calculateRoute/")[1].split("/")[0].split(":")]
-        m, s = LUGAR.get(pontos[-1], (12340, 2041))
-        n = len(pontos) - 2
-        ordem = {"optimizedWaypoints": [{"providedIndex": i, "optimizedIndex": n - 1 - i} for i in range(n)]} if q.get("computeBestOrder") else {}
+    def route(self, full_path, q):
+        point_list = [tuple(round(float(x), 3) for x in p.split(",")) for p in full_path.split("/calculateRoute/")[1].split("/")[0].split(":")]
+        m, s = PLACE.get(point_list[-1], (12340, 2041))
+        n = len(point_list) - 2
+        order = {"optimizedWaypoints": [{"providedIndex": i, "optimizedIndex": n - 1 - i} for i in range(n)]} if q.get("computeBestOrder") else {}
         return dict({"formatVersion": "0.0.12", "routes": [{"summary": {"lengthInMeters": m, "travelTimeInSeconds": s, "trafficDelayInSeconds": 15, "departureTime": "2026-11-02T10:00:00-03:00",
-                                                                       "arrivalTime": "2026-11-02T10:34:01-03:00", "noTrafficTravelTimeInSeconds": 1500}}]}, **ordem)
+                                                                       "arrivalTime": "2026-11-02T10:34:01-03:00", "noTrafficTravelTimeInSeconds": 1500}}]}, **order)
 
-    def rotas(self):
-        return [p for p in self.pedidos if "/calculateRoute/" in p[0]]
+    def route_list(self):
+        return [p for p in self.requests if "/calculateRoute/" in p[0]]
 
 
-class Base(Cenario):
-    segredos = {"tomtom": {"key": CHAVE}}
+class Base(Scenario):
+    secrets = {"tomtom": {"key": KEY}}
 
     def setUp(self):
         super().setUp()
-        self.hoje = HOJE
-        self.S.hoje_br = lambda: self.hoje
+        self.today = TODAY
+        self.S.today_br = lambda: self.today
         from integrations import tomtom
         self.T = tomtom
-        self.falso = TomTomFalso(self.lojas)
-        self.S.grava_segredos(self.segredos)
+        self.fake = TomTomFalso(self.stores)
+        self.S.write_secrets(self.secrets)
         tomtom.forget_refusal()
 
-    def erro(self, dado, texto):
-        with self.assertRaisesRegex(self.S.ErroFerramenta, texto) as e:
-            self.S.hora_de_sair(dado)
-        self.assertNotIn(CHAVE, str(e.exception))
+    def error(self, datum, text):
+        with self.assertRaisesRegex(self.S.ToolError, text) as e:
+            self.S.time_to_leave(datum)
+        self.assertNotIn(KEY, str(e.exception))
 
 
-class HoraDeSair(Base):
+class TimeToLeave(Base):
     def test_o_lugar_e_o_tempo_com_o_transito(self):
-        em = time.time() + 7200
-        r = self.S.hora_de_sair({"local": "Rua das Flores, 100", "sair_em": em})
+        at = time.time() + 7200
+        r = self.S.time_to_leave({"local": "Rua das Flores, 100", "sair_em": at})
         self.assertEqual(r, {"lugar": "Rua das Flores 100", "endereco": "Rua das Flores, 100, Centro, Exemplópolis", "lat": -23.55, "lon": -46.7, "minutos": 35, "sem_transito": 25, "km": 12.3, "credito": "© TomTom"})
-        (onde, q), (caminho, p) = self.falso.pedidos
-        self.assertEqual((onde, q["countrySet"], q["key"]), ("/search/2/geocode/Rua das Flores, 100.json", "BR", CHAVE))
-        self.assertTrue(caminho.startswith("/routing/1/calculateRoute/") and caminho.endswith(":-23.550000,-46.700000/json"), caminho)
-        self.assertEqual((p["traffic"], p["travelMode"], p["departAt"]), ("true", "car", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(em))))
-        self.S.hora_de_sair({"local": "rua das flores,  100"})
-        self.assertEqual([len(self.falso.pedidos), "departAt" in self.falso.pedidos[-1][1]], [4, False])
-        self.assertFalse(os.path.exists(self.S.LUGARES_ARQ), "os termos do TomTom não deixam guardar o que ele responde")
+        (where, q), (full_path, p) = self.fake.requests
+        self.assertEqual((where, q["countrySet"], q["key"]), ("/search/2/geocode/Rua das Flores, 100.json", "BR", KEY))
+        self.assertTrue(full_path.startswith("/routing/1/calculateRoute/") and full_path.endswith(":-23.550000,-46.700000/json"), full_path)
+        self.assertEqual((p["traffic"], p["travelMode"], p["departAt"]), ("true", "car", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(at))))
+        self.S.time_to_leave({"local": "rua das flores,  100"})
+        self.assertEqual([len(self.fake.requests), "departAt" in self.fake.requests[-1][1]], [4, False])
+        self.assertFalse(os.path.exists(self.S.PLACES_FILE), "os termos do TomTom não deixam guardar o que ele responde")
         self.assertEqual(self.S.google_quota.state("tomtom_rotas"), {"usadas": 2, "limite": 18000, "restam": 17998, "padrao": 18000, "gratis": 20000})
 
     def test_o_que_nao_da_certo_diz_o_que_fazer(self):
-        self.falso.certeza = 0.3
-        self.erro({"local": "Clínica Aurora"}, "não achou este endereço. Escreva o Local com a rua")
-        self.falso.certeza, self.falso.resultados = 1, False
-        self.erro({"local": "Clínica Aurora"}, "não achou este endereço")
-        self.falso.resultados = True
-        for estado, diz in ((400, "não achou"), (429, "pediu um tempo"), (503, "não respondeu")):
-            self.falso.estado = estado
-            with self.subTest(estado=estado):
-                self.erro({"local": f"Rua {estado}"}, diz)
+        self.fake.certeza = 0.3
+        self.error({"local": "Clínica Aurora"}, "não achou este endereço. Escreva o Local com a rua")
+        self.fake.certeza, self.fake.results = 1, False
+        self.error({"local": "Clínica Aurora"}, "não achou este endereço")
+        self.fake.results = True
+        for state, says in ((400, "não achou"), (429, "pediu um tempo"), (503, "não respondeu")):
+            self.fake.state = state
+            with self.subTest(estado=state):
+                self.error({"local": f"Rua {state}"}, says)
         with unittest.mock.patch.object(self.T, "API", "http://127.0.0.1:9"):
-            self.erro({"local": "Rua sem rede"}, "não respondeu")
-        self.falso.estado = 403
-        self.erro({"local": "Rua Nova, 1"}, "recusou a chave")
-        n = len(self.falso.pedidos)
-        self.erro({"local": "Rua Nova, 1"}, "recusou a chave")
-        self.assertEqual(len(self.falso.pedidos), n, "recusada, uma hora sem pedir")
+            self.error({"local": "Rua sem rede"}, "não respondeu")
+        self.fake.state = 403
+        self.error({"local": "Rua Nova, 1"}, "recusou a chave")
+        n = len(self.fake.requests)
+        self.error({"local": "Rua Nova, 1"}, "recusou a chave")
+        self.assertEqual(len(self.fake.requests), n, "recusada, uma hora sem pedir")
         self.assertIn("recusou a chave", self.S.erro_das_rotas())
 
     def test_para_antes_do_limite_gratis(self):
-        self.S.gravar_json(self.S.COTAS_API, {"tomtom_rota": {"mes": self.S._mes_br(), "usadas": 18000, "limite": 18000, "restam": 0}})
-        self.erro({"local": "Rua das Flores, 100"}, "consultas do TomTom chegaram ao limite do mês")
-        self.assertEqual(len(self.falso.rotas()), 0)
-        self.S.grava_segredos(dict(self.segredos, tomtom_limites={"tomtom_rotas": 19000}))
-        self.assertEqual(self.S.hora_de_sair({"local": "Rua das Flores, 100"})["minutos"], 35, "o limite que a pessoa pôs vale no lugar do da tabela")
-        self.S.grava_segredos(dict(self.segredos, tomtom_limites={"tomtom_lugares": 1}))
-        self.erro({"local": "Rua das Flores, 100"}, "chegaram ao limite do mês")
-        self.hoje = "2026-12-01"
-        self.assertEqual(self.S.hora_de_sair({"local": "Rua das Flores, 100"})["minutos"], 35, "no mês novo, volta")
+        self.S.write_json(self.S.API_QUOTAS, {"tomtom_rota": {"mes": self.S._month_br(), "usadas": 18000, "limite": 18000, "restam": 0}})
+        self.error({"local": "Rua das Flores, 100"}, "consultas do TomTom chegaram ao limite do mês")
+        self.assertEqual(len(self.fake.route_list()), 0)
+        self.S.write_secrets(dict(self.secrets, tomtom_limites={"tomtom_rotas": 19000}))
+        self.assertEqual(self.S.time_to_leave({"local": "Rua das Flores, 100"})["minutos"], 35, "o limite que a pessoa pôs vale no lugar do da tabela")
+        self.S.write_secrets(dict(self.secrets, tomtom_limites={"tomtom_lugares": 1}))
+        self.error({"local": "Rua das Flores, 100"}, "chegaram ao limite do mês")
+        self.today = "2026-12-01"
+        self.assertEqual(self.S.time_to_leave({"local": "Rua das Flores, 100"})["minutos"], 35, "no mês novo, volta")
 
     def test_com_as_duas_chaves_o_google_entra_no_que_faltou(self):
-        g = GoogleFalso(self.lojas)
-        self.S.grava_segredos(dict(self.segredos, google={"key": "chave-google"}))
-        self.S.hora_de_sair({"local": "Rua das Flores, 100"})
-        self.assertEqual(len(g.rotas), 0, "o TomTom responde primeiro")
-        self.falso.resultados = False
-        self.assertEqual(self.S.hora_de_sair({"local": "Clínica Aurora"})["lugar"], "Clínica Aurora")
-        self.assertEqual((len(g.buscas), len(g.rotas)), (1, 1), "o nome de um lugar, só o Google acha")
+        g = FakeGoogle(self.stores)
+        self.S.write_secrets(dict(self.secrets, google={"key": "chave-google"}))
+        self.S.time_to_leave({"local": "Rua das Flores, 100"})
+        self.assertEqual(len(g.route_list), 0, "o TomTom responde primeiro")
+        self.fake.results = False
+        self.assertEqual(self.S.time_to_leave({"local": "Clínica Aurora"})["lugar"], "Clínica Aurora")
+        self.assertEqual((len(g.searches), len(g.route_list)), (1, 1), "o nome de um lugar, só o Google acha")
 
 
 class Roteiro(Base):
     def setUp(self):
         super().setUp()
-        self.config(lista=LISTA)
-        self.S.gravar_json(self.S.OFERTAS, OFERTAS)
+        self.config(lista=ITEM_LIST)
+        self.S.write_json(self.S.OFFERS, OFFERS)
 
     def test_a_melhor_ordem_sem_guardar(self):
-        S, cfg = self.S, self.S.ler_config()
-        self.assertEqual(S.rotas_lojas(cfg, OFERTAS), {}, "a distância até cada loja fica 30 dias guardada: é só do Google")
+        S, cfg = self.S, self.S.load_config()
+        self.assertEqual(S.store_routes(cfg, OFFERS), {}, "a distância até cada loja fica 30 dias guardada: é só do Google")
         for _ in range(2):
-            self.assertEqual(S.rota_roteiro(cfg, OFERTAS, ["aurora", "brisa", "duna"]), {"ordem": ["brisa", "aurora"], "km": 12.3, "min": 34, "credito": "© TomTom"})
-        self.assertEqual([q["computeBestOrder"] for _, q in self.falso.pedidos], ["true"] * 2)
-        self.assertFalse(os.path.exists(S.ROTAS_ARQ))
-        self.assertIn("a melhor ordem: Mercado Cedro › Mercado Brisa › Mercado Aurora, 12,3 km e 34 min, ida e volta, de carro (© TomTom).", S.usar_ferramenta("roteiro", {}, "CorrerIA"))
+            self.assertEqual(S.itinerary_route(cfg, OFFERS, ["aurora", "brisa", "duna"]), {"ordem": ["brisa", "aurora"], "km": 12.3, "min": 34, "credito": "© TomTom"})
+        self.assertEqual([q["computeBestOrder"] for _, q in self.fake.requests], ["true"] * 2)
+        self.assertFalse(os.path.exists(S.ROUTES_FILE))
+        self.assertIn("a melhor ordem: Mercado Cedro › Mercado Brisa › Mercado Aurora, 12,3 km e 34 min, ida e volta, de carro (© TomTom).", S.use_tool("roteiro", {}, "CorrerIA"))
 
     def test_sem_resposta_fica_a_linha_reta(self):
-        self.falso.estado = 503
-        self.assertIsNone(self.S.rota_roteiro(self.S.ler_config(), OFERTAS, ["aurora", "brisa"]))
-        self.assertNotIn("melhor ordem", self.S.usar_ferramenta("roteiro", {}, "CorrerIA"))
+        self.fake.state = 503
+        self.assertIsNone(self.S.itinerary_route(self.S.load_config(), OFFERS, ["aurora", "brisa"]))
+        self.assertNotIn("melhor ordem", self.S.use_tool("roteiro", {}, "CorrerIA"))
         self.assertIsNone(self.S.erro_das_rotas(), "só a chave recusada vira aviso")
 
 
-class AChave(Servidor):
+class TheKey(Server):
     @classmethod
-    def prepara(cls):
-        cls.S.gravar_config({"cep": "00000-000", "raio_km": 2, "categorias": ["mercados"], "repor": {"sair": True}, "correria": True})
+    def prepares(cls):
+        cls.S.write_config({"cep": "00000-000", "raio_km": 2, "categorias": ["mercados"], "repor": {"sair": True}, "correria": True})
 
     def test_guardar_testar_e_apagar(self):
-        falso = TomTomFalso(self.lojas)
-        self.assertEqual(self.pede("GET", "/api/integracoes")[1]["tomtom"], {"tem_chave": False})
-        self.assertEqual(self.pede("PUT", "/api/integracoes", {"tomtom": {"key": f" {CHAVE} "}})[0], 200)
-        falso.estado = 403
-        r = self.pede("POST", "/api/integracoes/testar", {"servico": "tomtom"})[1]
+        fake = TomTomFalso(self.stores)
+        self.assertEqual(self.asks("GET", "/api/integracoes")[1]["tomtom"], {"tem_chave": False})
+        self.assertEqual(self.asks("PUT", "/api/integracoes", {"tomtom": {"key": f" {KEY} "}})[0], 200)
+        fake.state = 403
+        r = self.asks("POST", "/api/integracoes/testar", {"servico": "tomtom"})[1]
         self.assertEqual((r["ok"], "recusou a chave" in r["recusada"]), (False, True))
-        falso.estado = None
-        r = self.pede("POST", "/api/integracoes/testar", {"servico": "tomtom"})[1]
+        fake.state = None
+        r = self.asks("POST", "/api/integracoes/testar", {"servico": "tomtom"})[1]
         self.assertEqual((r["ok"], r["msg"]), (True, "Pronta: o tempo de carro vem do TomTom, com o trânsito."))
-        st, tudo = self.pede("GET", "/api/integracoes")
-        self.assertEqual((tudo["tomtom"]["tem_chave"], tudo["tomtom"]["cota"]["limite"], CHAVE in json.dumps(tudo)), (True, 18000, False), "a chave não volta")
-        with open(self.S.INTEGRACAO_ARQ, encoding="utf-8") as f:
+        st, everything = self.asks("GET", "/api/integracoes")
+        self.assertEqual((everything["tomtom"]["tem_chave"], everything["tomtom"]["cota"]["limite"], KEY in json.dumps(everything)), (True, 18000, False), "a chave não volta")
+        with open(self.S.INTEGRATION_FILE, encoding="utf-8") as f:
             self.assertEqual(json.load(f)["sair"], "/api/integracao/sair", "o CronologIA já pode pedir, sem a chave do Google")
-        nomes = [x["nome"] for x in json.loads(self.S.usar_ferramenta("cotas", {}, "CorrerIA"))["apis"]]
-        self.assertEqual(nomes, ["TomTom (Caminho de carro)", "TomTom (Achar endereços)"])
-        self.assertNotIn("lugares", tudo["tomtom"])
-        self.assertEqual([(x["id"], x["nome"], x["limite"]) for x in tudo["tomtom"]["limites"]], [("tomtom_rotas", "Caminho de carro", 18000), ("tomtom_lugares", "Achar endereços", 18000)])
-        st, d = self.pede("PUT", "/api/integracoes", {"tomtom_limites": {"tomtom_rotas": 500}})
+        names = [x["nome"] for x in json.loads(self.S.use_tool("cotas", {}, "CorrerIA"))["apis"]]
+        self.assertEqual(names, ["TomTom (Caminho de carro)", "TomTom (Achar endereços)"])
+        self.assertNotIn("lugares", everything["tomtom"])
+        self.assertEqual([(x["id"], x["nome"], x["limite"]) for x in everything["tomtom"]["limites"]], [("tomtom_rotas", "Caminho de carro", 18000), ("tomtom_lugares", "Achar endereços", 18000)])
+        st, d = self.asks("PUT", "/api/integracoes", {"tomtom_limites": {"tomtom_rotas": 500}})
         self.assertEqual((st, d["tomtom"]["limites"][0]["limite"], d["tomtom"]["limites"][0]["proprio"]), (200, 500, 500))
-        self.assertEqual(self.pede("PUT", "/api/integracoes", {"tomtom_limites": {"lojas": 5}}), (400, {"erro": "Não entendi o limite."}), "cada cartão com os dele")
-        self.assertTrue(self.S.mexe_nas_chaves({"tomtom_limites": {"tomtom_rotas": 1}}), "só quem administra")
-        self.pede("PUT", "/api/integracoes", {"tomtom": None})
-        self.assertEqual(self.pede("GET", "/api/integracoes")[1]["tomtom"], {"tem_chave": False})
-        self.assertEqual(self.pede("POST", "/api/integracoes/testar", {"servico": "tomtom"})[1]["msg"], "Falta a chave do TomTom.")
+        self.assertEqual(self.asks("PUT", "/api/integracoes", {"tomtom_limites": {"lojas": 5}}), (400, {"erro": "Não entendi o limite."}), "cada cartão com os dele")
+        self.assertTrue(self.S.touches_keys({"tomtom_limites": {"tomtom_rotas": 1}}), "só quem administra")
+        self.asks("PUT", "/api/integracoes", {"tomtom": None})
+        self.assertEqual(self.asks("GET", "/api/integracoes")[1]["tomtom"], {"tem_chave": False})
+        self.assertEqual(self.asks("POST", "/api/integracoes/testar", {"servico": "tomtom"})[1]["msg"], "Falta a chave do TomTom.")

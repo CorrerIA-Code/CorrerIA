@@ -2,7 +2,7 @@
 texto e o aplicativo que o mandou), nunca o nome dele."""
 import re
 
-from services.purchase_notices import chato
+from services.purchase_notices import annoying
 
 SENSOR = re.compile(r"sensor\.[a-z0-9_]{1,200}")
 NOTICE = ("android.title", "android.text")  # os extras de um aviso, no Android
@@ -37,7 +37,7 @@ def candidates(states, owners):
         now = str(s.get("state") or "")
         out.append({"ent": ent, "nome": str((s.get("attributes") or {}).get("friendly_name") or ent)[:120], "agora": "" if now in EMPTY else " ".join(now.split())[:MAX_TEXT],
                     "pessoa": owners.get(ent, ""), "sugestao": is_notice(s)})
-    return sorted(out, key=lambda x: (not x["sugestao"], chato(x["nome"]), x["ent"]))
+    return sorted(out, key=lambda x: (not x["sugestao"], annoying(x["nome"]), x["ent"]))
 
 
 # ---- só a mudança: até a 1.248, o sensor era achado pelo nome que o aplicativo do Home Assistant dá a ele

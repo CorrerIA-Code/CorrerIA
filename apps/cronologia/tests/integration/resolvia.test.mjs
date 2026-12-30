@@ -52,7 +52,7 @@ const fired = (type) =>
     .filter((l) => l.startsWith(`fired ${type} `))
     .map((l) => JSON.parse(l.slice(`fired ${type} `.length)));
 /** O evento leva o id do recado, guardado em share/cronologia/recados.json (tests/integration/app-messages.test.mjs). */
-const semRecado = ({ recado, ...ev }) => (assert.match(recado, /^[a-z0-9]{8}-[a-f0-9]{8}$/), ev);
+const noMessageLeft = ({ recado: messageLeft, ...ev }) => (assert.match(messageLeft, /^[a-z0-9]{8}-[a-f0-9]{8}$/), ev);
 const entry = (ix, key) => ix.score.entries.find((e) => e.key === key);
 
 describe("to-do lists in Agora", () => {
@@ -99,7 +99,7 @@ describe("Novo › Tarefa", () => {
     const it = items.find((i) => i.summary === "Limpar o filtro");
     assert.deepEqual([it.due, it.description, it.status], [day(3), "Com vinagre", "needs_action"]);
     const ev = await waitFor(() => fired("resolvia_comodo").find((e) => e.tarefa === "Limpar o filtro"), { what: "resolvia_comodo" });
-    assert.deepEqual(semRecado(ev), { entity_id: "todo.casa", tarefa: "Limpar o filtro", origem: "CronologIA", comodo: "cozinha", equipamento: "filtro" });
+    assert.deepEqual(noMessageLeft(ev), { entity_id: "todo.casa", tarefa: "Limpar o filtro", origem: "CronologIA", comodo: "cozinha", equipamento: "filtro" });
     await h.wait((x) => x.todos.items.some((i) => i.summary === "Limpar o filtro"), "the new task in Agora");
   });
   it("1.73.0: in a list whose deadline the ResolvIA keeps, the date goes in resolvia_comodo, not to Home Assistant", async () => {
@@ -107,12 +107,12 @@ describe("Novo › Tarefa", () => {
     const it = (await stack.todoItems("todo.shopping_list")).find((i) => i.summary === "Comprar pilhas");
     assert.equal(it.due, undefined, "no date in Home Assistant");
     const ev = await waitFor(() => fired("resolvia_comodo").find((e) => e.tarefa === "Comprar pilhas"), { what: "resolvia_comodo" });
-    assert.deepEqual(semRecado(ev), { entity_id: "todo.shopping_list", tarefa: "Comprar pilhas", origem: "CronologIA", prazo: `${day(2)}T10:00:00` });
+    assert.deepEqual(noMessageLeft(ev), { entity_id: "todo.shopping_list", tarefa: "Comprar pilhas", origem: "CronologIA", prazo: `${day(2)}T10:00:00` });
   });
   it("several rooms (without equipment) go as a list", async () => {
     await c.call("cronologia/todo/add", { entity_id: "todo.casa", task: { summary: "Encerar o chão", rooms: ["cozinha", "sala", "cozinha"] } });
     const ev = await waitFor(() => fired("resolvia_comodo").find((e) => e.tarefa === "Encerar o chão"), { what: "resolvia_comodo" });
-    assert.deepEqual(semRecado(ev), { entity_id: "todo.casa", tarefa: "Encerar o chão", origem: "CronologIA", comodo: ["cozinha", "sala"] });
+    assert.deepEqual(noMessageLeft(ev), { entity_id: "todo.casa", tarefa: "Encerar o chão", origem: "CronologIA", comodo: ["cozinha", "sala"] });
   });
   it("a time makes it a due datetime; no room means no event; bad input is refused", async () => {
     const before = fired("resolvia_comodo").length;
@@ -161,9 +161,9 @@ describe("Levar para o ResolvIA", () => {
       const m = await marked();
       return m.length === 4 && m;
     }, { what: "4 maintenance tasks in the list", timeout: 40000 }); // a máquina carregada: a bateria inteira ao mesmo tempo
-    const filtro = tasks.find((t) => t.summary === "Trocar o filtro de água");
-    assert.equal(filtro.due, day(5));
-    assert.match(filtro.description, /Manutenção do CronologIA · \+30 pontos \[cr:[0-9a-f]{8}\]$/);
+    const filterSel = tasks.find((t) => t.summary === "Trocar o filtro de água");
+    assert.equal(filterSel.due, day(5));
+    assert.match(filterSel.description, /Manutenção do CronologIA · \+30 pontos \[cr:[0-9a-f]{8}\]$/);
     const ix = await h.wait((x) => x.mirror && x.mirror.count === 4, "the mirror status", 40000);
     assert.equal(ix.mirror.problem, null);
     assert.equal(ix.todos.items.some((i) => /\[cr:/.test(i.description)), false);
@@ -171,25 +171,25 @@ describe("Levar para o ResolvIA", () => {
       const j = JSON.parse(fs.readFileSync(path.join(stack.dirs.share, "cronologia", "integracao.json"), "utf8"));
       return j.espelho[LIST] && Object.keys(j.espelho[LIST]).length === 4 && j;
     }, { what: "the espelho in the integration file", timeout: 40000 });
-    const esp = share.espelho[LIST][filtro.uid];
+    const esp = share.espelho[LIST][filterSel.uid];
     assert.deepEqual({ pontos: esp.pontos, tipo: esp.tipo }, { pontos: 30, tipo: "manutencao" });
     assert.match(esp.cal, /^calendar\./, "1.183.0: the calendar and the event of the maintenance, for the Editar of here");
     assert.ok(esp.ev && typeof esp.ev === "string");
     const links = await waitFor(() => fired("resolvia_comodo").find((e) => e.tarefa === "Trocar o filtro de água"), { what: "the maintenance's room sent", timeout: 40000 });
-    assert.deepEqual(semRecado(links), { entity_id: LIST, tarefa: "Trocar o filtro de água", origem: "CronologIA", comodo: null, equipamento: null });
+    assert.deepEqual(noMessageLeft(links), { entity_id: LIST, tarefa: "Trocar o filtro de água", origem: "CronologIA", comodo: null, equipamento: null });
   });
   it("concluded in the ResolvIA (who comes in cronologia_pontos): done here, points to her, back with the next date", async () => {
-    const filtro = (await marked()).find((t) => t.summary === "Trocar o filtro de água");
+    const filterSel = (await marked()).find((t) => t.summary === "Trocar o filtro de água");
     const m = h.latest.maint.find((x) => x.summary === "Trocar o filtro de água");
-    await stack.todoChange(LIST, "update_item", { item: filtro.uid, status: "completed" });
-    await stack.fire("cronologia_pontos", { acao: "somar", chave: `espelho|${LIST}|${filtro.uid}`, quem: "Aurora" });
+    await stack.todoChange(LIST, "update_item", { item: filterSel.uid, status: "completed" });
+    await stack.fire("cronologia_pontos", { acao: "somar", chave: `espelho|${LIST}|${filterSel.uid}`, quem: "Aurora" });
     const ix = await h.wait((x) => x.maint.find((y) => y.uid === m.uid).due !== day(5), "the maintenance done", 15000);
     const moved = ix.maint.find((y) => y.uid === m.uid);
     assert.equal(moved.history[0], day(0));
     const pts = await h.wait((x) => x.score.entries.some((e) => e.kind === "manutencao" && e.who === "Aurora"), "her points");
     assert.equal(pts.score.entries.find((e) => e.kind === "manutencao" && e.who === "Aurora").points, 30);
     const back = await waitFor(async () => {
-      const t = (await stack.todoItems(LIST)).find((i) => i.uid === filtro.uid);
+      const t = (await stack.todoItems(LIST)).find((i) => i.uid === filterSel.uid);
       return t && t.status === "needs_action" && t.due === moved.due && t;
     }, { what: "the task back with the next date", timeout: 10000 });
     assert.equal(back.due, moved.due);

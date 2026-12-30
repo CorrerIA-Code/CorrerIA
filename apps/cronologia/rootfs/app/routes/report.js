@@ -1,30 +1,30 @@
 // Os Gráficos, o Relatório e a Folha para o médico, na tela e em PDF.
-import { NAO_ABRIU } from "../shared/data-notice.js";
-import { HA_FORA } from "../shared/ha.js";
+import { DID_NOT_OPEN } from "../shared/data-notice.js";
+import { HA_DOWN } from "../shared/ha.js";
 import { foldText } from "../services/kinds.js";
 import { rangeFromKey, cronologiaReportData, cronologiaReportPdf } from "../reports/report.js";
-import { cartoesDoRelatorio } from "../reports/report-texts.js";
-import { chaveDe } from "../services/measure-rules.js";
-import { FOLHA_DIAS, comecos, dosesDe, pessoasDaFolha, dadosDaFolha, folhaPdf } from "../reports/doctor-sheet.js";
-import { repeteTexto } from "../ai/tools.js";
+import { reportCards } from "../reports/report-texts.js";
+import { keyOf } from "../services/measure-rules.js";
+import { SHEET_DAYS, beginnings, dosesOf, sheetPeople, sheetData, pdfSheet } from "../reports/doctor-sheet.js";
+import { repeatText } from "../ai/tools.js";
 import { download, log, sendJson } from "../shared/http.js";
-import { store, ha, dizer, calStates, arquivos, historico, coded } from "../services/context.js";
+import { store, ha, say, calStates, files, historyLog, coded } from "../services/context.js";
 import { home } from "../services/wiring.js";
-import { fetchEvents, daquiA, nomeDoCal } from "../services/calendars.js";
-import { semCaminho } from "../services/attachments.js";
-import { comoConta } from "../services/swap-data.js";
+import { fetchEvents, inTime, nameOfCal } from "../services/calendars.js";
+import { noPath } from "../services/attachments.js";
+import { howCounts } from "../services/swap-data.js";
 
-export async function handleRelatorio(url, res, pdfMode) {
+export async function handleReport(url, res, pdfMode) {
   try {
     // sem os dados guardados, os números não são verdade
-    if (store.arquivo.naoAbriu) return sendJson(res, 502, { error: NAO_ABRIU });
+    if (store.arquivo.naoAbriu) return sendJson(res, 502, { error: DID_NOT_OPEN });
     await ha.whenReady();
-    const periodo = url.searchParams.get("periodo") || "30d";
-    const inicio = url.searchParams.get("inicio") || "";
-    const fim = url.searchParams.get("fim") || "";
+    const dateRange = url.searchParams.get("periodo") || "30d";
+    const start = url.searchParams.get("inicio") || "";
+    const end = url.searchParams.get("fim") || "";
     const calId = url.searchParams.get("cal") || "";
-    const semana = store.data.app && store.data.app.week_start === 0 ? 0 : 1;
-    const r = rangeFromKey(periodo, new Date(), { inicio, fim, semana });
+    const week = store.data.app && store.data.app.week_start === 0 ? 0 : 1;
+    const r = rangeFromKey(dateRange, new Date(), { inicio: start, fim: end, semana: week });
     const prefs = store.data.calendars || {};
     const ids = [...calStates.keys()].filter((id) => {
       if (calId && id !== calId) return false;
@@ -45,7 +45,7 @@ export async function handleRelatorio(url, res, pdfMode) {
       calendars.push({ entity_id: id, name, color: p.color || "", events: evs || [], semResposta: !evs });
     }
     // Nenhum calendário respondeu: o erro com o Tentar de novo, e não um relatório vazio
-    if (calendars.length && calendars.every((c) => c.semResposta)) throw coded("ha_error", HA_FORA);
+    if (calendars.length && calendars.every((c) => c.semResposta)) throw coded("ha_error", HA_DOWN);
     const scoreOn = !!(store.data.app && store.data.app.score && store.data.app.score.enabled);
     const data = cronologiaReportData({
       calendars,
@@ -56,22 +56,22 @@ export async function handleRelatorio(url, res, pdfMode) {
       endYmd: r.endYmd,
       dias: r.dias,
       calId,
-      historico: historico.ler(),
+      historico: historyLog.ler(),
       ix: home.index || null, // As Rotinas atrasadas por cômodo, do índice de agora
-      ...comoConta(),
+      ...howCounts(),
       ocultos: Object.keys(prefs).filter((id) => prefs[id] && prefs[id].hidden),
       pessoas: (home.index && home.index.people) || [],
-      semana,
+      semana: week,
     });
     if (!pdfMode) return sendJson(res, 200, { ...data, periodoLabel: r.label });
     // O PDF é da casa toda; só com o cal ele diz de qual
     const calLabel = calId ? (calendars[0] && calendars[0].name) || calId : "";
     const accent = url.searchParams.get("cor") || "#62B5FF";
-    const { relatorio_ordem, relatorio_ocultos } = store.data.app; // A Ordem dos cartões, a mesma da tela
-    const body = cronologiaReportPdf(data, { periodLabel: r.label, calLabel, accent, cartoes: cartoesDoRelatorio(relatorio_ordem, relatorio_ocultos) });
+    const { relatorio_ordem: reportOrder, relatorio_ocultos: reportHidden } = store.data.app; // A Ordem dos cartões, a mesma da tela
+    const body = cronologiaReportPdf(data, { periodLabel: r.label, calLabel, accent, cartoes: reportCards(reportOrder, reportHidden) });
     download(res, body, "application/pdf", `cronologia-relatorio-${r.startYmd}.pdf`);
   } catch (err) {
-    sendJson(res, 500, { error: dizer(err) });
+    sendJson(res, 500, { error: say(err) });
   }
 }
 
@@ -79,28 +79,28 @@ export async function handleRelatorio(url, res, pdfMode) {
  * Levar para o médico, só pela tela: GET /api/folha-medica (quem tem remédio ou medida, as receitas dos Anexos e quando cada remédio começou);
  * /api/folha-medica.pdf?quem=&dias=&cor=, a folha. Um calendário que não responde não some calado: a tela e a folha dizem.
  */
-export async function handleFolha(url, res, pdf) {
+export async function handleSheet(url, res, pdf) {
   try {
-    const de = daquiA(-FOLHA_DIAS);
+    const src = inTime(-SHEET_DAYS);
     const cals = [...home.tracked.keys()].filter((id) => calStates.has(id));
-    const lidos = await Promise.all(cals.map((id) => fetchEvents(id, de.toISOString(), daquiA(400).toISOString()).then((evs) => dosesDe(id, evs), () => null)));
+    const readSet = await Promise.all(cals.map((id) => fetchEvents(id, src.toISOString(), inTime(400).toISOString()).then((evs) => dosesOf(id, evs), () => null)));
     // o que não respondeu só faz falta se tem remédio nele
-    const tem = new Set([...home.occurrences()].filter((o) => o.k.kind === "remedio").map((o) => o.cal));
-    const fora = cals.filter((id, i) => !lidos[i] && (tem.has(id) || !home.leu(id))).map(nomeDoCal);
-    const ocorrencias = lidos.flatMap((x) => x || []);
-    const medidas = home.medidas.opcoes().on ? home.medidas.todas : {};
-    if (fora.length && !ocorrencias.length && !Object.keys(medidas).length) throw coded("ha_error", HA_FORA);
+    const has = new Set([...home.occurrences()].filter((o) => o.k.kind === "remedio").map((o) => o.cal));
+    const outside = cals.filter((id, i) => !readSet[i] && (has.has(id) || !home.leu(id))).map(nameOfCal);
+    const instances = readSet.flatMap((x) => x || []);
+    const measurements = home.medidas.opcoes().on ? home.medidas.todas : {};
+    if (outside.length && !instances.length && !Object.keys(measurements).length) throw coded("ha_error", HA_DOWN);
     if (!pdf) {
-      const receitas = (itens) => itens.flatMap((c) => arquivos.lista(c)).filter((a) => a.rotulo === "receita").sort((a, b) => b.em.localeCompare(a.em)).map(semCaminho);
-      const pessoas = pessoasDaFolha({ ocorrencias, nomeDoCal, medidas });
-      return sendJson(res, 200, { pessoas: pessoas.map((p) => ({ nome: p.nome, receitas: receitas(p.itens), remedios: comecos({ ocorrencias, nomeDoCal, quem: p.nome, lido: +de }) })), fora });
+      const recipes = (items) => items.flatMap((c) => files.lista(c)).filter((a) => a.rotulo === "receita").sort((a, b) => b.em.localeCompare(a.em)).map(noPath);
+      const peopleList = sheetPeople({ ocorrencias: instances, nomeDoCal: nameOfCal, medidas: measurements });
+      return sendJson(res, 200, { pessoas: peopleList.map((p) => ({ nome: p.nome, receitas: recipes(p.itens), remedios: beginnings({ ocorrencias: instances, nomeDoCal: nameOfCal, quem: p.nome, lido: +src }) })), fora: outside });
     }
     const q = url.searchParams;
-    const quem = String(q.get("quem") || "").slice(0, 60);
-    const folha = dadosDaFolha({ ocorrencias, checks: store.data.checks || {}, nomeDoCal, quem, medidas: medidas[chaveDe(medidas, quem)] || [], dias: q.get("dias"), late: home.settings().atraso, lido: +de, repete: repeteTexto, fora });
-    if (!folha.emUso.length && !folha.parou.length && !folha.medidas.length) return sendJson(res, 404, { error: "Nenhum remédio nem medida dessa pessoa no período." });
-    download(res, folhaPdf(folha, { accent: q.get("cor") || "" }), "application/pdf", `remedios-${foldText(folha.quem).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "pessoa"}-${folha.ate}.pdf`);
+    const who = String(q.get("quem") || "").slice(0, 60);
+    const sheet = sheetData({ ocorrencias: instances, checks: store.data.checks || {}, nomeDoCal: nameOfCal, quem: who, medidas: measurements[keyOf(measurements, who)] || [], dias: q.get("dias"), late: home.settings().atraso, lido: +src, repete: repeatText, fora: outside });
+    if (!sheet.emUso.length && !sheet.parou.length && !sheet.medidas.length) return sendJson(res, 404, { error: "Nenhum remédio nem medida dessa pessoa no período." });
+    download(res, pdfSheet(sheet, { accent: q.get("cor") || "" }), "application/pdf", `remedios-${foldText(sheet.quem).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "pessoa"}-${sheet.ate}.pdf`);
   } catch (err) {
-    sendJson(res, 502, { error: dizer(err) });
+    sendJson(res, 502, { error: say(err) });
   }
 }

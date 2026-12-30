@@ -19,12 +19,12 @@ data = f"{SP}/crparada-data"; shutil.rmtree(data, ignore_errors=True)
 os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share"); os.makedirs(f"{SP}/shots", exist_ok=True)
 Path(f"{data}/cronologia.json").write_text(json.dumps({"app": {"score": {"enabled": True, "participants": ["Davi", "Aurora"], "period": "semana"}, "who_pick": True}}))
 env = dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media", FAKE_NO_UPDATE="calendar.casa")
-with open(f"{data}/fake.log", "w") as saida:
-    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{data}/fake.log", "w") as exit_:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(0.6)
 aenv = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-with open(f"{data}/app.log", "w") as saida:
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{data}/app.log", "w") as exit_:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.3)
 today = datetime.date.today()
 D = lambda n: (today + datetime.timedelta(days=n)).isoformat()

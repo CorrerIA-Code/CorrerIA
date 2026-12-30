@@ -9,7 +9,7 @@ from tests.theme_colors import contrast, mix, theme_colors
 CSS = Path(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "app", "www", "styles.css")).read_text(encoding="utf-8")
 
 
-class CoresDoTema(unittest.TestCase):
+class ThemeColors(unittest.TestCase):
     def test_o_verde_o_amarelo_e_o_vermelho_se_leem(self):
         dark = CSS[CSS.index(":root"):CSS.index(':root[data-theme="light"]')]
         light = re.search(r':root\[data-theme="light"\] \{(.*?)\n\}', CSS, re.S).group(1)

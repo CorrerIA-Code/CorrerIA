@@ -13,7 +13,7 @@ from integrations import game_stores as G, store_codes
 
 ID = "11111111-2222-3333-4444-555555555555"
 NEW = {"epic": {"cliente": "a" * 32, "segredo": "b" * 32}, "gog": {"cliente": "1234567890123", "segredo": "c" * 64}, "xbox": {"cliente": ID},
-       "amazon": {"aparelho": "A1EXEMPLO1234", "versao": "2.0.0", "programa": "4.1.2.3", "chave": ID}, "ea": {"cliente": "NEW_SDK", "consulta": "NEW-CLIENT"}, "ubisoft": {"aplicativo": ID},
+       "amazon": {"aparelho": "A1EXEMPLO1234", "versao": "2.0.0", "programa": "4.1.2.3", "sistema": "11.0.1.2", "chave": ID}, "ea": {"cliente": "NEW_SDK", "consulta": "NEW-CLIENT"}, "ubisoft": {"aplicativo": ID},
        "psn": {"acesso": base64.b64encode(f"{ID}:segredoinventado".encode()).decode(), "compras": "d" * 64}}
 
 
@@ -24,7 +24,7 @@ class TestStoreCodes(unittest.TestCase):
         def ask(method, url, headers, body, wait):
             self.asked.append((url, headers, (body or b"").decode() if isinstance(body, (bytes, type(None))) else str(body)))
             return 200, json.dumps(self.answer).encode()
-        for target, name, value in ((tables, "store", lambda name: NEW[name]), (G, "PEDIR", ask)):
+        for target, name, value in ((tables, "store", lambda name: NEW[name]), (G, "ASK_FOR", ask)):
             patch = mock.patch.object(target, name, value)
             patch.start()
             self.addCleanup(patch.stop)
@@ -44,15 +44,15 @@ class TestStoreCodes(unittest.TestCase):
 
     def test_the_page_to_enter(self):
         query = lambda url: {k: v[0] for k, v in parse_qs(urlparse(url).query).items()}  # noqa: E731
-        self.assertIn("a" * 32, query(G.epic_entrar()[0])["redirectUrl"])
-        self.assertEqual(query(G.gog_entrar()[0])["client_id"], "1234567890123")
-        self.assertEqual(query(G.xbox_entrar()[0])["client_id"], ID)
-        self.assertEqual(query(G.ea_entrar()[0])["client_id"], "NEW_SDK")
-        url, pending = G.amazon_entrar()
+        self.assertIn("a" * 32, query(G.epic_sign_in()[0])["redirectUrl"])
+        self.assertEqual(query(G.gog_sign_in()[0])["client_id"], "1234567890123")
+        self.assertEqual(query(G.xbox_sign_in()[0])["client_id"], ID)
+        self.assertEqual(query(G.ea_sign_in()[0])["client_id"], "NEW_SDK")
+        url, pending = G.amazon_enter()
         self.assertEqual(bytes.fromhex(query(url)["openid.oa2.client_id"].removeprefix("device:")).decode(), pending["serial"] + "#A1EXEMPLO1234")
 
     def last(self, call):
-        with self.assertRaises(G.ErroLoja):  # a resposta de mentira é vazia: aqui interessa o que foi pedido
+        with self.assertRaises(G.StoreError):  # a resposta de mentira é vazia: aqui interessa o que foi pedido
             call()
         return self.asked[-1]
 
@@ -62,11 +62,13 @@ class TestStoreCodes(unittest.TestCase):
         self.assertTrue("client_id=1234567890123" in url and "client_secret=" + "c" * 64 in url)
         self.assertIn("client_id=" + ID, self.last(lambda: G.xbox_ms({}))[2])
         self.assertEqual(self.last(lambda: G._ea("x", "query"))[1]["x-client-id"], "NEW-CLIENT")
-        self.assertEqual(self.last(lambda: G.ubisoft_conectar({"email": "ana@exemplo.test", "senha": "inventada"}))[1]["Ubi-AppId"], ID)
+        self.assertEqual(self.last(lambda: G.ubisoft_connect({"email": "ana@exemplo.test", "senha": "inventada"}))[1]["Ubi-AppId"], ID)
         self.assertEqual(self.last(lambda: G.psn_token({}))[1]["Authorization"], "Basic " + NEW["psn"]["acesso"])
-        self.assertIn("d" * 64, self.last(lambda: G._psn_comprados("x"))[0])
+        self.assertIn("d" * 64, self.last(lambda: G._psn_bought("x"))[0])
+        pending = {"serial": "S", "verificador": "v", "cid": "c"}
+        self.assertIn('"os_version": "11.0.1.2"', self.last(lambda: G.amazon_connect({"codigo": "https://www.amazon.com/?openid.oa2.authorization_code=ABC", "_pendente": pending}))[2])
         self.answer = {"access_token": "x"}
-        _, headers, body = self.last(lambda: G.amazon_sinc({"renovar": "r", "serial": "S"}, {}))
+        _, headers, body = self.last(lambda: G.amazon_sync({"renovar": "r", "serial": "S"}, {}))
         self.assertTrue(headers["User-Agent"].endswith("/4.1.2.3") and ID in body)
         self.assertIn('"app_version": "2.0.0"', self.asked[-2][2])
 
@@ -74,8 +76,8 @@ class TestStoreCodes(unittest.TestCase):
         self.assertEqual(store_codes.psn_client(NEW["psn"]["acesso"]), ID)
         for wrong in ("não", base64.b64encode(b"\xff\xfe").decode(), base64.b64encode(b"sem dois pontos").decode()):
             self.assertEqual(store_codes.psn_client(wrong), "")
-        with mock.patch.object(G, "DESVIO", lambda url, *a: (self.asked.append(url), (302, "x"))[1]), self.assertRaises(G.ErroLoja):
-            G._psn_codigo("n" * 64)
+        with mock.patch.object(G, "REDIRECT", lambda url, *a: (self.asked.append(url), (302, "x"))[1]), self.assertRaises(G.StoreError):
+            G._psn_code("n" * 64)
         self.assertIn("client_id=" + ID, self.asked[-1])
 
 

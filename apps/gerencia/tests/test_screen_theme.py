@@ -8,7 +8,7 @@ import subprocess
 import sys
 import unittest
 
-from tests.base import RAIZ, iniciar_playwright, pasta_temp
+from tests.base import ROOT, start_playwright, temp_folder
 
 try:
     from playwright.sync_api import sync_playwright
@@ -23,7 +23,7 @@ window.modo = (dark, bg, card) => { document.querySelector("home-assistant").has
   document.documentElement.style.setProperty("--primary-background-color", bg); document.documentElement.style.setProperty("--card-background-color", card); };</script></body></html>"""
 
 # o fundo atrás da beira esquerda da tela (o que a pessoa vê em volta dos cartões)
-FUNDO = """() => {
+BACKGROUND = """() => {
   const y = Math.round(innerHeight * 0.55);
   let el = document.elementFromPoint(3, y);
   while (el && el.shadowRoot) { const inner = el.shadowRoot.elementFromPoint(3, y); if (!inner || inner === el) break; el = inner; }
@@ -33,18 +33,18 @@ FUNDO = """() => {
   }
   return getComputedStyle(document.body).backgroundColor;
 }"""
-CORES = "() => ['--ha-bg-light', '--ha-card-light', '--ha-bg-dark', '--ha-card-dark'].map((v) => document.documentElement.style.getPropertyValue(v))"
-CARTAO = "() => { const c = document.querySelector('.card'); return c ? getComputedStyle(c).backgroundColor : null; }"
+COLORS = "() => ['--ha-bg-light', '--ha-card-light', '--ha-bg-dark', '--ha-card-dark'].map((v) => document.documentElement.style.getPropertyValue(v))"
+CARD_ITEM = "() => { const c = document.querySelector('.card'); return c ? getComputedStyle(c).backgroundColor : null; }"
 
 
 @unittest.skipIf(sync_playwright is None, "sem o playwright")
-class TemaDoHomeAssistant(unittest.TestCase):
+class HomeAssistantTheme(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.tmp = pasta_temp()
-        cls.previa = os.path.join(cls.tmp, "previa.html")
-        subprocess.run([sys.executable, os.path.join(RAIZ, "tools", "build_preview.py"), cls.previa], check=True, capture_output=True)
-        cls.pw = iniciar_playwright()
+        cls.tmp = temp_folder()
+        cls.preview_data = os.path.join(cls.tmp, "previa.html")
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "build_preview.py"), cls.preview_data], check=True, capture_output=True)
+        cls.pw = start_playwright()
         cls.b = cls.pw.chromium.launch()
 
     @classmethod
@@ -52,10 +52,10 @@ class TemaDoHomeAssistant(unittest.TestCase):
         cls.b.close()
         cls.pw.stop()
 
-    def servir(self, route):
+    def serve(self, route):
         url = route.request.url.rstrip("/")
         if url.endswith("/app"):
-            with open(self.previa, "rb") as f:
+            with open(self.preview_data, "rb") as f:
                 route.fulfill(body=f.read(), content_type="text/html")
         elif url == "http://ha.test":
             route.fulfill(body=HA, content_type="text/html")
@@ -65,48 +65,48 @@ class TemaDoHomeAssistant(unittest.TestCase):
     def test_dentro_do_home_assistant_o_fundo_e_o_cartao_do_tema(self):
         ctx = self.b.new_context(viewport={"width": 390, "height": 844}, color_scheme="light")
         ctx.set_default_timeout(8000)
-        ctx.route("http://ha.test/**", self.servir)
+        ctx.route("http://ha.test/**", self.serve)
         pg = ctx.new_page()
-        erros = []
-        pg.on("pageerror", lambda e: erros.append(str(e)))
+        errors = []
+        pg.on("pageerror", lambda e: errors.append(str(e)))
         pg.goto("http://ha.test/")
         app = pg.frames[1]
         app.wait_for_selector(".card")
         pg.wait_for_timeout(600)
         self.assertEqual(app.evaluate("() => window.__haTema.doHA"), "light")
-        self.assertEqual(app.evaluate(CORES), ["#eef3fb", "#fcfdff", "#111111", "#1c1c1c"])
-        self.assertEqual(app.evaluate(FUNDO), "rgb(238, 243, 251)", "o fundo do tema claro")
-        self.assertEqual(app.evaluate(CARTAO), "rgb(252, 253, 255)", "o cartão do tema claro")
+        self.assertEqual(app.evaluate(COLORS), ["#eef3fb", "#fcfdff", "#111111", "#1c1c1c"])
+        self.assertEqual(app.evaluate(BACKGROUND), "rgb(238, 243, 251)", "o fundo do tema claro")
+        self.assertEqual(app.evaluate(CARD_ITEM), "rgb(252, 253, 255)", "o cartão do tema claro")
         # a pessoa deixa o Home Assistant escuro (um tema com o escuro dele): o app vai junto, sem abrir de novo
         pg.emulate_media(color_scheme="dark")
         pg.evaluate("() => window.modo(true, '#0d1a26', '#172636')")
         pg.wait_for_timeout(900)
         self.assertEqual(app.evaluate("() => window.__haTema.doHA"), "dark")
-        self.assertEqual(app.evaluate(CORES), ["#fafafa", "#ffffff", "#0d1a26", "#172636"])
-        self.assertEqual(app.evaluate(FUNDO), "rgb(13, 26, 38)", "o fundo do tema escuro")
-        self.assertEqual(app.evaluate(CARTAO), "rgb(23, 38, 54)", "o cartão do tema escuro")
+        self.assertEqual(app.evaluate(COLORS), ["#fafafa", "#ffffff", "#0d1a26", "#172636"])
+        self.assertEqual(app.evaluate(BACKGROUND), "rgb(13, 26, 38)", "o fundo do tema escuro")
+        self.assertEqual(app.evaluate(CARD_ITEM), "rgb(23, 38, 54)", "o cartão do tema escuro")
         # um tema "de vidro": a cor é a do cartão por cima do fundo, e a janela fica sólida
         pg.evaluate("() => window.modo(true, '#000000', 'rgba(255, 255, 255, 0.5)')")
         pg.wait_for_timeout(900)
-        self.assertIn(app.evaluate(CORES)[3], ("#7f7f7f", "#808080"), "o cartão sem a transparência")
-        self.assertIn(app.evaluate(CARTAO), ("rgb(127, 127, 127)", "rgb(128, 128, 128)"))
+        self.assertIn(app.evaluate(COLORS)[3], ("#7f7f7f", "#808080"), "o cartão sem a transparência")
+        self.assertIn(app.evaluate(CARD_ITEM), ("rgb(127, 127, 127)", "rgb(128, 128, 128)"))
         # um fundo transparente fica o do tema padrão, e o cartão em cima dele
         pg.evaluate("() => window.modo(true, 'transparent', 'rgba(0, 0, 0, 0)')")
         pg.wait_for_timeout(900)
-        self.assertEqual(app.evaluate(CORES)[2:], ["#111111", "#111111"])
-        self.assertEqual(erros, [])
+        self.assertEqual(app.evaluate(COLORS)[2:], ["#111111", "#111111"])
+        self.assertEqual(errors, [])
         ctx.close()
 
     def test_sozinho_as_cores_do_tema_padrao_do_home_assistant(self):
-        for esquema, fundo, cartao in (("light", "rgb(250, 250, 250)", "rgb(255, 255, 255)"), ("dark", "rgb(17, 17, 17)", "rgb(28, 28, 28)")):
-            ctx = self.b.new_context(viewport={"width": 390, "height": 844}, color_scheme=esquema)
+        for schema, background, card in (("light", "rgb(250, 250, 250)", "rgb(255, 255, 255)"), ("dark", "rgb(17, 17, 17)", "rgb(28, 28, 28)")):
+            ctx = self.b.new_context(viewport={"width": 390, "height": 844}, color_scheme=schema)
             ctx.set_default_timeout(8000)
             pg = ctx.new_page()
-            pg.goto("file://" + self.previa)
+            pg.goto("file://" + self.preview_data)
             pg.wait_for_selector(".card")
-            self.assertIsNone(pg.evaluate("() => window.__haTema.doHA"), esquema)
-            self.assertEqual(pg.evaluate(FUNDO), fundo, esquema)
-            self.assertEqual(pg.evaluate(CARTAO), cartao, esquema)
+            self.assertIsNone(pg.evaluate("() => window.__haTema.doHA"), schema)
+            self.assertEqual(pg.evaluate(BACKGROUND), background, schema)
+            self.assertEqual(pg.evaluate(CARD_ITEM), card, schema)
             ctx.close()
 
 

@@ -4,11 +4,11 @@ import "./_lit.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { text, fakeApi, hostOf } from "./_lit.mjs";
-import { CarroMixin } from "../frontend/src/screens/family/car-ui.js";
+import { CarMixin } from "../frontend/src/screens/family/car-ui.js";
 import { RewardsMixin } from "../frontend/src/screens/score/rewards.js";
 import { colorById } from "../frontend/src/helpers/util.js";
 
-class Base extends hostOf(RewardsMixin, CarroMixin) {
+class Base extends hostOf(RewardsMixin, CarMixin) {
   constructor({ score = null, cals = [], api = fakeApi(), user = null } = {}) {
     super(api);
     this.score = score;

@@ -3,7 +3,7 @@
 import { html, nothing } from "../../vendor/lit-all.min.js";
 import { appIcon } from "../components/app-icon.js";
 import { icon } from "../core/keys.js";
-import { daquiA, tempoDoAviso } from "./basics.js";
+import { inTime, noticeTime } from "./basics.js";
 import { APP } from "../core/app.js";
 
 /** O ícone do botão que confirma, pelo que ele diz. */
@@ -15,7 +15,7 @@ export const ShellBase = (Base) =>
   class extends Base {
     /** O X e o Cancelar de uma janela. */
     _sheetBack() {
-      this._fechar();
+      this._requestClose();
     }
     /** O que a confirmação tem a mais (o CronologIA pergunta dos preparativos). */
     _confirmExtra() {
@@ -30,7 +30,7 @@ export const ShellBase = (Base) =>
     }
 
     /** o ícone e o nome do app, no alto e na barra lateral, levam ao Agora. */
-    _marca(cls, so = false) {
+    _brand(cls, so = false) {
       return html`<button type="button" class="${cls} marca" tabindex="-1" aria-label="${APP.nome}: ir para o Agora" title="Agora" @click=${() => this._goTab("")}>${appIcon()}${so ? nothing : html`${APP.nome.slice(0, -2)}<span>IA</span>`}</button>`;
     }
 
@@ -38,14 +38,14 @@ export const ShellBase = (Base) =>
      * O botão ao lado do nome recolhe a barra para só os ícones das telas, e a tela ganha a largura; o aparelho lembra. O lado-curto do elemento só
      * vale com a barra à vista (styles.js).
      */
-    _dobraLado() {
-      const nome = this._ladoCurto ? "Abrir o menu" : "Recolher o menu";
-      return html`<button type="button" class="side-dobra" tabindex="-1" aria-label=${nome} title=${nome} @click=${() => this._dobrarLado()}>${icon(this._ladoCurto ? "panel-left-open" : "panel-left-close")}</button>`;
+    _foldsSide() {
+      const name = this._ladoCurto ? "Abrir o menu" : "Recolher o menu";
+      return html`<button type="button" class="side-dobra" tabindex="-1" aria-label=${name} title=${name} @click=${() => this._foldSide()}>${icon(this._ladoCurto ? "panel-left-open" : "panel-left-close")}</button>`;
     }
 
-    _dobrarLado() {
+    _foldSide() {
       this._ladoCurto = !this._ladoCurto;
-      this._guardaLado(this._ladoCurto);
+      this._storesSide(this._ladoCurto);
       this.toggleAttribute("lado-curto", this._ladoCurto); // antes do desenho: as colunas já contam a largura nova
       this.updateComplete.then(() => window.dispatchEvent(new Event("resize")));
     }
@@ -81,14 +81,14 @@ export const ShellBase = (Base) =>
     _renderToast() {
       if (!this._toast) return nothing;
       const t = this._toast;
-      const [deVolta, ir] = APP.icAviso || ["undo-2", "arrow-right"];
+      const [backAgain, goTo] = APP.icAviso || ["undo-2", "arrow-right"];
       return html`<div class="toast ${this._sheet ? "has-sheet" : ""}" role="status">
         <span>${t.text}</span>
         ${t.action
           ? html`<button @click=${() => {
               this._toast = null;
               t.action.run();
-            }}>${icon(t.action.icon || (t.action.label === "Desfazer" ? deVolta : ir))}${t.action.label}</button>`
+            }}>${icon(t.action.icon || (t.action.label === "Desfazer" ? backAgain : goTo))}${t.action.label}</button>`
           : nothing}
       </div>`;
     }
@@ -96,7 +96,7 @@ export const ShellBase = (Base) =>
     _showToast(text, action = null) {
       this._toastTimer?.();
       this._toast = { text, action, id: Date.now() };
-      this._toastTimer = daquiA(tempoDoAviso(text, !!action), () => (this._toast = null));
+      this._toastTimer = inTime(noticeTime(text, !!action), () => (this._toast = null));
     }
 
     // ------------------------------------------------------------ feedback
@@ -130,7 +130,7 @@ export const ShellBase = (Base) =>
      * opens the app straight from the home screen. Only inside Home Assistant (the path comes from the server).
      */
     _renderShortcut() {
-      if (!this._atalho) return nothing;
+      if (!this._shortcut) return nothing;
       return html`<div class="panel shortcut" id="atalho">
         ${this._secHead("smartphone", "Atalho no celular", `Um ícone na tela inicial do celular que abre o ${APP.nome} direto.`)}
         <ol class="steps">
@@ -140,7 +140,7 @@ export const ShellBase = (Base) =>
         <label class="field">
           <span class="flabel">${APP.semIcone ? nothing : icon("smartphone", "lbl-ic")}Caminho</span>
           <span class="copy-row"
-            ><input type="text" id="${APP.prefixo}-atalho" readonly .value=${this._atalho} @focus=${(e) => e.target.select()} /><button
+            ><input type="text" id="${APP.prefixo}-atalho" readonly .value=${this._shortcut} @focus=${(e) => e.target.select()} /><button
               type="button"
               class="btn outline"
               @click=${() => this._copyShortcut()}

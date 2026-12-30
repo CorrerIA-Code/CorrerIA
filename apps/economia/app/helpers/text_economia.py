@@ -5,16 +5,16 @@ import unicodedata
 import urllib.request
 
 # ---------- utilidades de limpeza ----------
-def slug(texto, limite=40):
-    t = unicodedata.normalize("NFD", str(texto)).encode("ascii", "ignore").decode("ascii").lower()
-    return re.sub(r"[^a-z0-9]+", "-", t).strip("-")[:limite] or "item"
+def slug(clipped_text, limit=40):
+    t = unicodedata.normalize("NFD", str(clipped_text)).encode("ascii", "ignore").decode("ascii").lower()
+    return re.sub(r"[^a-z0-9]+", "-", t).strip("-")[:limit] or "item"
 
 
 def url_ok(u):
     return isinstance(u, str) and u.startswith(("https://", "http://")) and len(u) < 600
 
 
-def fonte_ok(u):
+def source_ok(u):
     """Link da fonte; aceita "loja.com.br/x" sem https. Sem link válido, None."""
     if url_ok(u):
         return u
@@ -24,12 +24,12 @@ def fonte_ok(u):
     return None
 
 
-def texto(v, limite=120):
-    return str(v).strip()[:limite] if v not in (None, "") else None
+def clipped_text(v, limit=120):
+    return str(v).strip()[:limit] if v not in (None, "") else None
 
 
-# uma letra ou um desenho de fora do nosso alfabeto (os sinais de pontuação não contam); a mesma conta da página (FORA_AZ)
-_FORA_AZ = re.compile("[^\x00-\xbf\u2000-\u206f\u3000-\u303f\ufe00-\ufe0f]")
+# uma letra ou um desenho de fora do nosso alfabeto (os sinais de pontuação não contam); a mesma conta da página (OUT_AZ)
+_OUT_AZ = re.compile("[^\x00-\xbf\u2000-\u206f\u3000-\u303f\ufe00-\ufe0f]")
 
 
 def norm(s):
@@ -37,15 +37,15 @@ def norm(s):
     ele mesmo, em minúsculas: vazio, seria igual a qualquer outro assim."""
     t = unicodedata.normalize("NFD", str(s)).encode("ascii", "ignore").decode("ascii").lower()
     t = re.sub(r"[^a-z0-9]+", " ", t).strip()
-    return t or (" ".join(str(s).lower().split()) if _FORA_AZ.search(str(s)) else "")
+    return t or (" ".join(str(s).lower().split()) if _OUT_AZ.search(str(s)) else "")
 
 
-def sem_tags(t):
+def strip_tags(t):
     return " ".join(html_mod.unescape(re.sub(r"(?s)<[^>]+>", " ", t)).split())
 
 
-def texto_url(u):
-    caminho = urllib.parse.unquote(urllib.parse.urlsplit(u).path).rstrip("/")
-    if caminho.endswith("/p"):
-        caminho = caminho[:-2]
-    return re.sub(r"[-_]+", " ", caminho.rsplit("/", 1)[-1])
+def url_text(u):
+    full_path = urllib.parse.unquote(urllib.parse.urlsplit(u).path).rstrip("/")
+    if full_path.endswith("/p"):
+        full_path = full_path[:-2]
+    return re.sub(r"[-_]+", " ", full_path.rsplit("/", 1)[-1])

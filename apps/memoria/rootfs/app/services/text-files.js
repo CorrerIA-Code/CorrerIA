@@ -3,104 +3,104 @@
 // nada do Node: a tela também usa.
 import { normTime } from "./schedule.js";
 import { linksToText } from "../helpers/links.js";
-import { CHECK_DONE, CHECK_TODO, dividirTexto, dobrado } from "../helpers/writing.js";
+import { CHECK_DONE, CHECK_TODO, splitText, folded } from "../helpers/writing.js";
 
-const FOLHA_RE = /^## Folha \d+ · (\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2})(?: · às (.+))?$/;
-const DIA_RE = /^(\d{2})\/(\d{2})\/(\d{4})/;
-const PERIODOS = { manhã: "manha", tarde: "tarde", noite: "noite" };
-const MAX_NOME = 60;
+const SHEET_RE = /^## Folha \d+ · (\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2})(?: · às (.+))?$/;
+const DAY_RE = /^(\d{2})\/(\d{2})\/(\d{4})/;
+const DATE_RANGES = { manhã: "manha", tarde: "tarde", noite: "noite" };
+const MAX_NAME = 60;
 
 /** O texto de um arquivo (os bytes dele): UTF-8, UTF-16 ou a letra antiga do Windows. null: não é um arquivo de texto. */
-export function textoDe(bytes) {
+export function textOf(bytes) {
   const b = new Uint8Array(bytes);
-  const le = (letra, fatal = false) => new TextDecoder(letra, { fatal }).decode(b);
-  let texto;
-  if (b[0] === 0xff && b[1] === 0xfe) texto = le("utf-16le");
-  else if (b[0] === 0xfe && b[1] === 0xff) texto = le("utf-16be");
+  const le = (letter, fatal = false) => new TextDecoder(letter, { fatal }).decode(b);
+  let text;
+  if (b[0] === 0xff && b[1] === 0xfe) text = le("utf-16le");
+  else if (b[0] === 0xfe && b[1] === 0xff) text = le("utf-16be");
   else {
     try {
-      texto = le("utf-8", true);
+      text = le("utf-8", true);
     } catch {
-      texto = le("windows-1252");
+      text = le("windows-1252");
     }
   }
-  return texto.includes("\u0000") ? null : texto;
+  return text.includes("\u0000") ? null : text;
 }
 
-const horas = (s) => [...new Set(String(s || "").split(",").map((t) => normTime(t.trim())).filter(Boolean))].sort();
-const data = (dia, mes, ano, h = 0, min = 0) => new Date(+ano, +mes - 1, +dia, +h, +min).getTime() || 0;
+const hourList = (s) => [...new Set(String(s || "").split(",").map((t) => normTime(t.trim())).filter(Boolean))].sort();
+const data = (day, month, year, h = 0, min = 0) => new Date(+year, +month - 1, +day, +h, +min).getTime() || 0;
 
 /** O começo do arquivo do app: a categoria, de quem é, quando foi arquivado e quando o bloco abre sozinho. */
-function cabecalho(linhas) {
+function header(rows) {
   const out = { categoria: "", dono: "", arquivado: 0, periodos: [], horarios: [] };
-  for (const l of linhas) {
-    const [, campo, valor] = /^(Categoria: |De quem é: |Arquivado em |Abre sozinho: )(.+)$/.exec(l) || [];
-    if (campo === "Categoria: ") out.categoria = valor.trim();
-    else if (campo === "De quem é: ") out.dono = valor.trim();
-    else if (campo === "Arquivado em ") out.arquivado = data(...(DIA_RE.exec(valor) || []).slice(1));
-    else if (campo) {
-      const partes = valor.split(",").map((x) => x.trim());
-      out.periodos = partes.map((x) => PERIODOS[x.replace(/ \(.*$/, "")]).filter(Boolean);
-      out.horarios = horas(valor);
+  for (const l of rows) {
+    const [, field, value] = /^(Categoria: |De quem é: |Arquivado em |Abre sozinho: )(.+)$/.exec(l) || [];
+    if (field === "Categoria: ") out.categoria = value.trim();
+    else if (field === "De quem é: ") out.dono = value.trim();
+    else if (field === "Arquivado em ") out.arquivado = data(...(DAY_RE.exec(value) || []).slice(1));
+    else if (field) {
+      const parts = value.split(",").map((x) => x.trim());
+      out.periodos = parts.map((x) => DATE_RANGES[x.replace(/ \(.*$/, "")]).filter(Boolean);
+      out.horarios = hourList(value);
     }
   }
   return out;
 }
 
 /** As linhas em folhas: antes do primeiro título e uma para cada um. `titulo(linha)` dá o que é a folha dali (ou nada). */
-function repartir(linhas, titulo) {
+function distribute(rows, title) {
   const out = [{ de: null, linhas: [] }];
-  let codigo = false; // entre ```, um ## é parte do texto
-  for (const l of linhas) {
-    if (/^\s*(```|~~~)/.test(l)) codigo = !codigo;
-    const de = codigo ? null : titulo(l);
-    if (de) out.push({ de, linhas: [] });
+  let code = false; // entre ```, um ## é parte do texto
+  for (const l of rows) {
+    if (/^\s*(```|~~~)/.test(l)) code = !code;
+    const src = code ? null : title(l);
+    if (src) out.push({ de: src, linhas: [] });
     else out.at(-1).linhas.push(l);
   }
   return out;
 }
 
-const semBordas = (linhas) => linhas.join("\n").replace(/^(?:[ \t]*\n)+/, "").trimEnd();
+const noBorders = (rows) => rows.join("\n").replace(/^(?:[ \t]*\n)+/, "").trimEnd();
 
 /** Um arquivo: {nome, categoria, dono, arquivado, periodos, horarios, folhas: [{texto, criada, horarios}]}; null: em branco. */
-export function lerTexto(arquivo, texto) {
+export function readText(file, text) {
   // A foto do .md de um backup volta a ser a marca da folha
-  const linhas = String(texto || "").replace(/\r\n?/g, "\n").replace(/!\[Foto\]\(\.\.\/fotos\/([a-z0-9]{7}[hvq])\.jpg\)/g, "[Foto $1]").split("\n");
-  const primeira = linhas.findIndex((l) => l.trim());
-  const nome = primeira < 0 ? null : /^#\s+(.+?)(?:\s+#+)?\s*$/.exec(linhas[primeira]);
-  const resto = nome ? linhas.slice(primeira + 1) : linhas;
-  let folhas;
-  let cab = cabecalho([]);
-  if (nome && resto.some((l) => FOLHA_RE.test(l))) {
-    const [antes, ...partes] = repartir(resto, (l) => FOLHA_RE.exec(l));
-    cab = cabecalho(antes.linhas);
-    folhas = partes.map(({ de, linhas: ls }, i) => {
+  const rows = String(text || "").replace(/\r\n?/g, "\n").replace(/!\[Foto\]\(\.\.\/fotos\/([a-z0-9]{7}[hvq])\.jpg\)/g, "[Foto $1]").split("\n");
+  const first = rows.findIndex((l) => l.trim());
+  const name = first < 0 ? null : /^#\s+(.+?)(?:\s+#+)?\s*$/.exec(rows[first]);
+  const rest = name ? rows.slice(first + 1) : rows;
+  let sheets;
+  let hdr = header([]);
+  if (name && rest.some((l) => SHEET_RE.test(l))) {
+    const [before, ...parts] = distribute(rest, (l) => SHEET_RE.exec(l));
+    hdr = header(before.linhas);
+    sheets = parts.map(({ de: src, linhas: ls }, i) => {
       // entre uma folha e a outra, o app escreve uma linha com ---
-      const t = semBordas(ls);
-      return { texto: i < partes.length - 1 ? t.replace(/(?:^|\n)---$/, "").trimEnd() : t, criada: data(...de.slice(1, 6)), horarios: horas(de[6]) };
+      const t = noBorders(ls);
+      return { texto: i < parts.length - 1 ? t.replace(/(?:^|\n)---$/, "").trimEnd() : t, criada: data(...src.slice(1, 6)), horarios: hourList(src[6]) };
     });
   } else {
-    folhas = repartir(resto, (l) => /^##\s+(.+?)(?:\s+#+)?\s*$/.exec(l)).map(({ de, linhas: ls }) => {
-      const t = semBordas(ls).replace(/^([ \t]*)[-*+][ \t]+\[([ xX])\][ \t]?/gm, (_, vao, x) => `${vao}${x === " " ? CHECK_TODO : CHECK_DONE} `);
-      return { texto: [de ? de[1] : "", t].filter(Boolean).join("\n"), criada: 0, horarios: [] };
+    sheets = distribute(rest, (l) => /^##\s+(.+?)(?:\s+#+)?\s*$/.exec(l)).map(({ de: src, linhas: ls }) => {
+      const t = noBorders(ls).replace(/^([ \t]*)[-*+][ \t]+\[([ xX])\][ \t]?/gm, (_, gap, x) => `${gap}${x === " " ? CHECK_TODO : CHECK_DONE} `);
+      return { texto: [src ? src[1] : "", t].filter(Boolean).join("\n"), criada: 0, horarios: [] };
     });
   }
-  folhas = folhas.filter((f) => f.texto.trim() || f.horarios.length).flatMap((f) => dividirTexto(f.texto).map((p, i) => ({ ...f, texto: p.texto, horarios: i ? [] : f.horarios })));
-  if (!folhas.length) return null;
-  const doArquivo = String(arquivo || "").replace(/^.*[\\/]/, "").replace(/\.[^.]*$/, "");
-  return { nome: linksToText((nome && nome[1].trim()) || doArquivo).replace(/\s+/g, " ").trim().slice(0, MAX_NOME) || "Sem nome", ...cab, folhas };
+  sheets = sheets.filter((f) => f.texto.trim() || f.horarios.length).flatMap((f) => splitText(f.texto).map((p, i) => ({ ...f, texto: p.texto, horarios: i ? [] : f.horarios })));
+  if (!sheets.length) return null;
+  const ofFile = String(file || "").replace(/^.*[\\/]/, "").replace(/\.[^.]*$/, "");
+  return { nome: linksToText((name && name[1].trim()) || ofFile).replace(/\s+/g, " ").trim().slice(0, MAX_NAME) || "Sem nome", ...hdr, folhas: sheets };
 }
 
 /** Os arquivos ([{nome, texto}]) como vão entrar na casa. Um nome que ela já tem ganha um número: «Mercado 2». */
-export function lerTextos(textos, casa) {
-  const usados = new Set(casa.blocks.map((b) => dobrado(b.name)));
+export function readTexts(texts, home) {
+  const usedItems = new Set(home.blocks.map((b) => folded(b.name)));
   const out = [];
-  for (const t of textos) {
-    const b = t && lerTexto(t.nome, t.texto);
+  for (const t of texts) {
+    const b = t && readText(t.nome, t.texto);
     if (!b) continue;
     const base = b.nome;
-    for (let n = 2; usados.has(dobrado(b.nome)); n++) b.nome = `${base.slice(0, MAX_NOME - 1 - String(n).length)} ${n}`;
-    usados.add(dobrado(b.nome));
+    for (let n = 2; usedItems.has(folded(b.nome)); n++) b.nome = `${base.slice(0, MAX_NAME - 1 - String(n).length)} ${n}`;
+    usedItems.add(folded(b.nome));
     out.push(b);
   }
   return out;

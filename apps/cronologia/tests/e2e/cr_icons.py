@@ -15,17 +15,17 @@ def check(c, label):
     else: failed.append(label)
 data = f"{SP}/cri-data"; shutil.rmtree(data, ignore_errors=True)
 os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share"); os.makedirs(f"{SP}/shots", exist_ok=True)
-with open(f"{data}/fake.log", "w") as saida:
-    procs = [subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=saida, stderr=subprocess.STDOUT)]
+with open(f"{data}/fake.log", "w") as exit_:
+    procs = [subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=exit_, stderr=subprocess.STDOUT)]
 time.sleep(0.6)
 aenv = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-with open(f"{data}/app.log", "w") as saida:
-    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT))
+with open(f"{data}/app.log", "w") as exit_:
+    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=exit_, stderr=subprocess.STDOUT))
 time.sleep(1.2)
 
 # os botões com texto, à vista, dentro de onde: sem o ícone, cortados e quantos o no-clipping.js deixou sem o ícone. Ficam de
 # fora as letras dos dias, as células do mês, o campo de hora e de data e os botões com avatar, bolinha de cor ou pizza.
-BOTOES = """(el, sel) => {
+BUTTONS = """(el, sel) => {
   const out = { total: 0, sem: [], cortado: [], tirados: [] };
   for (const onde of el.renderRoot.querySelectorAll(sel)) for (const b of onde.querySelectorAll('button')) {
     if (!b.getClientRects().length) continue;
@@ -41,72 +41,72 @@ BOTOES = """(el, sel) => {
 }"""
 
 # os campos de cada janela que ganharam o ícone, nas capturas
-CAMPOS = {"Rotina": ["Repete", "Até quando"], "Remédio": ["Horários", "Repete", "Por quanto tempo"], "Manutenção": ["A cada", "Mostrar na tela inicial"], "Conta": ["Repete"]}
+FIELDS = {"Rotina": ["Repete", "Até quando"], "Remédio": ["Horários", "Repete", "Por quanto tempo"], "Manutenção": ["A cada", "Mostrar na tela inicial"], "Conta": ["Repete"]}
 
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        for largura in (360, 1280):
-            ctx = await b.new_context(viewport={"width": largura, "height": 820}, timezone_id="America/Sao_Paulo", locale="pt-BR", device_scale_factor=2, color_scheme="light")
+        for width in (360, 1280):
+            ctx = await b.new_context(viewport={"width": width, "height": 820}, timezone_id="America/Sao_Paulo", locale="pt-BR", device_scale_factor=2, color_scheme="light")
             ctx.set_default_timeout(8000)
             A = await ctx.new_page(); errs = []
             A.on("pageerror", lambda e: errs.append(str(e)))
             await A.goto("http://127.0.0.1:8099/"); await A.wait_for_timeout(1800)
             a = A.locator("cronologia-app")
 
-            async def confere(nome, sel=".sheet"):
+            async def checks(name, sel=".sheet"):
                 await A.wait_for_timeout(500)  # o no-clipping.js confere depois de desenhar
-                r = await a.evaluate(BOTOES, sel)
-                check(r["total"] > 0 and not r["sem"], f"{largura} px › {nome}: {r['total']} botões com texto, todos com o ícone {r['sem']}")
-                check(not r["cortado"], f"{largura} px › {nome}: nenhum nome cortado {r['cortado']}")
-                if largura >= 1000: check(not r["tirados"], f"{largura} px › {nome}: o no-clipping.js não tirou nenhum ícone {r['tirados']}")
-                elif r["tirados"]: print(f"     {nome}: o no-clipping.js tirou o ícone de {r['tirados']}")
+                r = await a.evaluate(BUTTONS, sel)
+                check(r["total"] > 0 and not r["sem"], f"{width} px › {name}: {r['total']} botões com texto, todos com o ícone {r['sem']}")
+                check(not r["cortado"], f"{width} px › {name}: nenhum nome cortado {r['cortado']}")
+                if width >= 1000: check(not r["tirados"], f"{width} px › {name}: o no-clipping.js não tirou nenhum ícone {r['tirados']}")
+                elif r["tirados"]: print(f"     {name}: o no-clipping.js tirou o ícone de {r['tirados']}")
                 return r
 
-            async def adicionar(tipo=None):
-                nova = a.locator(".top-acts .btn.nova", has_text="Adicionar")
-                await (nova if await nova.count() and await nova.is_visible() else a.locator(".tab.fab")).click(); await A.wait_for_timeout(400)
-                if tipo: await a.locator(".sheet .model", has_text=tipo).click(); await A.wait_for_timeout(400)
+            async def add(kind=None):
+                new_one = a.locator(".top-acts .btn.nova", has_text="Adicionar")
+                await (new_one if await new_one.count() and await new_one.is_visible() else a.locator(".tab.fab")).click(); await A.wait_for_timeout(400)
+                if kind: await a.locator(".sheet .model", has_text=kind).click(); await A.wait_for_timeout(400)
 
-            async def fechar():
+            async def close():
                 await a.locator(".sheet .icon-btn[aria-label='Fechar']").first.click(); await A.wait_for_timeout(400)
                 if await a.locator(".sair-fundo .sair-descartar").count():  # «Salvar as mudanças?»
                     await a.locator(".sair-fundo .sair-descartar").click(); await A.wait_for_timeout(400)
 
-            await adicionar()
+            await add()
             rep = a.locator(".sheet .seg.rep-seg button")
-            check([t.strip() for t in await rep.all_inner_texts()] == ["Não", "Todo dia", "Toda semana", "Todo mês", "Todo ano", "Outro"], f"{largura} px › Evento: o Repete com os nomes da rotina, e o Outro")
-            check(await a.locator(".sheet .seg.rep-seg button > svg").count() == 6, f"{largura} px › Evento: o Repete com os seis ícones")
-            await confere("Evento")
-            await a.locator(".sheet .field", has=A.locator(".seg.rep-seg")).first.screenshot(path=f"{SP}/shots/cri-{largura}-evento.png")
-            await fechar()
-            for tipo, mais in (("Rotina", "Até uma data"), ("Remédio", "Por alguns dias"), ("Manutenção", None), ("Conta", None)):
-                await adicionar(tipo)
-                if mais: await a.locator(".sheet .pick", has_text=mais).click(); await A.wait_for_timeout(300)
-                await confere(tipo)
-                for k, campo in enumerate(CAMPOS[tipo]):
-                    f = a.locator(".sheet .field", has=A.locator(".flabel", has_text=campo)).first
-                    if await f.count(): await f.screenshot(path=f"{SP}/shots/cri-{largura}-{tipo.lower()}-{k}.png")
-                await fechar()
+            check([t.strip() for t in await rep.all_inner_texts()] == ["Não", "Todo dia", "Toda semana", "Todo mês", "Todo ano", "Outro"], f"{width} px › Evento: o Repete com os nomes da rotina, e o Outro")
+            check(await a.locator(".sheet .seg.rep-seg button > svg").count() == 6, f"{width} px › Evento: o Repete com os seis ícones")
+            await checks("Evento")
+            await a.locator(".sheet .field", has=A.locator(".seg.rep-seg")).first.screenshot(path=f"{SP}/shots/cri-{width}-evento.png")
+            await close()
+            for kind, more in (("Rotina", "Até uma data"), ("Remédio", "Por alguns dias"), ("Manutenção", None), ("Conta", None)):
+                await add(kind)
+                if more: await a.locator(".sheet .pick", has_text=more).click(); await A.wait_for_timeout(300)
+                await checks(kind)
+                for k, field in enumerate(FIELDS[kind]):
+                    f = a.locator(".sheet .field", has=A.locator(".flabel", has_text=field)).first
+                    if await f.count(): await f.screenshot(path=f"{SP}/shots/cri-{width}-{kind.lower()}-{k}.png")
+                await close()
             # a conta da Agora: a janela e, no Editar, os Anexos (o que é o arquivo; Os Anexos só no Editar)
-            conta = a.locator(".bill", has_text="Conta de luz").locator(".bill-main")
-            if await conta.count():
-                await conta.first.click(); await A.wait_for_timeout(600)
-                await confere("Conta de luz")
+            account = a.locator(".bill", has_text="Conta de luz").locator(".bill-main")
+            if await account.count():
+                await account.first.click(); await A.wait_for_timeout(600)
+                await checks("Conta de luz")
                 await a.locator(".sheet .sheet-actions button", has_text="Editar").first.click(); await A.wait_for_timeout(600)
                 # Sem o seletor do que é; o Escolher arquivo e o Tirar foto com o ícone
-                check(await a.locator(".sheet .anx-rotulos").count() == 0 and await a.locator(".sheet .anx-add .anx-pick > svg").count() == 2, f"{largura} px › Anexos: Escolher arquivo e Tirar foto com o ícone")
-                await confere("Conta de luz (Anexos)")
-                await fechar()
+                check(await a.locator(".sheet .anx-rotulos").count() == 0 and await a.locator(".sheet .anx-add .anx-pick > svg").count() == 2, f"{width} px › Anexos: Escolher arquivo e Tirar foto com o ícone")
+                await checks("Conta de luz (Anexos)")
+                await close()
             # os Gráficos: o período (os mesmos do Relatório, e o Outro)
             await a.evaluate("(el) => el._go('/graficos')"); await A.wait_for_timeout(1500)
             if await a.locator("#cg-filtros .agrupar.fechado").count(): await a.locator("#cg-filtros-l").click(); await A.wait_for_timeout(400)
-            seg = a.locator("#cg-filtros .per-field .pick")
-            check(await a.locator("#cg-filtros .per-field .pick > svg").count() == await seg.count() == 8, f"{largura} px › Gráficos: os oito períodos com o ícone")
-            if await seg.count():
-                await confere("Gráficos (Filtros)", ".g-filtros")
-                await a.locator(".g-filtros").first.screenshot(path=f"{SP}/shots/cri-{largura}-graficos.png")
-            check(not errs, f"{largura} px: nenhum erro na página {errs}")
+            sec = a.locator("#cg-filtros .per-field .pick")
+            check(await a.locator("#cg-filtros .per-field .pick > svg").count() == await sec.count() == 8, f"{width} px › Gráficos: os oito períodos com o ícone")
+            if await sec.count():
+                await checks("Gráficos (Filtros)", ".g-filtros")
+                await a.locator(".g-filtros").first.screenshot(path=f"{SP}/shots/cri-{width}-graficos.png")
+            check(not errs, f"{width} px: nenhum erro na página {errs}")
             await ctx.close()
         await b.close()
 try:

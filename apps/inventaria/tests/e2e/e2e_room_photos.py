@@ -14,7 +14,7 @@ def room(r, rid="escritorio"):
     return next(x for x in r.data()["rooms"] if x["id"] == rid)
 
 
-async def viewer_em(pg, i):
+async def viewer_at(pg, i):
     await pg.click(f'.strip .ph[data-i="{i}"]')
     await pg.wait_for_selector(f"{V} .vside", timeout=6000)
 
@@ -25,7 +25,7 @@ async def body(r, p):
     ctx, pg = await r.page(b, "cel", "dark", accent="coral")
 
     async def viewer(i):
-        await viewer_em(pg, i)
+        await viewer_at(pg, i)
 
     async def pos():
         return (await pg.text_content(f"{V} .vtop .pos")).strip()
@@ -135,7 +135,7 @@ async def body(r, p):
     r.eq([await pg.locator(".rph .grip").count(), await pg.locator('[data-re="up"]').count()], [3, 0], "cada foto com a alça, sem o Subir")
     widths = await pg.evaluate("[...document.querySelectorAll('[data-re-label]')].map(i => Math.round(i.getBoundingClientRect().width))")
     r.eq(len(set(widths)), 1, f"as legendas de todas as fotos com a mesma largura, alinhadas ({widths})")
-    await r.arrastar(pg, '.rph[data-ordem="2"] .grip', '.rph[data-ordem="0"]')
+    await r.drag(pg, '.rph[data-ordem="2"] .grip', '.rph[data-ordem="0"]')
     pressed = await pg.evaluate("[...document.querySelectorAll('[data-re=cover]')].map(b => b.getAttribute('aria-pressed'))")
     r.eq(pressed, ["false", "true", "false"], "arrastar a foto 3 para o começo: a capa acompanha a estante")
     await pg.fill('[data-re-label="0"]', "Janela")
@@ -155,22 +155,22 @@ async def body(r, p):
     await ctx.close()
 
     # -- 1.216.0: com o Editar cômodo aberto, outra pessoa põe uma foto e muda o nome (a foto dela sumia no Salvar)
-    antes = room(r)
-    outra = {"name": "Escritório da Ana", "photos": antes["photos"] + [{"file": "varanda-1.jpg", "label": "Janela nova"}]}
+    before = room(r)
+    another = {"name": "Escritório da Ana", "photos": before["photos"] + [{"file": "varanda-1.jpg", "label": "Janela nova"}]}
     for size, scheme in (("cel", "dark"), ("pc", "light")):
-        r.api("PUT", "api/rooms/escritorio", {"name": "Escritório", "code": "ESC", "photos": antes["photos"], "cover": antes["cover"]})
+        r.api("PUT", "api/rooms/escritorio", {"name": "Escritório", "code": "ESC", "photos": before["photos"], "cover": before["cover"]})
         ctx, pg = await r.page(b, size, scheme)
 
-        async def abrir():
+        async def open_():
             await r.open(pg, "#/comodos", ".ilist.rooms")
             await pg.click('[data-act="room-edit"][data-room="escritorio"]')
             await pg.wait_for_selector("#re-code")
             time.sleep(1.05)  # o updatedAt anda de segundo em segundo
-            r.api("PUT", "api/rooms/escritorio", outra)
+            r.api("PUT", "api/rooms/escritorio", another)
             await pg.fill("#re-code", "ESCR")
             await pg.click('[data-re="save"]')
             await pg.wait_for_selector('[data-re="theirs"]', timeout=5000)
-        await abrir()
+        await open_()
         err = await pg.inner_text("dialog[open] [data-err]")
         r.check("Este cômodo foi alterado em outro aparelho." in err and "Carregar a versão atual" in err and "Salvar a minha mesmo assim" in err,
                 f"[{size}] o Salvar avisa e oferece as duas saídas, como no item")
@@ -181,8 +181,8 @@ async def body(r, p):
         await pg.locator(".toast", has_text="Cômodo salvo").wait_for(timeout=6000)
         rm = room(r)
         r.eq((rm["code"], rm["name"], len(rm["photos"])), ("ESCR", "Escritório", 3), f"[{size}] Salvar a minha: o que se vê na janela vale, e a foto da outra pessoa fica")
-        r.api("PUT", "api/rooms/escritorio", {"name": "Escritório", "code": "ESC", "photos": antes["photos"], "cover": antes["cover"]})
-        await abrir()
+        r.api("PUT", "api/rooms/escritorio", {"name": "Escritório", "code": "ESC", "photos": before["photos"], "cover": before["cover"]})
+        await open_()
         await pg.click('[data-re="theirs"]')
         await pg.wait_for_function("() => document.querySelectorAll('dialog[open] .rph').length === 3", timeout=5000)
         r.eq([await pg.input_value("#re-name"), await pg.input_value("#re-code"), await pg.locator("dialog[open]").count()], ["Escritório da Ana", "ESC", 1],
@@ -192,14 +192,14 @@ async def body(r, p):
 
         # a foto aberta, o mesmo: outra pessoa tirou a primeira, e o Tirar daqui levaria a errada
         await r.open(pg, "#/c/escritorio", ".rhead")
-        await viewer_em(pg, 1)
-        alvo = (await pg.get_attribute(f"{V} .vimg img", "src")).split("/")[-1].split("?")[0]
+        await viewer_at(pg, 1)
+        target = (await pg.get_attribute(f"{V} .vimg img", "src")).split("/")[-1].split("?")[0]
         time.sleep(1.05)
         r.api("PUT", "api/rooms/escritorio", {"photos": room(r)["photos"][1:], "cover": 0})
         await pg.click(f'{V} [data-v="remove"]')
         await pg.locator('dialog[aria-label="Tirar a foto do cômodo?"] [data-r="1"]').click()
         await pg.locator(".toast", has_text="Este cômodo foi alterado em outro aparelho. Confira as fotos e tente de novo.").wait_for(timeout=6000)
-        r.check(alvo in [x["file"] for x in room(r)["photos"]] and len(room(r)["photos"]) == 2, f"[{size}] a foto errada não sai")
+        r.check(target in [x["file"] for x in room(r)["photos"]] and len(room(r)["photos"]) == 2, f"[{size}] a foto errada não sai")
         r.eq((await pg.text_content(f"{V} .vtop .pos")).strip(), "2 de 2", f"[{size}] a janela mostra as fotos de agora")
         await ctx.close()
     await b.close()

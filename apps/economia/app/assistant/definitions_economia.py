@@ -5,7 +5,7 @@ from services import ethanol
 from stores import region
 from assistant import schema
 
-FERRAMENTAS_CORRERIA = [
+CORRERIA_TOOLS = [
     {"nome": "lista", "titulo": "Lista de compras", "grava": False, "apaga": False,
      "descricao": "Os itens da lista de compras com o preço mais barato de cada um (a loja e as outras, o tamanho de sempre e o "
                   "preço por quilo, litro ou unidade), quantas vezes foi comprado, de quanto em quanto tempo e se deve estar "
@@ -19,7 +19,7 @@ FERRAMENTAS_CORRERIA = [
      "entrada": schema._obj({"graficos": {"type": "boolean", "description": "true para receber também os números de cada gráfico (para uma análise)."},
                       "ano": {"type": "integer", "description": "Só o resumo daquele ano, como 2026."},
                       "dinheiro": {"type": "boolean", "description": "Com o ano: true traz também os valores em reais."}})},
-    {"nome": "cotas", "titulo": "Cotas das integrações", "grava": False, "apaga": False,
+    {"nome": "cotas", "titulo": "Limites das integrações", "grava": False, "apaga": False,
      "descricao": "Quanto da cota gratuita das APIs configuradas no EconomIA já foi usado (SerpApi, Brave Search e Google).",
      "entrada": schema._obj({})},
     {"nome": "agora", "titulo": "O que vale agora", "grava": False, "apaga": False,
@@ -33,7 +33,7 @@ FERRAMENTAS_CORRERIA = [
                   "unidade) e as ofertas que são esse produto; as de outro tamanho vêm à parte, para comparar pelo preço por medida. "
                   "Com mais de um item parecido na lista (dois leites), traz cada um: diga os dois ou pergunte qual. Com três baixas de preço "
                   "ou mais no histórico, diz de quanto em quanto tempo o item costuma baixar e se dá para esperar; o passado não garante.",
-     "entrada": schema._obj({"produto": schema.PRODUTO}, ["produto"])},
+     "entrada": schema._obj({"produto": schema.PRODUCT}, ["produto"])},
     {"nome": "escolher_marca", "titulo": "Escolher a marca", "grava": False, "apaga": False,
      "descricao": "As marcas de um produto sem marca (\"leite\", \"sabão em pó\") nas lojas com busca no site, como o Escolher a marca "
                   "da tela: cada produto com o menor preço, a loja e o preço por litro, quilo ou unidade; primeiro o que a casa ama "
@@ -85,13 +85,13 @@ FERRAMENTAS_CORRERIA = [
                   "tamanho e o preço por quilo, litro ou unidade. Dá para filtrar pelo tipo de loja, pela loja, pelo que está na lista "
                   "de compras e pelo produto (busca: o produto mesmo, "
                   "não outro com a palavra no nome; com o tamanho, como \"arroz 5 kg\", as de outro tamanho vêm à parte).",
-     "entrada": schema._obj({"categoria": {"type": "string", "enum": list(schema.CATS_CORRERIA), "description": "O tipo de loja."},
+     "entrada": schema._obj({"categoria": {"type": "string", "enum": list(schema.CORRERIA_CATS), "description": "O tipo de loja."},
                       "loja": {"type": "string", "description": "Parte do nome da loja, como \"Carrefour\"."},
                       "busca": {"type": "string", "description": "Palavras do produto, como \"café\"."},
-                      "ordem": {"type": "string", "enum": list(schema.ORDEM_OFERTAS),
+                      "ordem": {"type": "string", "enum": list(schema.OFFERS_ORDER),
                                 "description": "desconto: o maior primeiro (padrão); preco: o menor primeiro; para_voce: as da lista e as do gosto da casa primeiro."},
                       "so_da_lista": {"type": "boolean", "description": "true: só as que são um item da lista de compras."},
-                      "limite": {"type": "integer", "minimum": 1, "maximum": schema.MAX_OFERTAS_CORRERIA, "description": "Quantas (até 50; padrão 15)."}})},
+                      "limite": {"type": "integer", "minimum": 1, "maximum": schema.MAX_CORRERIA_OFFERS, "description": "Quantas (até 50; padrão 15)."}})},
     # Os itens da lista em oferta, em JSON, para o quadro Promoções
     {"nome": "promocoes", "titulo": "Itens da lista em oferta", "grava": False, "apaga": False,
      "descricao": "Os itens da lista de compras que estão em oferta agora numa loja acompanhada (as mesmas do aviso de oferta da "
@@ -110,7 +110,7 @@ FERRAMENTAS_CORRERIA = [
     {"nome": "por_na_lista", "titulo": "Pôr na lista", "grava": True, "apaga": False,
      "descricao": "Põe um produto na lista de compras (se já saiu antes, volta com as compras de antes). O preço vem na "
                   "próxima busca do EconomIA. Com as listas prontas ligadas, se não disser qual lista, entra na lista padrão: não pergunte qual.",
-     "entrada": schema._obj({"produto": schema.PRODUTO,
+     "entrada": schema._obj({"produto": schema.PRODUCT,
                       "lista": {"type": "string", "description": "O nome da lista pronta, como \"Compra semanal\" (opcional: sem dizer, vai para a lista padrão)."}},
                      ["produto"])},
     # O Pôr todos na lista dos cartões Para repor e Acabando no InventarIA do Agora
@@ -153,7 +153,7 @@ FERRAMENTAS_CORRERIA = [
     {"nome": "repor", "titulo": "Pôr na reposição", "grava": True, "apaga": False,
      "descricao": "Põe um item na Reposição com o intervalo dado, ou muda o intervalo de um que já está lá (o tempo dele "
                   "continua contando de onde estava). Na hora, o item aparece no EconomIA para comprar.",
-     "entrada": schema._obj({"item": schema.PRODUTO,
+     "entrada": schema._obj({"item": schema.PRODUCT,
                       "a_cada": {"type": "integer", "minimum": 1, "maximum": 365, "description": "De quanto em quanto tempo."},
                       "unidade": {"type": "string", "enum": ["dias", "semanas", "meses"], "description": "A unidade do intervalo (padrão: dias)."}},
                      ["item", "a_cada"])},
@@ -202,7 +202,7 @@ FERRAMENTAS_CORRERIA = [
     {"nome": "lojas", "titulo": "Lojas", "grava": False, "apaga": False,
      "descricao": "As lojas da última busca, por tipo: as que a casa acompanha (com a distância e desde quando não respondem, se for o "
                   "caso: os preços delas são os de antes) e as inativas.",
-     "entrada": schema._obj({"categoria": {"type": "string", "enum": list(schema.CATS_CORRERIA), "description": "O tipo de loja."}})},
+     "entrada": schema._obj({"categoria": {"type": "string", "enum": list(schema.CORRERIA_CATS), "description": "O tipo de loja."}})},
     {"nome": "mudar_loja", "titulo": "Acompanhar ou deixar uma loja", "grava": True, "apaga": False,
      "descricao": "Deixa de acompanhar uma loja (as ofertas e os preços dela saem) ou volta a acompanhar uma inativa, como em "
                   "Mais › Lojas. O nome é o de economia_lojas.",
@@ -212,7 +212,7 @@ FERRAMENTAS_CORRERIA = [
                   "itens (até 8, da lista), busca só esses. O resultado vem depois em economia_lista e economia_preco.",
      "entrada": schema._obj({"itens": {"type": "array", "items": {"type": "string"}, "maxItems": 8, "description": "Só estes itens da lista (opcional)."}})},
     # O que o manual (o DOCS.md) diz, sem IA
-    {"nome": "como_usar", "titulo": "Como usar o EconomIA", "grava": False, "apaga": False, "descricao": schema.MANUAL.descricao(),
+    {"nome": "como_usar", "titulo": "Como usar o EconomIA", "grava": False, "apaga": False, "descricao": schema.MANUAL.description(),
      "entrada": schema._obj({"pergunta": {"type": "string", "description": "O que a pessoa quer fazer, nas palavras dela."}}, ["pergunta"])},
     {"nome": "opcoes", "titulo": "Opções do EconomIA", "grava": False, "apaga": False,
      "descricao": "As opções de agora do EconomIA: se a casa tem CEP (o número não sai do EconomIA), o raio, os tipos de loja (mercados, farmácias, pet shops, online), a casa "
@@ -240,12 +240,12 @@ FERRAMENTAS_CORRERIA = [
                       **{k: {"type": "boolean"} for k in ("listas_prontas", "itens_sem_preco", "encartes", "lojas_diretas", "folhetos", "remedios_do_cronologia",
                                                           "consumiveis_do_inventario", "receitas_do_memoria", "limite_do_mercado", "ja_tem_em_casa", "alergias_da_familia", "remedio_mais_barato", "foto_do_que_compram", "hora_de_sair_do_cronologia", "backup_sozinho", "sensores")},
                       "combustiveis": {"type": "array", "items": {"type": "string"}},
-                      "postos": {"type": "boolean"}, "buscar_preco_a_cada_dias": {"type": "integer", "minimum": 0, "maximum": money.CADA_MAX},
+                      "postos": {"type": "boolean"}, "buscar_preco_a_cada_dias": {"type": "integer", "minimum": 0, "maximum": money.EVERY_LIMIT},
                       "etanol_compensa_ate_pct": {"type": "integer", "minimum": ethanol.ETHANOL_RANGE[0], "maximum": ethanol.ETHANOL_RANGE[1]},
-                      "encontrar_lojas_a_cada_dias": {"type": "integer", "minimum": 0, "maximum": money.CADA_MAX},
-                      "beneficios_a_cada_dias": {"type": "integer", "minimum": 0, "maximum": money.CADA_MAX},
+                      "encontrar_lojas_a_cada_dias": {"type": "integer", "minimum": 0, "maximum": money.EVERY_LIMIT},
+                      "beneficios_a_cada_dias": {"type": "integer", "minimum": 0, "maximum": money.EVERY_LIMIT},
                       "avisar_lojas_novas": {"type": "boolean"}, "avisar_beneficios_novos": {"type": "boolean"},
-                      "mercados_que_entregam": {"type": "boolean"}, "distancia_entrega_km": {"type": "number", "minimum": 1, "maximum": region.ENTREGA_KM[-1]},
+                      "mercados_que_entregam": {"type": "boolean"}, "distancia_entrega_km": {"type": "number", "minimum": 1, "maximum": region.DELIVERY_KM[-1]},
                       "avisar_item_que_baixou": {"type": "boolean"}, "icms_do_remedio": {"type": "string", "description": "Como «20,5». Vazio: o da tabela."}})},
     {"nome": "esconder_oferta", "titulo": "Esconder uma oferta", "grava": True, "apaga": False,
      "descricao": "Esconde uma oferta (o Esconder da tela: vai para Escondidas) pelo produto e, se houver mais de uma, a loja; com "
@@ -267,7 +267,7 @@ FERRAMENTAS_CORRERIA = [
     {"nome": "escolher_loja", "titulo": "Escolher a loja de um item", "grava": True, "apaga": False,
      "descricao": "Fixa a loja onde comprar um item da lista (o Escolher da tela: vale essa loja, e não o mais barato); com "
                   "automatico true, volta ao mais barato.",
-     "entrada": schema._obj({"produto": schema.PRODUTO, "loja": {"type": "string"}, "automatico": {"type": "boolean"}}, ["produto"])},
+     "entrada": schema._obj({"produto": schema.PRODUCT, "loja": {"type": "string"}, "automatico": {"type": "boolean"}}, ["produto"])},
     {"nome": "apagar_cupom", "titulo": "Apagar um cupom guardado", "grava": True, "apaga": True,
      "descricao": "Apaga um cupom que a casa guardou (pelo benefício ou pelo código e, se houver mais de um, a loja).",
      "entrada": schema._obj({"cupom": {"type": "string", "description": "O benefício ou o código."}, "loja": {"type": "string"}}, ["cupom"])},

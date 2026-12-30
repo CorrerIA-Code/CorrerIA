@@ -24,10 +24,10 @@ export const store = {
     }
   },
 };
-export const LADO_CURTO = "resolvia-lado-curto"; // A barra lateral recolhida, em cada aparelho
+export const SHORT_SIDE = "resolvia-lado-curto"; // A barra lateral recolhida, em cada aparelho
 // Buscar › Incluir: closed or open, and De quem é (the person whose lists are shown), kept on the device
-export const INCLUIR_KEY = "resolvia-incluir-fechado";
-export const AGRUPAR_FECHADO_KEY = "resolvia-agrupar-fechado"; // O bloco Agrupar por fechado
+export const INCLUDE_KEY = "resolvia-incluir-fechado";
+export const GROUP_CLOSED_KEY = "resolvia-agrupar-fechado"; // O bloco Agrupar por fechado
 export const quickIc = (label) => ({ Hoje: "sun", "Amanhã": "sunrise", Ontem: "undo-2" })[label] || "calendar-days";
 // the screens opened from the menu Mais: the bar keeps Mais lit, and "‹ Mais" goes back to the menu
 export const IN_MORE = ["listas", "graficos", "relatorio", "consertos", "config", "sobre"];

@@ -2,17 +2,17 @@
 import os, sys
 from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from screen_ruler import Regua
+from screen_ruler import Ruler
 REPO = Path(Path(__file__).resolve().parent.parent)
 URL = os.environ.get("MEMORIA_PREVIEW_URL") or (REPO / "preview" / "memoria-preview.html").as_uri()
-vai = lambda p: f"() => {{ const el = document.querySelector('memoria-app'); if (el._sheet) el._closeSheet(true); el._go('{p}'); }}"
-abre = lambda js: f"() => {{ const el = document.querySelector('memoria-app'); if (el._sheet) el._closeSheet(true); {js} }}"
+goes = lambda p: f"() => {{ const el = document.querySelector('memoria-app'); if (el._sheet) el._closeSheet(true); el._go('{p}'); }}"
+opens = lambda js: f"() => {{ const el = document.querySelector('memoria-app'); if (el._sheet) el._closeSheet(true); {js} }}"
 # Com o Seu dia todo passado (de manhã, o teste não via a letra apagada)
-TARDE = "() => { const el = document.querySelector('memoria-app'); el._now = new Date().setHours(23, 30, 0, 0); }"
-TELAS = [("Agora", vai("")), ("Blocos", vai("/blocos")), ("Blocos às 23:30", lambda pg: (pg.evaluate(vai("/blocos")), pg.evaluate(TARDE))), ("Folhas", vai("/buscar")), ("um bloco", lambda pg: (pg.evaluate(vai("/blocos")), pg.wait_for_timeout(300), pg.evaluate("() => { const el = document.querySelector('memoria-app'); el._openPage(el._data.blocks[0].id); }"))),
-         ("Categorias", vai("/categorias")), ("Mais", vai("/mais")), ("Gráficos", vai("/graficos")), ("Relatório", vai("/relatorio")), ("Integrações", vai("/config")), ("Opções", vai("/config/opcoes")),
-         ("Aparência", vai("/config/aparencia")), ("Dados", vai("/config/dados")), ("Sobre", vai("/sobre")), ("Adicionar", abre("el._addHere(el._view());")), ("Conversa", abre("el._openChat();"))]
-erros = Regua(URL, TELAS, pronto="memoria-app .page-title", fora=["Ana", "Beto", "Ana Souza", "Casa"], aceitos=[(r"^toque: .*uso-bar", "as 7 barras do Uso da IA dividem a largura do celular de 320 px")], erro=False).medir()
-for e in erros: print("FAIL " + e)
-print(f"{len(erros)} FAILED" if erros else "1 checks passed")
-sys.exit(1 if erros else 0)
+AFTERNOON = "() => { const el = document.querySelector('memoria-app'); el._now = new Date().setHours(23, 30, 0, 0); }"
+SCREEN_LIST = [("Agora", goes("")), ("Blocos", goes("/blocos")), ("Blocos às 23:30", lambda pg: (pg.evaluate(goes("/blocos")), pg.evaluate(AFTERNOON))), ("Folhas", goes("/buscar")), ("um bloco", lambda pg: (pg.evaluate(goes("/blocos")), pg.wait_for_timeout(300), pg.evaluate("() => { const el = document.querySelector('memoria-app'); el._openPage(el._data.blocks[0].id); }"))),
+         ("Categorias", goes("/categorias")), ("Mais", goes("/mais")), ("Gráficos", goes("/graficos")), ("Relatório", goes("/relatorio")), ("Integrações", goes("/config")), ("Opções", goes("/config/opcoes")),
+         ("Aparência", goes("/config/aparencia")), ("Dados", goes("/config/dados")), ("Sobre", goes("/sobre")), ("Adicionar", opens("el._addHere(el._view());")), ("Conversa", opens("el._openChat();"))]
+errors = Ruler(URL, SCREEN_LIST, is_ready="memoria-app .page-title", outside=["Ana", "Beto", "Ana Souza", "Casa"], accepted=[(r"^toque: .*uso-bar", "as 7 barras do Uso da IA dividem a largura do celular de 320 px")], error=False).measure()
+for e in errors: print("FAIL " + e)
+print(f"{len(errors)} FAILED" if errors else "1 checks passed")
+sys.exit(1 if errors else 0)

@@ -7,10 +7,10 @@ import { describe, it, beforeEach, afterEach, mock } from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import fs from "node:fs";
-import { Home, TODOS, ofApp } from "../rootfs/app/services/home.js";
+import { Home, ALL, ofApp } from "../rootfs/app/services/home.js";
 import { Store } from "../rootfs/app/data/store.js";
-import { Todos } from "../rootfs/app/integrations/todos.js";
-import { parseKind, occurrenceKey, buildDescription, isoWithOffset, outraVez } from "../rootfs/app/services/kinds.js";
+import { TodoLists } from "../rootfs/app/integrations/todos.js";
+import { parseKind, occurrenceKey, buildDescription, isoWithOffset, oneMoreTime } from "../rootfs/app/services/kinds.js";
 import { asActor } from "../rootfs/app/helpers/actor.js";
 
 const NOW = at(2026, 11, 2, 14, 0).getTime(); // Monday
@@ -50,7 +50,7 @@ const PLAYERS = {
 };
 
 /** A Home with the given calendars' events, app settings and HA persons. */
-function setup({ app = { score: SCORE }, events = {}, features = 7, persons = [], targets = [], todos = null } = {}) {
+function setup({ app = { score: SCORE }, events = {}, features = 7, persons = [], targets = [], todos: allItems = null } = {}) {
   fs.rmSync(`${dir}/cronologia.db`, { force: true }); // (a move writes the file at once; each setup starts empty)
   const store = new Store(dir, makeLog());
   store.setApp(app);
@@ -58,7 +58,7 @@ function setup({ app = { score: SCORE }, events = {}, features = 7, persons = []
   const log = makeLog();
   const calStates = new Map(Object.keys({ [CAL]: 1, ...events }).map((id) => [id, { state: "off", attributes: { supported_features: typeof features === "object" ? features[id] ?? 7 : features } }]));
   const changes = [];
-  const home = new Home({ ha, store, log, rest: "http://ha/api", token: "", calState: () => calStates, gerencia: { state: { ligado: false } }, todos, onChange: (ix) => changes.push(ix) });
+  const home = new Home({ ha, store, log, rest: "http://ha/api", token: "", calState: () => calStates, gerencia: { state: { ligado: false } }, todos: allItems, onChange: (ix) => changes.push(ix) });
   for (const [cal, evs] of Object.entries({ [CAL]: [], ...events })) home.tracked.set(cal, { sub: null, poll: null, events: evs, day: "2026-11-02" });
   for (const p of persons) home.persons.set(p.id, p);
   home.targets = new Set(targets);
@@ -70,10 +70,10 @@ const notifications = (ha) => ha.sent.filter((m) => m.type === "call_service" &&
 // ------------------------------------------------------------------ events
 
 const AFTER = "#rotina\nQuem faz: Davi\nPontos: 10\nVolta: 2 dias depois de feita\nFeito em: 30/10/2026\nDobrar o edredom";
-const cama = (extra = {}) => ({ uid: "cama", summary: "Arrumar a cama", start: "2026-11-02", end: "2026-11-03", description: AFTER, ...extra });
-const lixo = (day = "2026-11-02") => ({ uid: "lixo", summary: "Tirar o lixo", start: day, end: day.replace(/\d+$/, (d) => String(+d + 1).padStart(2, "0")), description: "#rotina\nQuem faz: Aurora\nPontos: 5", rrule: "FREQ=DAILY", recurrence_id: day.replace(/-/g, "") });
+const bed = (extra = {}) => ({ uid: "cama", summary: "Arrumar a cama", start: "2026-11-02", end: "2026-11-03", description: AFTER, ...extra });
+const garbage = (day = "2026-11-02") => ({ uid: "lixo", summary: "Tirar o lixo", start: day, end: day.replace(/\d+$/, (d) => String(+d + 1).padStart(2, "0")), description: "#rotina\nQuem faz: Aurora\nPontos: 5", rrule: "FREQ=DAILY", recurrence_id: day.replace(/-/g, "") });
 const MAINT = "#manutenção\nQuem faz: Davi\nA cada: 6 meses\nAvisar: 7 dias antes\nFeito em: 07/05/2026\nPontos: 30\nCômodo: Cozinha";
-const filtro = (extra = {}) => ({ uid: "filtro", summary: "Trocar o filtro", start: "2026-11-07", end: "2026-11-08", description: MAINT, location: "Cozinha", ...extra });
+const filterSel = (extra = {}) => ({ uid: "filtro", summary: "Trocar o filtro", start: "2026-11-07", end: "2026-11-08", description: MAINT, location: "Cozinha", ...extra });
 const dose = (h, m, extra = {}) => {
   const s = at(2026, 11, 2, h, m);
   const iso = (d) => `2026-11-02T${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}:00-03:00`;
@@ -208,7 +208,7 @@ describe("Home: people", () => {
 
 describe("Home: Feito / Desfazer of a calendar routine", () => {
   it("done by a participant: the check and the points go to them", () => {
-    const raw = lixo();
+    const raw = garbage();
     const { home, store, changes } = setup({ events: { [CAL]: [raw] } });
     home.check(keyOf(raw), true, "Davi (app)", "rotina", "aurora");
     assert.equal(store.data.checks[keyOf(raw)].by, "Aurora");
@@ -220,14 +220,14 @@ describe("Home: Feito / Desfazer of a calendar routine", () => {
     assert.deepEqual(changes[0].routines[0].done.by, "Aurora");
   });
   it("done by someone who is not on the placar: done, no points", () => {
-    const raw = lixo();
+    const raw = garbage();
     const { home, store } = setup({ events: { [CAL]: [raw] } });
     home.check(keyOf(raw), true, "App", "rotina", "Visita");
     assert.equal(store.data.checks[keyOf(raw)].by, "Visita");
     assert.equal(store.pointsByKey(keyOf(raw)), null);
   });
   it("Desfazer removes the check and the points", () => {
-    const raw = lixo();
+    const raw = garbage();
     const { home, store } = setup({ events: { [CAL]: [raw] } });
     home.check(keyOf(raw), true, "x", "rotina", "Davi");
     home.check(keyOf(raw), false, "x", "rotina");
@@ -256,7 +256,7 @@ describe("Home: Feito / Desfazer of a calendar routine", () => {
 
 describe("Home: routines that come back N days after done", () => {
   it("Feito moves the event to today + N with today in its history, keeps where it was, gives the points", async () => {
-    const raw = cama();
+    const raw = bed();
     const { home, store, ha } = setup({ events: { [CAL]: [raw] } });
     const key = keyOf(raw);
     const out = await home.check(key, true, "Davi (app)", "rotina", "Davi");
@@ -276,7 +276,7 @@ describe("Home: routines that come back N days after done", () => {
     assert.equal(store.pointsByKey(key).points, 10);
   });
   it("Feito again the same day (the moved event marked from the calendar) does nothing", async () => {
-    const raw = cama();
+    const raw = bed();
     const { home, ha } = setup({ events: { [CAL]: [raw] } });
     await home.check(keyOf(raw), true, "x", "rotina", "Davi");
     const moved = { ...raw, start: "2026-11-04", end: "2026-11-05" };
@@ -287,7 +287,7 @@ describe("Home: routines that come back N days after done", () => {
     assert.equal(sentOf(ha, "calendar/event/update").length, 1);
   });
   it("Desfazer moves it back without today in its history and takes the points", async () => {
-    const raw = cama();
+    const raw = bed();
     const { home, store, ha } = setup({ events: { [CAL]: [raw] } });
     const key = keyOf(raw);
     await home.check(key, true, "x", "rotina", "Davi");
@@ -304,7 +304,7 @@ describe("Home: routines that come back N days after done", () => {
     assert.equal(store.pointsByKey(key), null);
   });
   it("Quem fez? answered later only changes who gets the points", async () => {
-    const raw = cama();
+    const raw = bed();
     const { home, store, ha } = setup({ events: { [CAL]: [raw] } });
     const key = keyOf(raw);
     await home.check(key, true, "App", "rotina", "");
@@ -319,7 +319,7 @@ describe("Home: routines that come back N days after done", () => {
     assert.equal(sentOf(ha, "calendar/event/update").length, 1, "the event is not moved again");
   });
   it("a calendar that can't change events (Google): a new one created, and only then the old one deleted (1.222.0)", async () => {
-    const raw = cama();
+    const raw = bed();
     const { home, store, ha } = setup({ events: { [CAL]: [raw] }, features: 3 });
     await home.check(keyOf(raw), true, "x", "rotina", "Davi");
     assert.deepEqual(
@@ -330,7 +330,7 @@ describe("Home: routines that come back N days after done", () => {
     assert.equal(store.data.checks[keyOf(raw)].moved.recreated, true);
   });
   it("recreated: Desfazer finds the new event by its name and recreates the old date", async () => {
-    const raw = cama();
+    const raw = bed();
     const { home, store, ha } = setup({ events: { [CAL]: [raw] }, features: 3 });
     const key = keyOf(raw);
     await home.check(key, true, "x", "rotina", "Davi");
@@ -348,7 +348,7 @@ describe("Home: routines that come back N days after done", () => {
     assert.equal(key in store.data.checks, false);
   });
   it("recreate: a copy already on the new date is reused; when the create is refused, the old one never leaves (1.222.0)", async () => {
-    const raw = cama();
+    const raw = bed();
     const twin = { uid: "twin", summary: raw.summary, start: "2026-11-04", end: "2026-11-05", description: AFTER.replace("Feito em: ", "Feito em: 02/11/2026, ") };
     const a = setup({ events: { [CAL]: [raw, twin] }, features: 3 });
     await a.home.check(keyOf(raw), true, "x", "rotina", "Davi");
@@ -376,7 +376,7 @@ describe("Home: routines that come back N days after done", () => {
     assert.deepEqual(ha.sent[0].event, { summary: "Tirar o lixo e o reciclável", description: "#rotina\nQuem faz: Beto", location: "Garagem", rrule: "FREQ=WEEKLY", dtstart: "2026-11-03", dtend: "2026-11-04" });
   });
   it("a read-only calendar refuses", async () => {
-    const raw = cama();
+    const raw = bed();
     const { home } = setup({ events: { [CAL]: [raw] }, features: 1 });
     await assert.rejects(home.check(keyOf(raw), true, "x", "rotina", "Davi"), { code: "not_supported" });
   });
@@ -385,68 +385,68 @@ describe("Home: routines that come back N days after done", () => {
 // The Feito that marked nothing and said it did
 describe("Home: Feito of a routine that comes back, with a copy left behind or a mark of another time", () => {
   /** The routine done on these days (YYYY-MM-DD, the last one first), now on `start`. */
-  const volta = (uid, start, feitos, extra = {}) => cama({ uid, start, end: start.replace(/\d+$/, (d) => String(+d + 1).padStart(2, "0")), description: `#rotina\nQuem faz: Davi\nPontos: 10\nVolta: 2 dias depois de feita\nFeito em: ${feitos.map((d) => d.split("-").reverse().join("/")).join(", ")}`, ...extra });
-  const antiga = (uid, start, day, at, extra = {}) => ({ by: "Aurora", kind: "rotina", at, moved: { cal: CAL, uid, start, end: start, day, summary: "Arrumar a cama", ...extra } });
+  const back = (uid, start, done, extra = {}) => bed({ uid, start, end: start.replace(/\d+$/, (d) => String(+d + 1).padStart(2, "0")), description: `#rotina\nQuem faz: Davi\nPontos: 10\nVolta: 2 dias depois de feita\nFeito em: ${done.map((d) => d.split("-").reverse().join("/")).join(", ")}`, ...extra });
+  const old = (uid, start, day, at, extra = {}) => ({ by: "Aurora", kind: "rotina", at, moved: { cal: CAL, uid, start, end: start, day, summary: "Arrumar a cama", ...extra } });
 
   it("a copy left behind: Feito only takes it out of the calendar, with its points; the routine ahead stays; Desfazer too", async () => {
-    const velha = volta("velha", "2026-10-30", ["2026-10-28"]);
-    const nova = volta("nova", "2026-11-03", ["2026-11-01", "2026-10-28"]);
-    const { home, store, ha, log } = setup({ events: { [CAL]: [velha, nova] } });
-    const key = keyOf(velha);
+    const stale = back("velha", "2026-10-30", ["2026-10-28"]);
+    const newOne = back("nova", "2026-11-03", ["2026-11-01", "2026-10-28"]);
+    const { home, store, ha, log } = setup({ events: { [CAL]: [stale, newOne] } });
+    const key = keyOf(stale);
     assert.deepEqual(await home.check(key, true, "x", "rotina", "Davi"), { moved: true }, "no next date: it is in the other event");
     assert.deepEqual(ha.sent.map((m) => [m.type, m.uid]), [["calendar/event/delete", "velha"]]);
     assert.equal(store.data.checks[key].moved.copy, true);
     assert.equal(store.pointsByKey(key).points, 10);
     assert.match(log.lines.at(-1)[1], /a cópia que ficou saiu do calendário/);
-    home.tracked.get(CAL).events = [nova];
+    home.tracked.get(CAL).events = [newOne];
     assert.deepEqual(await home.check(key, false, "x", "rotina"), { moved: false });
     assert.equal(ha.sent.length, 1, "the routine ahead is not moved");
     assert.deepEqual([store.data.checks, store.pointsByKey(key)], [{}, null]);
     // a calendar that can't delete: the mark is enough (the screens leave the copy out)
-    const b = setup({ events: { [CAL]: [velha, nova] }, features: 4 });
+    const b = setup({ events: { [CAL]: [stale, newOne] }, features: 4 });
     assert.deepEqual(await b.home.check(key, true, "x", "rotina", "Davi"), { moved: true });
     assert.deepEqual([b.ha.sent, b.store.data.checks[key].moved.copy], [[], true]);
   });
   it("cronologia_feito (NFC, automation) marks the routine of today, not its copy nor by a mark of another time", async () => {
-    const velha = volta("velha", "2026-10-30", ["2026-10-28"]);
-    const nova = volta("nova", "2026-11-02", ["2026-10-31", "2026-10-28"]);
-    const { home, store, ha } = setup({ events: { [CAL]: [velha, nova] } });
-    store.setCheck(keyOf(nova), antiga("nova", "2026-11-02", "2026-10-31", at(2026, 10, 31, 9).toISOString()));
+    const stale = back("velha", "2026-10-30", ["2026-10-28"]);
+    const newOne = back("nova", "2026-11-02", ["2026-10-31", "2026-10-28"]);
+    const { home, store, ha } = setup({ events: { [CAL]: [stale, newOne] } });
+    store.setCheck(keyOf(newOne), old("nova", "2026-11-02", "2026-10-31", at(2026, 10, 31, 9).toISOString()));
     home.onFeito({ nome: "arrumar a cama", quem: "Davi" });
     await flushPromises();
     assert.deepEqual(ha.sent.map((m) => [m.type, m.uid, m.event.dtstart]), [["calendar/event/update", "nova", "2026-11-04"]]);
-    assert.equal(store.data.checks[keyOf(nova)].by, "Davi");
+    assert.equal(store.data.checks[keyOf(newOne)].by, "Davi");
   });
   it("the mark of another time under the same key stays, with its points and its line in the Extrato, under its day", async () => {
-    const raw = volta("cama", "2026-11-02", ["2026-10-31"]);
+    const raw = back("cama", "2026-11-02", ["2026-10-31"]);
     const key = keyOf(raw);
     const { home, store, ha } = setup({ events: { [CAL]: [raw] } });
-    const em = at(2026, 10, 31, 9).toISOString();
-    const outra = () => {
-      store.setCheck(key, antiga("cama", "2026-11-02", "2026-10-31", em));
-      store.addPoints({ key, who: "Aurora", points: 10, title: "Arrumar a cama", kind: "rotina", at: em });
-      store.addPoints({ key: `${key}|+1`, who: "Davi", points: 10, title: "Arrumar a cama", kind: "rotina", at: em });
+    const moment = at(2026, 10, 31, 9).toISOString();
+    const another = () => {
+      store.setCheck(key, old("cama", "2026-11-02", "2026-10-31", moment));
+      store.addPoints({ key, who: "Aurora", points: 10, title: "Arrumar a cama", kind: "rotina", at: moment });
+      store.addPoints({ key: `${key}|+1`, who: "Davi", points: 10, title: "Arrumar a cama", kind: "rotina", at: moment });
     };
-    outra();
+    another();
     assert.deepEqual(await home.check(key, true, "x", "rotina", "Davi"), { moved: true, next: "2026-11-04" });
-    const guardada = `${CAL}|cama|2026-10-31|2026-11-02`;
-    assert.deepEqual(Object.keys(store.data.checks).sort(), [guardada, key].sort());
-    assert.deepEqual([store.data.checks[guardada].by, store.data.checks[key].by, store.data.checks[key].moved.day], ["Aurora", "Davi", "2026-11-02"]);
-    assert.deepEqual([guardada, `${guardada}|+1`, key].map((k) => (store.pointsByKey(k) || {}).who), ["Aurora", "Davi", "Davi"]);
-    assert.deepEqual(store.data.score.log.map((l) => l.key), [guardada, `${guardada}|+1`, key]);
+    const stored = `${CAL}|cama|2026-10-31|2026-11-02`;
+    assert.deepEqual(Object.keys(store.data.checks).sort(), [stored, key].sort());
+    assert.deepEqual([store.data.checks[stored].by, store.data.checks[key].by, store.data.checks[key].moved.day], ["Aurora", "Davi", "2026-11-02"]);
+    assert.deepEqual([stored, `${stored}|+1`, key].map((k) => (store.pointsByKey(k) || {}).who), ["Aurora", "Davi", "Davi"]);
+    assert.deepEqual(store.data.score.log.map((l) => l.key), [stored, `${stored}|+1`, key]);
     // Pular and Feito em parte, the same
-    for (const marca of [() => home.skip(key, "x"), () => home.part(key, 0.5, "x", "Davi")]) {
+    for (const brand of [() => home.skip(key, "x"), () => home.part(key, 0.5, "x", "Davi")]) {
       store.resetAll();
       store.setApp({ score: SCORE });
-      outra();
+      another();
       ha.sent.length = 0;
-      await marca();
+      await brand();
       assert.equal(ha.sent.length, 1);
-      assert.ok(guardada in store.data.checks && key in store.data.checks);
+      assert.ok(stored in store.data.checks && key in store.data.checks);
     }
   });
   it("Quem fez? answered right after midnight, with the calendar still on the old date: the same time, only who changes", async () => {
-    const raw = cama();
+    const raw = bed();
     const { home, store, ha } = setup({ events: { [CAL]: [raw] } });
     mock.timers.setTime(at(2026, 11, 2, 23, 58).getTime());
     await home.check(keyOf(raw), true, "App", "rotina", "");
@@ -459,7 +459,7 @@ describe("Home: Feito of a routine that comes back, with a copy left behind or a
     assert.equal(ha.sent.length, 2);
   });
   it("Pular or a part of today, the calendar still on the old date: Feito is Feito, with what is left", async () => {
-    const raw = cama();
+    const raw = bed();
     const { home, store, ha } = setup({ events: { [CAL]: [raw] } });
     const key = keyOf(raw);
     await home.skip(key, "x");
@@ -476,35 +476,35 @@ describe("Home: Feito of a routine that comes back, with a copy left behind or a
     assert.deepEqual(b.store.data.parts, {});
   });
   it("the same name for two people (Google): each its own event, its own Feito and its own Desfazer", async () => {
-    const dele = volta("dele", "2026-11-02", ["2026-10-31"]);
-    const dela = volta("dela", "2026-11-04", ["2026-10-30"]);
-    dela.description = dela.description.replace("Davi", "Aurora");
-    const { home, store, ha } = setup({ events: { [CAL]: [dele, dela] }, features: 3 });
+    const dele = back("dele", "2026-11-02", ["2026-10-31"]);
+    const its = back("dela", "2026-11-04", ["2026-10-30"]);
+    its.description = its.description.replace("Davi", "Aurora");
+    const { home, store, ha } = setup({ events: { [CAL]: [dele, its] }, features: 3 });
     const key = keyOf(dele);
     await home.check(key, true, "x", "rotina", "Davi");
     assert.deepEqual(ha.sent.map((m) => m.type), ["calendar/event/create", "calendar/event/delete"], "hers, already on that date, is not taken for his (his was deleted and never created again)");
     assert.deepEqual(store.data.checks[key].moved, { cal: CAL, uid: "dele", start: "2026-11-02", end: "2026-11-03", day: "2026-11-02", summary: "Arrumar a cama", recreated: true, next: "2026-11-04", who: "Davi", onde: "" });
     // hers is still to do; his is done
-    const novo = { ...dele, uid: "dele-2", start: "2026-11-04", end: "2026-11-05", description: ha.sent[0].event.description };
-    home.tracked.get(CAL).events = [dela, novo];
-    assert.equal(home.feitaHoje({ cal: CAL, raw: dela, k: parseKind(dela.description) }), undefined);
-    assert.equal((await home.check(keyOf(novo), true, "x", "rotina", "Aurora")).ja, true);
+    const newItem = { ...dele, uid: "dele-2", start: "2026-11-04", end: "2026-11-05", description: ha.sent[0].event.description };
+    home.tracked.get(CAL).events = [its, newItem];
+    assert.equal(home.doneToday({ cal: CAL, raw: its, k: parseKind(its.description) }), undefined);
+    assert.equal((await home.check(keyOf(newItem), true, "x", "rotina", "Aurora")).ja, true);
     ha.sent.length = 0;
     await home.check(key, false, "x", "rotina");
     assert.deepEqual(ha.sent.map((m) => m.uid || m.event.dtstart), ["2026-11-02", "dele-2"], "Desfazer: his");
   });
   it("Refazer after a Desfazer that created the event again (Google): the key of before still finds it, for 10 minutes", async () => {
-    const raw = cama();
+    const raw = bed();
     const { home, store, ha } = setup({ events: { [CAL]: [raw] }, features: 3 });
     const key = keyOf(raw);
-    const criado = () => sentOf(ha, "calendar/event/create").at(-1).event.description;
-    const volta1 = async () => {
+    const created = () => sentOf(ha, "calendar/event/create").at(-1).event.description;
+    const return1 = async () => {
       await home.check(key, true, "x", "rotina", "Davi");
-      home.tracked.get(CAL).events = [{ ...raw, uid: "uid-2", start: "2026-11-04", end: "2026-11-05", description: criado() }];
+      home.tracked.get(CAL).events = [{ ...raw, uid: "uid-2", start: "2026-11-04", end: "2026-11-05", description: created() }];
       await home.check(key, false, "x", "rotina");
-      home.tracked.get(CAL).events = [{ ...raw, uid: "uid-3", description: criado() }];
+      home.tracked.get(CAL).events = [{ ...raw, uid: "uid-3", description: created() }];
     };
-    await volta1();
+    await return1();
     assert.deepEqual(await home.check(key, true, "x", "rotina", "Davi"), { moved: true, next: "2026-11-04" });
     assert.deepEqual([ha.sent.at(-1).uid, store.data.checks[key].moved.uid, store.pointsByKey(key).points], ["uid-3", "uid-3", 10]);
     await home.check(key, false, "x", "rotina");
@@ -513,116 +513,116 @@ describe("Home: Feito of a routine that comes back, with a copy left behind or a
   });
 
   it("1.222.1: Feito from a screen that has not shown the Desfazer yet: of the day it is on now, with its points, and the answer has the key", async () => {
-    const raw = cama();
+    const raw = bed();
     const { home, store, ha } = setup({ events: { [CAL]: [raw] } });
     const key = keyOf(raw);
-    const muda = () => sentOf(ha, "calendar/event/update").at(-1).event;
+    const change = () => sentOf(ha, "calendar/event/update").at(-1).event;
     await home.check(key, true, "x", "rotina", "Davi");
-    const la = { ...raw, start: muda().dtstart, end: muda().dtend, description: muda().description };
+    const la = { ...raw, start: change().dtstart, end: change().dtend, description: change().description };
     home.tracked.get(CAL).events = [la];
     await home.check(key, false, "x", "rotina");
-    home.tracked.get(CAL).events = [{ ...raw, description: muda().description }];
+    home.tracked.get(CAL).events = [{ ...raw, description: change().description }];
     // the screen still shows it done, on the day it had gone to
     assert.deepEqual(await home.check(keyOf(la), true, "x", "rotina", "Aurora"), { key, moved: true, next: "2026-11-04" });
     assert.deepEqual([Object.keys(store.data.checks), store.data.checks[key].by, store.pointsByKey(key).points], [[key], "Aurora", 10]);
   });
   it("1.222.1: the same for one marked where it is; one that repeats, and one the app doesn't know, stay under the key that came", async () => {
-    const umDia = { uid: "vaso", summary: "Regar o vaso", start: "2026-11-05", end: "2026-11-06", description: "#rotina\nPontos: 5" };
-    const { home, store } = setup({ events: { [CAL]: [umDia, { ...lixo(), rrule: "FREQ=WEEKLY" }] } });
-    assert.deepEqual(await home.check(keyOf({ ...umDia, start: "2026-11-02" }), true, "x", "rotina", "Davi"), { key: keyOf(umDia) });
-    assert.equal(store.pointsByKey(keyOf(umDia)).points, 5);
-    for (const key of [keyOf(lixo("2026-12-07")), `${CAL}|outro|2026-11-02`, "solta"]) {
+    const oneDay = { uid: "vaso", summary: "Regar o vaso", start: "2026-11-05", end: "2026-11-06", description: "#rotina\nPontos: 5" };
+    const { home, store } = setup({ events: { [CAL]: [oneDay, { ...garbage(), rrule: "FREQ=WEEKLY" }] } });
+    assert.deepEqual(await home.check(keyOf({ ...oneDay, start: "2026-11-02" }), true, "x", "rotina", "Davi"), { key: keyOf(oneDay) });
+    assert.equal(store.pointsByKey(keyOf(oneDay)).points, 5);
+    for (const key of [keyOf(garbage("2026-12-07")), `${CAL}|outro|2026-11-02`, "solta"]) {
       assert.equal(home.check(key, true, "x", "rotina", "Davi"), undefined);
       assert.equal(store.data.checks[key].by, "Davi");
     }
   });
   it("two maintenances of the same name in two rooms (Google): the one marked goes to its next date", async () => {
-    const outra = filtro({ uid: "outra", start: "2027-05-02", end: "2027-05-03", location: "Lavanderia", description: MAINT.replace("Cozinha", "Lavanderia") });
-    const a = setup({ events: { [CAL]: [filtro(), outra] }, features: 3 });
+    const another = filterSel({ uid: "outra", start: "2027-05-02", end: "2027-05-03", location: "Lavanderia", description: MAINT.replace("Cozinha", "Lavanderia") });
+    const a = setup({ events: { [CAL]: [filterSel(), another] }, features: 3 });
     await a.home.maintDone(CAL, "filtro", "x", "Davi");
     assert.deepEqual(a.ha.sent.map((m) => [m.type, m.uid || m.event.dtstart]), [["calendar/event/create", "2027-05-02"], ["calendar/event/delete", "filtro"]]);
     // the same room, with today already in its history: that one is the copy of an earlier try, reused
-    const b = setup({ events: { [CAL]: [filtro(), { ...outra, location: "Cozinha", description: MAINT.replace("Feito em: ", "Feito em: 02/11/2026, ") }] }, features: 3 });
+    const b = setup({ events: { [CAL]: [filterSel(), { ...another, location: "Cozinha", description: MAINT.replace("Feito em: ", "Feito em: 02/11/2026, ") }] }, features: 3 });
     await b.home.maintDone(CAL, "filtro", "x", "Davi");
     assert.deepEqual(b.ha.sent.map((m) => m.type), ["calendar/event/delete"]);
     // Without it, it is another one (two of the same name, done on the same day): neither leaves
-    const c = setup({ events: { [CAL]: [filtro(), { ...outra, location: "Cozinha", description: MAINT }] }, features: 3 });
+    const c = setup({ events: { [CAL]: [filterSel(), { ...another, location: "Cozinha", description: MAINT }] }, features: 3 });
     await c.home.maintDone(CAL, "filtro", "x", "Davi");
     assert.deepEqual(c.ha.sent.map((m) => m.type), ["calendar/event/create", "calendar/event/delete"]);
   });
 });
 
 describe("Home: feito no ResolvIA com a agenda fechada (1.232.5)", () => {
-  const EM = +at(2026, 11, 1, 20); // ontem, domingo: a semana de antes
-  const ANTES = { key: "2026-10-26", start: "2026-10-26", end: "2026-11-02" };
-  const casa = (events, extra = {}) => {
+  const AT = +at(2026, 11, 1, 20); // ontem, domingo: a semana de antes
+  const BEFORE = { key: "2026-10-26", start: "2026-10-26", end: "2026-11-02" };
+  const home = (events, extra = {}) => {
     const s = setup({ app: { score: { ...SCORE, notify: true } }, ...PLAYERS, events: { [CAL]: events }, ...extra });
-    s.store.setCurrentPeriod(ANTES);
+    s.store.setCurrentPeriod(BEFORE);
     return s;
   };
   it("a manutenção: a próxima conta do dia em que foi feita, e os pontos são da semana daquele dia", async () => {
-    const { home, store, ha } = casa([filtro()]);
-    const out = await home.maintDone(CAL, "filtro", "ResolvIA", "Davi", EM);
+    const { home: house, store, ha } = home([filterSel()]);
+    const out = await house.maintDone(CAL, "filtro", "ResolvIA", "Davi", AT);
     assert.equal(out.moved, true);
     assert.equal(ha.sent[0].event.dtstart, "2027-05-01");
     const key = `maint|${CAL}|filtro|2026-11-01`;
-    assert.equal(store.pointsByKey(key).at, new Date(EM).toISOString());
+    assert.equal(store.pointsByKey(key).at, new Date(AT).toISOString());
     const c = store.data.checks[key];
-    assert.deepEqual([c.at, c.visto, c.moved.day], [new Date(EM).toISOString(), new Date(NOW).toISOString(), "2026-11-01"]);
+    assert.deepEqual([c.at, c.visto, c.moved.day], [new Date(AT).toISOString(), new Date(NOW).toISOString(), "2026-11-01"]);
   });
   it("a que se repete e a rotina de dia fixo: a marcação e os pontos com a hora em que foram feitas", async () => {
-    const { home, store } = casa([lixo("2026-11-01"), filtro({ uid: "f2", start: "2026-11-01", end: "2026-11-02", rrule: "FREQ=MONTHLY" })]);
-    home.check(keyOf(lixo("2026-11-01")), true, "ResolvIA", "rotina", "Davi", 0, EM);
-    const out = await home.maintDone(CAL, "f2", "ResolvIA", "Aurora", EM);
-    for (const key of [keyOf(lixo("2026-11-01")), out.key]) assert.deepEqual([store.data.checks[key].at, store.pointsByKey(key).at], [new Date(EM).toISOString(), new Date(EM).toISOString()]);
+    const { home: house, store } = home([garbage("2026-11-01"), filterSel({ uid: "f2", start: "2026-11-01", end: "2026-11-02", rrule: "FREQ=MONTHLY" })]);
+    house.check(keyOf(garbage("2026-11-01")), true, "ResolvIA", "rotina", "Davi", 0, AT);
+    const out = await house.maintDone(CAL, "f2", "ResolvIA", "Aurora", AT);
+    for (const key of [keyOf(garbage("2026-11-01")), out.key]) assert.deepEqual([store.data.checks[key].at, store.pointsByKey(key).at], [new Date(AT).toISOString(), new Date(AT).toISOString()]);
   });
   it("a rotina que volta depois de feita: os dias contam de quando foi feita", async () => {
     const raw = { uid: "cama", summary: "Trocar a cama", start: "2026-11-01", end: "2026-11-02", description: AFTER };
-    const { home, store, ha } = casa([raw]);
-    await home.check(keyOf(raw), true, "ResolvIA", "rotina", "Davi", 0, EM);
+    const { home: house, store, ha } = home([raw]);
+    await house.check(keyOf(raw), true, "ResolvIA", "rotina", "Davi", 0, AT);
     assert.equal(ha.sent[0].event.dtstart, "2026-11-03", "domingo mais 2 dias, e não hoje mais 2");
     const c = store.data.checks[keyOf(raw)];
     assert.deepEqual([c.moved.day, c.visto], ["2026-11-01", new Date(NOW).toISOString()]);
-    assert.equal(outraVez(c, NOW + 60000), false, "o Quem fez? respondido agora ainda é desta vez");
-    assert.equal(outraVez(c, NOW + 16 * 60000), true);
-    assert.equal(store.pointsByKey(keyOf(raw)).at, new Date(EM).toISOString());
+    assert.equal(oneMoreTime(c, NOW + 60000), false, "o Quem fez? respondido agora ainda é desta vez");
+    assert.equal(oneMoreTime(c, NOW + 16 * 60000), true);
+    assert.equal(store.pointsByKey(keyOf(raw)).at, new Date(AT).toISOString());
   });
   it("com a semana daquele dia já fechada, os pontos são de agora", async () => {
-    const { home, store } = casa([lixo("2026-11-01")]);
+    const { home: house, store } = home([garbage("2026-11-01")]);
     store.setCurrentPeriod({ key: "2026-11-02", start: "2026-11-02", end: "2026-11-09" });
-    home.check(keyOf(lixo("2026-11-01")), true, "ResolvIA", "rotina", "Davi", 0, EM);
-    assert.equal(store.pointsByKey(keyOf(lixo("2026-11-01"))).at, new Date(NOW).toISOString());
+    house.check(keyOf(garbage("2026-11-01")), true, "ResolvIA", "rotina", "Davi", 0, AT);
+    assert.equal(store.pointsByKey(keyOf(garbage("2026-11-01"))).at, new Date(NOW).toISOString());
   });
   it("a semana só fecha depois de contar o que foi feito nela: o recado por 10 minutos, e o que o espelho ainda não viu feito", async () => {
-    const { home, store } = casa([]);
-    let esperando = [{ em: EM }];
-    home.recados = { esperando: () => esperando };
-    await home.rollover();
+    const { home: house, store } = home([]);
+    let isWaiting = [{ em: AT }];
+    house.recados = { esperando: () => isWaiting };
+    await house.rollover();
     assert.equal(store.data.score.history.length, 0, "há um recado de ontem");
-    esperando = [{ em: NOW }];
-    home.mirror = { chegando: (fim) => fim === "2026-11-02" };
-    await home.rollover();
+    isWaiting = [{ em: NOW }];
+    house.mirror = { chegando: (end) => end === "2026-11-02" };
+    await house.rollover();
     assert.equal(store.data.score.history.length, 0, "há uma rotina de ontem a caminho");
-    home.mirror = {};
-    esperando = [{ em: EM }];
+    house.mirror = {};
+    isWaiting = [{ em: AT }];
     mock.timers.setTime(NOW + 11 * 60000);
-    await home.rollover();
+    await house.rollover();
     assert.equal(store.data.score.history.length, 1, "um recado que não dá para fazer não segura a semana");
   });
   it("no Restaurar, a semana do arquivo fecha na hora", async () => {
-    const { home, store } = casa([]);
-    home.recados = { esperando: () => [{ em: EM }] };
-    await home.rollover(true);
+    const { home: house, store } = home([]);
+    house.recados = { esperando: () => [{ em: AT }] };
+    await house.rollover(true);
     assert.equal(store.data.score.history.length, 1);
   });
 });
 
 describe("Home: Feito em parte (1.91.0)", () => {
-  const PANO = "#rotina\nPontos: 20\nVolta: 5 dias depois de feita\nFeito em: 28/10/2026";
-  const pano = (day = "2026-11-02") => ({ uid: "pano", summary: "Passar pano", start: day, end: day.replace(/\d+$/, (d) => String(+d + 1).padStart(2, "0")), description: PANO });
+  const CLOTH = "#rotina\nPontos: 20\nVolta: 5 dias depois de feita\nFeito em: 28/10/2026";
+  const cloth = (day = "2026-11-02") => ({ uid: "pano", summary: "Passar pano", start: day, end: day.replace(/\d+$/, (d) => String(+d + 1).padStart(2, "0")), description: CLOTH });
   const ixOf = (home) => (home.rebuild(), home.index.routines);
   it("one that comes back N days after done: 50% gives half the points and the rest goes to tomorrow, its history and its 5 days untouched", async () => {
-    const raw = pano();
+    const raw = cloth();
     const { home, store, ha } = setup({ events: { [CAL]: [raw] } });
     const key = keyOf(raw);
     const out = await home.part(key, 0.5, "x", "Davi");
@@ -664,7 +664,7 @@ describe("Home: Feito em parte (1.91.0)", () => {
     assert.equal(store.pointsByKey(c.part.entry).points, 10, "the part keeps its points");
   });
   it("1.96.0: Concluir com 50%: done now with half the points, it comes back 5 days later, nothing left for tomorrow", async () => {
-    const raw = pano();
+    const raw = cloth();
     const { home, store, ha } = setup({ events: { [CAL]: [raw] } });
     const key = keyOf(raw);
     await home.check(key, true, "x", "rotina", "Davi", 0.5);
@@ -676,7 +676,7 @@ describe("Home: Feito em parte (1.91.0)", () => {
     assert.equal(store.data.checks[key].frac, 0.5);
     assert.deepEqual(store.data.parts, {}, "nothing for tomorrow");
     // a fraction that is not 25, 50 or 75%: all of it, as always
-    const b = setup({ events: { [CAL]: [pano()] } });
+    const b = setup({ events: { [CAL]: [cloth()] } });
     await b.home.check(key, true, "x", "rotina", "Davi", 0.3);
     assert.equal(b.store.pointsByKey(key).points, 20);
     assert.equal("frac" in b.store.data.checks[key], false);
@@ -693,7 +693,7 @@ describe("Home: Feito em parte (1.91.0)", () => {
     assert.equal(home.index.routines.find((x) => x.summary === "Lavar a louça").done.frac, 0.25);
   });
   it("revisão: two parts at the same time (one that moves waits for the calendar): both are kept, one after the other", async () => {
-    const raw = pano();
+    const raw = cloth();
     const { home, store } = setup({ events: { [CAL]: [raw] } });
     const key = keyOf(raw);
     const [a, b] = await Promise.all([home.part(key, 0.25, "x", "Davi"), home.part(key, 0.5, "x", "Aurora")]);
@@ -704,7 +704,7 @@ describe("Home: Feito em parte (1.91.0)", () => {
     await assert.doesNotReject(() => home.part(key, 0.25, "x", "Davi"), "the queue goes on after a refusal");
   });
   it("Desfazer of a part: back to today, its points go, nothing left in part", async () => {
-    const raw = pano();
+    const raw = cloth();
     const { home, store, ha } = setup({ events: { [CAL]: [raw] } });
     const key = keyOf(raw);
     await home.part(key, 0.25, "x", "Aurora");
@@ -720,7 +720,7 @@ describe("Home: Feito em parte (1.91.0)", () => {
     assert.equal(key in store.data.checks, false);
   });
   it("parts add up (25% then 50%); what is left or less is the rest, all done", async () => {
-    const raw = pano();
+    const raw = cloth();
     const { home, store } = setup({ events: { [CAL]: [raw] } });
     await home.part(keyOf(raw), 0.25, "x", "Davi");
     mock.timers.setTime(at(2026, 11, 3, 9).getTime());
@@ -738,7 +738,7 @@ describe("Home: Feito em parte (1.91.0)", () => {
     assert.deepEqual(store.data.parts, {});
   });
   it("Pular after a part: it ends there (the part keeps its points); Desfazer brings the part back", async () => {
-    const raw = pano();
+    const raw = cloth();
     const { home, store } = setup({ events: { [CAL]: [raw] } });
     await home.part(keyOf(raw), 0.5, "x", "Davi");
     mock.timers.setTime(at(2026, 11, 3, 9).getTime());
@@ -752,7 +752,7 @@ describe("Home: Feito em parte (1.91.0)", () => {
     assert.equal(store.data.parts[`${CAL}|name:Passar pano`].done, 0.5);
   });
   it("one of fixed days: done in part today, and tomorrow the rest shows (ficou de ontem), for a week", async () => {
-    const raw = lixo();
+    const raw = garbage();
     const { home, store } = setup({ events: { [CAL]: [{ ...raw, description: "#rotina\nPontos: 20" }] } });
     const key = keyOf(raw);
     assert.deepEqual(await home.part(key, 0.75, "x", "Aurora"), { done: 0.75, points: 15 });
@@ -783,7 +783,7 @@ describe("Home: Feito em parte (1.91.0)", () => {
     assert.equal(key in store.data.checks, false);
   });
   it("someone off the placar: the part, no points; a routine already done or not a routine: refused", async () => {
-    const raw = lixo();
+    const raw = garbage();
     const { home, store } = setup({ events: { [CAL]: [{ ...raw, description: "#rotina\nPontos: 20" }, dose(9, 0)] } });
     assert.deepEqual(await home.part(keyOf(raw), 0.5, "x", "Visita"), { done: 0.5, points: 0 });
     assert.equal(store.data.score.entries.length, 0);
@@ -794,7 +794,7 @@ describe("Home: Feito em parte (1.91.0)", () => {
     await assert.rejects(() => home.part(keyOf(raw), 0.25, "x", "Davi"), /já está feita/);
   });
   it("a calendar that can't change events: refused, nothing changes here", async () => {
-    const raw = pano();
+    const raw = cloth();
     const { home, store } = setup({ events: { [CAL]: [raw] }, features: 0 });
     await assert.rejects(() => home.part(keyOf(raw), 0.5, "x", "Davi"), /não deixa mudar/);
     assert.deepEqual(store.data.parts, {});
@@ -803,8 +803,8 @@ describe("Home: Feito em parte (1.91.0)", () => {
 });
 
 describe("Home: a routine the calendar left on the day it was done (1.86.0)", () => {
-  const LIXO = (h) => `#rotina\nPontos: 5\nVolta: 1 dia depois de feita\nFeito em: ${h}`;
-  const stuck = (extra = {}) => ({ uid: "lixo2", summary: "Esvaziar lixos", start: "2026-11-02", end: "2026-11-03", description: LIXO("02/11/2026, 25/10/2026"), ...extra });
+  const GARBAGE = (h) => `#rotina\nPontos: 5\nVolta: 1 dia depois de feita\nFeito em: ${h}`;
+  const stuck = (extra = {}) => ({ uid: "lixo2", summary: "Esvaziar lixos", start: "2026-11-02", end: "2026-11-03", description: GARBAGE("02/11/2026, 25/10/2026"), ...extra });
   const doneHere = { "calendar.casa|lixo1|2026-10-26": { by: "Aurora", kind: "rotina", at: new Date(NOW - 3600000).toISOString(), moved: { cal: CAL, uid: "lixo1", start: "2026-10-26", end: "2026-10-27", day: "2026-11-02", summary: "Esvaziar lixos", recreated: true } } };
   const heal = (s) => s.home.healAfter([...s.home.occurrences()]);
   it("alone: it goes to its next date (recreated on a Google-like calendar), once", async () => {
@@ -842,7 +842,7 @@ describe("Home: a routine the calendar left on the day it was done (1.86.0)", ()
     c.store.data.checks = { ...doneHere };
     await heal(c);
     assert.equal(c.ha.sent.length, 0, "read-only");
-    const d = setup({ events: { [CAL]: [stuck({ start: "2026-10-31", end: "2026-11-01", description: LIXO("31/10/2026") })] }, features: 3 });
+    const d = setup({ events: { [CAL]: [stuck({ start: "2026-10-31", end: "2026-11-01", description: GARBAGE("31/10/2026") })] }, features: 3 });
     d.store.data.checks = { ...doneHere };
     await heal(d);
     assert.equal(d.ha.sent.length, 0, "done here on another day: not this one");
@@ -860,7 +860,7 @@ describe("Home: a routine the calendar left on the day it was done (1.86.0)", ()
 
 describe("Home: Pular", () => {
   it("a calendar routine: skipped, no points, nothing else", async () => {
-    const raw = lixo();
+    const raw = garbage();
     const { home, store, ha } = setup({ events: { [CAL]: [raw] } });
     home.check(keyOf(raw), true, "x", "rotina", "Aurora");
     const out = await home.skip(keyOf(raw), "Davi");
@@ -882,7 +882,7 @@ describe("Home: Pular", () => {
     assert.equal(clear && clear.service_data.message, "clear_notification");
   });
   it("one that comes back after done goes to due + N (never before today); history untouched; Desfazer keeps the description", async () => {
-    const raw = cama({ start: "2026-10-31", end: "2026-11-01" });
+    const raw = bed({ start: "2026-10-31", end: "2026-11-01" });
     const { home, store, ha } = setup({ events: { [CAL]: [raw] } });
     const key = keyOf(raw);
     const out = await home.skip(key, "Davi");
@@ -902,7 +902,7 @@ describe("Home: Pular", () => {
     assert.equal(key in store.data.checks, false);
   });
   it("Pular on a calendar that can't change events (Google): recreated on the next date; a read-only one refuses", async () => {
-    const raw = cama({ start: "2026-10-31", end: "2026-11-01" });
+    const raw = bed({ start: "2026-10-31", end: "2026-11-01" });
     const g = setup({ events: { [CAL]: [raw] }, features: 3 });
     const out = await g.home.skip(keyOf(raw), "Davi");
     assert.deepEqual(out, { skipped: true, moved: true, next: "2026-11-02" });
@@ -928,7 +928,7 @@ describe("Home: Pular", () => {
 
 describe("Home: maintenance", () => {
   it("done: moves to today + interval, keeps the location, points by the day, undo possible", async () => {
-    const raw = filtro();
+    const raw = filterSel();
     const { home, store, ha } = setup({ events: { [CAL]: [raw] } });
     const out = await home.maintDone(CAL, "filtro", "App", "Davi");
     const day = new Date(NOW).toISOString().slice(0, 10);
@@ -948,7 +948,7 @@ describe("Home: maintenance", () => {
     await assert.rejects(home.maintUndo(CAL, "filtro"), { code: "not_found" });
   });
   it("Pular (1.80.0): the next one an interval after the day it was due, no points, history as it was, undo possible", async () => {
-    const raw = filtro();
+    const raw = filterSel();
     const { home, store, ha } = setup({ events: { [CAL]: [raw] } });
     const out = await home.maintSkip(CAL, "filtro", "App");
     assert.deepEqual(out, { skipped: true, moved: true, next: "2027-05-07", undo: true });
@@ -964,10 +964,10 @@ describe("Home: maintenance", () => {
     assert.equal((await again.home.skip(keyOf(raw), "Davi")).next, "2027-05-07");
   });
   it("Pular a late maintenance: the next one counts from today; a repeating one goes to its next occurrence", async () => {
-    const late = filtro({ start: "2026-04-01", end: "2026-04-02" });
+    const late = filterSel({ start: "2026-04-01", end: "2026-04-02" });
     const { home } = setup({ events: { [CAL]: [late] } });
     assert.equal((await home.maintSkip(CAL, "filtro", "App")).next, "2027-05-02", "April + 6 months has passed too: today + 6 months");
-    const rep = filtro({ rrule: "FREQ=MONTHLY", recurrence_id: "20261107" });
+    const rep = filterSel({ rrule: "FREQ=MONTHLY", recurrence_id: "20261107" });
     const r = setup({ events: { [CAL]: [rep] } });
     assert.deepEqual(await r.home.maintSkip(CAL, "filtro", "App"), { skipped: true, moved: false, key: keyOf(rep) });
     assert.equal(r.store.data.checks[keyOf(rep)].skipped, true);
@@ -977,7 +977,7 @@ describe("Home: maintenance", () => {
     assert.equal(viaKey.store.data.checks[keyOf(rep)].kind, "manutencao");
   });
   it("Amanhã (1.81.0): a routine that comes back N days after done goes to tomorrow, not done, undo possible", async () => {
-    const raw = cama({ location: "Quarto" });
+    const raw = bed({ location: "Quarto" });
     const { home, store, ha } = setup({ events: { [CAL]: [raw] } });
     const out = await home.toTomorrow(CAL, "cama");
     assert.deepEqual(out, { moved: true, next: "2026-11-03", undo: true });
@@ -993,16 +993,16 @@ describe("Home: maintenance", () => {
     assert.equal(sentOf(ha, "calendar/event/update")[1].event.dtstart, "2026-11-02", "Desfazer: back to today");
   });
   it("Amanhã: a late maintenance goes to tomorrow (not to its next one); a Google-like calendar recreates it", async () => {
-    const late = setup({ events: { [CAL]: [filtro({ start: "2026-10-20", end: "2026-10-21" })] } });
+    const late = setup({ events: { [CAL]: [filterSel({ start: "2026-10-20", end: "2026-10-21" })] } });
     const out = await late.home.toTomorrow(CAL, "filtro");
     assert.equal(out.next, "2026-11-03");
     assert.equal(parseKind(sentOf(late.ha, "calendar/event/update")[0].event.description).history[0], "2026-05-07", "history as it was");
-    const g = setup({ events: { [CAL]: [cama()] }, features: 3 });
+    const g = setup({ events: { [CAL]: [bed()] }, features: 3 });
     assert.equal((await g.home.toTomorrow(CAL, "cama")).undo, false);
     assert.deepEqual(g.ha.sent.map((m) => m.type), ["calendar/event/create", "calendar/event/delete"]);
   });
   it("Hoje (1.122.0): a late one comes to today, not done; one of today or after does not", async () => {
-    const late = setup({ events: { [CAL]: [filtro({ start: "2026-10-20", end: "2026-10-21" })] } });
+    const late = setup({ events: { [CAL]: [filterSel({ start: "2026-10-20", end: "2026-10-21" })] } });
     const out = await late.home.toTomorrow(CAL, "filtro", true);
     assert.deepEqual(out, { moved: true, next: "2026-11-02", undo: true });
     const [upd] = sentOf(late.ha, "calendar/event/update");
@@ -1012,17 +1012,17 @@ describe("Home: maintenance", () => {
     assert.equal(late.store.data.score.entries.length, 0, "no points");
     await late.home.maintUndo(CAL, "filtro");
     assert.equal(sentOf(late.ha, "calendar/event/update")[1].event.dtstart, "2026-10-20", "Desfazer: back to its day");
-    const s = setup({ events: { [CAL]: [cama()] } });
+    const s = setup({ events: { [CAL]: [bed()] } });
     await assert.rejects(s.home.toTomorrow(CAL, "cama", true), { code: "not_supported", message: "Já é para hoje" });
     assert.equal(sentOf(s.ha, "calendar/event/update").length, 0);
   });
   it("Fazer hoje (1.180.0): a future one comes to today; in one the calendar repeats, only this time", async () => {
-    const fut = setup({ events: { [CAL]: [cama({ start: "2026-11-05", end: "2026-11-06" })] } });
+    const fut = setup({ events: { [CAL]: [bed({ start: "2026-11-05", end: "2026-11-06" })] } });
     assert.deepEqual(await fut.home.toTomorrow(CAL, "cama", true), { moved: true, next: "2026-11-02", undo: true });
     assert.equal(sentOf(fut.ha, "calendar/event/update")[0].event.dtstart, "2026-11-02");
     assert.deepEqual(fut.store.data.checks, {}, "not done");
     // this time of a series: the update of the occurrence (recurrence_id), without the rrule; no Desfazer
-    const occ = cama({ uid: "vaso", start: "2026-11-03", end: "2026-11-04", rrule: "FREQ=DAILY;INTERVAL=3", recurrence_id: "20261103", description: "#rotina\nPontos: 5" });
+    const occ = bed({ uid: "vaso", start: "2026-11-03", end: "2026-11-04", rrule: "FREQ=DAILY;INTERVAL=3", recurrence_id: "20261103", description: "#rotina\nPontos: 5" });
     const other = { ...occ, start: "2026-11-06", end: "2026-11-07", recurrence_id: "20261106" };
     const r = setup({ events: { [CAL]: [other, occ] } });
     assert.deepEqual(await r.home.toTomorrow(CAL, "vaso", true, "20261103"), { moved: true, next: "2026-11-02", undo: false });
@@ -1035,8 +1035,8 @@ describe("Home: maintenance", () => {
     // the series without the rid, a time not found, a read-only calendar
     await assert.rejects(r.home.toTomorrow(CAL, "vaso", true), { code: "not_supported", message: "Esse se repete na agenda: use Pular" });
     // Amanhã with the rid moves this time too, the series stays
-    const hojeOcc = { ...occ, start: "2026-11-02", end: "2026-11-03", recurrence_id: "20261102" };
-    const a = setup({ events: { [CAL]: [other, hojeOcc] } });
+    const todayOcc = { ...occ, start: "2026-11-02", end: "2026-11-03", recurrence_id: "20261102" };
+    const a = setup({ events: { [CAL]: [other, todayOcc] } });
     assert.deepEqual(await a.home.toTomorrow(CAL, "vaso", false, "20261102"), { moved: true, next: "2026-11-03", undo: false });
     assert.deepEqual(sentOf(a.ha, "calendar/event/update").map((m) => [m.uid, m.recurrence_id, m.event.dtstart, m.event.rrule]), [["vaso", "20261102", "2026-11-03", undefined]]);
     await assert.rejects(r.home.toTomorrow(CAL, "vaso", true, "20991231"), { code: "not_found" });
@@ -1045,40 +1045,40 @@ describe("Home: maintenance", () => {
     await assert.rejects(ro.home.toTomorrow(CAL, "vaso", true, "20261103"), { code: "not_supported", message: "Esse calendário não deixa mudar eventos" });
   });
   it("Amanhã: errors (not found, not a routine nor a maintenance, repeated by the calendar, read-only calendar)", async () => {
-    const rep = cama({ uid: "lixo", rrule: "FREQ=DAILY", description: "#rotina\nPontos: 5" });
+    const rep = bed({ uid: "lixo", rrule: "FREQ=DAILY", description: "#rotina\nPontos: 5" });
     const med = { uid: "rem", summary: "Lecitina", start: "2026-11-02T08:00:00-03:00", end: "2026-11-02T08:15:00-03:00", description: "#remédio\nDose: 1 comprimido" };
-    const s = setup({ events: { [CAL]: [cama(), rep, med] } });
+    const s = setup({ events: { [CAL]: [bed(), rep, med] } });
     await assert.rejects(s.home.toTomorrow(CAL, "nada"), { code: "not_found" });
     await assert.rejects(s.home.toTomorrow(CAL, "rem"), { code: "invalid_format" });
     await assert.rejects(s.home.toTomorrow(CAL, "lixo"), { code: "not_supported", message: "Esse se repete na agenda: use Pular" });
-    const ro = setup({ events: { [CAL]: [cama()] }, features: 1 });
+    const ro = setup({ events: { [CAL]: [bed()] }, features: 1 });
     await assert.rejects(ro.home.toTomorrow(CAL, "cama"), { code: "not_supported" });
     assert.equal(sentOf(s.ha, "calendar/event/update").length, 0);
   });
   it("Pular a maintenance: errors, and a Google-like calendar recreates it (no undo)", async () => {
-    const ro = setup({ events: { [CAL]: [cama(), filtro()] }, features: 1 });
+    const ro = setup({ events: { [CAL]: [bed(), filterSel()] }, features: 1 });
     await assert.rejects(ro.home.maintSkip(CAL, "nada", "x"), { code: "not_found" });
     await assert.rejects(ro.home.maintSkip(CAL, "cama", "x"), { code: "invalid_format" });
     await assert.rejects(ro.home.maintSkip(CAL, "filtro", "x"), { code: "not_supported" });
-    const g = setup({ events: { [CAL]: [filtro()] }, features: 3 });
+    const g = setup({ events: { [CAL]: [filterSel()] }, features: 3 });
     const out = await g.home.maintSkip(CAL, "filtro", "App");
     assert.equal(out.undo, false);
     assert.deepEqual(g.ha.sent.map((m) => m.type), ["calendar/event/create", "calendar/event/delete"]);
   });
   it("undo is only possible for 30 minutes", async () => {
-    const { home } = setup({ events: { [CAL]: [filtro()] } });
+    const { home } = setup({ events: { [CAL]: [filterSel()] } });
     await home.maintDone(CAL, "filtro", "App", "Davi");
     mock.timers.tick(30 * 60000 + 1);
     await assert.rejects(home.maintUndo(CAL, "filtro"), { code: "not_found" });
   });
   it("without a participant: moved, no points", async () => {
-    const { home, store } = setup({ events: { [CAL]: [filtro()] } });
+    const { home, store } = setup({ events: { [CAL]: [filterSel()] } });
     const out = await home.maintDone(CAL, "filtro", "App", "Visita");
     assert.equal(out.key, null);
     assert.equal(store.data.score.entries.length, 0);
   });
   it("a repeating maintenance is marked done (not moved)", async () => {
-    const raw = filtro({ rrule: "FREQ=MONTHLY", recurrence_id: "20261107" });
+    const raw = filterSel({ rrule: "FREQ=MONTHLY", recurrence_id: "20261107" });
     const { home, store, ha } = setup({ events: { [CAL]: [raw] } });
     const out = await home.maintDone(CAL, "filtro", "App", "Davi");
     assert.deepEqual(out, { moved: false, key: keyOf(raw) });
@@ -1087,13 +1087,13 @@ describe("Home: maintenance", () => {
     assert.equal(sentOf(ha, "calendar/event/update").length, 0);
   });
   it("errors: not found, not a maintenance, read-only calendar", async () => {
-    const { home } = setup({ events: { [CAL]: [cama(), filtro()] }, features: 1 });
+    const { home } = setup({ events: { [CAL]: [bed(), filterSel()] }, features: 1 });
     await assert.rejects(home.maintDone(CAL, "nada", "x"), { code: "not_found" });
     await assert.rejects(home.maintDone(CAL, "cama", "x"), { code: "invalid_format" });
     await assert.rejects(home.maintDone(CAL, "filtro", "x"), { code: "not_supported" });
   });
   it("Google-like calendar: recreated, no undo", async () => {
-    const { home, ha } = setup({ events: { [CAL]: [filtro()] }, features: 3 });
+    const { home, ha } = setup({ events: { [CAL]: [filterSel()] }, features: 3 });
     const out = await home.maintDone(CAL, "filtro", "App", "Davi");
     assert.equal(out.undo, false);
     assert.deepEqual(
@@ -1103,36 +1103,36 @@ describe("Home: maintenance", () => {
   });
   // 1.221.0 (o Relatório e os gráficos não contavam a manutenção feita: o evento já tinha ido para a próxima data)
   it("1.221.0: done leaves a mark with the day it was due; Desfazer takes it away, by the button and by the key", async () => {
-    const raw = filtro();
+    const raw = filterSel();
     const day = "2026-11-02";
     const key = `maint|${CAL}|filtro|${day}`;
     const s = setup({ events: { [CAL]: [raw] } });
     await s.home.maintDone(CAL, "filtro", "App", "Davi");
-    const { at: quando, ...marca } = s.store.data.checks[key];
-    assert.equal(quando, new Date(NOW).toISOString());
-    assert.deepEqual(marca, { by: "Davi", kind: "manutencao", moved: { cal: CAL, uid: "filtro", start: "2026-11-07", end: "2026-11-08", day, summary: "Trocar o filtro" } });
+    const { at: when, ...brand } = s.store.data.checks[key];
+    assert.equal(when, new Date(NOW).toISOString());
+    assert.deepEqual(brand, { by: "Davi", kind: "manutencao", moved: { cal: CAL, uid: "filtro", start: "2026-11-07", end: "2026-11-08", day, summary: "Trocar o filtro" } });
     await s.home.maintUndo(CAL, "filtro");
     assert.deepEqual(s.store.data.checks, {});
     // pela chave (o CorrerIA, meia hora depois): o evento volta para o dia dele, sem o «Feito em» de hoje
-    const outra = setup({ events: { [CAL]: [raw] } });
-    await outra.home.maintDone(CAL, "filtro", "App", "Davi");
-    const foi = sentOf(outra.ha, "calendar/event/update")[0].event;
-    outra.home.tracked.get(CAL).events = [{ ...raw, start: foi.dtstart, end: foi.dtend, description: foi.description }];
-    await outra.home.check(key, false, "App", "manutencao");
-    const volta = sentOf(outra.ha, "calendar/event/update")[1].event;
-    assert.deepEqual([volta.dtstart, volta.dtend, parseKind(volta.description).history], ["2026-11-07", "2026-11-08", ["2026-05-07"]]);
-    assert.deepEqual([outra.store.data.checks, outra.store.pointsByKey(key)], [{}, null]);
+    const another = setup({ events: { [CAL]: [raw] } });
+    await another.home.maintDone(CAL, "filtro", "App", "Davi");
+    const wasDone = sentOf(another.ha, "calendar/event/update")[0].event;
+    another.home.tracked.get(CAL).events = [{ ...raw, start: wasDone.dtstart, end: wasDone.dtend, description: wasDone.description }];
+    await another.home.check(key, false, "App", "manutencao");
+    const back = sentOf(another.ha, "calendar/event/update")[1].event;
+    assert.deepEqual([back.dtstart, back.dtend, parseKind(back.description).history], ["2026-11-07", "2026-11-08", ["2026-05-07"]]);
+    assert.deepEqual([another.store.data.checks, another.store.pointsByKey(key)], [{}, null]);
     // sem participante: o nome de quem fez, sem pontos; no Google, que recria o evento, ele é achado pelo nome
     const g = setup({ events: { [CAL]: [raw] }, features: 3 });
     await g.home.maintDone(CAL, "filtro", "App", "Visita");
     assert.deepEqual([g.store.data.checks[key].by, g.store.data.checks[key].moved.recreated], ["Visita", true]);
-    const nova = { ...raw, uid: "novo", start: "2027-05-02", end: "2027-05-03" };
-    const cama = { uid: "c", summary: "Trocar o filtro", start: "2026-11-04", end: "2026-11-05", description: "#rotina\nVolta: 2 dias depois de feita" };
-    g.home.tracked.get(CAL).events = [cama, nova];
-    assert.equal(g.home.movedRaw(g.store.data.checks[key].moved, "manutencao"), nova, "the maintenance, not the routine of the same name");
+    const newOne = { ...raw, uid: "novo", start: "2027-05-02", end: "2027-05-03" };
+    const bed = { uid: "c", summary: "Trocar o filtro", start: "2026-11-04", end: "2026-11-05", description: "#rotina\nVolta: 2 dias depois de feita" };
+    g.home.tracked.get(CAL).events = [bed, newOne];
+    assert.equal(g.home.movedRaw(g.store.data.checks[key].moved, "manutencao"), newOne, "the maintenance, not the routine of the same name");
   });
   it("1.221.0: who did it, answered later, goes to the mark too; the routines' ghosts and repairs do not see it", async () => {
-    const raw = filtro();
+    const raw = filterSel();
     const key = `maint|${CAL}|filtro|2026-11-02`;
     const { home, store, ha } = setup({ events: { [CAL]: [raw] } });
     await home.maintDone(CAL, "filtro", "ResolvIA");
@@ -1148,33 +1148,33 @@ describe("Home: maintenance", () => {
     home.check(key, true, "App", "manutencao", "Aurora");
     assert.deepEqual([store.pointsByKey(key).who, store.pointsByKey(key).kind], ["Aurora", "manutencao"]);
     // o conserto da rotina que ficou no lugar (healAfter) não mexe na manutenção
-    const antes = ha.sent.length;
+    const before = ha.sent.length;
     home.lastMove = 0;
-    const presa = { ...raw, start: "2026-11-02", end: "2026-11-03", description: "#rotina\nVolta: 2 dias depois de feita\nFeito em: 02/11/2026" };
-    await home.healAfter([{ cal: CAL, raw: presa, k: parseKind(presa.description), key: "x" }]);
-    assert.equal(ha.sent.length, antes);
+    const stuck = { ...raw, start: "2026-11-02", end: "2026-11-03", description: "#rotina\nVolta: 2 dias depois de feita\nFeito em: 02/11/2026" };
+    await home.healAfter([{ cal: CAL, raw: stuck, k: parseKind(stuck.description), key: "x" }]);
+    assert.equal(ha.sent.length, before);
   });
   // 1.221.0 com a 1.220.1: num calendário que não muda eventos (o do Google), a manutenção recriada é achada pelo cômodo e
   // pelo dia dela, e não só pelo nome
   it("1.221.0: two maintenances of the same name in two rooms: Desfazer brings back only the one done", async () => {
-    const cozinha = filtro();
-    const sala = { ...cozinha, uid: "sala", description: cozinha.description.replace("Cozinha", "Sala") };
+    const kitchen = filterSel();
+    const livingRoom = { ...kitchen, uid: "sala", description: kitchen.description.replace("Cozinha", "Sala") };
     const key = `maint|${CAL}|filtro|2026-11-02`;
-    const { home, store, ha } = setup({ events: { [CAL]: [sala, cozinha] }, features: 3 });
+    const { home, store, ha } = setup({ events: { [CAL]: [livingRoom, kitchen] }, features: 3 });
     await home.maintDone(CAL, "filtro", "App", "Davi");
-    const foi = sentOf(ha, "calendar/event/create")[0].event;
-    assert.deepEqual([store.data.checks[key].moved.next, store.data.checks[key].moved.who], [foi.dtstart, "Davi"]);
-    home.tracked.get(CAL).events = [sala, { uid: "nova", summary: foi.summary, start: foi.dtstart, end: foi.dtend, description: foi.description }];
+    const wasDone = sentOf(ha, "calendar/event/create")[0].event;
+    assert.deepEqual([store.data.checks[key].moved.next, store.data.checks[key].moved.who], [wasDone.dtstart, "Davi"]);
+    home.tracked.get(CAL).events = [livingRoom, { uid: "nova", summary: wasDone.summary, start: wasDone.dtstart, end: wasDone.dtend, description: wasDone.description }];
     await home.check(key, false, "App", "manutencao");
     assert.deepEqual(sentOf(ha, "calendar/event/delete").map((m) => m.uid), ["filtro", "nova"], "the one of the other room stays");
     assert.deepEqual([sentOf(ha, "calendar/event/create")[1].event.dtstart, store.data.checks], ["2026-11-07", {}]);
   });
   it("1.221.0: a routine with the name of a maintenance done today is still to do", async () => {
-    const rotina = { uid: "r", summary: "Trocar o filtro", start: "2026-11-02", end: "2026-11-03", description: "#rotina\nQuem faz: Davi\nPontos: 10\nVolta: 2 dias depois de feita" };
-    const { home, store, ha } = setup({ events: { [CAL]: [filtro(), rotina] }, features: 3 });
+    const routine = { uid: "r", summary: "Trocar o filtro", start: "2026-11-02", end: "2026-11-03", description: "#rotina\nQuem faz: Davi\nPontos: 10\nVolta: 2 dias depois de feita" };
+    const { home, store, ha } = setup({ events: { [CAL]: [filterSel(), routine] }, features: 3 });
     await home.maintDone(CAL, "filtro", "App", "Davi");
-    const foi = sentOf(ha, "calendar/event/create")[0].event;
-    home.tracked.get(CAL).events = [rotina, { uid: "nova", summary: foi.summary, start: foi.dtstart, end: foi.dtend, description: foi.description }];
+    const wasDone = sentOf(ha, "calendar/event/create")[0].event;
+    home.tracked.get(CAL).events = [routine, { uid: "nova", summary: wasDone.summary, start: wasDone.dtstart, end: wasDone.dtend, description: wasDone.description }];
     home.rebuild();
     assert.deepEqual(home.index.routines.map((r) => [r.summary, r.done]), [["Trocar o filtro", null]]);
     const r = await home.check(`${CAL}|r|2026-11-02`, true, "App", "rotina", "Aurora");
@@ -1206,7 +1206,7 @@ describe("Home: index and phone alerts of doses", () => {
   ];
   const house = { persons, targets: ["mobile_app_celular_da_aurora", "mobile_app_celular_do_davi"] };
   it("rebuild builds the Agora index (doses, routines, maintenance, score) and tells the screens only on a change", () => {
-    const { home, changes } = setup({ events: { [CAL]: [dose(9, 0), dose(20, 0), lixo(), filtro()] }, ...house, app: { score: SCORE } });
+    const { home, changes } = setup({ events: { [CAL]: [dose(9, 0), dose(20, 0), garbage(), filterSel()] }, ...house, app: { score: SCORE } });
     home.rebuild();
     assert.equal(changes.length, 1);
     const ix = changes[0];
@@ -1313,25 +1313,25 @@ describe("Home: index and phone alerts of doses", () => {
     assert.equal(notifications(ha).length, 1);
   });
   it("1.235.0, CR-N01: Tocar no silencioso: o primeiro aviso vem como sempre; o do Adiar e o do atraso tocam como despertador", async () => {
-    const alta = (h, m) => ({ ...dose(h, m), description: `${dose(h, m).description}\nTocar no silencioso: sim` });
-    const toca = (x) => [x.service, x.service_data.data.channel, x.service_data.data.push["interruption-level"], (x.service_data.data.push.sound || {}).critical || 0];
-    const { home, ha } = setup({ events: { [CAL]: [alta(14, 0)] }, ...house, app: { score: SCORE, alerts: { late: 30, caregivers: ["Davi"] } } });
+    const high = (h, m) => ({ ...dose(h, m), description: `${dose(h, m).description}\nTocar no silencioso: sim` });
+    const plays = (x) => [x.service, x.service_data.data.channel, x.service_data.data.push["interruption-level"], (x.service_data.data.push.sound || {}).critical || 0];
+    const { home, ha } = setup({ events: { [CAL]: [high(14, 0)] }, ...house, app: { score: SCORE, alerts: { late: 30, caregivers: ["Davi"] } } });
     home.rebuild();
     await home.sendAlerts();
-    assert.deepEqual(notifications(ha).map(toca), [["mobile_app_celular_da_aurora", "Remédios", "time-sensitive", 0]]);
+    assert.deepEqual(notifications(ha).map(plays), [["mobile_app_celular_da_aurora", "Remédios", "time-sensitive", 0]]);
     home.onAction({ action: notifications(ha)[0].service_data.data.actions[1].action });
     mock.timers.tick(15 * 60000);
     home.rebuild();
     await home.sendAlerts();
-    assert.deepEqual(notifications(ha).slice(1).map(toca), [["mobile_app_celular_da_aurora", "alarm_stream", "critical", 1]], "o do Adiar");
+    assert.deepEqual(notifications(ha).slice(1).map(plays), [["mobile_app_celular_da_aurora", "alarm_stream", "critical", 1]], "o do Adiar");
     mock.timers.tick(15 * 60000);
     home.rebuild();
     await home.sendAlerts();
-    assert.deepEqual(notifications(ha).slice(2).map(toca), [["mobile_app_celular_da_aurora", "alarm_stream", "critical", 1], ["mobile_app_celular_do_davi", "alarm_stream", "critical", 1]], "o do atraso, também de quem cuida");
+    assert.deepEqual(notifications(ha).slice(2).map(plays), [["mobile_app_celular_da_aurora", "alarm_stream", "critical", 1], ["mobile_app_celular_do_davi", "alarm_stream", "critical", 1]], "o do atraso, também de quem cuida");
   });
   it("1.235.0, CR-N01: sem o Se não tomar, só o que toca no silencioso avisa de novo, meia hora depois", async () => {
-    const alta = { ...dose(14, 0), description: `${dose(14, 0).description}\nTocar no silencioso: sim` };
-    const { home, ha } = setup({ events: { [CAL]: [alta, { ...dose(14, 0), uid: "outro", summary: "Ferro" }] }, ...house, app: { score: SCORE, alerts: { late: 0, caregivers: [] } } });
+    const high = { ...dose(14, 0), description: `${dose(14, 0).description}\nTocar no silencioso: sim` };
+    const { home, ha } = setup({ events: { [CAL]: [high, { ...dose(14, 0), uid: "outro", summary: "Ferro" }] }, ...house, app: { score: SCORE, alerts: { late: 0, caregivers: [] } } });
     home.rebuild();
     await home.sendAlerts();
     assert.equal(notifications(ha).length, 2);
@@ -1343,21 +1343,21 @@ describe("Home: index and phone alerts of doses", () => {
   it("1.219.0: o segundo aviso e o Adiar de uma dose perto da meia-noite chegam no dia seguinte", async () => {
     const raw = dose(23, 30);
     const { home, ha, store } = setup({ events: { [CAL]: [raw] }, ...house, app: { alerts: { late: 60, caregivers: ["Davi"] } } });
-    const passa = async (min) => {
+    const passes = async (min) => {
       mock.timers.tick(min * 60000);
       home.rebuild();
       await home.sendAlerts();
     };
-    await passa(570); // 23:30
+    await passes(570); // 23:30
     assert.equal(notifications(ha).length, 1);
-    await passa(59);
+    await passes(59);
     assert.equal(notifications(ha).length, 1, "00:29: faltava um minuto");
-    await passa(1);
+    await passes(1);
     const n = notifications(ha).slice(1);
     assert.deepEqual(n.map((x) => x.service), ["mobile_app_celular_da_aurora", "mobile_app_celular_do_davi"]);
     assert.equal(n[0].service_data.message, "Aurora ainda não tomou o das 23:30 (1 h). Dose: 1 comprimido.");
     home.onAction({ action: `CRONOLOGIA_ADIAR_${hashOf(keyOf(raw))}` });
-    await passa(15);
+    await passes(15);
     assert.equal(notifications(ha).length, 4, "o Adiar");
     store.setCheck(keyOf(raw), { by: "Aurora" });
     home.rebuild();
@@ -1366,15 +1366,15 @@ describe("Home: index and phone alerts of doses", () => {
   it("1.219.0: o Outro do Avisar de novo: 2 h 30 min depois, com o tempo por extenso; antes disso, só o da hora", async () => {
     const raw = dose(14, 0);
     const { home, ha } = setup({ events: { [CAL]: [raw] }, ...house, app: { alerts: { late: 150 } } });
-    const passa = async (min) => {
+    const passes = async (min) => {
       mock.timers.tick(min * 60000);
       home.rebuild();
       await home.sendAlerts();
     };
-    await passa(0);
-    await passa(149);
+    await passes(0);
+    await passes(149);
     assert.equal(notifications(ha).length, 1);
-    await passa(1);
+    await passes(1);
     assert.equal(notifications(ha)[1].service_data.message, "Aurora ainda não tomou o das 14:00 (2 h 30 min). Dose: 1 comprimido.");
   });
   it("the phone buttons: Tomei marks the dose; Adiar sends it again 15 min later", async () => {
@@ -1401,7 +1401,7 @@ describe("Home: index and phone alerts of doses", () => {
     assert.equal(store.data.checks[key].kind, "remedio");
   });
   // O Outro do Avisar de novo (45, 90, 200 minutos); de 1 hora em diante, por extenso
-  for (const [late, dito] of [[15, "15 min"], [45, "45 min"], [60, "1 h"], [90, "1 h 30 min"], [200, "3 h 20 min"]]) {
+  for (const [late, spoken] of [[15, "15 min"], [45, "45 min"], [60, "1 h"], [90, "1 h 30 min"], [200, "3 h 20 min"]]) {
     it(`Avisar de novo ${late} min: the late alert after exactly ${late} minutes, to her and the caregivers`, async () => {
       const raw = dose(14, 0);
       const { home, ha } = setup({ events: { [CAL]: [raw] }, ...house, app: { alerts: { late, caregivers: ["Davi"] } } });
@@ -1419,7 +1419,7 @@ describe("Home: index and phone alerts of doses", () => {
         n.map((x) => x.service),
         ["mobile_app_celular_da_aurora", "mobile_app_celular_do_davi"],
       );
-      assert.match(n[0].service_data.message, new RegExp(`\\(${dito}\\)`));
+      assert.match(n[0].service_data.message, new RegExp(`\\(${spoken}\\)`));
     });
   }
   it("a dose more than 3 hours past its late alert time gets no alert (an old one, e.g. after a restart)", async () => {
@@ -1560,37 +1560,37 @@ describe("Home: points from the ResolvIA and automations", () => {
   });
   it("1.232.4: os pontos que esperaram este app abrir contam no dia em que foram feitos; com aquele período fechado, no de agora", () => {
     const { home, store } = setup({ app: { score: SCORE, resolvia_on: true } });
-    const de = (n) => `resolvia|todo.casa|t${n}|2026-11-0${n}`;
-    const quando = (key) => store.pointsByKey(key).at;
-    const ontem = at(2026, 11, 1, 20).getTime(); // domingo: a semana de antes
+    const src = (n) => `resolvia|todo.casa|t${n}|2026-11-0${n}`;
+    const when = (key) => store.pointsByKey(key).at;
+    const yesterday = at(2026, 11, 1, 20).getTime(); // domingo: a semana de antes
     store.setCurrentPeriod({ key: "2026-10-26", start: "2026-10-26", end: "2026-11-02" });
-    home.onPoints({ chave: de(1), quem: "Davi", pontos: 10 }, ontem);
-    assert.equal(quando(de(1)), new Date(ontem).toISOString(), "a semana dele não fechou: conta nela");
-    home.onPoints({ chave: de(2), quem: "Davi", pontos: 10 }, NOW - 60000);
-    assert.equal(quando(de(2)), new Date(NOW).toISOString(), "a segunda-feira é da semana nova");
+    home.onPoints({ chave: src(1), quem: "Davi", pontos: 10 }, yesterday);
+    assert.equal(when(src(1)), new Date(yesterday).toISOString(), "a semana dele não fechou: conta nela");
+    home.onPoints({ chave: src(2), quem: "Davi", pontos: 10 }, NOW - 60000);
+    assert.equal(when(src(2)), new Date(NOW).toISOString(), "a segunda-feira é da semana nova");
     store.setCurrentPeriod({ key: "2026-11-02", start: "2026-11-02", end: "2026-11-09" });
-    home.onPoints({ chave: de(3), quem: "Davi", pontos: 10 }, ontem);
-    assert.equal(quando(de(3)), new Date(NOW).toISOString());
+    home.onPoints({ chave: src(3), quem: "Davi", pontos: 10 }, yesterday);
+    assert.equal(when(src(3)), new Date(NOW).toISOString());
     // o mesmo recado de novo, e um repetido na mão: a mesma chave conta uma vez
-    home.onPoints({ chave: de(1), quem: "Aurora", pontos: 10 }, ontem);
+    home.onPoints({ chave: src(1), quem: "Aurora", pontos: 10 }, yesterday);
     assert.deepEqual(store.data.score.entries.map((e) => [e.who, e.points]), [["Davi", 10], ["Davi", 10], ["Davi", 10]]);
   });
   it("1.232.4: paraResolvia guarda o recado antes do evento, e o de uma tarefa levada espera o calendário dela", async () => {
     const { home, ha } = setup({ app: { score: SCORE, resolvia_on: true } });
     await home.paraResolvia("resolvia_comodo", { tarefa: "Regar" });
     assert.deepEqual(ha.sent.at(-1), { type: "fire_event", event_type: "resolvia_comodo", event_data: { tarefa: "Regar" } });
-    const passos = [];
-    home.recados = { guardar: (ev, d) => (passos.push(ev), { ...d, recado: "x" }) };
-    ha.fail = () => passos.push("evento");
+    const steps = [];
+    home.recados = { guardar: (ev, d) => (steps.push(ev), { ...d, recado: "x" }) };
+    ha.fail = () => steps.push("evento");
     await home.paraResolvia("resolvia_esquecer", { uids: [] });
-    assert.deepEqual([passos, ha.sent.at(-1).event_data], [["resolvia_esquecer", "evento"], { uids: [], recado: "x" }]);
-    const espelho = { chave: "espelho|todo.casa|t9" };
-    assert.equal(home.podeDoResolvia(espelho), true, "sem o Levar");
-    home.mirror = { find: (lista, uid) => (uid === "t9" ? ["src", { cal: CAL }] : [null, null]) };
+    assert.deepEqual([steps, ha.sent.at(-1).event_data], [["resolvia_esquecer", "evento"], { uids: [], recado: "x" }]);
+    const mirror = { chave: "espelho|todo.casa|t9" };
+    assert.equal(home.canFromResolvia(mirror), true, "sem o Levar");
+    home.mirror = { find: (itemList, uid) => (uid === "t9" ? ["src", { cal: CAL }] : [null, null]) };
     home.leu = (cal) => cal !== CAL;
-    assert.deepEqual([espelho, { chave: "espelho|todo.casa|t1" }, { chave: "resolvia|todo.casa|t9|2026-11-02" }, null].map((d) => home.podeDoResolvia(d)), [false, true, true, true]);
+    assert.deepEqual([mirror, { chave: "espelho|todo.casa|t1" }, { chave: "resolvia|todo.casa|t9|2026-11-02" }, null].map((d) => home.canFromResolvia(d)), [false, true, true, true]);
     home.leu = () => true;
-    assert.equal(home.podeDoResolvia(espelho), true);
+    assert.equal(home.canFromResolvia(mirror), true);
   });
   it("the Extrato says it came from the ResolvIA and who", () => {
     const { home, store } = setup({ app: { score: SCORE, resolvia_on: true } });
@@ -1610,36 +1610,36 @@ describe("Home: points from the ResolvIA and automations", () => {
   });
   it("1.232.4: concluída antes da meia-noite e reaberta depois, os pontos saem (aqui e no ResolvIA); feita de novo, vale uma vez", () => {
     const { home, store } = setup({ app: { score: SCORE, resolvia_on: true } });
-    const de = (dia) => `resolvia|todo.casa|t1|2026-11-0${dia}`;
-    const chaves = () => store.data.score.entries.map((e) => e.key);
-    const faz = [
+    const src = (day) => `resolvia|todo.casa|t1|2026-11-0${day}`;
+    const keys = () => store.data.score.entries.map((e) => e.key);
+    const does = [
       () => home.todoPoints("todo.casa", "t1", "Passar pano", 15, false, "Davi"),
-      () => home.onPoints({ acao: "desfazer", chave: de(3) }),
+      () => home.onPoints({ acao: "desfazer", chave: src(3) }),
     ];
-    for (const desfazer of faz) {
+    for (const undo of does) {
       mock.timers.setTime(at(2026, 11, 2, 23, 50).getTime());
       home.todoPoints("todo.casa", "t1", "Passar pano", 15, true, "*");
-      assert.deepEqual(chaves(), [de(2), `${de(2)}|+1`]);
+      assert.deepEqual(keys(), [src(2), `${src(2)}|+1`]);
       mock.timers.setTime(at(2026, 11, 3, 0, 10).getTime());
-      desfazer();
-      assert.deepEqual(chaves(), [], "o Todos sai inteiro");
+      undo();
+      assert.deepEqual(keys(), [], "o Todos sai inteiro");
       home.todoPoints("todo.casa", "t1", "Passar pano", 15, true, "Davi");
-      assert.deepEqual(chaves(), [de(3)]);
-      desfazer();
-      assert.deepEqual(chaves(), []);
+      assert.deepEqual(keys(), [src(3)]);
+      undo();
+      assert.deepEqual(keys(), []);
     }
     // o recado de um desfazer das 0h10, feito de manhã, quando este app abriu
     mock.timers.setTime(at(2026, 11, 2, 23, 50).getTime());
     home.todoPoints("todo.casa", "t1", "Passar pano", 15, true, "Davi");
     mock.timers.setTime(at(2026, 11, 3, 8, 0).getTime());
-    home.onPoints({ acao: "desfazer", chave: de(3) }, at(2026, 11, 3, 0, 10).getTime());
-    assert.deepEqual(chaves(), []);
+    home.onPoints({ acao: "desfazer", chave: src(3) }, at(2026, 11, 3, 0, 10).getTime());
+    assert.deepEqual(keys(), []);
     // a de ontem de manhã (que se repete) fica: a da madrugada é outra vez
     mock.timers.setTime(at(2026, 11, 2, 9, 0).getTime());
     home.todoPoints("todo.casa", "t1", "Passar pano", 15, true, "Davi");
     mock.timers.setTime(at(2026, 11, 3, 0, 10).getTime());
-    for (const desfazer of faz) desfazer();
-    assert.deepEqual(chaves(), [de(2)]);
+    for (const undo of does) undo();
+    assert.deepEqual(keys(), [src(2)]);
   });
   it("1.167.0: todoPoints with Todos gives the whole points to each person of the placar, and reopening takes them all", () => {
     const { home, store } = setup();
@@ -1653,7 +1653,7 @@ describe("Home: points from the ResolvIA and automations", () => {
     assert.equal(store.data.score.entries.filter((e) => e.key.startsWith(key)).length, 0);
   });
   it("cronologia_feito: a maintenance by its name is done", async () => {
-    const { home, ha } = setup({ events: { [CAL]: [filtro()] } });
+    const { home, ha } = setup({ events: { [CAL]: [filterSel()] } });
     await home.onFeito({ nome: "trocar o FILTRO", quem: "Davi" });
     assert.equal(sentOf(ha, "calendar/event/update")[0].uid, "filtro");
   });
@@ -1685,7 +1685,7 @@ describe("Home: points from the ResolvIA and automations", () => {
     assert.match(log.lines.at(-1)[1], /nada aberto hoje/);
   });
   it("cronologia_feito with an unknown or empty name only warns", () => {
-    const { home, store, log } = setup({ events: { [CAL]: [lixo()] } });
+    const { home, store, log } = setup({ events: { [CAL]: [garbage()] } });
     home.onFeito({ nome: "Nada disso" });
     home.onFeito({});
     assert.deepEqual(store.data.checks, {});
@@ -1693,7 +1693,7 @@ describe("Home: points from the ResolvIA and automations", () => {
   });
 
   it("cronologia_feito: by tarefa, remedio or item too; a maintenance or a check that fails only warns; a task without a title", async () => {
-    const { home, store, log } = setup({ app: { score: SCORE, resolvia_on: true }, events: { [CAL]: [filtro(), lixo()] } });
+    const { home, store, log } = setup({ app: { score: SCORE, resolvia_on: true }, events: { [CAL]: [filterSel(), garbage()] } });
     home.onFeito({ tarefa: "Nada" });
     home.onFeito({ remedio: "Nada" });
     home.onFeito({ item: "Nada" });
@@ -1725,14 +1725,14 @@ describe("Home: extra points, demerits, removing and restoring", () => {
   });
   it("1.166.0: extraPoints for Todos: each one of the placar, the whole points, and the key takes them all off", () => {
     const { home, store } = setup();
-    const antes = store.data.score.entries.length;
+    const before = store.data.score.entries.length;
     home.extraPoints("*", 10, "Mutirão");
-    const novos = store.data.score.entries.slice(antes);
-    assert.deepEqual(novos.map((e) => [e.who, e.points, e.kind]), store.data.app.score.participants.map((p) => [p, 10, "extra"]));
-    assert.ok(novos.length > 1);
-    assert.equal(novos[1].key, `${novos[0].key}|+1`);
-    store.removePoints(novos[0].key);
-    assert.equal(store.data.score.entries.length, antes, "the key takes the whole Todos off");
+    const newOnes = store.data.score.entries.slice(before);
+    assert.deepEqual(newOnes.map((e) => [e.who, e.points, e.kind]), store.data.app.score.participants.map((p) => [p, 10, "extra"]));
+    assert.ok(newOnes.length > 1);
+    assert.equal(newOnes[1].key, `${newOnes[0].key}|+1`);
+    store.removePoints(newOnes[0].key);
+    assert.equal(store.data.score.entries.length, before, "the key takes the whole Todos off");
     assert.throws(() => setup({ app: { score: { enabled: false, participants: [] } } }).home.extraPoints("todos", 5, "x"), { code: "invalid_format" });
   });
   it("demerit from the list, by id or by its name (cronologia_demerito)", () => {
@@ -1789,7 +1789,7 @@ describe("Home: extra points, demerits, removing and restoring", () => {
     assert.throws(() => home.removePoints("nada"), { code: "not_found" });
   });
   it("reassign moves the points and the check to another participant", () => {
-    const raw = lixo();
+    const raw = garbage();
     const { home, store } = setup({ events: { [CAL]: [raw] } });
     home.check(keyOf(raw), true, "x", "rotina", "Davi");
     home.reassign(keyOf(raw), "aurora");
@@ -1879,12 +1879,12 @@ describe("Home: the placar", () => {
   });
   it("placarInfo: on, who plays and which HA user is which player", () => {
     const { home } = setup({ app, persons: [{ id: "person.davi", name: "Davi", user_id: "u-davi", trackers: [] }, { id: "person.zeca", name: "Zeca", user_id: "u-zeca", trackers: [] }] });
-    assert.deepEqual(home.placarInfo(), { ativo: true, periodo: "semana", participantes: ["Davi", "Aurora"], usuarios: { "u-davi": "Davi" } });
+    assert.deepEqual(home.scoreboardInfo(), { ativo: true, periodo: "semana", participantes: ["Davi", "Aurora"], usuarios: { "u-davi": "Davi" } });
     const off = setup({ app: {} });
-    assert.deepEqual(off.home.placarInfo(), { ativo: false, periodo: "semana", participantes: [], usuarios: {} });
+    assert.deepEqual(off.home.scoreboardInfo(), { ativo: false, periodo: "semana", participantes: [], usuarios: {} });
     // O Outro, por extenso, para o ResolvIA dizer quando fecha
-    const outro = setup({ app: { score: { ...SCORE, period: "outro", every: { n: 10, unit: "dias" } } } }).home.placarInfo();
-    assert.deepEqual([outro.periodo, outro.cada], ["outro", "10 dias"]);
+    const other = setup({ app: { score: { ...SCORE, period: "outro", every: { n: 10, unit: "dias" } } } }).home.scoreboardInfo();
+    assert.deepEqual([other.periodo, other.cada], ["outro", "10 dias"]);
   });
   it("scoreLog: from/to as days, limits", () => {
     const { home, store } = setup();
@@ -1900,7 +1900,7 @@ describe("Home: the placar", () => {
 
 describe("Home: Trazer do ResolvIA", () => {
   const makeTodos = (items, app = {}) => {
-    const t = new Todos({ ha: { subscribe: () => ({ unsubscribe() {} }), send: async () => null }, log: makeLog(), onChange: () => {}, readApp: () => ({ app: "ResolvIA", gravado_em: new Date(NOW).toISOString(), ...app }) });
+    const t = new TodoLists({ ha: { subscribe: () => ({ unsubscribe() {} }), send: async () => null }, log: makeLog(), onChange: () => {}, readApp: () => ({ app: "ResolvIA", gravado_em: new Date(NOW).toISOString(), ...app }) });
     t.states.set("todo.casa", { attributes: { friendly_name: "Casa", supported_features: 127 } });
     t.items.set("todo.casa", items);
     t.setDone = async (...a) => (t.reopened = (t.reopened || []).concat([a]));
@@ -1920,8 +1920,8 @@ describe("Home: Trazer do ResolvIA", () => {
   const app = { pontos: { "todo.casa": { "passar pano": 15 } }, repete: { "todo.casa": { a: 7, c: 2, f: 400 } } };
 
   it("bringPreview: the routines that would come out, with points, repetition and first date", () => {
-    const todos = makeTodos(items, app);
-    const { home } = setup({ app: { score: SCORE, resolvia_on: true }, todos, events: { [CAL]: [lixo()] } });
+    const allItems = makeTodos(items, app);
+    const { home } = setup({ app: { score: SCORE, resolvia_on: true }, todos: allItems, events: { [CAL]: [garbage()] } });
     const p = home.bringPreview("todo.casa");
     assert.equal(p.name, "Casa");
     assert.equal(p.canDelete, true);
@@ -1938,25 +1938,25 @@ describe("Home: Trazer do ResolvIA", () => {
     assert.equal(p.items[1].notes, "Com cera");
   });
   it("1.232.5: as observações que só o ResolvIA guarda vêm junto, e quantos anexos cada tarefa tem lá", () => {
-    const todos = makeTodos(items, { ...app, notas_app: { "todo.casa": { regar: "Só de manhã", "passar pano": "Outra" } }, anexos: { "todo.casa": { "tirar o lixo": 2 } } });
-    const p = setup({ app: { resolvia_on: true }, todos }).home.bringPreview("todo.casa");
-    const de = (uid) => p.items.find((i) => i.uid === uid);
-    assert.deepEqual([de("c").notes, de("a").notes, de("b").notes], ["Só de manhã", "Com cera", ""], "a da lista vale mais");
-    assert.deepEqual([de("f").anexos, de("a").anexos], [2, 0]);
+    const allItems = makeTodos(items, { ...app, notas_app: { "todo.casa": { regar: "Só de manhã", "passar pano": "Outra" } }, anexos: { "todo.casa": { "tirar o lixo": 2 } } });
+    const p = setup({ app: { resolvia_on: true }, todos: allItems }).home.bringPreview("todo.casa");
+    const src = (uid) => p.items.find((i) => i.uid === uid);
+    assert.deepEqual([src("c").notes, src("a").notes, src("b").notes], ["Só de manhã", "Com cera", ""], "a da lista vale mais");
+    assert.deepEqual([src("f").anexos, src("a").anexos], [2, 0]);
   });
   it("1.234.0: os passos da tarefa do ResolvIA vão para as observações da rotina, depois das que ela já tem", () => {
-    const todos = makeTodos(items, { ...app, passos: { "todo.casa": { "passar pano": ["Varrer", "Molhar o pano"], regar: ["Encher o regador"] } } });
-    const p = setup({ app: { resolvia_on: true }, todos }).home.bringPreview("todo.casa");
-    const de = (uid) => p.items.find((i) => i.uid === uid).notes;
-    assert.deepEqual([de("a"), de("c"), de("b")], ["Com cera\n\nPassos:\n- Varrer\n- Molhar o pano", "Passos:\n- Encher o regador", ""]);
+    const allItems = makeTodos(items, { ...app, passos: { "todo.casa": { "passar pano": ["Varrer", "Molhar o pano"], regar: ["Encher o regador"] } } });
+    const p = setup({ app: { resolvia_on: true }, todos: allItems }).home.bringPreview("todo.casa");
+    const src = (uid) => p.items.find((i) => i.uid === uid).notes;
+    assert.deepEqual([src("a"), src("c"), src("b")], ["Com cera\n\nPassos:\n- Varrer\n- Molhar o pano", "Passos:\n- Encher o regador", ""]);
   });
   it("bringPreview needs the integration on and the list", () => {
     assert.throws(() => setup({ todos: makeTodos(items) }).home.bringPreview("todo.casa"), { code: "resolvia_off" });
     assert.throws(() => setup({ app: { resolvia_on: true }, todos: makeTodos(items) }).home.bringPreview("todo.nada"), { code: "not_found" });
   });
   it("bring: one routine per chosen task, then the tasks leave the list (done ones reopened first)", async () => {
-    const todos = makeTodos(items, app);
-    const { home, ha } = setup({ app: { score: SCORE, resolvia_on: true }, todos });
+    const allItems = makeTodos(items, app);
+    const { home, ha } = setup({ app: { score: SCORE, resolvia_on: true }, todos: allItems });
     const p = home.bring({ entity_id: "todo.casa", calendar: CAL, uids: ["a", "c", "e", "zzz"] });
     await flushPromises(20);
     mock.timers.tick(1200);
@@ -1973,31 +1973,31 @@ describe("Home: Trazer do ResolvIA", () => {
     );
     assert.deepEqual(parseKind(created[1].description), { kind: "rotina", notes: "Com cera", who: "", points: 15, period: "", after: { n: 7, unit: "dias" }, history: [], rooms: [], equips: [], room: "", equip: "" });
     assert.equal(parseKind(created[2].description).after, null, "a task that doesn't repeat: only once");
-    assert.deepEqual(todos.reopened, [["todo.casa", "c", false]]);
+    assert.deepEqual(allItems.reopened, [["todo.casa", "c", false]]);
     const rm = ha.sent.find((m) => m.service === "remove_item");
     assert.deepEqual(rm.service_data, { item: ["c", "a", "e"] });
     const forget = ha.sent.find((m) => m.type === "fire_event");
     assert.equal(forget.event_type, "resolvia_esquecer");
     assert.deepEqual(forget.event_data.uids, ["c", "a", "e"]);
-    assert.equal(todos.refreshed, true);
+    assert.equal(allItems.refreshed, true);
   });
   it("bring refuses a calendar that can't create, or no task chosen", async () => {
-    const todos = makeTodos(items, app);
-    const { home } = setup({ app: { resolvia_on: true }, todos, events: { "calendar.ro": [] }, features: { [CAL]: 7, "calendar.ro": 0 } });
+    const allItems = makeTodos(items, app);
+    const { home } = setup({ app: { resolvia_on: true }, todos: allItems, events: { "calendar.ro": [] }, features: { [CAL]: 7, "calendar.ro": 0 } });
     await assert.rejects(home.bring({ entity_id: "todo.casa", calendar: "calendar.ro", uids: ["a"] }), { code: "not_supported" });
     await assert.rejects(home.bring({ entity_id: "todo.casa", calendar: CAL, uids: [] }), { code: "invalid_format" });
   });
   it("bring with remove false keeps the tasks", async () => {
-    const todos = makeTodos(items, app);
-    const { home, ha } = setup({ app: { resolvia_on: true }, todos });
+    const allItems = makeTodos(items, app);
+    const { home, ha } = setup({ app: { resolvia_on: true }, todos: allItems });
     const out = await home.bring({ entity_id: "todo.casa", calendar: CAL, uids: ["b"], remove: false });
     assert.deepEqual(out, { created: 1, removed: 0, calendar: CAL });
     assert.equal(ha.sent.some((m) => m.service === "remove_item"), false);
   });
   it("bringPreview: a list without name nor features, no items; a list without deadlines; a due that is no date", () => {
-    const todos = makeTodos(items, { repete: { "todo.casa": { a: "x" } }, sem_prazo: ["todo.casa"] });
-    todos.states.set("todo.cru", {});
-    const { home } = setup({ app: { resolvia_on: true }, todos });
+    const allItems = makeTodos(items, { repete: { "todo.casa": { a: "x" } }, sem_prazo: ["todo.casa"] });
+    allItems.states.set("todo.cru", {});
+    const { home } = setup({ app: { resolvia_on: true }, todos: allItems });
     assert.deepEqual(home.bringPreview("todo.cru"), { entity_id: "todo.cru", name: "todo.cru", canDelete: false, items: [] });
     const p = home.bringPreview("todo.casa");
     const e = p.items.find((i) => i.uid === "e");
@@ -2007,18 +2007,18 @@ describe("Home: Trazer do ResolvIA", () => {
     assert.deepEqual([q.items[0].date, q.items[0].time], ["2026-11-09", null]);
   });
   it("1.232.4: a list that takes no date brings the deadline the ResolvIA keeps for each task", () => {
-    const guardados = { "todo.alexa": { "comprar tinta": "2026-11-10", "ligar para a carla": "2026-11-05T09:30:00", "lavar o tapete": "2026-10-30", "pagar o jardineiro": "2026-10-30" } };
-    const alexa = (mais = {}) => {
-      const todos = makeTodos([], { prazos_app: guardados, sem_prazo: ["todo.alexa"], repete: { "todo.alexa": { l: 7 } }, ...mais });
-      todos.states.set("todo.alexa", { attributes: { friendly_name: "Compras", supported_features: 7 } });
-      todos.items.set("todo.alexa", [
+    const stored = { "todo.alexa": { "comprar tinta": "2026-11-10", "ligar para a carla": "2026-11-05T09:30:00", "lavar o tapete": "2026-10-30", "pagar o jardineiro": "2026-10-30" } };
+    const alexa = (more = {}) => {
+      const allItems = makeTodos([], { prazos_app: stored, sem_prazo: ["todo.alexa"], repete: { "todo.alexa": { l: 7 } }, ...more });
+      allItems.states.set("todo.alexa", { attributes: { friendly_name: "Compras", supported_features: 7 } });
+      allItems.items.set("todo.alexa", [
         { uid: "t", summary: "Comprar  tinta", status: "needs_action" },
         { uid: "c", summary: "Ligar para a Carla", status: "needs_action" },
         { uid: "l", summary: "Lavar o tapete", status: "needs_action" },
         { uid: "j", summary: "Pagar o jardineiro", status: "needs_action" },
         { uid: "s", summary: "Sem prazo", status: "needs_action" },
       ]);
-      const { home } = setup({ app: { resolvia_on: true }, todos });
+      const { home } = setup({ app: { resolvia_on: true }, todos: allItems });
       return Object.fromEntries(home.bringPreview("todo.alexa").items.map((i) => [i.uid, [i.date, i.time]]));
     };
     assert.deepEqual(alexa(), {
@@ -2031,25 +2031,25 @@ describe("Home: Trazer do ResolvIA", () => {
     assert.deepEqual(alexa({ prazos: false }).t, ["2026-11-02", null], "Controlar prazos off in the ResolvIA: no deadline");
   });
   it("1.232.4: a finished task starts on the day the ResolvIA brings it back; one of before says no day: today and the days of the repetition", () => {
-    const feitas = [
+    const doneList = [
       { uid: "v", summary: "Varrer a varanda", status: "completed" },
       { uid: "g", summary: "Conferir o gás", status: "completed" },
       { uid: "Qk", summary: "Trocar a água do aquário", status: "completed" }, // o uid do Google tem maiúsculas
     ];
-    const repete = { "todo.casa": { v: 7, g: 30, Qk: 5 } };
-    const datas = (mais) => {
-      const { home } = setup({ app: { resolvia_on: true }, todos: makeTodos(feitas, { repete, ...mais }) });
+    const repeats = { "todo.casa": { v: 7, g: 30, Qk: 5 } };
+    const dates = (more) => {
+      const { home } = setup({ app: { resolvia_on: true }, todos: makeTodos(doneList, { repete: repeats, ...more }) });
       return Object.fromEntries(home.bringPreview("todo.casa").items.map((i) => [i.uid, i.date]));
     };
-    assert.deepEqual(datas({ volta: { "todo.casa": { v: "2026-11-09", g: "2026-12-05", Qk: "2026-11-04" } } }), { v: "2026-11-09", g: "2026-12-05", Qk: "2026-11-04" });
-    assert.deepEqual(datas({}), { v: "2026-11-09", g: "2026-12-02", Qk: "2026-11-07" }, "a ResolvIA of before 2.185.5");
-    assert.deepEqual(datas({ volta: { "todo.casa": { v: "2026-10-30", g: "amanhã" }, "todo.outra": { Qk: "2026-11-04" } } }), { v: "2026-11-02", g: "2026-12-02", Qk: "2026-11-07" }, "a day gone by starts today; what is no day is left out");
+    assert.deepEqual(dates({ volta: { "todo.casa": { v: "2026-11-09", g: "2026-12-05", Qk: "2026-11-04" } } }), { v: "2026-11-09", g: "2026-12-05", Qk: "2026-11-04" });
+    assert.deepEqual(dates({}), { v: "2026-11-09", g: "2026-12-02", Qk: "2026-11-07" }, "a ResolvIA of before 2.185.5");
+    assert.deepEqual(dates({ volta: { "todo.casa": { v: "2026-10-30", g: "amanhã" }, "todo.outra": { Qk: "2026-11-04" } } }), { v: "2026-11-02", g: "2026-12-02", Qk: "2026-11-07" }, "a day gone by starts today; what is no day is left out");
   });
   it("1.232.4: the preview reads the ResolvIA again, not the copy of the last minute", () => {
     const j = { app: "ResolvIA", gravado_em: new Date(NOW).toISOString(), repete: { "todo.casa": { a: 7 } } };
-    const todos = makeTodos([{ uid: "a", summary: "Regar", status: "completed" }]);
-    todos.readApp = () => j;
-    const { home } = setup({ app: { resolvia_on: true }, todos });
+    const allItems = makeTodos([{ uid: "a", summary: "Regar", status: "completed" }]);
+    allItems.readApp = () => j;
+    const { home } = setup({ app: { resolvia_on: true }, todos: allItems });
     assert.equal(home.bringPreview("todo.casa").items[0].date, "2026-11-09");
     j.volta = { "todo.casa": { a: "2026-11-05" } };
     assert.equal(home.bringPreview("todo.casa").items[0].date, "2026-11-05");
@@ -2084,8 +2084,8 @@ describe("Home: sensors and finding calendars with models (fetch stubbed)", () =
   });
   // Férias and Rotinas pendentes
   it("férias: on while away, with the dates; rotinas pendentes: the ones still to do today, by period", async () => {
-    const manha = { uid: "cafe", summary: "Lavar a louça", start: "2026-11-02", end: "2026-11-03", description: buildDescription({ kind: "rotina", who: "Davi", period: "manha" }) };
-    const { home, store } = setup({ events: { [CAL]: [lixo(), manha, dose(20, 0)] }, app: { sensors_on: true } });
+    const morningTime = { uid: "cafe", summary: "Lavar a louça", start: "2026-11-02", end: "2026-11-03", description: buildDescription({ kind: "rotina", who: "Davi", period: "manha" }) };
+    const { home, store } = setup({ events: { [CAL]: [garbage(), morningTime, dose(20, 0)] }, app: { sensors_on: true } });
     home.token = "t";
     const bodies = {};
     globalThis.fetch = async (url, opts) => ((bodies[url.split("/").pop()] = JSON.parse(opts.body)), { ok: true });
@@ -2141,7 +2141,7 @@ describe("Home: sensors and finding calendars with models (fetch stubbed)", () =
 
 describe("Home: occurrences and lookups", () => {
   it("occurrences yields only model events, with key, start and allDay", () => {
-    const { home } = setup({ events: { [CAL]: [cama(), { uid: "p", summary: "Plain", start: "2026-11-02", end: "2026-11-03" }, dose(9, 0)] } });
+    const { home } = setup({ events: { [CAL]: [bed(), { uid: "p", summary: "Plain", start: "2026-11-02", end: "2026-11-03" }, dose(9, 0)] } });
     const occs = [...home.occurrences()];
     assert.deepEqual(
       occs.map((o) => [o.raw.uid, o.allDay, o.k.kind]),
@@ -2167,7 +2167,7 @@ describe("Home: occurrences and lookups", () => {
     assert.ok(home.tracked.has("calendar.novo"));
   });
   it("lateMaintPoints: points of a maintenance done from the ResolvIA when the name came late", () => {
-    const { home, store } = setup({ events: { [CAL]: [filtro()] } });
+    const { home, store } = setup({ events: { [CAL]: [filterSel()] } });
     home.lateMaintPoints("maint|k", CAL, "filtro", "", "Davi");
     assert.equal(store.pointsByKey("maint|k").points, 30);
     assert.equal(store.pointsByKey("maint|k").title, "Trocar o filtro");
@@ -2264,43 +2264,43 @@ describe("Home: the daily reminder of the placar", () => {
 });
 
 describe("Todos", () => {
-  const dela = (store, key) => store.data.score.entries.filter((e) => e.key === key || e.key.startsWith(`${key}|+`)).map((e) => [e.who, e.points]).sort();
+  const its = (store, key) => store.data.score.entries.filter((e) => e.key === key || e.key.startsWith(`${key}|+`)).map((e) => [e.who, e.points]).sort();
   it("a routine done by Todos: each one of the placar gets the whole points; Desfazer takes them all", () => {
-    const raw = lixo();
+    const raw = garbage();
     const { home, store } = setup({ events: { [CAL]: [raw] } });
     const key = keyOf(raw);
-    home.check(key, true, "Davi (app)", "rotina", TODOS);
+    home.check(key, true, "Davi (app)", "rotina", ALL);
     assert.equal(store.data.checks[key].by, "Todos");
-    assert.deepEqual(dela(store, key), [["Aurora", 5], ["Davi", 5]]);
+    assert.deepEqual(its(store, key), [["Aurora", 5], ["Davi", 5]]);
     home.check(key, false, "x", "rotina");
-    assert.deepEqual(dela(store, key), [], "Desfazer: the points of both go");
+    assert.deepEqual(its(store, key), [], "Desfazer: the points of both go");
     assert.equal(store.data.score.log.filter((l) => l.type === "desmarcou").length, 2);
   });
   it("todos by the name (the AI), and one person afterwards takes the points of the others", () => {
-    const raw = lixo();
+    const raw = garbage();
     const { home, store } = setup({ events: { [CAL]: [raw] } });
     const key = keyOf(raw);
     home.check(key, true, "x", "rotina", "Todos");
-    assert.deepEqual(dela(store, key), [["Aurora", 5], ["Davi", 5]]);
+    assert.deepEqual(its(store, key), [["Aurora", 5], ["Davi", 5]]);
     home.check(key, true, "x", "rotina", "Davi");
-    assert.deepEqual(dela(store, key), [["Davi", 5]]);
+    assert.deepEqual(its(store, key), [["Davi", 5]]);
   });
   it("a routine that comes back N days after done, by Todos: each one with its points", async () => {
-    const raw = cama();
+    const raw = bed();
     const { home, store } = setup({ events: { [CAL]: [raw] } });
     const key = keyOf(raw);
-    await home.check(key, true, "x", "rotina", TODOS);
+    await home.check(key, true, "x", "rotina", ALL);
     assert.equal(store.data.checks[key].by, "Todos");
-    assert.deepEqual(dela(store, key), [["Aurora", 10], ["Davi", 10]]);
+    assert.deepEqual(its(store, key), [["Aurora", 10], ["Davi", 10]]);
   });
   it("quemGanha and quemFez: everyone of the placar; nobody with the placar off", () => {
     const { home, store } = setup();
-    assert.deepEqual(home.quemGanha(TODOS).sort(), ["Aurora", "Davi"]);
-    assert.deepEqual(home.quemGanha("davi"), ["Davi"]);
-    assert.deepEqual(home.quemGanha("Zeca"), []);
+    assert.deepEqual(home.whoWins(ALL).sort(), ["Aurora", "Davi"]);
+    assert.deepEqual(home.whoWins("davi"), ["Davi"]);
+    assert.deepEqual(home.whoWins("Zeca"), []);
     assert.equal(home.quemFez("todos"), "Todos");
     store.setApp({ score: { enabled: false, participants: ["Davi"] } });
-    assert.deepEqual(home.quemGanha(TODOS), []);
+    assert.deepEqual(home.whoWins(ALL), []);
   });
 });
 
@@ -2314,8 +2314,8 @@ describe("Home.start: the events of the Home Assistant, the people when it is re
     const on = {};
     s.ha.subscribe = (msg, fn) => ((subs[msg.event_type] = fn), { unsubscribe() {} });
     s.ha.on = (ev, fn) => (on[ev] = fn);
-    const visto = [];
-    for (const m of ["onAction", "onFeito", "onPoints", "onDemerit"]) s.home[m] = (data) => visto.push([m, data, { ...actor() }]);
+    const seen = [];
+    for (const m of ["onAction", "onFeito", "onPoints", "onDemerit"]) s.home[m] = (data) => seen.push([m, data, { ...actor() }]);
     s.home.start();
     assert.deepEqual(Object.keys(subs).sort(), ["cronologia_demerito", "cronologia_feito", "cronologia_pontos", "mobile_app_notification_action", "tag_scanned"]);
     subs.mobile_app_notification_action({ data: { action: "CR_TOMEI" } });
@@ -2323,7 +2323,7 @@ describe("Home.start: the events of the Home Assistant, the people when it is re
     subs.cronologia_pontos({ data: { quem: "Aurora", acao: "somar" } });
     subs.cronologia_demerito({ data: { id: "toalha" } });
     subs.cronologia_feito(null);
-    assert.deepEqual(visto.map(([m, d, a]) => [m, d, a]), [
+    assert.deepEqual(seen.map(([m, d, a]) => [m, d, a]), [
       ["onAction", { action: "CR_TOMEI" }, {}],
       ["onFeito", { quem: "davi", chave: "k" }, { by: "Davi", via: "Automação" }],
       ["onPoints", { quem: "Aurora", acao: "somar" }, { by: "Aurora", via: "ResolvIA" }],
@@ -2338,22 +2338,22 @@ describe("Home.start: the events of the Home Assistant, the people when it is re
     const on = {};
     s.ha.on = (ev, fn) => (on[ev] = fn);
     s.store.data.kind_cals = ["calendar.casa", "calendar.remedios"];
-    const feito = [];
-    s.home.loadPeople = async () => feito.push("pessoas");
-    s.home.track = (id) => feito.push(`seguir ${id}`);
-    s.home.tick = () => feito.push("olhar");
-    s.home.discover = async () => feito.push("descobrir");
+    const done = [];
+    s.home.loadPeople = async () => done.push("pessoas");
+    s.home.track = (id) => done.push(`seguir ${id}`);
+    s.home.tick = () => done.push("olhar");
+    s.home.discover = async () => done.push("descobrir");
     s.home.start();
     on.ready();
-    assert.deepEqual(feito, ["pessoas", "seguir calendar.casa", "seguir calendar.remedios"]);
+    assert.deepEqual(done, ["pessoas", "seguir calendar.casa", "seguir calendar.remedios"]);
     mock.timers.tick(4000);
-    assert.equal(feito.filter((x) => x === "olhar").length, 1);
+    assert.equal(done.filter((x) => x === "olhar").length, 1);
     mock.timers.tick(16000);
-    assert.equal(feito.filter((x) => x === "olhar").length, 2, "every 20 s");
+    assert.equal(done.filter((x) => x === "olhar").length, 2, "every 20 s");
     mock.timers.tick(10 * 60 * 1000);
-    assert.ok(feito.filter((x) => x === "pessoas").length >= 2, "the people again every 10 minutes");
+    assert.ok(done.filter((x) => x === "pessoas").length >= 2, "the people again every 10 minutes");
     mock.timers.tick(6 * 3600 * 1000);
-    assert.ok(feito.includes("descobrir"), "the calendars of the models again every 6 hours");
+    assert.ok(done.includes("descobrir"), "the calendars of the models again every 6 hours");
     clearInterval(s.home.timer);
   });
 
@@ -2373,8 +2373,8 @@ describe("Home.start: the events of the Home Assistant, the people when it is re
 
   it("tick: a new day moves the followed window; the placar, the alerts and the reminder that fail only go to the log", async () => {
     const s = setup();
-    const seguidos = [];
-    s.home.track = (id) => seguidos.push(id);
+    const followed = [];
+    s.home.track = (id) => followed.push(id);
     s.home.tracked.set("calendar.ontem", { sub: null, poll: null, events: [], day: "2026-11-01" });
     s.home.rollover = async () => {
       throw new Error("placar");
@@ -2387,56 +2387,56 @@ describe("Home.start: the events of the Home Assistant, the people when it is re
     };
     s.home.tick();
     await flushPromises();
-    assert.deepEqual(seguidos, ["calendar.ontem"], "only the one of another day");
+    assert.deepEqual(followed, ["calendar.ontem"], "only the one of another day");
     const log = JSON.stringify(s.log.lines);
     for (const m of ["Placar: placar", "Avisos: avisos", "Lembrete do placar: lembrete"]) assert.match(log, new RegExp(m));
   });
 
   it("1.221.0: while the data is being replaced (home.quieto), no alert goes out and nothing is moved: the marks come after the events", async () => {
     const s = setup();
-    const feito = [];
-    for (const f of ["rollover", "sendAlerts", "scoreReminder"]) s.home[f] = async () => void feito.push(f);
-    s.home.rebuild = () => feito.push("rebuild");
+    const done = [];
+    for (const f of ["rollover", "sendAlerts", "scoreReminder"]) s.home[f] = async () => void done.push(f);
+    s.home.rebuild = () => done.push("rebuild");
     s.home.quieto = true;
     s.home.tick();
-    assert.deepEqual(feito, []);
+    assert.deepEqual(done, []);
     s.store.data.checks = { "calendar.casa|x|2026-11-02": { kind: "rotina", at: new Date(NOW - 3600000).toISOString(), moved: { cal: CAL, uid: "x", day: "2026-11-02", summary: "Pia" } } };
-    const pia = { cal: CAL, raw: { uid: "y", summary: "Pia", start: "2026-11-02", end: "2026-11-03", description: AFTER }, k: parseKind(AFTER), key: "calendar.casa|y|2026-11-02" };
-    await s.home.healAfter([pia]);
+    const sink = { cal: CAL, raw: { uid: "y", summary: "Pia", start: "2026-11-02", end: "2026-11-03", description: AFTER }, k: parseKind(AFTER), key: "calendar.casa|y|2026-11-02" };
+    await s.home.healAfter([sink]);
     assert.equal(s.ha.sent.length, 0);
     s.home.quieto = false;
     s.home.tick();
     await flushPromises();
-    assert.deepEqual(feito, ["rollover", "rebuild", "sendAlerts", "scoreReminder"]);
+    assert.deepEqual(done, ["rollover", "rebuild", "sendAlerts", "scoreReminder"]);
   });
 
   it("1.221.0: maisLonge: the events of the app that do not repeat, out of what the backup reads (before and after)", async () => {
-    const longe = filtro({ uid: "caldeira", start: "2028-06-10", end: "2028-06-11" });
-    const { home } = setup({ events: { [CAL]: [filtro(), longe, lixo("2028-06-10"), { ...longe, uid: "festa", description: "Levar o bolo" }, { ...longe, uid: undefined }, filtro({ uid: "hora", start: "2028-06-10T09:00:00-03:00", end: "2028-06-10T10:00:00-03:00" }), filtro({ uid: "velha", start: "2025-10-01", end: "2025-10-02" })] } });
-    const janela = [at(2025, 11, 2), at(2027, 12, 7)];
-    assert.deepEqual((await home.maisLonge(CAL, ...janela)).map((e) => e.uid), ["caldeira", "hora", "velha"]);
-    assert.deepEqual(await home.maisLonge("calendar.outro", ...janela), []);
-    let falta = 0;
-    home.longe.garante = async () => false;
-    await home.maisLonge(CAL, ...janela, () => falta++);
-    assert.equal(falta, 1, "1.222.0: o backup diz que elas não vieram");
+    const far = filterSel({ uid: "caldeira", start: "2028-06-10", end: "2028-06-11" });
+    const { home } = setup({ events: { [CAL]: [filterSel(), far, garbage("2028-06-10"), { ...far, uid: "festa", description: "Levar o bolo" }, { ...far, uid: undefined }, filterSel({ uid: "hora", start: "2028-06-10T09:00:00-03:00", end: "2028-06-10T10:00:00-03:00" }), filterSel({ uid: "velha", start: "2025-10-01", end: "2025-10-02" })] } });
+    const dialog = [at(2025, 11, 2), at(2027, 12, 7)];
+    assert.deepEqual((await home.farthest(CAL, ...dialog)).map((e) => e.uid), ["caldeira", "hora", "velha"]);
+    assert.deepEqual(await home.farthest("calendar.outro", ...dialog), []);
+    let missing = 0;
+    home.longe.ensures = async () => false;
+    await home.farthest(CAL, ...dialog, () => missing++);
+    assert.equal(missing, 1, "1.222.0: o backup diz que elas não vieram");
   });
 
   it("1.221.0: a manutenção de longe: na primeira leitura, a lista espera por ela; uma vez só na lista, e o Feito a acha", async () => {
     const { home, ha, store } = setup({ events: { [CAL]: [] } });
-    const telhado = filtro({ uid: "telhado", summary: "Revisar o telhado", start: "2029-11-02", end: "2029-11-03", description: "#manutenção\nA cada: 3 anos" });
-    const lidas = [];
-    let solta;
-    home.fetchRange = (cal, de) => (lidas.push(de.slice(0, 10)), new Promise((r) => (solta = () => r([telhado]))));
+    const roof = filterSel({ uid: "telhado", summary: "Revisar o telhado", start: "2029-11-02", end: "2029-11-03", description: "#manutenção\nA cada: 3 anos" });
+    const readItems = [];
+    let release;
+    home.fetchRange = (cal, src) => (readItems.push(src.slice(0, 10)), new Promise((r) => (release = () => r([roof]))));
     store.data.longe = { [CAL]: { dias: ["2029-11-02"], varrido: "2026-11-01" } };
     let changed = 0;
     home.changed = () => changed++;
     const t = home.tracked.get(CAL);
-    const chegou = home.chegou(CAL, t, [filtro()]);
+    const arrived = home.chegou(CAL, t, [filterSel()]);
     await flushPromises();
-    assert.deepEqual([lidas, t.lido, changed], [["2029-11-02"], undefined, 0], "a lista espera");
-    solta();
-    await chegou;
+    assert.deepEqual([readItems, t.lido, changed], [["2029-11-02"], undefined, 0], "a lista espera");
+    release();
+    await arrived;
     assert.deepEqual([t.lido, home.leu(CAL), [...home.occurrences()].map((o) => o.raw.uid)], [true, true, ["filtro", "telhado"]]);
     assert.equal(home.findRaw(CAL, "telhado").start, "2029-11-02");
     const r = await home.maintDone(CAL, "telhado", "Davi", "Davi");
@@ -2445,15 +2445,15 @@ describe("Home.start: the events of the Home Assistant, the people when it is re
     home.longe.mandou({ type: "calendar/event/update", entity_id: CAL, uid: "filtro", event: { summary: "Trocar o filtro", dtstart: "2030-01-10", dtend: "2030-01-11", description: MAINT } });
     assert.deepEqual([...home.occurrences()].map((o) => [o.raw.uid, o.raw.start]), [["telhado", "2029-11-02"], ["filtro", "2030-01-10"]]);
     // uma leitura que não termina não segura a lista: 8 segundos; e a do dia de antes, que chega depois, não vale
-    const lento = setup({ events: { [CAL]: [] } });
-    lento.home.fetchRange = () => new Promise(() => {});
-    lento.store.data.longe = { [CAL]: { dias: ["2029-11-02"], varrido: "2026-11-01" } };
-    const tl = lento.home.tracked.get(CAL);
-    const espera = lento.home.chegou(CAL, tl, [filtro()]);
+    const slow = setup({ events: { [CAL]: [] } });
+    slow.home.fetchRange = () => new Promise(() => {});
+    slow.store.data.longe = { [CAL]: { dias: ["2029-11-02"], varrido: "2026-11-01" } };
+    const tl = slow.home.tracked.get(CAL);
+    const waits = slow.home.chegou(CAL, tl, [filterSel()]);
     mock.timers.tick(8000);
-    await espera;
+    await waits;
     assert.equal(tl.lido, true);
-    assert.equal(lento.home.chegou(CAL, { events: [], day: "2026-11-01" }, []), null);
+    assert.equal(slow.home.chegou(CAL, { events: [], day: "2026-11-01" }, []), null);
     assert.equal(tl.events.length, 1);
   });
 
@@ -2466,36 +2466,36 @@ describe("Home.start: the events of the Home Assistant, the people when it is re
 
   it("an old Home Assistant without the live calendar: read by the REST every 2 minutes (the dates as they come)", async () => {
     const s = setup();
-    let erro;
-    s.ha.subscribe = (msg, fn, onErr) => ((erro = onErr), { unsubscribe() {} });
-    const pedidos = [];
-    const fetchAntes = globalThis.fetch;
-    let falha = false;
+    let error;
+    s.ha.subscribe = (msg, fn, onErr) => ((error = onErr), { unsubscribe() {} });
+    const requests = [];
+    const fetchBefore = globalThis.fetch;
+    let failure = false;
     globalThis.fetch = async (url, op) => {
-      pedidos.push([url, op.headers.authorization]);
-      if (falha) return { ok: false, status: 502 };
+      requests.push([url, op.headers.authorization]);
+      if (failure) return { ok: false, status: 502 };
       return { ok: true, json: async () => [{ uid: "a", summary: "Feira", start: { date: "2026-11-03" }, end: { date: "2026-11-04" } }, { uid: "b", summary: "Reunião", start: { dateTime: "2026-11-02T15:00:00-03:00" }, end: "2026-11-02T16:00:00-03:00" }] };
     };
     try {
       s.home.track("calendar.velho");
-      erro({ code: "unknown_command" });
+      error({ code: "unknown_command" });
       await flushPromises();
       const t = s.home.tracked.get("calendar.velho");
       assert.ok(t.poll, "polling");
-      assert.match(pedidos[0][0], /^http:\/\/ha\/api\/calendars\/calendar\.velho\?start=/);
+      assert.match(requests[0][0], /^http:\/\/ha\/api\/calendars\/calendar\.velho\?start=/);
       assert.deepEqual(t.events.map((e) => [e.summary, e.start, e.end]), [["Feira", "2026-11-03", "2026-11-04"], ["Reunião", "2026-11-02T15:00:00-03:00", "2026-11-02T16:00:00-03:00"]]);
-      erro({ code: "unknown_command" });
-      assert.equal(pedidos.length, 1, "one poll only");
-      falha = true;
+      error({ code: "unknown_command" });
+      assert.equal(requests.length, 1, "one poll only");
+      failure = true;
       mock.timers.tick(120000);
       await flushPromises();
-      assert.equal(pedidos.length, 2);
+      assert.equal(requests.length, 2);
       assert.equal(t.events.length, 2, "a failed read keeps what was there");
       await assert.rejects(s.home.fetchRange("calendar.velho", "a", "b"), /HTTP 502/);
-      erro({ code: "outro" });
+      error({ code: "outro" });
       clearInterval(t.poll);
     } finally {
-      globalThis.fetch = fetchAntes;
+      globalThis.fetch = fetchBefore;
     }
   });
 });
@@ -2510,24 +2510,24 @@ describe("Home: the sensors of the maintenance and of the placar; what fails in 
     home.token = "t";
     const bodies = {};
     globalThis.fetch = async (url, opts) => ((bodies[url.split("/").pop()] = JSON.parse(opts.body)), { ok: true });
-    const placar = (rows, leader, current) => ({ enabled: true, rows, leader, current: { label: "esta semana", end: "2026-11-09", reward: "", prizes: {}, ...current } });
+    const scoreboard = (rows, leader, current) => ({ enabled: true, rows, leader, current: { label: "esta semana", end: "2026-11-09", reward: "", prizes: {}, ...current } });
     home.index = {
       meds: [],
       routines: [],
       maint: [{ summary: "Calhas", due: "2026-10-30", state: "vencida" }, { summary: "Filtro", due: "2026-11-07", state: "perto" }, { summary: "Caixa", due: "2027-01-01", state: "ok" }],
-      score: placar([{ name: "Davi", points: 5 }, { name: "Aurora", points: 5 }], null, { prizes: { Davi: "Sorvete", Aurora: "Cinema" } }),
+      score: scoreboard([{ name: "Davi", points: 5 }, { name: "Aurora", points: 5 }], null, { prizes: { Davi: "Sorvete", Aurora: "Cinema" } }),
     };
     await home.publishSensors();
     const m = bodies["sensor.cronologia_manutencoes_vencidas"];
     assert.deepEqual([m.state, m.attributes.vencidas, m.attributes.proximas], [1, ["Calhas (2026-10-30)"], ["Filtro (2026-11-07)"]]);
     const p = bodies["sensor.cronologia_placar"];
     assert.deepEqual([p.state, p.attributes.pontos, p.attributes.premio], ["Empate", { Davi: 5, Aurora: 5 }, "Davi: Sorvete · Aurora: Cinema"]);
-    home.index = { ...home.index, away: true, score: placar([{ name: "Davi", points: 0 }], null, {}) };
+    home.index = { ...home.index, away: true, score: scoreboard([{ name: "Davi", points: 0 }], null, {}) };
     home.sensorsJson = "";
     await home.publishSensors();
     assert.equal(bodies["sensor.cronologia_manutencoes_vencidas"].state, 0, "on vacation, the house rests");
     assert.deepEqual([bodies["sensor.cronologia_placar"].state, bodies["sensor.cronologia_placar"].attributes.premio], ["Ninguém", null]);
-    home.index = { ...home.index, score: placar([{ name: "Davi", points: 9 }], "Davi", { reward: "Pizza" }) };
+    home.index = { ...home.index, score: scoreboard([{ name: "Davi", points: 9 }], "Davi", { reward: "Pizza" }) };
     home.sensorsJson = "";
     await home.publishSensors();
     assert.deepEqual([bodies["sensor.cronologia_placar"].state, bodies["sensor.cronologia_placar"].attributes.premio], ["Davi", "Pizza"]);
@@ -2572,19 +2572,19 @@ describe("Home: the sensors of the maintenance and of the placar; what fails in 
   it("the calendars and the people read again in the background: a failure waits for the next time", async () => {
     const s = setup();
     s.ha.on = () => {};
-    let descobrir = 0, pessoas = 0;
+    let discover = 0, peopleList = 0;
     s.home.discover = async () => {
-      descobrir++;
+      discover++;
       throw new Error("sem resposta");
     };
     s.home.loadPeople = async () => {
-      pessoas++;
+      peopleList++;
       throw new Error("sem resposta");
     };
     s.home.start();
     mock.timers.tick(6 * 3600 * 1000);
     await flushPromises();
-    assert.ok(descobrir >= 1 && pessoas >= 1);
+    assert.ok(discover >= 1 && peopleList >= 1);
     clearInterval(s.home.timer);
   });
 });
@@ -2595,13 +2595,13 @@ describe("Home: what fails in the background only goes to the log", () => {
     s.store.markSent("k1", "on", ["mobile_app_celular_do_davi", "mobile_app_celular_da_aurora"]);
     s.ha.fail = (m) => m.service === "mobile_app_celular_do_davi";
     await s.home.clearAlert("k1");
-    const limpos = s.ha.sent.filter((m) => m.service_data && m.service_data.message === "clear_notification").map((m) => m.service);
-    assert.deepEqual(limpos, ["mobile_app_celular_do_davi", "mobile_app_celular_da_aurora"], "the second phone too, after the first failed");
+    const cleanedList = s.ha.sent.filter((m) => m.service_data && m.service_data.message === "clear_notification").map((m) => m.service);
+    assert.deepEqual(cleanedList, ["mobile_app_celular_do_davi", "mobile_app_celular_da_aurora"], "the second phone too, after the first failed");
     await s.home.clearAlert("sem-aviso");
   });
 
   it("cronologia_feito: the maintenance or the chore that fails to be marked goes to the log", async () => {
-    const s = setup({ events: { [CAL]: [filtro(), cama()] }, persons: PLAYERS.persons });
+    const s = setup({ events: { [CAL]: [filterSel(), bed()] }, persons: PLAYERS.persons });
     s.home.rebuild();
     s.home.maintDone = async () => {
       throw new Error("o calendário não deixa");
@@ -2627,12 +2627,12 @@ describe("Home: what fails in the background only goes to the log", () => {
 
   it("a calendar followed live: its events come by the subscription; the sensors that fail are tried again later", async () => {
     const s = setup();
-    let evento;
-    s.ha.subscribe = (msg, fn) => ((evento = fn), { unsubscribe() {} });
+    let event;
+    s.ha.subscribe = (msg, fn) => ((event = fn), { unsubscribe() {} });
     s.home.track("calendar.vivo");
-    evento({ events: [{ uid: "x", summary: "Feira", start: "2026-11-03", end: "2026-11-04" }] });
+    event({ events: [{ uid: "x", summary: "Feira", start: "2026-11-03", end: "2026-11-04" }] });
     assert.equal(s.home.tracked.get("calendar.vivo").events.length, 1);
-    evento(null);
+    event(null);
     assert.deepEqual(s.home.tracked.get("calendar.vivo").events, [], "nothing: no events");
     s.home.publishSensors = async () => {
       throw new Error("sem token");
@@ -2692,15 +2692,15 @@ describe("Home: Desfazer of a part without the id of its list (an old mark)", ()
   it("the rest undone: the parts come back under the key; a part undone: only its points go", () => {
     const { home, store } = setup({ app: { score: SCORE } });
     const key = "calendar.casa|lixo|20261102";
-    const parte = { frac: 0.5, entry: `${key}|p1`, by: "Davi", at: "2026-11-02T10:00:00.000Z", points: 3 };
-    home.partUndo(key, { parts: { list: [parte] } });
-    assert.deepEqual(store.data.parts[key].list, [parte]);
+    const part = { frac: 0.5, entry: `${key}|p1`, by: "Davi", at: "2026-11-02T10:00:00.000Z", points: 3 };
+    home.partUndo(key, { parts: { list: [part] } });
+    assert.deepEqual(store.data.parts[key].list, [part]);
     assert.deepEqual(store.data.checks[key].part, { frac: 0.5, entry: `${key}|p1`, id: key });
     store.addPoints({ key: `${key}|p2`, who: "Davi", points: 2, title: "Lixo · 25%", kind: "rotina" });
     home.partUndo(key, { part: { entry: `${key}|p2` } });
     assert.equal(store.pointsByKey(`${key}|p2`), null);
     assert.equal(store.data.checks[key], undefined, "nothing before it without its list");
-    assert.deepEqual(store.data.parts[key].list, [parte], "the list of the key stays as it was");
+    assert.deepEqual(store.data.parts[key].list, [part], "the list of the key stays as it was");
   });
 });
 
@@ -2709,18 +2709,18 @@ describe("Home: the sensors with each kind of day", () => {
   afterEach(() => {
     globalThis.fetch = realFetch;
   });
-  const publica = async (home, ix) => {
-    const corpos = {};
-    globalThis.fetch = async (url, o) => ((corpos[url.split("/states/")[1]] = o.body && JSON.parse(o.body)), { ok: true });
+  const publishes = async (home, ix) => {
+    const bodies = {};
+    globalThis.fetch = async (url, o) => ((bodies[url.split("/states/")[1]] = o.body && JSON.parse(o.body)), { ok: true });
     home.index = { meds: [], maint: [], routines: [], away: null, score: null, ...ix };
     home.sensorsJson = "";
     await home.publishSensors();
-    return corpos;
+    return bodies;
   };
   it("doses without time or person; on vacation no maintenance is due; the placar: leader, tie, nobody, the prize per person", async () => {
     const { home } = setup({ app: { sensors_on: true } });
     home.token = "t";
-    let c = await publica(home, {
+    let c = await publishes(home, {
       meds: [{ summary: "Vitamina", state: "depois" }, { summary: "Lecitina", time: "08:00", who: "Ana", state: "atrasado" }, { summary: "Ômega", state: "pulado", taken: {} }],
       maint: [{ summary: "Filtro", state: "vencida", due: "2026-11-01" }],
       away: { from: "2026-11-01", to: "2026-11-05" },
@@ -2731,33 +2731,33 @@ describe("Home: the sensors with each kind of day", () => {
     assert.equal(c["sensor.cronologia_manutencoes_vencidas"].state, 0, "on vacation: none due");
     assert.equal(c["binary_sensor.cronologia_ferias"].state, "on");
     assert.deepEqual([c["sensor.cronologia_placar"].state, c["sensor.cronologia_placar"].attributes.premio], ["Empate", "Ana: Sorvete"]);
-    c = await publica(home, { score: { enabled: true, leader: null, rows: [{ name: "Ana", points: 0 }], current: { prizes: {}, label: "" } } });
+    c = await publishes(home, { score: { enabled: true, leader: null, rows: [{ name: "Ana", points: 0 }], current: { prizes: {}, label: "" } } });
     assert.deepEqual([c["sensor.cronologia_placar"].state, c["sensor.cronologia_placar"].attributes.premio, c["sensor.cronologia_remedios_hoje"].attributes.proximo], ["Ninguém", null, null]);
-    c = await publica(home, { score: { enabled: false } });
+    c = await publishes(home, { score: { enabled: false } });
     assert.equal(c["sensor.cronologia_placar"], undefined);
     home.token = "";
-    assert.deepEqual(await publica(home, {}), {}, "no token: nothing sent");
+    assert.deepEqual(await publishes(home, {}), {}, "no token: nothing sent");
   });
   it("1.198.0: o próximo remédio (a hora da dose, com o remédio, a dose, quem e os minutos), sem nenhum: desconhecido", async () => {
     const { home } = setup({ app: { sensors_on: true } });
     home.token = "t";
-    const em = (min) => isoWithOffset(new Date(Date.now() + min * 60000));
-    let c = await publica(home, {
+    const at = (min) => isoWithOffset(new Date(Date.now() + min * 60000));
+    let c = await publishes(home, {
       meds: [
-        { summary: "Lecitina", time: "08:00", start: em(-30), who: "Beto", state: "atrasado" },
-        { summary: "Ômega", time: "22:00", start: em(240), state: "depois" },
-        { summary: "Vitamina D", time: "12:00", start: em(90), dose: "1 cápsula", who: "Ana", state: "depois" },
+        { summary: "Lecitina", time: "08:00", start: at(-30), who: "Beto", state: "atrasado" },
+        { summary: "Ômega", time: "22:00", start: at(240), state: "depois" },
+        { summary: "Vitamina D", time: "12:00", start: at(90), dose: "1 cápsula", who: "Ana", state: "depois" },
         { summary: "Sem hora", start: "2026-11-02", state: "depois" },
-        { summary: "Tomado", time: "11:00", start: em(30), state: "tomado", taken: {} },
+        { summary: "Tomado", time: "11:00", start: at(30), state: "tomado", taken: {} },
       ],
     });
     const p = c["sensor.cronologia_proximo_remedio"];
-    assert.equal(Date.parse(p.state), Date.parse(em(90)) - (Date.parse(em(90)) % 1000));
+    assert.equal(Date.parse(p.state), Date.parse(at(90)) - (Date.parse(at(90)) % 1000));
     assert.deepEqual([p.attributes.friendly_name, p.attributes.device_class, p.attributes.remedio, p.attributes.dose, p.attributes.quem], ["CronologIA: próximo remédio", "timestamp", "Vitamina D", "1 cápsula", "Ana"]);
     assert.ok(Math.abs(p.attributes.minutos - 90) <= 1, `minutos ${p.attributes.minutos}`);
-    c = await publica(home, { meds: [{ summary: "Ômega", time: "22:00", start: em(240), state: "depois" }] });
+    c = await publishes(home, { meds: [{ summary: "Ômega", time: "22:00", start: at(240), state: "depois" }] });
     assert.deepEqual([c["sensor.cronologia_proximo_remedio"].attributes.dose, c["sensor.cronologia_proximo_remedio"].attributes.quem], [null, null]);
-    c = await publica(home, { meds: [{ summary: "Lecitina", time: "08:00", start: em(-30), state: "atrasado" }] });
+    c = await publishes(home, { meds: [{ summary: "Lecitina", time: "08:00", start: at(-30), state: "atrasado" }] });
     assert.deepEqual([c["sensor.cronologia_proximo_remedio"].state, c["sensor.cronologia_proximo_remedio"].attributes.remedio, c["sensor.cronologia_proximo_remedio"].attributes.minutos], ["unknown", null, null]);
   });
   it("1.198.0: os minutos do próximo remédio sozinhos não mandam tudo de novo antes de 10 minutos", async () => {
@@ -2765,11 +2765,11 @@ describe("Home: the sensors with each kind of day", () => {
     home.token = "t";
     const start = isoWithOffset(new Date(Date.now() + 90 * 60000));
     home.index = { meds: [{ summary: "Vitamina D", time: "12:00", start, state: "depois" }], maint: [], routines: [], away: null, score: null };
-    let vezes = 0;
-    globalThis.fetch = async () => (vezes++, { ok: true });
+    let times = 0;
+    globalThis.fetch = async () => (times++, { ok: true });
     home.sensorsJson = "";
     await home.publishSensors();
-    const antes = vezes;
+    const before = times;
     home.index = { ...home.index };
     const realNow = Date.now;
     Date.now = () => realNow() + 2 * 60000;
@@ -2778,12 +2778,12 @@ describe("Home: the sensors with each kind of day", () => {
     } finally {
       Date.now = realNow;
     }
-    assert.equal(vezes, antes, "só os minutos mudaram");
+    assert.equal(times, before, "só os minutos mudaram");
   });
   it("1.198.0: as rotinas atrasadas (as do número dos Gráficos, com a rotina, quem e o período) e a próxima manutenção (a data, sem as vencidas)", async () => {
     const { home } = setup({ app: { sensors_on: true } });
     home.token = "t";
-    const c = await publica(home, {
+    const c = await publishes(home, {
       routines: [
         { kind: "rotina", summary: "Regar as plantas", who: "Ana", period: "manha", late: 2, done: null },
         { kind: "rotina", summary: "Trocar a roupa de cama", who: "", period: "", late: 1, done: null },
@@ -2802,44 +2802,44 @@ describe("Home: the sensors with each kind of day", () => {
     assert.deepEqual([r.attributes.friendly_name, r.attributes.unit_of_measurement, r.attributes.state_class], ["CronologIA: rotinas atrasadas", "rotinas", "measurement"]);
     const m = c["sensor.cronologia_proxima_manutencao"];
     assert.deepEqual([m.state, m.attributes.titulo, m.attributes.dias, m.attributes.device_class, m.attributes.friendly_name], ["2026-11-07", "Trocar o filtro do ar", 5, "date", "CronologIA: próxima manutenção"]);
-    const vazio = await publica(home, { maint: [{ summary: "Limpar a calha", state: "vencida", due: "2026-10-01", days: -30 }] });
-    assert.deepEqual([vazio["sensor.cronologia_proxima_manutencao"].state, vazio["sensor.cronologia_proxima_manutencao"].attributes.titulo, vazio["sensor.cronologia_rotinas_atrasadas"].state], ["unknown", null, 0]);
+    const empty = await publishes(home, { maint: [{ summary: "Limpar a calha", state: "vencida", due: "2026-10-01", days: -30 }] });
+    assert.deepEqual([empty["sensor.cronologia_proxima_manutencao"].state, empty["sensor.cronologia_proxima_manutencao"].attributes.titulo, empty["sensor.cronologia_rotinas_atrasadas"].state], ["unknown", null, 0]);
     // SE-VA1 e SE-VA3: o histórico longo nos que contam; o nome «CronologIA: …» em todos
     for (const id of ["sensor.cronologia_remedios_hoje", "sensor.cronologia_manutencoes_vencidas", "sensor.cronologia_rotinas_pendentes"]) assert.equal(c[id].attributes.state_class, "measurement", id);
-    const nomes = Object.values(c).filter(Boolean).map((b) => b.attributes.friendly_name);
-    assert.ok(nomes.length === 8 && nomes.every((n) => /^CronologIA: [a-zçãéáíóú]/.test(n)), nomes.join(", "));
+    const names = Object.values(c).filter(Boolean).map((b) => b.attributes.friendly_name);
+    assert.ok(names.length === 8 && names.every((n) => /^CronologIA: [a-zçãéáíóú]/.test(n)), names.join(", "));
   });
   it("1.198.0 (SE-VA2): o Home Assistant reiniciou (o de remédios sumiu): todos de novo; lá, fora do ar, nada mandado ou desligado: nada", async () => {
     const { home, store } = setup({ app: { sensors_on: true } });
     home.token = "t";
     home.index = { meds: [], maint: [], routines: [], away: null, score: null };
-    let pedidos = [];
-    globalThis.fetch = async (url, o) => (pedidos.push([url.split("/states/")[1], (o && o.method) || "GET"]), { ok: true, status: 200 });
+    let requests = [];
+    globalThis.fetch = async (url, o) => (requests.push([url.split("/states/")[1], (o && o.method) || "GET"]), { ok: true, status: 200 });
     assert.equal(await home.checkSensors(), false, "nada mandado ainda");
-    assert.equal(pedidos.length, 0);
+    assert.equal(requests.length, 0);
     await home.publishSensors();
-    pedidos = [];
+    requests = [];
     assert.equal(await home.checkSensors(), false);
-    assert.deepEqual(pedidos, [["sensor.cronologia_remedios_hoje", "GET"]]);
+    assert.deepEqual(requests, [["sensor.cronologia_remedios_hoje", "GET"]]);
     globalThis.fetch = async () => Promise.reject(new Error("offline"));
     assert.equal(await home.checkSensors(), false, "fora do ar: a volta seguinte vê");
-    pedidos = [];
-    globalThis.fetch = async (url, o) => (pedidos.push([url.split("/states/")[1], (o && o.method) || "GET"]), pedidos.length === 1 ? { ok: false, status: 404 } : { ok: true, status: 200 });
+    requests = [];
+    globalThis.fetch = async (url, o) => (requests.push([url.split("/states/")[1], (o && o.method) || "GET"]), requests.length === 1 ? { ok: false, status: 404 } : { ok: true, status: 200 });
     assert.equal(await home.checkSensors(), true);
-    assert.equal(pedidos.filter(([, m]) => m === "POST").length, 8, "todos de novo");
-    assert.ok(pedidos.some(([id, m]) => id === "sensor.cronologia_placar" && m === "DELETE"), "e o placar desligado sai de novo");
+    assert.equal(requests.filter(([, m]) => m === "POST").length, 8, "todos de novo");
+    assert.ok(requests.some(([id, m]) => id === "sensor.cronologia_placar" && m === "DELETE"), "e o placar desligado sai de novo");
     store.setApp({ sensors_on: false });
     assert.equal(await home.checkSensors(), false);
   });
   it("turned off: each sensor is deleted; offline, it goes with the next restart; no token: nothing", async () => {
     const { home } = setup();
-    const apagados = [];
-    globalThis.fetch = async (url, o) => (apagados.push(o.method), { ok: true });
+    const deleted = [];
+    globalThis.fetch = async (url, o) => (deleted.push(o.method), { ok: true });
     await home.removeSensors();
-    assert.equal(apagados.length, 0);
+    assert.equal(deleted.length, 0);
     home.token = "t";
     await home.removeSensors();
-    assert.ok(apagados.length >= 5 && apagados.every((m) => m === "DELETE"));
+    assert.ok(deleted.length >= 5 && deleted.every((m) => m === "DELETE"));
     globalThis.fetch = async () => Promise.reject(new Error("offline"));
     await home.removeSensors();
     assert.equal(home.sensorsJson, "");
@@ -2884,18 +2884,18 @@ describe("Home: people, the other answers", () => {
 describe("Home: a routine that moved, the other cases", () => {
   it("found again by its name when recreated; Desfazer with the event gone only clears; a skipped one keeps its text; Quem fez without the check or the person", async () => {
     const { home, store, ha } = setup({ app: { score: SCORE } });
-    const cama = { uid: "novo", summary: "Cama", start: "2026-11-04", end: "2026-11-05", description: "#rotina\nPontos: 5\nVolta: 2 dias depois de feita" };
-    home.tracked.set(CAL, { events: [{ uid: "x", summary: "Cama", rrule: "FREQ=DAILY" }, cama] });
-    assert.equal(home.movedRaw({ cal: CAL, uid: "velho", summary: "Cama", recreated: true }), cama);
+    const bed = { uid: "novo", summary: "Cama", start: "2026-11-04", end: "2026-11-05", description: "#rotina\nPontos: 5\nVolta: 2 dias depois de feita" };
+    home.tracked.set(CAL, { events: [{ uid: "x", summary: "Cama", rrule: "FREQ=DAILY" }, bed] });
+    assert.equal(home.movedRaw({ cal: CAL, uid: "velho", summary: "Cama", recreated: true }), bed);
     assert.ok(!home.movedRaw({ cal: "calendar.nada", uid: "velho", summary: "Cama", recreated: true }));
     assert.ok(!home.movedRaw({ cal: CAL, uid: "velho", summary: "Cama" }), "not recreated: only by its uid");
     store.setCheck("k1", { by: "Davi", kind: "rotina", moved: { cal: "calendar.nada", uid: "u", day: "2026-11-02" } });
     assert.deepEqual(await home.afterUndo("k1", store.data.checks.k1), { moved: false });
     assert.equal(store.data.checks.k1, undefined);
-    const antes = ha.sent.length;
+    const before = ha.sent.length;
     await home.afterUndo("k2", { skipped: true, moved: { cal: CAL, uid: "novo", day: "2026-11-02", start: "2026-11-02", end: "2026-11-03" } });
-    const upd = ha.sent.slice(antes).find((m) => m.type === "calendar/event/update");
-    assert.equal(upd.event.description, cama.description, "skipped: its history was not touched");
+    const upd = ha.sent.slice(before).find((m) => m.type === "calendar/event/update");
+    assert.equal(upd.event.description, bed.description, "skipped: its history was not touched");
     assert.equal(home.afterWho("nada", "Davi"), null);
     store.setCheck("k3", { by: "Davi", kind: "rotina", moved: { cal: CAL, uid: "novo" } });
     assert.equal(home.afterWho("k3", "Visita"), null);

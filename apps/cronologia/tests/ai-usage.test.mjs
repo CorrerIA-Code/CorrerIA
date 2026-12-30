@@ -212,7 +212,7 @@ describe("ai: AI (with a fake Home Assistant)", () => {
     const st = await new AI({ ha: fakeHA(), log: makeLog(), mediaDir: path.join(base, "media") }).status();
     assert.equal(st.ready, true);
     assert.equal(st.images, false);
-    assert.match(st.reason, /pasta de mídia do Home Assistant.+reinicie o CronologIA em Configurações › Aplicativos/);
+    assert.match(st.reason, /Não consegui preparar o arquivo para a IA.+reinicie o CronologIA em Configurações › Aplicativos/);
   });
   it("extract a message: calls ai_task.generate_data and counts the call", async () => {
     const records = [];
@@ -281,6 +281,7 @@ describe("usage: resultOf", () => {
     assert.equal(resultOf({ code: "RESOURCE_EXHAUSTED" }), "cota");
     assert.equal(resultOf(new Error("rate limit reached")), "cota");
     assert.equal(resultOf(new Error("Unexpected token < in JSON")), "formato");
+    assert.equal(resultOf(new Error("Não deu para ler a resposta da IA. Tente de novo.")), "formato", "a frase da tela, sem o código junto");
     assert.equal(resultOf(new Error("timeout")), "erro");
   });
 });
@@ -329,9 +330,9 @@ describe("usage: AiUsage", () => {
   });
   it("keeps 120 days and the last 40 calls", () => {
     const u = make();
-    const dias = {};
-    for (let i = 0; i < 130; i++) dias[new Date(2026, 0, 1 + i).toISOString().slice(0, 10)] = { chamadas: 1 };
-    fs.writeFileSync(u.file, JSON.stringify({ dias, ultimas: Array.from({ length: 45 }, () => ({})) }));
+    const days = {};
+    for (let i = 0; i < 130; i++) days[new Date(2026, 0, 1 + i).toISOString().slice(0, 10)] = { chamadas: 1 };
+    fs.writeFileSync(u.file, JSON.stringify({ dias: days, ultimas: Array.from({ length: 45 }, () => ({})) }));
     mock.timers.enable({ apis: ["Date"], now: at(2026, 11, 2).getTime() });
     u.record({ kind: "x" });
     const saved = JSON.parse(fs.readFileSync(u.file, "utf8"));
@@ -401,14 +402,14 @@ describe("usage: the defaults and the sensor that fails", () => {
   it("without the switch (enabled), the sensor counts as on; a sensor Home Assistant refuses only goes to the log", async () => {
     const log = makeLog();
     const u = new AiUsage({ dir: newDir(), sensor: "sensor.cronologia_ia_hoje", label: "CronologIA", rest: "http://ha/api", token: "t", log });
-    const enviados = [];
+    const sent = [];
     mock.method(globalThis, "fetch", async (url, op) => {
-      enviados.push([url, op.method]);
+      sent.push([url, op.method]);
       throw new Error("sem resposta");
     });
     u.record({ kind: "mensagem", entity: "ai_task.google", input: 400, output: 100 });
     await new Promise((r) => setImmediate(r));
-    assert.deepEqual(enviados[0], ["http://ha/api/states/sensor.cronologia_ia_hoje", "POST"], "on without the switch");
+    assert.deepEqual(sent[0], ["http://ha/api/states/sensor.cronologia_ia_hoje", "POST"], "on without the switch");
     assert.equal(u.summary().hoje.chamadas, 1, "the call was counted");
   });
 });

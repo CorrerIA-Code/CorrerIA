@@ -12,9 +12,9 @@ As regras de sempre dos textos da tela. O jeito de escrever, com exemplos, está
   janela da IA é a **Conversa**. Todo app é «o»: «no CronologIA», «do EconomIA», nunca «na».
 - **Os mesmos nomes em todos os apps**: **Salvar**, **Cancelar**, **Apagar**, **Desfazer**, **Fechar**; **Nova <coisa>** (o + no fim da lista);
   **Criar backup**, **Ver backups**, **Ver versões**, **Restaurar**, **Escolher arquivo**, **Baixar CSV**, **Baixar JSON**,
-  **Baixar ZIP**, **Apagar tudo**; **Selecionar**, **Alterar**, **Todos**; **Descartar** (sair sem salvar); **Adicionar na memória** (o botão da Memória da
+  **Baixar ZIP**, **Baixar banco de dados**, **Apagar tudo**; **Selecionar**, **Alterar**, **Todos**; **Descartar** (sair sem salvar); **Adicionar na memória** (o botão da Memória da
   IA, com o +); **Adicionar mais** (mais arquivos na Conversa); **Adicionar e abrir outro**; **Abrir tudo** e **Fechar tudo**; **Rotina** (o que se repete), **Começa** (o dia), **Repete** (Não,
-  Todo dia, Toda semana…) e **Observações** (o texto livre; num campo de uma linha só, **Observação**). Uma palavra nova que vale em mais de um app entra nesta lista.
+  Todo dia, Toda semana…) e **Observações** (o texto livre; num campo de uma linha só, **Observação**); **Limites das integrações** (o cartão dos Gráficos) e «limite», nunca «cota». Uma palavra nova que vale em mais de um app entra nesta lista.
 - **Vazio, espera e erro com as mesmas frases**:
   - Sem conexão: «Sem conexão com o Home Assistant. Tente de novo.» Onde a tela não carregou, a primeira frase e, embaixo, o
     botão **Tentar de novo**, com contorno. Quando a conexão volta, a tela carrega sozinha.
@@ -24,7 +24,8 @@ As regras de sempre dos textos da tela. O jeito de escrever, com exemplos, está
   - O que um cartão busca sozinho e não chegou: a frase e o **Tentar de novo** no lugar dele, nunca um vazio que não é verdade
     («Nenhuma senha cadastrada.») nem um Carregando que não acaba. Ele não pede de novo a cada desenho da tela.
   - A busca que não acha: «Nada com esse nome. Tente outra palavra.» e, embaixo, o botão **Limpar**, com contorno.
-  - A IA: «A IA chegou ao limite de uso por agora. Tente de novo mais tarde.» ou «A IA não respondeu. Tente de novo.» Quando o
+  - A IA: «A IA chegou ao limite de uso por agora. Tente de novo mais tarde.» ou «A IA não respondeu. Tente de novo.» Respondeu de um
+    jeito que o app não lê: «Não deu para ler a resposta da IA. Tente de novo.» Quando o
     app sabe que o problema é do lado dela (os erros 500, 503 e 529): «A IA está fora do ar ou sobrecarregada agora. Tente de
     novo daqui a pouco.» O texto técnico vai para o Registro, nunca para a tela.
   - O Home Assistant demorou: «O Home Assistant não respondeu. Espere um pouco e tente de novo.» Respondeu que não (um erro

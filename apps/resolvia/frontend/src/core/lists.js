@@ -1,8 +1,8 @@
 // As listas e os itens: ler, acompanhar o que muda, as cores e as preferências de cada lista. Mixed into <resolvia-panel>.
 import { colorOfDay } from "../shared/look.js";
 import {
-  F, has, PALETTE, colorById, autoColor, plural, listMeta, guessIcon, NO_COLOR, dueInfo, ymd, keyOf, isDone, naoSalvou, semConexao,
-  SEM_CONEXAO,
+  F, has, PALETTE, colorById, autoColor, plural, listMeta, guessIcon, NO_COLOR, dueInfo, ymd, keyOf, isDone, didNotSave, noConnection,
+  NO_CONNECTION,
 } from "../helpers/util.js";
 import { LOCAL_PREFS_KEY, store } from "./keys.js";
 
@@ -70,7 +70,7 @@ export const ListsCore = (Base) => class extends Base {
 
   _setItems(id, items) {
     const next = new Map(this._items);
-    next.set(id, this._pintaFila(id, items)); // Com o que foi marcado sem conexão e ainda vai
+    next.set(id, this._paintQueue(id, items)); // Com o que foi marcado sem conexão e ainda vai
     this._items = next;
   }
 
@@ -163,7 +163,7 @@ export const ListsCore = (Base) => class extends Base {
   }
 
   /** A cor da paleta que menos listas usam (no empate, a primeira da paleta). */
-  _corMenosUsada() {
+  _leastUsedColor() {
     const n = new Map(PALETTE.map((c) => [c.id, 0]));
     for (const l of this._L) if (l.color && n.has(l.color.id)) n.set(l.color.id, n.get(l.color.id) + 1);
     return PALETTE.reduce((a, c) => (n.get(c.id) < n.get(a.id) ? c : a)).id;
@@ -171,7 +171,7 @@ export const ListsCore = (Base) => class extends Base {
 
   /** false: não foi (a tela volta ao que o servidor tem). */
   async _saveListPrefs(id, changes) {
-    const antes = this._prefs;
+    const before = this._prefs;
     const lists = { ...this._prefs.lists };
     const merged = { ...(lists[id] || {}) };
     for (const [k, v] of Object.entries(changes)) {
@@ -186,8 +186,8 @@ export const ListsCore = (Base) => class extends Base {
         const res = await this.hass.callWS({ type: "resolvia/prefs/set_list", entity_id: id, prefs: changes });
         this._prefs = { lists: res.lists || {}, app: res.app || {} };
       } catch (e) {
-        this._prefs = antes;
-        naoSalvou(this, e, "", semConexao(e) ? "" : "Não consegui salvar a personalização");
+        this._prefs = before;
+        didNotSave(this, e, "", noConnection(e) ? "" : "Não consegui salvar a personalização");
         return false;
       }
     } else store.set(LOCAL_PREFS_KEY, this._prefs);
@@ -195,7 +195,7 @@ export const ListsCore = (Base) => class extends Base {
   }
 
   async _saveAppPrefs(changes) {
-    const antes = this._prefs;
+    const before = this._prefs;
     const app = { ...this._prefs.app };
     for (const [k, v] of Object.entries(changes)) {
       if (v === null || v === "") delete app[k];
@@ -207,8 +207,8 @@ export const ListsCore = (Base) => class extends Base {
         const res = await this.hass.callWS({ type: "resolvia/prefs/set_app", prefs: changes });
         this._prefs = { lists: res.lists || {}, app: res.app || {} };
       } catch (e) {
-        this._prefs = antes;
-        this._showToast(semConexao(e) ? SEM_CONEXAO : "Não consegui salvar a preferência");
+        this._prefs = before;
+        this._showToast(noConnection(e) ? NO_CONNECTION : "Não consegui salvar a preferência");
         return false; // quem chamou não diz que salvou
       }
     } else store.set(LOCAL_PREFS_KEY, this._prefs);
@@ -237,21 +237,21 @@ export const ListsCore = (Base) => class extends Base {
    */
   _subscribeData() {
     if (!this.hass || !this.hass.connection) return;
-    this._dataUnsub = this.hass.connection.subscribeMessage(() => this._dadosMudaram(), { type: "resolvia/data/subscribe" }).catch(() => null);
+    this._dataUnsub = this.hass.connection.subscribeMessage(() => this._dataWasUpdated(), { type: "resolvia/data/subscribe" }).catch(() => null);
   }
 
-  _dadosMudaram() {
+  _dataWasUpdated() {
     clearTimeout(this._dadosTimer);
     this._dadosTimer = setTimeout(() => {
       this._loadPrefs();
       this._loadPoints();
       this._loadRooms();
       this._loadExternal();
-      this._loadPassos();
-      this._loadDaTarefa();
-      this._loadFolhas();
-      this._loadChegar();
-      this._loadConsertos();
+      this._loadSteps();
+      this._loadFromTask();
+      this._loadSheets();
+      this._loadArrive();
+      this._loadRepairs();
       this._loadPhotos();
     }, 300);
   }
@@ -294,11 +294,11 @@ export const ListsCore = (Base) => class extends Base {
     return new Date(d.getFullYear(), d.getMonth(), d.getDate() + days).getTime();
   }
 
-  _setRule(entityId, { uid, summary, days, tipo, dias, dia, mes, cada, desde, uteis }) {
+  _setRule(entityId, { uid, summary, days, tipo: kind, dias: dayList, dia: day, mes: month, cada: each, desde: since, uteis: workdays }) {
     if (!this._rulesOk) return Promise.resolve();
     return this.hass
-      .callWS({ type: "resolvia/recurring/set", entity_id: entityId, uid: uid || undefined, summary, days: days || null, tipo, dias, dia, mes, cada, desde, uteis: !!uteis })
-      .catch((e) => naoSalvou(this, e, "a repetição", semConexao(e) ? "" : "Não consegui salvar a repetição"));
+      .callWS({ type: "resolvia/recurring/set", entity_id: entityId, uid: uid || undefined, summary, days: days || null, tipo: kind, dias: dayList, dia: day, mes: month, cada: each, desde: since, uteis: !!workdays })
+      .catch((e) => didNotSave(this, e, "a repetição", noConnection(e) ? "" : "Não consegui salvar a repetição"));
   }
 
   /** Mais › Configurações › Opções › Controlar prazos: off, no deadline field and Sugestões without what is due. */
@@ -333,7 +333,7 @@ export const ListsCore = (Base) => class extends Base {
    * Só quem administra o Home Assistant importa, restaura e apaga tudo; dos outros, a tela esconde. Sem saber quem é (a prévia, dentro do CorrerIA),
    * aparece tudo: quem decide é o servidor.
    */
-  _administra() {
+  _manages() {
     const u = this.hass && this.hass.user;
     return !u || u.is_admin !== false;
   }

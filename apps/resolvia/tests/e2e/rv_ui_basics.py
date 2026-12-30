@@ -9,9 +9,9 @@ INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
 import asyncio, subprocess, os, json, time, shutil
 from playwright.async_api import async_playwright
-from database_lib import guardado
+from database_lib import kept
 # A régua da skill padroes-tela (medidas.md): o elemento contra a referência do mesmo papel; [] quando iguais
-REGUA = """((novo, ref) => {
+RULER = """((novo, ref) => {
   const acha = (s, r = document) => { const e = r.querySelector(s); if (e) return e;
     for (const h of r.querySelectorAll('*')) if (h.shadowRoot) { const x = acha(s, h.shadowRoot); if (x) return x; }
     return null; };
@@ -32,12 +32,12 @@ DATA, SHARE = f"{SP}/rvu-data", f"{SP}/rvu-share"
 for d in (DATA, SHARE): shutil.rmtree(d, ignore_errors=True)
 os.makedirs(SHARE)
 env = dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo")
-with open(f"{SP}/rvu_fake.log", "w") as saida:
-    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rvu_fake.log", "w") as exit_:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(0.6)
 appenv = dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099")
-with open(f"{SP}/rvu_app.log", "w") as saida:
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=appenv, stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rvu_app.log", "w") as exit_:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=appenv, stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 passed, failed = 0, []
 def check(c, label):
@@ -46,7 +46,7 @@ def check(c, label):
     if c: passed += 1
     else: failed.append(label)
 def presence(): return json.loads(Path(f"{SHARE}/resolvia/integracao.json").read_text())
-def stored(): return guardado(DATA)
+def stored(): return kept(DATA)
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
         with contextlib.suppress(Exception):
@@ -54,7 +54,7 @@ async def wait_for(fn, label, tries=40):
         await asyncio.sleep(0.25)
     check(False, label)
     return None
-async def open_casa(pg):
+async def open_home(pg):
     for _ in range(3):
         if await pg.locator(".items .item").count() and "Casa" in await pg.locator(".page").first.inner_text():
             return
@@ -83,7 +83,7 @@ async def main():
         check(not await sw.is_checked(), "no rules yet: repetition starts off")
         await pg.screenshot(path=f"{SP}/shots/rvu-rules-off.png")
         # item sheet: no repeat field
-        await open_casa(pg)
+        await open_home(pg)
         row = pg.locator(".items .item", has_text="Passar pano")
         await row.locator(".it-body").click(); await pg.wait_for_timeout(400)
         check(await pg.locator(".sheet .flabel", has_text="Repete").count() == 0, "off: the item has no repeat field")
@@ -93,7 +93,7 @@ async def main():
         await pg.locator(".more-row", has_text="Configurações").click(); await pg.wait_for_timeout(300); await pg.get_by_role("tab", name="Opções", exact=True).click(); await pg.wait_for_timeout(300)
         await sw.check(); await pg.wait_for_timeout(500)
         await wait_for(lambda: stored()["prefs"]["app"].get("repeat_on") is True, "switch saved on")
-        await open_casa(pg)
+        await open_home(pg)
         await row.locator(".it-body").click(); await pg.wait_for_timeout(400)
         check(await pg.locator(".sheet .flabel", has_text="Repete").count() == 1, "on: the field is back")
         await pg.locator(".sheet .pick", has_text="Depois de concluir").click()
@@ -104,7 +104,7 @@ async def main():
         check([await num.get_attribute("type"), await num.get_attribute("inputmode")] == ["text", "numeric"], "o Outro: texto com inputmode numeric")
         await num.fill(""); await num.press_sequentially("1a2"); await pg.wait_for_timeout(200)
         check(await num.input_value() == "12", f"só os números ficam ({await num.input_value()})")
-        r = await pg.evaluate(REGUA + "(%r, %r)" % (".sheet input.num", ".sheet textarea[data-obrigatorio='summary']"))
+        r = await pg.evaluate(RULER + "(%r, %r)" % (".sheet input.num", ".sheet textarea[data-obrigatorio='summary']"))
         alt = await num.evaluate("(e) => Math.round(e.getBoundingClientRect().height)")
         check([x for x in r if not x.startswith("altura")] == [] and alt == 50, f"a medida do campo do Item, 50 px ({r}, {alt})")
         await pg.locator(".sheet .pick", has_text="2 dias").click()
@@ -128,7 +128,7 @@ async def main():
         await wait_for(lambda: presence()["repete"] == {}, "the CronologIA sees nothing repeating")
         txt = await pg.locator("main .page").inner_text()
         check("pausada" not in txt.lower() and "Tarefas que se repetem" not in txt, "nothing left 'paused'")
-        await open_casa(pg)
+        await open_home(pg)
         check(await row.locator(".tag.rep").count() == 0, "off: no repetition chip on the row")
         # leftovers from 2.9–2.12 (switched off with rules): a button deletes them
         await pg.locator(".tab", has_text="Mais").click(); await pg.wait_for_timeout(300)

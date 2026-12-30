@@ -440,10 +440,10 @@ describe("deeplink: ?aba= opens a tab once", async () => {
 describe("util: soNumero (o campo de número é texto com inputmode=\"numeric\", sem as setas do navegador)", () => {
   it("o que não é número sai ao digitar, e o campo mostra o que ficou", () => {
     const e = { target: { value: "1a2b" } };
-    assert.equal(U.soNumero(e), "12");
+    assert.equal(U.numberOnly(e), "12");
     assert.equal(e.target.value, "12");
     const ok = { target: { value: "30" } };
-    assert.equal(U.soNumero(ok), "30");
+    assert.equal(U.numberOnly(ok), "30");
     assert.equal(ok.target.value, "30");
   });
 });

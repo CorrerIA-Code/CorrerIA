@@ -13,10 +13,10 @@ import unittest
 import unittest.mock as mock
 import urllib.error
 
-from tests.test_photos import PAINEL
-from tests.test_board import Base, S, pedir_url
-from tests.test_screen_read_only_connections import Tela166
-from tests.test_screen_last_backup import CasaEmDia
+from tests.test_photos import PANEL_UI
+from tests.test_board import Base, S, request_url
+from tests.test_screen_read_only_connections import Screen166
+from tests.test_screen_last_backup import HomeUpToDate
 from board import nasa as B
 from integrations import nasa_photo as N
 
@@ -62,7 +62,7 @@ class Reading(unittest.TestCase):
 
     def test_the_door(self):
         for answer, why in ((urllib.error.HTTPError("https://x", 503, "x", {}, None), "não respondeu"), (OSError("x"), "não respondeu"), (io.BytesIO(b"x" * 11), "grande demais")):
-            with mock.patch.object(N.internet, "abrir", side_effect=answer if isinstance(answer, Exception) else None, return_value=contextlib.nullcontext(answer)), self.assertRaisesRegex(N.NasaError, why):
+            with mock.patch.object(N.internet, "open_", side_effect=answer if isinstance(answer, Exception) else None, return_value=contextlib.nullcontext(answer)), self.assertRaisesRegex(N.NasaError, why):
                 N._open("https://science.nasa.gov/x", 10)
         with self.assertRaises(N.NasaError):
             N._open("http://127.0.0.1:9/x", 10)
@@ -146,12 +146,12 @@ class Keeping(unittest.TestCase):
 
 class Translating(Base):
     def test_by_the_house_ai(self):
-        S.salvar_config({"ia_on": False})
+        S.save_config({"ia_on": False})
         self.assertIsNone(B.translate("a", "b"))
-        S.salvar_config({"ia_on": True})
-        with mock.patch.object(S, "TOKEN", ""), mock.patch.object(B.answer, "quem_responde", return_value="ha"):
+        S.save_config({"ia_on": True})
+        with mock.patch.object(S, "TOKEN", ""), mock.patch.object(B.answer, "who_answers", return_value="ha"):
             self.assertIsNone(B.translate("a", "b"), "sem IA nenhuma")
-        with mock.patch.object(S, "TOKEN", "x"), mock.patch.object(B.answer, "quem_responde", return_value="ha"), mock.patch.object(B.home_assistant, "ha_post") as post:
+        with mock.patch.object(S, "TOKEN", "x"), mock.patch.object(B.answer, "who_answers", return_value="ha"), mock.patch.object(B.home_assistant, "ha_post") as post:
             post.return_value = {"service_response": {"data": "**Título: A nuvem da Ana**\n\nÉ gás.\nÉ poeira.\n"}}
             self.assertEqual(B.translate("Ana's cloud", "It is gas."), ("A nuvem da Ana", "É gás. É poeira."))
             self.assertIn("It is gas.", post.call_args.args[1]["instructions"])
@@ -160,9 +160,9 @@ class Translating(Base):
                 self.assertEqual(B.translate("a", "b"), ("", ""))
             post.side_effect = OSError("x")
             self.assertEqual(B.translate("a", "b"), ("", ""))
-        with mock.patch.object(B.answer, "quem_responde", return_value="gemini"), mock.patch.object(B.provider_apis, "gerar", return_value=("A nuvem\nÉ gás.", {}, "m")) as ask, mock.patch.object(B.providers, "registrar_direta") as used:
+        with mock.patch.object(B.answer, "who_answers", return_value="gemini"), mock.patch.object(B.provider_apis, "generate", return_value=("A nuvem\nÉ gás.", {}, "m")) as ask, mock.patch.object(B.providers, "record_direct") as used:
             self.assertEqual(B.translate("a", "b"), ("A nuvem", "É gás."))
-            ask.side_effect = B.provider_apis.ErroProvedor(503, "fora do ar")
+            ask.side_effect = B.provider_apis.ProviderError(503, "fora do ar")
             self.assertEqual(B.translate("a", "b"), ("", ""))
             self.assertEqual([c.args[0] for c in used.call_args_list], ["quadro:gemini"] * 2)
 
@@ -178,34 +178,34 @@ class InTheServer(Base):
         self.addCleanup(p.stop)
 
     def see(self, path, body=None):
-        return json.loads(pedir_url(self.url + path, "POST" if body else "GET", body, self.CAB)[1])
+        return json.loads(request_url(self.url + path, "POST" if body else "GET", body, self.HDR)[1])
 
     def test_from_the_new_board_to_the_full_screen(self):
         B.PHOTO.step(NOON)
         self.assertEqual((self.nasa.asked, self.see("/api/quadro/previa", {"lista": {"pronta": "nasa"}})["exemplo"]), ([], True), "sem o quadro, nada sai")
-        self.assertIn("quadro pronto «Foto da NASA do dia» adicionado", S.quadro_mudar({"lista": "Foto da NASA do dia", "bloco": "dir_meio"}))
+        self.assertIn("quadro pronto «Foto da NASA do dia» adicionado", S.board_change({"lista": "Foto da NASA do dia", "bloco": "dir_meio"}))
         self.assertTrue(B.PHOTO.wake.is_set())
-        self.assertIn("a foto de hoje não chegou", S.quadro_texto())
+        self.assertIn("a foto de hoje não chegou", S.board_text())
         B.PHOTO.step(NOON)
         page = next(p for p in self.see("/api/quadro")["paginas"] if p["id"] == "nasa")
         self.assertEqual((page["titulo"], page["bloco"], page["nasa"]["titulo"], page["nasa"]["texto"]), ("Foto da NASA do dia", "dir_meio", "A nuvem", "Gás."))
         self.assertNotIn("nasa", [p["id"] for p in self.see("/api/agora?novo=1")["paginas"]], "só na Tela cheia")
-        self.assertIn("«A nuvem», de 16/11, só na Tela cheia. Crédito: Beto Exemplo. Gás.", S.quadro_texto())
-        with S.urllib.request.urlopen(S.urllib.request.Request(self.url + "/api/fotos/" + page["nasa"]["id"], headers=self.CAB), timeout=10) as r:
+        self.assertIn("«A nuvem», de 16/11, só na Tela cheia. Crédito: Beto Exemplo. Gás.", S.board_text())
+        with S.urllib.request.urlopen(S.urllib.request.Request(self.url + "/api/fotos/" + page["nasa"]["id"], headers=self.HDR), timeout=10) as r:
             self.assertEqual((r.read(), r.headers["Content-Type"]), (JPG, "image/jpeg"))
         self.assertEqual(self.see("/api/estado")["quadro"]["nasa"], {"dia": "2026-11-16", "erro": ""})
         self.assertEqual(self.see("/api/quadro/previa", {"lista": {"pronta": "nasa"}})["pagina"]["nasa"]["titulo"], "A nuvem")
-        S.quadro_mudar({"lista": "Foto da NASA do dia", "ligada": False})
+        S.board_change({"lista": "Foto da NASA do dia", "ligada": False})
         B.PHOTO.step(NOON)
         self.assertIsNone(B.PHOTO.page(), "desligado, a cópia sai")
 
 
-class OnTheScreen(Tela166):
-    foto, cabe = CasaEmDia.foto, CasaEmDia.cabe
+class OnTheScreen(Screen166):
+    photo, fits = HomeUpToDate.photo, HomeUpToDate.fits
 
     def setUp(self):
         super().setUp()
-        self.publicar_app()
+        self.publish_app()
         os.makedirs(os.path.join(S.SHARE_DIR, "cronologia"), exist_ok=True)
         with open(os.path.join(S.SHARE_DIR, "cronologia", "integracao.json"), "w", encoding="utf-8") as f:
             json.dump({"app": "cronologia", "nome": "CronologIA", "versao": "1.261.0", "tela": "/api/hassio_ingress/AbC123_-xyz"}, f)
@@ -215,22 +215,22 @@ class OnTheScreen(Tela166):
         p = mock.patch.object(B, "PHOTO", N.NasaPhoto(folder, B.is_on, lambda *a: ("A nuvem da Ana", "Gás e poeira a 4 mil anos-luz."), lambda: ADDRESS, S.log, self.nasa))
         p.start()
         self.addCleanup(p.stop)
-        S.salvar_config({"cheia": True, "quadros_on": True, "quadro": {"ligado": True, "listas": []}})
+        S.save_config({"cheia": True, "quadros_on": True, "quadro": {"ligado": True, "listas": []}})
 
     def panel(self, tells):
         self.pg.unroute("**/api/hassio_ingress/**")
-        self.pg.route("**/api/hassio_ingress/**", lambda r: r.fulfill(body=PAINEL % tells, content_type="text/html"))
-        self.recarregar()
+        self.pg.route("**/api/hassio_ingress/**", lambda r: r.fulfill(body=PANEL_UI % tells, content_type="text/html"))
+        self.reload()
         self.pg.click('[data-a="cheia"]')
         self.pg.wait_for_function("() => { const p = document.querySelector('#painel'); return p && p.contentWindow.__b && p.contentWindow.__b.length; }")
         return next(f for f in self.pg.frames if "painel=1" in f.url)
 
     def test_new_board_preview_and_full_screen(self):
-        self.abrir(largura=1440, altura=900)
+        self.open_(width=1440, height=900)
         self.pg.add_init_script("Element.prototype.requestFullscreen = function () { return Promise.resolve(); };")
         self.nasa.body = base64.b64decode(self.pg.evaluate("""() => { const c = document.createElement('canvas'); c.width = 320; c.height = 200; const x = c.getContext('2d');
           x.fillStyle = '#101a3a'; x.fillRect(0, 0, 320, 200); x.fillStyle = '#e0709a'; x.beginPath(); x.arc(160, 100, 60, 0, 7); x.fill(); return c.toDataURL('image/jpeg').split(',')[1]; }"""))
-        self.ir("quadros")
+        self.go_to("quadros")
         self.pg.click('[data-aqui="qd-nova"]')
         self.pg.click('#qd-pronto [data-a="qd-modelo"][data-v="nasa"]')
         self.pg.click('#qd-onde [data-v="dir_meio"]')
@@ -244,7 +244,7 @@ class OnTheScreen(Tela166):
         self.pg.click('[data-a="qd-ver"]')
         self.pg.wait_for_function("() => { const i = document.querySelector('#qd-previa-corpo img.qp-foto'); return i && i.naturalWidth === 320; }")
         self.assertIn("Crédito: Beto Exemplo", self.pg.inner_text("#qd-previa-corpo .qp-legenda"))
-        self.foto("nasa-previa-1440")
+        self.photo("nasa-previa-1440")
         self.pg.keyboard.press("Escape")
         self.pg.keyboard.press("Escape")
         self.pg.click('#lado [data-a="lado-ir"] >> nth=0')
@@ -261,10 +261,10 @@ class OnTheScreen(Tela166):
         self.assertEqual(len(self.nasa.asked), 2, "a tela só lê a cópia: nada vai à NASA")
 
 
-for _kind, _base in ((Translating, Base), (InTheServer, Base), (OnTheScreen, Tela166)):  # os testes da base já rodam no arquivo deles
+for _kind, _base in ((Translating, Base), (InTheServer, Base), (OnTheScreen, Screen166)):  # os testes da base já rodam no arquivo deles
     for _name in [n for n in dir(_base) if n.startswith("test_")]:
         setattr(_kind, _name, None)
-del Base, CasaEmDia, Tela166, _kind, _base
+del Base, HomeUpToDate, Screen166, _kind, _base
 
 
 if __name__ == "__main__":

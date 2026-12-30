@@ -5,9 +5,9 @@
 // and no key works (401). The last use (who, when and which tool) goes to /data/correria-uso.json, for the screen. The same file in the ResolvIA,
 // the CronologIA and the MemorIA: what changes is in the options. The helpers (writePrivate, keyIn, addressOf, bearerIs, localIso)
 // also serve the share/<app>/integracao.json. extra: what this app adds to the file (the contract «Adicionar pelo CorrerIA»: tela, novos);
-// lembrarTela and telaGuardada keep the address of the screen in the browser (/data/tela.txt), from the header of the ingress. The central of the
+// rememberScreen and storedScreen keep the address of the screen in the browser (/data/tela.txt), from the header of the ingress. The central of the
 // CorrerIA (CorrerIA 1.131.0, «Central do CorrerIA (v1)» in its CONTRATO.md): the Claude and the Gemini of the CorrerIA in the AI selects of this
-// app (centrais) and the one way to the AI (gerarDados).
+// app (centrais) and the one way to the AI (generateData).
 import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -17,16 +17,16 @@ import { phrase } from "./ai-errors.js";
 import { speechNotice } from "./speech-privacy.js";
 import { resultOf } from "./usage.js";
 
-export const ROTA = "/api/integracao/ferramentas";
+export const ROUTE = "/api/integracao/ferramentas";
 
 /**
  * Um campo que a ferramenta não tem: a frase que diz à IA quais valem, e ela chama de novo (a mesma do InventarIA e do
  * OdisseIA). Sem isto, o campo sumia e a IA dizia à pessoa que tinha gravado. campos: todos os da ferramenta, também os de
  * uma opção desligada (a ferramenta diz qual opção); valem: os que ela tem agora. "" quando está tudo certo.
  */
-export function argumentoDesconhecido(args, campos, valem = campos) {
-  const sobra = Object.keys(args).filter((k) => !campos.includes(k)).sort();
-  return sobra.length ? `Argumento desconhecido: ${sobra.join(", ")}. Valem: ${valem.join(", ") || "nenhum"}.` : "";
+export function unknownArgument(args, fields, areValid = fields) {
+  const leftover = Object.keys(args).filter((k) => !fields.includes(k)).sort();
+  return leftover.length ? `Argumento desconhecido: ${leftover.join(", ")}. Valem: ${areValid.join(", ") || "nenhum"}.` : "";
 }
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -90,14 +90,14 @@ export function bearerIs(headers, key) {
 }
 
 /** The address of the screen of this app in the browser, inside the Home Assistant: /api/hassio_ingress/<token>. */
-export const TELA_RE = /^\/api\/hassio_ingress\/[A-Za-z0-9_-]+$/;
-const telas = new Map(); // arquivo -> the address last kept there (one read of the disk per start, not one per request)
+export const SCREEN_RE = /^\/api\/hassio_ingress\/[A-Za-z0-9_-]+$/;
+const screenList = new Map(); // arquivo -> the address last kept there (one read of the disk per start, not one per request)
 
 /** The address of the screen kept in the file (/data/tela.txt), checked; "" before the first time the screen opened. */
-export function telaGuardada(arquivo) {
+export function storedScreen(file) {
   try {
-    const t = fs.readFileSync(arquivo, "utf8").trim();
-    return TELA_RE.test(t) ? t : "";
+    const t = fs.readFileSync(file, "utf8").trim();
+    return SCREEN_RE.test(t) ? t : "";
   } catch {
     return "";
   }
@@ -108,14 +108,14 @@ export function telaGuardada(arquivo) {
  * so the files that carry it are written again}. Anything else in the header (another path, a direct request) is ignored.
  * The Home Assistant 2027.12 sends only the X-Forwarded-Prefix, with the same address. While both come, the X-Ingress-Path
  * is the one read: an older Home Assistant lets a X-Forwarded-Prefix of the browser through. */
-export function lembrarTela(headers, arquivo) {
+export function rememberScreen(headers, file) {
   const p = String((headers && (headers["x-ingress-path"] || headers["x-forwarded-prefix"])) || "").replace(/\/+$/, "");
-  if (!telas.has(arquivo)) telas.set(arquivo, telaGuardada(arquivo));
-  const antes = telas.get(arquivo);
-  if (!TELA_RE.test(p) || p === antes) return { tela: antes, mudou: false };
-  telas.set(arquivo, p);
+  if (!screenList.has(file)) screenList.set(file, storedScreen(file));
+  const before = screenList.get(file);
+  if (!SCREEN_RE.test(p) || p === before) return { tela: before, mudou: false };
+  screenList.set(file, p);
   try {
-    writePrivate(arquivo, p);
+    writePrivate(file, p);
   } catch {
     /* only after a restart it is missing, until the screen is opened again */
   }
@@ -123,7 +123,7 @@ export function lembrarTela(headers, arquivo) {
 }
 
 /** The fields every correria.json has (the contract): extra() never changes them. */
-const FIXOS = new Set(["app", "nome", "assunto", "url", "ip_url", "chave", "versao", "ferramentas", "gravado_em"]);
+const RECURRINGS = new Set(["app", "nome", "assunto", "url", "ip_url", "chave", "versao", "ferramentas", "gravado_em"]);
 
 /** The last use kept on disk, checked ({cliente, em, nome}), or null. Also reads the name of before (correria_uso.json). */
 function readUse(files) {
@@ -191,7 +191,7 @@ export class Correria {
       return {};
     }
     const out = {};
-    for (const [k, v] of Object.entries(e && typeof e === "object" ? e : {})) if (!FIXOS.has(k) && v !== undefined) out[k] = v;
+    for (const [k, v] of Object.entries(e && typeof e === "object" ? e : {})) if (!RECURRINGS.has(k) && v !== undefined) out[k] = v;
     return out;
   }
 
@@ -202,7 +202,7 @@ export class Correria {
         fs.rmSync(this.file, { force: true });
         return false;
       }
-      const body = { ...this.about, ...this.address(), ...this.extras(), chave: this.chave(), versao: this.version, ferramentas: ROTA, gravado_em: localIso() };
+      const body = { ...this.about, ...this.address(), ...this.extras(), chave: this.chave(), versao: this.version, ferramentas: ROUTE, gravado_em: localIso() };
       writePrivate(this.file, JSON.stringify(body, null, 1));
       this.warned = false;
       return true;
@@ -224,9 +224,9 @@ export class Correria {
   }
 
   /** A tool was used: who (Claude, Gemini, WhatsApp, CorrerIA), when and which tool, for the screen. Gives it back. */
-  used(cliente, nome) {
-    const who = String(cliente || "").replace(/\s+/g, " ").trim().slice(0, 40);
-    this.last = { cliente: who || "CorrerIA", em: localIso(), nome: String(nome || "").slice(0, 40) };
+  used(client, name) {
+    const who = String(client || "").replace(/\s+/g, " ").trim().slice(0, 40);
+    this.last = { cliente: who || "CorrerIA", em: localIso(), nome: String(name || "").slice(0, 40) };
     try {
       writePrivate(this.useFile, JSON.stringify(this.last));
     } catch {
@@ -246,7 +246,7 @@ export class Correria {
    * images, available, central, modelo}): only with the CorrerIA option on here and listed in central.json.
    */
   centrais() {
-    const c = this.enabled() ? lerCentral(this.centralFile) : null;
+    const c = this.enabled() ? readCentral(this.centralFile) : null;
     return c ? c.ia.map((x) => ({ id: x.id, name: x.nome, images: x.imagens !== false, available: true, central: true, modelo: x.modelo, ...(c.pesquisar && x.pesquisar !== false ? { pesquisar: true } : {}) })) : [];
   }
 
@@ -255,17 +255,17 @@ export class Correria {
    * The errors, short, for the person: 429 the limit of the day (and when to try again), 401/403 the CorrerIA did not
    * let, 400 the request, 502/503/no answer the AI did not answer.
    */
-  async gerar(ia, pedido, arquivos = [], { pesquisar = false } = {}) {
-    const c = this.enabled() ? lerCentral(this.centralFile) : null;
-    if (!c || !c.ia.some((x) => x.id === ia) || (pesquisar && !c.pesquisar)) throw coded("gone", centralSaiu(ia));
-    const anexos = pesquisar ? [] : anexosCentral(arquivos);
-    const corpo = { ia, task_name: pedido.task_name, instructions: pedido.instructions };
-    if (pedido.structure) corpo.structure = pedido.structure;
-    if (pesquisar) corpo.pesquisar = true;
-    if (anexos.length) corpo.anexos = anexos;
-    const out = await this._pedir(c, c.rota, corpo);
-    if (!out || typeof out !== "object" || !("data" in out)) throw coded("formato", "A IA pelo CorrerIA não respondeu no formato esperado. Tente de novo.");
-    return { data: out.data, ia: typeof out.ia === "string" ? out.ia : ia, modelo: typeof out.modelo === "string" ? out.modelo : "", uso: usoDe(out.uso) };
+  async gerar(ia, request, files = [], { pesquisar: doResearch = false } = {}) {
+    const c = this.enabled() ? readCentral(this.centralFile) : null;
+    if (!c || !c.ia.some((x) => x.id === ia) || (doResearch && !c.pesquisar)) throw coded("gone", hubLeft(ia));
+    const attachments = doResearch ? [] : hubAttachments(files);
+    const body = { ia, task_name: request.task_name, instructions: request.instructions };
+    if (request.structure) body.structure = request.structure;
+    if (doResearch) body.pesquisar = true;
+    if (attachments.length) body.anexos = attachments;
+    const out = await this._askFor(c, c.rota, body);
+    if (!out || typeof out !== "object" || !("data" in out)) throw coded("formato", "Não deu para ler a resposta da IA. Tente de novo.");
+    return { data: out.data, ia: typeof out.ia === "string" ? out.ia : ia, modelo: typeof out.modelo === "string" ? out.modelo : "", uso: usageOf(out.uso) };
   }
 
   /**
@@ -273,50 +273,50 @@ export class Correria {
    * with the option off here, or without their keys there); texto(id, pcm) is what was said to that one ("" when nothing was
    * understood), counted in the Uso da IA.
    */
-  paraFalar(usage) {
-    const central = () => (this.enabled() ? lerCentral(this.centralFile) : null);
+  toSpeak(usage) {
+    const central = () => (this.enabled() ? readCentral(this.centralFile) : null);
     return {
       opcoes: () => Object.entries((central() || {}).falas || {}).map(([id, f]) => ({ id, name: f.nome, notice: f.aviso })),
       texto: async (id, pcm) => {
         const c = central();
         const f = c && c.falas && c.falas[id];
-        if (!f) throw coded("gone", centralSaiu(id));
-        const quem = `O ${CENTRAL_IAS[id]}`;
-        const comeco = Date.now();
+        if (!f) throw coded("gone", hubLeft(id));
+        const who = `O ${HUB_AIS[id]}`;
+        const beginning = Date.now();
         let out = null;
-        let falha = null;
+        let failure = null;
         try {
-          out = await this._pedir(c, f.rota, { audio: Buffer.from(pcm).toString("base64"), ...(f.escolhe ? { ia: id } : {}) }, quem);
-          if (!out || typeof out.texto !== "string") throw coded("formato", `${quem} não respondeu no formato esperado. Tente de novo.`);
+          out = await this._askFor(c, f.rota, { audio: Buffer.from(pcm).toString("base64"), ...(f.escolhe ? { ia: id } : {}) }, who);
+          if (!out || typeof out.texto !== "string") throw coded("formato", "Não deu para ler a resposta da IA. Tente de novo.");
           return out.texto.trim();
         } catch (err) {
-          falha = err;
+          failure = err;
           throw err;
         } finally {
-          usage.record({ kind: "voz", entity: id, seconds: (Date.now() - comeco) / 1000, result: resultOf(falha), uso: out ? usoDe(out.uso) : null });
+          usage.record({ kind: "voz", entity: id, seconds: (Date.now() - beginning) / 1000, result: resultOf(failure), uso: out ? usageOf(out.uso) : null });
         }
       },
     };
   }
 
   /** POST <url><rota> (ip_url when url does not answer at all): what a 200 brought, or the error in plain words. */
-  async _pedir(c, rota, corpo, quem = "A IA pelo CorrerIA") {
-    const body = JSON.stringify(corpo);
+  async _askFor(c, route, content, who = "A IA pelo CorrerIA") {
+    const body = JSON.stringify(content);
     const headers = { authorization: `Bearer ${this.chave()}`, "x-app": this.about.app, "content-type": "application/json" };
     let res = null;
-    let falha = null;
+    let failure = null;
     for (const base of [...new Set([c.url, c.ip_url].filter(Boolean))]) {
       try {
-        res = await fetch(`${base}${rota}`, { method: "POST", headers, body, signal: AbortSignal.timeout(this.centralTimeout) });
+        res = await fetch(`${base}${route}`, { method: "POST", headers, body, signal: AbortSignal.timeout(this.centralTimeout) });
         break;
       } catch (err) {
-        falha = err;
+        failure = err;
         if (err.name === "TimeoutError" || err.name === "AbortError") break; // it was asked: not again by the other way
       }
     }
     if (!res) {
-      this.log.warn(`CorrerIA: a central não respondeu (${falha.message})`);
-      throw coded("central_fora", `${quem} não respondeu. Tente de novo.`);
+      this.log.warn(`CorrerIA: a central não respondeu (${failure.message})`);
+      throw coded("central_fora", `${who} não respondeu. Tente de novo.`);
     }
     let out = null;
     try {
@@ -325,16 +325,16 @@ export class Correria {
       /* not JSON */
     }
     if (res.status === 200) return out;
-    const erro = out && typeof out.erro === "string" ? out.erro.replace(/\s+/g, " ").trim().replace(/[.!]+$/, "").slice(0, 200) : "";
-    this.log.warn(`CorrerIA: a central respondeu ${res.status}${erro ? ` (${erro})` : ""}`);
-    if (out && typeof out.motivo === "string") throw Object.assign(coded("pagina", `${erro}.`), { motivo: out.motivo });
+    const error = out && typeof out.erro === "string" ? out.erro.replace(/\s+/g, " ").trim().replace(/[.!]+$/, "").slice(0, 200) : "";
+    this.log.warn(`CorrerIA: a central respondeu ${res.status}${error ? ` (${error})` : ""}`);
+    if (out && typeof out.motivo === "string") throw Object.assign(coded("pagina", `${error}.`), { motivo: out.motivo });
     if (res.status === 429) {
-      const quando = esperaTexto(out && out.espera != null ? out.espera : res.headers.get("retry-after"));
-      throw coded("cota", `O limite do dia no CorrerIA acabou. Tente de novo ${quando ? `em ${quando}` : "mais tarde"}.`);
+      const when = waitText(out && out.espera != null ? out.espera : res.headers.get("retry-after"));
+      throw coded("cota", `O limite do dia no CorrerIA acabou. Tente de novo ${when ? `em ${when}` : "mais tarde"}.`);
     }
     if (res.status === 401 || res.status === 403) throw coded("central_negou", "O CorrerIA não deixou: confira Chaves para os módulos no CorrerIA.");
-    if (res.status === 400) throw coded("central_recusou", `O CorrerIA recusou o pedido${erro ? `: ${erro}` : ""}.`);
-    throw coded("central_fora", `${quem} não respondeu. Tente de novo.`);
+    if (res.status === 400) throw coded("central_recusou", `O CorrerIA recusou o pedido${error ? `: ${error}` : ""}.`);
+    throw coded("central_fora", `${who} não respondeu. Tente de novo.`);
   }
 }
 
@@ -343,23 +343,23 @@ export class Correria {
 // (X-App). The same request of ai_task.generate_data: only the way changes.
 
 /** The ids of the selects and the names of Uso da IA. */
-export const CENTRAL_IAS = { "correria.claude": "Claude pelo CorrerIA", "correria.gemini": "Gemini pelo CorrerIA", "correria.chatgpt": "ChatGPT pelo CorrerIA", "correria.openrouter": "OpenRouter pelo CorrerIA" };
+export const HUB_AIS = { "correria.claude": "Claude pelo CorrerIA", "correria.gemini": "Gemini pelo CorrerIA", "correria.chatgpt": "ChatGPT pelo CorrerIA", "correria.openrouter": "OpenRouter pelo CorrerIA" };
 /** The ones that turn speech into text. */
-const CENTRAL_FALAS = ["correria.gemini", "correria.chatgpt"];
-export const ehCentral = (id) => typeof id === "string" && Object.prototype.hasOwnProperty.call(CENTRAL_IAS, id);
+const HUB_SPEECHES = ["correria.gemini", "correria.chatgpt"];
+export const isCentral = (id) => typeof id === "string" && Object.prototype.hasOwnProperty.call(HUB_AIS, id);
 /** What the central takes in one request: up to 5 files, 20 MB in all, photos and PDFs. */
-export const CENTRAL_MAX_ANEXOS = 5;
+export const HUB_MAX_ATTACHMENTS = 5;
 const CENTRAL_MAX_BYTES = 20 * 1024 * 1024;
-const CENTRAL_TIPOS = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"]);
-const CENTRAL_LIMITE = "Pelo CorrerIA vão até 5 arquivos de cada vez (fotos e PDFs), 20 MB ao todo.";
+const HUB_KINDS = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"]);
+const HUB_LIMIT = "Pelo CorrerIA vão até 5 arquivos de cada vez (fotos e PDFs), 20 MB ao todo.";
 const coded = (code, message) => Object.assign(new Error(message), { code });
 
 /** The chosen one is gone from central.json (the key removed there, or the CorrerIA option off here): said in plain words. */
-export const centralSaiu = (id) => `O ${CENTRAL_IAS[id] || "CorrerIA"} não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os módulos no CorrerIA.`;
+export const hubLeft = (id) => `O ${HUB_AIS[id] || "CorrerIA"} não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os módulos no CorrerIA.`;
 
 /** 45 s, 12 min, 3 h 20 min: how long until the CorrerIA takes again (the espera of a 429, in seconds). */
-export function esperaTexto(segundos) {
-  const n = Math.ceil(Number(segundos));
+export function waitText(seconds) {
+  const n = Math.ceil(Number(seconds));
   if (!Number.isFinite(n) || n <= 0) return "";
   if (n < 60) return `${n} s`;
   if (n < 3600) return `${Math.ceil(n / 60)} min`;
@@ -367,65 +367,65 @@ export function esperaTexto(segundos) {
   return `${Math.floor(n / 3600)} h${m ? ` ${m} min` : ""}`;
 }
 
-const urlDe = (u) => (typeof u === "string" && /^https?:\/\/[^\s]+$/i.test(u) ? u.replace(/\/+$/, "") : "");
+const urlOf = (u) => (typeof u === "string" && /^https?:\/\/[^\s]+$/i.test(u) ? u.replace(/\/+$/, "") : "");
 
-const rotaDe = (x) => (x && typeof x.rota === "string" && /^\/[A-Za-z0-9/_-]*$/.test(x.rota) ? x.rota : "");
+const routeOf = (x) => (x && typeof x.rota === "string" && /^\/[A-Za-z0-9/_-]*$/.test(x.rota) ? x.rota : "");
 
 /** share/correria/central.json, checked: {url, ip_url, rota, ia: [{id, nome, modelo, imagens?, pesquisar?}]} (ia empty without gerar;
  *  imagens and pesquisar only come false: what that one does not do); fala: {rota,
  *  nome, aviso}, with the Gemini key there (the one that tells the voices apart, MemorIA); falas: {id: {rota, nome, escolhe, aviso}}, who turns
  *  speech into text (escolhe: the request says which; the CorrerIA before the 1.195.0 has only the Gemini); pagina: the
  *  route of the Leitor de página, only with it on; or null. */
-export function lerCentral(arquivo) {
+export function readCentral(file) {
   let c;
   try {
-    c = JSON.parse(fs.readFileSync(arquivo, "utf8"));
+    c = JSON.parse(fs.readFileSync(file, "utf8"));
   } catch {
     return null; // no CorrerIA, or no key there
   }
   if (!c || typeof c !== "object" || Array.isArray(c)) return null;
-  const url = urlDe(c.url);
-  const ipUrl = urlDe(c.ip_url);
-  const rota = rotaDe(c.gerar);
-  const pesquisar = Boolean(c.gerar && c.gerar.pesquisar === true);
-  const nomeDe = (x, id) => (typeof x.nome === "string" && x.nome.trim() ? x.nome.replace(/\s+/g, " ").trim().slice(0, 60) : CENTRAL_IAS[id]);
-  const fala = rotaDe(c.transcrever) && (url || ipUrl) ? { rota: c.transcrever.rota, nome: nomeDe(c.transcrever, "correria.gemini"), aviso: speechNotice("correria.gemini", c.transcrever.aviso) } : null;
-  const rotaFalas = url || ipUrl ? rotaDe(c.falas) : "";
-  const falas = rotaFalas
-    ? Object.fromEntries((Array.isArray(c.falas.ia) ? c.falas.ia : []).filter((x) => x && CENTRAL_FALAS.includes(x.id)).map((x) => [x.id, { rota: rotaFalas, nome: nomeDe(x, x.id), escolhe: true, aviso: speechNotice(x.id, x.aviso) }]))
-    : fala
-      ? { "correria.gemini": { ...fala, escolhe: false } }
+  const url = urlOf(c.url);
+  const ipUrl = urlOf(c.ip_url);
+  const route = routeOf(c.gerar);
+  const doResearch = Boolean(c.gerar && c.gerar.pesquisar === true);
+  const nameOf = (x, id) => (typeof x.nome === "string" && x.nome.trim() ? x.nome.replace(/\s+/g, " ").trim().slice(0, 60) : HUB_AIS[id]);
+  const speech = routeOf(c.transcrever) && (url || ipUrl) ? { rota: c.transcrever.rota, nome: nameOf(c.transcrever, "correria.gemini"), aviso: speechNotice("correria.gemini", c.transcrever.aviso) } : null;
+  const speechRoute = url || ipUrl ? routeOf(c.falas) : "";
+  const speeches = speechRoute
+    ? Object.fromEntries((Array.isArray(c.falas.ia) ? c.falas.ia : []).filter((x) => x && HUB_SPEECHES.includes(x.id)).map((x) => [x.id, { rota: speechRoute, nome: nameOf(x, x.id), escolhe: true, aviso: speechNotice(x.id, x.aviso) }]))
+    : speech
+      ? { "correria.gemini": { ...speech, escolhe: false } }
       : {};
   const ia = [];
-  for (const x of Array.isArray(c.ia) && rota && (url || ipUrl) ? c.ia : []) {
-    if (!x || !ehCentral(x.id) || ia.some((y) => y.id === x.id)) continue;
-    ia.push({ id: x.id, nome: nomeDe(x, x.id), modelo: typeof x.modelo === "string" ? x.modelo.slice(0, 80) : "", ...(x.imagens === false ? { imagens: false } : {}), ...(x.pesquisar === false ? { pesquisar: false } : {}) });
+  for (const x of Array.isArray(c.ia) && route && (url || ipUrl) ? c.ia : []) {
+    if (!x || !isCentral(x.id) || ia.some((y) => y.id === x.id)) continue;
+    ia.push({ id: x.id, nome: nameOf(x, x.id), modelo: typeof x.modelo === "string" ? x.modelo.slice(0, 80) : "", ...(x.imagens === false ? { imagens: false } : {}), ...(x.pesquisar === false ? { pesquisar: false } : {}) });
   }
-  const pagina = url || ipUrl ? rotaDe(c.pagina) : "";
-  return { url, ip_url: ipUrl, rota, ia, ...(pagina ? { pagina } : {}), ...(pesquisar ? { pesquisar: true } : {}), ...(fala ? { fala } : {}), ...(Object.keys(falas).length ? { falas } : {}) };
+  const page = url || ipUrl ? routeOf(c.pagina) : "";
+  return { url, ip_url: ipUrl, rota: route, ia, ...(page ? { pagina: page } : {}), ...(doResearch ? { pesquisar: true } : {}), ...(speech ? { fala: speech } : {}), ...(Object.keys(speeches).length ? { falas: speeches } : {}) };
 }
 
 /** The files of a request ([{data (base64), mime, nome?}]) as the central takes them: [{nome, tipo, base64}], checked. */
-export function anexosCentral(arquivos) {
-  const list = Array.isArray(arquivos) ? arquivos : [];
-  if (list.length > CENTRAL_MAX_ANEXOS) throw coded("invalid_format", CENTRAL_LIMITE);
+export function hubAttachments(files) {
+  const list = Array.isArray(files) ? files : [];
+  if (list.length > HUB_MAX_ATTACHMENTS) throw coded("invalid_format", HUB_LIMIT);
   let bytes = 0;
   const out = list.map((f, i) => {
-    const tipo = String((f && f.mime) || "image/jpeg").toLowerCase();
-    if (!CENTRAL_TIPOS.has(tipo)) throw coded("invalid_format", CENTRAL_LIMITE);
+    const kind = String((f && f.mime) || "image/jpeg").toLowerCase();
+    if (!HUB_KINDS.has(kind)) throw coded("invalid_format", HUB_LIMIT);
     const base64 = String((f && f.data) || "").replace(/^data:[^,]*,/, "").replace(/\s+/g, "");
     bytes += Math.floor((base64.length * 3) / 4);
-    const ext = tipo === "application/pdf" ? "pdf" : tipo.slice(6).replace("jpeg", "jpg");
-    const nome = String((f && f.nome) || "").replace(/\s+/g, " ").trim().slice(0, 80) || `arquivo-${i + 1}.${ext}`;
-    return { nome, tipo, base64 };
+    const ext = kind === "application/pdf" ? "pdf" : kind.slice(6).replace("jpeg", "jpg");
+    const name = String((f && f.nome) || "").replace(/\s+/g, " ").trim().slice(0, 80) || `arquivo-${i + 1}.${ext}`;
+    return { nome: name, tipo: kind, base64 };
   });
-  if (bytes > CENTRAL_MAX_BYTES) throw coded("invalid_format", CENTRAL_LIMITE);
+  if (bytes > CENTRAL_MAX_BYTES) throw coded("invalid_format", HUB_LIMIT);
   return out;
 }
 
 /** {entrada, saida, custo_usd} of the answer, as numbers (0 when missing), and precos_de (the month of the CorrerIA's
  *  price table, "2026-11"), only when it came right. */
-const usoDe = (u) => {
+const usageOf = (u) => {
   const n = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : 0);
   const out = { entrada: Math.round(n(u && u.entrada)), saida: Math.round(n(u && u.saida)), custo_usd: n(u && u.custo_usd) };
   if (u && typeof u.precos_de === "string" && /^20\d\d-(0[1-9]|1[0-2])$/.test(u.precos_de)) out.precos_de = u.precos_de;
@@ -434,50 +434,51 @@ const usoDe = (u) => {
 
 /**
  * The error of the AI of Home Assistant in plain words (ai-errors.js): why it refused or, with no known reason, what the AI itself said. The whole text («Error generating content due to: 429
- * RESOURCE_EXHAUSTED…») goes to the log; the code tells Uso da IA what happened. Home Assistant away has its own words.
+ * RESOURCE_EXHAUSTED…») goes to the log; the code tells Uso da IA what happened. Home Assistant away has its own words, and what nobody said (the time is up, `said: false`) is not
+ * quoted as if the AI had said it.
  */
-export function erroDaIa(err, log = null) {
+export function aiError(err, log = null) {
   if (err && ["ha_fora", "disconnected"].includes(err.code)) return err;
-  const como = resultOf(err || new Error("erro"));
-  const crua = String((err && err.message) || err).replace(/\s+/g, " ").trim().slice(0, 400);
-  if (log) log.warn(`IA do Home Assistant: ${crua}`);
-  return coded(como === "erro" ? "ha_error" : como, phrase(crua));
+  const how = resultOf(err || new Error("erro"));
+  const raw = String((err && err.message) || err).replace(/\s+/g, " ").trim().slice(0, 400);
+  if (log) log.warn(`IA do Home Assistant: ${raw}`);
+  return coded(how === "erro" ? "ha_error" : how, phrase(err && (err.code === "timeout" || err.said === false) ? "" : raw));
 }
 
 /**
  * The one way to the AI: the AI task of Home Assistant (ai_task.generate_data; the files written in the media folder `dir`,
- * at `rel`, for it to read, and removed after) or, for the ids of CENTRAL_IAS (correria.claude…), the central of the CorrerIA
+ * at `rel`, for it to read, and removed after) or, for the ids of HUB_AIS (correria.claude…), the central of the CorrerIA
  * (the files as base64). pedido: {task_name, instructions, structure?}. -> {data, uso} (uso only by the CorrerIA).
  * Never another AI in place of the chosen one: a CorrerIA that fails is an error, said to the person.
  */
-export async function gerarDados({ ha, correria, entity, pedido, arquivos = [], dir, rel, timeout = 120000, pesquisar = false }) {
-  if (ehCentral(entity)) {
-    if (!correria) throw coded("gone", centralSaiu(entity));
-    const r = await correria.gerar(entity, pedido, arquivos, { pesquisar });
+export async function generateData({ ha, correria, entity, pedido: request, arquivos: files = [], dir, rel, timeout = 120000, pesquisar: doResearch = false }) {
+  if (isCentral(entity)) {
+    if (!correria) throw coded("gone", hubLeft(entity));
+    const r = await correria.gerar(entity, request, files, { pesquisar: doResearch });
     return { data: r.data, uso: r.uso };
   }
   if (typeof entity === "string" && entity.startsWith("conversation.")) {
     const res = await ha
-      .send({ type: "call_service", domain: "conversation", service: "process", service_data: { text: pedido.instructions, agent_id: entity }, return_response: true }, timeout)
+      .send({ type: "call_service", domain: "conversation", service: "process", service_data: { text: request.instructions, agent_id: entity }, return_response: true }, timeout)
       .catch((err) => {
-        throw erroDaIa(err, ha.log);
+        throw aiError(err, ha.log);
       });
     const resp = res && res.response && res.response.response ? res.response.response : {};
     const speech = (resp.speech && resp.speech.plain && resp.speech.plain.speech) || "";
     if (resp.response_type === "error") {
-      throw erroDaIa(new Error(speech || "o assistente de conversa respondeu com erro"), ha.log);
+      throw aiError(speech ? new Error(speech) : Object.assign(new Error("o assistente de conversa respondeu com erro"), { said: false }), ha.log);
     }
     return { data: speech, uso: null };
   }
-  const att = arquivos.length ? writeAttachments(dir, rel, arquivos) : null;
+  const att = files.length ? writeAttachments(dir, rel, files) : null;
   try {
-    const data = { task_name: pedido.task_name, instructions: pedido.instructions, entity_id: entity };
-    if (pedido.structure) data.structure = pedido.structure;
+    const data = { task_name: request.task_name, instructions: request.instructions, entity_id: entity };
+    if (request.structure) data.structure = request.structure;
     if (att) data.attachments = att.attachments;
     const res = await ha.send({ type: "call_service", domain: "ai_task", service: "generate_data", service_data: data, return_response: true }, timeout);
     return { data: res && res.response ? res.response.data : null, uso: null };
   } catch (err) {
-    throw erroDaIa(err, ha.log);
+    throw aiError(err, ha.log);
   } finally {
     if (att) att.done();
   }

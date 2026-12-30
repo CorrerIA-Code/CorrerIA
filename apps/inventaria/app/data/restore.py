@@ -22,7 +22,7 @@ def _media_entries(z: zipfile.ZipFile):
         parts = info.filename.split("/")
         if len(parts) >= 2 and parts[-2] in ("photos", "thumbs") and settings.SAFE_FILE.fullmatch(parts[-1]):
             yield info, parts[-2], parts[-1]
-        elif len(parts) >= 2 and parts[-2] == "anexos" and settings.ANEXO_FILE.fullmatch(parts[-1]):
+        elif len(parts) >= 2 and parts[-2] == "anexos" and settings.ATTACHMENT_FILE.fullmatch(parts[-1]):
             yield info, "anexos", parts[-1]
 
 
@@ -39,11 +39,11 @@ def _zip_inventory(z: zipfile.ZipFile):
     try:
         return store.STORE.check_inventory(json.loads(z.read(cands[0]).decode("utf-8-sig")))
     except NotImplementedError:  # antes do RuntimeError, que é a classe dele
-        raise settings.ApiError(400, COMPACTADO) from None
+        raise settings.ApiError(400, COMPRESSED) from None
     except RuntimeError:  # o zipfile pede a senha
-        raise settings.ApiError(400, COM_SENHA) from None
+        raise settings.ApiError(400, WITH_PASSWORD) from None
     except (UnicodeDecodeError, ValueError, zipfile.BadZipFile, zlib.error, EOFError):
-        raise settings.ApiError(400, DANIFICADO) from None
+        raise settings.ApiError(400, DAMAGED) from None
 
 
 def _extract_media(z: zipfile.ZipFile) -> int:
@@ -56,18 +56,18 @@ def _extract_media(z: zipfile.ZipFile) -> int:
             raise settings.ApiError(400, "As fotos e os anexos do arquivo passam de 8 GB, o máximo para importar.")
         dst = os.path.join(settings.DATA_DIR, kind, name)
         if kind == "anexos":
-            os.makedirs(settings.ANEXOS_DIR, exist_ok=True)
+            os.makedirs(settings.ATTACHMENTS_DIR, exist_ok=True)
         if not os.path.exists(dst):
             try:
                 with z.open(info) as src, open(dst + ".tmp", "wb") as out:
                     shutil.copyfileobj(src, out)
             except OSError as e:  # o disco cheio: a foto pela metade não fica
-                safe_files.apagar(dst + ".tmp")
-                raise settings.nao_gravou(e) from e
+                safe_files.delete(dst + ".tmp")
+                raise settings.did_not_write(e) from e
             except (zipfile.BadZipFile, zlib.error, EOFError, RuntimeError) as e:  # RuntimeError: a senha e o NotImplementedError
-                safe_files.apagar(dst + ".tmp")
+                safe_files.delete(dst + ".tmp")
                 settings.log.warning("Importar: %s %s não abre: %s", "o anexo" if kind == "anexos" else "a foto", name, e)
-                raise settings.ApiError(400, COMPACTADO if isinstance(e, NotImplementedError) else COM_SENHA if isinstance(e, RuntimeError) else DANIFICADO) from None
+                raise settings.ApiError(400, COMPRESSED if isinstance(e, NotImplementedError) else WITH_PASSWORD if isinstance(e, RuntimeError) else DAMAGED) from None
             if kind == "anexos":
                 os.chmod(dst + ".tmp", 0o600)
             os.replace(dst + ".tmp", dst)
@@ -80,7 +80,7 @@ def _open_zip(path):
     try:
         return zipfile.ZipFile(path)
     except (zipfile.BadZipFile, OSError):
-        raise settings.ApiError(400, INCOMPLETO) from None
+        raise settings.ApiError(400, INCOMPLETE) from None
 
 
 def inspect_file(path: str) -> dict:
@@ -94,31 +94,31 @@ def inspect_file(path: str) -> dict:
                 return {"kind": "backup", "hasData": True, "items": len(data["items"]), "rooms": len(data["rooms"]), "photos": photos}
             if media:
                 return {"kind": "photos", "hasData": False, "items": 0, "rooms": 0, "photos": photos}
-        raise settings.ApiError(400, NAO_E_BACKUP)
+        raise settings.ApiError(400, NOT_A_BACKUP)
     data = _json_inventory(path)
     return {"kind": "json", "hasData": True, "items": len(data["items"]), "rooms": len(data["rooms"]), "photos": 0}
 
 
 def _json_inventory(path: str):
     """O inventário de um .json exportado. Um .zip sem o fim (começa com PK, mas o zipfile não abre) é o INCOMPLETO; o resto que não é um inventário,
-    o NAO_E_BACKUP (os textos da família)."""
+    o NOT_A_BACKUP (os textos da família)."""
     with open(path, "rb") as f:
         if f.read(2) == b"PK":
-            raise settings.ApiError(400, INCOMPLETO)
+            raise settings.ApiError(400, INCOMPLETE)
     try:
         with open(path, encoding="utf-8-sig") as f:
             return store.STORE.check_inventory(json.load(f))
     except (UnicodeDecodeError, ValueError):
-        raise settings.ApiError(400, NAO_E_BACKUP) from None
+        raise settings.ApiError(400, NOT_A_BACKUP) from None
 
 
-MIDIA_LOCK = threading.Lock()  # A faxina e o importar, um de cada vez
+MEDIA_LOCK = threading.Lock()  # A faxina e o importar, um de cada vez
 
 
 def restore_zip(path: str, prefix: str):
     """Restaura um .zip: com inventario.json troca o inventário e traz as fotos; sem ele (parte só de fotos)
     apenas acrescenta as fotos, sem mexer nos itens. Devolve (backup de segurança, fotos novas, trocou dados)."""
-    with MIDIA_LOCK:
+    with MEDIA_LOCK:
         return _restore_zip(path, prefix)
 
 
@@ -127,7 +127,7 @@ def _restore_zip(path: str, prefix: str):
         data = _zip_inventory(z)
         if data is None:
             if not any(True for _ in _media_entries(z)):
-                raise settings.ApiError(400, NAO_E_BACKUP)
+                raise settings.ApiError(400, NOT_A_BACKUP)
             return None, _extract_media(z), False
         safety = backup.safety_backup(prefix)
         added = _extract_media(z)
@@ -151,15 +151,14 @@ UPLOAD_MAX = 4 * 1024 ** 3
 # Os erros do Importar e das pastas do Home Assistant, iguais nos 8 apps; o detalhe vai para o registro
 NO_API = ("O InventarIA não consegue falar com o Home Assistant. Reinicie o InventarIA em Configurações › Aplicativos do Home "
           "Assistant.")
-GRANDE_IMPORTAR = f"O arquivo passa de {UPLOAD_MAX // 1048576} MB, o máximo para importar."
-NAO_E_BACKUP = "Este arquivo não é um backup do InventarIA. Escolha o arquivo de um Exportar ou de um backup."
-DANIFICADO = "O arquivo está danificado. Exporte de novo e tente outra vez."
-INCOMPLETO = "O arquivo está incompleto ou não é um backup. Baixe de novo e tente outra vez."
-COMPACTADO = "O arquivo foi compactado de um jeito que o InventarIA não lê. Use o arquivo do Exportar como veio."
-COM_SENHA = "O .zip tem senha. Use um backup sem senha."
-SEM_MIDIA = ("O InventarIA não consegue gravar na pasta de mídia do Home Assistant, por onde os arquivos vão à IA. Confira se há "
-             "espaço livre e reinicie o InventarIA em Configurações › Aplicativos do Home Assistant.")
-SEM_SHARE = ("O InventarIA não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há espaço livre e "
+BIG_IMPORT = f"O arquivo passa de {UPLOAD_MAX // 1048576} MB, o máximo para importar."
+NOT_A_BACKUP = "Este arquivo não é um backup do InventarIA. Escolha o arquivo de um Exportar ou de um backup."
+DAMAGED = "O arquivo está danificado. Exporte de novo e tente outra vez."
+INCOMPLETE = "O arquivo está incompleto ou não é um backup. Baixe de novo e tente outra vez."
+COMPRESSED = "O arquivo foi compactado de um jeito que o InventarIA não lê. Use o arquivo do Exportar como veio."
+WITH_PASSWORD = "O .zip tem senha. Use um backup sem senha."
+NO_MEDIA = "Não consegui preparar o arquivo para a IA. Confira se há espaço livre e reinicie o InventarIA em Configurações › Aplicativos do Home Assistant."
+NO_SHARE = ("O InventarIA não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há espaço livre e "
              "reinicie o InventarIA em Configurações › Aplicativos do Home Assistant.")
 
 

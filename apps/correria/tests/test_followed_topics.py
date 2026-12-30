@@ -42,14 +42,14 @@ class Base(TC.Base):
     def setUp(self):
         super().setUp()
         self.t, self.clock, self.sent, self.asked = S.TOPICS, [NOW], [], []
-        S._tirar_dado(S.TOPICS_FILE)
-        self.addCleanup(S._tirar_dado, S.TOPICS_FILE)
+        S._remove_datum(S.TOPICS_FILE)
+        self.addCleanup(S._remove_datum, S.TOPICS_FILE)
         self.swap(self.t, "now", lambda: self.clock[0].timestamp())
         self.swap(self.t, "research", self.research)
         self.swap(V, "_again", {})
         self.finds = [item("Entropy: Zero 3", ZERO, day="2026-12-26"), item("City 17", CITY)]
         self.pages, self.cut, self.wrong = [ZERO, CITY, LAMBDA], 0, None
-        S.salvar_config({"ia_on": True})
+        S.save_config({"ia_on": True})
         self.t.turn_on(True)
 
     def swap(self, target, name, value):
@@ -326,13 +326,13 @@ class TheNotices(Base):
         super().setUp()
         self.accepts, self.telegram, self.people = True, [], [{"id": "person.ana", "nome": "Ana", "usuario": "u-ana", "celulares": ["mobile_app_ana"]}, {"id": "person.beto", "nome": "Beto", "usuario": "u-beto", "celulares": ["mobile_app_beto"]}]
         self.swap(V.settings, "TOKEN", "x")
-        self.swap(N, "pessoas_com_celular", lambda *_: self.people)
-        self.swap(N, "mandar_aviso", self.phone)
-        self.swap(V.home_assistant, "pessoas_ha", lambda: [ANA])
-        self.swap(H.BOTOES, "novos", lambda subject, data, names, logins, until: [{"action": data, "title": t} for t in names.values()])
+        self.swap(N, "people_with_phone", lambda *_: self.people)
+        self.swap(N, "send_notice", self.phone)
+        self.swap(V.home_assistant, "ha_people", lambda: [ANA])
+        self.swap(H.BUTTONS, "new_ones", lambda subject, data, names, logins, until: [{"action": data, "title": t} for t in names.values()])
 
     def phone(self, phones, title, text, tag, **k):
-        self.sent.append((phones, title, text, k["abrir"], [b["title"] for b in k["botoes"]]))
+        self.sent.append((phones, title, text, k["open_"], [b["title"] for b in k["buttons"]]))
         return len(phones) if self.accepts else 0
 
     def with_telegram(self):
@@ -348,7 +348,7 @@ class TheNotices(Base):
                     raise telegram.TelegramError("Espere.", 429, "limite")
                 test.telegram.append((to, text, [b[1] for b in buttons]))
         self.wrong_message = False
-        S.salvar_config({"telegram_on": True})
+        S.save_config({"telegram_on": True})
         self.swap(S.TELEGRAM, "bot", Bot)
         self.swap(S.TELEGRAM, "read", lambda: {"people": {"person.ana": {"id": 111}}})
 
@@ -424,7 +424,7 @@ class TheNotices(Base):
         self.add(onde="dois")
         V.notify()
         self.assertEqual((len(self.sent), len(self.telegram)), (1, 3))
-        S.salvar_config({"telegram_on": False})
+        S.save_config({"telegram_on": False})
         self.t.edit(self.only()["id"], {"onde": "telegram"})
         self.finds.append(item("Projeto Lambda", LAMBDA))
         self.later(minutes=2)
@@ -438,7 +438,7 @@ class TheNotices(Base):
         news, taps = self.only()["novidades"][0]["id"], []
         bot = mock.Mock(token="1:x", answer_tap=lambda *a: taps.append(a))
         self.swap(S.TELEGRAM, "person_of", lambda account: "person.ana" if account == 111 else "")
-        self.swap(T.messages, "ja_vista", lambda seen: False)
+        self.swap(T.messages, "already_seen", lambda seen: False)
         for who in (111, 222):
             T.INBOX.receive({"update_id": 1, "callback_query": {"id": "7", "from": {"id": who}, "data": f"dispenso:{news}", "message": {"message_id": 5, "chat": {"type": "private"}}}}, bot)
         for _ in range(100):
@@ -454,10 +454,10 @@ class TheNotices(Base):
         V.tick()
         self.assertEqual((self.asked, self.sent), ([], []))
         self.t.turn_on(True)
-        S.salvar_config({"ia_on": False})
+        S.save_config({"ia_on": False})
         V.tick()
         self.assertEqual(self.asked, [], "com a IA desligada, nada é pesquisado")
-        S.salvar_config({"ia_on": True})
+        S.save_config({"ia_on": True})
         V.tick()
         self.assertEqual((len(self.asked), len(self.sent)), (1, 1))
 
@@ -468,7 +468,7 @@ class TheRoutes(Base):
         self.swap(V, "start", lambda topic_id, by_hand=False: self.t.claim(topic_id, by_hand) and self.t.search(topic_id, by_hand))
 
     def post(self, action, body=None, user="u-ana"):
-        st, r = TC.pedir_url(f"{self.url}/api/assuntos/{action}", "POST", body or {}, {"X-Remote-User-Id": user})
+        st, r = TC.request_url(f"{self.url}/api/assuntos/{action}", "POST", body or {}, {"X-Remote-User-Id": user})
         return st, json.loads(r or b"{}")
 
     def ok(self, action, **body):
@@ -477,7 +477,7 @@ class TheRoutes(Base):
         return r
 
     def test_from_off_to_the_list(self):
-        S._tirar_dado(S.TOPICS_FILE)
+        S._remove_datum(S.TOPICS_FILE)
         self.assertEqual(self.post("salvar", {"assunto": MODS})[0], 400, "desligado de início")
         self.assertEqual(self.ok("mudar", ligado=True)["assuntos"]["ligado"], True)
         got = self.ok("salvar", assunto=MODS, sites=SITES, cada=15, dia=None, hora="10:00", onde="celular")["itens"][0]
@@ -492,7 +492,7 @@ class TheRoutes(Base):
         self.assertEqual(self.ok("apagar", id=got["id"])["itens"], [])
         self.assertEqual(len(self.ok("trazer-de-volta", id=got["id"])["itens"]), 1)
         self.assertEqual((self.post("nada")[0], self.post("gosto", {"id": "x", "gosto": "gostei"})[0], self.post("gosto", {"id": news, "gosto": "x"})[0]), (400, 400, 400))
-        st, r = TC.pedir_url(f"{self.url}/api/assuntos", "GET", None, {"X-Remote-User-Id": "u-ana"})
+        st, r = TC.request_url(f"{self.url}/api/assuntos", "GET", None, {"X-Remote-User-Id": "u-ana"})
         self.assertEqual((st, len(json.loads(r)["itens"])), (200, 1))
 
     def test_the_name_of_a_site(self):
@@ -501,14 +501,14 @@ class TheRoutes(Base):
         self.assertEqual(self.ok("site", nome="https://www.moddb.com/games", assunto=MODS), {"nome": "moddb.com", "endereco": "moddb.com"}, "o endereço não passa pela IA")
         self.assertEqual(self.ok("site", nome="site da prefeitura", assunto=MODS)["endereco"], "")
         self.assertEqual(self.post("site", {"nome": " "})[0], 400)
-        self.swap(R, "write", mock.Mock(side_effect=I.ErroIA("fora", "x")))
+        self.swap(R, "write", mock.Mock(side_effect=I.AiError("fora", "x")))
         self.assertEqual(self.ok("site", nome="nexus")["endereco"], "", "sem a IA, a pessoa escreve")
 
     def test_the_test_notice(self):
-        self.swap(N, "_meu_celular", lambda user: {"celulares": ["mobile_app_ana"]})
-        self.swap(N, "mandar_aviso", lambda *a, **k: 1)
+        self.swap(N, "_my_phone", lambda user: {"celulares": ["mobile_app_ana"]})
+        self.swap(N, "send_notice", lambda *a, **k: 1)
         self.ok("testar")
-        self.swap(N, "mandar_aviso", lambda *a, **k: 0)
+        self.swap(N, "send_notice", lambda *a, **k: 0)
         self.assertEqual(self.post("testar")[1], {"erro": "O Home Assistant não aceitou o aviso."})
 
 
@@ -516,11 +516,11 @@ class TheTools(Base):
     def setUp(self):
         super().setUp()
         self.swap(V, "start", lambda topic_id, by_hand=False: self.t.claim(topic_id, by_hand) and self.t.search(topic_id, by_hand))
-        self.swap(S.FERR.apps, "lista", mock.Mock(return_value=[{"app": "gerencia", "nome": "GerencIA", "ferramentas": "x", "rota": "", "assunto": ""}]))
-        self.swap(S.FERR, "_lidas", mock.Mock(return_value=[]))
+        self.swap(S.TOOL_DEF.apps, "item_list", mock.Mock(return_value=[{"app": "gerencia", "nome": "GerencIA", "ferramentas": "x", "rota": "", "assunto": ""}]))
+        self.swap(S.TOOL_DEF, "_read_items", mock.Mock(return_value=[]))
 
     def use(self, name, **args):
-        return S.FERR.usar(S.FERR.achar("correria_" + name), args, ANA, "CorrerIA")
+        return S.TOOL_DEF.use(S.TOOL_DEF.find("correria_" + name), args, ANA, "CorrerIA")
 
     def test_everything_the_screen_does(self):
         self.swap(R, "write", lambda prompt: '{"endereco": "nexusmods.com"}')
@@ -552,23 +552,23 @@ class TheTools(Base):
         for text, comes in (("a cada 15 dias, me conta os mods novos de Half-Life 2", True), ("para de acompanhar os mods", True), ("dá preferência ao moddb e ao nexus", True), ("me avisa quando sair livro novo da autora", True),
                             ("quanto gastei este mês?", False), ("o que tem na agenda de hoje?", False)):
             with self.subTest(text=text):
-                self.assertEqual(bool(apps.FRASES["correria"].search(apps._sem_acento(text))), comes)
+                self.assertEqual(bool(apps.SENTENCES["correria"].search(apps._strip_accent(text))), comes)
 
     def test_off_and_without_ai(self):
-        self.assertTrue(S.FERR.achar("correria_acompanhar_assunto"))
-        S.salvar_config({"ia_on": False})
-        self.assertIsNone(S.FERR.achar("correria_acompanhar_assunto"))
-        S.salvar_config({"ia_on": True})
+        self.assertTrue(S.TOOL_DEF.find("correria_acompanhar_assunto"))
+        S.save_config({"ia_on": False})
+        self.assertIsNone(S.TOOL_DEF.find("correria_acompanhar_assunto"))
+        S.save_config({"ia_on": True})
         self.t.turn_on(False)
-        self.assertIsNone(S.FERR.achar("correria_assuntos_acompanhados"))
+        self.assertIsNone(S.TOOL_DEF.find("correria_assuntos_acompanhados"))
 
     def test_it_only_searches_so_there_is_no_link_to_check(self):
-        tool = S.FERR.achar("correria_acompanhar_assunto")
+        tool = S.TOOL_DEF.find("correria_acompanhar_assunto")
         self.assertFalse(E.is_built_link(tool, {"argumentos": {"assunto": MODS}}, [], []))
 
     def test_a_connected_ai_waits_for_a_person(self):
-        server = mcp.Servidor(S.FERR, "1", "x")
-        call = lambda name, **args: server.tratar({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": args}}, {"id": "k1", "pessoa": ANA, "cliente": "Claude"})["result"]  # noqa: E731
+        server = mcp.Server(S.TOOL_DEF, "1", "x")
+        call = lambda name, **args: server.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": args}}, {"id": "k1", "pessoa": ANA, "cliente": "Claude"})["result"]  # noqa: E731
         self.assertTrue(call("correria_acompanhar_assunto", assunto=MODS, pedida_por="")["isError"], "a IA não escreve esse campo")
         said = call("correria_acompanhar_assunto", assunto=MODS)["content"][0]["text"]
         self.assertIn("falta uma pessoa da casa conferir", said)
@@ -582,25 +582,25 @@ class TheTools(Base):
 class TheData(Base):
     def test_export_restore_and_start_over(self):
         self.add(sites=SITES)
-        z = S.exportar_zip()
+        z = S.export_zip()
         with zipfile.ZipFile(io.BytesIO(z)) as f:
             self.assertEqual(json.loads(f.read("assuntos.json"))["assuntos"][0]["assunto"], MODS)
-        S.comecar_do_zero()
+        S.start_from_scratch()
         self.assertEqual((self.t.items(), self.t.news(), self.t.is_on()), ([], [], False))
-        S.trocar_dados(z, "importar")
+        S.replace_data(z, "importar")
         self.assertEqual((self.names(), self.t.is_on()), (["City 17", "Entropy: Zero 3"], True))
 
     def test_the_views_for_excel(self):
         topic = self.add()
-        with S.BANCO._abrir() as c:
+        with S.DATABASE._open() as c:
             self.assertEqual(c.execute("SELECT assunto, a_cada_dias, hora FROM v_assuntos").fetchall(), [(MODS, 15, "10:00")])
             self.assertEqual(c.execute("SELECT assunto, novidade, link FROM v_novidades ORDER BY novidade").fetchall(), [(MODS, "City 17", CITY), (MODS, "Entropy: Zero 3", ZERO)])
         self.t.erase(topic["id"])
-        with S.BANCO._abrir() as c:
+        with S.DATABASE._open() as c:
             self.assertEqual(c.execute("SELECT count(*) FROM v_assuntos").fetchone(), (0,))
 
     def test_an_older_or_a_strange_record(self):
-        S.gravar_arquivo(S.TOPICS_FILE, {"ligado": True, "assuntos": [{"id": "a1", "assunto": MODS, "sites": ["x", {"endereco": "moddb.com", "nome": "moddb"}]}, {"id": "a2", "assunto": 5}, {"id": ""}, "x"], "novidades": [{"id": "n1", "assunto": "a9"}, 5]})
+        S.write_file(S.TOPICS_FILE, {"ligado": True, "assuntos": [{"id": "a1", "assunto": MODS, "sites": ["x", {"endereco": "moddb.com", "nome": "moddb"}]}, {"id": "a2", "assunto": 5}, {"id": ""}, "x"], "novidades": [{"id": "n1", "assunto": "a9"}, 5]})
         self.assertEqual([(t["id"], len(t["sites"])) for t in self.t.items()], [("a1", 1)])
         self.assertEqual((self.t.round(), self.t.news("a9")), (1, []))
 

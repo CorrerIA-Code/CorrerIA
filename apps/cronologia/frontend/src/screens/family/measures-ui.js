@@ -2,64 +2,64 @@
 // escala ficam em services/measure-rules.js; o que se guarda, em services/measures.js. O app mostra o número e nunca diz se está bom ou ruim.
 import { html, keyed, nothing, svg, unsafeSVG } from "../../../vendor/lit-all.min.js";
 import { ICONS } from "../../helpers/icons.js";
-import { QUAIS, TIPOS, confere, doPeriodo, grafico, lerNumero, numero, quando, texto } from "../../../../rootfs/app/services/measure-rules.js";
+import { WHICH_ONES, KINDS, checks, ofPeriod, chart, readNumber, number, when, text } from "../../../../rootfs/app/services/measure-rules.js";
 import { foldText } from "../../../../rootfs/app/services/kinds.js";
-import { corPessoa } from "./calendar-owners.js";
+import { personColor } from "./calendar-owners.js";
 import { datePickField } from "../../components/date-picker.js";
-import { outroBotao, outroLinha, vale } from "../now/other-number.js";
+import { otherButton, otherRow, isValid } from "../now/other-number.js";
 import { plural, ymd } from "../../helpers/util.js";
 import { timeField } from "../../components/when-picker.js";
 
 const icon = (name, cls = "") =>
   html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
-const inicial = (n) => (n || "?").trim().charAt(0).toUpperCase();
-const PRONTAS = [[30, "30 dias"], [90, "3 meses"], [365, "1 ano"], [0, "Tudo"]];
+const initial = (n) => (n || "?").trim().charAt(0).toUpperCase();
+const READY_LIST = [[30, "30 dias"], [90, "3 meses"], [365, "1 ano"], [0, "Tudo"]];
 const MAX = { dias: 3650, semanas: 520, meses: 120, anos: 10 };
-const DIAS = { dias: 1, semanas: 7, meses: 30, anos: 365 };
-const VE = 30; // quantas linhas a lista mostra antes do Ver todas
+const DAYS = { dias: 1, semanas: 7, meses: 30, anos: 365 };
+const SEES = 30; // quantas linhas a lista mostra antes do Ver todas
 const pad = (n) => String(n).padStart(2, "0");
 const hm = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const dm = (s) => `${s.slice(8, 10)}/${s.slice(5, 7)}`;
 /** «62,4 kg» por extenso, para quem ouve a tela: a pressão ganha a unidade. */
-const dita = (m) => (m.t === "pressao" ? `${texto(m)} mmHg` : texto(m));
+const spoken = (m) => (m.t === "pressao" ? `${text(m)} mmHg` : text(m));
 
-export const MedidasMixin = (Base) =>
+export const MeasurementsMixin = (Base) =>
   class extends Base {
-    _medOpcoes() {
+    _medOptions() {
       return { on: false, celular: false, ...(this._app("medidas", null) || {}) };
     }
 
-    _medAgora() {
+    _medNow() {
       return this._now || Date.now();
     }
 
     /** As pessoas e os pets da casa e, depois, quem só tem medida (saiu da lista). */
-    _medPessoas() {
-      const casa = this._ix().people || [];
-      const ditas = (this._ix().medidas || {}).pessoas || [];
-      const de = (nome) => (ditas.find((x) => foldText(x.quem) === foldText(nome)) || {}).ultimas || [];
+    _medPeople() {
+      const home = this._ix().people || [];
+      const spoken = (this._ix().medidas || {}).pessoas || [];
+      const src = (name) => (spoken.find((x) => foldText(x.quem) === foldText(name)) || {}).ultimas || [];
       return [
-        ...casa.map((p) => ({ nome: p.name, pet: !!p.pet, ultimas: de(p.name) })),
-        ...ditas.filter((x) => !casa.some((p) => foldText(p.name) === foldText(x.quem))).map((x) => ({ nome: x.quem, pet: false, ultimas: x.ultimas })),
+        ...home.map((p) => ({ nome: p.name, pet: !!p.pet, ultimas: src(p.name) })),
+        ...spoken.filter((x) => !home.some((p) => foldText(p.name) === foldText(x.quem))).map((x) => ({ nome: x.quem, pet: false, ultimas: x.ultimas })),
       ];
     }
 
     _medAvatar(p) {
-      return html`<span class="avatar pc" style=${corPessoa(this, p.nome)} aria-hidden="true">${p.pet ? icon("paw-print") : inicial(p.nome)}</span>`;
+      return html`<span class="avatar pc" style=${personColor(this, p.nome)} aria-hidden="true">${p.pet ? icon("paw-print") : initial(p.nome)}</span>`;
     }
 
     // ---------------------------------------------------------------- Mais › Família e o Agora
 
-    _renderMedidasPainel() {
-      const people = this._medPessoas();
-      if (!this._medOpcoes().on || !people.length) return nothing;
+    _renderMeasuresPanel() {
+      const people = this._medPeople();
+      if (!this._medOptions().on || !people.length) return nothing;
       return html`<div class="panel" id="medidas">
         ${this._secHead("activity", "Peso, pressão e febre")}
         <div class="field people-field">
           ${people.map(
-            (p) => html`<button type="button" class="row person-row" @click=${() => this._abreMedidas(p.nome)}>
+            (p) => html`<button type="button" class="row person-row" @click=${() => this._openMeasures(p.nome)}>
               ${this._medAvatar(p)}
-              <span class="grow"><div class="label">${p.nome}</div><div class="hint">${p.ultimas.length ? p.ultimas.map(texto).join(" · ") : "Nenhuma medida"}</div></span>
+              <span class="grow"><div class="label">${p.nome}</div><div class="hint">${p.ultimas.length ? p.ultimas.map(text).join(" · ") : "Nenhuma medida"}</div></span>
               ${icon("chevron-right")}
             </button>`,
           )}
@@ -68,105 +68,105 @@ export const MedidasMixin = (Base) =>
     }
 
     /** No Agora: a última de cada um (dos últimos 60 dias) e o Anotar medida. Na Tela cheia, não: a sala não precisa ver. */
-    _renderMedidasAgora() {
-      if (!this._medOpcoes().on || this._fullOn()) return nothing;
-      const l = this._medPessoas().map((p) => ({ ...p, ultimas: p.ultimas.filter((m) => m.recente) })).filter((p) => p.ultimas.length);
+    _renderMeasuresNow() {
+      if (!this._medOptions().on || this._fullOn()) return nothing;
+      const l = this._medPeople().map((p) => ({ ...p, ultimas: p.ultimas.filter((m) => m.recente) })).filter((p) => p.ultimas.length);
       return html`<div class="panel medidas" id="medidas-agora">
         ${this._panelHead("activity", "accent", "Peso, pressão e febre")}
         ${l.map(
-          (p) => html`<button type="button" class="bill gav" @click=${() => this._abreMedidas(p.nome)}>
+          (p) => html`<button type="button" class="bill gav" @click=${() => this._openMeasures(p.nome)}>
             ${this._medAvatar(p)}
-            <span class="bill-tx"><b>${p.nome}</b><small>${p.ultimas.map((m) => `${texto(m)}, ${quando(m.em, this._medAgora())}`).join(" · ")}</small></span>
+            <span class="bill-tx"><b>${p.nome}</b><small>${p.ultimas.map((m) => `${text(m)}, ${when(m.em, this._medNow())}`).join(" · ")}</small></span>
             ${icon("chevron-right")}
           </button>`,
         )}
-        <div class="med-agora"><button type="button" class="btn outline" @click=${() => this._abreMedida("")}>${icon("plus")}Anotar medida</button></div>
+        <div class="med-agora"><button type="button" class="btn outline" @click=${() => this._openMeasure("")}>${icon("plus")}Anotar medida</button></div>
       </div>`;
     }
 
     // ---------------------------------------------------------------- a janela
 
-    _abreMedidas(quem) {
-      this._openSheet("medidas", { quem, t: "", dias: 90, outro: null, todas: false });
-      return this._leMedidas(quem);
+    _openMeasures(who) {
+      this._openSheet("medidas", { quem: who, t: "", dias: 90, outro: null, todas: false });
+      return this._readMeasures(who);
     }
 
-    async _leMedidas(quem) {
-      if (!this._med || this._med.quem !== quem) this._med = { quem, lista: null, erro: "", remedios: [] };
+    async _readMeasures(who) {
+      if (!this._med || this._med.quem !== who) this._med = { quem: who, lista: null, erro: "", remedios: [] };
       try {
-        this._med = { ...this._med, lista: (await this.api.medidas(quem)).medidas, erro: "" };
+        this._med = { ...this._med, lista: (await this.api.medidas(who)).medidas, erro: "" };
       } catch (err) {
-        if (this._med.quem === quem) this._med = { ...this._med, erro: err.message };
+        if (this._med.quem === who) this._med = { ...this._med, erro: err.message };
       }
       this.requestUpdate();
       // quando cada remédio começou: vem do calendário, depois, sem segurar a janela
-      const r = this._med.lista && this._med.lista.length > 1 ? await this.api.folhaMedica().catch(() => null) : null;
-      const p = r && r.pessoas.find((x) => foldText(x.nome) === foldText(quem));
-      if (p && this._med.quem === quem) {
+      const r = this._med.lista && this._med.lista.length > 1 ? await this.api.medicalSheet().catch(() => null) : null;
+      const p = r && r.pessoas.find((x) => foldText(x.nome) === foldText(who));
+      if (p && this._med.quem === who) {
         this._med = { ...this._med, remedios: p.remedios || [] };
         this.requestUpdate();
       }
     }
 
-    _renderMedidasSheet() {
+    _renderMeasuresSheet() {
       const f = this._form;
       const m = this._med || {};
       const head = this._sheetHead(`Medidas de ${f.quem}`, null, "activity");
-      if (m.erro) return html`${head}<p class="field-hint" role="alert">${icon("circle-alert")}<span>${m.erro}</span></p><div class="sheet-actions"><button type="button" class="btn outline" @click=${() => this._leMedidas(f.quem)}>${icon("rotate-cw")}Tentar de novo</button></div>`;
+      if (m.erro) return html`${head}<p class="field-hint" role="alert">${icon("circle-alert")}<span>${m.erro}</span></p><div class="sheet-actions"><button type="button" class="btn outline" @click=${() => this._readMeasures(f.quem)}>${icon("rotate-cw")}Tentar de novo</button></div>`;
       if (!m.lista) return html`${head}<p class="field-hint">Lendo as medidas…</p>`;
-      let tipo = "";
-      const anotar = html`<button type="button" class="btn primary" @click=${() => this._abreMedida(f.quem, tipo)}>${icon("plus")}Anotar medida</button>`;
-      const tem = QUAIS.filter((t) => m.lista.some((x) => x.t === t));
-      tipo = tem.includes(f.t) ? f.t : ([...m.lista].pop() || {}).t || "";
-      if (!tipo) return html`${head}<p class="field-hint">${icon("info")}<span>Nenhuma medida anotada.</span></p><div class="sheet-actions">${anotar}</div>`;
-      const dias = f.outro ? (vale(f.outro, MAX) ? Number(f.outro.n) * DIAS[f.outro.unit] : 0) : f.dias;
-      const l = doPeriodo(m.lista, tipo, dias, this._medAgora());
-      const fim = l[l.length - 1];
-      const dif = tipo === "peso" && l.length > 1 ? Math.round((fim.v - l[0].v) * 100) / 100 : null;
-      const vista = [...l].reverse().slice(0, f.todas ? undefined : VE);
+      let kind = "";
+      const noteDown = html`<button type="button" class="btn primary" @click=${() => this._openMeasure(f.quem, kind)}>${icon("plus")}Anotar medida</button>`;
+      const has = WHICH_ONES.filter((t) => m.lista.some((x) => x.t === t));
+      kind = has.includes(f.t) ? f.t : ([...m.lista].pop() || {}).t || "";
+      if (!kind) return html`${head}<p class="field-hint">${icon("info")}<span>Nenhuma medida anotada.</span></p><div class="sheet-actions">${noteDown}</div>`;
+      const days = f.outro ? (isValid(f.outro, MAX) ? Number(f.outro.n) * DAYS[f.outro.unit] : 0) : f.dias;
+      const l = ofPeriod(m.lista, kind, days, this._medNow());
+      const end = l[l.length - 1];
+      const diff = kind === "peso" && l.length > 1 ? Math.round((end.v - l[0].v) * 100) / 100 : null;
+      const sight = [...l].reverse().slice(0, f.todas ? undefined : SEES);
       return html`${head}
-        ${tem.length > 1
+        ${has.length > 1
           ? html`<div class="field"><span class="flabel">Medida</span><div class="chip-row" role="group" aria-label="Medida">
-              ${tem.map((t) => html`<button type="button" class="pick ${tipo === t ? "on" : ""}" aria-pressed=${tipo === t ? "true" : "false"} @click=${() => this._setForm({ t, todas: false })}>${icon(TIPOS[t].icone)}<span>${TIPOS[t].nome}</span></button>`)}
+              ${has.map((t) => html`<button type="button" class="pick ${kind === t ? "on" : ""}" aria-pressed=${kind === t ? "true" : "false"} @click=${() => this._setForm({ t, todas: false })}>${icon(KINDS[t].icone)}<span>${KINDS[t].nome}</span></button>`)}
             </div></div>`
           : nothing}
         <div class="field"><span class="flabel">Período</span>
           <div class="chip-row cinco">
-            ${PRONTAS.map(([d, nome]) => {
+            ${READY_LIST.map(([d, name]) => {
               const on = !f.outro && f.dias === d;
-              return html`<button type="button" class="pick ${on ? "on" : ""}" aria-pressed=${on ? "true" : "false"} @click=${() => this._setForm({ dias: d, outro: null, todas: false })}>${icon("calendar-range")}<span>${nome}</span></button>`;
+              return html`<button type="button" class="pick ${on ? "on" : ""}" aria-pressed=${on ? "true" : "false"} @click=${() => this._setForm({ dias: d, outro: null, todas: false })}>${icon("calendar-range")}<span>${name}</span></button>`;
             })}
-            ${outroBotao({ on: !!f.outro, abre: () => !f.outro && this._setForm({ outro: { n: 6, unit: "meses" } }) })}
+            ${otherButton({ on: !!f.outro, abre: () => !f.outro && this._setForm({ outro: { n: 6, unit: "meses" } }) })}
           </div>
-          ${f.outro ? outroLinha({ e: f.outro, max: MAX, antes: "Últimos", rotulo: "Quantos dias, semanas, meses ou anos", muda: (e) => this._setForm({ outro: e }) }) : nothing}
+          ${f.outro ? otherRow({ e: f.outro, max: MAX, antes: "Últimos", rotulo: "Quantos dias, semanas, meses ou anos", muda: (e) => this._setForm({ outro: e }) }) : nothing}
         </div>
         ${l.length
           ? html`<div class="field med-sec">
-                ${keyed(tipo, html`<h4 class="flabel">${TIPOS[tipo].nome}</h4>`)}
-                <div class="med-ultima"><b>${texto(fim)}</b><span>${quando(fim.em, this._medAgora())}${dif === null ? "" : ` · ${dif > 0 ? "+" : dif < 0 ? "−" : ""}${numero(Math.abs(dif))}\u00a0kg no período`}</span></div>
-                ${this._renderMedGrafico(l, m.remedios)}
+                ${keyed(kind, html`<h4 class="flabel">${KINDS[kind].nome}</h4>`)}
+                <div class="med-ultima"><b>${text(end)}</b><span>${when(end.em, this._medNow())}${diff === null ? "" : ` · ${diff > 0 ? "+" : diff < 0 ? "−" : ""}${number(Math.abs(diff))}\u00a0kg no período`}</span></div>
+                ${this._renderMedChart(l, m.remedios)}
               </div>
               <div class="field med-sec med-lista">
                 <h4 class="flabel">${plural(l.length, "medida", "medidas")}</h4>
-                ${vista.map(
-                  (x) => html`<button type="button" class="row" @click=${() => this._abreMedida(f.quem, x.t, x)} aria-label="${dita(x)}, ${quando(x.em, this._medAgora(), true)}: editar">
-                    <b>${texto(x)}</b><span>${quando(x.em, this._medAgora(), true)}</span>${x.de === "cel" ? icon("smartphone") : nothing}${icon("chevron-right")}
+                ${sight.map(
+                  (x) => html`<button type="button" class="row" @click=${() => this._openMeasure(f.quem, x.t, x)} aria-label="${spoken(x)}, ${when(x.em, this._medNow(), true)}: editar">
+                    <b>${text(x)}</b><span>${when(x.em, this._medNow(), true)}</span>${x.de === "cel" ? icon("smartphone") : nothing}${icon("chevron-right")}
                   </button>`,
                 )}
-                ${vista.length < l.length ? html`<button type="button" class="text-btn" @click=${() => this._setForm({ todas: true })}>${icon("chevron-down")}Ver todas as ${l.length}</button>` : nothing}
+                ${sight.length < l.length ? html`<button type="button" class="text-btn" @click=${() => this._setForm({ todas: true })}>${icon("chevron-down")}Ver todas as ${l.length}</button>` : nothing}
               </div>`
           : html`<p class="field-hint">${icon("info")}<span>Nenhuma medida nesse período.</span></p>`}
-        <div class="comeco-acts"><button type="button" class="btn outline" @click=${() => this._medFolha(f.quem)}>${icon("stethoscope")}Levar para o médico</button></div>
-        <div class="sheet-actions">${anotar}</div>`;
+        <div class="comeco-acts"><button type="button" class="btn outline" @click=${() => this._medSheet(f.quem)}>${icon("stethoscope")}Levar para o médico</button></div>
+        <div class="sheet-actions">${noteDown}</div>`;
     }
 
     /** Só mostra: nada nele se toca. A linha tracejada é o dia em que um remédio começou. */
-    _renderMedGrafico(l, remedios) {
-      const g = grafico(l, remedios);
+    _renderMedChart(l, medicines) {
+      const g = chart(l, medicines);
       if (!g) return nothing;
       const [W, H] = [300, 120];
       const pt = (p) => `${(p.x * W).toFixed(1)} ${(p.y * H).toFixed(1)}`;
-      return html`<div class="med-graf" role="img" aria-label="${TIPOS[l[0].t].nome}: ${l.slice(-12).map((m) => `${dm(ymd(new Date(m.em)))} ${dita(m)}`).join(", ")}">
+      return html`<div class="med-graf" role="img" aria-label="${KINDS[l[0].t].nome}: ${l.slice(-12).map((m) => `${dm(ymd(new Date(m.em)))} ${spoken(m)}`).join(", ")}">
           <div class="med-esc" aria-hidden="true">${g.escala.map((e) => html`<span style="top:${(e.y * 100).toFixed(1)}%">${e.n}</span>`)}</div>
           <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
             ${g.escala.map((e) => svg`<path class="med-regua" d="M0 ${(e.y * H).toFixed(1)}H${W}"></path>`)}
@@ -178,121 +178,121 @@ export const MedidasMixin = (Base) =>
         ${g.marcas.length ? html`<ul class="med-remedios">${g.marcas.map((m) => html`<li>${icon("pill")}<span>${m.nome}: começou em ${dm(m.dia)}</span></li>`)}</ul>` : nothing}`;
     }
 
-    _medFolha(quem) {
-      this._openSubSheet("medico", { quem, dias: 90, outro: null, fixo: true });
-      return this._leFolha();
+    _medSheet(who) {
+      this._openSubSheet("medico", { quem: who, dias: 90, outro: null, fixo: true });
+      return this._readSheet();
     }
 
     // ---------------------------------------------------------------- Anotar medida
 
     /** quem "": do Agora, e a pessoa que usa já vem marcada. x: a medida que se muda. */
-    _abreMedida(quem, t = "", x = null) {
-      const people = this._medPessoas();
-      const eu = this._nowKey();
-      const dela = quem || (people.find((p) => foldText(p.nome) === foldText(eu) || foldText(eu).split(" ")[0] === foldText(p.nome)) || (people.length === 1 ? people[0] : {})).nome || "";
-      const d = new Date(x ? x.em : this._medAgora());
-      const ultimo = ((people.find((p) => p.nome === dela) || {}).ultimas || [])[0];
-      const form = { quem: dela, escolhe: !quem, t: t || (ultimo && ultimo.t) || "peso", v: x ? numero(x.v) : "", w: x && x.w ? String(x.w) : "", data: ymd(d), hora: hm(d), id: x ? x.id : "", era: x };
-      return quem ? this._openSubSheet("medida", form) : this._openSheet("medida", form);
+    _openMeasure(who, t = "", x = null) {
+      const people = this._medPeople();
+      const me = this._nowKey();
+      const its = who || (people.find((p) => foldText(p.nome) === foldText(me) || foldText(me).split(" ")[0] === foldText(p.nome)) || (people.length === 1 ? people[0] : {})).nome || "";
+      const d = new Date(x ? x.em : this._medNow());
+      const last = ((people.find((p) => p.nome === its) || {}).ultimas || [])[0];
+      const form = { quem: its, escolhe: !who, t: t || (last && last.t) || "peso", v: x ? number(x.v) : "", w: x && x.w ? String(x.w) : "", data: ymd(d), hora: hm(d), id: x ? x.id : "", era: x };
+      return who ? this._openSubSheet("medida", form) : this._openSheet("medida", form);
     }
 
-    _renderMedidaSheet() {
+    _renderMeasureSheet() {
       const f = this._form;
-      const k = TIPOS[f.t];
-      const campo = (chave, rotulo, un, exemplo) => html`<label class="field"><span class="flabel">${rotulo}</span>
-        <span class="money med-num"><input type="text" id="med-${chave}" inputmode="decimal" maxlength="14" data-obrigatorio=${chave} aria-required="true" aria-invalid=${this._falta === chave ? "true" : "false"} placeholder=${exemplo} .value=${f[chave]} @input=${(e) => {
+      const k = KINDS[f.t];
+      const field = (key, label, unit, example) => html`<label class="field"><span class="flabel">${label}</span>
+        <span class="money med-num"><input type="text" id="med-${key}" inputmode="decimal" maxlength="14" data-obrigatorio=${key} aria-required="true" aria-invalid=${this._missing === key ? "true" : "false"} placeholder=${example} .value=${f[key]} @input=${(e) => {
           e.target.value = e.target.value.replace(/[^\d.,]/g, "");
-          this._setForm({ [chave]: e.target.value });
-        }} @keydown=${(e) => e.key === "Enter" && !e.isComposing && this._saveMedida()} /><span>${un}</span></span></label>`;
-      return html`${this._sheetHead(f.id ? "Editar medida" : "Anotar medida", this._parentSheet ? () => this._voltarAoPai() : null, k.icone)}
+          this._setForm({ [key]: e.target.value });
+        }} @keydown=${(e) => e.key === "Enter" && !e.isComposing && this._saveMeasure()} /><span>${unit}</span></span></label>`;
+      return html`${this._sheetHead(f.id ? "Editar medida" : "Anotar medida", this._parentSheet ? () => this._backToParent() : null, k.icone)}
         ${f.escolhe
           ? html`<div class="field"><span class="flabel">Quem</span><div class="chip-row" role="group" aria-label="Quem">
-              ${this._medPessoas().map(
-                (p) => html`<button type="button" class="pick person list ${f.quem === p.nome ? "on" : ""}" style=${corPessoa(this, p.nome)} aria-pressed=${f.quem === p.nome ? "true" : "false"} @click=${() => this._setForm({ quem: p.nome })}><span class="avatar sm">${p.pet ? icon("paw-print") : inicial(p.nome)}</span><span>${p.nome}</span></button>`,
+              ${this._medPeople().map(
+                (p) => html`<button type="button" class="pick person list ${f.quem === p.nome ? "on" : ""}" style=${personColor(this, p.nome)} aria-pressed=${f.quem === p.nome ? "true" : "false"} @click=${() => this._setForm({ quem: p.nome })}><span class="avatar sm">${p.pet ? icon("paw-print") : initial(p.nome)}</span><span>${p.nome}</span></button>`,
               )}
             </div></div>`
           : nothing}
         <div class="field"><span class="flabel">Medida</span><div class="chip-row" role="group" aria-label="Medida">
-          ${QUAIS.map((t) => html`<button type="button" class="pick ${f.t === t ? "on" : ""}" aria-pressed=${f.t === t ? "true" : "false"} @click=${() => f.t !== t && this._setForm({ t, v: "", w: "" })}>${icon(TIPOS[t].icone)}<span>${TIPOS[t].nome}</span></button>`)}
+          ${WHICH_ONES.map((t) => html`<button type="button" class="pick ${f.t === t ? "on" : ""}" aria-pressed=${f.t === t ? "true" : "false"} @click=${() => f.t !== t && this._setForm({ t, v: "", w: "" })}>${icon(KINDS[t].icone)}<span>${KINDS[t].nome}</span></button>`)}
         </div></div>
         ${f.t === "pressao"
-          ? html`<div class="med-par">${campo("v", "Máxima", k.un, "120")}${campo("w", "Mínima", k.un, "80")}</div>`
-          : keyed(f.t, campo("v", k.nome, k.un, f.t === "peso" ? "Ex.: 62,4" : "Ex.: 37,8"))}
-        ${datePickField("Dia", f.data, (v) => this._setForm({ data: v }), { kind: "passado", max: ymd(new Date(this._medAgora())), bid: "med-dia" })}
+          ? html`<div class="med-par">${field("v", "Máxima", k.un, "120")}${field("w", "Mínima", k.un, "80")}</div>`
+          : keyed(f.t, field("v", k.nome, k.un, f.t === "peso" ? "Ex.: 62,4" : "Ex.: 37,8"))}
+        ${datePickField("Dia", f.data, (v) => this._setForm({ data: v }), { kind: "passado", max: ymd(new Date(this._medNow())), bid: "med-dia" })}
         <div class="field"><span class="flabel">Horário</span>${timeField(f.hora, (v) => this._setForm({ hora: v }))}</div>
         <div class="sheet-actions">
-          ${f.id ? html`<button type="button" class="btn danger lixeira" @click=${() => this._apagaMedida()} aria-label="Apagar">${icon("trash")}</button>` : nothing}
-          <button type="button" class="btn primary" ?disabled=${f.saving} @click=${() => this._saveMedida()}>${icon("check")}${f.saving ? "Salvando…" : "Salvar"}</button>
+          ${f.id ? html`<button type="button" class="btn danger lixeira" @click=${() => this._deletesMeasure()} aria-label="Apagar">${icon("trash")}</button>` : nothing}
+          <button type="button" class="btn primary" ?disabled=${f.saving} @click=${() => this._saveMeasure()}>${icon("check")}${f.saving ? "Salvando…" : "Salvar"}</button>
         </div>`;
     }
 
-    async _saveMedida() {
+    async _saveMeasure() {
       const f = this._form;
       if (f.saving) return;
       if (!f.quem) return this._showToast("Escolha de quem é a medida");
-      const v = lerNumero(f.v);
-      const w = lerNumero(f.w);
-      const c = confere({ t: f.t, v, w });
+      const v = readNumber(f.v);
+      const w = readNumber(f.w);
+      const c = checks({ t: f.t, v, w });
       if (c.erro) {
         this._showToast(c.erro);
-        return this._recusar(f.t === "pressao" && !Number.isNaN(v) && Number.isNaN(w) ? "w" : "v");
+        return this._refuse(f.t === "pressao" && !Number.isNaN(v) && Number.isNaN(w) ? "w" : "v");
       }
-      const em = new Date(`${f.data}T${f.hora}:00`);
-      if (!(em <= this._medAgora() + 60000)) return this._showToast("O dia e a hora não podem ser depois de agora");
+      const at = new Date(`${f.data}T${f.hora}:00`);
+      if (!(at <= this._medNow() + 60000)) return this._showToast("O dia e a hora não podem ser depois de agora");
       this._setForm({ saving: true });
-      const { quem, era } = f;
+      const { quem: who, era: was } = f;
       try {
-        const r = await this.api.anotaMedida(quem, { t: c.t, v: c.v, w: c.w, em: em.toISOString(), ...(f.id ? { id: f.id } : {}) });
+        const r = await this.api.noteMeasure(who, { t: c.t, v: c.v, w: c.w, em: at.toISOString(), ...(f.id ? { id: f.id } : {}) });
         this._haptic("success");
-        this._medSai({ t: c.t });
-        this._showToast(`${quem}: ${dita(r.medida)}`, { label: "Desfazer", run: () => this._medDesfaz(quem, era ? () => this.api.anotaMedida(quem, era) : () => this.api.apagaMedida(quem, r.medida.id)) });
+        this._medLeaves({ t: c.t });
+        this._showToast(`${who}: ${spoken(r.medida)}`, { label: "Desfazer", run: () => this._medUndo(who, was ? () => this.api.noteMeasure(who, was) : () => this.api.deletesMeasure(who, r.medida.id)) });
       } catch (err) {
         if (this._sheet === "medida") this._setForm({ saving: false });
         this._showToast(`Não consegui gravar: ${err.message}`);
       }
     }
 
-    async _apagaMedida() {
-      const { quem, era } = this._form;
+    async _deletesMeasure() {
+      const { quem: who, era: was } = this._form;
       try {
-        await this.api.apagaMedida(quem, era.id);
-        this._medSai({});
-        this._showToast(`${dita(era)}: apagada`, { label: "Desfazer", run: () => this._medDesfaz(quem, () => this.api.anotaMedida(quem, era)) });
+        await this.api.deletesMeasure(who, was.id);
+        this._medLeaves({});
+        this._showToast(`${spoken(was)}: apagada`, { label: "Desfazer", run: () => this._medUndo(who, () => this.api.noteMeasure(who, was)) });
       } catch (err) {
         this._showToast(`Não consegui apagar: ${err.message}`);
       }
     }
 
     /** Volta para a janela da pessoa, com a lista de novo, ou fecha (o Anotar do Agora). */
-    _medSai(ch) {
+    _medLeaves(ch) {
       if (!this._parentSheet) return this._closeSheet();
-      this._voltarAoPai(ch);
-      this._leMedidas(this._form.quem);
+      this._backToParent(ch);
+      this._readMeasures(this._form.quem);
     }
 
-    async _medDesfaz(quem, volta) {
+    async _medUndo(who, back) {
       try {
-        await volta();
+        await back();
       } catch (err) {
         this._showToast(err.message);
       }
-      if (this._sheet === "medidas" && this._form.quem === quem) this._leMedidas(quem);
+      if (this._sheet === "medidas" && this._form.quem === who) this._readMeasures(who);
     }
 
     // ---------------------------------------------------------------- Opções › Família
 
-    _renderMedidasOpcoes() {
-      const o = this._medOpcoes();
-      const escolheu = Object.values(this._sensoresDe("medidas")).some((v) => Object.keys(v).length);
-      const chave = (id, nome, frase) => html`<div class="row switch-row">
-        <div class="grow"><div class="label">${nome}</div><div class="hint">${frase}</div></div>
-        <label class="switch"><input type="checkbox" switch role="switch" .checked=${o[id]} @change=${(e) => this._saveAppPrefs({ medidas: { ...o, [id]: e.target.checked } })} aria-label=${nome} /><span class="track"></span></label>
+    _renderMeasuresOptions() {
+      const o = this._medOptions();
+      const chose = Object.values(this._sensoresDe("medidas")).some((v) => Object.keys(v).length);
+      const key = (id, name, sentence) => html`<div class="row switch-row">
+        <div class="grow"><div class="label">${name}</div><div class="hint">${sentence}</div></div>
+        <label class="switch"><input type="checkbox" switch role="switch" .checked=${o[id]} @change=${(e) => this._saveAppPrefs({ medidas: { ...o, [id]: e.target.checked } })} aria-label=${name} /><span class="track"></span></label>
       </div>`;
-      return html`${chave("on", "Peso, pressão e febre", "Para anotar a medida de cada pessoa e pet e levar o gráfico ao médico.")}
+      return html`${key("on", "Peso, pressão e febre", "Para anotar a medida de cada pessoa e pet e levar o gráfico ao médico.")}
         ${o.on
           ? html`<div class="sub-op"><div class="sub-box di-op">
-              ${chave("celular", "Trazer do celular ou da balança", "O peso, a pressão e a temperatura entram sem ninguém digitar.")}
-              ${o.celular ? html`${this._renderSensoresPessoas("medidas", (this._ix().people || []).map((p) => p.name))}${escolheu ? nothing : this._passosSensores("medidas")}` : nothing}
+              ${key("celular", "Trazer do celular ou da balança", "O peso, a pressão e a temperatura entram sem ninguém digitar.")}
+              ${o.celular ? html`${this._renderSensoresPessoas("medidas", (this._ix().people || []).map((p) => p.name))}${chose ? nothing : this._passosSensores("medidas")}` : nothing}
             </div></div>`
           : nothing}`;
     }

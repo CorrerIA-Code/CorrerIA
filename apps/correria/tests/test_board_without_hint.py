@@ -6,13 +6,13 @@ from tests.base import screen_source
 APP = screen_source()
 
 
-class ComoMostrarSemFrase(unittest.TestCase):
+class HowToShowWithoutSentence(unittest.TestCase):
     def test_o_proprio_sem_a_frase_embaixo(self):
         self.assertNotIn("O desenho feito para este quadro", APP)
         i = APP.index('aria-label="Como mostrar"')
-        trecho = APP[i:APP.index("\n", i)]
-        self.assertIn("['proprio', 'Próprio', 'sparkles']", trecho, "o Próprio continua nas escolhas")
-        self.assertNotIn('class="dica"', trecho)
+        excerpt = APP[i:APP.index("\n", i)]
+        self.assertIn("['proprio', 'Próprio', 'sparkles']", excerpt, "o Próprio continua nas escolhas")
+        self.assertNotIn('class="dica"', excerpt)
 
 
 if __name__ == "__main__":

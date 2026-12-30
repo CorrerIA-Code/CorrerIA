@@ -12,27 +12,27 @@ from fake_ha import DEFAULT_STATES, TOKEN
 
 SOFA = "Sofá de 3 lugares cinza-azulado"
 GOOGLE = "ai_task.google_ai_task"
-SO_TEXTO = "ai_task.texto_apenas"
+TEXT_ONLY = "ai_task.texto_apenas"
 GEMINI = "conversation.google_generative_ai"
 
 
-def tarefa(eid, nome=None, recursos=None, estado="unknown"):
-    attrs = {} if nome is None else {"friendly_name": nome}
-    if recursos is not None:
-        attrs["supported_features"] = recursos
-    return {"entity_id": eid, "state": estado, "attributes": attrs}
+def task(eid, name=None, features=None, state="unknown"):
+    attrs = {} if name is None else {"friendly_name": name}
+    if features is not None:
+        attrs["supported_features"] = features
+    return {"entity_id": eid, "state": state, "attributes": attrs}
 
 
-def pasta_temporaria() -> list[str]:
+def temporary_folder() -> list[str]:
     d = os.path.join(S.MEDIA_ROOT, S.AI_TMP_REL)
     return os.listdir(d) if os.path.isdir(d) else []
 
 
-def ha_fora_do_ar():
+def ha_is_down():
     return mock.patch.object(S, "HA_API", f"http://127.0.0.1:{helpers.free_port()}/core/api")
 
 
-class ComHA(UnitBase):
+class WithHA(UnitBase):
     """Um Home Assistant simulado para a classe toda (subir e parar custa meio segundo), zerado a cada teste."""
 
     @classmethod
@@ -53,51 +53,51 @@ class ComHA(UnitBase):
             p.start()
             self.addCleanup(p.stop)
 
-    def pedidos_ia(self):
+    def ai_requests(self):
         return self.ha.calls("POST", "/core/api/services/ai_task/generate_data")
 
 
-class Pedido:
+class Request:
     """O que as rotas de configuração usam do Handler: read_body e send_json."""
 
     def __init__(self, body=None):
         self.body = {} if body is None else body
-        self.status, self.resposta = None, None
+        self.status, self.response = None, None
 
     def read_body(self):
         return self.body
 
     def send_json(self, obj, status=200):
-        self.status, self.resposta = status, json.loads(json.dumps(obj, ensure_ascii=False))
+        self.status, self.response = status, json.loads(json.dumps(obj, ensure_ascii=False))
 
 
 # ---------------------------------------------------------------------------- IAs do Home Assistant
 
-class Entidades(ComHA):
+class Entities(WithHA):
     def test_tarefas_que_leem_fotos_vem_primeiro_e_depois_por_nome(self):
-        self.ha.states += [tarefa("ai_task.anthropic", "Anthropic", 2), tarefa("ai_task.ollama", "Ollama", 0)]
+        self.ha.states += [task("ai_task.anthropic", "Anthropic", 2), task("ai_task.ollama", "Ollama", 0)]
         tasks, _ = S.ai_entities()
-        self.assertEqual([t["id"] for t in tasks], ["ai_task.anthropic", GOOGLE, SO_TEXTO, "ai_task.ollama"])
+        self.assertEqual([t["id"] for t in tasks], ["ai_task.anthropic", GOOGLE, TEXT_ONLY, "ai_task.ollama"])
 
     def test_ordem_por_nome_ignora_maiusculas(self):
-        self.ha.states = [tarefa("ai_task.b", "Beta", 2), tarefa("ai_task.a", "alfa", 2)]
+        self.ha.states = [task("ai_task.b", "Beta", 2), task("ai_task.a", "alfa", 2)]
         self.assertEqual([t["name"] for t in S.ai_entities()[0]], ["alfa", "Beta"])
 
     def test_sem_nome_usa_o_id(self):
-        self.ha.states = [tarefa("ai_task.sem_nome", recursos=2), tarefa("conversation.sem_nome")]
+        self.ha.states = [task("ai_task.sem_nome", features=2), task("conversation.sem_nome")]
         tasks, agents = S.ai_entities()
         self.assertEqual((tasks[0]["name"], agents[0]["name"]), ("ai_task.sem_nome", "conversation.sem_nome"))
 
     def test_le_fotos_pelo_recurso_de_anexos(self):
-        casos = {2: True, 3: True, 6: True, 1: False, 4: False, 0: False, None: False}
-        self.ha.states = [tarefa(f"ai_task.r{n}", f"R{n}", r) for n, r in enumerate(casos)]
-        lidas = {t["id"]: t["attachments"] for t in S.ai_entities()[0]}
-        for n, (recursos, esperado) in enumerate(casos.items()):
-            with self.subTest(recursos=recursos):
-                self.assertEqual(lidas[f"ai_task.r{n}"], esperado)
+        cases = {2: True, 3: True, 6: True, 1: False, 4: False, 0: False, None: False}
+        self.ha.states = [task(f"ai_task.r{n}", f"R{n}", r) for n, r in enumerate(cases)]
+        read_items = {t["id"]: t["attachments"] for t in S.ai_entities()[0]}
+        for n, (features, awaited) in enumerate(cases.items()):
+            with self.subTest(recursos=features):
+                self.assertEqual(read_items[f"ai_task.r{n}"], awaited)
 
     def test_estado_da_tarefa_vem_junto(self):
-        self.ha.states = [tarefa("ai_task.fora", "Fora do ar", 2, estado="unavailable")]
+        self.ha.states = [task("ai_task.fora", "Fora do ar", 2, state="unavailable")]
         self.assertEqual(S.ai_entities()[0][0]["state"], "unavailable")
 
     def test_estado_sem_atributos_nao_quebra(self):
@@ -105,7 +105,7 @@ class Entidades(ComHA):
         self.assertEqual(S.ai_entities()[0], [{"id": "ai_task.cru", "name": "ai_task.cru", "attachments": False, "state": None}])
 
     def test_assistentes_em_ordem_de_nome(self):
-        self.ha.states += [tarefa("conversation.zeta", "Zeta"), tarefa("conversation.anthropic", "anthropic")]
+        self.ha.states += [task("conversation.zeta", "Zeta"), task("conversation.anthropic", "anthropic")]
         self.assertEqual([a["name"] for a in S.ai_entities()[1]], ["anthropic", "Google Generative AI", "Zeta"])
 
     def test_outras_entidades_ficam_de_fora(self):
@@ -130,7 +130,7 @@ class Entidades(ComHA):
         self.assertApiError(502, S.ai_entities, msg_part="recusou")
 
 
-class Estado(ComHA):
+class State(WithHA):
     def test_a_de_conversar_le_as_fotos_quando_a_de_fotos_esta_vazia(self):
         """Sem IA para ler fotos, quem lê é a de conversar (precisa aceitar fotos); a que saiu do Home Assistant avisa; com uma de conversar ou de
         fotos que saiu, vale a preferida de lá."""
@@ -170,7 +170,7 @@ class Estado(ComHA):
 
     def test_home_assistant_fora_do_ar_da_error_com_a_mensagem(self):
         self.store.settings.update(ai_entity=GOOGLE, ai_search=GEMINI)
-        with ha_fora_do_ar():
+        with ha_is_down():
             st = S.ai_status()
         self.assertEqual((st["ready"], st["reason"], st["entities"], st["agents"], st["selected"]), (False, "error", [], [], ""))
         self.assertIn("O Home Assistant não respondeu", st["message"])
@@ -181,7 +181,7 @@ class Estado(ComHA):
         st = S.ai_status()
         self.assertTrue(st["ready"], "Integrações continua mostrando o que existe no Home Assistant")
         self.assertEqual([c["path"] for c in self.ha.calls()], ["/core/api/states"])
-        self.assertEqual(self.pedidos_ia(), [])
+        self.assertEqual(self.ai_requests(), [])
 
     def test_ia_simulada_sem_token_fica_pronta(self):
         with mock.patch.object(S, "SUPERVISOR_TOKEN", None), mock.patch.object(S, "AI_MOCK", True):
@@ -189,7 +189,7 @@ class Estado(ComHA):
         self.assertEqual((st["ready"], [e["id"] for e in st["entities"]]), (True, ["ai_task.simulado"]))
 
 
-class EstadoSemHomeAssistant(UnitBase):
+class StateWithoutHomeAssistant(UnitBase):
     def test_sem_token_devolve_a_busca_escolhida(self):
         self.store.settings["ai_search"] = GEMINI
         st = S.ai_status()
@@ -198,7 +198,7 @@ class EstadoSemHomeAssistant(UnitBase):
 
 # ---------------------------------------------------------------------------- opções da casa
 
-class Opcoes(UnitBase):
+class Options(UnitBase):
     def test_ia_vem_ligada(self):
         self.assertEqual(self.store.settings, {})
         self.assertTrue(S.ai_enabled())
@@ -213,19 +213,19 @@ class Opcoes(UnitBase):
         self.assertFalse(S.zones_enabled())
 
     def test_zonas_so_ligam_com_verdadeiro(self):
-        for v, esperado in (("true", False), (1, False), (True, True)):
+        for v, awaited in (("true", False), (1, False), (True, True)):
             with self.subTest(v=v):
                 self.store.settings["zones"] = v
-                self.assertIs(S.zones_enabled(), esperado)
+                self.assertIs(S.zones_enabled(), awaited)
 
     def test_sensores_vem_desligados(self):
         self.assertFalse(S.sensors_enabled())
 
     def test_sensores_so_ligam_com_verdadeiro(self):
-        for v, esperado in (("sim", False), (1, False), (True, True)):
+        for v, awaited in (("sim", False), (1, False), (True, True)):
             with self.subTest(v=v):
                 self.store.settings["ha_sensors"] = v
-                self.assertIs(S.sensors_enabled(), esperado)
+                self.assertIs(S.sensors_enabled(), awaited)
 
     def test_ia_desligada_nao_desliga_as_zonas_nem_os_sensores(self):
         self.store.settings.update(ai=False, zones=True, ha_sensors=True)
@@ -265,46 +265,46 @@ class Opcoes(UnitBase):
 
 # ---------------------------------------------------------------------------- leitura de foto
 
-class LeituraDeFoto(ComHA):
-    def responde(self, items):
+class PhotoReading(WithHA):
+    def answers(self, items):
         self.ha.ai_reply = lambda kind, body: json.dumps({"items": items}, ensure_ascii=False)
 
     def test_nome_de_foto_inseguro_e_recusado_sem_chamar_o_home_assistant(self):
-        for nome in ("../inventario.json", "sala-1.gif", "", "/etc/passwd", None):
-            with self.subTest(nome=nome):
-                self.assertApiError(400, S.ai_identify, {"file": nome}, msg_part="Envie uma foto")
+        for name in ("../inventario.json", "sala-1.gif", "", "/etc/passwd", None):
+            with self.subTest(nome=name):
+                self.assertApiError(400, S.ai_identify, {"file": name}, msg_part="Envie uma foto")
         self.assertEqual(self.ha.calls(), [])
-        self.assertEqual(pasta_temporaria(), [])
+        self.assertEqual(temporary_folder(), [])
 
     def test_ia_desligada_nao_copia_a_foto_nem_chama_o_home_assistant(self):
         self.store.settings["ai"] = False
         self.assertApiError(409, S.ai_identify, {"file": "sala-1.jpg"})
-        self.assertEqual((self.ha.calls(), pasta_temporaria()), ([], []))
+        self.assertEqual((self.ha.calls(), temporary_folder()), ([], []))
 
     def test_pedido_leva_a_foto_como_jpeg_da_pasta_temporaria(self):
         S.ai_identify({"file": "sala-1.jpg"})
-        body = self.pedidos_ia()[-1]["body"]
-        anexo = body["attachments"][0]
+        body = self.ai_requests()[-1]["body"]
+        attachment = body["attachments"][0]
         self.assertEqual(body["task_name"], "InventarIA: ler foto")
-        self.assertEqual(anexo["media_content_type"], "image/jpeg")
-        self.assertRegex(anexo["media_content_id"], r"^media-source://media_source/local/inventario/ia-temp/[0-9a-f]{16}\.jpg$")
+        self.assertEqual(attachment["media_content_type"], "image/jpeg")
+        self.assertRegex(attachment["media_content_id"], r"^media-source://media_source/local/inventario/ia-temp/[0-9a-f]{16}\.jpg$")
 
     def test_cada_leitura_usa_uma_copia_com_nome_novo(self):
         S.ai_identify({"file": "sala-1.jpg"})
         S.ai_identify({"file": "sala-1.jpg"})
-        ids = [c["body"]["attachments"][0]["media_content_id"] for c in self.pedidos_ia()]
+        ids = [c["body"]["attachments"][0]["media_content_id"] for c in self.ai_requests()]
         self.assertEqual(len(set(ids)), 2)
 
     def test_foto_original_continua_depois_da_leitura(self):
         with open(os.path.join(S.PHOTOS_DIR, "sala-1.jpg"), "rb") as f:
-            antes = f.read()
+            before = f.read()
         S.ai_identify({"file": "sala-1.jpg"})
         with open(os.path.join(S.PHOTOS_DIR, "sala-1.jpg"), "rb") as f:
-            self.assertEqual(f.read(), antes)
+            self.assertEqual(f.read(), before)
 
     def test_entidade_escolhida_aparece_na_resposta_e_no_uso(self):
         self.store.settings["ai_entity"] = GOOGLE
-        self.responde([{"name": "Poltrona"}])
+        self.answers([{"name": "Poltrona"}])
         self.assertEqual(S.ai_identify({"file": "sala-1.jpg"})["entity"], GOOGLE)
         self.assertEqual(S.usage_summary()["today"]["entities"], {GOOGLE: 1})
 
@@ -316,7 +316,7 @@ class LeituraDeFoto(ComHA):
 
     def test_modo_desconhecido_le_varios_itens(self):
         S.ai_identify({"file": "sala-1.jpg", "mode": "qualquer"})
-        self.assertIn("até 25", self.pedidos_ia()[-1]["body"]["instructions"])
+        self.assertIn("até 25", self.ai_requests()[-1]["body"]["instructions"])
 
     def test_uma_imagem_contada_no_uso(self):
         S.ai_identify({"file": "sala-1.jpg"})
@@ -324,12 +324,12 @@ class LeituraDeFoto(ComHA):
 
     def test_comodo_inexistente_e_ignorado(self):
         S.ai_identify({"file": "sala-1.jpg", "room": "nao-existe"})
-        self.assertNotIn("Cômodo:", self.pedidos_ia()[-1]["body"]["instructions"])
+        self.assertNotIn("Cômodo:", self.ai_requests()[-1]["body"]["instructions"])
 
     def test_item_ja_cadastrado_no_comodo_vem_marcado(self):
-        self.responde([{"name": "Sofá cinza", "existing": SOFA}, {"name": "Smart TV", "existing": "Smart TV 55 polegadas"}])
+        self.answers([{"name": "Sofá cinza", "existing": SOFA}, {"name": "Smart TV", "existing": "Smart TV 55 polegadas"}])
         res = S.ai_identify({"file": "sala-1.jpg", "room": "sala"})
-        self.assertIn("Cômodo: Sala de estar.", self.pedidos_ia()[-1]["body"]["instructions"])
+        self.assertIn("Cômodo: Sala de estar.", self.ai_requests()[-1]["body"]["instructions"])
         self.assertEqual([i["existing"] for i in res["items"]], [SOFA, "Smart TV 55 polegadas"])
 
     def test_resposta_com_cerca_markdown_funciona(self):
@@ -337,93 +337,93 @@ class LeituraDeFoto(ComHA):
         self.assertEqual([(i["name"], i["cat"]) for i in S.ai_identify({"file": "quarto-1.jpg"})["items"]], [("Abajur", "decoracao")])
 
     def test_resposta_sem_itens_validos_devolve_lista_vazia(self):
-        self.responde([{"name": ""}, {"name": "   "}])
+        self.answers([{"name": ""}, {"name": "   "}])
         self.assertEqual(S.ai_identify({"file": "sala-1.jpg"})["items"], [])
 
     def test_dica_longa_recusada_antes_de_chamar_a_ia(self):
         self.assertApiError(400, S.ai_identify, {"file": "sala-1.jpg", "hint": "x" * 301}, msg_part="dica")
-        self.assertEqual((self.pedidos_ia(), pasta_temporaria()), ([], []))
+        self.assertEqual((self.ai_requests(), temporary_folder()), ([], []))
 
     def test_sem_pasta_media_da_500_sem_chamar_a_ia(self):
         with mock.patch.object(S, "MEDIA_ROOT", os.path.join(S.DATA_DIR, "nao-existe")):
-            self.assertApiError(500, S.ai_identify, {"file": "sala-1.jpg"}, msg_part="pasta de mídia")
-        self.assertEqual(self.pedidos_ia(), [])
+            self.assertApiError(500, S.ai_identify, {"file": "sala-1.jpg"}, msg_part="Não consegui preparar o arquivo para a IA")
+        self.assertEqual(self.ai_requests(), [])
 
     def test_erro_comum_do_home_assistant_registra_erro(self):
         self.ha.ai_error = (500, "Falha ao gerar")
-        self.assertApiError(502, S.ai_identify, {"file": "sala-1.jpg"}, msg_part="A IA não respondeu. Tente de novo.")
-        hoje = S.usage_summary()["today"]
-        self.assertEqual((S.usage_summary()["recent"][0]["result"], hoje["errors"], hoje["quota"]), ("erro", 1, 0))
+        self.assertApiError(502, S.ai_identify, {"file": "sala-1.jpg"}, msg_part="A IA recusou o pedido. Resposta dela: «Falha ao gerar».")
+        today = S.usage_summary()["today"]
+        self.assertEqual((S.usage_summary()["recent"][0]["result"], today["errors"], today["quota"]), ("erro", 1, 0))
 
     def test_cota_nao_conta_como_erro_no_dia(self):
         self.ha.ai_error = (429, "RESOURCE_EXHAUSTED")
         self.assertApiError(502, S.ai_identify, {"file": "sala-1.jpg"})
-        hoje = S.usage_summary()["today"]
-        self.assertEqual((hoje["calls"], hoje["errors"], hoje["quota"]), (1, 0, 1))
+        today = S.usage_summary()["today"]
+        self.assertEqual((today["calls"], today["errors"], today["quota"]), (1, 0, 1))
 
     def test_home_assistant_fora_do_ar_apaga_a_copia_temporaria(self):
-        with ha_fora_do_ar():
+        with ha_is_down():
             self.assertApiError(504, S.ai_identify, {"file": "sala-1.jpg"}, msg_part="não respondeu")
-        self.assertEqual(pasta_temporaria(), [])
+        self.assertEqual(temporary_folder(), [])
         self.assertEqual(S.usage_summary()["recent"][0]["result"], "erro")
 
 
 # ---------------------------------------------------------------------------- rotas de configuração
 
-class RotasDeConfiguracao(UnitBase):
+class ConfigRoutes(UnitBase):
     def put(self, body):
-        h = Pedido(body)
+        h = Request(body)
         S.r_settings_put(h, {})
         return h
 
-    def put_erro(self, body, msg_part=None):
+    def put_error(self, body, msg_part=None):
         return self.assertApiError(400, self.put, body, msg_part=msg_part)
 
-    def no_arquivo(self):
+    def in_file(self):
         return S.read_json(S.SETTINGS_FILE)
 
     def test_get_devolve_o_que_esta_gravado(self):
-        h = Pedido()
+        h = Request()
         S.r_settings_get(h, {})
-        self.assertEqual((h.status, h.resposta), (200, {}))
+        self.assertEqual((h.status, h.response), (200, {}))
         self.store.settings.update(zones=True, ai_entity=GOOGLE)
         S.r_settings_get(h, {})
-        self.assertEqual(h.resposta, {"zones": True, "ai_entity": GOOGLE})
+        self.assertEqual(h.response, {"zones": True, "ai_entity": GOOGLE})
 
     def test_ia_de_fotos_valida_grava_no_arquivo(self):
         h = self.put({"ai_entity": GOOGLE})
-        self.assertEqual((h.status, h.resposta), (200, {"ai_entity": GOOGLE}))
-        self.assertEqual(self.no_arquivo(), {"ai_entity": GOOGLE})
+        self.assertEqual((h.status, h.response), (200, {"ai_entity": GOOGLE}))
+        self.assertEqual(self.in_file(), {"ai_entity": GOOGLE})
 
     def test_ia_de_fotos_vazia_ou_nula_volta_ao_padrao(self):
         for v in ("", None):
             with self.subTest(v=v):
                 self.store.settings["ai_entity"] = GOOGLE
-                self.assertEqual(self.put({"ai_entity": v}).resposta["ai_entity"], "")
+                self.assertEqual(self.put({"ai_entity": v}).response["ai_entity"], "")
 
     def test_ia_de_fotos_recusa_o_que_nao_e_tarefa_de_ia(self):
         for v in (GEMINI, "ai_task.Google", "ai_task.", "ai_task.x y", " ai_task.x", "ai_task.x\n", "sensor.x", 123):
             with self.subTest(v=v):
-                self.put_erro({"ai_entity": v}, msg_part="Entidade de IA inválida.")
+                self.put_error({"ai_entity": v}, msg_part="Entidade de IA inválida.")
         self.assertEqual(self.store.settings, {})
 
     def test_busca_aceita_tarefa_de_ia_e_assistente_de_conversa(self):
         for v in (GOOGLE, GEMINI):
             with self.subTest(v=v):
-                self.assertEqual(self.put({"ai_search": v}).resposta["ai_search"], v)
+                self.assertEqual(self.put({"ai_search": v}).response["ai_search"], v)
 
     def test_busca_recusa_outros_dominios(self):
         for v in ("light.sala", "stt.faster_whisper", "conversation", "conversation.Gemini"):
             with self.subTest(v=v):
-                self.put_erro({"ai_search": v}, msg_part="Entidade de IA inválida.")
+                self.put_error({"ai_search": v}, msg_part="Entidade de IA inválida.")
 
     def test_fala_aceita_fala_para_texto(self):
-        self.assertEqual(self.put({"voice_stt": "stt.faster_whisper"}).resposta["voice_stt"], "stt.faster_whisper")
+        self.assertEqual(self.put({"voice_stt": "stt.faster_whisper"}).response["voice_stt"], "stt.faster_whisper")
 
     def test_fala_recusa_o_que_nao_e_fala_para_texto(self):
         for v in ("ai_task.x", "stt", "stt.Cloud", "tts.google"):
             with self.subTest(v=v):
-                self.put_erro({"voice_stt": v}, msg_part="Fala para texto inválida.")
+                self.put_error({"voice_stt": v}, msg_part="Fala para texto inválida.")
 
     def test_fala_escolhida_zera_o_cache_da_voz(self):
         S._voice_cache["at"] = 12345.0
@@ -444,52 +444,52 @@ class RotasDeConfiguracao(UnitBase):
         for key in ("ai", "zones", "ha_sensors"):
             for v in (True, False):
                 with self.subTest(key=key, v=v), mock.patch.object(S.threading, "Thread"):
-                    self.assertIs(self.put({key: v}).resposta[key], v)
-                    self.assertIs(self.no_arquivo()[key], v)
+                    self.assertIs(self.put({key: v}).response[key], v)
+                    self.assertIs(self.in_file()[key], v)
 
     def test_opcao_com_texto_numero_ou_nulo_e_recusada(self):
         for key in ("ai", "zones", "ha_sensors"):
             for v in ("true", "sim", 1, 0, None):
                 with self.subTest(key=key, v=v):
-                    self.put_erro({key: v}, msg_part="Use verdadeiro ou falso")
+                    self.put_error({key: v}, msg_part="Use verdadeiro ou falso")
 
     def test_campo_invalido_nao_muda_nada_na_memoria(self):
         self.store.settings.update(zones=False)
-        self.put_erro({"ai_entity": GOOGLE, "zones": True, "voice_stt": "ruim"})
+        self.put_error({"ai_entity": GOOGLE, "zones": True, "voice_stt": "ruim"})
         self.assertEqual(self.store.settings, {"zones": False})
 
     def test_campo_invalido_nao_grava_o_arquivo(self):
         self.put({"zones": True})
-        self.put_erro({"zones": False, "ai_search": "light.sala"})
-        self.assertEqual(self.no_arquivo(), {"zones": True})
+        self.put_error({"zones": False, "ai_search": "light.sala"})
+        self.assertEqual(self.in_file(), {"zones": True})
 
     def test_campo_invalido_nao_zera_o_cache_da_voz(self):
         S._voice_cache["at"] = 12345.0
-        self.put_erro({"voice_stt": "stt.faster_whisper", "ai": "nao"})
+        self.put_error({"voice_stt": "stt.faster_whisper", "ai": "nao"})
         self.assertEqual(S._voice_cache["at"], 12345.0)
 
     def test_chave_desconhecida_e_ignorada(self):
         h = self.put({"tema": "escuro", "cor": 3, "zones": True})
-        self.assertEqual(h.resposta, {"zones": True})
-        self.assertEqual(self.no_arquivo(), {"zones": True})
+        self.assertEqual(h.response, {"zones": True})
+        self.assertEqual(self.in_file(), {"zones": True})
 
     def test_corpo_que_nao_e_objeto_e_recusado(self):
         for body in ([{"zones": True}], "zones", 5):
             with self.subTest(body=body):
-                self.put_erro(body, msg_part="Pedido inválido.")
+                self.put_error(body, msg_part="Pedido inválido.")
         self.assertEqual(self.store.settings, {})
 
     def test_pedido_vazio_nao_muda_nada_e_devolve_tudo(self):
         self.store.settings.update(zones=True, ai_entity=GOOGLE)
-        self.assertEqual(self.put({}).resposta, {"zones": True, "ai_entity": GOOGLE})
+        self.assertEqual(self.put({}).response, {"zones": True, "ai_entity": GOOGLE})
 
     def test_mantem_o_que_nao_veio_no_pedido(self):
         self.put({"zones": True, "ai_search": GEMINI})
         with mock.patch.object(S.threading, "Thread"):
             h = self.put({"ai": False})
-        self.assertEqual(h.resposta, {"zones": True, "ai_search": GEMINI, "ai": False})
+        self.assertEqual(h.response, {"zones": True, "ai_search": GEMINI, "ai": False})
 
-    def alvo_do_sensor(self, body):
+    def sensor_target(self, body):
         """Qual função o pedido manda rodar em segundo plano para o sensor (ou None)."""
         with mock.patch.object(S.threading, "Thread") as T:
             self.put(body)
@@ -499,39 +499,39 @@ class RotasDeConfiguracao(UnitBase):
         return T.call_args.kwargs["target"]
 
     def test_sensores_ligados_publicam_o_sensor_na_hora(self):
-        self.assertIs(self.alvo_do_sensor({"ha_sensors": True}), S.publish_sensors)
+        self.assertIs(self.sensor_target({"ha_sensors": True}), S.publish_sensors)
 
     def test_sensores_desligados_retiram_o_sensor(self):
         self.store.settings["ha_sensors"] = True
-        self.assertIs(self.alvo_do_sensor({"ha_sensors": False}), S.remove_sensors)
+        self.assertIs(self.sensor_target({"ha_sensors": False}), S.remove_sensors)
 
     def test_ia_desligada_com_sensores_ligados_manda_de_novo(self):
         # Os sensores dos consumíveis e das garantias não dependem da IA; o publish_sensors tira os dois dela
         self.store.settings["ha_sensors"] = True
-        self.assertIs(self.alvo_do_sensor({"ai": False}), S.publish_sensors)
+        self.assertIs(self.sensor_target({"ai": False}), S.publish_sensors)
 
     def test_ia_religada_com_sensores_ligados_publica_o_sensor(self):
         self.store.settings.update(ha_sensors=True, ai=False)
-        self.assertIs(self.alvo_do_sensor({"ai": True}), S.publish_sensors)
+        self.assertIs(self.sensor_target({"ai": True}), S.publish_sensors)
 
     def test_sensores_ligados_com_ia_desligada_publicam_os_que_nao_sao_dela(self):
         self.store.settings["ai"] = False
-        self.assertIs(self.alvo_do_sensor({"ha_sensors": True}), S.publish_sensors)
+        self.assertIs(self.sensor_target({"ha_sensors": True}), S.publish_sensors)
 
     # As Novidades e os Bens mudam o sensor do recall
     def test_novidades_e_bens_republicam_os_sensores(self):
         self.store.settings["ha_sensors"] = True
-        self.assertIs(self.alvo_do_sensor({"news": False}), S.publish_sensors)
-        self.assertIs(self.alvo_do_sensor({"bens": False}), S.publish_sensors)
+        self.assertIs(self.sensor_target({"news": False}), S.publish_sensors)
+        self.assertIs(self.sensor_target({"bens": False}), S.publish_sensors)
 
     # Os consumíveis, os consumíveis por cômodo e a garantia mudam os sensores novos
     def test_consumiveis_e_garantia_republicam_os_sensores(self):
         self.store.settings["ha_sensors"] = True
         for k in ("consumiveis", "cons_comodo", "garantia"):
-            self.assertIs(self.alvo_do_sensor({k: True}), S.publish_sensors, k)
+            self.assertIs(self.sensor_target({k: True}), S.publish_sensors, k)
 
     def test_outras_opcoes_nao_mexem_no_sensor(self):
-        self.assertIsNone(self.alvo_do_sensor({"zones": True, "ai_entity": GOOGLE, "voice_stt": "stt.faster_whisper"}))
+        self.assertIsNone(self.sensor_target({"zones": True, "ai_entity": GOOGLE, "voice_stt": "stt.faster_whisper"}))
 
 
 if __name__ == "__main__":

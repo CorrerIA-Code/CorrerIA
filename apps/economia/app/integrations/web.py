@@ -10,97 +10,97 @@ import settings
 from services import official_tables
 from shared import browser_agent, internet, robot_walls
 
-ACEITA = "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8"
+ACCEPTS = "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8"
 
 
-internet.REDE_LOCAL_TESTE = settings.REDE_LOCAL_TESTE
-_abridor_dados = internet.abridor()
+internet.LOCAL_TEST_NETWORK = settings.LOCAL_TEST_NETWORK
+_data_opener = internet.opener()
 
 
-def _le(r, limite=None):
+def _read_it(r, limit=None):
     """O corpo de uma resposta da rede. A que chega cortada no meio (o http.client.IncompleteRead, que não é um OSError) conta como a
     conexão que caiu: senão, uma só pararia a busca inteira."""
     try:
-        dado = r.read() if limite is None else r.read(limite)
+        datum = r.read() if limit is None else r.read(limit)
     except http.client.HTTPException as e:
         raise OSError(f"resposta cortada: {e}") from e
-    if limite is not None and len(dado) < limite and getattr(r, "length", None):  # Com um limite, o read não reclama do que falta
+    if limit is not None and len(datum) < limit and getattr(r, "length", None):  # Com um limite, o read não reclama do que falta
         raise OSError(f"resposta cortada: faltaram {r.length} bytes")
-    return dado
+    return datum
 
 
-def baixar(url, limite, timeout=25):
-    req = urllib.request.Request(url, headers={"User-Agent": browser_agent.phone(), "Accept": ACEITA, "Accept-Language": "pt-BR,pt;q=0.9"})
+def download(url, limit, timeout=25):
+    req = urllib.request.Request(url, headers={"User-Agent": browser_agent.phone(), "Accept": ACCEPTS, "Accept-Language": "pt-BR,pt;q=0.9"})
     try:
-        with _abridor_dados.open(req, timeout=timeout) as r:
-            tipo = (r.headers.get("Content-Type") or "").split(";")[0].strip().lower()
-            dado = _le(r, limite + 1)
+        with _data_opener.open(req, timeout=timeout) as r:
+            kind = (r.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+            datum = _read_it(r, limit + 1)
     except OSError:
-        queue._conta_fonte(False)
+        queue._count_source(False)
         raise
-    queue._conta_fonte(True)
-    if len(dado) > limite:
+    queue._count_source(True)
+    if len(datum) > limit:
         raise ValueError("arquivo grande demais")
-    return dado, tipo
+    return datum, kind
 
 
 def http_json(url, timeout=15):
     req = urllib.request.Request(url, headers={"User-Agent": browser_agent.phone(), "Accept": "application/json", "Accept-Language": "pt-BR,pt;q=0.9"})
     try:
-        with _abridor_dados.open(req, timeout=timeout) as r:  # o site da loja: só a internet
-            d = _le(r, 4_000_000)
+        with _data_opener.open(req, timeout=timeout) as r:  # o site da loja: só a internet
+            d = _read_it(r, 4_000_000)
     except OSError:
-        queue._conta_fonte(False)  # A loja que não respondeu não vira «não achei»
+        queue._count_source(False)  # A loja que não respondeu não vira «não achei»
         raise
-    queue._conta_fonte(True)
+    queue._count_source(True)
     return json.loads(d.decode("utf-8") or "null")
 
 
-def http_post_json(url, corpo, timeout=20):
-    req = urllib.request.Request(url, data=json.dumps(corpo).encode("utf-8"), method="POST", headers={
+def http_post_json(url, body, timeout=20):
+    req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), method="POST", headers={
         "User-Agent": browser_agent.phone(), "Accept": "application/json", "Content-Type": "application/json", "Accept-Language": "pt-BR,pt;q=0.9"})
     try:
-        with _abridor_dados.open(req, timeout=timeout) as r:  # o site da loja: só a internet
-            d = _le(r, 4_000_000)
+        with _data_opener.open(req, timeout=timeout) as r:  # o site da loja: só a internet
+            d = _read_it(r, 4_000_000)
     except OSError:
-        queue._conta_fonte(False)
+        queue._count_source(False)
         raise
-    queue._conta_fonte(True)
+    queue._count_source(True)
     return json.loads(d.decode("utf-8") or "null")
 
 
 # páginas guardam os cookies que o próprio site manda (como um navegador comum faz entre um redirecionamento e outro)
-_abridor = internet.abridor(http.cookiejar.CookieJar())
+_opener = internet.opener(http.cookiejar.CookieJar())
 
 
-def pagina_resp(url, timeout=20):
+def answer_page(url, timeout=20):
     """(texto, código HTTP, endereço final depois dos redirecionamentos, cabeçalhos)."""
-    req = urllib.request.Request(url, headers={"User-Agent": browser_agent.phone(), "Accept": ACEITA, "Accept-Language": "pt-BR,pt;q=0.9"})
-    with _abridor.open(req, timeout=timeout) as r:
-        dado = _le(r, 4 * 1024 * 1024 + 1)
-        return dado.decode("utf-8", "ignore"), getattr(r, "status", 200), r.geturl(), r.headers
+    req = urllib.request.Request(url, headers={"User-Agent": browser_agent.phone(), "Accept": ACCEPTS, "Accept-Language": "pt-BR,pt;q=0.9"})
+    with _opener.open(req, timeout=timeout) as r:
+        datum = _read_it(r, 4 * 1024 * 1024 + 1)
+        return datum.decode("utf-8", "ignore"), getattr(r, "status", 200), r.geturl(), r.headers
 
 
-def pagina_txt(url):
-    return pagina_resp(url)[0]
+def page_txt(url):
+    return answer_page(url)[0]
 
 
-def pede_robo(txt, cab=None):
+def asks_robot(txt, hdr=None):
     """A página é uma verificação de robô (Cloudflare, AWS WAF, Imperva, DataDome…)? O EconomIA não tenta passar por ela."""
-    return robot_walls.is_wall(official_tables.TABLES.data(robot_walls.TABLE), txt, cab, short=True)
+    return robot_walls.is_wall(official_tables.TABLES.data(robot_walls.TABLE), txt, hdr, short=True)
 
 
-def redireciona_para(txt, base):
+def redirects_to(txt, base):
     """Página quase vazia que só manda para outro endereço (meta refresh ou location em JS): o endereço."""
     m = re.search(r"""(?i)<meta[^>]+http-equiv=["']?refresh["']?[^>]*content=["']?\s*\d*\s*;?\s*url\s*=\s*['"]?([^"'>\s]+)""", txt) \
         or re.search(r"""(?:window|document|top|self)\.location(?:\.href)?\s*=\s*["']([^"']+)["']|location\.(?:replace|assign)\(\s*["']([^"']+)["']""", txt)
     if not m:
         return None
-    alvo = next(g for g in m.groups() if g)
-    return urllib.parse.urljoin(base, html_mod.unescape(alvo))
+    target = next(g for g in m.groups() if g)
+    return urllib.parse.urljoin(base, html_mod.unescape(target))
 
 
-def resumo_vazia(txt, cod, cab):
+def empty_summary(txt, code_id, hdr):
     """"código 202, 0 bytes, servidor CloudFront": o que dá para saber de uma página que veio vazia."""
-    srv = str((cab.get("Server") if cab else "") or "").strip()[:20]
-    return f"código {cod}, {len(txt.encode())} bytes" + (f", servidor {srv}" if srv else "")
+    srv = str((hdr.get("Server") if hdr else "") or "").strip()[:20]
+    return f"código {code_id}, {len(txt.encode())} bytes" + (f", servidor {srv}" if srv else "")

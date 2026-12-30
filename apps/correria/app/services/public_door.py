@@ -26,10 +26,10 @@ import settings
 
 # ---------------------------------------------------------------- o webhook da Meta (porta 8443)
 
-def certificado():
+def certificate():
     """Os arquivos do certificado (do Duck DNS ou do Let's Encrypt), se existirem."""
-    for cert, chave in (("fullchain.pem", "privkey.pem"), ("cert.pem", "key.pem")):
-        a, b = os.path.join(settings.SSL_DIR, cert), os.path.join(settings.SSL_DIR, chave)
+    for cert, key in (("fullchain.pem", "privkey.pem"), ("cert.pem", "key.pem")):
+        a, b = os.path.join(settings.SSL_DIR, cert), os.path.join(settings.SSL_DIR, key)
         if os.path.isfile(a) and os.path.isfile(b):
             return a, b
     return None
@@ -37,25 +37,25 @@ def certificado():
 
 # A última conexão que chegou de fora de casa na porta pública, e se o https fechou, para saber se o problema é o caminho até aqui (o roteador, o
 # Duck DNS) ou o certificado
-FORA = {"em": None, "ok": None, "erro": "", "via": ""}  # via: porta (a pública) ou tunel (o da Cloudflare)
-TUNEL = {"em": None}  # A última conexão que chegou pelo túnel
+OUT_MARK = {"em": None, "ok": None, "erro": "", "via": ""}  # via: porta (a pública) ou tunel (o da Cloudflare)
+TUNNEL = {"em": None}  # A última conexão que chegou pelo túnel
 # A hora fica no /data, para não voltar ao amarelo «Nada chegou pelo túnel desde que o app abriu» a cada atualização; gravada no máximo uma vez por
 # minuto
-TUNEL_ARQ = os.path.join(settings.DATA_DIR, "tunel.json")
-_TUNEL_DISCO = {"lido": False, "gravado": 0.0}
+TUNNEL_PATH = os.path.join(settings.DATA_DIR, "tunel.json")
+_TUNNEL_DISK = {"lido": False, "gravado": 0.0}
 
 
-def tunel_em():
+def tunnel_at():
     """A última conexão pelo túnel: a desta vez ou, logo depois de abrir, a guardada no /data."""
-    if not _TUNEL_DISCO["lido"]:
-        _TUNEL_DISCO["lido"] = True
-        em = store.ler_json(TUNEL_ARQ).get("em")
-        if TUNEL["em"] is None and isinstance(em, str) and re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d", em):
-            TUNEL["em"] = em
-    return TUNEL["em"]
+    if not _TUNNEL_DISK["lido"]:
+        _TUNNEL_DISK["lido"] = True
+        at = store.read_json(TUNNEL_PATH).get("em")
+        if TUNNEL["em"] is None and isinstance(at, str) and re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d", at):
+            TUNNEL["em"] = at
+    return TUNNEL["em"]
 
 
-def de_fora(ip):
+def from_outside(ip):
     """Um endereço da internet (não da rede da casa nem deste computador)."""
     try:
         a = ipaddress.ip_address(str(ip).split("%")[0])
@@ -65,7 +65,7 @@ def de_fora(ip):
     return a.is_global
 
 
-def motivo_tls(e):
+def tls_reason(e):
     """O porquê de o https não fechar, em poucas palavras."""
     t = str(getattr(e, "reason", "") or e).upper()
     if "CERTIFICATE" in t or "UNKNOWN_CA" in t or "BAD_CERT" in t:
@@ -77,58 +77,58 @@ def motivo_tls(e):
     return "o https não fechou"
 
 
-def anotar_fora(ip, ok, erro="", via="porta"):
-    if de_fora(ip):
-        FORA.update(em=settings.agora_iso(), ok=ok, erro=erro, via=via)
+def note_outside(ip, ok, error="", via="porta"):
+    if from_outside(ip):
+        OUT_MARK.update(em=settings.now_iso(), ok=ok, erro=error, via=via)
         if via == "tunel":
-            TUNEL["em"] = FORA["em"]
-            _TUNEL_DISCO["lido"] = True
-            if time.monotonic() - _TUNEL_DISCO["gravado"] >= 60:
-                _TUNEL_DISCO["gravado"] = time.monotonic()
+            TUNNEL["em"] = OUT_MARK["em"]
+            _TUNNEL_DISK["lido"] = True
+            if time.monotonic() - _TUNNEL_DISK["gravado"] >= 60:
+                _TUNNEL_DISK["gravado"] = time.monotonic()
                 try:
-                    store.gravar_arquivo(TUNEL_ARQ, json.dumps({"em": TUNEL["em"]}))
+                    store.write_file(TUNNEL_PATH, json.dumps({"em": TUNNEL["em"]}))
                 except OSError as e:
                     settings.log(f"túnel: não gravei a hora da última conexão ({e})")
 
 
-def certificado_confere(endereco, nome):
+def certificate_checks(address, name):
     """O certificado é do endereço público (ou de um curinga *.dominio dele)? None: não dá para saber."""
-    host = (urllib.parse.urlparse(endereco or "").hostname or "").lower()
-    nome = (nome or "").lower()
-    if not host or not nome:
+    host = (urllib.parse.urlparse(address or "").hostname or "").lower()
+    name = (name or "").lower()
+    if not host or not name:
         return None
-    return host == nome or (nome.startswith("*.") and host.endswith(nome[1:]) and host.count(".") == nome.count("."))
+    return host == name or (name.startswith("*.") and host.endswith(name[1:]) and host.count(".") == name.count("."))
 
 
-class ComTeto(ThreadingHTTPServer):
-    """A porta que a internet alcança atende até TETO ligações ao mesmo tempo, e DO_LUGAR de um mesmo endereço de fora; a que passa disso
+class WithCeiling(ThreadingHTTPServer):
+    """A porta que a internet alcança atende até TETO ligações ao mesmo tempo, e PER_ADDRESS de um mesmo endereço de fora; a que passa disso
     fecha na hora. Sem isso, quem abrisse milhares de ligações devagar pararia o app inteiro. Um endereço da rede de casa (o túnel, o
     roteador que não diz quem chamou) só conta no total."""
     daemon_threads = True
     request_queue_size = 128
-    TETO, DO_LUGAR = 200, 40
+    CEILING, PER_ADDRESS = 200, 40
 
     def __init__(self, *a, **kw):
-        self._abertas, self._porta, self._avisou = {}, threading.Lock(), None
+        self._open_ones, self._door, self._notified = {}, threading.Lock(), None
         super().__init__(*a, **kw)
 
     def process_request(self, request, client_address):
-        de = client_address[0]
-        with self._porta:
-            cheia = sum(self._abertas.values()) >= self.TETO or (self._abertas.get(de, 0) >= self.DO_LUGAR and _da_internet(de))
-            if not cheia:
-                self._abertas[de] = self._abertas.get(de, 0) + 1
-            avisa = cheia and (self._avisou is None or time.monotonic() - self._avisou > 3600)  # uma linha por hora no registro
-            if avisa:
-                self._avisou = time.monotonic()
-        if cheia:
-            if avisa:
+        src = client_address[0]
+        with self._door:
+            full_screen = sum(self._open_ones.values()) >= self.CEILING or (self._open_ones.get(src, 0) >= self.PER_ADDRESS and _from_internet(src))
+            if not full_screen:
+                self._open_ones[src] = self._open_ones.get(src, 0) + 1
+            notifies = full_screen and (self._notified is None or time.monotonic() - self._notified > 3600)  # uma linha por hora no registro
+            if notifies:
+                self._notified = time.monotonic()
+        if full_screen:
+            if notifies:
                 settings.log("Porta pública: ligações demais ao mesmo tempo; as que passam do limite são fechadas")
             return self.shutdown_request(request)
         try:
             super().process_request(request, client_address)
         except BaseException:
-            self._saiu(de)
+            self._left(src)
             raise
         return None
 
@@ -136,31 +136,31 @@ class ComTeto(ThreadingHTTPServer):
         try:
             super().process_request_thread(request, client_address)
         finally:
-            self._saiu(client_address[0])
+            self._left(client_address[0])
 
-    def _saiu(self, de):
-        with self._porta:
-            n = self._abertas.get(de, 0) - 1
+    def _left(self, src):
+        with self._door:
+            n = self._open_ones.get(src, 0) - 1
             if n > 0:
-                self._abertas[de] = n
+                self._open_ones[src] = n
             else:
-                self._abertas.pop(de, None)
+                self._open_ones.pop(src, None)
 
 
-def _da_internet(ip):
+def _from_internet(ip):
     try:
         return ipaddress.ip_address(ip).is_global
     except ValueError:
         return False
 
 
-class ServidorWebhook(ComTeto):
+class WebhookServer(WithCeiling):
     """https com o certificado de /ssl (relido quando o Duck DNS renova); sem certificado, http."""
     daemon_threads = True
     _ctx, _mtime = None, None
 
-    def contexto(self):
-        cc = certificado()
+    def context(self):
+        cc = certificate()
         if not cc:
             return None
         mt = (os.path.getmtime(cc[0]), os.path.getmtime(cc[1]))
@@ -175,7 +175,7 @@ class ServidorWebhook(ComTeto):
     def get_request(self):
         conn, addr = self.socket.accept()
         try:
-            ctx = self.contexto()
+            ctx = self.context()
         except (OSError, ssl.SSLError) as e:
             settings.log("Webhook: certificado inválido:", e)
             ctx = None
@@ -187,17 +187,17 @@ class ServidorWebhook(ComTeto):
         pass  # robôs da internet batendo na porta: sem barulho no registro
 
 
-def pagina_pedido(p):
-    codigo, pid = p["codigo"], json.dumps(p["id"])
-    corpo = f"""<h1>Conectar o {html_esc(p['nome'])}</h1>
+def request_page(p):
+    code, pid = p["codigo"], json.dumps(p["id"])
+    body = f"""<h1>Conectar o {html_esc(p['nome'])}</h1>
 <p>Abra o <b>CorrerIA</b> no Home Assistant e aprove o pedido com este código:</p>
-<p class="codigo" id="codigo">{codigo}</p>
+<p class="codigo" id="codigo">{code}</p>
 <p id="msg"><span class="espera" aria-label="Esperando"><i></i><i></i><i></i></span></p>"""
     script = f"""<script>(function(){{var id={pid};function ver(){{fetch('/autorizar/estado?p='+encodeURIComponent(id),{{cache:'no-store'}})
 .then(function(r){{return r.json()}}).then(function(j){{if(j.ir){{document.getElementById('msg').textContent=j.estado==='aprovado'?'Aprovado. Voltando…':'Recusado.';
 location.replace(j.ir);return}}if(j.estado==='vencido'){{document.getElementById('msg').textContent='O pedido venceu. Conecte de novo.';return}}
 setTimeout(ver,2000)}}).catch(function(){{setTimeout(ver,4000)}})}}setTimeout(ver,1500)}})();</script>"""
-    return oauth.pagina("Conectar", corpo, script)
+    return oauth.page("Conectar", body, script)
 
 
 def html_esc(t):
@@ -215,180 +215,180 @@ class Webhook(BaseHTTPRequestHandler):
             try:
                 self.request.do_handshake()
             except (OSError, ssl.SSLError) as e:
-                anotar_fora(ip, False, motivo_tls(e))
+                note_outside(ip, False, tls_reason(e))
                 raise
-        anotar_fora(ip, True)
+        note_outside(ip, True)
         super().setup()
 
     def log_message(self, fmt, *args):
         if settings.DEV and settings.LOG_HTTP:
             settings.log("Webhook:", self.address_string(), fmt % args)
 
-    def caminho(self):
+    def full_path(self):
         return urllib.parse.urlparse(self.path).path.rstrip("/") or "/"
 
-    def quem(self):
+    def who(self):
         """O IP de quem chamou (pelo túnel, o que a Cloudflare diz)."""
         return self.client_address[0] if self.client_address else ""
 
-    def de_onde(self):
+    def from_where(self):
         """O endereço de quem chamou, só quando dá para confiar nele (access_log.py)."""
-        return access_log.de_onde(self.quem())
+        return access_log.from_where(self.who())
 
     def base(self):
         """O endereço como quem chamou escreveu (o Claude confere que o recurso é igual ao que a pessoa colou)."""
-        host = re.sub(r"[^A-Za-z0-9.\-:\[\]]", "", self.headers.get("Host") or "") or f"localhost:{settings.PORTA_WEBHOOK}"
+        host = re.sub(r"[^A-Za-z0-9.\-:\[\]]", "", self.headers.get("Host") or "") or f"localhost:{settings.WEBHOOK_PORT}"
         proto = "https" if isinstance(self.request, ssl.SSLSocket) else ("https" if self.headers.get("X-Forwarded-Proto") == "https" else "http")
         return f"{proto}://{host}"
 
-    def responder(self, status, texto="", tipo="text/plain; charset=utf-8", extra=None):
-        corpo = texto.encode() if isinstance(texto, str) else texto
+    def answer(self, status, text="", kind="text/plain; charset=utf-8", extra=None):
+        body = text.encode() if isinstance(text, str) else text
         self.send_response(status)
-        self.send_header("Content-Type", tipo)
-        self.send_header("Content-Length", str(len(corpo)))
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(body)))
         self.send_header("X-Content-Type-Options", "nosniff")
         for k, v in (extra or {}).items():
             self.send_header(k, v)
         self.end_headers()
         if self.command != "HEAD":
-            self.wfile.write(corpo)
+            self.wfile.write(body)
 
     def json(self, status, obj, extra=None):
-        self.responder(status, json.dumps(obj, ensure_ascii=False), "application/json; charset=utf-8",
+        self.answer(status, json.dumps(obj, ensure_ascii=False), "application/json; charset=utf-8",
                        {"Cache-Control": "no-store", **(extra or {})})
 
-    def html(self, status, texto):
-        self.responder(status, texto, "text/html; charset=utf-8", {
+    def html(self, status, text):
+        self.answer(status, text, "text/html; charset=utf-8", {
             "Cache-Control": "no-store", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer",
             "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'"})
 
-    def tamanho(self):
+    def dimension(self):
         """O Content-Length do pedido; -1 quando não é um número nem positivo (o pedido é recusado com 400)."""
         try:
             return max(-1, int(self.headers.get("Content-Length") or 0))
         except ValueError:
             return -1
 
-    def ler_corpo(self, maximo):
-        n = self.tamanho()
+    def read_body(self, maximum):
+        n = self.dimension()
         if n < 0:
             raise ValueError("Tamanho do pedido inválido.")
-        if n > maximo:
+        if n > maximum:
             raise OverflowError("O pedido é grande demais.")
         return self.rfile.read(n) if n else b""
 
-    def mcp_ligado(self):
-        return config.ler_config()["mcp"]
+    def mcp_enabled(self):
+        return config.load_config()["mcp"]
 
     # ---- GET
     def do_GET(self):
-        p = self.caminho()
+        p = self.full_path()
         if p == "/webhook":
             return self.get_webhook()
         if p.startswith("/alexa/"):  # A gravação que a Amazon vem buscar
-            som = alexa_devices.ALEXA.audio(p[7:].removesuffix(".mp3"))
-            return self.responder(200, som, "audio/mpeg", {"Cache-Control": "no-store"}) if som else self.responder(404)
-        if not self.mcp_ligado():
-            return self.responder(404)
+            sound = alexa_devices.ALEXA.audio(p[7:].removesuffix(".mp3"))
+            return self.answer(200, sound, "audio/mpeg", {"Cache-Control": "no-store"}) if sound else self.answer(404)
+        if not self.mcp_enabled():
+            return self.answer(404)
         if p in ("/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp"):
-            return self.json(200, oauth.Autorizacao.recurso(self.base()))
+            return self.json(200, oauth.Authorization.feature(self.base()))
         if p in ("/.well-known/oauth-authorization-server", "/.well-known/openid-configuration",
                  "/.well-known/oauth-authorization-server/mcp", "/.well-known/openid-configuration/mcp"):
-            return self.json(200, oauth.Autorizacao.servidor(self.base()))
+            return self.json(200, oauth.Authorization.server(self.base()))
         if p == "/autorizar":
             q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
             try:
-                return self.html(200, pagina_pedido(mcp_server.AUT.pedir(q, self.base(), ip=self.quem())))
-            except oauth.ErroOAuth as e:
-                if e.ir:
-                    return self.responder(302, "", extra={"Location": e.ir, "Cache-Control": "no-store"})
-                return self.html(400, oauth.pagina("Não deu", f"<h1>Não deu para conectar</h1><p>{html_esc(e.descricao)}</p>"))
+                return self.html(200, request_page(mcp_server.AUT.ask_for(q, self.base(), ip=self.who())))
+            except oauth.OAuthError as e:
+                if e.go_to:
+                    return self.answer(302, "", extra={"Location": e.go_to, "Cache-Control": "no-store"})
+                return self.html(400, oauth.page("Não deu", f"<h1>Não deu para conectar</h1><p>{html_esc(e.description)}</p>"))
         if p == "/autorizar/estado":
             q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
-            return self.json(200, mcp_server.AUT.situacao((q.get("p") or [""])[0]))
+            return self.json(200, mcp_server.AUT.situation((q.get("p") or [""])[0]))
         if p == "/mcp":
-            return self.responder(405, "", extra={"Allow": "POST"})
-        return self.responder(404)
+            return self.answer(405, "", extra={"Allow": "POST"})
+        return self.answer(404)
 
     def get_webhook(self):
         q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
-        modo, tok, desafio = (q.get(k, [""])[0] for k in ("hub.mode", "hub.verify_token", "hub.challenge"))
-        c = config.ler_config()
-        if modo == "subscribe" and tok and secrets.compare_digest(tok.encode(), str(c["verificacao"]).encode()):  # bytes: o token fora do ASCII não dá erro
-            settings.ESTADO["verificado_em"] = settings.agora_iso()
+        mode, tok, challenge = (q.get(k, [""])[0] for k in ("hub.mode", "hub.verify_token", "hub.challenge"))
+        c = config.load_config()
+        if mode == "subscribe" and tok and secrets.compare_digest(tok.encode(), str(c["verificacao"]).encode()):  # bytes: o token fora do ASCII não dá erro
+            settings.STATE["verificado_em"] = settings.now_iso()
             settings.log("Webhook: a Meta confirmou o endereço")
-            return self.responder(200, desafio)
-        return self.responder(403)
+            return self.answer(200, challenge)
+        return self.answer(403)
 
     # ---- POST
     def do_POST(self):
-        p = self.caminho()
+        p = self.full_path()
         if p == "/webhook":
             return self.post_webhook()
         if p in ("/ajudante/entrar", "/ajudante/vez"):  # O ajudante do computador
-            return self.post_ajudante(p)
-        if not self.mcp_ligado() or p not in ("/registrar", "/token", "/mcp"):
-            return self.responder(404)
+            return self.post_helper(p)
+        if not self.mcp_enabled() or p not in ("/registrar", "/token", "/mcp"):
+            return self.answer(404)
         try:
-            corpo = self.ler_corpo(settings.MAX_MCP)
+            body = self.read_body(settings.MAX_MCP)
         except OverflowError:
-            return self.responder(413)
+            return self.answer(413)
         except ValueError:
-            return self.responder(400)
+            return self.answer(400)
         if p == "/mcp":
-            return self.post_mcp(corpo)
+            return self.post_mcp(body)
         try:
             if p == "/registrar":
                 try:
-                    dados = json.loads(corpo or b"{}")
+                    data = json.loads(body or b"{}")
                 except ValueError:
-                    raise oauth.ErroOAuth("invalid_client_metadata", "JSON inválido.") from None
-                return self.json(201, mcp_server.AUT.registrar(dados, ip=self.quem()))
-            tipo = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
-            if tipo == "application/json":
+                    raise oauth.OAuthError("invalid_client_metadata", "JSON inválido.") from None
+                return self.json(201, mcp_server.AUT.record(data, ip=self.who()))
+            kind = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+            if kind == "application/json":
                 try:
-                    form = json.loads(corpo or b"{}")
+                    form = json.loads(body or b"{}")
                 except ValueError:
                     form = {}
                 form = form if isinstance(form, dict) else {}
             else:
-                form = {k: v[0] for k, v in urllib.parse.parse_qs(corpo.decode("utf-8", "replace")).items()}
-            return self.json(200, mcp_server.AUT.trocar(form, self.headers.get("Authorization") or ""), {"Pragma": "no-cache"})
-        except oauth.ErroOAuth as e:
+                form = {k: v[0] for k, v in urllib.parse.parse_qs(body.decode("utf-8", "replace")).items()}
+            return self.json(200, mcp_server.AUT.replace(form, self.headers.get("Authorization") or ""), {"Pragma": "no-cache"})
+        except oauth.OAuthError as e:
             extra = {401: {"WWW-Authenticate": 'Basic realm="CorrerIA"'}, 429: {"Retry-After": "60"}}.get(e.status, {})
             return self.json(e.status, e.json(), extra)
 
-    def post_ajudante(self, p):
+    def post_helper(self, p):
         try:
-            corpo = self.ler_corpo(coding_queue.MAX_CORPO)
+            body = self.read_body(coding_queue.MAX_BODY)
         except OverflowError:
-            return self.responder(413)
+            return self.answer(413)
         except ValueError:
-            return self.responder(400)
+            return self.answer(400)
         if p == "/ajudante/entrar":
-            r = coding.PROG.entrar(corpo)
-            return self.json(200, r) if r else self.responder(403)
-        status, resp, assinatura = coding.PROG.vez(self.headers.get("X-Ajudante"), corpo)
-        return self.responder(status, resp, "application/json; charset=utf-8", {"Cache-Control": "no-store", "X-Ajudante": assinatura})
+            r = coding.PROG.enter(body)
+            return self.json(200, r) if r else self.answer(403)
+        status, resp, subscription = coding.PROG.occasion(self.headers.get("X-Ajudante"), body)
+        return self.answer(status, resp, "application/json; charset=utf-8", {"Cache-Control": "no-store", "X-Ajudante": subscription})
 
-    def post_mcp(self, corpo):
+    def post_mcp(self, body):
         h = self.headers.get("Authorization") or ""
         token = h[7:].strip() if h.startswith("Bearer ") else ""
-        con = mcp_server.AUT.conexao(token)
+        con = mcp_server.AUT.connection(token)
         if not con:
             meta = f'{self.base()}/.well-known/oauth-protected-resource/mcp'
-            aviso = f'Bearer resource_metadata="{meta}"' + (', error="invalid_token"' if token else "")
-            return self.json(401, {"erro": "Conecte pelo CorrerIA (aprovado no Home Assistant)."}, {"WWW-Authenticate": aviso})
+            notice = f'Bearer resource_metadata="{meta}"' + (', error="invalid_token"' if token else "")
+            return self.json(401, {"erro": "Conecte pelo CorrerIA (aprovado no Home Assistant)."}, {"WWW-Authenticate": notice})
         if mcp_protocol.is_modern(self.headers.get(mcp_protocol.VERSION_HEADER)) and not self.known_origin(con):
             settings.log("Conector MCP:", con.get("nome") or "MCP", "recusado: o pedido veio de dentro de um site que não é o dele")
             return self.json(403, {"jsonrpc": "2.0", "error": {"code": -32600, "message": "Pedido de um site que não é o da IA conectada."}})
-        mcp_server.conferir_acesso(con, self.de_onde())
-        status, resp = context.MCP.http(corpo, {"id": con["id"], "pessoa": con.get("pessoa") or {}, "cliente": con.get("nome") or "MCP", "so_ver": con.get("so_ver") is True,
-                                         "claude": mcp_server.AUT.do_claude(con)}, self.headers)
+        mcp_server.check_access(con, self.from_where())
+        status, resp = context.MCP.http(body, {"id": con["id"], "pessoa": con.get("pessoa") or {}, "cliente": con.get("nome") or "MCP", "so_ver": con.get("so_ver") is True,
+                                         "claude": mcp_server.AUT.from_claude(con)}, self.headers)
         if resp is None:
-            return self.responder(status)
+            return self.answer(status)
         if isinstance(resp, str):
-            return self.responder(status, resp, "text/event-stream", {"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+            return self.answer(status, resp, "text/event-stream", {"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
         return self.json(status, resp)
 
     def known_origin(self, con):
@@ -400,40 +400,40 @@ class Webhook(BaseHTTPRequestHandler):
             return False
 
     def post_webhook(self):
-        n = self.tamanho()
-        if n <= 0 or n > settings.MAX_CORPO:
-            return self.responder(413 if n > settings.MAX_CORPO else 400)
-        corpo = self.rfile.read(n)
-        c = config.ler_config()
-        if not whatsapp.assinatura_ok(c["segredo"], corpo, self.headers.get("X-Hub-Signature-256")):
+        n = self.dimension()
+        if n <= 0 or n > settings.MAX_BODY:
+            return self.answer(413 if n > settings.MAX_BODY else 400)
+        body = self.rfile.read(n)
+        c = config.load_config()
+        if not whatsapp.signature_ok(c["segredo"], body, self.headers.get("X-Hub-Signature-256")):
             settings.log("Webhook: assinatura inválida" + ("" if c["segredo"] else " (falta a chave secreta do aplicativo)"))
             # A Meta assina toda mensagem; assinada, mas sem conferir, a chave secreta não é a do app (o cartão do Webhook avisa). Sem o cabeçalho, é
             # outro alguém batendo no endereço: só o registro
             if str(self.headers.get("X-Hub-Signature-256") or "").startswith("sha256="):
-                settings.ESTADO["assinatura_errada"] = settings.agora_iso()
-            return self.responder(401)
+                settings.STATE["assinatura_errada"] = settings.now_iso()
+            return self.answer(401)
         try:
-            dados = json.loads(corpo)
+            data = json.loads(body)
         except ValueError:
-            return self.responder(400)
-        settings.ESTADO["ultimo_webhook"] = settings.agora_iso()
-        self.responder(200, "ok")  # a Meta quer o 200 logo; a resposta vai depois, pela API
-        threading.Thread(target=incoming.receber, args=(dados,), daemon=True).start()
+            return self.answer(400)
+        settings.STATE["ultimo_webhook"] = settings.now_iso()
+        self.answer(200, "ok")  # a Meta quer o 200 logo; a resposta vai depois, pela API
+        threading.Thread(target=incoming.receive, args=(data,), daemon=True).start()
         return None
 
     def do_DELETE(self):
-        if self.caminho() == "/mcp" and self.mcp_ligado():
-            return self.responder(405, "", extra={"Allow": "POST"})
-        self.responder(404)
+        if self.full_path() == "/mcp" and self.mcp_enabled():
+            return self.answer(405, "", extra={"Allow": "POST"})
+        self.answer(404)
         return None
 
     def do_HEAD(self):
-        self.responder(404)
+        self.answer(404)
 
     do_PUT = do_PATCH = do_OPTIONS = do_HEAD
 
 
-def versao_tupla(v):
+def version_tuple(v):
     """"1.97.0" → (1, 97, 0); o que não é versão, (0,)."""
     m = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", str(v).strip())
     return tuple(int(x) for x in m.groups()) if m else (0,)
@@ -441,19 +441,19 @@ def versao_tupla(v):
 
 # A saúde do endereço de fora. O app Duck DNS (parado, sem domínio ou com outro), se o nome existe e se leva ao IP da casa na internet. Conferida
 # numa linha à parte, a cada 10 min, para a tela não esperar
-IP_DE_FORA = os.environ.get("CORRERIA_IP_DE_FORA", "")  # só para os testes: no lugar dos endereços da tabela
+OUTSIDE_IP = os.environ.get("CORRERIA_IP_DE_FORA", "")  # só para os testes: no lugar dos endereços da tabela
 DUCK_SLUG = "core_duckdns"
-SAUDE_SEG = 600
-_saude = {}
-_saude_trava = threading.Lock()
+HEALTH_SECONDS = 600
+_health = {}
+_health_lock = threading.Lock()
 _ip_ha = {"v": "", "ate": 0.0}
 # as redes de dentro de casa (o is_private do Python inclui as de exemplo da documentação, que valem nos testes)
-REDES_DE_CASA = tuple(ipaddress.ip_network(r) for r in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8", "169.254.0.0/16"))
+HOME_NETWORKS = tuple(ipaddress.ip_network(r) for r in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8", "169.254.0.0/16"))
 
 
-def supervisor_get(caminho, timeout=4):
+def supervisor_get(full_path, timeout=4):
     """O "data" de um GET no Supervisor (o papel padrão do app lê os /…/info)."""
-    req = urllib.request.Request(f"{settings.SUPERVISOR}{caminho}", headers={"Authorization": f"Bearer {settings.TOKEN}"})
+    req = urllib.request.Request(f"{settings.SUPERVISOR}{full_path}", headers={"Authorization": f"Bearer {settings.TOKEN}"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         d = json.loads(r.read() or b"{}")
     return d.get("data") if isinstance(d, dict) and isinstance(d.get("data"), dict) else {}
@@ -462,18 +462,18 @@ def supervisor_get(caminho, timeout=4):
 def ip_ha():
     """O IP do Home Assistant na rede de casa (a interface principal no /network/info), para o texto do app Cloudflared;
     guardado 1 hora (10 min quando não veio)."""
-    agora = time.time()
-    if not settings.TOKEN or agora < _ip_ha["ate"]:
+    now = time.time()
+    if not settings.TOKEN or now < _ip_ha["ate"]:
         return _ip_ha["v"] if settings.TOKEN else ""
     ip = ""
     try:
         for i in supervisor_get("/network/info").get("interfaces") or []:
             if i.get("primary"):
-                ip = next((x for x in (str(a).split("/")[0] for a in ((i.get("ipv4") or {}).get("address") or [])) if chrome.ip_valido(x)), "")
+                ip = next((x for x in (str(a).split("/")[0] for a in ((i.get("ipv4") or {}).get("address") or [])) if chrome.valid_ip(x)), "")
                 break
     except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError) as e:
         settings.log("Não consegui o IP do Home Assistant no Supervisor:", e)
-    _ip_ha.update(v=ip, ate=agora + (3600 if ip else 600))
+    _ip_ha.update(v=ip, ate=now + (3600 if ip else 600))
     return ip
 
 
@@ -482,14 +482,14 @@ def _ask_outside_ip(url):
     with urllib.request.urlopen(url, timeout=4) as r:
         lines = [line.strip() for line in r.read(4096).decode("ascii", "replace").splitlines() if line.strip()]
     found = next((line[3:].strip() for line in lines if line.startswith("ip=")), lines[0] if len(lines) == 1 else "")
-    return found if chrome.ip_valido(found) else ""
+    return found if chrome.valid_ip(found) else ""
 
 
-def ip_de_fora():
+def outside_ip():
     """O IP da casa na internet (IPv4), como os outros sites a veem; "" quando não veio. O segundo serviço só é perguntado quando o primeiro não responde. O IP não vai para o
     registro, e na tela só aparece para quem administra (o saudes)."""
     failed = None
-    for url in [IP_DE_FORA] if IP_DE_FORA else [tables.address(name) for name in tables.OUTSIDE_IP]:
+    for url in [OUTSIDE_IP] if OUTSIDE_IP else [tables.address(name) for name in tables.OUTSIDE_IP]:
         try:
             if ip := _ask_outside_ip(url):
                 return ip
@@ -511,18 +511,18 @@ def duck_dns(host):
     except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError) as e:
         settings.log("Não consegui ver o app Duck DNS no Supervisor:", e)
         return ""
-    estado_app = str(d.get("state") or "")
-    if estado_app in ("stopped", "error"):
+    app_state = str(d.get("state") or "")
+    if app_state in ("stopped", "error"):
         return "parado"
     op = d.get("options")
-    if estado_app != "started" or not isinstance(op, dict) or not isinstance(op.get("domains"), list):
+    if app_state != "started" or not isinstance(op, dict) or not isinstance(op.get("domains"), list):
         return ""
-    curto = lambda x: str(x).strip().lower().removesuffix(".duckdns.org")
-    doms = {curto(x) for x in op["domains"] if str(x).strip()}
-    return "sem_dominio" if not doms else "" if curto(host) in doms else "outro_dominio"
+    short = lambda x: str(x).strip().lower().removesuffix(".duckdns.org")
+    doms = {short(x) for x in op["domains"] if str(x).strip()}
+    return "sem_dominio" if not doms else "" if short(host) in doms else "outro_dominio"
 
 
-def conferir_endereco(host):
+def check_address(host):
     """A saúde de um endereço de fora: duck (duck_dns), existe (o nome tem IP na internet; None sem como saber), casa (o
     IP da casa na internet) e leva (o IP do endereço, quando não é o da casa). Um nome que leva a um IP da rede de casa
     (o DNS de casa que responde o IP de dentro) não é comparado."""
@@ -536,10 +536,10 @@ def conferir_endereco(host):
             v["existe"] = False
     except OSError:
         pass  # sem resposta: fica sem dizer se o endereço existe
-    v4 = [x for x in ips if chrome.ip_valido(x)]
-    if v4 and not any(any(ipaddress.ip_address(x) in r for r in REDES_DE_CASA) for x in v4):
+    v4 = [x for x in ips if chrome.valid_ip(x)]
+    if v4 and not any(any(ipaddress.ip_address(x) in r for r in HOME_NETWORKS) for x in v4):
         try:
-            v["casa"] = ip_de_fora()
+            v["casa"] = outside_ip()
         except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError) as e:
             settings.log("Não consegui o IP da casa na internet:", e)
         if v["casa"] and v["casa"] not in v4:
@@ -547,64 +547,64 @@ def conferir_endereco(host):
     return v
 
 
-def _saude_rodar(host):
+def _run_health(host):
     v = None
     try:
-        v = conferir_endereco(host)
+        v = check_address(host)
     finally:
-        with _saude_trava:
-            _saude[host].update(v=v, indo=False)
+        with _health_lock:
+            _health[host].update(v=v, indo=False)
 
 
-def saude_endereco(host):
+def address_health(host):
     """A última conferência do endereço (None antes da primeira), sem esperar: passados 10 min, outra numa linha à parte.
     Só dentro do Home Assistant."""
     if not settings.TOKEN or not host:
         return None
-    agora = time.time()
-    with _saude_trava:
-        x = _saude.setdefault(host, {"em": 0.0, "v": None, "indo": False})
-        if not x["indo"] and agora - x["em"] >= SAUDE_SEG:
-            x.update(em=agora, indo=True)
-            threading.Thread(target=_saude_rodar, args=(host,), daemon=True).start()
+    now = time.time()
+    with _health_lock:
+        x = _health.setdefault(host, {"em": 0.0, "v": None, "indo": False})
+        if not x["indo"] and now - x["em"] >= HEALTH_SECONDS:
+            x.update(em=now, indo=True)
+            threading.Thread(target=_run_health, args=(host,), daemon=True).start()
         return x["v"]
 
 
-def _host(endereco):
+def _host(address):
     try:
-        return (urllib.parse.urlsplit(endereco or "").hostname or "").lower()
+        return (urllib.parse.urlsplit(address or "").hostname or "").lower()
     except ValueError:
         return ""
 
 
-def saudes(c):
+def healths(c):
     """A saúde de cada endereço de fora ligado (o do webhook e o do conector), pelo nome; o que vem pelo túnel da
     Cloudflare fica de fora (lá, o nome e o https são dela). Os IPs só para quem administra."""
-    admin = outside_mcp.pedido_de_admin()
-    tunel = _host(c["endereco_mcp"]) if c["tunel"] else ""
+    admin = outside_mcp.admin_request()
+    tunnel = _host(c["endereco_mcp"]) if c["tunel"] else ""
     out = {}
-    for ligado, end in ((config.wa_ligado(c), c["endereco"]), (c["mcp"], c["endereco_mcp"])):
-        h = _host(end) if ligado else ""
-        if h and h != tunel and h not in out:
-            v = saude_endereco(h)
+    for is_enabled, end in ((config.wa_enabled(c), c["endereco"]), (c["mcp"], c["endereco_mcp"])):
+        h = _host(end) if is_enabled else ""
+        if h and h != tunnel and h not in out:
+            v = address_health(h)
             if v:
                 out[h] = v if admin else {k: x for k, x in v.items() if k not in ("casa", "leva")}
     return out
 
 
-def _cert_do_endereco(cc, endereco):
-    vence, nome = sensors.validade_certificado(cc[0]) if cc else (None, "")
-    return {"cert_nome": nome, "cert_vence": vence.isoformat(timespec="seconds") if vence else None,
-            "cert_confere": certificado_confere(endereco, nome)}
+def _address_cert(cc, address):
+    due, name = sensors.certificate_validity(cc[0]) if cc else (None, "")
+    return {"cert_nome": name, "cert_vence": due.isoformat(timespec="seconds") if due else None,
+            "cert_confere": certificate_checks(address, name)}
 
 
-def outlook_da_tela():
+def screen_outlook():
     """O código do login do Outlook liga uma conta à casa: só volta para quem administra."""
-    o = context.MICROSOFT.publico()
-    return o if not o["codigo"] or outside_mcp.pedido_de_admin() else dict(o, codigo="", pagina="")
+    o = context.MICROSOFT.public_item()
+    return o if not o["codigo"] or outside_mcp.admin_request() else dict(o, codigo="", pagina="")
 
 
-class WebhookTunel(Webhook):
+class WebhookTunnel(Webhook):
     """A porta pública para o túnel da Cloudflare (o app Cloudflared do Home Assistant): as mesmas rotas, em http e
     só na rede de casa. O https e o certificado são os da Cloudflare, na porta 443 (a única que o Claude aceita), sem abrir
     porta no roteador. Quem chamou vem no CF-Connecting-IP, que só a Cloudflare põe."""
@@ -616,21 +616,21 @@ class WebhookTunel(Webhook):
     def parse_request(self):
         ok = super().parse_request()
         if ok:
-            anotar_fora((self.headers.get("CF-Connecting-IP") or "").strip(), True, via="tunel")
+            note_outside((self.headers.get("CF-Connecting-IP") or "").strip(), True, via="tunel")
         return ok
 
-    def quem(self):
-        return (self.headers.get("CF-Connecting-IP") or "").strip() or Webhook.quem(self)
+    def who(self):
+        return (self.headers.get("CF-Connecting-IP") or "").strip() or Webhook.who(self)
 
-    def de_onde(self):
-        return access_log.de_onde(Webhook.quem(self), self.headers.get("CF-Connecting-IP") or "", ip_ha)
+    def from_where(self):
+        return access_log.from_where(Webhook.who(self), self.headers.get("CF-Connecting-IP") or "", ip_ha)
 
     def base(self):
         """Pelo túnel é sempre https (o da Cloudflare); sem um nome de verdade no Host, o endereço público."""
         host = re.sub(r"[^A-Za-z0-9.\-:\[\]]", "", self.headers.get("Host") or "")
-        nome = host.rsplit(":", 1)[0].strip("[]") if host.count(":") <= 1 or host.startswith("[") else host
-        if "." not in nome or _e_ip(nome):
-            host = urllib.parse.urlparse(config.ler_config()["endereco_mcp"]).netloc or host or f"localhost:{settings.PORTA_TUNEL}"
+        name = host.rsplit(":", 1)[0].strip("[]") if host.count(":") <= 1 or host.startswith("[") else host
+        if "." not in name or _e_ip(name):
+            host = urllib.parse.urlparse(config.load_config()["endereco_mcp"]).netloc or host or f"localhost:{settings.TUNNEL_PORT}"
         return f"https://{host}"
 
 
@@ -642,24 +642,24 @@ def _e_ip(t):
         return False
 
 
-SERVIDOR_TUNEL = {"s": None}
-TRAVA_TUNEL = threading.Lock()
+TUNNEL_SERVER = {"s": None}
+TUNNEL_LOCK = threading.Lock()
 
 
-def ligar_tunel(ligar):
+def start_tunnel(enable):
     """Abre (ou fecha) a porta do túnel. Ela não vai para a internet: o app Cloudflared chega nela pela rede de casa."""
-    with TRAVA_TUNEL:
-        s = SERVIDOR_TUNEL["s"]
-        if ligar and not s:
+    with TUNNEL_LOCK:
+        s = TUNNEL_SERVER["s"]
+        if enable and not s:
             try:
-                s = ComTeto(("0.0.0.0", settings.PORTA_TUNEL), WebhookTunel)
+                s = WithCeiling(("0.0.0.0", settings.TUNNEL_PORT), WebhookTunnel)
             except OSError as e:
-                settings.log("Túnel: não consegui abrir a porta", settings.PORTA_TUNEL, e)
+                settings.log("Túnel: não consegui abrir a porta", settings.TUNNEL_PORT, e)
                 return
-            SERVIDOR_TUNEL["s"] = s
+            TUNNEL_SERVER["s"] = s
             threading.Thread(target=s.serve_forever, daemon=True).start()
-            settings.log(f"Túnel: porta {settings.PORTA_TUNEL} aberta (http, para o app Cloudflared)")
-        elif not ligar and s:
-            SERVIDOR_TUNEL["s"] = None
+            settings.log(f"Túnel: porta {settings.TUNNEL_PORT} aberta (http, para o app Cloudflared)")
+        elif not enable and s:
+            TUNNEL_SERVER["s"] = None
             threading.Thread(target=lambda: (s.shutdown(), s.server_close()), daemon=True).start()
             settings.log("Túnel: porta fechada")

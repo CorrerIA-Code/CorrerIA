@@ -6,46 +6,46 @@ import { createHash } from "node:crypto";
 
 const SCRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script[^>]*>/gi;
 const SRC = /\bsrc\s*=/i;
-const TIPO = /\btype\s*=\s*["']?([^"'\s>]+)/i;
-const RODA = new Set(["text/javascript", "application/javascript", "module"]);
-const ATRIBUTO = /\son[a-z]+\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
-const NOMES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+const KIND = /\btype\s*=\s*["']?([^"'\s>]+)/i;
+const WHEEL = new Set(["text/javascript", "application/javascript", "module"]);
+const ATTRIBUTE = /\son[a-z]+\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
+const NAMES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 
 /** O texto do atributo como o navegador lê: as entidades (&amp;, &#39;, &#x27;) viram a letra. */
-export function desfazer(s) {
+export function undo(s) {
   return s.replace(/&(#x[0-9a-f]+|#[0-9]+|[a-z]+);/gi, (m, e) => {
     if (e[0] === "#") {
       const n = e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
       return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : m;
     }
-    return NOMES[e.toLowerCase()] ?? m;
+    return NAMES[e.toLowerCase()] ?? m;
   });
 }
 
 // O navegador lê a página com as quebras de linha em \n (o \r\n de um arquivo do Windows também)
 const hash = (t) => "'sha256-" + createHash("sha256").update(t.replace(/\r\n?/g, "\n"), "utf8").digest("base64") + "'";
 
-const guardados = new Map();
-function hashes(corpo) {
-  if (guardados.has(corpo)) return guardados.get(corpo);
+const stored = new Map();
+function hashes(body) {
+  if (stored.has(body)) return stored.get(body);
   const scripts = new Set();
-  const atributos = new Set();
-  for (const m of corpo.matchAll(SCRIPT)) {
-    const tipo = TIPO.exec(m[1]);
-    if (SRC.test(m[1]) || (tipo && !RODA.has(tipo[1].toLowerCase()))) continue;
+  const attributes = new Set();
+  for (const m of body.matchAll(SCRIPT)) {
+    const kind = KIND.exec(m[1]);
+    if (SRC.test(m[1]) || (kind && !WHEEL.has(kind[1].toLowerCase()))) continue;
     scripts.add(hash(m[2]));
   }
-  for (const m of corpo.matchAll(ATRIBUTO)) atributos.add(hash(desfazer(m[1] ?? m[2])));
-  const r = [[...scripts], [...atributos]];
-  guardados.set(corpo, r);
-  if (guardados.size > 8) guardados.delete(guardados.keys().next().value);
+  for (const m of body.matchAll(ATTRIBUTE)) attributes.add(hash(undo(m[1] ?? m[2])));
+  const r = [[...scripts], [...attributes]];
+  stored.set(body, r);
+  if (stored.size > 8) stored.delete(stored.keys().next().value);
   return r;
 }
 
 /** A política da página `corpo` (texto ou Buffer). `img` e `connect` somam origens (o WebSocket: "ws: wss:"). */
-export function csp(corpo = "", { img = "", connect = "" } = {}) {
-  const [scripts, atributos] = hashes(Buffer.isBuffer(corpo) ? corpo.toString("utf8") : String(corpo || ""));
-  const scriptSrc = ["'self'", ...scripts, ...(atributos.length ? ["'unsafe-hashes'", ...atributos] : [])].join(" ");
+export function csp(body = "", { img = "", connect = "" } = {}) {
+  const [scripts, attributes] = hashes(Buffer.isBuffer(body) ? body.toString("utf8") : String(body || ""));
+  const scriptSrc = ["'self'", ...scripts, ...(attributes.length ? ["'unsafe-hashes'", ...attributes] : [])].join(" ");
   return `default-src 'self'; script-src ${scriptSrc}; style-src 'self' 'unsafe-inline'; ` +
     `img-src 'self' blob: data:${img ? " " + img : ""}; font-src 'self' data:; media-src 'self' blob:; ` +
     `connect-src 'self' blob: data:${connect ? " " + connect : ""}; frame-ancestors 'self'; ` +

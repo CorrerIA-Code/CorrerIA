@@ -86,7 +86,7 @@ class LiveTables:
 
     def _download(self, name):
         req = urllib.request.Request(f"{self.base}/{name}.json", headers={"User-Agent": "CorrerIA", "Accept": "application/json"})
-        with internet.abrir(req, timeout=20) as r:
+        with internet.open_(req, timeout=20) as r:
             raw = r.read(MAX_BYTES + 1)
         if len(raw) > MAX_BYTES:
             raise ValueError("a tabela veio grande demais")

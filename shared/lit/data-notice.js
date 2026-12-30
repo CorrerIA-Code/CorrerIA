@@ -10,82 +10,82 @@ const icon = (name) =>
   html`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
 const p2 = (n) => String(n).padStart(2, "0");
 /** 22/12/2026, 22:10 */
-export const diaEHora = (iso) => {
+export const dayAndTime = (iso) => {
   const d = new Date(iso);
   return `${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()}, ${p2(d.getHours())}:${p2(d.getMinutes())}`;
 };
 
-export const DadosAvisoMixin = (Base) =>
+export const NoticeDataMixin = (Base) =>
   class extends Base {
     /** O que o servidor disse ({voltou, nao_abriu, falha, sem_banco}); nada (null, a cada conexão): tudo certo até ele dizer. */
-    _dadosMudou(d) {
+    _dataChanged(d) {
       if (!d && !this._dados) return;
       this._dados = d;
       this.requestUpdate();
     }
 
     /** Nenhuma versão abriu: o Exportar e o Criar backup guardariam uma casa vazia. */
-    _dadosNaoAbriu() {
+    _dataFailedToOpen() {
       return !!(this._dados && this._dados.nao_abriu);
     }
 
     /** Quem administra o Home Assistant: só ele importa, restaura e apaga tudo (o servidor confere). Cada app diz como sabe;
      *  sem saber, sim. */
-    _administra() {
+    _manages() {
       return true;
     }
 
     /** O nome do app, para dizer o que reiniciar. */
-    _dadosApp() {
+    _appData() {
       return APP.nome;
     }
 
     /** A faixa do alto, em toda tela. */
-    _dadosFaixa() {
+    _dataRange() {
       const d = this._dados || {};
-      const texto = d.nao_abriu
+      const text = d.nao_abriu
         ? "O que você mudar agora não fica guardado: os dados não abriram."
         : d.falha === "cheio"
           ? `O disco do ${window.appsDoSite.casa().maquina} está cheio: o que você mudar agora não fica guardado. ${window.appsDoSite.casa().libere}`
           : d.falha
             ? "Não consegui guardar o que mudou. Tento de novo sozinho."
             : "";
-      return texto ? html`<div class="offline" role="alert">${icon("triangle-alert")}<span>${texto}</span></div>` : nothing;
+      return text ? html`<div class="offline" role="alert">${icon("triangle-alert")}<span>${text}</span></div>` : nothing;
     }
 
     /** O cartão do alto do Agora; sem nenhuma versão boa, também o da aba Dados (`aba`). Quem não administra lê quem pode
      *  restaurar, sem os botões que levam às cópias. */
-    _dadosCard(aba = false) {
+    _cardData(tab = false) {
       const d = this._dados || {};
-      const pode = this._administra();
-      const cab = (texto) => this._secHead("triangle-alert", "Os dados não abriram", texto);
+      const can = this._manages();
+      const hdr = (text) => this._secHead("triangle-alert", "Os dados não abriram", text);
       if (d.nao_abriu)
         return html`<div class="panel dados-aviso">
-          ${cab(`Não consegui abrir os dados guardados. Nada foi apagado. ${pode ? "Restaure um backup ou importe um arquivo." : "Quem administra pode restaurar uma versão."}${aba ? " Até lá, o Exportar e o Criar backup ficam desligados, para não guardar uma casa vazia." : ""}`)}
-          ${aba || !pode ? nothing : html`<div class="btn-row sec-actions"><button class="btn outline sm" @click=${() => this._openBackups()}>${icon("archive-restore")}Ver backups</button></div>`}
+          ${hdr(`Não consegui abrir os dados guardados. Nada foi apagado. ${can ? "Restaure um backup ou importe um arquivo." : "Quem administra pode restaurar uma versão."}${tab ? " Até lá, o Exportar e o Criar backup ficam desligados, para não guardar uma casa vazia." : ""}`)}
+          ${tab || !can ? nothing : html`<div class="btn-row sec-actions"><button class="btn outline sm" @click=${() => this._openBackups()}>${icon("archive-restore")}Ver backups</button></div>`}
         </div>`;
-      if (aba && d.sem_banco)
+      if (tab && d.sem_banco)
         return html`<div class="panel dados-aviso">
-          ${this._secHead("triangle-alert", "Os dados não mudaram de lugar", `Não consegui passar os dados para o banco. Nada se perdeu: o ${this._dadosApp()} continua com os arquivos de antes. Confira o espaço livre e reinicie o ${this._dadosApp()}.`)}
+          ${this._secHead("triangle-alert", "Os dados não mudaram de lugar", `Não consegui atualizar onde os dados ficam guardados. Nada se perdeu. Confira o espaço livre e reinicie o ${this._appData()}.`)}
         </div>`;
-      if (!d.voltou || aba) return nothing;
+      if (!d.voltou || tab) return nothing;
       return html`<div class="panel dados-aviso">
-        ${cab(`O arquivo dos dados estragou. Voltei à versão de ${diaEHora(d.voltou)}. O que mudou depois dela se perdeu.`)}
-        <div class="btn-row sec-actions ${pode ? "two" : ""}">
-          <button class="btn outline sm" @click=${() => this._dadosEntendi()}>${icon("check")}Entendi</button>
-          ${pode ? html`<button class="btn outline sm" @click=${() => this._openVersions()}>${icon("archive-restore")}Ver versões</button>` : nothing}
+        ${hdr(`O arquivo dos dados estragou. Voltei à versão de ${dayAndTime(d.voltou)}. O que mudou depois dela se perdeu.`)}
+        <div class="btn-row sec-actions ${can ? "two" : ""}">
+          <button class="btn outline sm" @click=${() => this._dataGotIt()}>${icon("check")}Entendi</button>
+          ${can ? html`<button class="btn outline sm" @click=${() => this._openVersions()}>${icon("archive-restore")}Ver versões</button>` : nothing}
         </div>
       </div>`;
     }
 
-    _dadosEntendido() {
+    _dataUnderstood() {
       return this.api.dadosEntendi();
     }
 
     /** O recado sai para a casa toda: o servidor diz às telas abertas (também a esta). */
-    async _dadosEntendi() {
+    async _dataGotIt() {
       try {
-        await this._dadosEntendido();
+        await this._dataUnderstood();
       } catch (err) {
         this._showToast(err.message);
       }
@@ -94,7 +94,7 @@ export const DadosAvisoMixin = (Base) =>
 
 /* O cartão usa as medidas dos botões da aba Dados: 50 px, a largura do cartão no celular (dois dividem a linha) e 280 px à
    direita no computador. */
-export const dadosAvisoStyles = `
+export const noticeDataStyles = `
   .dados-aviso .mais-ic { background: var(--rv-late-soft); color: var(--rv-late-ink); }
   .dados-aviso .sec-actions { display: grid; grid-template-columns: 1fr; gap: 8px; }
   .dados-aviso .sec-actions.two { grid-template-columns: 1fr 1fr; }

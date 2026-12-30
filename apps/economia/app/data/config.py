@@ -11,59 +11,59 @@ import settings
 from shared import safe_files
 
 # ---------- configuração com revisão ----------
-def normalizar_listas_padrao(cfg):
+def normalize_default_lists(cfg):
     """Havendo listas prontas, exatamente uma fica marcada como padrão (nunca fica sem padrão)."""
     if not isinstance(cfg, dict):
         return
-    listas = cfg.get("listas")
-    if not isinstance(listas, list):
+    all_lists = cfg.get("listas")
+    if not isinstance(all_lists, list):
         return
-    validas = [x for x in listas if isinstance(x, dict) and x.get("id") and x.get("nome")]
-    if not validas:
+    valid = [x for x in all_lists if isinstance(x, dict) and x.get("id") and x.get("nome")]
+    if not valid:
         return
-    escolhida = next((x for x in validas if x.get("padrao") is True), None) or validas[0]
-    for x in validas:
-        if x is escolhida:
+    chosen = next((x for x in valid if x.get("padrao") is True), None) or valid[0]
+    for x in valid:
+        if x is chosen:
             x["padrao"] = True
         else:
             x.pop("padrao", None)
 
 
-def lista_padrao(cfg):
+def default_list(cfg):
     """Devolve a lista pronta padrão (ou a primeira, para nunca ficar sem padrão)."""
-    listas = [x for x in (cfg or {}).get("listas") or [] if isinstance(x, dict) and x.get("id") and x.get("nome")]
-    if not listas:
+    all_lists = [x for x in (cfg or {}).get("listas") or [] if isinstance(x, dict) and x.get("id") and x.get("nome")]
+    if not all_lists:
         return None
-    return next((x for x in listas if x.get("padrao") is True), None) or listas[0]
+    return next((x for x in all_lists if x.get("padrao") is True), None) or all_lists[0]
 
 
 # Os dados que existem e não abrem (a luz que caiu, o cartão com defeito) não podem ser lidos como uma casa vazia: a gravação seguinte
 # apagaria a lista, a Reposição, os cupons e o CEP. A cópia deles fica ao lado (.ruim-AAAAMMDD-HHMMSS, que nada apaga), a versão anterior
-# mais nova que abre vira a de agora, e a tela conta (o voltou.json, até alguém tocar em Entendi). Sem nenhuma versão boa, NAO_ABRIU fica
+# mais nova que abre vira a de agora, e a tela conta (o voltou.json, até alguém tocar em Entendi). Sem nenhuma versão boa, DID_NOT_OPEN fica
 # marcado: nada é gravado por cima até restaurar, importar ou começar do zero, e os outros apps recebem o erro, não uma lista vazia.
-VOLTOU_ARQ = os.path.join(settings.DATA, "voltou.json")
-NAO_ABRIU = {}  # {"visto": (data, tamanho)} do config.json que não abriu e já foi procurado nas versões
-NAO_ABRIU_TXT = "Não consegui abrir os dados guardados, e nada foi gravado. Restaure um backup em Mais › Configurações › Dados."
+CAME_BACK_PATH = os.path.join(settings.DATA, "voltou.json")
+DID_NOT_OPEN = {}  # {"visto": (data, tamanho)} do config.json que não abriu e já foi procurado nas versões
+DID_NOT_OPEN_TXT = "Não consegui abrir os dados guardados, e nada foi gravado. Restaure um backup em Mais › Configurações › Dados."
 # O mesmo com o banco (economia.db.ruim-…): o config volta ao mais novo entre as versões anteriores e a cópia do dia (economia-copia.db); os outros
 # dados que não abrem, à cópia do dia ou, sem ela, recomeçam vazios
 
 
-class DadosNaoAbriram(settings.ErroBusca):
+class UnreadableData(settings.SearchError):
     """Gravar por cima de um config.json que não abriu."""
 
     def __init__(self):
-        super().__init__(NAO_ABRIU_TXT)
+        super().__init__(DID_NOT_OPEN_TXT)
 
 
-def _guardar_ruim(caminho, porque):
-    return bool(safe_files.guardar_ruim(caminho, porque, settings.log))
+def _store_bad(full_path, why):
+    return bool(safe_files.store_bad(full_path, why, settings.log))
 
 
-def _abrir_config():
+def _open_config():
     """O config.json num dicionário; ValueError quando ele não é um objeto JSON inteiro (cortado, vazio, outra coisa)."""
     for k in range(5):
         try:
-            return documents.BANCO.ler("config")
+            return documents.DATABASE.read("config")
         except FileNotFoundError:
             raise
         except OSError:  # outro programa com o arquivo na mão (o antivírus do Windows): de novo, por um instante
@@ -73,262 +73,262 @@ def _abrir_config():
     return None
 
 
-def config_cru():
-    """O config como está gravado; {} quando ele não existe. O que existe e não abre: o _voltar_versao."""
+def raw_config():
+    """O config como está gravado; {} quando ele não existe. O que existe e não abre: o _rollback_version."""
     try:
-        v = _abrir_config()
+        v = _open_config()
     except FileNotFoundError:
         v = {}
     except (OSError, ValueError):
-        return _voltar_versao()
-    if NAO_ABRIU:
-        NAO_ABRIU.clear()
+        return _rollback_version()
+    if DID_NOT_OPEN:
+        DID_NOT_OPEN.clear()
     return v
 
 
-def dados_nao_abriram():
-    config_cru()
-    return bool(NAO_ABRIU)
+def data_did_not_open():
+    raw_config()
+    return bool(DID_NOT_OPEN)
 
 
-def _voltar_versao():
+def _rollback_version():
     """O config.json que existe e não abriu: a versão anterior mais nova que abre, já gravada no lugar dele, ou {} (e aí nada
     é gravado por cima)."""
-    with safe_files.trava(settings.CONFIG):
+    with safe_files.lock(settings.CONFIG):
         try:
-            v = _abrir_config()  # outro pedido, ao mesmo tempo, já voltou
-            NAO_ABRIU.clear()
+            v = _open_config()  # outro pedido, ao mesmo tempo, já voltou
+            DID_NOT_OPEN.clear()
             return v
         except FileNotFoundError:
-            NAO_ABRIU.clear()
+            DID_NOT_OPEN.clear()
             return {}
         except OSError as e:  # o cartão não leu desta vez: não é um arquivo estragado
-            if not NAO_ABRIU:
+            if not DID_NOT_OPEN:
                 settings.log(f"dados: não consegui ler o config.json ({e})")
-            NAO_ABRIU.setdefault("visto", None)
+            DID_NOT_OPEN.setdefault("visto", None)
             return {}
         except ValueError as e:
-            erro = e
-        if os.path.exists(documents.BANCO.arquivo):
-            if NAO_ABRIU.get("visto") != "banco":  # uma procura só; os outros dados seguem gravando nele, e a data não diz se este mudou
-                _refazer_banco(erro)
+            error = e
+        if os.path.exists(documents.DATABASE.file):
+            if DID_NOT_OPEN.get("visto") != "banco":  # uma procura só; os outros dados seguem gravando nele, e a data não diz se este mudou
+                _redo_database(error)
             try:
-                v = _abrir_config()
+                v = _open_config()
             except (OSError, ValueError):
                 return {}
-            NAO_ABRIU.clear()
+            DID_NOT_OPEN.clear()
             return v
         st = os.stat(settings.CONFIG)
-        visto = (st.st_mtime_ns, st.st_size)
-        if NAO_ABRIU.get("visto") == visto:
+        seen = (st.st_mtime_ns, st.st_size)
+        if DID_NOT_OPEN.get("visto") == seen:
             return {}  # já procurou
-        NAO_ABRIU["visto"] = visto
-        if not _guardar_ruim(settings.CONFIG, f"não abriu ({erro})"):
+        DID_NOT_OPEN["visto"] = seen
+        if not _store_bad(settings.CONFIG, f"não abriu ({error})"):
             return {}
-        for x in versions.listar_versoes():
+        for x in versions.list_versions():
             try:
-                d = data_files.ler_json(os.path.join(settings.VERSOES, x["nome"]))
+                d = data_files.read_json(os.path.join(settings.VERSIONS, x["nome"]))
                 if not isinstance(d, dict):
                     continue
                 d.pop("_dados", None)
-                d["rev"] = _rev_nova()
-                data_files.gravar_json(settings.CONFIG, d)
-                data_files.gravar_json(VOLTOU_ARQ, {"em": x["quando"], "versao": x["nome"]})
+                d["rev"] = _new_rev()
+                data_files.write_json(settings.CONFIG, d)
+                data_files.write_json(CAME_BACK_PATH, {"em": x["quando"], "versao": x["nome"]})
             except OSError as e:
                 settings.log(f"dados: não consegui voltar à versão {x['nome']} ({e})")
                 continue
-            NAO_ABRIU.clear()
+            DID_NOT_OPEN.clear()
             # com a lista do Home Assistant, como na primeira vez: o que está lá e a versão não tem volta para a lista, em vez de
             # sair de lá como se alguém tivesse tirado
-            safe_files.apagar(settings.SYNC_FILE)
+            safe_files.delete(settings.SYNC_FILE)
             settings.log(f"dados: o config.json voltou à versão {x['nome']}")
             return d
         settings.log("dados: nenhuma versão anterior do config.json abre; nada é gravado por cima até restaurar, importar ou começar do zero")
         return {}
 
 
-def _refazer(docs):
+def _redo(docs):
     """Um banco novo no lugar do de agora, com estes documentos; {}: não havia, e a cópia do dia não o traz de volta."""
-    documents.BANCO.refazer(docs)
-    price_history._BAIXAS.update(m=None, de={})
+    documents.DATABASE.redo(docs)
+    price_history._WRITE_OFFS.update(m=None, de={})
     for n in [n for n, d in docs.items() if not d]:
         with contextlib.suppress(OSError, ValueError):
-            documents.BANCO.apagar(n)
+            documents.DATABASE.delete(n)
 
 
-def _refazer_banco(erro):
+def _redo_database(error):
     """O banco que não abre, ou um pedaço dele. O que ainda se lê continua. O config volta ao mais novo que há dele, numa versão
-    anterior ou na cópia do dia; sem nenhum que abra, nada muda, e o NAO_ABRIU fica marcado. Os outros ficam como na cópia do dia."""
-    with documents.BANCO.trava:
-        bons, ruins, volta = {}, [], None
+    anterior ou na cópia do dia; sem nenhum que abra, nada muda, e o DID_NOT_OPEN fica marcado. Os outros ficam como na cópia do dia."""
+    with documents.DATABASE.lock:
+        good_items, bad, back = {}, [], None
         for n in documents.DOCS:
             try:
-                bons[n] = documents.BANCO.ler(n)
+                good_items[n] = documents.DATABASE.read(n)
             except FileNotFoundError:
-                bons[n] = {}
+                good_items[n] = {}
             except OSError as e:  # o cartão não leu desta vez
                 settings.log(f"dados: não consegui ler o banco ({e})")
                 return
             except ValueError:
-                ruins.append(n)
-        if "config" in ruins:
-            NAO_ABRIU["visto"] = "banco"
-        if not _guardar_ruim(documents.BANCO.arquivo, f"não abriu ({erro})"):
+                bad.append(n)
+        if "config" in bad:
+            DID_NOT_OPEN["visto"] = "banco"
+        if not _store_bad(documents.DATABASE.file, f"não abriu ({error})"):
             return None
-        if "config" in ruins:
-            for em, v in documents.BANCO.ordem_da_volta([(x["quando"], x["nome"], x["motivo"] == versions.MOTIVOS_VERSAO["antiga"]) for x in versions.listar_versoes()]):
+        if "config" in bad:
+            for at, v in documents.DATABASE.return_order([(x["quando"], x["nome"], x["motivo"] == versions.VERSION_REASONS["antiga"]) for x in versions.list_versions()]):
                 try:
-                    d = data_files.ler_json(os.path.join(settings.VERSOES, v)) if v else documents.BANCO.da_copia("config")
+                    d = data_files.read_json(os.path.join(settings.VERSIONS, v)) if v else documents.DATABASE.from_backup("config")
                 except (OSError, ValueError) as e:
                     settings.log(f"dados: não consegui voltar à {v or 'cópia do dia'} ({e})")
                     continue
                 if isinstance(d, dict):
                     d.pop("_dados", None)
-                    d["rev"] = _rev_nova()
-                    bons["config"], volta = d, {"em": em, "versao": v or "a cópia do dia"}
+                    d["rev"] = _new_rev()
+                    good_items["config"], back = d, {"em": at, "versao": v or "a cópia do dia"}
                     break
-            if not volta:
+            if not back:
                 settings.log("dados: nenhuma versão anterior abre; nada é gravado por cima até restaurar, importar ou começar do zero")
                 return
         try:
-            if volta:
-                data_files.gravar_json(VOLTOU_ARQ, volta)  # antes de refazer: desligar no meio não tira o aviso
-            _refazer(bons)
+            if back:
+                data_files.write_json(CAME_BACK_PATH, back)  # antes de refazer: desligar no meio não tira o aviso
+            _redo(good_items)
         except (OSError, ValueError) as e:
-            if volta:
-                esquecer_volta()
+            if back:
+                forget_return()
             settings.log(f"dados: não consegui refazer o banco ({e})")
             return
-        if volta:
-            NAO_ABRIU.clear()
-            safe_files.apagar(settings.SYNC_FILE)  # como no _voltar_versao
-        settings.log(f"dados: o banco foi refeito ({erro})" + (f", de volta ao de {volta['em']}" if volta else ""))
+        if back:
+            DID_NOT_OPEN.clear()
+            safe_files.delete(settings.SYNC_FILE)  # como no _rollback_version
+        settings.log(f"dados: o banco foi refeito ({error})" + (f", de volta ao de {back['em']}" if back else ""))
     return None
 
 
-def abrir_dados():
+def open_datastore():
     """Ao ligar, os arquivos de antes passam para o banco (na primeira vez), e um banco com um defeito que ainda deixa ler é refeito."""
-    if dados_nao_abriram():
+    if data_did_not_open():
         return None
     try:
-        ruim = documents.BANCO.conferir()
+        bad = documents.DATABASE.check()
     except OSError as e:  # não deu para olhar agora
         settings.log(f"Banco: sem a conferência ({e})")
         return
-    if ruim:
-        _refazer_banco(ruim)
+    if bad:
+        _redo_database(bad)
     return None
 
 
-def baixar_banco():
+def download_database():
     """Dados › Exportar › Banco de dados (SQLite): uma cópia do economia.db, sem as chaves (que nunca ficam nele)."""
-    if dados_nao_abriram():
-        raise DadosNaoAbriram()
-    return documents.BANCO.baixar()
+    if data_did_not_open():
+        raise UnreadableData()
+    return documents.DATABASE.download()
 
 
-def _rev_nova():
+def _new_rev():
     """Uma revisão maior que a de qualquer página aberta (a do arquivo que não abriu não se sabe): os segundos de agora."""
     return int(time.time())
 
 
-def _rev_atual():
-    cfg = ler_config()
-    return _rev_nova() if NAO_ABRIU else int(cfg.get("rev") or 0)
+def _current_rev():
+    cfg = load_config()
+    return _new_rev() if DID_NOT_OPEN else int(cfg.get("rev") or 0)
 
 
-def dados_aviso():
+def notice_data():
     """O que a tela conta do arquivo dos dados que estragou: {nao_abriu}, {voltou: de quando é a versão} ou {}."""
-    if dados_nao_abriram():
+    if data_did_not_open():
         return {"nao_abriu": True}
-    v = data_files.ler_json(VOLTOU_ARQ)
+    v = data_files.read_json(CAME_BACK_PATH)
     return {"voltou": str(v["em"])} if isinstance(v, dict) and v.get("em") else {}
 
 
-def esquecer_volta():
+def forget_return():
     """O Entendi do aviso, ou os dados trocados por outros (Importar, Restaurar, Começar do zero)."""
-    safe_files.apagar(VOLTOU_ARQ)
+    safe_files.delete(CAME_BACK_PATH)
 
 
-def ler_config():
-    cfg = config_cru()
-    normalizar_listas_padrao(cfg)
+def load_config():
+    cfg = raw_config()
+    normalize_default_lists(cfg)
     return cfg
 
 
-def _por_ou_tirar(doc, d):
+def _put_or_remove(doc, d):
     if d:
-        documents.BANCO.gravar(doc, d)
+        documents.DATABASE.write(doc, d)
     else:
-        documents.BANCO.apagar(doc)
+        documents.DATABASE.delete(doc)
 
 
-def _trocar_tudo(cfg, dados=None):
+def _replace_all(cfg, data=None):
     """O config e, no restaurar e no começar do zero, os outros dados ({arquivo: o que entra, ou None: sai}), tudo ou nada: num banco
     novo, que só então toma o lugar do de agora. O que não vem em dados continua como está."""
-    novos = {**{documents.DO_BANCO[a]: documents._limpo(d) if isinstance(d, dict) else {} for a, d in (dados or {}).items()}, "config": documents._limpo(cfg)}
-    with documents.BANCO.trava:
-        if os.path.exists(documents.BANCO.arquivo):
+    new_ones = {**{documents.OF_BANK[a]: documents._cleaned(d) if isinstance(d, dict) else {} for a, d in (data or {}).items()}, "config": documents._cleaned(cfg)}
+    with documents.DATABASE.lock:
+        if os.path.exists(documents.DATABASE.file):
             for n in documents.DOCS:
-                if n not in novos:
+                if n not in new_ones:
                     try:
-                        novos[n] = documents.BANCO.ler(n)
+                        new_ones[n] = documents.DATABASE.read(n)
                     except FileNotFoundError:
-                        novos[n] = {}
+                        new_ones[n] = {}
                     except ValueError:  # fica como na cópia do dia
                         pass
-            _refazer(novos)
+            _redo(new_ones)
         else:  # uma casa nova, ou os dados que não passaram para o banco: um por um
-            antes = {}
+            before = {}
             try:
-                for n, d in novos.items():
+                for n, d in new_ones.items():
                     if n != "config":  # por último: se ele não grava, os outros voltam
                         try:
-                            antes[n] = documents.BANCO.ler(n)
+                            before[n] = documents.DATABASE.read(n)
                         except (FileNotFoundError, ValueError):
-                            antes[n] = {}
-                        _por_ou_tirar(n, d)
-                documents.BANCO.gravar("config", novos["config"])
+                            before[n] = {}
+                        _put_or_remove(n, d)
+                documents.DATABASE.write("config", new_ones["config"])
             except BaseException:
-                for n, d in antes.items():
+                for n, d in before.items():
                     try:
-                        _por_ou_tirar(n, d)
+                        _put_or_remove(n, d)
                     except (OSError, ValueError) as e:
                         settings.log(f"não deu para voltar o {documents.DOCS[n]['arquivo']}: {e}")
                 raise
-            price_history._BAIXAS.update(m=None, de={})
+            price_history._WRITE_OFFS.update(m=None, de={})
 
 
-def gravar_config(cfg, por=None, troca=False, dados=None):
+def write_config(cfg, by=None, swap=False, data=None):
     """Grava com a revisão nova. por: quem mudou de fora da tela (o CorrerIA), para o aviso da página. troca: os dados inteiros
     vieram de outro lugar (restaurar, importar, começar do zero), o único jeito de gravar por cima de um que não abriu; dados: os
-    outros que vão junto (o _trocar_tudo)."""
-    if not troca and dados_nao_abriram():
-        raise DadosNaoAbriram()
-    normalizar_listas_padrao(cfg)
-    if not restock.repor_ligado(cfg, "inventario"):
-        inventory._inv_esquece()
+    outros que vão junto (o _replace_all)."""
+    if not swap and data_did_not_open():
+        raise UnreadableData()
+    normalize_default_lists(cfg)
+    if not restock.restock_enabled(cfg, "inventario"):
+        inventory._inv_forget()
     cfg["rev"] = int(cfg.get("rev") or 0) + 1
     cfg.pop("mudou_por", None)
-    if por:
-        cfg["mudou_por"] = por
-    cfg["atualizado_em"] = dates.agora()
-    if troca:
-        _trocar_tudo(cfg, dados)
-        esquecer_volta()
+    if by:
+        cfg["mudou_por"] = by
+    cfg["atualizado_em"] = dates.now()
+    if swap:
+        _replace_all(cfg, data)
+        forget_return()
     else:
-        data_files.gravar_json(settings.CONFIG, cfg)
-    NAO_ABRIU.clear()
-    correria.correria_conferir(cfg)
-    purchases.integracao_conferir(cfg)
+        data_files.write_json(settings.CONFIG, cfg)
+    DID_NOT_OPEN.clear()
+    correria.correria_check(cfg)
+    purchases.check_integration(cfg)
     return cfg
 
 
-def nome_item(i):
+def name_of_item(i):
     return str((i.get("produto") if isinstance(i, dict) else i) or "").strip()
 
 
-def qtd_item(i):
+def item_qty(i):
     """Quantas unidades do item (Minha lista: o − e o + de cada item; 1 de começo, até 99)."""
     try:
         n = int(round(float(i.get("qtd")))) if isinstance(i, dict) and i.get("qtd") is not None else 1

@@ -63,8 +63,8 @@ export class NextSensor {
     if (!this.rest || !this.token || !this.enabled() || this.busy) return;
     this.busy = true;
     try {
-      const { lista } = await this.events(new Date(now), new Date(now + AHEAD_MS));
-      const body = JSON.stringify(nextState(lista, this.checks(), now));
+      const { lista: itemList } = await this.events(new Date(now), new Date(now + AHEAD_MS));
+      const body = JSON.stringify(nextState(itemList, this.checks(), now));
       // the minutes change every time: send when something else changed, or the minutes are 5 apart
       const sig = body.replace(/"minutos":\d+/, "");
       if (sig === this.last && now - this.sentAt < 5 * 60000) return;

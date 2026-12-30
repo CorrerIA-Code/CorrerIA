@@ -8,13 +8,13 @@ from e2e_lib import INV_FAKE, main
 async def body(r, p):
     r.start(search=False)
     r.api("PUT", "api/settings", {"consumiveis": True, "garantia": True, "anexos": True, "aparelhos": True})
-    bens = r.api("POST", "api/rooms", {"kind": "bens"})["room"]["id"]
+    assets = r.api("POST", "api/rooms", {"kind": "bens"})["room"]["id"]
     cons = r.api("POST", "api/rooms", {"kind": "consumiveis"})["room"]["id"]
     ids = {n: r.api("POST", "api/items", {"room": c, "name": f"{n} Exemplo", **x})["item"]["id"]
-           for n, c, x in (("Carro", bens, {"cat": "veiculos"}), ("Sabão", cons, {}))}
+           for n, c, x in (("Carro", assets, {"cat": "veiculos"}), ("Sabão", cons, {}))}
     b = await r.browser(p)
-    ctx, pg = await r.page(b, "pc", "dark", sem_csp=True)
-    await r.por_dentro(pg, "#/", "#view")
+    ctx, pg = await r.page(b, "pc", "dark", without_csp=True)
+    await r.on_the_inside(pg, "#/", "#view")
     r.check(await pg.evaluate(INV_FAKE), "a API trocada por dentro")
 
     async def js(expr, arg=None):
@@ -22,7 +22,7 @@ async def body(r, p):
 
     await js("""window.ID = arg; window.IT = (id) => T.D.itemById.get(ID[id] || id); window.aviso = (t) => ate(() => ultimo().startsWith(t)); window.limpaAviso = () => { const t = document.querySelector('#toasts'); if (t) t.textContent = ''; };
       window.tx = (s, de) => { const e = (de || document).querySelector(s); return e ? e.textContent.trim().replace(/\\s+/g, ' ') : null; }; window.txs = (s, de) => [...(de || document).querySelectorAll(s)].map((e) => e.textContent.trim().replace(/\\s+/g, ' '));
-      window.dia = (n) => T.diaMais(n); window.br = (n) => T.garBr(dia(n)); window.ed = (a, ms) => clica('[data-ed="' + a + '"]', ms);
+      window.dia = (n) => T.dayPlus(n); window.br = (n) => T.warBr(dia(n)); window.ed = (a, ms) => clica('[data-ed="' + a + '"]', ms);
       window.escreve = (n, v) => { const e = topo().querySelector('[name="' + n + '"]'); e.value = v; for (const k of ['input', 'change']) e.dispatchEvent(new Event(k, { bubbles: true })); };
       window.marca = async (n, v) => { const e = topo().querySelector('input[name="' + n + '"][value="' + v + '"]'); e.click(); await dorme(30); };
       window.sai = async () => { for (let i = 0; i < 4 && topo(); i++) { const d = topo(), x = d.querySelector('[data-ed="cancel"], [data-x]'); if (x) x.click(); await dorme(120); const n = topo() && topo().querySelector('[data-r="descartar"]'); if (n) { n.click(); await dorme(250); } } };
@@ -35,7 +35,7 @@ async def body(r, p):
         DAR = null; await ed('anx-add'); res.push(document.querySelectorAll('body > input[type=file][accept^="application/pdf"]').length); const foi = []; T.API.raw = async (m, p, f) => { foi.push([decodeURIComponent(p.split('nome=')[1]), f.name]); return { rev: T.S.rev, item: { ...T.D.itemById.get(p.split('/')[2]), anexos: foi.map((x, i) => ({ id: 'a' + i, file: i + '.pdf', nome: x[0], kb: 1 })) } }; };
         DAR = [pdf('nota.pdf'), new File(['x'], 'foto.png', { type: 'image/png' })]; await ed('anx-add'); res.push(nomes()); await ed('anx-tirar'); res.push(nomes()); limpaAviso();
         DAR = [1, 2, 3, 4, 5, 6].map((n) => pdf('p' + n + '.pdf')); await ed('anx-add'); res.push(ultimo(), nomes().length, !!topo().querySelector('[data-ed="anx-add"]')); await ed('anx-tirar'); limpaAviso(); DAR = [new File([new Uint8Array(15 * 1048576 + 1)], 'grande.pdf', { type: 'application/pdf' })]; await ed('anx-add'); res.push(ultimo(), nomes().length); limpaAviso();
-        escreve('name', 'Luminária Exemplo'); await ed('save', 0); await aviso('5 anexos'); res.push(ultimo(), foi.map((x) => x[0]), T.D.items.find((i) => i.name === 'Luminária Exemplo').anexos.length); await ate(() => !topo()); T.openEditor({ room: T.bensId() }); await dorme(100); res.push(tx('[data-slot="anx-novos"] .anx-vazio', topo())); await sai(); return res"""),
+        escreve('name', 'Luminária Exemplo'); await ed('save', 0); await aviso('5 anexos'); res.push(ultimo(), foi.map((x) => x[0]), T.D.items.find((i) => i.name === 'Luminária Exemplo').anexos.length); await ate(() => !topo()); T.openEditor({ room: T.assetsId() }); await dorme(100); res.push(tx('[data-slot="anx-novos"] .anx-vazio', topo())); await sai(); return res"""),
          ["A nota fiscal, a garantia, o manual: em PDF ou foto.", 0, ["nota.pdf", "foto.png"], ["foto.png"], "Até 6 anexos por item.", 6, False, "grande.pdf passa de 15 MB.", 5,
           "5 anexos guardados", ["p1.pdf", "p2.pdf", "p3.pdf", "p4.pdf", "p5.pdf"], 5, "A escritura, o IPVA, o seguro, o CRLV: em PDF ou foto."],
          "os anexos do item novo: o vazio, tirar, o máximo, o grande e o envio depois de salvar")
@@ -51,8 +51,8 @@ async def body(r, p):
          "Comprei no cartão: o dia da compra, a dica e o que vai para o servidor")
     # -- a Validade, a Pilha de outro tipo, e o Buscar manual sem a marca ou com o servidor fora
     r.eq(await js("""const res = []; T.openEditor({ item: IT('Sabão') }); await dorme(120); const val = () => [topo().querySelector('input[name="valEsc"]:checked').value, tx('[data-val-l]', topo())]; const at = [...topo().querySelectorAll('input[name="valEsc"]')].map((e) => e.value).find((v) => +v > 0);
-        await marca('valEsc', at); res.push(val()[0] === at); T.valoresCampos(topo()); await marca('valEsc', 'outra'); res.push(!topo().querySelector('[data-val-cal]').hidden); await clica('[data-val-cal] [data-cal="1"]'); await clica('[data-val-cal] [data-day]:not([disabled])'); res.push(val()[0], /^\\d\\d\\/\\d\\d\\/\\d{4}$/.test(val()[1])); await marca('valEsc', ''); res.push(val()); await sai();
-        T.openEditor({ item: IT('sal-009') }); await dorme(120); T.alternarCampo(topo().querySelector('#f-pil-f > .lbl')); await dorme(60); await marca('pilEsc', 'outro'); res.push(document.activeElement.name); escreve('pilTipo', 'Bateria 9 V'); escreve('pilN', '2a'); res.push(topo().querySelector('#f-pil-f').dataset.valFixo); await sai();
+        await marca('valEsc', at); res.push(val()[0] === at); T.fieldValues(topo()); await marca('valEsc', 'outra'); res.push(!topo().querySelector('[data-val-cal]').hidden); await clica('[data-val-cal] [data-cal="1"]'); await clica('[data-val-cal] [data-day]:not([disabled])'); res.push(val()[0], /^\\d\\d\\/\\d\\d\\/\\d{4}$/.test(val()[1])); await marca('valEsc', ''); res.push(val()); await sai();
+        T.openEditor({ item: IT('sal-009') }); await dorme(120); T.toggleField(topo().querySelector('#f-pil-f > .lbl')); await dorme(60); await marca('pilEsc', 'outro'); res.push(document.activeElement.name); escreve('pilTipo', 'Bateria 9 V'); escreve('pilN', '2a'); res.push(topo().querySelector('#f-pil-f').dataset.valFixo); await sai();
         T.S.busca = { modo: 'correria', central: true, recall_para: [] }; IT('sal-009').brand = ''; IT('sal-009').model = ''; T.openEditor({ item: IT('sal-009'), foco: 'marca' }); await ate(() => document.activeElement.name === 'brand'); res.push(document.activeElement.name); const erro = () => { const e = topo().querySelector('[data-err="brand"]'); return e.hidden ? '' : e.textContent; };
         await ed('manual'); res.push(erro(), document.activeElement.name); escreve('brand', 'Marca X'); await ed('manual'); res.push(document.activeElement.name); escreve('model', 'AB123'); F('PUT', '^api/items/', { __erro: 'Sem rede.' }); await ed('manual', 100); res.push(erro(), topo().querySelector('[data-ed="manual"]').disabled);
         Flimpa(); F('GET', 'manual', {}); F('POST', 'manual', { __erro: 'Sem rede.' }); await ed('manual', 0); await ate(() => IT('sal-009').model === 'AB123'); await dorme(150); res.push(tx('h2', topo())); await sai(); Flimpa(); IT('sal-009').card = null; T.openEditor({ item: IT('sal-009'), foco: 'marca' }); await ate(() => document.activeElement.name === 'model'); res.push(document.activeElement.name); await sai(); return res"""),
@@ -66,7 +66,7 @@ async def body(r, p):
         F('GET', '^api/ean/', { nome: 'Amaciante Exemplo', foto: true, categoria: T.CCATS[0][0] }); T.openEditor({ room: T.consId(), lido: { ...c, validade: dia(40), lote: 'L1' } }); await aviso('Produto'); res.push(ultimo().split('.')[0], topo().querySelectorAll('[data-slot="photos"] img').length, topo().querySelector('[name=name]').value); limpaAviso(); await sai();
         let solta; window.fetch = (u, o) => (/nfce\\/foto/.test(u) ? new Promise((ok) => { solta = () => ok(new Response('', { status: 404 })); }) : f0(u, o)); T.openEditor({ room: T.consId(), lido: c }); await ate(() => solta); await sai(); solta(); await dorme(80); res.push(ultimo(), !!topo()); window.fetch = f0;
         // o código fora do Editar: o que a casa já tem abre o dele
-        IT('Sabão').details = 'EAN 7890000000017'; T.abrirPeloCodigo(c); await dorme(120); res.push(tx('h2', topo())); await sai(); IT('Sabão').details = ''; T.abrirPeloCodigo(c); await dorme(120); res.push(tx('h2', topo())); await sai(); Flimpa(); return res"""),
+        IT('Sabão').details = 'EAN 7890000000017'; T.openByCode(c); await dorme(120); res.push(tx('h2', topo())); await sai(); IT('Sabão').details = ''; T.openByCode(c); await dorme(120); res.push(tx('h2', topo())); await sai(); Flimpa(); return res"""),
          ["Não achei o nome deste produto. Escreva o nome.", "name", "EAN 7890000000017", "Produto, validade e lote pelo código", 0, "Amaciante Exemplo", "", False,
           "Editar consumível", "Novo consumível"],
          "o código de barras: sem nome, a foto que não vem, a janela que fechou e o que a casa já tem")

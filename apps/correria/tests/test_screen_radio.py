@@ -6,8 +6,8 @@ from unittest import mock
 
 from tests import test_radio as R
 from tests.fake_radio import STATIONS, raw
-from tests.test_screen_cov_full_screen import Cheia
-from tests.test_screen_last_backup import TELAS
+from tests.test_screen_cov_full_screen import FullScreen
+from tests.test_screen_last_backup import SCREEN_LIST
 from tests.test_screen_services import Services
 from tests.test_screen_states import S
 
@@ -16,21 +16,21 @@ SOUND = b"RIFF" + struct.pack("<I", 36 + 240_000) + b"WAVEfmt " + struct.pack("<
 
 class House:
     """A casa da rádio: duas caixas de som e as estações inventadas, sem internet."""
-    log, call, swap = R.WithRadio.log, R.WithRadio.call, R.WithRadio.swap
+    logger, call, swap = R.WithRadio.logger, R.WithRadio.call, R.WithRadio.swap
 
     def house(self):
         self.states, self.sent, self.clock, self.logged, self.offline = [R.box(R.KITCHEN, "Caixa da cozinha"), R.box(R.ROOM, "Caixa da sala")], [], [1000.0], [], False
         stations = [R.radio_browser.station(s) for s in STATIONS]
         browser = mock.Mock(agent="CorrerIA/9.9.9")
-        browser.search.side_effect = lambda text: self.answer([s for s in stations if text.lower() in f"{s['name']} {s['state']} {' '.join(s['tags'])}".lower()])
+        browser.search.side_effect = lambda text: self.answer_own([s for s in stations if text.lower() in f"{s['name']} {s['state']} {' '.join(s['tags'])}".lower()])
         browser.by_id.side_effect = lambda station: next((s for s in stations if s["id"] == station), None)
-        self.radio = R.radio.Radio(browser, os.path.join(S.DATA_DIR, "radio.json"), lambda: self.states, list, self.call, self.log, now=lambda: self.clock[0])
+        self.radio = R.radio.Radio(browser, os.path.join(S.DATA_DIR, "radio.json"), lambda: self.states, list, self.call, self.logger, now=lambda: self.clock[0])
         self.swap(S.context, "RADIO", self.radio)
         self.swap(self.radio, "check", self.checked)
-        self.addCleanup(S.salvar_config, {"radio_on": False})
-        self.addCleanup(S._tirar_dado, self.radio.path)
+        self.addCleanup(S.save_config, {"radio_on": False})
+        self.addCleanup(S._remove_datum, self.radio.path)
 
-    def answer(self, found):
+    def answer_own(self, found):
         if self.offline:
             raise R.radio.RadioError(R.radio_browser.NO_ANSWER)
         return found
@@ -40,8 +40,8 @@ class House:
             raise R.radio.RadioError(R.radio.OFF_AIR)
         return True
 
-    def abrir(self, *a, **kw):
-        super().abrir(*a, **kw)
+    def open_(self, *a, **kw):
+        super().open_(*a, **kw)
         self.addCleanup(self.pg.unroute_all, behavior="ignoreErrors")  # um pedido ainda no caminho quando a página fecha cairia no teste seguinte
 
     def with_sound(self, pg):
@@ -54,8 +54,8 @@ class RadioScreen(House, Services):
         self.house()
 
     def open(self, width=390, height=844, theme="dark", on=True, **kw):
-        S.salvar_config({"radio_on": on})
-        self.abrir(largura=width, altura=height, antes=self.with_sound, **kw)
+        S.save_config({"radio_on": on})
+        self.open_(width=width, height=height, before=self.with_sound, **kw)
         self.pg.emulate_media(color_scheme=theme)
 
     def row(self, card, name):
@@ -65,25 +65,25 @@ class RadioScreen(House, Services):
         self.pg.wait_for_function("([s, ts]) => { const e = document.querySelector(s); return !!e && ts.every(t => e.innerText.includes(t)); }", arg=[selector, list(texts)])
 
     def test_from_the_switch_to_the_sound(self):
-        for width, height, theme in TELAS:
+        for width, height, theme in SCREEN_LIST:
             with self.subTest(width=width):
                 self.sent.clear()
-                S._tirar_dado(self.radio.path)
+                S._remove_datum(self.radio.path)
                 self.open(width, height, theme, on=False)
-                self.ir("opcoes", "apps")
+                self.go_to("opcoes", "apps")
                 self.pg.click('#radio [data-a="radio-toggle"]')
-                self.aviso("Rádio ligada")
+                self.notice("Rádio ligada")
                 self.assertEqual(self.pg.get_attribute("#radio .dica a", "href"), "https://www.radio-browser.info")
                 self.pg.locator(".voltar").first.click()
                 self.pg.click('.mais-menu [data-a="tela-radio"]')
                 self.says("#radio-favorites", "Nenhuma favorita. Procure uma rádio e toque no coração.")
                 self.pg.click('[data-a="radio-search"]')
-                self.aviso("Escreva o nome, a cidade ou o gênero.")
+                self.notice("Escreva o nome, a cidade ou o gênero.")
                 self.pg.fill("#radio-query", "farol")
                 self.pg.press("#radio-query", "Enter")
                 self.says("#radio-search", "Rádio Farol", "Paraná · jazz, noite · 128 kbps", "Lisboa, Portugal")
                 self.row("search", "Rádio Farol").locator('[data-a="radio-favorite"]').click()
-                self.aviso("Nas favoritas da casa")
+                self.notice("Nas favoritas da casa")
                 self.says("#radio-favorites", "Rádio Farol")
                 self.assertEqual(self.row("search", "Rádio Farol").locator('[data-a="radio-favorite"]').get_attribute("aria-pressed"), "true")
                 self.row("favorites", "Rádio Farol").locator('[data-a="radio-play"]').click()
@@ -92,8 +92,8 @@ class RadioScreen(House, Services):
                 self.pg.click('#radio-place [aria-label="Diminuir o volume: Nesta tela"]')
                 self.says("#radio-place", "volume 90%")
                 self.assertTrue(self.pg.is_enabled('#radio-place [aria-label="Aumentar o volume: Nesta tela"]'))
-                self.cabe()
-                self.foto(f"radio-here-{width}")
+                self.fits()
+                self.photo(f"radio-here-{width}")
                 self.assertEqual(self.sent, [], "nesta tela, a casa não recebe nada")
                 self.pg.evaluate("history.back()")
                 self.pg.wait_for_selector(".mais-menu")
@@ -104,23 +104,23 @@ class RadioScreen(House, Services):
                 self.pg.wait_for_selector("#radio-place .zips", state="detached")
                 self.pg.click(f'[data-a="radio-place"][data-v="{R.KITCHEN}"]')
                 self.row("favorites", "Rádio Farol").locator('[data-a="radio-play"]').click()
-                self.aviso("Tocando em Caixa da cozinha")
+                self.notice("Tocando em Caixa da cozinha")
                 self.says("#radio-place", "Caixa da cozinha · volume 40%")
                 self.pg.click('#radio-place [aria-label="Aumentar o volume: Caixa da cozinha"]')
-                self.quando(lambda: len(self.sent) == 2)
+                self.when(lambda: len(self.sent) == 2)
                 self.assertEqual(self.sent[1], ("media_player/volume_set", {"entity_id": R.KITCHEN, "volume_level": 0.5}))
-                self.foto(f"radio-box-{width}")
+                self.photo(f"radio-box-{width}")
                 self.row("favorites", "Rádio Farol").locator('[data-a="radio-stop"]').click()
                 self.pg.wait_for_selector("#radio-place .zips", state="detached")
                 self.row("favorites", "Rádio Farol").locator('[data-a="radio-favorite"]').click()
-                self.aviso("Saiu das favoritas")
+                self.notice("Saiu das favoritas")
                 self.pg.click("#toast button")
                 self.says("#radio-favorites", "Rádio Farol")
                 self.pg.click('[data-a="radio-place"][data-v=""]')
 
     def ready(self, query="farol", **kw):
         self.open(**kw)
-        self.ir("radio")
+        self.go_to("radio")
         self.pg.fill("#radio-query", query)
         self.pg.click('[data-a="radio-search"]')
 
@@ -131,7 +131,7 @@ class RadioScreen(House, Services):
         self.assertTrue(self.pg.is_disabled(f'[data-a="radio-place"][data-v="{R.ROOM}"]'))
         self.says("#radio-place", "Sem rede agora: Caixa da sala.")
         self.row("search", "Rádio Parada").locator('[data-a="radio-play"]').click()
-        self.aviso(R.radio.OFF_AIR)
+        self.notice(R.radio.OFF_AIR)
         self.assertEqual(self.pg.locator("#radio-place .zips").count(), 0)
         self.pg.fill("#radio-query", "xyzw")
         self.pg.press("#radio-query", "Enter")
@@ -142,7 +142,7 @@ class RadioScreen(House, Services):
         self.states[:] = [None]
         self.radio.states = lambda: 1 / 0
         self.pg.evaluate("window.CORRERIA_TESTE.S.radio = null; window.CORRERIA_TESTE.S.tela = ''; window.CORRERIA_TESTE.render()")
-        self.ir("radio")
+        self.go_to("radio")
         self.says("#radio-place", "As caixas não apareceram.", "Nesta tela")
 
     def test_the_sound_that_stops(self):
@@ -168,66 +168,66 @@ class RadioScreen(House, Services):
     def test_an_http_station_on_an_https_page(self):
         """Pelo endereço https da casa, o navegador recusa o som em http: a tela diz isso, e o CorrerIA não repassa a transmissão."""
         home = "https://casa.exemplo.com/"
-        S.salvar_config({"radio_on": True})
+        S.save_config({"radio_on": True})
 
         def before(pg):
             pg.route(home + "**", lambda r: r.fulfill(response=r.fetch(url=self.url + r.request.url[len(home):])))
             pg.route("https://som.exemplo.com/**", lambda r: r.abort())
-        self.abrir(espera=None, antes=before)
+        self.open_(waits=None, before=before)
         self.pg.goto(home)
         self.pg.wait_for_selector("#ch-txt")
-        self.ir("radio")
+        self.go_to("radio")
         self.pg.fill("#radio-query", "farol")
         self.pg.click('[data-a="radio-search"]')
         self.row("search", "Rádio Farol").locator('[data-a="radio-play"]').click()
         self.says("#radio-place", "O navegador não abre essa rádio nesta página. Ela toca nas caixas de som.")
         self.pg.click(f'[data-a="radio-place"][data-v="{R.KITCHEN}"]')
         self.row("search", "Rádio Farol").locator('[data-a="radio-play"]').click()
-        self.aviso("Tocando em Caixa da cozinha")
+        self.notice("Tocando em Caixa da cozinha")
 
     def test_the_page_opened_before_the_switch(self):
         """A página que abriu com a rádio desligada não deixa tocar nada de fora: ela pede para recarregar."""
         self.open(on=False, bypass_csp=False)
-        S.salvar_config({"radio_on": True})
+        S.save_config({"radio_on": True})
         self.pg.evaluate("window.CORRERIA_TESTE.carregar()")
-        self.ir("radio")
+        self.go_to("radio")
         self.pg.fill("#radio-query", "farol")
         self.pg.click('[data-a="radio-search"]')
         self.row("search", "Rádio Farol").locator('[data-a="radio-play"]').click()
         self.row("place", "Rádio Farol").locator("text=Recarregue a página para a rádio tocar aqui.").wait_for()
 
 
-class FullScreen(House, Cheia):
+class FullScreen_value(House, FullScreen):
     """Na Tela cheia: o botão, um som de cada vez e o que a IA pede."""
 
     def setUp(self):
         super().setUp()
         self.house()
-        S.salvar_config({"radio_on": True})
+        S.save_config({"radio_on": True})
 
-    def enter(self):
-        self.entrar(lambda e: e.update(radio={"on": True, "site": "x"}, youtube={"ligado": True, "chave": ""}), self.with_sound)
+    def enter_own(self):
+        self.enter(lambda e: e.update(radio={"on": True, "site": "x"}, youtube={"ligado": True, "chave": ""}), self.with_sound)
 
     def test_the_button_and_one_sound_at_a_time(self):
-        self.enter()
-        self.diz(painel="radio")
+        self.enter_own()
+        self.says(painel="radio")
         self.pg.wait_for_selector("#radio-place")
         self.pg.fill("#radio-query", "farol")
         self.pg.press("#radio-query", "Enter")
         self.pg.locator("#radio-search li", has_text="Rádio Farol").locator('[data-a="radio-play"]').click()
         self.pg.wait_for_selector("#radio-place .zips")
-        self.diz(painel="radio")
+        self.says(painel="radio")
         self.pg.wait_for_selector("body.recolhida", state="attached")
         self.assertTrue(self.pg.evaluate("navigator.mediaSession.metadata.title === 'Rádio Farol'"), "recolhida, a rádio continua")
-        self.diz(painel="youtube")
+        self.says(painel="youtube")
         self.pg.wait_for_function("() => navigator.mediaSession.playbackState === 'none'")
-        self.diz(painel="radio")
+        self.says(painel="radio")
         self.pg.wait_for_selector("#radio-place")
         self.assertEqual(self.pg.locator("#radio-place .zips").count(), 0, "o YouTube calou a rádio")
 
     def test_the_ai_plays_here(self):
-        self.enter()
-        self.quando(self.radio.is_screen_open)
+        self.enter_own()
+        self.when(self.radio.is_screen_open)
         station = R.radio_browser.station(raw(2, "Farol do Sul FM"))
         self.radio.ask_screen(station=station, browser=True, volume=20)
         self.pg.wait_for_selector("#radio-place .zips", timeout=12000)
@@ -236,7 +236,7 @@ class FullScreen(House, Cheia):
         self.pg.wait_for_selector("#radio-place .zips", state="detached", timeout=12000)
 
 
-for _c in (RadioScreen, FullScreen):  # só o preparo delas; os testes rodam lá
+for _c in (RadioScreen, FullScreen_value):  # só o preparo delas; os testes rodam lá
     for _n in [n for n in dir(_c.__mro__[2]) if n.startswith("test_")]:
         setattr(_c, _n, None)
-del Services, Cheia
+del Services, FullScreen

@@ -14,65 +14,65 @@ from services import title_rules as R
 
 API = "https://api.movieofthenight.com/v4"
 SITE = "https://developers.movieofthenight.com"
-PAGINAS = 25  # no máximo, por leitura: o plano grátis conta as consultas do mês, e a resposta não diz quantas restam
-SEMANA = 7
-CHAVE_RE = re.compile(r"^[A-Za-z0-9_.-]{16,120}$")
+PAGES = 25  # no máximo, por leitura: o plano grátis conta as consultas do mês, e a resposta não diz quantas restam
+WEEK = 7
+KEY_RE = re.compile(r"^[A-Za-z0-9_.-]{16,120}$")
 TMDB_RE = re.compile(r"^(movie|tv)/(\d{1,9})$")
 
 
-class ErroSaidas(Exception):
+class LeavingError(Exception):
     """Uma frase para a tela."""
 
 
-class Saidas:
-    def __init__(self, chave, api=API, timeout=20):
-        self.chave, self.api, self.timeout = chave, api, timeout
+class LeavingTitles:
+    def __init__(self, key, api=API, timeout=20):
+        self.key, self.api, self.timeout = key, api, timeout
 
-    def _pedir(self, **q):
+    def _ask_for(self, **q):
         base = {"country": "br", "change_type": "expiring", "item_type": "show", "order_direction": "asc"}
         req = urllib.request.Request(f"{self.api}/changes?{urllib.parse.urlencode(dict(base, **q))}",
-                                     headers={"X-API-Key": self.chave, "Accept": "application/json", "User-Agent": "OdisseIA (Home Assistant)"})
+                                     headers={"X-API-Key": self.key, "Accept": "application/json", "User-Agent": "OdisseIA (Home Assistant)"})
         try:
             with urllib.request.urlopen(req, timeout=self.timeout) as r:
                 x = json.loads(r.read(8 * 1024 * 1024))
         except urllib.error.HTTPError as e:
             if e.code in (401, 403):
-                raise ErroSaidas("O Movie of the Night não aceitou a chave. Copie de novo no site.") from None
+                raise LeavingError("O Movie of the Night não aceitou a chave. Copie de novo no site.") from None
             if e.code == 429:
-                raise ErroSaidas("As consultas do mês acabaram. O OdisseIA volta sozinho quando o serviço liberar mais.") from None
-            raise ErroSaidas(f"O Movie of the Night respondeu com um erro ({e.code}). O OdisseIA tenta de novo sozinho.") from None
+                raise LeavingError("As consultas do mês acabaram. O OdisseIA volta sozinho quando o serviço liberar mais.") from None
+            raise LeavingError(f"O Movie of the Night respondeu com um erro ({e.code}). O OdisseIA tenta de novo sozinho.") from None
         except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError):
-            raise ErroSaidas("O Movie of the Night não respondeu. O OdisseIA tenta de novo sozinho.") from None
+            raise LeavingError("O Movie of the Night não respondeu. O OdisseIA tenta de novo sozinho.") from None
         if not isinstance(x, dict) or not isinstance(x.get("changes"), list):
-            raise ErroSaidas("O Movie of the Night mandou uma resposta que o OdisseIA não entendeu.")
+            raise LeavingError("O Movie of the Night mandou uma resposta que o OdisseIA não entendeu.")
         return x
 
     def testar(self):
-        self._pedir(catalogs="netflix.subscription")
+        self._ask_for(catalogs="netflix.subscription")
 
-    def do_brasil(self, casa):
+    def from_brazil(self, home):
         """{"filme:123": {"Netflix": "2026-12-31"}}: o que sai dos streamings da casa no próximo mês. Uma página que falha no meio perde as outras."""
         known = ST.leaving_ids()
-        names, ids, out, q = {v: k for k, v in known.items()}, [known[n] for n in que_diz(casa)], {}, {}
+        names, ids, out, q = {v: k for k, v in known.items()}, [known[n] for n in what_says(home)], {}, {}
         if not ids:
             return out
-        for _ in range(PAGINAS):
-            x = self._pedir(catalogs=",".join(i + ".subscription" for i in ids), **q)
+        for _ in range(PAGES):
+            x = self._ask_for(catalogs=",".join(i + ".subscription" for i in ids), **q)
             shows = x.get("shows") if isinstance(x.get("shows"), dict) else {}
             for c in x["changes"]:
-                ref, dia = _ref(c, shows), _dia(c)
+                ref, day = _ref(c, shows), _day(c)
                 n = names.get(((c.get("service") if isinstance(c, dict) else None) or {}).get("id"))
-                if ref and dia and n:
-                    out.setdefault(ref, {})[n] = max(dia, out.get(ref, {}).get(n, ""))
+                if ref and day and n:
+                    out.setdefault(ref, {})[n] = max(day, out.get(ref, {}).get(n, ""))
             if x.get("hasMore") is not True or not isinstance(x.get("nextCursor"), str):
                 break
             q = {"cursor": x["nextCursor"]}
         return out
 
 
-def que_diz(casa):
+def what_says(home):
     """Os streamings da casa de que o Movie of the Night sabe no Brasil."""
-    return [n for n in casa if n in ST.leaving_ids()]
+    return [n for n in home if n in ST.leaving_ids()]
 
 
 def _ref(c, shows):
@@ -81,7 +81,7 @@ def _ref(c, shows):
     return f"{'filme' if m[1] == 'movie' else 'serie'}:{m[2]}" if m else ""
 
 
-def _dia(c):
+def _day(c):
     try:
         return datetime.fromtimestamp(int(c["timestamp"])).date().isoformat()  # na hora da casa; sem o dia, o app não diz nada
     except (KeyError, TypeError, ValueError, OverflowError, OSError):
@@ -95,44 +95,44 @@ def _iso(v):
         return ""
 
 
-def limpar(m):
+def clear(m):
     """O que está no arquivo: {em, tentativa, erro, casa, avisado, itens}."""
     m = m if isinstance(m, dict) else {}
-    itens = {k: {n: d for n, d in v.items() if n in ST.leaving_ids() and _iso(d)} for k, v in (m.get("itens") or {}).items() if isinstance(v, dict)} if isinstance(m.get("itens"), dict) else {}
+    items = {k: {n: d for n, d in v.items() if n in ST.leaving_ids() and _iso(d)} for k, v in (m.get("itens") or {}).items() if isinstance(v, dict)} if isinstance(m.get("itens"), dict) else {}
     return {"em": str(m.get("em") or ""), "tentativa": str(m.get("tentativa") or ""), "erro": str(m.get("erro") or "")[:200], "avisado": _iso(m.get("avisado")),
-            "casa": [n for n in m.get("casa") or [] if isinstance(n, str)] if isinstance(m.get("casa"), list) else [], "itens": itens}
+            "casa": [n for n in m.get("casa") or [] if isinstance(n, str)] if isinstance(m.get("casa"), list) else [], "itens": items}
 
 
-def da_lista(titulos, casa, itens, hoje):
+def of_list(title_list, home, items, today):
     """{id: {"dia", "onde"}} do que a casa quer ver e vai sair de todos os streamings dela em que está (se fica num deles, ninguém precisa
     correr). O dia é o do último a sair."""
     out = {}
-    for t in titulos:
-        sai = itens.get(f"{t['tipo']}:{t.get('tmdb')}") if t["tipo"] in ("filme", "serie") and t["situacao"] == "quero" else None
-        if not sai:
+    for t in title_list:
+        leaves = items.get(f"{t['tipo']}:{t.get('tmdb')}") if t["tipo"] in ("filme", "serie") and t["situacao"] == "quero" else None
+        if not leaves:
             continue
-        dias = {n: d for n, d in sai.items() if n in casa and d >= hoje}
-        if dias and all(n in dias for n in R.nos_da_casa(t, casa)):
-            onde = max(dias, key=dias.get)
-            out[t["id"]] = {"dia": dias[onde], "onde": onde}
+        days = {n: d for n, d in leaves.items() if n in home and d >= today}
+        if days and all(n in days for n in R.us_at_home(t, home)):
+            where = max(days, key=days.get)
+            out[t["id"]] = {"dia": days[where], "onde": where}
     return out
 
 
-def frase(s, hoje):
+def sentence(s, today):
     """«Netflix: sai em 5 dias (31/12/2026)»: sem o nome do streaming, «sai», aqui, seria a estreia."""
-    n = (date.fromisoformat(s["dia"]) - date.fromisoformat(hoje)).days
-    return f"{s['onde']}: sai " + ("hoje" if n < 1 else "amanhã" if n == 1 else f"em {n} dias ({R.data_br(s['dia'])})")
+    n = (date.fromisoformat(s["dia"]) - date.fromisoformat(today)).days
+    return f"{s['onde']}: sai " + ("hoje" if n < 1 else "amanhã" if n == 1 else f"em {n} dias ({R.br_date(s['dia'])})")
 
 
-def da_semana(titulos, saem, hoje):
+def of_week(title_list, they_leave, today):
     """[(título, {"dia", "onde"})] do que sai em até uma semana, o mais perto primeiro."""
-    perto = [(t, saem[t["id"]]) for t in titulos if t["id"] in saem and (date.fromisoformat(saem[t["id"]]["dia"]) - date.fromisoformat(hoje)).days <= SEMANA]
-    return sorted(perto, key=lambda x: (x[1]["dia"], R.sem_acento(x[0]["nome"])))
+    near = [(t, they_leave[t["id"]]) for t in title_list if t["id"] in they_leave and (date.fromisoformat(they_leave[t["id"]]["dia"]) - date.fromisoformat(today)).days <= WEEK]
+    return sorted(near, key=lambda x: (x[1]["dia"], R.strip_accent(x[0]["nome"])))
 
 
-def texto(itens):
+def text(items):
     """O aviso da semana, com uma linha por título: [(nome, {"dia", "onde"})]."""
-    linhas = [f"{nome}: {s['onde']}, {R.data_br(s['dia'])[:5]}" for nome, s in itens]
-    if len(linhas) > 7:
-        linhas = [*linhas[:6], f"e mais {len(linhas) - 6}"]
-    return {"title": "⏳ Sai do streaming esta semana" + ("" if len(itens) == 1 else f": {len(itens)} títulos"), "message": "\n".join(linhas)}
+    rows = [f"{name}: {s['onde']}, {R.br_date(s['dia'])[:5]}" for name, s in items]
+    if len(rows) > 7:
+        rows = [*rows[:6], f"e mais {len(rows) - 6}"]
+    return {"title": "⏳ Sai do streaming esta semana" + ("" if len(items) == 1 else f": {len(items)} títulos"), "message": "\n".join(rows)}

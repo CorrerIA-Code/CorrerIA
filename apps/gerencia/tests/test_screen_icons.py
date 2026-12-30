@@ -3,12 +3,12 @@
 Verde)."""
 import unittest
 
-from tests.screen_base import Tela, base, BANCOS
+from tests.screen_base import Screen, base, BANKS
 from tests.test_screen_invest import INVS
 
 # o que fica de fora: as linhas de listas de dados (lançamentos, investimentos, benefícios, vencimentos, calendário), as
 # sugestões de texto e as abas; uma escolha com a bolinha da cor (categoria, conta, banco) já tem a sua marca
-CONFERE = """() => {
+CHECKS = """() => {
   const vis = e => e && e.getClientRects().length;
   const fora = '.abas, nav, .tabbar, .bar, .sug-box, .cal, .lista-lanc, .inv-lista, .venc-lista, .side, .placar, p, .ajuda, .nota';  // um link no meio do texto não é botão
   const ruins = [];
@@ -58,87 +58,87 @@ CONFERE = """() => {
 }"""
 
 
-class TestIcones(Tela):
-    def conferir(self, onde):
+class TestIcons(Screen):
+    def check(self, where):
         # O que não cabe, o no-clipping.js resolve nos quadros seguintes (sem o ícone em cima do texto); aqui, na hora
         self.pg.evaluate("() => window.semCorte && window.semCorte.conferir(document)")
-        self.assertEqual(self.pg.evaluate(CONFERE), [], onde)
+        self.assertEqual(self.pg.evaluate(CHECKS), [], where)
 
-    def dados(self):
-        return base(bancos=BANCOS, investimentos=INVS, ajustes={"corrigir": True, "ia": True, "dicas": True},
+    def data(self):
+        return base(bancos=BANKS, investimentos=INVS, ajustes={"corrigir": True, "ia": True, "dicas": True},
                     lancamentos=[{"id": "l1", "tipo": "despesa", "descricao": "Feira", "valor": 10, "data": "2026-11-01", "categoria": "c-mercado", "pago": True}],
                     recorrencias=[{"id": "r1", "descricao": "Aluguel", "valor": 1500, "inicio": "2026-01", "tipo": "despesa", "dia": 5, "categoria": "c-moradia"}])
 
     def test_as_telas(self):
-        self.telas()
+        self.screen_list()
 
     def test_as_telas_num_celular_estreito(self):
         self.pg.set_viewport_size({"width": 320, "height": 700})
-        self.addCleanup(lambda: self.pg.set_viewport_size({"width": self.LARGURA, "height": self.ALTURA}))
-        self.telas()
-        self.janelas()
+        self.addCleanup(lambda: self.pg.set_viewport_size({"width": self.WIDTH, "height": self.HEIGHT}))
+        self.screen_list()
+        self.dialogs()
 
-    def telas(self):
+    def screen_list(self):
         for tab in ("inicio", "caixa", "investimentos"):
-            self.abrir(self.dados(), ui={"tab": tab})
-            self.conferir(tab)
-        for tela in ("bancos", "caixa", "invest", "beneficios", "sobre"):
-            self.abrir(self.dados(), ui={"tab": "mais", "maisTela": tela})
-            self.conferir("Mais › " + tela)
-        for aba in ("integracoes", "dados", "aparencia", "opcoes"):
-            self.abrir(self.dados(), ui={"tab": "mais", "maisTela": "config", "maisAba": aba})
-            self.conferir("Configurações › " + aba)
+            self.open_(self.data(), ui={"tab": tab})
+            self.check(tab)
+        for screen in ("bancos", "caixa", "invest", "beneficios", "sobre"):
+            self.open_(self.data(), ui={"tab": "mais", "maisTela": screen})
+            self.check("Mais › " + screen)
+        for tab_name in ("integracoes", "dados", "aparencia", "opcoes"):
+            self.open_(self.data(), ui={"tab": "mais", "maisTela": "config", "maisAba": tab_name})
+            self.check("Configurações › " + tab_name)
 
     def test_as_janelas(self):
-        self.janelas()
+        self.dialogs()
 
-    def janelas(self):
-        janelas = [
-            ("Adicionar", "T.abrirEscolhaNovo()"),
-            ("Nova despesa", "T.abrirLancamento(null, { tipo: 'despesa' })"),
-            ("Novo recebimento", "T.abrirLancamento(null, { tipo: 'receita' })"),
-            ("Novo investimento", "T.abrirInvestimento(null)"),
-            ("Editar banco", "T.abrirBanco('b-azul')"),
-            ("Novo banco", "T.abrirBanco(null)"),
-            ("Pagar", "T.abrirPagar('v:r1:2026-11')"),
-            ("Ler benefícios", "T.abrirLerBeneficios('conta:k-ana')"),
-            ("Horizonte", "T.abrirHorizonte()"),
-            ("Período", "T.abrirPeriodo()"),
-            ("Ajustar saldo", "T.abrirAjuste()"),
-            ("Nova categoria", "T.abrirCategoria(null, 'despesa')"),
-            ("Ler com IA", "T.abrirIA('caixa')"),
-            ("Nova oportunidade", "T.abrirMeta(null)"),
-            ("Novo benefício", "T.abrirBeneficio(null)"),
-            ("Aplicar", "T.abrirAplicar(T.S.d.investimentos[0].id)"),
-            ("Transferir", "T.abrirTransferir(T.S.d.investimentos[0].id)"),
-            ("Índice", "T.abrirIndice('cdi')"),
-            ("Senha do PDF", "T.abrirSenhaNova()"),
+    def dialogs(self):
+        dialogs = [
+            ("Adicionar", "T.openNewChoice()"),
+            ("Nova despesa", "T.openEntry(null, { tipo: 'despesa' })"),
+            ("Novo recebimento", "T.openEntry(null, { tipo: 'receita' })"),
+            ("Novo investimento", "T.openInvestment(null)"),
+            ("Editar banco", "T.openBank('b-azul')"),
+            ("Novo banco", "T.openBank(null)"),
+            ("Pagar", "T.openPay('v:r1:2026-11')"),
+            ("Ler benefícios", "T.openReadBenefits('conta:k-ana')"),
+            ("Horizonte", "T.openHorizon()"),
+            ("Período", "T.openPeriod()"),
+            ("Ajustar saldo", "T.openSetting()"),
+            ("Nova categoria", "T.openCategory(null, 'despesa')"),
+            ("Ler com IA", "T.openIA('caixa')"),
+            ("Nova oportunidade", "T.openGoal(null)"),
+            ("Novo benefício", "T.openBenefit(null)"),
+            ("Aplicar", "T.openInvest(T.S.d.investimentos[0].id)"),
+            ("Transferir", "T.openTransfer(T.S.d.investimentos[0].id)"),
+            ("Índice", "T.openIndex('cdi')"),
+            ("Senha do PDF", "T.openNewPassword()"),
         ]
-        for nome, abrir in janelas:
-            self.abrir(self.dados())
-            self.js(f"({abrir}, true)")
+        for name, open_ in dialogs:
+            self.open_(self.data())
+            self.js(f"({open_}, true)")
             self.pg.wait_for_selector("#folhas .folha", timeout=3000)
-            self.conferir(nome)
+            self.check(name)
 
 
-class TestSubOpcoes(Tela):
+class TestSubOptions(Screen):
     """O que só vale com a chave de cima ligada fica num quadro recuado, logo abaixo dela: o De quanto em quanto tempo do Conferir sozinho, o Quem
     recebe e o Testar do Avisar no celular (Dicas, Faturas por e-mail, Oportunidades)."""
     def test_quadros_embaixo_das_chaves(self):
         aj = {"ia": True, "dicas": True, "dicas_auto": True, "dicas_aviso": True, "email": True, "email_aviso": True, "op_aviso": True}
-        self.abrir(base(ajustes=aj), ui={"tab": "mais", "maisTela": "config", "maisAba": "opcoes"})
+        self.open_(base(ajustes=aj), ui={"tab": "mais", "maisTela": "config", "maisAba": "opcoes"})
         q = self.js("""[...document.querySelectorAll('#app .sub-box')].map(b => { const de = b.parentElement.previousElementSibling, r = b.getBoundingClientRect(), rc = de.getBoundingClientRect();
           return [b.closest('section').id, (de.querySelector('.sw') || {}).dataset?.k || '', Math.round(r.left - rc.left), parseFloat(getComputedStyle(b).borderTopWidth) > 0]; })""")
         self.assertEqual([x[:2] for x in q], [["op-dicas", "dicas_auto"], ["op-dicas", "dicas_aviso"], ["op-email", "email_aviso"], ["op-oport", "op_aviso"], ["op-acesso", ""]])
         self.assertTrue(all(x[2] >= 20 and x[3] for x in q), f"recuados e com a borda: {q}")
-        self.assertEqual(self.conta('#op-dicas .sub-box [data-a="dicas-freq"]'), 4)
-        self.assertEqual(self.conta('#op-dicas .sub-box [data-a="aviso-testar"]'), 1)
-        self.assertEqual(self.conta('#op-oport .sub-box [data-op-hora]'), 1)
+        self.assertEqual(self.account('#op-dicas .sub-box [data-a="dicas-freq"]'), 4)
+        self.assertEqual(self.account('#op-dicas .sub-box [data-a="aviso-testar"]'), 1)
+        self.assertEqual(self.account('#op-oport .sub-box [data-op-hora]'), 1)
         # O que cada seção faz, no começo dela
-        self.assertEqual([self.texto(f"#{i} .painel-lead")[:30].strip() for i in ("op-dicas", "op-email", "op-oport")],
+        self.assertEqual([self.text(f"#{i} .painel-lead")[:30].strip() for i in ("op-dicas", "op-email", "op-oport")],
                          ["A IA confere as assinaturas e", "A IA lê a fatura que chega por", "Avisa quando um investimento c"])
         # E o que depende de Usar IA (o estado, a IA, a fala para texto e o Verificar de novo)
-        self.abrir(base(ajustes=aj), ui={"tab": "mais", "maisTela": "config", "maisAba": "integracoes"})
+        self.open_(base(ajustes=aj), ui={"tab": "mais", "maisTela": "config", "maisAba": "integracoes"})
         # O Verificar de novo vem depois do quadro recuado, na largura do cartão (como nos outros apps)
         self.assertEqual(self.js("(b => b && [!!b.querySelector('.status'), !!b.querySelector('#ia-ent'), !!b.querySelector('[data-a=ia-verificar]'), b.parentElement.previousElementSibling.querySelector('.sw').dataset.k])(document.querySelector('#ia .sub-box'))"),
                          [True, True, False, "ia"])

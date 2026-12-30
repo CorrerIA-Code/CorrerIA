@@ -17,10 +17,10 @@ with open(os.path.join(ROOT, "shared", "tables", f"{C.TABLE}.json"), encoding="u
     NAMES = json.load(f)["data"]
 
 
-def feed(*alerts):
+def feed(*alert_list):
     entry = ('<entry><alert xmlns="urn:oasis:names:tc:emergency:cap:1.2"><identifier>1</identifier><info><event>{}</event><severity>{}</severity><onset>a</onset><expires>b</expires>'
              "<senderName>c</senderName></info></alert></entry>")
-    return f"<feed>{''.join(entry.format(*a) for a in alerts)}</feed>".encode()
+    return f"<feed>{''.join(entry.format(*a) for a in alert_list)}</feed>".encode()
 
 
 class CivilDefenseTest(unittest.TestCase):

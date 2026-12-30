@@ -1,4 +1,4 @@
-import { historicoNaMemoria } from "../shared/memory-history.js";
+import { historyInMemory } from "../shared/memory-history.js";
 import { LitElement, html, nothing } from "../../vendor/lit-all.min.js";
 import "../shared/accessibility.js"; // O leitor de tela e a linha que se move pelo teclado (o mesmo arquivo em todos os apps)
 import "../shared/keyboard-keys.js"; // O Tab e as setas no computador (o mesmo arquivo em todos os apps)
@@ -6,13 +6,13 @@ import "../shared/new-tab.js"; // a tela numa aba nova pelo botão do meio (o me
 import "../shared/site-apps.js"; // a lista de apps no site do CorrerIA (o mesmo arquivo em todos os apps)
 import "../shared/fold-all.js"; // Abrir tudo e Fechar tudo (o mesmo arquivo em todos os apps)
 import "../shared/no-clipping.js"; // O texto dos botões nunca é cortado (o mesmo arquivo em todos os apps)
-import { TituloDataMixin } from "../screens/calendar/title-date.js";
-import { LembrarMixin } from "../screens/routines/remind.js";
-import { MemoriaIaMixin } from "../shared/ai-memory.js";
-import { BuscaMixin, naoVeio } from "../shared/search.js";
-import { GuardaMixin } from "../shared/unsaved-changes.js";
-import { DadosAvisoMixin } from "../shared/data-notice.js";
-import { AcessoMixin } from "../shared/access.js";
+import { TitleDateMixin } from "../screens/calendar/title-date.js";
+import { RememberMixin } from "../screens/routines/remind.js";
+import { AiMemoryMixin } from "../shared/ai-memory.js";
+import { SearchMixin, didNotCome } from "../shared/search.js";
+import { StoreMixin } from "../shared/unsaved-changes.js";
+import { NoticeDataMixin } from "../shared/data-notice.js";
+import { AccessMixin } from "../shared/access.js";
 import { ensureFonts } from "./fonts.js";
 import { detectDark } from "../api/api.js";
 import { EventStore } from "./events.js";
@@ -20,45 +20,45 @@ import { ModelsMixin } from "../screens/routines/models.js";
 import { ChatMixin } from "../screens/chat-panel.js";
 import { RewardsMixin } from "../screens/score/rewards.js";
 import { useAllergens } from "../../../rootfs/app/services/allergies.js";
-import { definir as definirFeriados, useHolidays } from "../../../rootfs/app/shared/holidays.js";
+import { assign as setHolidays, useHolidays } from "../../../rootfs/app/shared/holidays.js";
 import { useCalendar } from "../../../rootfs/app/services/vaccine-rules.js";
 import { TasksMixin } from "../screens/routines/tasks.js";
-import { MemoriaMixin, recolherMs } from "../screens/now/memoria-card.js";
-import { AgoraResumoMixin } from "../screens/now/now-summary.js";
-import { AnexosMixin } from "../screens/routines/attachments-ui.js";
+import { MemoriaMixin, collapseDelayMs } from "../screens/now/memoria-card.js";
+import { NowSummaryMixin } from "../screens/now/now-summary.js";
+import { AttachmentsMixin } from "../screens/routines/attachments-ui.js";
 import { MedInfoMixin } from "../screens/routines/medicine-info-ui.js";
-import { AvisarMixin } from "../screens/calendar/notify-before-ui.js"; // O Avisar antes
-import { TempoMixin } from "../screens/calendar/weather-ui.js"; // A chuva nos compromissos e os avisos do INMET
+import { NotifyMixin } from "../screens/calendar/notify-before-ui.js"; // O Avisar antes
+import { WeatherMixin } from "../screens/calendar/weather-ui.js"; // A chuva nos compromissos e os avisos do INMET
 import { FootballMixin } from "../screens/settings/football.js";
-import { SairMixin } from "../screens/calendar/leave-time-ui.js"; // A hora de sair para o compromisso
-import { DiaristaMixin } from "../screens/now/cleaner-ui.js"; // O dia da diarista
-import { VacinasMixin } from "../screens/family/vaccines-ui.js"; // Vacinas em dia
-import { DocumentosMixin } from "../screens/family/documents-ui.js"; // Os documentos que vencem
-import { PreparosMixin } from "../screens/calendar/preparations-ui.js"; // Os preparativos da festa e da viagem
-import { CombinarMixin } from "../screens/calendar/find-time-ui.js"; // O horário livre para todos e o Mandar
-import { ContagemMixin } from "../screens/calendar/countdown-ui.js"; // Os dias que faltam
-import { MalaMixin } from "../screens/calendar/travel-medicine-ui.js"; // Os remédios da viagem
-import { ComoMixin } from "../screens/routines/how-to-ui.js"; // Como se faz, a folha do MemorIA
-import { MedidasMixin } from "../screens/family/measures-ui.js"; // Peso, pressão e febre
-import { CarroMixin } from "../screens/family/car-ui.js"; // O carro pelos quilômetros
-import { EtiquetaMixin } from "../screens/routines/touch-tag-ui.js"; // A Etiqueta de encostar
-import { AparelhoMixin } from "../screens/routines/device-ui.js"; // O aparelho que marca a rotina
-import { FolhaMixin } from "../screens/routines/doctor-sheet-ui.js"; // Levar para o médico
-import { MudouMixin } from "../screens/calendar/edit-conflict.js"; // Outra pessoa mudou o compromisso com a janela aberta
+import { LeaveMixin } from "../screens/calendar/leave-time-ui.js"; // A hora de sair para o compromisso
+import { CleanerMixin } from "../screens/now/cleaner-ui.js"; // O dia da diarista
+import { VaccinesMixin } from "../screens/family/vaccines-ui.js"; // Vacinas em dia
+import { DocumentsMixin } from "../screens/family/documents-ui.js"; // Os documentos que vencem
+import { PrepsMixin } from "../screens/calendar/preparations-ui.js"; // Os preparativos da festa e da viagem
+import { CombineMixin } from "../screens/calendar/find-time-ui.js"; // O horário livre para todos e o Mandar
+import { CountdownMixin } from "../screens/calendar/countdown-ui.js"; // Os dias que faltam
+import { PackingMixin } from "../screens/calendar/travel-medicine-ui.js"; // Os remédios da viagem
+import { HowMixin } from "../screens/routines/how-to-ui.js"; // Como se faz, a folha do MemorIA
+import { MeasurementsMixin } from "../screens/family/measures-ui.js"; // Peso, pressão e febre
+import { CarMixin } from "../screens/family/car-ui.js"; // O carro pelos quilômetros
+import { TagMixin } from "../screens/routines/touch-tag-ui.js"; // A Etiqueta de encostar
+import { DeviceMixin } from "../screens/routines/device-ui.js"; // O aparelho que marca a rotina
+import { SheetMixin } from "../screens/routines/doctor-sheet-ui.js"; // Levar para o médico
+import { ChangedMixin } from "../screens/calendar/edit-conflict.js"; // Outra pessoa mudou o compromisso com a janela aberta
 import { SensoresMixin } from "../screens/settings/sensors-ui.js"; // O sensor de cada medida e do sono
-import { SonoMixin } from "../screens/now/sleep-ui.js"; // A noite
-import { EstoqueMixin } from "../screens/routines/stock-ui.js"; // Quanto resta do remédio
-import { cleanBlocos, cleanPedido, cleanQuadro } from "../screens/now/panel-cards.js";
-import { PainelMixin } from "../screens/now/wall-panel.js";
+import { SleepMixin } from "../screens/now/sleep-ui.js"; // A noite
+import { StockMixin } from "../screens/routines/stock-ui.js"; // Quanto resta do remédio
+import { cleanBlocks, cleanRequest, cleanBoard } from "../screens/now/panel-cards.js";
+import { PanelMixin } from "../screens/now/wall-panel.js";
 import { DataMixin } from "../screens/settings/data-panel.js";
-import { ApagadosMixin } from "../screens/settings/deleted.js"; // Dados › Apagados
-import { CopiasMixin } from "../screens/settings/old-copies.js"; // Dados, as cópias antigas no Google
+import { DeletedMixin } from "../screens/settings/deleted.js"; // Dados › Apagados
+import { BackupsMixin } from "../screens/settings/old-copies.js"; // Dados, as cópias antigas no Google
 import "../shared/open-path.js"; // O Abrir do «Como faço para…?» (o mesmo arquivo em todos os apps)
-import { canonPath, openTab, openRoom, watchHaPath, haLink, janelaDe, novoDoCaminho } from "./routes.js";
-import { renderCronologiaGraficos } from "../screens/reports/charts.js";
-import { renderCronologiaRelatorio, relFiltroInicial } from "../screens/reports/charts-report.js";
+import { canonPath, openTab, openRoom, watchHaPath, haLink, dialogOf, newFromPath } from "./routes.js";
+import { renderCronologiaCharts } from "../screens/reports/charts.js";
+import { renderCronologiaReport, reportInitialFilter } from "../screens/reports/charts-report.js";
 import { hexToRgba, plural, startOfDay, sameDay } from "../helpers/util.js";
-import { ligarFeriados, THEME_KEY, MODE_KEY, HOUR_H, EMBED, EMBED_CHAT, icon, LADO_CURTO, local } from "./keys.js";
+import { enableHolidays, THEME_KEY, MODE_KEY, HOUR_H, EMBED, EMBED_CHAT, icon, SHORT_SIDE, local } from "./keys.js";
 import { FoldsMixin } from "../components/folds.js";
 import { MosaicMixin } from "../components/mosaic.js";
 import { BarcodeMixin } from "./barcode.js";
@@ -81,29 +81,29 @@ import { CalendarsScreen } from "../screens/settings/calendars.js";
 import { SettingsScreen } from "../screens/settings/settings.js";
 import { SettingsAi } from "../screens/settings/settings-ai.js";
 import { appStyles } from "../styles/index.js";
-import { temHA } from "../shared/basics.js";
+import { hasHA } from "../shared/basics.js";
 import { opening } from "../shared/opening.js";
 // The Tela cheia only from this width on (the same as the MemorIA, and where the sheet goes beside the cards)
 const FULL_MIN = 1100;
 // ?novo=<tipo>&janela=1 ({tipo}), a página só com a janela de cadastro do tipo, dentro de um quadro do CorrerIA: sem a barra de baixo, a lateral e o
 // alto, sem entradas no histórico (o Voltar é do CorrerIA) e com os avisos {novo: "pronto" | "salvo" | "fechou", tipo} para a página em volta
-const JANELA = typeof location !== "undefined" ? janelaDe(location.search) : null;
+const DIALOG = typeof location !== "undefined" ? dialogOf(location.search) : null;
 // O histórico da janela na memória (a caixa de seleção e a de horário também não tocam no do navegador)
-if (JANELA && typeof window !== "undefined") historicoNaMemoria(window);
+if (DIALOG && typeof window !== "undefined") historyInMemory(window);
 
-class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(NavigationMixin(EmbeddedMixin(AwayMixin(EditEvent(EventSheet(ImportScreen(CameraMixin(ShellMixin(SheetsMixin(ExportScreen(FullScreen(DayRows(NowScreen(CalendarScreen(CalendarsScreen(SettingsScreen(SettingsAi(MalaMixin(ComoMixin(CarroMixin(ContagemMixin(CombinarMixin(PreparosMixin(AparelhoMixin(DocumentosMixin(MedidasMixin(VacinasMixin(DiaristaMixin(SairMixin(FootballMixin(TempoMixin(FolhaMixin(EtiquetaMixin(AvisarMixin(LembrarMixin(TituloDataMixin(EstoqueMixin(SensoresMixin(SonoMixin(MudouMixin(MedInfoMixin(AnexosMixin(AgoraResumoMixin(AcessoMixin(DadosAvisoMixin(GuardaMixin(BuscaMixin(MemoriaIaMixin(PainelMixin(ChatMixin(CopiasMixin(ApagadosMixin(DataMixin(MemoriaMixin(TasksMixin(RewardsMixin(ModelsMixin(LitElement))))))))))))), "CronologIA")))))))))))))))))))))))))))))))))))))))))))))))) {
+class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(NavigationMixin(EmbeddedMixin(AwayMixin(EditEvent(EventSheet(ImportScreen(CameraMixin(ShellMixin(SheetsMixin(ExportScreen(FullScreen(DayRows(NowScreen(CalendarScreen(CalendarsScreen(SettingsScreen(SettingsAi(PackingMixin(HowMixin(CarMixin(CountdownMixin(CombineMixin(PrepsMixin(DeviceMixin(DocumentsMixin(MeasurementsMixin(VaccinesMixin(CleanerMixin(LeaveMixin(FootballMixin(WeatherMixin(SheetMixin(TagMixin(NotifyMixin(RememberMixin(TitleDateMixin(StockMixin(SensoresMixin(SleepMixin(ChangedMixin(MedInfoMixin(AttachmentsMixin(NowSummaryMixin(AccessMixin(NoticeDataMixin(StoreMixin(SearchMixin(AiMemoryMixin(PanelMixin(ChatMixin(BackupsMixin(DeletedMixin(DataMixin(MemoriaMixin(TasksMixin(RewardsMixin(ModelsMixin(LitElement))))))))))))), "CronologIA")))))))))))))))))))))))))))))))))))))))))))))))) {
   static properties = {
     _ladoCurto: { state: true }, // A barra lateral recolhida
-    _busca: { state: true }, // A busca rápida ({chave: texto})
-    _sair: { state: true }, // «Salvar as mudanças?»
+    _search: { state: true }, // A busca rápida ({chave: texto})
+    _leaving: { state: true }, // «Salvar as mudanças?»
     _csel: { state: true },
     _desk: { state: true },
     _wide: { state: true },
     _full: { state: true },
     _conv: { state: true },
-    _quadro: { state: true },
+    _board: { state: true },
     _blocos: { state: true },
-    _pedido: { state: true },
+    _request: { state: true },
     _pnBusca: { state: true },
     _pnBuscaAberta: { state: true },
     api: { attribute: false },
@@ -115,7 +115,7 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
     _path: { state: true },
     _sheet: { state: true },
     _form: { state: true },
-    _falta: { state: true }, // O campo obrigatório que o Salvar recusou vazio (a borda vermelha)
+    _missing: { state: true }, // O campo obrigatório que o Salvar recusou vazio (a borda vermelha)
     _toast: { state: true },
     _theme: { state: true },
     _dark: { state: true },
@@ -124,7 +124,7 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
     _mode: { state: true },
     _query: { state: true },
     _cam: { state: true },
-    _ver: { state: true },
+    _revision: { state: true },
     _home: { state: true },
   };
 
@@ -132,7 +132,7 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
 
   constructor() {
     super();
-    this._busca = {};
+    this._search = {};
     this.api = null;
     this.env = null;
     this._ready = false;
@@ -143,9 +143,9 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
     this._path = canonPath((history.state && history.state.rvPath) || "");
     if (history.state && history.state.rvPath != null && history.state.rvPath !== this._path) history.replaceState({ ...history.state, rvPath: this._path }, "");
     // The window of a type inside the CorrerIA ({tipo}); null: the app of always
-    this._janela = JANELA;
+    this._dialog = DIALOG;
     // a notification of the placar: the app opens on Recompensas (not in the window of the CorrerIA: its address is not read)
-    const open = this._janela ? null : openTab();
+    const open = this._dialog ? null : openTab();
     if (open) {
       this._path = open;
       history.replaceState({ ...(history.state || {}), rvDepth: 0, rvPath: open }, "");
@@ -163,7 +163,7 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
     this._mode = local.get(MODE_KEY, "mes");
     this._query = "";
     this._cam = null;
-    this._ver = 0;
+    this._revision = 0;
     this._home = null;
     this._states = {};
     this._entities = {};
@@ -191,24 +191,24 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
     this._embed = EMBED;
     this._conv = null; // {aberta, novidade, novas}: the Conversa of the CorrerIA around, for its button
     this._embedChat = EMBED_CHAT;
-    this._quadro = null; // {titulo, linhas: [{nome, valor, destaque}], n, de}: what the CorrerIA shows in the panel now
+    this._board = null; // {titulo, linhas: [{nome, valor, destaque}], n, de}: what the CorrerIA shows in the panel now
     // The two blocks of the CorrerIA 1.50.0 ({esquerda, meio}); undefined: nothing came (the panel of always)
     this._blocos = undefined;
     this._placarDito = undefined; // what the CorrerIA was told about the Placar (can it be one of its lists)
-    this._pedido = null; // The quick request of the panel ({texto, enviando, resposta, confirmar, erro})
+    this._request = null; // The quick request of the panel ({texto, enviando, resposta, confirmar, erro})
     this._pedidoFim = 0;
     this._onSlotResize = () => {
       if (this._tellChatSlot) this._tellChatSlot();
-      this._mosaicoDepois(); // O mosaico do Agora, de novo na largura nova
+      this._mosaicAfter(); // O mosaico do Agora, de novo na largura nova
     };
     this._onParentMsg = (ev) => {
-      if (this._janela) return this._janelaOrdem(ev);
+      if (this._dialog) return this._dialogOrder(ev);
       if (!EMBED_CHAT || ev.origin !== location.origin || ev.source !== window.parent) return;
       // The Quadro de sensores of the CorrerIA 1.47.0 ({quadro: {titulo, linhas, n, de}}; null takes the card away)
-      if (ev.data && typeof ev.data === "object" && "quadro" in ev.data) this._quadro = cleanQuadro(ev.data.quadro);
+      if (ev.data && typeof ev.data === "object" && "quadro" in ev.data) this._board = cleanBoard(ev.data.quadro);
       // (not its own {painel: "pronto", blocos: 2}, which comes back when there is no page around)
-      if (ev.data && typeof ev.data === "object" && "blocos" in ev.data && !("painel" in ev.data)) this._blocos = cleanBlocos(ev.data.blocos);
-      if (ev.data && typeof ev.data === "object" && "pedido" in ev.data && !("painel" in ev.data)) this._setPedido(cleanPedido(ev.data.pedido));
+      if (ev.data && typeof ev.data === "object" && "blocos" in ev.data && !("painel" in ev.data)) this._blocos = cleanBlocks(ev.data.blocos);
+      if (ev.data && typeof ev.data === "object" && "pedido" in ev.data && !("painel" in ev.data)) this._setRequest(cleanRequest(ev.data.pedido));
       const c = ev.data && ev.data.conversa;
       if (!c || typeof c !== "object") return;
       // Recolher_ms, the Recolher of its Conversa (the CorrerIA 1.85.0), also the time of the Anotações opened here 1.152.0: adicionar, o Adicionar
@@ -216,10 +216,10 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
       // CorrerIA 1.114.0): o Anotações não a fecha, e as duas ficam uma embaixo da outra 1.193.0: o YouTube do CorrerIA 1.120.0 (youtube: ligado lá;
       // youtube_aberto: no lugar da Conversa) 1.252.0: a Visita em casa do CorrerIA 1.181.0 (sem ela, null: sem o botão; true: há visita) 1.221.0:
       // novas, quantas mensagens a pessoa não leu (o CorrerIA 1.158.0; um de antes só manda a novidade). spotify e spotify_aberto, radio e radio_aberto: como os do YouTube
-      const now = { aberta: !!c.aberta, novidade: !!c.novidade, novas: Math.max(0, Math.trunc(Number(c.novas)) || 0), pedir: !!c.pedir, recolher_ms: recolherMs(c.recolher_ms), adicionar: !!c.adicionar, fixa: !!c.fixa, youtube: !!c.youtube, youtube_aberto: !!c.youtube_aberto, spotify: !!c.spotify, spotify_aberto: !!c.spotify_aberto, radio: !!c.radio, radio_aberto: !!c.radio_aberto, visita: typeof c.visita === "boolean" ? c.visita : null };
-      const antes = this._conv;
-      if (!antes || ["aberta", "novidade", "novas", "pedir", "recolher_ms", "adicionar", "fixa", "youtube", "youtube_aberto", "spotify", "spotify_aberto", "radio", "radio_aberto", "visita"].some((k) => antes[k] !== now[k])) this._conv = now;
-      this._memoConversa(antes, now);
+      const now = { aberta: !!c.aberta, novidade: !!c.novidade, novas: Math.max(0, Math.trunc(Number(c.novas)) || 0), pedir: !!c.pedir, recolher_ms: collapseDelayMs(c.recolher_ms), adicionar: !!c.adicionar, fixa: !!c.fixa, youtube: !!c.youtube, youtube_aberto: !!c.youtube_aberto, spotify: !!c.spotify, spotify_aberto: !!c.spotify_aberto, radio: !!c.radio, radio_aberto: !!c.radio_aberto, visita: typeof c.visita === "boolean" ? c.visita : null };
+      const before = this._conv;
+      if (!before || ["aberta", "novidade", "novas", "pedir", "recolher_ms", "adicionar", "fixa", "youtube", "youtube_aberto", "spotify", "spotify_aberto", "radio", "radio_aberto", "visita"].some((k) => before[k] !== now[k])) this._conv = now;
+      this._memoConversation(before, now);
     };
     this._full = EMBED;
     this._wideMq = window.matchMedia ? window.matchMedia(`(min-width: ${FULL_MIN}px)`) : null;
@@ -242,7 +242,7 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
 
   connectedCallback() {
     super.connectedCallback();
-    this._ladoCurto = local.get(LADO_CURTO, false) === true;
+    this._ladoCurto = local.get(SHORT_SIDE, false) === true;
     this.toggleAttribute("lado-curto", this._ladoCurto);
     ensureFonts();
     window.addEventListener("popstate", this._onPopState);
@@ -252,19 +252,19 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
     window.addEventListener("resize", this._onSlotResize);
     // the CorrerIA tells back whether its Conversa is open; This panel has the two blocks, and whether the Placar shows 1.145.0: the nine blocks
     // (the CorrerIA 1.76.0), and which of the fixed ones have something to show (tem)
-    if (EMBED_CHAT) this._tellParent("pronto", { blocos: 9, placar: this._placarAqui(), tem: this._fixosTem(), youtube: true, spotify: true, radio: true, fotos: true, legenda: true });
+    if (EMBED_CHAT) this._tellParent("pronto", { blocos: 9, placar: this._scoreboardHere(), tem: this._recurringsHave(), youtube: true, spotify: true, radio: true, fotos: true, legenda: true });
     // /app/<slug>/mais/rotinas (the link of a round of the CorrerIA): the panel of the Home Assistant passes the rest of the address by message,
     // also to a screen that was already open
-    if (!EMBED && !this._janela) {
+    if (!EMBED && !this._dialog) {
       this._stopHaPath = watchHaPath((p) => {
         // Também as telas da barra lateral (a aba nova do botão do meio do mouse)
         if (p === "/buscar") return this._toSearch();
         // /app/<slug>/novo/<tipo> (o CorrerIA sem o tela): a janela do tipo, assim que o app tiver os dados
-        const tipo = novoDoCaminho(p);
-        if (tipo) return this._novoPede(tipo);
+        const kind = newFromPath(p);
+        if (kind) return this._newRequest(kind);
         const to = haLink(p) || { path: canonPath(p), room: "" };
-        if (to.ir) return void window.abreCaminho.ir(to.ir, this._mapaTelas()); // O Abrir da Conversa do CorrerIA
-        if (to.evento) return this._eventoPede(to.evento);
+        if (to.ir) return void window.abreCaminho.ir(to.ir, this._screenMap()); // O Abrir da Conversa do CorrerIA
+        if (to.evento) return this._eventAsks(to.evento);
         if (to.room) this._catQ = to.room;
         if (to.path !== this._path) this._go(to.path);
         else this.requestUpdate();
@@ -348,22 +348,22 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
       this._toggleFold(t[0], t[1]);
     });
     // Quem rola a tela solta o título preso pelo _toggleFold
-    const solta = () => {
+    const release = () => {
       if (!this._segura) return;
       this._segura = null;
-      this._aparaFolga();
+      this._trimSlack();
     };
-    this.renderRoot.addEventListener("wheel", solta, { passive: true });
-    this.renderRoot.addEventListener("touchmove", solta, { passive: true });
+    this.renderRoot.addEventListener("wheel", release, { passive: true });
+    this.renderRoot.addEventListener("touchmove", release, { passive: true });
     // Tocar em outro lugar (a barra de rolagem, outro botão) também solta; o toque no título prende de novo no click
-    this.renderRoot.addEventListener("pointerdown", solta, { passive: true });
+    this.renderRoot.addEventListener("pointerdown", release, { passive: true });
     // Rolar para cima tira a folga que ficou abaixo da tela (o scroll não sobe até aqui: a captura). Com o título preso, a rolagem que o navegador
     // corta quando a página encurta depois do desenho (o fim da página) também volta
     this.renderRoot.addEventListener(
       "scroll",
       () => {
-        this._semPular();
-        this._aparaFolga();
+        this._noSkip();
+        this._trimSlack();
       },
       { capture: true, passive: true },
     );
@@ -372,31 +372,31 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
   updated(changed) {
     this.toggleAttribute("dark", this._dark);
     if (!this._ready || changed.has("_ready")) opening(!this._ready && !this._haFora && !this._bootError, this._dark); // a logo, até a agenda chegar
-    this._mosaicoDepois(); // O mosaico do Agora (só no computador) e a seta de cada cartão (_setas)
-    this._buscaConfig();
-    this._cfgPares(); // As Configurações em linhas de dois no computador (search.js)
-    this._buscaRecompensas();
-    this._realcarDepois(this._query); // o termo marcado depois de a tela parar de mudar (search.js)
+    this._mosaicAfter(); // O mosaico do Agora (só no computador) e a seta de cada cartão (_arrows)
+    this._searchConfig();
+    this._cfgPairs(); // As Configurações em linhas de dois no computador (search.js)
+    this._searchRewards();
+    this._highlightLater(this._query); // o termo marcado depois de a tela parar de mudar (search.js)
     this._overSync();
     this.toggleAttribute("full", this._fullOn());
-    this.toggleAttribute("janela", !!this._janela);
-    this._novoPasso(); // The window of /novo/<tipo> or of ?novo=<tipo>&janela=1, once the data came
-    this._faltouAbre(); // O que o Restaurar não trouxe, com outra janela aberta no fim dele
+    this.toggleAttribute("janela", !!this._dialog);
+    this._newStep(); // The window of /novo/<tipo> or of ?novo=<tipo>&janela=1, once the data came
+    this._missingOpens(); // O que o Restaurar não trouxe, com outra janela aberta no fim dele
     // Inside the CorrerIA, where its Conversa goes (after the layout of this render)
     if (this._embedChat) requestAnimationFrame(() => this._tellChatSlot());
     // The Placar can be a list of a block of the CorrerIA only when it has something to show (the scoreboard on, and Na tela cheia da Agora): it is
     // told when that changes
     if (this._embedChat && this._started) {
-      const tem = this._placarAqui();
-      if (tem !== this._placarDito) {
-        this._placarDito = tem;
-        this._tellParent("placar", { tem });
+      const has = this._scoreboardHere();
+      if (has !== this._placarDito) {
+        this._placarDito = has;
+        this._tellParent("placar", { tem: has });
       }
       // The sheet of the MemorIA only goes into a block when there is one now
-      const fixos = JSON.stringify(this._fixosTem());
-      if (fixos !== this._fixosDito) {
-        this._fixosDito = fixos;
-        this._tellParent("fixos", { tem: this._fixosTem() });
+      const recurrings = JSON.stringify(this._recurringsHave());
+      if (recurrings !== this._fixosDito) {
+        this._fixosDito = recurrings;
+        this._tellParent("fixos", { tem: this._recurringsHave() });
       }
     }
     // left Agora (a link in a card): the Tela cheia ends there
@@ -409,8 +409,8 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
     this._chatAfterRender();
     // Agora › MemorIA: the trecho of now, once a minute and when the next one starts
     this._memoriaTick();
-    this._malaVe(changed);
-    this._folhasVe();
+    this._packingSee(changed);
+    this._sheetsSee();
     if (this._focusSearch) {
       const inp = this.renderRoot.querySelector("input[data-q='buscar']");
       if (inp) {
@@ -446,23 +446,23 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
       if (tab === "integracoes") {
         this._refreshAi(false);
         this._loadUsage();
-        this._loadVoos();
+        this._loadFlights();
         this._loadFootball();
         if (this._memoriaOn()) this._loadMemoria(true);
-        this._loadFolhas(); // Se há um MemorIA que conta as folhas
+        this._loadSheets(); // Se há um MemorIA que conta as folhas
       }
-      if (tab === "avisos") this._loadVoos();
+      if (tab === "avisos") this._loadFlights();
       if (tab === "dados") this._loadBackups();
-      if (tab === "sobre") this._loadNovidades();
+      if (tab === "sobre") this._loadNews();
     }
-    if (changed.has("_ready") && this._ready && !this._voos) this._loadVoos();
+    if (changed.has("_ready") && this._ready && !this._voos) this._loadFlights();
   }
 
   _onVisible() {
     if (document.visibilityState === "visible") {
       this._now = Date.now();
       this._syncDark();
-      this._folhasVe(true);
+      this._sheetsSee(true);
     }
   }
 
@@ -475,10 +475,10 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
 
   async _start() {
     this._started = true;
-    this._store = new EventStore(this.api, () => this._ver++);
+    this._store = new EventStore(this.api, () => this._revision++);
     this.api.onStatus((up) => (this._online = up));
     if (this.api.onHa) this.api.onHa((up) => this._onHa(up));
-    if (this.api.onDados) this.api.onDados((d) => this._dadosMudou(d));
+    if (this.api.onDados) this.api.onDados((d) => this._dataChanged(d));
     this.api.onReconnect(() => this._boot(true));
     await this._boot(false);
     this.api.subscribeCalendars((ev) => this._onCalendar(ev)).catch(() => {});
@@ -495,7 +495,7 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
           this._testSeen = t && t.at;
           useHolidays(ix && ix.holidayRules);
           useAllergens(ix && ix.allergens);
-          definirFeriados(ix && ix.feriados); // Os da BrasilAPI (o ano que falta, a conta)
+          setHolidays(ix && ix.feriados); // Os da BrasilAPI (o ano que falta, a conta)
           if (ix && ix.vaccineCalendar) useCalendar(ix.vaccineCalendar); // O que o servidor usa: ele pode ter baixado um mais novo
           this._home = ix;
         })
@@ -506,28 +506,28 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
   _onHa(up) {
     this._haFora = !up;
     if (!up || !this._ready) return;
-    this._voltou();
+    this._cameBack();
     this._refreshAi();
     this._loadVoice(true);
     this._store.reloadAll();
   }
 
   /** A conexão voltou: os Gráficos e o Relatório que não tinham carregado, sozinhos. */
-  _voltou() {
-    if (this._grafErr) this._loadGrafRel("graf", true);
-    if (this._relErr) this._loadGrafRel("rel", true);
+  _cameBack() {
+    if (this._grafErr) this._loadReportChart("graf", true);
+    if (this._relErr) this._loadReportChart("rel", true);
   }
 
   /** Com quem a tela está sem conexão ("": com ninguém). */
-  _semConexao() {
-    return !this._online ? "o CronologIA" : this._haFora ? (temHA() ? "o Home Assistant" : "o site") : "";
+  _noConnection() {
+    return !this._online ? "o CronologIA" : this._haFora ? (hasHA() ? "o Home Assistant" : "o site") : "";
   }
 
   async _boot(again) {
     try {
       const res = await this.api.bootstrap();
       this._version = res.version || "";
-      this._atalho = res.atalho || null;
+      this._shortcut = res.atalho || null;
       this._user = res.user || { name: "" };
       this._ai = res.ai || this._ai;
       this._aiAt = Date.now();
@@ -542,7 +542,7 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
       this._syncStore();
       if (again) {
         this._store.reloadAll();
-        this._voltou();
+        this._cameBack();
       }
     } catch (err) {
       if (!this._ready) this._bootError = err.message || String(err);
@@ -554,7 +554,7 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
 
   render() {
     this._donosMemo = null;
-    ligarFeriados(this._app("feriados", true) !== false);
+    enableHolidays(this._app("feriados", true) !== false);
     if (!this._ready) {
       return html`<div class="root"><div class="app"><main><div class="boot-msg">${this._haFora ? html`${icon("wifi-off")}<span>Sem conexão com o ${window.appsDoSite.casa().ha ? "Home Assistant" : "site"}. Reconectando…</span>` : this._bootError ? html`${icon("circle-alert")}<span>Não consegui abrir o CronologIA: ${this._bootError}. Tentando de novo…</span>` : nothing}</div></main></div></div>`;
     }
@@ -563,28 +563,28 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
     const dark = this._dark;
     const style = `--rv-accent:${accent.fill};--rv-accent-ink:${dark ? accent.claro || accent.fill : accent.ink};--rv-accent-soft:${hexToRgba(accent.fill, dark ? 0.18 : 0.14)};--rv-accent-faint:${hexToRgba(accent.fill, dark ? 0.08 : 0.07)};--rv-accent-ink-light:${accent.ink};`;
     // Inside the CorrerIA (?novo=<tipo>&janela=1), the page is the window: nothing of the app around it
-    if (this._janela) return html`<div class="root" style=${style}><div class="app"></div>${this._renderSheet()} ${this._renderToast()} ${this._renderCamera()} ${this._renderFileInputs()}</div>`;
+    if (this._dialog) return html`<div class="root" style=${style}><div class="app"></div>${this._renderSheet()} ${this._renderToast()} ${this._renderCamera()} ${this._renderFileInputs()}</div>`;
     let page;
     if (view.name === "calendar") page = this._renderCalendar();
     // Sem os dados guardados, os números não são verdade: os Gráficos e o Relatório dizem o porquê (e não pedem nada)
-    else if ((view.name === "graficos" || view.name === "relatorio") && this._dadosNaoAbriu()) {
-      page = html`<section class="page">${this._renderHead(view.name === "graficos" ? "Gráficos" : "Relatório", null, this._dadosCard(), !this._desk)}</section>`;
+    else if ((view.name === "graficos" || view.name === "relatorio") && this._dataFailedToOpen()) {
+      page = html`<section class="page">${this._renderHead(view.name === "graficos" ? "Gráficos" : "Relatório", null, this._cardData(), !this._desk)}</section>`;
     } else if (view.name === "graficos") {
-      if (!this._grafData && !this._grafBusy && !this._grafErr) this._loadGrafRel("graf");
-      page = renderCronologiaGraficos(this, icon);
+      if (!this._grafData && !this._grafBusy && !this._grafErr) this._loadReportChart("graf");
+      page = renderCronologiaCharts(this, icon);
     } else if (view.name === "relatorio") {
-      if (!this._relData && !this._relBusy && !this._relErr) this._loadGrafRel("rel");
-      page = renderCronologiaRelatorio(this, icon);
+      if (!this._relData && !this._relBusy && !this._relErr) this._loadReportChart("rel");
+      page = renderCronologiaReport(this, icon);
     } else if (view.name === "more") page = this._renderMore();
     else if (view.name === "rewards") page = this._renderRewards();
     else if (view.name === "routines") page = this._renderRoutinesTab();
-    else page = this._dadosNaoAbriu() ? html`<section class="page">${this._renderHead("Agora", null)}</section>` : this._renderNow();
+    else page = this._dataFailedToOpen() ? html`<section class="page">${this._renderHead("Agora", null)}</section>` : this._renderNow();
     if (view.name !== "now") this._medsHold = this._choresHold = false;
     return html`
       <div class="root" style=${style}>
         <div class="app">
           ${!this.env || this.env.topbar ? html`<header class="topbar"><div class="title">Cronolog<b>IA</b></div></header>` : nothing}
-          ${this._semConexao() ? html`<div class="offline" role="status">${icon("wifi-off")}<span>Sem conexão com ${this._semConexao()}. Reconectando…</span></div>` : this._dadosFaixa()}
+          ${this._noConnection() ? html`<div class="offline" role="status">${icon("wifi-off")}<span>Sem conexão com ${this._noConnection()}. Reconectando…</span></div>` : this._dataRange()}
           ${this._renderSide(view)}
           <main @touchstart=${(e) => this._onSwipeStart(e)} @touchend=${(e) => this._onSwipeEnd(e)}>${page}</main>
           ${this._renderNav(view)}
@@ -595,17 +595,17 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
   }
 
   /** Mais › Pontos e deméritos. */
-  _naDemeritos(view) {
+  _inDemerits(view) {
     return view.name === "more" && view.tab === "recompensas";
   }
 
   /** Mais › Pessoas e férias (o /mais/ferias também abre ali). */
-  _naPessoas(view) {
+  _inPeople(view) {
     return view.name === "more" && view.tab === "avisos";
   }
 
   /** Mais › Rotinas, ou a 4ª aba Rotinas (sem as recompensas). */
-  _naRotinas(view) {
+  _inRoutines(view) {
     return view.name === "routines" || (view.name === "more" && view.tab === "rotinas");
   }
 
@@ -627,7 +627,7 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
   }
 
   _relQuery() {
-    const f = this._relFiltro || relFiltroInicial();
+    const f = this._relFiltro || reportInitialFilter();
     const q = new URLSearchParams();
     q.set("periodo", f.periodo || "mes");
     if (f.periodo === "outro") {
@@ -639,11 +639,11 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
     return q.toString();
   }
 
-  async _loadGrafRel(kind, force = false) {
+  async _loadReportChart(kind, force = false) {
     if (!this.api || !this.api.reportData) return;
-    const isGraf = kind === "graf";
+    const isChart = kind === "graf";
     const q = new URLSearchParams();
-    if (isGraf) {
+    if (isChart) {
       q.set("periodo", this._grafPeriodo || "30d");
       if (this._grafPeriodo === "outro") {
         q.set("inicio", this._grafInicio);
@@ -651,11 +651,11 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
       }
       if (this._grafCal) q.set("cal", this._grafCal);
     }
-    const qs = isGraf ? q.toString() : this._relQuery();
-    const keyProp = isGraf ? "_grafKey" : "_relKey";
-    const busyProp = isGraf ? "_grafBusy" : "_relBusy";
-    const dataProp = isGraf ? "_grafData" : "_relData";
-    const errProp = isGraf ? "_grafErr" : "_relErr";
+    const qs = isChart ? q.toString() : this._relQuery();
+    const keyProp = isChart ? "_grafKey" : "_relKey";
+    const busyProp = isChart ? "_grafBusy" : "_relBusy";
+    const dataProp = isChart ? "_grafData" : "_relData";
+    const errProp = isChart ? "_grafErr" : "_relErr";
     if (!force && this[keyProp] === qs && (this[busyProp] || (this[dataProp] && !this[errProp]))) return;
     this[keyProp] = qs;
     this[busyProp] = true;
@@ -667,7 +667,7 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
       this[dataProp] = res;
     } catch (e) {
       if (this[keyProp] !== qs) return;
-      this[errProp] = naoVeio(e, "CronologIA"); // Com o Tentar de novo (antes, «Failed to fetch», e mais nada)
+      this[errProp] = didNotCome(e, "CronologIA"); // Com o Tentar de novo (antes, «Failed to fetch», e mais nada)
     } finally {
       if (this[keyProp] === qs) {
         this[busyProp] = false;

@@ -1,11 +1,11 @@
 // O que o MemorIA pede ao servidor dele (o que é igual nos três apps está no shared/connection.js).
-import { ApiBase, appEnv, corpoArquivo, corpoJson, corpoVoz, detectDark, parentHass, pedir } from "../shared/connection.js";
+import { ApiBase, appEnv, fileBody, jsonBody, voiceBody, detectDark, parentHass, askFor } from "../shared/connection.js";
 
 export { appEnv, detectDark, parentHass };
-export { semFrase } from "../shared/phrases.js";
+export { noSentence } from "../shared/phrases.js";
 
 /** Quem usa administra o Home Assistant (importa, restaura e apaga tudo)? Sem saber quem é, sim: o servidor decide. */
-export function administra() {
+export function manages() {
   const p = parentHass();
   return !(p && p.user && p.user.is_admin === false);
 }
@@ -26,8 +26,8 @@ export class Api extends ApiBase {
   }
 
   /** Marcar uma caixa da folha: só a linha `n`, que na tela diz `text` (sem a caixa) -> a folha como ficou no servidor. */
-  checkLine(id, n, text, done, foi = "") {
-    return this.meu("page/check", { page_id: id, n, text, done, ...(foi ? { foi } : {}) });
+  checkLine(id, n, text, done, wasDone = "") {
+    return this.meu("page/check", { page_id: id, n, text, done, ...(wasDone ? { foi: wasDone } : {}) });
   }
 
   // O Gravar conversa: começar -> {id}; o som (PCM) a partir do byte pos -> {tem}; escrever a folha; apagar a gravação
@@ -35,8 +35,8 @@ export class Api extends ApiBase {
     return this.meu("gravar/comecar", { block_id: blockId });
   }
 
-  gravarSom(id, pos, som) {
-    return pedir(`api/gravar?id=${encodeURIComponent(id)}&pos=${pos}`, { headers: { "content-type": "application/octet-stream" }, body: som, signal: AbortSignal.timeout(20000) });
+  gravarSom(id, pos, sound) {
+    return askFor(`api/gravar?id=${encodeURIComponent(id)}&pos=${pos}`, { headers: { "content-type": "application/octet-stream" }, body: sound, signal: AbortSignal.timeout(20000) });
   }
 
   gravarEscrever(id) {
@@ -70,8 +70,8 @@ export class Api extends ApiBase {
   }
 
   /** O que há numa foto da folha, corrigido pela pessoa -> a folha. */
-  descreveFoto(id, foto, texto) {
-    return this.meu("page/foto", { page_id: id, foto, texto });
+  descreveFoto(id, photo, text) {
+    return this.meu("page/foto", { page_id: id, foto: photo, texto: text });
   }
 
   /** O PDF dele, para imprimir. */
@@ -95,8 +95,8 @@ export class Api extends ApiBase {
   versoesDaFolha(id) {
     return this.meu("page/versoes", { page_id: id });
   }
-  voltarFolha(id, em) {
-    return this.meu("page/voltar", { page_id: id, em });
+  voltarFolha(id, at) {
+    return this.meu("page/voltar", { page_id: id, em: at });
   }
 
   /** Integrações › InventarIA: os cômodos e os equipamentos lidos (fresh: lê de novo agora). */
@@ -131,22 +131,22 @@ export class Api extends ApiBase {
   }
 
   /** O que vai num dia do Cardápio da semana (escolha: {page}, {txt} ou null, que tira); devolve o bloco. */
-  cardapioDia(blockId, dia, escolha) {
-    return this.meu("cardapio/dia", { block_id: blockId, dia, escolha });
+  cardapioDia(blockId, day, choice) {
+    return this.meu("cardapio/dia", { block_id: blockId, dia: day, escolha: choice });
   }
   /** O que está para vencer nos consumíveis do InventarIA: {itens: [{nome, tambem, vence}]}. */
   cardapioVencendo() {
     return this.meu("cardapio/vencendo");
   }
   /** A lista de compras do EconomIA: o que ele sabe de cada nome, o Pôr na lista e o Desfazer. */
-  comprasSaber(nomes) {
-    return this.meu("compras/saber", { nomes });
+  comprasSaber(names) {
+    return this.meu("compras/saber", { nomes: names });
   }
-  comprasPor(nomes) {
-    return this.meu("compras/por", { nomes });
+  comprasPor(names) {
+    return this.meu("compras/por", { nomes: names });
   }
-  comprasTirar(nomes) {
-    return this.meu("compras/tirar", { nomes });
+  comprasTirar(names) {
+    return this.meu("compras/tirar", { nomes: names });
   }
 
   /** Uso da IA: today, 7 days, this month, the days and the last calls (counted by the server). */
@@ -156,13 +156,13 @@ export class Api extends ApiBase {
 
   /** Falar: raw PCM (16 kHz, 16-bit, mono) -> {text, engine}. */
   voiceText(pcm) {
-    return pedir("api/voice", corpoVoz(pcm));
+    return askFor("api/voice", voiceBody(pcm));
   }
 
   /** Conversa: one turn -> {reply, actions, provider}. With files (the clip), by POST: too big for the WebSocket. */
   chat(messages, context, files = []) {
     if (!files.length) return this.meu("ai/chat", { messages, context });
-    return pedir("api/chat", corpoJson({ messages, context, files }));
+    return askFor("api/chat", jsonBody({ messages, context, files }));
   }
 
   /** Mais › Relatório: a page of the server (with Baixar PDF). */
@@ -181,12 +181,12 @@ export class Api extends ApiBase {
   }
 
   importFile(file) {
-    return pedir("api/import", corpoArquivo(file));
+    return askFor("api/import", fileBody(file));
   }
 
   /** Importar arquivos de texto: [{nome, texto}] -> {blocks, pages}. */
-  importTexts(textos) {
-    return pedir("api/import", { headers: { "content-type": "application/json", "x-file-name": "textos.json" }, body: JSON.stringify({ textos }) });
+  importTexts(texts) {
+    return askFor("api/import", { headers: { "content-type": "application/json", "x-file-name": "textos.json" }, body: JSON.stringify({ textos: texts }) });
   }
 
   eraseAll() {
@@ -195,7 +195,7 @@ export class Api extends ApiBase {
 
   /** A foto de uma folha (um Blob JPEG) -> {id}. */
   mandaFoto(blob) {
-    return pedir("api/foto", { headers: { "content-type": "image/jpeg" }, body: blob });
+    return askFor("api/foto", { headers: { "content-type": "image/jpeg" }, body: blob });
   }
 
   fotoUrl(id) {
@@ -204,10 +204,10 @@ export class Api extends ApiBase {
 
   /** A Receita da internet -> {texto, site, foto: {mime, data} ou null, passos, provider?}. */
   receita(url) {
-    return pedir("api/receita", corpoJson({ url }));
+    return askFor("api/receita", jsonBody({ url }));
   }
 
   extract(payload) {
-    return pedir("api/extract", corpoJson(payload));
+    return askFor("api/extract", jsonBody(payload));
   }
 }

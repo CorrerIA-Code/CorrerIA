@@ -1,42 +1,42 @@
 // O que a casa escreveu num ano, para a página do CorrerIA. Só os nomes dos blocos e os números: nada do texto das folhas, e nada dos blocos Só eu
-// vejo (o CorrerIA recebe os dados já sem eles, pelo deFora). O formato é o mesmo nos 8 apps: {app, ano, desde, ate, feito: {n, um, muitos},
+// vejo (o CorrerIA recebe os dados já sem eles, pelo fromOutside). O formato é o mesmo nos 8 apps: {app, ano, desde, ate, feito: {n, um, muitos},
 // pessoas: {nome: n}, meses: {"2026-07": n}, mais: [frase]}.
-import { chaveItem, diaDe, histOk, itensDe } from "./chart-data.js";
+import { itemKey, dayOf, histOk, itemsOf } from "./chart-data.js";
 
-const plural = (n, um, muitos) => `${n} ${n === 1 ? um : muitos}`;
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
-export function anoDaCasa(data, hist, { ano, now = Date.now() }) {
-  const hoje = diaDe(now);
-  const de = `${ano}-01-01`;
-  const nomes = new Map(((data && data.blocks) || []).map((b) => [b.id, b.name]));
-  const meses = {};
-  const blocos = new Map();
+export function homeYear(data, hist, { ano: year, now = Date.now() }) {
+  const today = dayOf(now);
+  const src = `${year}-01-01`;
+  const names = new Map(((data && data.blocks) || []).map((b) => [b.id, b.name]));
+  const months = {};
+  const blocks = new Map();
   let n = 0;
-  let inicio = hoje;
+  let start = today;
   for (const p of (data && data.pages) || []) {
-    const dia = diaDe(Number(p.created) || Number(p.updated) || now);
-    if (dia < inicio) inicio = dia;
-    if (dia.slice(0, 4) !== String(ano)) continue;
+    const day = dayOf(Number(p.created) || Number(p.updated) || now);
+    if (day < start) start = day;
+    if (day.slice(0, 4) !== String(year)) continue;
     n++;
-    meses[dia.slice(0, 7)] = (meses[dia.slice(0, 7)] || 0) + 1;
-    blocos.set(p.block, (blocos.get(p.block) || 0) + 1);
+    months[day.slice(0, 7)] = (months[day.slice(0, 7)] || 0) + 1;
+    blocks.set(p.block, (blocks.get(p.block) || 0) + 1);
   }
-  const mais = [];
-  const [bloco] = [...blocos].filter(([id]) => nomes.get(id)).sort((a, b) => b[1] - a[1] || nomes.get(a[0]).localeCompare(nomes.get(b[0]), "pt-BR"));
-  if (bloco && blocos.size > 1) mais.push(`O bloco que mais cresceu foi ${nomes.get(bloco[0])}, com ${plural(bloco[1], "folha", "folhas")}.`);
+  const more = [];
+  const [block] = [...blocks].filter(([id]) => names.get(id)).sort((a, b) => b[1] - a[1] || names.get(a[0]).localeCompare(names.get(b[0]), "pt-BR"));
+  if (block && blocks.size > 1) more.push(`O bloco que mais cresceu foi ${names.get(block[0])}, com ${plural(block[1], "folha", "folhas")}.`);
   // pelas folhas que vieram, e não pelo histórico inteiro: os itens dos blocos Só eu vejo ficam de fora
   const checks = histOk(hist).checks;
-  const chaves = new Set(((data && data.pages) || []).flatMap((p) => itensDe(p.text).filter((x) => x.feito).map((x) => chaveItem(p.id, x.texto))));
-  const marcados = [...chaves].filter((k) => Array.isArray(checks[k]) && typeof checks[k][1] === "string" && checks[k][1].slice(0, 4) === String(ano)).length;
-  if (marcados) mais.push(`${plural(marcados, "item marcado", "itens marcados")} nas listas.`);
+  const keys = new Set(((data && data.pages) || []).flatMap((p) => itemsOf(p.text).filter((x) => x.feito).map((x) => itemKey(p.id, x.texto))));
+  const markedItems = [...keys].filter((k) => Array.isArray(checks[k]) && typeof checks[k][1] === "string" && checks[k][1].slice(0, 4) === String(year)).length;
+  if (markedItems) more.push(`${plural(markedItems, "item marcado", "itens marcados")} nas listas.`);
   return {
     app: "memoria",
-    ano,
-    desde: inicio > de ? inicio : de,
-    ate: hoje.slice(0, 4) === String(ano) ? hoje : `${ano}-12-31`,
+    ano: year,
+    desde: start > src ? start : src,
+    ate: today.slice(0, 4) === String(year) ? today : `${year}-12-31`,
     feito: { n, um: "folha nova", muitos: "folhas novas" },
     pessoas: {},
-    meses,
-    mais,
+    meses: months,
+    mais: more,
   };
 }

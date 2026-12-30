@@ -1,27 +1,27 @@
 // In-memory stand-in for the CronologIA server, used by the preview page.
 import { createCalendars, createTodos } from "./fake-calendars.js";
-import { MockApagados } from "./mock-deleted.js";
+import { MockDeleted } from "./mock-deleted.js";
 import { withFootball } from "./mock-football.js";
 import { withVoice } from "./mock-voice.js";
 import { mockPlaces } from "./mock-places.js";
-import { Todos } from "../../rootfs/app/integrations/todos.js";
-import { junta, ultimas } from "../../rootfs/app/services/measure-rules.js";
-import { linkDoZap, mensagem } from "../../rootfs/app/services/cleaner-rules.js";
+import { TodoLists } from "../../rootfs/app/integrations/todos.js";
+import { merge, latest } from "../../rootfs/app/services/measure-rules.js";
+import { zapLink, message } from "../../rootfs/app/services/cleaner-rules.js";
 import { buildIndex, occurrenceKey, parseKind, maintDone, ymdOf } from "../../rootfs/app/services/kinds.js";
-import { rotinasEsquecidas } from "../../rootfs/app/services/forgotten.js";
+import { forgottenRoutines } from "../../rootfs/app/services/forgotten.js";
 import { scoreSettings, periodOf, tally, winnerOf } from "../../rootfs/app/services/score.js";
-import { Noites } from "../../rootfs/app/integrations/sleep.js";
+import { SleepNights } from "../../rootfs/app/integrations/sleep.js";
 import { sensoresParaEscolher } from "../../rootfs/app/services/health-sensors.js";
 import { DEVICES, DEVICE_STATES, OTHER_DEVICES, houseSensors } from "./mock-sensors.js";
 import { medInfoKey as medKey } from "../src/screens/routines/medicine-info-ui.js";
-import { estoqueDaCasa, saiDaDose, tira, soma } from "../../rootfs/app/services/medicine-stock.js";
-import { etiquetaDo } from "../../rootfs/app/services/touch-tag.js";
-import { Preparos } from "../../rootfs/app/services/preparations.js";
-import { limpaPreparos } from "../../rootfs/app/services/preparation-rules.js";
-import { Contagens } from "../../rootfs/app/services/countdown.js";
-import { Malas } from "../../rootfs/app/services/travel-medicine.js";
-import { Carros } from "../../rootfs/app/services/cars.js";
-import { turnosDe, depoisDe, aVez } from "../../rootfs/app/services/take-turns.js";
+import { homeStock, leavesDose, strip, total } from "../../rootfs/app/services/medicine-stock.js";
+import { tagOfThe } from "../../rootfs/app/services/touch-tag.js";
+import { Preparations } from "../../rootfs/app/services/preparations.js";
+import { cleanPreps } from "../../rootfs/app/services/preparation-rules.js";
+import { Countdowns } from "../../rootfs/app/services/countdown.js";
+import { PackingLists } from "../../rootfs/app/services/travel-medicine.js";
+import { Cars } from "../../rootfs/app/services/cars.js";
+import { shiftsOf, afterOf, inTurn } from "../../rootfs/app/services/take-turns.js";
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -30,14 +30,14 @@ export class MockApi extends withFootball(withVoice(Object)) {
   constructor() {
     super();
     this.model = createCalendars();
-    this.fora = new MockApagados(this.model); // Dados › Apagados
+    this.fora = new MockDeleted(this.model); // Dados › Apagados
     this.prefs = { calendars: Object.fromEntries(createCalendars().ids().map((id) => [id, { avisa: false }])), app: { resolvia_on: true, gerencia_on: true, memoria_on: true, todo_hidden: ["todo.problem_list"], week_start: 1, score: { enabled: true, participants: ["Aurora", "Davi"], period: "semana", anchor: null, notify: true, manual: true }, demerits: [{ id: "toalha01", title: "Toalha molhada na cama", points: 5 }, { id: "louca001", title: "Louça suja na pia", points: 5 }, { id: "luzacesa", title: "Luz acesa sem ninguém", points: 2 }] } };
     this.evSubs = new Set();
     this.calSubs = new Set();
     this.prefSubs = new Set();
     this.homeSubs = new Set();
     this.todoModel = createTodos();
-    this.todos = new Todos({ ha: { subscribe: () => ({ unsubscribe() {} }), send: async () => ({}) }, log: console, onChange() {}, readApp: () => ({ app: "ResolvIA", versao: "2.8.0", gravado_em: new Date().toISOString(), pontos: { "todo.casa": { "levar o carro na revisao": 20 }, "todo.trabalho": { "enviar proposta para o cliente": 10 } } }) });
+    this.todos = new TodoLists({ ha: { subscribe: () => ({ unsubscribe() {} }), send: async () => ({}) }, log: console, onChange() {}, readApp: () => ({ app: "ResolvIA", versao: "2.8.0", gravado_em: new Date().toISOString(), pontos: { "todo.casa": { "levar o carro na revisao": 20 }, "todo.trabalho": { "enviar proposta para o cliente": 10 } } }) });
     for (const id of this.todoModel.ids()) {
       this.todos.states.set(id, this.todoModel.stateOf(id));
       this.todos.items.set(id, this.todoModel.items(id));
@@ -49,8 +49,8 @@ export class MockApi extends withFootball(withVoice(Object)) {
       this.todos.items.set(id, this.todoModel.items(id));
       return {};
     };
-    this.preparosStore = { data: { preparos: limpaPreparos({}) }, save() {} };
-    this.preparos = new Preparos({
+    this.preparosStore = { data: { preparos: cleanPreps({}) }, save() {} };
+    this.preparos = new Preparations({
       store: this.preparosStore,
       log: { info() {}, warn() {} },
       todos: this.todos,
@@ -68,23 +68,23 @@ export class MockApi extends withFootball(withVoice(Object)) {
     });
     // Os dias que faltam, com o services/countdown.js de verdade
     const app = () => this.prefs.app;
-    this.contagem = new Contagens({ store: { data: { contagens: {}, get app() { return app(); } }, save() {} }, log: { info() {}, warn() {} }, home: { ...this.preparos.home, preparos: this.preparos } });
+    this.contagem = new Countdowns({ store: { data: { contagens: {}, get app() { return app(); } }, save() {} }, log: { info() {}, warn() {} }, home: { ...this.preparos.home, preparos: this.preparos } });
     // Os remédios da viagem, com o services/travel-medicine.js de verdade
-    const eu = this;
-    this.malas = new Malas({
-      store: { data: { malas: {}, get app() { return app(); }, get checks() { return eu.checks; }, get estoque() { return eu.estoque; } }, save() {} },
+    const me = this;
+    this.malas = new PackingLists({
+      store: { data: { malas: {}, get app() { return app(); }, get checks() { return me.checks; }, get estoque() { return me.estoque; } }, save() {} },
       log: { info() {}, warn() {} },
       chaveDe: medKey,
       home: {
         ...this.preparos.home, preparos: this.preparos, tracked: new Map(), changed: () => this._pushHome(),
-        get index() { return { people: eu._pessoas || [] }; },
-        occurrences: () => eu._ocorrencias(),
+        get index() { return { people: me._pessoas || [] }; },
+        occurrences: () => me._instances(),
       },
     });
     // Os carros, com o services/cars.js de verdade; na prévia, um sensor de quilômetros
     const api = this;
     this.carrosStore = { data: { carros: [], carros_dia: {}, get app() { return api.prefs.app; } }, save() {} };
-    this.carros = new Carros({
+    this.carros = new Cars({
       ha: { send: async () => this.estadosCarro || [{ entity_id: "sensor.carro_odometer", state: "18250", attributes: { unit_of_measurement: "km", friendly_name: "Carro elétrico Odometer" } }] },
       store: this.carrosStore,
       log: { info() {}, warn() {} },
@@ -195,20 +195,20 @@ export class MockApi extends withFootball(withVoice(Object)) {
     };
   }
 
-  async sensoresDaCasa(grupo) {
+  async sensoresDaCasa(group) {
     await wait(200);
-    const pessoas = (this._homeIndex().people || []).filter((p) => grupo !== "sono" || !p.pet).map((p) => ({ nome: p.name, rastreadores: [] }));
-    return sensoresParaEscolher(grupo, { ...houseSensors(), pessoas });
+    const peopleList = (this._homeIndex().people || []).filter((p) => group !== "sono" || !p.pet).map((p) => ({ nome: p.name, rastreadores: [] }));
+    return sensoresParaEscolher(group, { ...houseSensors(), pessoas: peopleList });
   }
 
-  _sono(names) {
-    const noites = new Noites({ ha: { send: async () => [] }, log: console, onChange() {}, enabled: () => this.prefs.app.sono_on === true, escolhas: () => this.prefs.app.sono_sensores || {} });
-    for (const st of houseSensors().states) noites.estado(st.entity_id, st, false);
-    return noites.index(names.map((name) => ({ name, pet: !!((this.prefs.app.people || {})[name] || {}).pet })));
+  _sleep(names) {
+    const nights = new SleepNights({ ha: { send: async () => [] }, log: console, onChange() {}, enabled: () => this.prefs.app.sono_on === true, escolhas: () => this.prefs.app.sono_sensores || {} });
+    for (const st of houseSensors().states) nights.estado(st.entity_id, st, false);
+    return nights.index(names.map((name) => ({ name, pet: !!((this.prefs.app.people || {})[name] || {}).pet })));
   }
 
   /** Como o home.occurrences() do servidor. */
-  _ocorrencias(now = Date.now()) {
+  _instances(now = Date.now()) {
     const l = [];
     for (const cal of this.model.ids()) for (const raw of this.model.occurrences(cal, now - 200 * 86400000, now + 800 * 86400000)) {
       const k = parseKind(raw.description);
@@ -227,13 +227,13 @@ export class MockApi extends withFootball(withVoice(Object)) {
     const phoned = ["Aurora", "Davi"];
     const careOf = (n) => (this.prefs.app.people || {})[n]?.care || "";
     const reach = (n) => phoned.includes(n) || phoned.includes(careOf(n));
-    const turnos = this._turnos(occurrences, now);
-    const ix = buildIndex({ occurrences, checks: this.checks, turnos, late: (this.prefs.app.alerts || {}).late || 30, features: (cal) => this.model.calendars[cal].features, reach, now });
+    const shifts = this._shifts(occurrences, now);
+    const ix = buildIndex({ occurrences, checks: this.checks, turnos: shifts, late: (this.prefs.app.alerts || {}).late || 30, features: (cal) => this.model.calendars[cal].features, reach, now });
     const names = [...new Set(["Aurora", "Davi", ...ix.names, ...Object.keys(this.prefs.app.people || {})])].sort();
     delete ix.names;
     this._pessoas = names.map((name) => ({ name, pet: !!((this.prefs.app.people || {})[name] || {}).pet }));
     for (const m of ix.maint) if (m.km) {
-      this.carros.viu(m);
+      this.carros.saw(m);
       const c = this.carros.conta(m, m);
       Object.assign(m, { limite: c.limite ?? null, falta: c.falta ?? null, por: c.por });
     }
@@ -252,19 +252,19 @@ export class MockApi extends withFootball(withVoice(Object)) {
       aparelhos: this.aparelhos || {}, // O aparelho que marca a rotina
       preparos: this.preparos.indice(), // Os preparativos
       contagens: (this.contagem.sync(), this.contagem.indice()), // Os dias que faltam
-      malas: (this.malas.arruma(), this.malas.indice()), // Os remédios da viagem
+      malas: (this.malas.tidies(), this.malas.indice()), // Os remédios da viagem
       folhas: this.prefs.app.folhas_on ? this.folhasDe || {} : {}, // O Como se faz
       football: this.football.index(),
-      tempo: this.tempo || { tem: true }, pages: this.pages || { esocial: "https://www.gov.br/esocial/pt-br", ms365_calendar: "https://rogerselwyn.github.io/MS365-Calendar/" }, // A previsão e os avisos do INMET, e as páginas de fora
+      tempo: this.tempo || { tem: true }, pages: this.pages || { esocial: "https://www.gov.br/esocial/pt-br", ms365_calendar: "https://rogerselwyn.github.io/MS365-Calendar/", inmet_page: "https://avisos.inmet.gov.br" }, // A previsão e os avisos do INMET, e as páginas de fora
       diarista: this._diarista(), // O dia da diarista
       // A última medida de cada um
-      medidas: (this.prefs.app.medidas || {}).on ? { pessoas: Object.entries(this._medidas()).map(([quem, l]) => ({ quem, ultimas: ultimas(l).map((x) => ({ ...x, recente: true })) })) } : null,
+      medidas: (this.prefs.app.medidas || {}).on ? { pessoas: Object.entries(this._medidas()).map(([who, l]) => ({ quem: who, ultimas: latest(l).map((x) => ({ ...x, recente: true })) })) } : null,
       sair: { tem: this.semEconomia !== true, de: this.sair || {}, ...(this.sairAgora ? { agora: this.sairAgora } : {}) }, // A hora de sair
       // As Mais puladas e as Esquecidas de Mais › Rotinas, como o servidor
-      esquecidas: rotinasEsquecidas({ occurrences, checks: this.checks, away: this.prefs.app.away || null, now }),
+      esquecidas: forgottenRoutines({ occurrences, checks: this.checks, away: this.prefs.app.away || null, now }),
       gerencia: this.prefs.app.gerencia_on ? clone(this.gerencia) : { ligado: false, desligado: true, contas: [], categorias: [] },
-      sono: this._sono(names),
-      estoque: estoqueDaCasa({ estoque: this.estoque, occurrences: occurrences.map(({ cal, raw }) => ({ key: occurrenceKey(cal, raw), start: Date.parse(raw.start), raw, k: parseKind(raw.description) })), checks: this.checks, chaveDe: medKey, now }).map((e) => ({ ...e, na_lista: this.compras && this.naLista.has(e.nome) })),
+      sono: this._sleep(names),
+      estoque: homeStock({ estoque: this.estoque, occurrences: occurrences.map(({ cal, raw }) => ({ key: occurrenceKey(cal, raw), start: Date.parse(raw.start), raw, k: parseKind(raw.description) })), checks: this.checks, chaveDe: medKey, now }).map((e) => ({ ...e, na_lista: this.compras && this.naLista.has(e.nome) })),
       compras: this.compras,
       score: this._scoreIndex(now),
       todos: !this.prefs.app.resolvia_on ? { lists: [], items: [] } : this.todos.index(now, this.prefs.app.todo_hidden || [], { undated: !!this.prefs.app.todo_undated }),
@@ -387,13 +387,13 @@ export class MockApi extends withFootball(withVoice(Object)) {
   }
 
   /** A vez de cada rotina que reveza, como no servidor (home.js, turnos). */
-  _turnos(occurrences, now = Date.now()) {
+  _shifts(occurrences, now = Date.now()) {
     const os = occurrences.map(({ cal, raw }) => ({ cal, raw, k: parseKind(raw.description), key: occurrenceKey(cal, raw), start: Date.parse(raw.start) }));
-    return turnosDe({ ocorrencias: os, vezes: this.vez, marcaDe: (o) => this.checks[o.key], now });
+    return shiftsOf({ ocorrencias: os, vezes: this.vez, marcaDe: (o) => this.checks[o.key], now });
   }
 
-  /** O Feito passa a vez, faça quem fizer, e o Desfazer devolve (home.js, passaAVez e devolveAVez). -> quem estava na vez. */
-  _passaAVez(key, done) {
+  /** O Feito passa a vez, faça quem fizer, e o Desfazer devolve (home.js, passTurn e giveBackTurn). -> quem estava na vez. */
+  _passTurn(key, done) {
     const c = this.checks[key];
     const id = key.slice(0, key.lastIndexOf("|"));
     if (!done) {
@@ -405,19 +405,19 @@ export class MockApi extends withFootball(withVoice(Object)) {
     const now = Date.now();
     const occurrences = this.model.ids().includes(cal) ? this.model.occurrences(cal, now - 62 * 86400000, now + 400 * 86400000).map((raw) => ({ cal, raw })).filter((o) => parseKind(o.raw.description)) : [];
     const o = occurrences.find((x) => occurrenceKey(cal, x.raw) === key);
-    const t = o && this._turnos(occurrences, now).get(id);
+    const t = o && this._shifts(occurrences, now).get(id);
     if (!t) return null;
-    const ordem = parseKind(o.raw.description).reveza;
-    this.vez[id] = { ...aVez(ordem, depoisDe(t.ordem, t.vez)), rotina: o.raw.summary };
-    return aVez(ordem, t.vez);
+    const order = parseKind(o.raw.description).reveza;
+    this.vez[id] = { ...inTurn(order, afterOf(t.ordem, t.vez)), rotina: o.raw.summary };
+    return inTurn(order, t.vez);
   }
 
-  /** A dose sai da caixa no Tomei e volta no Desfazer e no Pular, como no servidor (home.js, doseDaCaixa). */
-  _doseDaCaixa(key, done) {
+  /** A dose sai da caixa no Tomei e volta no Desfazer e no Pular, como no servidor (home.js, boxDose). */
+  _boxDose(key, done) {
     const c = this.checks[key];
     if (!done) {
       const e = c && c.tirou && this.estoque[c.tirou.chave];
-      if (e) e.tem = soma(e.tem, c.tirou.n);
+      if (e) e.tem = total(e.tem, c.tirou.n);
       return null;
     }
     if (c && !c.skipped) return c.tirou || null;
@@ -425,44 +425,44 @@ export class MockApi extends withFootball(withVoice(Object)) {
     for (const cal of this.model.ids()) for (const raw of this.model.occurrences(cal, now - 3 * 86400000, now + 3 * 86400000)) {
       if (occurrenceKey(cal, raw) !== key) continue;
       const k = parseKind(raw.description);
-      const chave = k && k.kind === "remedio" ? medKey(raw.summary, k.who) : "";
-      const e = this.estoque[chave];
+      const keyName = k && k.kind === "remedio" ? medKey(raw.summary, k.who) : "";
+      const e = this.estoque[keyName];
       if (!e) return null;
-      const r = tira(e.tem, saiDaDose(k.dose, e.sai));
+      const r = strip(e.tem, leavesDose(k.dose, e.sai));
       e.tem = r.tem;
-      return r.saiu ? { chave, n: r.saiu } : null;
+      return r.saiu ? { chave: keyName, n: r.saiu } : null;
     }
     return null;
   }
 
-  async estoqueSave({ nome, quem, tem, sai }) {
-    const chave = medKey(nome, quem);
-    if (tem === "" || tem == null) delete this.estoque[chave];
-    else this.estoque[chave] = { nome, quem, tem: Number(String(tem).replace(",", ".")), ...(sai ? { sai: Number(String(sai).replace(",", ".")) } : {}) };
+  async estoqueSave({ nome: name, quem: who, tem: has, sai: leaves }) {
+    const key = medKey(name, who);
+    if (has === "" || has == null) delete this.estoque[key];
+    else this.estoque[key] = { nome: name, quem: who, tem: Number(String(has).replace(",", ".")), ...(leaves ? { sai: Number(String(leaves).replace(",", ".")) } : {}) };
     this._pushHome();
-    return { tem: this.estoque[chave] ? this.estoque[chave].tem : null };
+    return { tem: this.estoque[key] ? this.estoque[key].tem : null };
   }
 
-  async estoqueSoma({ nome, quem, n }) {
-    const e = this.estoque[medKey(nome, quem)];
-    e.tem = n < 0 ? tira(e.tem, -n).tem : soma(e.tem, n);
+  async stockSum({ nome: name, quem: who, n }) {
+    const e = this.estoque[medKey(name, who)];
+    e.tem = n < 0 ? strip(e.tem, -n).tem : total(e.tem, n);
     this._pushHome();
     return { tem: e.tem };
   }
 
-  async estoqueLista({ nome, por }) {
-    if (por) this.naLista.add(nome);
-    else this.naLista.delete(nome);
+  async stockList({ nome: name, por: by }) {
+    if (by) this.naLista.add(name);
+    else this.naLista.delete(name);
     this._pushHome();
-    return { na_lista: por, texto: por ? `${nome} na lista Semanal.` : `${nome} saiu da lista.` };
+    return { na_lista: by, texto: by ? `${name} na lista Semanal.` : `${name} saiu da lista.` };
   }
 
   async setCheck(key, done, kind, who) {
     this.score.entries = this.score.entries.filter((e) => e.key !== key);
-    const tirou = this._doseDaCaixa(key, done);
-    const vez = this._passaAVez(key, done);
+    const didRemove = this._boxDose(key, done);
+    const occasion = this._passTurn(key, done);
     if (done) {
-      this.checks[key] = { at: new Date().toISOString(), by: who || "Davi", kind, ...(tirou ? { tirou } : {}), ...(vez ? { vez } : {}) };
+      this.checks[key] = { at: new Date().toISOString(), by: who || "Davi", kind, ...(didRemove ? { tirou: didRemove } : {}), ...(occasion ? { vez: occasion } : {}) };
       const p = this._pointsOf(key);
       if (p.points > 0 && who) this.score.entries.push({ key, at: new Date().toISOString(), who, points: p.points, title: p.title, kind: p.kind });
     } else delete this.checks[key];
@@ -472,32 +472,32 @@ export class MockApi extends withFootball(withVoice(Object)) {
   /** Pular: a routine or a dose not done this time (in the preview, the routine stays on its day). */
   async skipCheck(key) {
     this.score.entries = this.score.entries.filter((e) => e.key !== key);
-    this._doseDaCaixa(key, false);
-    this._passaAVez(key, false);
+    this._boxDose(key, false);
+    this._passTurn(key, false);
     this.checks[key] = { at: new Date().toISOString(), by: "Davi", kind: key.includes("calendar.remedios") ? "remedio" : "rotina", skipped: true };
     this._pushHome();
     return { skipped: true };
   }
 
   // ---- 1.251.0: os carros
-  async carroSalva(c) {
+  async carSaves(c) {
     await wait(80);
     return clone(await this.carros.salva(c));
   }
-  async carroApaga(id) {
+  async carDeletes(id) {
     return clone(this.carros.apaga(id));
   }
-  async carroVolta(id) {
+  async carReturns(id) {
     return clone(this.carros.volta(id));
   }
-  async carroAnota(id, km, em) {
+  async carroAnota(id, km, at) {
     await wait(80);
-    return clone(await this.carros.anota(id, { km, em }));
+    return clone(await this.carros.notesDown(id, { km, em: at }));
   }
-  async carroTira(id, em) {
-    return clone(await this.carros.tira(id, em));
+  async carRemoves(id, at) {
+    return clone(await this.carros.tira(id, at));
   }
-  async carroSensores() {
+  async carSensors() {
     return this.carros.sensores();
   }
 
@@ -520,7 +520,7 @@ export class MockApi extends withFootball(withVoice(Object)) {
     const b = this._maintBefore;
     if (!b || b.uid !== uid) throw new Error("Não dá mais para desfazer");
     this.model.update(cal, { uid, event: { summary: b.raw.summary, start: b.raw.start, end: b.raw.end, description: b.raw.description } });
-    this.carros.desfaz(cal, uid);
+    this.carros.undoes(cal, uid);
     this._changed(cal);
     this._pushHome();
   }
@@ -540,10 +540,10 @@ export class MockApi extends withFootball(withVoice(Object)) {
     return { ok: true, id };
   }
 
-  async newBill(conta) {
+  async newBill(account) {
     await wait(150);
     const id = `l-${Date.now()}`;
-    this.gerencia.contas.push({ id, tipo: conta.repete === "nao" ? "conta" : "fixo", descricao: conta.descricao, valor: conta.valor, vencimento: conta.vencimento, pago: false, atrasada: false, categoria: "", conta: "" });
+    this.gerencia.contas.push({ id, tipo: account.repete === "nao" ? "conta" : "fixo", descricao: account.descricao, valor: account.valor, vencimento: account.vencimento, pago: false, atrasada: false, categoria: "", conta: "" });
     this.gerencia.contas.sort((a, b) => a.vencimento.localeCompare(b.vencimento));
     this._pushHome();
     return { ok: true, id };
@@ -612,7 +612,7 @@ export class MockApi extends withFootball(withVoice(Object)) {
   }
 
   /** Agora › MemorIA: an invented notebook with sheets at set times (the MemorIA answers this way since 1.13.0). */
-  async memoriaNow(fresh = false, now = new Date(), casa = false) {
+  async memoriaNow(fresh = false, now = new Date(), home = false) {
     await wait(80);
     if (!this.prefs.app.memoria_on) return { ligado: false, encontrado: true, erro: null, trechos: [] };
     const sheets = [
@@ -625,21 +625,21 @@ export class MockApi extends withFootball(withVoice(Object)) {
     const at = (t) => Number(t.inicio.slice(0, 2)) * 60 + Number(t.inicio.slice(3));
     let i = sheets.length - 1;
     sheets.forEach((t, k) => at(t) <= min && (i = k));
-    const trechos = [0, 1, 2].map((k) => {
+    const excerpts = [0, 1, 2].map((k) => {
       const t = sheets[(i + k) % sheets.length];
       return { ...t, agora: k === 0, ontem: k === 0 && at(t) > min, amanha: k > 0 && at(t) <= min };
     });
-    return { ligado: true, encontrado: true, erro: null, versao: "1.15.1", painel: null, pessoa: "Ana", trechos };
+    return { ligado: true, encontrado: true, erro: null, versao: "1.15.1", painel: null, pessoa: "Ana", trechos: excerpts };
   }
 
   /** Memória da IA: na prévia, uma lista inventada que vive só nesta página. */
-  async memoriaIa(acao, p = {}) {
+  async memoriaIa(action, p = {}) {
     const m = (this._memIa = this._memIa || [{ id: "m1", texto: "O café é sempre o da marca azul", em: "2026-11-02T09:30:00-0300", app: "CronologIA", quem: "Ana" }]);
-    if (acao === "add") {
-      const texto = String(p.texto || "").replace(/\s+/g, " ").trim().slice(0, 240);
-      if (texto.length < 3) throw new Error("Escreva o que é para lembrar.");
-      m.push({ id: `m${m.length + 1}${Date.now()}`, texto, em: "2026-11-04T10:00:00-0300", app: "CronologIA", quem: "Ana" });
-    } else if (acao === "del") this._memIa = m.filter((x) => x.id !== p.frase);
+    if (action === "add") {
+      const text = String(p.texto || "").replace(/\s+/g, " ").trim().slice(0, 240);
+      if (text.length < 3) throw new Error("Escreva o que é para lembrar.");
+      m.push({ id: `m${m.length + 1}${Date.now()}`, texto: text, em: "2026-11-04T10:00:00-0300", app: "CronologIA", quem: "Ana" });
+    } else if (action === "del") this._memIa = m.filter((x) => x.id !== p.frase);
     return { lista: this._memIa.map((x) => ({ ...x })), max: 60 };
   }
 
@@ -753,10 +753,10 @@ export class MockApi extends withFootball(withVoice(Object)) {
   }
 
   /** Quem abre este app: na prévia, a Ana administra. */
-  async acesso(corpo) {
-    this._quemAbre = { todos: true, quem: [], ...this._quemAbre, ...corpo };
-    const { todos, quem } = this._quemAbre;
-    return { administra: true, todos, logins: [["u-ana", "Ana", true], ["u-beto", "Beto", false], ["u-tablet", "Tablet da sala", false]].map(([id, nome, admin]) => ({ id, nome, admin, pode: admin || quem.includes(id) })) };
+  async acesso(body) {
+    this._quemAbre = { todos: true, quem: [], ...this._quemAbre, ...body };
+    const { todos: allItems, quem: who } = this._quemAbre;
+    return { administra: true, todos: allItems, logins: [["u-ana", "Ana", true], ["u-beto", "Beto", false], ["u-tablet", "Tablet da sala", false]].map(([id, name, admin]) => ({ id, nome: name, admin, pode: admin || who.includes(id) })) };
   }
 
   async listEvents(id, start, end) {
@@ -775,65 +775,65 @@ export class MockApi extends withFootball(withVoice(Object)) {
   _diarista() {
     const o = this.prefs.app.diarista;
     if (!o || !o.on) return null;
-    const comodos = [{ nome: "Banheiro", itens: ["Limpar o box", "Lavar o piso"] }, { nome: "Cozinha", itens: ["Limpar o forno"] }];
-    const falta = this.semEconomia ? [] : ["Água sanitária", "Esponja"];
-    const texto = mensagem({ hora: "08:00", comodos, falta });
+    const rooms = [{ nome: "Banheiro", itens: ["Limpar o box", "Lavar o piso"] }, { nome: "Cozinha", itens: ["Limpar o forno"] }];
+    const missing = this.semEconomia ? [] : ["Água sanitária", "Esponja"];
+    const text = message({ hora: "08:00", comodos: rooms, falta: missing });
     const d = new Date();
-    const dia = (n) => ymdOf(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n));
+    const day = (n) => ymdOf(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n));
     return {
       tem: this.semEconomia !== true, diaDaTabela: 20, diasSemGuia: 2,
-      visita: { key: "calendar.casa|diarista", cal: "calendar.casa", titulo: o.palavra, quando: "amanhã às 08:00", hoje: false, comodos, falta, texto, link: linkDoZap(o.fone, texto) },
-      ...(this.guiaDe === null ? {} : { guia: { mes: "2026-11", vence: dia(this.guiaDe || 1), dias: this.guiaDe || 1 } }),
+      visita: { key: "calendar.casa|diarista", cal: "calendar.casa", titulo: o.palavra, quando: "amanhã às 08:00", hoje: false, comodos: rooms, falta: missing, texto: text, link: zapLink(o.fone, text) },
+      ...(this.guiaDe === null ? {} : { guia: { mes: "2026-11", vence: day(this.guiaDe || 1), dias: this.guiaDe || 1 } }),
     };
   }
 
-  async guiaPaga(mes, paga = true) {
+  async slipPaid(month, pays = true) {
     await wait(60);
-    this.guiaDe = paga ? null : 1;
+    this.guiaDe = pays ? null : 1;
     this._pushHome();
   }
 
-  async createEvent(id, event, { avisar, sair, etiqueta, aparelho, folha } = {}) {
+  async createEvent(id, event, { avisar: notify, sair: leave, etiqueta: tag, aparelho: device, folha: sheet } = {}) {
     await wait(80);
     this.model.create(id, event);
-    this._folha(id, this.model.calendars[id].events.at(-1).uid, folha || undefined);
-    if (etiqueta) this._etiqueta(event, etiqueta);
-    if (aparelho) this._aparelho(event, aparelho);
-    this._avisa(id, this.model.calendars[id].events.at(-1).uid, avisar);
-    this._avisa(id, this.model.calendars[id].events.at(-1).uid, sair, "", "sair");
+    this._sheet(id, this.model.calendars[id].events.at(-1).uid, sheet || undefined);
+    if (tag) this._tag(event, tag);
+    if (device) this._device(event, device);
+    this._notifies(id, this.model.calendars[id].events.at(-1).uid, notify);
+    this._notifies(id, this.model.calendars[id].events.at(-1).uid, leave, "", "sair");
     this._changed(id);
     return null;
   }
 
   /** 1.236.0: a Etiqueta de encostar, como o integrations/touch-tags.js; na demonstração, a etiqueta chega sozinha. */
-  _etiqueta(ev, tag) {
-    const chave = etiquetaDo(ev);
-    this.etiquetas = Object.fromEntries(Object.entries(this.etiquetas || {}).filter(([c, t]) => c !== chave && t !== tag));
-    if (tag) this.etiquetas[chave] = tag;
+  _tag(ev, tag) {
+    const key = tagOfThe(ev);
+    this.etiquetas = Object.fromEntries(Object.entries(this.etiquetas || {}).filter(([c, t]) => c !== key && t !== tag));
+    if (tag) this.etiquetas[key] = tag;
     for (const cb of this.homeSubs) cb(clone(this._homeIndex()));
   }
 
-  async lerEtiqueta() {
+  async readLabel() {
     await wait(1200);
     return { tag: `demo-${Object.keys(this.etiquetas || {}).length + 1}` };
   }
 
-  async pararEtiqueta() {}
+  async stopTag() {}
 
-  async guardarEtiqueta(cal, uid, tag) {
-    this._etiqueta(this.model.calendars[cal].events.find((e) => e.uid === uid), tag);
+  async storeTag(cal, uid, tag) {
+    this._tag(this.model.calendars[cal].events.find((e) => e.uid === uid), tag);
   }
 
   /** 1.246.0: o aparelho que marca a rotina, como o integrations/devices.js. */
-  _aparelho(ev, v) {
-    const { [etiquetaDo(ev)]: _, ...outros } = this.aparelhos || {};
-    this.aparelhos = v ? { ...outros, [etiquetaDo(ev)]: { ...v, ...(v.modo === "lembra" ? { dias: [] } : {}) } } : outros;
+  _device(ev, v) {
+    const { [tagOfThe(ev)]: _, ...otherItems } = this.aparelhos || {};
+    this.aparelhos = v ? { ...otherItems, [tagOfThe(ev)]: { ...v, ...(v.modo === "lembra" ? { dias: [] } : {}) } } : otherItems;
     for (const cb of this.homeSubs) cb(clone(this._homeIndex()));
   }
 
-  async aparelhosDaCasa(palavras = false) {
+  async homeDevices(words = false) {
     await wait(200);
-    return { aparelhos: palavras ? OTHER_DEVICES : DEVICES };
+    return { aparelhos: words ? OTHER_DEVICES : DEVICES };
   }
 
   async estadosDoAparelho() {
@@ -841,99 +841,99 @@ export class MockApi extends withFootball(withVoice(Object)) {
     return { estados: DEVICE_STATES };
   }
 
-  async guardarAparelho(cal, uid, v) {
+  async storeDevice(cal, uid, v) {
     await wait(80);
-    this._aparelho(this.model.calendars[cal].events.find((e) => e.uid === uid), v);
+    this._device(this.model.calendars[cal].events.find((e) => e.uid === uid), v);
   }
 
   /** 1.254.0 (ME-Q02): o Como se faz, com as folhas de um MemorIA de mentira. */
-  _folha(cal, uid, folha) {
-    if (folha === undefined) return;
-    const { [`${cal}|${uid}`]: _, ...outras } = this.folhasDe || {};
-    this.folhasDe = folha ? { ...outras, [`${cal}|${uid}`]: folha } : outras;
+  _sheet(cal, uid, sheet) {
+    if (sheet === undefined) return;
+    const { [`${cal}|${uid}`]: _, ...otherOnes } = this.folhasDe || {};
+    this.folhasDe = sheet ? { ...otherOnes, [`${cal}|${uid}`]: sheet } : otherOnes;
   }
 
-  async folhas(lista) {
+  async folhas(itemList) {
     await wait(120);
     const l = [["f1", "Limpar o filtro do ar", "Casa"], ["f2", "Regar as plantas da varanda", "Casa"], ["f3", "Ligar a máquina de lavar", "Lavanderia"], ["f4", "Dar banho na Mimi", "Bichos"], ["f5", "Dar o remédio da Mimi", "Bichos"], ["f6", "Arrumar o quarto", "Crianças"], ["f7", "Separar o lixo reciclável", "Casa"], ["f8", "Limpar a geladeira por dentro", "Cozinha"]];
-    return { tem: true, abre: "/app/a1b2c3d4_memoria/folha/", erro: "", ...(lista ? { folhas: l.map(([id, titulo, bloco]) => ({ id, titulo, bloco })) } : {}) };
+    return { tem: true, abre: "/app/a1b2c3d4_memoria/folha/", erro: "", ...(itemList ? { folhas: l.map(([id, title, block]) => ({ id, titulo: title, bloco: block })) } : {}) };
   }
 
-  async folhaGuarda(cal, uid, folha) {
+  async folhaGuarda(cal, uid, sheet) {
     await wait(80);
-    const { entity_id, uid: agora } = await this.eventoAtual(cal, uid);
-    this._folha(entity_id, agora, folha);
+    const { entity_id, uid: now } = await this.currentEvent(cal, uid);
+    this._sheet(entity_id, now, sheet);
     this._changed(entity_id);
   }
 
   /** 1.253.0 (CR-L02): os dias que faltam. */
-  async contagemPor(cal, uid, rid, figura, antes) {
+  async putCountdown(cal, uid, rid, figure, before) {
     await wait(80);
-    return { chave: this.contagem.poe({ ...antes, uid, ...(rid ? { recurrence_id: rid } : {}) }, { cal, fig: figura }) };
+    return { chave: this.contagem.put({ ...before, uid, ...(rid ? { recurrence_id: rid } : {}) }, { cal, fig: figure }) };
   }
 
-  async contagemTirar(chave) {
+  async removeCountdown(key) {
     await wait(80);
-    this.contagem.tira(chave);
+    this.contagem.tira(key);
   }
 
   /** 1.255.0 (CR-V02): os remédios da viagem. */
-  _malaDe({ fora, entity_id, uid, recurrence_id, antes }) {
-    return fora ? this.malas.fora() : this.malas.doEvento(entity_id, { ...antes, uid, ...(recurrence_id ? { recurrence_id } : {}) });
+  _packingOf({ fora: outside, entity_id, uid, recurrence_id: recurrenceId, antes: before }) {
+    return outside ? this.malas.fora() : this.malas.ofEvent(entity_id, { ...before, uid, ...(recurrenceId ? { recurrence_id: recurrenceId } : {}) });
   }
 
-  async malaVer(ref) {
+  async packingView(ref) {
     await wait(80);
-    return this.malas.ver(this._malaDe(ref));
+    return this.malas.ver(this._packingOf(ref));
   }
 
-  async malaGuarda({ quem, reserva, item, total, ...ref }) {
+  async packingStore({ quem: who, reserva: reserve, item, total, ...ref }) {
     await wait(80);
-    return { mala: this.malas.guarda(this._malaDe(ref), { quem, reserva, item, total }) };
+    return { mala: this.malas.guarda(this._packingOf(ref), { quem: who, reserva: reserve, item, total }) };
   }
 
   /** 1.249.0 (RE-S02): o Preparar e os preparativos. */
-  async preparosCriar({ entity_id, uid, recurrence_id, antes, ...o }) {
+  async prepsCreate({ entity_id, uid, recurrence_id: recurrenceId, antes: before, ...o }) {
     await wait(120);
-    const r = await this.preparos.criar({ ...antes, uid, recurrence_id }, { cal: entity_id, ...o });
+    const r = await this.preparos.criar({ ...before, uid, recurrence_id: recurrenceId }, { cal: entity_id, ...o });
     await this.preparos.sync();
     return r;
   }
 
-  async preparosApagar(chave, evento = false) {
+  async prepsDelete(key, event = false) {
     await wait(80);
-    return { sairam: await this.preparos.apagar(chave, { evento }) };
+    return { sairam: await this.preparos.apagar(key, { evento: event }) };
   }
 
-  async preparosVoltar(chave) {
+  async prepsBack(key) {
     await wait(80);
-    await this.preparos.voltar(chave);
+    await this.preparos.goBack(key);
     await this.preparos.sync();
   }
 
-  async preparosDeixar(chave) {
+  async prepsKeep(key) {
     await wait(80);
-    this.preparos.deixar(chave);
+    this.preparos.leaveBe(key);
   }
 
-  async preparosModelo(modelo, valor) {
+  async prepsModel(model, value) {
     await wait(80);
-    this.preparos.mudaModelo(modelo, valor);
+    this.preparos.changeModel(model, value);
   }
 
   /** 1.236.0: Levar para o médico; sem servidor, o PDF não baixa. */
-  async folhaMedica() {
+  async medicalSheet() {
     await wait(120);
-    const nomes = new Set();
+    const names = new Set();
     for (const c of Object.values(this.model.calendars)) for (const e of c.events) {
       const m = parseKind(e.description);
-      if (m && m.kind === "remedio" && m.who) nomes.add(m.who);
+      if (m && m.kind === "remedio" && m.who) names.add(m.who);
     }
-    for (const n of Object.keys(this._medidas())) nomes.add(n);
-    return { pessoas: [...nomes].sort().map((nome) => ({ nome, receitas: [], remedios: nome === "Aurora" ? [{ nome: "Cálcio", desde: new Date(Date.now() - 40 * 86400000).toISOString().slice(0, 10) }] : [] })), fora: [] };
+    for (const n of Object.keys(this._medidas())) names.add(n);
+    return { pessoas: [...names].sort().map((name) => ({ nome: name, receitas: [], remedios: name === "Aurora" ? [{ nome: "Cálcio", desde: new Date(Date.now() - 40 * 86400000).toISOString().slice(0, 10) }] : [] })), fora: [] };
   }
 
-  folhaPdfUrl() {
+  sheetPdfUrl() {
     return "#";
   }
 
@@ -942,83 +942,83 @@ export class MockApi extends withFootball(withVoice(Object)) {
     return (this.asMedidas ||= {});
   }
 
-  async medidas(quem) {
+  async medidas(who) {
     await wait(80);
-    return { medidas: [...(this._medidas()[quem] || [])] };
+    return { medidas: [...(this._medidas()[who] || [])] };
   }
 
-  async anotaMedida(quem, m) {
+  async noteMeasure(who, m) {
     await wait(80);
     const id = m.id || Math.random().toString(36).slice(2, 10);
-    const r = junta((this._medidas()[quem] || []).filter((x) => x.id !== id), { ...m, em: Date.parse(m.em) }, id);
-    this._medidas()[quem] = r.lista;
+    const r = merge((this._medidas()[who] || []).filter((x) => x.id !== id), { ...m, em: Date.parse(m.em) }, id);
+    this._medidas()[who] = r.lista;
     this._pushHome();
     return { medida: r.medida };
   }
 
-  async apagaMedida(quem, id) {
+  async deletesMeasure(who, id) {
     await wait(80);
-    const m = (this._medidas()[quem] || []).find((x) => x.id === id);
-    this._medidas()[quem] = (this._medidas()[quem] || []).filter((x) => x.id !== id);
-    if (!this._medidas()[quem].length) delete this._medidas()[quem];
+    const m = (this._medidas()[who] || []).find((x) => x.id === id);
+    this._medidas()[who] = (this._medidas()[who] || []).filter((x) => x.id !== id);
+    if (!this._medidas()[who].length) delete this._medidas()[who];
     this._pushHome();
     return { medida: m };
   }
 
   /** 1.235.0: o Avisar antes, como o services/calendar-notices.js; 1.238.0: e a Hora de sair (onde: "sair"). */
-  _avisa(cal, uid, min, rid = "", onde = "avisar") {
+  _notifies(cal, uid, min, rid = "", where = "avisar") {
     if (min === undefined) return;
-    this[onde] = { ...this[onde] };
+    this[where] = { ...this[where] };
     const k = `${cal}|${uid}${rid ? `|${rid}` : ""}`;
-    if (min == null && !rid) delete this[onde][k];
-    else this[onde][k] = min == null ? -1 : min;
+    if (min == null && !rid) delete this[where][k];
+    else this[where][k] = min == null ? -1 : min;
   }
 
   /** Como o servidor (data/swap-event.js): onde o calendário não deixa mudar, ou para ir a outro, o novo entra e só então o de antes sai. */
-  async updateEvent(de, deUid, event, { recurrenceId, range, para, outro, avisar, sair, folha } = {}) {
+  async updateEvent(src, fromUid, event, { recurrenceId, range, para: to, outro: other, avisar: notify, sair: leave, folha: sheet } = {}) {
     await wait(80);
-    const { entity_id: id, uid } = await this.eventoAtual(de, deUid);
-    const onde = para || id;
+    const { entity_id: id, uid } = await this.currentEvent(src, fromUid);
+    const where = to || id;
     const dele = { uid, recurrence_id: recurrenceId, recurrence_range: range };
-    if (onde === id && !outro && this.model.calendars[id].features & 4) {
+    if (where === id && !other && this.model.calendars[id].features & 4) {
       this.model.update(id, { ...dele, event });
-      this._avisa(id, uid, avisar, range ? "" : recurrenceId);
-      this._avisa(id, uid, sair, range ? "" : recurrenceId, "sair");
-      this._folha(id, uid, folha);
+      this._notifies(id, uid, notify, range ? "" : recurrenceId);
+      this._notifies(id, uid, leave, range ? "" : recurrenceId, "sair");
+      this._sheet(id, uid, sheet);
       this._changed(id);
       return { entity_id: id, uid };
     }
-    if (!(this.model.calendars[onde].features & 1 && this.model.calendars[id].features & 2)) throw Object.assign(new Error("Esse calendário não deixa mudar eventos"), { code: "not_supported" });
-    this.model.create(onde, event);
-    const novo = this.model.calendars[onde].events.at(-1).uid;
+    if (!(this.model.calendars[where].features & 1 && this.model.calendars[id].features & 2)) throw Object.assign(new Error("Esse calendário não deixa mudar eventos"), { code: "not_supported" });
+    this.model.create(where, event);
+    const newItem = this.model.calendars[where].events.at(-1).uid;
     this.model.remove(id, dele);
-    this._avisa(onde, novo, avisar === undefined ? (this.avisar || {})[`${id}|${uid}`] : avisar);
-    this._avisa(onde, novo, sair === undefined ? (this.sair || {})[`${id}|${uid}`] : sair, "", "sair");
-    this._folha(onde, novo, folha === undefined ? (this.folhasDe || {})[`${id}|${uid}`] : folha);
+    this._notifies(where, newItem, notify === undefined ? (this.avisar || {})[`${id}|${uid}`] : notify);
+    this._notifies(where, newItem, leave === undefined ? (this.sair || {})[`${id}|${uid}`] : leave, "", "sair");
+    this._sheet(where, newItem, sheet === undefined ? (this.folhasDe || {})[`${id}|${uid}`] : sheet);
     if (!recurrenceId) {
-      this.caminho.set(`${id}|${uid}`, { entity_id: onde, uid: novo });
-      if (this._anx().has(`${id}|${uid}`)) this._anx().set(`${onde}|${novo}`, this._anx().get(`${id}|${uid}`));
-      this._anx().delete(`${id}|${uid}`);
+      this.caminho.set(`${id}|${uid}`, { entity_id: where, uid: newItem });
+      if (this._att().has(`${id}|${uid}`)) this._att().set(`${where}|${newItem}`, this._att().get(`${id}|${uid}`));
+      this._att().delete(`${id}|${uid}`);
     }
-    for (const c of new Set([id, onde])) this._changed(c);
-    return { entity_id: onde, uid: novo };
+    for (const c of new Set([id, where])) this._changed(c);
+    return { entity_id: where, uid: newItem };
   }
 
-  async eventoAtual(id, uid, rid) {
+  async currentEvent(id, uid, rid) {
     this.caminho = this.caminho || new Map(); // de qual uid veio qual
     let e = { entity_id: id, uid };
     while (this.caminho.has(`${e.entity_id}|${e.uid}`)) e = this.caminho.get(`${e.entity_id}|${e.uid}`);
     return { ...e, recurrence_id: rid || null };
   }
 
-  async deleteEvent(de, deUid, { recurrenceId, range } = {}) {
+  async deleteEvent(src, fromUid, { recurrenceId, range } = {}) {
     await wait(80);
-    const { entity_id: id, uid } = await this.eventoAtual(de, deUid);
-    const apagado = this.fora.guarda(id, uid, recurrenceId, !!range);
+    const { entity_id: id, uid } = await this.currentEvent(src, fromUid);
+    const deleted = this.fora.guarda(id, uid, recurrenceId, !!range);
     this.model.remove(id, { uid, recurrence_id: recurrenceId, recurrence_range: range });
     this.preparos.apagou(id, uid, { recurrence_id: recurrenceId, recurrence_range: range });
     this._changed(id);
-    return { entity_id: id, uid, apagado };
+    return { entity_id: id, uid, apagado: deleted };
   }
 
   async apagados() {
@@ -1028,29 +1028,29 @@ export class MockApi extends withFootball(withVoice(Object)) {
 
   async trazDeVolta(ids, entityId) {
     await wait(300);
-    const r = this.fora.voltar(ids, entityId);
+    const r = this.fora.goBack(ids, entityId);
     for (const id of r.cals) this._changed(id);
     return r;
   }
 
   /** As que o app esconde (o buildIndex), como o data/old-copies.js. */
-  _copias() {
-    const chaves = this._homeIndex().copias || [];
-    const [de, ate] = [Date.now() - 200 * 86400000, Date.now() + 800 * 86400000];
-    return this.model.ids().flatMap((cal) => this.model.occurrences(cal, de, ate).map((raw) => ({ cal, raw }))).filter(({ cal, raw }) => chaves.includes(occurrenceKey(cal, raw)));
+  _oldCopies() {
+    const keys = this._homeIndex().copias || [];
+    const [src, until] = [Date.now() - 200 * 86400000, Date.now() + 800 * 86400000];
+    return this.model.ids().flatMap((cal) => this.model.occurrences(cal, src, until).map((raw) => ({ cal, raw }))).filter(({ cal, raw }) => keys.includes(occurrenceKey(cal, raw)));
   }
 
   async copias() {
     await wait(120);
-    return this._copias().map(({ cal, raw }) => ({ key: occurrenceKey(cal, raw), cal, summary: raw.summary, dia: raw.start.slice(0, 10) })).sort((a, b) => a.summary.localeCompare(b.summary, "pt-BR") || a.dia.localeCompare(b.dia));
+    return this._oldCopies().map(({ cal, raw }) => ({ key: occurrenceKey(cal, raw), cal, summary: raw.summary, dia: raw.start.slice(0, 10) })).sort((a, b) => a.summary.localeCompare(b.summary, "pt-BR") || a.dia.localeCompare(b.dia));
   }
 
   async tirarCopias(keys) {
     await wait(300);
-    const vao = this._copias().filter(({ cal, raw }) => keys.includes(occurrenceKey(cal, raw)));
-    for (const { cal, raw } of vao) this.model.remove(cal, { uid: raw.uid });
-    for (const id of new Set(vao.map((x) => x.cal))) this._changed(id);
-    return { sairam: vao.length, faltam: 0, erro: "" };
+    const gap = this._oldCopies().filter(({ cal, raw }) => keys.includes(occurrenceKey(cal, raw)));
+    for (const { cal, raw } of gap) this.model.remove(cal, { uid: raw.uid });
+    for (const id of new Set(gap.map((x) => x.cal))) this._changed(id);
+    return { sairam: gap.length, faltam: 0, erro: "" };
   }
 
   _push() {
@@ -1089,61 +1089,61 @@ export class MockApi extends withFootball(withVoice(Object)) {
     return null;
   }
 
-  async extract({ text, images, tipo }) {
+  async extract({ text, images, tipo: kind }) {
     await wait(1100);
     // A caderneta de vacinas, com o dia de ontem
-    if (tipo === "caderneta") {
+    if (kind === "caderneta") {
       const data = ymdOf(new Date(Date.now() - 86400000));
       return { provider: "Google AI Task", item: { doses: [{ id: "gripe", data }, { id: "dt", data }], outras: [{ nome: "Herpes-zóster", data }] } };
     }
-    if (tipo) return { provider: "Google AI Task", item: this.model.aiItem({ tipo, text }) };
+    if (kind) return { provider: "Google AI Task", item: this.model.aiItem({ tipo: kind, text }) };
     return { provider: "Google AI Task", events: this.model.aiEvents({ photos: !!(images && images.length), text }) };
   }
 
   // Os Anexos, na memória (a prévia e os testes da tela); this.notebook: o CorrerIA conectado
-  _anx() {
+  _att() {
     if (!this.anexosMem) this.anexosMem = new Map();
     return this.anexosMem;
   }
 
-  async anexos(chave) {
-    const lista = [...(this._anx().get(chave) || [])].reverse();
-    return { anexos: lista, notebook: !!this.notebook, receitas: this.prefs.app.notebook_receitas === true };
+  async anexos(key) {
+    const itemList = [...(this._att().get(key) || [])].reverse();
+    return { anexos: itemList, notebook: !!this.notebook, receitas: this.prefs.app.notebook_receitas === true };
   }
 
   async anexar(q, file) {
-    const chave = q.chave || `${q.cal}|novo-${String(q.titulo || "").toLowerCase()}`;
-    const l = this._anx().get(chave) || [];
+    const key = q.chave || `${q.cal}|novo-${String(q.titulo || "").toLowerCase()}`;
+    const l = this._att().get(key) || [];
     if (l.length >= 6) throw new Error("Até 6 anexos por item: apague um antes.");
     const mime = file.type || "application/pdf";
     if (!["application/pdf", "image/jpeg", "image/png", "image/webp"].includes(mime)) throw new Error("Só PDF, JPG, PNG ou WebP.");
     this._anxSeq = (this._anxSeq || 0) + 1;
-    const anexo = { hash: "0123456789abcdef", id: String(this._anxSeq).padStart(12, "0"), nome: file.name || "arquivo.pdf", mime, tamanho: file.size || 1, em: new Date(Date.now() + this._anxSeq).toISOString(), ...(q.tipo ? { tipo: q.tipo } : {}), ...(q.rotulo ? { rotulo: q.rotulo } : {}), ...(q.dia ? { dia: q.dia } : {}) };
-    this._anx().set(chave, [...l, anexo]);
-    return { anexo, chave };
+    const attachment = { hash: "0123456789abcdef", id: String(this._anxSeq).padStart(12, "0"), nome: file.name || "arquivo.pdf", mime, tamanho: file.size || 1, em: new Date(Date.now() + this._anxSeq).toISOString(), ...(q.tipo ? { tipo: q.tipo } : {}), ...(q.rotulo ? { rotulo: q.rotulo } : {}), ...(q.dia ? { dia: q.dia } : {}) };
+    this._att().set(key, [...l, attachment]);
+    return { anexo: attachment, chave: key };
   }
 
-  anexoUrl(a) {
+  attachmentUrl(a) {
     return `data:${a.mime};base64,`;
   }
 
   async apagarAnexo(a) {
-    for (const [k, l] of this._anx()) this._anx().set(k, l.filter((x) => x.id !== a.id));
+    for (const [k, l] of this._att()) this._att().set(k, l.filter((x) => x.id !== a.id));
     return { ok: true };
   }
 
   async lerAnexo(a) {
     await wait(600);
-    const tipo = (this.tipoDosAnexos && this.tipoDosAnexos(a)) || a.tipo || (a.rotulo === "receita" || a.rotulo === "bula" ? "remedio" : ["nota", "laudo", "garantia", "manual"].includes(a.rotulo) ? "manutencao" : "conta");
-    const item = this.model.aiItem({ tipo, text: "" });
-    const dia = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
-    if (tipo === "manutencao") item.warranty_until = dia(365);
-    if (tipo === "remedio") item.valid_until = dia(60);
-    return { item, tipo, provider: "Google AI Task" };
+    const kind = (this.tipoDosAnexos && this.tipoDosAnexos(a)) || a.tipo || (a.rotulo === "receita" || a.rotulo === "bula" ? "remedio" : ["nota", "laudo", "garantia", "manual"].includes(a.rotulo) ? "manutencao" : "conta");
+    const item = this.model.aiItem({ tipo: kind, text: "" });
+    const day = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+    if (kind === "manutencao") item.warranty_until = day(365);
+    if (kind === "remedio") item.valid_until = day(60);
+    return { item, tipo: kind, provider: "Google AI Task" };
   }
 
   async anexoNotebook(a) {
-    for (const l of this._anx().values()) for (const x of l) if (x.id === a.id) x.notebook = { estado: "na_fila" };
+    for (const l of this._att().values()) for (const x of l) if (x.id === a.id) x.notebook = { estado: "na_fila" };
     return { slug: `${a.hash}-${a.id}`, notebook: { estado: "na_fila" } };
   }
 }

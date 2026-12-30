@@ -1,34 +1,34 @@
 """O Todos e o Os que faltam na largura toda do cartão, o Usei e o Descartar redondos (só o ícone) e os grupos do Caixa como cartões do app."""
 import unittest
 
-from tests.screen_base import Tela, base, BANCOS, sync_playwright
-from tests.test_screen_benefits import TelaBen, VIP, CREDITO, SEGURO
-from tests.test_screen_charts import LANCS
+from tests.screen_base import Screen, base, BANKS, sync_playwright
+from tests.test_screen_benefits import BenScreen, VIP, CREDIT, INSURANCE
+from tests.test_screen_charts import ENTRY_LIST
 from tests.test_screen_invest import INVS
 
 # a caixa de conteúdo de um cartão (sem a borda e o respiro): [esquerda, direita]
-CONTEUDO = """(sel) => { const c = document.querySelector(sel), s = getComputedStyle(c), r = c.getBoundingClientRect();
+CONTENT = """(sel) => { const c = document.querySelector(sel), s = getComputedStyle(c), r = c.getBoundingClientRect();
   const e = r.left + parseFloat(s.borderLeftWidth) + parseFloat(s.paddingLeft); return [e, e + c.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)]; }"""
-CAIXA = """(sel) => [...document.querySelectorAll(sel)].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom, r.width, r.height]; })"""
-ESTILO = """(sel) => { const s = getComputedStyle(document.querySelector(sel));
+CASH = """(sel) => [...document.querySelectorAll(sel)].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom, r.width, r.height]; })"""
+STYLE = """(sel) => { const s = getComputedStyle(document.querySelector(sel));
   return [s.backgroundColor, s.borderTopWidth, s.borderTopStyle, s.borderTopColor, s.borderLeftWidth, s.borderRadius]; }"""
 
 
-def largura(t, w):
+def width(t, w):
     t.pg.set_viewport_size({"width": w, "height": 900})
     t.pg.wait_for_timeout(200)
 
 
 @unittest.skipUnless(sync_playwright, "precisa do playwright")
-class TestTodosNaLarguraToda(TelaBen):
+class TestAllFullWidth(BenScreen):
     def test_os_dois_botoes_de_uma_borda_a_outra(self):
-        self.abrir_ben([VIP, CREDITO, SEGURO])
+        self.open_asset([VIP, CREDIT, INSURANCE])
         self.addCleanup(lambda: self.pg.set_viewport_size({"width": 390, "height": 844}))
         for w in (390, 1280):
-            largura(self, w)
+            width(self, w)
             for c in ("#ben-cartoes", "#beneficios", "#metas"):
-                e, d = self.pg.evaluate(CONTEUDO, c)
-                b = self.pg.evaluate(CAIXA, f"{c} .ben-lote > .btns-2 .btn")
+                e, d = self.pg.evaluate(CONTENT, c)
+                b = self.pg.evaluate(CASH, f"{c} .ben-lote > .btns-2 .btn")
                 self.assertEqual(len(b), 2, (w, c))
                 self.assertAlmostEqual(b[0][0], e, delta=1, msg=f"{w} {c}: o Todos na borda esquerda do conteúdo")
                 self.assertAlmostEqual(b[1][1], d, delta=1, msg=f"{w} {c}: o Os que faltam na borda direita")
@@ -41,20 +41,20 @@ class TestTodosNaLarguraToda(TelaBen):
 
 
 @unittest.skipUnless(sync_playwright, "precisa do playwright")
-class TestBotoesRedondos(TelaBen):
-    def redondo(self, sel, nome, tam=40):
+class TestRoundButtons(BenScreen):
+    def round_one(self, sel, name, size=40):
         r = self.js(f"""(() => {{ const b = document.querySelector('{sel}'), s = getComputedStyle(b), x = b.getBoundingClientRect(), i = b.querySelector('svg').getBoundingClientRect();
           return [Math.round(x.width), Math.round(x.height), s.borderRadius, s.borderTopStyle, b.innerText.trim(), b.getAttribute('aria-label'), b.getAttribute('title'),
             getComputedStyle(b.querySelector('.bt-t')).display, Math.round(i.width)]; }})()""")
-        self.assertEqual(r, [tam, tam, "999px", "solid", "", nome, nome, "none", 18], sel)
+        self.assertEqual(r, [size, size, "999px", "solid", "", name, name, "none", 18], sel)
 
     def test_usei_e_descartar_so_com_o_icone(self):
-        self.abrir_ben([VIP, CREDITO])
+        self.open_asset([VIP, CREDIT])
         # o texto de cima diz o que a tela mostra: o ✓, não o nome que saiu do botão
-        self.assertIn("Toque no ✓ para descontar.", self.texto("#beneficios"))
-        self.assertIn("Toque no ✓ para descontar.", self.texto("#ben-cartoes"))
-        self.redondo('#beneficios [data-a="ben-usar"][data-id="bn-cred"]', "Usei")
-        self.redondo('[data-a="ben-usar"][data-id="bn-vip"]', "Usei 1")
+        self.assertIn("Toque no ✓ para descontar.", self.text("#beneficios"))
+        self.assertIn("Toque no ✓ para descontar.", self.text("#ben-cartoes"))
+        self.round_one('#beneficios [data-a="ben-usar"][data-id="bn-cred"]', "Usei")
+        self.round_one('[data-a="ben-usar"][data-id="bn-vip"]', "Usei 1")
         self.assertEqual(self.js("document.querySelector('[data-a=\"ben-usar\"][data-id=\"bn-cred\"] svg path').getAttribute('d')").startswith("M20 6"), True, "o check")
         # à direita da linha, como antes
         for b in ("bn-cred", "bn-vip"):
@@ -63,9 +63,10 @@ class TestBotoesRedondos(TelaBen):
             self.assertAlmostEqual(r[0], r[1], delta=1, msg=b)
         # o Descartar do Para conferir
         self.addCleanup(lambda: self.js("(T.S.loteBen = null, true)"))
-        self.js("(T.S.loteBen = { achados: { 'conta:k-beto': { beneficios: [{ nome: 'Sala VIP' }] } } }, T.render(), true)")
-        self.pg.wait_for_selector('#ben-cartoes .achado-row [data-a="achado-tirar"]')
-        self.redondo('#ben-cartoes .achado-row [data-a="achado-tirar"]', "Descartar")
+        # a leitura do servidor pode chegar depois e pôr a lista vazia: põe até a linha aparecer
+        self.pg.wait_for_function("""() => { const T = window.GERENCIA_TESTE; T.S.loteBen = { achados: { 'conta:k-beto': { beneficios: [{ nome: 'Sala VIP' }] } } }; T.render();
+          return !!document.querySelector('#ben-cartoes .achado-row [data-a="achado-tirar"]'); }""")
+        self.round_one('#ben-cartoes .achado-row [data-a="achado-tirar"]', "Descartar")
         self.assertFalse(self.js("document.querySelector('#ben-cartoes [data-a=\"achado-tirar\"] svg path').getAttribute('d')").startswith("M20 6"), "o X, não o check")
         r = self.js("""(() => { const b = document.querySelector('#ben-cartoes [data-a="achado-tirar"]'), l = b.closest('.ben-row');
           return [b.getBoundingClientRect().right, l.getBoundingClientRect().right]; })()""")
@@ -75,46 +76,46 @@ class TestBotoesRedondos(TelaBen):
         self.addCleanup(lambda: self.pg.set_viewport_size({"width": 390, "height": 844}))
         self.pg.wait_for_timeout(200)
         self.js("(T.S.loteBen = { achados: { 'conta:k-beto': { beneficios: [{ nome: 'Sala VIP' }] } } }, T.render(), true)")
-        self.redondo('#ben-cartoes [data-a="achado-tirar"]', "Descartar", 36)
-        self.redondo('[data-a="ben-usar"][data-id="bn-cred"]', "Usei", 36)
+        self.round_one('#ben-cartoes [data-a="achado-tirar"]', "Descartar", 36)
+        self.round_one('[data-a="ben-usar"][data-id="bn-cred"]', "Usei", 36)
         self.assertFalse(self.pg.evaluate("document.documentElement.scrollWidth > innerWidth"))
         # o Resgatei das Milhas continua com o nome
-        self.assertEqual(self.conta(".ben-usar:not(.redondo)"), 0)
+        self.assertEqual(self.account(".ben-usar:not(.redondo)"), 0)
 
 
 @unittest.skipUnless(sync_playwright, "precisa do playwright")
-class TestGruposDoCaixa(Tela):
+class TestCashGroups(Screen):
     def test_cada_grupo_e_um_cartao(self):
-        self.abrir(base(bancos=BANCOS, lancamentos=LANCS), ui={"tab": "caixa", "descAberto": None})
+        self.open_(base(bancos=BANKS, lancamentos=ENTRY_LIST), ui={"tab": "caixa", "descAberto": None})
         self.addCleanup(lambda: self.pg.set_viewport_size({"width": 390, "height": 844}))
         for w in (390, 1280):
-            largura(self, w)
-            self.assertEqual(self.conta("#app .cx-grupo"), 2, w)
-            card = self.pg.evaluate(ESTILO, "#app .card.alto-lista")
-            self.assertEqual(card[1:4], ["1px", "solid", self.pg.evaluate(ESTILO, "#app .card.alto-lista")[3]])
+            width(self, w)
+            self.assertEqual(self.account("#app .cx-grupo"), 2, w)
+            card = self.pg.evaluate(STYLE, "#app .card.alto-lista")
+            self.assertEqual(card[1:4], ["1px", "solid", self.pg.evaluate(STYLE, "#app .card.alto-lista")[3]])
             for g in ("#app .cx-grupo:first-of-type", "#app .cx-grupo:nth-of-type(2)"):
-                self.assertEqual(self.pg.evaluate(ESTILO, g), card, f"{w}: o fundo, a borda e os cantos de um cartão")
-            a, b = self.pg.evaluate(CAIXA, "#app .cx-grupo")
+                self.assertEqual(self.pg.evaluate(STYLE, g), card, f"{w}: o fundo, a borda e os cantos de um cartão")
+            a, b = self.pg.evaluate(CASH, "#app .cx-grupo")
             self.assertAlmostEqual(b[2] - a[3], 18, delta=1, msg=f"{w}: 18 px entre os grupos")
-            c = self.pg.evaluate(CAIXA, "#app .card.alto-lista")[0]
+            c = self.pg.evaluate(CASH, "#app .card.alto-lista")[0]
             self.assertAlmostEqual(a[0], c[0], delta=1, msg="na mesma largura dos outros cartões")
             self.assertAlmostEqual(a[1], c[1], delta=1)
             # dentro, as linhas sem o quadrinho de cada uma, com o respiro do cartão
             self.assertEqual(self.js("[...document.querySelectorAll('#app .cx-grupo .lanc')].map(l => getComputedStyle(l).borderLeftWidth + ' ' + getComputedStyle(l).borderTopLeftRadius).filter((v, i, x) => x.indexOf(v) === i)"), ["0px 0px"], w)
-            h, l = self.pg.evaluate(CAIXA, "#app .cx-grupo:first-of-type > .cx-grupo-h")[0], self.pg.evaluate(CAIXA, "#app .cx-grupo:first-of-type .lanc")[0]
+            h, l = self.pg.evaluate(CASH, "#app .cx-grupo:first-of-type > .cx-grupo-h")[0], self.pg.evaluate(CASH, "#app .cx-grupo:first-of-type .lanc")[0]
             self.assertGreater(h[0], a[0] + 10, "o título por dentro do cartão")
             self.assertGreater(l[0], a[0] + 10, "as linhas por dentro do cartão")
             self.assertLess(l[1], a[1] - 10)
-            self.assertLess(b[3] - self.pg.evaluate(CAIXA, "#app .cx-grupo:nth-of-type(2) .lanc")[-1][3], 20, "o respiro embaixo")
+            self.assertLess(b[3] - self.pg.evaluate(CASH, "#app .cx-grupo:nth-of-type(2) .lanc")[-1][3], 20, "o respiro embaixo")
         # fechado, só o título, com o mesmo respiro em cima e embaixo
-        self.clicar("#app .cx-grupo:first-of-type > .cx-grupo-h")
-        g, h = self.pg.evaluate(CAIXA, "#app .cx-grupo:first-of-type")[0], self.pg.evaluate(CAIXA, "#app .cx-grupo:first-of-type > .cx-grupo-h")[0]
+        self.click("#app .cx-grupo:first-of-type > .cx-grupo-h")
+        g, h = self.pg.evaluate(CASH, "#app .cx-grupo:first-of-type")[0], self.pg.evaluate(CASH, "#app .cx-grupo:first-of-type > .cx-grupo-h")[0]
         self.assertAlmostEqual(h[2] - g[2], g[3] - h[3], delta=1)
-        self.clicar("#app .cx-grupo:first-of-type > .cx-grupo-h")
+        self.click("#app .cx-grupo:first-of-type > .cx-grupo-h")
 
     def test_os_grupos_da_carteira_ficam_dentro_do_cartao_dela(self):
-        self.abrir(base(bancos=BANCOS, investimentos=INVS), ui={"tab": "investimentos"})
-        self.assertEqual(self.pg.evaluate(ESTILO, "#inv-carteira .inv-grupo")[1], "0px", "sem cartão dentro do cartão")
+        self.open_(base(bancos=BANKS, investimentos=INVS), ui={"tab": "investimentos"})
+        self.assertEqual(self.pg.evaluate(STYLE, "#inv-carteira .inv-grupo")[1], "0px", "sem cartão dentro do cartão")
 
 
 if __name__ == "__main__":

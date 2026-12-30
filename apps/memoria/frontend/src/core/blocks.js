@@ -1,9 +1,9 @@
 // Os blocos, as folhas, as categorias e as pessoas: o que está guardado, quem vê e o que chega do servidor. Mixed into <memoria-app>.
-import { TUDO_TROCADO } from "./save.js";
+import { ALL_SWAPPED } from "./save.js";
 import { colorOfDay } from "../shared/look.js";
 import { PALETTE, colorById, colorVars, byCreated } from "../helpers/util.js";
-import { administra } from "../api/api.js";
-import { corDaPessoa } from "../../../rootfs/app/shared/people-colors.js";
+import { manages } from "../api/api.js";
+import { colorOfPerson } from "../../../rootfs/app/shared/people-colors.js";
 import { buildSchedule, opensFor } from "../../../rootfs/app/services/schedule.js";
 
 export const BlocksCore = (Base) => class extends Base {
@@ -15,7 +15,7 @@ export const BlocksCore = (Base) => class extends Base {
     }
     for (const list of pages.values()) list.sort(byCreated);
     // the Agora of the person using this screen: their blocks and everyone's, never the archived ones
-    const person = this._agoraPerson();
+    const person = this._nowPerson();
     this._cache = { data: this._data, person, pages, schedule: buildSchedule(this._data, { person }) };
   }
 
@@ -31,14 +31,14 @@ export const BlocksCore = (Base) => class extends Base {
 
   /** Whether a block opens in this person's Agora (theirs or everyone's, not archived; every one without Controle por pessoa). */
   _mine(b) {
-    return opensFor(b, this._agoraPerson());
+    return opensFor(b, this._nowPerson());
   }
 
   /**
    * Whose Agora this is: the person using the screen ("" sees every block: a login that is not a person, Controle por
    * pessoa off, or, 1.30.1, Tela cheia, the screen of the house, like a TV, with everyone's).
    */
-  _agoraPerson() {
+  _nowPerson() {
     return this._ownersOn() && !(this._full && this._wide) ? this._me() : "";
   }
 
@@ -76,19 +76,19 @@ export const BlocksCore = (Base) => class extends Base {
    * A cor do cômodo, a do InventarIA, como as variáveis de uma categoria (--c, --ci, --cs); sem ela (um InventarIA antigo), "" (o botão neutro, com
    * a porta).
    */
-  _comodoCor(id) {
+  _roomColor(id) {
     const c = this._invRooms().find((x) => x.id === id);
-    const cor = c && colorById(c.cor);
-    return cor ? colorVars(cor, this._dark) : "";
+    const color = c && colorById(c.cor);
+    return color ? colorVars(color, this._dark) : "";
   }
 
   /**
    * A cor de uma pessoa, a da CronologIA (Mais › Família de lá), pelo nome inteiro sem acento ou pelo primeiro nome de uma pessoa só; sem a
    * CronologIA ou sem a pessoa lá, "" (o botão neutro).
    */
-  _pessoaCor(nome) {
-    const cor = colorById(corDaPessoa(this._pessoas || [], nome));
-    return cor ? colorVars(cor, this._dark) : "";
+  _personColor(name) {
+    const color = colorById(colorOfPerson(this._pessoas || [], name));
+    return color ? colorVars(color, this._dark) : "";
   }
 
   /** The items read (the equipment), with the room for the picker and the groups, by the room and then the name. */
@@ -127,7 +127,7 @@ export const BlocksCore = (Base) => class extends Base {
   }
 
   /** «de Ana»; «só eu vejo» num bloco com essa chave, também com o Controle por pessoa desligado. */
-  _deQuem(b) {
+  _whose(b) {
     if (b && b.so) return "só eu vejo";
     return this._owner(b) ? `de ${this._owner(b)}` : "";
   }
@@ -155,7 +155,7 @@ export const BlocksCore = (Base) => class extends Base {
   }
 
   _schedule() {
-    if (this._data && (this._cache.data !== this._data || this._cache.person !== this._agoraPerson())) this._reindex();
+    if (this._data && (this._cache.data !== this._data || this._cache.person !== this._nowPerson())) this._reindex();
     return this._cache.schedule;
   }
 
@@ -202,26 +202,26 @@ export const BlocksCore = (Base) => class extends Base {
     if (ev.kind === "page") {
       const p = ev.page;
       if (this._dropped.has(p.id)) return;
-      if (ev.quem && ev.quem === (this._user.person || this._user.name)) this._escreveu(p.id);
+      if (ev.quem && ev.quem === (this._user.person || this._user.name)) this._wrote(p.id);
       const mine = this._page(p.id);
       if (this._isDirty(p.id) && mine) {
         // Typing here: keep our text and take the rest (the times, the block), as the reconnection does. The same text there: that is the base now.
         // Another device changed the text: our next save joins the two (merge.js; the same line on both sides is a conflict, both versions kept).
-        if (p.text === mine.text) this._confirma(p);
+        if (p.text === mine.text) this._confirms(p);
         this._putPage({ ...p, text: mine.text });
         return;
       }
-      this._confirma(p);
-      this._poeFolha(p);
+      this._confirms(p);
+      this._putSheet(p);
     } else if (ev.kind === "page_deleted") {
-      this._folhaSaiu(ev.id);
+      this._sheetLeft(ev.id);
     } else if (ev.kind === "marks") {
       const marks = { ...(this._data.marks || {}) };
       if (ev.marks) marks[ev.id] = ev.marks;
       else delete marks[ev.id];
       this._data = { ...this._data, marks };
     } else if (ev.kind === "wifi") {
-      this._poeWifi(ev.id, ev.wifi);
+      this._putWifi(ev.id, ev.wifi);
     } else if (ev.kind === "block") {
       this._putBlock(ev.block);
       // archived or someone else's now: Agora goes to what is on for this person (and an empty Agora takes one back)
@@ -232,9 +232,9 @@ export const BlocksCore = (Base) => class extends Base {
         this._setPad(this._nowPad());
       }
     } else if (ev.kind === "block_deleted") {
-      this._tiraBloco(ev.id);
+      this._removeBlock(ev.id);
     } else if (ev.kind === "block_restored") {
-      this._voltaBloco(ev);
+      this._restoreBlock(ev);
     } else if (ev.kind === "category") {
       const categories = this._cats().slice();
       const i = categories.findIndex((c) => c.id === ev.category.id);
@@ -254,24 +254,24 @@ export const BlocksCore = (Base) => class extends Base {
     } else if (ev.kind === "notebook") {
       this._notebook = ev.notebook || null;
     } else if (ev.kind === "gravacoes") {
-      this._gravar = ev;
+      this._recording = ev;
     } else if (ev.kind === "compras") {
       this._compras = ev.on === true;
     } else if (ev.kind === "settings") {
       // The CorrerIA option too (its Claude and Gemini come and go in the AI selects)
       const aiChanged = ["ai_entity", "ai_photos", "correria"].some((k) => (ev.app && ev.app[k]) !== this._app(k, undefined));
       const wasOn = this._aiOn();
-      const falaMudou = (ev.app && ev.app.correria) !== this._app("correria", undefined); // The Gemini in the Falar too
+      const speechChanged = (ev.app && ev.app.correria) !== this._app("correria", undefined); // The Gemini in the Falar too
       this._data = { ...this._data, periods: ev.periods, app: ev.app };
       if (aiChanged) this._refreshAi();
-      if ((falaMudou || !wasOn) && this._aiOn()) this._loadVoice();
+      if ((speechChanged || !wasOn) && this._aiOn()) this._loadVoice();
     }
     this._tick();
   }
 
   /** Import, restore or erase on any screen: take the new data as it is. */
   _applyReset(data) {
-    const escritas = this._trocaTudo(data);
+    const writings = this._swapAll(data);
     this._pad = null;
     this._peek = null;
     this._choice = null;
@@ -279,13 +279,13 @@ export const BlocksCore = (Base) => class extends Base {
     const v = this._view();
     if (v.name === "block" && !this._block(v.id)) this._go("/blocos", true);
     else this._enterView();
-    for (const p of escritas) this._viraNova(p, TUDO_TROCADO);
+    for (const p of writings) this._becomesNew(p, ALL_SWAPPED);
     this._tick();
   }
 
   /** Só quem administra o Home Assistant importa, restaura e apaga tudo (o servidor confere: shared/admin-only.js). */
-  _administra() {
-    return administra();
+  _manages() {
+    return manages();
   }
 
   /** The AI as the screens see it: with Usar IA off, none. */
@@ -325,17 +325,17 @@ export const BlocksCore = (Base) => class extends Base {
     const app = { ...this._data.app, ...(changes.app || {}) };
     const periods = { ...this._data.periods, ...(changes.periods || {}) };
     this._data = { ...this._data, app, periods };
-    let salvou = true; // false: quem chamou não diz que salvou
+    let hasSaved = true; // false: quem chamou não diz que salvou
     try {
       const res = await this.api.saveSettings(changes);
       this._data = { ...this._data, ...res };
     } catch (err) {
-      salvou = false;
+      hasSaved = false;
       this._data = { ...this._data, ...prev };
       this._showToast(`Não consegui salvar: ${err.message}`);
     }
     this._tick();
-    return salvou;
+    return hasSaved;
   }
 
   async _toggleInv(key, on) {

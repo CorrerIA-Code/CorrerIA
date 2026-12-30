@@ -20,8 +20,8 @@ def check(c, label):
     else: failed.append(label)
 fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, TZ="America/Sao_Paulo"), stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-with open(f"{SP}/rvfd_app.log", "w") as saida:
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rvfd_app.log", "w") as exit_:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 
 HEADS = """(el) => [...el.renderRoot.querySelectorAll('.panel > .mais-head')].map((h) => ({
@@ -48,14 +48,14 @@ async def main():
             await go("/config")
             heads = await a.evaluate(HEADS)
             check(len(heads) >= 3 and all(h["role"] == "button" and h["exp"] == "true" and h["dobra"] and h["arrow"] == "20px" for h in heads), f"{scheme}: every section of Integrações with the arrow, open ({[h['t'] for h in heads]})")
-            falar = a.locator("#falar")
-            body = falar.locator(":scope > :not(.mais-head)").first
+            speak = a.locator("#falar")
+            body = speak.locator(":scope > :not(.mais-head)").first
             check(await body.is_visible(), f"{scheme}: Falar open at first")
-            h0 = (await falar.bounding_box())["height"]
-            await falar.locator(":scope > .mais-head").click(); await pg.wait_for_timeout(300)
-            h1 = (await falar.bounding_box())["height"]
-            check(not await body.is_visible() and await falar.locator(":scope > .mais-head").get_attribute("aria-expanded") == "false" and h1 < h0 - 20, f"{scheme}: a tap on the heading closes Falar ({h0} → {h1})")
-            pad = await falar.evaluate("(c) => { const h = c.querySelector(':scope > .mais-head').getBoundingClientRect(), r = c.getBoundingClientRect(), t = h.top + h.height / 2; return [Math.round(t - r.top), Math.round(r.bottom - t)] }")
+            h0 = (await speak.bounding_box())["height"]
+            await speak.locator(":scope > .mais-head").click(); await pg.wait_for_timeout(300)
+            h1 = (await speak.bounding_box())["height"]
+            check(not await body.is_visible() and await speak.locator(":scope > .mais-head").get_attribute("aria-expanded") == "false" and h1 < h0 - 20, f"{scheme}: a tap on the heading closes Falar ({h0} → {h1})")
+            pad = await speak.evaluate("(c) => { const h = c.querySelector(':scope > .mais-head').getBoundingClientRect(), r = c.getBoundingClientRect(), t = h.top + h.height / 2; return [Math.round(t - r.top), Math.round(r.bottom - t)] }")
             check(abs(pad[0] - pad[1]) <= 3, f"{scheme}: closed, the heading in the middle of the card {pad}")
             if scheme == "dark": await pg.screenshot(path=f"{SP}/shots/rvfd-fechada-{scheme}.png")
             # ---- kept on the device: open the app again
@@ -91,30 +91,30 @@ async def main():
             btns = await a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.sheet-actions .btn')].map((b) => [b.textContent.trim(), !!b.querySelector('svg')])")
             check(btns and all(x[1] for x in btns), f"{scheme}: the buttons of the window with their icons ({btns})")
             # ---- The fields of choices fold with a tap on the title; closed, only what is chosen; kept
-            prazo = a.locator(".sheet .field:has(> .flabel:text-is('Prazo'))")
-            lab = prazo.locator(":scope > .flabel")
+            due_date = a.locator(".sheet .field:has(> .flabel:text-is('Prazo'))")
+            lab = due_date.locator(":scope > .flabel")
             check(await lab.get_attribute("role") == "button" and await lab.get_attribute("aria-expanded") == "true", f"{scheme}: Prazo folds, open at first")
-            await prazo.locator(".pick", has_text="Amanhã").click(); await pg.wait_for_timeout(200)
+            await due_date.locator(".pick", has_text="Amanhã").click(); await pg.wait_for_timeout(200)
             await lab.click(); await pg.wait_for_timeout(250)
-            shown = [t.strip() for t in await prazo.locator(".pick:visible").all_inner_texts()]
+            shown = [t.strip() for t in await due_date.locator(".pick:visible").all_inner_texts()]
             check(await lab.get_attribute("aria-expanded") == "false" and shown == [], f"{scheme}: 2.67.1: Prazo closed: all of it, even the date chosen ({shown})")
-            trazer = a.locator(".sheet .field.imp-field")
-            if await trazer.count():
-                await trazer.locator(":scope > .flabel").click(); await pg.wait_for_timeout(250)
-                check(not await trazer.locator(".imp-acts").is_visible() and await a.locator(".sheet .photos-field .photo-acts").is_visible(), f"{scheme}: Fotos e mensagens closed; the Anexos have their own title")
+            bring = a.locator(".sheet .field.imp-field")
+            if await bring.count():
+                await bring.locator(":scope > .flabel").click(); await pg.wait_for_timeout(250)
+                check(not await bring.locator(".imp-acts").is_visible() and await a.locator(".sheet .photos-field .photo-acts").is_visible(), f"{scheme}: Fotos e mensagens closed; the Anexos have their own title")
             kept = await pg.evaluate("() => JSON.parse(localStorage.getItem('resolvia-campos') || '[]')")
             check("Prazo" in kept, f"{scheme}: kept on the device ({kept})")
             # O Amanhã é uma mudança: o X pergunta «Salvar as mudanças?», e o Descartar fecha
             await a.locator(".sheet .icon-btn[aria-label=Fechar]").click()
             await a.locator(".sair-descartar").click(); await pg.wait_for_timeout(400)
             await a.locator("nav .tab.fab").click(); await pg.wait_for_timeout(600)
-            check(await prazo.locator(":scope > .flabel").get_attribute("aria-expanded") == "false", f"{scheme}: opened again, Prazo still closed")
-            await prazo.locator(":scope > .flabel").click(); await pg.wait_for_timeout(200)
-            if await trazer.count():
-                await trazer.locator(":scope > .flabel").click(); await pg.wait_for_timeout(200)
-            check(await prazo.locator(".pick:visible").count() >= 4 and await pg.evaluate("() => localStorage.getItem('resolvia-campos')") == "[]", f"{scheme}: open again: every date")
-            if await prazo.locator(".pick.on", has_text="Amanhã").count():
-                await prazo.locator(".pick", has_text="Amanhã").click(); await pg.wait_for_timeout(150)
+            check(await due_date.locator(":scope > .flabel").get_attribute("aria-expanded") == "false", f"{scheme}: opened again, Prazo still closed")
+            await due_date.locator(":scope > .flabel").click(); await pg.wait_for_timeout(200)
+            if await bring.count():
+                await bring.locator(":scope > .flabel").click(); await pg.wait_for_timeout(200)
+            check(await due_date.locator(".pick:visible").count() >= 4 and await pg.evaluate("() => localStorage.getItem('resolvia-campos')") == "[]", f"{scheme}: open again: every date")
+            if await due_date.locator(".pick.on", has_text="Amanhã").count():
+                await due_date.locator(".pick", has_text="Amanhã").click(); await pg.wait_for_timeout(150)
             await a.locator(".sheet .icon-btn[aria-label=Fechar]").click(); await pg.wait_for_timeout(400)
 
             # ---- Buscar › Incluir folds, kept on the device; the lists of the results open again on each visit

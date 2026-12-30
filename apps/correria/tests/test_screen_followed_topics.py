@@ -1,10 +1,11 @@
 """CorrerIA na tela: os assuntos acompanhados: o cartão das Configurações, a janela com os sites de preferência, a lista com o que saiu de novo, o Gostei, o Buscar agora, o
 Pausar, o que uma IA conectada pediu e o Apagar com o Desfazer. A IA e as páginas são de mentira; CORRERIA_PRINTS=<pasta> guarda as fotos."""
 import json
+import time
 import unittest
 import unittest.mock as mock
 
-from tests.test_screen_last_backup import TELAS
+from tests.test_screen_last_backup import SCREEN_LIST
 from tests.test_screen_states import S
 from tests.test_screen_tracking import ScreenBase
 from ai import web_research as R
@@ -15,11 +16,11 @@ ZERO, CITY, LAMBDA = "https://www.moddb.com/mods/entropy-zero-3", "https://www.n
 MODS = "mods novos de Half-Life 2"
 
 
-class DaTela(ScreenBase):
+class FromScreen(ScreenBase):
     def setUp(self):
         super().setUp()
         self.finds, self.wrong = [("Entropy: Zero 3", ZERO), ("City 17: Os Últimos Dias", CITY)], None
-        self.addCleanup(S._tirar_dado, S.TOPICS_FILE)
+        self.addCleanup(S._remove_datum, S.TOPICS_FILE)
         for target, name, value in ((S.TOPICS, "research", self.research), (R, "write", lambda prompt: json.dumps({"endereco": "nexusmods.com" if "«nexus»" in prompt else ""})), (F, "MANUAL_GAP", 0)):
             p = mock.patch.object(target, name, value)
             p.start()
@@ -32,7 +33,7 @@ class DaTela(ScreenBase):
         return {"text": json.dumps({"novidades": [{"nome": n, "porque": "Campanha nova, com fases abertas.", "link": link, "quando": ""} for n, link in mine]}), "pages": [link for _, link in mine], "cited": []}
 
     def on(self):
-        S._tirar_dado(S.TOPICS_FILE)
+        S._remove_datum(S.TOPICS_FILE)
         S.TOPICS.turn_on(True)
 
     def add(self, subject=MODS, **more):
@@ -40,20 +41,20 @@ class DaTela(ScreenBase):
         S.TOPICS.round()
         return topic["id"]
 
-    def list(self, larg=390, alt=844, tema="dark"):
-        self.abrir(largura=larg, altura=alt)
-        self.pg.emulate_media(color_scheme=tema)
+    def list(self, wid=390, alt=844, theme_name="dark"):
+        self.open_(width=wid, height=alt)
+        self.pg.emulate_media(color_scheme=theme_name)
         self.touch("tp-open")
         self.pg.wait_for_function("() => CORRERIA_TESTE.S.topics && CORRERIA_TESTE.S.tela === 'assuntos'")
 
 
-class TheCard(DaTela):
+class TheCard(FromScreen):
     def test_from_off_to_on(self):
-        for larg, alt, tema in TELAS:
-            with self.subTest(largura=larg):
-                S._tirar_dado(S.TOPICS_FILE)
-                self.abrir(largura=larg, altura=alt)
-                self.pg.emulate_media(color_scheme=tema)
+        for wid, alt, theme_name in SCREEN_LIST:
+            with self.subTest(largura=wid):
+                S._remove_datum(S.TOPICS_FILE)
+                self.open_(width=wid, height=alt)
+                self.pg.emulate_media(color_scheme=theme_name)
                 self.pg.evaluate("CORRERIA_TESTE.S.tela = 'mais'; CORRERIA_TESTE.render()")
                 self.assertEqual(self.pg.locator('[data-a="tp-open"]').count(), 0, "desligado, some do Mais")
                 self.pg.evaluate("() => { const C = CORRERIA_TESTE; C.S.tela = 'opcoes'; C.S.aba = 'apps'; C.render(); }")
@@ -62,8 +63,8 @@ class TheCard(DaTela):
                 self.pg.click('[data-a="tp-on"]')
                 self.toast("Acompanhar assuntos ligado")
                 self.says("#follow-topics", "Avisar o que saiu de novo", "A lista fica em Mais › Assuntos acompanhados.")
-                self.cabe()
-                self.shot("#follow-topics", f"topics-card-{larg}")
+                self.fits()
+                self.shot("#follow-topics", f"topics-card-{wid}")
                 self.pg.evaluate("CORRERIA_TESTE.S.tela = 'mais'; CORRERIA_TESTE.render()")
                 self.pg.click('.mais-menu [data-a="tp-open"]')
                 self.says("#app", "Nenhum assunto acompanhado. Toque em Acompanhar assunto e escreva o primeiro.")
@@ -77,17 +78,17 @@ class TheCard(DaTela):
             self.says("#tp-notice", "Nenhuma IA daqui pesquisa na internet.", "Mais › Configurações › Integrações")
 
 
-class TheWindow(DaTela):
+class TheWindow(FromScreen):
     def test_add_one_and_another(self):
-        for larg, alt, tema in TELAS:
-            with self.subTest(largura=larg):
+        for wid, alt, theme_name in SCREEN_LIST:
+            with self.subTest(largura=wid):
                 self.on()
-                self.list(larg, alt, tema)
+                self.list(wid, alt, theme_name)
                 self.pg.click('[data-a="tp-new"]')
                 self.pg.wait_for_selector("#tp-subject")
                 self.heights("#tp-subject", "#tp-site", '[data-a="tp-site-add"]', '[data-a="tp-every"]', '[data-a="tp-weekday"]', "#tp-hour", '[data-a="tp-save"]', '[data-a="tp-save-more"]')
-                self.cabe()
-                self.foto(f"topic-window-{larg}")
+                self.fits()
+                self.photo(f"topic-window-{wid}")
                 self.pg.click('[data-a="tp-save"]')
                 self.toast("Escreva o assunto.")
                 self.assertEqual(self.pg.get_attribute("#tp-subject", "aria-invalid"), "true")
@@ -140,7 +141,7 @@ class TheWindow(DaTela):
         self.assertEqual(S.TOPICS.items()[0]["interessa"], "só os que já dá para baixar")
 
 
-class TheList(DaTela):
+class TheList(FromScreen):
     def test_every_group(self):
         self.on()
         self.add(sites=[{"nome": "nexus", "endereco": "nexusmods.com"}])
@@ -152,17 +153,17 @@ class TheList(DaTela):
         S.TOPICS.pause(self.add("bandas de garagem"), True)
         S.TOPICS.add({"assunto": "promoções de passagem"}, asked_by="Claude")
         self.finds, self.wrong = [*before, ("Projeto Lambda", LAMBDA)], None
-        for larg, alt, tema in TELAS:
-            with self.subTest(largura=larg):
-                self.list(larg, alt, tema)
+        for wid, alt, theme_name in SCREEN_LIST:
+            with self.subTest(largura=wid):
+                self.list(wid, alt, theme_name)
                 self.says("#tp-novas", "2 novidades desde", "City 17: Os Últimos Dias", "Campanha nova, com fases abertas.", "nexusmods.com", "Gostei", "Não me interessa")
                 self.assertEqual(self.pg.get_attribute("#tp-novas .tp-news > a", "href"), CITY, "o site de preferência vem primeiro")
                 self.says("#tp-nada", "Nada de novo desde")
                 self.says("#tp-erro", "A IA está fora do ar.")
                 self.says("#tp-pausado", "Pausados (1)")
                 self.says("#tp-espera", "Pedido pelo Claude. Confira antes de acompanhar.", "Acompanhar")
-                self.cabe()
-                self.foto(f"topics-{larg}")
+                self.fits()
+                self.photo(f"topics-{wid}")
 
     def test_what_each_button_does(self):
         self.on()
@@ -173,6 +174,9 @@ class TheList(DaTela):
         self.pg.click('[data-taste="gostei"]')
         self.pg.wait_for_selector('.tp-news:first-child [data-taste="gostei"][aria-pressed="false"]')
         self.finds.append(("Projeto Lambda", LAMBDA))
+        later = mock.patch.object(S.TOPICS, "now", lambda: time.time() + 120)  # numa máquina rápida, as duas buscas teriam o mesmo segundo
+        later.start()
+        self.addCleanup(later.stop)
         self.pg.click('[data-a="tp-search"]')
         self.says("#tp-novas", "1 novidade desde", "Projeto Lambda", "Das outras buscas (2)")
         self.pg.click('[data-a="tp-pause"]')

@@ -44,7 +44,7 @@ def options(a, pg):
     pg.wait_for_timeout(400)
 
 
-def in_agora(a):
+def in_now(a):
     return a.evaluate("(el) => [...new Set(el._schedule().map((e) => el._block(e.block).name))]")
 
 
@@ -102,7 +102,7 @@ with sync_playwright() as p:
         a.locator("#organizar input[aria-label='Controle por pessoa']").uncheck()
         pg.wait_for_timeout(400)
         check(texts(a.locator("#organizar .row .hint"))[1] == "Cada bloco tem dono, e cada pessoa vê os seus no Agora.", f"{tag}: Controle por pessoa: what it does")
-        check("Treino" in in_agora(a), f"{tag}: Beto's Treino in Ana's Agora ({in_agora(a)})")
+        check("Treino" in in_now(a), f"{tag}: Beto's Treino in Ana's Agora ({in_now(a)})")
         tab(a, pg, "Blocos")
         check(a.locator(".who-filter").count() == 0, f"{tag}: Blocos without De quem")
         # The sticker has the name and whose (no count of sheets): without the Controle por pessoa, no whose
@@ -128,7 +128,7 @@ with sync_playwright() as p:
         a.locator("#organizar input[aria-label='Usar categorias']").check()
         a.locator("#organizar input[aria-label='Controle por pessoa']").check()
         pg.wait_for_timeout(500)
-        check("Treino" not in in_agora(a), f"{tag}: Treino out of Ana's Agora again")
+        check("Treino" not in in_now(a), f"{tag}: Treino out of Ana's Agora again")
         tab(a, pg, "Blocos")
         check(a.locator(".who-filter").count() == 1 and a.locator(".cat-filter").count() == 1, f"{tag}: De quem and the categories back")
         check(texts(a.locator(".who-filter .pick")) == ["Ana", "Beto", "Todos"], f"{tag}: Todos ({texts(a.locator('.who-filter .pick'))})")

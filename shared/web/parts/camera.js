@@ -1,49 +1,49 @@
 /* A câmera dentro do app: ligar, fotografar e desligar. */
 import { buildElement, html } from "./lit.js";
-/* global $, daCasa, ic, pintarCamera -- de cada app */
+/* global $, ofHome, ic, renderCamera -- de cada app */
 /* A câmera aqui dentro, como no ResolvIA. O CAM é o estado dela ({ status: 'abrindo', 'ao-vivo' ou 'erro', erro, stream, temLuz }), ou
-   null, fechada; o pintarCamera de cada app desenha */
+   null, fechada; o renderCamera de cada app desenha */
 export let CAM = null;
 export function setCAM(v) { return (CAM = v); }
 export const camOk = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 // semFoto: o que a pessoa faz sem ela, depois de «ou» e depois de «Você pode»
-export async function ligarCamera(semFoto = ['escolha uma foto.', 'escolher uma foto.']) {
-  const falhou = erro => { Object.assign(CAM, { status: 'erro', erro }); pintarCamera(); };
-  pintarCamera();
-  if (!camOk()) return falhou(window.isSecureContext === false ? 'A câmera não abre aqui. Escolha uma foto.' : 'Este navegador não deixa usar a câmera aqui. Dá para tirar a foto pelo celular e escolher.');
+export async function startCamera(noPhoto = ['escolha uma foto.', 'escolher uma foto.']) {
+  const failed = error => { Object.assign(CAM, { status: 'erro', erro: error }); renderCamera(); };
+  renderCamera();
+  if (!camOk()) return failed(window.isSecureContext === false ? 'A câmera não abre aqui. Escolha uma foto.' : 'Este navegador não deixa usar a câmera aqui. Dá para tirar a foto pelo celular e escolher.');
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1440 } } });
     if (!CAM) { stream.getTracks().forEach(t => t.stop()); return; }  // fechou enquanto abria
-    const tr = stream.getVideoTracks()[0], pode = tr && tr.getCapabilities ? tr.getCapabilities() : {};
-    Object.assign(CAM, { stream, status: 'ao-vivo', temLuz: !!pode.torch });
-    pintarCamera();
+    const tr = stream.getVideoTracks()[0], can = tr && tr.getCapabilities ? tr.getCapabilities() : {};
+    Object.assign(CAM, { stream, status: 'ao-vivo', temLuz: !!can.torch });
+    renderCamera();
     const v = $('#camera video');
     if (v) { v.srcObject = stream; v.play().catch(() => {}); }
   } catch (e) {
     if (!CAM) return;
-    const negado = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
-    falhou(negado ? `Sem permissão para usar a câmera. ${daCasa().camera}, ou ${semFoto[0]}` : `Não consegui abrir a câmera. Você pode ${semFoto[1]}`);
+    const denied = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
+    failed(denied ? `Sem permissão para usar a câmera. ${ofHome().camera}, ou ${noPhoto[0]}` : `Não consegui abrir a câmera. Você pode ${noPhoto[1]}`);
   }
 }
 // a caixa da câmera na página (o vídeo e, por cima, o cam-ui), ou null com ela fechada
-export function caixaCamera(titulo) {
+export function cameraBox(title) {
   let el = $('#camera');
   if (!CAM) { if (el) el.remove(); return null; }
   if (!el) {
     el = buildElement(html`<div id="camera" class="cam" role="dialog"><video playsinline muted autoplay></video><div class="cam-ui"></div></div>`);
     document.body.appendChild(el);
   }
-  el.setAttribute('aria-label', titulo);
+  el.setAttribute('aria-label', title);
   return $('.cam-ui', el);
 }
-export const camTopo = (titulo, direita = html`<span class="cam-btn vazio"></span>`) => html`<div class="cam-top"><button class="cam-btn" data-a="cam-fechar" aria-label="Fechar">${ic('x')}</button><span class="cam-titulo">${titulo}</span>${direita}</div>`;
-export function desligarCamera() {
+export const camTop = (title, right = html`<span class="cam-btn vazio"></span>`) => html`<div class="cam-top"><button class="cam-btn" data-a="cam-fechar" aria-label="Fechar">${ic('x')}</button><span class="cam-titulo">${title}</span>${right}</div>`;
+export function disableCamera() {
   if (CAM.stream) CAM.stream.getTracks().forEach(t => t.stop());
   CAM = null;
-  pintarCamera();
+  renderCamera();
 }
 // a foto do que está no vídeo, em JPEG (data:), com o lado maior de 1600; null se ainda não há imagem
-export function fotografar() {
+export function takePhoto() {
   const v = $('#camera video');
   if (!CAM || !v || !v.videoWidth) return null;
   const k = Math.min(1, 1600 / Math.max(v.videoWidth, v.videoHeight)), cv = document.createElement('canvas');

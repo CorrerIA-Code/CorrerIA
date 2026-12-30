@@ -20,7 +20,7 @@ import support as helpers  # noqa: E402
 AppServer, FakeHA, FakeSite = helpers.AppServer, helpers.FakeHA, helpers.FakeSite  # os testes pegam daqui
 
 # sem o run.sh, as capturas ficam na pasta temporária de fora (a dos testes sai no fim: helpers.RAIZ_TEMP)
-TMP = os.environ.get("E2E_TMP") or os.path.join(helpers.TEMP_DE_FORA, "inventaria-e2e")
+TMP = os.environ.get("E2E_TMP") or os.path.join(helpers.OUTSIDE_TEMP, "inventaria-e2e")
 SHOTS = os.path.join(TMP, "shots")
 os.makedirs(SHOTS, exist_ok=True)
 COV = os.environ.get("E2E_COV")  # pasta: grava a cobertura do app.js (tools/cobertura.py)
@@ -37,7 +37,7 @@ OLD_ACCENTS = {"amarelo": "ouro", "kraft": "coral", "cinza": "grafite"}  # as co
 
 
 def short_date(day, today):
-    """A data como a linha do item escreve: sem o ano, neste ano e a até 90 dias de hoje (o semAno do item-row.js)."""
+    """A data como a linha do item escreve: sem o ano, neste ano e a até 90 dias de hoje (o no_year do item-row.js)."""
     return day.strftime("%d/%m" if day.year == today.year or -90 < (day - today).days <= 90 else "%d/%m/%Y")
 
 
@@ -47,7 +47,7 @@ SIZES = {  # nome: (largura, altura, celular?)
 }
 
 
-# No celular, o tecladoCalmo só deixa o app pôr o foco num campo depois do toque nele (nada abre o teclado sozinho); o fill dos testes punha o foco
+# No celular, o calm_keyboard só deixa o app pôr o foco num campo depois do toque nele (nada abre o teclado sozinho); o fill dos testes punha o foco
 # sem tocar, e o texto se perdia. Antes do fill, o toque no campo, como a pessoa faz.
 from playwright.async_api import Locator as _Locator, Page as _Page  # noqa: E402
 import contextlib
@@ -55,21 +55,21 @@ import contextlib
 _loc_fill, _pg_fill = _Locator.fill, _Page.fill
 
 
-async def _loc_fill_toque(self, valor, **kw):
+async def _loc_fill_tap(self, value, **kw):
     try:
         await self.dispatch_event("pointerdown", {"pointerType": "touch"}, timeout=kw.get("timeout"))
     except Exception:
         pass  # o campo que não está na tela: o fill de sempre diz por quê
-    return await _loc_fill(self, valor, **kw)
+    return await _loc_fill(self, value, **kw)
 
 
-async def _pg_fill_toque(self, seletor, valor, **kw):
+async def _pg_fill_tap(self, selector, value, **kw):
     with contextlib.suppress(Exception):
-        await self.dispatch_event(seletor, "pointerdown", {"pointerType": "touch"}, timeout=kw.get("timeout"))
-    return await _pg_fill(self, seletor, valor, **kw)
+        await self.dispatch_event(selector, "pointerdown", {"pointerType": "touch"}, timeout=kw.get("timeout"))
+    return await _pg_fill(self, selector, value, **kw)
 
 
-_Locator.fill, _Page.fill = _loc_fill_toque, _pg_fill_toque
+_Locator.fill, _Page.fill = _loc_fill_tap, _pg_fill_tap
 
 
 class Run:
@@ -142,13 +142,13 @@ class Run:
             b.close = b_close
         return b
 
-    async def page(self, b, size="cel", scheme="dark", accent="ouro", ua=None, perms=None, init=None, user="Davi", motion="reduce", user_id=None, sem_csp=False, alto=True):
+    async def page(self, b, size="cel", scheme="dark", accent="ouro", ua=None, perms=None, init=None, user="Davi", motion="reduce", user_id=None, without_csp=False, top_edge=True):
         # alto: o Filtros, o Agrupar por e o Ordenar por das listas já abertos, como num aparelho em que a pessoa os abriu (no celular eles começam
-        # fechados); alto=False é o aparelho novo sem_csp: a página sem a CSP do app (o bypass_csp do Playwright), só nos testes do por_dentro: o
+        # fechados); alto=False é o aparelho novo without_csp: a página sem a CSP do app (o bypass_csp do Playwright), só nos testes do on_the_inside: o
         # window.INV_T lê o escopo do app.js com o eval, que o script-src da 1.168.13 recusa. Os outros visuais abrem com a CSP valendo.
         w, h, mobile = SIZES[size]
         ctx = await b.new_context(viewport={"width": w, "height": h}, device_scale_factor=2 if mobile else 1, is_mobile=mobile, has_touch=mobile,
-                                  color_scheme=scheme, reduced_motion=motion, user_agent=ua, permissions=perms or [], bypass_csp=sem_csp,
+                                  color_scheme=scheme, reduced_motion=motion, user_agent=ua, permissions=perms or [], bypass_csp=without_csp,
                                   extra_http_headers={**({"X-Remote-User-Display-Name": user} if user else {}), **({"X-Remote-User-Id": user_id} if user_id else {})})
         ctx.set_default_timeout(8000)  # um clique ou uma leitura que não acha o que procura desiste em 8 s, não nos 30 s do Playwright
         if accent:  # uma cor fixa, sem a Cor do dia; None: fica a do dia ou a que a pessoa escolher na tela
@@ -158,8 +158,8 @@ class Run:
             if self.app:
                 self.app.ok("PUT", "api/settings", {"accent": accent, "accent_daily": False})
             await ctx.add_init_script(f"try{{localStorage.setItem('inv:accent', JSON.stringify('{accent}'));localStorage.setItem('inv:accentDaily', 'false')}}catch(e){{}}")
-        if alto:
-            await ctx.add_init_script(ALTO_ABERTO)
+        if top_edge:
+            await ctx.add_init_script(OPEN_TOP)
         if init:
             await ctx.add_init_script(init)
         pg = await ctx.new_page()
@@ -213,48 +213,48 @@ class Run:
         await pg.wait_for_selector(wait, timeout=15000)  # abrir o app: a tela e os dados do servidor; no GitHub, com três scripts de cada vez, pode passar dos 8 s
         await pg.wait_for_timeout(250)
 
-    async def adicionar(self, pg, go="item"):
-        await adicionar(pg, go)
+    async def add(self, pg, go="item"):
+        await add(pg, go)
 
-    async def por_dentro(self, pg, hash_="#/", wait="body"):
+    async def on_the_inside(self, pg, hash_="#/", wait="body"):
         """Abre o app com o window.INV_T: qualquer função ou variável de dentro do app.js pelo nome (INV_T.D, INV_T.openEditor(...), INV_T.PREVIEW_X
         =...), como o GERENCIA_TESTE do GerencIA, sem mexer no app.js: o depurador do Chromium para na linha do boot, e o Proxy é criado ali
-        dentro (o eval enxerga o escopo do app). Só nos testes, numa página do page(... sem_csp=True)."""
+        dentro (o eval enxerga o escopo do app). Só nos testes, numa página do page(... without_csp=True)."""
         with open(os.path.join(TESTS, "..", "app", "web", "app.js"), encoding="utf-8") as f:
-            linha = next(i for i, l in enumerate(f) if l.strip() == "if (!PREVIEW || window.INV_BACKEND) boot();")
+            row = next(i for i, l in enumerate(f) if l.strip() == "if (!PREVIEW || window.INV_BACKEND) boot();")
         cdp = await pg.context.new_cdp_session(pg)
-        parou = asyncio.Event()
-        quadro = {}
+        has_stopped = asyncio.Event()
+        board = {}
 
-        def pausa(ev):
-            quadro["id"] = ev["callFrames"][0]["callFrameId"]
-            parou.set()
-        cdp.on("Debugger.paused", pausa)
+        def pause(ev):
+            board["id"] = ev["callFrames"][0]["callFrameId"]
+            has_stopped.set()
+        cdp.on("Debugger.paused", pause)
         await cdp.send("Debugger.enable")
-        bp = await cdp.send("Debugger.setBreakpointByUrl", {"urlRegex": r"/app\.js(\?.*)?$", "lineNumber": linha})
+        bp = await cdp.send("Debugger.setBreakpointByUrl", {"urlRegex": r"/app\.js(\?.*)?$", "lineNumber": row})
         if pg.url.startswith(self.base):
             await pg.goto("about:blank")
-        ida = asyncio.ensure_future(pg.goto(self.base + hash_))
-        await asyncio.wait_for(parou.wait(), 15)
-        res = await cdp.send("Debugger.evaluateOnCallFrame", {"callFrameId": quadro["id"], "expression": INV_T})
+        going = asyncio.ensure_future(pg.goto(self.base + hash_))
+        await asyncio.wait_for(has_stopped.wait(), 15)
+        res = await cdp.send("Debugger.evaluateOnCallFrame", {"callFrameId": board["id"], "expression": INV_T})
         if res.get("exceptionDetails"):
             raise RuntimeError(f"INV_T: {res['exceptionDetails']}")
         await cdp.send("Debugger.removeBreakpoint", {"breakpointId": bp["breakpointId"]})
         await cdp.send("Debugger.resume")
-        await ida
+        await going
         await cdp.send("Debugger.disable")
         await cdp.detach()
         await pg.wait_for_selector(wait, timeout=15000)
         await pg.wait_for_timeout(250)
 
-    async def arrastar(self, pg, alca, ate, acima=True):
+    async def drag(self, pg, handle, until, above=True):
         """Segura a alça (o .grip) e solta na borda de cima (ou de
         baixo) da linha `ate`, pelo mouse (o ponteiro, como o dedo)."""
-        a, b = await pg.locator(alca).bounding_box(), await pg.locator(ate).bounding_box()
+        a, b = await pg.locator(handle).bounding_box(), await pg.locator(until).bounding_box()
         x, y = a["x"] + a["width"] / 2, a["y"] + a["height"] / 2
         await pg.mouse.move(x, y)
         await pg.mouse.down()
-        await pg.mouse.move(x, b["y"] + 2 if acima else b["y"] + b["height"] - 2, steps=8)
+        await pg.mouse.move(x, b["y"] + 2 if above else b["y"] + b["height"] - 2, steps=8)
         await pg.mouse.up()
         await pg.wait_for_timeout(150)
 
@@ -276,7 +276,7 @@ class Run:
         sys.exit(1 if self.failed else 0)
 
 
-async def adicionar(pg, go="item"):
+async def add(pg, go="item"):
     """O Adicionar item do alto no computador e o + da barra no celular abrem o menu Adicionar (que traz Adicionar item e Catalogar itens com IA);
     quando só há uma opção, abre o formulário direto."""
     top = pg.locator('.top-actions [data-act="add-menu"]')
@@ -331,28 +331,28 @@ INV_T = """window.INV_T = new Proxy({}, {
     try { return eval(k); } catch (e) { return undefined; } },
   set: (_, k, v) => { if (/^[A-Za-z_$][\\w$]*$/.test(k)) eval(k + ' = v'); return true; },
 }), window.toMarkup = (template) => { // o que uma função da tela devolve (a marcação do Lit), em texto, sem os comentários dele
-  const box = document.createElement('div'); INV_T.desenhar(template, box); return box.innerHTML.replace(/<!--[^>]*-->/g, ''); }, window.fromMarkup = (text) => INV_T.html(Object.assign([text], { raw: [text] })), true"""
-ALTO_ABERTO = """try { for (const k of ['cons-filtros', 'busca-filtros', 'cons-agrupar', 'busca-agrupar', 'busca-ordem', 'comodo-agrupar', 'bens-agrupar', 'vendas-agrupar'])
+  const box = document.createElement('div'); INV_T.draw(template, box); return box.innerHTML.replace(/<!--[^>]*-->/g, ''); }, window.fromMarkup = (text) => INV_T.html(Object.assign([text], { raw: [text] })), true"""
+OPEN_TOP = """try { for (const k of ['cons-filtros', 'busca-filtros', 'cons-agrupar', 'busca-agrupar', 'busca-ordem', 'comodo-agrupar', 'bens-agrupar', 'vendas-agrupar'])
   if (localStorage.getItem(`inv:${k}-fechado`) === null) localStorage.setItem(`inv:${k}-fechado`, 'false'); } catch (e) {}"""
 # nada mais largo que a tela: no celular, o Chrome encolhe a página inteira quando algo passa da largura (innerWidth cresce)
 OVERFLOW = "innerWidth <= screen.width + 1 && document.documentElement.scrollWidth <= innerWidth + 1"
 # o contraste do texto de cada seletor com o fundo dele (o primeiro com cor, subindo; um fundo que deixa ver o de trás conta por cima
 # dele), como o WCAG manda
-CONTRASTE = """(sels) => { const cor = (s) => { const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); c.fillStyle = s; c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data]; };
+CONTRAST = """(sels) => { const cor = (s) => { const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); c.fillStyle = s; c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data]; };
   const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
   const fundo = (e) => { const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), pilha = []; for (let p = e; p; p = p.parentElement) pilha.unshift(getComputedStyle(p).backgroundColor);
     c.fillStyle = '#fff'; c.fillRect(0, 0, 1, 1); for (const f of pilha) { c.fillStyle = f; c.fillRect(0, 0, 1, 1); } return [...c.getImageData(0, 0, 1, 1).data]; };
   return sels.map((s) => { const e = [...document.querySelectorAll(s)].find((x) => x.getClientRects().length); if (!e) return null;
     const [a, b] = [lum(cor(getComputedStyle(e).color)), lum(fundo(e))].sort((x, y) => y - x); return Math.round((a + 0.05) / (b + 0.05) * 10) / 10; }); }"""
 # O texto no meio da etiqueta: [o texto, quanto a letra (da linha de baixo ao alto de um H) fica fora do meio da caixa]
-MEIO = """(sel) => { const c = document.createElement('canvas').getContext('2d'); return [...document.querySelectorAll(sel)].filter((e) => e.getClientRects().length && e.textContent.trim()).map((e) => {
+MIDDLE = """(sel) => { const c = document.createElement('canvas').getContext('2d'); return [...document.querySelectorAll(sel)].filter((e) => e.getClientRects().length && e.textContent.trim()).map((e) => {
   const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.textContent.trim() ? 1 : 2 }), n = w.nextNode(), s = getComputedStyle(n.parentElement), g = document.createRange(); g.selectNodeContents(n);
   c.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; const m = c.measureText('H'), b = e.getBoundingClientRect(), x = g.getBoundingClientRect();
   const base = x.top + (x.height - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent;
   return [n.textContent.trim(), Math.round((base - m.actualBoundingBoxAscent / 2 - (b.top + b.height / 2)) * 10) / 10]; }); }"""
 TEXTS = "(sel) => [...document.querySelectorAll(sel)].map(e => e.textContent.trim().replace(/\\s+/g, ' '))"
 
-# a API trocada por dentro (depois do por_dentro): window.F(método, caminho, resposta) responde no lugar do servidor; o
+# a API trocada por dentro (depois do on_the_inside): window.F(método, caminho, resposta) responde no lugar do servidor; o
 # resto vai ao servidor de teste. {__erro: 'texto'} é um erro do servidor; uma função responde na hora (pode esperar)
 INV_FAKE = """() => {
   const T = window.INV_T, orig = T.API.req;
@@ -375,7 +375,7 @@ INV_FAKE = """() => {
   window.topo = () => [...document.querySelectorAll('dialog[open]')].pop();
   window.clica = async (sel, ms = 60) => { const d = window.topo(); const b = d && d.querySelector(sel); if (b) b.click(); await window.dorme(ms); return !!b; };
   window.slot = (s) => (document.querySelector('#view [data-slot="' + s + '"]') || {}).textContent || '';
-  window.todas = () => { T.PESQ_TODAS = true; T.renderView(false); };
+  window.todas = () => { T.RESEARCH_ALL = true; T.renderView(false); };
   window.ultimo = () => { const t = [...document.querySelectorAll('#toasts .toast')].pop(); return t ? t.querySelector('.tmsg').textContent : ''; };
   window.ate = async (f, ms = 8000) => { for (const t0 = Date.now(); !f() && Date.now() - t0 < ms;) await window.dorme(40); return !!f(); };
 window.acao = async (ms = 150) => { const t = [...document.querySelectorAll('#toasts .toast')].pop(); const b = t && t.querySelector('button'); if (b) b.click(); await window.dorme(ms); return !!b; };

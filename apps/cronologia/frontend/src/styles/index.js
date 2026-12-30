@@ -4,19 +4,19 @@ import { usageStyles } from "../shared/usage-panel.js";
 import { equipPickerStyles } from "../shared/equip-picker.js";
 import { lookStyles } from "../shared/look.js";
 import { calendarStyles } from "../shared/calendar.js";
-import { estilosMarca } from "../shared/date-in-name.js";
-import { memoriaIaStyles } from "../shared/ai-memory.js";
-import { buscaStyles } from "../shared/search.js";
-import { guardaStyles } from "../shared/unsaved-changes.js";
-import { dadosAvisoStyles } from "../shared/data-notice.js";
-import { acessoStyles } from "../shared/access.js";
-import { comecoStyles } from "../shared/first-steps.js";
+import { brandStyles } from "../shared/date-in-name.js";
+import { aiMemoryStyles } from "../shared/ai-memory.js";
+import { searchStyles } from "../shared/search.js";
+import { storeStyles } from "../shared/unsaved-changes.js";
+import { noticeDataStyles } from "../shared/data-notice.js";
+import { accessStyles } from "../shared/access.js";
+import { beginningStyles } from "../shared/first-steps.js";
 import { chatStyles } from "../shared/chat.js";
 import { memoriaStyles } from "../screens/now/memoria-card.js";
-import { agoraResumoStyles } from "../screens/now/now-summary.js";
-import { anexosStyles } from "../screens/routines/attachments-ui.js";
+import { nowSummaryStyles } from "../screens/now/now-summary.js";
+import { attachmentsStyles } from "../screens/routines/attachments-ui.js";
 import { medInfoStyles } from "../screens/routines/medicine-info-ui.js";
-import { comoSeFazStyles } from "../shared/how-to.js";
+import { howToStyles } from "../shared/how-to.js";
 import { aboutStyles } from "../shared/about.js";
 import { tonesStyles } from "../shared/styles/tones.js";
 import { baseStyles } from "../shared/styles/base.js";
@@ -84,22 +84,22 @@ export const appStyles = [
   unsafeCSS(usageStyles),
   unsafeCSS(lookStyles),
   unsafeCSS(calendarStyles),
-  unsafeCSS(estilosMarca({ cor: "var(--rv-accent-soft)", fundo: "var(--rv-bg)", canto: "var(--rv-r-ctl)" })),
+  unsafeCSS(brandStyles({ cor: "var(--rv-accent-soft)", fundo: "var(--rv-bg)", canto: "var(--rv-r-ctl)" })),
   unsafeCSS(equipPickerStyles),
-  unsafeCSS(comoSeFazStyles),
+  unsafeCSS(howToStyles),
   unsafeCSS(chatStyles),
   memoriaStyles,
   panelStyles,
   panelCardsStyles,
   panelLinesStyles,
   panelWideStyles,
-  unsafeCSS(memoriaIaStyles),
-  unsafeCSS(buscaStyles),
-  unsafeCSS(guardaStyles),
-  unsafeCSS(dadosAvisoStyles),
-  unsafeCSS(acessoStyles),
-  unsafeCSS(comecoStyles),
-  agoraResumoStyles,
-  anexosStyles,
+  unsafeCSS(aiMemoryStyles),
+  unsafeCSS(searchStyles),
+  unsafeCSS(storeStyles),
+  unsafeCSS(noticeDataStyles),
+  unsafeCSS(accessStyles),
+  unsafeCSS(beginningStyles),
+  nowSummaryStyles,
+  attachmentsStyles,
   unsafeCSS(medInfoStyles),
 ];

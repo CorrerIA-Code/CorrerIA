@@ -20,33 +20,33 @@ class PageBrowser(Base):
         self.on, self.answer, self.asked = True, RENDERED, []
         B.PACE.recent.clear()
 
-        def read(arq, key, app, url, log=None):
+        def read(file, key, app, url, log=None):
             self.asked.append((app, url))
             if isinstance(self.answer, Exception):
                 raise self.answer
             return {"html": self.answer}
-        for name, value in (("is_on", lambda arq: self.on), ("read", read)):
+        for name, value in (("is_on", lambda file: self.on), ("read", read)):
             p = mock.patch.object(B.rendered_page, name, value)
             p.start()
             self.addCleanup(p.stop)
-        self.loja.pagina("/p.html", SHELL)
-        self.url = self.loja.base + "p.html"
+        self.shop.page("/p.html", SHELL)
+        self.url = self.shop.base + "p.html"
 
     def photos(self):
         return S.page_images(self.url, B.try_read)[1]
 
     def test_the_photos_that_only_the_browser_shows(self):
-        self.assertEqual(self.photos(), [self.loja.base + "f1.jpg"], "a do produto, sem a logo da loja")
+        self.assertEqual(self.photos(), [self.shop.base + "f1.jpg"], "a do produto, sem a logo da loja")
         self.assertEqual(self.asked, [("inventario", self.url)])
         self.answer = '<meta property="og:image" content="/og.jpg">' + RENDERED
-        self.assertEqual(self.photos(), [self.loja.base + "og.jpg"], "a que a página declara vale mais")
+        self.assertEqual(self.photos(), [self.shop.base + "og.jpg"], "a que a página declara vale mais")
         self.answer = '<meta property="og:image" content="http://192.168.0.1/x.jpg">'
         with self.assertRaises(S.WebError), mock.patch.object(S, "WEB_ALLOW_LOCAL", False):
             S.fetch_image(self.photos()[0])
 
     def test_only_when_the_simple_reading_found_nothing(self):
         for page in ('<meta property="og:image" content="/a.jpg"><script>1</script>', "<p>" + "Uma página sem foto. " * 40 + "</p><script>1</script>"):
-            self.loja.pagina("/p.html", page)
+            self.shop.page("/p.html", page)
             self.photos()
         self.assertEqual(self.asked, [])
 
@@ -61,7 +61,7 @@ class PageBrowser(Base):
     def test_one_at_a_time(self):
         running, most = [], []
 
-        def slow(arq, key, app, url, log=None):
+        def slow(file, key, app, url, log=None):
             running.append(1)
             most.append(len(running))
             time.sleep(0.02)

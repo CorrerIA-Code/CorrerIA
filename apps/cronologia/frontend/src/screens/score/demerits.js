@@ -1,8 +1,8 @@
 // Deméritos e pontos extras: a lista, a janela e o que tira ou dá pontos. Mixed into <cronologia-app>.
 import { html, nothing, repeat } from "../../../vendor/lit-all.min.js";
-import { plural, clip, soNumero } from "../../helpers/util.js";
-import { corPessoa } from "../family/calendar-owners.js";
-import { icon, oneLine, initial, TODOS, IN } from "./terms.js";
+import { plural, clip, numberOnly } from "../../helpers/util.js";
+import { personColor } from "../family/calendar-owners.js";
+import { icon, oneLine, initial, ALL, IN } from "./terms.js";
 
 // Starting points for the list of deméritos (tap to add).
 const DEMERIT_IDEAS = [
@@ -38,7 +38,7 @@ export const DemeritsMixin = (Base) =>
       try {
         const r = await this.api.scoreDemerit(d.id, who);
         this._haptic("warning");
-        this._showToast(`−${d.points}${who === TODOS ? " cada, para todos" : ` para ${who}`}: ${clip(d.title, 24)}`, {
+        this._showToast(`−${d.points}${who === ALL ? " cada, para todos" : ` para ${who}`}: ${clip(d.title, 24)}`, {
           label: "Desfazer",
           run: () => this.api.scoreRemove(r.key).catch((err) => this._showToast(err.message)),
         });
@@ -51,7 +51,7 @@ export const DemeritsMixin = (Base) =>
       this._openSheet("demerit", d ? { id: d.id, title: d.title, points: d.points, mode: "edit" } : { id: null, title: "", points: 5, mode: "add" });
     }
 
-    async _saveDemeritForm(outro = false) {
+    async _saveDemeritForm(other = false) {
       const f = this._form;
       const title = (f.title || "").trim();
       const points = Math.round(Math.abs(Number(f.points) || 0));
@@ -61,11 +61,11 @@ export const DemeritsMixin = (Base) =>
       // Grava antes de fechar ou de limpar: se não deu, o aviso e a janela com o que foi escrito
       this._setForm({ busy: true });
       if ((await this._saveDemerits(next)) === false) return this._setForm({ busy: false });
-      if (outro && !f.id) {
+      if (other && !f.id) {
         // A janela fica, limpa, com os mesmos pontos
-        return this._abrirOutro(() => this._openSheet("demerit", { id: null, title: "", points, mode: "add" }));
+        return this._openOther(() => this._openSheet("demerit", { id: null, title: "", points, mode: "add" }));
       }
-      if (this._janela) {
+      if (this._dialog) {
         // Na janela do CorrerIA, avisa salvo (ele fecha a moldura)
         this._janelaSalvo = true;
         return this._closeSheet();
@@ -130,15 +130,15 @@ export const DemeritsMixin = (Base) =>
     _renderDemeritsSettings() {
       const list = this._demerits();
       // O Novo demérito como o Novo remédio de Mais › Rotinas (.cat-nova: na largura do cartão no celular; no computador, 280 px à direita). O
-      // Procurar saiu daqui e foi para o alto da tela (_renderRewardsMais, a chave "rec"); procurando, o cartão sem nada que case some. O + da barra
+      // Procurar saiu daqui e foi para o alto da tela (_renderMoreRewards, a chave "rec"); procurando, o cartão sem nada que case some. O + da barra
       // (e o Adicionar do alto no computador, o F2) cria o demérito nesta tela (o _addHere); o Novo demérito do fim, só com a lista vazia.
-      const vistas = list.filter((d) => this._casa("rec", d.title));
-      if (this._buscando("rec") && !vistas.length) return nothing;
+      const sights = list.filter((d) => this._matches("rec", d.title));
+      if (this._searching("rec") && !sights.length) return nothing;
       return html`<div class="panel chores demerits-set" id="demeritos-ajustes" data-resultados>
         ${this._secHead("thumbs-down", "Deméritos", "O que tira pontos de quem fizer.")}
         ${list.length
           ? repeat(
-              vistas,
+              sights,
               (d) => d.id,
               (d) => html`<button class="demerit dm-edit" data-resultado @click=${() => this._openDemeritForm(d)}>
                 <span class="dm-tx dm-nome">${d.title}</span>
@@ -171,7 +171,7 @@ export const DemeritsMixin = (Base) =>
             <button class="pick ${custom ? "on" : ""}" @click=${() => this._setForm({ custom: true })}>${icon("pencil")}<span>Outro</span></button>
           </div>
           ${custom
-            ? html`<div class="time-row"><input type="text" inputmode="numeric" maxlength="4" class="num" .value=${String(n || "")} @input=${(e) => this._setForm({ points: Math.max(0, Math.min(1000, parseInt(soNumero(e), 10) || 0)) })} /><span class="tl">pontos</span></div>`
+            ? html`<div class="time-row"><input type="text" inputmode="numeric" maxlength="4" class="num" .value=${String(n || "")} @input=${(e) => this._setForm({ points: Math.max(0, Math.min(1000, parseInt(numberOnly(e), 10) || 0)) })} /><span class="tl">pontos</span></div>`
             : nothing}
         </div>
         <div class="sheet-actions">
@@ -195,25 +195,25 @@ export const DemeritsMixin = (Base) =>
     _renderExtraSheet() {
       const f = this._form;
       const s = this._score() || { participants: [] };
-      const outro = !!f.custom || ![5, 10, 20, 30, 50].includes(Number(f.points));
+      const other = !!f.custom || ![5, 10, 20, 30, 50].includes(Number(f.points));
       return html`${this._sheetHead("Pontos avulsos")}
         <p class="sheet-note top">Para o que não está na agenda.</p>
         <label class="field" data-sem-dobrar><span class="flabel">O que foi feito</span><textarea class="grow" rows="1" id="ex-title" aria-required="true" .value=${f.title} placeholder="Ex.: Lavou o carro" maxlength="120" @keydown=${oneLine} @input=${(e) => this._setForm({ title: e.target.value })}></textarea></label>
         <div class="field"><span class="flabel">Quem fez</span>
-          <div class="chip-row">${s.participants.map((p) => html`<button class="pick person list ${f.who === p ? "on" : ""}" style=${corPessoa(this, p)} @click=${() => this._setForm({ who: p })}><span class="avatar sm">${initial(p)}</span><span>${p}</span></button>`)}${
+          <div class="chip-row">${s.participants.map((p) => html`<button class="pick person list ${f.who === p ? "on" : ""}" style=${personColor(this, p)} @click=${() => this._setForm({ who: p })}><span class="avatar sm">${initial(p)}</span><span>${p}</span></button>`)}${
             // Cada pessoa do placar ganha os pontos
-            s.participants.length > 1 ? html`<button class="pick person todos ${f.who === TODOS ? "on" : ""}" @click=${() => this._setForm({ who: TODOS })}><span class="avatar sm">${icon("users")}</span><span>Todos</span></button>` : nothing
+            s.participants.length > 1 ? html`<button class="pick person todos ${f.who === ALL ? "on" : ""}" @click=${() => this._setForm({ who: ALL })}><span class="avatar sm">${icon("users")}</span><span>Todos</span></button>` : nothing
           }</div>
         </div>
         <div class="field"><span class="flabel">Pontos</span>
           <div class="chip-row c3">
-            ${[5, 10, 20, 30, 50].map((n) => html`<button class="pick ${Number(f.points) === n && !outro ? "on" : ""}" @click=${() => this._setForm({ points: n, custom: false })}>${icon("trophy")}<span>+${n}</span></button>`)}
-            <button class="pick ${outro ? "on" : ""}" @click=${() => this._setForm({ custom: true })}>${icon("pencil")}<span>Outro</span></button>
+            ${[5, 10, 20, 30, 50].map((n) => html`<button class="pick ${Number(f.points) === n && !other ? "on" : ""}" @click=${() => this._setForm({ points: n, custom: false })}>${icon("trophy")}<span>+${n}</span></button>`)}
+            <button class="pick ${other ? "on" : ""}" @click=${() => this._setForm({ custom: true })}>${icon("pencil")}<span>Outro</span></button>
           </div>
-          ${outro ? html`<div class="time-row"><input type="text" inputmode="numeric" maxlength="4" class="num-input" .value=${String(f.points)} aria-label="Outro valor" @input=${(e) => this._setForm({ points: soNumero(e, true), custom: true })} /><span class="tl">pontos</span></div>` : nothing}
+          ${other ? html`<div class="time-row"><input type="text" inputmode="numeric" maxlength="4" class="num-input" .value=${String(f.points)} aria-label="Outro valor" @input=${(e) => this._setForm({ points: numberOnly(e, true), custom: true })} /><span class="tl">pontos</span></div>` : nothing}
         </div>
         <div class="sheet-actions">
-          <button class="btn primary" ?disabled=${!f.who || !(f.title || "").trim() || !Number(f.points)} @click=${() => this._saveExtra()}>${icon("trophy")}Dar ${Number(f.points) || 0} pontos${f.who === TODOS ? " a cada um" : ""}</button>
+          <button class="btn primary" ?disabled=${!f.who || !(f.title || "").trim() || !Number(f.points)} @click=${() => this._saveExtra()}>${icon("trophy")}Dar ${Number(f.points) || 0} pontos${f.who === ALL ? " a cada um" : ""}</button>
         </div>`;
     }
 
@@ -223,7 +223,7 @@ export const DemeritsMixin = (Base) =>
         await this.api.scoreExtra(f.who, Number(f.points), f.title.trim());
         this._haptic("success");
         await this._closeSheet();
-        this._showToast(f.who === TODOS ? `+${f.points} para cada um` : `+${f.points} para ${f.who}`);
+        this._showToast(f.who === ALL ? `+${f.points} para cada um` : `+${f.points} para ${f.who}`);
       } catch (err) {
         this._showToast(err.message);
       }

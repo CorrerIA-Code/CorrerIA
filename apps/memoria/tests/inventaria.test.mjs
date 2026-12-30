@@ -41,22 +41,22 @@ describe("integrations/inventaria.js", () => {
     assert.equal(inv.itemLabel({ nome: "Chave", comodo: "x" }), "Chave");
     assert.ok(changed >= 1);
 
-    const invSoBens = new Inventaria({ shareDir: dir, log, enabled: () => true, items: () => true, bens: () => true, soBens: () => true });
-    const st2 = await invSoBens.refresh();
+    const invAssetsOnly = new Inventaria({ shareDir: dir, log, enabled: () => true, items: () => true, bens: () => true, soBens: () => true });
+    const st2 = await invAssetsOnly.refresh();
     assert.equal(st2.comodos.length, 2);
     assert.deepEqual(st2.itens.map((x) => x.id), ["i2"]);
   });
 
   it("1.129.7: quem foi juntado com outro item lá, e só quem não existe mais", async () => {
     const dir = mkShare({ url: "http://inv.local:8099", chave: "tok" });
-    const itens = [{ id: "tv", nome: "TV", comodo: "sala", juntados: ["tv-velha", "radio", "a b", 7] }, { id: "radio", nome: "Rádio", juntados: "x" }, { id: "som", nome: "Som", juntados: ["caixa"] }];
-    globalThis.fetch = async (u) => ({ ok: true, status: 200, async json() { return u.endsWith("/comodos") ? { comodos: [] } : { itens }; } });
+    const items = [{ id: "tv", nome: "TV", comodo: "sala", juntados: ["tv-velha", "radio", "a b", 7] }, { id: "radio", nome: "Rádio", juntados: "x" }, { id: "som", nome: "Som", juntados: ["caixa"] }];
+    globalThis.fetch = async (u) => ({ ok: true, status: 200, async json() { return u.endsWith("/comodos") ? { comodos: [] } : { itens: items }; } });
     const inv = new Inventaria({ shareDir: dir, log, enabled: () => true, items: () => true });
     assert.deepEqual([...inv.juntados], []);
     const st = await inv.refresh();
     assert.deepEqual([...inv.juntados], [["tv-velha", "tv"], ["caixa", "som"]]);
     assert.deepEqual([st.itens[0], "juntados" in st], [{ id: "tv", nome: "TV", comodo: "sala", zona: "" }, false], "a tela não precisa saber");
-    itens.length = 0;
+    items.length = 0;
     await inv.refresh();
     assert.deepEqual([...inv.juntados], []);
   });
@@ -97,45 +97,45 @@ describe("1.116.1: o InventarIA que liga depois do MemorIA", () => {
   it("sem resposta: pergunta de novo em 5, 15 e 30 segundos; os cômodos chegam e para", async () => {
     mock.timers.enable({ apis: ["setTimeout"] });
     const dir = mkShare({ url: "http://inv.local:8099", chave: "tok" });
-    let pedidos = 0;
-    let fora = true;
+    let requests = 0;
+    let outside = true;
     globalThis.fetch = async () => {
-      pedidos++;
-      if (fora) throw new Error("fetch failed");
+      requests++;
+      if (outside) throw new Error("fetch failed");
       return { ok: true, status: 200, async json() { return { comodos: [{ id: "sala", nome: "Sala" }] }; } };
     };
-    let mudou = 0;
-    const inv = new Inventaria({ shareDir: dir, log, enabled: () => true, onChange: () => mudou++ });
-    const depois = async (ms) => {
+    let changed = 0;
+    const inv = new Inventaria({ shareDir: dir, log, enabled: () => true, onChange: () => changed++ });
+    const after = async (ms) => {
       mock.timers.tick(ms);
       await inv.busy;
-      return pedidos;
+      return requests;
     };
     await inv.refresh();
     assert.deepEqual([inv.state.erro, inv.state.comodos.length], ["O InventarIA não respondeu. Espere um pouco e tente de novo.", 0]);
-    assert.deepEqual([await depois(4999), await depois(1), await depois(15000)], [1, 2, 3]);
-    fora = false;
-    assert.equal(await depois(30000), 4);
-    assert.deepEqual([inv.state.erro, inv.state.comodos.length, mudou], [null, 1, 2]);
-    assert.equal(await depois(600000), 4);
+    assert.deepEqual([await after(4999), await after(1), await after(15000)], [1, 2, 3]);
+    outside = false;
+    assert.equal(await after(30000), 4);
+    assert.deepEqual([inv.state.erro, inv.state.comodos.length, changed], [null, 1, 2]);
+    assert.equal(await after(600000), 4);
   });
   it("os equipamentos sem resposta contam; uma resposta com erro, não", async () => {
     mock.timers.enable({ apis: ["setTimeout"] });
     const dir = mkShare({ url: "http://inv.local:8099", chave: "tok" });
-    let pedidos = 0;
-    let itens = () => { throw new Error("fetch failed"); };
+    let requests = 0;
+    let items = () => { throw new Error("fetch failed"); };
     globalThis.fetch = async (u) => {
-      pedidos++;
-      return u.endsWith("/itens") ? itens() : { ok: true, status: 200, async json() { return { comodos: [{ id: "sala", nome: "Sala" }] }; } };
+      requests++;
+      return u.endsWith("/itens") ? items() : { ok: true, status: 200, async json() { return { comodos: [{ id: "sala", nome: "Sala" }] }; } };
     };
     const inv = new Inventaria({ shareDir: dir, log, enabled: () => true, items: () => true });
     await inv.refresh();
-    itens = () => ({ ok: false, status: 500, async json() { return {}; } });
+    items = () => ({ ok: false, status: 500, async json() { return {}; } });
     mock.timers.tick(5000);
     await inv.busy;
-    assert.equal(pedidos, 4, "os cômodos e os equipamentos, duas vezes");
+    assert.equal(requests, 4, "os cômodos e os equipamentos, duas vezes");
     mock.timers.tick(600000);
     await inv.busy;
-    assert.equal(pedidos, 4);
+    assert.equal(requests, 4);
   });
 });

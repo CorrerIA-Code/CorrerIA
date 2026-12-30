@@ -77,7 +77,7 @@ def newest(answer):
 
 def _open(url, limit):
     try:
-        with internet.abrir(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept": "*/*"}), timeout=30) as r:
+        with internet.open_(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept": "*/*"}), timeout=30) as r:
             body = r.read(limit + 1)
     except urllib.error.HTTPError as e:
         e.close()

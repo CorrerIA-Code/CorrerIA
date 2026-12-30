@@ -1,7 +1,7 @@
 import contextlib
 import os as _os
 from pathlib import Path
-from database_lib import guardado
+from database_lib import kept
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -11,7 +11,7 @@ import asyncio, json, os, subprocess, time, shutil, urllib.error, urllib.request
 from playwright.async_api import async_playwright
 from more_lib import open_more
 # A régua da skill padroes-tela (medidas.md): o elemento contra a referência do mesmo papel; [] quando iguais
-REGUA = """((novo, ref) => {
+RULER = """((novo, ref) => {
   const acha = (s, r = document) => { const e = r.querySelector(s); if (e) return e;
     for (const h of r.querySelectorAll('*')) if (h.shadowRoot) { const x = acha(s, h.shadowRoot); if (x) return x; }
     return null; };
@@ -44,8 +44,8 @@ def start():
     os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share"); os.makedirs(f"{data}/gdata")
     subprocess.run(["python3", f"{FIX}/gerencia_data.py", f"{data}/gdata/gerencia.json"], check=True)
     genv = dict(os.environ, TZ="America/Sao_Paulo", GERENCIA_DEV="1", GERENCIA_PORTA="8191", GERENCIA_DATA=f"{data}/gdata", GERENCIA_SHARE=f"{data}/share/gerencia", GERENCIA_URL_INTERNA="http://127.0.0.1:8191", GERENCIA_HA_API="http://127.0.0.1:1/api")
-    with open(f"{data}/g.log", "w") as saida:
-        procs.append(subprocess.Popen(["python3", f"{GREPO}/app/server.py"], env=genv, stdout=saida, stderr=subprocess.STDOUT))
+    with open(f"{data}/g.log", "w") as exit_:
+        procs.append(subprocess.Popen(["python3", f"{GREPO}/app/server.py"], env=genv, stdout=exit_, stderr=subprocess.STDOUT))
     # o GerencIA demora mais para abrir do que o CronologIA numa máquina lenta: sem ele, as contas não chegam a tempo
     for _ in range(120):
         try:
@@ -53,12 +53,12 @@ def start():
         except urllib.error.HTTPError: break
         except Exception: time.sleep(0.25)
     env = dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media")
-    with open(f"{data}/fake.log", "w") as saida:
-        procs.append(subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=saida, stderr=subprocess.STDOUT))
+    with open(f"{data}/fake.log", "w") as exit_:
+        procs.append(subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=exit_, stderr=subprocess.STDOUT))
     time.sleep(0.7)
     aenv = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-    with open(f"{data}/app.log", "w") as saida:
-        procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT))
+    with open(f"{data}/app.log", "w") as exit_:
+        procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=exit_, stderr=subprocess.STDOUT))
     time.sleep(1.0)
     return data
 def fake_log(data): return Path(f"{data}/fake.log").read_text()
@@ -69,7 +69,7 @@ def fire(event_type, d):
 def state(entity):
     req = urllib.request.Request(f"http://127.0.0.1:8123/api/states/{entity}", headers={"authorization": "Bearer dev"})
     return json.loads(urllib.request.urlopen(req).read())
-def gdata(data): return guardado(f"{data}/gdata", app="gerencia")
+def gdata(data): return kept(f"{data}/gdata", app="gerencia")
 async def wait_for(fn, label, tries=60):
     for _ in range(tries):
         with contextlib.suppress(Exception):
@@ -130,7 +130,7 @@ async def main():
         await a.locator(".dose", has_text="Suplemento").locator(".dose-btn").click()
         async def g_taken(): return await a.locator(".dose.tomado", has_text="Suplemento").count() == 1
         await wait_for(g_taken, "Tomei in the app")
-        await wait_for(lambda: len(guardado(data)["checks"]) == (2 if late else 1), "checks saved on the server")
+        await wait_for(lambda: len(kept(data)["checks"]) == (2 if late else 1), "checks saved on the server")
         await a.locator(".toast button", has_text="Desfazer").click()
         async def g_open(): return await a.locator(".dose.tomado", has_text="Suplemento").count() == 0
         await wait_for(g_open, "Desfazer unmarks the dose")
@@ -160,9 +160,9 @@ async def main():
         await pick_time(a.locator(".sheet .time-pill .pickf").nth(1), "23:30")
         await a.locator(".sheet .seg-grid button", has_text="Dia sim, dia não").click()
         # A data e o Por N dias no lugar vazio ao lado do Até uma data
-        ate = a.locator(".sheet .chip-row.dur-op .pick", has_text="Até uma data")
-        await ate.click(); await A.wait_for_timeout(200)
-        r_ate, r_dp = await ate.bounding_box(), await a.locator(".sheet .dp-until").bounding_box()
+        until = a.locator(".sheet .chip-row.dur-op .pick", has_text="Até uma data")
+        await until.click(); await A.wait_for_timeout(200)
+        r_ate, r_dp = await until.bounding_box(), await a.locator(".sheet .dp-until").bounding_box()
         check(abs(r_ate["y"] - r_dp["y"]) < 2 and r_dp["x"] >= r_ate["x"] + r_ate["width"], f"390 px: a data ao lado do Até uma data ({r_ate} {r_dp})")
         await a.locator(".sheet .pick", has_text="Por alguns dias").click(); await A.wait_for_timeout(200)
         r_tr = await a.locator(".sheet .chip-row.dur-op + .time-row").bounding_box()
@@ -174,7 +174,7 @@ async def main():
         check([await num.get_attribute("type"), await num.get_attribute("inputmode")] == ["text", "numeric"], "Por N dias: texto com inputmode numeric")
         await num.fill(""); await num.press_sequentially("1a0"); await A.wait_for_timeout(200)
         check(await num.input_value() == "10", f"só os números ficam ({await num.input_value()})")
-        r = await A.evaluate(REGUA + "(%r, %r)" % (".sheet [data-do-outro] .num-input", ".sheet .field input[type='text']"))
+        r = await A.evaluate(RULER + "(%r, %r)" % (".sheet [data-do-outro] .num-input", ".sheet .field input[type='text']"))
         check([x for x in r if not x.startswith("altura")] == [], f"Por N dias: a medida do campo de texto ({r})")
         await a.locator(".sheet .btn.primary", has_text="Adicionar").click()
         await wait_for(lambda: fake_log(data).count("Amoxicilina") >= 2, "two events created, one per time")
@@ -222,18 +222,18 @@ async def main():
         await a.locator(".sheet .pick.list", has_text="Casa").click()
         await a.locator(".sheet .btn.primary", has_text="Adicionar").click()
         await wait_for(lambda: "Limpar a calha" in fake_log(data) and "A cada: 3 meses" in fake_log(data), "manutenção created with its interval")
-        async def calha(): return await a.locator(".maint", has_text="Limpar a calha").count() == 1
-        await wait_for(calha, "manutenção near its date shows in the Agora")
+        async def gutter(): return await a.locator(".maint", has_text="Limpar a calha").count() == 1
+        await wait_for(gutter, "manutenção near its date shows in the Agora")
         await a.locator(".maint", has_text="Limpar a calha").locator(".dose-btn").click()
         await wait_for(lambda: re.search(r"event updated calendar.casa fake-\d+", fake_log(data)), "Feito moves the manutenção (event updated)")
-        async def calha_gone(): return await a.locator(".maint", has_text="Limpar a calha").count() == 0
-        await wait_for(calha_gone, "done manutenção leaves the Agora until next time")
+        async def gutter_gone(): return await a.locator(".maint", has_text="Limpar a calha").count() == 0
+        await wait_for(gutter_gone, "done manutenção leaves the Agora until next time")
         await a.locator(".toast button", has_text="Desfazer").click()
-        await wait_for(calha, "Desfazer puts it back")
+        await wait_for(gutter, "Desfazer puts it back")
         # NFC / automation: cronologia_feito
         fire("cronologia_feito", {"nome": "Trocar o filtro de água"})
-        async def filtro_gone(): return await a.locator(".maint", has_text="Trocar o filtro de água").count() == 0
-        await wait_for(filtro_gone, "cronologia_feito (NFC tag) marks a manutenção done")
+        async def filter_gone(): return await a.locator(".maint", has_text="Trocar o filtro de água").count() == 0
+        await wait_for(filter_gone, "cronologia_feito (NFC tag) marks a manutenção done")
         await a.locator(".add-line", has_text="Todas as manutenções").click(); await A.wait_for_timeout(300)
         txt = await a.locator(".sheet .maint", has_text="Trocar o filtro de água").inner_text()
         check("a cada 6 meses" in txt, f"all-maintenance sheet lists it with the next date ({txt.splitlines()[1] if len(txt.splitlines()) > 1 else txt})")
@@ -261,9 +261,9 @@ async def main():
         await a.locator(".sheet .btn.primary", has_text="Paguei").click()
         await wait_for(lambda: any(l.get("recorrencia") == "r-netflix" and l["pago"] for l in gdata(data)["lancamentos"]), "Paguei on a fatura pays its purchases")
         # Outro dia na conta do GerencIA: um que vem marca o dia de pagar; um que já passou dá baixa nele
-        luz = lambda: [l for l in gdata(data)["lancamentos"] if l.get("recorrencia") == "r-luz" and l["pago"]]
-        vai = lambda: list((guardado(data)["app"].get("pagar_em") or {}).values())
-        async def no_mes(d):
+        light_power = lambda: [l for l in gdata(data)["lancamentos"] if l.get("recorrencia") == "r-luz" and l["pago"]]
+        goes = lambda: list((kept(data)["app"].get("pagar_em") or {}).values())
+        async def in_month(d):
             cal = a.locator(".sheet .pagar-mes .cal")
             await cal.wait_for(timeout=5000)
             for _ in range(24):
@@ -274,26 +274,26 @@ async def main():
         await a.locator(".toast").wait_for(state="hidden", timeout=15000)
         await a.locator(".bill", has_text="Conta de luz").first.locator(".bill-main").click(); await A.wait_for_timeout(400)
         await a.locator(".sheet .pagar-quando", has_text="Outro dia").click()
-        longe, antes = today + datetime.timedelta(days=40), today - datetime.timedelta(days=2)
-        await (await no_mes(longe)).click()
-        await wait_for(lambda: vai() == [longe.isoformat()], "Outro dia ahead: the day to pay is kept")
-        marcado = a.locator(".sheet .pagar-quando.on")
-        check(await marcado.count() == 1 and f"{longe.day} de " in await marcado.inner_text() and (await marcado.bounding_box())["height"] <= 51 and not luz(), f"and its button says the day, in one line ({await marcado.inner_text()})")
+        far, before = today + datetime.timedelta(days=40), today - datetime.timedelta(days=2)
+        await (await in_month(far)).click()
+        await wait_for(lambda: goes() == [far.isoformat()], "Outro dia ahead: the day to pay is kept")
+        marked = a.locator(".sheet .pagar-quando.on")
+        check(await marked.count() == 1 and f"{far.day} de " in await marked.inner_text() and (await marked.bounding_box())["height"] <= 51 and not light_power(), f"and its button says the day, in one line ({await marked.inner_text()})")
         await A.screenshot(path=f"{SP}/shots/crm-outro-dia.png")
-        await marcado.click()
-        dia = await no_mes(antes)
+        await marked.click()
+        day = await in_month(before)
         if json.loads(Path(f"{data}/share/gerencia/integracao.json").read_text()).get("paga_com_data"):
-            await dia.click()
-            await wait_for(lambda: len(luz()) == 1, "a day gone by: the GerencIA bill is paid")
-            l = luz()[0]
-            check(l.get("pago_em") == (antes.isoformat() if antes.isoformat() < l["data"] else None), f"on that day ({l['data']}, {l.get('pago_em')})")
+            await day.click()
+            await wait_for(lambda: len(light_power()) == 1, "a day gone by: the GerencIA bill is paid")
+            l = light_power()[0]
+            check(l.get("pago_em") == (before.isoformat() if before.isoformat() < l["data"] else None), f"on that day ({l['data']}, {l.get('pago_em')})")
             # a janela fecha com a resposta do servidor, que grava o arquivo antes de responder
             await a.locator(".sheet").first.wait_for(state="detached", timeout=8000)
             check(await a.locator(".sheet").count() == 0, "and the window closes")
             await a.locator(".toast button", has_text="Desfazer").click()
-            await wait_for(lambda: not luz(), "Desfazer: unpaid again")
+            await wait_for(lambda: not light_power(), "Desfazer: unpaid again")
         else:  # um GerencIA de antes da 1.199.0
-            check(await dia.is_disabled(), "a day gone by: not with this GerencIA")
+            check(await day.is_disabled(), "a day gone by: not with this GerencIA")
             await a.locator(".sheet .icon-btn[aria-label=Fechar]").click()
         await a.evaluate("(e) => e._saveAppPrefs({ pagar_em: null })"); await A.wait_for_timeout(400)
         # calendar bill (#conta event)
@@ -334,15 +334,15 @@ async def main():
         await a.locator("#avisos .pick", has_text="Davi").click(); await A.wait_for_timeout(600)
         await a.locator("#avisos .pick", has_text="1 hora").click()
         # espera a gravação chegar ao arquivo (com 600 ms fixos, no GitHub às vezes ainda não tinha chegado)
-        def app_prefs(): return guardado(data)["app"]
+        def app_prefs(): return kept(data)["app"]
         await wait_for(lambda: app_prefs().get("alerts") == {"meds": True, "late": 60, "caregivers": ["Davi"]}, "alerts saved, Quem cuida by person")
         await open_more(a, "Família"); await A.wait_for_timeout(400)
         await a.locator("#pessoas .person-row", has_text="Mimi").click(); await A.wait_for_timeout(400)  # A janela da pessoa
         await a.locator(".sheet .field:has(> .flabel:text-is('Avisos no celular')) .pick", has_text="Davi").click()
         await a.locator(".sheet .btn.primary", has_text="Salvar").click()
         await wait_for(lambda: app_prefs().get("people") == {"Mimi": {"care": "Davi"}}, "the person who gets Mimi's alerts saved")
-        async def diz_davi(): return "Avisa no celular de Davi" in await a.locator("#pessoas .person-row", has_text="Mimi").inner_text()
-        await wait_for(diz_davi, "the line of Mimi says Davi")
+        async def davi_says(): return "Avisa no celular de Davi" in await a.locator("#pessoas .person-row", has_text="Mimi").inner_text()
+        await wait_for(davi_says, "the line of Mimi says Davi")
         await a.locator("#pessoas .person-row", has_text="Mimi").click(); await A.wait_for_timeout(400)
         await a.locator(".sheet .aviso-test").click()
         await wait_for(lambda: any(x.get("data", {}).get("tag") == "cronologia-teste" and x["service"] == "mobile_app_celular_do_davi" for x in get("http://127.0.0.1:8123/dev/notifications")), "Testar sends a test alert")

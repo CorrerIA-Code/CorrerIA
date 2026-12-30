@@ -2,24 +2,24 @@
 no lugar em que a pessoa estava."""
 import unittest
 
-from tests.screen_base import BANCOS, Tela, base
+from tests.screen_base import BANKS, Screen, base
 
 INVESTMENTS = [{"id": f"i{n}", "nome": f"CDB {n}", "tipo": "cdb", "banco": "b-azul", "valor": 1000 * n, "data_valor": "2026-11-02", "indexador": "cdi_pct", "taxa": 100,
                 "liquidez": "diaria", "titular": "meu"} for n in range(1, 7)]
 ENTRIES = [{"id": f"l{n}", "tipo": "despesa", "descricao": f"Compra {n}", "valor": 10 + n, "data": f"2026-11-{n:02d}", "pago": n < 3, "conta": "k-ana"} for n in range(1, 26)]
 
 
-class LeavingAScreen(Tela):
-    ALTURA = 600
+class LeavingAScreen(Screen):
+    HEIGHT = 600
 
     def setUp(self):
-        self.abrir(base(bancos=BANCOS, investimentos=INVESTMENTS, lancamentos=ENTRIES))
+        self.open_(base(bancos=BANKS, investimentos=INVESTMENTS, lancamentos=ENTRIES))
 
     def open_from(self, tab, y=300):
         """Numa aba rolada até y, abre os Benefícios."""
-        self.js(f"(T.irPara('{tab}'), window.scrollTo(0, {y}), true)")
+        self.js(f"(T.goTo('{tab}'), window.scrollTo(0, {y}), true)")
         self.assertEqual(self.js("scrollY"), y)
-        self.js("(T.irPara('mais', null, 'beneficios'), true)")
+        self.js("(T.goTo('mais', null, 'beneficios'), true)")
         self.pg.wait_for_function("history.state && history.state.tela === 'beneficios' && scrollY === 0")
         return min(y, self.js("document.documentElement.scrollHeight - innerHeight"))
 
@@ -32,12 +32,12 @@ class LeavingAScreen(Tela):
         for tab in ("inicio", "caixa"):
             with self.subTest(tab=tab):
                 self.open_from("inicio")
-                self.clicar(f'#nav [data-v="{tab}"]')
+                self.click(f'#nav [data-v="{tab}"]')
                 self.assertEqual(self.left(), [0, "auto"])
 
     def test_by_a_shortcut_it_starts_at_the_card(self):
         self.open_from("inicio")
-        self.js("(T.irPara('investimentos', 'inv-carteira'), true)")
+        self.js("(T.goTo('investimentos', 'inv-carteira'), true)")
         self.assertGreater(self.left()[0], 0)
         self.assertLess(abs(self.js("document.getElementById('inv-carteira').getBoundingClientRect().top")), 90)
 
@@ -49,7 +49,7 @@ class LeavingAScreen(Tela):
 
     def test_by_the_link_to_the_menu_it_returns_to_the_same_place(self):
         kept = self.open_from("mais", 80)
-        self.clicar('#app [data-a="mais-volta"]')
+        self.click('#app [data-a="mais-volta"]')
         self.assertEqual(self.left(), [kept, "auto"])
 
 

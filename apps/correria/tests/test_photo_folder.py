@@ -105,7 +105,7 @@ class FolderTest(unittest.TestCase):
     def test_a_big_folder(self):
         for n in range(8):
             self.put(f"{n}.jpg", when=100 + n)
-        with mock.patch.object(photo_album, "MAX_FOTOS", 5), mock.patch.object(photo_album, "NOVAS", 2):
+        with mock.patch.object(photo_album, "MAX_PHOTO_COUNT", 5), mock.patch.object(photo_album, "NEW_LIST", 2):
             self.assertEqual((self.f.count(force=True)["n"], len(self.f.ids())), (8, 5))
         with mock.patch.object(photo_folder, "MAX_FILES", 3):
             self.assertEqual(self.f.count(force=True)["n"], 3)

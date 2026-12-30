@@ -2,7 +2,7 @@
 import contextlib
 import os as _os
 from pathlib import Path
-from database_lib import guardado
+from database_lib import kept
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -23,12 +23,12 @@ data = f"{SP}/crm-data"; shutil.rmtree(data, ignore_errors=True)
 os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share")
 Path(f"{data}/cronologia.json").write_text(json.dumps({"app": {"score": {"enabled": True, "participants": ["Davi", "Aurora"], "period": "semana"}}}))
 env = dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media")
-with open(f"{data}/fake.log", "w") as saida:
-    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{data}/fake.log", "w") as exit_:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(0.6)
 aenv = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-with open(f"{data}/app.log", "w") as saida:
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{data}/app.log", "w") as exit_:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 def post(path, body):
     urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:8123{path}", data=json.dumps(body).encode(), method="POST")).read()
@@ -37,7 +37,7 @@ def items(eid): return json.loads(urllib.request.urlopen(f"http://127.0.0.1:8123
 def mirrored(eid): return [i for i in items(eid) if "[cr:" in (i.get("description") or "")]
 def item(eid, summary): return next((i for i in mirrored(eid) if i["summary"] == summary), None)
 def todo(eid, service, d): post("/dev/todo", {"entity_id": eid, "service": service, "data": d})
-def stored(): return guardado(data)
+def stored(): return kept(data)
 def entries(): return stored()["score"]["entries"]
 today = datetime.date.today()
 async def wait_for(fn, label, tries=48):
@@ -74,10 +74,10 @@ async def main():
         await wait_for(lambda: want <= {i["summary"] for i in mirrored("todo.casa")}, "each maintenance and routine became a task in the list")
         f = item("todo.casa", "Trocar o filtro de água")
         check(f["due"] == (today + datetime.timedelta(days=5)).isoformat() and "Manutenção do CronologIA · +30 pontos" in f["description"], f"maintenance with its next date and points ({f['due']})")
-        lixo = item("todo.casa", "Tirar o lixo")
-        check("T19:00" in (lixo.get("due") or ""), f"timed routine keeps the time ({lixo.get('due')})")
-        regar = item("todo.casa", "Regar as plantas")
-        check(regar["due"] == today.isoformat() and regar["status"] == "needs_action", "today's routine due today")
+        garbage = item("todo.casa", "Tirar o lixo")
+        check("T19:00" in (garbage.get("due") or ""), f"timed routine keeps the time ({garbage.get('due')})")
+        water_plants = item("todo.casa", "Regar as plantas")
+        check(water_plants["due"] == today.isoformat() and water_plants["status"] == "needs_action", "today's routine due today")
         await A.screenshot(path=f"{SP}/shots/crm-settings.png", full_page=False)
         async def count8(): return "8 tarefas na lista" in await a.locator("#resolvia").inner_text()
         await wait_for(count8, "count shown in Mais")
@@ -88,34 +88,34 @@ async def main():
         # the ResolvIA learns which tasks they are
         def esp(): return json.loads(Path(f"{data}/share/cronologia/integracao.json").read_text()).get("espelho", {}).get("todo.casa", {})
         # Cada uma leva também o calendário e o evento daqui (o cal e o ev, para o InventarIA abrir a janela)
-        def de(uid): e = esp().get(uid) or {}; return {"pontos": e.get("pontos"), "tipo": e.get("tipo"), "ev": bool(e.get("ev")), "cal": bool(e.get("cal"))}
-        await wait_for(lambda: de(regar["uid"]) == {"pontos": 5, "tipo": "rotina", "ev": True, "cal": True} and esp().get(f["uid"], {}).get("tipo") == "manutencao", "presence file lists them for the ResolvIA (points, type)", tries=200)
+        def src(uid): e = esp().get(uid) or {}; return {"pontos": e.get("pontos"), "tipo": e.get("tipo"), "ev": bool(e.get("ev")), "cal": bool(e.get("cal"))}
+        await wait_for(lambda: src(water_plants["uid"]) == {"pontos": 5, "tipo": "rotina", "ev": True, "cal": True} and esp().get(f["uid"], {}).get("tipo") == "manutencao", "presence file lists them for the ResolvIA (points, type)", tries=200)
 
         # 1) concluded in the ResolvIA by Davi
-        todo("todo.casa", "update_item", {"item": regar["uid"], "status": "completed"})
-        fire("cronologia_pontos", {"acao": "somar", "chave": f"espelho|todo.casa|{regar['uid']}", "quem": "Davi", "pontos": 5, "titulo": "Regar as plantas"})
+        todo("todo.casa", "update_item", {"item": water_plants["uid"], "status": "completed"})
+        fire("cronologia_pontos", {"acao": "somar", "chave": f"espelho|todo.casa|{water_plants['uid']}", "quem": "Davi", "pontos": 5, "titulo": "Regar as plantas"})
         await wait_for(lambda: any(e["who"] == "Davi" and e["points"] == 5 and e["title"] == "Regar as plantas" for e in entries()), "done in the ResolvIA by Davi: +5 for Davi")
         await wait_for(lambda: item("todo.casa", "Regar as plantas")["status"] == "needs_action" and item("todo.casa", "Regar as plantas")["due"] == (today + datetime.timedelta(days=1)).isoformat(), "the task comes back with tomorrow's date")
         check(any(k.startswith("calendar.casa|") and v.get("by") == "Davi" for k, v in stored()["checks"].items()), "today's routine marked here")
 
         # 2) maintenance concluded with no name (Alexa, HA screen): done, no points, next date
-        ar = item("todo.casa", "Limpar o ar-condicionado")
-        todo("todo.casa", "update_item", {"item": ar["uid"], "status": "completed"})
+        air = item("todo.casa", "Limpar o ar-condicionado")
+        todo("todo.casa", "update_item", {"item": air["uid"], "status": "completed"})
         await wait_for(lambda: "event updated calendar.casa" in Path(f"{data}/fake.log").read_text(), "maintenance done here (event moved)", tries=60)
         await wait_for(lambda: item("todo.casa", "Limpar o ar-condicionado")["status"] == "needs_action" and item("todo.casa", "Limpar o ar-condicionado")["due"] > today.isoformat(), "and back in the list with the next date")
         check(not any(e["title"] == "Limpar o ar-condicionado" for e in entries()), "no name: no points")
 
         # 3) the name arrives late (Quem fez? in the ResolvIA)
-        louca = item("todo.casa", "Lavar a louça")
-        todo("todo.casa", "update_item", {"item": louca["uid"], "status": "completed"})
+        dishes = item("todo.casa", "Lavar a louça")
+        todo("todo.casa", "update_item", {"item": dishes["uid"], "status": "completed"})
         await wait_for(lambda: item("todo.casa", "Lavar a louça")["due"] == (today + datetime.timedelta(days=1)).isoformat(), "processed without a name after a few seconds")
-        fire("cronologia_pontos", {"acao": "somar", "chave": f"espelho|todo.casa|{louca['uid']}", "quem": "Aurora", "pontos": 10, "titulo": "Lavar a louça"})
+        fire("cronologia_pontos", {"acao": "somar", "chave": f"espelho|todo.casa|{dishes['uid']}", "quem": "Aurora", "pontos": 10, "titulo": "Lavar a louça"})
         await wait_for(lambda: any(e["who"] == "Aurora" and e["points"] == 10 and e["title"] == "Lavar a louça" for e in entries()), "late name still gets the points")
-        fire("cronologia_pontos", {"acao": "trocar", "chave": f"espelho|todo.casa|{louca['uid']}", "quem": "Davi"})
+        fire("cronologia_pontos", {"acao": "trocar", "chave": f"espelho|todo.casa|{dishes['uid']}", "quem": "Davi"})
         await wait_for(lambda: any(e["who"] == "Davi" and e["title"] == "Lavar a louça" for e in entries()), "Foi Davi moves them")
 
         # 4) Desfazer in the ResolvIA
-        fire("cronologia_pontos", {"acao": "desfazer", "chave": f"espelho|todo.casa|{louca['uid']}"})
+        fire("cronologia_pontos", {"acao": "desfazer", "chave": f"espelho|todo.casa|{dishes['uid']}"})
         await wait_for(lambda: not any(e["title"] == "Lavar a louça" for e in entries()), "undo takes the points back")
         await wait_for(lambda: item("todo.casa", "Lavar a louça")["due"] == today.isoformat(), "and the task is due today again")
 

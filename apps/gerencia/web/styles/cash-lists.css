@@ -180,7 +180,7 @@
 .filtros-corpo > .chips { margin: 0; }
 /* O campo no alto das Configurações e da Memória da IA */
 .busca-rapida .icbtn.mini[hidden], .busca-nada[hidden], .mais-painel > section.card[hidden], .mem-lista > .senha-l[hidden] { display: none !important; }
-/* As linhas e os grupos que a busca de uma tela do Mais esconde (o LINHAS_BUSCA e os grupos do buscaNasLinhas); o display: flex de cada uma passava
+/* As linhas e os grupos que a busca de uma tela do Mais esconde (o SEARCH_ROWS e os grupos do searchRows); o display: flex de cada uma passava
    por cima do hidden, e a linha que não casava continuava na tela */
 .mais-painel :is(.banco-row, .ben-row, .idx-row, .ass-row, .op, .bens-tx, .chip, .linha-sw, .ben-grupo, .op-grupo, .chips, .recolhido)[hidden] { display: none !important; }
 .mem-salvar + .busca-rapida { margin: 18px 0 0; }
@@ -227,7 +227,7 @@
 }
 
 /* O contorno só com o teclado (o data-foco="teclado" que o keyboard-keys.js põe no <html>), na cor do app, 2 px, com os cantos do próprio elemento; nas
-   linhas de lista, por dentro. Com o mouse e o dedo, e no foco que o app põe de volta depois de desenhar a tela (o voltarFoco), nada: o campo de
+   linhas de lista, por dentro. Com o mouse e o dedo, e no foco que o app põe de volta depois de desenhar a tela (o returnFocus), nada: o campo de
    texto fica só com a borda dele. */
 .menu-row:focus-visible, .side-link:focus-visible, .side-item:focus-visible, .op:focus-visible, .inv:focus-visible,
 .banco-row:focus-visible, .idx-row:focus-visible, .hl-row:focus-visible, .cx-grupo-h:focus-visible { outline-offset: -2px; }
@@ -263,7 +263,7 @@ header.cab { margin-bottom: 14px; }
 .inv-busca-linha > .inv-busca { flex: 1; min-width: 0; margin: 0; }
 .card.inv-sec { margin-bottom: 14px; }
 .card.inv-sec > .rot > b { margin-left: auto; min-width: 0; font: 600 19px/1 var(--font-d); white-space: nowrap; }
-.card.inv-sec > .rot > .rot-t { min-width: min-content; } /* A 320 px, os milhões cobriam a «Carteira»: o nome inteiro, e o valor encolhe (o ajustarTextos) */
+.card.inv-sec > .rot > .rot-t { min-width: min-content; } /* A 320 px, os milhões cobriam a «Carteira»: o nome inteiro, e o valor encolhe (o adjustTexts) */
 .card.inv-sec > .card.alto-lista { margin: 4px 0 14px; } /* O Horizonte e o Agrupar por, o cartão do filtro no alto da seção */
 .card.inv-sec .graf-card { border: 0; padding: 4px 0 0; margin-bottom: 8px; background: none; }
 /* a Ver tabela por ano dentro da seção: sem o cartão de dentro (o recuo duplo fazia a tabela rolar para o lado) */

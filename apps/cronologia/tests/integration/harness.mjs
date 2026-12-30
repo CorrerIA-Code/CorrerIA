@@ -11,7 +11,7 @@ import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { bancoDe, guarda } from "../helpers.mjs";
+import { bankOf, stashes } from "../helpers.mjs";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const pad = (n) => String(n).padStart(2, "0");
@@ -59,11 +59,11 @@ export async function waitFor(fn, { timeout = 8000, every = 40, what = "conditio
 // No Windows, o kill do Node encerra o processo na hora: o app não recebe o SIGTERM, não grava o que ficou para depois e
 // não deixa a cobertura dele. Lá o app sobe com um canal de mensagens (windows-signal.mjs) e o stop() manda o SIGTERM por ele.
 const WIN = process.platform === "win32";
-const SINAL_WIN = pathToFileURL(path.join(ROOT, "tests", "integration", "windows-signal.mjs")).href;
+const SIGNAL_WIN = pathToFileURL(path.join(ROOT, "tests", "integration", "windows-signal.mjs")).href;
 
-function launch(name, file, env, sinal = false) {
-  const args = sinal ? ["--import", SINAL_WIN, file] : [file];
-  const child = spawn(process.execPath, args, { cwd: ROOT, env, stdio: sinal ? ["ignore", "pipe", "pipe", "ipc"] : ["ignore", "pipe", "pipe"] });
+function launch(name, file, env, signal = false) {
+  const args = signal ? ["--import", SIGNAL_WIN, file] : [file];
+  const child = spawn(process.execPath, args, { cwd: ROOT, env, stdio: signal ? ["ignore", "pipe", "pipe", "ipc"] : ["ignore", "pipe", "pipe"] });
   child.lines = [];
   const take = (buf) => {
     for (const line of String(buf).split("\n")) if (line.trim()) child.lines.push(line);
@@ -154,7 +154,7 @@ export async function startStack({ env = {}, fakeEnv = {}, share = {}, data = nu
   const appPort = await freePort();
   const clean = { ...process.env };
   for (const k of ["SUPERVISOR_TOKEN", "HA_TOKEN", "NODE_TEST_CONTEXT", "NODE_OPTIONS"]) delete clean[k];
-  const subirHa = async () => {
+  const uploadHa = async () => {
     const p = launch("fake-ha", path.join(ROOT, "dev", "fake-ha.mjs"), { ...clean, TZ: "America/Sao_Paulo", FAKE_HA_PORT: String(haPort), FAKE_MEDIA_DIR: dirs.media, ...fakeEnv });
     stack.fake = p;
     await waitFor(() => p.lines.some((l) => l.includes("fake Home Assistant on")) || (p.exitCode != null && Promise.reject(new Error("fake HA exited"))), { what: "the fake Home Assistant" });
@@ -169,42 +169,42 @@ export async function startStack({ env = {}, fakeEnv = {}, share = {}, data = nu
       else p.kill(p === stack.app ? "SIGTERM" : "SIGKILL");
     }
     await Promise.race([Promise.all([stack.app && stack.app.exited, fake.exited]), new Promise((r) => setTimeout(r, 3000))]);
-    const vivos = [stack.app, fake].filter((p) => p && p.exitCode == null && p.signalCode == null);
-    for (const p of vivos) p.kill("SIGKILL");
+    const aliveItems = [stack.app, fake].filter((p) => p && p.exitCode == null && p.signalCode == null);
+    for (const p of aliveItems) p.kill("SIGKILL");
     // a pasta sai também no Windows, onde os arquivos só soltam depois que o processo sai de vez
-    if (vivos.length) await Promise.race([Promise.all(vivos.map((p) => p.exited)), new Promise((r) => setTimeout(r, 3000).unref())]);
+    if (aliveItems.length) await Promise.race([Promise.all(aliveItems.map((p) => p.exited)), new Promise((r) => setTimeout(r, 3000).unref())]);
     fs.rmSync(base, { recursive: true, force: true, maxRetries: 10 });
   };
   /** The fake HA goes away (the app notices), and comes back on the same port with the calendars it starts with. */
   stack.derrubarHa = async () => {
-    const quedas = () => stack.app.lines.filter((l) => /Disconnected from Home Assistant/.test(l)).length;
-    const antes = quedas();
+    const priceDrops = () => stack.app.lines.filter((l) => /Disconnected from Home Assistant/.test(l)).length;
+    const before = priceDrops();
     stack.fake.kill("SIGKILL");
-    await waitFor(() => quedas() > antes, { what: "a queda" });
+    await waitFor(() => priceDrops() > before, { what: "a queda" });
   };
   stack.levantarHa = async () => {
-    await subirHa();
+    await uploadHa();
     const c = stack.clients[0] || (await stack.client());
     await waitFor(() => c.call("cronologia/registry").then((r) => Object.keys(r).length > 0), { what: "o app ligado de novo ao Home Assistant", timeout: 40000 });
   };
   /** What the app keeps in its banco (cronologia.db; {}: nothing), and one document put there. */
-  stack.guardado = (doc = "dados") => bancoDe(dirs.data).lerSe(doc);
-  stack.guarda = (doc, dados) => guarda(dirs.data, doc, dados);
+  stack.guardado = (doc = "dados") => bankOf(dirs.data).lerSe(doc);
+  stack.guarda = (doc, data) => stashes(dirs.data, doc, data);
   /** The app closes and opens again (the same data and port); mudar(dados): changes what it keeps in between. */
-  stack.reabrirApp = async (mudar = null) => {
+  stack.reabrirApp = async (doChange = null) => {
     for (const c of stack.clients.splice(0)) c.close();
     if (stack.app.connected) stack.app.send("SIGTERM");
     else stack.app.kill("SIGTERM");
     await stack.app.exited;
-    if (mudar) {
-      const dados = stack.guardado();
-      await mudar(dados);
-      stack.guarda("dados", dados);
+    if (doChange) {
+      const data = stack.guardado();
+      await doChange(data);
+      stack.guarda("dados", data);
     }
-    await subirApp();
+    await uploadApp();
   };
-  /** What another app does, straight in the fake HA: stack.porFora("calendar/event/create", {entity_id, event}). */
-  stack.porFora = (type, payload) =>
+  /** What another app does, straight in the fake HA: stack.fromOutside("calendar/event/create", {entity_id, event}). */
+  stack.fromOutside = (type, payload) =>
     new Promise((resolve, reject) => {
       const ws = new WebSocket(`ws://127.0.0.1:${haPort}/api/websocket`);
       ws.onerror = () => reject(new Error("the fake Home Assistant did not answer"));
@@ -217,7 +217,7 @@ export async function startStack({ env = {}, fakeEnv = {}, share = {}, data = nu
       };
     });
   stack.logs = () => [...stack.fake.lines.map((l) => `[ha] ${l}`), ...(stack.app ? stack.app.lines.map((l) => `[app] ${l}`) : [])].join("\n");
-  const subirApp = async () => {
+  const uploadApp = async () => {
     stack.app = launch("app", path.join(ROOT, "rootfs", "app", "server.js"), {
       ...clean,
       TZ: "America/Sao_Paulo",
@@ -239,8 +239,8 @@ export async function startStack({ env = {}, fakeEnv = {}, share = {}, data = nu
     await waitFor(() => stack.app.lines.some((l) => ready.test(l)) || (stack.app.exitCode != null && Promise.reject(new Error("server exited"))), { what: "the server to load the calendars", timeout: 15000 });
   };
   try {
-    await subirHa();
-    await subirApp();
+    await uploadHa();
+    await uploadApp();
   } catch (err) {
     const logs = stack.logs();
     await stack.stop();
@@ -272,7 +272,7 @@ export async function startStack({ env = {}, fakeEnv = {}, share = {}, data = nu
   stack.todoItems = (id) => fetch(`${stack.ha}/dev/todo?entity_id=${id}`).then((r) => r.json());
   stack.todoChange = (entity_id, service, data) => fetch(`${stack.ha}/dev/todo`, { method: "POST", body: JSON.stringify({ entity_id, service, data }) }).then((r) => r.json());
   /** Another entity_id for a to-do list, as in Configurações › Entidades. */
-  stack.renomeiaLista = (de, para) => fetch(`${stack.ha}/dev/renomeia`, { method: "POST", body: JSON.stringify({ de, para }) }).then((r) => r.json());
+  stack.renomeiaLista = (src, to) => fetch(`${stack.ha}/dev/renomeia`, { method: "POST", body: JSON.stringify({ de: src, para: to }) }).then((r) => r.json());
   stack.state = (entity) => fetch(`${stack.ha}/api/states/${entity}`, { headers: { authorization: "Bearer dev" } });
   /** Events of a calendar in the fake HA (REST, normalized like the server does). */
   stack.events = async (cal, from = -30, to = 400) => {

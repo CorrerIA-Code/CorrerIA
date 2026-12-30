@@ -8,39 +8,39 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { foldText, parseKind } from "../services/kinds.js";
-import { seriesDe, vezesDe, donoDe, comparar, noDia, msDe, diaDe, diaDaVez } from "./series.js";
-import { criarSeries } from "./bring-back.js";
-import { HA_FORA } from "../shared/ha.js";
+import { seriesOf, timesOf, ownerOf, compare, onDay, msFrom, dayOf, turnDay } from "./series.js";
+import { createSeries } from "./bring-back.js";
+import { HA_DOWN } from "../shared/ha.js";
 
-export const GUARDA = 30 * 86400000;
-export const MAX_ITENS = 300;
-const CRIAR = 1; // o que o calendário deixa fazer (supported_features)
-const erro = (code, message) => Object.assign(new Error(message), { code });
+export const STORES = 30 * 86400000;
+export const MAX_ITEMS = 300;
+const CREATE = 1; // o que o calendário deixa fazer (supported_features)
+const error = (code, message) => Object.assign(new Error(message), { code });
 const itemOk = (x) =>
   !!x && Number.isFinite(x.em) && ["id", "cal", "uid"].every((k) => typeof x[k] === "string" && x[k]) && Array.isArray(x.series) && x.series.length > 0 && x.series.every((s) => !!s && typeof s.start === "string" && typeof s.end === "string");
-const mesmoNome = (a, b) => foldText(a.summary) === foldText(b.summary);
+const sameName = (a, b) => foldText(a.summary) === foldText(b.summary);
 
-export class Apagados {
+export class Deleted {
   /**
    * dir: a pasta /data, com os anexos dos apagados; banco: o shared/database.js; home: a casa (os eventos lidos, os calendários e as trocas); arquivos: os anexos (data/attached-files.js); nome(id): o
    * nome do calendário; dizer(err): o erro como a pessoa o lê; agora: o relógio; espera (ms): quanto o Apagar espera pela leitura.
    */
-  constructor({ dir, banco, log, home, arquivos, nome = (id) => id, dizer = (err) => err.message, agora = () => Date.now(), espera = 8000 }) {
-    Object.assign(this, { banco, log, home, arquivos, nome, dizer, agora, espera, itens: [], faltaLer: true });
+  constructor({ dir, banco: bank, log, home, arquivos: files, nome: name = (id) => id, dizer: say = (err) => err.message, agora: now = () => Date.now(), espera: waits = 8000 }) {
+    Object.assign(this, { banco: bank, log, home, arquivos: files, nome: name, dizer: say, agora: now, espera: waits, itens: [], faltaLer: true });
     this.pastas = path.join(dir, "apagados");
-    banco.aoRefazer.push(() => this.gravar());
+    bank.aoRefazer.push(() => this.gravar());
     try {
-      this._ler();
+      this._read();
     } catch (err) {
       log.warn(`Não consegui ler os apagados: ${err.message}. Tento de novo antes de gravar.`);
     }
   }
 
   /** O que está no banco entra na memória, uma vez, atrás do que já estiver nela. */
-  _ler() {
+  _read() {
     if (!this.faltaLer) return;
-    const { itens } = this.banco.lerSe("apagados");
-    this.itens.push(...(Array.isArray(itens) ? itens : []).filter((x) => itemOk(x) && !this.itens.some((y) => y.id === x.id)));
+    const { itens: items } = this.banco.lerSe("apagados");
+    this.itens.push(...(Array.isArray(items) ? items : []).filter((x) => itemOk(x) && !this.itens.some((y) => y.id === x.id)));
     this.faltaLer = false;
   }
 
@@ -53,62 +53,62 @@ export class Apagados {
    */
   async olha(o) {
     try {
-      return await this._olha(o);
+      return await this._peek(o);
     } catch (err) {
       this.log.warn(`Apagados: não consegui ler ${o.uid} de ${o.cal}: ${err.message}`);
       return null;
     }
   }
 
-  async _olha({ cal, uid, rid = "", proximos = false, raw = null }) {
-    const casa = this.home.trocas.casa();
-    const dele = (lista) => lista.filter((e) => donoDe(e) === uid);
-    const tem = (lista) => lista.some((e) => !rid || e.recurrence_id === rid);
-    let vezes = dele(this.home.eventosDe(cal));
-    const inteira = !rid && [raw, ...vezes].some((e) => e && e.rrule);
-    if (inteira || !tem(vezes)) {
-      const dia = raw ? diaDe(raw.start) : diaDaVez(rid);
-      const lidas = dele(await this.noPrazo(casa.perto(cal, dia ? [dia] : [], inteira || proximos || !dia)));
-      if (tem(lidas)) vezes = lidas;
+  async _peek({ cal, uid, rid = "", proximos: upcoming = false, raw = null }) {
+    const home = this.home.trocas.casa();
+    const dele = (itemList) => itemList.filter((e) => ownerOf(e) === uid);
+    const has = (itemList) => itemList.some((e) => !rid || e.recurrence_id === rid);
+    let times = dele(this.home.eventosDe(cal));
+    const whole = !rid && [raw, ...times].some((e) => e && e.rrule);
+    if (whole || !has(times)) {
+      const day = raw ? dayOf(raw.start) : turnDay(rid);
+      const readItems = dele(await this.onTime(home.perto(cal, day ? [day] : [], whole || upcoming || !day)));
+      if (has(readItems)) times = readItems;
     }
-    if (!tem(vezes)) vezes = raw ? [{ ...raw, uid, ...(rid ? { recurrence_id: rid } : {}) }] : [];
-    if (!vezes.length) return null;
-    const corte = rid ? vezes.find((e) => e.recurrence_id === rid) : null;
-    if (corte) vezes = proximos ? vezes.filter((e) => msDe(e.start) >= msDe(corte.start)) : [{ ...corte, rrule: "" }];
+    if (!has(times)) times = raw ? [{ ...raw, uid, ...(rid ? { recurrence_id: rid } : {}) }] : [];
+    if (!times.length) return null;
+    const cutoff = rid ? times.find((e) => e.recurrence_id === rid) : null;
+    if (cutoff) times = upcoming ? times.filter((e) => msFrom(e.start) >= msFrom(cutoff.start)) : [{ ...cutoff, rrule: "" }];
     // (o que o app tem lido vai mais longe do que a conta dos dias tirados)
-    const perto = vezes.filter((e) => diaDe(e.start) <= casa.ate);
-    const series = seriesDe(perto.length ? perto : vezes, perto.length ? { ate: casa.ate } : {});
+    const near = times.filter((e) => dayOf(e.start) <= home.ate);
+    const seriesList = seriesOf(near.length ? near : times, near.length ? { ate: home.ate } : {});
     return {
       cal,
       uid,
-      ...(corte ? { rid, escopo: proximos ? "proximos" : "vez" } : {}),
+      ...(cutoff ? { rid, escopo: upcoming ? "proximos" : "vez" } : {}),
       ...(!rid && this.home.store.data.vez[`${cal}|${uid}`] ? { vez: this.home.store.data.vez[`${cal}|${uid}`] } : {}), // De quem é a vez (o Revezar)
       ...(!rid && (this.home.store.data.folhas || {})[`${cal}|${uid}`] ? { folha: this.home.store.data.folhas[`${cal}|${uid}`] } : {}), // O Como se faz
-      series: [...series.filter((s) => s.rrule), ...series.filter((s) => !s.rrule)].map(({ uid: _, ...s }) => s),
+      series: [...seriesList.filter((s) => s.rrule), ...seriesList.filter((s) => !s.rrule)].map(({ uid: _, ...s }) => s),
     };
   }
 
   /** O que o calendário respondeu a tempo; sem resposta, nada. */
-  async noPrazo(leitura) {
-    let relogio;
-    const demorou = new Promise((r) => (relogio = setTimeout(r, this.espera, [])));
+  async onTime(reading) {
+    let clock;
+    const tookLong = new Promise((r) => (clock = setTimeout(r, this.espera, [])));
     try {
-      return await Promise.race([leitura.catch(() => []), demorou]);
+      return await Promise.race([reading.catch(() => []), tookLong]);
     } finally {
-      clearTimeout(relogio);
+      clearTimeout(clock);
     }
   }
 
   /** Saiu do calendário: fica aqui por 30 dias, com os anexos da série inteira (os de uma parte continuam com ela). Devolve o id. */
   saiu(x) {
     const id = crypto.randomBytes(6).toString("hex");
-    let anexos = null;
+    let attachments = null;
     try {
-      if (!x.rid && this.arquivos) anexos = this.arquivos.tirarPara(`${x.cal}|${x.uid}`, this.pasta(id));
+      if (!x.rid && this.arquivos) attachments = this.arquivos.tirarPara(`${x.cal}|${x.uid}`, this.pasta(id));
     } catch (err) {
       this.log.warn(`Apagados: os anexos de «${x.series[0].summary}» não vieram: ${err.message}`);
     }
-    this.itens = [{ id, em: this.agora(), nome: this.nome(x.cal), ...x, ...(anexos ? { anexos } : {}) }, ...this.itens].slice(0, MAX_ITENS);
+    this.itens = [{ id, em: this.agora(), nome: this.nome(x.cal), ...x, ...(attachments ? { anexos: attachments } : {}) }, ...this.itens].slice(0, MAX_ITEMS);
     this.gravar();
     return id;
   }
@@ -116,27 +116,27 @@ export class Apagados {
   // ------------------------------------------------------------------ o que volta
 
   /** Os dos últimos 30 dias, o mais novo primeiro. */
-  validos() {
-    const limite = this.agora() - GUARDA;
-    return this.itens.filter((x) => x.em > limite);
+  validItems() {
+    const limit = this.agora() - STORES;
+    return this.itens.filter((x) => x.em > limit);
   }
 
   /** O calendário existe e deixa criar (sem a lista deles, o Home Assistant acabou de abrir: não se sabe). */
-  aceita(cal) {
-    return !this.home.calState().size || !!(this.home.features(cal) & CRIAR);
+  isAccepted(cal) {
+    return !this.home.calState().size || !!(this.home.features(cal) & CREATE);
   }
 
   /** Para a tela e o CorrerIA. sem: o calendário dele não existe mais, ou não deixa criar; escopo: "vez" (só um dia da série) ou "proximos". */
   lista() {
-    return this.validos().map((x) => {
+    return this.validItems().map((x) => {
       const [s] = x.series;
-      const aceita = this.aceita(x.cal);
+      const isAccepted = this.isAccepted(x.cal);
       return {
         id: x.id,
         em: x.em,
         cal: x.cal,
-        calendario: aceita ? this.nome(x.cal) : x.nome || x.cal,
-        ...(aceita ? {} : { sem: true }),
+        calendario: isAccepted ? this.nome(x.cal) : x.nome || x.cal,
+        ...(isAccepted ? {} : { sem: true }),
         tipo: (parseKind(s.description) || {}).kind || "evento",
         ...(x.escopo ? { escopo: x.escopo } : {}),
         summary: s.summary,
@@ -152,92 +152,92 @@ export class Apagados {
    * está lá não entra em dobro. Devolve {voltaram, haviam: os que já estavam lá, calendario: o nome do último, cals: [os que mudaram],
    * falhas: [{nome, erro}], faltou: os dias de uma série que ficaram como os outros, ou a mais, como no data/bring-back.js}.
    */
-  async voltar(ids, para = "") {
-    const quais = this.validos().filter((x) => [].concat(ids).includes(x.id));
-    if (!quais.length) throw erro("not_found", "Já voltou, ou passou dos 30 dias.");
+  async goBack(ids, to = "") {
+    const whichOnes = this.validItems().filter((x) => [].concat(ids).includes(x.id));
+    if (!whichOnes.length) throw error("not_found", "Já voltou, ou passou dos 30 dias.");
     const out = { voltaram: 0, haviam: 0, calendario: "", cals: [], falhas: [], faltou: [] };
-    for (const cal of new Set(quais.map((x) => para || x.cal))) {
-      const deles = quais.filter((x) => (para || x.cal) === cal);
+    for (const cal of new Set(whichOnes.map((x) => to || x.cal))) {
+      const theirs = whichOnes.filter((x) => (to || x.cal) === cal);
       try {
-        await this._voltar(cal, deles, out);
+        await this._goBack(cal, theirs, out);
       } catch (err) {
-        const texto = this.dizer(err);
-        out.falhas.push(...deles.filter((x) => this.itens.includes(x)).map((x) => ({ nome: x.series[0].summary, erro: texto })));
+        const text = this.dizer(err);
+        out.falhas.push(...theirs.filter((x) => this.itens.includes(x)).map((x) => ({ nome: x.series[0].summary, erro: text })));
       }
     }
     return out;
   }
 
-  async _voltar(cal, deles, out) {
-    if (!this.aceita(cal)) throw erro("sem_calendario", `O calendário ${deles[0].cal === cal ? deles[0].nome || cal : this.nome(cal)} não está mais aqui. Escolha outro.`);
-    const casa = this.home.trocas.casa();
-    const lidos = await casa.ler(cal, Math.min(...deles.flatMap((x) => x.series).map((s) => msDe(s.start))));
-    const atuais = seriesDe(lidos, { ate: casa.ate });
-    const eram = out.voltaram;
-    const pronto = (x, la, vezes) => {
-      this.segue(x, cal, la, vezes, lidos);
+  async _goBack(cal, theirs, out) {
+    if (!this.isAccepted(cal)) throw error("sem_calendario", `O calendário ${theirs[0].cal === cal ? theirs[0].nome || cal : this.nome(cal)} não está mais aqui. Escolha outro.`);
+    const home = this.home.trocas.casa();
+    const readSet = await home.ler(cal, Math.min(...theirs.flatMap((x) => x.series).map((s) => msFrom(s.start))));
+    const current = seriesOf(readSet, { ate: home.ate });
+    const were = out.voltaram;
+    const isReady = (x, la, times) => {
+      this.segue(x, cal, la, times, readSet);
       this.itens = this.itens.filter((i) => i !== x);
       this.gravar();
       if (!out.cals.includes(cal)) out.cals.push(cal);
       Object.assign(out, { voltaram: out.voltaram + 1, calendario: this.nome(cal) });
     };
-    const faltam = deles.filter((x) => {
-      const la = this.jaEsta(x, lidos, atuais);
-      if (la) out.haviam++, pronto(x, la, vezesDe(lidos, donoDe(la)));
+    const stillMissing = theirs.filter((x) => {
+      const la = this.alreadyThere(x, readSet, current);
+      if (la) out.haviam++, isReady(x, la, timesOf(readSet, ownerOf(la)));
       return !la;
     });
-    if (faltam.length) {
-      const { criadas, iguais, aMais, erro: porque } = await criarSeries(cal, faltam.flatMap((x) => x.series), casa, { lidos, chaves: true });
-      for (const x of faltam) {
-        const [principal, ...outras] = x.series.map((s) => criadas.find((c) => c.serie === s));
-        if (!principal) out.falhas.push({ nome: x.series[0].summary, erro: this.dizer(porque || erro("ha_error", HA_FORA)) });
+    if (stillMissing.length) {
+      const { criadas: created, iguais: equal, aMais: extra, erro: why } = await createSeries(cal, stillMissing.flatMap((x) => x.series), home, { lidos: readSet, chaves: true });
+      for (const x of stillMissing) {
+        const [main, ...otherOnes] = x.series.map((s) => created.find((c) => c.serie === s));
+        if (!main) out.falhas.push({ nome: x.series[0].summary, erro: this.dizer(why || error("ha_error", HA_DOWN)) });
         else {
           // (o dia solto que não se soube de qual era: um evento à parte, com a marca do dia dele)
-          for (const c of outras) if (c && c.la && !principal.vezes.has(diaDe(c.serie.start))) principal.vezes.set(diaDe(c.serie.start), { uid: donoDe(c.la), vez: c.la.start });
-          pronto(x, principal.la, principal.vezes);
+          for (const c of otherOnes) if (c && c.la && !main.vezes.has(dayOf(c.serie.start))) main.vezes.set(dayOf(c.serie.start), { uid: ownerOf(c.la), vez: c.la.start });
+          isReady(x, main.la, main.vezes);
         }
       }
-      for (const [motivo, dias] of [["dia_igual", iguais], ["dia_a_mais", aMais]]) if (dias.length) out.faltou.push({ nome: this.nome(cal), eventos: dias.length, motivo, quais: dias.slice(0, 3).map((d) => d.summary) });
+      for (const [reason, days] of [["dia_igual", equal], ["dia_a_mais", extra]]) if (days.length) out.faltou.push({ nome: this.nome(cal), eventos: days.length, motivo: reason, quais: days.slice(0, 3).map((d) => d.summary) });
     }
-    if (deles.some((x) => parseKind(x.series[0].description))) this.home.noteCalendar(cal);
+    if (theirs.some((x) => parseKind(x.series[0].description))) this.home.noteCalendar(cal);
     this.home.refreshCalendar(cal);
     this.home.changed();
-    this.log.info(`Apagados: ${out.voltaram - eram} de ${deles.length} de volta em ${cal}`);
+    this.log.info(`Apagados: ${out.voltaram - were} de ${theirs.length} de volta em ${cal}`);
   }
 
   /** O mesmo, já no calendário: um backup o trouxe, ou alguém o criou de novo. */
-  jaEsta(x, lidos, atuais) {
+  alreadyThere(x, readSet, current) {
     const [s] = x.series;
-    if (x.escopo === "vez") return lidos.find((e) => msDe(e.start) === msDe(s.start) && mesmoNome(e, s)) || null;
-    return comparar([{ ...s, uid: x.rid ? "" : x.uid }], atuais)[0].la;
+    if (x.escopo === "vez") return readSet.find((e) => msFrom(e.start) === msFrom(s.start) && sameName(e, s)) || null;
+    return compare([{ ...s, uid: x.rid ? "" : x.uid }], current)[0].la;
   }
 
   /** O que é dele vai para o evento novo (la), como numa troca; o calendário que ainda não o mostrou diz o uid numa das próximas leituras. */
-  segue(x, cal, la, vezes, lidos) {
-    const { trocas } = this.home;
+  segue(x, cal, la, times, readSet) {
+    const { trocas: swaps } = this.home;
     const [s] = x.series;
-    const de = x.rid ? trocas.atual(x.cal, x.uid) : { cal: x.cal, uid: x.uid }; // a série de onde o dia saiu pode ter outro uid agora
+    const src = x.rid ? swaps.atual(x.cal, x.uid) : { cal: x.cal, uid: x.uid }; // a série de onde o dia saiu pode ter outro uid agora
     if (x.vez) this.home.store.setVez(`${x.cal}|${x.uid}`, x.vez); // e segue com o resto para o evento novo
-    if (x.folha) this.home.como.poe(`${x.cal}|${x.uid}`, x.folha);
+    if (x.folha) this.home.como.put(`${x.cal}|${x.uid}`, x.folha);
     try {
-      if (x.anexos) this.arquivos.porDe(this.pasta(x.id), x.anexos, la ? `${cal}|${donoDe(la)}` : `${de.cal}|${de.uid}`);
+      if (x.anexos) this.arquivos.porDe(this.pasta(x.id), x.anexos, la ? `${cal}|${ownerOf(la)}` : `${src.cal}|${src.uid}`);
     } catch (err) {
       this.log.warn(`Apagados: os anexos de «${s.summary}» não voltaram: ${err.message}`);
     }
-    if (la && de.cal === cal && de.uid === donoDe(la)) return; // voltou por fora daqui, o mesmo
+    if (la && src.cal === cal && src.uid === ownerOf(la)) return; // voltou por fora daqui, o mesmo
     const t = {
       em: new Date(this.agora()).toISOString(),
-      ...de,
+      ...src,
       para: cal,
-      antes: x.escopo === "vez" ? { ...s, start: noDia(s.start, diaDaVez(x.rid) || diaDe(s.start)) } : s,
+      antes: x.escopo === "vez" ? { ...s, start: onDay(s.start, turnDay(x.rid) || dayOf(s.start)) } : s,
       depois: s,
       passo: "seguir",
       ...(x.rid ? { rid: x.rid } : {}),
       ...(x.escopo === "proximos" ? { proximos: true } : {}),
     };
-    if (la) trocas.segue(t, la, vezes);
-    else trocas.lista.push({ ...t, novo: "", havia: [...new Set([de.uid, ...lidos.filter((e) => mesmoNome(e, s)).map(donoDe)])] });
-    trocas.grava();
+    if (la) swaps.segue(t, la, times);
+    else swaps.lista.push({ ...t, novo: "", havia: [...new Set([src.uid, ...readSet.filter((e) => sameName(e, s)).map(ownerOf)])] });
+    swaps.grava();
   }
 
   // ------------------------------------------------------------------ o arquivo
@@ -247,42 +247,42 @@ export class Apagados {
   }
 
   /** O Restaurar e o Importar trouxeram (trocas: as do data/bring-back.js, de cada uid de antes para o novo): saem daqui. */
-  voltou(trocas) {
-    this.fica((x) => x.rid || !trocas.has(`${x.cal}|${x.uid}`));
+  voltou(swaps) {
+    this.stays((x) => x.rid || !swaps.has(`${x.cal}|${x.uid}`));
   }
 
   /** Os que fizeram 30 dias saem, com os anexos. */
   limpa() {
-    const ok = new Set(this.validos());
-    this.fica((x) => ok.has(x));
+    const ok = new Set(this.validItems());
+    this.stays((x) => ok.has(x));
   }
 
   /** Começar do zero: a lista, até a que não deu para ler, e todas as pastas. */
   zerar() {
-    const havia = this.itens.length || this.faltaLer;
+    const existed = this.itens.length || this.faltaLer;
     Object.assign(this, { itens: [], faltaLer: false });
-    if (havia) this.gravar();
-    this._tiraPastas(() => true);
+    if (existed) this.gravar();
+    this._removeFolders(() => true);
   }
 
   /**
    * Só os que ficam, e as pastas deles. Uma sem dono é de um pedido que parou no meio ou de uma lista que se perdeu (o banco estragou, e
    * a cópia dele é de ontem): essa espera os mesmos 30 dias.
    */
-  fica(quem) {
-    const saem = new Set(this.itens.filter((x) => !quem(x)).map((x) => x.id));
-    if (saem.size) {
-      this.itens = this.itens.filter((x) => !saem.has(x.id));
+  stays(who) {
+    const theyLeave = new Set(this.itens.filter((x) => !who(x)).map((x) => x.id));
+    if (theyLeave.size) {
+      this.itens = this.itens.filter((x) => !theyLeave.has(x.id));
       if (!this.gravar()) return; // a lista de antes ainda está no banco: as pastas esperam
     }
     const ids = new Set(this.itens.map((x) => x.id));
-    const velha = (d) => this.agora() - fs.statSync(this.pasta(d)).ctimeMs > GUARDA;
-    if (!this.faltaLer) this._tiraPastas((d) => !ids.has(d) && (saem.has(d) || velha(d)));
+    const stale = (d) => this.agora() - fs.statSync(this.pasta(d)).ctimeMs > STORES;
+    if (!this.faltaLer) this._removeFolders((d) => !ids.has(d) && (theyLeave.has(d) || stale(d)));
   }
 
-  _tiraPastas(sai) {
+  _removeFolders(leaves) {
     try {
-      if (fs.existsSync(this.pastas)) for (const d of fs.readdirSync(this.pastas)) if (sai(d)) fs.rmSync(this.pasta(d), { recursive: true, force: true });
+      if (fs.existsSync(this.pastas)) for (const d of fs.readdirSync(this.pastas)) if (leaves(d)) fs.rmSync(this.pasta(d), { recursive: true, force: true });
     } catch (err) {
       this.log.warn(`Apagados: a limpeza falhou: ${err.message}`);
     }
@@ -291,7 +291,7 @@ export class Apagados {
   /** Devolve se gravou. */
   gravar() {
     try {
-      this._ler();
+      this._read();
       this.banco.gravar("apagados", { versao: 1, itens: this.itens });
       return true;
     } catch (err) {

@@ -7,9 +7,9 @@ import settings
 from shared import moved_app
 
 if __name__ == "__main__":  # antes de carregar o resto: há módulos que leem os dados ao abrir
-    moved_app.receber(settings.DATA_DIR, settings.SHARE_DIR, "inventario", settings.log.info)
+    moved_app.receive(settings.DATA_DIR, settings.SHARE_DIR, "inventario", settings.log.info)
 
-from shared.http_app import MIME, Pedido, Servidor
+from shared.http_app import MIME, Request, Server
 from shared import access_control
 from shared import admin_only
 import json
@@ -29,35 +29,35 @@ from services import access, attachments as services_attachments, manual_recall,
 import contextlib
 
 
-class Handler(Pedido):
-    APP, DEV, ERRO = "InventarIA", settings.DEV, "error"
+class Handler(Request):
+    APP, DEV, ERROR = "InventarIA", settings.DEV, "error"
 
     @property
-    def ACESSO(self):  # quem abre este app
-        return access.ACESSO
+    def ACCESS(self):  # quem abre este app
+        return access.ACCESS
     server_version = f"InventarIA/{settings.VERSION}"
     protocol_version = "HTTP/1.1"
 
     # -- respostas
     def send_bytes(self, status, body: bytes, ctype: str, headers: dict | None = None):
-        self.enviar(status, body, ctype, headers)
+        self.submit(status, body, ctype, headers)
 
     def send_json(self, obj, status=200):
-        self.enviar(status, obj)
+        self.submit(status, obj)
 
     def send_file(self, path, ctype=None, cache="no-cache"):
         try:
             with open(path, "rb") as f:
                 body = f.read()
         except (FileNotFoundError, IsADirectoryError, NotADirectoryError, ValueError):  # ValueError: byte nulo no caminho
-            return self.erro(404, "Arquivo não encontrado.")
-        return self.guardado(body, ctype or MIME.get(os.path.splitext(path)[1].lower(), "application/octet-stream"), cache)
+            return self.error(404, "Arquivo não encontrado.")
+        return self.kept(body, ctype or MIME.get(os.path.splitext(path)[1].lower(), "application/octet-stream"), cache)
 
-    def send_disco(self, path, ctype, nome):
+    def send_disco(self, path, ctype, name):
         """Um arquivo feito agora no tmp (o backup em zip e o Relatório para o seguro), aos poucos: nunca inteiro na memória."""
         self.send_response(200)
-        for k, v in {**security.CABECALHOS, "Content-Type": ctype, "Content-Length": str(os.path.getsize(path)),
-                     "Content-Disposition": f'attachment; filename="{nome}"', "Cache-Control": "no-store"}.items():
+        for k, v in {**security.HEADERS, "Content-Type": ctype, "Content-Length": str(os.path.getsize(path)),
+                     "Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "no-store"}.items():
             self.send_header(k, v)
         self.end_headers()
         with open(path, "rb") as f:
@@ -65,10 +65,10 @@ class Handler(Pedido):
 
     # -- entrada
     def user(self):
-        return self.quem_usa()[:60] or None
+        return self.who_uses()[:60] or None
 
     def content_length(self) -> int:
-        n = self.tamanho()
+        n = self.dimension()
         if n < 0:
             self.close_connection = True
             self._body_read = True
@@ -154,35 +154,35 @@ class Handler(Pedido):
 
     def dispatch(self, method):
         self._body_read = False
-        self._erro = "error"
+        self._error = "error"
         try:
             url = urlparse(self.path)
             path = unquote(url.path)
             if path == "/api/integracao/ferramentas":
                 # o CorrerIA (WhatsApp, Claude e Gemini), com a chave de share/inventario/correria.json; os erros em {"erro"}
-                self._erro = "erro"
-                if not (integrations_apps.correria_enabled() and integrations_apps.CORRERIA.autorizado(self.headers, marcar=False)):
+                self._error = "erro"
+                if not (integrations_apps.correria_enabled() and integrations_apps.CORRERIA.authorized(self.headers, mark=False)):
                     raise settings.ApiError(401, "Chave inválida ou CorrerIA desligado no InventarIA.")
             elif path.startswith("/api/integracao/"):
                 # outros apps do Home Assistant (ResolvIA) chegam pela rede interna, com a chave de share/inventario
-                if not integrations_apps.CONEXAO.autorizado(self.headers):
+                if not integrations_apps.CONNECTION.authorized(self.headers):
                     raise settings.ApiError(401, "Chave inválida.")
-                if store.STORE.ruim:  # Um erro, e não uma lista vazia: o outro app fica com o que já tinha lido
-                    raise settings.ApiError(503, settings.NAO_ABRIU_FORA)
+                if store.STORE.bad:  # Um erro, e não uma lista vazia: o outro app fica com o que já tinha lido
+                    raise settings.ApiError(503, settings.DID_NOT_OPEN_OUTSIDE)
             elif not settings.DEV and self.client_address[0] not in settings.ALLOWED_IPS:
                 raise settings.ApiError(403, "Abra o InventarIA pelo Home Assistant.")
             else:  # A tela pelo ingress diz o endereço dela no navegador (o tela do correria.json)
                 # O Home Assistant 2027.12 manda só o X-Forwarded-Prefix, igual; com os dois, o de sempre (um Home Assistant mais velho deixa passar
                 # o do navegador)
-                integrations_apps.CORRERIA.nota_tela(self.headers.get("X-Ingress-Path") or self.headers.get("X-Forwarded-Prefix"))
-                nao = access.ACESSO.barra(self.headers, self.client_address[0])  # Quem abre este app
-                if nao:
+                integrations_apps.CORRERIA.invoice_screen(self.headers.get("X-Ingress-Path") or self.headers.get("X-Forwarded-Prefix"))
+                no = access.ACCESS.bar(self.headers, self.client_address[0])  # Quem abre este app
+                if no:
                     self.drain()
                     if method == "GET" and path in ("", "/", "/index.html"):
-                        return self.send_bytes(nao[0], access_control.pagina(self.APP, nao[1]), MIME[".html"])
-                    raise settings.ApiError(nao[0], nao[1], codigo="sem_acesso")
+                        return self.send_bytes(no[0], access_control.page(self.APP, no[1]), MIME[".html"])
+                    raise settings.ApiError(no[0], no[1], codigo="sem_acesso")
                 if method == "POST":
-                    self.so_quem_administra(path)
+                    self.admins_only(path)
             query = parse_qs(url.query)
             for m, rx, fn in table.ROUTES:
                 if m == method:
@@ -196,24 +196,24 @@ class Handler(Pedido):
             raise settings.ApiError(404, "Endereço não encontrado.")
         except settings.ApiError as e:
             self.drain()
-            self.send_json({self._erro: e.msg, **e.extra}, e.status)
+            self.send_json({self._error: e.msg, **e.extra}, e.status)
         except (BrokenPipeError, ConnectionResetError):
             self.close_connection = True
         except Exception as e:  # noqa: BLE001
             settings.log.exception("Erro em %s %s", method, self.path)
             self.drain()
-            if settings.disco_cheio(e):  # Outro arquivo que não coube (um envio, as pesquisas da IA)
-                return self.send_json({self._erro: settings.DISCO_CHEIO}, 507)
-            self.send_json({self._erro: "Erro interno. Tente de novo."}, 500)  # o detalhe fica no log, não vai à tela
+            if settings.disk_full(e):  # Outro arquivo que não coube (um envio, as pesquisas da IA)
+                return self.send_json({self._error: settings.DISK_FULL}, 507)
+            self.send_json({self._error: "Não consegui fazer isso. Tente de novo."}, 500)  # o detalhe fica no log, não vai à tela
         return None
 
-    def so_quem_administra(self, path):
+    def admins_only(self, path):
         """Importar (já no começo do envio), restaurar e apagar tudo, só
-        quem administra. A recusa vem antes de o app olhar o que chegou. E as chaves da casa (r_integracoes_put)."""
-        acao = next((a for rx, a in table.SO_ADM if re.fullmatch(rx, path)), None)
-        nao = admin_only.recusa(home_assistant.ha_ws, self.usuario(), acao, settings.DEV) if acao else None
-        if nao:
-            raise settings.ApiError(nao[0], nao[1], codigo="so_adm")
+        quem administra. A recusa vem antes de o app olhar o que chegou. E as chaves da casa (r_integrations_put)."""
+        action = next((a for rx, a in table.ADM_ONLY if re.fullmatch(rx, path)), None)
+        no = admin_only.refusal(home_assistant.ha_ws, self.user_id(), action, settings.DEV) if action else None
+        if no:
+            raise settings.ApiError(no[0], no[1], codigo="so_adm")
 
     def drain(self):
         if not self._body_read and self.command in ("POST", "PUT", "DELETE"):
@@ -238,7 +238,7 @@ class Handler(Pedido):
                     html = f.read().replace("%%V%%", settings.VERSION)
             except FileNotFoundError:
                 raise settings.ApiError(404, "Interface não encontrada.") from None
-            return self.guardado(html.encode("utf-8"), MIME[".html"])
+            return self.kept(html.encode("utf-8"), MIME[".html"])
         m = re.fullmatch(r"/(photos|thumbs)/([^/]+)", path)
         if m:
             name = m.group(2)
@@ -252,27 +252,27 @@ class Handler(Pedido):
                     raise settings.ApiError(404, "Foto não encontrada.")
                 return self.send_file(p, cache="no-cache")
             return self.send_file(p, cache="private, max-age=31536000, immutable")
-        return self.arquivo(settings.WEB_DIR, path)
+        return self.file(settings.WEB_DIR, path)
 
 
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", datefmt="%Y-%m-%d %H:%M:%S")
     store.STORE.load()
-    manual_recall.busca_migrar()  # Sem a chave própria; o recall do mês vira a conferência sozinha
+    manual_recall.search_migrate()  # Sem a chave própria; o recall do mês vira a conferência sozinha
     restore.cleanup_uploads()
-    services_attachments.faxina()
+    services_attachments.housekeeping()
     web_pages.web_jobs_cleanup(max_age=0)
     threading.Thread(target=usage.usage_sensor_loop, daemon=True).start()
     threading.Thread(target=news_batch.news_auto_loop, daemon=True).start()
-    threading.Thread(target=integrations_apps.conexao_loop, daemon=True).start()
-    threading.Thread(target=access.ACESSO.laco, daemon=True).start()  # Quem abre, para os outros apps e o menu do Home Assistant
+    threading.Thread(target=integrations_apps.connection_loop, daemon=True).start()
+    threading.Thread(target=access.ACCESS.loop, daemon=True).start()  # Quem abre, para os outros apps e o menu do Home Assistant
     threading.Thread(target=recall_alerts.recall_loop, daemon=True).start()  # A cada N dias, no horário
     threading.Thread(target=backup.backup_loop, daemon=True).start()  # Criar backup sozinho
-    threading.Thread(target=warranty.garantias_loop, daemon=True).start()  # Avisar a garantia que vence
-    threading.Thread(target=resolvia.ligar_loop, daemon=True).start()  # O item das tarefas criadas com o ResolvIA fechado
+    threading.Thread(target=warranty.warranties_loop, daemon=True).start()  # Avisar a garantia que vence
+    threading.Thread(target=resolvia.link_loop, daemon=True).start()  # O item das tarefas criadas com o ResolvIA fechado
     threading.Thread(target=tables.LIMITS.loop, daemon=True).start()  # As tabelas que mudam por fora
-    threading.Thread(target=services_attachments.faxina_loop, daemon=True).start()  # O que fez 30 dias sai do disco
-    srv = Servidor(("0.0.0.0", settings.PORT), Handler)
+    threading.Thread(target=services_attachments.cleanup_loop, daemon=True).start()  # O que fez 30 dias sai do disco
+    srv = Server(("0.0.0.0", settings.PORT), Handler)
     settings.log.info("InventarIA %s ouvindo na porta %d%s", settings.VERSION, settings.PORT, " (modo dev)" if settings.DEV else "")
     with contextlib.suppress(KeyboardInterrupt):
         srv.serve_forever()

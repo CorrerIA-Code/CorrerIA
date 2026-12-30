@@ -107,7 +107,7 @@ def miss(parcel, code, courier=""):
 
 
 def tidy(parcels, today):
-    return parcel_rules.arrumar(parcels, today, KEPT_DAYS)
+    return parcel_rules.tidy(parcels, today, KEPT_DAYS)
 
 
 # ------------------------------------------------------------ quando perguntar de novo
@@ -119,7 +119,7 @@ def is_quiet(parcel, today):
 def is_followed(parcel, today):
     """Vale a pena perguntar sozinho por ela? A que esperava pelo CPF volta a perguntar quando ele chega (proxima vai a zero)."""
     stuck = parcel["falta"] in NEEDS_HAND and parcel["proxima"]
-    return parcel_rules.aberta(parcel) and parcel["situacao"] not in ("entregue", "devolvida") and not stuck and not is_quiet(parcel, today)
+    return parcel_rules.opened(parcel) and parcel["situacao"] not in ("entregue", "devolvida") and not stuck and not is_quiet(parcel, today)
 
 
 def reserve_of(quota):
@@ -186,7 +186,7 @@ def notices(parcels, today):
     e-mail da loja já avisou hoje."""
     day, out = today.isoformat(), []
     for situation, title in NOTICES.items():
-        waiting = [p for p in parcels if p.get("avisar") == situation and parcel_rules.aberta(p)]
+        waiting = [p for p in parcels if p.get("avisar") == situation and parcel_rules.opened(p)]
         told = [p for p in waiting if situation == "saiu" and p["avisou"] == day and p.get("email_saiu") == day]
         for group, text in (([p for p in waiting if p not in told], " ".join(_named(p, situation) for p in waiting if p not in told)), (told, "")):
             if group:
@@ -196,7 +196,7 @@ def notices(parcels, today):
 
 def _named(parcel, situation):
     last = moves(parcel)[-1:] if situation == "retirar" else []
-    return f"{parcel_rules.nome(parcel)}{', em ' + last[0]['onde'] if last and last[0]['onde'] else ''}."
+    return f"{parcel_rules.name(parcel)}{', em ' + last[0]['onde'] if last and last[0]['onde'] else ''}."
 
 
 # ------------------------------------------------------------ o que dizer de cada recusa

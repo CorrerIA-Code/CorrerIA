@@ -8,13 +8,13 @@ import zipfile
 from _boot import AppServer
 
 
-class Emprestado(unittest.TestCase):
+class Lent(unittest.TestCase):
     def item(self, app, iid="sal-001"):
         return next(i for i in app.data()["items"] if i["id"] == iid)
 
     def test_emprestar_reiniciar_exportar_e_devolver(self):
         app = AppServer()
-        root, porta = app.root, app.port
+        root, port = app.root, app.port
         try:
             self.assertEqual(app.data()["lentNames"], [])
             r = app.ok("PUT", "api/items/sal-001", {"lentTo": "Beto (tel. 11 98765-4321)", "lentAt": "2026-10-20", "_base": self.item(app)["updatedAt"]})
@@ -22,15 +22,15 @@ class Emprestado(unittest.TestCase):
             self.assertNotIn("98765", r["item"]["lentTo"])
             app.ok("PUT", "api/items/sal-001", {"lentTo": "Beto", "lentAt": "2026-10-20"})
             app.stop(clean=False)
-            app = AppServer(root=root, port=porta)
+            app = AppServer(root=root, port=port)
             self.assertEqual((self.item(app)["lentTo"], self.item(app)["lentAt"], app.data()["lentNames"][0]), ("Beto", "2026-10-20", "Beto"))
-            st, _, corpo = app.get("api/export.zip")
+            st, _, body = app.get("api/export.zip")
             self.assertEqual(st, 200)
-            with zipfile.ZipFile(io.BytesIO(corpo)) as z:
+            with zipfile.ZipFile(io.BytesIO(body)) as z:
                 d = json.loads(z.read("inventario.json"))
-                planilha = z.read("inventario.csv").decode("utf-8-sig")
+                spreadsheet = z.read("inventario.csv").decode("utf-8-sig")
             self.assertEqual(next(i for i in d["items"] if i["id"] == "sal-001")["lentTo"], "Beto")
-            self.assertTrue(planilha.splitlines()[0].endswith("Emprestado para;Emprestado desde"))
+            self.assertTrue(spreadsheet.splitlines()[0].endswith("Emprestado para;Emprestado desde"))
             st, _, out = app.put("api/items/sal-001", {"lentTo": "Beto", "lentAt": "20/13/2026"})
             self.assertEqual((st, out["error"]), (400, "Emprestado desde: uma data, como 20/12/2026."))
             app.ok("PUT", "api/items/sal-001", {"lentTo": ""})

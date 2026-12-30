@@ -51,7 +51,7 @@ def covers(a):
     return texts(a.locator(".shelf .cover:not(.add) .sticker b"))
 
 
-def in_agora(a):
+def in_now(a):
     return a.evaluate("(el) => [...new Set(el._schedule().map((e) => el._block(e.block).name))]")
 
 
@@ -76,7 +76,7 @@ with sync_playwright() as p:
         pg.wait_for_timeout(500)
 
         # ---- Agora: the archived Viagem (08:00) never opens by itself
-        check("Viagem" not in in_agora(a), f"{tag}: Viagem is not in the day of Agora ({in_agora(a)})")
+        check("Viagem" not in in_now(a), f"{tag}: Viagem is not in the day of Agora ({in_now(a)})")
 
         # ---- Blocos: the shelf without it, Arquivados (1) folded at the end
         a.locator("nav .tab", has_text="Blocos").click()
@@ -118,7 +118,7 @@ with sync_playwright() as p:
         pg.wait_for_timeout(500)
         check(a.locator(".toast").inner_text().strip() == "Bloco de volta aos blocos", f"{tag}: Desarquivar says so")
         check(a.locator(".arch-card").count() == 0 and a.locator(".when-line").count() == 0, f"{tag}: back to normal (1.74.2: sem a linha do Abre sozinho)")
-        check("Viagem" in in_agora(a), f"{tag}: back in Agora at 08:00")
+        check("Viagem" in in_now(a), f"{tag}: back in Agora at 08:00")
 
         # ---- Arquivar bloco in its sheet (with the rest of the sheet); the phone's Back closes the sheet
         a.evaluate("(el) => el._openBlockSheet(el._block(el._view().id))")  # Sem a linha do Abre sozinho, o Ajustes do bloco (o lápis de Blocos)
@@ -170,17 +170,17 @@ with sync_playwright() as p:
         check(chip.count() == 1 and chip.inner_text().strip() == "Incluir arquivados" and chip.get_attribute("aria-pressed") == "false", f"{tag}: Incluir arquivados, off")
         chip.click()
         pg.wait_for_timeout(300)
-        metas = [" ".join(t.split()) for t in a.locator(".folha .onde").all_text_contents()]
-        check(len(metas) == 2 and all(m.startswith("Viagem da serra · ") and m.endswith(" · arquivado") for m in metas), f"{tag}: with it, the sheets of the archived block, marked ({metas})")
+        goals = [" ".join(t.split()) for t in a.locator(".folha .onde").all_text_contents()]
+        check(len(goals) == 2 and all(m.startswith("Viagem da serra · ") and m.endswith(" · arquivado") for m in goals), f"{tag}: with it, the sheets of the archived block, marked ({goals})")
         check(a.evaluate(OVER) == [], f"{tag}: nothing out of the screen in Buscar {a.evaluate(OVER)}")
         pg.screenshot(path=str(SHOTS / f"arquivar-{scheme}-{w}-buscar.png"))
         # With it, the archived ones after the others (even one written later), also without searching
         a.evaluate("(el) => { for (const p of el._data.pages) if (p.block === 'viagem00001') p.updated = Date.now(); el.requestUpdate(); }")
         a.locator(".search-box input").fill("domingo")
         pg.wait_for_timeout(300)
-        metas = [" ".join(t.split()) for t in a.locator(".folha .onde").all_text_contents()]
-        arch = [m.endswith(" · arquivado") for m in metas]
-        check(len(metas) == 3 and arch == [False, False, True], f"{tag}: the sheet of the archived block after the others ({metas})")
+        goals = [" ".join(t.split()) for t in a.locator(".folha .onde").all_text_contents()]
+        arch = [m.endswith(" · arquivado") for m in goals]
+        check(len(goals) == 3 and arch == [False, False, True], f"{tag}: the sheet of the archived block after the others ({goals})")
         a.locator(".search-box input").fill("")
         pg.wait_for_timeout(300)
         names = a.locator(".folha .onde > span:first-child").all_text_contents()

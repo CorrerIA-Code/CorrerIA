@@ -68,7 +68,7 @@ button.side-brand.ir-inicio { display: block; width: 100%; }
 
 /* ---------- abas (Configurações, Concluídos e Adicionar) */
 /* A barra do CorrerIA, presa no alto ao rolar, com a borda fina, os mesmos espaços e as abas sem encolher. Dentro do .abas-wrap (é ele que fica
-   preso); do lado em que há mais abas, a ponta some aos poucos, com uma seta (o marcarAbas do app.js) */
+   preso); do lado em que há mais abas, a ponta some aos poucos, com uma seta (o markAllTabs do app.js) */
 .abas-wrap { position: sticky; top: 0; z-index: 15; margin: 0 0 18px; }
 .abas { display: flex; gap: 2px; padding: 4px; min-height: 50px; align-items: center; border-radius: 14px; background: var(--card-2); border: 1px solid var(--line); box-shadow: 0 0 0 8px var(--bg); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
 .abas button { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 10px; border-radius: 10px; color: var(--muted); font: 500 15px/1 var(--font); white-space: nowrap; }

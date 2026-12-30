@@ -14,15 +14,15 @@ async def body(r, p):
     await r.open(pg, "#/", "body")
     await pg.reload()
     await pg.wait_for_function("() => typeof window.__haOpen === 'function'")
-    sala = r.data()["rooms"][0]
+    living_room = r.data()["rooms"][0]
 
-    await pg.evaluate("(p) => window.__haOpen(p)", "/comodo/" + quote(sala["name"].upper()))
-    await pg.wait_for_function("(h) => location.hash === h", arg="#/c/" + quote(sala["id"]))
+    await pg.evaluate("(p) => window.__haOpen(p)", "/comodo/" + quote(living_room["name"].upper()))
+    await pg.wait_for_function("(h) => location.hash === h", arg="#/c/" + quote(living_room["id"]))
     r.check(True, "pelo nome (em maiúsculas): abre o cômodo")
 
     await pg.evaluate("location.hash = '#/'")
-    await pg.evaluate("(p) => window.__haOpen(p)", "/comodo/" + sala["id"])
-    await pg.wait_for_function("(h) => location.hash === h", arg="#/c/" + quote(sala["id"]))
+    await pg.evaluate("(p) => window.__haOpen(p)", "/comodo/" + living_room["id"])
+    await pg.wait_for_function("(h) => location.hash === h", arg="#/c/" + quote(living_room["id"]))
     r.check(True, "pelo id também")
 
     await pg.evaluate("location.hash = '#/'")

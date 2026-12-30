@@ -1,11 +1,11 @@
 // As pessoas da casa: quem está usando, quem escreveu e o que cada uma pode ver.
 import { default as path } from "node:path";
-import { PessoasCronologia } from "../integrations/cronologia-people.js";
-import { abre } from "../shared/access.js";
-import { SHARE_DIR, ha, acesso } from "./context.js";
+import { CronologiaPeople } from "../integrations/cronologia-people.js";
+import { opens } from "../shared/access.js";
+import { SHARE_DIR, ha, access } from "./context.js";
 
 // The people and pets of the CronologIA with their colors (the buttons of a person here)
-const pessoasCronologia = new PessoasCronologia({ shareRoot: path.dirname(SHARE_DIR) });
+const cronologiaPeople = new CronologiaPeople({ shareRoot: path.dirname(SHARE_DIR) });
 
 // De quem é: the people of the house (person.* in Home Assistant), [{id, name, user_id}] by name, kept for a minute
 export let peopleCache = { at: 0, list: null };
@@ -24,7 +24,7 @@ async function people(fresh = false) {
 export const peopleSafe = (fresh) => people(fresh).catch(() => null);
 
 /** Quem escreve, para o histórico: a pessoa da casa deste login (a última lista lida) ou, sem ela, o nome do login. */
-export function quemEscreve(user) {
+export function whoWrites(user) {
   const me = user.id && peopleCache.list ? peopleCache.list.find((p) => p.user_id === user.id) : null;
   return me ? me.name : user.name || "";
 }
@@ -36,8 +36,8 @@ export function quemEscreve(user) {
 export async function peopleFor(user, fresh = false) {
   const list = (await peopleSafe(fresh)) || [];
   const me = user.id ? list.find((p) => p.user_id === user.id) : null;
-  return { people: list.map((p) => p.name), person: me ? me.name : "", pessoas: pessoasCronologia.lista() };
+  return { people: list.map((p) => p.name), person: me ? me.name : "", pessoas: cronologiaPeople.lista() };
 }
 /** O que vai a cada tela: o caminho para outro app, só para quem abre esse app. */
-export const daPessoa = (e, uid) =>
-  e.kind === "gravacoes" ? { ...e, janelas: Object.fromEntries(Object.entries(e.janelas).map(([app, tela]) => [app, tela && abre(acesso.share, app, uid) ? tela : ""])) } : e;
+export const ofPerson = (e, uid) =>
+  e.kind === "gravacoes" ? { ...e, janelas: Object.fromEntries(Object.entries(e.janelas).map(([app, screen]) => [app, screen && opens(access.share, app, uid) ? screen : ""])) } : e;

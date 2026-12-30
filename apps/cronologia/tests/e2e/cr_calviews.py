@@ -34,14 +34,14 @@ async def main():
         title = lambda: a.locator(".cal-mes").first.inner_text()  # The month below the title Calendário
         mode = lambda m: a.locator(".seg.compact button", has_text=re.compile(r"^\s*" + m + r"\s*$"))
         nav = lambda which: a.locator(f".cal-nav .icon-btn[aria-label='{which}']")
-        hoje = a.locator(".cal-nav .hoje-btn", has_text="Hoje")  # Na linha do mês, ao lado do < >
+        today_date = a.locator(".cal-nav .hoje-btn", has_text="Hoje")  # Na linha do mês, ao lado do < >
         await a.locator(".tab", has_text="Calendário").click(); await A.wait_for_timeout(500)
 
         # Mês: the grid from Monday (the default, the same as the placar), a tap on a day lists it, the arrows change the month, Hoje comes back
         await mode("Mês").click(); await A.wait_for_timeout(700)
-        abas = await a.locator(".cal-tools .cal-modo > button").evaluate_all("""(bs) => bs.map((b) => { const i = b.querySelector('svg'), r = i && i.getBoundingClientRect();
+        tabs = await a.locator(".cal-tools .cal-modo > button").evaluate_all("""(bs) => bs.map((b) => { const i = b.querySelector('svg'), r = i && i.getBoundingClientRect();
             return [!!(r && r.width > 0), getComputedStyle(b).fontSize, b.scrollWidth <= b.clientWidth + 1]; })""")
-        check(len(abas) == 5 and all(x[0] and x[2] for x in abas), f"1.215.0: at 390 px the five tabs with the icon, nothing cut ({abas})")
+        check(len(tabs) == 5 and all(x[0] and x[2] for x in tabs), f"1.215.0: at 390 px the five tabs with the icon, nothing cut ({tabs})")
         check(await a.locator(".cal-top .cal-nav .hoje-btn").count() == 1 and await a.locator(".cal-tools .pick").count() == 0, "1.215.0: Hoje on the month's line, next to < >")
         check((await a.locator("h1.page-title").first.inner_text()).strip() == "Calendário" and await a.locator("h1.page-title svg").count() >= 1, "1.161.0: the title Calendário, with its icon, like the other screens")
         check(await title() == month_title(today), f"Mês: the month's name ({await title()})")
@@ -65,9 +65,9 @@ async def main():
         check(await title() == month_title(nxt), f"Próximo: {await title()}")
         await nav("Anterior").click(); await nav("Anterior").click(); await A.wait_for_timeout(500)
         check(await title() == month_title(prv), f"Anterior twice: {await title()}")
-        check("on" not in (await hoje.get_attribute("class")), "Hoje is not lit away from today")
-        await hoje.click(); await A.wait_for_timeout(500)
-        check(await title() == month_title(today) and "on" in (await hoje.get_attribute("class")), "Hoje comes back")
+        check("on" not in (await today_date.get_attribute("class")), "Hoje is not lit away from today")
+        await today_date.click(); await A.wait_for_timeout(500)
+        check(await title() == month_title(today) and "on" in (await today_date.get_attribute("class")), "Hoje comes back")
         await A.screenshot(path=f"{SP}/shots/crcv-mes.png")
 
         # Semana: 7 columns from Monday, the arrows walk a week
@@ -83,7 +83,7 @@ async def main():
         await nav("Próximo").click(); await A.wait_for_timeout(600)
         w1 = ws0 + datetime.timedelta(days=7)
         check(await title() == span_title(w1, w1 + datetime.timedelta(days=6)) and await a.locator(".tg-col.today").count() == 0, f"Próximo: the next week ({await title()})")
-        await hoje.click(); await A.wait_for_timeout(500)
+        await today_date.click(); await A.wait_for_timeout(500)
         await A.screenshot(path=f"{SP}/shots/crcv-semana.png")
 
         # 3 dias: today and the next two; the arrows walk 3 days
@@ -93,7 +93,7 @@ async def main():
         await nav("Próximo").click(); await A.wait_for_timeout(500)
         check(await title() == span_title(DD(3), DD(5)), f"Próximo: 3 days later ({await title()})")
         check(await a.locator(".tgrid.three .tg-ev", has_text="Cinema").count() == 1, "Cinema in 3 days")
-        await hoje.click(); await A.wait_for_timeout(500)
+        await today_date.click(); await A.wait_for_timeout(500)
 
         # Dia: one column; tap an empty hour to create an event there
         await mode("Dia").click(); await A.wait_for_timeout(700)
@@ -121,7 +121,7 @@ async def main():
         top = await ev.evaluate("(e) => e.offsetTop")
         check(abs(top - hour * HOUR_H) <= 2, f"at its hour in the grid ({top}px)")
         await A.screenshot(path=f"{SP}/shots/crcv-dia.png")
-        await hoje.click(); await A.wait_for_timeout(400)
+        await today_date.click(); await A.wait_for_timeout(400)
 
         # Lista: the next 30 days by day; a day's head opens it in Dia; the arrows walk 30 days
         await mode("Lista").click(); await A.wait_for_timeout(900)
@@ -132,10 +132,10 @@ async def main():
         check(await a.locator(".panel.agenda .ev-row", has_text="Aniversário da Ana").count() >= 1 and await a.locator(".panel.agenda .ev-row", has_text="Viagem para Lisboa").count() == 0, "the next 30 days only")
         await a.locator(".panel.agenda .day-head", has_text="Amanhã").click(); await A.wait_for_timeout(600)
         check(await title() == "Amanhã" and "on" in (await mode("Dia").get_attribute("class")), "a day's head opens it in Dia")
-        await hoje.click(); await mode("Lista").click(); await A.wait_for_timeout(600)
+        await today_date.click(); await mode("Lista").click(); await A.wait_for_timeout(600)
         await nav("Próximo").click(); await A.wait_for_timeout(900)
         check(await title() == month_title(DD(30)) and (await a.locator(".panel.agenda .day-head .dh-label").first.inner_text()).strip() != "Hoje", f"Próximo: 30 days later ({await title()})")
-        await hoje.click(); await A.wait_for_timeout(600)
+        await today_date.click(); await A.wait_for_timeout(600)
 
         # Buscar: From 14 days back to 90 days ahead
         search = a.locator("input[data-q='buscar']")
@@ -182,8 +182,8 @@ async def main():
             if t.count(" ") > 2 or "\n" in t:
                 break
             await a.locator(".cal-nav [aria-label=Próximo]").click(); await A.wait_for_timeout(250)
-        larg = await a.locator(".cal-mes").first.evaluate("(e) => [e.scrollWidth - e.clientWidth, e.getBoundingClientRect().right - e.closest('.cal-top').querySelector('.cal-nav').getBoundingClientRect().left]")
-        check("–" in t and len(re.findall("[a-z]{3}", t)) == 2 and larg[0] <= 1 and larg[1] <= 0, f"a semana de dois meses inteira em 320 px ({t!r}, {larg})")
+        wid = await a.locator(".cal-mes").first.evaluate("(e) => [e.scrollWidth - e.clientWidth, e.getBoundingClientRect().right - e.closest('.cal-top').querySelector('.cal-nav').getBoundingClientRect().left]")
+        check("–" in t and len(re.findall("[a-z]{3}", t)) == 2 and wid[0] <= 1 and wid[1] <= 0, f"a semana de dois meses inteira em 320 px ({t!r}, {wid})")
         check(not errs, f"no page errors {errs}")
         await b.close()
 try:

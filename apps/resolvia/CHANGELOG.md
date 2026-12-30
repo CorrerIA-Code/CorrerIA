@@ -1,5 +1,25 @@
 # Mudanças
 
+## 2.210.10
+
+- **Somente dias úteis**: se a lista dos feriados mudar de endereço, o ResolvIA segue sem esperar uma versão nova.
+- **IA que demora**: quando ela passa do tempo, a tela diz «A IA não respondeu. Tente de novo.» Antes, dizia que a IA tinha recusado o pedido.
+
+## 2.210.9
+
+- **Erros da IA**: com **Usar IA** ligado, o ResolvIA busca todo dia as palavras que dizem por que a IA recusou.
+- **Atualizar agora**, em **Tabelas**: o aviso de tabela nova só cita as que aparecem no cartão.
+
+## 2.210.8
+
+- **Serviços externos**: com eles desligados em **Mais › Configurações › Opções › Quem faz**, a etapa deles some das rondas do CorrerIA.
+- **Textos**: muitas frases ficaram mais curtas e dizem o que fazer. **Baixar banco** virou **Baixar banco de dados**.
+- **Gráficos**: o CorrerIA conta os gráficos do ResolvIA com os nomes que aparecem aqui na tela.
+
+## 2.210.7
+
+- **Por dentro**: os nomes do código passaram para o inglês. Nada muda na tela nem no que está guardado.
+
 ## 2.210.6
 
 - **Telas**: os cartões que aparecem em mais de um módulo, como **IA**, **Falar** e **Exportar**, ficaram com a mesma letra, os mesmos campos e a mesma cor de fundo nos oito.

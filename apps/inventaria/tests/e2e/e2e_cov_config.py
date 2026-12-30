@@ -10,8 +10,8 @@ async def body(r, p):
     r.start(search=False)
     r.app.request("PUT", "api/settings", {"consumiveis": True, "news": True, "news_apps": True})
     b = await r.browser(p)
-    ctx, pg = await r.page(b, "cel", "dark", sem_csp=True)
-    await r.por_dentro(pg, "#/config", ".more-tabs")
+    ctx, pg = await r.page(b, "cel", "dark", without_csp=True)
+    await r.on_the_inside(pg, "#/config", ".more-tabs")
     r.check(await pg.evaluate(INV_FAKE), "a API trocada por dentro")
 
     async def js(expr, arg=None):
@@ -19,9 +19,9 @@ async def body(r, p):
 
     # -- o uso do CorrerIA, os tokens, a hora curta, o nome da IA
     r.eq(await js("""const res = [], dia = (n) => new Date(Date.now() - n * 864e5).toISOString();
-        for (const u of [null, { em: 'xx' }, { em: dia(0), app: 'Claude' }, { em: dia(1) }, { em: dia(5), app: 'WhatsApp' }]) { T.S.correriaUso = u; res.push(T.correriaUsoTxt().split(' ')[0] + (T.correriaUsoTxt().includes('ontem') ? ' ontem' : T.correriaUsoTxt().includes('hoje') ? ' hoje' : '')); }
+        for (const u of [null, { em: 'xx' }, { em: dia(0), app: 'Claude' }, { em: dia(1) }, { em: dia(5), app: 'WhatsApp' }]) { T.S.correriaUso = u; res.push(T.correriaUsageTxt().split(' ')[0] + (T.correriaUsageTxt().includes('ontem') ? ' ontem' : T.correriaUsageTxt().includes('hoje') ? ' hoje' : '')); }
         T.S.correriaUso = null;
-        res.push(T.milTokens(0), T.milTokens(500), T.milTokens(1500), T.milTokens(2.5e6), T.whenShort('xx'), T.whenShort(dia(1)).startsWith('ontem'));
+        res.push(T.thousandTokens(0), T.thousandTokens(500), T.thousandTokens(1500), T.thousandTokens(2.5e6), T.whenShort('xx'), T.whenShort(dia(1)).startsWith('ontem'));
         T.aiCache = { at: Date.now(), data: { entities: [{ id: 'ai_task.claude_exemplo', name: 'Claude Exemplo' }], agents: [{ id: 'conversation.gpt', name: 'GPT Exemplo' }] } };
         res.push(T.aiName(''), T.aiName('padrão do Home Assistant'), T.aiName('ai_task.claude_exemplo'), T.aiName('conversation.gpt'), T.aiName('ai_task.simulado'), T.aiName('ai_task.outra_ia'));
         return res"""),
@@ -50,19 +50,19 @@ async def body(r, p):
 
     # -- o Quem recebe e o Testar
     r.eq(await js("""const res = [];
-        T.newsPeople = null; T.S.settings.news_para = ['todos']; res.push(T.newsPara().length, T.newsTestWhy());
-        res.push(toMarkup(T.quemRecebe()).includes('Procurando'));
-        T.newsPeople = []; res.push(toMarkup(T.quemRecebe()).includes('Nenhuma pessoa'), T.newsTestWhy());
+        T.newsPeople = null; T.S.settings.news_para = ['todos']; res.push(T.newsFor().length, T.newsTestWhy());
+        res.push(toMarkup(T.whoGets()).includes('Procurando'));
+        T.newsPeople = []; res.push(toMarkup(T.whoGets()).includes('Nenhuma pessoa'), T.newsTestWhy());
         T.newsPeople = [{ id: 'person.ana', name: 'Ana', phone: true, eu: true }, { id: 'person.beto', name: 'Beto', phone: false }];
-        res.push(T.newsPara().join(), T.newsTestWhy());
-        T.S.settings.news_para = ['person.beto']; res.push(toMarkup(T.quemRecebe()).includes('Sem celular para Beto'));
-        T.S.settings.news_para = []; res.push(!toMarkup(T.quemRecebe()).includes('Escolha quem recebe'));
+        res.push(T.newsFor().join(), T.newsTestWhy());
+        T.S.settings.news_para = ['person.beto']; res.push(toMarkup(T.whoGets()).includes('Sem celular para Beto'));
+        T.S.settings.news_para = []; res.push(!toMarkup(T.whoGets()).includes('Escolha quem recebe'));
         T.newsPeople = [{ id: 'person.beto', name: 'Beto', phone: false, eu: true }]; res.push(T.newsTestWhy());
         T.S.settings.news_every = 7; T.S.settings.news_hora = '10:15'; T.S.settings.news_aviso = true;
         res.push(toMarkup(T.moreNewsOptions()).includes('10:15'));
         const ai = T.S.settings.ai; T.S.settings.ai = false; res.push(toMarkup(T.moreNewsOptions())); T.S.settings.ai = ai;
         Flimpa(); F('PUT', '^api/settings$', { __erro: 'Não salvou' }); res.push(await T.saveNews({ news_para: [] }, 'x'), ultimo());
-        Flimpa(); F('PUT', '^api/settings$', { news_para: ['person.beto'] }); T.toggleNewsPessoa('person.nao-ha'); await dorme(100); res.push(ultimo());
+        Flimpa(); F('PUT', '^api/settings$', { news_para: ['person.beto'] }); T.toggleNewsPerson('person.nao-ha'); await dorme(100); res.push(ultimo());
         T.newsPeople = null; T.S.settings.news_every = 0; T.S.settings.news_aviso = false; T.S.settings.news_para = [];
         Flimpa(); F('GET', '^api/news/people$', { __erro: 'x' }); await T.loadNewsTargets(); res.push(T.newsPeople);
         return res"""),
@@ -71,8 +71,8 @@ async def body(r, p):
          "o Quem recebe: procurando, ninguém, sem celular, ninguém escolhido; o Testar; o horário fora da lista; os erros")
 
     # -- 1.245.1: no site, quem não recebe os avisos liga em A sua conta, e a câmera se libera no navegador; no Home Assistant, o de sempre
-    frases = """const res = [], md = Object.getOwnPropertyDescriptor(navigator, 'mediaDevices');
-        const nota = () => { const d = document.createElement('div'); T.desenhar(T.quemRecebe(), d); return [...d.querySelectorAll('.help')].map((x) => x.textContent); };
+    sentences = """const res = [], md = Object.getOwnPropertyDescriptor(navigator, 'mediaDevices');
+        const nota = () => { const d = document.createElement('div'); T.draw(T.whoGets(), d); return [...d.querySelectorAll('.help')].map((x) => x.textContent); };
         T.S.settings.news_para = ['person.beto'];
         T.newsPeople = [{ id: 'person.beto', name: 'Beto', phone: false, eu: true }]; res.push(...nota());
         T.newsPeople = []; res.push(...nota());
@@ -82,13 +82,13 @@ async def body(r, p):
         document.querySelector('dialog.camera [data-cam="close"]').click(); await dorme(400);
         if (md) Object.defineProperty(navigator, 'mediaDevices', md); else delete navigator.mediaDevices;
         return res"""
-    r.eq(await js(frases), ["Sem celular para Beto: ligue o celular à pessoa no Home Assistant.", "Nenhum celular ligado a você no Home Assistant.",
+    r.eq(await js(sentences), ["Sem celular para Beto: ligue o celular à pessoa no Home Assistant.", "Nenhum celular ligado a você no Home Assistant.",
                             "Nenhuma pessoa da casa no Home Assistant.", "Sua conta não está ligada a uma pessoa no Home Assistant (Configurações › Pessoas).",
                             "Sem permissão para a câmera. Libere a câmera para o app do Home Assistant nas configurações do celular ou escolha uma foto."],
          "dentro do Home Assistant, as frases de sempre")
     await js("window.parent = { correriaSite: { base: 'site', apps: [], pessoa: 'Ana', conta: '#' } }")
-    meu = "Nenhum aparelho seu recebe avisos. Na lista de módulos, toque em A sua conta e ligue."
-    r.eq(await js(frases), ["Sem celular para Beto: cada um liga os avisos no próprio aparelho, em A sua conta.", meu, "Nenhuma pessoa cadastrada no site.", meu,
+    my_one = "Nenhum aparelho seu recebe avisos. Na lista de módulos, toque em A sua conta e ligue."
+    r.eq(await js(sentences), ["Sem celular para Beto: cada um liga os avisos no próprio aparelho, em A sua conta.", my_one, "Nenhuma pessoa cadastrada no site.", my_one,
                             "Sem permissão para a câmera. Libere a câmera para este site nas permissões do navegador ou escolha uma foto."],
          "no site, A sua conta e o navegador")
     await js("window.parent = window")
@@ -110,17 +110,17 @@ async def body(r, p):
         res.push(sl().includes('no aplicativo CorrerIA, abra A sua conta › Este celular') && !sl().includes('Home Assistant'));
         const ai = T.S.settings.ai; T.S.settings.ai = false; monta(); res.push(!sl().includes('Encontrar apps')); T.S.settings.ai = ai;
         T.newsOv = { apps: { lista: APPS, sensores: 1, da_casa: [{ entity: 'sensor.a', nome: 'Celular da Ana', agora: 'Rádio', pessoas: ['Ana'], on: true, sugestao: true }, { entity: 'sensor.b', nome: 'Celular do Beto', agora: '', pessoas: [], on: false, sugestao: true }, { entity: 'sensor.c', nome: 'sensor.c', on: true, sumiu: true }] } };
-        T.appsDetBusca = 'App Exemplo 3'; monta(); res.push(document.querySelector('#view .apps-inativos').open, sl().includes('Ana · Rádio') && sl().includes('Sugestão · Sem app agora') && sl().includes('O sensor não existe mais') && T.chosenSensors('sensor.b', true).join() === 'sensor.a,sensor.c,sensor.b' && T.chosenSensors('sensor.a', false).join() === 'sensor.c');
-        T.appsDetBusca = 'App Exemplo 1'; monta(); res.push(document.querySelector('#view .apps-inativos').hidden);
-        T.appsDetBusca = 'zzz'; monta(); res.push(!document.querySelector('#view [data-apps-nada]').hidden);
-        T.appsDetBusca = '4 exemplo'; T.filtraAppsDet(); res.push(document.querySelector('#view .apps-inativos').open);
-        T.appsDetBusca = 'zzz'; T.filtraAppsDet(); res.push(document.querySelector('#view .apps-inativos').hidden, !document.querySelector('#view [data-apps-nada]').hidden);
-        T.appsDetBusca = ''; T.filtraAppsDet(); monta();
+        T.appsDetSearch = 'App Exemplo 3'; monta(); res.push(document.querySelector('#view .apps-inativos').open, sl().includes('Ana · Rádio') && sl().includes('Sugestão · Sem app agora') && sl().includes('O sensor não existe mais') && T.chosenSensors('sensor.b', true).join() === 'sensor.a,sensor.c,sensor.b' && T.chosenSensors('sensor.a', false).join() === 'sensor.c');
+        T.appsDetSearch = 'App Exemplo 1'; monta(); res.push(document.querySelector('#view .apps-inativos').hidden);
+        T.appsDetSearch = 'zzz'; monta(); res.push(!document.querySelector('#view [data-apps-nada]').hidden);
+        T.appsDetSearch = '4 exemplo'; T.filterAppsDet(); res.push(document.querySelector('#view .apps-inativos').open);
+        T.appsDetSearch = 'zzz'; T.filterAppsDet(); res.push(document.querySelector('#view .apps-inativos').hidden, !document.querySelector('#view [data-apps-nada]').hidden);
+        T.appsDetSearch = ''; T.filterAppsDet(); monta();
         res.push(sl().includes('pela IA'), sl().includes('novo'), sl().includes('a IA deixou de fora'));
-        const det = document.querySelector('#view .apps-det'); det.open = true; await dorme(30); res.push(T.appsDetAberto);
-        const inat = document.querySelector('#view .apps-inativos'); inat.open = true; await dorme(30); res.push(T.appsInatAberto);
-        T.appsDetAberto = false; T.appsInatAberto = false;
-        document.querySelectorAll('#view [data-slot="apps-det"]').forEach((x) => x.remove()); T.filtraAppsDet();
+        const det = document.querySelector('#view .apps-det'); det.open = true; await dorme(30); res.push(T.appsDetOpen);
+        const inat = document.querySelector('#view .apps-inativos'); inat.open = true; await dorme(30); res.push(T.appsInactiveOpen);
+        T.appsDetOpen = false; T.appsInactiveOpen = false;
+        document.querySelectorAll('#view [data-slot="apps-det"]').forEach((x) => x.remove()); T.filterAppsDet();
         return res"""), [True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True],
          "appsDetHtml: procurando, sem apps, sem sensor, sem a IA, a busca nos inativos (1.217.1: em qualquer ordem), nada, os estados e o abrir")
     r.eq(await js("""const res = []; T.newsOv = { apps: { lista: APPS, sensores: 1 } }; monta();
@@ -136,10 +136,10 @@ async def body(r, p):
         Flimpa(); let p = T.removeApp(a); await resp(0); await p; res.push(Fviu('DELETE'));
         F('DELETE', '^api/news/app', { __erro: 'Não apagou o app' }); p = T.removeApp(a); await resp(1); await p; res.push(ultimo());
         F('DELETE', '^api/news/app', { apps: { lista: APPS.slice(1), sensores: 1 } }); p = T.removeApp(a); await resp(1); await p; res.push(ultimo());
-        const t = document.createElement('input'); t.type = 'checkbox'; t.dataset.pkg = 'nao-ha'; await T.considerarApp(t); res.push(t.disabled);
+        const t = document.createElement('input'); t.type = 'checkbox'; t.dataset.pkg = 'nao-ha'; await T.considerApp(t); res.push(t.disabled);
         T.newsOv = { apps: { lista: APPS } }; t.dataset.pkg = APPS[2].pacote; t.checked = true;
-        F('PUT', '^api/news/app$', { __erro: 'Não mudou o app' }); await T.considerarApp(t); res.push(ultimo());
-        F('PUT', '^api/news/app$', { apps: { lista: APPS } }); t.checked = false; await T.considerarApp(t); res.push(ultimo());
+        F('PUT', '^api/news/app$', { __erro: 'Não mudou o app' }); await T.considerApp(t); res.push(ultimo());
+        F('PUT', '^api/news/app$', { apps: { lista: APPS } }); t.checked = false; await T.considerApp(t); res.push(ultimo());
         Flimpa(); T.newsOv = null; F('GET', '^api/news$', { __erro: 'x' }); await T.loadAppsDet(); res.push(document.querySelector('#view [data-slot="apps-det"]').textContent.trim(), T.newsOv);
         const na = T.S.settings.news_apps; T.S.settings.news_apps = false; await T.loadAppsDet(); T.S.settings.news_apps = na;
         Flimpa(); document.querySelectorAll('#view [data-slot="apps-det"]').forEach((x) => x.remove());
@@ -170,17 +170,17 @@ async def body(r, p):
         await clica('[data-af-act="ler"]', 150);
         F('POST', '^api/news/apps/adicionar$', { apps: { lista: [] } }); await clica('[data-af-act="add"]', 400); res.push(ultimo());
         T.openAppsFinder(); await dorme(80); await clica('[data-x]', 400); res.push(!topo());
-        T.appsDetAberto = false; Flimpa(); return res"""),
+        T.appsDetOpen = false; Flimpa(); return res"""),
          [True, False, True, True, True, "Adicionar 2 apps", "Adicionar 1 app", True, "Não adicionou", "1 app adicionado", True, "0 apps adicionados", True],
          "Encontrar com IA: o texto, o erro, lendo, nenhum, a revisão, Voltar, o erro ao adicionar e adicionados")
 
     # -- Copiar, as categorias
     r.eq(await js("""const res = [];
-        await T.copiarCampo('nao-ha');
+        await T.copyField('nao-ha');
         const i = document.createElement('input'); i.id = 'copia-teste'; i.value = 'abc'; document.body.append(i);
         const desc = Object.getOwnPropertyDescriptor(Navigator.prototype, 'clipboard');
-        Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true }); await T.copiarCampo('copia-teste'); res.push(ultimo());
-        Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} }, configurable: true }); await T.copiarCampo('copia-teste'); res.push(ultimo());
+        Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true }); await T.copyField('copia-teste'); res.push(ultimo());
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} }, configurable: true }); await T.copyField('copia-teste'); res.push(ultimo());
         delete navigator.clipboard; i.remove(); return res"""), ["Toque e segure no texto para copiar", "Copiado"], "copyField: sem área de transferência e copiado")
     r.eq(await js("""Flimpa(); const res = []; location.hash = '#/categorias'; await dorme(300);
         const fixa = T.FIXED_CATS[0];
@@ -211,12 +211,12 @@ async def body(r, p):
     # -- a Memória da IA e os cartões que não carregam
     r.eq(await js("""Flimpa(); const res = []; location.hash = '#/config'; await dorme(300);
         const sl = document.createElement('div'); document.querySelector('#view').append(sl);
-        T.renderMemoria(sl, { lista: [{ id: 'm1', texto: 'Creme é Higiene', em: '2026-11-01T10:00:00', app: 'InventarIA', quem: 'Ana' }, { id: 'm2', texto: 'Pilha é Casa', em: '' }] });
+        T.renderMemory(sl, { lista: [{ id: 'm1', texto: 'Creme é Higiene', em: '2026-11-01T10:00:00', app: 'InventarIA', quem: 'Ana' }, { id: 'm2', texto: 'Pilha é Casa', em: '' }] });
         res.push(!!sl.querySelector('[data-busca="mem"]') || !!sl.querySelector('input[type=search]'));
-        T.renderMemoria(sl, null); res.push(sl.querySelectorAll('.mem-lista li').length); sl.remove();
-        F('POST', '^api/memoria-ia$', () => { throw new Error(''); }); await T.memoriaAcao({ acao: 'nova', texto: 'x' }, 'ok'); res.push(ultimo());
-        F('POST', '^api/memoria-ia$', { __erro: 'Cheia' }); await T.memoriaAcao({ acao: 'nova', texto: 'x' }, 'ok'); res.push(ultimo());
-        F('POST', '^api/memoria-ia$', { lista: [] }); await T.memoriaAcao({ acao: 'nova', texto: 'x' }, 'Lembrado'); res.push(ultimo());
+        T.renderMemory(sl, null); res.push(sl.querySelectorAll('.mem-lista li').length); sl.remove();
+        F('POST', '^api/memoria-ia$', () => { throw new Error(''); }); await T.memoriaAction({ acao: 'nova', texto: 'x' }, 'ok'); res.push(ultimo());
+        F('POST', '^api/memoria-ia$', { __erro: 'Cheia' }); await T.memoriaAction({ acao: 'nova', texto: 'x' }, 'ok'); res.push(ultimo());
+        F('POST', '^api/memoria-ia$', { lista: [] }); await T.memoriaAction({ acao: 'nova', texto: 'x' }, 'Lembrado'); res.push(ultimo());
         Flimpa(); F('GET', '^api/memoria-ia$', { __erro: 'x' }); F('GET', '^api/ai/usage$', { __erro: 'Sem uso' });
         T.renderView(false); await T.loadDataPanels(); await dorme(100);
         res.push(slot('memoria-ia').includes('xTentar de novo'), slot('usage').includes('Sem uso'));
@@ -226,7 +226,7 @@ async def body(r, p):
         Flimpa(); return res"""), [True, 0, "Não consegui salvar.", "Cheia", "Lembrado", True, True, True, True],
          "a Memória da IA (a busca, vazia, os erros) e os cartões que não carregam")
 
-    # -- o cartão da IA e o needAi
+    # -- o cartão da IA e o need_ai
     r.eq(await js("""Flimpa(); const res = [], sl = document.createElement('div');
         for (const st of [{ reason: 'no_api' }, { reason: 'no_entity' }, { reason: 'no_vision', selected: 'x' }, { reason: 'no_vision' }, { reason: 'error' }, { reason: 'error', message: 'Caiu' },
           { reason: 'preview' }, { ready: true, entities: [{ id: 'a', name: 'IA A' }], selected: 'a' }, { ready: true, chat: 'b', missing: true }]) res.push(T.aiReasonText(st));

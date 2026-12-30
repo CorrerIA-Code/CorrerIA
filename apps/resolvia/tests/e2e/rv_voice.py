@@ -14,11 +14,11 @@ DATA, SHARE = f"{SP}/rvv-data", f"{SP}/rvv-share"
 for d in (DATA, SHARE): shutil.rmtree(d, ignore_errors=True)
 os.makedirs(SHARE); os.makedirs(DATA)
 def start(extra=None):
-    with open(f"{SP}/rvv_fake.log", "w") as saida:
-        f = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo", **(extra or {})), stdout=saida, stderr=subprocess.STDOUT)
+    with open(f"{SP}/rvv_fake.log", "w") as exit_:
+        f = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo", **(extra or {})), stdout=exit_, stderr=subprocess.STDOUT)
     time.sleep(0.6)
-    with open(f"{SP}/rvv_app.log", "w") as saida:
-        a = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=saida, stderr=subprocess.STDOUT)
+    with open(f"{SP}/rvv_app.log", "w") as exit_:
+        a = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=exit_, stderr=subprocess.STDOUT)
     time.sleep(1.2)
     return [f, a]
 procs = start()

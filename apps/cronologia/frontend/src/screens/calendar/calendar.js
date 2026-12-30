@@ -1,12 +1,12 @@
 // Calendário: o mês, a semana, o dia e a lista. Mixed into <cronologia-app>.
 import { html, nothing } from "../../../vendor/lit-all.min.js";
-import { temTudo } from "../../shared/search.js";
-import { eventsOfDay, layoutDay, linhasDoBloco, onDay } from "../../core/events.js";
-import { BUSCA_LISTA, janelaBusca } from "./event-search.js";
+import { hasAll } from "../../shared/search.js";
+import { eventsOfDay, layoutDay, blockRows, onDay } from "../../core/events.js";
+import { SEARCH_LIST, searchDialog } from "./event-search.js";
 import {
   colorVars, fold, plural, cap, WEEKDAYS_SHORT, MONTHS, ymd, hm, startOfDay, addDays, addMonths, sameDay, startOfWeek, dayLabel, dayName,
 } from "../../helpers/util.js";
-import { feriado, MODE_KEY, HOUR_H, icon, local } from "../../core/keys.js";
+import { holiday, MODE_KEY, HOUR_H, icon, local } from "../../core/keys.js";
 
 export const CalendarScreen = (Base) => class extends Base {
   _openDay(d, mode) {
@@ -117,7 +117,7 @@ export const CalendarScreen = (Base) => class extends Base {
     const weeks = cells[35].d.getMonth() !== cur.getMonth() ? 5 : 6;
     // O Procurar em cima da lista do dia escolhido (o título, o local, quem faz e a lista do ResolvIA)
     const dayAll = eventsOfDay(events, cur);
-    const dayEvents = dayAll.filter((e) => this._casa("mesdia", e.summary, e.location || "", this._quemDe(e), (e.todo && e.todo.listName) || ""));
+    const dayEvents = dayAll.filter((e) => this._matches("mesdia", e.summary, e.location || "", this._whoOf(e), (e.todo && e.todo.listName) || ""));
     const touch = { x: 0, y: 0 };
     return html`
       <div class="month" @touchstart=${(e) => ((touch.x = e.touches[0].clientX), (touch.y = e.touches[0].clientY))} @touchend=${(e) => {
@@ -131,8 +131,8 @@ export const CalendarScreen = (Base) => class extends Base {
             const out = d.getMonth() !== cur.getMonth();
             const colors = [...new Set(list.map((e) => this._colorOfEvent(e).fill))].slice(0, 4);
             const st = this._dayState(list, d, now);
-            const fer = feriado(d);
-            return html`<button class="cell ${out ? "out" : ""} ${sameDay(d, now) ? "today" : ""} ${sameDay(d, cur) ? "sel" : ""} ${this._awayDay(d) ? "away" : ""} ${fer ? "fer" : ""} ${st}" title=${fer || nothing} aria-pressed=${sameDay(d, cur) ? "true" : "false"} aria-current=${sameDay(d, now) ? "date" : "false"} @click=${() => (this._cursor = d)} aria-label="${dayName(d, now)}${fer ? `, feriado: ${fer}` : ""}${this._awayDay(d) ? " (férias)" : ""}: ${plural(list.length, "evento", "eventos")}${st === "all-done" ? ", tudo feito" : st === "left" ? ", algo ficou para trás" : ""}">
+            const hol = holiday(d);
+            return html`<button class="cell ${out ? "out" : ""} ${sameDay(d, now) ? "today" : ""} ${sameDay(d, cur) ? "sel" : ""} ${this._awayDay(d) ? "away" : ""} ${hol ? "fer" : ""} ${st}" title=${hol || nothing} aria-pressed=${sameDay(d, cur) ? "true" : "false"} aria-current=${sameDay(d, now) ? "date" : "false"} @click=${() => (this._cursor = d)} aria-label="${dayName(d, now)}${hol ? `, feriado: ${hol}` : ""}${this._awayDay(d) ? " (férias)" : ""}: ${plural(list.length, "evento", "eventos")}${st === "all-done" ? ", tudo feito" : st === "left" ? ", algo ficou para trás" : ""}">
               <span class="num">${d.getDate()}</span>
               <span class="dots">${colors.map((c) => html`<i style="background:${c}"></i>`)}${list.length > 4 ? html`<b>+</b>` : nothing}</span>
             </button>`;
@@ -140,14 +140,14 @@ export const CalendarScreen = (Base) => class extends Base {
         </div>
       </div>
       ${'' /* Fora do cartão do dia, em cima dele */}
-      ${dayAll.length ? html`<div class="day-busca">${this._buscaCampo("mesdia", "Procurar neste dia", !dayEvents.length)}</div>` : nothing}
+      ${dayAll.length ? html`<div class="day-busca">${this._searchField("mesdia", "Procurar neste dia", !dayEvents.length)}</div>` : nothing}
       <div class="panel agenda day-panel">
         <div class="day-title ${sameDay(cur, now) ? "today" : ""}">
           <span class="dh-cal" aria-hidden="true"><small>${WEEKDAYS_SHORT[cur.getDay()].slice(0, 3)}</small><b>${cur.getDate()}</b></span>
           <span class="dt-label">${dayLabel(cur, now)}</span>
           <button class="text-btn" @click=${() => this._openForm({ date: cur })}>${icon("plus")}Evento</button>
         </div>
-        ${this._feriadoLinha(cur)}
+        ${this._holidayRow(cur)}
         ${dayEvents.length ? html`<div class="mes-linhas" data-resultados>${this._renderDayRows(dayEvents, cur, { grupos: true })}</div>` : dayAll.length ? nothing : html`<p class="empty-line">${this._store.loading(gridStart, gridEnd) ? "Carregando…" : "Nada marcado."}</p>`}
       </div>
     `;
@@ -179,14 +179,14 @@ export const CalendarScreen = (Base) => class extends Base {
     const stripEvents = n > 1 ? events : this._events(stripDays[0], addDays(stripDays[6], 1));
     const wsDay = (d) => {
       const st = this._dayState(eventsOfDay(stripEvents, d), d, now);
-      const fer = feriado(d);
-      return html`<button class="ws-day ${sameDay(d, now) ? "today" : ""} ${sameDay(d, this._cursor) ? "sel" : ""} ${fer ? "fer" : ""} ${st}" title=${fer || nothing} aria-pressed=${sameDay(d, this._cursor) ? "true" : "false"} aria-current=${sameDay(d, now) ? "date" : "false"} @click=${() => (this._cursor = d)} aria-label="${dayName(d, now)}${fer ? `, feriado: ${fer}` : ""}${st === "all-done" ? ", tudo feito" : st === "left" ? ", algo ficou para trás" : ""}">
+      const hol = holiday(d);
+      return html`<button class="ws-day ${sameDay(d, now) ? "today" : ""} ${sameDay(d, this._cursor) ? "sel" : ""} ${hol ? "fer" : ""} ${st}" title=${hol || nothing} aria-pressed=${sameDay(d, this._cursor) ? "true" : "false"} aria-current=${sameDay(d, now) ? "date" : "false"} @click=${() => (this._cursor = d)} aria-label="${dayName(d, now)}${hol ? `, feriado: ${hol}` : ""}${st === "all-done" ? ", tudo feito" : st === "left" ? ", algo ficou para trás" : ""}">
         <span>${WEEKDAYS_SHORT[d.getDay()]}</span><b>${d.getDate()}</b>
       </button>`;
     };
     return html`
       ${n > 1 ? html`<div class="week-strip" style="--n:${n}">${stripDays.map(wsDay)}</div>` : html`<div class="week-strip day-strip">${stripDays.map(wsDay)}</div>`}
-      ${n > 1 ? this._feriadosLinha(days) : this._feriadoLinha(days[0])}
+      ${n > 1 ? this._holidaysRow(days) : this._holidayRow(days[0])}
       ${anyRows.some((l) => l.length)
         ? n === 1
           ? (() => {
@@ -230,9 +230,9 @@ export const CalendarScreen = (Base) => class extends Base {
                 // a medicine dose looks different from an event: pill icon, dashed border, stripes
                 const med = !!(e.kind && e.kind.kind === "remedio");
                 const done = !!this._checkOf(e);
-                const cabe = linhasDoBloco(h);
-                return html`<button class="tg-ev ${cabe.nome === 1 ? "uma" : ""} ${med ? "med" : ""} ${done ? "done" : ""}" title=${e.summary} style="${colorVars(done ? okColor : this._colorOfEvent(e), this._dark)}--ln:${cabe.nome};--ls:${cabe.so};top:${top * HOUR_H}px;height:${h}px;--lane:${lane / lanes};--lanes:${lanes}" @click=${() => this._openEvent(e)}>
-                  <b>${med ? icon(done ? "check" : "pill") : done ? "✓ " : ""}${e.summary}</b>${cabe.hora ? html`<small>${hm(e.start)}${n === 1 && e.location ? ` · ${e.location}` : ""}${n === 1 && med && e.kind.dose ? ` · ${e.kind.dose}` : ""}</small>` : nothing}
+                const fits = blockRows(h);
+                return html`<button class="tg-ev ${fits.nome === 1 ? "uma" : ""} ${med ? "med" : ""} ${done ? "done" : ""}" title=${e.summary} style="${colorVars(done ? okColor : this._colorOfEvent(e), this._dark)}--ln:${fits.nome};--ls:${fits.so};top:${top * HOUR_H}px;height:${h}px;--lane:${lane / lanes};--lanes:${lanes}" @click=${() => this._openEvent(e)}>
+                  <b>${med ? icon(done ? "check" : "pill") : done ? "✓ " : ""}${e.summary}</b>${fits.hora ? html`<small>${hm(e.start)}${n === 1 && e.location ? ` · ${e.location}` : ""}${n === 1 && med && e.kind.dose ? ` · ${e.kind.dose}` : ""}</small>` : nothing}
                 </button>`;
               })}
               ${isToday ? html`<i class="tg-now" style="top:${nowTop}px"></i>` : nothing}
@@ -250,13 +250,13 @@ export const CalendarScreen = (Base) => class extends Base {
     let start;
     let end;
     if (needle) {
-      ({ start, end } = janelaBusca(now));
+      ({ start, end } = searchDialog(now));
     } else {
       start = this._cursor;
       end = addDays(this._cursor, 30);
     }
     let events = this._events(start, end);
-    if (needle) events = events.filter((e) => temTudo(`${e.summary} ${e.location} ${e.description}`, needle));
+    if (needle) events = events.filter((e) => hasAll(`${e.summary} ${e.location} ${e.description}`, needle));
     const groups = new Map();
     const add = (d, e) => {
       const k = ymd(d);
@@ -279,7 +279,7 @@ export const CalendarScreen = (Base) => class extends Base {
         <input type="search" data-q="buscar" placeholder="Procurar" .value=${this._query} @input=${(e) => (this._query = e.target.value)} enterkeyhint="search" aria-label="Procurar em todos os eventos" /><kbd aria-hidden="true">/</kbd>
         ${this._query ? html`<button class="icon-btn" @click=${() => (this._query = "")} aria-label="Limpar a busca">${icon("x")}</button>` : nothing}
       </label>
-      ${needle ? html`<p class="page-sub" style="margin-top:0">${loading ? "Buscando…" : plural(events.length, "evento encontrado", "eventos encontrados")} · ${BUSCA_LISTA}</p>` : nothing}
+      ${needle ? html`<p class="page-sub" style="margin-top:0">${loading ? "Buscando…" : plural(events.length, "evento encontrado", "eventos encontrados")} · ${SEARCH_LIST}</p>` : nothing}
       ${byDay.length
         ? html`<div class="panel agenda lista" data-resultados>
             ${byDay.map(({ d, list }) => html`<div class="ag-dia">${this._dayHead(d, list.length, () => this._openDay(d, "dia"))}${this._renderDayRows(list, d)}</div>`)}
@@ -287,7 +287,7 @@ export const CalendarScreen = (Base) => class extends Base {
         : needle
           ? loading
             ? nothing
-            : this._buscaNada("", "", () => (this._query = ""))
+            : this._searchNothing("", "", () => (this._query = ""))
           : html`<div class="panel"><div class="empty"><div class="em-icon">${icon("calendar-check")}</div><h3>${loading ? "Carregando…" : "Nada marcado"}</h3><p>Nenhum evento nos próximos 30 dias.</p></div></div>`}
     `;
   }

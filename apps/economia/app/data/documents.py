@@ -8,7 +8,7 @@ from data import config, files as data_files
 import settings
 from shared import safe_files
 
-# Um banco só, o /data/economia.db (database.py). O resto do código continua pedindo pelo nome do arquivo: o ler_json e o gravar_json levam ao
+# Um banco só, o /data/economia.db (database.py). O resto do código continua pedindo pelo nome do arquivo: o ler_json e o write_json levam ao
 # banco os que estão aqui. As chaves (segredos.json) e o que vem da internet e se refaz sozinho ficam em arquivos
 DOCS = {
     "config": {"arquivo": "config.json", "listas": {"lista": "lista", "historico": "historico", "reposicao": "reposicao", "cupons_meus": "cupons"}, "principal": True},
@@ -21,20 +21,20 @@ DOCS = {
     "baixou": {"arquivo": "baixou.json"},
     "uso_ia": {"arquivo": "uso_ia.json", "mapas": {"dias": "uso_ia_dias"}, "listas": {"ultimas": "uso_ia_ultimas"}},
 }
-DO_BANCO = {d["arquivo"]: n for n, d in DOCS.items()}
-_REDE = "coalesce((SELECT json_extract(r.value, '$.nome') FROM ofertas_categorias c, json_each(c.dados, '$.redes') r WHERE json_extract(r.value, '$.id') = {id} LIMIT 1), {id})"
-VISOES = {
-    "v_lista": database.colunas("lista", [("produto", "$.produto"), ("quantidade", "$.qtd"), ("compras", "json_array_length(dados, '$.compras')"),
+OF_BANK = {d["arquivo"]: n for n, d in DOCS.items()}
+_NETWORK = "coalesce((SELECT json_extract(r.value, '$.nome') FROM ofertas_categorias c, json_each(c.dados, '$.redes') r WHERE json_extract(r.value, '$.id') = {id} LIMIT 1), {id})"
+VIEW_MODES = {
+    "v_lista": database.columns("lista", [("produto", "$.produto"), ("quantidade", "$.qtd"), ("compras", "json_array_length(dados, '$.compras')"),
                                        ("ultima_compra", "(SELECT max(c.value) FROM json_each(lista.dados, '$.compras') c)")]),
     "v_compras": "SELECT data, produto FROM (SELECT c.value AS data, json_extract(x.dados, '$.produto') AS produto FROM lista x, json_each(x.dados, '$.compras') c "
                  "UNION ALL SELECT c.value, json_extract(x.dados, '$.produto') FROM historico x, json_each(x.dados, '$.compras') c) ORDER BY data, produto",
-    "v_historico": database.colunas("historico", [("produto", "$.produto"), ("saiu_da_lista_em", "$.saiu"), ("compras", "json_array_length(dados, '$.compras')")]),
-    "v_reposicao": database.colunas("reposicao", [("id", "id"), ("nome", "$.nome"), ("a_cada", "$.cada"), ("unidade", "$.unidade"), ("desde", "$.desde")]),
-    "v_cupons": database.colunas("cupons", [("loja", _REDE.format(id="json_extract(cupons.dados, '$.rede')")), ("beneficio", "$.beneficio"), ("codigo", "$.codigo"),
+    "v_historico": database.columns("historico", [("produto", "$.produto"), ("saiu_da_lista_em", "$.saiu"), ("compras", "json_array_length(dados, '$.compras')")]),
+    "v_reposicao": database.columns("reposicao", [("id", "id"), ("nome", "$.nome"), ("a_cada", "$.cada"), ("unidade", "$.unidade"), ("desde", "$.desde")]),
+    "v_cupons": database.columns("cupons", [("loja", _NETWORK.format(id="json_extract(cupons.dados, '$.rede')")), ("beneficio", "$.beneficio"), ("codigo", "$.codigo"),
                                          ("produto", "$.produto"), ("vale_ate", "$.valido_ate")]),
-    "v_precos_das_lojas": "SELECT json_extract(o.dados, '$.produto') AS produto, " + _REDE.format(id="p.key") + " AS loja, p.value AS preco "
+    "v_precos_das_lojas": "SELECT json_extract(o.dados, '$.produto') AS produto, " + _NETWORK.format(id="p.key") + " AS loja, p.value AS preco "
                           "FROM ofertas_da_lista o, json_each(o.dados, '$.precos') p ORDER BY o.ordem, preco",
-    "v_ofertas": "SELECT json_extract(k.dados, '$.nome') AS categoria, " + _REDE.format(id="json_extract(o.value, '$.rede')") + " AS loja, "
+    "v_ofertas": "SELECT json_extract(k.dados, '$.nome') AS categoria, " + _NETWORK.format(id="json_extract(o.value, '$.rede')") + " AS loja, "
                  "json_extract(o.value, '$.produto') AS produto, json_extract(o.value, '$.preco') AS preco, json_extract(o.value, '$.preco_de') AS preco_de "
                  "FROM ofertas_categorias k, json_each(k.dados, '$.ofertas') o ORDER BY k.ordem, o.key",
     "v_precos_por_dia": "SELECT json_extract(g.dados, '$.nome') AS produto, d.key AS dia, json_extract(d.value, '$[0]') AS menor_preco, json_extract(d.value, '$[1]') AS loja, "
@@ -43,52 +43,52 @@ VISOES = {
                "FROM geral g, json_each(g.dados) p WHERE g.doc = 'pagos' ORDER BY data, produto",
     "v_gastos": "SELECT d.id AS dia, json_extract(g.value, '$.loja') AS loja, json_extract(g.value, '$.total') AS total, json_extract(g.value, '$.produto') AS produto, "
                 "json_extract(g.value, '$.fonte') AS de_onde_veio FROM gastos_dias d, json_each(d.dados) g ORDER BY dia, g.key",
-    "v_uso_ia": database.colunas("uso_ia_dias", [("dia", "id"), ("pedidos", "$.chamadas"), ("tokens", "$.tokens"), ("segundos", "$.segundos"), ("erros", "$.erros"),
+    "v_uso_ia": database.columns("uso_ia_dias", [("dia", "id"), ("pedidos", "$.chamadas"), ("tokens", "$.tokens"), ("segundos", "$.segundos"), ("erros", "$.erros"),
                                               ("sem_limite", "$.cota"), ("custo_dolar", "$.custo_usd")]),
 }
 
 
-def _ficou_de_fora(texto):
+def _left_out(text):
     """O banco e um config.json de uma versão antiga, os dois com dados: o que não vale mais vai para as Versões anteriores."""
-    os.makedirs(settings.VERSOES, exist_ok=True)
-    safe_files.gravar(os.path.join(settings.VERSOES, f"config-{datetime.now():%Y%m%d-%H%M%S}-antiga.json"), data_files.json_bytes(json.loads(texto), 2))
+    os.makedirs(settings.VERSIONS, exist_ok=True)
+    safe_files.write(os.path.join(settings.VERSIONS, f"config-{datetime.now():%Y%m%d-%H%M%S}-antiga.json"), data_files.json_bytes(json.loads(text), 2))
 
 
-BANCO = database.Banco(settings.DATA, "economia", DOCS, VISOES, settings.VERSAO, lambda *t: settings.log(" ".join(str(x) for x in t)), _ficou_de_fora)
+DATABASE = database.Database(settings.DATA, "economia", DOCS, VIEW_MODES, settings.VERSION, lambda *t: settings.log(" ".join(str(x) for x in t)), _left_out)
 
 
-def _doc(caminho):
+def _doc(full_path):
     """O documento do banco que era este arquivo, ou None."""
-    return DO_BANCO.get(os.path.basename(caminho)) if os.path.dirname(caminho) == settings.DATA else None
+    return OF_BANK.get(os.path.basename(full_path)) if os.path.dirname(full_path) == settings.DATA else None
 
 
-def _limpo(dado):
+def _cleaned(datum):
     """O dado como ele volta de um arquivo JSON: as chaves em texto e sem as metades de emoji."""
-    return json.loads(data_files.json_bytes(dado))
+    return json.loads(data_files.json_bytes(datum))
 
 
-def _ler_do_banco(doc, caminho, padrao):
-    """O que não abre: o _refazer_banco; num arquivo, a cópia dele fica ao lado."""
-    for vez in range(2):
+def _read_from_database(doc, full_path, default_value):
+    """O que não abre: o _redo_database; num arquivo, a cópia dele fica ao lado."""
+    for occasion in range(2):
         try:
-            return BANCO.ler(doc)
+            return DATABASE.read(doc)
         except FileNotFoundError:
-            return padrao
+            return default_value
         except ValueError as e:
-            if not vez and os.path.exists(BANCO.arquivo):
-                config._refazer_banco(e)
+            if not occasion and os.path.exists(DATABASE.file):
+                config._redo_database(e)
             else:
-                config._guardar_ruim(BANCO.arquivo if os.path.exists(BANCO.arquivo) else caminho, f"não abriu ({e})")
+                config._store_bad(DATABASE.file if os.path.exists(DATABASE.file) else full_path, f"não abriu ({e})")
                 break
-    return padrao
+    return default_value
 
 
-def _gravar_no_banco(doc, d):
+def _write_to_database(doc, d):
     try:
         try:
-            BANCO.gravar(doc, d)
-        except database.Estragou as e:  # estragou desde a última leitura
-            config._refazer_banco(e)
-            BANCO.gravar(doc, d)
-    except database.Estragou as e:  # para quem grava, é o disco com defeito
+            DATABASE.write(doc, d)
+        except database.DatabaseDamaged as e:  # estragou desde a última leitura
+            config._redo_database(e)
+            DATABASE.write(doc, d)
+    except database.DatabaseDamaged as e:  # para quem grava, é o disco com defeito
         raise OSError(str(e)) from e

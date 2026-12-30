@@ -28,7 +28,7 @@ No Home Assistant:
 No começo, o **Agora** mostra **Vamos começar**: a primeira rotina, o primeiro evento ou um backup. Sem nenhum calendário no Home Assistant, a tela mostra como adicionar um. O mais simples é o **Calendário local**, que aceita tudo.
 
 - Com **Mais › Rotinas** vazia, três exemplos abrem o **Adicionar** já preenchido, para você conferir e salvar: **Tirar o lixo**, **Trocar o filtro** e **Vitamina D**.
-- Numa instalação nova em que os calendários já têm rotinas do CronologIA, o **Agora** oferece **Restaurar um backup**, que traz de volta as marcações, os pontos e os ajustes. **Agora não** tira o cartão para todos.
+- Numa instalação nova em que os calendários já têm rotinas do CronologIA, o **Agora** oferece **Restaurar um backup**, que traz de volta as marcações, os pontos e as configurações. **Agora não** tira o cartão para todos.
 
 ### As telas
 
@@ -690,7 +690,7 @@ O cartão diz por onde começar (até 6 cômodos com rotina atrasada ou manuten�
 - Um aviso escolhido depois da hora dele não toca ao salvar.
 - **Avisar quando outra pessoa mudar**: em **Configurações › Opções › Avisos da agenda no celular**, começa desligado. Quando alguém adiciona, muda ou apaga pelo CronologIA, ou pelo CorrerIA, um compromisso no calendário de outra pessoa, ela recebe «Ana mudou Dentista», com o horário de antes e o novo. Várias mudanças seguidas chegam num aviso só.
 - **Bate com**: no Adicionar e no Editar, embaixo do horário, aparece o outro compromisso do mesmo calendário na mesma hora.
-- O calendário do Google ou do Outlook pode já avisar no celular pelo aplicativo dele. Na primeira vez que você escolhe um aviso num calendário, o CronologIA pergunta: em **Já avisa**, o **Avisar antes** some daquele calendário, e o aviso não chega em dobro. A resposta fica em **Mais › Calendários › Personalizar › Já avisa no celular**.
+- O calendário do Google ou do Outlook pode já avisar no celular pelo aplicativo dele. Na primeira vez que você escolhe um aviso num calendário, o CronologIA pergunta: em **Já avisa**, o **Avisar antes** some daquele calendário, e o aviso não chega em dobro. A resposta fica em **Mais › Calendários**: toque no calendário e use **Já avisa no celular**.
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/ja-avisa.webp" width="260" alt="A chave Já avisa no celular"></p>
 
@@ -722,7 +722,7 @@ Em **Mais › Configurações › Integrações › Tempo**. Tudo começa deslig
 - **Mostrar o tempo nos compromissos**: a linha mostra a hora em que a chuva começa e a temperatura, como **Chuva às 16h · 27°**. Usa a previsão do tempo do Home Assistant, lida a cada 30 minutos. Sem a previsão da hora, vale a do dia: **Chuva no dia · 18° a 27°**. A ficha mostra também a chance de chuva. O compromisso de dia todo só tem o tempo na ficha.
 - Ficam sem o tempo as reuniões pela internet (um link no **Local**), os remédios, as rotinas, as contas e os **Dias fora**.
 - **Avisar na véspera se vai chover**: às 18h, cada pessoa recebe no celular os compromissos de amanhã com chuva, num aviso só. No calendário da casa, todos recebem. Conta como chuva a chance de 50% ou mais.
-- **Avisos de tempestade**: escolha o estado e a região. O CronologIA lê os avisos do INMET a cada 30 minutos e manda **Perigo** e **Grande Perigo** para o celular de todos, uma vez cada um. O que começa em mais de 3 horas espera das 7h às 22h para tocar. No alto do **Agora**, o aviso fica até acabar, com o texto e o link do INMET. O **Perigo Potencial** não aparece.
+- **Avisos de tempestade**: escolha o estado e a região. O CronologIA lê os avisos do INMET a cada 30 minutos e manda **Perigo** e **Grande Perigo** para o celular de todos, uma vez cada um. O que começa em mais de 3 horas espera das 7h às 22h para tocar. No alto do **Agora**, o aviso fica até acabar, com o texto e o link do INMET. No CorrerIA, ele aparece no **Hoje nos módulos** e na **Ronda do dia**. O **Perigo Potencial** não aparece.
 - **Alertas da Defesa Civil**: aparece depois da região. Escolha a cidade, e os alertas altos e extremos dela chegam no celular de todos: tempestade, vendaval, inundação, deslizamento, onda de calor e outros. No alto do **Agora**, o alerta fica até acabar, com o que fazer. O que só prorroga um alerta que ainda vale não toca de novo.
 
 A região é a do IBGE (mesorregião). O CronologIA só baixa as listas públicas de avisos: a sua região e a sua cidade não vão para o INMET nem para a Defesa Civil. A lista de cidades vem do IBGE, que recebe só o estado e o código da cidade. Fontes: [INMET](https://avisos.inmet.gov.br) e [Defesa Civil](https://www.gov.br/mdr/pt-br/assuntos/protecao-e-defesa-civil), a cada 30 minutos.
@@ -1214,7 +1214,7 @@ data:
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/database.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Dados
 
-Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup são de todos. **Baixar banco**, **Importar**, **Ver backups**, **Versões anteriores** e **Começar do zero** aparecem só para quem administra o Home Assistant.
+Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup são de todos. **Baixar banco de dados**, **Importar**, **Ver backups**, **Versões anteriores** e **Começar do zero** aparecem só para quem administra o Home Assistant.
 
 ### Exportar
 
@@ -1226,7 +1226,7 @@ Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup sã
 
 O ZIP e o JSON levam também os remédios, as rotinas, as contas e as manutenções dos calendários, para voltarem num Restaurar ou num Importar. No .ics, o que se repete vai uma vez só, com a repetição, os dias apagados e os dias mudados.
 
-**Baixar banco**: uma cópia do banco de dados (SQLite), para consultar. O Importar não lê esse arquivo. Veja **O banco de dados**, abaixo.
+**Baixar banco de dados**: uma cópia do banco de dados (SQLite), para consultar. O Importar não lê esse arquivo. Veja **O banco de dados**, abaixo.
 
 ### Backup na pasta share
 
@@ -1297,7 +1297,7 @@ Os eventos ficam nos próprios calendários (no Home Assistant, no Google, no Ou
 O histórico das manutenções fica no próprio evento. O modo do calendário (mês, semana…) é de cada aparelho. Os anexos (`/data/anexos` e, os dos Apagados, `/data/apagados`), as versões anteriores (`/data/versoes`) e as chaves ficam em arquivos à parte, que também entram no backup.
 
 - **A cópia do dia**: uma vez por dia, o CronologIA guarda uma cópia do banco ao lado (`/data/cronologia-copia.db`). Se o banco estragar, o que não abrir volta dela.
-- **Baixar banco**, em **Exportar**: uma cópia para abrir num programa como o DB Browser for SQLite, que é grátis. O Excel e o Power BI abrem com o driver ODBC do SQLite. Use as visões, que já têm as colunas com nome. Mudar esse arquivo não muda nada no CronologIA.
+- **Baixar banco de dados**, em **Exportar**: uma cópia para abrir num programa como o DB Browser for SQLite, que é grátis. O Excel e o Power BI abrem com o driver ODBC do SQLite. Use as visões, que já têm as colunas com nome. Mudar esse arquivo não muda nada no CronologIA.
   - Os calendários e o que foi feito: `v_calendarios`, `v_marcacoes` (Tomei, Paguei e Feito), `v_feitas_em_parte`, `v_revezam`, `v_levadas_ao_resolvia`, `v_apagados`, `v_dias`, `v_dias_das_pessoas` e `v_meses` (o histórico dos Gráficos).
   - O placar: `v_pontos`, `v_extrato` e `v_placares`.
   - A família e a saúde: `v_pessoas`, `v_vacinas`, `v_documentos`, `v_medidas`, `v_remedios_em_casa`, `v_sobre_os_remedios` e `v_malas`.

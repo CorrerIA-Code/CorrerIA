@@ -53,7 +53,9 @@ class OpenSources(unittest.TestCase):
     def test_every_address_of_mcp_brasil_is_watched(self):
         with open(os.path.join(ROOT, "extras", "mcp-brasil", "outbound.py"), encoding="utf-8") as f:
             hosts = set(re.findall(r'"([a-z0-9.-]+\.[a-z]{2,})"', f.read().split("MAX_BYTES")[0]))
-        watched = {urllib.parse.urlsplit(place).hostname for _, _, place, _, _ in O.OPEN if place.startswith("https://")}
+        with open(os.path.join(ROOT, "shared", "tables", "service-addresses.json"), encoding="utf-8") as f:
+            table = json.load(f)["data"]
+        watched = {urllib.parse.urlsplit(table.get(place, place)).hostname for _, _, place, _, _ in O.OPEN}
         self.assertEqual(hosts - watched, {"pesquisa.in.gov.br"})  # o Diário Oficial pede para provar que não é um robô
 
     def test_the_screen_of_home_assistant_comes_from_the_frontend(self):

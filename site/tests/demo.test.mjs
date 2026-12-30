@@ -3,18 +3,18 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-const ler = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
+const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
 
 test("a montagem copia tudo o que a casca importa", () => {
-  const copia = ler("demo/build.py").match(/for nome in \(("android-app\.js"[^)]*)\)/)[1].match(/[\w.-]+/g);
-  const falta = [], vistos = new Set(), fila = ["shell.js"];
-  while (fila.length) {
-    const f = fila.pop();
-    if (vistos.has(f) || f === "addresses.js") continue; // o addresses.js vem do lib, à parte
-    vistos.add(f);
-    if (!copia.includes(f)) falta.push(f);
-    for (const [, de] of ler(`app/www/${f}`).matchAll(/from "\.\/([\w.-]+)"/g)) fila.push(de);
+  const backup = read("demo/build.py").match(/for \w+ in \(("android-app\.js"[^)]*)\)/)[1].match(/[\w.-]+/g);
+  const missing = [], seenItems = new Set(), queue = ["shell.js"];
+  while (queue.length) {
+    const f = queue.pop();
+    if (seenItems.has(f) || f === "addresses.js") continue; // o addresses.js vem do lib, à parte
+    seenItems.add(f);
+    if (!backup.includes(f)) missing.push(f);
+    for (const [, src] of read(`app/www/${f}`).matchAll(/from "\.\/([\w.-]+)"/g)) queue.push(src);
   }
-  assert.ok(vistos.size >= 4, [...vistos].join(" "));
-  assert.deepEqual(falta, []);
+  assert.ok(seenItems.size >= 4, [...seenItems].join(" "));
+  assert.deepEqual(missing, []);
 });

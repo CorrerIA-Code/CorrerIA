@@ -60,16 +60,16 @@ export function cleanChat(raw) {
     });
   const c = r.context && typeof r.context === "object" ? r.context : {};
   let budget = MAX_ITEMS;
-  const listas = [];
+  const allLists = [];
   for (const l of Array.isArray(c.listas) ? c.listas.slice(0, MAX_LISTS) : []) {
     if (!l || typeof l.id !== "string" || !/^todo\.[a-z0-9_]+$/.test(l.id)) continue;
-    const itens = [];
+    const items = [];
     for (const i of Array.isArray(l.itens) ? l.itens : []) {
       if (budget <= 0) break;
       const t = oneLine(i && i.texto, 160);
       if (!t) continue;
       budget--;
-      itens.push({
+      items.push({
         texto: t,
         prazo: isDate(i.prazo) ? i.prazo : null,
         atrasado: i.atrasado === true,
@@ -81,16 +81,16 @@ export function cleanChat(raw) {
         repete: oneLine(i.repete, 60),
       });
     }
-    listas.push({
-      id: l.id, nome: oneLine(l.nome, 60) || l.id, adicionar: l.adicionar !== false, prazos: l.prazos === true, itens,
-      pendentes: Number.isFinite(l.pendentes) ? Math.max(0, Math.round(l.pendentes)) : itens.length,
+    allLists.push({
+      id: l.id, nome: oneLine(l.nome, 60) || l.id, adicionar: l.adicionar !== false, prazos: l.prazos === true, itens: items,
+      pendentes: Number.isFinite(l.pendentes) ? Math.max(0, Math.round(l.pendentes)) : items.length,
       // De quem é a lista e as concluídas
       de: oneLine(l.de, 60),
       concluidas: Number.isFinite(l.concluidas) ? Math.max(0, Math.round(l.concluidas)) : 0,
       concluidas_itens: (Array.isArray(l.concluidas_itens) ? l.concluidas_itens : []).slice(-15).map((t) => oneLine(t, 120)).filter(Boolean),
     });
   }
-  return { messages, context: { tela: oneLine(c.tela, 160), eu: oneLine(c.eu, 60), listas } };
+  return { messages, context: { tela: oneLine(c.tela, 160), eu: oneLine(c.eu, 60), listas: allLists } };
 }
 
 const whenText = (now) => `${WEEKDAY[now.getDay()]}, ${now.getDate()} de ${MONTH[now.getMonth()]} de ${now.getFullYear()}, ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
@@ -99,10 +99,10 @@ const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate(
 
 /** The instructions for one turn: who the AI is, today, the screen, the lists and the conversation so far. */
 // The context of the family, the same in every app: the AI only sees the data of this app and says in which app the rest is
-export const FAMILIA =
+export const FAMILY =
   "O ResolvIA é um dos módulos do CorrerIA, cada um com o seu assunto: ResolvIA (listas de tarefas), CronologIA (agenda, rotinas, remédios e recompensas), GerencIA (finanças: caixa, contas, cartões, investimentos, metas e benefícios), InventarIA (inventário da casa: itens, garantias, notas, manuais, consumíveis e bens), MemorIA (blocos de anotações), EconomIA (lista de compras e preços) e CorrerIA (os módulos no WhatsApp e em outras IAs). Você só vê os dados deste módulo: se a pessoa perguntar algo que é de outro, diga em qual módulo está, sem inventar.";
 
-export function chatInstructions({ messages, context, arquivos = 0, manual = "" }, now = new Date()) {
+export function chatInstructions({ messages, context, arquivos: files = 0, manual = "" }, now = new Date()) {
   const lists = context.listas.length
     ? context.listas
         .map((l) => {
@@ -111,8 +111,8 @@ export function chatInstructions({ messages, context, arquivos = 0, manual = "" 
             return `  - ${i.texto}${extra.length ? ` (${extra.join("; ")})` : ""}`;
           });
           const more = l.pendentes > l.itens.length ? `  - … e mais ${l.pendentes - l.itens.length} que não couberam aqui` : "";
-          const feitas = l.concluidas ? `  Concluídas: ${l.concluidas}${l.concluidas_itens.length ? ` (as últimas: ${l.concluidas_itens.join("; ")})` : ""}` : "";
-          return [`• ${l.nome}${l.de ? ` (de ${l.de})` : " (de todos)"}${l.adicionar ? "" : " (não aceita itens novos)"}: ${l.pendentes ? `${l.pendentes} pendentes` : "nada pendente"}`, ...rows, more, feitas].filter(Boolean).join("\n");
+          const doneList = l.concluidas ? `  Concluídas: ${l.concluidas}${l.concluidas_itens.length ? ` (as últimas: ${l.concluidas_itens.join("; ")})` : ""}` : "";
+          return [`• ${l.nome}${l.de ? ` (de ${l.de})` : " (de todos)"}${l.adicionar ? "" : " (não aceita itens novos)"}: ${l.pendentes ? `${l.pendentes} pendentes` : "nada pendente"}`, ...rows, more, doneList].filter(Boolean).join("\n");
         })
         .join("\n")
     : "(nenhuma lista)";
@@ -120,7 +120,7 @@ export function chatInstructions({ messages, context, arquivos = 0, manual = "" 
   return [
     "Você é a IA do ResolvIA, o módulo das listas de tarefas da casa no Home Assistant. Converse em português do Brasil, com todos os acentos e o ç (você, às, não, alimentação), de forma curta e direta, sem palavras em inglês e sem markdown.",
     "A pessoa pode perguntar sobre as listas e a tela em que está, ou sobre qualquer outro assunto: responda das duas formas. Sobre as listas, use só os dados abaixo; não invente itens.",
-    FAMILIA,
+    FAMILY,
     `Hoje é ${whenText(now)} (${ymd(now)}).`,
     context.tela ? `A pessoa está na tela: ${context.tela}.` : "",
     // Quem usa e de quem é cada lista: "você" é só o que é dessa pessoa ou de todos
@@ -128,7 +128,7 @@ export function chatInstructions({ messages, context, arquivos = 0, manual = "" 
     "Listas e itens pendentes:",
     lists,
     'Quando a pessoa pedir para adicionar ou concluir itens, escreva em "acoes" uma linha por item ("adicionar | lista | item | prazo" ou "concluir | lista | item") e, na resposta, diga o que vai fazer: ela confirma na tela antes. Sem pedido, deixe "acoes" vazio.',
-    filesNote(arquivos),
+    filesNote(files),
     manual, // «Como faço para…?», com o que o manual diz (shared/manual.js)
     "Conversa até agora (responda à última fala da pessoa):",
     talk,
@@ -156,19 +156,19 @@ export function parseChatActions(raw, context) {
   for (const line of lines) {
     if (out.length >= MAX_ACTIONS) break;
     const parts = String(line || "").split("|").map((p) => p.trim());
-    const tipo = fold(parts[0]);
+    const kind = fold(parts[0]);
     if (parts.length < 3) continue;
     const l = findList(context.listas, parts[1]);
     if (!l) continue;
-    if (tipo.startsWith("adicion")) {
+    if (kind.startsWith("adicion")) {
       const item = oneLine(parts[2], 255);
       if (!item || !l.adicionar) continue;
-      const prazo = isDate(parts[3]) && l.prazos ? parts[3] : null;
+      const dueDate = isDate(parts[3]) && l.prazos ? parts[3] : null;
       const k = `a|${l.id}|${fold(item)}`;
       if (seen.has(k)) continue;
       seen.add(k);
-      out.push({ tipo: "adicionar", lista: l.id, nome: l.nome, item: item.charAt(0).toUpperCase() + item.slice(1), prazo });
-    } else if (tipo.startsWith("conclu")) {
+      out.push({ tipo: "adicionar", lista: l.id, nome: l.nome, item: item.charAt(0).toUpperCase() + item.slice(1), prazo: dueDate });
+    } else if (kind.startsWith("conclu")) {
       const it = l.itens.find((i) => fold(i.texto) === fold(parts[2]));
       if (!it) continue;
       const k = `c|${l.id}|${fold(it.texto)}`;

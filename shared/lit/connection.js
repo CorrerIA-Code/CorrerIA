@@ -1,44 +1,44 @@
 // A ligação da tela com o servidor do app (/ws e os POST) e com o Home Assistant em volta (tema, pessoa, vibração, endereço).
-import { conferirAcesso, pedirAcesso, semAcesso } from "./access.js";
+import { checkAccess, requestAccess, noAccess } from "./access.js";
 import { APP } from "../core/app.js";
-import { falha, semFrase, NAO_DEU, SEM_CONEXAO, SEM_RESPOSTA } from "./phrases.js";
+import { failure, noSentence, FAILED_MSG, NO_CONNECTION, NO_ANSWER } from "./phrases.js";
 
 /** Home Assistant away from the app for this long, the screen says so (a short drop is not noticed). */
-const HA_FORA_MS = 3000;
+const HA_DOWN_MS = 3000;
 /** Sem a conexão, um pedido espera a volta por este tempo; depois a tela ouve que não foi (esperava sem fim). */
-const FILA_MS = 5000;
+const QUEUE_MS = 5000;
 /** Com alguém esperando, a conexão é tentada de novo em até 1 s (e não nos 15 s de quem ficou fora). */
-const VOLTA_MS = 1000;
+const RETURN_MS = 1000;
 /** Um pedido mandado e sem resposta (a rede do celular que morreu sem avisar). */
-const RESPOSTA_MS = 15000;
+const RESPONSE_MS = 15000;
 
 /** Um pedido por HTTP (o que leva um arquivo ou a voz). O que deu errado: o que o servidor disse ou, sem ele, a frase da família. */
-export async function pedir(caminho, opts, semTexto = semFrase) {
+export async function askFor(path, opts, noText = noSentence) {
   let res;
   try {
-    res = await fetch(new URL(caminho, location.href), { method: "POST", ...opts });
+    res = await fetch(new URL(path, location.href), { method: "POST", ...opts });
   } catch {
-    throw falha(SEM_CONEXAO, "disconnected");
+    throw failure(NO_CONNECTION, "disconnected");
   }
   const body = await res.json().catch(() => null);
   if (res.ok && body) return body;
-  throw body && body.error ? Object.assign(falha(body.error, body.code), "tem" in body ? { tem: body.tem } : {}) : semTexto(res);
+  throw body && body.error ? Object.assign(failure(body.error, body.code), "tem" in body ? { tem: body.tem } : {}) : noText(res);
 }
 /** O corpo dos pedidos por HTTP: um JSON, a voz (PCM de 16 kHz, 16 bits) e um arquivo com o nome dele. */
-export const corpoJson = (x) => ({ headers: { "content-type": "application/json" }, body: JSON.stringify(x) });
-export const corpoVoz = (pcm) => ({ headers: { "content-type": "application/octet-stream" }, body: pcm.buffer.slice(pcm.byteOffset, pcm.byteOffset + pcm.byteLength) });
-export const corpoArquivo = (file) => ({ headers: { "content-type": "application/octet-stream", "x-file-name": encodeURIComponent(file.name || "") }, body: file });
+export const jsonBody = (x) => ({ headers: { "content-type": "application/json" }, body: JSON.stringify(x) });
+export const voiceBody = (pcm) => ({ headers: { "content-type": "application/octet-stream" }, body: pcm.buffer.slice(pcm.byteOffset, pcm.byteOffset + pcm.byteLength) });
+export const fileBody = (file) => ({ headers: { "content-type": "application/octet-stream", "x-file-name": encodeURIComponent(file.name || "") }, body: file });
 
 /** O WebSocket do app: a fila de quem está sem conexão, as assinaturas que voltam e o aviso do Home Assistant fora.
  *  comLimite: os pedidos que também têm um limite para a resposta; fila: 0 = quem espera a volta espera sem limite. */
 export class AppConnection {
-  constructor(url, { onStatus, onHa, onDados, comLimite = null, fila = FILA_MS } = {}) {
+  constructor(url, { onStatus, onHa, onDados: onData, comLimite: withLimit = null, fila: queue = QUEUE_MS } = {}) {
     this.url = url;
     this.onStatus = onStatus;
     this.onHa = onHa;
-    this.onDados = onDados; // the data that did not open or is not being saved (data-notice.js)
-    this.comLimite = comLimite;
-    this.fila = fila;
+    this.onDados = onData; // the data that did not open or is not being saved (data-notice.js)
+    this.comLimite = withLimit;
+    this.fila = queue;
     this.haUp = true; // the app has Home Assistant (the server says when it goes away and comes back)
     this.nextId = 1;
     this.pending = new Map();
@@ -53,7 +53,7 @@ export class AppConnection {
   }
 
   _connect() {
-    this._volta = null;
+    this._return = null;
     const ws = new WebSocket(this.url);
     this.ws = ws;
     ws.onopen = () => {
@@ -64,7 +64,7 @@ export class AppConnection {
       for (const sub of this.subs) this._startSub(sub);
       for (const q of this.queue.splice(0)) {
         ws.send(q.text);
-        this._limite(q.id);
+        this._limit(q.id);
       }
       // the server says right away when Home Assistant is still away: a second without that, it is back
       if (!this.haUp) this._haT = setTimeout(() => this._ha(true), 1000);
@@ -86,12 +86,12 @@ export class AppConnection {
         clearTimeout(p.t);
         if (msg.success) return p.resolve(msg.result);
         const { message, code, page } = msg.error || {};
-        p.reject(Object.assign(falha(message || APP.falhou || NAO_DEU, code), page ? { page } : {}));
+        p.reject(Object.assign(failure(message || APP.falhou || FAILED_MSG, code), page ? { page } : {}));
       } else if (msg.type === "event") {
         const sub = this.byId.get(msg.id);
         if (sub) sub.cb(msg.event);
       } else if (msg.type === "ha") this._ha(msg.up !== false);
-      else if (msg.type === "sem_acesso") semAcesso();
+      else if (msg.type === "sem_acesso") noAccess();
       else if (msg.type === "dados" && this.onDados) this.onDados({ voltou: msg.voltou, nao_abriu: msg.nao_abriu, falha: msg.falha, ...(msg.sem_banco ? { sem_banco: true } : {}) });
     };
     ws.onclose = () => {
@@ -104,21 +104,21 @@ export class AppConnection {
       this.queue = this.queue.filter((q) => !this.pending.has(q.id));
       for (const [, p] of this.pending) {
         clearTimeout(p.t);
-        p.reject(falha(SEM_CONEXAO, "disconnected"));
+        p.reject(failure(NO_CONNECTION, "disconnected"));
       }
       this.pending.clear();
       if (was && this.onStatus) this.onStatus(false);
-      if (!was) conferirAcesso(); // nem abriu
-      this._espera(this.backoff);
+      if (!was) checkAccess(); // nem abriu
+      this._waits(this.backoff);
       this.backoff = Math.min(this.backoff * 2, 15000);
     };
   }
 
   /** A próxima tentativa de conexão, daqui a ms. */
-  _espera(ms) {
-    clearTimeout(this._volta);
+  _waits(ms) {
+    clearTimeout(this._return);
     this._voltaMs = ms;
-    this._volta = setTimeout(() => this._connect(), ms);
+    this._return = setTimeout(() => this._connect(), ms);
   }
 
   onReconnect(fn) {
@@ -129,12 +129,12 @@ export class AppConnection {
   _ha(up) {
     clearTimeout(this._haT);
     if (up === this.haUp) return;
-    const dizer = () => {
+    const say = () => {
       this.haUp = up;
       if (this.onHa) this.onHa(up);
     };
-    if (up) dizer();
-    else this._haT = setTimeout(dizer, HA_FORA_MS);
+    if (up) say();
+    else this._haT = setTimeout(say, HA_DOWN_MS);
   }
 
   _send(obj) {
@@ -142,7 +142,7 @@ export class AppConnection {
     if (this.open) this.ws.send(text);
     else {
       this.queue.push({ id: obj.id, type: obj.type, text });
-      if (this.fila && this._volta && this._voltaMs > VOLTA_MS) this._espera(VOLTA_MS);
+      if (this.fila && this._return && this._voltaMs > RETURN_MS) this._waits(RETURN_MS);
     }
   }
 
@@ -152,22 +152,22 @@ export class AppConnection {
       const p = { resolve, reject, type: msg.type, t: null };
       this.pending.set(id, p);
       this._send({ ...msg, id });
-      if (this.open) this._limite(id);
+      if (this.open) this._limit(id);
       // (antes da primeira conexão, o bootstrap espera: a tela diz que está abrindo)
-      else if (this.fila && this.everOpened) p.t = setTimeout(() => this._desiste(id), this.fila);
+      else if (this.fila && this.everOpened) p.t = setTimeout(() => this._givesUp(id), this.fila);
     });
   }
 
   /** Mandado: agora espera a resposta, que em alguns pedidos também tem um limite. */
-  _limite(id) {
+  _limit(id) {
     const p = this.pending.get(id);
     if (!p) return;
     clearTimeout(p.t);
-    p.t = this.comLimite && this.comLimite.test(p.type) ? setTimeout(() => this._desiste(id, falha(SEM_RESPOSTA, "timeout")), RESPOSTA_MS) : null;
+    p.t = this.comLimite && this.comLimite.test(p.type) ? setTimeout(() => this._givesUp(id, failure(NO_ANSWER, "timeout")), RESPONSE_MS) : null;
   }
 
   /** A tela ouve que não foi: o pedido sai também da fila (nunca vai depois). */
-  _desiste(id, err = falha(SEM_CONEXAO, "disconnected")) {
+  _givesUp(id, err = failure(NO_CONNECTION, "disconnected")) {
     const p = this.pending.get(id);
     if (!p) return;
     clearTimeout(p.t);
@@ -177,8 +177,8 @@ export class AppConnection {
   }
 
   /** A pessoa fechou a janela sem salvar: o que ela tinha mandado e ainda espera a conexão não vai depois. */
-  larga(tipos) {
-    for (const q of this.queue) if (tipos.includes(q.type)) this._desiste(q.id, falha(SEM_CONEXAO, "largado"));
+  larga(kinds) {
+    for (const q of this.queue) if (kinds.includes(q.type)) this._givesUp(q.id, failure(NO_CONNECTION, "largado"));
   }
 
   subscribeMessage(cb, msg) {
@@ -219,7 +219,7 @@ export class AppConnection {
 }
 
 /** O endereço do WebSocket do app, do lado da página. */
-export function enderecoWs() {
+export function wsAddress() {
   const url = new URL("ws", location.href);
   url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
   return url.href;
@@ -227,12 +227,12 @@ export function enderecoWs() {
 
 /** O que o CronologIA e o MemorIA pedem igual ao servidor deles; cada Api soma o que é só do app. */
 export class ApiBase {
-  constructor(opcoes = {}) {
+  constructor(options = {}) {
     this.statusHandlers = [];
     this.haHandlers = [];
     this.dadosHandlers = [];
-    const todos = (fila) => (x) => fila.forEach((f) => f(x));
-    this.conn = new AppConnection(enderecoWs(), { onStatus: todos(this.statusHandlers), onHa: todos(this.haHandlers), onDados: todos(this.dadosHandlers), ...opcoes });
+    const allItems = (queue) => (x) => queue.forEach((f) => f(x));
+    this.conn = new AppConnection(wsAddress(), { onStatus: allItems(this.statusHandlers), onHa: allItems(this.haHandlers), onDados: allItems(this.dadosHandlers), ...options });
   }
 
   onStatus(fn) {
@@ -258,8 +258,8 @@ export class ApiBase {
   }
 
   /** Um pedido deste app: «ai/status» vira «cronologia/ai/status». */
-  meu(tipo, payload = {}) {
-    return this.call(`${APP.chave}/${tipo}`, payload);
+  meu(kind, payload = {}) {
+    return this.call(`${APP.chave}/${kind}`, payload);
   }
 
   bootstrap() {
@@ -272,13 +272,13 @@ export class ApiBase {
   }
 
   /** Memória da IA (uma só, de todos os apps): get, add {texto}, del {frase} -> {lista, max}. */
-  memoriaIa(acao, payload = {}) {
-    return this.meu(`memoria_ia/${acao}`, payload);
+  memoriaIa(action, payload = {}) {
+    return this.meu(`memoria_ia/${action}`, payload);
   }
 
   /** Opções › Quem abre este app (access.js). */
-  acesso(corpo) {
-    return pedirAcesso(corpo);
+  acesso(body) {
+    return requestAccess(body);
   }
 
   novidades() {
@@ -321,7 +321,7 @@ export class ApiBase {
 }
 
 /** As janelas em volta do app, da mais perto para a de cima (um app pode estar num quadro de outro, dentro do Home Assistant). */
-function janelasDeCima() {
+function topDialogs() {
   const out = [];
   try {
     for (let w = window; w && w.parent && w.parent !== w && out.length < 10; ) out.push((w = w.parent));
@@ -333,7 +333,7 @@ function janelasDeCima() {
 }
 
 export function parentHass() {
-  for (const w of janelasDeCima()) {
+  for (const w of topDialogs()) {
     try {
       const el = w.document.querySelector("home-assistant");
       if (el && el.hass) return el.hass;
@@ -345,7 +345,7 @@ export function parentHass() {
 }
 
 function haWindow() {
-  for (const w of janelasDeCima()) {
+  for (const w of topDialogs()) {
     try {
       if (w.document.querySelector("home-assistant")) return w;
     } catch {

@@ -7,7 +7,10 @@ import fetch
 
 TABLE, NAME = "api-versions", "Versões das APIs"
 DIRECTORY = "https://www.googleapis.com/discovery/v1/apis?name={}"  # o catálogo do próprio Google: as versões no ar de cada API
-NOTEBOOK = "https://notebook.googleapis.com/$discovery/rest?version={}"  # o Gemini Notebook não está no catálogo, mas diz se uma versão existe
+# o Gemini Notebook, o Gemini e as Rotas não estão no catálogo, mas a descrição ou o manual de cada versão diz se ela existe
+NOTEBOOK = "https://notebook.googleapis.com/$discovery/rest?version={}"
+GEMINI = "https://generativelanguage.googleapis.com/$discovery/rest?version={}"
+ROUTES = "https://developers.google.com/maps/documentation/routes/reference/rest/{}/TopLevel/computeRoutes?hl=en"
 MICROSOFT = "https://learn.microsoft.com/en-us/graph/versioning-and-support"
 SPOTIFY = "https://developer.spotify.com/reference/web-api/open-api-schema.yaml"
 DOCS = "https://developers.google.com/{}?hl=en"  # em português, a frase do fim seria outra
@@ -15,10 +18,14 @@ DOCS = "https://developers.google.com/{}?hl=en"  # em português, a frase do fim
 GOOGLE = {"google_calendar": ("calendar", "Calendar", DOCS.format("workspace/calendar/release-notes")), "google_tasks": ("tasks", "Tasks", DOCS.format("workspace/tasks/reference/rest")),
           "google_drive": ("drive", "Drive", DOCS.format("workspace/drive/release-notes")), "google_sheets": ("sheets", "Sheets", DOCS.format("workspace/sheets/release-notes")),
           "gmail": ("gmail", "Gmail", DOCS.format("workspace/gmail/release-notes")), "youtube": ("youtube", "YouTube Data", DOCS.format("youtube/v3/revision_history")),
-          "safe_browsing": ("safebrowsing", "Safe Browsing", DOCS.format("safe-browsing/reference"))}
+          "safe_browsing": ("safebrowsing", "Safe Browsing", DOCS.format("safe-browsing/reference")),
+          "google_places": ("places", "Places", DOCS.format("maps/documentation/places/web-service/release-notes")), "google_books": ("books", "Books", DOCS.format("books/docs/v1/reference")),
+          "vision": ("vision", "Vision", "https://docs.cloud.google.com/vision/docs/release-notes?hl=en")}
 NAMES = {"google_calendar": "Google Agenda", "google_tasks": "Google Tasks", "google_drive": "Google Drive", "google_sheets": "Google Planilhas", "gmail": "Gmail", "youtube": "YouTube",
-         "safe_browsing": "Google Safe Browsing", "gemini_notebook": "Gemini Notebook", "microsoft_graph": "Microsoft Graph", "spotify": "Spotify"}
+         "safe_browsing": "Google Safe Browsing", "gemini_notebook": "Gemini Notebook", "microsoft_graph": "Microsoft Graph", "spotify": "Spotify",
+         "google_places": "Google Places", "google_books": "Google Books", "vision": "Google Cloud Vision", "gemini": "Gemini", "google_routes": "Google Routes"}
 STABLE = re.compile(r"v(\d{1,3}(?:\.\d{1,2})?)")
+TEST = re.compile(r"v(\d{1,3})beta\d{0,2}")  # só o Gemini: o que os módulos usam só existe na de teste
 ENDING = r"(?:deprecated|turned down|shut ?down|shut off|sunset|discontinued|retired|removed)"
 WHAT_TO_DO = ("**O que fazer:** leia o que muda e teste com o módulo ligado ao serviço. Se a resposta tem a mesma forma, troque só o número em `tables/api-versions.json` e ponha o dia de hoje em "
               "`updated`: as casas recebem em até um dia. Se mudou de forma, o código muda primeiro. ")
@@ -27,6 +34,12 @@ WHAT_TO_DO = ("**O que fazer:** leia o que muda e teste com o módulo ligado ao 
 def number(version):
     m = STABLE.fullmatch(str(version))
     return tuple(int(n) for n in m[1].split(".")) if m else ()
+
+
+def rank(version):
+    """A ordem entre a nossa e a que saiu: o número e, no mesmo número, a de teste antes da estável."""
+    m = TEST.fullmatch(str(version))
+    return ((int(m[1]),), 0) if m else (number(version), 1)
 
 
 def says_the_end(text, name, version):
@@ -45,9 +58,10 @@ def of_google(service, ours, get):
     return max(versions, key=number), "o catálogo do Google não tem mais esta versão" if ours not in versions else says_the_end(fetch.plain(get(notes)), name, ours), notes
 
 
-def exists(version, get):
+def exists(place, version, get):
     try:
-        return get(NOTEBOOK.format(version)).lstrip().startswith("{")
+        page = get(place.format(version))
+        return place == ROUTES or page.lstrip().startswith("{")
     except fetch.FetchError as e:
         if "404" in str(e):
             return False
@@ -55,8 +69,21 @@ def exists(version, get):
 
 
 def of_notebook(_service, ours, get):
-    following = f"v{number(ours)[0] + 1}"
-    return following if exists(following, get) else ours, "" if exists(ours, get) else "o Google não descreve mais esta versão", NOTEBOOK.format(ours)
+    return described(NOTEBOOK, ours, (f"v{number(ours)[0] + 1}",), get)
+
+
+def of_gemini(_service, ours, get):
+    following = f"v{rank(ours)[0][0] + 1}"
+    return described(GEMINI, ours, (following, f"{following}beta"), get)
+
+
+def of_routes(_service, ours, get):
+    return described(ROUTES, ours, (f"v{number(ours)[0] + 1}",), get)
+
+
+def described(place, ours, following, get):
+    """O que o Google só diz por versão: a primeira das seguintes que já existe, e se a nossa continua lá."""
+    return next((v for v in following if exists(place, v, get)), ours), "" if exists(place, ours, get) else "o Google não descreve mais esta versão", place.format(ours)
 
 
 def of_microsoft(_service, _ours, get):
@@ -73,7 +100,7 @@ def of_spotify(_service, _ours, get):
     return max(found, key=number), "", SPOTIFY
 
 
-READ = {**dict.fromkeys(GOOGLE, of_google), "gemini_notebook": of_notebook, "microsoft_graph": of_microsoft, "spotify": of_spotify}
+READ = {**dict.fromkeys(GOOGLE, of_google), "gemini_notebook": of_notebook, "gemini": of_gemini, "google_routes": of_routes, "microsoft_graph": of_microsoft, "spotify": of_spotify}
 
 
 def review(data, get=fetch.page):
@@ -90,8 +117,8 @@ def review(data, get=fetch.page):
         except fetch.FetchError as e:
             silent.append(f"{name} ({e})")
             continue
-        read.append(f"{name} {ours}" + (f", e já há a {newest}" if number(newest) > number(ours) else ""))
-        if number(newest) > number(ours):
+        read.append(f"{name} {ours}" + (f", e já há a {newest}" if rank(newest) > rank(ours) else ""))
+        if rank(newest) > rank(ours):
             issues.append({"mark": f"api-versions new {service} {newest}", "title": f"{name}: saiu a versão {newest} da API",
                            "body": f"**Onde:** {where}\n\nOs módulos usam a {ours} (`{service}` em `tables/api-versions.json`).\n\n{WHAT_TO_DO}Se for esperar, feche esta issue: esta versão não avisa de novo."})
         if end:

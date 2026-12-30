@@ -2,14 +2,14 @@
 // ordem, cada um a partir do byte em que o de antes parou (envia); sem a rede, espera na fila.
 import { Recorder, VOICE_RATE } from "../shared/voice.js";
 
-const PEDACO = VOICE_RATE * 2 * 30; // 30 s de cada vez
-const PAROU_MS = 4000;
+const CHUNK = VOICE_RATE * 2 * 30; // 30 s de cada vez
+const STOPPED_MS = 4000;
 
-export class Gravador extends Recorder {
+export class VoiceRecorder extends Recorder {
   /** manda(pos, bytes): grava o pedaço no servidor; um erro {code: "falta", tem} diz de onde ele quer continuar. */
-  constructor(onLevel, manda) {
+  constructor(onLevel, send) {
     super(onLevel);
-    this.manda = manda;
+    this.manda = send;
     this.fila = [];
     this.pos = 0;
     this.antes = 0; // os segundos de antes de um Continuar
@@ -24,12 +24,12 @@ export class Gravador extends Recorder {
   /** O celular dormiu ou outro app pegou o microfone: nada novo há 4 segundos. */
   parou() {
     if (this.length !== this.ouvido.length) this.ouvido = { length: this.length, em: Date.now() };
-    const faixa = this.stream && this.stream.getTracks()[0];
-    return !faixa || faixa.readyState === "ended" || Date.now() - this.ouvido.em > PAROU_MS;
+    const band = this.stream && this.stream.getTracks()[0];
+    return !band || band.readyState === "ended" || Date.now() - this.ouvido.em > STOPPED_MS;
   }
 
   /** O que foi ouvido desde o último pedaço, pronto para ir. */
-  drena() {
+  drain() {
     const all = new Float32Array(this.sobra.length + this.chunks.reduce((n, c) => n + c.length, 0));
     all.set(this.sobra);
     let o = this.sobra.length;
@@ -46,16 +46,16 @@ export class Gravador extends Recorder {
     const pcm = r.stop();
     this.sobra = all.slice(Math.min(all.length, Math.round((pcm.length * this.rate) / VOICE_RATE)));
     const bytes = new Uint8Array(pcm.buffer);
-    for (let i = 0; i < bytes.length; i += PEDACO) this.fila.push(bytes.subarray(i, i + PEDACO));
+    for (let i = 0; i < bytes.length; i += CHUNK) this.fila.push(bytes.subarray(i, i + CHUNK));
   }
 
   /** Manda a fila, um pedaço de cada vez; o que não foi continua nela. */
   envia() {
-    if (!this.indo) this.indo = this._envia().finally(() => (this.indo = null));
+    if (!this.indo) this.indo = this._sends().finally(() => (this.indo = null));
     return this.indo;
   }
 
-  async _envia() {
+  async _sends() {
     while (this.fila.length) {
       const p = this.fila[0];
       try {
@@ -70,7 +70,7 @@ export class Gravador extends Recorder {
   }
 
   /** De novo, com o microfone aberto outra vez. */
-  async continua() {
+  async continues() {
     this.fecha();
     this.antes = this.seconds();
     this.length = 0;
@@ -81,6 +81,6 @@ export class Gravador extends Recorder {
   /** Solta o microfone; o que foi ouvido fica na fila. */
   fecha() {
     this._close();
-    this.drena();
+    this.drain();
   }
 }

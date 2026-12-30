@@ -21,85 +21,85 @@ GAVE_UP = f"O modelo do OpenRouter não conseguiu usar os módulos, também na s
 
 class OpenRouter(direct.Claude):
     """O motor do ia.Agente para o OpenRouter (POST /chat/completions). A conversa vai inteira a cada rodada."""
-    nome = "o OpenRouter API"
-    sobre_ferramentas = ia.DIRETO_GEMINI
+    name = "o OpenRouter API"
+    about_tools = ia.DIRECT_GEMINI
 
-    def __init__(self, key, model, registrar=None, log=print, tipo="conversa:openrouter"):
-        super().__init__(key, model, registrar=registrar, log=log, tipo=tipo)
+    def __init__(self, key, model, record=None, log=print, kind="conversa:openrouter"):
+        super().__init__(key, model, record=record, log=log, kind=kind)
         self.tried_again = False
 
-    def busca_web(self, canal):
+    def web_search(self, channel):
         return False
 
-    def escolher(self, todas, historico, anexo, foco):
+    def choose(self, every_one, history_log, attachment, focus):
         """Nada de especial: vale o tool_scope.py."""
 
-    def atualizar(self, lista):
+    def refresh(self, item_list):
         """As ferramentas desta rodada (o correria_mais_ferramentas pode ter trazido as de outro app)."""
-        self.de_nome, self.para_nome = direct.nomes(lista)
-        self.tools = [{"type": "function", "function": {"name": self.para_nome[f["id"]], "description": direct.descricao(f), "parameters": direct.esquema(f)}}
-                      for f in sorted(lista, key=lambda x: self.para_nome[x["id"]])]
+        self.of_name, self.to_name = direct.names(item_list)
+        self.tools = [{"type": "function", "function": {"name": self.to_name[f["id"]], "description": direct.description(f), "parameters": direct.schema(f)}}
+                      for f in sorted(item_list, key=lambda x: self.to_name[x["id"]])]
 
-    def comecar(self, lista, historico, sistema, nota, canal="correria"):
-        self.atualizar(lista)
-        self.msgs = [{"role": "system", "content": self.trocar(sistema)}]
-        self.msgs += [{"role": m["role"], "content": "\n".join(b["text"] for b in m["content"])} for m in direct.mensagens(historico, nota, self.trocar)]
-        self.ids, self.rodadas, self.fontes, self.tried_again = [], 0, [], False
+    def start(self, item_list, history_log, system, note, channel="correria"):
+        self.refresh(item_list)
+        self.msgs = [{"role": "system", "content": self.replace(system)}]
+        self.msgs += [{"role": m["role"], "content": "\n".join(b["text"] for b in m["content"])} for m in direct.messages(history_log, note, self.replace)]
+        self.ids, self.iterations, self.sources, self.tried_again = [], 0, [], False
 
-    def _pedir(self):
-        self.letras = len(json.dumps([self.msgs, self.tools], ensure_ascii=False))
+    def _ask_for(self):
+        self.letters = len(json.dumps([self.msgs, self.tools], ensure_ascii=False))
         start = time.time()
         try:
-            answer = openrouter.chat(self.chave, self.modelo, self.msgs, self.tools)
-        except P.ErroProvedor as e:
-            self.registrar(self.tipo, self.modelo, e.uso, time.time() - start, e.tecnico)
+            answer = openrouter.chat(self.key, self.model, self.msgs, self.tools)
+        except P.ProviderError as e:
+            self.record(self.kind, self.model, e.usage, time.time() - start, e.technical)
             raise
-        used = openrouter.usage(answer, self.modelo)
-        self.registrar(self.tipo, used["modelo"], used, time.time() - start, None)
+        used = openrouter.usage(answer, self.model)
+        self.record(self.kind, used["modelo"], used, time.time() - start, None)
         self.log(f"OpenRouter ({used['modelo']}): {used['entrada']} tokens de entrada, {used['cache_lida']} lidos do cache, {used['saida']} de saída, {len(self.tools)} ferramentas.")
         return answer
 
-    def _resultados(self, devolver, ultima):
+    def _results(self, give_back, last):
         """Uma mensagem tool para cada chamada da resposta anterior, e as notas das guardas numa mensagem da pessoa depois."""
-        by_id, notes = self._juntar(devolver)
+        by_id, notes = self._merge_all(give_back)
         out = [{"role": "tool", "tool_call_id": i, "content": ("Erro: " if by_id[i][1] else "") + (by_id[i][0] or "(vazio)")} for i in self.ids]
-        notes = [self.trocar(n) for n in notes] + ([direct.ULTIMA] if ultima else [])
-        return out + ([{"role": "user", "content": "\n".join(notes)}] if notes else []) or [{"role": "user", "content": direct.SEM_TEXTO}]
+        notes = [self.replace(n) for n in notes] + ([direct.LAST] if last else [])
+        return out + ([{"role": "user", "content": "\n".join(notes)}] if notes else []) or [{"role": "user", "content": direct.NO_TEXT}]
 
-    def rodada(self, devolver, ultima):
-        if self.rodadas:
-            self.msgs += self._resultados(devolver, ultima)
-        elif ultima:
-            self.msgs.append({"role": "user", "content": direct.ULTIMA})
-        self.rodadas += 1
-        result, why = self._read(self._pedir())
+    def iteration(self, give_back, last):
+        if self.iterations:
+            self.msgs += self._results(give_back, last)
+        elif last:
+            self.msgs.append({"role": "user", "content": direct.LAST})
+        self.iterations += 1
+        result, why = self._read_answer(self._ask_for())
         if why and not self.tried_again:
             self.tried_again = True
             self.log(f"OpenRouter: {why}; vai de novo.")
             self.msgs.append({"role": "user", "content": TRY_AGAIN.format(why=why)})
-            result, why = self._read(self._pedir())
+            result, why = self._read_answer(self._ask_for())
         if why:
             self.log(f"OpenRouter: {why}; a pergunta fica sem resposta.")
             return {"chamar": [], "resposta": GAVE_UP}
         return result
 
-    def _read(self, answer):
+    def _read_answer(self, answer):
         """({chamar, resposta}, ""), e a resposta entra na conversa; ou (None, o que veio torto), e ela fica de fora."""
         text, raw_calls, stop = openrouter.read_answer(answer)
         self.ids = []
         if stop == "content_filter":
             return {"chamar": [], "resposta": f"{openrouter.REFUSED} Tente perguntar de outro jeito."}, ""
         if stop == "length":  # a chamada pode ter vindo pela metade
-            return {"chamar": [], "resposta": text + ("\n\n(A resposta foi cortada: era grande demais.)" if text else direct.CORTADA)}, ""
+            return {"chamar": [], "resposta": text + ("\n\n(A resposta foi cortada: era grande demais.)" if text else direct.TRUNCATED)}, ""
         calls, echo = [], []
         for n, call in enumerate(raw_calls):
             function = call["function"] if isinstance(call.get("function"), dict) else {}
             name, args = str(function.get("name") or ""), self._arguments(function.get("arguments"))
             if not name or args is None:
                 return None, f"os argumentos da ferramenta {name or 'sem nome'} não abrem"
-            i = str(call.get("id") or f"call_{self.rodadas}_{n}")
+            i = str(call.get("id") or f"call_{self.iterations}_{n}")
             echo.append({"id": i, "type": "function", "function": {"name": name, "arguments": json.dumps(args, ensure_ascii=False)}})
-            calls.append({"ferramenta": self.de_nome.get(name, name), "resumo": str(args.pop(direct.RESUMO, "") or "").strip(), "argumentos": args, "_id": i})
+            calls.append({"ferramenta": self.of_name.get(name, name), "resumo": str(args.pop(direct.SUMMARY, "") or "").strip(), "argumentos": args, "_id": i})
         if not calls and (not text or WRITTEN_CALL_RE.search(text)):
             return None, "a ferramenta veio escrita no texto" if text else "a resposta veio vazia"
         self.ids = [c["_id"] for c in calls]

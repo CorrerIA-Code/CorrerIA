@@ -19,41 +19,41 @@ from services import repair_or_replace as conserto_m
 from assistant import values_inventaria as values
 
 
-def _preco_mercado(a) -> str:
+def _market_price(a) -> str:
     """Preço de mercado de um item da casa ou de um bem (SerpApi ou IA), fora da trava do Store."""
     with store.STORE.lock:
-        it = dict(values._achar_item(a.get("id")))
-        cod = store.STORE.tag(it)
-    if values._eh_cons(it):
-        raise values.ErroFerramenta(f"{it.get('name')} é um consumível: o Preço de mercado vale para itens da casa e bens.")
-    m = {} if a.get("nova") is True else market_price.merc_of(it["id"])
-    novo = not m
-    if novo:
-        m = market_price.pesquisar_mercado(it["id"])
-    out = {"item": it.get("name"), "id": it["id"], "codigo": cod, "valor_gravado": values._num(it.get("value")),
-           "pesquisado_em": (m.get("at") or "")[:10], "novo": novo,
+        it = dict(values._find_item(a.get("id")))
+        code_id = store.STORE.tag(it)
+    if values._is_cons(it):
+        raise values.ToolError(f"{it.get('name')} é um consumível: o Preço de mercado vale para itens da casa e bens.")
+    m = {} if a.get("nova") is True else market_price.market_of(it["id"])
+    new_item = not m
+    if new_item:
+        m = market_price.research_market(it["id"])
+    out = {"item": it.get("name"), "id": it["id"], "codigo": code_id, "valor_gravado": values._num(it.get("value")),
+           "pesquisado_em": (m.get("at") or "")[:10], "novo": new_item,
            **{k: m.get(k) for k in ("produto", "preco_min", "preco_medio", "preco_max", "preco_novo", "resumo", "origem") if m.get(k) not in (None, "")}}
     if m.get("fontes"):
-        fontes = [f for f in m["fontes"] if isinstance(f, dict) and f.get("url")]
-        out["fontes"] = [f["url"] for f in fontes]
-        if any(f.get("cond") for f in fontes):  # Os anúncios, na ordem das fontes, com a condição de cada um
-            out["anuncios"] = [{"condicao": f.get("cond"), "preco": values._num(f.get("preco")), "loja": f.get("loja"), "titulo": f.get("titulo")} for f in fontes]
+        sources = [f for f in m["fontes"] if isinstance(f, dict) and f.get("url")]
+        out["fontes"] = [f["url"] for f in sources]
+        if any(f.get("cond") for f in sources):  # Os anúncios, na ordem das fontes, com a condição de cada um
+            out["anuncios"] = [{"condicao": f.get("cond"), "preco": values._num(f.get("preco")), "loja": f.get("loja"), "titulo": f.get("titulo")} for f in sources]
     return values._json(out)
 
 
-def _consertar_ou_trocar(a) -> str:
+def _repair_or_replace(a) -> str:
     """A mesma conta da janela Consertar ou trocar?."""
-    it, v = values._achar_item(a.get("id")), a.get("preco_conserto")
+    it, v = values._find_item(a.get("id")), a.get("preco_conserto")
     if isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 < v <= 100_000_000:
-        raise values.ErroFerramenta("Diga o preco_conserto em reais, maior que zero.")
-    c = market_price.conserto_de(it["id"], v)
+        raise values.ToolError("Diga o preco_conserto em reais, maior que zero.")
+    c = market_price.repair_of(it["id"], v)
     out = {"item": it.get("name"), "id": it["id"], "codigo": store.STORE.tag(it), "preco_conserto": values._num(v)}
     if c["usado"]:
         out["vale_usado"] = c["usado"]["valor"]
     if c["novo"]:
         out["um_novo_custa"], out["um_novo_pesquisado_em"] = c["novo"]["valor"], c["novo"]["em"]
     if c["idade"]:
-        out["idade"] = ("" if c["idade"]["certa"] else "pelo menos ") + conserto_m.tempo(c["idade"]["meses"])
+        out["idade"] = ("" if c["idade"]["certa"] else "pelo menos ") + conserto_m.duration(c["idade"]["meses"])
     if c["garantia"]:
         out["garantia_ate"] = c["garantia"]["ate"]
     if c["servico"]:
@@ -65,193 +65,193 @@ def _consertar_ou_trocar(a) -> str:
     return values._json(out)
 
 
-def _cotas() -> str:
+def _quotas() -> str:
     """Cotas das APIs configuradas no InventarIA (sem chaves)."""
     apis = []
-    if image_search.vision_chave():
-        c = image_search.vision_cota()
+    if image_search.vision_key():
+        c = image_search.vision_quota()
         apis.append({"nome": "Google Cloud Vision", "periodo": "mes", "usadas": c["usadas"], "limite": c["limite"], "restam": c["restam"], "real": False})
-    if image_search.serpapi_chave():
+    if image_search.serpapi_key():
         c = None
         try:
-            c = image_search.serpapi_conta()
+            c = image_search.serpapi_account()
         except Exception:  # noqa: BLE001
-            c = image_search.serpapi_estado().get("cota")
+            c = image_search.serpapi_status().get("cota")
         if isinstance(c, dict) and c.get("mes"):
             apis.append({"nome": "SerpApi", "periodo": "mes", "usadas": c.get("usadas", 0), "limite": c["mes"], "restam": c.get("restam", 0), "real": True})
         else:
             apis.append({"nome": "SerpApi", "periodo": "mes", "usadas": None, "limite": None, "restam": None, "real": True})
-    if image_search.si5_chave():
-        c = image_search.si5_cota() or dict.fromkeys(("usadas", "limite", "restam"))
+    if image_search.si5_key():
+        c = image_search.si5_quota() or dict.fromkeys(("usadas", "limite", "restam"))
         apis.append({"nome": "SI5 Global (códigos de barras)", "periodo": "dia", "usadas": c["usadas"], "limite": c["limite"], "restam": c["restam"], "real": True})
     return values._json({"app": "InventarIA", "apis": apis})
 
 
-def _avaliar(a) -> str:
+def _rate(a) -> str:
     """O parecer da IA sobre um consumível (o guardado, ou um novo pela busca na web), fora da trava do Store."""
     with store.STORE.lock:
-        it = values._achar_item(a.get("id"))
-    if not values._eh_cons(it):
-        raise values.ErroFerramenta(f"{it.get('name')} não é um consumível: o Avaliar com IA é dos consumíveis.")
+        it = values._find_item(a.get("id"))
+    if not values._is_cons(it):
+        raise values.ToolError(f"{it.get('name')} não é um consumível: o Avaliar com IA é dos consumíveis.")
     if not requests.ai_enabled():
-        raise values.ErroFerramenta("A IA do InventarIA está desligada (Mais › Configurações › Integrações › Usar IA). Diga isso à pessoa.")
+        raise values.ToolError("A IA do InventarIA está desligada (Mais › Configurações › Integrações › Usar IA). Diga isso à pessoa.")
     p = {} if a.get("nova") is True else opinion.par_of(it["id"])
-    novo = not p
-    if novo:
-        p = opinion.avaliar(it["id"])
-    out = {"item": it.get("name"), "id": it["id"], "avaliado_em": (p.get("at") or "")[:10], "novo": novo,
+    new_item = not p
+    if new_item:
+        p = opinion.rate(it["id"])
+    out = {"item": it.get("name"), "id": it["id"], "avaliado_em": (p.get("at") or "")[:10], "novo": new_item,
            **{k: p.get(k) for k in ("produto", "nota", "resumo", "fortes", "fracos", "dicas", "alternativas", "preco") if p.get(k) not in (None, "", [])}}
     if p.get("fontes"):
         out["fontes"] = [f["url"] for f in p["fontes"]]
     return json.dumps(out, ensure_ascii=False)
 
 
-def _pareceres(a) -> str:
+def _opinions(a) -> str:
     """Os pareceres guardados dos consumíveis (o que a tela Pesquisas da IA › Pareceres mostra), sem chamar a IA."""
     if not requests.ai_enabled():
-        raise values.ErroFerramenta("A IA do InventarIA está desligada (Mais › Configurações › Integrações › Usar IA). Diga isso à pessoa.")
-    if not enabled.consumiveis_enabled():
-        raise values.ErroFerramenta("Os consumíveis estão desligados (Mais › Configurações › Opções › Usar consumíveis). Diga isso à pessoa.")
-    com, sem = [], []
+        raise values.ToolError("A IA do InventarIA está desligada (Mais › Configurações › Integrações › Usar IA). Diga isso à pessoa.")
+    if not enabled.consumables_enabled():
+        raise values.ToolError("Os consumíveis estão desligados (Mais › Configurações › Opções › Usar consumíveis). Diga isso à pessoa.")
+    with_, without = [], []
     for it in store.STORE.sorted_items():
-        if not values._eh_cons(it):
+        if not values._is_cons(it):
             continue
         p = opinion.par_of(it["id"])
         if p and (p.get("resumo") or p.get("fortes")):
-            com.append({"id": it["id"], "item": it.get("name"), "nota": p.get("nota"), "resumo": p.get("resumo"), "avaliado_em": (p.get("at") or "")[:10],
+            with_.append({"id": it["id"], "item": it.get("name"), "nota": p.get("nota"), "resumo": p.get("resumo"), "avaliado_em": (p.get("at") or "")[:10],
                         **({"arquivado": True} if it.get("archived") else {})})  # O parecer de um arquivado fica
         elif not it.get("archived"):
-            sem.append({"id": it["id"], "item": it.get("name")})
-    out = {"sem_parecer": sem} if a.get("so_sem") is True else {"com_parecer": sorted(com, key=lambda x: -(x["nota"] or 0)), "sem_parecer": sem}
+            without.append({"id": it["id"], "item": it.get("name")})
+    out = {"sem_parecer": without} if a.get("so_sem") is True else {"com_parecer": sorted(with_, key=lambda x: -(x["nota"] or 0)), "sem_parecer": without}
     return json.dumps(out, ensure_ascii=False)
 
 
-def _recursos(a) -> str:
+def _features(a) -> str:
     """Os recursos guardados (o que a tela Pesquisas da IA › Recursos mostra), sem chamar a IA."""
-    values._ia_ligada()
+    values._is_ai_enabled()
     if a.get("id"):
         with store.STORE.lock:
-            it = values._achar_item(a["id"])
+            it = values._find_item(a["id"])
         if it.get("cat") not in settings.REC_CATS:
-            raise values.ErroFerramenta(f"{it.get('name')} não é um eletrônico, uma utilidade nem um veículo: os recursos são deles.")
+            raise values.ToolError(f"{it.get('name')} não é um eletrônico, uma utilidade nem um veículo: os recursos são deles.")
         r = features.rec_of(it["id"])
         if not r:
             return json.dumps({"item": it.get("name"), "id": it["id"], "recursos": [],
                                "aviso": "Ainda sem os recursos guardados: inventario_buscar_recursos busca."}, ensure_ascii=False)
         return json.dumps({"item": it.get("name"), "id": it["id"], "buscado_em": (r.get("at") or "")[:10], "recursos": r["recursos"],
                            **({"fonte": r["fonte"]} if r.get("fonte") else {})}, ensure_ascii=False)
-    grupos = {}
+    groups = {}
     with store.STORE.lock:
         for it in store.STORE.sorted_items():
-            if it.get("cat") == features.REC_LOTE_CAT:
-                grupos.setdefault(news_mod.news_group_key(it), []).append(it)
-    com, sem = [], []
-    for ms in grupos.values():
-        comodos = list(dict.fromkeys(values._nome_comodo(m.get("room")) for m in ms))
-        base = {"id": ms[0]["id"], "item": ms[0].get("name"), "comodos": comodos}
+            if it.get("cat") == features.REC_BATCH_CAT:
+                groups.setdefault(news_mod.news_group_key(it), []).append(it)
+    with_, without = [], []
+    for ms in groups.values():
+        rooms = list(dict.fromkeys(values._room_name(m.get("room")) for m in ms))
+        base = {"id": ms[0]["id"], "item": ms[0].get("name"), "comodos": rooms}
         r = next((x for x in (features.rec_of(m["id"]) for m in ms) if x), None)
         if r:
-            com.append({**base, "recursos": [x["nome"] for x in r["recursos"]], "buscado_em": (r.get("at") or "")[:10]})
+            with_.append({**base, "recursos": [x["nome"] for x in r["recursos"]], "buscado_em": (r.get("at") or "")[:10]})
         else:
-            sem.append(base)
-    out = {"sem_recursos": sem} if a.get("so_sem") is True else {"com_recursos": com, "sem_recursos": sem}
-    job = values._lote_andando("lote")
+            without.append(base)
+    out = {"sem_recursos": without} if a.get("so_sem") is True else {"com_recursos": with_, "sem_recursos": without}
+    job = values._batch_in_progress("lote")
     if job and job.get("so") == "recursos":
         out["buscando_agora"] = job.get("msg") or "Buscando os recursos."
     return json.dumps(out, ensure_ascii=False)
 
 
-def _buscar_recursos(a) -> str:
+def _fetch_resources(a) -> str:
     """O Os que faltam (sem ids) e o Escolher quais (com ids) de Recursos, em segundo plano, pelo news_batch_start."""
-    values._ia_ligada()
-    ids = values._ids_itens(a.get("ids"))
+    values._is_ai_enabled()
+    ids = values._item_ids(a.get("ids"))
     if ids is not None:
-        fora = [store.STORE.item(i).get("name") for i in ids if (store.STORE.item(i) or {}).get("cat") != features.REC_LOTE_CAT]
-        if fora:
-            raise values.ErroFerramenta(f"Não são eletrônicos: {', '.join(fora)}. Os recursos em lote são dos eletrônicos.")
-        n = len(features.rec_escolhidos(ids))
+        outside = [store.STORE.item(i).get("name") for i in ids if (store.STORE.item(i) or {}).get("cat") != features.REC_BATCH_CAT]
+        if outside:
+            raise values.ToolError(f"Não são eletrônicos: {', '.join(outside)}. Os recursos em lote são dos eletrônicos.")
+        n = len(features.rec_chosen(ids))
     else:
-        n = len(json.loads(_recursos({"so_sem": True}))["sem_recursos"])
+        n = len(json.loads(_features({"so_sem": True}))["sem_recursos"])
         if not n:
-            raise values.ErroFerramenta("Todos os eletrônicos já têm os recursos. Para buscar de novo, mande os ids.")
-    if values._lote_andando("lote"):
-        raise values.ErroFerramenta("Já tem uma conferência das Pesquisas da IA andando: espere terminar (Mais › Pesquisas da IA).")
-    news_batch.news_batch_start(so="recursos", itens=ids)
+            raise values.ToolError("Todos os eletrônicos já têm os recursos. Para buscar de novo, mande os ids.")
+    if values._batch_in_progress("lote"):
+        raise values.ToolError("Já tem uma conferência das Pesquisas da IA andando: espere terminar (Mais › Pesquisas da IA).")
+    news_batch.news_batch_start(so="recursos", items=ids)
     return json.dumps({"comecou": True, "equipamentos": n, "aviso": "Roda em segundo plano, cerca de um minuto por equipamento. "
                        "O que achar fica guardado: inventario_recursos mostra."}, ensure_ascii=False)
 
 
-def _avaliar_varios(a) -> str:
-    """O Avaliar consumíveis de Pareceres (os sem parecer, ou os escolhidos), em segundo plano, pelo par_lote_start."""
-    values._ia_ligada()
-    if not enabled.consumiveis_enabled():
-        raise values.ErroFerramenta("Os consumíveis estão desligados (Mais › Configurações › Opções › Usar consumíveis). Diga isso à pessoa.")
-    ids = values._ids_itens(a.get("ids"))
+def _rate_many(a) -> str:
+    """O Avaliar consumíveis de Pareceres (os sem parecer, ou os escolhidos), em segundo plano, pelo par_batch_start."""
+    values._is_ai_enabled()
+    if not enabled.consumables_enabled():
+        raise values.ToolError("Os consumíveis estão desligados (Mais › Configurações › Opções › Usar consumíveis). Diga isso à pessoa.")
+    ids = values._item_ids(a.get("ids"))
     if ids is not None:
-        fora = [store.STORE.item(i).get("name") for i in ids if not values._eh_cons(store.STORE.item(i))]
-        if fora:
-            raise values.ErroFerramenta(f"Não são consumíveis: {', '.join(fora)}. O Avaliar com IA é dos consumíveis.")
+        outside = [store.STORE.item(i).get("name") for i in ids if not values._is_cons(store.STORE.item(i))]
+        if outside:
+            raise values.ToolError(f"Não são consumíveis: {', '.join(outside)}. O Avaliar com IA é dos consumíveis.")
         n = len(ids)
     else:
-        n = len(json.loads(_pareceres({"so_sem": True}))["sem_parecer"])
+        n = len(json.loads(_opinions({"so_sem": True}))["sem_parecer"])
         if not n:
-            raise values.ErroFerramenta("Todos os consumíveis já têm parecer. Para avaliar de novo, mande os ids.")
-    if values._lote_andando("par-lote"):
-        raise values.ErroFerramenta("Já tem uma avaliação de consumíveis andando: espere terminar (Mais › Pesquisas da IA › Pareceres).")
-    opinion.par_lote_start({"itens": ids} if ids is not None else {})
+            raise values.ToolError("Todos os consumíveis já têm parecer. Para avaliar de novo, mande os ids.")
+    if values._batch_in_progress("par-lote"):
+        raise values.ToolError("Já tem uma avaliação de consumíveis andando: espere terminar (Mais › Pesquisas da IA › Pareceres).")
+    opinion.par_batch_start({"itens": ids} if ids is not None else {})
     return json.dumps({"comecou": True, "consumiveis": n, "aviso": "Roda em segundo plano, cerca de um minuto cada. "
                        "Os pareceres ficam guardados: inventario_pareceres mostra."}, ensure_ascii=False)
 
 
-def _conferir_novidades(a) -> str:
+def _check_news(a) -> str:
     """O Conferir novidades da tela (os que a IA acompanha) ou o de um item (o da ficha), em segundo plano."""
-    values._ia_ligada()
+    values._is_ai_enabled()
     if a.get("id"):
         with store.STORE.lock:
-            it = values._achar_item(a["id"])
+            it = values._find_item(a["id"])
         news_mod.news_job_start({"item": it["id"]})
         return json.dumps({"comecou": True, "item": it.get("name"), "aviso": "Roda em segundo plano, cerca de um minuto. Depois, inventario_novidades mostra."}, ensure_ascii=False)
-    if values._lote_andando("lote"):
-        raise values.ErroFerramenta("Já tem uma conferência das Pesquisas da IA andando: espere terminar (Mais › Pesquisas da IA).")
+    if values._batch_in_progress("lote"):
+        raise values.ToolError("Já tem uma conferência das Pesquisas da IA andando: espere terminar (Mais › Pesquisas da IA).")
     so = {None: "itens", "equipamentos": "itens", "apps": "apps", "tudo": ""}.get(a.get("o_que"))  # Os apps, os dois tipos
     if so is None:
-        raise values.ErroFerramenta("o_que: equipamentos, apps ou tudo.")
+        raise values.ToolError("o_que: equipamentos, apps ou tudo.")
     news_batch.news_batch_start(so=so)
     return json.dumps({"comecou": True, "aviso": "Roda em segundo plano, cerca de um minuto por equipamento ou app. O que achar fica guardado: "
                        "inventario_novidades mostra" + (" (os apps do computador, inventario_apps_computador)." if so != "itens" else ".")},
                       ensure_ascii=False)
 
 
-def _apagar_pesquisa(a) -> str:
+def _delete_research(a) -> str:
     """Apagar as novidades, os recursos ou o parecer de um item (o Apagar da ficha), fora da trava do Store."""
-    o_que = a.get("o_que")
-    if o_que not in ("novidades", "recursos", "parecer"):
-        raise values.ErroFerramenta("o_que: novidades, recursos ou parecer.")
+    the_what = a.get("o_que")
+    if the_what not in ("novidades", "recursos", "parecer"):
+        raise values.ToolError("o_que: novidades, recursos ou parecer.")
     if a.get("todos") is True:  # Os de todos, como o Apagar pesquisas da tela
-        if o_que == "novidades":
-            raise values.ErroFerramenta("As novidades de todos se apagam em Mais › Pesquisas da IA › Novidades › Apagar pesquisas. Aqui, com todos, recursos ou parecer.")
-        (features.rec_clear if o_que == "recursos" else opinion.par_clear)()
-        return json.dumps({"apagado": o_que, "todos": True}, ensure_ascii=False)
+        if the_what == "novidades":
+            raise values.ToolError("As novidades de todos se apagam em Mais › Pesquisas da IA › Novidades › Apagar pesquisas. Aqui, com todos, recursos ou parecer.")
+        (features.rec_clear if the_what == "recursos" else opinion.par_clear)()
+        return json.dumps({"apagado": the_what, "todos": True}, ensure_ascii=False)
     if not a.get("id"):
-        raise values.ErroFerramenta("Diga o id do item (ou todos: true para os recursos ou os pareceres de todos).")
+        raise values.ToolError("Diga o id do item (ou todos: true para os recursos ou os pareceres de todos).")
     with store.STORE.lock:
-        it = values._achar_item(a.get("id"))
-    if o_que == "novidades":
+        it = values._find_item(a.get("id"))
+    if the_what == "novidades":
         r = news_mod.news_of(it["id"])
         if not ((r.get("news") or {}).get("novidades")):
-            raise values.ErroFerramenta(f"{it.get('name')} não tem novidades para apagar.")
+            raise values.ToolError(f"{it.get('name')} não tem novidades para apagar.")
         news_mod.news_dismiss(it["id"])
-    elif o_que == "recursos":
+    elif the_what == "recursos":
         if not features.rec_of(it["id"]):
-            raise values.ErroFerramenta(f"{it.get('name')} não tem recursos guardados.")
+            raise values.ToolError(f"{it.get('name')} não tem recursos guardados.")
         features.rec_dismiss(it["id"])
     else:
-        if not values._eh_cons(it):
-            raise values.ErroFerramenta(f"{it.get('name')} não é um consumível: o parecer é dos consumíveis.")
+        if not values._is_cons(it):
+            raise values.ToolError(f"{it.get('name')} não é um consumível: o parecer é dos consumíveis.")
         if not opinion.par_of(it["id"]):
-            raise values.ErroFerramenta(f"{it.get('name')} não tem parecer para apagar.")
+            raise values.ToolError(f"{it.get('name')} não tem parecer para apagar.")
         opinion.par_dismiss(it["id"])
-    return json.dumps({"item": it.get("name"), "id": it["id"], "apagado": o_que}, ensure_ascii=False)
+    return json.dumps({"item": it.get("name"), "id": it["id"], "apagado": the_what}, ensure_ascii=False)
 
 
 def _app_sensors(a) -> str:
@@ -264,86 +264,86 @@ def _app_sensors(a) -> str:
     v = str(a.get("sensor") or "").strip()
     x = next((x for x in house if x.get("entity") == v.lower() or text.fold(str(x.get("nome") or "")) == text.fold(v)), None) if v else None
     if not x:
-        raise values.ErroFerramenta(f"Sensor não encontrado: {v or '(vazio)'}. Os que dizem o app aberto: {', '.join(show(x) for x in house) or 'nenhum'}.")
+        raise values.ToolError(f"Sensor não encontrado: {v or '(vazio)'}. Os que dizem o app aberto: {', '.join(show(x) for x in house) or 'nenhum'}.")
     on = a["acao"] == "usar_sensor"
-    options.aplicar_ajustes({"news_sensores": [y["entity"] for y in house if y.get("on") and y is not x] + ([x["entity"]] if on else [])})
+    options.apply_settings({"news_sensores": [y["entity"] for y in house if y.get("on") and y is not x] + ([x["entity"]] if on else [])})
     return f"{x['nome']}: {'os apps dele entram' if on else 'os apps dele não entram mais'} nas Novidades."
 
 
-def _apps_novidades(a) -> str:
+def _apps_news(a) -> str:
     phone_apps.need_apps_on()
     apps = phone_apps.apps_read()["apps"]
     if a.get("acao") in ("sensores", "usar_sensor", "tirar_sensor"):
         return _app_sensors(a)
     n = news_mod.news_read()
-    nomes = {p: phone_apps.app_name(p, apps, n.get("apps_triagem"), n.get("apps_nomes")) for p in apps}
+    names = {p: phone_apps.app_name(p, apps, n.get("apps_triagem"), n.get("apps_nomes")) for p in apps}
     if a.get("acao") == "listar":
-        return ("Apps acompanhados: " + "; ".join(f"{v} ({p})" for p, v in sorted(nomes.items(), key=lambda x: text.fold(x[1])))) if nomes else "Nenhum app acompanhado ainda."
+        return ("Apps acompanhados: " + "; ".join(f"{v} ({p})" for p, v in sorted(names.items(), key=lambda x: text.fold(x[1])))) if names else "Nenhum app acompanhado ainda."
     v = str(a.get("app") or "").strip()
-    pkg = v if v in apps else next((p for p, nm in nomes.items() if text.fold(nm) == text.fold(v)), None)
+    pkg = v if v in apps else next((p for p, nm in names.items() if text.fold(nm) == text.fold(v)), None)
     if not pkg:
-        raise values.ErroFerramenta(f"App não encontrado: {v or '(vazio)'}. Os apps: {', '.join(sorted(nomes.values())) or 'nenhum'}.")
+        raise values.ToolError(f"App não encontrado: {v or '(vazio)'}. Os apps: {', '.join(sorted(names.values())) or 'nenhum'}.")
     if a.get("acao") == "apagar":
         phone_apps.app_remove(pkg)
-        return f"App tirado das novidades: {nomes[pkg]}. Volta se for usado de novo no celular."
+        return f"App tirado das novidades: {names[pkg]}. Volta se for usado de novo no celular."
     if a.get("acao") != "renomear":
-        raise values.ErroFerramenta("acao: listar, renomear, apagar, sensores, usar_sensor ou tirar_sensor.")
+        raise values.ToolError("acao: listar, renomear, apagar, sensores, usar_sensor ou tirar_sensor.")
     phone_apps.app_rename({"pacote": pkg, "nome": a.get("novo_nome") or ""})
-    novo = " ".join(str(a.get("novo_nome") or "").split())
-    return f"{nomes[pkg]} agora se chama {novo}." if novo else f"{nomes[pkg]} volta ao nome de antes."
+    new_item = " ".join(str(a.get("novo_nome") or "").split())
+    return f"{names[pkg]} agora se chama {new_item}." if new_item else f"{names[pkg]} volta ao nome de antes."
 
 
-def _apps_computador(a) -> str:
+def _computer_apps(a) -> str:
     """Os apps do computador pelo CorrerIA: o Novo app, o Renomear, o Apagar e o Conferir da tela."""
     computer_apps.need_pc_on()
-    acao = a.get("acao")
-    if acao == "adicionar":
-        nomes = a.get("nomes")
-        if isinstance(nomes, str):
-            nomes = [nomes]
-        if not isinstance(nomes, list) or not nomes:
-            raise values.ErroFerramenta("nomes: a lista dos programas para adicionar.")
-        limpos = [computer_apps.pc_nome(v) for v in nomes]
-        ids = computer_apps._pc_add(limpos, "manual")
+    action = a.get("acao")
+    if action == "adicionar":
+        names = a.get("nomes")
+        if isinstance(names, str):
+            names = [names]
+        if not isinstance(names, list) or not names:
+            raise values.ToolError("nomes: a lista dos programas para adicionar.")
+        cleaned_list = [computer_apps.pc_name(v) for v in names]
+        ids = computer_apps._pc_add(cleaned_list, "manual")
         pcs = computer_apps.pc_read()["apps"]
-        novos = [pcs[i]["nome"] for i in ids]
-        ja = [n for n in limpos if text.fold(n) not in {text.fold(x) for x in novos}]
-        return ((f"Adicionado: {', '.join(novos)}." if novos else "Nada novo.") + (f" Já estavam na lista: {', '.join(dict.fromkeys(ja))}." if ja else ""))
-    lista = computer_apps.pc_overview()["lista"]
-    if acao == "listar":
-        if not lista:
+        new_ones = [pcs[i]["nome"] for i in ids]
+        already = [n for n in cleaned_list if text.fold(n) not in {text.fold(x) for x in new_ones}]
+        return ((f"Adicionado: {', '.join(new_ones)}." if new_ones else "Nada novo.") + (f" Já estavam na lista: {', '.join(dict.fromkeys(already))}." if already else ""))
+    item_list = computer_apps.pc_overview()["lista"]
+    if action == "listar":
+        if not item_list:
             return "Nenhum app do computador ainda (adicionar põe na lista)."
         out = []
-        for x in lista:
+        for x in item_list:
             r = x.get("res") or {}
             nov = (r.get("news") or {}).get("novidades") or []
             out.append({"id": x["pacote"], "nome": x["nome"], "conferido_em": (r.get("at") or "")[:10] or None,
                         "novidades": [{k: n.get(k) or "" for k in ("titulo", "resumo", "data", "fonte")} for n in nov[:5]]})
         return json.dumps({"total": len(out), "apps": out}, ensure_ascii=False)
-    if acao not in ("renomear", "apagar", "conferir"):
-        raise values.ErroFerramenta("acao: listar, adicionar, renomear, apagar ou conferir.")
+    if action not in ("renomear", "apagar", "conferir"):
+        raise values.ToolError("acao: listar, adicionar, renomear, apagar ou conferir.")
 
-    def achar(v):
+    def find(v):
         v = str(v or "").strip()
-        a_ = next((x for x in lista if x["pacote"] == v or text.fold(x["nome"]) == text.fold(v)), None)
+        a_ = next((x for x in item_list if x["pacote"] == v or text.fold(x["nome"]) == text.fold(v)), None)
         if not a_:
-            raise values.ErroFerramenta(f"App não encontrado: {v or '(vazio)'}. Os apps: {', '.join(x['nome'] for x in lista) or 'nenhum'}.")
+            raise values.ToolError(f"App não encontrado: {v or '(vazio)'}. Os apps: {', '.join(x['nome'] for x in item_list) or 'nenhum'}.")
         return a_
-    if acao == "conferir":
-        if values._lote_andando("lote"):
-            raise values.ErroFerramenta("Já tem uma conferência das Pesquisas da IA andando: espere terminar (Mais › Pesquisas da IA).")
+    if action == "conferir":
+        if values._batch_in_progress("lote"):
+            raise values.ToolError("Já tem uma conferência das Pesquisas da IA andando: espere terminar (Mais › Pesquisas da IA).")
         if a.get("app"):
-            x = achar(a["app"])
+            x = find(a["app"])
             phone_apps.app_news_job_start({"pacote": x["pacote"]})
             return f"Conferindo {x['nome']} em segundo plano, cerca de um minuto. Depois, listar mostra."
-        if not lista:
-            raise values.ErroFerramenta("Nenhum app do computador para conferir: adicione antes.")
-        esc = [achar(v) for v in a["apps"]] if isinstance(a.get("apps"), list) and a["apps"] else None
-        news_batch.news_batch_start(so="pc", itens=[x["pacote"] for x in esc] if esc else None)
-        n = len(esc) if esc else len(lista)
+        if not item_list:
+            raise values.ToolError("Nenhum app do computador para conferir: adicione antes.")
+        esc = [find(v) for v in a["apps"]] if isinstance(a.get("apps"), list) and a["apps"] else None
+        news_batch.news_batch_start(so="pc", items=[x["pacote"] for x in esc] if esc else None)
+        n = len(esc) if esc else len(item_list)
         return f"Conferindo {n} {'app' if n == 1 else 'apps'} do computador em segundo plano, cerca de um minuto cada. Depois, listar mostra."
-    x = achar(a.get("app"))
-    if acao == "apagar":
+    x = find(a.get("app"))
+    if action == "apagar":
         computer_apps.pc_remove(x["pacote"])
         return f"App tirado da lista: {x['nome']}, com as novidades achadas."
     computer_apps.pc_rename(x["pacote"], {"nome": a.get("novo_nome")})

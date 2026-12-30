@@ -5,121 +5,121 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { casa } from "./fixtures/home.mjs";
-import { guardado, httpServer, tmpDir } from "./_helpers.mjs";
-import { ligar, fechar } from "./_server.mjs";
+import { home } from "./fixtures/home.mjs";
+import { kept, httpServer, tmpDir } from "./_helpers.mjs";
+import { enable, close } from "./_server.mjs";
 
-const responde = (res, corpo) => (res.writeHead(200, { "content-type": "application/json" }), res.end(JSON.stringify(corpo)));
+const answers = (res, body) => (res.writeHead(200, { "content-type": "application/json" }), res.end(JSON.stringify(body)));
 const TV = { id: "tv", nome: "TV da sala", comodo: "sala" };
-const VELHA = { id: "tv-2", nome: "Televisão", comodo: "sala" };
-let itens = [TV, VELHA];
+const STALE_ITEM = { id: "tv-2", nome: "Televisão", comodo: "sala" };
+let items = [TV, STALE_ITEM];
 let inv;
 let app;
-let pede;
+let asks;
 
-const vistos = async (n = 2) => (await pede("bootstrap")).data.blocks.slice(0, n).map((b) => b.equips);
+const seenItems = async (n = 2) => (await asks("bootstrap")).data.blocks.slice(0, n).map((b) => b.equips);
 /** O equips do bloco n no arquivo, gravado um pouco depois da resposta. */
-const noArquivo = async (n, certo, porque) => {
-  const le = () => guardado(app.dir).blocks[n].equips || [];
-  for (let i = 0; i < 60 && String(le()) !== String(certo); i++) await new Promise((r) => setTimeout(r, 50));
-  assert.deepEqual(le(), certo, porque);
+const inArchive = async (n, correct, why) => {
+  const le = () => kept(app.dir).blocks[n].equips || [];
+  for (let i = 0; i < 60 && String(le()) !== String(correct); i++) await new Promise((r) => setTimeout(r, 50));
+  assert.deepEqual(le(), correct, why);
 };
 /** Os blocos que os avisos trouxeram desde a última vez; a ida e volta garante que o do último pedido já chegou. */
-const avisos = async () => {
-  await pede("rooms/get");
-  return pede.avisos.splice(0).filter((a) => a.kind === "block").map((a) => a.block.equips);
+const notices = async () => {
+  await asks("rooms/get");
+  return asks.avisos.splice(0).filter((a) => a.kind === "block").map((a) => a.block.equips);
 };
 
 before(async () => {
-  inv = await httpServer((req, res) => responde(res, req.url.endsWith("/comodos") ? { versao: "1.226.1", comodos: [{ id: "sala", nome: "Sala", itens: 2 }] } : { itens }));
+  inv = await httpServer((req, res) => answers(res, req.url.endsWith("/comodos") ? { versao: "1.226.1", comodos: [{ id: "sala", nome: "Sala", itens: 2 }] } : { itens: items }));
   const dir = tmpDir("memoria-juntados-");
   fs.mkdirSync(path.join(dir, "share", "inventario"), { recursive: true });
   fs.writeFileSync(path.join(dir, "share", "inventario", "integracao.json"), JSON.stringify({ url: inv.url, chave: "chave-de-teste" }));
-  const dados = casa();
-  dados.app = { ...dados.app, equips_on: true, rooms_on: true, correria: true };
-  dados.blocks[0].equips = ["tv-2", "fogao"];
-  dados.blocks[1].equips = ["tv", "tv-2"];
-  delete dados.blocks[2].equips;
-  app = await ligar(dados, { dir });
-  pede = await app.tela("u-ana");
+  const data = home();
+  data.app = { ...data.app, equips_on: true, rooms_on: true, correria: true };
+  data.blocks[0].equips = ["tv-2", "fogao"];
+  data.blocks[1].equips = ["tv", "tv-2"];
+  delete data.blocks[2].equips;
+  app = await enable(data, { dir });
+  asks = await app.tela("u-ana");
 });
 after(async () => {
-  await fechar();
+  await close();
   if (inv) await inv.close();
 });
 
 describe("os itens juntados no InventarIA", () => {
   it("o bloco aparece em quem ficou, sem repetir, e a tela aberta sabe uma vez", async () => {
-    assert.deepEqual(await vistos(), [["tv-2", "fogao"], ["tv", "tv-2"]], "os dois existem lá: nada muda");
-    const antes = (await pede("bootstrap")).data.blocks[0].updated;
-    pede.avisos.length = 0;
-    itens = [{ ...TV, juntados: ["tv-2"] }];
-    await pede("rooms/refresh");
-    assert.deepEqual(await vistos(), [["tv", "fogao"], ["tv"]]);
-    assert.equal((await pede("bootstrap")).data.blocks[0].updated, antes, "não conta como uma mudança do bloco");
-    assert.deepEqual(await avisos(), [["tv", "fogao"], ["tv"]]);
-    await pede("rooms/refresh");
-    assert.deepEqual(await avisos(), []);
-    await noArquivo(0, ["tv-2", "fogao"], "o arquivo segue com os de antes");
-    await noArquivo(1, ["tv", "tv-2"]);
+    assert.deepEqual(await seenItems(), [["tv-2", "fogao"], ["tv", "tv-2"]], "os dois existem lá: nada muda");
+    const before = (await asks("bootstrap")).data.blocks[0].updated;
+    asks.avisos.length = 0;
+    items = [{ ...TV, juntados: ["tv-2"] }];
+    await asks("rooms/refresh");
+    assert.deepEqual(await seenItems(), [["tv", "fogao"], ["tv"]]);
+    assert.equal((await asks("bootstrap")).data.blocks[0].updated, before, "não conta como uma mudança do bloco");
+    assert.deepEqual(await notices(), [["tv", "fogao"], ["tv"]]);
+    await asks("rooms/refresh");
+    assert.deepEqual(await notices(), []);
+    await inArchive(0, ["tv-2", "fogao"], "o arquivo segue com os de antes");
+    await inArchive(1, ["tv", "tv-2"]);
   });
 
   it("salvar o bloco na tela não perde o id de antes; o que a pessoa tira sai", async () => {
-    const bloco = (await pede("bootstrap")).data.blocks[0];
-    const salvo = await pede("block/save", { block: { ...bloco, equips: ["tv", "geladeira"] } });
-    assert.deepEqual(salvo.equips, ["tv", "geladeira"], "a tela recebe como mandou");
-    assert.deepEqual(await avisos(), [["tv", "geladeira"]]);
-    await noArquivo(0, ["tv-2", "geladeira"]);
-    const outro = (await pede("bootstrap")).data.blocks[1];
-    await pede("block/save", { block: { ...outro, equips: [] } });
-    await noArquivo(1, [], "tirado na tela, os dois saem");
-    await pede("block/save", { block: { ...outro, equips: ["tv"] } });
-    await noArquivo(1, ["tv"]);
-    assert.ok((await pede("block/save", { block: { name: "Receitas da Ana", equips: ["tv"] } })).id, "um bloco novo");
+    const block = (await asks("bootstrap")).data.blocks[0];
+    const wasSaved = await asks("block/save", { block: { ...block, equips: ["tv", "geladeira"] } });
+    assert.deepEqual(wasSaved.equips, ["tv", "geladeira"], "a tela recebe como mandou");
+    assert.deepEqual(await notices(), [["tv", "geladeira"]]);
+    await inArchive(0, ["tv-2", "geladeira"]);
+    const other = (await asks("bootstrap")).data.blocks[1];
+    await asks("block/save", { block: { ...other, equips: [] } });
+    await inArchive(1, [], "tirado na tela, os dois saem");
+    await asks("block/save", { block: { ...other, equips: ["tv"] } });
+    await inArchive(1, ["tv"]);
+    assert.ok((await asks("block/save", { block: { name: "Receitas da Ana", equips: ["tv"] } })).id, "um bloco novo");
   });
 
   it("1.129.9: no limite de itens, o que a pessoa põe fica", async () => {
-    const bloco = (await pede("bootstrap")).data.blocks[2];
-    const oito = Array.from({ length: 8 }, (_, i) => `item-${i}`);
-    itens = [TV, VELHA];
-    await pede("rooms/refresh");
-    assert.equal((await pede("block/save", { block: { ...bloco, equips: ["tv", "tv-2", ...oito] } })).equips.length, 10);
-    itens = [{ ...TV, juntados: ["tv-2"] }];
-    await pede("rooms/refresh");
-    assert.deepEqual((await vistos(3))[2], ["tv", ...oito], "na tela, nove");
-    assert.deepEqual((await pede("block/save", { block: { ...bloco, equips: ["tv", ...oito, "novo"] } })).equips, ["tv", ...oito, "novo"]);
-    await noArquivo(2, ["tv", ...oito, "novo"]);
-    await pede("block/save", { block: { ...bloco, equips: [] } });
-    await noArquivo(2, []);
+    const block = (await asks("bootstrap")).data.blocks[2];
+    const eight = Array.from({ length: 8 }, (_, i) => `item-${i}`);
+    items = [TV, STALE_ITEM];
+    await asks("rooms/refresh");
+    assert.equal((await asks("block/save", { block: { ...block, equips: ["tv", "tv-2", ...eight] } })).equips.length, 10);
+    items = [{ ...TV, juntados: ["tv-2"] }];
+    await asks("rooms/refresh");
+    assert.deepEqual((await seenItems(3))[2], ["tv", ...eight], "na tela, nove");
+    assert.deepEqual((await asks("block/save", { block: { ...block, equips: ["tv", ...eight, "novo"] } })).equips, ["tv", ...eight, "novo"]);
+    await inArchive(2, ["tv", ...eight, "novo"]);
+    await asks("block/save", { block: { ...block, equips: [] } });
+    await inArchive(2, []);
   });
 
   it("1.129.9: a ficha do InventarIA recebe as anotações de todos pelo item que ficou", async () => {
-    const { chave, anotacoes } = JSON.parse(fs.readFileSync(path.join(app.share, "integracao.json"), "utf8"));
-    const de = async (item) => (await (await fetch(`${app.url}${anotacoes}?item=${item}`, { headers: { authorization: `Bearer ${chave}` } })).json()).anotacoes.length;
-    assert.deepEqual([await de("tv"), await de("tv-2"), await de("geladeira")], [3, 0, 1]);
+    const { chave: key, anotacoes: annotations } = JSON.parse(fs.readFileSync(path.join(app.share, "integracao.json"), "utf8"));
+    const src = async (item) => (await (await fetch(`${app.url}${annotations}?item=${item}`, { headers: { authorization: `Bearer ${key}` } })).json()).anotacoes.length;
+    assert.deepEqual([await src("tv"), await src("tv-2"), await src("geladeira")], [3, 0, 1]);
   });
 
   it("trazido de volta lá, o item tem o bloco dele de novo", async () => {
-    await avisos();
-    itens = [TV, VELHA];
-    await pede("rooms/refresh");
-    assert.deepEqual(await vistos(), [["tv-2", "geladeira"], ["tv"]]);
-    assert.deepEqual(await avisos(), [["tv-2", "geladeira"]]);
+    await notices();
+    items = [TV, STALE_ITEM];
+    await asks("rooms/refresh");
+    assert.deepEqual(await seenItems(), [["tv-2", "geladeira"], ["tv"]]);
+    assert.deepEqual(await notices(), [["tv-2", "geladeira"]]);
   });
 });
 
 describe("1.129.11: o item cadastrado agora no InventarIA", () => {
-  const ferramenta = async (nome, argumentos) => {
-    const { chave } = JSON.parse(fs.readFileSync(path.join(app.share, "correria.json"), "utf8"));
-    const r = await fetch(`${app.url}/api/integracao/ferramentas`, { method: "POST", headers: { authorization: `Bearer ${chave}`, "x-app": "CorrerIA", "content-type": "application/json" }, body: JSON.stringify({ nome, argumentos }) });
+  const tool = async (name, arguments_) => {
+    const { chave: key } = JSON.parse(fs.readFileSync(path.join(app.share, "correria.json"), "utf8"));
+    const r = await fetch(`${app.url}/api/integracao/ferramentas`, { method: "POST", headers: { authorization: `Bearer ${key}`, "x-app": "CorrerIA", "content-type": "application/json" }, body: JSON.stringify({ nome: name, argumentos: arguments_ }) });
     return { status: r.status, ...(await r.json()) };
   };
   it("a ferramenta lê o InventarIA de novo antes de dizer que não existe", async () => {
-    itens = [TV, VELHA, { id: "cafeteira", nome: "Cafeteira", comodo: "sala" }];
-    const r = await ferramenta("novo_bloco", { nome: "Manual da cafeteira", equipamentos: ["Cafeteira"] });
+    items = [TV, STALE_ITEM, { id: "cafeteira", nome: "Cafeteira", comodo: "sala" }];
+    const r = await tool("novo_bloco", { nome: "Manual da cafeteira", equipamentos: ["Cafeteira"] });
     assert.equal(r.status, 200, JSON.stringify(r));
-    assert.deepEqual((await pede("bootstrap")).data.blocks.find((b) => b.name === "Manual da cafeteira").equips, ["cafeteira"]);
-    const nada = await ferramenta("resumo", { equipamento: "Batedeira" });
-    assert.match(JSON.stringify(nada), /Equipamento não encontrado: Batedeira/);
+    assert.deepEqual((await asks("bootstrap")).data.blocks.find((b) => b.name === "Manual da cafeteira").equips, ["cafeteira"]);
+    const nothingVal = await tool("resumo", { equipamento: "Batedeira" });
+    assert.match(JSON.stringify(nothingVal), /Equipamento não encontrado: Batedeira/);
   });
 });

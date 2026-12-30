@@ -97,15 +97,15 @@ describe("with Home Assistant away", () => {
 
   it("speaking and the status answer in some seconds, both saying who did not answer", { timeout: 40_000 }, async () => {
     const x = await stack.client();
-    const quedas = stack.app.count(/Disconnected from Home Assistant/);
+    const priceDrops = stack.app.count(/Disconnected from Home Assistant/);
     await stack.fake.stop();
-    await waitFor(() => stack.app.count(/Disconnected from Home Assistant/) > quedas, { what: "the app sees it go" });
-    const FORA = "O Home Assistant não respondeu. Espere um pouco e tente de novo.";
-    const de = Date.now();
-    const [voz, s] = await Promise.all([post(stack, "/api/voice", pcm(1)), x.call("resolvia/voice/status", { fresh: true })]);
-    assert.ok(Date.now() - de < 12_000, `${Date.now() - de} ms`);
-    assert.deepEqual(voz, { status: 502, body: { error: FORA, code: "failed" } });
-    assert.deepEqual([s.ready, s.fora, s.reason], [false, true, FORA]);
+    await waitFor(() => stack.app.count(/Disconnected from Home Assistant/) > priceDrops, { what: "the app sees it go" });
+    const OUT_MARK = "O Home Assistant não respondeu. Espere um pouco e tente de novo.";
+    const src = Date.now();
+    const [speechVoice, s] = await Promise.all([post(stack, "/api/voice", pcm(1)), x.call("resolvia/voice/status", { fresh: true })]);
+    assert.ok(Date.now() - src < 12_000, `${Date.now() - src} ms`);
+    assert.deepEqual(speechVoice, { status: 502, body: { error: OUT_MARK, code: "failed" } });
+    assert.deepEqual([s.ready, s.fora, s.reason], [false, true, OUT_MARK]);
   });
 });
 

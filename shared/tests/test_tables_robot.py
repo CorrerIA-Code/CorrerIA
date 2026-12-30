@@ -258,7 +258,7 @@ def sheet(columns):
 
 
 class WatchBase(unittest.TestCase):
-    SOURCES = {"vaccines": "https://www.gov.br/vacinas-2026.pdf", "service-limits": "https://developers.google.com/limites", "service-errors": "https://learn.microsoft.com/codigos", "known-networks": "https://platform.claude.com/enderecos", "investment-tax": "https://exemplo.gov.br/lei", "income-tax": watch.RECEITA + "/2026", "health-plan": "https://www.gov.br/ans/reembolso", "card-iof": "https://www2.camara.leg.br/decreto", "savings-rule": "https://www2.camara.leg.br/lei", "age-ratings": "https://www.gov.br/mj/legislacao", "robot-walls": "https://developers.cloudflare.com/x/", "speech-privacy": "https://ai.google.dev/gemini-api/terms", "medicine-icms": watch.CMED, "domestic-worker": "https://www.gov.br/esocial/noticia", "peak-hours": "https://www.gov.br/aneel",
+    SOURCES = {"vaccines": "https://www.gov.br/vacinas-2026.pdf", "service-limits": "https://developers.google.com/limites", "service-errors": "https://learn.microsoft.com/codigos", "known-networks": "https://platform.claude.com/enderecos", "investment-tax": "https://exemplo.gov.br/lei", "income-tax": watch.RECIPE + "/2026", "health-plan": "https://www.gov.br/ans/reembolso", "card-iof": "https://www2.camara.leg.br/decreto", "savings-rule": "https://www2.camara.leg.br/lei", "age-ratings": "https://www.gov.br/mj/legislacao", "robot-walls": "https://developers.cloudflare.com/x/", "speech-privacy": "https://ai.google.dev/gemini-api/terms", "medicine-icms": watch.CMED, "domestic-worker": "https://www.gov.br/esocial/noticia", "peak-hours": "https://www.gov.br/aneel",
                "allergens": "https://www.gov.br/anvisa/rotulagem", "consumer-law": "https://www2.camara.leg.br/consumidor", "receipt-portals": "https://nfce.encat.org/consulta/",
                "push-services": "https://chromium.googlesource.com/x", "service-addresses": "https://github.com/CorrerIA-Code/.github/x"}
     ANEEL = "https://www.gov.br/aneel/pt-br/centrais-de-conteudos/relatorios-e-indicadores/tarifas-e-informacoes-economico-financeiras"
@@ -272,8 +272,8 @@ class WatchBase(unittest.TestCase):
                      "https://www.gov.br/saude/pt-br/vacinacao/publicacoes": '<a href="/saude/instrucao-normativa-do-calendario-2026.pdf/view"><a href="/saude/outra">'.encode(),
                      next(url for name, _, _, url, _ in watch.PAGES if name == "allergens-list"): b"%PDF alergias",
                      self.ENCAT: "<table><tr><th>Estado</th><th>Endereço</th></tr><tr><td>Acre</td><td><a>nota.ac.gov.br</a></td></tr></table><table><tr><td>teste</td></tr></table>".encode(),
-                     watch.RECEITA: f'<a href="{watch.RECEITA}/2026">'.encode(),
-                     watch.RECEITA + "/2026": '<i>Rendimentos de Capital</i><div id="content-core"><p>Dedução anual por dependente: R$ 2.275,08</p><p>Limite anual de despesa com instrução: R$ 3.561,50</p><h2>Tabela de Redução Anual</h2><h2>Rendimentos de Capital</h2><p>22,5% até 180 dias.</p><p>15,0% depois.</p><h2>Participação nos Lucros</h2></div>'.encode(),
+                     watch.RECIPE: f'<a href="{watch.RECIPE}/2026">'.encode(),
+                     watch.RECIPE + "/2026": '<i>Rendimentos de Capital</i><div id="content-core"><p>Dedução anual por dependente: R$ 2.275,08</p><p>Limite anual de despesa com instrução: R$ 3.561,50</p><h2>Tabela de Redução Anual</h2><h2>Rendimentos de Capital</h2><p>22,5% até 180 dias.</p><p>15,0% depois.</p><h2>Participação nos Lucros</h2></div>'.encode(),
                      "https://brasilindicadores.com.br/icms/": ("<table><tr><th>UF</th></tr>" + "".join(f"<tr><td>{s}</td><td>18%</td></tr>" for s in watch.STATES) + "</table>").encode(),
                      self.ANEEL: '<a href="https://outro/"><b>Bandeiras</b></a> <a class="x" href="https://app.powerbi.com/view?r=abc&amp;p=1"><span>Postos Tarifários</span> das Distribuidoras</a>'.encode(),
                      self.SOURCES["health-plan"]: "<main><p>A operadora deverá concluir a análise e efetuar o pagamento do reembolso no prazo máximo de 30 dias, contados da data da solicitação de reembolso pelo beneficiário.</p></main>".encode(),
@@ -281,6 +281,8 @@ class WatchBase(unittest.TestCase):
                                                       "When you use Paid Services, Google doesn't use your prompts to improve our products.</p>").encode(),
                      self.SOURCES["service-limits"]: ("<td>CreateSource</td><td>20 requests per minute (RPM) per user</td><p>Maximum inline text_content payload size 1,000,000 bytes (1 MB)</p>"
                                                       "<p>Maximum uploaded file size (<code>UploadSource</code>) 200 MiB (209,715,200 bytes)</p>").encode(),
+                     "https://docs.tavily.com/documentation/api-reference/endpoint/search.md": b"A list of domains to include. Maximum 300 domains. To exclude: Maximum 150 domains.",
+                     "https://developers.openai.com/api/docs/guides/tools-web-search.md": b"Use up to 100 `allowed_domains` or up to 100 `blocked_domains`.",
                      "https://docs.tavily.com/documentation/api-reference/endpoint/usage.md": b"key: usage: limit: plan_usage: plan_limit: plan_usage:",
                      "https://serpapi.com/mercado-libre-search-api": b'<pre>"options": [ { "name": "Novo",\n "value": "ITEM_CONDITION:1" }, { "name": "Usado", "value": "ITEM_CONDITION:2" }, { "name": "Marca", "value": "BRAND:3" }]</pre>',
                      "https://claude.com/docs/connectors/building/authentication.md": b"register exactly this: https://claude.ai/api/mcp/auth_callback. Again, `https://claude.ai/api/mcp/auth_callback`",
@@ -349,6 +351,7 @@ class WatchTest(WatchBase):
         self.assertEqual((texts["parcel-errors"], texts["parcel-plans"]), ("401 invalid_api_key\n403 account_suspended", "| Básico | R$ 0 | 500 | Não informado |"))
         self.assertTrue(texts["parcel-api"].startswith("prefixo de versão /v1\no primeiro item é a atribuição"), texts["parcel-api"])
         self.assertEqual(texts["tavily-usage"], "plan_usage\nplan_limit")
+        self.assertEqual((texts["tavily-sites"], texts["openai-sites"]), ("Maximum 300 domains\nMaximum 150 domains", "up to 100 `allowed_domains\nup to 100 `blocked_domains"))
         self.assertEqual(texts["claude-callback"], "https://claude.ai/api/mcp/auth_callback")
         self.assertNotIn("AADSTS700016", texts["microsoft-errors"].split("\n")[0], "cada código só com a explicação dele")
         self.assertEqual((texts["claude-networks"], texts["cloudflare-ipv4"], texts["cloudflare-ipv6"]), ("160.79.104.0/21\n153.61.208.0/20", "173.245.48.0/20\n103.21.244.0/22", "2400:cb00::/32\n2a06:98c0::/29"))
@@ -363,10 +366,10 @@ class WatchTest(WatchBase):
         self.assertEqual(texts["domestic-worker"], "O DAE emitido dentro do prazo normal virá com a data (até dia 20 do mês seguinte, antecipado no caso de dia não útil\npresta serviços de forma contínua, por mais de 2 (dois) dias por semana")
 
     def test_uma_pagina_ruim_nao_para_as_outras(self):
-        del self.site[watch.RECEITA]
+        del self.site[watch.RECIPE]
         self.site[self.MANUAL] = b"<p>outro manual</p>"
         self.site[self.ANEEL] = b'<a href="https://outro/">Outro painel</a>'
-        self.site[watch.RECEITA + "/2026"] = b'<div id="content-core">outra coisa</div>'
+        self.site[watch.RECIPE + "/2026"] = b'<div id="content-core">outra coisa</div>'
         self.site["https://brasilindicadores.com.br/icms/"] = b"<tr><td>AC</td><td>19%</td></tr>"
         self.site["https://www.gov.br/saude/pt-br/vacinacao/publicacoes"] = b"<html>"
         self.site[watch.CMED] = self.site[self.ENCAT] = b"<html>"

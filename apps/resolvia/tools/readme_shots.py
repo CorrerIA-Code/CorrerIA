@@ -55,16 +55,16 @@ ROOMS = [("sala", "Sala"), ("cozinha", "Cozinha"), ("quarto", "Quarto"), ("banhe
 EQUIPS = [("ar-quarto", "Ar-condicionado", "quarto", "Parede"), ("chuveiro", "Chuveiro", "banheiro", "Box"),
           ("geladeira", "Geladeira", "cozinha", ""), ("fogao", "Fogão", "cozinha", ""), ("tv", "TV", "sala", "Rack")]
 
-CASA = "todo.casa"
-MERCADO = "todo.mercado"
-VIAGEM = "todo.viagem_de_julho"
+HOME = "todo.casa"
+GROCERY = "todo.mercado"
+TRIP = "todo.viagem_de_julho"
 PETS = "todo.pets"
-ALEXA_COMPRAS = "todo.notas_da_assistente_shopping_list"
-ALEXA_TAREFAS = "todo.notas_da_assistente_to_do_list"
+ALEXA_SHOPPING = "todo.notas_da_assistente_shopping_list"
+ALEXA_TASKS = "todo.notas_da_assistente_to_do_list"
 F_SHOP = 1 | 2 | 4 | 8  # adicionar, apagar, editar e reordenar, sem prazo nem notas (como a Shopping list)
 
 # Casa: [item, {prazo, horário, notas}] na ordem da lista
-CASA_ITEMS = [
+HOME_ITEMS = [
     ("Trocar a resistência do chuveiro", {"due_date": day(0)}),
     ("Limpar o filtro do ar-condicionado", {"due_date": day(-2)}),
     ("Passar pano na casa", {}),
@@ -75,7 +75,7 @@ CASA_ITEMS = [
     ("Tirar o lixo", {}),
     ("Limpar a geladeira", {}),
 ]
-CASA_DONE = ["Tirar o lixo", "Limpar a geladeira"]
+HOME_DONE = ["Tirar o lixo", "Limpar a geladeira"]
 REPEAT = {"Passar pano na casa": 3, "Regar as plantas da varanda": 2, "Trocar a roupa de cama": 7, "Limpar o filtro do ar-condicionado": 30}
 POINTS = {"Passar pano na casa": 10, "Regar as plantas da varanda": 5, "Trocar a roupa de cama": 20}
 ROOMS_OF = {"Passar pano na casa": ["sala", "cozinha"], "Regar as plantas da varanda": ["varanda"],
@@ -84,15 +84,15 @@ EQUIPS_OF = {"Trocar a resistência do chuveiro": ["chuveiro"], "Limpar o filtro
 EXTERNAL = {"Trocar a resistência do chuveiro": "Eletricista"}
 
 OTHER_LISTS = [
-    {"entity_id": MERCADO, "name": "Mercado", "features": F_SHOP, "items": ["Leite", "Ovos", "Café", "Pão de forma", "Bananas", "Detergente", "Arroz"]},
-    {"entity_id": VIAGEM, "name": "Viagem de julho", "features": 127, "items": ["Renovar o passaporte", "Reservar o hotel", "Comprar adaptador de tomada", "Pedir as férias"]},
+    {"entity_id": GROCERY, "name": "Mercado", "features": F_SHOP, "items": ["Leite", "Ovos", "Café", "Pão de forma", "Bananas", "Detergente", "Arroz"]},
+    {"entity_id": TRIP, "name": "Viagem de julho", "features": 127, "items": ["Renovar o passaporte", "Reservar o hotel", "Comprar adaptador de tomada", "Pedir as férias"]},
     {"entity_id": PETS, "name": "Pets", "features": 127, "items": ["Vacina da Pipoca", "Comprar ração", "Banho e tosa"]},
 ]
-DONE_ELSEWHERE = [(MERCADO, "Arroz"), (VIAGEM, "Pedir as férias")]
-DUE_ELSEWHERE = [(VIAGEM, "Renovar o passaporte", day(12)), (PETS, "Vacina da Pipoca", day(5))]
-ALEXA = {ALEXA_COMPRAS: ["Pilhas AA", "Filtro de café"],
-         ALEXA_TAREFAS: ["Ligar para o dentista", "Ver sobre: https://www.exemplo.com.br/horta-em-vasos"]}
-COLORS = {CASA: "vermelho", MERCADO: "menta", VIAGEM: "azul", PETS: "laranja", ALEXA_COMPRAS: "ouro", ALEXA_TAREFAS: "lilas"}
+DONE_ELSEWHERE = [(GROCERY, "Arroz"), (TRIP, "Pedir as férias")]
+DUE_ELSEWHERE = [(TRIP, "Renovar o passaporte", day(12)), (PETS, "Vacina da Pipoca", day(5))]
+ALEXA = {ALEXA_SHOPPING: ["Pilhas AA", "Filtro de café"],
+         ALEXA_TASKS: ["Ligar para o dentista", "Ver sobre: https://www.exemplo.com.br/horta-em-vasos"]}
+COLORS = {HOME: "vermelho", GROCERY: "menta", TRIP: "azul", PETS: "laranja", ALEXA_SHOPPING: "ouro", ALEXA_TASKS: "lilas"}
 # a tarefa aberta em item.png
 ITEM = "Limpar o filtro do ar-condicionado"
 # o que a pessoa cola em Adicionar › Colar mensagem
@@ -190,20 +190,20 @@ def main():
 
         env = {k: v for k, v in os.environ.items() if not k.startswith(("FAKE_", "RESOLVIA_", "HA_", "SUPERVISOR"))}
         env["TZ"] = TZ
-        with open(f"{tmp}/ha.log", "w") as saida:
-            procs.append(subprocess.Popen(["node", os.path.join(ROOT, "dev", "fake-ha.mjs")], cwd=tmp, stdout=saida, stderr=subprocess.STDOUT,
+        with open(f"{tmp}/ha.log", "w") as exit_:
+            procs.append(subprocess.Popen(["node", os.path.join(ROOT, "dev", "fake-ha.mjs")], cwd=tmp, stdout=exit_, stderr=subprocess.STDOUT,
                                           env=dict(env, FAKE_HA_PORT=str(ha_port), FAKE_HA_TOKEN=TOKEN, FAKE_MEDIA_DIR=media)))
         wait_port(ha_port, "o Home Assistant simulado")
         ha = f"http://127.0.0.1:{ha_port}"
         # as listas: sai a Problem List, a Casa começa vazia, entram Mercado, Viagem e Pets (as da Alexa ficam, agrupadas)
-        for lid in ("todo.alertas_dos_aparelhos_problem_list", CASA):
+        for lid in ("todo.alertas_dos_aparelhos_problem_list", HOME):
             http("DELETE", f"{ha}/dev/list/{lid}")
-        http("POST", f"{ha}/dev/list", {"entity_id": CASA, "name": "Casa", "features": 127, "items": []})
+        http("POST", f"{ha}/dev/list", {"entity_id": HOME, "name": "Casa", "features": 127, "items": []})
         for lst in OTHER_LISTS:
             http("POST", f"{ha}/dev/list", lst)
 
-        with open(f"{tmp}/app.log", "w") as saida:
-            procs.append(subprocess.Popen(["node", os.path.join(ROOT, "rootfs", "app", "server.js")], cwd=tmp, stdout=saida, stderr=subprocess.STDOUT,
+        with open(f"{tmp}/app.log", "w") as exit_:
+            procs.append(subprocess.Popen(["node", os.path.join(ROOT, "rootfs", "app", "server.js")], cwd=tmp, stdout=exit_, stderr=subprocess.STDOUT,
                                           env=dict(env, RESOLVIA_DEV="1", RESOLVIA_DEV_USER_ID="u-ana", HA_WS_URL=f"ws://127.0.0.1:{ha_port}/api/websocket", HA_REST_URL=f"{ha}/api",
                                                    HA_TOKEN=TOKEN, DATA_DIR=data, SHARE_DIR=share, MEDIA_DIR=media, PORT=str(app_port))))
         wait_line(f"{tmp}/app.log", "listas de tarefas encontradas")
@@ -238,23 +238,23 @@ def main():
                     service("remove_item", lid, {"item": old})
                 for n in names:
                     service("add_item", lid, {"item": n})
-            for summary, extra in CASA_ITEMS:
-                service("add_item", CASA, {"item": summary, **extra})
+            for summary, extra in HOME_ITEMS:
+                service("add_item", HOME, {"item": summary, **extra})
             for lid, summary, due in DUE_ELSEWHERE:
                 service("update_item", lid, {"item": summary, "due_date": due})
-            for lid, summary in [(CASA, s) for s in CASA_DONE] + DONE_ELSEWHERE:
+            for lid, summary in [(HOME, s) for s in HOME_DONE] + DONE_ELSEWHERE:
                 service("update_item", lid, {"item": summary, "status": "completed"})
-            uid = {i["summary"]: i["uid"] for i in items(CASA)}
+            uid = {i["summary"]: i["uid"] for i in items(HOME)}
             for summary, days in REPEAT.items():
-                ok(ws({"type": "resolvia/recurring/set", "entity_id": CASA, "uid": uid[summary], "summary": summary, "days": days}), summary)
+                ok(ws({"type": "resolvia/recurring/set", "entity_id": HOME, "uid": uid[summary], "summary": summary, "days": days}), summary)
             for summary, pts in POINTS.items():
-                ok(ws({"type": "resolvia/points/set", "entity_id": CASA, "summary": summary, "points": pts}), summary)
+                ok(ws({"type": "resolvia/points/set", "entity_id": HOME, "summary": summary, "points": pts}), summary)
             for summary, rooms in ROOMS_OF.items():
-                ok(ws({"type": "resolvia/rooms/set", "entity_id": CASA, "summary": summary, "rooms": rooms}), summary)
+                ok(ws({"type": "resolvia/rooms/set", "entity_id": HOME, "summary": summary, "rooms": rooms}), summary)
             for summary, eq in EQUIPS_OF.items():
-                ok(ws({"type": "resolvia/equips/set", "entity_id": CASA, "summary": summary, "equips": eq}), summary)
+                ok(ws({"type": "resolvia/equips/set", "entity_id": HOME, "summary": summary, "equips": eq}), summary)
             for summary, who in EXTERNAL.items():
-                ok(ws({"type": "resolvia/external/set", "entity_id": CASA, "summary": summary, "value": who}), summary)
+                ok(ws({"type": "resolvia/external/set", "entity_id": HOME, "summary": summary, "value": who}), summary)
 
             pg.reload()
             pg.wait_for_timeout(2500)

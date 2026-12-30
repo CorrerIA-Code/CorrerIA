@@ -8,8 +8,8 @@ from e2e_lib import INV_FAKE, main
 async def body(r, p):
     r.start(search=False)
     b = await r.browser(p)
-    _ctx, pg = await r.page(b, "pc", "dark", sem_csp=True)
-    await r.por_dentro(pg, "#/", "#view")
+    _ctx, pg = await r.page(b, "pc", "dark", without_csp=True)
+    await r.on_the_inside(pg, "#/", "#view")
     r.check(await pg.evaluate(INV_FAKE), "a API trocada por dentro")
 
     async def js(expr, arg=None):
@@ -77,8 +77,8 @@ async def body(r, p):
         // quem recebe o aviso: a lista que não veio, uma pessoa que não está nela
         F('PUT', '^api/settings$', {}); F('GET', '^api/news/people$', { __erro: 'x' });
         const n0 = T.S.settings.news; T.S.settings.news = true; T.newsPeople = null; await T.loadNewsTargets(); res.push(T.newsPeople);
-        T.newsPeople = null; T.toggleNewsPessoa('person.nao_ha'); await dorme(150); res.push(ultimo());
-        T.toggleNewsPessoa('person.nao_ha'); await dorme(150); res.push(ultimo()); T.S.settings.news = n0;
+        T.newsPeople = null; T.toggleNewsPerson('person.nao_ha'); await dorme(150); res.push(ultimo());
+        T.toggleNewsPerson('person.nao_ha'); await dorme(150); res.push(ultimo()); T.S.settings.news = n0;
         // o Uso da IA sem os dias
         const u = document.createElement('div'); T.usageData = { today: { calls: 1 } }; T.renderUsage(u); res.push(u.textContent.trim()); T.usageData = null;
         Flimpa(); location.hash = '#/'; await dorme(300);
@@ -90,7 +90,7 @@ async def body(r, p):
         // a barra lateral com um cômodo sem o texto da busca
         let box = document.querySelector('#side .side-rooms'); if (!box) { box = document.createElement('div'); box.className = 'side-rooms'; document.querySelector('#side').append(box); }
         const a = document.createElement('a'); a.className = 'side-room'; a.href = '#/';
-        box.append(a); T.SIDE_Q = 'sala'; T.filtraSide(); res.push(a.hidden); a.remove(); T.SIDE_Q = ''; T.filtraSide();
+        box.append(a); T.SIDE_Q = 'sala'; T.applySideFilter(); res.push(a.hidden); a.remove(); T.SIDE_Q = ''; T.applySideFilter();
         // segurar uma linha da busca sem o id nem o endereço, e uma de um item que não existe: nenhuma começa a seleção
         location.hash = '#/buscar?q=a'; await dorme(600);
         const row = document.querySelector('#results .irow'); const id = row.dataset.id; delete row.dataset.id;

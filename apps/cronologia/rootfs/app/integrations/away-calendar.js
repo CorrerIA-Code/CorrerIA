@@ -59,8 +59,8 @@ export class AwayCal {
    * "local_calendar"…) or null; log; refresh(cal): read again; refeito(cal, uid, ev): the event uid was put again as ev, with another uid (its Como
    * se faz goes with it).
    */
-  constructor({ ha, store, tracked, features, platform, log, refresh = () => {}, refeito = () => {}, later = (fn, ms) => setTimeout(fn, ms) }) {
-    Object.assign(this, { ha, store, tracked, features, platform, log, refresh, refeito, later });
+  constructor({ ha, store, tracked, features, platform, log, refresh = () => {}, refeito: redone = () => {}, later = (fn, ms) => setTimeout(fn, ms) }) {
+    Object.assign(this, { ha, store, tracked, features, platform, log, refresh, refeito: redone, later });
     this.running = null;
     // "cal|uid" changed in the last minutes: the events read may still show them as they were (the calendar answers late)
     this.recent = new Map();
@@ -195,13 +195,13 @@ export class AwayCal {
     if (win) {
       for (const cal of await this.calendars()) {
         const events = this.events(cal);
-        const series = new Map();
+        const seriesList = new Map();
         for (const raw of events) {
           if (!raw.uid || !pausable(raw) || !this.fresh(cal, raw.uid, t0)) continue;
-          if (!series.has(raw.uid)) series.set(raw.uid, []);
-          series.get(raw.uid).push(raw);
+          if (!seriesList.has(raw.uid)) seriesList.set(raw.uid, []);
+          seriesList.get(raw.uid).push(raw);
         }
-        for (const [uid, occs] of series) {
+        for (const [uid, occs] of seriesList) {
           occs.sort((a, b) => ms(a.start) - ms(b.start));
           const inside = occs.filter((o) => dayOf(o.start) >= win.cut && dayOf(o.start) < win.back);
           if (!inside.length) continue;

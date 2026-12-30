@@ -26,12 +26,12 @@ def take_back(right, wrong, join=join_choices, mode=0o600, log=print):
         return False
     try:
         if not os.path.exists(right):
-            safe_files.trocar(wrong, right)
+            safe_files.replace(wrong, right)
         else:
-            old, new = safe_files.ler_json(right), safe_files.ler_json(wrong)
+            old, new = safe_files.read_json(right), safe_files.read_json(wrong)
             if not isinstance(old, dict) or not isinstance(new, dict):
                 raise ValueError("não é um dicionário")
-            safe_files.gravar(right, json.dumps(join(old, new), ensure_ascii=False), mode)
+            safe_files.write(right, json.dumps(join(old, new), ensure_ascii=False), mode)
             os.remove(wrong)
     except (OSError, ValueError) as e:
         log(f"{os.path.basename(wrong)}: não juntei ao {os.path.basename(right)} ({e}); os dois continuam na pasta.")

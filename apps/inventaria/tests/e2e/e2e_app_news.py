@@ -46,9 +46,9 @@ async def body(r, p):
     r.eq((await pg.text_content(f"{det} summary")).strip(), "Apps detectados (5)", "com a contagem")
     await pg.click(f"{det} summary")
     r.eq([" ".join(x.split()) for x in await pg.evaluate(TEXTS, "#p-apps .app-sensors .app-det-t")], ["Celular de teste Pessoa de Teste · Música Já"], "de qual celular vêm os apps, com o app de agora")
-    linhas = await pg.evaluate(TEXTS, f"{det} .app-det .nm")
-    r.eq(len(linhas), 5, "todos os apps que o sensor achou")
-    r.check(all(x.startswith("Pessoa de Teste · usado hoje") and x.endswith("· novo") for x in linhas), f"de quem, quando foi usado e novo antes da IA escolher ({linhas[0]})")
+    lines = await pg.evaluate(TEXTS, f"{det} .app-det .nm")
+    r.eq(len(lines), 5, "todos os apps que o sensor achou")
+    r.check(all(x.startswith("Pessoa de Teste · usado hoje") and x.endswith("· novo") for x in lines), f"de quem, quando foi usado e novo antes da IA escolher ({lines[0]})")
     r.eq((await pg.evaluate(TEXTS, f"{det} .app-det b"))[:2], ["Casa Conectada", "Configurações"], "em ordem de nome")
     # Uma sub-opção de Apps do celular: um quadro recuado, sem a linha entre os dois
     sub = await pg.evaluate("""(() => { const o = document.querySelector('#p-apps [data-input="news-apps"]').closest('li'), d = document.querySelector('#p-apps .apps-det');
@@ -67,15 +67,15 @@ async def body(r, p):
     r.check(all(x[1] == 50 and x[2] <= 1 and x[3] and x[4] and abs(x[5] - x[6]) <= 1 and abs(x[8] - (x[5] + x[6] + 10)) <= 2 and x[7] for x in bts),
             f"numa linha, na largura toda, embaixo do nome e da chave; Ver novidades com a metade, Renomear e Apagar só com o ícone dividindo a outra ({bts[0]})")
     r.eq(await pg.locator(f"{det} .app-det .ic use[href='#i-search']").count(), 0, "sem a lupa")
-    chaves = f"{det} [data-input='app-considerar']"
-    r.eq(await pg.evaluate(f"[...document.querySelectorAll(\"{chaves}\")].map(i => i.checked)"), [True] * 5, "1.57.0: cada um com a sua chave, ligada de início")
+    keys = f"{det} [data-input='app-considerar']"
+    r.eq(await pg.evaluate(f"[...document.querySelectorAll(\"{keys}\")].map(i => i.checked)"), [True] * 5, "1.57.0: cada um com a sua chave, ligada de início")
     # Buscar as novidades de um app só, pela linha dele (um novo busca na hora)
     await pg.click(f"{det} [data-act='app-open'][data-id='com.exemplo.musicaja']")
     await pg.wait_for_selector("dialog.modal .news li", timeout=10000)
     r.eq((await pg.text_content("dialog.modal .news-of")).strip(), "Música Já", "a linha abre as novidades do app")
     await pg.click("dialog.modal [data-x]")
-    musica = await pg.text_content(f"{det} li:has([data-id='com.exemplo.musicaja']) .nm")
-    r.check("novo" not in musica, f"depois de buscar, não é mais novo ({musica.strip()})")
+    music = await pg.text_content(f"{det} li:has([data-id='com.exemplo.musicaja']) .nm")
+    r.check("novo" not in music, f"depois de buscar, não é mais novo ({music.strip()})")
     # Renomear: o nome novo vale na lista e nas Novidades; vazio volta ao de antes
     await pg.click(f"{det} [data-act='app-rename'][data-id='com.exemplo.musicaja']")
     await pg.wait_for_selector("dialog.modal #an-name", timeout=4000)
@@ -84,8 +84,8 @@ async def body(r, p):
     await pg.click("dialog.modal [data-ok]")
     await pg.locator(".toast", has_text="Renomeado: Música Já Premium").last.wait_for(timeout=4000)
     r.check("Música Já Premium" in await pg.evaluate(TEXTS, f"{det} .app-det b"), "o nome novo na lista")
-    musica = next(a for a in r.api("GET", "api/news")["apps"]["lista"] if a["pacote"] == "com.exemplo.musicaja")
-    r.eq((musica["nome"], musica.get("renomeado")), ("Música Já Premium", True), "fica gravado")
+    music = next(a for a in r.api("GET", "api/news")["apps"]["lista"] if a["pacote"] == "com.exemplo.musicaja")
+    r.eq((music["nome"], music.get("renomeado")), ("Música Já Premium", True), "fica gravado")
     await pg.click(f"{det} [data-act='app-rename'][data-id='com.exemplo.musicaja']")
     await pg.wait_for_selector("dialog.modal #an-name", timeout=4000)
     await pg.fill("dialog.modal #an-name", "")
@@ -114,8 +114,8 @@ async def body(r, p):
     r.eq([tuple(x[:4]) for x in bts], [("Todos", "news-all", "", True), ("Os que faltam", "news-all", "", False)], "o Todos e o Os que faltam, nessa ordem")
     r.check(len(bts) == 2 and bts[0][4:7] == bts[1][4:7] and all(x[7] for x in bts), f"do mesmo tamanho, na mesma linha, com o ícone ({bts})")
     # Os que faltam, a primeira vez: os equipamentos e os apps
-    FALTAM, TODOS = '#p-news [data-act="news-all"][data-so=""]:not([data-todos])', '#p-news [data-act="news-all"][data-todos]'
-    await pg.click(FALTAM)
+    STILL_MISSING, ALL = '#p-news [data-act="news-all"][data-so=""]:not([data-todos])', '#p-news [data-act="news-all"][data-todos]'
+    await pg.click(STILL_MISSING)
     await pg.locator(".toast", has_text="Conferidos").wait_for(timeout=60000)
     await pg.wait_for_selector("#p-news-apps .nlist .nrow", timeout=8000)
     rows = await pg.evaluate(APPS)
@@ -167,23 +167,23 @@ async def body(r, p):
     r.eq(await pg.locator("#p-news-apps .news-out").count(), 0, "sem os deixados de fora aqui")
 
     # Os que faltam de novo: os da semana já estão em dia, termina sem buscar nada
-    corpos = []
-    pg.on("request", lambda q: corpos.append(q.post_data) if q.method == "POST" and q.url.endswith("/api/news/all") else None)
-    await pg.click(FALTAM)
+    bodies = []
+    pg.on("request", lambda q: bodies.append(q.post_data) if q.method == "POST" and q.url.endswith("/api/news/all") else None)
+    await pg.click(STILL_MISSING)
     await pg.locator(".toast", has_text="Tudo conferido nos últimos 7 dias.").wait_for(timeout=30000)
-    r.eq(corpos, ['{"so":""}'], "Os que faltam: pula os conferidos na semana")
+    r.eq(bodies, ['{"so":""}'], "Os que faltam: pula os conferidos na semana")
     # o Todos: confere de novo os equipamentos e os apps, também os de há pouco
     await pg.wait_for_selector('#p-news [data-act="news-cancel"]', state="detached", timeout=10000)
-    corpos.clear()
-    await pg.click(TODOS)
+    bodies.clear()
+    await pg.click(ALL)
     await pg.wait_for_selector('#p-news [data-act="news-cancel"]', timeout=6000)
-    r.check(await pg.is_disabled(TODOS) and await pg.is_disabled(FALTAM), "conferindo, o Todos e o Os que faltam ficam inativos")
+    r.check(await pg.is_disabled(ALL) and await pg.is_disabled(STILL_MISSING), "conferindo, o Todos e o Os que faltam ficam inativos")
     await pg.locator(".toast", has_text="Conferidos").wait_for(timeout=60000)
-    r.eq(corpos, ['{"so":"","todos":true}'], "Todos: manda todos: true")
+    r.eq(bodies, ['{"so":"","todos":true}'], "Todos: manda todos: true")
     conf = int(re.search(r"Conferidos (\d+)", await pg.locator("#toasts .tmsg", has_text="Conferidos").last.inner_text()).group(1))
     r.check(conf >= 3, f"e confere de novo, até os da semana ({conf})")
     await pg.wait_for_selector('#p-news [data-act="news-cancel"]', state="detached", timeout=10000)
-    r.check(not await pg.is_disabled(TODOS) and not await pg.is_disabled(FALTAM), "acabada a conferência, os dois voltam")
+    r.check(not await pg.is_disabled(ALL) and not await pg.is_disabled(STILL_MISSING), "acabada a conferência, os dois voltam")
     await pg.click("#p-news-apps [data-act='app-open'][data-id='com.exemplo.mercadinho']")
     await pg.wait_for_selector("dialog.modal .news li", timeout=10000)
     # Apagar as novidades do app, como as de um equipamento: pede confirmação, somem e não voltam ao buscar de novo
@@ -193,8 +193,8 @@ async def body(r, p):
     await pg.click("dialog.modal.narrow [data-r='1']")
     await pg.locator(".toast", has_text="Novidades apagadas.").last.wait_for(timeout=4000)
     r.eq(await pg.locator("dialog.modal .news li").count(), 0, "as novidades do app somem")
-    merc = next(a for a in r.api("GET", "api/news")["apps"]["lista"] if a["pacote"] == "com.exemplo.mercadinho")
-    r.eq((merc["res"]["news"]["novidades"], merc["res"]["news"]["apagadas"] > 0), ([], True), "gravado no servidor")
+    market = next(a for a in r.api("GET", "api/news")["apps"]["lista"] if a["pacote"] == "com.exemplo.mercadinho")
+    r.eq((market["res"]["news"]["novidades"], market["res"]["news"]["apagadas"] > 0), ([], True), "gravado no servidor")
     await pg.click("dialog.modal [data-again]")
     await pg.wait_for_function("() => !document.querySelector('dialog.modal .wbusy')", timeout=15000)
     r.eq(await pg.locator("dialog.modal .news li").count(), 0, "buscar de novo: as apagadas não voltam")
@@ -234,8 +234,8 @@ async def body(r, p):
     await r.open(pg2, "#/config/opcoes", "#p-news-opts")
     await pg2.wait_for_selector(det, timeout=8000)
     await pg2.click(f"{det} summary")
-    cort = await pg2.evaluate(f"""[...document.querySelectorAll("{det} .app-det-b .btn")].filter(b => b.scrollWidth > b.clientWidth + 1 || b.getBoundingClientRect().height > 60).map(b => b.textContent.trim())""")
-    r.eq(cort, [], "320 px: Ver novidades sem cortar o texto")
+    cut_text = await pg2.evaluate(f"""[...document.querySelectorAll("{det} .app-det-b .btn")].filter(b => b.scrollWidth > b.clientWidth + 1 || b.getBoundingClientRect().height > 60).map(b => b.textContent.trim())""")
+    r.eq(cut_text, [], "320 px: Ver novidades sem cortar o texto")
     _ctx3, pg3 = await r.page(b, "pc", "dark")
     await r.open(pg3, "#/novidades", "#p-news-apps")
     await pg3.wait_for_selector("#p-news-apps .nlist .nrow", timeout=8000)
@@ -247,26 +247,26 @@ async def body(r, p):
     await pg.click(f"{det} summary")
     if not await pg.eval_on_selector(inat, "d => d.open"):
         await pg.click(f"{inat} > summary")
-    estados = dict(await pg.evaluate(f"""[...document.querySelectorAll("{det} .app-det")].map(r => [r.querySelector('b').textContent, r.querySelector('input').checked])"""))
-    r.eq(estados, {"Casa Conectada": True, "Configurações": False, "Mercadinho": True, "Música Já": True, "Tela inicial": False},
+    states = dict(await pg.evaluate(f"""[...document.querySelectorAll("{det} .app-det")].map(r => [r.querySelector('b').textContent, r.querySelector('input').checked])"""))
+    r.eq(states, {"Casa Conectada": True, "Configurações": False, "Mercadinho": True, "Música Já": True, "Tela inicial": False},
          "acompanhados ligados, os que a IA deixou de fora desligados")
     r.eq(await pg.evaluate(TEXTS, f"{det} > .app-det-l .app-det b"), ["Casa Conectada", "Mercadinho", "Música Já"], "os ligados primeiro")
     r.check("a IA deixou de fora" in await pg.text_content(f"{det} li:has([data-id='com.android.settings']) .nm"), "com o porquê")
-    cortados = await pg.evaluate(f"""[...document.querySelectorAll("{det} .app-det b, {det} .app-det .nm")].filter(e => e.scrollWidth > e.clientWidth + 1).length""")
-    r.eq(cortados, 0, "nenhum texto cortado")
+    clipped = await pg.evaluate(f"""[...document.querySelectorAll("{det} .app-det b, {det} .app-det .nm")].filter(e => e.scrollWidth > e.clientWidth + 1).length""")
+    r.eq(clipped, 0, "nenhum texto cortado")
     # desconsiderar um app: desligado, sai da pesquisa e vai para Inativos
     await pg.click(f"{det} li:has([data-id='com.exemplo.mercadinho']) label.switch")
     await pg.locator(".toast", has_text="Mercadinho: deixado de fora").wait_for(timeout=4000)
     r.check(await pg.locator(f"{det}[open]").count() == 1, "a lista continua aberta")
     r.check("Mercadinho" in await pg.evaluate(TEXTS, f"{inat} .app-det b"), "vai para Inativos")
-    merc = next(a for a in r.api("GET", "api/news")["apps"]["lista"] if a["pacote"] == "com.exemplo.mercadinho")
-    r.eq((merc["conferir"], merc["manual"], merc["res"]), (False, True, None), "fica fora da pesquisa, pela escolha da pessoa")
+    market = next(a for a in r.api("GET", "api/news")["apps"]["lista"] if a["pacote"] == "com.exemplo.mercadinho")
+    r.eq((market["conferir"], market["manual"], market["res"]), (False, True, None), "fica fora da pesquisa, pela escolha da pessoa")
     r.check("a IA deixou de fora" not in await pg.text_content(f"{det} li:has([data-id='com.exemplo.mercadinho']) .nm"), "sem dizer que foi a IA")
     # e trazer de volta um que a IA deixou de fora
     await pg.click(f"{det} li:has([data-id='com.android.launcher3']) label.switch")
     await pg.locator(".toast", has_text="Tela inicial: acompanhado").wait_for(timeout=4000)
-    tela = next(a for a in r.api("GET", "api/news")["apps"]["lista"] if a["pacote"] == "com.android.launcher3")
-    r.eq((tela["conferir"], tela["manual"]), (True, True), "a escolha da pessoa vale sobre a da IA")
+    screen = next(a for a in r.api("GET", "api/news")["apps"]["lista"] if a["pacote"] == "com.android.launcher3")
+    r.eq((screen["conferir"], screen["manual"]), (True, True), "a escolha da pessoa vale sobre a da IA")
     r.check("Tela inicial" in await pg.evaluate(TEXTS, f"{det} > .app-det-l .app-det b"), "ligado, sai de Inativos")
     r.check(await pg.evaluate(OVERFLOW), "sem rolagem para o lado")
     await r.shot(pg, "opcoes-depois")
@@ -282,40 +282,40 @@ async def body(r, p):
     await pg.fill("dialog.modal #af-txt", "Banco Lua, Mapa Fácil")
     await pg.click("dialog.modal [data-af-act='ler']")
     await pg.wait_for_selector("dialog.modal .apps-achados", timeout=10000)
-    achados = await pg.evaluate("""[...document.querySelectorAll('dialog.modal .apps-achados li')].map(l => [l.querySelector('b').textContent, l.querySelector('input').checked, l.querySelector('input').disabled, (l.querySelector('small') || {}).textContent || ''])""")
-    r.eq(achados, [["Casa Conectada", False, True, "já está em Apps detectados"], ["Banco Lua", True, False, ""], ["Mapa Fácil", True, False, ""],
+    findings = await pg.evaluate("""[...document.querySelectorAll('dialog.modal .apps-achados li')].map(l => [l.querySelector('b').textContent, l.querySelector('input').checked, l.querySelector('input').disabled, (l.querySelector('small') || {}).textContent || ''])""")
+    r.eq(findings, [["Casa Conectada", False, True, "já está em Apps detectados"], ["Banco Lua", True, False, ""], ["Mapa Fácil", True, False, ""],
                    ["Configurações", False, True, "já está em Apps detectados"]], "o que já está vem marcado e desligado; o resto, marcado")
     r.eq((await pg.text_content("dialog.modal [data-af-act='add']")).strip(), "Adicionar 2 apps", "Adicionar com a contagem")
     await r.shot(pg, "encontrar")
     await pg.click("dialog.modal [data-af-act='add']")
     await pg.locator(".toast", has_text="2 apps adicionados").wait_for(timeout=4000)
     r.eq(await pg.locator("dialog.modal").count(), 0, "a janela fecha")
-    nomes = await pg.evaluate(TEXTS, f"{det} > .app-det-l .app-det b")
-    r.check("Banco Lua" in nomes and "Mapa Fácil" in nomes, f"entram em Apps detectados, ligados ({nomes})")
+    names = await pg.evaluate(TEXTS, f"{det} > .app-det-l .app-det b")
+    r.check("Banco Lua" in names and "Mapa Fácil" in names, f"entram em Apps detectados, ligados ({names})")
     r.check("pela IA" in await pg.text_content(f"{det} li:has([data-id='ia.mapa_facil']) .nm"), "com pela IA")
     r.check(await pg.evaluate(OVERFLOW), "sem rolagem para o lado")
     # Buscar app (com mais de 6 apps): pelo nome ou pelo pacote, sem acento; um que está em Inativos abre a lista
-    busca = f"{det} [data-input='apps-busca']"
+    search = f"{det} [data-input='apps-busca']"
     VIS = f"""[...document.querySelectorAll("{det} .app-det")].filter(l => !l.hidden && l.offsetParent).map(l => l.querySelector('b').textContent)"""
-    r.check(await pg.locator(busca).is_visible(), "Buscar app aparece")
-    hb = await pg.evaluate(f"""(() => {{ const i = document.querySelector("{busca}"); return [Math.round(i.getBoundingClientRect().height), !!i.parentNode.querySelector('svg')]; }})()""")
+    r.check(await pg.locator(search).is_visible(), "Buscar app aparece")
+    hb = await pg.evaluate(f"""(() => {{ const i = document.querySelector("{search}"); return [Math.round(i.getBoundingClientRect().height), !!i.parentNode.querySelector('svg')]; }})()""")
     r.eq(hb, [50, True], "da altura dos outros campos, com a lupa")
     # O texto, o Encontrar com IA, o Procurar e a linha do primeiro app com o mesmo vão
-    vaos = await pg.evaluate(f"""(() => {{ const d = document.querySelector("{det}"), r = (s) => d.querySelector(s).getBoundingClientRect();
+    gaps = await pg.evaluate(f"""(() => {{ const d = document.querySelector("{det}"), r = (s) => d.querySelector(s).getBoundingClientRect();
       const h = d.querySelector(':scope > .help'), b = r(':scope > .app-det-ia'), s = r(':scope > .busca-rapida'), l = r(':scope > .app-det-l > .app-det');
       return [h ? Math.round(b.top - h.getBoundingClientRect().bottom) : 12, Math.round(s.top - b.bottom), Math.round(l.top - s.bottom)]; }})()""")
-    r.eq(vaos, [12, 12, 12], "o texto, o Encontrar com IA, o Procurar e a lista: 12 px entre um e outro")
-    await pg.fill(busca, "MAPA facil")
+    r.eq(gaps, [12, 12, 12], "o texto, o Encontrar com IA, o Procurar e a lista: 12 px entre um e outro")
+    await pg.fill(search, "MAPA facil")
     r.eq(await pg.evaluate(VIS), ["Mapa Fácil"], "pelo nome, sem acento nem maiúsculas")
-    await pg.fill(busca, "launcher")
+    await pg.fill(search, "launcher")
     r.eq(await pg.evaluate(VIS), ["Tela inicial"], "pelo pacote")
-    await pg.fill(busca, "mercad")
+    await pg.fill(search, "mercad")
     r.check(await pg.evaluate(VIS) == ["Mercadinho"] and await pg.eval_on_selector(inat, "d => d.open"), "um de Inativos: a lista abre")
-    await pg.fill(busca, "xyz")
+    await pg.fill(search, "xyz")
     r.check(await pg.evaluate(VIS) == [] and await pg.locator(f"{det} [data-apps-nada]").is_visible()
             and "Nada com esse nome. Tente outra palavra." in await pg.text_content(f"{det} [data-apps-nada]"), "nada: diz que não achou")
     await r.shot(pg, "buscar-app")
-    await pg.fill(busca, "")
+    await pg.fill(search, "")
     r.check(len(await pg.evaluate(VIS)) >= 7 and await pg.locator(f"{det} [data-apps-nada]").is_hidden(), "vazio: todos de novo")
     # Apagar um app: pede confirmação, sai da lista (e do que foi achado)
     await pg.click(f"{det} [data-act='app-del'][data-id='ia.mapa_facil']")
@@ -335,12 +335,12 @@ async def body(r, p):
       return [b.textContent.trim(), Math.round(q.width), Math.round(q.top), !!b.querySelector('svg')]; })""")
     r.check([x[0] for x in bl] == ["Apagar todas", "Apagar as dos equipamentos", "Apagar as dos apps"] and all(x[3] for x in bl) and len({x[1] for x in bl}) == 1
             and bl[0][2] < bl[1][2] < bl[2][2], f"Apagar pesquisas: um por linha, do mesmo tamanho ({bl})")
-    verm = await pg.evaluate("[...document.querySelectorAll('#p-news-clear .oa .btn')].map(b => b.classList.contains('danger') && !!b.querySelector('use[href=\"#i-trash\"]'))")
-    r.check(len(verm) == 3 and all(verm), f"1.122.8: os três em vermelho, com a lixeira ({verm})")
+    red_short = await pg.evaluate("[...document.querySelectorAll('#p-news-clear .oa .btn')].map(b => b.classList.contains('danger') && !!b.querySelector('use[href=\"#i-trash\"]'))")
+    r.check(len(red_short) == 3 and all(red_short), f"1.122.8: os três em vermelho, com a lixeira ({red_short})")
     await r.shot(pg, "limpar")
-    eq_antes = r.api("GET", "api/news")["itens"]
-    antes = [x for x in await pg.evaluate(APPS) if "não conferido" not in x[1]]
-    r.check(antes and eq_antes, f"há apps e equipamentos com novidades antes de apagar ({antes[:2]})")
+    prev_eq = r.api("GET", "api/news")["itens"]
+    before = [x for x in await pg.evaluate(APPS) if "não conferido" not in x[1]]
+    r.check(before and prev_eq, f"há apps e equipamentos com novidades antes de apagar ({before[:2]})")
     # as dos apps: os apps sem novidades, os equipamentos como estavam
     await pg.click('#p-news-clear [data-act="news-clear"][data-so="apps"]')
     await pg.wait_for_selector("dialog.modal.narrow [data-r]", timeout=4000)
@@ -348,9 +348,9 @@ async def body(r, p):
     await pg.click('dialog.modal.narrow [data-r="1"]')
     await pg.locator(".toast", has_text="Novidades dos apps apagadas").wait_for(timeout=5000)
     await pg.wait_for_timeout(300)
-    depois = await pg.evaluate(APPS)
-    r.check(all("Ainda não conferido" in x[1] and x[2] == [] for x in depois), f"as dos apps: nenhum app com novidades ({depois[:3]})")
-    r.eq(r.api("GET", "api/news")["itens"], eq_antes, "e os equipamentos ficam")
+    after = await pg.evaluate(APPS)
+    r.check(all("Ainda não conferido" in x[1] and x[2] == [] for x in after), f"as dos apps: nenhum app com novidades ({after[:3]})")
+    r.eq(r.api("GET", "api/news")["itens"], prev_eq, "e os equipamentos ficam")
     await pg.reload()
     await pg.wait_for_selector("#p-news-apps .nlist .nrow", timeout=8000)
     r.check(all("Ainda não conferido" in x[1] for x in await pg.evaluate(APPS)), "e continuam apagadas ao abrir de novo")

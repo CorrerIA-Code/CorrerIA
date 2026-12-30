@@ -17,7 +17,7 @@ class DevTools:
     def _send(self, method, params, tab):
         self.number += 1
         body = {"id": self.number, "method": method, "params": params or {}, **({"sessionId": tab} if tab else {})}
-        chrome._ws_enviar(self.sock, 1, json.dumps(body).encode("utf-8"))
+        chrome._ws_send(self.sock, 1, json.dumps(body).encode("utf-8"))
         return self.number
 
     def call(self, method, params=None, tab=""):
@@ -25,7 +25,7 @@ class DevTools:
         number = self._send(method, params, tab)
         while (left := self.until - time.monotonic()) > 0:
             self.sock.settimeout(left)
-            message = json.loads(chrome._ws_ler_mensagem(self.sock, self.buffer, MAX_MESSAGE))
+            message = json.loads(chrome._ws_read_message(self.sock, self.buffer, MAX_MESSAGE))
             self._notice(message)
             if message.get("id") == number:
                 if "error" in message:

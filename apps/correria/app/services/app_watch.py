@@ -10,62 +10,62 @@ from datetime import datetime
 
 from ai import central as C
 
-PARADO_SEG = 30 * 60
+STOPPED_SEC = 30 * 60
 
 
-def texto(nome, desde):
+def text(name, since):
     """A frase do aviso; desde: a hora da primeira vez sem resposta (HH:MM)."""
-    return f"O {nome} não responde desde {'a' if desde.startswith('01:') else 'as'} {desde}. Abra Configurações › Aplicativos e veja se está ligado."
+    return f"O {name} não responde desde {'a' if since.startswith('01:') else 'as'} {since}. Abra Configurações › Aplicativos e veja se está ligado."
 
 
-class Vigia:
-    def __init__(self, arq, log=print, relogio=time.monotonic, agora=datetime.now):
-        self.arq, self.log, self.relogio, self.agora = arq, log, relogio, agora
-        self.sem = {}  # app -> (o relógio, a hora) da primeira vez sem resposta desta parada
-        self.trava = threading.Lock()
+class AppWatcher:
+    def __init__(self, file, log=print, clock=time.monotonic, now=datetime.now):
+        self.file, self.log, self.clock, self.now = file, log, clock, now
+        self.without = {}  # app -> (o relógio, a hora) da primeira vez sem resposta desta parada
+        self.lock = threading.Lock()
 
-    def _ler(self):
+    def _read(self):
         """{ligados: quem já respondeu, avisados: {app: desde}}, só com o que vale (o arquivo pode ter estragado)."""
-        d = C._ler_json(self.arq)
+        d = C._read_json(self.file)
         lig, av = d.get("ligados"), d.get("avisados")
         return {"ligados": sorted({x for x in lig if isinstance(x, str)}) if isinstance(lig, list) else [],
                 "avisados": {str(k): str(v) for k, v in av.items()} if isinstance(av, dict) else {}}
 
-    def _gravar(self, d, antes):
-        if d != antes:
+    def _write(self, d, before):
+        if d != before:
             try:
-                C._gravar_json(self.arq, d)
+                C._write_json(self.file, d)
             except OSError as e:
                 self.log("Módulos parados: não consegui guardar:", e)
 
-    def conferir(self, respostas, criar, tirar):
+    def check(self, responses, create, remove):
         """respostas: {app: (o nome, respondeu)} dos apps com a opção CorrerIA ligada. criar(app, texto) põe o aviso no sino e
         tirar(app) tira; cada um diz se o Home Assistant aceitou, e o que não foi aceito fica para a próxima volta."""
-        with self.trava:
-            antes = self._ler()
-            ligados, avisados = set(antes["ligados"]), dict(antes["avisados"])
-            for app, (nome, respondeu) in respostas.items():
-                if respondeu:
-                    self.sem.pop(app, None)
-                    ligados.add(app)
-                    if app in avisados and tirar(app):
-                        self.log(f"{nome}: voltou a responder")
-                        del avisados[app]
+        with self.lock:
+            before = self._read()
+            enabled, notified_items = set(before["ligados"]), dict(before["avisados"])
+            for app, (name, answered) in responses.items():
+                if answered:
+                    self.without.pop(app, None)
+                    enabled.add(app)
+                    if app in notified_items and remove(app):
+                        self.log(f"{name}: voltou a responder")
+                        del notified_items[app]
                     continue
-                desde, hora = self.sem.setdefault(app, (self.relogio(), self.agora().strftime("%H:%M")))
-                if app in ligados and app not in avisados and self.relogio() - desde >= PARADO_SEG and criar(app, texto(nome, hora)):
-                    self.log(f"{nome}: sem resposta desde {hora}, avisado no sino")
-                    avisados[app] = hora
-            for app in (set(self.sem) | ligados | set(avisados)) - set(respostas):  # a opção CorrerIA foi desligada no app
-                self.sem.pop(app, None)
-                ligados.discard(app)
-                if app in avisados and tirar(app):
-                    del avisados[app]
-            self._gravar({"ligados": sorted(ligados), "avisados": avisados}, antes)
+                since, hour = self.without.setdefault(app, (self.clock(), self.now().strftime("%H:%M")))
+                if app in enabled and app not in notified_items and self.clock() - since >= STOPPED_SEC and create(app, text(name, hour)):
+                    self.log(f"{name}: sem resposta desde {hour}, avisado no sino")
+                    notified_items[app] = hour
+            for app in (set(self.without) | enabled | set(notified_items)) - set(responses):  # a opção CorrerIA foi desligada no app
+                self.without.pop(app, None)
+                enabled.discard(app)
+                if app in notified_items and remove(app):
+                    del notified_items[app]
+            self._write({"ligados": sorted(enabled), "avisados": notified_items}, before)
 
-    def parar(self, tirar):
+    def stop(self, remove):
         """A chave foi desligada: os avisos saem do sino, e a conta recomeça quando ela voltar."""
-        with self.trava:
-            self.sem.clear()
-            antes = self._ler()
-            self._gravar({"ligados": antes["ligados"], "avisados": {a: h for a, h in antes["avisados"].items() if not tirar(a)}}, antes)
+        with self.lock:
+            self.without.clear()
+            before = self._read()
+            self._write({"ligados": before["ligados"], "avisados": {a: h for a, h in before["avisados"].items() if not remove(a)}}, before)

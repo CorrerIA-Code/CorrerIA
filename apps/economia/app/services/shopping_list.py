@@ -16,147 +16,147 @@ from stores import direct as stores_direct
 from assistant import schema
 
 
-def casar_item(it, nomes):
+def match_item(it, names):
     """Qual item da lista é este: pelo número, pelo nome exato ou por nome parecido."""
     with contextlib.suppress(TypeError, ValueError):
         k = int(it.get("item"))
-        if 1 <= k <= len(nomes):
-            return nomes[k - 1]
-    alvo = text.norm(re.sub(r"\s*\(base:[^)]*\)\s*$", "", str(it.get("produto") or "")))
-    exatos = {text.norm(n): n for n in nomes}
-    if alvo in exatos:
-        return exatos[alvo]
-    raiz = lambda w: w[:-1] if len(w) > 3 and w.endswith("s") else w  # noqa: E731
-    vazias = {"de", "da", "do", "das", "dos", "para", "com", "em", "e", "a", "o"}
-    pa = {raiz(w) for w in alvo.split()} - vazias
-    melhor, nota = None, 0.0
-    for n in nomes:
-        pn = {raiz(w) for w in text.norm(n).split()} - vazias
+        if 1 <= k <= len(names):
+            return names[k - 1]
+    target = text.norm(re.sub(r"\s*\(base:[^)]*\)\s*$", "", str(it.get("produto") or "")))
+    exact = {text.norm(n): n for n in names}
+    if target in exact:
+        return exact[target]
+    root = lambda w: w[:-1] if len(w) > 3 and w.endswith("s") else w  # noqa: E731
+    blanks = {"de", "da", "do", "das", "dos", "para", "com", "em", "e", "a", "o"}
+    pa = {root(w) for w in target.split()} - blanks
+    best, note = None, 0.0
+    for n in names:
+        pn = {root(w) for w in text.norm(n).split()} - blanks
         if pn:
-            comum = len(pn & pa) / len(pn)
-            if comum > nota:
-                melhor, nota = n, comum
-    return melhor if nota >= 0.75 else None
+            shared = len(pn & pa) / len(pn)
+            if shared > note:
+                best, note = n, shared
+    return best if note >= 0.75 else None
 
 
-def renomear_item(cfg, de, para):
+def rename_item(cfg, src, to):
     """O item `de` da Minha lista passa a se chamar `para` (renomeado na lista do Home Assistant): continua o mesmo, com as compras, a
-    quantidade e as listas; a loja escolhida, os similares e o código de barras eram do nome anterior e saem (igual ao trocaPorSimilar da
+    quantidade e as listas; a loja escolhida, os similares e o código de barras eram do nome anterior e saem (igual ao swap_for_similar da
     tela). Se `para` já está na lista, o `de` sai para o histórico. Devolve o item que ficou, ou None se `de` não está na lista."""
-    lista, kd, kp = cfg.get("lista") or [], text.norm(de), text.norm(para)
-    item = next((i for i in lista if isinstance(i, dict) and text.norm(config.nome_item(i)) == kd), None)
+    item_list, kd, kp = cfg.get("lista") or [], text.norm(src), text.norm(to)
+    item = next((i for i in item_list if isinstance(i, dict) and text.norm(config.name_of_item(i)) == kd), None)
     if item is None or not kp:
         return None
-    outro = next((i for i in lista if isinstance(i, dict) and i is not item and text.norm(config.nome_item(i)) == kp), None)
-    if outro is not None:
-        lista.remove(item)
-        vai_pro_historico(cfg, item, dates.hoje_br())
-        return outro
-    item["produto"] = para
+    other = next((i for i in item_list if isinstance(i, dict) and i is not item and text.norm(config.name_of_item(i)) == kp), None)
+    if other is not None:
+        item_list.remove(item)
+        goes_to_history(cfg, item, dates.today_br())
+        return other
+    item["produto"] = to
     if kd != kp:
-        for campo in ("escolha", "similares", "ean", "foto"):
-            item.pop(campo, None)
-        do_historico(cfg, item)
+        for field in ("escolha", "similares", "ean", "foto"):
+            item.pop(field, None)
+        of_history(cfg, item)
         for l in cfg.get("listas") or []:
             if isinstance(l, dict) and isinstance(l.get("comprados"), list):
                 l["comprados"] = [kp if k == kd else k for k in l["comprados"]]
     return item
 
 
-def do_historico(cfg, item):
-    """O item da lista leva as compras que o histórico tem com o nome dele, e sai de lá (na página: doHistorico)."""
-    k, hist = text.norm(config.nome_item(item)), cfg.get("historico") or []
+def of_history(cfg, item):
+    """O item da lista leva as compras que o histórico tem com o nome dele, e sai de lá (na página: of_history)."""
+    k, hist = text.norm(config.name_of_item(item)), cfg.get("historico") or []
     dele = [h for h in hist if isinstance(h, dict) and text.norm(h.get("produto")) == k]
     if dele:
         item["compras"] = sorted({c for x in (item, *dele) for c in x.get("compras") or [] if dates.data_ok(c)})
         cfg["historico"] = [h for h in hist if h not in dele]
 
 
-def vai_pro_historico(cfg, item, hoje):
-    """O item que sai da lista fica no histórico com as compras (a mesma regra da página: vaiProHistorico)."""
+def goes_to_history(cfg, item, today):
+    """O item que sai da lista fica no histórico com as compras (a mesma regra da página: goes_to_history)."""
     hist = cfg.setdefault("historico", [])
-    k = text.norm(config.nome_item(item))
+    k = text.norm(config.name_of_item(item))
     h = next((x for x in hist if isinstance(x, dict) and text.norm(x.get("produto")) == k), None)
-    compras = [c for c in (item.get("compras") or []) if dates.data_ok(c)] if isinstance(item, dict) else []
-    sim = isinstance(item, dict) and item.get("similares") is True  # Volta com os similares ligados
+    purchases = [c for c in (item.get("compras") or []) if dates.data_ok(c)] if isinstance(item, dict) else []
+    yes = isinstance(item, dict) and item.get("similares") is True  # Volta com os similares ligados
     if h:
-        h["compras"] = (h.get("compras") or []) + [c for c in compras if c not in (h.get("compras") or [])]
-        h["saiu"] = hoje
+        h["compras"] = (h.get("compras") or []) + [c for c in purchases if c not in (h.get("compras") or [])]
+        h["saiu"] = today
         if isinstance(item, dict) and item.get("ean"):
             h["ean"] = item["ean"]
         if isinstance(item, dict) and item.get("foto"):  # O item volta com a foto dele
             h["foto"] = item["foto"]
-        if sim:
+        if yes:
             h["similares"] = True
         else:
             h.pop("similares", None)
     else:
-        novo = {"produto": config.nome_item(item), "compras": list(compras), "saiu": hoje}
+        new_item = {"produto": config.name_of_item(item), "compras": list(purchases), "saiu": today}
         if isinstance(item, dict) and item.get("ean"):
-            novo["ean"] = item["ean"]
+            new_item["ean"] = item["ean"]
         if isinstance(item, dict) and item.get("foto"):
-            novo["foto"] = item["foto"]
-        if sim:
-            novo["similares"] = True
-        hist.append(novo)
+            new_item["foto"] = item["foto"]
+        if yes:
+            new_item["similares"] = True
+        hist.append(new_item)
     if len(hist) > 300:  # fica o que foi mais comprado e saiu por último
         hist.sort(key=lambda x: (len(x.get("compras") or []), str(x.get("saiu") or "")))
         del hist[:-300]
 
 
-def ritmo_info(item):
-    compras = sorted(c for c in (item.get("compras") or []) if dates.data_ok(c))
-    if len(compras) < 2:
+def pace_info(item):
+    purchases = sorted(c for c in (item.get("compras") or []) if dates.data_ok(c))
+    if len(purchases) < 2:
         return None, None
-    ds = [datetime.strptime(c, "%Y-%m-%d") for c in compras]
+    ds = [datetime.strptime(c, "%Y-%m-%d") for c in purchases]
     media = max(1, round(sum((ds[k] - ds[k - 1]).days for k in range(1, len(ds))) / (len(ds) - 1)))
-    prevista = ds[-1] + timedelta(days=media)
-    hoje = datetime.strptime(dates.hoje_br(), "%Y-%m-%d")
-    return (prevista - hoje).days, prevista.strftime("%Y-%m-%d")
+    expected = ds[-1] + timedelta(days=media)
+    today = datetime.strptime(dates.today_br(), "%Y-%m-%d")
+    return (expected - today).days, expected.strftime("%Y-%m-%d")
 
 
-def nomes_da_lista(cfg):
-    return [config.nome_item(i) for i in (cfg.get("lista") or []) if config.nome_item(i)]
+def list_names(cfg):
+    return [config.name_of_item(i) for i in (cfg.get("lista") or []) if config.name_of_item(i)]
 
 
-def limpar_preco_item(produto):
+def clear_item_price(product):
     """Limpa os preços e o histórico de busca de um item para voltar a ficar 'Sem preço'."""
-    nome = " ".join(str(produto or "").split())[:160]
-    k = text.norm(nome)
+    name = " ".join(str(product or "").split())[:160]
+    k = text.norm(name)
     if not k:
         raise ValueError("Mande o produto.")
-    of = data_files.ler_json(settings.OFERTAS, {}) or {}
+    of = data_files.read_json(settings.OFFERS, {}) or {}
     if isinstance(of, dict):
-        mudou = False
+        changed = False
         if isinstance(of.get("lista"), list):
-            nova = [i for i in of["lista"] if text.norm((i or {}).get("produto") or "") != k]
-            if len(nova) != len(of["lista"]):
-                of["lista"] = nova
-                mudou = True
+            new_one = [i for i in of["lista"] if text.norm((i or {}).get("produto") or "") != k]
+            if len(new_one) != len(of["lista"]):
+                of["lista"] = new_one
+                changed = True
         rel = of.get("relatorio")
         if isinstance(rel, dict):
             if isinstance(rel.get("sem_preco"), list):
                 sp = [x for x in rel["sem_preco"] if text.norm(x) != k]
                 if len(sp) != len(rel["sem_preco"]):
                     rel["sem_preco"] = sp
-                    mudou = True
+                    changed = True
             if isinstance(rel.get("sugestoes"), dict):
                 sugs = {sk: sv for sk, sv in rel["sugestoes"].items() if text.norm(sk) != k}
                 if len(sugs) != len(rel["sugestoes"]):
                     rel["sugestoes"] = sugs
-                    mudou = True
-        if mudou:
-            data_files.gravar_json(settings.OFERTAS, of)
-    for arq in (loose.PARECIDOS, silent_stores.PROCURADOS, brands.MARCAS, state.SIMILARES_FILE):
-        reg = data_files.ler_json(arq, {}) or {}
+                    changed = True
+        if changed:
+            data_files.write_json(settings.OFFERS, of)
+    for file in (loose.SIMILAR, silent_stores.SEARCHED_ONES, brands.BRANDS, state.SIMILAR_FILE):
+        reg = data_files.read_json(file, {}) or {}
         if isinstance(reg, dict):
-            novo_reg = {rk: rv for rk, rv in reg.items() if text.norm(rk) != k}
-            if len(novo_reg) != len(reg):
-                data_files.gravar_json(arq, novo_reg)
-    return {"ok": True, "produto": nome}
+            new_record = {rk: rv for rk, rv in reg.items() if text.norm(rk) != k}
+            if len(new_record) != len(reg):
+                data_files.write_json(file, new_record)
+    return {"ok": True, "produto": name}
 
 
-def _singular(w):
+def _singularize(w):
     """A palavra sem o plural, para comparar nomes (os dois lados passam por aqui): «ovos» → «ovo», «pães» e «pão» → «pao»,
     «limões» → «limao», «papéis» → «papel», «flores» → «flor», «bombons» → «bombom»."""
     if len(w) > 3 and w.endswith(("oes", "aes")):
@@ -172,12 +172,12 @@ def _singular(w):
     return w
 
 
-def _chave_nome(t):
+def _name_key(t):
     """As palavras de um nome sem acento, sem plural e sem «de», «com»…: «Pães de queijo» → [pao, queijo]."""
-    return [_singular(w) for w in text.norm(t).split() if w not in stores_direct.VAZIAS_BUSCA]
+    return [_singularize(w) for w in text.norm(t).split() if w not in stores_direct.EMPTY_SEARCHES]
 
 
-def _palavra_quase(a, b):
+def _near_word(a, b):
     """A mesma palavra com um erro de digitação (dois a partir de 8 letras), de 4 letras ou mais e com a primeira letra igual;
     número, só igual."""
     if a == b:
@@ -185,101 +185,101 @@ def _palavra_quase(a, b):
     if len(a) < 4 or len(b) < 4 or a[0] != b[0] or a.isdigit() or b.isdigit():
         return False
     lim = 1 if min(len(a), len(b)) < 8 else 2
-    return vocabulary._distancia(a, b, lim) <= lim
+    return vocabulary._distance(a, b, lim) <= lim
 
 
-def _dentro_quase(a, b):
-    """Cada palavra de a tem a sua em b (uma para cada), pelo _palavra_quase."""
-    livres = list(b)
+def _almost_inside(a, b):
+    """Cada palavra de a tem a sua em b (uma para cada), pelo _near_word."""
+    free_list = list(b)
     for w in a:
-        x = next((x for x in livres if _palavra_quase(w, x)), None)
+        x = next((x for x in free_list if _near_word(w, x)), None)
         if x is None:
             return False
-        livres.remove(x)
+        free_list.remove(x)
     return True
 
 
-def _parecidos_na_lista(nome, nomes):
+def _similar_on_list(name, names):
     """Quando nem o nome igual nem a palavra inteira acham o item: sem o plural e sem o acento (o mesmo nome, ou um
     dentro do outro) e, sem nada assim, com um erro de digitação por palavra. Os índices de todos os que batem."""
-    q = _chave_nome(nome)
+    q = _name_key(name)
     if not q:
         return []
-    chaves = [(i, _chave_nome(n)) for i, n in nomes]
-    iguais = [i for i, c in chaves if c == q]
-    if iguais:
-        return iguais
-    junto = lambda a, b: f" {' '.join(a)} " in f" {' '.join(b)} "  # noqa: E731
-    dentro = [i for i, c in chaves if c and (junto(q, c) or junto(c, q))]
-    return dentro or [i for i, c in chaves if c and (_dentro_quase(q, c) or _dentro_quase(c, q))]
+    keys = [(i, _name_key(n)) for i, n in names]
+    equal = [i for i, c in keys if c == q]
+    if equal:
+        return equal
+    together = lambda a, b: f" {' '.join(a)} " in f" {' '.join(b)} "  # noqa: E731
+    inside = [i for i, c in keys if c and (together(q, c) or together(c, q))]
+    return inside or [i for i, c in keys if c and (_almost_inside(q, c) or _almost_inside(c, q))]
 
 
-def _indice_na_lista(cfg, nome):
+def _index_in_list(cfg, name):
     """O item da lista pelo nome: igual, ou o único que contém (ou está contido em) o nome dado. Sem esses, o único pelo plural, pelo acento ou por
-    um erro de digitação (_parecidos_na_lista); com mais de um, nunca escolhe: common.ErroAmbiguo, com os candidatos."""
-    lista = cfg.get("lista") or []
-    k = text.norm(nome)
-    nomes = [(i, text.norm(config.nome_item(it))) for i, it in enumerate(lista) if config.nome_item(it)]
-    igual = [i for i, n in nomes if n == k]
-    if igual:
-        return igual[0]
-    if not _chave_nome(k):  # só «de», «com»…: o «de» acharia o «Pão de queijo»
-        raise schema.ErroFerramenta(f'"{nome}" não está na lista. Os itens estão em economia_lista.')
-    parecidos = [i for i, n in nomes if f" {k} " in f" {n} " or f" {n} " in f" {k} "] or _parecidos_na_lista(k, nomes)
-    if len(parecidos) == 1:
-        return parecidos[0]
-    if len(parecidos) > 1:  # O sentido escolhe só com certeza e folga sobre o segundo; senão, pergunta
-        i = meaning._melhor_pelo_sentido(cfg, nome, [(j, config.nome_item(lista[j])) for j in parecidos])
+    um erro de digitação (_similar_on_list); com mais de um, nunca escolhe: common.ErroAmbiguo, com os candidatos."""
+    item_list = cfg.get("lista") or []
+    k = text.norm(name)
+    names = [(i, text.norm(config.name_of_item(it))) for i, it in enumerate(item_list) if config.name_of_item(it)]
+    is_equal = [i for i, n in names if n == k]
+    if is_equal:
+        return is_equal[0]
+    if not _name_key(k):  # só «de», «com»…: o «de» acharia o «Pão de queijo»
+        raise schema.ToolError(f'"{name}" não está na lista. Os itens estão em economia_lista.')
+    similars = [i for i, n in names if f" {k} " in f" {n} " or f" {n} " in f" {k} "] or _similar_on_list(k, names)
+    if len(similars) == 1:
+        return similars[0]
+    if len(similars) > 1:  # O sentido escolhe só com certeza e folga sobre o segundo; senão, pergunta
+        i = meaning._best_by_meaning(cfg, name, [(j, config.name_of_item(item_list[j])) for j in similars])
         if i is not None:
             return i
-    if parecidos:
-        raise common.ErroAmbiguo(f'"{nome}" bate com mais de um item da lista: ' + "; ".join(config.nome_item(lista[i]) for i in parecidos[:8])
-                          + ". Pergunte qual e use o nome inteiro.", parecidos)
-    raise schema.ErroFerramenta(f'"{nome}" não está na lista. Os itens estão em economia_lista.')
+    if similars:
+        raise common.AmbiguousError(f'"{name}" bate com mais de um item da lista: ' + "; ".join(config.name_of_item(item_list[i]) for i in similars[:8])
+                          + ". Pergunte qual e use o nome inteiro.", similars)
+    raise schema.ToolError(f'"{name}" não está na lista. Os itens estão em economia_lista.')
 
 
-def _lista_pronta(a, cfg):
+def _ready_list(a, cfg):
     """Com as listas prontas ligadas, todo item fica numa lista: a dita em "lista", ou a lista padrão."""
     if (cfg.get("opcoes") or {}).get("listas") is not True:
         return None
-    listas = [x for x in cfg.get("listas") or [] if isinstance(x, dict) and x.get("id") and x.get("nome")]
-    if not listas:
-        raise schema.ErroFerramenta("As listas prontas estão ligadas e não há nenhuma: crie uma com economia_nova_lista, ou no EconomIA em Agora › Nova lista.")
-    nomes = ", ".join(str(x["nome"]) for x in listas)
-    pedida = text.norm(a.get("lista") or "")
-    if pedida:
-        alvo = next((x for x in listas if text.norm(x["nome"]) == pedida), None) or next((x for x in listas if pedida in text.norm(x["nome"])), None)
-        if not alvo:
-            raise schema.ErroFerramenta(f"lista vale: {nomes}.")
-        return alvo
-    return config.lista_padrao(cfg)
+    all_lists = [x for x in cfg.get("listas") or [] if isinstance(x, dict) and x.get("id") and x.get("nome")]
+    if not all_lists:
+        raise schema.ToolError("As listas prontas estão ligadas e não há nenhuma: crie uma com economia_nova_lista, ou no EconomIA em Agora › Nova lista.")
+    names = ", ".join(str(x["nome"]) for x in all_lists)
+    requested = text.norm(a.get("lista") or "")
+    if requested:
+        target = next((x for x in all_lists if text.norm(x["nome"]) == requested), None) or next((x for x in all_lists if requested in text.norm(x["nome"])), None)
+        if not target:
+            raise schema.ToolError(f"lista vale: {names}.")
+        return target
+    return config.default_list(cfg)
 
 
-def marca_comprado(cfg, produto):
+def mark_bought(cfg, product):
     """A compra de hoje anotada fora da tela (o CorrerIA, a lista do Home Assistant) marca o item nas listas prontas em que ele está, como o
     Comprei hoje. Devolve se alguma lista mudou."""
-    k, mudou = text.norm(produto), False
-    dele = [i.get("listas") or [] for i in cfg.get("lista") or [] if isinstance(i, dict) and text.norm(config.nome_item(i)) == k] if restock.listas_ligadas(cfg) else []
+    k, changed = text.norm(product), False
+    dele = [i.get("listas") or [] for i in cfg.get("lista") or [] if isinstance(i, dict) and text.norm(config.name_of_item(i)) == k] if restock.enabled_lists(cfg) else []
     for l in cfg.get("listas") or []:
-        if dele and isinstance(l, dict) and l.get("id") in dele[0] and k not in restock._comprados_da(l):
-            l["comprados"], mudou = [x for x in l.get("comprados") or [] if isinstance(x, str)] + [k], True
-    return mudou
+        if dele and isinstance(l, dict) and l.get("id") in dele[0] and k not in restock._bought_from(l):
+            l["comprados"], changed = [x for x in l.get("comprados") or [] if isinstance(x, str)] + [k], True
+    return changed
 
 
-def reabre_item(cfg, produto, data=None, listas=None):
-    """O contrário do marca_comprado: o item volta a faltar nas listas prontas e, com a `data`, a compra desse dia sai.
+def reopen_item(cfg, product, data=None, all_lists=None):
+    """O contrário do mark_bought: o item volta a faltar nas listas prontas e, com a `data`, a compra desse dia sai.
     `listas`, só nestas (os ids). Devolve se algo mudou."""
-    k, mudou = text.norm(produto), False
+    k, changed = text.norm(product), False
     for l in cfg.get("listas") or []:
-        if isinstance(l, dict) and k in restock._comprados_da(l) and (listas is None or l.get("id") in listas):
-            _volta_a_faltar(l, k)
-            mudou = True
+        if isinstance(l, dict) and k in restock._bought_from(l) and (all_lists is None or l.get("id") in all_lists):
+            _missing_again(l, k)
+            changed = True
     for i in cfg.get("lista") or []:
-        if data and isinstance(i, dict) and text.norm(config.nome_item(i)) == k and data in (i.get("compras") or []):
-            i["compras"], mudou = [c for c in i["compras"] if c != data], True
-    return mudou
+        if data and isinstance(i, dict) and text.norm(config.name_of_item(i)) == k and data in (i.get("compras") or []):
+            i["compras"], changed = [c for c in i["compras"] if c != data], True
+    return changed
 
 
-def _volta_a_faltar(alvo, k):
-    if k in restock._comprados_da(alvo):
-        alvo["comprados"] = [x for x in alvo["comprados"] if text.norm(x) != k]
+def _missing_again(target, k):
+    if k in restock._bought_from(target):
+        target["comprados"] = [x for x in target["comprados"] if text.norm(x) != k]

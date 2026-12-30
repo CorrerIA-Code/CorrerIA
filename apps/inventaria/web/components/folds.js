@@ -1,24 +1,24 @@
 /* O que abre e fecha, e as abas que rolam. */
 import { $$, LS, ic } from "../helpers/format.js";
-import { nfceIgnorarAdd } from "../screens/settings-options.js";
+import { nfceIgnoreAdd } from "../screens/settings-options.js";
 import { foldButton } from "../shared/fold-title.js";
-import { acrescentar, html } from "../shared/lit.js";
-import { mosaicoDepois } from "./mosaic.js";
+import { append, html } from "../shared/lit.js";
+import { mosaicLater } from "./mosaic.js";
 
 // ------------------------------------------------------------------ renderização das telas. Toda seção (cartão) contrai e expande num
 // toque no cabeçalho, com a seta no canto; o aparelho lembra as que ficaram fechadas (pela seção: o id dela ou o título)
 export const foldKey = (sec) => sec.id || ((sec.querySelector(":scope > h2") || {}).textContent || "").trim();
 // Um cartão com data-recolhida (o «Onde está o valor» dos Gráficos) começa fechado; aberto, o aparelho lembra (na mesma lista, pela chave com
 // «:aberta»)
-const fechadaDe = (sec, shut) => (sec.hasAttribute("data-recolhida") ? !shut.has(`${foldKey(sec)}:aberta`) : shut.has(foldKey(sec)));
-const seta = () => html`<span class="fold-ic" aria-hidden="true">${ic("chev", "sm")}</span>`;
+const closedOneOf = (sec, shut) => (sec.hasAttribute("data-recolhida") ? !shut.has(`${foldKey(sec)}:aberta`) : shut.has(foldKey(sec)));
+const arrow = () => html`<span class="fold-ic" aria-hidden="true">${ic("chev", "sm")}</span>`;
 export function foldPanels() {
   const shut = new Set(LS.get("fechadas", []));
   $$("#view .more-panel > section.panel, #view .mscreen > section.panel, #view .mscreen .chart-pair > section.panel").forEach((sec) => {
     const h = sec.querySelector(":scope > h2");
     if (!h) return;
-    const button = foldButton(h), closed = fechadaDe(sec, shut);
-    acrescentar(seta(), button);
+    const button = foldButton(h), closed = closedOneOf(sec, shut);
+    append(arrow(), button);
     sec.classList.add("dobra");
     sec.classList.toggle("fechada", closed);
     button.setAttribute("aria-expanded", String(!closed));
@@ -31,7 +31,7 @@ export function foldSecs() {
   $$("#view section.sec[id]").forEach((sec) => {
     const hd = sec.querySelector(":scope > .sec-h");
     if (!hd) return;
-    acrescentar(seta(), hd);
+    append(arrow(), hd);
     const closed = shut.has(sec.id);
     sec.classList.add("dobra");
     sec.classList.toggle("fechada", closed);
@@ -55,7 +55,7 @@ function toggleFold(h) {
   sec.classList.toggle("fechada", closed);
   foldButton(h).setAttribute("aria-expanded", String(!closed));
   // a altura dele mudou (num mosaico) ou o mosaico de dentro (o do «Onde está o valor») apareceu
-  if ((sec.parentElement && sec.parentElement.classList.contains("mosaico")) || sec.querySelector(".mosaico")) mosaicoDepois();
+  if ((sec.parentElement && sec.parentElement.classList.contains("mosaico")) || sec.querySelector(".mosaico")) mosaicLater();
 }
 // O cabeçalho inteiro fecha e abre com o mouse e o dedo; o teclado e o leitor de tela, pelo botão de dentro do título
 document.addEventListener("click", (e) => {
@@ -65,5 +65,5 @@ document.addEventListener("click", (e) => {
   if (hd) toggleSec(hd);
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && !e.isComposing && e.target.id === "nfce-ign-in") { e.preventDefault(); nfceIgnorarAdd(); }
+  if (e.key === "Enter" && !e.isComposing && e.target.id === "nfce-ign-in") { e.preventDefault(); nfceIgnoreAdd(); }
 });

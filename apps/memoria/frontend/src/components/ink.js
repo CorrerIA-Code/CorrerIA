@@ -1,13 +1,13 @@
 // Escrever na folha: a medida das duas páginas, o cursor, os códigos escondidos, a barra de escrever e os links. Mixed into <memoria-app>.
 import { html, nothing } from "../../vendor/lit-all.min.js";
-import { botoesDoTelefone } from "./phone-number.js";
-import { telefonesDe, temTelefone } from "../../../rootfs/app/helpers/phone-numbers.js";
+import { phoneButtons } from "./phone-number.js";
+import { phonesOf, hasPhone } from "../../../rootfs/app/helpers/phone-numbers.js";
 import { colorById, local, writtenAt, enterKey } from "../helpers/util.js";
 import { parseLinks, hasLinks } from "../../../rootfs/app/helpers/links.js";
-import { hasFormat, parseFormat, formatText, formatAt, markRuns, codigosDoCursor, FORMAT_COLORS } from "../../../rootfs/app/helpers/format.js";
+import { hasFormat, parseFormat, formatText, formatAt, markRuns, cursorCodes, FORMAT_COLORS } from "../../../rootfs/app/helpers/format.js";
 import { checkOf, hasChecks, CHECK_TODO } from "../../../rootfs/app/helpers/writing.js";
 import { occurrence } from "../../../rootfs/app/services/schedule.js";
-import { LINHAS_ESQ, icon } from "../core/keys.js";
+import { LEFT_ROWS, icon } from "../core/keys.js";
 
 // The emojis of the bar of the writing: the last ones used (on this device), then these
 const EMOJI_KEY = "memoria.emojis";
@@ -42,8 +42,8 @@ export const InkMixin = (Base) => class extends Base {
    * (the editor's text with its marks while writing, or the sheet as it reads).
    */
   _renderMeasure(page, hand, viewing) {
-    const lines = (page ? page.text : "").split("\n", LINHAS_ESQ);
-    return html`<div class="ink measure ${viewing ? "ink-view" : ""} ${hand ? "" : "normal"}" aria-hidden="true">${viewing ? this._cartaoWifi(page.id, false) : nothing}${lines.map(
+    const lines = (page ? page.text : "").split("\n", LEFT_ROWS);
+    return html`<div class="ink measure ${viewing ? "ink-view" : ""} ${hand ? "" : "normal"}" aria-hidden="true">${viewing ? this._wifiCard(page.id, false) : nothing}${lines.map(
       (line, i) => html`<span class="ln">${viewing ? this._inkParts(line) : line}\u200b</span>${i < lines.length - 1 ? "\n" : ""}`,
     )}</div>`;
   }
@@ -69,15 +69,15 @@ export const InkMixin = (Base) => class extends Base {
     const pad = main && main.querySelector(".pad");
     if (!pad) return;
     const sec = pad.closest(".page");
-    const era = pad.style.getPropertyValue("--page-h");
+    const was = pad.style.getPropertyValue("--page-h");
     if (this._view().name !== "block" || this._fullOn() || this._roll() || !sec) {
-      if (era) pad.style.removeProperty("--page-h");
+      if (was) pad.style.removeProperty("--page-h");
       return;
     }
     const cs = getComputedStyle(main);
     const rest = sec.offsetHeight - pad.querySelector(".leaf").offsetHeight + (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
     const h = `${Math.max(170, Math.floor(main.clientHeight - rest - 1))}px`;
-    if (h !== era) pad.style.setProperty("--page-h", h);
+    if (h !== was) pad.style.setProperty("--page-h", h);
   }
 
   /** After drawing the open notebook: how many lines fit on the left page; then the cursor where it was in the sheet. */
@@ -182,7 +182,7 @@ export const InkMixin = (Base) => class extends Base {
    * (onCheck(n): the line n was ticked). */
   _inkParts(text, live = false, onCheck = null, flips = null, base = 0, n0 = 0) {
     // base and n0: a part of the sheet (the right page of the open notebook) starts there and on that line
-    if (!hasLinks(text) && !hasChecks(text) && !hasFormat(text) && !temTelefone(text)) return base ? html`<span data-o=${base}>${text}</span>` : text;
+    if (!hasLinks(text) && !hasChecks(text) && !hasFormat(text) && !hasPhone(text)) return base ? html`<span data-o=${base}>${text}</span>` : text;
     // no spaces between the parts: the text keeps its line breaks (pre-wrap); a part in bold or in a color without its
     // marks (data-o: where its text starts in the sheet, so a tap puts the cursor in the right place)
     const run = (f, from, to) => {
@@ -193,16 +193,16 @@ export const InkMixin = (Base) => class extends Base {
     };
     // Um telefone inteiro na mesma parte ganha o Ligar e o WhatsApp logo depois dele (o número continua texto)
     const fmt = (t, at) => {
-      const fones = telefonesDe(t);
+      const phoneNums = phonesOf(t);
       return parseFormat(t, at).map((f) => {
         const out = [];
         const end = f.start + f.text.length;
         let from = f.start;
-        for (const tel of fones) {
+        for (const tel of phoneNums) {
           if (at + tel.start < from || at + tel.end > end) continue;
-          const ate = Math.min(at + tel.botao, end);
-          out.push(run(f, from, ate), botoesDoTelefone(tel, live));
-          from = ate;
+          const until = Math.min(at + tel.botao, end);
+          out.push(run(f, from, until), phoneButtons(tel, live));
+          from = until;
         }
         if (from < end) out.push(run(f, from, end));
         return out;
@@ -211,7 +211,7 @@ export const InkMixin = (Base) => class extends Base {
     const parts = (s, base) =>
       parseLinks(s).map((p) =>
         p.type === "foto"
-          ? this._fotoNaFolha(p.id, base + p.start, live)
+          ? this._photoInSheet(p.id, base + p.start, live)
           : p.type === "link"
           ? html`<a class="lnk" href=${p.url} target="_blank" rel="noopener noreferrer" title=${p.url} tabindex=${live ? "0" : "-1"} @click=${(e) => this._openLink(e, p.url)}>${icon("link")}<span>${p.label}</span></a>`
           : fmt(p.text, base + p.start),
@@ -263,18 +263,18 @@ export const InkMixin = (Base) => class extends Base {
   }
 
   /** Os códigos da parte em que o cursor está ficam à vista (data-no); os outros quase somem (o .mk do CSS). */
-  _codigos(ta) {
+  _codes(ta) {
     const m = ta && ta.parentElement && ta.parentElement.querySelector(".ink-mirror");
     if (!m) return;
-    const perto = codigosDoCursor(ta.value, ta.selectionStart, ta.selectionEnd);
-    [...m.children].forEach((el, i) => el.toggleAttribute("data-no", perto.has(i)));
+    const near = cursorCodes(ta.value, ta.selectionStart, ta.selectionEnd);
+    [...m.children].forEach((el, i) => el.toggleAttribute("data-no", near.has(i)));
   }
 
   _renderInkView(page, hand, label, text = page.text, base = 0, n0 = 0) {
     // in the Agora, ticking is only for this time of the sheet (the text stays as it is); in Blocos, it writes the box
-    const agora = this._view().name === "now";
-    const onCheck = agora ? (n) => this._markLine(page, n) : (n) => this._tickLine(page.id, n);
-    return html`<div class="ink ink-view ${hand ? "" : "normal"}" data-escrever role="textbox" aria-readonly="true" aria-label=${label} tabindex="0" @click=${(e) => this._editFromView(e, page)} @keydown=${(e) => enterKey(e) && !e.target.closest("a, .chk") && this._editFromView(e, page)}>${base ? nothing : this._cartaoWifi(page.id)}${this._inkParts(text, true, onCheck, agora ? this._marksOf(page.id) : null, base, n0)}</div>`;
+    const now = this._view().name === "now";
+    const onCheck = now ? (n) => this._markLine(page, n) : (n) => this._tickLine(page.id, n);
+    return html`<div class="ink ink-view ${hand ? "" : "normal"}" data-escrever role="textbox" aria-readonly="true" aria-label=${label} tabindex="0" @click=${(e) => this._editFromView(e, page)} @keydown=${(e) => enterKey(e) && !e.target.closest("a, .chk") && this._editFromView(e, page)}>${base ? nothing : this._wifiCard(page.id)}${this._inkParts(text, true, onCheck, now ? this._marksOf(page.id) : null, base, n0)}</div>`;
   }
 
   /** The time of the Agora on screen ("AAAA-MM-DDTHH:MM"): the one holding now, or the next time of one peeked at. */
@@ -516,13 +516,13 @@ export const InkMixin = (Base) => class extends Base {
         : nothing}
       ${pop === "emoji"
         ? html`<div class="wpop emojis" role="toolbar" aria-label="Emoji">
-            ${this._emojis().map((em) => html`<button type="button" class="emo" @pointerdown=${keep} @mousedown=${keep} @click=${() => this._inkEmoji(em)} aria-label=${em}>${em}</button>`)}
+            ${this._emojis().map((at) => html`<button type="button" class="emo" @pointerdown=${keep} @mousedown=${keep} @click=${() => this._inkEmoji(at)} aria-label=${at}>${at}</button>`)}
           </div>`
         : nothing}
       ${pop === "foto"
         ? html`<div class="wpop" role="toolbar" aria-label="Foto">
-            <button type="button" class="btn outline" @pointerdown=${keep} @mousedown=${keep} @click=${() => this._tirarFotoDaFolha()}>${icon("camera")}Tirar foto</button>
-            <button type="button" class="btn outline" @pointerdown=${keep} @mousedown=${keep} @click=${() => this._escolherFotoDaFolha()}>${icon("image")}Escolher foto</button>
+            <button type="button" class="btn outline" @pointerdown=${keep} @mousedown=${keep} @click=${() => this._deleteSheetPhoto()}>${icon("camera")}Tirar foto</button>
+            <button type="button" class="btn outline" @pointerdown=${keep} @mousedown=${keep} @click=${() => this._chooseSheetPhoto()}>${icon("image")}Escolher foto</button>
           </div>`
         : nothing}
       <div class="wtools">
@@ -543,14 +543,14 @@ export const InkMixin = (Base) => class extends Base {
     return [...new Set([...used, ...EMOJIS])].slice(0, 24);
   }
 
-  _inkEmoji(em) {
+  _inkEmoji(at) {
     const ta = this._inkReady();
     if (!ta) return;
     this._haptic("light");
     const s = ta.selectionStart;
     const e = ta.selectionEnd;
-    this._inkSet(ta, ta.value.slice(0, s) + em + ta.value.slice(e), s + em.length);
-    local.set(EMOJI_KEY, [em, ...(local.get(EMOJI_KEY, []) || []).filter((x) => x !== em)].slice(0, 8));
+    this._inkSet(ta, ta.value.slice(0, s) + at + ta.value.slice(e), s + at.length);
+    local.set(EMOJI_KEY, [at, ...(local.get(EMOJI_KEY, []) || []).filter((x) => x !== at)].slice(0, 8));
   }
 
   /**

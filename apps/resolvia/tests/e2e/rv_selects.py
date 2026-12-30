@@ -7,12 +7,12 @@ import os as _os
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 import asyncio, os, subprocess, time, shutil
 from playwright.async_api import async_playwright
-from database_lib import guardado
+from database_lib import kept
 SP = _os.environ["E2E_TMP"]; REPO = RESOLVIA
 HA_PORT = _os.environ.get("E2E_HA_PORT", "8123")
 APP_PORT = _os.environ.get("E2E_APP_PORT", "8099")
 URL = f"http://127.0.0.1:{APP_PORT}/"
-LISTAS = URL + "?aba=listas"  # The app opens on Sugestões; these checks start on Listas
+ALL_LISTS = URL + "?aba=listas"  # The app opens on Sugestões; these checks start on Listas
 DATA, SHARE = f"{SP}/rvss-data", f"{SP}/rvss-share"
 for d in (DATA, SHARE): shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
 os.makedirs(f"{SP}/shots", exist_ok=True)
@@ -24,10 +24,10 @@ def check(c, label):
     else: failed.append(label)
 fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, TZ="America/Sao_Paulo"), stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-with open(f"{SP}/rvss_app.log", "w") as saida:
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", RESOLVIA_DEV_USER_ID="u-ana", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rvss_app.log", "w") as exit_:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", RESOLVIA_DEV_USER_ID="u-ana", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.2)
-def prefs(): return guardado(DATA)["prefs"]["app"]
+def prefs(): return kept(DATA)["prefs"]["app"]
 
 async def tap(pg, loc):
     await loc.scroll_into_view_if_needed()
@@ -48,7 +48,7 @@ async def main():
             ctx.set_default_timeout(8000)
             pg = await ctx.new_page(); errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)))
-            await pg.goto(LISTAS); await pg.wait_for_timeout(1800)
+            await pg.goto(ALL_LISTS); await pg.wait_for_timeout(1800)
             a = pg.locator("resolvia-panel")
             if scheme == "light":
                 # a hidden list, for the report
@@ -127,8 +127,8 @@ async def main():
                 one = True
             except Exception:
                 one = False
-            lista = await a.evaluate("(el) => el._repLista || ''")
-            check(one and lista.startswith("todo."), f"{scheme}: one list ({lista})")
+            item_list = await a.evaluate("(el) => el._repLista || ''")
+            check(one and item_list.startswith("todo."), f"{scheme}: one list ({item_list})")
             check(not errs, f"{scheme}: no page errors {errs}")
             await ctx.close()
         # ---- a computer: a card in the middle; the mouse and the keyboard
@@ -136,7 +136,7 @@ async def main():
         ctx.set_default_timeout(8000)
         pg = await ctx.new_page(); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
-        await pg.goto(LISTAS); await pg.wait_for_timeout(1800)
+        await pg.goto(ALL_LISTS); await pg.wait_for_timeout(1800)
         a = pg.locator("resolvia-panel")
         await a.evaluate("(el) => el._go('/config')"); await pg.wait_for_timeout(600)
         sel = a.locator("#falar select")

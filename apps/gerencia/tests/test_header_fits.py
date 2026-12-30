@@ -10,16 +10,16 @@ from tests.base import screen_source
 WWW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", "www")
 
 
-def ler(nome):
-    with open(os.path.join(WWW, nome), encoding="utf-8") as f:
+def read(name):
+    with open(os.path.join(WWW, name), encoding="utf-8") as f:
         return re.sub(r"\s+", " ", f.read())
 
 
-CSS = ler("styles.css")
+CSS = read("styles.css")
 APP = re.sub(r"\s+", " ", screen_source())
 
 
-class TestCabecalhoAjusta(unittest.TestCase):
+class TestHeaderAdjusts(unittest.TestCase):
     def test_a_grade_com_o_minimo_dos_botoes(self):
         self.assertRegex(CSS, r"\.cab \{ display: grid; grid-template-columns: minmax\(0, max-content\) minmax\(280px, 1fr\);")
 
@@ -29,15 +29,15 @@ class TestCabecalhoAjusta(unittest.TestCase):
     def test_sem_lugar_so_o_icone(self):
         m = re.search(r"@container \(max-width: 560px\) \{(.*?)\} \}", CSS)
         self.assertTrue(m)
-        bloco = m.group(1)
-        self.assertIn('.top-acts .mic-top .top-lbl, .top-acts .btn[data-a="ia"] .top-lbl { display: none; }', bloco)
-        self.assertIn(".top-acts .mic-top { width: 44px; padding: 0;", bloco)
+        block = m.group(1)
+        self.assertIn('.top-acts .mic-top .top-lbl, .top-acts .btn[data-a="ia"] .top-lbl { display: none; }', block)
+        self.assertIn(".top-acts .mic-top { width: 44px; padding: 0;", block)
 
     def test_sem_o_ler_com_ia_no_alto(self):
         # O alto sem o Ler com IA; ele fica no Adicionar
-        topo = APP[APP.index("function acoesTopo("):APP.index("// Placar de cotações")]
-        self.assertNotIn("ia-top", topo)
-        self.assertNotIn("Ler com IA", topo[topo.index("return html`"):])
+        top = APP[APP.index("function topActions("):APP.index("// Placar de cotações")]
+        self.assertNotIn("ia-top", top)
+        self.assertNotIn("Ler com IA", top[top.index("return html`"):])
         self.assertIn('<button class="op" data-a="ia" data-v="caixa"><span class="op-ic">${ic(\'ia\')}</span><span class="op-t"><b>Ler com IA</b>', APP)
 
 

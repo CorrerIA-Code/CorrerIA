@@ -28,8 +28,8 @@ const make = (enabled = true) => {
 };
 const reply = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body });
 /** How the fetch of Node fails when it does not even connect. */
-const semConexao = (code) => Object.assign(new TypeError("fetch failed"), { cause: Object.assign(new Error(code), { code }) });
-const avisos = (g) => g.log.lines.filter((l) => l[0] === "warn").map((l) => l[1]);
+const noConnection = (code) => Object.assign(new TypeError("fetch failed"), { cause: Object.assign(new Error(code), { code }) });
+const notices = (g) => g.log.lines.filter((l) => l[0] === "warn").map((l) => l[1]);
 
 describe("Gerencia", () => {
   it("info: only a file with url and key", () => {
@@ -62,12 +62,12 @@ describe("Gerencia", () => {
   });
   it("1.79.0: the alerts of the GerencIA and its address in Home Assistant come with the bills (an older one: none)", async () => {
     writeInfo({ url: "http://gerencia:8099", chave: "k" });
-    const avisos = [{ id: "inv:vence", tipo: "vence", titulo: "Vence hoje", texto: "CDB Azul", dias: 0, caminho: "/agora" }];
-    let body = { contas: [], avisos, painel: "/app/a1b2c3d4_gerencia" };
+    const notices = [{ id: "inv:vence", tipo: "vence", titulo: "Vence hoje", texto: "CDB Azul", dias: 0, caminho: "/agora" }];
+    let body = { contas: [], avisos: notices, painel: "/app/a1b2c3d4_gerencia" };
     mock.method(globalThis, "fetch", async () => reply(200, body));
     const { g, changes } = make();
     await g.refresh();
-    assert.deepEqual([g.state.avisos, g.state.painel], [avisos, "/app/a1b2c3d4_gerencia"]);
+    assert.deepEqual([g.state.avisos, g.state.painel], [notices, "/app/a1b2c3d4_gerencia"]);
     body = { contas: [], avisos: "x", painel: "javascript:alert(1)" };
     await g.refresh();
     assert.deepEqual([g.state.avisos, g.state.painel], [[], null], "only a list, and only an address of an app");
@@ -80,8 +80,8 @@ describe("Gerencia", () => {
     const { g } = make();
     await g.refresh();
     assert.deepEqual(g.state.repete, ["nao", "mensal", "anual", "meses"]);
-    for (const repete of [undefined, "meses"]) {
-      body = { contas: [], repete };
+    for (const repeats of [undefined, "meses"]) {
+      body = { contas: [], repete: repeats };
       await g.refresh();
       assert.deepEqual(g.state.repete, []);
     }
@@ -93,10 +93,10 @@ describe("Gerencia", () => {
     const { g } = make();
     await g.refresh();
     assert.deepEqual(g.state.no_mes, ["ultimo_dia", "ultimo_dia_util"]);
-    for (const no_mes of [undefined, "ultimo_dia", ["ultimo_dia"]]) {
-      body = { contas: [], no_mes };
+    for (const inMonth of [undefined, "ultimo_dia", ["ultimo_dia"]]) {
+      body = { contas: [], no_mes: inMonth };
       await g.refresh();
-      assert.equal("no_mes" in g.state, false, JSON.stringify(no_mes));
+      assert.equal("no_mes" in g.state, false, JSON.stringify(inMonth));
     }
   });
   it("tries the second address when the first does not answer; not when it answered with an error", async () => {
@@ -135,20 +135,20 @@ describe("Gerencia", () => {
   it("1.232.4: closed, both addresses are tried and the person reads which app and what to do; the reason stays in the log", async () => {
     writeInfo({ url: "http://gerencia:8099", ip_url: "http://172.30.33.5:8099", chave: "k" });
     const f = mock.method(globalThis, "fetch", async (url) => {
-      throw semConexao(url.startsWith("http://gerencia") ? "ENOTFOUND" : "ECONNREFUSED");
+      throw noConnection(url.startsWith("http://gerencia") ? "ENOTFOUND" : "ECONNREFUSED");
     });
     const { g } = make();
-    const frase = "O GerencIA não respondeu. Confira se ele está ligado.";
+    const sentence = "O GerencIA não respondeu. Confira se ele está ligado.";
     await g.refresh();
-    assert.equal(g.state.erro, frase);
-    await assert.rejects(g.act("pagar", { id: "c1" }), { code: "gerencia_error", message: frase });
+    assert.equal(g.state.erro, sentence);
+    await assert.rejects(g.act("pagar", { id: "c1" }), { code: "gerencia_error", message: sentence });
     assert.equal(f.mock.callCount(), 4, "nothing was done there: the write tries the other address too");
-    assert.deepEqual(avisos(g), [`GerencIA: ${frase} (ECONNREFUSED)`, "GerencIA: pagar sem resposta (ECONNREFUSED)"]);
+    assert.deepEqual(notices(g), [`GerencIA: ${sentence} (ECONNREFUSED)`, "GerencIA: pagar sem resposta (ECONNREFUSED)"]);
   });
   it("1.232.4: a write that got there and was slow, or was cut in the middle, is not sent again by the other address", async () => {
-    const pedidos = [];
+    const requests = [];
     const srv = http.createServer((req) => {
-      pedidos.push(`${req.method} ${req.url.split("?")[0]}`);
+      requests.push(`${req.method} ${req.url.split("?")[0]}`);
       req.resume();
       req.on("end", () => req.socket.destroy()); // it took the order and hung up
     });
@@ -156,62 +156,62 @@ describe("Gerencia", () => {
     const url = `http://127.0.0.1:${srv.address().port}`;
     writeInfo({ url, ip_url: url, chave: "k" });
     const { g } = make();
-    const frase = "O GerencIA não respondeu a tempo. Confira lá se foi feito antes de pedir de novo.";
+    const sentence = "O GerencIA não respondeu a tempo. Confira lá se foi feito antes de pedir de novo.";
     try {
-      await assert.rejects(g.act("nova", { nome: "Internet", valor: 77 }), { code: "gerencia_error", message: frase });
-      assert.deepEqual(pedidos, ["POST /api/integracao/nova"]);
+      await assert.rejects(g.act("nova", { nome: "Internet", valor: 77 }), { code: "gerencia_error", message: sentence });
+      assert.deepEqual(requests, ["POST /api/integracao/nova"]);
       await g.refresh();
-      assert.deepEqual(pedidos.slice(1), ["GET /api/integracao/contas", "GET /api/integracao/contas"], "a read does nothing there: both addresses");
+      assert.deepEqual(requests.slice(1), ["GET /api/integracao/contas", "GET /api/integracao/contas"], "a read does nothing there: both addresses");
     } finally {
       srv.close();
     }
     mock.timers.enable({ apis: ["setTimeout"] });
-    let feita = false; // it was done there: the reading 5 s later shows it
+    let done = false; // it was done there: the reading 5 s later shows it
     const f = mock.method(globalThis, "fetch", async () => {
-      if (feita) return reply(200, { contas: [{ id: "nova" }] });
-      feita = true;
+      if (done) return reply(200, { contas: [{ id: "nova" }] });
+      done = true;
       throw new DOMException("The operation was aborted due to timeout", "TimeoutError");
     });
-    const { g: outra } = make();
-    await assert.rejects(outra.act("nova", { nome: "Internet", valor: 77 }), { code: "gerencia_error", message: frase });
+    const { g: another } = make();
+    await assert.rejects(another.act("nova", { nome: "Internet", valor: 77 }), { code: "gerencia_error", message: sentence });
     assert.equal(f.mock.callCount(), 1);
     mock.timers.tick(5000);
-    await outra.busy;
-    assert.deepEqual([f.mock.callCount(), outra.state.contas], [2, [{ id: "nova" }]]);
+    await another.busy;
+    assert.deepEqual([f.mock.callCount(), another.state.contas], [2, [{ id: "nova" }]]);
   });
   it("no answer (the apps open together after a power cut): again in 5, 15 and 30 s, then every minute; an answer stops it", async () => {
     mock.timers.enable({ apis: ["setTimeout"] });
     writeInfo({ url: "http://g", chave: "k" });
-    let fora = true;
+    let outside = true;
     const f = mock.method(globalThis, "fetch", async () => {
-      if (fora) throw new Error("fetch failed");
+      if (outside) throw new Error("fetch failed");
       return reply(200, { contas: [{ id: "c1" }] });
     });
     const { g } = make();
-    const depois = async (ms) => {
+    const after = async (ms) => {
       mock.timers.tick(ms);
       await g.busy;
       return f.mock.callCount();
     };
     await g.refresh();
-    assert.deepEqual([await depois(4999), await depois(1), await depois(15000), await depois(30000), await depois(59999), await depois(1)], [1, 2, 3, 4, 4, 5]);
-    fora = false;
+    assert.deepEqual([await after(4999), await after(1), await after(15000), await after(30000), await after(59999), await after(1)], [1, 2, 3, 4, 4, 5]);
+    outside = false;
     await g.refresh();
     assert.deepEqual([g.state.erro, g.state.contas.length], [null, 1]);
-    fora = true;
+    outside = true;
     await g.refresh();
-    assert.equal(await depois(5000), 8, "a new fall: the count starts again");
-    fora = false;
-    assert.equal(await depois(15000), 9);
-    assert.equal(await depois(600000), 9, "it answered: nothing more is asked");
+    assert.equal(await after(5000), 8, "a new fall: the count starts again");
+    outside = false;
+    assert.equal(await after(15000), 9);
+    assert.equal(await after(600000), 9, "it answered: nothing more is asked");
     assert.equal(g.state.erro, null);
   });
   it("a screen that opens meanwhile asks too, without using up the tries", async () => {
     mock.timers.enable({ apis: ["setTimeout"] });
     writeInfo({ url: "http://g", chave: "k" });
-    let fora = true;
+    let outside = true;
     const f = mock.method(globalThis, "fetch", async () => {
-      if (fora) throw new Error("fetch failed");
+      if (outside) throw new Error("fetch failed");
       return reply(200, { contas: [{ id: "c1" }] });
     });
     const { g } = make();
@@ -222,7 +222,7 @@ describe("Gerencia", () => {
     mock.timers.tick(5000);
     await g.busy;
     assert.equal(f.mock.callCount(), 4, "the one of 5 s");
-    fora = false;
+    outside = false;
     mock.timers.tick(15000);
     await g.busy;
     assert.deepEqual([f.mock.callCount(), g.state.contas.length], [5, 1], "the one of 15 s, not of 30");
@@ -277,33 +277,33 @@ describe("Gerencia: the clock and the default", () => {
   it("start: at once, then every minute while someone has the app open, every 10 minutes otherwise", async () => {
     mock.timers.enable({ apis: ["setInterval", "Date"], now: at(2026, 11, 2, 14).getTime() });
     const { g } = make();
-    let lidas = 0;
+    let readItems = 0;
     g.refresh = async () => {
-      lidas++;
-      if (lidas === 2) throw new Error("sem resposta"); // a failure waits for the next turn
+      readItems++;
+      if (readItems === 2) throw new Error("sem resposta"); // a failure waits for the next turn
     };
-    let aberto = true;
-    g.start(() => aberto);
-    assert.equal(lidas, 1, "at once");
+    let isOpen = true;
+    g.start(() => isOpen);
+    assert.equal(readItems, 1, "at once");
     mock.timers.tick(45000);
-    assert.equal(lidas, 1);
+    assert.equal(readItems, 1);
     mock.timers.tick(15000);
-    assert.equal(lidas, 2, "a minute later, with the app open");
-    aberto = false;
+    assert.equal(readItems, 2, "a minute later, with the app open");
+    isOpen = false;
     mock.timers.tick(5 * 60000);
-    assert.equal(lidas, 2, "closed: every 10 minutes");
+    assert.equal(readItems, 2, "closed: every 10 minutes");
     mock.timers.tick(5 * 60000);
-    assert.equal(lidas, 3);
+    assert.equal(readItems, 3);
     clearInterval(g.timer);
   });
 
   it("without the switch (enabled), the integration counts as on: the requests go", async () => {
     writeInfo({ url: "http://gerencia:8099", chave: "k" });
     const g = new Gerencia({ shareDir: share, log: makeLog(), onChange: () => {} });
-    const pedidos = [];
-    mock.method(globalThis, "fetch", async (url) => (pedidos.push(url), reply(200, { ok: true })));
+    const requests = [];
+    mock.method(globalThis, "fetch", async (url) => (requests.push(url), reply(200, { ok: true })));
     assert.deepEqual(await g.request("GET", "/api/integracao/contas"), { ok: true });
-    assert.deepEqual(pedidos, ["http://gerencia:8099/api/integracao/contas"]);
+    assert.deepEqual(requests, ["http://gerencia:8099/api/integracao/contas"]);
   });
 
   it("an answer that is not JSON counts as empty; the error says the status", async () => {

@@ -3,20 +3,20 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { render, text, click, fire, labels, noSite } from "./_lit.mjs";
-import { com } from "./_screen.mjs";
-import { APP_NOME, readFileSync } from "./_source.mjs";
+import { with_ } from "./_screen.mjs";
+import { APP_NAME, readFileSync } from "./_source.mjs";
 
 const { APP } = await import("../frontend/src/core/app.js");
-const pasta = APP_NOME === "cronologia" ? "settings/" : "";
-const { SettingsAi } = await import(`../frontend/src/screens/${pasta}settings-ai.js`);
+const folder = APP_NAME === "cronologia" ? "settings/" : "";
+const { SettingsAi } = await import(`../frontend/src/screens/${folder}settings-ai.js`);
 
 const GEMINI = { id: "ai_task.gemini", name: "Gemini", available: true, images: true };
 const OLLAMA = { id: "ai_task.ollama", name: "Ollama", available: false, images: false };
-const PRONTA = { ready: true, images: true, using: GEMINI, entities: [GEMINI, OLLAMA] };
+const READY_ONE = { ready: true, images: true, using: GEMINI, entities: [GEMINI, OLLAMA] };
 
-class Integracoes extends com(SettingsAi) {
+class Integrations extends with_(SettingsAi) {
   // o MemorIA tem a chave do Gravar conversa no cartão do Falar, e o ligar dele lê a IA e a fala de novo
-  _renderChaveGravar() {
+  _renderRecordToggle() {
     return "";
   }
   _setAiOn(on) {
@@ -29,28 +29,28 @@ class Integracoes extends com(SettingsAi) {
     return text(this._renderVoicePanel());
   }
 }
-const escolher = (view, campo, value) => fire(view, campo, "change", { target: { value } });
-const opcoes = (view, campo) => {
+const choose = (view, field, value) => fire(view, field, "change", { target: { value } });
+const options = (view, field) => {
   const { html } = render(view);
-  const de = html.indexOf(`aria-label="${campo}"`);
-  return [...html.slice(de, html.indexOf("</select>", de)).matchAll(/<option value="([^"]*)"([^>]*)>([^<]*)</g)].map(([, id, sel, nome]) => [id, nome.trim(), /selected/.test(sel)]);
+  const src = html.indexOf(`aria-label="${field}"`);
+  return [...html.slice(src, html.indexOf("</select>", src)).matchAll(/<option value="([^"]*)"([^>]*)>([^<]*)</g)].map(([, id, sel, name]) => [id, name.trim(), /selected/.test(sel)]);
 };
 
 describe("o cartão IA", () => {
   it("pronta: qual está em uso; a escolha é guardada, e a IA é conferida de novo", async () => {
-    const t = new Integracoes({ aiStatus: PRONTA });
+    const t = new Integrations({ aiStatus: READY_ONE });
     await t._refreshAi();
     assert.match(t.ia, /Pronta para ler fotos Usando Gemini, a IA padrão do Home Assistant\./);
     assert.doesNotMatch(t.ia, /Como configurar/, "com a IA pronta, sem os passos");
-    assert.deepEqual(opcoes(t._renderAiPanel(), "IA para conversar"), [
+    assert.deepEqual(options(t._renderAiPanel(), "IA para conversar"), [
       ["", "Padrão do Home Assistant", true],
       ["ai_task.gemini", "Gemini", false],
       ["ai_task.ollama", "Ollama (indisponível)", false],
     ]);
-    assert.deepEqual(opcoes(t._renderAiPanel(), "IA para ler fotos e PDFs").map(([id]) => id), ["", "ai_task.gemini"], "só as que leem fotos");
-    await escolher(t._renderAiPanel(), "IA para conversar", "ai_task.gemini");
-    await escolher(t._renderAiPanel(), "IA para ler fotos e PDFs", "ai_task.gemini");
-    await escolher(t._renderAiPanel(), "IA para ler fotos e PDFs", "");
+    assert.deepEqual(options(t._renderAiPanel(), "IA para ler fotos e PDFs").map(([id]) => id), ["", "ai_task.gemini"], "só as que leem fotos");
+    await choose(t._renderAiPanel(), "IA para conversar", "ai_task.gemini");
+    await choose(t._renderAiPanel(), "IA para ler fotos e PDFs", "ai_task.gemini");
+    await choose(t._renderAiPanel(), "IA para ler fotos e PDFs", "");
     assert.deepEqual(t.prefs, [{ ai_entity: "ai_task.gemini" }, { ai_photos: "ai_task.gemini" }, { ai_photos: null }]);
     assert.deepEqual(t.toasts, Array(3).fill(`IA do ${APP.nome} atualizada`));
     assert.equal(t.pedidos.length, 4, "uma conferida ao abrir e uma depois de cada escolha");
@@ -58,13 +58,13 @@ describe("o cartão IA", () => {
   });
 
   it("a que o app usa para as fotos, quando é outra, também aparece", async () => {
-    const t = new Integracoes({ aiStatus: { ...PRONTA, photos: { id: "x", name: "Claude" } } });
+    const t = new Integrations({ aiStatus: { ...READY_ONE, photos: { id: "x", name: "Claude" } } });
     await t._refreshAi();
     assert.match(t.ia, /Para fotos, Claude\./);
   });
 
   it("não guardou: nem o aviso nem a conferida", async () => {
-    const t = new Integracoes({ aiStatus: PRONTA, voiceStatus: { ready: true } });
+    const t = new Integrations({ aiStatus: READY_ONE, voiceStatus: { ready: true } });
     t.recusaGuardar = true;
     await t._chooseAi("ai_task.gemini");
     await t._chooseVoice("stt.whisper");
@@ -72,14 +72,14 @@ describe("o cartão IA", () => {
   });
 
   it("a escolhida que saiu do Home Assistant continua na caixa, com o nome dela", async () => {
-    const t = new Integracoes({ aiStatus: PRONTA });
+    const t = new Integrations({ aiStatus: READY_ONE });
     await t._refreshAi();
     t._app_.ai_entity = "correria.claude";
-    assert.deepEqual(opcoes(t._renderAiPanel(), "IA para conversar").at(-1), ["correria.claude", "Claude pelo CorrerIA", true]);
+    assert.deepEqual(options(t._renderAiPanel(), "IA para conversar").at(-1), ["correria.claude", "Claude pelo CorrerIA", true]);
   });
 
   it("sem IA nenhuma: os passos; que só lê mensagens: os passos também; fora do ar: o motivo, sem os passos", async () => {
-    const t = new Integracoes({ aiStatus: { ready: false, sem_ia: true, entities: [] } });
+    const t = new Integrations({ aiStatus: { ready: false, sem_ia: true, entities: [] } });
     await t._refreshAi();
     assert.match(t.ia, /Não configurada Nenhuma IA no Home Assistant\. Siga os passos abaixo\. Como configurar No Home Assistant, abra Configurações/);
     assert.ok(!labels(t._renderAiPanel(), "change").includes("IA para conversar"));
@@ -93,9 +93,9 @@ describe("o cartão IA", () => {
   });
 
   it("no site sem o Home Assistant, os passos são os de lá", async () => {
-    const volta = noSite({ base: "site" });
+    const back = noSite({ base: "site" });
     try {
-      const t = new Integracoes({});
+      const t = new Integrations({});
       t._ai = { ready: false, sem_ia: true, entities: [] };
       assert.match(t.ia, /Nenhuma IA escolhida\. Siga os passos abaixo\./);
       assert.doesNotMatch(t.ia, /Home Assistant/);
@@ -103,30 +103,30 @@ describe("o cartão IA", () => {
       assert.match(t.fala, /Sem fala para texto Veja abaixo como ligar\./);
       assert.doesNotMatch(t.fala, /Home Assistant/);
     } finally {
-      volta();
+      back();
     }
   });
 
   it("Verificar de novo: enquanto confere, diz e o botão espera; se falhar, o motivo", async () => {
-    let solta;
-    const t = new Integracoes({ aiStatus: () => new Promise((ok) => (solta = ok)) });
-    const vai = click(t._renderAiPanel(), "Verificar de novo");
+    let release;
+    const t = new Integrations({ aiStatus: () => new Promise((ok) => (release = ok)) });
+    const goes = click(t._renderAiPanel(), "Verificar de novo");
     assert.match(t.ia, /Verificando…/);
     assert.match(render(t._renderAiPanel()).html, /class="btn outline" disabled/);
-    solta(PRONTA);
-    await vai;
+    release(READY_ONE);
+    await goes;
     assert.match(t.ia, /Pronta para ler fotos/);
     await t._refreshAi(false);
     assert.equal(t.pedidos.length, 1, "conferida há menos de um minuto: não pergunta de novo");
-    const f = new Integracoes({ aiStatus: new Error("O servidor parou") });
-    f._ai = PRONTA;
+    const f = new Integrations({ aiStatus: new Error("O servidor parou") });
+    f._ai = READY_ONE;
     await f._refreshAi();
     assert.match(f.ia, /A IA não está pronta Usando Gemini, .* O servidor parou|A IA não está pronta O servidor parou/);
     assert.equal(f._ai.entities.length, 2, "a lista que já tinha chegado fica");
   });
 
   it("Usar IA: desligar guarda e o cartão fica só com a chave; ligar também guarda", async () => {
-    const t = new Integracoes({ aiStatus: PRONTA, voiceStatus: { ready: true } });
+    const t = new Integrations({ aiStatus: READY_ONE, voiceStatus: { ready: true } });
     await fire(t._renderAiPanel(), "Usar IA", "change", { target: { checked: false } });
     assert.deepEqual(t.prefs, [{ ai_off: true }]);
     assert.deepEqual(labels(t._renderAiPanel(), "change"), ["Usar IA"]);
@@ -136,7 +136,7 @@ describe("o cartão IA", () => {
   });
 
   it("num servidor que ainda não tem a IA, nada é pedido", async () => {
-    const t = new Integracoes({});
+    const t = new Integrations({});
     await t._refreshAi();
     await t._loadVoice();
     assert.deepEqual(t.pedidos, []);
@@ -146,46 +146,46 @@ describe("o cartão IA", () => {
 describe("o cartão Falar", () => {
   const WHISPER = { id: "stt.whisper", name: "Whisper" };
   it("pronto: com o que transcreve; a escolha é guardada e conferida de novo", async () => {
-    const t = new Integracoes({ voiceStatus: { ready: true, name: "Whisper", auto: WHISPER, options: [WHISPER, { id: "correria.gemini", name: "Gemini (pelo CorrerIA)", notice: "O áudio vai para o Google." }] } });
+    const t = new Integrations({ voiceStatus: { ready: true, name: "Whisper", auto: WHISPER, options: [WHISPER, { id: "correria.gemini", name: "Gemini (pelo CorrerIA)", notice: "O áudio vai para o Google." }] } });
     assert.match(t.fala, /Verificando…/);
     await t._loadVoice();
     assert.match(t.fala, /Pronto para ouvir Transcreve com Whisper\./);
-    assert.deepEqual(opcoes(t._renderVoicePanel(), "Fala para texto")[0], ["", "Automático: Whisper", true]);
-    await escolher(t._renderVoicePanel(), "Fala para texto", "correria.gemini");
+    assert.deepEqual(options(t._renderVoicePanel(), "Fala para texto")[0], ["", "Automático: Whisper", true]);
+    await choose(t._renderVoicePanel(), "Fala para texto", "correria.gemini");
     assert.deepEqual(t.prefs, [{ voice_engine: "correria.gemini" }]);
     assert.deepEqual(t.pedidos, [["voiceStatus", false], ["voiceStatus", true]]);
     assert.deepEqual(t.toasts, ["Fala para texto atualizada"]);
     assert.match(t.fala, /O áudio vai para o Google\./, "para onde vai o que se fala");
-    await escolher(t._renderVoicePanel(), "Fala para texto", "");
+    await choose(t._renderVoicePanel(), "Fala para texto", "");
     assert.deepEqual(t.prefs[1], { voice_engine: null });
   });
 
   it("a escolhida que sumiu: usa a automática e diz", () => {
-    const t = new Integracoes({});
+    const t = new Integrations({});
     t._app_.voice_engine = "correria.chatgpt";
     t._voice = { ready: true, name: "Whisper", missing: true, options: [WHISPER] };
     assert.match(t.fala, /Transcreve com Whisper\. O escolhido não foi encontrado: usando o automático\./);
-    assert.deepEqual(opcoes(t._renderVoicePanel(), "Fala para texto").at(-1), ["correria.chatgpt", "ChatGPT (pelo CorrerIA) (não encontrado)", true]);
+    assert.deepEqual(options(t._renderVoicePanel(), "Fala para texto").at(-1), ["correria.chatgpt", "ChatGPT (pelo CorrerIA) (não encontrado)", true]);
     t._app_.voice_engine = "stt.velho";
-    assert.equal(opcoes(t._renderVoicePanel(), "Fala para texto").at(-1)[1], "stt.velho (não encontrado)");
+    assert.equal(options(t._renderVoicePanel(), "Fala para texto").at(-1)[1], "stt.velho (não encontrado)");
   });
 
   it("sem fala para texto: o motivo e os passos; o Home Assistant fora do ar: o que houve e o Tentar de novo", async () => {
-    const t = new Integracoes({ voiceStatus: { ready: false, reason: "Nenhuma fala para texto." } });
+    const t = new Integrations({ voiceStatus: { ready: false, reason: "Nenhuma fala para texto." } });
     await t._loadVoice();
     assert.match(t.fala, /Sem fala para texto Nenhuma fala para texto\. Verificar de novo Como configurar/);
     t.pedidos.length = 0;
     t._voice = { ready: false, fora: true, reason: "O Home Assistant não respondeu. Veja se ele está aberto." };
     assert.match(t.fala, /O Home Assistant não respondeu Veja se ele está aberto\. Tentar de novo$/);
-    const vai = click(t._renderVoicePanel(), "Tentar de novo");
+    const goes = click(t._renderVoicePanel(), "Tentar de novo");
     assert.match(t.fala, /Verificando…/);
-    await vai;
+    await goes;
     assert.deepEqual(t.pedidos, [["voiceStatus", true]]);
     assert.match(t.fala, /Como configurar/);
   });
 
   it("o pedido que falha não fica em «Verificando…»", async () => {
-    const t = new Integracoes({ voiceStatus: new Error("Algo quebrou.") });
+    const t = new Integrations({ voiceStatus: new Error("Algo quebrou.") });
     await t._loadVoice();
     assert.equal(t._voice.fora, true);
     assert.match(t.fala, /Algo quebrou\..* Tentar de novo$/);
@@ -194,18 +194,18 @@ describe("o cartão Falar", () => {
 
 describe("a escolha que o servidor não guardou", () => {
   // o guardar de verdade do app, tirado do código dele: o componente inteiro não abre no Node
-  const [tela, nome, pedido] = { resolvia: ["resolvia-panel", "_saveAppPrefs", "resolvia/prefs/set_app"], cronologia: ["cronologia-app", "_saveAppPrefs", "setAppPrefs"], memoria: ["memoria-app", "_saveSettings", "saveSettings"] }[APP_NOME];
-  const fonte = readFileSync(new URL(`../frontend/src/core/${tela}.js`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
-  const corpo = new RegExp(`\\n {2}(async ${nome}\\(changes\\) \\{\\n[\\s\\S]*?\\n {2}\\})\\n`).exec(fonte)[1];
-  async function comGuardar(resposta) {
-    const { naoDeu, semConexao, SEM_CONEXAO } = await import("../frontend/src/helpers/util.js");
-    const t = new Integracoes({ [pedido]: resposta, aiStatus: PRONTA, voiceStatus: { ready: true } });
-    t[nome] = new Function("naoDeu", "semConexao", "SEM_CONEXAO", `return ({ ${corpo} }).${nome}`)(naoDeu, semConexao, SEM_CONEXAO);
+  const [screen, name, request] = { resolvia: ["resolvia-panel", "_saveAppPrefs", "resolvia/prefs/set_app"], cronologia: ["cronologia-app", "_saveAppPrefs", "setAppPrefs"], memoria: ["memoria-app", "_saveSettings", "saveSettings"] }[APP_NAME];
+  const source = readFileSync(new URL(`../frontend/src/core/${screen}.js`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
+  const body = new RegExp(`\\n {2}(async ${name}\\(changes\\) \\{\\n[\\s\\S]*?\\n {2}\\})\\n`).exec(source)[1];
+  async function withStore(response) {
+    const { failedMsg, noConnection, NO_CONNECTION } = await import("../frontend/src/helpers/util.js");
+    const t = new Integrations({ [request]: response, aiStatus: READY_ONE, voiceStatus: { ready: true } });
+    t[name] = new Function("failedMsg", "noConnection", "NO_CONNECTION", `return ({ ${body} }).${name}`)(failedMsg, noConnection, NO_CONNECTION);
     return Object.assign(t, { _prefsRemote: true, _prefs: { lists: {}, app: {} }, _data: { periods: {}, app: {} }, _setPrefs() {}, _tick() {} });
   }
 
   it("diz que não salvou, sem dizer depois que atualizou", async () => {
-    const t = await comGuardar(new Error("O disco está cheio."));
+    const t = await withStore(new Error("O disco está cheio."));
     await t._chooseAi("ai_task.gemini");
     assert.equal(t.toasts.length, 1, t.toasts.join(" | "));
     assert.match(t.toasts[0], /^Não consegui salvar/);
@@ -215,7 +215,7 @@ describe("a escolha que o servidor não guardou", () => {
   });
 
   it("guardada, diz que atualizou", async () => {
-    const t = await comGuardar({ app: {} });
+    const t = await withStore({ app: {} });
     await t._chooseAi("ai_task.gemini");
     await t._chooseVoice("stt.whisper");
     assert.deepEqual(t.toasts, [`IA do ${APP.nome} atualizada`, "Fala para texto atualizada"]);
@@ -224,36 +224,36 @@ describe("a escolha que o servidor não guardou", () => {
 
 describe("o Falar no alto das telas", () => {
   it("só com a IA e a fala prontas; tocar abre o Falar", () => {
-    const t = new Integracoes({});
-    const abriu = [];
-    t._openNew = t._openImport = (...a) => abriu.push(a.at(-1));
+    const t = new Integrations({});
+    const didOpen = [];
+    t._openNew = t._openImport = (...a) => didOpen.push(a.at(-1));
     assert.deepEqual(labels(t._renderMicBtn()), []);
     t._voice = { ready: true };
-    t._ai = PRONTA;
+    t._ai = READY_ONE;
     click(t._renderMicBtn(), /^Falar/);
-    assert.deepEqual(abriu, ["voice"]);
+    assert.deepEqual(didOpen, ["voice"]);
     t._app_.ai_off = true;
     assert.deepEqual(labels(t._renderMicBtn()), []);
   });
 });
 
 describe("Uso da IA", () => {
-  const hoje = new Date();
-  const dia = (n) => {
-    const d = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - n);
+  const today = new Date();
+  const day = (n) => {
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - n);
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   };
-  const USO = {
+  const USAGE = {
     hoje: { chamadas: 2, tokens: 900 },
     semana: { chamadas: 5, tokens: 1500, ias: { "ai_task.gemini": 5 } },
     mes: { chamadas: 9, tokens: 9000, ias: {} },
-    dias: [{ dia: dia(1), chamadas: 3 }, { dia: dia(0), chamadas: 2 }],
+    dias: [{ dia: day(1), chamadas: 3 }, { dia: day(0), chamadas: 2 }],
     ultimas: [],
   };
 
   it("os números, e tocar num dia mostra o dele", async () => {
-    const t = new Integracoes({ aiUsage: USO });
-    t._ai = PRONTA;
+    const t = new Integrations({ aiUsage: USAGE });
+    t._ai = READY_ONE;
     assert.match(text(t._renderUsage()), /Uso da IA .*Carregando…/);
     await t._loadUsage();
     assert.match(text(t._renderUsage()), /Hoje 2 ≈ 900 tokens 7 dias 5 .*Este mês 9/);
@@ -263,16 +263,16 @@ describe("Uso da IA", () => {
   });
 
   it("não chegou: a frase e o Tentar de novo; o que já tinha chegado continua", async () => {
-    const respostas = { aiUsage: new Error("x") };
-    const t = new Integracoes(respostas);
+    const responses = { aiUsage: new Error("x") };
+    const t = new Integrations(responses);
     await t._loadUsage();
     assert.match(text(t._renderUsage()), new RegExp(`O ${APP.nome} não respondeu\\. Tentar de novo$`));
-    respostas.aiUsage = USO;
+    responses.aiUsage = USAGE;
     click(t._renderUsage(), "Tentar de novo");
     assert.match(text(t._renderUsage()), /Carregando…/);
     await new Promise((ok) => setImmediate(ok));
     assert.match(text(t._renderUsage()), /Hoje 2/);
-    respostas.aiUsage = new TypeError("Failed to fetch");
+    responses.aiUsage = new TypeError("Failed to fetch");
     await t._loadUsage();
     assert.match(text(t._renderUsage()), /Hoje 2/);
   });
@@ -280,22 +280,22 @@ describe("Uso da IA", () => {
 
 describe("os outros pedidos dos cartões", () => {
   it("as Novidades da versão são lidas uma vez; se falhar, na próxima", async () => {
-    const respostas = { novidades: new Error("x") };
-    const t = new Integracoes(respostas);
-    await t._loadNovidades();
-    assert.equal(t._novidades, undefined);
-    respostas.novidades = { versoes: [{ v: "1" }] };
-    await t._loadNovidades();
-    await t._loadNovidades();
-    assert.deepEqual(t._novidades, [{ v: "1" }]);
+    const responses = { novidades: new Error("x") };
+    const t = new Integrations(responses);
+    await t._loadNews();
+    assert.equal(t._newsItems, undefined);
+    responses.novidades = { versoes: [{ v: "1" }] };
+    await t._loadNews();
+    await t._loadNews();
+    assert.deepEqual(t._newsItems, [{ v: "1" }]);
     assert.equal(t.pedidos.length, 2);
   });
 
   it("a Memória da IA e o Quem abre este app vão ao servidor com o que a pessoa fez", async () => {
-    const t = new Integracoes({ memoriaIa: { lista: [] }, acesso: { modo: "todos" } });
-    await t._memoriaIaCall("add", { texto: "A Ana não come carne" });
-    await t._memoriaIaCall("get");
-    await t._acessoCall({ modo: "todos" });
+    const t = new Integrations({ memoriaIa: { lista: [] }, acesso: { modo: "todos" } });
+    await t._aiMemoryCall("add", { texto: "A Ana não come carne" });
+    await t._aiMemoryCall("get");
+    await t._accessCall({ modo: "todos" });
     assert.deepEqual(t.pedidos, [["memoriaIa", "add", { texto: "A Ana não come carne" }], ["memoriaIa", "get", {}], ["acesso", { modo: "todos" }]]);
   });
 });

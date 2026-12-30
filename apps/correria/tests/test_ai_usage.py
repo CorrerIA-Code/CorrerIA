@@ -6,32 +6,32 @@ import tempfile
 import unittest
 from datetime import date, datetime, timedelta
 
-from tests.base import importar_servidor
-S = importar_servidor()
+from tests.base import import_server
+S = import_server()
 from shared import usage_estimate  # noqa: E402
 
 
-class Uso(unittest.TestCase):
+class Usage(unittest.TestCase):
     def setUp(self):
-        self.pasta = tempfile.mkdtemp(prefix="correria-uso-")
-        self.addCleanup(shutil.rmtree, self.pasta, True)
-        self.u = usage_estimate.Uso(os.path.join(self.pasta, "uso_ia.json"))
+        self.folder = tempfile.mkdtemp(prefix="correria-uso-")
+        self.addCleanup(shutil.rmtree, self.folder, True)
+        self.u = usage_estimate.Usage(os.path.join(self.folder, "uso_ia.json"))
 
     def test_resultado(self):
-        self.assertEqual(usage_estimate.resultado(None), "ok")
+        self.assertEqual(usage_estimate.result(None), "ok")
         for m in ("Quota exceeded", "HTTP 429", "RESOURCE_EXHAUSTED", "rate limit", "Too Many Requests", "sem cota"):
-            self.assertEqual(usage_estimate.resultado(m), "cota", m)
-        for m in ("invalid json", "fora do formato", "could not parse"):
-            self.assertEqual(usage_estimate.resultado(m), "formato", m)
-        self.assertEqual(usage_estimate.resultado("O Home Assistant respondeu 500."), "erro")
+            self.assertEqual(usage_estimate.result(m), "cota", m)
+        for m in ("invalid json", "fora do formato", "could not parse", "Não deu para ler a resposta da IA. Tente de novo."):
+            self.assertEqual(usage_estimate.result(m), "formato", m)
+        self.assertEqual(usage_estimate.result("O Home Assistant respondeu 500."), "erro")
 
     def test_conta_por_dia_tipo_e_resultado(self):
-        hoje = datetime(2026, 11, 10, 9, 30)
-        self.u.registrar("whatsapp", 4000, 400, 3.24, agora=hoje)
-        self.u.registrar("conversa", 800, 0, 1.0, "HTTP 429", agora=hoje)
-        self.u.registrar("conversa", 100, 100, 0.5, "O Home Assistant respondeu 500.", agora=hoje - timedelta(days=2))
-        self.u.registrar("whatsapp", 40, 0, 0.1, agora=hoje - timedelta(days=40))
-        r = self.u.resumo(hoje.date())
+        today = datetime(2026, 11, 10, 9, 30)
+        self.u.record("whatsapp", 4000, 400, 3.24, now=today)
+        self.u.record("conversa", 800, 0, 1.0, "HTTP 429", now=today)
+        self.u.record("conversa", 100, 100, 0.5, "O Home Assistant respondeu 500.", now=today - timedelta(days=2))
+        self.u.record("whatsapp", 40, 0, 0.1, now=today - timedelta(days=40))
+        r = self.u.summary(today.date())
         self.assertEqual({k: r["hoje"][k] for k in ("chamadas", "erros", "cota", "tokens")}, {"chamadas": 2, "erros": 0, "cota": 1, "tokens": 1100 + 200})
         self.assertEqual(r["hoje"]["tipos"], {"whatsapp": 1, "conversa": 1})
         self.assertEqual((r["semana"]["chamadas"], r["semana"]["erros"]), (3, 1))
@@ -46,32 +46,32 @@ class Uso(unittest.TestCase):
     def test_guarda_120_dias_e_40_chamadas(self):
         d0 = datetime(2026, 1, 1, 12)
         for i in range(130):
-            self.u.registrar("whatsapp", 4, 0, 0, agora=d0 + timedelta(days=i))
-        u = self.u.ler()
-        self.assertEqual(len(u["dias"]), usage_estimate.DIAS)
-        self.assertEqual(len(u["ultimas"]), usage_estimate.ULTIMAS)
+            self.u.record("whatsapp", 4, 0, 0, now=d0 + timedelta(days=i))
+        u = self.u.read()
+        self.assertEqual(len(u["dias"]), usage_estimate.DAYS)
+        self.assertEqual(len(u["ultimas"]), usage_estimate.LATEST)
         self.assertEqual(min(u["dias"]), (d0 + timedelta(days=10)).date().isoformat())
 
     def test_arquivo_estragado(self):
-        with open(self.u.arquivo, "w") as f:
+        with open(self.u.file, "w") as f:
             f.write("[1, 2")
-        self.assertEqual(self.u.resumo(date(2026, 11, 10))["hoje"]["chamadas"], 0)
-        self.u.registrar("conversa", 8, 8, 1, agora=datetime(2026, 11, 10, 8))
-        self.assertEqual(self.u.resumo(date(2026, 11, 10))["hoje"]["chamadas"], 1)
+        self.assertEqual(self.u.summary(date(2026, 11, 10))["hoje"]["chamadas"], 0)
+        self.u.record("conversa", 8, 8, 1, now=datetime(2026, 11, 10, 8))
+        self.assertEqual(self.u.summary(date(2026, 11, 10))["hoje"]["chamadas"], 1)
 
     def test_a_ia_conta_o_canal(self):
-        """chamar_ia conta cada chamada com o canal da pergunta (o WhatsApp ou a conversa da tela), também as que falham."""
+        """call_ai conta cada chamada com o canal da pergunta (o WhatsApp ou a conversa da tela), também as que falham."""
         import unittest.mock as mock
-        u = usage_estimate.Uso(os.path.join(self.pasta, "s.json"))
-        with mock.patch.object(S, "USO", u), mock.patch.object(S, "TOKEN", "x"), \
+        u = usage_estimate.Usage(os.path.join(self.folder, "s.json"))
+        with mock.patch.object(S, "USAGE", u), mock.patch.object(S, "TOKEN", "x"), \
                 mock.patch.object(S, "ha_post", return_value={"service_response": {"data": {"resposta": "oi"}}}):
-            S.CANAL.tipo = "whatsapp"
-            self.assertEqual(S.chamar_ia("pergunta"), {"resposta": "oi"})
-        with mock.patch.object(S, "USO", u), mock.patch.object(S, "TOKEN", "x"), mock.patch.object(S, "ha_post", return_value={}):
-            S.CANAL.tipo = "conversa"
-            with self.assertRaises(S.ia.ErroIA):
-                S.chamar_ia("outra")
-        r = u.resumo()
+            S.CHANNEL.kind = "whatsapp"
+            self.assertEqual(S.call_ai("pergunta"), {"resposta": "oi"})
+        with mock.patch.object(S, "USAGE", u), mock.patch.object(S, "TOKEN", "x"), mock.patch.object(S, "ha_post", return_value={}):
+            S.CHANNEL.kind = "conversa"
+            with self.assertRaises(S.ia.AiError):
+                S.call_ai("outra")
+        r = u.summary()
         self.assertEqual(r["hoje"]["tipos"], {"whatsapp": 1, "conversa": 1})
         self.assertEqual(r["hoje"]["erros"], 1)
 

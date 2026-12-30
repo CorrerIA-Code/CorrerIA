@@ -16,27 +16,27 @@ const Base = DataMixin(
     _showToast(t) {
       this.toasts.push(t);
     }
-    _openSheet(nome, form) {
-      this.abertas.push([nome, form.title]);
+    _openSheet(name, form) {
+      this.abertas.push([name, form.title]);
     }
   },
 );
-const GRANDE = "O arquivo passa de 500 MB, o máximo para importar. Copie o .zip para a pasta share/resolvia do Home Assistant e use Ver backups.";
+const BIG = "O arquivo passa de 500 MB, o máximo para importar. Copie o .zip para a pasta share/resolvia do Home Assistant e use Ver backups.";
 
 describe("Importar: o tamanho do arquivo", () => {
   it("maior que o máximo: diz qual é e por onde ele entra, sem abrir a confirmação", () => {
     const p = new Base({});
     p._onDataImport({ target: { files: [{ name: "casa.zip", size: MAX_IMPORT + 1 }] } });
-    assert.deepEqual([p.toasts, p.abertas], [[GRANDE], []]);
+    assert.deepEqual([p.toasts, p.abertas], [[BIG], []]);
     p._onDataImport({ target: { files: [{ name: "casa.zip", size: MAX_IMPORT }] } });
     assert.deepEqual([p.toasts.length, p.abertas], [1, [["confirm", "Importar arquivo?"]]]);
   });
   it("o servidor tem o mesmo máximo e a mesma frase; e o Home Assistant passa o arquivo adiante sem parar em 16 MB", () => {
-    const raiz = new URL("../", import.meta.url);
-    const server = readFileSync(new URL("rootfs/app/server.js", raiz), "utf8");
+    const root = new URL("../", import.meta.url);
+    const server = readFileSync(new URL("rootfs/app/server.js", root), "utf8");
     assert.match(server, /\|\| 500 \* 1024 \* 1024;/);
     assert.equal(MAX_IMPORT, 500 * 1024 * 1024);
-    assert.ok(server.includes(GRANDE.replace("500 MB", "${Math.round(MAX_IMPORT / (1024 * 1024))} MB")));
-    assert.match(readFileSync(new URL("config.yaml", raiz), "utf8"), /^ingress_stream: true\r?$/m);
+    assert.ok(server.includes(BIG.replace("500 MB", "${Math.round(MAX_IMPORT / (1024 * 1024))} MB")));
+    assert.match(readFileSync(new URL("config.yaml", root), "utf8"), /^ingress_stream: true\r?$/m);
   });
 });

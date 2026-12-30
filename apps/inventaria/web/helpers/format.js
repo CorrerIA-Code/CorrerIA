@@ -7,11 +7,11 @@ export const PREVIEW = !!window.INV_PREVIEW;
 export const COARSE = window.matchMedia("(pointer: coarse)").matches;
 /* A janela abriu, e o cursor vai para o primeiro campo (marcar: com o que já está escrito selecionado). Numa máquina lenta isso vem
    atrasado: quem já tocou em outro campo dela fica nele */
-export const cursorNo = (campo, marcar = false) => setTimeout(() => {
+export const cursorNo = (field, mark = false) => setTimeout(() => {
   const a = document.activeElement;
-  if (a && a !== campo && a.matches("input, textarea, select") && a.closest("dialog") === campo.closest("dialog")) return;
-  campo.focus();
-  if (marcar) campo.select();
+  if (a && a !== field && a.matches("input, textarea, select") && a.closest("dialog") === field.closest("dialog")) return;
+  field.focus();
+  if (mark) field.select();
 }, 50);
 // Dentro do app do Home Assistant no Android (WebView), o botão de câmera abre a galeria
 // e a seleção de vários arquivos pode não voltar para a página: lá usamos um arquivo por vez.
@@ -84,5 +84,5 @@ export const LS = {
 /* Na primeira vez, o Filtros, o Agrupar por e o Ordenar por do alto de uma lista começam fechados no celular (sem a barra do lado), com o escolhido
    ao lado do nome; no computador, abertos. Depois do primeiro toque, vale o que o aparelho guardou. O Agrupar por do Uso da IA fica dentro do cartão
    dele, sem lista atrás: aberto */
-export const altoFechado = (key) => LS.get(`${key}-fechado`, null) ?? !matchMedia("(min-width: 1000px)").matches;
-export const dobraAlto = (key) => { const shut = !altoFechado(key); LS.set(`${key}-fechado`, shut); return shut; };
+export const closedTop = (key) => LS.get(`${key}-fechado`, null) ?? !matchMedia("(min-width: 1000px)").matches;
+export const foldTop = (key) => { const shut = !closedTop(key); LS.set(`${key}-fechado`, shut); return shut; };

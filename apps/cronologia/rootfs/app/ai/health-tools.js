@@ -1,43 +1,43 @@
 // Pelo CorrerIA: as ferramentas das medidas e a escolha do sensor de cada medida e do sono (o mesmo que a tela, screens/settings/sensors-ui.js). A escolha
 // diz só o nome do sensor, nunca o número de alguém.
-import { GRUPOS } from "../services/health-sensors.js";
+import { GROUPS } from "../services/health-sensors.js";
 import { foldText } from "../services/kinds.js";
-import { QUAIS as QUAIS_MED } from "../services/measure-rules.js";
+import { WHICH_ONES as QUAIS_MED } from "../services/measure-rules.js";
 
-const CAMPOS = Object.values(GRUPOS).flatMap((g) => Object.entries(g).map(([k, [nome]]) => [k, nome]));
+const FIELDS = Object.values(GROUPS).flatMap((g) => Object.entries(g).map(([k, [name]]) => [k, name]));
 
 export const SENSOR_FIELD = {
   type: "object",
   description: "Qual sensor da casa diz uma medida ou o sono de uma pessoa. O erro de um sensor que não serve lista os que servem.",
   properties: {
     pessoa: { type: "string" },
-    campo: { type: "string", enum: CAMPOS.map(([k]) => k), description: CAMPOS.map(([k, nome]) => `${k}: ${nome}`).join("; ") },
+    campo: { type: "string", enum: FIELDS.map(([k]) => k), description: FIELDS.map(([k, name]) => `${k}: ${name}`).join("; ") },
     sensor: { type: "string", description: "O id (sensor.…) ou o nome; «nenhum» tira." },
   },
   required: ["pessoa", "campo", "sensor"],
 };
 
 /** Põe a escolha nas opções a gravar (changes) e devolve o que mudou, para a resposta. */
-export async function chooseSensor({ pessoa, campo, sensor }, changes, { home, app, person, fail }) {
-  const grupo = Object.keys(GRUPOS).find((g) => Object.hasOwn(GRUPOS[g], String(campo)));
-  if (!grupo) throw fail("sensor_de_saude: campo desconhecido.");
-  const quem = person(pessoa);
-  const nome = GRUPOS[grupo][campo][0];
-  const quer = String(sensor || "").trim();
-  const todos = (grupo === "sono" ? app.sono_sensores : (app.medidas || {}).sensores) || {};
-  const { [campo]: _, ...dela } = todos[quem] || {};
-  let diz = "nenhum sensor";
-  if (foldText(quer) !== "nenhum") {
-    const servem = (await home.medidas.sensoresPara(grupo)).opcoes[campo];
-    const s = servem.find((x) => x.id === quer.toLowerCase()) || servem.find((x) => foldText(x.nome) === foldText(quer));
-    if (!s) throw fail(servem.length ? `sensor_de_saude: «${quer.slice(0, 120)}» não serve para ${nome}. Servem: ${servem.slice(0, 20).map((x) => `${x.nome} (${x.id})`).join(", ")}.` : `Nenhum sensor da casa serve para ${nome}.`);
-    dela[campo] = s.id;
-    diz = s.nome;
+export async function chooseSensor({ pessoa: member, campo: field, sensor }, changes, { home, app, person, fail }) {
+  const group = Object.keys(GROUPS).find((g) => Object.hasOwn(GROUPS[g], String(field)));
+  if (!group) throw fail("sensor_de_saude: campo desconhecido.");
+  const who = person(member);
+  const name = GROUPS[group][field][0];
+  const wants = String(sensor || "").trim();
+  const allItems = (group === "sono" ? app.sono_sensores : (app.medidas || {}).sensores) || {};
+  const { [field]: _, ...its } = allItems[who] || {};
+  let says = "nenhum sensor";
+  if (foldText(wants) !== "nenhum") {
+    const fit = (await home.medidas.sensoresPara(group)).opcoes[field];
+    const s = fit.find((x) => x.id === wants.toLowerCase()) || fit.find((x) => foldText(x.nome) === foldText(wants));
+    if (!s) throw fail(fit.length ? `sensor_de_saude: «${wants.slice(0, 120)}» não serve para ${name}. Servem: ${fit.slice(0, 20).map((x) => `${x.nome} (${x.id})`).join(", ")}.` : `Nenhum sensor da casa serve para ${name}.`);
+    its[field] = s.id;
+    says = s.nome;
   }
-  const sensores = { ...todos, [quem]: dela };
-  if (grupo === "sono") changes.sono_sensores = sensores;
-  else changes.medidas = { on: false, celular: false, ...(changes.medidas || app.medidas || {}), sensores };
-  return `${nome} de ${quem}: ${diz}`;
+  const sensorList = { ...allItems, [who]: its };
+  if (group === "sono") changes.sono_sensores = sensorList;
+  else changes.medidas = { on: false, celular: false, ...(changes.medidas || app.medidas || {}), sensores: sensorList };
+  return `${name} de ${who}: ${says}`;
 }
 
 /** As ferramentas medidas e anotar_medida; quem responde é o tools.js. */

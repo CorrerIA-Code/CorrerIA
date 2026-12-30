@@ -14,9 +14,9 @@ async def body(r, p):
     r.start(search=False)
     r.api("PUT", "api/settings", {"consumiveis": True, "news": True})
     area = r.api("POST", "api/rooms", {"kind": "consumiveis"})["room"]["id"]
-    nomes = ["Creme da Ana", "Pilhas AA do Beto", "Sabão em pó Exemplo", "Esponja Exemplo", "Detergente Exemplo",
+    names = ["Creme da Ana", "Pilhas AA do Beto", "Sabão em pó Exemplo", "Esponja Exemplo", "Detergente Exemplo",
              "Filtro de café Exemplo", "Álcool em gel Exemplo", "Papel toalha Exemplo", "Fita adesiva Exemplo", "Cola branca Exemplo"]
-    ids = {n: r.api("POST", "api/items", {"room": area, "name": n, "dur": 90})["item"]["id"] for n in nomes}
+    ids = {n: r.api("POST", "api/items", {"room": area, "name": n, "dur": 90})["item"]["id"] for n in names}
     b = await r.browser(p)
     _ctx, pg = await r.page(b, "cel", "light", user="Ana")
 
@@ -32,7 +32,7 @@ async def body(r, p):
     r.check(await pg.locator("#p-par-list").count() == 0, "em Novidades, a lista dos pareceres sai")
     await pg.click('#view [data-act="pesq-tab"][data-tab="pareceres"]')
     await pg.wait_for_selector("#p-par-list .nrow", timeout=8000)
-    r.eq(len(await pg.evaluate(ROWS)), len(nomes), "de volta a Pareceres: os consumíveis")
+    r.eq(len(await pg.evaluate(ROWS)), len(names), "de volta a Pareceres: os consumíveis")
 
     # -- Parar no meio: os já avaliados ficam
     await pg.click('[data-act="par-faltam"]')
@@ -43,18 +43,18 @@ async def body(r, p):
     await pg.locator(".toast", has_text="Avaliação parada. Os já avaliados ficaram salvos.").wait_for(timeout=5000)
     r.check(True, "o Parar diz que parou e que os já avaliados ficaram")
     await pg.wait_for_timeout(2500)
-    feitos = sum(1 for v in r.api("GET", "api/parecer/todos")["itens"].values() if v)
-    r.check(feitos < len(nomes), f"parou antes do fim ({feitos} de {len(nomes)} avaliados)")
+    done = sum(1 for v in r.api("GET", "api/parecer/todos")["itens"].values() if v)
+    r.check(done < len(names), f"parou antes do fim ({done} de {len(names)} avaliados)")
     r.check(not await pg.is_disabled('[data-act="par-faltam"]') and not await pg.is_disabled('[data-act="par-todos"]'),
             "parado, o Todos e o Os que faltam voltam a funcionar")
     r.eq(await pg.locator('[data-act="par-cancel"]').count(), 0, "e o Parar sai")
 
     # -- a janela de um ainda sem parecer: avalia na hora
     rows = await pg.evaluate(ROWS)
-    sem = next(n for n, nota in rows if not nota)
-    await pg.locator("#p-par-list .nrow", has_text=sem).click()
+    without = next(n for n, note in rows if not note)
+    await pg.locator("#p-par-list .nrow", has_text=without).click()
     await pg.wait_for_selector("dialog.modal [data-slot=par]")
-    r.eq(txt(await pg.text_content("dialog.modal .news-of")), sem, "a janela diz de qual consumível")
+    r.eq(txt(await pg.text_content("dialog.modal .news-of")), without, "a janela diz de qual consumível")
     await pg.wait_for_selector("dialog.modal [data-slot=par] .par", timeout=10000)
     r.check("Bem avaliado pelos compradores" in txt(await pg.text_content("dialog.modal [data-slot=par]")), "sem parecer guardado, a janela avalia e mostra o parecer")
     r.check(await pg.locator("dialog.modal [data-again]").is_visible() and await pg.locator("dialog.modal [data-apagar]").is_visible(),
@@ -65,8 +65,8 @@ async def body(r, p):
     r.check(await pg.evaluate(OVERFLOW), "a janela sem rolagem para o lado")
     await pg.click("dialog.modal [data-item]")
     await pg.wait_for_selector("dialog.sheet h1", timeout=6000)
-    r.eq(txt(await pg.text_content("dialog.sheet h1")), sem, "o Ver item abre a ficha do consumível")
-    r.check(pg.url.endswith(f"#/i/{ids[sem]}"), "no endereço dele")
+    r.eq(txt(await pg.text_content("dialog.sheet h1")), without, "o Ver item abre a ficha do consumível")
+    r.check(pg.url.endswith(f"#/i/{ids[without]}"), "no endereço dele")
     await b.close()
 
 

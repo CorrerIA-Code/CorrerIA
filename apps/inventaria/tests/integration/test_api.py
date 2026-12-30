@@ -7,15 +7,15 @@ import unittest
 from _boot import ServerCase, b64, helpers, AppServer
 
 
-class Tela(ServerCase):
+class Screen(ServerCase):
     def test_pagina_versao_e_arquivos(self):
         st, h, html = self.app.get("/")
         self.assertEqual(st, 200)
         self.assertIn("text/html", h["Content-Type"])
         self.assertNotIn(b"%%V%%", html, "a versão entra na página")
-        for path, tipo in (("app.js", "javascript"), ("style.css", "text/css"), ("index.html", "text/html")):
+        for path, kind in (("app.js", "javascript"), ("style.css", "text/css"), ("index.html", "text/html")):
             st, h, _ = self.app.get(path)
-            self.assertEqual((st, tipo in h["Content-Type"]), (200, True), path)
+            self.assertEqual((st, kind in h["Content-Type"]), (200, True), path)
             self.assertEqual(h.get("X-Content-Type-Options"), "nosniff")
         st, _, out = self.app.get("api/health")
         self.assertEqual((st, out["ok"]), (200, True))
@@ -39,7 +39,7 @@ class Tela(ServerCase):
         self.assertEqual(self.app.get("thumbs/sala-1.jpg")[0], 200)
 
 
-class Dados(ServerCase):
+class Data(ServerCase):
     def test_tudo_o_que_a_tela_precisa(self):
         d = self.app.ok("GET", "api/data", headers={"X-Remote-User-Display-Name": "Davi"})
         self.assertEqual((len(d["rooms"]), len(d["items"]), len(d["cats"])), (6, 38, 15))
@@ -82,14 +82,14 @@ class Dados(ServerCase):
         self.app.ok("DELETE", f"api/items/{out['item']['id']}")
 
 
-class Itens(ServerCase):
+class Items(ServerCase):
     def test_ciclo_completo(self):
-        foto = self.upload_photo()
+        photo = self.upload_photo()
         st, _, out = self.app.post("api/items", {"room": "quarto", "name": "Cômoda", "details": "branca", "cat": "moveis", "qty": "1",
-                                                 "value": "1.200,00", "photos": [foto]}, headers={"X-Remote-User-Name": "aurora"})
+                                                 "value": "1.200,00", "photos": [photo]}, headers={"X-Remote-User-Name": "aurora"})
         self.assertEqual(st, 201)
         it = out["item"]
-        self.assertEqual((it["value"], it["photos"], it["createdBy"], it["room"]), (1200, [foto], "aurora", "quarto"))
+        self.assertEqual((it["value"], it["photos"], it["createdBy"], it["room"]), (1200, [photo], "aurora", "quarto"))
         st, _, out = self.app.put(f"api/items/{it['id']}", {"name": "Cômoda de 4 gavetas", "_base": it["updatedAt"]})
         self.assertEqual((st, out["item"]["name"]), (200, "Cômoda de 4 gavetas"))
         time.sleep(1.05)
@@ -104,12 +104,12 @@ class Itens(ServerCase):
         self.assertEqual(self.app.put(f"api/items/{it['id']}", {"name": "x"})[0], 404)
 
     def test_erros_de_cadastro(self):
-        for body, parte in (({"room": "sala", "name": ""}, "nome"), ({"room": "x", "name": "A"}, "cômodo"), ({"room": "sala", "name": "A", "value": "caro"}, "Valor"),
+        for body, part in (({"room": "sala", "name": ""}, "nome"), ({"room": "x", "name": "A"}, "cômodo"), ({"room": "sala", "name": "A", "value": "caro"}, "Valor"),
                             ({"room": "sala", "name": "A", "photos": ["sumiu.jpg"]}, "foto")):
             with self.subTest(body=body):
                 st, _, out = self.app.post("api/items", body)
                 self.assertEqual(st, 400)
-                self.assertIn(parte, out["error"])
+                self.assertIn(part, out["error"])
         st, _, out = self.app.request("POST", "api/items", raw=b"{nao e json", headers={"Content-Type": "application/json"})
         self.assertEqual((st, out["error"]), (400, "Pedido inválido (JSON)."))
 
@@ -131,14 +131,14 @@ class Itens(ServerCase):
             self.app.delete(f"api/items/{it['id']}")
 
 
-class Comodos(ServerCase):
+class Rooms(ServerCase):
     def test_ciclo_completo(self):
         st, _, out = self.app.post("api/rooms", {"name": "Garagem", "code": "gar"})
         self.assertEqual((st, out["room"]["code"]), (201, "GAR"))
         rid = out["room"]["id"]
-        foto = self.upload_photo()
-        out = self.app.ok("POST", f"api/rooms/{rid}/photos", {"file": foto, "label": "Prateleira"})
-        self.assertEqual(out["room"]["photos"], [{"file": foto, "label": "Prateleira"}])
+        photo = self.upload_photo()
+        out = self.app.ok("POST", f"api/rooms/{rid}/photos", {"file": photo, "label": "Prateleira"})
+        self.assertEqual(out["room"]["photos"], [{"file": photo, "label": "Prateleira"}])
         out = self.app.ok("PUT", f"api/rooms/{rid}", {"name": "Garagem coberta", "code": "GA2", "cover": 0})
         self.assertEqual((out["room"]["name"], out["room"]["code"]), ("Garagem coberta", "GA2"))
         ids = [r["id"] for r in self.app.data()["rooms"]]
@@ -153,12 +153,12 @@ class Comodos(ServerCase):
         self.assertEqual(self.app.put(f"api/rooms/{rid}", {"name": "x"})[0], 404)
         self.app.ok("POST", "api/rooms/order", {"ids": ids})
         # A ordem que não é uma lista não muda nada (um número era um erro 500); o que não é id dentro dela é ignorado
-        antes = [r["id"] for r in self.app.ok("GET", "api/data")["rooms"]]
-        self.assertEqual([r["id"] for r in self.app.ok("POST", "api/rooms/order", {"ids": 5})["rooms"]], antes)
+        before = [r["id"] for r in self.app.ok("GET", "api/data")["rooms"]]
+        self.assertEqual([r["id"] for r in self.app.ok("POST", "api/rooms/order", {"ids": 5})["rooms"]], before)
         self.assertEqual([r["id"] for r in self.app.ok("POST", "api/rooms/order", {"ids": [None, {}, 7] + ids})["rooms"]], [i for i in ids if i != rid])
 
 
-class Categorias(ServerCase):
+class Categories(ServerCase):
     def test_ciclo_completo(self):
         st, _, out = self.app.post("api/cats", {"name": "Oficina"})
         self.assertEqual((st, out["cat"]["id"], out["cats"][-1]["id"]), (201, "oficina", "outros"))
@@ -174,7 +174,7 @@ class Categorias(ServerCase):
         self.app.delete(f"api/items/{it['id']}")
 
 
-class Fotos(ServerCase):
+class Photos(ServerCase):
     def test_enviar(self):
         jpg = helpers.jpeg()
         st, _, out = self.app.post("api/photos", {"full": b64(jpg), "thumb": b64(jpg)})
@@ -192,27 +192,27 @@ class Fotos(ServerCase):
         self.assertEqual(st, 413)
 
 
-class Configuracoes(ServerCase):
+class Configurations(ServerCase):
     def test_opcoes_da_casa(self):
         self.assertEqual(self.app.ok("GET", "api/settings"), {})
         out = self.app.ok("PUT", "api/settings", {"zones": True, "ai": False, "ai_entity": "ai_task.google", "ai_search": "conversation.gemini", "voice_stt": "stt.cloud"})
         self.assertEqual((out["zones"], out["ai"], out["ai_entity"], out["ai_search"], out["voice_stt"]), (True, False, "ai_task.google", "conversation.gemini", "stt.cloud"))
         d = self.app.data()["settings"]
         self.assertEqual((d["zones"], d["ai"]), (True, False))
-        self.assertEqual(self.app.guardado("opcoes")["zones"], True)
+        self.assertEqual(self.app.kept("opcoes")["zones"], True)
         self.app.ok("PUT", "api/settings", {"zones": False, "ai": True, "ai_entity": "", "ai_search": "", "voice_stt": ""})
 
     def test_valores_invalidos_nao_mudam_nada(self):
-        antes = self.app.ok("GET", "api/settings")
+        before = self.app.ok("GET", "api/settings")
         for body in ({"zones": "sim"}, {"ai": 1}, {"ai_entity": "conversation.x"}, {"ai_entity": "ai_task.X Y"}, {"ai_search": "light.sala"},
                      {"voice_stt": "ai_task.x"}, {"zones": True, "ai": "nao"}, {"ai_entity": "ai_task.ok", "voice_stt": "ruim"}):
             with self.subTest(body=body):
                 self.assertEqual(self.app.put("api/settings", body)[0], 400)
-                self.assertEqual(self.app.ok("GET", "api/settings"), antes, "nada vale pela metade")
+                self.assertEqual(self.app.ok("GET", "api/settings"), before, "nada vale pela metade")
         self.assertEqual(self.app.request("PUT", "api/settings", raw=b"[1]", headers={"Content-Type": "application/json"})[0], 400)
 
 
-class Seguranca(unittest.TestCase):
+class Security(unittest.TestCase):
     """Fora do modo dev, só o Supervisor (Ingress) abre o app; os outros apps só leem /api/integracao com a chave."""
 
     @classmethod
@@ -259,7 +259,7 @@ class Seguranca(unittest.TestCase):
         self.assertEqual(self.app.post("api/integracao/itens", {}, headers=key)[0], 404, "só leitura")
 
 
-class Robustez(ServerCase):
+class Robustness(ServerCase):
     def test_conexao_cortada_no_meio_nao_derruba(self):
         s = socket.create_connection(("127.0.0.1", self.app.port))
         s.sendall(b"POST /api/items HTTP/1.1\r\nHost: x\r\nContent-Type: application/json\r\nContent-Length: 500\r\n\r\n{\"room\":")
@@ -281,27 +281,27 @@ class Robustez(ServerCase):
 
     def test_varios_ao_mesmo_tempo(self):
         import threading
-        erros = []
+        errors = []
 
-        def cria(n):
+        def creates(n):
             try:
                 st, _, out = self.app.post("api/items", {"room": "lavanderia", "name": f"Pregador {n}"})
             except OSError as e:  # a conexão recusada (a fila do servidor cheia) também conta como erro
-                erros.append(repr(e))
+                errors.append(repr(e))
                 return
             if st != 201:
-                erros.append(out)
+                errors.append(out)
 
-        ts = [threading.Thread(target=cria, args=(n,)) for n in range(20)]
+        ts = [threading.Thread(target=creates, args=(n,)) for n in range(20)]
         [t.start() for t in ts]
         [t.join() for t in ts]
-        self.assertEqual(erros, [])
-        novos = [i for i in self.app.data()["items"] if i["name"].startswith("Pregador")]
-        self.assertEqual(len(novos), 20)
-        self.assertEqual(len({i["id"] for i in novos}), 20, "cada um com seu código")
-        self.assertEqual(len({i["seq"] for i in novos}), 20)
+        self.assertEqual(errors, [])
+        new_ones = [i for i in self.app.data()["items"] if i["name"].startswith("Pregador")]
+        self.assertEqual(len(new_ones), 20)
+        self.assertEqual(len({i["id"] for i in new_ones}), 20, "cada um com seu código")
+        self.assertEqual(len({i["seq"] for i in new_ones}), 20)
         self.assertEqual(len([i for i in self.app.stored()["items"] if i["name"].startswith("Pregador")]), 20, "e todos no arquivo")
-        for i in novos:
+        for i in new_ones:
             self.app.delete(f"api/items/{i['id']}")
 
 

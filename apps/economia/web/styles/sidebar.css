@@ -84,7 +84,7 @@
   .col{gap:18px}
   .mais-painel{gap:18px}
   /* As abas das Configurações (fora a Casa, que já tem as duas colunas dela) com os cartões em linhas de dois, como as Rondas do CorrerIA: os dois
-     de uma linha com a altura do maior; um fechado fica só com o título; um sozinho (a busca) usa a largura toda (o .mos-um do cfgPares) */
+     de uma linha com a altura do maior; um fechado fica só com o título; um sozinho (a busca) usa a largura toda (o .mos-um do cfgPairs) */
   .mais-painel.cfg-pares{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch;align-content:start}
   .mais-painel.cfg-pares[hidden]{display:none}
   .mais-painel.cfg-pares > *{margin-top:0;margin-bottom:0}

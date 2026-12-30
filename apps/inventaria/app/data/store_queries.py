@@ -5,7 +5,7 @@ from helpers import text_inventaria as text
 import settings
 
 
-class Consultas:
+class StoreQueries:
     def room(self, rid):
         return next((r for r in self.data["rooms"] if r["id"] == rid), None)
 
@@ -32,31 +32,31 @@ class Consultas:
         room = self.room(rid) or {}
         # o maior número de cada código fica também fora do cômodo (lastSeqs), porque o Começar do zero e o Apagar cômodo levam o cômodo
         # junto; sem isso, a Sala nova recomeçava no sal-001 e herdava as tarefas do de antes
-        marca = clean.limpa_marcas(self.data.get("lastSeqs")).get(str(room.get("code") or "").upper(), 0)
-        return max([i.get("seq") or 0 for i in self.data["items"] if i["room"] == rid] + [text.num_pos(room.get("lastSeq")), marca]) + 1
+        brand = clean.clean_brands(self.data.get("lastSeqs")).get(str(room.get("code") or "").upper(), 0)
+        return max([i.get("seq") or 0 for i in self.data["items"] if i["room"] == rid] + [text.num_pos(room.get("lastSeq")), brand]) + 1
 
-    def _marca_seq(self, code, seq):
+    def _mark_seq(self, code, seq):
         if not code or not isinstance(seq, int) or isinstance(seq, bool) or seq <= 0:
             return
-        marcas = self.data["lastSeqs"] = clean.limpa_marcas(self.data.get("lastSeqs"))
+        brands = self.data["lastSeqs"] = clean.clean_brands(self.data.get("lastSeqs"))
         k = str(code).upper()
-        marcas[k] = max(marcas.get(k, 0), seq)
+        brands[k] = max(brands.get(k, 0), seq)
 
     def _retire_seq(self, it):
         room = self.room(it.get("room"))
         if room and isinstance(it.get("seq"), int):
             room["lastSeq"] = max(text.num_pos(room.get("lastSeq")), it["seq"])
-            self._marca_seq(room.get("code"), it["seq"])
+            self._mark_seq(room.get("code"), it["seq"])
         m = settings.ID_SEQ.fullmatch(str(it.get("id") or ""))
         if m:  # o código de quando o item nasceu (o cômodo pode ter mudado de código depois)
-            self._marca_seq(m.group(1), int(m.group(2)))
+            self._mark_seq(m.group(1), int(m.group(2)))
 
-    def _marca_tudo(self):
+    def _mark_all(self):
         """Antes de os cômodos e os itens saírem todos (Começar do zero, restaurar, importar): os números não voltam."""
         data = self.data
         for r in data.get("rooms") or []:
             if isinstance(r, dict):
-                self._marca_seq(r.get("code"), text.num_pos(r.get("lastSeq")))
+                self._mark_seq(r.get("code"), text.num_pos(r.get("lastSeq")))
         for it in list(data.get("items") or []) + list(data.get("sold") or []):
             if isinstance(it, dict):
                 self._retire_seq(it)
@@ -73,6 +73,6 @@ class Consultas:
         return {
             "rev": self.data["rev"], "updatedAt": self.data.get("updatedAt"),
             "rooms": self.data["rooms"], "items": self.data["items"], "cats": self.cats(), "consCats": self.cons_cats(),
-            "sold": self.sold(), "odiados": self.odiados(), "amados": self.amados(),  # Os amados de fora do inventário
+            "sold": self.sold(), "odiados": self.disliked(), "amados": self.loved(),  # Os amados de fora do inventário
             "lentNames": clean.clean_lent_names(self.data.get("lentNames")),
         }

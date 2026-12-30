@@ -10,22 +10,22 @@ from datetime import datetime
 from integrations import whatsapp
 
 
-def cor_ok(cor) -> dict:
+def color_ok(color) -> dict:
     """{"cor": "#rrggbb"} quando a cor do GerencIA é uma cor de verdade, senão {}."""
-    c = str(cor or "").strip()
+    c = str(color or "").strip()
     return {"cor": c} if re.fullmatch(r"#[0-9A-Fa-f]{3}(?:[0-9A-Fa-f]{3})?", c) else {}
 
-VERSAO = app_version.do_app(os.path.dirname(os.path.abspath(__file__)))
-NOVIDADES = release_notes.ler()  # As Novidades da versão, no Sobre (o CHANGELOG.md, lido uma vez)
+VERSION = app_version.do_app(os.path.dirname(os.path.abspath(__file__)))
+NEWS_ITEMS = release_notes.read()  # As Novidades da versão, no Sobre (o CHANGELOG.md, lido uma vez)
 DATA_DIR = os.environ.get("CORRERIA_DATA", "/data")
 SHARE_DIR = os.environ.get("CORRERIA_SHARE", "/share")
 MEDIA_DIR = os.environ.get("CORRERIA_MEDIA", "/media")
 SSL_DIR = os.environ.get("CORRERIA_SSL", "/ssl")
-PORTA = int(os.environ.get("CORRERIA_PORTA", "8099"))
-PORTA_WEBHOOK = int(os.environ.get("CORRERIA_PORTA_WEBHOOK", "8443"))
+PORT = int(os.environ.get("CORRERIA_PORTA", "8099"))
+WEBHOOK_PORT = int(os.environ.get("CORRERIA_PORTA_WEBHOOK", "8443"))
 # A porta do túnel da Cloudflare (o app Cloudflared): a mesma porta pública, em http e só na rede de casa (o https é o da Cloudflare, na 443, sem
 # abrir porta no roteador); só com o túnel ligado na tela
-PORTA_TUNEL = int(os.environ.get("CORRERIA_PORTA_TUNEL", "8444"))
+TUNNEL_PORT = int(os.environ.get("CORRERIA_PORTA_TUNEL", "8444"))
 WWW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "www")
 DEV = os.environ.get("CORRERIA_DEV") == "1"            # no computador: a tela sem o painel e Ana e Beto de exemplo
 LOG_HTTP = os.environ.get("CORRERIA_LOG_HTTP") != "0"   # no computador, cada pedido no registro (os testes desligam)
@@ -36,49 +36,49 @@ SUPERVISOR = os.environ.get("CORRERIA_SUPERVISOR", "http://supervisor")  # O end
 GRAPH = os.environ.get("CORRERIA_GRAPH", whatsapp.GRAPH)
 # Só o painel do Home Assistant (ingress). A própria máquina fica de fora: o Chrome virtual roda nela, e um site aberto nele poderia mandar
 # pedidos como se fosse o painel (até «destranque a porta» na Conversa)
-PERMITIDOS = {"172.30.32.2"}
-CONFIG_ARQ = os.path.join(DATA_DIR, "config.json")
-CANAL = threading.local()  # o canal da pergunta que está na IA agora (whatsapp ou conversa), para o Uso da IA
-CONVERSAS_ARQ = os.path.join(DATA_DIR, "conversas.json")
-MCP_ARQ = os.path.join(DATA_DIR, "mcp.json")
-RONDAS_ARQ = os.path.join(DATA_DIR, "rondas.json")  # O histórico das rondas (as últimas 500)
-PULOS_ARQ = os.path.join(DATA_DIR, "ronda_pulos.json")  # {ronda: {cômodo, ou "": quando foi pulada}}
-PENDENTE_VALE = 30 * 60       # uma mudança proposta espera o "sim" por até 30 minutos
+ALLOWED = {"172.30.32.2"}
+CONFIG_FILE = os.path.join(DATA_DIR, "config.json")
+CHANNEL = threading.local()  # o canal da pergunta que está na IA agora (whatsapp ou conversa), para o Uso da IA
+CONVERSATIONS_FILE = os.path.join(DATA_DIR, "conversas.json")
+MCP_FILE = os.path.join(DATA_DIR, "mcp.json")
+ROUNDS_FILE = os.path.join(DATA_DIR, "rondas.json")  # O histórico das rondas (as últimas 500)
+JUMPS_FILE = os.path.join(DATA_DIR, "ronda_pulos.json")  # {ronda: {cômodo, ou "": quando foi pulada}}
+PENDING_VALID = 30 * 60       # uma mudança proposta espera o "sim" por até 30 minutos
 MAX_MCP = 1024 * 1024
-MAX_CORPO = 3 * 1024 * 1024   # a Meta manda até 3 MB
-MAX_HISTORICO = 16            # as últimas mensagens de cada pessoa que vão junto com a pergunta
-HORAS_CONVERSA = 12           # depois disso, a conversa recomeça
-MAX_REGISTRO = 60             # as últimas mensagens que a tela mostra
-PESSOA_RE = re.compile(r"^person\.[a-z0-9_]+$")
+MAX_BODY = 3 * 1024 * 1024   # a Meta manda até 3 MB
+MAX_HISTORY = 16            # as últimas mensagens de cada pessoa que vão junto com a pergunta
+CONVERSATION_HOURS = 12           # depois disso, a conversa recomeça
+MAX_LOG = 60             # as últimas mensagens que a tela mostra
+PERSON_RE = re.compile(r"^person\.[a-z0-9_]+$")
 
-TRAVA = threading.Lock()
-# uma pergunta de cada vez por pessoa (a conversa fica na ordem); RLock: o álbum fecha dentro do tratar quando ALBUM_SEG é 0
-travas_numero = defaultdict(threading.RLock)
-ESTADO = {"ultimo_webhook": None, "assinatura_errada": None, "verificado_em": None, "conta": None, "conta_em": None, "conta_erro": "", "ia": None}
+LOCK = threading.Lock()
+# uma pergunta de cada vez por pessoa (a conversa fica na ordem); RLock: o álbum fecha dentro do tratar quando ALBUM_SEC é 0
+number_locks = defaultdict(threading.RLock)
+STATE = {"ultimo_webhook": None, "assinatura_errada": None, "verificado_em": None, "conta": None, "conta_em": None, "conta_erro": "", "ia": None}
 
 
 def log(*a):
     print(datetime.now().strftime("%Y-%m-%d %H:%M:%S"), *a, flush=True)
 
 
-def agora_iso():
+def now_iso():
     return datetime.now().isoformat(timespec="seconds")
 
 
 IA_RE = re.compile(r"^(ai_task\.[a-z0-9_]+)?$")
-IA_ESCOLHA_RE = re.compile(r"^(ai_task\.[a-z0-9_]+|claude|gemini|chatgpt|openrouter)?$")  # A de ler fotos e a de pesquisar
-QUEM_RESPONDE = {"ha": "IA do Home Assistant", "claude": "Claude API", "gemini": "Gemini API", "chatgpt": "ChatGPT API", "openrouter": "OpenRouter API"}  # os nomes em Quem responde na Conversa
-GEMINI_CHAVE_RE = re.compile(r"^[A-Za-z0-9._-]{30,200}$")  # A do Google AI Studio (AIza…, 39 letras)
-CLAUDE_CHAVE_RE = re.compile(r"^sk-ant-[A-Za-z0-9_-]{20,250}$")  # e a do Claude Console (sk-ant-api03-…)
-CHATGPT_CHAVE_RE = re.compile(r"^sk-(?!ant-|or-)[A-Za-z0-9_-]{20,300}$")  # A da OpenAI (sk-proj-…)
+AI_CHOICE_RE = re.compile(r"^(ai_task\.[a-z0-9_]+|claude|gemini|chatgpt|openrouter)?$")  # A de ler fotos e a de pesquisar
+WHO_ANSWERS = {"ha": "IA do Home Assistant", "claude": "Claude API", "gemini": "Gemini API", "chatgpt": "ChatGPT API", "openrouter": "OpenRouter API"}  # os nomes em Quem responde na Conversa
+GEMINI_KEY_RE = re.compile(r"^[A-Za-z0-9._-]{30,200}$")  # A do Google AI Studio (AIza…, 39 letras)
+CLAUDE_KEY_RE = re.compile(r"^sk-ant-[A-Za-z0-9_-]{20,250}$")  # e a do Claude Console (sk-ant-api03-…)
+CHATGPT_KEY_RE = re.compile(r"^sk-(?!ant-|or-)[A-Za-z0-9_-]{20,300}$")  # A da OpenAI (sk-proj-…)
 OPENROUTER_CHAVE_RE = re.compile(r"^sk-or-[A-Za-z0-9_-]{20,250}$")  # sk-or-v1-… e 64 letras e números
-CHAVE_RE = {"gemini": GEMINI_CHAVE_RE, "claude": CLAUDE_CHAVE_RE, "chatgpt": CHATGPT_CHAVE_RE, "openrouter": OPENROUTER_CHAVE_RE}
-CHAVE_COMECA = {"gemini": "AIza", "claude": "sk-ant-", "chatgpt": "sk-", "openrouter": "sk-or-"}
+KEY_RE = {"gemini": GEMINI_KEY_RE, "claude": CLAUDE_KEY_RE, "chatgpt": CHATGPT_KEY_RE, "openrouter": OPENROUTER_CHAVE_RE}
+KEY_STARTS = {"gemini": "AIza", "claude": "sk-ant-", "chatgpt": "sk-", "openrouter": "sk-or-"}
 STT_RE = re.compile(r"^(stt\.[a-z0-9_]{1,80}|correria\.(?:gemini|chatgpt))?$")  # Ou o Gemini daqui; Ou o ChatGPT
 # A tela mostra as de sempre e o Outro; aqui vale qualquer número da faixa
-RECOLHER_MAX = 120  # em minutos: a Conversa da Tela cheia recolhe depois de tanto sem uso (a tela: 1, 3, 5 e 10)
-APAGAR_MAX = 3650  # em dias: as conversas paradas há mais que isso saem (a tela: 7, 30 e 90; 0: nunca)
+COLLECT_MAX = 120  # em minutos: a Conversa da Tela cheia recolhe depois de tanto sem uso (a tela: 1, 3, 5 e 10)
+DELETE_MAX = 3650  # em dias: as conversas paradas há mais que isso saem (a tela: 7, 30 e 90; 0: nunca)
 
 
 # Num erro que ninguém previu, a tela diz o que fazer; o texto do programa (em inglês) fica no Registro
-ERRO_TXT = "Não consegui fazer isso agora. Tente de novo."
+ERROR_TXT = "Não consegui fazer isso agora. Tente de novo."

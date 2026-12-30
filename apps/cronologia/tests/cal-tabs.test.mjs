@@ -6,7 +6,7 @@ import { readFileSync } from "./_source.mjs";
 
 const app = readFileSync(new URL("../frontend/src/core/cronologia-app.js", import.meta.url), "utf8");
 const css = ["styles", "cal-styles"].map((f) => readFileSync(new URL(`../frontend/src/styles/${f}.js`, import.meta.url), "utf8")).join("\n");
-const regra = (sel) => {
+const ruleDef = (sel) => {
   const i = css.indexOf(sel + " {");
   assert.ok(i >= 0, sel);
   return css.slice(i, css.indexOf("}", i));
@@ -18,15 +18,15 @@ describe("1.174.0: as vistas do Calendário em abas", () => {
     assert.match(app, /role="tab" aria-selected=/);
   });
   it("o desenho das abas das Configurações", () => {
-    const barra = regra(".cal-tools > .seg.compact.cal-modo");
-    const config = regra(".tabs-wrap > .seg.compact.more-tabs");
+    const bar = ruleDef(".cal-tools > .seg.compact.cal-modo");
+    const config = ruleDef(".tabs-wrap > .seg.compact.more-tabs");
     for (const p of ["border: 1px solid var(--rv-line)", "background: var(--rv-surface-2)", "border-radius: 14px", "min-height: 50px"]) {
-      assert.ok(barra.includes(p), p);
+      assert.ok(bar.includes(p), p);
       assert.ok(config.includes(p), p);
     }
-    const bt = regra(".cal-tools > .seg.compact.cal-modo > button");
+    const bt = ruleDef(".cal-tools > .seg.compact.cal-modo > button");
     assert.ok(bt.includes("border: 0") && bt.includes("background: none"), "a aba sem borda nem fundo");
-    const on = regra(".cal-tools > .seg.compact.cal-modo > button.on");
+    const on = ruleDef(".cal-tools > .seg.compact.cal-modo > button.on");
     assert.ok(on.includes("background: var(--rv-surface)") && !on.includes("--rv-accent"), "a escolhida um tom acima, sem a cor do app");
   });
 });

@@ -15,7 +15,7 @@ import context
 import settings
 from data import store, tables
 from integrations import house_speakers, radio_browser
-from integrations.house_assist import dobrar as fold
+from integrations.house_assist import fold as fold
 from services import config, home_alerts
 from shared import internet
 
@@ -50,7 +50,7 @@ class Radio:
 
     # ---- as favoritas da casa
     def favorites(self):
-        return [s for s in store.ler_json(self.path).get("favoritas") or [] if isinstance(s, dict) and radio_browser.UUID_RE.fullmatch(str(s.get("id") or ""))][:MAX_FAVORITES]
+        return [s for s in store.read_json(self.path).get("favoritas") or [] if isinstance(s, dict) and radio_browser.UUID_RE.fullmatch(str(s.get("id") or ""))][:MAX_FAVORITES]
 
     def favorite(self, station_id, on):
         """Põe a estação nas favoritas da casa ou tira."""
@@ -60,7 +60,7 @@ class Radio:
                 if len(saved) >= MAX_FAVORITES:
                     raise RadioError(f"As favoritas são até {MAX_FAVORITES}. Tire uma antes.")
                 saved.append(self.find(station_id))
-            store.gravar_arquivo(self.path, {"favoritas": sorted(saved, key=lambda s: fold(s["name"]))})
+            store.write_file(self.path, {"favoritas": sorted(saved, key=lambda s: fold(s["name"]))})
 
     # ---- achar
     def remember(self, stations):
@@ -103,9 +103,9 @@ class Radio:
     def check(self, station):
         """A estação responde agora? Abre o endereço, vê o começo da resposta e fecha. Devolve se um navegador consegue tocar."""
         try:
-            with internet.abrir(urllib.request.Request(station["url"], headers={"User-Agent": self.browser.agent}), timeout=10) as answer:
+            with internet.open_(urllib.request.Request(station["url"], headers={"User-Agent": self.browser.agent}), timeout=10) as answer:
                 kind = str(answer.headers.get("Content-Type") or "").strip().lower()
-        except internet.EnderecoBloqueado:
+        except internet.BlockedAddress:
             raise RadioError(NOT_ALLOWED if _has_address(station["url"]) else OFF_AIR) from None
         except http.client.BadStatusLine as e:  # um servidor antigo responde «ICY 200 OK»: a caixa entende, o navegador não
             if not str(e.line).startswith("ICY 200"):
@@ -123,7 +123,7 @@ class Radio:
         """[{id, name, off, volume, station}]: as caixas que tocam um endereço e a estação que está em cada uma."""
         try:
             states = self.states()
-            boxes = [b for b in house_speakers.listar(states, self.registry(), True) if b["tipo"] == "voz"]
+            boxes = [b for b in house_speakers.list_items(states, self.registry(), True) if b["tipo"] == "voz"]
         except Exception as e:  # noqa: BLE001 (o Home Assistant fora do ar, de qualquer jeito)
             self.log("Rádio: não vi as caixas:", type(e).__name__)
             raise RadioError(NO_HOUSE) from None
@@ -219,32 +219,32 @@ EXAMPLE = [{"entity_id": "media_player.caixa_da_sala", "state": "idle", "attribu
 
 
 def _states():
-    return home_alerts.CAIXAS.estados() if settings.TOKEN else EXAMPLE if settings.DEV else []
+    return home_alerts.SPEAKERS.states() if settings.TOKEN else EXAMPLE if settings.DEV else []
 
 
 def _registry():
-    return home_alerts.CAIXAS.registro() if settings.TOKEN else []
+    return home_alerts.SPEAKERS.registry() if settings.TOKEN else []
 
 
 def _call(service, data):
     if settings.TOKEN:
-        home_alerts.CAIXAS.chamar(service, data)
+        home_alerts.SPEAKERS.call_fn(service, data)
 
 
 def for_house(path):
-    return Radio(radio_browser.RadioBrowser(lambda: tables.address("radio_browser"), f"CorrerIA/{settings.VERSAO}", settings.log), path, _states, _registry, _call, settings.log)
+    return Radio(radio_browser.RadioBrowser(lambda: tables.address("radio_browser"), f"CorrerIA/{settings.VERSION}", settings.log), path, _states, _registry, _call, settings.log)
 
 
 # ---- as rotas /api/radio…, só com a rádio ligada
 def _radio():
-    if not config.ler_config()["radio_on"]:
+    if not config.load_config()["radio_on"]:
         raise RadioError(OFF)
     return context.RADIO
 
 
 def page_csp(csp):
     """A CSP da página, com o som de fora só quando a rádio está ligada: o endereço de cada estação é de quem a mantém."""
-    return csp.replace("media-src 'self' blob:", "media-src 'self' blob: https: http:", 1) if config.ler_config()["radio_on"] else csp
+    return csp.replace("media-src 'self' blob:", "media-src 'self' blob: https: http:", 1) if config.load_config()["radio_on"] else csp
 
 
 def answer_get(path, query):

@@ -5,14 +5,14 @@ import "../_lit.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { text, render, fakeApi, hostOf } from "../_lit.mjs";
-import { CarroMixin } from "../../frontend/src/screens/family/car-ui.js";
-import { ComoMixin } from "../../frontend/src/screens/routines/how-to-ui.js";
+import { CarMixin } from "../../frontend/src/screens/family/car-ui.js";
+import { HowMixin } from "../../frontend/src/screens/routines/how-to-ui.js";
 import { ModelsMixin } from "../../frontend/src/screens/routines/models.js";
 import { RewardsMixin } from "../../frontend/src/screens/score/rewards.js";
 
 const m = (uid, summary, state, days) => ({ cal: "calendar.casa", uid, summary, state, days, due: "2027-05-11", every: { n: 6, unit: "meses" }, points: 0, progress: 0.1 });
 
-class App extends hostOf(ModelsMixin, RewardsMixin, CarroMixin, ComoMixin) {
+class App extends hostOf(ModelsMixin, RewardsMixin, CarMixin, HowMixin) {
   constructor(maint, routines = []) {
     super(fakeApi());
     this._home = { meds: [], routines, bills: [], maint, checks: {}, people: [], caregivers: [], score: null };

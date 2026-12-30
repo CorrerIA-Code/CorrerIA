@@ -10,17 +10,17 @@ from datetime import datetime, timedelta, timezone
 
 from playwright.async_api import async_playwright
 
-from base_e2e import CEP, SHOTS, App, HAFalso, abrir_fontes, abrir_mais, check, espera, pagina, resumo, salvo
+from base_e2e import CEP, SHOTS, App, FakeHA, open_sources, open_more, check, waits, page, summary, was_saved
 
-HOJE = (datetime.now(timezone.utc) - timedelta(hours=3)).date()
+TODAY = (datetime.now(timezone.utc) - timedelta(hours=3)).date()
 # Os Últimos pedidos: o de antes (a nota), o de depois (nenhum), o resumo (como o .uso-ult do CorrerIA), a seta e o relógio, e o título
-ULT = """(() => { const d = document.querySelector('section[aria-labelledby="h-uso"] details.uso-ult:not(.uso-onde)'), s = d.querySelector('summary'), c = getComputedStyle(s), i = s.querySelectorAll('svg');
+LAST_ITEM = """(() => { const d = document.querySelector('section[aria-labelledby="h-uso"] details.uso-ult:not(.uso-onde)'), s = d.querySelector('summary'), c = getComputedStyle(s), i = s.querySelectorAll('svg');
   return [d.parentElement.previousElementSibling.lastElementChild.id, d.nextElementSibling, c.display, c.listStyleType, c.fontWeight, i.length, i[0].innerHTML.includes('m9 18 6-6-6-6') && i[1].innerHTML.includes('M12 7v5l3 2'),
           s.textContent.trim()]; })()"""
 # As partes do Uso da IA na ordem do CorrerIA e as distâncias entre elas (16 acima do título, 10 antes da dobra das notas, 4 entre duas notas, os
 # Últimos pedidos logo embaixo da dobra); o custo em quadros e a lista do mês em linhas. Sem o Em 7 dias; as notas na dobra Onde ver o consumo e o
 # saldo
-PARTES = """(() => { const c = document.getElementById('usoCorpo'), r = (e) => e.getBoundingClientRect(), $ = (s) => c.querySelector(s);
+PARTS = """(() => { const c = document.getElementById('usoCorpo'), r = (e) => e.getBoundingClientRect(), $ = (s) => c.querySelector(s);
   const ordem = [...c.querySelectorAll(':scope > .uso-hist > *, :scope > .uso-cons > *')].filter((e) => !e.hidden && e.getClientRects().length).map((e) => e.id || e.className);
   const notas = [...c.querySelectorAll('#usoProv .uso-nota')], sec = $('#usoCusto .uso-sec'), ult = $('details.uso-ult:not(.uso-onde)');
   const gap = (a, b) => Math.round(r(b).top - r(a).bottom);
@@ -35,57 +35,57 @@ PARTES = """(() => { const c = document.getElementById('usoCorpo'), r = (e) => e
 
 
 def shopee(p):
-    cred = dict(x.split("=", 1) for x in p.cabecalhos["Authorization"].replace("SHA256 ", "").split(", "))
-    certo = hashlib.sha256((cred["Credential"] + cred["Timestamp"] + p.corpo + "segredo-shopee").encode()).hexdigest()
-    if cred["Signature"] != certo:
+    cred = dict(x.split("=", 1) for x in p.header_map["Authorization"].replace("SHA256 ", "").split(", "))
+    correct = hashlib.sha256((cred["Credential"] + cred["Timestamp"] + p.body + "segredo-shopee").encode()).hexdigest()
+    if cred["Signature"] != correct:
         return {"errors": [{"message": "invalid signature", "extensions": {"code": 10020}}]}
     return {"data": {"productOfferV2": {"nodes": [{"productName": "Café Pilão Tradicional 500g", "priceMin": "17.90"}]}}}
 
 
-def prepara(lojas):
-    lojas.rotas["/shopee"] = shopee
-    lojas.rotas["/google/nearby"] = lambda p: ({"places": [{"id": "1", "displayName": {"text": "Farmácia Bem Estar"}, "types": ["pharmacy"],
+def prepares(stores):
+    stores.route_list["/shopee"] = shopee
+    stores.route_list["/google/nearby"] = lambda p: ({"places": [{"id": "1", "displayName": {"text": "Farmácia Bem Estar"}, "types": ["pharmacy"],
                                                             "location": {"latitude": -23.5045, "longitude": -46.65}}]}
-                                               if p.cabecalhos.get("X-Goog-Api-Key") == "chave-google" else (403, {"error": {"message": "API key not valid"}}))
-    lojas.rotas["/brave"] = lambda p: {"web": {"results": [{"url": "https://www.mercadosol.exemplo", "title": "Mercado Sol"}]}}
-    lojas.rotas["/serpapi/account"] = lambda p: ({"searches_per_month": 250, "this_month_usage": 10, "total_searches_left": 240, "plan_renewal_date": "2027-01-16"}
+                                               if p.header_map.get("X-Goog-Api-Key") == "chave-google" else (403, {"error": {"message": "API key not valid"}}))
+    stores.route_list["/brave"] = lambda p: {"web": {"results": [{"url": "https://www.mercadosol.exemplo", "title": "Mercado Sol"}]}}
+    stores.route_list["/serpapi/account"] = lambda p: ({"searches_per_month": 250, "this_month_usage": 10, "total_searches_left": 240, "plan_renewal_date": "2027-01-16"}
                                                  if (p.query.get("api_key") or [""])[0] == "chave-serpapi" else (401, {"error": "Invalid API key"}))
-    lojas.rotas["/graph/me/accounts"] = lambda p: {"data": [{"instagram_business_account": {"id": "99", "username": "casa"}}]}
-    lojas.rotas["/graph/99"] = lambda p: {"business_discovery": {"username": "instagram"}}
-    lojas.rotas["/graph/debug_token"] = lambda p: {"data": {"expires_at": 0}}
+    stores.route_list["/graph/me/accounts"] = lambda p: {"data": [{"instagram_business_account": {"id": "99", "username": "casa"}}]}
+    stores.route_list["/graph/99"] = lambda p: {"business_discovery": {"username": "instagram"}}
+    stores.route_list["/graph/debug_token"] = lambda p: {"data": {"expires_at": 0}}
 
 
-def antes(S):
-    ontem = (HOJE - timedelta(days=1)).isoformat()
+def before(S):
+    yesterday = (TODAY - timedelta(days=1)).isoformat()
     # O custo dos pedidos pelo CorrerIA (o de hoje, abaixo de 1 centavo) e por tipo, para os quadros e a lista do mês
-    S.gravar_json(S.USO_FILE, {"dias": {ontem: {"chamadas": 2, "erros": 0, "cota": 1, "tokens": 3000, "imagens": 0, "segundos": 40, "tipos": {"busca": 2},
+    S.write_json(S.USAGE_FILE, {"dias": {yesterday: {"chamadas": 2, "erros": 0, "cota": 1, "tokens": 3000, "imagens": 0, "segundos": 40, "tipos": {"busca": 2},
                                                 "ias": {"ai_task.claude": 2}, "custo_usd": 0.0523, "custo_tipos": {"busca": {"usd": 0.0523, "tokens": 3000}}},
-                                        HOJE.isoformat(): {"chamadas": 0, "custo_usd": 0.004, "custo_tipos": {"conversa": {"usd": 0.004, "tokens": 800}}}},
-                               "ultimas": [{"quando": f"{ontem}T15:00:00+00:00", "tipo": "busca", "ia": "ai_task.claude", "resultado": "cota", "segundos": 2.0,
+                                        TODAY.isoformat(): {"chamadas": 0, "custo_usd": 0.004, "custo_tipos": {"conversa": {"usd": 0.004, "tokens": 800}}}},
+                               "ultimas": [{"quando": f"{yesterday}T15:00:00+00:00", "tipo": "busca", "ia": "ai_task.claude", "resultado": "cota", "segundos": 2.0,
                                             "tokens": 1500, "imagens": 0}]})
 
 
 async def st(pg, el, txt, ms=25000):
     try:
-        await espera(pg, f"() => document.getElementById('{el}').textContent.indexOf({json.dumps(txt)}) >= 0", ms)
+        await waits(pg, f"() => document.getElementById('{el}').textContent.indexOf({json.dumps(txt)}) >= 0", ms)
     except Exception as e:  # noqa: BLE001  (no GitHub, mais lento: diz o que esperava e o que ficou)
         raise AssertionError(f"#{el} não mostrou {txt!r} em {ms // 1000} s (está: {await pg.text_content('#' + el)!r})") from e
     return await pg.text_content("#" + el)
 
 
 async def main():
-    ha = HAFalso()
-    ha.tarefa_ia("ai_task.claude", "Claude")
-    ha.tarefa_ia("ai_task.openai", "OpenAI", anexos=False)
-    ha.agente("conversation.gemini", "Gemini")
-    ha.responde_ia("Testar a IA", {"busca": True, "exemplo": "Mercado Sol, café por R$ 19,90", "fonte": "https://www.mercadosol.exemplo/cafe"})
-    with App({"cep": CEP, "categorias": ["mercados"], "lista": []}, buscar=False, preparar=prepara, antes=antes, ha=ha, servicos=True) as app:
+    ha = FakeHA()
+    ha.task_ai("ai_task.claude", "Claude")
+    ha.task_ai("ai_task.openai", "OpenAI", attachments=False)
+    ha.agent("conversation.gemini", "Gemini")
+    ha.ai_answers("Testar a IA", {"busca": True, "exemplo": "Mercado Sol, café por R$ 19,90", "fonte": "https://www.mercadosol.exemplo/cafe"})
+    with App({"cep": CEP, "categorias": ["mercados"], "lista": []}, fetch=False, prepare=prepares, before=before, ha=ha, service_list=True) as app:
         async with async_playwright() as p:
-            b, pg = await pagina(p)
+            b, pg = await page(p)
             await pg.goto(app.url)
             await pg.wait_for_timeout(1200)
-            await abrir_mais(pg, "integracoes")
-            await abrir_fontes(pg)
+            await open_more(pg, "integracoes")
+            await open_sources(pg)
             await st(pg, "shSt", "Desligada")
             check(await pg.text_content("#gSt") == "Desligada: as lojas vêm só do OpenStreetMap." and await pg.text_content("#bSt") == "Desligado.", "começa tudo desligado")
             # ----- Shopee -----
@@ -99,7 +99,7 @@ async def main():
             t = await st(pg, "shSt", "Pronta")
             check(t == "Pronta. Exemplo: Café Pilão Tradicional 500g por R$ 17,90.", f"Shopee pronta ({t})")
             check(await pg.input_value("#shSenha") == "••••••••••••••••" and await pg.locator("#shSenhaOk").is_visible(), "a senha aparece só como ••••")
-            check((app.S.ler_json(app.pasta + "/segredos.json") or {}).get("shopee") == {"app_id": "18300000001", "secret": "segredo-shopee"}, "a senha fica no Home Assistant")
+            check((app.S.read_json(app.folder + "/segredos.json") or {}).get("shopee") == {"app_id": "18300000001", "secret": "segredo-shopee"}, "a senha fica no Home Assistant")
             # ----- Google -----
             await pg.click("#gSalvar")
             check(await pg.text_content("#gSt") == "Cole a chave do Google.", "sem chave: pede a chave")
@@ -128,14 +128,14 @@ async def main():
             # a recusada continua com erro ao mexer numa opção e ao reabrir o app (dizia «Ligado» de novo)
             sp = """() => [document.getElementById('spSt').textContent, document.querySelector('[data-fonte="serp"] .agrupar-val').textContent]"""
             await pg.click("#spShopping")
-            await espera(pg, "() => !document.getElementById('spShopping').checked && /recusou a chave/.test(document.getElementById('spSt').textContent)")
+            await waits(pg, "() => !document.getElementById('spShopping').checked && /recusou a chave/.test(document.getElementById('spSt').textContent)")
             await pg.click("#spShopping")
-            await salvo(app, lambda c: (app.S.ler_json(app.pasta + "/segredos.json") or {}).get("serpapi", {}).get("shopping") is True)
+            await was_saved(app, lambda c: (app.S.read_json(app.folder + "/segredos.json") or {}).get("serpapi", {}).get("shopping") is True)
             check(await pg.evaluate(sp) == ["O SerpApi recusou a chave. Confira em serpapi.com.", "· Com erro"], f"mexer na opção não apaga o erro ({await pg.evaluate(sp)})")
             await pg.reload()
             await pg.wait_for_timeout(600)
-            await abrir_mais(pg, "integracoes")
-            await abrir_fontes(pg)
+            await open_more(pg, "integracoes")
+            await open_sources(pg)
             await st(pg, "spSt", "recusou")
             check(await pg.evaluate(sp) == ["O SerpApi recusou a chave. Confira em serpapi.com.", "· Com erro"], f"reabrir o app também não ({await pg.evaluate(sp)})")
             await pg.fill("#spKey", "chave-serpapi")
@@ -156,8 +156,8 @@ async def main():
             # recarregar: tudo ligado, nenhuma chave volta para a página
             await pg.reload()
             await pg.wait_for_timeout(1000)
-            await abrir_mais(pg, "integracoes")
-            await abrir_fontes(pg)
+            await open_more(pg, "integracoes")
+            await open_sources(pg)
             await st(pg, "iSt", "Ligado")
             check(await pg.text_content("#shSt") == "Ligada. Os preços da Shopee vêm direto da Shopee.", "Shopee ligada")
             check(await pg.text_content("#gSt") == "Ligada: as lojas vêm do OpenStreetMap e do Google Maps.", "Google ligado")
@@ -168,32 +168,32 @@ async def main():
             check(all(x not in html for x in ("segredo-shopee", "chave-google", "chave-brave", "chave-serpapi", "EAAG-chave")), "nenhuma chave está na página")
             await pg.click("#spApagar")
             await st(pg, "spSt", "Desligado")
-            check("serpapi" not in (app.S.ler_json(app.pasta + "/segredos.json") or {}), "Apagar tira a chave do SerpApi")
+            check("serpapi" not in (app.S.read_json(app.folder + "/segredos.json") or {}), "Apagar tira a chave do SerpApi")
             await pg.click("#gApagar")
             await st(pg, "gSt", "Desligada")
-            check("google" not in (app.S.ler_json(app.pasta + "/segredos.json") or {}), "Apagar tira a chave do Google")
+            check("google" not in (app.S.read_json(app.folder + "/segredos.json") or {}), "Apagar tira a chave do Google")
             await pg.click("#shApagar")
             await st(pg, "shSt", "Desligada")
             # ----- IA (a IA de cada uso, como nos outros apps) -----
-            titulos = [t.strip() for t in await pg.locator('section[aria-labelledby="h-ia"] .set-t').all_inner_texts()]
-            check(titulos[:4] == ["Usar IA", "Para conversar", "Para ler fotos e PDFs", "Para pesquisar na internet"], f"as IAs na ordem da família ({titulos})")
+            title_list = [t.strip() for t in await pg.locator('section[aria-labelledby="h-ia"] .set-t').all_inner_texts()]
+            check(title_list[:4] == ["Usar IA", "Para conversar", "Para ler fotos e PDFs", "Para pesquisar na internet"], f"as IAs na ordem da família ({title_list})")
             check((await pg.locator("#h-ia").inner_text()).strip() == "IA", "o cartão se chama só IA")
             conv = [t.strip() for t in await pg.locator("#iaConversa option").all_inner_texts()]
             check(conv == ["Padrão do Home Assistant", "Claude", "OpenAI"], f"IAs para conversar: só tarefas de IA ({conv})")
             opts = [t.strip() for t in await pg.locator("#iaBusca option").all_inner_texts()]
             check(opts == ["Igual à de conversar", "Tarefa de IA: Claude", "Tarefa de IA: OpenAI", "Assistente: Gemini"], f"IAs para pesquisar ({opts})")
-            fotos = [t.strip() for t in await pg.locator("#iaFotos option").all_inner_texts()]
-            check(fotos == ["Igual à de conversar", "Claude", "(não lê imagens) OpenAI"], f"IAs para fotos ({fotos})")
+            photos = [t.strip() for t in await pg.locator("#iaFotos option").all_inner_texts()]
+            check(photos == ["Igual à de conversar", "Claude", "(não lê imagens) OpenAI"], f"IAs para fotos ({photos})")
             await pg.select_option("#iaConversa", "ai_task.openai")
             for _ in range(80):  # até 8 s: com a máquina carregada, a gravação demora
-                if (app.config_salva().get("ia") or {}).get("conversa") == "ai_task.openai":
+                if (app.saved_config().get("ia") or {}).get("conversa") == "ai_task.openai":
                     break
                 await pg.wait_for_timeout(100)
-            check(app.config_salva()["ia"]["conversa"] == "ai_task.openai", "a de conversar fica gravada")
+            check(app.saved_config()["ia"]["conversa"] == "ai_task.openai", "a de conversar fica gravada")
             await pg.select_option("#iaBusca", "ai_task.claude")
             t = await st(pg, "iaBuscaSt", "Pronta")
             check(t == "Pronta para buscar ofertas. Exemplo: Mercado Sol, café por R$ 19,90", f"testa sozinho ao escolher ({t})")
-            check(app.config_salva()["ia"]["busca"] == "ai_task.claude" and ha.chamadas_ia[-1]["entity_id"] == "ai_task.claude", "escolhida e usada")
+            check(app.saved_config()["ia"]["busca"] == "ai_task.claude" and ha.ai_calls[-1]["entity_id"] == "ai_task.claude", "escolhida e usada")
             await pg.select_option("#iaFotos", "ai_task.openai")
             t = await st(pg, "iaFotosSt", "não lê")
             check(t == "Essa IA não lê imagens." and "erro" in await pg.get_attribute("#iaFotosSt", "class"), "IA de fotos que não lê imagens")
@@ -201,9 +201,9 @@ async def main():
             # ----- Uso da IA -----
             await pg.click("#aba-dados")
             await pg.click("#aba-integracoes")
-            await espera(pg, "() => document.querySelectorAll('#usoChart .uso-bar').length === 7")
+            await waits(pg, "() => document.querySelectorAll('#usoChart .uso-bar').length === 7")
             try:  # o gráfico já estava desenhado com o uso de antes: espera chegar a contagem nova (o Testar de agora há pouco)
-                await espera(pg, "() => /^\\s*hoje\\s*1\\b/i.test(document.querySelector('#usoTiles .uso-tile').innerText)", 8000)
+                await waits(pg, "() => /^\\s*hoje\\s*1\\b/i.test(document.querySelector('#usoTiles .uso-tile').innerText)", 8000)
             except Exception:  # noqa: BLE001  (o check abaixo mostra o que ficou)
                 pass
             tiles = [t.replace("\n", " ") for t in await pg.locator("#usoTiles .uso-tile").all_inner_texts()]
@@ -211,28 +211,28 @@ async def main():
             check(await pg.locator("#usoCap").is_hidden(), "1.144.0: hoje, a linha do dia não aparece: o número já está no quadrinho")
             await pg.locator("#usoChart .uso-bar").nth(5).click()
             cap = await pg.text_content("#usoCap")
-            check(await pg.locator("#usoCap").is_visible() and cap.endswith(f"{(HOJE - timedelta(days=1)):%d/%m}: 2 pedidos, 1 recusado pelo limite."), f"tocar na barra de ontem ({cap})")
-            await espera(pg, "() => !document.querySelector('#usoChart').getAnimations({ subtree: true }).length")  # a barra é a mesma: a cor muda aos poucos
+            check(await pg.locator("#usoCap").is_visible() and cap.endswith(f"{(TODAY - timedelta(days=1)):%d/%m}: 2 pedidos, 1 recusado pelo limite."), f"tocar na barra de ontem ({cap})")
+            await waits(pg, "() => !document.querySelector('#usoChart').getAnimations({ subtree: true }).length")  # a barra é a mesma: a cor muda aos poucos
             # Os quadros com a borda, no tom do cartão; as barras cinza e a do dia
             # escolhido na cor do app, sem transparência
             vis = await pg.evaluate("""() => { const t = getComputedStyle(document.querySelector('#usoTiles .uso-tile')), c = getComputedStyle(document.querySelector('#usoTiles').closest('section'));
                 const b = [...document.querySelectorAll('#usoChart .uso-bar i')].map(i => [getComputedStyle(i).backgroundColor, getComputedStyle(i).opacity]);
                 const ac = document.createElement('i'); ac.style.color = 'var(--accent)'; document.body.append(ac); const cor = getComputedStyle(ac).color; ac.remove();
                 return [t.borderTopWidth, t.backgroundColor === c.backgroundColor, b, cor]; }""")
-            outras = {x[0] for i, x in enumerate(vis[2]) if i != 5}
-            check(vis[:2] == ["1px", True] and vis[2][5] == [vis[3], "1"] and len(outras) == 1 and vis[3] not in outras,
+            other_ones = {x[0] for i, x in enumerate(vis[2]) if i != 5}
+            check(vis[:2] == ["1px", True] and vis[2][5] == [vis[3], "1"] and len(other_ones) == 1 and vis[3] not in other_ones,
                   f"os quadros com a borda; as barras cinza e a escolhida na cor do app ({vis})")
-            ult = await pg.text_content("#usoUlt")
+            last = await pg.text_content("#usoUlt")
             # O teste é «Testar a IA»
-            check("Testar a IA" in ult and "recusado pelo limite" in ult and "Claude" in ult, "últimos pedidos, com o resultado e o nome da IA")
+            check("Testar a IA" in last and "recusado pelo limite" in last and "Claude" in last, "últimos pedidos, com o resultado e o nome da IA")
             # O último do cartão, depois da nota, com a seta e o relógio do CorrerIA
-            ult_det = await pg.evaluate(ULT)
-            check(ult_det[:7] == ["usoProv", None, "inline-flex", "none", "600", 2, True] and ult_det[7].startswith("Últimos pedidos ("), f"Últimos pedidos: o último do cartão, no padrão do CorrerIA ({ult_det})")
+            last_det = await pg.evaluate(LAST_ITEM)
+            check(last_det[:7] == ["usoProv", None, "inline-flex", "none", "600", 2, True] and last_det[7].startswith("Últimos pedidos ("), f"Últimos pedidos: o último do cartão, no padrão do CorrerIA ({last_det})")
             check(await pg.evaluate("document.getElementById('usoChart').getAttribute('aria-label')") == "Pedidos à IA nos últimos 7 dias", "o gráfico: pedidos")
             check((await pg.text_content('section[aria-labelledby="h-uso"] .set-head .sec-meta')).strip() == "Quantas vezes o EconomIA usou a IA, dia a dia.", "o texto de cima do Uso da IA")
             # A dobra Onde ver o consumo e o saldo, fechada de início; aberta, as notas com os links
-            onde = await pg.evaluate("(() => { const d = document.getElementById('usoProv'), s = d.querySelector('summary'); return [d.tagName, d.open, s.textContent.trim(), s.querySelectorAll('svg').length, !d.querySelector('.uso-nota').checkVisibility()]; })()")
-            check(onde == ["DETAILS", False, "Onde ver o consumo e o saldo", 2, True], f"a dobra das notas, fechada de início, com a seta e o ícone ({onde})")
+            where = await pg.evaluate("(() => { const d = document.getElementById('usoProv'), s = d.querySelector('summary'); return [d.tagName, d.open, s.textContent.trim(), s.querySelectorAll('svg').length, !d.querySelector('.uso-nota').checkVisibility()]; })()")
+            check(where == ["DETAILS", False, "Onde ver o consumo e o saldo", 2, True], f"a dobra das notas, fechada de início, com a seta e o ícone ({where})")
             await pg.click("#usoProv summary")
             await pg.wait_for_timeout(200)
             check(await pg.evaluate("document.getElementById('usoProv').open") and await pg.locator("#usoProv a[href='https://platform.claude.com/usage']").is_visible(),
@@ -240,17 +240,17 @@ async def main():
             prov = await pg.text_content("#usoProv")
             check("OpenAI: veja o consumo e o custo em platform.openai.com/usage." in prov and "Claude: veja o consumo e o custo no Claude Console. O saldo fica em Billing." in prov,
                   f"1.45.0: o painel do provedor de cada IA em uso (fotos: OpenAI; as chamadas: Claude) ({prov[:160]})")
-            u = await pg.evaluate(PARTES)
+            u = await pg.evaluate(PARTS)
             check(u["ordem"] == ["usoTiles", "usoChart", "uso-dias", "usoCap", "usoCusto", "usoProv", "uso-ult"] and not u["em7"],
                   f"a ordem do CorrerIA: números, barras, dias, linha do dia, custo, notas, Últimos pedidos; sem o Em 7 dias ({u['ordem']})")
             c = u["custo"]
-            mes = [x[:3] for x in c[6]]
+            month = [x[:3] for x in c[6]]
             check(c[0] == "Custo pelo CorrerIA" and c[1] == 16 and c[2] and c[4] == "20px" and c[5] == "nowrap",
                   f"o custo: o título com o ícone, 16 acima; os valores de 20 px numa linha ({c[:3]} {c[4:6]})")
             check(c[3][0] == ["Hoje", "US$\u00a00", "menos de 1 centavo"] and c[3][1] == ["7 dias", "US$\u00a00,06"] and c[3][2][0] == "Este mês",
                   f"os quadros: abaixo de 1 centavo, «US$ 0» e «menos de 1 centavo» ({c[3]})")
             # Cada linha do custo começa pelo nome do app
-            check(["EconomIA: Conversa por chat", "menos de US$\u00a00,01", "800 tokens"] in mes and (mes[0] == ["EconomIA: Pesquisar preços da lista na internet", "US$\u00a00,05", "3 mil tokens"] or HOJE.day == 1)
+            check(["EconomIA: Conversa por chat", "menos de US$\u00a00,01", "800 tokens"] in month and (month[0] == ["EconomIA: Pesquisar preços da lista na internet", "US$\u00a00,05", "3 mil tokens"] or TODAY.day == 1)
                   and all(x[3:] == ["grid", "1px", "14px", "nowrap", True, True, True] for x in c[6]),
                   f"a lista do mês: o nome à esquerda, o valor à direita, os tokens embaixo, uma linha por tipo ({c[6]})")
             n = u["notas"]
@@ -283,9 +283,9 @@ async def main():
             check(pc == [0, 18, 0, True], f"no computador, o Uso da IA na largura toda, o histórico e os Últimos pedidos lado a lado ({pc})")
             await pg.set_viewport_size({"width": 390, "height": 844})
             await pg.locator('#v-mais section[aria-labelledby="h-uso"]').screenshot(path=SHOTS + "/ecic-uso.png")
-            check(not pg.erros, f"sem erros na página {pg.erros}")
+            check(not pg.errors, f"sem erros na página {pg.errors}")
             await b.close()
 
 
 asyncio.run(main())
-resumo()
+summary()

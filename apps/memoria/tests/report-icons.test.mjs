@@ -2,17 +2,17 @@
 // com o fundo da cor clarinha.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { anotacoes, reportPdf, mixWhite } from "../rootfs/app/reports/report.js";
+import { annotations, reportPdf, mixWhite } from "../rootfs/app/reports/report.js";
 import { rgb } from "../rootfs/app/shared/pdf.js";
-import { casa } from "./fixtures/home.mjs";
+import { home } from "./fixtures/home.mjs";
 
-const ICONES = /cm ([\d. ]+) RG \1 rg 2\.20 w 1 J 1 j/g;
-const rep = () => anotacoes(casa(), { now: new Date(2026, 10, 8, 10, 30).getTime() });
-const cores = (pdf) => [...pdf.toString("latin1").matchAll(ICONES)].map((m) => m[1]);
+const ICON_SET = /cm ([\d. ]+) RG \1 rg 2\.20 w 1 J 1 j/g;
+const rep = () => annotations(home(), { now: new Date(2026, 10, 8, 10, 30).getTime() });
+const colors = (pdf) => [...pdf.toString("latin1").matchAll(ICON_SET)].map((m) => m[1]);
 
 test("1.101.0: os ícones dos gráficos e de cada bloco (1.104.0: e de cada número do alto, o ruim em vermelho)", () => {
   const r = rep();
-  const c = cores(reportPdf(r, { cor: "#B99BFF" }));
+  const c = colors(reportPdf(r, { cor: "#B99BFF" }));
   const nums = r.numeros.length;
   const charts = r.cartoes.length;
   assert.deepEqual([nums, charts], [3, 5], "1.108.2: sem o Abrem sozinhos, sem escrita");
@@ -22,7 +22,7 @@ test("1.101.0: os ícones dos gráficos e de cada bloco (1.104.0: e de cada núm
   assert.deepEqual(c.slice(nums, nums + charts), Array(charts).fill(rgb("#B99BFF")), "os gráficos na cor do app");
   assert.ok(new Set(c.slice(nums + charts)).size > 1, "cada bloco na cor dele");
   assert.ok(reportPdf(r, { cor: "#B99BFF" }).toString("latin1").includes(`${rgb(mixWhite("#B99BFF", 0.16))} rg`), "o fundo clarinho");
-  assert.equal(cores(reportPdf(r, { cor: "nada" })).length, c.length, "uma cor que não vale: a de sempre");
+  assert.equal(colors(reportPdf(r, { cor: "nada" })).length, c.length, "uma cor que não vale: a de sempre");
 });
 
 test("1.101.0: a cor clarinha", () => {

@@ -11,10 +11,10 @@ def now_iso() -> str:
     return datetime.now().astimezone().isoformat(timespec="seconds")
 
 
-def com_menos_de_um_dia(quando) -> bool:
+def with_less_than_a_day(when) -> bool:
     """A data (como o now_iso grava) é de menos de 24 horas atrás. Sem ela, ou sem o fuso, não."""
     try:
-        return datetime.fromisoformat(now_iso()) - datetime.fromisoformat(quando) < timedelta(days=1)
+        return datetime.fromisoformat(now_iso()) - datetime.fromisoformat(when) < timedelta(days=1)
     except (TypeError, ValueError):
         return False
 
@@ -29,15 +29,15 @@ def stamp() -> str:
     return datetime.now().strftime("%Y-%m-%d-%H%M")
 
 
-def dur_text(dias) -> str:
+def dur_text(days) -> str:
     """7 → "1 semana"; fora dos atalhos, "45 dias" ou, numa conta redonda (a duração escolhida à mão), "2 anos", "4 meses", "3 semanas". A mesma
-    regra do durText da tela."""
-    n = clean.clean_dur(dias)
-    if not n or dict(settings.DURACOES).get(n):
-        return dict(settings.DURACOES).get(n) or ""
-    for tam, um, varios in ((365, "ano", "anos"), (30, "mês", "meses"), (7, "semana", "semanas")):
-        if n % tam == 0:
-            return f"{n // tam} {um if n // tam == 1 else varios}"
+    regra do dur_text da tela."""
+    n = clean.clean_dur(days)
+    if not n or dict(settings.DURATIONS).get(n):
+        return dict(settings.DURATIONS).get(n) or ""
+    for size, one, several in ((365, "ano", "anos"), (30, "mês", "meses"), (7, "semana", "semanas")):
+        if n % size == 0:
+            return f"{n // size} {one if n // size == 1 else several}"
     return f"{n} dias" if n > 1 else "1 dia"
 
 
@@ -54,45 +54,45 @@ def dur_until(it) -> str:
         return ""
 
 
-def validade_de(it) -> str:
+def validity_of(it) -> str:
     """a validade de um consumível (AAAA-MM-DD); sem ela, ou com uma estragada num arquivo importado, vazio."""
-    return clean.anexo_dia((it or {}).get("validade"))
+    return clean.attachment_day((it or {}).get("validade"))
 
 
-def fim_de(it) -> str:
+def end_of(it) -> str:
     """O dia em que um consumível pede outro: o Dura até ou a validade, o que vem antes. É a data do Vencimento da
-    tela (o fimData da tela), do Agora, dos Gráficos e do sensor."""
-    return min((x for x in (dur_until(it), validade_de(it)) if x), default="")
+    tela (o final_date da tela), do Agora, dos Gráficos e do sensor."""
+    return min((x for x in (dur_until(it), validity_of(it)) if x), default="")
 
 
-def pela_validade(it) -> bool:
-    """A data do fim_de é a da validade (no mesmo dia, vale o Dura até)."""
-    return bool(validade_de(it)) and fim_de(it) != dur_until(it)
+def by_expiry(it) -> bool:
+    """A data do end_of é a da validade (no mesmo dia, vale o Dura até)."""
+    return bool(validity_of(it)) and end_of(it) != dur_until(it)
 
 
-def fim_txt(it) -> str:
-    """A data do fim_de como o Relatório da tela escreve (o fimRel da tela): «até 05/01», «acabou em 20/12», «vence em
+def end_txt(it) -> str:
+    """A data do end_of como o Relatório da tela escreve (o end_rel da tela): «até 05/01», «acabou em 20/12», «vence em
     05/01/2028», «venceu em 20/12»; o ano só quando não é este. Sem data, vazio."""
-    f, hoje = fim_de(it), news.news_today().isoformat()
+    f, today = end_of(it), news.news_today().isoformat()
     if not f:
         return ""
-    como = ("venceu em" if f < hoje else "vence em") if pela_validade(it) else "acabou em" if f < hoje else "até"
-    return f"{como} {dia_br(f)[:5 if f[:4] == hoje[:4] else 10]}"
+    how = ("venceu em" if f < today else "vence em") if by_expiry(it) else "acabou em" if f < today else "até"
+    return f"{how} {br_day(f)[:5 if f[:4] == today[:4] else 10]}"
 
 
-def dur_desde(dias, ate) -> str:
+def dur_since(days, until) -> str:
     """O contrário do dur_until: de que dia (AAAA-MM-DD) contar para a duração acabar em ate. "" sem duração ou com uma
     data errada."""
-    n = clean.clean_dur(dias)
-    if not n or not isinstance(ate, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", ate):
+    n = clean.clean_dur(days)
+    if not n or not isinstance(until, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", until):
         return ""
     try:
-        return (date.fromisoformat(ate) - timedelta(days=n)).isoformat()
+        return (date.fromisoformat(until) - timedelta(days=n)).isoformat()
     except (ValueError, OverflowError):
         return ""
 
 
-def dia_br(iso) -> str:
+def br_day(iso) -> str:
     """2027-11-21 → 21/11/2027."""
     m = re.match(r"(\d{4})-(\d{2})-(\d{2})", str(iso or ""))
     return f"{m[3]}/{m[2]}/{m[1]}" if m else ""

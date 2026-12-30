@@ -6,14 +6,15 @@ import os
 import settings
 from integrations import store_codes, streaming_services
 from services import age_rating
-from shared import ai_errors, amazon_app, outside_pages
+from shared import ai_errors, amazon_app, api_versions, outside_pages
 from shared.google_limits import OnlyTable
 from shared.live_tables import check_addresses
 
 ADDRESSES, AMAZON, STORES = "service-addresses", "amazon-app", "store-codes"
 TITLES = {AMAZON: "Entrada na Amazon, para o Kindle", STORES: "Entrada nas lojas de jogos", age_rating.TABLE: age_rating.TITLE}
 # O da Steam leva a chave da pessoa junto: nunca pode ser outro
-DOMAINS = {"itad": "isthereanydeal.com", "cheapshark": "cheapshark.com", "epic_free_games": "epicgames.com", "steam": "steampowered.com", "gamerpower": "gamerpower.com"}
+DOMAINS = {"itad": "isthereanydeal.com", "cheapshark": "cheapshark.com", "epic_free_games": "epicgames.com", "steam": "steampowered.com", "gamerpower": "gamerpower.com",
+           "brasilapi": "brasilapi.com.br"}
 PAGES = {"prime_history": "github.com"}  # as que a tela só abre
 
 
@@ -23,10 +24,10 @@ def check_services(data):
     outside_pages.check_pages(data, PAGES)
 
 
-LIMITS = OnlyTable(os.path.join(settings.AQUI, "tables"), os.path.join(settings.DATA_DIR, "tabelas"), settings.log, "livros", more={"Limite da OMDb": ("omdb",)},
-                   others={ADDRESSES: check_services, AMAZON: amazon_app.check_table, STORES: store_codes.check_table, ai_errors.TABLE: ai_errors.check_table, age_rating.TABLE: age_rating.check_table,
+LIMITS = OnlyTable(os.path.join(settings.HERE, "tables"), os.path.join(settings.DATA_DIR, "tabelas"), settings.log, "livros", more={"Limite da OMDb": ("omdb",)},
+                   others={ADDRESSES: check_services, api_versions.TABLE: api_versions.check_table, AMAZON: amazon_app.check_table, STORES: store_codes.check_table, ai_errors.TABLE: ai_errors.check_table, age_rating.TABLE: age_rating.check_table,
                            streaming_services.TABLE: streaming_services.check_table}, titles=TITLES,
-                   uses={streaming_services.TABLE: streaming_services.use_table, ai_errors.TABLE: ai_errors.use_table})
+                   uses={api_versions.TABLE: api_versions.use_table, streaming_services.TABLE: streaming_services.use_table, ai_errors.TABLE: ai_errors.use_table})
 TABLES = LIMITS.tables
 
 

@@ -44,7 +44,7 @@ def check_medicine_icms(data):
         raise ValueError("a tabela do ICMS")
     _check_rates(data.get("geral"))
     _check_rates(data.get("generico"))
-    if {row["uf"] for row in data["geral"] if row["desde"] <= dates.hoje_br()} != STATES:
+    if {row["uf"] for row in data["geral"] if row["desde"] <= dates.today_br()} != STATES:
         raise ValueError("falta um estado")
 
 
@@ -59,7 +59,7 @@ def check_popular_pharmacy(data):
         # o nome começa por uma palavra: só com a dose, ele casaria com qualquer remédio da mesma dose
         if not isinstance(item, dict) or not _text(item.get("nome"), 160) or not _text(item.get("para"), 80) or not re.match(r"[^\W\d_]{4}", item["nome"]):
             raise ValueError("o nome de um remédio")
-        if not isinstance(item.get("codigos"), list) or not item["codigos"] or not all(isinstance(c, str) and re.fullmatch(r"\d{13}", c) and barcodes.ean_valido(c) for c in item["codigos"]):
+        if not isinstance(item.get("codigos"), list) or not item["codigos"] or not all(isinstance(c, str) and re.fullmatch(r"\d{13}", c) and barcodes.valid_ean(c) for c in item["codigos"]):
             raise ValueError(f"os códigos de {item['nome']}")
         codes += item["codigos"]
         names.append((item["nome"], item["para"]))
@@ -68,7 +68,7 @@ def check_popular_pharmacy(data):
 
 
 ADDRESSES = "service-addresses"
-DOMAINS = {"anp_prices": "www.gov.br", "cmed_prices": "www.gov.br", "rdap_list": "iana.org", open_facts.ADDRESS: open_facts.DOMAIN}
+DOMAINS = {"anp_prices": "www.gov.br", "cmed_prices": "www.gov.br", "rdap_list": "iana.org", "viacep": "viacep.com.br", "brasilapi": "brasilapi.com.br", open_facts.ADDRESS: open_facts.DOMAIN}
 PAGES = {"popular_pharmacy_search": "saude.gov.br"}  # as que a tela só abre
 MAP_SERVERS = ("overpass", "overpass_spare")
 # quem pode receber a pergunta do mapa. O overpass-api.de pede para um aplicativo não usar: está aqui só para a tabela poder voltar a ele se isso mudar

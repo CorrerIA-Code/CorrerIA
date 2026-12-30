@@ -7,7 +7,7 @@ import unittest
 
 from tests import test_screen as T
 from tests.fake_spotify import CLIENT
-from tests.test_screen_cov_full_screen import Cheia
+from tests.test_screen_cov_full_screen import FullScreen
 
 S = T.S
 LINK = "https://open.spotify.com/"
@@ -37,15 +37,15 @@ SQUARE = '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><rect
 SHOTS = os.environ.get("SPOTIFY_SHOTS")
 
 
-class Card(Cheia):
-    def enter(self, playback=None, sdk=SDK, policy=True, eme=True, secure=True, more=None, state=None):
+class Card(FullScreen):
+    def open_screen(self, playback=None, sdk=SDK, policy=True, eme=True, secure=True, more=None, state=None):
         """A Tela cheia com o cartão aberto. playback: o que toca (ou um erro: {codigo, erro}); sdk None: o tocador não carrega; policy False: a página
         abriu antes de o Spotify ser ligado."""
         self.playback, self.posts, self.reads = playback or IDLE, [], []
         self.answers = {"account": ACCOUNT, "playlists": {"items": [PLAYLIST, NAMELESS], "more": LINK + "collection/playlists"}, "devices": {"devices": [TV, SPEAKER]},
                         "search": {"groups": [{"kind": "track", "items": [TRACK]}, {"kind": "playlist", "items": [PLAYLIST]}], "more": LINK + "search/cafe"}, "token": {"token": "acesso-curto"}, **(more or {})}
-        S.salvar_config({"spotify_on": policy})
-        self.addCleanup(S.salvar_config, {"spotify_on": False})
+        S.save_config({"spotify_on": policy})
+        self.addCleanup(S.save_config, {"spotify_on": False})
 
         def route(r):
             name = r.request.url.split("/api/spotify/")[1].split("?")[0]
@@ -62,14 +62,14 @@ class Card(Cheia):
                 pg.add_init_script("Object.defineProperty(Navigator.prototype, 'requestMediaKeySystemAccess', { value: undefined });")
             if not secure:
                 pg.add_init_script("Object.defineProperty(window, 'isSecureContext', { value: false });")
-        self.entrar(lambda e: (e.update(spotify={"on": True}, youtube={"ligado": True, "chave": ""}), state(e) if state else None), before)
-        self.diz(painel="spotify")
+        self.enter(lambda e: (e.update(spotify={"on": True}, youtube={"ligado": True, "chave": ""}), state(e) if state else None), before)
+        self.says(painel="spotify")
         self.pg.wait_for_selector("spotify-card")
 
     with_policy = False  # os outros testes abrem a página sem a CSP (o tests/test_screen.py diz por quê)
 
-    def abrir(self, *a, **kw):
-        super().abrir(*a, **({"bypass_csp": False} if self.with_policy else {}), **kw)
+    def open_(self, *a, **kw):
+        super().open_(*a, **({"bypass_csp": False} if self.with_policy else {}), **kw)
 
     def shot(self, name):
         if SHOTS:
@@ -90,7 +90,7 @@ class Card(Cheia):
         self.pg.locator(f'spotify-card [aria-label="{label}"]').locator("visible=true").click()
 
     def posted(self, *expected):
-        self.quando(lambda: [p[0] for p in self.posts if p[0] != "token"] == [e[0] for e in expected], 5)
+        self.when(lambda: [p[0] for p in self.posts if p[0] != "token"] == [e[0] for e in expected], 5)
         self.assertEqual([p for p in self.posts if p[0] != "token"], [list(e) for e in expected])
         self.posts.clear()
 
@@ -99,11 +99,11 @@ class Elsewhere(Card):
     """A música sai de outro aparelho: a TV, a caixa ou o celular."""
 
     def test_the_song_and_the_buttons(self):
-        self.enter(PLAYING)
+        self.open_screen(PLAYING)
         self.ready()
-        self.ve(".spotify-now", "Café na Janela", "Banda do Quintal, Dona Inventada", "Tocando em TV da sala", "1:05", "3:20", "Abrir no Spotify")
-        self.ve(".spotify-owner", "Conta de Ana")
-        self.ve(".spotify-list", "Playlists", "Faxina de sábado", "Ver mais no Spotify")
+        self.sees(".spotify-now", "Café na Janela", "Banda do Quintal, Dona Inventada", "Tocando em TV da sala", "1:05", "3:20", "Abrir no Spotify")
+        self.sees(".spotify-owner", "Conta de Ana")
+        self.sees(".spotify-list", "Playlists", "Faxina de sábado", "Ver mais no Spotify")
         self.shot("card")
         links = self.pg.evaluate("[...document.querySelectorAll('spotify-card a')].map(a => a.href)")
         self.assertTrue(all(x.startswith(LINK) for x in links), links)
@@ -124,14 +124,14 @@ class Elsewhere(Card):
         self.posted(("play", {"uri": PLAYLIST["uri"], "context": "", "device": TV["id"]}))
 
     def test_the_time_walks_alone(self):
-        self.enter({**PLAYING, "progress": 60000})
+        self.open_screen({**PLAYING, "progress": 60000})
         self.pg.wait_for_function("() => { const [a] = document.querySelectorAll('.spotify-time span'); return a.textContent >= '1:01'; }")
         self.assertEqual(self.pg.evaluate("document.querySelector('.spotify-time input, .spotify-time [role=slider]')"), None, "o tempo só informa")
 
     def test_a_paint_keeps_what_the_person_is_doing(self):
         """O cartão se redesenha a cada segundo de música: a busca, o cursor e o volume que a pessoa segura ficam; o aviso repetido é lido outra vez."""
-        self.enter(PLAYING)
-        self.ve(".spotify-list", "Faxina de sábado")
+        self.open_screen(PLAYING)
+        self.sees(".spotify-list", "Faxina de sábado")
         self.pg.click("#spotify-query")
         self.pg.keyboard.type("café")
         r = self.pg.evaluate("""() => { const card = document.querySelector('spotify-card'), field = document.activeElement, row = card.querySelector('.spotify-items li'), cover = card.querySelector('.spotify-cover');
@@ -146,126 +146,126 @@ class Elsewhere(Card):
         self.assertEqual(r, [True, False, "Procurando…"])
 
     def test_a_podcast_walks_15_seconds(self):
-        self.enter({**PLAYING, "track": EPISODE, "playing": False, "progress": 60000})
+        self.open_screen({**PLAYING, "track": EPISODE, "playing": False, "progress": 60000})
         self.click("Avançar 15 segundos")
         self.posted(("seek", {"value": 75000}))
         self.click("Voltar 15 segundos")
         self.posted(("seek", {"value": 45000}))
 
     def test_search(self):
-        self.enter(PLAYING)
+        self.open_screen(PLAYING)
         self.pg.press("#spotify-query", "Enter")
         self.pg.fill("#spotify-query", "café")
         self.pg.press("#spotify-query", "Enter")
-        self.ve(".spotify-list", "Músicas", "Café na Janela", "Playlists")
+        self.sees(".spotify-list", "Músicas", "Café na Janela", "Playlists")
         self.shot("search")
         self.assertIn("search?q=caf%C3%A9", self.reads)
         self.pg.click('spotify-card [aria-label="Tocar Café na Janela, de Banda do Quintal, Dona Inventada"]')
         self.posted(("play", {"uri": TRACK["uri"], "context": TRACK["context"], "device": TV["id"]}))
         self.answers["search"] = {"groups": [], "more": LINK + "search/x"}
         self.pg.click("spotify-card .spotify-search .btn")
-        self.ve(".spotify-list", "Nada com esse nome no Spotify.")
+        self.sees(".spotify-list", "Nada com esse nome no Spotify.")
         self.click("Limpar")
-        self.ve(".spotify-list", "Faxina de sábado")
+        self.sees(".spotify-list", "Faxina de sábado")
         self.answers["search"] = {"erro": "O Spotify pediu para esperar um pouco.", "codigo": "busy", "wait": 60}
         self.pg.fill("#spotify-query", "x")
         self.pg.click("spotify-card .spotify-search .btn")
-        self.ve(".spotify-note", "O Spotify pediu para esperar um pouco.")
+        self.sees(".spotify-note", "O Spotify pediu para esperar um pouco.")
 
     def test_where_to_play(self):
-        self.enter(PLAYING)
+        self.open_screen(PLAYING)
         self.ready()
         self.pg.click(".spotify-where")
-        self.ve(".spotify-list", "Onde tocar", "Nesta tela", "TV da sala", "Caixa da cozinha", "Procurar aparelhos")
+        self.sees(".spotify-list", "Onde tocar", "Nesta tela", "TV da sala", "Caixa da cozinha", "Procurar aparelhos")
         self.shot("devices")
         self.assertEqual(self.pg.inner_text("spotify-card .chip.on"), "TV da sala")
         self.playback = {**PLAYING, "device": SPEAKER}
         self.pg.click("spotify-card .chip:has-text('Caixa da cozinha')")
         self.posted(("transfer", {"device": SPEAKER["id"]}))
-        self.ve(".spotify-now", "Tocando em Caixa da cozinha")
+        self.sees(".spotify-now", "Tocando em Caixa da cozinha")
         self.pg.click(".spotify-where")
         self.pg.click("spotify-card .chip:has-text('Nesta tela')")
         self.posted(("transfer", {"device": "esta-tela-0001"}))
         self.assertIn("activateElement", self.calls(), "o navegador só solta o som num toque")
         self.pg.click(".spotify-where")
         self.pg.click(".spotify-where")
-        self.ve(".spotify-list", "Faxina de sábado")
+        self.sees(".spotify-list", "Faxina de sábado")
 
     def test_the_device_that_left(self):
-        self.enter(PLAYING, more={"play": {"erro": "Esse aparelho saiu do ar.", "codigo": "no_device", "wait": 0}})
+        self.open_screen(PLAYING, more={"play": {"erro": "Esse aparelho saiu do ar.", "codigo": "no_device", "wait": 0}})
         self.answers["devices"] = {"devices": [SPEAKER]}
         self.pg.click("spotify-card .spotify-item >> nth=0")
-        self.ve(".spotify-note", "Esse aparelho saiu do ar.")
-        self.ve(".spotify-list", "Onde tocar", "Caixa da cozinha")
+        self.sees(".spotify-note", "Esse aparelho saiu do ar.")
+        self.sees(".spotify-list", "Onde tocar", "Caixa da cozinha")
         self.assertNotIn("TV da sala", self.pg.inner_text("spotify-card .spotify-list"))
 
     def test_nothing_playing_asks_where(self):
-        self.enter(more={"playlists": {"items": [PLAYLIST], "more": LINK}})
-        self.ve(".spotify-now", "Nada tocando")
+        self.open_screen(more={"playlists": {"items": [PLAYLIST], "more": LINK}})
+        self.sees(".spotify-now", "Nada tocando")
         self.shot("idle")
         self.pg.click("spotify-card .spotify-item >> nth=0")
-        self.ve(".spotify-note", "Escolha onde tocar.")
+        self.sees(".spotify-note", "Escolha onde tocar.")
         self.pg.click("spotify-card .chip:has-text('TV da sala')")
         self.posted(("play", {"uri": PLAYLIST["uri"], "context": "", "device": TV["id"]}))
         self.click("Tocar")
         self.posted(("play", {"device": TV["id"]}))
 
     def test_what_needs_the_settings(self):
-        self.enter({"erro": "O acesso ao Spotify venceu. Entre de novo em Mais › Configurações › Integrações › Spotify.", "codigo": "expired", "wait": 0},
+        self.open_screen({"erro": "O acesso ao Spotify venceu. Entre de novo em Mais › Configurações › Integrações › Spotify.", "codigo": "expired", "wait": 0},
                    more={"account": {"erro": "x"}, "playlists": {"erro": "O acesso ao Spotify venceu. Entre de novo em Mais › Configurações › Integrações › Spotify.", "codigo": "expired"}})
-        self.ve(".spotify-note", "Entre de novo em Mais › Configurações")
+        self.sees(".spotify-note", "Entre de novo em Mais › Configurações")
         self.shot("expired")
         self.assertFalse(self.pg.is_visible(".spotify-now"))
         self.playback = PLAYING
         self.answers.update(account=ACCOUNT, playlists={"items": [], "more": LINK})
         self.pg.click(".spotify-note .btn")
-        self.ve(".spotify-now", "Café na Janela")
-        self.ve(".spotify-list", "As playlists que você criar no Spotify aparecem aqui.")
+        self.sees(".spotify-now", "Café na Janela")
+        self.sees(".spotify-list", "As playlists que você criar no Spotify aparecem aqui.")
 
     def test_a_free_account(self):
-        self.enter(PLAYING, more={"next": {"erro": "O Spotify não deixa esta conta tocar por aqui. Resposta do Spotify: «Plano novo required».", "codigo": "free", "wait": 0}})
+        self.open_screen(PLAYING, more={"next": {"erro": "O Spotify não deixa esta conta tocar por aqui. Resposta do Spotify: «Plano novo required».", "codigo": "free", "wait": 0}})
         self.click("Próxima")
-        self.ve(".spotify-note", "«Plano novo required»")
+        self.sees(".spotify-note", "«Plano novo required»")
         self.assertFalse(self.pg.is_visible(".spotify-controls"))
 
     def test_no_internet(self):
-        self.enter({"erro": "O Spotify não respondeu. Tente de novo.", "codigo": "offline", "wait": 0})
-        self.ve(".spotify-note", "O Spotify não respondeu. Tente de novo.")
+        self.open_screen({"erro": "O Spotify não respondeu. Tente de novo.", "codigo": "offline", "wait": 0})
+        self.sees(".spotify-note", "O Spotify não respondeu. Tente de novo.")
         self.pg.unroute("**/api/spotify/**")
         self.pg.route("**/api/spotify/**", lambda r: r.abort())
         self.pg.evaluate("document.querySelector('spotify-card').refresh()")
-        self.ve(".spotify-note", "Sem conexão")
+        self.sees(".spotify-note", "Sem conexão")
         self.pg.unroute("**/api/spotify/**")
         self.pg.route("**/api/spotify/**", lambda r: r.fulfill(status=502, body="<html>"))
         self.pg.evaluate("document.querySelector('spotify-card').refresh()")
-        self.ve(".spotify-note", "O CorrerIA não respondeu")
+        self.sees(".spotify-note", "O CorrerIA não respondeu")
         # a volta: o aviso sai sozinho, e as playlists que faltaram vêm
         self.pg.unroute("**/api/spotify/**")
         self.pg.evaluate("document.querySelector('spotify-card').items = null")
         self.pg.route("**/api/spotify/**", lambda r: r.fulfill(json=PLAYING if r.request.url.endswith("playback") else {"items": [PLAYLIST], "more": LINK}))
         self.pg.evaluate("document.querySelector('spotify-card').refresh()")
-        self.ve(".spotify-now", "Café na Janela")
-        self.ve(".spotify-list", "Faxina de sábado")
+        self.sees(".spotify-now", "Café na Janela")
+        self.sees(".spotify-list", "Faxina de sábado")
         self.assertFalse(self.pg.is_visible(".spotify-note"))
 
     def test_only_with_the_screen_in_sight(self):
-        self.enter(PLAYING)
-        self.ve(".spotify-now", "Café na Janela")
+        self.open_screen(PLAYING)
+        self.sees(".spotify-now", "Café na Janela")
         self.pg.evaluate("Object.defineProperty(document, 'hidden', { get: () => window.__away, configurable: true }); window.__away = true;")
         self.reads.clear()
         self.pg.evaluate("document.querySelector('spotify-card').refresh()")
         self.assertEqual(self.reads, [])
         self.pg.evaluate("window.__away = false; document.dispatchEvent(new Event('visibilitychange'))")
-        self.quando(lambda: self.reads == ["playback"], 5)
+        self.when(lambda: self.reads == ["playback"], 5)
         self.assertEqual(self.reads, ["playback"])
 
     def test_names_from_outside_are_only_text(self):
         bad = "<img src=x onerror=window.__bad=1>"
         track = {**TRACK, "name": bad, "by": [{"name": bad, "link": ""}]}
-        self.enter({**PLAYING, "track": track, "device": {**TV, "name": bad}}, more={"playlists": {"items": [{**PLAYLIST, "name": bad}], "more": LINK}, "devices": {"devices": [{**TV, "name": bad}]}})
-        self.ve(".spotify-now", bad)
+        self.open_screen({**PLAYING, "track": track, "device": {**TV, "name": bad}}, more={"playlists": {"items": [{**PLAYLIST, "name": bad}], "more": LINK}, "devices": {"devices": [{**TV, "name": bad}]}})
+        self.sees(".spotify-now", bad)
         self.pg.click(".spotify-where")
-        self.ve(".spotify-list .chips-tempo", bad)
+        self.sees(".spotify-list .chips-tempo", bad)
         self.assertIsNone(self.pg.evaluate("window.__bad || null"))
 
 
@@ -273,13 +273,13 @@ class Here(Card):
     """O som sai desta tela."""
 
     def test_plays_here(self):
-        self.enter()
+        self.open_screen()
         self.ready()
         self.assertEqual(self.pg.evaluate("[__sdk.options.name, __sdk.options.volume, __sdk.calls[1]]"), ["CorrerIA (Tela cheia)", 0.5, ["token", "acesso-curto"]])
         self.pg.click("spotify-card .spotify-item >> nth=0")
         self.posted(("play", {"uri": PLAYLIST["uri"], "context": "", "device": "esta-tela-0001"}))
         self.sdk("player_state_changed", SDK_STATE)
-        self.ve(".spotify-now", "Café na Janela", "Banda do Quintal", "Tocando em Nesta tela")
+        self.sees(".spotify-now", "Café na Janela", "Banda do Quintal", "Tocando em Nesta tela")
         self.assertTrue(self.pg.get_attribute(".spotify-cover", "src").endswith("/m"), "a capa do tamanho do lugar")
         self.assertEqual(self.pg.get_attribute(".spotify-name a", "href"), LINK + "track/musicaInv00001")
         for label, call in (("Pausar", "togglePlay"), ("Próxima", "nextTrack")):
@@ -295,38 +295,38 @@ class Here(Card):
         self.click("Voltar 15 segundos")
         self.assertEqual(self.pg.evaluate("__sdk.calls.at(-1)"), ["seek", 0])
         self.sdk("player_state_changed", {**SDK_STATE, "track_window": {"current_track": {"type": "ad"}}, "disallows": None})
-        self.ve(".spotify-now", "Nada tocando")
+        self.sees(".spotify-now", "Nada tocando")
         # a música foi para outro aparelho: o servidor diz qual
         self.playback = PLAYING
         self.sdk("player_state_changed", None)
-        self.ve(".spotify-now", "Tocando em TV da sala")
+        self.sees(".spotify-now", "Tocando em TV da sala")
 
     def test_small_troubles(self):
-        self.enter(PLAYING)
+        self.open_screen(PLAYING)
         self.ready()
         for event, text in (("autoplay_failed", "Toque em Tocar para o som sair desta tela."), ("playback_error", "Esta música não tocou aqui.")):
             self.sdk(event)
-            self.ve(".spotify-note", text)
+            self.sees(".spotify-note", text)
         self.pg.click(".spotify-where")
-        self.ve(".spotify-list", "Nesta tela")
+        self.sees(".spotify-list", "Nesta tela")
         self.sdk("not_ready", {"device_id": "x"})
         self.pg.click(".spotify-where")
         self.pg.click(".spotify-where")
         self.assertNotIn("Nesta tela", self.pg.inner_text(".spotify-list"))
         self.ready()
-        self.ve(".spotify-list", "Nesta tela")
+        self.sees(".spotify-list", "Nesta tela")
 
     def test_the_account_that_spotify_refuses(self):
-        self.enter()
+        self.open_screen()
         self.pg.wait_for_function("() => window.__sdk && __sdk.on.ready")
         self.sdk("account_error", {"message": "Restrito a <b>outro</b> plano"})
-        self.ve(".spotify-note", "O Spotify não deixa esta conta tocar por aqui. Resposta do Spotify: «Restrito a <b>outro</b> plano».")
+        self.sees(".spotify-note", "O Spotify não deixa esta conta tocar por aqui. Resposta do Spotify: «Restrito a <b>outro</b> plano».")
         self.assertIn("disconnect", self.calls())
 
     def test_when_the_sound_cannot_come_from_here(self):
         """Sem o módulo de proteção (como pode ser no aplicativo Android), o cartão abre sozinho em Onde tocar e diz o motivo."""
-        self.enter(eme=False)
-        self.ve(".spotify-list", "Onde tocar", "Esta tela não consegue tocar músicas do Spotify.", "TV da sala")
+        self.open_screen(eme=False)
+        self.sees(".spotify-list", "Onde tocar", "Esta tela não consegue tocar músicas do Spotify.", "TV da sala")
         self.shot("no-sound")
         self.assertNotIn("Nesta tela", self.pg.inner_text(".spotify-list .chips-tempo"))
         self.pg.click("spotify-card .chip:has-text('TV da sala')")
@@ -335,53 +335,53 @@ class Here(Card):
 
     def test_opened_by_the_address_of_the_network(self):
         """Em http, o navegador não abre música protegida: o cartão manda tocar em outro aparelho, e a lista se atualiza."""
-        self.enter(secure=False, more={"devices": {"devices": []}})
-        self.ve(".spotify-list", "O som só sai desta tela pelo endereço que começa com https.")
+        self.open_screen(secure=False, more={"devices": {"devices": []}})
+        self.sees(".spotify-list", "O som só sai desta tela pelo endereço que começa com https.")
         self.assertIsNone(self.pg.query_selector(".spotify-list .chips-tempo"))
         self.answers["devices"] = {"devices": [SPEAKER]}
         self.pg.click(".spotify-list .btn:has-text('Procurar aparelhos')")
-        self.ve(".spotify-list", "Caixa da cozinha")
+        self.sees(".spotify-list", "Caixa da cozinha")
         self.assertIsNone(self.pg.evaluate("window.__sdk || null"), "o tocador nem é carregado")
 
     def test_no_sound_here_but_music_elsewhere(self):
-        self.enter(PLAYING, eme=False)
-        self.ve(".spotify-now", "Tocando em TV da sala")
-        self.ve(".spotify-list", "Faxina de sábado")
+        self.open_screen(PLAYING, eme=False)
+        self.sees(".spotify-now", "Tocando em TV da sala")
+        self.sees(".spotify-list", "Faxina de sábado")
 
     def test_the_webview_refuses(self):
-        self.enter()
+        self.open_screen()
         self.pg.wait_for_function("() => window.__sdk && __sdk.on.ready")
         self.sdk("initialization_error", {"message": "Failed to initialize player"})
-        self.ve(".spotify-list", "Esta tela não consegue tocar músicas do Spotify.")
+        self.sees(".spotify-list", "Esta tela não consegue tocar músicas do Spotify.")
         self.pg.evaluate("document.querySelector('spotify-card').soundFailed('silent')")
-        self.ve(".spotify-list", "O Spotify não reconheceu esta tela.")
+        self.sees(".spotify-list", "O Spotify não reconheceu esta tela.")
 
     def test_with_music_elsewhere_it_stays_put(self):
-        self.enter(PLAYING, sdk=None)
+        self.open_screen(PLAYING, sdk=None)
         self.pg.wait_for_function("() => document.querySelector('spotify-card').noSound")
-        self.ve(".spotify-list", "Faxina de sábado")
+        self.sees(".spotify-list", "Faxina de sábado")
         self.pg.click(".spotify-where")
-        self.ve(".spotify-list", "O tocador do Spotify não carregou nesta tela.")
+        self.sees(".spotify-list", "O tocador do Spotify não carregou nesta tela.")
 
     def test_a_page_from_before(self):
         """Aberta antes de o Spotify ser ligado, a página não pode carregar o tocador (a CSP vem com ela): o cartão diz para recarregar."""
         self.with_policy = True
-        self.enter(policy=False)
+        self.open_screen(policy=False)
         self.pg.wait_for_selector(".spotify-note:has-text('Recarregue a página para tocar aqui.') >> text=Recarregar")
 
     def test_the_policy_lets_the_player_in(self):
         self.with_policy = True
-        self.enter(PLAYING)
+        self.open_screen(PLAYING)
         self.pg.wait_for_selector("spotify-card .spotify-cover")
         self.pg.click(".spotify-where")
-        self.quando(lambda: self.pg.evaluate("!!(window.__sdk && __sdk.on.ready)"), 5)
+        self.when(lambda: self.pg.evaluate("!!(window.__sdk && __sdk.on.ready)"), 5)
         self.sdk("ready", {"device_id": "esta-tela-0001"})
         self.pg.wait_for_selector("spotify-card .chip:has-text('Nesta tela')")
         self.assertGreater(self.pg.evaluate("document.querySelector('.spotify-cover').naturalWidth"), 0, "a capa passa pela CSP")
 
     def test_token_refused(self):
-        self.enter(more={"token": {"erro": "O acesso ao Spotify venceu.", "codigo": "expired", "wait": 0}})
-        self.ve(".spotify-note", "O acesso ao Spotify venceu.")
+        self.open_screen(more={"token": {"erro": "O acesso ao Spotify venceu.", "codigo": "expired", "wait": 0}})
+        self.sees(".spotify-note", "O acesso ao Spotify venceu.")
 
 
 class Place(Card):
@@ -391,10 +391,10 @@ class Place(Card):
         return self.pg.evaluate("n => document.body.classList.contains(n)", name)
 
     def told(self):
-        return self.painel.evaluate("(window.__conversas || []).at(-1)")
+        return self.dashboard.evaluate("(window.__conversas || []).at(-1)")
 
     def test_the_bar_keeps_the_music_in_sight(self):
-        self.enter()
+        self.open_screen()
         self.ready()
         self.sdk("player_state_changed", SDK_STATE)
         same = self.pg.evaluate("(window.__card = document.querySelector('spotify-card'), window.CORRERIA_TESTE.render(), window.__card === document.querySelector('spotify-card'))")
@@ -416,60 +416,60 @@ class Place(Card):
         self.assertTrue(self.body("spotify-on"))
         self.click("Recolher o Spotify")
         self.pg.click(".spotify-where")
-        self.ve(".spotify-list", "Onde tocar")
+        self.sees(".spotify-list", "Onde tocar")
         self.click("Recolher o Spotify")
         self.click("Parar e fechar")
         self.assertEqual(self.pg.query_selector("spotify-card"), None)
         self.assertEqual(self.calls()[-2:], ["pause", "disconnect"], "sem a capa à vista, a música desta tela para")
 
     def test_a_device_that_leaves_with_the_bar(self):
-        self.enter(PLAYING, more={"next": {"erro": "Esse aparelho saiu do ar.", "codigo": "no_device", "wait": 0}})
-        self.ve(".spotify-now", "Café na Janela")
+        self.open_screen(PLAYING, more={"next": {"erro": "Esse aparelho saiu do ar.", "codigo": "no_device", "wait": 0}})
+        self.sees(".spotify-now", "Café na Janela")
         self.click("Recolher o Spotify")
         self.click("Próxima")
-        self.ve(".spotify-list", "Onde tocar", "Caixa da cozinha")
+        self.sees(".spotify-list", "Onde tocar", "Caixa da cozinha")
         self.assertTrue(self.body("spotify-on"), "a lista de aparelhos não cabe na barra")
 
     def test_without_music_it_just_closes(self):
-        self.enter()
-        self.diz(painel="spotify")
+        self.open_screen()
+        self.says(painel="spotify")
         self.pg.wait_for_selector("spotify-card", state="detached")
         self.assertFalse(self.body("spotify-bar"))
 
     def test_one_sound_at_a_time(self):
-        self.enter(PLAYING, state=lambda e: e.update(youtube={"ligado": True, "chave": ""}))
-        self.responder("**/api/youtube", {"recentes": [], "chave": False, "chrome": {}})
-        self.ve(".spotify-now", "Café na Janela")
-        self.diz(painel="youtube")
+        self.open_screen(PLAYING, state=lambda e: e.update(youtube={"ligado": True, "chave": ""}))
+        self.answer("**/api/youtube", {"recentes": [], "chave": False, "chrome": {}})
+        self.sees(".spotify-now", "Café na Janela")
+        self.says(painel="youtube")
         self.pg.wait_for_selector("#yt-q")
         self.assertIsNone(self.pg.query_selector("spotify-card"))
         self.posted(("pause", {}))
-        self.diz(painel="spotify")
+        self.says(painel="spotify")
         self.pg.wait_for_selector("spotify-card")
         self.assertFalse(self.body("yt-on"), "abrir o Spotify fecha o vídeo")
 
     def test_leaving_the_full_screen(self):
-        self.enter()
+        self.open_screen()
         self.ready()
         self.sdk("player_state_changed", SDK_STATE)
-        self.diz(painel="sair")
+        self.says(painel="sair")
         self.pg.wait_for_selector("spotify-card", state="detached")
         self.assertEqual(self.calls()[-2:], ["pause", "disconnect"])
 
     def test_the_pinned_chat_comes_back(self):
-        self.enter()
+        self.open_screen()
         self.pg.evaluate("localStorage.setItem('correria-conversa-fixa', '1')")
         self.click("Recolher o Spotify")
         self.pg.wait_for_selector("#ch-txt")
 
     def test_the_button_without_the_panel(self):
         """O CronologIA de antes não desenha o botão: ele fica no alto da Conversa."""
-        self.enter()
-        self.diz(painel="spotify")
+        self.open_screen()
+        self.says(painel="spotify")
         self.pg.keyboard.press("Control+Space")
         self.pg.click('[data-a="spotify-toggle"]')
         self.pg.wait_for_selector("spotify-card")
-        self.diz(painel="pronto", blocos=9, spotify=True)
+        self.says(painel="pronto", blocos=9, spotify=True)
         self.pg.keyboard.press("Control+Space")
         self.pg.wait_for_selector("#ch-txt")
         self.pg.wait_for_selector('[data-a="spotify-toggle"]', state="detached")
@@ -479,22 +479,22 @@ class Settings(Card):
     """Mais › Configurações: a chave em Opções e o cartão em Integrações."""
 
     def settings(self, account=None, wrapper=""):
-        self.account, self.posts, self.errors = {**ACCOUNT, **(account or {})}, [], {}
+        self.account, self.posts, self.page_errors = {**ACCOUNT, **(account or {})}, [], {}
 
         def route(r):
             name = r.request.url.split("/api/spotify/")[1]
             if r.request.method == "POST":
                 self.posts.append([name, r.request.post_data_json])
-            error = self.errors.get(name)
+            error = self.page_errors.get(name)
             r.fulfill(status=400 if error else 200, json={"erro": error} if error else {"url": "https://accounts.spotify.com/authorize?x=1"} if name == "login" else self.account)
 
         def before(pg):
-            self.trocar("**/api/estado", lambda e: e.update(painel="/x?painel=1&conversa=1", painel_cabecalho=True, cheia=True, spotify={"on": True}, atalho="/app/a1b2_correria" if wrapper else None), pg)
+            self.replace("**/api/estado", lambda e: e.update(painel="/x?painel=1&conversa=1", painel_cabecalho=True, cheia=True, spotify={"on": True}, atalho="/app/a1b2_correria" if wrapper else None), pg)
             pg.route("**/api/spotify/**", route)
             if wrapper:
                 pg.add_init_script(f"let own; Object.defineProperty(window, 'abaNova', {{ get: () => own, set: v => {{ own = {{ ...v, endereco: c => {json.dumps(wrapper)} + c }}; }} }});")
-        self.abrir(antes=before)
-        self.opcoes("apps")
+        self.open_(before=before)
+        self.options("apps")
         self.pg.wait_for_selector("#spotify spotify-settings > *")
 
     def shot(self, name):
@@ -503,7 +503,7 @@ class Settings(Card):
             self.pg.locator("#spotify").screenshot(path=os.path.join(SHOTS, name + ".png"))
 
     def said(self, *texts, without=()):
-        self.ve("#spotify", *texts)
+        self.sees("#spotify", *texts)
         for text in without:
             self.assertNotIn(text, self.pg.inner_text("#spotify"))
 
@@ -511,16 +511,16 @@ class Settings(Card):
         self.settings()
         self.pg.click('.abas [data-v="opcoes"]')
         now = self.pg.evaluate("window.CORRERIA_TESTE.S.e")
-        sent = self.mandados("**/api/config", lambda c: {**now, "spotify": {"on": c["spotify_on"]}})
+        sent = self.sent_items("**/api/config", lambda c: {**now, "spotify": {"on": c["spotify_on"]}})
         self.pg.click('[data-a="spotify-switch"]')
-        self.viu("Spotify desligado")
+        self.saw("Spotify desligado")
         self.pg.click('[data-a="spotify-switch"]')
-        self.viu("Spotify ligado. Falta entrar com a conta, em Integrações.")
+        self.saw("Spotify ligado. Falta entrar com a conta, em Integrações.")
         self.assertEqual(sent, [{"spotify_on": False}, {"spotify_on": True}])
         self.pg.unroute("**/api/config")
-        self.falhar("**/api/config", "Não gravei.")
+        self.fail_now("**/api/config", "Não gravei.")
         self.pg.click('[data-a="spotify-switch"]')
-        self.viu("Não gravei.")
+        self.saw("Não gravei.")
 
     def test_the_key_by_https(self):
         self.settings(wrapper="https://casa.exemplo/a1b2_correria")
@@ -531,10 +531,10 @@ class Settings(Card):
         self.pg.fill("#spotify-client", CLIENT)
         self.pg.evaluate("window.CORRERIA_TESTE.render()")
         self.assertEqual(self.pg.input_value("#spotify-client"), CLIENT, "o que se escrevia fica quando a tela se redesenha")
-        self.errors["client"] = "Esse não é o Client ID."
+        self.page_errors["client"] = "Esse não é o Client ID."
         self.pg.click("#spotify .btn.pri")
-        self.viu("Esse não é o Client ID.")
-        self.errors.clear()
+        self.saw("Esse não é o Client ID.")
+        self.page_errors.clear()
         self.account = {**ACCOUNT, "client": "••••cdef"}
         self.pg.click("#spotify .btn.pri")
         self.said("Falta entrar com o Spotify", "aceite", "As músicas não ficam guardadas nem vão para a IA", without=("Endereço copiado",))
@@ -559,10 +559,10 @@ class Settings(Card):
             self.pg.click("#spotify .btn:has-text('Entrar com o Spotify')")
         popup.value.wait_for_url("https://accounts.spotify.com/**")
         popup.value.close()
-        self.errors["login"] = "Falta o Client ID."
+        self.page_errors["login"] = "Falta o Client ID."
         with self.pg.expect_popup() as popup:
             self.pg.click("#spotify .btn:has-text('Entrar com o Spotify')")
-        self.viu("Falta o Client ID.")
+        self.saw("Falta o Client ID.")
         self.pg.fill("#spotify-address", "http://127.0.0.1:8099/spotify?code=a&state=b")
         self.account = {**ACCOUNT, "client": "••••cdef", "linked": True, "house": True, "house_name": "Ana"}
         self.pg.click("#spotify .btn:has-text('Concluir')")
@@ -579,7 +579,7 @@ class Settings(Card):
         self.account = {**ACCOUNT, "client": "••••cdef", "house_name": "Beto"}
         self.pg.click("#spotify .btn:has-text('Sair da conta')")
         self.said("Falta entrar com o Spotify", "Na Tela cheia já toca a conta de Beto")
-        self.viu("Saiu do Spotify. O acesso foi apagado")
+        self.saw("Saiu do Spotify. O acesso foi apagado")
         self.account = ACCOUNT
         self.pg.click("#spotify .btn:has-text('Apagar o Client ID')")
         self.said("Create app")
@@ -604,11 +604,11 @@ class Settings(Card):
 
     def test_when_the_card_does_not_load(self):
         self.settings()
-        self.errors["account"] = "O CorrerIA não respondeu."
-        self.recarregar()
-        self.opcoes("apps")
+        self.page_errors["account"] = "O CorrerIA não respondeu."
+        self.reload()
+        self.options("apps")
         self.said("O CorrerIA não respondeu.", "Tentar de novo")
-        self.errors.clear()
+        self.page_errors.clear()
         self.pg.click("#spotify .btn")
         self.said("Create app")
 
@@ -623,7 +623,7 @@ class Settings(Card):
         self.assertEqual(self.posts[-1][0], "finish")
         self.assertIn("code=abc&state=xyz", self.posts[-1][1]["address"])
         self.assertTrue(self.pg.url.endswith("/app/a1b2_correria"), "o código não fica na barra")
-        self.errors["finish"] = "Este login não vale mais."
+        self.page_errors["finish"] = "Este login não vale mais."
         self.pg.goto(self.url.rstrip("/") + "/app/a1b2_correria/spotify?code=abc&state=xyz")
         inside.locator("#toast", has_text="Este login não vale mais.").wait_for()
 

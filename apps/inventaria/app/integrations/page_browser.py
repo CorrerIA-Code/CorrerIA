@@ -16,7 +16,7 @@ class NeedsBrowser(web_pages.WebError):
 
 
 def _file():
-    return settings.CENTRAL_ARQ if apps.correria_enabled() else None
+    return settings.HUB_FILE if apps.correria_enabled() else None
 
 
 def try_read(url: str, simple: str) -> str:
@@ -30,7 +30,7 @@ def try_read(url: str, simple: str) -> str:
         return ""
     with _turn:
         try:
-            return rendered_page.read(_file(), apps.CORRERIA.chave(), "inventario", url, log=settings.log.info)["html"]
+            return rendered_page.read(_file(), apps.CORRERIA.key(), "inventario", url, log=settings.log.info)["html"]
         except Unread as e:
             settings.log.info("busca de fotos: o Leitor de página não leu %s: %s", url.split("?")[0], e)
             return ""

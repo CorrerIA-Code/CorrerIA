@@ -12,15 +12,15 @@ from stores import direct as stores_direct
 DOSE = re.compile(r"(\d+)\s*(mg|mcg|ui)\b", re.I)  # "500 mg" e "500mg" são a mesma dose (e 500 mg não é 1000 mg)
 
 
-def palavras_busca(t):
-    return [w for w in text.norm(re.sub(stores_direct.UNIDADE_NOME, " ", DOSE.sub(r"\1\2", str(t)))).split() if w not in stores_direct.VAZIAS_BUSCA and not w.isdigit()]
+def search_words(t):
+    return [w for w in text.norm(re.sub(stores_direct.UNIT_NAME, " ", DOSE.sub(r"\1\2", str(t)))).split() if w not in stores_direct.EMPTY_SEARCHES and not w.isdigit()]
 
 
-def alternativas(item):
+def alternatives(item):
     """"Coxinha da asa ou asinha": cada lado é um item e vale o que achar (o mais em conta ganha na comparação)."""
-    partes = [x.strip(" ,;") for x in re.split(r"\s+ou\s+", str(item or ""), flags=re.I)]
-    partes = [x for x in partes if palavras_busca(x)]
-    return partes if len(partes) > 1 else [str(item or "")]
+    parts = [x.strip(" ,;") for x in re.split(r"\s+ou\s+", str(item or ""), flags=re.I)]
+    parts = [x for x in parts if search_words(x)]
+    return parts if len(parts) > 1 else [str(item or "")]
 
 
 # O casamento do item com o produto, pelo padrão de nome do varejo: tipo + marca + variante + tamanho ("Álcool Araras Bactericida Eucalipto
@@ -29,82 +29,82 @@ def alternativas(item):
 # "eucalipto"…). O vocabulário é aprendido sozinho; o produto achado com certeza guarda o EAN, que acha o mesmo produto em outra loja mesmo
 # com outro nome.
 VOCAB = os.path.join(settings.DATA, "vocabulario.json")
-CASADOS = os.path.join(settings.DATA, "casados.json")
-MAX_NOMES_VOCAB = 80000
+MATCHED = os.path.join(settings.DATA, "casados.json")
+MAX_VOCAB_NAMES = 80000
 _vocab = {"nomes": None}
-_vocab_trava = threading.Lock()
+_vocab_lock = threading.Lock()
 
 
 def vocab():
     if _vocab["nomes"] is None:
-        d = data_files.ler_json(VOCAB, {}) or {}
+        d = data_files.read_json(VOCAB, {}) or {}
         _vocab.update(nomes=list(dict.fromkeys(d.get("nomes") or [])), marcas=set(d.get("marcas") or []), mudou=False, assoc={}, stats=None,
                       formas=dict(d.get("formas") or {}) if isinstance(d.get("formas"), dict) else {})
         _vocab["set"] = set(_vocab["nomes"])
     return _vocab
 
 
-def aprende_nomes(nomes, marcas=()):
+def learn_names(names, brands=()):
     """Guarda nomes de produto que as lojas mostraram (sem o tamanho) e as marcas."""
     v = vocab()
-    with _vocab_trava:
-        novos = False
-        for n in nomes:
+    with _vocab_lock:
+        new_ones = False
+        for n in names:
             for w in re.findall(r"[^\W\d_]{4,}", str(n or "").lower()):  # "álcool": a correção mostra com acento
                 k = text.norm(w)
                 if k != w and v["formas"].get(k) != w and len(v["formas"]) < 30000:
                     v["formas"][k] = w
                     v["mudou"] = True
-            t = " ".join(w for w in text.norm(re.sub(stores_direct.UNIDADE_NOME, " ", str(n or ""))).split() if not w.isdigit())
+            t = " ".join(w for w in text.norm(re.sub(stores_direct.UNIT_NAME, " ", str(n or ""))).split() if not w.isdigit())
             if len(t.split()) >= 2 and t not in v["set"]:
                 v["set"].add(t)
                 v["nomes"].append(t)
-                v["mudou"] = novos = True
-        for m in marcas:  # "omo" e também as de mais palavras ("tio joao"), que as sugestões ao digitar deixam de fora
+                v["mudou"] = new_ones = True
+        for m in brands:  # "omo" e também as de mais palavras ("tio joao"), que as sugestões ao digitar deixam de fora
             m = " ".join(text.norm(m).split())
             if len(m) >= 2 and len(m.split()) <= 3 and m not in v["marcas"]:
                 v["marcas"].add(m)
                 v["mudou"] = True
-        if len(v["nomes"]) > MAX_NOMES_VOCAB:
-            corte = len(v["nomes"]) - MAX_NOMES_VOCAB
-            for x in v["nomes"][:corte]:
+        if len(v["nomes"]) > MAX_VOCAB_NAMES:
+            cutoff = len(v["nomes"]) - MAX_VOCAB_NAMES
+            for x in v["nomes"][:cutoff]:
                 v["set"].discard(x)
-            v["nomes"] = v["nomes"][corte:]
-        if novos:  # as contas e as associações de antes não têm os nomes novos (o KeyError do associadas)
+            v["nomes"] = v["nomes"][cutoff:]
+        if new_ones:  # as contas e as associações de antes não têm os nomes novos (o KeyError do associadas)
             v.update(stats=None, assoc={})
 
 
-def grava_vocab():
+def write_vocab():
     v = vocab()
-    with _vocab_trava:
+    with _vocab_lock:
         if v["mudou"]:
-            data_files.gravar_json(VOCAB, {"nomes": v["nomes"], "marcas": sorted(v["marcas"]), "formas": v.get("formas") or {}, "em": dates.agora()})
+            data_files.write_json(VOCAB, {"nomes": v["nomes"], "marcas": sorted(v["marcas"]), "formas": v.get("formas") or {}, "em": dates.now()})
             v.update(mudou=False, assoc={}, stats=None)  # as associações são refeitas com o vocabulário novo
-    mercado_livre.grava_ml()
+    mercado_livre.write_ml()
 
 
 def stats_vocab():
     """Em quantos nomes cada palavra aparece (df) e quantas vezes abre o nome (primeira)."""
     v = vocab()
     if v["stats"] is None:
-        df, primeira = {}, {}
+        df, first = {}, {}
         for n in v["nomes"]:
             ws = n.split()
-            primeira[ws[0]] = primeira.get(ws[0], 0) + 1
+            first[ws[0]] = first.get(ws[0], 0) + 1
             for t in set(ws):
                 df[t] = df.get(t, 0) + 1
-        v["stats"] = (df, primeira)
+        v["stats"] = (df, first)
     return v["stats"]
 
 
-def _apagas1(w):
+def _erasers1(w):
     return {w[:i] + w[i + 1:] for i in range(len(w))}
 
 
-def _distancia(a, b, limite=2):
+def _distance(a, b, limit=2):
     """Damerau-Levenshtein (troca de vizinhas conta 1), parando quando passa do limite."""
-    if abs(len(a) - len(b)) > limite:
-        return limite + 1
+    if abs(len(a) - len(b)) > limit:
+        return limit + 1
     ant2, ant = None, list(range(len(b) + 1))
     for i in range(1, len(a) + 1):
         cur = [i] + [0] * len(b)
@@ -112,13 +112,13 @@ def _distancia(a, b, limite=2):
             cur[j] = min(ant[j] + 1, cur[j - 1] + 1, ant[j - 1] + (a[i - 1] != b[j - 1]))
             if ant2 is not None and i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:
                 cur[j] = min(cur[j], ant2[j - 2] + 1)
-        if min(cur) > limite:
-            return limite + 1
+        if min(cur) > limit:
+            return limit + 1
         ant2, ant = ant, cur
     return ant[-1]
 
 
-def corrige_palavra(w):
+def fix_word(w):
     """A palavra do vocabulário que a pessoa quis escrever ("lompeza" → "limpeza"), ou None. Só para palavra de 4 letras
     ou mais que nenhum produto visto usa. Pelo jeito do SymSpell: as palavras que, tirando uma letra, ficam iguais."""
     v = vocab()
@@ -131,49 +131,49 @@ def corrige_palavra(w):
         idx = {}
         for x, n in df.items():
             if n >= 2 and len(x) >= 3 and x.isalpha():
-                for d in _apagas1(x) | {x}:
+                for d in _erasers1(x) | {x}:
                     idx.setdefault(d, set()).add(x)
         v.update(corr_idx=idx, corr_de=v["stats"])
     idx = v["corr_idx"]
     cands = set()
-    for d in _apagas1(w) | {w}:
+    for d in _erasers1(w) | {w}:
         cands |= idx.get(d, set())
-    limite = 1 if len(w) <= 5 else 2
-    melhor = None
+    limit = 1 if len(w) <= 5 else 2
+    best = None
     for x in cands:
-        dist = _distancia(w, x, limite)
-        if dist <= limite and (melhor is None or (dist, -df[x]) < (melhor[0], -df[melhor[1]])):
-            melhor = (dist, x)
-    return melhor[1] if melhor else None
+        dist = _distance(w, x, limit)
+        if dist <= limit and (best is None or (dist, -df[x]) < (best[0], -df[best[1]])):
+            best = (dist, x)
+    return best[1] if best else None
 
 
-def corrige_texto(t):
+def fix_text(t):
     """O item com as palavras corrigidas, escrito como a pessoa escreveu (maiúscula, acento das lojas), ou None."""
     v = vocab()
-    mudou = False
+    changed = False
 
-    def troca(m):
-        nonlocal mudou
+    def swap(m):
+        nonlocal changed
         orig = m.group(0)
         k = text.norm(orig)
-        if k in stores_direct.VAZIAS_BUSCA or k in money.UNIDADES:
+        if k in stores_direct.EMPTY_SEARCHES or k in money.UNITS:
             return orig
-        c = corrige_palavra(k)
+        c = fix_word(k)
         if not c:
             return orig
-        mudou = True
-        novo = v.get("formas", {}).get(c) or c
-        return novo[:1].upper() + novo[1:] if orig[:1].isupper() else novo
-    out = re.sub(r"[^\W\d_]+", troca, str(t or ""))
-    return out if mudou and text.norm(out) != text.norm(t) else None
+        changed = True
+        new_item = v.get("formas", {}).get(c) or c
+        return new_item[:1].upper() + new_item[1:] if orig[:1].isupper() else new_item
+    out = re.sub(r"[^\W\d_]+", swap, str(t or ""))
+    return out if changed and text.norm(out) != text.norm(t) else None
 
 
-def sugestoes_para(nomes):
+def suggestions_for(names):
     """{item: item corrigido} dos itens sem preço que parecem digitados errado."""
     out = {}
-    for n in nomes[:40]:
+    for n in names[:40]:
         try:
-            c = corrige_texto(n)
+            c = fix_text(n)
         except Exception:  # noqa: BLE001
             c = None
         if c:

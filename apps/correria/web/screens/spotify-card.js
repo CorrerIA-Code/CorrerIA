@@ -8,7 +8,7 @@ import { NO_SOUND, SpotifyBrowser } from "../api/spotify-browser.js";
 import { askSpotify, formatTime } from "../api/spotify.js";
 import { ic } from "../components/icons.js";
 import { site } from "../shared/ai-usage.js";
-import { desenhar, html, intercalar, keyed, keyedRow, keyedRows, nothing, valorVivo } from "../shared/lit.js";
+import { draw, html, intercalar, keyed, keyedRow, keyedRows, nothing, valorVivo } from "../shared/lit.js";
 import { closeSpotify, hideSpotify, openSpotify } from "./spotify-place.js";
 
 /* A marca do Spotify, com o desenho oficial (https://developer.spotify.com/documentation/design): preta no claro, branca no escuro, nunca menor que 21 px */
@@ -56,7 +56,7 @@ class SpotifyCard extends HTMLElement {
   paint() {
     this.classList.toggle('setup', !!this.setup);
     const stops = this.here() && this.playback.playing, { note } = this;
-    desenhar(html`<header class="spotify-head">${MARK}<h2 class="spotify-owner">${this.owner}</h2>
+    draw(html`<header class="spotify-head">${MARK}<h2 class="spotify-owner">${this.owner}</h2>
         ${roundButton('recolher', 'Recolher o Spotify', () => hideSpotify(), 'spotify-only-card')}${roundButton('maximize', 'Abrir o Spotify', () => openSpotify(), 'spotify-only-bar')}${roundButton('x', stops ? 'Parar e fechar' : 'Fechar', () => closeSpotify(), 'spotify-only-bar')}</header>
       <div class="spotify-body">${this.nowPart()}
         <div class="spotify-note" role="status" ?hidden=${!note}>${note ? keyed(note, html`<p>${note.text}</p>${note.action ? html`<button type="button" class="btn out" @click=${note.action[2]}>${ic(note.action[0], 'ic-s')}${note.action[1]}</button>` : ''}`) : ''}</div>

@@ -1,5 +1,22 @@
 # Mudanças
 
+## 1.154.10
+
+- **IA que demora**: quando ela passa do tempo, a tela diz «A IA não respondeu. Tente de novo.» Antes, dizia que a IA tinha recusado o pedido.
+
+## 1.154.9
+
+- **Erros da IA**: com **Usar IA** ligado, o MemorIA busca todo dia as palavras que dizem por que a IA recusou. Antes, valiam só as que vieram com a versão.
+
+## 1.154.8
+
+- **Textos**: muitas frases ficaram mais curtas e dizem o que fazer. **Baixar banco** virou **Baixar banco de dados**.
+- **Folha mudada em outro aparelho**: o aviso diz «folha», como no resto do MemorIA.
+
+## 1.154.7
+
+- **Por dentro**: os nomes do código passaram para o inglês. Nada muda na tela nem no que está guardado.
+
 ## 1.154.6
 
 - **Telas**: os cartões que aparecem em mais de um módulo, como **IA**, **Falar** e **Exportar**, ficaram com a mesma letra, os mesmos campos e a mesma cor de fundo nos oito.

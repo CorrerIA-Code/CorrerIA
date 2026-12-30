@@ -2,7 +2,7 @@
 computador, o Mais sem o que a barra lateral já tem."""
 from e2e_lib import OVERFLOW, main
 
-CARTAO = """(() => { const c = document.querySelector('.sbar .alto-lista'); if (!c) return null; const s = getComputedStyle(c);
+CARD_ITEM = """(() => { const c = document.querySelector('.sbar .alto-lista'); if (!c) return null; const s = getComputedStyle(c);
   return [!!c.querySelector('.filtros-h'), !!c.querySelector('.agrupar'), !!c.querySelector('.sfilters'), parseFloat(s.borderTopWidth) > 0,
     parseFloat(s.borderTopLeftRadius) > 0]; })()"""
 
@@ -14,7 +14,7 @@ async def body(r, p):
 
     # -- o cartão do alto da busca
     await r.open(pg, "#/buscar", ".sbar")
-    r.eq(await pg.evaluate(CARTAO), [True, True, True, True, True], "o Filtros, os filtros e o Agrupar por dentro de um cartão com borda e cantos")
+    r.eq(await pg.evaluate(CARD_ITEM), [True, True, True, True, True], "o Filtros, os filtros e o Agrupar por dentro de um cartão com borda e cantos")
     r.eq(await pg.locator(".sbar .alto-lista").count(), 1, "um cartão só para os dois")
     r.check(await pg.evaluate(OVERFLOW), "sem rolagem para o lado")
     await r.shot(pg, "busca-cartao")
@@ -52,8 +52,8 @@ async def body(r, p):
     await ctx.close()
     ctx, pc = await r.page(b, "pc", "light", accent="azul")
     await r.open(pc, "#/mais", ".menu-list")
-    itens = await pc.evaluate(vis)
-    r.check("Relatório" not in itens and "Gráficos" not in itens, f"no computador, o Relatório e os Gráficos (1.171.0) só na barra lateral ({itens})")
+    items = await pc.evaluate(vis)
+    r.check("Relatório" not in items and "Gráficos" not in items, f"no computador, o Relatório e os Gráficos (1.171.0) só na barra lateral ({items})")
     top = await pc.evaluate("getComputedStyle([...document.querySelectorAll('.menu-list > li')].find(l => l.offsetParent).querySelector('.menu-row')).borderTopWidth")
     r.eq(top, "0px", "a primeira linha que aparece fica sem a linha de cima")
     await r.shot(pc, "mais-computador")

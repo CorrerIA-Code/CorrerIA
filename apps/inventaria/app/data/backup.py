@@ -19,43 +19,43 @@ import contextlib
 
 # O que cada opção mostra. O backup traz os consumíveis, as garantias e os anexos, e num app novo as opções deles começam desligadas: quem
 # importa precisa ver o que veio
-PARTES = (("itens", "os itens da casa"), ("bens", "os bens"), ("consumiveis", "os consumíveis"), ("zones", "as zonas"),
+PARTS = (("itens", "os itens da casa"), ("bens", "os bens"), ("consumiveis", "os consumíveis"), ("zones", "as zonas"),
           ("garantia", "a garantia"), ("anexos", "os anexos"), ("pecas", "as peças dos itens"))
 
 
-def partes_de(data: dict) -> set:
+def parts_of(data: dict) -> set:
     """As opções que este inventário usa (as chaves do PARTES)."""
     areas = {r.get("id"): r.get("kind") or "itens" for r in data.get("rooms") or []}
-    itens = data.get("items") or []
-    tem = {areas.get(i.get("room")) for i in itens} & {"itens", "bens", "consumiveis"}
-    for opcao, usa in (("zones", lambda i: str(i.get("zone") or "").strip()), ("garantia", lambda i: i.get("warranty") or i.get("arrived") or i.get("card")),
-                       ("anexos", lambda i: clean.clean_anexos(i.get("anexos"))), ("pecas", lambda i: i.get("pecas"))):
-        if any(usa(i) for i in itens):
-            tem.add(opcao)
-    return tem
+    items = data.get("items") or []
+    has = {areas.get(i.get("room")) for i in items} & {"itens", "bens", "consumiveis"}
+    for option, uses in (("zones", lambda i: str(i.get("zone") or "").strip()), ("garantia", lambda i: i.get("warranty") or i.get("arrived") or i.get("card")),
+                       ("anexos", lambda i: clean.clean_attachments(i.get("anexos"))), ("pecas", lambda i: i.get("pecas"))):
+        if any(uses(i) for i in items):
+            has.add(option)
+    return has
 
 
-def ligar_partes(antes=()) -> str:
-    """Depois de trocar o inventário: liga as opções do que veio e não estava aqui (antes: o partes_de anterior; ao importar, nada: liga
+def link_parts(before=()) -> str:
+    """Depois de trocar o inventário: liga as opções do que veio e não estava aqui (antes: o parts_of anterior; ao importar, nada: liga
     tudo o que o arquivo usa). Nunca desliga. Devolve a frase para a tela."""
-    ligada = {"itens": enabled.itens_enabled, "bens": enabled.bens_enabled, "consumiveis": enabled.consumiveis_enabled, "zones": enabled.zones_enabled,
-              "garantia": warranty.garantia_enabled, "anexos": services_attachments.anexos_enabled, "pecas": devices.pecas_on}
+    is_enabled = {"itens": enabled.items_enabled, "bens": enabled.assets_enabled, "consumiveis": enabled.consumables_enabled, "zones": enabled.zones_enabled,
+              "garantia": warranty.warranty_enabled, "anexos": services_attachments.attachments_enabled, "pecas": devices.parts_on}
     with store.STORE.lock:
-        vieram = partes_de(store.STORE.data) - set(antes)
-    quais = {k: nome for k, nome in PARTES if k in vieram and not ligada[k]()}
-    if not quais:
+        came_list = parts_of(store.STORE.data) - set(before)
+    which_ones = {k: name for k, name in PARTS if k in came_list and not is_enabled[k]()}
+    if not which_ones:
         return ""
     try:
-        options.aplicar_ajustes({k: True for k in quais})
+        options.apply_settings({k: True for k in which_ones})
     except settings.ApiError as e:  # as opções não gravaram: o inventário já entrou
-        settings.log.warning("Importar: não liguei %s: %s", ", ".join(quais), e.msg)
+        settings.log.warning("Importar: não liguei %s: %s", ", ".join(which_ones), e.msg)
         return ""
-    return f"Liguei {text.lista_e(quais.values())}, que {'veio' if list(quais) == ['garantia'] else 'vieram'} junto."
+    return f"Liguei {text.list_e(which_ones.values())}, que {'veio' if list(which_ones) == ['garantia'] else 'vieram'} junto."
 
 
-def com_ligou(out: dict, antes=()) -> dict:
-    frase = ligar_partes(antes)
-    return dict(out, ligou=frase) if frase else out
+def with_enabled(out: dict, before=()) -> dict:
+    sentence = link_parts(before)
+    return dict(out, ligou=sentence) if sentence else out
 
 
 # ---------------------------------------------------------------------------
@@ -68,10 +68,10 @@ def export_csv_bytes() -> bytes:
     with store.STORE.lock:
         # Marca e Modelo depois do Item (vazias no item sem elas). A Validade e o Lote dos consumíveis. No fim, e só com algum emprestado, com quem
         # está
-        emp = any(it.get("lentTo") for it in store.STORE.data["items"])
-        usa = any(it.get("pecas") for it in store.STORE.data["items"])
+        is_lent = any(it.get("lentTo") for it in store.STORE.data["items"])
+        uses = any(it.get("pecas") for it in store.STORE.data["items"])
         w.writerow(["Código", "Cômodo", "Zona", "Item", "Marca", "Modelo", "Detalhes", "Categoria", "Quantidade", "Valor (R$)", "Fotos", "Criado em",
-                    "Atualizado em", "Validade", "Lote", *(["Emprestado para", "Emprestado desde"] if emp else []), *(["O que ele usa"] if usa else [])])
+                    "Atualizado em", "Validade", "Lote", *(["Emprestado para", "Emprestado desde"] if is_lent else []), *(["O que ele usa"] if uses else [])])
         for it in store.STORE.sorted_items():
             room = store.STORE.room(it["room"]) or {}
             try:
@@ -82,9 +82,9 @@ def export_csv_bytes() -> bytes:
                 store.STORE.tag(it), room.get("name", it["room"]), it.get("zone", ""), it.get("name", ""), it.get("brand") or "", it.get("model") or "",
                 it.get("details", ""), store.STORE.cat_of(it), it.get("qty", "1"),
                 f"{v:.2f}".replace(".", ","), ", ".join(it.get("photos") or []),
-                it.get("createdAt") or "", it.get("updatedAt") or "", dates.dia_br(dates.validade_de(it)), it.get("lote") or "",
-                *([it.get("lentTo") or "", dates.dia_br(it.get("lentAt"))] if emp else []),
-                *(["; ".join(devices.peca_txt(p) for p in it.get("pecas") or [])] if usa else []),
+                it.get("createdAt") or "", it.get("updatedAt") or "", dates.br_day(dates.validity_of(it)), it.get("lote") or "",
+                *([it.get("lentTo") or "", dates.br_day(it.get("lentAt"))] if is_lent else []),
+                *(["; ".join(devices.part_txt(p) for p in it.get("pecas") or [])] if uses else []),
             ])
     return ("﻿" + out.getvalue()).encode("utf-8")
 
@@ -112,7 +112,7 @@ def write_zip(fileobj) -> None:
         used = sorted(p for p in {p for i in store.STORE.data["items"] for p in i.get("photos") or []} |
                       {p.get("file") for r in store.STORE.data["rooms"] for p in r.get("photos") or [] if isinstance(p, dict)}
                       if isinstance(p, str) and settings.SAFE_FILE.fullmatch(p))  # nada de fora de photos/ (nome vindo de um .json importado)
-        anexos = sorted(store.STORE.anexos_em_uso())
+        attachments = sorted(store.STORE.attachments_in_use())
     csv_bytes = export_csv_bytes()
     with zipfile.ZipFile(fileobj, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("inventario.json", data)
@@ -123,13 +123,13 @@ def write_zip(fileobj) -> None:
                 p = os.path.join(d, name)
                 if os.path.isfile(p):
                     z.write(p, f"{sub}/{name}", compress_type=zipfile.ZIP_STORED)
-        for name in anexos:
-            p = os.path.join(settings.ANEXOS_DIR, name)
+        for name in attachments:
+            p = os.path.join(settings.ATTACHMENTS_DIR, name)
             if os.path.isfile(p):
                 z.write(p, f"anexos/{name}", compress_type=zipfile.ZIP_DEFLATED if name.endswith(".pdf") else zipfile.ZIP_STORED)
 
 
-def backups_list(avisa=False):
+def backups_list(notifies=False):
     """Os .zip da pasta share, do mais novo ao mais velho. avisa (o Ver backups): a pasta que está lá e não abre é um erro, não
     uma lista vazia."""
     try:
@@ -138,7 +138,7 @@ def backups_list(avisa=False):
         return []
     except OSError as e:
         settings.log.warning("Backups: não li a pasta share: %s", e)
-        if avisa:
+        if notifies:
             raise settings.ApiError(500, "Não consegui ler a pasta dos backups. Tente de novo.") from None
         return []
     out = []
@@ -147,35 +147,35 @@ def backups_list(avisa=False):
         try:
             out.append({"name": n, "size": os.path.getsize(p),
                         "date": datetime.fromtimestamp(os.path.getmtime(p)).astimezone().isoformat(timespec="seconds")})
-        except OSError:  # Um velho saiu agora mesmo (o podar_backups)
+        except OSError:  # Um velho saiu agora mesmo (o prune_backups)
             continue
     return sorted(out, key=lambda b: b["date"], reverse=True)
 
 
-def exigir_dados():
+def require_data():
     """Com os dados sem abrir, um backup, uma exportação ou o relatório sairia com a casa vazia, e a IA da Conversa
     diria que não há nada nela."""
-    if store.STORE.ruim:
-        raise settings.ApiError(409, settings.NAO_ABRIU)
+    if store.STORE.bad:
+        raise settings.ApiError(409, settings.DID_NOT_OPEN)
 
 
 BACKUPS_MAX = 10  # Ficam os últimos; os mais velhos saem (cada um leva as fotos: a pasta share enchia)
 BACKUP_DO_APP = re.compile(r"inventario-\d{4}-\d{2}-\d{2}-\d{4}(?:-\d+)?\.zip")  # o nome que o Criar backup dá
-BACKUP_CADA = 7 * 86400
+BACKUP_EVERY = 7 * 86400
 BACKUP_TICK = 3600  # o Criar backup sozinho olha de hora em hora (s)
-BACKUP_ESPERA = max(1, int(os.environ.get("INV_BACKUP_ESPERA") or 60))  # e a primeira vez, 1 minuto depois de abrir
-BACKUP_LIVRE = 2_000_000_000  # o sozinho nunca enche o disco: com menos que isto livre (2 GB) na pasta share, ele espera
+BACKUP_WAIT = max(1, int(os.environ.get("INV_BACKUP_ESPERA") or 60))  # e a primeira vez, 1 minuto depois de abrir
+BACKUP_FREE = 2_000_000_000  # o sozinho nunca enche o disco: com menos que isto livre (2 GB) na pasta share, ele espera
 BACKUP_LOCK = threading.RLock()  # um por vez: dois no mesmo minuto escreviam no mesmo arquivo
 
 
-def backups_do_app() -> list:
+def app_backups() -> list:
     """Os que o Criar backup fez. Não contam a cópia de antes de importar ou de restaurar nem um .zip que a pessoa pôs na pasta."""
     return [b for b in backups_list() if BACKUP_DO_APP.fullmatch(b["name"])]
 
 
-def podar_backups(novo: str):
+def prune_backups(new_item: str):
     """Ficam os BACKUPS_MAX últimos do Criar backup, contando o novo (que fica mesmo com o relógio trocado)."""
-    for b in [b for b in backups_do_app() if b["name"] != novo][BACKUPS_MAX - 1:]:
+    for b in [b for b in app_backups() if b["name"] != new_item][BACKUPS_MAX - 1:]:
         try:
             os.unlink(os.path.join(settings.SHARE_DIR, b["name"]))
         except OSError as e:  # sai no próximo
@@ -183,9 +183,9 @@ def podar_backups(novo: str):
 
 
 def create_backup(prefix="inventario") -> dict:
-    exigir_dados()
+    require_data()
     if not share_available():
-        raise settings.ApiError(500, restore.SEM_SHARE)
+        raise settings.ApiError(500, restore.NO_SHARE)
     with BACKUP_LOCK:
         os.makedirs(settings.SHARE_DIR, exist_ok=True)
         name = f"{prefix}-{dates.stamp()}.zip"
@@ -203,10 +203,10 @@ def create_backup(prefix="inventario") -> dict:
                 os.unlink(tmp)
             if isinstance(e, OSError):  # A pasta share cheia ou fora: o texto da família
                 settings.log.warning("Backup: não gravou na pasta share: %s", e)
-                raise settings.ApiError(500, restore.SEM_SHARE) from None
+                raise settings.ApiError(500, restore.NO_SHARE) from None
             raise
         if prefix == "inventario":
-            podar_backups(name)
+            prune_backups(name)
         return next(b for b in backups_list() if b["name"] == name)
 
 
@@ -220,48 +220,48 @@ def backup_auto() -> bool:
     return store.STORE.settings.get("backup_auto") is not False
 
 
-def pasta_share() -> str:
+def share_folder() -> str:
     """Onde o próximo backup vai: a share/inventario ou, antes do primeiro, a share."""
     return settings.SHARE_DIR if os.path.isdir(settings.SHARE_DIR) else os.path.dirname(settings.SHARE_DIR.rstrip("/"))
 
 
-def espaco_livre() -> int:
+def free_space() -> int:
     """Quantos bytes livres há na pasta share (os testes trocam esta função)."""
-    return shutil.disk_usage(pasta_share()).free
+    return shutil.disk_usage(share_folder()).free
 
 
-def sem_espaco() -> bool:
+def without_space() -> bool:
     """Menos de 2 GB livres: o backup sozinho espera (cada um leva as fotos). Sem como perguntar, vale como tem espaço."""
     try:
-        return espaco_livre() < BACKUP_LIVRE
+        return free_space() < BACKUP_FREE
     except OSError:
         return False
 
 
-def backup_falta(agora: float | None = None) -> bool:
+def backup_missing(now: float | None = None) -> bool:
     """A pasta share deixa gravar e não há nenhum backup dos últimos 7 dias."""
-    if not share_available() or not os.access(pasta_share(), os.W_OK):
+    if not share_available() or not os.access(share_folder(), os.W_OK):
         return False
-    agora = time.time() if agora is None else agora
-    return not any(agora - datetime.fromisoformat(b["date"]).timestamp() < BACKUP_CADA for b in backups_do_app())
+    now = time.time() if now is None else now
+    return not any(now - datetime.fromisoformat(b["date"]).timestamp() < BACKUP_EVERY for b in app_backups())
 
 
-def backup_sozinho(agora: float | None = None):
+def auto_backup(now: float | None = None):
     """O backup da semana, se falta. Com os dados sem abrir, a casa vazia ou o disco quase cheio, nada. Devolve o backup, ou None."""
     with BACKUP_LOCK:  # um que alguém está criando agora já vale
-        if not backup_auto() or store.STORE.ruim or not store.STORE.has_data() or not backup_falta(agora):
+        if not backup_auto() or store.STORE.bad or not store.STORE.has_data() or not backup_missing(now):
             return None
-        if sem_espaco():
+        if without_space():
             settings.log.warning("Backup sozinho: não criei, há menos de 2 GB livres na pasta share")
             return None
-        novo = create_backup()
-    settings.log.info("Backup sozinho: %s", novo["name"])
-    return novo
+        new_item = create_backup()
+    settings.log.info("Backup sozinho: %s", new_item["name"])
+    return new_item
 
 
-def backup_olhar():
+def backup_look():
     try:
-        backup_sozinho()
+        auto_backup()
     except settings.ApiError as e:
         settings.log.warning("Backup sozinho: %s", e.msg)
     except Exception:  # noqa: BLE001
@@ -269,9 +269,9 @@ def backup_olhar():
 
 
 def backup_loop():
-    time.sleep(BACKUP_ESPERA)
+    time.sleep(BACKUP_WAIT)
     while True:
-        backup_olhar()
+        backup_look()
         time.sleep(BACKUP_TICK)
 
 

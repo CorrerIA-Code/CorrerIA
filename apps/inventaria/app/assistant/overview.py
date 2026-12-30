@@ -21,274 +21,274 @@ from assistant import items as assistant_items
 from assistant import rooms as assistant_rooms
 
 
-def _taxas():
+def _rates():
     """Com o Valor de hoje ligado (a depreciação do GerencIA), as taxas de cada categoria; senão, None."""
-    return gerencia.gerencia_taxas() if enabled.deprec_enabled() else None
+    return gerencia.gerencia_rates() if enabled.deprec_enabled() else None
 
 
-def _dias_txt(n: int, passado: str, futuro: str) -> str:
+def _days_txt(n: int, past: str, future: str) -> str:
     """«acabou ontem», «acabou há 3 dias», «acaba hoje», «acaba amanhã», «acaba em 5 dias»."""
     if n < 0:
-        return f"{passado} ontem" if n == -1 else f"{passado} há {-n} dias"
-    return f"{futuro} hoje" if n == 0 else f"{futuro} amanhã" if n == 1 else f"{futuro} em {n} dias"
+        return f"{past} ontem" if n == -1 else f"{past} há {-n} dias"
+    return f"{future} hoje" if n == 0 else f"{future} amanhã" if n == 1 else f"{future} em {n} dias"
 
 
-def _agora() -> str:
+def _now() -> str:
     """O que vale agora, para o Agora do CorrerIA: {linhas: [{texto, detalhe?, tom?: atrasado|hoje}], total}. Os recalls por ler na frente;
-    depois os consumíveis que acabaram ou acabam em AGORA_ACABA dias e as garantias que acabam em AGORA_GARANTIA dias, pela data; no fim,
-    as notas fiscais por lançar (AGORA_NOTAS linhas) e as outras novidades (AGORA_NOVAS), que não tiram o lugar dos outros. O que já está
+    depois os consumíveis que acabaram ou acabam em NOW_RUNS_OUT dias e as garantias que acabam em NOW_WARRANTY dias, pela data; no fim,
+    as notas fiscais por lançar (NOW_NOTES linhas) e as outras novidades (NOW_NEW), que não tiram o lugar dos outros. O que já está
     na lista de compras do EconomIA diz isso no detalhe e no na_lista. notas_por_lancar e novidades_para_ler dizem quantas são."""
     from datetime import date
-    hoje = news_mod.news_today()
-    na_lista = economia.lista_sabida(economia.consumiveis_acabando(definitions.AGORA_ACABA))
-    itens = []
+    today = news_mod.news_today()
+    in_list = economia.known_list(economia.running_out_consumables(definitions.NOW_RUNS_OUT))
+    items = []
     for it in enabled.visible_data()[1]:
-        nome = " ".join(str(it.get("name") or "").split())[:90] or "(sem nome)"
-        if values._eh_cons(it):
-            fim = dates.fim_de(it)
-            n = (date.fromisoformat(fim) - hoje).days if fim else None
-            if n is not None and n <= definitions.AGORA_ACABA:
-                tom = "atrasado" if n < 0 else "hoje" if n == 0 else ""
-                na = it["id"] in na_lista
-                itens.append((n, {"texto": nome, "detalhe": _dias_txt(n, *(("venceu", "vence") if dates.pela_validade(it) else ("acabou", "acaba"))) + (" · na lista de compras" if na else ""),
-                                  **({"tom": tom} if tom else {}), "tipo": "consumivel", **({"na_lista": True} if na else {})}))
+        name = " ".join(str(it.get("name") or "").split())[:90] or "(sem nome)"
+        if values._is_cons(it):
+            end = dates.end_of(it)
+            n = (date.fromisoformat(end) - today).days if end else None
+            if n is not None and n <= definitions.NOW_RUNS_OUT:
+                hue = "atrasado" if n < 0 else "hoje" if n == 0 else ""
+                na = it["id"] in in_list
+                items.append((n, {"texto": name, "detalhe": _days_txt(n, *(("venceu", "vence") if dates.by_expiry(it) else ("acabou", "acaba"))) + (" · na lista de compras" if na else ""),
+                                  **({"tom": hue} if hue else {}), "tipo": "consumivel", **({"na_lista": True} if na else {})}))
         else:
             n = warranty.warranty_days(it)
-            if n is not None and 0 <= n <= definitions.AGORA_GARANTIA:
-                itens.append((n, {"texto": nome, "detalhe": "garantia " + _dias_txt(n, "acabou", "acaba"), **({"tom": "hoje"} if n == 0 else {}), "tipo": "garantia"}))
-            if warranty.bilhete_falta(it):
-                n = (date.fromisoformat(it["warranty"]) - hoje).days
-                itens.append((n, {"texto": nome, "detalhe": f"emitir o bilhete da garantia do cartão até {dates.dia_br(it['warranty'])}", "tipo": "garantia"}))
-            p = warranty.prazo_devolver(it)
+            if n is not None and 0 <= n <= definitions.NOW_WARRANTY:
+                items.append((n, {"texto": name, "detalhe": "garantia " + _days_txt(n, "acabou", "acaba"), **({"tom": "hoje"} if n == 0 else {}), "tipo": "garantia"}))
+            if warranty.ticket_missing(it):
+                n = (date.fromisoformat(it["warranty"]) - today).days
+                items.append((n, {"texto": name, "detalhe": f"emitir o bilhete da garantia do cartão até {dates.br_day(it['warranty'])}", "tipo": "garantia"}))
+            p = warranty.return_due_date(it)
             if p and p[0] == "devolver":
-                itens.append((p[2], {"texto": nome, "detalhe": "dá para devolver até " + ("hoje" if p[2] == 0 else "amanhã" if p[2] == 1 else dates.dia_br(p[1])),
+                items.append((p[2], {"texto": name, "detalhe": "dá para devolver até " + ("hoje" if p[2] == 0 else "amanhã" if p[2] == 1 else dates.br_day(p[1])),
                                      **({"tom": "hoje"} if p[2] == 0 else {}), "tipo": "garantia"}))
-    itens.sort(key=lambda x: x[0])
-    conta, cabem = {}, []
-    for _, linha in itens:
-        conta[linha["tipo"]] = conta.get(linha["tipo"], 0) + 1
-        if conta[linha["tipo"]] <= definitions.AGORA_MAX:
-            cabem.append(linha)
-    notas = receipts.notas_por_lancar()
-    papel = [{"texto": n["emitente"][:90], "detalhe": " · ".join(x for x in (
+    items.sort(key=lambda x: x[0])
+    account, they_fit = {}, []
+    for _, row in items:
+        account[row["tipo"]] = account.get(row["tipo"], 0) + 1
+        if account[row["tipo"]] <= definitions.NOW_MAX:
+            they_fit.append(row)
+    notes_list = receipts.invoices_to_post()
+    role = [{"texto": n["emitente"][:90], "detalhe": " · ".join(x for x in (
         "confira no GerencIA se o gasto entrou" if n.get("gasto_duvida") else "falta lançar o gasto no GerencIA" if n.get("falta_gasto") else "nota por lançar", n["data"],
-        f"{n['qtd_itens']} {'item' if n['qtd_itens'] == 1 else 'itens'}", f"R$ {n['total']:.2f}".replace(".", ",")) if x), "tipo": "nota"} for n in notas[:definitions.AGORA_NOTAS]]
-    novas = news_mod.novas_por_ler()
-    ler = [{"texto": n["nome"][:90], "detalhe": n["titulo"][:90] if n.get("recall") else f"novidade: {n['titulo'][:80]}",
-            **({"tom": "atrasado"} if n.get("recall") else {}), "tipo": "recall" if n.get("recall") else "novidade"} for n in novas[:definitions.AGORA_NOVAS]]
-    return values._json({"linhas": [x for x in ler if x["tipo"] == "recall"] + cabem + papel + [x for x in ler if x["tipo"] == "novidade"],
-                  "total": len(itens) + len(notas) + len(novas), **({"notas_por_lancar": len(notas)} if notas else {}),
-                  **({"novidades_para_ler": len(novas)} if novas else {})})
+        f"{n['qtd_itens']} {'item' if n['qtd_itens'] == 1 else 'itens'}", f"R$ {n['total']:.2f}".replace(".", ",")) if x), "tipo": "nota"} for n in notes_list[:definitions.NOW_NOTES]]
+    new_list = news_mod.unread_news()
+    read = [{"texto": n["nome"][:90], "detalhe": n["titulo"][:90] if n.get("recall") else f"novidade: {n['titulo'][:80]}",
+            **({"tom": "atrasado"} if n.get("recall") else {}), "tipo": "recall" if n.get("recall") else "novidade"} for n in new_list[:definitions.NOW_NEW]]
+    return values._json({"linhas": [x for x in read if x["tipo"] == "recall"] + they_fit + role + [x for x in read if x["tipo"] == "novidade"],
+                  "total": len(items) + len(notes_list) + len(new_list), **({"notas_por_lancar": len(notes_list)} if notes_list else {}),
+                  **({"novidades_para_ler": len(new_list)} if new_list else {})})
 
 
-def _resumo() -> str:
-    rooms, items = enabled.visible_data(consumiveis=False)  # o patrimônio; os consumíveis vêm à parte, no fim
-    consumiveis = [i for i in enabled.visible_data()[1] if (store.STORE.room(i.get("room")) or {}).get("kind") == "consumiveis"]
+def _summary() -> str:
+    rooms, items = enabled.visible_data(consumables=False)  # o patrimônio; os consumíveis vêm à parte, no fim
+    consumables = [i for i in enabled.visible_data()[1] if (store.STORE.room(i.get("room")) or {}).get("kind") == "consumiveis"]
     cats = store.STORE.cat_map()
-    taxas = _taxas()
-    val = lambda i: values._bruto(i, taxas)  # noqa: E731
-    zonas = enabled.zones_enabled()
-    por_comodo = {}
+    rates = _rates()
+    val = lambda i: values._gross(i, rates)  # noqa: E731
+    zone_list = enabled.zones_enabled()
+    by_room = {}
     for it in items:
-        por_comodo.setdefault(it.get("room"), []).append(it)
-    comodos, bens = [], None
+        by_room.setdefault(it.get("room"), []).append(it)
+    room_list, assets = [], None
     for r in sorted(rooms, key=lambda r: r.get("order", 0)):
-        its = por_comodo.get(r["id"], [])
+        its = by_room.get(r["id"], [])
         c = {"id": r["id"], "codigo": r.get("code") or "", "nome": r.get("name") or r["id"], "itens": len(its),
              "valor": round(sum(val(i) for i in its), 2)}
         if r.get("kind") == "bens":
-            grupos = {}
+            groups = {}
             for i in its:
                 g = cats.get(i.get("cat")) if i.get("cat") in ("imoveis", "veiculos") else "Outros"
-                grupos[g] = round(grupos.get(g, 0) + val(i), 2)
-            bens = dict(c, por_tipo=grupos)
+                groups[g] = round(groups.get(g, 0) + val(i), 2)
+            assets = dict(c, por_tipo=groups)
             continue
-        if zonas:
+        if zone_list:
             zs = []
             for i in sorted(its, key=lambda i: i.get("seq") or 0):
                 z = " ".join(str(i.get("zone") or "").split())
                 if z and z not in zs:
                     zs.append(z)
             c["zonas"] = zs
-        comodos.append(dict(c, **assistant_rooms._conferido(r)))
+        room_list.append(dict(c, **assistant_rooms._checked(r)))
     total = round(sum(val(i) for i in items), 2)
     out = {"total": total, "itens": len(items)}
-    if taxas:
+    if rates:
         out["valores"] = "de hoje, como na tela (Valor de hoje ligado: a depreciação do GerencIA)"
-    if bens is not None:
-        out["dentro_de_casa"] = round(sum(val(i) for i in items if i.get("room") != bens["id"]), 2)
-    out["comodos"] = comodos
-    if enabled.bens_enabled():
-        out["bens"] = bens or {"itens": 0, "valor": 0, "obs": "Ainda sem bens: o primeiro cadastrado com comodo Bens cria a área."}
-    conta = {}
+    if assets is not None:
+        out["dentro_de_casa"] = round(sum(val(i) for i in items if i.get("room") != assets["id"]), 2)
+    out["comodos"] = room_list
+    if enabled.assets_enabled():
+        out["bens"] = assets or {"itens": 0, "valor": 0, "obs": "Ainda sem bens: o primeiro cadastrado com comodo Bens cria a área."}
+    account = {}
     for i in items:
         k = i.get("cat") if i.get("cat") in cats else "outros"
-        n, v = conta.get(k, (0, 0.0))
-        conta[k] = (n + 1, v + val(i))
-    out["categorias"] = [{"id": k, "nome": v, "itens": conta.get(k, (0, 0))[0], "valor": round(conta.get(k, (0, 0.0))[1], 2)} for k, v in cats.items()]
-    out["mais_valiosos"] = [values._linha(i, cats, taxas) for i in sorted(items, key=lambda i: -val(i))[:definitions.MAX_RESUMO]]
-    out["ultimos_cadastrados"] = [dict(values._linha(i, cats, taxas), cadastrado_em=str(i.get("createdAt") or "")[:10])
-                                  for i in sorted(items, key=lambda i: str(i.get("createdAt") or ""), reverse=True)[:definitions.MAX_RESUMO]]
-    if enabled.consumiveis_enabled():
+        n, v = account.get(k, (0, 0.0))
+        account[k] = (n + 1, v + val(i))
+    out["categorias"] = [{"id": k, "nome": v, "itens": account.get(k, (0, 0))[0], "valor": round(account.get(k, (0, 0.0))[1], 2)} for k, v in cats.items()]
+    out["mais_valiosos"] = [values._row(i, cats, rates) for i in sorted(items, key=lambda i: -val(i))[:definitions.MAX_SUMMARY]]
+    out["ultimos_cadastrados"] = [dict(values._row(i, cats, rates), cadastrado_em=str(i.get("createdAt") or "")[:10])
+                                  for i in sorted(items, key=lambda i: str(i.get("createdAt") or ""), reverse=True)[:definitions.MAX_SUMMARY]]
+    if enabled.consumables_enabled():
         out["categorias_consumiveis"] = [{"id": c["id"], "nome": c["name"]} for c in store.STORE.cons_cats()]
-        out["consumiveis"] = {"itens": len(consumiveis), "obs": "O que se gasta e se compra de novo; fora do total, sem quantidade e sem valor: "
+        out["consumiveis"] = {"itens": len(consumables), "obs": "O que se gasta e se compra de novo; fora do total, sem quantidade e sem valor: "
                                                                  "com a duração estimada (duracao_dias). Cadastre com comodo Consumíveis.",
-                              "lista": [values._linha(i, cats, taxas) for i in sorted(consumiveis, key=lambda i: i.get("seq") or 0)[:definitions.MAX_RESUMO * 3]]}
-    out["opcoes"] = {"zonas": zonas, "itens_da_casa": enabled.itens_enabled(), "bens": enabled.bens_enabled(), "consumiveis": enabled.consumiveis_enabled(),
-                     "consumiveis_por_comodo": enabled.cons_comodo_enabled(), "novidades": news_settings.news_enabled(), "garantia": warranty.garantia_enabled()}
+                              "lista": [values._row(i, cats, rates) for i in sorted(consumables, key=lambda i: i.get("seq") or 0)[:definitions.MAX_SUMMARY * 3]]}
+    out["opcoes"] = {"zonas": zone_list, "itens_da_casa": enabled.items_enabled(), "bens": enabled.assets_enabled(), "consumiveis": enabled.consumables_enabled(),
+                     "consumiveis_por_comodo": enabled.cons_room_enabled(), "novidades": news_settings.news_enabled(), "garantia": warranty.warranty_enabled()}
     return values._json(out)
 
 
-def _buscar(a) -> str:
-    arq = a.get("arquivados")
-    if arq not in (None, "", True, False):
-        raise values.ErroFerramenta("arquivados é true ou false.")
-    gosto = {"amei": "amei", "odiei": "odiei"}.get(a.get("gosto")) if a.get("gosto") not in (None, "") else None
-    if a.get("gosto") not in (None, "") and not gosto:
-        raise values.ErroFerramenta("gosto: amei ou odiei.")
-    rooms, items = enabled.visible_data(arquivados=arq is True or (gosto is not None and arq is None))  # O amado arquivado também
-    if gosto:
-        items = [i for i in items if (clean.clean_gosto(i.get("gosto")) or {}).get("v") == gosto]
-    if arq is True:  # Só os consumíveis arquivados
+def _fetch(a) -> str:
+    file = a.get("arquivados")
+    if file not in (None, "", True, False):
+        raise values.ToolError("arquivados é true ou false.")
+    taste = {"amei": "amei", "odiei": "odiei"}.get(a.get("gosto")) if a.get("gosto") not in (None, "") else None
+    if a.get("gosto") not in (None, "") and not taste:
+        raise values.ToolError("gosto: amei ou odiei.")
+    rooms, items = enabled.visible_data(archived=file is True or (taste is not None and file is None))  # O amado arquivado também
+    if taste:
+        items = [i for i in items if (clean.clean_taste(i.get("gosto")) or {}).get("v") == taste]
+    if file is True:  # Só os consumíveis arquivados
         items = [i for i in items if i.get("archived")]
     cats = store.STORE.cat_map()
-    room = values._achar_comodo(a["comodo"], criar_bens=True) if a.get("comodo") not in (None, "") else None
+    room = values._find_room(a["comodo"], create_assets=True) if a.get("comodo") not in (None, "") else None
     if isinstance(room, str):  # a área (Bens ou Consumíveis) ainda não existe: nenhum
         room = {"id": None}
     cat = None
     if a.get("categoria") not in (None, ""):
         try:
-            cat = values._achar_categoria(a["categoria"])
-        except values.ErroFerramenta:
-            if not enabled.consumiveis_enabled():
+            cat = values._find_category(a["categoria"])
+        except values.ToolError:
+            if not enabled.consumables_enabled():
                 raise
-            cat = values._achar_categoria(a["categoria"], cons=True)
-    vmin = values._valor(a["valor_min"]) if a.get("valor_min") not in (None, "") else None
-    vmax = values._valor(a["valor_max"]) if a.get("valor_max") not in (None, "") else None
-    sem_foto = a.get("sem_foto")
-    if sem_foto not in (None, "", True, False):
-        raise values.ErroFerramenta("sem_foto é true ou false.")
-    falta = a.get("falta") if a.get("falta") not in (None, "", []) else None
-    if falta is not None:
-        falta = {falta} if isinstance(falta, str) else set(falta) if isinstance(falta, list) and all(isinstance(x, str) for x in falta) else {""}
-        if falta - set(definitions.FALTA):
-            raise values.ErroFerramenta("falta: foto, valor, nota (uma ou mais).")
-        if not enabled.itens_enabled():
-            raise values.ErroFerramenta(definitions.DESLIGADO["areas"])
-    acaba = a.get("acaba_em_dias")
-    if acaba is not None and (isinstance(acaba, bool) or not isinstance(acaba, (int, float)) or acaba != int(acaba) or not 0 <= acaba <= 3650):
-        raise values.ErroFerramenta("acaba_em_dias: de 0 a 3650 (7 é esta semana).")
-    ate = (news_mod.news_today() + timedelta(days=int(acaba))).isoformat() if acaba is not None else None
+            cat = values._find_category(a["categoria"], cons=True)
+    vmin = values._value(a["valor_min"]) if a.get("valor_min") not in (None, "") else None
+    vmax = values._value(a["valor_max"]) if a.get("valor_max") not in (None, "") else None
+    no_photo = a.get("sem_foto")
+    if no_photo not in (None, "", True, False):
+        raise values.ToolError("sem_foto é true ou false.")
+    missing = a.get("falta") if a.get("falta") not in (None, "", []) else None
+    if missing is not None:
+        missing = {missing} if isinstance(missing, str) else set(missing) if isinstance(missing, list) and all(isinstance(x, str) for x in missing) else {""}
+        if missing - set(definitions.MISSING):
+            raise values.ToolError("falta: foto, valor, nota (uma ou mais).")
+        if not enabled.items_enabled():
+            raise values.ToolError(definitions.DISABLED["areas"])
+    runs_out = a.get("acaba_em_dias")
+    if runs_out is not None and (isinstance(runs_out, bool) or not isinstance(runs_out, (int, float)) or runs_out != int(runs_out) or not 0 <= runs_out <= 3650):
+        raise values.ToolError("acaba_em_dias: de 0 a 3650 (7 é esta semana).")
+    until = (news_mod.news_today() + timedelta(days=int(runs_out))).isoformat() if runs_out is not None else None
     # Um período qualquer do Dura até, como o Outro da tela
-    p_de, p_ate = (values._dia(a.get(k), k) for k in ("acaba_de", "acaba_ate"))
-    if p_de and p_ate and p_de > p_ate:
-        raise values.ErroFerramenta("acaba_de é depois de acaba_ate.")
-    vence = a.get("vencimento")
-    if vence not in (None, "") and vence not in dict(definitions.VENCE):
-        raise values.ErroFerramenta("vencimento: " + ", ".join(k for k, _ in definitions.VENCE) + ".")
-    gar = a.get("garantia_em_dias")
-    if gar is not None and (isinstance(gar, bool) or not isinstance(gar, (int, float)) or gar != int(gar) or not 0 <= gar <= 3650):
-        raise values.ErroFerramenta("garantia_em_dias: de 0 a 3650 (60 é os próximos dois meses).")
-    if (gar is not None or a.get("ordem") == "garantia") and not warranty.garantia_enabled():
-        raise values.ErroFerramenta(assistant_items.GARANTIA_OFF)
+    p_of, p_until = (values._day(a.get(k), k) for k in ("acaba_de", "acaba_ate"))
+    if p_of and p_until and p_of > p_until:
+        raise values.ToolError("acaba_de é depois de acaba_ate.")
+    due = a.get("vencimento")
+    if due not in (None, "") and due not in dict(definitions.DUE):
+        raise values.ToolError("vencimento: " + ", ".join(k for k, _ in definitions.DUE) + ".")
+    war = a.get("garantia_em_dias")
+    if war is not None and (isinstance(war, bool) or not isinstance(war, (int, float)) or war != int(war) or not 0 <= war <= 3650):
+        raise values.ToolError("garantia_em_dias: de 0 a 3650 (60 é os próximos dois meses).")
+    if (war is not None or a.get("ordem") == "garantia") and not warranty.warranty_enabled():
+        raise values.ToolError(assistant_items.WARRANTY_OFF)
     if vmin is not None and vmax is not None and vmax < vmin:
-        raise values.ErroFerramenta("valor_max é menor que valor_min.")
-    zonas = enabled.zones_enabled()
-    zona = text.fold(" ".join(str(a.get("zona") or "").split())) if a.get("zona") not in (None, "") else None
-    if zona is not None and not zonas:
-        raise values.ErroFerramenta("As zonas estão desligadas no InventarIA. Busque sem a zona.")
-    palavras = [text.fold(w) for w in str(a.get("texto") or "").split()][:12]
-    usado = (assistant_items._usado_em(a["usado_em"]) or None) if a.get("usado_em") not in (None, "") else None
-    ordem = a.get("ordem") or ("acaba" if ate or vence or p_de or p_ate else "garantia" if gar is not None else "codigo")
-    if ordem not in ("codigo", "valor", "nome", "recentes", "acaba", "garantia"):
-        raise values.ErroFerramenta("ordem: codigo, valor, nome, recentes, acaba ou garantia.")
-    lim = a.get("limite", definitions.PADRAO_LISTA)
-    if isinstance(lim, bool) or not isinstance(lim, (int, float)) or not 1 <= int(lim) <= definitions.MAX_LISTA:
-        raise values.ErroFerramenta(f"limite: de 1 a {definitions.MAX_LISTA}.")
-    taxas = _taxas()
-    achados = []
+        raise values.ToolError("valor_max é menor que valor_min.")
+    zone_list = enabled.zones_enabled()
+    zone = text.fold(" ".join(str(a.get("zona") or "").split())) if a.get("zona") not in (None, "") else None
+    if zone is not None and not zone_list:
+        raise values.ToolError("As zonas estão desligadas no InventarIA. Busque sem a zona.")
+    words = [text.fold(w) for w in str(a.get("texto") or "").split()][:12]
+    used = (assistant_items._used_at(a["usado_em"]) or None) if a.get("usado_em") not in (None, "") else None
+    sequence = a.get("ordem") or ("acaba" if until or due or p_of or p_until else "garantia" if war is not None else "codigo")
+    if sequence not in ("codigo", "valor", "nome", "recentes", "acaba", "garantia"):
+        raise values.ToolError("ordem: codigo, valor, nome, recentes, acaba ou garantia.")
+    lim = a.get("limite", definitions.LIST_DEFAULT)
+    if isinstance(lim, bool) or not isinstance(lim, (int, float)) or not 1 <= int(lim) <= definitions.MAX_LIST:
+        raise values.ToolError(f"limite: de 1 a {definitions.MAX_LIST}.")
+    rates = _rates()
+    findings = []
     for it in items:
         if room and it.get("room") != room["id"]:
             continue
-        if usado and not (values._eh_cons(it) and set(usado) & set(store.STORE.home_rooms(it.get("usedIn")))):
+        if used and not (values._is_cons(it) and set(used) & set(store.STORE.home_rooms(it.get("usedIn")))):
             continue
-        if cat and (cat.startswith("c-") != values._eh_cons(it) or
-                    ((it.get("cat") if it.get("cat") in store.STORE.cons_cat_map() else settings.CONS_OUTROS) if values._eh_cons(it)
+        if cat and (cat.startswith("c-") != values._is_cons(it) or
+                    ((it.get("cat") if it.get("cat") in store.STORE.cons_cat_map() else settings.CONS_OTHERS) if values._is_cons(it)
                      else (it.get("cat") if it.get("cat") in cats else "outros")) != cat):
             continue
-        v = values._v(it, taxas)
+        v = values._v(it, rates)
         if (vmin is not None and v < vmin) or (vmax is not None and v > vmax):
             continue
-        if sem_foto and (it.get("photos") or []):
+        if no_photo and (it.get("photos") or []):
             continue
-        if falta and ((store.STORE.room(it.get("room")) or {}).get("kind") or not falta & definitions.falta_no(it)):
+        if missing and ((store.STORE.room(it.get("room")) or {}).get("kind") or not missing & definitions.missing_in(it)):
             continue
         if a.get("a_venda") is True and not it.get("sale"):
             continue
-        if a.get("emprestados") is True and (values._eh_cons(it) or not it.get("lentTo")):
+        if a.get("emprestados") is True and (values._is_cons(it) or not it.get("lentTo")):
             continue
-        fim = dates.fim_de(it) if values._eh_cons(it) else ""  # O Dura até ou a validade
-        if ate and not (fim and fim <= ate):
+        end = dates.end_of(it) if values._is_cons(it) else ""  # O Dura até ou a validade
+        if until and not (end and end <= until):
             continue
-        if (p_de or p_ate) and not (fim and (p_de or "") <= fim <= (p_ate or "9999")):
+        if (p_of or p_until) and not (end and (p_of or "") <= end <= (p_until or "9999")):
             continue
-        if vence and not (values._eh_cons(it) and definitions.vence_grupo(fim, news_mod.news_today()) == vence):
+        if due and not (values._is_cons(it) and definitions.due_group(end, news_mod.news_today()) == due):
             continue
-        if gar is not None and not (not values._eh_cons(it) and warranty.warranty_days(it) is not None and 0 <= warranty.warranty_days(it) <= int(gar)):
+        if war is not None and not (not values._is_cons(it) and warranty.warranty_days(it) is not None and 0 <= warranty.warranty_days(it) <= int(war)):
             continue
-        if zona is not None and zona not in text.fold(it.get("zone") or ""):
+        if zone is not None and zone not in text.fold(it.get("zone") or ""):
             continue
-        if palavras:  # como a busca da tela (matches na tela), mais a observação
-            onde = text.fold(" ".join(str(x or "") for x in (it.get("name"), it.get("details"), it.get("zone") if zonas else "", it.get("flag"), it.get("lote"), it.get("lentTo"), *values._de_antes(it), pecas_m.busca_txt(it.get("pecas")) if devices.pecas_on() else "",
-                                                            values._nome_comodo(it.get("room")), store.STORE.tag(it), cats.get(it.get("cat"), ""))))
-            if not all(w in onde for w in palavras):
+        if words:  # como a busca da tela (matches na tela), mais a observação
+            where = text.fold(" ".join(str(x or "") for x in (it.get("name"), it.get("details"), it.get("zone") if zone_list else "", it.get("flag"), it.get("lote"), it.get("lentTo"), *values._previous(it), pecas_m.search_txt(it.get("pecas")) if devices.parts_on() else "",
+                                                            values._room_name(it.get("room")), store.STORE.tag(it), cats.get(it.get("cat"), ""))))
+            if not all(w in where for w in words):
                 continue
-        achados.append(it)
+        findings.append(it)
     order = {r["id"]: r.get("order", 0) for r in rooms}
-    if ordem == "valor":
-        achados.sort(key=lambda i: -values._v(i, taxas))
-    elif ordem == "nome":
-        achados.sort(key=lambda i: text.fold(i.get("name") or ""))
-    elif ordem == "recentes":
-        achados.sort(key=lambda i: str(i.get("createdAt") or ""), reverse=True)
-    elif ordem == "garantia":  # A garantia que acaba antes primeiro; sem garantia, no fim
-        achados.sort(key=lambda i: warranty.garantia_ate(i) or "9999")
-    elif ordem == "acaba":  # Os que acabam antes primeiro; sem duração, no fim
-        achados.sort(key=lambda i: (dates.fim_de(i) if values._eh_cons(i) else "") or "9999")
+    if sequence == "valor":
+        findings.sort(key=lambda i: -values._v(i, rates))
+    elif sequence == "nome":
+        findings.sort(key=lambda i: text.fold(i.get("name") or ""))
+    elif sequence == "recentes":
+        findings.sort(key=lambda i: str(i.get("createdAt") or ""), reverse=True)
+    elif sequence == "garantia":  # A garantia que acaba antes primeiro; sem garantia, no fim
+        findings.sort(key=lambda i: warranty.warranty_until(i) or "9999")
+    elif sequence == "acaba":  # Os que acabam antes primeiro; sem duração, no fim
+        findings.sort(key=lambda i: (dates.end_of(i) if values._is_cons(i) else "") or "9999")
     else:
-        achados.sort(key=lambda i: (order.get(i.get("room"), 999), i.get("seq") or 0))
-    mostrar = achados[:int(lim)]
-    fora = {r["id"] for r in rooms if r.get("kind") == "consumiveis"}  # os consumíveis não entram na soma (fora do patrimônio)
-    return values._json({"encontrados": len(achados), "mostrando": len(mostrar), "valor_total": round(sum(values._bruto(i, taxas) for i in achados if i.get("room") not in fora), 2),
-                  "itens": [values._linha(i, cats, taxas) for i in mostrar]})
+        findings.sort(key=lambda i: (order.get(i.get("room"), 999), i.get("seq") or 0))
+    show = findings[:int(lim)]
+    outside = {r["id"] for r in rooms if r.get("kind") == "consumiveis"}  # os consumíveis não entram na soma (fora do patrimônio)
+    return values._json({"encontrados": len(findings), "mostrando": len(show), "valor_total": round(sum(values._gross(i, rates) for i in findings if i.get("room") not in outside), 2),
+                  "itens": [values._row(i, cats, rates) for i in show]})
 
 
-ORIGENS = {"foto": "catalogado por foto", "informado": "valor informado", "ia": "leitura por IA", "voz": "cadastro por voz",
+SOURCES = {"foto": "catalogado por foto", "informado": "valor informado", "ia": "leitura por IA", "voz": "cadastro por voz",
            "manual": "cadastro manual", "correria": "pelo CorrerIA", "aparelhos": "do Home Assistant"}
-NOVIDADE_TIPO = {"atualizacao": "atualização", "lancamento": "lançamento", "sucessor": "modelo novo", "recall": "recall",
+NEWS_ITEM_KIND = {"atualizacao": "atualização", "lancamento": "lançamento", "sucessor": "modelo novo", "recall": "recall",
                  "suporte": "fim de suporte", "outro": "outro"}
 
 
-def _novidades(a) -> str:
+def _news_items(a) -> str:
     """As novidades guardadas (o que a tela Novidades mostra), sem as que a pessoa apagou nem as de um item que não
     aparece (um tipo desligado). Não confere nada: lê o arquivo."""
     if not news_settings.news_enabled():
-        raise values.ErroFerramenta("As Novidades estão desligadas no InventarIA (Mais › Configurações › Opções › Novidades).")
-    rooms, items = enabled.visible_data(consumiveis=False)
-    room = values._achar_comodo(a["comodo"]) if a.get("comodo") not in (None, "") else None
+        raise values.ToolError("As Novidades estão desligadas no InventarIA (Mais › Configurações › Opções › Novidades).")
+    rooms, items = enabled.visible_data(consumables=False)
+    room = values._find_room(a["comodo"]) if a.get("comodo") not in (None, "") else None
     if isinstance(room, str):
         room = {"id": None}
-    limite = a.get("limite")
-    if limite in (None, ""):
-        limite = 12
-    if not isinstance(limite, int) or isinstance(limite, bool) or not 1 <= limite <= 30:
-        raise values.ErroFerramenta("limite vai de 1 a 30.")
-    so_novas = a.get("so_novas")
-    if so_novas not in (None, "", True, False):
-        raise values.ErroFerramenta("so_novas é true ou false.")
+    limit = a.get("limite")
+    if limit in (None, ""):
+        limit = 12
+    if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 30:
+        raise values.ToolError("limite vai de 1 a 30.")
+    new_only = a.get("so_novas")
+    if new_only not in (None, "", True, False):
+        raise values.ToolError("so_novas é true ou false.")
     d = news_mod.news_read()
-    nomes = {r["id"]: r["name"] for r in rooms}
-    saida, conferidos, quando = [], 0, ""
+    names = {r["id"]: r["name"] for r in rooms}
+    exit_, checked_items, when = [], 0, ""
     for it in items:
         if room and it.get("room") != room["id"]:
             continue
@@ -296,19 +296,19 @@ def _novidades(a) -> str:
         news = v.get("news") if isinstance(v, dict) else None
         if not isinstance(news, dict):
             continue
-        conferidos += 1
-        quando = max(quando, str(v.get("at") or ""))
-        fora = news_mod.news_fora(news_mod.news_group_ids(it["id"]))
+        checked_items += 1
+        when = max(when, str(v.get("at") or ""))
+        outside = news_mod.news_excluded(news_mod.news_group_ids(it["id"]))
         for n in news.get("novidades") or []:
-            if not isinstance(n, dict) or fora.intersection(news_mod.news_keys(n)) or (so_novas and not n.get("nova")):
+            if not isinstance(n, dict) or outside.intersection(news_mod.news_keys(n)) or (new_only and not n.get("nova")):
                 continue
-            saida.append({"item": it["name"], "id": it["id"], "comodo": nomes.get(it.get("room"), ""), "tipo": NOVIDADE_TIPO.get(n.get("tipo"), "outro"),
+            exit_.append({"item": it["name"], "id": it["id"], "comodo": names.get(it.get("room"), ""), "tipo": NEWS_ITEM_KIND.get(n.get("tipo"), "outro"),
                           "titulo": n.get("titulo") or "", "resumo": n.get("resumo") or "", "data": n.get("data") or "", "fonte": n.get("fonte") or "",
                           **({"boato": True} if n.get("boato") else {}), **({"nova": True} if n.get("nova") else {})})
-    saida.sort(key=lambda x: (not x.get("nova"), -int("".join(c for c in (x["data"] + "0000-00-00")[:10] if c.isdigit()) or 0), x["item"]))
-    out = {"total": len(saida), "itens_conferidos": conferidos, "novidades": saida[:limite]}
-    if quando:
-        out["conferido_em"] = quando[:10]
-    if not conferidos:
+    exit_.sort(key=lambda x: (not x.get("nova"), -int("".join(c for c in (x["data"] + "0000-00-00")[:10] if c.isdigit()) or 0), x["item"]))
+    out = {"total": len(exit_), "itens_conferidos": checked_items, "novidades": exit_[:limit]}
+    if when:
+        out["conferido_em"] = when[:10]
+    if not checked_items:
         out["aviso"] = "Nenhum equipamento teve as novidades conferidas ainda (na tela: Mais › Novidades › Conferir)."
     return values._json(out)

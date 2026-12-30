@@ -8,7 +8,7 @@ import sys
 import threading
 from datetime import date, timedelta
 
-from e2e_lib import OVERFLOW, TMP, adicionar, helpers, main
+from e2e_lib import OVERFLOW, TMP, add, helpers, main
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -66,22 +66,22 @@ async def body(r, p):
     await pg.click('[data-r="1"]')
     await pg.goto(r.base + "#/c/quarto")
     await pg.wait_for_selector(".rhead")
-    await adicionar(pg, "catalog")
+    await add(pg, "catalog")
     await pg.wait_for_selector('[data-ct="roomphoto"]')
     await pg.click('[data-ct="roomphoto"]')
     picker = pg.locator("dialog", has=pg.locator(".pick"))
     # As fotos e os itens achados com o círculo do Selecionar, não a caixinha do navegador
     circ = """(sel) => [...document.querySelectorAll(sel)].map(w => { const p = w.querySelector('.pk'), i = w.querySelector('input'), s = getComputedStyle(p), r = p.getBoundingClientRect();
       return [Math.round(r.width), Math.round(r.height), s.borderTopLeftRadius, getComputedStyle(i).opacity, i.type]; })"""
-    fotos = await pg.evaluate(circ, "dialog .pick .nfce-ck")
-    r.check(fotos and all(f == [26, 26, "50%", "0", "checkbox"] for f in fotos), f"fotos: o círculo de 26 px ({fotos[:2]})")
+    photos = await pg.evaluate(circ, "dialog .pick .nfce-ck")
+    r.check(photos and all(f == [26, 26, "50%", "0", "checkbox"] for f in photos), f"fotos: o círculo de 26 px ({photos[:2]})")
     await picker.locator(".pick label").first.click()
     await picker.locator("[data-ok]").click()
     await pg.click('[data-ct="read"]')
     await pg.wait_for_selector(".found li", timeout=10000)
     r.check(await pg.locator(".inote", has_text="Exemplo simulado da prévia").count() == 1, "Catalogar: exemplo marcado como simulado")
-    achados = await pg.evaluate(circ, ".found .nfce-ck")
-    r.check(achados and all(f == [26, 26, "50%", "0", "checkbox"] for f in achados), f"itens achados: o círculo de 26 px ({achados[:2]})")
+    findings = await pg.evaluate(circ, ".found .nfce-ck")
+    r.check(findings and all(f == [26, 26, "50%", "0", "checkbox"] for f in findings), f"itens achados: o círculo de 26 px ({findings[:2]})")
     await pg.check('.fcheck[data-ri="0"]')  # o exemplo do quarto já está cadastrado: vem desmarcado
     r.eq(await pg.evaluate("""(() => { const p = document.querySelector('.found .fcheck[data-ri="0"] + .pk'), t = document.createElement('span'); t.style.color = 'var(--tag)'; document.body.append(t);
       const c = getComputedStyle(t).color; t.remove(); return getComputedStyle(p).backgroundColor === c; })()"""), True, "marcado, o círculo na cor do app")
@@ -126,16 +126,16 @@ async def body(r, p):
     # Juntar dois e desfazer; o que é apagado vai para os Apagados e volta; o emprestado aparece na linha
     await pg.goto(r.base + "#/c/sala")
     await pg.click('#zones [data-act="sel-start"]')
-    linhas = pg.locator("#zones .irow.selr")
-    n = await linhas.count()
-    await linhas.nth(0).click()
-    await linhas.nth(1).click()
+    rows = pg.locator("#zones .irow.selr")
+    n = await rows.count()
+    await rows.nth(0).click()
+    await rows.nth(1).click()
     await pg.click('[data-act="sel-juntar"]')
     await pg.wait_for_selector(".jt .pk.on")
     await pg.click("dialog[open] [data-ok]")
     t = pg.locator(".toast", has_text="Juntados em ")
     await t.wait_for(timeout=5000)
-    r.eq(await linhas.count(), n - 1, "Juntar: fica um")
+    r.eq(await rows.count(), n - 1, "Juntar: fica um")
     await t.locator("button").click()
     await pg.wait_for_function("(n) => document.querySelectorAll('#zones .irow.selr').length === n", arg=n)
     r.check(True, "e o Desfazer devolve o outro")
@@ -217,16 +217,16 @@ async def body(r, p):
     await pg.click('label.switch:has([data-input="cons-on"])')
     await pg.locator(".toast", has_text="Consumíveis ligados").wait_for()
     await pg.goto(r.base + "#/consumiveis")
-    await adicionar(pg, "consumivel")
+    await add(pg, "consumivel")
     await pg.click('dialog.modal [data-ed="codigo"]')
     await pg.fill("#cod-txt", "https://id.gs1.org/01/07890000000024/10/L77?17=" + (date.today() + timedelta(days=5)).strftime("%y%m%d"))
     await pg.click("dialog[open] [data-ok]")
     await pg.locator(".toast", has_text="Produto, validade e lote pelo código").wait_for()
     await pg.click('dialog.modal [data-ed="save"]')
     await pg.wait_for_selector("dialog.modal", state="detached")
-    linha = pg.locator(".mscreen.cons .ia-li", has_text="Produto de exemplo")
-    await linha.wait_for()
-    r.check("faltam 5 dias" in await linha.inner_text(), "o consumível do código entra com a validade")
+    row = pg.locator(".mscreen.cons .ia-li", has_text="Produto de exemplo")
+    await row.wait_for()
+    r.check("faltam 5 dias" in await row.inner_text(), "o consumível do código entra com a validade")
     r.eq(api, [], "nada vai para um servidor de verdade")
     await ctx.close()
 

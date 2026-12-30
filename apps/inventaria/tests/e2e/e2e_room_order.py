@@ -5,7 +5,7 @@ from e2e_lib import main
 
 ROWS = "[...document.querySelectorAll('.ilist.rooms [data-room-row]')].map(e => e.dataset.roomRow)"
 GRIP = '.ilist.rooms li[data-id="{}"] .grip'
-LINHA = '.ilist.rooms li[data-id="{}"]'
+ROW = '.ilist.rooms li[data-id="{}"]'
 NAMES = {"sala": "Sala de estar", "cozinha": "Cozinha", "quarto": "Quarto", "escritorio": "Escritório", "lavanderia": "Lavanderia", "varanda": "Varanda"}
 
 
@@ -34,7 +34,7 @@ async def body(r, p):
     await r.shot(pg, "organizar")
 
     # -- arrastar e soltar
-    await r.arrastar(pg, GRIP.format("sala"), LINHA.format("cozinha"), acima=False)
+    await r.drag(pg, GRIP.format("sala"), ROW.format("cozinha"), above=False)
     want = ["cozinha", "sala", "quarto", "escritorio", "lavanderia", "varanda"]
     r.check(await wait_order(r, pg, want), "soltar a Sala depois da Cozinha grava a ordem nova")
     # pelo teclado: a seta na alça anda uma posição e o foco fica na alça
@@ -86,7 +86,7 @@ async def body(r, p):
     # e quando o outro aparelho muda a ordem, este atualiza ao voltar para o app
     await r.open(pg, "#/comodos", ".ilist.rooms")
     await r.open(pc, "#/comodos", ".ilist.rooms")
-    await r.arrastar(pc, GRIP.format("sala"), LINHA.format("varanda"))
+    await r.drag(pc, GRIP.format("sala"), ROW.format("varanda"))
     want = ["cozinha", "quarto", "escritorio", "sala", "varanda", "lavanderia"]
     r.check(await wait_order(r, pc, want), "no computador, a Sala arrastada para antes da Varanda")
     await pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))")

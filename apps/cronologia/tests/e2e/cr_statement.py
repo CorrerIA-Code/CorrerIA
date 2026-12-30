@@ -1,6 +1,6 @@
 import contextlib
 from pathlib import Path
-from database_lib import guardado
+from database_lib import kept
 # CronologIA 1.19.0: Recompensas › Extrato: every change to the points, with who did it.
 import os as _os
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
@@ -43,13 +43,13 @@ env = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DE
 
 
 def start():
-    with open(f"{data}/app.log", "a") as saida:  # o servidor fica com a dele
-        return subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=saida, stderr=subprocess.STDOUT)
+    with open(f"{data}/app.log", "a") as exit_:  # o servidor fica com a dele
+        return subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=exit_, stderr=subprocess.STDOUT)
 
 
 procs.append(start())
 time.sleep(1.2)
-def stored(): return guardado(data)
+def stored(): return kept(data)
 def log(): return (stored().get("score") or {}).get("log") or []
 def has(**kw): return any(all(l.get(k) == v for k, v in kw.items()) for l in log())
 async def wait_for(fn, label, tries=40):
@@ -163,13 +163,13 @@ async def main():
         check("Lavou o carro" in await ext.inner_text(), "the oldest is there")
         await ext.screenshot(path=f"{SP}/shots/crx-all.png")
         # 7. survives a restart
-        n_antes = await ext.locator(".ext-row").count()
+        n_before = await ext.locator(".ext-row").count()
         procs[1].kill(); time.sleep(0.5); procs[1] = start(); time.sleep(1.5)
         await A.reload(); await A.wait_for_timeout(1500)
         await a.locator(".tab", has_text="Recompensas").click(); await A.wait_for_timeout(800)
-        await A.wait_for_function(f"() => document.querySelector('cronologia-app').shadowRoot.querySelectorAll('.panel.extrato .ext-row').length >= {n_antes}", timeout=8000)
+        await A.wait_for_function(f"() => document.querySelector('cronologia-app').shadowRoot.querySelectorAll('.panel.extrato .ext-row').length >= {n_before}", timeout=8000)
         n2 = await ext.locator(".ext-row").count()
-        check(n2 == n_antes and "Item 25" in await ext.inner_text(), f"after a restart, the same Extrato ({n2} of {n_antes})")
+        check(n2 == n_before and "Item 25" in await ext.inner_text(), f"after a restart, the same Extrato ({n2} of {n_before})")
         check(len({l["id"] for l in log()}) == len(log()), "ids are unique")
         check(not errs, f"no page errors {errs}")
         await b.close()

@@ -9,7 +9,7 @@ INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
 import asyncio, json, os, subprocess, time, shutil
 from playwright.async_api import async_playwright
-from database_lib import guardado
+from database_lib import kept
 SP = _os.environ["E2E_TMP"]; REPO = RESOLVIA
 DATA, SHARE = f"{SP}/rvh-data", f"{SP}/rvh-share"
 for d in (DATA, SHARE): shutil.rmtree(d, ignore_errors=True)
@@ -20,14 +20,14 @@ def check(c, label):
     print(("PASS " if c else "FAIL ") + label, flush=True)
     if c: n_ok += 1
     else: failed.append(label)
-with open(f"{SP}/rvh_fake.log", "w") as saida:
-    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{SP}/rvh-media"), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rvh_fake.log", "w") as exit_:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{SP}/rvh-media"), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-with open(f"{SP}/rvh_app.log", "w") as saida:
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, MEDIA_DIR=f"{SP}/rvh-media", PORT="8099"), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rvh_app.log", "w") as exit_:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, MEDIA_DIR=f"{SP}/rvh-media", PORT="8099"), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 def fake_log(): return Path(f"{SP}/rvh_fake.log").read_text()
-def stored(): return guardado(DATA)
+def stored(): return kept(DATA)
 WS = """(msgs) => new Promise((res) => { const ws = new WebSocket(location.origin.replace('http','ws') + '/ws'); let n = 0; ws.onopen = () => msgs.forEach((m, k) => ws.send(JSON.stringify({id: k + 1, ...m}))); ws.onmessage = (e) => { if (JSON.parse(e.data).type === 'result' && ++n === msgs.length) { ws.close(); res(); } }; })"""
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
@@ -200,8 +200,8 @@ async def main():
         await wait_for(lambda: answered(7), "the photo goes with the question")
         ia = await chat.locator(".chat-msg.ia .chat-bubble").last.inner_text()
         check(ia == "Li o arquivo (image/jpeg).", f"the AI got the photo, as JPG ({ia!r})")
-        arq = [t.strip() for t in await chat.locator(".chat-msg.me .chat-arq").all_inner_texts()]
-        check(arq == ["nota.png"] and await chat.locator(".chat-file").count() == 0, f"its name in the question; the box clean ({arq})")
+        file = [t.strip() for t in await chat.locator(".chat-msg.me .chat-arq").all_inner_texts()]
+        check(file == ["nota.png"] and await chat.locator(".chat-file").count() == 0, f"its name in the question; the box clean ({file})")
         check(not os.listdir(f"{SP}/rvh-media/resolvia/ia-temp"), "the file is removed after the AI reads")
         # Escolher arquivo: several at once; Adicionar mais opens the same chooser; ✕ takes each out
         await clipb.click(); await pg.wait_for_timeout(200)
@@ -213,8 +213,8 @@ async def main():
                                        {"name": "garantia.pdf", "mimeType": "application/pdf", "buffer": b"%PDF-1.4 garantia"}])
         await wait_for(lambda: chat.locator(".chat-file .chat-pdf").count(), "the PDFs chosen")
         await pg.wait_for_timeout(300)
-        nomes = [t.strip() for t in await chat.locator(".chat-file-n").all_inner_texts()]
-        check(nomes == ["manual.pdf", "garantia.pdf"], f"the two, with their names ({nomes})")
+        names = [t.strip() for t in await chat.locator(".chat-file-n").all_inner_texts()]
+        check(names == ["manual.pdf", "garantia.pdf"], f"the two, with their names ({names})")
         async with pg.expect_file_chooser() as fc:
             await chat.locator(".chat-mais").click()
         chooser = await fc.value
@@ -227,7 +227,7 @@ async def main():
             await chat.locator(".chat-file .icon-btn").first.click(); await pg.wait_for_timeout(200)
         check(await chat.locator(".chat-file").count() == 0 and await chat.locator(".chat-mic").count() == 1, "✕ takes them out (the microphone again)")
         # Ctrl+V: a photo or a PDF in the clipboard goes like the clip; a text goes to the box
-        COLAR = """async (tipos) => {
+        PASTE = """async (tipos) => {
           const c = document.createElement('canvas'); c.width = c.height = 8; c.getContext('2d').fillRect(0, 0, 8, 8);
           const jpg = await new Promise((r) => c.toBlob(r, 'image/jpeg'));
           const dt = new DataTransfer();
@@ -238,8 +238,8 @@ async def main():
           const ev = new ClipboardEvent('paste', {clipboardData: dt, bubbles: true, cancelable: true});
           document.dispatchEvent(ev);
           return ev.defaultPrevented; }"""
-        check(not await pg.evaluate(COLAR, ["texto"]) and await chat.locator(".chat-file").count() == 0, "Ctrl+V with a text: it goes to the box")
-        check(await pg.evaluate(COLAR, ["foto", "pdf"]), "Ctrl+V with a photo and a PDF: the app takes them")
+        check(not await pg.evaluate(PASTE, ["texto"]) and await chat.locator(".chat-file").count() == 0, "Ctrl+V with a text: it goes to the box")
+        check(await pg.evaluate(PASTE, ["foto", "pdf"]), "Ctrl+V with a photo and a PDF: the app takes them")
         await wait_for(lambda: chat.locator(".chat-file").count(), "the pasted files")
         await pg.wait_for_timeout(300)
         check(await chat.locator(".chat-file").count() == 2 and await chat.locator(".chat-file .chat-pdf").count() == 1 and await chat.locator(".chat-mais").count() == 1, "the photo and the PDF, with Adicionar mais")

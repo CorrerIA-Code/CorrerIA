@@ -7,7 +7,7 @@ GERENCIA = _os.environ.get("E2E_GERENCIA", "")
 INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 import asyncio, subprocess, os, json, time, shutil, urllib.request
 from playwright.async_api import async_playwright
-from database_lib import guardado
+from database_lib import kept
 SP = _os.environ["E2E_TMP"]
 REPO = RESOLVIA
 HA_PORT = _os.environ.get("E2E_HA_PORT", "8123")
@@ -15,14 +15,14 @@ APP_PORT = _os.environ.get("E2E_APP_PORT", "8099")
 TZ = "America/Sao_Paulo"
 DATA, SHARE = f"{SP}/rvl-data", f"{SP}/rvl-share"
 for d in (DATA, SHARE): shutil.rmtree(d, ignore_errors=True)
-with open(f"{SP}/rvl_fake.log", "w") as saida:
-    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, TZ=TZ), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rvl_fake.log", "w") as exit_:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, TZ=TZ), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-with open(f"{SP}/rvl_app.log", "w") as saida:
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, RESOLVIA_DEV="1", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rvl_app.log", "w") as exit_:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, RESOLVIA_DEV="1", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.0)
 URL = f"http://127.0.0.1:{APP_PORT}/"
-LISTAS = URL + "?aba=listas"  # The app opens on Sugestões; these checks start on Listas
+ALL_LISTS = URL + "?aba=listas"  # The app opens on Sugestões; these checks start on Listas
 passed, failed = 0, []
 def check(c, label):
     global passed
@@ -30,7 +30,7 @@ def check(c, label):
     print(("PASS " if c else "FAIL ") + label, flush=True)
     if c: passed += 1
     else: failed.append(label)
-def stored(): return guardado(DATA)
+def stored(): return kept(DATA)
 def fake_ha(method, path, body=None):
     req = urllib.request.Request(f"http://127.0.0.1:{HA_PORT}{path}", data=json.dumps(body).encode() if body is not None else None, method=method)
     return urllib.request.urlopen(req).status
@@ -56,14 +56,14 @@ async def main():
         async def home():
             await tab("Catálogo")  # A aba Listas virou Catálogo
             if await pg.locator(".detail-head").count(): await tab("Catálogo")
-        async def mais_listas():  # ResolvIA 2.37: Mais is a menu; Listas is its first row
+        async def more_lists():  # ResolvIA 2.37: Mais is a menu; Listas is its first row
             await tab("Mais")
             await pg.locator(".more-row", has_text="Listas").click(); await pg.wait_for_timeout(300)
         panel = pg.locator("main .page .panel.lists-panel")
         labels = lambda: panel.locator(".row .label").all_inner_texts()
 
-        await pg.goto(LISTAS); await pg.wait_for_timeout(1300)
-        await mais_listas()
+        await pg.goto(ALL_LISTS); await pg.wait_for_timeout(1300)
+        await more_lists()
         check(sorted(await labels()) == sorted(["Shopping list", "To-do list", "Casa", "Problem List"]), f"Mais › Listas: every list ({await labels()})")
         hints = await panel.locator(".row .hint").all_inner_texts()
         check("Notas da Assistente" in hints and "todo." not in " ".join(hints), f"with its device, or nothing ({hints})")
@@ -79,10 +79,10 @@ async def main():
         check(await name.input_value() == "" and await name.get_attribute("placeholder") == "Casa", "the name is empty, Home Assistant's name as placeholder")
         await name.fill("Casa da Praia"); await pg.wait_for_timeout(150)
         check(await pg.locator(".sheet .preview-tile").count() == 0, "2.89.6: no card repeating the name above the Nome field")
-        azul = pg.locator(".sheet").get_by_role("radio", name="Azul", exact=True)  # A cor em botões com o nome
-        await azul.click(); await pg.wait_for_timeout(150)
-        check(await azul.get_attribute("aria-checked") == "true", "Azul chosen")
-        # O nome de cada ícone em português (o ICON_NOMES do util.js)
+        blue = pg.locator(".sheet").get_by_role("radio", name="Azul", exact=True)  # A cor em botões com o nome
+        await blue.click(); await pg.wait_for_timeout(150)
+        check(await blue.get_attribute("aria-checked") == "true", "Azul chosen")
+        # O nome de cada ícone em português (o ICON_NAMES do util.js)
         await pg.locator(".sheet .ig[aria-label='Viagem']").click(); await pg.wait_for_timeout(150)
         check(await pg.locator(".sheet .ig.on").get_attribute("aria-label") == "Viagem", "the plane icon (Viagem) chosen")
         await pg.screenshot(path=f"{SP}/shots/rvl-customize.png")
@@ -106,7 +106,7 @@ async def main():
         check(await pg.locator(".detail-head h1").inner_text() == "Casa", "the name is back")
 
         # ---- hide and show, from the switch of the list in Mais › Listas
-        await mais_listas()
+        await more_lists()
         await pg.locator(".lists-panel .switch input[aria-label='Mostrar To-do list']").click(); await pg.wait_for_timeout(500)
         check(await wait_until(lambda: stored()["prefs"]["lists"].get("todo.notas_da_assistente_to_do_list") == {"hidden": True}), "hidden from Mais › Listas: saved")
         await home()
@@ -116,7 +116,7 @@ async def main():
         await pg.locator(".tab.fab").click(); await pg.wait_for_timeout(400)
         check("To-do list" not in [t.strip() for t in await pg.locator(".sheet .pick.list").all_inner_texts()], "+ does not offer the hidden list")
         await pg.locator(".sheet .icon-btn[aria-label='Fechar']").click(); await pg.wait_for_timeout(300)
-        await mais_listas()
+        await more_lists()
         # and shown again from Personalizar (in the Inativas card, closed at first)
         await pg.locator("#listas-inativas > .mais-head").click(); await pg.wait_for_timeout(300)
         await panel.locator(".row.inact button.grow", has_text="To-do list").click(); await pg.wait_for_timeout(300)
@@ -156,7 +156,7 @@ async def main():
         await home()
 
         # ---- Criar nova lista and the links to Home Assistant (outside it: the page goes there)
-        await mais_listas()
+        await more_lists()
         # The other card keeps the link; with lists, no Nova lista at the end (the + of the middle and the Adicionar at the top make it here)
         rows = [t.split("\n")[0] for t in await pg.locator("main .page .panel").nth(1).locator(".row .label").all_inner_texts()]
         check(rows == ["Abrir as Tarefas do Home Assistant"], f"the standard screen ({rows})")
@@ -171,7 +171,7 @@ async def main():
         check(await pg.locator(".sheet").count() == 0, "nothing written: the X closes it")
         # Só em Mais › Listas
         check(await pg.locator(".nova-fim .btn", has_text="Nova lista").count() == 0, "Minhas listas without the Nova lista (2.112.0)")
-        await mais_listas()
+        await more_lists()
         await pg.locator(".row", has_text="Abrir as Tarefas do Home Assistant").click()
         await pg.wait_for_url("**/todo", timeout=5000)
         check(pg.url.endswith("/todo"), "Abrir as Tarefas do Home Assistant: /todo")
@@ -185,7 +185,7 @@ async def main():
         await fr.locator(".row", has_text="Abrir as Tarefas do Home Assistant").click(); await pg.wait_for_timeout(400)
         moves = await pg.evaluate("() => window.__moves")
         check(moves == ["/todo"] and pg.url.endswith("/todo") and len(pg.frames) == 2, f"inside Home Assistant: its own navigation, the app stays ({moves})")
-        await pg.goto(LISTAS); await pg.wait_for_timeout(1200)
+        await pg.goto(ALL_LISTS); await pg.wait_for_timeout(1200)
 
         # ---- Opções › Exibição
         await tab("Mais")

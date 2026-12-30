@@ -37,7 +37,7 @@ export function openTab(win = typeof window === "undefined" ? null : window, tab
   return null;
 }
 
-const decodificado = (t) => {
+const decoded = (t) => {
   try {
     return decodeURIComponent(t);
   } catch {
@@ -50,17 +50,17 @@ const decodificado = (t) => {
  * CorrerIA sem a tela do app): {novo: tipo}, o app com a janela de cadastro aberta.
  */
 export function haLink(p) {
-  const novo = /^\/novo\/([a-z_]{1,20})$/.exec(p || "");
-  if (novo) return { novo: novo[1] };
+  const newItem = /^\/novo\/([a-z_]{1,20})$/.exec(p || "");
+  if (newItem) return { novo: newItem[1] };
   // /tarefa/<id>, o id das ferramentas do CorrerIA (todo.x:uid), com o encodeURIComponent
-  const tarefa = /^\/tarefa\/(.+)$/.exec(p || "");
-  if (tarefa) return { tarefa: decodificado(tarefa[1]) };
+  const task = /^\/tarefa\/(.+)$/.exec(p || "");
+  if (task) return { tarefa: decoded(task[1]) };
   // /ir/<nome>/<nome>…, o caminho de uma tela pelos nomes (o «Como faço para…?» do CorrerIA), cada um com o encodeURIComponent
-  const ir = /^\/ir\/(.+)$/.exec(p || "");
-  if (ir) return { ir: ir[1].split("/").map(decodificado).filter(Boolean).slice(0, 8) };
+  const goTo = /^\/ir\/(.+)$/.exec(p || "");
+  if (goTo) return { ir: goTo[1].split("/").map(decoded).filter(Boolean).slice(0, 8) };
   const m = /^\/buscar(?:\/comodo\/(.+))?$/.exec(p || "");
   if (m) {
-    return { path: "/buscar", room: decodificado(m[1] || "").trim().slice(0, 80) };
+    return { path: "/buscar", room: decoded(m[1] || "").trim().slice(0, 80) };
   }
   return p === "/minhas-listas" ? { path: p, room: "" } : null;
 }

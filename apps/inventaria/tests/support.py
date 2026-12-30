@@ -32,32 +32,32 @@ FIXTURE = os.path.join(HERE, "fixtures", "home")
 SITE = os.path.join(HERE, "fixtures", "site")
 
 
-def apagar_pasta(pasta: str) -> None:
+def delete_folder(folder: str) -> None:
     """Apaga a pasta e tudo o que há nela; no Windows, um arquivo só de leitura ou ainda preso por um instante não impede."""
-    def liberar(func, caminho, _erro):
+    def release_access(func, full_path, _error):
         with contextlib.suppress(OSError):
-            os.chmod(caminho, 0o700)
-            func(caminho)
+            os.chmod(full_path, 0o700)
+            func(full_path)
     for _ in range(5):
         if sys.version_info >= (3, 12):
-            shutil.rmtree(pasta, onexc=liberar)
+            shutil.rmtree(folder, onexc=release_access)
         else:  # pragma: no cover (o app usa o 3.12; aqui, o Python de quem roda)
-            shutil.rmtree(pasta, onerror=liberar)
-        if not os.path.exists(pasta):
+            shutil.rmtree(folder, onerror=release_access)
+        if not os.path.exists(folder):
             return
         time.sleep(0.2)
 
 
 # Os testes não deixam lixo na pasta temporária: tudo o que o tempfile cria (as pastas de cada teste, a do servidor de cada
 # AppServer, os perfis do Chromium do Playwright e o que os processos filhos criam) fica numa pasta só deste processo, que sai
-# no fim, também quando um teste falha. TEMP_DE_FORA: a pasta temporária de antes (a das capturas de quem roda um visual
+# no fim, também quando um teste falha. OUTSIDE_TEMP: a pasta temporária de antes (a das capturas de quem roda um visual
 # sem o run.sh).
-TEMP_DE_FORA = tempfile.gettempdir()
-RAIZ_TEMP = tempfile.mkdtemp(prefix="inventaria-testes-")
-tempfile.tempdir = RAIZ_TEMP
+OUTSIDE_TEMP = tempfile.gettempdir()
+TEMP_ROOT = tempfile.mkdtemp(prefix="inventaria-testes-")
+tempfile.tempdir = TEMP_ROOT
 for _k in ("TMPDIR", "TEMP", "TMP"):
-    os.environ[_k] = RAIZ_TEMP
-atexit.register(apagar_pasta, RAIZ_TEMP)
+    os.environ[_k] = TEMP_ROOT
+atexit.register(delete_folder, TEMP_ROOT)
 
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
@@ -105,7 +105,7 @@ def zip_bytes(files: dict[str, bytes | str]) -> bytes:
     return buf.getvalue()
 
 
-def banco_de(pasta: str):
+def bank_of(folder: str):
     """O banco (inventaria.db) de uma pasta de dados, aberto pelo teste como o app abre."""
     if APP not in sys.path:
         sys.path.insert(0, APP)
@@ -113,32 +113,32 @@ def banco_de(pasta: str):
     import settings
     from data import store
     from shared import database
-    return database.Banco(pasta, "inventaria", store.DOCS, store._visoes(), settings.VERSION, lambda *a: None)
+    return database.Database(folder, "inventaria", store.DOCS, store._overviews(), settings.VERSION, lambda *a: None)
 
 
-def um_item_ruim(raiz: str) -> list:
+def one_bad_item(root: str) -> list:
     """Um item do banco que não abre: a casa não abre, e as opções continuam. Devolve o que ficou na tabela dos itens."""
-    with contextlib.closing(sqlite3.connect(os.path.join(raiz, "data", "inventaria.db"))) as c:
+    with contextlib.closing(sqlite3.connect(os.path.join(root, "data", "inventaria.db"))) as c:
         with c:
             c.execute("UPDATE itens SET dados = '{' WHERE ordem = 3")
-        return itens_do_banco(raiz)
+        return database_items(root)
 
 
-def itens_do_banco(raiz: str) -> list:
-    with contextlib.closing(sqlite3.connect(os.path.join(raiz, "data", "inventaria.db"))) as c:
+def database_items(root: str) -> list:
+    with contextlib.closing(sqlite3.connect(os.path.join(root, "data", "inventaria.db"))) as c:
         return c.execute("SELECT id, dados FROM itens ORDER BY ordem").fetchall()
 
 
-def sem_copia_do_dia(raiz: str):
+def no_daily_copy(root: str):
     """Tira a cópia do dia do banco, que o app faz ao ligar e que salvaria os dados."""
-    for n in os.listdir(os.path.join(raiz, "data")):
+    for n in os.listdir(os.path.join(root, "data")):
         if n.startswith("inventaria-copia.db"):
-            os.unlink(os.path.join(raiz, "data", n))
+            os.unlink(os.path.join(root, "data", n))
 
 
 # ---------------------------------------------------------------------------- servidor em processo à parte
 
-FUSO = "America/Sao_Paulo"  # o fuso do servidor dos testes (no GitHub, o TZ do tests/run.sh)
+TIMEZONE = "America/Sao_Paulo"  # o fuso do servidor dos testes (no GitHub, o TZ do tests/run.sh)
 
 
 def tz_do_c(tz: str) -> str:
@@ -179,7 +179,7 @@ class AppServer:
         e.setdefault("INV_BACKUP_ESPERA", "86400")  # O Criar backup sozinho não aparece no meio de um teste
         e.update({
             "INV_PORT": str(self.port), "INV_DATA": self.path("data"), "INV_SHARE": self.path("share"), "INV_MEDIA": self.path("media"),
-            "INV_SEED": FIXTURE if seed else self.path("empty-seed"), "INV_WEB": WEB, "PYTHONUNBUFFERED": "1", "TZ": e.get("TZ") or FUSO,
+            "INV_SEED": FIXTURE if seed else self.path("empty-seed"), "INV_WEB": WEB, "PYTHONUNBUFFERED": "1", "TZ": e.get("TZ") or TIMEZONE,
         })
         if dev:
             e["INV_DEV"] = "1"
@@ -195,19 +195,19 @@ class AppServer:
         self.log = open(self.path("server.log"), "w")
         # no Windows, num grupo de processos próprio: o stop manda o CTRL_BREAK, que o servidor recebe como sinal (o terminate lá não roda o atexit
         # nem o SIGTERM, e a cobertura do servidor se perdia)
-        grupo = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {}
+        group = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {}
         # numa medida de cobertura, o servidor liga por dentro do medidor: sem isso, o que ele roda neste processo não contava
         meter = [os.path.join(APP, "..", "..", "..", "tools", "coverage.py"), "--child"] if e.get("COVERAGE_CHILD") else []
-        self.proc = subprocess.Popen([sys.executable, *meter, os.path.join(APP, "server.py")], env=e, stdout=self.log, stderr=subprocess.STDOUT, **grupo)
+        self.proc = subprocess.Popen([sys.executable, *meter, os.path.join(APP, "server.py")], env=e, stdout=self.log, stderr=subprocess.STDOUT, **group)
         self.wait()
 
     def path(self, *p) -> str:
         return os.path.join(self.root, *p)
 
-    def hoje(self, antes: float = 0) -> str:
+    def today(self, before: float = 0) -> str:
         """O dia de hoje no relógio do servidor (o usage_day e o datetime.now do server.py contam no fuso do TZ dele); antes: segundos antes de
         agora."""
-        return datetime.fromtimestamp(time.time() - antes, ZoneInfo(self.tz)).strftime("%Y-%m-%d")
+        return datetime.fromtimestamp(time.time() - before, ZoneInfo(self.tz)).strftime("%Y-%m-%d")
 
     def wait(self, timeout=15.0):
         end = time.time() + timeout
@@ -265,14 +265,14 @@ class AppServer:
         return self.ok("GET", "api/data")
 
     def stored(self) -> dict:
-        return self.guardado("inventario")
+        return self.kept("inventario")
 
-    def guardado(self, doc: str) -> dict:
+    def kept(self, doc: str) -> dict:
         """Um documento do banco do app (os nomes estão no DOCS do server.py); FileNotFoundError: ele não guardou."""
-        return banco_de(self.path("data")).ler(doc)
+        return bank_of(self.path("data")).read(doc)
 
-    def guardar(self, doc: str, d: dict) -> None:
-        banco_de(self.path("data")).gravar(doc, d)
+    def stash(self, doc: str, d: dict) -> None:
+        bank_of(self.path("data")).write(doc, d)
 
     def logtext(self) -> str:
         self.log.flush()
@@ -292,7 +292,7 @@ class AppServer:
                 self.proc.kill()
         self.log.close()
         if clean:
-            apagar_pasta(self.root)
+            delete_folder(self.root)
 
 
 # ---------------------------------------------------------------------------- site de lojas de mentira (fotos da internet)

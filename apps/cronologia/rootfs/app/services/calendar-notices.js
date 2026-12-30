@@ -4,73 +4,73 @@
 // que já avisa por outro aplicativo (a pessoa diz qual, em Mais › Calendários) fica de fora.
 import crypto from "node:crypto";
 import { parseKind, occurrenceKey, personCalendar, foldText } from "./kinds.js";
-import { HORA_DO_DIA, cleanAntes, jaAvisa } from "./notify-before.js";
+import { HOUR_OF_DAY, cleanBefore, jaAvisa } from "./notify-before.js";
 import { actor } from "../helpers/actor.js";
-import { msDe, diaDe } from "../data/series.js";
+import { msFrom, dayOf } from "../data/series.js";
 
-const DIA = 86400000;
-const CRIAR = 1;
-const DEPOIS = 3 * 3600000; // o «no dia», às 9h, ainda sai até o meio-dia (o app podia estar desligado)
+const DAY = 86400000;
+const CREATE = 1;
+const AFTER = 3 * 3600000; // o «no dia», às 9h, ainda sai até o meio-dia (o app podia estar desligado)
 const MAX = 500; // de quantos compromissos o app guarda o aviso
-const NAO = -1; // só este dia da série, sem aviso
-const SEMANA = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+const NO = -1; // só este dia da série, sem aviso
+const WEEK = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 const pad = (n) => String(n).padStart(2, "0");
-const soDia = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s);
-export const hashDe = (key) => crypto.createHash("sha1").update(key).digest("hex").slice(0, 10);
-const doMesmo = (a, b) => !!a && !!b && foldText(a) === foldText(b);
-const maiuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const dayOnly = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s);
+export const hashOf = (key) => crypto.createHash("sha1").update(key).digest("hex").slice(0, 10);
+const isSameText = (a, b) => !!a && !!b && foldText(a) === foldText(b);
+const capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** O instante que o aviso conta: o começo; no de dia todo, as 9h do primeiro dia. */
-export const contaDe = (ev) => msDe(ev.start) + (soDia(ev.start) ? HORA_DO_DIA * 3600000 : 0);
+export const accountOf = (ev) => msFrom(ev.start) + (dayOnly(ev.start) ? HOUR_OF_DAY * 3600000 : 0);
 
 /** «hoje às 15:00», «amanhã, o dia todo», «quinta, 31/12 às 15:00». */
-export function quandoE(ev, agora = Date.now()) {
-  const d = new Date(msDe(ev.start));
-  const hoje = new Date(agora);
-  const n = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate())) / DIA);
-  const dia = { [-1]: "ontem", 0: "hoje", 1: "amanhã" }[n] || `${SEMANA[d.getDay()]}, ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
-  return `${dia}${soDia(ev.start) ? ", o dia todo" : ` às ${pad(d.getHours())}:${pad(d.getMinutes())}`}`;
+export function whenIs(ev, now = Date.now()) {
+  const d = new Date(msFrom(ev.start));
+  const today = new Date(now);
+  const n = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(today.getFullYear(), today.getMonth(), today.getDate())) / DAY);
+  const day = { [-1]: "ontem", 0: "hoje", 1: "amanhã" }[n] || `${WEEK[d.getDay()]}, ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+  return `${day}${dayOnly(ev.start) ? ", o dia todo" : ` às ${pad(d.getHours())}:${pad(d.getMinutes())}`}`;
 }
 
 /** Os avisos guardados, conferidos: {"cal|uid" ou "cal|uid|vez": {min, em}}. */
-export function limpaAvisar(raw, limpa = cleanAntes) {
+export function cleanNotify(raw, clean = cleanBefore) {
   const out = {};
   for (const [k, v] of Object.entries(raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {}).slice(-MAX)) {
     if (!/^calendar\.[a-z0-9_]+\|./.test(k) || k.length > 600 || !v || typeof v !== "object") continue;
-    const min = v.min === NAO ? NAO : limpa(v.min);
+    const min = v.min === NO ? NO : clean(v.min);
     if (min != null) out[k] = { min, em: Number.isFinite(Date.parse(v.em)) ? v.em : new Date(0).toISOString() };
   }
   return out;
 }
 
-export class AgendaAvisa {
+export class CalendarNotifies {
   /**
    * home: as pessoas, os celulares e os calendários lidos; achar(cal, título, começo) -> "cal|uid": o Home Assistant não devolve o uid do evento que
    * cria; mandar(celular, {title, message, data}); espera: quanto junta as mudanças antes de avisar; campo e limpa: onde o aviso fica nos dados e o
    * que serve (a Hora de sair, services/leave-notice.js, guarda do mesmo jeito).
    */
-  constructor({ store, log, home, achar, mandar, url = () => null, espera = 20000, campo = "avisar", limpa = cleanAntes }) {
-    Object.assign(this, { store, log, home, achar, mandar, url, espera, campo, limpa });
+  constructor({ store, log, home, achar: find, mandar: doSend, url = () => null, espera: waits = 20000, campo: field = "avisar", limpa: clean = cleanBefore }) {
+    Object.assign(this, { store, log, home, achar: find, mandar: doSend, url, espera: waits, campo: field, limpa: clean });
     this.mudancas = new Map(); // "de quem|quem mudou" -> [{oque, ev,...}]
     this.relogio = null;
   }
 
-  sozinho(cal) {
+  alone(cal) {
     return jaAvisa(this.store.data.calendars, cal) === true;
   }
 
   /** Os calendários em que este aviso não vale. */
   fora(cal) {
-    return this.sozinho(cal);
+    return this.alone(cal);
   }
 
   /** O calendário é de quem: {nome, celulares}; o de ninguém, nome "" e os celulares de todos. */
-  deQuem(cal) {
+  whose(cal) {
     const people = this.store.data.app.people || {};
-    const nomes = this.nomes();
-    const cals = [...this.home.calState()].filter(([id, st]) => st && this.home.features(id) & CRIAR).map(([id, st]) => ({ id, name: (this.store.data.calendars[id] || {}).name || (st.attributes || {}).friendly_name || id }));
-    const nome = nomes.find((n) => (personCalendar(n, people, cals) || {}).id === cal) || "";
-    return { nome, celulares: nome ? this.home.phonesOf(nome) : this.todos(nomes) };
+    const names = this.nomes();
+    const cals = [...this.home.calState()].filter(([id, st]) => st && this.home.features(id) & CREATE).map(([id, st]) => ({ id, name: (this.store.data.calendars[id] || {}).name || (st.attributes || {}).friendly_name || id }));
+    const name = names.find((n) => (personCalendar(n, people, cals) || {}).id === cal) || "";
+    return { nome: name, celulares: name ? this.home.phonesOf(name) : this.todos(names) };
   }
 
   /** Quem é da casa, sem os pets. */
@@ -79,29 +79,29 @@ export class AgendaAvisa {
   }
 
   /** Os celulares de todos da casa. */
-  todos(nomes = this.nomes()) {
-    return [...new Set(nomes.flatMap((n) => this.home.ownPhones(n)))];
+  todos(names = this.nomes()) {
+    return [...new Set(names.flatMap((n) => this.home.ownPhones(n)))];
   }
 
   // ------------------------------------------------------------------ o Avisar antes
 
   /** O aviso deste dia: o só dele ou o da série. */
-  doEvento(cal, raw) {
-    const avisar = this.store.data[this.campo];
-    const a = avisar[occurrenceKey(cal, raw)] || avisar[`${cal}|${raw.uid}`];
-    return a && a.min !== NAO ? a : null;
+  ofEvent(cal, raw) {
+    const notify = this.store.data[this.campo];
+    const a = notify[occurrenceKey(cal, raw)] || notify[`${cal}|${raw.uid}`];
+    return a && a.min !== NO ? a : null;
   }
 
   /** min: em minutos; null tira. rid: só aquele dia da série. */
   guarda(cal, uid, min, rid = "") {
-    const avisar = this.store.data[this.campo];
-    const [serie, chave] = [`${cal}|${uid}`, `${cal}|${uid}${rid ? `|${rid}` : ""}`];
+    const notify = this.store.data[this.campo];
+    const [series, key] = [`${cal}|${uid}`, `${cal}|${uid}${rid ? `|${rid}` : ""}`];
     const v = this.limpa(min);
-    delete avisar[chave];
+    delete notify[key];
     // a série toda com outro aviso: vale para todos os dias dela
-    if (!rid) for (const k of Object.keys(avisar)) if (k.startsWith(`${serie}|`)) delete avisar[k];
-    if (v != null || (rid && avisar[serie])) avisar[chave] = { min: v == null ? NAO : v, em: new Date().toISOString() };
-    for (const velho of Object.keys(avisar).slice(0, -MAX)) delete avisar[velho];
+    if (!rid) for (const k of Object.keys(notify)) if (k.startsWith(`${series}|`)) delete notify[k];
+    if (v != null || (rid && notify[series])) notify[key] = { min: v == null ? NO : v, em: new Date().toISOString() };
+    for (const stale of Object.keys(notify).slice(0, -MAX)) delete notify[stale];
     this.store.save();
     if (v != null) this.segue(cal);
     this.home.changed();
@@ -113,11 +113,11 @@ export class AgendaAvisa {
   }
 
   /** O evento que acabou de ser criado: o aviso entra quando ele aparece no calendário. */
-  async guardaNovo(cal, ev, min) {
+  async storeNew(cal, ev, min) {
     if (this.limpa(min) == null || parseKind(ev.description) || this.fora(cal)) return;
     try {
-      const chave = await this.achar(cal, ev.summary, ev.start);
-      this.guarda(cal, chave.slice(cal.length + 1), min);
+      const key = await this.achar(cal, ev.summary, ev.start);
+      this.guarda(cal, key.slice(cal.length + 1), min);
     } catch (err) {
       this.log.warn(`${this.campo === "sair" ? "Hora de sair" : "Avisar antes"} de «${ev.summary}»: ${err.message}`);
     }
@@ -129,42 +129,42 @@ export class AgendaAvisa {
   }
 
   /** A cada volta do relógio: o que chegou na hora de avisar. */
-  async tick(agora = Date.now()) {
+  async tick(now = Date.now()) {
     // com o aviso de quando outra pessoa muda, os calendários das pessoas também: é deles o «era» e o «agora é»
-    if (this.store.data.app.agenda_mudou === true) for (const cal of this.home.calState().keys()) if (!this.sozinho(cal) && this.deQuem(cal).nome) this.segue(cal);
+    if (this.store.data.app.agenda_mudou === true) for (const cal of this.home.calState().keys()) if (!this.alone(cal) && this.whose(cal).nome) this.segue(cal);
     const cals = new Set(Object.keys(this.store.data.avisar).map((k) => k.slice(0, k.indexOf("|"))));
     for (const cal of cals) {
-      if (this.sozinho(cal) || !this.home.calState().has(cal)) continue;
+      if (this.alone(cal) || !this.home.calState().has(cal)) continue;
       this.segue(cal);
       for (const raw of this.home.eventosDe(cal)) {
-        const a = raw.uid && this.doEvento(cal, raw);
+        const a = raw.uid && this.ofEvent(cal, raw);
         if (!a || parseKind(raw.description)) continue;
         const key = occurrenceKey(cal, raw);
-        const quando = contaDe(raw) - a.min * 60000;
-        const acaba = contaDe(raw) + (a.min ? 0 : DEPOIS);
+        const when = accountOf(raw) - a.min * 60000;
+        const runsOut = accountOf(raw) + (a.min ? 0 : AFTER);
         // o aviso posto depois da hora dele não toca na hora de salvar
-        if (agora < quando || agora >= acaba || Date.parse(a.em) > quando) continue;
+        if (now < when || now >= runsOut || Date.parse(a.em) > when) continue;
         if ((this.store.data.sent[key] || {}).antes || this.store.data.checks[key]) continue;
-        const { celulares } = this.deQuem(cal);
-        this.store.markSent(key, "antes", celulares);
-        await this.envia(celulares, `📅 ${raw.summary}`, this.texto(raw, agora), `cronologia-agenda-${hashDe(key)}`);
+        const { celulares: phones } = this.whose(cal);
+        this.store.markSent(key, "antes", phones);
+        await this.envia(phones, `📅 ${raw.summary}`, this.texto(raw, now), `cronologia-agenda-${hashOf(key)}`);
       }
     }
   }
 
   /** «Hoje às 15:00 · Clínica Boa Vista». */
-  texto(ev, agora = Date.now()) {
+  texto(ev, now = Date.now()) {
     const local = String(ev.location || "").replace(/\s+/g, " ").trim().slice(0, 120);
-    return `${maiuscula(quandoE(ev, agora))}${local ? ` · ${local}` : ""}`;
+    return `${capitalize(whenIs(ev, now))}${local ? ` · ${local}` : ""}`;
   }
 
-  async envia(celulares, title, message, tag, mais = {}) {
+  async envia(phones, title, message, tag, more = {}) {
     const url = this.url();
-    const data = { tag, group: "cronologia-agenda", channel: "Agenda", importance: "high", priority: "high", ttl: 0, push: { "interruption-level": "time-sensitive" }, ...(url ? { url, clickAction: url } : {}), ...mais };
-    for (const celular of celulares) {
-      await this.mandar(celular, { title, message, data }).then(
-        () => this.log.info(`Agenda: aviso para ${celular}`),
-        (err) => this.log.warn(`Agenda: o aviso para ${celular} falhou: ${err.message}`),
+    const data = { tag, group: "cronologia-agenda", channel: "Agenda", importance: "high", priority: "high", ttl: 0, push: { "interruption-level": "time-sensitive" }, ...(url ? { url, clickAction: url } : {}), ...more };
+    for (const phone of phones) {
+      await this.mandar(phone, { title, message, data }).then(
+        () => this.log.info(`Agenda: aviso para ${phone}`),
+        (err) => this.log.warn(`Agenda: o aviso para ${phone} falhou: ${err.message}`),
       );
     }
   }
@@ -175,47 +175,47 @@ export class AgendaAvisa {
    * Um compromisso criado (antes: null), mudado ou apagado (depois: null) por aqui. A pessoa do calendário recebe, se não foi ela.
    * As mudanças de uma vez só (o Trazer eventos, o Selecionar) chegam juntas num aviso.
    */
-  mudou({ cal, para = cal, antes = null, depois = null }) {
+  mudou({ cal, para: to = cal, antes: before = null, depois: after = null }) {
     const { by } = actor();
-    if (this.store.data.app.agenda_mudou !== true || !by || [antes, depois].some((e) => e && parseKind(e.description))) return;
-    const vivo = (e) => !!e && (msDe(e.start) >= Date.now() || !!e.rrule);
-    if (![antes, depois].some(vivo)) return;
-    if (antes && depois && cal === para && !["summary", "start", "end", "location", "description", "rrule"].some((c) => String(antes[c] || "").replace(/^RRULE:/, "") !== String(depois[c] || ""))) return;
-    const anota = (onde, o) => {
-      if (this.sozinho(onde)) return;
-      const { nome } = this.deQuem(onde);
-      if (!nome || doMesmo(nome, by)) return;
-      const k = `${nome}|${by}`;
+    if (this.store.data.app.agenda_mudou !== true || !by || [before, after].some((e) => e && parseKind(e.description))) return;
+    const alive = (e) => !!e && (msFrom(e.start) >= Date.now() || !!e.rrule);
+    if (![before, after].some(alive)) return;
+    if (before && after && cal === to && !["summary", "start", "end", "location", "description", "rrule"].some((c) => String(before[c] || "").replace(/^RRULE:/, "") !== String(after[c] || ""))) return;
+    const notesDown = (where, o) => {
+      if (this.alone(where)) return;
+      const { nome: name } = this.whose(where);
+      if (!name || isSameText(name, by)) return;
+      const k = `${name}|${by}`;
       this.mudancas.set(k, [...(this.mudancas.get(k) || []), o]);
       clearTimeout(this.relogio);
       this.relogio = setTimeout(() => this.manda(), this.espera);
       if (this.relogio.unref) this.relogio.unref();
     };
-    if (cal !== para) {
-      anota(cal, { oque: "tirou", ev: antes || depois });
-      anota(para, { oque: "criou", ev: depois });
-    } else anota(cal, { oque: !antes ? "criou" : !depois ? "tirou" : "mudou", ev: depois || antes, antes });
+    if (cal !== to) {
+      notesDown(cal, { oque: "tirou", ev: before || after });
+      notesDown(to, { oque: "criou", ev: after });
+    } else notesDown(cal, { oque: !before ? "criou" : !after ? "tirou" : "mudou", ev: after || before, antes: before });
   }
 
   async manda() {
     clearTimeout(this.relogio);
-    const todas = [...this.mudancas];
+    const everyOne = [...this.mudancas];
     this.mudancas.clear();
-    for (const [k, lista] of todas) {
-      const [nome, by] = k.split("|");
-      const celulares = this.home.phonesOf(nome);
-      if (!celulares.length) continue;
-      const [{ oque, ev, antes }] = lista;
-      const nomes = [...new Set(lista.map((x) => x.ev.summary))];
-      const title = lista.length > 1 ? `📅 ${by} mudou a sua agenda` : `📅 ${by} ${{ criou: "adicionou", tirou: "apagou", mudou: "mudou" }[oque]} ${ev.summary}`;
-      const outraHora = oque === "mudou" && (antes.start !== ev.start || antes.end !== ev.end) && quandoE(antes) !== quandoE(ev);
+    for (const [k, itemList] of everyOne) {
+      const [name, by] = k.split("|");
+      const phones = this.home.phonesOf(name);
+      if (!phones.length) continue;
+      const [{ oque: what, ev, antes: before }] = itemList;
+      const names = [...new Set(itemList.map((x) => x.ev.summary))];
+      const title = itemList.length > 1 ? `📅 ${by} mudou a sua agenda` : `📅 ${by} ${{ criou: "adicionou", tirou: "apagou", mudou: "mudou" }[what]} ${ev.summary}`;
+      const otherTime = what === "mudou" && (before.start !== ev.start || before.end !== ev.end) && whenIs(before) !== whenIs(ev);
       const message =
-        lista.length > 1
-          ? `${lista.length} mudanças: ${nomes.slice(0, 3).join(", ")}${nomes.length > 3 ? ` e mais ${nomes.length - 3}` : ""}`
-          : outraHora
-            ? `Era ${quandoE(antes)}. Agora é ${quandoE(ev)}.`
+        itemList.length > 1
+          ? `${itemList.length} mudanças: ${names.slice(0, 3).join(", ")}${names.length > 3 ? ` e mais ${names.length - 3}` : ""}`
+          : otherTime
+            ? `Era ${whenIs(before)}. Agora é ${whenIs(ev)}.`
             : this.texto(ev);
-      await this.envia(celulares, title, message, `cronologia-mudou-${hashDe(`${k}|${ev.summary}|${diaDe(ev.start)}`)}`);
+      await this.envia(phones, title, message, `cronologia-mudou-${hashOf(`${k}|${ev.summary}|${dayOf(ev.start)}`)}`);
     }
   }
 }

@@ -12,9 +12,9 @@ async def body(r, p):
     ev = lambda js, *a: pg.evaluate(js, *a)  # noqa: E731
 
     # valores como a pessoa digita
-    casos = {"1200": 1200, "1.200": 1200, "1.200,50": 1200.5, "R$ 2.000": 2000, "0,99": 0.99, "": 0, " 300 ": 300, "3.5": 3.5, "1.234.567,89": 1234567.89}
-    got = await ev("(c) => Object.fromEntries(Object.keys(c).map(k => [k, __f.parseMoney(k)]))", casos)
-    r.eq(got, casos, "parseMoney entende os formatos brasileiros")
+    cases = {"1200": 1200, "1.200": 1200, "1.200,50": 1200.5, "R$ 2.000": 2000, "0,99": 0.99, "": 0, " 300 ": 300, "3.5": 3.5, "1.234.567,89": 1234567.89}
+    got = await ev("(c) => Object.fromEntries(Object.keys(c).map(k => [k, __f.parseMoney(k)]))", cases)
+    r.eq(got, cases, "parseMoney entende os formatos brasileiros")
     r.check(await ev("() => [__f.parseMoney('abc'), __f.parseMoney('-5')].every(Number.isNaN)"), "parseMoney recusa texto e negativo")
     r.eq(await ev("() => [__f.money(1200), __f.money(1200.5), __f.moneyR(99.6), __f.moneyInput(0), __f.moneyInput(1500)]"),
          ["R$ 1.200", "R$ 1.200,50", "R$ 100", "", "1.500"], "dinheiro formatado")
@@ -30,8 +30,8 @@ async def body(r, p):
     # pelo número do dia desde 01/01/1970 (Date.UTC do dia local); depois da última, a primeira
     r.eq(await ev("() => [__f.accents().length, __f.dayAccents()]"),
          [12, ["vermelho", "coral", "laranja", "ouro", "verde", "menta", "turquesa", "azul", "indigo", "lilas", "rosa"]], "Cor do dia: as 12 cores menos o Grafite")
-    dias = await ev("() => [[2026, 10, 3], [2026, 10, 4], [2026, 10, 5], [2026, 10, 6], [2026, 11, 31], [2027, 0, 1], [2024, 1, 29], [1970, 0, 1]].map(([y, m, d]) => __f.colorOfDay(new Date(y, m, d, 12)))")
-    r.eq(dias, ["ouro", "verde", "menta", "turquesa", "turquesa", "azul", "verde", "vermelho"], "Cor do dia em datas fixas (virada do ano; 29 de fevereiro; o dia 0 é o Vermelho)")
+    days = await ev("() => [[2026, 10, 3], [2026, 10, 4], [2026, 10, 5], [2026, 10, 6], [2026, 11, 31], [2027, 0, 1], [2024, 1, 29], [1970, 0, 1]].map(([y, m, d]) => __f.colorOfDay(new Date(y, m, d, 12)))")
+    r.eq(days, ["ouro", "verde", "menta", "turquesa", "turquesa", "azul", "verde", "vermelho"], "Cor do dia em datas fixas (virada do ano; 29 de fevereiro; o dia 0 é o Vermelho)")
     r.eq(await ev("() => [0, 1, 12, 23].map(h => __f.colorOfDay(new Date(2026, 10, 3, h, h ? 59 : 0, h ? 59 : 0)))"), ["ouro"] * 4, "a mesma cor o dia todo, da meia-noite às 23h59")
     seq = await ev("() => Array.from({ length: 22 }, (_, i) => __f.colorOfDay(new Date(2026, 10, 3 + i)))")
     r.check(len(set(seq[:11])) == 11 and seq[11:] == seq[:11], f"11 dias seguidos, 11 cores diferentes, e de novo ({seq})")
@@ -54,9 +54,9 @@ async def body(r, p):
                                                            "cem mil reais", "duas luminárias", "um sofá de mil reais", "três mil e duas luminárias", "Três Mil"])
     r.eq(w2n, ["2000 reais", "3000", "1200 reais", "250", "25 reais", "100000 reais", "duas luminárias", "um sofá de 1000 reais", "3000 e duas luminárias", "3000"],
          "números por extenso")
-    falado = await ev("(t) => __f.splitSpoken(t).map(i => [i.name, i.value])",
+    voiced = await ev("(t) => __f.splitSpoken(t).map(i => [i.name, i.value])",
                       "Sofá cinza de três lugares, uns dois mil reais. Televisão preta de 55 polegadas, três mil. E duas luminárias de chão. Mesa de mil e duzentos reais")
-    r.eq(falado, [["Sofá cinza de três lugares", 2000], ["Televisão preta de 55 polegadas", 3000], ["Duas luminárias de chão", 0], ["Mesa", 1200]],
+    r.eq(voiced, [["Sofá cinza de três lugares", 2000], ["Televisão preta de 55 polegadas", 3000], ["Duas luminárias de chão", 0], ["Mesa", 1200]],
          "Falar sem IA com valores por extenso")
 
     # Buscar na internet: o que os dados do produto preenchem

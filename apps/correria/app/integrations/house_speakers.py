@@ -17,234 +17,234 @@ import time
 from datetime import datetime, timedelta
 
 from ai import central as C
-from integrations.house_assist import dobrar
+from integrations.house_assist import fold
 
-TIPOS = ("remedio", "ronda", "ronda_atrasada")
-BASICO = ("remedio", "ronda")
-EM_PALAVRAS = {"remedio": "o remédio atrasado", "ronda": "a ronda concluída", "ronda_atrasada": "a ronda atrasada"}
-DE, ATE = "22:00", "07:00"
-HORA = re.compile(r"(?:[01]\d|2[0-3]):[0-5]\d")
+KINDS = ("remedio", "ronda", "ronda_atrasada")
+BASIC = ("remedio", "ronda")
+IN_WORDS = {"remedio": "o remédio atrasado", "ronda": "a ronda concluída", "ronda_atrasada": "a ronda atrasada"}
+SRC, UNTIL = "22:00", "07:00"
+HOUR = re.compile(r"(?:[01]\d|2[0-3]):[0-5]\d")
 ID = re.compile(r"(?:notify|media_player)\.[a-z0-9_]{1,200}")
-TOCA_ARQUIVO, ANUNCIA = 512, 1 << 20    # MediaPlayerEntityFeature: PLAY_MEDIA e MEDIA_ANNOUNCE
+PLAY_FILE, ANUNCIA = 512, 1 << 20    # MediaPlayerEntityFeature: PLAY_MEDIA e MEDIA_ANNOUNCE
 COM_TITULO = 1    # NotifyEntityFeature.TITLE
 SININHO = re.compile(r"announce|anuncio|anúncio|sino|chime", re.I)  # num Home Assistant que ainda não diz o que a entidade aceita
-ATRASADO = re.compile(r"atrasado (\d{1,4}) (min|h)(?: · (.{1,80}))?")
-VELHO_MIN = 120
-GUARDA_SEG = 300
-TENTA_SEG = 2 * 3600  # a ronda atrasada que nenhuma caixa aceitou tenta de novo por duas horas
-TESTE = "Teste do CorrerIA. É assim que o recado sai nesta caixa."
+OVERDUE = re.compile(r"atrasado (\d{1,4}) (min|h)(?: · (.{1,80}))?")
+STALE_MIN = 120
+STORE_SEC = 300
+TRY_SEC = 2 * 3600  # a ronda atrasada que nenhuma caixa aceitou tenta de novo por duas horas
+TEST = "Teste do CorrerIA. É assim que o recado sai nesta caixa."
 
 
-def em_silencio(agora, de, ate):
+def in_silence(now, src, until):
     """O horário de silêncio vai até a manhã do dia seguinte quando começa à noite. Os dois iguais ou vazios: sem silêncio."""
-    h = agora.strftime("%H:%M")
-    return False if not de or not ate or de == ate else de <= h < ate if de < ate else h >= de or h < ate
+    h = now.strftime("%H:%M")
+    return False if not src or not until or src == until else src <= h < until if src < until else h >= src or h < until
 
 
-def _nome(estado, r):
+def _name(state, r):
     """O nome da caixa: o da entidade sem o «Speak» do fim, que é o nome que o Home Assistant dá à voz."""
-    nome = " ".join(str((estado.get("attributes") or {}).get("friendly_name") or r["entity_id"].split(".")[1].replace("_", " ")).split())
-    for fim in (r.get("name"), r.get("original_name"), "Speak", "Falar"):
-        if fim and dobrar(nome).endswith(" " + dobrar(fim)):
-            return nome[:-len(fim)].strip(" -·")
-    return nome
+    name = " ".join(str((state.get("attributes") or {}).get("friendly_name") or r["entity_id"].split(".")[1].replace("_", " ")).split())
+    for end in (r.get("name"), r.get("original_name"), "Speak", "Falar"):
+        if end and fold(name).endswith(" " + fold(end)):
+            return name[:-len(end)].strip(" -·")
+    return name
 
 
-def _toca_o_sino(estado, r):
-    aceita = (estado.get("attributes") or {}).get("supported_features")
-    return bool(aceita & COM_TITULO) if isinstance(aceita, int) and aceita else bool(SININHO.search(f"{r.get('translation_key') or ''} {str(r.get('unique_id') or '').rsplit('-', 1)[-1]}"))
+def _toca_o_sino(state, r):
+    is_accepted = (state.get("attributes") or {}).get("supported_features")
+    return bool(is_accepted & COM_TITULO) if isinstance(is_accepted, int) and is_accepted else bool(SININHO.search(f"{r.get('translation_key') or ''} {str(r.get('unique_id') or '').rsplit('-', 1)[-1]}"))
 
 
-def listar(estados, registro, com_voz, aparelhos=(), escolhidas=()):
+def list_items(states, registry, with_voice, devices=(), chosen_list=()):
     """[{id, nome, tipo: alexa (fala por uma entidade notify) ou voz, sino?: a entidade que toca o sininho antes, fora?, outra?: não diz que é uma caixa de som}] pelo
-    nome. com_voz: há Texto para fala. escolhidas: a que a pessoa já usa fica na lista, mesmo sem dizer que serve."""
-    est = {s["entity_id"]: s for s in estados if isinstance(s, dict) and s.get("entity_id")}
-    reg = {r["entity_id"]: r for r in registro if isinstance(r, dict) and r.get("entity_id")}
-    servicos = {d.get("id") for d in aparelhos if isinstance(d, dict) and d.get("entry_type") == "service"}
-    fora = lambda i: (est.get(i) or {}).get("state") == "unavailable"  # noqa: E731
-    tem = {}  # o que há em cada aparelho: os domínios e, se há, a classe do media_player
+    nome. with_voice: há Texto para fala. escolhidas: a que a pessoa já usa fica na lista, mesmo sem dizer que serve."""
+    est = {s["entity_id"]: s for s in states if isinstance(s, dict) and s.get("entity_id")}
+    reg = {r["entity_id"]: r for r in registry if isinstance(r, dict) and r.get("entity_id")}
+    service_list = {d.get("id") for d in devices if isinstance(d, dict) and d.get("entry_type") == "service"}
+    outside = lambda i: (est.get(i) or {}).get("state") == "unavailable"  # noqa: E731
+    has = {}  # o que há em cada aparelho: os domínios e, se há, a classe do media_player
     for i, r in reg.items():
         if r.get("device_id"):
-            tem.setdefault(r["device_id"], {})[i.split(".")[0]] = ((est.get(i) or {}).get("attributes") or {}).get("device_class")
-    vozes, out = {}, []
+            has.setdefault(r["device_id"], {})[i.split(".")[0]] = ((est.get(i) or {}).get("attributes") or {}).get("device_class")
+    voices, out = {}, []
     for i, r in reg.items():
-        do = tem.get(r.get("device_id")) or {}
-        if i.startswith("notify.") and i in est and do and not r.get("hidden_by") and r["device_id"] not in servicos and "device_tracker" not in do and do.get("media_player") != "tv":
-            vozes.setdefault(r["device_id"], {}).setdefault("sino" if _toca_o_sino(est[i], r) else "fala", r)
-    for d, e in vozes.items():
+        do = has.get(r.get("device_id")) or {}
+        if i.startswith("notify.") and i in est and do and not r.get("hidden_by") and r["device_id"] not in service_list and "device_tracker" not in do and do.get("media_player") != "tv":
+            voices.setdefault(r["device_id"], {}).setdefault("sino" if _toca_o_sino(est[i], r) else "fala", r)
+    for d, e in voices.items():
         if "fala" in e:
-            i, sino = e["fala"]["entity_id"], (e.get("sino") or {}).get("entity_id")
-            out.append({"id": i, "nome": _nome(est[i], e["fala"]), "tipo": "alexa", **({"sino": sino} if sino and not fora(sino) else {}), **({"fora": True} if fora(i) else {}),
-                        **({} if sino or "media_player" in tem[d] else {"outra": True})})
-        elif "media_player" in tem[d]:
+            i, bell = e["fala"]["entity_id"], (e.get("sino") or {}).get("entity_id")
+            out.append({"id": i, "nome": _name(est[i], e["fala"]), "tipo": "alexa", **({"sino": bell} if bell and not outside(bell) else {}), **({"fora": True} if outside(i) else {}),
+                        **({} if bell or "media_player" in has[d] else {"outra": True})})
+        elif "media_player" in has[d]:
             i = e["sino"]["entity_id"]
-            out.append({"id": i, "nome": _nome(est[i], e["sino"]), "tipo": "alexa", "outra": True, **({"fora": True} if fora(i) else {})})
-    ja = {d for d, e in vozes.items() if "fala" in e or "media_player" in tem[d]}
+            out.append({"id": i, "nome": _name(est[i], e["sino"]), "tipo": "alexa", "outra": True, **({"fora": True} if outside(i) else {})})
+    already = {d for d, e in voices.items() if "fala" in e or "media_player" in has[d]}
     for i, s in est.items():
         a, r = s.get("attributes") or {}, reg.get(i) or {}
-        toca = a.get("supported_features")
-        serve = isinstance(toca, int) and toca & TOCA_ARQUIVO and a.get("device_class") != "tv" and r.get("device_id") not in servicos | ja and not r.get("hidden_by")
-        if com_voz and i.startswith("media_player.") and (serve or i in escolhidas):
-            caixa = i in escolhidas or a.get("device_class") == "speaker" or toca & ANUNCIA
-            out.append({"id": i, "nome": _nome(s, {"entity_id": i}), "tipo": "voz", **({"fora": True} if fora(i) else {}), **({} if caixa else {"outra": True})})
-    return sorted(out, key=lambda x: (dobrar(x["nome"]), x["id"]))
+        plays = a.get("supported_features")
+        serve = isinstance(plays, int) and plays & PLAY_FILE and a.get("device_class") != "tv" and r.get("device_id") not in service_list | already and not r.get("hidden_by")
+        if with_voice and i.startswith("media_player.") and (serve or i in chosen_list):
+            box = i in chosen_list or a.get("device_class") == "speaker" or plays & ANUNCIA
+            out.append({"id": i, "nome": _name(s, {"entity_id": i}), "tipo": "voz", **({"fora": True} if outside(i) else {}), **({} if box else {"outra": True})})
+    return sorted(out, key=lambda x: (fold(x["nome"]), x["id"]))
 
 
-def voz(motores):
+def speech_voice(engines):
     """(a Texto para fala que fala português, o código do idioma dela) ou None. A que o Home Assistant diz que vai sair fica por último."""
-    boas = [m for m in motores if isinstance(m, dict) and m.get("engine_id") and m.get("supported_languages")]
-    m = next(iter(sorted(boas, key=lambda x: (x.get("deprecated") is True, not str(x["engine_id"]).startswith("tts.")))), None)
+    good = [m for m in engines if isinstance(m, dict) and m.get("engine_id") and m.get("supported_languages")]
+    m = next(iter(sorted(good, key=lambda x: (x.get("deprecated") is True, not str(x["engine_id"]).startswith("tts.")))), None)
     return (m["engine_id"], m["supported_languages"][0]) if m else None
 
 
 # ---- o que é falado
 
-def junta(nomes):
-    return nomes[0] if len(nomes) == 1 else ", ".join(nomes[:-1]) + " e " + nomes[-1]
+def merge(names):
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " e " + names[-1]
 
 
-def limpo(texto):
+def cleaned(text):
     """Só o que dá para falar: sem os sinais que a caixa leria como código."""
-    return " ".join(re.sub(r"[<>&*_`#]+", " ", str(texto or "")).split())
+    return " ".join(re.sub(r"[<>&*_`#]+", " ", str(text or "")).split())
 
 
-def periodo(t):
+def date_range(t):
     return "manhã" if 4 <= t.hour < 12 else "tarde" if 12 <= t.hour < 18 else "noite"
 
 
-def atrasados(linhas, agora):
+def overdue(rows, now):
     """[{chave, de, periodo}] dos remédios que passaram da hora, das linhas do «agora» do CronologIA. O nome do remédio só entra na
     chave, embaralhado."""
     out = []
-    for l in linhas or []:
-        m = ATRASADO.fullmatch(str(l.get("detalhe") or "")) if l.get("tipo") == "remedio" and l.get("tom") == "atrasado" else None
-        minutos = int(m.group(1)) * (60 if m.group(2) == "h" else 1) if m else None
-        if m and minutos < VELHO_MIN:
-            de = limpo(m.group(3))
-            de = "" if dobrar(de) in ("todos", "casa", "a casa") else de
-            out.append({"chave": hashlib.sha256(f"{l.get('texto')}|{de}".encode()).hexdigest()[:16], "de": de, "periodo": periodo(agora - timedelta(minutes=minutos))})
+    for l in rows or []:
+        m = OVERDUE.fullmatch(str(l.get("detalhe") or "")) if l.get("tipo") == "remedio" and l.get("tom") == "atrasado" else None
+        minutes_count = int(m.group(1)) * (60 if m.group(2) == "h" else 1) if m else None
+        if m and minutes_count < STALE_MIN:
+            src = cleaned(m.group(3))
+            src = "" if fold(src) in ("todos", "casa", "a casa") else src
+            out.append({"chave": hashlib.sha256(f"{l.get('texto')}|{src}".encode()).hexdigest()[:16], "de": src, "periodo": date_range(now - timedelta(minutes=minutes_count))})
     return out
 
 
-def frase_remedios(itens):
+def medicines_sentence(items):
     """«Está na hora do remédio da manhã de Ana e Beto.» Um remédio ou vários, a casa ouve a mesma coisa: nunca quais são."""
-    grupos = {}
-    for x in itens:
-        grupos.setdefault(x["periodo"], []).append(x["de"])
-    frases = []
-    for p, de in grupos.items():
-        nomes = list(dict.fromkeys(n for n in de if n))
-        varios = len(de) > max(1, len(nomes))
-        frases.append(f"Está na hora {'dos remédios' if varios else 'do remédio'} da {p}" + (f" de {junta(nomes)}" if nomes and all(de) else "") + ".")
-    return " ".join(frases)
+    groups = {}
+    for x in items:
+        groups.setdefault(x["periodo"], []).append(x["de"])
+    sentences = []
+    for p, src in groups.items():
+        names = list(dict.fromkeys(n for n in src if n))
+        several = len(src) > max(1, len(names))
+        sentences.append(f"Está na hora {'dos remédios' if several else 'do remédio'} da {p}" + (f" de {merge(names)}" if names and all(src) else "") + ".")
+    return " ".join(sentences)
 
 
-def frase_ronda(nome, onde, pessoa, faltam):
+def round_sentence(name, where, person, still_missing):
     """«Ronda da casa concluída por Ana: Cozinha. Ainda atrasadas: Sala e Quarto.»"""
-    feita = f"{nome} concluída" + (f" por {pessoa}" if pessoa else "") + (f": {onde}" if onde else "")
-    mais = len(faltam) - 5
-    return limpo(feita + "." + (f" Ainda atrasadas: {junta([*faltam[:5], *([f'mais {mais}'] if mais > 0 else [])])}." if faltam else ""))
+    done = f"{name} concluída" + (f" por {person}" if person else "") + (f": {where}" if where else "")
+    more = len(still_missing) - 5
+    return cleaned(done + "." + (f" Ainda atrasadas: {merge([*still_missing[:5], *([f'mais {more}'] if more > 0 else [])])}." if still_missing else ""))
 
 
-class Caixas:
+class Speakers:
     """opcoes: a config; estados, registro, aparelhos, motores: do Home Assistant, e um erro neles sobe; chamar(servico, corpo)."""
 
-    def __init__(self, arq, *, opcoes, estados, registro, motores, chamar, log, aparelhos=lambda: [], agora=datetime.now, relogio=time.time):
-        self.arq, self.opcoes, self.estados, self.registro, self.motores, self.chamar = arq, opcoes, estados, registro, motores, chamar
-        self.aparelhos = aparelhos
-        self.log, self.agora, self.relogio = log, agora, relogio
-        self.trava, self.guardado, self.falados, self.tentando = threading.RLock(), None, {}, None
+    def __init__(self, file, *, options, states, registry, engines, call_fn, log, devices=lambda: [], now=datetime.now, clock=time.time):
+        self.file, self.options, self.states, self.registry, self.engines, self.call_fn = file, options, states, registry, engines, call_fn
+        self.devices = devices
+        self.log, self.now, self.clock = log, now, clock
+        self.lock, self.kept, self.voiced_list, self.trying = threading.RLock(), None, {}, None
 
-    def ver(self, forcar=False):
+    def view(self, force=False):
         """{caixas, voz}: as da casa agora, guardadas por 5 minutos."""
-        with self.trava:
-            if not forcar and self.guardado and self.relogio() - self.guardado[0] < GUARDA_SEG:
-                return self.guardado[1]
-        v = voz(self.motores())
-        r = {"caixas": listar(self.estados(), self.registro(), bool(v), self.aparelhos(), self.opcoes().get("falar_onde") or ()), "voz": v}
-        with self.trava:
-            self.guardado = (self.relogio(), r)
+        with self.lock:
+            if not force and self.kept and self.clock() - self.kept[0] < STORE_SEC:
+                return self.kept[1]
+        v = speech_voice(self.engines())
+        r = {"caixas": list_items(self.states(), self.registry(), bool(v), self.devices(), self.options().get("falar_onde") or ()), "voz": v}
+        with self.lock:
+            self.kept = (self.clock(), r)
         return r
 
-    def fala(self, tipo):
+    def speech(self, kind):
         """Dá para falar isto agora? A chave ligada, a caixa e o tipo escolhidos e fora do horário de silêncio."""
-        c = self.opcoes()
-        return bool(c["falar_on"] and c["falar_onde"] and tipo in c["falar_que"] and not em_silencio(self.agora(), c["falar_de"], c["falar_ate"]))
+        c = self.options()
+        return bool(c["falar_on"] and c["falar_onde"] and kind in c["falar_que"] and not in_silence(self.now(), c["falar_de"], c["falar_ate"]))
 
-    def falar(self, texto):
+    def speak(self, text):
         """Fala nas caixas escolhidas; devolve o nome das que receberam. Uma que falha não cala as outras."""
-        c, v = self.opcoes(), self.ver()
-        quais = [x for x in v["caixas"] if x["id"] in c["falar_onde"]]
-        if len(quais) < len(c["falar_onde"]):  # a caixa que mudou de nome ou voltou agora: olha de novo antes de desistir
-            v = self.ver(True)
-            quais = [x for x in v["caixas"] if x["id"] in c["falar_onde"]]
-        foram = []
-        for tipo in ("alexa", "voz"):
-            deste = [x for x in quais if x["tipo"] == tipo and not x.get("fora")]
-            if not deste:
+        c, v = self.options(), self.view()
+        which_ones = [x for x in v["caixas"] if x["id"] in c["falar_onde"]]
+        if len(which_ones) < len(c["falar_onde"]):  # a caixa que mudou de nome ou voltou agora: olha de novo antes de desistir
+            v = self.view(True)
+            which_ones = [x for x in v["caixas"] if x["id"] in c["falar_onde"]]
+        were = []
+        for kind in ("alexa", "voz"):
+            of_this = [x for x in which_ones if x["tipo"] == kind and not x.get("fora")]
+            if not of_this:
                 continue
             try:
-                if tipo == "alexa":
-                    self.chamar("notify/send_message", {"entity_id": [x.get("sino") if c["falar_sino"] and x.get("sino") else x["id"] for x in deste], "message": texto})
+                if kind == "alexa":
+                    self.call_fn("notify/send_message", {"entity_id": [x.get("sino") if c["falar_sino"] and x.get("sino") else x["id"] for x in of_this], "message": text})
                 else:
-                    self.chamar("tts/speak", {"entity_id": v["voz"][0], "media_player_entity_id": [x["id"] for x in deste], "message": texto, "language": v["voz"][1], "cache": False})
-                foram += [x["nome"] for x in deste]
+                    self.call_fn("tts/speak", {"entity_id": v["voz"][0], "media_player_entity_id": [x["id"] for x in of_this], "message": text, "language": v["voz"][1], "cache": False})
+                were += [x["nome"] for x in of_this]
             except Exception as e:  # noqa: BLE001 (o Home Assistant fora do ar ou a caixa que não aceitou)
                 self.log("Falar nas caixas:", e)
-        return foram
+        return were
 
-    def dizer(self, tipo, texto):
+    def say(self, kind, text):
         """Fala um aviso, se dá, e anota no registro sem o texto."""
-        if not texto or not self.fala(tipo):
+        if not text or not self.speech(kind):
             return []
         try:
-            foram = self.falar(texto)
+            were = self.speak(text)
         except Exception as e:  # noqa: BLE001 (sem a resposta do Home Assistant, fica para a volta seguinte)
             self.log("Falar nas caixas:", e)
             return []
-        if foram:
-            self.log(f"Falei {EM_PALAVRAS[tipo]} em: {', '.join(foram)}")
-        return foram
+        if were:
+            self.log(f"Falei {IN_WORDS[kind]} em: {', '.join(were)}")
+        return were
 
-    def remedios(self, linhas):
+    def medicines(self, rows):
         """Cada remédio que passou da hora é falado uma vez, os do mesmo momento juntos. O que saiu da lista (tomado, pulado) e
         voltou a atrasar é outro. A caixa que não aceitou tenta na volta seguinte."""
-        with self.trava:
-            agora_, conta = atrasados(linhas, self.agora()), {}
-            novos = []
-            for x in agora_:
-                conta[x["chave"]] = conta.get(x["chave"], 0) + 1
-                if conta[x["chave"]] > self.falados.get(x["chave"], 0):
-                    novos.append(x)
-            self.falados = {k: min(n, self.falados.get(k, 0)) for k, n in conta.items()}
-            if novos and self.dizer("remedio", frase_remedios(novos)):
-                self.falados = conta
-            return novos
+        with self.lock:
+            now_, account = overdue(rows, self.now()), {}
+            new_ones = []
+            for x in now_:
+                account[x["chave"]] = account.get(x["chave"], 0) + 1
+                if account[x["chave"]] > self.voiced_list.get(x["chave"], 0):
+                    new_ones.append(x)
+            self.voiced_list = {k: min(n, self.voiced_list.get(k, 0)) for k, n in account.items()}
+            if new_ones and self.say("remedio", medicines_sentence(new_ones)):
+                self.voiced_list = account
+            return new_ones
 
-    def ronda_atrasada(self, hora, texto):
+    def late_round(self, hour, text):
         """Uma vez por dia, a partir do horário do aviso das rondas. texto: a frase, só pedida na hora; vazia, nada atrasado hoje."""
-        agora_ = self.agora()
-        hoje = agora_.strftime("%Y-%m-%d")
-        if not self.fala("ronda_atrasada") or agora_.strftime("%H:%M") < hora or (C._ler_json(self.arq) or {}).get("ronda") == hoje:
+        now_ = self.now()
+        today = now_.strftime("%Y-%m-%d")
+        if not self.speech("ronda_atrasada") or now_.strftime("%H:%M") < hour or (C._read_json(self.file) or {}).get("ronda") == today:
             return []
-        if not self.tentando or self.tentando[0] != hoje:
-            self.tentando = (hoje, self.relogio())
-        t = limpo(texto())
-        foram = self.dizer("ronda_atrasada", t)
-        if foram or not t or self.relogio() - self.tentando[1] >= TENTA_SEG:
-            C._gravar_json(self.arq, {"ronda": hoje})
-        return foram
+        if not self.trying or self.trying[0] != today:
+            self.trying = (today, self.clock())
+        t = cleaned(text())
+        were = self.say("ronda_atrasada", t)
+        if were or not t or self.clock() - self.trying[1] >= TRY_SEC:
+            C._write_json(self.file, {"ronda": today})
+        return were
 
     def testar(self):
         """O Testar da tela: fala agora, também no horário de silêncio, porque quem tocou está esperando ouvir."""
-        if not self.opcoes()["falar_onde"]:
+        if not self.options()["falar_onde"]:
             raise ValueError("Escolha uma caixa.")
         try:
-            self.ver(True)
-            foram = self.falar(TESTE)
+            self.view(True)
+            were = self.speak(TEST)
         except Exception as e:  # noqa: BLE001
             self.log("Falar nas caixas:", e)
             raise ValueError("O Home Assistant não respondeu. Espere um pouco e tente de novo.") from e
-        if not foram:
+        if not were:
             raise ValueError("A caixa não respondeu. Veja se ela está ligada e tente de novo.")
-        return foram
+        return were

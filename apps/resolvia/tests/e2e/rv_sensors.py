@@ -7,7 +7,7 @@ INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
 import asyncio, json, os, subprocess, time, shutil, urllib.request, urllib.error
 from playwright.async_api import async_playwright
-from database_lib import guardado
+from database_lib import kept
 import contextlib
 SP = _os.environ["E2E_TMP"]; REPO = RESOLVIA
 DATA, SHARE = f"{SP}/rvs-data", f"{SP}/rvs-share"
@@ -28,8 +28,8 @@ fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ
 time.sleep(0.6)
 req("POST", "sensor.resolvia_ia_hoje", {"state": "2", "attributes": {}})
 check(has("sensor.resolvia_ia_hoje"), "an old sensor is there before the app starts")
-with open(f"{SP}/rvs_app.log", "w") as saida:
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", RESOLVIA_SENSORES_MS="1500", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rvs_app.log", "w") as exit_:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", RESOLVIA_SENSORES_MS="1500", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
@@ -56,21 +56,21 @@ async def main():
         await pg.get_by_role("tab", name="Integrações", exact=True).click(); await pg.wait_for_timeout(500)
         panel = pg.locator("#sensores")
         check(await panel.count() == 1, "Integrações: Sensores no Home Assistant")
-        uso = " ".join(await pg.locator(".uso-note").all_inner_texts())
-        check("sensor.resolvia_ia_hoje" not in uso and "ligue" not in uso, "sensors off: Uso da IA does not talk about the sensor")
+        usage = " ".join(await pg.locator(".uso-note").all_inner_texts())
+        check("sensor.resolvia_ia_hoje" not in usage and "ligue" not in usage, "sensors off: Uso da IA does not talk about the sensor")
         sw = panel.locator("input[aria-label='Criar sensores']")
         check(not await sw.is_checked(), "off")
         await sw.check()
-        await wait_for(lambda: guardado(DATA)["prefs"]["app"].get("sensors_on") is True, "on: saved")
+        await wait_for(lambda: kept(DATA)["prefs"]["app"].get("sensors_on") is True, "on: saved")
         await wait_for(lambda: has("sensor.resolvia_ia_hoje"), "on: the sensor is created")
         # Atrasados, vence hoje and compras too, with the tasks of the lists
         for e in ("sensor.resolvia_atrasados", "sensor.resolvia_vence_hoje", "sensor.resolvia_paradas", "binary_sensor.resolvia_compras"):
             await wait_for(lambda e=e: has(e), f"on: {e}")
         # O histórico longo (SE-VA1) e as paradas (SE-RE2)
-        par = req("GET", "sensor.resolvia_paradas")
-        check(isinstance(par, dict) and par["attributes"]["unit_of_measurement"] == "tarefas" and isinstance(par["attributes"]["itens"], list)
+        pair = req("GET", "sensor.resolvia_paradas")
+        check(isinstance(pair, dict) and pair["attributes"]["unit_of_measurement"] == "tarefas" and isinstance(pair["attributes"]["itens"], list)
               and all(req("GET", e)["attributes"].get("state_class") == "measurement" for e in ("sensor.resolvia_atrasados", "sensor.resolvia_vence_hoje", "sensor.resolvia_paradas")),
-              f"2.164.0: paradas, and the counts with state_class measurement ({par.get('state') if isinstance(par, dict) else par})")
+              f"2.164.0: paradas, and the counts with state_class measurement ({pair.get('state') if isinstance(pair, dict) else pair})")
         # SE-VA2: o Home Assistant reiniciou e esqueceu os sensores; o app confere (aqui a cada 1,5 s) e manda todos de novo
         for e in ("sensor.resolvia_atrasados", "sensor.resolvia_vence_hoje", "sensor.resolvia_paradas", "binary_sensor.resolvia_compras", "sensor.resolvia_ia_hoje"):
             req("DELETE", e)

@@ -79,7 +79,7 @@ Em **⋯ › Wi-Fi da visita**, escreva o **Nome da rede** e a **Senha**, como e
 - Para mudar ou tirar, abra a mesma opção. A lixeira tira o Wi-Fi da folha, com **Desfazer**.
 - **Quem vê o desenho entra na rede.** Prefira a rede de visitas do roteador: ela dá internet sem abrir o resto da casa.
 - A rede e a senha ficam fora do texto da folha. Não vão para a Conversa, o CorrerIA, a IA, o Gemini Notebook, a busca, o Relatório nem os outros módulos. Num bloco **Só eu vejo**, só você vê.
-- Elas vão no **Exportar** em ZIP e em JSON, no backup e nas versões anteriores: quem tem esses arquivos tem a senha. No **Baixar banco**, não vão.
+- Elas vão no **Exportar** em ZIP e em JSON, no backup e nas versões anteriores: quem tem esses arquivos tem a senha. No **Baixar banco de dados**, não vão.
 - Ao apagar a folha ou o bloco, a senha sai junto. O **Desfazer** do aviso traz tudo; o **Trazer de volta** dos **Apagados** traz a folha sem o Wi-Fi.
 
 ### Caderno aberto na tela grande

@@ -21,17 +21,17 @@
     }
   }
 
-  const TRACO = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
-  const GRADE = `<svg ${TRACO}><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>`;
-  const PESSOA = `<svg ${TRACO}><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>`;
+  const DASH = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+  const GRID = `<svg ${DASH}><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>`;
+  const PERSON = `<svg ${DASH}><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>`;
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-  const folha = (css) => {
+  const sheet = (css) => {
     const f = new CSSStyleSheet();
     f.replaceSync(css);
     return f;
   };
 
-  const DA_LISTA = `
+  const OF_LIST = `
     :host { display: block; position: sticky; bottom: 0; z-index: 1; margin-top: auto; padding: 14px 0 10px; border-top: 1px solid var(--line, var(--rv-line, currentColor)); background: inherit; container-type: inline-size; --site-cor: var(--accent, var(--rv-accent, #ffb547)); }
     :host([hidden]) { display: none; }
     :host::after { content: ""; position: absolute; inset: 100% 0 auto; height: 28px; background: inherit; } /* o vão embaixo da barra, sem a lista do app aparecendo */
@@ -50,23 +50,23 @@
     :focus-visible { outline: 2px solid var(--accent-text, var(--site-cor)); outline-offset: -2px; }
     @container (max-width: 150px) { .alto, .apps { display: none; } .so { display: grid; } }`;
   // na raiz da tela: a versão embaixo da lista fica logo depois dela, e a seta diz que o nome do app abre a lista
-  const DA_TELA = `
+  const FROM_SCREEN = `
     apps-do-site:not([hidden]) { display: block !important; } /* com a barra recolhida, os apps escondem o que não é tela: aqui fica o botão */
     apps-do-site:not([hidden]) ~ .side-foot { position: relative; z-index: 2; margin-top: 0; padding-top: 6px; }
     .com-lista::after { content: ""; display: inline-block; flex: none; vertical-align: -2px; width: 16px; height: 16px; margin-left: 3px; background: currentColor; opacity: .7;
       -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
       mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat; }`;
 
-  class AppsDoSite extends HTMLElement {
+  class SiteApps extends HTMLElement {
     connectedCallback() {
       const s = site();
       this.hidden = !s;
       if (!s || this.shadowRoot) return;
       const r = this.attachShadow({ mode: "open" });
-      r.adoptedStyleSheets = [folha(DA_LISTA)];
-      r.innerHTML = `<div class="alto"><span>Módulos</span><a class="conta" href="${esc(s.conta)}" target="_top" aria-label="A sua conta" title="${esc(s.pessoa)}">${PESSOA}</a></div>
+      r.adoptedStyleSheets = [sheet(OF_LIST)];
+      r.innerHTML = `<div class="alto"><span>Módulos</span><a class="conta" href="${esc(s.conta)}" target="_top" aria-label="A sua conta" title="${esc(s.pessoa)}">${PERSON}</a></div>
         <nav class="apps" aria-label="Módulos">${s.apps.map((a) => `<a class="app" href="${esc(a.endereco)}" target="_top" data-app="${esc(a.id)}"${a.id === s.atual ? ' aria-current="page"' : ""}>${a.icone || ""}<span>${esc(a.nome)}</span></a>`).join("")}</nav>
-        <button type="button" class="so" aria-label="Módulos" title="Módulos">${GRADE}</button>`;
+        <button type="button" class="so" aria-label="Módulos" title="Módulos">${GRID}</button>`;
       r.addEventListener("click", (e) => {
         const a = e.target.closest("[data-app]");
         if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
@@ -76,41 +76,41 @@
       });
     }
   }
-  if (!customElements.get("apps-do-site")) customElements.define("apps-do-site", AppsDoSite);
+  if (!customElements.get("apps-do-site")) customElements.define("apps-do-site", SiteApps);
 
-  const NOME = ".eyebrow > .brand, .eyebrow > .brand-word"; // o nome do app no alto da tela; o da barra lateral leva ao começo
+  const NAME = ".eyebrow > .brand, .eyebrow > .brand-word"; // o nome do app no alto da tela; o da barra lateral leva ao começo
 
-  function ligar(raiz) {
-    raiz = raiz || document;
-    if (raiz.__appsDoSite || !site()) return;
-    raiz.__appsDoSite = true;
-    raiz.adoptedStyleSheets = [...raiz.adoptedStyleSheets, folha(DA_TELA)];
-    raiz.addEventListener("click", (e) => {
-      const alvo = e.composedPath ? e.composedPath()[0] : e.target;
-      if (!(alvo && alvo.closest && alvo.closest(NOME))) return;
+  function enable(root) {
+    root = root || document;
+    if (root.__appsDoSite || !site()) return;
+    root.__appsDoSite = true;
+    root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet(FROM_SCREEN)];
+    root.addEventListener("click", (e) => {
+      const target = e.composedPath ? e.composedPath()[0] : e.target;
+      if (!(target && target.closest && target.closest(NAME))) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       site().escolher();
     }, true);
-    const marcar = () => {
-      for (const el of raiz.querySelectorAll(NOME)) {
+    const mark = () => {
+      for (const el of root.querySelectorAll(NAME)) {
         if (el.classList.contains("com-lista")) continue;
         el.classList.add("com-lista");
         el.setAttribute("aria-label", "Módulos");
         el.title = "Módulos";
       }
     };
-    marcar();
-    new MutationObserver(marcar).observe(raiz === document ? document.documentElement : raiz, { childList: true, subtree: true });
+    mark();
+    new MutationObserver(mark).observe(root === document ? document.documentElement : root, { childList: true, subtree: true });
   }
 
   // o celular que recebe os avisos: o do aplicativo do Home Assistant ou, no site, o aparelho em que a pessoa ligou o Receber avisos
-  const CELULAR_HA = {
+  const HA_PHONE = {
     semCelular: "Nenhum celular ligado a você no Home Assistant.",
     ninguemTem: "Ninguém da casa tem o celular ligado no Home Assistant.",
     comoLigar: "ligue o celular à pessoa no Home Assistant.",
   };
-  const SEM_HA = {
+  const NO_HA = {
     semCelular: "Nenhum aparelho seu recebe avisos. Na lista de módulos, toque em A sua conta e ligue.",
     ninguemTem: "Ninguém da casa ligou os avisos. Cada um liga no próprio aparelho, em A sua conta.",
     comoLigar: "cada um liga os avisos no próprio aparelho, em A sua conta.",
@@ -131,24 +131,24 @@
     onde: "site",
     maquina: "computador do site",
     libere: "Libere espaço nele.",
-    semPasta: (app) => `O ${app} não consegue gravar na pasta dos backups. Confira se há espaço livre no computador do site.`,
+    noFolder: (app) => `O ${app} não consegue gravar na pasta dos backups. Confira se há espaço livre no computador do site.`,
     backups: () => "A pasta fica no computador do site.",
-    dados: (pasta) => `No computador do site, na pasta dados/${pasta}.`,
+    dados: (folder) => `No computador do site, na pasta dados/${folder}.`,
   };
-  const NO_HA = {
+  const IN_HA = {
     onde: "Home Assistant",
     maquina: "Home Assistant",
     libere: "Apague backups antigos em Configurações › Sistema › Backups.",
-    semPasta: (app) => `O ${app} não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há espaço livre e reinicie o ${app} em Configurações › Aplicativos do Home Assistant.`,
+    noFolder: (app) => `O ${app} não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há espaço livre e reinicie o ${app} em Configurações › Aplicativos do Home Assistant.`,
     backups: (app) => `Os backups do Home Assistant também incluem o ${app}.`,
-    dados: (pasta, la) => la,
+    dados: (folder, la) => la,
   };
-  function casa() {
+  function home() {
     const s = site();
     const ha = !s || s.base !== "site";
     // quem abre a câmera: o navegador (no site) ou o aplicativo do Home Assistant
     const camera = s ? "Libere a câmera para este site nas permissões do navegador" : "Libere a câmera para o app do Home Assistant nas configurações do celular";
-    return { ...SEM_HA, ...(ha ? CELULAR_HA : {}), ...(s ? NO_SITE : NO_HA), camera, ha, aparelhos: ha || !!s.aparelhos };
+    return { ...NO_HA, ...(ha ? HA_PHONE : {}), ...(s ? NO_SITE : IN_HA), camera, ha, aparelhos: ha || !!s.aparelhos };
   }
 
   // para o Relatar problema: o aparelho, o sistema e por onde a tela foi aberta, e como o CorrerIA está instalado
@@ -163,9 +163,9 @@
     return [what, where && `no ${where}`].filter(Boolean).join(", ");
   }
   function place() {
-    const { ha, aparelhos } = casa();
-    return !site() ? "No Home Assistant" : ha || aparelhos ? "No Docker, ligado ao Home Assistant" : "No Docker, sem o Home Assistant";
+    const { ha, aparelhos: devices } = home();
+    return !site() ? "No Home Assistant" : ha || devices ? "No Docker, ligado ao Home Assistant" : "No Docker, sem o Home Assistant";
   }
 
-  window.appsDoSite = { ligar, site, casa, device, place };
+  window.appsDoSite = { ligar: enable, site, casa: home, device, place };
 })();

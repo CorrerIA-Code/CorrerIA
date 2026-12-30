@@ -5,11 +5,11 @@ import asyncio
 
 from playwright.async_api import async_playwright
 
-from base_e2e import CEP, App, check, pagina, resumo
-from inside import por_dentro
+from base_e2e import CEP, App, check, page, summary
+from inside import on_the_inside
 
 CFG = {"cep": CEP, "raio_km": 5, "categorias": ["mercados"], "lista": [{"produto": "Arroz de Exemplo"}]}
-SEM = "Sem conexão com o Home Assistant."
+WITHOUT = "Sem conexão com o Home Assistant."
 # cada integração: o campo do status, a função do Testar, o botão Salvar com os campos que ele pede e o Apagar
 INTEG = [
     ("shSt", "testaShopee", "shSalvar", {"shApp": "123456", "shSenha": "segredo-exemplo"}, "shApagar"),
@@ -22,39 +22,39 @@ INTEG = [
 
 
 async def main():
-    with App(CFG, buscar=False) as app:
+    with App(CFG, fetch=False) as app:
         async with async_playwright() as p:
-            b, pg = await pagina(p, sem_csp=True)
-            erros = []
-            pg.on("pageerror", lambda e: erros.append(str(e)))
-            await por_dentro(pg, app.url)
+            b, pg = await page(p, without_csp=True)
+            errors = []
+            pg.on("pageerror", lambda e: errors.append(str(e)))
+            await on_the_inside(pg, app.url)
             await pg.route("**/api/integracoes**", lambda r: r.abort())
             await pg.route("**/api/versoes/guardar", lambda r: r.abort())
-            for st, testa, salvar, campos, apagar in INTEG:
+            for st, testa, save, fields, delete in INTEG:
                 await pg.evaluate(f"ECO_T.{testa}()")
                 await pg.wait_for_function(f"document.getElementById('{st}').textContent.includes('Sem conexão') || document.getElementById('{st}').textContent.includes('Não consegui')", timeout=8000)
                 t1 = await pg.text_content(f"#{st}")
                 await pg.evaluate(f"document.getElementById('{st}').textContent = ''")
-                await pg.evaluate("(c) => { for (const [id, v] of Object.entries(c)) document.getElementById(id).value = v; }", campos)
-                await pg.evaluate(f"document.getElementById('{salvar}').click()")
+                await pg.evaluate("(c) => { for (const [id, v] of Object.entries(c)) document.getElementById(id).value = v; }", fields)
+                await pg.evaluate(f"document.getElementById('{save}').click()")
                 await pg.wait_for_function(f"document.getElementById('{st}').textContent.includes('Sem conexão')", timeout=8000)
                 t2 = await pg.text_content(f"#{st}")
-                check(("Sem conexão" in t1 or "Não consegui" in t1) and t2 == SEM, f"{testa} e {salvar} sem rede ({t1} | {t2})")
+                check(("Sem conexão" in t1 or "Não consegui" in t1) and t2 == WITHOUT, f"{testa} e {save} sem rede ({t1} | {t2})")
                 await pg.evaluate("document.getElementById('toast').hidden = true")
-                await pg.evaluate(f"document.getElementById('{apagar}').click()")
+                await pg.evaluate(f"document.getElementById('{delete}').click()")
                 await pg.wait_for_function("!document.getElementById('toast').hidden", timeout=8000)
-                check(await pg.text_content("#toast") == SEM + " Tente de novo.", f"{apagar} sem rede: o aviso")
+                check(await pg.text_content("#toast") == WITHOUT + " Tente de novo.", f"{delete} sem rede: o aviso")
             # o Conectar do Mercado Livre
             await pg.evaluate("document.getElementById('mlCodigo').value = 'TG-exemplo'; document.getElementById('mlSt').textContent = ''; document.getElementById('mlConectar').click()")
             await pg.wait_for_function("document.getElementById('mlSt').textContent.includes('Sem conexão')", timeout=8000)
             check(True, "o Conectar do Mercado Livre sem rede: o aviso")
             # guardar uma versão sem rede não quebra
-            ok = await pg.evaluate("ECO_T.guardarVersao('teste').then(() => true)")
+            ok = await pg.evaluate("ECO_T.storeVersion('teste').then(() => true)")
             check(ok, "guardar uma versão sem rede termina sem erro")
             await pg.wait_for_timeout(300)
-            check(not erros, f"nenhum erro na tela ({erros})")
+            check(not errors, f"nenhum erro na tela ({errors})")
             await b.close()
-    resumo()
+    summary()
 
 
 asyncio.run(main())

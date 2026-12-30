@@ -1,6 +1,6 @@
 """Zonas do começo ao fim: ligar em Opções, itens separados por zona com subtotal, o campo Zona com sugestões do cômodo,
 a última zona lembrada, a ficha, Mover com zona, o relatório com a coluna Zona e desligar sem apagar nada."""
-from e2e_lib import OVERFLOW, adicionar, main
+from e2e_lib import OVERFLOW, add, main
 
 ZONES = """[...document.querySelectorAll('#view .zone')].map(s => [s.querySelector('.zone-h h3').textContent,
   [...s.querySelector('.zs').childNodes].find((x) => x.nodeType === 3 && x.data.trim()).textContent, s.querySelector('.zs b').textContent.replace(/\\s/g, ' '), s.querySelectorAll('.irow').length])"""
@@ -11,7 +11,7 @@ def brl(v):
     return "R$ " + f"{round(v):,}".replace(",", ".")
 
 
-async def switch(pg, on):
+async def do_switch(pg, on):
     await pg.click('label.switch:has([data-input="zones-on"])')
     await pg.locator(".toast", has_text="Zonas ligadas" if on else "Zonas desligadas").wait_for(timeout=5000)
     await pg.wait_for_timeout(200)
@@ -19,7 +19,7 @@ async def switch(pg, on):
 
 async def new_in(r, pg, room):
     await r.open(pg, f"#/c/{room}", ".rhead")
-    await adicionar(pg)
+    await add(pg)
     await pg.wait_for_selector("#f-name")
 
 
@@ -30,9 +30,9 @@ async def props(pg):
 async def body(r, p):
     r.start(search=False)
     items = r.data()["items"]
-    sala = sorted((i for i in items if i["room"] == "sala"), key=lambda i: i["seq"])
+    living_room = sorted((i for i in items if i["room"] == "sala"), key=lambda i: i["seq"])
     groups = {}
-    for i in sala:
+    for i in living_room:
         g = groups.setdefault(i["zone"], [0, 0])
         g[0] += 1
         g[1] += i["value"]
@@ -43,7 +43,7 @@ async def body(r, p):
     await r.open(pg, "#/c/sala", ".rhead")
     r.eq([t.strip() for t in await pg.locator("#view .agrupar-seg button").all_inner_texts()], ["Categoria", "Nenhum"], "de início, zonas desligadas: o Agrupar por sem a Zona")
     await r.open(pg, "#/config/opcoes", ".more-tabs")
-    await switch(pg, True)
+    await do_switch(pg, True)
     r.check(r.data()["settings"]["zones"] is True and await pg.is_checked('[data-input="zones-on"]'), "a chave liga as zonas para a casa toda")
 
     # -- o cômodo separado por zona, com subtotal (a Zona é a primeira escolha do Agrupar por)
@@ -52,7 +52,7 @@ async def body(r, p):
     got = await pg.evaluate(ZONES)
     want = [[z, f"{n} {'item' if n == 1 else 'itens'}", brl(v), n] for z, (n, v) in groups.items()]
     r.eq(got, want, "cada zona com quantos itens e o subtotal, na ordem dos itens")
-    r.eq(sum(int(x[2].replace("R$ ", "").replace(".", "")) for x in got), sum(i["value"] for i in sala), "os subtotais somam o total do cômodo")
+    r.eq(sum(int(x[2].replace("R$ ", "").replace(".", "")) for x in got), sum(i["value"] for i in living_room), "os subtotais somam o total do cômodo")
     r.check(f"{len(groups)} zonas" in " ".join((await pg.text_content(".rhead .stats")).split()), "o alto do cômodo conta as zonas")
     r.check(await pg.evaluate(OVERFLOW), "sem rolagem para o lado")
     await r.shot(pg, "sala")
@@ -85,11 +85,11 @@ async def body(r, p):
     await pg.wait_for_selector("dialog.modal", state="detached", timeout=4000)
 
     # -- sem zona: grupo Sem zona; a ficha só tem a linha da zona quando há uma
-    solto = r.api("POST", "api/items", {"name": "Banqueta", "room": "sala", "value": 120})["item"]
+    loose = r.api("POST", "api/items", {"name": "Banqueta", "room": "sala", "value": 120})["item"]
     await r.open(pg, "#/c/sala", ".rhead")
     last = (await pg.evaluate(ZONES))[-1]
     r.check(last[0] == "Sem zona" and last[3] == 1, f"item sem zona vai para Sem zona ({last})")
-    await r.open(pg, f"#/i/{solto['id']}", "dialog.sheet h1")
+    await r.open(pg, f"#/i/{loose['id']}", "dialog.sheet h1")
     r.check("Zona" not in await props(pg), "ficha de item sem zona: sem a linha da zona")
     await r.open(pg, "#/i/sal-007", "dialog.sheet h1")
     r.eq((await props(pg)).get("Zona"), "Rack", "ficha: a zona do item")
@@ -129,7 +129,7 @@ async def body(r, p):
     # -- desligar não apaga
     zoned = {i["id"]: i["zone"] for i in r.data()["items"] if i.get("zone")}
     await r.open(pg, "#/config/opcoes", ".more-tabs")
-    await switch(pg, False)
+    await do_switch(pg, False)
     r.eq({i["id"]: i["zone"] for i in r.data()["items"] if i.get("zone")}, zoned, "desligar as zonas não apaga nenhuma")
     await r.open(pg, "#/c/sala", ".rhead")
     r.check("Zona" not in await pg.locator("#view .agrupar-seg").inner_text() and "zona" not in await pg.text_content(".rhead .stats"), "desligadas: sem a Zona no Agrupar por, sem contar zonas")
@@ -150,7 +150,7 @@ async def body(r, p):
     await pg.locator(".toast", has_text="Movido para Varanda").wait_for(timeout=4000)
     r.eq(next(i for i in r.data()["items"] if i["id"] == "sal-001")["zone"], "", "desligadas: mudar de cômodo deixa a zona antiga para trás")
     await r.open(pg, "#/c/sala", ".rhead")
-    await adicionar(pg)
+    await add(pg)
     await pg.wait_for_selector("#f-name")
     await pg.fill("#f-name", "Porta-retrato")
     await pg.click('[data-ed="save"]')
@@ -158,7 +158,7 @@ async def body(r, p):
     r.eq(r.item_named("Porta-retrato")["zone"], "", "desligadas: item novo nasce sem zona, mesmo com a última zona lembrada")
     # ligar de novo: tudo volta
     await r.open(pg, "#/config/opcoes", ".more-tabs")
-    await switch(pg, True)
+    await do_switch(pg, True)
     await r.open(pg, "#/c/sala", ".rhead")
     names = [z[0] for z in await pg.evaluate(ZONES)]
     r.check({"Parede", "Rack", "Estante"} <= set(names) and "Sofá" in names, f"ligar de novo: as zonas voltam ({names})")

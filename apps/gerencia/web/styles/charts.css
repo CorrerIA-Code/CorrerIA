@@ -3,7 +3,7 @@
 .graf-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: 18px 14px 14px; margin-bottom: 16px; }
 .stat-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto auto; gap: 0 10px; margin: 0 0 14px; }
 /* rótulo, valor e nota em linhas comuns às duas colunas: um rótulo que quebra em duas linhas não desce o valor do lado.
-   As colunas não crescem com o número: um valor comprido diminui a letra (ajustarTextos) em vez de invadir o vizinho */
+   As colunas não crescem com o número: um valor comprido diminui a letra (adjustTexts) em vez de invadir o vizinho */
 .stat-duo > div { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-row: span 3; grid-template-rows: subgrid; align-content: start; }
 .stat-duo div b { min-width: 0; overflow: hidden; }
 .stat-duo div span { display: block; color: var(--muted); font-size: 14px; }
@@ -83,7 +83,7 @@ details summary { cursor: pointer; font-weight: 600; }
 .venc-eixo { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding-top: 6px; font-size: 12px; color: var(--muted); text-align: center; white-space: nowrap; }
 .venc-eixo .hoje { color: var(--text); font-weight: 700; }
 /* muitas colunas: mais juntas. Os nomes do eixo que não cabem ficam um sim, um não, no meio da coluna, e os valores em cima das colunas saem (o
-   ajustarTextos); antes, a letra descia até 9 px */
+   adjustTexts); antes, a letra descia até 9 px */
 .venc-chart.denso, .venc-eixo.denso { gap: 2px; }
 .venc-card.um-sim .venc-eixo span { justify-self: center; }
 .venc-eixo span.pula { visibility: hidden; }

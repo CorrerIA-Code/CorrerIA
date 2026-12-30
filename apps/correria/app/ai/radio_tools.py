@@ -2,7 +2,7 @@
 import re
 
 import context
-from integrations.house_assist import dobrar
+from integrations.house_assist import fold
 from services import radio
 
 SCREENS = ("tela", "tela cheia", "na tela", "painel", "monitor")
@@ -51,14 +51,14 @@ def _find(said):
 
 def _where(said, boxes):
     """A caixa que a pessoa disse, ou None para a Tela cheia."""
-    said = dobrar(said or "").strip()
+    said = fold(said or "").strip()
     names = ", ".join(b["name"] for b in boxes)
     if said in SCREENS:
         if not context.RADIO.is_screen_open():
             raise radio.RadioError("Nenhuma Tela cheia está aberta agora." + (f" As caixas da casa: {names}." if names else ""))
         return None
     if said:
-        found = [b for b in boxes if dobrar(b["name"]) == said] or [b for b in boxes if said in dobrar(b["name"]) or dobrar(b["name"]) in said]
+        found = [b for b in boxes if fold(b["name"]) == said] or [b for b in boxes if said in fold(b["name"]) or fold(b["name"]) in said]
         if len(found) != 1:
             raise radio.RadioError((f"Mais de uma caixa com «{said}»: {', '.join(b['name'] for b in found)}." if found else f"Não achei a caixa «{said}».") + (f" As da casa: {names}." if names else " A casa não tem caixa que toque rádio."))
         return found[0]

@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { Stack, waitFor, rawPost } from "./_harness.mjs";
 
-const CASA = "todo.casa";
+const HOME = "todo.casa";
 const SHOP = "todo.notas_da_assistente_shopping_list";
 const GOOGLE = "ai_task.google_ai_task";
 const OLLAMA = "ai_task.ollama_ai_task";
@@ -18,10 +18,10 @@ const extract = async (stack, body, raw = false) => {
 /** Time for the fake's stdout to catch up before asserting that nothing more was logged. */
 const settle = () => new Promise((r) => setTimeout(r, 150));
 const SUGGEST_ITEMS = [
-  { key: `${CASA}|u8`, lista: "Casa", texto: "Passar pano na casa", dias: 10, pontos: 5 },
+  { key: `${HOME}|u8`, lista: "Casa", texto: "Passar pano na casa", dias: 10, pontos: 5 },
   { key: `${SHOP}|u1`, lista: "Shopping list", texto: "Café", dias: 1, compras: true },
-  { key: `${CASA}|u9`, lista: "Casa", texto: "Pagar conta de luz", dias: 2, comodo: "Sala" },
-  { key: `${CASA}|u10`, lista: "Casa", texto: "Trocar filtro do ar", dias: 0, equipamento: "Ar-condicionado (Quarto)" },
+  { key: `${HOME}|u9`, lista: "Casa", texto: "Pagar conta de luz", dias: 2, comodo: "Sala" },
+  { key: `${HOME}|u10`, lista: "Casa", texto: "Trocar filtro do ar", dias: 0, equipamento: "Ar-condicionado (Quarto)" },
   { key: "light.x|1", lista: "x", texto: "inválido" },
 ];
 
@@ -68,15 +68,15 @@ describe("with the fake AI", () => {
 
   describe("reading a message", () => {
     it("splits the items, cleans them, and picks a list for each one", async () => {
-      const { status, body } = await extract(stack, { text: "leite, trocar a lâmpada e ovos", list_name: "Casa", lists: [{ id: CASA, name: "Casa" }, { id: SHOP, name: "Shopping list" }] });
+      const { status, body } = await extract(stack, { text: "leite, trocar a lâmpada e ovos", list_name: "Casa", lists: [{ id: HOME, name: "Casa" }, { id: SHOP, name: "Shopping list" }] });
       assert.equal(status, 200);
       assert.deepEqual(body.items, ["Leite", "Trocar a lâmpada", "Ovos"]);
-      assert.deepEqual(body.lists, [SHOP, CASA, SHOP]);
+      assert.deepEqual(body.lists, [SHOP, HOME, SHOP]);
       assert.equal(body.provider, "Google AI Task");
     });
 
     it("one list: no list choice asked", async () => {
-      const { body } = await extract(stack, { text: "pilhas\npilhas\nfita", lists: [{ id: CASA, name: "Casa" }] });
+      const { body } = await extract(stack, { text: "pilhas\npilhas\nfita", lists: [{ id: HOME, name: "Casa" }] });
       assert.deepEqual(body.items, ["Pilhas", "Fita"]);
       assert.deepEqual(body.lists, [null, null]);
     });
@@ -139,9 +139,9 @@ describe("with the fake AI", () => {
     it("the AI picks what to do now; a shopping list is a list like the others (2.106.0); the reasons come back by item", async () => {
       first = await c.call("resolvia/ai/suggest", { items: SUGGEST_ITEMS });
       assert.deepEqual(first.picks, [
-        { key: `${CASA}|u8`, motivo: "Motivo de teste 1" },
+        { key: `${HOME}|u8`, motivo: "Motivo de teste 1" },
         { key: `${SHOP}|u1`, motivo: "Motivo de teste 2" },
-        { key: `${CASA}|u9`, motivo: "Motivo de teste 3" },
+        { key: `${HOME}|u9`, motivo: "Motivo de teste 3" },
       ]);
       assert.equal(first.provider, "Google AI Task");
       assert.ok(Math.abs(Date.now() - first.at) < 60_000);
@@ -176,9 +176,9 @@ describe("with the fake AI", () => {
       const g = await c.call("resolvia/suggest/get");
       assert.deepEqual(g.ai, first);
       assert.equal(g.busy, false);
-      assert.deepEqual(Object.keys(g.ages[CASA]).sort(), ["u10", "u8", "u9"]);
+      assert.deepEqual(Object.keys(g.ages[HOME]).sort(), ["u10", "u8", "u9"]);
       assert.deepEqual(Object.keys(g.ages[SHOP]).sort(), ["u1", "u2"], "completed items do not count");
-      assert.ok(Object.values(g.ages[CASA]).every((t) => Math.abs(Date.now() - t) < 120_000));
+      assert.ok(Object.values(g.ages[HOME]).every((t) => Math.abs(Date.now() - t) < 120_000));
     });
 
     it("the pick survives a restart of the app", async () => {

@@ -34,17 +34,17 @@ JS = """window.__sp = { caixa(h) { for (let n = h; n; ) { n = n.parentElement ||
     const p = H.length ? this.caixa(H[0]) : document.scrollingElement;
     const agora = p.scrollHeight + ':' + p.scrollTop + ':' + H.map((x) => Math.round(x.getBoundingClientRect().top)).join(',');
     iguais = agora === ant ? iguais + 1 : 0; ant = agora; if (iguais >= 4 || ++n > 80) ok(iguais >= 4); else setTimeout(olha, 120); }; olha(); }); } };"""
-TOPO = "(el, i) => Math.round(window.__sp.heads(el, '" + SEL + "')[i].getBoundingClientRect().top)"
-FOLGA = "() => { const f = window.semPular._estado().folga; return f ? f.px : 0; }"
+TOP = "(el, i) => Math.round(window.__sp.heads(el, '" + SEL + "')[i].getBoundingClientRect().top)"
+SLACK = "() => { const f = window.semPular._state().folga; return f ? f.px : 0; }"
 
 with sync_playwright() as p:
     b = p.chromium.launch()
-    erros, folgas = [], []
+    errors, days_off = [], []
     for w, h, path in ((1150, 800, "/config/integracoes"), (1150, 800, "/graficos"), (390, 844, "/config/integracoes")):
         ctx = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=1, has_touch=w < 1000)
         ctx.set_default_timeout(8000)
         pg = ctx.new_page()
-        pg.on("pageerror", lambda e: erros.append(str(e)))
+        pg.on("pageerror", lambda e: errors.append(str(e)))
         pg.goto(PREVIEW)
         a = pg.locator("memoria-app")
         a.locator(".page-title").first.wait_for()
@@ -52,47 +52,47 @@ with sync_playwright() as p:
         a.evaluate("(el, p) => el._go(p)", path)
         pg.wait_for_timeout(400)
         a.evaluate("(el, s) => window.__sp.calmo(el, s)", SEL)
-        nome = f"{path} {w}px"
+        name = f"{path} {w}px"
 
-        def tocar(i):
+        def play(i):
             x, y = a.evaluate("(el, [s, i]) => { const r = window.__sp.heads(el, s)[i].getBoundingClientRect(); return [r.left + 24, r.top + r.height / 2]; }", [SEL, i])
-            alvo = a.evaluate("(el, [s, i, x, y]) => { const t = el.renderRoot.elementFromPoint(x, y); return !!t && window.__sp.heads(el, s)[i].contains(t); }", [SEL, i, x, y])
-            check(alvo, f"{nome}: o título {i} está à vista, nada por cima dele")
+            target = a.evaluate("(el, [s, i, x, y]) => { const t = el.renderRoot.elementFromPoint(x, y); return !!t && window.__sp.heads(el, s)[i].contains(t); }", [SEL, i, x, y])
+            check(target, f"{name}: o título {i} está à vista, nada por cima dele")
             pg.mouse.click(x, y)
             pg.wait_for_timeout(1100)  # o título fica preso por 1 s
             a.evaluate("(el, s) => window.__sp.calmo(el, s)", SEL)
 
         n = a.evaluate("(el, s) => window.__sp.heads(el, s).length", SEL)
-        check(n >= 3, f"{nome}: cartões que fecham ({n})")
+        check(n >= 3, f"{name}: cartões que fecham ({n})")
         # no meio da página: fechar e abrir não mexe o título
         i = n // 2
         a.evaluate("(el, [s, i]) => window.__sp.heads(el, s)[i].scrollIntoView({ block: 'center' })", [SEL, i])
         a.evaluate("(el, s) => window.__sp.calmo(el, s)", SEL)
-        y0 = a.evaluate(TOPO, i); tocar(i)
-        y1 = a.evaluate(TOPO, i); tocar(i)
-        y2 = a.evaluate(TOPO, i)
-        check(abs(y1 - y0) < 2 and abs(y2 - y0) < 2, f"{nome}: no meio, fechar e abrir sem pular ({y0}, {y1}, {y2})")
+        y0 = a.evaluate(TOP, i); play(i)
+        y1 = a.evaluate(TOP, i); play(i)
+        y2 = a.evaluate(TOP, i)
+        check(abs(y1 - y0) < 2 and abs(y2 - y0) < 2, f"{name}: no meio, fechar e abrir sem pular ({y0}, {y1}, {y2})")
         # no fim da página: o último cartão aberto à vista
         a.evaluate("(el, s) => { const p = window.__sp.caixa(window.__sp.heads(el, s)[0]); p.scrollTop = p.scrollHeight; }", SEL)
         a.evaluate("(el, s) => window.__sp.calmo(el, s)", SEL)
         r0 = a.evaluate("(el, s) => window.__sp.rola(el, s)", SEL)
         vis = a.evaluate("""(el, s) => window.__sp.heads(el, s).map((h, i) => [i, h.getBoundingClientRect(), h.parentElement.classList.contains('fechada')])
           .filter(([, r, f]) => !f && r.top > 60 && r.bottom < innerHeight - 40).map(([i]) => i)""", SEL)
-        check(r0[0] >= r0[1] - 1 and bool(vis), f"{nome}: no fim da página ({r0}), um cartão aberto à vista ({vis})")
+        check(r0[0] >= r0[1] - 1 and bool(vis), f"{name}: no fim da página ({r0}), um cartão aberto à vista ({vis})")
         if vis:
             k = vis[-1]
-            y0 = a.evaluate(TOPO, k); tocar(k)
-            y1 = a.evaluate(TOPO, k); f1 = pg.evaluate(FOLGA); r1 = a.evaluate("(el, s) => window.__sp.rola(el, s)", SEL)
-            tocar(k)
-            y2 = a.evaluate(TOPO, k); f2 = pg.evaluate(FOLGA)
-            check(abs(y1 - y0) < 2 and abs(y2 - y0) < 2, f"{nome}: no fim, fechar e abrir sem pular ({y0}, {y1}, {y2})")
+            y0 = a.evaluate(TOP, k); play(k)
+            y1 = a.evaluate(TOP, k); f1 = pg.evaluate(SLACK); r1 = a.evaluate("(el, s) => window.__sp.rola(el, s)", SEL)
+            play(k)
+            y2 = a.evaluate(TOP, k); f2 = pg.evaluate(SLACK)
+            check(abs(y1 - y0) < 2 and abs(y2 - y0) < 2, f"{name}: no fim, fechar e abrir sem pular ({y0}, {y1}, {y2})")
             # no computador, os cartões em duas colunas: fechar um nem sempre encurta a página (aí não precisa de folga)
-            curta = r1[1] - f1 < r0[0] - 1
-            folgas.append(f1)
-            check((f1 > 0) == curta and f2 == 0, f"{nome}: a folga embaixo só quando a página encurta, e sai quando o cartão abre ({f1}, {f2}; {r0}, {r1})")
+            is_short = r1[1] - f1 < r0[0] - 1
+            days_off.append(f1)
+            check((f1 > 0) == is_short and f2 == 0, f"{name}: a folga embaixo só quando a página encurta, e sai quando o cartão abre ({f1}, {f2}; {r0}, {r1})")
         ctx.close()
-    check(any(folgas), f"a folga segurou o título no fim da página em algum caso ({folgas})")
-    check(not erros, f"sem erro na página ({erros[:3]})")
+    check(any(days_off), f"a folga segurou o título no fim da página em algum caso ({days_off})")
+    check(not errors, f"sem erro na página ({errors[:3]})")
     b.close()
 
 print(f"{n_ok} checks passed" if not failed else f"{n_ok} passed, {len(failed)} FAILED: {failed}")

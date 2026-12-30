@@ -1,13 +1,13 @@
 // Quem fez: marcar a parte de cada um, a pergunta de quem foi e os pontos que saem. Mixed into <cronologia-app>.
 import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { foldText } from "../../../../rootfs/app/services/kinds.js";
-import { colorById, colorVars, clip, fromYmd, dateShort, naoDeu } from "../../helpers/util.js";
-import { partLeft, anelDe } from "../routines/labels.js";
-import { pessoaPorNome } from "../../../../rootfs/app/helpers/colors.js";
-import { icon, initial, TODOS } from "./terms.js";
+import { colorById, colorVars, clip, fromYmd, dateShort, failedMsg } from "../../helpers/util.js";
+import { partLeft, ringOf } from "../routines/labels.js";
+import { personByName } from "../../../../rootfs/app/helpers/colors.js";
+import { icon, initial, ALL } from "./terms.js";
 
 const P_COLORS = ["turquesa", "rosa", "laranja", "lilas", "verde", "azul", "ouro", "coral", "menta", "indigo"];
-const quemTxt = (who) => (who === TODOS ? "todos" : who);
+const whoTxt = (who) => (who === ALL ? "todos" : who);
 
 export const WhoDid = (Base) =>
   class extends Base {
@@ -42,9 +42,9 @@ export const WhoDid = (Base) =>
      * their calendar when one calendar has their name ("Pessoal (Aurora)", "Agenda do Davi"); the others get the next free color.
      */
     _pColor(name) {
-      const p = pessoaPorNome((this._ix && this._ix().people) || [], name);
-      const cor = p && colorById(p.cor);
-      if (cor) return cor;
+      const p = personByName((this._ix && this._ix().people) || [], name);
+      const color = p && colorById(p.cor);
+      if (color) return color;
       const key = foldText(name || "");
       const map = this._pColors();
       if (map.has(key)) return map.get(key);
@@ -98,7 +98,7 @@ export const WhoDid = (Base) =>
     /** Who got the points of this item (the placar's entry, so a "Foi Aurora" shows); else who marked it. */
     _pointsWho(key, fallback = "") {
       const s = this._score();
-      if (s && (s.entries || []).some((x) => x.key.startsWith(`${key}|+`))) return TODOS;
+      if (s && (s.entries || []).some((x) => x.key.startsWith(`${key}|+`))) return ALL;
       const e = s && (s.entries || []).find((x) => x.key === key);
       return (e && e.who) || this._participant(fallback || "") || "";
     }
@@ -106,16 +106,16 @@ export const WhoDid = (Base) =>
     /** Done with points: the initial of who got them, in their color, and the points. */
     _renderWon(who, points) {
       if (!who) return html`<span class="pts got">+${points}</span>`;
-      if (who === TODOS) return html`<span class="won todos" title="Todos ganharam ${points}" aria-label="Todos ganharam ${points} ${points === 1 ? "ponto" : "pontos"}"><span class="won-who">${icon("users")}</span>+${points}</span>`;
+      if (who === ALL) return html`<span class="won todos" title="Todos ganharam ${points}" aria-label="Todos ganharam ${points} ${points === 1 ? "ponto" : "pontos"}"><span class="won-who">${icon("users")}</span>+${points}</span>`;
       return html`<span class="won" style=${colorVars(this._pColor(who), this._dark)} title="${who} ganhou ${points}" aria-label="${who} ganhou ${points} ${points === 1 ? "ponto" : "pontos"}"><span class="won-who">${initial(who)}</span>+${points}</span>`;
     }
 
     /** Header of a Recompensas section: an icon tile like the Prêmios one, the name and a count. */
-    _panelHead(ic, tone, title, small = "", { cls = "", smallCls = "", extra = nothing, anel = null, cor = "" } = {}) {
+    _panelHead(ic, tone, title, small = "", { cls = "", smallCls = "", extra = nothing, anel: ringShape = null, cor: color = "" } = {}) {
       // `anel` [feitos, total, atrasado] no lugar do «X de Y»
-      const ring = anel && anel[1] ? html`<span class="head-anel" aria-label="${anel[0]} de ${anel[1]}">${anelDe(...anel)}</span>` : nothing;
+      const ring = ringShape && ringShape[1] ? html`<span class="head-anel" aria-label="${ringShape[0]} de ${ringShape[1]}">${ringOf(...ringShape)}</span>` : nothing;
       // Cor, o ícone na cor de quem o grupo é (o cômodo, a pessoa), como o de uma lista; o resto na cor do app
-      const sic = cor ? html`<span class="sec-ic cor" style=${cor}>${icon(ic)}</span>` : html`<span class="sec-ic ${tone}">${icon(ic)}</span>`;
+      const sic = color ? html`<span class="sec-ic cor" style=${color}>${icon(ic)}</span>` : html`<span class="sec-ic ${tone}">${icon(ic)}</span>`;
       // O título e a contagem no .sec-tx: sem lugar para os dois na linha, a contagem desce para baixo do título
       return html`<div class="chores-head sec-head ${cls}">${sic}<span class="sec-tx"><span class="overline">${title}</span>${small ? html`<small class=${smallCls}>${small}</small>` : nothing}</span>${ring}${extra}</div>`;
     }
@@ -131,16 +131,16 @@ export const WhoDid = (Base) =>
     }
 
     /** Demerito, os mesmos botões para um demérito (quem foi, e Todos: cada um perde os pontos). */
-    _renderQuickWho(title, points, go, demerito = false) {
+    _renderQuickWho(title, points, go, demerit = false) {
       const s = this._score() || { participants: [] };
       const people = s.participants.slice(0, 4);
-      const um = (p) => (demerito ? `${title}: descontar de ${p} (−${points})` : `${p} fez ${title}${points > 0 ? ` (+${points})` : ""}`);
-      const dica = (p) => (demerito ? `Foi ${p} (−${points})` : `${p} fez${points > 0 ? ` (+${points})` : ""}`);
-      const todos = demerito ? `${title}: descontar de todos (−${points} cada)` : `Todos fizeram ${title}${points > 0 ? ` (+${points} cada)` : ""}`;
-      const todosDica = demerito ? `Foram todos (−${points} cada)` : `Todos fizeram${points > 0 ? ` (+${points} cada)` : ""}`;
-      return html`<div class="qwho" role="group" aria-label="${demerito ? "Quem foi" : "Quem fez"} ${title}">
-        ${people.map((p) => html`<button class="qw-btn" style=${colorVars(this._pColor(p), this._dark)} aria-label=${um(p)} title=${dica(p)} @click=${() => go(p)}>${initial(p)}</button>`)}
-        ${s.participants.length > 1 ? html`<button class="qw-btn todos" aria-label=${todos} title=${todosDica} @click=${() => go(TODOS)}>${icon("users")}</button>` : nothing}
+      const one = (p) => (demerit ? `${title}: descontar de ${p} (−${points})` : `${p} fez ${title}${points > 0 ? ` (+${points})` : ""}`);
+      const hint = (p) => (demerit ? `Foi ${p} (−${points})` : `${p} fez${points > 0 ? ` (+${points})` : ""}`);
+      const allItems = demerit ? `${title}: descontar de todos (−${points} cada)` : `Todos fizeram ${title}${points > 0 ? ` (+${points} cada)` : ""}`;
+      const allTip = demerit ? `Foram todos (−${points} cada)` : `Todos fizeram${points > 0 ? ` (+${points} cada)` : ""}`;
+      return html`<div class="qwho" role="group" aria-label="${demerit ? "Quem foi" : "Quem fez"} ${title}">
+        ${people.map((p) => html`<button class="qw-btn" style=${colorVars(this._pColor(p), this._dark)} aria-label=${one(p)} title=${hint(p)} @click=${() => go(p)}>${initial(p)}</button>`)}
+        ${s.participants.length > 1 ? html`<button class="qw-btn todos" aria-label=${allItems} title=${allTip} @click=${() => go(ALL)}>${icon("users")}</button>` : nothing}
       </div>`;
     }
 
@@ -157,8 +157,8 @@ export const WhoDid = (Base) =>
     }
 
     _doneToast(it, who, points, { reassignKey, undo }) {
-      const others = this._scoreOn() && who && who !== TODOS && points > 0 ? this._score().participants.filter((p) => foldText(p) !== foldText(who)) : [];
-      const text = who === TODOS && points > 0 ? `Feito por todos · +${points} cada` : who && points > 0 ? `Feito por ${who} · +${points}` : `${clip(it.summary, 26)}: feito`;
+      const others = this._scoreOn() && who && who !== ALL && points > 0 ? this._score().participants.filter((p) => foldText(p) !== foldText(who)) : [];
+      const text = who === ALL && points > 0 ? `Feito por todos · +${points} cada` : who && points > 0 ? `Feito por ${who} · +${points}` : `${clip(it.summary, 26)}: feito`;
       if (others.length === 1 && reassignKey) {
         const other = others[0];
         this._showToast(text, { label: `Foi ${other}`, run: () => this.api.scoreReassign(reassignKey, other).then(() => this._showToast(`Pontos para ${other}`)).catch((err) => this._showToast(err.message)) });
@@ -168,9 +168,9 @@ export const WhoDid = (Base) =>
     }
 
     /** The server had it done today already (another person, another screen): no Feito and no points in the message. */
-    _jaFeita(it, by) {
+    _alreadyDone(it, by) {
       this._haptic("light");
-      this._showToast(`${clip(it.summary, 26)}: já foi feita hoje${by ? ` por ${quemTxt(by)}` : ""}`);
+      this._showToast(`${clip(it.summary, 26)}: já foi feita hoje${by ? ` por ${whoTxt(by)}` : ""}`);
     }
 
     /** Feito em parte: how much of the next routine marked was done; Tudo (1) by default and after each mark. */
@@ -199,12 +199,12 @@ export const WhoDid = (Base) =>
         if (this._sheet === "who") await this._closeSheet();
         try {
           const r = await this.api.checkPart(it.key, frac, who);
-          if (r && r.ja) return this._jaFeita(it, r.by);
+          if (r && r.ja) return this._alreadyDone(it, r.by);
           this._haptic("success");
-          const got = r && r.points > 0 && who ? ` por ${quemTxt(who)} · +${r.points}${who === TODOS ? " cada" : ""}` : "";
+          const got = r && r.points > 0 && who ? ` por ${whoTxt(who)} · +${r.points}${who === ALL ? " cada" : ""}` : "";
           this._showToast(`${clip(it.summary, 30)}: ${Math.round(frac * 100)}%${got} · o resto amanhã`, { label: "Desfazer", run: () => this.api.setCheck(it.key, false, "rotina").catch((err) => this._showToast(err.message)) });
         } catch (err) {
-          this._showToast(naoDeu("Não consegui marcar", err));
+          this._showToast(failedMsg("Não consegui marcar", err));
         }
       }, by);
     }
@@ -219,7 +219,7 @@ export const WhoDid = (Base) =>
       const pts = it.points > 0 && this._scoreOn() ? Math.round(it.points * frac) : 0;
       const go = (fn) => Promise.resolve(this._closeSheet()).then(fn);
       return html`${this._sheetHead("Feito em parte")}
-        <p class="sheet-note top">${clip(it.summary, 40)} · <b>${pct}%</b>${by ? ` por ${quemTxt(by)}` : ""}${pts ? html` · <b>+${pts}${by === TODOS ? " cada" : ""}</b>` : nothing}</p>
+        <p class="sheet-note top">${clip(it.summary, 40)} · <b>${pct}%</b>${by ? ` por ${whoTxt(by)}` : ""}${pts ? html` · <b>+${pts}${by === ALL ? " cada" : ""}</b>` : nothing}</p>
         <div class="sheet-actions part-ask">
           <button class="btn outline" @click=${() => go(() => this._markPart(it, frac, by))}>${icon("calendar-clock")}O resto amanhã</button>
           <button class="btn primary" @click=${() => go(() => this._finishPart(it, frac, by))}>${icon("circle-check")}Concluir com ${pct}%</button>
@@ -227,7 +227,7 @@ export const WhoDid = (Base) =>
     }
 
     /** O aviso do Feito: o «Foi…» e o Desfazer vão com a chave da resposta (a tela podia estar com o dia de antes). */
-    _feitoToast(it, kind, who, points, r) {
+    _doneToastMsg(it, kind, who, points, r) {
       const key = (r && r.key) || it.key;
       this._doneToast(it, who, points, { reassignKey: key, undo: () => this.api.setCheck(key, false, kind).catch((err) => this._showToast(err.message)) });
     }
@@ -241,11 +241,11 @@ export const WhoDid = (Base) =>
         if (this._sheet === "who") await this._closeSheet();
         try {
           const r = await this.api.setCheck(it.key, true, "rotina", who, frac);
-          if (r && r.ja) return this._jaFeita(it, r.by);
+          if (r && r.ja) return this._alreadyDone(it, r.by);
           this._haptic("success");
-          this._feitoToast(it, "rotina", who, points, r);
+          this._doneToastMsg(it, "rotina", who, points, r);
         } catch (err) {
-          this._showToast(naoDeu("Não consegui marcar", err));
+          this._showToast(failedMsg("Não consegui marcar", err));
         }
       }, by);
     }
@@ -267,18 +267,18 @@ export const WhoDid = (Base) =>
         if (this._sheet === "who") await this._closeSheet();
         try {
           const r = await this.api.setCheck(it.key, true, kind, who);
-          if (r && r.ja) return this._jaFeita(it, r.by);
+          if (r && r.ja) return this._alreadyDone(it, r.by);
           this._haptic("success");
-          this._feitoToast(it, kind, who, points, r);
+          this._doneToastMsg(it, kind, who, points, r);
         } catch (err) {
-          this._showToast(naoDeu("Não consegui marcar", err));
+          this._showToast(failedMsg("Não consegui marcar", err));
         }
       }, by);
     }
 
     /** Maintenance done: moves to the next date (and the points go to who did it). */
     _maintDone(m, by = null, keepSheet = false) {
-      if (this._perguntaKm(m, by)) return; // Antes, quantos quilômetros o carro tem
+      if (this._askKm(m, by)) return; // Antes, quantos quilômetros o carro tem
       return this._withWho(m.points || 0, m.summary, async (who) => {
         if (this._sheet && (!keepSheet || this._sheet === "who")) await this._closeSheet();
         try {
@@ -288,7 +288,7 @@ export const WhoDid = (Base) =>
           if (r && r.key) this._doneToast(m, who, m.points, { reassignKey: r.key });
           else this._showToast(next ? `Feito. ${next}` : "Feito", r && r.undo ? { label: "Desfazer", run: () => this.api.maintUndo(m.cal, m.uid).catch((err) => this._showToast(err.message)) } : null);
         } catch (err) {
-          this._showToast(naoDeu("Não consegui", err));
+          this._showToast(failedMsg("Não consegui", err));
         }
       }, by);
     }
@@ -303,7 +303,7 @@ export const WhoDid = (Base) =>
         const undo = r && r.undo ? () => this.api.maintUndo(m.cal, m.uid) : r && r.key ? () => this.api.setCheck(r.key, false, "manutencao") : null;
         this._showToast(`${clip(m.summary, 24)}: pulada${next}`, undo ? { label: "Desfazer", run: () => undo().catch((err) => this._showToast(err.message)) } : null);
       } catch (err) {
-        this._showToast(naoDeu("Não consegui", err));
+        this._showToast(failedMsg("Não consegui", err));
       }
     }
 
@@ -316,7 +316,7 @@ export const WhoDid = (Base) =>
           ${s.participants.map(
             (p) => html`<button class="who-btn" style=${colorVars(this._pColor(p), this._dark)} @click=${() => go(p)}><span class="avatar">${initial(p)}</span><b>${p}</b></button>`,
           )}
-          ${s.participants.length > 1 ? html`<button class="who-btn todos" @click=${() => go(TODOS)} aria-label="Todos fizeram${points > 0 ? `: +${points} para cada um` : ""}"><span class="avatar">${icon("users")}</span><b>Todos</b></button>` : nothing}
+          ${s.participants.length > 1 ? html`<button class="who-btn todos" @click=${() => go(ALL)} aria-label="Todos fizeram${points > 0 ? `: +${points} para cada um` : ""}"><span class="avatar">${icon("users")}</span><b>Todos</b></button>` : nothing}
         </div>
       </div>`;
     }
@@ -334,7 +334,7 @@ export const WhoDid = (Base) =>
               <span class="avatar xl">${initial(p)}</span><b>${p}</b>
             </button>`,
           )}
-          ${s.participants.length > 1 ? html`<button class="who-btn todos" @click=${() => f.run(TODOS)} aria-label="${dm ? `Foram todos: −${f.points} para cada um` : `Todos fizeram${f.points ? `: +${f.points} para cada um` : ""}`}"><span class="avatar xl">${icon("users")}</span><b>Todos</b></button>` : nothing}
+          ${s.participants.length > 1 ? html`<button class="who-btn todos" @click=${() => f.run(ALL)} aria-label="${dm ? `Foram todos: −${f.points} para cada um` : `Todos fizeram${f.points ? `: +${f.points} para cada um` : ""}`}"><span class="avatar xl">${icon("users")}</span><b>Todos</b></button>` : nothing}
         </div>
         ${dm ? nothing : html`<button class="btn outline" style="width:100%" @click=${() => f.run("")}>${icon("x")}Ninguém do placar (sem pontos)</button>`}`;
     }

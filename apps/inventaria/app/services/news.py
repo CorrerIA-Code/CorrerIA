@@ -139,23 +139,23 @@ def ai_find_news(name: str, details: str, entity: str, prompt: str | None = None
     """As novidades de um equipamento (ou, com outro pedido, de um app do celular), pela IA com busca na web. O app do celular conta à parte no Uso
     da IA."""
     prompt = prompt or news_prompt(name, details)
-    with usage.AiCall(kind, "ai_task.simulado" if requests.simulado(entity) else entity, prompt) as call:
-        if requests.simulado(entity):
+    with usage.AiCall(kind, "ai_task.simulado" if requests.mocked(entity) else entity, prompt) as call:
+        if requests.mocked(entity):
             time.sleep(0.4)
             data = files.read_json(os.environ.get("INV_MOCK_NEWS") or "", None) or MOCK_NEWS
             call.answer(data)
         else:
-            raw = requests.ai_call_text(task, prompt, entity, pesquisar=True)
+            raw = requests.ai_call_text(task, prompt, entity, do_research=True)
             call.answer(str(raw or ""))
             try:
                 data = requests.extract_json(raw)
             except settings.ApiError:
                 call.result = "sem_busca"
                 settings.log.info("novidades: resposta da IA fora do formato: %s", " ".join(str(raw or "").split())[:400])
-                raise settings.ApiError(502, "A IA respondeu sem usar a busca na web. " + web_pages.como_buscar(entity)) from None
+                raise settings.ApiError(502, "A IA respondeu sem usar a busca na web. " + web_pages.how_to_search(entity)) from None
         if isinstance(data, dict) and data.get("erro"):
             call.result = "sem_busca"
-            raise settings.ApiError(502, "A IA não usou a busca na web. " + web_pages.como_buscar(entity))
+            raise settings.ApiError(502, "A IA não usou a busca na web. " + web_pages.how_to_search(entity))
     return news_clean(data)
 
 
@@ -170,15 +170,15 @@ def news_job_start(body: dict) -> dict:
         raise settings.ApiError(503, restore.NO_API)
     details, entity, gen = " ".join(str(it.get("details") or "").split())[:300], web_photos.search_entity(), NEWS_GEN["itens"]
 
-    def fazer(job):
+    def make(job):
         found = ai_find_news(it["name"], details, entity)
         if not job.get("cancelled"):
             ids = news_group_ids(it["id"])
-            found = news_mark(news_before(ids), found, fora=news_fora(ids)) if ids else found
+            found = news_mark(news_before(ids), found, outside=news_excluded(ids)) if ids else found
             for g in ids:  # o mesmo equipamento nos outros cômodos ganha o mesmo resultado
                 news_save_result(g, found, gen)
         return {"news": found}
-    return jobs.comecar("novidades", "Procurando novidades…", fazer, "Não consegui buscar agora. Tente de novo em instantes.", news=None)
+    return jobs.start("novidades", "Procurando novidades…", make, "Não consegui buscar agora. Tente de novo em instantes.", news=None)
 
 
 # Novidades de todos: a IA escolhe, nas categorias marcadas, os itens em que faz sentido procurar novidades (uma
@@ -288,86 +288,86 @@ def news_keys(n: dict) -> list[str]:
 
 # A IA escreve o título de outro jeito a cada busca e às vezes cita outra página do mesmo site: comparando a fonte e o título exatos, a
 # mesma novidade voltaria como Nova.
-NEWS_PALAVRAS_COMUNS = frozenset("""a o as os um uma uns umas de do da dos das e em no na nos nas com sem para por pelo pela
+NEWS_COMMON_WORDS = frozenset("""a o as os um uma uns umas de do da dos das e em no na nos nas com sem para por pelo pela
 pelos pelas ao aos que se seu sua seus suas mais mas ja agora the and for with of to in on""".split())
-NEWS_VERSAO = re.compile(r"\d+(?:[.,]\d+)+")
+NEWS_VERSION = re.compile(r"\d+(?:[.,]\d+)+")
 
 
-def news_pagina(url) -> str:
+def news_page(url) -> str:
     """A mesma página, também com http ou https, com ou sem o www, a barra no fim, o ? e o #."""
     u = str(url or "").strip().lower().split("#")[0].split("?")[0]
     return re.sub(r"^[a-z][a-z0-9+.-]*://(www\d?\.|m\.)?", "", u).rstrip("/")
 
 
-def news_palavras(titulo, fora=frozenset()) -> set[str]:
+def news_words(title, outside=frozenset()) -> set[str]:
     """As palavras que dizem do que a novidade fala: sem as comuns e sem as do nome do produto (fora)."""
-    return {p for p in re.findall(r"[a-z0-9]+(?:[.,][0-9]+)*", text.fold(titulo or ""))
-            if (len(p) > 2 or any(c.isdigit() for c in p)) and p not in NEWS_PALAVRAS_COMUNS and p not in fora}
+    return {p for p in re.findall(r"[a-z0-9]+(?:[.,][0-9]+)*", text.fold(title or ""))
+            if (len(p) > 2 or any(c.isdigit() for c in p)) and p not in NEWS_COMMON_WORDS and p not in outside}
 
 
-def news_mesma(a: dict, b: dict, produto=frozenset()) -> bool:
+def news_same(a: dict, b: dict, product=frozenset()) -> bool:
     """A mesma novidade, contada de outro jeito: a mesma página; o mesmo título; a mesma versão sem outra que só um tem; o mesmo modelo (730bt) no
     mesmo tipo; metade das palavras iguais; ou o mesmo site, dia e tipo."""
     ta, tb = text.fold(str(a.get("titulo") or "")), text.fold(str(b.get("titulo") or ""))
     if ta and ta == tb:
         return True
-    pa, pb = news_palavras(ta, produto), news_palavras(tb, produto)
-    va, vb = {p for p in pa if NEWS_VERSAO.fullmatch(p)}, {p for p in pb if NEWS_VERSAO.fullmatch(p)}
+    pa, pb = news_words(ta, product), news_words(tb, product)
+    va, vb = {p for p in pa if NEWS_VERSION.fullmatch(p)}, {p for p in pb if NEWS_VERSION.fullmatch(p)}
     if va and vb and (va - vb) and (vb - va):
         return False  # versões diferentes: 4.2.0 e 4.3.0 são duas atualizações, também na mesma página de notas
-    pg = news_pagina(a.get("fonte"))
-    if "/" in pg and pg == news_pagina(b.get("fonte")):
+    pg = news_page(a.get("fonte"))
+    if "/" in pg and pg == news_page(b.get("fonte")):
         return True  # a mesma página (só o site, sem o caminho, não basta: duas novidades citam o mesmo site)
     if va & vb:
         return True
-    comuns = pa & pb
-    if a.get("tipo") and a.get("tipo") == b.get("tipo") and any(any(c.isdigit() for c in p) for p in comuns - va - vb):
+    common = pa & pb
+    if a.get("tipo") and a.get("tipo") == b.get("tipo") and any(any(c.isdigit() for c in p) for p in common - va - vb):
         return True
-    if len(comuns) >= 2 and len(comuns) / len(pa | pb) >= 0.5:
+    if len(common) >= 2 and len(common) / len(pa | pb) >= 0.5:
         return True
-    da = str(a.get("data") or "")
-    return (len(da) == 10 and da == str(b.get("data") or "") and a.get("tipo") == b.get("tipo")
+    of_it = str(a.get("data") or "")
+    return (len(of_it) == 10 and of_it == str(b.get("data") or "") and a.get("tipo") == b.get("tipo")
             and bool(web_pages.site_of(str(a.get("fonte") or ""))) and web_pages.site_of(str(a.get("fonte") or "")) == web_pages.site_of(str(b.get("fonte") or "")))
 
 
-def news_dia(data, fim: bool = False):
+def news_day(data, end: bool = False):
     """AAAA, AAAA-MM ou AAAA-MM-DD para comparar: sem o mês ou o dia, o começo (ou, com fim, o fim) do ano ou do mês."""
     m = re.fullmatch(r"(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?", str(data or ""))
     if not m:
         return None
     y, mo, d = m.groups()
-    return int(y), int(mo) if mo else (12 if fim else 0), int(d) if d else (31 if fim else 0)
+    return int(y), int(mo) if mo else (12 if end else 0), int(d) if d else (31 if end else 0)
 
 
-def news_visto_ate(news) -> str:
+def news_seen_until(news) -> str:
     """A data da novidade mais recente que a pessoa já viu: a guardada (visto_ate) e as que não estão mais como Nova."""
     if not isinstance(news, dict):
         return ""
-    datas = [str(news.get("visto_ate") or "")] + [str(n.get("data") or "") for n in news.get("novidades") or []
+    date_list = [str(news.get("visto_ate") or "")] + [str(n.get("data") or "") for n in news.get("novidades") or []
                                                    if isinstance(n, dict) and not n.get("nova")]
-    datas = [x for x in datas if news_dia(x)]
-    return max(datas, key=lambda x: news_dia(x, True)) if datas else ""
+    date_list = [x for x in date_list if news_day(x)]
+    return max(date_list, key=lambda x: news_day(x, True)) if date_list else ""
 
 
-def news_mark(before, found: dict, at: str = "", fora=()) -> dict:
+def news_mark(before, found: dict, at: str = "", outside=()) -> dict:
     """Junta as novidades achadas com as de antes. desde: quando cada uma apareceu; nova: true na que não estava na conferência anterior,
-    até a pessoa abrir (news_seen). A mesma escrita de outro jeito (news_mesma) fica com o desde e o nova de antes; a que é mais velha
+    até a pessoa abrir (news_seen). A mesma escrita de outro jeito (news_same) fica com o desde e o nova de antes; a que é mais velha
     que a última que a pessoa já viu (visto_ate) não é Nova. As que a pessoa apagou (fora: as chaves de news_keys) não entram, e apagadas
     diz quantas. novas_agora: quantas são novas desta vez; novas_recall: quantas delas são recall (o item já avisado pela conferência de
     recall não recebe outro aviso)."""
     at = at or dates.now_iso()
-    fora = set(fora)
-    todas = (found or {}).get("novidades") or []
-    found = {**(found or {}), "novidades": [n for n in todas if not fora.intersection(news_keys(n))]}
-    found["apagadas"] = len(todas) - len(found["novidades"])
+    outside = set(outside)
+    every_one = (found or {}).get("novidades") or []
+    found = {**(found or {}), "novidades": [n for n in every_one if not outside.intersection(news_keys(n))]}
+    found["apagadas"] = len(every_one) - len(found["novidades"])
     before = before if isinstance(before, dict) else {}
     prev = [n for n in before.get("novidades") or [] if isinstance(n, dict)]
-    produto = news_palavras(found.get("produto")) | news_palavras(before.get("produto"))
-    visto = news_visto_ate(before)
-    limite = news_dia(visto, True)
-    out, agora, recall = [], 0, 0
+    product = news_words(found.get("produto")) | news_words(before.get("produto"))
+    seen = news_seen_until(before)
+    limit = news_day(seen, True)
+    out, now, recall = [], 0, 0
     for n in found["novidades"]:
-        old = next((o for o in prev if news_mesma(n, o, produto)), None)
+        old = next((o for o in prev if news_same(n, o, product)), None)
         m = {k: v for k, v in n.items() if k not in ("nova", "desde")}
         if old:
             if old.get("desde"):
@@ -376,28 +376,28 @@ def news_mark(before, found: dict, at: str = "", fora=()) -> dict:
                 m["nova"] = True  # ainda não aberta: continua Nova
         else:
             m["desde"] = at
-            dia = news_dia(n.get("data"))
-            if not (dia and limite and dia <= limite):
+            day = news_day(n.get("data"))
+            if not (day and limit and day <= limit):
                 m["nova"] = True
-                agora += 1
+                now += 1
                 recall += m.get("tipo") == "recall"
         out.append(m)
-    res = {**found, "novidades": out, "novas_agora": agora, "novas_recall": recall}
-    if visto:
-        res["visto_ate"] = visto
+    res = {**found, "novidades": out, "novas_agora": now, "novas_recall": recall}
+    if seen:
+        res["visto_ate"] = seen
     return res
 
 
-def news_fora(ids) -> set[str]:
+def news_excluded(ids) -> set[str]:
     """As novidades apagadas de qualquer um desses itens (o mesmo equipamento em vários cômodos)."""
     ap = news_read()["apagadas"]
     return {k for i in ids for k in (ap.get(i) or []) if isinstance(k, str)}
 
 
-NEWS_APAGADAS_MAX = 60  # por item, as últimas apagadas (a IA traz só as 3 mais recentes)
+DELETED_NEWS_MAX = 60  # por item, as últimas apagadas (a IA traz só as 3 mais recentes)
 
 
-def app_news_fora(pkg: str) -> set[str]:
+def app_news_excluded(pkg: str) -> set[str]:
     """As novidades apagadas de um app, que não voltam nas próximas conferências."""
     return {k for k in (news_read()["apps_apagadas"].get(pkg) or []) if isinstance(k, str)}
 
@@ -415,7 +415,7 @@ def app_news_dismiss(pkg: str) -> dict:
         ks = [k for k in (d["apps_apagadas"].get(pkg) or []) if isinstance(k, str)]
         for n in v["news"].get("novidades") or []:
             ks += [k for k in news_keys(n) if k not in ks]
-        d["apps_apagadas"][pkg] = ks[-NEWS_APAGADAS_MAX:]
+        d["apps_apagadas"][pkg] = ks[-DELETED_NEWS_MAX:]
         v["news"] = {**v["news"], "novidades": [], "apagadas": len(v["news"].get("novidades") or []) + int(v["news"].get("apagadas") or 0)}
         files.write_json_atomic(settings.NEWS_FILE, d)
     return {"at": v.get("at"), "news": v["news"]}
@@ -436,7 +436,7 @@ def news_dismiss(iid: str) -> dict:
             ks = [k for k in (d["apagadas"].get(i) or []) if isinstance(k, str)]
             for n in v["news"].get("novidades") or []:
                 ks += [k for k in news_keys(n) if k not in ks]
-            d["apagadas"][i] = ks[-NEWS_APAGADAS_MAX:]
+            d["apagadas"][i] = ks[-DELETED_NEWS_MAX:]
             v["news"] = {**v["news"], "novidades": [], "apagadas": len(v["news"].get("novidades") or []) + int(v["news"].get("apagadas") or 0)}
         files.write_json_atomic(settings.NEWS_FILE, d)
     return news_of(iid)
@@ -452,14 +452,14 @@ def news_seen(body: dict) -> dict:
     n = 0
     with NEWS_LOCK:
         d = news_read()
-        alvos = [d["itens"].get(i) for i in news_group_ids(iid)] if iid else [d["apps"].get(pkg)]
-        for v in alvos:
+        targets = [d["itens"].get(i) for i in news_group_ids(iid)] if iid else [d["apps"].get(pkg)]
+        for v in targets:
             news = (v or {}).get("news") if isinstance(v, dict) else None
             for x in (news or {}).get("novidades") or [] if isinstance(news, dict) else []:
                 if x.pop("nova", None):
                     n += 1
-            if isinstance(news, dict) and news_visto_ate(news):
-                news["visto_ate"] = news_visto_ate(news)  # O que a pessoa já viu, também depois de apagar
+            if isinstance(news, dict) and news_seen_until(news):
+                news["visto_ate"] = news_seen_until(news)  # O que a pessoa já viu, também depois de apagar
         if n:
             files.write_json_atomic(settings.NEWS_FILE, d)
     return {"vistas": n}
@@ -467,7 +467,7 @@ def news_seen(body: dict) -> dict:
 
 # O que a marca Nova diz que ninguém abriu ainda. A conferência de recalls não entra: ela guarda os recalls que ela mesma já viu (recalls_vistos,
 # para não repetir o aviso no celular), e não os que a pessoa leu; os recalls daqui são os que as Novidades acham.
-def novas_por_ler() -> list:
+def unread_news() -> list:
     """Uma linha por equipamento (o mesmo em vários cômodos é um só) ou app com novidade que ninguém leu: [{tipo: item | app, id, itens? (os
     do grupo), pc?, nome, onde, titulo, recall?}], os recalls primeiro, depois a mais nova. O título é o da mais nova (de um recall, se
     houver). Vazia com a IA ou as Novidades desligadas."""
@@ -475,38 +475,38 @@ def novas_por_ler() -> list:
         return []
     d, out = news_read(), []
 
-    def linha(v, **k):
+    def row(v, **k):
         news = v.get("news") if isinstance(v, dict) else None
-        novas = [n for n in (news.get("novidades") or [] if isinstance(news, dict) else []) if isinstance(n, dict) and n.get("nova")]
-        if not novas:
+        new_list = [n for n in (news.get("novidades") or [] if isinstance(news, dict) else []) if isinstance(n, dict) and n.get("nova")]
+        if not new_list:
             return
-        recall = [n for n in novas if n.get("tipo") == "recall"]
-        dia = lambda n: news_dia(n.get("data"), True) or (0, 0, 0)  # noqa: E731
-        n = max(recall or novas, key=dia)
-        titulo = " ".join(str(n.get("titulo") or "").split()) or "Novidade"
-        if recall and "recall" not in text.fold(titulo):
-            titulo = f"Recall: {titulo}"
-        out.append(((not recall, *(-x for x in dia(n)), text.fold(k["nome"])), {**k, "titulo": titulo, **({"recall": True} if recall else {})}))
+        recall = [n for n in new_list if n.get("tipo") == "recall"]
+        day = lambda n: news_day(n.get("data"), True) or (0, 0, 0)  # noqa: E731
+        n = max(recall or new_list, key=day)
+        title = " ".join(str(n.get("titulo") or "").split()) or "Novidade"
+        if recall and "recall" not in text.fold(title):
+            title = f"Recall: {title}"
+        out.append(((not recall, *(-x for x in day(n)), text.fold(k["nome"])), {**k, "titulo": title, **({"recall": True} if recall else {})}))
 
-    rooms, pat = enabled.visible_data(consumiveis=False)
-    comodo, cats, grupos = {r["id"]: r.get("name") or "" for r in rooms}, news_cats(), {}
+    rooms, pat = enabled.visible_data(consumables=False)
+    room, cats, groups = {r["id"]: r.get("name") or "" for r in rooms}, news_cats(), {}
     for it in pat:
         if it.get("cat") in cats and isinstance(d["itens"].get(it["id"]), dict):
-            grupos.setdefault(news_group_key(it), []).append(it)
-    for its in grupos.values():
-        mais_novo = max(its, key=lambda i: str(d["itens"][i["id"]].get("at") or ""))
-        onde = list(dict.fromkeys(i.get("room") for i in its))
-        linha(d["itens"][mais_novo["id"]], tipo="item", id=mais_novo["id"], itens=[i["id"] for i in its],
-              nome=min((i["name"] for i in its), key=len), onde=comodo.get(onde[0], "") if len(onde) == 1 else f"{len(onde)} cômodos")
+            groups.setdefault(news_group_key(it), []).append(it)
+    for its in groups.values():
+        newest = max(its, key=lambda i: str(d["itens"][i["id"]].get("at") or ""))
+        where = list(dict.fromkeys(i.get("room") for i in its))
+        row(d["itens"][newest["id"]], tipo="item", id=newest["id"], itens=[i["id"] for i in its],
+              nome=min((i["name"] for i in its), key=len), onde=room.get(where[0], "") if len(where) == 1 else f"{len(where)} cômodos")
     if phone_apps.apps_enabled():
         apps = phone_apps.apps_read()["apps"]
         for pkg, a in apps.items():
-            gente = [str(p) for p in a.get("pessoas") or []]
-            linha(d["apps"].get(pkg), tipo="app", id=pkg, nome=phone_apps.app_name(pkg, apps, d["apps_triagem"], d["apps_nomes"]),
-                  onde=" e ".join(x for x in (", ".join(gente[:-1]), *gente[-1:]) if x) or "App do celular")
+            folks = [str(p) for p in a.get("pessoas") or []]
+            row(d["apps"].get(pkg), tipo="app", id=pkg, nome=phone_apps.app_name(pkg, apps, d["apps_triagem"], d["apps_nomes"]),
+                  onde=" e ".join(x for x in (", ".join(folks[:-1]), *folks[-1:]) if x) or "App do celular")
     if computer_apps.pc_enabled():
         for pid, a in computer_apps.pc_read()["apps"].items():
-            linha(d["apps"].get(pid), tipo="app", id=pid, pc=True, nome=a["nome"], onde="App do computador")
+            row(d["apps"].get(pid), tipo="app", id=pid, pc=True, nome=a["nome"], onde="App do computador")
     return [x for _k, x in sorted(out, key=lambda x: x[0])]
 
 

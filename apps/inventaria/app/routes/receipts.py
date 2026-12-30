@@ -15,7 +15,7 @@ import settings
 from integrations import barcodes
 
 
-def r_nfce_estado(h, query):
+def r_nfce_state(h, query):
     info = correria_browser.correria_chrome_info()
     chrome_st = {"disponivel": False, "ligado": False, "pronto": False, "tela": ""}
     if info:
@@ -27,124 +27,124 @@ def r_nfce_estado(h, query):
         }
         if chrome_st["disponivel"] and chrome_st["ligado"]:
             with contextlib.suppress(settings.ApiError):
-                vivo = correria_browser.correria_chrome_chamar("GET", "/api/central/chrome/estado", timeout=5)
+                alive = correria_browser.correria_chrome_call("GET", "/api/central/chrome/estado", timeout=5)
                 chrome_st.update({
-                    "disponivel": bool(vivo.get("disponivel", chrome_st["disponivel"])),
-                    "ligado": bool(vivo.get("ligado", chrome_st["ligado"])),
-                    "pronto": bool(vivo.get("pronto")),
-                    "tela": str(vivo.get("tela") or chrome_st["tela"]),
+                    "disponivel": bool(alive.get("disponivel", chrome_st["disponivel"])),
+                    "ligado": bool(alive.get("ligado", chrome_st["ligado"])),
+                    "pronto": bool(alive.get("pronto")),
+                    "tela": str(alive.get("tela") or chrome_st["tela"]),
                 })
     with store.STORE.lock:
-        comodos = [{"id": r["id"], "name": r["name"]} for r in store.STORE.data["rooms"] if not r.get("kind")]
+        rooms = [{"id": r["id"], "name": r["name"]} for r in store.STORE.data["rooms"] if not r.get("kind")]
     h.send_json({
         "chrome": chrome_st,
-        "gerencia": gerencia._gerencia_opcoes(),
-        "pendentes": services_receipts._nfce_pendentes(),
+        "gerencia": gerencia._gerencia_options(),
+        "pendentes": services_receipts._nfce_pending(),
         "correria_ligado": integrations_apps.correria_enabled(),
-        "itens_on": enabled.itens_enabled(),
-        "cons_on": enabled.consumiveis_enabled(),
+        "itens_on": enabled.items_enabled(),
+        "cons_on": enabled.consumables_enabled(),
         "ia_on": requests.ai_enabled(),
-        "separa": gerencia.separada_on() and gerencia.gerencia_separa() is True,  # O gasto dividido nas categorias do GerencIA
-        "lista_on": economia.economia_nota_on(),  # Depois do Adicionar, os itens da lista de compras que estão na nota
-        "comodos": comodos,
+        "separa": gerencia.split_on() and gerencia.gerencia_splits() is True,  # O gasto dividido nas categorias do GerencIA
+        "lista_on": economia.economia_invoice_on(),  # Depois do Adicionar, os itens da lista de compras que estão na nota
+        "comodos": rooms,
     })
 
 
-def r_nfce_ligar(h, query):
+def r_nfce_enable(h, query):
     h.read_body()
-    h.send_json(correria_browser.correria_chrome_chamar("POST", "/api/central/chrome/ligar", {}, timeout=25))
+    h.send_json(correria_browser.correria_chrome_call("POST", "/api/central/chrome/ligar", {}, timeout=25))
 
 
-def r_nfce_tela(h, query):
+def r_nfce_screen(h, query):
     body = h.read_body() or {}
-    h.send_json(correria_browser.correria_chrome_chamar("POST", "/api/central/chrome/tela", {"largura": body.get("largura"), "altura": body.get("altura")}, timeout=10))
+    h.send_json(correria_browser.correria_chrome_call("POST", "/api/central/chrome/tela", {"largura": body.get("largura"), "altura": body.get("altura")}, timeout=10))
 
 
-def r_nfce_dispensar(h, query):
+def r_nfce_dismiss(h, query):
     """Tira a nota das Pendentes de lançamento; Com dispensada false, põe de volta (o Desfazer)."""
     body = h.read_body() or {}
     ch = nfce.access_key(body.get("chave"))
     if not ch:
         raise settings.ApiError(400, "Chave inválida.")
-    services_receipts._nfce_cache_atualizar(ch, {"dispensada": body.get("dispensada") is not False})
-    h.send_json({"ok": True, "pendentes": services_receipts._nfce_pendentes()})
+    services_receipts._nfce_cache_refresh(ch, {"dispensada": body.get("dispensada") is not False})
+    h.send_json({"ok": True, "pendentes": services_receipts._nfce_pending()})
 
 
-def r_nfce_abrir(h, query):
+def r_nfce_open(h, query):
     body = h.read_body() or {}
     try:
-        alvo = nfce.normalizar_destino(body.get("url") or body.get("chave"))
+        target = nfce.normalize_destination(body.get("url") or body.get("chave"))
     except ValueError as e:
         raise settings.ApiError(400, str(e)) from None
-    salva = services_receipts._nfce_cache_ler(alvo["chave"]) if alvo.get("chave") else None
-    if salva is not None:
-        nfce.marcar_ignorados(salva.get("itens"), nfce.regras_ignorar(store.STORE.settings.get("nfce_ignorar")))
-        h.send_json({"em_cache": True, "nota": salva, "chave": alvo["chave"], "modelo": salva.get("modelo") or alvo["modelo"], "url": alvo["url"]})
+    saves = services_receipts._nfce_cache_read(target["chave"]) if target.get("chave") else None
+    if saves is not None:
+        nfce.mark_ignored(saves.get("itens"), nfce.ignore_rules(store.STORE.settings.get("nfce_ignorar")))
+        h.send_json({"em_cache": True, "nota": saves, "chave": target["chave"], "modelo": saves.get("modelo") or target["modelo"], "url": target["url"]})
         return
-    r = correria_browser.correria_chrome_chamar("POST", "/api/central/chrome/abrir", {"url": alvo["url"]}, timeout=25)
-    h.send_json({**r, "chave": alvo["chave"], "modelo": alvo["modelo"], "url": alvo["url"]})
+    r = correria_browser.correria_chrome_call("POST", "/api/central/chrome/abrir", {"url": target["url"]}, timeout=25)
+    h.send_json({**r, "chave": target["chave"], "modelo": target["modelo"], "url": target["url"]})
 
 
-def r_nfce_restaurar(h, query):
+def r_nfce_restore(h, query):
     try:
-        r = correria_browser.correria_chrome_chamar("POST", "/api/central/chrome/restaurar", {}, timeout=8)
+        r = correria_browser.correria_chrome_call("POST", "/api/central/chrome/restaurar", {}, timeout=8)
     except settings.ApiError:
         r = {"ok": True}
     h.send_json(r)
 
 
-def r_nfce_ler(h, query):
+def r_nfce_read(h, query):
     body = h.read_body() or {}
-    conteudo = body.get("conteudo")
+    content = body.get("conteudo")
     url_pref = str(body.get("url") or "").strip()
-    if isinstance(conteudo, str) and conteudo.strip():
+    if isinstance(content, str) and content.strip():
         try:
-            nota = nfce.parse_conteudo(conteudo, url=url_pref)
+            note = nfce.parse_content(content, url=url_pref)
         except ValueError as e:
             if e.__cause__:  # o que o leitor de XML disse, em inglês: só no Registro
                 settings.log.info("nota fiscal: %s (%s)", e, e.__cause__)
             raise settings.ApiError(400, str(e)) from None
     else:
-        lido = correria_browser.correria_chrome_chamar("POST", "/api/central/chrome/ler", {"url": url_pref}, timeout=20)
+        read_data = correria_browser.correria_chrome_call("POST", "/api/central/chrome/ler", {"url": url_pref}, timeout=20)
         try:
-            nota = nfce.parse_conteudo(lido.get("html") or "", url=lido.get("url") or url_pref)
+            note = nfce.parse_content(read_data.get("html") or "", url=read_data.get("url") or url_pref)
         except ValueError as e:
             raise settings.ApiError(400, str(e)) from None
-    tirei = text.frase_tirei([x for it in nota["itens"] for x in it.pop("tirei", [])], ["do nome"])
-    nota["ean_achados"] = barcodes.aplicar_cache_ean(nota["itens"], settings.EAN_CACHE_FILE)
-    marcas = services_receipts._nfce_cache_gravar(nota)
-    nfce.marcar_ignorados(nota["itens"], nfce.regras_ignorar(store.STORE.settings.get("nfce_ignorar")))  # Depois de guardar
-    nota.update(marcas)
-    h.send_json(items.com_tirei({"nota": nota, "pendentes": services_receipts._nfce_pendentes()}, tirei))
+    i_removed = text.removed_sentence([x for it in note["itens"] for x in it.pop("tirei", [])], ["do nome"])
+    note["ean_achados"] = barcodes.apply_ean_cache(note["itens"], settings.EAN_CACHE_FILE)
+    brands = services_receipts._nfce_cache_write(note)
+    nfce.mark_ignored(note["itens"], nfce.ignore_rules(store.STORE.settings.get("nfce_ignorar")))  # Depois de guardar
+    note.update(brands)
+    h.send_json(items.with_removed({"nota": note, "pendentes": services_receipts._nfce_pending()}, i_removed))
 
 
-def r_nfce_identificar(h, query):
+def r_nfce_identify(h, query):
     """Completa nomes abreviados de cupom fiscal usando código de barras (SI5 Global + Open Facts) e, nos restantes, a IA."""
     body = h.read_body() or {}
-    itens_in = body.get("itens")
-    if not isinstance(itens_in, list) or not itens_in:
+    items_in = body.get("itens")
+    if not isinstance(items_in, list) or not items_in:
         raise settings.ApiError(400, "Nenhum item para identificar.")
-    itens = [dict(x) for x in itens_in[:100] if isinstance(x, dict)]
+    entries = [dict(x) for x in items_in[:100] if isinstance(x, dict)]
     faltaram = []
-    ean_achados = barcodes.enriquecer_por_ean(itens, settings.EAN_CACHE_FILE, si5_fn=image_search.si5_consultar if image_search.si5_chave() else None, faltaram=faltaram)
-    pendentes = [(i, it) for i, it in enumerate(itens) if not it.get("ean_achado") and str(it.get("nome_original") or it.get("nome") or "").strip()]
-    ia_achados = 0
-    if pendentes and requests.ai_enabled():
-        linhas = "\n".join(f"{i}: {str(it.get('nome_original') or it.get('nome'))[:120]}" for i, it in pendentes[:60])
+    found_eans = barcodes.enrich_by_ean(entries, settings.EAN_CACHE_FILE, si5_fn=image_search.si5_query if image_search.si5_key() else None, faltaram=faltaram)
+    pending_items = [(i, it) for i, it in enumerate(entries) if not it.get("ean_achado") and str(it.get("nome_original") or it.get("nome") or "").strip()]
+    ai_found = 0
+    if pending_items and requests.ai_enabled():
+        rows = "\n".join(f"{i}: {str(it.get('nome_original') or it.get('nome'))[:120]}" for i, it in pending_items[:60])
         cats_cons = ", ".join(c["id"] for c in store.STORE.cons_cats())
-        cats_casa = ", ".join(c["id"] for c in store.STORE.cats())
+        home_cats = ", ".join(c["id"] for c in store.STORE.cats())
         prompt = (
             "Você recebe linhas abreviadas de uma nota ou cupom fiscal brasileiro (NF-e ou NFC-e). "
             "Para cada índice, devolva o nome completo e legível do produto em português do Brasil (sem abreviações como FGO, BOV, BISC.RECH, REFRIG, CONJ.POTES, VD), "
             "diga se é 'consumivel' (alimento, bebida, limpeza, higiene, farmácia, pet, descartável) ou 'item' (objeto durável da casa como jarra, pote, pano de prato, utensílio, ferramenta, eletrônico), "
-            f"e escolha a melhor categoria (para consumivel use uma de: {cats_cons}; para item use uma de: {cats_casa}).\n"
+            f"e escolha a melhor categoria (para consumivel use uma de: {cats_cons}; para item use uma de: {home_cats}).\n"
             'Responda APENAS com JSON no formato: {"itens":[{"i":0,"nome":"...","destino":"consumivel","cat":"c-despensa"}]}\n\n'
-            f"Linhas do cupom:\n{linhas}"
+            f"Linhas do cupom:\n{rows}"
         )
         entity = requests.chat_entity()
-        with usage.AiCall("cupom", "ai_task.simulado" if requests.simulado(entity) else entity, prompt) as call:
-            if requests.simulado(entity):
-                parsed = {"itens": [{"i": i, "nome": nfce.limpar_nome(it.get("nome_original") or it.get("nome")), "destino": it.get("destino") or "consumivel", "cat": "c-despensa"} for i, it in pendentes]}
+        with usage.AiCall("cupom", "ai_task.simulado" if requests.mocked(entity) else entity, prompt) as call:
+            if requests.mocked(entity):
+                parsed = {"itens": [{"i": i, "nome": nfce.sanitize_name(it.get("nome_original") or it.get("nome")), "destino": it.get("destino") or "consumivel", "cat": "c-despensa"} for i, it in pending_items]}
             else:
                 res = requests.ai_call_text("InventarIA: identificar itens de cupom fiscal", prompt, entity, timeout=120)
                 if not res:
@@ -158,47 +158,47 @@ def r_nfce_identificar(h, query):
             if not isinstance(row, dict) or not isinstance(row.get("i"), int):
                 continue
             idx = row["i"]
-            if not (0 <= idx < len(itens)):
+            if not (0 <= idx < len(entries)):
                 continue
-            novo_nome = text.sem_ids(" ".join(str(row.get("nome") or "").split()))[:140]
-            if novo_nome:
-                itens[idx]["nome"] = novo_nome
-                itens[idx]["ia_achado"] = True
-                ia_achados += 1
+            new_name = text.without_ids(" ".join(str(row.get("nome") or "").split()))[:140]
+            if new_name:
+                entries[idx]["nome"] = new_name
+                entries[idx]["ia_achado"] = True
+                ai_found += 1
             dest = row.get("destino")
             if dest in ("consumivel", "item"):
-                itens[idx]["destino"] = dest
+                entries[idx]["destino"] = dest
             cat = str(row.get("cat") or "").strip()
-            if (itens[idx].get("destino") == "item" and cat in valid_i) or (itens[idx].get("destino") != "item" and cat in valid_c):
-                itens[idx]["cat"] = cat
-    chave_n = nfce.access_key(body.get("chave"))
-    if chave_n:
-        services_receipts._nfce_cache_mesclar_itens(chave_n, body.get("indices"), itens)
-    nfce.marcar_ignorados(itens, nfce.regras_ignorar(store.STORE.settings.get("nfce_ignorar")))  # Com o nome completo e o NCM
-    h.send_json({"itens": itens, "ean_achados": ean_achados, "ia_achados": ia_achados, "ean_faltam": len(faltaram)})
+            if (entries[idx].get("destino") == "item" and cat in valid_i) or (entries[idx].get("destino") != "item" and cat in valid_c):
+                entries[idx]["cat"] = cat
+    key_n = nfce.access_key(body.get("chave"))
+    if key_n:
+        services_receipts._nfce_cache_blend_items(key_n, body.get("indices"), entries)
+    nfce.mark_ignored(entries, nfce.ignore_rules(store.STORE.settings.get("nfce_ignorar")))  # Com o nome completo e o NCM
+    h.send_json({"itens": entries, "ean_achados": found_eans, "ia_achados": ai_found, "ean_faltam": len(faltaram)})
 
 
-def r_nfce_foto(h, query):
+def r_nfce_photo(h, query):
     """A foto do produto achado pelo código de barras,
     baixada pelo servidor (o endereço vem da base local, nunca da tela) e guardada no tmp por um dia."""
-    ean = nfce.ean_valido((query.get("ean") or [""])[0])
-    url = barcodes.foto_do_ean(ean, settings.EAN_CACHE_FILE)
+    ean = nfce.valid_ean((query.get("ean") or [""])[0])
+    url = barcodes.ean_photo(ean, settings.EAN_CACHE_FILE)
     if not url:
         raise settings.ApiError(404, "Este produto não tem foto.")
-    arq = os.path.join(settings.TMP_DIR, f"ean-{ean}.img")
+    file = os.path.join(settings.TMP_DIR, f"ean-{ean}.img")
     try:
-        fresca = time.time() - os.path.getmtime(arq) < 86400
+        recent = time.time() - os.path.getmtime(file) < 86400
     except OSError:
-        fresca = False
-    if not fresca:
+        recent = False
+    if not recent:
         try:
             _, kind, _, body = web_pages.fetch_image(url)
         except web_pages.WebError as e:
             raise settings.ApiError(404, f"Não consegui baixar a foto ({e}).") from None
-        with open(arq + ".tmp", "wb") as f:
+        with open(file + ".tmp", "wb") as f:
             f.write(body)
-        os.replace(arq + ".tmp", arq)
-    with open(arq, "rb") as f:
+        os.replace(file + ".tmp", file)
+    with open(file, "rb") as f:
         body = f.read()
     kind = web_pages.image_kind(body)
     if not kind:
@@ -206,148 +206,148 @@ def r_nfce_foto(h, query):
     h.send_bytes(200, body, web_pages.WEB_KINDS[kind][1], {"Cache-Control": "private, max-age=86400"})
 
 
-def r_nfce_separar(h, query):
+def r_nfce_separate(h, query):
     """a categoria do GerencIA de cada produto da nota, na ordem dela: {cats}. Só lê."""
     body = h.read_body() or {}
-    itens, cats = body.get("itens"), body.get("categorias")
-    if not isinstance(itens, list) or not isinstance(cats, list) or len(itens) > 500 or not all(isinstance(x, dict) for x in itens):
+    entries, cats = body.get("itens"), body.get("categorias")
+    if not isinstance(entries, list) or not isinstance(cats, list) or len(entries) > 500 or not all(isinstance(x, dict) for x in entries):
         raise settings.ApiError(400, "Pedido inválido.")
-    h.send_json({"cats": split_receipt.sugerir(itens, cats[:200], str(body.get("base") or "")[:80], services_receipts.nota_categorias())})
+    h.send_json({"cats": split_receipt.suggest(entries, cats[:200], str(body.get("base") or "")[:80], services_receipts.invoice_categories())})
 
 
-def r_nfce_gasto_desfazer(h, query):
+def r_nfce_expense_undo(h, query):
     """o Desfazer do gasto que acabou de ir: a compra inteira sai do GerencIA, e a nota volta a esperar o gasto."""
     body = h.read_body() or {}
-    chave, compra = body.get("chave"), str(body.get("compra") or "")
-    if not correria_browser.COMPRA_ID.fullmatch(compra):
+    key, purchase = body.get("chave"), str(body.get("compra") or "")
+    if not correria_browser.PURCHASE_ID.fullmatch(purchase):
         raise settings.ApiError(400, "Pedido inválido.")
-    with services_receipts.GASTO_TRAVA:
-        info = gerencia.gerencia_recebe()
+    with services_receipts.EXPENSE_LOCK:
+        info = gerencia.gerencia_receives()
         if not info:
-            raise settings.ApiError(409, settings.GERENCIA_NAO_COMPARTILHA)
-        gerencia.gerencia_mandar(info, economia.GERENCIA_DESFAZER, {"id": "compra:" + compra}, "O GerencIA não respondeu a tempo. Toque em Desfazer de novo.")
-        falta = ((services_receipts._nfce_cache_ler(chave) or {}).get("lancado_gerencia") or {}).get("compra") == compra
-        if falta:
-            services_receipts._nfce_cache_atualizar(chave, {"lancado_gerencia": None, "falta_gasto": True, "gasto_duvida": False, "dispensada": False})
-    h.send_json({"ok": True, "falta": falta, "pendentes": services_receipts._nfce_pendentes()})
+            raise settings.ApiError(409, settings.GERENCIA_NOT_SHARED)
+        gerencia.gerencia_send(info, economia.GERENCIA_UNDO, {"id": "compra:" + purchase}, "O GerencIA não respondeu a tempo. Toque em Desfazer de novo.")
+        missing = ((services_receipts._nfce_cache_read(key) or {}).get("lancado_gerencia") or {}).get("compra") == purchase
+        if missing:
+            services_receipts._nfce_cache_refresh(key, {"lancado_gerencia": None, "falta_gasto": True, "gasto_duvida": False, "dispensada": False})
+    h.send_json({"ok": True, "falta": missing, "pendentes": services_receipts._nfce_pending()})
 
 
-def r_nfce_gasto(h, query):
+def r_nfce_expense(h, query):
     """Só o gasto de uma nota que já entrou aqui (na hora de salvar, o GerencIA não aceitou). Um de cada vez (dois
     celulares no mesmo instante lançavam duas vezes)."""
     body = h.read_body() or {}
-    with services_receipts.GASTO_TRAVA:
-        nota, ger = services_receipts._nfce_cache_ler(body.get("chave")), body.get("gerencia")
-        if not nota:
+    with services_receipts.EXPENSE_LOCK:
+        note, ger = services_receipts._nfce_cache_read(body.get("chave")), body.get("gerencia")
+        if not note:
             raise settings.ApiError(404, "Esta nota não está mais guardada. Leia de novo.")
-        if not nota.get("falta_gasto"):
+        if not note.get("falta_gasto"):
             raise settings.ApiError(409, "O gasto desta nota já foi lançado.")
         if not isinstance(ger, dict):
             raise settings.ApiError(400, "Informe o gasto da nota.")
-        services_receipts._nfce_cache_atualizar(body.get("chave"), {"gasto_duvida": True})  # Até a resposta; o app pode parar no meio
-        r = services_receipts._nfce_lancar_gasto(ger, str(nota.get("emitente") or ""), str(nota.get("data") or ""), str(nota.get("modelo") or ""),
-                               nfce.access_key(body.get("chave")), nota.get("gasto_duvida") is True)
-    h.send_json({"ok": True, "pendentes": services_receipts._nfce_pendentes(), **r})
+        services_receipts._nfce_cache_refresh(body.get("chave"), {"gasto_duvida": True})  # Até a resposta; o app pode parar no meio
+        r = services_receipts._nfce_post_expense(ger, str(note.get("emitente") or ""), str(note.get("data") or ""), str(note.get("modelo") or ""),
+                               nfce.access_key(body.get("chave")), note.get("gasto_duvida") is True)
+    h.send_json({"ok": True, "pendentes": services_receipts._nfce_pending(), **r})
 
 
-def r_nfce_lista(h, query):
+def r_nfce_list(h, query):
     """A lista de compras do EconomIA e a nota lida aqui. acao ver: {certos: [{produto, linhas}], duvidas: [{linha, opcoes}]}, só lê;
     comprei: marca lá, com o preço, a loja e o dia da nota, e devolve o id do Desfazer; desfazer: volta. Vão só o nome, a quantidade e o
     valor de cada linha, a loja, o dia e o total."""
     body = h.read_body() or {}
-    acao, itens = body.get("acao"), [x for x in (body.get("itens") if isinstance(body.get("itens"), list) else []) if isinstance(x, dict)][:200]
-    texto = lambda v, n: " ".join(str(v or "").split())[:n]  # noqa: E731
-    if acao not in ("ver", "comprei", "desfazer"):
+    action, entries = body.get("acao"), [x for x in (body.get("itens") if isinstance(body.get("itens"), list) else []) if isinstance(x, dict)][:200]
+    message = lambda v, n: " ".join(str(v or "").split())[:n]  # noqa: E731
+    if action not in ("ver", "comprei", "desfazer"):
         raise settings.ApiError(400, "acao vale ver, comprei ou desfazer.")
-    if not economia.economia_nota_on():
-        raise settings.ApiError(409, economia.ECONOMIA_NAO_COMPARTILHA)
-    dia = clean.anexo_dia(str(body.get("data") or "").strip()[:10])
-    if acao == "ver":
-        r = economia.economia_pedir("POST", body={"acao": "nota_ver", "data": dia, "itens": [
-            {"nome": texto(x.get("nome"), 200), "original": texto(x.get("nome_original"), 200), "un": texto(x.get("un"), 10)} for x in itens]}, prazo=settings.NOTA_PRAZO)
-        lista = lambda v: v if isinstance(v, list) else []  # noqa: E731
-        linha = lambda n: isinstance(n, int) and not isinstance(n, bool) and 0 <= n < len(itens)  # noqa: E731
-        certos = [{"produto": texto(x.get("produto"), 120), "linhas": [n for n in lista(x.get("linhas")) if linha(n)]} for x in lista(r.get("certos")) if isinstance(x, dict)]
-        duvidas = [{"linha": x["linha"], "opcoes": [texto(o, 120) for o in lista(x.get("opcoes"))[:4] if texto(o, 120)]}
-                   for x in lista(r.get("duvidas")) if isinstance(x, dict) and linha(x.get("linha"))]
-        h.send_json({"certos": [x for x in certos if x["produto"] and x["linhas"]], "duvidas": [x for x in duvidas if x["opcoes"]]})
+    if not economia.economia_invoice_on():
+        raise settings.ApiError(409, economia.ECONOMIA_NOT_SHARED)
+    day = clean.attachment_day(str(body.get("data") or "").strip()[:10])
+    if action == "ver":
+        r = economia.economia_request("POST", body={"acao": "nota_ver", "data": day, "itens": [
+            {"nome": message(x.get("nome"), 200), "original": message(x.get("nome_original"), 200), "un": message(x.get("un"), 10)} for x in entries]}, due_date=settings.INVOICE_DEADLINE)
+        item_list = lambda v: v if isinstance(v, list) else []  # noqa: E731
+        row = lambda n: isinstance(n, int) and not isinstance(n, bool) and 0 <= n < len(entries)  # noqa: E731
+        correct = [{"produto": message(x.get("produto"), 120), "linhas": [n for n in item_list(x.get("linhas")) if row(n)]} for x in item_list(r.get("certos")) if isinstance(x, dict)]
+        doubts = [{"linha": x["linha"], "opcoes": [message(o, 120) for o in item_list(x.get("opcoes"))[:4] if message(o, 120)]}
+                   for x in item_list(r.get("duvidas")) if isinstance(x, dict) and row(x.get("linha"))]
+        h.send_json({"certos": [x for x in correct if x["produto"] and x["linhas"]], "duvidas": [x for x in doubts if x["opcoes"]]})
         return
-    if acao == "comprei":
-        r = economia.economia_pedir("POST", body={"acao": "nota_comprei", "data": dia, "loja": texto(body.get("loja"), 80), "total": body.get("total"),
-                                         "itens": [{"produto": texto(x.get("produto"), 120), "valor": x.get("valor"), "qtd": x.get("qtd")} for x in itens]}, prazo=settings.NOTA_PRAZO)
+    if action == "comprei":
+        r = economia.economia_request("POST", body={"acao": "nota_comprei", "data": day, "loja": message(body.get("loja"), 80), "total": body.get("total"),
+                                         "itens": [{"produto": message(x.get("produto"), 120), "valor": x.get("valor"), "qtd": x.get("qtd")} for x in entries]}, due_date=settings.INVOICE_DEADLINE)
     else:
-        r = economia.economia_pedir("POST", body={"acao": "nota_desfazer", "id": texto(body.get("id"), 40)}, prazo=settings.NOTA_PRAZO)
-    with economia._LISTA_LOCK:
-        economia._lista.clear()  # o carrinho dos consumíveis pergunta de novo
-    marcados = r.get("marcados") if isinstance(r.get("marcados"), list) else []
-    h.send_json({"ok": True, "marcados": len(marcados), "id": texto(r.get("id"), 40)})
+        r = economia.economia_request("POST", body={"acao": "nota_desfazer", "id": message(body.get("id"), 40)}, due_date=settings.INVOICE_DEADLINE)
+    with economia._LIST_LOCK:
+        economia._item_list.clear()  # o carrinho dos consumíveis pergunta de novo
+    marked_items = r.get("marcados") if isinstance(r.get("marcados"), list) else []
+    h.send_json({"ok": True, "marcados": len(marked_items), "id": message(r.get("id"), 40)})
 
 
-def r_nfce_salvar(h, query):
+def r_nfce_save(h, query):
     """Cadastra os itens conferidos do cupom fiscal direto no InventarIA (Consumíveis e/ou Cômodo escolhido)."""
     body = h.read_body() or {}
-    itens_in = body.get("itens")
-    if not isinstance(itens_in, list) or not itens_in:
+    items_in = body.get("itens")
+    if not isinstance(items_in, list) or not items_in:
         raise settings.ApiError(400, "Escolha pelo menos um item para adicionar.")
     room_id = str(body.get("room") or "").strip()
-    emitente = " ".join(str(body.get("emitente") or "").split())[:80]
+    emitter = " ".join(str(body.get("emitente") or "").split())[:80]
     data_n = " ".join(str(body.get("data") or "").split())[:20]
-    origem = " · ".join(x for x in (emitente, data_n) if x)
+    origin = " · ".join(x for x in (emitter, data_n) if x)
 
-    cons_room = store.STORE.create_room({"kind": "consumiveis"}) if enabled.consumiveis_enabled() else None
+    cons_room = store.STORE.create_room({"kind": "consumiveis"}) if enabled.consumables_enabled() else None
     valid_c = {c["id"] for c in store.STORE.cons_cats()}
     valid_i = {c["id"] for c in store.STORE.cats()}
-    bodies, n_cons, n_itens, renovar = [], 0, 0, []
+    bodies, n_cons, n_items, renew = [], 0, 0, []
     ger = body.get("gerencia")
-    gasto = isinstance(ger, dict) and bool(ger.get("ativo"))
+    expense = isinstance(ger, dict) and bool(ger.get("ativo"))
     # o gasto no crédito de um cartão com garantia estendida: os itens da casa já guardam em qual foi, e o dia
-    no_cartao = {"id": ger["conta"], "em": min(clean.anexo_dia(data_n[:10]), news.news_today().isoformat())} if gasto and ger.get("cartao") and warranty.cartao_on() \
-        and any(c["id"] == ger.get("conta") for c in gerencia.gerencia_cartoes() or []) else None
+    on_card = {"id": ger["conta"], "em": min(clean.attachment_day(data_n[:10]), news.news_today().isoformat())} if expense and ger.get("cartao") and warranty.card_on() \
+        and any(c["id"] == ger.get("conta") for c in gerencia.gerencia_cards() or []) else None
 
-    for raw in itens_in[:120]:
+    for raw in items_in[:120]:
         if not isinstance(raw, dict):
             continue
-        nome = " ".join(str(raw.get("nome") or "").split())[:200]
-        if not nome:
+        name = " ".join(str(raw.get("nome") or "").split())[:200]
+        if not name:
             continue
         dest = "item" if raw.get("destino") == "item" else "consumivel"
         # O consumível que a casa já tem é renovado (o Comprei: o Dura até conta de hoje) em vez de criar outro com o mesmo nome; se ele saiu nesse
         # meio tempo, entra como novo
-        tem = store.STORE.item(raw.get("renovar")) if dest == "consumivel" and isinstance(raw.get("renovar"), str) else None
-        if tem and store.STORE.is_cons(tem["room"]):
-            renovar.append((tem["id"], clean.clean_dur(raw.get("dur")) if not clean.clean_dur(tem.get("dur")) else 0))
+        has = store.STORE.item(raw.get("renovar")) if dest == "consumivel" and isinstance(raw.get("renovar"), str) else None
+        if has and store.STORE.is_cons(has["room"]):
+            renew.append((has["id"], clean.clean_dur(raw.get("dur")) if not clean.clean_dur(has.get("dur")) else 0))
             continue
-        un = " ".join(str(raw.get("un") or "UN").split()).upper()[:10] or "UN"
+        unit = " ".join(str(raw.get("un") or "UN").split()).upper()[:10] or "UN"
         try:
-            qtd = float(raw.get("qtd") or 1)
+            qty_count = float(raw.get("qtd") or 1)
         except (TypeError, ValueError):
-            qtd = 1.0
-        if qtd <= 0:
-            qtd = 1.0
+            qty_count = 1.0
+        if qty_count <= 0:
+            qty_count = 1.0
         try:
             val = round(float(raw.get("valor") or 0), 2)
         except (TypeError, ValueError):
             val = 0.0
-        q_txt = str(int(qtd)) if qtd == int(qtd) else f"{qtd:.3f}".rstrip("0").rstrip(".").replace(".", ",")
-        ean = nfce.ean_valido(raw.get("ean"))
+        q_txt = str(int(qty_count)) if qty_count == int(qty_count) else f"{qty_count:.3f}".rstrip("0").rstrip(".").replace(".", ",")
+        ean = nfce.valid_ean(raw.get("ean"))
         if dest == "consumivel":
             if not cons_room:
                 raise settings.ApiError(409, "Ligue Usar consumíveis em Mais › Configurações › Opções.")
-            det_parts = [f"{q_txt} {un}" if (q_txt != "1" or un != "UN") else ""]
+            det_parts = [f"{q_txt} {unit}" if (q_txt != "1" or unit != "UN") else ""]
             if val > 0:
                 det_parts.append("R$ " + f"{val:,.2f}".replace(",", "X").replace(".", ",").replace("X", "."))
             if ean:
                 det_parts.append(f"EAN {ean}")
-            if origem:
-                det_parts.append(origem)
+            if origin:
+                det_parts.append(origin)
             cat = str(raw.get("cat") or "").strip()
             bodies.append({
                 "room": cons_room["id"],
-                "name": nome,
+                "name": name,
                 "cat": cat if cat in valid_c else "c-outros",
                 "details": " · ".join(x for x in det_parts if x)[:4000],
                 **({"dur": clean.clean_dur(raw.get("dur"))} if clean.clean_dur(raw.get("dur")) else {}),  # O Quando repor
-                **services_receipts._nfce_foto_do_item(raw),
+                **services_receipts._nfce_item_photo(raw),
             })
             n_cons += 1
         else:
@@ -356,45 +356,45 @@ def r_nfce_salvar(h, query):
             det_parts = ["Nota fiscal"]
             if ean:
                 det_parts.append(f"EAN {ean}")
-            if origem:
-                det_parts.append(origem)
+            if origin:
+                det_parts.append(origin)
             cat = str(raw.get("cat") or "").strip()
             entry = {
                 "room": room_id,
-                "name": nome,
-                "qty": f"{q_txt} {un}" if un != "UN" else q_txt,
+                "name": name,
+                "qty": f"{q_txt} {unit}" if unit != "UN" else q_txt,
                 "cat": cat if cat in valid_i else "outros",
                 "details": " · ".join(det_parts)[:4000],
             }
             if val > 0:
                 entry["value"] = val
-            if no_cartao:
-                entry["card"] = no_cartao
-            entry.update(services_receipts._nfce_foto_do_item(raw))
+            if on_card:
+                entry["card"] = on_card
+            entry.update(services_receipts._nfce_item_photo(raw))
             bodies.append(entry)
-            n_itens += 1
+            n_items += 1
 
-    if not bodies and not renovar:
+    if not bodies and not renew:
         raise settings.ApiError(400, "Nenhum item válido para adicionar.")
-    tirei, criados, renovados = text.tirar_ids(bodies), [], {}
-    chave_n = nfce.access_key(body.get("chave"))
-    linhas = [str(r.get("nome_original"))[:160] for r in itens_in[:120] if isinstance(r, dict) and r.get("nome_original")]
+    i_removed, created_list, renewed = text.remove_ids(bodies), [], {}
+    key_n = nfce.access_key(body.get("chave"))
+    rows = [str(r.get("nome_original"))[:160] for r in items_in[:120] if isinstance(r, dict) and r.get("nome_original")]
     # A nota já está nas Pendentes enquanto o gasto vai: o Lançar de outro celular espera por este
-    with services_receipts.GASTO_TRAVA if gasto else contextlib.nullcontext():
-        with settings.NFCE_SALVANDO:
+    with services_receipts.EXPENSE_LOCK if expense else contextlib.nullcontext():
+        with settings.NFCE_SAVING:
             # A mesma nota pode estar aberta em dois celulares: não entra duas vezes. ja: quando ela tinha entrado, na tela de quem salva
-            foi = (services_receipts._nfce_cache_ler(chave_n) or {}).get("lancado_inventario") or {}
-            if isinstance(body.get("ja"), int) and foi.get("em", 0) > body["ja"] and set(foi.get("linhas") or []) & set(linhas):
+            was_done = (services_receipts._nfce_cache_read(key_n) or {}).get("lancado_inventario") or {}
+            if isinstance(body.get("ja"), int) and was_done.get("em", 0) > body["ja"] and set(was_done.get("linhas") or []) & set(rows):
                 raise settings.ApiError(409, "Esta nota já entrou por outro aparelho. Abra a nota de novo para ver o que falta.")
             with store.STORE.lock:
                 for i in range(0, len(bodies), 60):
-                    criados.extend(store.STORE.create_items(bodies[i:i + 60], h.user()))
-                for iid, dur in renovar:
+                    created_list.extend(store.STORE.create_items(bodies[i:i + 60], h.user()))
+                for iid, dur in renew:
                     if store.STORE.item(iid):
-                        renovados[iid] = store.STORE.update_item(iid, {"_comprado": True, "_compra": data_n[:10], **({"dur": dur} if dur else {})}, h.user())
+                        renewed[iid] = store.STORE.update_item(iid, {"_comprado": True, "_compra": data_n[:10], **({"dur": dur} if dur else {})}, h.user())
                 rev = store.STORE.data["rev"]
                 rooms = list(store.STORE.data["rooms"])
-            services_receipts._nfce_cache_marcar_inventaria(chave_n, n_cons, n_itens, linhas, gasto)
-        extra = services_receipts._nfce_lancar_gasto(ger, emitente, data_n, str(body.get("modelo") or ""), chave_n) if gasto else {}
-    h.send_json(items.com_tirei({"ok": True, "consumiveis": n_cons, "itens": n_itens, "renovados": len(renovados), "items": criados, "mudados": list(renovados.values()),
-                           "rooms": rooms, "rev": rev, "pendentes": services_receipts._nfce_pendentes(), **extra}, tirei), 201)
+            services_receipts._nfce_cache_marcar_inventaria(key_n, n_cons, n_items, rows, expense)
+        extra = services_receipts._nfce_post_expense(ger, emitter, data_n, str(body.get("modelo") or ""), key_n) if expense else {}
+    h.send_json(items.with_removed({"ok": True, "consumiveis": n_cons, "itens": n_items, "renovados": len(renewed), "items": created_list, "mudados": list(renewed.values()),
+                           "rooms": rooms, "rev": rev, "pendentes": services_receipts._nfce_pending(), **extra}, i_removed), 201)

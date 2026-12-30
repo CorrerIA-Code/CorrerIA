@@ -6,7 +6,7 @@ import path from "node:path";
 import { Store, normalize } from "../rootfs/app/data/store.js";
 import { buildSchedule, currentAt, opensFor, ownerName } from "../rootfs/app/services/schedule.js";
 import { Sensor } from "../rootfs/app/integrations/sensor.js";
-import { guarda, guardado, tmpDir } from "./_helpers.mjs";
+import { stashes, kept, tmpDir } from "./_helpers.mjs";
 
 const log = { info() {}, warn() {}, error() {} };
 const tmp = () => tmpDir("memoria-test-");
@@ -30,11 +30,11 @@ test("1.57.0 (PADROES.md: De início, o básico): a new install starts with the 
   // A Tela cheia também
   assert.equal(store.data.app.full_off, true);
   store.flush();
-  const raw = guardado(dir);
+  const raw = kept(dir);
   delete raw.app.sensor; // a house from before, that never touched the switches
   delete raw.app.owners_off;
   delete raw.app.full_off;
-  guarda(dir, "dados", raw);
+  stashes(dir, "dados", raw);
   const again = new Store(dir, log);
   assert.equal(again.data.app.sensor, undefined, "stays as it was (on)");
   assert.equal(again.data.app.owners_off, undefined);
@@ -82,17 +82,17 @@ test("settings: periods are validated", () => {
 
 test("categories: create, rename, recolor; names unique without minding case and accents", () => {
   const { store } = fresh();
-  const casa = store.saveCategory({ name: "  Casa  ", color: "menta" });
-  assert.equal(casa.name, "Casa");
-  assert.equal(casa.color, "menta");
-  assert.match(casa.id, /^[a-z0-9]{6,32}$/);
+  const home = store.saveCategory({ name: "  Casa  ", color: "menta" });
+  assert.equal(home.name, "Casa");
+  assert.equal(home.color, "menta");
+  assert.match(home.id, /^[a-z0-9]{6,32}$/);
   const est = store.saveCategory({ name: "Estudos" });
   assert.equal(est.color, "grafite");
   assert.throws(() => store.saveCategory({ name: "casa" }), /Já existe a categoria casa/);
   assert.throws(() => store.saveCategory({ name: "Éstudos" }), /Já existe/);
   assert.throws(() => store.saveCategory({ name: "   " }), /Dê um nome/);
   assert.throws(() => store.saveCategory({ id: "naoexiste1", name: "X" }), /não existe/);
-  const renamed = store.saveCategory({ id: casa.id, name: "Casa e jardim", color: "nope" });
+  const renamed = store.saveCategory({ id: home.id, name: "Casa e jardim", color: "nope" });
   assert.equal(renamed.name, "Casa e jardim");
   assert.equal(renamed.color, "menta", "an unknown color keeps the old one");
   // the same name for itself is fine
@@ -226,18 +226,18 @@ test("CorrerIA: off unless turned on; it belongs to this Home Assistant, not to 
 
 test("Arquivar bloco: kept with when, nothing deleted; false brings it back; an old file is not archived", () => {
   const { store } = fresh();
-  const diario = store.data.blocks[0];
+  const journal = store.data.blocks[0];
   const pages = store.data.pages.length;
-  let b = store.saveBlock({ id: diario.id, archived: true });
+  let b = store.saveBlock({ id: journal.id, archived: true });
   assert.ok(Number.isFinite(b.archived) && b.archived > 0);
   const when = b.archived;
   // saving the sheet again (name, color…) keeps it archived, and since when
-  b = store.saveBlock({ id: diario.id, name: "Diário antigo", archived: true });
+  b = store.saveBlock({ id: journal.id, name: "Diário antigo", archived: true });
   assert.equal(b.archived, when);
-  b = store.saveBlock({ id: diario.id, color: "azul" });
+  b = store.saveBlock({ id: journal.id, color: "azul" });
   assert.equal(b.archived, when);
   assert.equal(store.data.pages.length, pages);
-  b = store.saveBlock({ id: diario.id, archived: false });
+  b = store.saveBlock({ id: journal.id, archived: false });
   assert.equal("archived" in b, false);
   assert.equal("archived" in normalize({ blocks: [{ id: "abc123", name: "A" }], pages: [] }).blocks[0], false);
   assert.equal(normalize({ blocks: [{ id: "abc123", name: "A", archived: 1790000000000 }], pages: [] }).blocks[0].archived, 1790000000000);
@@ -315,16 +315,16 @@ test("1.11.0: Usar categorias and Controle por pessoa: on unless turned off; nul
 
 test("sensor.memoria_agora: an archived block never is the block of the moment", () => {
   const { store } = fresh();
-  const [diario, rascunhos] = store.data.blocks;
-  store.saveBlock({ id: diario.id, periods: [], times: ["07:00"] });
-  store.saveBlock({ id: rascunhos.id, periods: [], times: ["06:00"] });
+  const [journal, drafts] = store.data.blocks;
+  store.saveBlock({ id: journal.id, periods: [], times: ["07:00"] });
+  store.saveBlock({ id: drafts.id, periods: [], times: ["06:00"] });
   const sensor = new Sensor({ store, log, restUrl: "", token: "", enabled: () => true });
   const at = new Date(2026, 10, 8, 7, 30);
   assert.equal(sensor.state(at).state, "Diário");
-  store.saveBlock({ id: diario.id, archived: true });
+  store.saveBlock({ id: journal.id, archived: true });
   assert.equal(sensor.state(at).state, "Rascunhos");
   // a block of a person still counts for the sensor (a panel is like a shared tablet)
-  store.saveBlock({ id: diario.id, archived: false, owner: "Ana" });
+  store.saveBlock({ id: journal.id, archived: false, owner: "Ana" });
   assert.equal(sensor.state(at).state, "Diário");
   store.flush();
 });
@@ -375,7 +375,7 @@ test("1.17.0: the palette of the family (12 colors); Framboesa and the old names
   assert.equal(store.data.app.accent, "rosa");
   store.flush();
   // saved once with the new colors
-  const saved = guardado(dir);
+  const saved = kept(dir);
   assert.equal(saved.blocks[0].color, "rosa");
   // the new colors and the old names when saving
   assert.equal(store.saveBlock({ id: "blk000000002", color: "indigo" }).color, "indigo");

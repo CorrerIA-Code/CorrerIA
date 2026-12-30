@@ -8,40 +8,40 @@ from shared import pdf, pdf_parts
 
 
 def report():
-    doc = pdf.Documento("Relatório de teste")
-    doc.retangulo(30, 30, 500, 60, fundo=(1, 1, 1))
-    doc.texto(40, 60, "Relatório", 22, True, tag="H1")
-    doc.texto(40, 80, "Dezembro de 2026")
-    doc.texto(40, 110, "Compras", 14, True, tag="H2")
+    doc = pdf.Document("Relatório de teste")
+    doc.rectangle(30, 30, 500, 60, background=(1, 1, 1))
+    doc.text(40, 60, "Relatório", 22, True, tag="H1")
+    doc.text(40, 80, "Dezembro de 2026")
+    doc.text(40, 110, "Compras", 14, True, tag="H2")
     with doc.tag("Table"):
         with doc.tag("TR", cell="TH"):
-            doc.texto(40, 130, "Item", 9, True)
-            doc.texto(300, 130, "Valor", 9, True)
-        doc.linha(40, 134, 400, 134)
+            doc.text(40, 130, "Item", 9, True)
+            doc.text(300, 130, "Valor", 9, True)
+        doc.row(40, 134, 400, 134)
         with doc.tag("TR"):
             with doc.tag("TD"):
-                doc.texto(40, 150, "Café")
-                doc.texto(80, 150, "(500 g)")
-            doc.texto(300, 150, "R$ 20")
-        doc.nova_pagina()
+                doc.text(40, 150, "Café")
+                doc.text(80, 150, "(500 g)")
+            doc.text(300, 150, "R$ 20")
+        doc.add_new_page()
         with doc.tag("TR"):
-            doc.texto(40, 60, "Leite")
-            doc.texto(300, 60, "R$ 6 → 7")
+            doc.text(40, 60, "Leite")
+            doc.text(300, 60, "R$ 6 → 7")
         doc.begin("TR")
-        doc.texto(40, 80, "")
-        doc.texto(300, 80, "R$ 26")
+        doc.text(40, 80, "")
+        doc.text(300, 80, "R$ 26")
         doc.end()
     doc.begin("L", "LI", "LBody")
-    doc.texto(40, 90, "Pão")
-    doc.texto(80, 90, "2 x")
+    doc.text(40, 90, "Pão")
+    doc.text(80, 90, "2 x")
     doc.end(3)
     with doc.tag("Figure", alt="Gastos: novembro, R$ 10; dezembro, R$ 26"):
-        doc.retangulo(40, 80, 10, 60, fundo=(0, 0, 0))
-        doc.texto(40, 150, "nov")
+        doc.rectangle(40, 80, 10, 60, background=(0, 0, 0))
+        doc.text(40, 150, "nov")
     with doc.artifact():
-        doc.texto(500, 800, "página 2 de 2")
+        doc.text(500, 800, "página 2 de 2")
         with doc.tag("P"):
-            doc.texto(400, 800, "marca")
+            doc.text(400, 800, "marca")
     return doc
 
 
@@ -67,7 +67,7 @@ class Marks(unittest.TestCase):
 
     def test_o_desenho_e_o_mesmo(self):
         doc = report()
-        for k, ops in enumerate(doc.paginas):
+        for k, ops in enumerate(doc.pages):
             stream = [x for x in doc.tags.content(k, ops).split(b"\n") if not re.fullmatch(rb"EMC|/\w+ (BMC|<</MCID \d+>> BDC)", x)]
             self.assertEqual(b"\n".join(stream), b"\n".join(ops))
 
@@ -77,17 +77,17 @@ class Marks(unittest.TestCase):
         self.assertIn(b"/ParentTree << /Nums [0 ", data)
 
     def test_um_documento_vazio(self):
-        got = read(pdf.Documento("Nada").bytes())
+        got = read(pdf.Document("Nada").bytes())
         self.assertEqual((flat(got.tree), got.loose), ([("P", "")], []))
 
 
 class SharedParts(unittest.TestCase):
     def test_o_cartao_do_alto_tem_o_titulo_e_o_pe_e_enfeite(self):
-        doc = pdf.Documento("Relatório")
-        pdf_parts.alto(doc, 40, 500, (0, 0, 0), (0, 0, 0), "Gerenc", "finanças", "Relatório", ["12 itens"], lambda d, x, y, t, c: d.icone(x, y, t, '<path d="M2 2L20 20"/>', c))
-        doc.nova_pagina()
-        doc.texto(40, 60, "Fim")
-        pdf_parts.pe(doc, 40, 540, (0, 0, 0), (0, 0, 0))
+        doc = pdf.Document("Relatório")
+        pdf_parts.top_edge(doc, 40, 500, (0, 0, 0), (0, 0, 0), "Gerenc", "finanças", "Relatório", ["12 itens"], lambda d, x, y, t, c: d.icon_name(x, y, t, '<path d="M2 2L20 20"/>', c))
+        doc.add_new_page()
+        doc.text(40, 60, "Fim")
+        pdf_parts.foot(doc, 40, 540, (0, 0, 0), (0, 0, 0))
         self.assertEqual(flat(read(doc.bytes()).tree), [("P", "Gerenc IA · finanças"), ("H1", "Relatório"), ("P", "12 itens"), ("P", "Fim")])
 
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A lista dos links de fora que uma pessoa abre: os das telas e os do manual, tirada do código e dos textos de agora. O deliver.py a leva para o robô, que abre cada um uma vez por mês.
 
-  python3 tools/tables/page_links.py    mostra a lista
+  python3 tools/tables/collect_links.py    mostra a lista
 
 Nenhum link se escreve aqui: o que entra ou sai de uma tela ou do manual entra ou sai da lista na próxima entrega. Os que saem de uma tabela (service-addresses) o robô lê na própria tabela."""
 import json

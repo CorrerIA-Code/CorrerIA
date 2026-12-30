@@ -22,12 +22,12 @@ def gerencia():
     data = json.load(sys.stdin.buffer)
     sys.path.insert(0, str(APPS / "gerencia" / "app"))
     from reports import wealth
-    return wealth.gerar_relatorio(data, "escuro", wealth.bens_relatorio(data), False, "", True)
+    return wealth.generate_report(data, "escuro", wealth.assets_report(data), False, "", True)
 
 
 def economia():
     sys.path.insert(0, str(APPS / "economia" / "app"))
-    from services import charts_economia as graficos
+    from services import charts_economia as charts
     sun, moon, star = "Mercado Sol", "Mercado Lua", "Mercado Estrela"
     paid = {"cafe": [[day(70), 18.9, sun], [day(40), 21.5, moon], [day(8), 18.5, star]], "arroz": [[day(35), 27.0, sun], [day(6), 26.5, sun]],
             "leite": [[day(50), 5.2, sun], [day(20), 4.9, star], [day(3), 4.7, star]]}
@@ -42,8 +42,8 @@ def economia():
     months = [(first - timedelta(days=30 * k)).isoformat()[:7] for k in (3, 2, 1, 0)]
     fuel = {"cidade": "Exemplópolis", "meses": {m: {"gasolina": [g, 12], "etanol": [e, 9]} for m, g, e in zip(months, (6.05, 6.12, 6.24, 6.19), (4.10, 4.15, 4.32, 4.28))}}
     items = [{"produto": "Café Serra Azul", "loja": star, "preco": 18.5}, {"produto": "Leite Campo Bom", "loja": star, "preco": 4.7}]
-    data = graficos.dados(paid, prices, spent, restock, bought, day(0), comb=fuel, lista=items, hora_de_repor=1, para_repor=1)
-    return json.dumps(graficos.para_tela(data, "318"), ensure_ascii=False).encode()
+    data = charts.data(paid, prices, spent, restock, bought, day(0), comb=fuel, item_list=items, restock_time=1, to_restock=1)
+    return json.dumps(charts.to_screen(data, "318"), ensure_ascii=False).encode()
 
 
 if __name__ == "__main__":

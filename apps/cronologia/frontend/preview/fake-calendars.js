@@ -1,6 +1,6 @@
 // Sample calendars with simple recurrence, shared by dev/fake-ha.mjs (the fake
 // Home Assistant) and the preview page. Plain JavaScript, no Node APIs.
-import { diasDaSerie, lerRegra, regraDoMes } from "../../rootfs/app/helpers/recurrence.js";
+import { seriesDays, readRule, monthRule } from "../../rootfs/app/helpers/recurrence.js";
 
 const DAY = 86400000;
 const pad = (n) => String(n).padStart(2, "0");
@@ -36,21 +36,21 @@ function parseWhen(v) {
   return { allDay: false, ms };
 }
 
-const regraVale = (rrule) => rrule && !lerRegra(rrule) && fail("invalid_format", "Unsupported rrule");
+const ruleIsValid = (rrule) => rrule && !readRule(rrule) && fail("invalid_format", "Unsupported rrule");
 
 /**
  * As vezes de um evento na janela, pela regra da RFC, como o Home Assistant (o dia 31 não vira o dia 3 do mês que vem).
  * mudadas: os rid das vezes que a pessoa mudou sozinhas, que são outra entrada com o mesmo uid.
  */
-function expand(ev, from, to, mudadas = new Set()) {
+function expand(ev, from, to, changedList = new Set()) {
   const dur = ev.end - ev.start;
   if (!ev.rrule) return ev.start < to && ev.end > from ? [{ start: ev.start, end: ev.end, rid: ev.rid || null }] : [];
   const t = new Date(ev.start);
   const out = [];
-  for (const dia of diasDaSerie(ev.allDay ? ymd(t) : isoLocal(ev.start), ev.rrule, { ate: ymd(new Date(to)) })) {
-    const s = fromYmd(dia).setHours(t.getHours(), t.getMinutes(), t.getSeconds());
+  for (const day of seriesDays(ev.allDay ? ymd(t) : isoLocal(ev.start), ev.rrule, { ate: ymd(new Date(to)) })) {
+    const s = fromYmd(day).setHours(t.getHours(), t.getMinutes(), t.getSeconds());
     const rid = recId(ev.allDay, s);
-    if (s < to && s + dur > from && !ev.exdates.has(rid) && !mudadas.has(rid)) out.push({ start: s, end: s + dur, rid });
+    if (s < to && s + dur > from && !ev.exdates.has(rid) && !changedList.has(rid)) out.push({ start: s, end: s + dur, rid });
   }
   return out;
 }
@@ -134,7 +134,7 @@ export function createCalendars() {
         mk("Tirar o lixo", at(-14, 19), at(-14, 19, 15), { rrule: `FREQ=WEEKLY;BYDAY=${[0, 2, 4].map((k) => WD_CODE[(today().getDay() + k) % 7]).join(",")}`, description: "#rotina\nQuem faz: Aurora\nPontos: 10\nO caminhão passa às 20h" }),
         allDay("Limpar o aquário", -9, 1, { rrule: "FREQ=DAILY;INTERVAL=3", description: "#rotina\nQuem faz: Davi\nPontos: 15" }),
         allDay("Lavar a louça", -20, 1, { rrule: "FREQ=DAILY", description: "#rotina\nPontos: 10" }),
-        allDay("Conta de luz", 3, 1, { rrule: `FREQ=MONTHLY${regraDoMes(new Date(dayAt(3)).getDate())}`, description: "#conta\nValor: R$ 231,40\nLuz Exemplo · débito automático desligado" }),
+        allDay("Conta de luz", 3, 1, { rrule: `FREQ=MONTHLY${monthRule(new Date(dayAt(3)).getDate())}`, description: "#conta\nValor: R$ 231,40\nLuz Exemplo · débito automático desligado" }),
         allDay("Internet", -2, 1, { description: "#conta\nValor: R$ 119,90" }),
         allDay("Trocar o filtro de água", 5, 1, { description: maint("Davi", "6 meses", 7, [monthsAgo(6, 5)], 30) }),
         allDay("Limpar o ar-condicionado", -4, 1, { description: maint("Davi", "3 meses", 10, [monthsAgo(3, -4)], 40) }),
@@ -173,14 +173,14 @@ export function createCalendars() {
   const fmt = (ev, ms) => (ev.allDay ? ymd(new Date(ms)) : isoLocal(ms));
 
   /** Os rid das vezes de uma série que foram mudadas sozinhas. */
-  const mudadasDe = (cal, ev) => new Set(cal.events.filter((e) => e.uid === ev.uid && e.rid).map((e) => e.rid));
+  const changedOf = (cal, ev) => new Set(cal.events.filter((e) => e.uid === ev.uid && e.rid).map((e) => e.rid));
 
   function occurrences(id, from, to) {
     const cal = calendars[id];
     if (!cal) fail("not_found", `Calendar entity not found: ${id}`);
     const list = [];
     for (const ev of cal.events) {
-      for (const o of expand(ev, from, to, ev.rrule ? mudadasDe(cal, ev) : undefined)) {
+      for (const o of expand(ev, from, to, ev.rrule ? changedOf(cal, ev) : undefined)) {
         const item = { start: fmt(ev, o.start), end: fmt(ev, o.end), summary: ev.summary, uid: ev.uid, all_day: ev.allDay, _ms: o.start };
         if (ev.description) item.description = ev.description;
         if (ev.location) item.location = ev.location;
@@ -223,7 +223,7 @@ export function createCalendars() {
     const e = parseWhen(event.end);
     if (s.allDay !== e.allDay) fail("invalid_format", "Expected all values to be the same type");
     if (e.ms <= s.ms) fail("invalid_format", "Expected minimum event duration");
-    regraVale(event.rrule);
+    ruleIsValid(event.rrule);
     return { ...base, summary: event.summary, start: s.ms, end: e.ms, allDay: s.allDay, rrule: event.rrule || null, description: event.description || "", location: event.location || "" };
   }
 
@@ -250,18 +250,18 @@ export function createCalendars() {
       const ev = cal.events[i];
       const { recurrence_id: rid, recurrence_range: range } = msg;
       // a série toda (ou a partir da primeira vez, que é o mesmo): o uid fica, e os dias tirados vão para a hora nova
-      const toda = (event) => {
-        const novo = toStored(event, { uid: ev.uid, exdates: ev.exdates });
-        const hora = recId(novo.allDay, novo.start).slice(8);
-        novo.exdates = new Set([...ev.exdates].map((r) => r.slice(0, 8) + hora));
-        cal.events[i] = novo;
-        cal.events = cal.events.filter((e) => e.uid !== ev.uid || !e.rid || (novo.rrule && e.rid.slice(8) === hora));
+      const whole = (event) => {
+        const newItem = toStored(event, { uid: ev.uid, exdates: ev.exdates });
+        const time = recId(newItem.allDay, newItem.start).slice(8);
+        newItem.exdates = new Set([...ev.exdates].map((r) => r.slice(0, 8) + time));
+        cal.events[i] = newItem;
+        cal.events = cal.events.filter((e) => e.uid !== ev.uid || !e.rid || (newItem.rrule && e.rid.slice(8) === time));
       };
-      if (!rid || !ev.rrule) return toda(msg.event);
+      if (!rid || !ev.rrule) return whole(msg.event);
       if (range === "THISANDFUTURE") {
         const occ = findOcc(ev, rid);
         const event = { rrule: ev.rrule.replace(/;?UNTIL=[^;]*/g, ""), ...msg.event };
-        if (occ.start <= ev.start) return toda(event);
+        if (occ.start <= ev.start) return whole(event);
         ev.rrule = untilBefore(ev.rrule, occ.start);
         cal.events = cal.events.filter((e) => e.uid !== ev.uid || !e.rid || e.rid < rid);
         cal.events.push(toStored(event, { uid: `fake-${seq++}`, exdates: new Set() }));
@@ -270,9 +270,9 @@ export function createCalendars() {
       // só esta vez: outra entrada, com o mesmo uid e o rid do lugar dela na série
       const so = cal.events.findIndex((e) => e.uid === ev.uid && e.rid === rid);
       if (so < 0) findOcc(ev, rid);
-      const vez = toStored({ ...msg.event, rrule: undefined }, { uid: ev.uid, exdates: new Set(), rid });
-      if (so < 0) cal.events.push(vez);
-      else cal.events[so] = vez;
+      const occasion = toStored({ ...msg.event, rrule: undefined }, { uid: ev.uid, exdates: new Set(), rid });
+      if (so < 0) cal.events.push(occasion);
+      else cal.events[so] = occasion;
       return undefined;
     },
     remove(id, msg) {
@@ -280,17 +280,17 @@ export function createCalendars() {
       const ev = cal.events.find((e) => e.uid === msg.uid && !e.rid);
       if (!ev) fail("not_found", "Event not found");
       const { recurrence_id: rid } = msg;
-      const sai = (dela) => (cal.events = cal.events.filter((e) => e.uid !== ev.uid || !dela(e)));
-      if (!rid || !ev.rrule) return void sai(() => true);
-      const mudada = cal.events.find((e) => e.uid === ev.uid && e.rid === rid);
-      const occ = mudada || findOcc(ev, rid);
+      const leaves = (its) => (cal.events = cal.events.filter((e) => e.uid !== ev.uid || !its(e)));
+      if (!rid || !ev.rrule) return void leaves(() => true);
+      const changed = cal.events.find((e) => e.uid === ev.uid && e.rid === rid);
+      const occ = changed || findOcc(ev, rid);
       if (msg.recurrence_range === "THISANDFUTURE") {
-        if (occ.start <= ev.start) return void sai(() => true);
+        if (occ.start <= ev.start) return void leaves(() => true);
         ev.rrule = untilBefore(ev.rrule, occ.start);
-        return void sai((e) => e.rid && e.rid >= rid);
+        return void leaves((e) => e.rid && e.rid >= rid);
       }
       ev.exdates.add(rid);
-      return void sai((e) => e.rid === rid);
+      return void leaves((e) => e.rid === rid);
     },
     /** What the fake AI "reads". */
     aiEvents({ photos, text }) {
@@ -303,17 +303,17 @@ export function createCalendars() {
       ];
     },
     /** 1.168.0: one item of a kind, as the server cleans it (cleanItem): invented, like the rest of the preview. */
-    aiItem({ tipo, text }) {
+    aiItem({ tipo: kind, text }) {
       const day = (n) => ymd(new Date(dayAt(n)));
       const first = ((text || "").split("\n")[0] || "").trim().slice(0, 60);
-      const itens = {
+      const items = {
         tarefa: { title: first || "Levar o carro na revisão", date: day(3), time: "", notes: "" },
         remedio: { title: first || "Amoxicilina 500 mg", dose: "1 comprimido", times: ["06:00", "14:00", "22:00"], date: "", days: 7, notes: "Depois de comer" },
         conta: { title: first || "Conta de luz", value: 187.4, date: day(10), repeat: "monthly", notes: "" },
         rotina: { title: first || "Regar as plantas", time: "", period: "manha", repeat: "weekly", weekdays: [1, 4], date: "", notes: "" },
         manutencao: { title: first || "Trocar o filtro de água", every_n: 6, every_unit: "meses", last: day(-30), notes: "Refil modelo X" },
       };
-      return itens[tipo] || null;
+      return items[kind] || null;
     },
   };
 }

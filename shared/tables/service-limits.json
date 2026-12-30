@@ -1,13 +1,15 @@
 {
  "name": "service-limits",
- "updated": "2026-12-29",
+ "updated": "2026-12-30",
  "source": "https://developers.google.com/notebook/docs/rate-limits",
- "about": "O tamanho que cada serviço aceita. notebook: o Gemini Notebook, da página de limites da API dele. telegram: a API de bots, em core.telegram.org/bots/api. whatsapp: a API da Meta, em developers.facebook.com, que não deixa robô ler. alexa: a Amazon não publica; são os que funcionam. open_facts: as leituras de produto por minuto de cada casa nas bases abertas, em openfoodfacts.github.io/openfoodfacts-server/api; o InventarIA fica com dois terços e o EconomIA com um. Quando um serviço recusa por tamanho antes de a tabela mudar, o CorrerIA corta em pedaços menores ou diz o que houve.",
+ "about": "O tamanho que cada serviço aceita. notebook: o Gemini Notebook, da página de limites da API dele. telegram: a API de bots, em core.telegram.org/bots/api. whatsapp: a API da Meta, em developers.facebook.com, que não deixa robô ler. alexa: a Amazon não publica; são os que funcionam. open_facts: as leituras de produto por minuto de cada casa nas bases abertas, em openfoodfacts.github.io/openfoodfacts-server/api; o InventarIA fica com dois terços e o EconomIA com um. tavily e chatgpt: quantos sites cabem numa pesquisa, nos Assuntos acompanhados; o do Tavily, em docs.tavily.com, e o da OpenAI, no guia da pesquisa dela. Quando um serviço recusa por tamanho antes de a tabela mudar, o CorrerIA corta em pedaços menores ou diz o que houve.",
  "data": {
   "notebook": {"texto_bytes": 1000000, "arquivo_mb": 200, "por_minuto": 20},
   "whatsapp": {"letras": 4096, "letras_com_botoes": 1024},
   "telegram": {"letras": 4096, "arquivo_mb": 20},
   "alexa": {"letras": 1500, "letras_por_fala": 250, "letras_do_item": 256},
-  "open_facts": {"por_minuto": 15}
+  "open_facts": {"por_minuto": 15},
+  "tavily": {"sites": 300},
+  "chatgpt": {"sites": 100}
  }
 }

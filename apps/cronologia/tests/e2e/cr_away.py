@@ -2,7 +2,7 @@
 # maintenance (the medicines stay); the Calendário marks the days away without their routines; Encerrar.
 import contextlib
 import os as _os
-from database_lib import guardado
+from database_lib import kept
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -21,14 +21,14 @@ def check(c, label):
 data = f"{SP}/cra-data"; shutil.rmtree(data, ignore_errors=True)
 os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share"); os.makedirs(f"{SP}/shots", exist_ok=True)
 env = dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media")
-with open(f"{data}/fake.log", "w") as saida:
-    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{data}/fake.log", "w") as exit_:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(0.6)
 aenv = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-with open(f"{data}/app.log", "w") as saida:
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{data}/app.log", "w") as exit_:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.2)
-def stored(): return guardado(data)
+def stored(): return kept(data)
 D = lambda n: (datetime.date.today() + datetime.timedelta(days=n)).isoformat()
 JS = """const [summary, start, end, description] = process.argv.slice(1); const ws = new WebSocket('ws://127.0.0.1:8123/api/websocket'); ws.onmessage = (e) => { const m = JSON.parse(e.data);
  if (m.type === 'auth_required') ws.send(JSON.stringify({type:'auth', access_token:'dev'}));
@@ -139,13 +139,13 @@ async def main():
         folds = [t.strip() for t in await a.locator(".cat-sec .off-fold").all_inner_texts()]
         cat = await a.locator(".page").first.inner_text()
         check(folds and all(f.startswith("Pausadas (") and f.endswith(")") for f in folds) and not any(w in cat for w in ("atrasada há", "atrasada ontem", "pausada nas férias")), f"Rotinas: paused on vacation, last and folded, nothing late ({folds})")
-        rot = a.locator("#cat-rotina")
-        if await rot.locator(".off-fold").count():
-            n_closed = await rot.locator(".cat-row").count()
-            await rot.locator(".off-fold").click(); await pg.wait_for_timeout(300)
-            n_open = await rot.locator(".cat-row").count()
+        label_text = a.locator("#cat-rotina")
+        if await label_text.locator(".off-fold").count():
+            n_closed = await label_text.locator(".cat-row").count()
+            await label_text.locator(".off-fold").click(); await pg.wait_for_timeout(300)
+            n_open = await label_text.locator(".cat-row").count()
             n_off = int(folds[0].split("(")[1].rstrip(")"))
-            check(await rot.locator(".off-fold").get_attribute("aria-expanded") == "true" and n_open == n_closed + n_off, f"a tap opens Pausadas: the {n_off} paused routines ({n_closed} → {n_open})")
+            check(await label_text.locator(".off-fold").get_attribute("aria-expanded") == "true" and n_open == n_closed + n_off, f"a tap opens Pausadas: the {n_off} paused routines ({n_closed} → {n_open})")
         await pg.screenshot(path=f"{SP}/shots/cra-rotinas.png")
         # Encerrar: back to normal
         await a.locator(".tab", has_text="Agora").click(); await pg.wait_for_timeout(600)

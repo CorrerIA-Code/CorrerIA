@@ -15,8 +15,8 @@ async def body(r, p):
     _st, _, cons = r.app.request("POST", "api/rooms", {"kind": "consumiveis"})
     r.app.request("POST", "api/items", {"room": cons["room"]["id"], "name": "Detergente Exemplo", "dur": 30})
     b = await r.browser(p)
-    _ctx, pg = await r.page(b, "cel", "dark", sem_csp=True)
-    await r.por_dentro(pg, "#/", "#view")
+    _ctx, pg = await r.page(b, "cel", "dark", without_csp=True)
+    await r.on_the_inside(pg, "#/", "#view")
     r.check(await pg.evaluate(INV_FAKE), "a API trocada por dentro")
 
     async def js(expr, arg=None):
@@ -40,7 +40,7 @@ async def body(r, p):
       return true""")
 
     # -- a ficha montada de cada jeito
-    r.eq(await js("""const res = [], H = (x) => { const d = document.createElement('div'); T.desenhar(T.itemSheetHtml(x), d); return d.textContent.replace(/\\s+/g, ' '); };
+    r.eq(await js("""const res = [], H = (x) => { const d = document.createElement('div'); T.draw(T.itemSheetHtml(x), d); return d.textContent.replace(/\\s+/g, ' '); };
         const base = { id: 'fx', name: 'Ficha Exemplo', qty: '1', value: 0 };
         let t = H({ ...base, room: 'nao-ha' }); res.push(t.includes('Cadastro manual'), t.includes('Cadastrado'));
         t = H({ ...base, room: T.D.cons.id, cat: 'c-nao', dur: 1, durAt: '2020-01-01' }); res.push(t.includes('Dura até'), t.includes('Outros'));

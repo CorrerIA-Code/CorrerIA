@@ -8,12 +8,12 @@ import path from "node:path";
 import { Correria, keyIn, ipOf, addressOf } from "../rootfs/app/shared/correria.js";
 import { tmpDir, fakeLog } from "./_helpers.mjs";
 
-const SOBRE = { app: "resolvia", nome: "ResolvIA", assunto: "listas de tarefas" };
+const ABOUT = { app: "resolvia", nome: "ResolvIA", assunto: "listas de tarefas" };
 
 describe("CorrerIA: os casos de borda", () => {
   it("sem as opções: desligado, sem arquivo, e o endereço é o desta máquina", () => {
     const dir = tmpDir();
-    const c = new Correria({ about: SOBRE, dir: path.join(dir, "share", "resolvia"), dataDir: path.join(dir, "data"), port: 8099, version: "1.0.0", log: fakeLog() });
+    const c = new Correria({ about: ABOUT, dir: path.join(dir, "share", "resolvia"), dataDir: path.join(dir, "data"), port: 8099, version: "1.0.0", log: fakeLog() });
     assert.deepEqual(c.state(), { on: false, ultimo: null });
     assert.equal(c.publish(), false);
     assert.equal(fs.existsSync(c.file), false);
@@ -21,9 +21,9 @@ describe("CorrerIA: os casos de borda", () => {
     const ip = ipOf();
     assert.deepEqual(c.address(), { url: `http://${os.hostname()}:8099`, ip_url: ip ? `http://${ip}:8099` : null });
     assert.deepEqual(addressOf(8099), c.address(), "o mesmo jeito para o integracao.json");
-    const uso = c.used("  Claude  ", "resolvia_resumo");
-    assert.deepEqual([uso.cliente, uso.nome], ["Claude", "resolvia_resumo"]);
-    assert.deepEqual(c.state().ultimo, uso, "o último uso aparece no cartão");
+    const usage = c.used("  Claude  ", "resolvia_resumo");
+    assert.deepEqual([usage.cliente, usage.nome], ["Claude", "resolvia_resumo"]);
+    assert.deepEqual(c.state().ultimo, usage, "o último uso aparece no cartão");
   });
 
   it("a chave num disco que não guarda as permissões: a mesma chave, sem erro", () => {

@@ -20,7 +20,9 @@ with open(os.path.join(ROOT, "shared", "tables", "api-versions.json"), encoding=
 class RobotApiVersionsTest(unittest.TestCase):
     def setUp(self):
         self.pages = {robot.MICROSOFT: "<p>The <b>current version</b> of Microsoft Graph is v1.0. These APIs…</p>", robot.SPOTIFY: "servers:\n  - url: https://api.spotify.com/v1\npaths:\n",
-                      robot.NOTEBOOK.format("v1"): '{"title": "API"}', robot.NOTEBOOK.format("v2"): fetch.FetchError("o site respondeu 404")}
+                      robot.NOTEBOOK.format("v1"): '{"title": "API"}', robot.NOTEBOOK.format("v2"): fetch.FetchError("o site respondeu 404"),
+                      robot.GEMINI.format("v1beta"): '{"title": "API"}', robot.GEMINI.format("v2"): fetch.FetchError("o site respondeu 404"), robot.GEMINI.format("v2beta"): fetch.FetchError("o site respondeu 404"),
+                      robot.ROUTES.format("v2"): "<h1>computeRoutes</h1>", robot.ROUTES.format("v3"): fetch.FetchError("o site respondeu 404")}
         for service, (api, _, notes) in robot.GOOGLE.items():
             self.catalog(api, DATA[service])
             self.pages[notes] = "<p>Nothing about versions.</p>"
@@ -55,6 +57,14 @@ class RobotApiVersionsTest(unittest.TestCase):
                           ("api-versions new microsoft_graph v2.0", "Microsoft Graph: saiu a versão v2.0 da API"), ("api-versions new spotify v2", "Spotify: saiu a versão v2 da API")])
         self.assertEqual(failed, [])
         self.assertIn("`safe_browsing` em `tables/api-versions.json`", issues[0]["body"])
+
+    def test_the_ones_told_version_by_version(self):
+        """O Gemini usa a de teste: a de teste seguinte conta como nova. As Rotas, pelo manual de cada versão."""
+        self.pages[robot.GEMINI.format("v2beta")] = '{"title": "API"}'
+        self.pages[robot.ROUTES.format("v3")], self.pages[robot.ROUTES.format("v2")] = "<h1>computeRoutes</h1>", fetch.FetchError("o site respondeu 404")
+        self.assertEqual([x["title"] for x in self.run_it()[0]], ["Gemini: saiu a versão v2beta da API", "Google Routes: saiu a versão v3 da API", "Google Routes: a versão v2 da API vai sair do ar"])
+        self.assertLess(robot.rank("v1beta"), robot.rank("v1"))
+        self.assertLess(robot.rank("v1"), robot.rank("v2beta"))
 
     def test_the_end_of_ours(self):
         notes = {service: x[2] for service, x in robot.GOOGLE.items()}

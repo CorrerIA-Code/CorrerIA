@@ -1,6 +1,6 @@
 // Configurações › Integrações: Usar IA, Falar, Uso da IA, Memória da IA e os sensores. Mixed into <resolvia-panel>.
 import { html, nothing } from "../../vendor/lit-all.min.js";
-import { temHA } from "../shared/basics.js";
+import { hasHA } from "../shared/basics.js";
 import { icon } from "../core/keys.js";
 import { AiPanels } from "../shared/ai-panels.js";
 
@@ -22,7 +22,7 @@ export const SettingsAi = (Base) => class extends AiPanels(Base) {
 
   /** Mais › Configurações › Integrações › Sensores no Home Assistant: off unless turned on; off removes it. */
   _renderSensorsPanel() {
-    if (!this.hass.resolvia || !temHA()) return nothing;
+    if (!this.hass.resolvia || !hasHA()) return nothing;
     const on = this._app("sensors_on", false) === true;
     return html`<div class="panel" id="sensores">
       ${this._secHead("activity", "Sensores no Home Assistant")}
@@ -47,17 +47,17 @@ export const SettingsAi = (Base) => class extends AiPanels(Base) {
   // ---------- sheets
 
   /** A janela de cadastro sozinha sem onde criar: o porquê e o Fechar (o fechou para o CorrerIA). */
-  _renderJanelaVazia() {
-    if (this._janela.fase !== "vazia") return nothing;
+  _renderEmptyDialog() {
+    if (this._dialog.fase !== "vazia") return nothing;
     // A Nova lista sem quem administra o Home Assistant
-    const lista = this._janela.tipo === "lista";
-    const editar = !!this._janela.editar; // A tarefa que não está mais aberta
-    const titulo = editar ? "Editar item" : lista ? "Nova lista" : "Novo item";
-    const porque = editar ? "Esse item não está mais aberto nessa lista." : lista ? "Só quem administra cria listas." : "Nenhuma lista aceita itens novos.";
+    const itemList = this._dialog.tipo === "lista";
+    const edit = !!this._dialog.editar; // A tarefa que não está mais aberta
+    const title = edit ? "Editar item" : itemList ? "Nova lista" : "Novo item";
+    const why = edit ? "Esse item não está mais aberto nessa lista." : itemList ? "Só quem administra cria listas." : "Nenhuma lista aceita itens novos.";
     return html`<div class="janela-vazia">
-      <div class="sheet-head"><h3 class="display">${icon(editar ? "pencil" : lista ? "list-plus" : "plus", "sh-ic")}${titulo}</h3></div>
-      <p class="sheet-note with-icon">${icon("circle-alert")}<span>${porque}</span></p>
-      <div class="sheet-actions"><button class="btn outline" @click=${() => this._janelaOrdem()}>${icon("x")}Fechar</button></div>
+      <div class="sheet-head"><h3 class="display">${icon(edit ? "pencil" : itemList ? "list-plus" : "plus", "sh-ic")}${title}</h3></div>
+      <p class="sheet-note with-icon">${icon("circle-alert")}<span>${why}</span></p>
+      <div class="sheet-actions"><button class="btn outline" @click=${() => this._dialogOrder()}>${icon("x")}Fechar</button></div>
     </div>`;
   }
 };

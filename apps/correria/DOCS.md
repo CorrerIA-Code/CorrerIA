@@ -221,7 +221,7 @@ No cartão **IA**:
 - **Para pesquisar na internet**: começa **Igual à de conversar**. Com o **Tavily** ligado, ela só entra quando os créditos dele acabam. Pelo Home Assistant, a IA precisa da busca na web ligada. As fontes aparecem em links. No WhatsApp, a IA não pesquisa: é a regra do WhatsApp. No Telegram também não.
 - **Entender de qual módulo é cada pergunta** (com a chave do Gemini e uma IA do Home Assistant para conversar): o Gemini acha as ações mais perto do assunto. Cada pergunta também vai para o Google. De início, vem ligada só se a IA que conversa já é do Google. Sem resposta em 3 segundos, a pergunta vai sem essa ajuda.
 
-**Verificar de novo** relê as IAs. Cada pesquisa na internet também custa: o **Uso da IA** soma o valor e mostra quantas buscas foram. O Gemini dá 5.000 grátis por mês, só com o faturamento.
+**Verificar de novo** relê as IAs. Cada pesquisa na internet também custa: o **Uso da IA** soma o valor e mostra quantas buscas foram. Com o faturamento, o Gemini dá algumas grátis por mês: quantas, a [página de preços do Google](https://ai.google.dev/gemini-api/docs/pricing) diz.
 
 ### Chaves para os módulos
 
@@ -381,7 +381,7 @@ Quem usa, só quando a leitura de sempre não acha o que procurava:
 
 O Crawl4AI fica num destes lugares:
 
-- **No site deles**: crie uma conta grátis em [crawl4ai.com](https://crawl4ai.com/signin), confirme o e-mail, copie a chave, que começa com `sk_live_`, cole e toque em **Salvar e testar**. São 1.000 créditos por mês, sem cartão. Cada página gasta 0,8, e o teste, até 0,1. O endereço de cada página vai para eles.
+- **No site deles**: crie uma conta grátis em [crawl4ai.com](https://crawl4ai.com/signin), confirme o e-mail, copie a chave, que começa com `sk_live_`, cole e toque em **Salvar e testar**. O plano grátis dá créditos todo mês, sem cartão, e o cartão mostra quantos restam. O teste também gasta. O endereço de cada página vai para eles.
 - **Na sua casa**: [instale o Crawl4AI](https://docs.crawl4ai.com/core/self-hosting/) num computador que fica ligado, com 4 GB de memória livres. Escreva o endereço e a senha (o `CRAWL4AI_API_TOKEN` dele) e toque em **Salvar e testar**. Nada vai para o site deles.
 
 O que o leitor faz e não faz:
@@ -1039,34 +1039,36 @@ Uma ronda é um roteiro pronto que passa pelos módulos, **uma pergunta de cada 
 
 Cada uma lê o que há nos módulos e só pergunta o que dá para fazer: com nada para fazer, a pergunta não aparece.
 
+A etapa de uma função opcional, como os **Reembolsos** ou o **Cardápio da semana**, só entra com ela ligada no módulo. Uma ronda que você mudou não ganha as etapas novas sozinha: ponha em **Adicionar etapa**.
+
 **Por cômodo**
 
 - **Ronda da casa**: as tarefas feitas e o que há de novo para arrumar (ResolvIA); a rotina que falta, muda ou sai e a manutenção (CronologIA); os itens novos, descartados, transferidos e sem foto e os consumíveis (InventarIA); o que falta do mercado, da farmácia e do pet shop (EconomIA); o que está ligado ou aberto. No fim, escolha o próximo cômodo: os em dia ficam verdes, com os dias desde a última ronda.
 
 **Do dia e da semana**
 
-- **Ronda do dia**, de manhã: o tempo, a temperatura dos cômodos, a agenda e os remédios de hoje, as tarefas, por onde começar, o que não vai acontecer hoje, o que sai no OdisseIA e o que não responde na casa.
+- **Ronda do dia**, de manhã: os avisos de perigo do CronologIA, o tempo e a qualidade do ar, a temperatura dos cômodos, a agenda e os remédios de hoje, as tarefas, por onde começar, o que não vai acontecer hoje, o que sai no OdisseIA e o que não responde na casa.
 - **Ronda da noite**, antes de dormir: o que ficou ligado ou aberto, as luzes, as portas e as fechaduras, os remédios que faltam, as horas trabalhadas (com o Salário por hora do GerencIA), o que ficou sem marcar e os compromissos de amanhã.
-- **Ronda da semana**: as tarefas de hoje, dos próximos 7 dias e paradas, quem faz o quê, os serviços externos, a agenda, os aniversários, as manutenções, os remédios, o placar e o prêmio, os consumíveis que acabam na semana e as contas atrasadas.
+- **Ronda da semana**: as tarefas de hoje, dos próximos 7 dias e paradas, quem faz o quê, com a opção de dividir as tarefas, os serviços externos, a agenda, os aniversários, as manutenções, os remédios, o placar e o prêmio, os consumíveis que acabam na semana, os dias sem comida no cardápio e as contas atrasadas.
 
 **Do mês**
 
-- **Ronda do mês**: os gastos, as contas, os recebimentos, os fixos, o saldo, as faturas do e-mail, os compromissos, as rotinas, as tarefas atrasadas e as paradas há mais de três meses, para apagar de uma vez, os itens que saíram, a reposição, os blocos parados e a Memória da IA.
-- **Revisão do mês**, para o começo do mês: a saúde da casa, o que piorou, o caixa dos próximos 14 dias, a renda comprometida, o cartão, o que mais subiu, as tarefas e as rotinas esquecidas, os remédios com atraso, o diário parado e o que acaba em 14 dias. Para o lembrete, ponha 30 dias.
-- **Ronda das finanças**: as faturas do e-mail para conferir, as contas atrasadas, os lançamentos e os recebimentos, as horas que faltam lançar, o saldo, a projeção, os benefícios, as milhas, as dicas de economia e as **assinaturas em uso**: cada uma com quantos títulos da lista do OdisseIA há nela.
+- **Ronda do mês**: os gastos, as contas, os recebimentos, os fixos, o saldo, o que espera a conferência no GerencIA, os compromissos, as rotinas, as vacinas, os quilômetros dos carros, os documentos que vencem, as tarefas atrasadas e as paradas há mais de três meses, para apagar de uma vez, os itens que saíram, a reposição, os blocos parados e a Memória da IA.
+- **Revisão do mês**, para o começo do mês: a saúde da casa, o que piorou, o caixa dos próximos 14 dias, a renda comprometida, o cartão, o que mais subiu, os gastos de cada categoria, com o **Limite por mês** do GerencIA, as tarefas e as rotinas esquecidas, os remédios com atraso, o diário parado e o que acaba em 14 dias. Para o lembrete, ponha 30 dias.
+- **Ronda das finanças**: as faturas do e-mail, as compras do cartão e o extrato para conferir, as contas atrasadas, os lançamentos, os recebimentos e os reembolsos que faltam cair, as horas que faltam lançar, o saldo, a projeção, os benefícios, as milhas, as dicas de economia e as **assinaturas em uso**: cada uma com quantos títulos da lista do OdisseIA há nela.
 - **Ronda do patrimônio**: os investimentos e os que vencem, as oportunidades, as milhas, os bens, os itens mais valiosos, sem valor e sem foto, as garantias vencendo, as novidades e os recursos dos equipamentos.
 
 **Das compras**
 
-- **Ronda de compras**, antes de sair: a lista, o que está na hora de repor, os consumíveis acabando, os amados, as ofertas, os cupons e a loja em que a lista sai mais em conta, com o carrinho simulado no site dela. Os odiados nunca entram.
-- **Ronda da chegada das compras**: o que foi comprado e quanto vai durar, o que veio fora da lista, os consumíveis e os itens para cadastrar e o gasto para lançar no GerencIA.
+- **Ronda de compras**, antes de sair: a lista, o que está na hora de repor, os ingredientes do cardápio, os consumíveis acabando, os amados, as ofertas, os cupons e a loja em que a lista sai mais em conta, com o carrinho simulado no site dela. Os odiados nunca entram.
+- **Ronda da chegada das compras**: as encomendas a caminho, o que foi comprado e quanto vai durar, o que veio fora da lista, os consumíveis e os itens para cadastrar e o gasto para lançar no GerencIA.
 
 **Outras**
 
-- **Ronda do lazer** (OdisseIA): os episódios vistos, o que vai sair, o que se quer ver e jogar, o que está em alta e as assinaturas em uso.
+- **Ronda do lazer** (OdisseIA): os episódios vistos, os livros em andamento, o que vai sair, o que se quer ver, jogar e ler, o que está em alta, as coleções, as continuações e as assinaturas em uso.
 - **Ronda das anotações** (MemorIA): os blocos, as últimas folhas, os horários, os lembretes de hoje e os blocos sem horário, sem categoria, parados há mais de 60 dias e arquivados.
-- **Ronda dos aparelhos**: o que ficou ligado ou aberto, o que gasta energia agora e gastou ontem, as luzes, a temperatura e a umidade, as portas e as fechaduras, as baterias com 20% ou menos, o que o Home Assistant não alcança, o aspirador, as atualizações pendentes e o último backup.
-- **Ronda da viagem**: o modo férias, as contas do período, os remédios para levar, as compras e a casa.
+- **Ronda dos aparelhos**: o que ficou ligado ou aberto, o que gasta energia agora e gastou ontem, as luzes, a temperatura e a umidade, as portas e as fechaduras, as baterias com 20% ou menos e a pilha de cada uma, o que o Home Assistant não alcança, o aspirador, a correção urgente, as atualizações pendentes e o último backup.
+- **Ronda da viagem**: o modo férias, os documentos que vencem, os voos, as contas do período, o câmbio, os remédios para levar, as compras, o combustível e a casa. Com os **Remédios da viagem** ligados no CronologIA, ela diz quantos levar e quantos faltam em casa.
 
 ### Criar e mudar rondas
 
@@ -1097,7 +1099,7 @@ Cada ronda tem o **Lembrar desta ronda** (na da casa, **Lembrar de cada cômodo*
 
 Em **Mais › Gráficos**, o que vale agora. Sem a IA, é onde o CorrerIA abre. Tudo se atualiza a cada 30 segundos; os gráficos gerais, a cada 5 minutos. Os Gráficos só mostram: para lançar, use o **Adicionar**.
 
-- **Hoje nos módulos**: o que cada módulo diz que vale hoje, até 8 linhas de cada, com o atrasado em vermelho.
+- **Hoje nos módulos**: o que cada módulo diz que vale hoje, até 8 linhas de cada, com o atrasado em vermelho. Um aviso de perigo do INMET ou da Defesa Civil, ligado no CronologIA, vem primeiro.
 - Os **Quadros** ligados. A chave de um quadro é a mesma dos dois lugares.
 - **Saúde da casa**: uma nota de 0 a 100 e quantos números pedem atenção em cada módulo.
 - **Carga por pessoa**: quem fez o quê, com as tarefas abertas e as atrasadas de cada um. Com 70% ou mais numa pessoa só, a frase diz que dá para dividir melhor.
@@ -1151,14 +1153,20 @@ Em **Mais › Quadros**, com **Usar os Quadros** ligado em **Configurações ›
 O **Novo quadro** começa pelo **O que mostrar**: **Meus sensores** (até 8 sensores do Home Assistant) ou um quadro pronto. O olho mostra a **Prévia**. Os prontos ficam em grupos:
 
 - **Da casa**, pelo Home Assistant: Clima da casa, Luzes acesas, Portas e janelas, Baterias fracas (20% ou menos), Tocando agora, Ar-condicionado, Fechaduras e alarme, Sem resposta, Casa em dia, Quem está em casa, Movimento agora, Ligados agora, Energia agora, Energia por cômodo, Energia de hoje, Energia do mês, Energia solar, Água de hoje, Gás de hoje, Aspirador, Despertadores, Alertas da casa, Ar da casa, Internet, Celulares da casa, Plantas, Campainha, Sol de hoje e o Tempo.
-- **Dos módulos**, com cada um ligado: Tarefas, Tarefas atrasadas, Pendências atrasadas, Por onde começar e Quem faz o quê (ResolvIA); Agenda de hoje, Compromissos de amanhã, Próximos 7 dias, Remédios de hoje, Manutenções, Aniversários, Feriados e pontes, Mais puladas e esquecidas e o Placar (CronologIA); Anotações, Lembretes de hoje e Diário e blocos parados (MemorIA); Contas, Saldo e mês, Gastos do mês, Gastos que subiram, Gastos fora do padrão, Orçamento × realizado, Faturas do cartão, Investimentos, Assinaturas, Câmbio, Milhas, Metas e Benefícios (GerencIA); Consumíveis e garantias, Garantias, À venda e InventarIA: por fazer (InventarIA); Compras, Compras da semana, Lista de compras, Promoções, Preço subiu ou caiu, Cupons e Combustível (EconomIA); Filmes, séries e jogos, Continuar assistindo, Episódios, Quero ver, Quero jogar, Quero ler e Novidades dos jogos (OdisseIA).
-- **Do CorrerIA**: Saúde da casa, O que piorou no mês, O que acaba em 14 dias, Rondas para fazer, Encomendas, Fotos e Foto da NASA do dia.
+- **Dos módulos**, com cada um ligado: Tarefas, Tarefas atrasadas, Pendências atrasadas, Por onde começar e Quem faz o quê (ResolvIA); Agenda de hoje, Compromissos de amanhã, Próximos 7 dias, Remédios de hoje, Manutenções, Aniversários, Feriados e pontes, Mais puladas e esquecidas, Próximo voo e o Placar (CronologIA); Anotações, Lembretes de hoje, Cardápio da semana e Diário e blocos parados (MemorIA); Contas, Contas de hoje e amanhã, Saldo e mês, Horas do mês, Gastos do mês, Gastos que subiram, Gastos fora do padrão, Orçamento × realizado, Faturas do cartão, Investimentos, Assinaturas, Câmbio, Milhas, Metas e Benefícios (GerencIA); Consumíveis e garantias, Garantias, Amados e odiados, À venda e InventarIA: por fazer (InventarIA); Compras, Compras da semana, Lista de compras, Promoções, Preço subiu ou caiu, Cupons e Combustível (EconomIA); Filmes, séries e jogos, Continuar assistindo, Episódios, Quero ver, Quero jogar, Quero ler e Novidades dos jogos (OdisseIA).
+- **Do CorrerIA**: Atenção agora (só o que está atrasado, de todos os módulos), Saúde da casa, O que piorou no mês, O que acaba em 14 dias, Cotas das integrações, Rondas para fazer, Encomendas, Fotos e Foto da NASA do dia.
 
-**Como mostrar**: **Próprio** (o desenho feito para ele), **Linhas** (em 1, 2 ou 3 colunas) ou **Cartões**. O Placar é **Confortável** ou **Compacto**. Um quadro sem nada para mostrar não aparece.
+**Como mostrar**: **Próprio** (o desenho feito para ele), **Linhas** (em 1, 2 ou 3 colunas) ou **Cartões**. O Placar é **Confortável** ou **Compacto**. Um quadro sem nada para mostrar não aparece, nem o de uma função desligada no módulo.
 
 **Na Tela cheia**, o painel tem nove blocos, três em cada coluna. Um toque no quadro escolhe o **Bloco**; o **Mapa da Tela cheia**, no alto, mostra o que está em cada um. Com mais de uma lista no bloco, ele troca de 5 segundos a 60 minutos. O **A seguir**, o **Depois**, as **Tarefas do dia**, o **Acontecendo agora** e a **Folha do MemorIA** também são listas. Pela Conversa: «põe a energia agora no bloco do meio».
 
 **Energia**: o **Automático** usa os aparelhos da Energia do Home Assistant, sem somar o medidor da casa. Em **Escolher**, até 40 sensores de potência.
+
+**Cardápio da semana**: a comida de cada um dos próximos 7 dias, com o cardápio ligado num bloco do MemorIA.
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/quadro-cardapio.webp" width="260" alt="O quadro Cardápio da semana"></p>
+
+**Gastos do mês**: a categoria com **Limite por mês** no GerencIA mostra quanto dele já foi, como «R$ 900 de R$ 800». Ao passar, fica em vermelho.
 
 **Ar da casa** e **Plantas**: toque no quadro para mudar a partir de quanto ele avisa: o CO₂, a poeira fina e a umidade da terra. Em branco, vale o número da tabela, que está em **Mais › Configurações › Dados › Tabelas**.
 
@@ -1336,7 +1344,7 @@ actions:
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/database.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Dados
 
-Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup são de todos. **Baixar banco**, **Importar**, **Ver backups**, **Versões anteriores** e **Começar do zero** aparecem só para quem administra o Home Assistant.
+Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup são de todos. **Baixar banco de dados**, **Importar**, **Ver backups**, **Versões anteriores** e **Começar do zero** aparecem só para quem administra o Home Assistant.
 
 ### Exportar
 
@@ -1346,7 +1354,7 @@ Baixa um `.zip` com o que o CorrerIA guarda: as configurações, as suas chaves 
 
 Não vão a Memória da IA, que é de todos os módulos, nem a ronda que está no meio, nem o login do Gemini Notebook, da Conta do Google e da Conta do Outlook: entre de novo. Também não vão o token do Telegram e quem conversa por ele, nem a chave e o CPF do Rastreio de encomendas; a lista das encomendas vai.
 
-**Baixar banco**: uma cópia do banco de dados (SQLite), para consultar. O Importar não lê esse arquivo. Veja **O banco de dados**, abaixo.
+**Baixar banco de dados**: uma cópia do banco de dados (SQLite), para consultar. O Importar não lê esse arquivo. Veja **O banco de dados**, abaixo.
 
 ### Backup na pasta share
 
@@ -1390,7 +1398,7 @@ Um cartão onde o CorrerIA começa diz **Os dados não abriram** e de quando é 
 As conversas, as rondas e o Uso da IA ficam num banco SQLite, o `/data/correria.db`. As configurações ficam em `/data/config.json`. Tudo entra no backup do Home Assistant.
 
 - **A cópia do dia**: uma vez por dia, o CorrerIA guarda uma cópia do banco ao lado (`/data/correria-copia.db`). Se o banco estragar, o que não abrir volta dela.
-- **Baixar banco**, em **Exportar**: uma cópia para abrir num programa como o DB Browser for SQLite, que é grátis. O Excel e o Power BI abrem com o driver ODBC do SQLite. Use as visões, que já têm as colunas com nome. Mudar esse arquivo não muda nada no CorrerIA.
+- **Baixar banco de dados**, em **Exportar**: uma cópia para abrir num programa como o DB Browser for SQLite, que é grátis. O Excel e o Power BI abrem com o driver ODBC do SQLite. Use as visões, que já têm as colunas com nome. Mudar esse arquivo não muda nada no CorrerIA.
   - As visões: `v_conversas`, `v_mensagens`, `v_mensagens_do_whatsapp`, `v_mensagens_do_telegram`, `v_registro`, `v_rondas`, `v_paginas`, `v_radios`, `v_uso_ia` e `v_custo_ia`. O arquivo leva as conversas de todos; as configurações e as chaves não vão.
 - **Os arquivos de antes do banco**: em quem já usava o CorrerIA sem o banco de dados, a primeira abertura passa tudo para ele. Os arquivos de antes ficam em `/data/antes-do-sqlite`, e o CorrerIA nunca os apaga. Se algo não bater (falta de espaço, por exemplo), o CorrerIA continua com os arquivos de antes, avisa na aba **Dados** e tenta de novo quando reiniciar.
 

@@ -5,8 +5,8 @@ from e2e_lib import main
 async def body(r, p):
     r.start(search=False)
     b = await r.browser(p)
-    ctx, pg = await r.page(b, "cel", "dark", sem_csp=True)
-    await r.por_dentro(pg, "#/", ".tag, .welcome, #view .empty, .sec")
+    ctx, pg = await r.page(b, "cel", "dark", without_csp=True)
+    await r.on_the_inside(pg, "#/", ".tag, .welcome, #view .empty, .sec")
     r.check(await pg.evaluate("Array.isArray(INV_T.D.items) && INV_T.D.items.length > 0"), "INV_T.D: os dados da tela")
     r.eq(await pg.evaluate("INV_T.money(1234.5)"), await pg.evaluate("INV_T.money(1234.5)"), "uma função de dentro")
     await pg.evaluate("INV_T.SIDE_Q = 'xyz'")
@@ -15,4 +15,4 @@ async def body(r, p):
     await b.close()
 
 
-main("por_dentro", body)
+main("on_the_inside", body)

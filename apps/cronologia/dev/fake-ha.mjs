@@ -21,7 +21,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { acceptUpgrade } from "../rootfs/app/shared/ws.js";
-import { TIPOS } from "../rootfs/app/ai/ai.js";
+import { KINDS } from "../rootfs/app/ai/ai.js";
 import { createCalendars, createTodos } from "../frontend/preview/fake-calendars.js";
 
 const PORT = Number(process.env.FAKE_HA_PORT || 8123);
@@ -30,9 +30,9 @@ const MEDIA_DIR = process.env.FAKE_MEDIA_DIR || process.env.MEDIA_DIR || "./.dat
 const WITH_AI = process.env.FAKE_HA_NO_AI !== "1";
 const FAILS = new Set((process.env.FAKE_FAIL || "").split(",").filter(Boolean));
 const FAILS_REST = new Set((process.env.FAKE_FAIL_REST || "").split(",").filter(Boolean));
-const LONGE = new Set();
-const COMO = new Map();
-let fora = false;
+const FAR = new Set();
+const HOW = new Map();
+let outside = false;
 
 const model = createCalendars();
 // FAKE_EXTRA_CALENDARS=1: the integrations that allow less (CalDAV creates only; Google creates and
@@ -50,7 +50,7 @@ if (process.env.FAKE_EXTRA_CALENDARS === "1") {
   model.calendars["calendar.familia"] = { name: "Família", platform: "google", features: 3, events: [mk("Consulta do Theo", at(0, 16), at(0, 17), { description: "Levar a carteirinha" }), mk("Natação", at(-14, 7), at(-14, 8), { rrule: "FREQ=WEEKLY" })] };
   model.calendars["calendar.outlook_leitura"] = { name: "Outlook da empresa", platform: "ms365_calendar", features: 0, events: [mk("Treinamento de vendas", at(0, 14), at(0, 15, 30)), mk("Comitê", at(-7, 11), at(-7, 12), { rrule: "FREQ=WEEKLY" })] };
 }
-const daCasa = { ...model.calendars }; // POST /dev/calendario {id}: um que chega depois
+const ofHome = { ...model.calendars }; // POST /dev/calendario {id}: um que chega depois
 if (process.env.FAKE_NO_CALENDARS === "1") for (const id of Object.keys(model.calendars)) delete model.calendars[id];
 // FAKE_NO_UPDATE=calendar.casa: that calendar creates and deletes but can't change events (like Google)
 for (const id of (process.env.FAKE_NO_UPDATE || "").split(",").filter(Boolean)) if (model.calendars[id]) model.calendars[id].features = 3;
@@ -59,7 +59,7 @@ for (const pair of (process.env.FAKE_FEATURES || "").split(",").filter(Boolean))
   const [id, n] = pair.split("=");
   if (model.calendars[id]) model.calendars[id].features = Number(n) || 0;
 }
-const todos = createTodos();
+const allItems = createTodos();
 const notifications = [];
 const restStates = new Map();
 const PERSONS = [
@@ -70,16 +70,16 @@ const PERSONS = [
 ];
 // A previsão do tempo (FAKE_TEMPO=1): por 4 dias, seco e 27° até as 15h, chuva e 22° das 16h em diante; 8 dias por dia. GET /dev/inmet: a lista do
 // INMET, com um Perigo e um Grande Perigo no Norte Goiano e um Perigo Potencial, que não aparece
-const TEMPO = process.env.FAKE_TEMPO === "1";
-const previsao = (type) => {
+const TIME = process.env.FAKE_TEMPO === "1";
+const forecast = (type) => {
   const d0 = new Date().setHours(0, 0, 0, 0);
   if (type === "daily") return Array.from({ length: 8 }, (_, i) => ({ datetime: new Date(d0 + (i * 24 + 12) * 3600000).toISOString(), condition: "rainy", temperature: 27.4, templow: 18.6, precipitation_probability: 80, precipitation: 12 }));
   return Array.from({ length: 96 }, (_, i) => new Date(d0 + i * 3600000)).map((d) => ({ datetime: d.toISOString(), condition: d.getHours() < 16 ? "partlycloudy" : "rainy", temperature: d.getHours() < 16 ? 27 : 22, precipitation_probability: d.getHours() < 16 ? 10 : 75 }));
 };
-const doInmet = () => {
+const fromInmet = () => {
   const br = (ms) => new Date(ms - 3 * 3600000).toISOString().slice(0, 19).replace("T", " ") + ".0";
-  const linha = (th, td) => `<tr><th align="left">${th}</th><td>${td}</td></tr>`;
-  const item = (id, evento, grau, de, ate, texto, area) => `<item><title>Aviso de ${evento}. Severidade Grau: ${grau}</title><link>https://apiprevmet3.inmet.gov.br/avisos/rss/${id}</link><description><![CDATA[<table>${linha("Status", "Alert")}${linha("Evento", evento)}${linha("Severidade", grau)}${linha("Início", br(de))}${linha("Fim", br(ate))}${linha("Descrição", `INMET publica aviso iniciando em: 01/01/2027 00:00. ${texto}`)}${linha("Área", `Aviso para as Áreas: ${area}`)}</table>]]></description></item>`;
+  const row = (th, td) => `<tr><th align="left">${th}</th><td>${td}</td></tr>`;
+  const item = (id, event, degree, src, until, text, area) => `<item><title>Aviso de ${event}. Severidade Grau: ${degree}</title><link>https://apiprevmet3.inmet.gov.br/avisos/rss/${id}</link><description><![CDATA[<table>${row("Status", "Alert")}${row("Evento", event)}${row("Severidade", degree)}${row("Início", br(src))}${row("Fim", br(until))}${row("Descrição", `INMET publica aviso iniciando em: 01/01/2027 00:00. ${text}`)}${row("Área", `Aviso para as Áreas: ${area}`)}</table>]]></description></item>`;
   const [n, h] = [Date.now(), 3600000];
   return `<?xml version="1.0"?><rss version="2.0"><channel><title>Avisos</title>${item(101, "Tempestade", "Perigo", n - h, n + 5 * h, "Chuva entre 30 e 60 mm/h, ventos intensos (60-100 km/h), e queda de granizo. Risco de corte de energia elétrica, queda de árvores e de alagamentos.", "Sul Goiano, Norte Goiano")}${item(102, "Baixa Umidade", "Perigo Potencial", n - h, n + 5 * h, "Umidade baixa.", "Norte Goiano")}${item(103, "Acumulado de Chuva", "Grande Perigo", n + h, n + 30 * h, "Chuva superior a 60 mm/h ou acima de 100 mm/dia. Grande risco de alagamentos e transbordamentos de rios.", "Norte Goiano")}</channel></rss>`;
 };
@@ -88,54 +88,54 @@ const doInmet = () => {
 const doDefesa = () => {
   const br = (ms) => new Date(ms - 3 * 3600000).toISOString().slice(0, 19) + "-03:00";
   const [n, h] = [Date.now(), 3600000];
-  const um = (id, cidade, evento) => `<entry><id>${id}</id><content type="text/xml"><alert xmlns="urn:oasis:names:tc:emergency:cap:1.2"><identifier>${id}</identifier><sent>${br(n - h)}</sent><status>Actual</status><msgType>Alert</msgType><info><event>${evento}</event><severity>Severe</severity><onset>${br(n - h)}</onset><expires>${br(n + 4 * h)}</expires><senderName>Defesa Civil Estadual de Goiás</senderName><web>https://www.gov.br/mdr/pt-br/assuntos/protecao-e-defesa-civil/saiba-como-agir</web><headline>Defesa Civil:Vento forte.</headline><description>Ventos de até 90 km/h, com risco de queda de árvores e de destelhamento.</description><instruction>Fique longe de árvores e de placas. Emergência: ligue 199 ou 193.</instruction><area><areaDesc>GO</areaDesc><geocode><valueName>IBGE</valueName><value>${cidade}</value></geocode></area></info></alert></content></entry>`;
-  return `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom">${um("201/2026", "5221601", "TEMPESTADE LOCAL/CONVECTIVA - VENDAVAL")}${um("202/2026", "5208707", "ONDA DE CALOR")}</feed>`;
+  const one = (id, city, event) => `<entry><id>${id}</id><content type="text/xml"><alert xmlns="urn:oasis:names:tc:emergency:cap:1.2"><identifier>${id}</identifier><sent>${br(n - h)}</sent><status>Actual</status><msgType>Alert</msgType><info><event>${event}</event><severity>Severe</severity><onset>${br(n - h)}</onset><expires>${br(n + 4 * h)}</expires><senderName>Defesa Civil Estadual de Goiás</senderName><web>https://www.gov.br/mdr/pt-br/assuntos/protecao-e-defesa-civil/saiba-como-agir</web><headline>Defesa Civil:Vento forte.</headline><description>Ventos de até 90 km/h, com risco de queda de árvores e de destelhamento.</description><instruction>Fique longe de árvores e de placas. Emergência: ligue 199 ou 193.</instruction><area><areaDesc>GO</areaDesc><geocode><valueName>IBGE</valueName><value>${city}</value></geocode></area></info></alert></content></entry>`;
+  return `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom">${one("201/2026", "5221601", "TEMPESTADE LOCAL/CONVECTIVA - VENDAVAL")}${one("202/2026", "5208707", "ONDA DE CALOR")}</feed>`;
 };
-const CIDADES = [["5217609", "Porangatu", "Norte Goiano"], ["5221601", "Uruaçu", "Norte Goiano"], ["5208707", "Goiânia", "Centro Goiano"]];
-const doIbge = (caminho) => (caminho.endsWith("/metadados") ? [{ centroide: { latitude: -14.52, longitude: -49.14 } }] : CIDADES.map(([id, nome, regiao]) => ({ "municipio-id": Number(id), "municipio-nome": nome, "mesorregiao-nome": regiao })));
+const CITIES = [["5217609", "Porangatu", "Norte Goiano"], ["5221601", "Uruaçu", "Norte Goiano"], ["5208707", "Goiânia", "Centro Goiano"]];
+const doIbge = (path) => (path.endsWith("/metadados") ? [{ centroide: { latitude: -14.52, longitude: -49.14 } }] : CITIES.map(([id, name, region]) => ({ "municipio-id": Number(id), "municipio-nome": name, "mesorregiao-nome": region })));
 // A integração Google Health (FAKE_SONO=1): um aparelho por conta do Google. A de Davi mede tudo; a de Aurora, só as horas. As noites acabaram hoje
 // (de madrugada, há 1 minuto). POST /dev/sono {entity_id, state}: um sensor que mudou
-const SONO = new Map();
-const SONO_ENTS = [];
-const SONO_DEVS = [];
+const SLEEP = new Map();
+const SLEEP_ENTS = [];
+const SLEEP_DEVS = [];
 if (process.env.FAKE_SONO === "1") {
-  const hoje = (h, m) => new Date().setHours(h, m, 0, 0);
-  const conta = (id, nome, acordou, noCama, sensores) => {
-    SONO_DEVS.push({ id, name: nome, name_by_user: null, identifiers: [["google_health", id]] });
-    const fim = Math.max(hoje(0, 1), Math.min(acordou, Date.now() - 60000));
-    const todos = { sleep_start_time: [new Date(fim - noCama * 60000).toISOString()], sleep_end_time: [new Date(fim).toISOString()], ...sensores };
-    for (const [tk, [state, unidade]] of Object.entries(todos)) {
+  const today = (h, m) => new Date().setHours(h, m, 0, 0);
+  const account = (id, name, wokeUp, inBed, sensorList) => {
+    SLEEP_DEVS.push({ id, name: name, name_by_user: null, identifiers: [["google_health", id]] });
+    const end = Math.max(today(0, 1), Math.min(wokeUp, Date.now() - 60000));
+    const allItems = { sleep_start_time: [new Date(end - inBed * 60000).toISOString()], sleep_end_time: [new Date(end).toISOString()], ...sensorList };
+    for (const [tk, [state, measureUnit]] of Object.entries(allItems)) {
       const ei = `sensor.${id}_${tk}`;
-      SONO_ENTS.push({ ei, pl: "google_health", di: id, tk });
-      SONO.set(ei, { entity_id: ei, state: String(state), attributes: unidade ? { unit_of_measurement: unidade } : { device_class: "timestamp" } });
+      SLEEP_ENTS.push({ ei, pl: "google_health", di: id, tk });
+      SLEEP.set(ei, { entity_id: ei, state: String(state), attributes: measureUnit ? { unit_of_measurement: measureUnit } : { device_class: "timestamp" } });
     }
   };
-  conta("dev_sono_davi", "Pulseira Davi", hoje(6, 45), 455, {
+  account("dev_sono_davi", "Pulseira Davi", today(6, 45), 455, {
     sleep_asleep: [7.3333, "h"], sleep_deep: [70, "min"], sleep_light: [260, "min"], sleep_rem: [110, "min"], sleep_awake: [15, "min"], sleep_in_bed: [455, "min"],
     resting_heart_rate: [58, "bpm"], heart_rate_variability: [42.5, "ms"], oxygen_saturation: [96, "%"], respiratory_rate: ["unavailable", "br/min"],
   });
-  conta("dev_sono_aurora", "Relógio da Aurora", hoje(7, 10), 505, { sleep_asleep: ["unknown", "min"], sleep_awake: [25, "min"] });
+  account("dev_sono_aurora", "Relógio da Aurora", today(7, 10), 505, { sleep_asleep: ["unknown", "min"], sleep_awake: [25, "min"] });
 }
 // Os aparelhos que marcam a rotina (FAKE_APARELHOS=1); o POST /dev/sono muda qualquer um deles
 if (process.env.FAKE_APARELHOS === "1") {
-  const um = (id, nome, area_id, ei, state, attributes = {}) => {
-    if (!SONO_DEVS.some((d) => d.id === id)) SONO_DEVS.push({ id, name: nome, name_by_user: null, identifiers: [["teste", id]], area_id });
-    SONO_ENTS.push({ ei, pl: "teste", di: id });
-    SONO.set(ei, { entity_id: ei, state, attributes: { friendly_name: nome, ...attributes } });
+  const one = (id, name, areaId, ei, state, attributes = {}) => {
+    if (!SLEEP_DEVS.some((d) => d.id === id)) SLEEP_DEVS.push({ id, name: name, name_by_user: null, identifiers: [["teste", id]], area_id: areaId });
+    SLEEP_ENTS.push({ ei, pl: "teste", di: id });
+    SLEEP.set(ei, { entity_id: ei, state, attributes: { friendly_name: name, ...attributes } });
   };
-  um("dev_robo", "Robô aspirador", "sala", "vacuum.robo", "docked");
-  um("dev_lavadora", "Tomada da lavadora", "lavanderia", "sensor.lavadora_potencia", "2", { device_class: "power", unit_of_measurement: "W" });
-  um("dev_lavadora", "Tomada da lavadora", "lavanderia", "switch.lavadora", "on");
-  um("dev_portao", "Portão da garagem", "garagem", "cover.portao", "closed", { device_class: "garage" });
-  um("dev_torneira", "Torneira do jardim", "jardim", "switch.torneira", "off");
-  um("dev_secadora", "Secadora", "lavanderia", "sensor.secadora_fase", "Secando"); // uma marca que fala com palavras de fora da tabela
+  one("dev_robo", "Robô aspirador", "sala", "vacuum.robo", "docked");
+  one("dev_lavadora", "Tomada da lavadora", "lavanderia", "sensor.lavadora_potencia", "2", { device_class: "power", unit_of_measurement: "W" });
+  one("dev_lavadora", "Tomada da lavadora", "lavanderia", "switch.lavadora", "on");
+  one("dev_portao", "Portão da garagem", "garagem", "cover.portao", "closed", { device_class: "garage" });
+  one("dev_torneira", "Torneira do jardim", "jardim", "switch.torneira", "off");
+  one("dev_secadora", "Secadora", "lavanderia", "sensor.secadora_fase", "Secando"); // uma marca que fala com palavras de fora da tabela
 }
 // O carro ligado ao Home Assistant (FAKE_CARRO=1): o hodômetro e a autonomia, que não conta
 if (process.env.FAKE_CARRO === "1") {
-  SONO.set("sensor.solaris_odometer", { entity_id: "sensor.solaris_odometer", state: "18250", attributes: { friendly_name: "Solaris Odometer", unit_of_measurement: "km", device_class: "distance" } });
-  SONO.set("sensor.solaris_range", { entity_id: "sensor.solaris_range", state: "310", attributes: { friendly_name: "Solaris Range", unit_of_measurement: "km", device_class: "distance" } });
+  SLEEP.set("sensor.solaris_odometer", { entity_id: "sensor.solaris_odometer", state: "18250", attributes: { friendly_name: "Solaris Odometer", unit_of_measurement: "km", device_class: "distance" } });
+  SLEEP.set("sensor.solaris_range", { entity_id: "sensor.solaris_range", state: "310", attributes: { friendly_name: "Solaris Range", unit_of_measurement: "km", device_class: "distance" } });
 }
-const AREAS = [["sala", "Sala"], ["lavanderia", "Lavanderia"], ["garagem", "Garagem"], ["jardim", "Jardim"]].map(([area_id, name]) => ({ area_id, name }));
+const AREAS = [["sala", "Sala"], ["lavanderia", "Lavanderia"], ["garagem", "Garagem"], ["jardim", "Jardim"]].map(([areaId, name]) => ({ area_id: areaId, name }));
 const NOTIFY = ["mobile_app_celular_do_davi", "mobile_app_celular_da_aurora", "mobile_app_note_davi", "persistent_notification"];
 
 function fire(eventType, data) {
@@ -152,7 +152,7 @@ function fail(code, message) {
 
 const conns = new Set();
 /** The id of a to-do list in the registry: the one of when it was made, whatever its entity_id is now. */
-const idNoRegistro = (id) => (todos.lists[id].reg ||= `reg_${id.slice(5)}`);
+const idInRegistry = (id) => (allItems.lists[id].reg ||= `reg_${id.slice(5)}`);
 
 function changed(id) {
   for (const c of conns) {
@@ -166,8 +166,8 @@ function changed(id) {
 function todoChanged(id) {
   for (const c of conns) {
     for (const [sid, sub] of c.subs) {
-      if (sub.type === "todo" && sub.entity_id === id) c.event(sid, { items: todos.items(id) });
-      if (sub.type === "state") c.event(sid, { event_type: "state_changed", data: { entity_id: id, new_state: todos.stateOf(id) } });
+      if (sub.type === "todo" && sub.entity_id === id) c.event(sid, { items: allItems.items(id) });
+      if (sub.type === "state") c.event(sid, { event_type: "state_changed", data: { entity_id: id, new_state: allItems.stateOf(id) } });
     }
   }
 }
@@ -195,21 +195,21 @@ function fakeAI(msg) {
     console.log("fake AI chat", JSON.stringify({ entity_id: d.entity_id, last }));
     if (process.env.FAKE_AI_CHAT_FAIL) fail("home_assistant_error", "IA fora do ar");
     let m;
-    const acoes = [];
-    let resposta;
+    const actions = [];
+    let response;
     if ((m = /marca (.+?) dia (\d{4}-\d{2}-\d{2})(?: às (\d{2}:\d{2}))?$/i.exec(last))) {
-      acoes.push(`evento | ${m[1]} | ${m[2]} | ${m[3] || ""} |`);
-      resposta = `Posso marcar ${m[1]} em ${m[2]}.`;
+      actions.push(`evento | ${m[1]} | ${m[2]} | ${m[3] || ""} |`);
+      response = `Posso marcar ${m[1]} em ${m[2]}.`;
     } else if ((m = /^fiz (.+)$/i.exec(last))) {
-      acoes.push(`feito | ${m[1]}`);
-      resposta = `Posso marcar ${m[1]} como feita.`;
+      actions.push(`feito | ${m[1]}`);
+      response = `Posso marcar ${m[1]} como feita.`;
     } else if ((m = /^tomei (.+)$/i.exec(last))) {
-      acoes.push(`tomei | ${m[1]} |`);
-      resposta = `Posso marcar ${m[1]} como tomado.`;
+      actions.push(`tomei | ${m[1]} |`);
+      response = `Posso marcar ${m[1]} como tomado.`;
     } else if ((m = /Manual do \w+:\n([\s\S]*)/.exec(ins))) {
       // «Como faço para…?»: a primeira tela que os trechos do manual dizem
-      const onde = /\*\*((?:Mais|Configurações) › [^*]+)\*\*/.exec(m[1]);
-      resposta = onde ? `Ligue em ${onde[1]}.` : "Não achei isso no manual.";
+      const where = /\*\*((?:Mais|Configurações) › [^*]+)\*\*/.exec(m[1]);
+      response = where ? `Ligue em ${where[1]}.` : "Não achei isso no manual.";
     } else if (/hoje/i.test(last)) {
       // the routines: the lines right under their title, until the next section
       const after = (ins.split("Rotinas da casa de hoje:")[1] || "").split("\n").slice(1);
@@ -218,12 +218,12 @@ function fakeAI(msg) {
         if (!/^\s+- /.test(r)) break;
         block.push(r.replace(/^\s+- /, "").replace(/( às | \(|, |: ).*$/, ""));
       }
-      resposta = block.length ? `Hoje: ${block.slice(0, 3).join(", ")}.` : "Nada hoje.";
+      response = block.length ? `Hoje: ${block.slice(0, 3).join(", ")}.` : "Nada hoje.";
     } else {
-      const tela = (ins.match(/A pessoa está na tela: (.*)\./) || [])[1] || "?";
-      resposta = `Resposta de teste para "${last}" (tela: ${tela}).`;
+      const screen = (ins.match(/A pessoa está na tela: (.*)\./) || [])[1] || "?";
+      response = `Resposta de teste para "${last}" (tela: ${screen}).`;
     }
-    return { context: { id: "ctx" }, response: { conversation_id: "c1", data: { resposta, acoes } } };
+    return { context: { id: "ctx" }, response: { conversation_id: "c1", data: { resposta: response, acoes: actions } } };
   }
   const files = (d.attachments || []).map((a) => {
     const prefix = "media-source://media_source/local/";
@@ -237,14 +237,14 @@ function fakeAI(msg) {
   const text = ((d.instructions || "").split('"""')[1] || "").trim();
   // O Trazer de mensagem ou foto do Novo de um tipo: um item só. O task_name é o nome do Uso da IA, sem o tipo; o tipo sai das instruções
   // (itemInstructions: «encontre <o nome do tipo> para colocar no CronologIA»)
-  const tipo = Object.keys(TIPOS).find((k) => (d.instructions || "").includes(`encontre ${TIPOS[k].nome} para colocar no CronologIA`));
-  if (tipo) {
-    const item = model.aiItem({ tipo, text });
+  const kind = Object.keys(KINDS).find((k) => (d.instructions || "").includes(`encontre ${KINDS[k].nome} para colocar no CronologIA`));
+  if (kind) {
+    const item = model.aiItem({ tipo: kind, text });
     // A foto ou o PDF de uma nota traz o número de série e o IMEI (o servidor tira) e a garantia;
     // o da receita, a validade
-    const daqui = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
-    if (item && files.length && tipo === "manutencao") Object.assign(item, { notes: `${item.notes}, série: SN4821377 IMEI 356938035643809`, warranty_until: daqui(365) });
-    if (item && files.length && tipo === "remedio") item.valid_until = daqui(60);
+    const fromHere = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+    if (item && files.length && kind === "manutencao") Object.assign(item, { notes: `${item.notes}, série: SN4821377 IMEI 356938035643809`, warranty_until: fromHere(365) });
+    if (item && files.length && kind === "remedio") item.valid_until = fromHere(60);
     return { context: { id: "ctx" }, response: { conversation_id: "c1", data: JSON.stringify({ item }) } };
   }
   const events = model.aiEvents({ photos: files.length > 0, text });
@@ -288,16 +288,16 @@ class Conn {
       this.send({ type: "auth_invalid", message: "Invalid access token" });
       return this.ws.close();
     }
-    const como = COMO.get(msg.type);
-    COMO.delete(msg.type);
-    const cai = () => {
+    const how = HOW.get(msg.type);
+    HOW.delete(msg.type);
+    const falls = () => {
       console.log("fake Home Assistant away", msg.type);
-      fora = true;
+      outside = true;
       for (const c of conns) c.ws.close();
       conns.clear();
     };
-    const ok = (result = null) => (como === "cai_depois" ? cai() : como !== "demora" && this.send({ id: msg.id, type: "result", success: true, result }));
-    if (como === "cai") return cai();
+    const ok = (result = null) => (how === "cai_depois" ? falls() : how !== "demora" && this.send({ id: msg.id, type: "result", success: true, result }));
+    if (how === "cai") return falls();
     try {
       if (FAILS.has(msg.type)) fail("home_assistant_error", `${msg.type} failed (FAKE_FAIL)`);
       switch (msg.type) {
@@ -318,9 +318,9 @@ class Conn {
             ...model.ids().map(model.stateOf),
             { entity_id: "light.sala", state: "on", attributes: {} },
             ...PERSONS,
-            ...SONO.values(),
-            ...(TEMPO ? [{ entity_id: "weather.casa", state: "partlycloudy", attributes: { friendly_name: "Casa", temperature: 26, supported_features: 3 } }] : []),
-            ...todos.ids().map(todos.stateOf),
+            ...SLEEP.values(),
+            ...(TIME ? [{ entity_id: "weather.casa", state: "partlycloudy", attributes: { friendly_name: "Casa", temperature: 26, supported_features: 3 } }] : []),
+            ...allItems.ids().map(allItems.stateOf),
             // Falar: the speech-to-text engines (Home Assistant Cloud, and a local Whisper that names Portuguese "pt")
             ...(process.env.FAKE_NO_STT
               ? []
@@ -345,16 +345,16 @@ class Conn {
         case "config/entity_registry/list_for_display":
           return ok({
             entity_categories: {},
-            entities: [...model.registry(), ...SONO_ENTS, { ei: "light.sala", pl: "hue" }, { ei: "device_tracker.meu_celular", pl: "mobile_app", di: "dev_phone_davi" }, { ei: "device_tracker.note_davi", pl: "nmap_tracker", di: "dev_note_davi" }],
+            entities: [...model.registry(), ...SLEEP_ENTS, { ei: "light.sala", pl: "hue" }, { ei: "device_tracker.meu_celular", pl: "mobile_app", di: "dev_phone_davi" }, { ei: "device_tracker.note_davi", pl: "nmap_tracker", di: "dev_note_davi" }],
           });
         case "config/entity_registry/get_entries":
-          return ok(Object.fromEntries(msg.entity_ids.map((id) => [id, todos.lists[id] ? { id: idNoRegistro(id), entity_id: id, platform: "local_todo" } : null])));
+          return ok(Object.fromEntries(msg.entity_ids.map((id) => [id, allItems.lists[id] ? { id: idInRegistry(id), entity_id: id, platform: "local_todo" } : null])));
         case "config/area_registry/list":
           return ok(AREAS);
         case "config/device_registry/list":
           return ok([
             ...model.devices,
-            ...SONO_DEVS,
+            ...SLEEP_DEVS,
             { id: "dev_phone_davi", name: "Celular do Davi", name_by_user: "Telefone Davi", identifiers: [["mobile_app", "a1b2c3"]] },
             // the router's tracker: no phone even with a mobile app named like it
             { id: "dev_note_davi", name: "note_davi", name_by_user: null, identifiers: [["mac", "02:00:00:00:00:01"]] },
@@ -364,13 +364,13 @@ class Conn {
           return ok();
         case "todo/item/subscribe": {
           if (process.env.FAKE_HA_OLD === "1") fail("unknown_command", "Unknown command.");
-          const items = todos.items(msg.entity_id);
+          const items = allItems.items(msg.entity_id);
           this.subs.set(msg.id, { type: "todo", entity_id: msg.entity_id });
           ok();
           return this.event(msg.id, { items });
         }
         case "todo/item/list":
-          return ok({ items: todos.items(msg.entity_id) });
+          return ok({ items: allItems.items(msg.entity_id) });
         case "get_services":
           return ok({ notify: Object.fromEntries(NOTIFY.map((n) => [n, { fields: {} }])), light: { turn_on: {} } });
         case "unsubscribe_events":
@@ -409,12 +409,12 @@ class Conn {
           if (msg.domain === "todo") {
             const ids = [].concat((msg.target && msg.target.entity_id) || []);
             if (!["update_item", "add_item", "remove_item"].includes(msg.service) || !ids.length) fail("not_found", "Service not found");
-            for (const id of ids) ({ add_item: todos.add, update_item: todos.update, remove_item: todos.remove })[msg.service](id, msg.service_data || {});
+            for (const id of ids) ({ add_item: allItems.add, update_item: allItems.update, remove_item: allItems.remove })[msg.service](id, msg.service_data || {});
             console.log("todo updated", ids.join(","), JSON.stringify(msg.service_data));
             ok({ context: { id: "ctx" } });
             return ids.forEach(todoChanged);
           }
-          if (msg.domain === "weather" && TEMPO && msg.return_response) return ok({ context: { id: "ctx" }, response: { "weather.casa": { forecast: previsao(msg.service_data.type) } } });
+          if (msg.domain === "weather" && TIME && msg.return_response) return ok({ context: { id: "ctx" }, response: { "weather.casa": { forecast: forecast(msg.service_data.type) } } });
           if (msg.domain === "notify") {
             if (!NOTIFY.includes(msg.service)) fail("not_found", `Service notify.${msg.service} not found`);
             notifications.push({ service: msg.service, ...msg.service_data, at: new Date().toISOString() });
@@ -459,13 +459,13 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === "/dev/notifications") return sendJson(res, notifications);
   if (url.pathname === "/dev/alertas") return res.writeHead(200, { "content-type": "application/rss+xml" }).end(doDefesa());
   if (url.pathname.startsWith("/dev/ibge/")) return res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(doIbge(url.pathname)));
-  if (url.pathname === "/dev/inmet") return res.writeHead(200, { "content-type": "application/xml" }).end(doInmet());
+  if (url.pathname === "/dev/inmet") return res.writeHead(200, { "content-type": "application/xml" }).end(fromInmet());
   // Test helpers for the to-do lists: GET /dev/todo?entity_id=todo.x, POST /dev/todo {entity_id, service, data}
   // (as if the ResolvIA, the Alexa or the Home Assistant screen changed the list)
-  if (url.pathname === "/dev/todo" && req.method === "GET") return sendJson(res, todos.items(url.searchParams.get("entity_id")));
+  if (url.pathname === "/dev/todo" && req.method === "GET") return sendJson(res, allItems.items(url.searchParams.get("entity_id")));
   if (url.pathname === "/dev/todo" && req.method === "POST") {
     const b = await readBody(req);
-    ({ add_item: todos.add, update_item: todos.update, remove_item: todos.remove })[b.service](b.entity_id, b.data || {});
+    ({ add_item: allItems.add, update_item: allItems.update, remove_item: allItems.remove })[b.service](b.entity_id, b.data || {});
     console.log("todo changed outside", b.entity_id, b.service, JSON.stringify(b.data || {}));
     todoChanged(b.entity_id);
     return sendJson(res, { ok: true });
@@ -473,13 +473,13 @@ const server = http.createServer(async (req, res) => {
   // the entity_id of a list changed in Configurações › Entidades: the event of the registry first, then the old one goes and the new one
   // comes, as Home Assistant does
   if (url.pathname === "/dev/renomeia" && req.method === "POST") {
-    const { de, para } = await readBody(req);
-    idNoRegistro(de);
-    todos.lists[para] = todos.lists[de];
-    delete todos.lists[de];
-    fire("entity_registry_updated", { action: "update", entity_id: para, old_entity_id: de, changes: { entity_id: de } });
-    for (const c of conns) for (const [sid, sub] of c.subs) if (sub.type === "state") c.event(sid, { event_type: "state_changed", data: { entity_id: de, new_state: null } });
-    todoChanged(para);
+    const { de: src, para: to } = await readBody(req);
+    idInRegistry(src);
+    allItems.lists[to] = allItems.lists[src];
+    delete allItems.lists[src];
+    fire("entity_registry_updated", { action: "update", entity_id: to, old_entity_id: src, changes: { entity_id: src } });
+    for (const c of conns) for (const [sid, sub] of c.subs) if (sub.type === "state") c.event(sid, { event_type: "state_changed", data: { entity_id: src, new_state: null } });
+    todoChanged(to);
     return sendJson(res, { ok: true });
   }
   if (url.pathname === "/dev/fire" && req.method === "POST") {
@@ -490,29 +490,29 @@ const server = http.createServer(async (req, res) => {
   }
   if (url.pathname === "/dev/sono" && req.method === "POST") {
     const { entity_id, state } = await readBody(req);
-    const st = { ...SONO.get(entity_id), entity_id, state };
-    SONO.set(entity_id, st);
+    const st = { ...SLEEP.get(entity_id), entity_id, state };
+    SLEEP.set(entity_id, st);
     for (const c of conns) for (const [sid, sub] of c.subs) if (sub.type === "state") c.event(sid, { event_type: "state_changed", data: { entity_id, new_state: st } });
     return sendJson(res, { ok: true });
   }
   if (url.pathname === "/dev/calendario" && req.method === "POST") {
     const { id } = await readBody(req);
-    model.calendars[id] = daCasa[id];
+    model.calendars[id] = ofHome[id];
     changed(id);
     return sendJson(res, { ok: true });
   }
   if (url.pathname === "/dev/falhas" && req.method === "POST") {
     const b = await readBody(req);
-    for (const [quais, novas] of [[FAILS, b.ws], [FAILS_REST, b.rest], [LONGE, b.longe]]) {
-      quais.clear();
-      for (const x of novas || []) quais.add(x);
+    for (const [whichOnes, newList] of [[FAILS, b.ws], [FAILS_REST, b.rest], [FAR, b.longe]]) {
+      whichOnes.clear();
+      for (const x of newList || []) whichOnes.add(x);
     }
-    COMO.clear();
-    for (const [x, v] of Object.entries(b.como || {})) COMO.set(x, v);
-    fora = false;
+    HOW.clear();
+    for (const [x, v] of Object.entries(b.como || {})) HOW.set(x, v);
+    outside = false;
     return sendJson(res, { ok: true });
   }
-  if (fora) return req.socket.destroy();
+  if (outside) return req.socket.destroy();
   if (req.headers.authorization !== `Bearer ${TOKEN}`) return res.writeHead(401).end("401: Unauthorized");
   // Falar: speech-to-text like Home Assistant's REST API (the transcript is FAKE_STT_TEXT)
   const stt = url.pathname.match(/^\/api\/stt\/(stt\.[a-z0-9_]+)$/);
@@ -550,7 +550,7 @@ const server = http.createServer(async (req, res) => {
   if (m && req.method === "GET") {
     if (!model.calendars[m[1]]) return res.writeHead(400).end();
     const from = Date.parse(url.searchParams.get("start"));
-    if (FAILS_REST.has(m[1]) || (LONGE.has(m[1]) && from > Date.now() + 500 * 86400000)) return res.writeHead(500).end("500: Internal Server Error");
+    if (FAILS_REST.has(m[1]) || (FAR.has(m[1]) && from > Date.now() + 500 * 86400000)) return res.writeHead(500).end("500: Internal Server Error");
     const to = Date.parse(url.searchParams.get("end"));
     if (!(to > from)) return res.writeHead(400).end();
     const api = model.occurrences(m[1], from, to).map((e) => ({
@@ -565,7 +565,7 @@ const server = http.createServer(async (req, res) => {
   res.writeHead(404).end();
 });
 server.on("upgrade", (req, socket, head) => {
-  if (fora) return socket.destroy();
+  if (outside) return socket.destroy();
   const ws = acceptUpgrade(req, socket, head);
   if (ws) new Conn(ws);
 });

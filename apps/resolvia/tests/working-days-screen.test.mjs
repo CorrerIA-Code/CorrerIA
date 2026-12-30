@@ -3,20 +3,20 @@
 import { describe, it, mock } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "./_source.mjs";
-import { proxima, seguinte, primeira, voltaDepois, diasEntre } from "../rootfs/app/services/repeat-types.js";
+import { nextOne, following, first, comesBackLater, daysBetween } from "../rootfs/app/services/repeat-types.js";
 import { ymd, dueInfo } from "../frontend/src/helpers/util.js";
 
 const src = readFileSync(new URL("../frontend/src/core/resolvia-panel.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const REPEAT_PICKS = [{ days: 1 }, { days: 7 }];
-const metodo = (nome, args) => {
+const method = (name, args) => {
   const re = args.replace(/[{}]/g, (c) => `\\${c}`);
-  const m = new RegExp(String.raw`\n  ${nome}\(${re}\) \{([\s\S]*?)\n  \}\n`).exec(src);
-  assert.ok(m, nome);
-  return new Function("proxima", "seguinte", "primeira", "voltaDepois", "diasEntre", "ymd", "parseDue", "REPEAT_PICKS", `return function (${args}) {${m[1]}\n};`)(proxima, seguinte, primeira, voltaDepois, diasEntre, ymd, (d) => (d ? { date: d.slice(0, 10) } : null), REPEAT_PICKS);
+  const m = new RegExp(String.raw`\n  ${name}\(${re}\) \{([\s\S]*?)\n  \}\n`).exec(src);
+  assert.ok(m, name);
+  return new Function("nextOne", "following", "first", "comesBackLater", "daysBetween", "ymd", "parseDue", "REPEAT_PICKS", `return function (${args}) {${m[1]}\n};`)(nextOne, following, first, comesBackLater, daysBetween, ymd, (d) => (d ? { date: d.slice(0, 10) } : null), REPEAT_PICKS);
 };
-const repSpec = metodo("_repSpec", "f");
+const repSpec = method("_repSpec", "f");
 const t = { _repSpec: repSpec, _repKey: (f) => JSON.stringify(repSpec(f)) };
-t._repForm = metodo("_repForm", "rule").bind(t);
+t._repForm = method("_repForm", "rule").bind(t);
 
 describe("Somente dias úteis na janela do item", () => {
   it("a regra com uteis abre com a chave ligada e vai de volta igual", () => {
@@ -31,32 +31,32 @@ describe("Somente dias úteis na janela do item", () => {
     assert.notEqual(f.repeatOrig, t._repKey({ ...f, ruteis: false }), "desligar muda o que se salva");
   });
   it("_ruleSpec leva o uteis ao mudar de lista; _setRule manda sempre true ou false", async () => {
-    const ruleSpec = metodo("_ruleSpec", "rule");
+    const ruleSpec = method("_ruleSpec", "rule");
     assert.deepEqual(ruleSpec({ days: 3, uteis: true }), { days: 3, uteis: true });
     assert.deepEqual(ruleSpec({ tipo: "mes", dia: 5 }), { tipo: "mes", dia: 5 });
-    const enviados = [];
-    const p = { _rulesOk: true, hass: { callWS: async (m) => enviados.push(m) }, _showToast() {} };
-    const setRule = metodo("_setRule", "entityId, { uid, summary, days, tipo, dias, dia, mes, cada, desde, uteis }").bind(p);
+    const sent = [];
+    const p = { _rulesOk: true, hass: { callWS: async (m) => sent.push(m) }, _showToast() {} };
+    const setRule = method("_setRule", "entityId, { uid, summary, days, tipo: kind, dias: dayList, dia: day, mes: month, cada: each, desde: since, uteis: workdays }").bind(p);
     await setRule("todo.casa", { summary: "Pão", days: 1, uteis: true });
     await setRule("todo.casa", { summary: "Pão", days: 1 });
-    assert.deepEqual(enviados.map((m) => m.uteis), [true, false]);
+    assert.deepEqual(sent.map((m) => m.uteis), [true, false]);
   });
   it("ligar a chave muda a data que a repetição pôs; a volta diz o dia útil", () => {
-    const visto = [];
-    const p = { _form: { rmodo: "mes", rdia: 2 }, _setForm: (o) => visto.push(o), _repDate: (f) => ({ date: primeira(repSpec(f), "2026-11-01"), dateAuto: true }) };
-    metodo("_setRepUteis", "on, feat").call(p, true, 0);
-    assert.deepEqual(visto[0], { ruteis: true, date: "2026-11-03", dateAuto: true }, "o dia 2 é Finados");
-    const volta = metodo("_voltaTexto", "rule, item").bind({ _returnLabel: (ms) => ymd(new Date(ms)), _reopenAt: (dias) => Date.now() + dias * 86400000, _diaMs: (d) => new Date(`${d}T12:00:00`).getTime() });
-    assert.match(volta({ days: 1, uteis: true }, null), /^volta \d{4}-\d\d-\d\d$/);
-    assert.match(volta({ days: 1 }, null), /^volta /);
+    const seen = [];
+    const p = { _form: { rmodo: "mes", rdia: 2 }, _setForm: (o) => seen.push(o), _repDate: (f) => ({ date: first(repSpec(f), "2026-11-01"), dateAuto: true }) };
+    method("_setRepWorkdays", "on, feat").call(p, true, 0);
+    assert.deepEqual(seen[0], { ruteis: true, date: "2026-11-03", dateAuto: true }, "o dia 2 é Finados");
+    const back = method("_restoreText", "rule, item").bind({ _returnLabel: (ms) => ymd(new Date(ms)), _reopenAt: (days) => Date.now() + days * 86400000, _dayMs: (d) => new Date(`${d}T12:00:00`).getTime() });
+    assert.match(back({ days: 1, uteis: true }, null), /^volta \d{4}-\d\d-\d\d$/);
+    assert.match(back({ days: 1 }, null), /^volta /);
     // The day it says is the one the server puts (seguinte): paid on the day, late or before
     mock.timers.enable({ apis: ["Date"], now: new Date(2026, 9, 2, 12) });
     try {
-      const mes = (due) => volta({ tipo: "mes", dia: 2, uteis: true }, due && { due });
-      assert.equal(mes("2026-10-02"), "próxima 2026-11-03");
-      assert.equal(mes("2026-08-02"), "próxima 2026-11-03", "two months late: not one that has already passed");
-      assert.equal(mes("2026-11-03"), "próxima 2026-12-02", "paid before: the one after it");
-      assert.equal(mes(null), "próxima 2026-11-03");
+      const month = (due) => back({ tipo: "mes", dia: 2, uteis: true }, due && { due });
+      assert.equal(month("2026-10-02"), "próxima 2026-11-03");
+      assert.equal(month("2026-08-02"), "próxima 2026-11-03", "two months late: not one that has already passed");
+      assert.equal(month("2026-11-03"), "próxima 2026-12-02", "paid before: the one after it");
+      assert.equal(month(null), "próxima 2026-11-03");
     } finally {
       mock.timers.reset();
     }
@@ -79,14 +79,14 @@ describe("a ordem na janela do item", () => {
   it("Repete, depois Prazo, depois Horário, no Editar item", () => {
     const m = /\n  _renderItemSheet\(\) \{([\s\S]*?)\n  \}\n/.exec(src);
     assert.ok(m, "_renderItemSheet");
-    assert.match(m[1], /\n {8}: html`\$\{anexos\}\$\{passos\}\$\{folha\}\$\{onde\}\$\{repete\}\$\{prazo\}\$\{horario\}\$\{tempo\}\$\{dono\}\$\{chegar\}\$\{lugar\}\$\{notas\}\$\{lista\}\$\{this\._botaoLembrar\(f\)\}`\}/);
-    assert.match(m[1], /f\.mode === "add"\n {8}\? html`\$\{lista\}\$\{prazo\}\$\{horario\}\$\{this\._renderDetalhes\(f, \[tiles, anexos, passos, folha, onde, repete, tempo, dono, chegar, \.\.\.lugar, notas\]\)\}`/);
+    assert.match(m[1], /\n {8}: html`\$\{attachments\}\$\{steps\}\$\{sheet\}\$\{where\}\$\{repeats\}\$\{dueDate\}\$\{schedule\}\$\{duration\}\$\{owner\}\$\{arrive\}\$\{place\}\$\{notesList\}\$\{itemList\}\$\{this\._rememberButton\(f\)\}`\}/);
+    assert.match(m[1], /f\.mode === "add"\n {8}\? html`\$\{itemList\}\$\{dueDate\}\$\{schedule\}\$\{this\._renderDetails\(f, \[tiles, attachments, steps, sheet, where, repeats, duration, owner, arrive, \.\.\.place, notesList\]\)\}`/);
   });
   it("o Item antes das fotos, no Novo item e no Editar item", () => {
     const m = /\n  _renderItemSheet\(\) \{([\s\S]*?)\n  \}\n/.exec(src)[1];
-    const tela = m.slice(m.lastIndexOf("return html`"));
-    const [item, campos] = [`"lbl-ic")}Item</span>`, "this._renderDetalhes(f, [tiles, anexos,"].map((x) => tela.indexOf(x));
-    assert.ok(item > 0 && campos > item, `Item ${item}, os outros campos ${campos}`);
+    const screen = m.slice(m.lastIndexOf("return html`"));
+    const [item, fields] = [`"lbl-ic")}Item</span>`, "this._renderDetails(f, [tiles, attachments,"].map((x) => screen.indexOf(x));
+    assert.ok(item > 0 && fields > item, `Item ${item}, os outros campos ${fields}`);
     assert.equal(m.split(`"lbl-ic")}Item</span>`).length, 2, "um campo só");
   });
 });

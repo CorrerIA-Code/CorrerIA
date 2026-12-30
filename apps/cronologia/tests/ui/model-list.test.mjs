@@ -10,29 +10,29 @@ import assert from "node:assert/strict";
 import { nothing } from "../../frontend/vendor/lit-all.min.js";
 import { text, render, click, fire, labels, controls, fakeApi, noSite } from "../_lit.mjs";
 import { toEvent } from "../../frontend/src/core/events.js";
-import { App, NOW, CASA, SAUDE, LEITURA, ANA, DAVI, REX, SCORE, tick } from "./_h_models.mjs";
+import { App, NOW, HOME, HEALTH, READING, ANA, DAVI, REX, SCORE, tick } from "./_h_models.mjs";
 
 // the forms start from today: the clock of the tests is Wednesday, 18 Nov 2026, 10:00
 beforeEach(() => mock.timers.enable({ apis: ["Date"], now: NOW.getTime() }));
 afterEach(() => mock.timers.reset());
 
-const conta = (id, over = {}) => ({ id, descricao: `Conta ${id}`, valor: 100, vencimento: "2026-11-18", pago: false, atrasada: false, tipo: "conta", categoria: "Casa", ...over });
+const account = (id, over = {}) => ({ id, descricao: `Conta ${id}`, valor: 100, vencimento: "2026-11-18", pago: false, atrasada: false, tipo: "conta", categoria: "Casa", ...over });
 const GER = () => ({
   ligado: true,
   versao: "1.81.0",
   contas: [
-    conta("luz", { descricao: "Luz", valor: 180.5, vencimento: "2026-11-15", atrasada: true }),
-    conta("net", { descricao: "Internet", vencimento: "2026-11-17", atrasada: true }),
-    conta("fat", { descricao: "Cartão Azul", tipo: "fatura", itens: 12, categoria: "" }),
-    conta("agua", { descricao: "Água", vencimento: "2026-11-19" }),
-    conta("gas", { descricao: "Gás", vencimento: "2026-11-25" }),
-    conta("paga", { descricao: "Aluguel", pago: true, tipo: "fixo", conta: "Banco Azul" }),
-    conta("longe", { descricao: "IPTU", vencimento: "2026-12-20" }),
-    conta("velha", { descricao: "Paga antes", pago: true, vencimento: "2026-11-01" }),
+    account("luz", { descricao: "Luz", valor: 180.5, vencimento: "2026-11-15", atrasada: true }),
+    account("net", { descricao: "Internet", vencimento: "2026-11-17", atrasada: true }),
+    account("fat", { descricao: "Cartão Azul", tipo: "fatura", itens: 12, categoria: "" }),
+    account("agua", { descricao: "Água", vencimento: "2026-11-19" }),
+    account("gas", { descricao: "Gás", vencimento: "2026-11-25" }),
+    account("paga", { descricao: "Aluguel", pago: true, tipo: "fixo", conta: "Banco Azul" }),
+    account("longe", { descricao: "IPTU", vencimento: "2026-12-20" }),
+    account("velha", { descricao: "Paga antes", pago: true, vencimento: "2026-11-01" }),
   ],
 });
 const COND = { key: "calendar.casa|u-cond|", cal: "calendar.casa", uid: "u-cond", summary: "Condomínio", value: 450, due: "2026-11-20", paid: false, overdue: false, start: "2026-11-20", end: "2026-11-21", description: "#conta\nValor: R$ 450,00" };
-const SEGURO = { key: "k-seg", cal: "calendar.x", uid: "u-seg", summary: "Seguro", value: null, due: "2026-11-18", paid: true, overdue: false, start: "2026-11-18", end: "2026-11-19", description: "#conta" };
+const INSURANCE = { key: "k-seg", cal: "calendar.x", uid: "u-seg", summary: "Seguro", value: null, due: "2026-11-18", paid: true, overdue: false, start: "2026-11-18", end: "2026-11-19", description: "#conta" };
 const MAINT = () => [
   { key: "m1", cal: "calendar.casa", uid: "u1", summary: "Trocar o filtro", state: "vencida", days: -3, due: "2026-11-15", every: { n: 6, unit: "meses" }, who: "Ana", points: 15, progress: 1.1, canMove: true, rooms: ["Cozinha"], equips: ["Purificador"], start: "2026-11-15", end: "2026-11-16", description: "#manutencao" },
   { key: "m2", cal: "calendar.casa", uid: "u2", summary: "Calha", state: "perto", days: 1, due: "2026-11-19", every: { n: 1, unit: "anos" }, canMove: true, progress: 0.9 },
@@ -43,8 +43,8 @@ const MAINT = () => [
 ];
 const med = (over = {}) => toEvent("calendar.saude", { start: isoLocal(at(2026, 11, 18, 8)), end: isoLocal(at(2026, 11, 18, 8, 15)), summary: "Lecitina", description: "#remedio\nDose: 1 comprimido\nQuem toma: Ana", uid: "u-los", ...over });
 const MAN = (over = {}) => toEvent("calendar.casa", { start: "2026-11-15", end: "2026-11-16", summary: "Trocar o filtro", description: "#manutencao\nQuem faz: Ana\nA cada: 6 meses\nAvisar: 7 dias antes\nFeito em: 15/05/2026\nPontos: 15\nCômodo: Cozinha\nEquipamento: Purificador\nfiltro modelo X", uid: "u1", ...over });
-const ROT = (over = {}) => toEvent("calendar.casa", { start: "2026-11-18", end: "2026-11-19", summary: "Passar pano", description: "#rotina\nQuem faz: Davi\nPontos: 20\nPeríodo: Manhã\nVolta: 3 dias depois de feita\nFeito em: 15/11/2026, 12/11/2026\nCômodo: Sala", uid: "u-pano", ...over });
-const CONTA = (over = {}) => toEvent("calendar.casa", { start: "2026-11-18", end: "2026-11-19", summary: "Condomínio", description: "#conta\nValor: R$ 450,00", uid: "u-cond", rrule: "FREQ=MONTHLY", ...over });
+const ITINERARY = (over = {}) => toEvent("calendar.casa", { start: "2026-11-18", end: "2026-11-19", summary: "Passar pano", description: "#rotina\nQuem faz: Davi\nPontos: 20\nPeríodo: Manhã\nVolta: 3 dias depois de feita\nFeito em: 15/11/2026, 12/11/2026\nCômodo: Sala", uid: "u-pano", ...over });
+const ACCOUNT = (over = {}) => toEvent("calendar.casa", { start: "2026-11-18", end: "2026-11-19", summary: "Condomínio", description: "#conta\nValor: R$ 450,00", uid: "u-cond", rrule: "FREQ=MONTHLY", ...over });
 const INV = { comodos: [{ id: "coz", nome: "Cozinha" }, { id: "sala", nome: "Sala" }, { id: "area", nome: "Área" }], equipamentos: [{ id: "pur", nome: "Purificador", comodo: "Cozinha" }, { id: "pur2", nome: "Purificador", comodo: "Área" }, { id: "tv", nome: "TV", comodo: "Sala" }] };
 const withInv = (over = {}) => ({ todos: { lists: [], items: [], app: INV }, ...over });
 
@@ -63,13 +63,13 @@ describe("models: what the calendar shows that is not an event of it", () => {
 
   it("1.182.0: a bill not paid yet, with the day I will pay it, is on that day (the paid one and a day gone by stay on the due day)", () => {
     const a = new App({ home: { gerencia: GER() }, app: { pagar_em: { luz: "2026-11-19", paga: "2026-11-19", net: "2026-11-10" } } });
-    const dia = (d) => a._gerenciaEvents(at(2026, 11, d), at(2026, 11, d + 1)).map((e) => e.key);
-    assert.deepEqual(dia(15), [], "a Luz saiu do vencimento");
-    assert.deepEqual(dia(19), ["gerencia|luz", "gerencia|agua"], "e foi para o dia em que vou pagar");
-    assert.ok(dia(18).includes("gerencia|paga"), "a paga fica no vencimento");
-    assert.deepEqual(dia(17), ["gerencia|net"], "o dia que já passou não vale");
+    const day = (d) => a._gerenciaEvents(at(2026, 11, d), at(2026, 11, d + 1)).map((e) => e.key);
+    assert.deepEqual(day(15), [], "a Luz saiu do vencimento");
+    assert.deepEqual(day(19), ["gerencia|luz", "gerencia|agua"], "e foi para o dia em que vou pagar");
+    assert.ok(day(18).includes("gerencia|paga"), "a paga fica no vencimento");
+    assert.deepEqual(day(17), ["gerencia|net"], "o dia que já passou não vale");
     a._app_.pagar_em = { luz: "2026-11-20" };
-    assert.deepEqual(dia(20), ["gerencia|luz"], "mudou o dia: a lista é feita de novo");
+    assert.deepEqual(day(20), ["gerencia|luz"], "mudou o dia: a lista é feita de novo");
   });
 
   it("a routine that moved to its next date stays, done, on the day it was done; a skipped one, on the day it was due", () => {
@@ -109,7 +109,7 @@ describe("models: what the calendar shows that is not an event of it", () => {
 
 describe("models: Contas a pagar on the Agora", () => {
   it("the open ones up to 8 days ahead and the late ones, late first; the paid of these days after; the sum of the open", () => {
-    const a = new App({ home: { gerencia: GER(), bills: [COND, SEGURO] } });
+    const a = new App({ home: { gerencia: GER(), bills: [COND, INSURANCE] } });
     assert.deepEqual(a._billsList().map((b) => [b.title, b.due, b.paid, b.overdue, b.sub, b.source]), [
       ["Luz", "2026-11-15", false, true, "Casa", "gerencia"],
       ["Internet", "2026-11-17", false, true, "Casa", "gerencia"],
@@ -129,20 +129,20 @@ describe("models: Contas a pagar on the Agora", () => {
   it("nothing late: próximos 8 dias; all paid: tudo pago; the GerencIA out of reach says so", () => {
     const one = new App({ home: { bills: [COND] } });
     assert.equal(text(one._renderBillsPanel()), "Contas a pagar R$ 450 próximos 8 dias 20 nov Condomínio R$ 450,00 · vence em 2 dias · Casa Paguei");
-    const paid = new App({ home: { bills: [SEGURO], gerencia: { ligado: true, erro: "sem resposta", contas: [] } } });
+    const paid = new App({ home: { bills: [INSURANCE], gerencia: { ligado: true, erro: "sem resposta", contas: [] } } });
     assert.equal(text(paid._renderBillsPanel()), "Contas a pagar tudo pago 18 nov Seguro paga GerencIA: sem resposta");
     // The error that already names the app does not say it twice
-    const fechado = new App({ home: { bills: [SEGURO], gerencia: { ligado: true, erro: "O GerencIA não respondeu. Confira se ele está ligado.", contas: [] } } });
-    assert.equal(text(fechado._renderBillsPanel()), "Contas a pagar tudo pago 18 nov Seguro paga O GerencIA não respondeu. Confira se ele está ligado.");
-    const noG = new App({ home: { bills: [SEGURO], gerencia: undefined } });
+    const closed = new App({ home: { bills: [INSURANCE], gerencia: { ligado: true, erro: "O GerencIA não respondeu. Confira se ele está ligado.", contas: [] } } });
+    assert.equal(text(closed._renderBillsPanel()), "Contas a pagar tudo pago 18 nov Seguro paga O GerencIA não respondeu. Confira se ele está ligado.");
+    const noG = new App({ home: { bills: [INSURANCE], gerencia: undefined } });
     assert.match(text(noG._renderBillsPanel()), /tudo pago/);
-    const fat = new App({ home: { gerencia: { ligado: true, contas: [conta("f", { tipo: "fatura", categoria: "x" })] } } });
+    const fat = new App({ home: { gerencia: { ligado: true, contas: [account("f", { tipo: "fatura", categoria: "x" })] } } });
     assert.match(text(fat._renderBillsPanel()), /0 compras/);
   });
 
   it("a tap opens the bill (the sheet of the GerencIA one, the event of the other); Paguei and the undo of each", async () => {
     const api = fakeApi({ payBill: null, unpayBill: null, setCheck: null });
-    const a = new App({ home: { gerencia: GER(), bills: [COND, SEGURO] }, api });
+    const a = new App({ home: { gerencia: GER(), bills: [COND, INSURANCE] }, api });
     const v = a._renderBillsPanel();
     click(v, /^15 nov Luz/);
     assert.deepEqual([a._sheet, a._form.b.id], ["bill", "luz"]);
@@ -193,10 +193,10 @@ describe("models: Contas a pagar on the Agora", () => {
     await click(paid._renderBillSheet(), "Desfazer pagamento");
     assert.deepEqual([api.calls[1], paid._sheet], [["unpayBill", "paga"], null]);
     // gone from the list meanwhile: the one the sheet opened with
-    const gone = new App({ home: { gerencia: undefined }, form: { b: { id: "x", c: conta("x", { vencimento: "2026-11-10", categoria: "", tipo: "fatura", itens: 0 }) } } });
+    const gone = new App({ home: { gerencia: undefined }, form: { b: { id: "x", c: account("x", { vencimento: "2026-11-10", categoria: "", tipo: "fatura", itens: 0 }) } } });
     gone._sheet = "bill";
     assert.equal(text(gone._renderBillSheet()), "Conta x GerencIA · Venceu terça, 10 de novembro R$ 100,00 · 0 compras na fatura Pagar hoje Pagar amanhã Outro dia Paguei");
-    const plain = new App({ form: { b: { id: "y", c: conta("y", { vencimento: "2026-11-25" }) } } });
+    const plain = new App({ form: { b: { id: "y", c: account("y", { vencimento: "2026-11-25" }) } } });
     assert.match(text(plain._renderBillSheet()), /Vence quarta, 25 de novembro R\$ 100,00 Casa Pagar hoje Pagar amanhã Outro dia Paguei$/);
     click(gone._renderBillSheet(), "Fechar");
     assert.equal(gone._sheet, null);
@@ -233,21 +233,21 @@ describe("1.180.0: Pagar hoje e Pagar amanhã na conta do GerencIA", () => {
     assert.deepEqual(so.prefs, [{ pagar_em: null }]);
     await so.undos[0].run();
     assert.deepEqual(so.prefs[1], { pagar_em: { gas: "2026-11-18" } });
-    const nada = new App({ home: { gerencia: GER() }, form: { b: { id: "gas" } } });
-    await click(nada._renderBillSheet(), "Pagar amanhã");
-    await nada.undos[0].run();
-    assert.deepEqual(nada.prefs, [{ pagar_em: { gas: "2026-11-19" } }, { pagar_em: null }]);
+    const nothingVal = new App({ home: { gerencia: GER() }, form: { b: { id: "gas" } } });
+    await click(nothingVal._renderBillSheet(), "Pagar amanhã");
+    await nothingVal.undos[0].run();
+    assert.deepEqual(nothingVal.prefs, [{ pagar_em: { gas: "2026-11-19" } }, { pagar_em: null }]);
   });
   it("a paga e o dia que já passou não têm o dia; a fatura também tem os dois botões", () => {
     const a = new App({ home: { gerencia: GER() }, app: { pagar_em: { paga: "2026-11-18", net: "2026-11-10" } } });
-    const lista = a._billsList();
-    assert.equal(lista.find((b) => b.id === "paga").plan, undefined, "paga: sem o dia");
-    assert.equal(lista.find((b) => b.id === "net").plan, undefined, "o dia já passou");
-    assert.equal(a._pagarEm("net"), null);
+    const itemList = a._billsList();
+    assert.equal(itemList.find((b) => b.id === "paga").plan, undefined, "paga: sem o dia");
+    assert.equal(itemList.find((b) => b.id === "net").plan, undefined, "o dia já passou");
+    assert.equal(a._payOn("net"), null);
   });
   it("pagarTxt: hoje, amanhã e outro dia", async () => {
-    const { pagarTxt } = await import("../../frontend/src/screens/routines/labels.js");
-    assert.deepEqual([pagarTxt(null, NOW), pagarTxt("2026-11-18", NOW), pagarTxt("2026-11-19", NOW), pagarTxt("2026-11-23", NOW)], ["", "pagar hoje", "pagar amanhã", "pagar segunda, 23 de nov"]);
+    const { payTxt } = await import("../../frontend/src/screens/routines/labels.js");
+    assert.deepEqual([payTxt(null, NOW), payTxt("2026-11-18", NOW), payTxt("2026-11-19", NOW), payTxt("2026-11-23", NOW)], ["", "pagar hoje", "pagar amanhã", "pagar segunda, 23 de nov"]);
   });
 });
 
@@ -388,8 +388,8 @@ describe("models: Mais › Rotinas", () => {
     click(v, /^Varrer/);
     assert.equal(a.opened[0].summary, "Varrer");
     // O lápis no fim de cada linha abre o Editar direto (sem ele no Selecionar e num calendário que não muda)
-    const lapis = render(v).html.match(/aria-label="Editar [^"]+"/g) || [];
-    assert.ok(lapis.length >= 1 && lapis.includes('aria-label="Editar Regar"'), lapis.join());
+    const pencil = render(v).html.match(/aria-label="Editar [^"]+"/g) || [];
+    assert.ok(pencil.length >= 1 && pencil.includes('aria-label="Editar Regar"'), pencil.join());
     click(v, "Editar Regar");
     assert.equal(a.opened.at(-1)[0], "evento");
     assert.equal(a.opened.at(-1)[1].ev.summary, "Regar");
@@ -409,7 +409,7 @@ describe("models: Mais › Rotinas", () => {
     assert.deepEqual([a._catQ, a.updates > 1], ["", true], "the X of the field");
     a._catQ = "zzz";
     assert.equal(text(a._renderCatalog()), "Nada com esse nome. Tente outra palavra. Limpar");
-    click(a._buscaNada("", "", () => (a._catQ = "")), "Limpar");
+    click(a._searchNothing("", "", () => (a._catQ = "")), "Limpar");
     assert.equal(controls(a._renderCatalog()).filter((c) => /^Limpar( a busca)?$/.test(c.aria || c.text)).length, 0, "nothing to clear any more");
   });
 
@@ -491,7 +491,7 @@ describe("models: Mais › Rotinas › Selecionar (1.114.0)", () => {
     assert.equal(a._csel, null);
   });
   it("Alterar: cada campo em Manter; Salvar manda quem, pontos e cômodos dos marcados; o Desfazer manda o de antes", async () => {
-    const api = fakeApi({ catalogBulk: (acao, itens) => ({ feitos: itens.length, falhas: [], desfazer: [{ id: "c|Regar", campos: { quem: "Ana" } }] }) });
+    const api = fakeApi({ catalogBulk: (action, items) => ({ feitos: items.length, falhas: [], desfazer: [{ id: "c|Regar", campos: { quem: "Ana" } }] }) });
     const a = new App({ api, home: withInv({ catalog: catalog(), score: SCORE }) });
     a._cselStart("rotina", "c|Regar");
     a._renderCatalog();
@@ -510,12 +510,12 @@ describe("models: Mais › Rotinas › Selecionar (1.114.0)", () => {
     assert.deepEqual(api.calls[1], ["catalogBulk", "alterar", [{ id: "c|Regar", campos: { quem: "Ana" } }]]);
   });
   it("Alterar: Ninguém, Manter de novo, Nenhum, Todos e um cômodo tirado; Cancelar; o Desfazer que falha diz o porquê", async () => {
-    let desfazer = { feitos: 0, falhas: [{ nome: "Regar", erro: "O calendário não deixa." }], desfazer: [] };
+    let undo = { feitos: 0, falhas: [{ nome: "Regar", erro: "O calendário não deixa." }], desfazer: [] };
     const api = fakeApi({
-      catalogBulk: (acao, itens) => {
-        if (itens[0].campos.quem !== "Ana") return { feitos: itens.length, falhas: [], desfazer: [{ id: "c|Regar", campos: { quem: "Ana" } }] };
-        if (desfazer instanceof Error) throw desfazer; // o Desfazer sem conexão
-        return desfazer;
+      catalogBulk: (action, items) => {
+        if (items[0].campos.quem !== "Ana") return { feitos: items.length, falhas: [], desfazer: [{ id: "c|Regar", campos: { quem: "Ana" } }] };
+        if (undo instanceof Error) throw undo; // o Desfazer sem conexão
+        return undo;
       },
     });
     const a = new App({ api, home: withInv({ catalog: catalog(), score: SCORE }) });
@@ -534,29 +534,29 @@ describe("models: Mais › Rotinas › Selecionar (1.114.0)", () => {
     click(a._renderCatBulkSheet(), "Nenhum");
     assert.deepEqual(a._form.comodos, []);
     // Manter de novo em cada campo: nada muda, e o Salvar fica inativo
-    const manter = () => controls(a._renderCatBulkSheet()).filter((c) => c.text === "Manter");
-    for (let i = 0; i < 3; i++) manter()[i].on.click();
+    const keep = () => controls(a._renderCatBulkSheet()).filter((c) => c.text === "Manter");
+    for (let i = 0; i < 3; i++) keep()[i].on.click();
     assert.deepEqual([a._form.quem, a._form.pontos, a._form.comodos], [undefined, undefined, undefined]);
     assert.match(controls(a._renderCatBulkSheet()).find((c) => c.text === "Salvar").attrs, /disabled/);
     await a._cselSave();
     assert.equal(api.calls.length, 0, "nothing to change: nothing sent");
     assert.ok(!controls(a._renderCatBulkSheet()).some((c) => c.text === "Cancelar"), "1.165.2: no Cancelar");
-    await a._fechar(); // o X, o toque fora e o Voltar
+    await a._requestClose(); // o X, o toque fora e o Voltar
     assert.equal(a._sheet, null);
     a._cselAlter();
     click(a._renderCatBulkSheet(), "Ninguém");
     await click(a._renderCatBulkSheet(), "Salvar");
     await tick();
-    const desfaz = a.undos.at(-1);
-    await desfaz.run();
+    const undoes = a.undos.at(-1);
+    await undoes.run();
     await tick();
     assert.equal(a.toasts.at(-1), "Não deu para desfazer: O calendário não deixa.");
-    desfazer = { feitos: 1, falhas: [], desfazer: [] };
-    await desfaz.run();
+    undo = { feitos: 1, falhas: [], desfazer: [] };
+    await undoes.run();
     await tick();
     assert.equal(a.toasts.at(-1), "Desfeito");
-    desfazer = new Error("Sem conexão");
-    await desfaz.run();
+    undo = new Error("Sem conexão");
+    await undoes.run();
     await tick();
     assert.equal(a.toasts.at(-1), "Sem conexão");
   });
@@ -598,14 +598,14 @@ describe("models: the sheet of an event of a model", () => {
     const api = fakeApi({ setCheck: null });
     const a = new App({ api });
     a._sheet = "event";
-    const v = a._renderKindFacts(CONTA());
+    const v = a._renderKindFacts(ACCOUNT());
     assert.equal(text(v), "R$ 450,00 Paguei");
     await click(v, "Paguei");
     assert.deepEqual([api.calls[0][0], api.calls[0][3], a._sheet], ["setCheck", "conta", null]);
-    assert.equal(text(a._renderKindFacts(CONTA({ description: "#conta" }))), "Paguei");
+    assert.equal(text(a._renderKindFacts(ACCOUNT({ description: "#conta" }))), "Paguei");
     const got = [];
     const m = new App({ home: { maint: MAINT(), score: SCORE } });
-    Object.assign(m, { _maintDone: (x, by) => got.push(["feito", x.summary, by]), _maintSkip: (x) => got.push(["pular", x.summary]), _toTomorrow: (e, hoje) => got.push([hoje ? "hoje" : "amanhã", e.summary]) });
+    Object.assign(m, { _maintDone: (x, by) => got.push(["feito", x.summary, by]), _maintSkip: (x) => got.push(["pular", x.summary]), _toTomorrow: (e, today) => got.push([today ? "hoje" : "amanhã", e.summary]) });
     const f = m._renderKindFacts(MAN());
     assert.equal(text(f), "15 pontos para quem fizer A cada 6 meses, contando da última vez Quem faz: Ana Cozinha Purificador Aparece na tela inicial 7 dias antes Feito em 15 mai filtro modelo X Feito hoje Pular Hoje Amanhã Lembrar alguém", "late: Hoje beside Amanhã (1.122.0)");
     click(f, "Feito hoje");
@@ -623,7 +623,7 @@ describe("models: the sheet of an event of a model", () => {
     const got = [];
     const a = new App({ home: { score: SCORE }, api: fakeApi({ skipCheck: null }) });
     Object.assign(a, { _markDone: (it, kind, by) => got.push([it.key, it.points, kind, by]), _toTomorrow: (e) => got.push(["amanhã", e.summary]) });
-    const v = a._renderKindFacts(ROT());
+    const v = a._renderKindFacts(ITINERARY());
     assert.equal(text(v), "Quem faz: Davi Sala 20 pontos para quem fizer De manhã Volta 3 dias depois de feita (na agenda, só a próxima vez) Feito em 15 nov, 12 nov Feito · +20 Pular Amanhã Lembrar alguém");
     await click(v, "Feito · +20");
     await click(v, "Pular");
@@ -632,43 +632,43 @@ describe("models: the sheet of an event of a model", () => {
     assert.deepEqual([got, a.toasts], [[["calendar.casa|u-pano|2026-11-18", 20, "rotina", undefined], ["amanhã", "Passar pano"]], ["Passar pano: pulada"]]);
     const pick = new App({ home: { score: SCORE }, app: { who_pick: true } });
     pick._markDone = (it, kind, by) => got.push([it.summary, kind, by]);
-    await click(pick._renderKindFacts(ROT()), /Ana/);
+    await click(pick._renderKindFacts(ITINERARY()), /Ana/);
     assert.deepEqual(got.at(-1), ["Passar pano", "rotina", "Ana"]);
     // a routine of the calendar that repeats, for another day: no Amanhã, and no button far ahead
-    const far = ROT({ start: "2026-11-25", end: "2026-11-26", rrule: "FREQ=WEEKLY", description: "#rotina" });
+    const far = ITINERARY({ start: "2026-11-25", end: "2026-11-26", rrule: "FREQ=WEEKLY", description: "#rotina" });
     assert.equal(text(new App()._renderKindFacts(far)), "");
     // A próxima vez dela (o next do catálogo) tem o Quem fez, como nas Rotinas futuras; uma vez mais adiante, não
-    const prox = (next) => new App({ home: { score: SCORE, catalog: [{ key: "c|pano", cal: "calendar.casa", uid: "u-pano", kind: "rotina", summary: "Passar pano", next, points: 20 }] }, app: { who_pick: true } });
-    const proxima = prox("2026-11-25");
-    proxima._markDone = (it, kind, by) => got.push([it.key, kind, by]);
-    await click(proxima._renderKindFacts(far), /Beto|Ana/);
+    const nxt = (next) => new App({ home: { score: SCORE, catalog: [{ key: "c|pano", cal: "calendar.casa", uid: "u-pano", kind: "rotina", summary: "Passar pano", next, points: 20 }] }, app: { who_pick: true } });
+    const nextOne = nxt("2026-11-25");
+    nextOne._markDone = (it, kind, by) => got.push([it.key, kind, by]);
+    await click(nextOne._renderKindFacts(far), /Beto|Ana/);
     assert.deepEqual(got.at(-1).slice(0, 2), ["calendar.casa|u-pano|2026-11-25", "rotina"]);
-    assert.equal(text(prox("2026-11-18")._renderKindFacts(far)), "", "não é a próxima vez: nada");
+    assert.equal(text(nxt("2026-11-18")._renderKindFacts(far)), "", "não é a próxima vez: nada");
     assert.equal(text(new App({ home: { catalog: [{ cal: "calendar.casa", uid: "u-pano", kind: "manutencao", next: "2026-11-25" }] } })._renderKindFacts(far)), "");
   });
 
   it("a routine of another day: Fazer hoje beside Pular; in one the calendar repeats, only this time", async () => {
     const got = [];
     const a = new App({ home: { score: SCORE } });
-    a._toTomorrow = (e, hoje) => got.push([hoje ? "hoje" : "amanhã", e.summary, e.rid]);
-    const amanha = ROT({ start: "2026-11-19", end: "2026-11-20" });
-    const v = a._renderKindFacts(amanha);
+    a._toTomorrow = (e, today) => got.push([today ? "hoje" : "amanhã", e.summary, e.rid]);
+    const tomorrow = ITINERARY({ start: "2026-11-19", end: "2026-11-20" });
+    const v = a._renderKindFacts(tomorrow);
     assert.match(text(v), /Feito · \+20 Pular Fazer hoje Lembrar alguém$/);
     assert.doesNotMatch(text(v), /Amanhã/, "no Amanhã: it is already tomorrow");
     click(v, "Fazer hoje");
-    const rep = ROT({ start: "2026-11-19", end: "2026-11-20", rrule: "FREQ=DAILY;INTERVAL=3", recurrence_id: "20261119", description: "#rotina\nPontos: 5" });
+    const rep = ITINERARY({ start: "2026-11-19", end: "2026-11-20", rrule: "FREQ=DAILY;INTERVAL=3", recurrence_id: "20261119", description: "#rotina\nPontos: 5" });
     click(a._renderKindFacts(rep), "Fazer hoje");
     assert.deepEqual(got, [["hoje", "Passar pano", null], ["hoje", "Passar pano", "20261119"]]);
     // today, done or a whole series (no rid): no Fazer hoje
-    assert.doesNotMatch(text(a._renderKindFacts(ROT())), /Fazer hoje/);
-    assert.doesNotMatch(text(a._renderKindFacts(ROT({ ...rep, recurrence_id: undefined, rrule: "FREQ=DAILY;INTERVAL=3" }))), /Fazer hoje/);
-    const feita = new App({ home: { score: SCORE, checks: { "calendar.casa|u-pano|2026-11-19": { at: isoLocal(at(2026, 11, 18, 9)), by: "Ana" } } } });
-    assert.doesNotMatch(text(feita._renderKindFacts(amanha)), /Fazer hoje/);
+    assert.doesNotMatch(text(a._renderKindFacts(ITINERARY())), /Fazer hoje/);
+    assert.doesNotMatch(text(a._renderKindFacts(ITINERARY({ ...rep, recurrence_id: undefined, rrule: "FREQ=DAILY;INTERVAL=3" }))), /Fazer hoje/);
+    const done = new App({ home: { score: SCORE, checks: { "calendar.casa|u-pano|2026-11-19": { at: isoLocal(at(2026, 11, 18, 9)), by: "Ana" } } } });
+    assert.doesNotMatch(text(done._renderKindFacts(tomorrow)), /Fazer hoje/);
     // the call: the rid only for this time of one the calendar repeats
     const api = fakeApi({ toTomorrow: { undo: false } });
     const b = new App({ api });
     await b._toTomorrow(rep, true);
-    await b._toTomorrow(amanha, true);
+    await b._toTomorrow(tomorrow, true);
     assert.deepEqual(api.calls, [["toTomorrow", "calendar.casa", "u-pano", true, "20261119"], ["toTomorrow", "calendar.casa", "u-pano", true]]);
     assert.deepEqual([b.toasts.at(-1), b.undos.at(-1)], ["Passar pano: fica para hoje", null]);
   });
@@ -676,71 +676,71 @@ describe("models: the sheet of an event of a model", () => {
   it("1.181.0: in one the calendar repeats, Amanhã moves only this time, when the series has no other time tomorrow", async () => {
     const got = [];
     const a = new App({ home: { score: SCORE } });
-    a._toTomorrow = (e, hoje) => got.push([hoje ? "hoje" : "amanhã", e.rid]);
-    const serie = ROT({ rrule: "FREQ=DAILY;INTERVAL=10", recurrence_id: "20261118", description: "#rotina\nPontos: 5" });
-    a._serieNoDia = () => false;
-    const v = a._renderKindFacts(serie);
+    a._toTomorrow = (e, today) => got.push([today ? "hoje" : "amanhã", e.rid]);
+    const series = ITINERARY({ rrule: "FREQ=DAILY;INTERVAL=10", recurrence_id: "20261118", description: "#rotina\nPontos: 5" });
+    a._seriesOnDay = () => false;
+    const v = a._renderKindFacts(series);
     assert.match(text(v), /Pular Amanhã Lembrar alguém$/);
     click(v, "Amanhã");
     assert.deepEqual(got, [["amanhã", "20261118"]]);
     // another time of the series tomorrow (todo dia): no Amanhã; a late one with another time today: no Hoje
-    a._serieNoDia = () => true;
-    assert.doesNotMatch(text(a._renderKindFacts(serie)), /Amanhã|Hoje/);
+    a._seriesOnDay = () => true;
+    assert.doesNotMatch(text(a._renderKindFacts(series)), /Amanhã|Hoje/);
     // the whole series (no rid) or done: no Amanhã
-    a._serieNoDia = () => false;
-    assert.doesNotMatch(text(a._renderKindFacts(ROT({ rrule: "FREQ=DAILY;INTERVAL=10", description: "#rotina" }))), /Amanhã/);
-    const feita = new App({ home: { score: SCORE, checks: { "calendar.casa|u-pano|20261118": { at: isoLocal(at(2026, 11, 18, 9)), by: "Ana" } } } });
-    feita._serieNoDia = () => false;
-    assert.doesNotMatch(text(feita._renderKindFacts(serie)), /Amanhã/);
-    // _serieNoDia: another time (cal, uid, other rid) on that day
+    a._seriesOnDay = () => false;
+    assert.doesNotMatch(text(a._renderKindFacts(ITINERARY({ rrule: "FREQ=DAILY;INTERVAL=10", description: "#rotina" }))), /Amanhã/);
+    const done = new App({ home: { score: SCORE, checks: { "calendar.casa|u-pano|20261118": { at: isoLocal(at(2026, 11, 18, 9)), by: "Ana" } } } });
+    done._seriesOnDay = () => false;
+    assert.doesNotMatch(text(done._renderKindFacts(series)), /Amanhã/);
+    // _seriesOnDay: another time (cal, uid, other rid) on that day
     const s = new App();
-    const tem = [{ cal: "calendar.casa", uid: "u-pano", rid: "20261119", start: at(2026, 11, 19, 0) }];
-    s._store = { query: () => tem };
-    assert.equal(s._serieNoDia({ cal: "calendar.casa", uid: "u-pano", rid: "20261118" }, at(2026, 11, 19, 0)), true);
-    assert.equal(s._serieNoDia({ cal: "calendar.casa", uid: "u-pano", rid: "20261119" }, at(2026, 11, 19, 0)), false, "the same time");
-    assert.equal(s._serieNoDia({ cal: "calendar.casa", uid: "outro", rid: "20261118" }, at(2026, 11, 19, 0)), false, "another event");
+    const has = [{ cal: "calendar.casa", uid: "u-pano", rid: "20261119", start: at(2026, 11, 19, 0) }];
+    s._store = { query: () => has };
+    assert.equal(s._seriesOnDay({ cal: "calendar.casa", uid: "u-pano", rid: "20261118" }, at(2026, 11, 19, 0)), true);
+    assert.equal(s._seriesOnDay({ cal: "calendar.casa", uid: "u-pano", rid: "20261119" }, at(2026, 11, 19, 0)), false, "the same time");
+    assert.equal(s._seriesOnDay({ cal: "calendar.casa", uid: "outro", rid: "20261118" }, at(2026, 11, 19, 0)), false, "another event");
     // the call: Amanhã with the rid
     const api = fakeApi({ toTomorrow: { undo: false } });
     const b = new App({ api });
-    await b._toTomorrow(serie);
+    await b._toTomorrow(series);
     assert.deepEqual(api.calls, [["toTomorrow", "calendar.casa", "u-pano", false, "20261118"]]);
     assert.deepEqual([b.toasts.at(-1), b.undos.at(-1)], ["Passar pano: fica para amanhã", null]);
     // The time that already went to another day comes with the rid and without the rule: only it moves again
-    const solta = ROT({ recurrence_id: "20261111", description: "#rotina\nPontos: 5" });
-    await b._toTomorrow(solta);
+    const release = ITINERARY({ recurrence_id: "20261111", description: "#rotina\nPontos: 5" });
+    await b._toTomorrow(release);
     assert.deepEqual(api.calls.at(-1), ["toTomorrow", "calendar.casa", "u-pano", false, "20261111"]);
-    assert.match(text(a._renderKindFacts(solta)), /Pular Amanhã Lembrar alguém$/);
-    a._serieNoDia = () => true;
-    assert.doesNotMatch(text(a._renderKindFacts(solta)), /Amanhã/, "the series has its own time tomorrow");
+    assert.match(text(a._renderKindFacts(release)), /Pular Amanhã Lembrar alguém$/);
+    a._seriesOnDay = () => true;
+    assert.doesNotMatch(text(a._renderKindFacts(release)), /Amanhã/, "the series has its own time tomorrow");
   });
 
   it("done, skipped or done in part: how it is, with Desfazer", async () => {
     const api = fakeApi({ setCheck: null });
     const key = "calendar.casa|u-pano|2026-11-18";
-    const state = (chk, ev = ROT({ description: "#rotina\nPontos: 20" }), o = {}) => new App({ home: { checks: { [key]: chk }, score: SCORE, ...o }, api });
+    const state = (chk, ev = ITINERARY({ description: "#rotina\nPontos: 20" }), o = {}) => new App({ home: { checks: { [key]: chk }, score: SCORE, ...o }, api });
     const done = state({ at: isoLocal(at(2026, 11, 18, 9, 30)), by: "Ana" });
-    const v = done._renderKindFacts(ROT({ description: "#rotina\nPontos: 20" }));
+    const v = done._renderKindFacts(ITINERARY({ description: "#rotina\nPontos: 20" }));
     assert.equal(text(v), "20 pontos para quem fizer Feito hoje às 09:30 · Ana Desfazer");
     await click(v, "Desfazer");
     assert.deepEqual(api.calls[0], ["setCheck", key, false, "rotina"]);
     const skipped = state({ skipped: true, at: isoLocal(at(2026, 11, 17, 21)) });
-    assert.equal(text(skipped._renderKindFacts(ROT({ description: "#rotina" }))), "Pulada 17 nov às 21:00 Desfazer");
-    await click(skipped._renderKindFacts(ROT({ description: "#rotina" })), "Desfazer");
-    assert.equal(text(state({ skipped: true })._renderKindFacts(ROT({ description: "#rotina" }))), "Pulada Desfazer");
+    assert.equal(text(skipped._renderKindFacts(ITINERARY({ description: "#rotina" }))), "Pulada 17 nov às 21:00 Desfazer");
+    await click(skipped._renderKindFacts(ITINERARY({ description: "#rotina" })), "Desfazer");
+    assert.equal(text(state({ skipped: true })._renderKindFacts(ITINERARY({ description: "#rotina" }))), "Pulada Desfazer");
     // a part done today: the rest is for tomorrow; a part of another day: Feito for what is left
     const part = state({ part: { frac: 0.5 }, at: isoLocal(at(2026, 11, 18, 9)), by: "Ana" });
-    assert.equal(text(part._renderKindFacts(ROT({ description: "#rotina\nPontos: 20" }))), "20 pontos para quem fizer 50% feito hoje às 09:00 · Ana · o resto amanhã Desfazer");
-    await click(part._renderKindFacts(ROT({ description: "#rotina\nPontos: 20" })), "Desfazer");
+    assert.equal(text(part._renderKindFacts(ITINERARY({ description: "#rotina\nPontos: 20" }))), "20 pontos para quem fizer 50% feito hoje às 09:00 · Ana · o resto amanhã Desfazer");
+    await click(part._renderKindFacts(ITINERARY({ description: "#rotina\nPontos: 20" })), "Desfazer");
     const got = [];
     const old = state({ part: { frac: 0.25 }, at: isoLocal(at(2026, 11, 17, 9)) });
     old._markDone = (it, kind, by) => got.push([it.points, kind, by]);
-    const ov = old._renderKindFacts(ROT({ description: "#rotina\nPontos: 20" }));
+    const ov = old._renderKindFacts(ITINERARY({ description: "#rotina\nPontos: 20" }));
     assert.equal(text(ov), "20 pontos para quem fizer 25% feito 17 nov às 09:00 · falta 75% Desfazer Feito · +15 Lembrar alguém");
     await click(ov, "Feito · +15");
     const oldPick = state({ part: { frac: 0.25 }, at: isoLocal(at(2026, 11, 17, 9)) });
     oldPick._app_.who_pick = true;
     oldPick._markDone = (it, kind, by) => got.push([it.points, kind, by]);
-    await click(oldPick._renderKindFacts(ROT({ description: "#rotina\nPontos: 20" })), /Davi/);
+    await click(oldPick._renderKindFacts(ITINERARY({ description: "#rotina\nPontos: 20" })), /Davi/);
     assert.deepEqual(got, [[20, "rotina", undefined], [20, "rotina", "Davi"]]);
     assert.equal(api.calls.length, 3);
   });
@@ -748,9 +748,9 @@ describe("models: the sheet of an event of a model", () => {
 
 describe("models: Adicionar a model", () => {
   it("the calendar of a model: one named like it that takes changes, else the default one, else the first", () => {
-    const a = new App({ cals: [LEITURA, CASA, SAUDE], def: "calendar.saude" });
+    const a = new App({ cals: [READING, HOME, HEALTH], def: "calendar.saude" });
     assert.deepEqual(["remedio", "conta", "rotina", "manutencao"].map((k) => a._kindCal(k)), ["calendar.saude", "calendar.saude", "calendar.casa", "calendar.casa"]);
-    assert.equal(new App({ cals: [LEITURA, CASA] })._kindCal("conta"), "calendar.feriados", "no default: the first");
+    assert.equal(new App({ cals: [READING, HOME] })._kindCal("conta"), "calendar.feriados", "no default: the first");
     assert.equal(new App({ cals: [] })._kindCal("remedio"), null);
   });
 
@@ -807,19 +807,19 @@ describe("models: Adicionar a model", () => {
     assert.deepEqual(freq("FREQ=WEEKLY;BYDAY=1MO,XX"), ["semana", 3, [1], "sempre", "2026-12-18"]);
     // O A cada… em qualquer unidade. Antes, o de 2 semanas, o de 3 meses e o de todo ano se
     // perdiam ao editar; o remédio não tem o Todo mês, e o de todo mês abre no A cada 1 mês
-    const cada = (ev) => { const f = open(ev); return [f.freq, f.interval, f.intervalU, f.byday]; };
-    assert.deepEqual(cada(med({ rrule: "FREQ=MONTHLY" })), ["intervalo", 1, "meses", [3]]);
-    assert.deepEqual(cada(med({ rrule: "FREQ=YEARLY" })), ["intervalo", 1, "anos", [3]]);
-    assert.deepEqual(cada(med({ rrule: "FREQ=WEEKLY;INTERVAL=2;BYDAY=TU,TH" })), ["intervalo", 2, "semanas", [2, 4]]);
-    assert.deepEqual(cada(med({ rrule: "FREQ=WEEKLY;INTERVAL=3" })), ["intervalo", 3, "semanas", [3]]);
-    assert.deepEqual(cada(med({ rrule: "FREQ=MONTHLY;INTERVAL=3" })), ["intervalo", 3, "meses", [3]]);
-    assert.equal(open(ROT({ description: "#rotina", rrule: "FREQ=MONTHLY" })).freq, "mensal", "a rotina tem o Todo mês");
-    const c = open(CONTA());
+    const each = (ev) => { const f = open(ev); return [f.freq, f.interval, f.intervalU, f.byday]; };
+    assert.deepEqual(each(med({ rrule: "FREQ=MONTHLY" })), ["intervalo", 1, "meses", [3]]);
+    assert.deepEqual(each(med({ rrule: "FREQ=YEARLY" })), ["intervalo", 1, "anos", [3]]);
+    assert.deepEqual(each(med({ rrule: "FREQ=WEEKLY;INTERVAL=2;BYDAY=TU,TH" })), ["intervalo", 2, "semanas", [2, 4]]);
+    assert.deepEqual(each(med({ rrule: "FREQ=WEEKLY;INTERVAL=3" })), ["intervalo", 3, "semanas", [3]]);
+    assert.deepEqual(each(med({ rrule: "FREQ=MONTHLY;INTERVAL=3" })), ["intervalo", 3, "meses", [3]]);
+    assert.equal(open(ITINERARY({ description: "#rotina", rrule: "FREQ=MONTHLY" })).freq, "mensal", "a rotina tem o Todo mês");
+    const c = open(ACCOUNT());
     assert.deepEqual([c.kind, c.value, c.repeat, c.dest, c.allDay, c.times], ["conta", "450,00", "mensal", "cal", true, ["09:00"]]);
-    assert.deepEqual([open(CONTA({ rrule: "FREQ=YEARLY" })).repeat, open(CONTA({ rrule: null })).repeat], ["anual", "nao"]);
-    const outra = (rrule) => { const f = open(CONTA({ rrule })); return [f.repeat, f.cada]; };
-    assert.deepEqual([outra("FREQ=MONTHLY;INTERVAL=2"), outra("FREQ=WEEKLY"), outra("FREQ=YEARLY;INTERVAL=2")], [["outro", { n: 2, unit: "meses" }], ["outro", { n: 1, unit: "semanas" }], ["outro", { n: 2, unit: "anos" }]], "1.219.0: a que não é de todo mês nem de todo ano abre no Outro");
-    const bad = open(CONTA({ description: "#conta" }));
+    assert.deepEqual([open(ACCOUNT({ rrule: "FREQ=YEARLY" })).repeat, open(ACCOUNT({ rrule: null })).repeat], ["anual", "nao"]);
+    const another = (rrule) => { const f = open(ACCOUNT({ rrule })); return [f.repeat, f.cada]; };
+    assert.deepEqual([another("FREQ=MONTHLY;INTERVAL=2"), another("FREQ=WEEKLY"), another("FREQ=YEARLY;INTERVAL=2")], [["outro", { n: 2, unit: "meses" }], ["outro", { n: 1, unit: "semanas" }], ["outro", { n: 2, unit: "anos" }]], "1.219.0: a que não é de todo mês nem de todo ano abre no Outro");
+    const bad = open(ACCOUNT({ description: "#conta" }));
     assert.equal(bad.value, "", "a bill without its value");
     // a maintenance of an equipment: the item of that name in its room; the rooms by their names
     const man = open(MAN(), { home: withInv() });
@@ -829,11 +829,11 @@ describe("models: Adicionar a model", () => {
     const any = toEvent("calendar.casa", { start: "2026-11-15", end: "2026-11-16", summary: "x", description: "#manutencao\nA cada: 1 ano\nEquipamento: TV", uid: "u9" });
     assert.deepEqual([open(any, { home: withInv() }).equips, open(any, { home: withInv() }).room, open(any).equips], [["tv"], null, []]);
     // a routine that comes back N days after done
-    const r = open(ROT());
+    const r = open(ITINERARY());
     assert.deepEqual([r.freq, r.afterN, r.wasAfter, r.period, r.history, r.points], ["depois", 3, true, "manha", ["2026-11-15", "2026-11-12"], 20]);
-    const sem2 = open(ROT({ description: "#rotina\nVolta: 2 semanas depois de feita" }));
-    assert.deepEqual([sem2.afterN, sem2.afterU], [2, "semanas"], "1.219.0: na unidade em que está escrito");
-    assert.equal(open(ROT({ start: isoLocal(at(2026, 11, 18, 7)), end: isoLocal(at(2026, 11, 18, 7, 30)), description: "#rotina\nPeríodo: Manhã" })).period, "", "at a time: no part of the day");
+    const without2 = open(ITINERARY({ description: "#rotina\nVolta: 2 semanas depois de feita" }));
+    assert.deepEqual([without2.afterN, without2.afterU], [2, "semanas"], "1.219.0: na unidade em que está escrito");
+    assert.equal(open(ITINERARY({ start: isoLocal(at(2026, 11, 18, 7)), end: isoLocal(at(2026, 11, 18, 7, 30)), description: "#rotina\nPeríodo: Manhã" })).period, "", "at a time: no part of the day");
     // a copy: a new one, on the same calendar when it takes new events
     const copy = open(med({ recurrence_id: "r1" }), {}, { copy: true });
     assert.deepEqual([copy.mode, copy.cal, copy.rid], ["add", "calendar.saude", null]);
@@ -858,8 +858,8 @@ describe("models: the form as events of the Home Assistant", () => {
     const next = (over) => evs("remedio", { times: ["08:00"], ...over })[0].start.slice(0, 10);
     assert.deepEqual([next({ freq: "alternado" }), next({ freq: "intervalo", interval: 5 }), next({ freq: "intervalo", interval: 1, intervalU: "meses" }), next({ freq: "mensal" }), next({ freq: "semana", byday: [3, 5] }), next({ freq: "semana", byday: [3] }), next({ freq: "uma" })], ["2026-11-20", "2026-11-23", "2026-12-18", "2026-12-18", "2026-11-20", "2026-11-25", "2026-11-18"]);
     // A cada 2 semanas, na quarta: a de hoje já passou, então a daqui a duas; com a sexta também, a desta semana
-    const semanas = (byday, over = {}) => next({ freq: "intervalo", interval: 2, intervalU: "semanas", byday, ...over });
-    assert.deepEqual([semanas([3]), semanas([3, 5]), semanas([1, 3]), semanas([4], { times: ["20:00"] }), next({ freq: "intervalo", interval: 1, intervalU: "anos" })], ["2026-12-02", "2026-11-20", "2026-11-30", "2026-11-19", "2027-11-18"]);
+    const weekList = (byday, over = {}) => next({ freq: "intervalo", interval: 2, intervalU: "semanas", byday, ...over });
+    assert.deepEqual([weekList([3]), weekList([3, 5]), weekList([1, 3]), weekList([4], { times: ["20:00"] }), next({ freq: "intervalo", interval: 1, intervalU: "anos" })], ["2026-12-02", "2026-11-20", "2026-11-30", "2026-11-19", "2027-11-18"]);
     assert.equal(evs("remedio", { freq: "semana", byday: [5, 1], date: "2026-11-19", times: ["08:00"] })[0].start.slice(0, 10), "2026-11-20", "the first of the days of the week chosen");
     assert.equal(evs("remedio", { freq: "mensal", date: "2026-10-31", times: ["08:00"] })[0].start.slice(0, 10), "2026-11-30", "1.221.0: the 31st in November is the 30th (not 01/12)");
     assert.equal(evs("remedio", { alert: false, notes: "em jejum" })[0].description, "#remédio\nAviso no celular: não\nem jejum");
@@ -894,57 +894,57 @@ describe("models: the form as events of the Home Assistant", () => {
 
   // Editar o nome, o horário ou o valor não mexe na repetição; o que a janela não mostra (o fim por COUNT, o dia do mês) continua na agenda
   it("editing without touching the repetition keeps the rule of the calendar as it is; changing it writes the new one", () => {
-    const edita = (ev, muda = {}) => {
+    const edits = (ev, change = {}) => {
       const a = new App();
       a._openKindForm({ ev });
-      Object.assign(a._form, muda);
+      Object.assign(a._form, change);
       return a._kindEvents(a._form)[0].rrule;
     };
-    const fim = "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,WE;COUNT=10";
-    assert.equal(edita(med({ rrule: `RRULE:${fim}` }), { title: "Outro nome", times: ["09:00"] }), fim);
-    assert.equal(edita(med({ rrule: fim }), { interval: "3" }), "FREQ=WEEKLY;INTERVAL=3;BYDAY=MO,WE");
-    const conta = "FREQ=MONTHLY;UNTIL=20271210";
-    assert.equal(edita(CONTA({ rrule: conta }), { value: "99,90" }), conta, "a conta com fim continua com o fim");
-    assert.equal(edita(CONTA({ rrule: conta }), { repeat: "outro", cada: { n: 3, unit: "meses" } }), "FREQ=MONTHLY;INTERVAL=3");
-    assert.equal(edita(CONTA({ rrule: conta }), { repeat: "nao" }), undefined);
+    const end = "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,WE;COUNT=10";
+    assert.equal(edits(med({ rrule: `RRULE:${end}` }), { title: "Outro nome", times: ["09:00"] }), end);
+    assert.equal(edits(med({ rrule: end }), { interval: "3" }), "FREQ=WEEKLY;INTERVAL=3;BYDAY=MO,WE");
+    const account = "FREQ=MONTHLY;UNTIL=20271210";
+    assert.equal(edits(ACCOUNT({ rrule: account }), { value: "99,90" }), account, "a conta com fim continua com o fim");
+    assert.equal(edits(ACCOUNT({ rrule: account }), { repeat: "outro", cada: { n: 3, unit: "meses" } }), "FREQ=MONTHLY;INTERVAL=3");
+    assert.equal(edits(ACCOUNT({ rrule: account }), { repeat: "nao" }), undefined);
   });
 
   // A conta do dia 31 não aparecia em fevereiro, abril, junho, setembro e novembro
   it("the 29th, the 30th and the 31st: the last day in the shorter months, and the window says it", () => {
-    const FIM = { 29: ";BYMONTHDAY=28,29;BYSETPOS=-1", 30: ";BYMONTHDAY=28,29,30;BYSETPOS=-1", 31: ";BYMONTHDAY=28,29,30,31;BYSETPOS=-1" };
-    const CURTOS = /Nos meses curtos, no último dia\./;
-    const regra = (kind, over) => evs(kind, { value: "10", ...over })[0].rrule;
-    assert.deepEqual([28, 29, 30, 31].map((d) => regra("conta", { date: `2026-12-${d}` })), ["FREQ=MONTHLY", ...[29, 30, 31].map((d) => `FREQ=MONTHLY${FIM[d]}`)]);
-    assert.equal(regra("conta", { date: "2026-12-31", repeat: "outro", cada: { n: 6, unit: "meses" } }), `FREQ=MONTHLY;INTERVAL=6${FIM[31]}`);
-    assert.equal(regra("rotina", { date: "2026-12-31", freq: "mensal", dur: "ate", until: "2027-12-31" }), `FREQ=MONTHLY;UNTIL=20271231${FIM[31]}`);
-    assert.deepEqual([regra("conta", { date: "2028-02-29", repeat: "anual" }), regra("conta", { date: "2026-12-31", repeat: "anual" })], ["FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=28,29;BYSETPOS=-1", "FREQ=YEARLY"]);
+    const END = { 29: ";BYMONTHDAY=28,29;BYSETPOS=-1", 30: ";BYMONTHDAY=28,29,30;BYSETPOS=-1", 31: ";BYMONTHDAY=28,29,30,31;BYSETPOS=-1" };
+    const SHORTS = /Nos meses curtos, no último dia\./;
+    const ruleDef = (kind, over) => evs(kind, { value: "10", ...over })[0].rrule;
+    assert.deepEqual([28, 29, 30, 31].map((d) => ruleDef("conta", { date: `2026-12-${d}` })), ["FREQ=MONTHLY", ...[29, 30, 31].map((d) => `FREQ=MONTHLY${END[d]}`)]);
+    assert.equal(ruleDef("conta", { date: "2026-12-31", repeat: "outro", cada: { n: 6, unit: "meses" } }), `FREQ=MONTHLY;INTERVAL=6${END[31]}`);
+    assert.equal(ruleDef("rotina", { date: "2026-12-31", freq: "mensal", dur: "ate", until: "2027-12-31" }), `FREQ=MONTHLY;UNTIL=20271231${END[31]}`);
+    assert.deepEqual([ruleDef("conta", { date: "2028-02-29", repeat: "anual" }), ruleDef("conta", { date: "2026-12-31", repeat: "anual" })], ["FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=28,29;BYSETPOS=-1", "FREQ=YEARLY"]);
     // a dose do dia 31 com a hora de hoje já passada começa no último dia do mês seguinte, e a regra é a do dia 31
     mock.timers.setTime(at(2027, 1, 31, 10).getTime());
     const [dose] = evs("remedio", { freq: "intervalo", interval: 1, intervalU: "meses", date: "2027-01-31", times: ["08:00"] });
-    assert.deepEqual([dose.start.slice(0, 10), dose.rrule], ["2027-02-28", `FREQ=MONTHLY${FIM[31]}`]);
+    assert.deepEqual([dose.start.slice(0, 10), dose.rrule], ["2027-02-28", `FREQ=MONTHLY${END[31]}`]);
     mock.timers.setTime(NOW.getTime());
 
     // a que já existe, aberta na vez de 28 de fevereiro: é de todo mês, do dia 31, e continua dele; noutra data, é do dia novo
-    const abre = (over) => { const a = new App(); a._openKindForm({ ev: CONTA({ start: "2027-02-28", end: "2027-03-01", rrule: `FREQ=MONTHLY${FIM[31]}`, recurrence_id: "20270228", ...over }) }); return a; };
-    const salva = (a, muda = {}) => (Object.assign(a._form, muda), a._kindEvents(a._form)[0].rrule);
-    assert.deepEqual([abre()._form.repeat, abre()._form.date], ["mensal", "2027-02-28"]);
-    assert.equal(salva(abre(), { value: "99,90" }), `FREQ=MONTHLY${FIM[31]}`);
-    assert.equal(salva(abre(), { repeat: "outro", cada: { n: 2, unit: "meses" } }), `FREQ=MONTHLY;INTERVAL=2${FIM[31]}`);
-    assert.equal(salva(abre(), { date: "2027-02-10" }), "FREQ=MONTHLY");
-    assert.equal(salva(abre({ start: "2027-03-31", end: "2027-04-01", rrule: "FREQ=MONTHLY;UNTIL=20281231" }), { value: "99,90" }), `FREQ=MONTHLY;UNTIL=20281231${FIM[31]}`, "a de antes da 1.221.0, ao salvar");
-    const dias5e20 = "FREQ=MONTHLY;BYMONTHDAY=5,20";
-    assert.equal(salva(abre({ start: "2027-03-20", end: "2027-03-21", rrule: dias5e20 }), { value: "99,90" }), dias5e20, "feita em outro app: fica");
+    const opens = (over) => { const a = new App(); a._openKindForm({ ev: ACCOUNT({ start: "2027-02-28", end: "2027-03-01", rrule: `FREQ=MONTHLY${END[31]}`, recurrence_id: "20270228", ...over }) }); return a; };
+    const saves = (a, change = {}) => (Object.assign(a._form, change), a._kindEvents(a._form)[0].rrule);
+    assert.deepEqual([opens()._form.repeat, opens()._form.date], ["mensal", "2027-02-28"]);
+    assert.equal(saves(opens(), { value: "99,90" }), `FREQ=MONTHLY${END[31]}`);
+    assert.equal(saves(opens(), { repeat: "outro", cada: { n: 2, unit: "meses" } }), `FREQ=MONTHLY;INTERVAL=2${END[31]}`);
+    assert.equal(saves(opens(), { date: "2027-02-10" }), "FREQ=MONTHLY");
+    assert.equal(saves(opens({ start: "2027-03-31", end: "2027-04-01", rrule: "FREQ=MONTHLY;UNTIL=20281231" }), { value: "99,90" }), `FREQ=MONTHLY;UNTIL=20281231${END[31]}`, "a de antes da 1.221.0, ao salvar");
+    const days5and20 = "FREQ=MONTHLY;BYMONTHDAY=5,20";
+    assert.equal(saves(opens({ start: "2027-03-20", end: "2027-03-21", rrule: days5and20 }), { value: "99,90" }), days5and20, "feita em outro app: fica");
 
     // a frase embaixo do Repete: só quando muda algo
-    const frase = (a, muda = {}) => (Object.assign(a._form, muda), text(a._renderKindForm()));
-    const nova = (kind, over) => form(kind, { value: "10", ...over });
-    assert.match(frase(nova("conta", { date: "2026-12-31" })), /Último dia útil Nos meses curtos, no último dia\./);
-    assert.match(frase(abre()), CURTOS, "na vez de 28 de fevereiro, também");
-    for (const a of [nova("conta", { date: "2026-12-28" }), nova("conta", { date: "2026-12-31", repeat: "nao" }), nova("conta", { date: "2026-12-31", repeat: "anual" }), nova("rotina", { date: "2026-12-31", freq: "diario" }), nova("conta", { date: "2026-12-31", repeat: "outro", cada: { n: 2, unit: "semanas" } })]) assert.doesNotMatch(frase(a), CURTOS);
-    assert.match(frase(nova("rotina", { date: "2026-12-31", freq: "mensal" })), CURTOS);
-    assert.match(frase(nova("remedio", { date: "2026-12-30", freq: "intervalo", interval: 3, intervalU: "meses" })), CURTOS);
-    assert.match(frase(nova("conta", { date: "2028-02-29", repeat: "anual" })), /Nos anos sem 29 de fevereiro, no dia 28\./);
-    assert.doesNotMatch(frase(nova("conta", { date: "" })), CURTOS, "sem a data");
+    const sentence = (a, change = {}) => (Object.assign(a._form, change), text(a._renderKindForm()));
+    const newOne = (kind, over) => form(kind, { value: "10", ...over });
+    assert.match(sentence(newOne("conta", { date: "2026-12-31" })), /Último dia útil Nos meses curtos, no último dia\./);
+    assert.match(sentence(opens()), SHORTS, "na vez de 28 de fevereiro, também");
+    for (const a of [newOne("conta", { date: "2026-12-28" }), newOne("conta", { date: "2026-12-31", repeat: "nao" }), newOne("conta", { date: "2026-12-31", repeat: "anual" }), newOne("rotina", { date: "2026-12-31", freq: "diario" }), newOne("conta", { date: "2026-12-31", repeat: "outro", cada: { n: 2, unit: "semanas" } })]) assert.doesNotMatch(sentence(a), SHORTS);
+    assert.match(sentence(newOne("rotina", { date: "2026-12-31", freq: "mensal" })), SHORTS);
+    assert.match(sentence(newOne("remedio", { date: "2026-12-30", freq: "intervalo", interval: 3, intervalU: "meses" })), SHORTS);
+    assert.match(sentence(newOne("conta", { date: "2028-02-29", repeat: "anual" })), /Nos anos sem 29 de fevereiro, no dia 28\./);
+    assert.doesNotMatch(sentence(newOne("conta", { date: "" })), SHORTS, "sem a data");
   });
 
   it("a routine: all day (with its part of the day) or at a time, its points and rooms; one that comes back after done", () => {
@@ -965,7 +965,7 @@ describe("models: the form as events of the Home Assistant", () => {
   it("a bill: the day it is due, every month or every year; a maintenance: due after its time, from the last time", () => {
     assert.deepEqual(evs("conta", { value: "1.234,50" }), [{ summary: "Nome", description: "#conta\nValor: R$\u00a01.234,50", start: "2026-11-18", end: "2026-11-19", rrule: "FREQ=MONTHLY" }]);
     assert.deepEqual([evs("conta", { value: "10", repeat: "anual" })[0].rrule, evs("conta", { value: "10", repeat: "nao" })[0].rrule, evs("conta", { value: "10" }, {}, { keepRrule: false })[0].rrule], ["FREQ=YEARLY", undefined, undefined]);
-    assert.deepEqual([{ n: "2", unit: "meses" }, { n: 1, unit: "semanas" }, { n: 45, unit: "dias" }].map((cada) => evs("conta", { value: "10", repeat: "outro", cada })[0].rrule), ["FREQ=MONTHLY;INTERVAL=2", "FREQ=WEEKLY", "FREQ=DAILY;INTERVAL=45"], "1.219.0: o Outro do Repete");
+    assert.deepEqual([{ n: "2", unit: "meses" }, { n: 1, unit: "semanas" }, { n: 45, unit: "dias" }].map((each) => evs("conta", { value: "10", repeat: "outro", cada: each })[0].rrule), ["FREQ=MONTHLY;INTERVAL=2", "FREQ=WEEKLY", "FREQ=DAILY;INTERVAL=45"], "1.219.0: o Outro do Repete");
     assert.deepEqual(evs("manutencao", { who: "Ana", last: "2026-08-10", every: { n: 3, unit: "meses" }, warn: 15, points: "30" }), [{ summary: "Nome", description: "#manutenção\nQuem faz: Ana\nA cada: 3 meses\nAvisar: 15 dias antes\nFeito em: 10/08/2026\nPontos: 30", start: "2026-11-10", end: "2026-11-11" }]);
     assert.deepEqual([evs("manutencao", { last: "" })[0].start, evs("manutencao", { last: "" })[0].description], ["2027-05-18", "#manutenção\nA cada: 6 meses\nAvisar: 7 dias antes"]);
     assert.deepEqual(evs("manutencao", { mode: "edit", date: "2026-12-01", history: ["2026-06-01"], points: "x" })[0], { summary: "Nome", description: "#manutenção\nA cada: 6 meses\nAvisar: 7 dias antes\nFeito em: 01/06/2026", start: "2026-12-01", end: "2026-12-02" });
@@ -1004,39 +1004,39 @@ describe("models: saving the form", () => {
     await busy._saveKindForm();
     assert.equal(busy.api.calls.length, 0);
     let n = 0;
-    const meio = ready("remedio", { times: ["08:00", "12:00", "20:00"] });
-    meio.api = fakeApi({ createEvent: () => { if (++n === 2) throw new Error("sem conexão"); } });
-    meio._sheet = "form";
-    await meio._saveKindForm();
-    assert.deepEqual([meio.toasts.at(-1), meio._form.saving, meio.dones], ["Criei 1 de 3 horários. Não consegui o resto: sem conexão", false, []]);
-    await meio._saveKindForm();
-    assert.deepEqual(meio.api.calls.map((c) => c[2].start.slice(11, 16)), ["08:00", "12:00", "12:00", "20:00"], "the second try creates only the rest");
-    assert.deepEqual(meio.api.calls.map((c) => [c[3].pedido.slice(20, 25), c[3].deNovo]), [["08:00", false], ["12:00", false], ["12:00", true], ["20:00", true]], "1.222.0: cada horário com o número dele");
-    assert.equal(meio.dones[0][0], "Remédio criado: 3 horários em Saúde");
+    const middle = ready("remedio", { times: ["08:00", "12:00", "20:00"] });
+    middle.api = fakeApi({ createEvent: () => { if (++n === 2) throw new Error("sem conexão"); } });
+    middle._sheet = "form";
+    await middle._saveKindForm();
+    assert.deepEqual([middle.toasts.at(-1), middle._form.saving, middle.dones], ["Criei 1 de 3 horários. Não consegui o resto: sem conexão", false, []]);
+    await middle._saveKindForm();
+    assert.deepEqual(middle.api.calls.map((c) => c[2].start.slice(11, 16)), ["08:00", "12:00", "12:00", "20:00"], "the second try creates only the rest");
+    assert.deepEqual(middle.api.calls.map((c) => [c[3].pedido.slice(20, 25), c[3].deNovo]), [["08:00", false], ["12:00", false], ["12:00", true], ["20:00", true]], "1.222.0: cada horário com o número dele");
+    assert.equal(middle.dones[0][0], "Remédio criado: 3 horários em Saúde");
     // Sem a conexão, a frase da família depois dos criados
-    const queda = ready("remedio", { times: ["08:00", "12:00", "20:00"] });
+    const dropAmount = ready("remedio", { times: ["08:00", "12:00", "20:00"] });
     let q = 0;
-    queda.api = fakeApi({ createEvent: () => { if (++q === 2) throw Object.assign(new Error("caiu"), { code: "disconnected" }); } });
-    await queda._saveKindForm();
-    assert.equal(queda.toasts.at(-1), "Criei 1 de 3 horários. Sem conexão com o Home Assistant. Tente de novo.");
-    const nada = ready("rotina");
-    nada.api = fakeApi({ createEvent: new Error("sem conexão") });
-    nada._sheet = "form";
-    await nada._saveKindForm();
-    assert.deepEqual(nada.toasts, ["Não consegui salvar: sem conexão"]);
+    dropAmount.api = fakeApi({ createEvent: () => { if (++q === 2) throw Object.assign(new Error("caiu"), { code: "disconnected" }); } });
+    await dropAmount._saveKindForm();
+    assert.equal(dropAmount.toasts.at(-1), "Criei 1 de 3 horários. Sem conexão com o Home Assistant. Tente de novo.");
+    const nothingVal = ready("rotina");
+    nothingVal.api = fakeApi({ createEvent: new Error("sem conexão") });
+    nothingVal._sheet = "form";
+    await nothingVal._saveKindForm();
+    assert.deepEqual(nothingVal.toasts, ["Não consegui salvar: sem conexão"]);
   });
 
   it("what is missing is said, and nothing is saved", async () => {
     const noName = ready("remedio", { title: "" });
     await noName._saveKindForm();
-    const noCal = ready("rotina", { cal: "calendar.sumiu" });
-    await noCal._saveKindForm();
-    assert.deepEqual([noName.toasts, noCal.toasts, noName.api.calls.length + noCal.api.calls.length], [["Qual é o remédio?"], ["Escolha o calendário"], 0]);
+    const inCal = ready("rotina", { cal: "calendar.sumiu" });
+    await inCal._saveKindForm();
+    assert.deepEqual([noName.toasts, inCal.toasts, noName.api.calls.length + inCal.api.calls.length], [["Qual é o remédio?"], ["Escolha o calendário"], 0]);
     // O nome recusado fica vermelho (e com o foco, no computador)
-    assert.deepEqual([noName.recusados, noCal.recusados], [["title"], undefined]);
-    const noValor = ready("conta", { title: "Luz", value: "" });
-    await noValor._saveKindForm();
-    assert.deepEqual([noValor.toasts, noValor.recusados], [["Coloque o valor"], ["value"]]);
+    assert.deepEqual([noName.recusados, inCal.recusados], [["title"], undefined]);
+    const inValue = ready("conta", { title: "Luz", value: "" });
+    await inValue._saveKindForm();
+    assert.deepEqual([inValue.toasts, inValue.recusados], [["Coloque o valor"], ["value"]]);
     const bad = ready("rotina", {}, { api: fakeApi({ createEvent: new Error("sem permissão") }) });
     bad._sheet = "form";
     await bad._saveKindForm();
@@ -1051,16 +1051,16 @@ describe("models: saving the form", () => {
     const g = { home: { gerencia: { ligado: true, contas: [] } } };
     const a = ready("conta", { title: "Luz", value: "180,50" }, g);
     a._sheet = "form";
-    const de = [];
-    a._abrirOutro = (abrir, cal) => (de.push(cal), abrir());
+    const src = [];
+    a._openOther = (open, cal) => (src.push(cal), open());
     await a._saveKindForm(true);
-    assert.deepEqual([a.api.calls[0][0], a._form.kind, a._form.title, de], ["newBill", "conta", "", [undefined]]);
+    assert.deepEqual([a.api.calls[0][0], a._form.kind, a._form.title, src], ["newBill", "conta", "", [undefined]]);
     const r = ready("rotina");
     r._sheet = "form";
     const cal = r._form.cal;
-    r._abrirOutro = (abrir, c) => (de.push(c), abrir());
+    r._openOther = (open, c) => (src.push(c), open());
     await r._saveKindForm(true);
-    assert.deepEqual([r.api.calls[0][0], r._form.kind, r._form.title, r._form.cal, de[1]], ["createEvent", "rotina", "", cal, cal]);
+    assert.deepEqual([r.api.calls[0][0], r._form.kind, r._form.title, r._form.cal, src[1]], ["createEvent", "rotina", "", cal, cal]);
   });
 
   it("a bill to the GerencIA: created there (its name and value first)", async () => {
@@ -1100,18 +1100,18 @@ describe("models: saving the form", () => {
     assert.deepEqual([a.saved.map((s) => [s[0], s[1].summary]), a.dones[0]], [[["u1", "Trocar o filtro da pia"]], ["Manutenção salva", "calendar.casa", "2026-11-15"]]);
     const moved = edit(med(), { cal: "calendar.casa" });
     await moved._saveKindForm();
-    assert.deepEqual([moved.saved.map(([uid, ev, mais]) => [uid, ev.summary, mais]), moved.dones[0][0]], [[["u-los", "Lecitina", { para: "calendar.casa" }]], "Remédio movido para Casa"]);
+    assert.deepEqual([moved.saved.map(([uid, ev, more]) => [uid, ev.summary, more]), moved.dones[0][0]], [[["u-los", "Lecitina", { para: "calendar.casa" }]], "Remédio movido para Casa"]);
     // a revisão: o de antes não pode sair: nada muda, e a janela fica
     const stuck = edit(med(), { cal: "calendar.casa" }, { saveFails: new Error("fora do ar") });
     stuck._sheet = "form";
     await stuck._saveKindForm();
     assert.deepEqual([stuck.dones, stuck._form.saving, stuck.toasts.at(-1)], [[], false, "Não consegui salvar: fora do ar"]);
-    const series = edit(med({ rrule: "FREQ=DAILY", recurrence_id: "r1" }));
-    await series._saveKindForm();
-    assert.deepEqual([series._sheet, series._form.action, series._form.event.summary, series.saved], ["scope", "edit", "Lecitina", []]);
+    const seriesList = edit(med({ rrule: "FREQ=DAILY", recurrence_id: "r1" }));
+    await seriesList._saveKindForm();
+    assert.deepEqual([seriesList._sheet, seriesList._form.action, seriesList._form.event.summary, seriesList.saved], ["scope", "edit", "Lecitina", []]);
     // a series on a calendar that can't change events: it starts again on this day
-    const ro = { ...SAUDE, canUpdate: false };
-    const again = edit(med({ rrule: "FREQ=DAILY", recurrence_id: "r1" }), {}, { cals: [CASA, ro] });
+    const ro = { ...HEALTH, canUpdate: false };
+    const again = edit(med({ rrule: "FREQ=DAILY", recurrence_id: "r1" }), {}, { cals: [HOME, ro] });
     await again._saveKindForm();
     assert.equal(again.dones[0][0], "Remédio salvo · a série recomeça neste dia");
   });
@@ -1123,16 +1123,16 @@ describe("models: saving the form", () => {
       Object.assign(a._form, { freq: "depois", afterN: 4, ...over });
       return a;
     };
-    const daily = () => ROT({ description: "#rotina\nQuem faz: Davi", rrule: "FREQ=DAILY", recurrence_id: "20261118" });
+    const daily = () => ITINERARY({ description: "#rotina\nQuem faz: Davi", rrule: "FREQ=DAILY", recurrence_id: "20261118" });
     const a = edit(daily());
     assert.deepEqual([a._form.serie, a._form.wasAfter], [true, false]);
     await a._saveKindForm();
-    const [[uid, vira, mais]] = a.saved;
-    assert.deepEqual([uid, vira.rrule, /Volta: 4 dias depois de feita/.test(vira.description), vira.start], ["u-pano", undefined, true, "2026-11-18"]);
-    assert.deepEqual(mais, { outro: true, recurrenceId: "20261118", range: "THISANDFUTURE" });
+    const [[uid, becomes, more]] = a.saved;
+    assert.deepEqual([uid, becomes.rrule, /Volta: 4 dias depois de feita/.test(becomes.description), becomes.start], ["u-pano", undefined, true, "2026-11-18"]);
+    assert.deepEqual(more, { outro: true, recurrenceId: "20261118", range: "THISANDFUTURE" });
     assert.deepEqual([a.dones[0][0], a._sheet === "scope"], ["Rotina salva · volta 4 dias depois de feita", false]);
     // the series itself (no occurrence): all of it goes; one day back says «1 dia»
-    const b = edit(ROT({ description: "#rotina", rrule: "FREQ=DAILY" }), { afterN: 1 });
+    const b = edit(ITINERARY({ description: "#rotina", rrule: "FREQ=DAILY" }), { afterN: 1 });
     await b._saveKindForm();
     assert.deepEqual([b.saved[0][2], b.dones[0][0]], [{ outro: true }, "Rotina salva · volta 1 dia depois de feita"]);
     // it failed: nothing closes
@@ -1145,7 +1145,7 @@ describe("models: saving the form", () => {
     await e._saveKindForm();
     assert.equal(e._form.saving, true, "the form already closed: nothing to put back");
     // one that already comes back after done is saved in place, as always
-    const f = edit(ROT());
+    const f = edit(ITINERARY());
     await f._saveKindForm();
     assert.deepEqual([f._form.serie, f.saved.length, f.saved[0].length], [false, 1, 2]);
   });
@@ -1217,9 +1217,9 @@ describe("models: the fields of the form", () => {
     controls(view()).find((c) => c.tag === "date-pick").on.pick({ detail: { value: "" } });
     click(view(), "Por alguns dias");
     // O número é texto com inputmode="numeric" (sem as setas do navegador); o .num-input do Por N dias
-    const dias = controls(view()).filter((c) => c.tag === "input" && /inputmode="numeric"/.test(c.attrs) && !/type="number"/.test(c.attrs));
-    assert.ok(dias.length >= 1, "o Por N dias é um campo de texto com inputmode numeric");
-    dias[dias.length - 1].on.input({ target: { value: "10" } });
+    const days = controls(view()).filter((c) => c.tag === "input" && /inputmode="numeric"/.test(c.attrs) && !/type="number"/.test(c.attrs));
+    assert.ok(days.length >= 1, "o Por N dias é um campo de texto com inputmode numeric");
+    days[days.length - 1].on.input({ target: { value: "10" } });
     assert.deepEqual([a._form.cal, a._form.date, a._form.dur, a._form.days], ["calendar.casa", "2026-12-01", "dias", "10"]);
     click(view(), "Até uma data");
     const until = controls(view()).filter((c) => c.tag === "date-pick")[1];
@@ -1289,24 +1289,24 @@ describe("models: the fields of the form", () => {
     assert.equal(a._form.categoria, "");
     assert.match(text(open("conta")._renderKindForm()), /Todo ano Outro No dia \d+ Último dia do mês Último dia útil Calendário Casa Saúde Observações Adicionar e abrir outro Adicionar$/, "without the GerencIA: the calendar");
     const edit = new App({ home: { gerencia: { ligado: true, contas: [] } } });
-    edit._openKindForm({ ev: CONTA({ recurrence_id: "r1" }) });
+    edit._openKindForm({ ev: ACCOUNT({ recurrence_id: "r1" }) });
     assert.match(text(edit._renderKindForm()), /^Editar conta Conta Valor R\$ Primeiro vencimento Repete Não Todo mês Todo ano Outro No dia \d+ Último dia do mês Último dia útil Observações Salvar$/);
   });
 
   // O Outro da conta: a cada N na agenda; no GerencIA, em meses ou anos, e só quando ele diz que aceita (repete)
   it("a bill every N: on the calendar in any unit; in the GerencIA only when it takes it, in whole months", async () => {
-    const naAgenda = open("conta");
-    click(naAgenda._renderKindForm(), "Outro");
-    assert.match(text(naAgenda._renderKindForm()), /Todo ano Outro A cada dias semanas meses anos No dia \d+ Último dia do mês Último dia útil Calendário/);
-    assert.match(render(naAgenda._renderKindForm()).html, /data-valor="A cada 2 meses"/);
-    fire(naAgenda._renderKindForm(), "De quanto em quanto tempo a conta vence", "input", { target: { value: "45" } });
-    click(naAgenda._renderKindForm(), "dias");
-    assert.deepEqual([naAgenda._form.repeat, naAgenda._form.cada], ["outro", { n: "45", unit: "dias" }]);
+    const inCalendar = open("conta");
+    click(inCalendar._renderKindForm(), "Outro");
+    assert.match(text(inCalendar._renderKindForm()), /Todo ano Outro A cada dias semanas meses anos No dia \d+ Último dia do mês Último dia útil Calendário/);
+    assert.match(render(inCalendar._renderKindForm()).html, /data-valor="A cada 2 meses"/);
+    fire(inCalendar._renderKindForm(), "De quanto em quanto tempo a conta vence", "input", { target: { value: "45" } });
+    click(inCalendar._renderKindForm(), "dias");
+    assert.deepEqual([inCalendar._form.repeat, inCalendar._form.cada], ["outro", { n: "45", unit: "dias" }]);
     const gerencia = { ligado: true, contas: [], categorias: [], repete: ["nao", "mensal", "anual", "meses"] };
-    const manda = async (cada, over = {}) => {
+    const send = async (each, over = {}) => {
       const a = new App({ api: fakeApi({ newBill: null }), home: { gerencia } });
       a._openKindForm({ kind: "conta" });
-      Object.assign(a._form, { title: "IPTU", value: "300", repeat: "outro", cada, ...over });
+      Object.assign(a._form, { title: "IPTU", value: "300", repeat: "outro", cada: each, ...over });
       await a._saveKindForm();
       const c = (a.api.calls[0] || [])[1];
       return c ? [c.repete, c.cada] : a.toasts;
@@ -1314,11 +1314,11 @@ describe("models: the fields of the form", () => {
     const la = open("conta", {}, { home: { gerencia } });
     click(la._renderKindForm(), "Outro");
     assert.match(text(la._renderKindForm()), /Todo ano Outro A cada meses anos Adicionar e abrir outro Adicionar no GerencIA$/, "só meses e anos");
-    assert.deepEqual(await manda({ n: "3", unit: "meses" }), ["meses", 3]);
-    assert.deepEqual(await manda({ n: 2, unit: "anos" }), ["meses", 24], "2 anos são 24 meses");
-    assert.deepEqual([await manda({ n: 1, unit: "meses" }), await manda({ n: 12, unit: "meses" }), await manda({ n: 1, unit: "anos" })], [["mensal", undefined], ["anual", undefined], ["anual", undefined]]);
-    assert.deepEqual(await manda({ n: "", unit: "meses" }), ["Repete a cada: de 1 a 120 meses"]);
-    assert.deepEqual(await manda(null, { repeat: "mensal" }), ["mensal", undefined]);
+    assert.deepEqual(await send({ n: "3", unit: "meses" }), ["meses", 3]);
+    assert.deepEqual(await send({ n: 2, unit: "anos" }), ["meses", 24], "2 anos são 24 meses");
+    assert.deepEqual([await send({ n: 1, unit: "meses" }), await send({ n: 12, unit: "meses" }), await send({ n: 1, unit: "anos" })], [["mensal", undefined], ["anual", undefined], ["anual", undefined]]);
+    assert.deepEqual(await send({ n: "", unit: "meses" }), ["Repete a cada: de 1 a 120 meses"]);
+    assert.deepEqual(await send(null, { repeat: "mensal" }), ["mensal", undefined]);
   });
 
   it("a routine: who does it, any time, a part of the day or a time, the points and when it starts", () => {
@@ -1344,7 +1344,7 @@ describe("models: the fields of the form", () => {
     controls(view()).find((c) => c.tag === "date-pick").on.pick({ detail: { value: "2026-11-25" } });
     assert.equal(a._form.date, "2026-11-25");
     const edit = new App();
-    edit._openKindForm({ ev: ROT() });
+    edit._openKindForm({ ev: ITINERARY() });
     assert.match(text(edit._renderKindForm()), /^Editar rotina .* Depois de feita Volta em dias semanas meses anos Próxima vez Calendário Casa Saúde Observações Opções Pular feriados No feriado nacional, não fica pendente nem atrasada\. Etiqueta de encostar .* Ler agora Aparelho .* Escolher Salvar$/);
     fire(edit._renderKindForm(), "Pular feriados", "change", { target: { checked: true } });
     assert.equal(edit._form.skipHolidays, true);
@@ -1352,7 +1352,7 @@ describe("models: the fields of the form", () => {
     assert.doesNotMatch(text(Object.assign(new App({ app: { feriados: false } }), { _form: edit._form, _sheet: "form" })._renderKindForm()), /Pular feriados/);
     assert.match(text(edit._pointsField()), /O placar está desligado \(aba Recompensas ?\)\./);
     const daily = new App();
-    daily._openKindForm({ ev: ROT({ description: "#rotina", rrule: "FREQ=DAILY" }) });
+    daily._openKindForm({ ev: ITINERARY({ description: "#rotina", rrule: "FREQ=DAILY" }) });
     assert.match(text(daily._renderKindForm()), / Começa Até quando /);
   });
 
@@ -1362,8 +1362,8 @@ describe("models: the fields of the form", () => {
     assert.equal(text(view()), "Adicionar Tipo · Manutenção Evento Remédio Conta Rotina Manutenção O que fazer Quem faz A Ana D Davi A cada · 6 meses 1 mês 3 meses 6 meses 1 ano Outro Feito pela última vez Próxima: Terça, 18 de mai de 2027 · em 181 dias Pontos para quem fizer Sem pontos +5 +10 +20 +30 +50 Outro Mostrar na tela inicial, antes da data 1 dia 3 dias 7 dias 15 dias 30 dias Outro Calendário Casa Saúde Observações Adicionar e abrir outro Adicionar");
     click(view(), "1 ano");
     assert.deepEqual([a._form.every, a._form.everyOutro], [{ n: 1, unit: "anos" }, false]);
-    const outro = (i) => controls(view()).filter((c) => c.text === "Outro").at(i).on.click();
-    outro(0); // O do A cada, que abre com o que estava
+    const other = (i) => controls(view()).filter((c) => c.text === "Outro").at(i).on.click();
+    other(0); // O do A cada, que abre com o que estava
     assert.deepEqual([a._form.every, a._form.everyOutro], [{ n: 1, unit: "anos" }, true]);
     assert.match(text(view()), /1 ano Outro A cada dias semanas meses anos Feito pela última vez/);
     fire(view(), "De quanto em quanto tempo", "input", { target: { value: "2" } });
@@ -1383,7 +1383,7 @@ describe("models: the fields of the form", () => {
     // O Outro do Mostrar na tela inicial, em dias antes da data
     click(view(), "3 meses");
     assert.equal(a._form.everyOutro, false, "uma das prontas fecha o Outro do A cada");
-    outro(-1);
+    other(-1);
     assert.match(text(view()), /30 dias Outro dias antes Calendário/);
     fire(view(), "Dias antes da data", "input", { target: { value: "45" } });
     assert.equal(a._form.warn, 45);
@@ -1398,26 +1398,26 @@ describe("models: the fields of the form", () => {
     controls(edit._renderKindForm()).find((c) => c.tag === "date-pick").on.pick({ detail: { value: "2026-12-01" } });
     assert.equal(edit._form.date, "2026-12-01");
     // uma de 45 dias, que mostra 60 dias antes: os dois Outros marcados, com o número
-    const livre = new App();
-    livre._openKindForm({ ev: MAN({ description: "#manutencao\nA cada: 45 dias\nAvisar: 60 dias antes" }) });
-    assert.match(text(livre._renderKindForm()), /A cada · 45 dias .* 1 ano Outro A cada dias semanas meses anos .* 30 dias Outro dias antes/);
+    const free = new App();
+    free._openKindForm({ ev: MAN({ description: "#manutencao\nA cada: 45 dias\nAvisar: 60 dias antes" }) });
+    assert.match(text(free._renderKindForm()), /A cada · 45 dias .* 1 ano Outro A cada dias semanas meses anos .* 30 dias Outro dias antes/);
   });
 
   it("the calendar to move to: only where the event can leave from; one of a series stays", () => {
-    const field = (form, cals = [CASA, SAUDE, LEITURA]) => labels(new App({ cals, form })._calField());
+    const field = (form, cals = [HOME, HEALTH, READING]) => labels(new App({ cals, form })._calField());
     assert.deepEqual(field({ mode: "add", cal: "calendar.casa" }), ["Casa", "Saúde", "Feriados"]);
     assert.deepEqual(field({ mode: "edit", cal: "calendar.casa", origCal: "calendar.casa" }), ["Casa", "Saúde", "Feriados"]);
     assert.deepEqual(field({ mode: "edit", cal: "calendar.feriados", origCal: "calendar.feriados" }), [], "it can't be taken from there");
     assert.deepEqual(field({ mode: "edit", cal: "calendar.casa", origCal: "calendar.casa", rid: "r1" }), []);
     assert.deepEqual(field({ mode: "edit", cal: "calendar.x", origCal: "calendar.sumiu" }), []);
-    assert.deepEqual(field({ mode: "add" }, [CASA]), []);
+    assert.deepEqual(field({ mode: "add" }, [HOME]), []);
   });
 });
 
 describe("Mais › Avisos", () => {
   const BIA = { name: "Bia", person: "person.bia", phone: true, reach: true };
-  const TIO = { name: "Tio", pet: false, phone: false, reach: false };
-  const house = (o = {}) => new App({ home: { people: [ANA, DAVI, REX, BIA, TIO], score: { ...SCORE, participants: ["Ana", "Davi", "Tio"] } }, app: { people: { Rex: { pet: true, care: "Ana" }, Tio: {} }, alerts: { caregivers: ["Bia"] } }, ...o });
+  const UNCLE = { name: "Tio", pet: false, phone: false, reach: false };
+  const house = (o = {}) => new App({ home: { people: [ANA, DAVI, REX, BIA, UNCLE], score: { ...SCORE, participants: ["Ana", "Davi", "Tio"] } }, app: { people: { Rex: { pet: true, care: "Ana" }, Tio: {} }, alerts: { caregivers: ["Bia"] } }, ...o });
 
   it("the switch, Avisar de novo, Quem cuida (people with a phone), and each person with whose phone", () => {
     const a = house();
@@ -1438,24 +1438,24 @@ describe("Mais › Avisos", () => {
     mock.timers.enable({ apis: ["Date", "setTimeout"], now: NOW.getTime() });
     const a = house();
     const v = () => a._renderAlertsPanel("aviso");
-    const escreve = (value) => {
+    const writesText = (value) => {
       fire(v(), "Tempo até avisar de novo", "input", { target: { value } });
       mock.timers.tick(700);
     };
     click(v(), "Outro");
     assert.deepEqual([a.prefs.length, /Outro Depois de minutos horas Quem cuida/.test(text(v()))], [0, true], "abre com os 30 minutos, e nada muda");
-    escreve("90");
+    writesText("90");
     assert.equal(a.prefs.at(-1).alerts.late, 90);
     click(v(), "horas");
     assert.deepEqual([a.prefs.length, /De 1 a 12 horas\./.test(text(v()))], [1, true], "90 horas não vale: não grava");
-    escreve("2");
+    writesText("2");
     assert.equal(a.prefs.at(-1).alerts.late, 120);
     assert.match(render(v()).html, /data-valor="2 horas"/);
     click(v(), "30 min");
     assert.deepEqual([a.prefs.at(-1).alerts.late, /minutos horas/.test(text(v()))], [30, false], "uma das prontas fecha o Outro");
-    const nao = house({ app: { alerts: { late: 0 } } });
-    click(nao._renderAlertsPanel("aviso"), "Outro");
-    assert.equal(nao.prefs.at(-1).alerts.late, 45);
+    const no = house({ app: { alerts: { late: 0 } } });
+    click(no._renderAlertsPanel("aviso"), "Outro");
+    assert.equal(no.prefs.at(-1).alerts.late, 45);
     assert.match(render(house({ app: { alerts: { late: 360 } } })._renderAlertsPanel("aviso")).html, /data-valor="6 horas"/);
   });
 
@@ -1474,30 +1474,30 @@ describe("Mais › Avisos", () => {
 
   // Cada pessoa numa linha (o nome, o resumo e o lápis), que abre a janela dela; antes, quatro ícones sem nome e até três caixas sem título por
   // pessoa
-  const abre = (a, nome) => {
-    click(a._renderAlertsPanel(), new RegExp(`^(\\S )?${nome} `));
-    return () => a._renderPessoaSheet();
+  const opens = (a, name) => {
+    click(a._renderAlertsPanel(), new RegExp(`^(\\S )?${name} `));
+    return () => a._renderPersonSheet();
   };
-  const CORES_12 = "Cor Vermelho Coral Laranja Ouro Verde Menta Turquesa Azul Índigo Lilás Rosa Grafite";
+  const COLORS_12 = "Cor Vermelho Coral Laranja Ouro Verde Menta Turquesa Azul Índigo Lilás Rosa Grafite";
 
   it("1.221.0: a linha de uma pessoa: o nome e o que está escolhido, em palavras; nenhuma caixa nem ícone solto", () => {
-    const linhas = (o) => controls(house(o)._renderAlertsPanel()).map((c) => c.text);
-    const people = [{ ...ANA, perfil: "mulher" }, { ...BIA, perfil: "crianca" }, { name: "Davi", person: "person.davi", phone: true, reach: true, perfil: "homem" }, REX, { ...TIO, care: "Caio" }];
-    const cals = [CASA, SAUDE, { ...CASA, id: "calendar.bia", name: "Calendário da Bia" }];
-    assert.deepEqual(linhas({ home: { people }, cals, app: { people: { Ana: { cal: "calendar.saude" }, Rex: { pet: true, cal: "calendar.casa" }, Tio: {} }, alerts: { caregivers: ["Bia"] } } }), [
+    const rows = (o) => controls(house(o)._renderAlertsPanel()).map((c) => c.text);
+    const people = [{ ...ANA, perfil: "mulher" }, { ...BIA, perfil: "crianca" }, { name: "Davi", person: "person.davi", phone: true, reach: true, perfil: "homem" }, REX, { ...UNCLE, care: "Caio" }];
+    const cals = [HOME, HEALTH, { ...HOME, id: "calendar.bia", name: "Calendário da Bia" }];
+    assert.deepEqual(rows({ home: { people }, cals, app: { people: { Ana: { cal: "calendar.saude" }, Rex: { pet: true, cal: "calendar.casa" }, Tio: {} }, alerts: { caregivers: ["Bia"] } } }), [
       "A Ana Mulher · Calendário Saúde · Avisa no celular dela",
       "B Bia Criança · Calendário da Bia · Avisa no próprio celular",
       "D Davi Homem · Avisa no celular dele",
       "Rex Pet · Avisa no celular de Ana", // um pet não tem calendário
       "T Tio Sem celular para avisar", // o Caio não está mais aqui
     ]);
-    assert.deepEqual(linhas({ home: { people: [TIO, ANA] }, app: { people: { Tio: {} } } }), ["T Tio Sem celular para avisar", "A Ana Avisa no próprio celular"], "ninguém em Quem cuida");
-    assert.deepEqual(linhas({ home: { people: [TIO, ANA] }, app: { people: { Tio: {} }, alerts: { meds: false } } }), ["T Tio Só no CronologIA", "A Ana Pessoa do Home Assistant"], "nada escolhido e os avisos desligados: de onde ela é");
-    const volta = noSite({ base: "site" });
+    assert.deepEqual(rows({ home: { people: [UNCLE, ANA] }, app: { people: { Tio: {} } } }), ["T Tio Sem celular para avisar", "A Ana Avisa no próprio celular"], "ninguém em Quem cuida");
+    assert.deepEqual(rows({ home: { people: [UNCLE, ANA] }, app: { people: { Tio: {} }, alerts: { meds: false } } }), ["T Tio Só no CronologIA", "A Ana Pessoa do Home Assistant"], "nada escolhido e os avisos desligados: de onde ela é");
+    const back = noSite({ base: "site" });
     try {
-      assert.deepEqual(linhas({ home: { people: [ANA] }, app: { alerts: { meds: false } } }), ["A Ana Cadastro do site"], "no site sem o Home Assistant");
+      assert.deepEqual(rows({ home: { people: [ANA] }, app: { alerts: { meds: false } } }), ["A Ana Cadastro do site"], "no site sem o Home Assistant");
     } finally {
-      volta();
+      back();
     }
     const h = render(house()._renderAlertsPanel()).html;
     assert.doesNotMatch(h, /<select|icon-btn/);
@@ -1506,15 +1506,15 @@ describe("Mais › Avisos", () => {
 
   it("1.221.0: a janela de quem é do Home Assistant: os campos com título; grava só o que mudou", async () => {
     const a = house({ api: fakeApi({ testAlert: null }) });
-    const v = abre(a, "Ana");
-    assert.equal(text(v()), `Editar Ana O nome e o celular vêm do Home Assistant. Perfil Mulher Homem Criança Calendário Nenhum Casa Saúde Avisos no celular Testar no celular de Ana ${CORES_12} Alergias Leite Lactose Glúten Ovo Amendoim Castanhas Soja Peixe Frutos do mar Gergelim Outra O EconomIA avisa quando um item da lista de compras tem o que Ana não pode. Salvar`);
+    const v = opens(a, "Ana");
+    assert.equal(text(v()), `Editar Ana O nome e o celular vêm do Home Assistant. Perfil Mulher Homem Criança Calendário Nenhum Casa Saúde Avisos no celular Testar no celular de Ana ${COLORS_12} Alergias Leite Lactose Glúten Ovo Amendoim Castanhas Soja Peixe Frutos do mar Gergelim Outra O EconomIA avisa quando um item da lista de compras tem o que Ana não pode. Salvar`);
     assert.ok(!controls(v()).some((c) => c.aria === "Apagar"), "sem o Apagar: ela é do Home Assistant");
-    assert.match(render(v()).html, /class="pick\s+on"[^>]*><svg[^>]*><svg\/><\/svg><span>Nenhum/, "sem calendário: Nenhum marcado");
+    assert.match(render(v()).html, /class="pick\s+on"[^>]*><svg[^>]*><[a-z]+ (?:(?!<\/svg>).)*<\/svg><span>Nenhum/, "sem calendário: Nenhum marcado");
     await click(v(), "Testar no celular de Ana");
     assert.deepEqual([a.api.calls, a.toasts[0].split(". ")[0]], [[["testAlert", "Ana"]], "Aviso de teste enviado para o celular de Ana"]);
     await click(v(), "Salvar");
     assert.deepEqual([a.prefs, a._sheet, a.toasts.at(-1)], [[], null, "Pessoa salva: Ana"], "nada mudou: nada a gravar");
-    abre(a, "Ana");
+    opens(a, "Ana");
     click(v(), "Mulher");
     click(v(), "Homem");
     click(v(), "Homem"); // o toque no marcado tira
@@ -1522,7 +1522,7 @@ describe("Mais › Avisos", () => {
     click(v(), "Saúde");
     await click(v(), "Salvar");
     assert.deepEqual(a.prefs, [{ people: { Rex: { pet: true, care: "Ana" }, Tio: {}, Ana: { perfil: "mulher", cal: "calendar.saude" } } }], "a cor, que ela não tinha escolhido, não vai");
-    abre(a, "Ana");
+    opens(a, "Ana");
     assert.match(render(v()).html, /class="pick list on"[^>]*><span class="dot"><\/span><span>Saúde/);
     click(v(), "Rosa");
     await click(v(), "Salvar");
@@ -1530,22 +1530,22 @@ describe("Mais › Avisos", () => {
   });
 
   it("1.221.0: o calendário que tem o nome da pessoa vem marcado; Nenhum tira até ele", async () => {
-    const a = house({ cals: [CASA, { ...SAUDE, id: "calendar.davi", name: "Agenda do Davi" }] });
-    const v = abre(a, "Davi");
+    const a = house({ cals: [HOME, { ...HEALTH, id: "calendar.davi", name: "Agenda do Davi" }] });
+    const v = opens(a, "Davi");
     assert.match(render(v()).html, /class="pick list on"[^>]*><span class="dot"><\/span><span>Agenda do Davi/);
     click(v(), "Nenhum");
     await click(v(), "Salvar");
     assert.deepEqual(a.prefs[0].people.Davi, { cal: false });
     assert.match(text(a._renderAlertsPanel()), /Davi Avisa no celular de quem cuida/);
-    assert.doesNotMatch(text(abre(house({ cals: [] }), "Davi")()), /Calendário/, "sem calendário que aceite eventos: sem o campo");
-    const semMetodo = Object.assign(house(), { _writable: undefined });
-    assert.doesNotMatch(text(abre(semMetodo, "Davi")()), /Calendário/);
+    assert.doesNotMatch(text(opens(house({ cals: [] }), "Davi")()), /Calendário/, "sem calendário que aceite eventos: sem o campo");
+    const noMethod = Object.assign(house(), { _writable: undefined });
+    assert.doesNotMatch(text(opens(noMethod, "Davi")()), /Calendário/);
   });
 
   it("1.221.0: quem não tem celular: Quem cuida ou uma pessoa com celular; o teste, depois de salvar", async () => {
     const a = house({ api: fakeApi({ testAlert: null }) });
-    const v = abre(a, "Rex");
-    assert.equal(text(v()), `Editar Rex Tipo Pessoa Pet Perfil Cachorro Gato Outro pet Avisos no celular Quem cuida A Ana B Bia Testar no celular de Ana ${CORES_12} Salvar`);
+    const v = opens(a, "Rex");
+    assert.equal(text(v()), `Editar Rex Tipo Pessoa Pet Perfil Cachorro Gato Outro pet Avisos no celular Quem cuida A Ana B Bia Testar no celular de Ana ${COLORS_12} Salvar`);
     await click(v(), "Testar no celular de Ana");
     assert.deepEqual(a.api.calls, [["testAlert", "Rex"]]);
     click(v(), "B Bia");
@@ -1556,19 +1556,19 @@ describe("Mais › Avisos", () => {
     await click(v(), "Salvar");
     assert.deepEqual([a.prefs[0].people.Rex, a.toasts.at(-1)], [{ pet: true }, "Pet salvo: Rex"]);
     // ninguém em Quem cuida; quem foi escolhido e ficou sem celular continua na lista, para trocar
-    const vazio = abre(house({ app: { people: { Tio: {} } } }), "Tio");
-    assert.match(text(vazio()), /Bia Quem cuida está vazio\. Escolha uma pessoa aqui ou em Configurações › Opções\. Cor/);
-    const sumiu = abre(house({ home: { people: [ANA, { ...REX, care: "Tio" }] } }), "Rex");
-    assert.match(text(sumiu()), /Avisos no celular Quem cuida A Ana T Tio Tio está sem celular\. Escolha outra pessoa\. Cor/);
-    assert.match(render(sumiu()).html, /class="pick person list on"[^>]*aria-pressed="true"[^>]*><span class="avatar sm">T/);
+    const empty = opens(house({ app: { people: { Tio: {} } } }), "Tio");
+    assert.match(text(empty()), /Bia Quem cuida está vazio\. Escolha uma pessoa aqui ou em Configurações › Opções\. Cor/);
+    const disappeared = opens(house({ home: { people: [ANA, { ...REX, care: "Tio" }] } }), "Rex");
+    assert.match(text(disappeared()), /Avisos no celular Quem cuida A Ana T Tio Tio está sem celular\. Escolha outra pessoa\. Cor/);
+    assert.match(render(disappeared()).html, /class="pick person list on"[^>]*aria-pressed="true"[^>]*><span class="avatar sm">T/);
     // com os avisos desligados ou sem nenhum celular na casa, sem o campo
-    assert.doesNotMatch(text(abre(house({ app: { alerts: { meds: false }, people: { Rex: { pet: true } } } }), "Rex")()), /Avisos no celular/);
-    assert.doesNotMatch(text(abre(house({ home: { people: [TIO] } }), "Tio")()), /Avisos no celular/);
+    assert.doesNotMatch(text(opens(house({ app: { alerts: { meds: false }, people: { Rex: { pet: true } } } }), "Rex")()), /Avisos no celular/);
+    assert.doesNotMatch(text(opens(house({ home: { people: [UNCLE] } }), "Tio")()), /Avisos no celular/);
   });
 
   it("1.221.0: vira pet e sai do placar; volta a pessoa com o perfil de antes; de pet a pessoa, o placar não muda", async () => {
     const a = house({ app: { people: { Rex: { pet: true, care: "Ana" }, Tio: { perfil: "homem" } }, alerts: { caregivers: ["Bia"] } } });
-    const v = abre(a, "Tio");
+    const v = opens(a, "Tio");
     click(v(), "Pet");
     assert.match(text(v()), /Perfil Cachorro Gato Outro pet Avisos/, "um pet não tem calendário");
     click(v(), "Pessoa");
@@ -1576,72 +1576,72 @@ describe("Mais › Avisos", () => {
     click(v(), "Pet");
     await click(v(), "Salvar");
     assert.deepEqual([a.prefs[0].score.participants, a.prefs[1].people.Tio], [["Ana", "Davi"], { pet: true }]);
-    abre(a, "Rex");
+    opens(a, "Rex");
     click(v(), "Pessoa");
     await click(v(), "Salvar");
     assert.deepEqual([a.prefs.length, a.prefs[2].people.Rex], [3, { care: "Ana" }]);
-    const semPlacar = Object.assign(house({ home: { people: [TIO], score: null }, app: { people: { Tio: {} } } }), {});
-    const w = abre(semPlacar, "Tio");
+    const noScoreboard = Object.assign(house({ home: { people: [UNCLE], score: null }, app: { people: { Tio: {} } } }), {});
+    const w = opens(noScoreboard, "Tio");
     click(w(), "Pet");
     await click(w(), "Salvar");
-    assert.deepEqual(semPlacar.prefs, [{ people: { Tio: { pet: true } } }]);
+    assert.deepEqual(noScoreboard.prefs, [{ people: { Tio: { pet: true } } }]);
   });
 
   it("1.221.0: o Apagar pergunta antes, só para quem foi posto aqui, e tira o nome de quem recebia os avisos por ele", async () => {
     const a = house({ app: { people: { Rex: { pet: true, care: "tio" }, Tio: {} }, alerts: { caregivers: ["Bia"] } } });
-    const v = abre(a, "Tio");
+    const v = opens(a, "Tio");
     click(v(), "Apagar");
     assert.deepEqual([a._sheet, a._form.title, a._form.text, a.prefs.length], ["confirm", "Apagar “Tio”?", "O perfil, o calendário e a cor se apagam. Se tiver remédio ou rotina, o nome continua na lista.", 0]);
     await a._form.run();
     assert.deepEqual([a.prefs, a._sheet, a.toasts.at(-1)], [[{ people: { Rex: { pet: true } } }], null, "Pessoa apagada"]);
-    abre(a, "Rex");
+    opens(a, "Rex");
     click(v(), "Apagar");
     assert.match(a._form.text, /^O perfil e a cor se apagam\. Se tiver remédio, o nome continua na lista\.$/);
     await a._form.run();
     assert.deepEqual([a.prefs[1], a.toasts.at(-1)], [{ people: null }, "Pet apagado"], "ninguém mais daqui");
     // só o nome num remédio (não foi posto aqui): nada para apagar
-    assert.ok(!controls(abre(house({ app: {} }), "Tio")()).some((c) => c.aria === "Apagar"));
+    assert.ok(!controls(opens(house({ app: {} }), "Tio")()).some((c) => c.aria === "Apagar"));
   });
 
   it("1.221.0: não deu para gravar: a janela fica, com o que foi escrito, e não diz que salvou", async () => {
     const a = house();
     a._saveAppPrefs = async () => (a._showToast("Não consegui salvar"), false);
-    const v = abre(a, "Tio");
+    const v = opens(a, "Tio");
     click(v(), "Homem");
     await click(v(), "Salvar");
     assert.deepEqual([a._sheet, a._form.perfil, a.toasts], ["pessoa", "homem", ["Não consegui salvar"]]);
     click(v(), "Apagar");
     await a._form.run();
     assert.deepEqual([a._sheet, a.toasts], ["confirm", ["Não consegui salvar", "Não consegui salvar"]]);
-    a._openPessoa();
+    a._openPerson();
     a._setForm({ name: "Caio" });
-    await a._savePessoa();
+    await a._savePerson();
     assert.deepEqual([a._sheet, a._form.name, a.toasts.length], ["pessoa", "Caio", 3]);
   });
 
   it("Nova pessoa ou pet: a janela (pelo + e, com a lista vazia, pelo botão do fim), o nome uma vez só, pessoa ou pet", async () => {
     const a = house();
     assert.doesNotMatch(text(a._renderAlertsPanel()), /Adicionar pessoa ou pet/, "com gente na lista, o + do alto adiciona");
-    const vazia = new App({ home: { people: [] } });
-    assert.match(text(vazia._renderAlertsPanel()), /As pessoas do Home Assistant aparecem aqui\. Adicionar pessoa ou pet/);
-    click(vazia._renderAlertsPanel(), "Adicionar pessoa ou pet");
-    assert.deepEqual([vazia._sheet, vazia._form], ["pessoa", { name: "", pet: false, perfil: "", cor: "turquesa", mode: "add" }]);
-    a._openPessoa();
-    const view = () => a._renderPessoaSheet();
+    const blank = new App({ home: { people: [] } });
+    assert.match(text(blank._renderAlertsPanel()), /As pessoas do Home Assistant aparecem aqui\. Adicionar pessoa ou pet/);
+    click(blank._renderAlertsPanel(), "Adicionar pessoa ou pet");
+    assert.deepEqual([blank._sheet, blank._form], ["pessoa", { name: "", pet: false, perfil: "", cor: "turquesa", mode: "add" }]);
+    a._openPerson();
+    const view = () => a._renderPersonSheet();
     assert.equal(text(view()), "Nova pessoa ou pet Nome Tipo Pessoa Pet Perfil Mulher Homem Criança Cor Vermelho Coral Laranja Ouro Verde Menta Turquesa Azul Índigo Lilás Rosa Grafite Adicionar e abrir outro Adicionar");
     assert.match(render(view()).html, /class="ev-title-input grow"[^>]*data-obrigatorio="name" aria-required="true" aria-invalid="false"[^>]*placeholder="Ex\.: Ana"/);
     assert.match(render(view()).html, /<button class="on" aria-pressed="true"[^>]*>.*Pessoa/);
     click(view(), "Adicionar");
     assert.deepEqual([a.toasts, a.recusados, a.prefs.length, a._sheet], [["Escreva o nome"], ["name"], 0, "pessoa"], "sem nome: o aviso e a borda");
-    const nome = () => controls(view()).find((c) => c.tag === "textarea");
-    nome().on.input({ target: { value: "  ana " } });
-    let parou = false;
-    nome().on.keydown({ key: "a", preventDefault: () => (parou = true) });
-    nome().on.keydown({ key: "Enter", isComposing: true, keyCode: 229, preventDefault: () => (parou = true) });
-    assert.equal(parou, false, "compondo no teclado, o Enter não salva");
-    nome().on.keydown({ key: "Enter", preventDefault: () => (parou = true) });
-    assert.deepEqual([parou, a.toasts.at(-1), a.recusados.at(-1), a.prefs.length], [true, "ana já está na lista", "name", 0]);
-    nome().on.input({ target: { value: " Mel   da  Silva " } });
+    const name = () => controls(view()).find((c) => c.tag === "textarea");
+    name().on.input({ target: { value: "  ana " } });
+    let hasStopped = false;
+    name().on.keydown({ key: "a", preventDefault: () => (hasStopped = true) });
+    name().on.keydown({ key: "Enter", isComposing: true, keyCode: 229, preventDefault: () => (hasStopped = true) });
+    assert.equal(hasStopped, false, "compondo no teclado, o Enter não salva");
+    name().on.keydown({ key: "Enter", preventDefault: () => (hasStopped = true) });
+    assert.deepEqual([hasStopped, a.toasts.at(-1), a.recusados.at(-1), a.prefs.length], [true, "ana já está na lista", "name", 0]);
+    name().on.input({ target: { value: " Mel   da  Silva " } });
     click(view(), "Pet");
     assert.match(render(view()).html, /placeholder="Ex\.: Rex"/);
     assert.match(render(view()).html, /<button class="on" aria-pressed="true"[^>]*>.*Pet/);
@@ -1650,13 +1650,13 @@ describe("Mais › Avisos", () => {
     click(view(), "Adicionar");
     await tick();
     assert.deepEqual([a.prefs[0].people["Mel da Silva"], a.prefs[0].people.Tio, a._sheet, a.toasts.at(-1)], [{ pet: true, cor: "turquesa" }, {}, null, "Pet adicionado: Mel da Silva"]);
-    a._openPessoa();
-    nome().on.input({ target: { value: "Caio" } });
-    nome().on.keydown({ key: "Enter", preventDefault() {} });
+    a._openPerson();
+    name().on.input({ target: { value: "Caio" } });
+    name().on.keydown({ key: "Enter", preventDefault() {} });
     await tick();
     assert.deepEqual([a.prefs[1].people.Caio, a.toasts.at(-1)], [{ cor: "turquesa" }, "Pessoa adicionada: Caio"]);
     a._form = null;
-    assert.match(text(a._renderPessoaSheet()), /^Nova pessoa ou pet Nome/);
+    assert.match(text(a._renderPersonSheet()), /^Nova pessoa ou pet Nome/);
   });
 });
 
@@ -1672,14 +1672,14 @@ describe("Mais › Configurações › Integrações: the GerencIA and the Corre
     fire(v, "Mostrar contas no calendário", "change", { target: { checked: false } });
     fire(v, "Mostrar contas no calendário", "change", { target: { checked: true } });
     assert.deepEqual([off.prefs, on.prefs], [[{ gerencia_on: true }], [{ gerencia_on: null }, { gerencia_hidden: true }, { gerencia_hidden: null }]]);
-    assert.equal(text(new App({ app: { gerencia_on: true } })._renderGerenciaPanel()), "Contas do GerencIA Usar a integração As contas a pagar do GerencIA na agenda. GerencIA não encontrado Com o GerencIA (o módulo de finanças) instalado, as contas a pagar, os fixos e as faturas aparecem aqui sozinhos. Nada a configurar.");
+    assert.equal(text(new App({ app: { gerencia_on: true } })._renderGerenciaPanel()), "Contas do GerencIA Usar a integração As contas a pagar do GerencIA na agenda. GerencIA não encontrado Com o GerencIA (o módulo de finanças) instalado, as contas a pagar, os fixos e as faturas aparecem aqui sozinhos.");
     assert.equal(text(new App({ app: { gerencia_on: true }, home: { gerencia: { ligado: true, erro: "sem resposta" } } })._renderGerenciaPanel()), "Contas do GerencIA Usar a integração As contas a pagar do GerencIA na agenda. Não consegui falar com o GerencIA sem resposta Mostrar no calendário No dia do vencimento.");
     assert.match(text(new App({ app: { gerencia_on: true }, home: { gerencia: undefined } })._renderGerenciaPanel()), /GerencIA não encontrado/);
-    assert.match(text(new App({ app: { gerencia_on: true }, home: { gerencia: { ligado: true, contas: [conta("a")] } } })._renderGerenciaPanel()), /Conectado ao GerencIA 1 conta a pagar/);
+    assert.match(text(new App({ app: { gerencia_on: true }, home: { gerencia: { ligado: true, contas: [account("a")] } } })._renderGerenciaPanel()), /Conectado ao GerencIA 1 conta a pagar/);
   });
 
   it("the CorrerIA: off, on with no use yet, and who used it last and when", () => {
-    const used = (em, cliente = "Claude") => text(new App({ app: { correria_on: true }, home: { correria: { ultimo: { cliente, em } } } })._renderCorreriaPanel()).split("por outra IA. ")[1];
+    const used = (at, client = "Claude") => text(new App({ app: { correria_on: true }, home: { correria: { ultimo: { cliente: client, em: at } } } })._renderCorreriaPanel()).split("por outra IA. ")[1];
     assert.equal(used(at(2026, 11, 17, 21, 5).toISOString()), "Claude usou ontem às 21:05.");
     assert.equal(used(at(2026, 11, 18, 9).toISOString(), "WhatsApp"), "WhatsApp usou hoje às 09:00.");
     assert.equal(used(at(2026, 11, 2, 7, 30).toISOString(), "Gemini"), "Gemini usou em 2 nov às 07:30.");

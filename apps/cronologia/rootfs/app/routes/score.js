@@ -1,6 +1,6 @@
 // A pontuação, as recompensas e as tarefas do ResolvIA.
 import { store, resolviaOn } from "../services/context.js";
-import { todos, home } from "../services/wiring.js";
+import { allItems, home } from "../services/wiring.js";
 
 /** A pontuação e as recompensas. */
 export const scoreRoutes = {
@@ -56,7 +56,7 @@ export const taskRoutes = {
   async "cronologia/todo/add"(id, type, msg) {
     if (!resolviaOn()) return this.error(id, "resolvia_off", "A integração com o ResolvIA está desligada em Mais › Configurações › Integrações.");
     const t = msg.task || {};
-    const added = await todos.add(String(msg.entity_id || ""), { summary: t.summary, date: t.date, time: t.time, description: t.description });
+    const added = await allItems.add(String(msg.entity_id || ""), { summary: t.summary, date: t.date, time: t.time, description: t.description });
     // the room and the equipment (InventarIA in the ResolvIA): the ResolvIA keeps them, by the task name
     const okId = (v) => v && /^[A-Za-z0-9_-]{1,64}$/.test(String(v));
     // several items (ResolvIA 2.31): the ResolvIA takes the room from them
@@ -86,9 +86,9 @@ export const taskRoutes = {
 
   async "cronologia/todo/set"(id, type, msg) {
     if (!resolviaOn()) return this.error(id, "resolvia_off", "A integração com o ResolvIA está desligada em Mais › Configurações › Integrações.");
-    await todos.setDone(msg.entity_id, msg.uid, !!msg.done);
-    const summary = todos.summaryOf(msg.entity_id, msg.uid);
-    const points = todos.pointsOf(msg.entity_id, summary);
+    await allItems.setDone(msg.entity_id, msg.uid, !!msg.done);
+    const summary = allItems.summaryOf(msg.entity_id, msg.uid);
+    const points = allItems.pointsOf(msg.entity_id, summary);
     const who = String(msg.who || home.personOfUser(this.user.id, this.user.name) || "");
     return this.result(id, points ? home.todoPoints(msg.entity_id, msg.uid, summary, points, !!msg.done, who) : null);
   },

@@ -1,38 +1,38 @@
 // A IA pela tela: a leitura de mensagens e fotos, a receita, a Conversa, o Falar, a gravação e os pedidos do WebSocket.
-import * as memoriaIa from "../shared/ai-memory.js";
+import * as aiMemory from "../shared/ai-memory.js";
 import { readRaw, MAX_VOICE_BYTES } from "../shared/voice.js";
-import { CASOS_DA_IA } from "../ai/look-at-photos.js";
+import { AI_CASES } from "../ai/look-at-photos.js";
 import { renderedPage } from "../integrations/rendered-page.js";
-import { Paginas } from "../integrations/web-page.js";
-import { lerReceita } from "../services/recipe.js";
-import { MAX_PEDACO } from "../data/recordings.js";
+import { Pages } from "../integrations/web-page.js";
+import { readRecipe } from "../services/recipe.js";
+import { MAX_CHUNK } from "../data/recordings.js";
 import { log, sendJson } from "../shared/http.js";
-import { DEV, store, ai, voice, aiOff, offError, usage, countAi, MEMORIA_ARQ, usuarioDe, dizer } from "../services/context.js";
-import { correria, gravacoes } from "../services/wiring.js";
-import { quemEscreve } from "../services/people.js";
+import { DEV, store, ai, voice, aiOff, offError, usage, countAi, MEMORY_FILE, accountOf, say } from "../services/context.js";
+import { correria, recordings } from "../services/wiring.js";
+import { whoWrites } from "../services/people.js";
 
 const MAX_UPLOAD = 30 * 1024 * 1024;
 // Opções › Usar categorias (desligado, nem a Conversa nem o CorrerIA veem as categorias)
 const catsOff = () => store.data.app.cats_off === true;
-const gravarOn = () => store.data.app.gravar_on === true && !aiOff();
+const writeOn = () => store.data.app.gravar_on === true && !aiOff();
 
 /** A IA, o Falar e a gravação de conversa. */
 export const aiRoutes = {
   // O Gravar conversa (data/recordings.js): só quem gravou mexe na gravação dele
   "memoria/gravar/comecar"(id, type, msg) {
     const uid = this.user.id;
-    if (!gravarOn()) throw Object.assign(new Error("Ligue Gravar conversa em Mais › Configurações › Integrações › Falar."), { code: "invalid_format" });
-    const bloco = String(msg.block_id || "");
-    if (!store.data.blocks.some((b) => b.id === bloco)) throw Object.assign(new Error("Esse bloco não existe mais."), { code: "invalid_format" });
-    return this.result(id, gravacoes.comecar({ bloco, uid, quem: quemEscreve(this.user) }));
+    if (!writeOn()) throw Object.assign(new Error("Ligue Gravar conversa em Mais › Configurações › Integrações › Falar."), { code: "invalid_format" });
+    const block = String(msg.block_id || "");
+    if (!store.data.blocks.some((b) => b.id === block)) throw Object.assign(new Error("Esse bloco não existe mais."), { code: "invalid_format" });
+    return this.result(id, recordings.comecar({ bloco: block, uid, quem: whoWrites(this.user) }));
   },
 
   ...Object.fromEntries(
-    ["memoria/gravar/escrever", "memoria/gravar/apagar"].map((tipo) => [
-      tipo,
+    ["memoria/gravar/escrever", "memoria/gravar/apagar"].map((kind) => [
+      kind,
       function (id, type, msg) {
         const g = this.gravacao(msg.gravacao);
-        gravacoes[type.endsWith("apagar") ? "apagar" : "escrever"](g);
+        recordings[type.endsWith("apagar") ? "apagar" : "escrever"](g);
         return this.result(id);
       },
     ]),
@@ -48,10 +48,10 @@ export const aiRoutes = {
 
   // Mais › Configurações › Integrações › Memória da IA: uma memória só, da casa, de todos os apps (shared/ai-memory.js)
   ...Object.fromEntries(
-    ["memoria/memoria_ia/get", "memoria/memoria_ia/add", "memoria/memoria_ia/del"].map((tipo) => [
-      tipo,
+    ["memoria/memoria_ia/get", "memoria/memoria_ia/add", "memoria/memoria_ia/del"].map((kind) => [
+      kind,
       function (id, type, msg) {
-        return this.result(id, memoriaIa.comando(type.split("/")[2], msg, "MemorIA", (this.user && this.user.name) || "", MEMORIA_ARQ));
+        return this.result(id, aiMemory.command(type.split("/")[2], msg, "MemorIA", (this.user && this.user.name) || "", MEMORY_FILE));
       },
     ]),
   ),
@@ -126,7 +126,7 @@ export function handleChat(req, res) {
     } catch (err) {
       log.warn(`Conversa com arquivo falhou: ${err.message}`);
       const code = err.code || "failed";
-      sendJson(res, code === "invalid_format" ? 400 : ["no_ai", "no_vision", "gone", "unavailable", "no_media", "ai_off"].includes(code) ? 409 : 502, { error: dizer(err), code });
+      sendJson(res, code === "invalid_format" ? 400 : ["no_ai", "no_vision", "gone", "unavailable", "no_media", "ai_off"].includes(code) ? 409 : 502, { error: say(err), code });
     }
   });
 }
@@ -166,7 +166,7 @@ export function handleExtract(req, res) {
       try {
         out = await ai.extract({ text: body.text, images: body.images });
       } catch (err) {
-        if (!CASOS_DA_IA.includes(err.code)) countAi(kind, { input, images, started, err });
+        if (!AI_CASES.includes(err.code)) countAi(kind, { input, images, started, err });
         throw err;
       }
       if (out.provider) countAi(kind, { entity: out.entity, input, output: out.text.length, images, started, uso: out.uso });
@@ -176,42 +176,42 @@ export function handleExtract(req, res) {
       log.warn(`Leitura por IA falhou: ${err.message}`);
       const setup = ["no_ai", "no_vision", "gone", "unavailable", "no_media", "ai_off"].includes(err.code);
       // um arquivo que não é foto nem PDF (o cleanFiles): 400, como na Conversa
-      sendJson(res, err.code === "invalid_format" ? 400 : err.code === "grande" ? 413 : setup ? 409 : 502, { error: dizer(err), code: err.code || "failed" });
+      sendJson(res, err.code === "invalid_format" ? 400 : err.code === "grande" ? 413 : setup ? 409 : 502, { error: say(err), code: err.code || "failed" });
     }
   });
 }
 
 // A Receita da internet. O app abre a página, e a IA só lê a que não entrega a receita arrumada
-export const paginas = new Paginas(DEV && process.env.MEMORIA_SITE_TESTE ? { publico: () => true, porta: true } : {});
-export async function receitaDe(endereco) {
+export const pages = new Pages(DEV && process.env.MEMORIA_SITE_TESTE ? { publico: () => true, porta: true } : {});
+export async function recipeOf(address) {
   const started = Date.now();
-  const ia = async (pagina) => {
-    const [desde, input] = [Date.now(), pagina.texto.length];
+  const ia = async (page) => {
+    const [since, input] = [Date.now(), page.texto.length];
     try {
-      const out = await ai.receita(pagina);
-      countAi("receita", { entity: out.entity, input, output: JSON.stringify(out.dados || "").length, started: desde, uso: out.uso });
+      const out = await ai.receita(page);
+      countAi("receita", { entity: out.entity, input, output: JSON.stringify(out.dados || "").length, started: since, uso: out.uso });
       return out;
     } catch (err) {
-      if (!CASOS_DA_IA.includes(err.code)) countAi("receita", { input, started: desde, err });
+      if (!AI_CASES.includes(err.code)) countAi("receita", { input, started: since, err });
       throw err;
     }
   };
-  const r = await lerReceita(endereco, { paginas, ia: aiOff() ? null : ia, navegador: (url) => renderedPage(correria, url) });
+  const r = await readRecipe(address, { paginas: pages, ia: aiOff() ? null : ia, navegador: (url) => renderedPage(correria, url) });
   log.info(`Receita da internet: ${r.site}${r.provider ? `, com ${r.provider}` : ""} em ${((Date.now() - started) / 1000).toFixed(1)}s`);
   return r;
 }
 
 /** POST /api/receita {url} -> {texto, site, foto: {mime, data (base64)} ou null, provider?}: a tela reduz a foto e guarda. */
-export async function handleReceita(req, res) {
+export async function handleRecipe(req, res) {
   try {
     if (store.data.app.receita_on !== true) throw Object.assign(new Error("A Receita da internet está desligada em Mais › Configurações › Opções."), { code: "receita_off" });
     const body = JSON.parse((await readRaw(req, 10000)).toString("utf8"));
-    const { foto, ...r } = await receitaDe(body && body.url);
-    sendJson(res, 200, { ...r, foto: foto ? await paginas.imagem(foto) : null });
+    const { foto: photo, ...r } = await recipeOf(body && body.url);
+    sendJson(res, 200, { ...r, foto: photo ? await pages.imagem(photo) : null });
   } catch (err) {
     log.warn(`Receita da internet: ${err.message}`);
-    const status = err instanceof SyntaxError || err.code === "endereco" ? 400 : err.code === "too_big" ? 413 : ["receita_off", "video", "casa", "sem_receita", "navegador", ...CASOS_DA_IA].includes(err.code) ? 409 : 502;
-    sendJson(res, status, { error: dizer(err), code: err.code || "failed" });
+    const status = err instanceof SyntaxError || err.code === "endereco" ? 400 : err.code === "too_big" ? 413 : ["receita_off", "video", "casa", "sem_receita", "navegador", ...AI_CASES].includes(err.code) ? 409 : 502;
+    sendJson(res, status, { error: say(err), code: err.code || "failed" });
   }
 }
 
@@ -227,19 +227,19 @@ export async function handleVoice(req, res) {
   } catch (err) {
     log.warn(`Falar: ${err.message}`);
     const status = err.code === "too_big" ? 413 : ["invalid_format", "not_understood", "no_stt", "ai_off"].includes(err.code) ? 409 : 502;
-    sendJson(res, status, { error: dizer(err), code: err.code || "failed" });
+    sendJson(res, status, { error: say(err), code: err.code || "failed" });
   }
 }
 
 /** POST /api/gravar?id=&pos= (o som, PCM de 16 kHz, 16 bits, mono) -> {tem}: um pedaço da conversa (data/recordings.js). */
-export async function handleGravar(url, req, res) {
+export async function handleWrite(url, req, res) {
   try {
     const id = url.searchParams.get("id");
-    if (!gravacoes.lista().some((g) => g.id === id && g.uid === usuarioDe(req.headers))) throw Object.assign(new Error("Esta gravação não existe mais."), { code: "gone" });
-    sendJson(res, 200, gravacoes.som(id, Number(url.searchParams.get("pos")), await readRaw(req, MAX_PEDACO)));
+    if (!recordings.lista().some((g) => g.id === id && g.uid === accountOf(req.headers))) throw Object.assign(new Error("Esta gravação não existe mais."), { code: "gone" });
+    sendJson(res, 200, recordings.som(id, Number(url.searchParams.get("pos")), await readRaw(req, MAX_CHUNK)));
   } catch (err) {
     const status = { gone: 410, falta: 409, too_big: 413, invalid_format: 400 }[err.code] || 500;
     if (status === 500) log.warn(`Gravar conversa: ${err.stack || err}`);
-    sendJson(res, status, { error: dizer(err), code: err.code || "failed", ...("tem" in err ? { tem: err.tem } : {}) });
+    sendJson(res, status, { error: say(err), code: err.code || "failed", ...("tem" in err ? { tem: err.tem } : {}) });
   }
 }

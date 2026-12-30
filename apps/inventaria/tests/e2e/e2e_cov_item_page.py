@@ -16,8 +16,8 @@ async def body(r, p):
     _st, _, cons = r.app.request("POST", "api/rooms", {"kind": "consumiveis"})
     r.app.request("POST", "api/items", {"room": cons["room"]["id"], "name": "Detergente Exemplo", "dur": 30})
     b = await r.browser(p, camera=True)
-    _ctx, pg = await r.page(b, "cel", "dark", perms=["camera"], sem_csp=True)
-    await r.por_dentro(pg, "#/", "#view")
+    _ctx, pg = await r.page(b, "cel", "dark", perms=["camera"], without_csp=True)
+    await r.on_the_inside(pg, "#/", "#view")
     r.check(await pg.evaluate(INV_FAKE), "a API trocada por dentro")
 
     async def js(expr, arg=None):
@@ -50,8 +50,8 @@ async def body(r, p):
           J(T.webFills({ cat: 'c-outros' }, { cat: 'c-outros' }, false, true)));
         const f = (n, t) => new File(['x'], n, { type: t });
         res.push(T.imageFiles([f('a.png', 'image/png'), f('a.jpg', ''), f('semext', ''), f('a.pdf', ''), f('b.pdf', 'application/pdf')]).length, T.imageFiles(null).length);
-        const b1 = await T.fotoBits(IMG.a); res.push(Array.isArray(b1) && b1.length, await T.fotoBits(IMG.liso), await T.fotoBits('data:image/png;base64,xx'));
-        const l = await T.semRepetidas([{ n: 3, s: IMG.liso }, { n: 1, w: 90, h: 80, s: IMG.a }, { n: 2, w: 180, h: 160, s: IMG.a2 }, { n: 4, s: 'data:image/png;base64,xx' }, { n: 5, w: 9, h: 8, s: IMG.a3 }], (x) => x.s);
+        const b1 = await T.photoBits(IMG.a); res.push(Array.isArray(b1) && b1.length, await T.photoBits(IMG.liso), await T.photoBits('data:image/png;base64,xx'));
+        const l = await T.withoutRepeats([{ n: 3, s: IMG.liso }, { n: 1, w: 90, h: 80, s: IMG.a }, { n: 2, w: 180, h: 160, s: IMG.a2 }, { n: 4, s: 'data:image/png;base64,xx' }, { n: 5, w: 9, h: 8, s: IMG.a3 }], (x) => x.s);
         res.push(l.map((x) => x.n).join());
         return res"""),
          ["", "exemplo.com", "exemplo.com", "{}", '{"name":"Bb","details":"D","cat":"eletronicos","value":10}', "{}",
@@ -171,7 +171,7 @@ async def body(r, p):
     # -- as novidades: a data, a lista de cada jeito
     r.eq(await js("""const res = [], it0 = { name: 'Rádio Exemplo' };
         res.push(T.newsDate(''), T.newsDate('2026'), T.newsDate('2026-03'), T.newsDate('2026-03-05'));
-        const h = (r) => { const d = document.createElement('div'); T.desenhar(T.newsListHtml(r, it0), d); return d.textContent.replace(/\\s+/g, ' ').trim(); };
+        const h = (r) => { const d = document.createElement('div'); T.draw(T.newsListHtml(r, it0), d); return d.textContent.replace(/\\s+/g, ' ').trim(); };
         res.push(h({ at: '' }), h({ news: { apagadas: 1 }, example: true }));
         res.push(h({ news: { produto: 'rádio exemplo', novidades: [{ nova: true, tipo: 'recall', boato: true, data: '2026-03', titulo: 'Recall Exemplo', resumo: 'Resumo', fonte: 'https://www.exemplo.com/a' },
           { tipo: 'xx', titulo: 'Outra', fonte: 'https://b.exemplo/x', site: 'Site B' }] } }));
@@ -194,28 +194,28 @@ async def body(r, p):
         await ficha('ele'); res.push(fs('item-news').includes('Versão Exemplo'));
         // 1.217.6: conta como lida quando aparece na tela
         [...document.querySelectorAll('[data-slot="item-news"]')].pop().scrollIntoView({ block: 'center' }); await dorme(300); res.push(Fviu('POST api/news/visto'));
-        T.buscaPesq(T.IREC, it('ele')); await dorme(50); res.push(fs('item-rec'));
-        F('POST', '^api/news$', { __erro: 'Sem novidades' }); T.buscaPesq(T.INEWS, it('ele')); await dorme(400); res.push(fs('item-rec'), fs('item-news'));
+        T.searchResearch(T.IREC, it('ele')); await dorme(50); res.push(fs('item-rec'));
+        F('POST', '^api/news$', { __erro: 'Sem novidades' }); T.searchResearch(T.INEWS, it('ele')); await dorme(400); res.push(fs('item-rec'), fs('item-news'));
         T.IREC.id = null; T.INEWS.id = null; F('GET', '^api/recursos\\\\?item=', { __erro: 'x' }); F('GET', '^api/news\\\\?item=', { __erro: 'x' });
-        T.newsOv = null; T.lePesq(T.IREC, it('ele')); T.lePesq(T.INEWS, it('ele')); await dorme(80); res.push(fs('item-rec').includes('Ver recursos'), fs('item-news').includes('Buscar novidades'));
-        T.IREC.id = null; F('GET', '^api/recursos\\\\?item=', { recursos: [{ nome: 'Só' }], site: 'Site Exemplo' }); T.lePesq(T.IREC, it('ele')); await dorme(80);
+        T.newsOv = null; T.readResearch(T.IREC, it('ele')); T.readResearch(T.INEWS, it('ele')); await dorme(80); res.push(fs('item-rec').includes('Ver recursos'), fs('item-news').includes('Buscar novidades'));
+        T.IREC.id = null; F('GET', '^api/recursos\\\\?item=', { recursos: [{ nome: 'Só' }], site: 'Site Exemplo' }); T.readResearch(T.IREC, it('ele')); await dorme(80);
         res.push(fs('item-rec').includes('Só'), fs('item-rec').includes('Fonte'));
-        T.S.settings.ai = false; T.buscaPesq(T.IREC, it('ele')); res.push(ultimo().slice(0, 12)); T.buscaPesq(T.INEWS, it('ele')); res.push(ultimo().slice(0, 12)); T.S.settings.ai = true;
+        T.S.settings.ai = false; T.searchResearch(T.IREC, it('ele')); res.push(ultimo().slice(0, 12)); T.searchResearch(T.INEWS, it('ele')); res.push(ultimo().slice(0, 12)); T.S.settings.ai = true;
         let n = 0; F('POST', '^api/recursos$', async () => { n++; if (n === 1) await dorme(200); return { id: 'r' + n }; });
         F('DELETE', '^api/recursos/', { __erro: 'x' });
         Fseq('GET', '^api/recursos/r2$', [{ stage: 'busy' }, { stage: 'done', rec: { recursos: [{ nome: 'Wi-Fi', detalhe: '5 GHz' }, { nome: 'Bluetooth' }], fonte: 'https://exemplo.com/r' } }]);
-        T.buscaPesq(T.IREC, it('ele')); await dorme(20); T.buscaPesq(T.IREC, it('ele')); await dorme(1700);
+        T.searchResearch(T.IREC, it('ele')); await dorme(20); T.searchResearch(T.IREC, it('ele')); await dorme(1700);
         res.push(fs('item-rec').includes('Wi-Fi5 GHz'), fs('item-rec').includes('Fonteexemplo.com'));
-        F('POST', '^api/recursos$', { id: 'r9' }); F('GET', '^api/recursos/r9$', { __erro: 'Caiu' }); T.buscaPesq(T.IREC, it('ele')); await dorme(100); res.push(fs('item-rec'));
-        F('GET', '^api/recursos/r9$', { stage: 'error', msg: 'A IA não achou' }); T.buscaPesq(T.IREC, it('ele')); await dorme(100); res.push(fs('item-rec'));
+        F('POST', '^api/recursos$', { id: 'r9' }); F('GET', '^api/recursos/r9$', { __erro: 'Caiu' }); T.searchResearch(T.IREC, it('ele')); await dorme(100); res.push(fs('item-rec'));
+        F('GET', '^api/recursos/r9$', { stage: 'error', msg: 'A IA não achou' }); T.searchResearch(T.IREC, it('ele')); await dorme(100); res.push(fs('item-rec'));
         let m = 0; F('POST', '^api/news$', async () => { m++; if (m === 1) await dorme(200); return { id: 'n' + m }; });
         F('DELETE', '^api/news/n', { __erro: 'x' });
         T.newsOv = { itens: {} };
         Fseq('GET', '^api/news/n2$', [{ stage: 'busy' }, { stage: 'done', example: true, news: { novidades: [{ tipo: 'sucessor', titulo: 'Modelo Exemplo', fonte: 'https://exemplo.com/m' }] } }]);
-        T.buscaPesq(T.INEWS, it('ele')); await dorme(20); T.buscaPesq(T.INEWS, it('ele')); await dorme(1700);
+        T.searchResearch(T.INEWS, it('ele')); await dorme(20); T.searchResearch(T.INEWS, it('ele')); await dorme(1700);
         res.push(fs('item-news').includes('Modelo Exemplo'), !!T.newsOv.itens[I.ele]);
-        F('POST', '^api/news$', { id: 'n9' }); F('GET', '^api/news/n9$', { __erro: 'Caiu' }); T.buscaPesq(T.INEWS, it('ele')); await dorme(100); res.push(fs('item-news'));
-        F('GET', '^api/news/n9$', { stage: 'error', msg: 'A IA não achou' }); T.buscaPesq(T.INEWS, it('ele')); await dorme(100); res.push(fs('item-news'));
+        F('POST', '^api/news$', { id: 'n9' }); F('GET', '^api/news/n9$', { __erro: 'Caiu' }); T.searchResearch(T.INEWS, it('ele')); await dorme(100); res.push(fs('item-news'));
+        F('GET', '^api/news/n9$', { stage: 'error', msg: 'A IA não achou' }); T.searchResearch(T.INEWS, it('ele')); await dorme(100); res.push(fs('item-news'));
         return res"""),
          [True, True, "RecursosSem recursosBuscar de novo", "RecursosSem recursosBuscar de novo", "NovidadesSem novidadesBuscar de novo",
           True, True, True, False, "A IA está de", "A IA está de", True, True, "RecursosCaiuBuscar de novo",
@@ -306,9 +306,9 @@ async def body(r, p):
         zera(); F('GET', '^api/fipe\\\\?item=', { __erro: 'Fora do ar' }); T.loadItemFipe(it('carro')); await dorme(80); res.push(fs('fipe'));
         T.loadItemFipe(it('carro')); res.push(fs('fipe'));
         T.loadItemFipe({ ...it('carro'), id: 'outro-bem', fipeYear: undefined }); await dorme(80); res.push(T.IFIPE['outro-bem'].erro);
-        await T.usarFipe({ id: 'nao-ha' });
-        T.IFIPE[I.carro] = { valor: 51000, mes: 'nov.', de: 'x' }; F('PUT', '^api/items/', { __erro: 'Não gravou' }); await T.usarFipe(it('carro')); await dorme(80); res.push(ultimo());
-        Flimpa(); await T.usarFipe(it('carro')); await dorme(300); res.push(ultimo().replace(/\s/g, ' '), it('carro').value);
+        await T.useFipe({ id: 'nao-ha' });
+        T.IFIPE[I.carro] = { valor: 51000, mes: 'nov.', de: 'x' }; F('PUT', '^api/items/', { __erro: 'Não gravou' }); await T.useFipe(it('carro')); await dorme(80); res.push(ultimo());
+        Flimpa(); await T.useFipe(it('carro')); await dorme(300); res.push(ultimo().replace(/\s/g, ' '), it('carro').value);
         F('PUT', '^api/items/', { __erro: 'Não voltou' }); await acao(200); res.push(ultimo());
         await fecha(); zera(); F('GET', '^api/fipe\\\\?item=', { valor: 1 }); T.loadItemFipe(it('carro')); await dorme(80); res.push(Object.keys(T.IFIPE).length);
         return res"""),
@@ -319,58 +319,58 @@ async def body(r, p):
 
     # -- a ficha de um consumível: o Parecer e as Compras no EconomIA; e as Tarefas no ResolvIA
     r.eq(await js("""const res = [];
-        Flimpa(); T.IPAR.id = null; T.S.economia = true; T.S.resolvia = true; T.COMPRAS.id = null; T.TAREFAS.id = null;
+        Flimpa(); T.IPAR.id = null; T.S.economia = true; T.S.resolvia = true; T.SHOPPING.id = null; T.TASKS.id = null;
         F('GET', '^api/parecer\\\\?item=', async () => { await dorme(250); return { resumo: 'Velho' }; });
         F('POST', '^api/parecer$', { __erro: 'Sem parecer' });
         F('GET', '^api/economia/compras', { __erro: 'EconomIA fora do ar' });
         F('GET', '^api/resolvia/tarefas', {});
-        await ficha('cons'); T.buscaPesq(T.IPAR, it('cons')); await dorme(400); res.push(fs('item-par'), fs('compras-lista'), fs('tarefas-lista'));
-        T.IPAR.id = null; F('GET', '^api/parecer\\\\?item=', { __erro: 'x' }); T.lePesq(T.IPAR, it('cons')); await dorme(80); res.push(fs('item-par').includes('Avaliar com IA'));
-        T.S.settings.ai = false; T.buscaPesq(T.IPAR, it('cons')); res.push(ultimo().slice(0, 12)); T.S.settings.ai = true;
+        await ficha('cons'); T.searchResearch(T.IPAR, it('cons')); await dorme(400); res.push(fs('item-par'), fs('compras-lista'), fs('tarefas-lista'));
+        T.IPAR.id = null; F('GET', '^api/parecer\\\\?item=', { __erro: 'x' }); T.readResearch(T.IPAR, it('cons')); await dorme(80); res.push(fs('item-par').includes('Avaliar com IA'));
+        T.S.settings.ai = false; T.searchResearch(T.IPAR, it('cons')); res.push(ultimo().slice(0, 12)); T.S.settings.ai = true;
         let n = 0; F('POST', '^api/parecer$', async () => { n++; if (n === 1) await dorme(200); return { id: 'p' + n }; });
         F('DELETE', '^api/parecer/', { __erro: 'x' });
         Fseq('GET', '^api/parecer/p2$', [{ stage: 'busy' }, { stage: 'done', parecer: { nota: 3.5, resumo: 'Bom Exemplo' } }]);
-        T.buscaPesq(T.IPAR, it('cons')); await dorme(20); T.buscaPesq(T.IPAR, it('cons')); await dorme(1700);
+        T.searchResearch(T.IPAR, it('cons')); await dorme(20); T.searchResearch(T.IPAR, it('cons')); await dorme(1700);
         res.push(fs('item-par').includes('Bom Exemplo'), T.sheet.dlg.querySelectorAll('.par-nota .on').length, T.sheet.dlg.querySelectorAll('.par-nota .meia').length);
-        F('POST', '^api/parecer$', { id: 'p9' }); F('GET', '^api/parecer/p9$', { __erro: 'Caiu' }); T.buscaPesq(T.IPAR, it('cons')); await dorme(100); res.push(fs('item-par'));
-        F('GET', '^api/parecer/p9$', { stage: 'error', msg: 'A IA não achou' }); T.buscaPesq(T.IPAR, it('cons')); await dorme(100); res.push(fs('item-par'));
-        T.IPAR.st = { busy: false }; T.pintaPesq(T.IPAR); res.push(fs('item-par').includes('Buscar de novo'));
+        F('POST', '^api/parecer$', { id: 'p9' }); F('GET', '^api/parecer/p9$', { __erro: 'Caiu' }); T.searchResearch(T.IPAR, it('cons')); await dorme(100); res.push(fs('item-par'));
+        F('GET', '^api/parecer/p9$', { stage: 'error', msg: 'A IA não achou' }); T.searchResearch(T.IPAR, it('cons')); await dorme(100); res.push(fs('item-par'));
+        T.IPAR.st = { busy: false }; T.renderResearch(T.IPAR); res.push(fs('item-par').includes('Buscar de novo'));
         return res"""),
          ["Parecer da IASem parecerBuscar de novo", "EconomIA fora do arTentar de novo", None, True, "A IA está de", True, 3, 1,
           "Parecer da IACaiuBuscar de novo", "Parecer da IAA IA não achouBuscar de novo", True],
          "o Parecer da ficha de um consumível de cada jeito")
     r.eq(await js("""const res = [], c = it('cons'), d = (n) => { const x = new Date(); x.setDate(x.getDate() + n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
-        const H = () => { const e = document.createElement('div'); T.desenhar(T.comprasHtml(c), e); return e.textContent.replace(/\\s+/g, ' ').trim(); };
-        T.COMPRAS.id = c.id;
-        T.COMPRAS.st = { c: { na_lista: true, item: 'Detergente Exemplo Grande', vezes: 2, ultima: '2026-11-01', reposicao: { texto: 'A cada 30 dias', na_hora: true } } }; res.push(H());
-        T.COMPRAS.st = { c: { na_lista: false, item: 'detergente exemplo', vezes: 0, ultima: 'xx', reposicao: { texto: 'A cada 30 dias', proxima: '2026-12-10' } } }; res.push(H());
-        T.COMPRAS.st = { c: { na_lista: false, item: 'Outro Exemplo', vezes: 1, ultima: '2026-11-01', reposicao: { texto: 'A cada 30 dias' } } }; res.push(H());
-        T.COMPRAS.st = { c: { na_lista: true, vezes: 0, listas: ['Mercado', 'Feira'] }, escolher: true, nas: new Set(['Mercado']) }; res.push(H());
-        res.push(T.diaBr(''), T.diaBr('2026-11-01'));
+        const H = () => { const e = document.createElement('div'); T.draw(T.purchasesHtml(c), e); return e.textContent.replace(/\\s+/g, ' ').trim(); };
+        T.SHOPPING.id = c.id;
+        T.SHOPPING.st = { c: { na_lista: true, item: 'Detergente Exemplo Grande', vezes: 2, ultima: '2026-11-01', reposicao: { texto: 'A cada 30 dias', na_hora: true } } }; res.push(H());
+        T.SHOPPING.st = { c: { na_lista: false, item: 'detergente exemplo', vezes: 0, ultima: 'xx', reposicao: { texto: 'A cada 30 dias', proxima: '2026-12-10' } } }; res.push(H());
+        T.SHOPPING.st = { c: { na_lista: false, item: 'Outro Exemplo', vezes: 1, ultima: '2026-11-01', reposicao: { texto: 'A cada 30 dias' } } }; res.push(H());
+        T.SHOPPING.st = { c: { na_lista: true, vezes: 0, listas: ['Mercado', 'Feira'] }, escolher: true, nas: new Set(['Mercado']) }; res.push(H());
+        res.push(T.dayBr(''), T.dayBr('2026-11-01'));
         const bt = (acao, lista, id = c.id) => { const b = document.createElement('button'); b.dataset.id = id; b.dataset.acao = acao; if (lista) b.dataset.lista = lista; return b; };
-        await T.compraFazer(bt('lista', '', 'nao-ha'));
+        await T.purchaseDo(bt('lista', '', 'nao-ha'));
         // 1.203.0: o Pôr na lista já põe na lista padrão do EconomIA e abre o Em qual lista com ela marcada
-        T.COMPRAS.st = { c: { na_lista: false, listas: ['Mercado', 'Feira'], lista_padrao: 'Mercado' } }; let pos = null;
+        T.SHOPPING.st = { c: { na_lista: false, listas: ['Mercado', 'Feira'], lista_padrao: 'Mercado' } }; let pos = null;
         F('POST', '^api/economia/compras', (b) => { pos = b.lista; return { compras: { na_lista: true, listas: ['Mercado', 'Feira'], lista_padrao: 'Mercado' } }; });
-        await T.compraFazer(bt('lista')); res.push(T.COMPRAS.st.escolher && pos === 'Mercado' && [...T.COMPRAS.st.nas].join() === 'Mercado');
-        const b0 = bt('lista'); b0.disabled = true; await T.compraFazer(b0);
-        Flimpa(); F('POST', '^api/economia/compras', { __erro: 'Sem chave' }); const b1 = bt('lista', 'Feira'); await T.compraFazer(b1); res.push(ultimo(), b1.disabled);
-        F('POST', '^api/economia/compras', { compras: { na_lista: true, texto: '' } }); await T.compraFazer(bt('lista', 'Feira')); res.push(ultimo());
-        T.COMPRAS.st = null; await T.compraFazer(bt('repor')); res.push(ultimo());
-        F('POST', '^api/economia/compras', { compras: { na_lista: true, texto: 'Texto Exemplo' } }); await T.compraFazer(bt('lista')); res.push(ultimo());
-        T.COMPRAS.id = null; F('GET', '^api/economia/compras', { compras: { na_lista: true } }); T.loadCompras(c); await dorme(80); res.push(fs('compras-lista').slice(0, 30));
-        T.loadCompras(c); res.push(fs('compras-lista').slice(0, 30));
-        T.COMPRAS.nome = 'Outro'; F('GET', '^api/economia/compras', async () => { await dorme(100); return { compras: {} }; }); T.loadCompras(c); T.COMPRAS.id = 'outro'; await dorme(200);
-        F('GET', '^api/economia/compras', async () => { await dorme(100); throw new Error('x'); }); T.loadCompras(c); T.COMPRAS.id = 'outro'; await dorme(200);
-        res.push(T.prazoCurto(''), T.prazoCurto(d(0)), T.prazoCurto(d(1)), T.prazoCurto(d(-3)).startsWith('atrasada desde'), T.prazoCurto(d(5)).startsWith('até'));
-        await ficha('casa'); const t = it('casa'); T.TAREFAS.id = t.id; T.TAREFAS.st = { lista: [{ tarefa: 'Trocar Exemplo', nome_lista: 'Casa', prazo: d(0), iguais: 2 }, { tarefa: 'Sem prazo', nome_lista: 'Casa' }] };
-        let e = document.createElement('div'); T.desenhar(T.tarefasHtml(t), e); res.push(e.textContent.replace(/\\s+/g, ' ').trim());
-        T.TAREFAS.st = { erro: new Error('ResolvIA fora do ar') }; T.desenhar(T.tarefasHtml(t), e); res.push(e.textContent);
-        T.loadTarefas(t); res.push(fs('tarefas-lista'));
-        F('GET', '^api/resolvia/tarefas', async () => { await dorme(100); return { tarefas: [] }; }); T.loadTarefas(t, true); T.TAREFAS.id = 'outro'; await dorme(200);
-        F('GET', '^api/resolvia/tarefas', async () => { await dorme(100); throw new Error('x'); }); T.loadTarefas(t, true); T.TAREFAS.id = 'outro'; await dorme(200);
-        F('GET', '^api/resolvia/tarefas', { __erro: 'Sem lista' }); T.loadTarefas(t, true); await dorme(80); res.push(fs('tarefas-lista'));
-        await fecha(); T.paintTarefas(t); T.paintCompras(c); T.pintaPesq(T.IPAR); T.pintaPesq(T.IREC); T.paintItemNews();
+        await T.purchaseDo(bt('lista')); res.push(T.SHOPPING.st.escolher && pos === 'Mercado' && [...T.SHOPPING.st.nas].join() === 'Mercado');
+        const b0 = bt('lista'); b0.disabled = true; await T.purchaseDo(b0);
+        Flimpa(); F('POST', '^api/economia/compras', { __erro: 'Sem chave' }); const b1 = bt('lista', 'Feira'); await T.purchaseDo(b1); res.push(ultimo(), b1.disabled);
+        F('POST', '^api/economia/compras', { compras: { na_lista: true, texto: '' } }); await T.purchaseDo(bt('lista', 'Feira')); res.push(ultimo());
+        T.SHOPPING.st = null; await T.purchaseDo(bt('repor')); res.push(ultimo());
+        F('POST', '^api/economia/compras', { compras: { na_lista: true, texto: 'Texto Exemplo' } }); await T.purchaseDo(bt('lista')); res.push(ultimo());
+        T.SHOPPING.id = null; F('GET', '^api/economia/compras', { compras: { na_lista: true } }); T.loadPurchases(c); await dorme(80); res.push(fs('compras-lista').slice(0, 30));
+        T.loadPurchases(c); res.push(fs('compras-lista').slice(0, 30));
+        T.SHOPPING.nome = 'Outro'; F('GET', '^api/economia/compras', async () => { await dorme(100); return { compras: {} }; }); T.loadPurchases(c); T.SHOPPING.id = 'outro'; await dorme(200);
+        F('GET', '^api/economia/compras', async () => { await dorme(100); throw new Error('x'); }); T.loadPurchases(c); T.SHOPPING.id = 'outro'; await dorme(200);
+        res.push(T.shortDueDate(''), T.shortDueDate(d(0)), T.shortDueDate(d(1)), T.shortDueDate(d(-3)).startsWith('atrasada desde'), T.shortDueDate(d(5)).startsWith('até'));
+        await ficha('casa'); const t = it('casa'); T.TASKS.id = t.id; T.TASKS.st = { lista: [{ tarefa: 'Trocar Exemplo', nome_lista: 'Casa', prazo: d(0), iguais: 2 }, { tarefa: 'Sem prazo', nome_lista: 'Casa' }] };
+        let e = document.createElement('div'); T.draw(T.tasksHtml(t), e); res.push(e.textContent.replace(/\\s+/g, ' ').trim());
+        T.TASKS.st = { erro: new Error('ResolvIA fora do ar') }; T.draw(T.tasksHtml(t), e); res.push(e.textContent);
+        T.loadTasks(t); res.push(fs('tarefas-lista'));
+        F('GET', '^api/resolvia/tarefas', async () => { await dorme(100); return { tarefas: [] }; }); T.loadTasks(t, true); T.TASKS.id = 'outro'; await dorme(200);
+        F('GET', '^api/resolvia/tarefas', async () => { await dorme(100); throw new Error('x'); }); T.loadTasks(t, true); T.TASKS.id = 'outro'; await dorme(200);
+        F('GET', '^api/resolvia/tarefas', { __erro: 'Sem lista' }); T.loadTasks(t, true); await dorme(80); res.push(fs('tarefas-lista'));
+        await fecha(); T.paintTasks(t); T.paintShopping(c); T.renderResearch(T.IPAR); T.renderResearch(T.IREC); T.paintItemNews();
         T.S.economia = false; T.S.resolvia = false; Flimpa();
         return res"""),
          ["Lista de comprasEstá na lista · Detergente Exemplo GrandeÚltima compra01/11/2026 · 2 comprasReposiçãoA cada 30 dias · na hora de repor Tirar da lista Tirar reposição",

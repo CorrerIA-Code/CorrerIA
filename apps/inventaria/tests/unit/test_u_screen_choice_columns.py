@@ -10,16 +10,16 @@ from _boot import helpers
 WEB = os.path.join(os.path.dirname(__file__), "..", "..", "app", "web")
 
 
-def ler(nome):
-    with open(os.path.join(WEB, nome), encoding="utf-8") as f:
+def read(name):
+    with open(os.path.join(WEB, name), encoding="utf-8") as f:
         return f.read().replace("\r\n", "\n")
 
 
-class Tela1172_2(unittest.TestCase):
+class Screen1172_2(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.js = helpers.screen_source()
-        cls.css = ler("style.css")
+        cls.css = read("style.css")
         i = cls.css.rindex("@media (min-width: 1000px) {\n  .pick-grid { grid-template-columns")
         cls.pc = cls.css[i:cls.css.index("\n}\n", i)]
 
@@ -37,19 +37,19 @@ class Tela1172_2(unittest.TestCase):
         self.assertIn('<div class="chips grid durs sb-dur" data-sc-grade role="radiogroup"', self.js)
 
     def test_data_e_botoes_a_direita(self):
-        for bloco in (self.css[self.css.index("@media (max-width: 680px) {"):], self.css[self.css.index("@container linha (max-width: 540px) {"):]):
-            bloco = bloco[:bloco.index("\n}\n")]
-            self.assertRegex(bloco, r"\.iacts\.durs \{[^}]*justify-content: flex-end; flex-wrap: wrap;")
+        for block in (self.css[self.css.index("@media (max-width: 680px) {"):], self.css[self.css.index("@container linha (max-width: 540px) {"):]):
+            block = block[:block.index("\n}\n")]
+            self.assertRegex(block, r"\.iacts\.durs \{[^}]*justify-content: flex-end; flex-wrap: wrap;")
             # A data saiu de cima dos botões (vai na linha do nome, no .dur-li); os botões embaixo, na linha 5
-            self.assertIn(".ilist > li.ia-li.dur-li > .iacts { grid-column: 1 / -1; grid-row: 5; margin: 0; }", bloco)
-            self.assertNotIn("> .iv-btn { flex: 1 0 100%", bloco)
-            self.assertNotIn("justify-content: flex-start", bloco)
-            self.assertNotIn(".ia-subst { margin-left: auto; }", bloco)
+            self.assertIn(".ilist > li.ia-li.dur-li > .iacts { grid-column: 1 / -1; grid-row: 5; margin: 0; }", block)
+            self.assertNotIn("> .iv-btn { flex: 1 0 100%", block)
+            self.assertNotIn("justify-content: flex-start", block)
+            self.assertNotIn(".ia-subst { margin-left: auto; }", block)
 
     def test_cor_da_data(self):
-        self.assertIn('<span class="val ate${durTom(it) ? ` ${durTom(it)}` : ""}">', self.js)
-        self.assertIn('<dd data-slot="dura-ate" class=${durTom(it) || nothing}>', self.js)
-        f = self.js[self.js.index("const tomDaData = "):]  # A mesma conta para o Dura até e para a validade
+        self.assertIn('<span class="val ate${durTone(it) ? ` ${durTone(it)}` : ""}">', self.js)
+        self.assertIn('<dd data-slot="dura-ate" class=${durTone(it) || nothing}>', self.js)
+        f = self.js[self.js.index("const dateTone = "):]  # A mesma conta para o Dura até e para a validade
         f = f[:f.index("\n};\n")]
         self.assertIn('if (g === "acabou") return "fim";', f)
         self.assertIn('if (g === "semana") return "semana";', f)
@@ -60,7 +60,7 @@ class Tela1172_2(unittest.TestCase):
         self.assertEqual(len(re.findall(r"--acaba-mes: #", self.css)), 3)
 
     def test_anotacoes_tambem_nos_bens(self):
-        self.assertIn("if (memoriaOn() && !isCons(it.room)) loadAnotacoes(it);", self.js)
+        self.assertIn("if (memoriaOn() && !isCons(it.room)) loadNotes(it);", self.js)
         self.assertIn('${memoriaOn() && room.kind !== "consumiveis" ? html`<div class="inews itasks imemo" data-slot="item-anotacoes">', self.js)
 
     def test_sem_a_frase_do_http(self):

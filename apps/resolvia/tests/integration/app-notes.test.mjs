@@ -9,7 +9,7 @@ import path from "node:path";
 import { Stack, waitFor, items } from "./_harness.mjs";
 
 const SHOP = "todo.notas_da_assistente_shopping_list";
-const CASA = "todo.casa";
+const HOME = "todo.casa";
 const ROUTE = "/api/integracao/ferramentas";
 const svc = (service, service_data, entity_id = SHOP) => ({ domain: "todo", service, service_data, target: { entity_id } });
 
@@ -32,11 +32,11 @@ const saved = () => {
 };
 const savedIs = (want, what) => waitFor(() => JSON.stringify(saved()[SHOP]) === JSON.stringify(want), { what });
 const conn = () => JSON.parse(fs.readFileSync(path.join(stack.dirs.share, "resolvia", "correria.json"), "utf8"));
-async function tool(nome, argumentos) {
+async function tool(name, arguments_) {
   const res = await fetch(`${stack.appUrl}${ROUTE}`, {
     method: "POST",
     headers: { authorization: `Bearer ${conn().chave}`, "x-app": "CorrerIA", "content-type": "application/json" },
-    body: JSON.stringify({ nome, argumentos, pessoa: { id: "person.ana", nome: "Ana" }, cliente: "Claude" }),
+    body: JSON.stringify({ nome: name, argumentos: arguments_, pessoa: { id: "person.ana", nome: "Ana" }, cliente: "Claude" }),
   });
   const body = await res.json();
   assert.equal(res.status, 200, JSON.stringify(body));
@@ -49,8 +49,8 @@ describe("Notas no ResolvIA: the lists that take no notes", () => {
     const shop = b.states[SHOP].attributes;
     assert.equal(shop.supported_features & 64, 64, "notes");
     assert.equal(shop.resolvia_notas, true);
-    assert.equal(b.states[CASA].attributes.resolvia_notas, undefined, "a list with notes of its own: as it is");
-    assert.equal(b.states[CASA].attributes.supported_features, 127);
+    assert.equal(b.states[HOME].attributes.resolvia_notas, undefined, "a list with notes of its own: as it is");
+    assert.equal(b.states[HOME].attributes.supported_features, 127);
   });
 
   it("a new task with notes: Home Assistant gets it without them (it refuses them), the app keeps them", async () => {
@@ -60,7 +60,7 @@ describe("Notas no ResolvIA: the lists that take no notes", () => {
     assert.equal(it.description, "As de sempre\nDuas cartelas", "the item comes with the notes of the app");
     await savedIs({ "pilhas aa": "As de sempre\nDuas cartelas" }, "saved by the app");
     await waitFor(() => (stack.presence().notas_app[SHOP] || {})["pilhas aa"] === "As de sempre\nDuas cartelas", { what: "2.185.6: no arquivo, para o Trazer do CronologIA" });
-    assert.equal(stack.presence().notas_app[CASA], undefined);
+    assert.equal(stack.presence().notas_app[HOME], undefined);
     await waitFor(() => sub.events.some((e) => (e.items || []).some((i) => i.summary === "Pilhas AA" && i.description === "As de sempre\nDuas cartelas")), { what: "the screen sees them" });
   });
 
@@ -100,10 +100,10 @@ describe("Notas no ResolvIA: the lists that take no notes", () => {
     assert.match(await tool("tarefas", { lista: SHOP, busca: "coco" }), /O de coco/, "found by the notes");
     await tool("editar_tarefa", { id: "Sabão em pó", lista: SHOP, notas: "O de coco, 1 kg" });
     await savedIs({ "sabao em po": "O de coco, 1 kg" }, "changed by the tool");
-    await tool("editar_tarefa", { id: "Sabão em pó", lista: SHOP, mover_para: CASA });
-    assert.equal((await waitFor(() => byName("Sabão em pó", CASA), { what: "moved" })).description, "O de coco, 1 kg", "in Home Assistant now");
+    await tool("editar_tarefa", { id: "Sabão em pó", lista: SHOP, mover_para: HOME });
+    assert.equal((await waitFor(() => byName("Sabão em pó", HOME), { what: "moved" })).description, "O de coco, 1 kg", "in Home Assistant now");
     await waitFor(() => !saved()[SHOP], { what: "out of the app" });
-    await tool("editar_tarefa", { id: "Sabão em pó", lista: CASA, mover_para: SHOP });
+    await tool("editar_tarefa", { id: "Sabão em pó", lista: HOME, mover_para: SHOP });
     assert.equal((await waitFor(() => byName("Sabão em pó"), { what: "back" })).description, "O de coco, 1 kg");
     await savedIs({ "sabao em po": "O de coco, 1 kg" }, "kept by the app again");
   });

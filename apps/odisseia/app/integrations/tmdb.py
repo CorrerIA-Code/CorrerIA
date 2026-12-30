@@ -13,234 +13,234 @@ from services import age_rating
 
 API = "https://api.themoviedb.org/3"
 IMG = "https://image.tmdb.org/t/p"
-PAIS = "BR"
-IDIOMA = "pt-BR"
+COUNTRY = "BR"
+LANGUAGE = "pt-BR"
 CAPA_RE = re.compile(r"^/[A-Za-z0-9_-]{1,80}\.(?:jpg|jpeg|png)$")
-TAMANHOS = ("w92", "w185", "w342", "w500")
+SIZES = ("w92", "w185", "w342", "w500")
 MAX_IMG = 3 * 1024 * 1024
 # as listas prontas do Adicionar: o nome na tela e, por tipo, a rota do TMDB (Em alta é a mesma para os dois)
-LISTAS = {"alta": "Em alta", "populares": "Mais populares", "avaliados": "Mais bem avaliados", "colecoes": "Coleções", "estreias": "Estreias"}
-ROTAS = {"populares": ("popular", "popular"), "avaliados": ("top_rated", "top_rated"), "estreias": ("now_playing", "on_the_air")}
-MAX_PAGINAS = 20
+ALL_LISTS = {"alta": "Em alta", "populares": "Mais populares", "avaliados": "Mais bem avaliados", "colecoes": "Coleções", "estreias": "Estreias"}
+ROUTE_LIST = {"populares": ("popular", "popular"), "avaliados": ("top_rated", "top_rated"), "estreias": ("now_playing", "on_the_air")}
+MAX_PAGES = 20
 
 
-TORTA = "O TMDB não respondeu direito. Tente de novo daqui a pouco."
+PIE = "O TMDB não respondeu direito. Tente de novo daqui a pouco."
 
 
 DATA_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 VIDEO_RE = re.compile(r"^[A-Za-z0-9_-]{6,20}$")  # O número de um vídeo do YouTube
 
 
-class ErroTMDB(Exception):
+class TmdbError(Exception):
     """Um erro para mostrar na tela, já em português."""
 
 
-class NaoAchou(ErroTMDB):
+class NotFound(TmdbError):
     """O TMDB não tem esse título (ou essa temporada)."""
 
 
-class Espera(ErroTMDB):
+class RateLimited(TmdbError):
     """O TMDB pediu um tempo (429)."""
 
 
 class TMDB:
-    def __init__(self, chave, api=API, img=IMG, timeout=12):
-        self.chave = str(chave or "").strip()
+    def __init__(self, key, api=API, img=IMG, timeout=12):
+        self.key = str(key or "").strip()
         self.api = api.rstrip("/")
         self.img = img.rstrip("/")
         self.timeout = timeout
 
-    def _pedir(self, caminho, params=None):
-        if not self.chave:
-            raise ErroTMDB("Falta a chave do TMDB. Cole a chave em Mais › Configurações › Integrações.")
+    def _ask_for(self, full_path, params=None):
+        if not self.key:
+            raise TmdbError("Falta a chave do TMDB. Cole a chave em Mais › Configurações › Integrações.")
         q = dict(params or {})
-        cab = {"Accept": "application/json", "User-Agent": "OdisseIA (Home Assistant)"}
-        if self.chave.startswith("eyJ"):
-            cab["Authorization"] = "Bearer " + self.chave
+        hdr = {"Accept": "application/json", "User-Agent": "OdisseIA (Home Assistant)"}
+        if self.key.startswith("eyJ"):
+            hdr["Authorization"] = "Bearer " + self.key
         else:
-            q["api_key"] = self.chave
-        url = self.api + caminho + ("?" + urllib.parse.urlencode(q) if q else "")
+            q["api_key"] = self.key
+        url = self.api + full_path + ("?" + urllib.parse.urlencode(q) if q else "")
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=cab), timeout=self.timeout) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=hdr), timeout=self.timeout) as r:
                 j = json.loads(r.read() or b"null")
         except urllib.error.HTTPError as e:
             if e.code == 401:
-                raise ErroTMDB("O TMDB não aceitou a chave. Confira a chave em Mais › Configurações › Integrações.") from None
+                raise TmdbError("O TMDB não aceitou a chave. Confira a chave em Mais › Configurações › Integrações.") from None
             if e.code == 404:
-                raise NaoAchou("O TMDB não achou esse título.") from None
+                raise NotFound("O TMDB não achou esse título.") from None
             if e.code == 429:
-                raise Espera("O TMDB pediu um tempo: foram muitos pedidos. Tente de novo daqui a pouco.") from None
-            raise ErroTMDB(f"O TMDB respondeu com erro ({e.code}).") from None
+                raise RateLimited("O TMDB pediu um tempo: foram muitos pedidos. Tente de novo daqui a pouco.") from None
+            raise TmdbError(f"O TMDB respondeu com erro ({e.code}).") from None
         except (http.client.HTTPException, ValueError):  # A resposta que veio pela metade ou não é JSON
-            raise ErroTMDB(TORTA) from None
+            raise TmdbError(PIE) from None
         except OSError:  # o URLError também é um
-            raise ErroTMDB("Não consegui falar com o TMDB agora. Confira a internet do Home Assistant.") from None
+            raise TmdbError("Não consegui falar com o TMDB agora. Confira a internet do Home Assistant.") from None
         if not isinstance(j, dict):
-            raise ErroTMDB(TORTA)
+            raise TmdbError(PIE)
         return j
 
     def testar(self):
         """A chave vale? (o /authentication responde com sucesso para as duas formas de chave)"""
-        r = self._pedir("/authentication")
+        r = self._ask_for("/authentication")
         if r.get("success") is False:
-            raise ErroTMDB("O TMDB não aceitou a chave.")
+            raise TmdbError("O TMDB não aceitou a chave.")
         return True
 
     def provedores(self):
         """Os serviços que o TMDB (a JustWatch) conhece no Brasil: [{id, nome}], na ordem de lá, com os de filme e os de série juntos."""
         found = {}
-        for rota in ("/watch/providers/movie", "/watch/providers/tv"):
-            for p in self._pedir(rota, {"watch_region": PAIS, "language": IDIOMA}).get("results") or []:
-                nome = _txt(p.get("provider_name"), 60) if isinstance(p, dict) else ""
-                if not nome or not isinstance(p.get("provider_id"), int):
+        for route in ("/watch/providers/movie", "/watch/providers/tv"):
+            for p in self._ask_for(route, {"watch_region": COUNTRY, "language": LANGUAGE}).get("results") or []:
+                name = _txt(p.get("provider_name"), 60) if isinstance(p, dict) else ""
+                if not name or not isinstance(p.get("provider_id"), int):
                     continue
                 orders = p.get("display_priorities") if isinstance(p.get("display_priorities"), dict) else {}
-                order = orders.get(PAIS, p.get("display_priority"))
+                order = orders.get(COUNTRY, p.get("display_priority"))
                 order = order if isinstance(order, int) else 999
                 if p["provider_id"] not in found or order < found[p["provider_id"]][0]:
-                    found[p["provider_id"]] = (order, nome)
-        return [{"id": i, "nome": nome} for i, (order, nome) in sorted(found.items(), key=lambda x: (x[1][0], x[0]))]
+                    found[p["provider_id"]] = (order, name)
+        return [{"id": i, "nome": name} for i, (order, name) in sorted(found.items(), key=lambda x: (x[1][0], x[0]))]
 
-    def por_assinatura(self, provedor):
+    def por_assinatura(self, provider):
         """Há no Brasil um filme ou uma série nesse serviço por assinatura? A lista de lá traz também as lojas que só alugam e vendem."""
-        filtro = {"watch_region": PAIS, "with_watch_providers": provedor, "with_watch_monetization_types": "flatrate", "page": 1}
-        return any((self._pedir(rota, filtro).get("total_results") or 0) for rota in ("/discover/movie", "/discover/tv"))
+        filter_sel = {"watch_region": COUNTRY, "with_watch_providers": provider, "with_watch_monetization_types": "flatrate", "page": 1}
+        return any((self._ask_for(route, filter_sel).get("total_results") or 0) for route in ("/discover/movie", "/discover/tv"))
 
-    def buscar(self, texto, tipo=""):
+    def fetch(self, text, kind=""):
         """Filmes e séries pelo nome: [{tmdb, tipo, nome, original, ano, capa, sinopse}] (sem pessoas). Com Tudo ou Filme,
         as coleções de filmes (as sagas) que combinam vêm na frente (até 2), com tipo colecao."""
-        texto = " ".join(str(texto or "").split())[:120]
-        if len(texto) < 2:
+        text = " ".join(str(text or "").split())[:120]
+        if len(text) < 2:
             return []
-        if tipo == "colecao":
-            return self.colecoes(texto)
-        rota = {"filme": "/search/movie", "serie": "/search/tv"}.get(tipo, "/search/multi")
-        r = self._pedir(rota, {"query": texto, "language": IDIOMA, "include_adult": "false", "page": 1})
+        if kind == "colecao":
+            return self.collections(text)
+        route = {"filme": "/search/movie", "serie": "/search/tv"}.get(kind, "/search/multi")
+        r = self._ask_for(route, {"query": text, "language": LANGUAGE, "include_adult": "false", "page": 1})
         out = []
         for x in r.get("results") or []:
             if not isinstance(x, dict):
                 continue
-            mt = x.get("media_type") or {"filme": "movie", "serie": "tv"}.get(tipo)
+            mt = x.get("media_type") or {"filme": "movie", "serie": "tv"}.get(kind)
             if mt not in ("movie", "tv"):
                 continue
-            out.append(resumo(x, "filme" if mt == "movie" else "serie"))
+            out.append(summary(x, "filme" if mt == "movie" else "serie"))
         cols = []
-        if tipo in ("", "filme") and len(texto) >= 3:
+        if kind in ("", "filme") and len(text) >= 3:
             try:
-                cols = self.colecoes(texto)[:2]
-            except ErroTMDB:  # a busca das coleções é a mais: sem ela, os filmes e as séries
+                cols = self.collections(text)[:2]
+            except TmdbError:  # a busca das coleções é a mais: sem ela, os filmes e as séries
                 cols = []
         return cols + out[:20]
 
-    def procurar(self, nome, tipo=""):
+    def search_for(self, name, kind=""):
         """Um nome do Importar o que já vi: os resultados com os votos (o mais conhecido entre dois iguais), sem as coleções."""
-        rota = {"filme": "/search/movie", "serie": "/search/tv"}.get(tipo, "/search/multi")
-        r = self._pedir(rota, {"query": nome, "language": IDIOMA, "include_adult": "false", "page": 1})
+        route = {"filme": "/search/movie", "serie": "/search/tv"}.get(kind, "/search/multi")
+        r = self._ask_for(route, {"query": name, "language": LANGUAGE, "include_adult": "false", "page": 1})
         out = []
         for x in r.get("results") or []:
-            mt = tipo or ({"movie": "filme", "tv": "serie"}.get(x.get("media_type")) if isinstance(x, dict) else None)
+            mt = kind or ({"movie": "filme", "tv": "serie"}.get(x.get("media_type")) if isinstance(x, dict) else None)
             if mt and isinstance(x, dict) and isinstance(x.get("id"), int):
                 v = x.get("vote_count")
-                out.append(dict(resumo(x, mt), votos=v if isinstance(v, (int, float)) else 0))
+                out.append(dict(summary(x, mt), votos=v if isinstance(v, (int, float)) else 0))
         return out
 
-    def temporada(self, n, s):
+    def season(self, n, s):
         """Os episódios de uma temporada: [(número, nome)]."""
-        r = self._pedir(f"/tv/{int(n)}/season/{int(s)}", {"language": IDIOMA})
+        r = self._ask_for(f"/tv/{int(n)}/season/{int(s)}", {"language": LANGUAGE})
         return [(e["episode_number"], _txt(e.get("name"), 160)) for e in r.get("episodes") or [] if isinstance(e, dict) and isinstance(e.get("episode_number"), int)]
 
-    def lista(self, nome, tipo="", pagina=1):
+    def item_list(self, name, kind="", page=1):
         """Uma lista pronta do TMDB: (resultados, tem_mais). Sem tipo, Em alta mistura os dois; Mais populares e Mais bem
         avaliados intercalam filmes e séries; Estreias são os filmes nos cinemas do Brasil (numa série, as que estão no ar)."""
-        if nome not in LISTAS or nome == "colecoes":  # as coleções saem dos filmes populares (server.lista_colecoes)
-            raise ErroTMDB("Lista desconhecida.")
+        if name not in ALL_LISTS or name == "colecoes":  # as coleções saem dos filmes populares (server.lista_colecoes)
+            raise TmdbError("Lista desconhecida.")
         try:
-            pagina = max(1, min(MAX_PAGINAS, int(pagina)))
+            page = max(1, min(MAX_PAGES, int(page)))
         except (TypeError, ValueError):
-            pagina = 1
-        q = {"language": IDIOMA, "page": pagina}
-        if nome == "alta":
-            r = self._pedir(f"/trending/{ {'filme': 'movie', 'serie': 'tv'}.get(tipo, 'all') }/week", q)
-            fontes = [(None, r)]
+            page = 1
+        q = {"language": LANGUAGE, "page": page}
+        if name == "alta":
+            r = self._ask_for(f"/trending/{ {'filme': 'movie', 'serie': 'tv'}.get(kind, 'all') }/week", q)
+            sources = [(None, r)]
         else:
-            tipos = [tipo] if tipo in ("filme", "serie") else (["filme"] if nome == "estreias" else ["filme", "serie"])
-            fontes = []
-            for tp in tipos:
-                rota = ROTAS[nome][0 if tp == "filme" else 1]
-                fontes.append((tp, self._pedir(f"/{'movie' if tp == 'filme' else 'tv'}/{rota}", dict(q, region=PAIS) if tp == "filme" else q)))
-        listas = []
-        for tp, r in fontes:
-            itens = []
+            kinds = [kind] if kind in ("filme", "serie") else (["filme"] if name == "estreias" else ["filme", "serie"])
+            sources = []
+            for tp in kinds:
+                route = ROUTE_LIST[name][0 if tp == "filme" else 1]
+                sources.append((tp, self._ask_for(f"/{'movie' if tp == 'filme' else 'tv'}/{route}", dict(q, region=COUNTRY) if tp == "filme" else q)))
+        all_lists = []
+        for tp, r in sources:
+            items = []
             for x in r.get("results") or []:
                 if not isinstance(x, dict) or not isinstance(x.get("id"), int):
                     continue
                 mt = tp or {"movie": "filme", "tv": "serie"}.get(x.get("media_type"))
                 if mt:
-                    itens.append(resumo(x, mt))
-            listas.append(itens)
-        out = [x for grupo in zip_longest(*listas) for x in grupo if x]
+                    items.append(summary(x, mt))
+            all_lists.append(items)
+        out = [x for group in zip_longest(*all_lists) for x in group if x]
         try:
-            total = min(int(r.get("total_pages") or 1) for _, r in fontes)
+            total = min(int(r.get("total_pages") or 1) for _, r in sources)
         except (TypeError, ValueError):
             total = 1
-        return out, pagina < min(total, MAX_PAGINAS)
+        return out, page < min(total, MAX_PAGES)
 
-    def colecoes(self, texto):
+    def collections(self, text):
         """As coleções de filmes (as sagas) pelo nome."""
-        r = self._pedir("/search/collection", {"query": " ".join(str(texto or "").split())[:120], "language": IDIOMA, "page": 1})
+        r = self._ask_for("/search/collection", {"query": " ".join(str(text or "").split())[:120], "language": LANGUAGE, "page": 1})
         out = []
         for x in r.get("results") or []:
             if isinstance(x, dict) and isinstance(x.get("id"), int):
-                out.append(dict(resumo(dict(x, title=x.get("name"), original_title=x.get("original_name")), "filme"), tipo="colecao", ano=None))
+                out.append(dict(summary(dict(x, title=x.get("name"), original_title=x.get("original_name")), "filme"), tipo="colecao", ano=None))
         return out[:10]
 
-    def colecao(self, n):
+    def collection(self, n):
         """Uma coleção de filmes com os filmes dela, na ordem em que saíram (sem data, no fim)."""
         try:
             n = int(n)
         except (TypeError, ValueError):
-            raise ErroTMDB("Essa coleção não tem o número do TMDB.") from None
-        x = self._pedir(f"/collection/{n}", {"language": IDIOMA})
-        filmes = [dict(resumo(p, "filme"), data=str(p.get("release_date") or "")[:10]) for p in x.get("parts") or [] if isinstance(p, dict) and isinstance(p.get("id"), int)]
-        filmes.sort(key=lambda f: (not f["data"], f["data"]))
-        c = resumo(dict(x, title=x.get("name"), original_title=x.get("original_name")), "filme")
-        return {"tmdb": x.get("id"), "nome": c["nome"], "capa": c["capa"], "sinopse": c["sinopse"], "itens": filmes[:60]}
+            raise TmdbError("Essa coleção não tem o número do TMDB.") from None
+        x = self._ask_for(f"/collection/{n}", {"language": LANGUAGE})
+        movies = [dict(summary(p, "filme"), data=str(p.get("release_date") or "")[:10]) for p in x.get("parts") or [] if isinstance(p, dict) and isinstance(p.get("id"), int)]
+        movies.sort(key=lambda f: (not f["data"], f["data"]))
+        c = summary(dict(x, title=x.get("name"), original_title=x.get("original_name")), "filme")
+        return {"tmdb": x.get("id"), "nome": c["nome"], "capa": c["capa"], "sinopse": c["sinopse"], "itens": movies[:60]}
 
-    def detalhes(self, tipo, tmdb_id):
+    def details(self, kind, tmdb_id):
         """Os detalhes de um filme ou de uma série, já no formato do app (sem o que é da casa: situação, quem, categoria)."""
         try:
             n = int(tmdb_id)
         except (TypeError, ValueError):
-            raise ErroTMDB("Esse título não tem o número do TMDB.") from None
-        rota = f"/movie/{n}" if tipo == "filme" else f"/tv/{n}"
-        x = self._pedir(rota, {"language": IDIOMA, "append_to_response": "watch/providers,videos," + ("release_dates" if tipo == "filme" else "content_ratings"),
+            raise TmdbError("Esse título não tem o número do TMDB.") from None
+        route = f"/movie/{n}" if kind == "filme" else f"/tv/{n}"
+        x = self._ask_for(route, {"language": LANGUAGE, "append_to_response": "watch/providers,videos," + ("release_dates" if kind == "filme" else "content_ratings"),
                                "include_video_language": "pt,en,null"})
         if x.get("id") != n:  # recusa a resposta vazia (ou a de outro título): ela apagaria onde assistir e o próximo episódio
-            raise ErroTMDB(TORTA)
-        return detalhes(x, tipo)
+            raise TmdbError(PIE)
+        return details(x, kind)
 
-    def imdb_id(self, tipo, n):
+    def imdb_id(self, kind, n):
         """O código do IMDb de um filme ou de uma série, ou ""."""
-        return str(self._pedir(f"/{'movie' if tipo == 'filme' else 'tv'}/{int(n)}/external_ids").get("imdb_id") or "")
+        return str(self._ask_for(f"/{'movie' if kind == 'filme' else 'tv'}/{int(n)}/external_ids").get("imdb_id") or "")
 
-    def imagem(self, caminho, tamanho="w342"):
+    def image(self, full_path, dimension="w342"):
         """Os bytes de uma capa (JPG ou PNG), ou None."""
-        if not caminho or not CAPA_RE.match(caminho) or tamanho not in TAMANHOS:
+        if not full_path or not CAPA_RE.match(full_path) or dimension not in SIZES:
             return None
         try:
-            req = urllib.request.Request(f"{self.img}/{tamanho}{caminho}", headers={"User-Agent": "OdisseIA (Home Assistant)"})
+            req = urllib.request.Request(f"{self.img}/{dimension}{full_path}", headers={"User-Agent": "OdisseIA (Home Assistant)"})
             with urllib.request.urlopen(req, timeout=self.timeout) as r:
-                dado = r.read(MAX_IMG + 1)
+                datum = r.read(MAX_IMG + 1)
                 if r.length:  # Chegou pela metade (com um limite, o read não reclama)
                     return None
         except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError):
             return None
-        if len(dado) > MAX_IMG or not (dado[:3] == b"\xff\xd8\xff" or dado[:8] == b"\x89PNG\r\n\x1a\n"):
+        if len(datum) > MAX_IMG or not (datum[:3] == b"\xff\xd8\xff" or datum[:8] == b"\x89PNG\r\n\x1a\n"):
             return None
-        return dado
+        return datum
 
 
-def _ano(data):
+def _year(data):
     m = re.match(r"^(\d{4})", str(data or ""))
     return int(m.group(1)) if m else None
 
@@ -249,34 +249,34 @@ def _txt(v, n):
     return " ".join(str(v or "").split())[:n]
 
 
-def resumo(x, tipo):
-    filme = tipo == "filme"
+def summary(x, kind):
+    movie = kind == "filme"
     capa = x.get("poster_path") if isinstance(x.get("poster_path"), str) and CAPA_RE.match(x.get("poster_path") or "") else ""
-    return {"tmdb": x.get("id"), "tipo": tipo,
-            "nome": _txt(x.get("title") if filme else x.get("name"), 160) or _txt(x.get("original_title") if filme else x.get("original_name"), 160),
-            "original": _txt(x.get("original_title") if filme else x.get("original_name"), 160),
-            "ano": _ano(x.get("release_date") if filme else x.get("first_air_date")),
-            "data": str((x.get("release_date") if filme else x.get("first_air_date")) or "")[:10],
+    return {"tmdb": x.get("id"), "tipo": kind,
+            "nome": _txt(x.get("title") if movie else x.get("name"), 160) or _txt(x.get("original_title") if movie else x.get("original_name"), 160),
+            "original": _txt(x.get("original_title") if movie else x.get("original_name"), 160),
+            "ano": _year(x.get("release_date") if movie else x.get("first_air_date")),
+            "data": str((x.get("release_date") if movie else x.get("first_air_date")) or "")[:10],
             "capa": capa, "sinopse": _txt(x.get("overview"), 1200)}
 
 
-def _nomes(lista):
+def _names(item_list):
     out = []
-    for p in lista or []:
+    for p in item_list or []:
         n = _txt((p or {}).get("provider_name"), 60) if isinstance(p, dict) else ""
         if n and n not in out:
             out.append(n)
     return out[:12]
 
 
-def onde(x):
+def where(x):
     """Onde assistir no Brasil (JustWatch, pelo TMDB): {assinatura, gratis, alugar, comprar, link}."""
-    br = (((x.get("watch/providers") or {}).get("results") or {}).get(PAIS)) or {}
+    br = (((x.get("watch/providers") or {}).get("results") or {}).get(COUNTRY)) or {}
     if not isinstance(br, dict):
         br = {}
     link = br.get("link") if isinstance(br.get("link"), str) and br.get("link", "").startswith("https://") else ""
-    return {"assinatura": _nomes(br.get("flatrate")), "gratis": _nomes((br.get("free") or []) + (br.get("ads") or [])),
-            "alugar": _nomes(br.get("rent")), "comprar": _nomes(br.get("buy")), "link": link[:300]}
+    return {"assinatura": _names(br.get("flatrate")), "gratis": _names((br.get("free") or []) + (br.get("ads") or [])),
+            "alugar": _names(br.get("rent")), "comprar": _names(br.get("buy")), "link": link[:300]}
 
 
 def _ep(e):
@@ -291,27 +291,27 @@ def _ep(e):
         return None
 
 
-CINEMA, EM_CASA = (2, 3), (4, 6)  # os tipos de estreia do TMDB: nos cinemas; no streaming e na TV
+CINEMA, AT_HOME_MARK = (2, 3), (4, 6)  # os tipos de estreia do TMDB: nos cinemas; no streaming e na TV
 
 
-def _paises(x, campo):
+def _countries(x, field):
     """Os do Brasil numa resposta por país (o release_dates do filme, o content_ratings da série)."""
-    r = x.get(campo)
+    r = x.get(field)
     ps = r.get("results") if isinstance(r, dict) else None
-    return [p for p in ps if isinstance(p, dict) and p.get("iso_3166_1") == PAIS] if isinstance(ps, list) else []
+    return [p for p in ps if isinstance(p, dict) and p.get("iso_3166_1") == COUNTRY] if isinstance(ps, list) else []
 
 
-def _do_brasil(x):
+def _from_brazil(x):
     """As estreias do filme no Brasil, cada uma com a data e a idade indicada."""
-    return [e for p in _paises(x, "release_dates") for e in (p.get("release_dates") or []) if isinstance(e, dict)]
+    return [e for p in _countries(x, "release_dates") for e in (p.get("release_dates") or []) if isinstance(e, dict)]
 
 
-def idade(x, tipo):
+def age(x, kind):
     """A idade indicada no Brasil (L ou os anos), da mesma resposta dos detalhes. Com mais de uma (o
     cinema e o streaming às vezes diferem), a maior. "": ninguém disse."""
-    notas = [e.get("certification") for e in _do_brasil(x)] if tipo == "filme" else [p.get("rating") for p in _paises(x, "content_ratings")]
-    achou = [i for i in map(age_rating.read, notas) if i]
-    return max(achou, key=age_rating.order) if achou else ""
+    notes_list = [e.get("certification") for e in _from_brazil(x)] if kind == "filme" else [p.get("rating") for p in _countries(x, "content_ratings")]
+    did_find = [i for i in map(age_rating.read, notes_list) if i]
+    return max(did_find, key=age_rating.order) if did_find else ""
 
 
 def trailer(x):
@@ -325,26 +325,26 @@ def trailer(x):
     return vs[0]["key"] if vs else ""
 
 
-def estreia(x):
+def release(x):
     """O dia em que o filme estreia no Brasil: nos cinemas; sem cinema, no streaming ou na TV. Sem a
     data daqui, a principal do TMDB. "": ninguém sabe."""
-    daqui = _do_brasil(x)
-    for tipos in (CINEMA, EM_CASA):
-        datas = sorted(d for e in daqui if e.get("type") in tipos for d in [str(e.get("release_date") or "")[:10]] if DATA_RE.match(d))
-        if datas:
-            return datas[0]
+    from_here = _from_brazil(x)
+    for kinds in (CINEMA, AT_HOME_MARK):
+        dates = sorted(d for e in from_here if e.get("type") in kinds for d in [str(e.get("release_date") or "")[:10]] if DATA_RE.match(d))
+        if dates:
+            return dates[0]
     d = str(x.get("release_date") or "")[:10]
     return d if DATA_RE.match(d) else ""
 
 
-def detalhes(x, tipo):
-    d = resumo(x, tipo)
+def details(x, kind):
+    d = summary(x, kind)
     d["generos"] = [_txt(g.get("name"), 40) for g in x.get("genres") or [] if isinstance(g, dict) and g.get("name")][:6]
-    d["onde"] = onde(x)
-    d["idade"] = idade(x, tipo)
+    d["onde"] = where(x)
+    d["idade"] = age(x, kind)
     d["trailer"] = trailer(x)
-    if tipo == "filme":
-        d["data"] = estreia(x)
+    if kind == "filme":
+        d["data"] = release(x)
         try:
             d["duracao"] = int(x.get("runtime") or 0) or None
         except (TypeError, ValueError):
@@ -363,8 +363,8 @@ def detalhes(x, tipo):
             temps.append({"n": n, "episodios": eps})
     d["temporadas"] = sorted(temps, key=lambda t: t["n"])[:60]
     d["fim"] = str(x.get("status") or "") in ("Ended", "Canceled")
-    prox = _ep(x.get("next_episode_to_air"))
-    d["proximo"] = prox if prox and prox["temp"] >= 1 and prox["ep"] >= 1 and DATA_RE.match(prox["data"]) else None
-    ult = _ep(x.get("last_episode_to_air"))
-    d["ultimo"] = ult if ult and ult["temp"] >= 1 and ult["ep"] >= 1 else None
+    nxt = _ep(x.get("next_episode_to_air"))
+    d["proximo"] = nxt if nxt and nxt["temp"] >= 1 and nxt["ep"] >= 1 and DATA_RE.match(nxt["data"]) else None
+    last = _ep(x.get("last_episode_to_air"))
+    d["ultimo"] = last if last and last["temp"] >= 1 and last["ep"] >= 1 else None
     return d

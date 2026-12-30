@@ -3,59 +3,59 @@
 // As repetições são contadas aqui, dia a dia, sem usar as contas do site; a hora da casa é a de São Paulo, 3 horas antes de Greenwich.
 import http from "node:http";
 
-export const ACESSO = "acesso-do-outlook";
-const DIA = 86400000, SEMANA = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"], QUAL = ["first", "second", "third", "fourth"];
-const FUSOS = { "E. South America Standard Time": 3, "America/Sao_Paulo": 3, UTC: 0 };
-const falha = (codigo, razao) => Object.assign(new Error(razao), { resposta: [codigo, { error: { code: razao, message: razao } }] });
-const dia = (ms) => new Date(ms).toISOString().slice(0, 10);
-const doMes = (ms) => new Date(Date.UTC(new Date(ms).getUTCFullYear(), new Date(ms).getUTCMonth() + 1, 0)).getUTCDate();
+export const ACCESS = "acesso-do-outlook";
+const DAY = 86400000, WEEK = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"], WHICH = ["first", "second", "third", "fourth"];
+const TIMEZONES = { "E. South America Standard Time": 3, "America/Sao_Paulo": 3, UTC: 0 };
+const failure = (code, ratio) => Object.assign(new Error(ratio), { resposta: [code, { error: { code: ratio, message: ratio } }] });
+const day = (ms) => new Date(ms).toISOString().slice(0, 10);
+const ofMonth = (ms) => new Date(Date.UTC(new Date(ms).getUTCFullYear(), new Date(ms).getUTCMonth() + 1, 0)).getUTCDate();
 
 /** Os dias em que a repetição cai, um a um. */
-function* dias({ pattern: p, range: r }, ate) {
-  const ini = Date.parse(r.startDate), d0 = new Date(ini), dom = ini - ((d0.getUTCDay() - SEMANA.indexOf(p.firstDayOfWeek || "sunday") + 7) % 7) * DIA;
+function* days({ pattern: p, range: r }, until) {
+  const ini = Date.parse(r.startDate), d0 = new Date(ini), dom = ini - ((d0.getUTCDay() - WEEK.indexOf(p.firstDayOfWeek || "sunday") + 7) % 7) * DAY;
   let n = 0;
-  for (let t = ini; t <= ate && !(r.type === "endDate" && t > Date.parse(r.endDate)); t += DIA) {
-    const d = new Date(t), meses = (d.getUTCFullYear() - d0.getUTCFullYear()) * 12 + d.getUTCMonth() - d0.getUTCMonth(), nome = SEMANA[d.getUTCDay()], anual = p.type.endsWith("Yearly");
-    let cai;
-    if (p.type === "daily") cai = ((t - ini) / DIA) % p.interval === 0;
-    else if (p.type === "weekly") cai = p.daysOfWeek.includes(nome) && Math.floor((t - dom) / (7 * DIA)) % p.interval === 0;
+  for (let t = ini; t <= until && !(r.type === "endDate" && t > Date.parse(r.endDate)); t += DAY) {
+    const d = new Date(t), months = (d.getUTCFullYear() - d0.getUTCFullYear()) * 12 + d.getUTCMonth() - d0.getUTCMonth(), name = WEEK[d.getUTCDay()], yearly = p.type.endsWith("Yearly");
+    let falls;
+    if (p.type === "daily") falls = ((t - ini) / DAY) % p.interval === 0;
+    else if (p.type === "weekly") falls = p.daysOfWeek.includes(name) && Math.floor((t - dom) / (7 * DAY)) % p.interval === 0;
     else {
-      cai = anual ? d.getUTCMonth() + 1 === p.month && (d.getUTCFullYear() - d0.getUTCFullYear()) % p.interval === 0 : meses % p.interval === 0;
-      if (cai && p.type.startsWith("absolute")) cai = d.getUTCDate() === Math.min(p.dayOfMonth, doMes(t));
-      else if (cai) { // o n-ésimo dia do mês que é um destes
+      falls = yearly ? d.getUTCMonth() + 1 === p.month && (d.getUTCFullYear() - d0.getUTCFullYear()) % p.interval === 0 : months % p.interval === 0;
+      if (falls && p.type.startsWith("absolute")) falls = d.getUTCDate() === Math.min(p.dayOfMonth, ofMonth(t));
+      else if (falls) { // o n-ésimo dia do mês que é um destes
         const serve = [];
-        for (let k = 1; k <= doMes(t); k++) if (p.daysOfWeek.includes(SEMANA[new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), k)).getUTCDay()])) serve.push(k);
-        cai = (p.index === "last" ? serve.at(-1) : serve[QUAL.indexOf(p.index)]) === d.getUTCDate();
+        for (let k = 1; k <= ofMonth(t); k++) if (p.daysOfWeek.includes(WEEK[new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), k)).getUTCDay()])) serve.push(k);
+        falls = (p.index === "last" ? serve.at(-1) : serve[WHICH.indexOf(p.index)]) === d.getUTCDate();
       }
     }
-    if (!cai) continue;
-    yield dia(t);
+    if (!falls) continue;
+    yield day(t);
     if (r.type === "numbered" && ++n >= r.numberOfOccurrences) return;
   }
 }
 
-export async function ligarOutlook({ porPagina = 1000 } = {}) {
-  const g = { agendas: {}, eventos: new Map(), pedidos: [], falhas: [], convites: [], acesso: ACESSO, porPagina, conta: 0, abertos: 0, maxAbertos: 0, demora: 1, esquece: true, transacoes: new Set() };
+export async function connectOutlook({ porPagina: perPage = 1000 } = {}) {
+  const g = { agendas: {}, eventos: new Map(), pedidos: [], falhas: [], convites: [], acesso: ACCESS, porPagina: perPage, conta: 0, abertos: 0, maxAbertos: 0, demora: 1, esquece: true, transacoes: new Set() };
   /** {dateTime, timeZone} → ms de Greenwich; o dia todo fica à meia-noite sem fuso. */
   const ms = (p, todo) => {
-    if (!(p.timeZone in FUSOS)) throw falha(400, "TimeZoneNotSupportedException");
-    if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?$/.test(p.dateTime)) throw falha(400, "RequestBodyRead");
-    return Date.parse(`${p.dateTime.slice(0, 19)}Z`) + (todo ? 0 : FUSOS[p.timeZone] * 3600000);
+    if (!(p.timeZone in TIMEZONES)) throw failure(400, "TimeZoneNotSupportedException");
+    if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?$/.test(p.dateTime)) throw failure(400, "RequestBodyRead");
+    return Date.parse(`${p.dateTime.slice(0, 19)}Z`) + (todo ? 0 : TIMEZONES[p.timeZone] * 3600000);
   };
-  const local = (t, todo) => dia(t - (todo ? 0 : 3 * 3600000));
+  const local = (t, todo) => day(t - (todo ? 0 : 3 * 3600000));
 
-  function confere(e) {
-    if (e.fim < e.ini) throw falha(400, "ErrorPropertyValidationFailure");
-    if (e.isAllDay && (e.ini % DIA || e.fim % DIA || e.fim === e.ini)) throw falha(400, "ErrorInvalidRequest");
+  function checks(e) {
+    if (e.fim < e.ini) throw failure(400, "ErrorPropertyValidationFailure");
+    if (e.isAllDay && (e.ini % DAY || e.fim % DAY || e.fim === e.ini)) throw failure(400, "ErrorInvalidRequest");
     const r = e.recurrence;
     if (!r) return e;
-    const p = r.pattern, quer = { daily: [], weekly: ["daysOfWeek"], absoluteMonthly: ["dayOfMonth"], relativeMonthly: ["daysOfWeek", "index"], absoluteYearly: ["dayOfMonth", "month"], relativeYearly: ["daysOfWeek", "index", "month"] }[p.type];
-    if (!quer || !(p.interval >= 1) || quer.some((k) => !p[k]) || (p.daysOfWeek || []).some((d) => !SEMANA.includes(d))) throw falha(400, "ErrorInvalidRecurrencePattern");
-    if (r.range.startDate !== local(e.ini, e.isAllDay)) throw falha(400, "ErrorInvalidRecurrenceRange");
-    if (!["noEnd", "numbered", "endDate"].includes(r.range.type) || (r.range.type === "endDate" && !(r.range.endDate >= r.range.startDate)) || (r.range.type === "numbered" && !(r.range.numberOfOccurrences >= 1))) throw falha(400, "ErrorInvalidRecurrenceRange");
+    const p = r.pattern, wants = { daily: [], weekly: ["daysOfWeek"], absoluteMonthly: ["dayOfMonth"], relativeMonthly: ["daysOfWeek", "index"], absoluteYearly: ["dayOfMonth", "month"], relativeYearly: ["daysOfWeek", "index", "month"] }[p.type];
+    if (!wants || !(p.interval >= 1) || wants.some((k) => !p[k]) || (p.daysOfWeek || []).some((d) => !WEEK.includes(d))) throw failure(400, "ErrorInvalidRecurrencePattern");
+    if (r.range.startDate !== local(e.ini, e.isAllDay)) throw failure(400, "ErrorInvalidRecurrenceRange");
+    if (!["noEnd", "numbered", "endDate"].includes(r.range.type) || (r.range.type === "endDate" && !(r.range.endDate >= r.range.startDate)) || (r.range.type === "numbered" && !(r.range.numberOfOccurrences >= 1))) throw failure(400, "ErrorInvalidRecurrenceRange");
     return e;
   }
-  function junta(e, c) {
+  function merge(e, c) {
     for (const k of ["subject", "location", "recurrence", "attendees", "categories", "showAs", "reminderMinutesBeforeStart", "isReminderOn", "sensitivity", "importance"]) if (c[k] !== undefined) e[k] = structuredClone(c[k]);
     if (c.isAllDay !== undefined) e.isAllDay = c.isAllDay;
     if (c.start) e.ini = ms(c.start, e.isAllDay);
@@ -65,96 +65,96 @@ export async function ligarOutlook({ porPagina = 1000 } = {}) {
     return e;
   }
   /** Um compromisso como a pessoa pôs no Outlook. */
-  g.poe = (agenda, c) => {
-    const id = c.id || `AAMk/${++g.conta}+x=`, e = confere(junta({ id, agenda, html: "", isAllDay: false, responseStatus: { response: "organizer" }, tirados: new Set(), mudados: new Map() }, c));
+  g.put = (calendar, c) => {
+    const id = c.id || `AAMk/${++g.conta}+x=`, e = checks(merge({ id, agenda: calendar, html: "", isAllDay: false, responseStatus: { response: "organizer" }, tirados: new Set(), mudados: new Map() }, c));
     Object.assign(e, c.mais || {});
     g.eventos.set(id, e);
     return id;
   };
-  g.vivos = (agenda) => [...g.eventos.values()].filter((e) => e.agenda === agenda);
+  g.vivos = (calendar) => [...g.eventos.values()].filter((e) => e.agenda === calendar);
 
   /** As vezes de uma série até `ate`, já com as mudadas. */
-  g.vezes = (m, ate = Date.UTC(2030, 0, 1)) => [...dias(m.recurrence, ate)].filter((d) => !m.tirados.has(d)).map((d) => {
-    const ini = Date.parse(d) + (m.ini - Date.parse(local(m.ini, m.isAllDay))), { recurrence, tirados, mudados, ...resto } = m;
-    return { ...resto, id: `${m.id}_oc${d.replace(/-/g, "")}`, type: "occurrence", seriesMasterId: m.id, ini, fim: ini + m.fim - m.ini, original: ini, d, ...(m.mudados.has(d) ? { ...m.mudados.get(d), type: "exception" } : {}) };
+  g.vezes = (m, until = Date.UTC(2030, 0, 1)) => [...days(m.recurrence, until)].filter((d) => !m.tirados.has(d)).map((d) => {
+    const ini = Date.parse(d) + (m.ini - Date.parse(local(m.ini, m.isAllDay))), { recurrence, tirados: removedItems, mudados: changedItems, ...rest } = m;
+    return { ...rest, id: `${m.id}_oc${d.replace(/-/g, "")}`, type: "occurrence", seriesMasterId: m.id, ini, fim: ini + m.fim - m.ini, original: ini, d, ...(m.mudados.has(d) ? { ...m.mudados.get(d), type: "exception" } : {}) };
   });
 
   /** Como o Graph devolve. */
-  function saida(e, q, prefere) {
-    const texto = /outlook\.body-content-type="text"/.test(prefere), p = (t) => ({ dateTime: `${new Date(t).toISOString().slice(0, 19)}.0000000`, timeZone: "UTC" });
+  function exit(e, q, prefers) {
+    const text = /outlook\.body-content-type="text"/.test(prefers), p = (t) => ({ dateTime: `${new Date(t).toISOString().slice(0, 19)}.0000000`, timeZone: "UTC" });
     const s = {
       id: e.id, changeKey: e.changeKey, type: e.type || (e.recurrence ? "seriesMaster" : "singleInstance"), subject: e.subject || "", isAllDay: e.isAllDay, isCancelled: !!e.isCancelled, responseStatus: e.responseStatus,
-      body: { contentType: texto ? "text" : "html", content: texto ? e.html.replace(/<br>/g, "\r\n").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&") + (e.html ? "\r\n" : "") : `<html><body>${e.html}</body></html>` },
+      body: { contentType: text ? "text" : "html", content: text ? e.html.replace(/<br>/g, "\r\n").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&") + (e.html ? "\r\n" : "") : `<html><body>${e.html}</body></html>` },
       location: { displayName: "", locationType: "default", ...e.location }, start: p(e.ini), end: p(e.fim), recurrence: e.recurrence || null, attendees: e.attendees || [], categories: e.categories || [], showAs: e.showAs || "busy",
       transactionId: e.transactionId || null, ...(e.seriesMasterId ? { seriesMasterId: e.seriesMasterId, originalStart: `${new Date(e.original).toISOString().slice(0, 19)}Z` } : {}),
     };
-    const quais = q.get("$select");
-    return quais ? Object.fromEntries(["id", ...quais.split(",")].filter((k) => k in s).map((k) => [k, s[k]])) : s;
+    const whichOnes = q.get("$select");
+    return whichOnes ? Object.fromEntries(["id", ...whichOnes.split(",")].filter((k) => k in s).map((k) => [k, s[k]])) : s;
   }
 
-  function responder(req, u, corpo) {
-    if (req.headers.authorization !== `Bearer ${g.acesso}`) throw falha(401, "InvalidAuthenticationToken");
-    const metodo = req.method, q = u.searchParams, prefere = req.headers.prefer || "", partes = u.pathname.replace(/^\/v1\.0\/me\//, "").split("/").map(decodeURIComponent);
-    const lista = (l) => {
-      const n = Number(q.get("$top") || 10), de = Number(q.get("$skip") || 0), ate = de + Math.min(n, g.porPagina);
-      if (!(n >= 1 && n <= 1000)) throw falha(400, "ErrorInvalidRequest");
-      const mais = new URL(u);
-      mais.searchParams.set("$skip", ate);
-      return { value: l.slice(de, ate).map((e) => saida(e, q, prefere)), ...(ate < l.length ? { "@odata.nextLink": `${g.url}${mais.pathname.slice(5)}${mais.search}` } : {}) };
+  function answer(req, u, body) {
+    if (req.headers.authorization !== `Bearer ${g.acesso}`) throw failure(401, "InvalidAuthenticationToken");
+    const method = req.method, q = u.searchParams, prefers = req.headers.prefer || "", parts = u.pathname.replace(/^\/v1\.0\/me\//, "").split("/").map(decodeURIComponent);
+    const itemList = (l) => {
+      const n = Number(q.get("$top") || 10), src = Number(q.get("$skip") || 0), until = src + Math.min(n, g.porPagina);
+      if (!(n >= 1 && n <= 1000)) throw failure(400, "ErrorInvalidRequest");
+      const more = new URL(u);
+      more.searchParams.set("$skip", until);
+      return { value: l.slice(src, until).map((e) => exit(e, q, prefers)), ...(until < l.length ? { "@odata.nextLink": `${g.url}${more.pathname.slice(5)}${more.search}` } : {}) };
     };
-    const janela = (l) => {
+    const dialog = (l) => {
       const a = Date.parse(q.get("startDateTime")), b = Date.parse(q.get("endDateTime"));
-      if (!(b > a) || b - a > 1825 * DIA) throw falha(400, "ErrorInvalidRequest");
+      if (!(b > a) || b - a > 1825 * DAY) throw failure(400, "ErrorInvalidRequest");
       return l(b).filter((e) => (e.ini < b && e.fim > a) || (e.ini === e.fim && e.ini >= a && e.ini < b)).sort((x, y) => x.ini - y.ini);
     };
-    if (partes[0] === "calendars") {
-      const a = g.agendas[partes[1]];
-      if (!a) throw falha(404, "ErrorItemNotFound");
-      if (partes[2] === "calendarView") return lista(janela((b) => g.vivos(partes[1]).flatMap((e) => (e.recurrence ? g.vezes(e, b) : [e]))));
-      if (!a.pode) throw falha(403, "ErrorAccessDenied");
-      if (g.transacoes.has(corpo.transactionId)) throw falha(409, "ErrorDuplicateTransactionId");
-      g.transacoes.add(corpo.transactionId);
-      const id = g.poe(partes[1], { ...corpo, mais: { transactionId: corpo.transactionId } });
-      if ((corpo.attendees || []).length) g.convites.push(id);
-      return saida(g.eventos.get(id), q, prefere);
+    if (parts[0] === "calendars") {
+      const a = g.agendas[parts[1]];
+      if (!a) throw failure(404, "ErrorItemNotFound");
+      if (parts[2] === "calendarView") return itemList(dialog((b) => g.vivos(parts[1]).flatMap((e) => (e.recurrence ? g.vezes(e, b) : [e]))));
+      if (!a.pode) throw failure(403, "ErrorAccessDenied");
+      if (g.transacoes.has(body.transactionId)) throw failure(409, "ErrorDuplicateTransactionId");
+      g.transacoes.add(body.transactionId);
+      const id = g.put(parts[1], { ...body, mais: { transactionId: body.transactionId } });
+      if ((body.attendees || []).length) g.convites.push(id);
+      return exit(g.eventos.get(id), q, prefers);
     }
-    const [id, oc] = partes[1].split("_oc"), m = g.eventos.get(id), d = oc && `${oc.slice(0, 4)}-${oc.slice(4, 6)}-${oc.slice(6)}`;
+    const [id, oc] = parts[1].split("_oc"), m = g.eventos.get(id), d = oc && `${oc.slice(0, 4)}-${oc.slice(4, 6)}-${oc.slice(6)}`;
     const e = m && oc ? g.vezes(m).find((x) => x.d === d) : m;
-    if (!e) throw falha(404, "ErrorItemNotFound");
-    if (partes[2] === "instances") return lista(janela((b) => g.vezes(m, b)));
-    if (metodo === "GET") return saida(e, q, prefere);
-    if (!g.agendas[m.agenda].pode) throw falha(403, "ErrorAccessDenied");
-    if (metodo === "DELETE") return oc ? (m.tirados.add(d), m.mudados.delete(d), m.changeKey = `ck${++g.conta}`, undefined) : void g.eventos.delete(id);
+    if (!e) throw failure(404, "ErrorItemNotFound");
+    if (parts[2] === "instances") return itemList(dialog((b) => g.vezes(m, b)));
+    if (method === "GET") return exit(e, q, prefers);
+    if (!g.agendas[m.agenda].pode) throw failure(403, "ErrorAccessDenied");
+    if (method === "DELETE") return oc ? (m.tirados.add(d), m.mudados.delete(d), m.changeKey = `ck${++g.conta}`, undefined) : void g.eventos.delete(id);
     if (!oc) {
-      const novo = confere(junta({ ...m }, corpo));
-      if (g.esquece && ("recurrence" in corpo || corpo.start)) Object.assign(novo, { tirados: new Set(), mudados: new Map() }); // o pior caso: a repetição mudou, e os dias mudados e tirados voltam a ser como os outros
-      g.eventos.set(id, novo);
-      return saida(novo, q, prefere);
+      const newItem = checks(merge({ ...m }, body));
+      if (g.esquece && ("recurrence" in body || body.start)) Object.assign(newItem, { tirados: new Set(), mudados: new Map() }); // o pior caso: a repetição mudou, e os dias mudados e tirados voltam a ser como os outros
+      g.eventos.set(id, newItem);
+      return exit(newItem, q, prefers);
     }
-    const { recurrence, tirados, mudados, ...base } = m, novo = confere(junta({ ...base, ini: e.ini, fim: e.fim, ...(m.mudados.get(d) || {}) }, corpo)), l = g.vezes(m), i = l.findIndex((x) => x.d === d), em = local(novo.ini, novo.isAllDay);
-    if ((l[i - 1] && em <= local(l[i - 1].ini, m.isAllDay)) || (l[i + 1] && em >= local(l[i + 1].ini, m.isAllDay))) throw falha(400, "ErrorOccurrenceCrossingBoundary");
-    m.mudados.set(d, Object.fromEntries(["subject", "location", "html", "ini", "fim", "isAllDay", "changeKey"].map((k) => [k, novo[k]])));
+    const { recurrence, tirados: removedItems, mudados: changedItems, ...base } = m, newItem = checks(merge({ ...base, ini: e.ini, fim: e.fim, ...(m.mudados.get(d) || {}) }, body)), l = g.vezes(m), i = l.findIndex((x) => x.d === d), at = local(newItem.ini, newItem.isAllDay);
+    if ((l[i - 1] && at <= local(l[i - 1].ini, m.isAllDay)) || (l[i + 1] && at >= local(l[i + 1].ini, m.isAllDay))) throw failure(400, "ErrorOccurrenceCrossingBoundary");
+    m.mudados.set(d, Object.fromEntries(["subject", "location", "html", "ini", "fim", "isAllDay", "changeKey"].map((k) => [k, newItem[k]])));
     m.changeKey = `ck${++g.conta}`;
-    return saida(g.vezes(m).find((x) => x.d === d), q, prefere);
+    return exit(g.vezes(m).find((x) => x.d === d), q, prefers);
   }
 
-  const servidor = http.createServer(async (req, res) => {
-    const partes = [];
-    for await (const p of req) partes.push(p);
-    const u = new URL(req.url, "http://g"), corpo = partes.length ? JSON.parse(Buffer.concat(partes).toString("utf8")) : undefined;
-    g.pedidos.push({ metodo: req.method, caminho: decodeURIComponent(u.pathname), q: Object.fromEntries(u.searchParams), corpo });
+  const server = http.createServer(async (req, res) => {
+    const parts = [];
+    for await (const p of req) parts.push(p);
+    const u = new URL(req.url, "http://g"), body = parts.length ? JSON.parse(Buffer.concat(parts).toString("utf8")) : undefined;
+    g.pedidos.push({ metodo: req.method, caminho: decodeURIComponent(u.pathname), q: Object.fromEntries(u.searchParams), corpo: body });
     g.maxAbertos = Math.max(g.maxAbertos, ++g.abertos);
     await new Promise((ok) => setTimeout(ok, g.demora));
     let r;
     try {
-      const f = g.falhas.findIndex((x) => x.quando(req.method, u, corpo));
+      const f = g.falhas.findIndex((x) => x.quando(req.method, u, body));
       if (f >= 0) {
         const [x] = g.falhas.splice(f, 1);
-        if (x.depois) responder(req, u, corpo);
+        if (x.depois) answer(req, u, body);
         if (x.mudo) return req.socket.destroy();
-        throw falha(x.codigo, x.razao || "erro");
+        throw failure(x.codigo, x.razao || "erro");
       }
-      r = [200, responder(req, u, corpo)];
+      r = [200, answer(req, u, body)];
     } catch (e) {
       if (!e.resposta) throw e;
       r = e.resposta;
@@ -164,9 +164,9 @@ export async function ligarOutlook({ porPagina = 1000 } = {}) {
     res.writeHead(r[1] === undefined ? 204 : r[0], { "content-type": "application/json", ...(r[0] === 429 ? { "retry-after": "120" } : {}) });
     res.end(r[1] === undefined ? undefined : JSON.stringify(r[1]));
   });
-  await new Promise((ok) => servidor.listen(0, "127.0.0.1", ok));
-  g.url = `http://127.0.0.1:${servidor.address().port}/v1.0`;
-  g.falha = (quando, d) => g.falhas.push({ quando, ...d });
-  g.fechar = () => (servidor.close(), servidor.closeAllConnections());
+  await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
+  g.url = `http://127.0.0.1:${server.address().port}/v1.0`;
+  g.falha = (when, d) => g.falhas.push({ quando: when, ...d });
+  g.fechar = () => (server.close(), server.closeAllConnections());
   return g;
 }

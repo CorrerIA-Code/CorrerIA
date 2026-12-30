@@ -5,21 +5,21 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stack_lib import Stack, URL, SP, check, wait_for, summary
 from playwright.async_api import async_playwright
 
-hoje = datetime.date.today()
+today = datetime.date.today()
 C = "calendar.casa"
-UTIL, ULTIMO = "FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1", "FREQ=MONTHLY;BYMONTHDAY=-1"
-def fim(n, util):
+UTIL, FINAL_ONE = "FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1", "FREQ=MONTHLY;BYMONTHDAY=-1"
+def end(n, util):
     """O último dia (ou o último de segunda a sexta) do mês daqui a n."""
-    y, m = divmod(hoje.year * 12 + hoje.month - 1 + n + 1, 12)
+    y, m = divmod(today.year * 12 + today.month - 1 + n + 1, 12)
     d = datetime.date(y, m + 1, 1) - datetime.timedelta(days=1)
     while util and d.weekday() > 4: d -= datetime.timedelta(days=1)
     return d
-def seis(util):
+def six_items(util):
     """Os seis próximos: o deste mês, se ainda vem."""
-    return [d.isoformat() for d in (fim(n, util) for n in range(8)) if d >= hoje][:6]
+    return [d.isoformat() for d in (end(n, util) for n in range(8)) if d >= today][:6]
 st = Stack("crfim")
-ate = (hoje + datetime.timedelta(days=260)).isoformat() + "T00:00:00-03:00"
-def evs(nome): return st.events(C, hoje.isoformat() + "T00:00:00-03:00", ate, nome)
+until = (today + datetime.timedelta(days=260)).isoformat() + "T00:00:00-03:00"
+def evs(name): return st.events(C, today.isoformat() + "T00:00:00-03:00", until, name)
 
 async def main():
     async with async_playwright() as p:
@@ -29,33 +29,33 @@ async def main():
         A = await ctx.new_page(); errs = []
         A.on("pageerror", lambda e: errs.append(str(e)))
         await A.goto(URL); await A.wait_for_timeout(1500)
-        a = A.locator("cronologia-app"); sheet = a.locator(".sheet"); botoes = sheet.locator(".no-mes .pick")
-        for tipo, nome, qual, regra, util in (("conta", "Aluguel", "Último dia útil", UTIL, True), ("rotina", "Conferir o extintor", "Último dia do mês", ULTIMO, False)):
-            await a.evaluate("(el, kind) => el._openKindForm({ kind })", tipo); await A.wait_for_timeout(500)
-            await sheet.locator(".ev-title-input").fill(nome)
-            if tipo == "conta": await sheet.locator(".money input").fill("900,00")
+        a = A.locator("cronologia-app"); sheet = a.locator(".sheet"); buttons = sheet.locator(".no-mes .pick")
+        for kind, name, which, rule_def, util in (("conta", "Aluguel", "Último dia útil", UTIL, True), ("rotina", "Conferir o extintor", "Último dia do mês", FINAL_ONE, False)):
+            await a.evaluate("(el, kind) => el._openKindForm({ kind })", kind); await A.wait_for_timeout(500)
+            await sheet.locator(".ev-title-input").fill(name)
+            if kind == "conta": await sheet.locator(".money input").fill("900,00")
             else: await sheet.locator(".seg-grid button", has_text="Todo mês").click()
             await A.wait_for_timeout(300)
-            nomes = [" ".join(x.split()) for x in await botoes.all_inner_texts()]
-            check(len(nomes) == 3 and nomes[0].startswith("No dia ") and nomes[1:] == ["Último dia do mês", "Último dia útil"], f"{tipo}: em que dia do mês ({nomes})")
-            await botoes.filter(has_text=qual).click(); await A.wait_for_timeout(300)
-            check(await botoes.filter(has_text=qual).get_attribute("aria-checked") == "true", f"{tipo}: {qual}")
+            names = [" ".join(x.split()) for x in await buttons.all_inner_texts()]
+            check(len(names) == 3 and names[0].startswith("No dia ") and names[1:] == ["Último dia do mês", "Último dia útil"], f"{kind}: em que dia do mês ({names})")
+            await buttons.filter(has_text=which).click(); await A.wait_for_timeout(300)
+            check(await buttons.filter(has_text=which).get_attribute("aria-checked") == "true", f"{kind}: {which}")
             for w in (320, 1280, 390):
                 await A.set_viewport_size({"width": w, "height": 844}); await A.wait_for_timeout(300)
                 m = await sheet.evaluate("(s) => { const q = s.getBoundingClientRect(), b = [...s.querySelectorAll('.no-mes .pick')].map((x) => x.getBoundingClientRect()); return [b.every((r) => r.right <= q.right && r.left >= q.left), new Set(b.map((r) => Math.round(r.height))).size, [...s.querySelectorAll('.no-mes .pick span')].every((x) => x.scrollWidth <= x.clientWidth + 1)]; }")
-                check(m == [True, 1, True], f"{tipo}, {w} px: os três cabem, da mesma altura ({m})")
-            await botoes.first.scroll_into_view_if_needed(); await A.screenshot(path=f"{SP}/shots/crfim-{tipo}-390.png")
+                check(m == [True, 1, True], f"{kind}, {w} px: os três cabem, da mesma altura ({m})")
+            await buttons.first.scroll_into_view_if_needed(); await A.screenshot(path=f"{SP}/shots/crfim-{kind}-390.png")
             await sheet.locator(".sheet-actions .btn.primary", has_text="Adicionar").click()
-            await wait_for(lambda: [e["start"][:10] for e in evs(nome)][:6] == seis(util), f"{tipo}: cada mês no dia certo")
-            check(all(e["rrule"] == regra for e in evs(nome)), f"{tipo}: a regra no Home Assistant ({regra})")
+            await wait_for(lambda: [e["start"][:10] for e in evs(name)][:6] == six_items(util), f"{kind}: cada mês no dia certo")
+            check(all(e["rrule"] == rule_def for e in evs(name)), f"{kind}: a regra no Home Assistant ({rule_def})")
             # a ficha diz a repetição; o Editar abre no mesmo botão
-            async def achou(): return await a.evaluate("(el, n) => (el._ix().catalog || []).some((x) => x.summary === n)", nome)
-            await wait_for(achou, f"{tipo}: no CronologIA")
-            await a.evaluate("(el, n) => el._openIndexItem(el._ix().catalog.find((x) => x.summary === n))", nome); await A.wait_for_timeout(600)
+            async def did_find(): return await a.evaluate("(el, n) => (el._ix().catalog || []).some((x) => x.summary === n)", name)
+            await wait_for(did_find, f"{kind}: no CronologIA")
+            await a.evaluate("(el, n) => el._openIndexItem(el._ix().catalog.find((x) => x.summary === n))", name); await A.wait_for_timeout(600)
             t = " ".join((await sheet.inner_text()).split())
-            check(f"Todo mês, {'no último dia útil' if util else 'no último dia'}" in t, f"{tipo}: o nome da repetição ({t[:160]!r})")
+            check(f"Todo mês, {'no último dia útil' if util else 'no último dia'}" in t, f"{kind}: o nome da repetição ({t[:160]!r})")
             await sheet.locator(".btn", has_text="Editar").click(); await A.wait_for_timeout(600)
-            check(await botoes.filter(has_text=qual).get_attribute("aria-checked") == "true", f"{tipo}: o Editar abre em {qual}")
+            check(await buttons.filter(has_text=which).get_attribute("aria-checked") == "true", f"{kind}: o Editar abre em {which}")
             await a.evaluate("(el) => el._closeSheet(true)"); await A.wait_for_timeout(300)
         check(not errs, f"sem erros na página {errs}")
         await b.close()

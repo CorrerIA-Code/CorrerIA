@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import http from "node:http";
 import { fileURLToPath } from "node:url";
-import { bancoDoApp } from "../rootfs/app/data/tables.js";
+import { appDatabase } from "../rootfs/app/data/tables.js";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const LIB = path.join(ROOT, "rootfs", "app", "lib");
@@ -36,8 +36,8 @@ export function fakeLog() {
 }
 
 /** What the app of this folder keeps (in the banco; a memoria.json put there is taken into it): the document, and one put there. */
-export const guardado = (dir, doc = "dados") => bancoDoApp(dir, fakeLog()).ler(doc);
-export const guarda = (dir, doc, dados) => bancoDoApp(dir, fakeLog()).gravar(doc, dados);
+export const kept = (dir, doc = "dados") => appDatabase(dir, fakeLog()).ler(doc);
+export const stashes = (dir, doc, data) => appDatabase(dir, fakeLog()).gravar(doc, data);
 
 /** Local time in the test time zone (TZ=America/Sao_Paulo, UTC-3 all year since 2019). */
 export const local = (y, mo, d, h = 0, mi = 0, s = 0, ms = 0) => new Date(y, mo - 1, d, h, mi, s, ms);
@@ -83,9 +83,9 @@ export const flushPromises = () => new Promise((r) => setImmediate(r));
 
 /** O .zip inteiro na memória (backupZip devolve {size, write}: no servidor, ele sai aos pedaços). */
 export async function bytes(zip) {
-  const partes = [];
-  await zip.write((b) => void partes.push(b));
-  const tudo = Buffer.concat(partes);
-  if (tudo.length !== zip.size) throw new Error(`o .zip diz ${zip.size} e tem ${tudo.length}`);
-  return tudo;
+  const parts = [];
+  await zip.write((b) => void parts.push(b));
+  const everything = Buffer.concat(parts);
+  if (everything.length !== zip.size) throw new Error(`o .zip diz ${zip.size} e tem ${everything.length}`);
+  return everything;
 }

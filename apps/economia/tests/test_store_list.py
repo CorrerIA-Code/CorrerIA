@@ -4,12 +4,12 @@ import copy
 import unittest
 
 from fake_tables import bundled
-from support import Cenario
+from support import Scenario
 
 MOON = {"id": "lojadalua", "nome": "Loja da Lua", "site": "https://www.lojadalua.com.br", "busca": "https://www.lojadalua.com.br/busca?q={q}"}
 
 
-class StoreList(Cenario):
+class StoreList(Scenario):
     def setUp(self):
         super().setUp()
         self.data = bundled("stores")["data"]
@@ -21,10 +21,10 @@ class StoreList(Cenario):
         self.data["lojas"] = [s for s in self.data["lojas"] if s["id"] != "rappi"] + [MOON]
         self.data["clubes"] = [{"id": "clubedalua", "nome": "Clube da Lua", "loja": "lojadalua"}]
         S.store_list.use_table(self.data)
-        self.assertEqual((S.mkt_id("Loja da Lua Oficial"), S.mkt_id("Rappi"), S.MKT_SITES["lojadalua"], S.ASSINATURAS), ("lojadalua", None, MOON["site"], {"clubedalua": "Clube da Lua"}))
-        self.assertTrue(S.e_marketplace("Loja da Lua"))
+        self.assertEqual((S.mkt_id("Loja da Lua Oficial"), S.mkt_id("Rappi"), S.MKT_SITES["lojadalua"], S.SUBSCRIPTIONS), ("lojadalua", None, MOON["site"], {"clubedalua": "Clube da Lua"}))
+        self.assertTrue(S.is_marketplace("Loja da Lua"))
         self.assertTrue(S.store_rating.e_de_outro("lojadalua.com.br"), "o link dela não é o site de uma loja do bairro")
-        self.assertEqual(S.mkts_online({"online": {"marketplaces": ["lojadalua", "rappi"]}}), ["Loja da Lua", "rappi"])
+        self.assertEqual(S.online_mkts({"online": {"marketplaces": ["lojadalua", "rappi"]}}), ["Loja da Lua", "rappi"])
 
     def test_a_wrong_table_does_not_enter(self):
         check = self.S.store_list.check_table

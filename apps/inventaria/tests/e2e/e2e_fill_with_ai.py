@@ -5,7 +5,7 @@ import json
 import os
 import time
 
-from e2e_lib import OVERFLOW, FakeHA, adicionar, helpers, main
+from e2e_lib import OVERFLOW, FakeHA, add, helpers, main
 
 AI_ITEM = {"name": "Cafeteira Oster Primalatte", "details": "Cafeteira espresso inox com vaporizador de leite.", "cat": "cozinha",
            "qty": "1", "value": 520, "zone": "Bancada", "existing": "", "confidence": "alta"}
@@ -24,7 +24,7 @@ async def body(r, p):
         time.sleep(1.2)  # dá para ver o "Lendo a foto…"
         return json.dumps(answer)
     ha.ai_reply = reply
-    fotos = [os.path.join(helpers.FIXTURE, "photos", n) for n in ("cozinha-1.jpg", "sala-2.jpg")]
+    photos = [os.path.join(helpers.FIXTURE, "photos", n) for n in ("cozinha-1.jpg", "sala-2.jpg")]
     b = await r.browser(p)
     ctx, pg = await r.page(b, "cel", "dark", accent="laranja")
     sent = []
@@ -32,7 +32,7 @@ async def body(r, p):
 
     async def new_item(room="cozinha"):
         await r.open(pg, f"#/c/{room}", ".rhead")
-        await adicionar(pg)
+        await add(pg)
         await pg.wait_for_selector("#f-name")
 
     async def upload(path):
@@ -57,16 +57,16 @@ async def body(r, p):
     await r.shot(pg, "sem-foto")
 
     # -- com foto: o botão e a dica; Enter na dica já lê
-    await upload(fotos[0])
+    await upload(photos[0])
     r.eq((await pg.text_content('[data-ed="ai"]')).strip(), "Digitalizar com IA", "com foto: Digitalizar com IA")
     r.check(await pg.locator("[data-ed-hint]").count() == 1, "e a dica para a IA")
     # O quadro da IA dentro do campo das fotos, que se chama Fotos e IA e fecha junto
-    fotos_ia = pg.locator("dialog .field.dobravel > .lbl", has_text="Fotos e IA")
-    r.eq(await fotos_ia.count(), 1, "o campo se chama Fotos e IA")
+    ai_photos = pg.locator("dialog .field.dobravel > .lbl", has_text="Fotos e IA")
+    r.eq(await ai_photos.count(), 1, "o campo se chama Fotos e IA")
     r.check(await pg.evaluate("!!document.querySelector('dialog .field.dobravel .aibox [data-ed-hint]')"), "o quadro da IA dentro do campo")
-    await fotos_ia.click(); await pg.wait_for_timeout(150)
-    r.check(not await pg.locator(".aibox").is_visible() and await fotos_ia.get_attribute("data-val") == "1 foto", "fechado, o quadro some junto e o título diz 1 foto")
-    await fotos_ia.click(); await pg.wait_for_timeout(150)
+    await ai_photos.click(); await pg.wait_for_timeout(150)
+    r.check(not await pg.locator(".aibox").is_visible() and await ai_photos.get_attribute("data-val") == "1 foto", "fechado, o quadro some junto e o título diz 1 foto")
+    await ai_photos.click(); await pg.wait_for_timeout(150)
     await pg.fill("[data-ed-hint]", "é uma cafeteira Oster")
     await pg.press("[data-ed-hint]", "Enter")
     await pg.wait_for_selector(".aibox .spin", timeout=4000)
@@ -105,7 +105,7 @@ async def body(r, p):
     await pg.fill("#f-details", "Comprada em 2022, com nota fiscal")
     await pg.fill("#f-value", "350")
     await pg.fill("#f-zone", "Armário")
-    await upload(fotos[0])
+    await upload(photos[0])
     await run_ai()
     vals = dict(zip(IDS + ["f-zone"], await pg.evaluate(FIELDS, IDS + ["f-zone"])))
     r.eq(vals["f-zone"], "Armário", "a zona escrita fica (a da IA não entra)")
@@ -118,7 +118,7 @@ async def body(r, p):
     await r.shot(pg, "escrito-fica")
 
     # -- a IA lê a primeira foto: usar outra como capa muda a foto lida
-    await upload(fotos[1])
+    await upload(photos[1])
     await pg.click('[data-ed="cover"][data-i="1"]')
     await run_ai()
     r.check(sent[-1]["file"] != sent[-2]["file"], "outra foto como capa: a IA lê a nova primeira foto")
@@ -171,7 +171,7 @@ async def body(r, p):
     r.check(await pg.evaluate("document.querySelector('.aibox').hidden"), "sem foto, o quadro da IA some de novo")
     await paste.click()
     r.eq(await pg.input_value("#paste-text"), "bom dia, tudo bem?", "o texto fica, para mudar")
-    answer = {"items": [{**AI_ITEM, "value": 350, "room": "cozinha", "arrived": r.app.hoje(), "warranty": "2032-10-31"}]}
+    answer = {"items": [{**AI_ITEM, "value": 350, "room": "cozinha", "arrived": r.app.today(), "warranty": "2032-10-31"}]}
     await pg.fill("#paste-text", "chegou a cafeteira, 350 reais, na cozinha, garantia até 31/10/2032")
     await pg.click("[data-paste-form] ~ .dlg-f [data-ok]")
     toast = pg.locator(".toast", has_text="Campos preenchidos pela IA. Confira antes de salvar.")
@@ -191,7 +191,7 @@ async def body(r, p):
     await pg.click('[data-ed="save"]')
     await pg.wait_for_selector("#f-name", state="detached", timeout=8000)
     it = next(i for i in r.data()["items"] if i["name"] == AI_ITEM["name"] and i["value"] == 350)
-    r.eq((it["room"], it["cat"], it["source"], it.get("arrived")), ("cozinha", "cozinha", "ia", r.app.hoje()), "salva no cômodo da mensagem, com o dia em que chegou")
+    r.eq((it["room"], it["cat"], it["source"], it.get("arrived")), ("cozinha", "cozinha", "ia", r.app.today()), "salva no cômodo da mensagem, com o dia em que chegou")
     await ctx.close()
     r.api("PUT", "api/settings", {"ai_entity": ""})
 
@@ -200,7 +200,7 @@ async def body(r, p):
     r.api("PUT", "api/settings", {"ai_entity": "ai_task.texto_apenas"})
     ctx, pg = await r.page(b, "cel", "light")
     await new_item("quarto")
-    await upload(fotos[0])
+    await upload(photos[0])
     await pg.click('[data-ed="ai"]')
     await pg.wait_for_selector('dialog[aria-label="Leitura por IA"]', timeout=8000)
     r.check("A IA escolhida não aceita fotos. Escolha outra para ler fotos." in await pg.text_content('dialog[aria-label="Leitura por IA"]'), "IA que não lê fotos: diz para escolher outra")
@@ -215,7 +215,7 @@ async def body(r, p):
     r.api("PUT", "api/settings", {"ai": False})
     ctx, pg = await r.page(b, "cel", "dark")
     await new_item()
-    await upload(fotos[0])
+    await upload(photos[0])
     r.eq(await pg.locator(".aibox, [data-ed='ai'], [data-ed='paste'], [data-ed-hint]").count(), 0, "IA desligada: com foto, nada de Preencher com IA")
     r.eq((await pg.locator("dialog .field.dobravel > .lbl", has_text="Fotos").first.text_content()).strip(), "Fotos", "IA desligada: o campo se chama só Fotos")
     await r.shot(pg, "ia-desligada")

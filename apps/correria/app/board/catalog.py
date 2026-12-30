@@ -3,52 +3,52 @@
 import re
 
 
-SEGUNDOS = (15, 30, 60, 120, 300)  # as escolhas da tela; E o Outro, de MIN_SEG a MAX_SEG segundos
-MIN_SEG, MAX_SEG = 5, 3600
+SECONDS = (15, 30, 60, 120, 300)  # as escolhas da tela; E o Outro, de MIN_SEC a MAX_SEC segundos
+MIN_SEC, MAX_SEC = 5, 3600
 
 
-def seg_ok(v):
-    return isinstance(v, int) and not isinstance(v, bool) and MIN_SEG <= v <= MAX_SEG
+def is_sec_ok(v):
+    return isinstance(v, int) and not isinstance(v, bool) and MIN_SEC <= v <= MAX_SEC
 
 
-def tempo_txt(v):
+def time_txt(v):
     """15 s, 2 min, 1 min 30 s."""
     return f"{v} s" if v < 60 else f"{v // 60} min" + (f" {v % 60} s" if v % 60 else "")
 
 
-MAX_LISTAS = 105  # cabem todas as prontas e mais algumas da pessoa
-MAX_SENSORES = 8
-MAX_PRONTA = 40  # Os sensores escolhidos para uma lista pronta (a casa toda pode ter muitas tomadas)
-MAX_NOME = 40
+MAX_LIST_COUNT = 105  # cabem todas as prontas e mais algumas da pessoa
+MAX_SENSORS = 8
+MAX_READY = 40  # Os sensores escolhidos para uma lista pronta (a casa toda pode ter muitas tomadas)
+MAX_NAME = 40
 ID_RE = re.compile(r"^[a-z_]+\.[a-z0-9_]+$")
-FORA_DO_QUADRO = ("person", "device_tracker", "zone", "update", "automation", "script", "scene", "tts", "stt", "conversation", "ai_task", "notify", "persistent_notification")
+OFF_BOARD = ("person", "device_tracker", "zone", "update", "automation", "script", "scene", "tts", "stt", "conversation", "ai_task", "notify", "persistent_notification")
 # O que era fixo no painel da CronologIA também é uma lista pronta (FIXOS: ela desenha; aqui só se escolhe o bloco), e cada um começa onde estava
-PRONTAS = (("tempo", "Tempo"), ("energia", "Energia agora"), ("comodos", "Energia por cômodo"), ("placar", "Placar"),
+READY_LIST = (("tempo", "Tempo"), ("energia", "Energia agora"), ("comodos", "Energia por cômodo"), ("placar", "Placar"),
            ("aseguir", "A seguir"), ("depois", "Depois"), ("tarefasdia", "Tarefas do dia"), ("folha", "Folha do MemorIA"),
            ("agora", "Acontecendo agora"))
 # O Acontecendo agora, que a CronologIA desenhava em cima do A seguir, é uma pronta à parte (a CronologIA desenha; sem ela num bloco, o A
 # seguir continua com os dois). Chega desligada (DESLIGADAS), também numa casa nova
-FIXOS = ("aseguir", "depois", "tarefasdia", "folha", "placar", "agora")  # a CronologIA desenha (só na Tela cheia; o Placar também nos Gráficos)
-SEM_SENSORES = ("placar", "tempo", "aseguir", "depois", "tarefasdia", "folha", "agora")  # as prontas que não têm sensores para escolher
-DESLIGADAS = ("agora",)  # as prontas que começam desligadas em toda casa (o Tempo, só numa que já tinha o quadro)
+RECURRINGS = ("aseguir", "depois", "tarefasdia", "folha", "placar", "agora")  # a CronologIA desenha (só na Tela cheia; o Placar também nos Gráficos)
+NO_SENSORS = ("placar", "tempo", "aseguir", "depois", "tarefasdia", "folha", "agora")  # as prontas que não têm sensores para escolher
+DISABLED_LIST = ("agora",)  # as prontas que começam desligadas em toda casa (o Tempo, só numa que já tinha o quadro)
 # As que somam os medidores da casa, expostos ao Assist ou não: a IA fica sabendo que o valor está na tela
-SO_NA_TELA = ("energia_hoje", "agua_hoje", "gas_hoje", "energia_mes", "solar")
+ON_SCREEN_ONLY = ("energia_hoje", "agua_hoje", "gas_hoje", "energia_mes", "solar")
 # Três colunas da Tela cheia, cada uma com o bloco de cima, o do meio e o de baixo; cada bloco troca de lista no seu tempo
-BLOCOS = ("esq_cima", "esq_meio", "esq_baixo", "meio_cima", "meio_meio", "meio_baixo", "dir_cima", "dir_meio", "dir_baixo")
-NOME_BLOCO = {"esq_cima": "Superior esquerdo", "esq_meio": "Meio esquerdo", "esq_baixo": "Inferior esquerdo",
+BLOCKS = ("esq_cima", "esq_meio", "esq_baixo", "meio_cima", "meio_meio", "meio_baixo", "dir_cima", "dir_meio", "dir_baixo")
+BLOCK_NAME = {"esq_cima": "Superior esquerdo", "esq_meio": "Meio esquerdo", "esq_baixo": "Inferior esquerdo",
               "meio_cima": "No alto, no meio", "meio_meio": "Centro", "meio_baixo": "Embaixo, no meio",
               "dir_cima": "Superior direito", "dir_meio": "Meio direito", "dir_baixo": "Inferior direito"}
-BLOCO_ANTIGO = {"esquerda": "esq_baixo", "meio": "meio_baixo", "direita": "dir_baixo"}  # os dois blocos de antes
-BLOCO_PRONTA = {"placar": "meio_baixo", "aseguir": "esq_cima", "depois": "esq_meio", "tarefasdia": "meio_cima", "folha": "dir_cima",
+OLD_BLOCK = {"esquerda": "esq_baixo", "meio": "meio_baixo", "direita": "dir_baixo"}  # os dois blocos de antes
+READY_BLOCK = {"placar": "meio_baixo", "aseguir": "esq_cima", "depois": "esq_meio", "tarefasdia": "meio_cima", "folha": "dir_cima",
                 "agora": "meio_meio"}  # onde cada pronta começa (o Acontecendo agora num bloco vazio de início: não divide a vez com outra)
-DIAS = ("Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo")
-DIAS_TEMPO = 3  # a previsão em texto: hoje e os próximos dois dias
-DIAS_PREVISAO = 5  # A previsão desenhada (o Agora e a Tela cheia): hoje e os próximos quatro
-DIAS_CURTOS = ("Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom")
-CHOVE = ("rainy", "pouring", "lightning-rainy", "snowy-rainy")
+DAYS = ("Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo")
+WEATHER_DAYS = 3  # a previsão em texto: hoje e os próximos dois dias
+FORECAST_DAYS = 5  # A previsão desenhada (o Agora e a Tela cheia): hoje e os próximos quatro
+SHORT_DAYS = ("Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom")
+RAINS = ("rainy", "pouring", "lightning-rainy", "snowy-rainy")
 # Os quadros prontos que se adicionam (no Novo quadro, uma vez cada) e se apagam como os da pessoa. Os da casa vêm do Home Assistant (os estados e as
 # áreas); os dos apps, da ferramenta agora de cada um (a mesma do Hoje nos apps dos Gráficos). (tipo, nome, o que mostra, app)
-MODELOS_DO_QUADRO = (
+BOARD_MODELS = (
     ("clima", "Clima da casa", "A temperatura e a umidade de cada cômodo.", ""),
     ("luzes", "Luzes acesas", "As luzes acesas agora e onde estão.", ""),
     ("aberturas", "Portas e janelas", "O que está aberto ou destrancado agora.", ""),
@@ -136,7 +136,7 @@ MODELOS_DO_QUADRO = (
     ("compras_semana", "Compras da semana", "O que repor nesta semana e a loja onde a lista sai mais barata.", "economia"),
     ("feriados", "Feriados e pontes", "Os próximos feriados e os que dão fim de semana longo ou ponte.", "cronologia"),
     # Cotas de todos os apps + cartão de embarque do próximo voo
-    ("cotas", "Cotas das integrações", "Quanto do limite gratuito das integrações de cada módulo já foi usado.", ""),
+    ("cotas", "Limites das integrações", "Quanto do limite gratuito das integrações de cada módulo já foi usado.", ""),
     ("voo", "Próximo voo", "Quanto tempo falta para o voo, destino, horário e portão.", "cronologia"),
     # Painel único de atrasados + lista rápida de itens amados e odiados. As cópias de um álbum do Google Fotos (photo_album.py); só na Tela cheia
     ("fotos", "Fotos", "As fotos de um álbum do Google Fotos ou de uma pasta da casa, em ordem aleatória, na Tela cheia.", ""),
@@ -147,26 +147,28 @@ MODELOS_DO_QUADRO = (
     ("por_fazer", "InventarIA: por fazer", "As notas por lançar e as novidades para ler.", "inventario"),
     # Dos e-mails das lojas
     ("encomendas", "Encomendas", "O que chega hoje e o que está a caminho.", ""),
+    ("cardapio", "Cardápio da semana", "A comida de cada um dos próximos 7 dias.", "memoria"),
 )
-MODELO = {m[0]: m for m in MODELOS_DO_QUADRO}
+MODEL = {m[0]: m for m in BOARD_MODELS}
 # O recurso do app de que cada quadro pronto depende (o recursos do correria.json): desligado no app, o quadro fica indisponível no Novo quadro, sai
 # dos Gráficos e da Tela cheia e não pergunta nada ao app; sem dizer, vale
-SO_COM = {"combustivel": "economia.postos",
+ONLY_WITH = {"combustivel": "economia.postos",
           "quero_jogar": "odisseia.jogos", "quero_ler": "odisseia.livros", "episodios": "odisseia.series", "continuar": "odisseia.series",
           "remedios": "cronologia.remedios", "manutencoes": "cronologia.manutencao", "placar": "cronologia.recompensas",
           "beneficios": "gerencia.beneficios", "milhas": "gerencia.beneficios", "metas": "gerencia.beneficios", "horas": "gerencia.horas",
           "por_pessoa": "resolvia.responsaveis", "pendencias": "resolvia.prazos", "novidades_jogos": "odisseia.jogos",
-          "feriados": "cronologia.feriados",
+          "feriados": "cronologia.feriados", "atrasadas": "resolvia.prazos", "garantias": "inventario.garantia", "cardapio": "memoria.cardapio",
           "amados": "inventario.consumiveis"}
 # O que sai da Tela cheia com a visita, o dinheiro, a saúde e as contas; em cada quadro a pessoa muda (some_visita). O que a CronologIA desenha (o A
 # seguir, as Tarefas do dia…) fica, sem os remédios nem as contas
-SOME_VISITA = frozenset(("contas", "saldo", "faturas", "investimentos", "metas", "milhas", "gastos_mes", "assinaturas", "beneficios", "fora_padrao",
+VISIT_DISAPPEARS = frozenset(("contas", "saldo", "faturas", "investimentos", "metas", "milhas", "gastos_mes", "assinaturas", "beneficios", "fora_padrao",
                          "horas", "contas_hoje", "saude", "piorou", "acaba", "orcamento", "subiram", "remedios", "atencao"))
-TIPO_VISITA = ("remedio", "conta")  # as linhas da Agenda de hoje que somem
+VISIT_KIND = ("remedio", "conta")  # as linhas da Agenda de hoje que somem
 # Os quadros prontos que são uma parte do agora do app (o filtro de cada linha e o que diz sem nenhuma)
-FILTRO = {
+FILTER = {
     "remedios": (lambda l: l.get("tipo") == "remedio", "Nenhum remédio agora"),
-    "atrasadas": (lambda l: l.get("tom") == "atrasado", "Nenhuma atrasada"),
+    # Os avisos do ResolvIA (Paradas há mais de 30 dias) também vêm em vermelho, e não são tarefas
+    "atrasadas": (lambda l: l.get("tom") == "atrasado" and l.get("tipo") != "aviso", "Nenhuma atrasada"),
     "episodios": (lambda l: l.get("tipo") == "serie", "Nenhum episódio novo"),
     "manutencoes": (lambda l: l.get("tipo") == "manutencao", "Nenhuma manutenção para agora"),
     "garantias": (lambda l: l.get("tipo") == "garantia", "Nenhuma garantia vencendo"),
@@ -215,12 +217,13 @@ EXTRAS = {
     "feriados": (("cronologia", "feriados", {"quantos": 6}),),
     "voo": (("cronologia", "voos", {}),),
     "amados": (("inventario", "amados_e_odiados", {}),),
+    "cardapio": (("memoria", "cardapio", {}),),
     # O quadro é da casa; o InventarIA só diz a pilha de cada um
     "baterias": (("inventario", "pilhas", {}),),
 }
-BATERIA_FRACA = 20
+LOW_BATTERY = 20
 # Os limites que a pessoa muda em cada quadro: {quadro: {campo: (o nome na tela, o menor, o maior)}}. O número de início vem da tabela home-limits
-LIMITES = {
+LIMITS = {
     "ar_casa": {"co2_bom": ("CO₂ bom até (ppm)", 300, 9999), "co2_medio": ("CO₂ médio até (ppm)", 300, 9999),
                 "pm25_bom": ("Poeira fina boa até (µg/m³)", 1, 999), "pm25_medio": ("Poeira fina média até (µg/m³)", 1, 999)},
     "plantas": {"terra_seca": ("Pede água abaixo de (%)", 1, 99)},
@@ -229,13 +232,13 @@ LIMITES = {
 
 def valid_limits(board, values):
     """Só os limites que valem neste quadro, cada um no intervalo dele."""
-    fields = LIMITES.get(board, {}) if isinstance(values, dict) else {}
+    fields = LIMITS.get(board, {}) if isinstance(values, dict) else {}
     return {k: values[k] for k, (_, low, high) in fields.items() if isinstance(values.get(k), int) and not isinstance(values[k], bool) and low <= values[k] <= high}
 
 
 def check_limits(values, table=None):
     """ValueError diz o limite que não vale. table: os da tabela, para o bom ficar abaixo do médio quando a pessoa muda só um."""
-    fields = {k: f for board in LIMITES.values() for k, f in board.items()}
+    fields = {k: f for board in LIMITS.values() for k, f in board.items()}
     if not isinstance(values, dict) or any(k not in fields for k in values):
         raise ValueError("Esse limite não existe.")
     for k, v in values.items():
@@ -249,17 +252,17 @@ def check_limits(values, table=None):
 
 
 # os sensores de temperatura que não são do cômodo (o do processador de um roteador, o de uma bateria)
-NAO_E_CLIMA = re.compile(r"cpu|processador|processor|chip|soc\b|bateria|battery|nvme|disco|disk|core|placa|board|gpu", re.I)
+NOT_WEATHER = re.compile(r"cpu|processador|processor|chip|soc\b|bateria|battery|nvme|disco|disk|core|placa|board|gpu", re.I)
 
 
-def sem_sensores(p):
-    """Uma lista pronta sem sensores para escolher: o Tempo, o Placar e os quadros prontos (MODELOS_DO_QUADRO)."""
-    return p in SEM_SENSORES or p in MODELO
+def without_sensors(p):
+    """Uma lista pronta sem sensores para escolher: o Tempo, o Placar e os quadros prontos (BOARD_MODELS)."""
+    return p in NO_SENSORS or p in MODEL
 
 
 # Cada lista diz como mostrar (estilo) e em quantas colunas; só fica guardado o que é diferente do de início da lista
-ESTILOS = ("linhas", "cartoes", "proprio")
-ESTILO_PADRAO = {}  # Os prontos começam no desenho próprio (VIS); o Ar-condicionado, em cartões
+STYLES = ("linhas", "cartoes", "proprio")
+DEFAULT_STYLE = {}  # Os prontos começam no desenho próprio (VIS); o Ar-condicionado, em cartões
 # O desenho próprio de cada quadro pronto: numeros, barras, estado (o que está ligado, aberto ou em casa), agenda (a hora à esquerda e a
 # linha do dia), lista (o que fazer, com a faixa da cor do prazo), capas e cartoes (o Ar-condicionado). Quem desenha é a tela daqui e a
 # CronologIA; uma lista da pessoa (os sensores) não tem desenho próprio.
@@ -273,7 +276,7 @@ VIS = {
     "alertas": "estado", "sem_resposta": "estado", "casa_em_dia": "estado", "tocando": "estado", "campainha": "estado",
     "aspirador": "estado",
     "agenda": "agenda", "amanha": "agenda", "semana": "agenda", "remedios": "agenda", "lembretes": "agenda", "anotacoes": "agenda",
-    "aniversarios": "agenda", "despertadores": "agenda",
+    "aniversarios": "agenda", "despertadores": "agenda", "cardapio": "agenda",
     "tarefas": "lista", "atrasadas": "lista", "comece": "lista", "manutencoes": "lista", "contas": "lista", "faturas": "lista",
     "estoque": "lista", "garantias": "lista", "compras": "lista", "lista_compras": "lista", "promocoes": "lista", "cupons": "lista",
     "a_venda": "lista", "fora_padrao": "lista", "beneficios": "lista", "milhas": "lista", "rondas": "lista",
@@ -290,15 +293,15 @@ VIS = {
     "por_fazer": "numeros",
     "encomendas": "lista",
 }
-COLUNAS = (1, 2, 3)
+COLUMNS = (1, 2, 3)
 # Os que só têm o que mostrar com os aparelhos do Home Assistant (no site sem ele, nem aparecem)
-DOS_APARELHOS = frozenset(("energia", "comodos", "clima", "luzes", "aberturas", "baterias", "tocando", "ar", "seguranca", "sem_resposta", "casa_em_dia", "movimento", "ligados",
+OF_DEVICES = frozenset(("energia", "comodos", "clima", "luzes", "aberturas", "baterias", "tocando", "ar", "seguranca", "sem_resposta", "casa_em_dia", "movimento", "ligados",
                            "energia_hoje", "aspirador", "alertas", "ar_casa", "agua_hoje", "energia_mes", "internet", "plantas", "campainha", "sol", "gas_hoje", "solar"))
-SEM_ESTILO = ("placar", "tempo", "energia", "aseguir", "depois", "tarefasdia", "folha", "agora", "fotos", "nasa")  # desenhadas do jeito delas (o placar, a previsão, a rosca, a CronologIA)
+NO_STYLE = ("placar", "tempo", "energia", "aseguir", "depois", "tarefasdia", "folha", "agora", "fotos", "nasa")  # desenhadas do jeito delas (o placar, a previsão, a rosca, a CronologIA)
 # O tamanho do Placar; só o compacto fica guardado
-TAMANHOS = ("conforto", "compacto")
+SIZES = ("conforto", "compacto")
 # O ícone de cada quadro nos cartões (quem desenha escolhe o desenho); uma linha pode trazer o dela (cartao.ic)
-IC_PAGINA = {"piorou": "aviso", "acaba": "consumivel", "orcamento": "saldo", "pendencias": "tarefa", "paradas_mem": "bloco",
+IC_PAGE = {"piorou": "aviso", "acaba": "consumivel", "orcamento": "saldo", "pendencias": "tarefa", "paradas_mem": "bloco",
              "puladas": "rotina", "novidades_jogos": "jogo",
              "subiram": "aviso", "precos": "compras", "compras_semana": "compras", "feriados": "evento",
              "clima": "temperatura", "luzes": "luz", "aberturas": "porta", "baterias": "bateria", "tarefas": "tarefa", "agenda": "evento",
@@ -318,59 +321,59 @@ IC_PAGINA = {"piorou": "aviso", "acaba": "consumivel", "orcamento": "saldo", "pe
              "saude": "aviso",
              "cotas": "sensor", "voo": "voo",
              "atencao": "aviso", "amados": "consumivel",
-             "por_fazer": "tarefa", "encomendas": "consumivel"}
+             "por_fazer": "tarefa", "encomendas": "consumivel", "cardapio": "bloco"}
 # os tipos das linhas do agora dos apps que viram o ícone do cartão (os mesmos do Hoje nos apps)
-IC_TIPO = ("remedio", "rotina", "conta", "manutencao", "evento", "tarefa", "lista", "compras", "repor", "consumivel", "garantia", "fatura",
+IC_KIND = ("remedio", "rotina", "conta", "manutencao", "evento", "tarefa", "lista", "compras", "repor", "consumivel", "garantia", "fatura",
            "aviso", "beneficio", "oportunidade", "saldo", "bloco", "serie", "filme", "jogo", "livro",
            "horas", "nota", "novidade", "recall")  # As horas do GerencIA e o que é novo no InventarIA
 
 
-def estilo_de(l):
+def style_of(l):
     """(estilo, colunas) de uma lista: o guardado ou o de início (o Ar-condicionado em cartões; em cartões, 2 colunas)."""
     p = l.get("pronta") or ""
-    e = l.get("estilo") if l.get("estilo") in ESTILOS and (l.get("estilo") != "proprio" or p in VIS) else ESTILO_PADRAO.get(p, "proprio" if p in VIS else "linhas")
+    e = l.get("estilo") if l.get("estilo") in STYLES and (l.get("estilo") != "proprio" or p in VIS) else DEFAULT_STYLE.get(p, "proprio" if p in VIS else "linhas")
     if e == "proprio" and VIS[p] != "cartoes":  # O desenho próprio decide as colunas (menos o dos cartões)
         return e, 1
-    c = l.get("colunas") if l.get("colunas") in COLUNAS and not isinstance(l.get("colunas"), bool) else (2 if e in ("cartoes", "proprio") else 1)
+    c = l.get("colunas") if l.get("colunas") in COLUMNS and not isinstance(l.get("colunas"), bool) else (2 if e in ("cartoes", "proprio") else 1)
     return e, c
 
 
-def _pronta(p, n, ligada=True):
-    return {"id": p, "nome": n, "pronta": p, "bloco": BLOCO_PRONTA.get(p, "esq_baixo"), "ligada": ligada and p not in DESLIGADAS, "sensores": []}
+def _ready(p, n, is_enabled=True):
+    return {"id": p, "nome": n, "pronta": p, "bloco": READY_BLOCK.get(p, "esq_baixo"), "ligada": is_enabled and p not in DISABLED_LIST, "sensores": []}
 
 
-PADRAO = {"ligado": True, "trocas": {b: 60 for b in BLOCOS}, "listas": [_pronta(p, n) for p, n in PRONTAS]}
+DEFAULT = {"ligado": True, "trocas": {b: 60 for b in BLOCKS}, "listas": [_ready(p, n) for p, n in READY_LIST]}
 
 
-def some_visita(l):
+def visit_disappears(l):
     """O quadro sai da Tela cheia com a visita: o que a pessoa escolheu ou o de início dele."""
     v = l.get("some_visita")
-    return v if isinstance(v, bool) else l.get("pronta") in SOME_VISITA
+    return v if isinstance(v, bool) else l.get("pronta") in VISIT_DISAPPEARS
 
 
-def com_visita(q):
+def with_visit(q):
     """O quadro sem o que a visita não vê."""
-    return dict(q, listas=[dict(l, ligada=False) if some_visita(l) else l for l in q["listas"]])
+    return dict(q, listas=[dict(l, ligada=False) if visit_disappears(l) else l for l in q["listas"]])
 
 
-def agora_com_visita(apps):
+def now_with_visit(apps):
     """O agora dos apps sem os remédios e as contas da CronologIA (a Agenda de hoje)."""
     v = (apps or {}).get("cronologia")
     if not isinstance(v, dict):
         return apps
-    linhas = v.get("linhas") or []
-    fica = [l for l in linhas if not (isinstance(l, dict) and l.get("tipo") in TIPO_VISITA)]
-    return {**apps, "cronologia": {**v, "linhas": fica, "total": max(len(fica), (v.get("total") or 0) - (len(linhas) - len(fica)))}}
+    rows = v.get("linhas") or []
+    stays = [l for l in rows if not (isinstance(l, dict) and l.get("tipo") in VISIT_KIND)]
+    return {**apps, "cronologia": {**v, "linhas": stays, "total": max(len(stays), (v.get("total") or 0) - (len(rows) - len(stays)))}}
 
 
-def bloco_de(v, pronta=""):
+def block_of(v, ready=""):
     """O bloco guardado (também pelos nomes antigos: esquerda, meio) ou o de início da lista."""
-    b = BLOCO_ANTIGO.get(v, v)
-    return b if b in BLOCOS else BLOCO_PRONTA.get(pronta, "esq_baixo")
+    b = OLD_BLOCK.get(v, v)
+    return b if b in BLOCKS else READY_BLOCK.get(ready, "esq_baixo")
 
 
-def _nome(v, falta):
-    n = " ".join(str(v or "").split())[:MAX_NOME]
+def _name(v, missing):
+    n = " ".join(str(v or "").split())[:MAX_NAME]
     if not n:
-        raise ValueError(falta)
+        raise ValueError(missing)
     return n

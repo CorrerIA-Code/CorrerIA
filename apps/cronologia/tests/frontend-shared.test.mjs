@@ -6,13 +6,13 @@ import assert from "node:assert/strict";
 import { html } from "../frontend/vendor/lit-all.min.js";
 import { text, click, labels, controls, render, fakeApi, hostOf } from "./_lit.mjs";
 import { usagePanel, kTokens, usageStyles } from "../frontend/src/shared/usage-panel.js";
-import { USO_NOMES } from "../frontend/src/helpers/usage-names.js";
+import { USAGE_NAMES } from "../frontend/src/helpers/usage-names.js";
 import { themePicker, colorPicker, lookStyles, colorOfDay } from "../frontend/src/shared/look.js";
 import { swipeStart, swipeEnd, slideIn } from "../frontend/src/shared/swipe.js";
 import { DataMixin } from "../frontend/src/screens/settings/data-panel.js";
-import { DadosAvisoMixin } from "../frontend/src/shared/data-notice.js";
-import { ApagadosMixin } from "../frontend/src/screens/settings/deleted.js";
-import { CopiasMixin } from "../frontend/src/screens/settings/old-copies.js";
+import { NoticeDataMixin } from "../frontend/src/shared/data-notice.js";
+import { DeletedMixin } from "../frontend/src/screens/settings/deleted.js";
+import { BackupsMixin } from "../frontend/src/screens/settings/old-copies.js";
 import { at as local } from "./helpers.mjs";
 
 const NOW = local(2026, 11, 2, 15, 30); // a Monday
@@ -78,7 +78,7 @@ describe("usage panel", () => {
     const t = text(usagePanel({ u: U(), head: "", names: { "ai_task.google_ai_task": "Google AI Task" } }));
     assert.match(t, /Fotos Google AI Task 3,3 s · ≈ 1,5 mil tokens · 2 imagens · hoje 14:05/);
     assert.match(t, /Mensagens Meu Ollama recusado pelo limite 0,4 s · ≈ 0 tokens · 30\/10 09:07/);
-    assert.match(t, /Sugestões padrão do Home Assistant resposta fora do formato 1 s · ≈ 800 tokens · 1 imagem ·/);
+    assert.match(t, /Sugestões padrão do Home Assistant resposta que não deu para ler 1 s · ≈ 800 tokens · 1 imagem ·/);
     assert.match(text(usagePanel({ u: U({ ultimas: [] }), head: "" })), /Nenhum pedido\./);
   });
   it("organized like the CorrerIA: the day, the cost, the notes folded and Últimos pedidos at the end", () => {
@@ -88,11 +88,11 @@ describe("usage panel", () => {
     assert.ok(at.every((x, i) => x >= 0 && (i === 0 || x > at[i - 1])), `in order (${at})`);
     assert.match(text(usagePanel({ u, head: "", using: "ai_task.google_ai_task" })), /Custo pelo CorrerIA Hoje US\$ 0 menos de 1 centavo 7 dias US\$ 0,09 Este mês US\$ 1,23 Onde ver o consumo e o saldo Gemini: /);
     assert.doesNotMatch(text(usagePanel({ u, head: "", using: "ai_task.google_ai_task" })), /estima o custo/, "");
-    const sem = render(usagePanel({ u: U(), head: "" })).html;
-    assert.ok(!sem.includes("Custo") && !sem.includes("Em 7 dias") && sem.includes('class="uso-ult"'), "no cost: no Custo");
+    const without = render(usagePanel({ u: U(), head: "" })).html;
+    assert.ok(!without.includes("Custo") && !without.includes("Em 7 dias") && without.includes('class="uso-ult"'), "no cost: no Custo");
   });
   it("where to see the exact use and the balance: a line for each provider of the AIs in use", () => {
-    const panel = (using, ias = {}, names = {}) => usagePanel({ u: U({ semana: { chamadas: 0, ias }, mes: { chamadas: 0 } }), head: "", using, names });
+    const panel = (using, ais = {}, names = {}) => usagePanel({ u: U({ semana: { chamadas: 0, ias: ais }, mes: { chamadas: 0 } }), head: "", using, names });
     // the notes come before the Últimos pedidos, the last thing in the card
     const note = (...a) => text(panel(...a)).split("Últimos pedidos")[0];
     assert.match(note("ai_task.google_generative_ai"), /Gemini: veja o consumo e o limite no Google AI Studio, em Dashboard › Usage\. O saldo fica em Billing\./);
@@ -101,50 +101,50 @@ describe("usage panel", () => {
     assert.match(note("ai_task.claude"), /Claude: veja o consumo e o custo no Claude Console\. O saldo fica em Billing\./);
     assert.doesNotMatch(render(panel("ai_task.ollama")).html, /class="uso-note"/, "T5: no note that does not say where");
     // one to chat and another to read photos: both, each with its link
-    const dois = render(panel(["ai_task.google_conversa", "ai_task.claude_leitura"])).html;
-    assert.equal((dois.match(/class="uso-note"/g) || []).length, 2);
-    for (const href of ["https://aistudio.google.com/", "https://platform.claude.com/usage", "https://platform.claude.com/settings/billing"]) assert.ok(dois.includes(`href="${href}"`), href);
+    const two = render(panel(["ai_task.google_conversa", "ai_task.claude_leitura"])).html;
+    assert.equal((two.match(/class="uso-note"/g) || []).length, 2);
+    for (const href of ["https://aistudio.google.com/", "https://platform.claude.com/usage", "https://platform.claude.com/settings/billing"]) assert.ok(two.includes(`href="${href}"`), href);
     assert.match(note(["ai_task.google_conversa", "ai_task.claude_leitura"]), /Gemini: .*Claude: /);
     // by the name of the entity too, and an empty one of the list does not count
     assert.match(note(["ai_task.minha", ""], {}, { "ai_task.minha": "Claude Leitura" }), /Claude Console/);
     assert.equal((render(panel(["ai_task.claude", "ai_task.claude_2"])).html.match(/class="uso-note"/g) || []).length, 1, "the same provider once");
     // the AIs in use all by the central of the CorrerIA (DIRETO): only its line, even with calls of before with the key of
     // the app
-    const direto = panel(["correria.claude", "correria.gemini"], { "ai_task.google_generative_ai": 3, "ai_task.claude": 2 });
-    assert.equal((render(direto).html.match(/class="uso-note"/g) || []).length, 1, "only the CorrerIA line");
+    const direct = panel(["correria.claude", "correria.gemini"], { "ai_task.google_generative_ai": 3, "ai_task.claude": 2 });
+    assert.equal((render(direct).html.match(/class="uso-note"/g) || []).length, 1, "only the CorrerIA line");
     assert.match(note(["correria.claude", "correria.gemini"], { "ai_task.google_generative_ai": 3 }), /Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada módulo, em Chaves para os módulos\./);
-    assert.doesNotMatch(text(direto), /Google AI Studio|Claude Console/);
+    assert.doesNotMatch(text(direct), /Google AI Studio|Claude Console/);
     assert.equal((render(panel("correria.gemini", { "ai_task.claude": 1 })).html.match(/class="uso-note"/g) || []).length, 1, "one, by the central");
     // one by the central and the other with the key of the app: its line and the CorrerIA's
     assert.match(note(["correria.claude", "ai_task.google_leitura"]), /Gemini: .*Claude, Gemini e ChatGPT pelo CorrerIA/);
   });
   it("as notas de onde ver numa dobra fechada de início", () => {
     const v = () => usagePanel({ u: U(), head: "", using: ["ai_task.google_conversa", "ai_task.claude_leitura"] });
-    const dobra = (h) => /<details class="uso-ult uso-onde"([^>]*)>([\s\S]*?)<\/details>/.exec(h);
-    let d = dobra(render(v()).html);
+    const fold = (h) => /<details class="uso-ult uso-onde"([^>]*)>([\s\S]*?)<\/details>/.exec(h);
+    let d = fold(render(v()).html);
     assert.ok(d, "a dobra");
     assert.doesNotMatch(d[1], /\bopen\b/, "fechada de início");
     assert.match(text(d[0]), /^Onde ver o consumo e o saldo Gemini: .*Claude: /);
-    const abre = (open) => controls(v()).find((c) => c.on.toggle).on.toggle({ target: { open } });
-    abre(true);
-    d = dobra(render(v()).html);
+    const opens = (open) => controls(v()).find((c) => c.on.toggle).on.toggle({ target: { open } });
+    opens(true);
+    d = fold(render(v()).html);
     assert.match(d[1], /\bopen\b/, "aberta, a sessão lembra");
     for (const href of ["https://aistudio.google.com/", "https://platform.claude.com/usage"]) assert.ok(d[2].includes(`href="${href}"`), href);
-    abre(false);
-    assert.doesNotMatch(dobra(render(v()).html)[1], /\bopen\b/, "fechada de novo");
+    opens(false);
+    assert.doesNotMatch(fold(render(v()).html)[1], /\bopen\b/, "fechada de novo");
     assert.doesNotMatch(render(usagePanel({ u: U({ semana: { chamadas: 0 }, mes: { chamadas: 0 } }), head: "", using: "ai_task.ollama" })).html, /uso-onde/, "sem nota, sem dobra");
   });
   it("o nome de cada tipo vem do app, o que é e de onde vem", () => {
     const u = U({ semana: { ...U().semana, tipos: { sugestao: 2, anexo: 1, arquivo: 1, mensagem: 1 } }, ultimas: [{ tipo: "sugestao", ia: "", resultado: "ok", segundos: 1, tokens: 800, quando: "2026-11-02T14:05:00-03:00" }] });
-    const t = text(usagePanel({ u, head: "", kinds: USO_NOMES }));
+    const t = text(usagePanel({ u, head: "", kinds: USAGE_NAMES }));
     assert.doesNotMatch(t, /Em 7 dias/);
     assert.match(t, /Últimos pedidos \(1\) Informações médicas padrão do Home Assistant/);
     assert.doesNotMatch(t, /(Sugestões|Mensagens|Fotos|Anexos|Arquivos pelo CorrerIA) (\d|padrão)|sugestao|\bmensagem \d|\bfotos \d/, "nem o nome genérico nem a chave crua");
     // cada tipo que o servidor deste app grava tem o seu nome
-    assert.deepEqual(Object.keys(USO_NOMES).sort(), ["anexo", "arquivo", "caderneta", "conversa", "fotos", "mensagem", "sugestao", "voz"]);
+    assert.deepEqual(Object.keys(USAGE_NAMES).sort(), ["anexo", "arquivo", "caderneta", "conversa", "fotos", "mensagem", "sugestao", "voz"]);
     // sem o mapa do app, o nome genérico (os testes de cima); com um tipo desconhecido, a chave
-    const novo = [{ tipo: "novo", ia: "", resultado: "ok", segundos: 1, tokens: 1, quando: "2026-11-02T14:05:00-03:00" }];
-    assert.match(text(usagePanel({ u: U({ ultimas: novo }), head: "", kinds: USO_NOMES })), /Últimos pedidos \(1\) novo /);
+    const newItem = [{ tipo: "novo", ia: "", resultado: "ok", segundos: 1, tokens: 1, quando: "2026-11-02T14:05:00-03:00" }];
+    assert.match(text(usagePanel({ u: U({ ultimas: newItem }), head: "", kinds: USAGE_NAMES })), /Últimos pedidos \(1\) novo /);
   });
   it("vira «pedido» e «cota» vira «limite» (só o texto)", () => {
     const v = usagePanel({ u: U(), day: "2026-10-29", head: "" });
@@ -307,7 +307,7 @@ describe("swipe", () => {
 // ------------------------------------------------------------------ data-panel.js
 
 describe("data panel: Mais › Dados", () => {
-  class Base extends DadosAvisoMixin(hostOf(DataMixin, ApagadosMixin, CopiasMixin)) {
+  class Base extends NoticeDataMixin(hostOf(DataMixin, DeletedMixin, BackupsMixin)) {
     constructor(api) {
       super(api);
       this.input = { value: "x", clicks: 0, click() { this.clicks++; } };
@@ -367,7 +367,7 @@ describe("data panel: Mais › Dados", () => {
     assert.match(text(v), /Começar do zero Apaga os remédios, rotinas, contas e manutenções do CronologIA nos calendários ligados aqui, as marcações e o placar\. As configurações ficam\. Antes, o CronologIA guarda uma cópia em Versões anteriores\./);
     // The common sentences like the other apps
     assert.match(text(v), /Backup na pasta share Uma cópia completa do CronologIA, para restaurar quando precisar\./);
-    assert.match(text(v), /Onde ficam os dados Os eventos ficam nos calendários\. Os backups do Home Assistant guardam os ajustes do CronologIA\./);
+    assert.match(text(v), /Onde ficam os dados Os eventos ficam nos calendários\. Os backups do Home Assistant guardam as configurações do CronologIA\./);
     // The sections in the order of all the apps of the family
     const heads = [...render(v).html.matchAll(/<h2>([^<]+)<\/h2>/g)].map((m) => m[1]);
     assert.deepEqual(heads, ["Exportar", "Backup na pasta share", "Apagados", "Importar", "Versões anteriores", "Onde ficam os dados", "Começar do zero"]);
@@ -399,7 +399,7 @@ describe("data panel: Mais › Dados", () => {
   });
   it("1.221.0: a download with no connection does not open an error page: it says so and what to do", () => {
     const p = P();
-    p._semConexao = () => "o Home Assistant";
+    p._noConnection = () => "o Home Assistant";
     let prevented = false;
     click(p._renderDataPanel(), "Baixar ZIP", { preventDefault: () => (prevented = true) });
     assert.deepEqual([prevented, p.toasts], [true, ["Sem conexão com o Home Assistant. Tente de novo."]]);
@@ -413,9 +413,9 @@ describe("data panel: Mais › Dados", () => {
     const bad = P({ backups: new Error("sem share") });
     await bad._openBackups();
     assert.match(text(bad._renderBackups()), /O CronologIA não respondeu\. Tentar de novo/);
-    const semPasta = P({ backups: { available: false, backups: [] } });
-    await semPasta._openBackups();
-    assert.match(text(semPasta._renderBackups()), /O CronologIA não consegue gravar na pasta do Home Assistant onde ficam os backups\./);
+    const noFolder = P({ backups: { available: false, backups: [] } });
+    await noFolder._openBackups();
+    assert.match(text(noFolder._renderBackups()), /O CronologIA não consegue gravar na pasta do Home Assistant onde ficam os backups\./);
   });
   it("backups: none in the preview, an error, create (and a failure)", async () => {
     const none = new Base(fakeApi({}));
@@ -430,11 +430,11 @@ describe("data panel: Mais › Dados", () => {
     await run;
     assert.deepEqual([p.toasts[0], p.haptics, p._busy], ["Backup criado", ["success"], null]);
     // Um calendário que não respondeu fica de fora do backup, e o aviso diz qual
-    const sem = P({ createBackup: { name: "x.zip", fora: ["Casa"] } });
-    await sem._createBackup();
-    const sem2 = P({ createBackup: { name: "x.zip", fora: ["Casa", "Remédios", "Escola"] } });
-    await sem2._createBackup();
-    assert.deepEqual([sem.toasts, sem2.toasts], [["Backup criado sem Casa: o calendário não respondeu."], ["Backup criado sem Casa, Remédios e Escola: os calendários não responderam."]]);
+    const without = P({ createBackup: { name: "x.zip", fora: ["Casa"] } });
+    await without._createBackup();
+    const without2 = P({ createBackup: { name: "x.zip", fora: ["Casa", "Remédios", "Escola"] } });
+    await without2._createBackup();
+    assert.deepEqual([without.toasts, without2.toasts], [["Backup criado sem Casa: o calendário não respondeu."], ["Backup criado sem Casa, Remédios e Escola: os calendários não responderam."]]);
     const q = P({ createBackup: new Error("disco cheio") });
     await q._createBackup();
     assert.deepEqual(q.toasts, ["Não consegui criar o backup. disco cheio"]);
@@ -447,11 +447,11 @@ describe("data panel: Mais › Dados", () => {
     assert.match(p._form.text, /passam a ser os de “agenda\.zip”\. Os remédios, rotinas, contas e manutenções que faltarem voltam aos calendários\. Os outros eventos não mudam\./);
     await p._form.run();
     assert.deepEqual([p.toasts, p._sheet], [["Dados importados"], null]);
-    for (const [events, fim] of [[1, "1 evento voltou"], [12, "12 eventos voltaram"]]) {
+    for (const [events, end] of [[1, "1 evento voltou"], [12, "12 eventos voltaram"]]) {
       const v = P({ importData: { calendars: 2, points: 1, events, haviam: 3, faltou: [], traz_eventos: true } });
       v._onDataImport({ target: { files: [{ name: "agenda.zip" }] } });
       await v._form.run();
-      assert.deepEqual(v.toasts, [`Dados importados. ${fim} aos calendários`]);
+      assert.deepEqual(v.toasts, [`Dados importados. ${end} aos calendários`]);
     }
     const q = P({ importData: new Error("arquivo inválido") });
     q._onDataImport({ target: { files: [{ name: "x.json" }] } });
@@ -461,174 +461,174 @@ describe("data panel: Mais › Dados", () => {
     P()._onDataImport({ target: { files: [] } });
   });
   it("1.221.0: the window stays open while it runs; closed in the middle, the error still shows", async () => {
-    let falha;
+    let failure;
     const p = P();
     p._confirmRestoreBackup({ name: "b", date: 0 });
-    const anda = p._trocaDados(() => new Promise((_, no) => (falha = no)), { andando: "Restaurando…", pronto: "Backup restaurado", titulo: "Nem tudo voltou" });
+    const advances = p._swapData(() => new Promise((_, no) => (failure = no)), { andando: "Restaurando…", pronto: "Backup restaurado", titulo: "Nem tudo voltou" });
     assert.deepEqual([p._sheet, p._form.andando], ["confirm", "Restaurando…"]);
     p._sheet = null;
-    falha(new Error("caiu"));
-    await anda;
+    failure(new Error("caiu"));
+    await advances;
     assert.deepEqual([p.toasts, p._form.andando], [["caiu"], "Restaurando…"]);
   });
   describe("1.221.0: a pergunta fechada enquanto o app restaura: o fim não mexe na janela que a pessoa abriu", () => {
-    const recusou = { events: 3, faltou: [{ nome: "Casa", eventos: 1, motivo: "recusou", quais: ["Pia"] }] };
+    const refused = { events: 3, faltou: [{ nome: "Casa", eventos: 1, motivo: "recusou", quais: ["Pia"] }] };
     /** Restaurar, fechar a pergunta e abrir outra janela no meio; a resposta (ou o erro) chega depois. */
-    async function noMeio(resposta, abrir, pergunta = "_confirmRestoreBackup", api = "restoreBackup") {
-      let fim;
-      const p = P({ [api]: () => new Promise((ok, no) => (fim = () => (resposta instanceof Error ? no(resposta) : ok(resposta)))) });
-      if (pergunta === "_onDataImport") p._onDataImport({ target: { files: [{ name: "x.zip" }] } });
-      else p[pergunta]({ name: "b", date: 0, when: 0 });
-      const anda = p._form.run();
+    async function inTheMiddle(response, open, question = "_confirmRestoreBackup", api = "restoreBackup") {
+      let end;
+      const p = P({ [api]: () => new Promise((ok, no) => (end = () => (response instanceof Error ? no(response) : ok(response)))) });
+      if (question === "_onDataImport") p._onDataImport({ target: { files: [{ name: "x.zip" }] } });
+      else p[question]({ name: "b", date: 0, when: 0 });
+      const advances = p._form.run();
       p._closeSheet();
       p._form = null;
-      if (abrir) p._openSheet(...abrir);
-      fim();
-      await anda;
+      if (open) p._openSheet(...open);
+      end();
+      await advances;
       return p;
     }
-    const novo = () => ["form", { mode: "add", title: "Festa da Lia" }];
+    const newItem = () => ["form", { mode: "add", title: "Festa da Lia" }];
     it("nos quatro, o texto escrito fica, e o aviso diz o que voltou (ou o que falhou)", async () => {
-      for (const [pergunta, api, resposta, aviso] of [
+      for (const [question, api, response, notice] of [
         ["_confirmRestoreBackup", "restoreBackup", { events: 3, faltou: [] }, "Backup restaurado. 3 eventos voltaram aos calendários"],
         ["_confirmRestoreVersion", "restoreVersion", { events: 0, faltou: [] }, "Versão restaurada"],
         ["_onDataImport", "importData", { events: 1, faltou: [] }, "Dados importados. 1 evento voltou aos calendários"],
         ["_confirmReset", "resetData", { events: 9, ficou: [] }, "Pronto: começou do zero"],
         ["_confirmRestoreBackup", "restoreBackup", new Error("caiu"), "caiu"],
       ]) {
-        const p = await noMeio(resposta, novo(), pergunta, api);
-        assert.deepEqual([p._sheet, p._form, p.toasts], ["form", novo()[1], [aviso]], `${pergunta} ${aviso}`);
+        const p = await inTheMiddle(response, newItem(), question, api);
+        assert.deepEqual([p._sheet, p._form, p.toasts], ["form", newItem()[1], [notice]], `${question} ${notice}`);
       }
     });
     it("outra pergunta aberta no meio não é a dele: nem fecha, nem perde o andando", async () => {
-      for (const resposta of [{ events: 0, faltou: [] }, new Error("caiu")]) {
-        const p = await noMeio(resposta, ["confirm", { title: "Apagar evento?", andando: "Apagando…" }]);
+      for (const response of [{ events: 0, faltou: [] }, new Error("caiu")]) {
+        const p = await inTheMiddle(response, ["confirm", { title: "Apagar evento?", andando: "Apagando…" }]);
         assert.deepEqual([p._sheet, p._form], ["confirm", { title: "Apagar evento?", andando: "Apagando…" }]);
       }
     });
     it("o que não voltou espera: o aviso diz, e a lista abre quando a janela da pessoa fecha", async () => {
-      const p = await noMeio(recusou, novo());
+      const p = await inTheMiddle(refused, newItem());
       assert.deepEqual([p._sheet, p._form.title, p.toasts], ["form", "Festa da Lia", ["Backup restaurado. Nem tudo voltou: feche esta janela para ver."]]);
       mock.timers.reset();
       mock.timers.enable({ apis: ["setTimeout"] });
-      p._faltouAbre(); // com a janela aberta, nada
+      p._missingOpens(); // com a janela aberta, nada
       p._closeSheet();
-      p._faltouAbre();
+      p._missingOpens();
       p._openSheet("backups", {}); // a pessoa abriu outra em seguida
       mock.timers.tick(400);
       assert.equal(p._sheet, "backups");
       p._closeSheet();
-      p._faltouAbre();
-      p._faltouAbre();
+      p._missingOpens();
+      p._missingOpens();
       mock.timers.tick(400);
       assert.equal(p._sheet, "faltou");
-      assert.match(text(p._renderFaltou()), /^Nem tudo voltou 3 eventos voltaram aos calendários\. O resto, não: Casa · 1 evento O calendário não aceitou Pia\./);
+      assert.match(text(p._renderWasMissing()), /^Nem tudo voltou 3 eventos voltaram aos calendários\. O resto, não: Casa · 1 evento O calendário não aceitou Pia\./);
       p._closeSheet();
-      p._faltouAbre();
+      p._missingOpens();
       mock.timers.tick(400);
       assert.equal(p._sheet, null, "uma vez só");
     });
     it("sem outra janela, a lista abre em seguida, sem o aviso", async () => {
       mock.timers.reset();
       mock.timers.enable({ apis: ["setTimeout"] });
-      const p = await noMeio({ events: 0, traz_eventos: false }, null);
+      const p = await inTheMiddle({ events: 0, traz_eventos: false }, null);
       mock.timers.tick(400);
       assert.deepEqual([p._sheet, p._form.titulo, p.toasts], ["faltou", "Backup restaurado", []]);
     });
   });
   describe("1.221.0: o que já está no calendário em outro dia ou horário não volta sozinho", () => {
     const e = (start, extra = {}) => ({ summary: "Vitamina C", start, end: start, ...extra });
-    const parecido = (serie, la, name = "Casa") => ({ entity_id: "calendar.casa", name, serie, la });
-    const dose = parecido(e("2026-12-01T08:00:00", { uid: "a", rrule: "FREQ=DAILY" }), { start: "2026-12-20T09:00:00", end: "2026-12-20T09:15:00", rrule: "FREQ=DAILY" });
-    const restaurado = async (over) => {
+    const similar = (series, la, name = "Casa") => ({ entity_id: "calendar.casa", name, serie: series, la });
+    const dose = similar(e("2026-12-01T08:00:00", { uid: "a", rrule: "FREQ=DAILY" }), { start: "2026-12-20T09:00:00", end: "2026-12-20T09:15:00", rrule: "FREQ=DAILY" });
+    const restored = async (over) => {
       const p = P(over);
       p._confirmRestoreBackup({ name: "b", date: 0 });
       await p._form.run();
       return p;
     };
     it("a janela diz quais, com os dois horários, de onde vieram e o que o Adicionar faz", async () => {
-      const p = await restaurado({ restoreBackup: { events: 2, faltou: [], parecidos: [dose] } });
+      const p = await restored({ restoreBackup: { events: 2, faltou: [], parecidos: [dose] } });
       assert.equal(p._sheet, "faltou");
-      assert.equal(text(p._renderFaltou()), "Backup restaurado 2 eventos voltaram aos calendários. Este não voltou: já está no calendário em outro dia ou horário. Se você adicionar, ficam os dois. Vitamina C · Casa No backup: todo dia às 08:00. No calendário: todo dia às 09:00. Adicionar Entendi");
-      const casos = [
+      assert.equal(text(p._renderWasMissing()), "Backup restaurado 2 eventos voltaram aos calendários. Este não voltou: já está no calendário em outro dia ou horário. Se você adicionar, ficam os dois. Vitamina C · Casa No backup: todo dia às 08:00. No calendário: todo dia às 09:00. Adicionar Entendi");
+      const cases = [
         [e("2026-12-22T19:00:00", { rrule: "RRULE:FREQ=WEEKLY" }), e("2026-12-23T19:00:00", { rrule: "FREQ=WEEKLY;BYDAY=WE,FR" }), "toda semana (ter) às 19:00. No calendário: toda semana (qua, sex) às 19:00."],
         [e("2026-12-01T08:00:00", { rrule: "FREQ=DAILY;UNTIL=20261207T110000Z" }), e("2026-12-20T08:00:00", { rrule: "FREQ=DAILY;COUNT=10" }), "todo dia às 08:00 até 7/12/2026. No calendário: todo dia às 08:00, 10 vezes."],
         [e("2026-12-05", { rrule: "FREQ=MONTHLY" }), e("2026-12-10", { rrule: "FREQ=MONTHLY" }), "todo mês, desde 05/12/2026. No calendário: todo mês, desde 10/12/2026."],
         [e("2026-12-24T15:00:00"), e("2026-12-26"), "24/12/2026 às 15:00. No calendário: 26/12/2026."],
       ];
-      const v = P({ restoreVersion: { events: 0, faltou: [], parecidos: casos.map(([a, b]) => parecido(a, b)) } });
+      const v = P({ restoreVersion: { events: 0, faltou: [], parecidos: cases.map(([a, b]) => similar(a, b)) } });
       v._confirmRestoreVersion({ name: "v", when: 0 });
       await v._form.run();
-      const t = text(v._renderFaltou());
+      const t = text(v._renderWasMissing());
       assert.match(t, /^Versão restaurada Estes não voltaram: já estão nos calendários em outro dia ou horário\. Se você adicionar, ficam os dois\. /);
-      for (const [, , frase] of casos) assert.ok(t.includes(`Na versão: ${frase}`), `${frase}\n${t}`);
+      for (const [, , sentence] of cases) assert.ok(t.includes(`Na versão: ${sentence}`), `${sentence}\n${t}`);
       const i = P({ importData: { events: 0, faltou: [{ nome: "Casa", eventos: 2, motivo: "dia_igual", quais: ["Pia em 01/01/2027", "Pia em 08/01/2027"] }, { nome: "Pets", eventos: 1, motivo: "dia_a_mais", quais: ["Banho em 02/01/2027"] }], parecidos: [dose] } });
       i._onDataImport({ target: { files: [{ name: "x.zip" }] } });
       await i._form.run();
-      assert.match(text(i._renderFaltou()), /^Nem tudo voltou Casa · 2 dias Ficaram como nos outros dias: Pia em 01\/01\/2027 e Pia em 08\/01\/2027\. Mude de novo no Calendário\. Pets · 1 dia Ficou a mais: Banho em 02\/01\/2027\. Apague no Calendário\. Este também não voltou: já está no calendário em outro dia ou horário\..*No arquivo: todo dia às 08:00\./);
+      assert.match(text(i._renderWasMissing()), /^Nem tudo voltou Casa · 2 dias Ficaram como nos outros dias: Pia em 01\/01\/2027 e Pia em 08\/01\/2027\. Mude de novo no Calendário\. Pets · 1 dia Ficou a mais: Banho em 02\/01\/2027\. Apague no Calendário\. Este também não voltou: já está no calendário em outro dia ou horário\..*No arquivo: todo dia às 08:00\./);
     });
     it("Adicionar põe um de cada vez, com os outros esperando; o que não foi diz por quê e pode tentar de novo", async () => {
-      let resposta;
-      const p = await restaurado({ restoreBackup: { events: 0, faltou: [], parecidos: [dose, parecido(e("2026-12-24", { summary: "Pia" }), e("2026-12-25"))] }, bringEvents: () => new Promise((ok, no) => (resposta = { ok, no })) });
-      const botoes = () => controls(p._renderFaltou()).filter((c) => /^Adicion/.test(c.text)).map((c) => `${c.text}${/disabled/.test(c.attrs) ? " -" : ""}`);
-      const tocar = (i) => controls(p._renderFaltou()).filter((c) => /^Adicion/.test(c.text))[i].on.click();
-      let anda = tocar(0);
-      assert.deepEqual(botoes(), ["Adicionando… -", "Adicionar -"]);
-      resposta.ok({ events: 1, haviam: 0, faltou: [] });
-      await anda;
+      let response;
+      const p = await restored({ restoreBackup: { events: 0, faltou: [], parecidos: [dose, similar(e("2026-12-24", { summary: "Pia" }), e("2026-12-25"))] }, bringEvents: () => new Promise((ok, no) => (response = { ok, no })) });
+      const buttons = () => controls(p._renderWasMissing()).filter((c) => /^Adicion/.test(c.text)).map((c) => `${c.text}${/disabled/.test(c.attrs) ? " -" : ""}`);
+      const play = (i) => controls(p._renderWasMissing()).filter((c) => /^Adicion/.test(c.text))[i].on.click();
+      let advances = play(0);
+      assert.deepEqual(buttons(), ["Adicionando… -", "Adicionar -"]);
+      response.ok({ events: 1, haviam: 0, faltou: [] });
+      await advances;
       assert.deepEqual(p.api.calls.at(-1), ["bringEvents", [{ entity_id: "calendar.casa", name: "Casa", events: [dose.serie] }]]);
-      assert.deepEqual([botoes(), p.haptics.at(-1)], [["Adicionado -", "Adicionar"], "success"]);
-      anda = tocar(1);
-      resposta.no(new Error("Sem conexão com o Home Assistant. Tente de novo."));
-      await anda;
-      assert.deepEqual([botoes(), p.haptics.at(-1)], [["Adicionado -", "Adicionar"], "warning"]);
-      assert.match(text(p._renderFaltou()), /Pia · Casa Sem conexão com o Home Assistant\. Tente de novo\. Adicionar/);
-      anda = tocar(1);
-      resposta.ok({ events: 0, haviam: 0, faltou: [{ nome: "Casa", eventos: 1, motivo: "recusou", quais: ["Pia"] }] });
-      await anda;
-      assert.match(text(p._renderFaltou()), /Pia · Casa O calendário não aceitou Pia\. Crie de novo no Adicionar\. Adicionar/);
+      assert.deepEqual([buttons(), p.haptics.at(-1)], [["Adicionado -", "Adicionar"], "success"]);
+      advances = play(1);
+      response.no(new Error("Sem conexão com o Home Assistant. Tente de novo."));
+      await advances;
+      assert.deepEqual([buttons(), p.haptics.at(-1)], [["Adicionado -", "Adicionar"], "warning"]);
+      assert.match(text(p._renderWasMissing()), /Pia · Casa Sem conexão com o Home Assistant\. Tente de novo\. Adicionar/);
+      advances = play(1);
+      response.ok({ events: 0, haviam: 0, faltou: [{ nome: "Casa", eventos: 1, motivo: "recusou", quais: ["Pia"] }] });
+      await advances;
+      assert.match(text(p._renderWasMissing()), /Pia · Casa O calendário não aceitou Pia\. Crie de novo no Adicionar\. Adicionar/);
       assert.deepEqual(p.toasts, [], "tudo na própria linha");
     });
     it("fechada a lista no meio, o aviso diz, e a janela aberta não muda", async () => {
-      for (const [r, aviso] of [[{ events: 1 }, "“Vitamina C” voltou ao calendário"], [{ faltou: [{ motivo: "sem_resposta", eventos: 1, quais: [] }] }, "O calendário não respondeu. Tente de novo daqui a pouco."]]) {
-        let fim;
-        const p = await restaurado({ restoreBackup: { parecidos: [dose] }, bringEvents: () => new Promise((ok) => (fim = () => ok(r))) });
-        const anda = click(p._renderFaltou(), "Adicionar");
+      for (const [r, notice] of [[{ events: 1 }, "“Vitamina C” voltou ao calendário"], [{ faltou: [{ motivo: "sem_resposta", eventos: 1, quais: [] }] }, "O calendário não respondeu. Tente de novo daqui a pouco."]]) {
+        let end;
+        const p = await restored({ restoreBackup: { parecidos: [dose] }, bringEvents: () => new Promise((ok) => (end = () => ok(r))) });
+        const advances = click(p._renderWasMissing(), "Adicionar");
         p._closeSheet();
         p._openSheet("form", { title: "Festa da Lia" });
-        fim();
-        await anda;
-        assert.deepEqual([p._sheet, p._form, p.toasts], ["form", { title: "Festa da Lia" }, [aviso]]);
+        end();
+        await advances;
+        assert.deepEqual([p._sheet, p._form, p.toasts], ["form", { title: "Festa da Lia" }, [notice]]);
       }
     });
   });
   it("1.221.0: what did not come back (or did not go) is listed with the reason and what to do", async () => {
-    const x = (nome, eventos, motivo, quais = []) => ({ nome, eventos, motivo, quais });
+    const x = (name, events, reason, whichOnes = []) => ({ nome: name, eventos: events, motivo: reason, quais: whichOnes });
     const p = P({ restoreBackup: { events: 3, faltou: [x("Sítio", 2, "sem_calendario"), x("Escola", 1, "sem_resposta"), x("Feriados", 1, "so_leitura"), x("Casa", 5, "recusou", ["Lavar a louça", "Regar as plantas", "Pia"]), x("Pets", 1, "outro_motivo")] } });
     p._confirmRestoreBackup({ name: "b", date: 0 });
     await p._form.run();
     assert.deepEqual([p._sheet, p.toasts], ["faltou", []]);
-    const t = text(p._renderFaltou());
+    const t = text(p._renderWasMissing());
     assert.match(t, /^Nem tudo voltou 3 eventos voltaram aos calendários\. O resto, não: Sítio · 2 eventos Este calendário não existe mais\. Crie um com esse nome no Home Assistant e tente de novo\. Escola · 1 evento O calendário não respondeu\. Tente de novo daqui a pouco\./);
     assert.match(t, /Feriados · 1 evento O calendário só deixa ler\. Libere a edição no Home Assistant e tente de novo\./);
     assert.match(t, /Casa · 5 eventos O calendário não aceitou Lavar a louça, Regar as plantas, Pia e outros\. Crie de novo no Adicionar\./);
     assert.match(t, /Pets · 1 evento O calendário não respondeu\./, "um motivo que a tela não conhece");
-    const muitos = P({ restoreBackup: { events: 2000, faltou: [x("Casa", 5, "limite", ["Pia"])] } });
-    muitos._confirmRestoreBackup({ name: "b", date: 0 });
-    await muitos._form.run();
-    assert.match(text(muitos._renderFaltou()), /O resto, não: Casa · 5 eventos O CronologIA traz até 2\.000 de cada vez\. Faça de novo para trazer o resto\./, "1.222.0");
-    click(p._renderFaltou(), "Entendi");
+    const many = P({ restoreBackup: { events: 2000, faltou: [x("Casa", 5, "limite", ["Pia"])] } });
+    many._confirmRestoreBackup({ name: "b", date: 0 });
+    await many._form.run();
+    assert.match(text(many._renderWasMissing()), /O resto, não: Casa · 5 eventos O CronologIA traz até 2\.000 de cada vez\. Faça de novo para trazer o resto\./, "1.222.0");
+    click(p._renderWasMissing(), "Entendi");
     assert.equal(p._sheet, null);
     const z = P({ resetData: { events: 9, ficou: [x("Casa", 1, "ficou", ["Pia"]), x("Escola", 0, "sem_resposta"), x("Remédios", 4, "ficou", ["Vitamina D", "Dipirona"])] } });
     z._confirmReset();
     await z._form.run();
-    assert.match(text(z._renderFaltou()), /^Nem tudo saiu 9 eventos saíram dos calendários\. O resto, não: Casa · 1 evento Continua no calendário: Pia\. Toque em Apagar tudo de novo\. Escola O calendário não respondeu\. .*Remédios · 4 eventos Continuam no calendário: Vitamina D, Dipirona e outros\./);
+    assert.match(text(z._renderWasMissing()), /^Nem tudo saiu 9 eventos saíram dos calendários\. O resto, não: Casa · 1 evento Continua no calendário: Pia\. Toque em Apagar tudo de novo\. Escola O calendário não respondeu\. .*Remédios · 4 eventos Continuam no calendário: Vitamina D, Dipirona e outros\./);
   });
   it("1.221.0: an old backup has no events: the window says so; a version from before too, without the window", async () => {
     const p = P({ restoreBackup: { calendars: 2, traz_eventos: false }, restoreVersion: { calendars: 2, traz_eventos: false } });
     p._confirmRestoreBackup({ name: "b", date: 0 });
     await p._form.run();
-    assert.match(text(p._renderFaltou()), /^Backup restaurado Este backup é antigo e não traz os remédios, rotinas, contas e manutenções\. Os que estão nos calendários continuam lá\. Se faltar algum, crie de novo no Adicionar\. Entendi$/);
+    assert.match(text(p._renderWasMissing()), /^Backup restaurado Este backup é antigo e não traz os remédios, rotinas, contas e manutenções\. Os que estão nos calendários continuam lá\. Se faltar algum, crie de novo no Adicionar\. Entendi$/);
     p._confirmRestoreVersion({ name: "v", when: 0 });
     await p._form.run();
     assert.deepEqual(p.toasts, ["Versão restaurada"], "a versão automática nunca tem os eventos: não é falta");
@@ -712,14 +712,14 @@ describe("about: Mais › Sobre", async () => {
   });
 
   it("1.229.0: Novidades da versão: a de agora à vista, as de antes numa linha que dobra; sem elas, sem o cartão", () => {
-    const com = (novidades) => render(aboutPage({ app: "CronologIA", version: "1.2.0", novidades }));
-    for (const nada of [undefined, null, []]) assert.doesNotMatch(com(nada).html, /about-nov/);
-    const v = (versao, ...itens) => ({ versao, itens });
-    const so = com([v("1.2.0", "**Salvar**: fica à vista.", "Um ** sozinho")]).html;
+    const with_ = (newsItems) => render(aboutPage({ app: "CronologIA", version: "1.2.0", novidades: newsItems }));
+    for (const nothingVal of [undefined, null, []]) assert.doesNotMatch(with_(nothingVal).html, /about-nov/);
+    const v = (version, ...items) => ({ versao: version, itens: items });
+    const so = with_([v("1.2.0", "**Salvar**: fica à vista.", "Um ** sozinho")]).html;
     assert.match(so, /Novidades da versão<\/h2>/);
     assert.match(so.replace(/<!--[^>]*-->/g, ""), /Versão 1\.2\.0<\/h3>[\s\S]*<li><b>Salvar<\/b>: fica à vista\.<\/li>\s*<li>Um \*\* sozinho<\/li>/);
     assert.doesNotMatch(so, /Versões anteriores/, "só uma: nada para dobrar");
-    const r = com([v("1.2.0", "a"), v("1.1.0", "b"), v("1.0.0", "c")]);
+    const r = with_([v("1.2.0", "a"), v("1.1.0", "b"), v("1.0.0", "c")]);
     const t = r.html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
     assert.match(t, /Versão 1\.2\.0 a .*Versões anteriores .*Versão 1\.1\.0 b .*Versão 1\.0\.0 c .*Por que CorrerIA\?/);
     assert.match(r.html, /class="nov-antes fechado"[\s\S]*class="agrupar-l" tabindex="-1" aria-expanded="false"/);

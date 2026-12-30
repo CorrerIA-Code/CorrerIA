@@ -93,7 +93,7 @@ button.side-brand.marca { display: block; width: 100%; }
   /* Início: o placar com os números ao lado e, abaixo, dois grupos lado a lado */
   /* O placar e os destaques; embaixo, os cartões em linhas de dois, os dois de uma linha com a altura do maior (um fechado fica só com o
      título); os Avisos na largura toda, em duas colunas, com a linha fina em pé entre elas. Ao lado do placar, o Procurar e o Resumo
-     embaixo dele (o .ini-lado, como o hero-side do InventarIA); os cartões de baixo na Ordem dos cartões, na .ini-cards: o gradeAgora
+     embaixo dele (o .ini-lado, como o hero-side do InventarIA); os cartões de baixo na Ordem dos cartões, na .ini-cards: o gridNow
      põe a .ini-larga no que fica sozinho numa linha e nos Avisos. As colunas de baixo têm o mesmo vão das de cima. O Procurar numa linha
      inteira, ainda acima do Resumo; embaixo dele, o placar com a altura do Resumo, o número no meio e as plaquinhas maiores; sem o
      Resumo ao lado (só o caixa, ou com algo escrito no Procurar), o placar na largura toda, com os três valores ao lado do número */

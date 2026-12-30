@@ -3,14 +3,14 @@
 // os da RDC 727/2022 da Anvisa (o «Alérgicos: contém» do rótulo), mais o glúten e a lactose. O EconomIA usa a mesma.
 import bundled from "../tables/allergens.json" with { type: "json" };
 
-export let ALERGIAS = [];
+export let ALLERGIES = [];
 /** Os ids, sempre a mesma lista: a ferramenta da IA guarda ela. */
 export const IDS = [];
 
 /** Passa a usar estes alimentos: [{id, nome, icone}]; sem eles, os que vieram com o módulo. */
 export function useAllergens(rows) {
-  ALERGIAS = (rows || bundled.data.alergias).map((x) => [x.id, x.nome, x.icone]);
-  IDS.splice(0, IDS.length, ...ALERGIAS.map(([id]) => id));
+  ALLERGIES = (rows || bundled.data.alergias).map((x) => [x.id, x.nome, x.icone]);
+  IDS.splice(0, IDS.length, ...ALLERGIES.map(([id]) => id));
 }
 useAllergens();
 
@@ -22,29 +22,29 @@ export function checkAllergens(data) {
   if (ids.size !== rows.length || bundled.data.alergias.some((x) => !ids.has(x.id))) throw new Error("alergias: falta um alimento ou há um repetido");
 }
 /** O que a tela precisa. */
-export const allergensForScreen = () => ALERGIAS.map(([id, nome, icone]) => ({ id, nome, icone }));
+export const allergensForScreen = () => ALLERGIES.map(([id, name, iconName]) => ({ id, nome: name, icone: iconName }));
 
-const linha = (v) => String(v == null ? "" : v).replace(/\s+/g, " ").trim();
+const row = (v) => String(v == null ? "" : v).replace(/\s+/g, " ").trim();
 
 /** O que a pessoa escreveu em Outra, um por vírgula: até 5, de 3 a 30 letras. */
-export const outras = (v) => [...new Set(String(v || "").split(/[,;\n]/).map((x) => linha(x).slice(0, 30)).filter((x) => x.length > 2))].slice(0, 5);
+export const otherOnes = (v) => [...new Set(String(v || "").split(/[,;\n]/).map((x) => row(x).slice(0, 30)).filter((x) => x.length > 2))].slice(0, 5);
 
 /** O que fica guardado: {alergias, alergia_outra}, sem o que está vazio. */
-export function limpaAlergias(v) {
+export function cleanAllergies(v) {
   const ids = IDS.filter((id) => Array.isArray(v && v.alergias) && v.alergias.includes(id));
-  const outra = outras(v && v.alergia_outra);
-  return { ...(ids.length ? { alergias: ids } : {}), ...(outra.length ? { alergia_outra: outra.join(", ") } : {}) };
+  const another = otherOnes(v && v.alergia_outra);
+  return { ...(ids.length ? { alergias: ids } : {}), ...(another.length ? { alergia_outra: another.join(", ") } : {}) };
 }
 
 /** «Leite, Glúten, Kiwi». */
-export const nomesDe = (v) => {
-  const l = limpaAlergias(v);
-  return [...(l.alergias || []).map((id) => ALERGIAS.find((a) => a[0] === id)[1]), ...outras(l.alergia_outra)];
+export const listNamesOf = (v) => {
+  const l = cleanAllergies(v);
+  return [...(l.alergias || []).map((id) => ALLERGIES.find((a) => a[0] === id)[1]), ...otherOnes(l.alergia_outra)];
 };
 
 /** Para o integracao.json: só quem tem alguma. */
-export const alergiasDaCasa = (people) =>
+export const homeAllergies = (people) =>
   Object.entries(people || {})
     .filter(([, v]) => v && !v.pet)
-    .map(([nome, v]) => ({ nome, evita: limpaAlergias(v).alergias || [], outras: outras(v.alergia_outra) }))
+    .map(([name, v]) => ({ nome: name, evita: cleanAllergies(v).alergias || [], outras: otherOnes(v.alergia_outra) }))
     .filter((x) => x.evita.length || x.outras.length);

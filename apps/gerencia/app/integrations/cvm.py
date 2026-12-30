@@ -29,7 +29,7 @@ NO_ANSWER = "A CVM não respondeu. O GerencIA tenta de novo mais tarde."
 STRANGE = "O arquivo da CVM veio diferente do esperado."
 
 
-class Erro(Exception):
+class Err(Exception):
     """O que deu errado, numa frase para a tela."""
 
 
@@ -87,11 +87,11 @@ def download(url, since="", timeout=30):
             while chunk := r.read(CHUNK):
                 size += len(chunk)
                 if size > MAX_DOWNLOAD:
-                    raise Erro(STRANGE)
+                    raise Err(STRANGE)
                 out.write(chunk)
             expected = r.headers.get("Content-Length")
             if expected and expected.isdigit() and int(expected) != size:
-                raise Erro(NO_ANSWER)
+                raise Err(NO_ANSWER)
             out.seek(0)
             return out, str(r.headers.get("Last-Modified") or "")[:60]
     except urllib.error.HTTPError as e:
@@ -99,10 +99,10 @@ def download(url, since="", timeout=30):
         out.close()
         if e.code in (304, 404):
             return None, since if e.code == 304 else ""
-        raise Erro(NO_ANSWER) from None
+        raise Err(NO_ANSWER) from None
     except (OSError, ValueError, http.client.HTTPException):
         out.close()
-        raise Erro(NO_ANSWER) from None
+        raise Err(NO_ANSWER) from None
     except BaseException:
         out.close()
         raise
@@ -115,16 +115,16 @@ def rows(file, wanted):
             names = [n for n in z.namelist() if n.lower().endswith(".csv")]
             name = names[0] if len(names) == 1 else next((n for n in names if re.search(wanted, n, re.I)), None)
             if not name:
-                raise Erro(STRANGE)
+                raise Err(STRANGE)
             with z.open(name) as f:
                 read = 0
                 while line := f.readline(MAX_LINE):
                     read += len(line)
                     if read > MAX_READ:
-                        raise Erro(STRANGE)
+                        raise Err(STRANGE)
                     yield line.rstrip(b"\r\n").split(b";")
     except (zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError, RuntimeError):
-        raise Erro(STRANGE) from None
+        raise Err(STRANGE) from None
 
 
 # De cada coluna: os nomes que ela já teve, o de agora primeiro, e o jeito do nome, para o dia em que a CVM mudar de novo
@@ -148,7 +148,7 @@ def _columns(header, *wanted, optional=()):
             alike = [i for i, c in enumerate(plain) if re.fullmatch(pattern, c)]
             position = alike[0] if len(alike) == 1 else None
         if position is None and (names, pattern) not in optional:
-            raise Erro(STRANGE)
+            raise Err(STRANGE)
         out.append(position)
     return out
 
@@ -183,7 +183,7 @@ def read_quotas(file, wanted, today):
             continue
         out[key] = {"preco": quota, "em": day.decode()}
     if mixed:
-        raise Erro(STRANGE)
+        raise Err(STRANGE)
     return out
 
 

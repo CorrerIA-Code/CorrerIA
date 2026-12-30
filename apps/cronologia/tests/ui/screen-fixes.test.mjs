@@ -12,23 +12,23 @@ globalThis.__APP_VERSION__ = "0.0.0";
 const defs = {};
 globalThis.customElements = { define: (n, c) => (defs[n] = c), get: (n) => defs[n] };
 globalThis.location = new URL("http://localhost:8099/");
-const guardado = {};
-globalThis.localStorage = { getItem: (k) => (k in guardado ? guardado[k] : null), setItem: (k, v) => (guardado[k] = String(v)), removeItem: (k) => delete guardado[k] };
+const kept = {};
+globalThis.localStorage = { getItem: (k) => (k in kept ? kept[k] : null), setItem: (k, v) => (kept[k] = String(v)), removeItem: (k) => delete kept[k] };
 const { installDom } = await import("../_dom.mjs");
 installDom();
-for (const [nome, fn] of Object.entries({ pushState: (s) => (history.state = s), replaceState: (s) => (history.state = s), back() {}, forward() {}, go() {} }))
-  if (typeof history[nome] !== "function") history[nome] = fn;
+for (const [name, fn] of Object.entries({ pushState: (s) => (history.state = s), replaceState: (s) => (history.state = s), back() {}, forward() {}, go() {} }))
+  if (typeof history[name] !== "function") history[name] = fn;
 const { render, text } = await import("../_lit.mjs");
 await import("../../frontend/src/core/cronologia-app.js");
 const { PALETTE } = await import("../../frontend/src/helpers/util.js");
-const { achadosEsquerda } = await import("../../frontend/src/screens/now/panel-rules.js");
-const { PainelMixin } = await import("../../frontend/src/screens/now/wall-panel.js");
+const { findsLeft } = await import("../../frontend/src/screens/now/panel-rules.js");
+const { PanelMixin } = await import("../../frontend/src/screens/now/wall-panel.js");
 const { MockApi } = await import("../../frontend/preview/mock-api.js");
 
 const css = (f) => readFileSync(new URL(`../../frontend/src/${f}`, import.meta.url), "utf8").replace(/\s+/g, " ");
 const CAL = css("cal-styles.js");
 const EST = css("styles.js");
-async function novoApp() {
+async function newApp() {
   const app = new defs["cronologia-app"]();
   Object.defineProperty(app, "renderRoot", { value: { querySelector: () => null, querySelectorAll: () => [] }, configurable: true });
   app.api = new MockApi();
@@ -39,7 +39,7 @@ async function novoApp() {
 
 describe("1.221.0: os consertos das telas", () => {
   it("CR-T04: o título e a contagem de um cartão dividem a linha no .sec-tx; sem lugar, a contagem desce", async () => {
-    const app = await novoApp();
+    const app = await newApp();
     const h = render(app._panelHead("star", "accent", "Extrato", "12 marcações", { anel: [2, 5] })).html;
     assert.match(h, /<\/span><span class="sec-tx"><span class="overline">Extrato<\/span><small class=[^>]*>12 marcações<\/small><\/span><span class="head-anel"/);
     assert.match(render(app._panelHead("star", "accent", "Extrato")).html, /<span class="sec-tx"><span class="overline">Extrato<\/span><\/span>/);
@@ -62,7 +62,7 @@ describe("1.221.0: os consertos das telas", () => {
   });
 
   it("CR-T06: os botões dos Voos, do tamanho dos outros cartões e dentro dele", async () => {
-    const app = await novoApp();
+    const app = await newApp();
     app._voos = { tem_chave: true, cota: { usadas: 3, limite: 1000 }, voos: [] };
     const h = render(app._renderAirLabsPanel()).html;
     assert.match(h, /<div class="ai-actions"><button type="button" class="btn primary"[^>]*>.*?Salvar e testar<\/button><\/div>\s*<div class="ai-actions two">\s*<button type="button" class="btn outline"[^>]*>.*?Testar<\/button>\s*<button type="button" class="btn danger"[^>]*>.*?Apagar<\/button>\s*<\/div>/s);
@@ -74,51 +74,51 @@ describe("1.221.0: os consertos das telas", () => {
   });
 
   it("CR-T07: os achados da Tela cheia abrem junto do campo; sem lugar à direita, para a esquerda; nunca fora da tela", () => {
-    const campo = (left, right) => ({ left, right });
-    assert.equal(achadosEsquerda(campo(100, 420), 520, 1920), -1, "junto da borda esquerda (o campo tem 1 px de borda)");
-    assert.equal(achadosEsquerda(campo(808, 1128), 520, 1280), 608 - 808 - 1, "junto da borda direita");
-    assert.equal(achadosEsquerda(campo(200, 380), 520, 540), 16 - 200 - 1, "estreita: a 16 px da borda da tela");
-    assert.equal(achadosEsquerda(campo(744, 1064), 520, 1280), -1, "cabe justo, com a margem");
-    assert.equal(achadosEsquerda(campo(745, 1065), 520, 1280), 545 - 745 - 1, "um pixel a mais");
+    const field = (left, right) => ({ left, right });
+    assert.equal(findsLeft(field(100, 420), 520, 1920), -1, "junto da borda esquerda (o campo tem 1 px de borda)");
+    assert.equal(findsLeft(field(808, 1128), 520, 1280), 608 - 808 - 1, "junto da borda direita");
+    assert.equal(findsLeft(field(200, 380), 520, 540), 16 - 200 - 1, "estreita: a 16 px da borda da tela");
+    assert.equal(findsLeft(field(744, 1064), 520, 1280), -1, "cabe justo, com a margem");
+    assert.equal(findsLeft(field(745, 1065), 520, 1280), 545 - 745 - 1, "um pixel a mais");
     assert.match(css("wall-panel.js"), /\.pn-achados \{ position: absolute; top: calc\(100% \+ 8px\); left: var\(--achados-x, -1px\);/);
-    assert.match(css("cronologia-app.js"), /this\._placarCabe\(\); (\/\/ [^;]*?)?this\._achadosCabem\(\);/, "medido depois de desenhar e na largura nova");
+    assert.match(css("cronologia-app.js"), /this\._scoreboardFits\(\); (\/\/ [^;]*?)?this\._findsFit\(\);/, "medido depois de desenhar e na largura nova");
     // o método: mede o campo e a lista e só escreve quando muda
-    const app = new (PainelMixin(class {}))();
-    app._achadosCabem(); // sem a tela
+    const app = new (PanelMixin(class {}))();
+    app._findsFit(); // sem a tela
     app.renderRoot = { querySelector: () => null };
-    app._achadosCabem(); // sem a lista
-    const escritos = [];
+    app._findsFit(); // sem a lista
+    const writtenTexts = [];
     const v = {};
-    const lista = { offsetWidth: 520, parentElement: { getBoundingClientRect: () => ({ left: 808, right: 1128 }) }, style: { getPropertyValue: (k) => v[k] || "", setProperty: (k, x) => (escritos.push(x), (v[k] = x)) } };
-    app.renderRoot = { querySelector: (s) => (s === "#pn-achados" ? lista : null) };
-    const antes = document.documentElement.clientWidth;
+    const itemList = { offsetWidth: 520, parentElement: { getBoundingClientRect: () => ({ left: 808, right: 1128 }) }, style: { getPropertyValue: (k) => v[k] || "", setProperty: (k, x) => (writtenTexts.push(x), (v[k] = x)) } };
+    app.renderRoot = { querySelector: (s) => (s === "#pn-achados" ? itemList : null) };
+    const before = document.documentElement.clientWidth;
     document.documentElement.clientWidth = 1280;
     try {
-      app._achadosCabem();
-      app._achadosCabem();
-      assert.deepEqual(escritos, ["-201px"]);
+      app._findsFit();
+      app._findsFit();
+      assert.deepEqual(writtenTexts, ["-201px"]);
     } finally {
-      document.documentElement.clientWidth = antes;
+      document.documentElement.clientWidth = before;
     }
   });
 
   it("CR-T09: o voo numa linha curta: o código e a rota em cima; a observação, o dia e a situação embaixo", async () => {
-    const app = await novoApp();
-    const voo = (v) => {
+    const app = await newApp();
+    const flight = (v) => {
       app._voos = { tem_chave: true, cota: null, voos: [{ id: "v1", codigo: "LA3021", data: "2027-03-05", nota: "Ida", status: null, ...v }] };
-      return render(app._renderVoosBox()).html;
+      return render(app._renderFlightsBox()).html;
     };
     const s = { situacao: "scheduled", situacao_txt: "Programado", origem: "TST", destino: "EXM", partida_prev: "2027-03-05 14:30", partida_est: "2027-03-05 14:55", terminal_partida: "2", portao_partida: "14", atraso_min: 25 };
-    const cheio = voo({ status: s });
-    assert.match(cheio, /<div class="voo-title"><b>LA3021<\/b><span>TST → EXM<\/span><\/div>/);
+    const full = flight({ status: s });
+    assert.match(full, /<div class="voo-title"><b>LA3021<\/b><span>TST → EXM<\/span><\/div>/);
     const meta = (h) => text(h.match(/<div class="voo-meta">([\s\S]*?)<\/div>/)[1]);
-    const puro = (h) => h.match(/<div class="voo-meta">([\s\S]*?)<\/div>/)[1].split(/<[^>]*>/).join("").replace(/\s+/g, " ").trim();
+    const pure = (h) => h.match(/<div class="voo-meta">([\s\S]*?)<\/div>/)[1].split(/<[^>]*>/).join("").replace(/\s+/g, " ").trim();
     void meta;
-    assert.match(puro(cheio), /^Ida · .*5.* · Programado · 14:55 · Terminal 2 · Portão 14 Atrasado 25 min$/);
-    assert.match(puro(voo({ nota: "", status: { ...s, atraso_min: 5, terminal_partida: "", portao_partida: "", partida_est: "", partida_prev: "" } })), /^[^·]*5[^·]* · Programado$/, "sem observação, começa pelo dia");
-    const espera = voo({});
-    assert.match(espera, /<div class="voo-title"><b>LA3021<\/b><\/div>/);
-    assert.match(puro(espera), /^Ida · .* · Aguardando dados do voo$/);
+    assert.match(pure(full), /^Ida · .*5.* · Programado · 14:55 · Terminal 2 · Portão 14 Atrasado 25 min$/);
+    assert.match(pure(flight({ nota: "", status: { ...s, atraso_min: 5, terminal_partida: "", portao_partida: "", partida_est: "", partida_prev: "" } })), /^[^·]*5[^·]* · Programado$/, "sem observação, começa pelo dia");
+    const waits = flight({});
+    assert.match(waits, /<div class="voo-title"><b>LA3021<\/b><\/div>/);
+    assert.match(pure(waits), /^Ida · .* · Aguardando dados do voo$/);
     // no celular, os botões na linha do código, o texto na largura toda; o atraso não quebra
     assert.match(CAL, /@media \(max-width: 699px\) \{ \.voo-row \{ display: grid; grid-template-columns: minmax\(0, 1fr\) auto; gap: 4px 10px; \} \.voo-ic \{ display: none; \} \.voo-info \{ display: contents; \} \.voo-acts \{ grid-area: 1 \/ 2;/);
     assert.match(CAL, /\.aw-voo-atraso \{[^}]*white-space: nowrap;/);
@@ -126,17 +126,17 @@ describe("1.221.0: os consertos das telas", () => {
   });
 
   it("CR-T18: na grade de horas, o nome em linhas inteiras e a hora embaixo; num bloco estreito, só o nome", async () => {
-    const app = await novoApp();
+    const app = await newApp();
     app._go("/calendario");
     app._setMode("dia");
-    const dia = new Date(app._cursor);
+    const day = new Date(app._cursor);
     const ev = (summary, h, min) => {
-      const start = new Date(dia.getFullYear(), dia.getMonth(), dia.getDate(), h);
+      const start = new Date(day.getFullYear(), day.getMonth(), day.getDate(), h);
       return { cal: "calendar.casa", uid: summary, key: summary, summary, start, end: new Date(start.getTime() + min * 60000), allDay: false, description: "", location: "" };
     };
     app._events = () => [ev("Buscar o Davi", 8, 30), ev("Ligar para o banco", 9, 45), ev("Reunião do condomínio", 10, 60), ev("Almoço com a equipe do projeto", 12, 90)];
-    const blocos = [...render(app.render()).html.matchAll(/<button class="tg-ev ([^"]*)"[^>]*title="([^"]*)"[^>]*style="[^"]*--ln:(\d);--ls:(\d);[^>]*>([\s\S]*?)<\/button>/g)].map(([, classe, nome, ln, ls, dentro]) => [nome, /\buma\b/.test(classe), ln, ls, /<small>\d\d:\d\d<\/small>/.test(dentro)]);
-    assert.deepEqual(blocos, [
+    const blocks = [...render(app.render()).html.matchAll(/<button class="tg-ev ([^"]*)"[^>]*title="([^"]*)"[^>]*style="[^"]*--ln:(\d);--ls:(\d);[^>]*>([\s\S]*?)<\/button>/g)].map(([, className, name, ln, ls, inside]) => [name, /\buma\b/.test(className), ln, ls, /<small>\d\d:\d\d<\/small>/.test(inside)]);
+    assert.deepEqual(blocks, [
       ["Buscar o Davi", true, "1", "1", false],
       ["Ligar para o banco", true, "1", "1", true],
       ["Reunião do condomínio", true, "1", "2", true],
@@ -148,7 +148,7 @@ describe("1.221.0: os consertos das telas", () => {
   });
 
   it("CR-T22: as letras com 4,5 de contraste, no claro e no escuro; o cinza mais claro, só em ícones e riscos", () => {
-    const semCodigo = (s) => s.replace(/\$\{[^}]*\}/g, "");
+    const noCode = (s) => s.replace(/\$\{[^}]*\}/g, "");
     for (const dark of [false, true]) {
       const { color, over } = themeColors([EST, CAL].join("\n"), dark);
       for (const behind of ["--rv-bg", "--rv-surface"])
@@ -170,16 +170,16 @@ describe("1.221.0: os consertos das telas", () => {
       }
     }
     // nenhuma letra no cinza mais claro (2,3), e o verde das letras é o --rv-ok-ink
-    const tudo = ["styles.js", "cal-styles.js", "wall-panel.js", "memoria-card.js", "about.js", "now-summary.js", "charts-report.js"].map((f) => semCodigo(css(f))).join(" ");
-    let claros = 0;
-    for (const [, sel, corpo] of tudo.matchAll(/([^{};]+) \{([^{}]*)\}/g)) {
-      if (/(^|[; ])color: var\(--rv-faint\)/.test(corpo)) {
-        claros++;
+    const everything = ["styles.js", "cal-styles.js", "wall-panel.js", "memoria-card.js", "about.js", "now-summary.js", "charts-report.js"].map((f) => noCode(css(f))).join(" ");
+    let lightColors = 0;
+    for (const [, sel, body] of everything.matchAll(/([^{};]+) \{([^{}]*)\}/g)) {
+      if (/(^|[; ])color: var\(--rv-faint\)/.test(body)) {
+        lightColors++;
         assert.match(sel.replace(/\/\*.*?\*\//g, "").trim(), /(\.i|\.grip|\.ev-rep|\.gav-chev|\.icon-btn\.mini)$/, `${sel}: só ícones`);
       }
-      if (/(^|[; ])color: var\(--(ci, var\(--)?rv-ok[,)]/.test(corpo)) assert.match(sel.trim(), /(\.i|-ic|\.sec-ic\.ok)$/, `${sel}: o verde das letras é o --rv-ok-ink`);
+      if (/(^|[; ])color: var\(--(ci, var\(--)?rv-ok[,)]/.test(body)) assert.match(sel.trim(), /(\.i|-ic|\.sec-ic\.ok)$/, `${sel}: o verde das letras é o --rv-ok-ink`);
     }
-    assert.ok(claros >= 6);
+    assert.ok(lightColors >= 6);
     // a linha feita: as letras no cinza médio, inteiras; só a barra e os ícones ficam mais fracos
     assert.match(CAL, /\.ev-row\.done > \.ev-time > b \{ color: var\(--rv-muted\); \} \.ev-row\.done > \.ev-bar, \.ev-row\.done > \.ev-rep, \.ev-row\.done \.kind-ic \{ opacity: 0\.6; \}/);
     assert.match(css("wall-panel.js"), /\.pn-line\.soon \.pn-t, \.pn-line\.soon \.pn-tx b \{ color: var\(--rv-muted\); \} \.pn-line\.soon \.pn-dot, \.pn-line\.soon \.pn-ic \{ opacity: 0\.6; \}/);
@@ -200,24 +200,24 @@ describe("1.221.0: os consertos das telas", () => {
   });
 
   it("CR-T24: um nome para cada coisa, em toda janela: Rotina, Começa, Repete (Todo dia, Toda semana…) e Observações", async () => {
-    const app = await novoApp();
+    const app = await newApp();
     for (let i = 0; i < 200 && !(app._home && app._todoLists().length); i++) await new Promise((r) => setTimeout(r, 10)); // o índice e as listas do ResolvIA
-    app._app = ((antes) => (k, d) => (k === "event_details" ? true : antes.call(app, k, d)))(app._app); // Local e observações ligado
-    const texto = (v) => render(v).html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-    const campos = (v) => [...render(v).html.split(/\s*<svg[^]*?<\/svg>\s*/).join("").matchAll(/class="flabel"[^>]*>([^<]+)/g)].map((m) => m[1].replace(/\s*·.*$/, "").trim());
-    const abre = async (kind) => { kind === "tarefa" ? (app._openTodoForm({}), app._setForm({ list: app._todoLists().find((l) => l.features & 64).id })) : kind ? app._openKindForm({ kind }) : app._openForm({}); await new Promise((r) => setTimeout(r, 0)); return app._renderFormSheet(); };
-    const janelas = {};
-    for (const kind of ["", "tarefa", "remedio", "conta", "rotina", "manutencao"]) janelas[kind || "evento"] = await abre(kind);
-    const nomes = Object.fromEntries(Object.entries(janelas).map(([k, v]) => [k, campos(v)]));
-    for (const [k, c] of Object.entries(nomes)) {
-      assert.doesNotMatch(texto(janelas[k]), /Repetir|Frequência|Diário|Semanal|Mensal|Anual|Notas|Quando/, k);
+    app._app = ((before) => (k, d) => (k === "event_details" ? true : before.call(app, k, d)))(app._app); // Local e observações ligado
+    const text = (v) => render(v).html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    const fields = (v) => [...render(v).html.split(/\s*<svg[^]*?<\/svg>\s*/).join("").matchAll(/class="flabel"[^>]*>([^<]+)/g)].map((m) => m[1].replace(/\s*·.*$/, "").trim());
+    const opens = async (kind) => { kind === "tarefa" ? (app._openTodoForm({}), app._setForm({ list: app._todoLists().find((l) => l.features & 64).id })) : kind ? app._openKindForm({ kind }) : app._openForm({}); await new Promise((r) => setTimeout(r, 0)); return app._renderFormSheet(); };
+    const dialogs = {};
+    for (const kind of ["", "tarefa", "remedio", "conta", "rotina", "manutencao"]) dialogs[kind || "evento"] = await opens(kind);
+    const names = Object.fromEntries(Object.entries(dialogs).map(([k, v]) => [k, fields(v)]));
+    for (const [k, c] of Object.entries(names)) {
+      assert.doesNotMatch(text(dialogs[k]), /Repetir|Frequência|Diário|Semanal|Mensal|Anual|Notas|Quando/, k);
       if (k !== "conta") assert.ok(c.includes("Observações"), `${k}: Observações (${c})`);
     }
-    for (const k of ["evento", "remedio", "rotina"]) assert.ok(c2(nomes[k]), `${k}: Começa e Repete (${nomes[k]})`);
+    for (const k of ["evento", "remedio", "rotina"]) assert.ok(c2(names[k]), `${k}: Começa e Repete (${names[k]})`);
     function c2(c) { return c.includes("Começa") && c.includes("Repete"); }
-    assert.ok(nomes.conta.includes("Repete"));
-    assert.deepEqual([nomes.rotina[1], nomes.tarefa[1], nomes.remedio[1], nomes.conta[1]], ["Rotina", "Tarefa", "Remédio", "Conta"], "o nome do que se cria é o do tipo");
-    for (const p of ["Todo dia", "Todo mês"]) assert.ok(texto(janelas.evento).includes(p) && texto(janelas.rotina).includes(p), p);
+    assert.ok(names.conta.includes("Repete"));
+    assert.deepEqual([names.rotina[1], names.tarefa[1], names.remedio[1], names.conta[1]], ["Rotina", "Tarefa", "Remédio", "Conta"], "o nome do que se cria é o do tipo");
+    for (const p of ["Todo dia", "Todo mês"]) assert.ok(text(dialogs.evento).includes(p) && text(dialogs.rotina).includes(p), p);
     // o mesmo nos arquivos: nenhum outro nome volta por outra tela, nem no que a IA lê
     for (const f of ["cronologia-app.js", "models.js", "tasks.js", "attachments-ui.js"])
       assert.doesNotMatch(css(f).replace(/\/\*.*?\*\//g, ""), /flabel">(Repetir|Frequência|Notas|Quando|Data)\b|aria-label="(Repetir|Frequência|Notas)"|>Local e notas</, f);
@@ -228,17 +228,17 @@ describe("1.221.0: os consertos das telas", () => {
   it("o X de toda busca diz «Limpar a busca», e o título que abre uma lista (Tomados, Pausadas, Ver mais) fica fora do Tab", () => {
     const src = (f) => readFileSync(new URL(`../../frontend/src/${f}`, import.meta.url), "utf8");
     let xis = 0;
-    let dobras = 0;
+    let folds = 0;
     for (const f of ["cronologia-app.js", "models.js", "wall-panel.js", "search.js", "select-sheet.js", "rewards.js", "memoria-card.js", "off-fold.js", "tasks.js"]) {
       const s = src(f);
       assert.doesNotMatch(s, /aria-label="Limpar"/, f);
       xis += (s.match(/aria-label="Limpar a busca"/g) || []).length;
       for (const m of s.matchAll(/class="add-line done-fold[^"]*"([^>]{0,20})/g)) {
-        dobras++;
+        folds++;
         assert.match(m[1], /^ tabindex="-1"/, `${f}: ${m[0]}`);
       }
     }
-    assert.ok(xis >= 5 && dobras >= 5, `${xis} e ${dobras}`);
+    assert.ok(xis >= 5 && folds >= 5, `${xis} e ${folds}`);
   });
 
   it("em 320 px, o «2 de 5 tomados» do cartão dos remédios com a letra da contagem, e não a do título", () => {
@@ -252,89 +252,89 @@ describe("1.221.0: os consertos das telas", () => {
   });
 
   it("não gravou: o aviso, a janela com o que foi escrito, e ninguém diz que salvou", async () => {
-    const app = await novoApp();
-    const avisos = [];
-    app._showToast = (t) => avisos.push(t);
-    const falha = () => Promise.reject(new Error("O CronologIA não respondeu."));
-    app.api.setAppPrefs = falha;
-    app.api.setCalendarPrefs = falha;
-    const nao = async (nome, abre, salva, janela) => {
-      avisos.length = 0;
-      await abre();
-      await salva();
-      assert.deepEqual(avisos, ["Não consegui salvar: O CronologIA não respondeu."], nome);
-      if (janela) assert.equal(app._sheet, janela, nome);
-      assert.ok(!app._form || !app._form.busy, `${nome}: dá para tentar de novo`);
+    const app = await newApp();
+    const notices = [];
+    app._showToast = (t) => notices.push(t);
+    const failure = () => Promise.reject(new Error("O CronologIA não respondeu."));
+    app.api.setAppPrefs = failure;
+    app.api.setCalendarPrefs = failure;
+    const no = async (name, opens, saves, dialog) => {
+      notices.length = 0;
+      await opens();
+      await saves();
+      assert.deepEqual(notices, ["Não consegui salvar: O CronologIA não respondeu."], name);
+      if (dialog) assert.equal(app._sheet, dialog, name);
+      assert.ok(!app._form || !app._form.busy, `${name}: dá para tentar de novo`);
       if (app._sheet) await app._closeSheet();
     };
-    const nada = () => {};
-    await nao("Novo demérito", () => app._openDemeritForm(), () => (app._setForm({ title: "Toalha molhada na cama" }), app._saveDemeritForm()), "demerit");
-    await nao("Novo demérito, abrir outro", () => app._openDemeritForm(), () => (app._setForm({ title: "Louça suja na pia" }), app._saveDemeritForm(true)), "demerit");
-    await nao("a sugestão de demérito", nada, () => app._addDemerit("Luz acesa sem ninguém", 2));
-    await nao("Apagar o demérito", () => (app._openDemeritForm({ id: "d1", title: "Toalha", points: 5 }), app._deleteDemerit()), () => app._form.run(), "confirm");
-    await nao("Nova pessoa", () => app._openSheet("pessoa", { name: "Beto", mode: "add" }), () => app._savePessoa(), "pessoa");
-    await nao("Nova pessoa, abrir outra", () => app._openSheet("pessoa", { name: "Beto", mode: "add" }), () => app._savePessoa(true), "pessoa");
-    await nao("Dias fora", () => app._openSheet("fora", { from: "2026-12-26", to: "2026-12-30" }), () => app._saveFora({ from: "2026-12-26", to: "2026-12-30" }), "fora");
-    await nao("Calendário", () => app._openCalSheet(app._cals()[0]), () => app._saveCalSheet(), "calendar");
-    await nao("Fala para texto", nada, () => app._chooseVoice("stt.outra"));
-    await nao("IA do app", nada, () => app._chooseAi("ai_task.outra"));
-    await nao("Pagar hoje", nada, () => app._pagarQuando({ id: "b1", title: "Internet" }, "2026-12-08"));
-    await nao("Trechos do MemorIA", nada, () => app._saveMemoria(true));
+    const nothingVal = () => {};
+    await no("Novo demérito", () => app._openDemeritForm(), () => (app._setForm({ title: "Toalha molhada na cama" }), app._saveDemeritForm()), "demerit");
+    await no("Novo demérito, abrir outro", () => app._openDemeritForm(), () => (app._setForm({ title: "Louça suja na pia" }), app._saveDemeritForm(true)), "demerit");
+    await no("a sugestão de demérito", nothingVal, () => app._addDemerit("Luz acesa sem ninguém", 2));
+    await no("Apagar o demérito", () => (app._openDemeritForm({ id: "d1", title: "Toalha", points: 5 }), app._deleteDemerit()), () => app._form.run(), "confirm");
+    await no("Nova pessoa", () => app._openSheet("pessoa", { name: "Beto", mode: "add" }), () => app._savePerson(), "pessoa");
+    await no("Nova pessoa, abrir outra", () => app._openSheet("pessoa", { name: "Beto", mode: "add" }), () => app._savePerson(true), "pessoa");
+    await no("Dias fora", () => app._openSheet("fora", { from: "2026-12-26", to: "2026-12-30" }), () => app._saveOutside({ from: "2026-12-26", to: "2026-12-30" }), "fora");
+    await no("Calendário", () => app._openCalSheet(app._cals()[0]), () => app._saveCalSheet(), "calendar");
+    await no("Fala para texto", nothingVal, () => app._chooseVoice("stt.outra"));
+    await no("IA do app", nothingVal, () => app._chooseAi("ai_task.outra"));
+    await no("Pagar hoje", nothingVal, () => app._payWhen({ id: "b1", title: "Internet" }, "2026-12-08"));
+    await no("Trechos do MemorIA", nothingVal, () => app._saveMemoryEntry(true));
   });
 
   it("dois toques no Adicionar: um demérito só", async () => {
-    const app = await novoApp();
-    const pedidos = [];
-    const vai = app.api.setAppPrefs.bind(app.api);
-    app.api.setAppPrefs = (ch) => (pedidos.push(ch), vai(ch));
+    const app = await newApp();
+    const requests = [];
+    const goes = app.api.setAppPrefs.bind(app.api);
+    app.api.setAppPrefs = (ch) => (requests.push(ch), goes(ch));
     app._openDemeritForm();
     app._setForm({ title: "Toalha molhada na cama" });
     await Promise.all([app._saveDemeritForm(), app._saveDemeritForm()]);
-    assert.equal(pedidos.length, 1);
+    assert.equal(requests.length, 1);
     app._openSheet("pessoa", { name: "Beto", mode: "add" });
-    await Promise.all([app._savePessoa(), app._savePessoa()]);
-    assert.equal(pedidos.length, 2);
+    await Promise.all([app._savePerson(), app._savePerson()]);
+    assert.equal(requests.length, 2);
   });
 
   it("o Restaurar que termina com outra janela aberta não mexe nela: o que a pessoa escreveu fica, e o que faltou abre quando ela fechar", async () => {
-    const app = await novoApp();
+    const app = await newApp();
     app.toggleAttribute = app.setAttribute = app.removeAttribute = () => {};
-    const avisos = [];
-    app._showToast = (t) => avisos.push(t);
-    const espera = async (pronto) => {
-      for (let i = 0; i < 100 && !pronto(); i++) await new Promise((r) => setTimeout(r, 10));
-      assert.ok(pronto());
+    const notices = [];
+    app._showToast = (t) => notices.push(t);
+    const waits = async (isReady) => {
+      for (let i = 0; i < 100 && !isReady(); i++) await new Promise((r) => setTimeout(r, 10));
+      assert.ok(isReady());
     };
     /** Restaura, fecha a pergunta no meio, abre o Adicionar e escreve; só então o servidor responde. */
-    const noMeio = async (resposta) => {
-      let responde;
-      app.api.restoreBackup = () => new Promise((ok) => (responde = () => ok(resposta)));
+    const inTheMiddle = async (response) => {
+      let answers;
+      app.api.restoreBackup = () => new Promise((ok) => (answers = () => ok(response)));
       app._confirmRestoreBackup({ name: "cronologia.json", date: Date.now() });
-      const fim = app._form.run();
+      const end = app._form.run();
       assert.equal(app._form.andando, "Restaurando…");
       app._closeSheet();
-      await espera(() => !app._sheet);
+      await waits(() => !app._sheet);
       app._openForm();
-      await espera(() => app._sheet === "form");
+      await waits(() => app._sheet === "form");
       app._setForm({ title: "Aniversário do Beto", notes: "levar o bolo" });
-      responde();
-      await fim;
+      answers();
+      await end;
       assert.deepEqual([app._sheet, app._form.title, app._form.notes], ["form", "Aniversário do Beto", "levar o bolo"]);
     };
-    await noMeio({ events: 3, faltou: [] });
-    assert.deepEqual(avisos, ["Backup restaurado. 3 eventos voltaram aos calendários"]);
-    app._sairDescartar();
-    await espera(() => !app._sheet);
-    await noMeio({ events: 3, faltou: [{ nome: "Casa", eventos: 1, motivo: "recusou", quais: ["Pia"] }] });
-    assert.equal(avisos.at(-1), "Backup restaurado. Nem tudo voltou: feche esta janela para ver.");
+    await inTheMiddle({ events: 3, faltou: [] });
+    assert.deepEqual(notices, ["Backup restaurado. 3 eventos voltaram aos calendários"]);
+    app._leaveDiscard();
+    await waits(() => !app._sheet);
+    await inTheMiddle({ events: 3, faltou: [{ nome: "Casa", eventos: 1, motivo: "recusou", quais: ["Pia"] }] });
+    assert.equal(notices.at(-1), "Backup restaurado. Nem tudo voltou: feche esta janela para ver.");
     app.updated(new Map());
     await new Promise((r) => setTimeout(r, 500));
     assert.equal(app._sheet, "form");
-    app._sairDescartar();
-    await espera(() => !app._sheet);
+    app._leaveDiscard();
+    await waits(() => !app._sheet);
     app.updated(new Map()); // a tela sem a janela
-    await espera(() => app._sheet === "faltou");
-    assert.match(render(app._renderFaltou()).html, /Casa · 1 evento/);
+    await waits(() => app._sheet === "faltou");
+    assert.match(render(app._renderWasMissing()).html, /Casa · 1 evento/);
   });
 
   it("o Placar compacto dos blocos do CorrerIA com o respiro de baixo igual ao de cima", () => {

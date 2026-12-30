@@ -19,14 +19,20 @@ Em **Mais › Quadros**, com **Usar os Quadros** ligado em **Configurações ›
 O **Novo quadro** começa pelo **O que mostrar**: **Meus sensores** (até 8 sensores do Home Assistant) ou um quadro pronto. O olho mostra a **Prévia**. Os prontos ficam em grupos:
 
 - **Da casa**, pelo Home Assistant: Clima da casa, Luzes acesas, Portas e janelas, Baterias fracas (20% ou menos), Tocando agora, Ar-condicionado, Fechaduras e alarme, Sem resposta, Casa em dia, Quem está em casa, Movimento agora, Ligados agora, Energia agora, Energia por cômodo, Energia de hoje, Energia do mês, Energia solar, Água de hoje, Gás de hoje, Aspirador, Despertadores, Alertas da casa, Ar da casa, Internet, Celulares da casa, Plantas, Campainha, Sol de hoje e o Tempo.
-- **Dos módulos**, com cada um ligado: Tarefas, Tarefas atrasadas, Pendências atrasadas, Por onde começar e Quem faz o quê (ResolvIA); Agenda de hoje, Compromissos de amanhã, Próximos 7 dias, Remédios de hoje, Manutenções, Aniversários, Feriados e pontes, Mais puladas e esquecidas e o Placar (CronologIA); Anotações, Lembretes de hoje e Diário e blocos parados (MemorIA); Contas, Saldo e mês, Gastos do mês, Gastos que subiram, Gastos fora do padrão, Orçamento × realizado, Faturas do cartão, Investimentos, Assinaturas, Câmbio, Milhas, Metas e Benefícios (GerencIA); Consumíveis e garantias, Garantias, À venda e InventarIA: por fazer (InventarIA); Compras, Compras da semana, Lista de compras, Promoções, Preço subiu ou caiu, Cupons e Combustível (EconomIA); Filmes, séries e jogos, Continuar assistindo, Episódios, Quero ver, Quero jogar, Quero ler e Novidades dos jogos (OdisseIA).
-- **Do CorrerIA**: Saúde da casa, O que piorou no mês, O que acaba em 14 dias, Rondas para fazer, Encomendas, Fotos e Foto da NASA do dia.
+- **Dos módulos**, com cada um ligado: Tarefas, Tarefas atrasadas, Pendências atrasadas, Por onde começar e Quem faz o quê (ResolvIA); Agenda de hoje, Compromissos de amanhã, Próximos 7 dias, Remédios de hoje, Manutenções, Aniversários, Feriados e pontes, Mais puladas e esquecidas, Próximo voo e o Placar (CronologIA); Anotações, Lembretes de hoje, Cardápio da semana e Diário e blocos parados (MemorIA); Contas, Contas de hoje e amanhã, Saldo e mês, Horas do mês, Gastos do mês, Gastos que subiram, Gastos fora do padrão, Orçamento × realizado, Faturas do cartão, Investimentos, Assinaturas, Câmbio, Milhas, Metas e Benefícios (GerencIA); Consumíveis e garantias, Garantias, Amados e odiados, À venda e InventarIA: por fazer (InventarIA); Compras, Compras da semana, Lista de compras, Promoções, Preço subiu ou caiu, Cupons e Combustível (EconomIA); Filmes, séries e jogos, Continuar assistindo, Episódios, Quero ver, Quero jogar, Quero ler e Novidades dos jogos (OdisseIA).
+- **Do CorrerIA**: Atenção agora (só o que está atrasado, de todos os módulos), Saúde da casa, O que piorou no mês, O que acaba em 14 dias, Cotas das integrações, Rondas para fazer, Encomendas, Fotos e Foto da NASA do dia.
 
-**Como mostrar**: **Próprio** (o desenho feito para ele), **Linhas** (em 1, 2 ou 3 colunas) ou **Cartões**. O Placar é **Confortável** ou **Compacto**. Um quadro sem nada para mostrar não aparece.
+**Como mostrar**: **Próprio** (o desenho feito para ele), **Linhas** (em 1, 2 ou 3 colunas) ou **Cartões**. O Placar é **Confortável** ou **Compacto**. Um quadro sem nada para mostrar não aparece, nem o de uma função desligada no módulo.
 
 **Na Tela cheia**, o painel tem nove blocos, três em cada coluna. Um toque no quadro escolhe o **Bloco**; o **Mapa da Tela cheia**, no alto, mostra o que está em cada um. Com mais de uma lista no bloco, ele troca de 5 segundos a 60 minutos. O **A seguir**, o **Depois**, as **Tarefas do dia**, o **Acontecendo agora** e a **Folha do MemorIA** também são listas. Pela Conversa: «põe a energia agora no bloco do meio».
 
 **Energia**: o **Automático** usa os aparelhos da Energia do Home Assistant, sem somar o medidor da casa. Em **Escolher**, até 40 sensores de potência.
+
+**Cardápio da semana**: a comida de cada um dos próximos 7 dias, com o cardápio ligado num bloco do MemorIA.
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/quadro-cardapio.webp" width="260" alt="O quadro Cardápio da semana"></p>
+
+**Gastos do mês**: a categoria com **Limite por mês** no GerencIA mostra quanto dele já foi, como «R$ 900 de R$ 800». Ao passar, fica em vermelho.
 
 **Ar da casa** e **Plantas**: toque no quadro para mudar a partir de quanto ele avisa: o CO₂, a poeira fina e a umidade da terra. Em branco, vale o número da tabela, que está em **Mais › Configurações › Dados › Tabelas**.
 

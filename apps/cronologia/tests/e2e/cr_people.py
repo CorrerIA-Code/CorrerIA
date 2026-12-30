@@ -1,7 +1,7 @@
 # CronologIA 1.29.0/1.32.0: people and pets are added only in Mais › Avisos; a pet gets the phone of whoever takes care of it, and stays out of
 # chores and the placar. No device to pick, only people: one without a phone gets theirs on the phone of a person (or Quem cuida).
 import os as _os
-from database_lib import guardado
+from database_lib import kept
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -21,9 +21,9 @@ data = f"{SP}/crp-data"; shutil.rmtree(data, ignore_errors=True); os.makedirs(f"
 procs = [subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)]
 time.sleep(0.6)
 env = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-with open(f"{data}/app.log", "w") as saida:
-    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=saida, stderr=subprocess.STDOUT)); time.sleep(1.3)
-def prefs(): return guardado(data)["app"]
+with open(f"{data}/app.log", "w") as exit_:
+    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=exit_, stderr=subprocess.STDOUT)); time.sleep(1.3)
+def prefs(): return kept(data)["app"]
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
@@ -62,32 +62,32 @@ async def main():
         await box.locator(".btn.primary", has_text="Adicionar").click(); await pg.wait_for_timeout(700)
         check(await a.locator(".sheet").count() == 0, "Adicionar closes the window")
         pp = prefs().get("people") or {}
-        cor = (pp.get("Thor") or {}).get("cor")  # A nova vem com a cor menos usada (o campo Cor da janela)
-        check(set(pp.get("Thor") or {"x": 1}) == {"cor"} and cor, f"saved ({pp})")
+        color = (pp.get("Thor") or {}).get("cor")  # A nova vem com a cor menos usada (o campo Cor da janela)
+        check(set(pp.get("Thor") or {"x": 1}) == {"cor"} and color, f"saved ({pp})")
         row = av.locator(".person-row", has_text="Thor")
         # A linha é o nome, o resumo e o lápis, e abre a janela da pessoa (os campos com título, em botões)
         check(await row.count() == 1 and "Sem celular para avisar" in await row.inner_text(), f"Thor in the list ({await row.inner_text()!r})")
-        async def abre(nome):
-            await av.locator(".person-row").filter(has=pg.locator(f".label:text-is('{nome}')")).click(); await pg.wait_for_timeout(400)
-        async def salva():
+        async def opens(name):
+            await av.locator(".person-row").filter(has=pg.locator(f".label:text-is('{name}')")).click(); await pg.wait_for_timeout(400)
+        async def saves():
             await sheet.locator(".btn.primary", has_text="Salvar").click(); await pg.wait_for_timeout(700)
-        avisos_f = sheet.locator(".field:has(> .flabel:text-is('Avisos no celular'))")
-        await abre("Thor")
-        opts = [o.strip() for o in await avisos_f.locator(".pick > span:last-child").all_inner_texts()]
+        notices_f = sheet.locator(".field:has(> .flabel:text-is('Avisos no celular'))")
+        await opens("Thor")
+        opts = [o.strip() for o in await notices_f.locator(".pick > span:last-child").all_inner_texts()]
         check(opts == ["Quem cuida", "Aurora", "Davi"], f"who gets his alerts: Quem cuida or a person ({opts})")
-        check(await avisos_f.locator(".aviso-test").count() == 0, "nobody gets them yet: no test")
-        await avisos_f.locator(".pick", has_text="Aurora").click(); await pg.wait_for_timeout(200)
-        check(await avisos_f.locator(".aviso-test").is_disabled() and "Salve antes de testar" in await avisos_f.inner_text(), "the test waits for the Salvar")
-        await salva()
-        check((prefs().get("people") or {}).get("Thor") == {"care": "Aurora", "cor": cor}, f"on the phone of Aurora ({prefs().get('people')})")
+        check(await notices_f.locator(".aviso-test").count() == 0, "nobody gets them yet: no test")
+        await notices_f.locator(".pick", has_text="Aurora").click(); await pg.wait_for_timeout(200)
+        check(await notices_f.locator(".aviso-test").is_disabled() and "Salve antes de testar" in await notices_f.inner_text(), "the test waits for the Salvar")
+        await saves()
+        check((prefs().get("people") or {}).get("Thor") == {"care": "Aurora", "cor": color}, f"on the phone of Aurora ({prefs().get('people')})")
         check("Avisa no celular de Aurora" in await row.inner_text(), f"the line says so ({await row.inner_text()!r})")
-        await abre("Thor")
-        check((await avisos_f.locator(".pick.on").inner_text()).split()[-1] == "Aurora", "his alerts: Aurora")
-        check(await avisos_f.locator(".aviso-test").is_enabled() and await sheet.locator(".btn.lixeira[aria-label='Apagar']").count() == 1, "Testar and Apagar")
+        await opens("Thor")
+        check((await notices_f.locator(".pick.on").inner_text()).split()[-1] == "Aurora", "his alerts: Aurora")
+        check(await notices_f.locator(".aviso-test").is_enabled() and await sheet.locator(".btn.lixeira[aria-label='Apagar']").count() == 1, "Testar and Apagar")
         await pg.screenshot(path=f"{SP}/shots/crp-janela.png")
         await sheet.locator(".icon-btn[aria-label='Fechar']").first.click(); await pg.wait_for_timeout(400)
         check(await a.locator(".sheet").count() == 0, "nothing changed: the X closes it, no question")
-        await abre("Aurora")
+        await opens("Aurora")
         check(await sheet.locator(".btn.lixeira").count() == 0 and await sheet.locator(".pessoa-tipo").count() == 0, "a person of Home Assistant cannot be taken out nor be a pet")
         await sheet.locator(".icon-btn[aria-label='Fechar']").first.click(); await pg.wait_for_timeout(400)
         await pg.screenshot(path=f"{SP}/shots/crp-list.png")
@@ -101,30 +101,30 @@ async def main():
             await a.locator(".sair-caixa .sair-descartar").click(); await pg.wait_for_timeout(300)
         check(await a.locator(".sheet").count() == 0, "the X closes it (Descartar)")
         # back to Quem cuida, it stays
-        await abre("Thor")
-        await avisos_f.locator(".pick", has_text="Quem cuida").click()
-        await salva()
-        check((prefs().get("people") or {}).get("Thor") == {"cor": cor}, f"back to Quem cuida, Thor stays ({prefs().get('people')})")
+        await opens("Thor")
+        await notices_f.locator(".pick", has_text="Quem cuida").click()
+        await saves()
+        check((prefs().get("people") or {}).get("Thor") == {"cor": color}, f"back to Quem cuida, Thor stays ({prefs().get('people')})")
         check(await av.locator(".person-row", has_text="Thor").count() == 1, "still in the list")
         # in the form
         await a.evaluate("(el) => el._openKindForm({ kind: 'remedio' })"); await pg.wait_for_timeout(500)
         check(await sheet.locator(".field", has_text="Quem toma").locator(".pick", has_text="Thor").count() == 1, "Thor in Quem toma")
         await sheet.locator(".icon-btn[aria-label='Fechar']").first.click(); await pg.wait_for_timeout(300)
         # alerts off: the people stay, without the phones (a chave em Configurações › Opções)
-        async def avisos(liga):
+        async def notices(turns_on):
             await a.evaluate("(el) => el._go('/config/opcoes')"); await pg.wait_for_timeout(600)
             sw = a.locator("#avisos input[aria-label='Avisar no celular']")
-            await (sw.check() if liga else sw.uncheck()); await pg.wait_for_timeout(600)
+            await (sw.check() if turns_on else sw.uncheck()); await pg.wait_for_timeout(600)
             await a.evaluate("(el) => el._go('/mais/avisos')"); await pg.wait_for_timeout(600)
-        await avisos(False)
+        await notices(False)
         check(await row.count() == 1 and "celular" not in await av.inner_text(), "alerts off: the people, no phones")
-        await abre("Thor")
-        check(await avisos_f.count() == 0 and await sheet.locator(".field").count() > 2, "nor in the window")
+        await opens("Thor")
+        check(await notices_f.count() == 0 and await sheet.locator(".field").count() > 2, "nor in the window")
         await sheet.locator(".icon-btn[aria-label='Fechar']").first.click(); await pg.wait_for_timeout(400)
         check(await av.locator(".btn.nova", has_text="Adicionar pessoa ou pet").count() == 0, "and no Adicionar pessoa ou pet (the + of the top adds)")
-        await avisos(True)
+        await notices(True)
         # Apagar, com a pergunta
-        await abre("Thor")
+        await opens("Thor")
         await sheet.locator(".btn.lixeira[aria-label='Apagar']").click(); await pg.wait_for_timeout(400)
         check("Apagar “Thor”?" in await sheet.inner_text() and "Thor" in (prefs().get("people") or {}), "Apagar asks first")
         await sheet.locator(".btn.danger", has_text="Apagar").click(); await pg.wait_for_timeout(600)
@@ -144,25 +144,25 @@ async def main():
         check(((prefs().get("people") or {}).get("Mel") or {}).get("pet") is True and ((prefs().get("people") or {}).get("Mel") or {}).get("cor"), f"Mel saved as a pet, with a color ({prefs().get('people')})")
         mel = av.locator(".person-row:has(.label:text-is('Mel'))")
         check("Pet" in await mel.inner_text() and await mel.locator(".avatar svg").count() == 1, "the row says Pet, with a paw")
-        await abre("Mel")
+        await opens("Mel")
         check(await sheet.locator(".pessoa-tipo [aria-pressed='true']").inner_text() == "Pet", "Tipo: Pet")
         await sheet.locator(".icon-btn[aria-label='Fechar']").first.click(); await pg.wait_for_timeout(400)
         await pg.screenshot(path=f"{SP}/shots/crp-pet.png")
         # Quem faz: no pets; Quem toma: the pet too
         await a.evaluate("(el) => el._openKindForm({ kind: 'rotina' })"); await pg.wait_for_timeout(500)
-        faz = sheet.locator(".field", has_text="Quem faz")
-        check(await faz.locator(".pick", has_text="Mel").count() == 0 and "Outra pessoa" not in await faz.inner_text(), "Rotina › Quem faz: no pet, no Outra pessoa (1.154.0)")
+        does = sheet.locator(".field", has_text="Quem faz")
+        check(await does.locator(".pick", has_text="Mel").count() == 0 and "Outra pessoa" not in await does.inner_text(), "Rotina › Quem faz: no pet, no Outra pessoa (1.154.0)")
         await sheet.locator(".icon-btn[aria-label='Fechar']").first.click(); await pg.wait_for_timeout(300)
         await a.evaluate("(el) => el._openKindForm({ kind: 'remedio' })"); await pg.wait_for_timeout(500)
-        toma = sheet.locator(".field", has_text="Quem toma")
-        check(await toma.locator(".pick", has_text="Mel").count() == 1 and await toma.locator(".pick", has_text="Mel").locator(".avatar svg").count() == 1, "Remédio › Quem toma: the pet, with a paw")
+        take = sheet.locator(".field", has_text="Quem toma")
+        check(await take.locator(".pick", has_text="Mel").count() == 1 and await take.locator(".pick", has_text="Mel").locator(".avatar svg").count() == 1, "Remédio › Quem toma: the pet, with a paw")
         await sheet.locator(".icon-btn[aria-label='Fechar']").first.click(); await pg.wait_for_timeout(300)
         # someone already in the placar turns out to be a pet: leaves it
         await a.evaluate("(el) => el._saveAppPrefs({ people: { ...(el._app('people', null) || {}), Bob: {} } })"); await pg.wait_for_timeout(500)
         await a.evaluate("(el) => el._scorePrefs({ enabled: true, manual: true, participants: ['Aurora', 'Davi', 'Bob'] })"); await pg.wait_for_timeout(500)
-        await abre("Bob")
+        await opens("Bob")
         await sheet.locator(".pessoa-tipo button", has_text="Pet").click()
-        await salva()
+        await saves()
         await pg.wait_for_timeout(300)
         app = prefs()
         check(app["people"]["Bob"].get("pet") is True and app["score"]["participants"] == ["Aurora", "Davi"], f"Bob marked as pet: out of the placar ({app['score']['participants']})")

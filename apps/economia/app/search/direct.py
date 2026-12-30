@@ -11,164 +11,164 @@ import state
 from stores import direct as stores_direct
 
 
-def busca_direta(cfg, itens=None, cats=("mercados",), relaxar=False):
+def direct_search(cfg, items=None, cats=("mercados",), relax=False):
     """Pergunta a cada loja com busca direta o preço de cada item da lista. Devolve [(categoria, parcial)]."""
-    nomes = itens or shopping_list.nomes_da_lista(cfg)
-    vet, rivais = meaning._sentido_de(cfg), shopping_list.nomes_da_lista(cfg)  # O sentido, só com ele ligado
-    if not nomes or not cfg.get("cep"):
+    names = items or shopping_list.list_names(cfg)
+    vet, rivals = meaning._meaning_of(cfg), shopping_list.list_names(cfg)  # O sentido, só com ele ligado
+    if not names or not cfg.get("cep"):
         return []
-    todas = {k: v for k, v in stores_direct.todas_diretas().items() if (v.get("categoria") or "mercados") in cats or not v.get("da_casa")}
-    achados, lojas, sims = {}, {}, {}  # categoria -> item -> loja -> [candidatos]; categoria -> lojas; similares do mesmo jeito
-    parecidos = {}  # Item -> loja -> achado pela busca solta
-    com_sim = barcodes.quer_similares(cfg)
-    relaxar = relaxar and len(nomes) <= focused.MAX_FOCADA  # A busca solta, só no Buscar item (veja termos_relaxados)
-    ean_item = barcodes.eans_da_lista(cfg)  # o código de barras lido na hora de pôr na lista
-    for nome, e in ean_item.items():
-        barcodes.guarda_casados(nome, [e])
-    setores = results.setores_da_lista(cfg)
-    pend, das_lojas = [], {}  # A busca solta que falta, (loja, item, códigos de barras); loja -> (loja, categoria, região, unidade)
-    for k, loja, cat_id, reg, unidade in brands._diretas_do_cep(cfg, cats, todas):  # O mesmo laço do Escolher a marca
-        state.BUSCA["etapa"] = "preços no site · " + loja["nome"]
-        das_lojas[k] = (loja, cat_id, reg, unidade)
-        erros, respondeu = 0, False  # Os erros seguidos (o DESISTE)
-        for nome in nomes:
-            if erros >= silent_stores.DESISTE:
-                silent_stores._procurou(nome, loja["nome"], "falhou")
+    every_one = {k: v for k, v in stores_direct.all_direct().items() if (v.get("categoria") or "mercados") in cats or not v.get("da_casa")}
+    findings, stores, yeses = {}, {}, {}  # categoria -> item -> loja -> [candidatos]; categoria -> lojas; similares do mesmo jeito
+    similars = {}  # Item -> loja -> achado pela busca solta
+    with_sim = barcodes.wants_similar(cfg)
+    relax = relax and len(names) <= focused.MAX_FOCUSED  # A busca solta, só no Buscar item (veja relaxed_terms)
+    ean_item = barcodes.list_eans(cfg)  # o código de barras lido na hora de pôr na lista
+    for name, e in ean_item.items():
+        barcodes.store_matched(name, [e])
+    departments = results.list_departments(cfg)
+    pend, of_stores = [], {}  # A busca solta que falta, (loja, item, códigos de barras); loja -> (loja, categoria, região, unidade)
+    for k, store, cat_id, reg, measure_unit in brands._zip_direct(cfg, cats, every_one):  # O mesmo laço do Escolher a marca
+        state.SEARCH["etapa"] = "preços no site · " + store["nome"]
+        of_stores[k] = (store, cat_id, reg, measure_unit)
+        errors, answered = 0, False  # Os erros seguidos (o DESISTE)
+        for name in names:
+            if errors >= silent_stores.GIVES_UP:
+                silent_stores._searched(name, store["nome"], "falhou")
                 continue
             try:
-                alts = vocabulary.alternativas(nome)  # "coxinha da asa ou asinha": busca cada lado
-                res = results.unicos([c for a in alts for c in stores_direct.busca_vtex(k, a, reg)])
-                erros, respondeu = 0, True
-                cand = loose._casa_busca(nome, res, vet, rivais, segunda=True)
-                nucleos = [t for t in (match.termo_nucleo(a) for a in alts) if t]
-                if not cand and nucleos:  # "álcool perfumado": busca "álcool" e fica com os que combinam
-                    res = results.unicos(res + [c for t in nucleos for c in stores_direct.busca_vtex(k, t, reg, 40)])
-                    cand = loose._casa_busca(nome, res, vet, rivais, segunda=True)
-                if not cand and vocabulary.corrige_texto(nome):  # "Álcool de lompeza": busca como "Álcool de limpeza"
-                    corr = vocabulary.corrige_texto(nome)
-                    res2 = stores_direct.busca_vtex(k, corr, reg)
-                    cand = loose._casa_busca(corr, res2, vet, rivais, segunda=True)
-                    res = results.unicos(res + res2)
-                eans = set((barcodes.casados().get(text.norm(nome)) or {}).get("eans") or [])
-                e_item = ean_item.get(text.norm(nome))
+                alts = vocabulary.alternatives(name)  # "coxinha da asa ou asinha": busca cada lado
+                res = results.uniques([c for a in alts for c in stores_direct.search_vtex(k, a, reg)])
+                errors, answered = 0, True
+                cand = loose._home_search(name, res, vet, rivals, monday=True)
+                cores = [t for t in (match.core_term(a) for a in alts) if t]
+                if not cand and cores:  # "álcool perfumado": busca "álcool" e fica com os que combinam
+                    res = results.uniques(res + [c for t in cores for c in stores_direct.search_vtex(k, t, reg, 40)])
+                    cand = loose._home_search(name, res, vet, rivals, monday=True)
+                if not cand and vocabulary.fix_text(name):  # "Álcool de lompeza": busca como "Álcool de limpeza"
+                    fixed = vocabulary.fix_text(name)
+                    res2 = stores_direct.search_vtex(k, fixed, reg)
+                    cand = loose._home_search(fixed, res2, vet, rivals, monday=True)
+                    res = results.uniques(res + res2)
+                eans = set((barcodes.matched().get(text.norm(name)) or {}).get("eans") or [])
+                e_item = ean_item.get(text.norm(name))
                 if e_item and not any(c.get("ean") == e_item for c in res):  # o produto do código de barras, pelo próprio código
-                    res = results.unicos(res + [c for c in stores_direct.busca_vtex(k, e_item, reg, 5) if c.get("ean") == e_item])
+                    res = results.uniques(res + [c for c in stores_direct.search_vtex(k, e_item, reg, 5) if c.get("ean") == e_item])
                 cand += [c for c in res if c.get("ean") in eans and c not in cand]  # o mesmo produto achado antes, por código de barras
-                cand, firmes = sections.filtra_secao(nome, k, cand, eans, setores.get(text.norm(nome)), cat_id)
-                if relaxar and not cand:  # Nada pelo nome: a busca solta (depois, quando se sabe a categoria do item)
-                    pend.append((k, nome, eans))
+                cand, firm = sections.filter_section(name, k, cand, eans, departments.get(text.norm(name)), cat_id)
+                if relax and not cand:  # Nada pelo nome: a busca solta (depois, quando se sabe a categoria do item)
+                    pend.append((k, name, eans))
                     continue
-                if relaxar:  # O galão e o fardo, quando só vieram as embalagens pequenas
-                    cand = results.unicos(cand + loose._maiores(k, nome, reg, cand))
-                silent_stores._procurou(nome, loja["nome"], "achou" if cand else "nada")
+                if relax:  # O galão e o fardo, quando só vieram as embalagens pequenas
+                    cand = results.uniques(cand + loose._largest_items(k, name, reg, cand))
+                silent_stores._searched(name, store["nome"], "achou" if cand else "nada")
                 # só o casamento firme (nome ou vocabulário inicial) ensina o código de barras e a seção
-                barcodes.guarda_casados(nome, [c.get("ean") for c in firmes], k, [c.get("secao") for c in firmes])
-                if cand and text.norm(nome) in com_sim:
-                    s = sections.similares_vtex(k, reg, nome, cand)
+                barcodes.store_matched(name, [c.get("ean") for c in firm], k, [c.get("secao") for c in firm])
+                if cand and text.norm(name) in with_sim:
+                    s = sections.vtex_similar(k, reg, name, cand)
                     if s:
-                        sims.setdefault(cat_id, {}).setdefault(nome, {})[k] = s
+                        yeses.setdefault(cat_id, {}).setdefault(name, {})[k] = s
             except Exception as e:  # noqa: BLE001
-                settings.log(f"busca direta {loja['nome']} '{nome}': {e}")
-                silent_stores._procurou(nome, loja["nome"], "falhou")
-                erros += silent_stores._peso_erro(e)
+                settings.log(f"busca direta {store['nome']} '{name}': {e}")
+                silent_stores._searched(name, store["nome"], "falhou")
+                errors += silent_stores._error_weight(e)
                 continue
             if cand:
-                achados.setdefault(cat_id, {}).setdefault(nome, {})[k] = cand
-                parecidos.setdefault(nome, {})[loja["nome"]] = False
-        if erros >= silent_stores.DESISTE or not respondeu:
-            silent_stores._emudeceu(loja["nome"])
-        lojas.setdefault(cat_id, []).append({"rede": loja["nome"], "endereco": unidade or None, "distancia_km": None, "site": loja["site"], "fontes": ["Site"]})
+                findings.setdefault(cat_id, {}).setdefault(name, {})[k] = cand
+                similars.setdefault(name, {})[store["nome"]] = False
+        if errors >= silent_stores.GIVES_UP or not answered:
+            silent_stores._went_mute(store["nome"])
+        stores.setdefault(cat_id, []).append({"rede": store["nome"], "endereco": measure_unit or None, "distancia_km": None, "site": store["site"], "fontes": ["Site"]})
     # com a categoria do item (a escolhida ou a das lojas que mais o acharam pelo nome), sai o achado numa seção de bicho ou de saúde que
     # não é dele, e a busca solta fica só nas lojas da categoria do item
-    eans_de = {nome: set((barcodes.casados().get(text.norm(nome)) or {}).get("eans") or []) for nome in nomes}
+    eans_of = {name: set((barcodes.matched().get(text.norm(name)) or {}).get("eans") or []) for name in names}
 
-    def poda(filtro, soltar):
+    def prune(filter_sel, drop):
         """Tira de cada loja o que o filtro não deixa; a loja que fica sem nada vai para a busca solta (soltar) ou fica sem."""
-        for cat_id, por_item in achados.items():
-            for nome, por_loja in por_item.items():
-                for k in list(por_loja):
-                    fica = filtro(nome, cat_id, por_loja[k])
-                    if len(fica) < len(por_loja[k]):
-                        por_loja[k] = fica
-                    if not fica:
-                        del por_loja[k]
-                        parecidos[nome][das_lojas[k][0]["nome"]] = False
-                        if relaxar and soltar:
-                            pend.append((k, nome, eans_de[nome]))
+        for cat_id, by_item in findings.items():
+            for name, by_store in by_item.items():
+                for k in list(by_store):
+                    stays = filter_sel(name, cat_id, by_store[k])
+                    if len(stays) < len(by_store[k]):
+                        by_store[k] = stays
+                    if not stays:
+                        del by_store[k]
+                        similars[name][of_stores[k][0]["nome"]] = False
+                        if relax and drop:
+                            pend.append((k, name, eans_of[name]))
                         else:
-                            silent_stores._procurou(nome, das_lojas[k][0]["nome"], "nada")
+                            silent_stores._searched(name, of_stores[k][0]["nome"], "nada")
     # o tipo do item em segundo, depois de outro tipo («Pão Bisnaguinha»), só vale quando nenhuma loja tem o item com o tipo na
     # frente: aí o «Lenço desinfetante» é outro produto
-    frente = {nome for por_item in achados.values() for nome, por_loja in por_item.items()
-              if any(match.tipo_na_frente(nome, c) for cs in por_loja.values() for c in cs)}
-    poda(lambda nome, cat_id, cs: [c for c in cs if nome not in frente or c.get("ean") in eans_de[nome] or match.tipo_na_frente(nome, c)], False)
+    front = {name for by_item in findings.values() for name, by_store in by_item.items()
+              if any(match.kind_in_front(name, c) for cs in by_store.values() for c in cs)}
+    prune(lambda name, cat_id, cs: [c for c in cs if name not in front or c.get("ean") in eans_of[name] or match.kind_in_front(name, c)], False)
     # o tipo com um "de|em <x>" ou um uso que os nomes vistos não decidem sai quando outra loja tem o tipo sem isso (o «Abacaxi Pérola»)
-    simples = {nome for por_item in achados.values() for nome, por_loja in por_item.items()
-               if any(not match.qualificado_demais(nome, c) for cs in por_loja.values() for c in cs)}
-    match.SIMPLES_ACHADOS.update({text.norm(nome): nome in simples for nome in nomes})  # a Shopee, logo depois, faz o mesmo
-    poda(lambda nome, cat_id, cs: [c for c in cs if nome not in simples or c.get("ean") in eans_de[nome] or not match.qualificado_demais(nome, c)], False)
-    achou_cat, secs = {}, {}
-    for cat_id, por_item in achados.items():
-        for nome, por_loja in por_item.items():
-            for k, cs in por_loja.items():
-                achou_cat.setdefault(nome, {}).setdefault(cat_id, set()).add(k)
-                secs.setdefault(nome, []).extend(c.get("secao") for c in cs)
-    cat_item = {nome: sections.categoria_do_item(nome, setores, achou_cat.get(nome), secs.get(nome)) for nome in nomes}
-    poda(lambda nome, cat_id, cs: sections.sem_secao_de_fora(nome, cs, eans_de[nome], cat_item[nome], cat_id), True)
-    cats_ok = {nome: {cat_item[nome]} | {c for c, por_item in achados.items() if por_item.get(nome)} for nome in nomes}
-    for k, nome, eans in pend:
-        loja, cat_id, reg, _ = das_lojas[k]
-        if loja["nome"] in silent_stores.MUDAS:
-            silent_stores._procurou(nome, loja["nome"], "falhou")
+    simple = {name for by_item in findings.values() for name, by_store in by_item.items()
+               if any(not match.over_qualified(name, c) for cs in by_store.values() for c in cs)}
+    match.SIMPLE_FOUND.update({text.norm(name): name in simple for name in names})  # a Shopee, logo depois, faz o mesmo
+    prune(lambda name, cat_id, cs: [c for c in cs if name not in simple or c.get("ean") in eans_of[name] or not match.over_qualified(name, c)], False)
+    found_cat, secs = {}, {}
+    for cat_id, by_item in findings.items():
+        for name, by_store in by_item.items():
+            for k, cs in by_store.items():
+                found_cat.setdefault(name, {}).setdefault(cat_id, set()).add(k)
+                secs.setdefault(name, []).extend(c.get("secao") for c in cs)
+    cat_item = {name: sections.item_category(name, departments, found_cat.get(name), secs.get(name)) for name in names}
+    prune(lambda name, cat_id, cs: sections.without_outside_section(name, cs, eans_of[name], cat_item[name], cat_id), True)
+    cats_ok = {name: {cat_item[name]} | {c for c, by_item in findings.items() if by_item.get(name)} for name in names}
+    for k, name, eans in pend:
+        store, cat_id, reg, _ = of_stores[k]
+        if store["nome"] in silent_stores.SILENT_STORES:
+            silent_stores._searched(name, store["nome"], "falhou")
             continue
         cand = []
-        if not cat_item[nome] or cat_id in cats_ok[nome] or cat_id not in results.SETORES:
-            state.BUSCA["etapa"] = "preços no site · " + loja["nome"]
-            try:  # cada vez mais solto (termos_relaxados), e o que vier é parecido; não ensina o código de barras nem a seção
-                cand, _ = sections.filtra_secao(nome, k, loose.relaxa_vtex(k, nome, reg), eans, cat_item[nome], cat_id)
-                if cand and text.norm(nome) in com_sim:
-                    s = sections.similares_vtex(k, reg, nome, cand)
+        if not cat_item[name] or cat_id in cats_ok[name] or cat_id not in results.DEPARTMENTS:
+            state.SEARCH["etapa"] = "preços no site · " + store["nome"]
+            try:  # cada vez mais solto (relaxed_terms), e o que vier é parecido; não ensina o código de barras nem a seção
+                cand, _ = sections.filter_section(name, k, loose.relax_vtex(k, name, reg), eans, cat_item[name], cat_id)
+                if cand and text.norm(name) in with_sim:
+                    s = sections.vtex_similar(k, reg, name, cand)
                     if s:
-                        sims.setdefault(cat_id, {}).setdefault(nome, {})[k] = s
+                        yeses.setdefault(cat_id, {}).setdefault(name, {})[k] = s
             except Exception as e:  # noqa: BLE001
-                settings.log(f"busca direta {loja['nome']} '{nome}': {e}")
-                silent_stores._procurou(nome, loja["nome"], "falhou")
+                settings.log(f"busca direta {store['nome']} '{name}': {e}")
+                silent_stores._searched(name, store["nome"], "falhou")
                 continue
-        silent_stores._procurou(nome, loja["nome"], "achou" if cand else "nada")
+        silent_stores._searched(name, store["nome"], "achou" if cand else "nada")
         if cand:
-            achados.setdefault(cat_id, {}).setdefault(nome, {})[k] = cand
-            parecidos.setdefault(nome, {})[loja["nome"]] = True
-    for k, (loja, cat_id, _, unidade) in das_lojas.items():
-        n = sum(1 for por_loja in (achados.get(cat_id) or {}).values() if k in por_loja)
-        settings.log(f"busca direta {loja['nome']}{' (' + unidade + ')' if unidade else ''}: {n} de {len(nomes)} item(ns) com preço")
-    loose.guarda_parecidos(parecidos)
+            findings.setdefault(cat_id, {}).setdefault(name, {})[k] = cand
+            similars.setdefault(name, {})[store["nome"]] = True
+    for k, (store, cat_id, _, measure_unit) in of_stores.items():
+        n = sum(1 for by_store in (findings.get(cat_id) or {}).values() if k in by_store)
+        settings.log(f"busca direta {store['nome']}{' (' + measure_unit + ')' if measure_unit else ''}: {n} de {len(names)} item(ns) com preço")
+    loose.store_similar(similars)
     out = []
-    cfg_itens = dict(cfg, lista=[{"produto": n} for n in nomes])
-    for cat_id, ls in lojas.items():
-        lista_bruta, ofertas = [], []
-        for nome, por_loja in (achados.get(cat_id) or {}).items():
-            s = {todas[k]["nome"]: v for k, v in ((sims.get(cat_id) or {}).get(nome) or {}).items()}
-            ent, ofs = montar_item(nome, {todas[k]["nome"]: cands for k, cands in por_loja.items()}, similares=s)
-            lista_bruta.append(ent)
-            ofertas += ofs
-        out.append(results.normalizar(cat_id, {"lojas": ls, "cupons": [], "ofertas": ofertas, "lista": lista_bruta, "_via": "site"}, cfg_itens))
+    cfg_items = dict(cfg, lista=[{"produto": n} for n in names])
+    for cat_id, ls in stores.items():
+        raw_list, offers = [], []
+        for name, by_store in (findings.get(cat_id) or {}).items():
+            s = {every_one[k]["nome"]: v for k, v in ((yeses.get(cat_id) or {}).get(name) or {}).items()}
+            ent, ofs = build_item(name, {every_one[k]["nome"]: cands for k, cands in by_store.items()}, similar=s)
+            raw_list.append(ent)
+            offers += ofs
+        out.append(results.normalize(cat_id, {"lojas": ls, "cupons": [], "ofertas": offers, "lista": raw_list, "_via": "site"}, cfg_items))
     return out
 
 
-def montar_item(nome, por_rede, frete=None, similares=None):
+def build_item(name, by_network, shipping=None, similar=None):
     """Os produtos achados para um item da lista, de uma ou mais lojas, no formato da busca: o preço no tamanho de
     sempre, os outros tamanhos e as promoções. frete="carrinho" para loja online que só mostra o frete no carrinho."""
-    por_rede = {r: cs for r, cs in ((r, mercado_livre.filtra_ml(nome, [c for c in cs if c["preco"] >= money.PRECO_MINIMO])) for r, cs in por_rede.items()) if cs}
+    by_network = {r: cs for r, cs in ((r, mercado_livre.filter_ml(name, [c for c in cs if c["preco"] >= money.MIN_PRICE])) for r, cs in by_network.items()) if cs}
     # tamanho de sempre: o do nome do item ou o mais comum entre os produtos achados
-    base = size.tamanho_nome(nome)
+    base = size.name_size(name)
     if not base:
-        conta = {}
-        for cands in por_rede.values():
+        account = {}
+        for cands in by_network.values():
             for c in cands:
                 if c["tam"]:
-                    conta[c["tam"]] = conta.get(c["tam"], 0) + 1
-        base = max(conta, key=lambda t: (conta[t], -t[0])) if conta else None
-    extra = {"frete": frete} if frete is not None else {}
+                    account[c["tam"]] = account.get(c["tam"], 0) + 1
+        base = max(account, key=lambda t: (account[t], -t[0])) if account else None
+    extra = {"frete": shipping} if shipping is not None else {}
 
     def _ex(c):
         e = dict(extra)
@@ -178,26 +178,26 @@ def montar_item(nome, por_rede, frete=None, similares=None):
             e["prazo_dias"] = c["prazo_dias"]
         return e
 
-    precos, tamanhos, ofertas = [], [], []
-    for rede, cands in por_rede.items():
-        iguais = [c for c in cands if c["tam"] and c["tam"][1] == base[1] and money.mesmo_tamanho(c["tam"][0], base[0])] if base else cands
-        if iguais:
-            c = min(iguais, key=lambda x: x["preco"])
-            precos.append(dict({"rede": rede, "preco": c["preco"], "obs": c.get("curto") or c["nome"], "fonte": c["link"]}, **_ex(c)))
+    price_values, sizes, offers = [], [], []
+    for network, cands in by_network.items():
+        equal = [c for c in cands if c["tam"] and c["tam"][1] == base[1] and money.same_size(c["tam"][0], base[0])] if base else cands
+        if equal:
+            c = min(equal, key=lambda x: x["preco"])
+            price_values.append(dict({"rede": network, "preco": c["preco"], "obs": c.get("curto") or c["nome"], "fonte": c["link"]}, **_ex(c)))
         if base:
-            outros = sorted((c for c in cands if c["tam"] and c["tam"][1] == base[1] and c not in iguais), key=lambda x: x["preco"] / x["tam"][0])
-            for c in outros[:4]:
-                tamanhos.append(dict({"rede": rede, "embalagem": (c.get("curto") or c["nome"])[:40], "quantidade": c["tam"][0], "unidade": c["tam"][1],
+            other_items = sorted((c for c in cands if c["tam"] and c["tam"][1] == base[1] and c not in equal), key=lambda x: x["preco"] / x["tam"][0])
+            for c in other_items[:4]:
+                sizes.append(dict({"rede": network, "embalagem": (c.get("curto") or c["nome"])[:40], "quantidade": c["tam"][0], "unidade": c["tam"][1],
                                       "preco": c["preco"], "fonte": c["link"]}, **_ex(c)))
         for c in cands[:3]:
             if c.get("de"):
-                ofertas.append(dict({"rede": rede, "produto": c["nome"], "preco_normal": c["de"], "preco_oferta": c["preco"], "tipo": "promo",
+                offers.append(dict({"rede": network, "produto": c["nome"], "preco_normal": c["de"], "preco_oferta": c["preco"], "tipo": "promo",
                                      "fonte": c["link"], "tamanho": {"quantidade": c["tam"][0], "unidade": c["tam"][1]} if c["tam"] else None}, **_ex(c)))
-    ent = {"produto": nome, "precos": precos, "tamanhos": tamanhos}
-    sim = [dict({"rede": rede, "nome": c["nome"][:80], "preco": c["preco"], "quantidade": c["tam"][0], "unidade": c["tam"][1], "fonte": c["link"]}, **extra)
-           for rede, cs in (similares or {}).items() for c in cs if c.get("tam")]
-    if sim:
-        ent["similares"] = sim
+    ent = {"produto": name, "precos": price_values, "tamanhos": sizes}
+    yes = [dict({"rede": network, "nome": c["nome"][:80], "preco": c["preco"], "quantidade": c["tam"][0], "unidade": c["tam"][1], "fonte": c["link"]}, **extra)
+           for network, cs in (similar or {}).items() for c in cs if c.get("tam")]
+    if yes:
+        ent["similares"] = yes
     if base:
         ent["base"] = {"quantidade": base[0], "unidade": base[1]}
-    return ent, ofertas
+    return ent, offers

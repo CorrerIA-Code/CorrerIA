@@ -9,12 +9,12 @@ import path from "node:path";
 import { Home } from "../rootfs/app/services/home.js";
 import { Store } from "../rootfs/app/data/store.js";
 import { buildDescription } from "../rootfs/app/services/kinds.js";
-import { Limpeza, porOndeComecar } from "../rootfs/app/services/cleaner.js";
-import padrao from "../rootfs/app/tables/domestic-worker.json" with { type: "json" };
-import { checkGuide, ehDela, foneBonito, foneLimpo, guideRule, limpaDiarista, limpaFaxina, linkDoZap, mensagem, temGuia, useGuide, venceGuia } from "../rootfs/app/services/cleaner-rules.js";
+import { CleaningList, whereToStart } from "../rootfs/app/services/cleaner.js";
+import defaultValue from "../rootfs/app/tables/domestic-worker.json" with { type: "json" };
+import { checkGuide, isHers, prettyPhone, cleanPhone, guideRule, cleanCleaner, cleanCleaning, zapLink, message, hasGuide, useGuide, dueGuide } from "../rootfs/app/services/cleaner-rules.js";
 
-const FONE = "5551999991234";
-const [ANA, CASA] = ["calendar.ana", "calendar.casa"];
+const PHONE_NUM = "5551999991234";
+const [ANA, HOME] = ["calendar.ana", "calendar.casa"];
 let dir;
 beforeEach(() => {
   mock.timers.enable({ apis: ["setTimeout", "setInterval", "Date"], now: at(2026, 11, 2, 17, 0) });
@@ -24,116 +24,116 @@ afterEach(() => {
   mock.timers.reset();
   fs.rmSync(dir, { recursive: true, force: true });
 });
-const dia = (d, m = 11) => `2026-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-const vem = (d, extra = {}, m = 11) => ({ uid: `di-${m}-${d}`, summary: "Diarista", start: `${dia(d, m)}T08:00:00-03:00`, end: `${dia(d, m)}T16:00:00-03:00`, ...extra });
-const rotina = (nome, comodo, d = 1) => ({ uid: `r-${nome}`, summary: nome, start: dia(d), end: dia(d + 1), rrule: "FREQ=DAILY", recurrence_id: dia(d), description: buildDescription({ kind: "rotina", room: comodo }) });
+const day = (d, m = 11) => `2026-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+const comes = (d, extra = {}, m = 11) => ({ uid: `di-${m}-${d}`, summary: "Diarista", start: `${day(d, m)}T08:00:00-03:00`, end: `${day(d, m)}T16:00:00-03:00`, ...extra });
+const routine = (name, room, d = 1) => ({ uid: `r-${name}`, summary: name, start: day(d), end: day(d + 1), rrule: "FREQ=DAILY", recurrence_id: day(d), description: buildDescription({ kind: "rotina", room: room }) });
 
-function casa({ eventos = [vem(3)], opcoes = {}, app = {}, produtos = ["Água sanitária", "Esponja"], gerencia = { ligado: false, contas: [] } } = {}) {
+function home({ eventos: events = [comes(3)], opcoes: options = {}, app = {}, produtos: products = ["Água sanitária", "Esponja"], gerencia = { ligado: false, contas: [] } } = {}) {
   const store = new Store(dir, makeLog());
-  store.setApp({ diarista: { on: true, fone: FONE, ...opcoes }, ...app });
+  store.setApp({ diarista: { on: true, fone: PHONE_NUM, ...options }, ...app });
   const sent = [];
   const ha = { ready: true, send: async (msg) => (sent.push(msg), null), subscribe: () => ({ unsubscribe() {} }), on() {} };
-  const estados = new Map([[ANA, "Ana"], [CASA, "Casa"]].map(([id, n]) => [id, { state: "off", attributes: { friendly_name: n, supported_features: 7 } }]));
-  const pedidos = [];
-  const g = { state: gerencia, act: async (acao, corpo) => (pedidos.push([acao, corpo]), g.falha ? Promise.reject(new Error(g.falha)) : { id: "x" }) };
+  const states = new Map([[ANA, "Ana"], [HOME, "Casa"]].map(([id, n]) => [id, { state: "off", attributes: { friendly_name: n, supported_features: 7 } }]));
+  const requests = [];
+  const g = { state: gerencia, act: async (action, body) => (requests.push([action, body]), g.falha ? Promise.reject(new Error(g.falha)) : { id: "x" }) };
   const log = makeLog();
-  const home = new Home({ ha, store, log, rest: "http://ha/api", token: "", calState: () => estados, calReg: () => ({}), gerencia: g, odisseia: { state: {} }, todos: { state: { lists: [] }, items: () => [] }, onChange() {} });
-  for (const id of [ANA, CASA]) home.tracked.set(id, { sub: null, poll: null, events: id === ANA ? eventos : [], day: "2026-11-02", lido: true });
+  const home = new Home({ ha, store, log, rest: "http://ha/api", token: "", calState: () => states, calReg: () => ({}), gerencia: g, odisseia: { state: {} }, todos: { state: { lists: [] }, items: () => [] }, onChange() {} });
+  for (const id of [ANA, HOME]) home.tracked.set(id, { sub: null, poll: null, events: id === ANA ? events : [], day: "2026-11-02", lido: true });
   home.persons.set("person.ana", { id: "person.ana", name: "Ana", trackers: ["device_tracker.cel_ana"] });
   home.targets = new Set(["mobile_app_cel_ana"]);
-  let vezes = 0;
-  home.diarista.limpeza = produtos && { info: () => ({}), produtos: async () => (vezes++, typeof produtos === "string" ? Promise.reject(new Error(produtos)) : produtos) };
+  let times = 0;
+  home.diarista.limpeza = products && { info: () => ({}), produtos: async () => (times++, typeof products === "string" ? Promise.reject(new Error(products)) : products) };
   home.rebuild();
-  const em = async (d, h, m = 0) => {
+  const moment = async (d, h, m = 0) => {
     mock.timers.setTime(at(2026, 11, d, h, m).getTime());
     await home.diarista.tick();
     home.rebuild();
   };
-  return { store, home, g, log, pedidos, em, vezes: () => vezes, cartao: () => home.index.diarista, avisos: () => sent.filter((x) => x.domain === "notify").map((x) => x.service_data) };
+  return { store, home, g, log, pedidos: requests, em: moment, vezes: () => times, cartao: () => home.index.diarista, avisos: () => sent.filter((x) => x.domain === "notify").map((x) => x.service_data) };
 }
 
 describe("services/cleaner-rules.js", () => {
   it("o telefone: com e sem o país, e o que não é telefone", () => {
-    assert.deepEqual(["(51) 99999-1234", "+55 51 99999-1234", "051 99999 1234", "99999-1234", "", null, "1234567890123456"].map(foneLimpo), [FONE, FONE, FONE, "", "", "", ""]);
-    assert.equal(foneBonito(FONE), "(51) 99999-1234");
-    assert.equal(foneBonito(""), "");
+    assert.deepEqual(["(51) 99999-1234", "+55 51 99999-1234", "051 99999 1234", "99999-1234", "", null, "1234567890123456"].map(cleanPhone), [PHONE_NUM, PHONE_NUM, PHONE_NUM, "", "", "", ""]);
+    assert.equal(prettyPhone(PHONE_NUM), "(51) 99999-1234");
+    assert.equal(prettyPhone(""), "");
   });
   it("as opções guardadas: só o que vale, e nada quando está tudo como no começo", () => {
-    assert.deepEqual(limpaDiarista({ on: true }), { on: true, palavra: "Diarista", fone: "", avisar: false, conta: false, valor: 0 });
-    assert.deepEqual(limpaDiarista({ palavra: "  Faxina   da casa ", valor: "180.505", conta: true, fone: "x" }), { on: false, palavra: "Faxina da casa", fone: "", avisar: false, conta: true, valor: 180.51 });
-    assert.equal(limpaDiarista({ on: "sim", palavra: "…", valor: -3 }), null);
-    assert.equal(limpaDiarista(null), null);
-    assert.deepEqual(limpaFaxina({ guia: "2026-10", contas: { a: "2026-11-03", b: "ontem" } }), { guia: "2026-10", contas: { a: "2026-11-03" } });
-    assert.deepEqual(limpaFaxina("x"), { guia: "", contas: {} });
+    assert.deepEqual(cleanCleaner({ on: true }), { on: true, palavra: "Diarista", fone: "", avisar: false, conta: false, valor: 0 });
+    assert.deepEqual(cleanCleaner({ palavra: "  Faxina   da casa ", valor: "180.505", conta: true, fone: "x" }), { on: false, palavra: "Faxina da casa", fone: "", avisar: false, conta: true, valor: 180.51 });
+    assert.equal(cleanCleaner({ on: "sim", palavra: "…", valor: -3 }), null);
+    assert.equal(cleanCleaner(null), null);
+    assert.deepEqual(cleanCleaning({ guia: "2026-10", contas: { a: "2026-11-03", b: "ontem" } }), { guia: "2026-10", contas: { a: "2026-11-03" } });
+    assert.deepEqual(cleanCleaning("x"), { guia: "", contas: {} });
   });
   it("o título que é dela", () => {
-    assert.deepEqual(["Diarista", "diarista: Carla", "Dia da Diarista!", "Diaristas do bairro", "Dentista", ""].map((t) => ehDela(t, "Diarista")), [true, true, true, false, false, false]);
-    assert.ok(ehDela("FAXINA da casa", "faxina"));
+    assert.deepEqual(["Diarista", "diarista: Carla", "Dia da Diarista!", "Diaristas do bairro", "Dentista", ""].map((t) => isHers(t, "Diarista")), [true, true, true, false, false, false]);
+    assert.ok(isHers("FAXINA da casa", "faxina"));
   });
   it("a mensagem e o link", () => {
-    const comodos = [{ nome: "Banheiro", itens: ["Limpar o box", "TV do quarto"] }];
-    assert.equal(mensagem({ hora: "08:00", comodos, falta: ["Esponja"] }), "Oi! Tudo certo para amanhã, às 08:00?\n\nSe puder, comece por aqui:\n- Banheiro: limpar o box, TV do quarto\n\nProdutos que estão faltando:\n- Esponja");
-    assert.equal(mensagem({ hoje: true, hora: "08:00" }), "Oi! Tudo certo para hoje?\n\nA limpeza é a de sempre.");
-    assert.equal(mensagem({}), "Oi! Tudo certo para amanhã?\n\nA limpeza é a de sempre.");
-    assert.equal(linkDoZap(FONE, "Oi! A & B"), `https://wa.me/${FONE}?text=Oi!%20A%20%26%20B`);
-    assert.equal(linkDoZap("", "Oi"), "https://wa.me/?text=Oi");
+    const rooms = [{ nome: "Banheiro", itens: ["Limpar o box", "TV do quarto"] }];
+    assert.equal(message({ hora: "08:00", comodos: rooms, falta: ["Esponja"] }), "Oi! Tudo certo para amanhã, às 08:00?\n\nSe puder, comece por aqui:\n- Banheiro: limpar o box, TV do quarto\n\nProdutos que estão faltando:\n- Esponja");
+    assert.equal(message({ hoje: true, hora: "08:00" }), "Oi! Tudo certo para hoje?\n\nA limpeza é a de sempre.");
+    assert.equal(message({}), "Oi! Tudo certo para amanhã?\n\nA limpeza é a de sempre.");
+    assert.equal(zapLink(PHONE_NUM, "Oi! A & B"), `https://wa.me/${PHONE_NUM}?text=Oi!%20A%20%26%20B`);
+    assert.equal(zapLink("", "Oi"), "https://wa.me/?text=Oi");
   });
   it("a guia vence no dia 20 do mês seguinte; no fim de semana e no feriado, antes", () => {
-    assert.equal(venceGuia("2026-09"), "2026-10-20");
-    assert.equal(venceGuia("2024-03"), "2024-04-19", "o dia 20 é sábado");
-    assert.equal(venceGuia("2026-10"), "2026-11-19", "o dia 20 é o feriado da Consciência Negra");
-    assert.equal(venceGuia("2026-12"), "2027-01-20", "a virada do ano");
+    assert.equal(dueGuide("2026-09"), "2026-10-20");
+    assert.equal(dueGuide("2024-03"), "2024-04-19", "o dia 20 é sábado");
+    assert.equal(dueGuide("2026-10"), "2026-11-19", "o dia 20 é o feriado da Consciência Negra");
+    assert.equal(dueGuide("2026-12"), "2027-01-20", "a virada do ano");
   });
   it("o dia que a pessoa pôs vale no lugar do da tabela, com a mesma regra do dia útil", () => {
-    assert.equal(venceGuia("2026-09", 7), "2026-10-07");
-    assert.equal(venceGuia("2026-10", 7), "2026-11-06", "o dia 7 é sábado");
-    assert.deepEqual(limpaDiarista({ on: true, dia: 7 }).dia, 7);
-    for (const dia of [0, 29, -1, "7", 1.5, null]) assert.equal("dia" in limpaDiarista({ on: true, dia }), false);
+    assert.equal(dueGuide("2026-09", 7), "2026-10-07");
+    assert.equal(dueGuide("2026-10", 7), "2026-11-06", "o dia 7 é sábado");
+    assert.deepEqual(cleanCleaner({ on: true, dia: 7 }).dia, 7);
+    for (const day of [0, 29, -1, "7", 1.5, null]) assert.equal("dia" in cleanCleaner({ on: true, dia: day }), false);
   });
   it("a tabela nova muda o dia, o lado e os dias por semana, a partir do mês dela", (t) => {
-    t.after(() => useGuide(padrao.data));
-    const rows = [...padrao.data.regras, { desde: "2027-02", dia: 10, dia_util: "depois", mais_de_dias: 1 }];
+    t.after(() => useGuide(defaultValue.data));
+    const rows = [...defaultValue.data.regras, { desde: "2027-02", dia: 10, dia_util: "depois", mais_de_dias: 1 }];
     checkGuide({ regras: rows });
     useGuide({ regras: rows });
-    assert.equal(venceGuia("2027-01"), "2027-02-19", "o mês de antes segue a regra de antes");
-    assert.equal(venceGuia("2027-03"), "2027-04-12", "o dia 10 é sábado: a segunda");
+    assert.equal(dueGuide("2027-01"), "2027-02-19", "o mês de antes segue a regra de antes");
+    assert.equal(dueGuide("2027-03"), "2027-04-12", "o dia 10 é sábado: a segunda");
     assert.equal(guideRule("2020-01").dia, 20, "antes da primeira linha, a primeira");
-    assert.equal(temGuia(["2027-03-01", "2027-03-03", "2027-03-08", "2027-03-10"]), true, "2 dias por semana já passam");
-    assert.equal(temGuia(["2027-01-04", "2027-01-06", "2027-01-11", "2027-01-13"]), false);
+    assert.equal(hasGuide(["2027-03-01", "2027-03-03", "2027-03-08", "2027-03-10"]), true, "2 dias por semana já passam");
+    assert.equal(hasGuide(["2027-01-04", "2027-01-06", "2027-01-11", "2027-01-13"]), false);
   });
   it("a tabela que não confere não entra", () => {
-    checkGuide(padrao.data);
-    const certa = padrao.data.regras[0];
-    for (const data of [null, {}, { regras: [] }, { regras: "x" }, ...[{ dia: 0 }, { dia: 31 }, { dia: "20" }, { desde: "2024-13" }, { desde: 2024 }, { dia_util: "nunca" }, { mais_de_dias: 7 }, { mais_de_dias: 1.5 }].map((x) => ({ regras: [{ ...certa, ...x }] })), { regras: [null] }])
+    checkGuide(defaultValue.data);
+    const right = defaultValue.data.regras[0];
+    for (const data of [null, {}, { regras: [] }, { regras: "x" }, ...[{ dia: 0 }, { dia: 31 }, { dia: "20" }, { desde: "2024-13" }, { desde: 2024 }, { dia_util: "nunca" }, { mais_de_dias: 7 }, { mais_de_dias: 1.5 }].map((x) => ({ regras: [{ ...right, ...x }] })), { regras: [null] }])
       assert.throws(() => checkGuide(data), /guia do eSocial/);
   });
   it("tem guia quem vem mais de 2 dias por semana, em pelo menos 2 semanas", () => {
-    const d = (...l) => l.map((x) => dia(x, 10));
-    assert.equal(temGuia(d(5, 7, 9, 12, 14, 16)), true);
-    assert.equal(temGuia(d(5, 7, 9, 12, 14)), false, "uma semana só");
-    assert.equal(temGuia(d(5, 5, 7, 12, 14, 14)), false, "o mesmo dia não conta duas vezes");
-    assert.equal(temGuia([]), false);
+    const d = (...l) => l.map((x) => day(x, 10));
+    assert.equal(hasGuide(d(5, 7, 9, 12, 14, 16)), true);
+    assert.equal(hasGuide(d(5, 7, 9, 12, 14)), false, "uma semana só");
+    assert.equal(hasGuide(d(5, 5, 7, 12, 14, 14)), false, "o mesmo dia não conta duas vezes");
+    assert.equal(hasGuide([]), false);
   });
 });
 
 describe("o cartão", () => {
   it("na véspera: por onde começar, o que falta e a mensagem; desligado, nada", async () => {
-    const c = casa({ eventos: [vem(3), rotina("Limpar o box", "Banheiro"), rotina("Lavar o piso", "Banheiro"), rotina("Limpar o forno", "Cozinha"), rotina("Regar", "")] });
+    const c = home({ eventos: [comes(3), routine("Limpar o box", "Banheiro"), routine("Lavar o piso", "Banheiro"), routine("Limpar o forno", "Cozinha"), routine("Regar", "")] });
     await c.em(2, 17);
-    const { visita: v, tem, guia } = c.cartao();
-    assert.equal(tem, true);
-    assert.equal(guia, undefined);
+    const { visita: v, tem: has, guia: guide } = c.cartao();
+    assert.equal(has, true);
+    assert.equal(guide, undefined);
     assert.deepEqual([v.titulo, v.quando, v.hoje, v.cal], ["Diarista", "amanhã às 08:00", false, ANA]);
     assert.deepEqual(v.comodos.map((x) => [x.nome, [...x.itens].sort()]), [["Banheiro", ["Lavar o piso", "Limpar o box"]], ["Cozinha", ["Limpar o forno"]]]);
     assert.deepEqual(v.falta, ["Água sanitária", "Esponja"]);
     assert.match(v.texto, /^Oi! Tudo certo para amanhã, às 08:00\?/);
-    assert.ok(v.link.startsWith(`https://wa.me/${FONE}?text=Oi!`));
+    assert.ok(v.link.startsWith(`https://wa.me/${PHONE_NUM}?text=Oi!`));
     c.store.setApp({ diarista: null });
     c.home.rebuild();
     assert.equal(c.cartao(), null);
   });
   it("no dia vale até ela sair; o de hoje vem antes do de amanhã; o de dia todo, o dia inteiro", async () => {
-    const c = casa({ eventos: [vem(3), vem(4, { start: dia(4), end: dia(5) })], produtos: null });
+    const c = home({ eventos: [comes(3), comes(4, { start: day(4), end: day(5) })], produtos: null });
     await c.em(3, 9);
     assert.deepEqual([c.cartao().tem, c.cartao().visita.hoje, c.cartao().visita.quando], [false, true, "hoje às 08:00"]);
     await c.em(3, 16, 1);
@@ -145,7 +145,7 @@ describe("o cartão", () => {
     assert.equal(c.cartao().visita, undefined);
   });
   it("outro nome na agenda, a casa vazia e uma rotina com o nome dela", async () => {
-    const c = casa({ eventos: [vem(3, { summary: "Faxina: Carla" }), { ...rotina("Diarista", "Sala", 3), uid: "outra" }] });
+    const c = home({ eventos: [comes(3, { summary: "Faxina: Carla" }), { ...routine("Diarista", "Sala", 3), uid: "outra" }] });
     assert.equal(c.cartao().visita, undefined);
     c.store.setApp({ diarista: { on: true, palavra: "faxina" } });
     c.home.rebuild();
@@ -159,10 +159,10 @@ describe("o cartão", () => {
       routines: [{ kind: "rotina", summary: "Varrer", late: 1, rooms: ["Sala"] }, { kind: "rotina", summary: "varrer", yesterday: true, rooms: ["Sala"] }, { kind: "rotina", summary: "Feita", late: 1, done: {}, rooms: ["Sala"] }],
       maint: [{ kind: "manutencao", summary: "Limpar o filtro", state: "vencida", rooms: ["Cozinha"] }, { kind: "manutencao", summary: "Lavar a coifa", state: "vencida", rooms: ["Cozinha"] }, { kind: "manutencao", summary: "Em dia", state: "ok", rooms: ["Cozinha"] }],
     };
-    assert.deepEqual(porOndeComecar(ix, Date.now()), [{ nome: "Cozinha", itens: ["Limpar o filtro", "Lavar a coifa"] }, { nome: "Sala", itens: ["Varrer"] }]);
+    assert.deepEqual(whereToStart(ix, Date.now()), [{ nome: "Cozinha", itens: ["Limpar o filtro", "Lavar a coifa"] }, { nome: "Sala", itens: ["Varrer"] }]);
   });
   it("os produtos: de 10 em 10 minutos, só com ela para vir; o erro fica no registro e o que ele disse continua", async () => {
-    const c = casa({ eventos: [vem(4)] });
+    const c = home({ eventos: [comes(4)] });
     await c.em(2, 17);
     assert.equal(c.vezes(), 0);
     await c.em(3, 9);
@@ -178,7 +178,7 @@ describe("o cartão", () => {
 
 describe("o que muda no caminho", () => {
   it("ligou no EconomIA: os produtos vêm na volta seguinte; desligou, saem", async () => {
-    const c = casa({ eventos: [vem(3, { end: undefined })] });
+    const c = home({ eventos: [comes(3, { end: undefined })] });
     c.home.diarista.limpeza.info = () => null;
     await c.em(2, 17);
     assert.deepEqual([c.cartao().tem, c.cartao().visita.falta, c.vezes()], [false, [], 0]);
@@ -193,7 +193,7 @@ describe("o que muda no caminho", () => {
     assert.equal(c.vezes(), 1);
   });
   it("guarda as 60 contas mais novas; um GerencIA sem a lista também recebe a conta", async () => {
-    const c = casa({ opcoes: { conta: true, valor: 100 }, gerencia: { ligado: true } });
+    const c = home({ opcoes: { conta: true, valor: 100 }, gerencia: { ligado: true } });
     c.store.data.faxina.contas = Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`velha-${i}`, "2026-10-01"]));
     await c.em(3, 9);
     assert.equal(c.pedidos.length, 1);
@@ -204,44 +204,44 @@ describe("o que muda no caminho", () => {
 
 describe("o aviso da véspera", () => {
   it("às 18h, uma vez, com o WhatsApp no aviso; desligado, nada", async () => {
-    const c = casa({ opcoes: { avisar: true }, eventos: [vem(3), rotina("Limpar o box", "Banheiro")] });
+    const c = home({ opcoes: { avisar: true }, eventos: [comes(3), routine("Limpar o box", "Banheiro")] });
     await c.em(2, 17, 59);
     assert.equal(c.avisos().length, 0);
     await c.em(2, 18);
     await c.em(2, 18, 1);
-    const [a, ...mais] = c.avisos();
-    assert.equal(mais.length, 0);
+    const [a, ...more] = c.avisos();
+    assert.equal(more.length, 0);
     assert.match(a.title, /🧹 Diarista, amanhã às 08:00/);
     assert.equal(a.message, "Começar por: Banheiro.\nFalta: Água sanitária, Esponja.");
     assert.deepEqual(a.data.actions.map((x) => [x.action, x.title]), [["URI", "Mandar no WhatsApp"]]);
     assert.ok(a.data.actions[0].uri.startsWith("https://wa.me/"));
-    const d = casa({});
+    const d = home({});
     await d.em(2, 18);
     assert.equal(d.avisos().length, 0);
   });
   it("sem nada atrasado e sem produto, a frase curta", async () => {
-    const c = casa({ opcoes: { avisar: true }, produtos: [] });
+    const c = home({ opcoes: { avisar: true }, produtos: [] });
     await c.em(2, 19);
     assert.equal(c.avisos()[0].message, "Nenhum cômodo atrasado.");
   });
 });
 
 describe("o pagamento em Contas a pagar", () => {
-  const paga = { conta: true, valor: 180 };
+  const pays = { conta: true, valor: 180 };
   it("no dia, uma vez; na véspera e sem o valor, nada", async () => {
-    const c = casa({ opcoes: paga, gerencia: { ligado: true, contas: [] } });
+    const c = home({ opcoes: pays, gerencia: { ligado: true, contas: [] } });
     await c.em(2, 20);
     assert.deepEqual(c.pedidos, []);
     await c.em(3, 0, 1);
     await c.em(3, 9);
     assert.deepEqual(c.pedidos, [["nova", { descricao: "Diarista", valor: 180, vencimento: "2026-11-03", repete: "nao" }]]);
     assert.deepEqual(Object.values(c.store.data.faxina.contas), ["2026-11-03"]);
-    const d = casa({ opcoes: { conta: true }, gerencia: { ligado: true, contas: [] } });
+    const d = home({ opcoes: { conta: true }, gerencia: { ligado: true, contas: [] } });
     await d.em(3, 9);
     assert.deepEqual(d.pedidos, []);
   });
   it("o GerencIA sem resposta: tenta de novo em 5 minutos; se a conta já está lá, não faz outra", async () => {
-    const c = casa({ opcoes: paga, gerencia: { ligado: true, contas: [] } });
+    const c = home({ opcoes: pays, gerencia: { ligado: true, contas: [] } });
     c.g.falha = "sem resposta";
     await c.em(3, 9);
     await c.em(3, 9, 1);
@@ -260,9 +260,9 @@ describe("o pagamento em Contas a pagar", () => {
 });
 
 describe("a guia do eSocial", () => {
-  const outubro = [5, 7, 9, 12, 14, 16].map((d) => vem(d, {}, 10));
+  const october = [5, 7, 9, 12, 14, 16].map((d) => comes(d, {}, 10));
   it("aparece 7 dias antes, avisa na véspera e sai quando paga; o Desfazer traz de volta", async () => {
-    const c = casa({ eventos: outubro, opcoes: { avisar: true } });
+    const c = home({ eventos: october, opcoes: { avisar: true } });
     await c.em(11, 9);
     assert.equal(c.cartao().guia, undefined);
     await c.em(12, 9);
@@ -275,28 +275,28 @@ describe("a guia do eSocial", () => {
     assert.equal(c.avisos()[0].message, "É a de 10/2026. Depois de pagar, marque no Agora.");
     await c.em(25, 9);
     assert.equal(c.cartao().guia.dias, -6, "vencida");
-    c.home.diarista.pagouGuia("2026-10");
+    c.home.diarista.guidePaid("2026-10");
     c.home.rebuild();
     assert.equal(c.cartao().guia, undefined);
-    c.home.diarista.pagouGuia("2026-10", false);
+    c.home.diarista.guidePaid("2026-10", false);
     c.home.rebuild();
     assert.equal(c.cartao().guia.mes, "2026-10");
-    assert.throws(() => c.home.diarista.pagouGuia("ontem"), /Mês inválido/);
+    assert.throws(() => c.home.diarista.guidePaid("ontem"), /Mês inválido/);
     await c.em(30, 9);
     assert.equal(c.cartao().guia, undefined, "10 dias depois, sai sozinha");
   });
   it("com o dia da pessoa: no começo do mês, a guia aparece ainda no mês trabalhado", async () => {
-    const c = casa({ eventos: outubro, opcoes: { dia: 3 } });
+    const c = home({ eventos: october, opcoes: { dia: 3 } });
     await c.em(1, 9);
     assert.deepEqual(c.cartao().guia, { mes: "2026-10", vence: "2026-11-03", dias: 2 });
     assert.equal(c.cartao().diaDaTabela, 20);
     assert.equal(c.cartao().diasSemGuia, 2, "a tela diz os dias da tabela");
-    const d = casa({ eventos: [2, 4, 6, 9, 11, 13].map((x) => vem(x)), opcoes: { dia: 1 } });
+    const d = home({ eventos: [2, 4, 6, 9, 11, 13].map((x) => comes(x)), opcoes: { dia: 1 } });
     await d.em(27, 9);
     assert.deepEqual(d.cartao().guia, { mes: "2026-11", vence: "2026-12-01", dias: 4 });
   });
   it("quem vem 2 dias por semana não tem guia", async () => {
-    const c = casa({ eventos: [5, 7, 12, 14, 19, 21].map((d) => vem(d, {}, 10)) });
+    const c = home({ eventos: [5, 7, 12, 14, 19, 21].map((d) => comes(d, {}, 10)) });
     await c.em(16, 9);
     assert.equal(c.cartao().guia, undefined);
   });
@@ -304,22 +304,22 @@ describe("a guia do eSocial", () => {
 
 describe("os produtos de limpeza do EconomIA", () => {
   it("só com o endereço no arquivo de lá; a chave e o nome do app vão no pedido", async () => {
-    const vistos = [];
+    const seenItems = [];
     const srv = http.createServer((req, res) => {
-      vistos.push([req.method, req.url, req.headers["x-app"], req.headers.authorization]);
+      seenItems.push([req.method, req.url, req.headers["x-app"], req.headers.authorization]);
       res.setHeader("content-type", "application/json");
       res.end(JSON.stringify({ produtos: [" Água   sanitária ", "Esponja", "Esponja", "", null] }));
     });
     await new Promise((r) => srv.listen(0, "127.0.0.1", r));
     try {
-      const l = new Limpeza({ shareDir: dir, log: makeLog() });
-      const grava = (j) => (fs.mkdirSync(path.join(dir, "economia"), { recursive: true }), fs.writeFileSync(path.join(dir, "economia", "integracao.json"), JSON.stringify({ chave: "k", url: `http://127.0.0.1:${srv.address().port}`, ...j })));
-      grava({ compras: "/api/integracao/compras", compras_de: ["CronologIA"] });
+      const l = new CleaningList({ shareDir: dir, log: makeLog() });
+      const writes = (j) => (fs.mkdirSync(path.join(dir, "economia"), { recursive: true }), fs.writeFileSync(path.join(dir, "economia", "integracao.json"), JSON.stringify({ chave: "k", url: `http://127.0.0.1:${srv.address().port}`, ...j })));
+      writes({ compras: "/api/integracao/compras", compras_de: ["CronologIA"] });
       assert.equal(l.info(), null, "um EconomIA de antes");
-      grava({ limpeza: "/api/integracao/limpeza" });
+      writes({ limpeza: "/api/integracao/limpeza" });
       mock.timers.reset();
       assert.deepEqual(await l.produtos(), ["Água sanitária", "Esponja"]);
-      assert.deepEqual(vistos, [["GET", "/api/integracao/limpeza", "CronologIA", "Bearer k"]]);
+      assert.deepEqual(seenItems, [["GET", "/api/integracao/limpeza", "CronologIA", "Bearer k"]]);
     } finally {
       srv.close();
     }

@@ -1,101 +1,101 @@
 /* O Adicionar aberto pelo CorrerIA. */
-import { BASE, GRAVANDO, copia } from "../api/server.js";
-import { JN, fechaJanela, pedeFechar, sairAberto } from "../components/window.js";
-import { poeSetorAdd } from "../screens/compare.js";
-import { abreItemJn, pintaListaAdd, setADD_LISTA } from "../screens/item-window.js";
-import { CAMPOS_KEY, OUTRO_AVISO, abreRep, camposFechados, setOUTRO_AVISO } from "../screens/restock-form.js";
-import { $, NOVO } from "./boot.js";
-import { tudo } from "./navigation.js";
-import { estado, setEstado } from "./state.js";
+import { BASE, RECORDING, backup } from "../api/server.js";
+import { DLG, closeDialog, asksClose, leaveOpen } from "../components/window.js";
+import { putSectorAdd } from "../screens/compare.js";
+import { openItemDialog, renderListAdd, setADDLIST } from "../screens/item-window.js";
+import { FIELDS_KEY, OTHER_NOTICE, openRepeat, closedFields, setOTHERNOTICE } from "../screens/restock-form.js";
+import { $, NEW } from "./boot.js";
+import { everything } from "./navigation.js";
+import { state, setState } from "./state.js";
 
-$('novoListaEsc').addEventListener('click', function(e){ var b = e.target.closest('button[data-v]'); if (b){ setADD_LISTA(b.dataset.v); pintaListaAdd(); } });
-$('novoSetorEsc').addEventListener('click', function(e){ var b = e.target.closest('button[data-v]'); if (b) poeSetorAdd(b.dataset.v); });
+$('novoListaEsc').addEventListener('click', function(e){ var b = e.target.closest('button[data-v]'); if (b){ setADDLIST(b.dataset.v); renderListAdd(); } });
+$('novoSetorEsc').addEventListener('click', function(e){ var b = e.target.closest('button[data-v]'); if (b) putSectorAdd(b.dataset.v); });
 // os campos da janela que fecham pelo título (o aparelho lembra os fechados, como o A cada da Reposição)
-export function pintaCamposAdd(){
-  var f = camposFechados();
+export function renderAddFields(){
+  var f = closedFields();
   Array.prototype.forEach.call($('addArea').querySelectorAll('[data-acampo]'), function(c){
     var k = c.dataset.acampo, fe = f.indexOf('add-' + k) >= 0, tt = c.querySelector('[data-adobra]'), v = tt.querySelector('.fl-val'), s = c.querySelector('.escolhas');
     c.classList.toggle('fechado', fe); tt.setAttribute('aria-expanded', String(!fe));
     if (v && s) v.textContent = '· ' + ((s.querySelector('[aria-pressed="true"]') || {}).textContent || 'Nenhuma');
   });
 }
-export function abreCampoAdd(k){ var c = $('addArea').querySelector('[data-acampo="' + k + '"]'); if (c){ c.classList.remove('fechado'); c.querySelector('[data-adobra]').setAttribute('aria-expanded', 'true'); } }
-function dobraCampoAdd(tt){
-  var k = 'add-' + tt.dataset.adobra, l = camposFechados().filter(function(x){ return x !== k; });
+export function openAddField(k){ var c = $('addArea').querySelector('[data-acampo="' + k + '"]'); if (c){ c.classList.remove('fechado'); c.querySelector('[data-adobra]').setAttribute('aria-expanded', 'true'); } }
+function foldAddField(tt){
+  var k = 'add-' + tt.dataset.adobra, l = closedFields().filter(function(x){ return x !== k; });
   if (tt.getAttribute('aria-expanded') === 'true') l.push(k);
-  try { localStorage.setItem(CAMPOS_KEY, JSON.stringify(l)); } catch { /* sem localStorage */ }
-  pintaCamposAdd();
+  try { localStorage.setItem(FIELDS_KEY, JSON.stringify(l)); } catch { /* sem localStorage */ }
+  renderAddFields();
 }
-$('addArea').addEventListener('click', function(e){ var tt = e.target.closest('[data-adobra]'); if (tt) dobraCampoAdd(tt); });
-$('addArea').addEventListener('keydown', function(e){ var tt = e.target.closest('[data-adobra]'); if (tt && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); dobraCampoAdd(tt); } });
+$('addArea').addEventListener('click', function(e){ var tt = e.target.closest('[data-adobra]'); if (tt) foldAddField(tt); });
+$('addArea').addEventListener('keydown', function(e){ var tt = e.target.closest('[data-adobra]'); if (tt && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); foldAddField(tt); } });
 // dois por linha; com um número ímpar à vista (sem a IA, sem o Falar, sem o Histórico), o último ocupa a linha
-export function arrumaTiles(){
+export function tidiesTiles(){
   var ts = [].filter.call(document.querySelectorAll('.ler-tiles > .ler-tile'), function(x){ x.style.gridColumn = ''; return !x.hidden && getComputedStyle(x).display !== 'none'; });
   if (ts.length % 2) ts[ts.length - 1].style.gridColumn = '1 / -1';
 }
-function abreRepJn(){
-  var antes = estado.reposicao.map(function(r){ return r.id; });
-  abreRep(null);
-  return function(){ return estado.reposicao.filter(function(r){ return antes.indexOf(r.id) < 0; }).map(function(r){ return r.nome; }); };
+function openRepeatDialog(){
+  var before = state.reposicao.map(function(r){ return r.id; });
+  openRepeat(null);
+  return function(){ return state.reposicao.filter(function(r){ return before.indexOf(r.id) < 0; }).map(function(r){ return r.nome; }); };
 }
-var NOVO_ABRE = {item:abreItemJn, reposicao:abreRepJn};
-function avisaNovo(o){ if (window.parent !== window) window.parent.postMessage(o, location.origin); }
+var NEW_OPENS = {item:openItemDialog, reposicao:openRepeatDialog};
+function notifiesNew(o){ if (window.parent !== window) window.parent.postMessage(o, location.origin); }
 /* nessa janela, o que limpa ou fecha espera gravar (aoGravar). Sem gravar, ela fica com o que a pessoa escreveu e com o aviso, como nos
    outros apps; fechada no meio, vai o erro 'salvar', e o CorrerIA avisa */
-export function aoGravar(fn){ if (NOVO) NOVO.aoGravar = fn; else fn(); }
-if (NOVO) ['click', 'submit'].forEach(function(ev){  // gravando, o segundo toque não vale; o X, sim
-  $('jnCorpo').addEventListener(ev, function(e){ if (GRAVANDO){ e.stopPropagation(); e.preventDefault(); } }, true);
+export function onWrite(fn){ if (NEW) NEW.aoGravar = fn; else fn(); }
+if (NEW) ['click', 'submit'].forEach(function(ev){  // gravando, o segundo toque não vale; o X, sim
+  $('jnCorpo').addEventListener(ev, function(e){ if (RECORDING){ e.stopPropagation(); e.preventDefault(); } }, true);
 });
-function fimNovo(ev, nomes, erro){
-  if (NOVO.fim) return;
-  NOVO.fim = true;
-  var o = {novo:ev, tipo:NOVO.tipo};
-  if (erro) o.erro = erro;
-  if (nomes) o.nome = nomes.length === 1 ? nomes[0] : nomes.length + ' itens';
-  avisaNovo(o);
-  fechaJanela();
+function newEnd(ev, names, error){
+  if (NEW.fim) return;
+  NEW.fim = true;
+  var o = {novo:ev, tipo:NEW.tipo};
+  if (error) o.erro = error;
+  if (names) o.nome = names.length === 1 ? names[0] : names.length + ' itens';
+  notifiesNew(o);
+  closeDialog();
 }
-export function abreNovo(){
-  if (!NOVO_ABRE.hasOwnProperty(NOVO.tipo)){ NOVO.fim = true; avisaNovo({novo:'fechou', tipo:NOVO.tipo, erro:'tipo'}); return; }
-  NOVO.novos = NOVO_ABRE[NOVO.tipo]();
-  var depois = JN.aoFechar;
-  // fechou sem nada novo: o X, o Cancelar, o Descartar, o Esc; com algo ainda gravando, quem avisa é o novoGravou,
+export function opensNew(){
+  if (!NEW_OPENS.hasOwnProperty(NEW.tipo)){ NEW.fim = true; notifiesNew({novo:'fechou', tipo:NEW.tipo, erro:'tipo'}); return; }
+  NEW.novos = NEW_OPENS[NEW.tipo]();
+  var after = DLG.aoFechar;
+  // fechou sem nada novo: o X, o Cancelar, o Descartar, o Esc; com algo ainda gravando, quem avisa é o newSaved,
   // e em 3 s sem resposta vai o erro: a janela em branco não fica por cima do CorrerIA
-  JN.aoFechar = function(){
-    depois();
-    if (!novosNaoVistos().length) fimNovo('fechou');
-    else setTimeout(function(){ fimNovo('fechou', null, 'salvar'); }, 3000);
+  DLG.aoFechar = function(){
+    after();
+    if (!unseenNew().length) newEnd('fechou');
+    else setTimeout(function(){ newEnd('fechou', null, 'salvar'); }, 3000);
   };
-  avisaNovo({novo:'pronto', tipo:NOVO.tipo});
+  notifiesNew({novo:'pronto', tipo:NEW.tipo});
 }
 // depois de cada gravação (o salvar): o que entrou desde que a janela abriu foi salvo; sem gravar, nada entrou. O que entrou e ainda não
 // foi avisado (o Adicionar e abrir outro avisa o adicionado e deixa a janela aberta)
-function novosNaoVistos(){
-  var v = NOVO.vistos || (NOVO.vistos = {});
-  return NOVO.novos().filter(function(x){ return !v[x]; });
+function unseenNew(){
+  var v = NEW.vistos || (NEW.vistos = {});
+  return NEW.novos().filter(function(x){ return !v[x]; });
 }
-export function novoGravou(ok){
-  var outro = OUTRO_AVISO; setOUTRO_AVISO(false);
-  if (!NOVO || !NOVO.novos || NOVO.fim) return;
-  var gravado = NOVO.aoGravar; NOVO.aoGravar = null;
+export function newSaved(ok){
+  var other = OTHER_NOTICE; setOTHERNOTICE(false);
+  if (!NEW || !NEW.novos || NEW.fim) return;
+  var written = NEW.aoGravar; NEW.aoGravar = null;
   if (!ok){
-    setEstado(copia(BASE)); $('addMsg').textContent = ''; tudo();
-    if (!JN) fimNovo('fechou', null, 'salvar');
+    setState(backup(BASE)); $('addMsg').textContent = ''; everything();
+    if (!DLG) newEnd('fechou', null, 'salvar');
     return;
   }
-  if (gravado) gravado();
-  var n = novosNaoVistos();
-  if (n.length && outro && JN){
-    n.forEach(function(x){ NOVO.vistos[x] = true; });
-    avisaNovo({novo:'adicionado', tipo:NOVO.tipo, nome:n.length === 1 ? n[0] : n.length + ' itens'});
+  if (written) written();
+  var n = unseenNew();
+  if (n.length && other && DLG){
+    n.forEach(function(x){ NEW.vistos[x] = true; });
+    notifiesNew({novo:'adicionado', tipo:NEW.tipo, nome:n.length === 1 ? n[0] : n.length + ' itens'});
     return;
   }
-  if (n.length) fimNovo('salvo', n);
-  else if (!JN) fimNovo('fechou');
+  if (n.length) newEnd('salvo', n);
+  else if (!DLG) newEnd('fechou');
 }
 window.addEventListener('message', function(e){
-  if (!NOVO || e.source !== window.parent || e.origin !== location.origin || !e.data || e.data.novo !== 'fechar') return;
-  if (sairAberto()){ $('sairJn').hidden = true; JN.foto = null; fechaJanela(); }
-  else if (JN) pedeFechar();
-  else if (NOVO.novos) fimNovo('fechou', null, 'salvar');  // fechada, e a gravação sem resposta
+  if (!NEW || e.source !== window.parent || e.origin !== location.origin || !e.data || e.data.novo !== 'fechar') return;
+  if (leaveOpen()){ $('sairJn').hidden = true; DLG.foto = null; closeDialog(); }
+  else if (DLG) asksClose();
+  else if (NEW.novos) newEnd('fechou', null, 'salvar');  // fechada, e a gravação sem resposta
 });

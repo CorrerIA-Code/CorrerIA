@@ -2,12 +2,12 @@
 // texto maior que uma folha (helpers/writing.js). Uma lista inventada, de Ana e Beto.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { juntar, levaCursor } from "../rootfs/app/data/merge.js";
-import { MAX_TEXT, dividirTexto, setCheck, uncheckAll } from "../rootfs/app/helpers/writing.js";
+import { doMerge, moveCursor } from "../rootfs/app/data/merge.js";
+import { MAX_TEXT, splitText, setCheck, uncheckAll } from "../rootfs/app/helpers/writing.js";
 
 describe("juntar: linhas diferentes ficam as duas", () => {
   // [o que é, o texto de antes, o de Ana, o de Beto, os dois juntos]
-  for (const [nome, antes, ana, beto, junto] of [
+  for (const [name, before, ana, beto, together] of [
     ["ninguém mudou", "Pão", "Pão", "Pão", "Pão"],
     ["só Ana mudou", "Pão", "Pão\nLeite", "Pão", "Pão\nLeite"],
     ["só Beto mudou", "Pão", "Pão", "Pão\nOvos", "Pão\nOvos"],
@@ -27,64 +27,64 @@ describe("juntar: linhas diferentes ficam as duas", () => {
     ["Ana tirou uma, Beto mudou outra", "a\nb\nc", "b\nc", "a\nb\nc!", "b\nc!"],
     ["Ana tirou a linha em branco que Beto encheu", "x\n\ny", "x\ny", "x\nescrita\ny", "x\nescrita\ny"],
   ])
-    it(nome, () => assert.equal(juntar(antes, ana, beto), junto));
+    it(name, () => assert.equal(doMerge(before, ana, beto), together));
 
   it("a mesma linha com dois textos: não escolhe (ficam as duas versões da folha)", () => {
-    assert.equal(juntar("texto", "texto da Ana", "texto do Beto"), null);
-    assert.equal(juntar("a\nb\nc", "a\nc", "a\nb com mais\nc"), null, "Ana tirou a linha em que Beto escreveu");
-    assert.equal(juntar("☐ Pão", "☐ Pão francês", "☑ Leite"), null, "Beto marcou e trocou a linha toda");
-    assert.equal(juntar("a\nb", "um texto só no lugar", "a!\nb"), null, "Ana trocou tudo");
+    assert.equal(doMerge("texto", "texto da Ana", "texto do Beto"), null);
+    assert.equal(doMerge("a\nb\nc", "a\nc", "a\nb com mais\nc"), null, "Ana tirou a linha em que Beto escreveu");
+    assert.equal(doMerge("☐ Pão", "☐ Pão francês", "☑ Leite"), null, "Beto marcou e trocou a linha toda");
+    assert.equal(doMerge("a\nb", "um texto só no lugar", "a!\nb"), null, "Ana trocou tudo");
   });
 
   it("4 mil mudanças ao acaso dos dois lados: nenhuma linha escrita se perde, e a ordem de quem salva não muda o que fica", () => {
     let x = 7;
     const r = (n) => ((x = (x * 1103515245 + 12345) & 0x7fffffff) >> 8) % n;
     let seq = 0;
-    const nova = () => `${["☐ ", "☑ ", "- ", ""][r(4)]}item ${++seq}`;
-    const mexe = (t) => {
+    const newOne = () => `${["☐ ", "☑ ", "- ", ""][r(4)]}item ${++seq}`;
+    const touches = (t) => {
       const l = t.split("\n");
       for (let i = 0; i <= r(3); i++) {
         const at = r(l.length);
         const op = r(4);
-        if (op === 0) l.splice(at, 0, nova());
+        if (op === 0) l.splice(at, 0, newOne());
         else if (op === 1 && l.length > 1) l.splice(at, 1);
         else if (op === 2) l[at] = /^☐/.test(l[at]) ? l[at].replace("☐", "☑") : l[at].replace("☑", "☐");
         else l[at] += ` mais ${++seq}`;
       }
       return l.join("\n");
     };
-    const linhas = (t) => t.split("\n").map((l) => l.replace(/^[☐☑] /, ""));
-    let juntos = 0;
+    const rows = (t) => t.split("\n").map((l) => l.replace(/^[☐☑] /, ""));
+    let togetherList = 0;
     for (let n = 0; n < 4000; n++) {
-      const antes = Array.from({ length: 1 + r(7) }, () => (r(9) ? nova() : "")).join("\n");
-      const [ana, beto] = [mexe(antes), mexe(antes)];
-      const j = juntar(antes, ana, beto);
-      const k = juntar(antes, beto, ana);
+      const before = Array.from({ length: 1 + r(7) }, () => (r(9) ? newOne() : "")).join("\n");
+      const [ana, beto] = [touches(before), touches(before)];
+      const j = doMerge(before, ana, beto);
+      const k = doMerge(before, beto, ana);
       assert.equal(j == null, k == null);
       if (j == null) continue;
-      juntos++;
-      assert.deepEqual(linhas(j).sort(), linhas(k).sort());
-      const tinha = new Set(linhas(antes));
-      const ficou = new Set(linhas(j));
-      for (const l of [...linhas(ana), ...linhas(beto)]) assert.ok(tinha.has(l) || ficou.has(l), JSON.stringify({ antes, ana, beto, j, l }));
+      togetherList++;
+      assert.deepEqual(rows(j).sort(), rows(k).sort());
+      const had = new Set(rows(before));
+      const stayed = new Set(rows(j));
+      for (const l of [...rows(ana), ...rows(beto)]) assert.ok(had.has(l) || stayed.has(l), JSON.stringify({ antes: before, ana, beto, j, l }));
     }
-    assert.ok(juntos > 2500, String(juntos));
+    assert.ok(togetherList > 2500, String(togetherList));
   });
 
   it("uma folha enorme mudada dos dois lados não prende o app", () => {
     const g = Array.from({ length: 6000 }, (_, i) => `linha ${i}`);
     const t0 = performance.now();
-    const j = juntar(g.join("\n"), g.map((l, i) => (i % 7 ? l : `${l}!`)).join("\n"), g.map((l, i) => (i % 7 === 3 ? `${l}?` : l)).join("\n"));
+    const j = doMerge(g.join("\n"), g.map((l, i) => (i % 7 ? l : `${l}!`)).join("\n"), g.map((l, i) => (i % 7 === 3 ? `${l}?` : l)).join("\n"));
     assert.equal(j.split("\n").filter((l) => /[!?]$/.test(l)).length, 858 + 857);
     // tudo trocado dos dois lados: acima do teto, uma mudança só, sem comparar linha com linha
-    assert.equal(juntar(g.join("\n"), g.map((l) => `Ana ${l}`).join("\n"), `${g.join("\n")}\nBeto`).split("\n").length, 6001);
+    assert.equal(doMerge(g.join("\n"), g.map((l) => `Ana ${l}`).join("\n"), `${g.join("\n")}\nBeto`).split("\n").length, 6001);
     assert.ok(performance.now() - t0 < 2000);
   });
 });
 
 describe("levaCursor: quem está escrevendo continua na mesma palavra", () => {
   // o | é o cursor
-  for (const [nome, antes, depois] of [
+  for (const [name, before, after] of [
     ["uma linha nova em cima", "a\n☐ Lei|te", "a\n☐ Ovos\n☐ Lei|te"],
     ["uma linha a menos em cima", "a\nb\nc|", "a\nc|"],
     ["uma linha nova embaixo", "oi|", "oi|\nmais"],
@@ -94,9 +94,9 @@ describe("levaCursor: quem está escrevendo continua na mesma palavra", () => {
     ["saiu, e era a última", "a\nb|", "a|"],
     ["nada mudou", "a\n|b", "a\n|b"],
   ])
-    it(nome, () => {
-      const [t, d] = [antes, depois].map((s) => s.split("|").join(""));
-      assert.equal(levaCursor(t, d, antes.indexOf("|")), depois.indexOf("|"));
+    it(name, () => {
+      const [t, d] = [before, after].map((s) => s.split("|").join(""));
+      assert.equal(moveCursor(t, d, before.indexOf("|")), after.indexOf("|"));
     });
 });
 
@@ -120,26 +120,26 @@ describe("setCheck e uncheckAll: a caixa pelo texto da linha", () => {
 });
 
 describe("dividirTexto: o que passa de uma folha segue em outras", () => {
-  const junta = (t, partes) => partes.forEach((p, i) => assert.equal(t.slice(p.de, p.de + p.texto.length), p.texto, `parte ${i}`));
+  const merge = (t, parts) => parts.forEach((p, i) => assert.equal(t.slice(p.de, p.de + p.texto.length), p.texto, `parte ${i}`));
   it("cabe: um pedaço só, como veio", () => {
-    assert.deepEqual(dividirTexto("Pão\nLeite", 20), [{ de: 0, texto: "Pão\nLeite" }]);
-    assert.deepEqual(dividirTexto(""), [{ de: 0, texto: "" }]);
+    assert.deepEqual(splitText("Pão\nLeite", 20), [{ de: 0, texto: "Pão\nLeite" }]);
+    assert.deepEqual(splitText(""), [{ de: 0, texto: "" }]);
     assert.equal(MAX_TEXT, 50000);
   });
   it("no fim de uma linha; nenhuma linha se perde nem se parte", () => {
     const t = Array.from({ length: 40 }, (_, i) => `linha ${i}`).join("\n");
-    const partes = dividirTexto(t, 50);
-    assert.ok(partes.length > 5 && partes.every((p) => p.texto.length <= 50));
-    assert.equal(partes.map((p) => p.texto).join("\n"), t);
-    junta(t, partes);
-    assert.deepEqual(dividirTexto("aaaa\nbbbb", 4).map((p) => p.texto), ["aaaa", "bbbb"], "a linha do tamanho exato");
+    const parts = splitText(t, 50);
+    assert.ok(parts.length > 5 && parts.every((p) => p.texto.length <= 50));
+    assert.equal(parts.map((p) => p.texto).join("\n"), t);
+    merge(t, parts);
+    assert.deepEqual(splitText("aaaa\nbbbb", 4).map((p) => p.texto), ["aaaa", "bbbb"], "a linha do tamanho exato");
   });
   it("uma linha maior que a folha: entre duas palavras; uma palavra maior que a folha: no limite, sem partir um emoji", () => {
-    assert.deepEqual(dividirTexto("um dois tres", 6).map((p) => p.texto), ["um", "dois", "tres"]);
-    assert.deepEqual(dividirTexto("abcdefgh", 3).map((p) => p.texto), ["abc", "def", "gh"]);
-    assert.deepEqual(dividirTexto("ab😀cd", 3).map((p) => p.texto), ["ab", "😀c", "d"]);
+    assert.deepEqual(splitText("um dois tres", 6).map((p) => p.texto), ["um", "dois", "tres"]);
+    assert.deepEqual(splitText("abcdefgh", 3).map((p) => p.texto), ["abc", "def", "gh"]);
+    assert.deepEqual(splitText("ab😀cd", 3).map((p) => p.texto), ["ab", "😀c", "d"]);
   });
   it("sobrou só espaço no fim: não vira uma folha em branco", () => {
-    assert.deepEqual(dividirTexto("aaaa\n\n  \n", 4), [{ de: 0, texto: "aaaa" }]);
+    assert.deepEqual(splitText("aaaa\n\n  \n", 4), [{ de: 0, texto: "aaaa" }]);
   });
 });

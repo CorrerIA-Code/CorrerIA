@@ -11,18 +11,18 @@ import unittest.mock as mock
 from _boot import UnitBase, server
 
 SENSOR = "sensor.celular_da_ana_app_em_uso"  # o nome muda com a língua do celular: vale o unique_id do registro
-CASA, MUSICA, MERCADO = "com.exemplo.casaconectada", "com.exemplo.musicaja", "com.exemplo.mercadinho"
+HOME, MUSIC, GROCERY = "com.exemplo.casaconectada", "com.exemplo.musicaja", "com.exemplo.mercadinho"
 
 
-def quando(**delta) -> str:
+def when(**delta) -> str:
     return (datetime.now().astimezone() - timedelta(**delta)).isoformat(timespec="seconds")
 
 
-def estado(pkg, t, label=""):
+def state(pkg, t, label=""):
     return {"entity_id": SENSOR, "state": pkg, "last_changed": t, "last_updated": t, "attributes": {"Label": label} if label else {}}
 
 
-class ComHA(UnitBase):
+class WithHA(UnitBase):
     """Com o Home Assistant de mentira: o sensor no registro (no celular da Ana) e o histórico dele."""
 
     def setUp(self):
@@ -31,16 +31,16 @@ class ComHA(UnitBase):
         self.ha.registry = [{"entity_id": "device_tracker.aparelho_ana", "device_id": "d-ana", "platform": "mobile_app", "unique_id": "abc123_location"},
                             {"entity_id": SENSOR, "device_id": "d-ana", "platform": "mobile_app", "unique_id": "abc123_last_used_app"},
                             {"entity_id": "sensor.celular_da_ana_bateria", "device_id": "d-ana", "platform": "mobile_app", "unique_id": "abc123_battery_level"}]
-        self.ha.states.append({"entity_id": SENSOR, "state": CASA, "last_changed": quando(days=1), "attributes": {"Label": "Casa Conectada"}})
+        self.ha.states.append({"entity_id": SENSOR, "state": HOME, "last_changed": when(days=1), "attributes": {"Label": "Casa Conectada"}})
         self.store.settings["news_sensores"] = [SENSOR]
-        self.ha.history[SENSOR] = [estado(CASA, quando(days=3), "Casa Conectada"), estado(MUSICA, quando(days=2), "Música Já"),
-                                   estado("unavailable", quando(days=2, hours=-1)), estado(CASA, quando(days=1), "Casa Conectada")]
+        self.ha.history[SENSOR] = [state(HOME, when(days=3), "Casa Conectada"), state(MUSIC, when(days=2), "Música Já"),
+                                   state("unavailable", when(days=2, hours=-1)), state(HOME, when(days=1), "Casa Conectada")]
 
-    def historicos(self):
+    def histories(self):
         return [r for r in self.ha.requests if r["method"] == "GET" and r["path"].startswith("/core/api/history/period/")]
 
 
-class Sensores(ComHA):
+class Sensors(WithHA):
     def house(self):
         return [(x["entity"], x["agora"], x["pessoas"], x["on"], x["sugestao"]) for x in server.read_house()[0]]
 
@@ -63,54 +63,54 @@ class Sensores(ComHA):
 
     def test_a_sugestao_sai_do_que_o_sensor_diz(self):
         self.store.settings["news_sensores"] = ["sensor.saiu"]
-        self.ha.states += [{"entity_id": "sensor.qualquer_nome", "state": MERCADO, "attributes": {"friendly_name": "Tela do Beto"}}, {"entity_id": "sensor.versao", "state": "1.2.3", "attributes": {}}, {"entity_id": "switch.x", "state": MERCADO}]
-        self.assertEqual(self.house(), [("sensor.saiu", "", [], True, False), (SENSOR, "Casa Conectada", ["Ana"], False, True), ("sensor.qualquer_nome", MERCADO, [], False, False)])
+        self.ha.states += [{"entity_id": "sensor.qualquer_nome", "state": GROCERY, "attributes": {"friendly_name": "Tela do Beto"}}, {"entity_id": "sensor.versao", "state": "1.2.3", "attributes": {}}, {"entity_id": "switch.x", "state": GROCERY}]
+        self.assertEqual(self.house(), [("sensor.saiu", "", [], True, False), (SENSOR, "Casa Conectada", ["Ana"], False, True), ("sensor.qualquer_nome", GROCERY, [], False, False)])
         self.assertTrue(server.read_house()[0][0]["sumiu"])
 
 
-class Coleta(ComHA):
+class Collection(WithHA):
     def test_junta_os_apps_do_historico(self):
         d = server.apps_collect(force=True)
-        self.assertEqual(sorted(d["apps"]), [CASA, MUSICA], "unavailable não é app")
-        a = d["apps"][CASA]
+        self.assertEqual(sorted(d["apps"]), [HOME, MUSIC], "unavailable não é app")
+        a = d["apps"][HOME]
         self.assertEqual((a["nome"], a["vezes"], a["dias"], a["pessoas"]), ("Casa Conectada", 2, 2, ["Ana"]))
-        self.assertEqual((d["apps"][MUSICA]["nome"], d["apps"][MUSICA]["vezes"]), ("Música Já", 1))
+        self.assertEqual((d["apps"][MUSIC]["nome"], d["apps"][MUSIC]["vezes"]), ("Música Já", 1))
         self.assertEqual(d["sensores"], 1)
         self.assertEqual([(x["entity"], x["pessoas"], x["on"]) for x in d["celulares"]], [(SENSOR, ["Ana"], True)], "os celulares, para as Opções")
         with mock.patch.object(server, "apps_collect", lambda force=False: d):
             self.assertEqual(server.apps_overview()["celulares"], ["Ana"])
-        self.assertEqual(server.BANCO.ler("apps")["apps"], d["apps"])
-        self.assertIn("filter_entity_id=" + SENSOR, self.historicos()[0]["path"])
+        self.assertEqual(server.DATABASE.read("apps")["apps"], d["apps"])
+        self.assertIn("filter_entity_id=" + SENSOR, self.histories()[0]["path"])
 
     def test_a_segunda_leitura_so_traz_o_que_veio_depois(self):
         server.apps_collect(force=True)
-        self.ha.history[SENSOR].append(estado(MERCADO, quando(seconds=-30), "Mercadinho"))  # depois da primeira leitura
+        self.ha.history[SENSOR].append(state(GROCERY, when(seconds=-30), "Mercadinho"))  # depois da primeira leitura
         d = server.apps_collect(force=True)
-        self.assertEqual(d["apps"][CASA]["vezes"], 2, "o estado de antes da leitura (o primeiro do histórico) não conta de novo")
-        self.assertEqual(d["apps"][MERCADO]["vezes"], 1)
+        self.assertEqual(d["apps"][HOME]["vezes"], 2, "o estado de antes da leitura (o primeiro do histórico) não conta de novo")
+        self.assertEqual(d["apps"][GROCERY]["vezes"], 1)
 
     def test_apagar_um_app_volta_so_se_for_usado_depois(self):
         """Apagado da lista, sai com o que foi achado, a escolha e o nome dado; o uso de antes não traz de volta, um uso depois de apagar traz (como
         novo); adicionado de novo pela pessoa, volta também."""
         server.apps_collect(force=True)
         n = server.news_read()
-        n["apps"][CASA] = {"at": quando(hours=1), "news": {"novidades": []}}
-        n["apps_triagem"][CASA] = {"conferir": True}
-        n["apps_nomes"][CASA] = "Casa Esperta"
+        n["apps"][HOME] = {"at": when(hours=1), "news": {"novidades": []}}
+        n["apps_triagem"][HOME] = {"conferir": True}
+        n["apps_nomes"][HOME] = "Casa Esperta"
         server.write_json_atomic(server.NEWS_FILE, n)
         with mock.patch.object(server, "need_apps_on", lambda: None), mock.patch.object(server, "news_overview", lambda: {}):
-            server.app_remove(CASA)
+            server.app_remove(HOME)
             with self.assertRaises(server.ApiError) as e:
-                server.app_remove(CASA)
+                server.app_remove(HOME)
             self.assertEqual(e.exception.status, 404)
         n = server.news_read()
-        self.assertEqual((CASA in n["apps"], CASA in n["apps_triagem"], CASA in n["apps_nomes"]), (False, False, False))
+        self.assertEqual((HOME in n["apps"], HOME in n["apps_triagem"], HOME in n["apps_nomes"]), (False, False, False))
         d = server.apps_collect(force=True)
-        self.assertNotIn(CASA, d["apps"], "o uso de antes não traz de volta")
-        self.assertIn(CASA, d["apagados"])
-        self.ha.history[SENSOR].append(estado(CASA, quando(seconds=-30), "Casa Conectada"))
+        self.assertNotIn(HOME, d["apps"], "o uso de antes não traz de volta")
+        self.assertIn(HOME, d["apagados"])
+        self.ha.history[SENSOR].append(state(HOME, when(seconds=-30), "Casa Conectada"))
         d = server.apps_collect(force=True)
-        self.assertEqual((CASA in d["apps"], CASA in d["apagados"]), (True, False), "usado depois de apagar: volta")
+        self.assertEqual((HOME in d["apps"], HOME in d["apagados"]), (True, False), "usado depois de apagar: volta")
 
     def test_um_app_so_por_nome(self):
         """O app que a IA achou num print (outro pacote) e o que o celular usa, com o mesmo nome, viram um só: fica o visto no celular, com o nome
@@ -118,43 +118,43 @@ class Coleta(ComHA):
         IA = "com.palpite.casaconectada"
         server.apps_collect(force=True)
         a = server.apps_read()
-        a["apps"][IA] = {"nome": "Casa Conectada", "vezes": 0, "dias": 0, "dia": "", "primeiro": quando(days=5), "ultimo": "",
-                         "pessoas": ["Beto"], "origem": "ia", "adicionado": quando(days=5)}
+        a["apps"][IA] = {"nome": "Casa Conectada", "vezes": 0, "dias": 0, "dia": "", "primeiro": when(days=5), "ultimo": "",
+                         "pessoas": ["Beto"], "origem": "ia", "adicionado": when(days=5)}
         server.write_json_atomic(server.APPS_FILE, a)
         n = server.news_read()
         n["apps_triagem"][IA] = {"conferir": True, "nome": "Casa Conectada", "manual": True}
-        n["apps_triagem"][CASA] = {"conferir": False, "nome": "casa conectada"}
-        n["apps"][IA] = {"at": quando(hours=1), "news": {"novidades": []}}
+        n["apps_triagem"][HOME] = {"conferir": False, "nome": "casa conectada"}
+        n["apps"][IA] = {"at": when(hours=1), "news": {"novidades": []}}
         n["apps_nomes"][IA] = "Casa Conectada"
         server.write_json_atomic(server.NEWS_FILE, n)
         with mock.patch.object(server, "apps_collect", lambda force=False: server.apps_read()):
-            lista = server.apps_overview()["lista"]
-        self.assertEqual(sorted(x["pacote"] for x in lista), [CASA, MUSICA], "um só, o do celular")
-        casa = next(x for x in lista if x["pacote"] == CASA)
-        self.assertEqual((casa["nome"], casa["conferir"], casa["pessoas"], bool(casa["res"])), ("Casa Conectada", True, ["Ana", "Beto"], True))
+            item_list = server.apps_overview()["lista"]
+        self.assertEqual(sorted(x["pacote"] for x in item_list), [HOME, MUSIC], "um só, o do celular")
+        home = next(x for x in item_list if x["pacote"] == HOME)
+        self.assertEqual((home["nome"], home["conferir"], home["pessoas"], bool(home["res"])), ("Casa Conectada", True, ["Ana", "Beto"], True))
         n = server.news_read()
         self.assertEqual([IA in n[k] for k in ("apps", "apps_triagem", "apps_nomes")], [False, False, False])
-        self.assertEqual(server.apps_read()["iguais"], {IA: CASA})
+        self.assertEqual(server.apps_read()["iguais"], {IA: HOME})
         self.assertFalse(server.apps_dedupe(), "nada mais a juntar")
-        self.ha.history[SENSOR].append(estado(IA, quando(seconds=-30), "Casa Conectada"))
+        self.ha.history[SENSOR].append(state(IA, when(seconds=-30), "Casa Conectada"))
         d = server.apps_collect(force=True)
         self.assertNotIn(IA, d["apps"], "um uso do outro pacote não traz o repetido de volta")
-        self.assertEqual(d["apps"][CASA]["vezes"], 3)
+        self.assertEqual(d["apps"][HOME]["vezes"], 3)
         # adicionado de novo pela IA com o nome de um que já está (qualquer nome: o dado, o da IA ou o do celular): não entra
         with mock.patch.object(server, "need_apps_on", lambda: None), mock.patch.object(server, "news_overview", lambda: {}):
-            r = server.apps_adicionar({"apps": [{"id": "com.outro.palpite", "nome": "casa conectada"}, {"id": "com.exemplo.novo", "nome": "Novo"}]})
+            r = server.apps_add({"apps": [{"id": "com.outro.palpite", "nome": "casa conectada"}, {"id": "com.exemplo.novo", "nome": "Novo"}]})
         self.assertEqual(r["adicionados"], 1)
 
     def test_le_o_historico_de_novo_so_depois_de_10_minutos(self):
         server.apps_collect()
         server.apps_collect()
-        self.assertEqual(len(self.historicos()), 1)
+        self.assertEqual(len(self.histories()), 1)
         server.apps_collect(force=True)
-        self.assertEqual(len(self.historicos()), 2)
+        self.assertEqual(len(self.histories()), 2)
 
     def test_sem_historico_vale_o_estado_de_agora(self):
         del self.ha.history[SENSOR]  # o sensor fora do registro do Home Assistant (recorder)
-        self.assertEqual(sorted(server.apps_collect(force=True)["apps"]), [CASA])
+        self.assertEqual(sorted(server.apps_collect(force=True)["apps"]), [HOME])
 
     def test_sem_sensor_nada(self):
         self.store.settings["news_sensores"], self.ha.registry = [], []
@@ -165,19 +165,19 @@ class Coleta(ComHA):
     def test_historico_que_falha_nao_derruba(self):
         original = server.ha_request
 
-        def falha(method, path, *a, **k):
+        def failure(method, path, *a, **k):
             if path.startswith("/history/"):
                 raise server.ApiError(504, "O Home Assistant não respondeu.")
             return original(method, path, *a, **k)
-        with mock.patch.object(server, "ha_request", falha):
-            self.assertEqual(sorted(server.apps_collect(force=True)["apps"]), [CASA], "vale o estado de agora")
+        with mock.patch.object(server, "ha_request", failure):
+            self.assertEqual(sorted(server.apps_collect(force=True)["apps"]), [HOME], "vale o estado de agora")
 
     def test_no_maximo_300_apps_os_mais_recentes(self):
         with mock.patch.object(server, "APPS_MAX", 1):
-            self.assertEqual(sorted(server.apps_collect(force=True)["apps"]), [CASA], "a Música foi usada há mais tempo")
+            self.assertEqual(sorted(server.apps_collect(force=True)["apps"]), [HOME], "a Música foi usada há mais tempo")
 
 
-class SemHA(UnitBase):
+class NoHA(UnitBase):
     def test_sem_home_assistant_os_apps_de_exemplo(self):
         with mock.patch.object(server, "AI_MOCK", True):
             d = server.apps_collect(force=True)
@@ -194,15 +194,15 @@ class SemHA(UnitBase):
         self.assertFalse(server.apps_enabled(), "sem a IA")
 
     def test_nome_do_app(self):
-        self.assertEqual(server.app_name(CASA, {CASA: {"nome": "Do sensor"}}, {CASA: {"nome": "Da IA"}}), "Da IA")
-        self.assertEqual(server.app_name(CASA, {CASA: {"nome": "Do sensor"}}, {}), "Do sensor")
-        self.assertEqual(server.app_name(CASA, {}, {}), "casaconectada")
+        self.assertEqual(server.app_name(HOME, {HOME: {"nome": "Do sensor"}}, {HOME: {"nome": "Da IA"}}), "Da IA")
+        self.assertEqual(server.app_name(HOME, {HOME: {"nome": "Do sensor"}}, {}), "Do sensor")
+        self.assertEqual(server.app_name(HOME, {}, {}), "casaconectada")
 
     def test_nome_do_celular(self):
-        self.assertEqual(server.celular_nome({"entity": "sensor.x_last_used_app", "pessoas": ["Ana"]}), "Ana")
-        self.assertEqual(server.celular_nome({"entity": "sensor.x_last_used_app", "pessoas": ["Ana", "Beto", "Carla"]}), "Ana, Beto e Carla")
-        self.assertEqual(server.celular_nome({"entity": "sensor.x", "nome": "Tablet da sala", "pessoas": []}), "Tablet da sala", "sem pessoa: o nome do sensor")
-        self.assertEqual(server.celular_nome({}), "um celular")
+        self.assertEqual(server.phone_name({"entity": "sensor.x_last_used_app", "pessoas": ["Ana"]}), "Ana")
+        self.assertEqual(server.phone_name({"entity": "sensor.x_last_used_app", "pessoas": ["Ana", "Beto", "Carla"]}), "Ana, Beto e Carla")
+        self.assertEqual(server.phone_name({"entity": "sensor.x", "nome": "Tablet da sala", "pessoas": []}), "Tablet da sala", "sem pessoa: o nome do sensor")
+        self.assertEqual(server.phone_name({}), "um celular")
 
     def test_rotulo_do_sensor(self):
         self.assertEqual(server.app_label({"Label": "  Casa   Conectada "}), "Casa Conectada")
@@ -211,34 +211,34 @@ class SemHA(UnitBase):
         self.assertEqual(server.app_label(None), "")
 
 
-class Triagem(UnitBase):
+class Triage(UnitBase):
     def test_instrucoes(self):
-        p = server.apps_triage_prompt([(CASA, "Casa Conectada"), ("com.android.launcher3", "")])
-        self.assertIn(f"{CASA}: Casa Conectada", p)
+        p = server.apps_triage_prompt([(HOME, "Casa Conectada"), ("com.android.launcher3", "")])
+        self.assertIn(f"{HOME}: Casa Conectada", p)
         self.assertIn("com.android.launcher3", p)
         for t in ("tela inicial", "configurações", "teclado", '"conferir": true'):
             self.assertIn(t, p)
 
     def test_simulada_deixa_o_sistema_de_fora(self):
         with mock.patch.object(server, "AI_MOCK", True):
-            got = server.ai_apps_triage([(CASA, "Casa Conectada"), ("com.android.launcher3", ""), ("com.android.settings", "Configurações")])
-        self.assertEqual({p: v["conferir"] for p, v in got.items()}, {CASA: True, "com.android.launcher3": False, "com.android.settings": False})
+            got = server.ai_apps_triage([(HOME, "Casa Conectada"), ("com.android.launcher3", ""), ("com.android.settings", "Configurações")])
+        self.assertEqual({p: v["conferir"] for p, v in got.items()}, {HOME: True, "com.android.launcher3": False, "com.android.settings": False})
         self.assertEqual(got["com.android.launcher3"]["nome"], "Launcher3", "sem nome, a simulada usa o fim do pacote")
 
     def test_com_o_home_assistant(self):
         ha = self.fake_ha()
-        ha.ai_reply = lambda kind, payload: json.dumps({"apps": [{"pacote": CASA, "nome": "Casa Conectada", "conferir": True},
+        ha.ai_reply = lambda kind, payload: json.dumps({"apps": [{"pacote": HOME, "nome": "Casa Conectada", "conferir": True},
                                                                  {"pacote": "com.nao.estava", "nome": "X", "conferir": True}]})
-        got = server.ai_apps_triage([(CASA, ""), (MUSICA, "Música Já")])
-        self.assertEqual(got[CASA], {"conferir": True, "nome": "Casa Conectada"})
-        self.assertEqual(got[MUSICA], {"conferir": False, "nome": "Música Já", "faltou": True}, "o que a IA não devolveu fica para a próxima")
+        got = server.ai_apps_triage([(HOME, ""), (MUSIC, "Música Já")])
+        self.assertEqual(got[HOME], {"conferir": True, "nome": "Casa Conectada"})
+        self.assertEqual(got[MUSIC], {"conferir": False, "nome": "Música Já", "faltou": True}, "o que a IA não devolveu fica para a próxima")
         self.assertNotIn("com.nao.estava", got)
         self.assertEqual(ha.calls("POST", "/core/api/services/ai_task")[-1]["body"]["task_name"], "InventarIA: escolher apps")
 
     def test_resposta_fora_do_formato_e_erro(self):
         ha = self.fake_ha()
         ha.ai_reply = lambda kind, payload: "não sei"
-        self.assertApiError(502, server.ai_apps_triage, [(CASA, "")])
+        self.assertApiError(502, server.ai_apps_triage, [(HOME, "")])
 
     def test_muitos_em_blocos(self):
         ha = self.fake_ha()
@@ -248,10 +248,10 @@ class Triagem(UnitBase):
         self.assertEqual(len(ha.calls("POST", "/core/api/services/ai_task")), 3)
 
 
-class Busca(UnitBase):
+class Search(UnitBase):
     def test_instrucoes(self):
-        p = server.app_news_prompt("Casa Conectada", CASA)
-        for t in ("Aplicativo: Casa Conectada", CASA, "Use a busca na web agora.", "Google Play", "Só o que vale no Brasil", "beta",
+        p = server.app_news_prompt("Casa Conectada", HOME)
+        for t in ("Aplicativo: Casa Conectada", HOME, "Use a busca na web agora.", "Google Play", "Só o que vale no Brasil", "beta",
                   "correções de erros", '"novidades"', "Hoje é 2026-11-04"):
             self.assertIn(t, p)
 
@@ -261,22 +261,22 @@ class Busca(UnitBase):
             {"tipo": "atualizacao", "titulo": "Modo escuro", "data": "2026-10-02", "fonte": "https://exemplo.com/modo-escuro"},
             {"tipo": "atualizacao", "titulo": "Sem fonte"},
             {"tipo": "outro", "titulo": "Antiga", "data": "2024-01", "fonte": "https://exemplo.com/antiga"}]})
-        got = server.ai_find_app_news("Casa Conectada", CASA, "ai_task.google_ai_task")
+        got = server.ai_find_app_news("Casa Conectada", HOME, "ai_task.google_ai_task")
         self.assertEqual([n["titulo"] for n in got["novidades"]], ["Modo escuro"], "sem fonte e de anos atrás ficam de fora")
         self.assertEqual(ha.calls("POST", "/core/api/services/ai_task")[-1]["body"]["task_name"], "InventarIA: novidades de app")
 
     def test_sem_busca_na_web_e_erro(self):
         ha = self.fake_ha()
         ha.ai_reply = lambda kind, payload: '{"erro": "sem_busca"}'
-        self.assertApiError(502, server.ai_find_app_news, "Casa Conectada", CASA, "ai_task.google_ai_task", msg_part="busca na web")
+        self.assertApiError(502, server.ai_find_app_news, "Casa Conectada", HOME, "ai_task.google_ai_task", msg_part="busca na web")
 
     def test_simulada(self):
         with mock.patch.object(server, "AI_MOCK", True), mock.patch.object(server.time, "sleep", lambda s: None):
-            got = server.ai_find_app_news("Casa Conectada", CASA, "")
+            got = server.ai_find_app_news("Casa Conectada", HOME, "")
         self.assertEqual(len(got["novidades"]), 2)
 
 
-class Lote(UnitBase):
+class Batch(UnitBase):
     """Conferir novidades com os apps: a IA simulada e os apps de exemplo (sem Home Assistant)."""
 
     def setUp(self):
@@ -288,11 +288,11 @@ class Lote(UnitBase):
     def run_batch(self, auto=False, so=""):
         jid = server.news_batch_start(auto=auto, so=so)["id"]
         t0 = time.time()
-        espera = threading.Event()  # o time.sleep está trocado por um que não espera
+        waits = threading.Event()  # o time.sleep está trocado por um que não espera
         while server.WEB_JOBS[jid]["stage"] == "busy":
             if time.time() - t0 > 60:  # no Windows, a conferência leva mais
                 self.fail("a conferência não terminou")
-            espera.wait(0.05)
+            waits.wait(0.05)
         return server.WEB_JOBS[jid]
 
     def test_sem_a_opcao_so_os_eletronicos(self):
@@ -304,18 +304,18 @@ class Lote(UnitBase):
 
     def test_com_a_opcao_confere_os_apps_que_a_ia_escolheu(self):
         self.store.settings["news_apps"] = True
-        antes = self.run_batch_sem_apps()
+        before = self.run_batch_without_apps()
         job = self.run_batch()
         d = server.news_read()
-        self.assertEqual(sorted(d["apps"]), sorted([CASA, MUSICA, MERCADO]), "a tela inicial e as configurações ficam de fora")
-        self.assertEqual(job["summary"]["conferidos"], antes + 3)
+        self.assertEqual(sorted(d["apps"]), sorted([HOME, MUSIC, GROCERY]), "a tela inicial e as configurações ficam de fora")
+        self.assertEqual(job["summary"]["conferidos"], before + 3)
         ov = server.news_overview()["apps"]
-        fora = sorted(a["pacote"] for a in ov["lista"] if a["conferir"] is False)
-        self.assertEqual(fora, ["com.android.launcher3", "com.android.settings"])
-        casa = next(a for a in ov["lista"] if a["pacote"] == CASA)
-        self.assertEqual((casa["nome"], casa["pessoas"], len(casa["res"]["news"]["novidades"])), ("Casa Conectada", ["Pessoa de Teste"], 2))
+        outside = sorted(a["pacote"] for a in ov["lista"] if a["conferir"] is False)
+        self.assertEqual(outside, ["com.android.launcher3", "com.android.settings"])
+        home = next(a for a in ov["lista"] if a["pacote"] == HOME)
+        self.assertEqual((home["nome"], home["pessoas"], len(home["res"]["news"]["novidades"])), ("Casa Conectada", ["Pessoa de Teste"], 2))
 
-    def run_batch_sem_apps(self):
+    def run_batch_without_apps(self):
         self.store.settings["news_apps"] = False
         n = self.run_batch()["summary"]["conferidos"]
         server.news_clear()
@@ -327,7 +327,7 @@ class Lote(UnitBase):
         self.store.settings["news_apps"] = True
         job = self.run_batch(so="apps")
         d = server.news_read()
-        self.assertEqual((sorted(d["apps"]), d["itens"], d["triagem"]), (sorted([CASA, MUSICA, MERCADO]), {}, {}), "nenhum equipamento")
+        self.assertEqual((sorted(d["apps"]), d["itens"], d["triagem"]), (sorted([HOME, MUSIC, GROCERY]), {}, {}), "nenhum equipamento")
         self.assertEqual(job["summary"]["conferidos"], 3)
         server.news_clear()
         job = self.run_batch(so="itens")
@@ -347,28 +347,28 @@ class Lote(UnitBase):
 
     def test_aviso_conta_os_apps(self):
         self.store.settings.update(news_apps=True, news_aviso=True, news_para=["person.pessoa_de_teste"])
-        saiu = threading.Event()  # o aviso sai logo depois de a conferência acabar
-        with mock.patch.object(server, "send_news_notice", side_effect=lambda *a, **k: saiu.set()) as aviso:
+        has_left = threading.Event()  # o aviso sai logo depois de a conferência acabar
+        with mock.patch.object(server, "send_news_notice", side_effect=lambda *a, **k: has_left.set()) as notice:
             self.run_batch(auto=True)
-            self.assertTrue(saiu.wait(20), "o aviso não saiu")
-        n, k = aviso.call_args.args[0], aviso.call_args.kwargs
+            self.assertTrue(has_left.wait(20), "o aviso não saiu")
+        n, k = notice.call_args.args[0], notice.call_args.kwargs
         self.assertEqual(k, {"apps": 3})
         self.assertGreater(n, 0)
 
     def test_escolha_da_pessoa(self):
         self.store.settings["news_apps"] = True
         self.run_batch()
-        ov = server.app_choice({"pacote": CASA, "acompanhar": False})
-        casa = next(a for a in ov["apps"]["lista"] if a["pacote"] == CASA)
-        self.assertEqual((casa["conferir"], casa["manual"], casa["res"]), (False, True, None), "deixado de fora: sai o que foi achado")
+        ov = server.app_choice({"pacote": HOME, "acompanhar": False})
+        home = next(a for a in ov["apps"]["lista"] if a["pacote"] == HOME)
+        self.assertEqual((home["conferir"], home["manual"], home["res"]), (False, True, None), "deixado de fora: sai o que foi achado")
         server.app_choice({"pacote": "com.android.launcher3", "acompanhar": True})
         server.news_clear()
         tri = server.news_read()["apps_triagem"]
-        self.assertEqual(sorted(tri), sorted([CASA, "com.android.launcher3"]), "Limpar apaga as escolhas da IA, não as da pessoa")
+        self.assertEqual(sorted(tri), sorted([HOME, "com.android.launcher3"]), "Limpar apaga as escolhas da IA, não as da pessoa")
         self.run_batch()
         d = server.news_read()
         self.assertIn("com.android.launcher3", d["apps"], "a pessoa escolheu acompanhar")
-        self.assertNotIn(CASA, d["apps"], "a pessoa deixou de fora: a IA não muda")
+        self.assertNotIn(HOME, d["apps"], "a pessoa deixou de fora: a IA não muda")
 
     def test_conferir_um_app(self):
         self.store.settings["news_apps"] = True
@@ -381,15 +381,15 @@ class Lote(UnitBase):
         self.assertIn("com.android.settings", server.news_read()["apps"], "um deixado de fora conferido passa para a lista")
 
     def test_recusas(self):
-        self.assertApiError(409, server.app_news_job_start, {"pacote": CASA}, msg_part="apps do celular estão desligados")
+        self.assertApiError(409, server.app_news_job_start, {"pacote": HOME}, msg_part="apps do celular estão desligados")
         self.store.settings["news_apps"] = True
         server.apps_collect(force=True)
         self.assertApiError(404, server.app_news_job_start, {"pacote": "com.nao.existe"})
         self.assertApiError(404, server.app_choice, {"pacote": "com.nao.existe", "acompanhar": True})
-        self.assertApiError(400, server.app_choice, {"pacote": CASA, "acompanhar": "sim"})
+        self.assertApiError(400, server.app_choice, {"pacote": HOME, "acompanhar": "sim"})
 
 
-class Aviso(UnitBase):
+class Notice(UnitBase):
     def test_texto(self):
         self.assertEqual(server.news_notice(2, apps=1)["message"], "Novidades em 2 itens e 1 app. Toque para abrir.")
         self.assertEqual(server.news_notice(0, apps=3)["message"], "Novidades em 3 apps. Toque para abrir.")
@@ -403,7 +403,7 @@ if __name__ == "__main__":
 PNG = "data:image/png;base64," + __import__("base64").b64encode(b"\x89PNG\r\n\x1a\n" + b"\x00" * 32).decode()
 
 
-class Encontrar(UnitBase):
+class Locate(UnitBase):
     """Encontrar apps com IA: os prints (ou os nomes colados) lidos pela IA, a pessoa escolhe e eles entram em Apps detectados, acompanhados. Apps e
     nomes inventados."""
 
@@ -414,19 +414,19 @@ class Encontrar(UnitBase):
     def test_simulada_marca_o_que_ja_esta(self):
         with mock.patch.object(server, "AI_MOCK", True), mock.patch.object(server.time, "sleep", lambda s: None):
             server.apps_collect(force=True)
-            got = server.apps_ler({"texto": "Banco Lua, Mapa Fácil"})["apps"]
+            got = server.read_phone_apps({"texto": "Banco Lua, Mapa Fácil"})["apps"]
         self.assertEqual([(x["nome"], x["id"], x["ja"], x["sistema"]) for x in got], [
-            ("Casa Conectada", CASA, True, False), ("Banco Lua", "com.exemplo.bancolua", False, False),
+            ("Casa Conectada", HOME, True, False), ("Banco Lua", "com.exemplo.bancolua", False, False),
             ("Mapa Fácil", "ia.mapa_facil", False, False), ("Configurações", "com.android.settings", True, True)])
 
     def test_validacoes(self):
-        self.assertApiError(400, server.apps_ler, {}, msg_part="Escolha os prints")
-        self.assertApiError(400, server.apps_ler, {"fotos": [PNG] * 7}, msg_part="No máximo 6")
-        self.assertApiError(400, server.apps_ler, {"fotos": ["não é base64!"]}, msg_part="não abriu")
-        self.assertApiError(400, server.apps_ler, {"fotos": [__import__("base64").b64encode(b"GIF89a....").decode()]}, msg_part="JPG ou PNG")
+        self.assertApiError(400, server.read_phone_apps, {}, msg_part="Escolha os prints")
+        self.assertApiError(400, server.read_phone_apps, {"fotos": [PNG] * 7}, msg_part="No máximo 6")
+        self.assertApiError(400, server.read_phone_apps, {"fotos": ["não é base64!"]}, msg_part="não abriu")
+        self.assertApiError(400, server.read_phone_apps, {"fotos": [__import__("base64").b64encode(b"GIF89a....").decode()]}, msg_part="JPG ou PNG")
         self.store.settings["news_apps"] = False
-        self.assertApiError(409, server.apps_ler, {"texto": "x"})
-        self.assertApiError(409, server.apps_adicionar, {"apps": [{"nome": "x"}]})
+        self.assertApiError(409, server.read_phone_apps, {"texto": "x"})
+        self.assertApiError(409, server.apps_add, {"apps": [{"nome": "x"}]})
 
     def test_com_o_home_assistant(self):
         ha = self.fake_ha()
@@ -434,33 +434,33 @@ class Encontrar(UnitBase):
             {"nome": "Banco  Lua", "pacote": "com.exemplo.bancolua"}, {"nome": "banco lua", "pacote": ""},
             {"nome": "Mapa Fácil", "pacote": "não é pacote"}, {"nome": "", "pacote": "com.x.y"}, "lixo",
             {"nome": "Relógio", "pacote": "ia.truque", "sistema": True}]})
-        got = server.apps_ler({"fotos": [PNG], "texto": "e o Mapa Fácil"})["apps"]
+        got = server.read_phone_apps({"fotos": [PNG], "texto": "e o Mapa Fácil"})["apps"]
         self.assertEqual([(x["nome"], x["id"], x["sistema"]) for x in got],
                          [("Banco Lua", "com.exemplo.bancolua", False), ("Mapa Fácil", "ia.mapa_facil", False), ("Relógio", "ia.relogio", True)],
                          "sem repetir, sem nome vazio; o pacote que não parece de verdade vira ia.<nome>")
-        pedido = ha.calls("POST", "/core/api/services/ai_task")[-1]
-        b = pedido["body"]
+        request = ha.calls("POST", "/core/api/services/ai_task")[-1]
+        b = request["body"]
         self.assertEqual((b["task_name"], len(b["attachments"]), b["attachments"][0]["media_content_type"]), ("InventarIA: encontrar apps", 1, "image/png"))
-        self.assertEqual(pedido.get("attachments_present"), [True], "o print existe em /media enquanto a IA lê")
+        self.assertEqual(request.get("attachments_present"), [True], "o print existe em /media enquanto a IA lê")
         self.assertIn("e o Mapa Fácil", b["instructions"])
         self.assertEqual(os.listdir(os.path.join(server.MEDIA_ROOT, server.AI_TMP_REL)), [], "e sai de lá depois")
         ha.ai_reply = lambda kind, payload: "isto não é JSON"
-        self.assertApiError(502, server.apps_ler, {"texto": "Banco Lua"})
+        self.assertApiError(502, server.read_phone_apps, {"texto": "Banco Lua"})
         self.assertIn("Aplicativo: Mapa Fácil (Android)", server.app_news_prompt("Mapa Fácil", "ia.mapa_facil"))
         self.assertIn("pacote com.exemplo.bancolua", server.app_news_prompt("Banco Lua", "com.exemplo.bancolua"))
 
     def test_adicionar(self):
         with mock.patch.object(server, "AI_MOCK", True):
             server.apps_collect(force=True)
-            r = server.apps_adicionar({"apps": [{"id": "ia.mapa_facil", "nome": "Mapa Fácil", "pacote": ""},
+            r = server.apps_add({"apps": [{"id": "ia.mapa_facil", "nome": "Mapa Fácil", "pacote": ""},
                                                 {"nome": "Banco Lua", "pacote": "com.exemplo.bancolua"},
-                                                {"nome": "Casa Conectada", "pacote": CASA}]}, "u-qualquer")
+                                                {"nome": "Casa Conectada", "pacote": HOME}]}, "u-qualquer")
         self.assertEqual(r["adicionados"], 2, "o que já estava fica como estava")
-        lista = {a["pacote"]: a for a in r["apps"]["lista"]}
-        banco = lista["com.exemplo.bancolua"]
-        self.assertEqual((banco["nome"], banco["ia"], banco["conferir"], banco["manual"], banco["ultimo"], banco["pessoas"]),
+        item_list = {a["pacote"]: a for a in r["apps"]["lista"]}
+        bank = item_list["com.exemplo.bancolua"]
+        self.assertEqual((bank["nome"], bank["ia"], bank["conferir"], bank["manual"], bank["ultimo"], bank["pessoas"]),
                          ("Banco Lua", True, True, True, None, ["Pessoa de Teste"]), "acompanhado, de quem adicionou, sem uso")
-        self.assertIn("ia.mapa_facil", lista)
-        self.assertNotIn("ia", lista[CASA])
+        self.assertIn("ia.mapa_facil", item_list)
+        self.assertNotIn("ia", item_list[HOME])
         self.assertIn("ia.mapa_facil", server.apps_selected(server.news_read(), server.apps_read()["apps"]), "entra na próxima conferência")
-        self.assertApiError(400, server.apps_adicionar, {"apps": []}, msg_part="Escolha os apps")
+        self.assertApiError(400, server.apps_add, {"apps": []}, msg_part="Escolha os apps")

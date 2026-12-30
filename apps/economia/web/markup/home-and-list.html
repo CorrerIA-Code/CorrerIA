@@ -1,7 +1,7 @@
 <!-- O Agora e a Lista. -->
   <section class="view" id="v-lista" aria-label="Agora" hidden>
     <!-- O Abrir tudo e o Fechar tudo dos cartões que fecham, sem busca: no fim da linha fina, à direita. No alto do Agora, antes das Listas e das Oportunidades -->
-    <!-- O arquivo dos dados que estragou (o pintaDados) -->
+    <!-- O arquivo dos dados que estragou (o renderData) -->
     <section class="panel" id="dadosAviso" aria-labelledby="h-dadosAviso" hidden>
       <div class="sec-head"><h2 id="h-dadosAviso"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon triangle-alert}}</svg></span>Os dados não abriram</h2></div>
       <p class="sec-meta" id="dadosTxt"></p>
@@ -24,7 +24,7 @@
         </div>
       </div>
       <!-- Uma frase, o passo certo (o CEP, que sem ele nada é buscado; depois, o primeiro
-           item) e as outras opções embaixo; o pintaHero diz qual vem primeiro -->
+           item) e as outras opções embaixo; o renderHero diz qual vem primeiro -->
       <section class="panel comeco" id="comecar" aria-labelledby="h-comecar" hidden>
         <div class="sec-head"><h2 id="h-comecar"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon flag}}</svg></span>Vamos começar</h2></div>
         <p class="sec-meta" id="comecarTxt"></p>
@@ -65,7 +65,7 @@
         <div class="row-form larga"><button type="button" class="ghost big" id="limparNao">Cancelar</button><button type="button" class="btn perigo" id="limparSim"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon trash}}</svg>Tirar tudo</button></div>
       </div>
     </section>
-    <!-- O Adicionar item é a janela Novo item, como a do ResolvIA (o abreItemJn: o + da barra, o F2, o Adicionar do alto e o do CorrerIA); fica guardado aqui, fechado -->
+    <!-- O Adicionar item é a janela Novo item, como a do ResolvIA (o openItemDialog: o + da barra, o F2, o Adicionar do alto e o do CorrerIA); fica guardado aqui, fechado -->
     <div id="addCasa" hidden>
       <div id="addArea">
       <p class="hint add-bloq" id="addBloq" hidden></p>

@@ -42,7 +42,7 @@ INSIDE = """() => { const page = document.querySelector('.about').getBoundingCli
     .filter(x => { const b = x.getBoundingClientRect(); return b.left < page.left - 1 || b.right > page.right + 1; }).map(x => x.className); }"""
 SQUISH = "(s) => s.replace(/\\s+/g, ' ').trim()"
 with open(os.path.join(ROOT, "CHANGELOG.md"), encoding="utf-8") as f:
-    VERSOES = release_notes.separar(f.read())  # o que o servidor manda (api/novidades)
+    VERSIONS = release_notes.separate(f.read())  # o que o servidor manda (api/novidades)
 
 
 async def body(r, p):
@@ -100,17 +100,17 @@ async def body(r, p):
         # As novidades da versão que está rodando; as cinco de antes numa linha fechada
         nov = await pg.evaluate(f"""(c => {{ const q = {SQUISH}; return [c.previousElementSibling.className, q(c.querySelector('h2').textContent), c.querySelector('h2 use').getAttribute('href'),
           c.nextElementSibling.classList.contains('about-why'), [...c.querySelectorAll('.nov-v')].map(h => h.textContent), [...c.querySelectorAll('.nov-l')].map(l => l.children.length)]; }})(document.querySelector('.about-nov'))""")
-        r.eq(nov, ["about-hero", "Novidades da versão", "#i-megaphone", True, [f"Versão {v['versao']}" for v in VERSOES], [len(v["itens"]) for v in VERSOES]],
+        r.eq(nov, ["about-hero", "Novidades da versão", "#i-megaphone", True, [f"Versão {v['versao']}" for v in VERSIONS], [len(v["itens"]) for v in VERSIONS]],
              f"{tag} as Novidades da versão embaixo do cartão CorrerIA Code, com o que mudou em cada uma")
-        r.eq((VERSOES[0]["versao"], len(VERSOES)), (VERSION, 6), f"{tag} a de cima é a que está rodando, e mais cinco")
+        r.eq((VERSIONS[0]["versao"], len(VERSIONS)), (VERSION, 6), f"{tag} a de cima é a que está rodando, e mais cinco")
         r.check("**" not in await pg.inner_text(".about-nov") and await pg.locator(".about-nov > .nov-l b").count() > 0, f"{tag} o nome de cada novidade em destaque, sem asteriscos")
-        antes = pg.locator(".about-nov [data-act='nov-antes']")
-        r.eq([(await antes.inner_text()).strip(), await antes.get_attribute("aria-expanded"), await pg.locator(".nov-velhas").is_visible()], ["Versões anteriores", "false", False], f"{tag} as Versões anteriores fechadas")
-        await antes.click()
-        r.eq([await antes.get_attribute("aria-expanded"), await pg.locator(".nov-velhas .nov-v").last.is_visible()], ["true", True], f"{tag} um toque mostra")
+        before = pg.locator(".about-nov [data-act='nov-antes']")
+        r.eq([(await before.inner_text()).strip(), await before.get_attribute("aria-expanded"), await pg.locator(".nov-velhas").is_visible()], ["Versões anteriores", "false", False], f"{tag} as Versões anteriores fechadas")
+        await before.click()
+        r.eq([await before.get_attribute("aria-expanded"), await pg.locator(".nov-velhas .nov-v").last.is_visible()], ["true", True], f"{tag} um toque mostra")
         r.check(await pg.evaluate(OVERFLOW) and not await pg.evaluate(INSIDE), f"{tag} abertas, nada passa da borda")
         await r.shot(pg, f"novidades-{scheme}-{SIZES[size][0]}", full_page=True)
-        await antes.click()
+        await before.click()
         r.eq(await pg.locator(".nov-velhas").is_visible(), False, f"{tag} e outro esconde")
         await pg.locator(".about-nov > h2").click()
         r.eq([await pg.locator(".about-nov > .nov-l").is_visible(), (await pg.locator(".about .dobrar-tudo").inner_text()).strip()], [False, "Fechar tudo"], f"{tag} o cartão fecha pelo título, como os outros")

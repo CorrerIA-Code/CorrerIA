@@ -59,30 +59,30 @@ async def main():
         key = j["chave"]
         s, lst = call(key)
         # A lista segue o que está ligado: o placar desligado aqui (sem as 6 dele); Mais a dos anexos; E a dos indicadores; Voos, gerenciar_voo e
-        # cotas; e a informacoes_medicas; Os apagados e o trazer_de_volta (a copias_antigas só aparece quando há alguma); O lembrar_alguem; O
+        # cotas; e a informacoes_medicas; Os apagados e o trazer_de_volta (a copias_antigas só aparece quando há alguma); O remind_someone; O
         # como_usar
-        nomes = [f["nome"] for f in lst["ferramentas"]] if s == 200 else []
-        check(s == 200 and len(nomes) == 37 and "lembrar_alguem" in nomes and "dar_pontos" not in nomes and "trazer_de_volta" in nomes and "remedio_em_casa" in nomes and "copias_antigas" not in nomes and "anexos" in nomes and "indicadores" in nomes and "voos" in nomes and "informacoes_medicas" in nomes, f"GET with the key: the tools ({s}, {len(nomes)})")
+        names = [f["nome"] for f in lst["ferramentas"]] if s == 200 else []
+        check(s == 200 and len(names) == 37 and "lembrar_alguem" in names and "dar_pontos" not in names and "trazer_de_volta" in names and "remedio_em_casa" in names and "copias_antigas" not in names and "anexos" in names and "indicadores" in names and "voos" in names and "informacoes_medicas" in names, f"GET with the key: the tools ({s}, {len(names)})")
         s, r = call(key, {"nome": "resumo", "argumentos": {}, "pessoa": {"id": "person.ana", "nome": "Ana"}, "cliente": "WhatsApp"})
-        lixo = next((x for x in json.loads(r["texto"])["rotinas_hoje"] if x["nome"] == "Tirar o lixo" and x["situacao"] == "a fazer"), None)
-        check(s == 200 and lixo is not None, "resumo: today's chore with its id")
+        garbage = next((x for x in json.loads(r["texto"])["rotinas_hoje"] if x["nome"] == "Tirar o lixo" and x["situacao"] == "a fazer"), None)
+        check(s == 200 and garbage is not None, "resumo: today's chore with its id")
         # another phone with Agora open: it gets the change live, as when another person marks something
         B = await ctx.new_page(); B.on("pageerror", lambda e: errs.append(str(e)))
         await B.goto(URL); await B.wait_for_timeout(1500)
         b_app = B.locator("cronologia-app")
-        lixo_row = b_app.locator(".chore", has=B.locator("b", has_text="Tirar o lixo"))
-        check(await lixo_row.count() == 1 and "done" not in (await lixo_row.get_attribute("class") or ""), "Agora (another phone): Tirar o lixo to do")
-        s, r = call(key, {"nome": "marcar_feito", "argumentos": {"id": lixo["id"]}, "pessoa": {"id": "person.ana", "nome": "Ana"}, "cliente": "WhatsApp"})
+        trash_row = b_app.locator(".chore", has=B.locator("b", has_text="Tirar o lixo"))
+        check(await trash_row.count() == 1 and "done" not in (await trash_row.get_attribute("class") or ""), "Agora (another phone): Tirar o lixo to do")
+        s, r = call(key, {"nome": "marcar_feito", "argumentos": {"id": garbage["id"]}, "pessoa": {"id": "person.ana", "nome": "Ana"}, "cliente": "WhatsApp"})
         check(s == 200 and r["texto"].startswith("Feita por Ana: Tirar o lixo"), f"marcar_feito through the WhatsApp ({r})")
         # done: it leaves the list to do and goes under Concluídas (n), without reloading
         fold = b_app.locator("#casa .done-fold")
         async def row_done():
-            return await lixo_row.count() == 0 and await fold.count() == 1 and "Concluídas (1)" in await fold.inner_text()
+            return await trash_row.count() == 0 and await fold.count() == 1 and "Concluídas (1)" in await fold.inner_text()
         await wait_for(row_done, "Agora (another phone): Tirar o lixo goes to the done ones, without reloading")
         await fold.click(); await B.wait_for_timeout(300)
-        check(await lixo_row.count() == 1 and "done" in (await lixo_row.get_attribute("class") or "").split(), "Concluídas: Tirar o lixo done")
+        check(await trash_row.count() == 1 and "done" in (await trash_row.get_attribute("class") or "").split(), "Concluídas: Tirar o lixo done")
         s, r = call(key, {"nome": "resumo", "argumentos": {}, "pessoa": {"id": "person.ana", "nome": "Ana"}, "cliente": "WhatsApp"})
-        now = next((x for x in json.loads(r["texto"])["rotinas_hoje"] if x["id"] == lixo["id"]), {})
+        now = next((x for x in json.loads(r["texto"])["rotinas_hoje"] if x["id"] == garbage["id"]), {})
         check(now.get("situacao") == "feita" and now.get("feita_por") == "Ana", f"resumo reads it done by Ana ({now})")
         await B.screenshot(path=f"{SP}/shots/crcorreria-agora.png")
         await B.close()
@@ -97,7 +97,7 @@ async def main():
         check(over <= 0, f"nothing past the edge ({over})")
         # and in the banco (cronologia.db): the store writes it 400 ms after the last change, and any other change in that
         # time (like a medicine alert the app sends by itself) starts the 400 ms again, so it lands a moment later
-        await wait_for(lambda: st.stored()["checks"].get(lixo["id"], {}).get("by") == "Ana", "saved in the app's data (by Ana)")
+        await wait_for(lambda: st.stored()["checks"].get(garbage["id"], {}).get("by") == "Ana", "saved in the app's data (by Ana)")
         await sw.uncheck()
         await wait_for(lambda: not os.path.exists(FILE), "off: the file goes away")
         check(call(key)[0] == 401 and call(key, {"nome": "resumo"})[0] == 401, "and the same key stops working")

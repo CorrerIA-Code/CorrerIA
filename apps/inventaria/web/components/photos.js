@@ -2,8 +2,8 @@
 import { API } from "../api/server.js";
 import { D } from "../core/state.js";
 import { $, $$, ANDROID_APP, MULTI_PICK, ic, src } from "../helpers/format.js";
-import { daCasa } from "../shared/house.js";
-import { desenhar, emTexto, html, pedacos, travar } from "../shared/lit.js";
+import { ofHome } from "../shared/house.js";
+import { draw, asText, html, chunks, travar } from "../shared/lit.js";
 import { openDialog, requestClose, topEntry } from "./dialog.js";
 import { dlgT } from "./item-row.js";
 
@@ -25,25 +25,25 @@ export function toJpeg(img, max, q) {
 // a tela fica num quadro da página do Home Assistant, e o app do Home Assistant no Android só baixa o que a página de cima pede: o
 // link vai para lá e é clicado, como o Home Assistant faz com os backups (mesma origem, pelo ingress). Noutra origem, false: o
 // link baixa sozinho
-export function baixarAqui(d, href, nome) {
+export function downloadHere(d, href, name) {
   const a = d.createElement("a");
-  a.href = href; a.download = nome; a.target = "_blank"; a.style.display = "none";
+  a.href = href; a.download = name; a.target = "_blank"; a.style.display = "none";
   d.body.appendChild(a); a.dispatchEvent(new MouseEvent("click")); d.body.removeChild(a);
 }
-export function baixarNoTopo(href, nome) { try { baixarAqui(window.top.document, href, nome); return true; } catch { return false; } }
+export function downloadAtTop(href, name) { try { downloadHere(window.top.document, href, name); return true; } catch { return false; } }
 // uma imagem em pé, como foi tirada: [a imagem, o que chamar quando acabar]
-export async function abreFoto(file) {
+export async function opensPhoto(file) {
   try { const img = await createImageBitmap(file, { imageOrientation: "from-image" }); return [img, () => img.close()]; }
   catch {
-    const url = URL.createObjectURL(file), solta = () => URL.revokeObjectURL(url);
-    try { return [await loadImg(url), solta]; } catch (e) { solta(); throw e; }
+    const url = URL.createObjectURL(file), release = () => URL.revokeObjectURL(url);
+    try { return [await loadImg(url), release]; } catch (e) { release(); throw e; }
   }
 }
 export const b64 = (blob) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
 export async function uploadPhoto(file) {
   if (!file || !/^image\//.test(file.type || "image/")) throw new Error("Escolha uma foto em JPG ou PNG.");
-  let img, solta;
-  try { [img, solta] = await abreFoto(file); }
+  let img, release;
+  try { [img, release] = await opensPhoto(file); }
   catch (e) {
     if (/hei[cf]/i.test(file.type || "") || /\.hei[cf]$/i.test(file.name || "")) {
       throw new Error("Foto em HEIC, que o navegador não abre. Escolha outra ou desligue o HEIF nas configurações da câmera.");
@@ -56,7 +56,7 @@ export async function uploadPhoto(file) {
     const res = await API.post("api/photos", { full: await b64(full), thumb: await b64(thumb) });
     if (window.INV_PHOTO_STORE) window.INV_PHOTO_STORE(res.file, full, thumb);
     return res.file;
-  } finally { solta(); }
+  } finally { release(); }
 }
 let pickCb = null;
 export function pickFiles(cb, { camera = false, multiple = true } = {}) {
@@ -96,7 +96,7 @@ function takePhotos({ max = 1, title = "Tirar foto" } = {}) {
     const finish = (r) => { out = r; requestClose(entry, { force: true }); };
     const fail = (msg) => {
       stop();
-      desenhar(html`<div class="cam-msg">${ic("camera", "lg")}<p>${msg}</p><button type="button" class="btn primary" data-cam="pick">${ic("image")}Escolher fotos</button></div>`, $(".cam-mid", dlg));
+      draw(html`<div class="cam-msg">${ic("camera", "lg")}<p>${msg}</p><button type="button" class="btn primary" data-cam="pick">${ic("image")}Escolher fotos</button></div>`, $(".cam-mid", dlg));
       travar(shoot);
     };
     const md = navigator.mediaDevices;
@@ -110,12 +110,12 @@ function takePhotos({ max = 1, title = "Tirar foto" } = {}) {
         const caps = track && track.getCapabilities ? track.getCapabilities() : {};
         $('[data-cam="torch"]', dlg).hidden = !caps.torch;
         // O Fotografar só liga com a primeira imagem na tela: antes dela, o toque se perdia
-        const liga = () => { hint.textContent = ""; shoot.disabled = false; };
-        if (video.videoWidth) liga(); else video.addEventListener("loadedmetadata", liga, { once: true });
+        const turnsOn = () => { hint.textContent = ""; shoot.disabled = false; };
+        if (video.videoWidth) turnsOn(); else video.addEventListener("loadedmetadata", turnsOn, { once: true });
       }).catch((err) => {
         if (!document.contains(dlg)) return;
         const n = (err && err.name) || "";
-        fail(n === "NotAllowedError" || n === "SecurityError" ? `Sem permissão para a câmera. ${daCasa().camera} ou escolha uma foto.` : n === "NotReadableError" ? "A câmera está sendo usada por outro app. Você pode escolher uma foto." : "Não consegui abrir a câmera. Você pode escolher uma foto.");
+        fail(n === "NotAllowedError" || n === "SecurityError" ? `Sem permissão para a câmera. ${ofHome().camera} ou escolha uma foto.` : n === "NotReadableError" ? "A câmera está sendo usada por outro app. Você pode escolher uma foto." : "Não consegui abrir a câmera. Você pode escolher uma foto.");
       });
     }
     async function snap() {
@@ -134,8 +134,8 @@ function takePhotos({ max = 1, title = "Tirar foto" } = {}) {
       const url = URL.createObjectURL(blob); shots.push(url);
       const flash = document.createElement("div"); flash.className = "cam-flash"; $(".cam", dlg).append(flash); setTimeout(() => flash.remove(), 400);
       const n = out.length;
-      desenhar(pedacos([shots.slice(-3).map((u) => html`<img src="${u}" alt="" loading="lazy" decoding="async">`), n > 3 ? html`<span>+${n - 3}</span>` : ""]), $("[data-cam-shots]", dlg));
-      done.disabled = false; desenhar(html`${ic("check", "sm")}Pronto (${n})`, done); // O ícone de certo fica depois da primeira foto
+      draw(chunks([shots.slice(-3).map((u) => html`<img src="${u}" alt="" loading="lazy" decoding="async">`), n > 3 ? html`<span>+${n - 3}</span>` : ""]), $("[data-cam-shots]", dlg));
+      done.disabled = false; draw(html`${ic("check", "sm")}Pronto (${n})`, done); // O ícone de certo fica depois da primeira foto
       shoot.disabled = n >= max;
       hint.textContent = n >= max ? "Limite de fotos deste item." : "";
     }
@@ -171,8 +171,8 @@ export function wireDrop(entry, el, onFiles) {
 document.addEventListener("paste", (e) => {
   const top = topEntry();
   if (!top || !top.onFiles) return;
-  const todos = [...((e.clipboardData && e.clipboardData.files) || [])];
-  const f = imageFiles(todos).concat(top.pdfs ? todos.filter((x) => x.type === "application/pdf") : []);
+  const allItems = [...((e.clipboardData && e.clipboardData.files) || [])];
+  const f = imageFiles(allItems).concat(top.pdfs ? allItems.filter((x) => x.type === "application/pdf") : []);
   if (f.length) { e.preventDefault(); top.onFiles(f); }
 });
 
@@ -183,7 +183,7 @@ export function roomPhotoPicker(roomId, already = []) {
     let chosen = [];
     const entry = openDialog({
       cls: "modal wide", label: "Fotos do cômodo",
-      html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("images", `Fotos de ${emTexto(r?.name || "cômodo")}`)}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
+      html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("images", `Fotos de ${asText(r?.name || "cômodo")}`)}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
           <div class="dlg-b">${photos.length ? html`<div class="pick">${photos.map((p, k) => html`<label><span class="nfce-ck"><input type="checkbox" class="nfce-chk" value="${p.file}" aria-label="${p.label || `Foto ${k + 1}`}"><span class="pk" aria-hidden="true">${ic("check", "sm")}</span></span><img src="${src(p.file)}" alt="" width="72" height="72" loading="lazy" decoding="async">${p.label ? html`<span>${p.label}</span>` : ""}</label>`)}</div>`
           : html`<p class="muted" style="margin:0">Este cômodo ainda não tem outras fotos.</p>`}</div>
           <div class="dlg-f"><button class="btn primary" data-ok disabled>${ic("check")}<span>Usar fotos</span></button></div></div>`,

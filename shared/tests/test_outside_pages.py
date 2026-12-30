@@ -1,4 +1,4 @@
-"""As páginas de fora que a tela só abre (outside_pages.py e a service-addresses.json) e a lista dos links das telas e do manual (tools/tables/page_links.py)."""
+"""As páginas de fora que a tela só abre (outside_pages.py e a service-addresses.json) e a lista dos links das telas e do manual (tools/tables/collect_links.py)."""
 import importlib.util
 import json
 import os
@@ -9,7 +9,7 @@ from shared import outside_pages
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tools", "tables", "robot"))
-_spec = importlib.util.spec_from_file_location("list_of_links", os.path.join(ROOT, "tools", "tables", "page_links.py"))
+_spec = importlib.util.spec_from_file_location("list_of_links", os.path.join(ROOT, "tools", "tables", "collect_links.py"))
 listing = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(listing)
 import page_links as robot  # noqa: E402

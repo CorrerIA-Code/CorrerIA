@@ -8,7 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import net from "node:net";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { guarda, guardado } from "../_helpers.mjs";
+import { stashes, kept } from "../_helpers.mjs";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SERVER = path.join(ROOT, "rootfs", "app", "server.js");
@@ -43,14 +43,14 @@ export async function waitFor(fn, { timeout = 10_000, every = 50, what = "condit
 
 // No Windows, o kill encerra o app na hora: ele não grava o que ficou para depois nem a cobertura dele. Lá o app abre com um canal de mensagens
 // (_windows-signal.mjs), e o stop() manda o SIGTERM por ele.
-const SINAL_WIN = process.platform === "win32" ? pathToFileURL(path.join(ROOT, "tests", "integration", "_windows-signal.mjs")).href : "";
+const SIGNAL_WIN = process.platform === "win32" ? pathToFileURL(path.join(ROOT, "tests", "integration", "_windows-signal.mjs")).href : "";
 
 class Proc {
-  constructor(name, file, env, sinal = "") {
+  constructor(name, file, env, signal = "") {
     this.name = name;
     this.lines = [];
     this.waiters = [];
-    this.child = spawn(process.execPath, sinal ? ["--import", sinal, file] : [file], { env, cwd: env.__CWD || ROOT, stdio: ["ignore", "pipe", "pipe", ...(sinal ? ["ipc"] : [])] });
+    this.child = spawn(process.execPath, signal ? ["--import", signal, file] : [file], { env, cwd: env.__CWD || ROOT, stdio: ["ignore", "pipe", "pipe", ...(signal ? ["ipc"] : [])] });
     this.exited = new Promise((r) => this.child.on("exit", (code, signal) => r({ code, signal })));
     let buf = "";
     const onData = (chunk) => {
@@ -221,16 +221,16 @@ export class Stack {
       ...(this.dev ? { RESOLVIA_DEV: "1", RESOLVIA_BACKUP_MS: "3600000", RESOLVIA_LIVRE: "1e12" } : {}),
       ...this.appEnv,
     };
-    this.app = new Proc("app", SERVER, env, SINAL_WIN);
+    this.app = new Proc("app", SERVER, env, SIGNAL_WIN);
     await this.app.waitLine(/ouvindo na porta/);
     if (this.waitLists) await this.app.waitLine(/listas de tarefas encontradas/);
   }
 
   /** Stops the app (SIGTERM: it saves what it has) and starts it again on the same folders and port. fechado: what happens while it is closed. */
-  async restartApp(fechado = null) {
+  async restartApp(closed = null) {
     for (const c of this.clients.splice(0)) c.close();
     await this.app.stop();
-    if (fechado) await fechado();
+    if (closed) await closed();
     await this.startApp();
   }
 
@@ -288,10 +288,10 @@ export class Stack {
 
   /** What the app keeps in its banco (resolvia.db), and one document put there (with the app closed). */
   guardado(doc = "dados") {
-    return guardado(this.dirs.data, doc);
+    return kept(this.dirs.data, doc);
   }
-  guarda(doc, dados) {
-    guarda(this.dirs.data, doc, dados);
+  guarda(doc, data) {
+    stashes(this.dirs.data, doc, data);
   }
 
   /** share/resolvia/integracao.json as the app last wrote it. */

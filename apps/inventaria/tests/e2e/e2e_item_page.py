@@ -2,7 +2,7 @@
 e da categoria, item sem foto, a quantidade, e os botões (Editar, Mover, Duplicar, Apagar) e o que cada um abre, no celular e no computador."""
 from e2e_lib import OVERFLOW, main
 
-LOJA = "https://www.lojaexemplo.com.br/moveis/painel-de-tv"
+STORE = "https://www.lojaexemplo.com.br/moveis/painel-de-tv"
 
 
 def txt(s):
@@ -27,7 +27,7 @@ async def body(r, p):
     r.start(search=False)
     it = r.api("POST", "api/items", {"name": "Painel de TV com estante", "room": "sala", "zone": "Rack", "cat": "moveis", "value": 890,
                                      "details": "Painel de madeira com nichos.", "photos": ["sala-1.jpg", "sala-2.jpg", "sala-3.jpg"],
-                                     "photoSrc": {"sala-2.jpg": LOJA}})["item"]
+                                     "photoSrc": {"sala-2.jpg": STORE}})["item"]
     b = await r.browser(p)
     ctx, pg = await r.page(b, "cel", "dark", accent="coral")
 
@@ -45,7 +45,7 @@ async def body(r, p):
             "tocar na segunda miniatura troca a foto grande e marca a miniatura")
     r.eq(txt(await pg.text_content("dialog.sheet .gal-src")), "Foto ilustrativa de lojaexemplo.com.br", "foto da internet: diz o site de origem")
     link = await pg.evaluate("(a => [a.href, a.target, a.rel])(document.querySelector('dialog.sheet .gal-src a'))")
-    r.check(link[0] == LOJA and link[1] == "_blank" and "noopener" in link[2], f"o site abre a página do produto em outra aba ({link})")
+    r.check(link[0] == STORE and link[1] == "_blank" and "noopener" in link[2], f"o site abre a página do produto em outra aba ({link})")
     r.check(await pg.evaluate(OVERFLOW), "ficha sem rolagem para o lado")
     await r.shot(pg, "galeria-cel")
 
@@ -116,7 +116,7 @@ async def body(r, p):
     await pg.click('[data-ed="save"]')
     await pg.wait_for_selector("dialog.modal", state="detached", timeout=8000)
     dup = r.item_named("Painel de TV do quarto")
-    r.check(dup and dup["id"] != it["id"] and dup["photos"] == it["photos"] and (dup.get("photoSrc") or {}).get("sala-2.jpg") == LOJA,
+    r.check(dup and dup["id"] != it["id"] and dup["photos"] == it["photos"] and (dup.get("photoSrc") or {}).get("sala-2.jpg") == STORE,
             "a cópia é outro item, com as mesmas fotos e o site de origem")
     await pg.keyboard.press("Escape")
     await pg.wait_for_timeout(300)

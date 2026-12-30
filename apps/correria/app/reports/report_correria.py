@@ -7,9 +7,9 @@ from functools import partial
 
 from shared import pdf
 
-O_QUE_E = "os módulos na Conversa, no WhatsApp e em outras IAs"
+WHAT_IT_IS = "os módulos na Conversa, no WhatsApp e em outras IAs"
 # O raio da marca, num quadrado de 24, e os ícones da tela do relatório (os mesmos da tela), para o PDF ficar igual à tela
-ICONES = {
+ICON_SET = {
     "ronda": '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
     "alert": '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
     "check": '<path d="M20 6 9 17l-5-5"/>',
@@ -23,14 +23,14 @@ ICONES = {
     "wallet": '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
     "hourglass": '<path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>',
 }
-# O ícone de cada gráfico da casa (o CASA_IC da tela)
-CASA_IC = {"saude_da_casa": "activity", "carga_por_pessoa": "users", "o_que_piorou": "trending-up", "orcamento_realizado": "wallet",
+# O ícone de cada gráfico da casa (o HOME_IC da tela)
+HOME_IC = {"saude_da_casa": "activity", "carga_por_pessoa": "users", "o_que_piorou": "trending-up", "orcamento_realizado": "wallet",
            "acaba_14_dias": "hourglass"}
 
 
-def anel_svg(feitos, total):
+def ring_svg(done, total):
     """O anel do «Quantos de quantos» em 24 x 24: o fundo e o feito, a partir do alto, no sentido do relógio."""
-    p = 0 if total <= 0 else max(0.0, min(1.0, feitos / total))
+    p = 0 if total <= 0 else max(0.0, min(1.0, done / total))
     if p >= 0.9999:
         return '<circle cx="12" cy="12" r="10"/>'
     if p <= 0:
@@ -38,8 +38,8 @@ def anel_svg(feitos, total):
     a = math.radians(-90 + 360 * p)
     return f'<path d="M12 2A10 10 0 {1 if p > 0.5 else 0} 1 {12 + 10 * math.cos(a):.3f} {12 + 10 * math.sin(a):.3f}"/>'
 
-# Os nomes da família, na ordem dela, os mesmos da tela (REL_PERIODOS da tela) e do PDF; e o Outro, com as duas datas
-PERIODOS = {"7d": "Últimos 7 dias", "mes": "Este mês", "mes-passado": "Mês passado", "30d": "Últimos 30 dias", "90d": "Últimos 3 meses", "tudo": "Tudo"}
+# Os nomes da família, na ordem dela, os mesmos da tela (REL_DATE_RANGES da tela) e do PDF; e o Outro, com as duas datas
+DATE_RANGES = {"7d": "Últimos 7 dias", "mes": "Este mês", "mes-passado": "Mês passado", "30d": "Últimos 30 dias", "90d": "Últimos 3 meses", "tudo": "Tudo"}
 
 
 def _br(d):
@@ -48,7 +48,7 @@ def _br(d):
     return d.strftime("%d/%m/%Y") if isinstance(d, date) else str(d or "")
 
 
-def _hora(iso):
+def _time(iso):
     try:
         dt = datetime.fromisoformat(str(iso))
         return dt.strftime("%d/%m/%Y %H:%M"), dt.date()
@@ -56,146 +56,146 @@ def _hora(iso):
         return str(iso or "")[:16], None
 
 
-def periodo_faixa(chave="30d", agora=None, de="", ate=""):
+def range_period(key="30d", now=None, src="", until=""):
     """(o primeiro dia ou None, o último, o texto que diz o período): «Últimos 30 dias · 24/11/2026 a 23/12/2026», «Tudo» ou, no
     outro (de e ate, AAAA-MM-DD), só as datas. ValueError quando elas não são um período."""
-    hoje = (agora or datetime.now()).date()
-    ini, fim = hoje - timedelta(days=29), hoje
-    if chave == "outro":
+    today = (now or datetime.now()).date()
+    ini, end = today - timedelta(days=29), today
+    if key == "outro":
         try:
-            ini, fim = date.fromisoformat(str(de)[:10]), date.fromisoformat(str(ate)[:10])
+            ini, end = date.fromisoformat(str(src)[:10]), date.fromisoformat(str(until)[:10])
         except ValueError:
             raise ValueError("Escolha o De e o Até do período.") from None
-        if ini > fim:
+        if ini > end:
             raise ValueError("O De precisa ser antes do Até.")
-    elif chave == "7d":
-        ini = hoje - timedelta(days=6)
-    elif chave == "mes":
-        ini = hoje.replace(day=1)
-    elif chave == "mes-passado":
-        fim = hoje.replace(day=1) - timedelta(days=1)
-        ini = fim.replace(day=1)
-    elif chave == "90d":
-        ini = hoje - timedelta(days=89)
-    elif chave == "tudo":
-        return None, hoje, PERIODOS["tudo"]
-    datas = _br(ini) if ini == fim else f"{_br(ini)} a {_br(fim)}"
-    return ini, fim, datas if chave == "outro" else f"{PERIODOS.get(chave, PERIODOS['30d'])} · {datas}"
+    elif key == "7d":
+        ini = today - timedelta(days=6)
+    elif key == "mes":
+        ini = today.replace(day=1)
+    elif key == "mes-passado":
+        end = today.replace(day=1) - timedelta(days=1)
+        ini = end.replace(day=1)
+    elif key == "90d":
+        ini = today - timedelta(days=89)
+    elif key == "tudo":
+        return None, today, DATE_RANGES["tudo"]
+    dates = _br(ini) if ini == end else f"{_br(ini)} a {_br(end)}"
+    return ini, end, dates if key == "outro" else f"{DATE_RANGES.get(key, DATE_RANGES['30d'])} · {dates}"
 
 
-def dados_relatorio(historico, disps, com_prazo, prazos=None, nomes_rondas=None, periodo="30d", ronda_id="", agora=None, de="", ate=""):
+def report_data(history_log, devs_list, with_due_date, due_dates=None, rounds_names=None, date_range="30d", round_id="", now=None, src="", until=""):
     """Os dados do relatório das rondas. com_prazo: as rondas e os cômodos que têm prazo, [{ronda, nome, onde, dias, prazo, atrasada}] (o
-    rondas_com_prazo). de e ate: as datas do período «outro»."""
-    agora = agora or datetime.now()
-    ini, fim, texto = periodo_faixa(periodo, agora, de, ate)
-    prazos = prazos or {}
-    nomes = dict(nomes_rondas or {})
-    for r in disps or []:
+    rounds_with_due_date). de e ate: as datas do período «outro»."""
+    now = now or datetime.now()
+    ini, end, text = range_period(date_range, now, src, until)
+    due_dates = due_dates or {}
+    names = dict(rounds_names or {})
+    for r in devs_list or []:
         if r.get("id"):
-            nomes.setdefault(r["id"], r.get("nome") or r["id"])
+            names.setdefault(r["id"], r.get("nome") or r["id"])
 
-    opcoes = [{"id": r["id"], "nome": r.get("nome") or r["id"]} for r in (disps or []) if r.get("id")]
-    conhecidos = {o["id"] for o in opcoes}
-    for x in historico or []:
+    options = [{"id": r["id"], "nome": r.get("nome") or r["id"]} for r in (devs_list or []) if r.get("id")]
+    known_items = {o["id"] for o in options}
+    for x in history_log or []:
         rid = str(x.get("ronda") or "")
-        if rid and rid not in conhecidos:
-            opcoes.append({"id": rid, "nome": nomes.get(rid, rid)})
-            conhecidos.add(rid)
+        if rid and rid not in known_items:
+            options.append({"id": rid, "nome": names.get(rid, rid)})
+            known_items.add(rid)
 
-    hist_filtrado = []
-    por_ronda_map = {}
-    por_comodo_map = {}
-    por_pessoa_map = {}
-    perguntas_total = 0
-    primeira = None  # o dia da primeira ronda do Tudo: é com ele que o Outro abre o De
+    filtered_hist = []
+    by_round_map = {}
+    by_room_map = {}
+    by_person_map = {}
+    questions_total = 0
+    first = None  # o dia da primeira ronda do Tudo: é com ele que o Outro abre o De
 
-    for x in reversed(historico or []):
+    for x in reversed(history_log or []):
         rid = str(x.get("ronda") or "")
-        if ronda_id and rid != ronda_id:
+        if round_id and rid != round_id:
             continue
-        quando_txt, dt = _hora(x.get("em"))
+        when_txt, dt = _time(x.get("em"))
         if dt is None:
             continue
         if ini and dt < ini:
             continue
-        if fim and dt > fim:
+        if end and dt > end:
             continue
-        primeira = min(primeira or dt, dt)
-        onde = str(x.get("onde") or "")
-        pessoa = str(x.get("pessoa") or "").strip() or "Sem nome"
-        perg = int(x.get("perguntas") or 0)
-        perguntas_total += perg
-        nome_r = nomes.get(rid, rid or "Ronda")
-        hist_filtrado.append({
+        first = min(first or dt, dt)
+        where = str(x.get("onde") or "")
+        person = str(x.get("pessoa") or "").strip() or "Sem nome"
+        qst = int(x.get("perguntas") or 0)
+        questions_total += qst
+        name_r = names.get(rid, rid or "Ronda")
+        filtered_hist.append({
             "ronda": rid,
-            "nome": nome_r,
-            "onde": onde,
+            "nome": name_r,
+            "onde": where,
             "em": str(x.get("em") or ""),
-            "quando": quando_txt,
-            "pessoa": pessoa,
-            "perguntas": perg,
+            "quando": when_txt,
+            "pessoa": person,
+            "perguntas": qst,
         })
-        rr = por_ronda_map.setdefault(rid, {"id": rid, "nome": nome_r, "vezes": 0, "ultima": quando_txt, "prazo": int(prazos.get(rid, 0) or 0)})
+        rr = by_round_map.setdefault(rid, {"id": rid, "nome": name_r, "vezes": 0, "ultima": when_txt, "prazo": int(due_dates.get(rid, 0) or 0)})
         rr["vezes"] += 1
-        if onde:
-            rc = por_comodo_map.setdefault(onde, {"nome": onde, "vezes": 0, "ultima": quando_txt})
+        if where:
+            rc = by_room_map.setdefault(where, {"nome": where, "vezes": 0, "ultima": when_txt})
             rc["vezes"] += 1
-        rp = por_pessoa_map.setdefault(pessoa, {"nome": pessoa, "vezes": 0})
+        rp = by_person_map.setdefault(person, {"nome": person, "vezes": 0})
         rp["vezes"] += 1
 
-    seguidas = [a for a in (com_prazo or []) if not ronda_id or a.get("ronda") == ronda_id]
-    atras_filtradas = [
+    in_arow = [a for a in (with_due_date or []) if not round_id or a.get("ronda") == round_id]
+    filtered_behind = [
         {
             "ronda": a.get("ronda") or "",
-            "nome": a.get("nome") or nomes.get(a.get("ronda") or "", a.get("ronda") or "Ronda"),
+            "nome": a.get("nome") or names.get(a.get("ronda") or "", a.get("ronda") or "Ronda"),
             "onde": a.get("onde") or "",
             "dias": a.get("dias"),
             "prazo": int(a.get("prazo") or 0),
         }
-        for a in seguidas
+        for a in in_arow
         if a.get("atrasada")
     ]
 
-    por_ronda = sorted(por_ronda_map.values(), key=lambda i: (-i["vezes"], i["nome"].lower()))
-    por_comodo = sorted(por_comodo_map.values(), key=lambda i: (-i["vezes"], i["nome"].lower()))
-    por_pessoa = sorted(por_pessoa_map.values(), key=lambda i: (-i["vezes"], i["nome"].lower()))
+    by_round = sorted(by_round_map.values(), key=lambda i: (-i["vezes"], i["nome"].lower()))
+    by_room = sorted(by_room_map.values(), key=lambda i: (-i["vezes"], i["nome"].lower()))
+    by_person = sorted(by_person_map.values(), key=lambda i: (-i["vezes"], i["nome"].lower()))
 
     return {
         "periodo": {
-            "chave": periodo,
-            "texto": texto,
-            "de": (ini or primeira or fim).isoformat(),
-            "ate": fim.isoformat(),
+            "chave": date_range,
+            "texto": text,
+            "de": (ini or first or end).isoformat(),
+            "ate": end.isoformat(),
         },
-        "ronda": ronda_id,
-        "ronda_nome": nomes.get(ronda_id, "Todas as rondas") if ronda_id else "Todas as rondas",
-        "opcoes": opcoes,
+        "ronda": round_id,
+        "ronda_nome": names.get(round_id, "Todas as rondas") if round_id else "Todas as rondas",
+        "opcoes": options,
         "resumo": {
-            "feitas": len(hist_filtrado),
-            "atrasadas": len(atras_filtradas),
-            "em_dia": len(seguidas) - len(atras_filtradas),  # só das que têm prazo
-            "com_prazo": len(seguidas),
-            "comodos": len(por_comodo),
-            "perguntas": perguntas_total,
+            "feitas": len(filtered_hist),
+            "atrasadas": len(filtered_behind),
+            "em_dia": len(in_arow) - len(filtered_behind),  # só das que têm prazo
+            "com_prazo": len(in_arow),
+            "comodos": len(by_room),
+            "perguntas": questions_total,
         },
-        "atrasadas": atras_filtradas,
-        "por_ronda": por_ronda,
-        "por_comodo": por_comodo,
-        "por_pessoa": por_pessoa,
-        "historico": hist_filtrado[:120],
-        "historico_total": len(hist_filtrado),
+        "atrasadas": filtered_behind,
+        "por_ronda": by_round,
+        "por_comodo": by_room,
+        "por_pessoa": by_person,
+        "historico": filtered_hist[:120],
+        "historico_total": len(filtered_hist),
     }
 
 
 # A Ordem dos cartões do Relatório. Os cartões na ordem de sempre; os gráficos da casa (casa:<id>) entram antes do Histórico
-CARTOES = ("resumo", "atrasadas", "rondas", "comodos", "pessoas", "historico")
-SEM_CARTOES = "Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões."  # a mesma frase da tela, e a dos outros apps
+CARDS = ("resumo", "atrasadas", "rondas", "comodos", "pessoas", "historico")
+NO_CARDS = "Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões."  # a mesma frase da tela, e a dos outros apps
 
 
-def em_ordem(ids, ordem):
+def in_order(ids, order):
     """Os cartões (na ordem de sempre) na ordem guardada; o que não está nela fica no lugar de sempre: a conta do
-    ordenarCartoes da tela, para o PDF sair igual."""
-    pos = {x: i for i, x in enumerate(ordem or ())}
+    sort_cards da tela, para o PDF sair igual."""
+    pos = {x: i for i, x in enumerate(order or ())}
     out = sorted((x for x in ids if x in pos), key=pos.get)
     for i, x in enumerate(ids):
         if x not in pos:
@@ -203,58 +203,58 @@ def em_ordem(ids, ordem):
     return out
 
 
-def cor_do_pdf(cor):
-    return pdf.cor_rgb(cor if str(cor or "").startswith("#") and len(str(cor)) == 7 else "#FF5A4F")
+def pdf_color(color):
+    return pdf.rgb_color(color if str(color or "").startswith("#") and len(str(color)) == 7 else "#FF5A4F")
 
 
-def alto(doc, M, y, W, cor_rgb, titulo, partes):
+def top_edge(doc, M, y, W, rgb_color, title, parts):
     """O cartão do alto do Relatório e do O ano da casa. partes: a contagem, o período e quando, em duas linhas quando não cabem numa."""
-    linhas = [""]
-    for p in filter(None, partes):
-        junto = f"{linhas[-1]} · {p}" if linhas[-1] else p
-        if linhas[-1] and pdf.largura(junto, 10) > W - 100:
-            linhas.append(p)
+    rows = [""]
+    for p in filter(None, parts):
+        together = f"{rows[-1]} · {p}" if rows[-1] else p
+        if rows[-1] and pdf.width(together, 10) > W - 100:
+            rows.append(p)
         else:
-            linhas[-1] = junto
-    return pdf_parts.alto(doc, M, W, cor_rgb, tuple(c * 0.62 for c in cor_rgb), "Correr", O_QUE_E, titulo, linhas,
-                           lambda d, x, top, tam, cor: pdf_parts.marca(d, x + tam / 2, top + tam / 2, cor, 2.8), y) + 14
+            rows[-1] = together
+    return pdf_parts.top_edge(doc, M, W, rgb_color, tuple(c * 0.62 for c in rgb_color), "Correr", WHAT_IT_IS, title, rows,
+                           lambda d, x, top, size, color: pdf_parts.brand(d, x + size / 2, top + size / 2, color, 2.8), y) + 14
 
 
-def gerar_pdf(dados, cor="#FF5A4F", agora=None, ordem=(), ocultos=()):
+def generate_pdf(data, color="#FF5A4F", now=None, order=(), hidden_items=()):
     """Gera o PDF A4 do relatório das rondas usando pdf.Documento. ordem e ocultos: a Ordem dos cartões da tela."""
-    agora = agora or datetime.now()
-    cor_rgb = cor_do_pdf(cor)
-    ink = pdf.cor_rgb("#151922")
-    muted = pdf.cor_rgb("#667085")
-    line = pdf.cor_rgb("#E2E6EC")
-    bar_bg = pdf.cor_rgb("#EEF1F6")
-    danger = pdf.cor_rgb("#C62828")
+    now = now or datetime.now()
+    rgb_color = pdf_color(color)
+    ink = pdf.rgb_color("#151922")
+    muted = pdf.rgb_color("#667085")
+    line = pdf.rgb_color("#E2E6EC")
+    bar_bg = pdf.rgb_color("#EEF1F6")
+    danger = pdf.rgb_color("#C62828")
 
-    T = tuple(c * 0.62 for c in cor_rgb)  # o IA do nome, um tom mais escuro da cor do app
+    T = tuple(c * 0.62 for c in rgb_color)  # o IA do nome, um tom mais escuro da cor do app
 
-    doc = pdf.Documento(titulo="Relatório · CorrerIA", autor="CorrerIA")  # Só «Relatório», como no alto
+    doc = pdf.Document(title="Relatório · CorrerIA", author="CorrerIA")  # Só «Relatório», como no alto
     M = 42.0
-    W = doc.largura_pagina - 2 * M
-    BOTTOM = doc.altura_pagina - 64
+    W = doc.page_width - 2 * M
+    BOTTOM = doc.page_height - 64
     y = M
 
-    def cabe(h):
+    def fits(h):
         nonlocal y
         if y + h > BOTTOM:
-            doc.nova_pagina()
+            doc.add_new_page()
             with doc.artifact():
-                doc.texto(M, M + 10, "Relatório · CorrerIA", 9, False, muted)  # Da segunda folha em diante, de que relatório é
+                doc.text(M, M + 10, "Relatório · CorrerIA", 9, False, muted)  # Da segunda folha em diante, de que relatório é
             y = M + 26
 
-    per = dados["periodo"]
-    feitas = dados["resumo"]["feitas"]
-    contagem = f"{feitas} {'ronda feita' if feitas == 1 else 'rondas feitas'}"
+    per = data["periodo"]
+    done_list = data["resumo"]["feitas"]
+    countdown = f"{done_list} {'ronda feita' if done_list == 1 else 'rondas feitas'}"
     # O título, o mesmo nome da tela
-    y = alto(doc, M, y, W, cor_rgb, "Relatório", [dados["ronda_nome"] if dados.get("ronda") else "", contagem, per["texto"], agora.strftime("%d/%m/%Y às %H:%M")])
+    y = top_edge(doc, M, y, W, rgb_color, "Relatório", [data["ronda_nome"] if data.get("ronda") else "", countdown, per["texto"], now.strftime("%d/%m/%Y às %H:%M")])
 
     # cada número no cartão dele, como na tela: o ícone num quadrado na cor do app (o atrasado em vermelho) e o nome em cima,
     # o número embaixo e a linha pequena; o Em dia com o anel das que têm prazo
-    r = dados["resumo"]
+    r = data["resumo"]
     kpis = [
         ("Rondas feitas", str(r["feitas"]), f"{r['perguntas']} {'etapa' if r['perguntas'] == 1 else 'etapas'}"),
         ("Atrasadas", str(r["atrasadas"]), "precisa de atenção" if r["atrasadas"] == 1 else "precisam de atenção" if r["atrasadas"]
@@ -262,261 +262,261 @@ def gerar_pdf(dados, cor="#FF5A4F", agora=None, ordem=(), ocultos=()):
         ("Em dia", str(r["em_dia"]), f"de {r['com_prazo']} com prazo" if r["com_prazo"] else "nenhuma com prazo"),
         ("Cômodos", str(r["comodos"]), "checados no período"),
     ]
-    claro = tuple(1 - 0.14 * (1 - c) for c in cor_rgb)
-    claro_p = tuple(1 - 0.12 * (1 - c) for c in danger)
+    light = tuple(1 - 0.14 * (1 - c) for c in rgb_color)
+    light_p = tuple(1 - 0.12 * (1 - c) for c in danger)
     kw = (W - 24) / 4
-    icones = ("ronda", "alert", "check", "casa")
+    icon_list = ("ronda", "alert", "check", "casa")
 
-    def numeros():
+    def numbers():
         nonlocal y
-        cabe(82)
+        fits(82)
         for i, (lbl, val, sub) in enumerate(kpis):
             x = M + i * (kw + 8)
-            ruim = lbl == "Atrasadas" and r["atrasadas"]
-            doc.retangulo(x, y, kw, 66, borda=line, fundo=(1, 1, 1), esp=0.7, raio=8)
-            doc.icone_quadro(x + 10, y + 9, 17, ICONES[icones[i]], danger if ruim else T, claro_p if ruim else claro)
+            bad = lbl == "Atrasadas" and r["atrasadas"]
+            doc.rectangle(x, y, kw, 66, border=line, background=(1, 1, 1), esp=0.7, radius=8)
+            doc.board_icon(x + 10, y + 9, 17, ICON_SET[icon_list[i]], danger if bad else T, light_p if bad else light)
             doc.begin("P")
-            doc.texto(x + 33, y + 21, pdf.cortar(lbl, kw - 43, 8.5), tam=8.5, cor=muted)
-            doc.texto(x + 10, y + 45, val, tam=16, negrito=True, cor=danger if ruim else ink)
-            doc.texto(x + 10, y + 58, pdf.cortar(sub, kw - 20, 8), tam=8, cor=muted)
+            doc.text(x + 33, y + 21, pdf.cut(lbl, kw - 43, 8.5), size=8.5, color=muted)
+            doc.text(x + 10, y + 45, val, size=16, bold=True, color=danger if bad else ink)
+            doc.text(x + 10, y + 58, pdf.cut(sub, kw - 20, 8), size=8, color=muted)
             doc.end()
             if lbl == "Em dia" and r["com_prazo"]:
                 tot = r["com_prazo"]
-                ax, ay, lado = x + kw - 10 - 30, y + 27, 30
-                doc.icone(ax, ay, lado, '<circle cx="12" cy="12" r="10"/>', line, 3)
-                feito = anel_svg(r["em_dia"], tot)
-                if feito:
-                    doc.icone(ax, ay, lado, feito, danger if r["atrasadas"] else pdf.cor_rgb("#1a7f37"), 3)
+                ax, ay, side = x + kw - 10 - 30, y + 27, 30
+                doc.icon_name(ax, ay, side, '<circle cx="12" cy="12" r="10"/>', line, 3)
+                done = ring_svg(r["em_dia"], tot)
+                if done:
+                    doc.icon_name(ax, ay, side, done, danger if r["atrasadas"] else pdf.rgb_color("#1a7f37"), 3)
                 t = f"{r['em_dia']}/{tot}"
                 with doc.artifact():  # o mesmo número, dentro do anel
-                    doc.texto(ax + lado / 2, ay + lado / 2 + 2.6, t, 7 if len(t) > 5 else 7.6, True, ink, "centro")
+                    doc.text(ax + side / 2, ay + side / 2 + 2.6, t, 7 if len(t) > 5 else 7.6, True, ink, "centro")
         y += 82
 
-    def secao(titulo, icone="ronda", primeira=24):
+    def section(title, icon_name="ronda", first=24):
         nonlocal y
-        cabe(38 + primeira)  # O título da seção nunca fica sozinho no pé da folha
+        fits(38 + first)  # O título da seção nunca fica sozinho no pé da folha
         y += 4
-        doc.icone_quadro(M, y, 19, ICONES[icone], T, claro)
-        doc.texto(M + 26, y + 14, titulo, tam=12.5, negrito=True, cor=ink, tag="H2")
-        doc.linha(M, y + 24, M + W, y + 24, cor=line, esp=0.7)
+        doc.board_icon(M, y, 19, ICON_SET[icon_name], T, light)
+        doc.text(M + 26, y + 14, title, size=12.5, bold=True, color=ink, tag="H2")
+        doc.row(M, y + 24, M + W, y + 24, color=line, esp=0.7)
         y += 34
 
-    def atrasadas():
+    def late():
         nonlocal y
-        secao("Rondas atrasadas", "alert")
+        section("Rondas atrasadas", "alert")
         doc.begin("L")
-        for a in dados["atrasadas"]:
-            cabe(22)
+        for a in data["atrasadas"]:
+            fits(22)
             doc.begin("LI", "LBody")
-            nome = f"{a['nome']} — {a['onde']}" if a["onde"] else a["nome"]
-            dias_txt = "nunca feita" if a["dias"] is None else f"há {a['dias']} dias (prazo {a['prazo']} d)"
-            doc.texto(M, y + 10, pdf.cortar(nome, W - 150, 9.5, True), tam=9.5, negrito=True, cor=ink)
-            doc.texto(M + W, y + 10, dias_txt, tam=9, negrito=True, cor=danger, alinhar="direita")
+            name = f"{a['nome']} — {a['onde']}" if a["onde"] else a["nome"]
+            days_text = "nunca feita" if a["dias"] is None else f"há {a['dias']} dias (prazo {a['prazo']} d)"
+            doc.text(M, y + 10, pdf.cut(name, W - 150, 9.5, True), size=9.5, bold=True, color=ink)
+            doc.text(M + W, y + 10, days_text, size=9, bold=True, color=danger, align="direita")
             doc.end(2)
             y += 18
         doc.end()
         y += 6
 
-    def barras(titulo, lista, icone):
+    def bars(title, item_list, icon_name):
         nonlocal y
-        secao(titulo, icone)
-        mx = max(1, *(i["vezes"] for i in lista))
+        section(title, icon_name)
+        mx = max(1, *(i["vezes"] for i in item_list))
         doc.begin("L")
-        for i in lista:
-            cabe(24)
+        for i in item_list:
+            fits(24)
             doc.begin("LI", "LBody")
-            rot = f"{i['vezes']}x" + (f" · última {i['ultima'][:10]}" if i.get("ultima") else "")
-            doc.texto(M, y + 9, pdf.cortar(i["nome"], W - 130, 9.5, True), tam=9.5, negrito=True, cor=ink)
-            doc.texto(M + W, y + 9, rot, tam=9, negrito=True, cor=ink, alinhar="direita")
-            doc.retangulo(M, y + 13, W, 5, fundo=bar_bg, raio=2.5)
+            label_text = f"{i['vezes']}x" + (f" · última {i['ultima'][:10]}" if i.get("ultima") else "")
+            doc.text(M, y + 9, pdf.cut(i["nome"], W - 130, 9.5, True), size=9.5, bold=True, color=ink)
+            doc.text(M + W, y + 9, label_text, size=9, bold=True, color=ink, align="direita")
+            doc.rectangle(M, y + 13, W, 5, background=bar_bg, radius=2.5)
             bw = max(4, round((i["vezes"] / mx) * W))
-            doc.retangulo(M, y + 13, bw, 5, fundo=cor_rgb, raio=2.5)
+            doc.rectangle(M, y + 13, bw, 5, background=rgb_color, radius=2.5)
             doc.end(2)
             y += 24
         doc.end()
         y += 6
 
-    # Os gráficos da casa, como nos Gráficos (o CASA_CORPO da tela): o título com o ícone, a frase com a bolinha na cor do sinal e as linhas de
+    # Os gráficos da casa, como nos Gráficos (o HOME_BODY da tela): o título com o ícone, a frase com a bolinha na cor do sinal e as linhas de
     # cada um; sem os números, o porquê
-    good = pdf.cor_rgb("#1a7f37")
-    sinal_cor = {"bom": good, "ruim": danger}
+    good = pdf.rgb_color("#1a7f37")
+    signal_color = {"bom": good, "ruim": danger}
 
-    def porque(txt):
+    def why(txt):
         nonlocal y
-        linhas = pdf.quebrar(txt, W - 16, 8.8)
-        cabe(len(linhas) * 12 + 4)
-        doc.icone(M, y + 1.5, 10, ICONES["info"], muted, 2)
+        rows = pdf.break_text(txt, W - 16, 8.8)
+        fits(len(rows) * 12 + 4)
+        doc.icon_name(M, y + 1.5, 10, ICON_SET["info"], muted, 2)
         doc.begin("P")
-        for ln in linhas:
-            doc.texto(M + 16, y + 9.5, ln, 8.8, cor=muted)
+        for ln in rows:
+            doc.text(M + 16, y + 9.5, ln, 8.8, color=muted)
             y += 12
         doc.end()
         y += 3
 
-    def frase(txt, sinal):
+    def sentence(txt, signal):
         nonlocal y
-        linhas = pdf.quebrar(txt, W - 14, 9.6)
-        cabe(len(linhas) * 13 + 6)
-        doc.retangulo(M + 1, y + 3.5, 6, 6, fundo=sinal_cor.get(sinal, muted), raio=3)
+        rows = pdf.break_text(txt, W - 14, 9.6)
+        fits(len(rows) * 13 + 6)
+        doc.rectangle(M + 1, y + 3.5, 6, 6, background=signal_color.get(signal, muted), radius=3)
         doc.begin("P")
-        for ln in linhas:
-            doc.texto(M + 14, y + 10, ln, 9.6, cor=ink)
+        for ln in rows:
+            doc.text(M + 14, y + 10, ln, 9.6, color=ink)
             y += 13
         doc.end()
         y += 6
 
-    def linha_valor(titulo, sub, valor, ruim=False):
+    def value_row(title, sub, value, bad=False):
         nonlocal y
-        cabe(28 if sub else 19)
-        vw = pdf.largura(valor, 9.5, True)
+        fits(28 if sub else 19)
+        vw = pdf.width(value, 9.5, True)
         doc.begin("P")
-        doc.texto(M, y + 10, pdf.cortar(titulo, W - vw - 20, 9.5, True), 9.5, True, ink)
-        doc.texto(M + W, y + 10, valor, 9.5, True, danger if ruim else ink, "direita")
+        doc.text(M, y + 10, pdf.cut(title, W - vw - 20, 9.5, True), 9.5, True, ink)
+        doc.text(M + W, y + 10, value, 9.5, True, danger if bad else ink, "direita")
         if sub:
-            doc.texto(M, y + 21.5, pdf.cortar(sub, W - vw - 20, 8.3), 8.3, cor=muted)
+            doc.text(M, y + 21.5, pdf.cut(sub, W - vw - 20, 8.3), 8.3, color=muted)
         doc.end()
         y += 28 if sub else 19
 
-    def trilho(x, w, n, mx, cor):
-        doc.retangulo(x, y, w, 5, fundo=bar_bg, raio=2.5)
+    def rail(x, w, n, mx, color):
+        doc.rectangle(x, y, w, 5, background=bar_bg, radius=2.5)
         if mx > 0 and n > 0:
-            doc.retangulo(x, y, max(3, round(n / mx * w)), 5, fundo=cor, raio=2.5)
+            doc.rectangle(x, y, max(3, round(n / mx * w)), 5, background=color, radius=2.5)
 
-    def sub_de(x):
+    def sub_of(x):
         return " · ".join(s for s in (x.get("nome"), x.get("detalhe")) if s)
 
-    def corpo_saude(g):
+    def health_body(g):
         nonlocal y
-        cabe(36)
-        nota = str(g["nota"])
+        fits(36)
+        note = str(g["nota"])
         with doc.tag("P"):
-            doc.texto(M, y + 26, nota, 28, True, sinal_cor.get(g["sinal"], ink))
-            doc.texto(M + pdf.largura(nota, 28, True) + 6, y + 26, "de 100", 10, cor=muted)
+            doc.text(M, y + 26, note, 28, True, signal_color.get(g["sinal"], ink))
+            doc.text(M + pdf.width(note, 28, True) + 6, y + 26, "de 100", 10, color=muted)
         y += 38
         for a in g["apps"]:
-            cabe(20)
+            fits(20)
             txt = f"{a['ruins']} de {a['total']} {'pede' if a['ruins'] == 1 else 'pedem'} atenção" if a["ruins"] else "tudo bem"
             with doc.tag("P"):
-                doc.texto(M, y + 9, pdf.cortar(a["nome"], 104, 9.5, True), 9.5, True, ink)
-                doc.texto(M + W, y + 9, txt, 8.5, False, muted, "direita")
+                doc.text(M, y + 9, pdf.cut(a["nome"], 104, 9.5, True), 9.5, True, ink)
+                doc.text(M + W, y + 9, txt, 8.5, False, muted, "direita")
             yb, y = y, y + 4.5
-            trilho(M + 112, W - 112 - 140, a["total"] - a["ruins"], a["total"], cor_rgb if a["ruins"] else good)
+            rail(M + 112, W - 112 - 140, a["total"] - a["ruins"], a["total"], rgb_color if a["ruins"] else good)
             y = yb + 20
         if g["linhas"]:
-            cabe(10)
-            doc.linha(M, y + 2, M + W, y + 2, cor=line, esp=0.6)
+            fits(10)
+            doc.row(M, y + 2, M + W, y + 2, color=line, esp=0.6)
             y += 10
             for x in g["linhas"]:
-                linha_valor(x["titulo"], sub_de(x), x["valor"], True)
+                value_row(x["titulo"], sub_of(x), x["valor"], True)
 
-    def corpo_carga(g):
+    def payload_body(g):
         nonlocal y
-        feitas = [sum(x["valor"] for x in p["numeros"] if x["id"] == "feitas_30_dias") for p in g["pessoas"]]
-        mx = max([0, *feitas])
-        for p, f in zip(g["pessoas"], feitas):
-            linhas = pdf.quebrar(p["texto"], W, 8.3)
-            cabe(16 + len(linhas) * 11)
+        done_list = [sum(x["valor"] for x in p["numeros"] if x["id"] == "feitas_30_dias") for p in g["pessoas"]]
+        mx = max([0, *done_list])
+        for p, f in zip(g["pessoas"], done_list):
+            rows = pdf.break_text(p["texto"], W, 8.3)
+            fits(16 + len(rows) * 11)
             doc.begin("P")
-            doc.texto(M, y + 9, pdf.cortar(p["nome"], 104, 9.5, True), 9.5, True, ink)
+            doc.text(M, y + 9, pdf.cut(p["nome"], 104, 9.5, True), 9.5, True, ink)
             if mx:
                 yb, y = y, y + 4.5
-                trilho(M + 112, W - 112, f, mx, cor_rgb)
+                rail(M + 112, W - 112, f, mx, rgb_color)
                 y = yb
             y += 15
-            for ln in linhas:
-                doc.texto(M, y + 8, ln, 8.3, cor=danger if p.get("atrasadas") else muted)
+            for ln in rows:
+                doc.text(M, y + 8, ln, 8.3, color=danger if p.get("atrasadas") else muted)
                 y += 11
             doc.end()
             y += 5
 
-    def corpo_orcamento(g):
+    def budget_body(g):
         nonlocal y
         for x in g["linhas"]:
-            cabe(34)
+            fits(34)
             mx = max(x["realizado"], x["orcamento"])
             doc.begin("P")
-            doc.texto(M, y + 9, pdf.cortar(x["titulo"], 104, 9.5, True), 9.5, True, ink)
+            doc.text(M, y + 9, pdf.cut(x["titulo"], 104, 9.5, True), 9.5, True, ink)
             yb, y = y, y + 4.5
-            trilho(M + 112, W - 112, x["realizado"], mx, danger if x["acima"] else cor_rgb)
+            rail(M + 112, W - 112, x["realizado"], mx, danger if x["acima"] else rgb_color)
             if mx:
                 ox = M + 112 + round(x["orcamento"] / mx * (W - 112))
-                doc.retangulo(ox - 0.8, y - 2.5, 1.6, 10, fundo=ink)
+                doc.rectangle(ox - 0.8, y - 2.5, 1.6, 10, background=ink)
             y = yb + 15
             txt = f"{x['texto_realizado']} de {x['texto_orcamento']}" + "".join(f" · {o['nome']}: {o['valor']}" for o in x.get("outros") or [])
-            doc.texto(M + 112, y + 8, pdf.cortar(txt, W - 112, 8.3), 8.3, cor=danger if x["acima"] else muted)
+            doc.text(M + 112, y + 8, pdf.cut(txt, W - 112, 8.3), 8.3, color=danger if x["acima"] else muted)
             doc.end()
             y += 19
-        cabe(16)
-        doc.retangulo(M + 2, y + 2, 1.6, 9, fundo=ink)
+        fits(16)
+        doc.rectangle(M + 2, y + 2, 1.6, 9, background=ink)
         with doc.artifact():  # a legenda do risco, que o leitor de tela não vê
-            doc.texto(M + 10, y + 9.5, "a média do gasto da casa nos 3 últimos meses", 8.3, cor=muted)
+            doc.text(M + 10, y + 9.5, "a média do gasto da casa nos 3 últimos meses", 8.3, color=muted)
         y += 16
 
-    def grafico_casa(g):
+    def home_chart(g):
         nonlocal y
-        cabe(100)  # o título, a frase e o começo do gráfico na mesma folha
-        doc.icone_quadro(M, y, 17, ICONES[CASA_IC.get(g["id"], "gauge")], T, claro)
-        doc.texto(M + 24, y + 12.5, pdf.cortar(g["titulo"], W - 24, 11, True), 11, True, ink, tag="H3")
+        fits(100)  # o título, a frase e o começo do gráfico na mesma folha
+        doc.board_icon(M, y, 17, ICON_SET[HOME_IC.get(g["id"], "gauge")], T, light)
+        doc.text(M + 24, y + 12.5, pdf.cut(g["titulo"], W - 24, 11, True), 11, True, ink, tag="H3")
         y += 26
         if g.get("vazio"):
             for v in g["vazio"]:
-                porque(v)
+                why(v)
         else:
             if g.get("frase"):
-                frase(g["frase"], g.get("sinal"))
+                sentence(g["frase"], g.get("sinal"))
             if g["id"] == "saude_da_casa":
-                corpo_saude(g)
+                health_body(g)
             elif g["id"] == "carga_por_pessoa":
-                corpo_carga(g)
+                payload_body(g)
             elif g["id"] == "orcamento_realizado":
-                corpo_orcamento(g)
+                budget_body(g)
             elif g["id"] == "o_que_piorou":
                 for x in g["linhas"]:
-                    linha_valor(x["titulo"], x["nome"], f"de {x['antes']} para {x['agora']}", True)
+                    value_row(x["titulo"], x["nome"], f"de {x['antes']} para {x['agora']}", True)
             else:  # acaba_14_dias
                 for x in g.get("linhas") or []:
-                    linha_valor(x["titulo"], sub_de(x), x["valor"], x.get("sinal") == "ruim")
+                    value_row(x["titulo"], sub_of(x), x["valor"], x.get("sinal") == "ruim")
         for v in g.get("faltam") or []:
-            porque(v)
+            why(v)
         y += 12
 
-    def historico():
+    def history_log():
         nonlocal y
-        secao(f"Histórico ({dados['historico_total']})", "clock")
+        section(f"Histórico ({data['historico_total']})", "clock")
         doc.begin("L")
-        for h in dados["historico"]:
-            linha = f"{h['quando']} — {h['nome']}" + (f" ({h['onde']})" if h["onde"] else "") + f" · {h['pessoa']}"
-            linhas = pdf.quebrar(linha, W, 9.2)
-            cabe(len(linhas) * 13 + 4)
+        for h in data["historico"]:
+            row = f"{h['quando']} — {h['nome']}" + (f" ({h['onde']})" if h["onde"] else "") + f" · {h['pessoa']}"
+            rows = pdf.break_text(row, W, 9.2)
+            fits(len(rows) * 13 + 4)
             doc.begin("LI", "LBody")
-            for ln in linhas:
-                doc.texto(M, y + 9, ln, tam=9.2, cor=ink)
+            for ln in rows:
+                doc.text(M, y + 9, ln, size=9.2, color=ink)
                 y += 13
             doc.end(2)
             y += 2
         doc.end()
 
     # Os cartões que têm o que mostrar, na ordem da tela e sem os escondidos. Os gráficos da casa que ficam juntos vão embaixo de um título só
-    da_casa = {f"casa:{g['id']}": g for g in dados.get("casa") or []}
-    secoes = {"resumo": numeros}
-    if dados["atrasadas"]:
-        secoes["atrasadas"] = atrasadas
-    for cartao, titulo, lista, icone in (("rondas", "Por ronda", dados["por_ronda"], "ronda"), ("comodos", "Por cômodo", dados["por_comodo"], "casa"),
-                                         ("pessoas", "Por pessoa", dados["por_pessoa"] if len(dados["por_pessoa"]) > 1 else [], "users")):
-        if lista:
-            secoes[cartao] = partial(barras, titulo, lista, icone)
-    if dados["historico"]:
-        secoes["historico"] = historico
-    vao = [x for x in em_ordem([*CARTOES[:-1], *da_casa, CARTOES[-1]], ordem) if x not in ocultos and (x in secoes or x in da_casa)]
-    for antes, x in zip(["", *vao], vao):
-        if x in secoes:
-            secoes[x]()
+    of_home = {f"casa:{g['id']}": g for g in data.get("casa") or []}
+    sections = {"resumo": numbers}
+    if data["atrasadas"]:
+        sections["atrasadas"] = late
+    for card, title, item_list, icon_name in (("rondas", "Por ronda", data["por_ronda"], "ronda"), ("comodos", "Por cômodo", data["por_comodo"], "casa"),
+                                         ("pessoas", "Por pessoa", data["por_pessoa"] if len(data["por_pessoa"]) > 1 else [], "users")):
+        if item_list:
+            sections[card] = partial(bars, title, item_list, icon_name)
+    if data["historico"]:
+        sections["historico"] = history_log
+    gap = [x for x in in_order([*CARDS[:-1], *of_home, CARDS[-1]], order) if x not in hidden_items and (x in sections or x in of_home)]
+    for before, x in zip(["", *gap], gap):
+        if x in sections:
+            sections[x]()
             continue
-        if antes not in da_casa:
-            secao("Gráficos da casa", "gauge", 100)
-        grafico_casa(da_casa[x])
-    if not vao:
-        doc.texto(M, y + 10, SEM_CARTOES, 10, False, muted)
+        if before not in of_home:
+            section("Gráficos da casa", "gauge", 100)
+        home_chart(of_home[x])
+    if not gap:
+        doc.text(M, y + 10, NO_CARDS, 10, False, muted)
 
-    pdf_parts.pe(doc, M, M + W, cor_rgb, tuple(c * 0.62 for c in cor_rgb))
+    pdf_parts.foot(doc, M, M + W, rgb_color, tuple(c * 0.62 for c in rgb_color))
     return doc.bytes()

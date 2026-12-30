@@ -16,7 +16,7 @@ casa e a criação clara vão na hora; o resto, só depois do «sim» da pessoa.
   `web/main.js` traz todas as partes, e elas rodam na ordem dele: uma nova entra lá. O `tools/build.py` monta o `app/www/` com elas e com o CSS do `web/order.json`:
   não edite os gerados. As ações são por `data-a`; tudo vem de `/api/estado`.
 - **A porta do painel só atende o Home Assistant** (`PERMITIDOS`), nunca a própria máquina: o Chrome virtual roda nela, e um site aberto ali mandaria
-  pedidos como se fosse o painel. Nada daqui pode chamar o 8099 por dentro; nos testes, sem o `DEV`, use o `pelo_painel(S)` do `tests/base.py`.
+  pedidos como se fosse o painel. Nada daqui pode chamar o 8099 por dentro; nos testes, sem o `DEV`, use o `via_panel(S)` do `tests/base.py`.
 - **Quem abre**: nasce só para quem administra, porque aqui ficam o token da Meta, a chave secreta, os números das pessoas e a aprovação das IAs
   conectadas. É conferido em cada pedido do Ingress (`shared/python/access_control.py`).
 - **Os dados**: `/data/config.json` (as chaves e as escolhas), o banco `/data/correria.db` (as conversas, as rondas, o uso) e `/data/mcp.json` (as conexões,
@@ -45,7 +45,7 @@ Assistant, a IA é simulada (`ia.simulado`: "lança 25 de padaria" propõe, uma 
 - **Só as ferramentas dos apps prováveis vão para a IA** (`escopo.escolher`), nunca todas.
 - **Quem abre cada app** vale aqui também: o que um login não abre não chega a ele pela Conversa, pela busca nem por um aviso.
 - **As chaves do Claude, do Gemini, do ChatGPT e do OpenRouter ficam só aqui**; os outros apps pedem pela Central. Gravar, trocar, conectar e apagar é só de quem
-  administra (`SO_ADMIN`).
+  administra (`ADMIN_ONLY`).
 - **O número, o token e o valor nunca vão para o registro**, nem dentro de um erro.
 - **A central, o MCP e o webhook ficam fora do `permitido()`** e conferem cada um a sua chave: não ponha outra rota ali.
 - Nenhuma classe nem id do HTML começa por `ad-`: os bloqueadores de anúncio escondem.

@@ -11,74 +11,74 @@ from datetime import datetime
 from shared import safe_files
 
 
-def chave_de(arquivo):
+def key_of(file):
     """A chave guardada neste arquivo; sem ela, ou curta demais, uma nova."""
     try:
-        with open(arquivo, encoding="utf-8") as f:
-            chave = f.read().strip()
+        with open(file, encoding="utf-8") as f:
+            key = f.read().strip()
     except OSError:
-        chave = ""
-    if len(chave) < 32:
-        chave = secrets.token_urlsafe(32)
-        safe_files.gravar(arquivo, chave, 0o600)
-    return chave
+        key = ""
+    if len(key) < 32:
+        key = secrets.token_urlsafe(32)
+        safe_files.write(file, key, 0o600)
+    return key
 
 
-def endereco(variavel, porta):
+def own_address(variable, port):
     """O endereço deste app na rede interna do Home Assistant: o do nome do contêiner e o do IP, de reserva. variavel: a do ambiente que o
     troca, fora do Home Assistant."""
-    url = os.environ.get(variavel)
+    url = os.environ.get(variable)
     if url:
         return url.rstrip("/"), None
     host = socket.gethostname()
     try:
-        ip = f"http://{socket.gethostbyname(host)}:{porta}"
+        ip = f"http://{socket.gethostbyname(host)}:{port}"
     except OSError:
         ip = None
-    return f"http://{host}:{porta}", ip
+    return f"http://{host}:{port}", ip
 
 
-class Conexao:
+class Connection:
     """nome separa as ligações de um app, cada uma com a sua chave: integracao (os outros apps) e correria (o CorrerIA). campos: o que vai no arquivo
     além do endereço e da chave (app, nome…); extras são os que mudam."""
 
-    def __init__(self, dados, share, nome, campos, versao, porta, variavel, log):
-        self.arq_chave, self.arq_share = os.path.join(dados, f"{nome}.key"), os.path.join(share, f"{nome}.json")
-        self.campos, self.versao, self.porta, self.variavel, self.log = campos, versao, porta, variavel, log
-        self.ultimo = None  # quem chamou por último: {"app": "CronologIA", "em": "..."}
-        self._chave = None
+    def __init__(self, data, share, name, fields, version, port, variable, log):
+        self.key_file, self.share_file = os.path.join(data, f"{name}.key"), os.path.join(share, f"{name}.json")
+        self.fields, self.version, self.port, self.variable, self.log = fields, version, port, variable, log
+        self.last = None  # quem chamou por último: {"app": "CronologIA", "em": "..."}
+        self._key = None
 
     def extras(self):
         return {}
 
-    def agora(self):
+    def now(self):
         return datetime.now().isoformat(timespec="seconds")
 
-    def chave(self):
-        if not self._chave:
-            self._chave = chave_de(self.arq_chave)
-        return self._chave
+    def key(self):
+        if not self._key:
+            self._key = key_of(self.key_file)
+        return self._key
 
-    def endereco(self):
-        return endereco(self.variavel, self.porta)
+    def own_address(self):
+        return own_address(self.variable, self.port)
 
-    def publicar(self, ligado=True, extra=None):
+    def publish(self, is_enabled=True, extra=None):
         """Grava o arquivo que os outros apps leem ou, desligado, apaga. extra: campos a mais nesta gravação."""
         try:
-            if not ligado:
-                if os.path.exists(self.arq_share):
-                    os.remove(self.arq_share)
+            if not is_enabled:
+                if os.path.exists(self.share_file):
+                    os.remove(self.share_file)
                 return
-            url, ip = self.endereco()
-            agora = datetime.now().astimezone() if self.arq_share.endswith("integracao.json") else datetime.now()  # no correria.json, sem o fuso, como no contrato
-            corpo = {**self.campos, **self.extras(), **(extra or {}), "versao": self.versao, "url": url, "ip_url": ip, "chave": self.chave(), "gravado_em": agora.isoformat(timespec="seconds")}
-            safe_files.gravar(self.arq_share, json.dumps(corpo, ensure_ascii=False, indent=1), 0o600)
+            url, ip = self.own_address()
+            now = datetime.now().astimezone() if self.share_file.endswith("integracao.json") else datetime.now()  # no correria.json, sem o fuso, como no contrato
+            body = {**self.fields, **self.extras(), **(extra or {}), "versao": self.version, "url": url, "ip_url": ip, "chave": self.key(), "gravado_em": now.isoformat(timespec="seconds")}
+            safe_files.write(self.share_file, json.dumps(body, ensure_ascii=False, indent=1), 0o600)
         except OSError as e:
-            self.log(f"Ligação com os outros módulos: não consegui gravar {self.arq_share} ({e})")
+            self.log(f"Ligação com os outros módulos: não consegui gravar {self.share_file} ({e})")
 
-    def autorizado(self, headers, marcar=True):
+    def authorized(self, headers, mark=True):
         h = headers.get("Authorization") or ""
-        ok = h.startswith("Bearer ") and hmac.compare_digest(h[7:].strip().encode(), self.chave().encode())
-        if ok and marcar:
-            self.ultimo = {"app": (headers.get("X-App") or "outro módulo")[:40], "em": self.agora()}
+        ok = h.startswith("Bearer ") and hmac.compare_digest(h[7:].strip().encode(), self.key().encode())
+        if ok and mark:
+            self.last = {"app": (headers.get("X-App") or "outro módulo")[:40], "em": self.now()}
         return ok

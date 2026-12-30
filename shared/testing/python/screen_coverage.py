@@ -19,232 +19,232 @@ import os
 import re
 import threading
 
-_PASTA = None
-_ABERTAS = {}  # id(página) -> [página, sessão CDP, {scriptId: script}] (a API síncrona)
-_ABERTAS_A = {}  # o mesmo, na API assíncrona
-_TRAVA = threading.Lock()
+_FOLDER = None
+_OPEN_ONES = {}  # id(página) -> [página, sessão CDP, {scriptId: script}] (a API síncrona)
+_OPEN_ONES_A = {}  # o mesmo, na API assíncrona
+_LOCK = threading.Lock()
 _N = [0]
-_FONTES = set()  # os hashes já gravados em fontes/
-_LIGAR = ("Debugger.enable", None), ("Debugger.setSkipAllPauses", {"skip": True}), ("Profiler.enable", None), \
+_SOURCES = set()  # os hashes já gravados em fontes/
+_ENABLE = ("Debugger.enable", None), ("Debugger.setSkipAllPauses", {"skip": True}), ("Profiler.enable", None), \
     ("Profiler.startPreciseCoverage", {"callCount": True, "detailed": True})
 # ir para outro endereço (e recarregar) troca o documento: o V8 não guarda a conta do script de antes, que é colhida já
-_TROCAM = ("goto", "reload", "go_back", "go_forward", "set_content")
+_SWAPPING = ("goto", "reload", "go_back", "go_forward", "set_content")
 
 
-def ligar(pasta=None):
+def enable(folder=None):
     """Liga a cobertura nas páginas que forem abertas daqui em diante (uma vez só por processo)."""
-    global _PASTA
-    pasta = pasta or os.environ.get("COBERTURA_TELA")
-    if not pasta or _PASTA:
+    global _FOLDER
+    folder = folder or os.environ.get("COBERTURA_TELA")
+    if not folder or _FOLDER:
         return
-    _PASTA = os.path.abspath(pasta)
-    os.makedirs(os.path.join(_PASTA, "fontes"), exist_ok=True)
-    _FONTES.update(f[:-3] for f in os.listdir(os.path.join(_PASTA, "fontes")))
-    _ligar_sync()
-    _ligar_async()
+    _FOLDER = os.path.abspath(folder)
+    os.makedirs(os.path.join(_FOLDER, "fontes"), exist_ok=True)
+    _SOURCES.update(f[:-3] for f in os.listdir(os.path.join(_FOLDER, "fontes")))
+    _enable_sync()
+    _enable_async()
 
 
-def _ligar_sync():
+def _enable_sync():
     from playwright.sync_api import Browser, BrowserContext, Page, Playwright
 
-    def nova(orig):
-        def nova_pagina(self, *a, **kw):
+    def new_one(orig):
+        def add_new_page(self, *a, **kw):
             pg = orig(self, *a, **kw)
-            _comecar(pg)
+            _start(pg)
             return pg
-        return nova_pagina
+        return add_new_page
 
-    def antes(orig, paginas, fechar=True):
-        def colher_antes(self, *a, **kw):
-            for pg in paginas(self):
-                _guardar(pg, fechar)
+    def before(orig, pages, close=True):
+        def harvest_before(self, *a, **kw):
+            for pg in pages(self):
+                _store(pg, close)
             return orig(self, *a, **kw)
-        return colher_antes
+        return harvest_before
 
-    Browser.new_page = nova(Browser.new_page)
-    BrowserContext.new_page = nova(BrowserContext.new_page)
-    Page.close = antes(Page.close, lambda pg: [pg])
-    BrowserContext.close = antes(BrowserContext.close, lambda ctx: list(ctx.pages))
-    Browser.close = antes(Browser.close, lambda nav: [pg for ctx in nav.contexts for pg in ctx.pages])
-    Playwright.stop = antes(Playwright.stop, lambda _pw: [par[0] for par in list(_ABERTAS.values())])
-    for m in _TROCAM:
-        setattr(Page, m, antes(getattr(Page, m), lambda pg: [pg], fechar=False))
+    Browser.new_page = new_one(Browser.new_page)
+    BrowserContext.new_page = new_one(BrowserContext.new_page)
+    Page.close = before(Page.close, lambda pg: [pg])
+    BrowserContext.close = before(BrowserContext.close, lambda ctx: list(ctx.pages))
+    Browser.close = before(Browser.close, lambda nav: [pg for ctx in nav.contexts for pg in ctx.pages])
+    Playwright.stop = before(Playwright.stop, lambda _pw: [pair[0] for pair in list(_OPEN_ONES.values())])
+    for m in _SWAPPING:
+        setattr(Page, m, before(getattr(Page, m), lambda pg: [pg], close=False))
 
 
-def _ligar_async():
+def _enable_async():
     """O mesmo na API assíncrona do Playwright (os testes de tela do InventarIA e do EconomIA)."""
     from playwright.async_api import Browser, BrowserContext, Page, Playwright
 
-    def nova(orig):
-        async def nova_pagina(self, *a, **kw):
+    def new_one(orig):
+        async def add_new_page(self, *a, **kw):
             pg = await orig(self, *a, **kw)
-            await _comecar_a(pg)
+            await _start_to(pg)
             return pg
-        return nova_pagina
+        return add_new_page
 
-    def antes(orig, paginas, fechar=True):
-        async def colher_antes(self, *a, **kw):
-            for pg in paginas(self):
-                await _guardar_a(pg, fechar)
+    def before(orig, pages, close=True):
+        async def harvest_before(self, *a, **kw):
+            for pg in pages(self):
+                await _store_the(pg, close)
             return await orig(self, *a, **kw)
-        return colher_antes
+        return harvest_before
 
-    Browser.new_page = nova(Browser.new_page)
-    BrowserContext.new_page = nova(BrowserContext.new_page)
-    Page.close = antes(Page.close, lambda pg: [pg])
-    BrowserContext.close = antes(BrowserContext.close, lambda ctx: list(ctx.pages))
-    Browser.close = antes(Browser.close, lambda nav: [pg for ctx in nav.contexts for pg in ctx.pages])
-    Playwright.stop = antes(Playwright.stop, lambda _pw: [par[0] for par in list(_ABERTAS_A.values())])
-    for m in _TROCAM:
-        setattr(Page, m, antes(getattr(Page, m), lambda pg: [pg], fechar=False))
+    Browser.new_page = new_one(Browser.new_page)
+    BrowserContext.new_page = new_one(BrowserContext.new_page)
+    Page.close = before(Page.close, lambda pg: [pg])
+    BrowserContext.close = before(BrowserContext.close, lambda ctx: list(ctx.pages))
+    Browser.close = before(Browser.close, lambda nav: [pg for ctx in nav.contexts for pg in ctx.pages])
+    Playwright.stop = before(Playwright.stop, lambda _pw: [pair[0] for pair in list(_OPEN_ONES_A.values())])
+    for m in _SWAPPING:
+        setattr(Page, m, before(getattr(Page, m), lambda pg: [pg], close=False))
 
 
-def _comecar(pg):
+def _start(pg):
     try:
         cdp = pg.context.new_cdp_session(pg)
         scripts = {}
         cdp.on("Debugger.scriptParsed", lambda e: scripts.__setitem__(e["scriptId"], e))
-        for metodo, params in _LIGAR:
-            cdp.send(metodo, params)
-        _ABERTAS[id(pg)] = [pg, cdp, scripts]
+        for method, params in _ENABLE:
+            cdp.send(method, params)
+        _OPEN_ONES[id(pg)] = [pg, cdp, scripts]
     except Exception:  # noqa: BLE001 (um navegador sem o CDP, como o Firefox: fica sem a medida)
         pass
 
 
-async def _comecar_a(pg):
+async def _start_to(pg):
     try:
         cdp = await pg.context.new_cdp_session(pg)
         scripts = {}
         cdp.on("Debugger.scriptParsed", lambda e: scripts.__setitem__(e["scriptId"], e))
-        for metodo, params in _LIGAR:
-            await cdp.send(metodo, params)
-        _ABERTAS_A[id(pg)] = [pg, cdp, scripts]
+        for method, params in _ENABLE:
+            await cdp.send(method, params)
+        _OPEN_ONES_A[id(pg)] = [pg, cdp, scripts]
     except Exception:  # noqa: BLE001
         pass
 
 
-def _guardar(pg, fechar=True):
+def _store(pg, close=True):
     """Colhe a cobertura da página até agora (e, fechando, esquece a página). A conta do V8 recomeça a cada colheita."""
-    par = _ABERTAS.pop(id(pg), None) if fechar else _ABERTAS.get(id(pg))
-    if not par or pg.is_closed():
+    pair = _OPEN_ONES.pop(id(pg), None) if close else _OPEN_ONES.get(id(pg))
+    if not pair or pg.is_closed():
         return
-    _, cdp, scripts = par
+    _, cdp, scripts = pair
     try:
-        cobertura = cdp.send("Profiler.takePreciseCoverage")["result"]
+        coverage = cdp.send("Profiler.takePreciseCoverage")["result"]
     except Exception:  # noqa: BLE001
         return
-    fontes = {}
-    for sid in _faltam(cobertura, scripts):
+    sources = {}
+    for sid in _still_missing(coverage, scripts):
         try:
-            fontes[sid] = cdp.send("Debugger.getScriptSource", {"scriptId": sid})["scriptSource"]
+            sources[sid] = cdp.send("Debugger.getScriptSource", {"scriptId": sid})["scriptSource"]
         except Exception:  # noqa: BLE001
             pass
-    _escrever(cobertura, scripts, fontes)
+    _write(coverage, scripts, sources)
 
 
-async def _guardar_a(pg, fechar=True):
-    par = _ABERTAS_A.pop(id(pg), None) if fechar else _ABERTAS_A.get(id(pg))
-    if not par or pg.is_closed():
+async def _store_the(pg, close=True):
+    pair = _OPEN_ONES_A.pop(id(pg), None) if close else _OPEN_ONES_A.get(id(pg))
+    if not pair or pg.is_closed():
         return
-    _, cdp, scripts = par
+    _, cdp, scripts = pair
     try:
-        cobertura = (await cdp.send("Profiler.takePreciseCoverage"))["result"]
+        coverage = (await cdp.send("Profiler.takePreciseCoverage"))["result"]
     except Exception:  # noqa: BLE001
         return
-    fontes = {}
-    for sid in _faltam(cobertura, scripts):
+    sources = {}
+    for sid in _still_missing(coverage, scripts):
         try:
-            fontes[sid] = (await cdp.send("Debugger.getScriptSource", {"scriptId": sid}))["scriptSource"]
+            sources[sid] = (await cdp.send("Debugger.getScriptSource", {"scriptId": sid}))["scriptSource"]
         except Exception:  # noqa: BLE001
             pass
-    _escrever(cobertura, scripts, fontes)
+    _write(coverage, scripts, sources)
 
 
-def _da_tela(s, scripts):
+def _from_screen(s, scripts):
     """(endereço, hash) de um script da página que conta (os de um endereço http); senão None."""
     info = scripts.get(s["scriptId"]) or {}
     url = s.get("url") or info.get("url") or ""
     return (url, info["hash"]) if url.startswith("http") and info.get("hash") else None
 
 
-def _faltam(cobertura, scripts):
+def _still_missing(coverage, scripts):
     """Os scripts cujo código ainda não está em fontes/."""
-    return [s["scriptId"] for s in cobertura if (x := _da_tela(s, scripts)) and x[1] not in _FONTES]
+    return [s["scriptId"] for s in coverage if (x := _from_screen(s, scripts)) and x[1] not in _SOURCES]
 
 
-def _escrever(cobertura, scripts, fontes):
-    saida = []
-    for s in cobertura:
-        x = _da_tela(s, scripts)
+def _write(coverage, scripts, sources):
+    exit_ = []
+    for s in coverage:
+        x = _from_screen(s, scripts)
         if not x:
             continue
         url, h = x
-        if h not in _FONTES:
-            if s["scriptId"] not in fontes:
+        if h not in _SOURCES:
+            if s["scriptId"] not in sources:
                 continue
-            caminho = os.path.join(_PASTA, "fontes", h + ".js")
-            with open(caminho + ".tmp", "w", encoding="utf-8", newline="", errors="surrogatepass") as f:
-                f.write(fontes[s["scriptId"]])
-            os.replace(caminho + ".tmp", caminho)
-            _FONTES.add(h)
+            full_path = os.path.join(_FOLDER, "fontes", h + ".js")
+            with open(full_path + ".tmp", "w", encoding="utf-8", newline="", errors="surrogatepass") as f:
+                f.write(sources[s["scriptId"]])
+            os.replace(full_path + ".tmp", full_path)
+            _SOURCES.add(h)
         info = scripts.get(s["scriptId"]) or {}
-        saida.append({"url": url, "fonte": h, "linha0": info.get("startLine", 0), "coluna0": info.get("startColumn", 0),
-                      **_resumir(s["functions"])})
-    if not saida:
+        exit_.append({"url": url, "fonte": h, "linha0": info.get("startLine", 0), "coluna0": info.get("startColumn", 0),
+                      **_summarize(s["functions"])})
+    if not exit_:
         return
-    with _TRAVA:
+    with _LOCK:
         _N[0] += 1
         n = _N[0]
-    with open(os.path.join(_PASTA, f"{os.getpid()}-{n}.json"), "w", encoding="utf-8") as f:
-        json.dump(saida, f)
+    with open(os.path.join(_FOLDER, f"{os.getpid()}-{n}.json"), "w", encoding="utf-8") as f:
+        json.dump(exit_, f)
 
 
-def _resumir(funcoes):
+def _summarize(functions):
     """De uma página: os trechos cobertos (o bloco mais de dentro com contagem > 0), os blocos e as funções."""
-    faixas, blocos, fn = [], set(), []
-    for i, f in enumerate(funcoes):
+    bands, blocks, fn = [], set(), []
+    for i, f in enumerate(functions):
         for r in f["ranges"]:
-            faixas.append((r["startOffset"], r["endOffset"], r["count"]))
-            blocos.add((r["startOffset"], r["endOffset"]))
+            bands.append((r["startOffset"], r["endOffset"], r["count"]))
+            blocks.add((r["startOffset"], r["endOffset"]))
         r0 = f["ranges"][0]
         if i or r0["startOffset"]:  # a primeira é o script todo
             fn.append([r0["startOffset"], r0["endOffset"], f["functionName"], 1 if r0["count"] else 0])
-    return {"cobertos": _pintar(faixas), "blocos": sorted(blocos), "funcoes": fn}
+    return {"cobertos": _render(bands), "blocos": sorted(blocks), "funcoes": fn}
 
 
-def _pintar(faixas):
+def _render(bands):
     """Os trechos onde o bloco mais de dentro tem contagem > 0 (os blocos de uma página se aninham)."""
-    faixas.sort(key=lambda r: (r[0], -r[1]))
-    out, pilha, pos = [], [], 0
+    bands.sort(key=lambda r: (r[0], -r[1]))
+    out, battery, pos = [], [], 0
 
-    def ate(fim):
+    def until(end):
         nonlocal pos
-        if fim > pos and pilha and pilha[-1][1] > 0:
+        if end > pos and battery and battery[-1][1] > 0:
             if out and out[-1][1] == pos:
-                out[-1][1] = fim
+                out[-1][1] = end
             else:
-                out.append([pos, fim])
-        pos = max(pos, fim)
+                out.append([pos, end])
+        pos = max(pos, end)
 
-    for ini, fim, n in faixas:
-        while pilha and pilha[-1][0] <= ini:
-            ate(pilha[-1][0])
-            pilha.pop()
-        ate(ini)
-        pilha.append((fim, n))
-    while pilha:
-        ate(pilha[-1][0])
-        pilha.pop()
+    for ini, end, n in bands:
+        while battery and battery[-1][0] <= ini:
+            until(battery[-1][0])
+            battery.pop()
+        until(ini)
+        battery.append((end, n))
+    while battery:
+        until(battery[-1][0])
+        battery.pop()
     return out
 
 
 # ---------------------------------------------------------------------------------------------------------------------
 # juntar e imprimir (o tools/screen_coverage.py de cada app)
 
-def _unir(trechos):
-    trechos.sort()
+def _unite(excerpts):
+    excerpts.sort()
     out = []
-    for a, b in trechos:
+    for a, b in excerpts:
         if out and a <= out[-1][1]:
             out[-1][1] = max(out[-1][1], b)
         else:
@@ -252,135 +252,135 @@ def _unir(trechos):
     return out
 
 
-def _linhas_de_codigo(fonte):
+def _code_lines(source):
     """[(número da linha no script, começo, fim)] das linhas com código, em unidades UTF-16 (as posições do V8)."""
-    out, pos, comentario = [], 0, False
-    for i, linha in enumerate(fonte.split("\n")):
-        tam = len(linha) + sum(1 for c in linha if ord(c) > 0xFFFF)
-        t = linha.strip()
-        so_comentario = comentario or t.startswith("//") or t.startswith("/*")
+    out, pos, comment = [], 0, False
+    for i, row in enumerate(source.split("\n")):
+        size = len(row) + sum(1 for c in row if ord(c) > 0xFFFF)
+        t = row.strip()
+        comment_only = comment or t.startswith("//") or t.startswith("/*")
         if t.startswith("/*") and "*/" not in t:
-            comentario = True
-        if comentario and "*/" in t:
-            comentario = False
-            so_comentario = t.endswith("*/")
-        if t and not so_comentario:
-            esq = len(linha) - len(linha.lstrip())
-            dir_ = len(linha.rstrip())
-            u = lambda k: k + sum(1 for c in linha[:k] if ord(c) > 0xFFFF)  # noqa: E731
-            out.append((i, pos + u(esq), pos + u(dir_)))
-        pos += tam + 1
+            comment = True
+        if comment and "*/" in t:
+            comment = False
+            comment_only = t.endswith("*/")
+        if t and not comment_only:
+            left = len(row) - len(row.lstrip())
+            dir_ = len(row.rstrip())
+            u = lambda k: k + sum(1 for c in row[:k] if ord(c) > 0xFFFF)  # noqa: E731
+            out.append((i, pos + u(left), pos + u(dir_)))
+        pos += size + 1
     return out
 
 
-def _da_biblioteca(fonte):
+def _da_biblioteca(source):
     """[(começo, fim)] do que o esbuild trouxe de uma biblioteca (o Lit, na web/vendor): não é código do app, e não conta. Ele escreve o nome de cada
     arquivo numa linha de comentário."""
     out, pos, ini = [], 0, None
-    for linha in fonte.split("\n"):
-        if re.match(r"\s*// \S+\.js$", linha):
+    for row in source.split("\n"):
+        if re.match(r"\s*// \S+\.js$", row):
             if ini is not None:
                 out.append((ini, pos))
-            ini = pos if "/vendor/" in linha else None
-        pos += len(linha.encode("utf-16-le", "surrogatepass")) // 2 + 1
+            ini = pos if "/vendor/" in row else None
+        pos += len(row.encode("utf-16-le", "surrogatepass")) // 2 + 1
     return out + ([(ini, pos)] if ini is not None else [])
 
 
-def juntar(pasta, alvos):
+def do_merge(folder, targets):
     """alvos: [(nome, padrão do endereço do script (re), caminho do arquivo no disco ou None)].
     Devolve {nome: {linhas: [total, cobertas], caminhos: [...], funcoes: [...], faltam_linhas: [n...],
     faltam_funcoes: [(linha, nome)], faltam_caminhos: [linha...], versoes: quantas versões do arquivo}}."""
-    pedacos = {}  # (nome, fonte, linha0, coluna0) -> {cobertos, blocos, funcoes}
-    for arq in sorted(os.listdir(pasta) if os.path.isdir(pasta) else []):
-        if not arq.endswith(".json"):
+    chunks = {}  # (nome, fonte, linha0, coluna0) -> {cobertos, blocos, funcoes}
+    for file in sorted(os.listdir(folder) if os.path.isdir(folder) else []):
+        if not file.endswith(".json"):
             continue
-        with open(os.path.join(pasta, arq), encoding="utf-8") as f:
+        with open(os.path.join(folder, file), encoding="utf-8") as f:
             for s in json.load(f):
-                caminho = re.sub(r"[?#].*", "", s["url"])
-                caminho = re.sub(r"^https?://[^/]+", "", caminho)
-                for nome, padrao, _ in alvos:
-                    if re.search(padrao, caminho):
-                        p = pedacos.setdefault((nome, s["fonte"], s["linha0"], s["coluna0"]),
+                full_path = re.sub(r"[?#].*", "", s["url"])
+                full_path = re.sub(r"^https?://[^/]+", "", full_path)
+                for name, default_value, _ in targets:
+                    if re.search(default_value, full_path):
+                        p = chunks.setdefault((name, s["fonte"], s["linha0"], s["coluna0"]),
                                                {"cobertos": [], "blocos": set(), "funcoes": {}})
                         p["cobertos"].extend(s["cobertos"])
                         p["blocos"].update(map(tuple, s["blocos"]))
-                        for a, b, fn, chamada in s["funcoes"]:
-                            p["funcoes"][(a, b)] = (fn, chamada or p["funcoes"].get((a, b), ("", 0))[1])
+                        for a, b, fn, call in s["funcoes"]:
+                            p["funcoes"][(a, b)] = (fn, call or p["funcoes"].get((a, b), ("", 0))[1])
                         break
     # o arquivo mudou no meio (alguém mexendo na tela enquanto os testes rodavam): vale só a versão que está no disco
-    for nome, _, caminho in alvos:
+    for name, _, full_path in targets:
         try:
-            with open(caminho, encoding="utf-8", newline="") as f:
+            with open(full_path, encoding="utf-8", newline="") as f:
                 disco = f.read()
         except (OSError, TypeError):
             continue
-        meus = [k for k in pedacos if k[0] == nome]
-        iguais = []
-        for k in meus:
-            with open(os.path.join(pasta, "fontes", k[1] + ".js"), encoding="utf-8", newline="", errors="surrogatepass") as f:
+        mine_list = [k for k in chunks if k[0] == name]
+        equal = []
+        for k in mine_list:
+            with open(os.path.join(folder, "fontes", k[1] + ".js"), encoding="utf-8", newline="", errors="surrogatepass") as f:
                 if f.read() in disco:
-                    iguais.append(k)
-        if iguais and len(iguais) < len(meus):
-            for k in meus:
-                if k not in iguais:
-                    del pedacos[k]
+                    equal.append(k)
+        if equal and len(equal) < len(mine_list):
+            for k in mine_list:
+                if k not in equal:
+                    del chunks[k]
     res = {}
-    for nome, _, _ in alvos:
-        r = res[nome] = {"linhas": [0, 0], "caminhos": [0, 0], "funcoes": [0, 0], "faltam_linhas": set(),
+    for name, _, _ in targets:
+        r = res[name] = {"linhas": [0, 0], "caminhos": [0, 0], "funcoes": [0, 0], "faltam_linhas": set(),
                          "faltam_funcoes": [], "faltam_caminhos": [], "versoes": 0}
-        for (n, h, linha0, _coluna0), p in pedacos.items():
-            if n != nome:
+        for (n, h, row0, _column0), p in chunks.items():
+            if n != name:
                 continue
             r["versoes"] += 1
-            with open(os.path.join(pasta, "fontes", h + ".js"), encoding="utf-8", newline="", errors="surrogatepass") as f:
-                fonte = f.read()
-            fora = _da_biblioteca(fonte)
-            nosso = lambda a, fora=fora: not any(x <= a < y for x, y in fora)  # noqa: E731
-            linhas = [x for x in _linhas_de_codigo(fonte) if nosso(x[1])]
-            inicios = [a for _, a, _ in linhas]
-            cob = _unir(p["cobertos"])
-            ini_cob = [a for a, _ in cob]
+            with open(os.path.join(folder, "fontes", h + ".js"), encoding="utf-8", newline="", errors="surrogatepass") as f:
+                source = f.read()
+            outside = _da_biblioteca(source)
+            nosso = lambda a, outside=outside: not any(x <= a < y for x, y in outside)  # noqa: E731
+            rows = [x for x in _code_lines(source) if nosso(x[1])]
+            starts = [a for _, a, _ in rows]
+            cob = _unite(p["cobertos"])
+            start_coverage = [a for a, _ in cob]
 
-            def coberto(a, b):  # algum pedaço de [a, b) coberto
-                k = bisect.bisect_right(ini_cob, a) - 1
+            def covered(a, b):  # algum pedaço de [a, b) coberto
+                k = bisect.bisect_right(start_coverage, a) - 1
                 if k >= 0 and cob[k][1] > a:
                     return True
                 k += 1
                 return k < len(cob) and cob[k][0] < b
 
-            def linha_de(pos):
-                return linha0 + linhas[max(0, bisect.bisect_right(inicios, pos) - 1)][0] + 1 if linhas else linha0 + 1
+            def line_of(pos):
+                return row0 + rows[max(0, bisect.bisect_right(starts, pos) - 1)][0] + 1 if rows else row0 + 1
 
-            for i, a, b in linhas:
+            for i, a, b in rows:
                 r["linhas"][0] += 1
-                if coberto(a, b):
+                if covered(a, b):
                     r["linhas"][1] += 1
                 else:
-                    r["faltam_linhas"].add(linha0 + i + 1)
-            tam = len(fonte.encode("utf-16-le", "surrogatepass")) // 2
+                    r["faltam_linhas"].add(row0 + i + 1)
+            size = len(source.encode("utf-16-le", "surrogatepass")) // 2
             for a, b in p["blocos"]:
-                if (a == 0 and b >= tam - 1) or not nosso(a):
+                if (a == 0 and b >= size - 1) or not nosso(a):
                     continue  # o script todo, ou a biblioteca
                 r["caminhos"][0] += 1
-                if coberto(a, a + 1):
+                if covered(a, a + 1):
                     r["caminhos"][1] += 1
                 else:
-                    r["faltam_caminhos"].append(linha_de(a))
-            for (a, b), (fn, chamada) in sorted(p["funcoes"].items()):
+                    r["faltam_caminhos"].append(line_of(a))
+            for (a, b), (fn, call) in sorted(p["funcoes"].items()):
                 if not nosso(a):
                     continue
                 r["funcoes"][0] += 1
-                r["funcoes"][1] += chamada
-                if not chamada:
-                    r["faltam_funcoes"].append((linha_de(a), fn or "(sem nome)"))
+                r["funcoes"][1] += call
+                if not call:
+                    r["faltam_funcoes"].append((line_of(a), fn or "(sem nome)"))
     return res
 
 
-def _pct(par):
-    return 100 * par[1] / par[0] if par[0] else 100.0
+def _pct(pair):
+    return 100 * pair[1] / pair[0] if pair[0] else 100.0
 
 
-def _faixas(ns):
+def _ranges(ns):
     ns, out = sorted(ns), []
     for n in ns:
         if out and n == out[-1][1] + 1:
@@ -390,33 +390,33 @@ def _faixas(ns):
     return ", ".join(f"{a}" if a == b else f"{a}-{b}" for a, b in out)
 
 
-def imprimir(res, linhas=False, funcoes=False, resumo=""):
+def print_page(res, rows=False, functions=False, summary=""):
     """A tabela (e, com linhas ou funcoes, o que falta); devolve o menor % entre linhas, caminhos e funções."""
     print(f"{'arquivo':<14} {'linhas':>18} {'caminhos':>18} {'funções':>18}")
-    menor = 100.0
-    for nome, r in res.items():
+    smaller = 100.0
+    for name, r in res.items():
         cols = []
         for k in ("linhas", "caminhos", "funcoes"):
             cols.append(f"{r[k][1]:>6}/{r[k][0]:<6} {_pct(r[k]):5.1f}%")
-            menor = min(menor, _pct(r[k]))
-        print(f"{nome:<14} " + " ".join(f"{c:>18}" for c in cols) + (f"  ({r['versoes']} versões)" if r["versoes"] > 1 else ""))
+            smaller = min(smaller, _pct(r[k]))
+        print(f"{name:<14} " + " ".join(f"{c:>18}" for c in cols) + (f"  ({r['versoes']} versões)" if r["versoes"] > 1 else ""))
         if not r["versoes"]:
-            print(f"  {nome}: nenhuma página carregou este arquivo")
-            menor = 0.0
-    if resumo:
-        with open(resumo, "a", encoding="utf-8") as f:
+            print(f"  {name}: nenhuma página carregou este arquivo")
+            smaller = 0.0
+    if summary:
+        with open(summary, "a", encoding="utf-8") as f:
             f.write("### Cobertura da tela (JavaScript)\n\n| arquivo | linhas | caminhos | funções |\n|---|---:|---:|---:|\n")
-            for nome, r in res.items():
-                f.write(f"| {nome} | " + " | ".join(f"{r[k][1]}/{r[k][0]} ({_pct(r[k]):.1f}%)" for k in ("linhas", "caminhos", "funcoes")) + " |\n")
+            for name, r in res.items():
+                f.write(f"| {name} | " + " | ".join(f"{r[k][1]}/{r[k][0]} ({_pct(r[k]):.1f}%)" for k in ("linhas", "caminhos", "funcoes")) + " |\n")
             f.write("\n")
-    for nome, r in res.items():
-        if linhas and r["faltam_linhas"]:
-            print(f"\n{nome}, linhas sem teste: {_faixas(r['faltam_linhas'])}")
-        if linhas and r["faltam_caminhos"]:
-            print(f"\n{nome}, caminhos sem teste (a linha onde começam): {_faixas(set(r['faltam_caminhos']))}")
-        if funcoes and r["faltam_funcoes"]:
-            print(f"\n{nome}, funções sem teste: " + ", ".join(f"{fn}:{n}" for n, fn in sorted(r["faltam_funcoes"])))
-    return menor
+    for name, r in res.items():
+        if rows and r["faltam_linhas"]:
+            print(f"\n{name}, linhas sem teste: {_ranges(r['faltam_linhas'])}")
+        if rows and r["faltam_caminhos"]:
+            print(f"\n{name}, caminhos sem teste (a linha onde começam): {_ranges(set(r['faltam_caminhos']))}")
+        if functions and r["faltam_funcoes"]:
+            print(f"\n{name}, funções sem teste: " + ", ".join(f"{fn}:{n}" for n, fn in sorted(r["faltam_funcoes"])))
+    return smaller
 
 
-ligar()
+enable()

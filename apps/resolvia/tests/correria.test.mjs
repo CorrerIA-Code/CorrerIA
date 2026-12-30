@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import fs from "./_source.mjs";
 import path from "node:path";
-import { Correria, sameKey, ipOf, localIso, ROTA, bearerIs, addressOf, keyIn, writePrivate } from "../rootfs/app/shared/correria.js";
+import { Correria, sameKey, ipOf, localIso, ROUTE, bearerIs, addressOf, keyIn, writePrivate } from "../rootfs/app/shared/correria.js";
 import { tmpDir, fakeLog, local } from "./_helpers.mjs";
 
 const NETS = { lo: [{ family: "IPv4", internal: true, address: "127.0.0.1" }], eth0: [{ family: "IPv6", internal: false, address: "fe80::1" }, { family: "IPv4", internal: false, address: "172.30.33.7" }] };
@@ -86,7 +86,7 @@ describe("correria: the key and the file", () => {
       ip_url: "http://172.30.33.7:8099",
       chave: c.chave(),
       versao: "9.9.9",
-      ferramentas: ROTA,
+      ferramentas: ROUTE,
       gravado_em: "x",
     });
     assert.match(j.gravado_em, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/);

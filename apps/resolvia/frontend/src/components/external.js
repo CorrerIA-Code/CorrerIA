@@ -5,7 +5,7 @@
 // and moves along with its task). Mixed into <resolvia-panel>.
 import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
-import { clip, F, naoSalvou, naoDeu } from "../helpers/util.js";
+import { clip, F, didNotSave, failedMsg } from "../helpers/util.js";
 import { taskKey } from "../screens/rooms.js";
 
 const icon = (name, cls = "") =>
@@ -55,7 +55,7 @@ export const ExternalMixin = (Base) =>
         this._ext = (await this.hass.callWS({ type: "resolvia/external/set", entity_id: listId, summary, value: clean(value), ...(previous != null ? { previous_summary: previous } : {}) })).ext || {};
         this.requestUpdate();
       } catch (err) {
-        naoSalvou(this, err, "quem faz", naoDeu("Não consegui guardar quem faz.", err));
+        didNotSave(this, err, "quem faz", failedMsg("Não consegui guardar quem faz.", err));
       }
     }
 
@@ -78,10 +78,10 @@ export const ExternalMixin = (Base) =>
         ${on
           ? html`<div class="row switch-row">
               <div class="grow"><div class="label">${icon("wrench", "lbl-ic")}Quem consertou</div><div class="hint" style="white-space:normal">Ao concluir um serviço externo, guarda quem fez, o telefone, o valor e a garantia.</div></div>
-              ${sw(this._consertosOn(), "Quem consertou", (e) => this._saveAppPrefs({ consertos_on: e.target.checked ? true : null }))}
+              ${sw(this._repairsOn(), "Quem consertou", (e) => this._saveAppPrefs({ consertos_on: e.target.checked ? true : null }))}
             </div>`
           : nothing}
-        ${this._renderDividirOption(sw)}
+        ${this._renderSplitOption(sw)}
       </div>`;
     }
 
@@ -106,8 +106,8 @@ export const ExternalMixin = (Base) =>
         ${e
           ? html`<input type="text" class="ext-who" maxlength="60" .value=${e === true ? "" : e} placeholder="Quem? Eletricista, assistência técnica…" aria-label="Quem vai fazer"
               @input=${(ev) => this._setForm({ ext: clean(ev.target.value) || true })} />
-              ${this._renderQuemJaVeio(e === true ? "" : e, (c) => this._setForm({ ext: c.nome }))}
-              ${this._renderConsertoDica(f)}`
+              ${this._renderWhoAlreadyCame(e === true ? "" : e, (c) => this._setForm({ ext: c.nome }))}
+              ${this._renderRepairHint(f)}`
           : nothing}
       </div>`;
     }

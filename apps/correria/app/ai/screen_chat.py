@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 
 from integrations import apps
 from integrations import house_assist
-from services import data_panel as copias
+from services import data_panel as backups
 from services import scam_signs
 from integrations import watch_app
 from services import rounds
@@ -21,29 +21,29 @@ from services import config, messages, round_steps, scam_check
 import settings
 
 # A Conversa da tela: a mesma ponte do WhatsApp, com a conversa de quem está logado. Ficam guardadas as últimas 40 mensagens.
-MAX_TELA = 40
-MAX_ANEXO = 15 * 1024 * 1024
+MAX_SCREEN = 40
+MAX_ATTACHMENT = 15 * 1024 * 1024
 
 
-def pessoa_da_tela(cab):
+def screen_person(hdr):
     """Quem está na tela, pelo login do Home Assistant (o painel manda X-Remote-User-*): a pessoa ligada a ele."""
-    uid = str(cab.get("X-Remote-User-Id") or "")
-    nome = str(cab.get("X-Remote-User-Display-Name") or cab.get("X-Remote-User-Name") or "")
-    p = next((x for x in home_assistant.pessoas_ha() if uid and x.get("usuario") == uid), None)
-    return ({"id": p["id"], "nome": p["nome"]} if p else {"id": "", "nome": nome or "Você"}), uid or "_"
+    uid = str(hdr.get("X-Remote-User-Id") or "")
+    name = str(hdr.get("X-Remote-User-Display-Name") or hdr.get("X-Remote-User-Name") or "")
+    p = next((x for x in home_assistant.ha_people() if uid and x.get("usuario") == uid), None)
+    return ({"id": p["id"], "nome": p["nome"]} if p else {"id": "", "nome": name or "Você"}), uid or "_"
 
 
-def ola_da_tela(cab):
+def screen_hello(hdr):
     """O primeiro nome de quem está na tela, para o "Olá" do alto, como nos outros apps; "" sem o login (fica só o CorrerIA)."""
-    p = pessoa_da_tela(cab)[0]
-    nome = p["nome"] if p["id"] else str(cab.get("X-Remote-User-Display-Name") or cab.get("X-Remote-User-Name") or "")
-    return (nome.split() or [""])[0]
+    p = screen_person(hdr)[0]
+    name = p["nome"] if p["id"] else str(hdr.get("X-Remote-User-Display-Name") or hdr.get("X-Remote-User-Name") or "")
+    return (name.split() or [""])[0]
 
 
-MAX_CONVERSAS = 30  # as conversas guardadas de cada login (as mais velhas saem)
+MAX_CONVERSATIONS = 30  # as conversas guardadas de cada login (as mais velhas saem)
 
 
-def _titulo(msgs):
+def _title(msgs):
     """O nome da conversa: a primeira pergunta (a primeira linha, até 60 letras), ou o arquivo mandado."""
     m = next((x for x in msgs if x.get("papel") == "eu"), None) or {}
     t = re.sub(r"\s+", " ", str(m.get("texto") or "").split("\n")[0]).strip()
@@ -51,493 +51,493 @@ def _titulo(msgs):
     return t if len(t) <= 60 else t[:59].rstrip() + "…"
 
 
-def _limite_velhas():
+def _stale_limit():
     """Antes disso (ISO), a conversa está parada há mais dias que o escolhido; vazio: nunca apaga."""
-    dias = config.ler_config()["apagar_dias"]
-    return (datetime.now() - timedelta(days=dias)).isoformat(timespec="seconds") if dias else ""
+    days = config.load_config()["apagar_dias"]
+    return (datetime.now() - timedelta(days=days)).isoformat(timespec="seconds") if days else ""
 
 
-def limpar_conversas_velhas():
+def clear_stale_conversations():
     """Apaga as conversas da tela paradas há mais dias que o escolhido (Configurações › Opções › Conversas) e, no
     WhatsApp e no Telegram, as mensagens mais velhas que isso; devolve quantas conversas e mensagens saíram."""
-    lim = _limite_velhas()
+    lim = _stale_limit()
     if not lim:
         return 0
-    with settings.TRAVA:
-        c = store.ler_json(settings.CONVERSAS_ARQ)
+    with settings.LOCK:
+        c = store.read_json(settings.CONVERSATIONS_FILE)
         n = 0
-        tela = c.get("tela") if isinstance(c.get("tela"), dict) else {}
-        for k in list(tela):
-            v = tela[k]
+        screen = c.get("tela") if isinstance(c.get("tela"), dict) else {}
+        for k in list(screen):
+            v = screen[k]
             if isinstance(v, dict) and isinstance(v.get("lista"), list):
-                fica = [x for x in v["lista"] if not isinstance(x, dict) or str(x.get("atualizada") or "") >= lim]
-                n += len(v["lista"]) - len(fica)
-                v["lista"] = fica
-                if v.get("atual") and not any(isinstance(x, dict) and x.get("id") == v["atual"] for x in fica):
+                stays = [x for x in v["lista"] if not isinstance(x, dict) or str(x.get("atualizada") or "") >= lim]
+                n += len(v["lista"]) - len(stays)
+                v["lista"] = stays
+                if v.get("atual") and not any(isinstance(x, dict) and x.get("id") == v["atual"] for x in stays):
                     v["atual"] = None
-                if not fica:
-                    del tela[k]
+                if not stays:
+                    del screen[k]
             elif isinstance(v, list) and not any(isinstance(m, dict) and str(m.get("em") or "") >= lim for m in v):
                 n += 1
-                del tela[k]
-        c["tela"] = tela
+                del screen[k]
+        c["tela"] = screen
         for folder in ("conversas", "telegram"):
             c[folder] = zap = c.get(folder) if isinstance(c.get(folder), dict) else {}
             for k in list(zap):
                 msgs = zap[k] if isinstance(zap[k], list) else []
-                fica = [m for m in msgs if isinstance(m, dict) and str(m.get("em") or "") >= lim]
-                n += len(msgs) - len(fica)
-                if fica:
-                    zap[k] = fica
+                stays = [m for m in msgs if isinstance(m, dict) and str(m.get("em") or "") >= lim]
+                n += len(msgs) - len(stays)
+                if stays:
+                    zap[k] = stays
                 else:
                     del zap[k]
         if n:
-            messages._gravar_conversas(c)
+            messages._write_conversations(c)
     if n:
         settings.log(f"Conversas velhas apagadas: {n}.")
     return n
 
 
-def _tela_de(c, chave):
+def _screen_from(c, key):
     """As conversas da tela de um login: {"atual": id ou None, "lista": [{id, titulo, criada, atualizada, mensagens}]}. O formato antigo
     (uma lista de mensagens, uma conversa só) vira a primeira da lista."""
-    v = (c.get("tela") or {}).get(chave)
+    v = (c.get("tela") or {}).get(key)
     if isinstance(v, list):
         msgs = [m for m in v if isinstance(m, dict)]
         if not msgs:
             return {"atual": None, "lista": []}
         cid = "c0"  # fixo: a migração dá o mesmo id a cada leitura, até gravar
-        em = str(msgs[-1].get("em") or settings.agora_iso())
-        return {"atual": cid, "lista": [{"id": cid, "titulo": _titulo(msgs), "criada": str(msgs[0].get("em") or em), "atualizada": em, "mensagens": msgs}]}
+        at = str(msgs[-1].get("em") or settings.now_iso())
+        return {"atual": cid, "lista": [{"id": cid, "titulo": _title(msgs), "criada": str(msgs[0].get("em") or at), "atualizada": at, "mensagens": msgs}]}
     if not isinstance(v, dict):
         return {"atual": None, "lista": []}
-    lista = [x for x in v.get("lista") or [] if isinstance(x, dict) and x.get("id") and isinstance(x.get("mensagens"), list)]
-    lim = _limite_velhas()  # As paradas há mais dias que o escolhido já não aparecem (e saem ao gravar)
+    item_list = [x for x in v.get("lista") or [] if isinstance(x, dict) and x.get("id") and isinstance(x.get("mensagens"), list)]
+    lim = _stale_limit()  # As paradas há mais dias que o escolhido já não aparecem (e saem ao gravar)
     if lim:
-        lista = [x for x in lista if str(x.get("atualizada") or "") >= lim]
-    atual = v.get("atual") if any(x["id"] == v.get("atual") for x in lista) else None
-    return {"atual": atual, "lista": lista}
+        item_list = [x for x in item_list if str(x.get("atualizada") or "") >= lim]
+    current = v.get("atual") if any(x["id"] == v.get("atual") for x in item_list) else None
+    return {"atual": current, "lista": item_list}
 
 
-def _mudar_tela(chave, mudar):
+def _change_screen(key, do_change):
     """Lê as conversas do login, muda (mudar(t) recebe {"atual", "lista"}) e grava; devolve o que mudar devolveu."""
-    with settings.TRAVA:
-        c = store.ler_json(settings.CONVERSAS_ARQ)
-        tela = c.get("tela") if isinstance(c.get("tela"), dict) else {}
-        t = _tela_de(c, chave)
-        r = mudar(t)
-        t["lista"] = sorted(t["lista"], key=lambda x: str(x.get("atualizada") or ""), reverse=True)[:MAX_CONVERSAS]
+    with settings.LOCK:
+        c = store.read_json(settings.CONVERSATIONS_FILE)
+        screen = c.get("tela") if isinstance(c.get("tela"), dict) else {}
+        t = _screen_from(c, key)
+        r = do_change(t)
+        t["lista"] = sorted(t["lista"], key=lambda x: str(x.get("atualizada") or ""), reverse=True)[:MAX_CONVERSATIONS]
         if t["atual"] and not any(x["id"] == t["atual"] for x in t["lista"]):
             t["atual"] = None
         if t["lista"]:
-            tela[chave] = t
+            screen[key] = t
         else:
-            tela.pop(chave, None)
-        c["tela"] = tela
-        messages._gravar_conversas(c)
+            screen.pop(key, None)
+        c["tela"] = screen
+        messages._write_conversations(c)
         return r
 
 
-def conversa_tela(chave):
+def conversation_screen(key):
     """A conversa aberta agora (as mensagens); nova, vazia."""
-    t = _tela_de(store.ler_json(settings.CONVERSAS_ARQ), chave)
+    t = _screen_from(store.read_json(settings.CONVERSATIONS_FILE), key)
     return next((x["mensagens"] for x in t["lista"] if x["id"] == t["atual"]), [])
 
 
-def conversa_aberta(chave):
-    t = _tela_de(store.ler_json(settings.CONVERSAS_ARQ), chave)
+def opened_conversation(key):
+    t = _screen_from(store.read_json(settings.CONVERSATIONS_FILE), key)
     return t["atual"]
 
 
-# A mensagem da IA entra na conversa com a marca `nova` (o _acrescentar_tela), que sai quando a tela da pessoa diz que a mostrou (o conversa_lida).
+# A mensagem da IA entra na conversa com a marca `nova` (o _append_screen), que sai quando a tela da pessoa diz que a mostrou (o read_conversation).
 # As de antes desta versão não têm a marca: contam como lidas
-def nao_lidas(chave, c=None):
+def unread(key, c=None):
     """{o id da conversa: quantas mensagens a pessoa não leu}, só as conversas que têm alguma."""
-    lista = _tela_de(store.ler_json(settings.CONVERSAS_ARQ) if c is None else c, chave)["lista"]
-    return {x["id"]: n for x in lista for n in [sum(1 for m in x["mensagens"] if isinstance(m, dict) and m.get("nova"))] if n}
+    item_list = _screen_from(store.read_json(settings.CONVERSATIONS_FILE) if c is None else c, key)["lista"]
+    return {x["id"]: n for x in item_list for n in [sum(1 for m in x["mensagens"] if isinstance(m, dict) and m.get("nova"))] if n}
 
 
-def conversa_lida(chave, cid, quais):
+def read_conversation(key, cid, which_ones):
     """A tela mostrou estas mensagens da conversa (`quais`: a marca de cada uma); a que chegou depois continua não lida."""
-    quais = {q for q in quais if isinstance(q, str)} if isinstance(quais, list) else set()
+    which_ones = {q for q in which_ones if isinstance(q, str)} if isinstance(which_ones, list) else set()
 
-    def mudar(t):
+    def do_change(t):
         for x in t["lista"]:
             for m in x["mensagens"] if x["id"] == cid else []:
-                if isinstance(m, dict) and m.get("nova") in quais:
+                if isinstance(m, dict) and m.get("nova") in which_ones:
                     m.pop("nova")
-    if quais and cid in nao_lidas(chave):  # sem nada novo nela, o arquivo não é gravado à toa
-        _mudar_tela(chave, mudar)
-    return {"nao_lidas": nao_lidas(chave)}
+    if which_ones and cid in unread(key):  # sem nada novo nela, o arquivo não é gravado à toa
+        _change_screen(key, do_change)
+    return {"nao_lidas": unread(key)}
 
 
-def _trecho(texto, q, antes=40, depois=80):
+def _excerpt(text, q, before=40, after=80):
     """O pedaço do texto em volta do que foi procurado (q já sem acento nem maiúscula), com «…» onde corta; "" sem ele. Cada letra é dobrada
     sozinha, para o lugar achado valer no texto com acentos. Sem o texto inteiro, vale em volta da primeira palavra, se todas estão lá
     («chave casa» acha «a chave da casa»)."""
-    t = " ".join(re.sub(r"[*_`]", "", str(texto or "")).split())
-    dobradas = [house_assist.dobrar(ch) for ch in t]
-    junto, onde = "", []
-    for i, d in enumerate(dobradas):
-        junto += d
-        onde.extend([i] * len(d))
-    k, tam = junto.find(q), len(q)
+    t = " ".join(re.sub(r"[*_`]", "", str(text or "")).split())
+    folded = [house_assist.fold(ch) for ch in t]
+    together, where = "", []
+    for i, d in enumerate(folded):
+        together += d
+        where.extend([i] * len(d))
+    k, size = together.find(q), len(q)
     if k < 0:
-        partes = [(junto.find(p), len(p)) for p in q.split()]
-        if not partes or min(partes)[0] < 0:
+        parts = [(together.find(p), len(p)) for p in q.split()]
+        if not parts or min(parts)[0] < 0:
             return ""
-        k, tam = min(partes)
-    ini, fim = onde[k], onde[min(k + tam, len(onde)) - 1] + 1
-    a, b = max(0, ini - antes), min(len(t), fim + depois)
+        k, size = min(parts)
+    ini, end = where[k], where[min(k + size, len(where)) - 1] + 1
+    a, b = max(0, ini - before), min(len(t), end + after)
     if a:
         a = t.find(" ", a) + 1 if 0 < t.find(" ", a) < ini else a
     if b < len(t):
-        b = t.rfind(" ", fim, b) if t.rfind(" ", fim, b) > fim else b
+        b = t.rfind(" ", end, b) if t.rfind(" ", end, b) > end else b
     return ("…" if a else "") + t[a:b].strip() + ("…" if b < len(t) else "")
 
 
-def conversas_tela(chave, busca=""):
+def conversations_screen(key, search=""):
     """A lista para a tela: [{id, titulo, atualizada, mensagens: quantas, aberta}], a mais recente primeiro. Com a busca, só as conversas com o texto
     no nome ou numa mensagem, sem acento nem maiúscula e com as palavras em qualquer ordem, e o `trecho` da mensagem achada (a mais recente)."""
-    t = _tela_de(store.ler_json(settings.CONVERSAS_ARQ), chave)
-    lista = sorted(t["lista"], key=lambda x: str(x.get("atualizada") or ""), reverse=True)
-    q = house_assist.dobrar(" ".join(str(busca or "").split()))[:80]
-    saida = []
-    for x in lista:
+    t = _screen_from(store.read_json(settings.CONVERSATIONS_FILE), key)
+    item_list = sorted(t["lista"], key=lambda x: str(x.get("atualizada") or ""), reverse=True)
+    q = house_assist.fold(" ".join(str(search or "").split()))[:80]
+    exit_ = []
+    for x in item_list:
         item = {"id": x["id"], "titulo": x.get("titulo") or "Conversa", "atualizada": x.get("atualizada"), "mensagens": len(x["mensagens"]),
                 "aberta": x["id"] == t["atual"]}
         if q:
-            trecho = next((tr for m in reversed(x["mensagens"]) if isinstance(m, dict) for tr in [_trecho(m.get("texto"), q)] if tr), "")
-            nome = house_assist.dobrar(item["titulo"])
-            if not trecho and not all(p in nome for p in q.split()):
+            excerpt = next((tr for m in reversed(x["mensagens"]) if isinstance(m, dict) for tr in [_excerpt(m.get("texto"), q)] if tr), "")
+            name = house_assist.fold(item["titulo"])
+            if not excerpt and not all(p in name for p in q.split()):
                 continue
-            if trecho:
-                item["trecho"] = trecho
-        saida.append(item)
-    return saida
+            if excerpt:
+                item["trecho"] = excerpt
+        exit_.append(item)
+    return exit_
 
 
-def _gravar_tela(chave, lista):
+def _write_screen(key, item_list):
     """Grava as mensagens da conversa aberta (a primeira mensagem de uma conversa nova cria a conversa na lista)."""
-    def mudar(t):
+    def do_change(t):
         conv = next((x for x in t["lista"] if x["id"] == t["atual"]), None)
-        if not lista:
+        if not item_list:
             if conv:
                 t["lista"].remove(conv)
             t["atual"] = None
             return
         if not conv:
-            conv = {"id": secrets.token_hex(4), "criada": settings.agora_iso()}
+            conv = {"id": secrets.token_hex(4), "criada": settings.now_iso()}
             t["lista"].append(conv)
             t["atual"] = conv["id"]
         # atualizada com os microssegundos: duas conversas no mesmo segundo ficam na ordem certa
-        conv.update(mensagens=lista[-MAX_TELA:], titulo=conv.get("titulo") or _titulo(lista), atualizada=datetime.now().isoformat(timespec="microseconds"))
-    _mudar_tela(chave, mudar)
+        conv.update(mensagens=item_list[-MAX_SCREEN:], titulo=conv.get("titulo") or _title(item_list), atualizada=datetime.now().isoformat(timespec="microseconds"))
+    _change_screen(key, do_change)
 
 
-_ABERTA = object()  # _acrescentar_tela: a conversa aberta na hora de gravar
+_OPEN_ONE = object()  # _append_screen: a conversa aberta na hora de gravar
 
 
-def _acrescentar_tela(chave, cid, novas):
-    """As mensagens novas vão para o fim da conversa `cid` (a que estava aberta quando a pessoa mandou; `_ABERTA`: a aberta agora), lida de
+def _append_screen(key, cid, new_list):
+    """As mensagens novas vão para o fim da conversa `cid` (a que estava aberta quando a pessoa mandou; `_OPEN_ONE`: a aberta agora), lida de
     novo sob a TRAVA: a pessoa pode trocar de conversa enquanto a IA pensa, por até 150 s. Sem `cid`, cria uma, que vira a aberta só se a
     pessoa não abriu outra; a apagada no meio fica apagada. Devolve (o id, as mensagens), ou (None, novas) se ela foi apagada. A da IA
     entra como não lida."""
-    novas = [{**m, "nova": secrets.token_hex(4)} if m.get("papel") == "ia" else m for m in novas]
+    new_list = [{**m, "nova": secrets.token_hex(4)} if m.get("papel") == "ia" else m for m in new_list]
 
-    def mudar(t):
-        alvo = t["atual"] if cid is _ABERTA else cid
-        conv = next((x for x in t["lista"] if x["id"] == alvo), None) if alvo else None
-        if alvo and not conv:
-            return None, list(novas)
+    def do_change(t):
+        target = t["atual"] if cid is _OPEN_ONE else cid
+        conv = next((x for x in t["lista"] if x["id"] == target), None) if target else None
+        if target and not conv:
+            return None, list(new_list)
         if not conv:
-            conv = {"id": secrets.token_hex(4), "criada": settings.agora_iso(), "mensagens": []}
+            conv = {"id": secrets.token_hex(4), "criada": settings.now_iso(), "mensagens": []}
             t["lista"].append(conv)
             if not t["atual"]:
                 t["atual"] = conv["id"]
-        lista = [m for m in conv.get("mensagens") or [] if isinstance(m, dict)] + list(novas)
-        conv.update(mensagens=lista[-MAX_TELA:], titulo=conv.get("titulo") or _titulo(lista), atualizada=datetime.now().isoformat(timespec="microseconds"))
-        return conv["id"], lista
-    return _mudar_tela(chave, mudar)
+        item_list = [m for m in conv.get("mensagens") or [] if isinstance(m, dict)] + list(new_list)
+        conv.update(mensagens=item_list[-MAX_SCREEN:], titulo=conv.get("titulo") or _title(item_list), atualizada=datetime.now().isoformat(timespec="microseconds"))
+        return conv["id"], item_list
+    return _change_screen(key, do_change)
 
 
-def nova_conversa(chave):
+def new_conversation(key):
     """Nova conversa: a aberta fica na lista; a próxima mensagem começa outra. A mudança esperando o "sim" sai."""
-    _mudar_tela(chave, lambda t: t.update(atual=None))
-    answer.guardar_pendente("tela:" + chave, None)
-    return {"mensagens": [], "conversa": None, "conversas": conversas_tela(chave)}
+    _change_screen(key, lambda t: t.update(atual=None))
+    answer.store_pending("tela:" + key, None)
+    return {"mensagens": [], "conversa": None, "conversas": conversations_screen(key)}
 
 
-def abrir_conversa(chave, cid):
-    def mudar(t):
+def open_conversation(key, cid):
+    def do_change(t):
         if not any(x["id"] == cid for x in t["lista"]):
             raise ValueError("Essa conversa não existe mais.")
         t["atual"] = cid
-    _mudar_tela(chave, mudar)
-    answer.guardar_pendente("tela:" + chave, None)
-    return {"mensagens": conversa_tela(chave), "conversa": cid, "conversas": conversas_tela(chave)}
+    _change_screen(key, do_change)
+    answer.store_pending("tela:" + key, None)
+    return {"mensagens": conversation_screen(key), "conversa": cid, "conversas": conversations_screen(key)}
 
 
-_APAGADAS = {}  # {login: (quando, a conversa, se era a aberta)}: a última apagada, para o Desfazer do aviso
-DESFAZER_APAGAR = 120  # os segundos que ela espera
+_DELETED_ONES_F = {}  # {login: (quando, a conversa, se era a aberta)}: a última apagada, para o Desfazer do aviso
+UNDO_DELETE = 120  # os segundos que ela espera
 
 
-def apagar_conversa(chave, cid):
-    def mudar(t):
-        aberta, conv = t["atual"] == cid, next((x for x in t["lista"] if x["id"] == cid), None)
+def delete_conversation(key, cid):
+    def do_change(t):
+        opened, conv = t["atual"] == cid, next((x for x in t["lista"] if x["id"] == cid), None)
         t["lista"] = [x for x in t["lista"] if x["id"] != cid]
-        if aberta:
+        if opened:
             t["atual"] = None
         if conv:
-            _APAGADAS[chave] = (time.time(), conv, aberta)
-        return aberta
-    if _mudar_tela(chave, mudar):
-        answer.guardar_pendente("tela:" + chave, None)
-        round_steps.sair_da_ronda(chave)  # a ronda é da conversa em que começou: apagar outra não acaba com ela
-    return {"mensagens": conversa_tela(chave), "conversa": conversa_aberta(chave), "conversas": conversas_tela(chave)}
+            _DELETED_ONES_F[key] = (time.time(), conv, opened)
+        return opened
+    if _change_screen(key, do_change):
+        answer.store_pending("tela:" + key, None)
+        round_steps.leave_round(key)  # a ronda é da conversa em que começou: apagar outra não acaba com ela
+    return {"mensagens": conversation_screen(key), "conversa": opened_conversation(key), "conversas": conversations_screen(key)}
 
 
-def desfazer_apagar(chave, cid):
+def undo_delete(key, cid):
     """O Desfazer do aviso: a conversa apagada há pouco volta para a lista e, se era a aberta e nenhuma outra abriu
     depois, para a tela."""
-    quando, conv, aberta = _APAGADAS.get(chave) or (0, {}, False)
-    if conv.get("id") != cid or time.time() - quando > DESFAZER_APAGAR:
+    when, conv, opened = _DELETED_ONES_F.get(key) or (0, {}, False)
+    if conv.get("id") != cid or time.time() - when > UNDO_DELETE:
         raise ValueError("Essa conversa não existe mais.")
 
-    def mudar(t):
+    def do_change(t):
         if not any(x["id"] == cid for x in t["lista"]):
             t["lista"].append(conv)
-        if aberta and not t["atual"]:
+        if opened and not t["atual"]:
             t["atual"] = cid
-    _mudar_tela(chave, mudar)
-    _APAGADAS.pop(chave, None)
-    return {"mensagens": conversa_tela(chave), "conversa": conversa_aberta(chave), "conversas": conversas_tela(chave)}
+    _change_screen(key, do_change)
+    _DELETED_ONES_F.pop(key, None)
+    return {"mensagens": conversation_screen(key), "conversa": opened_conversation(key), "conversas": conversations_screen(key)}
 
 
-def apagar_todas(chave):
+def delete_all(key):
     """Todas as conversas da tela desta pessoa saem; a próxima mensagem começa outra."""
-    def mudar(t):
+    def do_change(t):
         t["lista"] = []
         t["atual"] = None
-    _mudar_tela(chave, mudar)
-    answer.guardar_pendente("tela:" + chave, None)
-    return {"mensagens": [], "conversa": None, "conversas": conversas_tela(chave)}
+    _change_screen(key, do_change)
+    answer.store_pending("tela:" + key, None)
+    return {"mensagens": [], "conversa": None, "conversas": conversations_screen(key)}
 
 
-def apps_da_ultima(lista):
+def last_apps(item_list):
     """Os ids dos apps da última resposta da conversa (a da IA com as ferramentas leva os nomes: "InventarIA, ResolvIA")."""
-    m = next((m for m in reversed(lista) if m.get("papel") == "ia" and m.get("app")), None)
-    nomes = {n.strip() for n in str(m["app"]).split(",")} if m else set()
-    return {a["app"] for a in context.APPS.lista() if a["nome"] in nomes}
+    m = next((m for m in reversed(item_list) if m.get("papel") == "ia" and m.get("app")), None)
+    names = {n.strip() for n in str(m["app"]).split(",")} if m else set()
+    return {a["app"] for a in context.APPS.item_list() if a["nome"] in names}
 
 
-def _mudanca():
+def _change_entry():
     """O código da mudança que esta resposta propõe, para o Sim e o Não que vão embaixo dela."""
-    return {"mudanca": settings.CANAL.mudanca} if getattr(settings.CANAL, "mudanca", None) else {}
+    return {"mudanca": settings.CHANNEL.change_info} if getattr(settings.CHANNEL, "change_info", None) else {}
 
 
 # Com a resposta perdida no caminho (o celular bloqueou com a IA pensando, a rede trocou, o túnel cortou a espera), a tela manda de novo com o mesmo
 # número: a mensagem não entra em dobro nem vai duas vezes à IA, e a ronda não pula etapa
-TELA_UMA_VEZ = only_once.UmaVez()
+SCREEN_ONCE = only_once.Once()
 
 
-def conversar_uma_vez(corpo, pessoa, chave):
-    return TELA_UMA_VEZ.fazer(("conversa", chave), corpo.get("pedido"), lambda: conversar(corpo, pessoa, chave),
-                              lambda: {"mensagens": conversa_tela(chave)[-MAX_TELA:], "conversa": conversa_aberta(chave)})
+def talk_once(body, person, key):
+    return SCREEN_ONCE.make(("conversa", key), body.get("pedido"), lambda: talk(body, person, key),
+                              lambda: {"mensagens": conversation_screen(key)[-MAX_SCREEN:], "conversa": opened_conversation(key)})
 
 
-def ronda_uma_vez(corpo, pessoa, chave):
-    return TELA_UMA_VEZ.fazer(("ronda", chave), corpo.get("pedido"), lambda: round_steps.ronda_passo(corpo, pessoa, chave),
-                              lambda: {"mensagens": conversa_tela(chave)[-MAX_TELA:], "conversa": conversa_aberta(chave),
-                                       "ronda": round_steps.rondas_estado(chave)})
+def round_one_time(body, person, key):
+    return SCREEN_ONCE.make(("ronda", key), body.get("pedido"), lambda: round_steps.round_step(body, person, key),
+                              lambda: {"mensagens": conversation_screen(key)[-MAX_SCREEN:], "conversa": opened_conversation(key),
+                                       "ronda": round_steps.rounds_state(key)})
 
 
-def conversar(corpo, pessoa, chave):
+def talk(body, person, key):
     try:
-        return _conversar(corpo, pessoa, chave)
+        return _talk(body, person, key)
     finally:
-        answer.PASSOS.pop("tela:" + chave, None)  # Acabou (ou deu erro): a tela para de mostrar o passo
+        answer.STEPS.pop("tela:" + key, None)  # Acabou (ou deu erro): a tela para de mostrar o passo
 
 
-def _texto_para_ia(m):
+def _ai_text(m):
     """O texto de uma mensagem da conversa, para a IA. O de um e-mail do governo veio de fora: vai só o código, e ela lê pela ferramenta, que diz que
     aquilo não é uma ordem."""
     if m.get("suspeita"):  # A mensagem que a pessoa mandou conferir e a resposta, que cita trechos dela
-        return scam_signs.sem_trechos(m.get("texto")) if m.get("papel") == "ia" else scam_signs.NA_HISTORIA
+        return scam_signs.strip_excerpts(m.get("texto")) if m.get("papel") == "ia" else scam_signs.IN_STORY
     if m.get("gov") and not m.get("falso"):
         return f"(Chegou um e-mail {'com um compromisso' if m.get('agenda') else 'do governo'}, id {m['gov']}. O que ele diz está em correria_emails_do_governo.)"
     return m.get("texto") or (f"[{m['anexo']}]" if m.get("anexo") else "")
 
 
-def _conversar(corpo, pessoa, chave):
-    """Uma mensagem da conversa da tela: texto e/ou um anexo ({nome, b64} em data URL). Ou anexos, até MAX_FOTOS (as fotos de uma tarefa nova).
+def _talk(body, person, key):
+    """Uma mensagem da conversa da tela: texto e/ou um anexo ({nome, b64} em data URL). Ou anexos, até MAX_PHOTO_COUNT (as fotos de uma tarefa nova).
     Devolve a conversa toda."""
-    if not config.ler_config()["ia_on"]:
-        raise ValueError(config.IA_DESLIGADA)
-    inteiro = str(corpo.get("texto") or "").strip()[:scam_signs.MAX]
-    texto = inteiro[:2000]
-    brutos = corpo.get("anexos") if isinstance(corpo.get("anexos"), list) else [corpo.get("anexo")]
-    brutos = [a for a in brutos if isinstance(a, dict) and a.get("b64")]
-    if len(brutos) > answer.MAX_FOTOS:
-        raise ValueError(f"Mande até {answer.MAX_FOTOS} arquivos de uma vez.")
-    anexo = brutos[0] if brutos else None
-    if not texto and not anexo:
+    if not config.load_config()["ia_on"]:
+        raise ValueError(config.AI_DISABLED)
+    integer = str(body.get("texto") or "").strip()[:scam_signs.MAX]
+    text = integer[:2000]
+    raw_items = body.get("anexos") if isinstance(body.get("anexos"), list) else [body.get("anexo")]
+    raw_items = [a for a in raw_items if isinstance(a, dict) and a.get("b64")]
+    if len(raw_items) > answer.MAX_PHOTO_COUNT:
+        raise ValueError(f"Mande até {answer.MAX_PHOTO_COUNT} arquivos de uma vez.")
+    attachment = raw_items[0] if raw_items else None
+    if not text and not attachment:
         raise ValueError("Escreva uma mensagem.")
-    cid = conversa_aberta(chave)  # a resposta vai para esta conversa, mesmo que a pessoa abra outra no meio
-    lista = conversa_tela(chave)
-    if store.nao_abriu(settings.CONVERSAS_ARQ):  # Sem onde guardar a resposta, nem pergunta à IA
-        raise copias.ErroDados(store.NAO_ABRIU_TXT)
-    mudanca = str(corpo.get("mudanca") or "")[:20]  # O código da mudança que está na tela da pessoa
-    if mudanca and (app_tools.SIM_RE.match(texto) or app_tools.NAO_RE.match(texto)):
-        agora = answer.pendente_id("tela:" + chave)
-        ult = next((m for m in reversed(lista) if not m.get("gov")), {})  # Um e-mail que chegou depois não conta
-        if agora != mudanca and (agora or ult.get("mudanca") != mudanca):
-            return {"mensagens": lista, "conversa": cid, "aviso": answer.TROCADA if agora else answer.NAO_ESPERA}
-    hist = [{"papel": m.get("papel"), "texto": _texto_para_ia(m),
+    cid = opened_conversation(key)  # a resposta vai para esta conversa, mesmo que a pessoa abra outra no meio
+    item_list = conversation_screen(key)
+    if store.did_not_open(settings.CONVERSATIONS_FILE):  # Sem onde guardar a resposta, nem pergunta à IA
+        raise backups.DataError(store.DID_NOT_OPEN_TXT)
+    change_info = str(body.get("mudanca") or "")[:20]  # O código da mudança que está na tela da pessoa
+    if change_info and (app_tools.YES_RE.match(text) or app_tools.NO_RE.match(text)):
+        now = answer.pending_id("tela:" + key)
+        last = next((m for m in reversed(item_list) if not m.get("gov")), {})  # Um e-mail que chegou depois não conta
+        if now != change_info and (now or last.get("mudanca") != change_info):
+            return {"mensagens": item_list, "conversa": cid, "aviso": answer.SWAPPED if now else answer.NO_WAIT}
+    hist = [{"papel": m.get("papel"), "texto": _ai_text(m),
              **({"anexo": m["anexo"]} if m.get("anexo") and m.get("texto") else {}),
              **({"app": m["app"]} if m.get("papel") == "ia" and m.get("app") else {}),
-             **({"usou": m["usou"]} if m.get("papel") == "ia" and m.get("usou") else {})} for m in lista][-settings.MAX_HISTORICO:]
-    settings.CANAL.usou = None
-    ultimo = next((m.get("app_id") for m in reversed(lista) if m.get("app_id")), None)
-    eu = {"papel": "eu", "texto": texto, "em": settings.agora_iso()}
-    tipo = None
-    anexos, minis = [], []
-    for a in brutos:
+             **({"usou": m["usou"]} if m.get("papel") == "ia" and m.get("usou") else {})} for m in item_list][-settings.MAX_HISTORY:]
+    settings.CHANNEL.did_use = None
+    last_one = next((m.get("app_id") for m in reversed(item_list) if m.get("app_id")), None)
+    me = {"papel": "eu", "texto": text, "em": settings.now_iso()}
+    kind = None
+    attachments, minis = [], []
+    for a in raw_items:
         b64 = str(a["b64"])
         m = re.match(r"^data:([\w.+-]+/[\w.+-]+);base64,", b64)
         t = (m.group(1) if m else str(a.get("tipo") or "")).lower()
-        if len(b64) * 3 // 4 > MAX_ANEXO:
+        if len(b64) * 3 // 4 > MAX_ATTACHMENT:
             raise ValueError("O arquivo passa de 15 MB: mande um menor.")
         mini = str(a.get("mini") or "")  # A miniatura que a tela fez (uns 96 px), para ver qual foto foi
         if answer.MINI_RE.match(mini) and len(mini) <= 16000:
             minis.append(mini)
-        anexos.append({"tipo": t, "nome": str(a.get("nome") or "")[:120], "b64": b64})
-    if anexos:
-        anexo, tipo = anexos[0], anexos[0]["tipo"]
-        eu["anexo"] = (str(anexo["nome"] or ("PDF" if tipo == "application/pdf" else "Foto"))[:120] if len(anexos) == 1
-                       else f"{len(anexos)} fotos" if all(a["tipo"].startswith("image/") for a in anexos) else f"{len(anexos)} arquivos")
+        attachments.append({"tipo": t, "nome": str(a.get("nome") or "")[:120], "b64": b64})
+    if attachments:
+        attachment, kind = attachments[0], attachments[0]["tipo"]
+        me["anexo"] = (str(attachment["nome"] or ("PDF" if kind == "application/pdf" else "Foto"))[:120] if len(attachments) == 1
+                       else f"{len(attachments)} fotos" if all(a["tipo"].startswith("image/") for a in attachments) else f"{len(attachments)} arquivos")
         if minis:
-            eu["mini"] = minis[0]
+            me["mini"] = minis[0]
         if len(minis) > 1:
-            eu["minis"] = minis
-    settings.CANAL.arquivo = False
-    settings.CANAL.feitos = settings.CANAL.fontes = settings.CANAL.telas = None
-    answer.PASSOS["tela:" + chave] = "Pensando…"
+            me["minis"] = minis
+    settings.CHANNEL.file = False
+    settings.CHANNEL.done_list = settings.CHANNEL.sources = settings.CHANNEL.screen_list = None
+    answer.STEPS["tela:" + key] = "Pensando…"
     # O Desfazer embaixo do «Feito!»: o que o último sim fez (até 10 minutos atrás) vai para a IA, que propõe o contrário (apagar o que criou, pelo
     # id do resultado); a volta também espera o sim, para a pessoa ver o que sai
-    antes = answer.FEITOS.pop("tela:" + chave, None)
-    desfaz = None
-    if corpo.get("desfazer") and not anexo:
-        if not antes or time.time() - antes["em"] > answer.DESFAZER_SEG:
-            answer.PASSOS.pop("tela:" + chave, None)
+    before = answer.DONE_ONES.pop("tela:" + key, None)
+    undoes = None
+    if body.get("desfazer") and not attachment:
+        if not before or time.time() - before["em"] > answer.UNDO_SEC:
+            answer.STEPS.pop("tela:" + key, None)
             raise ValueError("Não dá mais para desfazer por aqui. Diga o que você quer mudar.")
-        desfaz = ("(Quero desfazer o que o módulo acabou de fazer com o meu sim:\n"
-                  + "\n".join(f"- {x['ferramenta']}({json.dumps(x['argumentos'], ensure_ascii=False)}) → {x['resultado']}" for x in antes["acoes"])
+        undoes = ("(Quero desfazer o que o módulo acabou de fazer com o meu sim:\n"
+                  + "\n".join(f"- {x['ferramenta']}({json.dumps(x['argumentos'], ensure_ascii=False)}) → {x['resultado']}" for x in before["acoes"])
                   + "\nProponha as mudanças que desfazem cada uma: apagar o que foi criado (pelo id ou código que o resultado diz; se não diz, "
                     "ache com uma leitura) e voltar o que foi mudado só se a conversa mostra como era antes. O que não der para desfazer, "
                     "diga qual é e por quê, sem inventar.)")
-    para_app = None
-    if not anexo and corpo.get("para"):  # «É para o <app>»: só com o arquivo ainda à mão e um app que recebe o tipo dele
-        guardado = answer.foto_de("tela:" + chave)
-        para_app = next((a for a in context.APPS.lista() if guardado and a["app"] == corpo.get("para") and a["app"] in context.FERR.recebem(guardado.get("tipo"))), None)
-        if not para_app:
+    to_app = None
+    if not attachment and body.get("para"):  # «É para o <app>»: só com o arquivo ainda à mão e um app que recebe o tipo dele
+        kept = answer.photo_of("tela:" + key)
+        to_app = next((a for a in context.APPS.item_list() if kept and a["app"] == body.get("para") and a["app"] in context.TOOL_DEF.they_receive(kept.get("tipo"))), None)
+        if not to_app:
             raise ValueError("O arquivo não está mais à mão. Mande de novo, dizendo de que módulo é.")
-    rd = round_steps.RONDAS_ATIVAS.get(chave)
+    rd = round_steps.ACTIVE_ROUNDS.get(key)
     if rd:  # No meio de uma ronda, a IA sabe de que etapa é a resposta (a pessoa só vê o rótulo)
-        hist = [*hist, {"papel": "eu", "texto": rounds.contexto(rd["id"], rd["etapas"][rd["i"]], rd["onde"])}]
+        hist = [*hist, {"papel": "eu", "texto": rounds.context(rd["id"], rd["etapas"][rd["i"]], rd["onde"])}]
     # O app que está na tela (a etapa da ronda, o «É para o <app>») vai inteiro para a IA
-    foco = ({rounds.etapa_de(rd["id"], rd["etapas"][rd["i"]])["app"]} if rd else set()) | ({para_app["app"]} if para_app else set())
-    if desfaz:
-        hist = [*hist, {"papel": "eu", "texto": desfaz}]
-    if corpo.get("relogio"):  # a resposta é lida num visor pequeno e ouvida
-        hist = [*hist, {"papel": "eu", "texto": watch_app.CURTA}]
+    focus = ({rounds.stage_of(rd["id"], rd["etapas"][rd["i"]])["app"]} if rd else set()) | ({to_app["app"]} if to_app else set())
+    if undoes:
+        hist = [*hist, {"papel": "eu", "texto": undoes}]
+    if body.get("relogio"):  # a resposta é lida num visor pequeno e ouvida
+        hist = [*hist, {"papel": "eu", "texto": watch_app.SHORT_WORDS}]
     r = None
     so_app = None
     # No meio de uma ronda, um arquivo é da etapa: vai para a ferramenta do app da etapa que recebe esse tipo; se quem lê esse tipo é o próprio app
     # da etapa, para ele; senão, a resposta diz que ali não dá. Nunca para outro app.
-    et = rounds.etapa_de(rd["id"], rd["etapas"][rd["i"]]) if rd and anexo else None
-    na_etapa = bool(et) and et["app"] in (context.FERR.recebem(tipo) if context.FERR.tem() else set())
+    et = rounds.stage_of(rd["id"], rd["etapas"][rd["i"]]) if rd and attachment else None
+    in_stage = bool(et) and et["app"] in (context.TOOL_DEF.they_receive(kind) if context.TOOL_DEF.has() else set())
     # «é golpe?», com a mensagem, com o print, ou logo depois deles; antes de tudo, para o texto de fora não ir à IA que tem ferramentas
-    diz = None if desfaz or para_app else scam_check.e_golpe("tela:" + chave, inteiro, anexos, antes=next((scam_signs.NA_HISTORIA if m.get("suspeita") else str(m.get("texto") or "") for m in reversed(lista) if m.get("papel") == "eu"), ""))
-    if et and na_etapa:
-        hist = [*hist, {"papel": "eu", "texto": rounds.contexto_anexo(et, tipo)}]
-    if et and not na_etapa:
-        so_app = next((a for a in context.APPS.lista() if a["app"] == et["app"] and tipo in (a.get("anexos") or [])), None)
-    if diz is not None:
-        answer.guardar_pendente("tela:" + chave, None)
-        settings.CANAL.usou, eu["suspeita"] = None, diz not in (scam_signs.PEDE, scam_signs.JA_DISSE)
-        r = (diz, ["CorrerIA"], False)
-        anexo = None
-    elif et and not na_etapa and not so_app:
-        answer.guardar_pendente("tela:" + chave, None)
-        r = (rounds.sem_anexo(et, tipo), [et["nome_app"]], False)
-        anexo = None
-    elif anexo and (na_etapa or (not et and (answer.foto_para_ferramenta(texto, tipo, ultimo, apps_da_ultima(lista), ler=bool(context.AGENTE.ler))
+    says = None if undoes or to_app else scam_check.is_scam("tela:" + key, integer, attachments, before=next((scam_signs.IN_STORY if m.get("suspeita") else str(m.get("texto") or "") for m in reversed(item_list) if m.get("papel") == "eu"), ""))
+    if et and in_stage:
+        hist = [*hist, {"papel": "eu", "texto": rounds.attachment_context(et, kind)}]
+    if et and not in_stage:
+        so_app = next((a for a in context.APPS.item_list() if a["app"] == et["app"] and kind in (a.get("anexos") or [])), None)
+    if says is not None:
+        answer.store_pending("tela:" + key, None)
+        settings.CHANNEL.did_use, me["suspeita"] = None, says not in (scam_signs.ASKS, scam_signs.ALREADY_SAID)
+        r = (says, ["CorrerIA"], False)
+        attachment = None
+    elif et and not in_stage and not so_app:
+        answer.store_pending("tela:" + key, None)
+        r = (rounds.without_attachment(et, kind), [et["nome_app"]], False)
+        attachment = None
+    elif attachment and (in_stage or (not et and (answer.photo_for_tool(text, kind, last_one, last_apps(item_list), read=bool(context.AGENT.read))
                                                # Várias fotos sem legenda vão para as ferramentas (quem lê pela rota recebe uma só, e a IA pergunta o
                                                # que fazer com elas)
-                                               or (len(anexos) > 1 and not texto and bool(context.FERR.recebem(tipo)))))):
+                                               or (len(attachments) > 1 and not text and bool(context.TOOL_DEF.they_receive(kind)))))):
         # Uma foto para guardar (numa tarefa): fica à mão e a IA com as ferramentas decide onde
-        answer.guardar_foto("tela:" + chave, anexos)
-        r = answer.responder_ia("tela:" + chave, texto or ("Mandei uma foto." if len(anexos) == 1 else f"Mandei {len(anexos)} fotos."),
-                         hist, pessoa, "correria", "CorrerIA", foco=foco)
-        anexo = None if r is not None else anexo
-    elif anexo:
-        answer.guardar_pendente("tela:" + chave, None)
-    elif para_app:
+        answer.store_photo("tela:" + key, attachments)
+        r = answer.answer_ai("tela:" + key, text or ("Mandei uma foto." if len(attachments) == 1 else f"Mandei {len(attachments)} fotos."),
+                         hist, person, "correria", "CorrerIA", focus=focus)
+        attachment = None if r is not None else attachment
+    elif attachment:
+        answer.store_pending("tela:" + key, None)
+    elif to_app:
         # A pessoa tocou em «É para o <app>» embaixo da resposta de quem leu o arquivo: o mesmo arquivo, que ficou à mão, vai para a IA com as
         # ferramentas, dizendo de que app é (o pedido dela está na mensagem de antes)
-        hist = [*hist, {"papel": "eu", "texto": f"(O arquivo que a pessoa mandou há pouco não era para o módulo que respondeu: é para o {para_app['nome']}. " f"Use só as ferramentas do {para_app['nome']} que recebem o arquivo, com o pedido que ela fez na mensagem do arquivo.)"}]
-        r = answer.responder_ia("tela:" + chave, texto, hist, pessoa, "correria", "CorrerIA", foco=foco)
+        hist = [*hist, {"papel": "eu", "texto": f"(O arquivo que a pessoa mandou há pouco não era para o módulo que respondeu: é para o {to_app['nome']}. " f"Use só as ferramentas do {to_app['nome']} que recebem o arquivo, com o pedido que ela fez na mensagem do arquivo.)"}]
+        r = answer.answer_ai("tela:" + key, text, hist, person, "correria", "CorrerIA", focus=focus)
     else:
-        r = answer.responder_ia("tela:" + chave, texto, hist, pessoa, "correria", "CorrerIA", foco=foco, mudanca=mudanca)
-    confirmar = False
-    leu = None  # o arquivo que foi para o app que lê (a `rota`), para oferecer os outros apps
+        r = answer.answer_ai("tela:" + key, text, hist, person, "correria", "CorrerIA", focus=focus, change_info=change_info)
+    confirm = False
+    has_read = None  # o arquivo que foi para o app que lê (a `rota`), para oferecer os outros apps
     if r is not None:  # a IA com as ferramentas dos apps
-        resposta, app, confirmar = r[0], ({"app": "_ia", "nome": ", ".join(r[1])} if r[1] else None), r[2]
+        response, app, confirm = r[0], ({"app": "_ia", "nome": ", ".join(r[1])} if r[1] else None), r[2]
     else:
-        app = so_app or context.APPS.escolher(texto, ultimo, tipo=tipo)
+        app = so_app or context.APPS.choose(text, last_one, kind=kind)
         if not app:
-            resposta = app_tools.NAO_LE if (tipo and context.APPS.lista()) else app_tools.SEM_APP
+            response = app_tools.CANNOT_READ if (kind and context.APPS.item_list()) else app_tools.NO_APP
         else:
-            answer.PASSOS["tela:" + chave] = f"O {app['nome']} está lendo o arquivo…" if anexo else f"Perguntando ao {app['nome']}…"
+            answer.STEPS["tela:" + key] = f"O {app['nome']} está lendo o arquivo…" if attachment else f"Perguntando ao {app['nome']}…"
             try:
-                resposta = context.APPS.perguntar(app, texto, hist, pessoa, timeout=300 if anexo else 150, anexo=anexo, canal="correria", anexos=anexos)
-                leu = anexo
-                cabe = app.get("anexos_max") or 1  # O app que lê vários de uma vez recebe todos
-                if len(anexos) > cabe:  # Quem lê pela rota recebe um arquivo só
-                    resposta += (f"\n\n(O {app['nome']} leu só o primeiro arquivo. Mande os outros um de cada vez.)" if cabe == 1 else
-                                 f"\n\n(O {app['nome']} leu os {cabe} primeiros arquivos. Mande os outros depois.)")
-            except apps.ErroApp as e:
+                response = context.APPS.ask(app, text, hist, person, timeout=300 if attachment else 150, attachment=attachment, channel="correria", attachments=attachments)
+                has_read = attachment
+                fits = app.get("anexos_max") or 1  # O app que lê vários de uma vez recebe todos
+                if len(attachments) > fits:  # Quem lê pela rota recebe um arquivo só
+                    response += (f"\n\n(O {app['nome']} leu só o primeiro arquivo. Mande os outros um de cada vez.)" if fits == 1 else
+                                 f"\n\n(O {app['nome']} leu os {fits} primeiros arquivos. Mande os outros depois.)")
+            except apps.AppError as e:
                 settings.log("CorrerIA:", e)
-                resposta = f"{e} Tente de novo daqui a pouco." if isinstance(e, apps.SemResposta) else f"Não consegui falar com o {app['nome']} agora. {e}"
-    resp = {"papel": "ia", "texto": whatsapp.para_whatsapp(resposta), "em": settings.agora_iso()}
-    if r is not None and getattr(settings.CANAL, "usou", None):  # As ferramentas desta resposta, para a continuação
-        resp["usou"] = settings.CANAL.usou
-    if eu.get("suspeita"):
+                response = f"{e} Tente de novo daqui a pouco." if isinstance(e, apps.NoResponse) else f"Não consegui falar com o {app['nome']} agora. {e}"
+    resp = {"papel": "ia", "texto": whatsapp.to_whatsapp(response), "em": settings.now_iso()}
+    if r is not None and getattr(settings.CHANNEL, "did_use", None):  # As ferramentas desta resposta, para a continuação
+        resp["usou"] = settings.CHANNEL.did_use
+    if me.get("suspeita"):
         resp["suspeita"] = True
-    if confirmar:  # Espera o sim: a tela mostra os botões Sim e Não embaixo
-        resp.update(confirmar=True, **_mudanca())
-    if r is not None and getattr(settings.CANAL, "fontes", None):  # As fontes da busca na web do Claude direto, em links
-        resp["fontes"] = settings.CANAL.fontes
-    telas = app_tools.telas_para_abrir(getattr(settings.CANAL, "telas", None)) if r is not None else []  # O Abrir das telas que a resposta diz
-    if telas:
-        resp["telas"] = telas
+    if confirm:  # Espera o sim: a tela mostra os botões Sim e Não embaixo
+        resp.update(confirmar=True, **_change_entry())
+    if r is not None and getattr(settings.CHANNEL, "sources", None):  # As fontes da busca na web do Claude direto, em links
+        resp["fontes"] = settings.CHANNEL.sources
+    screen_list = app_tools.screens_to_open(getattr(settings.CHANNEL, "screen_list", None)) if r is not None else []  # O Abrir das telas que a resposta diz
+    if screen_list:
+        resp["telas"] = screen_list
     if app:
         resp.update(app=app["nome"], app_id=app["app"])
-    answer.PASSOS.pop("tela:" + chave, None)
-    if getattr(settings.CANAL, "feitos", None):  # o sim fez alguma coisa: dá para desfazer por 10 minutos
-        answer.FEITOS["tela:" + chave] = {"em": time.time(), "acoes": settings.CANAL.feitos}
+    answer.STEPS.pop("tela:" + key, None)
+    if getattr(settings.CHANNEL, "done_list", None):  # o sim fez alguma coisa: dá para desfazer por 10 minutos
+        answer.DONE_ONES["tela:" + key] = {"em": time.time(), "acoes": settings.CHANNEL.done_list}
         resp["desfazer"] = True
-        for k in [k for k, v in answer.FEITOS.items() if time.time() - v["em"] > answer.DESFAZER_SEG]:
-            answer.FEITOS.pop(k, None)
-    usado = next((m["anexo"] for m in reversed([*lista, eu]) if m.get("papel") == "eu" and m.get("anexo")), None)
-    if usado and (leu or getattr(settings.CANAL, "arquivo", False)):
-        resp["arquivo"] = usado  # A resposta veio da leitura deste arquivo
-    if leu and not rd and context.FERR.tem():
+        for k in [k for k, v in answer.DONE_ONES.items() if time.time() - v["em"] > answer.UNDO_SEC]:
+            answer.DONE_ONES.pop(k, None)
+    used = next((m["anexo"] for m in reversed([*item_list, me]) if m.get("papel") == "eu" and m.get("anexo")), None)
+    if used and (has_read or getattr(settings.CHANNEL, "file", False)):
+        resp["arquivo"] = used  # A resposta veio da leitura deste arquivo
+    if has_read and not rd and context.TOOL_DEF.has():
         # O arquivo fica à mão e a resposta leva os outros apps que recebem esse tipo, para um toque mandar para lá
-        outros = [{"app": a["app"], "nome": a["nome"]} for a in context.APPS.lista() if a["app"] in context.FERR.recebem(tipo) and a["app"] != app["app"]]
-        if outros:
-            answer.guardar_foto("tela:" + chave, leu)
-            resp["outros"] = outros
-    cid, lista = _acrescentar_tela(chave, cid, [eu, resp])
-    return {"mensagens": lista[-MAX_TELA:], "conversa": cid}
+        other_items = [{"app": a["app"], "nome": a["nome"]} for a in context.APPS.item_list() if a["app"] in context.TOOL_DEF.they_receive(kind) and a["app"] != app["app"]]
+        if other_items:
+            answer.store_photo("tela:" + key, has_read)
+            resp["outros"] = other_items
+    cid, item_list = _append_screen(key, cid, [me, resp])
+    return {"mensagens": item_list[-MAX_SCREEN:], "conversa": cid}

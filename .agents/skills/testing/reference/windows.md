@@ -13,7 +13,8 @@
 - Num computador em uso, `ONE_BROWSER=1` faz a régua abrir um navegador de cada vez, e `SCREEN_READER=only` mede só o leitor de tela e o Tab.
 - O WebKit do Playwright abre no Windows; o Firefox pode não abrir («configuração lado a lado»): esse, só o GitHub prova.
 - **O que só falha no Windows e passa no GitHub (Linux)**: a permissão 600 dos arquivos, o `os.uname`, o `time.tzset`, o `pdftotext`, o
-  caminho absoluto sem `file://` num `import` do Node e o microfone de mentira do Chromium. Antes de achar que uma mudança quebrou
+  caminho absoluto sem `file://` num `import` do Node, o microfone de mentira do Chromium, a porta ocupada (aqui, dois programas abrem a mesma) e o que procura o `supervisor`
+  (o Windows leva uns 10 segundos para dizer que o nome não existe). Antes de achar que uma mudança quebrou
   um teste, compare com um worktree do HEAD.
 - Os visuais de dois apps nunca ao mesmo tempo, nem de duas pessoas ou IAs: o `run.sh` de cada um derruba os servidores dos apps
   entre um script e outro e usa as mesmas portas. Os servidores de teste que sobram são encerrados.

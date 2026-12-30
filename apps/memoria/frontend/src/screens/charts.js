@@ -2,18 +2,18 @@
 // gráficos de services/chart-data.js (os mesmos do Relatório e da ferramenta indicadores), cada um com o sinal e a ação dele: Abrir e Arquivar nos
 // parados. Sem o Abrem sozinhos, sem escrita.
 import { html, nothing, css } from "../../vendor/lit-all.min.js";
-import { memoriaGraficosStats, cartoesMemoria, numerosMemoria, nivelDia, ordemDosCartoes, CARTOES_DO_RELATORIO, TUDO_ESCONDIDO } from "../../../rootfs/app/services/chart-data.js";
+import { memoriaChartStats, memoryCards, memoryNumbers, dayLevel, orderOfCards, CARDS_OF_REPORT, ALL_HIDDEN } from "../../../rootfs/app/services/chart-data.js";
 import { sameName } from "../../../rootfs/app/services/schedule.js";
-import { colorById, plural, temFolha } from "../helpers/util.js";
+import { colorById, plural, hasSheet } from "../helpers/util.js";
 
-const FILTROS_KEY = "memoria.graficos.filtros"; // o Filtros fechado ou aberto, no aparelho
-const DA_CASA = "__casa__"; // no De quem é, os blocos sem dono (o who do services/chart-data.js)
+const FILTERS_KEY = "memoria.graficos.filtros"; // o Filtros fechado ou aberto, no aparelho
+const OF_HOME = "__casa__"; // no De quem é, os blocos sem dono (o who do services/chart-data.js)
 
 /**
  * Os cartões dos Gráficos, na ordem de sempre, com o ícone e o nome da linha de Configurações › Opções › Gráficos. A ordem e os escondidos ficam nos
  * ajustes do app (charts_order, charts_hidden): os mesmos em todo aparelho.
  */
-export const CARTOES_GRAFICOS = [
+export const CHART_CARDS = [
   { id: "resumo", ic: "chart-column", titulo: "Resumo" },
   { id: "parados", ic: "archive", titulo: "Blocos parados" },
   { id: "habito", ic: "calendar-days", titulo: "Hábito de escrita" },
@@ -23,16 +23,16 @@ export const CARTOES_GRAFICOS = [
 ];
 
 /** Os do Relatório, na ordem do services/chart-data.js: os mesmos e, no fim, as folhas de cada bloco. */
-export const CARTOES_RELATORIO = CARTOES_DO_RELATORIO.map((id) => CARTOES_GRAFICOS.find((c) => c.id === id) || { id, ic: "notebook", titulo: "Blocos e folhas" });
+export const REPORT_CARDS = CARDS_OF_REPORT.map((id) => CHART_CARDS.find((c) => c.id === id) || { id, ic: "notebook", titulo: "Blocos e folhas" });
 
 /** A ordem dos Gráficos: a guardada primeiro; um cartão novo, no fim. */
-export const ordemGraficos = (guardada, todos = CARTOES_GRAFICOS.map((c) => c.id)) => ordemDosCartoes(guardada, todos);
+export const chartsSortOrder = (stored, allItems = CHART_CARDS.map((c) => c.id)) => orderOfCards(stored, allItems);
 
 /** O cartão solto no lugar de outro, na ordem inteira (o Quem escreve, fora da lista sem o Controle por pessoa, fica no lugar). */
-export function moverGrafico(ordem, id, para) {
-  const ids = [...ordem];
+export function moveChart(order, id, to) {
+  const ids = [...order];
   const i = ids.indexOf(id);
-  const j = ids.indexOf(para);
+  const j = ids.indexOf(to);
   if (i < 0 || j < 0 || i === j) return ids;
   ids.splice(i, 1);
   ids.splice(j, 0, id);
@@ -41,20 +41,20 @@ export function moverGrafico(ordem, id, para) {
 
 /**
  * Arrastar pela alça (como a Ordem dos cartões do Agora do ResolvIA e do CronologIA): a linha segue o dedo, as outras abrem espaço; ao soltar noutro
- * lugar, soltar(id, noLugarDe). Perto da borda (o título e o pé, que ficam presos), a janela rola sozinha, e os vizinhos abrem o espaço da altura da
+ * lugar, drop(id, noLugarDe). Perto da borda (o título e o pé, que ficam presos), a janela rola sozinha, e os vizinhos abrem o espaço da altura da
  * linha levada (era a do vizinho).
  */
-export function arrastarCartao(ev, soltar) {
+export function dragCard(ev, drop) {
   if (ev.button > 0) return;
-  const alca = ev.currentTarget;
-  const row = alca.closest(".nc-row");
+  const handle = ev.currentTarget;
+  const row = handle.closest(".nc-row");
   const rows = [...row.parentElement.querySelectorAll(":scope > .nc-row")];
   const index = rows.indexOf(row);
   if (index < 0 || rows.length < 2) return;
   // o Alt com as setas (accessibility.js): uma posição, sem arrastar
   if (ev.type === "row-move") {
     const next = rows[index + ev.detail.step];
-    if (next) soltar(row.dataset.card, next.dataset.card);
+    if (next) drop(row.dataset.card, next.dataset.card);
     return;
   }
   ev.preventDefault();
@@ -66,7 +66,7 @@ export function arrastarCartao(ev, soltar) {
   const mids = rects.map((r) => r.top + r.height / 2);
   const st = { y: ev.clientY, lastY: ev.clientY, target: index, raf: 0 };
   try {
-    alca.setPointerCapture(ev.pointerId);
+    handle.setPointerCapture(ev.pointerId);
   } catch {
     /* sem captura */
   }
@@ -80,8 +80,8 @@ export function arrastarCartao(ev, soltar) {
     st.target = t;
     rows.forEach((r, i) => {
       if (i === index) return;
-      const vai = index < t && i > index && i <= t ? -1 : t < index && i >= t && i < index ? 1 : 0;
-      r.style.transform = vai ? `translateY(${vai * rects[index].height}px)` : "";
+      const goes = index < t && i > index && i <= t ? -1 : t < index && i >= t && i < index ? 1 : 0;
+      r.style.transform = goes ? `translateY(${goes * rects[index].height}px)` : "";
     });
   };
   const autoScroll = () => {
@@ -105,18 +105,18 @@ export function arrastarCartao(ev, soltar) {
   };
   const end = () => {
     cancelAnimationFrame(st.raf);
-    alca.removeEventListener("pointermove", move);
-    alca.removeEventListener("pointerup", end);
-    alca.removeEventListener("pointercancel", end);
+    handle.removeEventListener("pointermove", move);
+    handle.removeEventListener("pointerup", end);
+    handle.removeEventListener("pointercancel", end);
     rows.forEach((r) => {
       r.style.transform = "";
       r.classList.remove("dragging", "shifting");
     });
-    if (st.target !== index) soltar(row.dataset.card, rows[st.target].dataset.card);
+    if (st.target !== index) drop(row.dataset.card, rows[st.target].dataset.card);
   };
-  alca.addEventListener("pointermove", move);
-  alca.addEventListener("pointerup", end);
-  alca.addEventListener("pointercancel", end);
+  handle.addEventListener("pointermove", move);
+  handle.addEventListener("pointerup", end);
+  handle.addEventListener("pointercancel", end);
 }
 
 /**
@@ -124,44 +124,44 @@ export function arrastarCartao(ev, soltar) {
  * com o ícone, o nome, a alça e a chave Mostrar e, preso no pé, o Voltar à ordem de sempre. Sem o Controle por pessoa, sem o Quem escreve (que nem
  * aparece nos Gráficos).
  */
-export const renderGraficosOrdem = (host, icon) =>
-  janelaDaOrdem(host, icon, { cartoes: CARTOES_GRAFICOS, k: ["charts_order", "charts_hidden"], nota: "A ordem dos Gráficos e quais cartões aparecem, para todos da casa." });
+export const renderChartsOrder = (host, icon) =>
+  orderDialog(host, icon, { cartoes: CHART_CARDS, k: ["charts_order", "charts_hidden"], nota: "A ordem dos Gráficos e quais cartões aparecem, para todos da casa." });
 
 /** A do Relatório, igual, com a ordem dele (o PDF sai na mesma). */
-export const renderRelatorioOrdem = (host, icon) =>
-  janelaDaOrdem(host, icon, { cartoes: CARTOES_RELATORIO, k: ["relatorio_ordem", "relatorio_ocultos"], nota: "A ordem do Relatório e do PDF e quais cartões aparecem, para todos da casa." });
+export const renderReportOrder = (host, icon) =>
+  orderDialog(host, icon, { cartoes: REPORT_CARDS, k: ["relatorio_ordem", "relatorio_ocultos"], nota: "A ordem do Relatório e do PDF e quais cartões aparecem, para todos da casa." });
 
 /** cartoes: [{id, ic, titulo}] na ordem de sempre; k: o ajuste da ordem e o dos escondidos. */
-function janelaDaOrdem(host, icon, { cartoes, k: [ajuste, escondidos], nota }) {
-  const ocultos = new Set(host._app(escondidos, null) || []);
-  const sempre = cartoes.map((c) => c.id);
-  const ordem = ordemDosCartoes(host._app(ajuste, null), sempre);
-  const vis = ordem.filter((id) => id !== "pessoas" || host._ownersOn());
-  const mostrar = (id, on) => {
-    const h = [...ocultos].filter((x) => x !== id);
+function orderDialog(host, icon, { cartoes: cardList, k: [setting, concealedOnes], nota: note }) {
+  const hiddenItems = new Set(host._app(concealedOnes, null) || []);
+  const always = cardList.map((c) => c.id);
+  const order = orderOfCards(host._app(setting, null), always);
+  const vis = order.filter((id) => id !== "pessoas" || host._ownersOn());
+  const show = (id, on) => {
+    const h = [...hiddenItems].filter((x) => x !== id);
     if (!on) h.push(id);
-    host._saveSettings({ app: { [escondidos]: h.length ? h : null } });
+    host._saveSettings({ app: { [concealedOnes]: h.length ? h : null } });
   };
-  const soltar = (id, para) => host._saveSettings({ app: { [ajuste]: moverGrafico(ordem, id, para) } });
-  const propria = ordem.join() !== sempre.join();
+  const drop = (id, to) => host._saveSettings({ app: { [setting]: moveChart(order, id, to) } });
+  const own = order.join() !== always.join();
   return html`${host._sheetHead("Ordem dos cartões", null, "sliders-horizontal")}
-    <p class="sheet-note top">${nota}</p>
+    <p class="sheet-note top">${note}</p>
     <ol class="now-cards">
       ${vis.map((id) => {
-        const c = cartoes.find((x) => x.id === id);
-        return html`<li class="row nc-row ${ocultos.has(id) ? "off" : ""}" data-card=${id}>
+        const c = cardList.find((x) => x.id === id);
+        return html`<li class="row nc-row ${hiddenItems.has(id) ? "off" : ""}" data-card=${id}>
           <span class="tile">${icon(c.ic)}</span>
           <div class="grow"><div class="label">${c.titulo}</div></div>
-          <button type="button" class="icon-btn grip" tabindex="-1" aria-label="Arrastar ${c.titulo}" title="Arrastar para mudar a ordem" @pointerdown=${(e) => arrastarCartao(e, soltar)} @row-move=${(e) => arrastarCartao(e, soltar)} @click=${(e) => e.preventDefault()}>${icon("grip-vertical")}</button>
-          ${host._switch(!ocultos.has(id), `Mostrar ${c.titulo}`, (e) => mostrar(id, e.target.checked))}
+          <button type="button" class="icon-btn grip" tabindex="-1" aria-label="Arrastar ${c.titulo}" title="Arrastar para mudar a ordem" @pointerdown=${(e) => dragCard(e, drop)} @row-move=${(e) => dragCard(e, drop)} @click=${(e) => e.preventDefault()}>${icon("grip-vertical")}</button>
+          ${host._switch(!hiddenItems.has(id), `Mostrar ${c.titulo}`, (e) => show(id, e.target.checked))}
         </li>`;
       })}
     </ol>
     ${/* No pé da janela, sempre à vista, como o Salvar das outras */ ""}
-    <div class="sheet-actions"><button type="button" class="btn outline" ?disabled=${!propria} @click=${() => propria && host._saveSettings({ app: { [ajuste]: null } })}>${icon("rotate-ccw")}Voltar à ordem de sempre</button></div>`;
+    <div class="sheet-actions"><button type="button" class="btn outline" ?disabled=${!own} @click=${() => own && host._saveSettings({ app: { [setting]: null } })}>${icon("rotate-ccw")}Voltar à ordem de sempre</button></div>`;
 }
 
-export const graficosStyles = css`
+export const chartsStyles = css`
   /* Gráficos › Ordem dos cartões, o botão no fim da aba e a lista da janela (os do Agora do ResolvIA e da Agora do CronologIA: o .now-order e o
      .now-cards) */
   .now-order {
@@ -505,64 +505,64 @@ export const graficosStyles = css`
  * Todos) e o Incluir arquivados, só com o que há para filtrar. As escolhas valem até sair do app, como antes. muda(o que mudou) guarda e desenha de
  * novo.
  */
-function filtrosDosGraficos(host, donos, temArq, who, arq, muda) {
-  if (!donos.length && !temArq) return nothing;
-  const nome = { "*": "Todos", [DA_CASA]: "Da casa" }[who] || who;
-  const val = [donos.length ? nome : "", arq ? "Com arquivados" : ""].filter(Boolean).join(", ") || "Todos os blocos";
-  const opcoes = [...donos.map((n) => [n, n, "user-round", host._pessoaCor(n)]), [DA_CASA, "Da casa", "house", ""], ["*", "Todos", "users", ""]];
-  return html`<div class="panel alto-lista">${host._renderFiltros(
+function chartFilters(host, owners, hasFile, who, file, change) {
+  if (!owners.length && !hasFile) return nothing;
+  const name = { "*": "Todos", [OF_HOME]: "Da casa" }[who] || who;
+  const val = [owners.length ? name : "", file ? "Com arquivados" : ""].filter(Boolean).join(", ") || "Todos os blocos";
+  const options = [...owners.map((n) => [n, n, "user-round", host._personColor(n)]), [OF_HOME, "Da casa", "house", ""], ["*", "Todos", "users", ""]];
+  return html`<div class="panel alto-lista">${host._renderFilters(
     "filtros",
-    FILTROS_KEY,
+    FILTERS_KEY,
     val,
-    html`${donos.length ? host._whoField(opcoes, who, (v) => muda({ _grafWho: v })) : nothing}
-      ${temArq ? host._renderArquivados(arq, () => muda({ _grafArq: !arq })) : nothing}`,
+    html`${owners.length ? host._whoField(options, who, (v) => change({ _grafWho: v })) : nothing}
+      ${hasFile ? host._renderArchivedToggle(file, () => change({ _grafArq: !file })) : nothing}`,
   )}</div>`;
 }
 
-export function renderMemoriaGraficos(host, icon) {
-  const blocos = (host._data && host._data.blocks) || [];
-  const cabeca = host._renderHead("Gráficos", null, !host._sideOn());
+export function renderMemoryCharts(host, icon) {
+  const blocks = (host._data && host._data.blocks) || [];
+  const head = host._renderHead("Gráficos", null, !host._sideOn());
   // Sem folha nenhuma, um cartão só, com o próximo passo (eram seis, cada um dizendo que não tinha nada)
-  if (host._dadosNaoAbriu() || !temFolha(host._data))
+  if (host._dataFailedToOpen() || !hasSheet(host._data))
     return html`<section class="page graf-page">
-      ${cabeca}${host._vazia("chart-column", "Nenhuma folha", html`<p>Os gráficos aparecem quando houver folhas escritas.</p>`, !blocos.length, true)}
+      ${head}${host._blank("chart-column", "Nenhuma folha", html`<p>Os gráficos aparecem quando houver folhas escritas.</p>`, !blocks.length, true)}
     </section>`;
   const ownersOn = host._ownersOn();
-  const eu = host._me();
-  const donos = ownersOn ? [...new Set(blocos.map((b) => b.owner).filter(Boolean))].sort((a, b) => sameName(b, eu) - sameName(a, eu) || a.localeCompare(b, "pt-BR")) : [];
-  const temArq = blocos.some((b) => b.archived);
+  const me = host._me();
+  const owners = ownersOn ? [...new Set(blocks.map((b) => b.owner).filter(Boolean))].sort((a, b) => sameName(b, me) - sameName(a, me) || a.localeCompare(b, "pt-BR")) : [];
+  const hasFile = blocks.some((b) => b.archived);
   // a pessoa que não tem mais bloco nenhum e o Incluir arquivados sem nenhum arquivado não ficam valendo escondidos
-  const who = donos.length && [...donos, DA_CASA].includes(host._grafWho) ? host._grafWho : "*";
-  const includeArchived = temArq && !!host._grafArq;
-  const st = memoriaGraficosStats(host._data, { now: host._now || Date.now(), ownersOn, who, includeArchived, hist: host._hist || null });
+  const who = owners.length && [...owners, OF_HOME].includes(host._grafWho) ? host._grafWho : "*";
+  const includeArchived = hasFile && !!host._grafArq;
+  const st = memoriaChartStats(host._data, { now: host._now || Date.now(), ownersOn, who, includeArchived, hist: host._hist || null });
   const r = st.resumo;
-  const corHex = (id) => (colorById(id) || {}).fill || "var(--rv-accent-ink)";
-  const muda = (x) => {
+  const hexColor = (id) => (colorById(id) || {}).fill || "var(--rv-accent-ink)";
+  const change = (x) => {
     host._haptic("light");
     Object.assign(host, x);
     host.requestUpdate();
   };
 
   const lead = (c) => (c.sub ? html`<p class="panel-lead ${c.sinal === "ruim" ? "ruim" : ""}">${c.sub}</p>` : nothing);
-  const valor = (l) => html`<span class="graf-bar-val ${l.ruim ? "ruim" : ""}"><b>${l.valor}</b> ${l.texto.replace(/^\d+\s*/, "")}</span>`;
-  const barras = (c) => {
+  const value = (l) => html`<span class="graf-bar-val ${l.ruim ? "ruim" : ""}"><b>${l.valor}</b> ${l.texto.replace(/^\d+\s*/, "")}</span>`;
+  const bars = (c) => {
     if (!c.linhas.length) return html`<p class="graf-empty">${c.vazio}</p>`;
     const max = Math.max(1, ...c.linhas.map((l) => l.valor));
-    const corpo = (l) => html`<div class="graf-bar-top">
-        <span class="graf-bar-name">${l.cor ? html`<i class="graf-dot" style=${`background:${corHex(l.cor)}`}></i>` : nothing}<span>${l.nome}</span></span>
-        ${valor(l)}
+    const body = (l) => html`<div class="graf-bar-top">
+        <span class="graf-bar-name">${l.cor ? html`<i class="graf-dot" style=${`background:${hexColor(l.cor)}`}></i>` : nothing}<span>${l.nome}</span></span>
+        ${value(l)}
       </div>
       ${l.detalhe ? html`<span class="graf-bar-det">${l.detalhe}</span>` : nothing}
-      <div class="graf-track"><span class="graf-fill" style=${`width:${Math.max(2, Math.round((l.valor / max) * 100))}%;background:${l.ruim ? "var(--rv-late)" : l.cor && c.id === "pessoas" ? corHex(l.cor) : "var(--rv-accent-ink)"}`}></span></div>`; // a cor do bloco fica na bolinha: um bloco vermelho não é um alerta
+      <div class="graf-track"><span class="graf-fill" style=${`width:${Math.max(2, Math.round((l.valor / max) * 100))}%;background:${l.ruim ? "var(--rv-late)" : l.cor && c.id === "pessoas" ? hexColor(l.cor) : "var(--rv-accent-ink)"}`}></span></div>`; // a cor do bloco fica na bolinha: um bloco vermelho não é um alerta
     return html`<div class="graf-bars">
-      ${c.linhas.map((l) => html`<div class="graf-bar-row">${corpo(l)}</div>`)}
+      ${c.linhas.map((l) => html`<div class="graf-bar-row">${body(l)}</div>`)}
       ${c.mais ? html`<p class="graf-empty">e mais ${c.mais}</p>` : nothing}
     </div>`;
   };
-  const corpoDe = (c) => {
+  const bodyOf = (c) => {
     if (c.tipo === "calendario")
       return html`<div class="graf-cal" role="img" aria-label=${`${c.titulo}: ${c.sub}`}>
-          ${c.semanas.flat().map((d) => (d ? html`<i class=${`n${nivelDia(d.n)}`} title=${`${d.dia.slice(8, 10)}/${d.dia.slice(5, 7)}: ${plural(d.n, "folha", "folhas")}`}></i>` : html`<i></i>`))}
+          ${c.semanas.flat().map((d) => (d ? html`<i class=${`n${dayLevel(d.n)}`} title=${`${d.dia.slice(8, 10)}/${d.dia.slice(5, 7)}: ${plural(d.n, "folha", "folhas")}`}></i>` : html`<i></i>`))}
         </div>
         <div class="graf-legenda" aria-hidden="true"><span>Menos</span><i class="n0"></i><i class="n1"></i><i class="n2"></i><i class="n3"></i><i class="n4"></i><span>Mais</span></div>`;
     if (c.tipo === "colunas") {
@@ -577,34 +577,34 @@ export function renderMemoriaGraficos(host, icon) {
         )}
       </div>`;
     }
-    return barras(c);
+    return bars(c);
   };
 
   // Na ordem e sem os escondidos da Ordem dos cartões (o botão no fim dos Gráficos)
-  const ocultos = new Set(host._app("charts_hidden", null) || []);
-  const cartoes = new Map(cartoesMemoria(st, { ownersOn }).map((c) => [c.id, c]));
-  const visiveis = ordemGraficos(host._app("charts_order", null)).filter((id) => !ocultos.has(id) && (id === "resumo" || cartoes.has(id)));
-  const resumo = () => resumoMemoria(host, icon, st, r);
-  const cartao = (c) => html`<div class="panel" id=${`mg-${c.id}`}>
+  const hiddenItems = new Set(host._app("charts_hidden", null) || []);
+  const cardList = new Map(memoryCards(st, { ownersOn }).map((c) => [c.id, c]));
+  const visible = chartsSortOrder(host._app("charts_order", null)).filter((id) => !hiddenItems.has(id) && (id === "resumo" || cardList.has(id)));
+  const summary = () => memorySummary(host, icon, st, r);
+  const card = (c) => html`<div class="panel" id=${`mg-${c.id}`}>
     ${host._secHead(c.ic, c.titulo)}
     ${lead(c)}
-    ${corpoDe(c)}
+    ${bodyOf(c)}
   </div>`;
-  const alto = html`${cabeca}
+  const topEdge = html`${head}
       <div class="dobrar-linha"><button type="button" class="dobrar-tudo" data-cabecas=".panel > .mais-head" data-escopo=".graf-page" hidden></button></div>
-      ${filtrosDosGraficos(host, donos, temArq, who, includeArchived, muda)}`;
+      ${chartFilters(host, owners, hasFile, who, includeArchived, change)}`;
   // Os filtros que não deixam folha nenhuma: a frase e o botão, como em Blocos e em Folhas
   if (!r.folhas)
     return html`<section class="page graf-page">
-      ${alto}
+      ${topEdge}
       ${who === "*" && !includeArchived
-        ? host._semBlocos("As folhas escritas estão em blocos arquivados.", "Incluir arquivados", "archive", () => muda({ _grafArq: true }))
-        : host._semBlocos("Nenhuma folha com esses filtros.", "Limpar filtros", "x", () => muda({ _grafWho: "*", _grafArq: false }))}
+        ? host._noBlocks("As folhas escritas estão em blocos arquivados.", "Incluir arquivados", "archive", () => change({ _grafArq: true }))
+        : host._noBlocks("Nenhuma folha com esses filtros.", "Limpar filtros", "x", () => change({ _grafWho: "*", _grafArq: false }))}
     </section>`;
   return html`
     <section class="page graf-page">
-      ${alto}
-      ${/* Com tudo escondido, a frase dos outros apps (ficava só o botão) */ visiveis.length ? html`<div class="graf-grid">${visiveis.map((id) => (id === "resumo" ? resumo() : cartao(cartoes.get(id))))}</div>` : html`<p class="graf-empty">${TUDO_ESCONDIDO}</p>`}
+      ${topEdge}
+      ${/* Com tudo escondido, a frase dos outros apps (ficava só o botão) */ visible.length ? html`<div class="graf-grid">${visible.map((id) => (id === "resumo" ? summary() : card(cardList.get(id))))}</div>` : html`<p class="graf-empty">${ALL_HIDDEN}</p>`}
       ${/* No fim da aba, como no Agora do ResolvIA */ ""}
       <button type="button" class="now-order" @click=${() => host._openSheet("graficos")}>${icon("sliders-horizontal")}Ordem dos cartões</button>
     </section>
@@ -612,11 +612,11 @@ export function renderMemoriaGraficos(host, icon) {
 }
 
 /** Os cartões dos Gráficos, cada um no seu painel; o Resumo à parte (a linha toda). */
-function resumoMemoria(host, icon, st, r) {
+function memorySummary(host, icon, st, r) {
   return html`<div class="panel graf-full" id="mg-resumo">
           ${host._secHead("chart-column", "Resumo", `${plural(r.blocos, "bloco", "blocos")} · ${plural(r.folhas, "folha", "folhas")}`)}
-          <div class="graf-kpis" style=${`--k:${numerosMemoria(st).length}`}>
-            ${numerosMemoria(st).map(
+          <div class="graf-kpis" style=${`--k:${memoryNumbers(st).length}`}>
+            ${memoryNumbers(st).map(
               (n) => html`<div class="graf-kpi ${n.ruim ? "ruim" : ""}" data-n=${n.id}><span class="graf-kpi-ic">${icon(n.ic)}</span><b>${n.valor}</b><span class="graf-kpi-t">${n.titulo}</span><small>${n.nota}</small></div>`,
             )}
           </div>

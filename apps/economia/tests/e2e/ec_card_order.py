@@ -12,163 +12,163 @@ from datetime import date, timedelta
 
 from playwright.async_api import async_playwright
 
-from base_e2e import CEP, SHOTS, App, abrir_mais, check, espera, fecha_janela, pagina, resumo
+from base_e2e import CEP, SHOTS, App, open_more, check, waits, close_dialog, page, summary
 
-SEMPRE = ["pago_acima", "economia", "gasto", "reposicao", "combustivel"]
-NOMES = ["Pago acima do menor preço", "Economia de verdade", "Gasto por mês e por loja", "Reposição: real × planejada", "Combustível"]
+ALWAYS = ["pago_acima", "economia", "gasto", "reposicao", "combustivel"]
+NAMES = ["Pago acima do menor preço", "Economia de verdade", "Gasto por mês e por loja", "Reposição: real × planejada", "Combustível"]
 PRINTS = os.environ.get("PRINTS_REVISAO")  # a pasta _revisao/prints, para os prints da janela (só quando pedido)
 
 
-def antes(S):
+def before(S):
     h = date.today()
-    dias = {(h - timedelta(days=d)).isoformat(): [{"loja": loja, "total": v, "fonte": "nota"}]
-            for d, loja, v in ((95, "Mercado Sol", 210.5), (63, "Mercado Lua", 180.0), (33, "Mercado Sol", 150.0), (2, "Mercado Lua", 95.2))}
-    S.gravar_json(S.GASTOS, {"dias": dias})
+    days = {(h - timedelta(days=d)).isoformat(): [{"loja": store, "total": v, "fonte": "nota"}]
+            for d, store, v in ((95, "Mercado Sol", 210.5), (63, "Mercado Lua", 180.0), (33, "Mercado Sol", 150.0), (2, "Mercado Lua", 95.2))}
+    S.write_json(S.EXPENSES, {"dias": days})
 
 
-async def na_tela(pg):
+async def on_screen(pg):
     return await pg.evaluate("[...document.querySelectorAll('#grCorpo .g-bloco')].map(b => b.dataset.g)")
 
 
-async def no_relatorio(pg):
+async def in_report(pg):
     """O que o Relatório mostra, de cima para baixo."""
     return await pg.evaluate("""() => [...document.querySelectorAll('#relCorpo > *')].map((e) => e.dataset.g || e.id || (e.matches('.panel') ? 'itens' : e.classList[0]))""")
 
 
-async def na_janela(pg):
+async def in_dialog(pg):
     return await pg.evaluate("""() => [...document.querySelectorAll('#jnCorpo .ord-linha')].map(li => ({id: li.dataset.cartao,
       nome: li.querySelector('.ord-nome').textContent, off: li.classList.contains('ord-off'), on: li.querySelector('[data-mostrar]').checked}))""")
 
 
-async def voltar_off(pg):
+async def back_off(pg):
     return await pg.evaluate("document.getElementById('ordVoltar').disabled")
 
 
-async def abrir_ordem(pg, botao="#grOrdem"):
-    await espera(pg, "() => !document.getElementById('grCorpo').hasAttribute('aria-busy')")  # os gráficos chegaram
-    await pg.click(botao)
-    await espera(pg, "() => !document.getElementById('janela').hidden && document.querySelectorAll('#jnCorpo .ord-linha').length > 0")
+async def open_order(pg, button="#grOrdem"):
+    await waits(pg, "() => !document.getElementById('grCorpo').hasAttribute('aria-busy')")  # os gráficos chegaram
+    await pg.click(button)
+    await waits(pg, "() => !document.getElementById('janela').hidden && document.querySelectorAll('#jnCorpo .ord-linha').length > 0")
 
 
-async def arrastar(pg, de, para):
+async def drag(pg, src, to):
     """Segura a alça da linha de e solta no meio da linha para (de cima para baixo, um pouco além do meio)."""
-    a = await pg.locator(f'#jnCorpo [data-cartao="{de}"] .grip').bounding_box()
-    b = await pg.locator(f'#jnCorpo [data-cartao="{para}"]').bounding_box()
+    a = await pg.locator(f'#jnCorpo [data-cartao="{src}"] .grip').bounding_box()
+    b = await pg.locator(f'#jnCorpo [data-cartao="{to}"]').bounding_box()
     x, y = a["x"] + a["width"] / 2, a["y"] + a["height"] / 2
-    alvo = b["y"] + b["height"] / 2 + (8 if b["y"] > a["y"] else -8)
+    target = b["y"] + b["height"] / 2 + (8 if b["y"] > a["y"] else -8)
     await pg.mouse.move(x, y)
     await pg.mouse.down()
     for k in range(1, 11):
-        await pg.mouse.move(x, y + (alvo - y) * k / 10)
+        await pg.mouse.move(x, y + (target - y) * k / 10)
         await pg.wait_for_timeout(20)
     await pg.mouse.up()
 
 
-async def config_tem(app, pg, chave, valor):
+async def config_has(app, pg, key, value):
     """O guardado é o valor. A inflação da casa não aparece nesta casa, sem histórico de preços: a ordem guarda o lugar dela."""
     for _ in range(50):
-        v = app.config_salva().get(chave)
-        if v == valor or valor and chave.endswith("_ordem") and "inflacao" in (v or []) and [x for x in v if x != "inflacao"] == valor:
+        v = app.saved_config().get(key)
+        if v == value or value and key.endswith("_ordem") and "inflacao" in (v or []) and [x for x in v if x != "inflacao"] == value:
             return True
         await pg.wait_for_timeout(100)
     return False
 
 
-async def relatorio(app, pg):
+async def report(app, pg):
     """O Relatório, com a ordem e os escondidos dele."""
-    CAB, FIM = ["rel-cab"], ["rel-marca", "relOrdem"]
-    await abrir_mais(pg, "relatorio")
-    await espera(pg, "() => document.querySelectorAll('#relCorpo .g-bloco').length === 5 && !!document.getElementById('relOrdem')")
-    check(await no_relatorio(pg) == CAB + ["g-nums"] + SEMPRE + FIM, f"o Relatório na ordem de sempre, com o botão embaixo da marca ({await no_relatorio(pg)})")
+    HDR, END = ["rel-cab"], ["rel-marca", "relOrdem"]
+    await open_more(pg, "relatorio")
+    await waits(pg, "() => document.querySelectorAll('#relCorpo .g-bloco').length === 5 && !!document.getElementById('relOrdem')")
+    check(await in_report(pg) == HDR + ["g-nums"] + ALWAYS + END, f"o Relatório na ordem de sempre, com o botão embaixo da marca ({await in_report(pg)})")
     b = await pg.evaluate("""() => { const o = document.getElementById('relOrdem'), g = document.getElementById('grOrdem'); return [o.textContent, o.className === g.className, !!o.querySelector('svg'), Math.round(o.getBoundingClientRect().height)]; }""")
     check(b == ["Ordem dos cartões", True, True, 50], f"o mesmo botão dos Gráficos ({b})")
-    await abrir_ordem(pg, "#relOrdem")
-    cab = await pg.evaluate("[document.getElementById('jnTitTxt').textContent, document.querySelector('#jnCorpo .ord-nota').textContent]")
-    check(cab == ["Ordem dos cartões", "A ordem do Relatório e do PDF e quais cartões aparecem, para todos da casa."], f"a mesma janela, com a frase do Relatório ({cab})")
-    js = await na_janela(pg)
-    check([x["id"] for x in js] == ["numeros"] + SEMPRE and [x["nome"] for x in js] == ["Resumo"] + NOMES and await voltar_off(pg), f"uma linha por cartão que ele tem agora, sem os Itens ({js})")
+    await open_order(pg, "#relOrdem")
+    hdr = await pg.evaluate("[document.getElementById('jnTitTxt').textContent, document.querySelector('#jnCorpo .ord-nota').textContent]")
+    check(hdr == ["Ordem dos cartões", "A ordem do Relatório e do PDF e quais cartões aparecem, para todos da casa."], f"a mesma janela, com a frase do Relatório ({hdr})")
+    js = await in_dialog(pg)
+    check([x["id"] for x in js] == ["numeros"] + ALWAYS and [x["nome"] for x in js] == ["Resumo"] + NAMES and await back_off(pg), f"uma linha por cartão que ele tem agora, sem os Itens ({js})")
     await pg.screenshot(path=os.path.join(SHOTS, "ecord-relatorio-390.png"))
 
     # arrastar: só a do Relatório muda
-    graf = [app.config_salva().get(k) for k in ("graficos_ordem", "graficos_ocultos")]
-    await arrastar(pg, "numeros", "economia")
-    nova = ["pago_acima", "economia", "numeros", "gasto", "reposicao", "combustivel", "itens"]
-    check(await config_tem(app, pg, "relatorio_ordem", nova), f"arrastar grava a ordem do Relatório ({app.config_salva().get('relatorio_ordem')})")
-    check(await no_relatorio(pg) == CAB + ["pago_acima", "economia", "g-nums", "gasto", "reposicao", "combustivel"] + FIM, f"a tela na ordem nova, com o cabeçalho e a marca no lugar ({await no_relatorio(pg)})")
+    graph = [app.saved_config().get(k) for k in ("graficos_ordem", "graficos_ocultos")]
+    await drag(pg, "numeros", "economia")
+    new_one = ["pago_acima", "economia", "numeros", "gasto", "reposicao", "combustivel", "itens"]
+    check(await config_has(app, pg, "relatorio_ordem", new_one), f"arrastar grava a ordem do Relatório ({app.saved_config().get('relatorio_ordem')})")
+    check(await in_report(pg) == HDR + ["pago_acima", "economia", "g-nums", "gasto", "reposicao", "combustivel"] + END, f"a tela na ordem nova, com o cabeçalho e a marca no lugar ({await in_report(pg)})")
     await pg.click('#jnCorpo [data-mostrar="economia"]')
-    check(await config_tem(app, pg, "relatorio_ocultos", ["economia"]), "desligar grava o escondido do Relatório")
-    check("economia" not in await no_relatorio(pg), "e ele sai do Relatório")
-    check([app.config_salva().get(k) for k in ("graficos_ordem", "graficos_ocultos")] == graf and await na_tela(pg) == SEMPRE, f"os Gráficos continuam como estavam ({await na_tela(pg)})")
-    await fecha_janela(pg)
+    check(await config_has(app, pg, "relatorio_ocultos", ["economia"]), "desligar grava o escondido do Relatório")
+    check("economia" not in await in_report(pg), "e ele sai do Relatório")
+    check([app.saved_config().get(k) for k in ("graficos_ordem", "graficos_ocultos")] == graph and await on_screen(pg) == ALWAYS, f"os Gráficos continuam como estavam ({await on_screen(pg)})")
+    await close_dialog(pg)
 
     # com o Mostrar itens, os Itens entram na tela e na janela
     if await pg.get_attribute("#relFiltrosL", "aria-expanded") == "false":
         await pg.click("#relFiltrosL")
     await pg.click("#relFiltros .rel-itens")
-    check(await no_relatorio(pg) == CAB + ["pago_acima", "g-nums", "gasto", "reposicao", "combustivel", "itens"] + FIM, f"com o Mostrar itens, os Itens no fim ({await no_relatorio(pg)})")
-    await abrir_ordem(pg, "#relOrdem")
-    check([(x["id"], x["nome"]) for x in await na_janela(pg)][-1] == ("itens", "Itens"), "e na janela também")
-    await arrastar(pg, "itens", "pago_acima")
-    check(await config_tem(app, pg, "relatorio_ordem", ["itens"] + nova[:-1]), f"os Itens no alto ({app.config_salva().get('relatorio_ordem')})")
-    await fecha_janela(pg)
+    check(await in_report(pg) == HDR + ["pago_acima", "g-nums", "gasto", "reposicao", "combustivel", "itens"] + END, f"com o Mostrar itens, os Itens no fim ({await in_report(pg)})")
+    await open_order(pg, "#relOrdem")
+    check([(x["id"], x["nome"]) for x in await in_dialog(pg)][-1] == ("itens", "Itens"), "e na janela também")
+    await drag(pg, "itens", "pago_acima")
+    check(await config_has(app, pg, "relatorio_ordem", ["itens"] + new_one[:-1]), f"os Itens no alto ({app.saved_config().get('relatorio_ordem')})")
+    await close_dialog(pg)
     await pg.reload()
-    await espera(pg, "() => document.querySelectorAll('#relCorpo .g-bloco').length === 4")
-    check(await no_relatorio(pg) == CAB + ["itens", "pago_acima", "g-nums", "gasto", "reposicao", "combustivel"] + FIM, f"depois de recarregar, a mesma ordem ({await no_relatorio(pg)})")
+    await waits(pg, "() => document.querySelectorAll('#relCorpo .g-bloco').length === 4")
+    check(await in_report(pg) == HDR + ["itens", "pago_acima", "g-nums", "gasto", "reposicao", "combustivel"] + END, f"depois de recarregar, a mesma ordem ({await in_report(pg)})")
 
     # o Voltar à ordem de sempre volta só a ordem; com tudo escondido, a frase dos Gráficos
-    await abrir_ordem(pg, "#relOrdem")
+    await open_order(pg, "#relOrdem")
     await pg.click("#ordVoltar")
-    check(await config_tem(app, pg, "relatorio_ordem", []) and app.config_salva().get("relatorio_ocultos") == ["economia"] and await voltar_off(pg), "o Voltar à ordem de sempre volta só a ordem")
+    check(await config_has(app, pg, "relatorio_ordem", []) and app.saved_config().get("relatorio_ocultos") == ["economia"] and await back_off(pg), "o Voltar à ordem de sempre volta só a ordem")
     for i in ["numeros", "pago_acima", "gasto", "reposicao", "combustivel", "itens"]:
         await pg.click(f'#jnCorpo [data-mostrar="{i}"]')
-    check(await config_tem(app, pg, "relatorio_ocultos", ["economia", "numeros", "pago_acima", "gasto", "reposicao", "combustivel", "itens"]), f"todos desligados ({app.config_salva().get('relatorio_ocultos')})")
+    check(await config_has(app, pg, "relatorio_ocultos", ["economia", "numeros", "pago_acima", "gasto", "reposicao", "combustivel", "itens"]), f"todos desligados ({app.saved_config().get('relatorio_ocultos')})")
     pdf = "() => { const x = document.getElementById('relPdf'); return [x.tagName, x.disabled === true, x.hasAttribute('href'), x.getClientRects().length, x.textContent.trim()]; }"
     v = [await pg.evaluate("document.querySelector('#relCorpo .ordem-vazio').textContent"), await pg.evaluate(pdf)]
     # Nada para baixar com tudo escondido: o Baixar PDF fica no lugar, desligado (como no ResolvIA e no OdisseIA)
-    check(v == ["Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.", ["BUTTON", True, False, 1, "Baixar PDF"]] and await no_relatorio(pg) == CAB + ["hint"] + FIM, f"todos escondidos: a mesma frase, com o Baixar PDF desligado ({v}, {await no_relatorio(pg)})")
+    check(v == ["Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.", ["BUTTON", True, False, 1, "Baixar PDF"]] and await in_report(pg) == HDR + ["hint"] + END, f"todos escondidos: a mesma frase, com o Baixar PDF desligado ({v}, {await in_report(pg)})")
     await pg.click('#jnCorpo [data-mostrar="gasto"]')
-    await espera(pg, "() => document.querySelectorAll('#relCorpo .g-bloco').length === 1")
+    await waits(pg, "() => document.querySelectorAll('#relCorpo .g-bloco').length === 1")
     v = await pg.evaluate(pdf)
     check(v == ["A", False, True, 1, "Baixar PDF"] and "api/" in await pg.get_attribute("#relPdf", "href"), f"um cartão de volta, o Baixar PDF também ({v})")
     await pg.click('#jnCorpo [data-mostrar="gasto"]')
-    await fecha_janela(pg)
-    app.S.gravar_config(dict(app.config_salva(), relatorio_ordem=[], relatorio_ocultos=[]))
+    await close_dialog(pg)
+    app.S.write_config(dict(app.saved_config(), relatorio_ordem=[], relatorio_ocultos=[]))
     await pg.reload()
-    await abrir_mais(pg, "graficos")
-    await espera(pg, "() => document.querySelectorAll('#grCorpo .g-bloco').length === 5")
+    await open_more(pg, "graficos")
+    await waits(pg, "() => document.querySelectorAll('#grCorpo .g-bloco').length === 5")
 
 
-async def rola_sozinha(app, pg):
+async def scrolls_alone(app, pg):
     """Numa tela baixa, com a lista maior que a janela, a última linha vai ao alto num gesto só."""
-    app.S.gravar_config(dict(app.config_salva(), relatorio_ordem=[], relatorio_ocultos=[]))
+    app.S.write_config(dict(app.saved_config(), relatorio_ordem=[], relatorio_ocultos=[]))
     await pg.set_viewport_size({"width": 390, "height": 520})
     await pg.reload()
-    await abrir_mais(pg, "relatorio")
-    await espera(pg, "() => document.querySelectorAll('#relCorpo .g-bloco').length === 5 && !!document.querySelector('#relCorpo .rel-lista')")
-    await abrir_ordem(pg, "#relOrdem")
-    await espera(pg, "() => document.querySelector('#janela .janela').getAnimations().length === 0")
-    topo = lambda: pg.evaluate("Math.round(document.getElementById('jnCorpo').scrollTop)")  # noqa: E731
-    fundo = await pg.evaluate("() => { const c = document.getElementById('jnCorpo'); c.scrollTop = 9999; return Math.round(c.scrollTop); }")
-    check(fundo > 60, f"a lista é maior que a janela ({fundo})")
-    antes, titulo = [x["id"] for x in await na_janela(pg)], await pg.locator("#janela .jn-cab").bounding_box()
+    await open_more(pg, "relatorio")
+    await waits(pg, "() => document.querySelectorAll('#relCorpo .g-bloco').length === 5 && !!document.querySelector('#relCorpo .rel-lista')")
+    await open_order(pg, "#relOrdem")
+    await waits(pg, "() => document.querySelector('#janela .janela').getAnimations().length === 0")
+    top = lambda: pg.evaluate("Math.round(document.getElementById('jnCorpo').scrollTop)")  # noqa: E731
+    background = await pg.evaluate("() => { const c = document.getElementById('jnCorpo'); c.scrollTop = 9999; return Math.round(c.scrollTop); }")
+    check(background > 60, f"a lista é maior que a janela ({background})")
+    before, title = [x["id"] for x in await in_dialog(pg)], await pg.locator("#janela .jn-cab").bounding_box()
     g = await pg.locator("#jnCorpo .ord-linha .grip").last.bounding_box()
-    x, y, alto = g["x"] + g["width"] / 2, g["y"] + g["height"] / 2, titulo["y"] + titulo["height"] + 4
+    x, y, top_edge = g["x"] + g["width"] / 2, g["y"] + g["height"] / 2, title["y"] + title["height"] + 4
     await pg.mouse.move(x, y)
     await pg.mouse.down()
     await pg.wait_for_timeout(200)
-    check(await topo() == fundo, "pegar a de baixo não rola nada")
-    await pg.mouse.move(x, alto, steps=6)
-    await espera(pg, "() => document.getElementById('jnCorpo').scrollTop === 0")
+    check(await top() == background, "pegar a de baixo não rola nada")
+    await pg.mouse.move(x, top_edge, steps=6)
+    await waits(pg, "() => document.getElementById('jnCorpo').scrollTop === 0")
     # e até o fim de novo, sem a janela crescer com a linha levada
     await pg.mouse.move(x, 516, steps=6)
-    await espera(pg, f"() => Math.round(document.getElementById('jnCorpo').scrollTop) >= {fundo}")
+    await waits(pg, f"() => Math.round(document.getElementById('jnCorpo').scrollTop) >= {background}")
     await pg.wait_for_timeout(200)
-    check(await topo() == fundo, f"a janela para no fim dela ({await topo()} de {fundo})")
-    await pg.mouse.move(x, alto, steps=6)
-    await espera(pg, "() => document.getElementById('jnCorpo').scrollTop === 0")
+    check(await top() == background, f"a janela para no fim dela ({await top()} de {background})")
+    await pg.mouse.move(x, top_edge, steps=6)
+    await waits(pg, "() => document.getElementById('jnCorpo').scrollTop === 0")
     await pg.screenshot(path=os.path.join(SHOTS, "ecord-rola-390.png"))
     await pg.mouse.up()
-    check(await config_tem(app, pg, "relatorio_ordem", ["itens"] + antes[:-1]), f"a última linha no alto, num gesto só ({app.config_salva().get('relatorio_ordem')})")
+    check(await config_has(app, pg, "relatorio_ordem", ["itens"] + before[:-1]), f"a última linha no alto, num gesto só ({app.saved_config().get('relatorio_ordem')})")
     await pg.set_viewport_size({"width": 390, "height": 844})
 
     # os vizinhos abrem o espaço da altura da linha levada (com o nome em duas linhas, encostava)
@@ -179,66 +179,66 @@ async def rola_sozinha(app, pg):
     await pg.mouse.move(a["x"] + 20, a["y"] + 20)
     await pg.mouse.down()
     await pg.mouse.move(a["x"] + 20, a["y"] + 20 - alt["gasto"] - 20, steps=8)
-    await espera(pg, "() => document.querySelector('#jnCorpo [data-cartao=\"economia\"]').getAnimations().length === 0")
+    await waits(pg, "() => document.querySelector('#jnCorpo [data-cartao=\"economia\"]').getAnimations().length === 0")
     dy = await pg.evaluate("new DOMMatrix(getComputedStyle(document.querySelector('#jnCorpo [data-cartao=\"economia\"]')).transform).m42")
     check(alt["gasto"] > alt["economia"] + 10 and abs(dy - alt["gasto"]) < 0.6, f"o vizinho abre o espaço da altura da linha levada ({dy} de {alt['gasto']}; a do vizinho tem {alt['economia']})")
     await pg.mouse.move(a["x"] + 20, a["y"] + 20, steps=4)
     await pg.mouse.up()
-    await fecha_janela(pg)
+    await close_dialog(pg)
 
     # com o Mostrar itens desligado, os Itens guardam o lugar quando outro é arrastado
-    app.S.gravar_config(dict(app.config_salva(), relatorio_ordem=["pago_acima", "itens", "numeros", "economia", "gasto", "reposicao", "combustivel"]))
+    app.S.write_config(dict(app.saved_config(), relatorio_ordem=["pago_acima", "itens", "numeros", "economia", "gasto", "reposicao", "combustivel"]))
     await pg.reload()
-    await espera(pg, "() => document.querySelectorAll('#relCorpo .g-bloco').length === 5")
+    await waits(pg, "() => document.querySelectorAll('#relCorpo .g-bloco').length === 5")
     if await pg.get_attribute("#relFiltrosL", "aria-expanded") == "false":
         await pg.click("#relFiltrosL")
     await pg.click("#relFiltros .rel-itens")
-    await espera(pg, "() => !document.querySelector('#relCorpo .rel-lista')")
-    await abrir_ordem(pg, "#relOrdem")
-    await arrastar(pg, "combustivel", "numeros")
-    nova = ["pago_acima", "itens", "combustivel", "numeros", "economia", "gasto", "reposicao"]
-    check(await config_tem(app, pg, "relatorio_ordem", nova), f"o que não aparece agora guarda o lugar ({app.config_salva().get('relatorio_ordem')})")
-    await fecha_janela(pg)
-    app.S.gravar_config(dict(app.config_salva(), relatorio_ordem=[]))
+    await waits(pg, "() => !document.querySelector('#relCorpo .rel-lista')")
+    await open_order(pg, "#relOrdem")
+    await drag(pg, "combustivel", "numeros")
+    new_one = ["pago_acima", "itens", "combustivel", "numeros", "economia", "gasto", "reposicao"]
+    check(await config_has(app, pg, "relatorio_ordem", new_one), f"o que não aparece agora guarda o lugar ({app.saved_config().get('relatorio_ordem')})")
+    await close_dialog(pg)
+    app.S.write_config(dict(app.saved_config(), relatorio_ordem=[]))
     await pg.reload()
-    await abrir_mais(pg, "graficos")
-    await espera(pg, "() => document.querySelectorAll('#grCorpo .g-bloco').length === 5")
+    await open_more(pg, "graficos")
+    await waits(pg, "() => document.querySelectorAll('#grCorpo .g-bloco').length === 5")
 
 
 async def main():
-    with App({"cep": CEP, "raio_km": 2, "categorias": ["mercados"], "lista": [{"produto": "Café Serra Azul"}]}, buscar=False, antes=antes) as app:
+    with App({"cep": CEP, "raio_km": 2, "categorias": ["mercados"], "lista": [{"produto": "Café Serra Azul"}]}, fetch=False, before=before) as app:
         async with async_playwright() as p:
-            b, pg = await pagina(p, escuro=False)
+            b, pg = await page(p, dark_tone=False)
             await pg.goto(app.url)
-            await espera(pg, "() => !!document.querySelector('.tabbar [data-view=\"mais\"]')")
-            await abrir_mais(pg, "graficos")
-            await espera(pg, "() => document.querySelectorAll('#grCorpo .g-bloco').length === 5 && !!document.getElementById('grOrdem')")
-            check(await na_tela(pg) == SEMPRE, "de início, a ordem de sempre, com todos")
-            fim = await pg.evaluate("""() => { const o = document.getElementById('grOrdem'), c = document.getElementById('grCorpo');
+            await waits(pg, "() => !!document.querySelector('.tabbar [data-view=\"mais\"]')")
+            await open_more(pg, "graficos")
+            await waits(pg, "() => document.querySelectorAll('#grCorpo .g-bloco').length === 5 && !!document.getElementById('grOrdem')")
+            check(await on_screen(pg) == ALWAYS, "de início, a ordem de sempre, com todos")
+            end = await pg.evaluate("""() => { const o = document.getElementById('grOrdem'), c = document.getElementById('grCorpo');
               return [o === c.lastElementChild, o.previousElementSibling.dataset.g, o.textContent, !!o.querySelector('svg'),
                       Math.round(o.getBoundingClientRect().height), Math.round(o.getBoundingClientRect().width) === Math.round(c.getBoundingClientRect().width)]; }""")
-            check(fim == [True, "combustivel", "Ordem dos cartões", True, 50, True], f"o botão Ordem dos cartões no fim da própria tela, com o ícone, na largura toda ({fim})")
-            vaos = await pg.evaluate("() => { const b = [...document.querySelectorAll('#grCorpo > *')]; return b.slice(1).map((x, i) => Math.round(x.getBoundingClientRect().top - b[i].getBoundingClientRect().bottom)); }")
-            check(set(vaos) == {18}, f"18 px entre os cartões e antes do botão ({vaos})")
+            check(end == [True, "combustivel", "Ordem dos cartões", True, 50, True], f"o botão Ordem dos cartões no fim da própria tela, com o ícone, na largura toda ({end})")
+            gaps = await pg.evaluate("() => { const b = [...document.querySelectorAll('#grCorpo > *')]; return b.slice(1).map((x, i) => Math.round(x.getBoundingClientRect().top - b[i].getBoundingClientRect().bottom)); }")
+            check(set(gaps) == {18}, f"18 px entre os cartões e antes do botão ({gaps})")
             # nada em Configurações
-            for aba in ("integracoes", "casa", "dados", "aparencia", "opcoes"):
-                await abrir_mais(pg, aba)
+            for tab in ("integracoes", "casa", "dados", "aparencia", "opcoes"):
+                await open_more(pg, tab)
             cfg = await pg.evaluate("[...document.querySelectorAll('.mais-painel:not(#mp-graficos,#mp-relatorio)')].map(x => x.textContent).join(' ')")
             check("Ordem dos cartões" not in cfg and "ordem dos cart" not in cfg.lower(), "nada da Ordem dos cartões em Configurações nem nas outras telas de Mais")
-            await abrir_mais(pg, "graficos")
-            await espera(pg, "() => document.querySelectorAll('#grCorpo .g-bloco').length === 5")
+            await open_more(pg, "graficos")
+            await waits(pg, "() => document.querySelectorAll('#grCorpo .g-bloco').length === 5")
 
             # a janela
-            await abrir_ordem(pg)
-            cab = await pg.evaluate("[document.getElementById('jnTitTxt').textContent, !!document.querySelector('#jnIc svg circle'), document.querySelector('#jnCorpo .ord-nota').textContent]")
-            check(cab == ["Ordem dos cartões", True, "A ordem dos Gráficos e quais cartões aparecem, para todos da casa."], f"o título com a alça e a frase do ResolvIA ({cab})")
-            js = await na_janela(pg)
-            check([x["id"] for x in js] == SEMPRE and [x["nome"] for x in js] == NOMES and all(x["on"] and not x["off"] for x in js), f"uma linha por cartão, na ordem, todas ligadas ({js})")
-            linha = await pg.evaluate("""() => { const li = document.querySelector('#jnCorpo .ord-linha'), g = li.querySelector('.grip'), s = li.querySelector('[data-mostrar]');
+            await open_order(pg)
+            hdr = await pg.evaluate("[document.getElementById('jnTitTxt').textContent, document.querySelector('#jnIc svg').innerHTML === document.querySelector('.ordem-fim svg').innerHTML, document.querySelector('#jnCorpo .ord-nota').textContent]")
+            check(hdr == ["Ordem dos cartões", True, "A ordem dos Gráficos e quais cartões aparecem, para todos da casa."], f"o título com o ícone do botão e a frase do ResolvIA ({hdr})")
+            js = await in_dialog(pg)
+            check([x["id"] for x in js] == ALWAYS and [x["nome"] for x in js] == NAMES and all(x["on"] and not x["off"] for x in js), f"uma linha por cartão, na ordem, todas ligadas ({js})")
+            row = await pg.evaluate("""() => { const li = document.querySelector('#jnCorpo .ord-linha'), g = li.querySelector('.grip'), s = li.querySelector('[data-mostrar]');
               return [[...li.children].map(x => x.className), g.tabIndex, g.getAttribute('aria-label'), g.title, s.getAttribute('role'), s.getAttribute('aria-label'),
                       !!li.querySelector('.h-ic svg'), getComputedStyle(g).touchAction]; }""")
-            check(linha == [["h-ic", "ord-nome", "grip", "switch"], -1, "Arrastar Pago acima do menor preço", "Arrastar para mudar a ordem", "switch",
-                            "Mostrar Pago acima do menor preço", True, "none"], f"o ícone, o nome, a alça e a chave Mostrar ({linha})")
+            check(row == [["h-ic", "ord-nome", "grip", "switch"], -1, "Arrastar Pago acima do menor preço", "Arrastar para mudar a ordem", "switch",
+                            "Mostrar Pago acima do menor preço", True, "none"], f"o ícone, o nome, a alça e a chave Mostrar ({row})")
             vt = await pg.evaluate("""() => { const v = document.getElementById('ordVoltar'), c = document.getElementById('jnCorpo'), cs = getComputedStyle(c);
               return [v.parentElement === c.lastElementChild && getComputedStyle(v.parentElement).position === 'sticky', v.textContent, !!v.querySelector('svg'), v.classList.contains('ghost'), v.disabled, getComputedStyle(v).opacity,
                       Math.round(v.getBoundingClientRect().width) === Math.round(c.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight))]; }""")
@@ -248,116 +248,116 @@ async def main():
                 shutil.copy(os.path.join(SHOTS, "ecord-390.png"), os.path.join(PRINTS, "economia-ordem-390.png"))
 
             # arrastar pela alça: a ordem muda na janela e na tela, e fica gravada
-            await arrastar(pg, "pago_acima", "gasto")
-            nova = ["economia", "gasto", "pago_acima", "reposicao", "combustivel"]
-            check(await config_tem(app, pg, "graficos_ordem", nova), f"arrastar grava a ordem nova ({app.config_salva().get('graficos_ordem')})")
-            check([x["id"] for x in await na_janela(pg)] == nova, "a janela na ordem nova")
-            check(await na_tela(pg) == nova, "a tela na ordem nova")
-            check(not await voltar_off(pg), "fora da ordem de sempre, o Voltar liga")
-            await arrastar(pg, "combustivel", "economia")
-            nova = ["combustivel", "economia", "gasto", "pago_acima", "reposicao"]
-            check(await config_tem(app, pg, "graficos_ordem", nova), f"de baixo para cima também ({app.config_salva().get('graficos_ordem')})")
+            await drag(pg, "pago_acima", "gasto")
+            new_one = ["economia", "gasto", "pago_acima", "reposicao", "combustivel"]
+            check(await config_has(app, pg, "graficos_ordem", new_one), f"arrastar grava a ordem nova ({app.saved_config().get('graficos_ordem')})")
+            check([x["id"] for x in await in_dialog(pg)] == new_one, "a janela na ordem nova")
+            check(await on_screen(pg) == new_one, "a tela na ordem nova")
+            check(not await back_off(pg), "fora da ordem de sempre, o Voltar liga")
+            await drag(pg, "combustivel", "economia")
+            new_one = ["combustivel", "economia", "gasto", "pago_acima", "reposicao"]
+            check(await config_has(app, pg, "graficos_ordem", new_one), f"de baixo para cima também ({app.saved_config().get('graficos_ordem')})")
 
             # desligar: sai da tela e fica apagado na janela
             await pg.click('#jnCorpo [data-mostrar="gasto"]')
-            check(await config_tem(app, pg, "graficos_ocultos", ["gasto"]), "desligar grava o escondido")
-            js = await na_janela(pg)
-            check([x["id"] for x in js] == nova and [x["off"] for x in js] == [False, False, True, False, False] and not js[2]["on"], f"o desligado fica no lugar, apagado ({js})")
-            cores = await pg.evaluate("""() => [getComputedStyle(document.querySelector('#jnCorpo [data-cartao="gasto"] .ord-nome')).color,
+            check(await config_has(app, pg, "graficos_ocultos", ["gasto"]), "desligar grava o escondido")
+            js = await in_dialog(pg)
+            check([x["id"] for x in js] == new_one and [x["off"] for x in js] == [False, False, True, False, False] and not js[2]["on"], f"o desligado fica no lugar, apagado ({js})")
+            colors = await pg.evaluate("""() => [getComputedStyle(document.querySelector('#jnCorpo [data-cartao="gasto"] .ord-nome')).color,
               getComputedStyle(document.querySelector('#jnCorpo [data-cartao="economia"] .ord-nome')).color, getComputedStyle(document.documentElement).getPropertyValue('--muted').trim()]""")
-            check(cores[0] != cores[1], f"o nome do desligado na cor apagada ({cores})")
+            check(colors[0] != colors[1], f"o nome do desligado na cor apagada ({colors})")
             # o desligado tem o mesmo desenho dos outros (o .off da página é o selo do desconto, de 4,4em: o nome ficava
             # uma letra por linha)
             alt = await pg.evaluate("""() => [...document.querySelectorAll('#jnCorpo .ord-linha')].map(li => [Math.round(li.getBoundingClientRect().height),
               Math.round(li.querySelector('.ord-nome').getBoundingClientRect().width), Math.round(li.getBoundingClientRect().width)])""")
             check(alt[2][0] <= max(a[0] for i, a in enumerate(alt) if i != 2) and alt[2][1] > 100 and alt[2][2] == alt[0][2], f"a linha desligada do tamanho das outras ({alt})")
-            check(await na_tela(pg) == ["combustivel", "economia", "pago_acima", "reposicao"], "o desligado sai da tela")
-            await fecha_janela(pg)
+            check(await on_screen(pg) == ["combustivel", "economia", "pago_acima", "reposicao"], "o desligado sai da tela")
+            await close_dialog(pg)
 
             # recarregar: a ordem e o escondido continuam
             await pg.reload()
-            await espera(pg, "() => document.querySelectorAll('#grCorpo .g-bloco').length === 4")
-            check(await na_tela(pg) == ["combustivel", "economia", "pago_acima", "reposicao"], "depois de recarregar, a mesma ordem, sem o escondido")
-            await abrir_ordem(pg)
-            js = await na_janela(pg)
-            check([x["id"] for x in js] == nova and [x["off"] for x in js] == [False, False, True, False, False], "a janela também")
+            await waits(pg, "() => document.querySelectorAll('#grCorpo .g-bloco').length === 4")
+            check(await on_screen(pg) == ["combustivel", "economia", "pago_acima", "reposicao"], "depois de recarregar, a mesma ordem, sem o escondido")
+            await open_order(pg)
+            js = await in_dialog(pg)
+            check([x["id"] for x in js] == new_one and [x["off"] for x in js] == [False, False, True, False, False], "a janela também")
 
             # Voltar à ordem de sempre: volta só a ordem (o escondido continua escondido)
             await pg.click("#ordVoltar")
-            check(await config_tem(app, pg, "graficos_ordem", []), "o Voltar grava a ordem de sempre (vazia)")
-            check(app.config_salva().get("graficos_ocultos") == ["gasto"], "o escondido continua escondido")
-            js = await na_janela(pg)
-            check([x["id"] for x in js] == SEMPRE and [x["off"] for x in js] == [False, False, True, False, False], f"a janela na ordem de sempre, o Gasto apagado ({js})")
-            check(await voltar_off(pg), "de volta à ordem de sempre, o Voltar desativa")
-            check(await na_tela(pg) == ["pago_acima", "economia", "reposicao", "combustivel"], "a tela na ordem de sempre, sem o escondido")
+            check(await config_has(app, pg, "graficos_ordem", []), "o Voltar grava a ordem de sempre (vazia)")
+            check(app.saved_config().get("graficos_ocultos") == ["gasto"], "o escondido continua escondido")
+            js = await in_dialog(pg)
+            check([x["id"] for x in js] == ALWAYS and [x["off"] for x in js] == [False, False, True, False, False], f"a janela na ordem de sempre, o Gasto apagado ({js})")
+            check(await back_off(pg), "de volta à ordem de sempre, o Voltar desativa")
+            check(await on_screen(pg) == ["pago_acima", "economia", "reposicao", "combustivel"], "a tela na ordem de sempre, sem o escondido")
             await pg.focus('#jnCorpo [data-mostrar="gasto"]')
             await pg.keyboard.press("Space")
-            check(await config_tem(app, pg, "graficos_ocultos", []), "pelo teclado, a chave liga de novo")
+            check(await config_has(app, pg, "graficos_ocultos", []), "pelo teclado, a chave liga de novo")
             check(await pg.evaluate("document.activeElement.dataset.mostrar") == "gasto", "o foco fica na mesma chave")
-            check(await na_tela(pg) == SEMPRE, "ligado, volta para a tela no lugar dele")
+            check(await on_screen(pg) == ALWAYS, "ligado, volta para a tela no lugar dele")
 
             # todos escondidos
-            for i in SEMPRE:
+            for i in ALWAYS:
                 await pg.click(f'#jnCorpo [data-mostrar="{i}"]')
-            check(await config_tem(app, pg, "graficos_ocultos", SEMPRE), "todos desligados")
-            vazio = await pg.evaluate("[document.querySelectorAll('#grCorpo .g-bloco').length, (document.querySelector('#grCorpo .ordem-vazio') || {}).textContent, !!document.getElementById('grOrdem')]")
-            check(vazio == [0, "Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.", True], f"todos escondidos: a frase e o botão ficam ({vazio})")
-            for i in SEMPRE:
+            check(await config_has(app, pg, "graficos_ocultos", ALWAYS), "todos desligados")
+            empty = await pg.evaluate("[document.querySelectorAll('#grCorpo .g-bloco').length, (document.querySelector('#grCorpo .ordem-vazio') || {}).textContent, !!document.getElementById('grOrdem')]")
+            check(empty == [0, "Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.", True], f"todos escondidos: a frase e o botão ficam ({empty})")
+            for i in ALWAYS:
                 await pg.click(f'#jnCorpo [data-mostrar="{i}"]')
-            check(await config_tem(app, pg, "graficos_ocultos", []), "todos ligados de novo")
+            check(await config_has(app, pg, "graficos_ocultos", []), "todos ligados de novo")
 
             # o erro ao gravar: volta e avisa
             await pg.route("**/api/graficos/ordem", lambda r: r.abort())
             await pg.click('#jnCorpo [data-mostrar="economia"]')
-            await espera(pg, "() => !document.getElementById('toast').hidden && /Sem conexão/.test(document.getElementById('toast').textContent)")
-            check(await pg.is_checked('#jnCorpo [data-mostrar="economia"]') and await na_tela(pg) == SEMPRE, "sem conexão: a chave volta e o cartão também")
-            check(app.config_salva().get("graficos_ocultos") == [], "nada gravado")
+            await waits(pg, "() => !document.getElementById('toast').hidden && /Sem conexão/.test(document.getElementById('toast').textContent)")
+            check(await pg.is_checked('#jnCorpo [data-mostrar="economia"]') and await on_screen(pg) == ALWAYS, "sem conexão: a chave volta e o cartão também")
+            check(app.saved_config().get("graficos_ocultos") == [], "nada gravado")
             await pg.unroute("**/api/graficos/ordem")
-            await fecha_janela(pg)
+            await close_dialog(pg)
 
-            await relatorio(app, pg)
-            await rola_sozinha(app, pg)
+            await report(app, pg)
+            await scrolls_alone(app, pg)
 
             # sem os Postos, o Combustível fica fora da tela e da janela (a regra dele)
-            app.S.gravar_config(dict(app.config_salva(), postos=False))
+            app.S.write_config(dict(app.saved_config(), postos=False))
             await pg.reload()
-            await espera(pg, "() => document.querySelectorAll('#grCorpo .g-bloco').length === 4")
-            await abrir_ordem(pg)
-            check([x["id"] for x in await na_janela(pg)] == SEMPRE[:4], "sem os Postos, o Combustível nem aparece na janela")
-            await arrastar(pg, "reposicao", "pago_acima")
-            check(await config_tem(app, pg, "graficos_ordem", ["reposicao", "pago_acima", "economia", "gasto", "combustivel"]), "arrastar com ele fora: ele fica no lugar")
-            check(not pg.erros, f"sem erros na página {pg.erros}")
+            await waits(pg, "() => document.querySelectorAll('#grCorpo .g-bloco').length === 4")
+            await open_order(pg)
+            check([x["id"] for x in await in_dialog(pg)] == ALWAYS[:4], "sem os Postos, o Combustível nem aparece na janela")
+            await drag(pg, "reposicao", "pago_acima")
+            check(await config_has(app, pg, "graficos_ordem", ["reposicao", "pago_acima", "economia", "gasto", "combustivel"]), "arrastar com ele fora: ele fica no lugar")
+            check(not pg.errors, f"sem erros na página {pg.errors}")
             await b.close()
 
             # no computador: a janela no meio, com 560 px
-            app.S.gravar_config(dict(app.config_salva(), postos=True, graficos_ordem=[], graficos_ocultos=["reposicao"]))
-            b, pg = await pagina(p, largura=1280, altura=900, escuro=False)
+            app.S.write_config(dict(app.saved_config(), postos=True, graficos_ordem=[], graficos_ocultos=["reposicao"]))
+            b, pg = await page(p, width=1280, height=900, dark_tone=False)
             await pg.goto(app.url)
-            await espera(pg, "() => !!document.querySelector('#lado [data-lado=\"mais\"]')")
-            await abrir_mais(pg, "graficos", computador=True)
-            await espera(pg, "() => document.querySelectorAll('#grCorpo .g-bloco').length === 4 && !!document.getElementById('grOrdem')")
+            await waits(pg, "() => !!document.querySelector('#lado [data-lado=\"mais\"]')")
+            await open_more(pg, "graficos", computer=True)
+            await waits(pg, "() => document.querySelectorAll('#grCorpo .g-bloco').length === 4 && !!document.getElementById('grOrdem')")
             await pg.evaluate("document.getElementById('grOrdem').scrollIntoView({block: 'end'})")
-            await abrir_ordem(pg)
-            larg = await pg.evaluate("Math.round(document.querySelector('#janela .janela').getBoundingClientRect().width)")
-            check(larg == 560, f"no computador, a janela de 560 px ({larg})")
-            check([x["off"] for x in await na_janela(pg)] == [False, False, False, True, False], "o escondido de outro aparelho chega apagado")
+            await open_order(pg)
+            wid = await pg.evaluate("Math.round(document.querySelector('#janela .janela').getBoundingClientRect().width)")
+            check(wid == 560, f"no computador, a janela de 560 px ({wid})")
+            check([x["off"] for x in await in_dialog(pg)] == [False, False, False, True, False], "o escondido de outro aparelho chega apagado")
             await pg.screenshot(path=os.path.join(SHOTS, "ecord-1280.png"))
             if PRINTS:
                 shutil.copy(os.path.join(SHOTS, "ecord-1280.png"), os.path.join(PRINTS, "economia-ordem-1280.png"))
-            await arrastar(pg, "gasto", "pago_acima")
-            check(await config_tem(app, pg, "graficos_ordem", ["gasto", "pago_acima", "economia", "reposicao", "combustivel"]), "no computador, arrastar com o mouse")
-            await fecha_janela(pg)
+            await drag(pg, "gasto", "pago_acima")
+            check(await config_has(app, pg, "graficos_ordem", ["gasto", "pago_acima", "economia", "reposicao", "combustivel"]), "no computador, arrastar com o mouse")
+            await close_dialog(pg)
             # o Relatório: os gráficos dois a dois; o que sobra sozinho antes do Resumo (ou no fim) ocupa a linha
-            app.S.gravar_config(dict(app.config_salva(), relatorio_ordem=["pago_acima", "numeros", "economia", "gasto", "reposicao", "combustivel", "itens"], relatorio_ocultos=["combustivel"]))
+            app.S.write_config(dict(app.saved_config(), relatorio_ordem=["pago_acima", "numeros", "economia", "gasto", "reposicao", "combustivel", "itens"], relatorio_ocultos=["combustivel"]))
             await pg.reload()
-            await abrir_mais(pg, "relatorio", computador=True)
-            await espera(pg, "() => document.querySelectorAll('#relCorpo .g-bloco').length === 4")
-            larg = await pg.evaluate("""() => { const c = document.getElementById('relCorpo').getBoundingClientRect().width; return [...document.querySelectorAll('#relCorpo > :is(.g-bloco, .g-nums)')].map((e) => [e.dataset.g || 'numeros', Math.round(e.getBoundingClientRect().width / c * 100)]); }""")
-            check(larg == [["pago_acima", 100], ["numeros", 100], ["economia", 49], ["gasto", 49], ["reposicao", 100]], f"no computador, o que sobra sozinho ocupa a linha ({larg})")
+            await open_more(pg, "relatorio", computer=True)
+            await waits(pg, "() => document.querySelectorAll('#relCorpo .g-bloco').length === 4")
+            wid = await pg.evaluate("""() => { const c = document.getElementById('relCorpo').getBoundingClientRect().width; return [...document.querySelectorAll('#relCorpo > :is(.g-bloco, .g-nums)')].map((e) => [e.dataset.g || 'numeros', Math.round(e.getBoundingClientRect().width / c * 100)]); }""")
+            check(wid == [["pago_acima", 100], ["numeros", 100], ["economia", 49], ["gasto", 49], ["reposicao", 100]], f"no computador, o que sobra sozinho ocupa a linha ({wid})")
             await pg.screenshot(path=os.path.join(SHOTS, "ecord-relatorio-1280.png"), full_page=True)
-            check(not pg.erros, f"sem erros na página {pg.erros}")
+            check(not pg.errors, f"sem erros na página {pg.errors}")
             await b.close()
-    resumo()
+    summary()
 
 
 if __name__ == "__main__":

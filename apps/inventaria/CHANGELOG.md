@@ -1,5 +1,25 @@
 # Mudanças
 
+## 1.264.5
+
+- **Identificar pela foto**: se o Google mudar a versão do Vision, o InventarIA segue sem esperar uma versão nova.
+- **IA**: quando ela recusa um pedido, entre aspas aparece só o que ela disse, sem o número do erro na frente. Se ela demorou demais, a tela diz que a IA não respondeu.
+- **Preços de mercado** e **Novidades**: com a IA fora do ar ou recusando os pedidos, a pesquisa de vários itens para, em vez de tentar um por um.
+- **Integrações**: no celular mais estreito, **Padrão do Home Assistant** aparece inteiro na caixa **Para conversar**.
+
+## 1.264.4
+
+- **Como faço para…?**: o prazo de devolver e o de reclamar de um defeito são os que a ficha mostra, da tabela **Prazos do Código do Consumidor**.
+
+## 1.264.3
+
+- **Textos**: muitas frases ficaram mais curtas e dizem o que fazer. O cartão **Cotas das integrações** agora se chama **Limites das integrações**, e **Baixar banco** virou **Baixar banco de dados**.
+- **Anotações no MemorIA**: o aviso de que falta ligar mostra o nome certo da chave, **Equipamentos do InventarIA**.
+
+## 1.264.2
+
+- **Por dentro**: os nomes do código passaram para o inglês. Nada muda na tela nem no que está guardado.
+
 ## 1.264.1
 
 - **Telas**: os cartões que aparecem em mais de um módulo, como **IA**, **Falar** e **Exportar**, ficaram com a mesma letra, os mesmos campos e a mesma cor de fundo nos oito.

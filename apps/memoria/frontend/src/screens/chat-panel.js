@@ -6,8 +6,8 @@ import { fold, clip, firstLine, newId } from "../helpers/util.js";
 import { linksToText } from "../../../rootfs/app/helpers/links.js";
 import { appendText } from "../../../rootfs/app/helpers/writing.js";
 import { periodAt, periodTimes, PERIODS } from "../../../rootfs/app/services/schedule.js";
-import { comTelefones } from "../components/phone-number.js";
-import { temTelefone } from "../../../rootfs/app/helpers/phone-numbers.js";
+import { withPhones } from "../components/phone-number.js";
+import { hasPhone } from "../../../rootfs/app/helpers/phone-numbers.js";
 import { ConversationBase } from "../shared/conversation.js";
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -22,22 +22,22 @@ export const ChatMixin = (Base) =>
       this._haptic("light");
       super._openChat();
     }
-    _cursorNaConversa(caixa) {
-      this._cursorNo(caixa);
+    _cursorInConversation(box) {
+      this._cursorNo(box);
     }
 
-    _temConversa() {
+    _hasConversation() {
       return !!(this.api && this.api.chat);
     }
-    _chatPede(messages, context, files) {
+    _chatAsks(messages, context, files) {
       return this.api.chat(messages, context, files);
     }
-    _chatIcone(tipo) {
-      return tipo === "acrescentar" ? "list-plus" : "notebook-pen";
+    _chatIcon(kind) {
+      return kind === "acrescentar" ? "list-plus" : "notebook-pen";
     }
     /** Na resposta, o Ligar e o WhatsApp ao lado do telefone. */
-    _chatMostra(messages) {
-      return messages.map((m) => (m.role === "ia" && temTelefone(m.text) ? { ...m, text: comTelefones(m.text) } : m));
+    _chatShows(messages) {
+      return messages.map((m) => (m.role === "ia" && hasPhone(m.text) ? { ...m, text: withPhones(m.text) } : m));
     }
 
     /** The questions of the app: the 6 at hand come first, the others are the models of Editar perguntas. */
@@ -170,7 +170,7 @@ export const ChatMixin = (Base) =>
     async _chatDo(k, j) {
       const a = ((this._chatState().messages[k] || {}).actions || [])[j];
       if (!a || a.state === "done" || a.state === "doing") return;
-      if (a.tipo === "abrir") return void window.abreCaminho.ir(a.caminho, this._mapaTelas()); // a Conversa fecha e a tela aparece
+      if (a.tipo === "abrir") return void window.abreCaminho.ir(a.caminho, this._screenMap()); // a Conversa fecha e a tela aparece
       this._setAction(k, j, { state: "doing", note: "" });
       const b = this._block(a.bloco);
       let ok = false;

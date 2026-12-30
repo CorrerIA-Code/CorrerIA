@@ -12,227 +12,227 @@ import settings
 from stores import direct as stores_direct, map as map_mod, names, price_test, region
 
 
-def mapa_txt(cfg, cat_id):
-    lojas = (cfg.get("_mapa") or {}).get(cat_id) or []
-    if not lojas:
+def map_txt(cfg, cat_id):
+    stores = (cfg.get("_mapa") or {}).get(cat_id) or []
+    if not stores:
         return ""
-    itens = [f"{l['nome']}" + (f" ({l['endereco']})" if l.get("endereco") else "") + f", {str(l['distancia_km']).replace('.', ',')} km" for l in lojas[:25]]
-    return ("Lojas do raio, pelo mapa (são estas que existem perto da casa, com a distância certa): " + "; ".join(itens) + ". "
+    items = [f"{l['nome']}" + (f" ({l['endereco']})" if l.get("endereco") else "") + f", {str(l['distancia_km']).replace('.', ',')} km" for l in stores[:25]]
+    return ("Lojas do raio, pelo mapa (são estas que existem perto da casa, com a distância certa): " + "; ".join(items) + ". "
             "Procure o preço dos itens da lista nessas lojas e use esses nomes. Em \"lojas\", não repita as do mapa: traga só outras do raio que achar.")
 
 
-def aplica_mapa(categorias, mapa, cfg, marcar_novas=False):
+def apply_map(categories, map_data, cfg, mark_new=False):
     """Endereço e distância de verdade nas lojas (filial mais perto) e as lojas do mapa que a busca não trouxe."""
-    for cid in mapa:
-        if mapa[cid] and cid in settings.CATEGORIAS and not any(c.get("id") == cid for c in categorias):
-            categorias.append({"id": cid, "nome": settings.CATEGORIAS[cid]["nome"], "singular": settings.CATEGORIAS[cid]["singular"],
+    for cid in map_data:
+        if map_data[cid] and cid in settings.CATEGORIES and not any(c.get("id") == cid for c in categories):
+            categories.append({"id": cid, "nome": settings.CATEGORIES[cid]["nome"], "singular": settings.CATEGORIES[cid]["singular"],
                                "redes": [], "lojas": [], "cupons": [], "ofertas": [], "contas": []})
-    for cat in categorias:
-        lojas_m = mapa.get(cat.get("id")) or []
+    for cat in categories:
+        stores_m = map_data.get(cat.get("id")) or []
         for r in cat.get("redes") or []:  # "DROGARIA DROGÃO EXEMPLÓPOLIS", registrada antes assim, vira "Drogaria Drogão Exemplópolis"
             if r.get("nome") and r["nome"] == r["nome"].upper():
-                r["nome"] = names.nome_bonito(r["nome"])
+                r["nome"] = names.pretty_name(r["nome"])
                 r["curto"] = r["nome"][:16]
-        nomes = {r["id"]: r["nome"] for r in cat.get("redes") or []}
+        name_list = {r["id"]: r["nome"] for r in cat.get("redes") or []}
         if cat.get("lojas"):  # registradas antes pelo mapa, mas de outra categoria (pet shop nas farmácias): saem
             cat["lojas"] = [l for l in cat["lojas"] if not (set(l.get("fontes") or []) <= {"Mapa"}
-                                                            and not names.da_categoria(cat.get("id"), nomes.get(l.get("rede"), "")))]
-        if not lojas_m:
+                                                            and not names.of_category(cat.get("id"), name_list.get(l.get("rede"), "")))]
+        if not stores_m:
             continue
-        usadas = set()
+        used = set()
         for l in cat.get("lojas") or []:
-            m = next((x for x in lojas_m if names.mesma_loja(x["nome"], nomes.get(l["rede"], ""))
-                      or names.mesmo_lugar(x, l, x["nome"], nomes.get(l["rede"], ""))), None)
+            m = next((x for x in stores_m if names.same_store(x["nome"], name_list.get(l["rede"], ""))
+                      or names.same_place(x, l, x["nome"], name_list.get(l["rede"], ""))), None)
             if m:
-                usadas.add(m["nome"])
-                if m.get("fonte") == "Google" and not names.mesma_loja(m["nome"], nomes.get(l["rede"], "")):  # nome com erro de digitação no mapa
+                used.add(m["nome"])
+                if m.get("fonte") == "Google" and not names.same_store(m["nome"], name_list.get(l["rede"], "")):  # nome com erro de digitação no mapa
                     for r in cat.get("redes") or []:
                         if r.get("id") == l["rede"]:
                             r["nome"], r["curto"] = m["nome"], m["nome"][:16]
-                    nomes[l["rede"]] = m["nome"]
+                    name_list[l["rede"]] = m["nome"]
                 l["distancia_km"], l["endereco"] = m["distancia_km"], m.get("endereco") or l.get("endereco")
                 l["fontes"] = sorted(set(l.get("fontes") or []) | {"Mapa"})
                 l.update({k: m[k] for k in ("lat", "lon", "place_id", "social") if m.get(k)})
-                if not names.site_loja(l.get("site")) and l.get("site"):
-                    l["social"] = l.get("social") or names.social_loja(l["site"])
+                if not names.site_store(l.get("site")) and l.get("site"):
+                    l["social"] = l.get("social") or names.social_store(l["site"])
                     l.pop("site", None)
                 if m.get("site") and not text.url_ok(l.get("site")):
                     l["site"] = m["site"]
-        for m in lojas_m:
-            if m["nome"] in usadas or any(names.mesma_loja(m["nome"], n) for n in nomes.values()):
+        for m in stores_m:
+            if m["nome"] in used or any(names.same_store(m["nome"], n) for n in name_list.values()):
                 continue
-            rid = cat["id"][:4] + "-" + text.slug(stores_direct.nome_direta(m["nome"]), 30)
-            if rid in nomes:
+            rid = cat["id"][:4] + "-" + text.slug(stores_direct.direct_name(m["nome"]), 30)
+            if rid in name_list:
                 continue
-            nomes[rid] = m["nome"]
+            name_list[rid] = m["nome"]
             cat.setdefault("redes", []).append({"id": rid, "nome": m["nome"], "curto": m["nome"][:16]})
-            nova = {"rede": rid, "distancia_km": m["distancia_km"], "horario": "", "endereco": m.get("endereco"), "fontes": ["Mapa"]}
-            nova.update({k: m[k] for k in ("lat", "lon", "place_id", "site", "social") if m.get(k)})
-            if marcar_novas:
-                nova["nova"] = True  # registrada pelo Encontrar lojas: os preços vêm na próxima busca
-            cat.setdefault("lojas", []).append(nova)
+            new_one = {"rede": rid, "distancia_km": m["distancia_km"], "horario": "", "endereco": m.get("endereco"), "fontes": ["Mapa"]}
+            new_one.update({k: m[k] for k in ("lat", "lon", "place_id", "site", "social") if m.get(k)})
+            if mark_new:
+                new_one["nova"] = True  # registrada pelo Encontrar lojas: os preços vêm na próxima busca
+            cat.setdefault("lojas", []).append(new_one)
         # a mesma loja registrada duas vezes (nome com erro de digitação ou com " - Exemplópolis"): fica a que tem mais fontes
-        ficam = []
+        they_stay = []
         for l in sorted(cat.get("lojas") or [], key=lambda x: (set(x.get("fontes") or []) <= {"Mapa"}, x.get("distancia_km") or 99)):
-            dup = next((f for f in ficam if names.mesma_loja(nomes.get(f["rede"], ""), nomes.get(l["rede"], "")) and f["rede"] != l["rede"]
+            dup = next((f for f in they_stay if names.same_store(name_list.get(f["rede"], ""), name_list.get(l["rede"], "")) and f["rede"] != l["rede"]
                         and set(l.get("fontes") or []) <= {"Mapa"}
-                        or names.mesmo_lugar(f, l, nomes.get(f["rede"], ""), nomes.get(l["rede"], ""))), None)
+                        or names.same_place(f, l, name_list.get(f["rede"], ""), name_list.get(l["rede"], ""))), None)
             if dup is None:
-                ficam.append(l)
+                they_stay.append(l)
             elif not dup.get("site") and l.get("site"):
                 dup["site"] = l["site"]
-        cat["lojas"] = sorted(ficam, key=lambda l: l["distancia_km"] if l.get("distancia_km") is not None else 99)
+        cat["lojas"] = sorted(they_stay, key=lambda l: l["distancia_km"] if l.get("distancia_km") is not None else 99)
 
 
-def atualizar_lojas_mapa(dado):
+def refresh_map_stores(datum):
     """O botão Encontrar lojas: lê o mapa agora e registra as lojas do raio, sem buscar preços."""
-    cfg = config.ler_config()
+    cfg = config.load_config()
     with contextlib.suppress(TypeError, ValueError):
-        if dado.get("raio_km"):
-            cfg = dict(cfg, raio_km=float(dado["raio_km"]))
-    cats = [c for c in (dado.get("categorias") or cfg.get("categorias") or list(settings.CATEGORIAS)) if c in names.OSM_TIPOS]
+        if datum.get("raio_km"):
+            cfg = dict(cfg, raio_km=float(datum["raio_km"]))
+    cats = [c for c in (datum.get("categorias") or cfg.get("categorias") or list(settings.CATEGORIES)) if c in names.OSM_KINDS]
     if not cats:
         return {"ok": False, "msg": "Marque farmácias, mercados ou pet shops."}
     try:
-        map_mod.casa(cfg)
+        map_mod.home(cfg)
     except Exception:  # noqa: BLE001
         return {"ok": False, "msg": "Não achei a localização da Casa no Home Assistant. Confira em Configurações › Sistema › Geral."}
-    start = dates.agora()
-    mapa = map_mod.lojas_do_mapa(cfg, cats, forcar=True)
-    fontes = map_mod.answered(map_mod.LOJAS_MAPA, start)
-    if not fontes:
-        return {"ok": False, "msg": "O mapa não respondeu agora. " + ("As lojas que você já tem continuam. " if any(mapa.values()) else "") + "Tente de novo em alguns minutos."}
-    regiao = []
+    start = dates.now()
+    map_data = map_mod.map_stores(cfg, cats, force=True)
+    sources = map_mod.answered(map_mod.MAP_STORES, start)
+    if not sources:
+        return {"ok": False, "msg": "O mapa não respondeu agora. " + ("As lojas que você já tem continuam. " if any(map_data.values()) else "") + "Tente de novo em alguns minutos."}
+    area = []
     try:
-        regiao = region.mercados_da_regiao(cfg, forcar=True)
+        area = region.region_groceries(cfg, force=True)
     except Exception as e:  # noqa: BLE001
         settings.log(f"mercados da região: {e}")
-    if not any(mapa.values()):
+    if not any(map_data.values()):
         return {"ok": False, "msg": "O mapa não tem lojas nessa distância. Aumente a distância e tente de novo."}
-    merge.mesclar_resultado([], cfg, mapa=mapa, novas_lojas=True)
+    merge.blend_result([], cfg, map_data=map_data, new_stores=True)
     try:
-        localiza_sem_local(cfg)
+        locate_unlocated(cfg)
     except Exception as e:  # noqa: BLE001
         settings.log(f"lojas sem localização: {e}")
-    if not price_test.SONDA["rodando"]:
-        threading.Thread(target=price_test.sonda_lojas, args=(cfg,), daemon=True).start()
-    partes = [f"{len(v)} {settings.CATEGORIAS[c]['nome'].lower()}" for c, v in mapa.items() if v]
-    txt = partes[0] if len(partes) == 1 else ", ".join(partes[:-1]) + " e " + partes[-1]
-    msg = f"Achei {txt} até {names._km_txt(cfg.get('raio_km') or 2)} km ({' e '.join(fontes)})."
-    if "OpenStreetMap" not in fontes:
+    if not price_test.PROBE["rodando"]:
+        threading.Thread(target=price_test.probe_stores, args=(cfg,), daemon=True).start()
+    parts = [f"{len(v)} {settings.CATEGORIES[c]['nome'].lower()}" for c, v in map_data.items() if v]
+    txt = parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " e " + parts[-1]
+    msg = f"Achei {txt} até {names._km_txt(cfg.get('raio_km') or 2)} km ({' e '.join(sources)})."
+    if "OpenStreetMap" not in sources:
         msg += " O OpenStreetMap não respondeu: as lojas que só ele mostra continuam como estavam."
-    if map_mod.google_chave() and google_quota.stopped("lojas"):
+    if map_mod.google_key() and google_quota.stopped("lojas"):
         msg += " " + google_quota.stopped("lojas")
-    if region.regiao_ligada(cfg) and not map_mod.answered(region.REGIAO_FILE, start):
+    if region.region_enabled(cfg) and not map_mod.answered(region.REGION_FILE, start):
         msg += " O mapa não respondeu sobre os mercados que entregam: continuam os de antes."
-    elif region.regiao_ligada(cfg):  # E os mercados da região que entregam, até a distância de entrega
-        sim = sum(1 for l in regiao if (l.get("entrega") or {}).get("atende"))
-        msg += (f" Mercados que entregam, até {names._km_txt(region.entrega_km(cfg))} km: {len(regiao)}" + (f", {sim} confirmado{'s' if sim != 1 else ''} pelo site" if sim else "")
-                + " (veja em Online)." if regiao else f" Nenhum mercado com site até {names._km_txt(region.entrega_km(cfg))} km.")
-    return {"ok": True, "msg": msg, "lojas": {c: len(v) for c, v in mapa.items()}, "teste": True}
+    elif region.region_enabled(cfg):  # E os mercados da região que entregam, até a distância de entrega
+        yes = sum(1 for l in area if (l.get("entrega") or {}).get("atende"))
+        msg += (f" Mercados que entregam, até {names._km_txt(region.delivery_km(cfg))} km: {len(area)}" + (f", {yes} confirmado{'s' if yes != 1 else ''} pelo site" if yes else "")
+                + " (veja em Online)." if area else f" Nenhum mercado com site até {names._km_txt(region.delivery_km(cfg))} km.")
+    return {"ok": True, "msg": msg, "lojas": {c: len(v) for c, v in map_data.items()}, "teste": True}
 
 
-def atualizar_regiao(dado):
+def refresh_region(datum):
     """Mais › Lojas, aba Online: ligar os mercados que entregam ou mudar a distância lê os mercados da região agora."""
-    cfg = config.ler_config()
+    cfg = config.load_config()
     on = dict(cfg.get("online") or {})
-    if dado.get("entrega_km") is not None:  # o entrega_km confere o número
-        on["entrega_km"] = dado["entrega_km"]
-    if isinstance(dado.get("mercados_entrega"), bool):
-        on["mercados_entrega"] = dado["mercados_entrega"]
+    if datum.get("entrega_km") is not None:  # o entrega_km confere o número
+        on["entrega_km"] = datum["entrega_km"]
+    if isinstance(datum.get("mercados_entrega"), bool):
+        on["mercados_entrega"] = datum["mercados_entrega"]
     cfg = dict(cfg, online=on)
-    if not region.regiao_ligada(cfg):
+    if not region.region_enabled(cfg):
         return {"ok": True, "msg": ""}
     try:
-        map_mod.casa(cfg)
+        map_mod.home(cfg)
     except Exception:  # noqa: BLE001
         return {"ok": False, "msg": "Não achei a localização da Casa no Home Assistant. Confira em Configurações › Sistema › Geral."}
-    start = dates.agora()
-    lojas = region.mercados_da_regiao(cfg, forcar=True)
-    if not map_mod.answered(region.REGIAO_FILE, start):
-        return {"ok": False, "msg": "O mapa não respondeu agora. " + ("Os mercados de antes continuam. " if lojas else "") + "Tente de novo em alguns minutos."}
-    merge.mesclar_resultado([], cfg)
-    km = names._km_txt(region.entrega_km(cfg))
-    if not lojas:
+    start = dates.now()
+    stores = region.region_groceries(cfg, force=True)
+    if not map_mod.answered(region.REGION_FILE, start):
+        return {"ok": False, "msg": "O mapa não respondeu agora. " + ("Os mercados de antes continuam. " if stores else "") + "Tente de novo em alguns minutos."}
+    merge.blend_result([], cfg)
+    km = names._km_txt(region.delivery_km(cfg))
+    if not stores:
         return {"ok": True, "msg": f"Nenhum mercado com site entre {names._km_txt(cfg.get('raio_km') or 2)} e {km} km."}
-    sim = sum(1 for l in lojas if (l.get("entrega") or {}).get("atende"))
-    nao = sum(1 for l in lojas if (l.get("entrega") or {}).get("atende") is False)
-    partes = [f"{sim} entrega{'m' if sim != 1 else ''} no seu CEP"] if sim else []
-    if nao:
-        partes.append(f"{nao} não")
-    if len(lojas) - sim - nao:
-        partes.append(f"{len(lojas) - sim - nao} sem resposta (confirme em Online)")
-    return {"ok": True, "msg": f"{len(lojas)} mercado{'s' if len(lojas) != 1 else ''} até {km} km: " + ", ".join(partes) + "."}
+    yes = sum(1 for l in stores if (l.get("entrega") or {}).get("atende"))
+    no = sum(1 for l in stores if (l.get("entrega") or {}).get("atende") is False)
+    parts = [f"{yes} entrega{'m' if yes != 1 else ''} no seu CEP"] if yes else []
+    if no:
+        parts.append(f"{no} não")
+    if len(stores) - yes - no:
+        parts.append(f"{len(stores) - yes - no} sem resposta (confirme em Online)")
+    return {"ok": True, "msg": f"{len(stores)} mercado{'s' if len(stores) != 1 else ''} até {km} km: " + ", ".join(parts) + "."}
 
 
-def _regiao_logo():
+def _region_logo():
     try:
-        atualizar_regiao({})
+        refresh_region({})
     except Exception as e:  # noqa: BLE001
         settings.log(f"mercados da região: {e}")
 
 
-LOCAIS = os.path.join(settings.DATA, "locais.json")
+PLACES = os.path.join(settings.DATA, "locais.json")
 
 
-def localiza_sem_local(cfg, maximo=10):
+def locate_unlocated(cfg, maximum=10):
     """Loja física sem localização (cadastrada à mão, ou que veio de um site): o Google diz onde fica a filial mais perto
     (nome parecido, até 20 km). Achada, ganha endereço e distância; senão continua sem localização, e conta como online.
     A resposta fica guardada por 30 dias, também o "não achei"."""
-    chave = map_mod.google_chave()
-    if not chave:
+    key = map_mod.google_key()
+    if not key:
         return 0
     try:
-        lat, lon = map_mod.casa(cfg)
+        lat, lon = map_mod.home(cfg)
     except Exception:  # noqa: BLE001
         return 0
-    cache = data_files.ler_json(LOCAIS, {}) or {}
-    mes = (datetime.now(timezone.utc) - timedelta(days=30)).isoformat(timespec="seconds")
-    cidade = postal_code.cidade_da_casa(cfg)
-    achadas, consultas = 0, 0
-    with merge._mescla_trava:
-        of = data_files.ler_json(settings.OFERTAS, {}) or {}
+    cache = data_files.read_json(PLACES, {}) or {}
+    month = (datetime.now(timezone.utc) - timedelta(days=30)).isoformat(timespec="seconds")
+    city = postal_code.home_city(cfg)
+    found, queries = 0, 0
+    with merge._blend_lock:
+        of = data_files.read_json(settings.OFFERS, {}) or {}
         for c in of.get("categorias") or []:
             if not isinstance(c, dict) or c.get("id") not in ("mercados", "farmacias", "petshops"):
                 continue
-            nomes = {r.get("id"): r.get("nome") for r in c.get("redes") or [] if isinstance(r, dict)}
+            name_list = {r.get("id"): r.get("nome") for r in c.get("redes") or [] if isinstance(r, dict)}
             for l in c.get("lojas") or []:
-                if not isinstance(l, dict) or l.get("distancia_km") is not None or l.get("lat") is not None or l.get("place_id") or not nomes.get(l.get("rede")):
+                if not isinstance(l, dict) or l.get("distancia_km") is not None or l.get("lat") is not None or l.get("place_id") or not name_list.get(l.get("rede")):
                     continue
-                nome = nomes[l["rede"]]
-                g = cache.get(text.norm(nome))
-                if not g or g.get("em", "") < mes:
-                    if consultas >= maximo:
+                name = name_list[l["rede"]]
+                g = cache.get(text.norm(name))
+                if not g or g.get("em", "") < month:
+                    if queries >= maximum:
                         continue
-                    consultas += 1
-                    g = {"em": dates.agora()}
+                    queries += 1
+                    g = {"em": dates.now()}
                     try:
-                        corpo = {"textQuery": f"{nome} {cidade}".strip(), "maxResultCount": 5, "languageCode": "pt-BR", "regionCode": "BR",
+                        body = {"textQuery": f"{name} {city}".strip(), "maxResultCount": 5, "languageCode": "pt-BR", "regionCode": "BR",
                                  "locationBias": {"circle": {"center": {"latitude": lat, "longitude": lon}, "radius": 20000.0}}}
-                        d = map_mod.google_post(map_mod.GOOGLE_TEXTO, corpo, chave, "places.id,places.displayName,places.shortFormattedAddress,places.location,places.businessStatus")
+                        d = map_mod.google_post(map_mod.GOOGLE_TEXT, body, key, "places.id,places.displayName,places.shortFormattedAddress,places.location,places.businessStatus")
                     except Exception as e:  # noqa: BLE001
-                        settings.log(f"onde fica {nome}: {e}")
+                        settings.log(f"onde fica {name}: {e}")
                         continue
-                    melhor = None
+                    best = None
                     for pl in d.get("places") or []:
                         loc = pl.get("location") or {}
                         if loc.get("latitude") is None or pl.get("businessStatus") == "CLOSED_PERMANENTLY" \
-                                or not names.mesma_loja(nome, (pl.get("displayName") or {}).get("text") or ""):
+                                or not names.same_store(name, (pl.get("displayName") or {}).get("text") or ""):
                             continue
-                        km = names.km_entre(lat, lon, loc["latitude"], loc["longitude"])
-                        if km <= 20 and (not melhor or km < melhor["distancia_km"]):
-                            melhor = {"distancia_km": km, "lat": round(float(loc["latitude"]), 6), "lon": round(float(loc["longitude"]), 6),
-                                      "endereco": text.texto(pl.get("shortFormattedAddress"), 90), "place_id": text.texto(pl.get("id"), 200)}
-                    g.update(melhor or {"nada": True})
-                    cache[text.norm(nome)] = g
+                        km = names.km_between(lat, lon, loc["latitude"], loc["longitude"])
+                        if km <= 20 and (not best or km < best["distancia_km"]):
+                            best = {"distancia_km": km, "lat": round(float(loc["latitude"]), 6), "lon": round(float(loc["longitude"]), 6),
+                                      "endereco": text.clipped_text(pl.get("shortFormattedAddress"), 90), "place_id": text.clipped_text(pl.get("id"), 200)}
+                    g.update(best or {"nada": True})
+                    cache[text.norm(name)] = g
                 if g.get("nada") or g.get("lat") is None:
                     continue
                 l.update({k: g[k] for k in ("distancia_km", "lat", "lon", "endereco", "place_id") if g.get(k) is not None})
                 l["fontes"] = sorted(set(l.get("fontes") or []) | {"Mapa"})
-                achadas += 1
-        if achadas:
-            data_files.gravar_json(settings.OFERTAS, of)
-    data_files.gravar_json(LOCAIS, cache)
-    if consultas or achadas:
-        settings.log(f"lojas sem localização: {achadas} achada(s) no Google, {consultas} consulta(s)")
-    return achadas
+                found += 1
+        if found:
+            data_files.write_json(settings.OFFERS, of)
+    data_files.write_json(PLACES, cache)
+    if queries or found:
+        settings.log(f"lojas sem localização: {found} achada(s) no Google, {queries} consulta(s)")
+    return found

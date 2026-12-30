@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "./_source.mjs";
 import { describe, it } from "node:test";
 import { fieldValOf } from "../frontend/src/shared/field-value.js";
-import { novaPagina } from "./_page.mjs";
+import { newPage } from "./_page.mjs";
 
 const app = readFileSync(new URL("../frontend/src/core/memoria-app.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const css = readFileSync(new URL("../frontend/src/styles/styles.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
@@ -13,10 +13,10 @@ describe("Nova folha: Escrever dentro do campo retraível «No bloco» (1.95.1)"
   it("o targets(writeBtn) põe o .new-strip dentro do .field de «No bloco» só no passo da Nova folha", () => {
     const i = app.indexOf("_renderNewSheet() {");
     assert.ok(i > 0, "_renderNewSheet");
-    const fim = app.indexOf("\n  _render", i + 20);
-    const fn = app.slice(i, fim > i ? fim : undefined);
+    const end = app.indexOf("\n  _render", i + 20);
+    const fn = app.slice(i, end > i ? end : undefined);
     assert.match(fn, /const targets = \(extra = nothing\) =>\s*blocks\.length > 1\s*\? html`<div class="field">\s*<span class="flabel">\$\{icon\("notebook", "lbl-ic"\)\}No bloco<\/span>\s*<div class="chip-row grid block-pick">[\s\S]*?<\/div>\s*\$\{extra\}\s*<\/div>`\s*: extra;/);
-    assert.match(fn, /\$\{this\._sheetHead\("Nova folha"\)\}\s*\$\{continuar\}\s*\$\{targets\(writeBtn\)\}\s*<div class="imp-options">/);
+    assert.match(fn, /\$\{this\._sheetHead\("Nova folha"\)\}\s*\$\{resume\}\s*\$\{targets\(writeBtn\)\}\s*<div class="imp-options">/);
     assert.equal((fn.match(/\$\{targets\(\)\}/g) || []).length, 3, "Colar mensagem, Escrever (janela) e Revisar folha sem o botão dentro");
   });
 
@@ -26,7 +26,7 @@ describe("Nova folha: Escrever dentro do campo retraível «No bloco» (1.95.1)"
   });
 
   it("fechado, o «No bloco» mostra só o nome do bloco escolhido (nunca «Escrever»)", () => {
-    const p = novaPagina();
+    const p = newPage();
     const sheet = p.html(
       '<div class="sheet"><div class="field dobravel" id="nb">' +
         '<span class="flabel">No bloco</span>' +

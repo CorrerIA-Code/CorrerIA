@@ -5,41 +5,41 @@ import asyncio
 
 from playwright.async_api import async_playwright
 
-from base_e2e import CEP, App, check, pagina, resumo
-from inside import por_dentro
+from base_e2e import CEP, App, check, page, summary
+from inside import on_the_inside
 
 CFG = {"cep": CEP, "raio_km": 5, "categorias": ["mercados"], "lista": [{"produto": "Arroz de Exemplo 5kg"}]}
 
 
 async def main():
-    with App(CFG, buscar=False) as app:
+    with App(CFG, fetch=False) as app:
         async with async_playwright() as p:
-            b, pg = await pagina(p, sem_csp=True)
-            erros = []
-            pg.on("pageerror", lambda e: erros.append(str(e)))
-            await por_dentro(pg, app.url)
+            b, pg = await page(p, without_csp=True)
+            errors = []
+            pg.on("pageerror", lambda e: errors.append(str(e)))
+            await on_the_inside(pg, app.url)
 
             # nada (ou não um objeto): tudo de início
-            vazio = await pg.evaluate("[ECO_T.normaliza(null), ECO_T.normaliza('texto')]")
-            for v in vazio:
+            empty = await pg.evaluate("[ECO_T.normalizes(null), ECO_T.normalizes('texto')]")
+            for v in empty:
                 check(v["lista"] == [] and v["raio_km"] == 2 and v["roteiro"]["paradas"] == 2 and v["cotidiano"]["estoque"] == "normal",
                       "sem configuração: os valores de início")
-            check(vazio[0]["categorias"] == await pg.evaluate("ECO_T.D.categorias.map((x) => x.id)"), "sem categorias: as de início")
+            check(empty[0]["categorias"] == await pg.evaluate("ECO_T.D.categorias.map((x) => x.id)"), "sem categorias: as de início")
 
-            icone, setor = await pg.evaluate("[ECO_T.ICONES_LISTA[0], Object.keys(ECO_T.SETORES)[0]]")
-            n = await pg.evaluate("(c) => ECO_T.normaliza(c)", {
+            icon_name, department = await pg.evaluate("[ECO_T.LIST_ICONS[0], Object.keys(ECO_T.DEPARTMENTS)[0]]")
+            n = await pg.evaluate("(c) => ECO_T.normalizes(c)", {
                 "categorias": ["mercados"],
                 "sync": {"ativo": True, "entidade": "todo.compras_exemplo", "enviar_novos": False},
                 "listas": [None, {"id": "Com Espaço", "nome": "Ruim"}, {"id": "sem-nome", "nome": "   "},
-                           {"id": "semanal", "nome": "Compra semanal", "icone": icone}, {"id": "mensal", "nome": "Compra mensal", "icone": "nao-existe"}],
+                           {"id": "semanal", "nome": "Compra semanal", "icone": icon_name}, {"id": "mensal", "nome": "Compra mensal", "icone": "nao-existe"}],
                 "lista": ["Feijão de Exemplo", {"produto": ""}, {"compras": []},
-                          {"produto": "Café de Exemplo", "origem": "ha", "similares": 1, "ean": "7891234567895", "qtd": 3, "setor": setor,
+                          {"produto": "Café de Exemplo", "origem": "ha", "similares": 1, "ean": "7891234567895", "qtd": 3, "setor": department,
                            "desde": "2026-01-02T10:00:00-03:00", "listas": ["semanal", "semanal", "nao-existe"],
                            "escolha": {"rede": "merc-azul", "q": "x", "obs": "Pacote", "sim": 1}},
                           {"produto": "Sal de Exemplo", "origem": "outro", "ean": "123", "setor": "nao-existe", "desde": "2026-01-02",
                            "listas": ["nao-existe"], "escolha": {"q": 2}}],
                 "historico": [None, {"compras": []},
-                              {"produto": "Óleo de Exemplo", "compras": ["2026-01-01", "ontem"], "ean": "12345678", "similares": True, "setor": setor, "saiu": "2026-02-01"},
+                              {"produto": "Óleo de Exemplo", "compras": ["2026-01-01", "ontem"], "ean": "12345678", "similares": True, "setor": department, "saiu": "2026-02-01"},
                               {"produto": "Açúcar de Exemplo", "ean": "1", "similares": "sim", "setor": "nao-existe"}],
                 "perfil": {"nunca_produtos": ["   ", "Leite de Exemplo"]},
                 "cotidiano": {"estoque": "bastante", "avisar": "dia"},
@@ -56,17 +56,17 @@ async def main():
             })
             check(n["sync"] == {"ativo": True, "entidade": "todo.compras_exemplo", "enviar_novos": False, "enviar_acabando": True}, f"sync ({n['sync']})")
             check(n["categorias"] == ["mercados", "online"], "quem já usava ganha a aba Online")
-            check([(x["id"], x.get("icone")) for x in n["listas"]] == [("semanal", icone), ("mensal", None)], f"listas: o id e o nome valem; o ícone só dos conhecidos ({n['listas']})")
+            check([(x["id"], x.get("icone")) for x in n["listas"]] == [("semanal", icon_name), ("mensal", None)], f"listas: o id e o nome valem; o ícone só dos conhecidos ({n['listas']})")
             prods = [i["produto"] for i in n["lista"]]
             check(prods == ["Feijão de Exemplo", "Café de Exemplo", "Sal de Exemplo"], f"os itens sem produto saem ({prods})")
-            cafe, sal = n["lista"][1], n["lista"][2]
-            check(cafe["origem"] == "ha" and cafe["similares"] is True and cafe["ean"] == "7891234567895" and cafe["qtd"] == 3 and cafe["setor"] == setor
-                  and cafe["desde"].startswith("2026-01-02T") and cafe["listas"] == ["semanal"]
-                  and cafe["escolha"] == {"rede": "merc-azul", "q": None, "obs": "Pacote", "sim": True}, f"o item com tudo ({cafe})")
-            check(all(sal.get(k) is None for k in ("origem", "ean", "setor", "desde", "listas", "escolha")), f"o item com o que não vale ({sal})")
+            coffee, salt = n["lista"][1], n["lista"][2]
+            check(coffee["origem"] == "ha" and coffee["similares"] is True and coffee["ean"] == "7891234567895" and coffee["qtd"] == 3 and coffee["setor"] == department
+                  and coffee["desde"].startswith("2026-01-02T") and coffee["listas"] == ["semanal"]
+                  and coffee["escolha"] == {"rede": "merc-azul", "q": None, "obs": "Pacote", "sim": True}, f"o item com tudo ({coffee})")
+            check(all(salt.get(k) is None for k in ("origem", "ean", "setor", "desde", "listas", "escolha")), f"o item com o que não vale ({salt})")
             h = n["historico"]
             check([x["produto"] for x in h] == ["Óleo de Exemplo", "Açúcar de Exemplo"] and h[0]["compras"] == ["2026-01-01"] and h[0]["ean"] == "12345678"
-                  and h[0]["similares"] is True and h[0]["setor"] == setor and all(h[1].get(k) is None for k in ("ean", "similares", "setor")),
+                  and h[0]["similares"] is True and h[0]["setor"] == department and all(h[1].get(k) is None for k in ("ean", "similares", "setor")),
                   f"o histórico ({h})")
             check(n["perfil"]["nunca_produtos"] == ["Leite de Exemplo"], "nunca: o texto vazio sai")
             check(n["cotidiano"]["estoque"] == "bastante" and n["cotidiano"]["avisar"] == "dia", "o cotidiano")
@@ -85,32 +85,32 @@ async def main():
                   f"o id que não vale ganha um; sem o desde, hoje ({rep[1]})")
             check(rep[2]["unidade"] == "dia" and rep[2]["origem"] == "inventario", f"sem a unidade, dia ({rep[2]})")
             check({k: v for k, v in n["repor"].items() if v is not None} == {"cronologia": True, "inventario": False, "memoria": True, "sair": False, "limite": False, "limite_cat": "", "casa": False, "alergia": False, "generico": False, "fotos": False}, "as chaves da Reposição")
-            car = await pg.evaluate("(c) => ECO_T.normaliza(c).roteiro.carro", {"roteiro": {"carro": "não é um objeto"}})
-            check(car == {"ligado": False, "km_l": 10, "combustivel": "gasolina", "litro": None}, f"o carro que não é um objeto: o de início ({car})")
+            car_icon = await pg.evaluate("(c) => ECO_T.normalizes(c).roteiro.carro", {"roteiro": {"carro": "não é um objeto"}})
+            check(car_icon == {"ligado": False, "km_l": 10, "combustivel": "gasolina", "litro": None}, f"o carro que não é um objeto: o de início ({car_icon})")
 
-            # -- repParecido (o Comprei hoje acha o item da Reposição pelo nome igual ou parecido)
-            par = await pg.evaluate("""(() => { const P = ECO_T.repParecido, L = ['Filtro de Água', 'Filtro de água grande', 'Ração de Gato', 'Sabão'];
+            # -- restock_similar (o Comprei hoje acha o item da Reposição pelo nome igual ou parecido)
+            pair = await pg.evaluate("""(() => { const P = ECO_T.restockSimilar, L = ['Filtro de Água', 'Filtro de água grande', 'Ração de Gato', 'Sabão'];
               return [P('filtro de agua', L), P('', L), P('Filtro', L), P('Filtro de água grande azul', L), P('Ração de Cachorro', L), P('Detergente', L), P('Sabão em pó', ['', 'Sabão'])]; })()""")
-            check(par[0] == "Filtro de Água", f"repParecido: o nome igual, sem acento nem maiúscula ({par[0]})")
-            check(par[1] is None, "repParecido: sem palavras, nada")
-            check(par[2] == "Filtro de Água", f"repParecido: as palavras dele dentro das do outro, o de menos diferença ({par[2]})")
-            check(par[3] == "Filtro de água grande", f"repParecido: as palavras do outro dentro das dele ({par[3]})")
-            check(par[4] is None and par[5] is None, f"repParecido: a outra palavra ou outra coisa, nada ({par[4:6]})")
-            check(par[6] == "Sabão", f"repParecido: o nome vazio da lista fica de fora ({par[6]})")
+            check(pair[0] == "Filtro de Água", f"repParecido: o nome igual, sem acento nem maiúscula ({pair[0]})")
+            check(pair[1] is None, "repParecido: sem palavras, nada")
+            check(pair[2] == "Filtro de Água", f"repParecido: as palavras dele dentro das do outro, o de menos diferença ({pair[2]})")
+            check(pair[3] == "Filtro de água grande", f"repParecido: as palavras do outro dentro das dele ({pair[3]})")
+            check(pair[4] is None and pair[5] is None, f"repParecido: a outra palavra ou outra coisa, nada ({pair[4:6]})")
+            check(pair[6] == "Sabão", f"repParecido: o nome vazio da lista fica de fora ({pair[6]})")
 
             # -- as medidas (o tamanho, o preço por unidade e o nome da unidade)
             med = await pg.evaluate("""(() => { const T = ECO_T, L = {unidade: 'L'}, K = {unidade: 'kg'}, U = {unidade: 'un'}, R = {unidade: 'un', rotulo: 'rolo'}, M = {unidade: 'm'};
-              return [T.medidaTxt(0.5, L), T.medidaTxt(0.25, K), T.medidaTxt(2, R), T.medidaTxt(1, R), T.medidaTxt(1, U), T.medidaTxt(3, U), T.medidaTxt(2, M), T.medidaTxt(2, L),
-                T.porUn(10, 2, U), T.porUn(10, 4, R), T.porUn(9, 3, K),
-                T.nomeUn(R), T.nomeUn(U), T.nomeUn(L), T.nomeUn(K), T.nomeUn(M)].map((s) => s.replace(/\\u00a0/g, ' ')); })()""")
+              return [T.measurementTxt(0.5, L), T.measurementTxt(0.25, K), T.measurementTxt(2, R), T.measurementTxt(1, R), T.measurementTxt(1, U), T.measurementTxt(3, U), T.measurementTxt(2, M), T.measurementTxt(2, L),
+                T.perUnit(10, 2, U), T.perUnit(10, 4, R), T.perUnit(9, 3, K),
+                T.unitName(R), T.unitName(U), T.unitName(L), T.unitName(K), T.unitName(M)].map((s) => s.replace(/\\u00a0/g, ' ')); })()""")
             check(med == ["500 ml", "250 g", "2 rolos", "1 rolo", "1 unidade", "3 unidades", "2 m", "2 L",
                           "R$ 5,00 por unidade", "R$ 2,50 por rolo", "R$ 3,00/kg",
                           "rolo", "unidade", "litro", "quilo", "metro"], f"as medidas ({med})")
 
-            # -- decisaoOnline: na loja ou pedir online
+            # -- online_decision: na loja ou pedir online
             dec = await pg.evaluate("""(() => { const T = ECO_T, G = T.G; G['onl-exemplo'] = {nome: 'Loja Online Exemplo', cat: 'online'}; G['merc-exemplo'] = {nome: 'Mercado Exemplo', cat: 'mercados'};
               const loja = (v) => ({id: 'merc-exemplo', v, online: false}), net = (v, x) => Object.assign({id: 'onl-exemplo', v, online: true, frete: 0}, x || {});
-              const D = (r, p, dc) => renderDetached(T.decisaoOnline(r, p, dc)).textContent.replace(/\\u00a0/g, ' ');
+              const D = (r, p, dc) => renderDetached(T.onlineDecision(r, p, dc)).textContent.replace(/\\u00a0/g, ' ');
               return [
                 D({}, [loja(10)]),
                 D({}, [net(9, {prazo: 0, obs: 'Pacote econômico'})]),
@@ -136,18 +136,18 @@ async def main():
                   f"o tamanho maior na loja vence o avulso online ({dec[9]})")
             check("Avulso online: R$ 12,00" in dec[10] and "chega em 3 dias" in dec[10], f"o avulso online, com o tamanho maior online ({dec[10]})")
 
-            # -- linhaOferta: o que a linha de uma oferta diz (o frete, o prazo, o vendedor, o importado, o menu de esconder)
+            # -- offer_row: o que a linha de uma oferta diz (o frete, o prazo, o vendedor, o importado, o menu de esconder)
             of = await pg.evaluate("""(() => { const T = ECO_T, G = T.G; G['onl-exemplo'] = {nome: 'Loja Online Exemplo', cat: 'online'};
               const txt = (h) => renderDetached(h).textContent.replace(/\\u00a0/g, ' ');
               const o = (x) => Object.assign({rede: 'onl-exemplo', produto: 'Café de Exemplo 500 g', preco_oferta: 15, fonte: 'https://loja.exemplo/cafe'}, x);
-              const r = [txt(T.linhaOferta(o({frete: 5, prazo_dias: 0, vendedor: 'Exemplo Ltda', importado: true}), null)),
-                txt(T.linhaOferta(o({frete: 0, prazo_dias: 1, vendedor: 'Exemplo Ltda', oficial: true}), null)),
-                txt(T.linhaOferta(o({frete_carrinho: true, prazo_dias: 4, preco_normal: 20, tipo: 'promo'}), null))];
-              const a = o({produto: 'Biscoito de Exemplo', tags: ['bebe']}), id = T.idOf(a), m0 = T.menuAberto, t0 = T.termoAberto;
-              T.menuAberto = id; T.termoAberto = null; r.push(txt(T.linhaOferta(a, null)));
-              T.termoAberto = id; r.push(!!renderDetached(T.linhaOferta(a, null)).querySelector('.termo-form'));
-              T.menuAberto = m0; T.termoAberto = t0;
-              r.push(T.idOf({rede: 'x', produto: 'y'}), T.idOf({id: 'z'}), T.precoDaOferta({preco_oferta: '10', frete: 2}), T.precoDaOferta({preco_oferta: 10}));
+              const r = [txt(T.offerRow(o({frete: 5, prazo_dias: 0, vendedor: 'Exemplo Ltda', importado: true}), null)),
+                txt(T.offerRow(o({frete: 0, prazo_dias: 1, vendedor: 'Exemplo Ltda', oficial: true}), null)),
+                txt(T.offerRow(o({frete_carrinho: true, prazo_dias: 4, preco_normal: 20, tipo: 'promo'}), null))];
+              const a = o({produto: 'Biscoito de Exemplo', tags: ['bebe']}), id = T.idOf(a), m0 = T.openMenu, t0 = T.openTerm;
+              T.openMenu = id; T.openTerm = null; r.push(txt(T.offerRow(a, null)));
+              T.openTerm = id; r.push(!!renderDetached(T.offerRow(a, null)).querySelector('.termo-form'));
+              T.openMenu = m0; T.openTerm = t0;
+              r.push(T.idOf({rede: 'x', produto: 'y'}), T.idOf({id: 'z'}), T.offerPrice({preco_oferta: '10', frete: 2}), T.offerPrice({preco_oferta: 10}));
               return r; })()""")
             check("Frete R$ 5,00" in of[0] and "Chega hoje" in of[0] and "Vendido por Exemplo Ltda" in of[0] and "Importado" in of[0], f"a oferta com frete ({of[0]})")
             check("Frete grátis" in of[1] and "Chega em 1 dia" in of[1] and "Loja oficial" in of[1], f"a oferta com frete grátis ({of[1]})")
@@ -156,24 +156,24 @@ async def main():
             check(of[4] is True, "o Nunca com a palavra para trocar")
             check(of[5:] == ["x|y", "z", 12, 10], f"idOf e precoDaOferta ({of[5:]})")
 
-            # -- blocoComparar: o Comparar preço de uma oferta
+            # -- compare_block: o Comparar preço de uma oferta
             cmp = await pg.evaluate("""(() => { const T = ECO_T, C = T.COMP, o = {rede: 'onl-exemplo', produto: 'Café de Exemplo', preco_oferta: 15};
               const txt = (h) => { const d = renderDetached(h); return [d.textContent.replace(/\\u00a0/g, ' '), d.querySelectorAll('li.barato').length, d.querySelectorAll('a.i-chip').length, d.querySelectorAll('[title]').length]; };
               C.c1 = {em: '2026-01-05T12:00:00-03:00', precos: [{loja: 'Mercado A', preco: 12, equivale: 12, quantidade: 0.5, unidade: 'kg', fonte: 'https://a.exemplo/cafe', obs: 'Pacote'}, {loja: 'Mercado B', preco: 14, equivale: 14, carrinho: true}]};
               C.c2 = {precos: [{loja: 'Mercado A', preco: 12, equivale: 12}]};
               C.c3 = {em: new Date().toISOString(), precos: [{loja: 'Mercado C', preco: 18, equivale: 18}]};
               C.c4 = {precos: []};
-              const r = ['c1', 'c2', 'c3', 'c4', 'nenhum'].map((k) => txt(T.blocoComparar(o, k)));
+              const r = ['c1', 'c2', 'c3', 'c4', 'nenhum'].map((k) => txt(T.compareBlock(o, k)));
               ['c1', 'c2', 'c3', 'c4'].forEach((k) => delete C[k]); return r; })()""")
             check(cmp[0][0].startswith("Mais barato em 2 lojas · 05/01") and cmp[0][1:] == [2, 1, 1] and "500 g" in cmp[0][0] and "+ frete" in cmp[0][0], f"mais barato em 2 lojas, com o dia ({cmp[0]})")
             check(cmp[1][0].startswith("Mais barato em outra loja"), f"mais barato em outra loja ({cmp[1]})")
             check(cmp[2][0].startswith("Menor preço entre 2 lojas") and "·" not in cmp[2][0].split("Mercado")[0], f"o menor, de hoje sem o dia ({cmp[2]})")
             check(cmp[3][0] == "", f"nada nas outras: nenhum texto (1.108.0) ({cmp[3]})")
             check(cmp[4][0] == "", "sem comparar, nada")
-            check(not erros, f"nenhum erro na tela ({erros})")
+            check(not errors, f"nenhum erro na tela ({errors})")
             await b.close()
 
 
 if __name__ == "__main__":
     asyncio.run(main())
-    resumo()
+    summary()

@@ -7,24 +7,24 @@ import zoneinfo
 
 from playwright.async_api import async_playwright
 
-from base_e2e import CEP, App, check, espera, pagina, resumo, shot
+from base_e2e import CEP, App, check, waits, page, summary, shot
 
-HOJE = datetime.datetime.now(zoneinfo.ZoneInfo("America/Sao_Paulo")).date()
-dia = lambda n: (HOJE + datetime.timedelta(days=n)).isoformat()
+TODAY = datetime.datetime.now(zoneinfo.ZoneInfo("America/Sao_Paulo")).date()
+day = lambda n: (TODAY + datetime.timedelta(days=n)).isoformat()
 
 
 def config():
     return {"cep": CEP, "raio_km": 5, "categorias": ["mercados"],
             "lista": [{"produto": "Creme de mãos Lume 50 g"}, {"produto": "Leite integral"}],
-            "reposicao": [{"id": "aaaa1", "nome": "Creme de mãos", "cada": 1, "unidade": "mes", "desde": dia(-40)}]}
+            "reposicao": [{"id": "aaaa1", "nome": "Creme de mãos", "cada": 1, "unidade": "mes", "desde": day(-40)}]}
 
 
 async def main():
     async with async_playwright() as p:
-        for largura, escuro in ((390, True), (320, False)):
-            tag = f"{largura} px {'escuro' if escuro else 'claro'}"
-            with App(config(), buscar=False) as app:
-                b, pg = await pagina(p, largura=largura, escuro=escuro, abertos=True)
+        for width, dark_tone in ((390, True), (320, False)):
+            tag = f"{width} px {'escuro' if dark_tone else 'claro'}"
+            with App(config(), fetch=False) as app:
+                b, pg = await page(p, width=width, dark_tone=dark_tone, open_items=True)
                 await pg.goto(app.url)
                 await pg.wait_for_selector("[data-comprei]")
                 check(await pg.locator("#repComprou").is_hidden(), f"{tag}: sem compra, sem a pergunta")
@@ -34,18 +34,18 @@ async def main():
                 await pg.wait_for_timeout(400)
                 check(await pg.locator("#repComprou").is_hidden(), f"{tag}: o leite não está na Reposição: sem a pergunta")
                 await pg.wait_for_timeout(300)
-                leite = lambda: next(i for i in app.config_salva()["lista"] if i["produto"] == "Leite integral")  # noqa: E731
-                check(leite().get("compras") == [dia(0)] and "Comprado: Leite integral" in await pg.inner_text("#toast"), f"{tag}: o leite comprado hoje ({leite()})")
+                milk = lambda: next(i for i in app.saved_config()["lista"] if i["produto"] == "Leite integral")  # noqa: E731
+                check(milk().get("compras") == [day(0)] and "Comprado: Leite integral" in await pg.inner_text("#toast"), f"{tag}: o leite comprado hoje ({milk()})")
                 await pg.click("#toast #selDesfazer")
                 await pg.wait_for_timeout(600)
-                check(not leite().get("compras"), f"{tag}: o Desfazer tira a compra ({leite()})")
+                check(not milk().get("compras"), f"{tag}: o Desfazer tira a compra ({milk()})")
                 # comprado e desfeito, o creme volta para a Hora de repor e a pergunta sai
                 await pg.locator(".item", has_text="Creme de mãos Lume 50 g").locator("[data-comprei]").click()
                 await pg.wait_for_selector("#repComprou:not([hidden])")
                 await pg.click("#toast #selDesfazer")
                 await pg.wait_for_timeout(600)
-                check(await pg.locator("#repComprou").is_hidden() and await pg.locator("#repAgora").is_visible() and app.config_salva()["reposicao"][0]["desde"] == dia(-40),
-                      f"{tag}: desfeito, a Reposição como era, sem a pergunta ({app.config_salva()['reposicao']})")
+                check(await pg.locator("#repComprou").is_hidden() and await pg.locator("#repAgora").is_visible() and app.saved_config()["reposicao"][0]["desde"] == day(-40),
+                      f"{tag}: desfeito, a Reposição como era, sem a pergunta ({app.saved_config()['reposicao']})")
                 # o item parecido com o da Reposição: recomeça de hoje e pergunta
                 await pg.locator(".item", has_text="Creme de mãos Lume 50 g").locator("[data-comprei]").click()
                 await pg.wait_for_selector("#repComprou:not([hidden])")
@@ -55,20 +55,20 @@ async def main():
                 check([o[0] for o in ops] == ["1 semana", "15 dias", "1 mês", "2 meses", "3 meses", "6 meses", "1 ano", "2 anos", "Outro"], f"{tag}: os tempos ({ops})")
                 check([o[0] for o in ops if o[1] == "true"] == ["1 mês"], f"{tag}: o de hoje vem marcado")
                 check(await pg.locator("#repAgora").is_hidden(), f"{tag}: comprado, sai da Hora de repor")
-                await espera(pg, "() => true")
+                await waits(pg, "() => true")
                 await pg.wait_for_timeout(600)
-                rep = app.config_salva()["reposicao"][0]
-                check(rep["desde"] == dia(0) and rep["cada"] == 1, f"{tag}: a Reposição recomeça de hoje, com o mesmo A cada ({rep})")
+                rep = app.saved_config()["reposicao"][0]
+                check(rep["desde"] == day(0) and rep["cada"] == 1, f"{tag}: a Reposição recomeça de hoje, com o mesmo A cada ({rep})")
                 check(await pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"{tag}: nada passa da largura")
                 hs = await pg.evaluate("[...document.querySelectorAll('#repComprouOp .pick, #repComprouNao')].map(b => b.offsetHeight)")
                 check(set(hs) == {50}, f"{tag}: tudo com 50 px ({hs})")
-                await shot(pg, f"comprou-{largura}")
+                await shot(pg, f"comprou-{width}")
                 await pg.locator("#repComprouOp .pick", has_text="3 meses").click()
                 await pg.wait_for_timeout(700)
                 check(await pg.locator("#repComprou").is_hidden(), f"{tag}: escolhido, a pergunta sai")
-                rep = app.config_salva()["reposicao"][0]
-                check((rep["cada"], rep["unidade"], rep["desde"]) == (3, "mes", dia(0)), f"{tag}: o A cada vira 3 meses ({rep})")
-                check(len(app.config_salva()["reposicao"]) == 1, f"{tag}: o item parecido é o mesmo: não entra outro")
+                rep = app.saved_config()["reposicao"][0]
+                check((rep["cada"], rep["unidade"], rep["desde"]) == (3, "mes", day(0)), f"{tag}: o A cada vira 3 meses ({rep})")
+                check(len(app.saved_config()["reposicao"]) == 1, f"{tag}: o item parecido é o mesmo: não entra outro")
                 # Agora não: fecha sem mudar o A cada
                 await pg.reload()
                 await pg.wait_for_selector("[data-comprei]")
@@ -76,10 +76,10 @@ async def main():
                 await pg.wait_for_selector("#repComprou:not([hidden])")
                 await pg.click("#repComprouNao")
                 await pg.wait_for_timeout(300)
-                check(await pg.locator("#repComprou").is_hidden() and app.config_salva()["reposicao"][0]["cada"] == 3, f"{tag}: Agora não deixa como está")
-                check(not pg.erros, f"{tag}: sem erros na página {pg.erros}")
+                check(await pg.locator("#repComprou").is_hidden() and app.saved_config()["reposicao"][0]["cada"] == 3, f"{tag}: Agora não deixa como está")
+                check(not pg.errors, f"{tag}: sem erros na página {pg.errors}")
                 await b.close()
 
 
 asyncio.run(main())
-resumo()
+summary()

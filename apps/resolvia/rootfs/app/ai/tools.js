@@ -6,16 +6,16 @@
 // the name of the task (points, rooms, equipment, Serviço externo). The tools follow what is on in the app: without
 // points, no points; without rooms, no rooms (the same as the screens).
 import { Manual } from "../shared/manual.js";
-import { MIMES, correriaFiles, noArquivo } from "../shared/ai-attachments.js";
-import { taskKey, externalValue, passosList, MAX_PHOTOS } from "../data/store.js";
-import { dueText, pendencias, graficos } from "../reports/report.js";
-import { rotulo, fixa, primeira, seguinte, intervalo, mesDaPrimeira } from "../services/repeat-types.js";
-import { feriado } from "../shared/holidays.js";
-import { consertoOk, warrantyDays } from "../services/repairs.js";
-import { TEMPO_MAX } from "../services/per-task.js";
-import { cargas, divide, mesmoNome, POR } from "../services/split-tasks.js";
-import { argumentoDesconhecido } from "../shared/correria.js";
-import { leAgora } from "../shared/retry.js";
+import { MIMES, correriaFiles, inArchive } from "../shared/ai-attachments.js";
+import { taskKey, externalValue, stepsList, MAX_PHOTOS } from "../data/store.js";
+import { dueText, pendingIssues, charts } from "../reports/report.js";
+import { label, pinned, first, following, interval, firstMonth } from "../services/repeat-types.js";
+import { holiday } from "../shared/holidays.js";
+import { repairOk, warrantyDays } from "../services/repairs.js";
+import { TIME_MAX } from "../services/per-task.js";
+import { loads, divide, sameName, BY } from "../services/split-tasks.js";
+import { unknownArgument } from "../shared/correria.js";
+import { readNow } from "../shared/retry.js";
 
 const F = { CREATE: 1, DELETE: 2, UPDATE: 4, DUE_DATE: 16, DUE_DATETIME: 32, DESCRIPTION: 64 };
 const has = (features, flag) => ((features || 0) & flag) === flag;
@@ -24,9 +24,9 @@ const MAX_SHOW = 50; // in each part of the resumo
 const WEEKDAY = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
 const pad = (n) => String(n).padStart(2, "0");
 const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const SEM_CONSERTOS = "Quem consertou está desligado no ResolvIA (Mais › Configurações › Opções › Quem faz).";
-const maisDias = (dia, n) => {
-  const d = new Date(`${dia}T12:00:00Z`);
+const NO_REPAIRS = "Quem consertou está desligado no ResolvIA (Mais › Configurações › Opções › Quem faz).";
+const moreDays = (day, n) => {
+  const d = new Date(`${day}T12:00:00Z`);
   return Number.isNaN(d.getTime()) ? "" : new Date(d.getTime() + n * 86400000).toISOString().slice(0, 10);
 };
 const fold = (s) =>
@@ -38,7 +38,7 @@ const fold = (s) =>
     .trim();
 const line = (v, max = 255) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
 const json = (v) => JSON.stringify(v);
-const AGORA_MAX = 40; // The lines of the tool agora. Com 8, as de hoje e o resto das atrasadas ficavam de fora
+const NOW_MAX = 40; // The lines of the tool agora. Com 8, as de hoje e o resto das atrasadas ficavam de fora
 // the CronologIA marks the tasks it keeps here with "[cr:<tag>]" in the notes (points.js on the screen)
 const MARK = /\s*\[cr:[0-9a-f]{8}\]/g;
 const stripMark = (s) => String(s || "").replace(MARK, "").trim();
@@ -52,23 +52,23 @@ const specOf = (rule) => {
 };
 const sameSpec = (a, rule) => JSON.stringify(a) === JSON.stringify(specOf(rule));
 const repeats = (spec) => !!(spec && (spec.tipo || spec.days));
-const SEMANA = ["domingo", "segunda", "terca", "quarta", "quinta", "sexta", "sabado"];
+const WEEK = ["domingo", "segunda", "terca", "quarta", "quinta", "sexta", "sabado"];
 const NOBODY = new Set(["ninguem", "ninguem do placar", "nenhum", "sem pontos"]);
 const empty = (v) => v === undefined || v === null || v === "" || v === 0 || v === false || (Array.isArray(v) && !v.length);
 // what editar_tarefa can change
 const EDITS = ["texto", "prazo", "horario", "notas", "passos", "minutos", "de_quem", "como_se_faz", "chegar_em", "repetir_dias", "repetir_semana", "repetir_dia_mes", "repetir_ano", "repetir_meses", "repetir_dias_uteis", "pontos", "comodos", "equipamentos", "externo", "mover_para"];
 
-export const INSTRUCOES =
+export const INSTRUCTIONS =
   "ResolvIA: as listas de tarefas da casa no Home Assistant (afazeres, compras, manutenção), com prazos, repetição e pontos. " +
   "Datas AAAA-MM-DD (ou hoje, amanhã) e horários HH:MM. Comece por resolvia_resumo: os ids das listas (todo.…) e das tarefas " +
   "(todo.…:…) servem nas outras ferramentas. Antes de gravar, diga à pessoa o que vai ser feito.";
 
 /** A wrong argument (400): the message says what is accepted, so the AI can try again. */
 /** As fotos que o CorrerIA mandou (anexos, todas; ou só o anexo): [{jpg}] ou [{erro}] de cada uma, até 6. */
-export function fotosDe(anexo, anexos) {
-  const tem = (x) => !!x && typeof x === "object" && typeof x.b64 === "string" && !!x.b64;
-  const lista = (Array.isArray(anexos) && anexos.length ? anexos : [anexo]).filter(tem).slice(0, 6);
-  return lista.map((x) => {
+export function photosOf(attachment, attachments) {
+  const has = (x) => !!x && typeof x === "object" && typeof x.b64 === "string" && !!x.b64;
+  const itemList = (Array.isArray(attachments) && attachments.length ? attachments : [attachment]).filter(has).slice(0, 6);
+  return itemList.map((x) => {
     const b64 = x.b64.replace(/^data:[^,]*,/, "");
     const jpg = Buffer.from(b64, "base64");
     if (jpg.length < 100 || jpg[0] !== 0xff || jpg[1] !== 0xd8) return { erro: "A foto precisa ser JPEG. Peça para a pessoa mandar como foto, não como arquivo." };
@@ -77,7 +77,7 @@ export function fotosDe(anexo, anexos) {
   });
 }
 
-export class ErroFerramenta extends Error {
+export class ToolError extends Error {
   constructor(message) {
     super(message);
     this.status = 400;
@@ -85,23 +85,23 @@ export class ErroFerramenta extends Error {
 }
 
 /** A tool that does not exist (404). */
-export class FerramentaDesconhecida extends Error {
-  constructor(nome) {
-    super(`Ferramenta desconhecida: ${line(nome, 60)}.`);
+export class UnknownTool extends Error {
+  constructor(name) {
+    super(`Ferramenta desconhecida: ${line(name, 60)}.`);
     this.status = 404;
   }
 }
 
-const err = (m) => new ErroFerramenta(m);
+const err = (m) => new ToolError(m);
 
 // ------------------------------------------------------------------ the list
 
 const obj = (props, required = []) => ({ type: "object", properties: props, required, additionalProperties: false });
 const DATA = { type: "string", description: "AAAA-MM-DD, hoje ou amanhã." };
 const ID = { type: "string", description: "O id da tarefa (todo.lista:…, de resolvia_resumo ou resolvia_tarefas) ou o nome dela." };
-const LISTA = { type: "string", description: "O id da lista (todo.…) ou o nome dela." };
+const ITEM_LIST = { type: "string", description: "O id da lista (todo.…) ou o nome dela." };
 export const MANUAL = new Manual("ResolvIA"); // o DOCS.md, lido na primeira pergunta
-const CORES = ["vermelho", "coral", "laranja", "ouro", "verde", "menta", "turquesa", "azul", "indigo", "lilas", "rosa", "grafite"];
+const COLORS = ["vermelho", "coral", "laranja", "ouro", "verde", "menta", "turquesa", "azul", "indigo", "lilas", "rosa", "grafite"];
 
 /** What can be set on a task, by what is on in the app (on: {due, repeat, points, rooms, equips, ext}). */
 function taskProps(on, edit) {
@@ -115,7 +115,7 @@ function taskProps(on, edit) {
   p.notas = { type: "string", description: edit ? "Detalhes; vazio apaga." : "Detalhes, links." };
   // Os passos de uma tarefa (ficam no ResolvIA; o Home Assistant e a Alexa mostram só a tarefa)
   p.passos = { type: "array", items: { type: "string" }, description: edit ? "Os passos da tarefa, na ordem, no lugar dos de antes (o que continua igual fica como estava, feito ou por fazer); [] tira todos." : "Os passos da tarefa, na ordem, para riscar um por um." };
-  if (on.tempo) p.minutos = { type: "integer", minimum: edit ? 0 : 1, maximum: TEMPO_MAX, description: `Quanto tempo a tarefa leva, em minutos${edit ? "; 0 tira" : ""}.` };
+  if (on.tempo) p.minutos = { type: "integer", minimum: edit ? 0 : 1, maximum: TIME_MAX, description: `Quanto tempo a tarefa leva, em minutos${edit ? "; 0 tira" : ""}.` };
   if (on.dividir) p.de_quem = { type: "string", description: `De quem é a tarefa: o nome da pessoa da casa${edit ? "; vazio tira" : ""}.` };
   if (on.folha) p.como_se_faz = { type: "string", description: `A folha do MemorIA que explica a tarefa passo a passo: o título ou o id dela${edit ? "; vazio tira" : ""}.` };
   // Os lugares do mapa do Home Assistant: quem chega recebe a tarefa no celular
@@ -123,7 +123,7 @@ function taskProps(on, edit) {
   if (on.repeat) {
     p.repetir_dias = { type: "integer", minimum: edit ? 0 : 1, maximum: 365, description: `Volta sozinha N dias depois de concluída (1 todo dia, 7 toda semana, 30 todo mês)${edit ? "; 0 para de repetir" : ""}.` };
     // The fixed ones, on the calendar
-    p.repetir_semana = { type: "array", items: { type: "string", enum: SEMANA }, description: `Repetição fixa: depois de concluída, volta no próximo dia marcado da semana (["segunda"]: toda segunda, como o lixo reciclável). No lugar de repetir_dias${edit ? "; [] para de repetir" : ""}.` };
+    p.repetir_semana = { type: "array", items: { type: "string", enum: WEEK }, description: `Repetição fixa: depois de concluída, volta no próximo dia marcado da semana (["segunda"]: toda segunda, como o lixo reciclável). No lugar de repetir_dias${edit ? "; [] para de repetir" : ""}.` };
     p.repetir_dia_mes = { type: "integer", minimum: edit ? 0 : 1, maximum: 31, description: `Repetição fixa: depois de concluída, volta todo mês nesse dia (5: todo dia 5, como uma conta; 31: o último dia do mês). No lugar de repetir_dias${edit ? "; 0 para de repetir" : ""}.` };
     p.repetir_ano = { type: "string", description: `Repetição fixa: volta todo ano nesse dia, DD/MM (10/01: todo 10 de janeiro, como o IPTU). No lugar de repetir_dias${edit ? '; "" para de repetir' : ""}.` };
     p.repetir_meses = { type: "integer", minimum: edit ? 0 : 2, maximum: 120, description: `Repetição fixa: volta de N em N meses, no dia do prazo da tarefa (sem prazo, no dia de hoje); 6 com o prazo em 10/01 volta em 10/07. No lugar de repetir_dias${edit ? "; 0 para de repetir" : ""}.` };
@@ -136,7 +136,7 @@ function taskProps(on, edit) {
   return p;
 }
 
-const TUDO_LIGADO = { due: true, repeat: true, points: true, rooms: true, equips: true, ext: true, consertos: true, tempo: true, dividir: true, folha: true, owners: true };
+const ALL_ENABLED = { due: true, repeat: true, points: true, rooms: true, equips: true, ext: true, consertos: true, tempo: true, dividir: true, folha: true, owners: true };
 
 /** The tools, by what is on in the app now. */
 export function toolList(on) {
@@ -157,7 +157,7 @@ export function toolList(on) {
         "As tarefas de uma lista ou de todas (as listas ocultas só pelo nome ou id), com prazo, notas" +
         `${on.repeat ? ", repetição" : ""}${on.points ? ", pontos" : ""}${on.rooms ? ", cômodos" : ""}${on.equips ? ", equipamentos" : ""} e o id. Sem nada, as pendentes de todas as listas. Diga as que vierem em listas_sem_resposta.`,
       entrada: obj({
-        lista: LISTA,
+        lista: ITEM_LIST,
         busca: { type: "string", description: "Parte do nome ou das notas." },
         ...(on.due ? { quando: { type: "string", enum: ["atrasadas", "hoje", "proximos_7_dias", "sem_prazo", "com_prazo"], description: "Pelo prazo." } } : {}),
         situacao: { type: "string", enum: ["pendentes", "concluidas", "todas"], description: "Padrão: pendentes." },
@@ -185,7 +185,7 @@ export function toolList(on) {
       titulo: "Criar tarefa",
       descricao:
         "Cria uma tarefa (ou várias, uma por linha em texto) numa lista. Um item de compra também é uma tarefa (na lista de compras). As fotos que a pessoa mandou na conversa vão junto para a tarefa (até 6; com várias tarefas, para a primeira).",
-      entrada: obj({ lista: LISTA, ...taskProps(on, false) }, ["lista", "texto"]),
+      entrada: obj({ lista: ITEM_LIST, ...taskProps(on, false) }, ["lista", "texto"]),
       grava: true,
       // O CorrerIA manda as fotos da conversa junto, se houver; sem elas, a tarefa é criada do mesmo jeito
       anexo: ["image/jpeg"],
@@ -195,7 +195,7 @@ export function toolList(on) {
       nome: "editar_tarefa",
       titulo: "Editar tarefa",
       descricao: "Muda uma tarefa (só o que vier) ou a move para outra lista (mover_para). As fotos que a pessoa mandou na conversa vão junto para a tarefa.",
-      entrada: obj({ id: ID, lista: { ...LISTA, description: "A lista da tarefa, se o id for o nome." }, ...taskProps(on, true), mover_para: { ...LISTA, description: "Move para esta lista (id ou nome)." } }, ["id"]),
+      entrada: obj({ id: ID, lista: { ...ITEM_LIST, description: "A lista da tarefa, se o id for o nome." }, ...taskProps(on, true), mover_para: { ...ITEM_LIST, description: "Move para esta lista (id ou nome)." } }, ["id"]),
       grava: true,
       anexo: ["image/jpeg"],
       anexo_opcional: true,
@@ -208,7 +208,7 @@ export function toolList(on) {
       entrada: obj(
         {
           id: ID,
-          lista: { ...LISTA, description: "A lista da tarefa, se o id for o nome." },
+          lista: { ...ITEM_LIST, description: "A lista da tarefa, se o id for o nome." },
           ...(on.points ? { quem: { type: "string", description: "Quem fez, se não foi quem está falando (um nome do placar; ninguém: sem pontos)." } } : {}),
           passo: { type: "string", description: "Só este passo da tarefa (o texto dele): a tarefa continua pendente. Com concluida false, o passo volta a ficar por fazer." },
           concluida: { type: "boolean", description: "Padrão: true." },
@@ -222,14 +222,14 @@ export function toolList(on) {
       nome: "lembrar_alguem",
       titulo: "Lembrar alguém",
       descricao: "Manda uma tarefa pendente ao celular de uma pessoa da casa, com um botão para concluir. No máximo um lembrete por tarefa a cada hora.",
-      entrada: obj({ id: ID, lista: { ...LISTA, description: "A lista da tarefa, se o id for o nome." }, pessoa: { type: "string", description: "O nome de quem recebe, como no Home Assistant." } }, ["id", "pessoa"]),
+      entrada: obj({ id: ID, lista: { ...ITEM_LIST, description: "A lista da tarefa, se o id for o nome." }, pessoa: { type: "string", description: "O nome de quem recebe, como no Home Assistant." } }, ["id", "pessoa"]),
       grava: true,
     },
     {
       nome: "apagar_tarefa",
       titulo: "Apagar tarefa",
       descricao: "Apaga uma tarefa da lista (e a repetição dela, se tiver). A resposta diz como desfazer. Para marcar como feita, use resolvia_concluir_tarefa.",
-      entrada: obj({ id: ID, lista: { ...LISTA, description: "A lista da tarefa, se o id for o nome." } }, ["id"]),
+      entrada: obj({ id: ID, lista: { ...ITEM_LIST, description: "A lista da tarefa, se o id for o nome." } }, ["id"]),
       grava: true,
       apaga: true,
     },
@@ -254,7 +254,7 @@ export function toolList(on) {
       nome: "anexar_foto",
       titulo: "Pôr a foto na tarefa",
       descricao: "Guarda numa tarefa as fotos que a pessoa acabou de mandar na conversa (até 6 fotos por tarefa). Ache a tarefa antes, com resolvia_tarefas. Só serve logo depois de a pessoa mandar uma foto.",
-      entrada: obj({ id: ID, lista: { ...LISTA, description: "A lista da tarefa, se o id for o nome." } }, ["id"]),
+      entrada: obj({ id: ID, lista: { ...ITEM_LIST, description: "A lista da tarefa, se o id for o nome." } }, ["id"]),
       grava: true,
       anexo: ["image/jpeg"],
     },
@@ -274,7 +274,7 @@ export function toolList(on) {
     nome: "comece_por_aqui",
     titulo: "Comece por aqui",
     descricao: `As tarefas que a IA do ResolvIA escolheu para começar agora (o Comece por aqui do Agora), com o porquê de cada uma e quando escolheu. Use para "o que eu faço agora?". Com de_novo true, pede à IA para escolher de novo agora, com as pendentes de hoje (gasta uma chamada da IA).${on.tempo ? " Com minutos, o que cabe nesse tempo: «tenho 20 minutos, o que dá para fazer?»." : ""}`,
-    entrada: obj({ de_novo: { type: "boolean" }, ...(on.tempo ? { minutos: { type: "integer", minimum: 1, maximum: TEMPO_MAX } } : {}) }),
+    entrada: obj({ de_novo: { type: "boolean" }, ...(on.tempo ? { minutos: { type: "integer", minimum: 1, maximum: TIME_MAX } } : {}) }),
     grava: false,
   });
   tools.push(
@@ -282,7 +282,7 @@ export function toolList(on) {
       nome: "nova_lista",
       titulo: "Nova lista",
       descricao: "Cria uma lista de tarefas no Home Assistant (uma Lista de tarefas local), com a cor no ResolvIA.",
-      entrada: obj({ nome: { type: "string" }, cor: { type: "string", enum: CORES } }, ["nome"]),
+      entrada: obj({ nome: { type: "string" }, cor: { type: "string", enum: COLORS } }, ["nome"]),
       grava: true,
     },
     {
@@ -291,9 +291,9 @@ export function toolList(on) {
       descricao: `Muda o nome que a lista tem no ResolvIA, a cor${on.owners ? ", de quem é" : ""} e se fica ativa (desmarcada, sai do Agora e vai para o fim, recolhida), como o Personalizar da tela.`,
       entrada: obj(
         {
-          lista: LISTA,
+          lista: ITEM_LIST,
           nome: { type: "string", description: "O nome novo (só no ResolvIA)." },
-          cor: { type: "string", enum: CORES },
+          cor: { type: "string", enum: COLORS },
           ...(on.owners ? { de_quem: { type: "string", description: "O nome de uma pessoa da casa; vazio ou todos: de todos." } } : {}),
           ativa: { type: "boolean" },
         },
@@ -303,14 +303,14 @@ export function toolList(on) {
     },
   );
   // O Alterar do Selecionar
-  const lote = taskProps(on, true);
-  delete lote.texto;
-  delete lote.notas;
+  const batch = taskProps(on, true);
+  delete batch.texto;
+  delete batch.notas;
   tools.push({
     nome: "alterar_tarefas",
     titulo: "Alterar várias tarefas",
     descricao: "Muda de uma vez várias tarefas (só o que vier), como o Alterar do Selecionar: o prazo, os cômodos, os equipamentos, quem faz, ou leva todas para outra lista (mover_para).",
-    entrada: obj({ ids: { type: "array", minItems: 1, maxItems: 100, items: { type: "string" }, description: "Os ids das tarefas (todo.lista:…)." }, ...lote, mover_para: { ...LISTA, description: "Move para esta lista (id ou nome)." } }, ["ids"]),
+    entrada: obj({ ids: { type: "array", minItems: 1, maxItems: 100, items: { type: "string" }, description: "Os ids das tarefas (todo.lista:…)." }, ...batch, mover_para: { ...ITEM_LIST, description: "Move para esta lista (id ou nome)." } }, ["ids"]),
     grava: true,
   });
   // O Apagar do Selecionar
@@ -333,7 +333,7 @@ export function toolList(on) {
         {
           ids: { type: "array", minItems: 2, maxItems: 100, items: { type: "string" }, description: "Os ids das tarefas (todo.lista:…)." },
           pessoas: { type: "array", items: { type: "string" }, description: "Os nomes de quem entra. Sem isso, quem está em casa agora." },
-          por: { type: "string", enum: POR.filter((p) => p === "quantidade" || on[p === "pontos" ? "points" : "tempo"]), description: "O que fica igual para todos (quantidade, se não vier)." },
+          por: { type: "string", enum: BY.filter((p) => p === "quantidade" || on[p === "pontos" ? "points" : "tempo"]), description: "O que fica igual para todos (quantidade, se não vier)." },
           trocas: { type: "array", items: obj({ id: { type: "string" }, pessoa: { type: "string" } }, ["id", "pessoa"]), description: "As tarefas que a pessoa quis em outra mão." },
           valer: { type: "boolean", description: "true: grava a divisão." },
           avisar: { type: "boolean", description: "Com valer: manda a parte de cada um no celular (true, se não vier)." },
@@ -347,7 +347,7 @@ export function toolList(on) {
     nome: "relatorio",
     titulo: "Relatório",
     descricao: `Os números do Relatório do ResolvIA: quantas pendentes${on.due ? ", atrasadas e para hoje" : ""}, por lista${on.due ? ", por prazo" : ""}${on.rooms ? ", por cômodo" : ""}${on.equips ? ", por equipamento" : ""}${on.ext ? " e quem faz" : ""}. De uma lista ou de todas as que aparecem. As tarefas em si vêm de resolvia_tarefas.`,
-    entrada: obj({ lista: LISTA }),
+    entrada: obj({ lista: ITEM_LIST }),
     grava: false,
   });
   // Quem consertou. O telefone não sai daqui: a ferramenta só diz se a casa o tem
@@ -423,7 +423,7 @@ export function toolList(on) {
       nome: "tirar_fotos",
       titulo: "Tirar fotos de uma tarefa",
       descricao: "Tira fotos de uma tarefa: as de número tal (1 é a primeira, como em resolvia_tarefas conta) ou todas. Uma foto que nenhuma tarefa usa mais é apagada.",
-      entrada: obj({ id: ID, lista: LISTA, quais: { type: "array", items: { type: "integer", minimum: 1 }, description: "Os números das fotos." }, todas: { type: "boolean" } }, ["id"]),
+      entrada: obj({ id: ID, lista: ITEM_LIST, quais: { type: "array", items: { type: "integer", minimum: 1 }, description: "Os números das fotos." }, todas: { type: "boolean" } }, ["id"]),
       grava: true,
       apaga: true,
     },
@@ -432,7 +432,7 @@ export function toolList(on) {
       nome: "anexos",
       titulo: "Anexos de uma tarefa",
       descricao: "Os anexos guardados numa tarefa (fotos e PDFs, como um boleto, um orçamento ou uma nota fiscal): o nome, o tipo, o tamanho e a data de cada um, na ordem da tela. Não lê o que está dentro.",
-      entrada: obj({ id: ID, lista: { ...LISTA, description: "A lista da tarefa, se o id for o nome." } }, ["id"]),
+      entrada: obj({ id: ID, lista: { ...ITEM_LIST, description: "A lista da tarefa, se o id for o nome." } }, ["id"]),
       grava: false,
     },
     ...(on.repeat
@@ -546,7 +546,7 @@ function dueFields(features, date, time, clearing) {
 
 // ------------------------------------------------------------------ the tools
 
-export class Ferramentas {
+export class Tools {
   /**
    * ctx: {lists() → [{id, name, features, hidden, owner, unavailable, due}] in the order of the app, items(id) → the
    * items of a list (fresh), call(service, data, entityId) → a to-do action of Home Assistant, store, recurring,
@@ -563,83 +563,83 @@ export class Ferramentas {
     return toolList(this.c.on());
   }
 
-  /** Runs a tool and returns the text for the AI. Throws ErroFerramenta (400) or FerramentaDesconhecida (404). */
-  async chamar(nome, argumentos, { pessoa = null, anexo = null, anexos = null } = {}) {
-    const a = argumentos && typeof argumentos === "object" && !Array.isArray(argumentos) ? argumentos : {};
+  /** Runs a tool and returns the text for the AI. Throws ToolError (400) or UnknownTool (404). */
+  async callFn(name, arguments_, { pessoa: person = null, anexo: attachment = null, anexos: attachments = null } = {}) {
+    const a = arguments_ && typeof arguments_ === "object" && !Array.isArray(arguments_) ? arguments_ : {};
     const on = this.c.on();
     const run = {
-      resumo: () => this.resumo(on, pessoa),
+      resumo: () => this.resumo(on, person),
       tarefas: () => this.tarefas(a, on),
       relatorio: () => this.relatorio(a, on),
       repeticoes: () => this.repeticoes(on, a),
       consertos: () => this.consertos(on, a),
-      guardar_conserto: () => this.guardarConserto(on, a),
-      pontos: () => this.pontos(on, pessoa),
-      criar_tarefa: () => this.criar(a, on, fotosDe(anexo, anexos)),
-      editar_tarefa: () => this.editar(a, on, fotosDe(anexo, anexos)),
-      concluir_tarefa: () => this.concluir(a, on, pessoa),
-      lembrar_alguem: () => this.lembrarAlguem(a, pessoa),
+      guardar_conserto: () => this.storeFix(on, a),
+      pontos: () => this.pontos(on, person),
+      criar_tarefa: () => this.criar(a, on, photosOf(attachment, attachments)),
+      editar_tarefa: () => this.editar(a, on, photosOf(attachment, attachments)),
+      concluir_tarefa: () => this.concluir(a, on, person),
+      lembrar_alguem: () => this.remindSomeone(a, person),
       apagar_tarefa: () => this.apagar(a),
       apagados: () => this.apagados(),
-      trazer_de_volta: () => this.trazerDeVolta(a),
-      anexar_foto: () => this.anexarFoto(a, anexo, anexos),
-      comece_por_aqui: () => this.comece(a, on),
+      trazer_de_volta: () => this.bringBack(a),
+      anexar_foto: () => this.attachPhoto(a, attachment, attachments),
+      comece_por_aqui: () => this.begin(a, on),
       opcoes: () => this.opcoes(on),
-      como_usar: () => this.comoUsar(a, on),
-      mudar_opcoes: () => this.mudarOpcoes(a),
-      tirar_fotos: () => this.tirarFotos(a),
+      como_usar: () => this.howUse(a, on),
+      mudar_opcoes: () => this.changeOptions(a),
+      tirar_fotos: () => this.removePhotos(a),
       anexos: () => this.anexos(a),
-      apagar_repeticoes: () => this.apagarRepeticoes(on),
-      fazer_backup: () => this.fazerBackup(),
-      nova_lista: () => this.novaLista(a),
-      editar_lista: () => this.editarLista(a, on),
-      ler_arquivo: () => this.lerArquivo(a, anexo, anexos),
-      alterar_tarefas: () => this.alterarVarias(a, on),
-      apagar_tarefas: () => this.apagarVarias(a),
+      apagar_repeticoes: () => this.deleteRepeats(on),
+      fazer_backup: () => this.makeBackup(),
+      nova_lista: () => this.newList(a),
+      editar_lista: () => this.editList(a, on),
+      ler_arquivo: () => this.readFile(a, attachment, attachments),
+      alterar_tarefas: () => this.updateSeveral(a, on),
+      apagar_tarefas: () => this.deleteSeveral(a),
       dividir_tarefas: () => this.dividir(a),
       agora: () => this.agora(on),
-      por_pessoa: () => this.porPessoa(on),
+      por_pessoa: () => this.byPerson(on),
       indicadores: () => this.indicadores(a),
-    }[String(nome || "")];
-    if (!run) throw new FerramentaDesconhecida(nome);
-    const campos = (ligado) => Object.keys((toolList(ligado).find((f) => f.nome === String(nome)) || { entrada: obj({}) }).entrada.properties);
-    const sobra = argumentoDesconhecido(a, campos(TUDO_LIGADO), campos(on));
-    if (sobra) throw err(sobra);
-    await this.conhecer(a, on);
+    }[String(name || "")];
+    if (!run) throw new UnknownTool(name);
+    const fields = (isEnabled) => Object.keys((toolList(isEnabled).find((f) => f.nome === String(name)) || { entrada: obj({}) }).entrada.properties);
+    const leftover = unknownArgument(a, fields(ALL_ENABLED), fields(on));
+    if (leftover) throw err(leftover);
+    await this.getToKnow(a, on);
     return run();
   }
 
   /** O cômodo ou o item cadastrado agora no InventarIA não está na última leitura: lê de novo, antes de dizer que não existe. */
-  async conhecer(a, on) {
+  async getToKnow(a, on) {
     try {
       if (on.rooms && a.comodo) this.roomIds(a.comodo);
       if (on.rooms && a.comodos) this.roomIds(a.comodos);
       if (on.equips && a.equipamentos) this.equipIds(a.equipamentos);
     } catch {
-      await leAgora(this.c.inventaria);
+      await readNow(this.c.inventaria);
     }
   }
 
   /** O Alterar do Selecionar: a mesma mudança em várias tarefas, uma por uma, pelo editar (as mesmas regras). */
-  async alterarVarias(a, on) {
+  async updateSeveral(a, on) {
     const ids = Array.isArray(a.ids) ? [...new Set(a.ids.filter((x) => typeof x === "string" && x.trim()))].slice(0, 100) : [];
     if (!ids.length) throw err("ids: a lista dos ids das tarefas (de resolvia_tarefas).");
-    const campos = {};
-    for (const k of EDITS) if (k !== "texto" && k !== "notas" && a[k] !== undefined && a[k] !== null) campos[k] = a[k];
-    if (!Object.keys(campos).length) throw err(`Diga o que muda: ${EDITS.filter((k) => k !== "texto" && k !== "notas").join(", ")}.`);
-    const falhas = [];
-    let feitas = 0;
+    const fields = {};
+    for (const k of EDITS) if (k !== "texto" && k !== "notas" && a[k] !== undefined && a[k] !== null) fields[k] = a[k];
+    if (!Object.keys(fields).length) throw err(`Diga o que muda: ${EDITS.filter((k) => k !== "texto" && k !== "notas").join(", ")}.`);
+    const failures = [];
+    let doneList = 0;
     for (const id of ids) {
       try {
-        await this.editar({ id, ...campos }, on);
-        feitas += 1;
+        await this.editar({ id, ...fields }, on);
+        doneList += 1;
       } catch (e) {
-        if (!(e instanceof ErroFerramenta)) throw e;
-        falhas.push(`${id}: ${e.message}`);
+        if (!(e instanceof ToolError)) throw e;
+        failures.push(`${id}: ${e.message}`);
       }
     }
-    if (!feitas) throw err(`Nenhuma mudou. ${falhas.join(" ")}`);
-    return `${feitas} ${feitas === 1 ? "tarefa alterada" : "tarefas alteradas"}.${falhas.length ? ` Não deu em ${falhas.length}: ${falhas.join(" ")}` : ""}`;
+    if (!doneList) throw err(`Nenhuma mudou. ${failures.join(" ")}`);
+    return `${doneList} ${doneList === 1 ? "tarefa alterada" : "tarefas alteradas"}.${failures.length ? ` Não deu em ${failures.length}: ${failures.join(" ")}` : ""}`;
   }
 
   /** A mesma conta da tela (services/split-tasks.js): sem valer, só a proposta. */
@@ -647,75 +647,75 @@ export class Ferramentas {
     const st = this.c.store;
     const ids = [...new Set((Array.isArray(a.ids) ? a.ids : []).filter((x) => typeof x === "string" && x.trim()))].slice(0, 100);
     if (ids.length < 2) throw err("ids: duas tarefas ou mais (os ids de resolvia_tarefas).");
-    const casa = await this.c.divisao.pessoas();
-    const acha = (n) => {
-      const p = casa.find((x) => mesmoNome(x.name) === mesmoNome(n));
-      if (!p) throw err(`Não achei ${line(n, 40)} na casa. As pessoas: ${casa.map((x) => x.name).join(", ") || "nenhuma"}.`);
+    const home = await this.c.divisao.pessoas();
+    const finds = (n) => {
+      const p = home.find((x) => sameName(x.name) === sameName(n));
+      if (!p) throw err(`Não achei ${line(n, 40)} na casa. As pessoas: ${home.map((x) => x.name).join(", ") || "nenhuma"}.`);
       return p.name;
     };
-    const pedidas = Array.isArray(a.pessoas) && a.pessoas.length ? [...new Set(a.pessoas.map(acha))] : casa.filter((p) => p.home !== false).map((p) => p.name);
-    if (pedidas.length < 2) throw err(`Para dividir, diga pelo menos duas pessoas. As da casa: ${casa.map((x) => x.name).join(", ") || "nenhuma"}.`);
+    const requested = Array.isArray(a.pessoas) && a.pessoas.length ? [...new Set(a.pessoas.map(finds))] : home.filter((p) => p.home !== false).map((p) => p.name);
+    if (requested.length < 2) throw err(`Para dividir, diga pelo menos duas pessoas. As da casa: ${home.map((x) => x.name).join(", ") || "nenhuma"}.`);
     const lists = await this.lists();
-    const por = POR.includes(a.por) ? a.por : "quantidade";
-    const tarefas = new Map(); // dois itens com o mesmo nome na lista dividem o que o app guarda
+    const by = BY.includes(a.por) ? a.por : "quantidade";
+    const tasks = new Map(); // dois itens com o mesmo nome na lista dividem o que o app guarda
     const doId = new Map();
     for (const id of ids) {
       const { list, item } = await this.findTask(lists, { id });
       const k = `${list.id}|${taskKey(item.summary)}`;
       doId.set(id, k);
-      tarefas.set(k, { k, id, list: list.id, nome: item.summary, pontos: st.pointsFor(list.id, item.summary) || 0, m: (st.daTarefa("tempos", list.id, item.summary) || {}).m || 0, nao: st.daTarefa("nao_faz", list.id, item.summary) || [] });
+      tasks.set(k, { k, id, list: list.id, nome: item.summary, pontos: st.pointsFor(list.id, item.summary) || 0, m: (st.ofTask("tempos", list.id, item.summary) || {}).m || 0, nao: st.ofTask("nao_faz", list.id, item.summary) || [] });
     }
-    const lista = [...tarefas.values()];
-    const de = divide(lista, pedidas, por);
+    const itemList = [...tasks.values()];
+    const src = divide(itemList, requested, by);
     for (const t of Array.isArray(a.trocas) ? a.trocas : []) {
       if (!doId.has(t && t.id)) throw err("trocas: use os ids de ids.");
-      de[doId.get(t.id)] = acha(t.pessoa);
+      src[doId.get(t.id)] = finds(t.pessoa);
     }
-    const quem = [...new Set([...pedidas, ...Object.values(de).filter(Boolean)])];
-    const conta = cargas(lista, quem, por, de);
-    const partes = quem.map((p) => {
-      const c = conta.get(p);
-      const total = [`${c.n} ${c.n === 1 ? "tarefa" : "tarefas"}`, por === "tempo" && c.m ? `${c.m} min` : "", por === "pontos" && c.pontos ? `${c.pontos} pontos` : ""].filter(Boolean).join(", ");
-      return [`${p} (${total}):`, ...lista.filter((t) => de[t.k] === p).map((t) => `- ${stripMark(t.nome)} (id ${t.id})`)].join("\n");
+    const who = [...new Set([...requested, ...Object.values(src).filter(Boolean)])];
+    const account = loads(itemList, who, by, src);
+    const parts = who.map((p) => {
+      const c = account.get(p);
+      const total = [`${c.n} ${c.n === 1 ? "tarefa" : "tarefas"}`, by === "tempo" && c.m ? `${c.m} min` : "", by === "pontos" && c.pontos ? `${c.pontos} pontos` : ""].filter(Boolean).join(", ");
+      return [`${p} (${total}):`, ...itemList.filter((t) => src[t.k] === p).map((t) => `- ${stripMark(t.nome)} (id ${t.id})`)].join("\n");
     });
-    const sobra = lista.filter((t) => !de[t.k]);
-    if (sobra.length) partes.push(["Ninguém faz:", ...sobra.map((t) => `- ${stripMark(t.nome)} (id ${t.id})`)].join("\n"));
-    if (a.valer !== true) return `Proposta (nada gravado):\n${partes.join("\n")}`;
-    if (sobra.length === lista.length) throw err("Ninguém faz essas tarefas. Diga outras pessoas ou use trocas.");
-    const falhou = await this.c.divisao.grava(lista.filter((t) => de[t.k]).map((t) => ({ entity_id: t.list, summary: t.nome, quem: de[t.k] })), a.avisar !== false);
-    return `Dividido:\n${partes.join("\n")}${falhou.length ? `\nO aviso não chegou a ${falhou.join(", ")}.` : ""}`;
+    const leftover = itemList.filter((t) => !src[t.k]);
+    if (leftover.length) parts.push(["Ninguém faz:", ...leftover.map((t) => `- ${stripMark(t.nome)} (id ${t.id})`)].join("\n"));
+    if (a.valer !== true) return `Proposta (nada gravado):\n${parts.join("\n")}`;
+    if (leftover.length === itemList.length) throw err("Ninguém faz essas tarefas. Diga outras pessoas ou use trocas.");
+    const failed = await this.c.divisao.grava(itemList.filter((t) => src[t.k]).map((t) => ({ entity_id: t.list, summary: t.nome, quem: src[t.k] })), a.avisar !== false);
+    return `Dividido:\n${parts.join("\n")}${failed.length ? `\nO aviso não chegou a ${failed.join(", ")}.` : ""}`;
   }
 
   /** O Apagar do Selecionar: cada tarefa pelo apagar (as mesmas regras); o que não dá vem dito. */
-  async apagarVarias(a) {
+  async deleteSeveral(a) {
     const ids = Array.isArray(a.ids) ? [...new Set(a.ids.filter((x) => typeof x === "string" && x.trim()))].slice(0, 100) : [];
     if (!ids.length) throw err("ids: a lista dos ids das tarefas (de resolvia_tarefas).");
-    const falhas = [];
-    let feitas = 0;
+    const failures = [];
+    let doneList = 0;
     for (const id of ids) {
       try {
         await this.apagar({ id });
-        feitas += 1;
+        doneList += 1;
       } catch (e) {
-        if (!(e instanceof ErroFerramenta)) throw e;
-        falhas.push(`${id}: ${e.message}`);
+        if (!(e instanceof ToolError)) throw e;
+        failures.push(`${id}: ${e.message}`);
       }
     }
-    if (!feitas) throw err(`Nenhuma foi apagada. ${falhas.join(" ")}`);
-    return `${feitas} ${feitas === 1 ? "tarefa apagada" : "tarefas apagadas"}.${falhas.length ? ` Não deu em ${falhas.length}: ${falhas.join(" ")}` : ""}`;
+    if (!doneList) throw err(`Nenhuma foi apagada. ${failures.join(" ")}`);
+    return `${doneList} ${doneList === 1 ? "tarefa apagada" : "tarefas apagadas"}.${failures.length ? ` Não deu em ${failures.length}: ${failures.join(" ")}` : ""}`;
   }
 
   // ---------------------------------------------------------------- Comece por aqui e as listas
 
-  async comece(a = {}, on = {}) {
-    if (on.tempo && a.minutos) return this.cabeEm(Number(a.minutos), on);
+  async begin(a = {}, on = {}) {
+    if (on.tempo && a.minutos) return this.fitsIn(Number(a.minutos), on);
     // De_novo pede à IA de novo, com as pendentes como a tela manda (o _askAi do suggest.js)
     if (a.de_novo === true) {
       if (!this.c.runSuggest) throw err("O Comece por aqui não está disponível agora.");
-      const itens = await this.itensParaSugerir(on);
-      if (!itens.length) return "Nenhuma tarefa pendente nas listas ativas: nada para escolher.";
+      const items = await this.itemsToSuggest(on);
+      if (!items.length) return "Nenhuma tarefa pendente nas listas ativas: nada para escolher.";
       try {
-        await this.c.runSuggest(itens);
+        await this.c.runSuggest(items);
       } catch (e) {
         throw err(`A IA do ResolvIA não escolheu agora: ${line(e.message, 200)}`);
       }
@@ -731,55 +731,55 @@ export class Ferramentas {
       const item = (await this.items(list)).find((i) => i.uid === uid && i.status !== "completed");
       if (item) out.push(`- ${stripMark(item.summary)} (${list.name}; id ${list.id}:${item.uid})${p.motivo ? `: ${line(p.motivo, 200)}` : ""}`);
     }
-    const quando = new Date(s.at);
-    const dia = ymd(quando) === ymd(this.now()) ? `hoje às ${pad(quando.getHours())}:${pad(quando.getMinutes())}` : `em ${pad(quando.getDate())}/${pad(quando.getMonth() + 1)}`;
-    if (!out.length) return `As tarefas que a IA escolheu (${dia}) já foram feitas. Abra o Agora no ResolvIA para ela escolher de novo.`;
-    return [`Comece por aqui (escolhidas pela IA ${dia}):`, ...out].join("\n");
+    const when = new Date(s.at);
+    const day = ymd(when) === ymd(this.now()) ? `hoje às ${pad(when.getHours())}:${pad(when.getMinutes())}` : `em ${pad(when.getDate())}/${pad(when.getMonth() + 1)}`;
+    if (!out.length) return `As tarefas que a IA escolheu (${day}) já foram feitas. Abra o Agora no ResolvIA para ela escolher de novo.`;
+    return [`Comece por aqui (escolhidas pela IA ${day}):`, ...out].join("\n");
   }
 
   /** O que cabe no tempo que a pessoa tem: o atrasado, o de hoje e, depois, o que espera há mais tempo. */
-  async cabeEm(min, on) {
+  async fitsIn(min, on) {
     const st = this.c.store;
-    const itens = (await this.itensParaSugerir(on)).filter((i) => !i.externo); // o serviço de fora não é da casa fazer
-    const com = itens.map((i) => ({ ...i, t: st.daTarefa("tempos", i.key.slice(0, i.key.indexOf("|")), i.texto) }));
-    const cabem = com.filter((i) => i.t && i.t.m <= min).sort((a, b) => (a.prazo ?? 999) - (b.prazo ?? 999) || (b.dias || 0) - (a.dias || 0));
-    const sem = com.filter((i) => !i.t).length;
-    const falta = sem ? `\n${sem === 1 ? "1 tarefa não tem" : `${sem} tarefas não têm`} o tempo dito: diga com resolvia_editar_tarefa (minutos).` : "";
-    if (!cabem.length) return `Nada cabe em ${min} minutos.${falta}`;
-    return `Cabe em ${min} minutos:\n${cabem.slice(0, 5).map((i) => `- ${i.texto} (${i.lista}; ${i.t.ia ? "cerca de " : ""}${i.t.m} min; id ${i.key.replace(/^([^|]*)\|/, "$1:")})${i.prazo == null ? "" : i.prazo < 0 ? ": atrasada" : i.prazo === 0 ? ": vence hoje" : ""}`).join("\n")}${falta}`;
+    const items = (await this.itemsToSuggest(on)).filter((i) => !i.externo); // o serviço de fora não é da casa fazer
+    const with_ = items.map((i) => ({ ...i, t: st.ofTask("tempos", i.key.slice(0, i.key.indexOf("|")), i.texto) }));
+    const theyFit = with_.filter((i) => i.t && i.t.m <= min).sort((a, b) => (a.prazo ?? 999) - (b.prazo ?? 999) || (b.dias || 0) - (a.dias || 0));
+    const without = with_.filter((i) => !i.t).length;
+    const missing = without ? `\n${without === 1 ? "1 tarefa não tem" : `${without} tarefas não têm`} o tempo dito: diga com resolvia_editar_tarefa (minutos).` : "";
+    if (!theyFit.length) return `Nada cabe em ${min} minutos.${missing}`;
+    return `Cabe em ${min} minutos:\n${theyFit.slice(0, 5).map((i) => `- ${i.texto} (${i.lista}; ${i.t.ia ? "cerca de " : ""}${i.t.m} min; id ${i.key.replace(/^([^|]*)\|/, "$1:")})${i.prazo == null ? "" : i.prazo < 0 ? ": atrasada" : i.prazo === 0 ? ": vence hoje" : ""}`).join("\n")}${missing}`;
   }
 
   /** As pendentes das listas ativas, com o que a IA do Comece por aqui leva (o _askAi do suggest.js). */
-  async itensParaSugerir(on) {
+  async itemsToSuggest(on) {
     const now = this.now();
     const ages = this.c.ages ? this.c.ages() : {};
     const st = this.c.store;
     const out = [];
-    const dia = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    const day = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
     for (const l of (await this.lists()).filter((x) => !x.hidden && !x.unavailable && x.features & F.UPDATE)) {
-      const aceita = has(l.features, F.DUE_DATE) || has(l.features, F.DUE_DATETIME);
+      const isAccepted = has(l.features, F.DUE_DATE) || has(l.features, F.DUE_DATETIME);
       for (const i of await this.items(l)) {
         if (i.status === "completed" || !i.uid || !String(i.summary || "").trim()) continue;
         const due = dueParts(i.due);
         const dueDay = due ? new Date(`${due.date}T00:00:00`) : null;
         // numa lista que não aceita prazo, a data é "desde quando"; com o Controlar prazos desligado (no app ou na lista), a de uma que aceita não
         // diz nada, como na tela (o _sinceDate do suggest.js)
-        const desde = !aceita && dueDay;
-        const visto = Number((ages[l.id] || {})[i.uid]) || 0;
-        const dias = desde ? Math.max(0, Math.round((dia(now) - dueDay.getTime()) / 86400000)) : visto ? Math.max(0, Math.floor((now.getTime() - visto) / 86400000)) : null;
+        const since = !isAccepted && dueDay;
+        const seen = Number((ages[l.id] || {})[i.uid]) || 0;
+        const days = since ? Math.max(0, Math.round((day(now) - dueDay.getTime()) / 86400000)) : seen ? Math.max(0, Math.floor((now.getTime() - seen) / 86400000)) : null;
         const rule = on.repeat ? this.ruleOf(l.id, i) : null;
         const ext = on.ext ? st.externalFor(l.id, i.summary) : null;
         out.push({
           key: `${l.id}|${i.uid}`,
           lista: l.name,
           texto: stripMark(i.summary),
-          dias,
+          dias: days,
           pontos: on.points ? st.pointsFor(l.id, i.summary) || 0 : 0,
-          repete: rule ? intervalo(rule) : 0,
+          repete: rule ? interval(rule) : 0,
           comodo: on.rooms ? st.roomsFor(l.id, i.summary).map((id) => this.c.inventaria.nameOf(id)).filter(Boolean).join(", ") : "",
           equipamento: on.equips ? st.equipsFor(l.id, i.summary).map((id) => (this.c.inventaria.state.itens.find((x) => x.id === id) || {}).nome).filter(Boolean).join(", ") : "",
           externo: ext === true ? "sim" : ext || "",
-          prazo: l.due && dueDay ? Math.round((dueDay.getTime() - dia(now)) / 86400000) : null,
+          prazo: l.due && dueDay ? Math.round((dueDay.getTime() - day(now)) / 86400000) : null,
         });
         if (out.length >= 150) return out;
       }
@@ -789,20 +789,20 @@ export class Ferramentas {
 
   // ---------------------------------------------------------------- As opções, as fotos, as repetições e o backup
 
-  async pessoasDaCasa() {
+  async homePeople() {
     return this.c.recipients ? await this.c.recipients() : [];
   }
 
-  async comoUsar(a, on) {
-    const pergunta = String(a.pergunta || "").trim().slice(0, 300);
-    if (!pergunta) throw err("pergunta: o que a pessoa quer saber fazer no ResolvIA.");
-    return MANUAL.resposta(pergunta, await this.opcoes(on));
+  async howUse(a, on) {
+    const question = String(a.pergunta || "").trim().slice(0, 300);
+    if (!question) throw err("pergunta: o que a pessoa quer saber fazer no ResolvIA.");
+    return MANUAL.resposta(question, await this.opcoes(on));
   }
 
   async opcoes(on = {}) {
     const app = this.c.prefs ? this.c.prefs() : {};
-    const pessoas = await this.pessoasDaCasa();
-    const para = Array.isArray(app.due_alert_people) ? app.due_alert_people.map((id) => (pessoas.find((p) => p.id === id) || { name: id }).name) : "todas";
+    const peopleList = await this.homePeople();
+    const to = Array.isArray(app.due_alert_people) ? app.due_alert_people.map((id) => (peopleList.find((p) => p.id === id) || { name: id }).name) : "todas";
     return json({
       controlar_prazos: app.due_off !== true,
       pontos: !!app.points_on,
@@ -822,13 +822,13 @@ export class Ferramentas {
       agrupar_por_dispositivo: app.group_by_device !== false,
       sensores: app.sensors_on === true,
       usar_ia: !app.ai_off,
-      aviso_do_que_vence_hoje: { ligado: app.due_alert === true, horario: app.due_alert_time || "08:00", dias_antes: app.due_alert_days || 0, para },
+      aviso_do_que_vence_hoje: { ligado: app.due_alert === true, horario: app.due_alert_time || "08:00", dias_antes: app.due_alert_days || 0, para: to },
       backup_sozinho: app.backup_auto !== false,
-      pessoas: pessoas.map((p) => p.name),
+      pessoas: peopleList.map((p) => p.name),
     });
   }
 
-  async mudarOpcoes(a) {
+  async changeOptions(a) {
     const CH = [
       ["controlar_prazos", "due_off", (v) => (v ? null : true), "controlar prazos"],
       ["pontos", "points_on", (v) => v, "pontos"],
@@ -852,11 +852,11 @@ export class Ferramentas {
     ];
     const p = {};
     const mud = [];
-    for (const [k, key, val, rot] of CH) {
+    for (const [k, key, val, labelText] of CH) {
       if (a[k] === undefined) continue;
       if (typeof a[k] !== "boolean") throw err(`${k}: true ou false.`);
       p[key] = val(a[k]);
-      mud.push(`${rot} ${a[k] ? "ligado" : "desligado"}`);
+      mud.push(`${labelText} ${a[k] ? "ligado" : "desligado"}`);
     }
     if ((a.comodos === false || a.equipamentos === false) && a.bens === true) throw err("bens vale com os cômodos ou os equipamentos ligados.");
     if (a.horario_aviso !== undefined) {
@@ -873,16 +873,16 @@ export class Ferramentas {
     }
     if (a.aviso_para !== undefined) {
       if (!Array.isArray(a.aviso_para)) throw err("aviso_para: a lista das pessoas (vazia: todas).");
-      const pessoas = await this.pessoasDaCasa();
+      const peopleList = await this.homePeople();
       const ids = [];
       for (const v of a.aviso_para) {
         const n = fold(v);
-        const pe = pessoas.find((x) => fold(x.name) === n) || pessoas.find((x) => n && fold(x.name).split(" ")[0] === n);
-        if (!pe) throw err(`aviso_para: ${line(v, 40) || "(vazio)"} não é uma pessoa da casa. As pessoas: ${pessoas.map((x) => x.name).join(", ") || "nenhuma"}.`);
-        if (!ids.includes(pe.id)) ids.push(pe.id);
+        const foot = peopleList.find((x) => fold(x.name) === n) || peopleList.find((x) => n && fold(x.name).split(" ")[0] === n);
+        if (!foot) throw err(`aviso_para: ${line(v, 40) || "(vazio)"} não é uma pessoa da casa. As pessoas: ${peopleList.map((x) => x.name).join(", ") || "nenhuma"}.`);
+        if (!ids.includes(foot.id)) ids.push(foot.id);
       }
       p.due_alert_people = ids.length ? ids : null;
-      mud.push(ids.length ? `o aviso vai para ${ids.map((id) => pessoas.find((x) => x.id === id).name).join(", ")}` : "o aviso vai para todas as pessoas");
+      mud.push(ids.length ? `o aviso vai para ${ids.map((id) => peopleList.find((x) => x.id === id).name).join(", ")}` : "o aviso vai para todas as pessoas");
     }
     if (!mud.length) throw err("Nada a mudar: mande ao menos uma opção. As de agora estão em resolvia_opcoes.");
     this.c.setApp(p);
@@ -905,77 +905,77 @@ export class Ferramentas {
       lista: list.name,
       anexos: files.map((f, k) => {
         const x = info(f);
-        const tipo = x.tipo || f.split(".").pop().toUpperCase();
-        return { numero: k + 1, nome: x.nome || (tipo === "PDF" ? `PDF ${k + 1}` : `Foto ${k + 1}`), tipo, tamanho: x.tam ? kb(x.tam) : "", em: x.em ? ymdLocal(x.em) : "" };
+        const kind = x.tipo || f.split(".").pop().toUpperCase();
+        return { numero: k + 1, nome: x.nome || (kind === "PDF" ? `PDF ${k + 1}` : `Foto ${k + 1}`), tipo: kind, tamanho: x.tam ? kb(x.tam) : "", em: x.em ? ymdLocal(x.em) : "" };
       }),
     };
   }
 
-  async tirarFotos(a) {
+  async removePhotos(a) {
     const lists = await this.lists();
     const { list, item } = await this.findTask(lists, a);
     const cur = this.c.store.photosFor(list.id, item.summary);
     if (!cur.length) throw err(`${item.summary} não tem fotos.`);
-    let fica;
-    if (a.todas === true) fica = [];
+    let stays;
+    if (a.todas === true) stays = [];
     else {
-      const quais = Array.isArray(a.quais) ? [...new Set(a.quais.map((n) => Math.round(Number(n))))] : [];
-      if (!quais.length) throw err(`Diga quais (os números, de 1 a ${cur.length}) ou todas true.`);
-      const fora = quais.find((n) => !(n >= 1 && n <= cur.length));
-      if (fora !== undefined) throw err(`${item.summary} tem ${cur.length === 1 ? "1 foto" : `${cur.length} fotos`}: a ${fora} não existe.`);
-      fica = cur.filter((_, k) => !quais.includes(k + 1));
+      const whichOnes = Array.isArray(a.quais) ? [...new Set(a.quais.map((n) => Math.round(Number(n))))] : [];
+      if (!whichOnes.length) throw err(`Diga quais (os números, de 1 a ${cur.length}) ou todas true.`);
+      const outside = whichOnes.find((n) => !(n >= 1 && n <= cur.length));
+      if (outside !== undefined) throw err(`${item.summary} tem ${cur.length === 1 ? "1 foto" : `${cur.length} fotos`}: a ${outside} não existe.`);
+      stays = cur.filter((_, k) => !whichOnes.includes(k + 1));
     }
-    this.c.setPhotos(list.id, item.summary, fica);
+    this.c.setPhotos(list.id, item.summary, stays);
     this.c.changed();
-    const tiradas = cur.length - fica.length;
-    return `${tiradas === 1 ? "1 foto tirada" : `${tiradas} fotos tiradas`} de ${item.summary} (${list.name})${fica.length ? `; ${fica.length === 1 ? "fica 1" : `ficam ${fica.length}`}` : ""}.`;
+    const removed = cur.length - stays.length;
+    return `${removed === 1 ? "1 foto tirada" : `${removed} fotos tiradas`} de ${item.summary} (${list.name})${stays.length ? `; ${stays.length === 1 ? "fica 1" : `ficam ${stays.length}`}` : ""}.`;
   }
 
-  async apagarRepeticoes(on) {
+  async deleteRepeats(on) {
     if (!on.repeat) throw err("Repetir tarefas está desligado no ResolvIA.");
     const n = this.c.clearRules();
     return n ? `${n === 1 ? "1 repetição apagada" : `${n} repetições apagadas`}: as tarefas ficam, só não voltam mais sozinhas.` : "Não havia repetições.";
   }
 
-  async fazerBackup() {
+  async makeBackup() {
     if (!this.c.backup) throw err("O backup não está disponível agora.");
     const out = await this.c.backup();
     return `Backup salvo em ${out.folder}/${out.name}.`;
   }
 
-  async novaLista(a) {
-    const nome = line(a.nome, 60);
-    if (!nome) throw err("Falta o nome da lista.");
-    if (a.cor !== undefined && !CORES.includes(a.cor)) throw err(`cor: ${CORES.join(", ")}.`);
+  async newList(a) {
+    const name = line(a.nome, 60);
+    if (!name) throw err("Falta o nome da lista.");
+    if (a.cor !== undefined && !COLORS.includes(a.cor)) throw err(`cor: ${COLORS.join(", ")}.`);
     const lists = await this.lists();
-    const igual = lists.find((l) => fold(l.name) === fold(nome));
-    if (igual) throw err(`Já existe a lista ${igual.name}.`);
+    const isEqual = lists.find((l) => fold(l.name) === fold(name));
+    if (isEqual) throw err(`Já existe a lista ${isEqual.name}.`);
     if (!this.c.createList) throw err("Não dá para criar a lista daqui: crie no Home Assistant, em Configurações › Dispositivos e serviços › Adicionar integração › Lista de tarefas local.");
     let id;
     try {
-      id = await this.c.createList(nome);
+      id = await this.c.createList(name);
     } catch {
       throw err(`O Home Assistant não criou a lista. Crie em Configurações › Dispositivos e serviços › Adicionar integração › Lista de tarefas local.`);
     }
     if (id && a.cor) this.c.store.setListPrefs(id, { color: a.cor });
     if (this.c.changed) this.c.changed();
-    return `Lista criada: ${nome}${a.cor ? `, ${a.cor}` : ""}.${id ? ` id: ${id}` : ""}`;
+    return `Lista criada: ${name}${a.cor ? `, ${a.cor}` : ""}.${id ? ` id: ${id}` : ""}`;
   }
 
-  async editarLista(a, on) {
+  async editList(a, on) {
     const lists = await this.lists();
     const list = this.findList(lists, a.lista);
     const ch = {};
     const mud = [];
     if (a.nome !== undefined) {
-      const nome = line(a.nome, 80);
-      if (!nome) throw err("O nome ficou vazio.");
-      if (lists.some((l) => l.id !== list.id && fold(l.name) === fold(nome))) throw err(`Já existe a lista ${nome}.`);
-      ch.name = nome;
-      mud.push(`nome ${nome}`);
+      const name = line(a.nome, 80);
+      if (!name) throw err("O nome ficou vazio.");
+      if (lists.some((l) => l.id !== list.id && fold(l.name) === fold(name))) throw err(`Já existe a lista ${name}.`);
+      ch.name = name;
+      mud.push(`nome ${name}`);
     }
     if (a.cor !== undefined) {
-      if (!CORES.includes(a.cor)) throw err(`cor: ${CORES.join(", ")}.`);
+      if (!COLORS.includes(a.cor)) throw err(`cor: ${COLORS.join(", ")}.`);
       ch.color = a.cor;
       mud.push(`cor ${a.cor}`);
     }
@@ -1033,8 +1033,8 @@ export class Ferramentas {
    * The names of the lists that did not answer (out in Home Assistant, or the reading failed): without them, an answer with tasks missing looked
    * complete. The hidden ones only when asked by name.
    */
-  semResposta(lists, pedida = false) {
-    return lists.filter((l) => (pedida || !l.hidden) && (l.unavailable || this.mudas.has(l.id))).map((l) => l.name);
+  noResponse(lists, requested = false) {
+    return lists.filter((l) => (requested || !l.hidden) && (l.unavailable || this.mudas.has(l.id))).map((l) => l.name);
   }
 
   /** The repeat rule of an item (by its uid, or by the name of a pending one not yet bound), or null. */
@@ -1079,7 +1079,7 @@ export class Ferramentas {
       const when = due.time ? `${due.date} ${due.time}` : due.date;
       if (list.due) {
         out.prazo = when;
-        if (feriado(due.date)) out.prazo_feriado = feriado(due.date);
+        if (holiday(due.date)) out.prazo_feriado = holiday(due.date);
         if (item.status !== "completed" && dueText(item.due, now.getTime()).late) out.atrasada = true;
       } else out.data = when; // the dates of this list are information, not deadlines
     }
@@ -1090,7 +1090,7 @@ export class Ferramentas {
     if (mirrored) out.cronologia = mirrored.tipo === "rotina" ? "rotina (vem do CronologIA)" : "manutenção (vem do CronologIA)";
     const rule = on.repeat ? this.ruleOf(list.id, item) : null;
     if (rule) {
-      out.repete = rotulo(rule);
+      out.repete = label(rule);
       if (rule.reopen_at) out.volta_em = ymd(new Date(rule.reopen_at));
       if (rule.reopen_at && rule.next_due) out.proximo_prazo = rule.next_due;
     }
@@ -1107,36 +1107,36 @@ export class Ferramentas {
     const ext = on.ext ? st.externalFor(list.id, item.summary) : null;
     if (ext) out.externo = ext === true ? "sim" : ext;
     // The photos of the task (taken or chosen on the screen): how many
-    const fotos = st.photosFor ? st.photosFor(list.id, item.summary).length : 0;
-    if (fotos) out.fotos = fotos;
-    const passos = st.passosFor(list.id, item.summary);
-    if (passos.length) out.passos = passos.map((p) => ({ passo: p.t, feito: p.f }));
-    const tempo = on.tempo ? st.daTarefa("tempos", list.id, item.summary) : null;
-    if (tempo) Object.assign(out, { minutos: tempo.m, ...(tempo.ia ? { minutos_palpite: true } : {}) });
-    const dono = on.dividir ? st.daTarefa("quem", list.id, item.summary) : null;
-    if (dono) out.de_quem = dono;
-    const folha = on.folha ? st.daTarefa("folhas", list.id, item.summary) : null;
-    if (folha) out.como_se_faz = folha.titulo;
-    const chegar = this.nomesDosLugares(st.chegarFor(list.id, item.summary));
-    if (chegar.length) out.chegar_em = chegar;
+    const photos = st.photosFor ? st.photosFor(list.id, item.summary).length : 0;
+    if (photos) out.fotos = photos;
+    const steps = st.stepsFor(list.id, item.summary);
+    if (steps.length) out.passos = steps.map((p) => ({ passo: p.t, feito: p.f }));
+    const duration = on.tempo ? st.ofTask("tempos", list.id, item.summary) : null;
+    if (duration) Object.assign(out, { minutos: duration.m, ...(duration.ia ? { minutos_palpite: true } : {}) });
+    const owner = on.dividir ? st.ofTask("quem", list.id, item.summary) : null;
+    if (owner) out.de_quem = owner;
+    const sheet = on.folha ? st.ofTask("folhas", list.id, item.summary) : null;
+    if (sheet) out.como_se_faz = sheet.titulo;
+    const arrive = this.placeNames(st.arriveFor(list.id, item.summary));
+    if (arrive.length) out.chegar_em = arrive;
     return out;
   }
 
   /** Os nomes dos lugares do mapa; o que saiu de lá não aparece. */
-  nomesDosLugares(ids) {
+  placeNames(ids) {
     if (!ids.length) return [];
-    const todos = this.c.lugares();
-    return ids.map((id) => (todos.find((z) => z.id === id) || {}).nome).filter(Boolean);
+    const allItems = this.c.lugares();
+    return ids.map((id) => (allItems.find((z) => z.id === id) || {}).nome).filter(Boolean);
   }
 
   /** Os lugares do mapa pelos nomes (ou pelos ids). */
-  lugarIds(v) {
-    const todos = this.c.lugares();
+  placeIds(v) {
+    const allItems = this.c.lugares();
     return this.asList(v).map((s) => {
       const n = fold(s);
-      const parecidos = todos.filter((z) => n && fold(z.nome).includes(n));
-      const z = todos.find((x) => x.id === s || fold(x.nome) === n) || (parecidos.length === 1 ? parecidos[0] : null);
-      if (!z) throw err(`Lugar não encontrado: ${line(s, 60)}. Os lugares do mapa: ${todos.map((x) => x.nome).join(", ") || "nenhum"}. Um novo se marca no Home Assistant, em Configurações › Áreas, etiquetas e zonas.`);
+      const similars = allItems.filter((z) => n && fold(z.nome).includes(n));
+      const z = allItems.find((x) => x.id === s || fold(x.nome) === n) || (similars.length === 1 ? similars[0] : null);
+      if (!z) throw err(`Lugar não encontrado: ${line(s, 60)}. Os lugares do mapa: ${allItems.map((x) => x.nome).join(", ") || "nenhum"}. Um novo se marca no Home Assistant, em Configurações › Áreas, etiquetas e zonas.`);
       return z.id;
     });
   }
@@ -1173,12 +1173,12 @@ export class Ferramentas {
   }
 
   /** Com um item, o cômodo da tarefa é o dele, como na tela: outro, dito aqui, voltava sozinho na leitura seguinte do InventarIA. */
-  comodoDoItem(rooms, equips) {
+  itemRoom(rooms, equips) {
     const inv = this.c.inventaria;
-    const itens = equips.map((id) => inv.state.itens.find((i) => i.id === id)).filter((i) => i && inv.nameOf(i.comodo));
-    const deles = new Set(itens.map((i) => i.comodo));
-    if (!rooms || !itens.length || (rooms.length === deles.size && rooms.every((r) => deles.has(r)))) return;
-    throw err(`O cômodo desta tarefa é o do item dela: ${itens.map((i) => inv.itemLabel(i)).join("; ")}. Para mudar, mande também equipamentos: o item certo, ou [] para tirar.`);
+    const items = equips.map((id) => inv.state.itens.find((i) => i.id === id)).filter((i) => i && inv.nameOf(i.comodo));
+    const theirs = new Set(items.map((i) => i.comodo));
+    if (!rooms || !items.length || (rooms.length === theirs.size && rooms.every((r) => theirs.has(r)))) return;
+    throw err(`O cômodo desta tarefa é o do item dela: ${items.map((i) => inv.itemLabel(i)).join("; ")}. Para mudar, mande também equipamentos: o item certo, ou [] para tirar.`);
   }
 
   /** A list of names from an array or a text with commas. */
@@ -1211,11 +1211,11 @@ export class Ferramentas {
       if (!has(list.features, F.DESCRIPTION)) throw err(`A lista ${list.name} não aceita notas.`);
       f.notes = String(a.notas).replace(/\r/g, "").trim().slice(0, 4000);
     }
-    if (a.passos !== undefined && a.passos !== null) f.passos = passosList(Array.isArray(a.passos) ? a.passos : String(a.passos).split(/\r?\n/));
+    if (a.passos !== undefined && a.passos !== null) f.passos = stepsList(Array.isArray(a.passos) ? a.passos : String(a.passos).split(/\r?\n/));
     if (on.tempo) {
       if (a.minutos !== undefined && a.minutos !== null) {
         const n = Number(a.minutos);
-        if (!Number.isInteger(n) || n < (edit ? 0 : 1) || n > TEMPO_MAX) throw err(`minutos: de ${edit ? 0 : 1} a ${TEMPO_MAX}.`);
+        if (!Number.isInteger(n) || n < (edit ? 0 : 1) || n > TIME_MAX) throw err(`minutos: de ${edit ? 0 : 1} a ${TIME_MAX}.`);
         f.tempo = n ? { m: n } : null;
       }
     } else off("minutos", "Tenho um tempinho está");
@@ -1223,7 +1223,7 @@ export class Ferramentas {
       if (a.de_quem !== undefined && a.de_quem !== null) f.dono = String(a.de_quem).trim() || null;
     } else off("de_quem", "Dividir as tarefas está");
     if (!on.folha) off("como_se_faz", "Como se faz está");
-    if (a.chegar_em !== undefined && a.chegar_em !== null) f.chegar = this.lugarIds(a.chegar_em);
+    if (a.chegar_em !== undefined && a.chegar_em !== null) f.chegar = this.placeIds(a.chegar_em);
     if (on.repeat) {
       const given = ["repetir_dias", "repetir_semana", "repetir_dia_mes", "repetir_ano", "repetir_meses"].filter((k) => a[k] !== undefined && a[k] !== null);
       if (given.length > 1) throw err("Use um só: repetir_dias, repetir_semana, repetir_dia_mes, repetir_ano ou repetir_meses.");
@@ -1232,12 +1232,12 @@ export class Ferramentas {
         if (!Number.isInteger(n) || n < (edit ? 0 : 1) || n > 365) throw err(`repetir_dias: de ${edit ? 0 : 1} a 365.`);
         f.repeat = { days: n };
       } else if (given[0] === "repetir_semana") {
-        const dias = (Array.isArray(a.repetir_semana) ? a.repetir_semana : String(a.repetir_semana).split(",")).map((x) => String(x).trim()).filter(Boolean);
-        if (!dias.length && !edit) throw err('repetir_semana: os dias da semana, como ["segunda"].');
+        const days = (Array.isArray(a.repetir_semana) ? a.repetir_semana : String(a.repetir_semana).split(",")).map((x) => String(x).trim()).filter(Boolean);
+        if (!days.length && !edit) throw err('repetir_semana: os dias da semana, como ["segunda"].');
         try {
-          f.repeat = dias.length ? fixa("semana", dias) : { days: 0 };
+          f.repeat = days.length ? pinned("semana", days) : { days: 0 };
         } catch {
-          throw err(`repetir_semana: os dias da semana (${SEMANA.join(", ")}).`);
+          throw err(`repetir_semana: os dias da semana (${WEEK.join(", ")}).`);
         }
       } else if (given[0] === "repetir_dia_mes") {
         const n = Number(a.repetir_dia_mes);
@@ -1245,31 +1245,31 @@ export class Ferramentas {
         f.repeat = n ? { tipo: "mes", dia: n } : { days: 0 };
       } else if (given[0] === "repetir_ano") {
         const v = String(a.repetir_ano).trim();
-        const [, dia, mes] = /^(\d{1,2})\/(\d{1,2})$/.exec(v) || [];
+        const [, day, month] = /^(\d{1,2})\/(\d{1,2})$/.exec(v) || [];
         if (!v && !edit) throw err("repetir_ano: o dia e o mês, DD/MM (10/01).");
         try {
-          f.repeat = v ? fixa("ano", null, dia, { mes }) : { days: 0 };
+          f.repeat = v ? pinned("ano", null, day, { mes: month }) : { days: 0 };
         } catch {
           throw err("repetir_ano: o dia e o mês, DD/MM (10/01).");
         }
       } else if (given[0] === "repetir_meses") {
         const n = Number(a.repetir_meses);
         if (!Number.isInteger(n) || n > 120 || (n < 2 && !(edit && n === 0))) throw err(`repetir_meses: ${edit ? "0 ou " : ""}de 2 a 120.`);
-        const hoje = ymd(this.now());
-        const prazo = ("date" in f ? f.date : ((item && dueParts(item.due)) || {}).date) || null;
-        const dia = Number((prazo || hoje).slice(8));
-        f.repeat = n ? { tipo: "meses", cada: n, dia, desde: prazo ? prazo.slice(0, 7) : mesDaPrimeira(dia, hoje) } : { days: 0 };
+        const today = ymd(this.now());
+        const dueDate = ("date" in f ? f.date : ((item && dueParts(item.due)) || {}).date) || null;
+        const day = Number((dueDate || today).slice(8));
+        f.repeat = n ? { tipo: "meses", cada: n, dia: day, desde: dueDate ? dueDate.slice(0, 7) : firstMonth(day, today) } : { days: 0 };
       }
       if (a.repetir_dias_uteis !== undefined && a.repetir_dias_uteis !== null) {
         const base = f.repeat || (edit && item ? specOf(this.ruleOf(list.id, item)) : null);
         if (!repeats(base)) throw err("repetir_dias_uteis vale com uma repetição (repetir_dias, repetir_semana, repetir_dia_mes, repetir_ano ou repetir_meses).");
-        const { uteis, ...resto } = base;
-        f.repeat = { ...resto, uteis: a.repetir_dias_uteis === true };
+        const { uteis: workdays, ...rest } = base;
+        f.repeat = { ...rest, uteis: a.repetir_dias_uteis === true };
       }
       if (repeats(f.repeat) && !has(list.features, F.UPDATE) && !has(list.features, F.CREATE)) throw err(`A lista ${list.name} não deixa repetir.`);
       // a fixed one on a task without a deadline starts on its first day (as on the screen)
       const canDue = has(list.features, F.DUE_DATE) || has(list.features, F.DUE_DATETIME);
-      if (f.repeat && f.repeat.tipo && on.due && canDue && !("date" in f) && !(item && item.due)) f.date = primeira(f.repeat, ymd(this.now()));
+      if (f.repeat && f.repeat.tipo && on.due && canDue && !("date" in f) && !(item && item.due)) f.date = first(f.repeat, ymd(this.now()));
     } else for (const k of ["repetir_dias", "repetir_semana", "repetir_dia_mes", "repetir_ano", "repetir_meses", "repetir_dias_uteis"]) off(k, "Repetir tarefas está");
     if (on.points) {
       if (a.pontos !== undefined && a.pontos !== null) {
@@ -1291,7 +1291,7 @@ export class Ferramentas {
   }
 
   /** A folha dita em como_se_faz, para os extras ({} sem dizer; null tira). */
-  async folhaDita(a, on) {
+  async spokenSheet(a, on) {
     if (!on.folha || a.como_se_faz === undefined || a.como_se_faz === null) return {};
     try {
       return { folha: await this.c.folha(String(a.como_se_faz)) };
@@ -1320,11 +1320,11 @@ export class Ferramentas {
       this.c.roomsFromEquips(list.id, summary);
     }
     if (f.ext !== undefined) st.setExternal(list.id, summary, f.ext, previous);
-    if (f.passos !== undefined) st.setPassos(list.id, summary, f.passos, previous);
-    if (f.tempo !== undefined) st.poeNasTarefas("tempos", [{ entity_id: list.id, summary, valor: f.tempo, previous_summary: previous }]);
-    if (f.dono !== undefined) st.poeNasTarefas("quem", [{ entity_id: list.id, summary, valor: f.dono, previous_summary: previous }]);
-    if (f.folha !== undefined) st.poeNasTarefas("folhas", [{ entity_id: list.id, summary, valor: f.folha, previous_summary: previous }]);
-    if (f.chegar !== undefined) st.setChegar(list.id, summary, f.chegar, previous);
+    if (f.passos !== undefined) st.setSteps(list.id, summary, f.passos, previous);
+    if (f.tempo !== undefined) st.putInTasks("tempos", [{ entity_id: list.id, summary, valor: f.tempo, previous_summary: previous }]);
+    if (f.dono !== undefined) st.putInTasks("quem", [{ entity_id: list.id, summary, valor: f.dono, previous_summary: previous }]);
+    if (f.folha !== undefined) st.putInTasks("folhas", [{ entity_id: list.id, summary, valor: f.folha, previous_summary: previous }]);
+    if (f.chegar !== undefined) st.setArrive(list.id, summary, f.chegar, previous);
     // The photos go along with a rename or a move (the tools don't add or take photos: that is on the screen)
     if (f.photos !== undefined && st.setPhotos) st.setPhotos(list.id, summary, f.photos, previous);
   }
@@ -1361,22 +1361,22 @@ export class Ferramentas {
   async agora(on) {
     const now = this.now();
     // Os sinais ruins do histórico (Atrasadas crescendo, Paradas há mais de 30 dias) no alto, em vermelho
-    const itens = (this.c.sinais ? this.c.sinais() : []).map((s) => ({ o: -1, at: 0, l: { texto: s.texto, detalhe: s.detalhe, tom: "atrasado", tipo: "aviso" } }));
+    const items = (this.c.sinais ? this.c.sinais() : []).map((s) => ({ o: -1, at: 0, l: { texto: s.texto, detalhe: s.detalhe, tom: "atrasado", tipo: "aviso" } }));
     for (const l of (await this.lists()).filter((x) => !x.hidden && !x.unavailable)) {
       const pending = (await this.items(l)).filter((i) => i.status !== "completed" && String(i.summary).trim() && !this.c.placar.mirrored(l.id, i.uid));
       if (!on.due || !l.due) {
-        if (!on.due && pending.length) itens.push({ o: 2, at: 0, l: { texto: line(l.name, 90), detalhe: pending.length === 1 ? "1 pendente" : `${pending.length} pendentes`, tipo: "lista" } });
+        if (!on.due && pending.length) items.push({ o: 2, at: 0, l: { texto: line(l.name, 90), detalhe: pending.length === 1 ? "1 pendente" : `${pending.length} pendentes`, tipo: "lista" } });
         continue;
       }
       for (const i of pending) {
         const d = i.due ? dueText(i.due, now.getTime(), true) : null;
         if (!d || !(d.late || d.days === 0)) continue;
-        const quando = d.text.charAt(0).toLowerCase() + d.text.slice(1);
-        itens.push({ o: d.late ? 0 : 1, at: Date.parse(i.due.length > 10 ? i.due : `${i.due}T00:00:00`), l: { texto: line(i.summary, 90), detalhe: `${quando} · ${line(l.name, 40)}`, tom: d.late ? "atrasado" : "hoje", tipo: "tarefa" } });
+        const when = d.text.charAt(0).toLowerCase() + d.text.slice(1);
+        items.push({ o: d.late ? 0 : 1, at: Date.parse(i.due.length > 10 ? i.due : `${i.due}T00:00:00`), l: { texto: line(i.summary, 90), detalhe: `${when} · ${line(l.name, 40)}`, tom: d.late ? "atrasado" : "hoje", tipo: "tarefa" } });
       }
     }
-    itens.sort((a, b) => a.o - b.o || a.at - b.at);
-    return json({ linhas: itens.slice(0, AGORA_MAX).map((x) => x.l), total: itens.length });
+    items.sort((a, b) => a.o - b.o || a.at - b.at);
+    return json({ linhas: items.slice(0, NOW_MAX).map((x) => x.l), total: items.length });
   }
 
   /**
@@ -1385,30 +1385,30 @@ export class Ferramentas {
    * no resumo, só com o Controlar prazos ligado e nas listas em que a data é prazo (senão 0). As que vêm do CronologIA contam (estão na lista).
    * {pessoas: [{nome, pendentes, atrasadas, hoje}], da_casa: {pendentes, atrasadas, hoje}}, as pessoas de A a Z.
    */
-  async porPessoa(on) {
+  async byPerson(on) {
     const now = this.now();
-    const pessoas = new Map();
-    const daCasa = { pendentes: 0, atrasadas: 0, hoje: 0 };
+    const peopleList = new Map();
+    const ofHome = { pendentes: 0, atrasadas: 0, hoje: 0 };
     for (const l of (await this.lists()).filter((x) => !x.hidden)) {
-      const de = (nome) => {
-        const k = fold(nome);
-        if (k && !pessoas.has(k)) pessoas.set(k, { nome: line(nome, 60), pendentes: 0, atrasadas: 0, hoje: 0 });
-        return k ? pessoas.get(k) : daCasa;
+      const src = (name) => {
+        const k = fold(name);
+        if (k && !peopleList.has(k)) peopleList.set(k, { nome: line(name, 60), pendentes: 0, atrasadas: 0, hoje: 0 });
+        return k ? peopleList.get(k) : ofHome;
       };
-      de(l.owner);
+      src(l.owner);
       for (const i of await this.items(l)) {
         if (i.status === "completed" || !String(i.summary).trim()) continue;
-        const g = de((on.dividir && this.c.store.daTarefa("quem", l.id, i.summary)) || l.owner); // A tarefa dividida é da pessoa dela
+        const g = src((on.dividir && this.c.store.ofTask("quem", l.id, i.summary)) || l.owner); // A tarefa dividida é da pessoa dela
         g.pendentes++;
         const d = on.due && l.due && i.due ? dueText(i.due, now.getTime()) : null;
         if (d && d.late) g.atrasadas++;
         else if (d && d.days === 0) g.hoje++;
       }
     }
-    return json({ pessoas: [...pessoas.values()].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")), da_casa: daCasa });
+    return json({ pessoas: [...peopleList.values()].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")), da_casa: ofHome });
   }
 
-  async resumo(on, pessoa) {
+  async resumo(on, person) {
     const now = this.now();
     const lists = await this.lists();
     const parts = { atrasadas: [], vencem_hoje: [], proximos_7_dias: [] };
@@ -1455,10 +1455,10 @@ export class Ferramentas {
     out.ligado = [on.due && "prazos", on.repeat && "repetição", on.points && "pontos", on.rooms && "cômodos", on.equips && "equipamentos", on.ext && "serviços externos"].filter(Boolean).join(", ") || "nada além das listas";
     if (on.points) {
       const p = this.c.placar.read();
-      out.placar = p && p.ativo ? { participantes: p.participantes, voce: await this.whoIs(pessoa) } : "desligado ou sem CronologIA: as tarefas não dão pontos agora";
+      out.placar = p && p.ativo ? { participantes: p.participantes, voce: await this.whoIs(person) } : "desligado ou sem CronologIA: as tarefas não dão pontos agora";
     }
     if (on.rooms) out.comodos = this.c.inventaria.state.comodos.map((c) => c.nome);
-    const s = this.sinaisTexto();
+    const s = this.signalsText();
     if (s.length) out.sinais = s;
     return json(out);
   }
@@ -1478,9 +1478,9 @@ export class Ferramentas {
       equips: on.equips ? st.equipsFor(listId, i.summary).map(itemName).filter(Boolean) : [],
       external: on.ext ? st.externalFor(listId, i.summary) : null,
     });
-    const rep = pendencias({ lists: shown, items, pick: pick ? pick.id : "", now: this.now().getTime(), extra });
-    const g = graficos(rep);
-    const rows = (c, quem = false) => (c ? c.rows.map((r) => ({ nome: r.name, pendentes: r.n, ...(quem && r.sub ? { quem: r.sub } : {}), ...(r.late ? { atrasadas: r.late } : {}) })) : undefined);
+    const rep = pendingIssues({ lists: shown, items, pick: pick ? pick.id : "", now: this.now().getTime(), extra });
+    const g = charts(rep);
+    const rows = (c, who = false) => (c ? c.rows.map((r) => ({ nome: r.name, pendentes: r.n, ...(who && r.sub ? { quem: r.sub } : {}), ...(r.late ? { atrasadas: r.late } : {}) })) : undefined);
     const out = { pendentes: rep.total };
     if (on.due) Object.assign(out, { atrasadas: rep.late, para_hoje: rep.today, sem_prazo: rep.undated });
     out.por_lista = rep.sections.map((s) => ({ lista: s.name, pendentes: s.rows.length, ...(on.due ? { atrasadas: s.late } : {}) }));
@@ -1492,23 +1492,23 @@ export class Ferramentas {
   }
 
   /** Os sinais ruins de agora, em frases (o resumo e as tarefas: as rondas do CorrerIA leem). */
-  sinaisTexto() {
+  signalsText() {
     return (this.c.sinais ? this.c.sinais() : []).map((s) => `${s.texto}: ${s.detalhe}.`);
   }
 
   /** A ferramenta indicadores (services/trends.js › indicadores, montada pelo servidor). */
   async indicadores(a) {
     if (!this.c.indicadores) throw err("Os indicadores não estão disponíveis agora.");
-    const ano = a.ano === undefined || a.ano === null ? null : Number(a.ano);
-    if (ano !== null && !(Number.isInteger(ano) && ano >= 2000 && ano <= 2100)) throw err("ano: use 4 números, como 2026.");
-    return json(await this.c.indicadores({ graficos: a.graficos === true || a.graficos === "true", ...(ano ? { ano } : {}) }));
+    const year = a.ano === undefined || a.ano === null ? null : Number(a.ano);
+    if (year !== null && !(Number.isInteger(year) && year >= 2000 && year <= 2100)) throw err("ano: use 4 números, como 2026.");
+    return json(await this.c.indicadores({ graficos: a.graficos === true || a.graficos === "true", ...(year ? { ano: year } : {}) }));
   }
 
   /** O equipamento do filtro. O id de um que saiu do InventarIA (vendido) não está nos itens lidos, mas continua na tarefa. */
-  equipDito(v) {
+  spokenEquip(v) {
     const id = String(v).trim();
-    const usados = this.c.store.data.equips || {};
-    if (Object.values(usados).some((m) => Object.values(m).some((l) => l.includes(id)))) return id;
+    const usedItems = this.c.store.data.equips || {};
+    if (Object.values(usedItems).some((m) => Object.values(m).some((l) => l.includes(id)))) return id;
     return this.equipIds(v)[0];
   }
 
@@ -1516,43 +1516,43 @@ export class Ferramentas {
     const now = this.now();
     const lists = await this.lists();
     const pick = a.lista ? [this.findList(lists, a.lista)] : lists.filter((l) => !l.hidden && !l.unavailable);
-    const sit = a.situacao === "concluidas" || a.situacao === "todas" ? a.situacao : "pendentes";
+    const status = a.situacao === "concluidas" || a.situacao === "todas" ? a.situacao : "pendentes";
     if (a.quando && !on.due) throw err("Controlar prazos está desligado no ResolvIA.");
-    const quando = a.quando ? String(a.quando) : "";
-    if (quando && !["atrasadas", "hoje", "proximos_7_dias", "sem_prazo", "com_prazo"].includes(quando)) throw err("quando: atrasadas, hoje, proximos_7_dias, sem_prazo ou com_prazo.");
+    const when = a.quando ? String(a.quando) : "";
+    if (when && !["atrasadas", "hoje", "proximos_7_dias", "sem_prazo", "com_prazo"].includes(when)) throw err("quando: atrasadas, hoje, proximos_7_dias, sem_prazo ou com_prazo.");
     if (a.comodo && !on.rooms) throw err("Usar cômodos está desligado no ResolvIA.");
     const room = a.comodo ? this.roomIds(a.comodo)[0] : null;
     if (a.equipamento && !on.equips) throw err("Usar equipamentos está desligado no ResolvIA.");
-    const equip = a.equipamento ? this.equipDito(a.equipamento) : null;
-    const busca = fold(a.busca);
-    const limite = Math.max(1, Math.min(MAX_LIMIT, Math.round(Number(a.limite)) || 200));
-    let parada = 0;
+    const equip = a.equipamento ? this.spokenEquip(a.equipamento) : null;
+    const search = fold(a.busca);
+    const limit = Math.max(1, Math.min(MAX_LIMIT, Math.round(Number(a.limite)) || 200));
+    let stopPoint = 0;
     if (a.na_lista_ha_dias != null) {
-      parada = Math.round(Number(a.na_lista_ha_dias));
-      if (!(parada >= 1 && parada <= 3650)) throw err("na_lista_ha_dias: um número de 1 a 3650.");
-      if (sit !== "pendentes") throw err("na_lista_ha_dias vale só para as pendentes.");
+      stopPoint = Math.round(Number(a.na_lista_ha_dias));
+      if (!(stopPoint >= 1 && stopPoint <= 3650)) throw err("na_lista_ha_dias: um número de 1 a 3650.");
+      if (status !== "pendentes") throw err("na_lista_ha_dias vale só para as pendentes.");
     }
-    const ages = parada && this.c.ages ? this.c.ages() : {};
+    const ages = stopPoint && this.c.ages ? this.c.ages() : {};
     const found = [];
     for (const l of pick) {
       for (const i of await this.items(l)) {
         if (!String(i.summary).trim()) continue;
         const done = i.status === "completed";
-        if ((sit === "pendentes" && done) || (sit === "concluidas" && !done)) continue;
-        if (busca && !fold(i.summary).includes(busca) && !fold(stripMark(i.description)).includes(busca)) continue;
+        if ((status === "pendentes" && done) || (status === "concluidas" && !done)) continue;
+        if (search && !fold(i.summary).includes(search) && !fold(stripMark(i.description)).includes(search)) continue;
         if (room && !this.c.store.roomsFor(l.id, i.summary).includes(room)) continue;
         if (equip && !this.c.store.equipsFor(l.id, i.summary).includes(equip)) continue;
         const d = l.due && i.due ? dueText(i.due, now.getTime()) : null;
-        if (quando) {
-          const ok = { atrasadas: d && d.late && !done, hoje: d && !d.late && d.days === 0, proximos_7_dias: d && !d.late && d.days >= 0 && d.days < 7, sem_prazo: !d, com_prazo: !!d }[quando];
+        if (when) {
+          const ok = { atrasadas: d && d.late && !done, hoje: d && !d.late && d.days === 0, proximos_7_dias: d && !d.late && d.days >= 0 && d.days < 7, sem_prazo: !d, com_prazo: !!d }[when];
           if (!ok) continue;
         }
         let seen = 0;
-        if (parada) {
+        if (stopPoint) {
           seen = Number((ages[l.id] || {})[i.uid]) || 0;
-          const dias = seen ? Math.floor((now.getTime() - seen) / 86400000) : 0;
-          if (dias < parada) continue;
-          found.push({ done, at: seen, v: { ...this.view(l, i, on, now), na_lista_ha_dias: dias } });
+          const days = seen ? Math.floor((now.getTime() - seen) / 86400000) : 0;
+          if (days < stopPoint) continue;
+          found.push({ done, at: seen, v: { ...this.view(l, i, on, now), na_lista_ha_dias: days } });
           continue;
         }
         found.push({ done, at: d ? Date.parse(i.due.length > 10 ? i.due : `${i.due}T00:00:00`) : Infinity, v: this.view(l, i, on, now) });
@@ -1561,34 +1561,34 @@ export class Ferramentas {
     // the pending ones first (late first, then by deadline; the ones without a deadline in the order of their list)
     found.sort((x, y) => Number(x.done) - Number(y.done) || x.at - y.at);
     // Os sinais ruins da casa (as rondas do CorrerIA leem as tarefas), sem lista escolhida
-    const s = a.lista ? [] : this.sinaisTexto();
-    const mudas = this.semResposta(a.lista ? pick : lists, !!a.lista);
-    return json({ encontradas: found.length, mostrando: Math.min(limite, found.length), ...(mudas.length ? { listas_sem_resposta: mudas } : {}), ...(s.length ? { sinais: s } : {}), tarefas: found.slice(0, limite).map((x) => x.v) });
+    const s = a.lista ? [] : this.signalsText();
+    const silentList = this.noResponse(a.lista ? pick : lists, !!a.lista);
+    return json({ encontradas: found.length, mostrando: Math.min(limit, found.length), ...(silentList.length ? { listas_sem_resposta: silentList } : {}), ...(s.length ? { sinais: s } : {}), tarefas: found.slice(0, limit).map((x) => x.v) });
   }
 
   /** Quem consertou, sem o telefone. */
   consertos(on, a) {
-    if (!on.consertos) throw err(SEM_CONSERTOS);
-    const hoje = ymd(this.now());
+    if (!on.consertos) throw err(NO_REPAIRS);
+    const today = ymd(this.now());
     const q = fold(line(a.texto, 80));
-    const nomes = (c) => c.itens.map((id) => (this.c.inventaria.state.itens.find((i) => i.id === id) || {}).nome).filter(Boolean);
-    const lista = this.c.store.consertos
-      .map((c) => ({ nome: c.nome, oque: c.oque, equipamentos: nomes(c), data: c.data, valor: c.valor, garantia_ate: c.garantia, na_garantia: !!c.garantia && c.garantia >= hoje, tem_telefone: !!c.fone }))
+    const names = (c) => c.itens.map((id) => (this.c.inventaria.state.itens.find((i) => i.id === id) || {}).nome).filter(Boolean);
+    const itemList = this.c.store.consertos
+      .map((c) => ({ nome: c.nome, oque: c.oque, equipamentos: names(c), data: c.data, valor: c.valor, garantia_ate: c.garantia, na_garantia: !!c.garantia && c.garantia >= today, tem_telefone: !!c.fone }))
       .filter((c) => (!q || fold([c.nome, c.oque, ...c.equipamentos].join(" ")).includes(q)) && (a.so_na_garantia !== true || c.na_garantia));
-    return json({ hoje, total: lista.length, consertos: lista.slice(0, 60) });
+    return json({ hoje: today, total: itemList.length, consertos: itemList.slice(0, 60) });
   }
 
-  async guardarConserto(on, a) {
-    if (!on.consertos) throw err(SEM_CONSERTOS);
-    const hoje = ymd(this.now());
-    const data = a.data === undefined ? hoje : line(a.data, 10);
-    const garantia = a.garantia_ate === undefined ? maisDias(data, warrantyDays()) : line(a.garantia_ate, 10) || null;
-    const c = consertoOk({ nome: a.nome, oque: a.oque, data, valor: a.valor, garantia });
+  async storeFix(on, a) {
+    if (!on.consertos) throw err(NO_REPAIRS);
+    const today = ymd(this.now());
+    const data = a.data === undefined ? today : line(a.data, 10);
+    const warranty = a.garantia_ate === undefined ? moreDays(data, warrantyDays()) : line(a.garantia_ate, 10) || null;
+    const c = repairOk({ nome: a.nome, oque: a.oque, data, valor: a.valor, garantia: warranty });
     if (!c) throw err("Diga o nome de quem fez e a data (AAAA-MM-DD).");
-    if (data > hoje) throw err("A data do conserto não pode ser depois de hoje.");
-    if (c.garantia !== garantia) throw err("garantia_ate: AAAA-MM-DD, do dia do conserto em diante.");
+    if (data > today) throw err("A data do conserto não pode ser depois de hoje.");
+    if (c.garantia !== warranty) throw err("garantia_ate: AAAA-MM-DD, do dia do conserto em diante.");
     if (on.equips && Array.isArray(a.equipamentos) && a.equipamentos.length) c.itens = this.equipIds(a.equipamentos);
-    await this.c.guardaConserto(c);
+    await this.c.storeRepair(c);
     return `Conserto guardado: ${c.nome}${c.oque ? `, ${c.oque}` : ""}, em ${c.data}${c.garantia ? `, na garantia até ${c.garantia}` : ""}. O telefone, a pessoa põe em Mais › Consertos.`;
   }
 
@@ -1605,7 +1605,7 @@ export class Ferramentas {
       for (const r of rules) {
         const item = items.find((i) => (r.uid ? i.uid === r.uid : i.status !== "completed" && i.summary === r.match));
         if (q && !fold(`${r.summary || r.match || ""} ${l.name}`).includes(q)) continue;
-        const row = { lista: l.name, texto: r.summary, repete: rotulo(r), ...(r.tipo ? {} : { dias: r.days }) };
+        const row = { lista: l.name, texto: r.summary, repete: label(r), ...(r.tipo ? {} : { dias: r.days }) };
         if (item) row.id = `${l.id}:${keyOf(item)}`;
         row.situacao = r.reopen_at ? `concluída, volta em ${ymd(new Date(r.reopen_at))}${r.next_due ? ` com o prazo ${r.next_due}` : ""}` : "pendente";
         out.push(row);
@@ -1614,15 +1614,15 @@ export class Ferramentas {
     return json({ repeticoes: out, total: out.length });
   }
 
-  async pontos(on, pessoa) {
+  async pontos(on, person) {
     if (!on.points) throw err("Usar recompensas está desligado no ResolvIA.");
     const p = this.c.placar.read();
     const period = { semana: "toda semana", quinzena: "a cada 15 dias", mes: "todo mês" };
-    const placar = !p
+    const scoreboard = !p
       ? "CronologIA não encontrado: as tarefas não dão pontos agora."
       : !p.ativo
         ? `Placar desligado no CronologIA${p.desligado ? " (a integração com o ResolvIA está desligada lá)" : ""}: as tarefas não dão pontos agora.`
-        : { participantes: p.participantes, fecha: period[p.periodo] || (p.cada ? `a cada ${p.cada}` : "toda semana"), voce: await this.whoIs(pessoa) };
+        : { participantes: p.participantes, fecha: period[p.periodo] || (p.cada ? `a cada ${p.cada}` : "toda semana"), voce: await this.whoIs(person) };
     const lists = await this.lists();
     const tasks = [];
     for (const l of lists) {
@@ -1639,27 +1639,27 @@ export class Ferramentas {
       // worth points but not in the list now (the name is kept: it gives them when it comes back)
       for (const [k, n] of Object.entries(map)) if (!seen.has(k)) tasks.push({ lista: l.name, texto: k, pontos: n, situacao: "fora da lista agora" });
     }
-    return json({ placar, tarefas: tasks });
+    return json({ placar: scoreboard, tarefas: tasks });
   }
 
   /** The name of a person in the scoreboard (by their user of Home Assistant, or by the name), or null. */
-  async whoIs(pessoa) {
+  async whoIs(person) {
     const p = this.c.placar.read();
-    if (!p || !pessoa || typeof pessoa !== "object") return null;
-    const user = await this.c.userOf(pessoa);
-    return (user && p.usuarios[user]) || this.c.placar.participant(line(pessoa.nome, 40)) || null;
+    if (!p || !person || typeof person !== "object") return null;
+    const user = await this.c.userOf(person);
+    return (user && p.usuarios[user]) || this.c.placar.participant(line(person.nome, 40)) || null;
   }
 
   // ---------------------------------------------------------------- writing
 
-  async criar(a, on, fotos = []) {
+  async criar(a, on, photos = []) {
     const lists = await this.lists();
     if (!line(a.lista)) throw err(`Falta a lista. As listas: ${lists.map((l) => `${l.name} (${l.id})`).join(", ") || "nenhuma"}.`);
     const list = this.findList(lists, a.lista);
     this.writable(list, F.CREATE, "criar tarefas");
     const names = [...new Set(String(a.texto ?? "").split(/\r?\n/).map((s) => line(s)).filter(Boolean))].slice(0, 50);
     if (!names.length) throw err("Falta o texto da tarefa.");
-    const f = { ...this.fields(a, on, list), ...(await this.folhaDita(a, on)) };
+    const f = { ...this.fields(a, on, list), ...(await this.spokenSheet(a, on)) };
     const items = await this.items(list);
     const before = new Set(items.map(keyOf));
     const twins = names.map((n) => items.find((i) => i.status !== "completed" && taskKey(i.summary) === taskKey(n))).filter(Boolean);
@@ -1679,23 +1679,23 @@ export class Ferramentas {
       txt = `Criadas ${names.length} tarefas em ${list.name}${extras.length ? ` (${extras.join(" · ")})` : ""}: ${names.map((n, k) => (made[k] ? `${n} (id ${list.id}:${keyOf(made[k])})` : n)).join(", ")}.`;
     }
     if (twins.length) txt += `\nAtenção: já havia ${twins.length === 1 ? "uma tarefa pendente igual" : "tarefas pendentes iguais"} (${twins.map((t) => `${t.summary}, id ${list.id}:${keyOf(t)}`).join("; ")}). Se foi engano, apague uma delas.`;
-    if (fotos.length) txt += `\n${this.guardarFotos(list, names[0], fotos)}`;
+    if (photos.length) txt += `\n${this.storePhotos(list, names[0], photos)}`;
     return txt;
   }
 
-  async editar(a, on, fotos = []) {
+  async editar(a, on, photos = []) {
     const lists = await this.lists();
     const { list, item } = await this.findTask(lists, a);
     if (this.c.placar.mirrored(list.id, item.uid)) throw err(`${item.summary} vem do CronologIA: para editar, use o CronologIA. Aqui dá para concluir ou apagar.`);
     // Só as fotos (a tarefa não muda): guarda e pronto
-    if (fotos.length && !EDITS.some((k) => a[k] !== undefined && a[k] !== null)) return this.guardarFotos(list, item.summary, fotos);
+    if (photos.length && !EDITS.some((k) => a[k] !== undefined && a[k] !== null)) return this.storePhotos(list, item.summary, photos);
     if (!EDITS.some((k) => a[k] !== undefined && a[k] !== null)) {
       const can = Object.keys(toolList(on).find((t) => t.nome === "editar_tarefa").entrada.properties).filter((k) => k !== "id" && k !== "lista");
       throw err(`Diga o que muda: ${can.join(", ")}.`);
     }
     const target = a.mover_para ? this.findList(lists, a.mover_para, "Lista de destino") : list;
-    const f = { ...this.fields(a, on, target, { edit: true, item }), ...(await this.folhaDita(a, on)) };
-    if (on.equips && f.equips === undefined) this.comodoDoItem(f.rooms, this.c.store.equipsFor(list.id, item.summary));
+    const f = { ...this.fields(a, on, target, { edit: true, item }), ...(await this.spokenSheet(a, on)) };
+    if (on.equips && f.equips === undefined) this.itemRoom(f.rooms, this.c.store.equipsFor(list.id, item.summary));
     const summary = line(a.texto) || item.summary;
     const due = dueParts(item.due) || {};
     const date = "date" in f ? f.date : due.date;
@@ -1711,11 +1711,11 @@ export class Ferramentas {
       equips: st.equipsFor(list.id, item.summary),
       ext: st.externalFor(list.id, item.summary),
       photos: st.photosFor ? st.photosFor(list.id, item.summary) : undefined,
-      passos: st.passosFor(list.id, item.summary),
-      tempo: st.daTarefa("tempos", list.id, item.summary),
-      dono: st.daTarefa("quem", list.id, item.summary),
-      folha: st.daTarefa("folhas", list.id, item.summary),
-      chegar: st.chegarFor(list.id, item.summary),
+      passos: st.stepsFor(list.id, item.summary),
+      tempo: st.ofTask("tempos", list.id, item.summary),
+      dono: st.ofTask("quem", list.id, item.summary),
+      folha: st.ofTask("folhas", list.id, item.summary),
+      chegar: st.arriveFor(list.id, item.summary),
     };
     if (f.passos) f.passos = f.passos.map((p) => had.passos.find((x) => taskKey(x.t) === taskKey(p.t)) || p); // o que já estava feito continua feito
     const was = this.extrasText(list, item, on);
@@ -1749,7 +1749,7 @@ export class Ferramentas {
       await this.c.call("remove_item", { item: [keyOf(item)] }, list.id, { fica: true });
       this.c.changed();
       const now = this.extrasText(target, made || { summary, status: "needs_action" }, on);
-      return `Movida de ${list.name} para ${target.name}: ${summary}${now.length ? ` · ${now.join(" · ")}` : ""}.${made ? ` id: ${target.id}:${keyOf(made)}` : ""}${dropped.length ? `\nA lista ${target.name} não aceita ${dropped.join(" nem ")}: ficou de fora.` : ""}${fotos.length ? `\n${this.guardarFotos(target, summary, fotos)}` : ""}`;
+      return `Movida de ${list.name} para ${target.name}: ${summary}${now.length ? ` · ${now.join(" · ")}` : ""}.${made ? ` id: ${target.id}:${keyOf(made)}` : ""}${dropped.length ? `\nA lista ${target.name} não aceita ${dropped.join(" nem ")}: ficou de fora.` : ""}${photos.length ? `\n${this.storePhotos(target, summary, photos)}` : ""}`;
     }
     const data = { item: keyOf(item) };
     if (summary !== item.summary) data.rename = summary;
@@ -1764,18 +1764,18 @@ export class Ferramentas {
     if (f.repeat !== undefined && !sameSpec(f.repeat, rule)) this.c.recurring.setRule({ entity_id: list.id, uid: item.uid, summary, ...f.repeat });
     this.c.changed();
     const now = this.extrasText(list, { ...item, summary, due: date ? (time ? `${date}T${time}:00` : date) : undefined }, on);
-    return `Alterada em ${list.name}: ${summary}${now.length ? ` · ${now.join(" · ")}` : ""}. Antes: ${[item.summary, ...was].join(" · ")}. id: ${list.id}:${keyOf(item)}${fotos.length ? `\n${this.guardarFotos(list, summary, fotos)}` : ""}`;
+    return `Alterada em ${list.name}: ${summary}${now.length ? ` · ${now.join(" · ")}` : ""}. Antes: ${[item.summary, ...was].join(" · ")}. id: ${list.id}:${keyOf(item)}${photos.length ? `\n${this.storePhotos(list, summary, photos)}` : ""}`;
   }
 
   /** Lembrar alguém: quem recebe, pelo nome; quem pediu vai no aviso. */
-  async lembrarAlguem(a, pessoa) {
+  async remindSomeone(a, person) {
     const { list, item } = await this.findTask(await this.lists(), a);
-    const nome = fold(line(a.pessoa, 40));
-    const todos = await this.c.recipients();
-    const para = todos.find((r) => fold(r.name) === nome) || todos.find((r) => nome && fold(r.name).split(/\s+/)[0] === nome);
-    if (!para) throw err(`Não achei essa pessoa no Home Assistant: ${line(a.pessoa, 40) || "(sem nome)"}. Há: ${todos.map((r) => r.name).join(", ")}.`);
+    const name = fold(line(a.pessoa, 40));
+    const allItems = await this.c.recipients();
+    const to = allItems.find((r) => fold(r.name) === name) || allItems.find((r) => name && fold(r.name).split(/\s+/)[0] === name);
+    if (!to) throw err(`Não achei essa pessoa no Home Assistant: ${line(a.pessoa, 40) || "(sem nome)"}. Há: ${allItems.map((r) => r.name).join(", ")}.`);
     try {
-      const r = await this.c.lembrar(`${list.id}:${keyOf(item)}`, para.id, line(pessoa && pessoa.nome, 40));
+      const r = await this.c.lembrar(`${list.id}:${keyOf(item)}`, to.id, line(person && person.nome, 40));
       return `Lembrete enviado para o celular de ${r.para}: ${r.nome}.`;
     } catch (e) {
       throw e.code ? err(e.message) : e;
@@ -1783,58 +1783,58 @@ export class Ferramentas {
   }
 
   /** O Concluir do lembrete no celular: por quem recebeu; fora do placar, conclui sem os pontos. */
-  async concluirPeloCelular(id, pessoa) {
+  async completeViaPhone(id, person) {
     const on = this.c.on();
     try {
-      return await this.concluir({ id }, on, pessoa);
+      return await this.concluir({ id }, on, person);
     } catch (e) {
-      if (!on.points || !(e instanceof ErroFerramenta)) throw e;
-      return this.concluir({ id, quem: "ninguém" }, on, pessoa);
+      if (!on.points || !(e instanceof ToolError)) throw e;
+      return this.concluir({ id, quem: "ninguém" }, on, person);
     }
   }
 
   /** Um passo da tarefa, pelo texto dele (inteiro, ou um trecho que só um deles tem). */
-  marcarPasso(list, item, texto, feito) {
-    const passos = this.c.store.passosFor(list.id, item.summary);
-    if (!passos.length) throw err(`${item.summary} não tem passos.`);
-    const n = fold(texto);
-    const parecidos = passos.filter((x) => fold(x.t).includes(n));
-    const p = passos.find((x) => fold(x.t) === n) || (parecidos.length === 1 ? parecidos[0] : null);
-    if (!p) throw err(`Não achei esse passo em ${item.summary}: ${texto}. Os passos: ${passos.map((x) => x.t).join("; ")}.`);
-    const agora = this.c.store.marcaPasso(list.id, item.summary, p.t, feito);
+  setStepMark(list, item, text, done) {
+    const steps = this.c.store.stepsFor(list.id, item.summary);
+    if (!steps.length) throw err(`${item.summary} não tem passos.`);
+    const n = fold(text);
+    const similars = steps.filter((x) => fold(x.t).includes(n));
+    const p = steps.find((x) => fold(x.t) === n) || (similars.length === 1 ? similars[0] : null);
+    if (!p) throw err(`Não achei esse passo em ${item.summary}: ${text}. Os passos: ${steps.map((x) => x.t).join("; ")}.`);
+    const now = this.c.store.markStep(list.id, item.summary, p.t, done);
     this.c.changed();
-    return `${feito ? "Passo feito" : "Passo por fazer"} em ${item.summary}: ${p.t}. ${agora.filter((x) => x.f).length} de ${agora.length} feitos.`;
+    return `${done ? "Passo feito" : "Passo por fazer"} em ${item.summary}: ${p.t}. ${now.filter((x) => x.f).length} de ${now.length} feitos.`;
   }
 
-  async concluir(a, on, pessoa) {
+  async concluir(a, on, person) {
     const lists = await this.lists();
     const { list, item } = await this.findTask(lists, a);
     const done = a.concluida !== false && fold(a.concluida) !== "false";
-    if (line(a.passo, 200)) return this.marcarPasso(list, item, line(a.passo, 200), done);
+    if (line(a.passo, 200)) return this.setStepMark(list, item, line(a.passo, 200), done);
     this.writable(list, F.UPDATE, "concluir tarefas");
     const isDone = item.status === "completed";
     const msg = { entity_id: list.id, uid: String(keyOf(item)), summary: item.summary };
     const mirrored = this.c.placar.mirrored(list.id, item.uid);
     if (done === isDone) {
-      const ja = `${done ? "Já estava concluída" : "Já estava pendente"}: ${item.summary} (${list.name}).`;
-      if (done || !mirrored) return ja;
+      const already = `${done ? "Já estava concluída" : "Já estava pendente"}: ${item.summary} (${list.name}).`;
+      if (done || !mirrored) return already;
       // Segundos depois de concluída, a do CronologIA já está de volta na lista, com a data nova: é ele que desfaz, como no Desfazer da tela
       await this.c.pointsDone({ ...msg, done: false });
-      return `${ja} Vem do CronologIA: se foi concluída há menos de 30 minutos, foi desfeita${on.points ? ", com os pontos" : ""}.`;
+      return `${already} Vem do CronologIA: se foi concluída há menos de 30 minutos, foi desfeita${on.points ? ", com os pontos" : ""}.`;
     }
     let plan = { points: 0 };
     if (done && on.points) {
-      const quem = line(a.quem, 40);
-      if (quem && !NOBODY.has(fold(quem))) {
+      const who = line(a.quem, 40);
+      if (who && !NOBODY.has(fold(who))) {
         try {
-          plan = this.c.pointsPlan({ ...msg, done: true, quem });
+          plan = this.c.pointsPlan({ ...msg, done: true, quem: who });
         } catch {
           const p = this.c.placar.read();
-          throw err(`Essa pessoa não está no placar: ${quem}. No placar: ${p.participantes.join(", ")}.`);
+          throw err(`Essa pessoa não está no placar: ${who}. No placar: ${p.participantes.join(", ")}.`);
         }
-      } else if (!quem) {
-        plan = this.c.pointsPlan({ ...msg, done: true, userId: pessoa ? await this.c.userOf(pessoa) : null });
-        const byName = plan.ask && pessoa && this.c.placar.participant(line(pessoa.nome, 40));
+      } else if (!who) {
+        plan = this.c.pointsPlan({ ...msg, done: true, userId: person ? await this.c.userOf(person) : null });
+        const byName = plan.ask && person && this.c.placar.participant(line(person.nome, 40));
         if (byName) plan = this.c.pointsPlan({ ...msg, done: true, quem: byName });
         if (plan.ask) throw err(`${item.summary} vale ${plan.points} pontos no placar: diga quem fez em quem (${plan.participantes.join(", ")}), ou quem "ninguém" para concluir sem pontos.`);
       }
@@ -1843,10 +1843,10 @@ export class Ferramentas {
     const tail = [];
     if (done && this.c.quemFez) {
       // Quem concluiu, para o Concluídas por pessoa: o do placar, o quem dito ou quem pediu
-      const dito = line(a.quem, 40);
-      const nome = plan.who || (dito && !NOBODY.has(fold(dito)) ? dito : "");
-      if (nome) await this.c.quemFez(list.id, String(item.uid), nome);
-      else if (pessoa && line(pessoa.nome, 40)) await this.c.quemFez(list.id, String(item.uid), line(pessoa.nome, 40), pessoa);
+      const spoken = line(a.quem, 40);
+      const name = plan.who || (spoken && !NOBODY.has(fold(spoken)) ? spoken : "");
+      if (name) await this.c.quemFez(list.id, String(item.uid), name);
+      else if (person && line(person.nome, 40)) await this.c.quemFez(list.id, String(item.uid), line(person.nome, 40), person);
     }
     if (done) {
       if (plan.who) {
@@ -1854,9 +1854,9 @@ export class Ferramentas {
         if (r.points) tail.push(`+${r.points} pontos para ${r.who}.`);
       }
       const rule = on.repeat ? this.ruleOf(list.id, item) : null;
-      if (rule && !rule.tipo) tail.push(`Repete ${rotulo(rule)}: volta sozinha em ${ymd(new Date(this.c.recurring.reopenTime(this.c.now(), rule.days)))}.`);
+      if (rule && !rule.tipo) tail.push(`Repete ${label(rule)}: volta sozinha em ${ymd(new Date(this.c.recurring.reopenTime(this.c.now(), rule.days)))}.`);
       // a fixed one: the next day of it after the deadline (or after today), as the Recurring does
-      if (rule && rule.tipo) tail.push(`Repete ${rotulo(rule)}: volta sozinha para ${seguinte(rule, (dueParts(item.due) || {}).date || null, ymd(new Date(this.c.now())))}.`);
+      if (rule && rule.tipo) tail.push(`Repete ${label(rule)}: volta sozinha para ${following(rule, (dueParts(item.due) || {}).date || null, ymd(new Date(this.c.now())))}.`);
       if (mirrored) tail.push("Vem do CronologIA: fica feita lá também.");
       return `Concluída: ${item.summary} (${list.name}).${tail.length ? ` ${tail.join(" ")}` : ""}`;
     }
@@ -1869,60 +1869,60 @@ export class Ferramentas {
 
   /** The photo the person sent in the conversation goes to a task: {tipo, nome, b64 (a data URL or plain)}. */
   /** What the AI of this app reads in the file the person sent (the same reading of Fotos e mensagens). */
-  async lerArquivo(a, anexo, anexos = null) {
+  async readFile(a, attachment, attachments = null) {
     // All the photos and PDFs of the message (anexos), read together
-    const { files, total } = correriaFiles(anexo, anexos);
-    if (!total) throw new ErroFerramenta("Falta o arquivo: peça para a pessoa mandar a foto ou o PDF na conversa e tente de novo.");
-    if (!files.length) throw new ErroFerramenta("O ResolvIA lê foto (JPG, PNG ou WebP) ou PDF. Diga isso à pessoa.");
-    if (!this.c.ler) throw new ErroFerramenta("A leitura por IA não está disponível no ResolvIA.");
+    const { files, total } = correriaFiles(attachment, attachments);
+    if (!total) throw new ToolError("Falta o arquivo: peça para a pessoa mandar a foto ou o PDF na conversa e tente de novo.");
+    if (!files.length) throw new ToolError("O ResolvIA lê foto (JPG, PNG ou WebP) ou PDF. Diga isso à pessoa.");
+    if (!this.c.ler) throw new ToolError("A leitura por IA não está disponível no ResolvIA.");
     const lists = (await this.lists()).filter((l) => !l.hidden && !l.unavailable);
     let out;
     try {
       out = await this.c.ler({ text: typeof a.dica === "string" ? a.dica.slice(0, 500) : "", images: files, lists: lists.map((l) => ({ id: l.id, name: l.name })) });
     } catch (err) {
-      throw new ErroFerramenta(`O ResolvIA não conseguiu ler o arquivo: ${err.message} Diga isso à pessoa, sem inventar o que há nele.`);
+      throw new ToolError(`O ResolvIA não conseguiu ler o arquivo: ${err.message} Diga isso à pessoa, sem inventar o que há nele.`);
     }
     const items = (out && out.items) || [];
     if (!items.length) return "A IA do ResolvIA leu o arquivo e não achou nenhuma tarefa nem item nele. Diga isso à pessoa e pergunte o que ela quer fazer.";
     const nameOf = (id) => (lists.find((l) => l.id === id) || {}).name;
     const lines = items.map((t, i) => {
-      const lista = nameOf(out.lists && out.lists[i]);
-      return `- ${t}${lista ? ` (lista sugerida: ${lista})` : ""}`;
+      const itemList = nameOf(out.lists && out.lists[i]);
+      return `- ${t}${itemList ? ` (lista sugerida: ${itemList})` : ""}`;
     });
-    return `${noArquivo(files.length)} (lido pela IA do ResolvIA${out.provider ? `, ${out.provider}` : ""}) ${items.length === 1 ? "há 1 item" : `há ${items.length} itens`}:\n${lines.join("\n")}\nNada foi criado. Mostre à pessoa e crie com resolvia_criar_tarefa os que ela quiser.`;
+    return `${inArchive(files.length)} (lido pela IA do ResolvIA${out.provider ? `, ${out.provider}` : ""}) ${items.length === 1 ? "há 1 item" : `há ${items.length} itens`}:\n${lines.join("\n")}\nNada foi criado. Mostre à pessoa e crie com resolvia_criar_tarefa os que ela quiser.`;
   }
 
-  async anexarFoto(a, anexo, anexos = null) {
-    const fotos = fotosDe(anexo, anexos);
-    if (!fotos.length) throw new ErroFerramenta("Falta a foto: peça para a pessoa mandar a foto na conversa e tente de novo.");
-    const boas = fotos.filter((f) => !f.erro);
-    if (!boas.length) throw new ErroFerramenta(fotos[0].erro);
+  async attachPhoto(a, attachment, attachments = null) {
+    const photos = photosOf(attachment, attachments);
+    if (!photos.length) throw new ToolError("Falta a foto: peça para a pessoa mandar a foto na conversa e tente de novo.");
+    const good = photos.filter((f) => !f.erro);
+    if (!good.length) throw new ToolError(photos[0].erro);
     const lists = await this.lists();
     const { list, item } = await this.findTask(lists, a);
     const cur = this.c.store.photosFor(list.id, item.summary);
-    if (cur.length >= MAX_PHOTOS) throw new ErroFerramenta(`A tarefa já tem ${MAX_PHOTOS} fotos, o máximo. Tire uma pela tela do ResolvIA antes.`);
-    return this.guardarFotos(list, item.summary, fotos);
+    if (cur.length >= MAX_PHOTOS) throw new ToolError(`A tarefa já tem ${MAX_PHOTOS} fotos, o máximo. Tire uma pela tela do ResolvIA antes.`);
+    return this.storePhotos(list, item.summary, photos);
   }
 
   /** As fotos da conversa numa tarefa (até MAX_PHOTOS por tarefa); devolve a frase do que ficou. */
-  guardarFotos(list, summary, fotos) {
+  storePhotos(list, summary, photos) {
     const st = this.c.store;
     const cur = st.photosFor(list.id, summary);
-    const boas = fotos.filter((f) => !f.erro);
-    const cabem = boas.slice(0, Math.max(0, MAX_PHOTOS - cur.length));
-    const files = cabem.map((f) => this.c.addPhoto(f.jpg));
+    const good = photos.filter((f) => !f.erro);
+    const theyFit = good.slice(0, Math.max(0, MAX_PHOTOS - cur.length));
+    const files = theyFit.map((f) => this.c.addPhoto(f.jpg));
     if (files.length) {
       st.setPhotos(list.id, summary, [...cur, ...files]);
       this.c.changed();
     }
     const n = cur.length + files.length;
-    const partes = [];
-    if (files.length) partes.push(`${files.length === 1 ? "Foto guardada" : `${files.length} fotos guardadas`} em ${summary} (${list.name}): agora ${n === 1 ? "tem 1 foto" : `tem ${n} fotos`}.`);
-    else if (boas.length) partes.push(`Nenhuma foto coube em ${summary}: a tarefa já tem ${MAX_PHOTOS}, o máximo.`);
-    if (boas.length > cabem.length && files.length) partes.push(`${boas.length - cabem.length} não ${boas.length - cabem.length === 1 ? "coube" : "couberam"} (até ${MAX_PHOTOS} por tarefa).`);
-    const ruins = fotos.filter((f) => f.erro);
-    if (ruins.length) partes.push(`${ruins.length === 1 ? "Uma foto ficou de fora" : `${ruins.length} fotos ficaram de fora`}: ${ruins[0].erro}`);
-    return partes.join(" ");
+    const parts = [];
+    if (files.length) parts.push(`${files.length === 1 ? "Foto guardada" : `${files.length} fotos guardadas`} em ${summary} (${list.name}): agora ${n === 1 ? "tem 1 foto" : `tem ${n} fotos`}.`);
+    else if (good.length) parts.push(`Nenhuma foto coube em ${summary}: a tarefa já tem ${MAX_PHOTOS}, o máximo.`);
+    if (good.length > theyFit.length && files.length) parts.push(`${good.length - theyFit.length} não ${good.length - theyFit.length === 1 ? "coube" : "couberam"} (até ${MAX_PHOTOS} por tarefa).`);
+    const bad = photos.filter((f) => f.erro);
+    if (bad.length) parts.push(`${bad.length === 1 ? "Uma foto ficou de fora" : `${bad.length} fotos ficaram de fora`}: ${bad[0].erro}`);
+    return parts.join(" ");
   }
 
   async apagar(a) {
@@ -1946,22 +1946,22 @@ export class Ferramentas {
   }
 
   /** Como o Trazer de volta da tela: a tarefa, a repetição e tudo o que o app guardava dela. */
-  async trazerDeVolta(a) {
+  async bringBack(a) {
     const x = this.c.apagados().find((i) => i.id === String(a.id || "").trim());
     if (!x) throw err("Não está nos Apagados: já voltou, ou passou dos 30 dias. Veja resolvia_apagados.");
     const list = (await this.lists()).find((l) => l.id === x.lista);
     if (!list) throw err(`A lista ${x.nome} não existe mais. Crie a tarefa de novo em outra lista (resolvia_criar_tarefa).`);
     this.writable(list, F.CREATE, "criar tarefas");
-    const { item, tinha } = x;
+    const { item, tinha: had } = x;
     const due = dueParts(item.due) || {};
     const before = new Set((await this.items(list)).map(keyOf));
     const data = { item: item.summary, ...dueFields(list.features, due.date, due.time, false) };
     if (item.description && has(list.features, F.DESCRIPTION)) data.description = item.description;
     await this.c.call("add_item", data, list.id);
     const [made] = await this.newItems(list, before, [item.summary]);
-    const { regra, ext, ...resto } = tinha;
-    if (regra) this.c.recurring.setRule({ entity_id: list.id, uid: made && made.uid, summary: item.summary, ...regra });
-    this.saveExtras(list, item.summary, made && made.uid, { ...resto, ext: ext || undefined, tempo: resto.tempo || undefined, dono: resto.dono || undefined, folha: resto.folha || undefined });
+    const { regra: ruleDef, ext, ...rest } = had;
+    if (ruleDef) this.c.recurring.setRule({ entity_id: list.id, uid: made && made.uid, summary: item.summary, ...ruleDef });
+    this.saveExtras(list, item.summary, made && made.uid, { ...rest, ext: ext || undefined, tempo: rest.tempo || undefined, dono: rest.dono || undefined, folha: rest.folha || undefined });
     if (item.status === "completed" && made && has(list.features, F.UPDATE)) await this.c.call("update_item", { item: keyOf(made), status: "completed" }, list.id);
     this.c.changed();
     return `De volta em ${list.name}: ${item.summary}.${made ? ` id: ${list.id}:${keyOf(made)}` : ""}`;

@@ -9,7 +9,7 @@ INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
 import asyncio, json, os, subprocess, time, tempfile, urllib.request
 from playwright.async_api import async_playwright
-from database_lib import guardado
+from database_lib import kept
 SP = _os.environ["E2E_TMP"]; REPO = RESOLVIA; INV = INVENTARIA
 T = tempfile.mkdtemp(prefix="rvr-", dir=SP)
 DATA, SHARE, INVDATA = f"{T}/data", f"{T}/share", f"{T}/invdata"
@@ -28,15 +28,15 @@ def check(c, label):
     if c: n_ok += 1
     else: failed.append(label)
 procs = []
-with open(f"{T}/inv.log", "w") as saida:
-    procs.append(subprocess.Popen(["python3", f"{INV}/app/server.py"], env=dict(os.environ, INV_DATA=INVDATA, INV_SHARE=f"{SHARE}/inventario", INV_SEED=f"{INV}/seed", INV_WEB=f"{INV}/app/web", INV_PORT="8097", INV_ALLOW="10.9.9.9", INV_URL_INTERNA="http://127.0.0.1:8097"), stdout=saida, stderr=subprocess.STDOUT))
-with open(f"{T}/fake.log", "w") as saida:
-    procs.append(subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo"), stdout=saida, stderr=subprocess.STDOUT))
+with open(f"{T}/inv.log", "w") as exit_:
+    procs.append(subprocess.Popen(["python3", f"{INV}/app/server.py"], env=dict(os.environ, INV_DATA=INVDATA, INV_SHARE=f"{SHARE}/inventario", INV_SEED=f"{INV}/seed", INV_WEB=f"{INV}/app/web", INV_PORT="8097", INV_ALLOW="10.9.9.9", INV_URL_INTERNA="http://127.0.0.1:8097"), stdout=exit_, stderr=subprocess.STDOUT))
+with open(f"{T}/fake.log", "w") as exit_:
+    procs.append(subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo"), stdout=exit_, stderr=subprocess.STDOUT))
 time.sleep(1)
-with open(f"{T}/app.log", "w") as saida:
-    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=saida, stderr=subprocess.STDOUT))
+with open(f"{T}/app.log", "w") as exit_:
+    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=exit_, stderr=subprocess.STDOUT))
 time.sleep(1.5)
-def stored(): return guardado(DATA)
+def stored(): return kept(DATA)
 def presence(): return json.loads(Path(f"{SHARE}/resolvia/integracao.json").read_text())
 def fire(event_type, data):
     r = urllib.request.Request("http://127.0.0.1:8123/dev/fire", data=json.dumps({"event_type": event_type, "data": data}).encode(), method="POST", headers={"content-type": "application/json"})
@@ -107,8 +107,8 @@ async def main():
         check(await sheet.locator(".pick.room.on").count() == 0, "Todos again: none")
         await sheet.locator(".pick.all-rooms").click(); await pg.wait_for_timeout(150)
         await sheet.locator(".btn.primary").last.click(); await pg.wait_for_timeout(1200)
-        pano = stored().get("rooms", {}).get("todo.casa", {}).get("passar pano")
-        check(sorted(pano or []) == ["banheiro", "cozinha", "sala"], f"saved with every room ({pano})")
+        cloth = stored().get("rooms", {}).get("todo.casa", {}).get("passar pano")
+        check(sorted(cloth or []) == ["banheiro", "cozinha", "sala"], f"saved with every room ({cloth})")
         await a.evaluate("(el) => el._go('/lista/todo.casa')"); await pg.wait_for_timeout(700)
         tags = [t.strip() for t in await a.locator(".item", has_text="Passar pano").locator(".tag.room").all_inner_texts()]
         check(tags == ["Todos os cômodos"], f"the list: one tag, Todos os cômodos ({tags})")
@@ -198,11 +198,11 @@ async def main():
         tags = [" ".join(t.split()) for t in await row.locator(".tag.room").all_inner_texts()]
         check(tags == ["Vários equipamentos"], f"two equipments: one tag, Vários equipamentos (2.51.1), no rooms ({tags})")
         # The tags of a row in two columns of the same width; one that does not fit ends in "…", nothing past the row
-        grade = await a.evaluate("""(el) => [...el.shadowRoot.querySelectorAll('.item .it-body > .chips')].map((c) => { const cr = c.getBoundingClientRect();
+        grid = await a.evaluate("""(el) => [...el.shadowRoot.querySelectorAll('.item .it-body > .chips')].map((c) => { const cr = c.getBoundingClientRect();
           return [...c.children].map((t) => { const r = t.getBoundingClientRect(), cs = getComputedStyle(t); return [Math.round(r.width), Math.round(r.right - cr.right), cs.textOverflow, cs.whiteSpace]; }); })""")
         # A lista abre por Prazo, e só o Sem prazo tem o puxador de arrastar: o mesmo tamanho dentro de cada linha
-        larguras = [{w for (w, _, _, _) in linha} for linha in grade]
-        check(grade and all(len(x) == 1 for x in larguras) and all(d <= 1 and o == "ellipsis" and ws == "nowrap" for linha in grade for (_, d, o, ws) in linha), f"the tags: two per line, the same width, with … ({grade[:3]})")
+        widths = [{w for (w, _, _, _) in row} for row in grid]
+        check(grid and all(len(x) == 1 for x in widths) and all(d <= 1 and o == "ellipsis" and ws == "nowrap" for row in grid for (_, d, o, ws) in row), f"the tags: two per line, the same width, with … ({grid[:3]})")
         await pg.screenshot(path=f"{T}/list2.png")
         # the AI picks the equipment too
         await a.evaluate("(el) => el._openImport('todo.casa', 'text')"); await pg.wait_for_timeout(400)
@@ -247,10 +247,10 @@ async def main():
         ops = [t.strip() for t in await a.locator(".agrupar-seg button").all_inner_texts()]
         check(ops == ["Lista", "Prazo", "Cômodo"], f"Agrupar por: Lista, Prazo and Cômodo ({ops})")
         GR = "(el) => [...el.renderRoot.querySelectorAll('.search-list')].map((g) => [g.querySelector('.grp-h b').textContent.trim(), g.querySelectorAll('.item, .row').length, g.dataset.group])"
-        n_lista = sum(x[1] for x in await a.evaluate(GR))
+        n_list = sum(x[1] for x in await a.evaluate(GR))
         await a.locator(".agrupar-seg button", has_text="Cômodo").click(); await pg.wait_for_timeout(350)
         gr = await a.evaluate(GR)
-        check(all(g.startswith("comodo:") for _, _, g in gr) and gr[-1][0] == "Sem cômodo" and len(gr) >= 2 and sum(x[1] for x in gr) == n_lista, f"by room: the rooms, then Sem cômodo, the same items ({[(x[0], x[1]) for x in gr]})")
+        check(all(g.startswith("comodo:") for _, _, g in gr) and gr[-1][0] == "Sem cômodo" and len(gr) >= 2 and sum(x[1] for x in gr) == n_list, f"by room: the rooms, then Sem cômodo, the same items ({[(x[0], x[1]) for x in gr]})")
         coz = next((x for x in gr if x[0] == "Cozinha"), None)
         check(coz and coz[1] >= 1 and "Limpar a geladeira" in await a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.search-list')].find((g) => g.querySelector('.grp-h b').textContent.trim() === 'Cozinha').innerText"), f"the task of the kitchen under Cozinha ({coz})")
         cx = await a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.agrupar-seg button')].map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.top)]; })")
@@ -264,10 +264,10 @@ async def main():
         pg2.set_default_timeout(8000)
         await pg2.goto("http://127.0.0.1:8099/?aba=buscar&comodo=cozinha"); await pg2.wait_for_timeout(2500)
         a2 = pg2.locator("resolvia-panel")
-        estado = await a2.evaluate("(el) => [...el.renderRoot.querySelectorAll('.search-list')].map((g) => [g.querySelector('.grp-h b').textContent.trim(), !!g.querySelector('.grp-h[aria-expanded=\"true\"]')])")
-        print("link:", estado, pg2.url, flush=True)
-        check([n for n, _ in estado][:1] == ["Cozinha"], f"the link opens the Buscar grouped by room ({estado})")
-        check([n for n, aberto in estado if aberto] == ["Cozinha"], f"only the room of the link open ({estado})")
+        state = await a2.evaluate("(el) => [...el.renderRoot.querySelectorAll('.search-list')].map((g) => [g.querySelector('.grp-h b').textContent.trim(), !!g.querySelector('.grp-h[aria-expanded=\"true\"]')])")
+        print("link:", state, pg2.url, flush=True)
+        check([n for n, _ in state][:1] == ["Cozinha"], f"the link opens the Buscar grouped by room ({state})")
+        check([n for n, is_open in state if is_open] == ["Cozinha"], f"only the room of the link open ({state})")
         check("aba=" not in pg2.url and "comodo=" not in pg2.url, "the address is cleaned")
         await pg2.screenshot(path=f"{T}/link-comodo.png")
         await pg2.close()

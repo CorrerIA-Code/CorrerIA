@@ -4,207 +4,207 @@ import copy
 import os
 import unittest
 
-from tests.test_who_owes import A, HOJE, casa, fixo, gasto, mes
-from tests.screen_base import BANCOS, Tela, base
+from tests.test_who_owes import A, TODAY, home, recurring, expense, month
+from tests.screen_base import BANKS, Screen, base
 
-FOTOS = os.environ.get("GE_FOTOS", "")
-CARTAO = "#cx-acerto"
+PHOTOS = os.environ.get("GE_FOTOS", "")
+CARD_ITEM = "#cx-acerto"
 SW = '#folhas [data-a="lf-racha"]'
 
 
-class Acerto(Tela):
+class Adjustment(Screen):
     def tearDown(self):
         self.pg.set_viewport_size({"width": 390, "height": 844})
         super().tearDown()
 
-    def foto(self, nome, sel=None):
-        if FOTOS:
+    def photo(self, name, sel=None):
+        if PHOTOS:
             self.pg.wait_for_timeout(350)
-            (self.pg.locator(sel) if sel else self.pg).screenshot(path=f"{FOTOS}/ge-ac-{nome}.png")
+            (self.pg.locator(sel) if sel else self.pg).screenshot(path=f"{PHOTOS}/ge-ac-{name}.png")
 
-    def fluxo(self, *lancs, fixos=(), dividir=True, **ajustes):
-        self.abrir(base(bancos=BANCOS, lancamentos=copy.deepcopy(list(lancs)), recorrencias=copy.deepcopy(list(fixos)), ajustes={"dividir": dividir, **ajustes}), ui={"cxModo": "fluxo"})
-        self.ir("caixa")
+    def flux(self, *entry_list, recurrings=(), split=True, **settings):
+        self.open_(base(bancos=BANKS, lancamentos=copy.deepcopy(list(entry_list)), recorrencias=copy.deepcopy(list(recurrings)), ajustes={"dividir": split, **settings}), ui={"cxModo": "fluxo"})
+        self.go_to("caixa")
 
-    def cartao(self):
-        return self.pg.inner_text(CARTAO).replace("\u00a0", " ")
+    def card(self):
+        return self.pg.inner_text(CARD_ITEM).replace("\u00a0", " ")
 
-    def salvar(self, alcance=None):
-        n = self.dados()["rev"]
-        self.clicar('#folhas [data-a="lf-salvar"]' + (f'[data-v="{alcance}"]' if alcance else ":not([data-mais])"))
-        self.pg.wait_for_function("n => window.GERENCIA_TESTE.S.d.rev > n && !window.GERENCIA_TESTE.FOLHA", arg=n)
+    def save(self, reach=None):
+        n = self.data()["rev"]
+        self.click('#folhas [data-a="lf-salvar"]' + (f'[data-v="{reach}"]' if reach else ":not([data-mais])"))
+        self.pg.wait_for_function("n => window.GERENCIA_TESTE.S.d.rev > n && !window.GERENCIA_TESTE.TOP_SHEET", arg=n)
 
     def test_desligado_nao_aparece(self):
-        self.fluxo(gasto("jantar", 120), dividir=False)
-        self.assertEqual(self.conta(CARTAO), 0)
-        self.js("(T.abrirLancamento('jantar'), true)")
-        self.assertEqual(self.conta(SW), 0)
-        self.clicar('#folhas [data-a="lf-salvar"]')
-        self.pg.wait_for_function("() => !window.GERENCIA_TESTE.FOLHA")
-        self.assertEqual(self.dados()["lancamentos"][0]["racha"], {"com": "Beto", "quanto": "metade"}, "desligar não apaga o que já foi dividido")
+        self.flux(expense("jantar", 120), split=False)
+        self.assertEqual(self.account(CARD_ITEM), 0)
+        self.js("(T.openEntry('jantar'), true)")
+        self.assertEqual(self.account(SW), 0)
+        self.click('#folhas [data-a="lf-salvar"]')
+        self.pg.wait_for_function("() => !window.GERENCIA_TESTE.TOP_SHEET")
+        self.assertEqual(self.data()["lancamentos"][0]["racha"], {"com": "Beto", "quanto": "metade"}, "desligar não apaga o que já foi dividido")
 
     def test_ligar_nas_opcoes(self):
-        self.fluxo(dividir=False)
-        self.ir_mais("config", "opcoes")
-        self.clicar('#op-caixa [data-a="ajuste"][data-k="dividir"]')
+        self.flux(split=False)
+        self.go_to_more("config", "opcoes")
+        self.click('#op-caixa [data-a="ajuste"][data-k="dividir"]')
         self.pg.wait_for_function("() => window.GERENCIA_TESTE.S.d.ajustes.dividir === true")
-        self.foto("opcoes", "#op-caixa")
+        self.photo("opcoes", "#op-caixa")
 
     def test_o_cartao_e_o_acertado(self):
-        muitos = [gasto(f"compra {k}", 10, data=f"2026-10-0{k}") for k in range(1, 7)]
-        self.fluxo(gasto("jantar", 120), gasto("luz", 200, "k-beto", "2026-10-25", com="Ana"), gasto("mercado", 300, data="2026-10-28"), *muitos)
-        t = self.cartao()
+        many = [expense(f"compra {k}", 10, data=f"2026-10-0{k}") for k in range(1, 7)]
+        self.flux(expense("jantar", 120), expense("luz", 200, "k-beto", "2026-10-25", with_="Ana"), expense("mercado", 300, data="2026-10-28"), *many)
+        t = self.card()
         for x in ("Beto deve R$ 140,00 a Ana", "28 de outubro · Ana pagou R$ 300,00", "25 de outubro · Beto pagou R$ 200,00", "− R$ 100,00"):
             self.assertIn(x, t)
-        self.assertEqual(self.textos(CARTAO + " .ano-btns .btn"), ["Cobrar pelo Pix", "Acertado"])
-        self.assertEqual(self.conta(CARTAO + " .acerto-par > .banco-row"), 6)
+        self.assertEqual(self.texts(CARD_ITEM + " .ano-btns .btn"), ["Cobrar pelo Pix", "Acertado"])
+        self.assertEqual(self.account(CARD_ITEM + " .acerto-par > .banco-row"), 6)
         for w in (320, 390, 1280):
             self.pg.set_viewport_size({"width": w, "height": 844})
             self.pg.wait_for_function("w => document.documentElement.scrollWidth <= w", arg=w)
-            self.foto(f"cartao-{w}", CARTAO)
-        self.clicar(CARTAO + ' [data-a="acerto-ok"]')
+            self.photo(f"cartao-{w}", CARD_ITEM)
+        self.click(CARD_ITEM + ' [data-a="acerto-ok"]')
         self.pg.wait_for_function("() => !document.querySelector('#cx-acerto')")
-        self.assertTrue(all(x["racha"]["ok"] == "2026-11-02" for x in self.dados()["lancamentos"]))
-        self.clicar("#toast .toast-a")
-        self.pg.wait_for_selector(CARTAO)
-        self.assertFalse(any("ok" in x["racha"] for x in self.dados()["lancamentos"]))
+        self.assertTrue(all(x["racha"]["ok"] == "2026-11-02" for x in self.data()["lancamentos"]))
+        self.click("#toast .toast-a")
+        self.pg.wait_for_selector(CARD_ITEM)
+        self.assertFalse(any("ok" in x["racha"] for x in self.data()["lancamentos"]))
 
     def test_quites_e_o_fixo_no_cartao(self):
-        self.fluxo(gasto("jantar", 100), gasto("luz", 100, "k-beto", com="Ana"))
-        self.assertIn("estão quites", self.cartao())
-        self.assertEqual(self.textos(CARTAO + " .ano-btns .btn"), ["Acertado"])
-        self.fluxo(mes("2026-09", cartao=True), fixos=[fixo(cartao=True)])
-        self.assertIn("Beto deve R$ 100,00 a Ana", self.cartao())
-        self.clicar(CARTAO + ' [data-a="acerto-ok"]')
+        self.flux(expense("jantar", 100), expense("luz", 100, "k-beto", with_="Ana"))
+        self.assertIn("estão quites", self.card())
+        self.assertEqual(self.texts(CARD_ITEM + " .ano-btns .btn"), ["Acertado"])
+        self.flux(month("2026-09", cartao=True), recurrings=[recurring(cartao=True)])
+        self.assertIn("Beto deve R$ 100,00 a Ana", self.card())
+        self.click(CARD_ITEM + ' [data-a="acerto-ok"]')
         self.pg.wait_for_function("() => !document.querySelector('#cx-acerto')")
-        self.assertEqual([(x["competencia"], x["racha"]) for x in self.dados()["lancamentos"]],
+        self.assertEqual([(x["competencia"], x["racha"]) for x in self.data()["lancamentos"]],
                          [(m, {"com": "Beto", "quanto": "metade", "ok": "2026-11-02"}) for m in ("2026-09", "2026-10")])
 
     def test_dividir_uma_despesa(self):
-        self.fluxo()
-        self.js("(T.abrirLancamento(null, {tipo: 'despesa', valor: 80, descricao: 'Jantar', conta: 'k-ana'}), true)")
-        self.clicar(SW)
-        self.assertEqual(self.textos('#folhas [data-a="lf-racha-pagou"]'), ["Ana", "Beto", "Outra pessoa"])
-        self.assertEqual(self.textos('#folhas [data-a="lf-racha-com"]'), ["Beto", "Outra pessoa"])
-        self.assertEqual(self.textos('#folhas [data-opcoes] .seg .on'), ["Ana", "Beto", "Metade"], "de quem é a conta, a outra pessoa da casa e a metade já vêm")
-        self.assertIn("R$ 40,00", self.folha_texto().replace("\u00a0", " "))
+        self.flux()
+        self.js("(T.openEntry(null, {tipo: 'despesa', valor: 80, descricao: 'Jantar', conta: 'k-ana'}), true)")
+        self.click(SW)
+        self.assertEqual(self.texts('#folhas [data-a="lf-racha-pagou"]'), ["Ana", "Beto", "Outra pessoa"])
+        self.assertEqual(self.texts('#folhas [data-a="lf-racha-com"]'), ["Beto", "Outra pessoa"])
+        self.assertEqual(self.texts('#folhas [data-opcoes] .seg .on'), ["Ana", "Beto", "Metade"], "de quem é a conta, a outra pessoa da casa e a metade já vêm")
+        self.assertIn("R$ 40,00", self.sheet_text().replace("\u00a0", " "))
         for w in (320, 390, 1280):
             self.pg.set_viewport_size({"width": w, "height": 1400})
-            self.foto(f"janela-{w}")
+            self.photo(f"janela-{w}")
         self.pg.set_viewport_size({"width": 390, "height": 844})
-        self.clicar('#folhas [data-a="lf-racha-quanto"][data-v="valor"]')
-        self.clicar('#folhas [data-a="lf-salvar"]:not([data-mais])')
-        self.assertIn("Diga o valor.", self.folha_texto())
-        self.digitar("#lf-racha-valor", "9000")
-        self.clicar('#folhas [data-a="lf-salvar"]:not([data-mais])')
-        self.assertIn("É mais do que o valor do gasto.", self.folha_texto())
-        self.preencher("#lf-racha-valor", "3000")
-        self.clicar('#folhas [data-a="lf-racha-pagou"][data-v="Beto"]')
-        self.assertEqual(self.textos('#folhas [data-a="lf-racha-com"].on'), ["Ana"], "quem pagou não divide consigo")
-        self.clicar('#folhas [data-a="lf-racha-com"][data-v=""]')
-        self.clicar('#folhas [data-a="lf-salvar"]:not([data-mais])')
-        self.assertIn("Diga com quem dividir.", self.folha_texto())
-        self.digitar("#lf-racha-com", "Carla")
-        self.salvar()
-        self.assertEqual(self.dados()["lancamentos"][0]["racha"], {"com": "Carla", "quanto": "valor", "valor": 30, "pagou": "Beto"})
-        self.assertIn("Carla deve R$ 30,00 a Beto", self.cartao())
-        self.clicar(CARTAO + " .banco-row")
-        self.assertEqual(self.textos('#folhas [data-opcoes] .seg .on'), ["Beto", "Carla", "Outro valor"])
-        self.clicar(SW)
-        self.salvar()
-        self.assertNotIn("racha", self.dados()["lancamentos"][0])
+        self.click('#folhas [data-a="lf-racha-quanto"][data-v="valor"]')
+        self.click('#folhas [data-a="lf-salvar"]:not([data-mais])')
+        self.assertIn("Diga o valor.", self.sheet_text())
+        self.type_in("#lf-racha-valor", "9000")
+        self.click('#folhas [data-a="lf-salvar"]:not([data-mais])')
+        self.assertIn("É mais do que o valor do gasto.", self.sheet_text())
+        self.fill_in("#lf-racha-valor", "3000")
+        self.click('#folhas [data-a="lf-racha-pagou"][data-v="Beto"]')
+        self.assertEqual(self.texts('#folhas [data-a="lf-racha-com"].on'), ["Ana"], "quem pagou não divide consigo")
+        self.click('#folhas [data-a="lf-racha-com"][data-v=""]')
+        self.click('#folhas [data-a="lf-salvar"]:not([data-mais])')
+        self.assertIn("Diga com quem dividir.", self.sheet_text())
+        self.type_in("#lf-racha-com", "Carla")
+        self.save()
+        self.assertEqual(self.data()["lancamentos"][0]["racha"], {"com": "Carla", "quanto": "valor", "valor": 30, "pagou": "Beto"})
+        self.assertIn("Carla deve R$ 30,00 a Beto", self.card())
+        self.click(CARD_ITEM + " .banco-row")
+        self.assertEqual(self.texts('#folhas [data-opcoes] .seg .on'), ["Beto", "Carla", "Outro valor"])
+        self.click(SW)
+        self.save()
+        self.assertNotIn("racha", self.data()["lancamentos"][0])
 
     def test_sem_a_pessoa_da_conta_pergunta_quem_pagou(self):
-        self.fluxo()
-        self.js("(T.abrirLancamento(null, {tipo: 'despesa', valor: 80, descricao: 'Jantar', conta: ''}), true)")
-        self.clicar(SW)
-        self.clicar('#folhas [data-a="lf-salvar"]:not([data-mais])')
-        t = self.folha_texto()
+        self.flux()
+        self.js("(T.openEntry(null, {tipo: 'despesa', valor: 80, descricao: 'Jantar', conta: ''}), true)")
+        self.click(SW)
+        self.click('#folhas [data-a="lf-salvar"]:not([data-mais])')
+        t = self.sheet_text()
         self.assertIn("Diga quem pagou.", t)
         self.assertIn("Diga com quem dividir.", t)
 
     def test_parcelas(self):
-        self.fluxo()
-        self.js("(T.abrirLancamento(null, {tipo: 'despesa', valor: 1000, descricao: 'Sofá', conta: 'k-ana', cartao: true, repete: 'parcelado', vezes: 3}), true)")
-        self.clicar(SW)
-        self.clicar('#folhas [data-a="lf-racha-quanto"][data-v="valor"]')
-        self.digitar("#lf-racha-valor", "40000")
-        self.salvar()
-        self.assertEqual([x["racha"]["valor"] for x in self.dados()["lancamentos"]], [133.33, 133.33, 133.34])
-        self.assertIn("Beto deve R$ 133,33 a Ana", self.cartao(), "cada parcela no seu dia")
+        self.flux()
+        self.js("(T.openEntry(null, {tipo: 'despesa', valor: 1000, descricao: 'Sofá', conta: 'k-ana', cartao: true, repete: 'parcelado', vezes: 3}), true)")
+        self.click(SW)
+        self.click('#folhas [data-a="lf-racha-quanto"][data-v="valor"]')
+        self.type_in("#lf-racha-valor", "40000")
+        self.save()
+        self.assertEqual([x["racha"]["valor"] for x in self.data()["lancamentos"]], [133.33, 133.33, 133.34])
+        self.assertIn("Beto deve R$ 133,33 a Ana", self.card(), "cada parcela no seu dia")
 
     def test_o_fixo(self):
-        self.fluxo(mes("2026-10"), fixos=[fixo(racha=None)])
-        self.js("(T.abrirLancamento('l-2026-10'), true)")
-        self.clicar(SW)
-        self.assertIn("Num fixo, vale deste mês em diante.", self.folha_texto())
-        self.salvar("todos")
-        d = self.dados()
+        self.flux(month("2026-10"), recurrings=[recurring(racha=None)])
+        self.js("(T.openEntry('l-2026-10'), true)")
+        self.click(SW)
+        self.assertIn("Num fixo, vale deste mês em diante.", self.sheet_text())
+        self.save("todos")
+        d = self.data()
         self.assertEqual(d["recorrencias"][0]["racha"], {"com": "Beto", "quanto": "metade", "desde": "2026-10"})
         self.assertNotIn("racha", d["lancamentos"][0], "o mês segue o fixo")
-        self.assertIn("Beto deve R$ 50,00 a Ana", self.cartao())
-        self.js("(T.abrirLancamento('l-2026-10'), true)")
-        self.clicar(SW)
-        self.salvar("este")
-        self.assertIsNone(self.dados()["lancamentos"][0]["racha"])
-        self.assertEqual(self.conta(CARTAO), 0)
+        self.assertIn("Beto deve R$ 50,00 a Ana", self.card())
+        self.js("(T.openEntry('l-2026-10'), true)")
+        self.click(SW)
+        self.save("este")
+        self.assertIsNone(self.data()["lancamentos"][0]["racha"])
+        self.assertEqual(self.account(CARD_ITEM), 0)
 
     def test_ja_acertado(self):
-        self.fluxo(gasto("jantar", 120, ok="2026-10-30"))
-        self.js("(T.abrirLancamento('jantar'), true)")
-        self.assertIn("Dividido com Beto. Acertado em 30/10/2026.", self.folha_texto())
-        self.salvar()
-        self.assertEqual(self.dados()["lancamentos"][0]["racha"]["ok"], "2026-10-30")
-        self.js("(T.abrirLancamento('jantar'), true)")
-        self.clicar('#folhas [data-a="lf-racha-volta"]')
-        self.salvar()
-        self.assertIn("Beto deve R$ 60,00 a Ana", self.cartao())
+        self.flux(expense("jantar", 120, ok="2026-10-30"))
+        self.js("(T.openEntry('jantar'), true)")
+        self.assertIn("Dividido com Beto. Acertado em 30/10/2026.", self.sheet_text())
+        self.save()
+        self.assertEqual(self.data()["lancamentos"][0]["racha"]["ok"], "2026-10-30")
+        self.js("(T.openEntry('jantar'), true)")
+        self.click('#folhas [data-a="lf-racha-volta"]')
+        self.save()
+        self.assertIn("Beto deve R$ 60,00 a Ana", self.card())
 
     def test_cobrar_pelo_pix(self):
-        self.fluxo(gasto("jantar", 120))
-        cel, erro = A.cobrar("51999991234", "Ana", 60), ""
+        self.flux(expense("jantar", 120))
+        cel, error = A.charge("51999991234", "Ana", 60), ""
         try:
-            A.cobrar("ana", "Ana", 60)
+            A.charge("ana", "Ana", 60)
         except ValueError as e:
-            erro = str(e)
+            error = str(e)
         self.js("""(window.__pix = T.api.pix, window.__pedidos = [], T.api.pix = async c => {
-            window.__pedidos.push(c); if (c.chave === 'ana') throw new Error(a.erro); return a.cel; }, true)""", {"cel": cel, "erro": erro})
+            window.__pedidos.push(c); if (c.chave === 'ana') throw new Error(a.erro); return a.cel; }, true)""", {"cel": cel, "erro": error})
         self.addCleanup(lambda: self.js("(T.api.pix = window.__pix, true)"))
-        self.clicar(CARTAO + ' [data-a="acerto-pix"]')
-        self.clicar('#folhas [data-a="pix-gerar"]')
-        self.assertIn("Escreva a chave Pix de quem recebe.", self.folha_texto())
-        self.digitar("#pix-chave", "ana")
-        self.clicar('#folhas [data-a="pix-gerar"]')
+        self.click(CARD_ITEM + ' [data-a="acerto-pix"]')
+        self.click('#folhas [data-a="pix-gerar"]')
+        self.assertIn("Escreva a chave Pix de quem recebe.", self.sheet_text())
+        self.type_in("#pix-chave", "ana")
+        self.click('#folhas [data-a="pix-gerar"]')
         self.pg.wait_for_selector("#folhas .msg-erro:has-text('não parece uma chave Pix')")
-        self.preencher("#pix-chave", "51999991234")
-        self.clicar('#folhas [data-a="pix-gerar"]')
+        self.fill_in("#pix-chave", "51999991234")
+        self.click('#folhas [data-a="pix-gerar"]')
         self.pg.wait_for_selector("#folhas .pix-qr")
-        self.assertIn("Chave do tipo celular.", self.folha_texto())
+        self.assertIn("Chave do tipo celular.", self.sheet_text())
         self.assertEqual(self.pg.input_value("#pix-chave"), "(51) 99999-1234")
         self.assertEqual(self.js("window.__pedidos.at(-1)"), {"chave": "51999991234", "nome": "Ana", "valor": 60})
         self.pg.wait_for_function("() => (window.GERENCIA_TESTE.S.d.ajustes.pix || {}).Ana === '(51) 99999-1234'")
         for w in (320, 390, 1280):
             self.pg.set_viewport_size({"width": w, "height": 844})
-            self.foto(f"pix-{w}")
+            self.photo(f"pix-{w}")
         self.assertTrue(self.pg.get_attribute('#folhas [data-a="cod-copiar"]', "data-v").startswith("000201"))
-        self.digitar("#pix-chave", "ana@exemplo.com")
+        self.type_in("#pix-chave", "ana@exemplo.com")
         self.pg.wait_for_function("() => !document.querySelector('.pix-qr')")
-        self.js("(T.fecharFolha(true), true)")
+        self.js("(T.closeSheet(true), true)")
         self.pg.wait_for_timeout(400)
-        self.clicar(CARTAO + ' [data-a="acerto-pix"]')
+        self.click(CARD_ITEM + ' [data-a="acerto-pix"]')
         self.pg.wait_for_selector("#folhas .pix-qr")
         self.assertEqual(self.js("window.__pedidos.length"), 3, "com a chave guardada, o código já vem pronto")
 
     def test_a_conta_da_tela_e_a_do_servidor(self):
-        casos = [casa(gasto("a", 10.01), gasto("b", 99.99, com="Carla", quanto="tudo"), gasto("c", 33.35, "k-beto", com="ana", quanto="valor", parte=12.34), gasto("d", 7, "k-beto", com="Carla", pagou="Davi")),
-                 casa(mes("2026-08"), mes("2026-09"), mes("2026-10", racha=None), gasto("a", 40, "k-beto", com="Ana"), fixos=[fixo(), fixo("r-tv", 45.9, "2026-07", cartao=True)]),
-                 casa(gasto("a", 10, pago=False), gasto("b", 10, pulado=True), gasto("c", 10, ok="2026-10-01"), gasto("d", 10, data="2026-11-03"), gasto("e", 10, pago=False, cartao=True)),
-                 casa(gasto("a", 50), gasto("b", 50, "k-beto", com="Ana"))]
-        for k, d in enumerate(casos):
-            self.fluxo(*d["lancamentos"], fixos=d["recorrencias"])
-            tela = self.js("T.acertos().map(p => [p.deve, p.recebe, p.valor, p.itens.map(i => [i.id, i.data, i.nome, i.pagou, i.total, i.parte])])")
-            d["bancos"] = copy.deepcopy(BANCOS)
-            self.assertEqual(tela, [[p["deve"], p["recebe"], p["valor"], [[i[c] for c in ("id", "data", "nome", "pagou", "total", "parte")] for i in p["itens"]]] for p in A.acertos(d, HOJE)], k)
+        cases = [home(expense("a", 10.01), expense("b", 99.99, with_="Carla", how_much="tudo"), expense("c", 33.35, "k-beto", with_="ana", how_much="valor", parte=12.34), expense("d", 7, "k-beto", with_="Carla", pagou="Davi")),
+                 home(month("2026-08"), month("2026-09"), month("2026-10", racha=None), expense("a", 40, "k-beto", with_="Ana"), recurrings=[recurring(), recurring("r-tv", 45.9, "2026-07", cartao=True)]),
+                 home(expense("a", 10, paid=False), expense("b", 10, pulado=True), expense("c", 10, ok="2026-10-01"), expense("d", 10, data="2026-11-03"), expense("e", 10, paid=False, cartao=True)),
+                 home(expense("a", 50), expense("b", 50, "k-beto", with_="Ana"))]
+        for k, d in enumerate(cases):
+            self.flux(*d["lancamentos"], recurrings=d["recorrencias"])
+            screen = self.js("T.adjustments().map(p => [p.deve, p.recebe, p.valor, p.itens.map(i => [i.id, i.data, i.nome, i.pagou, i.total, i.parte])])")
+            d["bancos"] = copy.deepcopy(BANKS)
+            self.assertEqual(screen, [[p["deve"], p["recebe"], p["valor"], [[i[c] for c in ("id", "data", "nome", "pagou", "total", "parte")] for i in p["itens"]]] for p in A.adjustments(d, TODAY)], k)
 
 
 if __name__ == "__main__":

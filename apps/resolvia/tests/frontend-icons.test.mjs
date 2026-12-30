@@ -16,7 +16,7 @@ const src = Object.fromEntries(files.map((f) => [f, readFileSync(new URL(f, SRC)
 describe("ícones em tudo", () => {
   it("every label of a field starts with its icon", () => {
     const bad = [];
-    for (const [f, s] of Object.entries(src)) for (const m of s.matchAll(/<span class="flabel">(.{0,40})/g)) if (!/^\$\{(icon\(|rotulo\(|APP\.semIcone \?)/.test(m[1])) bad.push(`${f}: ${m[1]}`);
+    for (const [f, s] of Object.entries(src)) for (const m of s.matchAll(/<span class="flabel">(.{0,40})/g)) if (!/^\$\{(icon\(|label\(|APP\.semIcone \?)/.test(m[1])) bad.push(`${f}: ${m[1]}`);
     assert.deepEqual(bad, []);
     assert.ok(Object.values(src).join("").match(/<span class="flabel">\$\{icon\(/g).length >= 25, "the labels are there");
   });

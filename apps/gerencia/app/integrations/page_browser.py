@@ -10,7 +10,7 @@ __all__ = ["Unread", "is_on", "needs_browser", "read", "read_ready"]
 
 
 def _file():
-    return requests.CENTRAL_ARQ if apps.correria_ligada() else None
+    return requests.HUB_FILE if apps.correria_is_enabled() else None
 
 
 def is_on():
@@ -19,7 +19,7 @@ def is_on():
 
 def read(url):
     """O HTML da página depois de pronta. Unread, com a frase para a pessoa, quando não dá."""
-    return rendered_page.read(_file(), apps.CORRERIA.chave(), "gerencia", url, log=settings.log)["html"]
+    return rendered_page.read(_file(), apps.CORRERIA.key(), "gerencia", url, log=settings.log)["html"]
 
 
 def read_ready(url, what, simple):

@@ -4,10 +4,10 @@ import assert from "node:assert/strict";
 import { toCSV, toMarkdown, backupZip, parseImport } from "../rootfs/app/data/data.js";
 import { bytes } from "./_helpers.mjs";
 import { normalize } from "../rootfs/app/data/store.js";
-import { casa } from "./fixtures/home.mjs";
+import { home } from "./fixtures/home.mjs";
 
 test("CSV: the columns Categoria, De quem é and Arquivado em (1.9.0)", () => {
-  const data = casa();
+  const data = home();
   data.blocks[2].owner = "Beto";
   data.blocks[3].archived = new Date(2026, 9, 20, 15, 0).getTime();
   const csv = toCSV(data).toString("utf8");
@@ -19,7 +19,7 @@ test("CSV: the columns Categoria, De quem é and Arquivado em (1.9.0)", () => {
 });
 
 test("Markdown of a block: its category, whose it is and when it was archived", () => {
-  const data = casa();
+  const data = home();
   assert.match(toMarkdown(data, data.blocks[0], data.periods), /^# Mercado\n\nCategoria: Casa\n\nAbre sozinho: manhã \(05:00\)/);
   assert.doesNotMatch(toMarkdown(data, data.blocks[3], data.periods), /Categoria|De quem é|Arquivado/);
   data.blocks[0].owner = "Ana";
@@ -29,7 +29,7 @@ test("Markdown of a block: its category, whose it is and when it was archived", 
 });
 
 test("the backup (ZIP) brings the categories, the owners and the archived blocks back", async () => {
-  const data = casa();
+  const data = home();
   data.blocks[2].owner = "Beto";
   data.blocks[3].archived = 1790000000000;
   const zip = await bytes(backupZip(data, "1.9.0"));
@@ -40,12 +40,12 @@ test("the backup (ZIP) brings the categories, the owners and the archived blocks
   assert.equal(back.blocks.find((b) => b.name === "Inglês").owner, "Beto");
   assert.equal(back.blocks.find((b) => b.name === "Ideias soltas").archived, 1790000000000);
   // an old backup: everyone's and not archived
-  const old = normalize(parseImport(await bytes(backupZip(casa(), "1.8.0")), "memoria-velho.zip"));
+  const old = normalize(parseImport(await bytes(backupZip(home(), "1.8.0")), "memoria-velho.zip"));
   assert.ok(old.blocks.every((b) => !("owner" in b) && !("archived" in b)));
 });
 
 test("links stay readable in the export: the CSV title has the name, the text keeps the address", () => {
-  const data = casa();
+  const data = home();
   data.pages[0].text = "[Receita da vó](https://receitas.com.br/23)\n\nfarinha";
   const lines = toCSV(data).toString("utf8").split("\r\n");
   assert.ok(lines[1].startsWith("Mercado;Casa;Todos;;1;Receita da vó;"));

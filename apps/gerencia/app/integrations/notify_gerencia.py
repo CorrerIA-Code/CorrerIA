@@ -1,56 +1,56 @@
 """Os avisos no celular do GerencIA: as dicas, as faturas do e-mail, as oportunidades, as promoções, a luz e as horas."""
 from shared import phone_notice
-from shared.phone_notice import lista  # noqa: F401
+from shared.phone_notice import item_list  # noqa: F401
 
 
-class Avisos(phone_notice.Avisos):
-    APP, ICONE, SLUG, VARIAVEL, GRUPO, CANAL = "GerencIA", "mdi:wallet-outline", "gerencia", "GERENCIA_HOST", "gerencia-dicas", "Dicas de economia"
+class Notices(phone_notice.Notices):
+    APP, ICON_DEFAULT, SLUG, VARIABLE, GROUP, CHANNEL = "GerencIA", "mdi:wallet-outline", "gerencia", "GERENCIA_HOST", "gerencia-dicas", "Dicas de economia"
 
 
-def endereco_app(host=None):
-    return phone_notice.endereco_app(Avisos.SLUG, Avisos.VARIAVEL, host)
+def app_address(host=None):
+    return phone_notice.app_address(Notices.SLUG, Notices.VARIABLE, host)
 
 
-def titulo_do_app(titulo):
-    return phone_notice.titulo_do_app(Avisos.APP, titulo)
+def app_title(title):
+    return phone_notice.app_title(Notices.APP, title)
 
 
-def texto_faturas(itens):
+def statements_text(items):
     """As faturas que chegaram por e-mail e já foram lidas."""
-    return lista([f"{x['de']}: {x['resumo']}" for x in itens], "📧 Fatura do e-mail para conferir", "📧 Faturas do e-mail para conferir: {n}")
+    return item_list([f"{x['de']}: {x['resumo']}" for x in items], "📧 Fatura do e-mail para conferir", "📧 Faturas do e-mail para conferir: {n}")
 
 
-def texto_dicas(dicas):
+def tips_text(tips):
     """Quanto cada uma economiza por ano no plano anual."""
     from services.calc import fmt_brl  # noqa: PLC0415  (calc fica ao lado; evita importar no topo para os testes deste módulo)
-    return lista([f"{x['nome']}: {fmt_brl(x['real'], 0)} por ano no plano anual" for x in dicas], "💡 Dica de economia", "💡 Dicas de economia: {n}")
+    return item_list([f"{x['nome']}: {fmt_brl(x['real'], 0)} por ano no plano anual" for x in tips], "💡 Dica de economia", "💡 Dicas de economia: {n}")
 
 
-def texto_oportunidades(linhas):
+def opportunities_text(rows):
     """Já escritas (oportunidades.linha_aviso: "Tesouro IPCA+ 2032: IPCA + 7,82%")."""
-    return lista(linhas, "📈 Oportunidade de investimento", "📈 Oportunidades de investimento: {n}")
+    return item_list(rows, "📈 Oportunidade de investimento", "📈 Oportunidades de investimento: {n}")
 
 
-def texto_promocoes(linhas):
+def promotions_text(rows):
     """Já escritas (promocoes.linha: "HBO Max: R$ 9,90 por mês por 3 meses (depois R$ 29,90)")."""
-    return lista(linhas, "🏷️ Assinatura em promoção", "🏷️ Assinaturas em promoção: {n}")
+    return item_list(rows, "🏷️ Assinatura em promoção", "🏷️ Assinaturas em promoção: {n}")
 
 
-def texto_kwh(antes, agora, distribuidora=""):
+def kwh_text(before, now, distributor=""):
     """O aviso do preço do kWh que mudou: "⚡ Preço da luz subiu" e o de antes e o de agora."""
     def r(v):
-        inteiro, fim = f"{v:.4f}".split(".")
-        return f"R$ {inteiro},{fim.rstrip('0').ljust(2, '0')}"
-    quem = f" ({distribuidora})" if distribuidora else ""
-    return {"title": "⚡ Preço da luz subiu" if agora > antes else "⚡ Preço da luz baixou",
-            "message": f"O kWh foi de {r(antes)} para {r(agora)}{quem}. A conta de luz já usa o novo."}
+        integer, end = f"{v:.4f}".split(".")
+        return f"R$ {integer},{end.rstrip('0').ljust(2, '0')}"
+    who = f" ({distributor})" if distributor else ""
+    return {"title": "⚡ Preço da luz subiu" if now > before else "⚡ Preço da luz baixou",
+            "message": f"O kWh foi de {r(before)} para {r(now)}{who}. A conta de luz já usa o novo."}
 
 
-def texto_beneficios(linhas, n):
+def benefits_text(rows, n):
     """Uma linha por conta ou fixo ("Cartão Rex · Ana: Sala VIP, Frete grátis"); n: quantos benefícios."""
-    return {**lista(linhas, "", ""), "title": "🎁 Benefício novo para conferir" if n == 1 else f"🎁 Benefícios novos para conferir: {n}"}
+    return {**item_list(rows, "", ""), "title": "🎁 Benefício novo para conferir" if n == 1 else f"🎁 Benefícios novos para conferir: {n}"}
 
 
-def texto_horas():
+def hours_text():
     """O aviso para lançar as horas do dia (o toque abre o Horas trabalhadas)."""
     return {"title": "🕒 Horas de hoje", "message": "Faltam as horas de hoje. Toque para lançar."}

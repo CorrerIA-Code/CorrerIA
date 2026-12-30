@@ -83,7 +83,7 @@ Ligue em **Mais › Configurações › Opções › Lista de compras** (desliga
 - «Costuma ter leite e glúten. Leia o rótulo por causa de Beto»: um produto que varia de uma marca para outra.
 - «Leia o rótulo por causa de Beto»: o código não está na base ou está sem os ingredientes.
 
-A base é feita por voluntários e tem falhas. **Um item sem aviso não está liberado: leia sempre o rótulo.** Para a internet vai só o número do código de barras.
+A base é feita por voluntários e tem falhas. **Sem aviso não quer dizer que pode: leia sempre o rótulo.** Para a internet vai só o número do código de barras.
 
 ## Foto do que vocês compram
 

@@ -1,33 +1,33 @@
 // O que a câmera dentro do app (shared/camera.js) tem só no MemorIA. Mixed into <memoria-app>.
 import { CameraBase } from "../shared/camera.js";
-import { LADO_DA_FOTO } from "./photos.js";
+import { PHOTO_SIDE } from "./photos.js";
 
 export const CameraMixin = (Base) =>
   class extends CameraBase(Base) {
-    get _camTexto() {
+    get _camText() {
       return ["página", "páginas", "Enquadre a anotação e toque no botão"];
     }
 
     /** As fotos vão para dentro de uma folha (photos.js). */
-    _camOutra({ folha }) {
-      return folha ? { usa: (shots) => this._poeFotosNaFolha(shots, folha), escolhe: () => this._escolherFotoDaFolha(folha) } : null;
+    _camOther({ folha: sheet }) {
+      return sheet ? { usa: (shots) => this._putPhotosOnSheet(shots, sheet), escolhe: () => this._chooseSheetPhoto(sheet) } : null;
     }
-    _camLado({ folha }) {
-      return folha ? LADO_DA_FOTO : 0;
+    _camSide({ folha: sheet }) {
+      return sheet ? PHOTO_SIDE : 0;
     }
 
     /** O navegador não deixa usar a câmera: direto para a escolha da foto. */
-    _camSemCamera(outra, chat) {
-      if (outra) return outra.escolhe();
+    _camWithoutCamera(another, chat) {
+      if (another) return another.escolhe();
       if (chat) return this._chatAttach("fotos");
       this._pickFiles("scan");
     }
 
-    _camDaqui() {
+    _camFromHere() {
       return this._sheet === "new";
     }
 
-    _abreIA() {
+    _openIA() {
       return this._openNew("pick");
     }
   };

@@ -10,77 +10,77 @@ from integrations import bill_emails
 import settings
 from shared import safe_files
 
-SENHAS_ARQ = os.path.join(settings.DATA_DIR, "senhas_pdf.json")  # fora do gerencia.json: não vai nas exportações nem para a tela
-_trava_senhas = threading.Lock()
+PASSWORDS_PATH = os.path.join(settings.DATA_DIR, "senhas_pdf.json")  # fora do gerencia.json: não vai nas exportações nem para a tela
+_passwords_lock = threading.Lock()
 
 
-class ErroSenhaPdf(ValueError):
+class PdfPasswordError(ValueError):
     """O PDF tem senha e nenhuma abriu: a tela pede a senha (codigo senha_pdf)."""
-    codigo = "senha_pdf"
+    code = "senha_pdf"
 
 
-def senhas_pdf():
+def pdf_passwords():
     try:
-        lista = safe_files.ler_json(SENHAS_ARQ).get("senhas") or []
+        item_list = safe_files.read_json(PASSWORDS_PATH).get("senhas") or []
     except (OSError, ValueError, AttributeError):
         return []
-    return [x for x in lista if isinstance(x, dict) and isinstance(x.get("senha"), str) and x.get("id")]
+    return [x for x in item_list if isinstance(x, dict) and isinstance(x.get("senha"), str) and x.get("id")]
 
 
-def _mascara(senha):
-    return "••••" + (senha[-2:] if len(senha) >= 4 else "")
+def _mask(password):
+    return "••••" + (password[-2:] if len(password) >= 4 else "")
 
 
-def senhas_listar():
+def list_passwords():
     """Para a tela: o nome e só o fim da senha (••••45)."""
-    return [{"id": x["id"], "nome": x.get("nome") or "Senha", "fim": _mascara(x["senha"])} for x in senhas_pdf()]
+    return [{"id": x["id"], "nome": x.get("nome") or "Senha", "fim": _mask(x["senha"])} for x in pdf_passwords()]
 
 
-def senha_nova(nome, senha):
-    nome, senha = str(nome or "").strip()[:40], str(senha or "").strip()[:64]
-    if not senha:
+def new_password(name, password):
+    name, password = str(name or "").strip()[:40], str(password or "").strip()[:64]
+    if not password:
         raise ValueError("Digite a senha.")
-    with _trava_senhas:
-        lista = senhas_pdf()
-        igual = next((x for x in lista if x["senha"] == senha), None)
-        if igual:  # a mesma senha: só troca o nome
-            igual["nome"] = nome or igual.get("nome") or "Senha"
+    with _passwords_lock:
+        item_list = pdf_passwords()
+        is_equal = next((x for x in item_list if x["senha"] == password), None)
+        if is_equal:  # a mesma senha: só troca o nome
+            is_equal["nome"] = name or is_equal.get("nome") or "Senha"
         else:
-            if len(lista) >= 20:
+            if len(item_list) >= 20:
                 raise ValueError("Já são 20 senhas. Apague uma antes.")
-            lista.append({"id": secrets.token_hex(4), "nome": nome or f"Senha {len(lista) + 1}", "senha": senha})
-        safe_files.gravar(SENHAS_ARQ, json.dumps({"senhas": lista}, ensure_ascii=False, indent=1), 0o600)
-    return senhas_listar()
+            item_list.append({"id": secrets.token_hex(4), "nome": name or f"Senha {len(item_list) + 1}", "senha": password})
+        safe_files.write(PASSWORDS_PATH, json.dumps({"senhas": item_list}, ensure_ascii=False, indent=1), 0o600)
+    return list_passwords()
 
 
-def senha_apagar(sid):
-    with _trava_senhas:
-        lista = [x for x in senhas_pdf() if x["id"] != sid]
-        safe_files.gravar(SENHAS_ARQ, json.dumps({"senhas": lista}, ensure_ascii=False, indent=1), 0o600)
-    return senhas_listar()
+def delete_password(sid):
+    with _passwords_lock:
+        item_list = [x for x in pdf_passwords() if x["id"] != sid]
+        safe_files.write(PASSWORDS_PATH, json.dumps({"senhas": item_list}, ensure_ascii=False, indent=1), 0o600)
+    return list_passwords()
 
 
-def abrir_pdf(bruto, digitada="", guardar=False, nome_arquivo=""):
+def open_pdf(raw, typed_text="", stash=False, file_name=""):
     """O PDF sem senha para a IA: tenta a senha digitada agora e as cadastradas. Com guardar, a digitada que abriu
     entra nas senhas cadastradas (para as próximas faturas)."""
-    if not locked_pdf.tem_senha(bruto):
-        return bruto
-    digitada = str(digitada or "").strip()[:64]
-    cadastradas = [x["senha"] for x in senhas_pdf()]
+    if not locked_pdf.has_password(raw):
+        return raw
+    typed_text = str(typed_text or "").strip()[:64]
+    registered_ones = [x["senha"] for x in pdf_passwords()]
     try:
-        aberto = locked_pdf.abrir(bruto, ([digitada] if digitada else []) + cadastradas)
-    except locked_pdf.SenhaErrada:
-        if cadastradas or digitada:
-            settings.log("PDF com senha: nenhuma senha serviu ·", locked_pdf.protecao(bruto))
-        raise ErroSenhaPdf("Senha errada para este PDF." if digitada else "Nenhuma das senhas cadastradas abre este PDF."
-                           if cadastradas else "Este PDF tem senha.") from None
-    except locked_pdf.PdfInvalido as e:
-        settings.log("PDF com senha: não consegui abrir ·", locked_pdf.protecao(bruto), "·", e)
+        is_open = locked_pdf.open_(raw, ([typed_text] if typed_text else []) + registered_ones)
+    except locked_pdf.WrongPassword:
+        if registered_ones or typed_text:
+            settings.log("PDF com senha: nenhuma senha serviu ·", locked_pdf.protection(raw))
+        raise PdfPasswordError("Senha errada para este PDF." if typed_text else "Nenhuma das senhas cadastradas abre este PDF."
+                           if registered_ones else "Este PDF tem senha.") from None
+    except locked_pdf.InvalidPdf as e:
+        settings.log("PDF com senha: não consegui abrir ·", locked_pdf.protection(raw), "·", e)
         raise ValueError("Não consegui abrir este PDF com senha. Tente um print da fatura.") from None
-    if digitada and guardar and digitada not in cadastradas:
-        with contextlib.suppress(locked_pdf.SenhaErrada, locked_pdf.PdfInvalido, ValueError):  # só guarda se foi ela que abriu (as cadastradas sozinhas podiam abrir)
-            locked_pdf.abrir(bruto, [digitada])
-            senha_nova(f"Da fatura {os.path.splitext(str(nome_arquivo))[0]}"[:40] if nome_arquivo else "", digitada)
+    if typed_text and stash and typed_text not in registered_ones:
+        with contextlib.suppress(locked_pdf.WrongPassword, locked_pdf.InvalidPdf, ValueError):  # só guarda se foi ela que abriu (as cadastradas sozinhas podiam abrir)
+            locked_pdf.open_(raw, [typed_text])
+            new_password(f"Da fatura {os.path.splitext(str(file_name))[0]}"[:40] if file_name else "", typed_text)
             # as outras faturas do e-mail que esperavam a senha (a do mês passado, a do outro cartão) tentam de novo
-            threading.Thread(target=bill_emails.reler_emails_com_senha, daemon=True).start()
-    return aberto
+            threading.Thread(target=bill_emails.reread_emails_with_password, daemon=True).start()
+    return is_open

@@ -17,10 +17,10 @@ from services import investment_offers, savings_tips
 import settings
 from shared import ai_errors
 
-EXT_ANEXO = {"application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}
+ATTACHMENT_EXT = {"application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}
 
 
-def mime_anexo(b):
+def attachment_mime(b):
     """O tipo do arquivo pelos primeiros bytes: PDF, JPG, PNG ou WebP (o resto, None)."""
     if b[:4] == b"%PDF":
         return "application/pdf"
@@ -33,222 +33,222 @@ def mime_anexo(b):
     return None
 
 
-PEDIDO_CURTO = ("Responda de forma bem curta: o JSON numa linha só, sem espaços, só os campos com valor, a descrição com até "
+SHORT_REQUEST = ("Responda de forma bem curta: o JSON numa linha só, sem espaços, só os campos com valor, a descrição com até "
                 "30 caracteres e sem explicar nada.")
-MSG_LIMITE = ("A resposta da IA passou do limite de tamanho dela no Home Assistant. No Claude: Configurações › Dispositivos e "
+MSG_LIMIT = ("A resposta da IA passou do limite de tamanho dela no Home Assistant. No Claude: Configurações › Dispositivos e "
               "serviços › Anthropic › a tarefa de IA › engrenagem; desligue as configurações recomendadas e aumente o máximo "
               "de tokens da resposta (o raciocínio também gasta desse limite).")
 
 
-def e_limite_saida(e):
-    return ai_errors.kind(getattr(e, "tecnico", "") or e) == ai_errors.ANSWER
+def is_output_limit(e):
+    return ai_errors.kind(getattr(e, "technical", "") or e) == ai_errors.ANSWER
 
 
-def extrato_ler(corpo):
+def read_bank_statement(body):
     """O arquivo do extrato ou da fatura (OFX ou CSV), sem IA: as linhas para conferir, como as do Ler com IA. Nada
     dele fica guardado."""
     try:
-        dados = base64.b64decode(str(corpo.get("b64") or "").split(",", 1)[-1], validate=True)
+        data = base64.b64decode(str(body.get("b64") or "").split(",", 1)[-1], validate=True)
     except (ValueError, TypeError):
         raise ValueError("Arquivo inválido.") from None
-    lido, d = bank_statement.ler(dados), store.ler()
-    banco = prompts.banco_visto({"banco": lido["banco"], "banco_codigo": lido["banco_codigo"]}, d)
-    if not banco:  # o CSV não diz de que banco é: o cadastrado que aparece no nome do arquivo
-        nome, curto = brasilapi._norm(corpo.get("nome")), lambda b: re.sub(r"\bbanco\b", "", brasilapi._norm(b.get("nome"))).strip()
-        banco = next((str(b["nome"]) for b in d["bancos"] if len(curto(b)) > 2 and curto(b) in nome), "")
-    return {"lancamentos": [dict(x, banco=banco) for x in bank_statement.para_conferir(lido)], "investimentos": []}
+    read_data, d = bank_statement.read(data), store.load()
+    bank = prompts.seen_bank({"banco": read_data["banco"], "banco_codigo": read_data["banco_codigo"]}, d)
+    if not bank:  # o CSV não diz de que banco é: o cadastrado que aparece no nome do arquivo
+        name, short = brasilapi._norm(body.get("nome")), lambda b: re.sub(r"\bbanco\b", "", brasilapi._norm(b.get("nome"))).strip()
+        bank = next((str(b["nome"]) for b in d["bancos"] if len(short(b)) > 2 and short(b) in name), "")
+    return {"lancamentos": [dict(x, banco=bank) for x in bank_statement.to_check(read_data)], "investimentos": []}
 
 
-def ia_ler(corpo):
-    d = store.ler()
-    if not usage.ia_ligada(d):
+def ai_read(body):
+    d = store.load()
+    if not usage.is_ai_enabled(d):
         raise ValueError("A IA está desligada. Para usar, ligue em Mais › Configurações › Integrações.")
-    modo = corpo.get("modo") if corpo.get("modo") in ("caixa", "holerite", "invest") else "auto"
-    foto = str(corpo.get("foto") or "")
-    texto = str(corpo.get("texto") or "").strip()[:12000]
+    mode = body.get("modo") if body.get("modo") in ("caixa", "holerite", "invest") else "auto"
+    photo = str(body.get("foto") or "")
+    text = str(body.get("texto") or "").strip()[:12000]
     # Digitalizar com IA manda as páginas fotografadas juntas (anexos); o resto, um arquivo só (anexo)
-    anexos = corpo.get("anexos") if isinstance(corpo.get("anexos"), list) else [corpo.get("anexo") or {}]
-    arquivos = []  # [(bytes, mime)]
-    if foto:
-        if not (settings.RE_FOTO.fullmatch(foto) and os.path.isfile(os.path.join(settings.FOTOS, foto))):
+    attachments = body.get("anexos") if isinstance(body.get("anexos"), list) else [body.get("anexo") or {}]
+    files = []  # [(bytes, mime)]
+    if photo:
+        if not (settings.RE_PHOTO.fullmatch(photo) and os.path.isfile(os.path.join(settings.PHOTOS, photo))):
             raise ValueError("A imagem não foi encontrada. Envie de novo.")
-        with open(os.path.join(settings.FOTOS, foto), "rb") as f:
-            arquivos.append((f.read(), "image/jpeg"))
+        with open(os.path.join(settings.PHOTOS, photo), "rb") as f:
+            files.append((f.read(), "image/jpeg"))
     else:
-        for anexo in anexos[:6]:
-            if not (isinstance(anexo, dict) and anexo.get("b64")):
+        for attachment in attachments[:6]:
+            if not (isinstance(attachment, dict) and attachment.get("b64")):
                 continue
             try:
-                b = base64.b64decode(str(anexo["b64"]).split(",", 1)[-1], validate=True)
+                b = base64.b64decode(str(attachment["b64"]).split(",", 1)[-1], validate=True)
             except (ValueError, TypeError):
                 raise ValueError("Arquivo inválido.") from None
-            m = mime_anexo(b)
+            m = attachment_mime(b)
             if not m:
                 raise ValueError("Envie uma imagem (JPG, PNG ou WebP) ou um PDF.")
-            arquivos.append((b, m))
-    if len(arquivos) > 1 and any(m == "application/pdf" for _, m in arquivos):
+            files.append((b, m))
+    if len(files) > 1 and any(m == "application/pdf" for _, m in files):
         raise ValueError("Envie um PDF por vez.")
-    if arquivos and arquivos[0][1] == "application/pdf":  # fatura com senha: abre com a digitada ou as cadastradas
-        arquivos[0] = (pdf_passwords.abrir_pdf(arquivos[0][0], corpo.get("senha"), corpo.get("guardar_senha") is True, corpo.get("nome_arquivo")), "application/pdf")
-    bruto, mime = arquivos[0] if arquivos else (None, None)
-    if not bruto and not texto:
+    if files and files[0][1] == "application/pdf":  # fatura com senha: abre com a digitada ou as cadastradas
+        files[0] = (pdf_passwords.open_pdf(files[0][0], body.get("senha"), body.get("guardar_senha") is True, body.get("nome_arquivo")), "application/pdf")
+    raw, mime = files[0] if files else (None, None)
+    if not raw and not text:
         raise ValueError("Envie uma imagem, um PDF ou cole um texto.")
-    limpar = prompts.ia_limpar_caixa if modo == "caixa" else prompts.ia_limpar
-    saldos = modo == "auto" and bool(corpo.get("saldos"))
-    so_invest = modo == "auto" and not saldos and bool(corpo.get("so_invest"))
-    pessoa = str(corpo.get("pessoa") or "").strip()[:60] or None
+    clear = prompts.ai_clean_cash if mode == "caixa" else prompts.ai_clean
+    balances = mode == "auto" and bool(body.get("saldos"))
+    investments_only = mode == "auto" and not balances and bool(body.get("so_invest"))
+    person = str(body.get("pessoa") or "").strip()[:60] or None
     # o que veio do microfone conta como Falar no Uso da IA, como no InventarIA; o resto do jeito automático, como Ler com IA
-    tipo_uso = "fala" if corpo.get("fala") and modo != "holerite" and not bruto else "saldos" if saldos else "ler" if modo == "auto" else modo
+    usage_kind = "fala" if body.get("fala") and mode != "holerite" and not raw else "saldos" if balances else "ler" if mode == "auto" else mode
     if settings.IA_MOCK:
         time.sleep(1.2)
-        usage.registrar_uso(tipo_uso, "ai_task.simulada", 1800, 600, len(arquivos), 1.2, "ok")
-        if modo == "holerite":
-            return {"holerite": prompts.ia_limpar_holerite(json.loads(json.dumps(prompts.IA_SIMULADA_HOLERITE))), "entidade": "ai_task.simulada"}
-        if modo == "auto":
-            simples = so_invest and re.search(r"\d", texto) and not re.search(r"apliquei|investi|aplica[çc]", texto, re.I)
-            sim = prompts.ia_simulada_saldos(texto, d, pessoa) if saldos or simples else prompts.ia_simulada_auto(texto, "invest" if so_invest else corpo.get("dica"), d)
-            r = prompts._so_saldos(prompts.ia_limpar_auto(json.loads(json.dumps(sim)), d), saldos)
-            if so_invest:
+        usage.record_usage(usage_kind, "ai_task.simulada", 1800, 600, len(files), 1.2, "ok")
+        if mode == "holerite":
+            return {"holerite": prompts.ai_clean_payslip(json.loads(json.dumps(prompts.AI_SIMULATED_PAYSLIP))), "entidade": "ai_task.simulada"}
+        if mode == "auto":
+            simple = investments_only and re.search(r"\d", text) and not re.search(r"apliquei|investi|aplica[çc]", text, re.I)
+            yes = prompts.simulated_ai_balances(text, d, person) if balances or simple else prompts.simulated_ai_auto(text, "invest" if investments_only else body.get("dica"), d)
+            r = prompts._balances_only(prompts.ai_clean_auto(json.loads(json.dumps(yes)), d), balances)
+            if investments_only:
                 r["lancamentos"] = []
             return dict(r, entidade="ai_task.simulada")
-        return {"itens": limpar(json.loads(json.dumps(prompts.IA_SIMULADA_CAIXA if modo == "caixa" else prompts.IA_SIMULADA)), d),
+        return {"itens": clear(json.loads(json.dumps(prompts.AI_SIMULATED_CASH if mode == "caixa" else prompts.AI_SIMULATED)), d),
                 "entidade": "ai_task.simulada"}
-    compacta = [False]
-    ent = requests.ia_ent(d, "fotos" if bruto else "conversa")  # Com anexo, a IA de ler fotos e PDFs
+    compacts = [False]
+    ent = requests.ai_entity(d, "fotos" if raw else "conversa")  # Com anexo, a IA de ler fotos e PDFs
 
-    def chamar(com_anexo, txt):
-        instr = prompts.ia_prompt(d, modo, com_anexo, txt, saldos, pessoa, so_invest)
-        if compacta[0]:
-            instr += "\n" + PEDIDO_CURTO
-        if com_anexo and len(arquivos) > 1:
+    def call_fn(with_attachment, txt):
+        instr = prompts.ia_prompt(d, mode, with_attachment, txt, balances, person, investments_only)
+        if compacts[0]:
+            instr += "\n" + SHORT_REQUEST
+        if with_attachment and len(files) > 1:
             instr += "\nAs imagens anexadas são páginas do mesmo documento, em ordem: leia todas e não repita o que aparecer em duas."
-        payload = {"task_name": "GerencIA: " + ("atualizar investimentos" if saldos else "ler " + {"caixa": "lançamentos", "holerite": "recibo de pagamento", "auto": "lançamentos e investimentos"}.get(modo, "investimentos")),
+        payload = {"task_name": "GerencIA: " + ("atualizar investimentos" if balances else "ler " + {"caixa": "lançamentos", "holerite": "recibo de pagamento", "auto": "lançamentos e investimentos"}.get(mode, "investimentos")),
                    "instructions": instr}
-        e = requests.ia_ent(d, "fotos" if com_anexo else "conversa")
+        e = requests.ai_entity(d, "fotos" if with_attachment else "conversa")
         if e:
             payload["entity_id"] = e
-        res = requests.ia_chamar(tipo_uso, payload, len(arquivos) if com_anexo else 0, timeout=240, arquivos=arquivos if com_anexo else ())
-        dados = ((res or {}).get("service_response") or {}).get("data")
-        if dados is None:
+        res = requests.ai_call(usage_kind, payload, len(files) if with_attachment else 0, timeout=240, files=files if with_attachment else ())
+        data = ((res or {}).get("service_response") or {}).get("data")
+        if data is None:
             raise ValueError("A IA não devolveu resposta.")
-        return dados
+        return data
 
     try:
         try:
-            dados = chamar(bool(bruto), texto)
-        except home_assistant.ErroHA as e:
-            if not e_limite_saida(e):
+            data = call_fn(bool(raw), text)
+        except home_assistant.HaError as e:
+            if not is_output_limit(e):
                 raise
             # a resposta passou do limite de tamanho da IA (no Claude, o máximo de tokens): de novo, pedindo curta
             settings.log("IA: a resposta passou do limite; tentando de novo, mais curta")
-            compacta[0] = True
+            compacts[0] = True
             try:
-                dados = chamar(bool(bruto), texto)
-            except home_assistant.ErroHA as e2:
-                raise ValueError(MSG_LIMITE if e_limite_saida(e2) else str(e2)) from None
-    except home_assistant.ErroHA as e:
+                data = call_fn(bool(raw), text)
+            except home_assistant.HaError as e2:
+                raise ValueError(MSG_LIMIT if is_output_limit(e2) else str(e2)) from None
+    except home_assistant.HaError as e:
         # O Claude e o Gemini do CorrerIA leem PDF: o erro é outro, dito como veio (o limite de uso e o Home Assistant parado também: pedir de novo
         # só com o texto não ajuda)
-        if isinstance(e, requests.ErroCentral) or e.mudo or ai_errors.is_quota(e.tecnico):
+        if isinstance(e, requests.CentralError) or e.is_muted or ai_errors.is_quota(e.technical):
             raise ValueError(str(e)) from None
         # IA que não aceita PDF: tenta de novo só com o texto tirado do arquivo
-        extra = prompts.pdf_texto(bruto) if mime == "application/pdf" else ""
+        extra = prompts.pdf_text(raw) if mime == "application/pdf" else ""
         if not extra:
             raise ValueError(str(e) + (" Essa IA pode não aceitar PDF; tente um print da fatura." if mime == "application/pdf" else "")) from None
         try:
-            dados = chamar(False, (texto + "\n" + extra).strip())
-        except home_assistant.ErroHA as e2:
+            data = call_fn(False, (text + "\n" + extra).strip())
+        except home_assistant.HaError as e2:
             raise ValueError(str(e2)) from None
-    if modo == "holerite":
-        return {"holerite": prompts.ia_limpar_holerite(prompts.extrair_json(dados)), "entidade": ent or "padrão do Home Assistant"}
-    if modo == "auto":
-        r = prompts._so_saldos(prompts.ia_limpar_auto(prompts.extrair_json(dados), d), saldos)
-        if so_invest:
+    if mode == "holerite":
+        return {"holerite": prompts.ai_clean_payslip(prompts.extract_json(data)), "entidade": ent or "padrão do Home Assistant"}
+    if mode == "auto":
+        r = prompts._balances_only(prompts.ai_clean_auto(prompts.extract_json(data), d), balances)
+        if investments_only:
             r["lancamentos"] = []
         return dict(r, entidade=ent or "padrão do Home Assistant")
-    return {"itens": limpar(prompts.extrair_json(dados), d), "entidade": ent or "padrão do Home Assistant"}
+    return {"itens": clear(prompts.extract_json(data), d), "entidade": ent or "padrão do Home Assistant"}
 
 
 # ---------------------------------------------------------------- ler benefícios com a IA (Mais › Benefícios)
 
-def _anexos(corpo, maximo=4, varios_pdf=False):
-    """Os arquivos que a tela mandou (anexo ou anexos, em base64): [(bytes, mime)]; o PDF com senha abre com as cadastradas. varios_pdf: a Conversa
+def _attachments(body, maximum=4, several_pdf=False):
+    """Os arquivos que a tela mandou (anexo ou anexos, em base64): [(bytes, mime)]; o PDF com senha abre com as cadastradas. several_pdf: a Conversa
     aceita vários PDFs junto com as fotos; a leitura dos benefícios, um PDF por vez."""
-    lista = corpo.get("anexos") if isinstance(corpo.get("anexos"), list) else [corpo.get("anexo") or {}]
-    arquivos = []
-    for anexo in lista[:maximo]:
-        if not (isinstance(anexo, dict) and anexo.get("b64")):
+    item_list = body.get("anexos") if isinstance(body.get("anexos"), list) else [body.get("anexo") or {}]
+    files = []
+    for attachment in item_list[:maximum]:
+        if not (isinstance(attachment, dict) and attachment.get("b64")):
             continue
         try:
-            b = base64.b64decode(str(anexo["b64"]).split(",", 1)[-1], validate=True)
+            b = base64.b64decode(str(attachment["b64"]).split(",", 1)[-1], validate=True)
         except (ValueError, TypeError):
             raise ValueError("Arquivo inválido.") from None
-        m = mime_anexo(b)
+        m = attachment_mime(b)
         if not m:
             raise ValueError("Envie uma imagem (JPG, PNG ou WebP) ou um PDF.")
-        arquivos.append((b, m))
-    if not varios_pdf and len(arquivos) > 1 and any(m == "application/pdf" for _, m in arquivos):
+        files.append((b, m))
+    if not several_pdf and len(files) > 1 and any(m == "application/pdf" for _, m in files):
         raise ValueError("Envie um PDF por vez.")
-    return [(pdf_passwords.abrir_pdf(b), m) if m == "application/pdf" else (b, m) for b, m in arquivos]
+    return [(pdf_passwords.open_pdf(b), m) if m == "application/pdf" else (b, m) for b, m in files]
 
 
-def ia_tarefa(d, tipo_uso, nome, instrucoes, arquivos=(), timeout=240, uso=None):
+def ai_task(d, usage_kind, name, instructions, files=(), timeout=240, usage_info=None):
     """Uma tarefa de IA com anexos (pelo caminho único, ia_chamar: a pasta media do Home Assistant ou, pelo CorrerIA, em
-    base64). uso: a IA de qual uso (ia_ent); sem ele, a de fotos com anexo e a de conversar sem."""
-    payload, pesq = {"task_name": nome, "instructions": instrucoes}, False
-    if uso == "pesquisa":
-        pesq = requests.ia_pesquisar(d, payload)  # Pelo CorrerIA, com o pesquisar
+    base64). uso: a IA de qual uso (ai_entity); sem ele, a de fotos com anexo e a de conversar sem."""
+    payload, research = {"task_name": name, "instructions": instructions}, False
+    if usage_info == "pesquisa":
+        research = requests.ai_research(d, payload)  # Pelo CorrerIA, com o pesquisar
     else:
-        ent = requests.ia_ent(d, uso or ("fotos" if arquivos else "conversa"))
+        ent = requests.ai_entity(d, usage_info or ("fotos" if files else "conversa"))
         if ent:
             payload["entity_id"] = ent
-    res = requests.ia_chamar(tipo_uso, payload, len(arquivos), timeout=timeout, arquivos=arquivos, pesquisar=pesq)
-    dados = ((res or {}).get("service_response") or {}).get("data")
-    if dados is None:
+    res = requests.ai_call(usage_kind, payload, len(files), timeout=timeout, files=files, do_research=research)
+    data = ((res or {}).get("service_response") or {}).get("data")
+    if data is None:
         raise ValueError("A IA não devolveu resposta.")
-    return dados
+    return data
 
 
-def _texto_da_pagina(url, pagina):
+def _texto_da_pagina(url, page):
     """O texto de uma página que abriu. A que só se monta num navegador, pelo Leitor de página do CorrerIA."""
     diz_algo = lambda t: len(re.findall(r"[A-Za-zÀ-ÿ]", t)) >= 40
-    texto = subscription_tips.html_texto(pagina)
-    if page_browser.needs_browser(pagina):
+    text = subscription_tips.html_text(page)
+    if page_browser.needs_browser(page):
         try:
-            texto = subscription_tips.html_texto(page_browser.read(url))
+            text = subscription_tips.html_text(page_browser.read(url))
         except page_browser.Unread as e:
-            if not diz_algo(texto):  # o pouco que a leitura simples trouxe continua valendo
+            if not diz_algo(text):  # o pouco que a leitura simples trouxe continua valendo
                 raise ValueError(f"{e} {'Ou tente' if e.reason == 'off' else 'Tente'} um print dela.") from None
-    if not diz_algo(texto):
+    if not diz_algo(text):
         raise ValueError("A página não mostrou o texto. Tente um print dela.")
-    return texto
+    return text
 
 
-def _fonte_ia(corpo, rotulo, vazio=False):
+def _ai_source(body, label, empty=False):
     """O que a pessoa mandou para a IA ler: (dados, texto, anexos, endereço). O endereço da página vira o texto dela.
     vazio: pode não vir nada (a IA usa o que sabe, como os benefícios só com o banco e o nível)."""
-    d = store.ler()
-    if not usage.ia_ligada(d):
+    d = store.load()
+    if not usage.is_ai_enabled(d):
         raise ValueError("A IA está desligada. Para usar, ligue em Mais › Configurações › Integrações.")
-    texto = str(corpo.get("texto") or "").strip()[:20000]
-    arquivos = _anexos(corpo)
+    text = str(body.get("texto") or "").strip()[:20000]
+    files = _attachments(body)
     url = ""
-    if texto and not arquivos and not re.search(r"\s", texto):
-        if re.fullmatch(r"(?i)(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(/\S*)?", texto):  # o endereço sem o https://
-            texto = "https://" + texto
-        url = rate_opportunities.limpar_url(texto)
-        if not url and re.match(r"(?i)[a-z]+:", texto):
+    if text and not files and not re.search(r"\s", text):
+        if re.fullmatch(r"(?i)(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(/\S*)?", text):  # o endereço sem o https://
+            text = "https://" + text
+        url = rate_opportunities.clean_url(text)
+        if not url and re.match(r"(?i)[a-z]+:", text):
             raise ValueError("Cole um endereço que comece com https://.")
     if url:
         try:
-            with investment_offers._abrir_url(url) as r:
-                pagina = r.read(4 * 1024 * 1024).decode(r.headers.get_content_charset() or "utf-8", "replace")
+            with investment_offers._open_url(url) as r:
+                page = r.read(4 * 1024 * 1024).decode(r.headers.get_content_charset() or "utf-8", "replace")
         except Exception as e:  # noqa: BLE001
-            settings.log(f"{rotulo}: não abriu", url, e)
+            settings.log(f"{label}: não abriu", url, e)
             raise ValueError("Não consegui abrir a página. Tente um print dela.") from None
-        texto = _texto_da_pagina(url, pagina)
-    if not arquivos and not texto and not vazio:
+        text = _texto_da_pagina(url, page)
+    if not files and not text and not empty:
         raise ValueError("Envie um print, uma foto ou um PDF, ou cole o texto ou o endereço da página.")
-    if not savings_tips.ia_disponivel(d):
-        raise ValueError(settings.SEM_IA + " Veja como configurar em Mais › Configurações › Integrações › IA.")
-    return d, texto, arquivos, url
+    if not savings_tips.is_ai_available(d):
+        raise ValueError(settings.NO_AI + " Veja como configurar em Mais › Configurações › Integrações › IA.")
+    return d, text, files, url

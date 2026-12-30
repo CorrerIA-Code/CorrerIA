@@ -14,7 +14,7 @@ TMDB); os jogos, do IGDB (com o Client ID e o Client Secret de um app grátis da
 - **As regras dos títulos moram no `app/services/title_rules.py`**: a tela, a Conversa e o CorrerIA usam a mesma. Uma regra nova entra ali.
 - **A tela** é em Lit, no DOM comum (`` html`…` `` e `desenhar`; o jeito e as armadilhas: `docs/technical/screens-lit.md`, na raiz), em partes por assunto na `web/`
   (`core`, `api`, `helpers`, `components`, `screens`, `styles`). O `tools/build.py` junta tudo em `app/www/`, a partir do `web/main.js` e, no CSS, do `web/order.json`: não
-  edite os gerados. As ações por `data-a` em `ACOES`; as janelas por `abrirFolha` e `fecharFolha`.
+  edite os gerados. As ações por `data-a` em `ACOES`; as janelas por `openSheet` e `closeSheet`.
 - **Os dados** ficam no banco `/data/odisseia.db`, com `rev`; as chaves, em arquivos próprios (600).
 - **Quem abre**: a casa toda (`panel_admin: false`), porque a lista é de todos. É conferido a cada pedido (`liberado()`, do `shared/python/http_app.py`).
 
@@ -36,7 +36,7 @@ Configurações). `ODISSEIA_TMDB` e `ODISSEIA_TMDB_IMG` trocam o TMDB, `ODISSEIA
 - **Os botões de uma janela** vão no `pe` da folha, nunca no fim do `corpo`.
 - **O Kindle é de cada pessoa** (`eu(usuario)`), nunca da casa: ninguém vê nem mexe no de outra.
 - **O arquivo do Importar o que já vi nunca vai para o disco**, e o `already-seen.js` nunca pede nem lê senha, cookie ou chave.
-- **As chaves da casa**: gravar, trocar ou apagar é só de quem administra (`SO_ADMIN`).
+- **As chaves da casa**: gravar, trocar ou apagar é só de quem administra (`ADMIN_ONLY`).
 - **Uma fonte que falha fica de fora** se outra deu certo. Na Open Library, um pedido por vez, com 1 s entre eles.
 - Gêneros e plataformas sempre em português e sem repetir.
 - Os títulos dos testes e das capturas são inventados: nunca a lista da casa.

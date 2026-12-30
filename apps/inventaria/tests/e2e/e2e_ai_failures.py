@@ -4,7 +4,7 @@ a IA desligada no meio da busca; o Home Assistant fora do ar."""
 import json
 import time
 
-from e2e_lib import OVERFLOW, FakeHA, adicionar, helpers, main
+from e2e_lib import OVERFLOW, FakeHA, add, helpers, main
 
 QUOTA = "429 RESOURCE_EXHAUSTED: You exceeded your current quota"
 AI_CALLS = "/core/api/services/ai_task/generate_data"
@@ -44,7 +44,7 @@ async def body(r, p):
     # -- Catalogar: cada falha mostra o motivo, e Tentar de novo lê de novo
     ctx, pg = await r.page(b, "cel", "dark", accent="coral")
     await r.open(pg, "#/c/sala", ".rhead")
-    await adicionar(pg, "catalog")
+    await add(pg, "catalog")
     await pg.wait_for_selector('[data-ct="roomphoto"]')
     await pick_room_photo(pg)
     n_items = len(r.data()["items"])
@@ -78,7 +78,7 @@ async def body(r, p):
 
     ha.ai_error = (500, "Erro inesperado no modelo")
     msg = await read_error(pg)
-    r.eq(msg, "A IA não respondeu. Tente de novo.", "erro do provedor: a frase da família, sem o texto dele (1.216.0)")
+    r.eq(msg, "A IA recusou o pedido. Resposta dela: «Erro inesperado no modelo».", "erro do provedor: a frase da família e, entre aspas, só o que ele disse")
     r.eq(results(r)[0], "erro", "o uso conta como erro")
     await pg.click('dialog .dlg-f [data-ct="back"]')
     await pg.wait_for_selector('dialog .dlg-f [data-ct="read"]:not([disabled])', timeout=4000)
@@ -108,7 +108,7 @@ async def body(r, p):
     # -- Preencher com IA, no cadastro
     ctx, pg = await r.page(b, "cel", "light", accent="verde")
     await r.open(pg, "#/c/escritorio", ".rhead")
-    await adicionar(pg)
+    await add(pg)
     await pg.wait_for_selector("#f-name")
     await pg.click('[data-ed="roomphotos"]')
     picker = pg.locator("dialog", has=pg.locator(".pick"))
@@ -199,7 +199,7 @@ async def body(r, p):
     ha.stop()
     ctx, pg = await r.page(b, "cel", "light")
     await r.open(pg, "#/c/quarto", ".rhead")
-    await adicionar(pg, "catalog")
+    await add(pg, "catalog")
     t = pg.locator(".toast.err", has_text="O Home Assistant não respondeu")
     await t.wait_for(timeout=10000)
     r.check(True, "Home Assistant fora do ar: Catalogar diz em português que não teve resposta")

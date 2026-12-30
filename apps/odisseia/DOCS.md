@@ -598,7 +598,7 @@ actions:
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/icons/database.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Dados
 
-Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup são de todos. **Baixar banco**, **Importar**, **Ver backups**, **Versões anteriores** e **Começar do zero** aparecem só para quem administra o Home Assistant.
+Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup são de todos. **Baixar banco de dados**, **Importar**, **Ver backups**, **Versões anteriores** e **Começar do zero** aparecem só para quem administra o Home Assistant.
 
 ### Exportar
 
@@ -609,7 +609,7 @@ Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup sã
 
 As chaves do TMDB e do IGDB, as sessões das lojas, a Biblioteca e os preços não vão junto.
 
-**Baixar banco**: uma cópia do banco de dados (SQLite), para consultar. O Importar não lê esse arquivo. Veja **O banco de dados**, abaixo.
+**Baixar banco de dados**: uma cópia do banco de dados (SQLite), para consultar. O Importar não lê esse arquivo. Veja **O banco de dados**, abaixo.
 
 ### Backup na pasta share
 
@@ -651,7 +651,7 @@ Um cartão onde o OdisseIA começa diz **Os dados não abriram** e de quando é 
 Tudo fica num banco SQLite, o `/data/odisseia.db`, que entra no backup do Home Assistant. As chaves, as contas das lojas e as capas ficam em arquivos à parte.
 
 - **A cópia do dia**: uma vez por dia, o OdisseIA guarda uma cópia do banco ao lado (`/data/odisseia-copia.db`). Se o banco estragar, o que não abrir volta dela.
-- **Baixar banco**, em **Exportar**: uma cópia para abrir num programa como o DB Browser for SQLite, que é grátis. O Excel e o Power BI abrem com o driver ODBC do SQLite. Use as visões, que já têm as colunas com nome. Mudar esse arquivo não muda nada no OdisseIA.
+- **Baixar banco de dados**, em **Exportar**: uma cópia para abrir num programa como o DB Browser for SQLite, que é grátis. O Excel e o Power BI abrem com o driver ODBC do SQLite. Use as visões, que já têm as colunas com nome. Mudar esse arquivo não muda nada no OdisseIA.
   - As visões: `v_titulos`, `v_categorias`, `v_andamento`, `v_biblioteca` e `v_uso_ia`.
 - **Os arquivos de antes do banco**: em quem já usava o OdisseIA sem o banco de dados, a primeira abertura passa tudo para ele. Os arquivos de antes ficam em `/data/antes-do-sqlite`, e o OdisseIA nunca os apaga. Se algo não bater (falta de espaço, por exemplo), o OdisseIA continua com os arquivos de antes, avisa na aba **Dados** e tenta de novo quando reiniciar.
 - **Voltar a uma versão do OdisseIA sem o banco**: antes, toque em **Baixar ZIP**. Na versão antiga, use o **Importar** com esse arquivo. Ao atualizar de novo, vale o que foi usado por último, e o outro fica em **Versões anteriores**.

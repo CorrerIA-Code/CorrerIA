@@ -534,6 +534,7 @@
 /inventaria/app/shared/admin_only.py
 /inventaria/app/shared/ai_errors.py
 /inventaria/app/shared/ai_memory.py
+/inventaria/app/shared/api_versions.py
 /inventaria/app/shared/app_link.py
 /inventaria/app/shared/app_version.py
 /inventaria/app/shared/central_ai.py
@@ -565,6 +566,7 @@
 /inventaria/app/shared/usage_days.py
 /inventaria/app/shared/ws_ha.py
 /inventaria/app/tables/ai-errors.json
+/inventaria/app/tables/api-versions.json
 /inventaria/app/tables/consumer-law.json
 /inventaria/app/tables/google-limits.json
 /inventaria/app/tables/payment-codes.json
@@ -708,6 +710,7 @@
 /memoria/rootfs/app/shared/ha.js
 /memoria/rootfs/app/shared/http.js
 /memoria/rootfs/app/shared/inventory-link.js
+/memoria/rootfs/app/shared/live-tables.js
 /memoria/rootfs/app/shared/manual.js
 /memoria/rootfs/app/shared/moved-app.js
 /memoria/rootfs/app/shared/pdf-tags.js
@@ -784,6 +787,7 @@
 /odisseia/app/shared/ai_errors.py
 /odisseia/app/shared/ai_memory.py
 /odisseia/app/shared/amazon_app.py
+/odisseia/app/shared/api_versions.py
 /odisseia/app/shared/app_link.py
 /odisseia/app/shared/app_version.py
 /odisseia/app/shared/central_ai.py
@@ -811,6 +815,7 @@
 /odisseia/app/tables/age-ratings.json
 /odisseia/app/tables/ai-errors.json
 /odisseia/app/tables/amazon-app.json
+/odisseia/app/tables/api-versions.json
 /odisseia/app/tables/google-limits.json
 /odisseia/app/tables/service-addresses.json
 /odisseia/app/tables/speech-privacy.json
@@ -977,6 +982,7 @@
 /resolvia/rootfs/app/shared/session.js
 /resolvia/rootfs/app/shared/speech-privacy.js
 /resolvia/rootfs/app/shared/store-base.js
+/resolvia/rootfs/app/shared/table-addresses.js
 /resolvia/rootfs/app/shared/usage.js
 /resolvia/rootfs/app/shared/voice.js
 /resolvia/rootfs/app/shared/ws.js
@@ -984,6 +990,7 @@
 /resolvia/rootfs/app/tables/ai-errors.json
 /resolvia/rootfs/app/tables/consumer-law.json
 /resolvia/rootfs/app/tables/holidays.json
+/resolvia/rootfs/app/tables/service-addresses.json
 /resolvia/rootfs/app/tables/speech-privacy.json
 /resolvia/tests/_page.mjs
 /resolvia/tests/_pdf.mjs

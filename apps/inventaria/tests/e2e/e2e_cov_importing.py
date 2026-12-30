@@ -9,8 +9,8 @@ from e2e_lib import INV_FAKE, main
 async def body(r, p):
     r.start(search=False)
     b = await r.browser(p)
-    _ctx, pg = await r.page(b, "pc", "dark", sem_csp=True)
-    await r.por_dentro(pg, "#/", "#view")
+    _ctx, pg = await r.page(b, "pc", "dark", without_csp=True)
+    await r.on_the_inside(pg, "#/", "#view")
     r.check(await pg.evaluate(INV_FAKE), "a API trocada por dentro")
 
     async def js(expr, arg=None):
@@ -86,10 +86,10 @@ async def body(r, p):
         const it = T.D.items[0];
         const err = () => (document.querySelector('dialog[open] [data-err]') || {}).textContent;
         const fecha = async () => { await clica('[data-x]', 200); };
-        F('GET', '^api/resolvia/listas$', { __erro: 'ResolvIA fora do ar' }); T.openTarefaNova(it); await dorme(150); res.push(err()); await fecha();
-        F('GET', '^api/resolvia/listas$', {}); T.openTarefaNova(it); await dorme(150); res.push(err()); await fecha();
+        F('GET', '^api/resolvia/listas$', { __erro: 'ResolvIA fora do ar' }); T.openNewTask(it); await dorme(150); res.push(err()); await fecha();
+        F('GET', '^api/resolvia/listas$', {}); T.openNewTask(it); await dorme(150); res.push(err()); await fecha();
         F('GET', '^api/resolvia/listas$', { listas: [{ id: 'l1', nome: 'Casa Exemplo', cor: '#3366cc', prazo: true }, { id: 'l2', nome: 'Mercado Exemplo', app: true }] });
-        const abre = async () => { T.openTarefaNova(it); await dorme(150); return document.querySelector('dialog[open] [data-tn]'); };
+        const abre = async () => { T.openNewTask(it); await dorme(150); return document.querySelector('dialog[open] [data-tn]'); };
         let f = await abre();
         f.tarefa.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); await dorme(60); res.push(err());
         f.tarefa.value = 'Trocar o filtro'; f.tarefa.dispatchEvent(new Event('input', { bubbles: true }));
@@ -116,7 +116,7 @@ async def body(r, p):
         inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); await dorme(30); res.push(abertas());
         await dorme(450); await fecha();
         // o mês sozinho, sem quem escolha
-        const d = document.createElement('div'); document.body.append(d); const c = T.calendario(d); c.valor = '2026-03-10'; c.valor = ''; c.abrir(); d.querySelector('[data-day]').click(); res.push(c.valor.length); d.remove();
+        const d = document.createElement('div'); document.body.append(d); const c = T.calendarCal(d); c.valor = '2026-03-10'; c.valor = ''; c.abrir(); d.querySelector('[data-day]').click(); res.push(c.valor.length); d.remove();
         Flimpa(); return res"""), ["ResolvIA fora do ar", "Nenhuma lista do ResolvIA aceita tarefa nova.", "Dê um nome à tarefa.", 12, True,
          "Escolha a data.", True, True, True, True, "Lista cheia", "Trocar o filtro já estava em Casa Exemplo. O ResolvIA não respondeu: a ligação com o item vai depois.",
          "Trocar o filtro já estava em Casa Exemplo: agora ligada a este item também", "Tarefa criada em Mercado Exemplo. O ResolvIA não respondeu: a ligação com o item vai depois.", 1, 10],

@@ -5,12 +5,13 @@ import unittest.mock as mock
 from datetime import datetime, timedelta
 
 from tests import support
-from tests.test_tmdb import cliente
+from tests.test_tmdb import client
 
 from data import tables
 from integrations import streaming_services as ST
 from integrations import tmdb as T
 from services import streaming_list as L
+from services import title_rules as R
 
 NOW = datetime(2026, 11, 24, 10)
 BRAZIL = ["Netflix", "Amazon Prime Video", "Disney Plus", "Max", "Globoplay", "Loja Pipoca", "Cine Lumen", "Cine Lumen Amazon Channel", "Apple TV"]
@@ -24,26 +25,26 @@ class FakeTmdb:
 
     def provedores(self):
         if self.error:
-            raise T.ErroTMDB(self.error)
+            raise T.TmdbError(self.error)
         return [{"id": i, "nome": n} for i, n in enumerate(self.names, 1)]
 
-    def por_assinatura(self, provider):
-        self.checked.append(self.names[provider - 1])
-        return not self.names[provider - 1].startswith("Loja")
+    def por_assinatura(self, provider_name):
+        self.checked.append(self.names[provider_name - 1])
+        return not self.names[provider_name - 1].startswith("Loja")
 
 
 class Base(unittest.TestCase):
     def setUp(self):
-        support.limpar()
+        support.clear()
         self.addCleanup(ST.use_source, [])
         self.addCleanup(lambda: os.path.exists(L.FILE) and os.remove(L.FILE))
         self.key = "chave"
-        patch = mock.patch.object(L.catalogs, "chave_tmdb", lambda: self.key)
+        patch = mock.patch.object(L.catalogs, "tmdb_key", lambda: self.key)
         patch.start()
         self.addCleanup(patch.stop)
 
-    def refresh(self, client, now=NOW):
-        with mock.patch.object(L.catalogs, "cliente", lambda: client):
+    def refresh(self, client_value, now=NOW):
+        with mock.patch.object(L.catalogs, "client", lambda: client_value):
             return L.refresh(now)
 
 
@@ -53,8 +54,8 @@ class TestList(Base):
         self.assertTrue(self.refresh(tmdb))
         self.assertEqual(ST.known(), ["Netflix", "Prime Video", "Disney+", "HBO Max", "Globoplay", "Apple TV+", "Cine Lumen"], "os conhecidos na ordem de sempre, sem a loja, o canal e os que o TMDB não tem")
         self.assertEqual(tmdb.checked, ["Loja Pipoca", "Cine Lumen"], "só os que o OdisseIA não conhece")
-        self.assertEqual(ST.da_casa({"servicos": {"Looke": True, "Cine Lumen": True}}), ["Cine Lumen", "Looke"], "o que a pessoa marcou continua")
-        self.assertIn("Looke", ST.todos({"servicos": {"Looke": True}}, []))
+        self.assertEqual(ST.of_home({"servicos": {"Looke": True, "Cine Lumen": True}}), ["Cine Lumen", "Looke"], "o que a pessoa marcou continua")
+        self.assertIn("Looke", ST.all_items({"servicos": {"Looke": True}}, []))
         ST.use_source([])
         ST.use_source(L.read()["nomes"])
         self.assertIn("Cine Lumen", ST.known(), "vale depois de reiniciar")
@@ -111,23 +112,33 @@ class TestTable(Base):
         new = {**good, "servicos": [*good["servicos"], {"nome": "Cine Lumen", "palavras": ["cine lumen"], "saida": "lumen"}]}
         with mock.patch.object(tables.TABLES, "data", lambda name: new):
             tables.TABLES.changed(ST.TABLE)
-        self.assertEqual((ST.known()[-1], ST.leaving_ids()["Cine Lumen"], ST.de_assinaturas(["Cine Lumen mensal"])), ("Cine Lumen", "lumen", ["Cine Lumen"]))
+        self.assertEqual((ST.known()[-1], ST.leaving_ids()["Cine Lumen"], ST.from_subscriptions(["Cine Lumen mensal"])), ("Cine Lumen", "lumen", ["Cine Lumen"]))
+
+    def test_a_service_that_changes_its_name(self):
+        """O outro nome vem da tabela: nenhum fica preso no código."""
+        good = tables.TABLES.data(ST.TABLE)
+        self.addCleanup(ST.use_table, good)
+        ST.use_table({**good, "servicos": [{**r, "nome": "Max"} if r["nome"] == "HBO Max" else r for r in good["servicos"]], "iguais": {"hbo max": "Max", "max": "Max"}})
+        self.assertEqual((R.platform_name("HBO Max"), R.platform_name("Max"), R.platform_name("PS5")), ("Max", "Max", "PlayStation 5"))
+        ST.use_table({k: v for k, v in good.items() if k != "lojas"})
+        self.assertEqual(R.platform_name("Star Plus"), "Disney+", "uma tabela de antes, sem as lojas, vale")
 
     def test_a_bad_table_does_not_enter(self):
         good = tables.TABLES.data(ST.TABLE)
         rows = good["servicos"]
         ST.check_table(good)
         for bad in ([], {}, {**good, "servicos": rows[:3]}, {**good, "servicos": [*rows, rows[0]]}, {**good, "servicos": [*rows, {"nome": "X1", "palavras": []}]}, {**good, "servicos": [*rows, {"nome": "X1", "palavras": ["(a+)+"]}]},
-                    {**good, "servicos": [*rows, {"nome": "<b>", "palavras": ["abc"]}]}, {**good, "servicos": [*rows, {"nome": "X1", "palavras": ["abc"], "saida": "a/b"}]}, {**good, "iguais": {"max": "Outro"}}, {**good, "iguais": []}):
+                    {**good, "servicos": [*rows, {"nome": "<b>", "palavras": ["abc"]}]}, {**good, "servicos": [*rows, {"nome": "X1", "palavras": ["abc"], "saida": "a/b"}]}, {**good, "iguais": {"max": "Outro"}}, {**good, "iguais": []},
+                    {**good, "lojas": ["loja que não é de iguais"]}, {**good, "lojas": "max"}):
             with self.assertRaises(ValueError):
                 ST.check_table(bad)
 
 
 class TestTmdbClient(unittest.TestCase):
     def client(self, answers):
-        c = cliente()
+        c = client()
         self.asked = []
-        c._pedir = lambda path, params=None: self.asked.append((path, params)) or answers.get(path, {})
+        c._ask_for = lambda path, params=None: self.asked.append((path, params)) or answers.get(path, {})
         return c
 
     def test_the_services_of_brazil_in_the_order_of_the_source(self):

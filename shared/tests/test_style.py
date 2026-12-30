@@ -14,7 +14,7 @@ spec.loader.exec_module(S)
 
 def left(text):
     """Os casos que nenhuma regra de propósito explica."""
-    return [(kind, what) for kind, what, _, where in S.casos(text) if S.de_proposito(kind, what, where) is None]
+    return [(kind, what) for kind, what, _, where in S.cases(text) if S.de_proposito(kind, what, where) is None]
 
 
 class Style(unittest.TestCase):
@@ -31,7 +31,7 @@ class Style(unittest.TestCase):
                                   ("apps/gerencia/web/screens/cash.js", "svg`<circle cx=\"${x}\" r=\"4\"/>`", 0),
                                   ("apps/gerencia/app/reports/common.py", f"IC = {{'minus': '{drawing}'}}", 0), ("apps/gerencia/app/reports/common.py", "IC = {'minus': '<path d=\"M4 12h16\"/>'}", 1)):
             with self.subTest(path=path, text=text):
-                self.assertEqual(len(S.icones(path, text, known)), cases)
+                self.assertEqual(len(S.icon_list(path, text, known)), cases)
 
     def test_the_big_number_may_leave_the_scale_in_any_rule_of_its_class(self):
         self.assertEqual(left(".n { font: 700 40px/1 var(--font-d); font-variant-numeric: tabular-nums; }\n@media (min-width: 1000px) { .y .n { font-size: 52px; } }"), [])
@@ -50,12 +50,12 @@ class Style(unittest.TestCase):
                 self.assertEqual(left(text), [case])
 
     def test_the_screens_of_today_have_no_old_case_and_no_idle_rule(self):
-        self.assertEqual(S.ler_base(), {})
-        today, explained = S.medir()
+        self.assertEqual(S.read_base(), {})
+        today, explained = S.measure()
         self.assertEqual(today, {})
         self.assertEqual([S.DE_PROPOSITO[i][1] for i, n in enumerate(explained) if not n], [])
         out = io.StringIO()
-        with mock.patch.object(S, "medir", return_value=({}, [0] + explained[1:])), contextlib.redirect_stdout(out):
+        with mock.patch.object(S, "measure", return_value=({}, [0] + explained[1:])), contextlib.redirect_stdout(out):
             self.assertEqual(S.main([]), 1)
         self.assertIn("apague-a", out.getvalue())
 

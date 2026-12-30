@@ -16,7 +16,8 @@ python3 tools/ci_failures.py <rodada>      # uma pelo número
 python3 tools/ci_failures.py --wait        # espera acabar; rode em segundo plano
 ```
 
-A saída junta por causa: a mesma linha que derrubou 15 testes aparece uma vez. O registro inteiro fica na pasta que ela diz; abra só quando a causa não estiver clara. Não baixe
+A saída junta por causa: a mesma linha que derrubou 15 testes aparece uma vez. «PAROU NO MEIO» é uma parte que o GitHub parou (um teste que nunca acaba, por exemplo): as falhas dela só
+aparecem depois do conserto. O registro inteiro fica na pasta que ela diz; abra só quando a causa não estiver clara. Não baixe
 registro à mão nem procure com `grep` antes disso.
 
 ## De que tipo é cada uma

@@ -15,10 +15,10 @@ import zipfile
 from datetime import datetime, timedelta
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app"))
-from tests.base import RAIZ, Servidor as Server  # noqa: E402
-from tests.test_emails import S, ComServidor  # noqa: E402
-from tests.test_purchase_notices import ANA, BETO, NAO_VALEM  # noqa: E402
-from services import purchase_notices as C, unread_notices as U  # noqa: E402
+from tests.base import ROOT, Server as Server  # noqa: E402
+from tests.test_emails import S, WithServer  # noqa: E402
+from tests.test_purchase_notices import ANA, BETO, NOT_VALID_LIST  # noqa: E402
+from services import notice_sensors, purchase_notices as C, unread_notices as U  # noqa: E402
 
 SPENT = [
     ("Cartão usado", "Passou R$ 32,40 no cartão final 1234: PADARIA LUME", "Padaria Lume", True), ("Banco Lua", "Você usou seu cartão de crédito em PADARIA LUME: R$ 25,90", "Padaria Lume", True),
@@ -47,12 +47,12 @@ class Rules(unittest.TestCase):
     def test_what_looks_like_money_that_left(self):
         for title, text, store, on_card in SPENT:
             with self.subTest(text=text):
-                self.assertIsNone(C.ler(title, text), "a tabela não entende")
+                self.assertIsNone(C.read(title, text), "a tabela não entende")
                 got = U.read(title, text, "com.nu.production", "Nubank")
                 self.assertEqual((got["loja"], got["cartao"]), (store, on_card))
 
     def test_what_never_bothers(self):
-        for title, text in OTHERS + NAO_VALEM:
+        for title, text in OTHERS + NOT_VALID_LIST:
             with self.subTest(title=title, text=text):
                 self.assertIsNone(U.read(title, text, "com.nu.production", "Nubank"))
 
@@ -120,22 +120,22 @@ class Rules(unittest.TestCase):
         self.assertEqual(U.not_here_yet(two, [entry, entry]), [])
 
 
-def aviso(text=NEW, ent=ANA, s=0, app="com.bancolua.app", title="Cartão usado"):
+def notice(text=NEW, ent=ANA, s=0, app="com.bancolua.app", title="Cartão usado"):
     return {"entity_id": ent, "state": text[:255], "attributes": {"package": app, "android.title": title, "android.text": text, "post_time": int((time.time() + s) * 1000)}}
 
 
-class House(ComServidor):
+class House(WithServer):
     def setUp(self):
         super().setUp()
         for path in (S.PENDING_FILE, S.LEARNED_FILE):
             if os.path.exists(path):
                 os.remove(path)
-        self.ajustar(email=False, ia=False, compras=True, compras_sensores={ANA: "", BETO: ""}, openfinance=False)
-        with S.TRAVA:
-            d = S.ler()
+        self.adjust(email=False, ia=False, compras=True, compras_sensores={ANA: "", BETO: ""}, openfinance=False)
+        with S.LOCK:
+            d = S.load()
             d["lancamentos"] = []
             d["bancos"] = [{"id": "b-lua", "nome": "Banco Lua", "contas": [{"id": "c-beto", "pessoa": "Beto", "cartao": True}, {"id": "c-ana", "pessoa": "Ana", "cartao": True}]}]
-            S.salvar(d, versao=False)
+            S.save(d, version=False)
         phones = [{"ent": ANA, "nome": "Celular da Ana", "agora": "", "pessoa": "Ana Maria", "sugestao": True}, {"ent": BETO, "nome": "Celular do Beto", "agora": "", "pessoa": "", "sugestao": True}]
         mock.patch.object(S, "notice_sensors_of_house", lambda force=False: phones).start()
         self.logged = []
@@ -143,82 +143,82 @@ class House(ComServidor):
         self.addCleanup(mock.patch.stopall)
 
     def waiting(self):
-        return S.waiting(S.ler())
+        return S.waiting(S.load())
 
     def lines(self):
-        return [x for it in self.itens() for x in (it.get("resultado") or {}).get("lancamentos", [])]
+        return [x for it in self.items() for x in (it.get("resultado") or {}).get("lancamentos", [])]
 
     def launch(self, **new):
-        with S.TRAVA:
-            d = S.ler()
+        with S.LOCK:
+            d = S.load()
             d["lancamentos"].append({"id": "l-1", "tipo": "despesa", "descricao": "Almoço", "valor": 32.4, "data": datetime.now().date().isoformat(), "pago": True, **new})
             d["rev"] += 1
-            S.salvar(d, versao=False)
+            S.save(d, version=False)
 
     # ---- o que espera
     def test_it_waits_for_the_person(self):
-        stamp = S.emails_carimbo()
-        self.assertIsNone(S.compra_chegou(aviso()))
+        stamp = S.emails_stamp()
+        self.assertIsNone(S.purchase_arrived(notice()))
         [x] = self.waiting()
         self.assertEqual({k: x[k] for k in ("banco", "pessoa", "valor", "total", "vezes", "cartao", "app")},
                          {"banco": "Banco Lua", "pessoa": "Ana Maria", "valor": 32.4, "total": 32.4, "vezes": 0, "cartao": True, "app": "com.bancolua.app"})
         self.assertEqual(x["texto"], "Cartão usado · Passou R$ 32,40 no cartão final ••••: PADARIA LUME")
         self.assertEqual(self.lines(), [])
-        self.assertNotEqual(S.emails_carimbo(), stamp, "a tela aberta fica sabendo")
-        self.assertEqual(S.emails_estado()["compras"]["nao_entendidos"], [x], "a tela recebe o texto")
+        self.assertNotEqual(S.emails_stamp(), stamp, "a tela aberta fica sabendo")
+        self.assertEqual(S.emails_state()["compras"]["nao_entendidos"], [x], "a tela recebe o texto")
 
     def test_the_same_notice_counts_once(self):
-        first = aviso()
-        S.compra_chegou(first)
-        S.compra_chegou(first)  # o Home Assistant reiniciou
-        S.compra_chegou(aviso(ent=BETO, s=2))  # o mesmo cartão noutro celular
-        S.compra_chegou(aviso(s=40))  # o banco refez o aviso
+        first = notice()
+        S.purchase_arrived(first)
+        S.purchase_arrived(first)  # o Home Assistant reiniciou
+        S.purchase_arrived(notice(ent=BETO, s=2))  # o mesmo cartão noutro celular
+        S.purchase_arrived(notice(s=40))  # o banco refez o aviso
         self.assertEqual(len(self.waiting()), 1)
-        S.compra_chegou(aviso(s=-3600))
+        S.purchase_arrived(notice(s=-3600))
         self.assertEqual(len(self.waiting()), 2, "uma hora antes é outro gasto")
 
     def test_what_is_not_a_spending_does_not_wait(self):
         for k, (title, text) in enumerate(OTHERS):
-            S.compra_chegou(aviso(text, title=title, s=-k))
-        S.compra_chegou(aviso(s=-90000))
-        self.ajustar(compras_fora=[ANA])
-        S.compra_chegou(aviso())
+            S.purchase_arrived(notice(text, title=title, s=-k))
+        S.purchase_arrived(notice(s=-90000))
+        self.adjust(compras_sensores={BETO: ""})
+        S.purchase_arrived(notice())
         self.assertEqual((self.waiting(), os.path.exists(S.PENDING_FILE)), ([], False))
 
     def test_only_the_newest_stay(self):
         for k in range(35):
-            S.compra_chegou(aviso(NEW.replace("32,40", f"{k + 1},00"), s=-k * 400))
+            S.purchase_arrived(notice(NEW.replace("32,40", f"{k + 1},00"), s=-k * 400))
         self.assertEqual((len(self.waiting()), self.waiting()[0]["valor"]), (30, 1))
 
     # ---- o mesmo gasto uma vez só
     def test_already_launched_by_hand(self):
-        S.compra_chegou(aviso())
+        S.purchase_arrived(notice())
         self.launch()
         self.assertEqual(self.waiting(), [])
-        with S.TRAVA:
-            d = S.ler()
+        with S.LOCK:
+            d = S.load()
             d["lancamentos"] = []
-            S.salvar(d, versao=False)
+            S.save(d, version=False)
         self.assertEqual(len(self.waiting()), 1, "apagou o lançamento: o aviso volta")
         self.launch(pago=False)
         self.assertEqual(len(self.waiting()), 1, "a conta que está a pagar ainda precisa da pessoa")
 
     def test_already_waiting_from_the_bank_or_the_bill(self):
-        S.compra_chegou(aviso())
+        S.purchase_arrived(notice())
         line = {"tipo": "despesa", "descricao": "PADARIA LUME", "valor": 32.4, "data": (datetime.now() + timedelta(days=1)).date().isoformat(), "banco": "Banco Lua", "cartao": True}
         for source in ("banco", ""):
             with self.subTest(source=source):
-                S._emails_gravar({"itens": [{"id": "a" * 12, "origem": source, "estado": "conferir", "resultado": {"lancamentos": [line], "investimentos": []}}], "vistos": []})
+                S._write_emails({"itens": [{"id": "a" * 12, "origem": source, "estado": "conferir", "resultado": {"lancamentos": [line], "investimentos": []}}], "vistos": []})
                 self.assertEqual(self.waiting(), [])
-        S._emails_gravar({"itens": [], "vistos": []})
-        S.compra_chegou(aviso("Compra de R$ 32,40 APROVADA em PADARIA LUME", title="Compra aprovada", s=5))
+        S._write_emails({"itens": [], "vistos": []})
+        S.purchase_arrived(notice("Compra de R$ 32,40 APROVADA em PADARIA LUME", title="Compra aprovada", s=5))
         self.assertEqual((self.waiting(), len(self.lines())), ([], 1), "o banco mandou dois avisos do mesmo gasto")
 
     # ---- a resposta
     def test_yes_teaches_the_next_ones(self):
-        S.compra_chegou(aviso(s=-7200))
-        S.compra_chegou(aviso("Passou R$ 9,00 no cartão final 1234: CAFÉ DO BETO", s=-3600))
-        S.compra_chegou(aviso("Saída de R$ 77,00 no cartão final 1234", title="Outro jeito", s=-60))
+        S.purchase_arrived(notice(s=-7200))
+        S.purchase_arrived(notice("Passou R$ 9,00 no cartão final 1234: CAFÉ DO BETO", s=-3600))
+        S.purchase_arrived(notice("Saída de R$ 77,00 no cartão final 1234", title="Outro jeito", s=-60))
         first = self.waiting()[-1]
         self.launch(descricao="Padaria")
         r = S.answer({"id": first["id"], "resposta": "compra", "loja": "Padaria", "cartao": True})
@@ -226,40 +226,40 @@ class House(ComServidor):
         self.assertEqual([(x["valor"], x["banco"], x["cartao"], x["pessoa"]) for x in self.lines()], [(9, "Banco Lua", True, "Ana Maria")], "o igual foi para a conferência")
         [learned] = r["compras"]["aprendidos"]
         self.assertEqual((learned["banco"], learned["forma"], learned["compra"]), ("Banco Lua", "cartao usado passou R$ no cartao final …", True))
-        eid = S.compra_chegou(aviso("Passou R$ 15,00 no cartão final 9999: LOJA LUME", s=5))
-        self.assertEqual((eid, [x["valor"] for x in self.lines()]), (self.itens()[0]["id"], [9, 15]))
-        S.compra_chegou(aviso("Passou R$ 16,00 no cartão final 9999: LOJA LUME", app="com.itau.app", s=9))
+        eid = S.purchase_arrived(notice("Passou R$ 15,00 no cartão final 9999: LOJA LUME", s=5))
+        self.assertEqual((eid, [x["valor"] for x in self.lines()]), (self.items()[0]["id"], [9, 15]))
+        S.purchase_arrived(notice("Passou R$ 16,00 no cartão final 9999: LOJA LUME", app="com.itau.app", s=9))
         self.assertEqual([x["valor"] for x in self.waiting()], [16, 77], "de outro banco, pergunta")
-        self.assertIsNone(S.compra_chegou(aviso("Passou R$ 17,00 no cartão final 9999: LOJA LUME, cancelada", s=12)), "o que a tabela descarta não volta pelo aprendido")
+        self.assertIsNone(S.purchase_arrived(notice("Passou R$ 17,00 no cartão final 9999: LOJA LUME, cancelada", s=12)), "o que a tabela descarta não volta pelo aprendido")
         self.assertEqual(len(self.lines()), 2)
 
     def test_the_account_kind_of_the_answer(self):
-        S.compra_chegou(aviso("Você enviou R$ 30,00 para Beto Exemplo", title="Pix enviado"))
+        S.purchase_arrived(notice("Você enviou R$ 30,00 para Beto Exemplo", title="Pix enviado"))
         S.answer({"id": self.waiting()[0]["id"], "resposta": "compra", "loja": "Beto", "cartao": False})
-        S.compra_chegou(aviso("Você enviou R$ 45,00 para Loja Lume", title="Pix enviado", s=9))
+        S.purchase_arrived(notice("Você enviou R$ 45,00 para Loja Lume", title="Pix enviado", s=9))
         self.assertEqual([(x["descricao"], x["valor"], x["cartao"]) for x in self.lines()], [("Loja Lume", 45, False)])
 
     def test_no_hides_that_shape(self):
-        S.compra_chegou(aviso(s=-3600))
-        S.compra_chegou(aviso("Passou R$ 9,00 no cartão final 1234: CAFÉ DO BETO"))
+        S.purchase_arrived(notice(s=-3600))
+        S.purchase_arrived(notice("Passou R$ 9,00 no cartão final 1234: CAFÉ DO BETO"))
         S.answer({"id": self.waiting()[0]["id"], "resposta": "nao"})
-        S.compra_chegou(aviso("Passou R$ 15,00 no cartão final 1234: LOJA LUME", s=5))
+        S.purchase_arrived(notice("Passou R$ 15,00 no cartão final 1234: LOJA LUME", s=5))
         self.assertEqual((self.waiting(), self.lines()), ([], []))
         [learned] = S.learned()
         self.assertFalse(learned["compra"])
         r = S.answer({"esquecer": learned["id"]})
         self.assertEqual(r["compras"]["aprendidos"], [])
-        S.compra_chegou(aviso("Passou R$ 16,00 no cartão final 1234: LOJA LUME", s=9))
+        S.purchase_arrived(notice("Passou R$ 16,00 no cartão final 1234: LOJA LUME", s=9))
         self.assertEqual(len(self.waiting()), 1, "esquecido, volta a perguntar")
 
     def test_a_shape_that_says_nothing_is_not_learned(self):
         text = "R$ 30,00 em PADARIA LUME 01/02 14:20"
-        S.compra_chegou(aviso(text, title="Loja"))
+        S.purchase_arrived(notice(text, title="Loja"))
         S.answer({"id": self.waiting()[0]["id"], "resposta": "nao"})
         self.assertEqual((self.waiting(), S.learned()), ([], []))
 
     def test_dismiss_all_and_the_strange_answers(self):
-        S.compra_chegou(aviso())
+        S.purchase_arrived(notice())
         S.answer({"id": "não existe", "resposta": "nao"})
         self.assertEqual(len(self.waiting()), 1, "respondido noutro aparelho: nada muda")
         for body in ({}, {"resposta": "talvez"}, {"dispensar": "um"}):
@@ -270,7 +270,7 @@ class House(ComServidor):
 
     # ---- o prazo e a tabela nova
     def test_seven_days(self):
-        S.compra_chegou(aviso())
+        S.purchase_arrived(notice())
         self.assertEqual((len(S.pending(datetime.now() + timedelta(days=6))), S.pending(datetime.now() + timedelta(days=8))), (1, []))
         x = self.waiting()[0]
         S.save_pending([dict(x, quando=(datetime.now() - timedelta(days=8)).isoformat(timespec="seconds"))])
@@ -281,30 +281,30 @@ class House(ComServidor):
         S.tidy()
 
     def test_the_deadline_holds_when_the_data_does_not_open(self):
-        S.compra_chegou(aviso())
+        S.purchase_arrived(notice())
         x = self.waiting()[0]
         S.save_pending([x, dict(x, id="velho", quando=(datetime.now() - timedelta(days=8)).isoformat(timespec="seconds"))])
-        with mock.patch.object(S.store, "ler_certo", side_effect=S.store.ErroDados()):
+        with mock.patch.object(S.store, "read_correctly", side_effect=S.store.DataError()):
             S.tidy_quietly()
         with open(S.PENDING_FILE, encoding="utf-8") as f:
             self.assertEqual([n["id"] for n in json.load(f)["avisos"]], [x["id"]], "o que ainda vale fica")
-        with mock.patch.object(S.store, "ler_certo", side_effect=OSError("Passou R$ 32,40")):
+        with mock.patch.object(S.store, "read_correctly", side_effect=OSError("Passou R$ 32,40")):
             S.tidy_quietly()
         self.assertEqual(self.logged[-1], "Avisos do banco: OSError", "o registro não leva o texto do erro")
 
     def test_the_key_turned_off_erases_the_texts(self):
-        S.compra_chegou(aviso())
-        self.ajustar(compras=False)
+        S.purchase_arrived(notice())
+        self.adjust(compras=False)
         self.assertEqual(self.waiting(), [])
         S.tidy()
         self.assertFalse(os.path.exists(S.PENDING_FILE))
 
     def test_a_new_table_reads_what_was_waiting(self):
-        with open(os.path.join(RAIZ, "app", "tables", "bank-notices.json"), encoding="utf-8") as f:
+        with open(os.path.join(ROOT, "app", "tables", "bank-notices.json"), encoding="utf-8") as f:
             data = json.load(f)["data"]
         self.addCleanup(C.use_table, data)
-        S.compra_chegou(aviso())
-        S.compra_chegou(aviso("Saída de R$ 77,00 no cartão final 1234", title="Outro jeito", s=5))
+        S.purchase_arrived(notice())
+        S.purchase_arrived(notice("Saída de R$ 77,00 no cartão final 1234", title="Outro jeito", s=5))
         S.tidy()
         self.assertEqual(len(self.waiting()), 2, "a mesma tabela não muda nada")
         C.use_table(dict(data, compra=[*data["compra"], "passou"], feita=[*data["feita"], "cartao usado"], nao_saiu=[*data["nao_saiu"], "outro jeito"]))
@@ -323,84 +323,85 @@ class House(ComServidor):
 
     # ---- a privacidade
     def test_the_text_never_leaves(self):
-        S.compra_chegou(aviso("Passou R$ 32,40 no cartão 5162 3456 7890 1234 CPF 123.456.789-00: PADARIA SEGREDO"))
+        S.purchase_arrived(notice("Passou R$ 32,40 no cartão 5162 3456 7890 1234 CPF 123.456.789-00: PADARIA SEGREDO"))
         self.assertTrue(self.waiting())
         secret = re.compile("segredo|32,40|32.4|5162|123.456", re.I)
-        d = S.ler()
+        d = S.load()
         out = {
-            "os dados da tela": json.dumps(d, ensure_ascii=False), "o Exportar em planilha": S.gerar_csv(d).decode("utf-8", "ignore"), "o CSV": S.gerar_csv_lancamentos(d).decode("utf-8", "ignore"),
-            "o banco": S.BANCO.baixar().decode("latin-1"), "os outros módulos": json.dumps(S.shared_data.avisos(d, S.emails_pendentes(d), unread=len(self.waiting())), ensure_ascii=False),
-            "a Conversa": S.chat_extras(d), "a ferramenta": S.ferramenta_email("faturas_do_email", {})[0], "o Agora do CorrerIA": S.usar_ferramenta({"nome": "agora"})["texto"],
+            "os dados da tela": json.dumps(d, ensure_ascii=False), "o Exportar em planilha": S.generate_csv(d).decode("utf-8", "ignore"), "o CSV": S.generate_entries_csv(d).decode("utf-8", "ignore"),
+            "o banco": S.DATABASE.download().decode("latin-1"), "os outros módulos": json.dumps(S.shared_data.notices(d, S.pending_emails(d), unread=len(self.waiting())), ensure_ascii=False),
+            "a Conversa": S.chat_extras(d), "a ferramenta": S.email_tool("faturas_do_email", {})[0], "o Agora do CorrerIA": S.use_tool({"nome": "agora"})["texto"],
             "o registro": "\n".join(self.logged),
         }
-        with zipfile.ZipFile(io.BytesIO(S.gerar_zip(d))) as z:
+        with zipfile.ZipFile(io.BytesIO(S.generate_zip(d))) as z:
             out["o ZIP e o backup"] = "\n".join(n + z.read(n).decode("latin-1") for n in z.namelist())
         for where, text in out.items():
             with self.subTest(where):
                 self.assertIsNone(secret.search(text), where)
         with open(S.PENDING_FILE, encoding="utf-8") as f:
             self.assertNotRegex(f.read(), "5162|7890|123.456")
-        with open(os.path.join(RAIZ, "config.yaml"), encoding="utf-8") as f:
+        with open(os.path.join(ROOT, "config.yaml"), encoding="utf-8") as f:
             self.assertIn(os.path.basename(S.PENDING_FILE), f.read().split("backup_exclude:")[1], "fora do backup do Home Assistant")
         if os.name == "posix":
             self.assertEqual(stat.S_IMODE(os.stat(S.PENDING_FILE).st_mode), 0o600)
 
     def test_what_was_learned_has_no_value_store_or_name(self):
-        S.compra_chegou(aviso("Ana, passou R$ 32,40 no cartão final 1234: PADARIA SEGREDO, titular ANA MARIA"))
+        S.purchase_arrived(notice("Ana, passou R$ 32,40 no cartão final 1234: PADARIA SEGREDO, titular ANA MARIA"))
         S.answer({"id": self.waiting()[0]["id"], "resposta": "compra", "loja": "Padaria Segredo", "cartao": True})
         with open(S.LEARNED_FILE, encoding="utf-8") as f:
             self.assertNotRegex(f.read().lower(), r"segredo|padaria|\bana\b|maria|32|1234")
 
     def test_the_count_may_go(self):
-        self.assertNotIn("não entendeu", S.ferramenta_email("faturas_do_email", {})[0])
-        S.compra_chegou(aviso())
-        self.assertIn("1 aviso do banco com valor que o GerencIA não entendeu", S.ferramenta_email("faturas_do_email", {})[0])
-        S.compra_chegou(aviso("Saída de R$ 77,00 no cartão final 1234", title="Outro jeito", s=5))
-        S.compra_chegou(aviso("Compra de R$ 40,00 APROVADA em FARMACIA AURORA", title="Compra aprovada", s=9))
-        text = S.ferramenta_email("faturas_do_email", {})[0]
+        self.assertNotIn("não entendeu", S.email_tool("faturas_do_email", {})[0])
+        S.purchase_arrived(notice())
+        self.assertIn("1 aviso do banco com valor que o GerencIA não entendeu", S.email_tool("faturas_do_email", {})[0])
+        S.purchase_arrived(notice("Saída de R$ 77,00 no cartão final 1234", title="Outro jeito", s=5))
+        S.purchase_arrived(notice("Compra de R$ 40,00 APROVADA em FARMACIA AURORA", title="Compra aprovada", s=9))
+        text = S.email_tool("faturas_do_email", {})[0]
         self.assertIn("Farmacia Aurora", text)
         self.assertIn("2 avisos do banco com valor que o GerencIA não entendeu", text)
-        self.assertIn("não entendeu e que a pessoa responde no Agora: 2", S.chat_extras(S.ler()))
-        line = next(x for x in json.loads(S.usar_ferramenta({"nome": "agora"})["texto"])["linhas"] if "não entendi" in x["texto"])
+        self.assertIn("não entendeu e que a pessoa responde no Agora: 2", S.chat_extras(S.load()))
+        line = next(x for x in json.loads(S.use_tool({"nome": "agora"})["texto"])["linhas"] if "não entendi" in x["texto"])
         self.assertEqual((line["texto"], line["detalhe"]), ("2 avisos do banco que não entendi", "Diga se é compra"))
 
     def test_start_from_zero(self):
-        S.compra_chegou(aviso())
+        S.purchase_arrived(notice())
         S.save_learned([{"id": "f1", "app": "a", "banco": "Banco Lua", "forma": "passou R$ no cartao", "compra": True}])
-        with mock.patch.object(S, "BENS", mock.Mock()):
-            S.zerar_extras()
+        with mock.patch.object(S, "ASSETS", mock.Mock()):
+            S.reset_extras()
         self.assertEqual((os.path.exists(S.PENDING_FILE), len(S.learned())), (False, 1), "o que aprendeu é configuração")
 
     # ---- os dois caminhos
-    @unittest.skipUnless(shutil.which("node") and os.path.isdir(os.path.join(RAIZ, "..", "..", "site", "app", "lib")), "sem o Node ou sem o site")
+    @unittest.skipUnless(shutil.which("node") and os.path.isdir(os.path.join(ROOT, "..", "..", "site", "app", "lib")), "sem o Node ou sem o site")
     def test_the_android_app_through_the_site(self):
         """O aplicativo do CorrerIA manda o aviso ao site, que o conta como o sensor do Home Assistant: a compra e o não entendido chegam iguais."""
         code = """
-import { Aparelhos } from "./site/app/lib/device.js";
+import { Devices } from "./site/app/lib/device.js";
 import fs from "node:fs"; import os from "node:os"; import path from "node:path";
 const pasta = fs.mkdtempSync(path.join(os.tmpdir(), "aparelho-")), ana = { id: "s-ana", login: "u-ana", nome: "Ana" }, saiu = [];
 const nada = new Proxy(function () {}, { get: () => nada, apply: () => undefined });
 const casa = new Proxy({ emitir: (tipo, dados) => saiu.push(dados && dados.new_state) }, { get: (o, k) => o[k] || nada });
-const a = new Aparelhos(pasta, { pessoas: { d: { sessoes: [{ id: "s-ana", login: "u-ana" }] }, doLogin: () => true }, casa });
+const a = new Devices(pasta, { pessoas: { d: { sessoes: [{ id: "s-ana", login: "u-ana" }] }, doLogin: () => true }, casa });
 const avisos = JSON.parse(process.argv[1]), agora = Date.now(), estados = [];
-for (const [k, x] of avisos.entries()) { a.contou(ana, { marca: "celular-da-ana-0001", conta: ["compras"], avisos: [{ ...x, em: agora - 9000 + k * 1000 }] }); estados.push(a.estado(`sensor.site_${a.idDe("s-ana")}_last_notification`)); }
+for (const [k, x] of avisos.entries()) { a.counted(ana, { marca: "celular-da-ana-0001", conta: ["compras"], avisos: [{ ...x, em: agora - 9000 + k * 1000 }] }); estados.push(a.estado(`sensor.site_${a.idOf("s-ana")}_last_notification`)); }
 fs.rmSync(pasta, { recursive: true, force: true });
 console.log(JSON.stringify(estados));
 process.exit(0);
 """
         sent = [{"pacote": "com.bancolua.app", "titulo": "Compra aprovada", "texto": "Compra de R$ 25,90 APROVADA em FARMACIA AURORA"}, {"pacote": "com.bancolua.app", "titulo": "Cartão usado", "texto": NEW}]
-        r = subprocess.run(["node", "--input-type=module", "-e", code, json.dumps(sent)], capture_output=True, text=True, encoding="utf-8", timeout=60, cwd=os.path.join(RAIZ, "..", ".."))
+        r = subprocess.run(["node", "--input-type=module", "-e", code, json.dumps(sent)], capture_output=True, text=True, encoding="utf-8", timeout=60, cwd=os.path.join(ROOT, "..", ".."))
         self.assertEqual(r.returncode, 0, r.stderr)
         for state in json.loads(r.stdout):
-            self.assertRegex(state["entity_id"], C.SENSOR)
-            S.compra_chegou(state)
+            self.assertTrue(notice_sensors.is_notice(state), "a tela oferece o celular, como um sensor de aviso")
+            self.adjust(compras_sensores={state["entity_id"]: ""})
+            S.purchase_arrived(state)
         self.assertEqual(([x["descricao"] for x in self.lines()], [x["texto"] for x in self.waiting()]), (["Farmacia Aurora"], ["Cartão usado · Passou R$ 32,40 no cartão final ••••: PADARIA LUME"]))
 
 
 class Route(unittest.TestCase):
     def test_who_answers(self):
         s = Server()
-        self.addCleanup(s.parar)
+        self.addCleanup(s.stop)
         code, _, d = s.get("/api/state")
         d["ajustes"]["compras"] = True
         self.assertEqual(s.put("/api/state", d)[0], 200)

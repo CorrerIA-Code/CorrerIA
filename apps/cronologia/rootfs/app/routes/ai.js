@@ -1,8 +1,8 @@
 // A IA pela tela: a leitura de mensagens e fotos, a Conversa, o Falar e os pedidos do WebSocket.
-import * as memoriaIa from "../shared/ai-memory.js";
+import * as aiMemory from "../shared/ai-memory.js";
 import { readRaw, MAX_VOICE_BYTES } from "../shared/voice.js";
 import { log, sendJson } from "../shared/http.js";
-import { MAX_UPLOAD, store, MEMORIA_ARQ, dizer, voice, usage, ai } from "../services/context.js";
+import { MAX_UPLOAD, store, MEMORY_FILE, say, voice, usage, ai } from "../services/context.js";
 
 /** A IA: o que há, o uso, a Conversa e a Memória da IA. */
 export const aiRoutes = {
@@ -23,10 +23,10 @@ export const aiRoutes = {
   // Mais › Configurações › Integrações › Uso da IA
   // Mais › Configurações › Integrações › Memória da IA: uma memória só, da casa, de todos os apps (shared/ai-memory.js)
   ...Object.fromEntries(
-    ["cronologia/memoria_ia/get", "cronologia/memoria_ia/add", "cronologia/memoria_ia/del"].map((tipo) => [
-      tipo,
+    ["cronologia/memoria_ia/get", "cronologia/memoria_ia/add", "cronologia/memoria_ia/del"].map((kind) => [
+      kind,
       function (id, type, msg) {
-        return this.result(id, memoriaIa.comando(type.split("/")[2], msg, "CronologIA", (this.user && this.user.name) || "", MEMORIA_ARQ));
+        return this.result(id, aiMemory.command(type.split("/")[2], msg, "CronologIA", (this.user && this.user.name) || "", MEMORY_FILE));
       },
     ]),
   ),
@@ -73,7 +73,7 @@ export function handleChat(req, res) {
     } catch (err) {
       log.warn(`Conversa com arquivo falhou: ${err.message}`);
       const code = err.code || "failed";
-      sendJson(res, code === "invalid_format" ? 400 : ["no_ai", "no_vision", "gone", "unavailable", "no_media"].includes(code) ? 409 : 502, { error: dizer(err), code });
+      sendJson(res, code === "invalid_format" ? 400 : ["no_ai", "no_vision", "gone", "unavailable", "no_media"].includes(code) ? 409 : 502, { error: say(err), code });
     }
   });
 }
@@ -110,13 +110,13 @@ export function handleExtract(req, res) {
     const started = Date.now();
     try {
       const out = await ai.extract({ text: body.text, images: body.images, tipo: body.tipo || undefined });
-      const achou = out.events ? `${out.events.length} eventos` : `${out.item ? 1 : 0} ${body.tipo}`;
-      log.info(`Leitura por IA via ${out.provider}: ${achou} em ${((Date.now() - started) / 1000).toFixed(1)}s`);
+      const didFind = out.events ? `${out.events.length} eventos` : `${out.item ? 1 : 0} ${body.tipo}`;
+      log.info(`Leitura por IA via ${out.provider}: ${didFind} em ${((Date.now() - started) / 1000).toFixed(1)}s`);
       sendJson(res, 200, out);
     } catch (err) {
       log.warn(`Leitura por IA falhou: ${err.message}`);
       const setup = ["no_ai", "no_vision", "gone", "unavailable", "no_media"].includes(err.code);
-      sendJson(res, err.code === "bad_kind" ? 400 : setup ? 409 : 502, { error: dizer(err), code: err.code || "failed" });
+      sendJson(res, err.code === "bad_kind" ? 400 : setup ? 409 : 502, { error: say(err), code: err.code || "failed" });
     }
   });
 }
@@ -133,6 +133,6 @@ export async function handleVoice(req, res) {
     sendJson(res, 200, out);
   } catch (err) {
     log.warn(`Falar: ${err.message}`);
-    sendJson(res, err.code === "too_big" ? 413 : err.code === "no_stt" ? 409 : err.code === "invalid_format" || err.code === "not_understood" ? 422 : 502, { error: dizer(err), code: err.code || "failed" });
+    sendJson(res, err.code === "too_big" ? 413 : err.code === "no_stt" ? 409 : err.code === "invalid_format" || err.code === "not_understood" ? 422 : 502, { error: say(err), code: err.code || "failed" });
   }
 }

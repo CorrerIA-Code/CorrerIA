@@ -1,36 +1,36 @@
 // Os pedidos ao servidor e as opções do app, pelos nomes que os arquivos iguais dos três apps (shared/lit) usam.
-import { naoDeu, porque } from "../helpers/util.js";
+import { failedMsg, why } from "../helpers/util.js";
 
 /** O servidor do ResolvIA fica no hass.resolvia (api/app-hass.js); estes vão pelo WebSocket. */
-const PELO_WS = {
+const VIA_WS = {
   aiUsage: () => ({ type: "resolvia/ai/usage" }),
   novidades: () => ({ type: "resolvia/novidades" }),
-  memoriaIa: (acao, payload) => ({ type: `resolvia/memoria_ia/${acao}`, ...payload }),
+  memoriaIa: (action, payload) => ({ type: `resolvia/memoria_ia/${action}`, ...payload }),
 };
 
 export const ServerCalls = (Base) =>
-  "_pede" in Base.prototype
+  "_asks" in Base.prototype
     ? Base
     : class extends Base {
         /** Um pedido ao servidor, pelo nome que ele tem no hass.resolvia ou nos dados dele. */
-        _pede(oque, ...args) {
-          if (PELO_WS[oque]) return this.hass.callWS(PELO_WS[oque](...args));
+        _asks(what, ...args) {
+          if (VIA_WS[what]) return this.hass.callWS(VIA_WS[what](...args));
           const srv = this.hass.resolvia;
-          return (srv[oque] ? srv : srv.data)[oque](...args);
+          return (srv[what] ? srv : srv.data)[what](...args);
         }
-        _sabe(oque) {
+        _knows(what) {
           const srv = this.hass && this.hass.resolvia;
-          return !!srv && !!(PELO_WS[oque] || srv[oque] || (srv.data && srv.data[oque]));
+          return !!srv && !!(VIA_WS[what] || srv[what] || (srv.data && srv.data[what]));
         }
         /** Guarda opções do app (null tira). */
-        _guardaOpcoes(app) {
+        _storesOptions(app) {
           return this._saveAppPrefs(app);
         }
         /** O que dizer de um erro; frase: sem nada do servidor. */
-        _diz(err, frase) {
-          return porque(err, frase);
+        _says(err, sentence) {
+          return why(err, sentence);
         }
-        _naoDeu(antes, err) {
-          return naoDeu(antes, err);
+        _didNotWork(before, err) {
+          return failedMsg(before, err);
         }
       };

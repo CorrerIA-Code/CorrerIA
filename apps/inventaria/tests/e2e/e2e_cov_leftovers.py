@@ -9,8 +9,8 @@ from e2e_lib import INV_FAKE, main
 async def body(r, p):
     r.start(search=False)
     b = await r.browser(p)
-    _ctx, pg = await r.page(b, "pc", "dark", sem_csp=True)
-    await r.por_dentro(pg, "#/", "#view")
+    _ctx, pg = await r.page(b, "pc", "dark", without_csp=True)
+    await r.on_the_inside(pg, "#/", "#view")
     r.check(await pg.evaluate(INV_FAKE), "a API trocada por dentro")
 
     async def js(expr, arg=None):
@@ -25,13 +25,13 @@ async def body(r, p):
     # -- as funções pequenas com o que quase nunca chega
     r.eq(await js("""const res = [];
         const el = document.createElement('input'); el.style.cssText = 'position:fixed;top:-500px'; document.body.append(el);
-        res.push(T.recusar(null), T.recusar(el, { matchMedia: () => ({ matches: false }), innerHeight: 900 }), T.recusar(el, { matchMedia: () => ({ matches: false }) }));
-        el.style.top = '10px'; el.style.height = '20px'; res.push(T.recusar(el, { innerHeight: 900 })); el.remove();
+        res.push(T.refuse(null), T.refuse(el, { matchMedia: () => ({ matches: false }), innerHeight: 900 }), T.refuse(el, { matchMedia: () => ({ matches: false }) }));
+        el.style.top = '10px'; el.style.height = '20px'; res.push(T.refuse(el, { innerHeight: 900 })); el.remove();
         res.push(T.imageFiles(undefined).length, T.imageFiles([{ name: 'a.JPG' }, { name: 'semext' }, { name: 'nota.txt' }, { type: 'image/png' }, {}]).length);
-        res.push(T.pctDe('-100'), T.pctDe('600'), T.pctDe('20'), T.diasDe('abc'), T.diasDe(null), T.diasDe('+ 30'));
+        res.push(T.pctOf('-100'), T.pctOf('600'), T.pctOf('20'), T.daysOf('abc'), T.daysOf(null), T.daysOf('+ 30'));
         try { await T.uploadPhoto(new File(['x'], 'nota.txt', { type: 'text/plain' })); } catch (e) { res.push(e.message); }
         try { await T.uploadPhoto(null); } catch (e) { res.push(e.message); }
-        T.S.sold = undefined; for (const f of ['desfazerVenda', 'apagarVendido', 'receberVenda']) { try { await T[f]('nao-ha'); } catch (e) { res.push(f + ': ' + e.message); } }
+        T.S.sold = undefined; for (const f of ['undoSale', 'deleteSold', 'receiveSale']) { try { await T[f]('nao-ha'); } catch (e) { res.push(f + ': ' + e.message); } }
         await dorme(100); res.push(document.querySelectorAll('dialog[open]').length); T.S.sold = S0.sold;
         return res"""), ["", "rolou", "rolou", "", 0, 4, None, None, 20, None, None, 30, "Escolha uma foto em JPG ou PNG.",  # o quarto: a 10 px do alto, já à vista
          "Escolha uma foto em JPG ou PNG.", 0], "as funções pequenas: o campo fora da tela, os arquivos sem tipo, os percentuais, as vendas sem lista")
@@ -70,15 +70,15 @@ async def body(r, p):
         res.push(T.searchItems({ ord: 'code' }).list.length);
         T.S.rooms = []; T.S.items = []; T.derive(); res.push((await vai('#/')).includes('Novo cômodo'));
         // nenhum tipo: sem os itens da casa e nada nas áreas; depois só consumíveis
-        T.S.settings.itens = false; T.derive(); res.push(T.tipoDaBusca({}));
+        T.S.settings.itens = false; T.derive(); res.push(T.searchKind({}));
         T.S.settings.consumiveis = true;
         T.S.rooms = [{ id: 'cons-ex', name: 'Consumíveis', code: 'CON', kind: 'consumiveis', order: 901 }];
         T.S.items = [{ id: 'c1', room: 'cons-ex', name: 'Pilha Exemplo', cat: 'c-outros', dur: 30, durAt: '2026-11-01T10:00:00' }, { id: 'c2', room: 'cons-ex', name: 'Creme Exemplo', cat: 'c-nao-ha' },
           { id: 'c3', room: 'cons-ex', name: 'Álcool Exemplo', cat: 'c-nao-ha' }];
-        T.derive(); res.push(T.tipoDaBusca({}));
-        T.SEL = new Set(['c1', 'sumiu']); T.SEL_TELA = 'cons';
+        T.derive(); res.push(T.searchKind({}));
+        T.SEL = new Set(['c1', 'sumiu']); T.SEL_SCREEN = 'cons';
         for (const v of ['vence', 'cat']) { T.LS.set('cons-agrupar', v); res.push((await vai('#/consumiveis')).includes('Creme Exemplo')); }
-        T.SEL = null; T.SEL_TELA = '';
+        T.SEL = null; T.SEL_SCREEN = '';
         volta(); await vai('#/');
         return res"""), [0, 0, True, 4, False, "casa", "consumiveis", True, True], "a casa sem cômodos, a de um item e um bem, as áreas vazias, a ordem pelo código e os consumíveis sem duração")
 

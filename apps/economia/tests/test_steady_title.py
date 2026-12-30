@@ -10,25 +10,25 @@ import unittest
 
 from support import read_screen
 
-RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PAGINA = os.path.join(RAIZ, "page")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PAGE = os.path.join(ROOT, "page")
 
 
-def _ler(*p):
+def _read(*p):
     with open(os.path.join(*p), encoding="utf-8") as f:
         return f.read()
 
 
-class SemPular(unittest.TestCase):
+class NoSkip(unittest.TestCase):
     def test_a_pagina_carrega_e_chama(self):
         t = read_screen()
         self.assertEqual(t.count('<script src="steady-title.js"></script>'), 1)
         self.assertLess(t.index('<script src="no-clipping.js"></script>'), t.index('<script src="steady-title.js"></script>'))
-        corpo = re.search(r"function alternaDobra\(alvo\)\{(.*?)\n\}", t, re.S).group(1)
-        self.assertLess(corpo.index("window.semPular.segurar(alvo);"), corpo.index("aplicaDobras();"), "segura antes de fechar")
-        self.assertLess(corpo.index("aplicaDobras();"), corpo.index("window.semPular.acertar();"), "e acerta depois")
-        self.assertIn('"steady-title.js"', _ler(RAIZ, "tools", "build_page.py"), "o montar_pagina põe o arquivo dentro da página")
-        self.assertIn("window.semPular", _ler(RAIZ, "app", "www", "index.html"))
+        body = re.search(r"function togglesFold\(target\)\{(.*?)\n\}", t, re.S).group(1)
+        self.assertLess(body.index("window.semPular.segurar(target);"), body.index("appliesFolds();"), "segura antes de fechar")
+        self.assertLess(body.index("appliesFolds();"), body.index("window.semPular.acertar();"), "e acerta depois")
+        self.assertIn('"steady-title.js"', _read(ROOT, "tools", "build_page.py"), "o montar_pagina põe o arquivo dentro da página")
+        self.assertIn("window.semPular", _read(ROOT, "app", "www", "index.html"))
 
     @unittest.skipUnless(shutil.which("node"), "sem o Node")
     def test_no_fim_da_pagina_a_folga_segura_o_titulo(self):
@@ -43,7 +43,7 @@ const ctx = { window: win, performance: { now: () => agora }, requestAnimationFr
   document: { scrollingElement: pag, documentElement: pag, body: pag } };
 ctx.window = Object.assign(win, ctx);
 """
-        js += "vm.runInNewContext(require('fs').readFileSync(%s, 'utf8'), ctx);\n" % json.dumps(os.path.join(PAGINA, "steady-title.js"))
+        js += "vm.runInNewContext(require('fs').readFileSync(%s, 'utf8'), ctx);\n" % json.dumps(os.path.join(PAGE, "steady-title.js"))
         js += """const t = { isConnected: true, parentElement: pag, getBoundingClientRect: () => ({ top: 1500 - pag.scrollTop }) };
 const sp = ctx.window.semPular, y0 = t.getBoundingClientRect().top;
 sp.segurar(t); pag.conteudo -= 200; pag.scrollTop = pag._t; const caiu = t.getBoundingClientRect().top;
@@ -53,10 +53,10 @@ console.log(JSON.stringify([y0, caiu, y1, folga, fim]));
 """
         p = subprocess.run(["node", "-e", js], capture_output=True, text=True, encoding="utf-8", timeout=60)
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-        y0, caiu, y1, folga, fim = json.loads(p.stdout.strip().splitlines()[-1])
-        self.assertEqual((y0, caiu), (400, 600), "sem a folga, o título desceria 200 px")
-        self.assertEqual((y1, folga), (400, "200px"), "com a folga embaixo, o título fica no lugar")
-        self.assertEqual(fim, "200px", "solto no fim da página, a folga fica (some ao rolar para cima)")
+        y0, fell, y1, leeway, end = json.loads(p.stdout.strip().splitlines()[-1])
+        self.assertEqual((y0, fell), (400, 600), "sem a folga, o título desceria 200 px")
+        self.assertEqual((y1, leeway), (400, "200px"), "com a folga embaixo, o título fica no lugar")
+        self.assertEqual(end, "200px", "solto no fim da página, a folga fica (some ao rolar para cima)")
 
 
 if __name__ == "__main__":

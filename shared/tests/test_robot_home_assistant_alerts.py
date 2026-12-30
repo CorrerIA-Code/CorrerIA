@@ -10,7 +10,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tools", "tables", "robot"))
 import fetch  # noqa: E402
-import home_assistant_alerts as alerts  # noqa: E402
+import home_assistant_alerts as alert_list  # noqa: E402
 import update  # noqa: E402
 
 with open(os.path.join(ROOT, "shared", "tables", "service-addresses.json"), encoding="utf-8") as f:
@@ -24,18 +24,18 @@ def flaw(name="Home Assistant Core", ecosystem="", severity="high", fixed="2026.
 
 class HomeAssistantAlertsTest(unittest.TestCase):
     def setUp(self):
-        self.alerts = [{"title": "Exemplo", "integrations": [{"package": "homeassistant"}], "homeassistant": {"resolved_in_version": "2026.12.2"}}, {"title": "Outro", "integrations": []}]
+        self.alert_list = [{"title": "Exemplo", "integrations": [{"package": "homeassistant"}], "homeassistant": {"resolved_in_version": "2026.12.2"}}, {"title": "Outro", "integrations": []}]
         self.flaws = [flaw(), flaw("", "Home Assistant Core"), flaw("Home Assistant Companion app", "ios"), flaw("Home Assistant Supervisor"), flaw(severity="medium", fixed="N/A")]
         self.asked = []
 
     def get(self, url):
         self.asked.append(url)
-        return json.dumps(self.alerts if url == ADDRESSES["ha_alerts"] else self.flaws).encode()
+        return json.dumps(self.alert_list if url == ADDRESSES["ha_alerts"] else self.flaws).encode()
 
     def run_it(self, get=None):
         run = update.WEEKLY[update.HOME_ASSISTANT]
         with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
-            return run(folder, "2026-12-30", True, review=lambda _folder, _today: alerts.review(ADDRESSES, get or self.get))
+            return run(folder, "2026-12-30", True, review=lambda _folder, _today: alert_list.review(ADDRESSES, get or self.get))
 
     def test_everything_in_place(self):
         self.assertEqual(self.run_it(), ([], [], ""))
@@ -54,7 +54,7 @@ class HomeAssistantAlertsTest(unittest.TestCase):
         self.assertIn("na próxima versão", found[0]["body"])
 
     def test_a_list_that_changed(self):
-        for name, value, said in (("alerts", [{"titulo": "x"}], "não tem mais os campos"), ("alerts", {"message": "x"}, "não tem mais os campos"), ("flaws", [{"severity": "high"}], "não tem mais os campos"),
+        for name, value, said in (("alert_list", [{"titulo": "x"}], "não tem mais os campos"), ("alert_list", {"message": "x"}, "não tem mais os campos"), ("flaws", [{"severity": "high"}], "não tem mais os campos"),
                                   ("flaws", [flaw("Home Assistant Supervisor")], "nenhuma falha da lista é do próprio Home Assistant")):
             self.setUp()
             setattr(self, name, value)
@@ -71,10 +71,10 @@ class HomeAssistantAlertsTest(unittest.TestCase):
 
     def test_the_module_reads_the_same_names(self):
         """O módulo e o robô reconhecem o Core pelo mesmo endereço."""
-        self.assertEqual(alerts.core_names(ADDRESSES["ha_advisories"]), {"homeassistant", "homeassistantcore"})
+        self.assertEqual(alert_list.core_names(ADDRESSES["ha_advisories"]), {"homeassistant", "homeassistantcore"})
         with self.assertRaises(fetch.WrongPage):
-            alerts.core_names("https://exemplo.org/falhas")
-        self.assertTrue(all(fetch.allowed(ADDRESSES[name]) for name in (alerts.ALERTS, alerts.ADVISORIES)))
+            alert_list.core_names("https://exemplo.org/falhas")
+        self.assertTrue(all(fetch.allowed(ADDRESSES[name]) for name in (alert_list.ALERTS, alert_list.ADVISORIES)))
 
 
 if __name__ == "__main__":

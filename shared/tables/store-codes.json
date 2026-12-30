@@ -1,6 +1,6 @@
 {
  "name": "store-codes",
- "updated": "2026-12-29",
+ "updated": "2026-12-30",
  "source": "https://github.com/lutris/lutris",
  "about": "Os códigos públicos dos aplicativos das lojas de jogos, com que o OdisseIA entra em cada uma, e o projeto aberto de onde vieram. São os do programa da própria loja, iguais para todo mundo: nada aqui é de uma pessoa. O desde é o dia em que o código foi conferido ou mudou.",
  "data": {
@@ -25,6 +25,7 @@
    "aparelho": "A2UMVHOX7UP4V7",
    "versao": "1.0.0",
    "programa": "3.0.9202.1",
+   "sistema": "10.0.19044.0",
    "chave": "d5dc8b8b-86c8-4fc4-ae93-18c0def5314d",
    "projeto": "https://github.com/imLinguin/nile",
    "desde": "2026-12-29"

@@ -3,26 +3,26 @@
 // As horas ficam na parede da casa («2026-12-28T19:00:00»); o dia todo é só a data, e o fim é o dia seguinte.
 // Uma série de fora (external.js) pode trazer as vezes já contadas por quem a guarda (so: [chave]): valem elas, e a regra só diz como repete.
 import crypto from "node:crypto";
-import { lerRegra, vezes } from "./recurrence.js";
+import { readRule, times } from "./recurrence.js";
 
-const DIA = 86400000;
-const TEXTOS = { summary: 500, description: 20000, location: 500 };
-export const NAO_ACHEI = "not_found", INVALIDO = "invalid_format";
+const DAY = 86400000;
+const TEXTS = { summary: 500, description: 20000, location: 500 };
+export const NOT_FOUND = "not_found", INVALID = "invalid_format";
 
-export const recusa = (codigo, frase, mais = {}) => Object.assign(new Error(frase), { codigo, ...mais });
+export const refusal = (code, sentence, more = {}) => Object.assign(new Error(sentence), { codigo: code, ...more });
 const dd = (n) => String(n).padStart(2, "0");
 /** Date (os números em UTC são os da parede da casa) → «2026-12-28T19:00:00», ou só a data. */
-export const escrever = (d, dia) => (dia ? d.toISOString().slice(0, 10) : d.toISOString().slice(0, 19));
+export const writeOut = (d, day) => (day ? d.toISOString().slice(0, 10) : d.toISOString().slice(0, 19));
 /** A chave de uma vez do que se repete, como a do Home Assistant: 20261228T190000 ou 20261228. */
-export const chaveDe = (texto) => texto.replace(/[-:]/g, "");
-export const deChave = (c) => (/^\d{8}$/.test(c) ? `${c.slice(0, 4)}-${c.slice(4, 6)}-${c.slice(6)}` : `${c.slice(0, 4)}-${c.slice(4, 6)}-${c.slice(6, 8)}T${c.slice(9, 11)}:${c.slice(11, 13)}:${c.slice(13, 15)}`);
-export const ehDia = (t) => /^\d{4}-\d\d-\d\d$/.test(t);
+export const keyOf = (text) => text.replace(/[-:]/g, "");
+export const fromKey = (c) => (/^\d{8}$/.test(c) ? `${c.slice(0, 4)}-${c.slice(4, 6)}-${c.slice(6)}` : `${c.slice(0, 4)}-${c.slice(4, 6)}-${c.slice(6, 8)}T${c.slice(9, 11)}:${c.slice(11, 13)}:${c.slice(13, 15)}`);
+export const isDay = (t) => /^\d{4}-\d\d-\d\d$/.test(t);
 
 /** Um texto de data (com hora ou sem, com fuso ou sem) → a hora da parede da casa; null quando não é uma data. */
-export function parede(texto) {
-  const t = String(texto || "").trim().replace(" ", "T");
+export function wall(text) {
+  const t = String(text || "").trim().replace(" ", "T");
   if (/^\d{4}-\d\d-\d\d(T\d\d:\d\d(:\d\d(\.\d+)?)?)?$/.test(t)) {
-    const d = new Date(`${ehDia(t) ? `${t}T00:00:00` : t}Z`);
+    const d = new Date(`${isDay(t) ? `${t}T00:00:00` : t}Z`);
     return Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== t.slice(0, 10) ? null : new Date(Math.floor(d / 1000) * 1000);
   }
   const d = new Date(t);
@@ -31,194 +31,194 @@ export function parede(texto) {
 }
 
 /** «2026-12-28T19:00:00» → com o fuso da casa naquele dia: «2026-12-28T19:00:00-03:00». Uma data fica como está. */
-export function comFuso(texto) {
-  if (ehDia(texto)) return texto;
-  const m = -new Date(texto).getTimezoneOffset(), a = Math.abs(m);
-  return `${texto}${m < 0 ? "-" : "+"}${dd(Math.floor(a / 60))}:${dd(a % 60)}`;
+export function withTimeZone(text) {
+  if (isDay(text)) return text;
+  const m = -new Date(text).getTimezoneOffset(), a = Math.abs(m);
+  return `${text}${m < 0 ? "-" : "+"}${dd(Math.floor(a / 60))}:${dd(a % 60)}`;
 }
 
 /** O compromisso como os apps mandam → como fica guardado: só o que veio. */
-export function limpo(ev, inteiro) {
+export function cleaned(ev, integer) {
   const o = {};
-  for (const [k, max] of Object.entries(TEXTOS)) if (ev[k] !== undefined) o[k] = ev[k] === null ? "" : String(ev[k]).slice(0, max);
-  const ini = ev.dtstart ?? ev.start, fim = ev.dtend ?? ev.end;
-  if (ini !== undefined || fim !== undefined || inteiro) {
-    const a = parede(ini), b = parede(fim), dia = ehDia(String(ini));
-    if (!a || !b || dia !== ehDia(String(fim))) throw recusa(INVALIDO, "A data do compromisso não vale.");
-    if (b < a || (dia && +b === +a)) throw recusa(INVALIDO, "O compromisso acaba antes de começar.");
-    o.inicio = escrever(a, dia);
-    o.fim = escrever(b, dia);
+  for (const [k, max] of Object.entries(TEXTS)) if (ev[k] !== undefined) o[k] = ev[k] === null ? "" : String(ev[k]).slice(0, max);
+  const ini = ev.dtstart ?? ev.start, end = ev.dtend ?? ev.end;
+  if (ini !== undefined || end !== undefined || integer) {
+    const a = wall(ini), b = wall(end), day = isDay(String(ini));
+    if (!a || !b || day !== isDay(String(end))) throw refusal(INVALID, "A data do compromisso não vale.");
+    if (b < a || (day && +b === +a)) throw refusal(INVALID, "O compromisso acaba antes de começar.");
+    o.inicio = writeOut(a, day);
+    o.fim = writeOut(b, day);
   }
   if (ev.rrule !== undefined) {
     o.rrule = String(ev.rrule || "").replace(/^RRULE:/i, "").toUpperCase();
-    if (o.rrule && !lerRegra(o.rrule)) throw recusa(INVALIDO, "Esta repetição não vale.");
+    if (o.rrule && !readRule(o.rrule)) throw refusal(INVALID, "Esta repetição não vale.");
   }
-  if (inteiro && !(o.summary || "").trim()) throw recusa(INVALIDO, "Falta o nome do compromisso.");
+  if (integer && !(o.summary || "").trim()) throw refusal(INVALID, "Falta o nome do compromisso.");
   return o;
 }
 
-export const partes = (regra) => regra.split(";").filter(Boolean);
+export const parts = (ruleDef) => ruleDef.split(";").filter(Boolean);
 /** A regra que acaba antes de `quando` (a hora da parede). */
-const ateAntes = (regra, quando, dia) => [...partes(regra).filter((x) => !/^(UNTIL|COUNT)=/.test(x)), `UNTIL=${chaveDe(escrever(new Date(+quando - (dia ? DIA : 1000)), dia))}`].join(";");
+const untilBefore = (ruleDef, when, day) => [...parts(ruleDef).filter((x) => !/^(UNTIL|COUNT)=/.test(x)), `UNTIL=${keyOf(writeOut(new Date(+when - (day ? DAY : 1000)), day))}`].join(";");
 
 /** As vezes de um que se repete, em ordem, até `fim` (ms): as da regra ou as que vieram contadas. */
-const dasVezes = (e, fim) => (e.so ? e.so.map((c) => parede(deChave(c))) : vezes(parede(e.inicio), e.rrule, fim));
+const ofTimes = (e, end) => (e.so ? e.so.map((c) => wall(fromKey(c))) : times(wall(e.inicio), e.rrule, end));
 
 /** Um compromisso guardado → como o Home Assistant o entrega aos apps. */
-const saida = (uid, e, chave, rrule) => ({
-  start: comFuso(e.inicio),
-  end: comFuso(e.fim),
+const exit = (uid, e, key, rrule) => ({
+  start: withTimeZone(e.inicio),
+  end: withTimeZone(e.fim),
   summary: e.summary || "",
   description: e.description || null,
   location: e.location || null,
   uid,
-  recurrence_id: chave || null,
+  recurrence_id: key || null,
   rrule: rrule || null,
-  all_day: ehDia(e.inicio),
+  all_day: isDay(e.inicio),
 });
 
-export class Agenda {
+export class Calendar {
   /** eventos: {uid: {inicio, fim, summary, description, location, rrule, fora: [chave], mudadas: {chave: {…}}}} */
-  constructor(eventos = {}) {
-    this.eventos = eventos;
+  constructor(events = {}) {
+    this.eventos = events;
   }
 
-  _um(uid) {
-    if (!Object.hasOwn(this.eventos, uid)) throw recusa(NAO_ACHEI, "Este compromisso não existe mais.");
+  _one(uid) {
+    if (!Object.hasOwn(this.eventos, uid)) throw refusal(NOT_FOUND, "Este compromisso não existe mais.");
     return this.eventos[uid];
   }
 
   /** A vez pedida de um compromisso que se repete: {e, dia, quando}. */
-  _vez(uid, chave) {
-    const e = this._um(uid), dia = ehDia(e.inicio);
-    if (!e.rrule || !(dia ? /^\d{8}$/ : /^\d{8}T\d{6}Z?$/).test(chave)) throw recusa(NAO_ACHEI, "Esta vez do compromisso não existe mais.");
-    return { e, dia, chave: chave.replace("Z", ""), quando: parede(deChave(chave)) };
+  _turn(uid, key) {
+    const e = this._one(uid), day = isDay(e.inicio);
+    if (!e.rrule || !(day ? /^\d{8}$/ : /^\d{8}T\d{6}Z?$/).test(key)) throw refusal(NOT_FOUND, "Esta vez do compromisso não existe mais.");
+    return { e, dia: day, chave: key.replace("Z", ""), quando: wall(fromKey(key)) };
   }
 
   criar(ev, uid = crypto.randomUUID()) {
-    this.eventos[uid] = limpo(ev, true);
+    this.eventos[uid] = cleaned(ev, true);
     return uid;
   }
 
   /** Tira as vezes de `chave` em diante. Devolve as que estavam tiradas ou mudadas dali em diante; apagado: não sobrou nenhuma. */
-  _cortar(uid, chave, quando, dia) {
-    const e = this.eventos[uid], depois = { fora: (e.fora || []).filter((c) => c >= chave), mudadas: Object.fromEntries(Object.entries(e.mudadas || {}).filter(([c]) => c >= chave)) };
-    e.rrule = ateAntes(e.rrule, quando, dia);
-    e.fora = (e.fora || []).filter((c) => c < chave);
-    if (e.so) e.so = e.so.filter((c) => c < chave);
-    e.mudadas = Object.fromEntries(Object.entries(e.mudadas || {}).filter(([c]) => c < chave));
-    if (+quando <= +parede(e.inicio)) delete this.eventos[uid];
-    return depois;
+  _cut(uid, key, when, day) {
+    const e = this.eventos[uid], after = { fora: (e.fora || []).filter((c) => c >= key), mudadas: Object.fromEntries(Object.entries(e.mudadas || {}).filter(([c]) => c >= key)) };
+    e.rrule = untilBefore(e.rrule, when, day);
+    e.fora = (e.fora || []).filter((c) => c < key);
+    if (e.so) e.so = e.so.filter((c) => c < key);
+    e.mudadas = Object.fromEntries(Object.entries(e.mudadas || {}).filter(([c]) => c < key));
+    if (+when <= +wall(e.inicio)) delete this.eventos[uid];
+    return after;
   }
 
-  apagar(uid, chave, dali) {
-    if (!chave) return this._um(uid), void delete this.eventos[uid];
-    const { e, dia, quando, chave: c } = this._vez(uid, chave);
-    if (dali) return void this._cortar(uid, c, quando, dia);
+  apagar(uid, key, fromThere) {
+    if (!key) return this._one(uid), void delete this.eventos[uid];
+    const { e, dia: day, quando: when, chave: c } = this._turn(uid, key);
+    if (fromThere) return void this._cut(uid, c, when, day);
     e.fora = [...new Set([...(e.fora || []), c])].sort();
     if (e.mudadas) delete e.mudadas[c];
-    if (this._primeira(e) === null) delete this.eventos[uid]; // tirou a última que havia
+    if (this._first(e) === null) delete this.eventos[uid]; // tirou a última que havia
   }
 
-  _primeira(e) {
-    if (e.so) return parede(e.inicio); // as contadas são só as de perto de hoje: pode haver outras
-    for (const v of vezes(parede(e.inicio), e.rrule)) if (!(e.fora || []).includes(chaveDe(escrever(v, ehDia(e.inicio))))) return v;
+  _first(e) {
+    if (e.so) return wall(e.inicio); // as contadas são só as de perto de hoje: pode haver outras
+    for (const v of times(wall(e.inicio), e.rrule)) if (!(e.fora || []).includes(keyOf(writeOut(v, isDay(e.inicio))))) return v;
     return null;
   }
 
-  mudar(uid, ev, chave, dali) {
-    const novo = limpo(ev, false);
-    if (!chave) {
-      const e = this._um(uid);
-      const antes = e.inicio;
-      Object.assign(e, novo);
+  mudar(uid, ev, key, fromThere) {
+    const newItem = cleaned(ev, false);
+    if (!key) {
+      const e = this._one(uid);
+      const before = e.inicio;
+      Object.assign(e, newItem);
       if (!e.rrule) delete e.fora, delete e.mudadas;
-      else this._levar(e, e, antes);
+      else this._carryOver(e, e, before);
       return uid;
     }
-    const { e, dia, quando, chave: c } = this._vez(uid, chave), desta = this.desta(e, c);
-    if (!dali) {
-      delete novo.rrule;
-      e.mudadas = { ...e.mudadas, [c]: { ...this._base(e), ...desta, ...(e.mudadas || {})[c], ...novo } };
+    const { e, dia: day, quando: when, chave: c } = this._turn(uid, key), ofThisOne = this.ofThisOne(e, c);
+    if (!fromThere) {
+      delete newItem.rrule;
+      e.mudadas = { ...e.mudadas, [c]: { ...this._base(e), ...ofThisOne, ...(e.mudadas || {})[c], ...newItem } };
       return uid;
     }
-    if (+quando <= +parede(e.inicio)) return this.mudar(uid, ev); // da primeira em diante é o compromisso inteiro
-    const outro = { ...this._base(e), ...desta, rrule: e.rrule, ...novo };
-    const vezesDele = /COUNT=(\d+)/.exec(e.rrule);
-    if (vezesDele && outro.rrule === e.rrule) { // «10 vezes», mudado na 4ª: a parte nova tem as 7 que faltam
-      let foram = 0;
-      for (const v of vezes(parede(e.inicio), e.rrule, +quando - 1)) foram += v ? 1 : 0;
-      outro.rrule = e.rrule.replace(/COUNT=\d+/, `COUNT=${Math.max(1, vezesDele[1] - foram)}`);
+    if (+when <= +wall(e.inicio)) return this.mudar(uid, ev); // da primeira em diante é o compromisso inteiro
+    const other = { ...this._base(e), ...ofThisOne, rrule: e.rrule, ...newItem };
+    const hisTimes = /COUNT=(\d+)/.exec(e.rrule);
+    if (hisTimes && other.rrule === e.rrule) { // «10 vezes», mudado na 4ª: a parte nova tem as 7 que faltam
+      let were = 0;
+      for (const v of times(wall(e.inicio), e.rrule, +when - 1)) were += v ? 1 : 0;
+      other.rrule = e.rrule.replace(/COUNT=\d+/, `COUNT=${Math.max(1, hisTimes[1] - were)}`);
     }
-    const depois = this._cortar(uid, c, quando, dia);
-    if (outro.rrule) this._levar(outro, depois, desta.inicio);
+    const after = this._cut(uid, c, when, day);
+    if (other.rrule) this._carryOver(other, after, ofThisOne.inicio);
     const id = crypto.randomUUID();
-    this.eventos[id] = outro;
+    this.eventos[id] = other;
     return id;
   }
 
   /** O começo e o fim que a vez `c` tem pela regra. */
-  desta(e, c) {
-    const dia = ehDia(e.inicio), quando = parede(deChave(c));
-    return { inicio: escrever(quando, dia), fim: escrever(new Date(+quando + (parede(e.fim) - parede(e.inicio))), dia) };
+  ofThisOne(e, c) {
+    const day = isDay(e.inicio), when = wall(fromKey(c));
+    return { inicio: writeOut(when, day), fim: writeOut(new Date(+when + (wall(e.fim) - wall(e.inicio))), day) };
   }
 
   _base(e) {
-    return Object.fromEntries(Object.keys(TEXTOS).filter((k) => e[k] !== undefined).map((k) => [k, e[k]]));
+    return Object.fromEntries(Object.keys(TEXTS).filter((k) => e[k] !== undefined).map((k) => [k, e[k]]));
   }
 
   /** As vezes tiradas e as mudadas acompanham o compromisso que mudou de hora ou de dia. */
-  _levar(e, de, antes) {
-    const dia = ehDia(e.inicio), passo = parede(e.inicio) - parede(antes);
-    const nova = (c) => chaveDe(escrever(new Date(+parede(deChave(c)) + passo), dia));
-    if (!passo && dia === ehDia(antes)) return void Object.assign(e, { fora: de.fora || [], mudadas: de.mudadas || {} });
-    e.fora = (de.fora || []).map(nova);
-    e.mudadas = Object.fromEntries(Object.entries(de.mudadas || {}).map(([c, x]) => [nova(c), x]));
+  _carryOver(e, src, before) {
+    const day = isDay(e.inicio), step = wall(e.inicio) - wall(before);
+    const newOne = (c) => keyOf(writeOut(new Date(+wall(fromKey(c)) + step), day));
+    if (!step && day === isDay(before)) return void Object.assign(e, { fora: src.fora || [], mudadas: src.mudadas || {} });
+    e.fora = (src.fora || []).map(newOne);
+    e.mudadas = Object.fromEntries(Object.entries(src.mudadas || {}).map(([c, x]) => [newOne(c), x]));
   }
 
   /** O compromisso de agora ou, sem nenhum, o próximo; null quando não há mais nada. */
-  proximo(ja) {
+  proximo(already) {
     let m = null;
-    const ve = (uid, e, inicio, dura, chave) => {
-      if (+inicio + dura > +ja && (!m || +inicio < +m.inicio)) m = { uid, e, inicio, dura, chave };
-      return +inicio + dura > +ja;
+    const sees = (uid, e, start, lasts, key) => {
+      if (+start + lasts > +already && (!m || +start < +m.inicio)) m = { uid, e, inicio: start, dura: lasts, chave: key };
+      return +start + lasts > +already;
     };
     for (const [uid, e] of Object.entries(this.eventos)) {
-      const a = parede(e.inicio), dura = parede(e.fim) - a, mudadas = e.mudadas || {};
-      if (!e.rrule) ve(uid, e, a, dura);
+      const a = wall(e.inicio), lasts = wall(e.fim) - a, changedList = e.mudadas || {};
+      if (!e.rrule) sees(uid, e, a, lasts);
       else {
-        for (const v of dasVezes(e)) {
-          const c = chaveDe(escrever(v, ehDia(e.inicio)));
-          if ((e.fora || []).includes(c) || Object.hasOwn(mudadas, c)) continue;
-          if (ve(uid, e, v, dura, c)) break;
+        for (const v of ofTimes(e)) {
+          const c = keyOf(writeOut(v, isDay(e.inicio)));
+          if ((e.fora || []).includes(c) || Object.hasOwn(changedList, c)) continue;
+          if (sees(uid, e, v, lasts, c)) break;
         }
-        for (const [c, x] of Object.entries(mudadas)) ve(uid, x, parede(x.inicio), parede(x.fim) - parede(x.inicio), c);
+        for (const [c, x] of Object.entries(changedList)) sees(uid, x, wall(x.inicio), wall(x.fim) - wall(x.inicio), c);
       }
     }
     if (!m) return null;
-    const dia = ehDia(m.e.inicio);
-    return saida(m.uid, { ...m.e, inicio: escrever(m.inicio, dia), fim: escrever(new Date(+m.inicio + m.dura), dia) }, m.chave, m.e.rrule);
+    const day = isDay(m.e.inicio);
+    return exit(m.uid, { ...m.e, inicio: writeOut(m.inicio, day), fim: writeOut(new Date(+m.inicio + m.dura), day) }, m.chave, m.e.rrule);
   }
 
   /** O que há entre `de` e `ate` (Date na hora da parede), em ordem. */
-  entre(de, ate) {
+  between(src, until) {
     const l = [];
-    const cabe = (a, b) => a < +ate && (b > +de || (a === b && a >= +de));
+    const fits = (a, b) => a < +until && (b > +src || (a === b && a >= +src));
     for (const [uid, e] of Object.entries(this.eventos)) {
-      const dia = ehDia(e.inicio), a = +parede(e.inicio), dura = parede(e.fim) - a;
+      const day = isDay(e.inicio), a = +wall(e.inicio), lasts = wall(e.fim) - a;
       if (!e.rrule) {
-        if (cabe(a, a + dura)) l.push(saida(uid, e));
+        if (fits(a, a + lasts)) l.push(exit(uid, e));
         continue;
       }
-      const fora = new Set(e.fora || []), mudadas = e.mudadas || {};
-      for (const v of a < +ate ? dasVezes(e, +ate) : []) {
-        if (!cabe(+v, +v + dura)) continue;
-        const inicio = escrever(v, dia), c = chaveDe(inicio);
-        if (!fora.has(c) && !Object.hasOwn(mudadas, c)) l.push(saida(uid, { ...e, inicio, fim: escrever(new Date(+v + dura), dia) }, c, e.rrule));
+      const outside = new Set(e.fora || []), changedList = e.mudadas || {};
+      for (const v of a < +until ? ofTimes(e, +until) : []) {
+        if (!fits(+v, +v + lasts)) continue;
+        const start = writeOut(v, day), c = keyOf(start);
+        if (!outside.has(c) && !Object.hasOwn(changedList, c)) l.push(exit(uid, { ...e, inicio: start, fim: writeOut(new Date(+v + lasts), day) }, c, e.rrule));
       }
-      for (const [c, x] of Object.entries(mudadas)) if (cabe(+parede(x.inicio), +parede(x.fim))) l.push(saida(uid, x, c));
+      for (const [c, x] of Object.entries(changedList)) if (fits(+wall(x.inicio), +wall(x.fim))) l.push(exit(uid, x, c));
     }
-    const quando = (x) => +new Date(x.all_day ? `${x.start}T00:00:00` : x.start);
-    return l.map((x) => [quando(x), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+    const when = (x) => +new Date(x.all_day ? `${x.start}T00:00:00` : x.start);
+    return l.map((x) => [when(x), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
   }
 }

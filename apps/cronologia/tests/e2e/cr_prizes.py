@@ -142,10 +142,10 @@ async def main():
         check(nx == "Próxima semana: Davi: Churrasco · Aurora: sem prêmio", f"the next one: Davi's and Aurora's free ({nx})")
 
         # the Placar (in Configurações › Opções): the period length; Opções: the week start
-        async def placar():
+        async def scoreboard():
             await a.locator(".tab", has_text="Mais").click(); await A.wait_for_timeout(300)
             await open_more(a, "Opções"); await A.wait_for_timeout(400)
-        await placar()
+        await scoreboard()
         # Embaixo do O placar fecha, nada
         check(await a.locator("#placar .field-hint").count() == 0, "Placar: nothing under O placar fecha")
         await a.locator("#placar .seg button", has_text="Quinzenal").click()
@@ -160,14 +160,14 @@ async def main():
         q = st.stored()["score"]["current"]
         check((datetime.date.fromisoformat(q["end"]) - datetime.date.fromisoformat(q["start"])).days == 14 and jsday(datetime.date.fromisoformat(q["start"])) == 1, f"14 days from a Monday ({q})")
         check(await a.locator(".panel.history .hist-row").count() == 2, "no period closed by the change")
-        await placar()
+        await scoreboard()
         await a.locator("#placar .seg button", has_text="Mensal").click()
         await wait_for(lambda: st.stored()["app"]["score"]["period"] == "mes", "Mensal saved")
         check("primeiro dia" not in await a.locator("#placar").inner_text(), "Placar: Mensal, nothing under it (1.178.0)")
         await a.locator(".tab", has_text="Recompensas").click(); await A.wait_for_timeout(600)
         check("deste mês" in await status(), f"Recompensas: the month ({await status()})")
         check("prêmio deste mês" in (await a.locator(".panel.prize").inner_text()).lower(), "the prize of this month")
-        await placar()
+        await scoreboard()
         await a.locator("#placar .seg button", has_text="Semanal").click()
         await wait_for(lambda: st.stored()["app"]["score"]["period"] == "semana", "Semanal saved")
         await open_more(a, "Opções"); await A.wait_for_timeout(300)
@@ -176,7 +176,7 @@ async def main():
         await wait_for(lambda: st.stored()["score"]["current"]["start"] == sun.isoformat(), "Domingo: the week of the placar starts on Sunday")
         await a.locator(".tab", has_text="Recompensas").click(); await A.wait_for_timeout(600)
         check("desta semana" in await status(), f"Recompensas: the week ({await status()})")
-        await placar()
+        await scoreboard()
         await open_more(a, "Opções"); await A.wait_for_timeout(300)
         await a.locator(".week-seg button", has_text="Segunda").click()
         await wait_for(lambda: st.stored()["score"]["current"]["start"] == monday.isoformat(), "Segunda: from Monday again")

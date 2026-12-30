@@ -15,8 +15,8 @@ por IA.
 - **Os eventos** moram no calendário (do Home Assistant, do site ou do Google), com a marca do app na descrição (`parseKind`,
   `services/kinds.js`). O resto fica no banco `/data/cronologia.db`, só pelo `shared/node/database.js`.
 - **Quem abre**: a casa toda (`panel_admin: false`), porque a agenda é de todos. É conferido a cada pedido da tela e na ligação `/ws`
-  (`shared/node/access.js`; na tela, `shared/lit/access.js`). **Uma rota nova da tela entra no `daTela`, depois da barreira** (`acesso.entrar`).
-- **O que é de administrador**: importar, restaurar, apagar tudo e a chave dos voos (`SO_QUEM_ADMINISTRA`, no `routes/session.js`). Para adicionar
+  (`shared/node/access.js`; na tela, `shared/lit/access.js`). **Uma rota nova da tela entra no `fromScreen`, depois da barreira** (`acesso.entrar`).
+- **O que é de administrador**: importar, restaurar, apagar tudo e a chave dos voos (`ADMINS_ONLY`, no `routes/session.js`). Para adicionar
   calendários e integrações do Home Assistant, a tela leva até ele, que pede a permissão.
 
 ## Rodar no computador

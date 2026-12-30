@@ -6,18 +6,18 @@ from helpers import dates
 from integrations import home_assistant, sensors
 from services import options
 import settings
-from shared.late_call import depois
+from shared.late_call import after
 from shared import usage_days
 
 # ---------- uso da IA: o HA não devolve tokens nem custo, então o add-on conta as chamadas ----------
-_uso_local = threading.local()  # quantas chamadas a busca desta thread fez
-SENSOR_USO = "sensor.economia_ia_hoje"
+_local_usage = threading.local()  # quantas chamadas a busca desta thread fez
+SENSOR_USAGE = "sensor.economia_ia_hoje"
 
 
 # O nome de cada pedido à IA: o task_name que vai para o Home Assistant e para o CorrerIA (o Uso da IA de lá agrupa por ele) e o nome do
-# tipo no Uso da IA daqui (igual ao USO_TIPO da tela). Um nome por tipo, sem loja, clube nem categoria dentro. Até 40 letras: o CorrerIA
+# tipo no Uso da IA daqui (igual ao USAGE_TYPE da tela). Um nome por tipo, sem loja, clube nem categoria dentro. Até 40 letras: o CorrerIA
 # corta o resto. O sentido (os vetores) não vai como task_name: o nome é o que o CorrerIA dá a esse uso.
-TAREFAS_IA = {
+AI_TASKS = {
     "busca": "Pesquisar preços da lista na internet",
     "itens": "Pesquisar de novo os itens sem preço",
     "encarte": "Ler os encartes das lojas",
@@ -36,75 +36,75 @@ TAREFAS_IA = {
 }
 
 
-def tarefa_ia(tipo):
-    """O task_name de um tipo de pedido à IA: «EconomIA: » e o nome claro (TAREFAS_IA)."""
-    return "EconomIA: " + TAREFAS_IA[tipo]
+def task_ai(kind):
+    """O task_name de um tipo de pedido à IA: «EconomIA: » e o nome claro (AI_TASKS)."""
+    return "EconomIA: " + AI_TASKS[kind]
 
 
-def tipo_uso(nome):
-    """O tipo de um pedido pelo task_name (o de tarefa_ia); outro nome conta como busca."""
-    n = str(nome or "").replace("EconomIA: ", "")
-    return next((k for k, v in TAREFAS_IA.items() if v == n), "busca")
+def usage_kind(name):
+    """O tipo de um pedido pelo task_name (o de task_ai); outro nome conta como busca."""
+    n = str(name or "").replace("EconomIA: ", "")
+    return next((k for k, v in AI_TASKS.items() if v == n), "busca")
 
 
-USO = usage_days.UsoPorDia("EconomIA", SENSOR_USO, lambda: data_files.ler_json(settings.USO_FILE, {}), lambda u: data_files.gravar_json(settings.USO_FILE, u),
-                         depois(dates, "agora"), hoje=depois(dates, "hoje_br"), por_ia=False)
+USAGE = usage_days.UsageByDay("EconomIA", SENSOR_USAGE, lambda: data_files.read_json(settings.USAGE_FILE, {}), lambda u: data_files.write_json(settings.USAGE_FILE, u),
+                         after(dates, "now"), today=after(dates, "today_br"), by_ai=False)
 
 
-def registra_uso(nome, entidade, entrada, saida, imagens, segundos, resultado, gasto=None):
-    USO.registrar(tipo_uso(nome), entidade, entrada, saida, imagens, segundos, resultado, gasto=gasto)
-    if hasattr(_uso_local, "chamadas"):
-        _uso_local.chamadas += 1
-    threading.Thread(target=publica_sensor_uso, daemon=True).start()
+def records_usage(name, entity, input_data, exit_, image_list, seconds, result, expense=None):
+    USAGE.record(usage_kind(name), entity, input_data, exit_, image_list, seconds, result, expense=expense)
+    if hasattr(_local_usage, "calls"):
+        _local_usage.calls += 1
+    threading.Thread(target=publishes_usage_sensor, daemon=True).start()
 
 
-def uso_resumo():
-    return USO.resumo()
+def usage_summary():
+    return USAGE.summary()
 
 
-_sensor_dia = {"dia": None, "ligado": None, "uso": False}  # uso: o sensor da IA foi ao Home Assistant
+_sensor_day = {"dia": None, "ligado": None, "uso": False}  # uso: o sensor da IA foi ao Home Assistant
 
 
-def remove_sensor_uso():
+def remove_usage_of_sensor():
     """Sensores no Home Assistant desligado: os sensores que o app criou somem do Home Assistant."""
-    with sensors._sensores_trava:  # um publica_sensores_lista no meio do caminho não os cria de novo depois
-        sensors._sensores_lista.update(sig=None, em=0.0, pub=set())
-        _sensor_dia["uso"] = False
-        for ent in (SENSOR_USO, *sensors.SENSORES_LISTA):
+    with sensors._sensors_lock:  # um publishes_list_sensors no meio do caminho não os cria de novo depois
+        sensors._sensor_list.update(sig=None, em=0.0, pub=set())
+        _sensor_day["uso"] = False
+        for ent in (SENSOR_USAGE, *sensors.SENSOR_LIST):
             try:
                 home_assistant.ha_api("DELETE", "/states/" + ent)
             except Exception:  # noqa: BLE001  (já não existia, ou o HA está fora: some no próximo reinício)
                 pass
 
 
-def publica_sensor_uso():
+def publishes_usage_sensor():
     """Sensor no HA com as chamadas de hoje, para gráfico e automação (só com a opção ligada). Com o Usar IA desligado, só ele sai; os da lista
     ficam."""
-    cfg = config.ler_config()
-    if config.NAO_ABRIU:  # Sem saber se estão ligados, os sensores ficam como estão
+    cfg = config.load_config()
+    if config.DID_NOT_OPEN:  # Sem saber se estão ligados, os sensores ficam como estão
         return
-    ligado, antes = options.sensores_ligados(cfg), _sensor_dia["ligado"]
-    com_ia = ligado and options.ia_ligada(cfg)
-    _sensor_dia["ligado"] = ligado
-    if not ligado:
-        if antes is not False:
-            remove_sensor_uso()
-        _sensor_dia["dia"] = dates.hoje_br()
+    is_enabled, before = options.enabled_sensors(cfg), _sensor_day["ligado"]
+    with_ai = is_enabled and options.is_ai_enabled(cfg)
+    _sensor_day["ligado"] = is_enabled
+    if not is_enabled:
+        if before is not False:
+            remove_usage_of_sensor()
+        _sensor_day["dia"] = dates.today_br()
         return
-    if not com_ia:
-        _sensor_dia["uso"] = False
+    if not with_ai:
+        _sensor_day["uso"] = False
         try:
-            home_assistant.ha_api("DELETE", "/states/" + SENSOR_USO)
+            home_assistant.ha_api("DELETE", "/states/" + SENSOR_USAGE)
         except Exception:  # noqa: BLE001  (já não existia)
             pass
-        _sensor_dia["dia"] = dates.hoje_br()
-        sensors.publica_sensores_lista()
+        _sensor_day["dia"] = dates.today_br()
+        sensors.publishes_list_sensors()
         return
     try:
-        home_assistant.ha_api("POST", "/states/" + SENSOR_USO, USO.estado())
-        _sensor_dia.update(dia=dates.hoje_br(), uso=True)
+        home_assistant.ha_api("POST", "/states/" + SENSOR_USAGE, USAGE.state())
+        _sensor_day.update(dia=dates.today_br(), uso=True)
     except Exception as e:  # noqa: BLE001
-        if _sensor_dia["dia"] != dates.hoje_br():
+        if _sensor_day["dia"] != dates.today_br():
             settings.log(f"sensor de uso da IA: {e}")
-        _sensor_dia["dia"] = dates.hoje_br()
-    sensors.publica_sensores_lista()
+        _sensor_day["dia"] = dates.today_br()
+    sensors.publishes_list_sensors()

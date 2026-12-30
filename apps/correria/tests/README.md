@@ -73,6 +73,7 @@ mede (`COBERTURA_TELA`) e o `--juntar` só junta.
 | `test_missing_receipt.py` | a nota de um item do InventarIA no Gmail: as palavras, as procuras, os arquivos que servem, a ordem, quem pode e as rotas (1.186.0) |
 | `test_voice.py` | Perguntar por voz: as ferramentas que a voz vê em Só ver e em Ver e mudar, a busca das outras, o aviso ao Supervisor com a chave, a porta de dentro, a versão do Home Assistant e o cartão |
 | `test_chat_apps.py` | Telas dentro do Claude: o que cada tela mostra, quem recebe, a página numa conversa de mentira (sem internet, como no Claude), marcar e desmarcar, a recusa do app, a conversa reaberta e a chave (1.183.0) |
+| `test_round_stages.py` | as etapas prontas e os quadros: o que some com a opção desligada no módulo (na ronda, no Adicionar etapa e na IA), o que cada leitura conta, a frase de quando não há nada e onde o Abrir leva |
 | `test_watch_app.py` | O aplicativo do relógio: o dia só com o que é da pessoa, o Feito que não repete e volta atrás, a lista sem preço, a pergunta curta com o Sim da mudança, o dinheiro que não aparece e o que não passa por ali |
 | `test_house_speakers.py` | Falar nas caixas da casa: quais são as caixas, a voz, as frases sem o nome do remédio, o horário de silêncio, o que não se repete, as opções pelas IAs e as ligações do servidor (1.175.0) |
 | `test_email_events.py`, `test_email_calendar.py` | Compromissos por e-mail: as datas e as horas escritas, a conferência do que a IA devolveu, os remetentes, a pergunta no celular, o Sim e o Não, e as ferramentas (1.176.0) |
@@ -95,7 +96,7 @@ mede (`COBERTURA_TELA`) e o `--juntar` só junta.
 | `test_screen_lit.py` | a pintura do Lit: a caixa da pergunta, a linha que muda de lugar e o campo continuam os mesmos elementos, o negrito e o itálico da resposta, e nenhum texto do estado vira elemento em nenhuma tela |
 | `test_screen.py` | a tela num Chromium a 390 px: abre na conversa, o Mais (Configurações e Sobre por último), Configurações em abas (guardadas, numa linha até 320 px), Dados (onde ficam, sem o token), Aparência (o tema no aparelho, a cor da casa, a Cor do dia), Uso da IA, configurar e conferir, pausar, webhook e copiar, quem conversa, os apps (o que cada um faz), o conector MCP (ligar, endereço, pedido no alto, aprovar e recusar, conectados, desconectar), Conversar com a IA (texto, sugestão, foto, Falar com um microfone de mentira, sem microfone ou sem fala para texto, conversa guardada, Voltar do celular), últimas mensagens, Sobre, tudo pronto, tema claro e escuro |
 
-Ajuda em `base.py`: `importar_servidor()` (o `server.py` com pastas temporárias), `ServidorFalso` (um servidor HTTP que guarda os pedidos), `MetaFalsa` (a Graph API), `AppFalso` (um app da família com as ferramentas) e `certificado()` (um certificado próprio, como o do Duck DNS). Pessoas e números inventados (Ana, Beto).
+Ajuda em `base.py`: `import_server()` (o `server.py` com pastas temporárias), `FakeServer` (um servidor HTTP que guarda os pedidos), `FakeGoal` (a Graph API), `FakeApp` (um app da família com as ferramentas) e `certificate()` (um certificado próprio, como o do Duck DNS). Pessoas e números inventados (Ana, Beto).
 
 O site do CorrerIA tem os testes dele, em `site/tests/` (`site/README.md` diz como rodar); no GitHub, a ação **CorrerIA - Site**, só quando a pasta `site` muda.
 

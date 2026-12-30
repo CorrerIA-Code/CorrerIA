@@ -7,7 +7,7 @@ import unittest
 import unittest.mock as mock
 import urllib.error
 
-from tests.base import pasta_temp
+from tests.base import temp_folder
 
 importlib.import_module("tests.test_server")  # abre o servidor de teste, com o app no caminho
 
@@ -94,7 +94,7 @@ class TestClaudeHosts(unittest.TestCase):
 
 class TestCloudflare(unittest.TestCase):
     def setUp(self):
-        self.path, self.logs, self.when, self.asked = os.path.join(pasta_temp(self), "redes.json"), [], 1_800_000_000.0, []
+        self.path, self.logs, self.when, self.asked = os.path.join(temp_folder(self), "redes.json"), [], 1_800_000_000.0, []
         self.answers = {"ips-v4": "\n".join(V4) + "\n", "ips-v6": "\n".join(V6)}
         self.final = "https://www.cloudflare.com/x"
 
@@ -163,7 +163,7 @@ class TestCloudflare(unittest.TestCase):
 
     def test_a_full_disk(self):
         c = self.new()
-        with mock.patch.object(N.safe_files, "gravar", side_effect=OSError("cheio")):
+        with mock.patch.object(N.safe_files, "write", side_effect=OSError("cheio")):
             self.assertTrue(self.refresh(c))
         self.assertEqual(len(c.networks()), 16)
         self.assertIn("não guardei", self.logs[0])
@@ -171,13 +171,13 @@ class TestCloudflare(unittest.TestCase):
 
 class TestAccessLog(unittest.TestCase):
     def test_the_new_lists_decide_at_once(self):
-        where = lambda ip: str(access_log.de_onde(ip) or "")  # noqa: E731
+        where = lambda ip: str(access_log.from_where(ip) or "")  # noqa: E731
         self.assertEqual((where("20.3.1.1"), where("172.71.1.1")), ("20.3.1.1", ""))
         with mock.patch.object(access_log.CLOUDFLARE, "_kept", (0.0, N.read(V4 + V6, N.CLOUDFLARE))):
             self.assertEqual((where("20.3.1.1"), where("172.71.1.1"), where("192.168.0.9")), ("", "172.71.1.1", ""), "a rede de casa nunca depende da lista")
-        self.assertFalse(access_log.do_claude(access_log._ip("20.3.1.1")))
+        self.assertFalse(access_log.from_claude(access_log._ip("20.3.1.1")))
         with mock.patch.object(tables, "networks", lambda company: ["20.3.0.0/16"]):
-            self.assertTrue(access_log.do_claude(access_log._ip("20.3.1.1")))
+            self.assertTrue(access_log.from_claude(access_log._ip("20.3.1.1")))
 
 
 if __name__ == "__main__":

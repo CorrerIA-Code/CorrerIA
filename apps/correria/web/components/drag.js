@@ -1,28 +1,28 @@
 /* Arrastar e soltar para mudar a ordem. */
-import { acao } from "../api/server.js";
+import { action } from "../api/server.js";
 import { render } from "../core/render.js";
 import { S } from "../core/state.js";
-import { mudarQuadro } from "../screens/board-editor.js";
-import { ORDEM, ordemInteira } from "../screens/charts.js";
-import { aoPegarAlca, levarLinha, linhasIrmas, moverEm, rolante } from "../shared/drag-rows.js";
+import { changeBoard } from "../screens/board-editor.js";
+import { ORDER, fullOrder } from "../screens/charts.js";
+import { onGrabHandle, moveRow, siblingRows, moveAt, scrollable } from "../shared/drag-rows.js";
 
-async function soltou(g, de, para) {
+async function dropped(g, src, to) {
   if (g === 'qd') {  // os quadros: dentro do bloco (a lista toda guarda a ordem)
     const ls = S.e.quadro.listas;
-    if (!ls[de] || !ls[para]) return;
-    await mudarQuadro({ mover: ls[de].id, para: ls[para].id, depois: de < para }, 'Salvo');
-  } else if (g === 'qds' && S.qd) { moverEm(S.qd.sensores, de, para); render(); }  // os sensores do quadro na janela
-  else if (g === 'rd' && S.ed) { moverEm(S.ed.etapas, de, para); render(); }  // as etapas da ronda no editor
-  else if (ORDEM[g]) {  // A Ordem dos cartões dos Gráficos; E a do Relatório
-    const O = ORDEM[g], ids = O.rows(S.e).map(r => r.id);
-    if (!ids[de] || !ids[para]) return;
-    const ordem = ordemInteira(ids, O.de(S.e).ordem || []);
-    moverEm(ordem, ordem.indexOf(ids[de]), ordem.indexOf(ids[para]));
-    await acao('config', { [O.ordem]: ordem }, 'Salvo');
+    if (!ls[src] || !ls[to]) return;
+    await changeBoard({ mover: ls[src].id, para: ls[to].id, depois: src < to }, 'Salvo');
+  } else if (g === 'qds' && S.qd) { moveAt(S.qd.sensores, src, to); render(); }  // os sensores do quadro na janela
+  else if (g === 'rd' && S.ed) { moveAt(S.ed.etapas, src, to); render(); }  // as etapas da ronda no editor
+  else if (ORDER[g]) {  // A Ordem dos cartões dos Gráficos; E a do Relatório
+    const O = ORDER[g], ids = O.rows(S.e).map(r => r.id);
+    if (!ids[src] || !ids[to]) return;
+    const order = fullOrder(ids, O.de(S.e).ordem || []);
+    moveAt(order, order.indexOf(ids[src]), order.indexOf(ids[to]));
+    await action('config', { [O.ordem]: order }, 'Salvo');
   }
 }
-aoPegarAlca((ev, grip) => {
-  const g = grip.dataset.arrasta, linhas = linhasIrmas(grip.closest('[data-ordem]'), '[data-ordem]').filter(x => x.querySelector(`.grip[data-arrasta="${g}"]`)), rola = rolante(grip);
+onGrabHandle((ev, grip) => {
+  const g = grip.dataset.arrasta, rows = siblingRows(grip.closest('[data-ordem]'), '[data-ordem]').filter(x => x.querySelector(`.grip[data-arrasta="${g}"]`)), scrolls = scrollable(grip);
   // O fim da janela é em cima dos botões presos
-  levarLinha(ev, grip, linhas, (de, para) => soltou(g, Number(linhas[de].dataset.ordem), Number(linhas[para].dataset.ordem)), { rola, borda: 70, passo: Infinity, pe: rola.querySelector(':scope > .jn-pe') });
+  moveRow(ev, grip, rows, (src, to) => dropped(g, Number(rows[src].dataset.ordem), Number(rows[to].dataset.ordem)), { rola: scrolls, borda: 70, passo: Infinity, pe: scrolls.querySelector(':scope > .jn-pe') });
 });

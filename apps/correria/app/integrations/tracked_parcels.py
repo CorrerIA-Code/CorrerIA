@@ -56,7 +56,7 @@ class TrackedParcels:
 
     def _save_account(self, **changes):
         with self.lock:
-            notebook.gravar_so_dono(self.account_path, json.dumps({**self.account(), **changes}, ensure_ascii=False))
+            notebook.write_owner_only(self.account_path, json.dumps({**self.account(), **changes}, ensure_ascii=False))
 
     def save_key(self, key):
         """Confere a chave com o PacoteVício e guarda. TrackingError: não valeu, e fica a de antes."""
@@ -147,7 +147,7 @@ class TrackedParcels:
     def add(self, code, name):
         """Acompanha um código, já com a primeira resposta. O que não é um código de rastreio nem entra na lista; sem resposta agora, entra e
         pergunta de novo sozinho."""
-        code, name = tracking_codes.clean(code), " ".join(str(name or "").split())[:parcel_rules.NA_TELA]
+        code, name = tracking_codes.clean(code), " ".join(str(name or "").split())[:parcel_rules.ON_SCREEN]
         self._room_for(code)
         self._may_ask(True)
         parcel = tracking.new("r" + secrets.token_hex(4), code, name, self.today().isoformat())
@@ -164,7 +164,7 @@ class TrackedParcels:
 
     def _room_for(self, code):
         d = self._data()
-        opened = [p for p in d["encomendas"] if parcel_rules.aberta(p)]
+        opened = [p for p in d["encomendas"] if parcel_rules.opened(p)]
         if any(p["codigo"] == code for p in opened):
             raise ValueError("Essa encomenda já está na lista.")
         if len(opened) >= tracking.MAX_OPEN:
@@ -177,11 +177,11 @@ class TrackedParcels:
         codes = {}
         for p in from_emails:
             code = p.get("rastreio") or (p.get("numero") if tracking_codes.is_correios(p.get("numero") or "") else "")
-            if code and parcel_rules.aberta(p):
+            if code and parcel_rules.opened(p):
                 codes[code] = p
         with self.lock:
             d = self._data()
-            room = tracking.MAX_OPEN - sum(parcel_rules.aberta(p) for p in d["encomendas"])
+            room = tracking.MAX_OPEN - sum(parcel_rules.opened(p) for p in d["encomendas"])
             fresh = [c for c in codes if not any(tracking.same(codes[c], p) for p in d["encomendas"])][:max(0, room)]
             called_off = [p for p in d["encomendas"] if p["do_email"] and not p["tirada"] and any(e.get("tirada") and tracking.same(e, p) for e in from_emails)]
             for p in called_off:

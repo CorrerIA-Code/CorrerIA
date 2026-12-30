@@ -4,61 +4,61 @@
 // estava aberta aqui. Sem o pronto em 10 s, desiste.
 import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
-import { alturaDentro } from "../shared/basics.js";
-export { alturaDentro } from "../shared/basics.js";
+import { visibleHeight } from "../shared/basics.js";
+export { visibleHeight } from "../shared/basics.js";
 
 const icon = (name) =>
   html`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
 
-export const OutroAppMixin = (Base) =>
+export const OtherAppMixin = (Base) =>
   class extends Base {
     /** {tela, app (o nome dele), tipo (evento, remedio, item), nome, data, hora}; foi(): gravou lá. */
-    _abreOutro({ tela, app, tipo, nome, data, hora }, foi) {
-      const q = new URLSearchParams({ novo: tipo, janela: "1", nome, ...(data ? { data } : {}), ...(data && hora ? { hora } : {}) });
-      const o = { app, url: `${tela}/?${q}`, volta: { sheet: this._sheet, form: this._form }, pronto: false, fim: false };
-      const gravou = () => {
-        if (!o.foi) foi();
+    _opensOther({ tela: screen, app, tipo: kind, nome: name, data, hora: time }, wasDone) {
+      const q = new URLSearchParams({ novo: kind, janela: "1", nome: name, ...(data ? { data } : {}), ...(data && time ? { hora: time } : {}) });
+      const o = { app, url: `${screen}/?${q}`, volta: { sheet: this._sheet, form: this._form }, pronto: false, fim: false };
+      const wrote = () => {
+        if (!o.foi) wasDone();
         o.foi = true;
       };
       o.ouve = (e) => {
-        const quadro = this._quadroDoOutro();
-        if (this._outro !== o || !quadro || e.source !== quadro.contentWindow || e.origin !== location.origin || !e.data) return;
-        const diz = e.data.novo;
-        if (diz === "pronto") {
+        const board = this._otherBoard();
+        if (this._outro !== o || !board || e.source !== board.contentWindow || e.origin !== location.origin || !e.data) return;
+        const says = e.data.novo;
+        if (says === "pronto") {
           o.pronto = true;
           clearInterval(o.mede);
-          o.mede = setInterval(() => this._medeOutro(o), 250);
-          this._medeOutro(o);
+          o.mede = setInterval(() => this._measureOther(o), 250);
+          this._measureOther(o);
           this.requestUpdate();
-        } else if (diz === "adicionado") gravou();
-        else if (diz === "salvo") (gravou(), this._outroFim(o));
-        else if (diz === "fechou") this._outroFim(o);
+        } else if (says === "adicionado") wrote();
+        else if (says === "salvo") (wrote(), this._otherEnd(o));
+        else if (says === "fechou") this._otherEnd(o);
       };
       window.addEventListener("message", o.ouve);
       o.tempo = setTimeout(() => {
         if (o.pronto || o.fim) return;
         if (this._sheet === "outro") this._showToast(`${app} não abriu. Tente de novo.`);
-        this._outroFim(o);
+        this._otherEnd(o);
       }, 10000);
       this._outro = o;
       this._sheet = "outro";
       this._form = null;
     }
 
-    _quadroDoOutro() {
+    _otherBoard() {
       return this.renderRoot && this.renderRoot.querySelector(".sheet-rv iframe");
     }
 
-    _medeOutro(o) {
-      if (this._sheet !== "outro") return void this._outroFim(o); // a tela saiu daqui por outro caminho
-      const h = alturaDentro(this._quadroDoOutro());
+    _measureOther(o) {
+      if (this._sheet !== "outro") return void this._otherEnd(o); // a tela saiu daqui por outro caminho
+      const h = visibleHeight(this._otherBoard());
       if (!h || h === o.alt) return;
       o.alt = h;
       this.requestUpdate();
     }
 
     /** Fecha o quadro e devolve a janela de antes. */
-    _outroFim(o) {
+    _otherEnd(o) {
       if (o.fim) return;
       o.fim = true;
       clearTimeout(o.tempo);
@@ -73,19 +73,19 @@ export const OutroAppMixin = (Base) =>
     }
 
     /** Pede à janela do outro app que feche; antes do pronto, fecha direto. */
-    _outroFechar() {
+    _otherClose() {
       const o = this._outro;
-      const quadro = this._quadroDoOutro();
-      if (o.pronto && quadro && quadro.contentWindow) quadro.contentWindow.postMessage({ novo: "fechar" }, location.origin);
-      else this._outroFim(o);
+      const board = this._otherBoard();
+      if (o.pronto && board && board.contentWindow) board.contentWindow.postMessage({ novo: "fechar" }, location.origin);
+      else this._otherEnd(o);
     }
 
-    _fechar() {
-      return this._sheet === "outro" && this._outro ? this._outroFechar() : super._fechar();
+    _requestClose() {
+      return this._sheet === "outro" && this._outro ? this._otherClose() : super._requestClose();
     }
 
     /** O Voltar com a janela do outro app aberta: a entrada volta (o quadro não tem uma dele) e só ela fecha. */
-    _outroPop() {
+    _otherPop() {
       if (this._outroVolta) {
         this._outroVolta = false;
         return true;
@@ -93,11 +93,11 @@ export const OutroAppMixin = (Base) =>
       if (this._sheet !== "outro" || !this._outro) return false;
       this._outroVolta = true;
       history.forward();
-      this._outroFechar();
+      this._otherClose();
       return true;
     }
 
-    _renderOutro() {
+    _renderOther() {
       const o = this._outro;
       return o ? html`<div class="rv-espera" aria-hidden="true">${icon("hourglass")}<span>Abrindo ${o.app === "CronologIA" ? "a" : "o"} ${o.app}…</span></div><iframe title="Cadastro em ${o.app}" src=${o.url}></iframe>` : nothing;
     }

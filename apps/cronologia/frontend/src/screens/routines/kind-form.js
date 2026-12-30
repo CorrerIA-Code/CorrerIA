@@ -1,23 +1,23 @@
 // Criar e mudar um remédio, conta, rotina ou manutenção. Mixed into <cronologia-app>.
 import { html, nothing } from "../../../vendor/lit-all.min.js";
 import {
-  buildDescription, parseMoney, everyLabel, addEvery, mesmoDiaDepois, foldText, namesOf, PERIODS, CADA_MAX, MAX_REVEZA, cadaDaRegra,
-  rruleDe, vezSeguinte,
+  buildDescription, parseMoney, everyLabel, addEvery, sameDayAfter, foldText, namesOf, PERIODS, EVERY_LIMIT, MAX_TAKE_TURNS, ruleEach,
+  rruleOf, nextTurn,
 } from "../../../../rootfs/app/services/kinds.js";
-import { noDiaCerto, noFimDoMes } from "../../../../rootfs/app/helpers/recurrence.js";
-import { fimDaJanela, dataDaJanela, regraDaJanela, noMesDaConta, noMesLinha } from "./month-end.js";
-import { diaSemFrase } from "../calendar/title-date.js";
-import { idDaVez } from "../../../../rootfs/app/services/take-turns.js";
+import { onRightDay, atMonthEnd } from "../../../../rootfs/app/helpers/recurrence.js";
+import { windowEnd, dialogDate, windowRule, inBillMonth, inMonthRow } from "./month-end.js";
+import { dayNoSentence } from "../calendar/title-date.js";
+import { currentId } from "../../../../rootfs/app/services/take-turns.js";
 import { timeField } from "../../components/when-picker.js";
 import { datePickField } from "../../components/date-picker.js";
-import { outroBotao, outroLinha, quanto, vale } from "../now/other-number.js";
+import { otherButton, otherRow, howMuch, isValid } from "../now/other-number.js";
 import {
-  colorVars, nearestColor, colorById, plural, soNumero, cap, ymd, hm, fromYmd, startOfDay, addDays, dayDiff, isoLocal, dayLabel, dateShort,
-  abriuNaVez, diaDaSerie, noMesCurto, naoDeu, WEEKDAYS, WEEKDAYS_SHORT,
+  colorVars, nearestColor, colorById, plural, numberOnly, cap, ymd, hm, fromYmd, startOfDay, addDays, dayDiff, isoLocal, dayLabel, dateShort,
+  openedInTurn, seriesDay, inShortMonth, failedMsg, WEEKDAYS, WEEKDAYS_SHORT,
 } from "../../helpers/util.js";
-import { emCal, calOpcoes, corCal, corPessoa } from "../family/calendar-owners.js";
+import { onCal, calOptions, calColor, personColor } from "../family/calendar-owners.js";
 import {
-  icon, KIND_UI, initial, cadaCerto, freqDaUnidade, diasDaRegra, daRepeticao, CADA_CONTA, EVERY_MAX, WARN_PRONTAS, WARN_MAX, rruleToForm,
+  icon, KIND_UI, initial, eachCorrect, unitFreq, ruleDays, fromRepeat, EACH_ACCOUNT, EVERY_MAX, WARN_READY, WARN_MAX, rruleToForm,
 } from "./labels.js";
 
 const WD_LETTER = ["D", "S", "T", "Q", "Q", "S", "S"];
@@ -51,10 +51,10 @@ export const KindForm = (Base) =>
     }
 
     /** O Adicionar com um exemplo da lista vazia; o que veio nele não conta como mudança (fechar não pergunta). */
-    _abreExemplo(x) {
+    _openSample(x) {
       this._openKindForm({ kind: x.kind });
       this._setForm(structuredClone(x));
-      this._guardaAbriu();
+      this._storeOpened();
     }
 
     _openKindForm({ kind = "remedio", ev = null, copy = false, date = null, ini = {} } = {}) {
@@ -103,7 +103,7 @@ export const KindForm = (Base) =>
         warn: 7,
         history: [],
         ...this._kmForm(),
-        ...this._folhaForm(ev),
+        ...this._sheetForm(ev),
         points: this._scoreOn() && (kind === "rotina" || kind === "manutencao") ? (kind === "rotina" ? 10 : 30) : 0,
         notes: "",
         location: "",
@@ -114,8 +114,8 @@ export const KindForm = (Base) =>
         const r = rruleToForm(ev.rrule, ev.start);
         // o remédio não tem o Todo mês: o de todo mês abre no A cada…
         if (k.kind === "remedio" && r.freq === "mensal") Object.assign(r, { freq: "intervalo", interval: 1, intervalU: "meses" });
-        const cadaConta = cadaDaRegra(ev.rrule);
-        const t = k.reveza ? (this._ix().vezes || {})[idDaVez(ev.cal, ev)] || { ordem: k.reveza } : {};
+        const eachAccount = ruleEach(ev.rrule);
+        const t = k.reveza ? (this._ix().vezes || {})[currentId(ev.cal, ev)] || { ordem: k.reveza } : {};
         f = {
           ...f,
           ...r,
@@ -142,8 +142,8 @@ export const KindForm = (Base) =>
           alert: k.alert !== false,
           alto: !!k.alto,
           value: k.value != null ? String(k.value.toFixed(2)).replace(".", ",") : "",
-          repeat: !cadaConta ? "nao" : cadaConta.n > 1 || !CADA_CONTA[cadaConta.unit] ? "outro" : cadaConta.unit === "anos" ? "anual" : "mensal",
-          cada: cadaConta && (cadaConta.n > 1 || !CADA_CONTA[cadaConta.unit]) ? cadaConta : f.cada,
+          repeat: !eachAccount ? "nao" : eachAccount.n > 1 || !EACH_ACCOUNT[eachAccount.unit] ? "outro" : eachAccount.unit === "anos" ? "anual" : "mensal",
+          cada: eachAccount && (eachAccount.n > 1 || !EACH_ACCOUNT[eachAccount.unit]) ? eachAccount : f.cada,
           dest: "cal",
           every: k.every || f.every,
           warn: k.warn ?? 7,
@@ -179,12 +179,12 @@ export const KindForm = (Base) =>
         f.serie = f.mode === "edit" && !!(ev.rrule || ev.rid); // Uma que se repete, que pode virar a Depois de feita
         // A regra como está na agenda (os dias, o fim, o que a janela não mostra): fica, se a repetição não muda
         f.regra = String(ev.rrule || "").replace(/^RRULE:/, "");
-        f.regraDe = daRepeticao(f);
+        f.regraDe = fromRepeat(f);
         f.noMesDe = f.noMes;
-        Object.assign(f, abriuNaVez(f.regra, f.date));
+        Object.assign(f, openedInTurn(f.regra, f.date));
       }
-      if (!ev) f = this._comInicio(f);
-      if (f.mode === "edit" && this._oQueHavia) this._oQueHavia(ev);
+      if (!ev) f = this._withStart(f);
+      if (f.mode === "edit" && this._whatExisted) this._whatExisted(ev);
       this._openSheet("form", f);
       if (f.mode === "add") {
         this.updateComplete.then(() => {
@@ -195,24 +195,24 @@ export const KindForm = (Base) =>
     }
 
     _kindRrule(f, allDay, start) {
-      const certa = (r) => noDiaCerto(r, ymd(start), diaDaSerie(f)); // Do dia 29 em diante, o último dos meses curtos
-      if (f.regra && f.regraDe === daRepeticao(f)) return certa(f.regra);
+      const right = (r) => onRightDay(r, ymd(start), seriesDay(f)); // Do dia 29 em diante, o último dos meses curtos
+      if (f.regra && f.regraDe === fromRepeat(f)) return right(f.regra);
       let r;
       if (f.freq === "diario") r = "FREQ=DAILY";
       else if (f.freq === "alternado") r = "FREQ=DAILY;INTERVAL=2";
       else if (f.freq === "intervalo") {
-        const c = cadaCerto({ n: f.interval, unit: f.intervalU || "dias" }, CADA_MAX, "A cada");
-        r = rruleDe(c) + (c.unit === "semanas" ? diasDaRegra(f.byday) : "");
-      } else if (f.freq === "semana") r = `FREQ=WEEKLY${diasDaRegra(f.byday)}`;
+        const c = eachCorrect({ n: f.interval, unit: f.intervalU || "dias" }, EVERY_LIMIT, "A cada");
+        r = rruleOf(c) + (c.unit === "semanas" ? ruleDays(f.byday) : "");
+      } else if (f.freq === "semana") r = `FREQ=WEEKLY${ruleDays(f.byday)}`;
       else if (f.freq === "mensal") r = "FREQ=MONTHLY";
       else return null;
-      r = regraDaJanela(r, f);
+      r = windowRule(r, f);
       if (f.dur !== "sempre") {
         const end = f.dur === "ate" ? fromYmd(f.until) : addDays(start, Math.max(1, Number(f.days) || 1) - 1);
         if (end < start) throw new Error("A data final é antes do começo");
         r += allDay ? `;UNTIL=${ymd(end).replace(/-/g, "")}` : `;UNTIL=${utcStamp(new Date(end.getFullYear(), end.getMonth(), end.getDate(), 23, 59, 59))}`;
       }
-      return certa(r);
+      return right(r);
     }
 
     /** The form as Home Assistant events (one per time of day). */
@@ -222,10 +222,10 @@ export const KindForm = (Base) =>
       const k = { kind: f.kind, notes: f.notes };
       if (f.kind === "remedio") Object.assign(k, { dose: f.dose, who: f.who, alert: f.alert, ...(f.alto ? { alto: true } : {}) });
       else if (f.kind === "rotina") {
-        const ordem = f.freq === "uma" ? null : f.reveza;
-        if (ordem && ordem.length < 2) throw Object.assign(new Error("Escolha 2 pessoas ou mais para revezar"), { campo: "who" });
-        Object.assign(k, { who: ordem ? "" : f.who, reveza: ordem, points: Math.max(0, Math.round(Number(f.points) || 0)), period: f.allDay ? f.period || "" : "" });
-        if (f.freq === "depois") Object.assign(k, { after: cadaCerto({ n: f.afterN, unit: f.afterU || "dias" }, CADA_MAX, "Volta"), history: f.mode === "edit" ? f.history || [] : [] });
+        const order = f.freq === "uma" ? null : f.reveza;
+        if (order && order.length < 2) throw Object.assign(new Error("Escolha 2 pessoas ou mais para revezar"), { campo: "who" });
+        Object.assign(k, { who: order ? "" : f.who, reveza: order, points: Math.max(0, Math.round(Number(f.points) || 0)), period: f.allDay ? f.period || "" : "" });
+        if (f.freq === "depois") Object.assign(k, { after: eachCorrect({ n: f.afterN, unit: f.afterU || "dias" }, EVERY_LIMIT, "Volta"), history: f.mode === "edit" ? f.history || [] : [] });
         // the rooms (only rooms for a routine, one or several; an equipment written in the calendar stays)
         const { rooms } = this._invLists();
         const picked = (f.rooms || (f.room ? [f.room] : [])).map((id) => rooms.find((c) => c.id === id)).filter(Boolean);
@@ -238,37 +238,37 @@ export const KindForm = (Base) =>
         if (!k.value) throw Object.assign(new Error("Coloque o valor"), { campo: "value" });
       } else {
         if (!f.every) throw new Error("Escolha de quanto em quanto tempo");
-        const every = cadaCerto(f.every, EVERY_MAX, "A cada");
-        Object.assign(k, this._kmDoForm(f, true)); // Os quilômetros
-        const warn = cadaCerto({ n: f.warn, unit: "dias" }, WARN_MAX, "Mostrar na tela inicial").n;
+        const every = eachCorrect(f.every, EVERY_MAX, "A cada");
+        Object.assign(k, this._kmFromForm(f, true)); // Os quilômetros
+        const warn = eachCorrect({ n: f.warn, unit: "dias" }, WARN_MAX, "Mostrar na tela inicial").n;
         Object.assign(k, { who: f.who, every, warn, history: f.mode === "edit" ? f.history : f.last ? [f.last] : [], points: Math.max(0, Math.round(Number(f.points) || 0)) });
         // the rooms and the equipments, by name; with equipments, the rooms are theirs; without the lists of
         // the ResolvIA here, what it had stays
         const { rooms, items } = this._invLists();
-        const eqs = (f.equips || []).map((id) => items.find((x) => x.id === id)).filter(Boolean);
+        const equips = (f.equips || []).map((id) => items.find((x) => x.id === id)).filter(Boolean);
         // several rooms without equipments; with equipments, the rooms are theirs
         const picked = (f.rooms || (f.room ? [f.room] : [])).map((id) => rooms.find((c) => c.id === id)).filter(Boolean);
-        k.equips = items.length ? eqs.map((x) => x.nome) : f.equipNames || [];
-        k.rooms = eqs.length ? [...new Set(eqs.map((x) => x.roomName).filter(Boolean))] : picked.length ? picked.map((c) => c.nome) : rooms.length ? [] : f.roomNames || [];
+        k.equips = items.length ? equips.map((x) => x.nome) : f.equipNames || [];
+        k.rooms = equips.length ? [...new Set(equips.map((x) => x.roomName).filter(Boolean))] : picked.length ? picked.map((c) => c.nome) : rooms.length ? [] : f.roomNames || [];
       }
       const base = { summary: title, description: buildDescription(k) };
       if ((f.location || "").trim()) base.location = f.location.trim();
       if (f.kind === "manutencao") {
-        const km = this._kmProxima(f, k.every); // Pelo tempo ou pelos quilômetros, o que vier primeiro
+        const km = this._kmNext(f, k.every); // Pelo tempo ou pelos quilômetros, o que vier primeiro
         const due = km ? fromYmd(km.dia) : f.mode === "edit" ? fromYmd(f.date) : addEvery(fromYmd(f.last || ymd(new Date())), k.every);
         return [{ ...base, start: ymd(due), end: ymd(addDays(due, 1)) }];
       }
       if (f.kind === "conta") {
-        const data = dataDaJanela(f, keepRrule);
+        const data = dialogDate(f, keepRrule);
         const ev = { ...base, start: data, end: ymd(addDays(fromYmd(data), 1)) };
         // Sem mexer na repetição, a regra de antes inteira (uma conta com fim perdia o fim ao mudar o valor)
-        const regra = () => (f.regra && f.regraDe === daRepeticao(f) ? f.regra : regraDaJanela(f.repeat === "outro" ? rruleDe(cadaCerto(f.cada, CADA_MAX, "Repete a cada")) : f.repeat === "anual" ? "FREQ=YEARLY" : "FREQ=MONTHLY", f));
-        if (keepRrule && f.repeat !== "nao") ev.rrule = noDiaCerto(regra(), f.date, diaDaSerie(f));
+        const ruleDef = () => (f.regra && f.regraDe === fromRepeat(f) ? f.regra : windowRule(f.repeat === "outro" ? rruleOf(eachCorrect(f.cada, EVERY_LIMIT, "Repete a cada")) : f.repeat === "anual" ? "FREQ=YEARLY" : "FREQ=MONTHLY", f));
+        if (keepRrule && f.repeat !== "nao") ev.rrule = onRightDay(ruleDef(), f.date, seriesDay(f));
         return [ev];
       }
-      let day = fromYmd(dataDaJanela(f, keepRrule));
-      const porSemana = f.freq === "semana" || (f.freq === "intervalo" && f.intervalU === "semanas");
-      if (porSemana) {
+      let day = fromYmd(dialogDate(f, keepRrule));
+      const byWeek = f.freq === "semana" || (f.freq === "intervalo" && f.intervalU === "semanas");
+      if (byWeek) {
         if (!f.byday.length) throw new Error("Escolha os dias da semana");
         if (f.mode === "add") for (let i = 0; i < 7 && !f.byday.includes(day.getDay()); i++) day = addDays(day, 1);
       }
@@ -283,14 +283,14 @@ export const KindForm = (Base) =>
       // (so a remédio created at 19h does not show this morning's dose as late).
       const nextDay = (d) => {
         if (f.freq === "alternado") return addDays(d, 2);
-        if (f.freq === "intervalo" && !porSemana) return vezSeguinte(d, { n: Number(f.interval) || 1, unit: f.intervalU || "dias" });
-        if (f.freq === "mensal") return mesmoDiaDepois(d, 1);
-        if (porSemana) {
+        if (f.freq === "intervalo" && !byWeek) return nextTurn(d, { n: Number(f.interval) || 1, unit: f.intervalU || "dias" });
+        if (f.freq === "mensal") return sameDayAfter(d, 1);
+        if (byWeek) {
           // o próximo dia marcado; a cada 2 semanas ou mais, os da semana de d e depois os da semana daqui a N (a segunda abre a semana)
           let n = addDays(d, 1);
           for (let i = 0; i < 7 && !f.byday.includes(n.getDay()); i++) n = addDays(n, 1);
-          const pula = f.freq === "semana" ? 0 : Number(f.interval) - 1;
-          return (n.getDay() + 6) % 7 > (d.getDay() + 6) % 7 && dayDiff(n, d) < 7 ? n : addDays(n, 7 * pula);
+          const skips = f.freq === "semana" ? 0 : Number(f.interval) - 1;
+          return (n.getDay() + 6) % 7 > (d.getDay() + 6) % 7 && dayDiff(n, d) < 7 ? n : addDays(n, 7 * skips);
         }
         return addDays(d, 1);
       };
@@ -298,57 +298,57 @@ export const KindForm = (Base) =>
       return times.map((t) => {
         const [h, m] = t.split(":").map(Number);
         let d = day;
-        if (f.mode === "add" && f.freq !== "uma" && f.freq !== "depois" && new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m) < now) d = fromYmd(noFimDoMes(ymd(nextDay(d)), fimDaJanela(f)));
+        if (f.mode === "add" && f.freq !== "uma" && f.freq !== "depois" && new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m) < now) d = fromYmd(atMonthEnd(ymd(nextDay(d)), windowEnd(f)));
         const s = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m);
         return { ...base, start: isoLocal(s), end: isoLocal(new Date(s.getTime() + len * 60000)), ...extra };
       });
     }
 
-    async _saveKindForm(outro = false) {
+    async _saveKindForm(other = false) {
       // a revisão: o Enter de novo (ou a tecla repetida) enquanto grava não salva duas vezes
       if (this._form.saving) return;
-      let f = this._tiraFrase(); // O nome sem a data que ele disse
-      if (f.kind === "tarefa") return this._saveTodoForm(outro);
+      let f = this._stripSentence(); // O nome sem a data que ele disse
+      if (f.kind === "tarefa") return this._saveTodoForm(other);
       if (f.kind === "conta" && f.dest === "gerencia" && f.mode === "add") {
-        const valor = parseMoney(f.value);
-        if (!(f.title || "").trim()) { this._showToast("Dê um nome à conta"); return this._recusar("title"); }
-        if (!valor) { this._showToast("Coloque o valor"); return this._recusar("value"); }
+        const value = parseMoney(f.value);
+        if (!(f.title || "").trim()) { this._showToast("Dê um nome à conta"); return this._refuse("title"); }
+        if (!value) { this._showToast("Coloque o valor"); return this._refuse("value"); }
         // O Outro: o GerencIA guarda de N em N meses
-        let repete = { repete: f.repeat };
+        let repeats = { repete: f.repeat };
         if (f.repeat === "outro") {
           try {
-            const c = cadaCerto(f.cada, CADA_CONTA, "Repete a cada");
-            const cada = c.unit === "anos" ? 12 * c.n : c.n;
-            repete = cada === 1 ? { repete: "mensal" } : cada === 12 && !fimDaJanela(f) ? { repete: "anual" } : { repete: "meses", cada };
+            const c = eachCorrect(f.cada, EACH_ACCOUNT, "Repete a cada");
+            const each = c.unit === "anos" ? 12 * c.n : c.n;
+            repeats = each === 1 ? { repete: "mensal" } : each === 12 && !windowEnd(f) ? { repete: "anual" } : { repete: "meses", cada: each };
           } catch (err) {
             return this._showToast(err.message);
           }
         }
         this._setForm({ saving: true });
         try {
-          await this.api.newBill({ descricao: f.title.trim(), valor, vencimento: dataDaJanela(f), ...repete, ...noMesDaConta(f), categoria: f.categoria || "" });
-          if (outro) return this._abrirOutro(() => this._openKindForm({ kind: "conta" }));
+          await this.api.newBill({ descricao: f.title.trim(), valor: value, vencimento: dialogDate(f), ...repeats, ...inBillMonth(f), categoria: f.categoria || "" });
+          if (other) return this._openOther(() => this._openKindForm({ kind: "conta" }));
           this._haptic("success");
           this._closeSheet();
           this._showToast("Conta criada no GerencIA");
         } catch (err) {
           if (this._sheet === "form") this._setForm({ saving: false });
-          this._showToast(naoDeu("O GerencIA não criou", err));
+          this._showToast(failedMsg("O GerencIA não criou", err));
         }
         return;
       }
-      const errado = this._estoqueErro(f);
-      if (errado) return this._showToast(errado);
+      const wrong = this._stockError(f);
+      if (wrong) return this._showToast(wrong);
       const label = KIND_UI[f.kind].label;
       const o = ["rotina", "manutencao", "conta"].includes(f.kind) ? "a" : "o"; // Rotina criada, Remédio criado
       // o que não é da agenda: ela fica como está
-      const soFolha = this._soFolha(f);
-      if (soFolha || this._soEstoque(f)) {
+      const sheetOnly = this._sheetOnly(f);
+      if (sheetOnly || this._stockOnly(f)) {
         this._setForm({ saving: true });
-        const falha = (soFolha && (await this._saveFolhaFromForm(f))) || (await this._saveEstoqueFromForm(f));
-        if (!falha) return this._done(`${label} salv${o}`, f.cal);
+        const failure = (sheetOnly && (await this._saveSheetFromForm(f))) || (await this._saveStockFromForm(f));
+        if (!failure) return this._done(`${label} salv${o}`, f.cal);
         this._setForm({ saving: false });
-        return this._showToast(falha);
+        return this._showToast(failure);
       }
       let evs;
       try {
@@ -356,12 +356,12 @@ export const KindForm = (Base) =>
         evs = this._kindEvents(f.deNovo ? { ...f, mode: "edit" } : f);
       } catch (err) {
         this._showToast(err.message);
-        this._recusar(err.campo);
+        this._refuse(err.campo);
         return;
       }
       const cal = this._cal(f.cal);
       if (!cal) return this._showToast("Escolha o calendário");
-      if (await this._outroMudou(f)) return;
+      if (await this._otherChanged(f)) return;
       f = this._form;
       const ev = evs[0];
       // Uma rotina que se repete vira a que volta N dias depois de feita: um evento só, no dia desta vez (o ev, sem a regra), e a série sai daqui em
@@ -369,11 +369,11 @@ export const KindForm = (Base) =>
       if (f.mode === "edit" && f.kind === "rotina" && f.freq === "depois" && !f.wasAfter && f.serie) {
         this._setForm({ saving: true });
         try {
-          await this._mudarEvento(f, ev, { outro: true, ...(f.rid ? { recurrenceId: f.rid, range: "THISANDFUTURE" } : {}) });
-          this._done(`Rotina salva · volta ${quanto({ n: f.afterN, unit: f.afterU || "dias" })} depois de feita`, f.cal, ev.start);
+          await this._changeEvent(f, ev, { outro: true, ...(f.rid ? { recurrenceId: f.rid, range: "THISANDFUTURE" } : {}) });
+          this._done(`Rotina salva · volta ${howMuch({ n: f.afterN, unit: f.afterU || "dias" })} depois de feita`, f.cal, ev.start);
         } catch (err) {
           if (this._sheet === "form") this._setForm({ saving: false });
-          this._showToast(naoDeu("Não consegui salvar", err));
+          this._showToast(failedMsg("Não consegui salvar", err));
         }
         return;
       }
@@ -382,44 +382,44 @@ export const KindForm = (Base) =>
         return;
       }
       this._setForm({ saving: true });
-      if (f.kind === "manutencao" && !(await this._kmUltima(f))) return;
+      if (f.kind === "manutencao" && !(await this._kmLast(f))) return;
       // a revisão: com vários horários, os já criados ficam anotados no formulário; o Salvar de novo cria só o resto
-      const criados = [...(f.criados || [])];
-      const chave = (e) => `${f.cal}|${e.summary}|${e.start}`;
+      const createdList = [...(f.criados || [])];
+      const key = (e) => `${f.cal}|${e.summary}|${e.start}`;
       try {
         if (f.mode === "add") {
-          const { pedido, deNovo } = this._numeroDoSalvar(f);
+          const { pedido: request, deNovo: again } = this._saveNumber(f);
           for (const e of evs) {
-            if (criados.includes(chave(e))) continue;
-            await this.api.createEvent(f.cal, e, { pedido: `${pedido}|${e.start}`, deNovo, etiqueta: f.etiqueta, aparelho: f.kind === "rotina" ? f.aparelho : null, folha: f.folha });
-            criados.push(chave(e));
+            if (createdList.includes(key(e))) continue;
+            await this.api.createEvent(f.cal, e, { pedido: `${request}|${e.start}`, deNovo: again, etiqueta: f.etiqueta, aparelho: f.kind === "rotina" ? f.aparelho : null, folha: f.folha });
+            createdList.push(key(e));
           }
           // Os anexos escolhidos vão para o item novo (o primeiro horário; os outros veem os mesmos)
-          if ((f.anexosNovos || []).length && this._anexarNovos) this._anexarNovos(f, ev);
+          if ((f.anexosNovos || []).length && this._attachNew) this._attachNew(f, ev);
           // Guarda as Informações médicas buscadas no cadastro (e o perfil escolhido para quem toma)
           if (f.kind === "remedio" && this._saveMedInfoFromForm) await this._saveMedInfoFromForm(f);
-          const falha = await this._saveEstoqueFromForm(f);
+          const failure = await this._saveStockFromForm(f);
           // O Adicionar e abrir outro: o mesmo tipo, no mesmo calendário
-          if (outro) {
-            this._abrirOutro(() => {
+          if (other) {
+            this._openOther(() => {
               this._openKindForm({ kind: f.kind });
               if (this._form && this._cal(f.cal)) {
                 this._form = { ...this._form, cal: f.cal };
-                this._guardaAbriu();
+                this._storeOpened();
               }
             }, f.cal);
-            if (falha) this._showToast(falha);
-          } else this._done(falha ? falha : evs.length > 1 ? `${label} criad${o}: ${evs.length} horários ${emCal(this, cal, 20)}` : `${label} criad${o} ${emCal(this, cal)}`, f.cal, ev.start);
+            if (failure) this._showToast(failure);
+          } else this._done(failure ? failure : evs.length > 1 ? `${label} criad${o}: ${evs.length} horários ${onCal(this, cal, 20)}` : `${label} criad${o} ${onCal(this, cal)}`, f.cal, ev.start);
         } else {
-          await this._mudarEvento(f, ev);
+          await this._changeEvent(f, ev);
           if (f.kind === "remedio" && this._saveMedInfoFromForm) await this._saveMedInfoFromForm(f);
-          const falha = await this._saveEstoqueFromForm(f);
-          this._done(falha ? falha : f.cal !== f.origCal ? `${label} movid${o} ${emCal(this, cal, 24, "para")}` : `${label} salv${o}${f.rid && !cal.canUpdate ? " · a série recomeça neste dia" : ""}`, f.cal, ev.start);
+          const failure = await this._saveStockFromForm(f);
+          this._done(failure ? failure : f.cal !== f.origCal ? `${label} movid${o} ${onCal(this, cal, 24, "para")}` : `${label} salv${o}${f.rid && !cal.canUpdate ? " · a série recomeça neste dia" : ""}`, f.cal, ev.start);
         }
       } catch (err) {
-        if (this._sheet === "form") this._setForm({ saving: false, criados });
-        const feitos = evs.filter((e) => criados.includes(chave(e))).length;
-        this._showToast(feitos && f.mode === "add" ? `Criei ${feitos} de ${evs.length} horários. ${naoDeu("Não consegui o resto", err)}` : naoDeu("Não consegui salvar", err));
+        if (this._sheet === "form") this._setForm({ saving: false, criados: createdList });
+        const done = evs.filter((e) => createdList.includes(key(e))).length;
+        this._showToast(done && f.mode === "add" ? `Criei ${done} de ${evs.length} horários. ${failedMsg("Não consegui o resto", err)}` : failedMsg("Não consegui salvar", err));
       }
     }
 
@@ -433,14 +433,14 @@ export const KindForm = (Base) =>
           .map(
             ([k, ui]) => html`<button class="model ${current === k ? "on" : ""}" role="radio" aria-checked=${current === k ? "true" : "false"} @click=${() => {
               if (current === k) return;
-              const date = f.date ? fromYmd(diaSemFrase(f)) : null;
+              const date = f.date ? fromYmd(dayNoSentence(f)) : null;
               // O que foi escrito segue para a janela do outro tipo
-              const leva = Object.fromEntries(["title", "location", "notes"].filter((c) => String(f[c] || "").trim()).map((c) => [c, f[c]]));
+              const carry = Object.fromEntries(["title", "location", "notes"].filter((c) => String(f[c] || "").trim()).map((c) => [c, f[c]]));
               if (k === "tarefa") this._openTodoForm({ date });
               else if (k) this._openKindForm({ kind: k, date });
               else this._openForm({ date });
-              if (Object.keys(leva).length) this._setForm(leva);
-              if (leva.title) this._setForm({ fraseNao: f.fraseNao, ...this._dataDoTitulo(leva.title) }); // A data do nome, na janela nova
+              if (Object.keys(carry).length) this._setForm(carry);
+              if (carry.title) this._setForm({ fraseNao: f.fraseNao, ...this._dateFromTitle(carry.title) }); // A data do nome, na janela nova
             }}>${icon(ui.icon)}<span>${ui.label}</span></button>`,
           )}
       </div></div>`;
@@ -458,15 +458,15 @@ export const KindForm = (Base) =>
       const all = this._ix().people || [];
       const isPet = (n) => all.some((p) => p.pet && foldText(p.name) === foldText(n));
       // Revezar, na rotina que se repete: as pessoas na ordem do toque, com o número de cada uma
-      const ordem = f.kind === "rotina" && f.freq !== "uma" ? f.reveza : null;
-      const names = [...new Set([...all.filter((p) => pets || !p.pet).map((p) => p.name), ...(f.who ? [f.who] : []), ...(ordem || [])])];
-      const reveza = () => this._setForm(ordem ? { reveza: null, who: ordem.includes(f.vez) ? f.vez : ordem[0] || "" } : { reveza: f.who ? [f.who] : [], who: "" });
+      const order = f.kind === "rotina" && f.freq !== "uma" ? f.reveza : null;
+      const names = [...new Set([...all.filter((p) => pets || !p.pet).map((p) => p.name), ...(f.who ? [f.who] : []), ...(order || [])])];
+      const takesTurns = () => this._setForm(order ? { reveza: null, who: order.includes(f.vez) ? f.vez : order[0] || "" } : { reveza: f.who ? [f.who] : [], who: "" });
       const pickWho = (n) => {
-        if (ordem) return this._setForm({ reveza: ordem.includes(n) ? ordem.filter((x) => x !== n) : [...ordem, n].slice(0, MAX_REVEZA) });
+        if (order) return this._setForm({ reveza: order.includes(n) ? order.filter((x) => x !== n) : [...order, n].slice(0, MAX_TAKE_TURNS) });
         const who = f.who === n ? "" : n;
         if (f.kind === "remedio" && this._personMeta) {
-          const perfil = who ? this._personMeta(who).perfil : "";
-          return this._setForm({ who, perfil });
+          const profile = who ? this._personMeta(who).perfil : "";
+          return this._setForm({ who, perfil: profile });
         }
         return this._setForm({ who });
       };
@@ -474,13 +474,13 @@ export const KindForm = (Base) =>
         <span class="flabel">${label}</span>
         <div class="chip-row" role="group" aria-label=${label} data-obrigatorio="who">
           ${names.map((n) => {
-            const i = ordem ? ordem.indexOf(n) : -1;
-            const on = ordem ? i >= 0 : f.who === n;
-            return html`<button class="pick person list ${on ? "on" : ""}" style=${corPessoa(this, n)} aria-pressed=${on ? "true" : "false"} @click=${() => pickWho(n)}><span class="avatar sm">${i >= 0 ? i + 1 : isPet(n) ? icon("paw-print") : initial(n)}</span><span>${n}</span></button>`;
+            const i = order ? order.indexOf(n) : -1;
+            const on = order ? i >= 0 : f.who === n;
+            return html`<button class="pick person list ${on ? "on" : ""}" style=${personColor(this, n)} aria-pressed=${on ? "true" : "false"} @click=${() => pickWho(n)}><span class="avatar sm">${i >= 0 ? i + 1 : isPet(n) ? icon("paw-print") : initial(n)}</span><span>${n}</span></button>`;
           })}
-          ${f.kind === "rotina" && f.freq !== "uma" && (names.length > 1 || ordem) ? html`<button class="pick person todos ${ordem ? "on" : ""}" aria-pressed=${ordem ? "true" : "false"} @click=${reveza}><span class="avatar sm">${icon("repeat")}</span><span>Revezar</span></button>` : nothing}
+          ${f.kind === "rotina" && f.freq !== "uma" && (names.length > 1 || order) ? html`<button class="pick person todos ${order ? "on" : ""}" aria-pressed=${order ? "true" : "false"} @click=${takesTurns}><span class="avatar sm">${icon("repeat")}</span><span>Revezar</span></button>` : nothing}
         </div>
-        ${ordem ? html`<div class="field-hint">${icon("info")}<span>Toque nas pessoas na ordem da vez. Quando a rotina fica feita, a vez passa para a próxima.</span></div>` : nothing}
+        ${order ? html`<div class="field-hint">${icon("info")}<span>Toque nas pessoas na ordem da vez. Quando a rotina fica feita, a vez passa para a próxima.</span></div>` : nothing}
       </div>`; // Sem o «Outra pessoa: adicione em Mais › Avisos»
     }
 
@@ -496,30 +496,30 @@ export const KindForm = (Base) =>
       ];
       // editing: a routine that comes back after done stays one; uma que se repete pode virar uma (o _saveKindForm)
       const allowed = f.mode === "edit" && f.kind === "rotina" && f.wasAfter ? opts.filter(([k]) => k === "depois") : opts;
-      const cada = { n: f.interval, unit: f.intervalU || "dias" };
-      const volta = { n: f.afterN, unit: f.afterU || "dias" };
+      const each = { n: f.interval, unit: f.intervalU || "dias" };
+      const back = { n: f.afterN, unit: f.afterU || "dias" };
       return html`<div class="field">
         <span class="flabel">${label}</span>
         ${(() => {
           // two lines at most: 7 -> 4 + 3, 5 or 6 -> 3 + the rest; the last one fills the gap
-          const grade = (lista) => {
-            const n = lista.length;
+          const grid = (itemList) => {
+            const n = itemList.length;
             const cols = n <= 4 ? n : n <= 6 ? 3 : 4;
             const span = n % cols ? cols - (n % cols) + 1 : 1;
-            return html`<div class="seg seg-grid" role="radiogroup" aria-label=${label} data-n=${n} style="grid-template-columns:repeat(${cols},1fr)">${lista.map(
-              ([k, l], i) => html`<button class=${f.freq === k ? "on" : ""} role="radio" aria-checked=${f.freq === k ? "true" : "false"} data-valor=${f.freq !== k ? nothing : k === "intervalo" ? `A cada ${quanto(cada)}` : k === "depois" ? `Volta ${quanto(volta)} depois de feita` : nothing} style=${i === n - 1 && span > 1 ? `grid-column:span ${span}` : ""} @click=${() => this._setForm({ freq: k })}>${icon(FREQ_IC[k])}<span>${l}</span></button>`,
+            return html`<div class="seg seg-grid" role="radiogroup" aria-label=${label} data-n=${n} style="grid-template-columns:repeat(${cols},1fr)">${itemList.map(
+              ([k, l], i) => html`<button class=${f.freq === k ? "on" : ""} role="radio" aria-checked=${f.freq === k ? "true" : "false"} data-valor=${f.freq !== k ? nothing : k === "intervalo" ? `A cada ${howMuch(each)}` : k === "depois" ? `Volta ${howMuch(back)} depois de feita` : nothing} style=${i === n - 1 && span > 1 ? `grid-column:span ${span}` : ""} @click=${() => this._setForm({ freq: k })}>${icon(FREQ_IC[k])}<span>${l}</span></button>`,
             )}</div>`;
           };
           // No computador, o que abre número fica embaixo das outras escolhas, com o número ao lado dele (como ao editar a rotina Depois de feita)
-          const aoLado = this._desk && allowed.length > 1 && (f.freq === "intervalo" || f.freq === "depois");
-          return aoLado ? [grade(allowed.filter(([k]) => k !== f.freq)), grade(allowed.filter(([k]) => k === f.freq))] : grade(allowed);
+          const beside = this._desk && allowed.length > 1 && (f.freq === "intervalo" || f.freq === "depois");
+          return beside ? [grid(allowed.filter(([k]) => k !== f.freq)), grid(allowed.filter(([k]) => k === f.freq))] : grid(allowed);
         })()}
         ${/* Em dias, semanas, meses ou anos (o Outro das frequências); a de semanas também com os dias */ ""}
-        ${f.freq === "intervalo" ? outroLinha({ e: cada, max: CADA_MAX, antes: "A cada", rotulo: "De quanto em quanto tempo", muda: (e) => this._setForm({ interval: e.n, intervalU: e.unit }) }) : nothing}
-        ${f.freq === "depois" ? outroLinha({ e: volta, max: CADA_MAX, antes: "Volta em", rotulo: "Tempo depois de feita", muda: (e) => this._setForm({ afterN: e.n, afterU: e.unit }) }) : nothing}
-        ${noMesLinha(f, (noMes) => this._setForm({ noMes }))}
-        ${this._curtos(f.freq === "mensal" ? "MONTHLY" : f.freq === "intervalo" ? freqDaUnidade(cada.unit) : "")}
-        ${f.freq === "semana" || (f.freq === "intervalo" && cada.unit === "semanas")
+        ${f.freq === "intervalo" ? otherRow({ e: each, max: EVERY_LIMIT, antes: "A cada", rotulo: "De quanto em quanto tempo", muda: (e) => this._setForm({ interval: e.n, intervalU: e.unit }) }) : nothing}
+        ${f.freq === "depois" ? otherRow({ e: back, max: EVERY_LIMIT, antes: "Volta em", rotulo: "Tempo depois de feita", muda: (e) => this._setForm({ afterN: e.n, afterU: e.unit }) }) : nothing}
+        ${inMonthRow(f, (inMonth) => this._setForm({ noMes: inMonth }))}
+        ${this._shorts(f.freq === "mensal" ? "MONTHLY" : f.freq === "intervalo" ? unitFreq(each.unit) : "")}
+        ${f.freq === "semana" || (f.freq === "intervalo" && each.unit === "semanas")
           ? html`<div class="wdp-row" role="group" aria-label="Dias da semana">
               ${[0, 1, 2, 3, 4, 5, 6].map((d) => {
                 const on = f.byday.includes(d);
@@ -531,8 +531,8 @@ export const KindForm = (Base) =>
     }
 
     /** Do dia 29 em diante, o que acontece nos meses sem o dia (embaixo do Repete). */
-    _curtos(freq) {
-      const t = !fimDaJanela(this._form) && noMesCurto(freq, this._form);
+    _shorts(freq) {
+      const t = !windowEnd(this._form) && inShortMonth(freq, this._form);
       return t ? html`<div class="field-hint">${icon("info")}<span>${t}</span></div>` : nothing;
     }
 
@@ -540,14 +540,14 @@ export const KindForm = (Base) =>
     _pointsField() {
       const f = this._form;
       const n = Number(f.points) || 0;
-      const outro = !!f.ptsOutro || ![0, 5, 10, 20, 30, 50].includes(n);
+      const other = !!f.ptsOutro || ![0, 5, 10, 20, 30, 50].includes(n);
       return html`<div class="field">
         <span class="flabel">Pontos para quem fizer</span>
         <div class="chip-row c4 pts-row">
-          ${[0, 5, 10, 20, 30, 50].map((v) => html`<button class="pick ${n === v && !outro ? "on" : ""}" @click=${() => this._setForm({ points: v, ptsOutro: false })}>${icon(v ? "trophy" : "x")}<span>${v ? `+${v}` : "Sem pontos"}</span></button>`)}
-          <button class="pick ${outro ? "on" : ""}" @click=${() => this._setForm({ ptsOutro: true })}>${icon("pencil")}<span>Outro</span></button>
+          ${[0, 5, 10, 20, 30, 50].map((v) => html`<button class="pick ${n === v && !other ? "on" : ""}" @click=${() => this._setForm({ points: v, ptsOutro: false })}>${icon(v ? "trophy" : "x")}<span>${v ? `+${v}` : "Sem pontos"}</span></button>`)}
+          <button class="pick ${other ? "on" : ""}" @click=${() => this._setForm({ ptsOutro: true })}>${icon("pencil")}<span>Outro</span></button>
         </div>
-        ${outro ? html`<div class="time-row"><input type="text" inputmode="numeric" maxlength="4" class="num-input" .value=${String(n)} aria-label="Outro valor de pontos" @input=${(e) => this._setForm({ points: soNumero(e), ptsOutro: true })} /><span class="tl">pontos</span></div>` : nothing}
+        ${other ? html`<div class="time-row"><input type="text" inputmode="numeric" maxlength="4" class="num-input" .value=${String(n)} aria-label="Outro valor de pontos" @input=${(e) => this._setForm({ points: numberOnly(e), ptsOutro: true })} /><span class="tl">pontos</span></div>` : nothing}
         ${n > 0 && !this._scoreOn() ? html`<span class="field-hint">${icon("trophy")}<span>O placar está desligado (aba <b>Recompensas</b>).</span></span>` : nothing}
       </div>`;
     }
@@ -559,7 +559,7 @@ export const KindForm = (Base) =>
       return html`<div class="field">
         <span class="flabel">${label}</span>
         <div class="chip-row dur-op" data-n=${opts.length}>${opts.map(([k, l]) => html`<button class="pick ${f.dur === k ? "on" : ""}" data-valor=${f.dur !== k ? nothing : k === "dias" ? `Por ${plural(Number(f.days) || 1, "dia", "dias")}` : k === "ate" && f.until ? `Até ${dateShort(fromYmd(f.until), new Date(this._now || Date.now()))}` : nothing} @click=${() => this._setForm({ dur: k })}>${icon(DUR_IC[k])}<span>${l}</span></button>`)}</div>
-        ${f.dur === "dias" ? html`<div class="time-row" data-do-outro><span class="tl">Por</span><input type="text" inputmode="numeric" maxlength="3" class="num-input" .value=${String(f.days)} @input=${(e) => this._setForm({ days: soNumero(e) })} /><span class="tl">dias</span></div>` : nothing}
+        ${f.dur === "dias" ? html`<div class="time-row" data-do-outro><span class="tl">Por</span><input type="text" inputmode="numeric" maxlength="3" class="num-input" .value=${String(f.days)} @input=${(e) => this._setForm({ days: numberOnly(e) })} /><span class="tl">dias</span></div>` : nothing}
         ${f.dur === "ate" ? html`<date-pick class="dp-until" .value=${f.until || ""} kind="nenhum" .min=${f.date} .weekStart=${this._app("week_start", 1)} .bid=${"kf-until"} .label=${"Até"} @pick=${(e) => e.detail.value && this._setForm({ until: e.detail.value })}></date-pick>` : nothing}
       </div>`;
     }
@@ -569,10 +569,10 @@ export const KindForm = (Base) =>
       const writable = this._writable();
       const targets = f.mode === "edit" ? (f.rid ? writable.filter((c) => c.id === f.cal) : writable.filter((c) => c.id === f.origCal || (this._cal(f.origCal) && this._cal(f.origCal).canDelete))) : writable;
       if (targets.length <= 1) return nothing;
-      const op = calOpcoes(this, targets); // A pessoa no lugar do calendário dela
+      const op = calOptions(this, targets); // A pessoa no lugar do calendário dela
       return html`<div class="field">
         <span class="flabel">${op.pessoas ? "De quem" : "Calendário"}</span>
-        <div class="chip-row">${op.lista.map(({ c, label }) => html`<button class="pick list ${f.cal === c.id ? "on" : ""}" style=${corCal(this, c)} @click=${() => this._setForm({ cal: c.id })}><span class="dot"></span><span>${label}</span></button>`)}</div>
+        <div class="chip-row">${op.lista.map(({ c, label }) => html`<button class="pick list ${f.cal === c.id ? "on" : ""}" style=${calColor(this, c)} @click=${() => this._setForm({ cal: c.id })}><span class="dot"></span><span>${label}</span></button>`)}</div>
       </div>`;
     }
 
@@ -584,7 +584,7 @@ export const KindForm = (Base) =>
       const now = new Date();
       const g = this._ix().gerencia || {};
       const toGerencia = K === "conta" && f.dest === "gerencia" && f.mode === "add";
-      const contaOutro = !toGerencia || (g.repete || []).includes("meses");
+      const otherBill = !toGerencia || (g.repete || []).includes("meses");
       const titles = {
         remedio: ["Remédio", "Ex.: Cálcio 50 mg"],
         conta: ["Conta", "Ex.: Conta de luz, Internet"],
@@ -621,14 +621,14 @@ export const KindForm = (Base) =>
           ${this._renderMedInfoForm ? this._renderMedInfoForm(f) : nothing}`;
       } else if (K === "conta") {
         body = html`
-          <label class="field"><span class="flabel">Valor</span><span class="money"><span>R$</span><input type="text" inputmode="decimal" data-obrigatorio="value" aria-required="true" aria-invalid=${this._falta === "value" ? "true" : "false"} .value=${f.value} placeholder="0,00" @input=${(e) => this._setForm({ value: e.target.value })} /></span></label>
-          ${this._dateField(f.repeat === "nao" ? "Vence" : "Primeiro vencimento", dataDaJanela(f), (v) => this._setForm({ date: v }), "kf-date")}
+          <label class="field"><span class="flabel">Valor</span><span class="money"><span>R$</span><input type="text" inputmode="decimal" data-obrigatorio="value" aria-required="true" aria-invalid=${this._missing === "value" ? "true" : "false"} .value=${f.value} placeholder="0,00" @input=${(e) => this._setForm({ value: e.target.value })} /></span></label>
+          ${this._dateField(f.repeat === "nao" ? "Vence" : "Primeiro vencimento", dialogDate(f), (v) => this._setForm({ date: v }), "kf-date")}
           ${/* O Outro, a cada N; na que vai para o GerencIA, em meses ou anos, e só no que aceita */ ""}
           <div class="field"><span class="flabel">Repete</span>
-            <div class="chip-row ${contaOutro ? "c4" : "c3"}">${[["nao", "Não"], ["mensal", "Todo mês"], ["anual", "Todo ano"]].map(([k, l]) => html`<button class="pick ${f.repeat === k ? "on" : ""}" @click=${() => this._setForm({ repeat: k })}>${icon(k !== "nao" ? "repeat" : "x")}<span>${l}</span></button>`)}${contaOutro ? outroBotao({ on: f.repeat === "outro", dito: `A cada ${quanto(f.cada)}`, abre: () => this._setForm({ repeat: "outro" }) }) : nothing}</div>
-            ${f.repeat === "outro" ? outroLinha({ e: f.cada, max: toGerencia ? CADA_CONTA : CADA_MAX, antes: "A cada", rotulo: "De quanto em quanto tempo a conta vence", muda: (cada) => this._setForm({ cada }) }) : nothing}
-            ${toGerencia && !(g.no_mes || []).length ? nothing : noMesLinha(f, (noMes) => this._setForm({ noMes }))}
-            ${this._curtos(f.repeat === "mensal" ? "MONTHLY" : f.repeat === "anual" ? "YEARLY" : f.repeat === "outro" ? freqDaUnidade(f.cada.unit) : "")}
+            <div class="chip-row ${otherBill ? "c4" : "c3"}">${[["nao", "Não"], ["mensal", "Todo mês"], ["anual", "Todo ano"]].map(([k, l]) => html`<button class="pick ${f.repeat === k ? "on" : ""}" @click=${() => this._setForm({ repeat: k })}>${icon(k !== "nao" ? "repeat" : "x")}<span>${l}</span></button>`)}${otherBill ? otherButton({ on: f.repeat === "outro", dito: `A cada ${howMuch(f.cada)}`, abre: () => this._setForm({ repeat: "outro" }) }) : nothing}</div>
+            ${f.repeat === "outro" ? otherRow({ e: f.cada, max: toGerencia ? EACH_ACCOUNT : EVERY_LIMIT, antes: "A cada", rotulo: "De quanto em quanto tempo a conta vence", muda: (each) => this._setForm({ cada: each }) }) : nothing}
+            ${toGerencia && !(g.no_mes || []).length ? nothing : inMonthRow(f, (inMonth) => this._setForm({ noMes: inMonth }))}
+            ${this._shorts(f.repeat === "mensal" ? "MONTHLY" : f.repeat === "anual" ? "YEARLY" : f.repeat === "outro" ? unitFreq(f.cada.unit) : "")}
           </div>
           ${ ""}
           ${toGerencia && (g.categorias || []).length
@@ -655,32 +655,32 @@ export const KindForm = (Base) =>
           </div>
           ${this._pointsField()}
           ${this._freqField()}
-          ${this._dateField(f.freq === "depois" ? (f.mode === "add" ? "Primeira vez" : "Próxima vez") : "Começa", dataDaJanela(f), (v) => this._setForm({ date: v }), "kf-date")}
+          ${this._dateField(f.freq === "depois" ? (f.mode === "add" ? "Primeira vez" : "Próxima vez") : "Começa", dialogDate(f), (v) => this._setForm({ date: v }), "kf-date")}
           ${f.freq === "depois" ? nothing : this._durField("Até quando")}
           ${this._calField()}
           ${notes}`;
       } else {
-        const everyOk = vale(f.every, EVERY_MAX);
-        const pelosKm = everyOk ? this._kmProxima(f, f.every) : null;
-        const next = pelosKm ? fromYmd(pelosKm.dia) : f.mode === "edit" ? fromYmd(f.date) : everyOk ? addEvery(fromYmd(f.last || ymd(now)), f.every) : null;
-        const everyOutro = !!f.everyOutro || !EVERY_PRESETS.some((p) => p.n === f.every.n && p.unit === f.every.unit);
-        const warnOutro = !!f.warnOutro || !WARN_PRONTAS.includes(f.warn);
+        const everyOk = isValid(f.every, EVERY_MAX);
+        const byKm = everyOk ? this._kmNext(f, f.every) : null;
+        const next = byKm ? fromYmd(byKm.dia) : f.mode === "edit" ? fromYmd(f.date) : everyOk ? addEvery(fromYmd(f.last || ymd(now)), f.every) : null;
+        const everyOther = !!f.everyOutro || !EVERY_PRESETS.some((p) => p.n === f.every.n && p.unit === f.every.unit);
+        const warnOther = !!f.warnOutro || !WARN_READY.includes(f.warn);
         body = html`
           ${this._whoField("Quem faz")}
           ${this._renderRoomEquipFields(f, { multiRoom: true })}
-          <div class="field"><span class="flabel">A cada<span class="fl-val">· ${quanto(f.every)}</span></span>
-            <div class="chip-row cinco">${EVERY_PRESETS.map((p) => { const on = !everyOutro && f.every.n === p.n && f.every.unit === p.unit; return html`<button type="button" class="pick ${on ? "on" : ""}" aria-pressed=${on ? "true" : "false"} @click=${() => this._setForm({ every: { ...p }, everyOutro: false })}>${icon("repeat")}<span>${everyLabel(p)}</span></button>`; })}${outroBotao({ on: everyOutro, abre: () => this._setForm({ everyOutro: true }) })}</div>
-            ${everyOutro ? outroLinha({ e: f.every, max: EVERY_MAX, antes: "A cada", rotulo: "De quanto em quanto tempo", muda: (e) => this._setForm({ every: { n: e.n === "" ? "" : Number(e.n), unit: e.unit }, everyOutro: true }) }) : nothing}
+          <div class="field"><span class="flabel">A cada<span class="fl-val">· ${howMuch(f.every)}</span></span>
+            <div class="chip-row cinco">${EVERY_PRESETS.map((p) => { const on = !everyOther && f.every.n === p.n && f.every.unit === p.unit; return html`<button type="button" class="pick ${on ? "on" : ""}" aria-pressed=${on ? "true" : "false"} @click=${() => this._setForm({ every: { ...p }, everyOutro: false })}>${icon("repeat")}<span>${everyLabel(p)}</span></button>`; })}${otherButton({ on: everyOther, abre: () => this._setForm({ everyOutro: true }) })}</div>
+            ${everyOther ? otherRow({ e: f.every, max: EVERY_MAX, antes: "A cada", rotulo: "De quanto em quanto tempo", muda: (e) => this._setForm({ every: { n: e.n === "" ? "" : Number(e.n), unit: e.unit }, everyOutro: true }) }) : nothing}
           </div>
           ${f.mode === "add"
             ? this._dateField("Feito pela última vez", f.last, (v) => this._setForm({ last: v }), "kf-last", { kind: "passado" })
             : this._dateField("Próxima vez", f.date, (v) => this._setForm({ date: v }), "kf-date")}
           ${this._renderKmField()}
-          ${next ? html`<p class="next-line com-prev">${icon("calendar-check")}<span>Próxima: <b>${cap(dayLabel(next, now, { long: false }))}</b>${dayDiff(next, now) > 1 ? ` · em ${plural(dayDiff(next, now), "dia", "dias")}` : ""}${pelosKm && pelosKm.por === "km" ? ", pelos quilômetros" : ""}</span></p>` : nothing}
+          ${next ? html`<p class="next-line com-prev">${icon("calendar-check")}<span>Próxima: <b>${cap(dayLabel(next, now, { long: false }))}</b>${dayDiff(next, now) > 1 ? ` · em ${plural(dayDiff(next, now), "dia", "dias")}` : ""}${byKm && byKm.por === "km" ? ", pelos quilômetros" : ""}</span></p>` : nothing}
           ${this._pointsField()}
           <div class="field"><span class="flabel">Mostrar na tela inicial, antes da data</span>
-            <div class="seg seg-grid seis" role="radiogroup" aria-label="Mostrar na tela inicial">${WARN_PRONTAS.map((n) => { const on = !warnOutro && f.warn === n; return html`<button type="button" class=${on ? "on" : ""} role="radio" aria-checked=${on ? "true" : "false"} @click=${() => this._setForm({ warn: n, warnOutro: false })}>${icon("bell")}<span>${n === 1 ? "1 dia" : `${n} dias`}</span></button>`; })}${outroBotao({ seg: true, on: warnOutro, dito: quanto({ n: f.warn, unit: "dias" }), abre: () => this._setForm({ warnOutro: true }) })}</div>
-            ${warnOutro ? outroLinha({ e: { n: f.warn, unit: "dias" }, max: WARN_MAX, depois: "antes", rotulo: "Dias antes da data", muda: (e) => this._setForm({ warn: e.n === "" ? "" : Number(e.n) }) }) : nothing}
+            <div class="seg seg-grid seis" role="radiogroup" aria-label="Mostrar na tela inicial">${WARN_READY.map((n) => { const on = !warnOther && f.warn === n; return html`<button type="button" class=${on ? "on" : ""} role="radio" aria-checked=${on ? "true" : "false"} @click=${() => this._setForm({ warn: n, warnOutro: false })}>${icon("bell")}<span>${n === 1 ? "1 dia" : `${n} dias`}</span></button>`; })}${otherButton({ seg: true, on: warnOther, dito: howMuch({ n: f.warn, unit: "dias" }), abre: () => this._setForm({ warnOutro: true }) })}</div>
+            ${warnOther ? otherRow({ e: { n: f.warn, unit: "dias" }, max: WARN_MAX, depois: "antes", rotulo: "Dias antes da data", muda: (e) => this._setForm({ warn: e.n === "" ? "" : Number(e.n) }) }) : nothing}
           </div>
           ${this._calField()}
           ${notes}`;
@@ -689,16 +689,16 @@ export const KindForm = (Base) =>
         ${this._sheetHead(f.mode === "add" ? "Adicionar" : `Editar ${ui.label.toLowerCase()}`)}
         ${f.mode === "add" ? this._renderModelChips(K) : nothing}
         ${/* O nome antes do Trazer de mensagem ou foto */ ""}
-        ${this._campoTitulo(titles[0], titles[1])}
+        ${this._titleField(titles[0], titles[1])}
         ${f.mode === "add" && this._aiOn && this._aiOn() ? this._renderImportTiles() : nothing}
         ${body}
-        ${!toGerencia && this._renderAnexosForm ? this._renderAnexosForm(f) : nothing}
+        ${!toGerencia && this._renderAttachmentsForm ? this._renderAttachmentsForm(f) : nothing}
         ${/* As chaves da janela, no último campo. Só com Configurações › Opções › Feriados ligado */ ""}
-        ${K === "remedio" ? this._renderEstoqueForm(f) : nothing}
-        ${this._renderFolhaForm(f)}
+        ${K === "remedio" ? this._renderStockForm(f) : nothing}
+        ${this._renderSheetForm(f)}
         ${K === "rotina"
           ? html`<div class="field" data-f="opcoes">
-              <span class="flabel">Opções${[this._etiquetaDe(f) && "etiqueta", this._aparelhoDe(f) && "aparelho"].some(Boolean) ? html`<span class="fl-val">· com ${[this._etiquetaDe(f) && "etiqueta", this._aparelhoDe(f) && "aparelho"].filter(Boolean).join(" e ")}</span>` : nothing}</span>
+              <span class="flabel">Opções${[this._tagOf(f) && "etiqueta", this._deviceFrom(f) && "aparelho"].some(Boolean) ? html`<span class="fl-val">· com ${[this._tagOf(f) && "etiqueta", this._deviceFrom(f) && "aparelho"].filter(Boolean).join(" e ")}</span>` : nothing}</span>
               <div class="opt-rows">
                 ${this._app("feriados", true) !== false
                   ? html`<div class="row">
@@ -706,8 +706,8 @@ export const KindForm = (Base) =>
                       <label class="switch"><input type="checkbox" switch role="switch" .checked=${!!f.skipHolidays} @change=${(e) => this._setForm({ skipHolidays: e.target.checked })} aria-label="Pular feriados" /><span class="track"></span></label>
                     </div>`
                   : nothing}
-                ${this._renderEtiqueta(f)}
-                ${this._renderAparelho(f)}
+                ${this._renderTag(f)}
+                ${this._renderDevice(f)}
               </div>
             </div>`
           : nothing}

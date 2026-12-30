@@ -9,7 +9,7 @@ SHAPES = {
     "epic": {"cliente": r"[0-9a-f]{32}", "segredo": r"[0-9a-f]{32}"},
     "gog": {"cliente": r"\d{10,25}", "segredo": r"[0-9a-f]{64}"},
     "xbox": {"cliente": UUID},
-    "amazon": {"aparelho": r"A[0-9A-Z]{9,15}", "versao": VERSION, "programa": VERSION, "chave": UUID},
+    "amazon": {"aparelho": r"A[0-9A-Z]{9,15}", "versao": VERSION, "programa": VERSION, "sistema": VERSION, "chave": UUID},
     "ea": {"cliente": r"[A-Z][A-Z0-9_]{3,40}", "consulta": r"[A-Z][A-Z0-9-]{3,40}"},
     "ubisoft": {"aplicativo": UUID},
     "psn": {"acesso": r"[A-Za-z0-9+/]{40,120}={0,2}", "compras": r"[0-9a-f]{64}"},

@@ -19,7 +19,7 @@ FORM = ("id", "app", "banco", "forma")
 
 def _items(path, key, valid, when_broken):
     try:
-        found = safe_files.ler_json(path).get(key)
+        found = safe_files.read_json(path).get(key)
     except OSError:  # não existe, ou o cartão não leu desta vez
         return []
     except (ValueError, AttributeError):
@@ -30,9 +30,9 @@ def _items(path, key, valid, when_broken):
 
 def _save(path, key, items):
     if items:
-        safe_files.gravar(path, json.dumps({key: items}, ensure_ascii=False, indent=1), 0o600)
+        safe_files.write(path, json.dumps({key: items}, ensure_ascii=False, indent=1), 0o600)
     else:
-        safe_files.apagar(path)
+        safe_files.delete(path)
 
 
 def _is_text(item):
@@ -50,14 +50,14 @@ def _is_form(item):
 def pending(now=None):
     """Os que ainda valem, do mais novo para o mais velho; os de mais de 7 dias não saem daqui nem para a tela."""
     since = (now or datetime.now()) - KEEP
-    found = _items(PENDING_FILE, "avisos", _is_text, safe_files.apagar)  # o arquivo estragado sai: o texto não pode passar dos 7 dias
+    found = _items(PENDING_FILE, "avisos", _is_text, safe_files.delete)  # o arquivo estragado sai: o texto não pode passar dos 7 dias
     return sorted((x for x in found if datetime.fromisoformat(x["quando"]) > since), key=lambda x: x["quando"], reverse=True)
 
 
 def drop_expired(now=None):
     """Tira do disco o que passou de 7 dias."""
     left = pending(now)
-    if len(left) != len(_items(PENDING_FILE, "avisos", lambda x: True, safe_files.apagar)):
+    if len(left) != len(_items(PENDING_FILE, "avisos", lambda x: True, safe_files.delete)):
         save_pending(left)
 
 
@@ -71,7 +71,7 @@ def has_pending_file():
 
 def learned():
     """As formas aprendidas, da mais nova para a mais velha: {id, app, banco, forma, compra, cartao}."""
-    return _items(LEARNED_FILE, "formas", _is_form, lambda path: safe_files.guardar_ruim(path, log=settings.log))
+    return _items(LEARNED_FILE, "formas", _is_form, lambda path: safe_files.store_bad(path, log=settings.log))
 
 
 def save_learned(items):
@@ -80,4 +80,4 @@ def save_learned(items):
 
 def forget_pending():
     """O Começar do zero e a chave desligada."""
-    safe_files.apagar(PENDING_FILE)
+    safe_files.delete(PENDING_FILE)

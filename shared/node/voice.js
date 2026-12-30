@@ -4,7 +4,7 @@
  * (Mais › Integrações › Falar), or else the one of the preferred Assist pipeline
  * (Configurações › Assistentes de voz; with Home Assistant Cloud, stt.home_assistant_cloud),
  * with its language; without a pipeline, the first stt.* entity. The Gemini and the ChatGPT of the CorrerIA are
- * more engines (shared/correria.js, paraFalar), only for who chooses them.
+ * more engines (shared/correria.js, toSpeak), only for who chooses them.
  *
  * The audio comes from the app as raw PCM, 16 kHz, 16-bit, mono (what Assist sends too).
  */
@@ -12,8 +12,8 @@ import http from "node:http";
 import https from "node:https";
 
 const coded = (code, message) => Object.assign(new Error(message), { code });
-const SEM_RESPOSTA = "O Home Assistant não respondeu. Espere um pouco e tente de novo.";
-const SEM_MOTOR = "Para falar em vez de digitar, o Home Assistant precisa de um assistente de voz com fala para texto. Crie um no Home Assistant, em Configurações › Assistentes de voz. Com o Home Assistant Cloud, ele já vem pronto.";
+const NO_ANSWER = "O Home Assistant não respondeu. Espere um pouco e tente de novo.";
+const NO_ENGINE = "Para falar em vez de digitar, o Home Assistant precisa de um assistente de voz com fala para texto. Crie um no Home Assistant, em Configurações › Assistentes de voz. Com o Home Assistant Cloud, ele já vem pronto.";
 
 /**
  * POST with the header names exactly as written. The Supervisor's proxy (http://supervisor/core/api)
@@ -35,7 +35,7 @@ function postRaw(url, headers, body, timeoutMs) {
   });
 }
 
-const NAO_ENTENDI = "Não entendi. Tente de novo, mais perto do microfone.";
+const NOT_UNDERSTOOD = "Não entendi. Tente de novo, mais perto do microfone.";
 
 export const VOICE_RATE = 16000;
 const MIN_BYTES = VOICE_RATE * 2 * 0.4; // under 0.4 s: nothing was said
@@ -71,7 +71,7 @@ export class Voice {
     let pipes = [];
     let preferred = null;
     let states = [];
-    let mudo = false; // Home Assistant did not answer: what it has is not known
+    let isMuted = false; // Home Assistant did not answer: what it has is not known
     // the two at once: with Home Assistant away each one waits for it (shared/ha.js), and one after the other took twice as long
     await Promise.all([
       this.ha.send({ type: "assist_pipeline/pipeline/list" }).then(
@@ -80,14 +80,14 @@ export class Voice {
           preferred = r && r.preferred_pipeline;
         },
         (err) => {
-          if (err.code !== "unknown_command") mudo = true; // without the assistants in it, it says so
+          if (err.code !== "unknown_command") isMuted = true; // without the assistants in it, it says so
           this.log.warn(`Assistentes de voz: ${err.message}`);
         },
       ),
       this.ha.send({ type: "get_states" }, 15000).then(
         (r) => (states = r || []),
         (err) => {
-          mudo = true;
+          isMuted = true;
           this.log.warn(`Fala para texto: ${err.message}`);
         },
       ),
@@ -111,8 +111,8 @@ export class Voice {
       const e = list.find((x) => x.id === p.stt_engine);
       auto = { engine: p.stt_engine, language: p.stt_language || p.language || null, name: (e && !/\(assistente de voz\)$/.test(e.name) && e.name) || p.name || p.stt_engine };
     } else if (list[0]) auto = { engine: list[0].id, language: list[0].language, name: list[0].name };
-    const value = { list, auto, fora: mudo && !list.length };
-    if (!mudo) this.optCache = { at: Date.now(), value };
+    const value = { list, auto, fora: isMuted && !list.length };
+    if (!isMuted) this.optCache = { at: Date.now(), value };
     return value;
   }
 
@@ -133,20 +133,20 @@ export class Voice {
   }
 
   /** The Gemini and the ChatGPT of the CorrerIA, the ones that can be used now (the same ids of the AI selects). */
-  _centrais() {
+  _hubs() {
     return this.central ? this.central.opcoes() : [];
   }
 
   /** The one of them the person chose. */
-  _daCentral() {
+  _fromCentral() {
     const want = this.pick();
-    return want && this._centrais().find((x) => x.id === want);
+    return want && this._hubs().find((x) => x.id === want);
   }
 
   /** {engine, language, name, chosen} of the speech-to-text to use, or null. Kept a minute. o: the options(), when at hand. */
   async engine(o = null) {
     const want = this.pick() || "";
-    const g = this._daCentral();
+    const g = this._fromCentral();
     if (g) return { engine: g.id, language: "pt-BR", name: g.name, chosen: true };
     if (this.cache && this.cache.want === want && Date.now() - this.cache.at < 60000) return this.cache.value;
     if (!o) o = await this.options();
@@ -164,7 +164,7 @@ export class Voice {
     const want = this.pick() || "";
     const o = await this.options();
     const e = await this.engine(o);
-    const list = [...o.list, ...this._centrais()];
+    const list = [...o.list, ...this._hubs()];
     const base = {
       selected: want,
       missing: !!want && !list.some((x) => x.id === want),
@@ -172,8 +172,8 @@ export class Voice {
       auto: o.auto ? { engine: o.auto.engine, name: o.auto.name } : null,
     };
     // fora: not known; the steps to set it up would not help
-    if (!e && o.fora) return { ready: false, fora: true, reason: SEM_RESPOSTA, ...base };
-    if (!e) return { ready: false, reason: SEM_MOTOR, ...base };
+    if (!e && o.fora) return { ready: false, fora: true, reason: NO_ANSWER, ...base };
+    if (!e) return { ready: false, reason: NO_ENGINE, ...base };
     return { ready: true, engine: e.engine, language: e.language, name: e.name, chosen: e.chosen, ...base };
   }
 
@@ -181,15 +181,15 @@ export class Voice {
   async text(pcm) {
     if (!pcm || pcm.length < MIN_BYTES) throw coded("invalid_format", "Não ouvi nada. Toque no microfone e fale.");
     if (pcm.length > MAX_VOICE_BYTES) throw coded("invalid_format", "Fale até 2 minutos de cada vez.");
-    const g = this._daCentral();
+    const g = this._fromCentral();
     if (g) {
       const text = await this.central.texto(g.id, pcm);
-      if (!text) throw coded("not_understood", NAO_ENTENDI);
+      if (!text) throw coded("not_understood", NOT_UNDERSTOOD);
       return { text, engine: g.id, name: g.name };
     }
     const o = await this.options();
     const e = await this.engine(o);
-    if (!e) throw o.fora ? coded("failed", SEM_RESPOSTA) : coded("no_stt", SEM_MOTOR);
+    if (!e) throw o.fora ? coded("failed", NO_ANSWER) : coded("no_stt", NO_ENGINE);
     // the technical part goes to the log; the screen says what to do (as in the CorrerIA and the OdisseIA)
     let res;
     try {
@@ -206,13 +206,13 @@ export class Voice {
     } catch (err) {
       this.forget();
       this.log.warn(`Fala para texto (${e.engine}): ${err.message}`);
-      throw coded("failed", SEM_RESPOSTA);
+      throw coded("failed", NO_ANSWER);
     }
     if (res.status < 200 || res.status >= 300) {
       this.forget();
       this.log.warn(`Fala para texto (${e.engine}): ${res.status} ${res.text.slice(0, 200)}`);
       // 502, 503 and 504 are of the proxy in front of it (the Supervisor): Home Assistant is restarting
-      if ([502, 503, 504].includes(res.status)) throw coded("failed", SEM_RESPOSTA);
+      if ([502, 503, 504].includes(res.status)) throw coded("failed", NO_ANSWER);
       throw coded("failed", res.status === 415 || res.status === 400 ? "A fala para texto não aceitou o áudio. Tente de novo." : "A fala para texto do Home Assistant falhou. Tente de novo.");
     }
     let j = {};
@@ -222,7 +222,7 @@ export class Voice {
       /* not JSON */
     }
     const text = String(j.text || "").trim();
-    if (j.result !== "success" || !text) throw coded("not_understood", NAO_ENTENDI);
+    if (j.result !== "success" || !text) throw coded("not_understood", NOT_UNDERSTOOD);
     return { text, engine: e.engine, name: e.name };
   }
 }

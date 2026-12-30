@@ -14,11 +14,11 @@ DATA, SHARE = f"{SP}/rvl-data", f"{SP}/rvl-share"
 for d in (DATA, SHARE): shutil.rmtree(d, ignore_errors=True)
 os.makedirs(SHARE); os.makedirs(DATA)
 def start(extra=None):
-    with open(f"{SP}/rvl_fake.log", "w") as saida:
-        f = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo", **(extra or {})), stdout=saida, stderr=subprocess.STDOUT)
+    with open(f"{SP}/rvl_fake.log", "w") as exit_:
+        f = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo", **(extra or {})), stdout=exit_, stderr=subprocess.STDOUT)
     time.sleep(0.6)
-    with open(f"{SP}/rvl_app.log", "w") as saida:
-        a = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=saida, stderr=subprocess.STDOUT)
+    with open(f"{SP}/rvl_app.log", "w") as exit_:
+        a = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=exit_, stderr=subprocess.STDOUT)
     time.sleep(1.2)
     return [f, a]
 procs = start()
@@ -54,9 +54,9 @@ async def main():
             return await sheet.locator(".imp-row").evaluate_all("(els) => els.map((e) => [e.querySelector('.imp-text').value, (e.querySelector('.imp-dest .dname') || {}).textContent || ''])")
         r = await rows(); print("ROWS:", r)
         check(len(r) == 3 and all(d for _, d in r), "every item shows its list")
-        leite = [d for t, d in r if "leite" in t.lower()]
+        milk = [d for t, d in r if "leite" in t.lower()]
         others = [d for t, d in r if "leite" not in t.lower()]
-        check(leite and "Shopping" in leite[0], f"the AI puts the milk in the shopping list ({leite})")
+        check(milk and "Shopping" in milk[0], f"the AI puts the milk in the shopping list ({milk})")
         check(others and all(d == "Casa" for d in others), f"the rest stays in Casa ({others})")
         btn = sheet.locator(".btn.primary").last
         check("em 2 listas" in await btn.inner_text(), f"button: 2 lists ({await btn.inner_text()!r})")
@@ -73,12 +73,12 @@ async def main():
         check(await sheet.locator(".chip-row.grid .pick.on").count() == 1, "the Casa chip is on")
         # one by one
         sel = sheet.locator(".imp-row select")
-        i_leite = [k for k, (t, _) in enumerate(r) if "leite" in t.lower()][0]
+        i_milk = [k for k, (t, _) in enumerate(r) if "leite" in t.lower()][0]
         i_lamp = [k for k, (t, _) in enumerate(r) if "lâmpada" in t.lower()][0]
-        await sel.nth(i_leite).select_option("todo.notas_da_assistente_shopping_list"); await pg.wait_for_timeout(200)
+        await sel.nth(i_milk).select_option("todo.notas_da_assistente_shopping_list"); await pg.wait_for_timeout(200)
         await sel.nth(i_lamp).select_option("todo.notas_da_assistente_to_do_list"); await pg.wait_for_timeout(200)
         r = await rows(); print("ROWS:", r)
-        check("Shopping" in r[i_leite][1] and "To-do" in r[i_lamp][1], f"each row its list ({r})")
+        check("Shopping" in r[i_milk][1] and "To-do" in r[i_lamp][1], f"each row its list ({r})")
         check(await sheet.locator(".chip-row.grid .pick.on").count() == 0, "no chip on when the lists differ")
         check("em 3 listas" in await btn.inner_text(), f"button: 3 lists ({await btn.inner_text()!r})")
         box = await sheet.locator(".imp-dest").first.bounding_box()

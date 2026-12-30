@@ -10,14 +10,14 @@ import unicodedata
 import urllib.request
 
 # o que sobra do nome depois delas: «Max anual» e «Plano Max» são a HBO Max; «Claude Max» não é
-GENERICAS = {"a", "anual", "anuncios", "assinatura", "basico", "casa", "com", "da", "de", "do", "familia", "mensal", "o", "padrao", "plano", "platinum",
+GENERICS = {"a", "anual", "anuncios", "assinatura", "basico", "casa", "com", "da", "de", "do", "familia", "mensal", "o", "padrao", "plano", "platinum",
              "premium", "sem", "standard", "streaming", "tv", "ultimate"}
 TABLE = "streamings"
-MAX_SERVICOS, MAX_KNOWN, FEWEST_KNOWN = 60, 24, 5
+MAX_SERVICES, MAX_KNOWN, FEWEST_KNOWN = 60, 24, 5
 WORD, LEAVING_ID = re.compile(r"[a-z0-9]+(?: [a-z0-9]+)*\*?"), re.compile(r"[a-z0-9]{2,30}")
 
 
-def palavras(n):
+def words(n):
     """Minúsculas, sem acento, só letras e números; o + vira plus («Disney+» e «Disney Plus» ficam iguais)."""
     s = unicodedata.normalize("NFKD", str(n or "").lower().replace("+", " plus "))
     return " ".join(re.sub(r"[^a-z0-9]+", " ", "".join(c for c in s if not unicodedata.combining(c))).split())
@@ -28,7 +28,7 @@ def _is_name(v):
 
 
 def check_table(data):
-    """Confere a tabela ({"servicos": [{nome, palavras, exatas?, saida?}], "iguais": {o outro nome: o nome}}); levanta ValueError."""
+    """Confere a tabela ({"servicos": [{nome, palavras, exatas?, saida?}], "iguais": {o outro nome: o nome}, "lojas"?: [os de iguais que também alugam]}); levanta ValueError."""
     rows, same = (data.get("servicos"), data.get("iguais")) if isinstance(data, dict) else (None, None)
     if not isinstance(rows, list) or not FEWEST_KNOWN <= len(rows) <= MAX_KNOWN or not all(isinstance(r, dict) and _is_name(r.get("nome")) for r in rows) or len({r["nome"] for r in rows}) != len(rows):
         raise ValueError("os streamings")
@@ -40,6 +40,8 @@ def check_table(data):
             raise ValueError(f"a saída de {r['nome']}")
     if not isinstance(same, dict) or not all(isinstance(k, str) and WORD.fullmatch(k) and v in {r["nome"] for r in rows} for k, v in same.items()):
         raise ValueError("os nomes iguais")
+    if not isinstance(data.get("lojas", []), list) or not all(isinstance(w, str) and w in same for w in data.get("lojas", [])):
+        raise ValueError("as lojas")
 
 
 def _bundled():
@@ -52,7 +54,7 @@ _now = {"source": []}  # source: os que o TMDB tem no Brasil (services/streaming
 
 def use_table(data):
     """Passa a valer esta tabela: a de app/tables ou a mais nova que o data/tables.py baixou."""
-    _now.update(names=[r["nome"] for r in data["servicos"]], same=data["iguais"], alone={w: r["nome"] for r in data["servicos"] for w in r.get("exatas", ())},
+    _now.update(names=[r["nome"] for r in data["servicos"]], same=data["iguais"], rents=frozenset(data.get("lojas", ())), alone={w: r["nome"] for r in data["servicos"] for w in r.get("exatas", ())},
                 leaving={r["nome"]: r["saida"] for r in data["servicos"] if r.get("saida")},
                 patterns=[(r["nome"], re.compile("|".join(rf"\b{re.escape(w.rstrip('*'))}" + ("" if w.endswith("*") else r"\b") for w in r["palavras"]))) for r in data["servicos"]])
 
@@ -81,83 +83,88 @@ def leaving_ids():
     return _now["leaving"]
 
 
-def nome_servico(n):
-    return _now["same"].get(palavras(n), n)
+def service_name(n):
+    return _now["same"].get(words(n), n)
+
+
+def platform_name(n):
+    """O mesmo, fora das assinaturas: um nome que também é de uma loja que aluga («Apple TV») fica como veio."""
+    return n if words(n) in _now["rents"] else service_name(n)
 
 
 def recognize(name):
     """O nome daqui de um serviço que o TMDB chama de outro jeito («Amazon Prime Video» é o Prime Video); vazio no que a tabela não tem."""
-    words = palavras(name)
-    return _now["same"].get(words) or _now["alone"].get(words) or next((n for n, pattern in _now["patterns"] if pattern.search(words)), "")
+    word_list = words(name)
+    return _now["same"].get(word_list) or _now["alone"].get(word_list) or next((n for n, pattern in _now["patterns"] if pattern.search(word_list)), "")
 
 
-def de_assinaturas(nomes, outros=()):
+def from_subscriptions(names, other_items=()):
     """Os serviços que essas assinaturas pagam: os conhecidos, pelo que os denuncia, e os outros (os dos títulos da casa), pelo nome
     inteiro. «Combo Disney+ e HBO Max» são dois."""
-    achou = []
-    for n in nomes:
-        p = palavras(n)
-        achou += [s for s, pattern in _now["patterns"] if pattern.search(p)]
-        resto = " ".join(x for x in p.split() if x not in GENERICAS)
-        if resto in _now["alone"]:
-            achou.append(_now["alone"][resto])
-        achou += [s for s in outros if len(palavras(s)) > 3 and f" {palavras(s)} " in f" {p} "]
-    achou = set(achou)
-    return [s for s in dict.fromkeys(known() + _now["names"] + sorted(outros)) if s in achou]
+    did_find = []
+    for n in names:
+        p = words(n)
+        did_find += [s for s, pattern in _now["patterns"] if pattern.search(p)]
+        rest = " ".join(x for x in p.split() if x not in GENERICS)
+        if rest in _now["alone"]:
+            did_find.append(_now["alone"][rest])
+        did_find += [s for s in other_items if len(words(s)) > 3 and f" {words(s)} " in f" {p} "]
+    did_find = set(did_find)
+    return [s for s in dict.fromkeys(known() + _now["names"] + sorted(other_items)) if s in did_find]
 
 
-def limpar_decisoes(v):
+def clear_decisions(v):
     """{serviço: true (a pessoa marcou) ou false (desmarcou)}, só o que ela tocou."""
     out = {}
     for n, on in (v.items() if isinstance(v, dict) else ()):
-        n = nome_servico(" ".join(str(n).split())[:60])
+        n = service_name(" ".join(str(n).split())[:60])
         if n and isinstance(on, bool):
             out[n] = on
-    return dict(list(out.items())[:MAX_SERVICOS])
+    return dict(list(out.items())[:MAX_SERVICES])
 
 
-def limpar_nomes(v):
-    nomes = [nome_servico(" ".join(x.split())[:60]) for x in (v if isinstance(v, list) else []) if isinstance(x, str) and x.strip()]
-    return list(dict.fromkeys(nomes))[:MAX_SERVICOS]
+def clean_names(v):
+    names = [service_name(" ".join(x.split())[:60]) for x in (v if isinstance(v, list) else []) if isinstance(x, str) and x.strip()]
+    return list(dict.fromkeys(names))[:MAX_SERVICES]
 
 
-def da_casa(ajustes):
+def of_home(settings):
     """Os marcados: o que a pessoa decidiu e, no que ela não tocou, o que o GerencIA diz."""
-    decididos, gerencia = ajustes.get("servicos") or {}, ajustes.get("servicos_gerencia") or []
-    return [n for n in dict.fromkeys(known() + list(gerencia) + list(decididos)) if decididos.get(n, n in gerencia)]
+    decided, gerencia = settings.get("servicos") or {}, settings.get("servicos_gerencia") or []
+    return [n for n in dict.fromkeys(known() + list(gerencia) + list(decided)) if decided.get(n, n in gerencia)]
 
 
-def todos(ajustes, titulos):
+def all_items(settings, title_list):
     """Os botões das Opções: os conhecidos do Brasil e, em ordem alfabética, os outros dos títulos da casa, do GerencIA e das decisões."""
-    outros = {n for t in titulos for k in ("assinatura", "gratis") for n in (t.get("onde") or {}).get(k) or []}
-    outros |= set(ajustes.get("servicos_gerencia") or []) | {n for n, on in (ajustes.get("servicos") or {}).items() if on}
+    other_items = {n for t in title_list for k in ("assinatura", "gratis") for n in (t.get("onde") or {}).get(k) or []}
+    other_items |= set(settings.get("servicos_gerencia") or []) | {n for n, on in (settings.get("servicos") or {}).items() if on}
     first = known()
-    return (first + sorted(outros - set(first), key=palavras))[:MAX_SERVICOS]
+    return (first + sorted(other_items - set(first), key=words))[:MAX_SERVICES]
 
 
-def conexao(arq):
+def connection(file):
     """O integracao.json do GerencIA, ou None: sem ele, sem a chave ou de uma versão que não diz as assinaturas (antes)."""
     try:
-        with open(arq, encoding="utf-8") as f:
+        with open(file, encoding="utf-8") as f:
             c = json.load(f)
     except (OSError, ValueError):
         return None
-    certo = isinstance(c, dict) and c.get("chave") and str(c.get("assinaturas") or "").startswith("/api/integracao/") and (c.get("url") or c.get("ip_url"))
-    return c if certo else None
+    correct = isinstance(c, dict) and c.get("chave") and str(c.get("assinaturas") or "").startswith("/api/integracao/") and (c.get("url") or c.get("ip_url"))
+    return c if correct else None
 
 
-def ler_assinaturas(c, timeout=10):
+def read_subscriptions(c, timeout=10):
     """Os nomes das assinaturas de agora no GerencIA. Fechado, desligado ou com outra resposta, o erro (quem chama fica com a última)."""
-    erro = OSError("sem endereço")
+    error = OSError("sem endereço")
     for base in [x for x in (c.get("url"), c.get("ip_url")) if x]:
         req = urllib.request.Request(str(base).rstrip("/") + str(c["assinaturas"]), headers={"Authorization": f"Bearer {c['chave']}", "X-App": "OdisseIA"})
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 d = json.loads(r.read(1_000_000))
-            nomes = d.get("assinaturas") if isinstance(d, dict) else None
-            if not isinstance(nomes, list):
+            names = d.get("assinaturas") if isinstance(d, dict) else None
+            if not isinstance(names, list):
                 raise ValueError("resposta sem as assinaturas")
-            return [n for n in nomes if isinstance(n, str)]
+            return [n for n in names if isinstance(n, str)]
         except (OSError, ValueError, http.client.HTTPException) as e:  # tenta o outro endereço
-            erro = e
-    raise erro
+            error = e
+    raise error

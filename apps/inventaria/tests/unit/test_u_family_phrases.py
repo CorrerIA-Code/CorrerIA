@@ -11,32 +11,32 @@ from _boot import helpers
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
-def le(*partes):
-    with open(os.path.join(ROOT, *partes), encoding="utf-8") as f:
+def le(*parts):
+    with open(os.path.join(ROOT, *parts), encoding="utf-8") as f:
         return f.read()
 
 
-class TestFrases(UnitBase):
+class TestSentences(UnitBase):
     def test_nao_consegui(self):
-        """Nenhum texto do app diz «Não deu para»: na família é «Não consegui»."""
-        for arq, fonte in (("o servidor", facade.source(os.path.join(ROOT, "app"))), ("app.js", helpers.screen_source()), ("index.html", le("app", "web", "index.html"))):
-            achou = [l.strip()[:120] for l in fonte.splitlines() if re.search(r"[\"'`>«(]N[ãa]o deu para", l)]
-            self.assertEqual(achou, [], arq)
+        """Nenhum texto do app diz «Não deu para»: na família é «Não consegui». A da resposta da IA que o app não lê é a única (o texts.md da ui-writing)."""
+        for file, source in (("o servidor", facade.source(os.path.join(ROOT, "app"))), ("app.js", helpers.screen_source()), ("index.html", le("app", "web", "index.html"))):
+            did_find = [l.strip()[:120] for l in source.splitlines() if re.search(r"[\"'`>«(]N[ãa]o deu para (?!ler a resposta da IA\. Tente de novo\.)", l)]
+            self.assertEqual(did_find, [], file)
 
     def test_o_app(self):
         """Todo app da família é «o»: o CronologIA, o MemorIA, o EconomIA…"""
-        errado = re.compile(r"\b(?:[Aa]|[Dd]a|[Nn]a|[Pp]ela|[Àà]) (?:CronologIA|MemorIA|EconomIA|OdisseIA|GerencIA|ResolvIA|InventarIA|CorrerIA)\b(?! Code)")
-        for nome, texto in (("a tela", helpers.screen_source()), ("requests_inventaria.py", le("app", "ai", "requests_inventaria.py")), ("DOCS.md", le("DOCS.md")), ("README.md", le("README.md"))):
-            self.assertEqual([m.group(0) for m in errado.finditer(texto)], [], nome)
+        wrong = re.compile(r"\b(?:[Aa]|[Dd]a|[Nn]a|[Pp]ela|[Àà]) (?:CronologIA|MemorIA|EconomIA|OdisseIA|GerencIA|ResolvIA|InventarIA|CorrerIA)\b(?! Code)")
+        for name, text in (("a tela", helpers.screen_source()), ("requests_inventaria.py", le("app", "ai", "requests_inventaria.py")), ("DOCS.md", le("DOCS.md")), ("README.md", le("README.md"))):
+            self.assertEqual([m.group(0) for m in wrong.finditer(text)], [], name)
 
     def test_sem_conexao_e_busca(self):
         js = helpers.screen_source()
-        for frase in ('"Home Assistant"}.`, "Tente de novo."]', 'app: ["O InventarIA não respondeu.", "Espere um pouco e tente de novo."]',
+        for sentence in ('"Home Assistant"}.`, "Tente de novo."]', 'app: ["O InventarIA não respondeu.", "Espere um pouco e tente de novo."]',
                       "Nada com esse nome. Tente outra palavra.", "Não consegui abrir o microfone. Tente de novo.", "As chaves das Integrações não vão junto."):
-            self.assertIn(frase, js)
+            self.assertIn(sentence, js)
         # o campo de busca das listas mora num lugar só (o procurar); à parte, o da barra lateral e o da foto na internet
-        campos = [l for l in js.splitlines() if re.search(r'<input[^>]*type="search"', l)]
-        self.assertEqual([next((n for n in ("const procurar", "side-busca", 'id="wq"') if n in l), l.strip()[:80]) for l in campos], ["side-busca", "const procurar", 'id="wq"'])
+        fields = [l for l in js.splitlines() if re.search(r'<input[^>]*type="search"', l)]
+        self.assertEqual([next((n for n in ("const searchFor", "side-busca", 'id="wq"') if n in l), l.strip()[:80]) for l in fields], ["side-busca", "const searchFor", 'id="wq"'])
         self.assertEqual(js.count("Nada com esse nome"), 1, "a frase de quando nada casa mora num lugar só")
 
     def test_zip_sem_chaves(self):

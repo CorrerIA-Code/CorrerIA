@@ -9,7 +9,7 @@ INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
 import asyncio, os, subprocess, time, shutil
 from playwright.async_api import async_playwright
-from database_lib import guardado
+from database_lib import kept
 SP = _os.environ["E2E_TMP"]; REPO = RESOLVIA
 DATA, SHARE = f"{SP}/rvx-data", f"{SP}/rvx-share"
 for d in (DATA, SHARE): shutil.rmtree(d, ignore_errors=True)
@@ -20,13 +20,13 @@ def check(c, label):
     print(("PASS " if c else "FAIL ") + label, flush=True)
     if c: n_ok += 1
     else: failed.append(label)
-with open(f"{SP}/rvx_fake.log", "w") as saida:
-    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo"), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rvx_fake.log", "w") as exit_:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo"), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-with open(f"{SP}/rvx_app.log", "w") as saida:
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, MEDIA_DIR=f"{SP}/rvx-media", PORT="8099"), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rvx_app.log", "w") as exit_:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, MEDIA_DIR=f"{SP}/rvx-media", PORT="8099"), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.2)
-def stored(): return guardado(DATA)
+def stored(): return kept(DATA)
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
         with contextlib.suppress(Exception):
@@ -107,20 +107,20 @@ async def main():
             await qf.locator("input[aria-label='Serviços externos']").evaluate("(x) => x.click()"); await pg.wait_for_timeout(900)
             after = (await qf.locator(".hint").first.inner_text()).strip()
             heads = [t.strip() for t in await a.locator(".panel .mais-head h2").all_inner_texts()]
-            ligado = await qf.locator("input[aria-label='Serviços externos']").is_checked()
-            await qf.screenshot(path=f"{SP}/shots/rvx-option-{'on' if ligado else 'off'}.png")
+            is_enabled = await qf.locator("input[aria-label='Serviços externos']").is_checked()
+            await qf.screenshot(path=f"{SP}/shots/rvx-option-{'on' if is_enabled else 'off'}.png")
             return before, after, heads
         before, after, heads = await ext_switch()
         check(heads[:4] == ["Prazos", "Exibição", "No Agora", "Quem faz"], f"Opções: Quem faz after No Agora ({heads})")
         check(before == after == "Quem faz cada item: vocês ou alguém de fora.", f"Serviços externos: the same sentence on and off ({before} / {after})")
         await wait_for(lambda: stored()["prefs"]["app"].get("ext_off") is True, "off: saved")
         await a.evaluate("(el) => el._go('/lista/todo.casa')"); await pg.wait_for_timeout(700)
-        portao = lambda: a.locator(".page .item", has_text="Consertar o portão").first
-        check(await portao().count() == 1 and await portao().locator(".tag.ext").count() == 0, "off: no tag on the task")
+        gate = lambda: a.locator(".page .item", has_text="Consertar o portão").first
+        check(await gate().count() == 1 and await gate().locator(".tag.ext").count() == 0, "off: no tag on the task")
         await a.evaluate("(el) => el._openAdd('todo.casa')"); await pg.wait_for_timeout(400)
         check(await sheet.locator(".flabel:text-is('Quem faz')").count() == 0, "off: no Quem faz in Novo item")
         await sheet.locator(".icon-btn[aria-label='Fechar']").click(); await pg.wait_for_timeout(300)
-        await portao().locator(".it-body").click(); await pg.wait_for_timeout(500)
+        await gate().locator(".it-body").click(); await pg.wait_for_timeout(500)
         check(await sheet.locator(".flabel:text-is('Quem faz')").count() == 0, "off: no Quem faz in Editar item")
         await sheet.locator("textarea").first.fill("Consertar o portão da frente")
         await sheet.locator(".btn.primary").last.click(); await pg.wait_for_timeout(1200)

@@ -16,13 +16,13 @@ globalThis.__APP_VERSION__ = "0.0.0";
 const defs = {};
 globalThis.customElements = { define: (n, c) => (defs[n] = c), get: (n) => defs[n] };
 globalThis.location = new URL("http://localhost:8099/");
-const guardado = {};
-globalThis.localStorage = { getItem: (k) => (k in guardado ? guardado[k] : null), setItem: (k, v) => (guardado[k] = String(v)), removeItem: (k) => delete guardado[k] };
+const kept = {};
+globalThis.localStorage = { getItem: (k) => (k in kept ? kept[k] : null), setItem: (k, v) => (kept[k] = String(v)), removeItem: (k) => delete kept[k] };
 const { installDom } = await import("../_dom.mjs");
 installDom();
 // the history of the test page as the browser's: the app goes from screen to screen by it
-for (const [nome, fn] of Object.entries({ pushState: (s) => (history.state = s), replaceState: (s) => (history.state = s), back() {}, forward() {}, go() {} }))
-  if (typeof history[nome] !== "function") history[nome] = fn;
+for (const [name, fn] of Object.entries({ pushState: (s) => (history.state = s), replaceState: (s) => (history.state = s), back() {}, forward() {}, go() {} }))
+  if (typeof history[name] !== "function") history[name] = fn;
 const { render, controls } = await import("../_lit.mjs");
 await import("../../frontend/src/core/cronologia-app.js");
 const { MockApi } = await import("../../frontend/preview/mock-api.js");
@@ -31,7 +31,7 @@ const { MENU, CONFIG_TABS, viewOf } = await import("../../frontend/src/core/rout
 const PATHS = ["", "/calendario", "/recompensas", "/rotinas", "/agendas", "/mais", "/config",
   ...MENU.map(([, p]) => p), ...CONFIG_TABS.map(([k]) => `/config/${k}`)];
 
-async function abrir() {
+async function open() {
   const App = defs["cronologia-app"];
   const app = new App();
   // drawn without a page around it, the app has no root of its own to look into (in the browser, its shadow root):
@@ -45,24 +45,24 @@ async function abrir() {
 }
 
 // three draws in a row, as Lit would do after each change: none may throw nor go back to the boot message
-function desenha(app, onde) {
+function draws(app, where) {
   let html = "";
-  for (const vez of [1, 2, 3]) {
+  for (const occasion of [1, 2, 3]) {
     html = render(app.render()).html;
-    assert.doesNotMatch(html, /boot-msg/, `${onde}: draw ${vez}`);
+    assert.doesNotMatch(html, /boot-msg/, `${where}: draw ${occasion}`);
   }
   return html;
 }
 
 describe("every screen of the app, drawn again and again", () => {
-  for (const largura of [390, 1280]) {
-    it(`each path of routes.js, ${largura} px`, async () => {
-      globalThis.innerWidth = largura;
-      const app = await abrir();
+  for (const width of [390, 1280]) {
+    it(`each path of routes.js, ${width} px`, async () => {
+      globalThis.innerWidth = width;
+      const app = await open();
       for (const p of PATHS) {
         app._path = p;
         const v = viewOf(p);
-        const html = desenha(app, p || "/");
+        const html = draws(app, p || "/");
         assert.ok(html.length > 500, `${p || "/"}: something drawn (${v.name}${v.tab ? ` › ${v.tab}` : ""})`);
       }
     });
@@ -73,78 +73,78 @@ describe("every screen of the app, drawn again and again", () => {
 // throws a broken-code error (a method that is not a function, a property of undefined: the kind of the 1.145.0). What the
 // test page lacks (a camera, the clipboard, a file chooser) is a gap of the test page, not of the app: it is counted apart
 // and does not fail.
-const QUEBRADO = /is not a function|Cannot read properties of (undefined|null)|is not iterable|is not defined/;
+const BROKEN = /is not a function|Cannot read properties of (undefined|null)|is not iterable|is not defined/;
 describe("every button of every screen can be pressed", () => {
-  for (const largura of [390, 1280]) {
-    it(`each screen, ${largura} px: the app keeps drawing, and no press breaks`, async () => {
-      globalThis.innerWidth = largura;
-      const app = await abrir();
-      const quebrados = [];
-      let apertados = 0;
+  for (const width of [390, 1280]) {
+    it(`each screen, ${width} px: the app keeps drawing, and no press breaks`, async () => {
+      globalThis.innerWidth = width;
+      const app = await open();
+      const broken = [];
+      let cramped = 0;
       for (const p of PATHS) {
-        const ver = () => {
+        const view = () => {
           app._path = p;
           app._sheet = null;
-          app._sair = false;
+          app._leaving = false;
           return controls(app.render()).filter((c) => c.on.click);
         };
-        const n = ver().length;
+        const n = view().length;
         for (let i = 0; i < n; i++) {
-          const c = ver()[i];
+          const c = view()[i];
           if (!c) break;
-          apertados++;
-          const anota = (e) => {
-            if (QUEBRADO.test(String(e && e.message))) quebrados.push(`${p || "/"} › ${c.text || c.aria}: ${e.message}`);
+          cramped++;
+          const notesDown = (e) => {
+            if (BROKEN.test(String(e && e.message))) broken.push(`${p || "/"} › ${c.text || c.aria}: ${e.message}`);
           };
           try {
             const r = c.on.click({ preventDefault() {}, stopPropagation() {}, target: {}, currentTarget: {} });
             // what goes on after the 300 ms (a call to the api that answers later) is still checked
-            if (r && typeof r.then === "function") r.catch(anota);
+            if (r && typeof r.then === "function") r.catch(notesDown);
             await Promise.race([r, new Promise((ok) => setTimeout(ok, 300))]);
           } catch (e) {
-            anota(e);
+            notesDown(e);
           }
-          desenha(app, `${p || "/"} after «${c.text || c.aria}»`);
+          draws(app, `${p || "/"} after «${c.text || c.aria}»`);
         }
       }
       await new Promise((ok) => setTimeout(ok, 500));
-      assert.ok(apertados > 100, `many buttons pressed (${apertados})`);
-      assert.deepEqual(quebrados, [], "no press throws a broken-code error");
+      assert.ok(cramped > 100, `many buttons pressed (${cramped})`);
+      assert.deepEqual(broken, [], "no press throws a broken-code error");
     });
   }
 
   // the same inside each sheet: each button pressed from the sheet as it opens (prepara opens it again each time)
-  async function apertaTudo(app, onde, prepara) {
-    const quebrados = [];
-    const ver = () => {
+  async function squeezeAll(app, where, prepares) {
+    const broken = [];
+    const view = () => {
       app._sheet = null;
-      app._sair = false;
-      prepara();
+      app._leaving = false;
+      prepares();
       return app._sheet ? controls(app.render()).filter((c) => c.on.click) : [];
     };
-    const n = ver().length;
+    const n = view().length;
     for (let i = 0; i < n; i++) {
-      const c = ver()[i];
+      const c = view()[i];
       if (!c) break;
-      const anota = (e) => {
-        if (QUEBRADO.test(String(e && e.message))) quebrados.push(`${onde} › ${c.text || c.aria}: ${e.message}`);
+      const notesDown = (e) => {
+        if (BROKEN.test(String(e && e.message))) broken.push(`${where} › ${c.text || c.aria}: ${e.message}`);
       };
       try {
         const r = c.on.click({ preventDefault() {}, stopPropagation() {}, target: {}, currentTarget: {} });
-        if (r && typeof r.then === "function") r.catch(anota);
+        if (r && typeof r.then === "function") r.catch(notesDown);
         await Promise.race([r, new Promise((ok) => setTimeout(ok, 300))]);
       } catch (e) {
-        anota(e);
+        notesDown(e);
       }
-      desenha(app, `${onde} after «${c.text || c.aria}»`);
+      draws(app, `${where} after «${c.text || c.aria}»`);
     }
-    return { n, quebrados };
+    return { n, quebrados: broken };
   }
 
   it("each sheet: every button pressed, from the sheet as it opens", async () => {
     globalThis.innerWidth = 390;
-    const app = await abrir();
-    const casos = [
+    const app = await open();
+    const cases = [
       ["new event", () => ((app._path = ""), app._openForm({}))],
       ...["remedio", "conta", "rotina", "manutencao"].map((kind) => [`new ${kind}`, () => ((app._path = ""), app._openKindForm({ kind }))]),
       ["Ler com IA", () => ((app._path = ""), app._openImport("pick"))],
@@ -158,163 +158,163 @@ describe("every button of every screen can be pressed", () => {
       ["bring tasks", () => ((app._path = "/mais/rotinas"), app._openSheet("bring", { step: "pick", listId: null, preview: null, chosen: [], cal: app._kindCal("rotina"), error: null, busy: false }))],
     ];
     // and the sheet of events of each kind that the MockApi has, with their edit forms
-    const agora = new Date();
-    const de = new Date(agora.getFullYear(), agora.getMonth() - 1, 1), ate = new Date(agora.getFullYear(), agora.getMonth() + 2, 1);
-    app._store.ensure(de, ate);
-    for (let i = 0; i < 50 && !app._store.query(de, ate).length; i++) await new Promise((r) => setTimeout(r, 20));
-    const vistos = new Set();
-    for (const e of app._store.query(de, ate)) {
-      const tipo = String((e.description || "").match(/#[a-zçã]+/i) || "simples");
-      if (vistos.has(tipo) || e.gerencia || e.movedDone) continue;
-      vistos.add(tipo);
-      casos.push([`the sheet of ${tipo}`, () => ((app._path = "/calendario"), app._openEvent(e))]);
+    const now = new Date();
+    const src = new Date(now.getFullYear(), now.getMonth() - 1, 1), until = new Date(now.getFullYear(), now.getMonth() + 2, 1);
+    app._store.ensure(src, until);
+    for (let i = 0; i < 50 && !app._store.query(src, until).length; i++) await new Promise((r) => setTimeout(r, 20));
+    const seenItems = new Set();
+    for (const e of app._store.query(src, until)) {
+      const kind = String((e.description || "").match(/#[a-zçã]+/i) || "simples");
+      if (seenItems.has(kind) || e.gerencia || e.movedDone) continue;
+      seenItems.add(kind);
+      cases.push([`the sheet of ${kind}`, () => ((app._path = "/calendario"), app._openEvent(e))]);
     }
     let total = 0;
-    const quebrados = [];
-    for (const [onde, prepara] of casos) {
-      const r = await apertaTudo(app, onde, prepara);
+    const broken = [];
+    for (const [where, prepares] of cases) {
+      const r = await squeezeAll(app, where, prepares);
       total += r.n;
-      quebrados.push(...r.quebrados);
+      broken.push(...r.quebrados);
     }
     await new Promise((ok) => setTimeout(ok, 500));
     assert.ok(total > 100, `many buttons pressed inside the sheets (${total})`);
-    assert.deepEqual(quebrados, [], "no press inside a sheet throws a broken-code error");
+    assert.deepEqual(broken, [], "no press inside a sheet throws a broken-code error");
   });
 });
 
 describe("the sheets that create things, drawn again and again", () => {
   it("a new event, each model, the Ler com IA", async () => {
-    const app = await abrir();
+    const app = await open();
     app._path = "";
     app._openForm({});
     assert.ok(app._sheet, "the new event opened");
-    desenha(app, "new event");
+    draws(app, "new event");
     for (const kind of ["remedio", "conta", "rotina", "manutencao"]) {
       app._closeSheet && app._closeSheet();
       app._sheet = null;
       app._openKindForm({ kind });
       assert.ok(app._sheet, `${kind}: the sheet opened`);
-      desenha(app, `new ${kind}`);
+      draws(app, `new ${kind}`);
     }
     app._sheet = null;
     app._openImport("pick");
     assert.ok(app._sheet, "the Ler com IA opened");
-    desenha(app, "Ler com IA");
+    draws(app, "Ler com IA");
   });
 
   // the other sheets, opened with what the screen gives them (the same calls as the buttons)
   it("export, the order of the cards, backups, versions, all the maintenance, an extra, a demerit, bring tasks", async () => {
-    const app = await abrir();
-    const abre = (nome, data, onde = "") => {
+    const app = await open();
+    const opens = (name, data, where = "") => {
       app._sheet = null;
-      app._path = onde;
-      app._openSheet(nome, data);
-      assert.ok(app._sheet, `${nome}: the sheet opened`);
-      desenha(app, nome);
+      app._path = where;
+      app._openSheet(name, data);
+      assert.ok(app._sheet, `${name}: the sheet opened`);
+      draws(app, name);
     };
-    abre("export", { cals: app._visible().map((c) => c.id), range: "12m" });
-    abre("nowcards");
-    abre("backups", {}, "/config/dados");
-    abre("versions", { list: null, error: null }, "/config/dados");
-    abre("maint", {});
-    abre("extra", { who: "", points: 10, title: "" }, "/recompensas");
-    abre("demerit", { id: null, title: "", points: 5, mode: "add" }, "/mais/recompensas");
-    abre("bring", { step: "pick", listId: null, preview: null, chosen: [], cal: app._kindCal("rotina"), error: null, busy: false }, "/mais/rotinas");
+    opens("export", { cals: app._visible().map((c) => c.id), range: "12m" });
+    opens("nowcards");
+    opens("backups", {}, "/config/dados");
+    opens("versions", { list: null, error: null }, "/config/dados");
+    opens("maint", {});
+    opens("extra", { who: "", points: 10, title: "" }, "/recompensas");
+    opens("demerit", { id: null, title: "", points: 5, mode: "add" }, "/mais/recompensas");
+    opens("bring", { step: "pick", listId: null, preview: null, chosen: [], cal: app._kindCal("rotina"), error: null, busy: false }, "/mais/rotinas");
   });
 });
 
 describe("the calendar in each mode and the Conversa, drawn again and again", () => {
-  for (const largura of [390, 1280]) {
-    it(`Mês, Semana, 3 dias, Dia and Lista, ${largura} px`, async () => {
-      globalThis.innerWidth = largura;
-      const app = await abrir();
+  for (const width of [390, 1280]) {
+    it(`Mês, Semana, 3 dias, Dia and Lista, ${width} px`, async () => {
+      globalThis.innerWidth = width;
+      const app = await open();
       app._path = "/calendario";
-      for (const modo of ["mes", "semana", "3dias", "dia", "lista"]) {
-        app._setMode(modo);
+      for (const mode of ["mes", "semana", "3dias", "dia", "lista"]) {
+        app._setMode(mode);
         // the events come from the MockApi a moment after the first draw (the range of the mode)
-        desenha(app, `calendar ${modo}`);
+        draws(app, `calendar ${mode}`);
         await new Promise((r) => setTimeout(r, 30));
-        const html = desenha(app, `calendar ${modo}, with its events`);
-        assert.ok(html.length > 1000, `${modo}: drawn`);
+        const html = draws(app, `calendar ${mode}, with its events`);
+        assert.ok(html.length > 1000, `${mode}: drawn`);
       }
       // the sheet of an event that is there: a plain one and one of each model the MockApi has (a medicine, a routine…)
-      const agora = new Date();
-      const de = new Date(agora.getFullYear(), agora.getMonth() - 1, 1), ate = new Date(agora.getFullYear(), agora.getMonth() + 2, 1);
-      app._store.ensure(de, ate);
-      for (let i = 0; i < 50 && !app._store.query(de, ate).length; i++) await new Promise((r) => setTimeout(r, 20));
-      const evs = app._store.query(de, ate);
+      const now = new Date();
+      const src = new Date(now.getFullYear(), now.getMonth() - 1, 1), until = new Date(now.getFullYear(), now.getMonth() + 2, 1);
+      app._store.ensure(src, until);
+      for (let i = 0; i < 50 && !app._store.query(src, until).length; i++) await new Promise((r) => setTimeout(r, 20));
+      const evs = app._store.query(src, until);
       assert.ok(evs.length > 0, "the MockApi has events in these months");
-      const vistos = new Set();
+      const seenItems = new Set();
       for (const e of evs) {
-        const tipo = String((e.description || "").match(/#[a-zçã]+/i) || "simples");
-        if (vistos.has(tipo) || e.gerencia || e.movedDone) continue;
-        vistos.add(tipo);
+        const category = String((e.description || "").match(/#[a-zçã]+/i) || "simples");
+        if (seenItems.has(category) || e.gerencia || e.movedDone) continue;
+        seenItems.add(category);
         app._sheet = null;
         app._openEvent(e);
-        if (app._sheet) desenha(app, `the sheet of ${e.summary} (${tipo})`);
+        if (app._sheet) draws(app, `the sheet of ${e.summary} (${category})`);
         // and its edit form: a model in the form of its model, the rest in the event form
         app._sheet = null;
-        const kind = { "#remédio": "remedio", "#conta": "conta", "#rotina": "rotina", "#manutenção": "manutencao" }[tipo.toLowerCase()];
+        const kind = { "#remédio": "remedio", "#conta": "conta", "#rotina": "rotina", "#manutenção": "manutencao" }[category.toLowerCase()];
         if (kind) app._openKindForm({ kind, ev: e });
         else app._openForm({ ev: e });
-        if (app._sheet) desenha(app, `editing ${e.summary} (${tipo})`);
+        if (app._sheet) draws(app, `editing ${e.summary} (${category})`);
       }
-      assert.ok(vistos.size >= 2, `events of more than one kind opened (${[...vistos]})`);
+      assert.ok(seenItems.size >= 2, `events of more than one kind opened (${[...seenItems]})`);
     });
   }
 
   it("the Tela cheia of the Agora, outside the CorrerIA, on the computer", async () => {
     globalThis.innerWidth = 1280;
-    const app = await abrir();
+    const app = await open();
     app._path = "";
     app._wide = true;
     app._full = true;
-    const html = desenha(app, "Tela cheia");
+    const html = draws(app, "Tela cheia");
     assert.match(html, /painel/, "the panel of the Tela cheia");
   });
 
   it("Configurações with something written in Procurar: the cards of every tab", async () => {
-    const app = await abrir();
+    const app = await open();
     for (const p of ["/config", "/mais/rotinas", "/mais/calendarios"]) {
       app._path = p;
-      app._busca = { config: "co", cat: "a", cats: "a" };
-      desenha(app, `${p} searching`);
+      app._search = { config: "co", cat: "a", cats: "a" };
+      draws(app, `${p} searching`);
     }
   });
 
   // the unsaved-changes.js (the same in the three apps in Lit), in the real app: «Salvar as mudanças?» only after a change
   it("Salvar as mudanças?: nothing changed closes; a change asks; Descartar closes; touching outside keeps editing", async () => {
-    const app = await abrir();
+    const app = await open();
     app._path = "";
     app._openForm({});
-    assert.equal(app._mudou(), false, "just opened: nothing changed");
-    app._fechar();
+    assert.equal(app._hasChanged(), false, "just opened: nothing changed");
+    app._requestClose();
     assert.equal(app._sheet, null, "without a change, the X closes at once");
     app._openForm({});
     app._form = { ...app._form, title: "Dentista" };
-    assert.equal(app._mudou(), true, "the title written is a change");
-    app._fechar();
+    assert.equal(app._hasChanged(), true, "the title written is a change");
+    app._requestClose();
     assert.ok(app._sheet, "with a change, the X does not close…");
-    let html = desenha(app, "the question");
+    let html = draws(app, "the question");
     assert.match(html, /Salvar as mudanças\?/, "…it asks");
     assert.match(html, /Descartar/);
-    app._sair = false;
-    html = desenha(app, "back to editing");
+    app._leaving = false;
+    html = draws(app, "back to editing");
     assert.doesNotMatch(html, /Salvar as mudanças\?/, "touching outside the question goes back to the form");
     assert.equal(app._form.title, "Dentista", "with what was written");
-    app._fechar();
-    app._sairDescartar();
+    app._requestClose();
+    app._leaveDiscard();
     assert.equal(app._sheet, null, "Descartar closes without saving");
-    assert.equal(app._guarda, null);
+    assert.equal(app._stores, null);
     // a sheet without Salvar (the Exportar) is not guarded
     app._openSheet("export", { cals: [], range: "12m" });
-    assert.equal(app._guarda, null, "no question in a sheet without Salvar");
+    assert.equal(app._stores, null, "no question in a sheet without Salvar");
   });
 
   it("the Conversa open, on the Agora", async () => {
-    const app = await abrir();
+    const app = await open();
     app._path = "";
     app._openChat();
-    desenha(app, "Conversa");
+    draws(app, "Conversa");
   });
 });

@@ -30,30 +30,30 @@ async def rows(pg):
     return await pg.locator("#view .irow").count()
 
 
-RESTO = "document.querySelectorAll('#results [data-resto]').length"
+REST = "document.querySelectorAll('#results [data-resto]').length"
 IDS = "[...document.querySelectorAll('#results .irow')].map((e) => e.dataset.id || e.getAttribute('href') || e.querySelector('[data-id], a[href]')?.getAttribute('href'))"
 
 
-async def ate_o_fim(pg):
+async def until_the_end(pg):
     """Rola uma tela por vez até o fim da lista. Diz quantas vezes a lista acabou no meio da tela, com linhas ainda por vir."""
-    furos = 0
+    holes = 0
     for _ in range(400):
         pos = await pg.evaluate("""() => new Promise((ok) => { scrollBy(0, innerHeight); requestAnimationFrame(() => requestAnimationFrame(() => {
           const ul = document.querySelector('#results [data-resto]'); ok([scrollY + innerHeight >= document.body.scrollHeight - 2, !!ul, !!ul && ul.getBoundingClientRect().bottom < innerHeight]); })); })""")
-        furos += pos[2]
+        holes += pos[2]
         if pos[0] and not pos[1]:
-            return furos
+            return holes
     return -1
 
 
-async def muitos(r, b, size):
+async def many(r, b, size):
     """Com 900 itens, as primeiras linhas na hora e o resto conforme rola (com 3 mil, cada letra travava um celular simples)."""
-    comodos = [{"id": f"q{i}", "name": f"Cômodo {i}", "code": f"Q{i:02d}", "photos": []} for i in range(9)]
+    rooms = [{"id": f"q{i}", "name": f"Cômodo {i}", "code": f"Q{i:02d}", "photos": []} for i in range(9)]
     its = [{"id": f"x-{i:04d}", "room": f"q{i % 9}", "seq": i + 1, "name": f"Objeto {i:04d}" + (" azul" if i % 3 == 0 else ""), "details": "", "cat": "outros", "qty": "1", "value": 1000 - i, "zone": "",
             "photos": [], "createdAt": "2026-05-10T10:00:00-03:00", "updatedAt": "2026-05-10T10:00:00-03:00"} for i in range(900)]
     r.app.stop()  # o de antes: cada largura sobe outro app
     r.start(seed=False, search=False)
-    r.api("POST", "api/import", {"data": {"rooms": comodos, "items": its}})
+    r.api("POST", "api/import", {"data": {"rooms": rooms, "items": its}})
     ctx, pg = await r.page(b, size, "dark")
     await r.open(pg, "#/buscar", ".ssum")
     await pg.wait_for_timeout(200)
@@ -62,36 +62,36 @@ async def muitos(r, b, size):
     await query(pg, "objeto")
     n = await rows(pg)
     r.check(60 <= n < 300, f"{size}: cada letra da busca desenha só as primeiras linhas ({n})")
-    r.eq(await ate_o_fim(pg), 0, f"{size}: rolando, a lista nunca acaba antes de a próxima leva chegar")
+    r.eq(await until_the_end(pg), 0, f"{size}: rolando, a lista nunca acaba antes de a próxima leva chegar")
     ids = await pg.evaluate(IDS)
     r.eq([len(ids), len(set(ids)), await pg.locator('[data-act="more-results"]').count()], [900, 900, 0], f"{size}: no fim, os 900, cada um uma vez, sem botão nenhum")
     r.eq((await pg.evaluate(NAMES))[-1], "Objeto 0899", f"{size}: na ordem de sempre")
     # marcar lá embaixo: a tela fica no lugar
     await pg.locator('[data-act="sel-start"]').evaluate("(e) => e.click()")
     await pg.wait_for_timeout(200)
-    alvo = pg.locator("#results .irow", has_text="Objeto 0700")
-    await alvo.scroll_into_view_if_needed()
+    target = pg.locator("#results .irow", has_text="Objeto 0700")
+    await target.scroll_into_view_if_needed()
     await pg.wait_for_timeout(200)
-    antes = await pg.evaluate("scrollY")
-    await alvo.click()
+    before = await pg.evaluate("scrollY")
+    await target.click()
     await pg.wait_for_timeout(250)
-    r.check(abs(await pg.evaluate("scrollY") - antes) < 3 and await alvo.is_visible() and (await pg.inner_text(".ssum .sel-n")).strip() == "1 selecionado",
-            f"{size}: marcar um item lá embaixo deixa a tela no lugar ({antes} e {await pg.evaluate('scrollY')})")
+    r.check(abs(await pg.evaluate("scrollY") - before) < 3 and await target.is_visible() and (await pg.inner_text(".ssum .sel-n")).strip() == "1 selecionado",
+            f"{size}: marcar um item lá embaixo deixa a tela no lugar ({before} e {await pg.evaluate('scrollY')})")
     await pg.locator('[data-act="sel-all"]').evaluate("(e) => e.click()")
     await pg.wait_for_timeout(250)
     r.eq((await pg.inner_text(".ssum .sel-n")).strip(), "900 selecionados", f"{size}: o Todos marca os que ainda não estão na tela")
     await pg.locator('[data-act="sel-end"]').evaluate("(e) => e.click()")
     await pg.wait_for_timeout(300)
     # abrir um item lá embaixo e voltar
-    await alvo.scroll_into_view_if_needed()
+    await target.scroll_into_view_if_needed()
     await pg.wait_for_timeout(200)
-    antes = await pg.evaluate("scrollY")
+    before = await pg.evaluate("scrollY")
     await pg.evaluate("location.hash = document.querySelector('#view a[href^=\"#/comodo\"], .side-rooms a')?.getAttribute('href') || '#/graficos'")
     await pg.wait_for_timeout(500)
     await pg.go_back()
     await pg.wait_for_selector("#results .irow")
     await pg.wait_for_timeout(500)
-    r.check(abs(await pg.evaluate("scrollY") - antes) < 150 and await rows(pg) > 300, f"{size}: o Voltar acha o lugar de antes ({antes} e {await pg.evaluate('scrollY')})")
+    r.check(abs(await pg.evaluate("scrollY") - before) < 150 and await rows(pg) > 300, f"{size}: o Voltar acha o lugar de antes ({before} e {await pg.evaluate('scrollY')})")
     # em grupos: um grupo fechado ganha as linhas ao abrir
     await pg.evaluate("scrollTo(0, 0)")
     await query(pg, "")
@@ -105,7 +105,7 @@ async def muitos(r, b, size):
     r.eq([await prim.locator(".irow").count(), await prim.locator(".zone-h").get_attribute("aria-expanded")], [0, "false"], f"{size}: grupo fechado, sem linhas desenhadas")
     await prim.locator(".zone-h").click()
     r.check(await prim.locator(".irow").count() >= 40, f"{size}: ao abrir, as linhas chegam na hora ({await prim.locator('.irow').count()})")
-    r.eq(await ate_o_fim(pg), 0, f"{size}: em grupos, rolando, nada falta")
+    r.eq(await until_the_end(pg), 0, f"{size}: em grupos, rolando, nada falta")
     ids = await pg.evaluate(IDS)
     r.eq([len(ids), len(set(ids))], [900, 900], f"{size}: em grupos, os 900")
     await ctx.close()
@@ -131,28 +131,28 @@ async def body(r, p):
     await pg.locator(".sbar .filtros-h").click()
     r.eq([await pg.locator(".sbar .filtros-h").get_attribute("aria-expanded"), await pg.locator(".sfilters").is_visible()], ["true", True], "outro toque abre")
     # Fechado, o que está escolhido ao lado do nome
-    sala = await pg.evaluate("document.querySelector('[data-input=\"search-room\"] option:nth-child(2)').value")
-    await pg.select_option('[data-input="search-room"]', sala); await pg.wait_for_timeout(300)
-    nome_sala = await pg.evaluate(f"(document.querySelector('[data-input=\"search-room\"] option[value=\"{sala}\"]') || {{}}).textContent")
+    living_room = await pg.evaluate("document.querySelector('[data-input=\"search-room\"] option:nth-child(2)').value")
+    await pg.select_option('[data-input="search-room"]', living_room); await pg.wait_for_timeout(300)
+    room_name = await pg.evaluate(f"(document.querySelector('[data-input=\"search-room\"] option[value=\"{living_room}\"]') || {{}}).textContent")
     await pg.locator(".sbar .filtros-h").click()
     val = " ".join((await pg.locator(".sbar .filtros-h").inner_text()).split())
-    r.check(val.startswith("Filtros · ") and val.endswith(nome_sala), f"fechado, o escolhido ao lado ({val})")
+    r.check(val.startswith("Filtros · ") and val.endswith(room_name), f"fechado, o escolhido ao lado ({val})")
     await pg.locator(".sbar .filtros-h").click()
     await pg.select_option('[data-input="search-room"]', ""); await pg.wait_for_timeout(300)
     r.eq(await pg.evaluate(ORD), "val", "sem busca, a ordem começa por Maior valor")
     # Nada da Ordem nos Filtros; o Ordenar por logo depois do Agrupar por, no mesmo cartão e feito como ele (o título com o ícone e a seta, as
     # escolhas com os ícones, do mesmo tamanho)
-    filtros = await pg.evaluate("[...document.querySelectorAll('.sfilters .sf-t')].map(t => t.textContent.trim())")
-    r.check(filtros and "Ordem" not in filtros, f"os Filtros sem a Ordem ({filtros})")
+    filters = await pg.evaluate("[...document.querySelectorAll('.sfilters .sf-t')].map(t => t.textContent.trim())")
+    r.check(filters and "Ordem" not in filters, f"os Filtros sem a Ordem ({filters})")
     r.eq(await pg.locator(".sfilters [data-act=busca-ordem], .sfilters [data-input=search-ord]").count(), 0, "nenhum botão da ordem dentro dos Filtros")
-    alto = await pg.evaluate("""() => { const a = document.querySelector('.sbar .alto-lista'), g = a.querySelector('.agrupar:not(.ordenar)'), o = a.querySelector('.agrupar.ordenar');
+    top_edge = await pg.evaluate("""() => { const a = document.querySelector('.sbar .alto-lista'), g = a.querySelector('.agrupar:not(.ordenar)'), o = a.querySelector('.agrupar.ordenar');
       const l = o.querySelector('.agrupar-l'), gl = g.querySelector('.agrupar-l'), bs = [...o.querySelectorAll('[data-act=busca-ordem]')];
       return { depois: g.nextElementSibling === o, titulo: l.querySelector('span').textContent, ic: l.querySelector('use').getAttribute('href'), seta: !!l.querySelector('.seta'),
         mesmoTitulo: getComputedStyle(l).fontSize === getComputedStyle(gl).fontSize && getComputedStyle(l).minHeight === getComputedStyle(gl).minHeight,
         nomes: bs.map(b => b.textContent.trim()), ics: bs.map(b => b.querySelector('use').getAttribute('href')),
         alturas: [...new Set(bs.map(b => Math.round(b.getBoundingClientRect().height)))].length, larguras: [...new Set(bs.map(b => Math.round(b.getBoundingClientRect().width)))].length,
         dentro: bs.every(b => b.getBoundingClientRect().right <= a.getBoundingClientRect().right + 1) }; }""")
-    r.eq(alto, {"depois": True, "titulo": "Ordenar por", "ic": "#i-sort", "seta": True, "mesmoTitulo": True,
+    r.eq(top_edge, {"depois": True, "titulo": "Ordenar por", "ic": "#i-sort", "seta": True, "mesmoTitulo": True,
                 "nomes": ["Mais relevantes", "Maior valor", "Menor valor", "Nome, de A a Z", "Mais recentes", "Código"],
                 "ics": ["#i-star", "#i-down", "#i-up", "#i-sort", "#i-clock", "#i-tag"], "alturas": 1, "larguras": 1, "dentro": True},
          "o Ordenar por logo depois do Agrupar por, como ele, com as escolhas e os ícones de antes")
@@ -219,8 +219,8 @@ async def body(r, p):
     r.eq(await pg.get_attribute('[data-input="search-q"]', "aria-label"), "Procurar por nome, marca, detalhe ou zona", "zonas ligadas: a busca diz que acha pela zona")
     # Dentro, só «Procurar», e o fundo cinza dos campos de busca
     r.eq(await pg.get_attribute('[data-input="search-q"]', "placeholder"), "Procurar", "1.137.0: só Procurar dentro")
-    fundo = await pg.evaluate("[getComputedStyle(document.querySelector('[data-input=\"search-q\"]')).backgroundColor, getComputedStyle(document.querySelector('.panel, .card, .sec') || document.body).backgroundColor]")
-    r.check(fundo[0] != "rgb(255, 255, 255)", f"1.137.0: a busca no cinza dos campos ({fundo})")
+    background = await pg.evaluate("[getComputedStyle(document.querySelector('[data-input=\"search-q\"]')).backgroundColor, getComputedStyle(document.querySelector('.panel, .card, .sec') || document.body).backgroundColor]")
+    r.check(background[0] != "rgb(255, 255, 255)", f"1.137.0: a busca no cinza dos campos ({background})")
     r.eq(sorted(await pg.evaluate(NAMES)), ["Cafeteira espresso", "Chaleira elétrica de inox", "Fruteira de madeira"], "zonas ligadas: Bancada acha os itens da bancada")
     z = await pg.evaluate("[...document.querySelectorAll('#view .irow .z')].map(e => [e.textContent, e.querySelector('mark') && e.querySelector('mark').textContent])")
     r.check(z and all(x == ["Cozinha, Bancada", "Bancada"] for x in z), f"a linha mostra cômodo e zona, com a zona destacada ({z[:1]})")
@@ -251,8 +251,8 @@ async def body(r, p):
     want = [i for i in items if i["room"] == "quarto" and i["cat"] == "moveis"]
     r.check(await pg.input_value('[data-input="search-room"]') == "quarto" and await pg.input_value('[data-input="search-cat"]') == "moveis" and await rows(pg) == len(want),
             f"room=quarto&cat=moveis no endereço: os dois filtros aplicados ({len(want)} itens)")
-    soma = (await pg.text_content(".ssum b")).replace("\xa0", " ")
-    r.eq(soma, "R$ " + f"{sum(i['value'] for i in want):,}".replace(",", "."), "o resumo soma só o que aparece")
+    total = (await pg.text_content(".ssum b")).replace("\xa0", " ")
+    r.eq(total, "R$ " + f"{sum(i['value'] for i in want):,}".replace(",", "."), "o resumo soma só o que aparece")
     await r.open(pg, "#/buscar?room=lavanderia&cat=livros", "#view .empty")
     await pg.click('[data-act="search-reset"]')
     await pg.wait_for_timeout(300)
@@ -284,7 +284,7 @@ async def body(r, p):
     await r.shot(pg, "mostrar-mais")
     await ctx.close()
     for size in ("cel", "pc"):
-        await muitos(r, b, size)
+        await many(r, b, size)
     await b.close()
 
 

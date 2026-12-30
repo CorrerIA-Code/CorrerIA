@@ -24,8 +24,8 @@ export function cleanFiles(raw, max = MAX_FILES) {
     if (!mime || !data || !/^[A-Za-z0-9+/]+={0,2}$/.test(data) || data.length * 0.75 > MAX_BYTES) {
       throw coded("invalid_format", "Um dos arquivos não abriu. Use uma foto (JPG ou PNG) ou um PDF, até 15 MB.");
     }
-    const nome = String((f && f.nome) || "").replace(/\s+/g, " ").trim().slice(0, 80) || (mime === "application/pdf" ? "arquivo.pdf" : "foto.jpg");
-    return { data, mime, nome };
+    const name = String((f && f.nome) || "").replace(/\s+/g, " ").trim().slice(0, 80) || (mime === "application/pdf" ? "arquivo.pdf" : "foto.jpg");
+    return { data, mime, nome: name };
   });
   return out;
 }
@@ -34,8 +34,8 @@ export function cleanFiles(raw, max = MAX_FILES) {
  * The photos and PDFs the CorrerIA sends to a tool (the ler_arquivo of each app): `anexos` (all of the message) or just `anexo` (one), each {tipo,
  * nome, b64}. -> {files: [{data, mime}] (the ones read, up to MAX_FILES), total (with a file)}.
  */
-export function correriaFiles(anexo, anexos) {
-  const list = (Array.isArray(anexos) && anexos.length ? anexos : [anexo]).filter((x) => x && typeof x === "object").slice(0, MAX_FILES);
+export function correriaFiles(attachment, attachments) {
+  const list = (Array.isArray(attachments) && attachments.length ? attachments : [attachment]).filter((x) => x && typeof x === "object").slice(0, MAX_FILES);
   const all = list
     .map((x) => ({ mime: String(x.tipo || "").toLowerCase(), data: typeof x.b64 === "string" ? x.b64.replace(/^data:[^,]*,/, "").replace(/\s+/g, "") : "" }))
     .filter((x) => x.data);
@@ -43,7 +43,7 @@ export function correriaFiles(anexo, anexos) {
 }
 
 /** "No arquivo", or "Nos 3 arquivos": what the read text starts with. */
-export function noArquivo(n) {
+export function inArchive(n) {
   return n > 1 ? `Nos ${n} arquivos` : "No arquivo";
 }
 

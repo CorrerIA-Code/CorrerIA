@@ -44,101 +44,101 @@ from assistant import email_bills
 # ---------------------------------------------------------------- chamar
 
 
-def conferir_argumentos(nome, argumentos):
+def check_arguments(name, arguments):
     """O que a ferramenta não tem é um erro, que a IA lê e tenta de novo: jogado fora calado, ela diria que gravou."""
-    campos = (definitions.POR_NOME.get(nome) or {}).get("entrada", {}).get("properties")
-    if campos is None or not isinstance(argumentos, dict):
+    fields = (definitions.BY_NAME_MAP.get(name) or {}).get("entrada", {}).get("properties")
+    if fields is None or not isinstance(arguments, dict):
         return
-    sobra = sorted(set(argumentos) - set(campos))
-    if sobra:
-        raise definitions.ErroFerramenta(f"Argumento desconhecido: {', '.join(sobra)}. Valem: {', '.join(campos) or 'nenhum'}.")
+    leftover = sorted(set(arguments) - set(fields))
+    if leftover:
+        raise definitions.ToolError(f"Argumento desconhecido: {', '.join(leftover)}. Valem: {', '.join(fields) or 'nenhum'}.")
 
 
-def chamar(nome, argumentos, d, hoje=None, bens=None, extras="", moedas=None, luz=""):
+def call_fn(name, arguments, d, today=None, assets=None, extras="", currencies=None, light_power=""):
     """Roda a ferramenta nos dados d (as de gravar mudam d). Devolve (texto para a IA, mudou). bens: os da casa, do InventarIA (o
-    bens_estado), para o patrimônio ser o mesmo da tela."""
-    hoje = hoje or date.today()
-    f = definitions.POR_NOME.get(str(nome or ""))
+    assets_state), para o patrimônio ser o mesmo da tela."""
+    today = today or date.today()
+    f = definitions.BY_NAME_MAP.get(str(name or ""))
     if not f:
-        raise LookupError(f"Ferramenta desconhecida: {nome}.")
-    a = argumentos if isinstance(argumentos, dict) else {}
+        raise LookupError(f"Ferramenta desconhecida: {name}.")
+    a = arguments if isinstance(arguments, dict) else {}
     for k in ("lancamentos", "recorrencias", "investimentos", "bancos", "categorias"):
         d.setdefault(k, [])
-    if nome == "lancar" and a.get("moeda") not in (None, "", "BRL"):
-        a = energy._em_reais(a, moedas)
-    if nome == "resumo":
-        return chat.resumo(d, hoje, bens, extras), False
-    if nome == "lancamentos":
-        return entries._lancamentos(d, a, hoje), False
-    if nome == "contas_a_pagar":
-        return analysis._contas_a_pagar(d, a, hoje), False
-    if nome == "comparar_meses":
-        return analysis._comparar_meses(d, a, hoje), False
-    if nome == "previsao_mes":
-        return analysis._previsao_mes(d, hoje), False
-    if nome == "fora_do_padrao":
-        return analysis._fora_do_padrao(d, hoje), False
-    if nome == "projecao":
-        return analysis._projecao(d, a, hoje), False
-    if nome == "investimentos":
-        return investments._investimentos(d, hoje, bens), False
-    if nome == "cadastros":
-        return registers._cadastros(d), False
-    if nome == "bancos_do_brasil":
-        return registers._bancos_do_brasil(d, a, hoje), False
-    if nome == "beneficios":
-        return benefits.texto_beneficios(d, hoje), False
-    if nome == "metas":
-        return registers._metas(d, hoje), False
-    if nome == "gastos_mes":
-        return registers._gastos_mes(d, a, hoje), False
-    if nome == "horas":
-        return hours._horas(d, a, hoje), False
-    if nome == "imposto_de_renda":
-        return values._json(income_tax.texto(d, hoje, int(a["ano"]) if a.get("ano") else None, tables.address("health_expenses"))), False
-    if nome == "acerto":
-        return values._json(who_owes.texto(d, hoje)), False
-    if nome == "cofrinhos":
-        cs = [piggy_bank.achar(d, a["pessoa"])] if values._texto(a.get("pessoa")) else d.get("cofrinhos") or []
+    if name == "lancar" and a.get("moeda") not in (None, "", "BRL"):
+        a = energy._in_brl(a, currencies)
+    if name == "resumo":
+        return chat.summary(d, today, assets, extras), False
+    if name == "lancamentos":
+        return entries._entries(d, a, today), False
+    if name == "contas_a_pagar":
+        return analysis._bills_to_pay(d, a, today), False
+    if name == "comparar_meses":
+        return analysis._compare_months(d, a, today), False
+    if name == "previsao_mes":
+        return analysis._forecast_month(d, today), False
+    if name == "fora_do_padrao":
+        return analysis._off_pattern(d, today), False
+    if name == "projecao":
+        return analysis._projection(d, a, today), False
+    if name == "investimentos":
+        return investments._investments(d, today, assets), False
+    if name == "cadastros":
+        return registers._registrations(d), False
+    if name == "bancos_do_brasil":
+        return registers._brazil_banks(d, a, today), False
+    if name == "beneficios":
+        return benefits.benefits_text(d, today), False
+    if name == "metas":
+        return registers._goals(d, today), False
+    if name == "gastos_mes":
+        return registers._expenses_month(d, a, today), False
+    if name == "horas":
+        return hours._hours(d, a, today), False
+    if name == "imposto_de_renda":
+        return values._json(income_tax.text(d, today, int(a["ano"]) if a.get("ano") else None, tables.address("health_expenses"))), False
+    if name == "acerto":
+        return values._json(who_owes.text(d, today)), False
+    if name == "cofrinhos":
+        cs = [piggy_bank.find(d, a["pessoa"])] if values._text(a.get("pessoa")) else d.get("cofrinhos") or []
         if cs == [None]:
-            raise definitions.ErroFerramenta(f"{values._texto(a['pessoa'], 60)} não tem cofrinho.")
+            raise definitions.ToolError(f"{values._text(a['pessoa'], 60)} não tem cofrinho.")
         return values._json({"cofrinhos": [{**x, "entrou_e_saiu": [{k: m[k] for k in ("data", "nome", "valor")} for m in sorted(c["mov"], key=lambda m: m["data"], reverse=True)[:30]]}
-                                    for c, x in zip(cs, piggy_bank.resumo({"cofrinhos": cs}))], **({} if cs else {"aviso": "Nenhum cofrinho."})}), False
-    if nome == "contas_do_ano":
-        return values._json(yearly_bills.texto(d, hoje)), False
-    if nome == "reserva":
-        return values._json(emergency_fund.texto(d, hoje)), False
-    if nome == "avista_ou_parcelado":
-        return values._json(analysis._avista(d, a, hoje)), False
-    if nome == "financiamentos":
-        return investments._financiamentos(d, a, hoje), False
-    if nome == "reembolsos":
-        return values._json(refund.texto(d, hoje, a.get("fechados") is True)), False
-    if nome.endswith("_email") or nome in ("agora", "indicadores", "cotas", "como_usar", "oportunidades", "dicas", "assinaturas","cambio", "conta_de_luz", "ler_arquivo", "identificar_beneficios", "procurar_beneficios", "conferir_agora", "fazer_backup", "dispensar_dica"):  # ficam com o server.py (as faturas do e-mail, as páginas lidas)
-        raise LookupError(f"{nome}: só pelo servidor.")
-    if nome == "regra_remetente" and a.get("acao") is None and not a.get("de"):
-        return email_bills._regra_remetente(d, a, hoje), False  # só lista as regras
-    if nome == "sensores_do_aviso_do_banco" and not a.get("sensor"):
-        return email_bills._bank_notice_sensors(d, a, hoje), False  # só lista
-    if nome == "avisos_do_que_vence" and not analysis._muda_avisos(a):
-        return analysis._avisos_vence(d, a), False  # só diz como está
-    if nome == "editar_lancamento" and luz:
-        entries._trava_luz(d, a, luz, hoje)
-    if nome == "editar_lancamento":
-        entries._trava_horas(d, a, hoje)
-    faz = {"lancar": entries._lancar, "editar_lancamento": entries._editar, "alterar_lancamentos": entries._alterar_lote, "apagar_lancamento": entries._apagar, "marcar_pago": entries._marcar_pago,
-           "atualizar_investimento": investments._atualizar_inv, "novo_investimento": investments._novo_inv, "novo_fixo": fixed._novo_fixo,
-           "ajustar_saldo": investments._ajustar_saldo, "editar_fixo": fixed._editar_fixo, "encerrar_fixo": fixed._encerrar_fixo, "reabrir_fixo": fixed._reabrir_fixo, "usar_beneficio": benefits._usar_beneficio,
-           "novo_beneficio": benefits._novo_beneficio, "editar_beneficio": benefits._editar_beneficio,
-           "depreciacao": lambda d, a, hoje: investments._depreciacao(d, a, hoje, bens), "regra_remetente": email_bills._regra_remetente, "sensores_do_aviso_do_banco": email_bills._bank_notice_sensors,
-           "transferir_investimento": investments._transferir_inv, "apagar_investimento": investments._apagar_inv, "nova_meta": registers._nova_meta, "editar_meta": registers._editar_meta,
-           "novo_programa_milhas": benefits._novo_programa_milhas,
-           "atualizar_milhas": benefits._atualizar_milhas, "nova_categoria": registers._nova_categoria, "novo_banco": registers._novo_banco,
-           "editar_categoria": registers._editar_categoria, "editar_banco": registers._editar_banco,
-           "lancar_horas": hours._lancar_horas, "apagar_horas": hours._apagar_horas, "nao_trabalhei": hours._nao_trabalhei, "salario_por_hora": hours._salario_por_hora, "mes_fecha": analysis._mes_fecha,
-           "beneficios_sozinho": benefits._ben_sozinho, "avisos_do_que_vence": analysis._avisos_vence,
-           "guardar_contas_do_ano": analysis._guardar_ano, "meta_da_reserva": investments._meta_reserva, "acertar": entries._acertar, "mudar_cofrinho": investments._mudar_cofrinho, "mudar_financiamento": investments._mudar_fin,
-           "mudar_reembolso": entries._mudar_reemb}[nome]
-    texto = faz(d, a, hoje)
-    hourly_salary.aplicar(d, hoje, shared_data.uid)  # O salário pelas horas, como a tela (um fixo mudado, um mês recebido)
-    return texto, True
+                                    for c, x in zip(cs, piggy_bank.summary({"cofrinhos": cs}))], **({} if cs else {"aviso": "Nenhum cofrinho."})}), False
+    if name == "contas_do_ano":
+        return values._json(yearly_bills.text(d, today)), False
+    if name == "reserva":
+        return values._json(emergency_fund.text(d, today)), False
+    if name == "avista_ou_parcelado":
+        return values._json(analysis._cash_price(d, a, today)), False
+    if name == "financiamentos":
+        return investments._financing(d, a, today), False
+    if name == "reembolsos":
+        return values._json(refund.text(d, today, a.get("fechados") is True)), False
+    if name.endswith("_email") or name in ("agora", "indicadores", "cotas", "como_usar", "oportunidades", "dicas", "assinaturas","cambio", "conta_de_luz", "ler_arquivo", "identificar_beneficios", "procurar_beneficios", "conferir_agora", "fazer_backup", "dispensar_dica"):  # ficam com o server.py (as faturas do e-mail, as páginas lidas)
+        raise LookupError(f"{name}: só pelo servidor.")
+    if name == "regra_remetente" and a.get("acao") is None and not a.get("de"):
+        return email_bills._sender_rule(d, a, today), False  # só lista as regras
+    if name == "sensores_do_aviso_do_banco" and not a.get("sensor"):
+        return email_bills._bank_notice_sensors(d, a, today), False  # só lista
+    if name == "avisos_do_que_vence" and not analysis._change_notices(a):
+        return analysis._due_notices(d, a), False  # só diz como está
+    if name == "editar_lancamento" and light_power:
+        entries._electricity_lock(d, a, light_power, today)
+    if name == "editar_lancamento":
+        entries._hours_lock(d, a, today)
+    does = {"lancar": entries._post, "editar_lancamento": entries._edit, "alterar_lancamentos": entries._update_batch, "apagar_lancamento": entries._delete, "marcar_pago": entries._mark_paid,
+           "atualizar_investimento": investments._refresh_inv, "novo_investimento": investments._new_inv, "novo_fixo": fixed._new_recurring,
+           "ajustar_saldo": investments._adjust_balance, "editar_fixo": fixed._edit_recurring, "encerrar_fixo": fixed._end_recurring, "reabrir_fixo": fixed._reopen_recurring, "usar_beneficio": benefits._use_benefit,
+           "novo_beneficio": benefits._new_benefit, "editar_beneficio": benefits._edit_benefit,
+           "depreciacao": lambda d, a, today: investments._depreciation(d, a, today, assets), "regra_remetente": email_bills._sender_rule, "sensores_do_aviso_do_banco": email_bills._bank_notice_sensors,
+           "transferir_investimento": investments._transfer_inv, "apagar_investimento": investments._delete_inv, "nova_meta": registers._new_goal, "editar_meta": registers._edit_goal,
+           "novo_programa_milhas": benefits._new_miles_program,
+           "atualizar_milhas": benefits._refresh_miles, "nova_categoria": registers._new_category, "novo_banco": registers._new_bank,
+           "editar_categoria": registers._edit_category, "editar_banco": registers._edit_bank,
+           "lancar_horas": hours._post_hours, "apagar_horas": hours._delete_hours, "nao_trabalhei": hours._did_not_work, "salario_por_hora": hours._salary_per_hour, "mes_fecha": analysis._month_close,
+           "beneficios_sozinho": benefits._auto_asset, "avisos_do_que_vence": analysis._due_notices,
+           "guardar_contas_do_ano": analysis._store_year, "meta_da_reserva": investments._reserve_goal, "acertar": entries._fix_up, "mudar_cofrinho": investments._change_piggy_bank, "mudar_financiamento": investments._change_fin,
+           "mudar_reembolso": entries._change_refund}[name]
+    text = does(d, a, today)
+    hourly_salary.apply(d, today, shared_data.uid)  # O salário pelas horas, como a tela (um fixo mudado, um mês recebido)
+    return text, True

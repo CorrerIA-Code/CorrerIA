@@ -6,7 +6,7 @@ import time
 import unittest
 import unittest.mock as mock
 
-from tests.base import pasta_temp
+from tests.base import temp_folder
 from tests.fake_sites import OTHER_IP, SHOP_IP, Site, UdpEar, internet_of
 from integrations import page_reader as R
 
@@ -26,7 +26,7 @@ PRODUCT = (200, '{"nome": "Cafeteira Exemplo", "preco": "199,90"}', {"Content-Ty
 @unittest.skipUnless(CHROMIUM and os.path.exists(CHROMIUM), "sem o Chromium do Playwright")
 class RealChrome(unittest.TestCase):
     def setUp(self):
-        self.folder = pasta_temp(self)
+        self.folder = temp_folder(self)
         p = mock.patch.object(tempfile, "tempdir", self.folder)
         p.start()
         self.addCleanup(p.stop)

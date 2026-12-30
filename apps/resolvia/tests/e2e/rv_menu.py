@@ -13,7 +13,7 @@ SP = _os.environ["E2E_TMP"]; REPO = RESOLVIA
 HA_PORT = _os.environ.get("E2E_HA_PORT", "8123")
 APP_PORT = _os.environ.get("E2E_APP_PORT", "8099")
 URL = f"http://127.0.0.1:{APP_PORT}/"
-LISTAS = URL + "?aba=listas"  # The app opens on Sugestões; these checks start on Listas
+ALL_LISTS = URL + "?aba=listas"  # The app opens on Sugestões; these checks start on Listas
 DATA, SHARE = f"{SP}/rvmn-data", f"{SP}/rvmn-share"
 for d in (DATA, SHARE): shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
 n_ok, failed = 0, []
@@ -24,8 +24,8 @@ def check(c, label):
     else: failed.append(label)
 fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, TZ="America/Sao_Paulo"), stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-with open(f"{SP}/rvmn_app.log", "w") as saida:
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rvmn_app.log", "w") as exit_:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 
 # what goes past the right edge of the screen (a row of tabs that scrolls sideways is fine)
@@ -98,9 +98,9 @@ async def main():
         check(len(xs) == 1 and len(ws) == 1, f"the rows lined up, the same width ({xs}, {ws})")
         check("v2." in await a.locator(".foot").inner_text(), "the version at the bottom")
         # Só o «IA», na cor da marca
-        cor = await a.evaluate("""(el) => { const r = el.shadowRoot || el.renderRoot; const b = r.querySelector('.foot b'), ia = b && b.querySelector('.ia'), m = r.querySelector('.marca span');
+        color = await a.evaluate("""(el) => { const r = el.shadowRoot || el.renderRoot; const b = r.querySelector('.foot b'), ia = b && b.querySelector('.ia'), m = r.querySelector('.marca span');
   return ia ? { ia: getComputedStyle(ia).color, nome: getComputedStyle(b).color, marca: m ? getComputedStyle(m).color : '', texto: ia.textContent, todo: b.textContent } : null; }""")
-        check(cor and cor["todo"] == "ResolvIA" and cor["texto"] == "IA" and cor["ia"] == cor["marca"] and cor["nome"] != cor["ia"], f"the «IA» of the name at the bottom in the color of the brand, the rest not ({cor})")
+        check(color and color["todo"] == "ResolvIA" and color["texto"] == "IA" and color["ia"] == color["marca"] and color["nome"] != color["ia"], f"the «IA» of the name at the bottom in the color of the brand, the rest not ({color})")
         await pg.screenshot(path=f"{SP}/shots/rvmn-menu-dark.png")
 
         # ---- each row opens its screen: ‹ Mais and Back return to the menu
@@ -199,13 +199,13 @@ async def main():
                         # Every row the same height, the icon and the text in its middle (the same space above and below, to the thin line or to the
                         # edge of the card), the card ending after the last
                         g = await a.evaluate(MENU_GEO)
-                        alto = [round(r["sep2"] - r["sep1"], 1) for r in g["rows"]]
-                        folga = [(round(r["top"] - r["sep1"], 1), round(r["sep2"] - r["bottom"], 1)) for r in g["rows"]]
+                        top_edge = [round(r["sep2"] - r["sep1"], 1) for r in g["rows"]]
+                        leeway = [(round(r["top"] - r["sep1"], 1), round(r["sep2"] - r["bottom"], 1)) for r in g["rows"]]
                         # the same height for the same content (on the phone a long line can take two lines of text)
-                        por_texto = {}
-                        for r, h in zip(g["rows"], alto): por_texto.setdefault(round(r["bottom"] - r["top"]), []).append(h)
-                        iguais = all(max(hs) - min(hs) <= 1 for hs in por_texto.values()) and (w < 1000 or len(por_texto) == 1)
-                        check(iguais and all(abs(c - b_) <= 2 for c, b_ in folga), f"{scheme} {w} px: the rows of Mais the same height, the content in the middle ({alto}, {folga})")
+                        by_text_value = {}
+                        for r, h in zip(g["rows"], top_edge): by_text_value.setdefault(round(r["bottom"] - r["top"]), []).append(h)
+                        equal = all(max(hs) - min(hs) <= 1 for hs in by_text_value.values()) and (w < 1000 or len(by_text_value) == 1)
+                        check(equal and all(abs(c - b_) <= 2 for c, b_ in leeway), f"{scheme} {w} px: the rows of Mais the same height, the content in the middle ({top_edge}, {leeway})")
                         check(g["pad"][0] == g["pad"][1] <= 8, f"{scheme} {w} px: the card of Mais ends right after the last row ({g['pad']})")
                     if p.startswith("/config"):
                         check(await a.locator(".more-tabs button:visible").count() == 4 and await a.locator(".uplink:visible").count() == 1, f"{scheme} {w} px {p}: ‹ Mais and the four tabs on screen")

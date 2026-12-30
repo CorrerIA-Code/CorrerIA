@@ -1,9 +1,9 @@
 /* Os backups, as versões anteriores e o Importar. */
-import { API, deNovo, loadData, naoVeio } from "../api/server.js";
-import { NAO_E_BACKUP, SEM_SHARE } from "../components/ai-usage.js";
+import { API, again, loadData, didNotCome } from "../api/server.js";
+import { NOT_A_BACKUP, NO_SHARE } from "../components/ai-usage.js";
 import { confirmBox, openDialog, requestClose } from "../components/dialog.js";
-import { garBr, stack } from "../components/fields.js";
-import { dlgT, oti, semAno } from "../components/item-row.js";
+import { warBr, stack } from "../components/fields.js";
+import { dlgT, oti, noYear } from "../components/item-row.js";
 import { nav } from "../components/nav.js";
 import { fail, toast } from "../components/toast.js";
 import { finalizeThen } from "../components/viewer.js";
@@ -11,7 +11,7 @@ import { refreshAll } from "../core/render.js";
 import { base } from "../core/router.js";
 import { S, setRev } from "../core/state.js";
 import { $, $$, ago, ic, parseDate, plural, shortDateTime } from "../helpers/format.js";
-import { attrs, clearBusy, desenhar, emTexto, html, markBusy, nothing, renderInto, travar } from "../shared/lit.js";
+import { attrs, clearBusy, draw, asText, html, markBusy, nothing, renderInto, travar } from "../shared/lit.js";
 import { fmtSize, loadDataPanels } from "./settings.js";
 
 // ------------------------------------------------------------------ exportar, backup, histórico, importar
@@ -31,62 +31,62 @@ export async function createBackup(btn) {
   catch (e) { fail(e); clearBusy(btn); }
 }
 // Importar ou restaurar liga a opção do que veio e estava desligado aqui (os consumíveis, a garantia…), e o aviso diz
-const toastLigou = (msg, ligou) => toast(ligou ? `${msg}. ${ligou}` : msg, ligou ? { ms: 9000 } : {});
+const toastEnabled = (msg, turnedOn) => toast(turnedOn ? `${msg}. ${turnedOn}` : msg, turnedOn ? { ms: 9000 } : {});
 async function restoreBackup(name) {
   // na confirmação, só o Apagar é vermelho
   const ok = await confirmBox({ title: "Restaurar este backup?", body: html`O inventário atual vira o de <b>${name}</b>. Antes, o InventarIA guarda uma cópia do atual.`, ok: "Restaurar" });
   if (!ok) return false;
-  try { const res = await API.post("api/backups/restore", { name }); await loadData(); refreshAll(); toastLigou("Backup restaurado", res.ligou); return true; }
+  try { const res = await API.post("api/backups/restore", { name }); await loadData(); refreshAll(); toastEnabled("Backup restaurado", res.ligou); return true; }
   catch (e) { fail(e); return false; }
 }
 const VERSION_WHY = { auto: "automática", restore: "antes de restaurar", import: "antes de importar", erase: "antes de apagar tudo", "ficou-de-fora": "de quando o InventarIA estava numa versão antiga" };
 async function restoreHistory(v) {
-  const ok = await confirmBox({ title: "Restaurar esta versão?", body: html`O inventário volta a ser o de <b>${shortDateTime(v.date)}</b>${v.items != null ? `, com ${emTexto(plural(v.items, "item", "itens"))} em ${emTexto(plural(v.rooms || 0, "cômodo", "cômodos"))}` : ""}. Antes, o InventarIA guarda uma cópia do atual.`, ok: "Restaurar" });
+  const ok = await confirmBox({ title: "Restaurar esta versão?", body: html`O inventário volta a ser o de <b>${shortDateTime(v.date)}</b>${v.items != null ? `, com ${asText(plural(v.items, "item", "itens"))} em ${asText(plural(v.rooms || 0, "cômodo", "cômodos"))}` : ""}. Antes, o InventarIA guarda uma cópia do atual.`, ok: "Restaurar" });
   if (!ok) return false;
-  try { const res = await API.post("api/history/restore", { name: v.name }); await loadData(); refreshAll(); toastLigou("Versão restaurada", res.ligou); return true; }
+  try { const res = await API.post("api/history/restore", { name: v.name }); await loadData(); refreshAll(); toastEnabled("Versão restaurada", res.ligou); return true; }
   catch (e) { fail(e); return false; }
 }
 /* As janelas com uma lista e um botão em cada linha (Backups, Versões anteriores e Apagados), com o Tentar de novo.
    o: { titulo, icone, slot, classe, ler() → a lista, vazia(), linha(x) → [em cima, embaixo, a dica], botao(x) → [ícone, nome, rótulo],
    faz(x, botao) → true para fechar } */
-async function janelaLista(o) {
-  const nota = (t) => html`<p class="muted" style="margin:0">${t}</p>`;
+async function listDialog(o) {
+  const note = (t) => html`<p class="muted" style="margin:0">${t}</p>`;
   const entry = openDialog({
     cls: "modal narrow", label: o.titulo,
     html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT(o.icone, o.titulo)}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
-        <div class="dlg-b" data-slot="${o.slot}" ${renderInto(nota("Carregando…"))}></div></div>`,
+        <div class="dlg-b" data-slot="${o.slot}" ${renderInto(note("Carregando…"))}></div></div>`,
   });
   const slot = $(`[data-slot="${o.slot}"]`, entry.dlg);
   let list = [];
-  const carregar = async () => { try { // Também pelo Tentar de novo
+  const load = async () => { try { // Também pelo Tentar de novo
     list = await o.ler();
-    desenhar(list.length ? html`<ul class="opts bk-lista${o.classe || ""}">${list.map((x, i) => {
-      const [cima, baixo, dica] = o.linha(x), [icone, nome, rotulo] = o.botao(x);
-      return html`<li><div class="ot"><b>${cima}</b><span title=${dica || nothing}>${baixo}</span></div>
-          <div class="oa"><button type="button" class="btn sm" aria-label=${rotulo || nothing} ${attrs({ [`data-${o.marca}`]: i })}>${ic(icone, "sm")}${nome}</button></div></li>`;
-    })}</ul>` : nota(o.vazia()), slot);
-  } catch (e) { desenhar(naoVeio(e, { 'data-de-novo': '' }), slot); } };
+    draw(list.length ? html`<ul class="opts bk-lista${o.classe || ""}">${list.map((x, i) => {
+      const [upward, low, hint] = o.linha(x), [iconName, name, label] = o.botao(x);
+      return html`<li><div class="ot"><b>${upward}</b><span title=${hint || nothing}>${low}</span></div>
+          <div class="oa"><button type="button" class="btn sm" aria-label=${label || nothing} ${attrs({ [`data-${o.marca}`]: i })}>${ic(iconName, "sm")}${name}</button></div></li>`;
+    })}</ul>` : note(o.vazia()), slot);
+  } catch (e) { draw(didNotCome(e, { 'data-de-novo': '' }), slot); } };
   entry.dlg.addEventListener("click", async (e) => {
     if (e.target.closest("[data-x]")) { requestClose(entry, { force: true }); return; }
     const dn = e.target.closest("[data-de-novo]");
-    if (dn) { deNovo(dn); carregar(); return; }
+    if (dn) { again(dn); load(); return; }
     const b = e.target.closest(`[data-${o.marca}]`), x = b && list[+b.getAttribute(`data-${o.marca}`)];
-    if (x && await o.faz(x, b, slot, carregar)) requestClose(entry, { force: true });
+    if (x && await o.faz(x, b, slot, load)) requestClose(entry, { force: true });
   });
-  await carregar();
+  await load();
 }
-const RESTAURAR = () => ["archive-restore", "Restaurar"];
+const RESTORE = () => ["archive-restore", "Restaurar"];
 // Ver backups: cada um com a data, o tamanho e o Restaurar
 export function openBackups() {
-  let fora = false;
-  return janelaLista({ titulo: "Backups", icone: "archive", slot: "bks", marca: "bk", botao: RESTAURAR,
-    async ler() { const b = await API.get("api/backups"); fora = b.available === false; return fora ? [] : (b.backups || []).slice(0, 10); },
-    vazia: () => (fora ? SEM_SHARE() : `Nenhum backup. ${S.naoAbriu ? "Importe um arquivo em Mais › Configurações › Dados." : "Toque em Criar backup."}`),
+  let outside = false;
+  return listDialog({ titulo: "Backups", icone: "archive", slot: "bks", marca: "bk", botao: RESTORE,
+    async ler() { const b = await API.get("api/backups"); outside = b.available === false; return outside ? [] : (b.backups || []).slice(0, 10); },
+    vazia: () => (outside ? NO_SHARE() : `Nenhum backup. ${S.naoAbriu ? "Importe um arquivo em Mais › Configurações › Dados." : "Toque em Criar backup."}`),
     linha: (x) => [shortDateTime(x.date), `${fmtSize(x.size)} · ${x.name}`, x.name], faz: (x) => restoreBackup(x.name) });
 }
 // Versões anteriores, como no ResolvIA: o botão abre a lista, e cada versão tem o Restaurar
 export function openVersions() {
-  return janelaLista({ titulo: "Versões anteriores", icone: "archive-restore", slot: "versions", classe: " versions", marca: "ver", botao: RESTAURAR,
+  return listDialog({ titulo: "Versões anteriores", icone: "archive-restore", slot: "versions", classe: " versions", marca: "ver", botao: RESTORE,
     ler: async () => (await API.get("api/history")).history || [],
     vazia: () => "Nenhuma versão anterior. A primeira aparece depois que você mudar alguma coisa.",
     linha: (v) => [shortDateTime(v.date), [Date.now() - parseDate(v.date) < 7 * 864e5 && ago(v.date), v.items != null && plural(v.items, "item", "itens"), VERSION_WHY[v.reason] || "automática"].filter(Boolean).join(" · ")],
@@ -94,21 +94,21 @@ export function openVersions() {
 }
 // Ver apagados, como no ResolvIA e no MemorIA: o que saiu nos últimos 30 dias, cada um com o Trazer de volta (o servidor devolve como era, com as
 // fotos, os anexos, o gosto e as datas)
-const APAGADO_IC = { vendido: "tag", comodo: "rooms", bens: "home", consumiveis: "drop" };
-export function openApagados() {
-  return janelaLista({ titulo: "Apagados", icone: "rotate-ccw", slot: "apagados", classe: " apagados", marca: "volta", botao: (x) => ["rotate-ccw", "Trazer de volta", `Trazer de volta: ${x.nome}`],
+const DELETED_IC = { vendido: "tag", comodo: "rooms", bens: "home", consumiveis: "drop" };
+export function openDeleted() {
+  return listDialog({ titulo: "Apagados", icone: "rotate-ccw", slot: "apagados", classe: " apagados", marca: "volta", botao: (x) => ["rotate-ccw", "Trazer de volta", `Trazer de volta: ${x.nome}`],
     ler: async () => (await API.get("api/apagados")).apagados || [], vazia: () => "Nada apagado nos últimos 30 dias.",
-    linha: (x) => [html`${oti(APAGADO_IC[x.tipo] || APAGADO_IC[x.area] || "package")}<span>${x.nome}</span>`,
-      [{ comodo: "Cômodo", vendido: "Vendidos" }[x.tipo] || x.comodo, `${x.junto ? "juntado" : "apagado"} em ${semAno(garBr(x.em))}`].filter(Boolean).join(" · ")],
-    async faz(x, b, slot, carregar) {
+    linha: (x) => [html`${oti(DELETED_IC[x.tipo] || DELETED_IC[x.area] || "package")}<span>${x.nome}</span>`,
+      [{ comodo: "Cômodo", vendido: "Vendidos" }[x.tipo] || x.comodo, `${x.junto ? "juntado" : "apagado"} em ${noYear(warBr(x.em))}`].filter(Boolean).join(" · ")],
+    async faz(x, b, slot, load) {
       $$("[data-volta]", slot).forEach((o) => { travar(o); });
       markBusy(b, html`<span class="spin"></span>Trazendo`);
       try {
         const r = await API.post("api/apagados/volta", { id: x.id });
         await loadData(); refreshAll();
-        toastLigou(`De volta em ${r.onde}`, r.ligou);
+        toastEnabled(`De volta em ${r.onde}`, r.ligou);
       } catch (er) { fail(er); }
-      await carregar();
+      await load();
     } });
 }
 $("#pick-import").addEventListener("change", (e) => {
@@ -124,7 +124,7 @@ async function importFiles(files) {
   files = files.filter(Boolean).sort((a, b) => (a.name || "").localeCompare(b.name || "", "pt-BR", { numeric: true }));
   const bad = files.find((f) => !(/\.(zip|json)$/i.test(f.name || "") || /zip|json/.test(f.type || "")));
   // O texto da família; com vários arquivos, o nome do que não serve no lugar do «Este arquivo»
-  if (bad) { fail(new Error(files.length > 1 ? NAO_E_BACKUP.replace("Este arquivo", bad.name || "Um dos arquivos") : NAO_E_BACKUP)); return; }
+  if (bad) { fail(new Error(files.length > 1 ? NOT_A_BACKUP.replace("Este arquivo", bad.name || "Um dos arquivos") : NOT_A_BACKUP)); return; }
   const many = files.length > 1;
   const total = files.reduce((n, f) => n + f.size, 0) || 1;
   let cancelled = false, done = false, uid = null, lock = null;
@@ -205,7 +205,7 @@ async function importFiles(files) {
     await loadData();
     // fecha e só depois vai para o Início: o voltar do histórico da janela desfazia a ida
     finalizeThen(entry, () => { if (base.name !== "home") nav("#/"); else refreshAll(); });
-    if (result.replaced) toastLigou(`Inventário importado: ${plural(result.items, "item", "itens")} em ${plural(result.rooms, "cômodo", "cômodos")}${result.photos ? `, ${plural(result.photos, "foto", "fotos")}` : ""}`, result.ligou);
+    if (result.replaced) toastEnabled(`Inventário importado: ${plural(result.items, "item", "itens")} em ${plural(result.rooms, "cômodo", "cômodos")}${result.photos ? `, ${plural(result.photos, "foto", "fotos")}` : ""}`, result.ligou);
     else toast(result.photos ? `${plural(result.photos, "foto adicionada", "fotos adicionadas")} ao inventário` : "As fotos desse arquivo já estavam no inventário.");
   } catch (e) {
     done = true;
@@ -223,8 +223,8 @@ async function importFiles(files) {
 // antes uma versão (Versões anteriores). As categorias e as opções continuam.
 export async function eraseAll() {
   // tudo o que está gravado, inclusive os bens com Usar bens desligado
-  const bensIds = new Set(S.rooms.filter((r) => r.kind === "bens").map((r) => r.id)), consIds = new Set(S.rooms.filter((r) => r.kind === "consumiveis").map((r) => r.id));
-  const nb = S.items.filter((i) => bensIds.has(i.room)).length, nc = S.items.filter((i) => consIds.has(i.room)).length, ni = S.items.length - nb - nc, nr = S.rooms.length - bensIds.size - consIds.size;
+  const assetsIds = new Set(S.rooms.filter((r) => r.kind === "bens").map((r) => r.id)), consIds = new Set(S.rooms.filter((r) => r.kind === "consumiveis").map((r) => r.id));
+  const nb = S.items.filter((i) => assetsIds.has(i.room)).length, nc = S.items.filter((i) => consIds.has(i.room)).length, ni = S.items.length - nb - nc, nr = S.rooms.length - assetsIds.size - consIds.size;
   const parts = [nr && plural(nr, "cômodo", "cômodos"), ni && plural(ni, "item", "itens"), nb && plural(nb, "bem", "bens"), nc && plural(nc, "consumível", "consumíveis")].filter(Boolean);
   const ok = await confirmBox({ title: "Apagar tudo?",
     body: `${parts.length ? `Saem ${parts.length > 1 ? `${parts.slice(0, -1).join(", ")} e ${parts[parts.length - 1]}` : parts[0]}. ` : ""}As categorias e as opções continuam, e uma cópia fica em Versões anteriores.`,

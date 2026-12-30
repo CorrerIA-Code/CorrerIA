@@ -3,37 +3,37 @@
 // chamamos /api/integracao/comodos e /api/integracao/itens.
 import fs from "node:fs";
 import path from "node:path";
-import { CORES_PESSOAS as CORES } from "./people-colors.js"; // the palette of 12 (the same in every app)
+import { PEOPLE_COLORS as COLORS } from "./people-colors.js"; // the palette of 12 (the same in every app)
 
-import { deNovo } from "./retry.js";
+import { again } from "./retry.js";
 
 const coded = (code, message) => Object.assign(new Error(message), { code });
 /** O que a tela e a IA leem: o que o InventarIA disse ou, sem resposta dele, a frase da família (era «fetch failed»). */
-const SEM_RESPOSTA = "O InventarIA não respondeu. Espere um pouco e tente de novo.";
-const fraseDe = (err) => err.frase || SEM_RESPOSTA;
+const NO_ANSWER = "O InventarIA não respondeu. Espere um pouco e tente de novo.";
+const sentenceOf = (err) => err.frase || NO_ANSWER;
 const EVERY_MS = 10 * 60 * 1000;
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 
 /** Map: id -> id de quem ficou no lugar, dos itens que o InventarIA juntou; quem ainda existe lá fica como está. */
-function juntadosDe(itens) {
-  const lista = (Array.isArray(itens) ? itens : []).filter((x) => x && typeof x.id === "string" && ID.test(x.id));
-  const vivos = new Set(lista.map((x) => x.id));
-  return new Map(lista.flatMap((x) => (Array.isArray(x.juntados) ? x.juntados : []).filter((id) => typeof id === "string" && ID.test(id) && !vivos.has(id)).map((id) => [id, x.id])));
+function mergedOf(items) {
+  const itemList = (Array.isArray(items) ? items : []).filter((x) => x && typeof x.id === "string" && ID.test(x.id));
+  const aliveItems = new Set(itemList.map((x) => x.id));
+  return new Map(itemList.flatMap((x) => (Array.isArray(x.juntados) ? x.juntados : []).filter((id) => typeof id === "string" && ID.test(id) && !aliveItems.has(id)).map((id) => [id, x.id])));
 }
 
 export class InventoryLink {
   /** enabled(): Mais › Configurações › Integrações › InventarIA › cômodos on; items(): equipamentos on (both off by default). */
-  constructor({ app, shareDir, log, enabled = () => false, items = () => false, bens = () => false, soBens = () => false, onChange = () => {} }) {
+  constructor({ app, shareDir, log, enabled = () => false, items = () => false, bens: assets = () => false, soBens: assetsOnly = () => false, onChange = () => {} }) {
     this.app = app;
     this.file = path.join(shareDir, "inventario", "integracao.json");
     this.log = log;
     this.enabled = enabled;
     this.items = items;
     // Usar bens: off, the area Bens (and its items) stays out of everything here; state.bens says the InventarIA has it
-    this.bens = bens;
+    this.bens = assets;
     // Usar bens sem os equipamentos, só os itens da área Bens
-    this.soBens = soBens;
+    this.soBens = assetsOnly;
     this.onChange = onChange;
     this.state = { encontrado: false, comodos: [], itens: [], erro: null, versao: null, at: null };
     // Id de quem saiu -> id de quem ficou: os itens juntados lá (o Juntar do InventarIA 1.226.1)
@@ -41,7 +41,7 @@ export class InventoryLink {
     this.busy = null;
     this.timer = null;
     this.lastLog = "";
-    this.deNovo = deNovo(() => this.refresh().catch(() => {}));
+    this.deNovo = again(() => this.refresh().catch(() => {}));
   }
 
   /** The connection file, or null when the InventarIA is not installed (or is older than 1.14.0). */
@@ -77,7 +77,7 @@ export class InventoryLink {
     if (this.busy) return this.busy;
     this.busy = (async () => {
       const before = JSON.stringify(this.state);
-      let semResposta = false;
+      let noResponse = false;
       if (!this.enabled() && !this.items()) {
         this.state = { encontrado: !!this.info(), comodos: [], itens: [], erro: null, versao: null, at: null };
       } else if (!this.info()) {
@@ -86,37 +86,37 @@ export class InventoryLink {
         try {
           // the rooms always come (the equipment is grouped by them)
           const out = await this.request("/api/integracao/comodos");
-          const comodos = (Array.isArray(out.comodos) ? out.comodos : [])
+          const rooms = (Array.isArray(out.comodos) ? out.comodos : [])
             .filter((c) => c && typeof c.id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(c.id))
             .slice(0, 80)
             // tipo "bens": the area Bens of the InventarIA (house, car: outside the house), always the last one; cor: the color of the room there
             // (an id of the palette of 12), for its buttons here
-            .map((c) => ({ id: c.id, nome: String(c.nome || c.id).slice(0, 60), itens: Number(c.itens) || 0, ...(c.tipo === "bens" ? { tipo: "bens" } : {}), ...(CORES.includes(c.cor) ? { cor: c.cor } : {}) }));
-          let itens = [];
-          let erro = null;
+            .map((c) => ({ id: c.id, nome: String(c.nome || c.id).slice(0, 60), itens: Number(c.itens) || 0, ...(c.tipo === "bens" ? { tipo: "bens" } : {}), ...(COLORS.includes(c.cor) ? { cor: c.cor } : {}) }));
+          let items = [];
+          let error = null;
           if (this.items()) {
             try {
               const got = await this.request("/api/integracao/itens");
-              this.juntados = juntadosDe(got.itens);
-              itens = (Array.isArray(got.itens) ? got.itens : [])
+              this.juntados = mergedOf(got.itens);
+              items = (Array.isArray(got.itens) ? got.itens : [])
                 .filter((i) => i && typeof i.id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(i.id) && i.nome)
                 .slice(0, 2000)
                 .map((i) => ({ id: i.id, nome: String(i.nome).slice(0, 120), comodo: typeof i.comodo === "string" ? i.comodo : "", zona: String(i.zona || "").slice(0, 60) }));
             } catch (err) {
               // an InventarIA 1.14.0 has the rooms but not the items
-              erro = err.status === 404 ? "Para os equipamentos, atualize o InventarIA (1.15.0 ou mais nova)." : fraseDe(err);
-              itens = this.state.itens || [];
-              semResposta = !err.http;
+              error = err.status === 404 ? "Para os equipamentos, atualize o InventarIA (1.15.0 ou mais nova)." : sentenceOf(err);
+              items = this.state.itens || [];
+              noResponse = !err.http;
             }
           }
-          const area = comodos.find((c) => c.tipo === "bens");
-          const semBens = area && !this.bens();
-          if (this.soBens()) itens = area ? itens.filter((i) => i.comodo === area.id) : [];
+          const area = rooms.find((c) => c.tipo === "bens");
+          const noAssets = area && !this.bens();
+          if (this.soBens()) items = area ? items.filter((i) => i.comodo === area.id) : [];
           this.state = {
             encontrado: true,
-            comodos: semBens ? comodos.filter((c) => c !== area) : comodos,
-            itens: semBens ? itens.filter((i) => i.comodo !== area.id) : itens,
-            erro,
+            comodos: noAssets ? rooms.filter((c) => c !== area) : rooms,
+            itens: noAssets ? items.filter((i) => i.comodo !== area.id) : items,
+            erro: error,
             versao: out.versao || null,
             at: new Date().toISOString(),
             ...(area ? { bens: true } : {}),
@@ -124,14 +124,14 @@ export class InventoryLink {
           this.lastLog = "";
         } catch (err) {
           // keep the rooms read before: a restart of the InventarIA should not empty the tasks
-          this.state = { ...this.state, encontrado: true, erro: fraseDe(err) };
-          semResposta = !err.http;
+          this.state = { ...this.state, encontrado: true, erro: sentenceOf(err) };
+          noResponse = !err.http;
           if (this.lastLog !== err.message) this.log.warn(`InventarIA: ${err.message}`);
           this.lastLog = err.message;
         }
       }
       // Os apps ligam juntos (uma queda de luz): sem resposta, pergunta de novo logo, e não só na próxima leitura
-      this.deNovo(semResposta);
+      this.deNovo(noResponse);
       if (JSON.stringify(this.state) !== before) this.onChange();
       return this.state;
     })().finally(() => {

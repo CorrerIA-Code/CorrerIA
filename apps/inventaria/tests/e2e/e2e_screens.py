@@ -1,12 +1,12 @@
 """Todas as telas e janelas em todos os tamanhos (celular de 320 px até computador), claro e escuro:
 nada passa da largura (o Chrome do celular encolheria a página), as janelas cabem na altura com os botões
 de baixo visíveis, e nenhum texto de botão fica cortado."""
-from e2e_lib import adicionar, main
+from e2e_lib import add, main
 
 
-async def etiqueta(pg):
+async def tag(pg):
     """A Imprimir etiqueta com dois endereços para o QR Code (o teste não tem o Home Assistant)."""
-    await pg.route("**/api/etiqueta?*", lambda rota: rota.fulfill(json={"enderecos": [{"url": "https://casa.exemplo.com.br", "casa": False}, {"url": "http://homeassistant.local:8123", "casa": True}]}))
+    await pg.route("**/api/etiqueta?*", lambda route: route.fulfill(json={"enderecos": [{"url": "https://casa.exemplo.com.br", "casa": False}, {"url": "http://homeassistant.local:8123", "casa": True}]}))
     await pg.click('.rhead-acts [data-act="etiqueta"]')
 
 
@@ -17,13 +17,13 @@ DIALOGS = [
     ("ficha", "#/i/sal-001", None, "dialog.sheet h1"),
     ("adicionar", "#/", ".tabbar .plus", "[data-go]"),
     # O Adicionar item e o Catalogar do alto no computador; no celular, o + da barra (o adicionar do e2e_lib)
-    ("item-novo", "#/c/escritorio", adicionar, "#f-name"),
+    ("item-novo", "#/c/escritorio", add, "#f-name"),
     ("bem-novo", "#/bens", '.mscreen [data-act="item-new"]', "#f-name"),
     ("consumivel-novo", "#/consumiveis", ".tabbar .plus:visible, .top-actions [data-act='add-menu']:visible", "#f-name"),
     ("odiar", "#/amados", "#view [data-act='odiar-nova']", "#od-nome"),  # Amados e odiados, sem nenhum
     ("amar", "#/amados", ".tabbar .plus:visible, .top-actions [data-act='amar-nova']:visible", "#od-nome"),  # O Amar marca ou produto
     ("editar-item", "#/i/esc-001", 'dialog.sheet [data-act="item-edit"].primary', "#f-name"),
-    ("catalogar", "#/c/quarto", lambda pg: adicionar(pg, "catalog"), '[data-ct="upload"]'),
+    ("catalogar", "#/c/quarto", lambda pg: add(pg, "catalog"), '[data-ct="upload"]'),
     ("falar", "#/", ".mic-top", ".voice"),
     # O Novo cômodo é o + da barra (no computador, o Adicionar do alto, 1.138.1)
     ("novo-comodo", "#/comodos", ".tabbar .plus:visible, .top-actions [data-act='room-new']:visible", "#rn-name"),
@@ -44,7 +44,7 @@ DIALOGS = [
     ("terminar-conferencia", "#/c/varanda/conferir", '[data-act="conf-terminar"]', '[data-r="aqui"]'),
     ("ordem-cartoes", "#/graficos", '#view [data-act="graf-ordem"]', "dialog .ord-lista li"),  # Gráficos › Ordem dos cartões
     ("ler-codigo", "#/consumiveis", [".tabbar .plus:visible, .top-actions [data-act='add-menu']:visible", '[data-ed="codigo"]'], "#cod-txt"),
-    ("etiqueta", "#/c/cozinha", etiqueta, "[data-etq-ok]"),
+    ("etiqueta", "#/c/cozinha", tag, "[data-etq-ok]"),
     ("etiqueta-de-encostar", "#/c/cozinha", '.rhead-acts [data-act="touch-tag"]', "[data-tag-hint]"),
     ("conserto", "#/i/sal-007", 'dialog.sheet [data-act="conserto"]', "[data-cst] .kpi"),
 ]

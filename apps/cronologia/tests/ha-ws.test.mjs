@@ -91,23 +91,23 @@ describe("ws: heartbeat", () => {
   it("pings every 25 s and drops the socket after 3 missed pongs", () => {
     mock.timers.reset();
     mock.timers.enable({ apis: ["setInterval", "setImmediate"] });
-    for (const comDestroy of [true, false]) {
+    for (const withDestroy of [true, false]) {
       const s = fakeSocket();
-      let destruido = false;
-      if (comDestroy) s.destroy = () => { destruido = true; s.destroyed = true; };
+      let destroyed = false;
+      if (withDestroy) s.destroy = () => { destroyed = true; s.destroyed = true; };
       const ws = new WsConnection(s, null);
-      let fechou = 0;
-      ws.on("close", () => fechou++);
+      let didClose = 0;
+      ws.on("close", () => didClose++);
       mock.timers.tick(25000 * 3);
       const pings = s.written.filter((b) => b[0] === 0x89).length;
       assert.equal(pings, 3, "three pings");
-      assert.equal(fechou, 0);
+      assert.equal(didClose, 0);
       mock.timers.tick(25000);
-      assert.equal(fechou, 1, "the 4th tick without a pong closes");
-      if (comDestroy) assert.ok(destruido, "destroy when the socket has it");
+      assert.equal(didClose, 1, "the 4th tick without a pong closes");
+      if (withDestroy) assert.ok(destroyed, "destroy when the socket has it");
       else assert.ok(s.destroyed, "end without destroy");
       mock.timers.tick(25000);
-      assert.equal(fechou, 1, "the heartbeat stopped");
+      assert.equal(didClose, 1, "the heartbeat stopped");
     }
   });
 });

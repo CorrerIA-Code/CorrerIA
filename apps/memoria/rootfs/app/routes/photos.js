@@ -1,36 +1,36 @@
 // As fotos das folhas e os desenhos dos emojis do relatório.
 import { readRaw } from "../shared/voice.js";
-import { ocultos } from "../services/private.js";
-import { marcaDaFoto } from "../helpers/links.js";
-import { MAX_FOTO, medidaDoJpeg } from "../data/photos.js";
+import { hiddenItems } from "../services/private.js";
+import { photoMark } from "../helpers/links.js";
+import { MAX_PHOTO, jpegSize } from "../data/photos.js";
 import { log, SEC_HEADERS, sendJson } from "../shared/http.js";
-import { store, emojis, fotos, usuarioDe, dizer } from "../services/context.js";
-import { paginas } from "./ai.js";
+import { store, emojis, photos, accountOf, say } from "../services/context.js";
+import { pages } from "./ai.js";
 
 /** A foto da receita que o CorrerIA pediu, sem a tela para reduzir: só um JPEG entra. O id, ou "". */
-export async function fotoDaReceita(endereco) {
-  const f = endereco ? await paginas.imagem(endereco, "image/jpeg") : null;
+export async function recipePhoto(address) {
+  const f = address ? await pages.imagem(address, "image/jpeg") : null;
   const d = f && Buffer.from(f.data, "base64");
-  return d && medidaDoJpeg(d) && d.length <= MAX_FOTO ? fotos.guardar(d) : "";
+  return d && jpegSize(d) && d.length <= MAX_PHOTO ? photos.guardar(d) : "";
 }
 
 /** POST /api/foto (os bytes de um JPEG, já reduzido pela tela) -> {id}. */
-export async function handleFotoNova(req, res) {
+export async function handleNewPhoto(req, res) {
   try {
-    const id = fotos.guardar(await readRaw(req, MAX_FOTO));
+    const id = photos.guardar(await readRaw(req, MAX_PHOTO));
     sendJson(res, 200, { id });
   } catch (err) {
-    const grande = err.code === "too_big";
-    if (!grande) log.warn(`Foto: ${err.message}`);
-    sendJson(res, grande ? 413 : 400, { error: grande ? "A foto é grande demais." : dizer(err), code: err.code || "failed" });
+    const big = err.code === "too_big";
+    if (!big) log.warn(`Foto: ${err.message}`);
+    sendJson(res, big ? 413 : 400, { error: big ? "A foto é grande demais." : say(err), code: err.code || "failed" });
   }
 }
 
 /** GET /foto/<id>: uma foto nunca muda (outra tem outro id): fica no aparelho. */
-export function handleFoto(id, req, res) {
-  const nao = ocultos(store.data, usuarioDe(req.headers));
-  const usam = nao.size ? store.data.pages.filter((p) => p.text.includes(marcaDaFoto(id))) : [];
-  const d = usam.length && usam.every((p) => nao.has(p.block)) ? null : fotos.ler(id); // só numa folha que este login não vê
+export function handlePhoto(id, req, res) {
+  const no = hiddenItems(store.data, accountOf(req.headers));
+  const theyUse = no.size ? store.data.pages.filter((p) => p.text.includes(photoMark(id))) : [];
+  const d = theyUse.length && theyUse.every((p) => no.has(p.block)) ? null : photos.ler(id); // só numa folha que este login não vê
   if (!d) return res.writeHead(404, { "Cache-Control": "no-store" }).end("Not found");
   res.writeHead(200, { "Content-Type": "image/jpeg", "Content-Length": d.length, "Cache-Control": "private, max-age=31536000, immutable", ...SEC_HEADERS });
   res.end(req.method === "HEAD" ? undefined : d);

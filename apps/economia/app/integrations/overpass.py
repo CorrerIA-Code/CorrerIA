@@ -31,7 +31,7 @@ def around(lat, lon, radius):
 def _ask(server, query):
     req = urllib.request.Request(server, data=urllib.parse.urlencode({"data": query}).encode(), method="POST", headers={"User-Agent": AGENT, "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
-        answer = json.loads(web._le(r, MAX_ANSWER).decode("utf-8"))
+        answer = json.loads(web._read_it(r, MAX_ANSWER).decode("utf-8"))
     places = answer.get("elements") if isinstance(answer, dict) else None
     if not isinstance(places, list) or "error" in str(answer.get("remark")).lower():  # a busca que passou do tempo responde 200, com o erro no remark
         raise ValueError("a resposta veio pela metade")

@@ -17,73 +17,73 @@ import contextlib
 
 # ---------------------------------------------------------------- importar
 
-def _ler_zip(corpo):
+def _read_zip(body):
     """O gerencia.json de um .zip do Exportar ou de um backup, com as fotos gravadas em /data/fotos. Os erros são os da família: sem o fim
-    do .zip, INCOMPLETO; o que abre e não lê (o CRC, o deflate, o JSON), DANIFICADO; sem o .json, NAO_E_BACKUP; a senha e a compressão
+    do .zip, INCOMPLETO; o que abre e não lê (o CRC, o deflate, o JSON), DANIFICADO; sem o .json, NOT_A_BACKUP; a senha e a compressão
     que o zipfile não lê, os delas."""
     try:
-        z = zipfile.ZipFile(io.BytesIO(corpo))
+        z = zipfile.ZipFile(io.BytesIO(body))
     except (zipfile.BadZipFile, OSError) as e:
-        raise ValueError(settings.INCOMPLETO) from e
+        raise ValueError(settings.INCOMPLETE) from e
     try:
         with z:
-            alvo = next((n for n in z.namelist() if n.endswith("gerencia.json")), None)
-            alvo = alvo or next((n for n in z.namelist() if n.endswith(".json")), None)
-            if not alvo:
-                raise ValueError(settings.NAO_E_BACKUP)
-            fotos = [n for n in dict.fromkeys(z.namelist()) if n.startswith("fotos/") and settings.RE_FOTO.fullmatch(os.path.basename(n))]
+            target = next((n for n in z.namelist() if n.endswith("gerencia.json")), None)
+            target = target or next((n for n in z.namelist() if n.endswith(".json")), None)
+            if not target:
+                raise ValueError(settings.NOT_A_BACKUP)
+            photos = [n for n in dict.fromkeys(z.namelist()) if n.startswith("fotos/") and settings.RE_PHOTO.fullmatch(os.path.basename(n))]
             # o tamanho de tudo aberto, antes de ler: o zipfile nunca lê além do que o arquivo diz, e o que diz menos falha no CRC
-            if sum(z.getinfo(n).file_size for n in [alvo, *fotos]) > settings.MAX_ABERTO:
-                raise ValueError(f"O arquivo passa de {settings.MAX_ABERTO // 1048576} MB depois de aberto, o máximo para importar.")
-            novo = security.json_de_fora(z.read(alvo).decode("utf-8-sig"))
-            os.makedirs(settings.FOTOS, exist_ok=True)
-            for n in fotos:
-                with open(os.path.join(settings.FOTOS, os.path.basename(n)), "wb") as f:
+            if sum(z.getinfo(n).file_size for n in [target, *photos]) > settings.MAX_OPEN:
+                raise ValueError(f"O arquivo passa de {settings.MAX_OPEN // 1048576} MB depois de aberto, o máximo para importar.")
+            new_item = security.external_json(z.read(target).decode("utf-8-sig"))
+            os.makedirs(settings.PHOTOS, exist_ok=True)
+            for n in photos:
+                with open(os.path.join(settings.PHOTOS, os.path.basename(n)), "wb") as f:
                     f.write(z.read(n))
     except NotImplementedError as e:  # antes do RuntimeError, que é a classe dele
-        raise ValueError(settings.COMPACTADO) from e
+        raise ValueError(settings.COMPRESSED) from e
     except RuntimeError as e:  # o zipfile pede a senha
-        raise ValueError(settings.COM_SENHA) from e
+        raise ValueError(settings.WITH_PASSWORD) from e
     except (zipfile.BadZipFile, zlib.error, EOFError, KeyError, UnicodeDecodeError, json.JSONDecodeError) as e:
-        raise ValueError(settings.DANIFICADO) from e
-    return novo
+        raise ValueError(settings.DAMAGED) from e
+    return new_item
 
 
-def importar(corpo, nome):
-    nome = (nome or "").lower()
-    if corpo[:2] == b"PK" or nome.endswith(".zip"):
-        novo = _ler_zip(corpo)
+def do_import(body, name):
+    name = (name or "").lower()
+    if body[:2] == b"PK" or name.endswith(".zip"):
+        new_item = _read_zip(body)
     else:
         try:
-            novo = security.json_de_fora(corpo.decode("utf-8-sig"))
+            new_item = security.external_json(body.decode("utf-8-sig"))
         except (UnicodeDecodeError, json.JSONDecodeError) as e:
-            raise ValueError(settings.NAO_E_BACKUP) from e
-    if not isinstance(novo, dict) or not isinstance(novo.get("investimentos"), list):
-        raise ValueError(settings.NAO_E_BACKUP)
-    with store.TRAVA:
-        atual = store.ler()
-        antes = apps.publicado_antes(atual)
-        store.guardar_versao("antes-de-importar", forcar=True)
-        d = house.normalizar(novo)
-        d["rev"] = atual["rev"] + 1
-        store.salvar(d, versao=False, por_cima=True)
-    apps.publicar_se_mudou(antes, d)
+            raise ValueError(settings.NOT_A_BACKUP) from e
+    if not isinstance(new_item, dict) or not isinstance(new_item.get("investimentos"), list):
+        raise ValueError(settings.NOT_A_BACKUP)
+    with store.LOCK:
+        current = store.load()
+        before = apps.published_before(current)
+        store.store_version("antes-de-importar", force=True)
+        d = house.normalize(new_item)
+        d["rev"] = current["rev"] + 1
+        store.save(d, version=False, on_top=True)
+    apps.publish_if_changed(before, d)
     return d
 
 
 # ---------------------------------------------------------------- fotos dos investimentos
 
-def fotos_usadas(d):
-    usadas = set()
+def photos_used(d):
+    used = set()
     for inv in d.get("investimentos", []):
         for f in inv.get("fotos") or []:
-            if isinstance(f, str) and settings.RE_FOTO.fullmatch(f):
-                usadas.add(f)
-    return usadas
+            if isinstance(f, str) and settings.RE_PHOTO.fullmatch(f):
+                used.add(f)
+    return used
 
 
-def salvar_foto(corpo):
-    b64 = str(corpo.get("jpg") or "")
+def save_photo(body):
+    b64 = str(body.get("jpg") or "")
     if b64.startswith("data:"):
         b64 = b64.split(",", 1)[-1]
     try:
@@ -94,22 +94,22 @@ def salvar_foto(corpo):
         raise ValueError("Envie a imagem em JPG.")
     if len(raw) > 8 * 1024 * 1024:
         raise ValueError("Imagem grande demais.")
-    os.makedirs(settings.FOTOS, exist_ok=True)
-    nome = f"{datetime.now():%Y%m%d-%H%M%S}-{secrets.token_hex(3)}.jpg"
-    tmp = os.path.join(settings.FOTOS, nome + ".tmp")
+    os.makedirs(settings.PHOTOS, exist_ok=True)
+    name = f"{datetime.now():%Y%m%d-%H%M%S}-{secrets.token_hex(3)}.jpg"
+    tmp = os.path.join(settings.PHOTOS, name + ".tmp")
     with open(tmp, "wb") as f:
         f.write(raw)
-    os.replace(tmp, os.path.join(settings.FOTOS, nome))
-    return {"arquivo": nome}
+    os.replace(tmp, os.path.join(settings.PHOTOS, name))
+    return {"arquivo": name}
 
 
-def limpar_fotos(d, dias=7):
+def clear_photos(d, days=7):
     """Apaga imagens que nenhum investimento usa há mais de uma semana (as versões anteriores podem voltar a usar)."""
-    if not os.path.isdir(settings.FOTOS):
+    if not os.path.isdir(settings.PHOTOS):
         return
-    usadas = fotos_usadas(d)
-    for n in os.listdir(settings.FOTOS):
-        p = os.path.join(settings.FOTOS, n)
-        if settings.RE_FOTO.fullmatch(n) and n not in usadas and time.time() - os.path.getmtime(p) > dias * 86400:
+    used = photos_used(d)
+    for n in os.listdir(settings.PHOTOS):
+        p = os.path.join(settings.PHOTOS, n)
+        if settings.RE_PHOTO.fullmatch(n) and n not in used and time.time() - os.path.getmtime(p) > days * 86400:
             with contextlib.suppress(OSError):
                 os.remove(p)

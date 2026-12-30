@@ -52,11 +52,11 @@ export class Emojis {
    * Keeps the pictures sent: {emoji: base64 of 48 × 48 × 4 bytes (RGBA)}. Only one emoji as the key, only the right
    * size, not all transparent, and not over one already kept. Returns how many were kept.
    */
-  save(glifos) {
-    if (!glifos || typeof glifos !== "object" || Array.isArray(glifos)) return 0;
+  save(glyphs) {
+    if (!glyphs || typeof glyphs !== "object" || Array.isArray(glyphs)) return 0;
     let n = 0;
     let have = null;
-    for (const [e, b64] of Object.entries(glifos).slice(0, MAX_ONCE)) {
+    for (const [e, b64] of Object.entries(glyphs).slice(0, MAX_ONCE)) {
       if (!oneEmoji(e) || typeof b64 !== "string" || b64.length > BYTES * 2) continue;
       const rgba = Buffer.from(b64, "base64");
       if (rgba.length !== BYTES) continue;

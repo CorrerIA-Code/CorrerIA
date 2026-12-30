@@ -1,6 +1,6 @@
 // O Selecionar dos blocos, os filtros e a Tela cheia. Mixed into <memoria-app>.
 import { html, nothing } from "../../vendor/lit-all.min.js";
-import { altoFechado } from "../shared/search.js";
+import { closedTop } from "../shared/search.js";
 import { local, plural } from "../helpers/util.js";
 import { sameName } from "../../../rootfs/app/services/schedule.js";
 import { icon } from "../core/keys.js";
@@ -10,25 +10,25 @@ export const SelectionMixin = (Base) => class extends Base {
   // ResolvIA
 
   /** Só com algo para mudar: as categorias em uso (ligadas e com alguma criada) ou o Controle por pessoa. */
-  _podeSel() {
+  _canSel() {
     return (this._catsOn() && this._cats().length > 0) || this._ownersOn();
   }
 
   /** A linha da contagem, com o Selecionar; selecionando, o X, quantos e o Todos. */
-  _renderSelHead(marcaveis, quantos) {
+  _renderSelHead(markables, howMany) {
     const sel = this._sel;
     if (!sel) {
       return html`<div class="sel-head busca">
-        <span class="sel-n">${plural(quantos, "bloco", "blocos")}</span>
-        ${this._podeSel() ? html`<button class="text-btn" data-sel-start @click=${() => this._selStart()}>${icon("list-checks")}Selecionar</button>` : nothing}
+        <span class="sel-n">${plural(howMany, "bloco", "blocos")}</span>
+        ${this._canSel() ? html`<button class="text-btn" data-sel-start @click=${() => this._selStart()}>${icon("list-checks")}Selecionar</button>` : nothing}
       </div>`;
     }
-    const n = marcaveis.filter((b) => sel.has(b.id)).length;
-    const all = n > 0 && n === marcaveis.length;
+    const n = markables.filter((b) => sel.has(b.id)).length;
+    const all = n > 0 && n === markables.length;
     return html`<div class="sel-head on">
       <button class="icon-btn" @click=${() => this._selEnd()} aria-label="Cancelar seleção">${icon("x")}</button>
       <span class="sel-n">${n ? plural(n, "selecionado", "selecionados") : "Selecionar"}</span>
-      <button class="text-btn" data-sel-all @click=${() => this._selAll(marcaveis, all)}>${icon(all ? "x" : "square-check")}${all ? "Nenhum" : "Todos"}</button>
+      <button class="text-btn" data-sel-all @click=${() => this._selAll(markables, all)}>${icon(all ? "x" : "square-check")}${all ? "Nenhum" : "Todos"}</button>
     </div>`;
   }
 
@@ -36,9 +36,9 @@ export const SelectionMixin = (Base) => class extends Base {
    * A linha de um bloco no Selecionar. A marca à vista em cada linha, vazia ou na cor do app; na ponta esquerda. Embaixo do nome, o que o Alterar
    * muda.
    */
-  _renderSelRow(b, como = "") {
+  _renderSelRow(b, how = "") {
     const on = this._sel.has(b.id);
-    const hint = [como === "cat" ? "" : this._catNome(b), plural(this._pagesOf(b.id).length, "folha", "folhas"), como !== "quem" || b.so ? this._deQuem(b) : "", b.archived ? "arquivado" : ""].filter(Boolean).join(" · ");
+    const hint = [how === "cat" ? "" : this._catTitle(b), plural(this._pagesOf(b.id).length, "folha", "folhas"), how !== "quem" || b.so ? this._whose(b) : "", b.archived ? "arquivado" : ""].filter(Boolean).join(" · ");
     return html`<button class="row block-row selr ${on ? "on" : ""}" data-resultado style=${this._cv(b)} role="checkbox" aria-checked=${on ? "true" : "false"} @click=${() => this._selToggle(b.id)}>
       <span class="sel-mark ${on ? "on" : ""}" aria-hidden="true">${icon("check")}</span>
       <span class="tile">${icon("notebook")}</span>
@@ -47,8 +47,8 @@ export const SelectionMixin = (Base) => class extends Base {
   }
 
   /** Segurar o dedo num bloco da Lista começa o Selecionar com ele marcado, como no ResolvIA. */
-  _selSegura(e, b) {
-    if (!this._shelfList() || !this._podeSel()) return;
+  _selHold(e, b) {
+    if (!this._shelfList() || !this._canSel()) return;
     e.preventDefault();
     this._selStart(b.id);
   }
@@ -118,8 +118,8 @@ export const SelectionMixin = (Base) => class extends Base {
 
   /** 1.52.0 ("O alto das listas"): the Filtros row, that folds what is under it (the device remembers); folded,
    *  what is on goes beside the name. Blocos and Buscar. */
-  _renderFiltros(id, key, val, body) {
-    const shut = altoFechado(local.get(key));
+  _renderFilters(id, key, val, body) {
+    const shut = closedTop(local.get(key));
     return html`<button type="button" class="filters-label" id=${id} tabindex="-1" aria-expanded=${shut ? "false" : "true"} @click=${() => {
         this._haptic("light");
         local.set(key, !shut);
@@ -129,7 +129,7 @@ export const SelectionMixin = (Base) => class extends Base {
   }
 
   /** What the filters De quem and the category have now, for the folded Filtros ("Ana, Trabalho"). */
-  _filtrosVal(who, fcat) {
+  _filtersVal(who, fcat) {
     const out = [];
     if (this._whoOn()) out.push(who === "*" ? "Todos" : who);
     if (this._catsOn() && fcat) out.push(fcat === "sem" ? "Sem categoria" : (this._cat(fcat) || {}).name || "");
@@ -201,7 +201,7 @@ export const SelectionMixin = (Base) => class extends Base {
         ? html`<div class="field">
             <span class="flabel" id="bk-owner">${icon("user-round", "lbl-ic")}De quem é</span>
             <div class="chip-row grid bulk-pick" role="radiogroup" aria-labelledby="bk-owner">
-              ${pick("owner", null, "Manter", "lock")}${pick("owner", "", "Todos", "users")}${people.map((p) => pick("owner", p, p, this._pessoaCor(p) ? null : "user-round", this._pessoaCor(p) || null))}
+              ${pick("owner", null, "Manter", "lock")}${pick("owner", "", "Todos", "users")}${people.map((p) => pick("owner", p, p, this._personColor(p) ? null : "user-round", this._personColor(p) || null))}
             </div>
           </div>`
         : nothing}

@@ -3,99 +3,99 @@ progresso some. Casa inventada."""
 import os
 import unittest
 
-from tests.base import casa_que_ja_usava, importar_servidor, pasta_temp
-from tests.test_notices import Trocar
+from tests.base import home_already_using, import_server, temp_folder
+from tests.test_notices import Replacing
 
-S = importar_servidor()
+S = import_server()
 from services import promotion_search as P  # noqa: E402
 
 
-class TestPromocoes(unittest.TestCase):
+class TestPromotions(unittest.TestCase):
     def setUp(self):
-        casa_que_ja_usava(S.DATA_DIR)
-        arq = os.path.join(pasta_temp(), "promocoes.json")
-        self.vistos = []
+        home_already_using(S.DATA_DIR)
+        file = os.path.join(temp_folder(), "promocoes.json")
+        self.seen_items = []
 
-        def le(s, d, velho=None):
-            self.vistos.append(dict(S._promos_prog))
-            self.estado = S.promos_estado(S.ler(), disparar=False)
-            return {"em": S.agora_iso(), "status": "ok", "planos": [], "promocoes": []}
+        def le(s, d, stale=None):
+            self.seen_items.append(dict(S._promos_prog))
+            self.state = S.promos_state(S.load(), fire=False)
+            return {"em": S.now_iso(), "status": "ok", "planos": [], "promocoes": []}
 
-        def parceiros(dentro, d, lidas, velho=None):
-            self.vistos.append(dict(S._promos_prog))
-            return {"em": S.agora_iso(), "status": "ok", "promocoes": []}
-        Trocar(self, PROMOS_ARQ=arq, ler_pagina_promo=le, promo_parceiros=parceiros,
-               promos_aparelhos=lambda d: ({"tv_lg": ["TV da sala"]}, True))
+        def partners(inside, d, read_items, stale=None):
+            self.seen_items.append(dict(S._promos_prog))
+            return {"em": S.now_iso(), "status": "ok", "promocoes": []}
+        Replacing(self, PROMOS_FILE=file, read_promo_page=le, partner_promo=partners,
+               device_promos=lambda d: ({"tv_lg": ["TV da sala"]}, True))
 
     def test_a_da_vez_e_quantas_faltam(self):
-        dentro = P.servicos({"tv_lg": ["TV da sala"]})[0]
-        S._promos_conferindo.set()
-        S._conferir_promos(forcar=True)
-        n = len(dentro) + 1
-        self.assertEqual(self.vistos, [{"atual": s["nome"], "feitos": i, "total": n} for i, s in enumerate(dentro)]
+        inside = P.service_list({"tv_lg": ["TV da sala"]})[0]
+        S._promos_checking.set()
+        S._check_promos(force=True)
+        n = len(inside) + 1
+        self.assertEqual(self.seen_items, [{"atual": s["nome"], "feitos": i, "total": n} for i, s in enumerate(inside)]
                          + [{"atual": "Promoções de parceiros", "feitos": n - 1, "total": n}])
-        self.assertEqual(self.estado["progresso"]["total"], n, "a tela vê o progresso enquanto confere")
+        self.assertEqual(self.state["progresso"]["total"], n, "a tela vê o progresso enquanto confere")
         self.assertEqual(S._promos_prog, {}, "acabou: o progresso some")
-        self.assertNotIn("progresso", S.promos_estado(S.ler(), disparar=False))
+        self.assertNotIn("progresso", S.promos_state(S.load(), fire=False))
 
 
-class TestOportunidades(unittest.TestCase):
+class TestOpportunities(unittest.TestCase):
     def setUp(self):
-        casa_que_ja_usava(S.DATA_DIR)
-        arq = os.path.join(pasta_temp(), "oportunidades.json")
-        self.vistos = []
-        guarda = lambda: self.vistos.append(dict(S._oport_prog))  # noqa: E731
+        home_already_using(S.DATA_DIR)
+        file = os.path.join(temp_folder(), "oportunidades.json")
+        self.seen_items = []
+        stashes = lambda: self.seen_items.append(dict(S._oport_prog))  # noqa: E731
 
-        def tesouro(c):
-            guarda()
+        def treasury(c):
+            stashes()
             return c
 
-        def pagina(url, d):
-            guarda()
-            return {"em": S.agora_iso(), "status": "sem_ofertas", "ofertas": []}
+        def page(url, d):
+            stashes()
+            return {"em": S.now_iso(), "status": "sem_ofertas", "ofertas": []}
 
-        def busca(d, bancos, velho=None):
-            guarda()
-            return {"em": S.agora_iso(), "status": "ok", "bancos": bancos, "ofertas": []}
-        Trocar(self, OPORT_ARQ=arq, atualizar_tesouro=tesouro, ler_pagina_ofertas=pagina, buscar_ofertas=busca)
-        d = S.ler()
+        def search(d, banks, stale=None):
+            stashes()
+            return {"em": S.now_iso(), "status": "ok", "bancos": banks, "ofertas": []}
+        Replacing(self, OPPORT_FILE=file, refresh_treasury=treasury, fetch_offers_page=page, search_offers=search)
+        d = S.load()
         d["ajustes"]["ia"] = True
         d["bancos"] = [{"id": "b1", "nome": "Banco Coral", "ofertas": "https://coral.exemplo.com/ofertas", "contas": []},
                        {"id": "b2", "nome": "Banco Sem Página", "contas": []}]
-        S.salvar(d)
+        S.save(d)
 
     def test_o_tesouro_cada_banco_e_a_busca(self):
-        Trocar(self, ia_ligada=lambda d: True)
-        S._oport_conferindo.set()
-        S._conferir_oport(forcar=True)
-        self.assertEqual([v["atual"] for v in self.vistos][:2], ["Tesouro Direto", "Banco Coral"])
-        self.assertEqual([v["feitos"] for v in self.vistos][:2], [0, 1])
-        self.assertTrue(all(v["total"] == 3 for v in self.vistos), self.vistos)
-        if len(self.vistos) > 2:
-            self.assertEqual(self.vistos[2], {"atual": "Busca na internet", "feitos": 2, "total": 3})
+        Replacing(self, is_ai_enabled=lambda d: True)
+        S._oport_checking.set()
+        S._check_opportunities(force=True)
+        self.assertEqual([v["atual"] for v in self.seen_items][:2], ["Tesouro Direto", "Banco Coral"])
+        self.assertEqual([v["feitos"] for v in self.seen_items][:2], [0, 1])
+        self.assertTrue(all(v["total"] == 3 for v in self.seen_items), self.seen_items)
+        if len(self.seen_items) > 2:
+            self.assertEqual(self.seen_items[2], {"atual": "Busca na internet", "feitos": 2, "total": 3})
         self.assertEqual(S._oport_prog, {}, "acabou: o progresso some")
 
 
-class TestDicas(unittest.TestCase):
+class TestTips(unittest.TestCase):
     def setUp(self):
-        casa_que_ja_usava(S.DATA_DIR)
-        self.vistos = []
+        home_already_using(S.DATA_DIR)
+        self.seen_items = []
 
-        def fonte(serv, d):
-            self.vistos.append(dict(S._dicas_prog))
-            self.estado = S.dicas_estado(S.ler(), disparar=False)
-            return {"status": "ok", "planos": [], "conferido": S.agora_iso()}
-        Trocar(self, DICAS_ARQ=os.path.join(pasta_temp(), "dicas.json"), conferir_fonte=fonte,
-               assinaturas_do_usuario=lambda d: [{"servico": k, "freq_anual": False, "valor": 20.0, "chave": k, "descricao": k.title()} for k in ("deezer", "spotify")])
+        def source(serv, d):
+            self.seen_items.append(dict(S._tips_progress))
+            self.state = S.tips_state(S.load(), fire=False)
+            return {"status": "ok", "planos": [], "conferido": S.now_iso()}
+        Replacing(self, TIPS_FILE=os.path.join(temp_folder(), "dicas.json"), check_source=source,
+               user_subscriptions=lambda d: [{"servico": k, "freq_anual": False, "valor": 20.0, "chave": k, "descricao": k.title()} for k in ("deezer", "spotify")])
 
     def test_cada_assinatura(self):
-        S._conferindo.set()
-        Trocar(self, avisar_dicas=lambda d, silencioso=False: 0)
-        S._conferir(True)
-        self.assertEqual([(v["feitos"], v["total"]) for v in self.vistos], [(0, 2), (1, 2)])
-        self.assertEqual({v["atual"] for v in self.vistos}, {S.subscription_tips.POR_ID["deezer"]["curto"], S.subscription_tips.POR_ID["spotify"]["curto"]})
-        self.assertEqual(self.estado["progresso"]["total"], 2, "a tela vê o progresso enquanto confere")
-        self.assertEqual(S._dicas_prog, {})
+        S._verifying.set()
+        Replacing(self, notify_tips=lambda d, quiet=False: 0)
+        S._check(True)
+        self.assertEqual([(v["feitos"], v["total"]) for v in self.seen_items], [(0, 2), (1, 2)])
+        self.assertEqual({v["atual"] for v in self.seen_items}, {S.subscription_tips.BY_ID["deezer"]["curto"], S.subscription_tips.BY_ID["spotify"]["curto"]})
+        self.assertEqual(self.state["progresso"]["total"], 2, "a tela vê o progresso enquanto confere")
+        self.assertEqual(S._tips_progress, {})
 
 
 if __name__ == "__main__":

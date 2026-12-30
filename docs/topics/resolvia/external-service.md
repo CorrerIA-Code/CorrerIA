@@ -10,7 +10,7 @@ Para não usar, desligue **Mais › Configurações › Opções › Quem faz �
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/consertos.webp" width="260" alt="Os Consertos"></p>
 
-Ligue em **Mais › Configurações › Opções › Quem faz**. Ao concluir uma tarefa de **Serviço externo**, o ResolvIA pergunta quem fez, o telefone, o valor, o dia e a garantia do serviço. Ela começa nos 90 dias que a lei dá para reclamar, da tabela **Prazos do Código do Consumidor** (**Mais › Configurações › Dados › Tabelas**); quem prometeu mais, escolha **6 meses**, **1 ano** ou **Outra data**. **Agora não** fecha sem guardar. Uma tarefa que volta toda semana, como a diarista, não pergunta.
+Ligue em **Mais › Configurações › Opções › Quem faz**. Ao concluir uma tarefa de **Serviço externo**, o ResolvIA pergunta quem fez, o telefone, o valor, o dia e a garantia do serviço. Ela começa no prazo que a lei dá para reclamar, da tabela **Prazos do Código do Consumidor** (**Mais › Configurações › Dados › Tabelas**); quem prometeu mais, escolha **6 meses**, **1 ano** ou **Outra data**. **Agora não** fecha sem guardar. Uma tarefa que volta toda semana, como a diarista, não pergunta.
 
 - Com o GerencIA, **Lançar no GerencIA** põe o valor lá como despesa paga, no dia do conserto, na categoria de manutenção se houver uma. Vai uma vez só: mudou o valor depois, mude lá também.
 - Na próxima tarefa do mesmo equipamento, ou com o mesmo nome em **Quem faz**, aparece quem consertou da outra vez, quanto cobrou, a garantia e o botão **WhatsApp**.

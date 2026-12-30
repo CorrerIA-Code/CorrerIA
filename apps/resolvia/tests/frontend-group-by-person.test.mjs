@@ -1,8 +1,8 @@
-// O Agrupar por de Minhas listas e o De quem é do Buscar (util.js: listasGrupos, gruposDeQuem) e a linha em pé entre as duas colunas (styles.js).
+// O Agrupar por de Minhas listas e o De quem é do Buscar (util.js: groupLists, whoseGroups) e a linha em pé entre as duas colunas (styles.js).
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "./_source.mjs";
-import { listasGrupos, gruposDeQuem } from "../frontend/src/helpers/util.js";
+import { groupLists, whoseGroups } from "../frontend/src/helpers/util.js";
 
 const L = (id, over = {}) => ({ id: `todo.${id}`, name: id, pending: 0, ...over });
 const names = (gs) => gs.map((g) => `${g.name}: ${g.lists.map((l) => l.name).join(", ")}${g.off.length ? ` (+${g.off.map((l) => l.name).join(", ")})` : ""}`);
@@ -16,26 +16,26 @@ describe("Minhas listas › Agrupar por", () => {
     L("mais-ana", { pending: 0, owner: " ana souza " }),
   ];
   it("De quem é: cada pessoa de A a Z (o mesmo nome sem acento e maiúscula junto), depois De todos", () => {
-    const gs = listasGrupos(lists, [], "quem");
+    const gs = groupLists(lists, [], "quem");
     assert.deepEqual(names(gs), ["Ana Souza: coisas-ana, mais-ana", "Beto: coisas-beto", "De todos: mercado, casa"]);
     assert.deepEqual(gs.map((g) => g.icon), ["user-round", "user-round", "users"]);
     assert.deepEqual(gs.map((g) => g.key), ["ana souza", "beto", ""]);
   });
   it("Dispositivo: o de mais pendentes primeiro, as listas locais por último", () => {
-    const gs = listasGrupos(lists, [], "dispositivo");
+    const gs = groupLists(lists, [], "dispositivo");
     assert.deepEqual(names(gs), ["Alexa: mercado, coisas-ana", "Listas locais: coisas-beto, casa, mais-ana"]);
     assert.deepEqual(gs.map((g) => g.icon), ["layout-list", "list-checks"]);
-    assert.deepEqual(names(listasGrupos([L("a"), L("b")], [], "dispositivo")), ["Listas: a, b"], "sem dispositivo nenhum: um cartão, Listas");
+    assert.deepEqual(names(groupLists([L("a"), L("b")], [], "dispositivo")), ["Listas: a, b"], "sem dispositivo nenhum: um cartão, Listas");
   });
   it("Nenhum: um cartão só, Listas", () => {
-    assert.deepEqual(names(listasGrupos(lists, [], "nenhum")), ["Listas: mercado, coisas-beto, casa, coisas-ana, mais-ana"]);
+    assert.deepEqual(names(groupLists(lists, [], "nenhum")), ["Listas: mercado, coisas-beto, casa, coisas-ana, mais-ana"]);
   });
   it("as inativas no cartão do grupo delas; sem o cartão, no último; sem lista nenhuma ativa, um cartão só com elas", () => {
     const off = [L("velha-beto", { owner: "Beto", hidden: true }), L("velha-caio", { owner: "Caio", hidden: true }), L("velha", { hidden: true })];
-    assert.deepEqual(names(listasGrupos(lists, off, "quem")), ["Ana Souza: coisas-ana, mais-ana", "Beto: coisas-beto (+velha-beto)", "De todos: mercado, casa (+velha-caio, velha)"]);
-    assert.deepEqual(names(listasGrupos(lists, off, "nenhum")), ["Listas: mercado, coisas-beto, casa, coisas-ana, mais-ana (+velha-beto, velha-caio, velha)"]);
-    assert.deepEqual(names(listasGrupos([], off, "quem")), ["Listas:  (+velha-beto, velha-caio, velha)"]);
-    assert.deepEqual(listasGrupos([], [], "nenhum"), []);
+    assert.deepEqual(names(groupLists(lists, off, "quem")), ["Ana Souza: coisas-ana, mais-ana", "Beto: coisas-beto (+velha-beto)", "De todos: mercado, casa (+velha-caio, velha)"]);
+    assert.deepEqual(names(groupLists(lists, off, "nenhum")), ["Listas: mercado, coisas-beto, casa, coisas-ana, mais-ana (+velha-beto, velha-caio, velha)"]);
+    assert.deepEqual(names(groupLists([], off, "quem")), ["Listas:  (+velha-beto, velha-caio, velha)"]);
+    assert.deepEqual(groupLists([], [], "nenhum"), []);
   });
 });
 
@@ -45,7 +45,7 @@ describe("Buscar › Agrupar por › De quem é", () => {
     const b = L("b");
     const c = L("c", { owner: "Ana" });
     const d = L("d", { owner: "beto" });
-    const gs = gruposDeQuem([
+    const gs = whoseGroups([
       { l: a, hits: [{ summary: "x" }] },
       { l: b, hits: [{ summary: "y" }, { summary: "z" }] },
       { l: c, hits: [{ summary: "w" }] },
@@ -56,7 +56,7 @@ describe("Buscar › Agrupar por › De quem é", () => {
       ["quem:beto", "Beto", "user-round", "a/x d/v"],
       ["quem:", "De todos", "users", "b/y b/z"],
     ]);
-    assert.deepEqual(gruposDeQuem([]), []);
+    assert.deepEqual(whoseGroups([]), []);
   });
 });
 

@@ -2,21 +2,21 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { Store, normalize, taskKey, datesInfo, photoList, anexoNome } from "../rootfs/app/data/store.js";
-import { tmpDir, fakeLog, guardado, local } from "./_helpers.mjs";
+import { Store, normalize, taskKey, datesInfo, photoList, attachmentName } from "../rootfs/app/data/store.js";
+import { tmpDir, fakeLog, kept, local } from "./_helpers.mjs";
 
 const EMPTY = { version: 1, prefs: { lists: {}, app: {} }, rules: {}, points: {}, rooms: {}, equips: {}, ext: {}, photos: {}, anexos: {}, dues: {}, notas: {}, passos: {}, chegar: {}, consertos: [], tempos: {}, depois: {}, quem: {}, nao_faz: {}, folhas: {} };
 
 /** A store in a fresh temp dir, with its timers and clock under the test's control. */
-function newStore(t, { now = local(2026, 11, 2, 9, 0, 0), file, versoes } = {}) {
+function newStore(t, { now = local(2026, 11, 2, 9, 0, 0), file, versoes: versions } = {}) {
   t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: now.getTime() });
   const dir = tmpDir("resolvia-store-");
   if (file !== undefined) fs.writeFileSync(path.join(dir, "resolvia.json"), typeof file === "string" ? file : JSON.stringify(file));
-  if (versoes) fs.mkdirSync(path.join(dir, "versoes"));
-  for (const [nome, texto] of Object.entries(versoes || {})) fs.writeFileSync(path.join(dir, "versoes", nome), texto);
+  if (versions) fs.mkdirSync(path.join(dir, "versoes"));
+  for (const [name, text] of Object.entries(versions || {})) fs.writeFileSync(path.join(dir, "versoes", name), text);
   const log = fakeLog();
   const store = new Store(dir, log);
-  return { store, dir, log, onDisk: () => guardado(dir), versions: () => (fs.existsSync(path.join(dir, "versoes")) ? fs.readdirSync(path.join(dir, "versoes")).sort() : []) };
+  return { store, dir, log, onDisk: () => kept(dir), versions: () => (fs.existsSync(path.join(dir, "versoes")) ? fs.readdirSync(path.join(dir, "versoes")).sort() : []) };
 }
 
 describe("taskKey", () => {
@@ -688,15 +688,15 @@ describe("Store: saving and versions", () => {
 
   it("logs (and survives) data that cannot be saved, and tries again by itself in 30 s", (t) => {
     const { store, log, onDisk } = newStore(t);
-    const { _junto } = store.banco;
-    store.banco._junto = () => {
+    const { _together } = store.banco;
+    store.banco._together = () => {
       throw Object.assign(new Error("EIO: de mentira"), { code: "EIO" });
     };
     store.setPoints("todo.casa", "Varrer", 5);
     store.flush();
     assert.equal(log.of("error").length, 1);
     assert.match(log.of("error")[0], /^Não consegui salvar .*resolvia\.db: EIO.*Tento de novo a cada 30 segundos\.$/);
-    store.banco._junto = _junto;
+    store.banco._together = _together;
     t.mock.timers.tick(30000);
     assert.deepEqual(onDisk().points, { "todo.casa": { varrer: 5 } });
   });
@@ -780,7 +780,7 @@ describe("Store: Começar do zero (2.53.0)", () => {
   it("revisão: a house that never saved saves first, so the copy is there", (t) => {
     const { store, versions, dir } = newStore(t, { now: local(2026, 11, 9, 10, 0, 0) });
     store.data.points = { "todo.casa": { varrer: 5 } }; // nothing on disk yet
-    assert.throws(() => guardado(dir), { code: "ENOENT" });
+    assert.throws(() => kept(dir), { code: "ENOENT" });
     assert.deepEqual(store.erase(), { rules: 0, points: 1, rooms: 0, equips: 0, ext: 0, dues: 0, notas: 0, passos: 0, chegar: 0, consertos: 0 });
     const v = versions();
     assert.deepEqual(v, ["resolvia-20261109-100000000-antes-de-apagar.json"]);
@@ -790,8 +790,8 @@ describe("Store: Começar do zero (2.53.0)", () => {
 
 describe("Store: revisão, o arquivo que não abre", () => {
   /** The files of the folder, with the resolvia.json.ilegivel-<data> as «ilegivel» and the resolvia.db.ruim-<data> as «ruim». */
-  const arquivos = (dir) => fs.readdirSync(dir).map((f) => f.replace(/^resolvia\.(?:json\.(ilegivel)|db\.(ruim))-\d{8}-\d{6}$/, "$1$2")).sort();
-  const casa = (n) => JSON.stringify({ prefs: { lists: {}, app: { accent: "rosa" } }, points: { "todo.casa": { varrer: n } } });
+  const files = (dir) => fs.readdirSync(dir).map((f) => f.replace(/^resolvia\.(?:json\.(ilegivel)|db\.(ruim))-\d{8}-\d{6}$/, "$1$2")).sort();
+  const home = (n) => JSON.stringify({ prefs: { lists: {}, app: { accent: "rosa" } }, points: { "todo.casa": { varrer: n } } });
 
   it("without any previous version: the house opens empty and nothing is written over it until someone chooses", (t) => {
     const { store, dir, log, onDisk } = newStore(t, { file: '{"points": {"todo.casa": {"varrer": 5' });
@@ -799,13 +799,13 @@ describe("Store: revisão, o arquivo que não abre", () => {
     assert.match(log.of("warn")[0], /^Não consegui ler .*resolvia\.json: .*Nenhuma versão anterior abre: nada é gravado por cima até restaurar um backup, importar ou começar do zero\.$/);
     store.setPoints("todo.casa", "Varrer", 9);
     t.mock.timers.tick(60000);
-    assert.deepEqual(arquivos(dir), ["resolvia.json"]);
+    assert.deepEqual(files(dir), ["resolvia.json"]);
     assert.equal(fs.readFileSync(path.join(dir, "resolvia.json"), "utf8"), '{"points": {"todo.casa": {"varrer": 5', "inteiro");
     // Restaurar um backup: a casa dele entra, e o arquivo ruim fica guardado ao lado
-    store.replaceAll(JSON.parse(casa(3)), "antes-de-restaurar");
-    assert.deepEqual(arquivos(dir), ["ilegivel", "resolvia.json"], "nem virou versão");
-    const guardado = fs.readdirSync(dir).find((f) => f.startsWith("resolvia.json.ilegivel-"));
-    assert.equal(fs.readFileSync(path.join(dir, guardado), "utf8"), '{"points": {"todo.casa": {"varrer": 5', "inteiro");
+    store.replaceAll(JSON.parse(home(3)), "antes-de-restaurar");
+    assert.deepEqual(files(dir), ["ilegivel", "resolvia.json"], "nem virou versão");
+    const kept = fs.readdirSync(dir).find((f) => f.startsWith("resolvia.json.ilegivel-"));
+    assert.equal(fs.readFileSync(path.join(dir, kept), "utf8"), '{"points": {"todo.casa": {"varrer": 5', "inteiro");
     assert.deepEqual(onDisk().points, { "todo.casa": { varrer: 3 } });
     const log2 = fakeLog();
     assert.deepEqual(new Store(dir, log2).points, { "todo.casa": { varrer: 3 } });
@@ -816,8 +816,8 @@ describe("Store: revisão, o arquivo que não abre", () => {
     const { dir, log, store, onDisk } = newStore(t, {
       file: "",
       versoes: {
-        "resolvia-20261101-100000000-auto.json": casa(1),
-        "resolvia-20261101-110000-auto.json": casa(2), // the old name, without the ms
+        "resolvia-20261101-100000000-auto.json": home(1),
+        "resolvia-20261101-110000-auto.json": home(2), // the old name, without the ms
         "resolvia-20261101-120000000-auto.json": "{ estragada",
         "resolvia-20261101-130000000-auto.json": "{}",
       },
@@ -833,12 +833,12 @@ describe("Store: revisão, o arquivo que não abre", () => {
     const { log, store } = newStore(t, { file: "{", versoes: { "resolvia-20261101-120000000-auto.json": "{ estragada", "resolvia-20261101-130000000-auto.json": '{"points": {}}' } });
     assert.match(log.of("warn")[0], /Nenhuma versão anterior abre: /);
     assert.deepEqual(store.data, EMPTY);
-    for (const ruim of ["null", "42", "[1, 2]"]) {
+    for (const bad of ["null", "42", "[1, 2]"]) {
       t.mock.timers.reset();
-      const outro = newStore(t, { file: ruim });
-      assert.match(outro.log.of("warn")[0], /: o resolvia\.json não tem os dados do módulo\./, ruim);
-      assert.deepEqual(outro.store.data, EMPTY, ruim);
-      assert.deepEqual(arquivos(outro.dir), ["resolvia.json"], ruim);
+      const other = newStore(t, { file: bad });
+      assert.match(other.log.of("warn")[0], /: o resolvia\.json não tem os dados do módulo\./, bad);
+      assert.deepEqual(other.store.data, EMPTY, bad);
+      assert.deepEqual(files(other.dir), ["resolvia.json"], bad);
     }
   });
 
@@ -846,14 +846,14 @@ describe("Store: revisão, o arquivo que não abre", () => {
     const { store, dir, versions, onDisk } = newStore(t, { file: "{ estragado" });
     assert.deepEqual(store.erase(), { rules: 0, points: 0, rooms: 0, equips: 0, ext: 0, dues: 0, notas: 0, passos: 0, chegar: 0, consertos: 0 });
     assert.deepEqual(versions(), ["resolvia-20261102-090000000-antes-de-apagar.json"]);
-    assert.deepEqual(arquivos(dir), ["antes-do-sqlite", "ilegivel", "resolvia.db", "versoes"]);
+    assert.deepEqual(files(dir), ["antes-do-sqlite", "ilegivel", "resolvia.db", "versoes"]);
     store.setPoints("todo.casa", "Varrer", 9);
     store.flush();
     assert.deepEqual(onDisk().points, { "todo.casa": { varrer: 9 } });
   });
 
   it("without keeping it, nothing is saved over it, no version, no Começar do zero (and it tries again by itself)", (t) => {
-    const copia = fs.copyFileSync;
+    const backup = fs.copyFileSync;
     const move = fs.renameSync;
     fs.copyFileSync = () => {
       throw Object.assign(new Error("sem permissão"), { code: "EACCES" });
@@ -865,7 +865,7 @@ describe("Store: revisão, o arquivo que não abre", () => {
     let s;
     let dir;
     try {
-      const made = newStore(t, { file: "{ estragado", versoes: { "resolvia-20261101-100000000-auto.json": casa(1) } });
+      const made = newStore(t, { file: "{ estragado", versoes: { "resolvia-20261101-100000000-auto.json": home(1) } });
       s = made.store;
       dir = made.dir;
       assert.match(made.log.of("warn")[0], /Não deu para guardar uma cópia dele: nada é salvo por cima\. Abri a versão anterior /);
@@ -877,26 +877,26 @@ describe("Store: revisão, o arquivo que não abre", () => {
       assert.throws(() => s.erase(), { code: "no_copy" });
       assert.deepEqual(s.points, { "todo.casa": { varrer: 5 } });
     } finally {
-      fs.copyFileSync = copia;
+      fs.copyFileSync = backup;
       fs.renameSync = move;
     }
     t.mock.timers.tick(30000);
-    assert.deepEqual(arquivos(dir), ["ilegivel", "resolvia.json", "versoes", "voltou.json"]);
-    assert.deepEqual(guardado(dir).points, { "todo.casa": { varrer: 5 } });
+    assert.deepEqual(files(dir), ["ilegivel", "resolvia.json", "versoes", "voltou.json"]);
+    assert.deepEqual(kept(dir).points, { "todo.casa": { varrer: 5 } });
   });
 
   it("can't copy it but can move it: moved beside, and then saved as usual", (t) => {
-    const copia = fs.copyFileSync;
+    const backup = fs.copyFileSync;
     fs.copyFileSync = () => {
       throw Object.assign(new Error("sem permissão de leitura"), { code: "EACCES" });
     };
     try {
-      const { dir, store, log } = newStore(t, { file: "{ estragado", versoes: { "resolvia-20261101-100000000-auto.json": casa(1) } });
+      const { dir, store, log } = newStore(t, { file: "{ estragado", versoes: { "resolvia-20261101-100000000-auto.json": home(1) } });
       assert.match(log.of("warn")[0], /Ele ficou guardado em resolvia\.json\.ilegivel-/);
       assert.deepEqual([store.arquivo.ruim, store.arquivo.guardado], [false, true]);
-      assert.deepEqual(arquivos(dir), ["ilegivel", "resolvia.db", "versoes", "voltou.json"]);
+      assert.deepEqual(files(dir), ["ilegivel", "resolvia.db", "versoes", "voltou.json"]);
     } finally {
-      fs.copyFileSync = copia;
+      fs.copyFileSync = backup;
     }
   });
 });
@@ -911,11 +911,11 @@ describe("Store: the deadlines of the app (2.58.0, the lists that take no date)"
     store.renameDue(L, "Pilhas AA", "Pilhas AAA");
     assert.deepEqual(store.dues[L], { "pilhas aaa": "2026-12-02T15:00:00" });
     store.setDue(L, "Detergente", "2026-12-10");
-    const detergente = { uid: "d", summary: "Detergente", status: "needs_action" };
-    assert.deepEqual(store.seguirDues(L, [detergente]), { sairam: 1, voltaram: 0 }, "Pilhas AAA is gone");
+    const detergent = { uid: "d", summary: "Detergente", status: "needs_action" };
+    assert.deepEqual(store.followDues(L, [detergent]), { sairam: 1, voltaram: 0 }, "Pilhas AAA is gone");
     assert.deepEqual(store.dues[L], { detergente: "2026-12-10" });
-    assert.deepEqual(store.seguirDues(L, [detergente]), { sairam: 0, voltaram: 0 });
-    assert.deepEqual(store.seguirDues("todo.outra", []), { sairam: 0, voltaram: 0 });
+    assert.deepEqual(store.followDues(L, [detergent]), { sairam: 0, voltaram: 0 });
+    assert.deepEqual(store.followDues("todo.outra", []), { sairam: 0, voltaram: 0 });
     assert.equal(store.setDue(L, "Detergente", null), null);
     assert.deepEqual(store.dues, {}, "the last one gone: the list goes too");
     store.setDue(L, "Sabão", "nada");
@@ -931,66 +931,66 @@ describe("Store: the deadlines of the app (2.58.0, the lists that take no date)"
     const p = (uid, summary) => ({ uid, summary, status: "needs_action" });
     const f = (uid, summary) => ({ uid, summary, status: "completed" });
     /** A list with its deadlines, and each new state of it. */
-    const lista = (dues) => {
+    const itemList = (dues) => {
       const dir = tmpDir();
       const store = new Store(dir, fakeLog());
-      for (const [nome, due] of Object.entries(dues)) store.setDue(L, nome, due);
-      let antes = null;
-      const vem = (...itens) => {
-        const out = store.seguirDues(L, itens, antes);
-        antes = itens;
+      for (const [name, due] of Object.entries(dues)) store.setDue(L, name, due);
+      let before = null;
+      const comes = (...items) => {
+        const out = store.followDues(L, items, before);
+        before = items;
         return out;
       };
-      return { store, dir, vem };
+      return { store, dir, vem: comes };
     };
 
     it("done, it leaves; opened again, it comes back, also after a restart; deleted, it is gone for good", () => {
-      const { store, dir, vem } = lista({ "Pilhas AA": "2026-12-01", Sabão: "2026-12-02T15:00:00" });
-      vem(p("a", "Pilhas AA"), p("b", "Sabão"));
-      assert.deepEqual(vem(f("a", "Pilhas AA"), p("b", "Sabão")), { sairam: 1, voltaram: 0 });
+      const { store, dir, vem: comes } = itemList({ "Pilhas AA": "2026-12-01", Sabão: "2026-12-02T15:00:00" });
+      comes(p("a", "Pilhas AA"), p("b", "Sabão"));
+      assert.deepEqual(comes(f("a", "Pilhas AA"), p("b", "Sabão")), { sairam: 1, voltaram: 0 });
       assert.deepEqual(store.dues[L], { sabao: "2026-12-02T15:00:00" }, "a done one has no deadline on the screen");
-      assert.deepEqual(vem(f("a", "Pilhas AA"), p("b", "Sabão")), { sairam: 0, voltaram: 0 }, "it keeps waiting");
+      assert.deepEqual(comes(f("a", "Pilhas AA"), p("b", "Sabão")), { sairam: 0, voltaram: 0 }, "it keeps waiting");
       store.flush();
-      const outro = new Store(dir, fakeLog());
-      assert.deepEqual(outro.data.dues_feitas, { [L]: { a: "2026-12-01" } }, "kept in the file, by the uid");
-      assert.deepEqual(outro.seguirDues(L, [p("a", "Pilhas AA"), p("b", "Sabão")], null), { sairam: 0, voltaram: 1 });
-      assert.deepEqual(outro.dues[L], { sabao: "2026-12-02T15:00:00", "pilhas aa": "2026-12-01" });
-      assert.deepEqual(outro.data.dues_feitas, {});
-      vem(p("b", "Sabão")); // deleted while done
+      const other = new Store(dir, fakeLog());
+      assert.deepEqual(other.data.dues_feitas, { [L]: { a: "2026-12-01" } }, "kept in the file, by the uid");
+      assert.deepEqual(other.followDues(L, [p("a", "Pilhas AA"), p("b", "Sabão")], null), { sairam: 0, voltaram: 1 });
+      assert.deepEqual(other.dues[L], { sabao: "2026-12-02T15:00:00", "pilhas aa": "2026-12-01" });
+      assert.deepEqual(other.data.dues_feitas, {});
+      comes(p("b", "Sabão")); // deleted while done
       assert.deepEqual(store.data.dues_feitas, {});
-      assert.deepEqual(vem(p("a", "Pilhas AA"), p("b", "Sabão")), { sairam: 0, voltaram: 0 });
+      assert.deepEqual(comes(p("a", "Pilhas AA"), p("b", "Sabão")), { sairam: 0, voltaram: 0 });
     });
 
     it("done while the app was closed: it waits too; renamed while done, it comes back with the new name", () => {
-      const { store, vem } = lista({ Pilhas: "2026-12-01" });
-      assert.deepEqual(vem(f("a", "Pilhas")), { sairam: 1, voltaram: 0 });
-      vem(f("a", "Pilhas AA"));
-      assert.deepEqual(vem(p("a", "Pilhas AA")), { sairam: 0, voltaram: 1 });
+      const { store, vem: comes } = itemList({ Pilhas: "2026-12-01" });
+      assert.deepEqual(comes(f("a", "Pilhas")), { sairam: 1, voltaram: 0 });
+      comes(f("a", "Pilhas AA"));
+      assert.deepEqual(comes(p("a", "Pilhas AA")), { sairam: 0, voltaram: 1 });
       assert.deepEqual(store.dues[L], { "pilhas aa": "2026-12-01" });
     });
 
     it("the same name: an old done one takes nothing, and a new open one is not born with the deadline of the done one", () => {
-      const { store, vem } = lista({ Leite: "2026-12-01" });
-      vem(f("velho", "Leite"), p("a", "Leite"));
-      vem(f("velho", "Leite"), f("a", "Leite"));
+      const { store, vem: comes } = itemList({ Leite: "2026-12-01" });
+      comes(f("velho", "Leite"), p("a", "Leite"));
+      comes(f("velho", "Leite"), f("a", "Leite"));
       assert.deepEqual(store.data.dues_feitas, { [L]: { a: "2026-12-01" } }, "only the one just done");
-      vem(f("a", "Leite"), p("novo", "Leite"));
+      comes(f("a", "Leite"), p("novo", "Leite"));
       assert.equal(store.dueFor(L, "Leite"), null, "the new one has none");
-      vem(p("a", "Leite"), p("novo", "Leite"));
+      comes(p("a", "Leite"), p("novo", "Leite"));
       assert.equal(store.dueFor(L, "Leite"), null, "two open ones with the name: no way to tell them apart");
       // a deadline set since then is not changed by the old one
-      const outra = lista({ Leite: "2026-12-01" });
-      outra.vem(p("a", "Leite"));
-      outra.vem(f("a", "Leite"));
-      outra.store.setDue(L, "Leite", "2026-12-20");
-      outra.vem(p("a", "Leite"));
-      assert.equal(outra.store.dueFor(L, "Leite"), "2026-12-20");
+      const another = itemList({ Leite: "2026-12-01" });
+      another.vem(p("a", "Leite"));
+      another.vem(f("a", "Leite"));
+      another.store.setDue(L, "Leite", "2026-12-20");
+      another.vem(p("a", "Leite"));
+      assert.equal(another.store.dueFor(L, "Leite"), "2026-12-20");
     });
 
     it("goes along when the list changes its id; stays on a restore; goes with Começar do zero; checked on loading", () => {
-      const { store, vem } = lista({ Pilhas: "2026-12-01" });
-      vem(p("Aa", "Pilhas"));
-      vem(f("Aa", "Pilhas"));
+      const { store, vem: comes } = itemList({ Pilhas: "2026-12-01" });
+      comes(p("Aa", "Pilhas"));
+      comes(f("Aa", "Pilhas"));
       store.renameLists({ [L]: "todo.nova" });
       assert.deepEqual(store.data.dues_feitas, { "todo.nova": { Aa: "2026-12-01" } });
       store.replaceAll({ prefs: {} }, "antes-de-restaurar");
@@ -1005,39 +1005,39 @@ describe("Store: the deadlines of the app (2.58.0, the lists that take no date)"
 
 describe("Store: the notes of the app (2.166.0, the lists that take no notes)", () => {
   it("by the name of the task; a rename takes them along; a task gone loses them (the done ones keep theirs); checked on loading", async () => {
-    const { cleanNota, MAX_NOTA, MAX_NOTAS } = await import("../rootfs/app/data/store.js");
-    assert.equal(cleanNota("  Duas\r\ncartelas  "), "Duas\ncartelas");
-    assert.equal(cleanNota("   "), null);
-    assert.equal(cleanNota(null), null);
-    assert.equal(cleanNota({ a: 1 }), null, "not a text");
-    assert.equal(cleanNota(12), "12");
-    assert.equal(cleanNota("x".repeat(MAX_NOTA + 50)).length, MAX_NOTA);
+    const { cleanNote, MAX_NOTE, MAX_NOTE_COUNT } = await import("../rootfs/app/data/store.js");
+    assert.equal(cleanNote("  Duas\r\ncartelas  "), "Duas\ncartelas");
+    assert.equal(cleanNote("   "), null);
+    assert.equal(cleanNote(null), null);
+    assert.equal(cleanNote({ a: 1 }), null, "not a text");
+    assert.equal(cleanNote(12), "12");
+    assert.equal(cleanNote("x".repeat(MAX_NOTE + 50)).length, MAX_NOTE);
     const store = new Store(tmpDir(), fakeLog());
     const L = "todo.notas_da_assistente_shopping_list";
     assert.deepEqual(store.notas, {});
-    assert.equal(store.setNota(L, "  Pilhas AA ", " As de sempre "), "As de sempre");
-    assert.equal(store.notaFor(L, "pilhas  aa"), "As de sempre");
-    assert.equal(store.notaFor(L, "Outra"), null);
-    assert.equal(store.notaFor("todo.outra", "Pilhas AA"), null);
-    store.renameNota(L, "Pilhas AA", "Pilhas AAA");
+    assert.equal(store.setNote(L, "  Pilhas AA ", " As de sempre "), "As de sempre");
+    assert.equal(store.noteFor(L, "pilhas  aa"), "As de sempre");
+    assert.equal(store.noteFor(L, "Outra"), null);
+    assert.equal(store.noteFor("todo.outra", "Pilhas AA"), null);
+    store.renameNote(L, "Pilhas AA", "Pilhas AAA");
     assert.deepEqual(store.notas[L], { "pilhas aaa": "As de sempre" });
-    store.renameNota(L, "Nenhuma", "Outra");
-    store.setNota(L, "Sabão em pó", "O de coco");
-    store.setNota(L, "Pilhas AAAA", "Quatro", "Pilhas AAA");
+    store.renameNote(L, "Nenhuma", "Outra");
+    store.setNote(L, "Sabão em pó", "O de coco");
+    store.setNote(L, "Pilhas AAAA", "Quatro", "Pilhas AAA");
     assert.deepEqual(store.notas[L], { "pilhas aaaa": "Quatro", "sabao em po": "O de coco" }, "set with the old name: renamed");
-    assert.equal(store.dropNotas(L, new Set(["sabao em po"]), new Set(["outra"])), 0, "only the ones the app deleted");
-    assert.equal(store.dropNotas(L, new Set(["sabao em po"])), 1, "Pilhas AAAA is gone");
+    assert.equal(store.dropNotes(L, new Set(["sabao em po"]), new Set(["outra"])), 0, "only the ones the app deleted");
+    assert.equal(store.dropNotes(L, new Set(["sabao em po"])), 1, "Pilhas AAAA is gone");
     assert.deepEqual(store.notas[L], { "sabao em po": "O de coco" });
-    assert.equal(store.dropNotas(L, new Set(["sabao em po"])), 0);
-    assert.equal(store.dropNotas("todo.outra", new Set()), 0);
-    assert.equal(store.setNota(L, "Sabão em pó", ""), null, "empty clears");
+    assert.equal(store.dropNotes(L, new Set(["sabao em po"])), 0);
+    assert.equal(store.dropNotes("todo.outra", new Set()), 0);
+    assert.equal(store.setNote(L, "Sabão em pó", ""), null, "empty clears");
     assert.deepEqual(store.notas, {}, "the last one gone: the list goes too");
-    assert.throws(() => store.setNota("light.x", "Sabão", "x"), /to-do/);
-    assert.throws(() => store.setNota(L, "  ", "x"), /name/);
+    assert.throws(() => store.setNote("light.x", "Sabão", "x"), /to-do/);
+    assert.throws(() => store.setNote(L, "  ", "x"), /name/);
     // the list full: a new one doesn't go in, the ones there still change
-    store.data.notas = { [L]: Object.fromEntries(Array.from({ length: MAX_NOTAS }, (_, i) => [`t${i}`, "x"])) };
-    assert.equal(store.setNota(L, "Nova", "y"), null);
-    assert.equal(store.setNota(L, "t1", "z"), "z");
+    store.data.notas = { [L]: Object.fromEntries(Array.from({ length: MAX_NOTE_COUNT }, (_, i) => [`t${i}`, "x"])) };
+    assert.equal(store.setNote(L, "Nova", "y"), null);
+    assert.equal(store.setNote(L, "t1", "z"), "z");
     assert.deepEqual(
       normalize({ notas: { [L]: { "Sabão  em pó": " O de coco ", x: "  ", y: 3, z: {} }, "light.x": { a: "b" }, "todo.z": "x" } }).notas,
       { [L]: { "sabao em po": "O de coco", y: "3" } },
@@ -1082,22 +1082,22 @@ describe("2.161.0: Anexos", () => {
     assert.deepEqual(photoList([P, "fedcba9876543210.png", J, "0123456789abcdef.docx", "../x.pdf"]), [P, "fedcba9876543210.png", J]);
   });
   it("the name: no path, no control characters, up to 120 letters", () => {
-    assert.equal(anexoNome("../boleto\u0000 de\tluz?.pdf"), ".. boleto de luz .pdf");
-    assert.equal(anexoNome("x".repeat(300)).length, 120);
-    assert.equal(anexoNome(42), "");
+    assert.equal(attachmentName("../boleto\u0000 de\tluz?.pdf"), ".. boleto de luz .pdf");
+    assert.equal(attachmentName("x".repeat(300)).length, 120);
+    assert.equal(attachmentName(42), "");
   });
   it("kept with the file; out when the file leaves the task; a file in no task is left out when it opens again", () => {
     const dir = tmpDir();
     const s = new Store(dir, fakeLog());
-    s.setAnexoMeta(P, { nome: "conta-de-luz.pdf", em: 1000 });
-    s.setAnexoMeta(J, { em: 2000 });
-    s.setAnexoMeta("nada.exe", { nome: "x" });
+    s.setAttachmentMeta(P, { nome: "conta-de-luz.pdf", em: 1000 });
+    s.setAttachmentMeta(J, { em: 2000 });
+    s.setAttachmentMeta("nada.exe", { nome: "x" });
     s.setPhotos("todo.casa", "Pagar a luz", [P, J]);
-    assert.deepEqual(s.anexoMeta(P), { nome: "conta-de-luz.pdf", em: 1000 });
-    assert.deepEqual(s.anexoMeta("nada.exe"), {});
+    assert.deepEqual(s.attachmentMeta(P), { nome: "conta-de-luz.pdf", em: 1000 });
+    assert.deepEqual(s.attachmentMeta("nada.exe"), {});
     assert.deepEqual(s.setPhotos("todo.casa", "Pagar a luz", [J]), [P]);
     assert.deepEqual(s.anexos, { [J]: { em: 2000 } });
-    s.setAnexoMeta(P, { nome: "outro.pdf", em: 3000 }); // came, but no task took it
+    s.setAttachmentMeta(P, { nome: "outro.pdf", em: 3000 }); // came, but no task took it
     s.flush();
     const again = new Store(dir, fakeLog());
     assert.deepEqual(again.anexos, { [J]: { em: 2000 } });
@@ -1106,16 +1106,16 @@ describe("2.161.0: Anexos", () => {
 });
 
 describe("Store: a list with another entity_id in Home Assistant (2.175.0)", () => {
-  const cheia = (s) => {
+  const fullScreen = (s) => {
     s.setListPrefs("todo.velha", { name: "Compras do mês", color: "verde" });
     s.setAppPrefs({ list_order: ["todo.velha", "todo.casa"] });
     s.setPoints("todo.velha", "Pão", 5);
-    s.setNota("todo.velha", "Pão", "Integral");
+    s.setNote("todo.velha", "Pão", "Integral");
     s.data.rules.r1 = { id: "r1", entity_id: "todo.velha", summary: "Pão", days: 7 };
   };
   it("everything the app keeps of it goes along: name, order, points, notes, repetition", (t) => {
     const { store: s } = newStore(t);
-    cheia(s);
+    fullScreen(s);
     assert.equal(s.renameLists({ "todo.nada": "todo.x" }), false);
     assert.equal(s.renameLists({ "todo.velha": "todo.nova" }), true);
     assert.deepEqual(s.prefs.lists, { "todo.nova": { name: "Compras do mês", color: "verde" } });
@@ -1149,7 +1149,7 @@ describe("Store: a list with another entity_id in Home Assistant (2.175.0)", () 
   });
   it("forgetTask: only that task, of that list; nothing to take, nothing is written", (t) => {
     const { store: s } = newStore(t);
-    cheia(s);
+    fullScreen(s);
     s.setPoints("todo.velha", "Leite", 2);
     s.setRoom("todo.velha", "Pão", "cozinha");
     s.flush();

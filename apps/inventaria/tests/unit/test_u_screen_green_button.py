@@ -9,12 +9,12 @@ from _boot import helpers
 WEB = os.path.join(os.path.dirname(__file__), "..", "..", "app", "web")
 
 
-def ler(nome):
-    with open(os.path.join(WEB, nome), encoding="utf-8") as f:
+def read(name):
+    with open(os.path.join(WEB, name), encoding="utf-8") as f:
         return f.read().replace("\r\n", "\n")
 
 
-class Tela11571(unittest.TestCase):
+class Screen11571(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.js = helpers.screen_source()
@@ -30,8 +30,8 @@ class Tela11571(unittest.TestCase):
         self.assertIn('data-ok>${ic("plus")}Adicionar</button>', self.js, "o cômodo")
 
     def test_nada_de_criar_nem_salvar_alguma_coisa(self):
-        botoes = re.findall(r'class="btn primary"[^>]*>([^<]*)</button>', self.js)
-        for b in botoes:
+        buttons = re.findall(r'class="btn primary"[^>]*>([^<]*)</button>', self.js)
+        for b in buttons:
             self.assertNotRegex(b, r"Criar (?!backup)|Cadastrar|Salvar (item|bem|consumível|alterações)", b)
 
 

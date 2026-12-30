@@ -66,7 +66,7 @@ p, .lead, .help, .nota { text-wrap: pretty; }
   .ini[style*="--c:"] { color: contrast-color(var(--ac-bg)); }
 }
 
-/* A tela Gráficos do Mais. O Resumo com um cartão por número e, no computador, os gráficos em mosaico (o mosaicoG do drag-row.js) */
+/* A tela Gráficos do Mais. O Resumo com um cartão por número e, no computador, os gráficos em mosaico (o mosaicG do drag-row.js) */
 .card.g-sec { margin-bottom: 18px; }
 /* Cada grupo com o nome de um campo (o .lbl do Vários de uma vez, a regra dele acima), 16 px entre os dois; o Período com os botões do De quem (o
    .seg: o ícone ao lado do nome, a mesma altura e a mesma letra), quatro numa linha e, no celular, dois; e, aberto, 16 px do último botão até a

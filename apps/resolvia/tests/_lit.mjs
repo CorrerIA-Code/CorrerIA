@@ -6,15 +6,16 @@
 // click(view, label) finds the button (or input) with that text and runs its handler.
 globalThis.window ??= globalThis;
 globalThis.HTMLElement ??= class {};
+globalThis.screen ??= { width: 1280, height: 800 };
 globalThis.customElements ??= { define() {}, get() {} };
 globalThis.document ??= { createTreeWalker: () => ({}), createComment: () => ({}), createElement: () => ({ content: {} }), importNode: () => ({}) };
 await import("../frontend/src/shared/site-apps.js"); // o appsDoSite.casa: a página do app sempre o tem
 
 /** A tela dentro do site: s, o que ele diz de si ({ base: "site", aparelhos }). Devolve o que desfaz. */
 export function noSite(s) {
-  const era = window.parent;
+  const was = window.parent;
   window.parent = { correriaSite: s };
-  return () => (window.parent = era);
+  return () => (window.parent = was);
 }
 
 // the bundle says, once, that it is the all-in-one build: quiet while it loads
@@ -64,8 +65,8 @@ export function render(view) {
       const last = vals[vals.length - 1];
       // repeat(items, key, template) or repeat(items, template)
       if (vals.length >= 2 && vals[0] && typeof vals[0][Symbol.iterator] === "function" && typeof last === "function") return [...vals[0]].map((it, k) => out(last(it, k))).join("");
-      // unsafeSVG / unsafeHTML: the icons; a mark is enough
-      if (typeof vals[0] === "string") return "<svg/>";
+      // unsafeSVG / unsafeHTML: the drawing of an icon as it is; for a text, a mark is enough
+      if (typeof vals[0] === "string") return vals[0].startsWith("<") ? vals[0] : "<svg/>";
       // classMap / styleMap
       if (vals[0] && typeof vals[0] === "object") return Object.entries(vals[0]).filter(([, on]) => on).map(([k]) => k).join(" ");
       return "";

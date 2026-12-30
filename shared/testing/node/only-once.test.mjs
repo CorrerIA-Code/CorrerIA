@@ -3,15 +3,15 @@
 // ouvintes do teclado, dos títulos e da barra lateral não dobram.
 import { it } from "node:test";
 import assert from "node:assert/strict";
-import { novaPagina } from "./_page.mjs";
+import { newPage } from "./_page.mjs";
 
 it("carregados de novo, ficam os de antes", async () => {
-  const p = novaPagina();
-  const antes = { tecladoComputador() {}, dobrarTudo: { observar() {} }, abaNova: { ligar() {} } };
-  Object.assign(p.win, antes);
+  const p = newPage();
+  const before = { tecladoComputador() {}, dobrarTudo: { observar() {} }, abaNova: { ligar() {} } };
+  Object.assign(p.win, before);
   await import("../frontend/src/shared/keyboard-keys.js");
   await import("../frontend/src/shared/fold-all.js");
   await import("../frontend/src/shared/new-tab.js");
-  for (const k of Object.keys(antes)) assert.equal(p.win[k], antes[k], k);
+  for (const k of Object.keys(before)) assert.equal(p.win[k], before[k], k);
   assert.equal(p.win._ouvintes.length, 0, "nenhum ouvinte novo na janela");
 });

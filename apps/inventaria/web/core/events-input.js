@@ -8,21 +8,21 @@ import { fail, toast } from "../components/toast.js";
 import { loadVoice, renderVoicePanel } from "../components/voice.js";
 import { $, $$, COARSE, LS } from "../helpers/format.js";
 import { openEditor } from "../screens/item-editor.js";
-import { chosenSensors, considerarApp, filtraAppsDet, loadAppsDet, setAppsDetBusca } from "../screens/phone-apps.js";
-import { setPesqTab } from "../screens/research.js";
-import { zonaAqui, zonesHtml } from "../screens/room.js";
-import { filtrosDe, updateSearch } from "../screens/search.js";
-import { loadPeople, saveBusca } from "../screens/settings-integrations.js";
-import { CADA, avisoPara, cadaMudou, newsPara, newsPeople, saveNews } from "../screens/settings-news.js";
+import { chosenSensors, considerApp, filterAppsDet, loadAppsDet, setAppsDetSearch } from "../screens/phone-apps.js";
+import { setResearchTab } from "../screens/research.js";
+import { zoneHere, zonesHtml } from "../screens/room.js";
+import { filtersOf, updateSearch } from "../screens/search.js";
+import { loadPeople, saveSearchQuery } from "../screens/settings-integrations.js";
+import { EACH, noticeFor, eachChanged, newsFor, newsPeople, saveNews } from "../screens/settings-news.js";
 import { saveLife } from "../screens/settings-options.js";
 import { aiCache, aiStatus, paintVoiceLead, setMoreTab } from "../screens/settings.js";
-import { desenhar, travar } from "../shared/lit.js";
-import { arrastarTelas } from "../shared/swipe.js";
-import { AMADOS_ABAS, setAmadosVer } from "./constants.js";
+import { draw, travar } from "../shared/lit.js";
+import { dragScreens } from "../shared/swipe.js";
+import { LOVED_TABS, setLovedView } from "./constants.js";
 import { setAccent, setAccentDaily } from "./look.js";
 import { renderView } from "./render.js";
 import { base, hashOf, onRoute } from "./router.js";
-import { S, TIPO, debounce, derive, mainTab, pesqTabs, roomFilter, setFocusSearch } from "./state.js";
+import { S, KIND, debounce, derive, mainTab, researchTabs, roomFilter, setFocusSearch } from "./state.js";
 import { checkRev } from "./sync.js";
 import { moreTabs } from "./theme.js";
 
@@ -34,7 +34,7 @@ document.addEventListener("submit", (e) => {
   if (f.dataset.form === "search") { const inp = f.q; if (COARSE) inp.blur(); }
 });
 const onSearchInput = debounce((v) => updateSearch({ q: v }), 120);
-const onRoomFilter = debounce((rid, v) => { roomFilter[rid] = v; const z = $("#zones"); if (z) desenhar(zonesHtml(rid), z); }, 100);
+const onRoomFilter = debounce((rid, v) => { roomFilter[rid] = v; const z = $("#zones"); if (z) draw(zonesHtml(rid), z); }, 100);
 document.addEventListener("input", (e) => {
   const t = e.target;
   const k = t.dataset && t.dataset.input;
@@ -42,11 +42,11 @@ document.addEventListener("input", (e) => {
   if (t.matches(".busca-rapida > input")) $(".busca-x", t.parentNode).hidden = !t.value; // O X de toda busca
   if (k === "search-q") onSearchInput(t.value);
   else if (k === "room-filter") onRoomFilter(t.dataset.room, t.value);
-  else if (k === "apps-busca") { setAppsDetBusca(t.value); filtraAppsDet(); }
-  else if (CADA[k]) { // O número do Outro (dia ou dias)
-    const limpo = t.value.replace(CADA[k].un ? /\D+/g : /[^\d.,]+/g, "");
-    if (limpo !== t.value) t.value = limpo;
-    if (CADA[k].un) $("[data-cada-un]", t.parentElement).textContent = CADA[k].un[+t.value === 1 ? 0 : 1];
+  else if (k === "apps-busca") { setAppsDetSearch(t.value); filterAppsDet(); }
+  else if (EACH[k]) { // O número do Outro (dia ou dias)
+    const cleaned = t.value.replace(EACH[k].un ? /\D+/g : /[^\d.,]+/g, "");
+    if (cleaned !== t.value) t.value = cleaned;
+    if (EACH[k].un) $("[data-cada-un]", t.parentElement).textContent = EACH[k].un[+t.value === 1 ? 0 : 1];
     $(`#${k}-err`).hidden = true;
   }
   else if (k === "home-q" && t.value.trim()) {
@@ -60,7 +60,7 @@ document.addEventListener("change", async (e) => {
   const k = t.dataset && t.dataset.input;
   if (!k) return;
   if (k === "search-tipo") { // cada tipo tem as suas categorias: a escolhida sai; o cômodo fica se o tipo novo filtra por ele
-    base.q = { ...base.q, tipo: t.value, cat: "", ...(filtrosDe(t.value).room ? {} : { room: "" }) };
+    base.q = { ...base.q, tipo: t.value, cat: "", ...(filtersOf(t.value).room ? {} : { room: "" }) };
     try { history.replaceState(history.state, "", hashOf(base)); } catch { /* sem histórico */ }
     renderView(false);
   }
@@ -95,20 +95,20 @@ document.addEventListener("change", async (e) => {
     catch (er) { fail(er); }
   }
   else if (k.startsWith("vida-")) saveLife(t.dataset.id, t.value);
-  else if (CADA[k]) cadaMudou(t); // O número do Outro
-  else if (k === "busca-on") saveBusca(() => API.put("api/settings", { busca: t.checked ? "correria" : "desligado" }), (x) => (x.modo === "correria" ? "Busca com fonte ligada" : "Busca com fonte desligada"));
+  else if (EACH[k]) eachChanged(t); // O número do Outro
+  else if (k === "busca-on") saveSearchQuery(() => API.put("api/settings", { busca: t.checked ? "correria" : "desligado" }), (x) => (x.modo === "correria" ? "Busca com fonte ligada" : "Busca com fonte desligada"));
   // A conferência de recall, como o Conferir sozinho das Novidades (ligada, a cada 30 dias)
-  else if (k === "recall-on") saveBusca(() => API.put("api/settings", { recall_every: t.checked ? 30 : 0 }), (x) => (x.recall_every ? `Conferir recalls sozinho: a cada ${x.recall_every} dias, às ${x.recall_hora}` : "Conferir recalls sozinho desligado"));
-  else if (k === "recall-hora") saveBusca(() => API.put("api/settings", { recall_hora: t.value }), (x) => `Conferir recalls às ${x.recall_hora}`);
+  else if (k === "recall-on") saveSearchQuery(() => API.put("api/settings", { recall_every: t.checked ? 30 : 0 }), (x) => (x.recall_every ? `Conferir recalls sozinho: a cada ${x.recall_every} dias, às ${x.recall_hora}` : "Conferir recalls sozinho desligado"));
+  else if (k === "recall-hora") saveSearchQuery(() => API.put("api/settings", { recall_hora: t.value }), (x) => `Conferir recalls às ${x.recall_hora}`);
   else if (k === "recall-aviso") {
     // ligou o aviso sem ninguém escolhido: começa com quem está usando o app (como o das Novidades)
     if (t.checked) await loadPeople();
     const me = (newsPeople || []).find((x) => x.eu), patch = { recall_aviso: t.checked };
     if (t.checked && !((S.busca && S.busca.recall_para) || []).length && me) patch.recall_para = [me.id];
-    saveBusca(() => API.put("api/settings", patch), (x) => (x.recall_aviso ? "Aviso no celular ligado" : "Aviso no celular desligado"));
+    saveSearchQuery(() => API.put("api/settings", patch), (x) => (x.recall_aviso ? "Aviso no celular ligado" : "Aviso no celular desligado"));
   }
   else if (k === "news-hora") saveNews({ news_hora: t.value }, `Conferir às ${t.value}`);
-  else if (k === "app-considerar") considerarApp(t);
+  else if (k === "app-considerar") considerApp(t);
   else if (k === "app-sensor") { if (await saveNews({ news_sensores: chosenSensors(t.dataset.sensor, t.checked) }, t.checked ? "Celular ligado" : "Celular desligado")) loadAppsDet(); }
   else if (k === "news-pc") { if (await saveNews({ news_pc: t.checked }, t.checked ? "Apps do computador ligados" : "Apps do computador desligados") && t.checked) loadAppsDet(); }
   else if (k === "news-apps") { if (await saveNews({ news_apps: t.checked }, t.checked ? "Apps do celular ligados" : "Apps do celular desligados") && t.checked) loadAppsDet(); }
@@ -116,7 +116,7 @@ document.addEventListener("change", async (e) => {
   else if (k === "news-aviso") {
     // ligou o aviso sem ninguém escolhido: começa com quem está usando o app (como no GerencIA)
     const me = (newsPeople || []).find((x) => x.eu), patch = { news_aviso: t.checked };
-    if (t.checked && !newsPara().length && me) patch.news_para = [me.id];
+    if (t.checked && !newsFor().length && me) patch.news_para = [me.id];
     saveNews(patch, t.checked ? "Aviso no celular ligado" : "Aviso no celular desligado");
   }
   // O aviso da garantia que vence, como o das Novidades
@@ -124,7 +124,7 @@ document.addEventListener("change", async (e) => {
   else if (k === "gar-aviso" || k === "dev-aviso") { // O prazo de devolver, com o mesmo horário e quem recebe
     if (t.checked) await loadPeople();
     const dev = k === "dev-aviso", me = (newsPeople || []).find((x) => x.eu), patch = { [dev ? "devolver_aviso" : "garantia_aviso"]: t.checked };
-    if (t.checked && !avisoPara("garantia").length && me) patch.garantia_para = [me.id];
+    if (t.checked && !noticeFor("garantia").length && me) patch.garantia_para = [me.id];
     saveNews(patch, `Aviso ${dev ? "do prazo de devolver" : "da garantia"} ${t.checked ? "ligado" : "desligado"}`);
   }
   else if (k === "ai-on" || k === "zones-on" || k === "sensors-on" || k === "news-on" || k === "bens-on" || k === "itens-on" || k === "cons-on" || k === "consc-on" || k === "correria-on" || k === "deprec-on" || k === "cartao-on" || k === "venda-on" || k === "nota-on" || k === "sep-on" || k === "gar-on" || k === "memoria-on" || k === "anx-on" || k === "pecas-on" || k === "bk-auto" || k === "ap-on" || k === "luz-on") {
@@ -171,16 +171,16 @@ document.addEventListener("keydown", (e) => {
   if (t.form && t.form.requestSubmit) t.form.requestSubmit();
 });
 // O número do Outro vem marcado (escrever troca o de agora), e o Enter grava
-document.addEventListener("focusin", (e) => { const t = e.target; if (t.dataset && CADA[t.dataset.input]) t.setSelectionRange(0, t.value.length); });
-document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.dataset && (CADA[e.target.dataset.input] || /^vida-/.test(e.target.dataset.input))) { e.preventDefault(); e.target.blur(); } });
+document.addEventListener("focusin", (e) => { const t = e.target; if (t.dataset && EACH[t.dataset.input]) t.setSelectionRange(0, t.value.length); });
+document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.dataset && (EACH[e.target.dataset.input] || /^vida-/.test(e.target.dataset.input))) { e.preventDefault(); e.target.blur(); } });
 document.addEventListener("keydown", (e) => {
   const tabBtn = e.target.closest && e.target.closest('.more-tabs [role="tab"]');
   if (tabBtn && ["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) {
     e.preventDefault();
-    const pesq = tabBtn.dataset.act === "pesq-tab", amados = tabBtn.dataset.act === "amados-ver";
-    const keys = (amados ? AMADOS_ABAS : pesq ? pesqTabs() : moreTabs()).map(([k]) => k), i = keys.indexOf(tabBtn.dataset.tab);
+    const research = tabBtn.dataset.act === "pesq-tab", loved = tabBtn.dataset.act === "amados-ver";
+    const keys = (loved ? LOVED_TABS : research ? researchTabs() : moreTabs()).map(([k]) => k), i = keys.indexOf(tabBtn.dataset.tab);
     const j = e.key === "Home" ? 0 : e.key === "End" ? keys.length - 1 : (i + (e.key === "ArrowRight" ? 1 : -1) + keys.length) % keys.length;
-    (amados ? setAmadosVer : pesq ? setPesqTab : setMoreTab)(keys[j]);
+    (loved ? setLovedView : research ? setResearchTab : setMoreTab)(keys[j]);
     return;
   }
   if (stack.length) {
@@ -195,20 +195,20 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "/") {
     e.preventDefault();
     // o Procurar da tela em que a pessoa está; sem ele (e no Agora, que leva até lá), o Buscar
-    const campo = base.name === "home" ? null : [...$$('#view input[type="search"]')].find((i) => i.offsetWidth);
-    if (campo) campo.focus();
+    const field = base.name === "home" ? null : [...$$('#view input[type="search"]')].find((i) => i.offsetWidth);
+    if (field) field.focus();
     else { setFocusSearch(true); nav("#/buscar"); }
-  } else if (e.key === "n" || e.key === "N") { e.preventDefault(); openEditor({ room: base.name === "room" ? base.id : null, zone: zonaAqui() || null }); }
+  } else if (e.key === "n" || e.key === "N") { e.preventDefault(); openEditor({ room: base.name === "room" ? base.id : null, zone: zoneHere() || null }); }
 });
 // Arrastar para o lado troca de aba no celular, como no ResolvIA e no CronologIA: Agora ⇄ Buscar ⇄ Cômodos ⇄ Mais.
 // Dentro de um cômodo, arrastar para a direita volta para Cômodos; no relatório, para Mais. Não vale começando na
 // borda da tela (é o Voltar do celular), num campo, numa fileira que rola para o lado ou com uma janela aberta.
-const SWIPE_TABS = () => [["home", "#/"], ["search", "#/buscar"], [mainTab(), TIPO[mainTab()][0]], ["menu", "#/mais"]]; // A 3ª aba é a do tipo
+const SWIPE_TABS = () => [["home", "#/"], ["search", "#/buscar"], [mainTab(), KIND[mainTab()][0]], ["menu", "#/mais"]]; // A 3ª aba é a do tipo
 export let slideFrom = 0;
 export function setSlideFrom(v) { return (slideFrom = v); }
-arrastarTelas({ pode: () => !window.matchMedia("(min-width: 1000px)").matches && !document.querySelector("dialog[open]"), fora: ".tabbar, .side", trocar: (d) => {
+dragScreens({ pode: () => !window.matchMedia("(min-width: 1000px)").matches && !document.querySelector("dialog[open]"), fora: ".tabbar, .side", trocar: (d) => {
   let to = null;
-  if (base.name === "room") to = d < 0 ? (base.conferir ? hashOf({ ...base, conferir: false }) : zonaAqui() ? `#/c/${encodeURIComponent(base.id)}` : "#/comodos") : null;
+  if (base.name === "room") to = d < 0 ? (base.conferir ? hashOf({ ...base, conferir: false }) : zoneHere() ? `#/c/${encodeURIComponent(base.id)}` : "#/comodos") : null;
   else if (inMore(base.name) && base.name !== "menu") to = d < 0 ? "#/mais" : null; // Relatório, Novidades, Configurações, Sobre: volta ao menu
   else {
     const tabs = SWIPE_TABS(), i = tabs.findIndex(([n]) => n === base.name), j = i + d;

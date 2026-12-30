@@ -6,7 +6,7 @@ import { describe, it, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import fs from "./_source.mjs";
 import path from "node:path";
-import { Correria, ROTA, ipOf } from "../rootfs/app/shared/correria.js";
+import { Correria, ROUTE, ipOf } from "../rootfs/app/shared/correria.js";
 
 let dir;
 beforeEach(() => {
@@ -39,8 +39,8 @@ describe("share/cronologia/correria.json", () => {
     assert.equal(j.url, "http://a1b2c3d4-cronologia:8099");
     assert.equal(j.ip_url, "http://172.30.33.5:8099");
     assert.equal(j.versao, "1.60.0");
-    assert.equal(j.ferramentas, ROTA);
-    assert.equal(ROTA, "/api/integracao/ferramentas");
+    assert.equal(j.ferramentas, ROUTE);
+    assert.equal(ROUTE, "/api/integracao/ferramentas");
     assert.match(j.gravado_em, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/);
     assert.equal(j.rota, undefined, "only the GerencIA talks (rota, anexos)");
     assert.ok(j.chave.length >= 43);

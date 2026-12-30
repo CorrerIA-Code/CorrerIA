@@ -19,12 +19,12 @@ async def body(r, p):
     st, _, res = r.app.request("POST", "api/items", {"room": area["room"]["id"], "name": "Pasta de polir Exemplo", "dur": 365})
     cid = res["item"]["id"]
     b = await r.browser(p)
-    for tam, tema in (("cel", "dark"), ("estreito", "light")):
-        ctx, pg = await r.page(b, tam, tema)
+    for size, theme_name in (("cel", "dark"), ("estreito", "light")):
+        ctx, pg = await r.page(b, size, theme_name)
         await r.open(pg, f"#/i/{cid}", ".dlg .ihead")
         sec = pg.locator('[data-slot="item-par"]')
-        r.check(await sec.count() == 1, f"{tam}: a seção Parecer da IA na ficha do consumível")
-        if tam == "cel":
+        r.check(await sec.count() == 1, f"{size}: a seção Parecer da IA na ficha do consumível")
+        if size == "cel":
             r.eq(txt(await sec.locator(".inews-h").inner_text()), "Parecer da IA", "o título")
             btn = sec.locator('[data-act="item-par"]')
             r.eq(txt(await btn.inner_text()), "Avaliar com IA", "o botão")
@@ -33,9 +33,9 @@ async def body(r, p):
             await pg.wait_for_selector('[data-slot="item-par"] .par', timeout=15000)
             r.check(await sec.locator(".par-nota .on").count() == 4, "a nota em estrelas (4 de 5)")
             t = txt(await sec.inner_text())
-            for parte in ("Bem avaliado pelos compradores", "Preço hoje: R$ 20 a R$ 30", "Pontos fortes", "Rende bastante", "Pontos fracos", "Dicas",
+            for part in ("Bem avaliado pelos compradores", "Preço hoje: R$ 20 a R$ 30", "Pontos fortes", "Rende bastante", "Pontos fracos", "Dicas",
                           "Outras opções", "Outra marca de exemplo", "Fonte Avaliações", "Avaliado em", "Buscar de novo"):
-                r.check(parte in t, f"o parecer mostra «{parte}»")
+                r.check(part in t, f"o parecer mostra «{part}»")
             await r.shot(pg, "parecer", full_page=True)
         else:
             await pg.wait_for_selector('[data-slot="item-par"] .par', timeout=8000)
@@ -44,8 +44,8 @@ async def body(r, p):
             await r.shot(pg, "parecer-320", full_page=True)
         await ctx.close()
     # Mais › Pesquisas da IA › Pareceres: os consumíveis com a nota, Avaliar consumíveis (Todos ou Os que faltam), a janela de um e o Apagar
-    todos = [cid] + [r.app.request("POST", "api/items", {"room": area["room"]["id"], "name": nome, "dur": 90})[2]["item"]["id"]
-                     for nome in ("Pilhas AA Exemplo", "Creme Exemplo")]
+    all_items = [cid] + [r.app.request("POST", "api/items", {"room": area["room"]["id"], "name": name, "dur": 90})[2]["item"]["id"]
+                     for name in ("Pilhas AA Exemplo", "Creme Exemplo")]
     ctx, pg = await r.page(b, "cel", "light")
     await r.open(pg, "#/mais", ".menu-list")
     r.eq([txt(await pg.text_content(f'.menu-row[href="#/pesquisas"] {q}')) for q in ("b", ".mb span")], ["Pesquisas da IA", "Novidades, recursos, preços de mercado e pareceres, pela internet."], "no menu Mais")
@@ -63,18 +63,18 @@ async def body(r, p):
     r.check(bts[0][1:4] == bts[1][1:4], f"do mesmo tamanho, na mesma linha ({bts})")
     r.check(await pg.evaluate(OVERFLOW), "sem rolagem para o lado")
     await r.shot(pg, "pareceres")
-    corpos = []
-    pg.on("request", lambda q: corpos.append(q.post_data) if q.url.endswith("/api/parecer/lote") else None)
+    bodies = []
+    pg.on("request", lambda q: bodies.append(q.post_data) if q.url.endswith("/api/parecer/lote") else None)
     await pg.click('[data-act="par-faltam"]')
     await pg.locator(".toast", has_text="2 consumíveis avaliados").wait_for(timeout=20000)
     await pg.wait_for_timeout(500)
-    r.eq(corpos, ["{}"], "Os que faltam: o servidor escolhe os que faltam")
+    r.eq(bodies, ["{}"], "Os que faltam: o servidor escolhe os que faltam")
     r.check(all(x[2] == "4" for x in await pg.evaluate(ROWS)), "todos com a nota")
     # o Todos: todos têm parecer, e ele avalia de novo os três (os ids de todos os consumíveis da lista)
-    corpos.clear()
+    bodies.clear()
     await pg.click('[data-act="par-todos"]')
     await pg.locator(".toast", has_text="3 consumíveis avaliados").wait_for(timeout=20000)
-    r.check(len(corpos) == 1 and sorted(json.loads(corpos[0]).get("itens") or []) == sorted(todos), f"Todos: manda os três, também os já avaliados ({corpos})")
+    r.check(len(bodies) == 1 and sorted(json.loads(bodies[0]).get("itens") or []) == sorted(all_items), f"Todos: manda os três, também os já avaliados ({bodies})")
     # a janela de um: o parecer guardado, Buscar de novo, Apagar e Ver item; Apagar pede confirmação
     await pg.locator("#p-par-list .nrow").first.click()
     await pg.wait_for_selector("dialog.modal .par", timeout=6000)
@@ -109,9 +109,9 @@ async def body(r, p):
     await ctx.close()
     # um item da casa não tem a seção; com a IA desligada, some
     _st, _, d = r.app.request("GET", "api/data")
-    casa = next(i for i in d["items"] if i["room"] != area["room"]["id"])
+    home = next(i for i in d["items"] if i["room"] != area["room"]["id"])
     ctx, pg = await r.page(b, "cel", "light")
-    await r.open(pg, f"#/i/{casa['id']}", ".dlg .ihead")
+    await r.open(pg, f"#/i/{home['id']}", ".dlg .ihead")
     r.check(await pg.locator('[data-slot="item-par"]').count() == 0, "um item da casa não tem o Parecer da IA")
     r.app.request("PUT", "api/settings", {"ai": False})
     await r.open(pg, f"#/i/{cid}", ".dlg .ihead")

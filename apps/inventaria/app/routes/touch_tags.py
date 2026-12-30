@@ -14,7 +14,7 @@ def r_link(h, room_id, query):
     code, zone = body.get("codigo"), body.get("zona") or ""
     if not isinstance(zone, str) or not (code == "" or touch_tags.is_code(code)):
         raise settings.ApiError(400, NOT_OURS)
-    backup.exigir_dados()
+    backup.require_data()
     with store.STORE.lock:
         room, before = store.STORE.link_tag(room_id, zone, code)
         out = {"room": room, "rev": store.STORE.data["rev"], "de": before}
@@ -26,7 +26,7 @@ def r_touch(h, query):
     code = h.read_body().get("codigo")
     if not touch_tags.is_code(code):
         raise settings.ApiError(400, NOT_OURS)
-    backup.exigir_dados()
+    backup.require_data()
     place = store.STORE.place_of_tag(code)
     if not place:
         return h.send_json({"conhece": False})

@@ -2,16 +2,16 @@
 // _cardDragStart do app) e a chave Mostrar (nos Gráficos; na Agora); no pé, sempre à vista, o Voltar à ordem de sempre. A mesma no
 // Relatório.
 import { html, nothing } from "../../vendor/lit-all.min.js";
-import { SEM_CARTOES } from "../../../rootfs/app/reports/report-texts.js";
+import { NO_CARDS } from "../../../rootfs/app/reports/report-texts.js";
 
 /** No lugar dos cartões (o Agora, os Gráficos e o Relatório), com todos escondidos na Ordem dos cartões. */
-export const semCartoes = () => html`<div class="panel"><div class="empty"><p>${SEM_CARTOES}</p></div></div>`;
+export const noCards = () => html`<div class="panel"><div class="empty"><p>${NO_CARDS}</p></div></div>`;
 
 /**
  * host: o app (o _sheetHead e o _cardDragStart). rows: [{ id, ic, name, sub, off }]; drop(id, to): o solto no lugar do
  * outro; reset: a função ou null (o botão desativado); show(id, on): só com a chave Mostrar.
  */
-export function ordemJanela(host, icon, { note, rows, drop, reset = null, show = null }) {
+export function dialogOrder(host, icon, { note, rows, drop, reset = null, show = null }) {
   return html`${host._sheetHead("Ordem dos cartões")}
     <p class="sheet-note top">${note}</p>
     <ol class="now-cards">

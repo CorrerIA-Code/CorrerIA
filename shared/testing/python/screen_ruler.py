@@ -15,7 +15,7 @@ Abre cada tela com nomes de 60 letras, em 320, 390 e 1280 px, no claro e no escu
 Quem usa é o teste de cada módulo, que sobe a casa inventada e diz quais são as telas:
 
     TELAS = [("Agora", "() => …"), ("Mais", lambda pg: pg.click("…")), …]
-    erros = Regua(url, TELAS, pronto="main", fora=["Ana", "Beto"], aceitos=[("cortado.*x-y", "por que pode")]).medir()
+    erros = Ruler(url, TELAS, pronto="main", fora=["Ana", "Beto"], aceitos=[("cortado.*x-y", "por que pode")]).medir()
 
 O nome comprido entra na página: o JSON que chega do servidor passa por `alongar`, que troca sempre o mesmo nome pelo mesmo nome comprido (também
 onde ele é chave ou filtro). `fora` são os nomes que não mudam (as pessoas, os nomes fixos do app). REGUA_FOTOS=<pasta> guarda a foto de cada tela.
@@ -33,16 +33,16 @@ try:
 except ImportError:  # nos apps em que tests é um pacote
     from tests import screen_reader
 
-LARGURAS = ((320, 700), (390, 844), (1280, 860))
-TEMAS = (("light", "claro"), ("dark", "escuro"))
-CORES = ("vermelho", "coral", "laranja", "ouro", "verde", "menta", "turquesa", "azul", "índigo", "lilás", "rosa")
+WIDTHS = ((320, 700), (390, 844), (1280, 860))
+THEMES = (("light", "claro"), ("dark", "escuro"))
+COLORS = ("vermelho", "coral", "laranja", "ouro", "verde", "menta", "turquesa", "azul", "índigo", "lilás", "rosa")
 APPS = ["ResolvIA", "CronologIA", "MemorIA", "GerencIA", "InventarIA", "EconomIA", "OdisseIA", "CorrerIA", "Home Assistant"]
 
 # Nenhuma animação com fim ainda andando (o girador não conta)
-PARADA = "() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect.getComputedTiming().endTime === Infinity)"
+STOP_POINT = "() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect.getComputedTiming().endTime === Infinity)"
 
 # Roda antes da página: alonga os nomes do JSON que chega e sabe derrubar a conexão (window.__regua.cair)
-ANTES = r"""(cfg) => {
+BEFORE = r"""(cfg) => {
   const RESTO = ' da casa inteira para o ano todo com a família reunida na praia', CHAVES = new Set(cfg.chaves), fora = new Set(cfg.fora), mapa = new Map();
   const longo = (n) => (n + RESTO).slice(0, 60).trim();
   const serve = (n) => typeof n === 'string' && n.length > 2 && n.length < 60 && /^[A-ZÀ-Ú0-9]/.test(n) && /[a-zà-ú]{2}/.test(n) && !/^\d{4}-|^\d\d:|[<>{}\/@_]/.test(n) && !fora.has(n);
@@ -69,7 +69,7 @@ ANTES = r"""(cfg) => {
 }"""
 
 # O que se mede numa tela; devolve [tipo, elemento, texto]
-MEDE = r"""(cfg) => {
+MEASURE_JS = r"""(cfg) => {
   const W = document.documentElement.clientWidth, H = window.innerHeight, saida = [], ja = new Set(), todos = [];
   const anda = (r) => { for (const e of r.querySelectorAll('*')) { todos.push(e); if (e.shadowRoot) anda(e.shadowRoot); } }; anda(document);
   const pai = (e) => e.parentElement || (e.getRootNode() && e.getRootNode().host) || null;
@@ -163,7 +163,7 @@ MEDE = r"""(cfg) => {
 }"""
 
 # Sem conexão: cada erro à vista tem um botão perto
-SAIDA = r"""() => { const todos = [], anda = (r) => { for (const e of r.querySelectorAll('*')) { todos.push(e); if (e.shadowRoot) anda(e.shadowRoot); } }; anda(document);
+EXIT = r"""() => { const todos = [], anda = (r) => { for (const e of r.querySelectorAll('*')) { todos.push(e); if (e.shadowRoot) anda(e.shadowRoot); } }; anda(document);
   const pai = (e) => e.parentElement || (e.getRootNode() && e.getRootNode().host) || null, vis = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden', out = [];
   for (const e of todos) { if (/^(SCRIPT|STYLE)$/.test(e.tagName) || !vis(e)) continue; const t = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ').replace(/\s+/g, ' ').trim();
     if (!/tente de novo|tentar de novo|sem conexão|failed to fetch|não (consegui|deu)/i.test(t) || e.closest('button, .toast, #toast, [role=status], [role=alert]')) continue;
@@ -173,152 +173,152 @@ SAIDA = r"""() => { const todos = [], anda = (r) => { for (const e of r.querySel
     const h = p && p.querySelector('h1, h2, h3'); if (!ok) out.push(['sem saída', e.tagName.toLowerCase() + (e.className ? '.' + String(e.className).split(' ')[0] : ''), t.slice(0, 80) + (h ? ' · em ' + h.innerText.trim().slice(0, 40) : '')]); }
   return out; }"""
 
-CHAVES = ["nome", "name", "titulo", "title", "summary", "descricao", "item", "produto", "apelido", "friendly_name", "lista", "bloco", "comodo", "categoria", "conta", "banco", "loja", "marca"]
+KEYS = ["nome", "name", "titulo", "title", "summary", "descricao", "item", "produto", "apelido", "friendly_name", "lista", "bloco", "comodo", "categoria", "conta", "banco", "loja", "marca"]
 
 
-class Regua:
-    def __init__(self, url, telas, *, pronto="main", fora=(), aceitos=(), antes=None, contexto=None, chaves=(), alonga=True, erro=True, espera=350, larguras=LARGURAS, temas=TEMAS, script="", cores=None):
-        self.url, self.telas, self.pronto, self.aceitos, self.antes, self.contexto = url, telas, pronto, [(re.compile(a), b) for a, b in aceitos], antes, contexto or {}
-        self.cfg = {"fora": [*APPS, *fora], "chaves": [*CHAVES, *chaves], "nomes": [], "alonga": alonga, "cor": 0}
-        self.cores = cores if cores is not None else [n for n, _ in telas if n in ("Agora", "Mais", "Sobre", "Aparência", "Adicionar", "Conversa", "Gráficos")]
-        self.porta = threading.Lock()
-        self.erro, self.espera, self.larguras, self.temas, self.script, self.trava, self.vistos, self.falhas, self.usados = erro, espera * (2 if os.environ.get("BROWSER") in ("firefox", "webkit") else 1), larguras, temas, script, threading.Lock(), {}, [], set()
+class Ruler:
+    def __init__(self, url, screen_list, *, is_ready="main", outside=(), accepted=(), before=None, context=None, keys=(), stretch=True, error=True, waits=350, widths=WIDTHS, themes=THEMES, script="", colors=None):
+        self.url, self.screen_list, self.is_ready, self.accepted, self.before, self.context = url, screen_list, is_ready, [(re.compile(a), b) for a, b in accepted], before, context or {}
+        self.cfg = {"fora": [*APPS, *outside], "chaves": [*KEYS, *keys], "nomes": [], "alonga": stretch, "cor": 0}
+        self.colors = colors if colors is not None else [n for n, _ in screen_list if n in ("Agora", "Mais", "Sobre", "Aparência", "Adicionar", "Conversa", "Gráficos")]
+        self.port = threading.Lock()
+        self.error, self.waits, self.widths, self.themes, self.script, self.lock, self.seen_items, self.failures, self.used_items = error, waits * (2 if os.environ.get("BROWSER") in ("firefox", "webkit") else 1), widths, themes, script, threading.Lock(), {}, [], set()
 
-    def _pagina(self, nav, largura, altura, tema):
-        ctx = nav.new_context(viewport={"width": largura, "height": altura}, color_scheme=tema, reduced_motion="reduce", locale="pt-BR", has_touch=largura < 1000, **{"timezone_id": "America/Sao_Paulo", **self.contexto})
-        ctx.add_init_script("(" + ANTES + ")(" + json.dumps(self.cfg) + ");" + self.script)
+    def _page(self, nav, width, height, theme_name):
+        ctx = nav.new_context(viewport={"width": width, "height": height}, color_scheme=theme_name, reduced_motion="reduce", locale="pt-BR", has_touch=width < 1000, **{"timezone_id": "America/Sao_Paulo", **self.context})
+        ctx.add_init_script("(" + BEFORE + ")(" + json.dumps(self.cfg) + ");" + self.script)
         pg = ctx.new_page()
-        with self.porta:  # uma página de cada vez: o servidor dos testes recusa conexão quando várias abrem juntas
+        with self.port:  # uma página de cada vez: o servidor dos testes recusa conexão quando várias abrem juntas
             pg.goto(self.url, timeout=30000)
-            pg.wait_for_selector(self.pronto, timeout=30000)
+            pg.wait_for_selector(self.is_ready, timeout=30000)
         pg.set_default_timeout(9000)
         pg.wait_for_timeout(700)
-        if self.antes:
-            self.antes(pg)
+        if self.before:
+            self.before(pg)
         return ctx, pg
 
-    def _vai(self, pg, nome, ir, onde):
+    def _goes(self, pg, name, go_to, where):
         try:
-            pg.evaluate(ir) if isinstance(ir, str) else ir(pg)
-            pg.wait_for_timeout(self.espera)
+            pg.evaluate(go_to) if isinstance(go_to, str) else go_to(pg)
+            pg.wait_for_timeout(self.waits)
             with contextlib.suppress(Exception):  # numa máquina lenta, a janela ainda pode estar subindo
-                pg.wait_for_function(PARADA, timeout=3000)
+                pg.wait_for_function(STOP_POINT, timeout=3000)
             return True
         except Exception as e:  # noqa: BLE001
-            with self.trava:
-                self.falhas.append(f"{nome} ({onde}): não abri a tela: {str(e).splitlines()[0][:160]}")
+            with self.lock:
+                self.failures.append(f"{name} ({where}): não abri a tela: {str(e).splitlines()[0][:160]}")
             return False
 
-    def _junta(self, nome, achados, onde):
-        with self.trava:
-            for tipo, elemento, texto in achados:
-                linha = f"{tipo}: {elemento} «{texto}»"
-                aceito = next((r.pattern for r, _ in self.aceitos if r.search(linha)), None)
-                if aceito:
-                    self.usados.add(aceito)
+    def _merge(self, name, findings, where):
+        with self.lock:
+            for kind, element, text in findings:
+                row = f"{kind}: {element} «{text}»"
+                accepted = next((r.pattern for r, _ in self.accepted if r.search(row)), None)
+                if accepted:
+                    self.used_items.add(accepted)
                 else:
-                    self.vistos.setdefault((nome, tipo, elemento, re.sub(r"\d+", "9", texto)[:40]), [linha, []])[1].append(onde)
+                    self.seen_items.setdefault((name, kind, element, re.sub(r"\d+", "9", text)[:40]), [row, []])[1].append(where)
 
-    def _nomes(self):
+    def _names(self):
         """A primeira volta: os nomes que a casa tem, para trocar todos desde o começo nas outras."""
         try:
             with sync_playwright() as p:
                 nav = p.chromium.launch()
-                _ctx, pg = self._pagina(nav, 390, 844, "light")
-                for nome, ir in self.telas:
-                    self._vai(pg, nome, ir, "a primeira volta")
+                _ctx, pg = self._page(nav, 390, 844, "light")
+                for name, go_to in self.screen_list:
+                    self._goes(pg, name, go_to, "a primeira volta")
                 self.cfg["nomes"] = pg.evaluate("() => window.__regua.nomes()")
                 nav.close()
         except Exception as e:  # noqa: BLE001
-            self.falhas.append(f"a primeira volta: {type(e).__name__}: {str(e)[:300]}")
+            self.failures.append(f"a primeira volta: {type(e).__name__}: {str(e)[:300]}")
 
-    def _largura(self, largura, altura):
+    def _width(self, width, height):
         try:
             with sync_playwright() as p:
                 nav = p.chromium.launch()
-                for tema, dito in self.temas:
-                    ctx, pg = self._pagina(nav, largura, altura, tema)
-                    longos = pg.evaluate("() => window.__regua.nomes()")
-                    onde = f"{largura} {dito}"
-                    for nome, ir in self.telas:
-                        if self._vai(pg, nome, ir, onde):
-                            self._junta(nome, pg.evaluate(MEDE, {"longos": longos}), onde)
+                for theme_name, spoken in self.themes:
+                    ctx, pg = self._page(nav, width, height, theme_name)
+                    long_items = pg.evaluate("() => window.__regua.nomes()")
+                    where = f"{width} {spoken}"
+                    for name, go_to in self.screen_list:
+                        if self._goes(pg, name, go_to, where):
+                            self._merge(name, pg.evaluate(MEASURE_JS, {"longos": long_items}), where)
                             if os.environ.get("REGUA_FOTOS"):
-                                pg.screenshot(path=os.path.join(os.environ["REGUA_FOTOS"], re.sub(r"\W+", "-", nome) + f"-{onde.replace(' ', '-')}.png"), full_page=True)
+                                pg.screenshot(path=os.path.join(os.environ["REGUA_FOTOS"], re.sub(r"\W+", "-", name) + f"-{where.replace(' ', '-')}.png"), full_page=True)
                     ctx.close()
-                if self.erro and largura == 390:  # a conexão cai com o app aberto
-                    ctx, pg = self._pagina(nav, largura, altura, "light")
+                if self.error and width == 390:  # a conexão cai com o app aberto
+                    ctx, pg = self._page(nav, width, height, "light")
                     pg.evaluate("() => window.__regua.cair()")
-                    for nome, ir in self.erro if isinstance(self.erro, list) else self.telas:
-                        if self._vai(pg, nome, ir, "sem conexão"):
+                    for name, go_to in self.error if isinstance(self.error, list) else self.screen_list:
+                        if self._goes(pg, name, go_to, "sem conexão"):
                             pg.wait_for_timeout(300)
-                            self._junta(nome, pg.evaluate(SAIDA), "sem conexão")
+                            self._merge(name, pg.evaluate(EXIT), "sem conexão")
                     ctx.close()
                 nav.close()
         except Exception as e:  # noqa: BLE001
-            with self.trava:
-                self.falhas.append(f"{largura} px: {type(e).__name__}: {str(e)[:300]}")
+            with self.lock:
+                self.failures.append(f"{width} px: {type(e).__name__}: {str(e)[:300]}")
 
-    def _cores(self):
+    def _colors(self):
         """As 11 cores do dia, nos dois temas: só o contraste, nas telas de `cores`, no computador (a barra e a tela juntas)."""
         try:
             with sync_playwright() as p:
                 nav = p.chromium.launch()
-                _ctx, pg = self._pagina(nav, 1280, 860, "light")
-                for nome, ir in [t for t in self.telas if t[0] in self.cores]:
-                    if not self._vai(pg, nome, ir, "as cores"):
+                _ctx, pg = self._page(nav, 1280, 860, "light")
+                for name, go_to in [t for t in self.screen_list if t[0] in self.colors]:
+                    if not self._goes(pg, name, go_to, "as cores"):
                         continue
-                    for tema, dito in self.temas:
-                        pg.emulate_media(color_scheme=tema, reduced_motion="reduce")
+                    for theme_name, spoken in self.themes:
+                        pg.emulate_media(color_scheme=theme_name, reduced_motion="reduce")
                         pg.wait_for_timeout(300)
-                        for i, cor in enumerate(CORES):
+                        for i, color in enumerate(COLORS):
                             pg.evaluate("(c) => window.__regua.pinta(c)", i)
                             pg.wait_for_timeout(60)
-                            self._junta(nome, pg.evaluate(MEDE, {"longos": [], "so": 1}), f"{cor} {dito}")
+                            self._merge(name, pg.evaluate(MEASURE_JS, {"longos": [], "so": 1}), f"{color} {spoken}")
                 nav.close()
         except Exception as e:  # noqa: BLE001
-            with self.trava:
-                self.falhas.append(f"as cores: {type(e).__name__}: {str(e)[:300]}")
+            with self.lock:
+                self.failures.append(f"as cores: {type(e).__name__}: {str(e)[:300]}")
 
     def _screen_reader(self):
         """O leitor de tela e o Tab, no computador e no celular (screen_reader.py); o Tab, só no computador."""
         try:
             with sync_playwright() as p:
                 nav = p.chromium.launch()
-                for largura, altura in self.larguras[-1:] + self.larguras[1:2]:
-                    ctx, pg = self._pagina(nav, largura, altura, "light")
-                    for nome, ir in self.telas:
-                        if self._vai(pg, nome, ir, f"{largura} leitor"):
-                            self._junta("Leitor de tela", screen_reader.check(pg, tab=largura > 1000, where=nome), f"{nome} {largura}")  # o mesmo defeito em várias telas é um só
+                for width, height in self.widths[-1:] + self.widths[1:2]:
+                    ctx, pg = self._page(nav, width, height, "light")
+                    for name, go_to in self.screen_list:
+                        if self._goes(pg, name, go_to, f"{width} leitor"):
+                            self._merge("Leitor de tela", screen_reader.check(pg, tab=width > 1000, where=name), f"{name} {width}")  # o mesmo defeito em várias telas é um só
                     ctx.close()
                 nav.close()
         except Exception as e:  # noqa: BLE001
-            with self.trava:
-                self.falhas.append(f"o leitor de tela: {type(e).__name__}: {str(e)[:300]}")
+            with self.lock:
+                self.failures.append(f"o leitor de tela: {type(e).__name__}: {str(e)[:300]}")
 
-    def medir(self):
+    def measure(self):
         """As linhas do que está errado, uma por defeito, com as telas em que apareceu; [] quando está tudo certo."""
-        self.aceitos += [(re.compile(x), "o screen_reader_gaps.txt do app") for x in screen_reader.known_gaps()]
+        self.accepted += [(re.compile(x), "o screen_reader_gaps.txt do app") for x in screen_reader.known_gaps()]
         if screen_reader.ONLY:
-            fio = threading.Thread(target=self._screen_reader)
-            fio.start()
-            fio.join()
-            return self._linhas()
-        primeira = threading.Thread(target=self._nomes)  # num fio dela: a turma de testes pode já ter um navegador aberto neste
-        primeira.start()
-        primeira.join()
-        if self.falhas:  # uma tela que não abre não abre em largura nenhuma
-            return self.falhas
-        fios = [threading.Thread(target=self._largura, args=t) for t in self.larguras] + [threading.Thread(target=self._cores), threading.Thread(target=self._screen_reader)]
-        for f in fios:
+            thread = threading.Thread(target=self._screen_reader)
+            thread.start()
+            thread.join()
+            return self._rows()
+        first = threading.Thread(target=self._names)  # num fio dela: a turma de testes pode já ter um navegador aberto neste
+        first.start()
+        first.join()
+        if self.failures:  # uma tela que não abre não abre em largura nenhuma
+            return self.failures
+        threads = [threading.Thread(target=self._width, args=t) for t in self.widths] + [threading.Thread(target=self._colors), threading.Thread(target=self._screen_reader)]
+        for f in threads:
             f.start()
             if os.environ.get("ONE_BROWSER"):  # num computador em uso: um navegador de cada vez, mais devagar
                 f.join()
-        [f.join() for f in fios]
-        for a, _ in self.aceitos:  # só um recado: com as letras de outro sistema, um aceito pode não aparecer
-            if a.pattern not in self.usados:
+        [f.join() for f in threads]
+        for a, _ in self.accepted:  # só um recado: com as letras de outro sistema, um aceito pode não aparecer
+            if a.pattern not in self.used_items:
                 print(f"aceito que não aparece mais: {a.pattern}")
-        return self._linhas()
+        return self._rows()
 
-    def _linhas(self):
-        return self.falhas + [f"{nome} | {linha} | {', '.join(sorted(set(onde)))}" for (nome, *_), (linha, onde) in self.vistos.items()]
+    def _rows(self):
+        return self.failures + [f"{name} | {row} | {', '.join(sorted(set(where)))}" for (name, *_), (row, where) in self.seen_items.items()]

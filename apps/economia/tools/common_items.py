@@ -9,19 +9,19 @@ from pathlib import Path
 S = {}
 
 
-def sec(nome, *grupos):
-    lst = S.setdefault(nome, [])
-    for g in grupos:
+def sec(name, *groups):
+    lst = S.setdefault(name, [])
+    for g in groups:
         for x in g:
             if x not in lst:
                 lst.append(x)
 
 
-def de(base, coisas, liga="de"):
-    return [f"{base} {liga} {c}" if liga else f"{base} {c}" for c in coisas]
+def src(base, things, turns_on="de"):
+    return [f"{base} {turns_on} {c}" if turns_on else f"{base} {c}" for c in things]
 
 
-FRUTAS = ["laranja", "uva", "maçã", "pêssego", "maracujá", "abacaxi", "manga", "goiaba", "caju", "acerola", "morango", "limão",
+FRUITS = ["laranja", "uva", "maçã", "pêssego", "maracujá", "abacaxi", "manga", "goiaba", "caju", "acerola", "morango", "limão",
           "tangerina", "melancia", "melão", "graviola", "cupuaçu", "açaí", "pera", "frutas vermelhas", "coco", "mamão", "banana"]
 
 sec("Mercearia",
@@ -83,7 +83,7 @@ sec("Mercearia",
      "Barra de chocolate", "Bombom", "Caixa de bombom", "Ovo de páscoa", "Bala", "Bala de goma", "Bala de menta", "Pirulito",
      "Chiclete", "Jujuba", "Marshmallow", "Pipoca doce", "Batata chips", "Batata palha", "Salgadinho", "Salgadinho de milho",
      "Amendoim crocante", "Torcida", "Pastilha"],
-    de("Suco concentrado", FRUTAS), de("Suco em pó", FRUTAS[:12]), de("Gelatina", ["morango", "uva", "limão", "abacaxi", "cereja", "framboesa"]))
+    src("Suco concentrado", FRUITS), src("Suco em pó", FRUITS[:12]), src("Gelatina", ["morango", "uva", "limão", "abacaxi", "cereja", "framboesa"]))
 
 sec("Hortifrúti",
     ["Banana prata", "Banana nanica", "Banana maçã", "Banana da terra", "Banana ouro", "Maçã gala", "Maçã fuji", "Maçã verde",
@@ -125,10 +125,10 @@ sec("Açougue e peixaria",
      "Polvo", "Lula", "Camarão", "Camarão rosa", "Camarão sete barbas", "Camarão descascado", "Mexilhão", "Marisco", "Siri",
      "Kani", "Surimi"])
 
-QUEIJOS = ["mussarela", "prato", "parmesão", "minas frescal", "minas padrão", "coalho", "cottage", "ricota", "gorgonzola",
+CHEESES = ["mussarela", "prato", "parmesão", "minas frescal", "minas padrão", "coalho", "cottage", "ricota", "gorgonzola",
            "provolone", "brie", "camembert", "cheddar", "gouda", "emmental", "estepe", "reino", "cream cheese", "maasdam",
            "muçarela de búfala", "burrata", "pecorino", "gruyère", "tilsit", "colonial"]
-SABORES_IOG = ["morango", "frutas vermelhas", "coco", "pêssego", "ameixa", "baunilha", "mel", "natural", "grego", "chocolate"]
+YOGURT_FLAVORS = ["morango", "frutas vermelhas", "coco", "pêssego", "ameixa", "baunilha", "mel", "natural", "grego", "chocolate"]
 sec("Frios e laticínios",
     ["Leite integral", "Leite desnatado", "Leite semidesnatado", "Leite sem lactose", "Leite zero lactose", "Leite em pó",
      "Leite em pó integral", "Leite em pó desnatado", "Leite fermentado", "Leite achocolatado", "Bebida láctea", "Iogurte",
@@ -140,7 +140,7 @@ sec("Frios e laticínios",
      "Mortadela de frango", "Salame", "Salame italiano", "Copa", "Lombo defumado", "Peito de peru defumado", "Blanquet de peru",
      "Salsicha", "Salsicha hot dog", "Salsicha de frango", "Hambúrguer", "Hambúrguer de frango", "Almôndega", "Kibe",
      "Empanado de frango", "Nuggets", "Patê", "Pastel congelado", "Massa de pastel", "Pão de queijo congelado", "Tofu"],
-    de("Queijo", QUEIJOS, ""), de("Iogurte", [x for x in SABORES_IOG if x not in ("natural", "grego")], "de"), de("Bebida láctea", SABORES_IOG[:6], "de"))
+    src("Queijo", CHEESES, ""), src("Iogurte", [x for x in YOGURT_FLAVORS if x not in ("natural", "grego")], "de"), src("Bebida láctea", YOGURT_FLAVORS[:6], "de"))
 
 sec("Padaria",
     ["Pão francês", "Pão de forma", "Pão de forma integral", "Pão de forma sem casca", "Pão de forma sem glúten",
@@ -151,7 +151,7 @@ sec("Padaria",
      "Bolo de coco", "Pão de ló", "Torta doce", "Torta salgada", "Empada", "Esfiha", "Coxinha", "Quiche", "Sanduíche natural",
      "Wrap", "Pão folha", "Tortilha", "Rap10", "Pão sueco", "Grissini", "Biscoito de padaria", "Brioche"])
 
-SORVETES = ["chocolate", "creme", "morango", "flocos", "napolitano", "baunilha", "limão", "coco", "doce de leite"]
+ICE_CREAMS = ["chocolate", "creme", "morango", "flocos", "napolitano", "baunilha", "limão", "coco", "doce de leite"]
 sec("Congelados",
     ["Pizza congelada", "Pizza de mussarela", "Pizza de calabresa", "Pizza de frango com catupiry", "Pizza portuguesa",
      "Lasanha congelada", "Lasanha à bolonhesa", "Lasanha de frango", "Lasanha quatro queijos", "Lasanha de presunto e queijo",
@@ -163,14 +163,14 @@ sec("Congelados",
      "Esfiha congelada", "Mini pizza", "Pão de alho congelado", "Waffle congelado", "Massa de pizza congelada",
      "Peixe empanado", "Filé de peixe congelado", "Camarão congelado", "Sorvete", "Pote de sorvete", "Picolé", "Picolé de fruta",
      "Gelo", "Gelo em cubos", "Gelo de coco", "Gelo saborizado", "Sobremesa congelada", "Torta congelada", "Pão de queijo"],
-    de("Sorvete", SORVETES, "de"), de("Polpa", ["acerola", "maracujá", "goiaba", "morango", "caju", "abacaxi", "manga", "cajá"], "de"))
+    src("Sorvete", ICE_CREAMS, "de"), src("Polpa", ["acerola", "maracujá", "goiaba", "morango", "caju", "abacaxi", "manga", "cajá"], "de"))
 
-REFRIS = ["Refrigerante cola", "Refrigerante guaraná", "Refrigerante de laranja", "Refrigerante de limão", "Refrigerante de uva",
+SODAS = ["Refrigerante cola", "Refrigerante guaraná", "Refrigerante de laranja", "Refrigerante de limão", "Refrigerante de uva",
           "Refrigerante zero", "Refrigerante diet", "Refrigerante 2 litros", "Refrigerante lata", "Refrigerante 600 ml"]
 sec("Bebidas",
     ["Água mineral", "Água mineral sem gás", "Água mineral com gás", "Água mineral 5 litros", "Água mineral 1,5 litro",
      "Galão de água", "Água tônica", "Água de coco", "Água saborizada", "Água com gás", "Club soda"],
-    REFRIS,
+    SODAS,
     ["Suco de laranja", "Suco de uva integral", "Suco integral", "Suco de caixinha", "Suco de maçã", "Suco de pêssego",
      "Suco de manga", "Suco de maracujá", "Suco de goiaba", "Suco de abacaxi", "Suco de caju", "Suco detox", "Néctar",
      "Néctar de pêssego", "Néctar de uva", "Néctar de manga", "Chá gelado", "Chá gelado de limão", "Chá gelado de pêssego",
@@ -254,7 +254,7 @@ sec("Pet",
      "Alpiste", "Ração para peixe", "Ração para roedor", "Feno", "Brinquedo para cachorro", "Brinquedo para gato",
      "Comedouro", "Bebedouro", "Saco coletor", "Cama para cachorro", "Arranhador", "Guia", "Coleira", "Peitoral"])
 
-REMEDIOS = ["Dipirona", "Dipirona 500 mg", "Dipirona 1 g", "Dipirona gotas", "Paracetamol", "Paracetamol 500 mg",
+MEDICINE_LIST = ["Dipirona", "Dipirona 500 mg", "Dipirona 1 g", "Dipirona gotas", "Paracetamol", "Paracetamol 500 mg",
             "Paracetamol 750 mg", "Paracetamol gotas", "Ibuprofeno", "Ibuprofeno 400 mg", "Ibuprofeno 600 mg", "Ibuprofeno gotas",
             "Ácido acetilsalicílico", "Naproxeno", "Diclofenaco", "Diclofenaco sódico", "Diclofenaco potássico", "Nimesulida",
             "Cetoprofeno", "Dexametasona", "Prednisona", "Prednisolona", "Loratadina", "Desloratadina", "Cetirizina",
@@ -282,10 +282,10 @@ REMEDIOS = ["Dipirona", "Dipirona 500 mg", "Dipirona 1 g", "Dipirona gotas", "Pa
             "Atadura", "Seringa", "Agulha", "Termômetro", "Termômetro digital", "Medidor de pressão", "Medidor de glicose",
             "Tira para glicose", "Lanceta", "Máscara descartável", "Luva de procedimento", "Bolsa térmica", "Meia de compressão",
             "Teste de covid", "Inalador", "Nebulizador"]
-sec("Farmácia", REMEDIOS)
+sec("Farmácia", MEDICINE_LIST)
 
 # as marcas mais vendidas, com o produto delas (quem digita só a marca acha o produto)
-MARCAS = {
+BRANDS = {
     "Limpeza": [
         "Tira manchas Vanish", "Tira manchas Vanish Oxi Action", "Alvejante Vanish", "Sabão em pó Omo", "Lava-roupas líquido Omo",
         "Sabão em pó Ariel", "Lava-roupas líquido Ariel", "Sabão em pó Brilhante", "Lava-roupas líquido Brilhante",
@@ -473,80 +473,80 @@ MARCAS = {
 }
 
 
-def L(texto):
+def L(text):
     """Uma lista escrita como texto: um item por linha ou separados por |."""
-    return [x.strip() for x in texto.replace("\n", "|").split("|") if x.strip()]
+    return [x.strip() for x in text.replace("\n", "|").split("|") if x.strip()]
 
 
 # ---------------------------------------------------------------- 1.34.0: as variações dos itens comuns
-SABORES = ["chocolate", "morango", "baunilha", "coco", "limão", "maracujá", "doce de leite", "brigadeiro", "chocolate branco",
+FLAVORS = ["chocolate", "morango", "baunilha", "coco", "limão", "maracujá", "doce de leite", "brigadeiro", "chocolate branco",
            "frutas vermelhas", "banana", "abacaxi", "uva", "cereja", "framboesa", "napolitano", "flocos", "creme", "leite ninho",
            "pistache", "amendoim", "café", "caramelo", "menta"]
-ERVAS = ["camomila", "erva-doce", "hortelã", "hibisco", "capim-cidreira", "boldo", "frutas vermelhas", "gengibre", "canela",
+HERBS = ["camomila", "erva-doce", "hortelã", "hibisco", "capim-cidreira", "boldo", "frutas vermelhas", "gengibre", "canela",
          "cavalinha", "carqueja", "melissa", "maçã com canela", "limão", "pêssego", "morango", "abacaxi com hortelã", "chá verde com limão",
          "laranja", "jasmim", "rooibos", "mate com limão", "cranberry", "erva-cidreira", "alecrim", "anis-estrelado", "chá branco",
          "chá vermelho", "chá preto com limão", "cereja"]
-CORTES_BOI = ["alcatra", "picanha", "maminha", "fraldinha", "contrafilé", "filé mignon", "coxão mole", "coxão duro", "patinho",
+BEEF_CUTS = ["alcatra", "picanha", "maminha", "fraldinha", "contrafilé", "filé mignon", "coxão mole", "coxão duro", "patinho",
               "lagarto", "músculo", "acém", "cupim", "costela", "paleta", "peito", "fígado"]
 sec("Variações",
-    de("Iogurte", SABORES[:12], "de"), de("Iogurte grego", ["morango", "frutas vermelhas", "coco", "mel", "baunilha", "tradicional"], "de"),
-    de("Iogurte natural", ["integral", "desnatado", "com mel"], ""), de("Bebida láctea", SABORES[:8], "de"),
-    de("Leite fermentado", ["natural", "light"], ""), de("Sorvete", SABORES, "de"), de("Picolé", ["chocolate", "limão", "uva", "morango", "coco",
-    "abacaxi", "maracujá", "milho", "creme", "açaí"], "de"), de("Biscoito recheado", SABORES[:9], "de"), de("Biscoito wafer", SABORES[:7], "de"),
-    de("Cookies", ["chocolate", "baunilha", "aveia e mel", "castanha", "gotas de chocolate"], "de"), de("Bolo", ["fubá", "cenoura", "chocolate",
+    src("Iogurte", FLAVORS[:12], "de"), src("Iogurte grego", ["morango", "frutas vermelhas", "coco", "mel", "baunilha", "tradicional"], "de"),
+    src("Iogurte natural", ["integral", "desnatado", "com mel"], ""), src("Bebida láctea", FLAVORS[:8], "de"),
+    src("Leite fermentado", ["natural", "light"], ""), src("Sorvete", FLAVORS, "de"), src("Picolé", ["chocolate", "limão", "uva", "morango", "coco",
+    "abacaxi", "maracujá", "milho", "creme", "açaí"], "de"), src("Biscoito recheado", FLAVORS[:9], "de"), src("Biscoito wafer", FLAVORS[:7], "de"),
+    src("Cookies", ["chocolate", "baunilha", "aveia e mel", "castanha", "gotas de chocolate"], "de"), src("Bolo", ["fubá", "cenoura", "chocolate",
     "laranja", "milho", "aipim", "coco", "banana", "formigueiro", "limão", "maçã", "nozes", "red velvet", "pão de mel", "prestígio", "abacaxi"], "de"),
-    de("Mistura para bolo", ["chocolate", "baunilha", "laranja", "milho", "cenoura", "coco", "fubá", "limão", "abacaxi", "formigueiro", "morango",
-    "aipim", "banana"], "de"), de("Pizza", ["mussarela", "calabresa", "frango com catupiry", "portuguesa", "marguerita", "quatro queijos",
-    "pepperoni", "atum", "palmito", "presunto", "bacon", "chocolate"], "de"), de("Chá", ERVAS, "de"), de("Gelatina", ["morango", "uva", "limão",
-    "abacaxi", "cereja", "framboesa", "tutti-frutti", "maracujá", "pêssego", "sem sabor"], "de"), de("Pudim", ["chocolate", "baunilha", "leite condensado", "coco"], "de"),
-    de("Mousse", ["maracujá", "chocolate", "limão", "morango"], "de"), de("Suco", ["laranja", "uva", "maçã", "pêssego", "manga", "maracujá", "goiaba",
+    src("Mistura para bolo", ["chocolate", "baunilha", "laranja", "milho", "cenoura", "coco", "fubá", "limão", "abacaxi", "formigueiro", "morango",
+    "aipim", "banana"], "de"), src("Pizza", ["mussarela", "calabresa", "frango com catupiry", "portuguesa", "marguerita", "quatro queijos",
+    "pepperoni", "atum", "palmito", "presunto", "bacon", "chocolate"], "de"), src("Chá", HERBS, "de"), src("Gelatina", ["morango", "uva", "limão",
+    "abacaxi", "cereja", "framboesa", "tutti-frutti", "maracujá", "pêssego", "sem sabor"], "de"), src("Pudim", ["chocolate", "baunilha", "leite condensado", "coco"], "de"),
+    src("Mousse", ["maracujá", "chocolate", "limão", "morango"], "de"), src("Suco", ["laranja", "uva", "maçã", "pêssego", "manga", "maracujá", "goiaba",
     "abacaxi", "caju", "acerola", "tangerina", "limão", "melancia", "morango", "graviola", "cupuaçu", "frutas vermelhas", "laranja com acerola",
     "abacaxi com hortelã", "uva integral", "laranja integral", "maçã integral", "tomate", "beterraba", "verde", "detox"], "de"),
-    de("Néctar", ["pêssego", "uva", "manga", "maracujá", "goiaba", "abacaxi", "laranja", "caju", "maçã", "morango"], "de"),
-    de("Refresco em pó", FRUTAS[:12], "de"), de("Doce", ["leite", "abóbora", "banana", "goiaba", "figo", "mamão", "coco", "batata-doce", "cidra"], "de"),
-    de("Geleia", ["morango", "uva", "framboesa", "amora", "damasco", "laranja", "pimenta", "goiaba", "frutas vermelhas", "mocotó"], "de"),
-    de("Queijo", ["mussarela fatiado", "prato fatiado", "parmesão ralado", "mussarela ralado", "minas light", "cottage light", "ricota fresca",
+    src("Néctar", ["pêssego", "uva", "manga", "maracujá", "goiaba", "abacaxi", "laranja", "caju", "maçã", "morango"], "de"),
+    src("Refresco em pó", FRUITS[:12], "de"), src("Doce", ["leite", "abóbora", "banana", "goiaba", "figo", "mamão", "coco", "batata-doce", "cidra"], "de"),
+    src("Geleia", ["morango", "uva", "framboesa", "amora", "damasco", "laranja", "pimenta", "goiaba", "frutas vermelhas", "mocotó"], "de"),
+    src("Queijo", ["mussarela fatiado", "prato fatiado", "parmesão ralado", "mussarela ralado", "minas light", "cottage light", "ricota fresca",
     "coalho espeto", "provolone defumado", "gouda fatiado", "cheddar fatiado", "brie em pedaço", "parmesão em pedaço"], ""),
-    de("Presunto", ["cozido fatiado", "sem capa de gordura", "parma fatiado", "de peru", "defumado"], ""),
-    de("Bife de", CORTES_BOI[:8], ""), de("Carne moída de", ["patinho", "acém", "músculo", "coxão mole", "paleta"], ""),
-    de("Linguiça", ["toscana", "calabresa", "de frango", "cuiabana", "apimentada", "defumada", "de pernil", "mista", "fina", "de porco"], ""),
-    de("Salsicha", ["hot dog", "de frango", "tipo viena", "de peru", "defumada"], ""),
-    de("Hambúrguer", ["bovino", "de frango", "de picanha", "de costela", "vegetal", "de fraldinha", "de peixe"], ""),
-    de("Nuggets", ["de frango", "de peixe", "vegetal", "de frango com queijo"], ""),
-    de("Desinfetante", ["lavanda", "eucalipto", "pinho", "floral", "talco", "jasmim", "marine", "citrus", "erva-doce", "bambu"], ""),
-    de("Detergente", ["neutro", "limão", "coco", "maçã", "clear", "laranja", "glicerina", "erva-doce"], ""),
-    de("Amaciante", ["concentrado", "diluído", "para roupas de bebê", "lavanda", "rosas", "floral", "brisa"], ""),
-    de("Sabão em pó", ["para roupas brancas", "para roupas coloridas", "com amaciante", "multiação", "3 kg", "4 kg"], ""),
-    de("Sabão líquido", ["para roupas brancas", "para roupas coloridas", "para roupas escuras", "concentrado", "refil"], ""),
-    de("Shampoo", ["para cabelos cacheados", "para cabelos crespos", "para cabelos lisos", "para cabelos oleosos", "para cabelos secos",
+    src("Presunto", ["cozido fatiado", "sem capa de gordura", "parma fatiado", "de peru", "defumado"], ""),
+    src("Bife de", BEEF_CUTS[:8], ""), src("Carne moída de", ["patinho", "acém", "músculo", "coxão mole", "paleta"], ""),
+    src("Linguiça", ["toscana", "calabresa", "de frango", "cuiabana", "apimentada", "defumada", "de pernil", "mista", "fina", "de porco"], ""),
+    src("Salsicha", ["hot dog", "de frango", "tipo viena", "de peru", "defumada"], ""),
+    src("Hambúrguer", ["bovino", "de frango", "de picanha", "de costela", "vegetal", "de fraldinha", "de peixe"], ""),
+    src("Nuggets", ["de frango", "de peixe", "vegetal", "de frango com queijo"], ""),
+    src("Desinfetante", ["lavanda", "eucalipto", "pinho", "floral", "talco", "jasmim", "marine", "citrus", "erva-doce", "bambu"], ""),
+    src("Detergente", ["neutro", "limão", "coco", "maçã", "clear", "laranja", "glicerina", "erva-doce"], ""),
+    src("Amaciante", ["concentrado", "diluído", "para roupas de bebê", "lavanda", "rosas", "floral", "brisa"], ""),
+    src("Sabão em pó", ["para roupas brancas", "para roupas coloridas", "com amaciante", "multiação", "3 kg", "4 kg"], ""),
+    src("Sabão líquido", ["para roupas brancas", "para roupas coloridas", "para roupas escuras", "concentrado", "refil"], ""),
+    src("Shampoo", ["para cabelos cacheados", "para cabelos crespos", "para cabelos lisos", "para cabelos oleosos", "para cabelos secos",
     "para cabelos danificados", "para cabelos tingidos", "para cabelos finos", "antiqueda", "hidratante", "masculino", "anticaspa masculino",
     "detox", "a seco", "sem sal", "de camomila"], ""),
-    de("Condicionador", ["para cabelos cacheados", "para cabelos crespos", "para cabelos lisos", "para cabelos oleosos", "para cabelos secos",
+    src("Condicionador", ["para cabelos cacheados", "para cabelos crespos", "para cabelos lisos", "para cabelos oleosos", "para cabelos secos",
     "para cabelos danificados", "infantil", "hidratante"], ""),
-    de("Creme para pentear", ["para cabelos cacheados", "para cabelos crespos", "para cabelos lisos", "infantil", "sem enxágue"], ""),
-    de("Desodorante", ["aerossol feminino", "aerossol masculino", "roll-on feminino", "roll-on masculino", "sem perfume", "antitranspirante 48h",
+    src("Creme para pentear", ["para cabelos cacheados", "para cabelos crespos", "para cabelos lisos", "infantil", "sem enxágue"], ""),
+    src("Desodorante", ["aerossol feminino", "aerossol masculino", "roll-on feminino", "roll-on masculino", "sem perfume", "antitranspirante 48h",
     "sem alumínio", "para os pés"], ""),
-    de("Sabonete", ["de aveia", "de mel", "de erva-doce", "esfoliante", "hidratante", "para o rosto", "de enxofre", "de carvão", "de glicerina infantil",
+    src("Sabonete", ["de aveia", "de mel", "de erva-doce", "esfoliante", "hidratante", "para o rosto", "de enxofre", "de carvão", "de glicerina infantil",
     "de coco", "de lavanda", "de rosas", "em barra pacote"], ""),
-    de("Creme dental", ["com flúor", "sem flúor", "branqueador", "para gengivas", "herbal", "tripla ação", "gel", "com carvão"], ""),
-    de("Ração para cachorro", ["sabor carne", "sabor frango", "sabor cordeiro", "light", "castrado", "raças pequenas", "raças grandes",
+    src("Creme dental", ["com flúor", "sem flúor", "branqueador", "para gengivas", "herbal", "tripla ação", "gel", "com carvão"], ""),
+    src("Ração para cachorro", ["sabor carne", "sabor frango", "sabor cordeiro", "light", "castrado", "raças pequenas", "raças grandes",
     "filhote raças pequenas", "15 kg", "10 kg"], ""),
-    de("Ração para gato", ["sabor peixe", "sabor carne", "sabor frango", "sabor salmão", "filhote", "castrado", "10 kg", "urinário"], ""),
+    src("Ração para gato", ["sabor peixe", "sabor carne", "sabor frango", "sabor salmão", "filhote", "castrado", "10 kg", "urinário"], ""),
 )
 
 # frutas, verduras e legumes também orgânicos; os itens de dieta
-ORGANICOS = L("""Banana orgânica | Maçã orgânica | Tomate orgânico | Alface orgânica | Cenoura orgânica | Batata orgânica |
+ORGANIC = L("""Banana orgânica | Maçã orgânica | Tomate orgânico | Alface orgânica | Cenoura orgânica | Batata orgânica |
     Cebola orgânica | Brócolis orgânico | Couve orgânica | Rúcula orgânica | Morango orgânico | Laranja orgânica | Limão orgânico |
     Abobrinha orgânica | Beterraba orgânica | Pepino orgânico | Mamão orgânico | Café orgânico | Arroz orgânico | Feijão orgânico |
     Leite orgânico | Mel orgânico | Aveia orgânica | Frango orgânico | Azeite orgânico""")
-DIETA = ["Pão integral", "Biscoito integral", "Macarrão integral", "Arroz integral", "Iogurte desnatado", "Leite desnatado", "Requeijão light",
+DIET = ["Pão integral", "Biscoito integral", "Macarrão integral", "Arroz integral", "Iogurte desnatado", "Leite desnatado", "Requeijão light",
          "Queijo cottage", "Peito de peru light", "Refrigerante zero", "Chocolate zero açúcar", "Gelatina zero", "Geleia zero açúcar",
          "Barra de cereal zero", "Achocolatado zero", "Sorvete zero açúcar", "Biscoito sem glúten", "Pão sem glúten", "Macarrão sem glúten",
          "Farinha sem glúten", "Bolo sem glúten", "Leite sem lactose", "Queijo sem lactose", "Requeijão sem lactose", "Iogurte sem lactose",
          "Manteiga sem lactose", "Creme de leite sem lactose", "Leite condensado sem lactose", "Doce de leite sem lactose",
          "Chocolate sem lactose", "Sorvete sem lactose", "Pão vegano", "Queijo vegano", "Hambúrguer vegano", "Maionese vegana",
          "Leite vegetal", "Proteína de soja", "Proteína texturizada de soja", "Carne vegetal", "Frango vegetal", "Tofu defumado"]
-sec("Orgânicos e dieta", ORGANICOS, DIETA)
+sec("Orgânicos e dieta", ORGANIC, DIET)
 
 sec("Frutas, verduras e legumes (mais)", L("""Maçã red | Maçã argentina | Pera portuguesa | Pera d'água | Laranja-da-terra | Laranja seleta | Kinkan | Physalis |
     Cajá-manga | Umbu | Pequi | Buriti | Bacuri | Cupuaçu | Jaca | Fruta-pão | Jambo | Pitanga | Mangaba | Sapoti | Abiu | Tamarillo |
@@ -654,20 +654,20 @@ DOSES = {"Losartana": ["25 mg", "100 mg"], "Atorvastatina": ["10 mg", "40 mg", "
 sec("Farmácia com dosagem", [f"{r} {d}" for r, ds in DOSES.items() for d in ds])
 
 
-for k, v in MARCAS.items():
+for k, v in BRANDS.items():
     sec("Marcas · " + k, v)
 
 # As linhas de produtos das marcas mais vendidas, por fabricante (tools/brand_items.py)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import brand_items  # noqa: E402
 
-for grupo in brand_items.TODOS:
-    for fabricante, texto in grupo.items():
-        sec("Marcas · " + fabricante, L(texto))
+for group in brand_items.ALL:
+    for manufacturer, text in group.items():
+        sec("Marcas · " + manufacturer, L(text))
 
 # as marcas com o sabor, o tamanho do pacote ou o tipo mais pedidos
-def X(marcas, tipos, molde="{m} {t}"):
-    return [molde.format(m=m, t=t) for m in marcas for t in tipos]
+def X(brands, kinds, template="{m} {t}"):
+    return [template.format(m=m, t=t) for m in brands for t in kinds]
 
 
 sec("Marcas · combinações", X(["Danone", "Nestlé", "Batavo", "Vigor", "Itambé", "Piracanjuba"], ["morango", "coco", "frutas vermelhas", "ameixa", "pêssego"],
@@ -695,24 +695,24 @@ sec("Marcas · combinações", X(["Danone", "Nestlé", "Batavo", "Vigor", "Itamb
 )
 
 if __name__ == "__main__":
-    vistos, linhas, n = set(), ["# Itens comuns de supermercado, hortifrúti, açougue, padaria, farmácia e pet, e as marcas mais",
+    seen_items, rows, n = set(), ["# Itens comuns de supermercado, hortifrúti, açougue, padaria, farmácia e pet, e as marcas mais",
                                 "# vendidas com o produto delas: a base das sugestões ao digitar um item (1.33.0; 1.34.0 com as linhas",
                                 "# de produtos de cada fabricante, em tools/brand_items.py). Um por linha;",
                                 "# as linhas com # são seções. Gerado por tools/common_items.py: mude lá e rode de novo."], 0
     import re  # noqa: PLC0415
     import unicodedata  # noqa: PLC0415
-    chave = lambda t: re.sub(r"[^a-z0-9]+", " ", unicodedata.normalize("NFD", t).encode("ascii", "ignore").decode().lower()).strip()  # noqa: E731
-    for nome, itens in S.items():
-        linhas.append("")
-        linhas.append(f"# {nome}")
-        for x in itens:
+    key = lambda t: re.sub(r"[^a-z0-9]+", " ", unicodedata.normalize("NFD", t).encode("ascii", "ignore").decode().lower()).strip()  # noqa: E731
+    for name, items in S.items():
+        rows.append("")
+        rows.append(f"# {name}")
+        for x in items:
             x = x[:1].upper() + x[1:]
-            k = chave(x)  # sem repetir, nem com outro acento
-            if k in vistos:
+            k = key(x)  # sem repetir, nem com outro acento
+            if k in seen_items:
                 continue
-            vistos.add(k)
-            linhas.append(x)
+            seen_items.add(k)
+            rows.append(x)
             n += 1
-    saida = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "app", "matching", "common_items.txt")
-    Path(saida).write_text("\n".join(linhas) + "\n", encoding="utf-8")
+    exit_ = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "app", "matching", "common_items.txt")
+    Path(exit_).write_text("\n".join(rows) + "\n", encoding="utf-8")
     print(n, "itens")

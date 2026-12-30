@@ -4,9 +4,9 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "./_source.mjs";
 
-const ler = (f) => readFileSync(new URL(`../frontend/src/${f}`, import.meta.url), "utf8");
-const app = ler("resolvia-panel.js"), charts = ler("charts.js");
-const css = ler("styles.js").replace(/\s+/g, " ");
+const read = (f) => readFileSync(new URL(`../frontend/src/${f}`, import.meta.url), "utf8");
+const app = read("resolvia-panel.js"), charts = read("charts.js");
+const css = read("styles.js").replace(/\s+/g, " ");
 
 describe("as telas da barra lateral sem o ‹ Mais", () => {
   it("os Gráficos e o Relatório pedem o ‹ Mais da lateral", () => {

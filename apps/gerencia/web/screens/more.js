@@ -1,122 +1,122 @@
 /* O Mais: o menu e as telas dele. */
-import { FALTA } from "../api/server.js";
+import { MISSING } from "../api/server.js";
 import { ic } from "../components/date-field.js";
-import { cabecalho, syncInfo } from "../components/header.js";
-import { CONFIG_ABAS, MAIS_TELAS, campoBusca, dobraTxt, iaOn, maisAba, maisTela, temBusca, temTudo } from "../components/search.js";
-import { DEMO, VERSAO } from "../core/constants.js";
+import { header, syncInfo } from "../components/header.js";
+import { CONFIG_TABS, MORE_SCREENS, searchField, foldTxt, iaOn, moreTab, moreSection, hasSearch, hasAll } from "../components/search.js";
+import { DEMO, VERSION } from "../core/constants.js";
 import { S } from "../core/state.js";
 import { plural } from "../helpers/format.js";
-import { html, nothing, pedacos } from "../shared/lit.js";
-import { maisSobre } from "./about.js";
-import { maisBeneficios } from "./benefits.js";
-import { cardCategorias, fixosAtivos } from "./cash-categories.js";
-import { telaGraficos } from "./charts.js";
-import { maisBancos, maisCaixa, maisInvest } from "./more-sections.js";
-import { cardFin, finOn } from "./purchase-simulator.js";
-import { cardReembolsos, reembAbertos, reembOn } from "./refunds.js";
-import { abasHtml, abasRelatorio, relAba, telaRelatorio, telaRelatorioGraf, telaRelatorioOB } from "./report.js";
-import { maisDados } from "./settings-data.js";
-import { maisAparencia, maisIntegracoes, maisOpcoes } from "./settings.js";
+import { html, nothing, chunks } from "../shared/lit.js";
+import { moreAbout } from "./about.js";
+import { moreBenefits } from "./benefits.js";
+import { categoriesCard, activeRecurrings } from "./cash-categories.js";
+import { chartsScreen } from "./charts.js";
+import { moreBanks, moreCash, moreInvest } from "./more-sections.js";
+import { finCard, finOn } from "./purchase-simulator.js";
+import { refundsCard, openRefunds, refundOn } from "./refunds.js";
+import { tabsHtml, reportTabs, relTab, reportScreen, reportChartScreen, reportScreenOB } from "./report.js";
+import { moreData } from "./settings-data.js";
+import { moreAppearance, moreIntegrations, moreOptions } from "./settings.js";
 
 // O nome, a versão e o que o app é (a linha do Sobre), só embaixo do menu Mais
-const maisPe = () => html`<p class="foot"><b>Gerenc<span class="ia">IA</span></b><br>${DEMO ? 'Prévia' : `v${VERSAO}`} · Caixa, contas, cartões, investimentos, metas e benefícios.</p>`;
-export function telaMais() {
-  const tela = maisTela();
-  if (!tela) return menuMais();
+const moreFooter = () => html`<p class="foot"><b>Gerenc<span class="ia">IA</span></b><br>${DEMO ? 'Prévia' : `v${VERSION}`} · Caixa, contas, cartões, investimentos, metas e benefícios.</p>`;
+export function moreScreen() {
+  const screen = moreSection();
+  if (!screen) return moreMenu();
   const d = S.d;
-  let status = ['', `GerencIA ${VERSAO}`], corpo;
-  if (tela === 'bancos') {
+  let status = ['', `GerencIA ${VERSION}`], body;
+  if (screen === 'bancos') {
     const cs = d.bancos.flatMap(b => b.contas || []);
     status = ['', d.bancos.length ? `${plural(d.bancos.length, 'banco', 'bancos')} · ${plural(cs.length, 'conta', 'contas')} · ${plural(cs.filter(c => c.cartao).length, 'cartão', 'cartões')}` : 'Nenhum banco'];
     // O .g-duas do CSS, também nos Fixos e nos Benefícios
-    corpo = html`<div class="mais-painel g-duas">${maisBancos()}</div>`;
-  } else if (tela === 'caixa') {
-    const n = fixosAtivos().length;
+    body = html`<div class="mais-painel g-duas">${moreBanks()}</div>`;
+  } else if (screen === 'caixa') {
+    const n = activeRecurrings().length;
     status = ['', n ? plural(n, 'fixo', 'fixos') : 'Nenhum fixo'];
-    corpo = html`<div class="mais-painel g-duas g-linhas">${maisCaixa()}</div>`;  // Cada cartão na sua linha
-  } else if (tela === 'financia') {
+    body = html`<div class="mais-painel g-duas g-linhas">${moreCash()}</div>`;  // Cada cartão na sua linha
+  } else if (screen === 'financia') {
     const n = d.financiamentos.length;
     status = ['', n ? plural(n, 'financiamento', 'financiamentos') : 'Nenhum financiamento'];
-    corpo = html`<div class="mais-painel">${cardFin()}</div>`;
-  } else if (tela === 'reembolsos') {
-    const n = reembAbertos().length;
+    body = html`<div class="mais-painel">${finCard()}</div>`;
+  } else if (screen === 'reembolsos') {
+    const n = openRefunds().length;
     status = ['', n ? plural(n, 'reembolso', 'reembolsos') : 'Nenhum reembolso'];
-    corpo = html`<div class="mais-painel">${cardReembolsos()}</div>`;
-  } else if (tela === 'categorias') {
+    body = html`<div class="mais-painel">${refundsCard()}</div>`;
+  } else if (screen === 'categorias') {
     status = ['', plural(d.categorias.length, 'categoria', 'categorias')];
-    corpo = html`<div class="mais-painel">${cardCategorias()}</div>`;
-  } else if (tela === 'invest') {
+    body = html`<div class="mais-painel">${categoriesCard()}</div>`;
+  } else if (screen === 'invest') {
     status = syncInfo();
-    corpo = html`<div class="mais-painel">${maisInvest()}</div>`;
-  } else if (tela === 'beneficios') {
+    body = html`<div class="mais-painel">${moreInvest()}</div>`;
+  } else if (screen === 'beneficios') {
     const n = d.beneficios.length;
     status = ['', n ? plural(n, 'benefício', 'benefícios') : 'Nenhum benefício'];
     // Os Benefícios Gerais e os de Cartões cada um na sua linha, os grupos de dentro em duas colunas
-    corpo = html`<div class="mais-painel g-duas g-linhas">${maisBeneficios()}</div>`;
-  } else if (tela === 'graficos') {
-    return telaGraficos();
-  } else if (tela === 'relatorio') { // O relatório é uma tela do app; Com o título, como as outras, e o
+    body = html`<div class="mais-painel g-duas g-linhas">${moreBenefits()}</div>`;
+  } else if (screen === 'graficos') {
+    return chartsScreen();
+  } else if (screen === 'relatorio') { // O relatório é uma tela do app; Com o título, como as outras, e o
     // ‹ Mais só no celular (no computador ele vem da barra lateral, não do Mais): o de patrimônio e o de benefícios e oportunidades são as duas abas
     // da mesma tela
-    return pedacos([cabecalho(MAIS_TELAS.relatorio, '', false, 'lateral'), abasRelatorio(), relAba() === 'ob' ? telaRelatorioOB() : relAba() === 'graficos' ? telaRelatorioGraf() : telaRelatorio()]);
-  } else if (tela === 'sobre') { // a versão já está em "Este app": sem a linha embaixo do título nem o rodapé
-    return html`${cabecalho('Sobre', '', false, true)}<div class="mais-painel sb-pagina">${maisSobre()}</div>`;
+    return chunks([header(MORE_SCREENS.relatorio, '', false, 'lateral'), reportTabs(), relTab() === 'ob' ? reportScreenOB() : relTab() === 'graficos' ? reportChartScreen() : reportScreen()]);
+  } else if (screen === 'sobre') { // a versão já está em "Este app": sem a linha embaixo do título nem o rodapé
+    return html`${header('Sobre', '', false, true)}<div class="mais-painel sb-pagina">${moreAbout()}</div>`;
   } else {
-    const aba = maisAba();
-    if (aba === 'integracoes') status = !iaOn() ? ['manual', 'IA desligada'] : DEMO ? ['', 'IA simulada na prévia'] : !S.ia ? (FALTA.has('ia') ? ['erro', FALTA.get('ia').texto] : ['manual', 'Verificando a IA…']) : S.ia.pronta ? ['', 'IA pronta'] : ['erro', S.ia.motivo || 'IA não está pronta'];
-    const fns = { integracoes: maisIntegracoes, dados: maisDados, aparencia: maisAparencia, opcoes: maisOpcoes };
+    const tab = moreTab();
+    if (tab === 'integracoes') status = !iaOn() ? ['manual', 'IA desligada'] : DEMO ? ['', 'IA simulada na prévia'] : !S.ia ? (MISSING.has('ia') ? ['erro', MISSING.get('ia').texto] : ['manual', 'Verificando a IA…']) : S.ia.pronta ? ['', 'IA pronta'] : ['erro', S.ia.motivo || 'IA não está pronta'];
+    const fns = { integracoes: moreIntegrations, dados: moreData, aparencia: moreAppearance, opcoes: moreOptions };
     // O botão do fold-all.js (o mesmo em todos os apps), à direita, na linha da busca
-    const busca = campoBusca('config', 'Procurar',
+    const search = searchField('config', 'Procurar',
       html`<button type="button" class="dobrar-tudo" data-cabecas=".card > .mais-head, .card > .rot" data-escopo=".mais-painel" data-todas hidden></button>`);
     // a busca no mesmo lugar nas duas: o campo é o mesmo ao escrever
-    if (temBusca('config') || S.cfgTodas) corpo = pedacos([busca, html`<div class="mais-painel config-tudo g-pares">${CONFIG_ABAS.map(([k]) => fns[k]())}</div>`]);
-    else corpo = pedacos([busca, html`${abasHtml(CONFIG_ABAS, aba, 'mais-aba', 'Seções de Configurações', 'cfg')}
-      <div class="mais-painel abas g-pares" role="tabpanel" aria-label="${CONFIG_ABAS.find(([k]) => k === aba)[1]}">${fns[aba]()}</div>`]);
+    if (hasSearch('config') || S.cfgTodas) body = chunks([search, html`<div class="mais-painel config-tudo g-pares">${CONFIG_TABS.map(([k]) => fns[k]())}</div>`]);
+    else body = chunks([search, html`${tabsHtml(CONFIG_TABS, tab, 'mais-aba', 'Seções de Configurações', 'cfg')}
+      <div class="mais-painel abas g-pares" role="tabpanel" aria-label="${CONFIG_TABS.find(([k]) => k === tab)[1]}">${fns[tab]()}</div>`]);
   }
   // O campo no alto, com o Abrir tudo à direita; procura nas linhas dos cartões
-  if (BUSCA_MAIS[tela]) corpo = pedacos([campoBusca('mais-' + tela, BUSCA_MAIS[tela],
-    html`<button type="button" class="dobrar-tudo" data-cabecas=".card > .mais-head" data-escopo=".mais-painel" hidden></button>`), corpo]);
-  return pedacos([cabecalho(MAIS_TELAS[tela], '', status, true), corpo]);
+  if (SEARCH_MORE[screen]) body = chunks([searchField('mais-' + screen, SEARCH_MORE[screen],
+    html`<button type="button" class="dobrar-tudo" data-cabecas=".card > .mais-head" data-escopo=".mais-painel" hidden></button>`), body]);
+  return chunks([header(MORE_SCREENS[screen], '', status, true), body]);
 }
-const BUSCA_MAIS = { bancos: 'Procurar nos bancos', caixa: 'Procurar nos fixos', financia: 'Procurar nos financiamentos', reembolsos: 'Procurar nos reembolsos', categorias: 'Procurar nas categorias', invest: 'Procurar nos índices, oportunidades e dicas', beneficios: 'Procurar nos benefícios' };
+const SEARCH_MORE = { bancos: 'Procurar nos bancos', caixa: 'Procurar nos fixos', financia: 'Procurar nos financiamentos', reembolsos: 'Procurar nos reembolsos', categorias: 'Procurar nas categorias', invest: 'Procurar nos índices, oportunidades e dicas', beneficios: 'Procurar nos benefícios' };
 // o que a busca de uma tela do Mais esconde: a linha que não casa; o grupo e o cartão sem nenhuma (o título do cartão casando,
 // o cartão fica inteiro)
-const RESULTADOS = '.banco-row, .ben-row, .idx-row, .ass-row, .op, .chip[data-a="categoria"], .chip[data-a="banco-sug"]';  // A seta para baixo do Procurar anda por elas
-const LINHAS_BUSCA = '.banco-row, .ben-row, .idx-row, .ass-row, .op, .bens-tx, .chip[data-a="categoria"], .chip[data-a="banco-sug"], .linha-sw';
-export function buscaNasLinhas(q) {
-  let algum = false;
-  for (const l of document.querySelectorAll('#app .mais-painel')) { l.setAttribute('data-resultados', ''); for (const x of l.querySelectorAll(RESULTADOS)) x.setAttribute('data-resultado', ''); }
+const RESULTS = '.banco-row, .ben-row, .idx-row, .ass-row, .op, .chip[data-a="categoria"], .chip[data-a="banco-sug"]';  // A seta para baixo do Procurar anda por elas
+const SEARCH_ROWS = '.banco-row, .ben-row, .idx-row, .ass-row, .op, .bens-tx, .chip[data-a="categoria"], .chip[data-a="banco-sug"], .linha-sw';
+export function searchRows(q) {
+  let someOne = false;
+  for (const l of document.querySelectorAll('#app .mais-painel')) { l.setAttribute('data-resultados', ''); for (const x of l.querySelectorAll(RESULTS)) x.setAttribute('data-resultado', ''); }
   for (const card of document.querySelectorAll('#app .mais-painel > section.card')) {
-    const cab = card.querySelector(':scope > .mais-head');
-    const inteiro = !q || (cab && temTudo(dobraTxt(cab.textContent), q));
-    let tem = inteiro;
-    for (const l of card.querySelectorAll(LINHAS_BUSCA)) { const ok = inteiro || temTudo(dobraTxt(l.textContent), q); l.hidden = !ok; if (ok) tem = true; }
-    for (const gr of card.querySelectorAll('.ben-grupo, .op-grupo, .chips, .recolhido')) gr.hidden = !inteiro && !gr.querySelector(`${LINHAS_BUSCA.split(', ').map(x => x + ':not([hidden])').join(', ')}`);
-    card.hidden = !tem;
-    if (tem) algum = true;
+    const hdr = card.querySelector(':scope > .mais-head');
+    const integer = !q || (hdr && hasAll(foldTxt(hdr.textContent), q));
+    let has = integer;
+    for (const l of card.querySelectorAll(SEARCH_ROWS)) { const ok = integer || hasAll(foldTxt(l.textContent), q); l.hidden = !ok; if (ok) has = true; }
+    for (const gr of card.querySelectorAll('.ben-grupo, .op-grupo, .chips, .recolhido')) gr.hidden = !integer && !gr.querySelector(`${SEARCH_ROWS.split(', ').map(x => x + ':not([hidden])').join(', ')}`);
+    card.hidden = !has;
+    if (has) someOne = true;
   }
-  return algum;
+  return someOne;
 }
 
 /* --------- o menu: uma linha por função (o ícone no quadradinho dos títulos das seções), Configurações e Sobre por último */
-function menuMais() {
-  const linhas = [
+function moreMenu() {
+  const rows = [
     ['bancos', 'bank', 'Bancos', 'Quem tem conta e os cartões.'],
     // Os ajustes do Caixa têm o nome deles
     ['caixa', 'repeat', 'Fixos', 'Os gastos e recebimentos de todo mês.'],
     ...(finOn() ? [['financia', 'hand-coins', 'Financiamentos', 'Quanto falta pagar e se vale antecipar.']] : []),
-    ...(reembOn() ? [['reembolsos', 'banknote-down', 'Reembolsos', 'O que pedir de volta e o que falta cair.']] : []),
+    ...(refundOn() ? [['reembolsos', 'banknote-down', 'Reembolsos', 'O que pedir de volta e o que falta cair.']] : []),
     ['categorias', 'tag', 'Categorias', 'O nome e a cor de cada categoria.'],
     // O nome do que há na tela (Invest é a aba dos seus investimentos)
-    ['invest', 'trend', MAIS_TELAS.invest, 'O CDI e a Selic, onde investir e como economizar.'],
+    ['invest', 'trend', MORE_SCREENS.invest, 'O CDI e a Selic, onde investir e como economizar.'],
     ['beneficios', 'gift', 'Benefícios', 'Salas VIP, créditos e vantagens dos seus planos e cartões.'],
     ['graficos', 'chart-column', 'Gráficos', 'Fluxo de caixa, gastos e patrimônio.'],
     ['relatorio', 'clipboard-list', 'Relatório', 'Patrimônio, benefícios e oportunidades, em PDF.'],
     ['config', 'sliders', 'Configurações', 'Integrações, dados, aparência e opções.'],
     ['sobre', 'info', 'Sobre', 'CorrerIA Code, os módulos e o GitHub.'],
   ];
-  return html`${cabecalho('Mais', '', false)}
-    <nav aria-label="Mais"><ul class="menu-list">${linhas.map(([k, i, t, s]) => html`<li class=${k === 'relatorio' || k === 'graficos' ? 'na-lateral' : nothing}><button class="menu-row" data-a="mais-tela" data-v="${k}">
+  return html`${header('Mais', '', false)}
+    <nav aria-label="Mais"><ul class="menu-list">${rows.map(([k, i, t, s]) => html`<li class=${k === 'relatorio' || k === 'graficos' ? 'na-lateral' : nothing}><button class="menu-row" data-a="mais-tela" data-v="${k}">
       <span class="mais-ic" aria-hidden="true">${ic(i)}</span><span class="mb"><b>${t}</b><span>${s}</span></span>${ic('chev', 'chev')}</button></li>`)}</ul></nav>
-    ${maisPe()}`;
+    ${moreFooter()}`;
 }

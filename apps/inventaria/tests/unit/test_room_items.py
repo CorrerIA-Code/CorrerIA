@@ -5,17 +5,17 @@ import unittest
 from _boot import UnitBase, server as S
 
 
-class Itens(UnitBase):
-    def novo(self, **kw):
+class Items(UnitBase):
+    def new_item(self, **kw):
         body = {"room": "sala", "name": "Poltrona", **kw}
         return self.store.create_items([body], kw.pop("user", None))[0]
 
     def test_cria_com_codigo_do_comodo_e_proximo_numero(self):
-        antes = max(i["seq"] for i in self.items_in("sala"))
-        it = self.novo(details=" couro ", cat="moveis", qty="2", value="1.500,00", zone="Canto", flag=" ver pé ")
-        self.assertEqual(it["seq"], antes + 1)
-        self.assertEqual(it["id"], f"sal-{antes + 1:03d}")
-        self.assertEqual(self.store.tag(it), f"SAL-{antes + 1:03d}")
+        before = max(i["seq"] for i in self.items_in("sala"))
+        it = self.new_item(details=" couro ", cat="moveis", qty="2", value="1.500,00", zone="Canto", flag=" ver pé ")
+        self.assertEqual(it["seq"], before + 1)
+        self.assertEqual(it["id"], f"sal-{before + 1:03d}")
+        self.assertEqual(self.store.tag(it), f"SAL-{before + 1:03d}")
         self.assertEqual((it["details"], it["cat"], it["qty"], it["value"], it["zone"], it["flag"]), ("couro", "moveis", "2", 1500, "Canto", "ver pé"))
         self.assertEqual(it["source"], "manual")
         self.assertEqual(it["createdAt"], it["updatedAt"])
@@ -23,7 +23,7 @@ class Itens(UnitBase):
         self.assertEqual(S.read_json(S.DATA_FILE)["items"][-1]["id"], it["id"], "fica gravado no arquivo")
 
     def test_padroes_e_campos_obrigatorios(self):
-        it = self.novo()
+        it = self.new_item()
         self.assertEqual((it["qty"], it["value"], it["cat"], it["photos"], it["flag"], it["zone"], it["checked"]), ("1", 0, "outros", [], None, "", False))
         self.assertApiError(400, self.store.create_items, [{"room": "sala", "name": "  "}], None, msg_part="nome")
         self.assertApiError(400, self.store.create_items, [{"room": "nao-existe", "name": "X"}], None, msg_part="cômodo")
@@ -47,8 +47,8 @@ class Itens(UnitBase):
         its = self.store.create_items([{"room": "cozinha", "name": "A"}, {"room": "cozinha", "name": "B"}], None,
                                       room_photo={"room": "cozinha", "file": "sala-2.jpg", "label": "Bancada"})
         self.assertEqual([i["seq"] for i in its], [its[0]["seq"], its[0]["seq"] + 1])
-        fotos = self.store.room("cozinha")["photos"]
-        self.assertIn({"file": "sala-2.jpg", "label": "Bancada"}, fotos)
+        photos = self.store.room("cozinha")["photos"]
+        self.assertIn({"file": "sala-2.jpg", "label": "Bancada"}, photos)
         self.store.create_items([{"room": "cozinha", "name": "C"}], None, room_photo={"room": "cozinha", "file": "sala-2.jpg"})
         self.assertEqual(sum(p["file"] == "sala-2.jpg" for p in self.store.room("cozinha")["photos"]), 1, "a mesma foto não entra duas vezes")
 
@@ -59,31 +59,31 @@ class Itens(UnitBase):
         dup = self.store.create_items([{"room": "sala", "name": "Outro", "id": "sal-900", "seq": 900}], None, restore=True)[0]
         self.assertNotEqual(dup["id"], "sal-900")
         self.assertNotEqual(dup["seq"], 900)
-        ruim = self.store.create_items([{"room": "sala", "name": "R", "id": "../x", "seq": -3}], None, restore=True)[0]
-        self.assertRegex(ruim["id"], r"^sal-\d{3}")
+        bad = self.store.create_items([{"room": "sala", "name": "R", "id": "../x", "seq": -3}], None, restore=True)[0]
+        self.assertRegex(bad["id"], r"^sal-\d{3}")
 
     def test_id_repetido_ganha_sufixo(self):
-        livre = self.store.next_seq("sala")
-        self.store.data["items"].append({"id": f"sal-{livre:03d}", "room": "cozinha", "seq": 99, "name": "x"})
-        it = self.novo()
-        self.assertTrue(it["id"].startswith(f"sal-{livre:03d}-"))
+        free = self.store.next_seq("sala")
+        self.store.data["items"].append({"id": f"sal-{free:03d}", "room": "cozinha", "seq": 99, "name": "x"})
+        it = self.new_item()
+        self.assertTrue(it["id"].startswith(f"sal-{free:03d}-"))
 
     def test_editar_campos(self):
-        it = self.novo(value=100, qty="1")
+        it = self.new_item(value=100, qty="1")
         time.sleep(1.01)
-        novo = self.store.update_item(it["id"], {"name": " Poltrona de couro ", "details": "marrom", "zone": "Janela", "qty": "", "value": "250,5",
+        new_item = self.store.update_item(it["id"], {"name": " Poltrona de couro ", "details": "marrom", "zone": "Janela", "qty": "", "value": "250,5",
                                                  "flag": "", "cat": "moveis"}, None)
-        self.assertEqual((novo["name"], novo["details"], novo["zone"], novo["qty"], novo["value"], novo["flag"], novo["cat"]),
+        self.assertEqual((new_item["name"], new_item["details"], new_item["zone"], new_item["qty"], new_item["value"], new_item["flag"], new_item["cat"]),
                          ("Poltrona de couro", "marrom", "Janela", "1", 250.5, None, "moveis"))
-        self.assertNotEqual(novo["updatedAt"], novo["createdAt"])
-        self.assertIn("valueAt", novo, "mudar o valor guarda quando mudou (para o GerencIA)")
-        de_novo = self.store.update_item(it["id"], {"value": 250.5, "name": "Outro nome"}, None)
-        self.assertEqual(de_novo["valueAt"], novo["valueAt"], "o mesmo valor não muda a data do valor")
+        self.assertNotEqual(new_item["updatedAt"], new_item["createdAt"])
+        self.assertIn("valueAt", new_item, "mudar o valor guarda quando mudou (para o GerencIA)")
+        once_more = self.store.update_item(it["id"], {"value": 250.5, "name": "Outro nome"}, None)
+        self.assertEqual(once_more["valueAt"], new_item["valueAt"], "o mesmo valor não muda a data do valor")
         self.assertApiError(400, self.store.update_item, it["id"], {"name": ""}, None)
         self.assertApiError(404, self.store.update_item, "nao-existe", {"name": "x"}, None)
 
     def test_conflito_entre_aparelhos(self):
-        it = self.novo()
+        it = self.new_item()
         base = it["updatedAt"]
         time.sleep(1.01)
         self.store.update_item(it["id"], {"name": "Mudou no celular", "_base": base}, None)
@@ -92,28 +92,28 @@ class Itens(UnitBase):
         self.store.update_item(it["id"], {"name": "Sem base passa"}, None)
 
     def test_mudar_de_comodo_ganha_numero_novo(self):
-        it = self.novo()
-        seq_quarto = self.store.next_seq("quarto")
-        movido = self.store.update_item(it["id"], {"room": "quarto"}, None)
-        self.assertEqual((movido["room"], movido["seq"]), ("quarto", seq_quarto))
-        self.assertEqual(self.store.tag(movido), f"QUA-{seq_quarto:03d}")
-        self.assertEqual(movido["id"], it["id"], "o id não muda (links e fotos continuam)")
+        it = self.new_item()
+        room_seq = self.store.next_seq("quarto")
+        moved = self.store.update_item(it["id"], {"room": "quarto"}, None)
+        self.assertEqual((moved["room"], moved["seq"]), ("quarto", room_seq))
+        self.assertEqual(self.store.tag(moved), f"QUA-{room_seq:03d}")
+        self.assertEqual(moved["id"], it["id"], "o id não muda (links e fotos continuam)")
         self.assertApiError(400, self.store.update_item, it["id"], {"room": "nao-existe"}, None)
-        mesmo = self.store.update_item(it["id"], {"room": "quarto"}, None)
-        self.assertEqual(mesmo["seq"], seq_quarto, "o mesmo cômodo não muda o número")
+        same = self.store.update_item(it["id"], {"room": "quarto"}, None)
+        self.assertEqual(same["seq"], room_seq, "o mesmo cômodo não muda o número")
 
     def test_conferido(self):
-        it = self.novo()
+        it = self.new_item()
         it = self.store.update_item(it["id"], {"checked": True}, None)
         self.assertTrue(it["checked"])
-        quando = it["checkedAt"]
+        when = it["checkedAt"]
         it = self.store.update_item(it["id"], {"checked": True}, None)
-        self.assertEqual(it["checkedAt"], quando)
+        self.assertEqual(it["checkedAt"], when)
         it = self.store.update_item(it["id"], {"checked": False}, None)
         self.assertNotIn("checkedAt", it)
 
     def test_fotos_e_origem_da_internet(self):
-        it = self.novo(photos=["sala-1.jpg", "sala-2.jpg"], photoSrc={"sala-2.jpg": "https://loja.exemplo/p", "outra.jpg": "https://x"})
+        it = self.new_item(photos=["sala-1.jpg", "sala-2.jpg"], photoSrc={"sala-2.jpg": "https://loja.exemplo/p", "outra.jpg": "https://x"})
         self.assertEqual(it["photoSrc"], {"sala-2.jpg": "https://loja.exemplo/p"})
         it = self.store.update_item(it["id"], {"photos": ["sala-1.jpg"]}, None)
         self.assertNotIn("photoSrc", it, "sem a foto da internet, sai a origem")
@@ -124,7 +124,7 @@ class Itens(UnitBase):
         self.assertApiError(400, self.store.update_item, it["id"], {"photos": ["sumiu.jpg"]}, None)
 
     def test_excluir(self):
-        it = self.novo()
+        it = self.new_item()
         self.assertEqual(self.store.delete_item(it["id"])["id"], it["id"])
         self.assertIsNone(self.item(it["id"]))
         self.assertApiError(404, self.store.delete_item, it["id"])
@@ -132,19 +132,19 @@ class Itens(UnitBase):
     def test_ordem_dos_itens(self):
         tags = [self.store.tag(i) for i in self.store.sorted_items()]
         self.assertEqual(tags[0][:3], "SAL", "segue a ordem dos cômodos")
-        sala = [i["seq"] for i in self.store.sorted_items() if i["room"] == "sala"]
-        self.assertEqual(sala, sorted(sala))
+        living_room = [i["seq"] for i in self.store.sorted_items() if i["room"] == "sala"]
+        self.assertEqual(living_room, sorted(living_room))
 
     def test_cada_gravacao_aumenta_a_revisao(self):
         r = self.store.data["rev"]
-        it = self.novo()
+        it = self.new_item()
         self.store.update_item(it["id"], {"name": "B"}, None)
         self.store.delete_item(it["id"])
         self.assertEqual(self.store.data["rev"], r + 3)
         self.assertEqual(S.read_json(S.DATA_FILE)["rev"], r + 3)
 
 
-class Comodos(UnitBase):
+class Rooms(UnitBase):
     def test_criar(self):
         r = self.store.create_room({"name": "Garagem"})
         self.assertEqual((r["id"], r["code"], r["photos"], r["cover"]), ("garagem", "GARA", [], 0))

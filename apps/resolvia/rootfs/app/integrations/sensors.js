@@ -13,10 +13,10 @@
 // all again (SE-VA2, check()).
 import { dueParts, ymd, fold } from "../services/due-alert.js";
 import { datesInfo } from "../data/store.js";
-import { FAIXAS } from "../services/trends.js";
+import { RANGES } from "../services/trends.js";
 
 const MAX = 30;
-const DIA = 86400000;
+const DAY = 86400000;
 export const SENSOR_IDS = ["sensor.resolvia_atrasados", "sensor.resolvia_vence_hoje", "sensor.resolvia_paradas", "binary_sensor.resolvia_compras"];
 const GONE = "apagado";
 const SHOP_RE = /shopping|compra|mercado|supermerc|feira/;
@@ -33,7 +33,7 @@ export function isShopping(id, l) {
  * deadlines of the app); dueOn: Controlar prazos; ownersOn: De quem é (prefs.owner of each list); idades: when each
  * pending item was first seen ({todo.x: {uid: ms}}, data/ages.js), for the paradas (without it, no sensor of paradas).
  */
-export function sensorStates(lists, items, { now = new Date(), dueOn = true, ownersOn = false, idades = null } = {}) {
+export function sensorStates(lists, items, { now = new Date(), dueOn = true, ownersOn = false, idades: ages = null } = {}) {
   const today = ymd(now);
   const late = [];
   const due = [];
@@ -44,12 +44,12 @@ export function sensorStates(lists, items, { now = new Date(), dueOn = true, own
     if (!l || (l.prefs && l.prefs.hidden)) continue;
     const pending = (items.get(id) || []).filter((i) => i && i.status !== "completed" && i.summary);
     // SE-RE1: whose the list is (a list of everyone: null)
-    const quem = ownersOn ? (l.prefs && typeof l.prefs.owner === "string" && l.prefs.owner.trim()) || null : undefined;
-    const de = (t) => (ownersOn ? { ...t, quem } : t);
-    if (idades) {
+    const who = ownersOn ? (l.prefs && typeof l.prefs.owner === "string" && l.prefs.owner.trim()) || null : undefined;
+    const src = (t) => (ownersOn ? { ...t, quem: who } : t);
+    if (ages) {
       for (const i of pending) {
-        const visto = i.uid && (idades[id] || {})[i.uid];
-        if (Number.isFinite(visto) && Math.floor((now.getTime() - visto) / DIA) > FAIXAS[1].ate) stale.push([visto, de({ tarefa: String(i.summary).trim(), lista: l.name, desde: ymd(new Date(visto)) })]);
+        const seen = i.uid && (ages[id] || {})[i.uid];
+        if (Number.isFinite(seen) && Math.floor((now.getTime() - seen) / DAY) > RANGES[1].ate) stale.push([seen, src({ tarefa: String(i.summary).trim(), lista: l.name, desde: ymd(new Date(seen)) })]);
       }
     }
     if (isShopping(id, l)) {
@@ -63,8 +63,8 @@ export function sensorStates(lists, items, { now = new Date(), dueOn = true, own
       const p = dueParts(i.due);
       if (!p) continue;
       const t = { tarefa: String(i.summary).trim(), lista: l.name };
-      if (p.day < today) late.push(de({ ...t, prazo: p.day }));
-      else if (p.day === today) due.push(de({ ...t, horario: p.time || null }));
+      if (p.day < today) late.push(src({ ...t, prazo: p.day }));
+      else if (p.day === today) due.push(src({ ...t, horario: p.time || null }));
     }
   }
   late.sort((a, b) => a.prazo.localeCompare(b.prazo) || a.tarefa.localeCompare(b.tarefa, "pt-BR"));
@@ -77,7 +77,7 @@ export function sensorStates(lists, items, { now = new Date(), dueOn = true, own
     },
   };
   // As paradas há mais de 30 dias, as dos Gráficos, da mais velha para a mais nova
-  const paradas = idades
+  const stops = ages
     ? {
         "sensor.resolvia_paradas": {
           state: stale.length,
@@ -86,28 +86,28 @@ export function sensorStates(lists, items, { now = new Date(), dueOn = true, own
       }
     : {};
   // Sem o Controlar prazos, os sensores de prazo saem do Home Assistant (não ficam em 0)
-  if (!dueOn) return { ...paradas, ...shopping };
+  if (!dueOn) return { ...stops, ...shopping };
   // SE-RE1: com o De quem é, quantas atrasadas de cada um (as das listas de todos ficam de fora)
-  const porPessoa = {};
-  for (const t of late) if (t.quem) porPessoa[t.quem] = (porPessoa[t.quem] || 0) + 1;
+  const byPerson = {};
+  for (const t of late) if (t.quem) byPerson[t.quem] = (byPerson[t.quem] || 0) + 1;
   return {
     "sensor.resolvia_atrasados": {
       state: late.length,
-      attributes: { friendly_name: "ResolvIA: atrasados", icon: "mdi:alert-circle-outline", unit_of_measurement: "tarefas", state_class: "measurement", tarefas: late.slice(0, MAX), ...(ownersOn ? { por_pessoa: porPessoa } : {}) },
+      attributes: { friendly_name: "ResolvIA: atrasados", icon: "mdi:alert-circle-outline", unit_of_measurement: "tarefas", state_class: "measurement", tarefas: late.slice(0, MAX), ...(ownersOn ? { por_pessoa: byPerson } : {}) },
     },
     "sensor.resolvia_vence_hoje": {
       state: due.length,
       attributes: { friendly_name: "ResolvIA: vence hoje", icon: "mdi:calendar-today", unit_of_measurement: "tarefas", state_class: "measurement", tarefas: due.slice(0, MAX) },
     },
-    ...paradas,
+    ...stops,
     ...shopping,
   };
 }
 
 export class TaskSensors {
   /** {rest, token, log, enabled: () => bool, lists: () => Map, items: Map, dueOn: () => bool, ownersOn: () => bool, idades: () => object} */
-  constructor({ rest, token, log, enabled, lists, items, dueOn, ownersOn = () => false, idades = () => null }) {
-    Object.assign(this, { rest, token, log, enabled, lists, items, dueOn, ownersOn, idades });
+  constructor({ rest, token, log, enabled, lists, items, dueOn, ownersOn = () => false, idades: ages = () => null }) {
+    Object.assign(this, { rest, token, log, enabled, lists, items, dueOn, ownersOn, idades: ages });
     this.last = {};
     this.timer = null;
     this.warned = false;

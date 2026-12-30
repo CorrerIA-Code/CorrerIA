@@ -25,20 +25,20 @@ import os
 import re
 import sys
 
-RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BASE = os.path.join(RAIZ, "tools", "baselines", "style.json")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE = os.path.join(ROOT, "tools", "baselines", "style.json")
 
 # as pastas das telas: a de cada app e a parte comum
-TELAS = ("apps/correria/web", "apps/odisseia/web", "apps/gerencia/web", "apps/inventaria/web", "apps/economia/web",
+SCREEN_LIST = ("apps/correria/web", "apps/odisseia/web", "apps/gerencia/web", "apps/inventaria/web", "apps/economia/web",
          "apps/correria/app/www", "apps/odisseia/app/www", "apps/gerencia/app/www", "apps/inventaria/app/web",
          "apps/cronologia/frontend/src", "apps/memoria/frontend/src", "apps/resolvia/frontend/src", "shared/web", "shared/lit")
 EXT = (".js", ".mjs", ".css", ".html")
 # o que desenha ícone e não importa o conjunto: os relatórios e os gráficos dos servidores e os arquivos soltos da shared/web. O desenho fica escrito, igual ao de lá
-SOLTOS = re.compile(r"^(shared/web/[\w-]+\.js|apps/\w+/(rootfs/)?app/(reports|services)/.+\.(py|js))$")
-ESCALA = {"34", "23", "22", "21", "20", "19", "17", "16", "15", "14", "13.5", "13", "12"}  # a skill ui-standards, «A escala das letras»
-NOMES = {"letra": "letra fora da escala", "maiúsculas": "maiúsculas num título", "número": "campo de número com as setas",
+LOOSE_ONES = re.compile(r"^(shared/web/[\w-]+\.js|apps/\w+/(rootfs/)?app/(reports|services)/.+\.(py|js))$")
+SCALE = {"34", "23", "22", "21", "20", "19", "17", "16", "15", "14", "13.5", "13", "12"}  # a skill ui-standards, «A escala das letras»
+NAMES = {"letra": "letra fora da escala", "maiúsculas": "maiúsculas num título", "número": "campo de número com as setas",
          "caixinha": "a caixinha do navegador", "espaço": "espaço escrito na marcação (style=…px)", "ícone": "ícone fora do conjunto dos oito"}
-CONSERTO = {
+REPAIR = {
     "letra": "use um tamanho da escala, o do papel (a tabela da skill ui-standards)",
     "maiúsculas": "título em frase normal: ícone de 18 px + 500 14px na cor secundária",
     "número": 'campo de texto do app com inputmode="numeric"; o que não é número sai ao digitar',
@@ -65,15 +65,15 @@ DE_PROPOSITO = (
     ("caixinha", r'class="([^"]* )?circle"|><span class="(pk|mk)"', 0, "o círculo de marcar itens, que é uma caixa desenhada"),
 )
 
-R_COMENTARIO = re.compile(r"(?<![\w\"'/*])/\*.*?\*/", re.S)  # não o «image/*» de um accept
+R_COMMENT = re.compile(r"(?<![\w\"'/*])/\*.*?\*/", re.S)  # não o «image/*» de um accept
 R_FONTSIZE = re.compile(r"font-size\s*:\s*([^;}\"'`\n]+)")
 R_FONTSIZE_ATTR = re.compile(r"font-size\s*=\s*[\"']([^\"']+)[\"']")
 R_FONT = re.compile(r"(?<![-\w.])font\s*:\s*([^;}\"'`\n{]+)")
-R_TAMANHO = re.compile(r"(?<![\w.#-])(\d*\.?\d+)(px|rem|em|pt|%)?(?![\w%])")
-R_TAMANHO_FONT = re.compile(r"(?<![\w.#-])(\d*\.?\d+)(px|rem|em|pt|%)(?=\s|/|$|,)")
+R_SIZE = re.compile(r"(?<![\w.#-])(\d*\.?\d+)(px|rem|em|pt|%)?(?![\w%])")
+R_SIZE_FONT = re.compile(r"(?<![\w.#-])(\d*\.?\d+)(px|rem|em|pt|%)(?=\s|/|$|,)")
 R_UPPER = re.compile(r"text-transform\s*:\s*uppercase")
 R_INPUT = re.compile(r"<input\b")
-R_TIPO = re.compile(r"type\s*=\s*[\"']?(number|checkbox)\b")
+R_KIND = re.compile(r"type\s*=\s*[\"']?(number|checkbox)\b")
 R_NUMERO = re.compile(r"\d+(\.\d+)?")
 R_STYLEPX = re.compile(r"\bstyle\s*=\s*([\"'])((?:(?!\1).){0,400}?)\1", re.S)
 R_TABULAR = re.compile(r"font-variant-numeric\s*:\s*tabular-nums")
@@ -84,218 +84,218 @@ R_CHAVES = re.compile(r"[{}]")
 R_PX = re.compile(r"(?<![\w}$.-])\d*\.?\d+px")
 
 
-def copias():
+def backups():
     """As cópias de shared/ nos apps, que contam uma vez só, em shared/, e o que é montado com as partes da tela."""
-    sys.path.insert(0, os.path.join(RAIZ, "tools"))
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
     import join_web
     import sync_shared
-    return {destino for _, destino, _ in sync_shared.targets(sync_shared.load())} | join_web.outputs()
+    return {destination for _, destination, _ in sync_shared.targets(sync_shared.load())} | join_web.outputs()
 
 
-def arquivos():
-    fora = copias()
-    for pasta in (*TELAS, *(f"apps/{a}/{p}" for a in sorted(os.listdir(os.path.join(RAIZ, "apps"))) for p in ("app/reports", "app/services", "rootfs/app/reports", "rootfs/app/services"))):
-        for raiz, dirs, nomes in os.walk(os.path.join(RAIZ, pasta)):
+def files():
+    outside = backups()
+    for folder in (*SCREEN_LIST, *(f"apps/{a}/{p}" for a in sorted(os.listdir(os.path.join(ROOT, "apps"))) for p in ("app/reports", "app/services", "rootfs/app/reports", "rootfs/app/services"))):
+        for root, dirs, names in os.walk(os.path.join(ROOT, folder)):
             dirs[:] = sorted(d for d in dirs if d not in ("node_modules", "vendor", "dist"))
-            for n in sorted(nomes):
-                p = os.path.join(raiz, n)
-                rel = os.path.relpath(p, RAIZ).replace(os.sep, "/")
-                if (n.endswith(EXT) and pasta in TELAS or SOLTOS.match(rel)) and ".min." not in n and rel not in fora:
+            for n in sorted(names):
+                p = os.path.join(root, n)
+                rel = os.path.relpath(p, ROOT).replace(os.sep, "/")
+                if (n.endswith(EXT) and folder in SCREEN_LIST or LOOSE_ONES.match(rel)) and ".min." not in n and rel not in outside:
                     yield rel, p
 
 
 def conjunto():
     """Os desenhos do shared/icons/icon-set.js."""
-    sys.path.insert(0, os.path.join(RAIZ, "tools"))
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
     import join_web
     return set(join_web.icons().values())
 
 
-def icones(rel, texto, desenhos):
-    """Os ícones de um arquivo que não vêm do conjunto, como os de casos()."""
+def icon_list(rel, text, drawings):
+    """Os ícones de um arquivo que não vêm do conjunto, como os de cases()."""
     out = []
-    for m in R_ICONE.finditer(texto):
-        if not (SOLTOS.match(rel) and m.group(1).replace('\\"', '"').strip() in desenhos):
+    for m in R_ICONE.finditer(text):
+        if not (LOOSE_ONES.match(rel) and m.group(1).replace('\\"', '"').strip() in drawings):
             out.append(("ícone", m.group(1)[:40], m.start(1), m.group(0)))
     return out
 
 
-def _tamanho_ok(v):
+def _is_size_ok(v):
     v = v.strip().lower()
     if not v or v.startswith(("var(", "inherit", "initial", "unset", "revert", "0", "100%", "${")):
         return None
-    m = R_TAMANHO.match(v)
+    m = R_SIZE.match(v)
     if not m:
         return v.split()[0][:30]  # clamp, calc, small…
     num, uni = m.group(1).lstrip("0") or "0", (m.group(2) or "px")
     if num.startswith("."):
         num = "0" + num
-    if uni == "px" and num in ESCALA:
+    if uni == "px" and num in SCALE:
         return None
     return f"{num}{uni}"
 
 
-def _cabeca(limpo, chave):
+def _head(cleaned, key):
     """O que vem antes de um «{»: o seletor ou o @media."""
-    return " ".join(limpo[max(limpo.rfind(c, 0, chave) for c in "{};`") + 1:chave].split())
+    return " ".join(cleaned[max(cleaned.rfind(c, 0, key) for c in "{};`") + 1:key].split())
 
 
-def _onde(limpo, pos):
+def _where(cleaned, pos):
     """O seletor da regra em volta, com o @media de fora na frente: «@media print body»."""
-    partes, fundo = [], 0
-    for m in reversed(list(R_CHAVES.finditer(limpo, limpo.rfind("`", 0, pos) + 1, pos))):
-        fundo += 1 if m.group() == "}" else -1
-        if fundo < 0:
-            fundo = 0
-            partes.insert(0, _cabeca(limpo, m.start()))
-    return " ".join(partes)
+    parts, background = [], 0
+    for m in reversed(list(R_CHAVES.finditer(cleaned, cleaned.rfind("`", 0, pos) + 1, pos))):
+        background += 1 if m.group() == "}" else -1
+        if background < 0:
+            background = 0
+            parts.insert(0, _head(cleaned, m.start()))
+    return " ".join(parts)
 
 
-def _destaques(limpo):
+def _destaques(cleaned):
     """As classes do número de destaque (o custo do mês, o placar, o tempo): as que têm font-variant-numeric: tabular-nums em alguma regra."""
-    cabecas = [_cabeca(limpo, limpo.rfind("{", 0, m.start())) for m in R_TABULAR.finditer(limpo)]
-    return {s.split()[-1] for c in cabecas for s in c.split(",") if s.split() and "." in s.split()[-1]}
+    heads = [_head(cleaned, cleaned.rfind("{", 0, m.start())) for m in R_TABULAR.finditer(cleaned)]
+    return {s.split()[-1] for c in heads for s in c.split(",") if s.split() and "." in s.split()[-1]}
 
 
-def _destaque(limpo, pos, destaques):
-    a, b = limpo.rfind("{", 0, pos), limpo.find("}", pos)
-    if 0 <= a and pos - a < 600 and 0 < b - pos < 600 and "tabular-nums" in limpo[a:b]:
+def _highlight(cleaned, pos, destaques):
+    a, b = cleaned.rfind("{", 0, pos), cleaned.find("}", pos)
+    if 0 <= a and pos - a < 600 and 0 < b - pos < 600 and "tabular-nums" in cleaned[a:b]:
         return True
-    onde = _onde(limpo, pos).split()
-    return bool(onde) and onde[-1] in destaques
+    where = _where(cleaned, pos).split()
+    return bool(where) and where[-1] in destaques
 
 
-def de_proposito(tipo, oque, onde):
+def de_proposito(kind, what, where):
     """O número da regra de DE_PROPOSITO que explica o caso, ou None."""
-    n = R_NUMERO.search(oque)
-    for i, (t, r, minimo, _) in enumerate(DE_PROPOSITO):
-        if t == tipo and re.search(r, onde) and (not minimo or n and float(n.group()) >= minimo):
+    n = R_NUMERO.search(what)
+    for i, (t, r, minimum, _) in enumerate(DE_PROPOSITO):
+        if t == kind and re.search(r, where) and (not minimum or n and float(n.group()) >= minimum):
             return i
     return None
 
 
-def casos(texto):
+def cases(text):
     """[(tipo, o que, posição, onde)] de um arquivo."""
-    limpo = R_COMENTARIO.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), texto)
-    out, destaques = [], _destaques(limpo)
-    for m in R_FONTSIZE.finditer(limpo):
-        r = _tamanho_ok(m.group(1))
-        if r and not _destaque(limpo, m.start(), destaques):
-            out.append(("letra", r, m.start(), _onde(limpo, m.start())))
-    for m in R_FONTSIZE_ATTR.finditer(limpo):
-        r = _tamanho_ok(m.group(1))
+    cleaned = R_COMMENT.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text)
+    out, destaques = [], _destaques(cleaned)
+    for m in R_FONTSIZE.finditer(cleaned):
+        r = _is_size_ok(m.group(1))
+        if r and not _highlight(cleaned, m.start(), destaques):
+            out.append(("letra", r, m.start(), _where(cleaned, m.start())))
+    for m in R_FONTSIZE_ATTR.finditer(cleaned):
+        r = _is_size_ok(m.group(1))
         if r:
-            out.append(("letra", r, m.start(), limpo[max(0, limpo.rfind("<svg", 0, m.start())):m.start()]))
-    for m in R_FONT.finditer(limpo):
-        t = R_TAMANHO_FONT.search(m.group(1))
+            out.append(("letra", r, m.start(), cleaned[max(0, cleaned.rfind("<svg", 0, m.start())):m.start()]))
+    for m in R_FONT.finditer(cleaned):
+        t = R_SIZE_FONT.search(m.group(1))
         if t:
-            r = _tamanho_ok(t.group(0))
-            if r and not _destaque(limpo, m.start(), destaques):
-                out.append(("letra", r, m.start(), _onde(limpo, m.start())))
-    for m in R_UPPER.finditer(limpo):
-        out.append(("maiúsculas", "uppercase", m.start(), _onde(limpo, m.start())))
-    for m in R_INPUT.finditer(limpo):
-        fim = limpo.find("<", m.end())
-        tag = limpo[m.start():(fim if 0 < fim < m.start() + 400 else m.start() + 400)]
-        t = R_TIPO.search(tag)
+            r = _is_size_ok(t.group(0))
+            if r and not _highlight(cleaned, m.start(), destaques):
+                out.append(("letra", r, m.start(), _where(cleaned, m.start())))
+    for m in R_UPPER.finditer(cleaned):
+        out.append(("maiúsculas", "uppercase", m.start(), _where(cleaned, m.start())))
+    for m in R_INPUT.finditer(cleaned):
+        end = cleaned.find("<", m.end())
+        tag = cleaned[m.start():(end if 0 < end < m.start() + 400 else m.start() + 400)]
+        t = R_KIND.search(tag)
         if not t:
             continue
         if t.group(1) == "number":
             out.append(("número", 'type="number"', m.start(), tag))
         elif "switch" not in tag:
-            out.append(("caixinha", 'type="checkbox"', m.start(), limpo[m.start():m.start() + 400].split("\n")[0]))
-    for m in R_STYLEPX.finditer(limpo):
+            out.append(("caixinha", 'type="checkbox"', m.start(), cleaned[m.start():m.start() + 400].split("\n")[0]))
+    for m in R_STYLEPX.finditer(cleaned):
         if R_PX.search(m.group(2)):
             out.append(("espaço", "style=…px", m.start(), m.group(0)))
     return out
 
 
-def medir():
+def measure():
     """({arquivo: {"tipo|o que": [linhas]}}, quantos casos cada regra de DE_PROPOSITO explica)"""
-    tudo, explicados = {}, [0] * len(DE_PROPOSITO)
-    desenhos = conjunto()
-    for rel, p in arquivos():
+    everything, explicados = {}, [0] * len(DE_PROPOSITO)
+    drawings = conjunto()
+    for rel, p in files():
         with open(p, encoding="utf-8", errors="replace") as f:
-            texto = f.read()
-        achados = {}
-        for tipo, oque, pos, onde in (casos(texto) if rel.startswith(TELAS) else []) + icones(rel, texto, desenhos):
-            regra = de_proposito(tipo, oque, onde)
-            if regra is not None:
-                explicados[regra] += 1
+            text = f.read()
+        findings = {}
+        for kind, what, pos, where in (cases(text) if rel.startswith(SCREEN_LIST) else []) + icon_list(rel, text, drawings):
+            rule_def = de_proposito(kind, what, where)
+            if rule_def is not None:
+                explicados[rule_def] += 1
                 continue
-            achados.setdefault(f"{tipo}|{oque}", []).append(texto.count("\n", 0, pos) + 1)
-        if achados:
-            tudo[rel] = achados
-    return tudo, explicados
+            findings.setdefault(f"{kind}|{what}", []).append(text.count("\n", 0, pos) + 1)
+        if findings:
+            everything[rel] = findings
+    return everything, explicados
 
 
-def ler_base():
+def read_base():
     if not os.path.isfile(BASE):
         return {}
     with open(BASE, encoding="utf-8") as f:
         return json.load(f).get("arquivos", {})
 
 
-def gravar_base(contagem):
-    dados = {"sobre": "Os casos fora do padrão de antes da conferência (tools/style.py). Só desce: corrigiu, rode "
+def write_base(countdown):
+    data = {"sobre": "Os casos fora do padrão de antes da conferência (tools/style.py). Só desce: corrigiu, rode "
                       "python3 tools/style.py --base. Subir só com aprovação (--aceitar).",
-             "arquivos": {a: {k: n for k, n in sorted(c.items()) if n} for a, c in sorted(contagem.items()) if any(c.values())}}
+             "arquivos": {a: {k: n for k, n in sorted(c.items()) if n} for a, c in sorted(countdown.items()) if any(c.values())}}
     with open(BASE, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(dados, f, ensure_ascii=False, indent=1)
+        json.dump(data, f, ensure_ascii=False, indent=1)
         f.write("\n")
 
 
-def rotulo(chave):
-    tipo, oque = chave.split("|", 1)
-    return f"{NOMES[tipo]} ({oque})" if tipo == "letra" else NOMES[tipo]
+def label(key):
+    kind, what = key.split("|", 1)
+    return f"{NAMES[kind]} ({what})" if kind == "letra" else NAMES[kind]
 
 
 def main(args):
-    hoje, explicados = medir()
-    base = ler_base()
-    contagem = {a: {k: len(v) for k, v in c.items()} for a, c in hoje.items()}
+    today, explicados = measure()
+    base = read_base()
+    countdown = {a: {k: len(v) for k, v in c.items()} for a, c in today.items()}
     if "--lista" in args:
-        for a, c in hoje.items():
-            for k, linhas in sorted(c.items()):
-                print(f"{a}: {rotulo(k)} ×{len(linhas)} · linhas {', '.join(map(str, linhas[:20]))}{' …' if len(linhas) > 20 else ''}")
-        for (tipo, _, _, porque), n in zip(DE_PROPOSITO, explicados, strict=True):
-            print(f"de propósito ×{n} · {NOMES[tipo]}: {porque}")
+        for a, c in today.items():
+            for k, rows in sorted(c.items()):
+                print(f"{a}: {label(k)} ×{len(rows)} · linhas {', '.join(map(str, rows[:20]))}{' …' if len(rows) > 20 else ''}")
+        for (kind, _, _, why), n in zip(DE_PROPOSITO, explicados, strict=True):
+            print(f"de propósito ×{n} · {NAMES[kind]}: {why}")
         return 0
     if "--aceitar" in args:
-        gravar_base(contagem)
-        print(f"tools/baselines/style.json gravado com {sum(sum(c.values()) for c in contagem.values())} casos.")
+        write_base(countdown)
+        print(f"tools/baselines/style.json gravado com {sum(sum(c.values()) for c in countdown.values())} casos.")
         return 0
     if "--base" in args:
-        novo = {a: {k: min(n, base.get(a, {}).get(k, 0)) for k, n in c.items()} for a, c in contagem.items()}
-        subiu = sum(n - novo[a][k] for a, c in contagem.items() for k, n in c.items())
-        gravar_base(novo)
-        print(f"tools/baselines/style.json só desceu ({sum(sum(c.values()) for c in novo.values())} casos)."
-              + (f" {subiu} casos novos ficaram fora: corrija-os." if subiu else ""))
+        new_item = {a: {k: min(n, base.get(a, {}).get(k, 0)) for k, n in c.items()} for a, c in countdown.items()}
+        rose = sum(n - new_item[a][k] for a, c in countdown.items() for k, n in c.items())
+        write_base(new_item)
+        print(f"tools/baselines/style.json só desceu ({sum(sum(c.values()) for c in new_item.values())} casos)."
+              + (f" {rose} casos novos ficaram fora: corrija-os." if rose else ""))
         return 0
-    sobram = [f"{tipo}, {onde}" for (tipo, onde, _, _), n in zip(DE_PROPOSITO, explicados, strict=True) if not n]
-    if sobram:
+    remain = [f"{kind}, {where}" for (kind, where, _, _), n in zip(DE_PROPOSITO, explicados, strict=True) if not n]
+    if remain:
         print("Padrões de tela: regra de DE_PROPOSITO (tools/style.py) que não acha mais nada; apague-a:")
-        print("\n".join(f"  {s}" for s in sobram))
+        print("\n".join(f"  {s}" for s in remain))
         return 1
-    novos, desceu = [], 0
-    for a, c in hoje.items():
-        for k, linhas in sorted(c.items()):
-            tem = base.get(a, {}).get(k, 0)
-            if len(linhas) > tem:
-                novos.append((a, k, linhas, tem))
+    new_ones, went_down = [], 0
+    for a, c in today.items():
+        for k, rows in sorted(c.items()):
+            has = base.get(a, {}).get(k, 0)
+            if len(rows) > has:
+                new_ones.append((a, k, rows, has))
     for a, c in base.items():
         for k, n in c.items():
-            desceu += max(0, n - contagem.get(a, {}).get(k, 0))
-    if novos:
-        print(f"Padrões de tela: {sum(len(l) - t for _, _, l, t in novos)} caso(s) novo(s) fora do padrão (a skill ui-standards, «Proibido»):")
-        for a, k, linhas, tem in novos:
-            tipo = k.split("|", 1)[0]
-            print(f"  {a}: {rotulo(k)}: {len(linhas)}, a base tem {tem} · linhas {', '.join(map(str, linhas[:30]))}")
-            print(f"    → {CONSERTO[tipo]}")
+            went_down += max(0, n - countdown.get(a, {}).get(k, 0))
+    if new_ones:
+        print(f"Padrões de tela: {sum(len(l) - t for _, _, l, t in new_ones)} caso(s) novo(s) fora do padrão (a skill ui-standards, «Proibido»):")
+        for a, k, rows, has in new_ones:
+            kind = k.split("|", 1)[0]
+            print(f"  {a}: {label(k)}: {len(rows)}, a base tem {has} · linhas {', '.join(map(str, rows[:30]))}")
+            print(f"    → {REPAIR[kind]}")
         print("Corrija o que é novo. A base (tools/baselines/style.json) só sobe com aprovação (--aceitar).")
         return 1
-    print(f"Padrões de tela: nenhum caso novo ({sum(sum(c.values()) for c in contagem.values())} antigos na base)."
-          + (f" {desceu} já corrigido(s): rode python3 tools/style.py --base para a base descer." if desceu else ""))
+    print(f"Padrões de tela: nenhum caso novo ({sum(sum(c.values()) for c in countdown.values())} antigos na base)."
+          + (f" {went_down} já corrigido(s): rode python3 tools/style.py --base para a base descer." if went_down else ""))
     return 0
 
 

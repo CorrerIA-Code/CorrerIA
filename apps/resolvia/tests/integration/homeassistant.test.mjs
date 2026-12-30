@@ -5,8 +5,8 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { Stack, waitFor, items } from "./_harness.mjs";
 
-const CASA = "todo.casa";
-const svc = (service, service_data, entity_id = CASA) => ({ domain: "todo", service, service_data, target: { entity_id } });
+const HOME = "todo.casa";
+const svc = (service, service_data, entity_id = HOME) => ({ domain: "todo", service, service_data, target: { entity_id } });
 
 describe("lists created and removed in Home Assistant", () => {
   let stack;
@@ -45,7 +45,7 @@ describe("lists created and removed in Home Assistant", () => {
     assert.equal(ev.new_state, null);
     const b = await c.call("resolvia/bootstrap");
     assert.equal(b.states["todo.viagem"], undefined);
-    assert.ok(b.states[CASA], "the others stay");
+    assert.ok(b.states[HOME], "the others stay");
     // an item the app still had in mind for it: a command for it gets Home Assistant's refusal, the app keeps working
     await assert.rejects(c.call("call_service", svc("add_item", { item: "x" }, "todo.viagem")), { code: "not_found" });
     assert.equal(await c.call("ping"), "pong");
@@ -71,7 +71,7 @@ describe("Home Assistant restarts", () => {
   after(() => stack && stack.stop());
 
   it("the screens' item subscriptions come back with Home Assistant's items", async () => {
-    const sub = await c.subscribe("todo/item/subscribe", { entity_id: CASA });
+    const sub = await c.subscribe("todo/item/subscribe", { entity_id: HOME });
     await waitFor(() => sub.events.length >= 1, { what: "first items" });
     await c.call("call_service", svc("add_item", { item: "Só antes do reinício" }));
     await waitFor(() => sub.events.at(-1).items.some((i) => i.summary === "Só antes do reinício"), { what: "the added item" });
@@ -91,13 +91,13 @@ describe("Home Assistant restarts", () => {
     // the person reads it in the window and taps again: carried out later too, it would be there twice
     await assert.rejects(c.call("call_service", svc("add_item", { item: "Feito durante a queda" })), { message: "O Home Assistant não respondeu. Espere um pouco e tente de novo." });
     let done = false;
-    const pending = items(c, CASA).then((r) => ((done = true), r));
+    const pending = items(c, HOME).then((r) => ((done = true), r));
     await new Promise((r) => setTimeout(r, 300));
     assert.equal(done, false, "the read waits for Home Assistant");
     await stack.startFake();
     assert.ok(!(await pending).some((i) => i.summary === "Feito durante a queda"), "refused is refused");
     await c.call("call_service", svc("add_item", { item: "Feito durante a queda" }));
-    assert.equal((await items(c, CASA)).filter((i) => i.summary === "Feito durante a queda").length, 1);
+    assert.equal((await items(c, HOME)).filter((i) => i.summary === "Feito durante a queda").length, 1);
   });
 
   it("down for longer than the first retry (a real restart): the app still gets back, and reads the lists again", async () => {
@@ -130,7 +130,7 @@ describe("a Home Assistant that refuses some commands", () => {
     await stack.app.waitLine(/Registro de entidades indisponível: config\/entity_registry\/list_for_display failed/);
     assert.equal(Object.keys(b.states).length, 4);
     assert.deepEqual([b.entities, b.devices], [{}, {}]);
-    assert.equal(b.states[CASA].attributes.friendly_name, "Casa", "the screen still has the name of each list");
+    assert.equal(b.states[HOME].attributes.friendly_name, "Casa", "the screen still has the name of each list");
   });
 });
 

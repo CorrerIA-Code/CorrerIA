@@ -13,99 +13,99 @@ from tests.test_rounds import S
 M = S.ai_memory
 
 
-class TestMemoria(unittest.TestCase):
+class TestMemory(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.dir, True)
-        self.arq = os.path.join(self.dir, "familia", "memoria_ia.json")
-        M._GUARDADO.clear()
-        self.addCleanup(M._GUARDADO.clear)
+        self.file = os.path.join(self.dir, "familia", "memoria_ia.json")
+        M._STORED.clear()
+        self.addCleanup(M._STORED.clear)
 
     def test_guardar_ler_apagar_e_o_bloco_da_ia(self):
-        self.assertEqual((M.ler(self.arq), M.para_a_ia(self.arq)), ([], ""))
-        lista = M.lembrar("  Creme é   sempre Higiene ", "InventarIA", "Ana", self.arq)
-        self.assertEqual([(x["texto"], x["app"], x["quem"]) for x in lista], [("Creme é sempre Higiene", "InventarIA", "Ana")])
-        self.assertRegex(lista[0]["id"], r"^[0-9a-f]{8}$")
-        self.assertRegex(lista[0]["em"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d{4}$")
-        self.assertEqual(len(M.lembrar("creme é sempre higiene", "ResolvIA", arquivo=self.arq)), 1, "a mesma frase não entra duas vezes")
-        M.lembrar("A feira é no sábado", "ResolvIA", arquivo=self.arq)
-        with open(self.arq, encoding="utf-8") as f:
-            gravado = json.load(f)
-        self.assertEqual((gravado["versao"], [x["app"] for x in gravado["lista"]], "quem" in gravado["lista"][1]), (1, ["InventarIA", "ResolvIA"], False))
+        self.assertEqual((M.read(self.file), M.to_the_ai(self.file)), ([], ""))
+        item_list = M.remember("  Creme é   sempre Higiene ", "InventarIA", "Ana", self.file)
+        self.assertEqual([(x["texto"], x["app"], x["quem"]) for x in item_list], [("Creme é sempre Higiene", "InventarIA", "Ana")])
+        self.assertRegex(item_list[0]["id"], r"^[0-9a-f]{8}$")
+        self.assertRegex(item_list[0]["em"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d{4}$")
+        self.assertEqual(len(M.remember("creme é sempre higiene", "ResolvIA", file=self.file)), 1, "a mesma frase não entra duas vezes")
+        M.remember("A feira é no sábado", "ResolvIA", file=self.file)
+        with open(self.file, encoding="utf-8") as f:
+            written = json.load(f)
+        self.assertEqual((written["versao"], [x["app"] for x in written["lista"]], "quem" in written["lista"][1]), (1, ["InventarIA", "ResolvIA"], False))
         if os.name != "nt":  # o Windows não guarda o 600
-            self.assertEqual(oct(os.stat(self.arq).st_mode & 0o777), "0o600")
-        self.assertEqual(M.para_a_ia(self.arq), M.TITULO + "\n- Creme é sempre Higiene\n- A feira é no sábado")
-        self.assertEqual([x["texto"] for x in M.esquecer(lista[0]["id"], self.arq)], ["A feira é no sábado"])
-        self.assertEqual(len(M.esquecer("nao-existe", self.arq)), 1)
-        for ruim in ("", " a ", None):
-            with self.assertRaisesRegex(M.ErroMemoria, "Escreva o que é para lembrar"):
-                M.lembrar(ruim, "X", arquivo=self.arq)
-        with mock.patch.object(M, "MAX_FRASES", 1), self.assertRaisesRegex(M.ErroMemoria, "A memória já tem 1 frases. Apague alguma."):
-            M.lembrar("Mais uma coisa", "X", arquivo=self.arq)
-        self.assertEqual(len(M.lembrar("x" * 300, "X", arquivo=self.arq)[-1]["texto"]), 240)
+            self.assertEqual(oct(os.stat(self.file).st_mode & 0o777), "0o600")
+        self.assertEqual(M.to_the_ai(self.file), M.TITLE + "\n- Creme é sempre Higiene\n- A feira é no sábado")
+        self.assertEqual([x["texto"] for x in M.forget(item_list[0]["id"], self.file)], ["A feira é no sábado"])
+        self.assertEqual(len(M.forget("nao-existe", self.file)), 1)
+        for bad in ("", " a ", None):
+            with self.assertRaisesRegex(M.MemoryFailure, "Escreva o que é para lembrar"):
+                M.remember(bad, "X", file=self.file)
+        with mock.patch.object(M, "MAX_SENTENCES", 1), self.assertRaisesRegex(M.MemoryFailure, "A memória já tem 1 frases. Apague alguma."):
+            M.remember("Mais uma coisa", "X", file=self.file)
+        self.assertEqual(len(M.remember("x" * 300, "X", file=self.file)[-1]["texto"]), 240)
 
     def test_outro_app_escreveu_e_o_arquivo_estragado(self):
-        M.lembrar("A feira é no sábado", "ResolvIA", arquivo=self.arq)
+        M.remember("A feira é no sábado", "ResolvIA", file=self.file)
         # outro app (outro processo) grava por fora: quem lê vê em até 30 segundos; quem escreve lê de novo antes
-        with open(self.arq, "w", encoding="utf-8") as f:
+        with open(self.file, "w", encoding="utf-8") as f:
             json.dump({"versao": 1, "lista": [{"id": "a1", "texto": "O lixo sai na terça", "app": "CronologIA"}, "x", {"texto": "ab"}, {"id": "a2", "texto": "o lixo sai na TERÇA"}]}, f)
-        agora = M._GUARDADO[self.arq][0]
-        self.assertEqual([x["texto"] for x in M.ler(self.arq, agora + 5)], ["A feira é no sábado"], "ainda o que estava guardado")
-        self.assertEqual([x["texto"] for x in M.ler(self.arq, agora + 40)], ["O lixo sai na terça"], "relido: só as frases que valem, sem a repetida")
-        self.assertEqual([x["texto"] for x in M.lembrar("Creme é Higiene", "InventarIA", arquivo=self.arq)], ["O lixo sai na terça", "Creme é Higiene"])
-        M._GUARDADO.clear()
-        with open(self.arq, "w", encoding="utf-8") as f:
+        now = M._STORED[self.file][0]
+        self.assertEqual([x["texto"] for x in M.read(self.file, now + 5)], ["A feira é no sábado"], "ainda o que estava guardado")
+        self.assertEqual([x["texto"] for x in M.read(self.file, now + 40)], ["O lixo sai na terça"], "relido: só as frases que valem, sem a repetida")
+        self.assertEqual([x["texto"] for x in M.remember("Creme é Higiene", "InventarIA", file=self.file)], ["O lixo sai na terça", "Creme é Higiene"])
+        M._STORED.clear()
+        with open(self.file, "w", encoding="utf-8") as f:
             f.write("{estragado")
-        self.assertEqual(M.ler(self.arq), [])
-        with open(self.arq, "w", encoding="utf-8") as f:
+        self.assertEqual(M.read(self.file), [])
+        with open(self.file, "w", encoding="utf-8") as f:
             f.write('{"lista": "não é lista"}')
-        self.assertEqual(M.ler(self.arq, fresco=True), [])
+        self.assertEqual(M.read(self.file, recent=True), [])
         # O motivo (o texto do programa, em inglês) vai para o Registro, e não para a tela
-        ler, gravar = r"^Não consegui ler a memória na pasta share\. Nada mudou\. Veja o motivo no Registro do módulo\.$", \
+        read, write = r"^Não consegui ler a memória na pasta share\. Nada mudou\. Veja o motivo no Registro do módulo\.$", \
             r"^Não consegui gravar a memória na pasta share\. Veja o motivo no Registro do módulo\.$"
         # a revisão: o arquivo existe e não abre: gravar recusa, e as frases que estão nele ficam (antes, a lista vazia
         # mais a frase nova ia por cima de todas)
-        for conteudo in ("{estragado", '{"lista": "não é lista"}', "[1, 2]"):
-            with open(self.arq, "w", encoding="utf-8") as f:
-                f.write(conteudo)
-            for grava in (lambda: M.lembrar("Não grava", "X", arquivo=self.arq), lambda: M.esquecer("a1", self.arq),
-                          lambda: M.juntar(["Não grava"], "X", self.arq)):
-                with self.subTest(conteudo=conteudo), contextlib.redirect_stdout(io.StringIO()) as registro, self.assertRaisesRegex(M.ErroMemoria, ler):
-                    grava()
-                self.assertIn(f"[memória da IA] não abri {self.arq}: arquivo estragado", registro.getvalue())
-            with open(self.arq, encoding="utf-8") as f:
-                self.assertEqual(f.read(), conteudo)
+        for content in ("{estragado", '{"lista": "não é lista"}', "[1, 2]"):
+            with open(self.file, "w", encoding="utf-8") as f:
+                f.write(content)
+            for writes in (lambda: M.remember("Não grava", "X", file=self.file), lambda: M.forget("a1", self.file),
+                          lambda: M.do_merge(["Não grava"], "X", self.file)):
+                with self.subTest(conteudo=content), contextlib.redirect_stdout(io.StringIO()) as log, self.assertRaisesRegex(M.MemoryFailure, read):
+                    writes()
+                self.assertIn(f"[memória da IA] não abri {self.file}: arquivo estragado", log.getvalue())
+            with open(self.file, encoding="utf-8") as f:
+                self.assertEqual(f.read(), content)
         with mock.patch.object(M, "open", side_effect=PermissionError(13, "Permission denied"), create=True), \
-                contextlib.redirect_stdout(io.StringIO()) as registro, self.assertRaisesRegex(M.ErroMemoria, ler):
-            M.lembrar("Não grava", "X", arquivo=self.arq)
-        self.assertIn("Permission denied", registro.getvalue())
-        os.remove(self.arq)
+                contextlib.redirect_stdout(io.StringIO()) as log, self.assertRaisesRegex(M.MemoryFailure, read):
+            M.remember("Não grava", "X", file=self.file)
+        self.assertIn("Permission denied", log.getvalue())
+        os.remove(self.file)
         # a pasta share só para leitura
         with mock.patch.object(M.os, "replace", side_effect=OSError(30, "Read-only file system")), \
-                contextlib.redirect_stdout(io.StringIO()) as registro, self.assertRaisesRegex(M.ErroMemoria, gravar):
-            M.lembrar("Não grava", "X", arquivo=self.arq)
-        self.assertIn(f"[memória da IA] não gravei {self.arq}: Read-only file system", registro.getvalue())
+                contextlib.redirect_stdout(io.StringIO()) as log, self.assertRaisesRegex(M.MemoryFailure, write):
+            M.remember("Não grava", "X", file=self.file)
+        self.assertIn(f"[memória da IA] não gravei {self.file}: Read-only file system", log.getvalue())
 
     def test_juntar_o_que_um_app_guardava_antes(self):
-        M.lembrar("A feira é no sábado", "ResolvIA", arquivo=self.arq)
-        n = M.juntar([{"texto": "a feira é no sábado"}, {"texto": "O lixo sai na terça", "em": "2026-11-20T10:00:00-0300", "quem": "Beto"}, "Creme é Higiene", {"texto": ""}], "CorrerIA", self.arq)
+        M.remember("A feira é no sábado", "ResolvIA", file=self.file)
+        n = M.do_merge([{"texto": "a feira é no sábado"}, {"texto": "O lixo sai na terça", "em": "2026-11-20T10:00:00-0300", "quem": "Beto"}, "Creme é Higiene", {"texto": ""}], "CorrerIA", self.file)
         self.assertEqual(n, 2)
-        self.assertEqual([(x["texto"], x["app"], x.get("quem", "")) for x in M.ler(self.arq)],
+        self.assertEqual([(x["texto"], x["app"], x.get("quem", "")) for x in M.read(self.file)],
                          [("A feira é no sábado", "ResolvIA", ""), ("O lixo sai na terça", "CorrerIA", "Beto"), ("Creme é Higiene", "CorrerIA", "")])
-        self.assertEqual(M.juntar([], "CorrerIA", self.arq), 0)
-        self.assertEqual(M.juntar(None, "CorrerIA", self.arq), 0)
+        self.assertEqual(M.do_merge([], "CorrerIA", self.file), 0)
+        self.assertEqual(M.do_merge(None, "CorrerIA", self.file), 0)
 
     def test_a_pasta_que_nao_existe_nao_prende_o_app(self):
         """O caminho da memória dentro de um arquivo (uma pasta share estragada): diz que não gravou, sem ficar esperando a vez
         para sempre."""
         import time
         os.makedirs(self.dir, exist_ok=True)
-        preso = os.path.join(self.dir, "arquivo.txt")
-        with open(preso, "w") as f:
+        stuck = os.path.join(self.dir, "arquivo.txt")
+        with open(stuck, "w") as f:
             f.write("x")
         t0 = time.monotonic()
-        with mock.patch.object(M, "ESPERA_SEG", 0.2), self.assertRaisesRegex(M.ErroMemoria, "Não consegui gravar a memória na pasta share"):
-            M.lembrar("não tem onde gravar", "CorrerIA", arquivo=os.path.join(preso, "familia", "memoria_ia.json"))
+        with mock.patch.object(M, "WAIT_SEC", 0.2), self.assertRaisesRegex(M.MemoryFailure, "Não consegui gravar a memória na pasta share"):
+            M.remember("não tem onde gravar", "CorrerIA", file=os.path.join(stuck, "familia", "memoria_ia.json"))
         self.assertLess(time.monotonic() - t0, 3)
 
     def test_a_vez_de_gravar_entre_os_apps(self):
@@ -114,36 +114,36 @@ class TestMemoria(unittest.TestCase):
         import subprocess
         import sys
         import time
-        codigo = ("import sys; sys.path.insert(0, sys.argv[1]); import ai_memory as M\n"
-                  "M.ESPERA_SEG = 30  # a máquina lenta do GitHub: a vez demora, mas vem (o que se testa é que nada se perde)\n"
-                  "for i in range(15): M.lembrar(f'frase {sys.argv[3]} número {i}', 'App' + sys.argv[3], arquivo=sys.argv[2])\n")
-        pasta = os.path.dirname(os.path.abspath(M.__file__))
-        ps = [subprocess.Popen([sys.executable, "-c", codigo, pasta, self.arq, str(n)]) for n in range(4)]
+        code = ("import sys; sys.path.insert(0, sys.argv[1]); import ai_memory as M\n"
+                  "M.WAIT_SEC = 30  # a máquina lenta do GitHub: a vez demora, mas vem (o que se testa é que nada se perde)\n"
+                  "for i in range(15): M.remember(f'frase {sys.argv[3]} número {i}', 'App' + sys.argv[3], file=sys.argv[2])\n")
+        folder = os.path.dirname(os.path.abspath(M.__file__))
+        ps = [subprocess.Popen([sys.executable, "-c", code, folder, self.file, str(n)]) for n in range(4)]
         self.assertEqual([p.wait(60) for p in ps], [0, 0, 0, 0])
-        self.assertEqual(len(M.ler(self.arq, fresco=True)), 60, "as 60 frases dos quatro, nenhuma perdida")
-        self.assertEqual(sorted(os.listdir(os.path.dirname(self.arq))), ["memoria_ia.json"], "sem trava nem arquivo temporário para trás")
-        M.esquecer(M.ler(self.arq, fresco=True)[0]["id"], self.arq)
+        self.assertEqual(len(M.read(self.file, recent=True)), 60, "as 60 frases dos quatro, nenhuma perdida")
+        self.assertEqual(sorted(os.listdir(os.path.dirname(self.file))), ["memoria_ia.json"], "sem trava nem arquivo temporário para trás")
+        M.forget(M.read(self.file, recent=True)[0]["id"], self.file)
         # a trava de um app que caiu (velha) sai; a de agora é esperada e, sem a vez, grava assim mesmo
-        trava = self.arq + ".trava"
-        os.mkdir(trava)
-        os.utime(trava, (time.time() - 60, time.time() - 60))
-        self.assertEqual(len(M.lembrar("depois da trava velha", "CorrerIA", arquivo=self.arq)), 60)
-        self.assertFalse(os.path.exists(trava))
-        M.esquecer(M.ler(self.arq, fresco=True)[0]["id"], self.arq)
-        os.mkdir(trava)
-        with mock.patch.object(M, "ESPERA_SEG", 0.05):
-            self.assertEqual(len(M.lembrar("sem a vez, grava assim mesmo", "CorrerIA", arquivo=self.arq)), 60)
-        self.assertTrue(os.path.isdir(trava), "a trava de outro app não é tirada por quem não a pôs")
-        os.rmdir(trava)
+        lock = self.file + ".trava"
+        os.mkdir(lock)
+        os.utime(lock, (time.time() - 60, time.time() - 60))
+        self.assertEqual(len(M.remember("depois da trava velha", "CorrerIA", file=self.file)), 60)
+        self.assertFalse(os.path.exists(lock))
+        M.forget(M.read(self.file, recent=True)[0]["id"], self.file)
+        os.mkdir(lock)
+        with mock.patch.object(M, "WAIT_SEC", 0.05):
+            self.assertEqual(len(M.remember("sem a vez, grava assim mesmo", "CorrerIA", file=self.file)), 60)
+        self.assertTrue(os.path.isdir(lock), "a trava de outro app não é tirada por quem não a pôs")
+        os.rmdir(lock)
         # a pasta share que não deixa criar a trava (acesso negado conta como trava ocupada): espera a vez e grava assim mesmo
-        M.esquecer(M.ler(self.arq, fresco=True)[0]["id"], self.arq)
-        with mock.patch.object(M.os, "mkdir", side_effect=PermissionError("não pode")), mock.patch.object(M, "ESPERA_SEG", 0.05):
-            self.assertEqual(len(M.lembrar("sem poder criar a trava", "CorrerIA", arquivo=self.arq)), 60)
+        M.forget(M.read(self.file, recent=True)[0]["id"], self.file)
+        with mock.patch.object(M.os, "mkdir", side_effect=PermissionError("não pode")), mock.patch.object(M, "WAIT_SEC", 0.05):
+            self.assertEqual(len(M.remember("sem poder criar a trava", "CorrerIA", file=self.file)), 60)
         # um erro que não é de trava ocupada (a pasta share só para leitura): nem espera
-        M.esquecer(M.ler(self.arq, fresco=True)[0]["id"], self.arq)
+        M.forget(M.read(self.file, recent=True)[0]["id"], self.file)
         t0 = time.monotonic()
         with mock.patch.object(M.os, "mkdir", side_effect=OSError(30, "só leitura")):
-            self.assertEqual(len(M.lembrar("na pasta só para leitura", "CorrerIA", arquivo=self.arq)), 60)
+            self.assertEqual(len(M.remember("na pasta só para leitura", "CorrerIA", file=self.file)), 60)
         self.assertLess(time.monotonic() - t0, 2)
 
     def test_a_fila_de_apps_e_a_trava_que_sai_no_windows(self):
@@ -152,65 +152,65 @@ class TestMemoria(unittest.TestCase):
         app está lendo não deixa trocar: os dois contam como «espere um pouco», e não como erro (antes, uma frase se perdia)."""
         import threading
         import time
-        M.lembrar("a primeira frase", "CorrerIA", arquivo=self.arq)
-        trava, segura, pronto = self.arq + ".trava", [False], threading.Event()
+        M.remember("a primeira frase", "CorrerIA", file=self.file)
+        lock, holds, is_ready = self.file + ".trava", [False], threading.Event()
 
-        def outro_app():   # pega e solta a vez 8 vezes seguidas, 0,1 s cada: 0,8 s no todo, mais que a espera (0,5 s)
+        def other_app():   # pega e solta a vez 8 vezes seguidas, 0,1 s cada: 0,8 s no todo, mais que a espera (0,5 s)
             for _ in range(8):
                 while True:
                     try:
-                        os.mkdir(trava)
+                        os.mkdir(lock)
                         break
                     except (FileExistsError, PermissionError):
                         time.sleep(0.001)
-                segura[0] = True
-                pronto.set()
+                holds[0] = True
+                is_ready.set()
                 time.sleep(0.1)
-                segura[0] = False
-                os.rmdir(trava)
+                holds[0] = False
+                os.rmdir(lock)
 
-        gravar, viu = M._gravar, []
+        write, saw = M._write, []
 
-        def espia(arquivo, lista):
-            viu.append(segura[0])
-            gravar(arquivo, lista)
-        outro = threading.Thread(target=outro_app)
-        outro.start()
-        self.assertTrue(pronto.wait(10))
-        with mock.patch.object(M, "ESPERA_SEG", 0.5), mock.patch.object(M, "_gravar", espia):
-            self.assertEqual(len(M.lembrar("depois da fila", "CorrerIA", arquivo=self.arq)), 2)
-        outro.join(10)
-        self.assertEqual(viu, [False], "gravou só com a vez, nunca com a trava do outro app")
+        def spy(file, item_list):
+            saw.append(holds[0])
+            write(file, item_list)
+        other = threading.Thread(target=other_app)
+        other.start()
+        self.assertTrue(is_ready.wait(10))
+        with mock.patch.object(M, "WAIT_SEC", 0.5), mock.patch.object(M, "_write", spy):
+            self.assertEqual(len(M.remember("depois da fila", "CorrerIA", file=self.file)), 2)
+        other.join(10)
+        self.assertEqual(saw, [False], "gravou só com a vez, nunca com a trava do outro app")
         # a trava saindo (acesso negado) duas vezes: espera e pega a vez
-        mkdir, tentou = os.mkdir, []
+        mkdir, did_try = os.mkdir, []
 
-        def saindo(caminho, *a):
-            if caminho == trava:
-                tentou.append(caminho)
-                if len(tentou) <= 2:
+        def is_leaving(full_path, *a):
+            if full_path == lock:
+                did_try.append(full_path)
+                if len(did_try) <= 2:
                     raise PermissionError(13, "Acesso negado")
-            return mkdir(caminho, *a)
-        with mock.patch.object(M.os, "mkdir", saindo):
-            self.assertEqual(len(M.lembrar("depois da trava saindo", "CorrerIA", arquivo=self.arq)), 3)
-        self.assertEqual(len(tentou), 3)
-        self.assertFalse(os.path.exists(trava))
+            return mkdir(full_path, *a)
+        with mock.patch.object(M.os, "mkdir", is_leaving):
+            self.assertEqual(len(M.remember("depois da trava saindo", "CorrerIA", file=self.file)), 3)
+        self.assertEqual(len(did_try), 3)
+        self.assertFalse(os.path.exists(lock))
         # o arquivo aberto por outro app na hora de trocar: tenta de novo por um instante
-        replace, trocou = os.replace, []
+        replace, replaced = os.replace, []
 
-        def lendo(de, para):
-            trocou.append(para)
-            if len(trocou) <= 2:
+        def is_reading(src, to):
+            replaced.append(to)
+            if len(replaced) <= 2:
                 raise PermissionError(13, "Acesso negado")
-            return replace(de, para)
-        with mock.patch.object(M.os, "replace", lendo):
-            self.assertEqual(len(M.lembrar("depois do arquivo aberto", "CorrerIA", arquivo=self.arq)), 4)
-        self.assertEqual(len(trocou), 3)
+            return replace(src, to)
+        with mock.patch.object(M.os, "replace", is_reading):
+            self.assertEqual(len(M.remember("depois do arquivo aberto", "CorrerIA", file=self.file)), 4)
+        self.assertEqual(len(replaced), 3)
         # aberto o tempo todo: diz que não gravou, e o temporário não fica para trás
         with mock.patch.object(M.os, "replace", side_effect=PermissionError(13, "Acesso negado")), \
-                mock.patch.object(M.time, "sleep"), self.assertRaisesRegex(M.ErroMemoria, "Não consegui gravar"):
-            M.lembrar("nunca troca", "CorrerIA", arquivo=self.arq)
-        self.assertEqual(sorted(os.listdir(os.path.dirname(self.arq))), ["memoria_ia.json"])
-        self.assertEqual(len(M.ler(self.arq, fresco=True)), 4)
+                mock.patch.object(M.time, "sleep"), self.assertRaisesRegex(M.MemoryFailure, "Não consegui gravar"):
+            M.remember("nunca troca", "CorrerIA", file=self.file)
+        self.assertEqual(sorted(os.listdir(os.path.dirname(self.file))), ["memoria_ia.json"])
+        self.assertEqual(len(M.read(self.file, recent=True)), 4)
 
 
 if __name__ == "__main__":

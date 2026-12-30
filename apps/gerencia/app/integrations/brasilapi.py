@@ -12,31 +12,32 @@ from datetime import date, datetime, timedelta
 
 from services import calc, known_banks
 
-BASE = os.environ.get("GERENCIA_BRASILAPI", "https://brasilapi.com.br/api")  # GERENCIA_BRASILAPI: só para testes
-BANCOS_DIAS = 30        # a lista dos bancos é buscada de novo uma vez por mês
-TENTAR_HORAS = 6        # depois de uma falha, espera este tanto para tentar de novo
-MAX_BANCOS = 2000
+BASE = os.environ.get("GERENCIA_BRASILAPI", "")  # só para testes, no lugar do da tabela
+BANKS_DAYS = 30        # a lista dos bancos é buscada de novo uma vez por mês
+RETRY_HOURS = 6        # depois de uma falha, espera este tanto para tentar de novo
+MAX_BANKS = 2000
 
 
-def _comuns():
+def _commons():
     return [{"codigo": b["codigo"], "ispb": b["ispb"], "nome": b["nome"], "oficial": "", "comum": True} for b in known_banks.rows()]
 
 
-LISTA = _comuns()  # a que vale agora (carregar_bancos, atualizar_bancos e use_table trocam)
-_trava = threading.Lock()
+ITEM_LIST = _commons()  # a que vale agora (load_banks, refresh_banks e use_table trocam)
+_lock = threading.Lock()
 
 
-class Erro(Exception):
+class Err(Exception):
     pass
 
 
-def _get(caminho, timeout=15, base=None):
-    req = urllib.request.Request(f"{base or BASE}{caminho}", headers={"Accept": "application/json", "User-Agent": "GerencIA/1.0 (Home Assistant)"})
+def _get(full_path, timeout=15, base=None):
+    from data import tables  # aqui dentro: o tables lê este arquivo
+    req = urllib.request.Request(f"{base or BASE or tables.address('brasilapi')}{full_path}", headers={"Accept": "application/json", "User-Agent": "GerencIA/1.0 (Home Assistant)"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.loads(r.read(3_000_000).decode("utf-8", "replace"))
     except (OSError, ValueError, http.client.HTTPException) as e:
-        raise Erro(f"A BrasilAPI não respondeu: {e}") from e
+        raise Err(f"A BrasilAPI não respondeu: {e}") from e
 
 
 def _norm(t):
@@ -44,104 +45,104 @@ def _norm(t):
     return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9]+", " ", t)).strip()
 
 
-def _ler(arq):
+def _read(file):
     try:
-        with open(arq, encoding="utf-8") as f:
+        with open(file, encoding="utf-8") as f:
             d = json.load(f)
         return d if isinstance(d, dict) else {}
     except (OSError, ValueError):
         return {}
 
 
-def _gravar(arq, d):
-    tmp = f"{arq}.{os.getpid()}.tmp"
+def _write(file, d):
+    tmp = f"{file}.{os.getpid()}.tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(d, f, ensure_ascii=False)
-    os.replace(tmp, arq)
+    os.replace(tmp, file)
 
 
-def _cedo(iso, horas):
+def _early(iso, hour_list):
     """True se o carimbo é de menos de `horas` atrás."""
     try:
-        return datetime.now() - datetime.fromisoformat(str(iso or "")) < timedelta(hours=horas)
+        return datetime.now() - datetime.fromisoformat(str(iso or "")) < timedelta(hours=hour_list)
     except ValueError:
         return False
 
 
 # ---------------------------------------------------------------- feriados
 
-def feriados_da_api(ano, **kw):
+def api_holidays(year, **kw):
     """{AAAA-MM-DD: nome} dos feriados nacionais do ano, pela BrasilAPI."""
-    d = _get(f"/feriados/v1/{int(ano)}", **kw)
+    d = _get(f"/feriados/v1/{int(year)}", **kw)
     out = {}
     for x in d if isinstance(d, list) else []:
-        dt, nome = str((x or {}).get("date") or "") if isinstance(x, dict) else "", str((x or {}).get("name") or "").strip() if isinstance(x, dict) else ""
-        if re.fullmatch(rf"{int(ano)}-\d\d-\d\d", dt) and nome and dt not in out:
-            out[dt] = nome[:60]
+        dt, name = str((x or {}).get("date") or "") if isinstance(x, dict) else "", str((x or {}).get("name") or "").strip() if isinstance(x, dict) else ""
+        if re.fullmatch(rf"{int(year)}-\d\d-\d\d", dt) and name and dt not in out:
+            out[dt] = name[:60]
     if len(out) < 5:
-        raise Erro("A BrasilAPI não trouxe os feriados.")
+        raise Err("A BrasilAPI não trouxe os feriados.")
     return dict(sorted(out.items()))
 
 
-def anos_precisa(hoje):
+def years_needed(today):
     """O ano de hoje e, em dezembro, o que vem."""
-    return [hoje.year] + ([hoje.year + 1] if hoje.month == 12 else [])
+    return [today.year] + ([today.year + 1] if today.month == 12 else [])
 
 
-def carregar_feriados(arq):
+def load_holidays(file):
     """Põe os anos guardados em calc.FERIADOS."""
-    anos = _ler(arq).get("anos")
-    calc.FERIADOS = {int(a): l for a, l in (anos.items() if isinstance(anos, dict) else [])
+    years = _read(file).get("anos")
+    calc.HOLIDAYS = {int(a): l for a, l in (years.items() if isinstance(years, dict) else [])
                      if re.fullmatch(r"\d{4}", str(a)) and isinstance(l, dict) and l}
-    return calc.FERIADOS
+    return calc.HOLIDAYS
 
 
-def atualizar_feriados(arq, hoje=None, base=None):
-    """Busca uma vez cada ano que falta (o de hoje e, em dezembro, o próximo); falhou, tenta de novo depois de TENTAR_HORAS.
+def refresh_holidays(file, today=None, base=None):
+    """Busca uma vez cada ano que falta (o de hoje e, em dezembro, o próximo); falhou, tenta de novo depois de RETRY_HOURS.
     Devolve os anos buscados agora."""
-    hoje = hoje or date.today()
-    with _trava:
-        c = _ler(arq)
-        anos = c.get("anos") if isinstance(c.get("anos"), dict) else {}
-        faltam = [a for a in anos_precisa(hoje) if not anos.get(str(a))]
-        if not faltam or _cedo(c.get("falhou_em"), TENTAR_HORAS):
+    today = today or date.today()
+    with _lock:
+        c = _read(file)
+        years = c.get("anos") if isinstance(c.get("anos"), dict) else {}
+        still_missing = [a for a in years_needed(today) if not years.get(str(a))]
+        if not still_missing or _early(c.get("falhou_em"), RETRY_HOURS):
             return []
-        feitos, falhou = [], False
-        for a in faltam:
+        done, failed = [], False
+        for a in still_missing:
             try:
-                anos[str(a)] = feriados_da_api(a, base=base)
-                feitos.append(a)
-            except Erro:
-                falhou = True
-        c = {"anos": {k: anos[k] for k in sorted(anos)[-6:]}, "buscado_em": datetime.now().isoformat(timespec="seconds")}
-        if falhou:
+                years[str(a)] = api_holidays(a, base=base)
+                done.append(a)
+            except Err:
+                failed = True
+        c = {"anos": {k: years[k] for k in sorted(years)[-6:]}, "buscado_em": datetime.now().isoformat(timespec="seconds")}
+        if failed:
             c["falhou_em"] = c["buscado_em"]
-        _gravar(arq, c)
-    carregar_feriados(arq)
-    return feitos
+        _write(file, c)
+    load_holidays(file)
+    return done
 
 
-def feriados_para_tela(hoje=None):
+def screen_holidays(today=None):
     """{ano: {data: nome}} do ano passado ao próximo, como a tela recebe (o que veio da BrasilAPI)."""
-    hoje = hoje or date.today()
-    return {str(a): calc.FERIADOS[a] for a in range(hoje.year - 1, hoje.year + 2) if a in calc.FERIADOS}
+    today = today or date.today()
+    return {str(a): calc.HOLIDAYS[a] for a in range(today.year - 1, today.year + 2) if a in calc.HOLIDAYS}
 
 
-def proximos_feriados(hoje=None, n=5):
+def next_holidays(today=None, n=5):
     """[(data, nome)] dos próximos n feriados nacionais, a partir de hoje."""
-    hoje = hoje or date.today()
+    today = today or date.today()
     out = []
-    for a in (hoje.year, hoje.year + 1):
-        out += [(date.fromisoformat(k), v) for k, v in calc.feriados_do_ano(a).items() if k >= hoje.isoformat()]
+    for a in (today.year, today.year + 1):
+        out += [(date.fromisoformat(k), v) for k, v in calc.year_holidays(a).items() if k >= today.isoformat()]
     return out[:n]
 
 
 # ---------------------------------------------------------------- bancos
 
-def _arrumar(nome):
+def _tidy(name):
     """O nome oficial (BCO DO BRASIL S.A.) do jeito de ler: Banco do Brasil S.A.; as siglas ficam."""
     pal = []
-    for i, p in enumerate(str(nome or "").replace("BCO ", "BANCO ").split()):
+    for i, p in enumerate(str(name or "").replace("BCO ", "BANCO ").split()):
         low = p.lower()
         if low in ("do", "da", "de", "dos", "das", "e") and i:
             pal.append(low)
@@ -152,123 +153,123 @@ def _arrumar(nome):
     return " ".join(pal)[:60]
 
 
-def bancos_da_api(**kw):
+def api_banks(**kw):
     """[{codigo, ispb, nome, oficial}] pela BrasilAPI (só os que têm código); o nome dos comuns é o amigável."""
     d = _get("/banks/v1", timeout=kw.pop("timeout", 30), **kw)
-    out, vistos, friendly = [], set(), known_banks.friendly()
-    for x in d[:MAX_BANCOS] if isinstance(d, list) else []:
+    out, seen_items, friendly = [], set(), known_banks.friendly()
+    for x in d[:MAX_BANKS] if isinstance(d, list) else []:
         if not isinstance(x, dict) or isinstance(x.get("code"), bool) or not isinstance(x.get("code"), int) or not 0 < x["code"] < 1000:
             continue
-        cod, ispb = f"{x['code']:03d}", re.sub(r"\D", "", str(x.get("ispb") or ""))[:8].zfill(8)
-        oficial = str(x.get("name") or x.get("fullName") or "").strip()[:80]
-        if cod in vistos or not oficial:
+        code_id, ispb = f"{x['code']:03d}", re.sub(r"\D", "", str(x.get("ispb") or ""))[:8].zfill(8)
+        official = str(x.get("name") or x.get("fullName") or "").strip()[:80]
+        if code_id in seen_items or not official:
             continue
-        vistos.add(cod)
-        out.append({"codigo": cod, "ispb": ispb, "nome": friendly.get(cod) or _arrumar(oficial), "oficial": oficial, "comum": cod in friendly})
+        seen_items.add(code_id)
+        out.append({"codigo": code_id, "ispb": ispb, "nome": friendly.get(code_id) or _tidy(official), "oficial": official, "comum": code_id in friendly})
     if len(out) < 20:
-        raise Erro("A BrasilAPI não trouxe os bancos.")
+        raise Err("A BrasilAPI não trouxe os bancos.")
     return sorted(out, key=lambda b: b["codigo"])
 
 
-def carregar_bancos(arq):
+def load_banks(file):
     """Põe em LISTA a lista guardada (ou a pequena daqui)."""
-    global LISTA
-    ls = _ler(arq).get("bancos")
+    global ITEM_LIST
+    ls = _read(file).get("bancos")
     ok = [b for b in ls if isinstance(b, dict) and re.fullmatch(r"\d{3}", str(b.get("codigo") or "")) and b.get("nome")] if isinstance(ls, list) else []
-    LISTA = _with_friendly(ok) if ok else _comuns()
-    return LISTA
+    ITEM_LIST = _with_friendly(ok) if ok else _commons()
+    return ITEM_LIST
 
 
 def _with_friendly(banks):
     """A lista com o nome amigável da tabela de agora: a que está guardada tem o do dia em que veio."""
     friendly = known_banks.friendly()
-    return [{**b, "nome": friendly.get(b["codigo"]) or (_arrumar(b["oficial"]) if b.get("oficial") else b["nome"]), "comum": b["codigo"] in friendly} for b in banks]
+    return [{**b, "nome": friendly.get(b["codigo"]) or (_tidy(b["oficial"]) if b.get("oficial") else b["nome"]), "comum": b["codigo"] in friendly} for b in banks]
 
 
 def use_table(data):
     """A tabela dos bancos comuns mudou."""
-    global LISTA
+    global ITEM_LIST
     known_banks.use_table(data)
-    LISTA = _with_friendly(LISTA) if any(b.get("oficial") for b in LISTA) else _comuns()
+    ITEM_LIST = _with_friendly(ITEM_LIST) if any(b.get("oficial") for b in ITEM_LIST) else _commons()
 
 
-def atualizar_bancos(arq, base=None):
-    """Busca a lista uma vez por mês (falhou: de novo depois de TENTAR_HORAS). True se buscou agora."""
-    with _trava:
-        c = _ler(arq)
-        if (c.get("bancos") and _cedo(c.get("buscado_em"), BANCOS_DIAS * 24)) or _cedo(c.get("falhou_em"), TENTAR_HORAS):
+def refresh_banks(file, base=None):
+    """Busca a lista uma vez por mês (falhou: de novo depois de RETRY_HOURS). True se buscou agora."""
+    with _lock:
+        c = _read(file)
+        if (c.get("bancos") and _early(c.get("buscado_em"), BANKS_DAYS * 24)) or _early(c.get("falhou_em"), RETRY_HOURS):
             return False
         try:
-            c = {"bancos": bancos_da_api(base=base), "buscado_em": datetime.now().isoformat(timespec="seconds")}
-        except Erro:
+            c = {"bancos": api_banks(base=base), "buscado_em": datetime.now().isoformat(timespec="seconds")}
+        except Err:
             c["falhou_em"] = datetime.now().isoformat(timespec="seconds")
-            _gravar(arq, c)
+            _write(file, c)
             return False
-        _gravar(arq, c)
-    carregar_bancos(arq)
+        _write(file, c)
+    load_banks(file)
     return True
 
 
-def por_codigo(cod, lista=None):
+def by_code(code_id, item_list=None):
     """O banco da lista pelo código (1 a 3 dígitos: 1, 001, 077) ou pelo ISPB (8 dígitos); None se não há."""
-    v = re.sub(r"\D", "", str(cod or ""))
+    v = re.sub(r"\D", "", str(code_id or ""))
     if not v or len(v) not in (1, 2, 3, 8):
         return None
-    lista = LISTA if lista is None else lista
+    item_list = ITEM_LIST if item_list is None else item_list
     if len(v) == 8:
-        return next((b for b in lista if b.get("ispb") == v), None)
-    return next((b for b in lista if b.get("codigo") == v.zfill(3)), None)
+        return next((b for b in item_list if b.get("ispb") == v), None)
+    return next((b for b in item_list if b.get("codigo") == v.zfill(3)), None)
 
 
-def por_nome(nome, lista=None):
+def per_name(name, item_list=None):
     """O banco da lista pelo nome: igual ao amigável ou ao oficial; senão o nome amigável de um comum dentro do nome
     («Inter da Ana»), o mais comprido. None se não há."""
-    n = _norm(nome)
+    n = _norm(name)
     if not n:
         return None
-    lista = LISTA if lista is None else lista
-    igual = next((b for b in lista if n in (_norm(b.get("nome")), _norm(b.get("oficial")))), None)
-    if igual:
-        return igual
-    dentro = [b for b in lista if b.get("comum") and re.search(rf"(^| ){re.escape(_norm(b['nome']))}( |$)", n)]
-    return max(dentro, key=lambda b: len(b["nome"])) if dentro else None
+    item_list = ITEM_LIST if item_list is None else item_list
+    is_equal = next((b for b in item_list if n in (_norm(b.get("nome")), _norm(b.get("oficial")))), None)
+    if is_equal:
+        return is_equal
+    inside = [b for b in item_list if b.get("comum") and re.search(rf"(^| ){re.escape(_norm(b['nome']))}( |$)", n)]
+    return max(inside, key=lambda b: len(b["nome"])) if inside else None
 
 
-def procurar(texto, lista=None, n=10):
+def search_for(text, item_list=None, n=10):
     """Os bancos da lista pelo código, pelo ISPB ou por parte do nome (amigável ou oficial)."""
-    lista = LISTA if lista is None else lista
-    t = _norm(texto)
+    item_list = ITEM_LIST if item_list is None else item_list
+    t = _norm(text)
     if not t:
         return []
     if re.fullmatch(r"\d+", t.replace(" ", "")):
-        b = por_codigo(t, lista)
+        b = by_code(t, item_list)
         return [b] if b else []
     pal = t.split()
-    return [b for b in lista if all(p in _norm(f"{b.get('nome')} {b.get('oficial')}") for p in pal)][:n]
+    return [b for b in item_list if all(p in _norm(f"{b.get('nome')} {b.get('oficial')}") for p in pal)][:n]
 
 
-def cadastrado(bancos, nome="", codigo=""):
+def registered(banks, name="", code=""):
     """O banco cadastrado (de d["bancos"]) que é o da lista pelo código ou ISPB visto num extrato ou PIX, ou pelo nome
     oficial (BANCO INTER → o Inter cadastrado). None se não há."""
-    oficial = por_codigo(codigo) if codigo else None
-    oficial = oficial or (por_nome(nome) if nome else None)
-    if not oficial:
+    official = by_code(code) if code else None
+    official = official or (per_name(name) if name else None)
+    if not official:
         return None
-    for b in bancos or []:
-        if isinstance(b, dict) and (b.get("codigo") == oficial["codigo"] or (oficial.get("ispb") and b.get("ispb") == oficial["ispb"])):
+    for b in banks or []:
+        if isinstance(b, dict) and (b.get("codigo") == official["codigo"] or (official.get("ispb") and b.get("ispb") == official["ispb"])):
             return b
-    for b in bancos or []:
-        if isinstance(b, dict) and not b.get("codigo") and por_nome(b.get("nome")) is not None and por_nome(b.get("nome"))["codigo"] == oficial["codigo"]:
+    for b in banks or []:
+        if isinstance(b, dict) and not b.get("codigo") and per_name(b.get("nome")) is not None and per_name(b.get("nome"))["codigo"] == official["codigo"]:
             return b
     return None
 
 
-def linha(b, cadastrados=()):
+def row(b, registered_items=()):
     """077 · Inter (BANCO INTER) · ISPB 00416968 · cadastrado como «Inter da Ana»."""
     t = f"{b['codigo']} · {b['nome']}"
     if b.get("oficial") and _norm(b["oficial"]) != _norm(b["nome"]):
         t += f" ({b['oficial']})"
     if b.get("ispb"):
         t += f" · ISPB {b['ispb']}"
-    meu = cadastrado(cadastrados, codigo=b["codigo"])
-    return t + (f" · cadastrado como «{meu.get('nome')}»" if meu else "")
+    my_one = registered(registered_items, code=b["codigo"])
+    return t + (f" · cadastrado como «{my_one.get('nome')}»" if my_one else "")

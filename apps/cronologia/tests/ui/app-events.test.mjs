@@ -14,21 +14,21 @@ globalThis.__APP_VERSION__ = "0.0.0";
 const defs = {};
 globalThis.customElements = { define: (n, c) => (defs[n] = c), get: (n) => defs[n] };
 globalThis.location = new URL("http://localhost:8099/");
-const guardado = {};
-globalThis.localStorage = { getItem: (k) => (k in guardado ? guardado[k] : null), setItem: (k, v) => (guardado[k] = String(v)), removeItem: (k) => delete guardado[k] };
+const kept = {};
+globalThis.localStorage = { getItem: (k) => (k in kept ? kept[k] : null), setItem: (k, v) => (kept[k] = String(v)), removeItem: (k) => delete kept[k] };
 const { installDom } = await import("../_dom.mjs");
 installDom();
-for (const [nome, fn] of Object.entries({ pushState: (s) => (history.state = s), replaceState: (s) => (history.state = s), back() {}, forward() {}, go() {} }))
-  if (typeof history[nome] !== "function") history[nome] = fn;
+for (const [name, fn] of Object.entries({ pushState: (s) => (history.state = s), replaceState: (s) => (history.state = s), back() {}, forward() {}, go() {} }))
+  if (typeof history[name] !== "function") history[name] = fn;
 const { render, controls } = await import("../_lit.mjs");
 await import("../../frontend/src/core/cronologia-app.js");
 const { MockApi } = await import("../../frontend/preview/mock-api.js");
 const { MENU, CONFIG_TABS } = await import("../../frontend/src/core/routes.js");
 
 const PATHS = ["", "/calendario", "/recompensas", "/rotinas", "/agendas", "/mais", "/config", ...MENU.map(([, p]) => p), ...CONFIG_TABS.map(([k]) => `/config/${k}`)];
-const QUEBRADO = /is not a function|Cannot read properties of (undefined|null)|is not iterable|is not defined/;
+const BROKEN = /is not a function|Cannot read properties of (undefined|null)|is not iterable|is not defined/;
 
-async function abrir() {
+async function open() {
   const App = defs["cronologia-app"];
   const app = new App();
   if (!app.renderRoot) Object.defineProperty(app, "renderRoot", { value: { querySelector: () => null, querySelectorAll: () => [] }, configurable: true });
@@ -38,14 +38,14 @@ async function abrir() {
   assert.equal(app._ready, true, app._bootError || "the app opened");
   return app;
 }
-const desenha = (app, onde) => {
+const draws = (app, where) => {
   const html = render(app.render()).html;
-  assert.doesNotMatch(html, /boot-msg/, onde);
+  assert.doesNotMatch(html, /boot-msg/, where);
   return html;
 };
 
 // um elemento de mentira, o bastante para o que os handlers leem do alvo
-const alvo = (extra = {}) => ({
+const target = (extra = {}) => ({
   value: "Ana",
   checked: true,
   files: [],
@@ -78,10 +78,10 @@ const alvo = (extra = {}) => ({
   q: { value: " Dentista " }, // o campo q de um <form> de busca (form.q)
   ...extra,
 });
-const evento = (tipo, extra = {}) => {
-  const t = alvo();
+const event = (kind, extra = {}) => {
+  const t = target();
   return {
-    type: tipo,
+    type: kind,
     target: t,
     currentTarget: t,
     key: "a",
@@ -105,79 +105,79 @@ const evento = (tipo, extra = {}) => {
   };
 };
 // o que cada tipo de evento leva para o handler (as teclas: o Enter, o Esc e uma letra)
-const VARIANTES = {
+const VARIANTS = {
   keydown: [{ key: "Enter" }, { key: "Escape" }, { key: "a" }],
-  input: [{}, { target: alvo({ value: "" }) }],
-  change: [{}, { target: alvo({ value: "", checked: false }) }],
+  input: [{}, { target: target({ value: "" }) }],
+  change: [{}, { target: target({ value: "", checked: false }) }],
   // a alça de uma linha que se arrasta (a linha sozinha na lista: nada a trocar); o arrastar de verdade, mais abaixo
-  pointerdown: [{ currentTarget: alvo({ closest: () => ({ parentElement: { querySelectorAll: () => [] } }) }) }],
+  pointerdown: [{ currentTarget: target({ closest: () => ({ parentElement: { querySelectorAll: () => [] } }) }) }],
   // o Alt com as setas nela (accessibility.js)
-  "row-move": [{ type: "row-move", detail: { step: 1 }, currentTarget: alvo({ closest: () => ({ parentElement: { querySelectorAll: () => [] } }) }) }],
+  "row-move": [{ type: "row-move", detail: { step: 1 }, currentTarget: target({ closest: () => ({ parentElement: { querySelectorAll: () => [] } }) }) }],
 };
 
 /** Cada handler que não é de clique, de cada controle do que está aberto agora, uma vez com cada variante. */
-async function cadaEvento(app, onde, prepara, soJanela = false) {
-  const quebrados = [];
+async function eachEvent(app, where, prepares, dialogOnly = false) {
+  const broken = [];
   let n = 0;
-  const ver = () => {
-    prepara();
-    return controls(soJanela ? app._renderSheet() : app.render()).filter((c) => Object.keys(c.on).some((t) => t !== "click"));
+  const view = () => {
+    prepares();
+    return controls(dialogOnly ? app._renderSheet() : app.render()).filter((c) => Object.keys(c.on).some((t) => t !== "click"));
   };
-  const total = ver().length;
+  const total = view().length;
   for (let i = 0; i < total; i++) {
-    const tipos = Object.keys((ver()[i] || { on: {} }).on).filter((t) => t !== "click");
-    for (const tipo of tipos)
-      for (const v of VARIANTES[tipo] || [{}]) {
-        const c = ver()[i];
-        if (!c || !c.on[tipo]) continue;
+    const kinds = Object.keys((view()[i] || { on: {} }).on).filter((t) => t !== "click");
+    for (const kind of kinds)
+      for (const v of VARIANTS[kind] || [{}]) {
+        const c = view()[i];
+        if (!c || !c.on[kind]) continue;
         n++;
-        const anota = (e) => {
-          if (QUEBRADO.test(String(e && e.message))) quebrados.push(`${onde} › ${c.text || c.aria || c.tag} (${tipo} ${JSON.stringify(v.key || "")}): ${e.message}`);
+        const notesDown = (e) => {
+          if (BROKEN.test(String(e && e.message))) broken.push(`${where} › ${c.text || c.aria || c.tag} (${kind} ${JSON.stringify(v.key || "")}): ${e.message}`);
         };
         try {
-          const r = c.on[tipo].call(app, evento(tipo, v));
-          if (r && typeof r.then === "function") r.catch(anota);
+          const r = c.on[kind].call(app, event(kind, v));
+          if (r && typeof r.then === "function") r.catch(notesDown);
           await Promise.race([r, new Promise((ok) => setTimeout(ok, 50))]);
         } catch (e) {
-          anota(e);
+          notesDown(e);
         }
-        desenha(app, `${onde} after ${tipo} on «${c.text || c.aria || c.tag}»`);
+        draws(app, `${where} after ${kind} on «${c.text || c.aria || c.tag}»`);
       }
   }
-  return { n, quebrados };
+  return { n, quebrados: broken };
 }
 
 describe("every field of every screen and sheet: typing, choosing, the keys, the finger and the mouse", () => {
-  for (const largura of [390, 1280]) {
-    it(`each screen, ${largura} px`, async () => {
-      globalThis.innerWidth = largura;
-      const app = await abrir();
+  for (const width of [390, 1280]) {
+    it(`each screen, ${width} px`, async () => {
+      globalThis.innerWidth = width;
+      const app = await open();
       let total = 0;
-      const quebrados = [];
+      const broken = [];
       for (const p of PATHS) {
-        const r = await cadaEvento(app, p || "/", () => {
+        const r = await eachEvent(app, p || "/", () => {
           app._path = p;
           app._sheet = null;
-          app._sair = false;
-          app._busca = {};
+          app._leaving = false;
+          app._search = {};
         });
         total += r.n;
-        quebrados.push(...r.quebrados);
+        broken.push(...r.quebrados);
       }
       await new Promise((ok) => setTimeout(ok, 300));
       assert.ok(total > 20, `many events (${total})`);
-      assert.deepEqual(quebrados, [], "no event breaks the app");
+      assert.deepEqual(broken, [], "no event breaks the app");
     });
   }
 
   it("each sheet", async () => {
     globalThis.innerWidth = 390;
-    const app = await abrir();
-    const agora = new Date();
-    const de = new Date(agora.getFullYear(), agora.getMonth() - 1, 1), ate = new Date(agora.getFullYear(), agora.getMonth() + 2, 1);
-    app._store.ensure(de, ate);
-    for (let i = 0; i < 50 && !app._store.query(de, ate).length; i++) await new Promise((r) => setTimeout(r, 20));
-    const casos = [
+    const app = await open();
+    const now = new Date();
+    const src = new Date(now.getFullYear(), now.getMonth() - 1, 1), until = new Date(now.getFullYear(), now.getMonth() + 2, 1);
+    app._store.ensure(src, until);
+    for (let i = 0; i < 50 && !app._store.query(src, until).length; i++) await new Promise((r) => setTimeout(r, 20));
+    const cases = [
       ["new event", () => app._openForm({})],
       ...["remedio", "conta", "rotina", "manutencao"].map((kind) => [`new ${kind}`, () => app._openKindForm({ kind })]),
       ["Ler com IA", () => app._openImport("pick")],
@@ -188,108 +188,108 @@ describe("every field of every screen and sheet: typing, choosing, the keys, the
       ["demerit", () => ((app._path = "/mais/recompensas"), app._openSheet("demerit", { id: null, title: "", points: 5, mode: "add" }))],
       ["a new task", () => app._openSheet("todo", {})],
     ];
-    const vistos = new Set();
-    for (const e of app._store.query(de, ate)) {
-      const tipo = String((e.description || "").match(/#[a-zçã]+/i) || "simples");
-      if (vistos.has(tipo) || e.gerencia || e.movedDone) continue;
-      vistos.add(tipo);
-      casos.push([`the sheet of ${tipo}`, () => ((app._path = "/calendario"), app._openEvent(e))]);
-      const kind = { "#remédio": "remedio", "#conta": "conta", "#rotina": "rotina", "#manutenção": "manutencao" }[tipo.toLowerCase()];
-      casos.push([`editing ${tipo}`, () => (kind ? app._openKindForm({ kind, ev: e }) : app._openForm({ ev: e }))]);
+    const seenItems = new Set();
+    for (const e of app._store.query(src, until)) {
+      const category = String((e.description || "").match(/#[a-zçã]+/i) || "simples");
+      if (seenItems.has(category) || e.gerencia || e.movedDone) continue;
+      seenItems.add(category);
+      cases.push([`the sheet of ${category}`, () => ((app._path = "/calendario"), app._openEvent(e))]);
+      const kind = { "#remédio": "remedio", "#conta": "conta", "#rotina": "rotina", "#manutenção": "manutencao" }[category.toLowerCase()];
+      cases.push([`editing ${category}`, () => (kind ? app._openKindForm({ kind, ev: e }) : app._openForm({ ev: e }))]);
     }
     let total = 0;
-    const quebrados = [];
-    for (const [onde, abre] of casos) {
-      const r = await cadaEvento(app, onde, () => {
+    const broken = [];
+    for (const [where, opens] of cases) {
+      const r = await eachEvent(app, where, () => {
         app._sheet = null;
-        app._sair = false;
+        app._leaving = false;
         app._path = app._path || "";
-        abre();
+        opens();
       }, true); // só a janela (a tela de trás, o teste das telas)
       total += r.n;
-      quebrados.push(...r.quebrados);
+      broken.push(...r.quebrados);
     }
     await new Promise((ok) => setTimeout(ok, 300));
     assert.ok(total > 25, `many events inside the sheets (${total})`);
-    assert.deepEqual(quebrados, [], "no event inside a sheet breaks the app");
+    assert.deepEqual(broken, [], "no event inside a sheet breaks the app");
   });
 });
 
 describe("what each kind of event does, in one place each", () => {
-  const campo = (app, re) => controls(app.render()).find((c) => re.test(c.attrs) && (c.on.input || c.on.change || c.on.keydown));
+  const field = (app, re) => controls(app.render()).find((c) => re.test(c.attrs) && (c.on.input || c.on.change || c.on.keydown));
 
   it("typing the title of a new event keeps it in the form; Enter in it saves; Shift + Enter does not", async () => {
-    const app = await abrir();
+    const app = await open();
     app._path = "";
     app._openForm({});
-    const t = campo(app, /ev-title-input/);
+    const t = field(app, /ev-title-input/);
     assert.ok(t, "the title field");
-    t.on.input.call(app, evento("input", { target: alvo({ value: "Dentista" }) }));
+    t.on.input.call(app, event("input", { target: target({ value: "Dentista" }) }));
     assert.equal(app._form.title, "Dentista");
-    const salvar = app._saveForm;
-    let salvou = 0;
-    app._saveForm = async () => salvou++;
-    const k = campo(app, /ev-title-input/);
-    let semPadrao = 0;
-    k.on.keydown.call(app, evento("keydown", { key: "Enter", shiftKey: true, preventDefault: () => semPadrao++ }));
-    assert.deepEqual([salvou, semPadrao], [0, 0], "Shift + Enter: a new line");
-    k.on.keydown.call(app, evento("keydown", { key: "Enter", preventDefault: () => semPadrao++ }));
-    app._saveForm = salvar;
-    assert.deepEqual([salvou, semPadrao], [1, 1], "Enter saves, without the new line");
+    const save = app._saveForm;
+    let hasSaved = 0;
+    app._saveForm = async () => hasSaved++;
+    const k = field(app, /ev-title-input/);
+    let noDefault = 0;
+    k.on.keydown.call(app, event("keydown", { key: "Enter", shiftKey: true, preventDefault: () => noDefault++ }));
+    assert.deepEqual([hasSaved, noDefault], [0, 0], "Shift + Enter: a new line");
+    k.on.keydown.call(app, event("keydown", { key: "Enter", preventDefault: () => noDefault++ }));
+    app._saveForm = save;
+    assert.deepEqual([hasSaved, noDefault], [1, 1], "Enter saves, without the new line");
   });
 
   it("the order of the cards: dragging the handle of the first card past the third puts it there, saved", async () => {
-    const app = await abrir();
-    const antes = app._nowOrder();
-    assert.ok(antes.length >= 4);
-    const ouvintes = {};
-    const classes = antes.map(() => new Set());
+    const app = await open();
+    const before = app._nowOrder();
+    assert.ok(before.length >= 4);
+    const listeners = {};
+    const classes = before.map(() => new Set());
     // a janela cabe inteira na tela: não rola (o que rola: ideias-1230.test.mjs)
-    const janela = { scrollTop: 0, clientHeight: 300, scrollHeight: 300, getBoundingClientRect: () => ({ top: 0, bottom: 300 }), querySelector: (q) => ({ getBoundingClientRect: () => (/head/.test(q) ? { bottom: -60 } : { top: 300 }) }) };
-    const quadros = [];
-    globalThis.requestAnimationFrame = (f) => quadros.push(f);
-    globalThis.cancelAnimationFrame = (n) => quadros.splice(n - 1);
-    const linhas = antes.slice(0, 4).map((id, i) => ({
+    const dialog = { scrollTop: 0, clientHeight: 300, scrollHeight: 300, getBoundingClientRect: () => ({ top: 0, bottom: 300 }), querySelector: (q) => ({ getBoundingClientRect: () => (/head/.test(q) ? { bottom: -60 } : { top: 300 }) }) };
+    const boards = [];
+    globalThis.requestAnimationFrame = (f) => boards.push(f);
+    globalThis.cancelAnimationFrame = (n) => boards.splice(n - 1);
+    const rows = before.slice(0, 4).map((id, i) => ({
       dataset: { card: id },
-      closest: () => janela,
+      closest: () => dialog,
       classList: { add: (...c) => c.forEach((x) => classes[i].add(x)), remove: (...c) => c.forEach((x) => classes[i].delete(x)) },
       style: {},
       getBoundingClientRect: () => ({ top: i * 60, height: 60 }),
     }));
-    const pai = { querySelectorAll: () => linhas };
-    linhas.forEach((l) => (l.parentElement = pai));
-    const alca = { closest: () => linhas[0], setPointerCapture() {}, addEventListener: (t, f) => (ouvintes[t] = f), removeEventListener: (t) => delete ouvintes[t] };
-    app._cardDragStart({ button: 0, preventDefault() {}, currentTarget: alca, clientY: 25, pointerId: 1 });
+    const parent = { querySelectorAll: () => rows };
+    rows.forEach((l) => (l.parentElement = parent));
+    const handle = { closest: () => rows[0], setPointerCapture() {}, addEventListener: (t, f) => (listeners[t] = f), removeEventListener: (t) => delete listeners[t] };
+    app._cardDragStart({ button: 0, preventDefault() {}, currentTarget: handle, clientY: 25, pointerId: 1 });
     assert.ok(classes[0].has("dragging") && classes[1].has("shifting"), "the card goes with the finger, the others make room");
-    ouvintes.pointermove({ clientY: 25 + 130 });
-    quadros.pop()();
-    assert.equal(janela.scrollTop, 0);
-    assert.equal(linhas[0].style.transform, "translateY(130px)");
-    assert.equal(linhas[1].style.transform, "translateY(-60px)", "the second goes up to the place of the first");
-    ouvintes.pointerup({});
-    assert.deepEqual(app._nowOrder().slice(0, 3), [antes[1], antes[2], antes[0]]);
-    assert.deepEqual([Object.keys(ouvintes), quadros.length], [[], 0], "the handle lets go");
+    listeners.pointermove({ clientY: 25 + 130 });
+    boards.pop()();
+    assert.equal(dialog.scrollTop, 0);
+    assert.equal(rows[0].style.transform, "translateY(130px)");
+    assert.equal(rows[1].style.transform, "translateY(-60px)", "the second goes up to the place of the first");
+    listeners.pointerup({});
+    assert.deepEqual(app._nowOrder().slice(0, 3), [before[1], before[2], before[0]]);
+    assert.deepEqual([Object.keys(listeners), boards.length], [[], 0], "the handle lets go");
     assert.ok(!classes[0].has("dragging"));
-    app._cardDragStart({ button: 2, preventDefault: () => assert.fail("the right button does not drag"), currentTarget: alca });
+    app._cardDragStart({ button: 2, preventDefault: () => assert.fail("the right button does not drag"), currentTarget: handle });
     // pelo teclado: uma posição, e na ponta da lista nada muda
-    const agora = app._nowOrder();
-    agora.slice(0, 4).forEach((id, i) => (linhas[i].dataset.card = id));
-    app._cardDragStart({ type: "row-move", detail: { step: -1 }, currentTarget: alca });
-    assert.deepEqual(app._nowOrder(), agora);
-    app._cardDragStart({ type: "row-move", detail: { step: 1 }, currentTarget: alca });
-    assert.deepEqual(app._nowOrder().slice(0, 2), [agora[1], agora[0]]);
+    const now = app._nowOrder();
+    now.slice(0, 4).forEach((id, i) => (rows[i].dataset.card = id));
+    app._cardDragStart({ type: "row-move", detail: { step: -1 }, currentTarget: handle });
+    assert.deepEqual(app._nowOrder(), now);
+    app._cardDragStart({ type: "row-move", detail: { step: 1 }, currentTarget: handle });
+    assert.deepEqual(app._nowOrder().slice(0, 2), [now[1], now[0]]);
   });
 
   it("the search of the Configurações filters as one types, and the X clears it", () => {
-    return abrir().then((app) => {
+    return open().then((app) => {
       app._path = "/config";
-      const busca = controls(app.render()).find((c) => /type="search"/.test(c.attrs) && c.on.input);
-      assert.ok(busca, "the Procurar of the Configurações");
-      busca.on.input.call(app, evento("input", { target: alvo({ value: "tema" }) }));
-      assert.equal(app._busca.config, "tema");
+      const search = controls(app.render()).find((c) => /type="search"/.test(c.attrs) && c.on.input);
+      assert.ok(search, "the Procurar of the Configurações");
+      search.on.input.call(app, event("input", { target: target({ value: "tema" }) }));
+      assert.equal(app._search.config, "tema");
       const x = controls(app.render()).find((c) => c.aria === "Limpar a busca");
       x.on.click();
-      assert.equal(app._busca.config, undefined);
+      assert.equal(app._search.config, undefined);
     });
   });
 });

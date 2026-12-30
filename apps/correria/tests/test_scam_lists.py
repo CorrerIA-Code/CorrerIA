@@ -17,11 +17,11 @@ class TestScamLists(unittest.TestCase):
 
     def test_the_table_of_today(self):
         scam_lists.check_table(self.data)
-        self.assertEqual((G.MARCAS[0][:2], G.MARCAS[-1][1]), (("do Nubank", "nubank.com.br"), "gov.br"))
+        self.assertEqual((G.BRANDS[0][:2], G.BRANDS[-1][1]), (("do Nubank", "nubank.com.br"), "gov.br"))
         for host in ("banco.bradesco", "www.itau-unibanco.com.br", "app.bancointer.com.br"):
             with self.subTest(host):
-                self.assertTrue(G.marca_do_endereco(G.enderecos("https://" + host)[0])[1])
-        self.assertFalse(G.ENCURTADORES & {site for brand in G.MARCAS for site in (brand[1], *brand[2])})
+                self.assertTrue(G.address_brand(G.addresses("https://" + host)[0])[1])
+        self.assertFalse(G.SHORTENERS & {site for brand in G.BRANDS for site in (brand[1], *brand[2])})
 
     def test_a_wrong_table_does_not_enter(self):
         first = lambda **k: lambda d: d["marcas"][0].update(k)  # noqa: E731
@@ -41,7 +41,7 @@ class TestScamLists(unittest.TestCase):
                 scam_lists.check_table(data)
 
     def test_a_new_site_and_a_new_shortener(self):
-        says = lambda link: G.conferir(f"Veja {link}", TS.criado, TODAY)["texto"]  # noqa: E731
+        says = lambda link: G.check(f"Veja {link}", TS.created, TODAY)["texto"]  # noqa: E731
         self.assertIn("imita o nome do Nubank", says("https://nubank-novo.com"))
         self.assertNotIn("encurtado", says("https://curtinho.ly/x"))
         self.data["marcas"][0]["outros"].append("nubank-novo.com")

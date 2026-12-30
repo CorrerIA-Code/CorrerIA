@@ -9,10 +9,10 @@ const FIELD_KEY = `${APP.chave}-campos`;
 export const FoldsBase = (Base) =>
   class extends Base {
     /** Os campos de uma janela que fecham: os de escolha, e os que cada app disser. */
-    get _camposQueFecham() {
+    get _fieldsThatClose() {
       return ":scope > .chip-row, :scope > .tag-swatches, :scope > .opt-rows, :scope > .eq-pick";
     }
-    _campoEra(k) {
+    _fieldWas(k) {
       return k;
     }
 
@@ -67,15 +67,15 @@ export const FoldsBase = (Base) =>
       window.semPular.acertar();
     }
 
-    /** The fields of choices of the windows fold (see _chaveDoCampo). */
+    /** The fields of choices of the windows fold (see _fieldKey). */
     _applyFieldFolds() {
       const root = this.renderRoot;
       if (!root || !root.querySelectorAll) return;
       const shut = this._closedFields();
       for (const field of root.querySelectorAll(".sheet .field")) {
         const lab = field.querySelector(":scope > .flabel");
-        if (!lab || !field.querySelector(this._camposQueFecham)) continue;
-        const key = this._chaveDoCampo(field);
+        if (!lab || !field.querySelector(this._fieldsThatClose)) continue;
+        const key = this._fieldKey(field);
         if (!key) continue;
         const off = shut.has(key);
         field.classList.add("dobravel");
@@ -91,7 +91,7 @@ export const FoldsBase = (Base) =>
     _closedFields() {
       if (!this._camposFechados) {
         try {
-          this._camposFechados = new Set(JSON.parse(localStorage.getItem(FIELD_KEY) || "[]").map((k) => this._campoEra(k)));
+          this._camposFechados = new Set(JSON.parse(localStorage.getItem(FIELD_KEY) || "[]").map((k) => this._fieldWas(k)));
         } catch {
           this._camposFechados = new Set();
         }
@@ -100,7 +100,7 @@ export const FoldsBase = (Base) =>
     }
 
     _toggleField(lab) {
-      const key = this._chaveDoCampo(lab.parentElement);
+      const key = this._fieldKey(lab.parentElement);
       if (!key) return;
       const shut = this._closedFields();
       if (shut.has(key)) shut.delete(key);

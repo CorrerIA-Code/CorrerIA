@@ -1,7 +1,7 @@
 // Links in the sheets (rootfs/app/helpers/links.js): what is a link, its short name, the safe addresses only.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseLinks, hasLinks, linksToText, normalizeUrl, linkMarkdown, shortUrl, domainOf } from "../rootfs/app/helpers/links.js";
+import { parseLinks, hasLinks, linksToText, normalizeUrl, markdownLink, shortUrl, domainOf } from "../rootfs/app/helpers/links.js";
 
 const links = (t) => parseLinks(t).filter((p) => p.type === "link").map((p) => p.url);
 const parts = (t) => parseLinks(t).map((p) => (p.type === "link" ? ["L", p.url, p.label] : ["T", p.text]));
@@ -77,10 +77,10 @@ test("Adicionar link: what was typed becomes a safe address and the [Nome](addre
   assert.equal(normalizeUrl("www.site.com"), "https://www.site.com/");
   assert.equal(normalizeUrl("localhost:8123/x"), "https://localhost:8123/x");
   for (const bad of ["", "  ", "javascript:alert(1)", "mailto:a@b.com", "data:text/html,x", "uma frase", "https://", "site", "ftp://a.com"]) assert.equal(normalizeUrl(bad), null, bad);
-  assert.equal(linkMarkdown("https://a.com/x", "  Receita  da vó "), "[Receita da vó](https://a.com/x)");
-  assert.equal(linkMarkdown("https://a.com/x", ""), "https://a.com/x");
-  assert.equal(linkMarkdown("https://a.com/x", "[a]b"), "[ab](https://a.com/x)");
+  assert.equal(markdownLink("https://a.com/x", "  Receita  da vó "), "[Receita da vó](https://a.com/x)");
+  assert.equal(markdownLink("https://a.com/x", ""), "https://a.com/x");
+  assert.equal(markdownLink("https://a.com/x", "[a]b"), "[ab](https://a.com/x)");
   // parentheses in the address don't break the link
-  const md = linkMarkdown("https://pt.wikipedia.org/wiki/Bolo_(x))", "Wiki");
+  const md = markdownLink("https://pt.wikipedia.org/wiki/Bolo_(x))", "Wiki");
   assert.deepEqual(parts(md), [["L", "https://pt.wikipedia.org/wiki/Bolo_%28x%29%29", "Wiki"]]);
 });

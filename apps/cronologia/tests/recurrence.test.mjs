@@ -1,12 +1,12 @@
 // helpers/recurrence.js: a regra de repetição da agenda em dias. Os exemplos são os da RFC 5545, a que o Home Assistant segue.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { diasDaSerie, lerRegra, fimDaRegra, partesDaRegra, regraDoMes, diaDoFim, noDiaCerto, fimDoMes, comFimDoMes, noFimDoMes, fimDoMesTexto, MAX_VEZES } from "../rootfs/app/helpers/recurrence.js";
+import { seriesDays, readRule, ruleEnd, ruleParts, monthRule, endDay, onRightDay, monthEnd, withMonthEnd, atMonthEnd, monthEndText, MAX_TIMES } from "../rootfs/app/helpers/recurrence.js";
 
-const dias = (inicio, regra, n = 12, ate) => diasDaSerie(inicio, regra, { max: n, ...(ate ? { ate } : {}) });
+const days = (start, ruleDef, n = 12, until) => seriesDays(start, ruleDef, { max: n, ...(until ? { ate: until } : {}) });
 
 describe("a repetição da agenda: os exemplos da RFC 5545", () => {
-  const casos = [
+  const cases = [
     ["todo dia, 5 vezes", "1997-09-02", "FREQ=DAILY;COUNT=5", 12, ["1997-09-02", "1997-09-03", "1997-09-04", "1997-09-05", "1997-09-06"]],
     ["dia sim, dia não", "1997-09-02", "FREQ=DAILY;INTERVAL=2", 4, ["1997-09-02", "1997-09-04", "1997-09-06", "1997-09-08"]],
     ["todo dia de janeiro", "1998-01-30", "FREQ=DAILY;BYMONTH=1", 4, ["1998-01-30", "1998-01-31", "1999-01-01", "1999-01-02"]],
@@ -24,108 +24,108 @@ describe("a repetição da agenda: os exemplos da RFC 5545", () => {
     ["toda quinta de março", "1997-03-13", "FREQ=YEARLY;BYMONTH=3;BYDAY=TH", 5, ["1997-03-13", "1997-03-20", "1997-03-27", "1998-03-05", "1998-03-12"]],
     ["a eleição, de 4 em 4 anos", "1996-11-05", "FREQ=YEARLY;INTERVAL=4;BYMONTH=11;BYDAY=TU;BYMONTHDAY=2,3,4,5,6,7,8", 3, ["1996-11-05", "2000-11-07", "2004-11-02"]],
   ];
-  for (const [nome, inicio, regra, n, quer] of casos) it(nome, () => assert.deepEqual(dias(inicio, regra, n), quer));
+  for (const [name, start, ruleDef, n, wants] of cases) it(name, () => assert.deepEqual(days(start, ruleDef, n), wants));
 });
 
 describe("a repetição da agenda: o que o app grava", () => {
   it("todo mês no dia 31: a regra simples pula os meses curtos, e a do fim do mês cai no último dia", () => {
-    assert.deepEqual(dias("2027-01-31", "FREQ=MONTHLY", 6), ["2027-01-31", "2027-03-31", "2027-05-31", "2027-07-31", "2027-08-31", "2027-10-31"]);
-    assert.deepEqual(dias("2027-01-31", `FREQ=MONTHLY${regraDoMes(31)}`, 6), ["2027-01-31", "2027-02-28", "2027-03-31", "2027-04-30", "2027-05-31", "2027-06-30"]);
-    assert.deepEqual(dias("2027-12-30", `FREQ=MONTHLY${regraDoMes(30)}`, 4), ["2027-12-30", "2028-01-30", "2028-02-29", "2028-03-30"]);
-    assert.deepEqual(dias("2027-01-29", `FREQ=MONTHLY${regraDoMes(29)}`, 3), ["2027-01-29", "2027-02-28", "2027-03-29"]);
-    assert.deepEqual(dias("2027-01-31", `FREQ=MONTHLY;INTERVAL=3${regraDoMes(31)}`, 4), ["2027-01-31", "2027-04-30", "2027-07-31", "2027-10-31"]);
+    assert.deepEqual(days("2027-01-31", "FREQ=MONTHLY", 6), ["2027-01-31", "2027-03-31", "2027-05-31", "2027-07-31", "2027-08-31", "2027-10-31"]);
+    assert.deepEqual(days("2027-01-31", `FREQ=MONTHLY${monthRule(31)}`, 6), ["2027-01-31", "2027-02-28", "2027-03-31", "2027-04-30", "2027-05-31", "2027-06-30"]);
+    assert.deepEqual(days("2027-12-30", `FREQ=MONTHLY${monthRule(30)}`, 4), ["2027-12-30", "2028-01-30", "2028-02-29", "2028-03-30"]);
+    assert.deepEqual(days("2027-01-29", `FREQ=MONTHLY${monthRule(29)}`, 3), ["2027-01-29", "2027-02-28", "2027-03-29"]);
+    assert.deepEqual(days("2027-01-31", `FREQ=MONTHLY;INTERVAL=3${monthRule(31)}`, 4), ["2027-01-31", "2027-04-30", "2027-07-31", "2027-10-31"]);
   });
   it("a regra do fim do mês só do dia 29 em diante, e o dia dela é lido de volta", () => {
-    assert.equal(regraDoMes(28), "");
-    assert.equal(regraDoMes(31), ";BYMONTHDAY=28,29,30,31;BYSETPOS=-1");
-    for (const d of [29, 30, 31]) assert.equal(diaDoFim(`FREQ=MONTHLY${regraDoMes(d)}`), d);
-    assert.equal(diaDoFim("RRULE:BYSETPOS=-1;FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=31,30,29,28;UNTIL=20281231"), 31, "em qualquer ordem, com o resto da regra");
-    for (const outra of ["", "FREQ=MONTHLY", "FREQ=MONTHLY;BYMONTHDAY=31", "FREQ=MONTHLY;BYMONTHDAY=30,31;BYSETPOS=-1", "FREQ=YEARLY;BYMONTHDAY=28,29;BYSETPOS=-1", "FREQ=MONTHLY;BYDAY=FR;BYMONTHDAY=28,29;BYSETPOS=-1"]) assert.equal(diaDoFim(outra), 0, outra);
+    assert.equal(monthRule(28), "");
+    assert.equal(monthRule(31), ";BYMONTHDAY=28,29,30,31;BYSETPOS=-1");
+    for (const d of [29, 30, 31]) assert.equal(endDay(`FREQ=MONTHLY${monthRule(d)}`), d);
+    assert.equal(endDay("RRULE:BYSETPOS=-1;FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=31,30,29,28;UNTIL=20281231"), 31, "em qualquer ordem, com o resto da regra");
+    for (const another of ["", "FREQ=MONTHLY", "FREQ=MONTHLY;BYMONTHDAY=31", "FREQ=MONTHLY;BYMONTHDAY=30,31;BYSETPOS=-1", "FREQ=YEARLY;BYMONTHDAY=28,29;BYSETPOS=-1", "FREQ=MONTHLY;BYDAY=FR;BYMONTHDAY=28,29;BYSETPOS=-1"]) assert.equal(endDay(another), 0, another);
   });
   it("a regra no dia certo: do dia 29 em diante, o último dos meses curtos; em outra data, o dia dela", () => {
-    const FIM31 = ";BYMONTHDAY=28,29,30,31;BYSETPOS=-1";
-    assert.equal(noDiaCerto("FREQ=MONTHLY", "2027-01-31"), `FREQ=MONTHLY${FIM31}`);
-    assert.equal(noDiaCerto("FREQ=MONTHLY;INTERVAL=2;UNTIL=20281231", "2027-04-30"), "FREQ=MONTHLY;INTERVAL=2;UNTIL=20281231;BYMONTHDAY=28,29,30;BYSETPOS=-1");
-    assert.equal(noDiaCerto("FREQ=MONTHLY", "2027-01-28"), "FREQ=MONTHLY");
+    const END31 = ";BYMONTHDAY=28,29,30,31;BYSETPOS=-1";
+    assert.equal(onRightDay("FREQ=MONTHLY", "2027-01-31"), `FREQ=MONTHLY${END31}`);
+    assert.equal(onRightDay("FREQ=MONTHLY;INTERVAL=2;UNTIL=20281231", "2027-04-30"), "FREQ=MONTHLY;INTERVAL=2;UNTIL=20281231;BYMONTHDAY=28,29,30;BYSETPOS=-1");
+    assert.equal(onRightDay("FREQ=MONTHLY", "2027-01-28"), "FREQ=MONTHLY");
     // a conta do dia 31 aberta na vez de 28 de fevereiro: continua do 31; mudada para o dia 10, é do dia 10
-    assert.equal(noDiaCerto(`FREQ=MONTHLY${FIM31}`, "2027-02-28", 31), `FREQ=MONTHLY${FIM31}`);
-    assert.equal(noDiaCerto(`FREQ=MONTHLY${FIM31};UNTIL=20281231`, "2027-02-10"), "FREQ=MONTHLY;UNTIL=20281231");
+    assert.equal(onRightDay(`FREQ=MONTHLY${END31}`, "2027-02-28", 31), `FREQ=MONTHLY${END31}`);
+    assert.equal(onRightDay(`FREQ=MONTHLY${END31};UNTIL=20281231`, "2027-02-10"), "FREQ=MONTHLY;UNTIL=20281231");
     // todo ano em 29 de fevereiro: nos anos sem ele, no dia 28
-    const bissexto = noDiaCerto("FREQ=YEARLY", "2028-02-29");
-    assert.deepEqual(dias("2028-02-29", bissexto, 5), ["2028-02-29", "2029-02-28", "2030-02-28", "2031-02-28", "2032-02-29"]);
-    assert.equal(diaDoFim(bissexto), 29);
-    assert.equal(noDiaCerto(bissexto, "2029-02-28", 29), bissexto);
-    assert.equal(noDiaCerto(bissexto, "2029-03-01"), "FREQ=YEARLY");
-    assert.equal(noDiaCerto("FREQ=YEARLY", "2027-01-31"), "FREQ=YEARLY");
+    const leap = onRightDay("FREQ=YEARLY", "2028-02-29");
+    assert.deepEqual(days("2028-02-29", leap, 5), ["2028-02-29", "2029-02-28", "2030-02-28", "2031-02-28", "2032-02-29"]);
+    assert.equal(endDay(leap), 29);
+    assert.equal(onRightDay(leap, "2029-02-28", 29), leap);
+    assert.equal(onRightDay(leap, "2029-03-01"), "FREQ=YEARLY");
+    assert.equal(onRightDay("FREQ=YEARLY", "2027-01-31"), "FREQ=YEARLY");
     // o que tem outros dias fica como está
-    for (const r of ["FREQ=DAILY", "FREQ=WEEKLY;BYDAY=MO", "FREQ=MONTHLY;BYDAY=2TU", "FREQ=MONTHLY;BYMONTHDAY=5,20", "FREQ=MONTHLY;BYMONTHDAY=-1", "FREQ=YEARLY;BYMONTH=6,7", ""]) assert.equal(noDiaCerto(r, "2027-01-31"), r, r);
+    for (const r of ["FREQ=DAILY", "FREQ=WEEKLY;BYDAY=MO", "FREQ=MONTHLY;BYDAY=2TU", "FREQ=MONTHLY;BYMONTHDAY=5,20", "FREQ=MONTHLY;BYMONTHDAY=-1", "FREQ=YEARLY;BYMONTH=6,7", ""]) assert.equal(onRightDay(r, "2027-01-31"), r, r);
   });
   it("o fim: até um dia (incluído), até um instante, tantas vezes, até onde se quer ver", () => {
-    assert.deepEqual(dias("2026-12-01", "FREQ=DAILY;UNTIL=20261203"), ["2026-12-01", "2026-12-02", "2026-12-03"]);
-    assert.deepEqual(dias("2026-12-01T19:00:00-03:00", "FREQ=DAILY;UNTIL=20261203"), ["2026-12-01", "2026-12-02", "2026-12-03"], "com hora, o dia do fim vale inteiro");
+    assert.deepEqual(days("2026-12-01", "FREQ=DAILY;UNTIL=20261203"), ["2026-12-01", "2026-12-02", "2026-12-03"]);
+    assert.deepEqual(days("2026-12-01T19:00:00-03:00", "FREQ=DAILY;UNTIL=20261203"), ["2026-12-01", "2026-12-02", "2026-12-03"], "com hora, o dia do fim vale inteiro");
     const as19 = new Date(2026, 11, 1, 19);
-    const ate = (h) => `FREQ=DAILY;UNTIL=${new Date(2026, 11, 3, h).toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "")}`;
-    assert.equal(diasDaSerie(as19.toISOString(), ate(19)).length, 3, "o instante do fim ainda vale");
-    assert.equal(diasDaSerie(as19.toISOString(), ate(18)).length, 2, "uma hora antes, não");
-    assert.deepEqual(dias("2026-12-01", "FREQ=DAILY;UNTIL=20261202T235959Z"), ["2026-12-01", "2026-12-02"], "o dia todo conta pelo dia");
-    assert.deepEqual(dias("2026-12-01", "FREQ=WEEKLY;COUNT=2"), ["2026-12-01", "2026-12-08"]);
-    assert.deepEqual(dias("2026-12-01", "FREQ=WEEKLY", 12, "2026-12-15"), ["2026-12-01", "2026-12-08", "2026-12-15"]);
-    assert.equal(diasDaSerie("2026-12-01", "FREQ=DAILY").length, MAX_VEZES, "sem fim, um limite");
+    const until = (h) => `FREQ=DAILY;UNTIL=${new Date(2026, 11, 3, h).toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "")}`;
+    assert.equal(seriesDays(as19.toISOString(), until(19)).length, 3, "o instante do fim ainda vale");
+    assert.equal(seriesDays(as19.toISOString(), until(18)).length, 2, "uma hora antes, não");
+    assert.deepEqual(days("2026-12-01", "FREQ=DAILY;UNTIL=20261202T235959Z"), ["2026-12-01", "2026-12-02"], "o dia todo conta pelo dia");
+    assert.deepEqual(days("2026-12-01", "FREQ=WEEKLY;COUNT=2"), ["2026-12-01", "2026-12-08"]);
+    assert.deepEqual(days("2026-12-01", "FREQ=WEEKLY", 12, "2026-12-15"), ["2026-12-01", "2026-12-08", "2026-12-15"]);
+    assert.equal(seriesDays("2026-12-01", "FREQ=DAILY").length, MAX_TIMES, "sem fim, um limite");
   });
   it("os dias da semana e o mês dentro de todo dia, e todo ano num dia do mês", () => {
-    assert.deepEqual(dias("2026-12-01", "FREQ=DAILY;BYDAY=TU,TH", 3), ["2026-12-01", "2026-12-03", "2026-12-08"]);
-    assert.deepEqual(dias("2026-12-01", "FREQ=DAILY;BYMONTHDAY=-1", 2), ["2026-12-31", "2027-01-31"]);
-    assert.deepEqual(dias("2026-12-28", "FREQ=WEEKLY;BYMONTH=12", 2), ["2026-12-28", "2027-12-06"]);
-    assert.deepEqual(dias("2026-12-01", "FREQ=YEARLY", 2), ["2026-12-01", "2027-12-01"]);
-    assert.deepEqual(dias("2028-02-29", "FREQ=YEARLY", 2), ["2028-02-29", "2032-02-29"]);
-    assert.deepEqual(dias("2026-01-10", "FREQ=YEARLY;BYMONTHDAY=10", 3), ["2026-01-10", "2026-02-10", "2026-03-10"]);
-    assert.deepEqual(dias("2026-12-01", "FREQ=MONTHLY;BYDAY=-5MO", 2), ["2027-03-01", "2027-05-03"], "a quinta de trás para a frente só nos meses com cinco");
+    assert.deepEqual(days("2026-12-01", "FREQ=DAILY;BYDAY=TU,TH", 3), ["2026-12-01", "2026-12-03", "2026-12-08"]);
+    assert.deepEqual(days("2026-12-01", "FREQ=DAILY;BYMONTHDAY=-1", 2), ["2026-12-31", "2027-01-31"]);
+    assert.deepEqual(days("2026-12-28", "FREQ=WEEKLY;BYMONTH=12", 2), ["2026-12-28", "2027-12-06"]);
+    assert.deepEqual(days("2026-12-01", "FREQ=YEARLY", 2), ["2026-12-01", "2027-12-01"]);
+    assert.deepEqual(days("2028-02-29", "FREQ=YEARLY", 2), ["2028-02-29", "2032-02-29"]);
+    assert.deepEqual(days("2026-01-10", "FREQ=YEARLY;BYMONTHDAY=10", 3), ["2026-01-10", "2026-02-10", "2026-03-10"]);
+    assert.deepEqual(days("2026-12-01", "FREQ=MONTHLY;BYDAY=-5MO", 2), ["2027-03-01", "2027-05-03"], "a quinta de trás para a frente só nos meses com cinco");
   });
   it("a regra que nunca acontece não prende o app; a que ele não sabe contar é null", () => {
-    assert.deepEqual(diasDaSerie("2026-12-01", "FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=31"), []);
+    assert.deepEqual(seriesDays("2026-12-01", "FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=31"), []);
     for (const r of ["", null, "FREQ=HOURLY", "FREQ=DAILY;BYHOUR=9", "FREQ=YEARLY;BYWEEKNO=20", "FREQ=YEARLY;BYDAY=20MO", "FREQ=WEEKLY;BYDAY=XX", "FREQ=WEEKLY;BYDAY=1MO", "FREQ=DAILY;UNTIL=amanhã", "FREQ=MONTHLY;BYMONTHDAY=x", "FREQ=MONTHLY;BYSETPOS=0"]) {
-      assert.equal(lerRegra(r), null, String(r));
-      assert.equal(diasDaSerie("2026-12-01", r), null, String(r));
+      assert.equal(readRule(r), null, String(r));
+      assert.equal(seriesDays("2026-12-01", r), null, String(r));
     }
   });
   it("as partes da regra e o fim dela", () => {
-    assert.deepEqual(partesDaRegra("RRULE:FREQ=WEEKLY;BYDAY=MO,WE"), { FREQ: "WEEKLY", BYDAY: "MO,WE" });
-    assert.equal(fimDaRegra(""), null);
-    assert.equal(fimDaRegra("20261203T120000Z").ms, Date.UTC(2026, 11, 3, 12));
-    assert.equal(fimDaRegra("20261203T120000").ms, new Date(2026, 11, 3, 12).getTime());
-    assert.equal(fimDaRegra("20261203").dia, "2026-12-03");
+    assert.deepEqual(ruleParts("RRULE:FREQ=WEEKLY;BYDAY=MO,WE"), { FREQ: "WEEKLY", BYDAY: "MO,WE" });
+    assert.equal(ruleEnd(""), null);
+    assert.equal(ruleEnd("20261203T120000Z").ms, Date.UTC(2026, 11, 3, 12));
+    assert.equal(ruleEnd("20261203T120000").ms, new Date(2026, 11, 3, 12).getTime());
+    assert.equal(ruleEnd("20261203").dia, "2026-12-03");
   });
 });
 
 describe("1.231.0: o último dia do mês e o último dia útil", () => {
-  const ULTIMO = "FREQ=MONTHLY;BYMONTHDAY=-1";
+  const FINAL_ONE = "FREQ=MONTHLY;BYMONTHDAY=-1";
   const UTIL = "FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1";
   it("os dias: o útil volta para a sexta quando o mês acaba no sábado ou no domingo", () => {
-    assert.deepEqual(dias("2026-12-31", ULTIMO, 5), ["2026-12-31", "2027-01-31", "2027-02-28", "2027-03-31", "2027-04-30"]);
-    assert.deepEqual(dias("2026-12-31", UTIL, 6), ["2026-12-31", "2027-01-29", "2027-02-26", "2027-03-31", "2027-04-30", "2027-05-31"]);
-    assert.deepEqual(dias("2026-12-31", "FREQ=MONTHLY;INTERVAL=2;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1", 3), ["2026-12-31", "2027-02-26", "2027-04-30"]);
+    assert.deepEqual(days("2026-12-31", FINAL_ONE, 5), ["2026-12-31", "2027-01-31", "2027-02-28", "2027-03-31", "2027-04-30"]);
+    assert.deepEqual(days("2026-12-31", UTIL, 6), ["2026-12-31", "2027-01-29", "2027-02-26", "2027-03-31", "2027-04-30", "2027-05-31"]);
+    assert.deepEqual(days("2026-12-31", "FREQ=MONTHLY;INTERVAL=2;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1", 3), ["2026-12-31", "2027-02-26", "2027-04-30"]);
   });
   it("a regra é conhecida em qualquer ordem, com o resto dela, e como o iPhone escreve", () => {
-    for (const x of [ULTIMO, `RRULE:${ULTIMO}`, "BYMONTHDAY=-1;FREQ=MONTHLY;INTERVAL=2;UNTIL=20281231", "FREQ=MONTHLY;BYMONTHDAY=-1;BYSETPOS=-1", "FREQ=MONTHLY;BYDAY=SU,MO,TU,WE,TH,FR,SA;BYSETPOS=-1"]) assert.equal(fimDoMes(x), "ultimo", x);
-    for (const x of [UTIL, "BYSETPOS=-1;BYDAY=FR,TH,WE,TU,MO;FREQ=MONTHLY;COUNT=5"]) assert.equal(fimDoMes(x), "util", x);
+    for (const x of [FINAL_ONE, `RRULE:${FINAL_ONE}`, "BYMONTHDAY=-1;FREQ=MONTHLY;INTERVAL=2;UNTIL=20281231", "FREQ=MONTHLY;BYMONTHDAY=-1;BYSETPOS=-1", "FREQ=MONTHLY;BYDAY=SU,MO,TU,WE,TH,FR,SA;BYSETPOS=-1"]) assert.equal(monthEnd(x), "ultimo", x);
+    for (const x of [UTIL, "BYSETPOS=-1;BYDAY=FR,TH,WE,TU,MO;FREQ=MONTHLY;COUNT=5"]) assert.equal(monthEnd(x), "util", x);
     // o último sábado, o dia 31 e o penúltimo dia útil são outras regras
-    for (const x of ["", null, "FREQ=MONTHLY", "FREQ=DAILY;BYMONTHDAY=-1", "FREQ=MONTHLY;BYDAY=SA;BYSETPOS=-1", "FREQ=MONTHLY;BYDAY=-1SA", `FREQ=MONTHLY${regraDoMes(31)}`, "FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-2", "FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR", "FREQ=MONTHLY;BYMONTHDAY=-1;BYDAY=FR", "FREQ=MONTHLY;BYMONTH=6;BYMONTHDAY=-1", "FREQ=MONTHLY;BYMONTHDAY=-1;BYSETPOS=2"]) assert.equal(fimDoMes(x), "", String(x));
-    assert.deepEqual([fimDoMesTexto(ULTIMO), fimDoMesTexto(UTIL), fimDoMesTexto("FREQ=MONTHLY")], ["no último dia", "no último dia útil", ""]);
+    for (const x of ["", null, "FREQ=MONTHLY", "FREQ=DAILY;BYMONTHDAY=-1", "FREQ=MONTHLY;BYDAY=SA;BYSETPOS=-1", "FREQ=MONTHLY;BYDAY=-1SA", `FREQ=MONTHLY${monthRule(31)}`, "FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-2", "FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR", "FREQ=MONTHLY;BYMONTHDAY=-1;BYDAY=FR", "FREQ=MONTHLY;BYMONTH=6;BYMONTHDAY=-1", "FREQ=MONTHLY;BYMONTHDAY=-1;BYSETPOS=2"]) assert.equal(monthEnd(x), "", String(x));
+    assert.deepEqual([monthEndText(FINAL_ONE), monthEndText(UTIL), monthEndText("FREQ=MONTHLY")], ["no último dia", "no último dia útil", ""]);
   });
   it("pôr, trocar e tirar o fim do mês de uma regra; o «no dia certo» não mexe nela", () => {
-    assert.deepEqual([comFimDoMes("FREQ=MONTHLY", "ultimo"), comFimDoMes("FREQ=MONTHLY", "util")], [ULTIMO, UTIL]);
-    assert.equal(comFimDoMes("RRULE:FREQ=MONTHLY;INTERVAL=3;BYMONTHDAY=-1;UNTIL=20281231", "util"), "FREQ=MONTHLY;INTERVAL=3;UNTIL=20281231;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1");
-    assert.equal(comFimDoMes(UTIL, "dia"), "FREQ=MONTHLY");
-    for (const x of [ULTIMO, UTIL]) assert.equal(noDiaCerto(x, "2027-02-10"), x);
+    assert.deepEqual([withMonthEnd("FREQ=MONTHLY", "ultimo"), withMonthEnd("FREQ=MONTHLY", "util")], [FINAL_ONE, UTIL]);
+    assert.equal(withMonthEnd("RRULE:FREQ=MONTHLY;INTERVAL=3;BYMONTHDAY=-1;UNTIL=20281231", "util"), "FREQ=MONTHLY;INTERVAL=3;UNTIL=20281231;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1");
+    assert.equal(withMonthEnd(UTIL, "dia"), "FREQ=MONTHLY");
+    for (const x of [FINAL_ONE, UTIL]) assert.equal(onRightDay(x, "2027-02-10"), x);
   });
   it("a data vai para o dia certo do mês dela; na série nova, o que já passou fica para o mês que vem", () => {
-    assert.deepEqual([noFimDoMes("2027-02-10", "ultimo"), noFimDoMes("2027-02-10", "util"), noFimDoMes("2028-02-29", "util")], ["2027-02-28", "2027-02-26", "2028-02-29"]);
-    assert.equal(noFimDoMes("2027-02-10", ""), "2027-02-10");
+    assert.deepEqual([atMonthEnd("2027-02-10", "ultimo"), atMonthEnd("2027-02-10", "util"), atMonthEnd("2028-02-29", "util")], ["2027-02-28", "2027-02-26", "2028-02-29"]);
+    assert.equal(atMonthEnd("2027-02-10", ""), "2027-02-10");
     // sábado, 31/10/2026: o último dia útil foi ontem
-    assert.equal(noFimDoMes("2026-10-31", "util"), "2026-10-30");
-    assert.equal(noFimDoMes("2026-10-31", "util", "2026-10-31"), "2026-11-30");
-    assert.equal(noFimDoMes("2026-10-31", "ultimo", "2026-10-31"), "2026-10-31", "hoje ainda vale");
-    assert.equal(noFimDoMes("2022-12-31", "util", "2022-12-31"), "2023-01-31", "do ano que vem");
-    assert.equal(noFimDoMes("2026-09-10", "util", "2026-10-31"), "2026-09-30", "a data que a pessoa escolheu num mês que passou fica nele");
+    assert.equal(atMonthEnd("2026-10-31", "util"), "2026-10-30");
+    assert.equal(atMonthEnd("2026-10-31", "util", "2026-10-31"), "2026-11-30");
+    assert.equal(atMonthEnd("2026-10-31", "ultimo", "2026-10-31"), "2026-10-31", "hoje ainda vale");
+    assert.equal(atMonthEnd("2022-12-31", "util", "2022-12-31"), "2023-01-31", "do ano que vem");
+    assert.equal(atMonthEnd("2026-09-10", "util", "2026-10-31"), "2026-09-30", "a data que a pessoa escolheu num mês que passou fica nele");
   });
 });

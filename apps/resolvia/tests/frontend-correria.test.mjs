@@ -37,9 +37,9 @@ describe("CorrerIA: the card", () => {
   it("on and used: who and when", () => {
     const p = new Panel(fakeHass());
     p._app_.correria_on = true;
-    const em = new Date();
+    const at = new Date();
     const pad = (n) => String(n).padStart(2, "0");
-    p._correria = { on: true, ultimo: { cliente: "Claude", em: `${em.getFullYear()}-${pad(em.getMonth() + 1)}-${pad(em.getDate())}T09:41:00`, nome: "resumo" } };
+    p._correria = { on: true, ultimo: { cliente: "Claude", em: `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}T09:41:00`, nome: "resumo" } };
     assert.match(text(p._renderCorreriaPanel()), /Claude usou hoje às 09:41\.$/);
   });
   it("the switch saves correria_on and reads the state again; off removes it", async () => {
@@ -47,17 +47,17 @@ describe("CorrerIA: the card", () => {
     const p = new Panel(hass);
     let refreshed = 0;
     p._refreshAi = async () => refreshed++; // The Claude and the Gemini of the CorrerIA come and go in the AI selects
-    let fala = 0;
-    p._loadVoice = async () => fala++; // And the Gemini in Fala para texto
+    let speech = 0;
+    p._loadVoice = async () => speech++; // And the Gemini in Fala para texto
     await fire(p._renderCorreriaPanel(), "Usar com o CorrerIA", "change", { target: { checked: true } });
     assert.deepEqual(p.prefs, [{ correria_on: true }]);
-    assert.deepEqual([refreshed, fala], [1, 1]);
+    assert.deepEqual([refreshed, speech], [1, 1]);
     p._aiOn = () => false;
     assert.deepEqual(p._correria, { on: true, ultimo: null });
     assert.deepEqual(p.haptics, ["light"]);
     await fire(p._renderCorreriaPanel(), "Usar com o CorrerIA", "change", { target: { checked: false } });
     assert.deepEqual(p.prefs.at(-1), { correria_on: null });
-    assert.deepEqual([refreshed, fala], [1, 1], "Usar IA off: nothing to read again");
+    assert.deepEqual([refreshed, speech], [1, 1], "Usar IA off: nothing to read again");
   });
   it("an error leaves no state; without the server of the app (the preview of old), no card and no call", async () => {
     const p = new Panel(fakeHass({ "resolvia/correria/get": new Error("caiu") }));

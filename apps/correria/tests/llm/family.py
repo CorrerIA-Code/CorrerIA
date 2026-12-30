@@ -6,8 +6,8 @@ import json
 import os
 import sys
 
-AQUI = os.path.dirname(os.path.abspath(__file__))
-APP = os.path.join(os.path.dirname(os.path.dirname(AQUI)), "app")
+HERE = os.path.dirname(os.path.abspath(__file__))
+APP = os.path.join(os.path.dirname(os.path.dirname(HERE)), "app")
 if APP not in sys.path:
     sys.path.insert(0, APP)
 
@@ -16,11 +16,11 @@ from ai import tools_correria as F  # noqa: E402
 from ai import ai_correria as ia  # noqa: E402
 from services import rounds  # noqa: E402
 
-PERGUNTAS = os.path.join(AQUI, "questions.json")
-IMAGENS = ["image/jpeg", "image/png", "image/webp", "application/pdf"]
+QUESTIONS = os.path.join(HERE, "questions.json")
+IMAGE_LIST = ["image/jpeg", "image/png", "image/webp", "application/pdf"]
 
 # app -> (as que leem, as que gravam); os nomes como cada app publica (sem o <app>_ da frente)
-NOMES = {
+NAMES = {
     "gerencia": ("resumo agora lancamentos comparar_meses fora_do_padrao previsao_mes indicadores conta_de_luz cambio projecao "
                  "contas_a_pagar investimentos cadastros bancos_do_brasil faturas_do_email beneficios metas gastos_mes assinaturas "
                  "oportunidades dicas ler_arquivo identificar_beneficios horas conferir_agora procurar_beneficios beneficios_sozinho "
@@ -57,33 +57,33 @@ NOMES = {
                  "adicionar adicionar_colecao marcar marcar_varios categoria apagar_varios apagar mudar_opcoes atualizar_titulo "
                  "desfazer_apagar fazer_backup"),
 }
-ANEXO = {"ler_arquivo", "cadastrar_por_foto", "anexar_foto", "substituir_por_foto"}
-ANEXO_OPCIONAL = {("resolvia", "criar_tarefa")}
-ENCHIMENTO = ("Descrição de teste do tamanho das de verdade: o que a ferramenta lê ou muda, os campos que aceita, o que devolve e "
+ATTACHMENT = {"ler_arquivo", "cadastrar_por_foto", "anexar_foto", "substituir_por_foto"}
+OPTIONAL_ATTACHMENT = {("resolvia", "criar_tarefa")}
+FILLER = ("Descrição de teste do tamanho das de verdade: o que a ferramenta lê ou muda, os campos que aceita, o que devolve e "
               "quando usar, com os exemplos que o app costuma dar para a IA escolher certo entre as parecidas. ") * 3
 
 
-def catalogo_de_teste():
+def test_catalog():
     """{app: {nome, assunto, instrucoes, ferramentas}} com os nomes de verdade e as descrições de enchimento."""
     out = {}
-    for k, nome, assunto in A.FAMILIA:
-        le, grava = NOMES[k]
+    for k, name, subject in A.FAMILY:
+        le, writes = NAMES[k]
         fs = []
-        for n, g in [(n, False) for n in le.split()] + [(n, True) for n in grava.split()]:
-            f = {"nome": n, "titulo": n.replace("_", " ").capitalize(), "descricao": f"{n.replace('_', ' ').capitalize()}. {ENCHIMENTO}",
+        for n, g in [(n, False) for n in le.split()] + [(n, True) for n in writes.split()]:
+            f = {"nome": n, "titulo": n.replace("_", " ").capitalize(), "descricao": f"{n.replace('_', ' ').capitalize()}. {FILLER}",
                  "entrada": {"type": "object", "properties": {"texto": {"type": "string", "description": "Um campo de teste."}},
                              "additionalProperties": False},
                  "grava": g, "apaga": g and n.startswith("apagar")}
-            if n in ANEXO:
-                f["anexo"] = IMAGENS
-            if (k, n) in ANEXO_OPCIONAL:
-                f.update(anexo=IMAGENS, anexo_opcional=True)
+            if n in ATTACHMENT:
+                f["anexo"] = IMAGE_LIST
+            if (k, n) in OPTIONAL_ATTACHMENT:
+                f.update(anexo=IMAGE_LIST, anexo_opcional=True)
             fs.append(f)
-        out[k] = {"nome": nome, "assunto": assunto, "instrucoes": f"{nome}: dicas de teste.", "ferramentas": fs}
+        out[k] = {"nome": name, "assunto": subject, "instrucoes": f"{name}: dicas de teste.", "ferramentas": fs}
     return out
 
 
-RESULTADOS = {
+RESULTS = {
     "gerencia_resumo": "Caixa: R$ 3.210,40 (Banco Sol R$ 2.100,40; Banco Coral R$ 1.110,00). Investido: R$ 12.000,00. Vencem em 7 dias: 2 contas, R$ 287,30.",
     "gerencia_previsao_mes": "Previsão do mês: gasto de R$ 6.900,00 contra a média de R$ 6.400,00 (8% acima).",
     "gerencia_contas_a_pagar": "3 contas: Luz R$ 187,40 (dia 15), Internet R$ 99,90 (dia 20), Cartão Banco Sol R$ 1.230,00 (dia 22).",
@@ -102,77 +102,77 @@ RESULTADOS = {
 }
 
 
-def resultado(fid, args):
-    return RESULTADOS.get(fid) or f"{fid}: nada para mostrar agora (dados de teste)."
+def result(fid, args):
+    return RESULTS.get(fid) or f"{fid}: nada para mostrar agora (dados de teste)."
 
 
-class AppsFalsos:
+class FakeApps:
     """O apps.Apps com o catálogo à mão: os desligados ficam fora da lista e os fora do ar não respondem."""
 
-    def __init__(self, catalogo, desligados=(), fora_do_ar=(), resposta=resultado):
-        self.cat, self._desl, self.fora, self.resposta, self.chamadas = catalogo, set(desligados), set(fora_do_ar), resposta, []
+    def __init__(self, catalog, disabled=(), is_offline=(), response=result):
+        self.cat, self._off, self.outside, self.response, self.calls = catalog, set(disabled), set(is_offline), response, []
 
-    def lista(self, forcar=False):
+    def item_list(self, force=False):
         return [{"app": k, "nome": c["nome"], "assunto": c["assunto"], "rota": "", "ferramentas": "/api/integracao/ferramentas",
                  "url": "http://teste", "ip_url": "", "chave": "x", "versao": "", "recursos": {}, "anexos": [], "anexos_max": 1}
-                for k, c in self.cat.items() if k not in self._desl]
+                for k, c in self.cat.items() if k not in self._off]
 
-    def desligados(self):
-        return [{"app": k, "nome": n, "assunto": s} for k, n, s in A.FAMILIA if k in self._desl]
+    def disabled(self):
+        return [{"app": k, "nome": n, "assunto": s} for k, n, s in A.FAMILY if k in self._off]
 
-    def ferramentas(self, app, cache=60):
-        if app["app"] in self.fora:
-            raise A.ErroApp(f"Não consegui falar com o {app['nome']} (teste).")
+    def tools(self, app, cache=60):
+        if app["app"] in self.outside:
+            raise A.AppError(f"Não consegui falar com o {app['nome']} (teste).")
         c = self.cat[app["app"]]
         return {"instrucoes": c["instrucoes"], "ferramentas": c["ferramentas"]}
 
-    def usar(self, app, nome, argumentos, pessoa, cliente, timeout=60, anexo=None, anexos=None):
-        fid = f"{app['app']}_{nome}"
-        self.chamadas.append((fid, argumentos))
-        return self.resposta(fid, argumentos)
+    def use(self, app, name, arguments, person, client, timeout=60, attachment=None, attachments=None):
+        fid = f"{app['app']}_{name}"
+        self.calls.append((fid, arguments))
+        return self.response(fid, arguments)
 
-    def perguntar(self, app, texto, historico, pessoa, **k):
+    def ask(self, app, text, history_log, person, **k):
         return f"{app['nome']}: resposta de teste."
 
 
-class CasaFalsa:
-    def usar(self, nome, args, pessoa):
-        return f"casa_{nome}: feito (teste)."
+class FakeHome:
+    def use(self, name, args, person):
+        return f"casa_{name}: feito (teste)."
 
 
-def ferramentas(catalogo=None, desligados=(), fora_do_ar=(), proprias=(), resposta=resultado):
+def tools(catalog=None, disabled=(), is_offline=(), own=(), response=result):
     """Um ferramentas.Ferramentas com a família de mentira, a casa e as ferramentas daqui (proprias: [(definição, função)])."""
-    apps = AppsFalsos(catalogo or catalogo_de_teste(), desligados, fora_do_ar, resposta)
-    casa = CasaFalsa()
-    ferr = F.Ferramentas(apps, lambda *a: None, casa=lambda: casa, proprias=list(proprias))
-    return ferr
+    apps = FakeApps(catalog or test_catalog(), disabled, is_offline, response)
+    home = FakeHome()
+    tool_def = F.Tools(apps, lambda *a: None, home=lambda: home, own=list(own))
+    return tool_def
 
 
-def todas_do_agente(ferr, canal="correria"):
+def all_from_agent(tool_def, channel="correria"):
     """As ferramentas que o ia.Agente junta às dos apps (a pesquisa só fora do WhatsApp, e a de lembrar)."""
-    return ferr.todas() + ([] if canal == "whatsapp" else [ia.PESQUISA]) + [ia.LEMBRAR]
+    return tool_def.every_one() + ([] if channel == "whatsapp" else [ia.RESEARCH]) + [ia.REMEMBER]
 
 
-NOTA_NAO = "(Não fiz a mudança que você propôs. Refaça pelo que eu disse; se precisar, leia o arquivo de novo.)"
+NOTE_NO = "(Não fiz a mudança que você propôs. Refaça pelo que eu disse; se precisar, leia o arquivo de novo.)"
 
 
-def montar(q, ferr):
+def build(q, tool_def):
     """A pergunta como o server.py manda ao ia.Agente: (o histórico, o anexo, o foco). Uma etapa de ronda vira o pedido da etapa."""
     hist = [dict(m) for m in q.get("antes") or []]
-    foco = set()
-    texto = q["pergunta"]
+    focus = set()
+    text = q["pergunta"]
     if q.get("ronda"):
         r = q["ronda"]
-        e = rounds.etapa_de(r["ronda"], r["etapa"])
-        texto = rounds.pedido(r["ronda"], r["etapa"], r.get("onde") or "", ferr.todas(), 1, 4)
-        foco = {e["app"]}
+        e = rounds.stage_of(r["ronda"], r["etapa"])
+        text = rounds.request(r["ronda"], r["etapa"], r.get("onde") or "", tool_def.every_one(), 1, 4)
+        focus = {e["app"]}
     if q.get("pendente"):
-        texto = f"{texto}\n{NOTA_NAO}"
-    hist.append({"papel": "eu", "texto": texto})
-    anexo = [{"tipo": q["foto"], "nome": "foto.jpg", "b64": "data:image/jpeg;base64,/9j/"}] if q.get("foto") else None
-    return hist, anexo, foco
+        text = f"{text}\n{NOTE_NO}"
+    hist.append({"papel": "eu", "texto": text})
+    attachment = [{"tipo": q["foto"], "nome": "foto.jpg", "b64": "data:image/jpeg;base64,/9j/"}] if q.get("foto") else None
+    return hist, attachment, focus
 
 
-def perguntas():
-    with open(PERGUNTAS, encoding="utf-8") as f:
+def questions():
+    with open(QUESTIONS, encoding="utf-8") as f:
         return json.load(f)["perguntas"]

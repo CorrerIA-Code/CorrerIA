@@ -3,7 +3,7 @@
 import contextlib
 import os as _os
 from pathlib import Path
-from database_lib import guardado
+from database_lib import kept
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -23,12 +23,12 @@ data = f"{SP}/cra-data"; shutil.rmtree(data, ignore_errors=True)
 os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share")
 Path(f"{data}/cronologia.json").write_text(json.dumps({"app": {"score": {"enabled": True, "participants": ["Davi", "Aurora"], "period": "semana"}}}))
 env = dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media")
-with open(f"{data}/fake.log", "w") as saida:
-    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{data}/fake.log", "w") as exit_:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(0.6)
 aenv = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-with open(f"{data}/app.log", "w") as saida:
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{data}/app.log", "w") as exit_:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 today = datetime.date.today()
 D = lambda n: (today + datetime.timedelta(days=n)).isoformat()
@@ -37,10 +37,10 @@ JS = """const [cal, a, b] = process.argv.slice(1); const ws = new WebSocket('ws:
  if (m.type === 'auth_required') ws.send(JSON.stringify({type:'auth', access_token:'dev'}));
  else if (m.type === 'auth_ok') ws.send(JSON.stringify({id:1, type:'calendar/event/subscribe', entity_id: cal, start: a, end: b}));
  else if (m.id === 1 && m.type === 'event') { console.log(JSON.stringify(m.event.events)); ws.close(); } };"""
-def events(name, cal="calendar.casa", fim=60):
-    out = json.loads(subprocess.check_output(["node", "-e", JS, cal, f"{D(-30)}T00:00:00-03:00", f"{D(fim)}T00:00:00-03:00"], timeout=20).decode())
+def events(name, cal="calendar.casa", end=60):
+    out = json.loads(subprocess.check_output(["node", "-e", JS, cal, f"{D(-30)}T00:00:00-03:00", f"{D(end)}T00:00:00-03:00"], timeout=20).decode())
     return [e for e in out if e.get("summary") == name]
-def stored(): return guardado(data)
+def stored(): return kept(data)
 def entries(): return stored()["score"]["entries"]
 def post(path, body): urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:8123{path}", data=json.dumps(body).encode(), method="POST")).read()
 async def wait_for(fn, label, tries=48):
@@ -65,8 +65,8 @@ time.sleep(1.5)
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        for largura in (390, 320):
-            ctx = await b.new_context(viewport={"width": largura, "height": 844}, timezone_id="America/Sao_Paulo", locale="pt-BR", device_scale_factor=2, color_scheme="dark")
+        for width in (390, 320):
+            ctx = await b.new_context(viewport={"width": width, "height": 844}, timezone_id="America/Sao_Paulo", locale="pt-BR", device_scale_factor=2, color_scheme="dark")
             ctx.set_default_timeout(8000)
             A = await ctx.new_page(); errs = []
             A.on("pageerror", lambda e: errs.append(str(e)))
@@ -75,19 +75,19 @@ async def main():
             rows = lambda name: a.locator(".panel.chores .chore", has_text=name)
             # Dobrar roupa, de hoje: Pular e Amanhã lado a lado, do mesmo tamanho
             await rows("Dobrar roupa").first.locator(".chore-tx").click(); await A.wait_for_timeout(500)
-            skip, amanha = sheet.locator(".btn.kind-skip", has_text="Pular"), sheet.locator(".btn.kind-tomorrow")
-            check(await skip.count() == 1 and await amanha.count() == 1 and (await amanha.inner_text()).strip() == "Amanhã", f"{largura}: the sheet: Pular and Amanhã")
-            c0, c1 = await skip.bounding_box(), await amanha.bounding_box()
+            skip, tomorrow = sheet.locator(".btn.kind-skip", has_text="Pular"), sheet.locator(".btn.kind-tomorrow")
+            check(await skip.count() == 1 and await tomorrow.count() == 1 and (await tomorrow.inner_text()).strip() == "Amanhã", f"{width}: the sheet: Pular and Amanhã")
+            c0, c1 = await skip.bounding_box(), await tomorrow.bounding_box()
             check(abs(c0["y"] - c1["y"]) < 1 and abs(c0["width"] - c1["width"]) < 1 and abs(c0["height"] - c1["height"]) < 1 and c0["x"] < c1["x"],
-                  f"{largura}: side by side, the same size ({c0}, {c1})")
-            check(await sheet.locator(".btn.kind-today").count() == 0, f"{largura}: one of today has no Hoje")
+                  f"{width}: side by side, the same size ({c0}, {c1})")
+            check(await sheet.locator(".btn.kind-today").count() == 0, f"{width}: one of today has no Hoje")
             cut = await sheet.locator(".kind-later .btn").evaluate_all("bs => bs.filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent)")
-            check(not cut, f"{largura}: nothing cut {cut}")
-            await sheet.screenshot(path=f"{data}/amanha-sheet-{largura}.png")
-            if largura == 320:
+            check(not cut, f"{width}: nothing cut {cut}")
+            await sheet.screenshot(path=f"{data}/amanha-sheet-{width}.png")
+            if width == 320:
                 await ctx.close()
                 continue
-            await amanha.click(); await A.wait_for_timeout(1500)
+            await tomorrow.click(); await A.wait_for_timeout(1500)
             toast = await a.locator(".toast").inner_text() if await a.locator(".toast").count() else ""
             check("fica para amanhã" in toast and "Desfazer" in toast, f"toast: fica para amanhã ({toast!r})")
             ev = events("Dobrar roupa")
@@ -105,11 +105,11 @@ async def main():
             # a late maintenance: Amanhã -> tomorrow (not 6 months later)
             mt = a.locator(".panel.chores .maint", has_text="Limpar paredes")
             await mt.locator(".maint-main").click(); await A.wait_for_timeout(500)
-            amanha = sheet.locator(".btn.kind-tomorrow")
-            check(await amanha.count() == 1 and await sheet.locator(".btn.kind-skip", has_text="Pular").count() == 1, "the maintenance's sheet: Pular and Amanhã")
+            tomorrow = sheet.locator(".btn.kind-tomorrow")
+            check(await tomorrow.count() == 1 and await sheet.locator(".btn.kind-skip", has_text="Pular").count() == 1, "the maintenance's sheet: Pular and Amanhã")
             # Hoje, só no atrasado
-            hoje = sheet.locator(".btn.kind-today")
-            check(await hoje.count() == 1 and (await hoje.inner_text()).strip() == "Hoje", "a late one: Hoje, beside Amanhã")
+            today = sheet.locator(".btn.kind-today")
+            check(await today.count() == 1 and (await today.inner_text()).strip() == "Hoje", "a late one: Hoje, beside Amanhã")
             bs = await sheet.locator(".kind-later.three > .btn").evaluate_all("bs => bs.map(b => [b.textContent.trim(), Math.round(b.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().top), b.scrollWidth > b.clientWidth + 1])")
             check([x[0] for x in bs] == ["Pular", "Hoje", "Amanhã"] and len({x[1] for x in bs}) == 1 and len({x[2] for x in bs}) == 1 and not any(x[3] for x in bs), f"Pular, Hoje and Amanhã in one line, the same size, nothing cut ({bs})")
             await A.set_viewport_size({"width": 320, "height": 844}); await A.wait_for_timeout(300)
@@ -118,18 +118,18 @@ async def main():
             await sheet.screenshot(path=f"{data}/hoje-sheet-320.png")
             await A.set_viewport_size({"width": 390, "height": 844}); await A.wait_for_timeout(300)
             await sheet.screenshot(path=f"{data}/hoje-sheet-390.png")
-            await hoje.click(); await A.wait_for_timeout(1500)
+            await today.click(); await A.wait_for_timeout(1500)
             toast = await a.locator(".toast").inner_text() if await a.locator(".toast").count() else ""
-            ev = events("Limpar paredes", fim=240)
+            ev = events("Limpar paredes", end=240)
             check("fica para hoje" in toast and len(ev) == 1 and ev[0]["start"] == D(0), f"Hoje: the maintenance comes to today ({toast!r}, {[e['start'] for e in ev]})")
             check(not any("Limpar" in json.dumps(v) for v in (stored().get("checks") or {}).values()), "not done nor skipped")
             await wait_for(lambda: a.locator(".panel.chores .maint", has_text="Limpar paredes").count(), "still on the list, now of today")
             await A.wait_for_timeout(4500)  # the toast goes away and the list settles
             await a.locator(".panel.chores .maint", has_text="Limpar paredes").locator(".maint-main").click(); await A.wait_for_timeout(700)
-            n_hoje, n_am = await sheet.locator(".btn.kind-today").count(), await amanha.count()
-            check(n_hoje == 0 and n_am == 1, f"now of today: no Hoje, Amanhã stays ({n_hoje}, {n_am})")
-            await amanha.click(); await A.wait_for_timeout(1500)
-            ev = events("Limpar paredes", fim=240)
+            n_today, n_am = await sheet.locator(".btn.kind-today").count(), await tomorrow.count()
+            check(n_today == 0 and n_am == 1, f"now of today: no Hoje, Amanhã stays ({n_today}, {n_am})")
+            await tomorrow.click(); await A.wait_for_timeout(1500)
+            ev = events("Limpar paredes", end=240)
             check(len(ev) == 1 and ev[0]["start"] == D(1), f"the maintenance: tomorrow ({[e['start'] for e in ev]})")
             check(await a.locator(".panel.chores .maint", has_text="Limpar paredes").count() == 0 or "amanhã" in (await a.locator(".panel.chores .maint", has_text="Limpar paredes").inner_text()).lower(),
                   "no longer late")

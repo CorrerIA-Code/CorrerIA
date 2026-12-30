@@ -4,44 +4,44 @@
 import { foldText, formatMoney } from "./kinds.js";
 import { periodLabel, tally } from "./score.js";
 
-const FIXO_MAX = 10000;
-const PONTO_MAX = 1000;
-const FILA_MAX = 60;
+const RECURRING_MAX = 10000;
+const POINT_MAX = 1000;
+const QUEUE_MAX = 60;
 
-const centavos = (v) => Math.round((Number(v) || 0) * 100) / 100;
-const dias = (a, b) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 86400000);
+const centsBr = (v) => Math.round((Number(v) || 0) * 100) / 100;
+const days = (a, b) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 86400000);
 
 /** O que se guarda no app.score: {on, pessoas: {Nome: {fixo, ponto}}} (só quem participa e só valores que contam), ou null. */
-export function mesadaLimpa(raw, participants) {
+export function cleanAllowance(raw, participants) {
   if (!raw || typeof raw !== "object") return null;
-  const pessoas = {};
+  const peopleList = {};
   for (const n of participants) {
     const r = raw.pessoas && raw.pessoas[n];
     if (!r || typeof r !== "object") continue;
-    const fixo = Math.min(FIXO_MAX, Math.max(0, centavos(r.fixo)));
-    const ponto = Math.min(PONTO_MAX, Math.max(0, centavos(r.ponto)));
-    if (fixo || ponto) pessoas[n] = { fixo, ponto };
+    const recurring = Math.min(RECURRING_MAX, Math.max(0, centsBr(r.fixo)));
+    const point = Math.min(POINT_MAX, Math.max(0, centsBr(r.ponto)));
+    if (recurring || point) peopleList[n] = { fixo: recurring, ponto: point };
   }
-  return raw.on || Object.keys(pessoas).length ? { on: !!raw.on, pessoas } : null;
+  return raw.on || Object.keys(peopleList).length ? { on: !!raw.on, pessoas: peopleList } : null;
 }
 
 /** A fila das mesadas que ainda não chegaram ao GerencIA, como foi guardada. */
-export function filaLimpa(raw) {
+export function cleanQueue(raw) {
   return (Array.isArray(raw) ? raw : [])
-    .filter((m) => m && typeof m === "object" && typeof m.ref === "string" && m.ref && typeof m.pessoa === "string" && m.pessoa && centavos(m.valor) > 0)
-    .map((m) => ({ ref: m.ref.slice(0, 120), pessoa: m.pessoa.slice(0, 40), valor: centavos(m.valor), nome: String(m.nome || "Mesada").slice(0, 80), data: /^\d{4}-\d{2}-\d{2}$/.test(m.data || "") ? m.data : "" }))
-    .slice(-FILA_MAX);
+    .filter((m) => m && typeof m === "object" && typeof m.ref === "string" && m.ref && typeof m.pessoa === "string" && m.pessoa && centsBr(m.valor) > 0)
+    .map((m) => ({ ref: m.ref.slice(0, 120), pessoa: m.pessoa.slice(0, 40), valor: centsBr(m.valor), nome: String(m.nome || "Mesada").slice(0, 80), data: /^\d{4}-\d{2}-\d{2}$/.test(m.data || "") ? m.data : "" }))
+    .slice(-QUEUE_MAX);
 }
 
 /** Quanto dá: o fixo (a parte dele, se o período já foi pago em parte) e os pontos; nunca abaixo de zero. */
-export const valorDe = (regra, pontos, parte = 1) => Math.max(0, centavos(regra.fixo * parte + pontos * regra.ponto));
+export const amountOf = (ruleDef, pointList, part = 1) => Math.max(0, centsBr(ruleDef.fixo * part + pointList * ruleDef.ponto));
 
-const nomeDe = (p) => {
+const nameOf = (p) => {
   const l = periodLabel(p.start, p.end);
   return `Mesada de ${/^\d/.test(l) ? l : l.toLowerCase()}`;
 };
 
-export class Mesada {
+export class Allowance {
   constructor({ store, log, gerencia }) {
     this.store = store;
     this.log = log;
@@ -57,8 +57,8 @@ export class Mesada {
     return g && g.ligado && Array.isArray(g.cofrinhos) ? g.cofrinhos : null;
   }
 
-  cofre(nome) {
-    return (this.cofrinhos() || []).find((c) => foldText(c.nome) === foldText(nome)) || null;
+  safeBox(name) {
+    return (this.cofrinhos() || []).find((c) => foldText(c.nome) === foldText(name)) || null;
   }
 
   /** Ligada aqui, com a integração do GerencIA ligada: [[nome, {fixo, ponto}]] de quem participa. */
@@ -74,71 +74,71 @@ export class Mesada {
    * os pontos contam do fim do último pagamento, e o fixo, os dias que faltam pagar.
    */
   contas(p) {
-    const regras = this.regras();
-    if (!regras.length) return [];
+    const ruleList = this.regras();
+    if (!ruleList.length) return [];
     const sc = this.store.data.score;
-    const de = sc.mesada_ate && sc.mesada_ate > p.start ? (sc.mesada_ate < p.end ? sc.mesada_ate : p.end) : p.start;
-    const parte = de === p.start ? 1 : dias(de, p.end) / dias(p.start, p.end);
-    const linhas = tally(sc.entries, regras.map(([n]) => n), de, p.end);
-    return regras.map(([nome, r]) => {
-      const pontos = (linhas.find((l) => l.name === nome) || { points: 0 }).points;
-      return { nome, pontos, valor: valorDe(r, pontos, parte) };
+    const src = sc.mesada_ate && sc.mesada_ate > p.start ? (sc.mesada_ate < p.end ? sc.mesada_ate : p.end) : p.start;
+    const part = src === p.start ? 1 : days(src, p.end) / days(p.start, p.end);
+    const rows = tally(sc.entries, ruleList.map(([n]) => n), src, p.end);
+    return ruleList.map(([name, r]) => {
+      const pointList = (rows.find((l) => l.name === name) || { points: 0 }).points;
+      return { nome: name, pontos: pointList, valor: amountOf(r, pointList, part) };
     });
   }
 
   /** O que a tela mostra do período de agora: cada pessoa com o que já dá e o cofrinho dela no GerencIA. */
   indice(p) {
-    return this.contas(p).map(({ nome, valor }) => {
-      const c = this.cofre(nome);
-      return { nome, valor, ...(c ? { saldo: c.saldo, ...(c.quer ? { quer: c.quer, custa: c.custa, falta: c.falta } : {}) } : {}) };
+    return this.contas(p).map(({ nome: name, valor: value }) => {
+      const c = this.safeBox(name);
+      return { nome: name, valor: value, ...(c ? { saldo: c.saldo, ...(c.quer ? { quer: c.quer, custa: c.custa, falta: c.falta } : {}) } : {}) };
     });
   }
 
   /** O período fechou: o que cada um ganhou vai para a fila (o GerencIA pode estar fechado agora). {Nome: valor}, ou null. */
   fechar(p) {
-    const contas = this.contas(p);
-    if (!contas.length) return null;
-    const novas = contas.filter((c) => c.valor > 0).map((c) => ({ ref: `${p.start}|${p.end}|${c.nome}`, pessoa: c.nome, valor: c.valor, nome: nomeDe(p), data: p.end }));
-    this.store.guardarMesadas(novas, p.end);
-    return Object.fromEntries(contas.map((c) => [c.nome, c.valor]));
+    const accounts = this.contas(p);
+    if (!accounts.length) return null;
+    const newList = accounts.filter((c) => c.valor > 0).map((c) => ({ ref: `${p.start}|${p.end}|${c.nome}`, pessoa: c.nome, valor: c.valor, nome: nameOf(p), data: p.end }));
+    this.store.storeAllowances(newList, p.end);
+    return Object.fromEntries(accounts.map((c) => [c.nome, c.valor]));
   }
 
   /** Os ajustes mudaram: quem ganhou uma mesada agora já abre o cofrinho lá (para dizer o que quer comprar). */
   mudou() {
     this.abrir = new Set(this.regras().map(([n]) => n));
-    return this.enviar();
+    return this.submit();
   }
 
   /** Manda o que está esperando. A mesma mesada mandada de novo não soma lá (o ref), então o que ficou sem resposta vai de novo. */
-  enviar() {
+  submit() {
     if (this.indo) return this.indo;
-    const fila = [...this.store.data.score.mesadas];
-    if ((!fila.length && !this.abrir.size) || !this.cofrinhos()) return Promise.resolve(false);
+    const queue = [...this.store.data.score.mesadas];
+    if ((!queue.length && !this.abrir.size) || !this.cofrinhos()) return Promise.resolve(false);
     this.indo = (async () => {
-      let foi = false;
-      const mandar = async (corpo, depois) => {
+      let wasDone = false;
+      const doSend = async (body, after) => {
         try {
-          await this.gerencia.request("POST", "/api/integracao/cofrinho", corpo);
-          depois();
-          foi = true;
+          await this.gerencia.request("POST", "/api/integracao/cofrinho", body);
+          after();
+          wasDone = true;
           this.ultimo = "";
         } catch (err) {
           if (err.message !== this.ultimo) this.log.warn(`Mesada: ${err.message}`);
           this.ultimo = err.message;
         }
       };
-      for (const nome of [...this.abrir]) {
-        if (this.cofre(nome)) this.abrir.delete(nome);
-        else await mandar({ pessoa: nome, valor: 0 }, () => this.abrir.delete(nome));
+      for (const name of [...this.abrir]) {
+        if (this.safeBox(name)) this.abrir.delete(name);
+        else await doSend({ pessoa: name, valor: 0 }, () => this.abrir.delete(name));
       }
-      for (const { ref, pessoa, valor, nome, data } of fila) {
-        await mandar({ ref, pessoa, valor, nome, data }, () => {
-          this.store.mesadaFoi(ref);
-          this.log.info(`Mesada no cofrinho do GerencIA: ${pessoa}, ${formatMoney(valor)}`);
+      for (const { ref, pessoa: person, valor: value, nome: name, data } of queue) {
+        await doSend({ ref, pessoa: person, valor: value, nome: name, data }, () => {
+          this.store.allowanceSent(ref);
+          this.log.info(`Mesada no cofrinho do GerencIA: ${person}, ${formatMoney(value)}`);
         });
       }
-      if (foi) await this.gerencia.refresh();
-      return foi;
+      if (wasDone) await this.gerencia.refresh();
+      return wasDone;
     })().finally(() => {
       this.indo = null;
     });

@@ -3,12 +3,12 @@ import { API } from "../api/server.js";
 import { CAT, CCAT } from "../core/constants.js";
 import { D, aiOn, isCons } from "../core/state.js";
 import { $, $$, ic, money } from "../helpers/format.js";
-import { clearBusy, desenhar, html, markBusy, travar, valorVivo } from "../shared/lit.js";
+import { clearBusy, draw, html, markBusy, travar, valorVivo } from "../shared/lit.js";
 import { openDialog, requestClose } from "./dialog.js";
 import { dlgT } from "./item-row.js";
 import { nav } from "./nav.js";
 import { uploadPhoto } from "./photos.js";
-import { mudaItem } from "./save-items.js";
+import { changeItem } from "./save-items.js";
 import { fail, toast } from "./toast.js";
 
 // ------------------------------------------------------------------ fotos da internet
@@ -37,39 +37,39 @@ export function webFills(cur, p, withName, cons = false) {
 // A mesma foto com outro endereço e outro tamanho (o servidor só vê os bytes e o nome do arquivo): a tela compara o desenho. Cada foto vira 64 bits
 // (9 × 8 tons de cinza: cada ponto é mais claro que o da direita?); duas com até 4 bits de diferença são a mesma, e fica a maior. Uma foto lisa
 // (todos os bits iguais) ou que não abriu não é comparada.
-function fotoBits(src) {
+function photoBits(src) {
   return new Promise((resolve) => {
     const img = new Image();
-    const fim = setTimeout(() => resolve(null), 6000);
+    const end = setTimeout(() => resolve(null), 6000);
     img.onload = () => {
-      clearTimeout(fim);
+      clearTimeout(end);
       try {
         const c = document.createElement("canvas");
         c.width = 9; c.height = 8;
         const g = c.getContext("2d", { willReadFrequently: true });
         g.fillStyle = "#fff"; g.fillRect(0, 0, 9, 8); // o fundo transparente vira branco
         g.drawImage(img, 0, 0, 9, 8);
-        const d = g.getImageData(0, 0, 9, 8).data, cinza = (i) => d[i * 4] * 0.299 + d[i * 4 + 1] * 0.587 + d[i * 4 + 2] * 0.114;
+        const d = g.getImageData(0, 0, 9, 8).data, gray = (i) => d[i * 4] * 0.299 + d[i * 4 + 1] * 0.587 + d[i * 4 + 2] * 0.114;
         const bits = [];
-        for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) bits.push(cinza(y * 9 + x) > cinza(y * 9 + x + 1) + 6 ? 1 : 0); // a folga: um fundo liso não vira ruído
-        const uns = bits.reduce((a, b) => a + b, 0);
-        resolve(uns === 0 || uns === 64 ? null : bits);
+        for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) bits.push(gray(y * 9 + x) > gray(y * 9 + x + 1) + 6 ? 1 : 0); // a folga: um fundo liso não vira ruído
+        const ones = bits.reduce((a, b) => a + b, 0);
+        resolve(ones === 0 || ones === 64 ? null : bits);
       } catch { resolve(null); }
     };
-    img.onerror = () => { clearTimeout(fim); resolve(null); };
+    img.onerror = () => { clearTimeout(end); resolve(null); };
     img.src = src;
   });
 }
-async function semRepetidas(lista, srcDe) {
-  const bits = await Promise.all(lista.map((x) => fotoBits(srcDe(x))));
-  const fica = [];
-  lista.forEach((x, i) => {
+async function withoutRepeats(itemList, srcOf) {
+  const bits = await Promise.all(itemList.map((x) => photoBits(srcOf(x))));
+  const stays = [];
+  itemList.forEach((x, i) => {
     const b = bits[i], area = (x.w || 0) * (x.h || 0);
-    const igual = b && fica.find((f) => f.b && f.b.reduce((n, v, k) => n + (v !== b[k] ? 1 : 0), 0) <= 4);
-    if (!igual) fica.push({ x, b, area });
-    else if (area > igual.area) Object.assign(igual, { x, area });
+    const isEqual = b && stays.find((f) => f.b && f.b.reduce((n, v, k) => n + (v !== b[k] ? 1 : 0), 0) <= 4);
+    if (!isEqual) stays.push({ x, b, area });
+    else if (area > isEqual.area) Object.assign(isEqual, { x, area });
   });
-  return fica.map((f) => f.x);
+  return stays.map((f) => f.x);
 }
 const webImg = (job, n) => (window.INV_WEB_IMG ? window.INV_WEB_IMG(job, n) : `api/web-photos/${job}/${n}`);
 export function webPhotoSearch({ name, details = "", qty = "1", fills = null, cons = false }) {
@@ -88,7 +88,7 @@ export function webPhotoSearch({ name, details = "", qty = "1", fills = null, co
       onClose: () => { gen++; clearTimeout(timer); if (job) API.del(`api/web-photos/${job}`).catch(() => {}); resolve(got); },
     });
     const dlg = entry.dlg, form = $("[data-wq]", dlg), slot = $('[data-slot="web"]', dlg), ok = $("[data-ok]", dlg);
-    const show = (marca) => { desenhar(marca, slot); };
+    const show = (brand) => { draw(brand, slot); };
     const busy = (msg) => show(html`<div class="wbusy"><span class="spin lg"></span><p><b>${msg}</b><span>Pode levar até um minuto.</span></p></div>`);
     async function start() {
       const q = form.q.value.trim();
@@ -117,7 +117,7 @@ export function webPhotoSearch({ name, details = "", qty = "1", fills = null, co
         show(html`<p class="formerr">${st.msg}</p>${prodCard(false)}`);
         return;
       }
-      results = await semRepetidas(st.results || [], (x) => webImg(job, x.n));
+      results = await withoutRepeats(st.results || [], (x) => webImg(job, x.n));
       if (my !== gen) return;
       show(html`${prodCard(true)}<p class="wsum">${results.length === 1 ? "1 foto encontrada" : `${results.length} fotos encontradas`}.</p>
           <div class="wgrid" role="radiogroup" aria-label="Fotos encontradas">${results.map((x) => html`<button type="button" class="wimg" role="radio" aria-checked="false" data-n="${x.n}">
@@ -178,11 +178,11 @@ export async function addWebPhoto(it) {
   keys.forEach((k) => { before[k] = cur[k]; });
   const body = { ...add };
   if (got.file) Object.assign(body, { photos: [...before.photos, got.file], photoSrc: { ...before.photoSrc, [got.file]: got.src } });
-  await mudaItem(cur, body, before, got.file ? `Foto de ${siteOf(got.src)} adicionada${keys.length ? ", com os dados do produto" : ""}` : "Dados do produto preenchidos");
+  await changeItem(cur, body, before, got.file ? `Foto de ${siteOf(got.src)} adicionada${keys.length ? ", com os dados do produto" : ""}` : "Dados do produto preenchidos");
 }
 
 // ------------------------------------------------------------------ detalhe do item. A ficha aberta já numa parte dela (o data-slot), com
 // o foco no botão marcado de lá
-export let fichaEm = "";
-export function setFichaEm(v) { return (fichaEm = v); }
-export function abrirFichaEm(it, slot) { fichaEm = slot; nav(`#/i/${encodeURIComponent(it.id)}`); }
+export let profileAt = "";
+export function setRecordIn(v) { return (profileAt = v); }
+export function openRecordAt(it, slot) { profileAt = slot; nav(`#/i/${encodeURIComponent(it.id)}`); }

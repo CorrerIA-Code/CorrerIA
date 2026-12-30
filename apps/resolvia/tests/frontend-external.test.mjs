@@ -4,12 +4,12 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { text, click, fire, labels, fakeHass, hostOf } from "./_lit.mjs";
 import { ExternalMixin } from "../frontend/src/components/external.js";
-import { DividirMixin } from "../frontend/src/components/split-tasks.js";
-import { ConsertosMixin } from "../frontend/src/screens/who-repaired.js";
+import { SplitMixin } from "../frontend/src/components/split-tasks.js";
+import { RepairsMixin } from "../frontend/src/screens/who-repaired.js";
 import { F } from "../frontend/src/helpers/util.js";
 import { nothing, html } from "../frontend/vendor/lit-all.min.js";
 
-const Panel = hostOf(ExternalMixin, DividirMixin, ConsertosMixin);
+const Panel = hostOf(ExternalMixin, SplitMixin, RepairsMixin);
 const panel = (ext = { "todo.casa": { "trocar resistencia": "Eletricista", "consertar portao": true } }, answers = {}) => {
   const p = new Panel(fakeHass(answers));
   p._ext = ext;

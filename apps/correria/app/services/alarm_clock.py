@@ -8,80 +8,80 @@ a bateria."""
 from datetime import datetime, time, timedelta
 
 from integrations import house_assist
-from integrations.house_assist import dobrar
+from integrations.house_assist import fold
 from board import catalog
 from board import settings
 
-TITULO, TAG, CANAL = "⏰ Amanhã de manhã", "correria-despertador", "Despertador de amanhã"
-MEIO_DIA = "12:00"
-FOLGA, FOLGA_MAX = 30, 240  # minutos entre o despertador e o compromisso
-JANELA = 2 * 60  # minutos depois do Horário em que o aviso ainda sai
+TITLE, TAG, CHANNEL = "⏰ Amanhã de manhã", "correria-despertador", "Despertador de amanhã"
+NOON = "12:00"
+SLACK, SLACK_MAX = 30, 240  # minutos entre o despertador e o compromisso
+DIALOG = 2 * 60  # minutos depois do Horário em que o aviso ainda sai
 
 
-def celulares(estados, agora):
+def phones(states, now):
     """{person.x: {nome, sabe, certo, alarme, bateria}}: sabe (o celular conta o despertador), certo (e a notícia vale), o próximo alarme na
     hora da casa e a bateria fraca."""
-    por_id = {s.get("entity_id"): s for s in estados}
+    by_id = {s.get("entity_id"): s for s in states}
     out = {}
-    for p in estados:
+    for p in states:
         pid = str(p.get("entity_id") or "")
         if not pid.startswith("person."):
             continue
-        x = {"nome": settings._nome_de(p), "sabe": False, "certo": True, "alarme": None, "bateria": None}
+        x = {"nome": settings._name_of(p), "sabe": False, "certo": True, "alarme": None, "bateria": None}
         for t in (p.get("attributes") or {}).get("device_trackers") or []:
             slug = str(t).split(".", 1)[-1]
-            s = por_id.get(f"sensor.{slug}_next_alarm")
+            s = by_id.get(f"sensor.{slug}_next_alarm")
             if s:
-                x["sabe"], diz = True, str(s.get("state") or "")
+                x["sabe"], says = True, str(s.get("state") or "")
                 try:
-                    a = datetime.fromisoformat(diz.replace("Z", "+00:00")).astimezone(agora.tzinfo)
-                    if a < agora:
+                    a = datetime.fromisoformat(says.replace("Z", "+00:00")).astimezone(now.tzinfo)
+                    if a < now:
                         x["certo"] = False
                     elif not x["alarme"] or a < x["alarme"]:
                         x["alarme"] = a
                 except ValueError:  # «unavailable» é como o app diz que não há despertador
-                    x["certo"] = x["certo"] and diz == "unavailable"
-            b = house_assist._num((por_id.get(f"sensor.{slug}_battery_level") or {}).get("state"))
-            carga = str((por_id.get(f"sensor.{slug}_battery_state") or {}).get("state") or "").lower() in ("charging", "full")
-            if b is not None and b <= catalog.BATERIA_FRACA and not carga:
+                    x["certo"] = x["certo"] and says == "unavailable"
+            b = house_assist._num((by_id.get(f"sensor.{slug}_battery_level") or {}).get("state"))
+            workload = str((by_id.get(f"sensor.{slug}_battery_state") or {}).get("state") or "").lower() in ("charging", "full")
+            if b is not None and b <= catalog.LOW_BATTERY and not workload:
                 x["bateria"] = int(b)
         out[pid] = x
     return out
 
 
-def primeiro(eventos, nome, dia):
+def first(events, name, day):
     """O primeiro compromisso da manhã desse dia, da pessoa ou da casa: {titulo, inicio}, ou None."""
-    meus = [e for e in eventos if isinstance(e, dict) and e.get("titulo") and str(e.get("data") or "") == dia and not e.get("dia_todo") and not e.get("modelo")
-            and "" < str(e.get("inicio") or "") < MEIO_DIA and dobrar(e.get("de") or "casa") in ("casa", dobrar(nome))]
-    return min(meus, key=lambda e: str(e["inicio"]), default=None)
+    mine_list = [e for e in events if isinstance(e, dict) and e.get("titulo") and str(e.get("data") or "") == day and not e.get("dia_todo") and not e.get("modelo")
+            and "" < str(e.get("inicio") or "") < NOON and fold(e.get("de") or "casa") in ("casa", fold(name))]
+    return min(mine_list, key=lambda e: str(e["inicio"]), default=None)
 
 
-def tempo(n):
+def duration(n):
     h, m = divmod(n, 60)
     return " e ".join(x for x in (h and f"{h} hora{'s' if h > 1 else ''}", m and f"{m} minuto{'s' if m > 1 else ''}") if x)
 
 
-def frase(cel, ev, folga, agora):
+def sentence(cel, ev, leeway, now):
     """O que dizer a essa pessoa, ou "" se está tudo certo."""
     if not ev:
         return ""
-    amanha = datetime.combine(agora.date() + timedelta(days=1), time.fromisoformat(ev["inicio"]), agora.tzinfo)
-    a, partes = cel["alarme"], []
-    if cel["sabe"] and cel["certo"] and not (a and a.date() == agora.date()):
-        if not a or a.date() > amanha.date():
-            partes.append("não há despertador")
-        elif a >= amanha:
-            partes.append(f"o despertador está para as {a:%H:%M}")
-        elif amanha - a < timedelta(minutes=folga):
-            partes.append(f"o despertador toca só {tempo(int((amanha - a).total_seconds() // 60))} antes")
+    tomorrow = datetime.combine(now.date() + timedelta(days=1), time.fromisoformat(ev["inicio"]), now.tzinfo)
+    a, parts = cel["alarme"], []
+    if cel["sabe"] and cel["certo"] and not (a and a.date() == now.date()):
+        if not a or a.date() > tomorrow.date():
+            parts.append("não há despertador")
+        elif a >= tomorrow:
+            parts.append(f"o despertador está para as {a:%H:%M}")
+        elif tomorrow - a < timedelta(minutes=leeway):
+            parts.append(f"o despertador toca só {duration(int((tomorrow - a).total_seconds() // 60))} antes")
     if cel["bateria"] is not None:
-        partes.append(f"o celular está com {cel['bateria']}% de bateria")
-    return f"{ev['titulo']} às {ev['inicio']}, e {'. '.join(p if not i else p[0].upper() + p[1:] for i, p in enumerate(partes))}." if partes else ""
+        parts.append(f"o celular está com {cel['bateria']}% de bateria")
+    return f"{ev['titulo']} às {ev['inicio']}, e {'. '.join(p if not i else p[0].upper() + p[1:] for i, p in enumerate(parts))}." if parts else ""
 
 
-def teste(cel, ev, folga, agora):
+def teste(cel, ev, leeway, now):
     """O Testar no meu celular: o aviso de verdade ou, sem nada a avisar, o que o app viu."""
-    if f := frase(cel, ev, folga, agora):
+    if f := sentence(cel, ev, leeway, now):
         return f
     if not ev:
         return "Nenhum compromisso seu amanhã de manhã."

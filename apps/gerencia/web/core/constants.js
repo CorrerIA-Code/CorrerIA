@@ -1,33 +1,33 @@
 /* As listas e os valores fixos da tela. */
 import startingRates from "../../app/tables/starting-rates.json";
-import { PALETA, corDoDia } from "../shared/palette.js";
+import { PALETTE, dayColor } from "../shared/palette.js";
 import { S } from "./state.js";
 
 export const DEMO = !!window.GERENCIA_DEMO;
-export const noCelular = () => typeof matchMedia === 'function' && matchMedia('(hover: none) and (pointer: coarse)').matches;
-export const VERSAO = '1.249.3';
+export const onCellphone = () => typeof matchMedia === 'function' && matchMedia('(hover: none) and (pointer: coarse)').matches;
+export const VERSION = '1.249.6';
 
 // ordem para sugerir cor a um banco novo
-export const CORES_BANCO = ['#62B5FF', '#B99BFF', '#4ED3A6', '#FFA23E', '#FF77A9', '#F2C14E', '#FF8A65', '#3CCBDA', '#FF5A4F', '#8F9BFF', '#8BD45F', '#B5B9C2'];
+export const BANK_COLORS = ['#62B5FF', '#B99BFF', '#4ED3A6', '#FFA23E', '#FF77A9', '#F2C14E', '#FF8A65', '#3CCBDA', '#FF5A4F', '#8F9BFF', '#8BD45F', '#B5B9C2'];
 export const rgbHex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 // as cores das categorias e dos bancos são as da Aparência; uma cor de antes, fora dela, fica guardada e aparece marcada na mais próxima
-export const corNaPaleta = h => {
+export const colorInPalette = h => {
   if (!/^#[0-9a-f]{6}$/i.test(String(h || ''))) return '';
   const c = rgbHex(h), d = x => rgbHex(x).reduce((s, v, i) => s + (v - c[i]) ** 2, 0);
-  return PALETA.map(p => p.fill).reduce((m, x) => (d(x) < d(m) ? x : m));
+  return PALETTE.map(p => p.fill).reduce((m, x) => (d(x) < d(m) ? x : m));
 };
-export const letraDaCor = h => PALETA.find(c => c.fill === corNaPaleta(h)).ink;
+export const colorLetter = h => PALETTE.find(c => c.fill === colorInPalette(h)).ink;
 // a cor do dia (a conta é a do calc.cor_do_dia)
-export const hexDoDia = d => PALETA.find(c => c.id === corDoDia(d)).fill;
+export const hexOfDay = d => PALETTE.find(c => c.id === dayColor(d)).fill;
 
 // O ícone de cada escolha em botões (todo botão com texto tem ícone, padrão da família)
-export const SEG_IC = { investido: 'wallet', gasto: 'card', plano: 'repeat', mes: 'calendar-days', ano: 'calendar', nunca: 'x', milhas: 'plane', trechos: 'plane',
+export const SEC_IC = { investido: 'wallet', gasto: 'card', plano: 'repeat', mes: 'calendar-days', ano: 'calendar', nunca: 'x', milhas: 'plane', trechos: 'plane',
   contagem: 'list-checks', saldo: 'wallet', vantagem: 'gift', BRL: 'wallet', USD: 'wallet', 6: 'calendar', 12: 'calendar', 24: 'calendar' };
-export const TIPO_IC = { cdb: 'bank', lci: 'bank', tesouro: 'bank', poupanca: 'wallet', caixinha: 'package', fundo: 'layers', acoes: 'trend', fii: 'home', ouro: 'zap',
+export const KIND_IC = { cdb: 'bank', lci: 'bank', tesouro: 'bank', poupanca: 'wallet', caixinha: 'package', fundo: 'layers', acoes: 'trend', fii: 'home', ouro: 'zap',
   dinheiro: 'wallet', bens: 'car', previdencia: 'clock', outro: 'dots' };
 // Os tipos com código na bolsa e cotação (o KINDS do stock_quotes.py)
 export const PAPER_KINDS = ['acoes', 'fii'];
-export const TIPOS = [
+export const KINDS = [
   { id: 'cdb', nome: 'CDB', p: { indexador: 'cdi_pct', taxa: 100, liquidez: 'vencimento' } },
   { id: 'lci', nome: 'LCI/LCA', p: { indexador: 'cdi_pct', taxa: 90, liquidez: 'vencimento' } },
   { id: 'tesouro', nome: 'Tesouro', p: { indexador: 'selic_mais', taxa: 0, liquidez: 'diaria' } },
@@ -55,25 +55,25 @@ export const IDX = [
   { id: 'deprecia', nome: 'Perde valor', oculto: true },
 ];
 // perda de valor por ano dos bens, por categoria (as mesmas do InventarIA, e Veículos); muda em Configurações › Opções
-const BENS_CATS = [['imoveis', 'Imóveis', 0], ['veiculos', 'Veículos', 15], ['eletronicos', 'Eletrônicos', 20], ['moveis', 'Móveis', 10], ['decoracao', 'Decoração e arte', 5],
+const ASSET_CATS = [['imoveis', 'Imóveis', 0], ['veiculos', 'Veículos', 15], ['eletronicos', 'Eletrônicos', 20], ['moveis', 'Móveis', 10], ['decoracao', 'Decoração e arte', 5],
   ['colecao', 'Colecionáveis', 0], ['cozinha', 'Cozinha e bar', 10], ['texteis', 'Tapetes e têxteis', 15], ['plantas', 'Plantas', 0], ['livros', 'Livros e jogos', 5],
   ['pets', 'Pets', 15], ['saude', 'Saúde', 10], ['vestuario', 'Roupas e calçados', 25], ['utilidades', 'Utilidades', 10], ['outros', 'Outros', 10]];
 // As categorias dos bens são as do InventarIA (lá dá para renomear, criar e excluir), mais Imóveis e Veículos;
 // sem o InventarIA, as de costume. Categoria nova começa perdendo 10% ao ano.
-export function catsBens() {
+export function assetCats() {
   const inv = S.bens && S.bens.ok && S.bens.todas && S.bens.todas.length ? S.bens.todas.map(c => [c.id, c.nome, c.taxa]) : null;
-  if (!inv) return BENS_CATS;
-  const extra = BENS_CATS.filter(([k]) => (k === 'imoveis' || k === 'veiculos') && !inv.some(c => c[0] === k));
+  if (!inv) return ASSET_CATS;
+  const extra = ASSET_CATS.filter(([k]) => (k === 'imoveis' || k === 'veiculos') && !inv.some(c => c[0] === k));
   return [...extra, ...inv];
 }
-export const nomeCatBem = k => (catsBens().find(c => c[0] === k) || BENS_CATS.find(c => c[0] === k) || [k, (S.bens && S.bens.categorias || []).find(c => c.id === k)?.nome || 'Outros'])[1];
-export function taxaBem(k) {
+export const assetCatName = k => (assetCats().find(c => c[0] === k) || ASSET_CATS.find(c => c[0] === k) || [k, (S.bens && S.bens.categorias || []).find(c => c.id === k)?.nome || 'Outros'])[1];
+export function assetRate(k) {
   const v = (S.d.ajustes.bens_taxas || {})[k];
-  return v != null && v !== '' && !isNaN(+v) ? +v : ((BENS_CATS.find(c => c[0] === k) || [])[2] ?? 10);
+  return v != null && v !== '' && !isNaN(+v) ? +v : ((ASSET_CATS.find(c => c[0] === k) || [])[2] ?? 10);
 }
 
-export const INDICES_PADRAO = { ...startingRates.data, auto: true, fonte: 'padrao', atualizado_em: null, datas: {}, erro: null };
-export const AJUSTES_PADRAO = { tema: 'auto', cor: '#62B5FF', cor_dia: true, corrigir: true, sensores: false, sensores_v: 2, ia_entidade: '', ia_fotos: '', ia_pesquisa: '', voz_motor: '', bens: true, bens_taxas: {}, dicas_fora: [], integracao: true, ia: true, dicas: true, prever_dia: true,
+export const DEFAULT_INDICES = { ...startingRates.data, auto: true, fonte: 'padrao', atualizado_em: null, datas: {}, erro: null };
+export const DEFAULT_SETTINGS = { tema: 'auto', cor: '#62B5FF', cor_dia: true, corrigir: true, sensores: false, sensores_v: 2, ia_entidade: '', ia_fotos: '', ia_pesquisa: '', voz_motor: '', bens: true, bens_taxas: {}, dicas_fora: [], integracao: true, ia: true, dicas: true, prever_dia: true,
   op_cdi: null, op_pre: null, op_ipca: null, op_aviso: false, op_para: [], op_hora: '10:00', op_dias: 1, op_simular: 10000,
   mes_fecha: 'ultimo', mes_dia: 10, mes_fixo: '', dividir: false, reembolsos: false, pix: {}, financia: false, reserva_meta: 6, ano_inv: '', ano_conta: [], hora_on: false, hora_fixo: '', hora_valor: 0, hora_mes: 160, hora_aviso: false, hora_aviso_hora: '18:00', hora_aviso_dias: [1, 2, 3, 4, 5], hora_aviso_para: [], hora_folgas: [], en_cada: 0, en_aviso: false, en_para: [],
   ben_auto: false, ben_dias: 30, ben_hora: '10:00', ben_para: [], oportunidades: true, graficos_ordem: [], graficos_ocultos: [], agora_ordem: [], agora_ocultos: [], relatorio_ordem: [], relatorio_ocultos: [], backup_auto: true, avisos_vistos: [],

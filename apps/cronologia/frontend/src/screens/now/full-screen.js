@@ -1,7 +1,7 @@
 // A Tela cheia: o botão, o que ela pede e o relógio grande. Mixed into <cronologia-app>.
 import { html, svg, nothing } from "../../../vendor/lit-all.min.js";
 import { parentHass } from "../../api/api.js";
-import { TEMPO_IC } from "./panel-cards.js";
+import { WEATHER_IC } from "./panel-cards.js";
 import { hm } from "../../helpers/util.js";
 import { EMBED_CHAT, icon } from "../../core/keys.js";
 
@@ -22,7 +22,7 @@ export const FullScreen = (Base) => class extends Base {
       : null;
     const t = w && w.attributes ? Number(w.attributes.temperature) : NaN;
     const temp = Number.isFinite(t)
-      ? html`<span class="full-temp" title=${w.attributes.friendly_name || "Tempo"}>${icon(TEMPO_IC[w.state] || "cloud")}${Math.round(t)}°</span>`
+      ? html`<span class="full-temp" title=${w.attributes.friendly_name || "Tempo"}>${icon(WEATHER_IC[w.state] || "cloud")}${Math.round(t)}°</span>`
       : nothing;
     return html`<span class="full-clock">${icon("clock-3", "fc-ic")}${hm(new Date(this._now))}${temp}</span>`;
   }
@@ -47,12 +47,12 @@ export const FullScreen = (Base) => class extends Base {
    * Dentro do CorrerIA, o Adicionar laranja depois do Sair da tela cheia; o toque manda ao CorrerIA o lugar do botão ({painel: "adicionar", x, y, w,
    * h}), e o menu dos apps dele abre embaixo, por cima do painel.
    */
-  _renderAddPainel(tell) {
-    const abre = (e) => {
+  _renderAddPanel(tell) {
+    const opens = (e) => {
       const r = e.currentTarget.getBoundingClientRect();
       tell("adicionar", { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) });
     };
-    return html`<button class="full-btn add" @click=${abre} aria-haspopup="true" aria-label="Adicionar" title="Adicionar">${icon("plus")}<span class="top-lbl">Adicionar</span></button>`;
+    return html`<button class="full-btn add" @click=${opens} aria-haspopup="true" aria-label="Adicionar" title="Adicionar">${icon("plus")}<span class="top-lbl">Adicionar</span></button>`;
   }
 
   /** Agora, on a big screen (like the MemorIA): the title with the button of the Tela cheia at its right (on, the same place leaves it). */
@@ -62,18 +62,18 @@ export const FullScreen = (Base) => class extends Base {
     // inside the CorrerIA: the clock only (the CorrerIA has its own Sair da tela cheia)
     if (this._embed) {
       // Inside the CorrerIA, its Conversa and its Sair da tela cheia here at the top (no strip at its side)
-      const tell = (acao, extra) => this._tellParent(acao, extra);
+      const tell = (action, extra) => this._tellParent(action, extra);
       const c = this._conv || {};
       // O número, com o desenho do número do Agora; com um CorrerIA de antes, só o ponto
-      const conversar = c.novas ? `Conversar: ${c.novas} ${c.novas === 1 ? "mensagem não lida" : "mensagens não lidas"}` : "Conversar";
+      const talk = c.novas ? `Conversar: ${c.novas} ${c.novas === 1 ? "mensagem não lida" : "mensagens não lidas"}` : "Conversar";
       const chat = EMBED_CHAT
-        ? html`<button class="full-btn conv ${c.aberta ? "on" : ""} ${c.novidade && !c.novas ? "novo" : ""}" aria-pressed=${c.aberta ? "true" : "false"} @click=${() => tell("conversa")} aria-label=${conversar} title=${conversar}>${icon("message-circle")}<span class="top-lbl">Conversar</span>${c.novas ? html`<span class="side-badge" aria-hidden="true">${c.novas > 99 ? "99+" : c.novas}</span>` : nothing}</button>
-            <button class="full-btn" @click=${() => tell("sair")} aria-label="Sair da tela cheia" title="Sair da tela cheia">${icon("minimize")}<span class="top-lbl">Sair da tela cheia</span></button>${c.adicionar ? this._renderAddPainel(tell) : nothing}`
+        ? html`<button class="full-btn conv ${c.aberta ? "on" : ""} ${c.novidade && !c.novas ? "novo" : ""}" aria-pressed=${c.aberta ? "true" : "false"} @click=${() => tell("conversa")} aria-label=${talk} title=${talk}>${icon("message-circle")}<span class="top-lbl">Conversar</span>${c.novas ? html`<span class="side-badge" aria-hidden="true">${c.novas > 99 ? "99+" : c.novas}</span>` : nothing}</button>
+            <button class="full-btn" @click=${() => tell("sair")} aria-label="Sair da tela cheia" title="Sair da tela cheia">${icon("minimize")}<span class="top-lbl">Sair da tela cheia</span></button>${c.adicionar ? this._renderAddPanel(tell) : nothing}`
         : nothing;
       // The quick request (the CorrerIA 1.51.0 says it takes it: pedir). Depois do relógio
-      const pedir = EMBED_CHAT && on && c.pedir ? this._renderPedir() : nothing;
+      const askFor = EMBED_CHAT && on && c.pedir ? this._renderRequest() : nothing;
       // The Anotações of the MemorIA, before the Conversar (with it open, the button closes it and shows the sheet); Always with the MemorIA
-      // answering, and the sheet opens in the place of the Conversa (_renderPainel9) 1.193.0: com o YouTube aberto (e não fixado), abrir as
+      // answering, and the sheet opens in the place of the Conversa (_renderPanel9) 1.193.0: com o YouTube aberto (e não fixado), abrir as
       // Anotações fecha o YouTube como fecha a Conversa
       const guest = c.youtube_aberto ? "youtube" : c.spotify_aberto ? "spotify" : c.radio_aberto ? "radio" : c.aberta ? "conversa" : "";
       const memo = on ? this._renderMemoBtn(!!(EMBED_CHAT && guest), () => tell(guest)) : nothing;
@@ -88,19 +88,19 @@ export const FullScreen = (Base) => class extends Base {
         ? html`<button class="full-btn spotify-btn ${c.radio_aberto ? "on" : ""}" aria-pressed=${c.radio_aberto ? "true" : "false"} @click=${() => tell("radio")} aria-label="Rádio" title="Rádio">${icon("radio")}<span class="top-lbl">Rádio</span></button>`
         : nothing;
       // A Visita, que tira os remédios e as contas do painel; o toque manda {painel: "visita"}
-      const comVisita = this._comVisita();
-      const visitaDiz = comVisita ? "Visita em casa: mostrar tudo de novo" : "Visita em casa: esconder o dinheiro, os remédios e as contas";
-      const visita = EMBED_CHAT && on && c.visita != null
-        ? html`<button class="full-btn visita-btn ${comVisita ? "on" : ""}" aria-pressed=${comVisita ? "true" : "false"} @click=${() => tell("visita")} aria-label=${visitaDiz} title=${visitaDiz}>${icon("eye-off")}<span class="top-lbl">Visita</span></button>`
+      const withVisitor = this._withVisit();
+      const visitSays = withVisitor ? "Visita em casa: mostrar tudo de novo" : "Visita em casa: esconder o dinheiro, os remédios e as contas";
+      const visit = EMBED_CHAT && on && c.visita != null
+        ? html`<button class="full-btn visita-btn ${withVisitor ? "on" : ""}" aria-pressed=${withVisitor ? "true" : "false"} @click=${() => tell("visita")} aria-label=${visitSays} title=${visitSays}>${icon("eye-off")}<span class="top-lbl">Visita</span></button>`
         : nothing;
       // O Procurar sempre logo depois do relógio (com o Pedir algo, entre os dois)
-      return html`<div class="title-row">${h1}${on ? this._fullClock() : nothing}${on ? this._pnBuscaCampo() : nothing}${pedir}${memo}${yt}${spotify}${radio}${visita}${chat}</div>`;
+      return html`<div class="title-row">${h1}${on ? this._fullClock() : nothing}${on ? this._pnSearchField() : nothing}${askFor}${memo}${yt}${spotify}${radio}${visit}${chat}</div>`;
     }
     if (!on) return h1; // Fora da Tela cheia, o botão vai com as ações do alto (_fullTopBtn)
     const label = "Sair da tela cheia";
     // In the Tela cheia, the clock, big (for the TV); The Anotações of the MemorIA before the Sair 1.149.0: o Procurar da tela inteira logo depois
     // do relógio, como dentro do CorrerIA
-    return html`<div class="title-row">${h1}${on ? this._fullClock() : nothing}${on ? this._pnBuscaCampo() : nothing}${on ? this._renderMemoBtn() : nothing}<button class="full-btn" @click=${() => this._setFull(!on)} aria-label=${label} title=${label}>${icon(on ? "minimize" : "maximize")}${on ? html`<span class="top-lbl">${label}</span>` : nothing}</button></div>`;
+    return html`<div class="title-row">${h1}${on ? this._fullClock() : nothing}${on ? this._pnSearchField() : nothing}${on ? this._renderMemoBtn() : nothing}<button class="full-btn" @click=${() => this._setFull(!on)} aria-label=${label} title=${label}>${icon(on ? "minimize" : "maximize")}${on ? html`<span class="top-lbl">${label}</span>` : nothing}</button></div>`;
   }
 
   /**
@@ -108,14 +108,14 @@ export const FullScreen = (Base) => class extends Base {
    * what is written goes to the Conversa of the CorrerIA without opening it, and the answer shows under the line, with Sim
    * and Não when the AI waits for the yes, Abrir na Conversa and the X.
    */
-  _renderPedir() {
-    const p = this._pedido;
-    const ocupado = !!(p && p.enviando);
-    const send = (texto) => {
-      texto = String(texto || "").trim().slice(0, 300);
-      if (!texto || ocupado) return;
-      this._tellParent("pedir", { texto });
-      this._setPedido({ enviando: true, texto });
+  _renderRequest() {
+    const p = this._request;
+    const busy = !!(p && p.enviando);
+    const send = (text) => {
+      text = String(text || "").trim().slice(0, 300);
+      if (!text || busy) return;
+      this._tellParent("pedir", { texto: text });
+      this._setRequest({ enviando: true, texto: text });
     };
     const resp = p && (p.enviando || p.resposta || p.erro)
       ? html`<div class="pn-resp ${p.erro ? "erro" : ""}" role="status" aria-live="polite">
@@ -126,28 +126,28 @@ export const FullScreen = (Base) => class extends Base {
                 ${p.confirmar
                   ? html`<button type="button" class="btn outline sm" @click=${() => send("Não")}>${icon("x")}Não</button><button type="button" class="btn primary sm" @click=${() => send("Sim")}>${icon("check")}Sim</button>`
                   : nothing}
-                <button type="button" class="btn outline sm" @click=${() => { this._setPedido(null); this._tellParent("conversa"); }}>${icon("message-circle")}Abrir na Conversa</button>
-                <button type="button" class="icon-btn" aria-label="Fechar a resposta" title="Fechar" @click=${() => this._setPedido(null)}>${icon("x")}</button>
+                <button type="button" class="btn outline sm" @click=${() => { this._setRequest(null); this._tellParent("conversa"); }}>${icon("message-circle")}Abrir na Conversa</button>
+                <button type="button" class="icon-btn" aria-label="Fechar a resposta" title="Fechar" @click=${() => this._setRequest(null)}>${icon("x")}</button>
               </div>`}
         </div>`
       : nothing;
-    return html`<form class="pn-pedir ${ocupado ? "ocupado" : ""}" role="search" @submit=${(e) => {
+    return html`<form class="pn-pedir ${busy ? "ocupado" : ""}" role="search" @submit=${(e) => {
       e.preventDefault();
       const i = e.currentTarget.querySelector("input");
       send(i.value);
       i.value = "";
     }}>
-      ${icon("sparkles")}<input type="text" enterkeyhint="send" maxlength="300" autocomplete="off" placeholder="Pedir algo…" aria-label="Pedir algo à IA, sem abrir a Conversa" ?disabled=${ocupado} />
-      <button type="submit" class="pn-pedir-bt" aria-label="Enviar" title="Enviar" ?disabled=${ocupado}>${icon(ocupado ? "loader-circle" : "send")}</button>
+      ${icon("sparkles")}<input type="text" enterkeyhint="send" maxlength="300" autocomplete="off" placeholder="Pedir algo…" aria-label="Pedir algo à IA, sem abrir a Conversa" ?disabled=${busy} />
+      <button type="submit" class="pn-pedir-bt" aria-label="Enviar" title="Enviar" ?disabled=${busy}>${icon(busy ? "loader-circle" : "send")}</button>
       ${resp}
     </form>`;
   }
 
   /** The answer stays until it is closed, waits for the yes, or (an answer only) for 40 seconds. */
-  _setPedido(p) {
-    this._pedido = p;
+  _setRequest(p) {
+    this._request = p;
     clearTimeout(this._pedidoFim);
-    if (p && !p.enviando && !p.confirmar) this._pedidoFim = setTimeout(() => (this._pedido = null), 40000);
+    if (p && !p.enviando && !p.confirmar) this._pedidoFim = setTimeout(() => (this._request = null), 40000);
   }
 
   /**

@@ -1,17 +1,17 @@
 // Todo o CSS do app, na ordem em que vale: primeiro o que é igual nos apps em Lit, depois o deste app.
 import { unsafeCSS } from "../../vendor/lit-all.min.js";
-import { graficosStyles } from "../screens/charts.js";
-import { acessoStyles } from "../shared/access.js";
-import { memoriaIaStyles } from "../shared/ai-memory.js";
-import { buscaStyles } from "../shared/search.js";
-import { guardaStyles } from "../shared/unsaved-changes.js";
-import { comprasStyles } from "../screens/shopping-list.js";
-import { cardapioStyles } from "../screens/week-menu.js";
-import { gravarStyles } from "../screens/record.js";
-import { fotosStyles } from "../components/photos.js";
+import { chartsStyles } from "../screens/charts.js";
+import { accessStyles } from "../shared/access.js";
+import { aiMemoryStyles } from "../shared/ai-memory.js";
+import { searchStyles } from "../shared/search.js";
+import { storeStyles } from "../shared/unsaved-changes.js";
+import { shoppingStyles } from "../screens/shopping-list.js";
+import { mealPlanStyles } from "../screens/week-menu.js";
+import { recordStyles } from "../screens/record.js";
+import { photosStyles } from "../components/photos.js";
 import { wifiStyles } from "../screens/wifi.js";
-import { dadosAvisoStyles } from "../shared/data-notice.js";
-import { comecoStyles } from "../shared/first-steps.js";
+import { noticeDataStyles } from "../shared/data-notice.js";
+import { beginningStyles } from "../shared/first-steps.js";
 import { aboutStyles } from "../shared/about.js";
 import { lookStyles } from "../shared/look.js";
 import { chatStyles } from "../shared/chat.js";
@@ -52,20 +52,20 @@ export const appStyles = [
   coversStyles,
   detailsStyles,
   aboutStyles,
-  graficosStyles,
+  chartsStyles,
   unsafeCSS(lookStyles),
   unsafeCSS(chatStyles),
   unsafeCSS(usageStyles),
-  unsafeCSS(memoriaIaStyles),
-  unsafeCSS(acessoStyles),
-  unsafeCSS(buscaStyles),
-  unsafeCSS(comprasStyles),
-  unsafeCSS(cardapioStyles),
-  unsafeCSS(gravarStyles),
-  unsafeCSS(fotosStyles),
+  unsafeCSS(aiMemoryStyles),
+  unsafeCSS(accessStyles),
+  unsafeCSS(searchStyles),
+  unsafeCSS(shoppingStyles),
+  unsafeCSS(mealPlanStyles),
+  unsafeCSS(recordStyles),
+  unsafeCSS(photosStyles),
   unsafeCSS(wifiStyles),
-  unsafeCSS(guardaStyles),
-  unsafeCSS(dadosAvisoStyles),
-  unsafeCSS(comecoStyles),
+  unsafeCSS(storeStyles),
+  unsafeCSS(noticeDataStyles),
+  unsafeCSS(beginningStyles),
   unsafeCSS(equipPickerStyles),
 ];

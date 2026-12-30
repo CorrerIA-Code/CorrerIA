@@ -47,7 +47,7 @@ def wait_port(port, t=10):
 
 tmp = Path(tempfile.mkdtemp(prefix="memoria-janela-"))
 (tmp / "media").mkdir()
-subprocess.run(["node", "-e", "import('./tests/fixtures/home.mjs').then((m) => require('fs').writeFileSync(process.argv[1], JSON.stringify(m.casa(Date.now()))))", str(tmp / "memoria.json")], cwd=REPO, check=True)
+subprocess.run(["node", "-e", "import('./tests/fixtures/home.mjs').then((m) => require('fs').writeFileSync(process.argv[1], JSON.stringify(m.home(Date.now()))))", str(tmp / "memoria.json")], cwd=REPO, check=True)
 ha_port, port = free_port(), free_port()
 env = dict(os.environ, FAKE_HA_PORT=str(ha_port), FAKE_MEDIA_DIR=str(tmp / "media"))
 procs = [subprocess.Popen(["node", "dev/fake-ha.mjs"], cwd=REPO, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)]
@@ -58,13 +58,13 @@ check(wait_port(port), "o servidor subiu")
 BASE = f"http://127.0.0.1:{port}"
 
 
-def dados():
+def data():
     with urllib.request.urlopen(f"{BASE}/api/export/json") as r:
         return json.loads(r.read().decode("utf-8"))
 
 
 # a página em volta (o CorrerIA), da mesma origem: o quadro, e cada aviso que chega dele guardado em window.avisos
-CASCA = """<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%}iframe{border:0;width:100%;height:100%;display:block}</style></head>
+SHELL_UI = """<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%}iframe{border:0;width:100%;height:100%;display:block}</style></head>
 <body><iframe id="q"></iframe><script>
 window.avisos = [];
 addEventListener('message', (e) => { if (e.source === document.getElementById('q').contentWindow && e.origin === location.origin) window.avisos.push(e.data); });
@@ -74,7 +74,7 @@ window.ordem = (msg) => document.getElementById('q').contentWindow.postMessage(m
 </script></body></html>"""
 
 
-def esperar(pg, pred, ms=8000):
+def wait(pg, pred, ms=8000):
     end = time.time() + ms / 1000
     while time.time() < end:
         av = pg.evaluate("window.avisos")
@@ -89,10 +89,10 @@ try:
         b = p.chromium.launch()
         for scheme, w, h in (("dark", 390, 844), ("light", 320, 640), ("light", 1280, 860)):
             tag = f"{scheme} {w}px"
-            movel = w < 1000
-            ctx = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=2 if movel else 1, color_scheme=scheme, has_touch=movel, is_mobile=movel)
+            furniture = w < 1000
+            ctx = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=2 if furniture else 1, color_scheme=scheme, has_touch=furniture, is_mobile=furniture)
             ctx.set_default_timeout(8000)
-            ctx.route(f"{BASE}/casca.html", lambda r: r.fulfill(status=200, content_type="text/html; charset=utf-8", body=CASCA))
+            ctx.route(f"{BASE}/casca.html", lambda r: r.fulfill(status=200, content_type="text/html; charset=utf-8", body=SHELL_UI))
             pg = ctx.new_page()
             errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -103,7 +103,7 @@ try:
 
             # ---- o bloco: só a janela, na página toda; salva de verdade e avisa salvo com o nome
             pg.evaluate("window.abrir('./?novo=bloco&janela=1')")
-            av = esperar(pg, lambda a: any(x.get("novo") == "pronto" for x in a))
+            av = wait(pg, lambda a: any(x.get("novo") == "pronto" for x in a))
             check({"novo": "pronto", "tipo": "bloco"} in av, f"{tag}: bloco: o aviso pronto ({av})")
             sheet = app.locator(".sheet")
             check(sheet.locator(".sheet-head h3").inner_text().strip() == "Novo bloco", f"{tag}: bloco: a janela Novo bloco de sempre")
@@ -117,42 +117,42 @@ try:
             pg.screenshot(path=str(SHOTS / f"janela-{scheme}-{w}-bloco.png"))
             sheet.locator("input[type=text]").first.fill(f"Caderno da Ana {w}")
             sheet.locator(".sheet-actions .btn.primary").click()
-            av = esperar(pg, lambda a: any(x.get("novo") in ("salvo", "fechou") for x in a))
+            av = wait(pg, lambda a: any(x.get("novo") in ("salvo", "fechou") for x in a))
             check({"novo": "salvo", "tipo": "bloco", "nome": f"Caderno da Ana {w}"} in av and not any(x.get("novo") == "fechou" for x in av), f"{tag}: bloco: o aviso salvo com o nome, sem o fechou ({av})")
-            check(any(x["name"] == f"Caderno da Ana {w}" for x in dados()["blocks"]), f"{tag}: bloco: gravado de verdade")
+            check(any(x["name"] == f"Caderno da Ana {w}" for x in data()["blocks"]), f"{tag}: bloco: gravado de verdade")
             check(pg.evaluate("history.length") == hist0, f"{tag}: bloco: nenhuma entrada no histórico ({pg.evaluate('history.length')} e {hist0})")
 
             # ---- a categoria: a ordem fechar sem mudança fecha
             pg.evaluate("window.abrir('./?novo=categoria&janela=1')")
-            av = esperar(pg, lambda a: any(x.get("novo") == "pronto" for x in a))
+            av = wait(pg, lambda a: any(x.get("novo") == "pronto" for x in a))
             check({"novo": "pronto", "tipo": "categoria"} in av, f"{tag}: categoria: pronto")
             pg.evaluate("window.ordem({novo: 'fechar'})")
-            av = esperar(pg, lambda a: any(x.get("novo") == "fechou" for x in a))
+            av = wait(pg, lambda a: any(x.get("novo") == "fechou" for x in a))
             check({"novo": "fechou", "tipo": "categoria"} in av, f"{tag}: categoria: fechar sem mudança fecha ({av})")
             # com mudança: a pergunta; o fechar de novo fecha sem salvar
             pg.evaluate("window.abrir('./?novo=categoria&janela=1')")
-            esperar(pg, lambda a: any(x.get("novo") == "pronto" for x in a))
+            wait(pg, lambda a: any(x.get("novo") == "pronto" for x in a))
             app.locator(".sheet input[type=text]").first.fill("Receitas de Beto")
             pg.evaluate("window.ordem({novo: 'fechar'})")
             pg.wait_for_timeout(500)
             check(app.locator(".sair-caixa").is_visible() and not any(x.get("novo") == "fechou" for x in pg.evaluate("window.avisos")), f"{tag}: categoria: com mudança, a pergunta Salvar as mudanças?")
             pg.screenshot(path=str(SHOTS / f"janela-{scheme}-{w}-pergunta.png"))
             pg.evaluate("window.ordem({novo: 'fechar'})")
-            av = esperar(pg, lambda a: any(x.get("novo") == "fechou" for x in a))
+            av = wait(pg, lambda a: any(x.get("novo") == "fechou" for x in a))
             check({"novo": "fechou", "tipo": "categoria"} in av, f"{tag}: categoria: o fechar com a pergunta aberta fecha sem salvar ({av})")
-            check(not any(c["name"] == "Receitas de Beto" for c in dados()["categories"]), f"{tag}: categoria: não foi gravada")
+            check(not any(c["name"] == "Receitas de Beto" for c in data()["categories"]), f"{tag}: categoria: não foi gravada")
             # salvar uma: o aviso salvo com o nome
             pg.evaluate("window.abrir('./?novo=categoria&janela=1')")
-            esperar(pg, lambda a: any(x.get("novo") == "pronto" for x in a))
+            wait(pg, lambda a: any(x.get("novo") == "pronto" for x in a))
             app.locator(".sheet input[type=text]").first.fill(f"Viagens {w}")
             app.locator(".sheet .btn.primary").click()
-            av = esperar(pg, lambda a: any(x.get("novo") in ("salvo", "fechou") for x in a))
+            av = wait(pg, lambda a: any(x.get("novo") in ("salvo", "fechou") for x in a))
             check({"novo": "salvo", "tipo": "categoria", "nome": f"Viagens {w}"} in av, f"{tag}: categoria: salvo ({av})")
-            check(any(c["name"] == f"Viagens {w}" for c in dados()["categories"]), f"{tag}: categoria: gravada de verdade")
+            check(any(c["name"] == f"Viagens {w}" for c in data()["categories"]), f"{tag}: categoria: gravada de verdade")
 
             # ---- a folha: Escrever, no bloco escolhido; e o X da janela avisa fechou
             pg.evaluate("window.abrir('./?novo=folha&janela=1')")
-            av = esperar(pg, lambda a: any(x.get("novo") == "pronto" for x in a))
+            av = wait(pg, lambda a: any(x.get("novo") == "pronto" for x in a))
             check({"novo": "pronto", "tipo": "folha"} in av and app.locator(".sheet .sheet-head h3").inner_text().strip() == "Nova folha", f"{tag}: folha: a janela Nova folha")
             pg.screenshot(path=str(SHOTS / f"janela-{scheme}-{w}-folha.png"))
             # o Colar mensagem (uma sub-janela) abre e volta pelo botão dela, sem entrada no histórico
@@ -165,24 +165,24 @@ try:
             app.locator(".sheet .new-strip .main").click()
             pg.wait_for_timeout(300)
             check(app.locator(".sheet .sheet-head h3").inner_text().strip() == "Escrever", f"{tag}: folha: o Escrever fica na janela")
-            alvo = app.locator(".sheet .block-pick .pick").nth(0)
-            nome_bloco = alvo.inner_text().strip() if alvo.count() else ""
-            if alvo.count():
-                alvo.click()
+            target = app.locator(".sheet .block-pick .pick").nth(0)
+            block_name = target.inner_text().strip() if target.count() else ""
+            if target.count():
+                target.click()
             app.locator(".sheet textarea").fill(f"Lista da Ana {w}\nPão e café")
             app.locator(".sheet .sheet-actions .btn.primary").click()
-            av = esperar(pg, lambda a: any(x.get("novo") in ("salvo", "fechou") for x in a))
+            av = wait(pg, lambda a: any(x.get("novo") in ("salvo", "fechou") for x in a))
             check({"novo": "salvo", "tipo": "folha", "nome": f"Lista da Ana {w}"} in av, f"{tag}: folha: salvo com a primeira linha ({av})")
-            check(any(pg_["text"].startswith(f"Lista da Ana {w}") for pg_ in dados()["pages"]), f"{tag}: folha: gravada de verdade (no bloco {nome_bloco})")
+            check(any(pg_["text"].startswith(f"Lista da Ana {w}") for pg_ in data()["pages"]), f"{tag}: folha: gravada de verdade (no bloco {block_name})")
             pg.evaluate("window.abrir('./?novo=folha&janela=1')")
-            esperar(pg, lambda a: any(x.get("novo") == "pronto" for x in a))
+            wait(pg, lambda a: any(x.get("novo") == "pronto" for x in a))
             app.locator(".sheet .sheet-head button[aria-label=Fechar]").click()
-            av = esperar(pg, lambda a: any(x.get("novo") == "fechou" for x in a))
+            av = wait(pg, lambda a: any(x.get("novo") == "fechou" for x in a))
             check({"novo": "fechou", "tipo": "folha"} in av, f"{tag}: folha: o X avisa fechou ({av})")
 
             # ---- um tipo que não há
             pg.evaluate("window.abrir('./?novo=consumivel&janela=1')")
-            av = esperar(pg, lambda a: any(x.get("novo") == "fechou" for x in a))
+            av = wait(pg, lambda a: any(x.get("novo") == "fechou" for x in a))
             check({"novo": "fechou", "tipo": "consumivel", "erro": "tipo"} in av and not any(x.get("novo") == "pronto" for x in av), f"{tag}: um tipo que não há: fechou com erro ({av})")
             check(pg.evaluate("history.length") == hist0, f"{tag}: no fim, nenhuma entrada no histórico do navegador")
 
@@ -194,19 +194,19 @@ try:
             pg.wait_for_timeout(600)
             check(app.locator(".sheet .sheet-head h3").inner_text().strip() == "Novo bloco" and app.locator(".page").count() >= 1, f"{tag}: /novo/bloco: o app com a janela Novo bloco")
             check(app.evaluate("(el) => !!(history.state && history.state.rvSheet)"), f"{tag}: /novo/bloco: com a entrada de sempre no histórico")
-            novos = [x for x in pg.evaluate("window.avisos") if isinstance(x, dict) and "novo" in x]
-            check(novos == [], f"{tag}: /novo/bloco: fora do modo janela, nenhum aviso ({novos})")
+            new_ones = [x for x in pg.evaluate("window.avisos") if isinstance(x, dict) and "novo" in x]
+            check(new_ones == [], f"{tag}: /novo/bloco: fora do modo janela, nenhum aviso ({new_ones})")
 
             # ---- /folha/<id> (o Como se faz do ResolvIA e do CronologIA): o bloco dela, nela; uma que não há, os Blocos
-            pede = "(p) => document.getElementById('q').contentWindow.postMessage({type: 'home-assistant/properties', route: {path: p}}, '*')"
+            asks = "(p) => document.getElementById('q').contentWindow.postMessage({type: 'home-assistant/properties', route: {path: p}}, '*')"
             pg.evaluate("window.abrir('./')")
             app.locator(".page-title").first.wait_for()
             pg.wait_for_timeout(500)
             p = app.evaluate("(el) => { const p = el._data.pages.find((x) => x.text.trim() && (!el._pad || x.block !== el._pad.block)); return [p.id, p.block]; }")
-            pg.evaluate(pede, f"/folha/{p[0]}")
+            pg.evaluate(asks, f"/folha/{p[0]}")
             pg.wait_for_timeout(600)
             check(app.evaluate("(el) => [el._pad.page, el._path]") == [p[0], f"/bloco/{p[1]}"], f"{tag}: /folha/<id> abre o bloco na folha")
-            pg.evaluate(pede, "/folha/naoexiste")
+            pg.evaluate(asks, "/folha/naoexiste")
             pg.wait_for_timeout(600)
             check(app.evaluate("(el) => el._path") == "/blocos" and "não existe mais" in app.locator(".toast").inner_text(), f"{tag}: uma folha que não existe mais: os Blocos, com o aviso")
             check(not errs, f"{tag}: sem erros na página {errs[:2]}")

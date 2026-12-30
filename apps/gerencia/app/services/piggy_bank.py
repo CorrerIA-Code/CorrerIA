@@ -3,7 +3,7 @@ verdade continua com a casa: nada daqui entra no Caixa, nos investimentos nem no
 
 `cofrinhos` nos dados: [{"id", "nome", "quer": {"nome", "valor"}, "mov": [{"id", "data", "nome", "valor", "ref"?}]}]. O valor de um
 movimento é positivo no que entra e negativo no que sai. O `ref` é o do CronologIA (o período e a pessoa): a mesma mesada mandada de novo
-não soma duas vezes. As mesmas contas do saldoCofre e do faltaCofre da tela."""
+não soma duas vezes. As mesmas contas do vault_balance e do missing_vault da tela."""
 import re
 
 from services import calc
@@ -11,80 +11,80 @@ from services import calc
 MAX = 20
 
 
-def _texto(x, n=60):
+def _text(x, n=60):
     return re.sub(r"\s+", " ", str(x or "")).strip()[:n]
 
 
-def _reais(x):
+def _brl(x):
     return round(calc.num(x), 2)
 
 
-def limpar(lista):
-    out, nomes = [], set()
-    for c in lista[:MAX]:
-        nome = _texto(c.get("nome"))
-        if not nome or not c.get("id") or calc._sem_acento(nome) in nomes:
+def clear(item_list):
+    out, names = [], set()
+    for c in item_list[:MAX]:
+        name = _text(c.get("nome"))
+        if not name or not c.get("id") or calc._strip_accent(name) in names:
             continue
-        nomes.add(calc._sem_acento(nome))
+        names.add(calc._strip_accent(name))
         q = c.get("quer") if isinstance(c.get("quer"), dict) else {}
-        x = {"id": str(c["id"]), "nome": nome,
-             "mov": [{"id": str(m.get("id") or f"cm-{k}"), "data": str(m["data"])[:10], "nome": _texto(m.get("nome")), "valor": _reais(m.get("valor")),
+        x = {"id": str(c["id"]), "nome": name,
+             "mov": [{"id": str(m.get("id") or f"cm-{k}"), "data": str(m["data"])[:10], "nome": _text(m.get("nome")), "valor": _brl(m.get("valor")),
                       **({"ref": str(m["ref"])[:120]} if m.get("ref") else {})}
                      for k, m in enumerate(c["mov"] if isinstance(c.get("mov"), list) else []) if isinstance(m, dict) and calc.parse_data(m.get("data"))]}
-        if _texto(q.get("nome")) and _reais(q.get("valor")) > 0:
-            x["quer"] = {"nome": _texto(q["nome"]), "valor": _reais(q["valor"])}
+        if _text(q.get("nome")) and _brl(q.get("valor")) > 0:
+            x["quer"] = {"nome": _text(q["nome"]), "valor": _brl(q["valor"])}
         out.append(x)
     return out
 
 
-def saldo(c):
+def balance(c):
     return round(sum(calc.num(m.get("valor")) for m in c.get("mov") or []), 2)
 
 
-def achar(d, nome):
-    k = calc._sem_acento(_texto(nome))
-    return next((c for c in d.get("cofrinhos") or [] if k and calc._sem_acento(c.get("nome")) == k), None)
+def find(d, name):
+    k = calc._strip_accent(_text(name))
+    return next((c for c in d.get("cofrinhos") or [] if k and calc._strip_accent(c.get("nome")) == k), None)
 
 
-def resumo(d):
+def summary(d):
     """O que o CronologIA e o CorrerIA leem: [{nome, saldo, quer?, custa?, falta?}]."""
     out = []
     for c in d.get("cofrinhos") or []:
-        x, q = {"nome": c["nome"], "saldo": saldo(c)}, c.get("quer")
+        x, q = {"nome": c["nome"], "saldo": balance(c)}, c.get("quer")
         if q:
             x.update(quer=q["nome"], custa=q["valor"], falta=round(max(0, q["valor"] - x["saldo"]), 2))
         out.append(x)
     return out
 
 
-def abrir(d, nome, uid):
+def open_(d, name, uid):
     """O cofrinho da pessoa; o que não existe nasce aqui."""
-    nome = _texto(nome)
-    if not nome:
+    name = _text(name)
+    if not name:
         raise ValueError("Diga de quem é o cofrinho.")
-    c = achar(d, nome)
+    c = find(d, name)
     if not c:
         if len(d.setdefault("cofrinhos", [])) >= MAX:
             raise ValueError(f"Já há {MAX} cofrinhos.")
-        c = {"id": "co-" + uid(), "nome": nome, "mov": []}
+        c = {"id": "co-" + uid(), "nome": name, "mov": []}
         d["cofrinhos"].append(c)
     return c
 
 
-def mexer(c, valor, nome, data, uid, ref=""):
-    m = {"id": "cm-" + uid(), "data": data, "nome": _texto(nome) or ("Entrou" if valor > 0 else "Gastou"), "valor": _reais(valor)}
+def touch(c, value, name, data, uid, ref=""):
+    m = {"id": "cm-" + uid(), "data": data, "nome": _text(name) or ("Entrou" if value > 0 else "Gastou"), "valor": _brl(value)}
     if ref:
         m["ref"] = str(ref)[:120]
     c["mov"].append(m)
     return m
 
 
-def receber(d, corpo, hoje, uid):
+def receive(d, body, today, uid):
     """A mesada que o CronologIA manda: {pessoa, valor, nome, data, ref}. O valor 0 só abre o cofrinho. Devolve o cofrinho."""
-    valor, ref, data = _reais(corpo.get("valor")), _texto(corpo.get("ref"), 120), calc.parse_data(corpo.get("data")) or hoje
-    if valor < 0 or valor > 1e6:
+    value, ref, data = _brl(body.get("valor")), _text(body.get("ref"), 120), calc.parse_data(body.get("data")) or today
+    if value < 0 or value > 1e6:
         raise ValueError("Valor inválido.")
-    c = abrir(d, corpo.get("pessoa"), uid)
-    if valor and not (ref and any(m.get("ref") == ref for m in c["mov"])):
-        mexer(c, valor, corpo.get("nome") or "Mesada", min(data, hoje).isoformat(), uid, ref)
+    c = open_(d, body.get("pessoa"), uid)
+    if value and not (ref and any(m.get("ref") == ref for m in c["mov"])):
+        touch(c, value, body.get("nome") or "Mesada", min(data, today).isoformat(), uid, ref)
     return c

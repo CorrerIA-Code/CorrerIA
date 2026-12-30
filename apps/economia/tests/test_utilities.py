@@ -3,7 +3,7 @@ import json
 import sys
 import unittest
 
-from support import APP, limpa, servidor
+from support import APP, clean, server
 
 if APP not in sys.path:
     sys.path.insert(0, APP)
@@ -12,15 +12,15 @@ from shared import robots  # noqa: E402
 
 class Base(unittest.TestCase):
     def setUp(self):
-        self.S, self.pasta, self.log = servidor()
+        self.S, self.folder, self.log = server()
 
     def tearDown(self):
-        limpa(self.pasta)
+        clean(self.folder)
 
 
-class Numeros(Base):
+class Numbers(Base):
     def test_numero_em_reais(self):
-        n = self.S.numero
+        n = self.S.number
         self.assertEqual(n("R$ 12,90"), 12.9)
         self.assertEqual(n("1.299,90"), 1299.9)
         self.assertEqual(n(7.456), 7.46)
@@ -30,47 +30,47 @@ class Numeros(Base):
 
     def test_frete_e_total(self):
         S = self.S
-        self.assertEqual(S.frete_ok(0), 0)
-        self.assertIsNone(S.frete_ok(-1))
-        self.assertEqual(S.frete_ok("R$ 9,90"), 9.9, "frete em texto, como as lojas mostram")
-        self.assertEqual(S.frete_ok("9,90"), 9.9)
-        self.assertEqual(S.frete_ok("1.234,50"), 1234.5)
-        self.assertEqual(S.frete_ok("Grátis"), 0)
-        self.assertIsNone(S.frete_ok("-5,00"))
-        self.assertIsNone(S.frete_ok("a combinar"))
-        self.assertEqual(S.valor_total({"preco": "R$ 20,00", "frete": "R$ 9,90"}), 29.9, "o preço online soma o frete em texto")
-        self.assertEqual(S.frete_item("no carrinho"), "carrinho")
-        self.assertEqual(S.frete_item("9,90".replace(",", ".")), 9.9)
-        self.assertEqual(S.valor_total(10), 10)
-        self.assertEqual(S.valor_total({"preco": 10, "frete": 5}), 15)
-        self.assertEqual(S.valor_total({"preco": 10, "clube": 8}), 10, "sem ser sócio, vale o preço normal")
-        self.assertEqual(S.valor_total({"preco": 10, "clube": 8}, socio=True), 8)
-        self.assertIsNone(S.valor_total({"frete": 5}))
+        self.assertEqual(S.shipping_ok(0), 0)
+        self.assertIsNone(S.shipping_ok(-1))
+        self.assertEqual(S.shipping_ok("R$ 9,90"), 9.9, "frete em texto, como as lojas mostram")
+        self.assertEqual(S.shipping_ok("9,90"), 9.9)
+        self.assertEqual(S.shipping_ok("1.234,50"), 1234.5)
+        self.assertEqual(S.shipping_ok("Grátis"), 0)
+        self.assertIsNone(S.shipping_ok("-5,00"))
+        self.assertIsNone(S.shipping_ok("a combinar"))
+        self.assertEqual(S.total_value({"preco": "R$ 20,00", "frete": "R$ 9,90"}), 29.9, "o preço online soma o frete em texto")
+        self.assertEqual(S.item_shipping("no carrinho"), "carrinho")
+        self.assertEqual(S.item_shipping("9,90".replace(",", ".")), 9.9)
+        self.assertEqual(S.total_value(10), 10)
+        self.assertEqual(S.total_value({"preco": 10, "frete": 5}), 15)
+        self.assertEqual(S.total_value({"preco": 10, "clube": 8}), 10, "sem ser sócio, vale o preço normal")
+        self.assertEqual(S.total_value({"preco": 10, "clube": 8}, partner=True), 8)
+        self.assertIsNone(S.total_value({"frete": 5}))
 
     def test_inteiro_texto_data(self):
         S = self.S
-        self.assertEqual(S.inteiro("3.6"), 4)
-        self.assertIsNone(S.inteiro(-2))
-        self.assertEqual(S.texto("  oi  "), "oi")
-        self.assertIsNone(S.texto(""))
-        self.assertEqual(S.texto("x" * 200, 10), "x" * 10)
+        self.assertEqual(S.integer("3.6"), 4)
+        self.assertIsNone(S.integer(-2))
+        self.assertEqual(S.clipped_text("  oi  "), "oi")
+        self.assertIsNone(S.clipped_text(""))
+        self.assertEqual(S.clipped_text("x" * 200, 10), "x" * 10)
         self.assertEqual(S.data_ok("2026-11-02"), "2026-11-02")
         self.assertIsNone(S.data_ok("02/11/2026"))
-        self.assertEqual(S.br_preco(1299.9), "R$ 1.299,90")
-        self.assertEqual(S.br_data("2026-11-02"), "02/11/2026")
+        self.assertEqual(S.br_price(1299.9), "R$ 1.299,90")
+        self.assertEqual(S.br_date("2026-11-02"), "02/11/2026")
 
     def test_data_iso(self):
         S = self.S
-        self.assertEqual(S.data_iso("válido até 29/10/2026"), "2026-10-29")
-        self.assertEqual(S.data_iso("29/10/26"), "2026-10-29")
-        self.assertEqual(S.data_iso("29/10")[5:], "10-29")
-        self.assertIsNone(S.data_iso("31/02/2026"), "data que não existe")
-        self.assertIsNone(S.data_iso("sem data"))
+        self.assertEqual(S.iso_date("válido até 29/10/2026"), "2026-10-29")
+        self.assertEqual(S.iso_date("29/10/26"), "2026-10-29")
+        self.assertEqual(S.iso_date("29/10")[5:], "10-29")
+        self.assertIsNone(S.iso_date("31/02/2026"), "data que não existe")
+        self.assertIsNone(S.iso_date("sem data"))
 
 
-class Tamanhos(Base):
+class Sizes(Base):
     def test_medida_em_unidade_comum(self):
-        m = self.S.medida
+        m = self.S.measurement
         self.assertEqual(m(500, "ml"), (0.5, "L"))
         self.assertEqual(m(500, "g"), (0.5, "kg"))
         self.assertEqual(m(2, "Litros"), (2, "L"))
@@ -81,7 +81,7 @@ class Tamanhos(Base):
         self.assertIsNone(m("x", "kg"))
 
     def test_tamanho_pelo_nome(self):
-        t = self.S.tamanho_nome
+        t = self.S.name_size
         self.assertEqual(t("Leite Integral Tirol 1L"), (1, "L"))
         self.assertEqual(t("Leite 1L Caixa com 12"), (12, "L"))
         self.assertEqual(t("Sabão em Pó Omo 1,6kg"), (1.6, "kg"))
@@ -91,7 +91,7 @@ class Tamanhos(Base):
         self.assertIsNone(t("Pão francês"))
 
     def test_desconto_nao_e_pacote(self):
-        t = self.S.tamanho_nome
+        t = self.S.name_size
         self.assertEqual(t("Detergente 500ml com 10% de desconto"), (0.5, "L"))
         self.assertEqual(t("Detergente 500ml com 20 off"), (0.5, "L"))
         self.assertEqual(t("Detergente 500ml com 2 reais de desconto"), (0.5, "L"))
@@ -102,8 +102,8 @@ class Tamanhos(Base):
         self.assertEqual(S.fmt_base({"quantidade": 0.25, "unidade": "kg"}), "250 g")
         self.assertEqual(S.fmt_base({"quantidade": 2, "unidade": "kg"}), "2 kg")
         self.assertEqual(S.fmt_base({"quantidade": 30, "unidade": "un", "rotulo": "comprimidos"}), "30 comprimidos")
-        self.assertTrue(S.mesmo_tamanho(1.005, 1))
-        self.assertFalse(S.mesmo_tamanho(1.02, 1))
+        self.assertTrue(S.same_size(1.005, 1))
+        self.assertFalse(S.same_size(1.02, 1))
 
 
 class Links(Base):
@@ -112,9 +112,9 @@ class Links(Base):
         self.assertTrue(S.url_ok("https://mercadosol.exemplo/x"))
         self.assertFalse(S.url_ok("ftp://x"))
         self.assertFalse(S.url_ok("https://" + "x" * 700))
-        self.assertEqual(S.fonte_ok("mercadosol.exemplo/leite"), "https://mercadosol.exemplo/leite")
-        self.assertIsNone(S.fonte_ok("não é link"))
-        self.assertIsNone(S.fonte_ok(None))
+        self.assertEqual(S.source_ok("mercadosol.exemplo/leite"), "https://mercadosol.exemplo/leite")
+        self.assertIsNone(S.source_ok("não é link"))
+        self.assertIsNone(S.source_ok(None))
 
     def test_slug_e_norm(self):
         S = self.S
@@ -130,20 +130,20 @@ class Links(Base):
         mais era gravado."""
         import os
         S = self.S
-        metade = json.loads('"' + "a" * 119 + '\\ud83c"')
-        arq = os.path.join(self.pasta, "x.json")
-        S.gravar_json(arq, {"produto": metade, "outro": "🍌 inteiro"})
-        self.assertEqual(S.ler_json(arq), {"produto": "a" * 119, "outro": "🍌 inteiro"})
-        S.gravar_config({"lista": [], "historico": [{"produto": metade, "compras": []}]})
-        self.assertEqual(S.ler_config()["historico"][0]["produto"], "a" * 119)
-        self.assertEqual(json.loads(S.json_bytes({"n": metade})), {"n": "a" * 119}, "e a resposta para a página também sai")
+        half = json.loads('"' + "a" * 119 + '\\ud83c"')
+        file = os.path.join(self.folder, "x.json")
+        S.write_json(file, {"produto": half, "outro": "🍌 inteiro"})
+        self.assertEqual(S.read_json(file), {"produto": "a" * 119, "outro": "🍌 inteiro"})
+        S.write_config({"lista": [], "historico": [{"produto": half, "compras": []}]})
+        self.assertEqual(S.load_config()["historico"][0]["produto"], "a" * 119)
+        self.assertEqual(json.loads(S.json_bytes({"n": half})), {"n": "a" * 119}, "e a resposta para a página também sai")
 
     def test_texto_url_e_cara_de_produto(self):
         S = self.S
-        self.assertEqual(S.texto_url("https://loja.com/detergente-ype-neutro-500ml/p"), "detergente ype neutro 500ml")
-        self.assertGreater(S.parece_produto("https://loja.com/detergente-ype-neutro-500ml/p"), 3)
-        self.assertLess(S.parece_produto("https://loja.com/categoria/limpeza"), 0)
-        self.assertLess(S.parece_produto("https://loja.com/minha-conta"), 0)
+        self.assertEqual(S.url_text("https://loja.com/detergente-ype-neutro-500ml/p"), "detergente ype neutro 500ml")
+        self.assertGreater(S.looks_like_product("https://loja.com/detergente-ype-neutro-500ml/p"), 3)
+        self.assertLess(S.looks_like_product("https://loja.com/categoria/limpeza"), 0)
+        self.assertLess(S.looks_like_product("https://loja.com/minha-conta"), 0)
 
 
 class Robots(Base):
@@ -172,96 +172,96 @@ Disallow: /api/*$
         self.assertEqual(robots.parse_rules(""), [])
 
 
-class PaginasDeProduto(Base):
+class ProductPages(Base):
     def test_produto_ld(self):
         S = self.S
-        p = S.produto_ld({"@type": "Product", "name": "Leite Tirol 1L", "brand": {"name": "Tirol"},
+        p = S.product_ld({"@type": "Product", "name": "Leite Tirol 1L", "brand": {"name": "Tirol"},
                           "offers": {"@type": "Offer", "price": "4.99", "availability": "https://schema.org/InStock"}})
         self.assertEqual(p["preco"], 4.99)
         self.assertTrue(p["disponivel"])
-        sem = S.produto_ld({"@type": "Product", "name": "X", "offers": {"price": "4.99", "availability": "http://schema.org/OutOfStock"}})
-        self.assertFalse(sem and sem.get("disponivel"))
-        agg = S.produto_ld({"@type": "Product", "name": "Y", "offers": {"@type": "AggregateOffer", "lowPrice": 3.5,
+        without = S.product_ld({"@type": "Product", "name": "X", "offers": {"price": "4.99", "availability": "http://schema.org/OutOfStock"}})
+        self.assertFalse(without and without.get("disponivel"))
+        agg = S.product_ld({"@type": "Product", "name": "Y", "offers": {"@type": "AggregateOffer", "lowPrice": 3.5,
                                                                          "offers": [{"price": 3.5}, {"price": 4.2}]}})
         self.assertEqual(agg["preco"], 3.5)
-        self.assertIsNone(S.produto_ld({"@type": "Organization"}))
-        self.assertIsNone(S.produto_ld("x"))
+        self.assertIsNone(S.product_ld({"@type": "Organization"}))
+        self.assertIsNone(S.product_ld("x"))
 
     def test_sem_tags(self):
-        self.assertEqual(self.S.sem_tags("<p>Leite <b>R$&nbsp;4,99</b></p>"), "Leite R$ 4,99")
+        self.assertEqual(self.S.strip_tags("<p>Leite <b>R$&nbsp;4,99</b></p>"), "Leite R$ 4,99")
 
     def test_extrai_json_da_resposta_da_ia(self):
         S = self.S
-        self.assertEqual(S.extrai_json({"a": 1}), {"a": 1})
-        self.assertEqual(S.extrai_json('```json\n{"a": 1}\n```'), {"a": 1})
-        self.assertEqual(S.extrai_json('Aqui está: {"a": [1, 2,]} pronto'), {"a": [1, 2]})
-        self.assertEqual(S.extrai_json(json.dumps(json.dumps({"a": 2}))), {"a": 2})
-        with self.assertRaises(S.ErroBusca):
-            S.extrai_json(None)
-        with self.assertRaises(S.ErroBusca):
-            S.extrai_json("sem json nenhum")
+        self.assertEqual(S.extracts_json({"a": 1}), {"a": 1})
+        self.assertEqual(S.extracts_json('```json\n{"a": 1}\n```'), {"a": 1})
+        self.assertEqual(S.extracts_json('Aqui está: {"a": [1, 2,]} pronto'), {"a": [1, 2]})
+        self.assertEqual(S.extracts_json(json.dumps(json.dumps({"a": 2}))), {"a": 2})
+        with self.assertRaises(S.SearchError):
+            S.extracts_json(None)
+        with self.assertRaises(S.SearchError):
+            S.extracts_json("sem json nenhum")
 
 
-class Lojas(Base):
+class Stores(Base):
     def test_chave_e_mesma_loja(self):
         S = self.S
-        self.assertEqual(S.chave_loja("Droga Raia"), "raia")
-        self.assertEqual(S.chave_loja("Supermercado Vale - Exemplópolis"), "vale")
-        self.assertTrue(S.mesma_loja("Droga Raia", "Raia"))
-        self.assertTrue(S.mesma_loja("Mercado Sol Supermercados", "Mercado Sol"))
-        self.assertFalse(S.mesma_loja("Mercado Sol", "Mercado Lua"))
+        self.assertEqual(S.store_key("Droga Raia"), "raia")
+        self.assertEqual(S.store_key("Supermercado Vale - Exemplópolis"), "vale")
+        self.assertTrue(S.same_store("Droga Raia", "Raia"))
+        self.assertTrue(S.same_store("Mercado Sol Supermercados", "Mercado Sol"))
+        self.assertFalse(S.same_store("Mercado Sol", "Mercado Lua"))
 
     def test_mesmo_lugar(self):
         S = self.S
         a, b = {"lat": -23.50, "lon": -46.65}, {"lat": -23.5005, "lon": -46.6502}
-        self.assertTrue(S.mesmo_lugar(a, b, "Supermercado Primavera", "Supermercado Primaveira"))
-        self.assertFalse(S.mesmo_lugar(a, {"lat": -23.52, "lon": -46.65}, "Mercado Vale", "Mercado Vale"), "longe demais")
-        self.assertFalse(S.mesmo_lugar(a, {"lat": None}, "x", "x"))
+        self.assertTrue(S.same_place(a, b, "Supermercado Primavera", "Supermercado Primaveira"))
+        self.assertFalse(S.same_place(a, {"lat": -23.52, "lon": -46.65}, "Mercado Vale", "Mercado Vale"), "longe demais")
+        self.assertFalse(S.same_place(a, {"lat": None}, "x", "x"))
 
     def test_km_entre(self):
-        self.assertAlmostEqual(self.S.km_entre(-23.50, -46.65, -23.51, -46.65), 1.1, places=1)
+        self.assertAlmostEqual(self.S.km_between(-23.50, -46.65, -23.51, -46.65), 1.1, places=1)
 
     def test_marketplace(self):
         S = self.S
-        self.assertTrue(S.e_marketplace("Mercado Livre"))
-        self.assertTrue(S.e_marketplace("Magazine Luiza"))
-        self.assertFalse(S.e_marketplace("Mercado Sol"))
+        self.assertTrue(S.is_marketplace("Mercado Livre"))
+        self.assertTrue(S.is_marketplace("Magazine Luiza"))
+        self.assertFalse(S.is_marketplace("Mercado Sol"))
         self.assertEqual(S.mkt_id("Magazine Luiza"), "magalu")
         self.assertEqual(S.mkt_id("Amazon.com.br"), "amazon")
         self.assertIsNone(S.mkt_id("Mercado Sol"))
 
     def test_nome_bonito(self):
         S = self.S
-        self.assertEqual(S.nome_bonito("DROGARIA DROGÃO EXEMPLÓPOLIS"), "Drogaria Drogão Exemplópolis")
-        self.assertEqual(S.nome_bonito("CASA DE CARNES DO ZÉ"), "Casa de Carnes do Zé")
-        self.assertEqual(S.nome_bonito("Mercado Sol"), "Mercado Sol")
+        self.assertEqual(S.pretty_name("DROGARIA DROGÃO EXEMPLÓPOLIS"), "Drogaria Drogão Exemplópolis")
+        self.assertEqual(S.pretty_name("CASA DE CARNES DO ZÉ"), "Casa de Carnes do Zé")
+        self.assertEqual(S.pretty_name("Mercado Sol"), "Mercado Sol")
 
     def test_categoria_do_preco(self):
         S = self.S
         cats = ["mercados", "farmacias", "petshops", "online"]
-        self.assertEqual(S.categoria_do_preco({"rede": "Droga Raia"}, cats), "farmacias")
-        self.assertEqual(S.categoria_do_preco({"rede": "Pet Lua"}, cats), "petshops")
-        self.assertEqual(S.categoria_do_preco({"rede": "Amazon"}, cats), "online")
-        self.assertEqual(S.categoria_do_preco({"rede": "Loja X", "frete": 10}, cats), "online")
-        self.assertEqual(S.categoria_do_preco({"rede": "Mercado Sol"}, cats), "mercados")
-        self.assertEqual(S.categoria_do_preco({"rede": "Mercado Sol", "categoria": "farmacias"}, cats), "farmacias")
+        self.assertEqual(S.price_category({"rede": "Droga Raia"}, cats), "farmacias")
+        self.assertEqual(S.price_category({"rede": "Pet Lua"}, cats), "petshops")
+        self.assertEqual(S.price_category({"rede": "Amazon"}, cats), "online")
+        self.assertEqual(S.price_category({"rede": "Loja X", "frete": 10}, cats), "online")
+        self.assertEqual(S.price_category({"rede": "Mercado Sol"}, cats), "mercados")
+        self.assertEqual(S.price_category({"rede": "Mercado Sol", "categoria": "farmacias"}, cats), "farmacias")
 
 
-class ItemDaLista(Base):
+class ListItem(Base):
     def test_casar_item_pela_resposta_da_ia(self):
         S = self.S
-        nomes = ["Leite integral", "Café Pilão 500 g", "Papel higiênico"]
-        self.assertEqual(S.casar_item({"item": 2}, nomes), "Café Pilão 500 g")
-        self.assertEqual(S.casar_item({"produto": "leite integral"}, nomes), "Leite integral")
-        self.assertEqual(S.casar_item({"produto": "Papel higiênico (base: 12 rolos)"}, nomes), "Papel higiênico")
-        self.assertEqual(S.casar_item({"produto": "Cafés Pilão 500 g"}, nomes), "Café Pilão 500 g", "plural e acento")
-        self.assertIsNone(S.casar_item({"produto": "Cafés Pilão"}, nomes), "precisa de 3 de cada 4 palavras do item")
-        self.assertIsNone(S.casar_item({"produto": "Detergente"}, nomes))
+        names = ["Leite integral", "Café Pilão 500 g", "Papel higiênico"]
+        self.assertEqual(S.match_item({"item": 2}, names), "Café Pilão 500 g")
+        self.assertEqual(S.match_item({"produto": "leite integral"}, names), "Leite integral")
+        self.assertEqual(S.match_item({"produto": "Papel higiênico (base: 12 rolos)"}, names), "Papel higiênico")
+        self.assertEqual(S.match_item({"produto": "Cafés Pilão 500 g"}, names), "Café Pilão 500 g", "plural e acento")
+        self.assertIsNone(S.match_item({"produto": "Cafés Pilão"}, names), "precisa de 3 de cada 4 palavras do item")
+        self.assertIsNone(S.match_item({"produto": "Detergente"}, names))
 
     def test_ritmo(self):
         S = self.S
-        self.assertEqual(S.ritmo_info({"compras": ["2026-10-01"]}), (None, None))
-        _dias, prev = S.ritmo_info({"compras": ["2026-10-01", "2026-10-11", "2026-10-21"]})
+        self.assertEqual(S.pace_info({"compras": ["2026-10-01"]}), (None, None))
+        _days, prev = S.pace_info({"compras": ["2026-10-01", "2026-10-11", "2026-10-21"]})
         self.assertEqual(prev, "2026-10-31")
 
 
@@ -269,18 +269,18 @@ if __name__ == "__main__":
     unittest.main()
 
 
-class Versao(Base):
+class Version(Base):
     """A versão fica só no config.yaml."""
 
     def test_le_do_config_yaml(self):
         import os
         import re
-        raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        with open(os.path.join(raiz, "config.yaml"), encoding="utf-8") as f:
-            esperado = re.search(r'^version:\s*"?([\d.]+)', f.read(), re.M).group(1)
-        self.assertEqual(self.S.VERSAO, esperado)
-        self.assertEqual(self.S.Painel.server_version, "EconomIA/" + esperado)
-        with open(os.path.join(raiz, "app", "www", "index.html"), encoding="utf-8") as f:
-            self.assertIn(f'var VERSAO = "{esperado}";', f.read(), "a página montada tem a mesma versão")
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(root, "config.yaml"), encoding="utf-8") as f:
+            awaited = re.search(r'^version:\s*"?([\d.]+)', f.read(), re.M).group(1)
+        self.assertEqual(self.S.VERSION, awaited)
+        self.assertEqual(self.S.Panel.server_version, "EconomIA/" + awaited)
+        with open(os.path.join(root, "app", "www", "index.html"), encoding="utf-8") as f:
+            self.assertIn(f'var VERSION = "{awaited}";', f.read(), "a página montada tem a mesma versão")
 
 

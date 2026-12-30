@@ -51,25 +51,25 @@ def needs_browser(html):
     return bool(SCRIPT.search(html)) and (bool(EMPTY_ROOT.search(html)) or len(" ".join(HIDDEN.sub(" ", html).split())) < LITTLE)
 
 
-def _route(arq):
-    central = central_ai.ler(arq) if arq else None
+def _route(file):
+    central = central_ai.read(file) if file else None
     return central, (central or {}).get("page") or ""
 
 
-def is_on(arq):
+def is_on(file):
     """O CorrerIA lê páginas para os módulos agora?"""
-    return bool(_route(arq)[1])
+    return bool(_route(file)[1])
 
 
-def read(arq, chave, app, url, timeout=TIMEOUT, log=None):
-    central, route = _route(arq)
+def read(file, key, app, url, timeout=TIMEOUT, log=None):
+    central, route = _route(file)
     if not route:
-        raise Unread(OFF if arq else NOT_LINKED, "off")
+        raise Unread(OFF if file else NOT_LINKED, "off")
     try:
-        out = central_ai._pedir(central, route, {"url": url}, chave, app, timeout, log, "O Leitor de página")
-    except central_ai.Erro as e:
+        out = central_ai._ask_for(central, route, {"url": url}, key, app, timeout, log, "O Leitor de página")
+    except central_ai.Err as e:
         said = e.said if e.said.endswith((".", "!")) or not e.said else e.said + "."
-        raise Unread(said if e.reason else str(e), e.reason or ("limit" if e.codigo == "cota" else "nao_abriu")) from None
+        raise Unread(said if e.reason else str(e), e.reason or ("limit" if e.code == "cota" else "nao_abriu")) from None
     if not isinstance(out.get("html"), str) or not out["html"]:
-        raise Unread("O Leitor de página não respondeu no formato esperado. Tente de novo.", "nao_abriu")
+        raise Unread("Não deu para ler a resposta do Leitor de página. Tente de novo.", "nao_abriu")
     return {key: out[field] if isinstance(out.get(field), str) else "" for key, field in (("url", "url"), ("title", "titulo"), ("text", "texto"), ("html", "html"))}

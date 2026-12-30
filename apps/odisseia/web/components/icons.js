@@ -101,14 +101,14 @@ relatorio: icons.CLIPBOARD_LIST,
   unlink: icons.UNLINK,
 };
 export const ic = (n, cls = 'ic') => html`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${desenhoSvg(IC[n])}</svg>`;
-export const guardada = k => { try { return localStorage.getItem(k); } catch { return null; } };
-export const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch { /* sem armazenamento: só nesta vez */ } };
+export const stored = k => { try { return localStorage.getItem(k); } catch { return null; } };
+export const stash = (k, v) => { try { localStorage.setItem(k, v); } catch { /* sem armazenamento: só nesta vez */ } };
 // a barra lateral à vista: o mesmo @media do styles.css (#lado)
-export const LADO_MQ = '(min-width: 1000px)';
-export const comLado = () => { try { return matchMedia(LADO_MQ).matches; } catch { return false; } };
+export const SIDE_MQ = '(min-width: 1000px)';
+export const withSide = () => { try { return matchMedia(SIDE_MQ).matches; } catch { return false; } };
 // Na primeira vez, o Filtros, o Agrupar por e o Ver como começam abertos no computador e fechados no celular, com o escolhido ao lado do nome (a
 // lista já aparece na primeira tela); depois, vale o que o aparelho lembra os filtros, só de 1200 px para cima: no notebook estreito eles tomam
 // quatro fileiras, e nenhum título aparecia
-const telaLarga = () => matchMedia('(min-width: 1200px)').matches;
-export const filtrosAbertos = k => { const v = guardada(k); return v === 'aberto' || (v !== 'fechado' && telaLarga()); };
-export const dobraFechada = k => { const v = guardada(k); return v === '1' || (v == null && !(k === 'odisseia-ordenar-fechado' ? telaLarga() : comLado())); };
+const wideScreen = () => matchMedia('(min-width: 1200px)').matches;
+export const openFilters = k => { const v = stored(k); return v === 'aberto' || (v !== 'fechado' && wideScreen()); };
+export const closedFold = k => { const v = stored(k); return v === '1' || (v == null && !(k === 'odisseia-ordenar-fechado' ? wideScreen() : withSide())); };

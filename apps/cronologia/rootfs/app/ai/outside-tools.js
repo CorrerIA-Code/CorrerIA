@@ -19,11 +19,11 @@ export function matchText(m) {
   return `${when}: ${names}${m.campeonato ? ` (${m.campeonato})` : ""}${m.situacao === "agora" ? ", jogando agora" : ""}`;
 }
 
-export function footballText(index, { quantos = 5 } = {}) {
+export function footballText(index, { quantos: howMany = 5 } = {}) {
   if (!index || !index.on) throw new Error("Os jogos do time estão desligados: ligue em Mais › Configurações › Integrações › Futebol.");
   const list = (title, matches) => (matches.length ? [`${title}:`, ...matches.map((m) => `- ${matchText(m)}`)] : []);
   const live = index.jogos.filter((m) => m.situacao === "agora");
-  const next = index.jogos.filter((m) => m.situacao === "vai" || m.situacao === "adiado").slice(0, quantos);
+  const next = index.jogos.filter((m) => m.situacao === "vai" || m.situacao === "adiado").slice(0, howMany);
   const last = index.jogos.filter((m) => m.situacao === "acabou").slice(-3).reverse();
   const lines = [...list("Agora", live), ...list(`Próximos jogos do ${index.time}`, next), ...list("Últimos placares", last)];
   return lines.join("\n") || `Nenhum jogo do ${index.time} nos próximos 90 dias.`;
@@ -31,7 +31,7 @@ export function footballText(index, { quantos = 5 } = {}) {
 
 export const QUOTAS_TOOL = {
   nome: "cotas",
-  titulo: "Cotas das integrações",
+  titulo: "Limites das integrações",
   grava: false,
   descricao: "Quanto da cota gratuita das APIs configuradas no CronologIA já foi usado (AirLabs).",
   entrada: { type: "object", properties: {}, required: [], additionalProperties: false },
@@ -39,6 +39,6 @@ export const QUOTAS_TOOL = {
 
 export function quotasText(flights, now) {
   if (!flights || !flights.chave()) return JSON.stringify({ app: "CronologIA", apis: [] });
-  const { usadas = null, limite = null, restam = null } = flights.cota(now) || {};
-  return JSON.stringify({ app: "CronologIA", apis: [{ nome: "AirLabs", periodo: "mes", usadas, limite, restam, real: false }] });
+  const { usadas: used = null, limite: limit = null, restam: remain = null } = flights.cota(now) || {};
+  return JSON.stringify({ app: "CronologIA", apis: [{ nome: "AirLabs", periodo: "mes", usadas: used, limite: limit, restam: remain, real: false }] });
 }

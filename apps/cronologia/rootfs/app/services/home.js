@@ -8,35 +8,35 @@
 //   (from automations and NFC tags).
 import crypto from "node:crypto";
 import os from "node:os";
-import { rotinasEsquecidas } from "./forgotten.js";
-import { parseKind, occurrenceKey, partIdOf, partsRest, maintDone, maintSkip, skipNext, toTomorrow, foldText, formatMoney, buildIndex, buildDescription, isoWithOffset, awayOn, ymdOf, cleanAway, afterStuck, afterCopies, movedTo, addEvery, everyLabel, ondeDe, recriadaDe, outraVez, donaDaParte, umaVezPassadas } from "./kinds.js";
+import { forgottenRoutines } from "./forgotten.js";
+import { parseKind, occurrenceKey, partIdOf, partsRest, maintDone, maintSkip, skipNext, toTomorrow, foldText, formatMoney, buildIndex, buildDescription, isoWithOffset, awayOn, ymdOf, cleanAway, afterStuck, afterCopies, movedTo, addEvery, everyLabel, whereOf, recreatedFrom, oneMoreTime, partOwner, oncePast } from "./kinds.js";
 import { toHAEvent } from "../helpers/events.js";
 import { scoreSettings, periodOf, tally, winnerOf } from "./score.js";
-import { Mesada } from "./allowance.js";
+import { Allowance } from "./allowance.js";
 import { asActor } from "../helpers/actor.js";
 import { appTitle, trackerDevices, trackerPhones } from "../shared/phones.js";
-import { calendariosComCor, coresDasPessoas } from "../helpers/colors.js";
-import { Longe } from "../data/far-events.js";
-import { Trocas } from "../data/swap-event.js";
-import { AgendaAvisa } from "./calendar-notices.js";
-import { HoraDeSair } from "./leave-notice.js";
-import { Diarista } from "./cleaner.js";
-import { Vacinas } from "./vaccine-notices.js";
-import { Documentos } from "./document-notices.js";
-import { Preparos } from "./preparations.js";
-import { Contagens } from "./countdown.js";
-import { Malas } from "./travel-medicine.js";
-import { Como } from "../integrations/how-to.js";
-import { Etiquetas } from "../integrations/touch-tags.js";
-import { Aparelhos } from "../integrations/devices.js";
-import { Medidas } from "./measures.js";
-import { Carros } from "./cars.js";
-import { Tempo } from "../integrations/weather.js";
+import { calendarsWithColor, peopleColors } from "../helpers/colors.js";
+import { FarEvents } from "../data/far-events.js";
+import { Swaps } from "../data/swap-event.js";
+import { CalendarNotifies } from "./calendar-notices.js";
+import { TimeToLeave } from "./leave-notice.js";
+import { Cleaner } from "./cleaner.js";
+import { Vaccines } from "./vaccine-notices.js";
+import { Documents } from "./document-notices.js";
+import { Preparations } from "./preparations.js";
+import { Countdowns } from "./countdown.js";
+import { PackingLists } from "./travel-medicine.js";
+import { HowTo } from "../integrations/how-to.js";
+import { Tags } from "../integrations/touch-tags.js";
+import { Devices } from "../integrations/devices.js";
+import { Measurements } from "./measures.js";
+import { Cars } from "./cars.js";
+import { Weather } from "../integrations/weather.js";
 import { medKey } from "../ai/medicine-info.js";
-import { estoqueDaCasa, saiDaDose } from "./medicine-stock.js";
-import { diaDe } from "../data/series.js";
+import { homeStock, leavesDose } from "./medicine-stock.js";
+import { dayOf } from "../data/series.js";
 import { taskKey } from "../integrations/todos.js";
-import { revezam, turnosDe, idDaVez, depoisDe, aVez, vezNoDia, dizQuem, dizQuemFaz } from "./take-turns.js";
+import { theyTakeTurns, shiftsOf, currentId, afterOf, inTurn, timeOfDay, saysWho, saysWhoDoes } from "./take-turns.js";
 
 // Every alert says which app sent it (on the phone they all arrive as Home Assistant), as in every app of the family:
 // the name of the app in front of the title ("CronologIA · 💊 Cálcio") and the icon of the app (the small one, on
@@ -49,11 +49,11 @@ const BACK_DAYS = 200;
 // what Sensores no Home Assistant creates (and removes when turned off) (férias and the routines still to do today too; the next appointment is in
 // integrations/next-sensor.js)
 const SENSORS = ["sensor.cronologia_remedios_hoje", "binary_sensor.cronologia_remedio_atrasado", "sensor.cronologia_manutencoes_vencidas", "sensor.cronologia_placar", "binary_sensor.cronologia_ferias", "sensor.cronologia_rotinas_pendentes", "sensor.cronologia_proximo_remedio", "sensor.cronologia_rotinas_atrasadas", "sensor.cronologia_proxima_manutencao"];
-const PERIODO = { manha: "Manhã", tarde: "Tarde", noite: "Noite" };
+const DATE_RANGE = { manha: "Manhã", tarde: "Tarde", noite: "Noite" };
 const AHEAD_DAYS = 800;
 const SNOOZE_MIN = 15;
-const HORA = 3600000;
-const ESPELHO = /^espelho\|(todo\.[a-z0-9_]+)\|([^|]{1,300})$/; // os pontos de uma tarefa levada para a lista do ResolvIA
+const HOUR = 3600000;
+const MIRROR = /^espelho\|(todo\.[a-z0-9_]+)\|([^|]{1,300})$/; // os pontos de uma tarefa levada para a lista do ResolvIA
 const F = { CREATE: 1, DELETE: 2, UPDATE: 4 };
 const pad = (n) => String(n).padStart(2, "0");
 const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -65,7 +65,7 @@ const hm = (ms) => {
   return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
 /** «45 min», «1 h», «2 h 30 min»: há quanto tempo a dose espera. */
-const haQuanto = (ms) => {
+const howLongAgo = (ms) => {
   const n = Math.max(1, Math.floor(ms / 60000));
   return n < 60 ? `${n} min` : `${Math.floor(n / 60)} h${n % 60 ? ` ${n % 60} min` : ""}`;
 };
@@ -89,15 +89,15 @@ function rewardsUrl() {
 export const FRACS = [0.25, 0.5, 0.75];
 // Quem fez "*" (ou "todos"): cada pessoa do placar ganha os pontos inteiros (a primeira na chave do feito; as outras na chave com "|+N", que o
 // Desfazer tira junto)
-export const TODOS = "*";
-const ehTodos = (who) => who === TODOS || foldText(who || "") === "todos";
+export const ALL = "*";
+const isAllOfThem = (who) => who === ALL || foldText(who || "") === "todos";
 
 /** Concluir com uma parte: that part of the points of a routine. */
 const fracPoints = (points, frac) => (points > 0 ? Math.round(points * frac) : 0);
 
 
 export class Home {
-  constructor({ ha, store, log, rest, token, calState, calReg, gerencia, odisseia, todos, onChange, pausaLonge }) {
+  constructor({ ha, store, log, rest, token, calState, calReg, gerencia, odisseia, todos: allItems, onChange, pausaLonge: awayPause }) {
     this.ha = ha;
     this.store = store;
     this.log = log;
@@ -107,38 +107,38 @@ export class Home {
     this.calReg = calReg || (() => ({})); // Id -> {platform} (the registry), for the order of the calendars
     this.gerencia = gerencia;
     this.odisseia = odisseia || { state: null };
-    this.todos = todos;
+    this.todos = allItems;
     this.onChange = onChange;
-    this.abriu = Date.now(); // 1.232.5 (faltaChegar)
-    this.mesada = new Mesada({ store, log, gerencia }); // Os pontos que viram dinheiro no cofrinho do GerencIA
+    this.abriu = Date.now(); // 1.232.5 (yetToArrive)
+    this.mesada = new Allowance({ store, log, gerencia }); // Os pontos que viram dinheiro no cofrinho do GerencIA
     this.tracked = new Map(); // cal -> {sub, events, day, poll}
     // A manutenção e a rotina que volta depois de feita fora dos dias que o app acompanha
-    this.longe = new Longe({ store, log, pausa: pausaLonge, ler: (cal, de, ate) => this.fetchRange(cal, de.toISOString(), ate.toISOString()), mudou: () => this.changed() });
+    this.longe = new FarEvents({ store, log, pausa: awayPause, ler: (cal, src, until) => this.fetchRange(cal, src.toISOString(), until.toISOString()), mudou: () => this.changed() });
     // O evento que troca de uid (data/swap-event.js); o server.js dá a leitura do Home Assistant (casa) e os anexos (mover)
-    this.trocas = new Trocas({ store, log, home: this, casa: () => ({ ler: async (id) => this.eventosDe(id), pode: (id) => this.features(id), mandar: (msg) => this.ha.send(msg), espera: async () => {}, log }) });
+    this.trocas = new Swaps({ store, log, home: this, casa: () => ({ ler: async (id) => this.eventosDe(id), pode: (id) => this.features(id), mandar: (msg) => this.ha.send(msg), espera: async () => {}, log }) });
     // O Avisar antes dos compromissos e o aviso de quando outra pessoa muda; o server.js dá o achar
-    this.agenda = new AgendaAvisa({
+    this.agenda = new CalendarNotifies({
       store, log, home: this, url: ingressUrl,
       achar: async () => Promise.reject(new Error("não achei no calendário")),
-      mandar: (celular, aviso) => this.ha.send({ type: "call_service", domain: "notify", service: celular, service_data: ofApp(aviso) }),
+      mandar: (phone, notice) => this.ha.send({ type: "call_service", domain: "notify", service: phone, service_data: ofApp(notice) }),
     });
     // A hora de sair para um compromisso com Local; o server.js dá as rotas, os voos e o achar
-    this.sair = new HoraDeSair({ store, log, home: this, url: ingressUrl, achar: this.agenda.achar, mandar: this.agenda.mandar });
+    this.sair = new TimeToLeave({ store, log, home: this, url: ingressUrl, achar: this.agenda.achar, mandar: this.agenda.mandar });
     // O dia da diarista; o server.js dá os produtos de limpeza do EconomIA
-    this.diarista = new Diarista({ store, log, home: this, gerencia, agenda: this.agenda });
-    this.vacinas = new Vacinas({ store, log, home: this, agenda: this.agenda });
-    this.medidas = new Medidas({ ha, store, log, home: this });
-    this.carros = new Carros({ ha, store, log, home: this });
-    this.documentos = new Documentos({ store, log, home: this, agenda: this.agenda });
-    this.preparos = new Preparos({ store, log, home: this, todos }); // O server.js diz se está ligado
-    this.contagem = new Contagens({ store, log, home: this });
-    this.malas = new Malas({ store, log, home: this, chaveDe: medKey });
-    this.como = new Como({ store, log, home: this }); // O server.js dá o achar e as folhas do MemorIA
+    this.diarista = new Cleaner({ store, log, home: this, gerencia, agenda: this.agenda });
+    this.vacinas = new Vaccines({ store, log, home: this, agenda: this.agenda });
+    this.medidas = new Measurements({ ha, store, log, home: this });
+    this.carros = new Cars({ ha, store, log, home: this });
+    this.documentos = new Documents({ store, log, home: this, agenda: this.agenda });
+    this.preparos = new Preparations({ store, log, home: this, todos: allItems }); // O server.js diz se está ligado
+    this.contagem = new Countdowns({ store, log, home: this });
+    this.malas = new PackingLists({ store, log, home: this, chaveDe: medKey });
+    this.como = new HowTo({ store, log, home: this }); // O server.js dá o achar e as folhas do MemorIA
     // A Etiqueta de encostar das rotinas e dos remédios
-    this.etiquetas = new Etiquetas({ store, log, home: this, mandar: (celular, aviso) => this.ha.send({ type: "call_service", domain: "notify", service: celular, service_data: ofApp(aviso) }) });
-    this.aparelhos = new Aparelhos({ ha, store, log, home: this });
+    this.etiquetas = new Tags({ store, log, home: this, mandar: (phone, notice) => this.ha.send({ type: "call_service", domain: "notify", service: phone, service_data: ofApp(notice) }) });
+    this.aparelhos = new Devices({ ha, store, log, home: this });
     // A chuva nos compromissos e os avisos do INMET
-    this.tempo = new Tempo({ store, log, home: this });
+    this.tempo = new Weather({ store, log, home: this });
     this.persons = new Map(); // person.x -> {id, name, trackers}
     this.targets = new Set(); // mobile_app_x
     this.trackerDevices = null; // device_tracker.x -> {name, mobile}: from the registries (null: by the id)
@@ -165,7 +165,7 @@ export class Home {
     this.ha.subscribe({ type: "subscribe_events", event_type: "tag_scanned" }, (ev) => this.etiquetas.lida(ev));
     // the Extrato says where these came from
     this.ha.subscribe({ type: "subscribe_events", event_type: "cronologia_feito" }, (ev) => asActor({ by: this.participant(String((ev && ev.data && ev.data.quem) || "")), via: "Automação" }, () => this.onFeito(ev && ev.data, ev && ev.context)));
-    this.ha.subscribe({ type: "subscribe_events", event_type: "cronologia_pontos" }, (ev) => (this.recados ? this.recados.chegou("cronologia_pontos", ev && ev.data) : this.doResolvia(ev && ev.data)));
+    this.ha.subscribe({ type: "subscribe_events", event_type: "cronologia_pontos" }, (ev) => (this.recados ? this.recados.chegou("cronologia_pontos", ev && ev.data) : this.ofResolvia(ev && ev.data)));
     this.ha.subscribe({ type: "subscribe_events", event_type: "cronologia_demerito" }, (ev) => asActor({ via: "Automação" }, () => this.onDemerit(ev && ev.data)));
     this.ha.on("ready", () => {
       if (this.recados) this.recados.conferir(); // antes do tick, que fecha o período do placar
@@ -234,9 +234,9 @@ export class Home {
    * manutenção far off is found).
    */
   async discover() {
-    const primeira = !this.tracked.size;
-    const from = addDays(new Date(), primeira ? -200 : -3).toISOString();
-    const to = addDays(new Date(), primeira ? 800 : 60).toISOString();
+    const first = !this.tracked.size;
+    const from = addDays(new Date(), first ? -200 : -3).toISOString();
+    const to = addDays(new Date(), first ? 800 : 60).toISOString();
     for (const [id, st] of this.calState()) {
       if (this.tracked.has(id) || !st || st.state === "unavailable") continue;
       try {
@@ -245,7 +245,7 @@ export class Home {
         if (!res.ok) continue;
         const list = await res.json();
         if (!(Array.isArray(list) ? list : []).some((e) => parseKind(e.description))) continue;
-        if (this.store.data.app.de_antes === "ver") this.deAntes("tinha");
+        if (this.store.data.app.de_antes === "ver") this.fromEarlier("tinha");
         this.noteCalendar(id);
       } catch {
         /* calendar offline: try again later */
@@ -258,14 +258,14 @@ export class Home {
    * app: "tinha", e o Agora oferece restaurar um backup. A primeira marcação, o Agora não, um Restaurar, um Importar ou o Começar do zero encerram
    * (null), e não volta mais.
    */
-  deAntes(v) {
+  fromEarlier(v) {
     this.store.setApp({ de_antes: v });
     if (this.onPrefs) this.onPrefs();
   }
 
   /** Antes de gravar um remédio, uma rotina, uma conta ou uma manutenção daqui: esta casa nova começou agora, não é uma de antes. */
-  comecouAqui() {
-    if (this.store.data.app.de_antes === "ver") this.deAntes(null);
+  startedHere() {
+    if (this.store.data.app.de_antes === "ver") this.fromEarlier(null);
   }
 
   /** A model event was saved in this calendar: follow it from now on. */
@@ -304,16 +304,16 @@ export class Home {
    */
   chegou(id, t, events) {
     if (this.tracked.get(id) !== t) return null; // a leitura do dia de antes, que chegou depois da de hoje
-    const antes = t.events;
+    const before = t.events;
     t.events = events;
-    if (this.store.data.trocas.length && this.ha.ready) this.trocas.terminar(true); // o evento novo que faltava aparecer
-    const hoje = new Date(msOf(t.day));
-    const longe = this.longe.chegou(id, { de: ymd(addDays(hoje, -BACK_DAYS)), ate: ymd(addDays(hoje, AHEAD_DAYS)), antes, eventos: events });
+    if (this.store.data.trocas.length && this.ha.ready) this.trocas.finish(true); // o evento novo que faltava aparecer
+    const today = new Date(msOf(t.day));
+    const far = this.longe.chegou(id, { de: ymd(addDays(today, -BACK_DAYS)), ate: ymd(addDays(today, AHEAD_DAYS)), antes: before, eventos: events });
     if (t.lido) return this.changed();
-    let relogio;
-    const demorou = new Promise((r) => (relogio = setTimeout(r, 8000)));
-    return Promise.race([longe, demorou]).then(() => {
-      clearTimeout(relogio);
+    let clock;
+    const tookLong = new Promise((r) => (clock = setTimeout(r, 8000)));
+    return Promise.race([far, tookLong]).then(() => {
+      clearTimeout(clock);
       t.lido = true;
       this.changed();
     });
@@ -322,16 +322,16 @@ export class Home {
   /** Os eventos de um calendário que o app acompanha: os da janela e, de fora dela, as que esperam o Feito (data/far-events.js). */
   eventosDe(id) {
     const { events } = this.tracked.get(id) || { events: [] };
-    const longe = this.longe.eventos(id);
-    if (!longe.length) return events;
-    const uids = new Set(longe.map((e) => e.uid));
-    return [...events.filter((e) => e.rrule || !uids.has(e.uid)), ...longe];
+    const far = this.longe.eventos(id);
+    if (!far.length) return events;
+    const uids = new Set(far.map((e) => e.uid));
+    return [...events.filter((e) => e.rrule || !uids.has(e.uid)), ...far];
   }
 
   /** O calendário já foi lido, ou não existe mais: o que não está na lista saiu mesmo. */
   leu(id) {
-    const estados = this.calState();
-    return !!(this.tracked.get(id) || {}).lido || (estados.size > 0 && !estados.has(id));
+    const states = this.calState();
+    return !!(this.tracked.get(id) || {}).lido || (states.size > 0 && !states.has(id));
   }
 
   async fetchRange(id, start, end) {
@@ -346,9 +346,9 @@ export class Home {
    * Os do app que não se repetem, fora do que o backup lê (de `de` a `fim`): a manutenção de 2 em 2 anos, a vencida há mais de um. semResposta: o
    * calendário não respondeu por eles, e a lista pode não estar inteira.
    */
-  async maisLonge(id, de, fim, semResposta = () => {}) {
-    if (!(await this.longe.garante(id))) semResposta();
-    return this.eventosDe(id).filter((e) => e.uid && !e.rrule && (msOf(e.start) < +de || msOf(e.start) >= +fim) && parseKind(e.description));
+  async farthest(id, src, end, noResponse = () => {}) {
+    if (!(await this.longe.ensures(id))) noResponse();
+    return this.eventosDe(id).filter((e) => e.uid && !e.rrule && (msOf(e.start) < +src || msOf(e.start) >= +end) && parseKind(e.description));
   }
 
   /** After a change made through the app on a polled calendar. */
@@ -369,10 +369,10 @@ export class Home {
   }
 
   /** Quem encostou o celular na etiqueta: a pessoa do aparelho ou, sem ela, a do usuário do Home Assistant; "" não sei. */
-  quemEncostou(aparelho, userId) {
-    const gente = [...this.persons.values()];
-    const doAparelho = (t) => ((this.trackerDevices && this.trackerDevices.get(t)) || {}).id === aparelho;
-    const p = (aparelho && gente.find((x) => x.trackers.some(doAparelho))) || (userId && gente.find((x) => x.user_id === userId));
+  whoTouched(device, userId) {
+    const folks = [...this.persons.values()];
+    const ofDevice = (t) => ((this.trackerDevices && this.trackerDevices.get(t)) || {}).id === device;
+    const p = (device && folks.find((x) => x.trackers.some(ofDevice))) || (userId && folks.find((x) => x.user_id === userId));
     return p ? p.name : "";
   }
 
@@ -384,7 +384,7 @@ export class Home {
   }
 
   /** O perfil guardado para a pessoa ou o pet (mulher, homem, criança, cachorro, gato, outro). */
-  perfilOf(name) {
+  profileOf(name) {
     const people = this.store.data.app.people || {};
     const key = Object.keys(people).find((n) => foldText(n) === foldText(name));
     return (key && people[key].perfil) || "";
@@ -394,11 +394,11 @@ export class Home {
   ownPhones(name) {
     if (!name) return [];
     const p = [...this.persons.values()].find((x) => foldText(x.name) === foldText(name) || foldText(x.name).split(" ")[0] === foldText(name));
-    return p ? this.celularesDe(p) : [];
+    return p ? this.phonesOfPerson(p) : [];
   }
 
   /** Os celulares de uma pessoa do Home Assistant, sem passar pelo nome. */
-  celularesDe(p) {
+  phonesOfPerson(p) {
     return trackerPhones(p.trackers, this.targets, this.trackerDevices);
   }
 
@@ -429,23 +429,23 @@ export class Home {
     for (const n of Object.keys(this.store.data.app.people || {})) if (!all.has(foldText(n))) all.set(foldText(n), { name: n, person: null });
     for (const n of names) if (n && !all.has(foldText(n))) all.set(foldText(n), { name: n, person: null });
     const list = [...all.values()]
-      .map((p) => ({ ...p, pet: !p.person && this.isPet(p.name), perfil: this.perfilOf(p.name) || null, phone: this.ownPhones(p.name).length > 0, care: this.careOf(p.name) || null, reach: this.phonesOf(p.name).length > 0 }))
+      .map((p) => ({ ...p, pet: !p.person && this.isPet(p.name), perfil: this.profileOf(p.name) || null, phone: this.ownPhones(p.name).length > 0, care: this.careOf(p.name) || null, reach: this.phonesOf(p.name).length > 0 }))
       .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
     // A cor de cada um (a escolhida em Mais › Família; sem ela, a do calendário; sem calendário, a livre)
-    const cores = this.coresDasPessoas(list.map((p) => p.name));
-    return list.map((p) => ({ ...p, cor: cores.get(foldText(p.name)) }));
+    const colors = this.peopleColors(list.map((p) => p.name));
+    return list.map((p) => ({ ...p, cor: colors.get(foldText(p.name)) }));
   }
 
   /** Map nome dobrado → id da paleta (helpers/colors.js), com os calendários visíveis e quem joga o placar primeiro. */
-  coresDasPessoas(nomes) {
+  peopleColors(names) {
     const app = this.store.data.app;
     const states = typeof this.calState === "function" ? this.calState() : null;
-    const cals = calendariosComCor(states || new Map(), this.calReg() || {}, this.store.data.calendars).filter((c) => !c.hidden);
-    return coresDasPessoas({ nomes, people: app.people || {}, cals, primeiro: scoreSettings(app).participants });
+    const cals = calendarsWithColor(states || new Map(), this.calReg() || {}, this.store.data.calendars).filter((c) => !c.hidden);
+    return peopleColors({ nomes: names, people: app.people || {}, cals, primeiro: scoreSettings(app).participants });
   }
 
   /** As pessoas e os pets de Mais › Família com a cor, para o `pessoas` do share/cronologia/integracao.json. */
-  pessoasComCor() {
+  peopleWithColor() {
     return ((this.index && this.index.people) || []).map((p) => ({ nome: p.name, pet: !!p.pet, cor: p.cor }));
   }
 
@@ -469,9 +469,9 @@ export class Home {
     for (const cal of this.tracked.keys()) {
       for (const raw of this.eventosDe(cal)) {
         const k = parseKind(raw.description);
-        if (!k || this.trocas.emTroca(cal, raw)) continue;
-        const espera = k.kind === "rotina" ? this.aparelhos.dias(raw) : null;
-        if (espera) k.espera = espera;
+        if (!k || this.trocas.isSwapping(cal, raw)) continue;
+        const waits = k.kind === "rotina" ? this.aparelhos.dias(raw) : null;
+        if (waits) k.espera = waits;
         yield { cal, raw, k, key: occurrenceKey(cal, raw), start: msOf(raw.start), end: msOf(raw.end), allDay: /^\d{4}-\d{2}-\d{2}$/.test(raw.start) };
       }
     }
@@ -479,9 +479,9 @@ export class Home {
 
   rebuild() {
     const now = Date.now();
-    const { atraso, meds: alertsOn, caregivers } = this.settings();
+    const { atraso: delay, meds: alertsOn, caregivers } = this.settings();
     const occs = [...this.occurrences()];
-    const out = buildIndex({ occurrences: occs, checks: this.store.data.checks, parts: this.store.data.parts || {}, turnos: this.turnos(occs, now), late: atraso, alertsOn, features: (cal) => this.features(cal), reach: (n) => this.phonesOf(n).length > 0, now, away: this.store.data.app.away || null, feriados: this.store.data.app.feriados !== false, desde: this.store.data.uma_vez });
+    const out = buildIndex({ occurrences: occs, checks: this.store.data.checks, parts: this.store.data.parts || {}, turnos: this.turnos(occs, now), late: delay, alertsOn, features: (cal) => this.features(cal), reach: (n) => this.phonesOf(n).length > 0, now, away: this.store.data.app.away || null, feriados: this.store.data.app.feriados !== false, desde: this.store.data.uma_vez });
     // Alert buttons find their dose by a short hash (doses of yesterday, today and tomorrow).
     this.byHash.clear();
     const t0 = startOfDay(new Date(now)).getTime();
@@ -498,23 +498,23 @@ export class Home {
     const people = this.peopleInfo(out.names);
     delete out.names;
     // As Mais puladas e as Esquecidas do fim de Mais › Rotinas (das marcas de 120 dias, que o índice não leva)
-    out.esquecidas = rotinasEsquecidas({ occurrences: occs, checks: this.store.data.checks, away: this.store.data.app.away || null, now, feriados: this.store.data.app.feriados !== false, quemFaz: (cal, raw, k) => dizQuemFaz(out.vezes, cal, raw, k) });
+    out.esquecidas = forgottenRoutines({ occurrences: occs, checks: this.store.data.checks, away: this.store.data.app.away || null, now, feriados: this.store.data.app.feriados !== false, quemFaz: (cal, raw, k) => saysWhoDoes(out.vezes, cal, raw, k) });
     // Quanto resta de cada remédio; o Pôr na lista, só com o EconomIA que aceita pedidos daqui (integrations/shopping-list.js)
-    const estoque = estoqueDaCasa({ estoque: this.store.data.estoque, occurrences: occs, checks: this.store.data.checks, chaveDe: medKey, now });
-    const compras = estoque.length > 0 && !!this.compras && !!this.compras.info();
-    if (compras) {
-      for (const e of estoque) e.na_lista = this.compras.naLista(e.nome);
-      this.compras.olha(estoque.map((e) => e.nome));
+    const stock = homeStock({ estoque: this.store.data.estoque, occurrences: occs, checks: this.store.data.checks, chaveDe: medKey, now });
+    const purchases = stock.length > 0 && !!this.compras && !!this.compras.info();
+    if (purchases) {
+      for (const e of stock) e.na_lista = this.compras.naLista(e.nome);
+      this.compras.olha(stock.map((e) => e.nome));
     }
     this.contagem.sync(now); // O compromisso mudou de dia, ou passou
-    this.malas.arruma(); // A viagem que passou
+    this.malas.tidies(); // A viagem que passou
     // A manutenção pelos quilômetros: por qual das duas contas ela vence, até quantos e quantos faltam
     for (const m of out.maint) if (m.km) {
-      this.carros.viu(m);
+      this.carros.saw(m);
       const c = this.carros.conta(m, m);
       Object.assign(m, { limite: c.limite ?? null, falta: c.falta ?? null, por: c.por });
     }
-    this.index = { ...out, carros: this.carros.indice(out.maint), estoque, compras, avisar: this.agenda.indice(), sair: this.sair.indice(), etiquetas: this.etiquetas.indice(), aparelhos: this.aparelhos.indice(), preparos: this.preparos.indice(), contagens: this.contagem.indice(), folhas: this.como.indice(), malas: this.malas.indice(), tempo: this.tempo.indice(), pages: this.pages ? this.pages() : {}, diarista: this.diarista.indice(out, now), medidas: this.medidas.indice(now), people, caregivers, tracked: [...this.tracked.keys()], gerencia: this.gerencia.state, odisseia: this.odisseia.state, football: this.football ? this.football.index() : { on: false, jogos: [] }, ...(this.noites ? { sono: this.noites.index(this.trackerDevices ? people : [], new Date(now)) } : {}), score: this.scoreIndex(now), todos: this.todos && this.store.data.app.resolvia_on === true ? this.todos.index(now, this.store.data.app.todo_hidden || [], { undated: !!this.store.data.app.todo_undated, exclude: this.mirror ? this.mirror.uids() : null }) : { lists: [], items: [] }, mirror: this.mirror ? this.mirror.status() : null, correria: this.correria ? this.correria() : null, test: this.lastTest, vaccineCalendar: this.vaccineCalendar ? this.vaccineCalendar() : null, tables: this.tables ? this.tables() : [], feriados: this.feriados ? this.feriados() : {}, holidayRules: this.holidayRules ? this.holidayRules() : null, allergens: this.allergens ? this.allergens() : null };
+    this.index = { ...out, carros: this.carros.indice(out.maint), estoque: stock, compras: purchases, avisar: this.agenda.indice(), sair: this.sair.indice(), etiquetas: this.etiquetas.indice(), aparelhos: this.aparelhos.indice(), preparos: this.preparos.indice(), contagens: this.contagem.indice(), folhas: this.como.indice(), malas: this.malas.indice(), tempo: this.tempo.indice(), pages: this.pages ? this.pages() : {}, diarista: this.diarista.indice(out, now), medidas: this.medidas.indice(now), people, caregivers, tracked: [...this.tracked.keys()], gerencia: this.gerencia.state, odisseia: this.odisseia.state, football: this.football ? this.football.index() : { on: false, jogos: [] }, ...(this.noites ? { sono: this.noites.index(this.trackerDevices ? people : [], new Date(now)) } : {}), score: this.scoreIndex(now), todos: this.todos && this.store.data.app.resolvia_on === true ? this.todos.index(now, this.store.data.app.todo_hidden || [], { undated: !!this.store.data.app.todo_undated, exclude: this.mirror ? this.mirror.uids() : null }) : { lists: [], items: [] }, mirror: this.mirror ? this.mirror.status() : null, correria: this.correria ? this.correria() : null, test: this.lastTest, vaccineCalendar: this.vaccineCalendar ? this.vaccineCalendar() : null, tables: this.tables ? this.tables() : [], feriados: this.feriados ? this.feriados() : {}, holidayRules: this.holidayRules ? this.holidayRules() : null, allergens: this.allergens ? this.allergens() : null };
     const json = JSON.stringify({ ...this.index, at: null, meds: this.index.meds.map((m) => ({ ...m, late_min: Math.floor(m.late_min / 5) })) });
     if (json !== this.indexJson) {
       this.indexJson = json;
@@ -524,7 +524,7 @@ export class Home {
     this.publishSensors().catch(() => {});
     this.healAfter(occs).catch((err) => this.log.warn(`Rotina: ${err.message}`));
     // (undo: a manutenção feita há pouco, que fica guardada no evento)
-    if (this.store.data.app.de_antes && (this.undo.size || this.store.temMarcas())) this.deAntes(null);
+    if (this.store.data.app.de_antes && (this.undo.size || this.store.hasBrands())) this.fromEarlier(null);
   }
 
   /**
@@ -548,7 +548,7 @@ export class Home {
         if (!done.some((v) => v.moved.cal === o.cal && v.moved.day === day && (v.moved.uid === o.raw.uid || v.moved.summary === o.raw.summary))) continue;
         // (a copy leaves once per event; a move is tried once per routine and day, whatever comes of it)
         const copy = copies.has(o.raw);
-        const tried = copy ? `${o.cal}|${o.raw.uid}|${day}` : `${o.cal}|name:${foldText(o.raw.summary || "")}|${donaDaParte(o.cal, o.raw, o.k).quem}|${day}`;
+        const tried = copy ? `${o.cal}|${o.raw.uid}|${day}` : `${o.cal}|name:${foldText(o.raw.summary || "")}|${partOwner(o.cal, o.raw, o.k).quem}|${day}`;
         if (this.healed.has(tried)) continue;
         this.healed.add(tried);
         const feat = this.features(o.cal);
@@ -582,9 +582,9 @@ export class Home {
     for (const [id, t] of this.tracked) if (t.day !== day) this.track(id);
     // O Restaurar está pondo os eventos nos calendários: sem as marcações deles, uma dose tomada avisaria de novo
     if (this.quieto) return;
-    if (this.ha.ready) this.trocas.terminar(); // A troca de evento que ficou no meio acaba (data/swap-event.js)
+    if (this.ha.ready) this.trocas.finish(); // A troca de evento que ficou no meio acaba (data/swap-event.js)
     this.rollover().catch((err) => this.log.warn(`Placar: ${err.message}`));
-    this.mesada.enviar();
+    this.mesada.submit();
     this.rebuild();
     this.sendAlerts().catch((err) => this.log.warn(`Avisos: ${err.message}`));
     if (this.ha.ready) this.agenda.tick().catch((err) => this.log.warn(`Avisar antes: ${err.message}`));
@@ -691,14 +691,14 @@ export class Home {
       const sent = this.store.data.sent[m.key] || {};
       const own = this.phonesOf(m.who);
       // CR-N01: o que toca no silencioso avisa de novo mesmo sem o Se não tomar, meia hora depois
-      const depois = late || (m.alto ? 30 : 0);
-      const lateMs = depois * 60000;
+      const after = late || (m.alto ? 30 : 0);
+      const lateMs = after * 60000;
       if (!sent.on && now >= start && now - start < Math.max(Math.min(lateMs, 2 * 3600 * 1000), 30 * 60000)) {
         await this.notify(m, own.length ? own : caregivers, "on");
       } else if (sent.snooze_until && now >= Date.parse(sent.snooze_until)) {
         delete sent.snooze_until;
         await this.notify(m, own.length ? own : caregivers, "snoozed");
-      } else if (depois > 0 && !sent.late && !sent.snooze_until && now >= start + lateMs && now - start < lateMs + 3 * 3600 * 1000) {
+      } else if (after > 0 && !sent.late && !sent.snooze_until && now >= start + lateMs && now - start < lateMs + 3 * 3600 * 1000) {
         await this.notify(m, [...new Set([...own, ...caregivers])], "late");
       }
     }
@@ -711,17 +711,17 @@ export class Home {
     const late = stage === "late";
     // CR-N01 (Tocar no silencioso): o primeiro aviso vem como sempre; o seguinte, o do Adiar e o do atraso, toca como um despertador. No iPhone é o
     // aviso crítico; no Android, o canal do alarme (cada celular só olha o seu)
-    const alto = !!m.alto && stage !== "on";
+    const topEdge = !!m.alto && stage !== "on";
     const who = m.who ? `${m.who} · ` : "";
     const title = late ? `⚠️ ${m.summary} atrasado` : `💊 ${m.summary}`;
     const message = late
-      ? `${m.who || "Alguém"} ainda não tomou o das ${m.time} (${haQuanto(Date.now() - msOf(m.start))}).${m.dose ? ` Dose: ${m.dose}.` : ""}`
+      ? `${m.who || "Alguém"} ainda não tomou o das ${m.time} (${howLongAgo(Date.now() - msOf(m.start))}).${m.dose ? ` Dose: ${m.dose}.` : ""}`
       : `${who}${m.dose ? `${m.dose} · ` : ""}${m.time}`;
     const url = ingressUrl();
     const data = {
       tag: `cronologia-${h}`,
       group: "cronologia-remedios",
-      channel: alto ? "alarm_stream" : "Remédios",
+      channel: topEdge ? "alarm_stream" : "Remédios",
       importance: "high",
       priority: "high",
       ttl: 0,
@@ -730,7 +730,7 @@ export class Home {
         { action: `CRONOLOGIA_TOMEI_${h}`, title: "Tomei" },
         { action: `CRONOLOGIA_ADIAR_${h}`, title: `Adiar ${SNOOZE_MIN} min` },
       ],
-      push: alto ? { "interruption-level": "critical", sound: { name: "default", critical: 1, volume: 1 } } : { "interruption-level": "time-sensitive" },
+      push: topEdge ? { "interruption-level": "critical", sound: { name: "default", critical: 1, volume: 1 } } : { "interruption-level": "time-sensitive" },
       ...(url ? { url, clickAction: url } : {}),
     };
     for (const target of targets) {
@@ -794,8 +794,8 @@ export class Home {
 
   /** Avisa nos celulares das pessoas da casa quando um voo acompanhado nas Férias atrasa, cancela ou ganha portão. */
   async notifyFlight(title, message, tag = "cronologia-voo") {
-    const pessoas = [...new Set([...[...this.persons.values()].map((p) => p.name), ...this.settings().caregivers])].filter(Boolean);
-    const targets = [...new Set(pessoas.flatMap((n) => this.ownPhones(n)))];
+    const peopleList = [...new Set([...[...this.persons.values()].map((p) => p.name), ...this.settings().caregivers])].filter(Boolean);
+    const targets = [...new Set(peopleList.flatMap((n) => this.ownPhones(n)))];
     if (!targets.length) return 0;
     const url = ingressUrl();
     for (const target of targets) {
@@ -860,44 +860,44 @@ export class Home {
    * What the other apps (ResolvIA) need to give points: whether the scoreboard
    * is on, who plays, and which Home Assistant user is which player.
    */
-  placarInfo() {
+  scoreboardInfo() {
     const st = scoreSettings(this.store.data.app);
     const on = !!st.enabled && st.participants.length > 0;
-    const usuarios = {};
+    const users = {};
     if (on) {
       for (const p of this.persons.values()) {
         const who = p.user_id && this.participant(p.name);
-        if (who) usuarios[p.user_id] = who;
+        if (who) users[p.user_id] = who;
       }
     }
-    return { ativo: on, periodo: st.period, ...(st.every ? { cada: everyLabel(st.every) } : {}), participantes: on ? st.participants : [], usuarios };
+    return { ativo: on, periodo: st.period, ...(st.every ? { cada: everyLabel(st.every) } : {}), participantes: on ? st.participants : [], usuarios: users };
   }
 
   /** cronologia_pontos, do ResolvIA (em: quando ele mandou). */
-  doResolvia(data, em) {
-    return asActor({ by: this.participant(String((data && data.quem) || "")), via: "ResolvIA" }, () => this.onPoints(data, em));
+  ofResolvia(data, at) {
+    return asActor({ by: this.participant(String((data && data.quem) || "")), via: "ResolvIA" }, () => this.onPoints(data, at));
   }
 
   /** Se já dá para fazer o que o ResolvIA mandou: o de uma tarefa levada, com o calendário dela lido. */
-  podeDoResolvia(data) {
-    const esp = ESPELHO.exec(String((data && data.chave) || ""));
+  canFromResolvia(data) {
+    const esp = MIRROR.exec(String((data && data.chave) || ""));
     const [, r] = (esp && this.mirror && this.mirror.find(esp[1], esp[2])) || [];
     return !r || !r.cal || this.leu(r.cal);
   }
 
   /** Um evento para o ResolvIA; com ele fechado, espera (shared/app-messages.js). */
-  paraResolvia(evento, dados) {
-    return this.ha.send({ type: "fire_event", event_type: evento, event_data: this.recados ? this.recados.guardar(evento, dados) : dados }).catch(() => {});
+  paraResolvia(event, data) {
+    return this.ha.send({ type: "fire_event", event_type: event, event_data: this.recados ? this.recados.guardar(event, data) : data }).catch(() => {});
   }
 
   /**
    * A chave dos pontos leva o dia. Concluída às 23h50 e reaberta à 0h10, os pontos estão na de ontem: por uma hora (como no ResolvIA), é ela que o
    * reabrir tira, se a de hoje não deu nada.
    */
-  chaveDada(key, em = Date.now()) {
-    const antes = key.replace(/\d{4}-\d{2}-\d{2}$/, ymd(new Date(em - HORA)));
-    const e = !this.store.pointsByKey(key) && this.store.pointsByKey(antes);
-    return e && em - Date.parse(e.at) < HORA ? antes : key;
+  givenKey(key, at = Date.now()) {
+    const before = key.replace(/\d{4}-\d{2}-\d{2}$/, ymd(new Date(at - HOUR)));
+    const e = !this.store.pointsByKey(key) && this.store.pointsByKey(before);
+    return e && at - Date.parse(e.at) < HOUR ? before : key;
   }
 
   /**
@@ -905,29 +905,29 @@ export class Home {
    * quem, pontos, titulo}. The same task on the same day counts once, even if it was marked here too. Em is when it was sent (with this app closed,
    * it waited: shared/app-messages.js).
    */
-  onPoints(data, em = Date.now()) {
+  onPoints(data, at = Date.now()) {
     const d = data || {};
     // Mais › Configurações › Integrações › Tarefas do ResolvIA off: nothing from there counts
     if (this.store.data.app.resolvia_on !== true) return;
     const key = String(d.chave || "");
     // a maintenance or routine taken to the ResolvIA list (Levar para o ResolvIA)
-    const esp = ESPELHO.exec(key);
+    const esp = MIRROR.exec(key);
     if (esp) {
       if (!this.mirror) return;
-      const acao = String(d.acao || "somar");
-      const who = acao === "desfazer" || acao === "feita" ? "" : this.participant(String(d.quem || ""));
-      if (!who && !["desfazer", "feita"].includes(acao)) return this.log.warn(`Feito pelo ResolvIA por quem não está no placar: ${String(d.quem || "").slice(0, 40)}`);
-      return this.mirror.onPoints(acao, esp[1], esp[2], who, em).catch((err) => this.log.warn(`Levar para o ResolvIA: ${err.message}`));
+      const action = String(d.acao || "somar");
+      const who = action === "desfazer" || action === "feita" ? "" : this.participant(String(d.quem || ""));
+      if (!who && !["desfazer", "feita"].includes(action)) return this.log.warn(`Feito pelo ResolvIA por quem não está no placar: ${String(d.quem || "").slice(0, 40)}`);
+      return this.mirror.onPoints(action, esp[1], esp[2], who, at).catch((err) => this.log.warn(`Levar para o ResolvIA: ${err.message}`));
     }
     if (!/^resolvia\|todo\.[a-z0-9_]+\|[^|]{1,300}\|\d{4}-\d{2}-\d{2}$/.test(key)) return this.log.warn(`Pontos com chave inválida: ${key.slice(0, 80)}`);
-    const acao = String(d.acao || "somar");
-    if (acao === "desfazer") {
-      if (this.store.removePoints(this.chaveDada(key, em))) this.changed();
+    const action = String(d.acao || "somar");
+    if (action === "desfazer") {
+      if (this.store.removePoints(this.givenKey(key, at))) this.changed();
       return;
     }
     const who = this.participant(String(d.quem || ""));
     if (!who) return this.log.warn(`Pontos para quem não está no placar: ${String(d.quem || "").slice(0, 40)}`);
-    if (acao === "trocar") {
+    if (action === "trocar") {
       const e = this.store.pointsByKey(key);
       if (e) {
         this.store.addPoints({ ...e, who });
@@ -938,31 +938,31 @@ export class Home {
     const n = Math.round(Number(d.pontos) || 0);
     if (n < 1 || n > 1000 || this.store.pointsByKey(key)) return;
     const title = String(d.titulo || "Tarefa").trim().slice(0, 120) || "Tarefa";
-    this.store.addPoints({ key, who, points: n, title, kind: "tarefa", ...this.noDiaDele(em) });
+    this.store.addPoints({ key, who, points: n, title, kind: "tarefa", ...this.onItsDay(at) });
     this.log.info(`+${n} para ${who}: ${title} (ResolvIA)`);
     this.changed();
   }
 
   /** A hora dos pontos do que esperou este app abrir (em): a em que foi feito ou, com o período daquele dia já fechado, a de agora. */
-  noDiaDele(em) {
+  onItsDay(at) {
     const p = this.store.data.score.current;
-    const dia = em ? ymd(new Date(em)) : "";
-    return p && dia >= p.start && dia < p.end ? { at: new Date(em).toISOString() } : {};
+    const day = at ? ymd(new Date(at)) : "";
+    return p && day >= p.start && day < p.end ? { at: new Date(at).toISOString() } : {};
   }
 
   /** A to-do task marked here (Tarefas com prazo): its ResolvIA points, same key as there. */
   todoPoints(list, uid, summary, points, done, who) {
     const key = `resolvia|${list}|${uid}|${ymd(new Date())}`;
     if (!done) {
-      if (this.store.removePoints(this.chaveDada(key))) this.changed();
+      if (this.store.removePoints(this.givenKey(key))) this.changed();
       return null;
     }
     // Todos dá os pontos inteiros a cada pessoa do placar, como numa rotina (o darPontos: a primeira na chave, as outras em "chave|+N")
-    const quem = points > 0 ? this.quemGanha(who) : [];
-    if (!quem.length || this.store.pointsByKey(key)) return null;
+    const person = points > 0 ? this.whoWins(who) : [];
+    if (!person.length || this.store.pointsByKey(key)) return null;
     this.darPontos({ key, points, title: String(summary || "Tarefa").slice(0, 120), kind: "tarefa" }, who);
     this.changed();
-    return { key, who: ehTodos(who) ? TODOS : quem[0], points };
+    return { key, who: isAllOfThem(who) ? ALL : person[0], points };
   }
 
   /** cronologia_feito {nome: "Filtro de água"} from an automation or an NFC tag. */
@@ -974,18 +974,18 @@ export class Home {
     // "quem" is who did it (the points go to them); with two items of the same name, theirs comes first
     const mine = (o) => (who && foldText(this.quemFaz(o.cal, o.raw, o.k)) === who ? 0 : 1);
     const occs = [...this.occurrences()];
-    const copias = afterCopies(occs);
-    const list = occs.filter((o) => foldText(o.raw.summary) === name && !copias.has(o.raw)).sort((a, b) => mine(a) - mine(b));
+    const backups = afterCopies(occs);
+    const list = occs.filter((o) => foldText(o.raw.summary) === name && !backups.has(o.raw)).sort((a, b) => mine(a) - mine(b));
     const maint = list.find((o) => o.k.kind === "manutencao" && !o.raw.rrule);
     if (maint) {
       return this.maintDone(maint.cal, maint.raw.uid, "Automação", data.quem || "").catch((err) => this.log.warn(`cronologia_feito: ${err.message}`));
     }
     // Doses and chores: the one of today closest to now that is still open.
     const t0 = startOfDay(new Date()).getTime();
-    const { checks, app, uma_vez: desde } = this.store.data;
-    const passadas = umaVezPassadas({ occurrences: occs, checks, feriados: app.feriados !== false, now, desde }); // A de uma vez que ficou para trás
+    const { checks, app, uma_vez: since } = this.store.data;
+    const past = oncePast({ occurrences: occs, checks, feriados: app.feriados !== false, now, desde: since }); // A de uma vez que ficou para trás
     const open = list
-      .filter((o) => ["remedio", "rotina", "manutencao"].includes(o.k.kind) && o.start < t0 + DAY && (o.end > t0 || (o.k.after && !o.raw.rrule) || passadas.has(o.raw)) && !this.marcaDe(o))
+      .filter((o) => ["remedio", "rotina", "manutencao"].includes(o.k.kind) && o.start < t0 + DAY && (o.end > t0 || (o.k.after && !o.raw.rrule) || past.has(o.raw)) && !this.marcaDe(o))
       .sort((a, b) => mine(a) - mine(b) || Math.abs(a.start - now) - Math.abs(b.start - now))[0];
     if (!open) return this.log.warn(`cronologia_feito: nada aberto hoje com o nome "${data.nome || data.tarefa || data.remedio || data.item}"`);
     Promise.resolve(this.check(open.key, true, "Automação", open.k.kind, data.quem || "")).catch((err) => this.log.warn(`cronologia_feito: ${err.message}`));
@@ -993,23 +993,23 @@ export class Home {
 
   // ---------------------------------------------------------------- actions
 
-  /** The mark of an event; none when the one under its key is of another time of the routine (outraVez). */
+  /** The mark of an event; none when the one under its key is of another time of the routine (oneMoreTime). */
   marcaDe(o) {
     const c = this.store.data.checks[o.key] || null;
-    return c && o.k.after && !o.raw.rrule && outraVez(c) ? null : c;
+    return c && o.k.after && !o.raw.rrule && oneMoreTime(c) ? null : c;
   }
 
   /**
    * The mark of a routine that comes back N days after done, all done today, under the key it had then. Pular and Feito em parte of today are not
    * it: this time is still to do.
    */
-  feitaHoje({ cal, raw, k }, dia = new Date()) {
-    const hoje = ymd(dia);
-    return Object.values(this.store.data.checks).find((v) => v && v.moved && v.kind !== "manutencao" && !v.skipped && !v.part && v.moved.day === hoje && v.moved.cal === cal && (v.moved.uid === raw.uid || recriadaDe(v, cal, raw, k)));
+  doneToday({ cal, raw, k }, day = new Date()) {
+    const today = ymd(day);
+    return Object.values(this.store.data.checks).find((v) => v && v.moved && v.kind !== "manutencao" && !v.skipped && !v.part && v.moved.day === today && v.moved.cal === cal && (v.moved.uid === raw.uid || recreatedFrom(v, cal, raw, k)));
   }
 
   /** Before a new mark on that key: the one of another time stays, with its points, under a key with its day (passos do fecha). */
-  soltaMarca(o) {
+  releaseMark(o) {
     const c = this.store.data.checks[o.key];
     if (!c || this.marcaDe(o)) return [];
     const i = o.key.lastIndexOf("|");
@@ -1020,10 +1020,10 @@ export class Home {
    * O que um Feito, um Pular ou um Desfazer muda nos dados, com o evento já no dia dele: [[o que fazer, …com o quê]]. É uma lista porque vai no
    * diário da troca (data/swap-event.js): se o Home Assistant cai no meio, ela é feita quando ele volta.
    */
-  fecha(passos) {
+  fecha(steps) {
     const { store } = this;
-    const faz = {
-      mudaChave: (de, para) => store.mudaChave(de, para),
+    const does = {
+      mudaChave: (src, to) => store.mudaChave(src, to),
       setCheck: (key, v) => store.setCheck(key, v),
       setParts: (id, v) => store.setParts(id, v),
       removePoints: (key) => store.removePoints(key),
@@ -1031,7 +1031,7 @@ export class Home {
       dropPart: (part) => this.dropPart(part),
       setVez: (id, v) => store.setVez(id, v),
     };
-    for (const [nome, ...com] of passos) if (faz[nome]) faz[nome](...com);
+    for (const [name, ...with_] of steps) if (does[name]) does[name](...with_);
   }
 
   /**
@@ -1039,36 +1039,36 @@ export class Home {
    * routine: 0.5 or 0.75): done, but with only that part ("Concluir com 50%"): that part of the points, and no rest for the next day. em: when it
    * was done, for one done in the ResolvIA with this app closed.
    */
-  check(key, done, by, kind, who = "", frac = 0, em = 0) {
+  check(key, done, by, kind, who = "", frac = 0, at = 0) {
     frac = done && FRACS.includes(frac) ? frac : 0;
     key = this.trocas.chave(key); // A tela, o ResolvIA ou o celular ainda com o uid de antes
     const o = done ? this.findOccurrence(key) : null;
     const c = o ? this.marcaDe(o) : this.store.data.checks[key];
     // A tela ainda com o dia de antes: o Feito é do dia em que ele está, e a resposta diz a chave (o Foi…, o Desfazer)
-    const agora = done && !o && !c ? this.noDiaDeAgora(key) : key;
-    if (agora !== key) return Promise.resolve(this.check(agora, done, by, kind, who, frac, em)).then((r) => ({ key: agora, ...r }));
+    const now = done && !o && !c ? this.onCurrentDay(key) : key;
+    if (now !== key) return Promise.resolve(this.check(now, done, by, kind, who, frac, at)).then((r) => ({ key: now, ...r }));
     if (c && c.moved) {
       // a routine that already moved to its next date: Desfazer moves it back; a late "Quem fez?" only changes who
       if (!done) return this.afterUndo(key, c);
       // (not of Pular nor of Feito em parte, when the calendar has not moved it yet: this time is still to do)
       if (!o || !(c.skipped || c.part)) return this.afterWho(key, who, by);
     }
-    if (o && o.k.kind === "rotina" && o.k.after && !o.raw.rrule) return this.afterDone(o, key, by, who, frac, em);
+    if (o && o.k.kind === "rotina" && o.k.after && !o.raw.rrule) return this.afterDone(o, key, by, who, frac, at);
     // Feito em parte: Desfazer of a part (the one before comes back) or of the rest (the parts come back)
     if (!done && c && (c.part || c.parts)) return this.partUndo(key, c);
     const person = this.quemFez(who);
     // the rest of a routine done in part: the points that are left, and the parts kept for Desfazer
     const pid = o && o.k.kind === "rotina" ? this.partId(o) : "";
     const pc = pid ? this.store.data.parts[pid] : null;
-    const tirou = this.doseDaCaixa(o, c, done);
-    const { era, passa } = done ? this.passaAVez(o, c) : { era: null, passa: this.devolveAVez(key.slice(0, key.lastIndexOf("|")), c) };
-    this.store.setCheck(key, done ? { ...(em ? { at: new Date(em).toISOString() } : {}), by: person || who || by, kind, ...(frac ? { frac } : {}), ...(pc ? { parts: { ...pc, id: pid } } : {}), ...(tirou ? { tirou } : {}), ...(era ? { vez: era } : {}) } : null);
-    this.fecha(passa);
+    const didRemove = this.boxDose(o, c, done);
+    const { era: was, passa: passes } = done ? this.passTurn(o, c) : { era: null, passa: this.giveBackTurn(key.slice(0, key.lastIndexOf("|")), c) };
+    this.store.setCheck(key, done ? { ...(at ? { at: new Date(at).toISOString() } : {}), by: person || who || by, kind, ...(frac ? { frac } : {}), ...(pc ? { parts: { ...pc, id: pid } } : {}), ...(didRemove ? { tirou: didRemove } : {}), ...(was ? { vez: was } : {}) } : null);
+    this.fecha(passes);
     if (pc) this.store.setParts(pid, null);
     if (done) {
       this.clearAlert(key).catch(() => {});
       const points = o ? (frac ? fracPoints(o.k.points, frac) : partsRest(o.k.points, pc)) : 0;
-      this.darPontos({ key, points, title: o ? (frac ? `${o.raw.summary} · ${Math.round(frac * 100)}%` : pc ? `${o.raw.summary} · o resto` : o.raw.summary) : "", kind: o ? o.k.kind : kind, ...this.noDiaDele(em) }, who);
+      this.darPontos({ key, points, title: o ? (frac ? `${o.raw.summary} · ${Math.round(frac * 100)}%` : pc ? `${o.raw.summary} · o resto` : o.raw.summary) : "", kind: o ? o.k.kind : kind, ...this.onItsDay(at) }, who);
     } else this.store.removePoints(key);
     this.changed();
   }
@@ -1079,40 +1079,40 @@ export class Home {
    * O Tomei tira a dose do que há em casa, e o Desfazer e o Pular devolvem o que ela tirou. A resposta vai na marca ({chave, n}):
    * a dose já tomada, marcada de novo, não tira outra vez.
    */
-  doseDaCaixa(o, c, done) {
-    const saiu = (c && !c.skipped && c.tirou) || null;
+  boxDose(o, c, done) {
+    const hasLeft = (c && !c.skipped && c.tirou) || null;
     if (!done) {
-      if (saiu) this.store.somaEstoque(saiu.chave, saiu.n);
+      if (hasLeft) this.store.sumStock(hasLeft.chave, hasLeft.n);
       return null;
     }
-    if (c && !c.skipped) return saiu;
+    if (c && !c.skipped) return hasLeft;
     if (!o || o.k.kind !== "remedio") return null;
-    const chave = medKey(o.raw.summary, o.k.who);
-    const e = this.store.data.estoque[chave];
-    return e ? this.store.tiraEstoque(chave, saiDaDose(o.k.dose, e.sai)) : null;
+    const key = medKey(o.raw.summary, o.k.who);
+    const e = this.store.data.estoque[key];
+    return e ? this.store.takeStock(key, leavesDose(o.k.dose, e.sai)) : null;
   }
 
   /** O remédio mudou de nome ou de pessoa (não só um dia): o que há em casa vai junto, se nenhum outro horário ficou com o de antes. */
-  remedioMudou(era, event, uid) {
-    const [a, b] = [era, event].map((e) => (e && parseKind(e.description)) || {});
+  medicineChanged(was, event, uid) {
+    const [a, b] = [was, event].map((e) => (e && parseKind(e.description)) || {});
     if (a.kind !== "remedio" || b.kind !== "remedio") return;
-    const [de, para] = [medKey(era.summary, a.who), medKey(event.summary, b.who)];
-    if (de === para || !this.store.data.estoque[de]) return;
-    const hoje = startOfDay(new Date()).getTime();
-    for (const o of this.occurrences()) if (o.k.kind === "remedio" && o.start >= hoje && o.raw.uid !== uid && medKey(o.raw.summary, o.k.who) === de) return;
-    this.store.mudaEstoque(de, para, event.summary, b.who || "");
+    const [src, to] = [medKey(was.summary, a.who), medKey(event.summary, b.who)];
+    if (src === to || !this.store.data.estoque[src]) return;
+    const today = startOfDay(new Date()).getTime();
+    for (const o of this.occurrences()) if (o.k.kind === "remedio" && o.start >= today && o.raw.uid !== uid && medKey(o.raw.summary, o.k.who) === src) return;
+    this.store.changeStock(src, to, event.summary, b.who || "");
     this.changed();
   }
 
   // ---------------------------------------------------------------- Revezar
 
-  /** De quem é a vez em cada rotina que reveza (turnosDe). */
+  /** De quem é a vez em cada rotina que reveza (shiftsOf). */
   turnos(occs = [...this.occurrences()], now = Date.now()) {
-    if (!occs.some((o) => revezam(o.k))) return new Map();
-    const { app, vez } = this.store.data;
+    if (!occs.some((o) => theyTakeTurns(o.k))) return new Map();
+    const { app, vez: occasion } = this.store.data;
     // quem já foi da casa (do Home Assistant ou de Mais › Família) e não é mais sai da ordem
-    const fora = this.persons.size ? this.store.conhece([...[...this.persons.values()].map((p) => p.name), ...Object.keys(app.people || {})]) : [];
-    return turnosDe({ ocorrencias: occs, vezes: vez, fora, marcaDe: (o) => this.marcaDe(o), now, away: app.away || null, feriados: app.feriados !== false });
+    const outside = this.persons.size ? this.store.conhece([...[...this.persons.values()].map((p) => p.name), ...Object.keys(app.people || {})]) : [];
+    return shiftsOf({ ocorrencias: occs, vezes: occasion, fora: outside, marcaDe: (o) => this.marcaDe(o), now, away: app.away || null, feriados: app.feriados !== false });
   }
 
   /**
@@ -1120,23 +1120,23 @@ export class Home {
    * quem vem depois. A já feita, marcada de novo (o Quem fez?), não passa outra vez; a feita antes do dia, com uma mais antiga por
    * fazer, também não: a mais antiga continua de quem está na vez.
    */
-  passaAVez(o, c = null) {
+  passTurn(o, c = null) {
     if (c && !c.skipped && !c.part) return { era: c.vez || null, passa: [] };
-    const id = o ? idDaVez(o.cal, o.raw) : "";
-    const t = o && revezam(o.k) ? this.turnos().get(id) : null;
-    if (!t || (t.dias && diaDe(o.raw.start) > t.ate)) return { era: null, passa: [] };
-    const ordem = o.k.reveza;
-    return { era: aVez(ordem, t.vez), passa: [["setVez", id, { ...aVez(ordem, depoisDe(t.ordem, t.vez)), rotina: foldText(o.raw.summary) }]] };
+    const id = o ? currentId(o.cal, o.raw) : "";
+    const t = o && theyTakeTurns(o.k) ? this.turnos().get(id) : null;
+    if (!t || (t.dias && dayOf(o.raw.start) > t.ate)) return { era: null, passa: [] };
+    const order = o.k.reveza;
+    return { era: inTurn(order, t.vez), passa: [["setVez", id, { ...inTurn(order, afterOf(t.ordem, t.vez)), rotina: foldText(o.raw.summary) }]] };
   }
 
   /** O Desfazer: a vez volta a quem estava nela (os passos do fecha). */
-  devolveAVez(id, c) {
+  giveBackTurn(id, c) {
     return c && c.vez ? [["setVez", id, { ...this.store.data.vez[id], ...c.vez }]] : [];
   }
 
   /** Quem faz a rotina de um evento da agenda: a pessoa dela ou, na que reveza, quem está na vez naquele dia ("": não dá para dizer). */
   quemFaz(cal, raw, k) {
-    return k.reveza ? vezNoDia(((this.index && this.index.vezes) || {})[idDaVez(cal, raw)], diaDe(raw.start)) : k.who || "";
+    return k.reveza ? timeOfDay(((this.index && this.index.vezes) || {})[currentId(cal, raw)], dayOf(raw.start)) : k.who || "";
   }
 
   // ---------------------------------------------------------------- Feito em parte
@@ -1155,9 +1155,9 @@ export class Home {
   part(key, frac, by, who = "") {
     // a revisão: um de cada vez. A rotina que volta N dias depois espera o calendário (moveRaw) no meio; dois «feito em
     // parte» juntos liam a mesma lista, e o segundo gravava por cima da parte do primeiro (com os pontos dos dois)
-    const vez = (this._partVez || Promise.resolve()).then(() => this._part(key, frac, by, who));
-    this._partVez = vez.catch(() => {});
-    return vez;
+    const occasion = (this._partVez || Promise.resolve()).then(() => this._part(key, frac, by, who));
+    this._partVez = occasion.catch(() => {});
+    return occasion;
   }
 
   async _part(key, frac, by, who) {
@@ -1171,25 +1171,25 @@ export class Home {
     const c = this.marcaDe(o);
     if (c && !c.part) throw coded("invalid_format", "Essa rotina já está feita");
     const person = this.quemFez(who);
-    const points = o.k.points > 0 && this.quemGanha(who).length ? Math.round(o.k.points * frac) : 0;
+    const points = o.k.points > 0 && this.whoWins(who).length ? Math.round(o.k.points * frac) : 0;
     const entry = `${key}|parte|${Date.now()}${cur.list.length ? `-${cur.list.length}` : ""}`; // a revisão: duas no mesmo milissegundo, cada uma a sua
     const pct = Math.round(frac * 100);
     const moving = !!o.k.after && !o.raw.rrule;
     const at = new Date().toISOString();
     const event = moving ? toTomorrow(o.raw, new Date()) : null;
-    const passos = [
-      ...(moving ? this.soltaMarca(o) : []),
+    const steps = [
+      ...(moving ? this.releaseMark(o) : []),
       ...(points > 0 ? [["darPontos", { key: entry, at, points, title: `${o.raw.summary} · ${pct}%`, kind: "rotina" }, who]] : []),
-      ["setParts", id, { list: [...cur.list, { frac, entry, by: person || who || by, points, at }], ...(moving ? donaDaParte(o.cal, o.raw, o.k) : {}) }],
+      ["setParts", id, { list: [...cur.list, { frac, entry, by: person || who || by, points, at }], ...(moving ? partOwner(o.cal, o.raw, o.k) : {}) }],
       ["setCheck", key, { at, by: person || who || by, kind: "rotina", part: { frac, entry, id }, ...(moving ? { moved: this.movedMark(o, event) } : {}) }],
     ];
     // the event first (a calendar that refuses: nothing changes here)
     if (moving) {
-      const ja = this.feitaHoje(o);
-      if (ja) return { moved: false, ja: true, by: ja.by };
+      const already = this.doneToday(o);
+      if (already) return { moved: false, ja: true, by: already.by };
       this.lastMove = Date.now();
-      await this.moveRaw(o.cal, o.raw, event, passos);
-    } else this.fecha(passos);
+      await this.moveRaw(o.cal, o.raw, event, steps);
+    } else this.fecha(steps);
     this.log.info(`Rotina feita em parte (${pct}%): ${o.raw.summary} (${person || who || by}); o resto amanhã`);
     if (moving) this.refreshCalendar(o.cal);
     this.changed();
@@ -1205,7 +1205,7 @@ export class Home {
       const last = c.parts.list[c.parts.list.length - 1];
       this.store.setCheck(key, { by: last.by, kind: "rotina", at: last.at, part: { frac: last.frac, entry: last.entry, id } });
       this.store.removePoints(key);
-      this.fecha(this.devolveAVez(key.slice(0, key.lastIndexOf("|")), c));
+      this.fecha(this.giveBackTurn(key.slice(0, key.lastIndexOf("|")), c));
     } else {
       // a part undone: its points go; the one before comes back (or nothing)
       const last = this.dropPart(c.part);
@@ -1218,8 +1218,8 @@ export class Home {
   /** Takes a part out (its points too); returns the one before it, if any. */
   dropPart(part) {
     const { parts } = this.store.data;
-    const tem = (id) => !!parts[id] && parts[id].list.some((p) => p.entry === part.entry);
-    const id = tem(part.id) ? part.id : Object.keys(parts).find(tem); // A do nome pode ser já a de outra rotina
+    const has = (id) => !!parts[id] && parts[id].list.some((p) => p.entry === part.entry);
+    const id = has(part.id) ? part.id : Object.keys(parts).find(has); // A do nome pode ser já a de outra rotina
     const list = id ? parts[id].list.filter((p) => p.entry !== part.entry) : [];
     this.store.removePoints(part.entry);
     if (id) this.store.setParts(id, list.length ? { ...parts[id], list } : null);
@@ -1227,8 +1227,8 @@ export class Home {
   }
 
   /** An event to its new date and then the marks (fecha): changed, or, on a calendar that can't (Google), a new one and the old one out. */
-  moveRaw(cal, raw, event, passos = []) {
-    return this.trocas.mudar({ cal, uid: raw.uid, raw, event, move: true, fim: passos.length ? passos : null });
+  moveRaw(cal, raw, event, steps = []) {
+    return this.trocas.mudar({ cal, uid: raw.uid, raw, event, move: true, fim: steps.length ? steps : null });
   }
 
   /**
@@ -1240,7 +1240,7 @@ export class Home {
     key = this.trocas.chave(key);
     const o = this.findOccurrence(key);
     if (o && o.k.kind === "remedio") {
-      this.doseDaCaixa(null, this.marcaDe(o), false);
+      this.boxDose(null, this.marcaDe(o), false);
       this.store.setCheck(key, { by, kind: "remedio", skipped: true });
       this.clearAlert(key).catch(() => {});
       this.changed();
@@ -1267,7 +1267,7 @@ export class Home {
     const pid = this.partId(o);
     const pc = this.store.data.parts[pid];
     await this.moveRaw(cal, raw, event, [
-      ...this.soltaMarca(o),
+      ...this.releaseMark(o),
       ["setCheck", key, { at: today.toISOString(), by, kind: "rotina", skipped: true, moved: this.movedMark(o, event), ...(pc ? { parts: { ...pc, id: pid } } : {}) }],
       ...(pc ? [["setParts", pid, null]] : []),
       ["removePoints", key],
@@ -1279,8 +1279,8 @@ export class Home {
   }
 
   /** Where a routine that comes back N days after done (or a maintenance) was before it moved to `event`, for its mark. */
-  movedMark({ cal, raw, k }, event, recreated = !(this.features(cal) & F.UPDATE), feita = new Date()) {
-    return { cal, uid: raw.uid, start: raw.start, end: raw.end, day: ymd(feita), summary: raw.summary || "", ...(recreated ? { recreated: true, next: event.start.slice(0, 10), who: k.who || "", onde: ondeDe(k) } : {}) };
+  movedMark({ cal, raw, k }, event, recreated = !(this.features(cal) & F.UPDATE), done = new Date()) {
+    return { cal, uid: raw.uid, start: raw.start, end: raw.end, day: ymd(done), summary: raw.summary || "", ...(recreated ? { recreated: true, next: event.start.slice(0, 10), who: k.who || "", onde: whereOf(k) } : {}) };
   }
 
   findOccurrence(key) {
@@ -1296,23 +1296,23 @@ export class Home {
    * 1.234.0 (Lembrar alguém): a rotina ou manutenção que falta: {nome, mais: «Para hoje às 10:00»}; null, a feita, a pulada e a
    * que saiu da agenda; undefined, com o calendário dela ainda por ler.
    */
-  paraLembrar(key) {
+  toRemember(key) {
     const o = this.findOccurrence(key);
     if (!o) return this.leu(this.trocas.chave(key).split("|")[0]) ? null : undefined;
     const c = this.marcaDe(o);
     if (!["rotina", "manutencao"].includes(o.k.kind) || (c && !c.part)) return null;
-    const hoje = startOfDay(new Date());
-    const dia = startOfDay(new Date(o.start));
-    const n = Math.round((dia - hoje) / DAY);
-    const quando = { "-1": "ontem", 0: "hoje", 1: "amanhã" }[n] || `${pad(dia.getDate())}/${pad(dia.getMonth() + 1)}`;
-    return { nome: o.raw.summary || "", mais: `${n < 0 ? "Era para" : "Para"} ${quando}${o.allDay || o.k.period ? "" : ` às ${hm(o.start)}`}` };
+    const today = startOfDay(new Date());
+    const day = startOfDay(new Date(o.start));
+    const n = Math.round((day - today) / DAY);
+    const when = { "-1": "ontem", 0: "hoje", 1: "amanhã" }[n] || `${pad(day.getDate())}/${pad(day.getMonth() + 1)}`;
+    return { nome: o.raw.summary || "", mais: `${n < 0 ? "Era para" : "Para"} ${when}${o.allDay || o.k.period ? "" : ` às ${hm(o.start)}`}` };
   }
 
   /**
    * The key of an event that went to another day since the screen was drawn (a Desfazer a slow phone has not shown yet): one that doesn't repeat is
    * found by its uid, on the day it is now. The key itself, when it is not one of those.
    */
-  noDiaDeAgora(key) {
+  onCurrentDay(key) {
     const [i, f] = [key.indexOf("|"), key.lastIndexOf("|")];
     const raw = this.findRaw(key.slice(0, i), key.slice(i + 1, f));
     return raw && !raw.rrule && !raw.recurrence_id ? occurrenceKey(key.slice(0, i), raw) : key;
@@ -1328,8 +1328,8 @@ export class Home {
   }
 
   /** Who gets the points of a done: the participant, or (Todos) every participant on the placar. */
-  quemGanha(who) {
-    if (!ehTodos(who)) {
+  whoWins(who) {
+    if (!isAllOfThem(who)) {
       const p = this.participant(who);
       return p ? [p] : [];
     }
@@ -1339,7 +1339,7 @@ export class Home {
 
   /** Who did it, as the check keeps it: the participant, «Todos», or "" (then the name of who marked it). */
   quemFez(who) {
-    return ehTodos(who) ? "Todos" : this.participant(who);
+    return isAllOfThem(who) ? "Todos" : this.participant(who);
   }
 
   /**
@@ -1347,11 +1347,11 @@ export class Home {
    * points each (the first on the key, the others on "key|+N"). Nobody or no points: the points of that key go.
    */
   darPontos(e, who) {
-    const quem = e.points > 0 ? this.quemGanha(who) : [];
+    const person = e.points > 0 ? this.whoWins(who) : [];
     // what a done of before gave to others (a Todos marked again by one person) goes
     this.store.removeExtras(e.key);
-    if (!quem.length) return this.store.removePoints(e.key) && false;
-    quem.forEach((p, i) => this.store.addPoints({ ...e, key: i ? `${e.key}|+${i}` : e.key, who: p }));
+    if (!person.length) return this.store.removePoints(e.key) && false;
+    person.forEach((p, i) => this.store.addPoints({ ...e, key: i ? `${e.key}|+${i}` : e.key, who: p }));
     return true;
   }
 
@@ -1371,14 +1371,14 @@ export class Home {
     // Modo férias: no points by hand either (the buttons are off there)
     if (awayOn(this.store.data.app.away, ymdOf(new Date()))) throw coded("away", `${this.store.data.app.away.ferias ? "De férias" : "Ninguém em casa"}: os pontos estão pausados`);
     // Todos dá os pontos inteiros a cada pessoa do placar (a primeira na chave, as outras em "chave|+N", como o darPontos e o demerit)
-    const quem = this.quemGanha(who);
-    if (!quem.length) throw coded("invalid_format", "Escolha quem fez");
+    const person = this.whoWins(who);
+    if (!person.length) throw coded("invalid_format", "Escolha quem fez");
     const n = Math.round(Number(points) || 0);
     if (!n || Math.abs(n) > 1000) throw coded("invalid_format", "Pontos inválidos");
     const t = String(title || "").trim();
     if (!t) throw coded("invalid_format", "Diga o que foi feito");
     const key = `extra|${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-    quem.forEach((p, i) => this.store.addPoints({ key: i ? `${key}|+${i}` : key, who: p, points: n, title: t, kind: "extra" }));
+    person.forEach((p, i) => this.store.addPoints({ key: i ? `${key}|+${i}` : key, who: p, points: n, title: t, kind: "extra" }));
     this.changed();
   }
 
@@ -1389,11 +1389,11 @@ export class Home {
     if (awayOn(this.store.data.app.away, ymdOf(new Date()))) throw coded("away", `${this.store.data.app.away.ferias ? "De férias" : "Ninguém em casa"}: os deméritos estão pausados`);
     // Todos desconta de cada pessoa do placar, os pontos inteiros cada (a primeira na chave, as outras em "chave|+N", como o darPontos; o
     // removePoints da chave tira todas, e o Desfazer volta tudo)
-    const quem = this.quemGanha(who);
-    if (!quem.length) throw coded("invalid_format", "Escolha quem foi");
+    const personValue = this.whoWins(who);
+    if (!personValue.length) throw coded("invalid_format", "Escolha quem foi");
     const key = `demerito|${d.id}|${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-    quem.forEach((p, i) => this.store.addPoints({ key: i ? `${key}|+${i}` : key, who: p, points: -d.points, title: d.title, kind: "demerito" }));
-    const person = ehTodos(who) ? "Todos" : quem[0];
+    personValue.forEach((p, i) => this.store.addPoints({ key: i ? `${key}|+${i}` : key, who: p, points: -d.points, title: d.title, kind: "demerito" }));
+    const person = isAllOfThem(who) ? "Todos" : personValue[0];
     this.log.info(`-${d.points} para ${person}: ${d.title}`);
     this.changed();
     return { key, who: person, points: -d.points };
@@ -1484,13 +1484,13 @@ export class Home {
    * Algo feito no ResolvIA antes desse dia, com este app fechado, ainda vai contar? O período espera para fechar com os pontos dele: o recado que
    * não foi lido (nos 10 primeiros minutos deste app aberto) e a rotina que ainda não apareceu feita na lista.
    */
-  faltaChegar(fim) {
-    const recados = this.recados && Date.now() - this.abriu < 10 * 60000 ? this.recados.esperando() : [];
-    return recados.some((r) => ymd(new Date(r.em)) < fim) || !!(this.mirror && this.mirror.chegando && this.mirror.chegando(fim));
+  yetToArrive(end) {
+    const messagesLeft = this.recados && Date.now() - this.abriu < 10 * 60000 ? this.recados.esperando() : [];
+    return messagesLeft.some((r) => ymd(new Date(r.em)) < end) || !!(this.mirror && this.mirror.chegando && this.mirror.chegando(end));
   }
 
   /** A new period started: the last one goes to the history and the result to the phones. */
-  async rollover(semAviso = false) {
+  async rollover(noNotice = false) {
     const st = scoreSettings(this.store.data.app);
     if (!st.enabled) return;
     const sc = this.store.data.score;
@@ -1498,22 +1498,22 @@ export class Home {
     if (!sc.current) return this.store.setCurrentPeriod({ key: cur.key, start: cur.start, end: cur.end });
     if (sc.current.key === cur.key) return;
     const prev = sc.current;
-    if (!semAviso && this.faltaChegar(prev.end)) return; // (no Restaurar, o período do arquivo fecha já: logo depois começa o de agora)
+    if (!noNotice && this.yetToArrive(prev.end)) return; // (no Restaurar, o período do arquivo fecha já: logo depois começa o de agora)
     const rows = tally(sc.entries, st.participants, prev.start, prev.end);
     const winner = winnerOf(rows);
     // the winner's own prize, else the one for whoever wins
     const reward = winner ? this.store.prizeOf(prev.key, winner) : sc.rewards[prev.key] || "";
     const totals = Object.fromEntries(rows.map((r) => [r.name, r.points]));
-    const mesada = this.mesada.fechar(prev); // {Nome: valor}, ou null
-    this.store.closePeriod({ key: prev.key, start: prev.start, end: prev.end, totals, winner, reward, delivered: false, ...(mesada ? { mesada } : {}) }, { key: cur.key, start: cur.start, end: cur.end });
+    const allowance = this.mesada.fechar(prev); // {Nome: valor}, ou null
+    this.store.closePeriod({ key: prev.key, start: prev.start, end: prev.end, totals, winner, reward, delivered: false, ...(allowance ? { mesada: allowance } : {}) }, { key: cur.key, start: cur.start, end: cur.end });
     this.log.info(`Placar fechado (${prev.start}): ${rows.map((r) => `${r.name} ${r.points}`).join(" × ")}${winner ? `, ${winner} venceu` : ", empate"}`);
-    this.mesada.enviar();
-    if (!st.notify || semAviso) return;
+    this.mesada.submit();
+    if (!st.notify || noNotice) return;
     const score = rows.map((r) => r.points).join(" × ");
     const per = sc.prizes[cur.key] || {};
     const nextReward = Object.keys(per).length ? st.participants.map((n) => `${n}: ${per[n] || sc.rewards[cur.key] || "livre"}`).join(" · ") : sc.rewards[cur.key];
-    const pagas = Object.entries(mesada || {}).filter(([, v]) => v > 0);
-    const message = `${winner ? `${winner} venceu: ${score}.` : rows.some((r) => r.points > 0) ? `Empate: ${score}.` : "Ninguém pontuou."}${winner && reward ? ` Prêmio: ${reward}.` : ""}${pagas.length ? ` Mesada: ${pagas.map(([n, v]) => `${n} ${formatMoney(v)}`).join(" · ")}.` : ""}${nextReward ? ` Prêmio agora: ${nextReward}.` : ""}`;
+    const paid = Object.entries(allowance || {}).filter(([, v]) => v > 0);
+    const message = `${winner ? `${winner} venceu: ${score}.` : rows.some((r) => r.points > 0) ? `Empate: ${score}.` : "Ninguém pontuou."}${winner && reward ? ` Prêmio: ${reward}.` : ""}${paid.length ? ` Mesada: ${paid.map(([n, v]) => `${n} ${formatMoney(v)}`).join(" · ")}.` : ""}${nextReward ? ` Prêmio agora: ${nextReward}.` : ""}`;
     const targets = [...new Set(st.participants.flatMap((n) => this.phonesOf(n)))];
     for (const target of targets) {
       await this.ha
@@ -1523,19 +1523,19 @@ export class Home {
   }
 
   findRaw(cal, uid) {
-    const agora = this.trocas.atual(cal, uid);
-    return this.eventosDe(agora.cal).find((e) => e.uid === agora.uid);
+    const now = this.trocas.atual(cal, uid);
+    return this.eventosDe(now.cal).find((e) => e.uid === now.uid);
   }
 
   /** O dia rid de uma série (sem ele, o evento), como o calendário o tem agora. */
-  vezDe(cal, uid, rid = "") {
-    const agora = this.trocas.atual(cal, uid, rid);
-    const dele = this.eventosDe(agora.cal).filter((e) => e.uid === agora.uid);
-    return dele.find((e) => (e.recurrence_id || "") === (agora.rid || "")) || (rid ? undefined : dele[0]);
+  insteadOf(cal, uid, rid = "") {
+    const now = this.trocas.atual(cal, uid, rid);
+    const dele = this.eventosDe(now.cal).filter((e) => e.uid === now.uid);
+    return dele.find((e) => (e.recurrence_id || "") === (now.rid || "")) || (rid ? undefined : dele[0]);
   }
 
   /** Maintenance done today: the event moves to today + interval, with today in its history. */
-  async maintDone(cal, uid, by, who = "", em = 0, km = null) {
+  async maintDone(cal, uid, by, who = "", moment = 0, km = null) {
     this.lastMove = Date.now();
     const raw = this.findRaw(cal, uid);
     if (!raw) throw coded("not_found", "Não achei essa manutenção no calendário");
@@ -1543,28 +1543,28 @@ export class Home {
     if (!k || k.kind !== "manutencao") throw coded("invalid_format", "Não é uma manutenção");
     if (raw.rrule) {
       const key = occurrenceKey(cal, raw);
-      this.check(key, true, by, "manutencao", who, 0, em);
+      this.check(key, true, by, "manutencao", who, 0, moment);
       return { moved: false, key };
     }
-    const feita = em ? new Date(em) : new Date(); // A próxima conta do dia em que foi feita, não do dia em que este app abriu
+    const done = moment ? new Date(moment) : new Date(); // A próxima conta do dia em que foi feita, não do dia em que este app abriu
     // Com quantos quilômetros foi feita; a próxima, pelo tempo ou por eles, o que vier primeiro
-    const nk = { ...k, ...this.carros.feita(k, km, feita) };
-    const event = this.carros.leva(cal, raw, nk, maintDone(raw, nk, feita));
+    const nk = { ...k, ...this.carros.feita(k, km, done) };
+    const event = this.carros.leva(cal, raw, nk, maintDone(raw, nk, done));
     const before = { summary: raw.summary, start: raw.start, end: raw.end, description: raw.description || "", ...(raw.location ? { location: raw.location } : {}) };
     // points: one entry per maintenance done (the event moves, so the key carries the day)
     const person = this.quemFez(who);
     // the local day (after 21:00 here the UTC date is already tomorrow)
-    const day = ymd(feita);
+    const day = ymd(done);
     const key = `maint|${cal}|${raw.uid}|${day}`;
-    const at = feita.toISOString();
-    const deu = k.points > 0 && this.quemGanha(who).length > 0;
+    const at = done.toISOString();
+    const gave = k.points > 0 && this.whoWins(who).length > 0;
     // E a marcação, como a da rotina que volta depois de feita: sem ela, os Gráficos e o Relatório não sabiam que foi feita
-    const poe = this.moveRaw(cal, raw, event, [
-      ["setCheck", key, { at, by: person || who || by, kind: "manutencao", ...(em ? { visto: new Date().toISOString() } : {}), moved: this.movedMark({ cal, raw, k }, event, undefined, feita) }],
-      ...(deu ? [["darPontos", { key, points: k.points, title: raw.summary, kind: "manutencao", ...(em ? this.noDiaDele(em) : { at }) }, who]] : []),
+    const put = this.moveRaw(cal, raw, event, [
+      ["setCheck", key, { at, by: person || who || by, kind: "manutencao", ...(moment ? { visto: new Date().toISOString() } : {}), moved: this.movedMark({ cal, raw, k }, event, undefined, done) }],
+      ...(gave ? [["darPontos", { key, points: k.points, title: raw.summary, kind: "manutencao", ...(moment ? this.onItsDay(moment) : { at }) }, who]] : []),
     ]);
-    await poe.catch((err) => {
-      this.carros.desfaz(cal, raw.uid);
+    await put.catch((err) => {
+      this.carros.undoes(cal, raw.uid);
       throw err;
     });
     const undo = !!(this.features(cal) & F.UPDATE);
@@ -1572,7 +1572,7 @@ export class Home {
     this.log.info(`Manutenção feita: ${raw.summary} (${person || who || by}); próxima em ${event.start.slice(0, 10)}`);
     this.refreshCalendar(cal);
     this.changed();
-    return { moved: true, next: event.start.slice(0, 10), undo, key: deu ? this.trocas.chave(key) : null };
+    return { moved: true, next: event.start.slice(0, 10), undo, key: gave ? this.trocas.chave(key) : null };
   }
 
   /**
@@ -1592,10 +1592,10 @@ export class Home {
       return { skipped: true, moved: false, key };
     }
     const nk = { ...k, ...this.carros.feita(k, null, new Date()) }; // Os quilômetros contam de novo a partir de hoje
-    const pulado = maintSkip(raw, k, new Date());
-    const event = this.carros.leva(cal, raw, nk, nk.km ? { ...pulado, description: buildDescription(nk) } : pulado, true);
+    const wasSkipped = maintSkip(raw, k, new Date());
+    const event = this.carros.leva(cal, raw, nk, nk.km ? { ...wasSkipped, description: buildDescription(nk) } : wasSkipped, true);
     const undo = await this.moveEvent(cal, raw, event).catch((err) => {
-      this.carros.desfaz(cal, raw.uid);
+      this.carros.undoes(cal, raw.uid);
       throw err;
     });
     this.log.info(`Manutenção pulada: ${raw.summary}; próxima em ${event.start.slice(0, 10)}`);
@@ -1606,10 +1606,10 @@ export class Home {
    * Amanhã: a routine or a maintenance that the calendar does not repeat goes to tomorrow, at the same hour. Not done: no points, nothing in its
    * history. Desfazer: maintUndo. One repeated by the calendar has the next one already there: Pular.
    */
-  async toTomorrow(cal, uid, hoje = false, rid = null) {
+  async toTomorrow(cal, uid, today = false, rid = null) {
     // rid: this time of one the calendar repeats (its recurrence_id), for Fazer hoje; For Amanhã too
-    const agora = this.trocas.atual(cal, uid, rid || "");
-    [cal, uid, rid] = [agora.cal, agora.uid, agora.rid || null];
+    const current = this.trocas.atual(cal, uid, rid || "");
+    [cal, uid, rid] = [current.cal, current.uid, current.rid || null];
     const raw = rid ? this.eventosDe(cal).find((e) => e.uid === uid && e.recurrence_id === rid) : this.findRaw(cal, uid);
     if (!raw) throw coded("not_found", "Não achei esse compromisso no calendário");
     const k = parseKind(raw.description);
@@ -1619,10 +1619,10 @@ export class Home {
     // Hoje: a late one comes to today, to be done today (not done, no points, as Amanhã); a future one too (Fazer hoje); only one of today stays
     // where it is
     const now = new Date();
-    if (hoje && String(raw.start).slice(0, 10) === ymd(now)) throw coded("not_supported", "Já é para hoje");
-    const event = toTomorrow(raw, now, hoje ? 0 : 1);
+    if (today && String(raw.start).slice(0, 10) === ymd(now)) throw coded("not_supported", "Já é para hoje");
+    const event = toTomorrow(raw, now, today ? 0 : 1);
     const undo = rid ? await this.moveOccurrence(cal, raw, event, rid) : await this.moveEvent(cal, raw, event);
-    this.log.info(`Para ${hoje ? "hoje" : "amanhã"}: ${raw.summary}`);
+    this.log.info(`Para ${today ? "hoje" : "amanhã"}: ${raw.summary}`);
     return { moved: true, next: event.start.slice(0, 10), undo };
   }
 
@@ -1656,41 +1656,41 @@ export class Home {
    * the calendar), with today in its history; the check keeps where it was, for Desfazer. A copy left behind (the routine is already ahead, in
    * another event) only leaves the calendar; and one already done today says so (`ja`), for no screen to say Feito.
    */
-  async afterDone(o, key, by, who = "", frac = 0, em = 0) {
+  async afterDone(o, key, by, who = "", frac = 0, moment = 0) {
     this.lastMove = Date.now();
     const { cal, raw, k } = o;
-    const today = em ? new Date(em) : new Date();
+    const today = moment ? new Date(moment) : new Date();
     // already done today (the moved event marked again from the calendar): nothing to do
-    const ja = this.feitaHoje(o, today);
-    if (ja) return { moved: false, ja: true, by: ja.by };
+    const already = this.doneToday(o, today);
+    if (already) return { moved: false, ja: true, by: already.by };
     const event = maintDone(raw, { ...k, every: k.after }, today);
-    const copia = afterCopies([...this.occurrences()]).has(raw);
+    const backup = afterCopies([...this.occurrences()]).has(raw);
     const person = this.quemFez(who);
     // the rest of one done in part: the points that are left; the parts kept for Desfazer
     const pid = this.partId(o);
     const pc = this.store.data.parts[pid];
     // left by the calendar on the day it was done: this time was due N days after that day
-    const parada = afterStuck(raw, k);
-    const due = parada ? ymd(addEvery(new Date(`${parada}T00:00:00`), k.after)) : "";
+    const stopPoint = afterStuck(raw, k);
+    const due = stopPoint ? ymd(addEvery(new Date(`${stopPoint}T00:00:00`), k.after)) : "";
     const points = frac ? fracPoints(k.points, frac) : partsRest(k.points, pc);
     const at = today.toISOString();
-    const moved = { ...this.movedMark(o, event, copia ? false : undefined, today), ...(due ? { due } : {}), ...(copia ? { copy: true } : {}) };
-    const { era, passa } = copia ? { era: null, passa: [] } : this.passaAVez(o);
-    const passos = [
-      ...this.soltaMarca(o),
-      ["setCheck", key, { at, by: person || who || by, kind: "rotina", ...(em ? { visto: new Date().toISOString() } : {}), ...(frac ? { frac } : {}), moved, ...(pc ? { parts: { ...pc, id: pid } } : {}), ...(era ? { vez: era } : {}) }],
-      ...passa,
+    const moved = { ...this.movedMark(o, event, backup ? false : undefined, today), ...(due ? { due } : {}), ...(backup ? { copy: true } : {}) };
+    const { era: was, passa: passes } = backup ? { era: null, passa: [] } : this.passTurn(o);
+    const steps = [
+      ...this.releaseMark(o),
+      ["setCheck", key, { at, by: person || who || by, kind: "rotina", ...(moment ? { visto: new Date().toISOString() } : {}), ...(frac ? { frac } : {}), moved, ...(pc ? { parts: { ...pc, id: pid } } : {}), ...(was ? { vez: was } : {}) }],
+      ...passes,
       ...(pc ? [["setParts", pid, null]] : []),
-      ["darPontos", { key, ...(em ? this.noDiaDele(em) : { at }), points, title: frac ? `${raw.summary} · ${Math.round(frac * 100)}%` : pc ? `${raw.summary} · o resto` : raw.summary, kind: "rotina" }, who],
+      ["darPontos", { key, ...(moment ? this.onItsDay(moment) : { at }), points, title: frac ? `${raw.summary} · ${Math.round(frac * 100)}%` : pc ? `${raw.summary} · o resto` : raw.summary, kind: "rotina" }, who],
     ];
-    if (copia) {
+    if (backup) {
       if (this.features(cal) & F.DELETE) await this.ha.send({ type: "calendar/event/delete", entity_id: cal, uid: raw.uid });
-      this.fecha(passos);
-    } else await this.moveRaw(cal, raw, event, passos);
-    this.log.info(`Rotina feita: ${raw.summary} (${person || who || by}); ${copia ? "a cópia que ficou saiu do calendário" : `volta em ${event.start.slice(0, 10)}`}`);
+      this.fecha(steps);
+    } else await this.moveRaw(cal, raw, event, steps);
+    this.log.info(`Rotina feita: ${raw.summary} (${person || who || by}); ${backup ? "a cópia que ficou saiu do calendário" : `volta em ${event.start.slice(0, 10)}`}`);
     this.refreshCalendar(cal);
     this.changed();
-    return { moved: true, ...(copia ? {} : { next: event.start.slice(0, 10) }) };
+    return { moved: true, ...(backup ? {} : { next: event.start.slice(0, 10) }) };
   }
 
   /**
@@ -1700,10 +1700,10 @@ export class Home {
   movedRaw(m, kind = "rotina") {
     const raw = this.findRaw(m.cal, m.uid);
     if (!m.recreated || (m.certo && raw)) return raw;
-    const mesma = (k) => !!k && (kind === "manutencao" ? k.kind === kind : !!k.after) && (m.who === undefined || m.who === (k.who || "")) && (m.onde === undefined || m.onde === ondeDe(k));
-    const list = this.eventosDe(m.cal).filter((e) => e.uid !== m.uid && e.summary === m.summary && !e.rrule).map((e) => [e, parseKind(e.description)]).filter(([, k]) => mesma(k));
-    const achado = list.find(([e, k]) => recriadaDe({ kind, moved: m }, m.cal, e, k)) || (raw ? null : list[0]);
-    return achado ? achado[0] : raw || null;
+    const identical = (k) => !!k && (kind === "manutencao" ? k.kind === kind : !!k.after) && (m.who === undefined || m.who === (k.who || "")) && (m.onde === undefined || m.onde === whereOf(k));
+    const list = this.eventosDe(m.cal).filter((e) => e.uid !== m.uid && e.summary === m.summary && !e.rrule).map((e) => [e, parseKind(e.description)]).filter(([, k]) => identical(k));
+    const found = list.find(([e, k]) => recreatedFrom({ kind, moved: m }, m.cal, e, k)) || (raw ? null : list[0]);
+    return found ? found[0] : raw || null;
   }
 
   /** Desfazer of a routine (or a maintenance) that moved: back to where it was, without today in its history. */
@@ -1711,19 +1711,19 @@ export class Home {
     this.lastMove = Date.now();
     const m = c.moved;
     // Feito em parte: a part undone takes its points; the rest (or Pular) undone brings the parts back
-    const passos = [["setCheck", key, null], ["removePoints", key], ...(c.part ? [["dropPart", c.part]] : []), ...(c.parts && c.parts.id ? [["setParts", c.parts.id, c.parts]] : [])];
+    const steps = [["setCheck", key, null], ["removePoints", key], ...(c.part ? [["dropPart", c.part]] : []), ...(c.parts && c.parts.id ? [["setParts", c.parts.id, c.parts]] : [])];
     // (a copy left behind only left the calendar: the routine, ahead in another event, stays where it is)
     const raw = m.copy ? null : this.movedRaw(m, c.kind);
     if (raw) {
-      passos.push(...this.devolveAVez(idDaVez(m.cal, raw), c));
+      steps.push(...this.giveBackTurn(currentId(m.cal, raw), c));
       const k = parseKind(raw.description);
       // (a skipped one and a part did not touch its history)
       const description = k && ["rotina", "manutencao"].includes(k.kind) && !c.skipped && !c.part ? buildDescription({ ...k, history: (k.history || []).filter((d) => d !== m.day) }) : raw.description || "";
       const event = { summary: raw.summary, start: m.start, end: m.end, description, ...(raw.location ? { location: raw.location } : {}) };
-      await this.moveRaw(m.cal, raw, event, passos);
+      await this.moveRaw(m.cal, raw, event, steps);
       if (m.recreated) this.voltaram.set(key, { ...m, next: String(m.start).slice(0, 10), at: Date.now() });
       this.refreshCalendar(m.cal);
-    } else this.fecha(passos);
+    } else this.fecha(steps);
     this.changed();
     return { moved: false };
   }
@@ -1738,7 +1738,7 @@ export class Home {
     const k = raw && parseKind(raw.description);
     const e = this.store.pointsByKey(key);
     if (e) this.store.addPoints({ ...e, who: person });
-    else if (k && k.points > 0) this.store.addPoints({ key, who: person, points: k.points, title: raw.summary, kind: k.kind, ...this.noDiaDele(Date.parse(c.at)) });
+    else if (k && k.points > 0) this.store.addPoints({ key, who: person, points: k.points, title: raw.summary, kind: k.kind, ...this.onItsDay(Date.parse(c.at)) });
     this.changed();
     return null;
   }
@@ -1752,11 +1752,11 @@ export class Home {
    */
   bringPreview(entityId) {
     if (this.store.data.app.resolvia_on !== true) throw coded("resolvia_off", "A integração com o ResolvIA está desligada em Mais › Configurações › Integrações.");
-    const todos = this.todos;
-    const st = todos && todos.states.get(entityId);
+    const allItems = this.todos;
+    const st = allItems && allItems.states.get(entityId);
     if (!st) throw coded("not_found", "Essa lista não existe mais");
     const f = Number((st.attributes && st.attributes.supported_features) || 0);
-    const app = todos.app(Date.now(), { fresh: true });
+    const app = allItems.app(Date.now(), { fresh: true });
     const every = (uid) => {
       const n = Number(app && app.repete && app.repete[entityId] && app.repete[entityId][uid]);
       return Number.isFinite(n) && n > 0 ? Math.min(365, Math.round(n)) : null;
@@ -1767,26 +1767,26 @@ export class Home {
     const datesAreDeadlines = !!(f & (16 | 32)) && !(app && (app.semPrazo || []).includes(entityId));
     // Numa lista que não aceita data, o prazo é o que o ResolvIA guarda, o mesmo do cartão das tarefas; e a já concluída volta no dia que ele diz (o
     // de antes não diz: hoje mais os dias da repetição)
-    const guardados = (app && app.prazos !== false && app.prazosApp && app.prazosApp[entityId]) || {};
-    const voltam = (app && app.volta && app.volta[entityId]) || {};
-    const notas = (app && app.notasApp && app.notasApp[entityId]) || {}; // As que a lista não aceita e o ResolvIA guarda
-    const anexos = (app && app.anexos && app.anexos[entityId]) || {};
-    const passos = (app && app.passos && app.passos[entityId]) || {};
+    const stored = (app && app.prazos !== false && app.prazosApp && app.prazosApp[entityId]) || {};
+    const comeBack = (app && app.volta && app.volta[entityId]) || {};
+    const notesList = (app && app.notasApp && app.notasApp[entityId]) || {}; // As que a lista não aceita e o ResolvIA guarda
+    const attachments = (app && app.anexos && app.anexos[entityId]) || {};
+    const steps = (app && app.passos && app.passos[entityId]) || {};
     // A rotina não tem passos: eles vão para as observações dela, um por linha
-    const comPassos = (texto, lista) => (lista && lista.length ? [texto, `Passos:\n${lista.map((x) => `- ${x}`).join("\n")}`].filter(Boolean).join("\n\n") : texto);
+    const withSteps = (text, itemList) => (itemList && itemList.length ? [text, `Passos:\n${itemList.map((x) => `- ${x}`).join("\n")}`].filter(Boolean).join("\n\n") : text);
     const out = [];
-    for (const i of todos.items.get(entityId) || []) {
+    for (const i of allItems.items.get(entityId) || []) {
       if (!i.uid || !String(i.summary || "").trim()) continue;
       if (/\[cr:[0-9a-f]{8}\]/.test(i.description || "")) continue; // a maintenance/routine of this app (Levar para o ResolvIA)
       const n = every(i.uid);
       const done = i.status === "completed";
       if (done && !n) continue; // finished and doesn't come back: nothing to bring
-      const due = String((datesAreDeadlines && i.due) || guardados[taskKey(i.summary)] || "");
+      const due = String((datesAreDeadlines && i.due) || stored[taskKey(i.summary)] || "");
       let date = t0;
       let time = null;
       if (done) {
-        const dia = (voltam[i.uid] || "").slice(0, 10) || ymd(new Date(today.getFullYear(), today.getMonth(), today.getDate() + n));
-        date = dia > t0 ? dia : t0;
+        const day = (comeBack[i.uid] || "").slice(0, 10) || ymd(new Date(today.getFullYear(), today.getMonth(), today.getDate() + n));
+        date = day > t0 ? day : t0;
       } else if (due) {
         const day = due.slice(0, 10);
         // a late task that repeats stays late (it shows in red); a one-off one starts today
@@ -1796,7 +1796,7 @@ export class Home {
           if (Number.isFinite(d.getTime())) time = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
         }
       }
-      out.push({ uid: i.uid, summary: String(i.summary).trim().slice(0, 200), notes: comPassos(String(i.description || "").trim() || notas[taskKey(i.summary)] || "", passos[taskKey(i.summary)]).slice(0, 2000), anexos: anexos[taskKey(i.summary)] || 0, points: todos.pointsOf(entityId, i.summary, app), every: n, date, time, done, exists: existing.has(foldText(i.summary)) });
+      out.push({ uid: i.uid, summary: String(i.summary).trim().slice(0, 200), notes: withSteps(String(i.description || "").trim() || notesList[taskKey(i.summary)] || "", steps[taskKey(i.summary)]).slice(0, 2000), anexos: attachments[taskKey(i.summary)] || 0, points: allItems.pointsOf(entityId, i.summary, app), every: n, date, time, done, exists: existing.has(foldText(i.summary)) });
     }
     out.sort((a, b) => (a.every || 999) - (b.every || 999) || a.summary.localeCompare(b.summary, "pt-BR"));
     return { entity_id: entityId, name: (st.attributes && st.attributes.friendly_name) || entityId, canDelete: !!(f & 2), items: out };
@@ -1860,7 +1860,7 @@ export class Home {
     const raw = this.findRaw(cal, uid);
     const k = raw && parseKind(raw.description);
     if (!k || !(k.points > 0)) return;
-    this.store.addPoints({ key, who: person, points: k.points, title: title || raw.summary, kind: "manutencao", ...(c ? this.noDiaDele(Date.parse(c.at)) : {}) });
+    this.store.addPoints({ key, who: person, points: k.points, title: title || raw.summary, kind: "manutencao", ...(c ? this.onItsDay(Date.parse(c.at)) : {}) });
     this.changed();
   }
 
@@ -1868,7 +1868,7 @@ export class Home {
     const u = this.undo.get(`${cal}|${uid}`);
     if (!u || Date.now() - u.at > 30 * 60000) throw coded("not_found", "Não dá mais para desfazer");
     await this.moveRaw(cal, this.findRaw(cal, uid) || { ...u.before, uid }, u.before, u.key ? [["removePoints", u.key], ["setCheck", u.key, null]] : []);
-    this.carros.desfaz(cal, uid);
+    this.carros.undoes(cal, uid);
     this.undo.delete(`${cal}|${uid}`);
     this.changed();
     this.refreshCalendar(cal);
@@ -1921,8 +1921,8 @@ export class Home {
     // O nome «CronologIA: …» (SE-VA3), o histórico longo nos que contam (SE-VA1, state_class) e três novos: o próximo remédio (SE-CR1), as rotinas
     // atrasadas (SE-CR2) e a próxima manutenção (SE-CR3)
     const now = Date.now();
-    const proxima = pending.filter((m) => m.state === "depois" && m.time && Number.isFinite(msOf(m.start))).sort((a, b) => msOf(a.start) - msOf(b.start))[0] || null;
-    const ms = proxima ? msOf(proxima.start) : 0;
+    const nextOne = pending.filter((m) => m.state === "depois" && m.time && Number.isFinite(msOf(m.start))).sort((a, b) => msOf(a.start) - msOf(b.start))[0] || null;
+    const ms = nextOne ? msOf(nextOne.start) : 0;
     const desc = (m) => `${m.time ? `${m.time} ` : ""}${m.summary}${m.who ? ` (${m.who})` : ""}`;
     // Modo férias: the house rests, so no maintenance is due (the medicines go on)
     const overdue = ix.away ? [] : ix.maint.filter((m) => m.state === "vencida");
@@ -1941,15 +1941,15 @@ export class Home {
         attributes: { friendly_name: "CronologIA: manutenções vencidas", icon: "mdi:wrench-clock", unit_of_measurement: "itens", state_class: "measurement", vencidas: overdue.map((m) => `${m.summary} (${m.due})`), proximas: soon.map((m) => `${m.summary} (${m.due})`) },
       },
       "sensor.cronologia_proximo_remedio": {
-        state: proxima ? isoWithOffset(new Date(ms)) : "unknown",
-        attributes: { friendly_name: "CronologIA: próximo remédio", icon: "mdi:pill-multiple", device_class: "timestamp", remedio: proxima ? proxima.summary : null, dose: proxima ? proxima.dose || null : null, quem: proxima ? proxima.who || null : null, minutos: proxima ? Math.max(0, Math.round((ms - now) / 60000)) : null },
+        state: nextOne ? isoWithOffset(new Date(ms)) : "unknown",
+        attributes: { friendly_name: "CronologIA: próximo remédio", icon: "mdi:pill-multiple", device_class: "timestamp", remedio: nextOne ? nextOne.summary : null, dose: nextOne ? nextOne.dose || null : null, quem: nextOne ? nextOne.who || null : null, minutos: nextOne ? Math.max(0, Math.round((ms - now) / 60000)) : null },
       },
     };
     // a próxima que ainda não venceu (as vencidas estão no de manutenções vencidas); no modo férias também, só a data
-    const prox = ix.maint.filter((m) => m.days >= 0).sort((a, b) => a.days - b.days || String(a.summary).localeCompare(String(b.summary), "pt-BR"))[0] || null;
+    const nxt = ix.maint.filter((m) => m.days >= 0).sort((a, b) => a.days - b.days || String(a.summary).localeCompare(String(b.summary), "pt-BR"))[0] || null;
     sensors["sensor.cronologia_proxima_manutencao"] = {
-      state: prox ? prox.due : "unknown",
-      attributes: { friendly_name: "CronologIA: próxima manutenção", icon: "mdi:wrench-outline", device_class: "date", titulo: prox ? prox.summary : null, dias: prox ? prox.days : null },
+      state: nxt ? nxt.due : "unknown",
+      attributes: { friendly_name: "CronologIA: próxima manutenção", icon: "mdi:wrench-outline", device_class: "date", titulo: nxt ? nxt.summary : null, dias: nxt ? nxt.days : null },
     };
     // Férias (on while away: the house in away mode, the alarm on) and the routines still to do today
     const away = cleanAway(this.store.data.app.away);
@@ -1960,17 +1960,17 @@ export class Home {
     };
     const chores = ix.routines.filter((r) => r.kind === "rotina");
     const todo = chores.filter((r) => !r.done);
-    const descR = (r) => `${r.summary}${r.who ? ` (${dizQuem(r)})` : ""}`;
+    const descR = (r) => `${r.summary}${r.who ? ` (${saysWho(r)})` : ""}`;
     const inPeriod = (id) => todo.filter((r) => r.period === id).length;
     sensors["sensor.cronologia_rotinas_pendentes"] = {
       state: todo.length,
       attributes: { friendly_name: "CronologIA: rotinas pendentes", icon: "mdi:broom", unit_of_measurement: "rotinas", state_class: "measurement", feitas: chores.length - todo.length, total: chores.length, manha: inPeriod("manha"), tarde: inPeriod("tarde"), noite: inPeriod("noite"), pendentes: todo.map(descR) },
     };
     // as rotinas atrasadas agora: as mesmas do número dos Gráficos (history.js, rotinas_atrasadas)
-    const atrasadas = ix.routines.filter((r) => r.late > 0 && !r.done);
+    const lateOnes = ix.routines.filter((r) => r.late > 0 && !r.done);
     sensors["sensor.cronologia_rotinas_atrasadas"] = {
-      state: atrasadas.length,
-      attributes: { friendly_name: "CronologIA: rotinas atrasadas", icon: "mdi:clock-alert-outline", unit_of_measurement: "rotinas", state_class: "measurement", itens: atrasadas.map((r) => ({ rotina: r.summary, quem: r.who || null, periodo: PERIODO[r.period] || null })) },
+      state: lateOnes.length,
+      attributes: { friendly_name: "CronologIA: rotinas atrasadas", icon: "mdi:clock-alert-outline", unit_of_measurement: "rotinas", state_class: "measurement", itens: lateOnes.map((r) => ({ rotina: r.summary, quem: r.who || null, periodo: DATE_RANGE[r.period] || null })) },
     };
     const sc = ix.score;
     if (sc && sc.enabled) {

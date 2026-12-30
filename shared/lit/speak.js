@@ -8,12 +8,12 @@ import { Recorder, micError, VOICE_MAX_S, VOICE_RATE } from "./voice.js";
 export const SpeakBase = (Base) =>
   class extends ServerCalls(Base) {
     /** A janela do Falar continua aberta? */
-    _falando() {
+    _speaking() {
       return !!this._form;
     }
 
     /** O que foi dito vai como uma mensagem colada: a IA lê, e a pessoa revisa. */
-    _ouviu(text) {
+    _heard(text) {
       this._setForm({ text, heard: text });
       this._readText();
     }
@@ -56,12 +56,12 @@ export const SpeakBase = (Base) =>
       const token = (this._importToken = (this._importToken || 0) + 1);
       this._setForm({ step: "loading", error: null, prevStep: "voice", loadingText: "Transcrevendo o que você disse…" });
       try {
-        const r = await this._pede("voiceText", pcm);
-        if (this._importToken !== token || !this._falando()) return;
-        this._ouviu(r.text);
+        const r = await this._asks("voiceText", pcm);
+        if (this._importToken !== token || !this._speaking()) return;
+        this._heard(r.text);
       } catch (err) {
-        if (this._importToken !== token || !this._falando()) return;
-        this._setForm({ step: "voice", rec: "off", error: this._diz(err, APP.naoTranscreveu) });
+        if (this._importToken !== token || !this._speaking()) return;
+        this._setForm({ step: "voice", rec: "off", error: this._says(err, APP.naoTranscreveu) });
       }
     }
 
@@ -73,22 +73,22 @@ export const SpeakBase = (Base) =>
 
     /** head: o alto da janela; exemplo: o que dizer; vai: para onde vai; soMostra: ouvindo, o círculo só mostra a voz, e quem
      *  termina é o Pronto, embaixo. */
-    _renderVoiceBody(head, { exemplo, vai = nothing, soMostra = false }) {
+    _renderVoiceBody(head, { exemplo: example, vai: goes = nothing, soMostra: showOnly = false }) {
       const f = this._form;
       const v = this._voice || {};
       const on = f.rec === "on";
       const mm = Math.floor((f.secs || 0) / 60);
       const ss = String(Math.floor((f.secs || 0) % 60)).padStart(2, "0");
-      const nivel = on ? (f.level || 0).toFixed(2) : 0;
+      const level = on ? (f.level || 0).toFixed(2) : 0;
       return html`
         ${head}
         <div class="voice ${on ? "on" : ""}">
-          ${on && soMostra
-            ? html`<div class="voice-mic" style="--lvl:${nivel}" aria-hidden="true"><span class="voice-ring"></span>${icon("mic")}</div>`
-            : html`<button class="voice-mic" style="--lvl:${nivel}" aria-label=${on ? "Pronto: enviar o que falei" : "Começar a falar"} @click=${() => (on ? this._finishVoice() : this._startVoice())}><span class="voice-ring"></span>${icon(on ? "check" : "mic")}</button>`}
+          ${on && showOnly
+            ? html`<div class="voice-mic" style="--lvl:${level}" aria-hidden="true"><span class="voice-ring"></span>${icon("mic")}</div>`
+            : html`<button class="voice-mic" style="--lvl:${level}" aria-label=${on ? "Pronto: enviar o que falei" : "Começar a falar"} @click=${() => (on ? this._finishVoice() : this._startVoice())}><span class="voice-ring"></span>${icon(on ? "check" : "mic")}</button>`}
           <div class="voice-state">${on ? html`<b>Ouvindo…</b> <span class="voice-time">${mm}:${ss}</span>` : f.rec === "starting" ? "Abrindo o microfone…" : "Toque no microfone e fale"}</div>
-          <p class="voice-hint">${on ? (soMostra ? "Toque em Pronto quando terminar." : "Toque de novo quando terminar.") : html`Por exemplo: ${exemplo}.`}</p>
-          ${vai}
+          <p class="voice-hint">${on ? (showOnly ? "Toque em Pronto quando terminar." : "Toque de novo quando terminar.") : html`Por exemplo: ${example}.`}</p>
+          ${goes}
         </div>
         ${f.error ? html`<div class="imp-error">${icon("circle-alert")}<span>${f.error}</span></div>` : nothing}
         ${v.ready ? nothing : html`<p class="sheet-note">${v.reason || ""}</p>`}
@@ -102,7 +102,7 @@ export const SpeakBase = (Base) =>
      * O Falar (e o Transcrevendo… depois dele): a janela pequena, até 440 px no computador, também quando é um passo da janela larga de adicionar;
      * nos outros passos, a largura de sempre.
      */
-    _passoFalar() {
+    _stepSpeak() {
       const f = this._form || {};
       return this._sheet === APP.janelaIa && (f.step === "voice" || (f.step === "loading" && f.prevStep === "voice"));
     }

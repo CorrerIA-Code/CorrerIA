@@ -19,12 +19,12 @@ NOT_LINKED = "Este bot só conversa com quem a casa ligou: peça o código a que
 WRONG_CODE = "Esse código não vale mais. Peça outro a quem administra o CorrerIA."
 LATE = "O CorrerIA estava parado quando você escreveu. Mande de novo, se ainda precisar."
 GREETING = "Oi, {name}! Pergunte ou peça algo aos módulos, em texto, áudio, foto ou PDF."
-LATE_AFTER = settings.PENDENTE_VALE  # como uma mudança à espera: depois disto, «liga a luz» já não é um pedido de agora
+LATE_AFTER = settings.PENDING_VALID  # como uma mudança à espera: depois disto, «liga a luz» já não é um pedido de agora
 MAX_QUEUE = 30  # de uma pessoa, à espera da vez
 RETRY, RETRY_MAX = 5, 60
 CODE_TRIES, DAY = 5, 24 * 3600
 MAX_STRANGERS = 1000
-TITLES = {"sim": "Sim", "nao": "Não", **dict(incoming.BOTOES_RONDA)}
+TITLES = {"sim": "Sim", "nao": "Não", **dict(incoming.ROUND_BUTTONS)}
 # O que a pessoa manda e o CorrerIA não entende. O que não está aqui é aviso do próprio Telegram (fixou uma mensagem, trocou a foto) e fica sem resposta
 UNSUPPORTED = ("animation", "audio", "contact", "dice", "live_photo", "location", "paid_media", "poll", "rich_message", "sticker", "story", "venue", "video", "video_note")
 
@@ -81,7 +81,7 @@ class Inbox:
             self._wake.set()
             turn, wake, self.problem = self._turn, threading.Event(), ""
             self._wake = wake
-        bot = context.TELEGRAM.bot() if config.ler_config()["telegram_on"] else None
+        bot = context.TELEGRAM.bot() if config.load_config()["telegram_on"] else None
         if bot:
             threading.Thread(target=self.listen, args=(bot, turn, wake), daemon=True).start()
 
@@ -130,7 +130,7 @@ class Inbox:
             if message:
                 self._stranger(message, sender, address, seen, bot)
             return
-        if messages.ja_vista(seen):  # o app reiniciou antes de dizer ao Telegram que recebeu, e ela veio de novo
+        if messages.already_seen(seen):  # o app reiniciou antes de dizer ao Telegram que recebeu, e ela veio de novo
             return
         taste, _, item = str(tap.get("data") or "").partition(":")
         if tap and taste in topic_follow.BUTTONS:  # o Gostei de uma novidade: não é conversa, e a IA não entra
@@ -165,23 +165,23 @@ class Inbox:
                 work()
             except Exception as e:  # noqa: BLE001  (a mensagem seguinte da pessoa ainda é tratada)
                 settings.log("Telegram: erro ao tratar uma mensagem:", type(e).__name__)
-                messages.registrar("erro", "CorrerIA", settings.ERRO_TXT, canal="telegram")
+                messages.record("erro", "CorrerIA", settings.ERROR_TXT, channel="telegram")
 
     def _answer(self, bot, m, person, late, tapped):
-        address, c = m["from"], config.ler_config()
+        address, c = m["from"], config.load_config()
         if not c["telegram_on"] or context.TELEGRAM.person_of(messengers.telegram_account(address)) != person:
             return  # desligado, ou desligaram a pessoa, com a mensagem ainda na fila
         who = home_assistant.person_by_id(person)
         text = (m.get("text") or {}).get("body") or ""
-        with settings.travas_numero[address], bot.typing(address):
+        with settings.number_locks[address], bot.typing(address):
             if m["type"] == "interactive":
                 bot.answer_tap(m["id"], address, tapped)
             if re.match(r"start\b", text):
-                incoming.enviar(bot, address, who, GREETING.format(name=who["nome"]))
+                incoming.submit(bot, address, who, GREETING.format(name=who["nome"]))
             elif late:
                 if bot.clock - self._told_late.get(address, 0) > 60:  # uma vez por leva
                     self._told_late[address] = bot.clock
-                    incoming.enviar(bot, address, who, LATE)
+                    incoming.submit(bot, address, who, LATE)
             else:
                 incoming.answer_message(bot, m, address, who, c)
 
@@ -195,13 +195,13 @@ class Inbox:
         if code:
             person = context.TELEGRAM.link(code, sender["id"], name)
             if person:
-                messages.ja_vista(seen)
+                messages.already_seen(seen)
                 who = home_assistant.person_by_id(person)
-                messages.registrar("recebida", who["nome"], "Ligou o Telegram.", canal="telegram")
-                incoming.enviar(bot, address, who, GREETING.format(name=who["nome"]))
+                messages.record("recebida", who["nome"], "Ligou o Telegram.", channel="telegram")
+                incoming.submit(bot, address, who, GREETING.format(name=who["nome"]))
                 return
         else:
-            messages.registrar("bloqueada", name, message.get("text") or message.get("caption") or "[sem texto]", canal="telegram")
+            messages.record("bloqueada", name, message.get("text") or message.get("caption") or "[sem texto]", channel="telegram")
         try:
             bot.send_text(address, WRONG_CODE if code else NOT_LINKED)
         except telegram.TelegramError as e:
@@ -229,12 +229,12 @@ def on_screen(c, log):
     """O cartão do Telegram: o fim do token, o bot, o que parou e as pessoas. O número da conta de cada um fica no servidor."""
     data = context.TELEGRAM.read()
     linked, chat = data["people"], tables.address("telegram_chat")
-    house = [(p["id"], p["nome"]) for p in home_assistant.pessoas_ha()]
+    house = [(p["id"], p["nome"]) for p in home_assistant.ha_people()]
     gone = [(who, home_assistant.person_by_id(who)["nome"]) for who in linked if who not in dict(house)]
-    return {"on": c["telegram_on"], "token": config._fim(data["token"]), "botfather": f"{chat}/BotFather", "problem": INBOX.problem,
+    return {"on": c["telegram_on"], "token": config._end(data["token"]), "botfather": f"{chat}/BotFather", "problem": INBOX.problem,
             "bot": {"name": data["bot"].get("name"), "username": data["bot"].get("username"), "url": f"{chat}/{data['bot'].get('username')}"} if data["token"] else None,
             "people": [{"id": who, "name": name, "account": linked.get(who, {}).get("name") or "", "gone": who not in dict(house)} for who, name in house + gone],
-            "messages": [r for r in log if messages.canal_de(r) == "telegram"][:30]}
+            "messages": [r for r in log if messages.channel_for(r) == "telegram"][:30]}
 
 
 def answer_screen(path, body):
@@ -254,7 +254,7 @@ def answer_screen(path, body):
         data = context.TELEGRAM.read()
         if not data["token"]:
             raise ValueError("Salve antes o token do bot.")
-        if person not in [p["id"] for p in home_assistant.pessoas_ha()]:
+        if person not in [p["id"] for p in home_assistant.ha_people()]:
             raise ValueError("Essa pessoa não está mais na casa.")
         code = context.TELEGRAM.new_code(person)
         return {"person": person, "code": f"{code[:4]}-{code[4:]}", "url": f"{tables.address('telegram_chat')}/{data['bot'].get('username')}?start={code}", "seconds": telegram_account.CODE_LASTS}
@@ -267,6 +267,6 @@ def unlink(person):
     """A pessoa não conversa mais: a mudança que esperava o Sim, a ronda e a conversa guardada saem junto."""
     address = context.TELEGRAM.unlink(person)
     if address:
-        answer.guardar_pendente(address, None)
-        round_steps.sair_da_ronda(address)
+        answer.store_pending(address, None)
+        round_steps.leave_round(address)
         messages.forget(address)

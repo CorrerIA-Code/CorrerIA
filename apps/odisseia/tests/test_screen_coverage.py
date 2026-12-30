@@ -9,15 +9,15 @@ from tests.support import S
 
 @unittest.skipIf(T.sync_playwright is None, "sem o playwright")
 class Cob(unittest.TestCase):
-    setUpClass = classmethod(T.TestTela.setUpClass.__func__)
-    tearDownClass = classmethod(T.TestTela.tearDownClass.__func__)
-    setUp = T.TestTela.setUp
+    setUpClass = classmethod(T.TestScreen.setUpClass.__func__)
+    tearDownClass = classmethod(T.TestScreen.tearDownClass.__func__)
+    setUp = T.TestScreen.setUp
 
     def test_no_celular_o_nome_vazio_so_fica_vermelho(self):
-        S.adicionar({"tipo": "filme", "tmdb": 101, "situacao": "quero"})
+        S.add({"tipo": "filme", "tmdb": 101, "situacao": "quero"})
         pg = self.nav.new_page(viewport={"width": 390, "height": 800}, has_touch=True, is_mobile=True)
         pg.set_default_timeout(8000)
-        pg.on("pageerror", lambda e: self.erros.append(str(e)))
+        pg.on("pageerror", lambda e: self.errors.append(str(e)))
         self.addCleanup(pg.close)
         pg.goto(self.base + "/")
         pg.wait_for_selector("#app .card")
@@ -39,7 +39,7 @@ class Cob(unittest.TestCase):
         pg.wait_for_timeout(1300)
         pg.evaluate("document.querySelector('#cat-nome').focus()")
         self.assertNotEqual(pg.evaluate("document.activeElement && document.activeElement.id"), "cat-nome", "o teclado não abre sozinho")
-        self.assertEqual(self.erros, [])
+        self.assertEqual(self.errors, [])
 
 
 if __name__ == "__main__":

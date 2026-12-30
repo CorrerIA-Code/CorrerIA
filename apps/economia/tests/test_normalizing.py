@@ -1,25 +1,25 @@
 """A resposta da IA (ou dos sites) antes de gravar (normalizar): lojas, cupons, ofertas, preços da lista, tamanhos,
-similares, online com frete, clube; e a junção dos itens entre categorias (juntar_item, juntar_categorias, item_ofertas,
-sem_repetir_tamanhos) e o item certo da lista (casar_item)."""
-from support import Cenario
+similares, online com frete, clube; e a junção dos itens entre categorias (merge_item, merge_categories, item_offers,
+dedupe_sizes) e o item certo da lista (match_item)."""
+from support import Scenario
 
 
-class Base(Cenario):
-    def n(self, bruto, cat="mercados", lista=("Leite integral", "Café 500 g")):
-        return self.S.normalizar(cat, bruto, {"lista": [{"produto": x} for x in lista]})
+class Base(Scenario):
+    def n(self, raw, cat="mercados", item_list=("Leite integral", "Café 500 g")):
+        return self.S.normalize(cat, raw, {"lista": [{"produto": x} for x in item_list]})
 
-    def item(self, precos=None, base=None, tamanhos=None, links=None, similares=None):
-        return {"precos": dict(precos or {}), "base": base, "tamanhos": list(tamanhos or []), "links": dict(links or {}), "vistos": {},
-                **({"similares": similares} if similares else {})}
+    def item(self, price_values=None, base=None, sizes=None, links=None, similar=None):
+        return {"precos": dict(price_values or {}), "base": base, "tamanhos": list(sizes or []), "links": dict(links or {}), "vistos": {},
+                **({"similares": similar} if similar else {})}
 
 
-class Lojas(Base):
+class Stores(Base):
     def test_resposta_fora_do_formato(self):
-        with self.assertRaisesRegex(self.S.ErroBusca, "fora do formato"):
+        with self.assertRaisesRegex(self.S.SearchError, "Não deu para ler a resposta da IA"):
             self.n(["lista"])
 
     def test_sem_busca_na_web(self):
-        with self.assertRaisesRegex(self.S.ErroBusca, "não usou a busca na web"):
+        with self.assertRaisesRegex(self.S.SearchError, "não usou a busca na web"):
             self.n({"erro": "sem_busca"})
 
     def test_lojas_sem_nome_ficam_de_fora(self):
@@ -56,37 +56,37 @@ class Lojas(Base):
         cat, _ = self.n({"ofertas": [{"rede": r, "produto": "Arroz", "preco_oferta": 20, "frete": 0} for r in
                                      ("Amazon", "Amazon (outro vendedor)", "Amazon - vendido por Loja Exemplo", "Mercado Exemplo (online)")]}, cat="online")
         self.assertEqual([r["nome"] for r in cat["redes"]], ["Amazon", "Mercado Exemplo"])
-        self.assertEqual(self.S.nome_da_loja("(online)"), "(online)", "sem nada além disso, fica como veio")
-        self.assertEqual(self.S.nome_da_loja("Drogaria Exemplo - Centro"), "Drogaria Exemplo - Centro", "o bairro fica")
+        self.assertEqual(self.S.store_name("(online)"), "(online)", "sem nada além disso, fica como veio")
+        self.assertEqual(self.S.store_name("Drogaria Exemplo - Centro"), "Drogaria Exemplo - Centro", "o bairro fica")
 
     def test_1_143_loja_do_bairro_sem_endereco_ou_longe(self):
         """A loja sem endereço nem distância, ou bem mais longe que o raio, sai com as ofertas dela; a do mapa, a mantida e a indicada ficam. O site
         que não é da loja sai."""
         S = self.S
-        bruto = {"lojas": [{"rede": "Pet Exemplo", "endereco": "não informado", "site": "https://conselho.org.br"},
+        raw = {"lojas": [{"rede": "Pet Exemplo", "endereco": "não informado", "site": "https://conselho.org.br"},
                            {"rede": "Pet Longe", "distancia_km": 40, "endereco": "Rua Longe, 1"},
                            {"rede": "Pet Perto", "distancia_km": 1.2, "endereco": "Rua Perto, 2", "site": "https://conselho.org.br"},
                            {"rede": "Pet do Mapa", "endereco": "—"},
                            {"rede": "Pet Certo", "distancia_km": 0.8, "site": "https://www.petcerto.com.br/ofertas"}],
                  "ofertas": [{"rede": r, "produto": "Ração", "preco_oferta": 50} for r in ("Pet Exemplo", "Pet Longe", "Pet Perto", "Pet Sem Loja")]}
         cfg = {"lista": [], "raio_km": 3, "_mapa": {"petshops": [{"nome": "Pet do Mapa", "distancia_km": 1}]}, "lojas": {"manter": [], "adicionar": []}}
-        cat, _ = S.normalizar("petshops", bruto, cfg)
+        cat, _ = S.normalize("petshops", raw, cfg)
         self.assertEqual(sorted(l["rede"] for l in cat["lojas"]), ["pets-pet-certo", "pets-pet-do-mapa", "pets-pet-perto"])
         self.assertEqual(sorted(o["rede"] for o in cat["ofertas"]), ["pets-pet-perto"], "as ofertas das que saíram saem junto")
-        lojas = {l["rede"]: l for l in cat["lojas"]}
-        self.assertNotIn("site", lojas["pets-pet-perto"], "o site de outro lugar sai")
-        self.assertEqual(lojas["pets-pet-certo"]["site"], "https://www.petcerto.com.br/ofertas")
+        stores = {l["rede"]: l for l in cat["lojas"]}
+        self.assertNotIn("site", stores["pets-pet-perto"], "o site de outro lugar sai")
+        self.assertEqual(stores["pets-pet-certo"]["site"], "https://www.petcerto.com.br/ofertas")
         # sem o mapa, a loja só de oferta continua (não há como conferir); a sem endereço, não
-        cat, _ = S.normalizar("petshops", bruto, dict(cfg, _mapa={}))
+        cat, _ = S.normalize("petshops", raw, dict(cfg, _mapa={}))
         self.assertIn("pets-pet-sem-loja", [l["rede"] for l in cat["lojas"]])
         self.assertNotIn("pets-pet-exemplo", [l["rede"] for l in cat["lojas"]])
         # o que veio do site da loja (via site) vale como veio
-        cat, _ = S.normalizar("petshops", dict(bruto, _via="site"), cfg)
+        cat, _ = S.normalize("petshops", dict(raw, _via="site"), cfg)
         self.assertIn("pets-pet-exemplo", [l["rede"] for l in cat["lojas"]])
-        self.assertTrue(S.site_da_loja("Supermercado Exemplo", "https://www.superexemplo.com.br"))
-        self.assertTrue(S.site_da_loja("Mercado", "https://qualquer.com.br"), "só palavras genéricas: não dá para conferir")
-        self.assertFalse(S.endereco_de_verdade("Não informado"))
-        self.assertTrue(S.endereco_de_verdade("Rua XV de Novembro, 100"))
+        self.assertTrue(S.store_site("Supermercado Exemplo", "https://www.superexemplo.com.br"))
+        self.assertTrue(S.store_site("Mercado", "https://qualquer.com.br"), "só palavras genéricas: não dá para conferir")
+        self.assertFalse(S.real_address("Não informado"))
+        self.assertTrue(S.real_address("Rua XV de Novembro, 100"))
 
     def test_rede_so_de_oferta_ganha_uma_loja(self):
         cat, _ = self.n({"ofertas": [{"rede": "Mercado X", "produto": "Arroz", "preco_oferta": 20}]})
@@ -95,13 +95,13 @@ class Lojas(Base):
     def test_online_regional_e_marketplace(self):
         cat, _ = self.n({"ofertas": [{"rede": "Amazon", "produto": "A", "preco_oferta": 5, "frete": 0}, {"rede": "Mercado Mar", "produto": "B", "preco_oferta": 5, "frete": 0}]},
                         cat="online")
-        lojas = {l["rede"]: l for l in cat["lojas"]}
-        self.assertNotIn("regional", lojas["onli-amazon"])
-        self.assertTrue(lojas["onli-mercado-mar"]["regional"])
-        self.assertEqual(lojas["onli-amazon"]["horario"], "Entrega no seu CEP")
+        stores = {l["rede"]: l for l in cat["lojas"]}
+        self.assertNotIn("regional", stores["onli-amazon"])
+        self.assertTrue(stores["onli-mercado-mar"]["regional"])
+        self.assertEqual(stores["onli-amazon"]["horario"], "Entrega no seu CEP")
 
 
-class Cupons(Base):
+class Coupons(Base):
     def test_status_validade_e_beneficio(self):
         cat, _ = self.n({"cupons": [{"rede": "A", "codigo": "X1", "fonte": "a.com.br/cupom", "oficial": True, "valido_ate": "2026-12-01", "valor": "R$ 10"},
                                     {"rede": "A", "codigo": "X2", "fonte": "https://a.com.br", "valido_ate": "01/12"}]})
@@ -115,7 +115,7 @@ class Cupons(Base):
         self.assertTrue(any("3 cupom sem link ou sem código" in str(m) for m in self.log), "o sem loja só fica de fora")
 
 
-class Ofertas(Base):
+class Offers(Base):
     def test_repetida_e_preco_normal_menor(self):
         cat, _ = self.n({"ofertas": [{"rede": "A", "produto": "Arroz 5 kg", "preco_normal": 20, "preco_oferta": 25}, {"rede": "A", "produto": "Arroz 5 kg", "preco_oferta": 1}]})
         self.assertEqual(len(cat["ofertas"]), 1)
@@ -157,7 +157,7 @@ class Ofertas(Base):
         self.assertFalse(of["Um"]["oficial"])
 
 
-class PrecosDaLista(Base):
+class ListPrices(Base):
     def test_clube_e_obs(self):
         _, p = self.n({"lista": [{"item": 1, "precos": [{"rede": "A", "preco": 10, "preco_clube": 8}, {"rede": "B", "preco": 10, "preco_clube": 12},
                                                          {"rede": "C", "preco": 9, "obs": "Tirol 1 L"}]}]})
@@ -194,9 +194,9 @@ class PrecosDaLista(Base):
         self.assertEqual((cat["_buscados"], cat["_redes_buscadas"]), (["leite integral", "cafe 500 g"], ["merc-giassi"]))
 
 
-class Tamanhos(Base):
-    def resp(self, tamanhos, base=None, cat="mercados"):
-        _, p = self.n({"lista": [{"item": 1, "base": base or {"quantidade": 1, "unidade": "L"}, "precos": [{"rede": "A", "preco": 5}], "tamanhos": tamanhos}]}, cat=cat)
+class Sizes(Base):
+    def resp(self, sizes, base=None, cat="mercados"):
+        _, p = self.n({"lista": [{"item": 1, "base": base or {"quantidade": 1, "unidade": "L"}, "precos": [{"rede": "A", "preco": 5}], "tamanhos": sizes}]}, cat=cat)
         return p["Leite integral"]
 
     def test_outros_tamanhos(self):
@@ -226,26 +226,26 @@ class Tamanhos(Base):
                                                              "fonte": "https://a.com/x"}])
 
 
-class Juntar(Base):
+class Merge(Base):
     L1 = {"quantidade": 1.0, "unidade": "L"}
 
     def test_sem_base_herda_a_do_outro(self):
         dest = self.item({"merc-a": 5})
-        self.S.juntar_item(dest, self.item({"merc-b": 4}, base=self.L1))
+        self.S.merge_item(dest, self.item({"merc-b": 4}, base=self.L1))
         self.assertEqual((dest["base"], dest["precos"]), (self.L1, {"merc-a": 5, "merc-b": 4}))
 
     def test_unidades_diferentes_nao_se_comparam(self):
         dest = self.item({"merc-a": 5}, base=self.L1)
-        self.S.juntar_item(dest, self.item({"merc-b": 30}, base={"quantidade": 1.0, "unidade": "kg"}, tamanhos=[{"rede": "merc-b", "quantidade": 2, "preco": 50}]))
+        self.S.merge_item(dest, self.item({"merc-b": 30}, base={"quantidade": 1.0, "unidade": "kg"}, sizes=[{"rede": "merc-b", "quantidade": 2, "preco": 50}]))
         self.assertEqual((dest["precos"], dest["tamanhos"]), ({"merc-a": 5}, []), "1.110.2: em quilo num item de litro é outro produto")
-        self.S.juntar_item(dest, self.item({"merc-c": 20}, base={"quantidade": 12, "unidade": "un"}))
+        self.S.merge_item(dest, self.item({"merc-c": 20}, base={"quantidade": 12, "unidade": "un"}))
         self.assertEqual((dest["precos"], dest["a_parte"]), ({"merc-a": 5, "merc-c": 20}, {"merc-c": "tamanho"}), "em unidades: à parte")
 
     def test_outra_base_vira_tamanho(self):
         dest = self.item({"merc-a": 5}, base=self.L1)
         ent = self.item({"onli-x": {"preco": 20, "frete": 0, "prazo_dias": 1}, "merc-b": 22}, base={"quantidade": 5.0, "unidade": "L"}, links={"merc-b": "https://b/5l"},
-                        tamanhos=[{"rede": "merc-c", "quantidade": 1.0, "preco": 4.8, "fonte": "https://c/1l"}, {"rede": "merc-c", "quantidade": 2.0, "preco": 9}])
-        self.S.juntar_item(dest, ent)
+                        sizes=[{"rede": "merc-c", "quantidade": 1.0, "preco": 4.8, "fonte": "https://c/1l"}, {"rede": "merc-c", "quantidade": 2.0, "preco": 9}])
+        self.S.merge_item(dest, ent)
         self.assertEqual(dest["precos"], {"merc-a": 5, "merc-c": 4.8}, "o tamanho igual à base vira preço")
         self.assertEqual(dest["links"], {"merc-c": "https://c/1l"})
         self.assertEqual(dest["tamanhos"], [{"rede": "onli-x", "quantidade": 5.0, "preco": 20, "frete": 0, "prazo_dias": 1},
@@ -254,56 +254,56 @@ class Juntar(Base):
 
     def test_tamanho_online_da_outra_base_mantem_o_frete(self):
         dest = self.item({}, base=self.L1)
-        self.S.juntar_item(dest, self.item({}, base={"quantidade": 5.0, "unidade": "L"}, tamanhos=[{"rede": "onli-x", "quantidade": 1.0, "preco": 4, "frete": 2}]))
+        self.S.merge_item(dest, self.item({}, base={"quantidade": 5.0, "unidade": "L"}, sizes=[{"rede": "onli-x", "quantidade": 1.0, "preco": 4, "frete": 2}]))
         self.assertEqual(dest["precos"], {"onli-x": {"preco": 4, "frete": 2}})
 
     def test_mesma_base_junta_tamanhos_e_similares(self):
         dest = self.item({"merc-a": 5}, base=self.L1)
-        self.S.juntar_item(dest, self.item({"merc-b": 4}, base=self.L1, tamanhos=[{"rede": "merc-b", "quantidade": 6, "preco": 20}], similares=[{"rede": "merc-b"}]))
+        self.S.merge_item(dest, self.item({"merc-b": 4}, base=self.L1, sizes=[{"rede": "merc-b", "quantidade": 6, "preco": 20}], similar=[{"rede": "merc-b"}]))
         self.assertEqual((len(dest["tamanhos"]), dest["similares"]), (1, [{"rede": "merc-b"}]))
 
     def test_categorias_votam_a_base(self):
         S = self.S
         p1 = {"Leite": self.item({"merc-a": 5, "merc-b": 6}, base=self.L1)}
         p2 = {"Leite": self.item({"onli-x": 25}, base={"quantidade": 6.0, "unidade": "L"}), "Café": self.item({"onli-x": 10})}
-        lista = S.juntar_categorias([p1, p2])
-        self.assertEqual(lista["Leite"]["base"], self.L1, "a base com mais preços ganha")
-        self.assertEqual(lista["Leite"]["tamanhos"][0]["quantidade"], 6.0)
-        self.assertEqual(list(lista), ["Leite", "Café"])
+        item_list = S.merge_categories([p1, p2])
+        self.assertEqual(item_list["Leite"]["base"], self.L1, "a base com mais preços ganha")
+        self.assertEqual(item_list["Leite"]["tamanhos"][0]["quantidade"], 6.0)
+        self.assertEqual(list(item_list), ["Leite", "Café"])
 
     def test_item_ofertas(self):
         S = self.S
-        tams = [{"rede": f"merc-{i}", "quantidade": 2.0, "preco": 10.0 + i} for i in range(15)] + [{"rede": "merc-0", "quantidade": 2.0, "preco": 1.0}]
-        sims = [{"rede": "merc-a", "nome": "X", "preco": 9, "quantidade": 1}, {"rede": "merc-a", "nome": "x", "preco": 3, "quantidade": 1}] + \
+        size_list = [{"rede": f"merc-{i}", "quantidade": 2.0, "preco": 10.0 + i} for i in range(15)] + [{"rede": "merc-0", "quantidade": 2.0, "preco": 1.0}]
+        yeses = [{"rede": "merc-a", "nome": "X", "preco": 9, "quantidade": 1}, {"rede": "merc-a", "nome": "x", "preco": 3, "quantidade": 1}] + \
                [{"rede": "merc-b", "nome": f"S{i}", "preco": 10 + i, "quantidade": 1} for i in range(8)]
-        out = S.item_ofertas("Leite", self.item({"merc-a": 5}, base=self.L1, tamanhos=tams, links={"merc-a": "u", "merc-z": "v"}, similares=sims))
+        out = S.item_offers("Leite", self.item({"merc-a": 5}, base=self.L1, sizes=size_list, links={"merc-a": "u", "merc-z": "v"}, similar=yeses))
         self.assertEqual(out["links"], {"merc-a": "u"}, "só os links das lojas com preço")
         self.assertEqual(len(out["tamanhos"]), 12)
         self.assertEqual(out["tamanhos"][0], {"rede": "merc-0", "quantidade": 2.0, "preco": 1.0}, "a mesma loja e tamanho: fica o mais recente")
         self.assertEqual([x["nome"] for x in out["similares"]][:2], ["x", "S0"], "similares: o mais recente de cada nome, do mais barato por unidade")
         self.assertEqual(len(out["similares"]), 6)
-        self.assertNotIn("tamanhos", S.item_ofertas("X", self.item({"merc-a": 1}, tamanhos=tams)), "sem base, sem tamanhos")
+        self.assertNotIn("tamanhos", S.item_offers("X", self.item({"merc-a": 1}, sizes=size_list)), "sem base, sem tamanhos")
 
     def test_sem_repetir_tamanhos(self):
         S = self.S
         t = [{"rede": "a", "quantidade": 2, "preco": 9, "obs": "X"}, {"rede": "a", "quantidade": 2, "preco": 8, "obs": "x"}, {"rede": "a", "quantidade": 2, "preco": 7, "obs": "Y"},
              {"rede": "a", "quantidade": 0, "preco": 1}, "lixo"]
-        self.assertEqual(S.sem_repetir_tamanhos(t), [{"rede": "a", "quantidade": 2, "preco": 8, "obs": "x"}, {"rede": "a", "quantidade": 2, "preco": 7, "obs": "Y"}])
+        self.assertEqual(S.dedupe_sizes(t), [{"rede": "a", "quantidade": 2, "preco": 8, "obs": "x"}, {"rede": "a", "quantidade": 2, "preco": 7, "obs": "Y"}])
 
 
-class CasarItem(Base):
-    NOMES = ["Leite integral", "Café Pilão 500 g", "Papel higiênico"]
+class MatchItem(Base):
+    NAMES = ["Leite integral", "Café Pilão 500 g", "Papel higiênico"]
 
     def test_pelo_numero_e_pelo_nome(self):
         S = self.S
-        self.assertEqual(S.casar_item({"item": 2}, self.NOMES), "Café Pilão 500 g")
-        self.assertEqual(S.casar_item({"item": "1"}, self.NOMES), "Leite integral")
-        self.assertEqual(S.casar_item({"item": 9, "produto": "café pilão 500 g"}, self.NOMES), "Café Pilão 500 g")
-        self.assertEqual(S.casar_item({"item": "x", "produto": "Leite integral (base: 1 L)"}, self.NOMES), "Leite integral")
+        self.assertEqual(S.match_item({"item": 2}, self.NAMES), "Café Pilão 500 g")
+        self.assertEqual(S.match_item({"item": "1"}, self.NAMES), "Leite integral")
+        self.assertEqual(S.match_item({"item": 9, "produto": "café pilão 500 g"}, self.NAMES), "Café Pilão 500 g")
+        self.assertEqual(S.match_item({"item": "x", "produto": "Leite integral (base: 1 L)"}, self.NAMES), "Leite integral")
 
     def test_parecido_e_plural(self):
         S = self.S
-        self.assertEqual(S.casar_item({"produto": "Papel higiênico Neve"}, self.NOMES), "Papel higiênico")
-        self.assertEqual(S.casar_item({"produto": "Cafés Pilão 500 g"}, self.NOMES), "Café Pilão 500 g", "o plural com s")
-        self.assertIsNone(S.casar_item({"produto": "Leite"}, self.NOMES), "menos de 3/4 das palavras: não é o item")
-        self.assertIsNone(S.casar_item({}, self.NOMES))
+        self.assertEqual(S.match_item({"produto": "Papel higiênico Neve"}, self.NAMES), "Papel higiênico")
+        self.assertEqual(S.match_item({"produto": "Cafés Pilão 500 g"}, self.NAMES), "Café Pilão 500 g", "o plural com s")
+        self.assertIsNone(S.match_item({"produto": "Leite"}, self.NAMES), "menos de 3/4 das palavras: não é o item")
+        self.assertIsNone(S.match_item({}, self.NAMES))

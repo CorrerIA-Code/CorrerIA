@@ -6,14 +6,14 @@ import json
 
 from playwright.async_api import async_playwright
 
-from base_e2e import CEP, App, abrir_mais, avisou, check, espera, ouve_avisos, pagina, resumo, shot
+from base_e2e import CEP, App, open_more, did_notify, check, waits, listens_notices, page, summary, shot
 
-PESSOAS = {"pessoas": [{"id": "person.ana", "nome": "Ana", "celular": True, "eu": True}, {"id": "person.beto", "nome": "Beto", "celular": False, "eu": False}]}
+PEOPLE_LIST = {"pessoas": [{"id": "person.ana", "nome": "Ana", "celular": True, "eu": True}, {"id": "person.beto", "nome": "Beto", "celular": False, "eu": False}]}
 PICKS = "(id) => [...document.querySelectorAll('#' + id + ' .pick')].map((x) => [x.textContent.trim(), x.getAttribute('aria-pressed')])"
 # os vãos do cartão Lojas, de cima para baixo: o texto do alto e o Encontrar lojas a cada, o título e as escolhas, as escolhas
 # e o quadro, a chave e o Quem recebe, o Quem recebe e as pessoas, o que vem antes do Testar e ele; o quadro e o Procurar os
 # benefícios a cada; e o mesmo no quadro dos benefícios
-VAOS = """(() => {
+GAPS = """(() => {
   const q = (s) => document.querySelector(s), r = (e) => e.getBoundingClientRect(), v = (a, b) => Math.round(r(q(b)).top - r(q(a)).bottom);
   const antesDoTestar = (k) => q(k + ' .row-form').previousElementSibling;
   const t = (k) => Math.round(r(q(k + ' .row-form')).top - r(antesDoTestar(k)).bottom);
@@ -27,12 +27,12 @@ VAOS = """(() => {
 async def main():
     cfg = {"cep": CEP, "raio_km": 2, "categorias": ["mercados"], "lista": []}
     async with async_playwright() as p:
-        with App(cfg, buscar=False) as app:
+        with App(cfg, fetch=False) as app:
             for w in (320, 1280, 390):  # a 390 muda as opções: por último
                 pc = w >= 1000
-                b, pg = await pagina(p, w, 900 if pc else 844, toque=not pc)
+                b, pg = await page(p, w, 900 if pc else 844, tap=not pc)
                 testes = []
-                await pg.route("**/api/avisos/pessoas", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(PESSOAS)))
+                await pg.route("**/api/avisos/pessoas", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(PEOPLE_LIST)))
 
                 async def testar(r):
                     testes.append(json.loads(r.request.post_data or "{}"))
@@ -40,7 +40,7 @@ async def main():
                 await pg.route("**/api/avisos/testar", testar)
                 await pg.goto(app.url)
                 await pg.wait_for_timeout(1000)
-                await abrir_mais(pg, "opcoes", computador=pc)
+                await open_more(pg, "opcoes", computer=pc)
                 sec = pg.locator("#opLojasSec")
                 await sec.scroll_into_view_if_needed()
                 check((await pg.text_content("#h-oplojas")).strip() == "Lojas", f"{w}: o cartão Lojas em Opções")
@@ -59,31 +59,31 @@ async def main():
                 check(len(ic) == 1 and 'd="M12.586 2.586' in ic[0] and "<rect" not in ic[0], f"{w}: o ícone do preço ({ic})")
                 if w == 390:
                     await pg.click('#opLojasCada .pick[data-v="15"]')
-                    await espera(pg, "() => !document.getElementById('opLojasAvisoOp').hidden")
+                    await waits(pg, "() => !document.getElementById('opLojasAvisoOp').hidden")
                     for _ in range(50):
-                        if app.config_salva().get("lojas_cada") == 15:
+                        if app.saved_config().get("lojas_cada") == 15:
                             break
                         await pg.wait_for_timeout(100)
-                    check(app.config_salva().get("lojas_cada") == 15, f"o prazo guardado ({app.config_salva().get('lojas_cada')})")
+                    check(app.saved_config().get("lojas_cada") == 15, f"o prazo guardado ({app.saved_config().get('lojas_cada')})")
                     rec = await pg.evaluate("(() => { const s = document.querySelector('#opLojasAvisoOp .sub-box'), c = document.getElementById('opLojasCada'); return [Math.round(s.getBoundingClientRect().left - c.getBoundingClientRect().left), getComputedStyle(s).borderStyle]; })()")
                     check(rec[0] >= 20 and rec[1] == "solid", f"o aviso num quadro recuado ({rec})")
                     check(not await pg.locator("#opLojasQuem").is_visible(), "com o Avisar no celular desligado, sem o Quem recebe")
                     await pg.click("#opLojasAviso")
-                    await espera(pg, "() => document.querySelectorAll('#opLojasQuem .pick').length === 2")
-                    quem = await pg.evaluate("[...document.querySelectorAll('#opLojasQuem .pick')].map((x) => x.innerText.replace(/\\s+/g, ' ').trim())")
-                    check(quem == ["Ana", "Beto sem celular"], f"uma pessoa por botão; o Beto sem celular ({quem})")
-                    apagado = await pg.evaluate("[...document.querySelectorAll('.picks.quem .pick small')].map((e) => getComputedStyle(e).opacity)")
-                    check(apagado and set(apagado) == {"1"}, f"1.144.0: o «sem celular» na cor da letra de apoio, sem apagar mais ({apagado})")
+                    await waits(pg, "() => document.querySelectorAll('#opLojasQuem .pick').length === 2")
+                    who = await pg.evaluate("[...document.querySelectorAll('#opLojasQuem .pick')].map((x) => x.innerText.replace(/\\s+/g, ' ').trim())")
+                    check(who == ["Ana", "Beto sem celular"], f"uma pessoa por botão; o Beto sem celular ({who})")
+                    deleted = await pg.evaluate("[...document.querySelectorAll('.picks.quem .pick small')].map((e) => getComputedStyle(e).opacity)")
+                    check(deleted and set(deleted) == {"1"}, f"1.144.0: o «sem celular» na cor da letra de apoio, sem apagar mais ({deleted})")
                     check("Escolha quem recebe." not in await pg.inner_text("#opLojasQuem"), "nenhuma escolhida: sem a frase óbvia")
                     pos = await pg.evaluate("[...document.querySelectorAll('#opLojasQuem .pick')].map((x) => Math.round(x.getBoundingClientRect().top))")
                     check(pos[0] == pos[1], f"as pessoas duas por linha ({pos})")
                     await pg.click('#opLojasQuem .pick[data-v="person.ana"]')
-                    await espera(pg, "() => document.querySelector('#opLojasQuem .pick[data-v=\"person.ana\"]').getAttribute('aria-pressed') === 'true'")
+                    await waits(pg, "() => document.querySelector('#opLojasQuem .pick[data-v=\"person.ana\"]').getAttribute('aria-pressed') === 'true'")
                     await pg.wait_for_timeout(500)
-                    c = app.config_salva()
+                    c = app.saved_config()
                     check((c.get("lojas_aviso"), c.get("lojas_para")) == (True, ["person.ana"]), f"o aviso e quem recebe guardados ({c.get('lojas_aviso')}, {c.get('lojas_para')})")
                     await pg.click('#opLojasQuem .pick[data-v="person.beto"]')
-                    await espera(pg, "() => /Sem celular para Beto/.test(document.getElementById('opLojasQuem').innerText)")
+                    await waits(pg, "() => /Sem celular para Beto/.test(document.getElementById('opLojasQuem').innerText)")
                     check(True, "o Beto escolhido sem celular: o aviso diz")
                     bt = pg.locator('#opLojasQuem [data-testar="lojas"]')
                     check((await bt.inner_text()).strip() == "Testar no meu celular" and await bt.locator("svg").count() == 1, "o Testar no meu celular com ícone")
@@ -91,50 +91,50 @@ async def main():
                     lg = await bt.evaluate("b => [b.getBoundingClientRect().width, b.parentElement.getBoundingClientRect().width]")
                     check(abs(lg[0] - lg[1]) < 2, f"{w}: o Testar na largura toda ({lg})")
                     await bt.click()
-                    await espera(pg, "() => document.getElementById('toast').textContent === 'Aviso enviado para o seu celular.'")
+                    await waits(pg, "() => document.getElementById('toast').textContent === 'Aviso enviado para o seu celular.'")
                     check(testes == [{"tipo": "lojas"}], f"o teste das lojas ({testes})")
                     await shot(pg, f"avisos-{w}")
                     # os benefícios: o mesmo componente
                     await pg.click('#opBenCada .pick[data-v="60"]')
-                    await espera(pg, "() => !document.getElementById('opBenAvisoOp').hidden")
+                    await waits(pg, "() => !document.getElementById('opBenAvisoOp').hidden")
                     await pg.click("#opBenAviso")
-                    await espera(pg, "() => document.querySelectorAll('#opBenQuem .pick').length === 2")
+                    await waits(pg, "() => document.querySelectorAll('#opBenQuem .pick').length === 2")
                     await pg.click('#opBenQuem [data-testar="beneficios"]')
                     await pg.wait_for_timeout(600)
                     check(testes[-1] == {"tipo": "beneficios"}, f"o teste dos benefícios ({testes})")
                     # 18 px entre os campos e do texto do alto, o título a 7 px das escolhas, o quadro a 14 px delas e, no quadro, 18 px da chave ao
                     # Quem recebe e dele ao Testar; os dois campos iguais
-                    vaos = await pg.evaluate(VAOS)
-                    check(vaos == [18, 7, 14, 18, 7, 18, 18, 7, 14, 18, 7, 18], f"os vãos do cartão Lojas ({vaos})")
+                    gaps = await pg.evaluate(GAPS)
+                    check(gaps == [18, 7, 14, 18, 7, 18, 18, 7, 14, 18, 7, 18], f"os vãos do cartão Lojas ({gaps})")
                     await pg.wait_for_timeout(400)
-                    c = app.config_salva()
+                    c = app.saved_config()
                     check((c.get("ben_cada"), c.get("ben_aviso"), c.get("lojas_para")) == (60, True, ["person.ana", "person.beto"]), f"os benefícios guardados ({c.get('ben_cada')}, {c.get('ben_aviso')})")
                     await pg.click('#opLojasCada .pick[data-v="0"]')
-                    await espera(pg, "() => document.getElementById('opLojasAvisoOp').hidden")
+                    await waits(pg, "() => document.getElementById('opLojasAvisoOp').hidden")
                     check(True, "o Nunca tira o aviso da tela")
                     # O Item da lista baixou de preço: a chave, o Quem recebe e o Testar dele
                     await pg.click("#opBaixouAviso")
-                    await espera(pg, "() => document.querySelectorAll('#opBaixouQuem .pick').length === 2")
+                    await waits(pg, "() => document.querySelectorAll('#opBaixouQuem .pick').length === 2")
                     await pg.click('#opBaixouQuem .pick[data-v="person.ana"]')
-                    await espera(pg, "() => document.querySelector('#opBaixouQuem .pick[data-v=\"person.ana\"]').getAttribute('aria-pressed') === 'true'")
-                    vaos = await pg.evaluate("""() => { const q = (s) => document.querySelector(s).getBoundingClientRect(), v = (a, b) => Math.round(q(b).top - q(a).bottom), k = '#opBaixouQuem ';
+                    await waits(pg, "() => document.querySelector('#opBaixouQuem .pick[data-v=\"person.ana\"]').getAttribute('aria-pressed') === 'true'")
+                    gaps = await pg.evaluate("""() => { const q = (s) => document.querySelector(s).getBoundingClientRect(), v = (a, b) => Math.round(q(b).top - q(a).bottom), k = '#opBaixouQuem ';
                       return [v('#opBaixouAvisoOp .set-row', k + '.sub-lbl'), v(k + '.sub-lbl', k + '.picks'), v(k + '.picks', k + '.row-form'), Math.round(q(k + '.picks').left - q('#opBenCada').left), Math.round(q(k + '.picks').right - q('#opBenCada').right)]; }""")
-                    check(vaos == [18, 7, 18, 0, 0], f"os vãos do Quem recebe, na largura do cartão ({vaos})")
-                    await ouve_avisos(pg)
+                    check(gaps == [18, 7, 18, 0, 0], f"os vãos do Quem recebe, na largura do cartão ({gaps})")
+                    await listens_notices(pg)
                     await pg.click('#opBaixouQuem [data-testar="baixou"]')
-                    frase = "Aviso enviado para o seu celular."
-                    check(await avisou(pg, frase) == frase and testes[-1] == {"tipo": "baixou"}, f"o teste do que baixou ({testes})")
+                    sentence = "Aviso enviado para o seu celular."
+                    check(await did_notify(pg, sentence) == sentence and testes[-1] == {"tipo": "baixou"}, f"o teste do que baixou ({testes})")
                     await pg.wait_for_timeout(400)
-                    c = app.config_salva()
+                    c = app.saved_config()
                     check((c.get("baixou_aviso"), c.get("baixou_para")) == (True, ["person.ana"]), f"guardado ({c.get('baixou_aviso')}, {c.get('baixou_para')})")
                     await shot(pg, f"avisos-baixou-{w}")
                     await pg.reload()
-                    await espera(pg, "() => document.getElementById('opBaixouAviso').checked && !document.getElementById('opBaixouQuem').hidden")
+                    await waits(pg, "() => document.getElementById('opBaixouAviso').checked && !document.getElementById('opBaixouQuem').hidden")
                     check(True, "aberto de novo, continua ligado")
                 check(not await pg.evaluate("document.documentElement.scrollWidth > innerWidth"), f"{w}: nada passa da largura")
-                check(not pg.erros, f"{w}: sem erros na página {pg.erros}")
+                check(not pg.errors, f"{w}: sem erros na página {pg.errors}")
                 await b.close()
-    resumo()
+    summary()
 
 
 asyncio.run(main())

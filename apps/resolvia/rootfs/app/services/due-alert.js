@@ -57,21 +57,21 @@ export function dueParts(due) {
  */
 export function dueToday(lists, items, now = new Date(), whom = undefined, days = 0) {
   const today = ymd(now);
-  const antes = days ? ymd(new Date(now.getFullYear(), now.getMonth(), now.getDate() + days)) : "";
+  const before = days ? ymd(new Date(now.getFullYear(), now.getMonth(), now.getDate() + days)) : "";
   const out = [];
   const soon = []; // What is due exactly that many days from now
   let late = 0;
   for (const [id, l] of lists) {
     if (!l || (l.prefs && l.prefs.hidden) || datesInfo(l.prefs, l.features)) continue;
-    const lista = listFor(l.prefs, whom);
-    if (!lista && !l.quem) continue;
+    const itemList = listFor(l.prefs, whom);
+    if (!itemList && !l.quem) continue;
     for (const i of items.get(id) || []) {
       if (!i || i.status === "completed" || !i.summary) continue;
-      const dela = l.quem && l.quem[taskKey(i.summary)]; // A tarefa dividida avisa só quem ficou com ela
-      if (!(dela ? listFor({ owner: dela }, whom) : lista)) continue;
+      const its = l.quem && l.quem[taskKey(i.summary)]; // A tarefa dividida avisa só quem ficou com ela
+      if (!(its ? listFor({ owner: its }, whom) : itemList)) continue;
       const p = dueParts(i.due);
       if (!p) continue;
-      if (p.day === today || p.day === antes) (p.day === today ? out : soon).push({ list: id, listName: l.name, summary: String(i.summary).trim(), time: p.time });
+      if (p.day === today || p.day === before) (p.day === today ? out : soon).push({ list: id, listName: l.name, summary: String(i.summary).trim(), time: p.time });
       else if (p.day < today) late++;
     }
   }
@@ -81,17 +81,17 @@ export function dueToday(lists, items, now = new Date(), whom = undefined, days 
 }
 
 /** Up to 5 tasks, one per line, then "e mais N". */
-const linhas = (xs) => [...xs.slice(0, MAX_LINES).map((t) => `• ${t.summary}${t.time ? ` às ${t.time}` : ""}`), ...(xs.length > MAX_LINES ? [`e mais ${xs.length - MAX_LINES}`] : [])];
+const rows = (xs) => [...xs.slice(0, MAX_LINES).map((t) => `• ${t.summary}${t.time ? ` às ${t.time}` : ""}`), ...(xs.length > MAX_LINES ? [`e mais ${xs.length - MAX_LINES}`] : [])];
 
 /** The text: "Vence hoje" and its tasks; Then the ones of some days from now, in the same alert; the late ones at the end. */
 export function dueText({ today, late, soon = [], days = 0 }) {
-  const lines = linhas(today);
+  const lines = rows(today);
   if (today.length && soon.length) lines.push("", `${days === 1 ? "Amanhã" : `Em ${days} dias`}:`);
-  lines.push(...linhas(soon));
+  lines.push(...rows(soon));
   if (late) lines.push(late === 1 ? "E 1 atrasado." : `E ${late} atrasados.`);
   const n = today.length || soon.length;
-  const quando = today.length ? "hoje" : days === 1 ? "amanhã" : `em ${days} dias`;
-  return { title: n === 1 ? `📅 Vence ${quando}` : `📅 Vencem ${quando}: ${n}`, message: lines.join("\n") };
+  const when = today.length ? "hoje" : days === 1 ? "amanhã" : `em ${days} dias`;
+  return { title: n === 1 ? `📅 Vence ${when}` : `📅 Vencem ${when}: ${n}`, message: lines.join("\n") };
 }
 
 /**

@@ -19,31 +19,31 @@ from shared import robots
 # Muita loja usa a VTEX: /api/checkout/pub/regions diz qual loja da rede atende o CEP, e a busca do site (intelligent-search) devolve produto, preço
 # e estoque dessa loja. Não precisa de login nem de IA. Nenhuma vem escrita aqui: o EconomIA testa o site das que o mapa mostra perto da casa e das
 # que a pessoa cadastrou, e guarda em lojas_site.json as que têm a busca e deixam usar.
-VTEX_TESTE = os.environ.get("OFERTAS_VTEX_TESTE")  # só para testes: um servidor falso no lugar dos sites
-_regioes = {}
-_vendedores = {}  # Id da região -> os vendedores (sellers) que atendem o CEP, na ordem do site: o primeiro é a loja
-VAZIAS_BUSCA = {"de", "da", "do", "das", "dos", "para", "com", "em", "e", "a", "o", "p", "c", "sem", "tipo", "ou"}
-UNIDADE_NOME = re.compile(r"(\d+(?:[.,]\d+)?)\s*(ml|l|lt|litros?|kg|g|gr|un|und|unid|unidades?|m|metros?)\b", re.I)
+VTEX_TEST = os.environ.get("OFERTAS_VTEX_TESTE")  # só para testes: um servidor falso no lugar dos sites
+_regions = {}
+_sellers = {}  # Id da região -> os vendedores (sellers) que atendem o CEP, na ordem do site: o primeiro é a loja
+EMPTY_SEARCHES = {"de", "da", "do", "das", "dos", "para", "com", "em", "e", "a", "o", "p", "c", "sem", "tipo", "ou"}
+UNIT_NAME = re.compile(r"(\d+(?:[.,]\d+)?)\s*(ml|l|lt|litros?|kg|g|gr|un|und|unid|unidades?|m|metros?)\b", re.I)
 
 
-VTEX_ACHADAS = {}  # lojas cadastradas ou achadas no mapa, com site VTEX que permite consulta automática
+VTEX_FOUND = {}  # lojas cadastradas ou achadas no mapa, com site VTEX que permite consulta automática
 _read = {"memo": False}
-LOJAS_SITE = os.path.join(settings.DATA, "lojas_site.json")
+SITE_STORES = os.path.join(settings.DATA, "lojas_site.json")
 FIRST_TIME = 15  # quantos sites se testam na primeira busca da casa, quando nenhum foi testado ainda
-CAMINHOS_VTEX = ("/api/checkout/pub/regions", "/api/io/_v/api/intelligent-search/product_search/")
+VTEX_PATHS = ("/api/checkout/pub/regions", "/api/io/_v/api/intelligent-search/product_search/")
 
 
-def todas_diretas():
+def all_direct():
     """{chave: {nome, site, categoria, da_casa?}} das lojas com busca direta. Depois de abrir o módulo, vêm do que ficou guardado."""
     if not _read["memo"]:
-        for k, v in _from_memo(house_stores.keep_used(), config.ler_config()).items():
-            VTEX_ACHADAS.setdefault(k, v)
+        for k, v in _from_memo(house_stores.keep_used(), config.load_config()).items():
+            VTEX_FOUND.setdefault(k, v)
         _read["memo"] = True
-    return dict(VTEX_ACHADAS)
+    return dict(VTEX_FOUND)
 
 
 def _from_memo(memo, cfg):
-    marked, out = search_prompts.mkts_marcados(cfg), {}
+    marked, out = search_prompts.marked_mkts(cfg), {}
     for o, m in memo.items():
         if m.get("marketplace") and names.mkt_id(m.get("nome") or "") not in marked:
             continue  # A loja online que o Testar agora achou, só com ela marcada
@@ -52,31 +52,31 @@ def _from_memo(memo, cfg):
     return out
 
 
-def nome_direta(nome):
+def direct_name(name):
     """Nome de uma loja com busca direta escrito do jeito dela (Solaris Supermercados → Solaris)."""
-    n = text.norm(nome).replace(" ", "")
-    for k, loja in todas_diretas().items():
+    n = text.norm(name).replace(" ", "")
+    for k, store in all_direct().items():
         if n.startswith(k.replace("-", "")):
-            return loja["nome"]
-    return nome
+            return store["nome"]
+    return name
 
 
-def site_direta(chave):
-    return VTEX_TESTE.rstrip("/") + "/" + chave if VTEX_TESTE else (todas_diretas().get(chave) or {}).get("site")
+def direct_site(key):
+    return VTEX_TEST.rstrip("/") + "/" + key if VTEX_TEST else (all_direct().get(key) or {}).get("site")
 
 
-def origem_de(u):
-    if VTEX_TESTE and u.startswith(VTEX_TESTE):  # nos testes cada loja é uma pasta do servidor falso
-        return VTEX_TESTE.rstrip("/") + "/" + u[len(VTEX_TESTE):].strip("/").split("/")[0]
+def source_of(u):
+    if VTEX_TEST and u.startswith(VTEX_TEST):  # nos testes cada loja é uma pasta do servidor falso
+        return VTEX_TEST.rstrip("/") + "/" + u[len(VTEX_TEST):].strip("/").split("/")[0]
     sp = urllib.parse.urlsplit(u)
     return f"{sp.scheme}://{sp.netloc}".lower()
 
 
-def testa_site(origem, cep):
+def testa_site(origin, cep):
     """O site é uma loja VTEX que permite consulta automática? Primeiro lê o robots.txt; só consulta se ele deixar."""
-    res = {"vtex": False, "permite": False, "em": dates.agora()}
+    res = {"vtex": False, "permite": False, "em": dates.now()}
     try:
-        txt = web.pagina_txt(origem + "/robots.txt")
+        txt = web.page_txt(origin + "/robots.txt")
     except urllib.error.HTTPError as e:
         txt = "" if e.code == 404 else None
         if txt is None:
@@ -86,9 +86,9 @@ def testa_site(origem, cep):
     except Exception as e:  # noqa: BLE001
         txt = None
         r = getattr(e, "reason", None) or e
-        bruto = f"{type(r).__name__}: {r}"[:140]
-        t = bruto.lower()
-        res["detalhe"] = bruto
+        raw = f"{type(r).__name__}: {r}"[:140]
+        t = raw.lower()
+        res["detalhe"] = raw
         if "timed out" in t or "timeout" in t:
             res["erro"] = "demorou demais para responder"
         elif any(x in t for x in ("remotedisconnected", "closed connection", "connection reset", "connectionreset",
@@ -105,55 +105,55 @@ def testa_site(origem, cep):
         res["em"] = (datetime.now(timezone.utc) - timedelta(days=6)).isoformat(timespec="seconds")  # sem resposta: tenta amanhã
         res["sem_resposta"] = True
         return res
-    regras = robots.parse_rules(txt)
-    res["regras"] = regras[:80]
+    rule_list = robots.parse_rules(txt)
+    res["regras"] = rule_list[:80]
     res["sitemaps"] = [u for u in re.findall(r"(?im)^\s*sitemap:\s*(\S+)", txt) if text.url_ok(u)][:6]
-    res["paginas"] = robots.is_allowed(regras, "/")
-    res["permite"] = all(robots.is_allowed(regras, c) for c in CAMINHOS_VTEX)
+    res["paginas"] = robots.is_allowed(rule_list, "/")
+    res["permite"] = all(robots.is_allowed(rule_list, c) for c in VTEX_PATHS)
     if res["permite"]:
         try:
-            res["vtex"] = isinstance(web.http_json(origem + "/api/checkout/pub/regions?country=BRA&postalCode=" + re.sub(r"\D", "", str(cep or "")), timeout=10), list)
+            res["vtex"] = isinstance(web.http_json(origin + "/api/checkout/pub/regions?country=BRA&postalCode=" + re.sub(r"\D", "", str(cep or "")), timeout=10), list)
         except Exception:  # noqa: BLE001
             pass
     return res
 
 
-def site_da_rede(nome, cidade=""):
+def network_site(name, city=""):
     """O site de uma rede conhecida, da tabela das lojas, para a loja que o mapa mostra sem site ("Atacadão Exemplópolis" → atacadao.com.br; "Atacadão Dia a
     Dia" não é a mesma rede). O nome de farmácia costuma vir com a filial depois ("FarmaSesi - Centro", "Droga Raia Centro")."""
-    tira = set(text.norm(cidade or "").split())
-    k = " ".join(w for w in names.chave_loja(nome).split() if w not in tira)
+    strip = set(text.norm(city or "").split())
+    k = " ".join(w for w in names.store_key(name).split() if w not in strip)
     if k in store_list.CHAINS:
         return store_list.CHAINS[k][0]
     return next((site for key, (site, branches) in store_list.CHAINS.items() if branches and k.startswith(key + " ")), None)
 
 
-def candidatos_site(cfg):
+def site_candidates(cfg):
     """Sites das lojas cadastradas e das achadas pela última busca: {origem: (nome, categoria)}."""
     out = {}
     for a in ((cfg.get("lojas") or {}).get("adicionar") or []):
-        if isinstance(a, dict) and text.url_ok(a.get("site")) and a.get("categoria") in ("mercados", "farmacias", "petshops") and text.texto(a.get("nome"), 60):
-            out[origem_de(a["site"])] = (text.texto(a["nome"], 60).split(",")[0].strip(), a["categoria"])
+        if isinstance(a, dict) and text.url_ok(a.get("site")) and a.get("categoria") in ("mercados", "farmacias", "petshops") and text.clipped_text(a.get("nome"), 60):
+            out[source_of(a["site"])] = (text.clipped_text(a["nome"], 60).split(",")[0].strip(), a["categoria"])
     try:
-        cidade = postal_code.cidade_da_casa(cfg)
+        city = postal_code.home_city(cfg)
     except Exception:  # noqa: BLE001
-        cidade = ""
-    for c in (data_files.ler_json(settings.OFERTAS, {}) or {}).get("categorias") or []:
+        city = ""
+    for c in (data_files.read_json(settings.OFFERS, {}) or {}).get("categorias") or []:
         if not isinstance(c, dict) or c.get("id") not in ("mercados", "farmacias", "petshops"):
             continue
-        nomes = {r.get("id"): r.get("nome") for r in c.get("redes") or [] if isinstance(r, dict)}
+        name_list = {r.get("id"): r.get("nome") for r in c.get("redes") or [] if isinstance(r, dict)}
         for l in c.get("lojas") or []:
-            if not isinstance(l, dict) or not nomes.get(l.get("rede")) or "folheto" in l:
+            if not isinstance(l, dict) or not name_list.get(l.get("rede")) or "folheto" in l:
                 continue
-            site = l.get("site") if text.url_ok(l.get("site")) else site_da_rede(nomes[l["rede"]], cidade)
+            site = l.get("site") if text.url_ok(l.get("site")) else network_site(name_list[l["rede"]], city)
             if site:
-                out.setdefault(origem_de(site), (nomes[l["rede"]], c["id"]))
+                out.setdefault(source_of(site), (name_list[l["rede"]], c["id"]))
     for cat, stores in house_stores.on_the_map().items():  # na primeira busca, só o mapa sabe quais há perto
         for l in stores:
-            site = l.get("site") if text.url_ok(l.get("site")) else site_da_rede(l["nome"], cidade)
+            site = l.get("site") if text.url_ok(l.get("site")) else network_site(l["nome"], city)
             if site:
-                out.setdefault(origem_de(site), (names.nome_bonito(l["nome"]) if l["nome"] == l["nome"].upper() else l["nome"], cat))
-    of = data_files.ler_json(settings.OFERTAS, {}) or {}
+                out.setdefault(source_of(site), (names.pretty_name(l["nome"]) if l["nome"] == l["nome"].upper() else l["nome"], cat))
+    of = data_files.read_json(settings.OFFERS, {}) or {}
     links = {}
     for i in of.get("lista") or []:
         for rid, u in ((i.get("links") or {}).items() if isinstance(i, dict) else []):
@@ -164,23 +164,23 @@ def candidatos_site(cfg):
         for o in c.get("ofertas") or []:
             if isinstance(o, dict) and o.get("fonte"):
                 links.setdefault(o.get("rede"), o["fonte"])
-        nomes = {r.get("id"): r.get("nome") for r in c.get("redes") or [] if isinstance(r, dict)}
+        name_list = {r.get("id"): r.get("nome") for r in c.get("redes") or [] if isinstance(r, dict)}
         for l in c.get("lojas") or []:
             rid = l.get("rede") if isinstance(l, dict) else None
-            if l.get("regional") and nomes.get(rid) and text.url_ok(links.get(rid)):
-                out.setdefault(origem_de(links[rid]), (nomes[rid], "online"))
+            if l.get("regional") and name_list.get(rid) and text.url_ok(links.get(rid)):
+                out.setdefault(source_of(links[rid]), (name_list[rid], "online"))
     # Os mercados da região que o site diz que entregam no CEP (fora do raio: entram como Online)
-    for m in region.regiao_guardada(cfg):
+    for m in region.stored_region(cfg):
         if (m.get("entrega") or {}).get("atende") and text.url_ok(m.get("site")):
-            out.setdefault(origem_de(m["site"]), (m["nome"], "online"))
-    flyers = {a["base"] for a in flyer_sites.AGREGADORES}
+            out.setdefault(source_of(m["site"]), (m["nome"], "online"))
+    flyers = {a["base"] for a in flyer_sites.AGGREGATORS}
     return {o: v for o, v in out.items() if o not in flyers}
 
 
-def test_again(memo, o, cep, nome, categoria):
+def test_again(memo, o, cep, name, category):
     """Testa o site e guarda em memo. Fora do ar hoje, o que já se sabia dele continua: a loja não perde a busca por um dia ruim."""
     before = memo.get(o) or {}
-    memo[o] = dict(testa_site(o, cep), nome=nome, categoria=categoria)
+    memo[o] = dict(testa_site(o, cep), nome=name, categoria=category)
     if before.get("da_casa"):
         memo[o].update({k: before[k] for k in ("nome", "categoria", "da_casa")})
     if memo[o].get("sem_resposta"):
@@ -188,134 +188,134 @@ def test_again(memo, o, cep, nome, categoria):
     return memo[o]
 
 
-def atualiza_diretas(cfg, max_novas=6):
+def refreshes_direct(cfg, max_novas=6):
     """Testa o site das lojas (uma vez por semana cada) e liga a busca direta nas que são VTEX e permitem consulta."""
     memo = house_stores.keep_used()
-    semana = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat(timespec="seconds")
-    novas, max_novas = 0, max_novas if memo or not max_novas else max(max_novas, FIRST_TIME)
-    for o, (nome, cat) in candidatos_site(cfg).items():
+    week = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat(timespec="seconds")
+    new_list, max_novas = 0, max_novas if memo or not max_novas else max(max_novas, FIRST_TIME)
+    for o, (name, cat) in site_candidates(cfg).items():
         m = memo.get(o)
-        if m and m.get("em", "") >= semana:
+        if m and m.get("em", "") >= week:
             if not m.get("da_casa"):  # a da casa fica com o nome de antes: é por ele que se acham o histórico e o que se aprendeu dela
-                m.update({"nome": nome, "categoria": cat})
+                m.update({"nome": name, "categoria": cat})
             continue
-        if novas >= max_novas:
+        if new_list >= max_novas:
             continue
-        novas += 1
-        test_again(memo, o, cfg.get("cep"), nome, cat)
-        settings.log(f"site de {nome}: " + (f"sem resposta ({memo[o].get('detalhe') or memo[o].get('erro')}), tento de novo amanhã" if memo[o].get("sem_resposta") else "busca direta ligada" if memo[o]["vtex"] else
+        new_list += 1
+        test_again(memo, o, cfg.get("cep"), name, cat)
+        settings.log(f"site de {name}: " + (f"sem resposta ({memo[o].get('detalhe') or memo[o].get('erro')}), tento de novo amanhã" if memo[o].get("sem_resposta") else "busca direta ligada" if memo[o]["vtex"] else
                                    "não deixa programas usarem a busca do site" + (", mas deixa abrir as páginas de produto" if memo[o].get("paginas") else "")
                                    if not memo[o]["permite"] else "sem busca direta"))
-    if novas:
-        data_files.gravar_json(LOJAS_SITE, memo)
-    VTEX_ACHADAS.clear()
-    VTEX_ACHADAS.update(_from_memo(memo, cfg))
+    if new_list:
+        data_files.write_json(SITE_STORES, memo)
+    VTEX_FOUND.clear()
+    VTEX_FOUND.update(_from_memo(memo, cfg))
     _read["memo"] = True
     return memo
 
 
-def regiao_direta(chave, cep):
+def direct_region(key, cep):
     """(id da região, nome da loja) que atende o CEP; (None, None) se a loja não entrega nele."""
     cep = re.sub(r"\D", "", str(cep or ""))
-    k = (chave, cep)
-    if k in _regioes and time.time() - _regioes[k][2] < 6 * 3600:
-        return _regioes[k][:2]
-    d = web.http_json(site_direta(chave) + "/api/checkout/pub/regions?country=BRA&postalCode=" + cep)
+    k = (key, cep)
+    if k in _regions and time.time() - _regions[k][2] < 6 * 3600:
+        return _regions[k][:2]
+    d = web.http_json(direct_site(key) + "/api/checkout/pub/regions?country=BRA&postalCode=" + cep)
     r = d[0] if isinstance(d, list) and d else {}
     vend = (r.get("sellers") or [{}])[0] if r.get("sellers") else {}
-    nome = str(vend.get("name") or "").strip()
-    if re.fullmatch(r"[a-z]+\d*", nome):  # "solaris01": código, não nome de loja
-        nome = ""
-    val = (r.get("id") if vend else None, nome)
-    _regioes[k] = (*val, time.time())
+    name = str(vend.get("name") or "").strip()
+    if re.fullmatch(r"[a-z]+\d*", name):  # "solaris01": código, não nome de loja
+        name = ""
+    val = (r.get("id") if vend else None, name)
+    _regions[k] = (*val, time.time())
     if val[0]:
-        _vendedores[val[0]] = [str(v.get("id") or "") for v in r["sellers"] if isinstance(v, dict)]
+        _sellers[val[0]] = [str(v.get("id") or "") for v in r["sellers"] if isinstance(v, dict)]
     return val
 
 
-def secao_vtex(prod):
+def vtex_section(prod):
     """A seção onde a loja cadastrou o produto, do nível mais fundo: ("acougue/aves/frango", "Frango"), ou ("", "")."""
     cats = [str(c) for c in (prod.get("categories") or []) if str(c).strip("/ ")]
     if not cats:
         return "", ""
-    fundo = [x.strip() for x in max(cats, key=lambda c: c.strip("/").count("/")).strip("/").split("/") if x.strip()]
-    return "/".join(text.norm(x) for x in fundo), fundo[-1]
+    background = [x.strip() for x in max(cats, key=lambda c: c.strip("/").count("/")).strip("/").split("/") if x.strip()]
+    return "/".join(text.norm(x) for x in background), background[-1]
 
 
-def mesma_secao(a, b):
+def same_section(a, b):
     """Uma seção dentro da outra (Açougue ⊃ Açougue › Aves) conta como a mesma; seções irmãs não."""
     return a == b or a.startswith(b + "/") or b.startswith(a + "/")
 
 
-def oferta_da_loja(chave, it, regiao=None):
+def store_offer(key, it, area=None):
     """(a oferta com estoque, quem vende). Vale a da própria loja: a que atende o CEP, o vendedor 1 ou um com o nome dela; depois, outra que atende o
     CEP. Sem a loja entre os vendedores, a que o site mostra (sellerDefault) ou a mais barata, dizendo de quem é. (None, ""): a loja não tem."""
     vs = [v for v in it.get("sellers") or [] if isinstance(v, dict)]
-    cod, da_regiao = lambda v: str(v.get("sellerId") or ""), _vendedores.get(regiao) or []
-    junto = lambda t: text.norm(str(t or "")).replace(" ", "").replace("-", "")  # noqa: E731
-    nomes = {n for n in (junto(chave), junto((todas_diretas().get(chave) or {}).get("nome"))) if len(n) > 2}
-    dela = [v for v in vs if cod(v) in ["1", *da_regiao[:1]] or any(n in junto(v.get(k)) for n in nomes for k in ("sellerId", "sellerName"))]
-    grupos = [[v for v in vs if cod(v) in da_regiao[:1]], dela, [v for v in vs if cod(v) in da_regiao]]
-    if not dela:
-        grupos += [[v for v in vs if v.get("sellerDefault") is True], vs]
-    for g in grupos:
-        tem = [v for v in g if money.numero((v.get("commertialOffer") or {}).get("Price")) and (v["commertialOffer"].get("AvailableQuantity") or 0) > 0]
-        if tem:
-            v = min(tem, key=lambda x: money.numero(x["commertialOffer"].get("Price")))
-            quem = "" if v in dela else str(v.get("sellerName") or "").strip()
-            return v["commertialOffer"], "" if re.fullmatch(r"[a-z]*\d*", quem) else quem[:24]  # "loja78": código, não nome
+    code_id, of_region = lambda v: str(v.get("sellerId") or ""), _sellers.get(area) or []
+    together = lambda t: text.norm(str(t or "")).replace(" ", "").replace("-", "")  # noqa: E731
+    name_list = {n for n in (together(key), together((all_direct().get(key) or {}).get("nome"))) if len(n) > 2}
+    its = [v for v in vs if code_id(v) in ["1", *of_region[:1]] or any(n in together(v.get(k)) for n in name_list for k in ("sellerId", "sellerName"))]
+    groups = [[v for v in vs if code_id(v) in of_region[:1]], its, [v for v in vs if code_id(v) in of_region]]
+    if not its:
+        groups += [[v for v in vs if v.get("sellerDefault") is True], vs]
+    for g in groups:
+        has = [v for v in g if money.number((v.get("commertialOffer") or {}).get("Price")) and (v["commertialOffer"].get("AvailableQuantity") or 0) > 0]
+        if has:
+            v = min(has, key=lambda x: money.number(x["commertialOffer"].get("Price")))
+            who = "" if v in its else str(v.get("sellerName") or "").strip()
+            return v["commertialOffer"], "" if re.fullmatch(r"[a-z]*\d*", who) else who[:24]  # "loja78": código, não nome
     return None, ""
 
 
-def busca_vtex(chave, termo, regiao, count=12, facetas=None):
-    params = {"query": termo, "count": count, "locale": "pt-BR"}
-    if regiao:
-        params["regionId"] = regiao
-    caminho = (facetas.strip("/") + "/") if facetas else ""
-    d = web.http_json(site_direta(chave) + "/api/io/_v/api/intelligent-search/product_search/" + caminho + "?" + urllib.parse.urlencode(params)) or {}
+def search_vtex(key, search_term, area, count=12, facets=None):
+    params = {"query": search_term, "count": count, "locale": "pt-BR"}
+    if area:
+        params["regionId"] = area
+    full_path = (facets.strip("/") + "/") if facets else ""
+    d = web.http_json(direct_site(key) + "/api/io/_v/api/intelligent-search/product_search/" + full_path + "?" + urllib.parse.urlencode(params)) or {}
     out = []
     for prod in d.get("products") or []:
-        nome = str(prod.get("productName") or "").strip()
-        if not nome or "+" in nome or text.norm(nome).startswith("kit "):
+        name = str(prod.get("productName") or "").strip()
+        if not name or "+" in name or text.norm(name).startswith("kit "):
             continue
-        busca_em = " ".join([nome, str(prod.get("brand") or ""), *[str(c) for c in prod.get("categories") or []][:4]])
-        vocabulary.aprende_nomes([nome], [prod.get("brand") or ""])
+        search_in = " ".join([name, str(prod.get("brand") or ""), *[str(c) for c in prod.get("categories") or []][:4]])
+        vocabulary.learn_names([name], [prod.get("brand") or ""])
         for it in (prod.get("items") or [])[:1]:
-            o, quem = oferta_da_loja(chave, it, regiao)
+            o, who = store_offer(key, it, area)
             if not o:
                 continue
-            preco, de = money.numero(o.get("Price")), money.numero(o.get("ListPrice"))
-            tam = size.tamanho_nome(nome)
+            price, src = money.number(o.get("Price")), money.number(o.get("ListPrice"))
+            extent = size.name_size(name)
             # produto vendido por peso ou volume: a VTEX dá o preço por kg (ou litro) e o unitMultiplier diz quanto vem
             # na embalagem ("Sobrecoxa 2,3 kg": R$ 14,98/kg × 2,3 = R$ 34,45 a bandeja)
-            un, mult = str(it.get("measurementUnit") or "").strip().lower(), money.numero(it.get("unitMultiplier")) or 1
-            if un in money.UNIDADES and money.UNIDADES[un][0] in ("kg", "L") and mult and abs(mult - 1) > 0.001:
-                preco = round(preco * mult, 2)
-                de = round(de * mult, 2) if de else de
-                tam = money.medida(mult, un) or tam
-            elif not tam and un in money.UNIDADES and money.UNIDADES[un][0] in ("kg", "L"):
-                tam = money.medida(1, un)
-            marca = text.texto(prod.get("brand"), 30) or ""
-            curto = (marca + " " + search_prompts.fmt_base({"quantidade": tam[0], "unidade": tam[1]})) if marca and tam else nome[:60]
-            if quem:
-                curto = f"{curto[:60 - 14 - len(quem)]}, vendido por {quem}"
-            sec, sec_nome = secao_vtex(prod)
+            unit, mult = str(it.get("measurementUnit") or "").strip().lower(), money.number(it.get("unitMultiplier")) or 1
+            if unit in money.UNITS and money.UNITS[unit][0] in ("kg", "L") and mult and abs(mult - 1) > 0.001:
+                price = round(price * mult, 2)
+                src = round(src * mult, 2) if src else src
+                extent = money.measurement(mult, unit) or extent
+            elif not extent and unit in money.UNITS and money.UNITS[unit][0] in ("kg", "L"):
+                extent = money.measurement(1, unit)
+            brand = text.clipped_text(prod.get("brand"), 30) or ""
+            short = (brand + " " + search_prompts.fmt_base({"quantidade": extent[0], "unidade": extent[1]})) if brand and extent else name[:60]
+            if who:
+                short = f"{short[:60 - 14 - len(who)]}, vendido por {who}"
+            sec, section_name = vtex_section(prod)
             img = next((str(x.get("imageUrl") or "") for x in it.get("images") or [] if isinstance(x, dict)), "")
-            out.append({"nome": nome, "curto": curto, "busca_em": busca_em, "preco": preco, "de": de if de and de > preco + 0.004 else None, "tam": tam,
-                        "ean": str(it.get("ean") or ""), "secao": sec, "secao_nome": sec_nome, "marca": marca,
+            out.append({"nome": name, "curto": short, "busca_em": search_in, "preco": price, "de": src if src and src > price + 0.004 else None, "tam": extent,
+                        "ean": str(it.get("ean") or ""), "secao": sec, "secao_nome": section_name, "marca": brand,
                         **({"foto": img[:500]} if text.url_ok(img) else {}),
-                        "link": str((todas_diretas().get(chave) or {}).get("site") or "") + str(prod.get("link") or "")})
+                        "link": str((all_direct().get(key) or {}).get("site") or "") + str(prod.get("link") or "")})
     return out
 
 
-def lojas_diretas_status(cfg):
+def direct_stores_status(cfg):
     out = []
-    memo = atualiza_diretas(cfg, 0)
-    for k, loja in todas_diretas().items():
+    memo = refreshes_direct(cfg, 0)
+    for k, store in all_direct().items():
         try:
-            reg, nome = regiao_direta(k, cfg.get("cep"))
-            out.append({"id": k, "nome": loja["nome"], "atende": bool(reg), "loja": nome})
+            reg, name = direct_region(k, cfg.get("cep"))
+            out.append({"id": k, "nome": store["nome"], "atende": bool(reg), "loja": name})
         except Exception as e:  # noqa: BLE001
-            out.append({"id": k, "nome": loja["nome"], "atende": None, "erro": str(e)[:120]})
-    pag = sorted(m["nome"] for m in memo.values() if m.get("nome") and m.get("paginas") and not (m.get("vtex") and m.get("permite")))
-    return out + [{"id": text.slug(n, 30), "nome": n, "atende": None, "paginas": True} for n in pag[:8]]
+            out.append({"id": k, "nome": store["nome"], "atende": None, "erro": str(e)[:120]})
+    page_no = sorted(m["nome"] for m in memo.values() if m.get("nome") and m.get("paginas") and not (m.get("vtex") and m.get("permite")))
+    return out + [{"id": text.slug(n, 30), "nome": n, "atende": None, "paginas": True} for n in page_no[:8]]

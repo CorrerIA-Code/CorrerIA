@@ -21,7 +21,7 @@ export function resultOf(err) {
   if (!err) return "ok";
   const m = `${err.code || ""} ${err.message || ""}`;
   if (isQuota(m)) return "cota";
-  if (/json|formato|unexpected token|parse/i.test(m)) return "formato";
+  if (/json|formato|deu para ler a resposta|unexpected token|parse/i.test(m)) return "formato";
   return "erro";
 }
 
@@ -30,9 +30,9 @@ export class AiUsage {
    * {dir, sensor: "sensor.x_ia_hoje", label: "CronologIA", rest, token, log, enabled: () => bool (Sensores no Home Assistant),
    * banco: the shared/database.js, in an app that keeps its data in it (the document uso_ia, in place of the file)}
    */
-  constructor({ dir, sensor, label, rest, token, log, enabled = () => true, banco = null }) {
+  constructor({ dir, sensor, label, rest, token, log, enabled = () => true, banco: bank = null }) {
     this.enabled = enabled;
-    this.banco = banco;
+    this.banco = bank;
     this.file = path.join(dir, "uso_ia.json");
     this.sensor = sensor;
     this.label = label;
@@ -73,20 +73,20 @@ export class AiUsage {
    * One call: kind (mensagem, fotos…), the AI entity, characters in and out, images, seconds, result; uso: the tokens
    * and the cost that came from the CorrerIA ({entrada, saida, custo_usd}), in place of the estimate.
    */
-  record({ kind, entity, input = 0, output = 0, images = 0, seconds = 0, result = "ok", uso = null }) {
+  record({ kind, entity, input = 0, output = 0, images = 0, seconds = 0, result = "ok", uso: usage = null }) {
     try {
       const u = this.read(true);
       const days = (u.dias = u.dias && typeof u.dias === "object" ? u.dias : {});
       const day = ymd(new Date());
       const d = (days[day] = days[day] || {});
-      const real = uso && typeof uso === "object" ? (Number(uso.entrada) || 0) + (Number(uso.saida) || 0) : 0;
+      const real = usage && typeof usage === "object" ? (Number(usage.entrada) || 0) + (Number(usage.saida) || 0) : 0;
       const tokens = Math.round(real || (Number(input) + Number(output)) / 4);
-      const custo = uso && Number(uso.custo_usd) > 0 ? Number(uso.custo_usd) : 0;
+      const cost = usage && Number(usage.custo_usd) > 0 ? Number(usage.custo_usd) : 0;
       const add = { chamadas: 1, tokens, imagens: images, segundos: Math.round(seconds * 10) / 10, erros: result === "ok" || result === "cota" ? 0 : 1, cota: result === "cota" ? 1 : 0 };
       for (const [k, v] of Object.entries(add)) d[k] = Math.round(((d[k] || 0) + v) * 10) / 10;
-      if (custo) d.custo_usd = usd((Number(d.custo_usd) || 0) + custo);
+      if (cost) d.custo_usd = usd((Number(d.custo_usd) || 0) + cost);
       // the month of the CorrerIA's price table, for the note under the cost
-      if (uso && typeof uso.precos_de === "string" && /^20\d\d-(0[1-9]|1[0-2])$/.test(uso.precos_de)) d.precos_de = uso.precos_de;
+      if (usage && typeof usage.precos_de === "string" && /^20\d\d-(0[1-9]|1[0-2])$/.test(usage.precos_de)) d.precos_de = usage.precos_de;
       const ia = entity || "padrão do Home Assistant";
       d.tipos = d.tipos || {};
       d.tipos[kind] = (d.tipos[kind] || 0) + 1;
@@ -94,7 +94,7 @@ export class AiUsage {
       d.ias[ia] = (d.ias[ia] || 0) + 1;
       for (const k of Object.keys(days).sort().slice(0, -DAYS)) delete days[k];
       const call = { quando: new Date().toISOString(), tipo: kind, ia, resultado: result, segundos: add.segundos, tokens, imagens: images };
-      if (custo) call.custo_usd = usd(custo);
+      if (cost) call.custo_usd = usd(cost);
       u.ultimas = [call, ...(Array.isArray(u.ultimas) ? u.ultimas : [])].slice(0, LAST);
       this.write(u);
     } catch (err) {
@@ -130,13 +130,13 @@ export class AiUsage {
     };
     const keys = Object.keys(days).sort();
     const month = keys.filter((k) => k.slice(0, 7) === today.slice(0, 7));
-    const mes = sum(month);
-    const precos = month.map((k) => days[k] && days[k].precos_de).filter((p) => typeof p === "string");
-    if (precos.length) mes.precos_de = precos[precos.length - 1];
+    const monthNumber = sum(month);
+    const priceValues = month.map((k) => days[k] && days[k].precos_de).filter((p) => typeof p === "string");
+    if (priceValues.length) monthNumber.precos_de = priceValues[priceValues.length - 1];
     return {
       hoje: sum([today]),
       semana: sum(week),
-      mes,
+      mes: monthNumber,
       dias: week.map((k) => ({ dia: k, chamadas: (days[k] || {}).chamadas || 0, erros: (days[k] || {}).erros || 0, cota: (days[k] || {}).cota || 0 })),
       ultimas: (Array.isArray(u.ultimas) ? u.ultimas : []).slice(0, 12),
       desde: keys[0] || null,

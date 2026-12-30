@@ -51,15 +51,15 @@
   'use strict';
   // o desenho dos ícones: Lucide (licença ISC)
   const IC = { check: 'M20 6 9 17l-5-5', gira: 'M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8M21 3v5h-5' };
-  const VELHO = 5 * 60 * 1000;  // uma conversa reaberta depois disso pede os dados de novo
-  const casa = document.getElementById('tela'), espera = new Map(), marcados = new Map(), abertos = new Set();
-  let prox = 1, d = null, pode = {}, indo = false, recado = '';
+  const STALE = 5 * 60 * 1000;  // uma conversa reaberta depois disso pede os dados de novo
+  const home = document.getElementById('tela'), waits = new Map(), markedItems = new Map(), openItems = new Set();
+  let nxt = 1, d = null, can = {}, isGoing = false, messageLeft = '';
 
   // ---- a conversa com o Claude: JSON-RPC pelo postMessage (ui/initialize, tools/call…)
-  const manda = m => parent.postMessage({ jsonrpc: '2.0', ...m }, '*');
-  const pede = (method, params) => new Promise((ok, nao) => { const id = prox++; espera.set(id, { ok, nao }); manda({ id, method, params }); });
-  const chama = async p => {
-    const r = await pede('tools/call', { name: p.nome, arguments: p.args });
+  const send = m => parent.postMessage({ jsonrpc: '2.0', ...m }, '*');
+  const asks = (method, params) => new Promise((ok, no) => { const id = nxt++; waits.set(id, { ok, nao: no }); send({ id, method, params }); });
+  const calls = async p => {
+    const r = await asks('tools/call', { name: p.nome, arguments: p.args });
     if (r && r.isError) throw new Error(((r.content || []).find(c => c.type === 'text') || {}).text || 'Não deu certo. Tente de novo.');
     return r;
   };
@@ -67,92 +67,92 @@
     const m = ev.data;
     if (ev.source !== parent || !m || m.jsonrpc !== '2.0') return;
     if (!m.method) {
-      const e = espera.get(m.id);
-      espera.delete(m.id);
+      const e = waits.get(m.id);
+      waits.delete(m.id);
       if (e) m.error ? e.nao(new Error(m.error.message || 'Não deu certo. Tente de novo.')) : e.ok(m.result);
-    } else if (m.method === 'ui/notifications/tool-result') chegou(m.params);
-    else if (m.method === 'ui/notifications/tool-cancelled') { if (!d) { recado = 'O pedido foi cancelado.'; pinta(); } }
+    } else if (m.method === 'ui/notifications/tool-result') arrived(m.params);
+    else if (m.method === 'ui/notifications/tool-cancelled') { if (!d) { messageLeft = 'O pedido foi cancelado.'; paint(); } }
     else if (m.method === 'ui/notifications/host-context-changed') veste(m.params);
-    else if (m.id != null) manda(['ping', 'ui/resource-teardown'].includes(m.method) ? { id: m.id, result: {} } : { id: m.id, error: { code: -32601, message: 'Método desconhecido.' } });
+    else if (m.id != null) send(['ping', 'ui/resource-teardown'].includes(m.method) ? { id: m.id, result: {} } : { id: m.id, error: { code: -32601, message: 'Método desconhecido.' } });
   });
 
   function veste(c) {
     if (!c) return;
-    const raiz = document.documentElement;
-    if (c.theme) raiz.style.colorScheme = c.theme;
-    for (const [k, v] of Object.entries((c.styles || {}).variables || {})) if (k.startsWith('--') && v) raiz.style.setProperty(k, v);
+    const root = document.documentElement;
+    if (c.theme) root.style.colorScheme = c.theme;
+    for (const [k, v] of Object.entries((c.styles || {}).variables || {})) if (k.startsWith('--') && v) root.style.setProperty(k, v);
     const s = c.safeAreaInsets;
-    if (s) casa.style.padding = `${12 + (s.top || 0)}px ${14 + (s.right || 0)}px ${12 + (s.bottom || 0)}px ${14 + (s.left || 0)}px`;
+    if (s) home.style.padding = `${12 + (s.top || 0)}px ${14 + (s.right || 0)}px ${12 + (s.bottom || 0)}px ${14 + (s.left || 0)}px`;
   }
 
-  function chegou(r) {
-    const novo = r && r.structuredContent;
-    if (!novo || !Array.isArray(novo.grupos)) { recado = ((r && r.content || []).find(c => c.type === 'text') || {}).text || 'Não deu certo. Tente de novo.'; pinta(); return; }
-    d = novo;
-    recado = '';
-    pinta();
-    if (Date.now() - d.em > VELHO) deNovo();
+  function arrived(r) {
+    const newItem = r && r.structuredContent;
+    if (!newItem || !Array.isArray(newItem.grupos)) { messageLeft = ((r && r.content || []).find(c => c.type === 'text') || {}).text || 'Não deu certo. Tente de novo.'; paint(); return; }
+    d = newItem;
+    messageLeft = '';
+    paint();
+    if (Date.now() - d.em > STALE) again();
   }
 
-  async function deNovo() {
-    if (indo || !d) return;
-    indo = true;
-    pinta();
-    try { const r = await chama(d.refaz); indo = false; if (r.structuredContent) { r.structuredContent.em = Date.now(); chegou(r); return; } }
-    catch (e) { recado = e.message; }
-    indo = false;
-    pinta();
+  async function again() {
+    if (isGoing || !d) return;
+    isGoing = true;
+    paint();
+    try { const r = await calls(d.refaz); isGoing = false; if (r.structuredContent) { r.structuredContent.em = Date.now(); arrived(r); return; } }
+    catch (e) { messageLeft = e.message; }
+    isGoing = false;
+    paint();
   }
 
   // ---- marcar e desmarcar: a tela muda na hora e volta se o app recusar
-  async function toca(i) {
+  async function plays(i) {
     const p = i.feito ? i.desliga : i.liga;
     if (!p || i.indo) return;
     i.indo = true; i.erro = ''; i.feito = !i.feito;
-    pinta();
-    try { await chama(p); conta(i); } catch (e) { i.feito = !i.feito; i.erro = e.message; }
+    paint();
+    try { await calls(p); account(i); } catch (e) { i.feito = !i.feito; i.erro = e.message; }
     i.indo = false;
-    pinta();
+    paint();
   }
 
   // a IA fica sabendo do que mudou aqui; cada recado troca o de antes, então vão todos
-  function conta(i) {
-    marcados.delete(i.nome);
-    marcados.set(i.nome, i.feito);
-    if (canal) canal.postMessage({ tela: d.refaz.nome, nome: i.nome, liga: JSON.stringify(i.liga), feito: i.feito });
-    if (!pode.updateModelContext) return;
-    const diz = q => [...marcados].filter(([, f]) => f === q).map(([n]) => n).join('; ');
-    const text = [`Na tela ${d.titulo}, a pessoa mudou.`, diz(true) && `Marcou: ${diz(true)}.`, diz(false) && `Desmarcou: ${diz(false)}.`].filter(Boolean).join(' ');
-    pede('ui/update-model-context', { content: [{ type: 'text', text }] }).catch(() => {});
+  function account(i) {
+    markedItems.delete(i.nome);
+    markedItems.set(i.nome, i.feito);
+    if (channel) channel.postMessage({ tela: d.refaz.nome, nome: i.nome, liga: JSON.stringify(i.liga), feito: i.feito });
+    if (!can.updateModelContext) return;
+    const says = q => [...markedItems].filter(([, f]) => f === q).map(([n]) => n).join('; ');
+    const text = [`Na tela ${d.titulo}, a pessoa mudou.`, says(true) && `Marcou: ${says(true)}.`, says(false) && `Desmarcou: ${says(false)}.`].filter(Boolean).join(' ');
+    asks('ui/update-model-context', { content: [{ type: 'text', text }] }).catch(() => {});
   }
   // a mesma tela mais acima na conversa também muda
-  let canal = null;
+  let channel = null;
   try {
-    canal = new BroadcastChannel('correria-telas');
-    canal.onmessage = ({ data: m }) => {
+    channel = new BroadcastChannel('correria-telas');
+    channel.onmessage = ({ data: m }) => {
       if (!d || !m || m.tela !== d.refaz.nome) return;
       for (const i of d.grupos.flatMap(g => g.itens)) if (JSON.stringify(i.liga) === m.liga && i.nome === m.nome) i.feito = m.feito;
-      pinta();
+      paint();
     };
-  } catch (_) { canal = null; }
+  } catch (_) { channel = null; }
 
   // ---- o desenho: tudo por textContent, porque os nomes vêm dos apps
-  const el = (tag, cls, ...filhos) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...filhos.filter(f => f != null && f !== '')); return e; };
-  function ic(qual) {
+  const el = (tag, cls, ...children) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...children.filter(f => f != null && f !== '')); return e; };
+  function ic(which) {
     const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', width: 18, height: 18, fill: 'none', stroke: 'currentColor', 'stroke-width': qual === 'check' ? 3 : 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) s.setAttribute(k, v);
-    p.setAttribute('d', IC[qual]);
+    for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', width: 18, height: 18, fill: 'none', stroke: 'currentColor', 'stroke-width': which === 'check' ? 3 : 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) s.setAttribute(k, v);
+    p.setAttribute('d', IC[which]);
     s.append(p);
     return s;
   }
-  const reais = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
-  function linha(i, bola) {
-    const marca = i.feito ? i.desliga : i.liga;
-    const e = el(marca || i.indo ? 'button' : 'div', `item${i.feito ? ' feito' : ''}${i.tom ? ' ' + i.tom : ''}`, bola ? el('span', i.info ? 'bola sem' : 'bola', ic('check')) : null,
+  function row(i, ball) {
+    const brand = i.feito ? i.desliga : i.liga;
+    const e = el(brand || i.indo ? 'button' : 'div', `item${i.feito ? ' feito' : ''}${i.tom ? ' ' + i.tom : ''}`, ball ? el('span', i.info ? 'bola sem' : 'bola', ic('check')) : null,
       el('span', 'diz', el('span', '', i.nome), i.detalhe ? el('small', '', i.detalhe) : null), i.valor_txt ? el('span', 'valor', i.valor_txt) : null);
-    if (marca || i.indo) {
-      Object.assign(e, { type: 'button', onclick: () => toca(i) });
+    if (brand || i.indo) {
+      Object.assign(e, { type: 'button', onclick: () => plays(i) });
       e.setAttribute('role', 'checkbox');
       e.setAttribute('aria-checked', String(!!i.feito));
       e.dataset.k = JSON.stringify(i.liga || i.desliga);
@@ -160,42 +160,42 @@
     return el('li', '', e, i.erro ? Object.assign(el('p', 'erro', i.erro), { role: 'alert' }) : null);
   }
 
-  function resumo() {
-    const todos = d.grupos.flatMap(g => g.itens).filter(i => !i.info), falta = todos.filter(i => !i.feito);
-    if (!todos.length) return '';
-    return !falta.length ? d.conta.tudo : `${d.conta.falta} ${d.conta.valor ? reais(falta.reduce((s, i) => s + (i.valor || 0), 0)) : falta.length}`;
+  function summary() {
+    const allItems = d.grupos.flatMap(g => g.itens).filter(i => !i.info), missing = allItems.filter(i => !i.feito);
+    if (!allItems.length) return '';
+    return !missing.length ? d.conta.tudo : `${d.conta.falta} ${d.conta.valor ? brl(missing.reduce((s, i) => s + (i.valor || 0), 0)) : missing.length}`;
   }
 
-  function pinta() {
-    const foco = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null;
-    if (!d) { casa.replaceChildren(Object.assign(el('p', 'aviso', recado || 'Abrindo…'), { role: 'status' })); return; }
-    const falta = el('div', '', resumo());
-    falta.id = 'falta';
-    const novo = Object.assign(el('button', indo ? 'indo' : '', ic('gira')), { type: 'button', id: 'de-novo', title: 'Atualizar', onclick: deNovo });
-    novo.setAttribute('aria-label', 'Atualizar');
-    novo.dataset.k = 'de-novo';
-    const corpo = d.grupos.flatMap(g => {
-      const todos = abertos.has(g.titulo) || g.itens.length <= g.mostra + 1, lista = todos ? g.itens : g.itens.slice(0, g.mostra), resto = g.itens.length - lista.length;
-      const bola = g.itens.some(i => i.liga || i.desliga);  // em Só ver ninguém tem o círculo, e os nomes ficam alinhados
-      return [el('h2', '', g.titulo), el('ul', '', ...lista.map(i => linha(i, bola))),
-        resto ? Object.assign(el('button', 'mais', `Mostrar os outros ${resto}`), { type: 'button', onclick: () => { abertos.add(g.titulo); pinta(); } }) : null];
+  function paint() {
+    const focus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null;
+    if (!d) { home.replaceChildren(Object.assign(el('p', 'aviso', messageLeft || 'Abrindo…'), { role: 'status' })); return; }
+    const missing = el('div', '', summary());
+    missing.id = 'falta';
+    const newItem = Object.assign(el('button', isGoing ? 'indo' : '', ic('gira')), { type: 'button', id: 'de-novo', title: 'Atualizar', onclick: again });
+    newItem.setAttribute('aria-label', 'Atualizar');
+    newItem.dataset.k = 'de-novo';
+    const body = d.grupos.flatMap(g => {
+      const allItems = openItems.has(g.titulo) || g.itens.length <= g.mostra + 1, itemList = allItems ? g.itens : g.itens.slice(0, g.mostra), rest = g.itens.length - itemList.length;
+      const ball = g.itens.some(i => i.liga || i.desliga);  // em Só ver ninguém tem o círculo, e os nomes ficam alinhados
+      return [el('h2', '', g.titulo), el('ul', '', ...itemList.map(i => row(i, ball))),
+        rest ? Object.assign(el('button', 'mais', `Mostrar os outros ${rest}`), { type: 'button', onclick: () => { openItems.add(g.titulo); paint(); } }) : null];
     });
-    const avisos = [...(d.avisos || []), recado].filter(Boolean).map(t => Object.assign(el('p', 'aviso', t), { role: 'status' }));
-    casa.replaceChildren(el('header', '', el('div', '', el('h1', '', d.titulo), falta), novo), ...corpo.filter(Boolean),
-      ...(d.grupos.length || !d.vazio ? [] : [el('p', 'aviso', d.vazio)]), ...avisos);
-    if (foco) { const f = [...casa.querySelectorAll('[data-k]')].find(x => x.dataset.k === foco); if (f) f.focus({ preventScroll: true }); }
+    const notices = [...(d.avisos || []), messageLeft].filter(Boolean).map(t => Object.assign(el('p', 'aviso', t), { role: 'status' }));
+    home.replaceChildren(el('header', '', el('div', '', el('h1', '', d.titulo), missing), newItem), ...body.filter(Boolean),
+      ...(d.grupos.length || !d.vazio ? [] : [el('p', 'aviso', d.vazio)]), ...notices);
+    if (focus) { const f = [...home.querySelectorAll('[data-k]')].find(x => x.dataset.k === focus); if (f) f.focus({ preventScroll: true }); }
   }
 
   // ---- a altura acompanha o que está na tela
-  let ultima = 0;
+  let last = 0;
   new ResizeObserver(() => {
-    const height = Math.ceil(casa.getBoundingClientRect().height);
-    if (height && height !== ultima) { ultima = height; manda({ method: 'ui/notifications/size-changed', params: { width: Math.ceil(document.documentElement.clientWidth), height } }); }
-  }).observe(casa);
+    const height = Math.ceil(home.getBoundingClientRect().height);
+    if (height && height !== last) { last = height; send({ method: 'ui/notifications/size-changed', params: { width: Math.ceil(document.documentElement.clientWidth), height } }); }
+  }).observe(home);
 
-  pede('ui/initialize', { appInfo: { name: 'correria', version: '1' }, appCapabilities: { availableDisplayModes: ['inline'] }, protocolVersion: '2026-01-26' })
-    .then(r => { pode = (r && r.hostCapabilities) || {}; veste(r && r.hostContext); manda({ method: 'ui/notifications/initialized' }); })
-    .catch(e => { recado = e.message; pinta(); });
+  asks('ui/initialize', { appInfo: { name: 'correria', version: '1' }, appCapabilities: { availableDisplayModes: ['inline'] }, protocolVersion: '2026-01-26' })
+    .then(r => { can = (r && r.hostCapabilities) || {}; veste(r && r.hostContext); send({ method: 'ui/notifications/initialized' }); })
+    .catch(e => { messageLeft = e.message; paint(); });
 })();
 </script>
 </body>

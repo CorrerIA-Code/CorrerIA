@@ -1,7 +1,7 @@
 // Os alertas da Defesa Civil para a cidade da casa: a lista pública do IDAP, do governo federal. Ela passa de 15 MB, por causa do desenho das áreas:
 // é lida aos pedaços, um alerta por vez, e só fica o que vale para a casa. O grau, o nome, o texto e o link saem do próprio alerta, no formato CAP 1.2.
 import bundled from "../tables/disaster-names.json" with { type: "json" };
-import { UnknownFormat, semHtml } from "./inmet.js";
+import { UnknownFormat, stripHtml } from "./inmet.js";
 
 export const ADDRESS = "civil_defense_alerts"; // na service-addresses.json
 export const DOMAIN = "mdr.gov.br";
@@ -71,19 +71,19 @@ function reaches(entry, place) {
 function parseAlert(entry, place) {
   if (!reaches(entry, place)) return null;
   const slim = entry.replace(/<polygon>[^<]*<\/polygon>/g, "");
-  const field = (name) => semHtml((new RegExp(`<${name}>([^<]*)</${name}>`).exec(slim) || [])[1]);
-  const [id, event, grau] = [field("identifier"), field("event"), SEVERITY[field("severity")] || 2];
-  const [inicio, fim] = [Date.parse(field("onset") || field("sent")), Date.parse(field("expires"))];
-  if (!id || !event || !(fim > inicio) || field("status") !== "Actual" || field("msgType") === "Cancel") return null;
+  const field = (name) => stripHtml((new RegExp(`<${name}>([^<]*)</${name}>`).exec(slim) || [])[1]);
+  const [id, event, degree] = [field("identifier"), field("event"), SEVERITY[field("severity")] || 2];
+  const [start, end] = [Date.parse(field("onset") || field("sent")), Date.parse(field("expires"))];
+  if (!id || !event || !(end > start) || field("status") !== "Actual" || field("msgType") === "Cancel") return null;
   const link = officialLink(field("web"));
   const headline = field("headline").replace(/^Defesa Civil:\s*/i, "");
   return {
     id: id.replace(/\D+/g, "-"),
     fonte: "defesa",
     evento: eventName(event),
-    grau,
-    inicio,
-    fim,
+    grau: degree,
+    inicio: start,
+    fim: end,
     texto: (field("description") || headline).slice(0, 400),
     fazer: field("instruction").slice(0, 400),
     quem: field("senderName").slice(0, 80) || "Defesa Civil",

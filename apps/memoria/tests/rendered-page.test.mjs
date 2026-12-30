@@ -6,10 +6,10 @@ import http from "node:http";
 import path from "node:path";
 import { after, describe, it } from "node:test";
 import { needsBrowser, renderedPage } from "../rootfs/app/integrations/rendered-page.js";
-import { lerReceita } from "../rootfs/app/services/recipe.js";
-import { lerCentral } from "../rootfs/app/shared/correria.js";
+import { readRecipe } from "../rootfs/app/services/recipe.js";
+import { readCentral } from "../rootfs/app/shared/correria.js";
 import { tmpDir } from "./_helpers.mjs";
-import { fechar, ligar } from "./_server.mjs";
+import { close, enable } from "./_server.mjs";
 
 const SHELL = '<html><body><div id="root"></div><script src="/app.js"></script></body></html>';
 const RECIPE = `<script type="application/ld+json">${JSON.stringify({ "@type": "Recipe", name: "Bolo de fubá", recipeIngredient: ["2 xícaras de fubá", "3 ovos"], recipeInstructions: ["Misture tudo.", "Asse por 40 minutos."] })}</script>`;
@@ -42,36 +42,36 @@ describe("a página que veio em branco", () => {
   });
   it("vai ao navegador antes da IA, e só ela", async () => {
     const asked = [];
-    const navegador = async (url) => (asked.push(url), { url: "https://site.exemplo/bolo", html: RECIPE });
-    const de = (html) => ({ html: async () => ({ url: "https://site.exemplo/p", html }) });
-    const r = await lerReceita("site.exemplo", { paginas: de(SHELL), navegador });
+    const browser = async (url) => (asked.push(url), { url: "https://site.exemplo/bolo", html: RECIPE });
+    const src = (html) => ({ html: async () => ({ url: "https://site.exemplo/p", html }) });
+    const r = await readRecipe("site.exemplo", { paginas: src(SHELL), navegador: browser });
     assert.deepEqual([r.titulo, r.passos, r.site, asked], ["Bolo de fubá", 2, "site.exemplo", ["https://site.exemplo/p"]]);
-    await lerReceita("site.exemplo", { paginas: de(RECIPE), navegador });
-    await lerReceita("site.exemplo", { paginas: de("<p>Ingredientes: fubá e ovos</p><script>1</script>"), navegador, ia: async () => ({ dados: { titulo: "Bolo", ingredientes: ["fubá"] }, provider: "x" }) });
+    await readRecipe("site.exemplo", { paginas: src(RECIPE), navegador: browser });
+    await readRecipe("site.exemplo", { paginas: src("<p>Ingredientes: fubá e ovos</p><script>1</script>"), navegador: browser, ia: async () => ({ dados: { titulo: "Bolo", ingredientes: ["fubá"] }, provider: "x" }) });
     assert.equal(asked.length, 1, "a que já traz a receita, ou o texto dela, não vai");
-    await assert.rejects(lerReceita("site.exemplo", { paginas: de(SHELL), navegador: async () => { throw Object.assign(new Error("O site não deixa."), { code: "navegador" }); } }), /^Error: O site não deixa\. Você também pode copiar o texto da receita e usar Colar mensagem\.$/);
+    await assert.rejects(readRecipe("site.exemplo", { paginas: src(SHELL), navegador: async () => { throw Object.assign(new Error("O site não deixa."), { code: "navegador" }); } }), /^Error: O site não deixa\. Você também pode copiar o texto da receita e usar Colar mensagem\.$/);
   });
   it("sem o leitor, diz onde ligar; o que não é a página, recusa", async () => {
     const centralFile = path.join(tmpDir("memoria-nav-"), "central.json");
     const publish = (o) => fs.writeFileSync(centralFile, JSON.stringify({ versao: 1, url: "http://127.0.0.1:9", ...o }));
-    const correria = (o) => ({ enabled: () => true, centralFile, _pedir: async () => ({ url: "https://a.exemplo/", html: "<p>oi</p>" }), ...o });
+    const correria = (o) => ({ enabled: () => true, centralFile, _askFor: async () => ({ url: "https://a.exemplo/", html: "<p>oi</p>" }), ...o });
     publish({ pagina: { rota: "/api/central/pagina" } });
     assert.deepEqual(await renderedPage(correria(), "https://b.exemplo/"), { url: "https://a.exemplo/", html: "<p>oi</p>" });
     await assert.rejects(renderedPage(correria({ enabled: () => false }), "x"), /Ligue Usar com o CorrerIA/);
-    await assert.rejects(renderedPage(correria({ _pedir: async () => ({ html: "" }) }), "x"), /formato esperado/);
-    assert.equal((await renderedPage(correria({ _pedir: async () => ({ url: "file:///x", html: "<p>" }) }), "https://b.exemplo/")).url, "https://b.exemplo/");
+    await assert.rejects(renderedPage(correria({ _askFor: async () => ({ html: "" }) }), "x"), /Não deu para ler a resposta do Leitor de página/);
+    assert.equal((await renderedPage(correria({ _askFor: async () => ({ url: "file:///x", html: "<p>" }) }), "https://b.exemplo/")).url, "https://b.exemplo/");
     publish({});
     await assert.rejects(renderedPage(correria(), "x"), { code: "navegador", message: TURN_ON });
   });
 });
 
 describe("com o servidor e a Central", () => {
-  after(fechar);
+  after(close);
   it("a receita, o motivo da recusa e o leitor desligado", async () => {
     let reply = [200, JSON.stringify({ url: "https://site.exemplo/bolo", titulo: "Bolo", texto: "x", html: RECIPE }), "application/json"];
     const site = await serve(() => [200, SHELL]);
     const central = await serve(() => reply);
-    const c = await ligar({ blocks: [], pages: [] }, { dir: tmpDir("memoria-nav-"), env: { MEMORIA_SITE_TESTE: "1" } });
+    const c = await enable({ blocks: [], pages: [] }, { dir: tmpDir("memoria-nav-"), env: { MEMORIA_SITE_TESTE: "1" } });
     const file = path.join(path.dirname(c.share), "correria", "central.json");
     const publish = (extra) => (fs.mkdirSync(path.dirname(file), { recursive: true }), fs.writeFileSync(file, JSON.stringify({ versao: 1, url: central.url, ip_url: null, ...extra })));
     const ask = async () => {
@@ -82,7 +82,7 @@ describe("com o servidor e a Central", () => {
       const ana = await c.tela("u-ana");
       await ana("settings/save", { app: { receita_on: true, correria: true } });
       publish({});
-      assert.equal(lerCentral(file).pagina, undefined);
+      assert.equal(readCentral(file).pagina, undefined);
       const [status, off] = await ask();
       assert.deepEqual([status, off.code], [409, "navegador"]);
       assert.ok(off.error.startsWith(TURN_ON), off.error);

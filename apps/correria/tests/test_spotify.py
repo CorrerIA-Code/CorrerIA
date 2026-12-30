@@ -14,10 +14,10 @@ import urllib.request
 import zipfile
 from http.server import ThreadingHTTPServer
 
-from tests.base import AppFalso, apagar_pasta, diz_quem_administra, importar_servidor, pelo_painel, remover
+from tests.base import FakeApp, delete_folder, says_who_manages, import_server, via_panel, remove
 from tests.fake_spotify import ALBUM, ANA, BETO, CLIENT, CONTENT, EPISODE, PLAYLIST, TRACK, TV, FakeSpotify
-from tests.test_server import IAFalsa, pedir_url
-S = importar_servidor()
+from tests.test_server import FakeAI, request_url
+S = import_server()
 import context  # noqa: E402
 from integrations import spotify_account as A, spotify_player as P  # noqa: E402
 
@@ -28,13 +28,13 @@ class Base(unittest.TestCase):
     """O servidor de verdade com a Tela cheia, o CronologIA e o Spotify ligados."""
 
     def setUp(self):
-        for path in (S.CONFIG_ARQ, context.SPOTIFY.path):
-            remover(path)
-        apagar_pasta(S.SHARE_DIR)
+        for path in (S.CONFIG_FILE, context.SPOTIFY.path):
+            remove(path)
+        delete_folder(S.SHARE_DIR)
         os.makedirs(os.path.join(S.SHARE_DIR, "cronologia"))
         self.panel("1.266.0")
         self.spotify = FakeSpotify()
-        self.addCleanup(self.spotify.fechar)
+        self.addCleanup(self.spotify.close)
         self.now = 1_800_000_000.0
         self.log = []
         for target, name, value in ((A, "LOGIN", self.spotify.url), (A, "API", self.spotify.url), (context.SPOTIFY, "now", lambda: self.now),
@@ -45,9 +45,9 @@ class Base(unittest.TestCase):
         context.SPOTIFY.pending.clear()
         context.SPOTIFY.wait_until.clear()
         context.SPOTIFY_PLAYER.last.clear()
-        S.gravar_config({"cheia": True, "spotify_on": True})
-        diz_quem_administra(self, S)  # a Ana administra
-        self.srv = ThreadingHTTPServer(("127.0.0.1", 0), S.Tela)
+        S.write_config({"cheia": True, "spotify_on": True})
+        says_who_manages(self, S)  # a Ana administra
+        self.srv = ThreadingHTTPServer(("127.0.0.1", 0), S.Screen)
         self.srv.daemon_threads = True
         threading.Thread(target=self.srv.serve_forever, daemon=True).start()
         self.addCleanup(self.srv.server_close)
@@ -59,11 +59,11 @@ class Base(unittest.TestCase):
             json.dump({"app": "cronologia", "versao": version, "tela": "/api/hassio_ingress/AbC123_-xyz"}, f)
 
     def get(self, route, who=ANA):
-        status, body = pedir_url(f"{self.url}/api/spotify/{route}", cab=who)
+        status, body = request_url(f"{self.url}/api/spotify/{route}", hdr=who)
         return status, json.loads(body)
 
     def post(self, route, body=None, who=ANA):
-        status, answer = pedir_url(f"{self.url}/api/spotify/{route}", "POST", body or {}, who)
+        status, answer = request_url(f"{self.url}/api/spotify/{route}", "POST", body or {}, who)
         return status, json.loads(answer)
 
     def link(self, who=ANA, address=RETURN):
@@ -86,20 +86,20 @@ class Base(unittest.TestCase):
 
 class Login(Base):
     def test_off_at_first(self):
-        S.gravar_config({"cheia": True})
-        self.assertEqual(S.estado()["spotify"], {"on": False})
+        S.write_config({"cheia": True})
+        self.assertEqual(S.app_state()["spotify"], {"on": False})
         self.assertFalse(P.spotify_ready())
         for route in ("playback", "devices", "playlists", "search?q=x"):
             self.assertEqual(self.get(route), (400, {"erro": "O Spotify da Tela cheia está desligado."}))
         for route in ("login", "finish", "share", "token", "play"):
             self.assertEqual(self.post(route)[0], 400)
-        S.salvar_config({"spotify_on": True})
+        S.save_config({"spotify_on": True})
         self.assertTrue(P.spotify_ready())
         self.panel("1.96.0")
         self.assertFalse(P.spotify_ready(), "o CronologIA sem os botões no alto do painel")
         self.assertEqual(self.post("token")[0], 400)
         with self.assertRaisesRegex(ValueError, "Ligado ou desligado"):
-            S.salvar_config({"spotify_on": "sim"})
+            S.save_config({"spotify_on": "sim"})
 
     def test_client_id_and_login(self):
         self.assertEqual(self.code(self.post("login", {"return": RETURN})), "no_client")
@@ -164,21 +164,21 @@ class Login(Base):
         self.assertEqual(self.saved()["accounts"], {}, "com outro, o acesso de antes não vale")
 
     def test_only_who_administers_touches_the_key(self):
-        with pelo_painel(S):
+        with via_panel(S):
             for route in ("client", "forget"):
                 self.assertEqual(self.post(route, {"client_id": CLIENT}, BETO)[0], 403)
-        with mock.patch.multiple(S, DEV=False, PERMITIDOS=set()):
-            self.assertEqual(pedir_url(f"{self.url}/api/spotify/token", "POST", {}, ANA)[0], 403, "a rota passa pela barreira do app")
+        with mock.patch.multiple(S, DEV=False, ALLOWED=set()):
+            self.assertEqual(request_url(f"{self.url}/api/spotify/token", "POST", {}, ANA)[0], 403, "a rota passa pela barreira do app")
 
     def test_start_over_and_export(self):
         self.link()
-        exported = zipfile.ZipFile(io.BytesIO(S.copias.montar_zip(S.DATA_DIR, "1", "2026")))
+        exported = zipfile.ZipFile(io.BytesIO(S.backups.build_zip(S.DATA_DIR, "1", "2026")))
         inside = b"".join(exported.read(n) for n in exported.namelist()).decode()
         for secret in ("acesso-1", "duradouro-1", CLIENT):
             self.assertNotIn(secret, inside)
-            self.assertNotIn(secret, json.dumps(S.estado("u-ana")))
+            self.assertNotIn(secret, json.dumps(S.app_state("u-ana")))
             self.assertNotIn(secret, json.dumps(self.get("account")[1]))
-        S.comecar_do_zero()
+        S.start_from_scratch()
         self.assertFalse(os.path.exists(context.SPOTIFY.path))
         context.SPOTIFY.forget()  # sem o arquivo, também
 
@@ -216,9 +216,9 @@ class Access(Base):
         self.spotify.problem = {"/me/player/devices": (401, {"error": {"status": 401}})}
         self.assertEqual(self.code(self.get("devices")), "expired")
         self.assertEqual(self.saved()["accounts"]["u-ana"], {"name": "Ana", "expired": True}, "o acesso que não vale sai do disco")
-        asked = len(self.spotify.pedidos)
+        asked = len(self.spotify.requests)
         self.assertEqual(self.code(self.get("devices")), "expired")
-        self.assertEqual(len(self.spotify.pedidos), asked, "nada mais é pedido até a pessoa entrar de novo")
+        self.assertEqual(len(self.spotify.requests), asked, "nada mais é pedido até a pessoa entrar de novo")
         view = self.get("account")[1]
         self.assertEqual((view["linked"], view["expired"]), (True, True))
         self.spotify.problem = {}
@@ -249,7 +249,7 @@ class Access(Base):
 
     def test_the_reason_comes_in_the_words_of_spotify(self):
         for reason, said, shown in (("PREMIUM_REQUIRED", "Plano novo\n required", "O Spotify não deixa esta conta tocar por aqui. Resposta do Spotify: «Plano novo required»."), ("PREMIUM_REQUIRED", "", "O Spotify não deixa esta conta tocar por aqui."),
-                                    ("OUTRO", "x" * 500, f"O Spotify não deixa fazer isso com o que está tocando. Resposta do Spotify: «{'x' * 160}».")):
+                                    ("ANOTHER_ONE", "x" * 500, f"O Spotify não deixa fazer isso com o que está tocando. Resposta do Spotify: «{'x' * 160}».")):
             self.spotify.problem = {"/me/player/next": (403, {"error": {"reason": reason, "message": said}})}
             with self.subTest(reason=reason, said=said[:20]):
                 self.assertEqual(self.post("next")[1]["erro"], shown)
@@ -258,10 +258,10 @@ class Access(Base):
         self.spotify.problem = {"/search": (429, {"error": {"reason": "QUOTA_EXCEEDED"}}, {"Retry-After": "130"})}
         body = self.get("search?q=caf%C3%A9")[1]
         self.assertEqual((body["codigo"], body["wait"], body["erro"]), ("busy", 130, "O Spotify pediu para esperar um pouco. Tente de novo em 3 minutos."))
-        asked = len(self.spotify.pedidos)
+        asked = len(self.spotify.requests)
         self.now += 100
         self.assertEqual(self.get("playlists")[1]["wait"], 30)
-        self.assertEqual(len(self.spotify.pedidos), asked, "enquanto espera, nada é pedido")
+        self.assertEqual(len(self.spotify.requests), asked, "enquanto espera, nada é pedido")
         self.now += 31
         self.assertEqual(self.get("playlists")[0], 200)
         self.spotify.problem = {"/search": (429, {})}
@@ -345,7 +345,7 @@ class Player(Base):
         self.assertIn(P.SDK, on["frame-src"])
         self.assertIn("https://*.scdn.co", on["img-src"])
         self.assertEqual(on["connect-src"], ["'self'", "blob:", "data:"], "o tocador fala de dentro do quadro dele")
-        S.salvar_config({"spotify_on": False})
+        S.save_config({"spotify_on": False})
         off = policy()
         self.assertNotIn("scdn.co", json.dumps(off))
         self.assertIn("https://www.youtube.com", off["frame-src"])
@@ -366,22 +366,22 @@ class NothingGoesToAnAI(Base):
             self.assertNotIn(word, text, where)
 
     def test_no_tool_knows_the_music(self):
-        tools = json.dumps([{k: v for k, v in f.items() if k != "app"} for f in S.FERR.todas()], ensure_ascii=False, default=str)
+        tools = json.dumps([{k: v for k, v in f.items() if k != "app"} for f in S.TOOL_DEF.every_one()], ensure_ascii=False, default=str)
         self.assertNotIn("spotify", tools.lower())
-        self.assertNotIn("spotify", S.FERR.instrucoes().lower())
-        self.clean(S.texto_opcoes(), "as opções que a IA lê")
-        self.assertNotIn("spotify", S.texto_opcoes().lower())
+        self.assertNotIn("spotify", S.TOOL_DEF.instructions().lower())
+        self.clean(S.options_text(), "as opções que a IA lê")
+        self.assertNotIn("spotify", S.options_text().lower())
 
     def test_the_question_carries_nothing(self):
-        app = AppFalso("GerencIA")
-        self.addCleanup(app.fechar)
-        app.publicar(S.SHARE_DIR, "gerencia")
-        ai = IAFalsa(*[{"responder": "Não sei."}] * 6)
-        with mock.patch.object(S, "APPS", S.apps.Apps(S.SHARE_DIR, S.log, cache=0)), mock.patch.object(S, "AGENTE", S.ia.Agente(S.FERR, ai, S.log)):
-            status, body = pedir_url(self.url + "/api/conversa", "POST", {"texto": "que música está tocando no Spotify?"}, ANA)
+        app = FakeApp("GerencIA")
+        self.addCleanup(app.close)
+        app.publish(S.SHARE_DIR, "gerencia")
+        ai = FakeAI(*[{"responder": "Não sei."}] * 6)
+        with mock.patch.object(S, "APPS", S.apps.Apps(S.SHARE_DIR, S.log, cache=0)), mock.patch.object(S, "AGENT", S.ia.Agent(S.TOOL_DEF, ai, S.log)):
+            status, body = request_url(self.url + "/api/conversa", "POST", {"texto": "que música está tocando no Spotify?"}, ANA)
         self.assertEqual(status, 200, body)
-        self.assertTrue(ai.pedidos, body.decode())
-        self.clean(json.dumps(ai.pedidos, ensure_ascii=False, default=str), "o que foi para a IA")
+        self.assertTrue(ai.requests, body.decode())
+        self.clean(json.dumps(ai.requests, ensure_ascii=False, default=str), "o que foi para a IA")
         self.clean(body.decode(), "a resposta")
 
     def test_only_the_routes_use_it(self):

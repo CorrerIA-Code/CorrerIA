@@ -128,50 +128,50 @@ with sync_playwright() as p:
         ROWS = """(el) => [...el.renderRoot.querySelectorAll('.page .shelf-grp')].map((g) => { const l = g.querySelector('.panel.shelf-list'); if (!l) return null; const lr = l.getBoundingClientRect();
           return { lista: [Math.round(lr.left), Math.round(lr.width)], linhas: [...l.querySelectorAll('.block-row')].map((r) => { const b = r.getBoundingClientRect(), s = getComputedStyle(r);
             return [Math.round(b.left), Math.round(b.top), Math.round(b.width), s.borderTopWidth, s.borderBottomWidth, r.querySelector('.label').textContent.trim()]; }) }; })"""
-        dentro = a.evaluate("(el) => { const r = el.renderRoot.querySelector('.page').getBoundingClientRect(), s = getComputedStyle(el.renderRoot.querySelector('.page')); return Math.round(r.width - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)); }")
+        inside = a.evaluate("(el) => { const r = el.renderRoot.querySelector('.page').getBoundingClientRect(), s = getComputedStyle(el.renderRoot.querySelector('.page')); return Math.round(r.width - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)); }")
 
-        def grupos_ok(nome):
+        def groups_ok(name):
             g = a.evaluate(GRPS)
-            check(len(g) >= 2 and all(abs(x[2] - dentro) <= 1 and x[0] == g[0][0] for x in g) and all(g[i + 1][1] >= g[i][3] for i in range(len(g) - 1)),
-                  f"{tag}: 1.70.1: {nome}: cada grupo na largura toda, um embaixo do outro ({g}, {dentro})")
+            check(len(g) >= 2 and all(abs(x[2] - inside) <= 1 and x[0] == g[0][0] for x in g) and all(g[i + 1][1] >= g[i][3] for i in range(len(g) - 1)),
+                  f"{tag}: 1.70.1: {name}: cada grupo na largura toda, um embaixo do outro ({g}, {inside})")
             rs = [x for x in a.evaluate(ROWS) if x]
-            dois = [x for x in rs if len(x["linhas"]) >= 2]
-            check(bool(dois), f"{tag}: 1.70.1: {nome}: um grupo com dois blocos ou mais ({rs})")
-            for x in dois:
+            two = [x for x in rs if len(x["linhas"]) >= 2]
+            check(bool(two), f"{tag}: 1.70.1: {name}: um grupo com dois blocos ou mais ({rs})")
+            for x in two:
                 l = x["linhas"]
                 check(l[0][1] == l[1][1] and l[1][0] > l[0][0] + l[0][2] - 1 and l[0][2] < x["lista"][1] / 2 + 1
-                      and (len(l) < 3 or (l[2][0] == l[0][0] and l[2][1] > l[0][1])), f"{tag}: 1.70.1: {nome}: os blocos em duas colunas, uma linha e depois a outra ({l})")
-            um = [x for x in rs if len(x["linhas"]) == 1]
-            for x in um:
+                      and (len(l) < 3 or (l[2][0] == l[0][0] and l[2][1] > l[0][1])), f"{tag}: 1.70.1: {name}: os blocos em duas colunas, uma linha e depois a outra ({l})")
+            one = [x for x in rs if len(x["linhas"]) == 1]
+            for x in one:
                 l = x["linhas"][0]
-                check(l[0] == x["lista"][0] and l[2] < x["lista"][1] / 2 + 1, f"{tag}: 1.70.1: {nome}: um bloco sozinho fica à esquerda, na meia largura ({x})")
+                check(l[0] == x["lista"][0] and l[2] < x["lista"][1] / 2 + 1, f"{tag}: 1.70.1: {name}: um bloco sozinho fica à esquerda, na meia largura ({x})")
             lin = [r for x in rs for r in x["linhas"]]
-            check(lin and all(r[3] == "0px" and r[4] == "0px" for r in lin), f"{tag}: 1.70.1: {nome}: sem linhas entre os blocos ({sorted({(r[3], r[4]) for r in lin})})")
+            check(lin and all(r[3] == "0px" and r[4] == "0px" for r in lin), f"{tag}: 1.70.1: {name}: sem linhas entre os blocos ({sorted({(r[3], r[4]) for r in lin})})")
 
         a.locator(".who-filter .pick", has_text="Todos").click()
         a.locator(".agrupar-seg:not(.ver-seg) button", has_text="De quem").click()
         a.locator(".agrupar .ver-seg button", has_text="Lista").click()
         pg.wait_for_timeout(400)
-        grupos_ok("Blocos")
+        groups_ok("Blocos")
         pg.screenshot(path=str(SHOTS / f"lateral-blocos-{scheme}.png"), full_page=True)
         # em Capas, 1.119.0: os grupos com até três capas lado a lado, as capas de cada um numa linha só e todas do mesmo tamanho; a Lista continua
         # com um grupo por linha
         a.locator(".agrupar .ver-seg button", has_text="Capas").click()
         pg.wait_for_timeout(400)
-        capas = a.evaluate("""(el) => [...el.renderRoot.querySelectorAll('.shelf-grps > .shelf-grp')].map((g) => {
+        covers = a.evaluate("""(el) => [...el.renderRoot.querySelectorAll('.shelf-grps > .shelf-grp')].map((g) => {
           const c = [...g.querySelectorAll('.shelf > *')].map((x) => x.getBoundingClientRect()), r = g.getBoundingClientRect();
           return { n: c.length, alto: Math.round(r.top), largura: Math.round(r.width), linhas: new Set(c.map((x) => Math.round(x.top))).size, capas: c.map((x) => Math.round(x.width)) }; })""")
-        lado = [x for x in capas if sum(1 for y in capas if y["alto"] == x["alto"]) > 1]
-        larguras = [w for x in capas for w in x["capas"]]
-        check(len(capas) >= 2 and len(lado) >= 2 and all(x["n"] <= 3 and x["linhas"] == 1 for x in lado) and max(larguras) - min(larguras) <= 1 and max(larguras) <= 165,
-              f"{tag}: 1.119.0: em Capas, os grupos pequenos lado a lado, as capas todas iguais ({capas})")
+        edge = [x for x in covers if sum(1 for y in covers if y["alto"] == x["alto"]) > 1]
+        widths = [w for x in covers for w in x["capas"]]
+        check(len(covers) >= 2 and len(edge) >= 2 and all(x["n"] <= 3 and x["linhas"] == 1 for x in edge) and max(widths) - min(widths) <= 1 and max(widths) <= 165,
+              f"{tag}: 1.119.0: em Capas, os grupos pequenos lado a lado, as capas todas iguais ({covers})")
         # o Buscar também
         a.locator('.side-link:has-text("Folhas")').click()
         pg.wait_for_timeout(500)
         a.locator(".who-filter .pick", has_text="Todos").click()
         a.locator(".agrupar-seg button", has_text="De quem").click()
         pg.wait_for_timeout(400)
-        grupos_ok("Folhas")
+        groups_ok("Folhas")
         pg.screenshot(path=str(SHOTS / f"lateral-buscar-{scheme}.png"), full_page=True)
         a.locator('.side-link:has-text("Blocos")').click()
         pg.wait_for_timeout(500)
@@ -183,14 +183,14 @@ with sync_playwright() as p:
         check(a.evaluate(CUR) == ["Mais"], f"{tag}: nas Configurações, Mais marcado")
 
         # Em toda tela com o botão do alto, o texto é só Adicionar; o nome começa por ele
-        nomes = {}
+        name_list = {}
         for path in ("/", "/blocos", "/bloco/ideias00001", "/buscar", "/categorias", "/mais", "/graficos", "/relatorio", "/sobre", "/config/aparencia"):
             a.evaluate(f"(el) => el._go({path!r})")
             pg.wait_for_timeout(400)
             bt = a.locator(".add-top")
-            if bt.count() == 1: nomes[path] = [bt.inner_text().strip(), bt.get_attribute("aria-label")]
-        check(len(nomes) >= 8 and all(n[0] == "Adicionar" and n[1].startswith("Adicionar") for n in nomes.values()) and nomes.get("/blocos", [0, 0])[1] == "Adicionar: novo bloco",
-              f"{tag}: o botão do alto sempre Adicionar, em toda tela ({nomes})")
+            if bt.count() == 1: name_list[path] = [bt.inner_text().strip(), bt.get_attribute("aria-label")]
+        check(len(name_list) >= 8 and all(n[0] == "Adicionar" and n[1].startswith("Adicionar") for n in name_list.values()) and name_list.get("/blocos", [0, 0])[1] == "Adicionar: novo bloco",
+              f"{tag}: o botão do alto sempre Adicionar, em toda tela ({name_list})")
         a.evaluate("(el) => el._go('/config/aparencia')")
         pg.wait_for_timeout(400)
         # ---- Adicionar: a janela no meio do resto da tela

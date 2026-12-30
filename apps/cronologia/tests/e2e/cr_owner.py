@@ -3,7 +3,7 @@
 # once.
 import os as _os
 from pathlib import Path
-from database_lib import guardado
+from database_lib import kept
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -23,17 +23,17 @@ def check(c, label):
 data = f"{SP}/cro-data"; shutil.rmtree(data, ignore_errors=True)
 os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share")
 Path(f"{data}/cronologia.json").write_text(json.dumps({"app": {"todo_undated": True, "todo_owner": {"todo.casa": "Aurora", "todo.trabalho": "Davi"}}}))
-with open(f"{data}/fake.log", "w") as saida:
-    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{data}/fake.log", "w") as exit_:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(0.6)
 def start(uid):
     env = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
     if uid: env["CRONOLOGIA_DEV_USER_ID"] = uid
-    with open(f"{data}/app-{uid or 'none'}.log", "w") as saida:
-        p = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=saida, stderr=subprocess.STDOUT)
+    with open(f"{data}/app-{uid or 'none'}.log", "w") as exit_:
+        p = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=exit_, stderr=subprocess.STDOUT)
     time.sleep(1.2)
     return p
-async def agora(b):
+async def now(b):
     pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2, color_scheme="dark")
     pg.set_default_timeout(8000)
     await pg.goto("http://127.0.0.1:8099/"); await pg.wait_for_timeout(1500)
@@ -47,7 +47,7 @@ async def main():
         errs = []
         # Aurora
         srv = start("u-aurora")
-        pg, a, card = await agora(b)
+        pg, a, card = await now(b)
         pg.on("pageerror", lambda e: errs.append(str(e)))
         check("Pagar o IPVA" in card and "Revisar contrato" not in card and "Café" in card, "Aurora: her list (Casa) and the shared one, not Davi's (Trabalho)")
         await a.locator(".tab.fab").click(); await pg.wait_for_timeout(300)
@@ -61,27 +61,27 @@ async def main():
         rows = a.locator("#resolvia .row.switch-row").filter(has=pg.locator(".owner-pick"))
         names = [t.split("\n")[0] for t in await rows.all_inner_texts()]
         check("Trabalho" in names and "Casa" in names, f"settings list every list ({names})")
-        casa = a.locator("#resolvia .row.switch-row").filter(has=pg.locator(".owner-pick")).filter(has_text="Casa")
-        check(await casa.locator(".owner-pick button.on > span:last-child").inner_text() == "Aurora", "Casa shows Aurora as owner")
-        await casa.scroll_into_view_if_needed(); await pg.wait_for_timeout(200)
+        home = a.locator("#resolvia .row.switch-row").filter(has=pg.locator(".owner-pick")).filter(has_text="Casa")
+        check(await home.locator(".owner-pick button.on > span:last-child").inner_text() == "Aurora", "Casa shows Aurora as owner")
+        await home.scroll_into_view_if_needed(); await pg.wait_for_timeout(200)
         await pg.screenshot(path=f"{SP}/shots/cro-settings.png")
-        await casa.locator(".owner-pick button", has_text="Todos").click(); await pg.wait_for_timeout(600)
-        check(guardado(data)["app"].get("todo_owner") == {"todo.trabalho": "Davi"}, "Todos removes the owner")
+        await home.locator(".owner-pick button", has_text="Todos").click(); await pg.wait_for_timeout(600)
+        check(kept(data)["app"].get("todo_owner") == {"todo.trabalho": "Davi"}, "Todos removes the owner")
         await pg.close(); srv.kill(); time.sleep(0.4)
         # Davi
         srv = start("u-davi")
-        pg, a, card = await agora(b)
+        pg, a, card = await now(b)
         check("Revisar contrato" in card and "Pagar o IPVA" in card and "Café" in card, "Davi: his list, Casa (now everyone's) and the shared one")
         await a.locator(".tab", has_text="Calendário").click(); await pg.wait_for_timeout(500)
         await pg.close(); srv.kill(); time.sleep(0.4)
         # set Casa back to Aurora, then a device with no person
-        d = guardado(data); d["app"]["todo_owner"] = {"todo.casa": "Aurora", "todo.trabalho": "Davi"}; Path(f"{data}/cronologia.json").write_text(json.dumps(d))
+        d = kept(data); d["app"]["todo_owner"] = {"todo.casa": "Aurora", "todo.trabalho": "Davi"}; Path(f"{data}/cronologia.json").write_text(json.dumps(d))
         srv = start("u-davi")
-        pg, a, card = await agora(b)
+        pg, a, card = await now(b)
         check("Revisar contrato" in card and "Pagar o IPVA" not in card, "Davi: Aurora's list is gone again")
         await pg.close(); srv.kill(); time.sleep(0.4)
         srv = start("")
-        pg, a, card = await agora(b)
+        pg, a, card = await now(b)
         check("Revisar contrato" in card and "Pagar o IPVA" in card, "a device with no person of the house sees everything")
         await pg.close(); srv.kill(); time.sleep(0.4)
         pres = json.loads(Path(f"{data}/share/cronologia/integracao.json").read_text())
@@ -91,7 +91,7 @@ async def main():
         os.makedirs(f"{data}/share/resolvia", exist_ok=True)
         Path(f"{data}/share/resolvia/integracao.json").write_text(json.dumps({"app": "ResolvIA", "versao": "2.42.0", "gravado_em": datetime.now(timezone.utc).isoformat(), "prazos": True, "sem_prazo": [], "pontos": {}, "repete": {}, "donos": {"todo.trabalho": "Aurora"}}))
         srv = start("u-davi")
-        pg, a, card = await agora(b)
+        pg, a, card = await now(b)
         pg.on("pageerror", lambda e: errs.append(str(e)))
         check("Pagar o IPVA" in card and "Revisar contrato" not in card, "Davi: as the ResolvIA says (Casa everyone's, Trabalho Aurora's)")
         await a.locator(".tab", has_text="Mais").click(); await pg.wait_for_timeout(300)

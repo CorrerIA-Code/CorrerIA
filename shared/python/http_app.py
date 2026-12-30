@@ -16,25 +16,25 @@ MIME = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=ut
         ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif", ".ico": "image/x-icon", ".woff2": "font/woff2", ".woff": "font/woff",
         ".mp3": "audio/mpeg", ".pdf": "application/pdf", ".apk": "application/vnd.android.package-archive"}
 HTML, JSON = MIME[".html"], MIME[".json"]
-MAX_DESCARTE = 64 * 1024 * 1024
+MAX_DISCARD = 64 * 1024 * 1024
 
-_gzip = lru_cache(maxsize=64)(lambda corpo: gzip.compress(corpo, compresslevel=6))
+_gzip = lru_cache(maxsize=64)(lambda body: gzip.compress(body, compresslevel=6))
 
 
-class Servidor(ThreadingHTTPServer):
+class Server(ThreadingHTTPServer):
     """A fila de 5 conexões do padrão recusa pedidos quando chegam muitos juntos (as fotos de uma lista, vários aparelhos)."""
     daemon_threads = True
     request_queue_size = 128
 
 
-class Pedido(BaseHTTPRequestHandler):
+class Request(BaseHTTPRequestHandler):
     APP = ""  # o nome na tela
     DEV = False
-    ERRO = "erro"  # o nome do campo do erro na resposta
-    MAX_CORPO = 1024 * 1024
-    ACESSO = None  # shared/acesso.Acesso: quem abre este app
-    perguntar_ha = None  # um comando à API WebSocket do Home Assistant (staticmethod), para saber quem administra
-    ESPERA_DESCARTE = 2  # segundos por pedaço do corpo que se joga fora
+    ERROR = "erro"  # o nome do campo do erro na resposta
+    MAX_BODY = 1024 * 1024
+    ACCESS = None  # shared/acesso.Acesso: quem abre este app
+    ask_ha = None  # um comando à API WebSocket do Home Assistant (staticmethod), para saber quem administra
+    DISCARD_WAIT = 2  # segundos por pedaço do corpo que se joga fora
     timeout = 15
 
     def log_message(self, fmt, *args):
@@ -42,14 +42,14 @@ class Pedido(BaseHTTPRequestHandler):
             super().log_message(fmt, *args)
 
     # ---- o pedido
-    def caminho(self):
+    def full_path(self):
         return urlparse(self.path).path.rstrip("/") or "/"
 
-    def usuario(self):
+    def user_id(self):
         """O login do Home Assistant de quem está na tela, que o Ingress informa ("" fora dele)."""
         return str(self.headers.get("X-Remote-User-Id") or "")
 
-    def quem_usa(self):
+    def who_uses(self):
         """O nome de quem está na tela ("" fora do Ingress)."""
         v = (self.headers.get("X-Remote-User-Display-Name") or self.headers.get("X-Remote-User-Name") or "").strip()
         try:
@@ -57,141 +57,141 @@ class Pedido(BaseHTTPRequestHandler):
         except (UnicodeEncodeError, UnicodeDecodeError):
             return v
 
-    def tamanho(self):
+    def dimension(self):
         """O tamanho do corpo; -1 quando o Content-Length não é um número."""
         try:
             return int(self.headers.get("Content-Length") or 0)
         except ValueError:
             return -1
 
-    def descartar(self, n=None, teto=MAX_DESCARTE):
+    def discard(self, n=None, ceiling=MAX_DISCARD):
         """Lê e joga fora o corpo (até o teto): quem ainda está mandando recebe a resposta, não a conexão fechada no meio. Quem só diz o
-        tamanho e não manda espera no máximo ESPERA_DESCARTE segundos."""
-        n = self.tamanho() if n is None else n
-        antes = self.connection.gettimeout()
-        self.connection.settimeout(self.ESPERA_DESCARTE)
+        tamanho e não manda espera no máximo DISCARD_WAIT segundos."""
+        n = self.dimension() if n is None else n
+        before = self.connection.gettimeout()
+        self.connection.settimeout(self.DISCARD_WAIT)
         try:
-            falta = min(n, teto)
-            while falta > 0:
-                pedaco = self.rfile.read(min(falta, 65536))
-                if not pedaco:
+            missing = min(n, ceiling)
+            while missing > 0:
+                chunk = self.rfile.read(min(missing, 65536))
+                if not chunk:
                     break
-                falta -= len(pedaco)
+                missing -= len(chunk)
         except OSError:  # o corpo não veio a tempo (o TimeoutError é um OSError)
             self.close_connection = True
         finally:
-            self.connection.settimeout(antes)
-        if n > teto or n < 0:
+            self.connection.settimeout(before)
+        if n > ceiling or n < 0:
             self.close_connection = True
 
-    def corpo(self, limite=None, grande="Arquivo grande demais."):
-        n, limite = self.tamanho(), limite or self.MAX_CORPO
+    def body(self, limit=None, big="Arquivo grande demais."):
+        n, limit = self.dimension(), limit or self.MAX_BODY
         if n < 0:
             raise ValueError("Pedido inválido.")
-        if n > limite:
-            self.descartar(n, limite * 4)
-            raise ValueError(grande)
+        if n > limit:
+            self.discard(n, limit * 4)
+            raise ValueError(big)
         return self.rfile.read(n) if n else b""
 
-    def corpo_json(self, limite=None, grande="Arquivo grande demais."):
-        b = self.corpo(limite, grande)
+    def json_body(self, limit=None, big="Arquivo grande demais."):
+        b = self.body(limit, big)
         try:
-            dado = security.json_de_fora(b.decode("utf-8")) if b else {}
+            datum = security.external_json(b.decode("utf-8")) if b else {}
         except (ValueError, RecursionError):
             raise ValueError("Pedido inválido.") from None
-        if not isinstance(dado, dict):
+        if not isinstance(datum, dict):
             raise ValueError("O pedido precisa ser um objeto JSON.")
-        return dado
+        return datum
 
     # ---- a resposta
-    def csp(self, corpo):
-        return security.csp(corpo)
+    def csp(self, body):
+        return security.csp(body)
 
-    def enviar(self, status, corpo, tipo=JSON, extra=None):
-        if isinstance(corpo, (dict, list)):
-            corpo, tipo = json.dumps(corpo, ensure_ascii=False, separators=(",", ":")).encode("utf-8", "ignore"), JSON  # ignore: a metade de um emoji cortado
-        elif isinstance(corpo, str):
-            corpo = corpo.encode("utf-8")
-        cab = {"Cache-Control": "no-store", **security.CABECALHOS, **(extra or {})}
+    def submit(self, status, body, kind=JSON, extra=None):
+        if isinstance(body, (dict, list)):
+            body, kind = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode("utf-8", "ignore"), JSON  # ignore: a metade de um emoji cortado
+        elif isinstance(body, str):
+            body = body.encode("utf-8")
+        hdr = {"Cache-Control": "no-store", **security.HEADERS, **(extra or {})}
         # o 304 vem sem corpo: a CSP dele seria sem os hashes, e o navegador trocaria a guardada por ela, parando os scripts da página
-        if tipo.startswith("text/html") and status != 304 and "Content-Security-Policy" not in cab:
-            cab["Content-Security-Policy"] = self.csp(corpo)
-        if tipo.startswith(("text/", "application/javascript", "application/json", "image/svg+xml")):
-            cab.setdefault("Vary", "Accept-Encoding")  # a resposta muda com o Accept-Encoding, comprimida ou não
-            if len(corpo) >= 1024 and "gzip" in (self.headers.get("Accept-Encoding") or "").lower():
+        if kind.startswith("text/html") and status != 304 and "Content-Security-Policy" not in hdr:
+            hdr["Content-Security-Policy"] = self.csp(body)
+        if kind.startswith(("text/", "application/javascript", "application/json", "image/svg+xml")):
+            hdr.setdefault("Vary", "Accept-Encoding")  # a resposta muda com o Accept-Encoding, comprimida ou não
+            if len(body) >= 1024 and "gzip" in (self.headers.get("Accept-Encoding") or "").lower():
                 # o arquivo da tela (com ETag) fica guardado no nível 6; o que muda a cada pedido vai no 1, rápido no Raspberry Pi
-                corpo = _gzip(corpo) if "ETag" in cab else gzip.compress(corpo, compresslevel=1)
-                cab["Content-Encoding"] = "gzip"
+                body = _gzip(body) if "ETag" in hdr else gzip.compress(body, compresslevel=1)
+                hdr["Content-Encoding"] = "gzip"
         self.send_response(status)
-        for k, v in {"Content-Type": tipo, "Content-Length": str(len(corpo)), **cab}.items():
+        for k, v in {"Content-Type": kind, "Content-Length": str(len(body)), **hdr}.items():
             self.send_header(k, v)
         self.end_headers()
         if self.command != "HEAD":
-            self.wfile.write(corpo)
+            self.wfile.write(body)
 
-    def erro(self, status, frase, **mais):
-        return self.enviar(status, {self.ERRO: frase, **mais})
+    def error(self, status, sentence, **more):
+        return self.submit(status, {self.ERROR: sentence, **more})
 
-    def baixar(self, corpo, tipo, nome):
-        return self.enviar(200, corpo, tipo, {"Content-Disposition": f'attachment; filename="{nome}"'})
+    def download(self, body, kind, name):
+        return self.submit(200, body, kind, {"Content-Disposition": f'attachment; filename="{name}"'})
 
-    def guardado(self, corpo, tipo, cache="no-cache"):
+    def kept(self, body, kind, cache="no-cache"):
         """Com ETag: o navegador que já tem este conteúdo recebe só o 304."""
-        etag = f'W/"{len(corpo):x}-{zlib.crc32(corpo):x}"'
+        etag = f'W/"{len(body):x}-{zlib.crc32(body):x}"'
         extra = {"Cache-Control": cache, "ETag": etag}
         if self.headers.get("If-None-Match") == etag:
-            if tipo.startswith("text/html"):  # a mesma CSP da página, com os hashes dos scripts dela
-                extra["Content-Security-Policy"] = self.csp(corpo)
-            return self.enviar(304, b"", tipo, extra)
-        return self.enviar(200, corpo, tipo, extra)
+            if kind.startswith("text/html"):  # a mesma CSP da página, com os hashes dos scripts dela
+                extra["Content-Security-Policy"] = self.csp(body)
+            return self.submit(304, b"", kind, extra)
+        return self.submit(200, body, kind, extra)
 
-    def arquivo(self, pasta, rel):
+    def file(self, folder, rel):
         """Um arquivo da pasta da tela; nada de fora dela, nem uma pasta."""
         rel = "index.html" if rel in ("", "/") else rel.lstrip("/")
-        raiz = os.path.realpath(pasta)
-        alvo = None if "\x00" in rel else os.path.realpath(os.path.join(raiz, rel))  # o byte nulo derrubaria o realpath
-        if not alvo or not alvo.startswith(raiz + os.sep) or not os.path.isfile(alvo):
-            return self.erro(404, "Não encontrado.")
-        with open(alvo, "rb") as f:
-            corpo = f.read()
-        ext = os.path.splitext(alvo)[1].lower()
-        return self.guardado(corpo, MIME.get(ext, "application/octet-stream"), "public, max-age=604800" if ext in (".woff", ".woff2") else "no-cache")
+        root = os.path.realpath(folder)
+        target = None if "\x00" in rel else os.path.realpath(os.path.join(root, rel))  # o byte nulo derrubaria o realpath
+        if not target or not target.startswith(root + os.sep) or not os.path.isfile(target):
+            return self.error(404, "Não encontrado.")
+        with open(target, "rb") as f:
+            body = f.read()
+        ext = os.path.splitext(target)[1].lower()
+        return self.kept(body, MIME.get(ext, "application/octet-stream"), "public, max-age=604800" if ext in (".woff", ".woff2") else "no-cache")
 
     def do_HEAD(self):
         # HEAD só nos arquivos da tela: numa rota da API ou num relatório, o GET inteiro rodaria à toa (montaria um PDF, um ZIP)
-        p = self.caminho()
+        p = self.full_path()
         if p.startswith(("/api/", "/relatorio")):
-            return self.enviar(405, {self.ERRO: "Use GET nesta rota."}, extra={"Allow": "GET, POST" if p.startswith("/api/") else "GET"})
+            return self.submit(405, {self.ERROR: "Use GET nesta rota."}, extra={"Allow": "GET, POST" if p.startswith("/api/") else "GET"})
         return self.do_GET()
 
     # ---- quem pode
-    def liberado(self):
+    def is_released(self):
         """«Quem abre cada app»: a pessoa que o Ingress disse abre este? Quem não abre recebe só a página com o aviso, ou a recusa num
         pedido da tela."""
-        nao = self.ACESSO.barra(self.headers, self.client_address[0])
-        if not nao:
+        no = self.ACCESS.bar(self.headers, self.client_address[0])
+        if not no:
             return True
-        st, frase = nao
+        st, sentence = no
         if self.command not in ("GET", "HEAD"):
-            self.descartar()
-        if self.command == "GET" and self.caminho() in ("/", "/index.html"):
-            self.enviar(st, access_control.pagina(self.APP, frase), HTML)
+            self.discard()
+        if self.command == "GET" and self.full_path() in ("/", "/index.html"):
+            self.submit(st, access_control.page(self.APP, sentence), HTML)
         else:
-            self.erro(st, frase, codigo="sem_acesso")
+            self.error(st, sentence, codigo="sem_acesso")
         return False
 
-    def sobre_acesso(self, faz):
+    def about_access(self, does):
         try:
-            return self.enviar(200, faz())
-        except access_control.ErroAcesso as e:
-            return self.erro(e.status, e.frase)
+            return self.submit(200, does())
+        except access_control.AccessError as e:
+            return self.error(e.status, e.sentence)
 
-    def recusado(self, acao, corpo_lido=False):
+    def refused(self, action, read_body=False):
         """Importar, restaurar, apagar tudo e as chaves da casa: só quem administra o Home Assistant. Quem não administra recebe a recusa
         daqui (True), antes de o app olhar o que veio."""
-        nao = admin_only.recusa(self.perguntar_ha, self.usuario(), acao, self.DEV) if acao else None
-        if nao:
-            if not corpo_lido:
-                self.descartar()
-            self.erro(nao[0], nao[1], codigo="so_adm")
-        return bool(nao)
+        no = admin_only.refusal(self.ask_ha, self.user_id(), action, self.DEV) if action else None
+        if no:
+            if not read_body:
+                self.discard()
+            self.error(no[0], no[1], codigo="so_adm")
+        return bool(no)

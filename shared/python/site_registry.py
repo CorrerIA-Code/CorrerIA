@@ -26,7 +26,7 @@ class Silent(Exception):
 
 def _is_server(url):
     parts = urllib.parse.urlsplit(url)
-    return (parts.scheme == "https" or parts.scheme == "http" and internet.REDE_LOCAL_TESTE) and bool(parts.hostname) and not parts.username and not parts.query and not parts.fragment and len(url) <= 200
+    return (parts.scheme == "https" or parts.scheme == "http" and internet.LOCAL_TEST_NETWORK) and bool(parts.hostname) and not parts.username and not parts.query and not parts.fragment and len(url) <= 200
 
 
 def read_list(data):
@@ -46,7 +46,7 @@ class Registry:
 
     def __init__(self, saved, list_url, agent, wait):
         self.saved, self.list_url, self.agent, self.wait = saved, list_url, agent, wait
-        self.lock, self.opener = threading.Lock(), internet.abridor()
+        self.lock, self.opener = threading.Lock(), internet.opener()
         self.servers, self.read_at, self.next_try, self.paused = {}, 0.0, 0.0, {}
 
     def _get(self, url, accept, limit):
@@ -73,7 +73,7 @@ class Registry:
         self.next_try = now + LIST_RETRY
         try:
             self.servers, self.read_at, self.next_try = read_list(self._get(self.list_url(), "application/json", MAX_LIST)), now, 0.0
-            safe_files.gravar(self.saved, json.dumps({"em": int(now), "servidores": self.servers}))
+            safe_files.write(self.saved, json.dumps({"em": int(now), "servidores": self.servers}))
         except (OSError, ValueError, http.client.HTTPException):
             pass  # vale a de antes, e daqui a pouco tenta de novo
 

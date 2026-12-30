@@ -2,7 +2,7 @@
 // date window of the phone (a rule of every app of the family: no native window). ‹ and › change the month; a tap on
 // the name of the month shows the months of the year (for a date far away); a tap on a day picks it. Pure helpers
 // (tested) and renderCalendar(). The same file in the ResolvIA and in the CronologIA; the GerencIA
-// has the same field in its app.js (campoData), the model being this one.
+// has the same field in its app.js (dateField), the model being this one.
 import { html, nothing } from "../../vendor/lit-all.min.js";
 
 export const MONTH_NAMES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
@@ -20,7 +20,7 @@ const plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 /**
  * The shortcuts of a date field, [{label, date}]: "futuro" (a deadline, a due date): Hoje, Amanhã, Sábado (when it is not
  * tomorrow) and Próx. semana (the next Monday, when it is not tomorrow); "passado" (a date up to today): Hoje and Ontem;
- * "livre" (either way): Hoje, Ontem and Amanhã. The same as atalhosData in the app.js of the GerencIA.
+ * "livre" (either way): Hoje, Ontem and Amanhã. The same as dateShortcuts in the app.js of the GerencIA.
  */
 export function quickPicks(kind = "futuro", now = new Date()) {
   const h = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -85,19 +85,19 @@ export function renderCalendar({ icon, month, value, today, onPick, onMonth, min
   const nav = (n, label, can) =>
     html`<button type="button" class="icon-btn cal-nav" aria-label=${label} ?disabled=${!can} @click=${() => onMonth(shiftMonth(month, n))}>${icon(n < 0 ? "chevron-left" : "chevron-right")}</button>`;
   if (months === "anos" && onMonths) {
-    const de = Math.floor(y / 20) * 20;
-    const pode = (a) => (!min || Number(min.slice(0, 4)) <= a) && (!max || Number(max.slice(0, 4)) >= a);
+    const src = Math.floor(y / 20) * 20;
+    const can = (a) => (!min || Number(min.slice(0, 4)) <= a) && (!max || Number(max.slice(0, 4)) >= a);
     return html`<div class="cal" role="group" aria-label="Escolher o ano">
       <div class="cal-head">
-        ${nav(-240, "Anos anteriores", !min || Number(min.slice(0, 4)) < de)}
-        <button type="button" class="cal-title" aria-label="Voltar aos meses" @click=${() => onMonths(true)}>${de} a ${de + 19}</button>
-        ${nav(240, "Próximos anos", !max || Number(max.slice(0, 4)) > de + 19)}
+        ${nav(-240, "Anos anteriores", !min || Number(min.slice(0, 4)) < src)}
+        <button type="button" class="cal-title" aria-label="Voltar aos meses" @click=${() => onMonths(true)}>${src} a ${src + 19}</button>
+        ${nav(240, "Próximos anos", !max || Number(max.slice(0, 4)) > src + 19)}
       </div>
       <div class="cal-months">
         ${Array.from({ length: 20 }, (_, k) => {
-          const a = de + k;
+          const a = src + k;
           const on = !!value && Number(value.slice(0, 4)) === a;
-          return html`<button type="button" class="cal-month ${on ? "on" : ""} ${today && Number(today.slice(0, 4)) === a ? "today" : ""}" aria-pressed=${on ? "true" : "false"} ?disabled=${!pode(a)} @click=${() => (onMonth(`${a}${month.slice(4)}`), onMonths(true))}>${a}</button>`;
+          return html`<button type="button" class="cal-month ${on ? "on" : ""} ${today && Number(today.slice(0, 4)) === a ? "today" : ""}" aria-pressed=${on ? "true" : "false"} ?disabled=${!can(a)} @click=${() => (onMonth(`${a}${month.slice(4)}`), onMonths(true))}>${a}</button>`;
         })}
       </div>
     </div>`;

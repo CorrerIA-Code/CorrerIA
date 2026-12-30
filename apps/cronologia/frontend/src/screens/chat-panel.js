@@ -3,11 +3,11 @@
 // the ResolvIA) and what its cards do (create an event, mark a routine done, a dose taken), after a tap.
 // Mixed into <cronologia-app>.
 import { ymd, hm, startOfDay, addDays, clip, rruleLabel } from "../helpers/util.js";
-import { kmFalta } from "./family/car-ui.js";
-import { periodInfo, everyLabel, cadaLabel } from "../../../rootfs/app/services/kinds.js";
-import { dizQuem } from "../../../rootfs/app/services/take-turns.js";
+import { kmMissing } from "./family/car-ui.js";
+import { periodInfo, everyLabel, eachLabel } from "../../../rootfs/app/services/kinds.js";
+import { saysWho } from "../../../rootfs/app/services/take-turns.js";
 import { moreName } from "../core/routes.js";
-import { restaTexto } from "./routines/stock-ui.js";
+import { remainingText } from "./routines/stock-ui.js";
 import { ConversationBase } from "../shared/conversation.js";
 
 const ddmm = (s) => `${s.slice(8, 10)}/${s.slice(5, 7)}`;
@@ -20,11 +20,11 @@ const plus1h = (t) => {
 export const ChatMixin = (Base) =>
   class extends ConversationBase(Base) {
     /** Só com uma IA pronta. */
-    _temConversa() {
+    _hasConversation() {
       return !!(this._ai && this._ai.ready);
     }
-    _chatIcone(tipo) {
-      return tipo === "evento" ? "calendar-plus" : tipo === "tomei" ? "pill" : "check";
+    _chatIcon(kind) {
+      return kind === "evento" ? "calendar-plus" : kind === "tomei" ? "pill" : "check";
     }
 
     /**
@@ -102,30 +102,30 @@ export const ChatMixin = (Base) =>
       // De quem é cada calendário (a pessoa de Mais › Avisos › Pessoas e pets): o compromisso é dela
       const owner = new Map(((this._peopleCals && this._peopleCals()) || []).map((p) => [p.cal, p.name]));
       // Um mês da agenda (antes, 8 dias), com o local e as notas
-      const agendaAll = (this._events(from, addDays(from, 31)) || []).filter((e) => !e.kind && !e.todo && !e.gerencia && !e.odisseia);
-      const agenda = agendaAll
+      const calendarAll = (this._events(from, addDays(from, 31)) || []).filter((e) => !e.kind && !e.todo && !e.gerencia && !e.odisseia);
+      const calendar = calendarAll
         .sort((a, b) => a.start - b.start)
         .slice(0, 150)
         .map((e) => ({ titulo: e.summary || "", data: ymd(e.start), inicio: e.allDay ? null : hm(e.start), fim: e.allDay ? null : hm(e.end), calendario: e.football ? "Futebol" : cal(e.cal),
           de: owner.get(e.cal) || "", local: clip(e.location || "", 120), notas: clip(String(e.description || "").replace(/\s+/g, " ").trim(), 200) }));
       // Quanto há em casa de cada remédio que a pessoa conta
-      const resta = (nome, quem) => {
-        const x = this._estoqueDe ? this._estoqueDe(nome, quem) : null;
-        return x ? { resta: `${restaTexto(x)}${x.na_lista ? ", na lista de compras" : ""}` } : {};
+      const remains = (name, who) => {
+        const x = this._stockFor ? this._stockFor(name, who) : null;
+        return x ? { resta: `${remainingText(x)}${x.na_lista ? ", na lista de compras" : ""}` } : {};
       };
       const score = this._score ? this._score() : null;
-      const todos = this._todos ? this._todos() : { items: [] };
+      const allItems = this._all ? this._all() : { items: [] };
       const away = this._away && this._away();
       return {
         // Modo férias: the AI knows the routines rest
         tela: `${this._chatScreen()}${away && this._awayNow() ? `; a família está de férias até ${away.to} (rotinas, tarefas e manutenção pausadas)` : ""}`,
         criar: !!this._defaultCal(),
-        agenda,
-        livres: this._livresParaIa ? this._livresParaIa() : [], // «quando dá para jantar todo mundo?»
-        rotinas: (ix.routines || []).map((r) => ({ id: r.key, nome: r.summary, feito: !!r.done, pulada: !!(r.done && r.done.skipped), periodo: (periodInfo(r.period) || {}).label || "", hora: r.time || null, quem: dizQuem(r), pontos: r.points || 0, atrasada: !r.done && (r.late > 0 || !!r.yesterday) })),
-        remedios: (ix.meds || []).map((m) => ({ id: m.key, nome: m.summary, hora: m.time || null, quem: m.who || "", dose: m.dose || "", estado: m.state || "", ...resta(m.summary, m.who) })),
+        agenda: calendar,
+        livres: this._freeForAi ? this._freeForAi() : [], // «quando dá para jantar todo mundo?»
+        rotinas: (ix.routines || []).map((r) => ({ id: r.key, nome: r.summary, feito: !!r.done, pulada: !!(r.done && r.done.skipped), periodo: (periodInfo(r.period) || {}).label || "", hora: r.time || null, quem: saysWho(r), pontos: r.points || 0, atrasada: !r.done && (r.late > 0 || !!r.yesterday) })),
+        remedios: (ix.meds || []).map((m) => ({ id: m.key, nome: m.summary, hora: m.time || null, quem: m.who || "", dose: m.dose || "", estado: m.state || "", ...remains(m.summary, m.who) })),
         contas: (this._billsList ? this._billsList() : []).filter((b) => !b.paid).map((b) => ({ nome: b.title, valor: b.value == null ? null : Number(b.value), vence: b.due, atrasada: !!b.overdue })),
-        manutencao: (ix.maint || []).map((m) => ({ nome: m.falta != null ? `${m.summary} (${m.carro}, ${kmFalta(m)})` : m.summary, vence: m.due, estado: m.state })),
+        manutencao: (ix.maint || []).map((m) => ({ nome: m.falta != null ? `${m.summary} (${m.carro}, ${kmMissing(m)})` : m.summary, vence: m.due, estado: m.state })),
         placar: score && this._scoreOn && this._scoreOn() ? (score.rows || []).map((r) => ({ pessoa: r.name, pontos: r.points })) : [],
         // O período, o prêmio, as últimas linhas do extrato e os deméritos (antes, só os pontos)
         recompensas: score && this._scoreOn && this._scoreOn() ? {
@@ -136,19 +136,19 @@ export const ChatMixin = (Base) =>
         } : null,
         // O que está cadastrado (as rotinas, os remédios, as contas e a manutenção de todos os dias, não só os de hoje)
         cadastros: (ix.catalog || []).slice(0, 200).map((c) => ({
-          tipo: c.kind || "", nome: c.summary || "", quem: c.reveza ? `${dizQuem(c)} (revezam: ${c.reveza.join(", ")})` : c.who || "", quando: c.time || (periodInfo(c.period) || {}).label || "",
-          repete: c.kind === "manutencao" ? `a cada ${cadaLabel(c)}` : c.after ? `volta ${everyLabel(c.after)} depois de feita` : c.rrule ? rruleLabel(c.rrule) : "uma vez",
-          proxima: c.next || null, dose: c.dose || "", ...(c.kind === "remedio" ? resta(c.summary, c.who) : {}), valor: c.value == null ? null : Number(c.value), atrasada: !!c.late,
+          tipo: c.kind || "", nome: c.summary || "", quem: c.reveza ? `${saysWho(c)} (revezam: ${c.reveza.join(", ")})` : c.who || "", quando: c.time || (periodInfo(c.period) || {}).label || "",
+          repete: c.kind === "manutencao" ? `a cada ${eachLabel(c)}` : c.after ? `volta ${everyLabel(c.after)} depois de feita` : c.rrule ? rruleLabel(c.rrule) : "uma vez",
+          proxima: c.next || null, dose: c.dose || "", ...(c.kind === "remedio" ? remains(c.summary, c.who) : {}), valor: c.value == null ? null : Number(c.value), atrasada: !!c.late,
         })),
         cadastros_total: (ix.catalog || []).length,
         // As pessoas e os pets da casa, cada pessoa com o calendário dela
         pessoas: (ix.people || []).map((p) => ({ nome: p.name, pet: !!p.pet, calendario: cal([...owner].find(([, n]) => n === p.name)?.[0]) })),
         // Quem está usando o app agora ("você")
         eu: (this._user && (this._user.person || this._user.name)) || "",
-        tarefas: ((todos && todos.items) || []).filter((t) => !t.done).slice(0, 60).map((t) => ({ nome: t.summary, lista: t.listName || "", prazo: t.undated || !t.due ? null : String(t.due).slice(0, 10), atrasada: !!t.overdue })),
+        tarefas: ((allItems && allItems.items) || []).filter((t) => !t.done).slice(0, 60).map((t) => ({ nome: t.summary, lista: t.listName || "", prazo: t.undated || !t.due ? null : String(t.due).slice(0, 10), atrasada: !!t.overdue })),
         // How many there are, when the lists above are cut (the AI says it saw only part)
-        agenda_total: agendaAll.length,
-        tarefas_total: ((todos && todos.items) || []).filter((t) => !t.done).length,
+        agenda_total: calendarAll.length,
+        tarefas_total: ((allItems && allItems.items) || []).filter((t) => !t.done).length,
       };
     }
 
@@ -162,7 +162,7 @@ export const ChatMixin = (Base) =>
     async _chatDo(k, j) {
       const a = ((this._chatState().messages[k] || {}).actions || [])[j];
       if (!a || a.state === "done" || a.state === "doing") return;
-      if (a.tipo === "abrir") return void window.abreCaminho.ir(a.caminho, this._mapaTelas()); // a Conversa fecha e a tela aparece
+      if (a.tipo === "abrir") return void window.abreCaminho.ir(a.caminho, this._screenMap()); // a Conversa fecha e a tela aparece
       this._setAction(k, j, { state: "doing", note: "" });
       let note = "";
       try {

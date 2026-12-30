@@ -16,28 +16,28 @@ from urllib.parse import unquote, urlsplit
 from data import tables
 from shared import browser_agent, internet, robot_walls
 
-EVENTO = "mobile_app.share"
-TITULO = "Mandar do celular"
-MAX_TEXTO, MAX_URL, MAX_NOME = 4000, 2000, 120
-MAX_PAGINA = 1_500_000   # o título e a receita vêm no começo
-PRAZO = 8                # segundos para abrir a página: a pessoa está com o celular na mão
-GUARDA_DIAS = 7          # o que ninguém guardou sai
-MAX_GUARDADOS = 60
-POR_HORA = 30            # de cada login: um celular com defeito não enche a lista
-DESFAZ_ATE = 86400       # segundos: quanto o Desfazer do aviso vale
+EVENT = "mobile_app.share"
+TITLE = "Mandar do celular"
+MAX_TEXT, MAX_URL, MAX_NAME = 4000, 2000, 120
+MAX_PAGE = 1_500_000   # o título e a receita vêm no começo
+DUE_DATE = 8                # segundos para abrir a página: a pessoa está com o celular na mão
+STORE_DAYS = 7          # o que ninguém guardou sai
+MAX_STORED = 60
+PER_HOUR = 30            # de cada login: um celular com defeito não enche a lista
+UNDO_UNTIL = 86400       # segundos: quanto o Desfazer do aviso vale
 URL_RE = re.compile(r"https?://[^\s<>\"“”«»]+", re.I)
 
 
-def _limpo(t, maximo):
+def _cleaned(t, maximum):
     """Texto de fora: sem letra invisível nem quebra de linha repetida."""
     t = unicodedata.normalize("NFC", str(t or "").replace("\r", "\n")) if isinstance(t, str) else ""
     t = "".join(c for c in t if c == "\n" or unicodedata.category(c)[0] != "C")
-    return re.sub(r"\n{3,}", "\n\n", "\n".join(" ".join(x.split()) for x in t.split("\n"))).strip()[:maximo].strip()
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(" ".join(x.split()) for x in t.split("\n"))).strip()[:maximum].strip()
 
 
 def link(v):
     """O endereço, se é de uma página da internet; senão, ""."""
-    v = _limpo(v, MAX_URL + 1)
+    v = _cleaned(v, MAX_URL + 1)
     try:
         u = urlsplit(v)
     except ValueError:
@@ -45,24 +45,24 @@ def link(v):
     return v if len(v) <= MAX_URL and u.scheme.lower() in ("http", "https") and "." in (u.hostname or "") and not u.username and not re.search(r"\s", v) else ""
 
 
-def ler(evento):
+def read(event):
     """O evento do Home Assistant: {login, url, texto, titulo}, ou None quando não traz nada que se guarde. O texto vem sem o link."""
-    d, ctx = evento.get("data"), evento.get("context")
+    d, ctx = event.get("data"), event.get("context")
     if not isinstance(d, dict) or not isinstance(ctx, dict) or not ctx.get("user_id"):
         return None
-    texto = _limpo("\n".join(x for x in (d.get("entered"), d.get("text")) if isinstance(x, str)), MAX_TEXTO)
+    text = _cleaned("\n".join(x for x in (d.get("entered"), d.get("text")) if isinstance(x, str)), MAX_TEXT)
     url = link(d.get("url"))
     if not url:
-        achado = URL_RE.search(texto)
-        url = link(achado.group(0).rstrip(".,;:!?)]}'")) if achado else ""
-    texto = _limpo(texto.replace(url, " ") if url else texto, MAX_TEXTO)
-    titulo = _limpo(d.get("subject"), 300).replace("\n", " ")
-    return {"login": str(ctx["user_id"]), "url": url, "texto": texto, "titulo": titulo} if url or texto or titulo else None
+        found = URL_RE.search(text)
+        url = link(found.group(0).rstrip(".,;:!?)]}'")) if found else ""
+    text = _cleaned(text.replace(url, " ") if url else text, MAX_TEXT)
+    title = _cleaned(d.get("subject"), 300).replace("\n", " ")
+    return {"login": str(ctx["user_id"]), "url": url, "texto": text, "titulo": title} if url or text or title else None
 
 
 # ---- o nome
 
-def _dobra(t):
+def _folds(t):
     t = unicodedata.normalize("NFD", str(t or "").lower())
     return re.sub(r"[^a-z0-9]+", "", "".join(c for c in t if unicodedata.category(c) != "Mn"))
 
@@ -75,168 +75,168 @@ def site(url):
         return ""
 
 
-SEPARA = re.compile(r"\s+[|–—•·:»]+\s+|\s+-\s+|\s*[|•]\s*")
-ENCHE = re.compile(r"^(?:comprar?|compre|assistir(?-i: a)?|assista(?-i: a)?|veja|olha(?: s[oó])?(?: isso)?|confira|receita de|prime video:|netflix:)\s+", re.I)
-SOBRA = re.compile(r"\b(?:site oficial|frete gr[aá]tis|com o melhor pre[cç]o|melhor(?:es)? pre[cç]os?|em promo[cç][aã]o|em oferta|compre (?:online|agora|j[aá])|assistir online|"
+SPLITTER = re.compile(r"\s+[|–—•·:»]+\s+|\s+-\s+|\s*[|•]\s*")
+FILLS = re.compile(r"^(?:comprar?|compre|assistir(?-i: a)?|assista(?-i: a)?|veja|olha(?: s[oó])?(?: isso)?|confira|receita de|prime video:|netflix:)\s+", re.I)
+REMAINDER = re.compile(r"\b(?:site oficial|frete gr[aá]tis|com o melhor pre[cç]o|melhor(?:es)? pre[cç]os?|em promo[cç][aã]o|em oferta|compre (?:online|agora|j[aá])|assistir online|"
                    r"onde assistir|filme completo|trailer(?: oficial)?|official trailer)\b.*$", re.I)
 
 
-def enxuga(titulo, url="", nome_do_site=""):
+def condense(title, url="", site_name=""):
     """O título de uma página sem o nome do site nem a propaganda: «Ração Lume 7,5 kg | Loja Sol» -> «Ração Lume 7,5 kg»."""
-    t = _limpo(html.unescape(titulo), 400).replace("\n", " ")
-    dono = [x for x in (_dobra(nome_do_site), _dobra(site(url).split(".")[0])) if len(x) > 2]
-    antes, dois, depois = t.partition(": ")  # «Loja.com.br: Fone Lume»
-    if dois and depois.strip() and any(_dobra(antes).startswith(x) and len(_dobra(antes)) <= len(x) + 6 for x in dono):
-        t = depois
-    partes = [p.strip() for p in SEPARA.split(t) if p.strip()]
+    t = _cleaned(html.unescape(title), 400).replace("\n", " ")
+    owner = [x for x in (_folds(site_name), _folds(site(url).split(".")[0])) if len(x) > 2]
+    before, two, after = t.partition(": ")  # «Loja.com.br: Fone Lume»
+    if two and after.strip() and any(_folds(before).startswith(x) and len(_folds(before)) <= len(x) + 6 for x in owner):
+        t = after
+    parts = [p.strip() for p in SPLITTER.split(t) if p.strip()]
 
     def e_do_site(p):
-        d = _dobra(p)
-        return not d or any(d == x or (x in d and len(d) <= len(x) + 14) for x in dono)
-    fica = [SOBRA.sub("", ENCHE.sub("", p)).strip(" -–—|:,;.") for p in ([p for p in partes if not e_do_site(p)] or partes)]
-    t = max([p for p in fica if p][:2], key=len, default="")
-    return (t[:1].upper() + t[1:])[:MAX_NOME].strip()
+        d = _folds(p)
+        return not d or any(d == x or (x in d and len(d) <= len(x) + 14) for x in owner)
+    stays = [REMAINDER.sub("", FILLS.sub("", p)).strip(" -–—|:,;.") for p in ([p for p in parts if not e_do_site(p)] or parts)]
+    t = max([p for p in stays if p][:2], key=len, default="")
+    return (t[:1].upper() + t[1:])[:MAX_NAME].strip()
 
 
-def limpa_nome(t):
+def clean_name(t):
     """O nome que a pessoa escreveu, numa linha."""
-    return _limpo(t, MAX_NOME).replace("\n", " ")
+    return _cleaned(t, MAX_NAME).replace("\n", " ")
 
 
-def do_endereco(url):
+def from_address(url):
     """Sem título nenhum, o que o endereço diz: «/racao-lume-gatos-7-5kg/p» -> «Racao lume gatos 7 5kg»."""
     try:
-        partes = [unquote(p) for p in urlsplit(url).path.split("/")]
+        parts = [unquote(p) for p in urlsplit(url).path.split("/")]
     except ValueError:
         return ""
-    partes = [re.sub(r"\.(html?|php|aspx?)$", "", p, flags=re.I) for p in partes]
-    boas = [" ".join(re.split(r"[-_+\s]+", p)).strip() for p in partes if len(re.findall(r"[^\W\d_]{3,}", p)) >= 2]
-    t = max(boas, key=len, default="")
-    return _limpo(t[:1].upper() + t[1:], MAX_NOME)
+    parts = [re.sub(r"\.(html?|php|aspx?)$", "", p, flags=re.I) for p in parts]
+    good = [" ".join(re.split(r"[-_+\s]+", p)).strip() for p in parts if len(re.findall(r"[^\W\d_]{3,}", p)) >= 2]
+    t = max(good, key=len, default="")
+    return _cleaned(t[:1].upper() + t[1:], MAX_NAME)
 
 
 META = re.compile(r"<meta\b[^>]*>", re.I)
-ATRIB = re.compile(r"([a-z:_-]+)\s*=\s*(\"[^\"]*\"|'[^']*'|[^\s>]+)", re.I)
+ATTRIB = re.compile(r"([a-z:_-]+)\s*=\s*(\"[^\"]*\"|'[^']*'|[^\s>]+)", re.I)
 
 
-def da_pagina(texto):
+def of_page(text):
     """O que a página diz de si: {titulo, site, receita}."""
     m = {}
-    for tag in META.findall(texto):
-        a = {k.lower(): v.strip("\"'") for k, v in ATRIB.findall(tag)}
-        chave = (a.get("property") or a.get("name") or "").lower()
-        if chave in ("og:title", "twitter:title", "og:site_name") and a.get("content"):
-            m.setdefault(chave, a["content"])
-    t = re.search(r"<title\b[^>]*>(.*?)</title>", texto, re.I | re.S)
-    receita = any(re.search(r"\"@type\"\s*:\s*(?:\[[^\]]*)?\"Recipe\"", s) for s in re.findall(r"<script\b[^>]*application/ld\+json[^>]*>(.*?)</script>", texto, re.I | re.S))
-    return {"titulo": m.get("og:title") or m.get("twitter:title") or (t.group(1) if t else ""), "site": m.get("og:site_name", ""), "receita": receita}
+    for tag in META.findall(text):
+        a = {k.lower(): v.strip("\"'") for k, v in ATTRIB.findall(tag)}
+        key = (a.get("property") or a.get("name") or "").lower()
+        if key in ("og:title", "twitter:title", "og:site_name") and a.get("content"):
+            m.setdefault(key, a["content"])
+    t = re.search(r"<title\b[^>]*>(.*?)</title>", text, re.I | re.S)
+    recipe = any(re.search(r"\"@type\"\s*:\s*(?:\[[^\]]*)?\"Recipe\"", s) for s in re.findall(r"<script\b[^>]*application/ld\+json[^>]*>(.*?)</script>", text, re.I | re.S))
+    return {"titulo": m.get("og:title") or m.get("twitter:title") or (t.group(1) if t else ""), "site": m.get("og:site_name", ""), "receita": recipe}
 
 
-def abrir(url, abre=internet.abrir):
+def open_(url, opens=internet.open_):
     """O que a página diz de si, ou {} quando ela não abre, não é uma página ou não deixa um programa ler."""
     req = urllib.request.Request(url, headers={"User-Agent": browser_agent.phone(), "Accept": "text/html,application/xhtml+xml", "Accept-Language": "pt-BR,pt;q=0.9", "Accept-Encoding": "identity"})
     try:
-        with abre(req, timeout=PRAZO) as r:
+        with opens(req, timeout=DUE_DATE) as r:
             if "html" not in (r.headers.get("Content-Type") or "").lower():
                 return {}
-            letras = r.headers.get_content_charset() or "utf-8"
-            bruto = r.read(MAX_PAGINA)
+            letters = r.headers.get_content_charset() or "utf-8"
+            raw = r.read(MAX_PAGE)
     except Exception:  # noqa: BLE001 — o site fora do ar, a página que recusa, o endereço da rede da casa: fica o nome que veio do celular
         return {}
     try:
-        return da_pagina(bruto.decode(letras, "replace"))
+        return of_page(raw.decode(letters, "replace"))
     except LookupError:  # um charset que não existe
-        return da_pagina(bruto.decode("utf-8", "replace"))
+        return of_page(raw.decode("utf-8", "replace"))
 
 
 # O título de uma página que não abriu; o de uma verificação de robô vem da tabela
-BARRADO = re.compile(r"^(?:acesso negado|robot|are you|verifica|erro|error|p[aá]gina n[aã]o encontrada|404|403|login|entrar|sign in)", re.I)
+BLOCKED = re.compile(r"^(?:acesso negado|robot|are you|verifica|erro|error|p[aá]gina n[aã]o encontrada|404|403|login|entrar|sign in)", re.I)
 
 
-def nome(item, pagina=None):
+def name(item, page=None):
     """Como chamar o que chegou, em poucas palavras."""
-    p, url = pagina or {}, item["url"]
+    p, url = page or {}, item["url"]
     for t in (p.get("titulo"), item["titulo"], (item["texto"].split("\n") or [""])[0]):
-        if t and not BARRADO.match(html.unescape(t).strip()) and not robot_walls.is_wall_title(tables.robot_walls(), t):
-            t = enxuga(t, url, p.get("site", ""))
-            if len(_dobra(t)) > 1:
+        if t and not BLOCKED.match(html.unescape(t).strip()) and not robot_walls.is_wall_title(tables.robot_walls(), t):
+            t = condense(t, url, p.get("site", ""))
+            if len(_folds(t)) > 1:
                 return t
-    return do_endereco(url) or site(url) or "O que veio do celular"
+    return from_address(url) or site(url) or "O que veio do celular"
 
 
-ANO = re.compile(r"\s*[(\[](?:(?:filme|s[eé]rie(?: de tv)?|tv series|movie)\s*,?\s*)?((?:18|19|20)\d\d)(?:\s*[–-]\s*(?:(?:19|20)\d\d)?)?[)\]].*$", re.I)
+YEAR = re.compile(r"\s*[(\[](?:(?:filme|s[eé]rie(?: de tv)?|tv series|movie)\s*,?\s*)?((?:18|19|20)\d\d)(?:\s*[–-]\s*(?:(?:19|20)\d\d)?)?[)\]].*$", re.I)
 
 
-def titulo_e_ano(t):
+def title_and_year(t):
     """Para o OdisseIA: «Mar Alto: Parte Dois (2024)» -> («Mar Alto: Parte Dois», 2024)."""
-    m = ANO.search(t)
+    m = YEAR.search(t)
     return (t[:m.start()].strip() or t, int(m.group(1))) if m else (t, None)
 
 
-def folha(item):
+def sheet(item):
     """O texto da folha do MemorIA: o nome, o link e o que mais veio."""
-    resto = "" if _dobra(item["texto"]) in ("", _dobra(item["nome"])) else item["texto"]
-    return "\n".join(x for x in (item["nome"], item["url"], resto) if x)
+    rest = "" if _folds(item["texto"]) in ("", _folds(item["nome"])) else item["texto"]
+    return "\n".join(x for x in (item["nome"], item["url"], rest) if x)
 
 
 # ---- o que chegou: {id, login, em, nome, url, texto, receita, feito?: {onde, nome, em, desfaz?: [app, ferramenta, argumentos]}}; o que o X tirou, com o onde vazio
 
-class Mandados:
+class SentItems:
     """O que as pessoas mandaram e ainda não guardaram. Cada login só vê o dele. ler -> a lista; gravar(lista)."""
 
-    def __init__(self, ler, gravar, agora=time.time):
-        self.ler, self.gravar, self.agora = ler, gravar, agora
-        self.trava, self.indo = threading.RLock(), set()
+    def __init__(self, read, write, now=time.time):
+        self.read, self.write, self.now = read, write, now
+        self.lock, self.is_going = threading.RLock(), set()
 
-    def _todos(self):
+    def _all(self):
         """Os que valem, do mais novo para o mais velho; o guardado fica um dia, para o Desfazer."""
-        agora, L = self.agora(), self.ler()
-        vale = [x for x in (L if isinstance(L, list) else []) if isinstance(x, dict) and all(isinstance(x.get(k), str) for k in ("id", "login", "nome", "url", "texto"))
-                and isinstance(x.get("em"), (int, float)) and agora - x["em"] < GUARDA_DIAS * 86400
-                and not (x.get("feito") and agora - x["feito"]["em"] > DESFAZ_ATE)]
-        return sorted(vale, key=lambda x: -x["em"])[:MAX_GUARDADOS]
+        now, L = self.now(), self.read()
+        is_valid = [x for x in (L if isinstance(L, list) else []) if isinstance(x, dict) and all(isinstance(x.get(k), str) for k in ("id", "login", "nome", "url", "texto"))
+                and isinstance(x.get("em"), (int, float)) and now - x["em"] < STORE_DAYS * 86400
+                and not (x.get("feito") and now - x["feito"]["em"] > UNDO_UNTIL)]
+        return sorted(is_valid, key=lambda x: -x["em"])[:MAX_STORED]
 
-    def por(self, item):
+    def by(self, item):
         """Guarda o que chegou e devolve com o id; None quando é o mesmo de agora há pouco, ou quando o login já mandou demais."""
-        with self.trava:
-            L, agora = self._todos(), self.agora()
-            meus = [x for x in L if x["login"] == item["login"]]
-            if any((x["url"], x["texto"]) == (item["url"], item["texto"]) and agora - x["em"] < 60 for x in meus) or sum(agora - x["em"] < 3600 for x in meus) >= POR_HORA:
+        with self.lock:
+            L, now = self._all(), self.now()
+            mine_list = [x for x in L if x["login"] == item["login"]]
+            if any((x["url"], x["texto"]) == (item["url"], item["texto"]) and now - x["em"] < 60 for x in mine_list) or sum(now - x["em"] < 3600 for x in mine_list) >= PER_HOUR:
                 return None
-            x = {"id": secrets.token_hex(6), "login": item["login"], "em": agora, "nome": item.get("nome") or "", "url": item["url"], "texto": item["texto"], "receita": False}
-            self.gravar([x, *L])
+            x = {"id": secrets.token_hex(6), "login": item["login"], "em": now, "nome": item.get("nome") or "", "url": item["url"], "texto": item["texto"], "receita": False}
+            self.write([x, *L])
             return x
 
-    def mudar(self, mid, **campos):
+    def do_change(self, mid, **fields):
         """Muda o item (None num campo tira) e devolve como ficou; None se ele já saiu."""
-        with self.trava:
-            L = self._todos()
+        with self.lock:
+            L = self._all()
             x = next((x for x in L if x["id"] == mid), None)
             if x:
-                for k, v in campos.items():
+                for k, v in fields.items():
                     if v is None:
                         x.pop(k, None)
                     else:
                         x[k] = v
-                self.gravar(L)
+                self.write(L)
             return x
 
     def item(self, mid, login):
-        return next((x for x in self._todos() if x["id"] == mid and x["login"] == login), None)
+        return next((x for x in self._all() if x["id"] == mid and x["login"] == login), None)
 
-    def esperando(self, login):
+    def is_waiting(self, login):
         """O que esse login mandou e não guardou."""
-        return [x for x in self._todos() if x["login"] == login and not x.get("feito")]
+        return [x for x in self._all() if x["login"] == login and not x.get("feito")]
 
     @contextlib.contextmanager
-    def so_um(self, mid):
+    def only_one(self, mid):
         """O botão do celular e a tela ao mesmo tempo: só o primeiro guarda."""
-        with self.trava:
-            if mid in self.indo:
+        with self.lock:
+            if mid in self.is_going:
                 raise ValueError("Já estou guardando.")
-            self.indo.add(mid)
+            self.is_going.add(mid)
         try:
             yield
         finally:
-            with self.trava:
-                self.indo.discard(mid)
+            with self.lock:
+                self.is_going.discard(mid)

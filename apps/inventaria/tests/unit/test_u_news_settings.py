@@ -11,7 +11,7 @@ def ago(days=0.0, hours=0.0) -> str:
     return (datetime.now().astimezone() - timedelta(days=days, hours=hours)).isoformat(timespec="seconds")
 
 
-class Ligar(UnitBase):
+class Enable(UnitBase):
     def test_ligadas_de_inicio(self):
         self.assertTrue(server.news_enabled())
         server.need_news_on()  # não recusa
@@ -30,7 +30,7 @@ class Ligar(UnitBase):
         self.assertIn("A IA está desligada", e.exception.msg)
 
 
-class Intervalo(UnitBase):
+class Interval(UnitBase):
     def test_de_inicio_nao_confere_sozinho(self):
         self.assertEqual(server.news_every(), 0)
 
@@ -42,10 +42,10 @@ class Intervalo(UnitBase):
             self.assertEqual(server.news_every(), want, repr(v))
 
     def test_a_folga_de_um_dia_e_todo_dia(self):
-        self.assertEqual([server.folga_dias(n) for n in (1, 2, 7, 30)], [0.5, 1, 6, 29], "com 1, a de ontem não faz pular a de hoje")
+        self.assertEqual([server.leeway_days(n) for n in (1, 2, 7, 30)], [0.5, 1, 6, 29], "com 1, a de ontem não faz pular a de hoje")
 
 
-class Destino(UnitBase):
+class Destination(UnitBase):
     def test_todos_ou_uma_pessoa(self):
         for v, want in (("todos", "todos"), ("person.ana", "person.ana"), ("", ""), ("persistent", ""), ("mobile_app_celular_da_ana", ""),
                         ("person.Ana", ""), ("person.a/../b", ""), ("light.sala", ""), (None, "")):
@@ -57,7 +57,7 @@ class Destino(UnitBase):
         self.assertEqual(server.phone_notice.slug("Relógio  Zé!"), "relogio_ze")
 
 
-class Pessoas(UnitBase):
+class People(UnitBase):
     """O aviso vai para a pessoa: os celulares dela são os do app Home Assistant entre os rastreadores dela (como no
     ResolvIA e na CronologIA)."""
 
@@ -78,9 +78,9 @@ class Pessoas(UnitBase):
         self.assertEqual(carla["phones"], ["mobile_app_tablet_da_sala"])
 
     def test_rastreadores_tortos(self):
-        self.assertEqual(server.phone_notice.celulares(None, {"mobile_app_x"}, None), [])
-        self.assertEqual(server.phone_notice.celulares(["device_tracker.x", "device_tracker.x"], {"mobile_app_x"}, None), ["mobile_app_x"], "sem repetir")
-        self.assertEqual(server.phone_notice.celulares(["device_tracker.x"], {"mobile_app_x"}, {"device_tracker.x": None}), [], "rastreador sem aparelho")
+        self.assertEqual(server.phone_notice.phones(None, {"mobile_app_x"}, None), [])
+        self.assertEqual(server.phone_notice.phones(["device_tracker.x", "device_tracker.x"], {"mobile_app_x"}, None), ["mobile_app_x"], "sem repetir")
+        self.assertEqual(server.phone_notice.phones(["device_tracker.x"], {"mobile_app_x"}, {"device_tracker.x": None}), [], "rastreador sem aparelho")
 
     def test_cache_de_um_minuto(self):
         ha = self.fake_ha()
@@ -105,39 +105,39 @@ class Pessoas(UnitBase):
         self.assertIn("não está mais no Home Assistant", e.exception.msg)
 
 
-def abrir(news):
+def open_(news):
     """A pessoa abriu as novidades (o news_seen): nenhuma é mais Nova."""
     for n in news["novidades"]:
         n.pop("nova", None)
     return news
 
 
-class NovasEntradas(UnitBase):
+class NewEntries(UnitBase):
     """News_mark marca nova o que não estava na conferência anterior (pela fonte ou pelo título) e guarda o desde."""
     A = {"titulo": "Atualização 2.1", "fonte": "https://fab.exemplo/a"}
     B = {"titulo": "Modelo 2027", "fonte": "https://fab.exemplo/b"}
-    novas = staticmethod(lambda r: [n["titulo"] for n in r["novidades"] if n.get("nova")])
+    new_list = staticmethod(lambda r: [n["titulo"] for n in r["novidades"] if n.get("nova")])
 
     def test_sem_busca_anterior_tudo_e_novo(self):
         r = server.news_mark(None, {"produto": "X", "novidades": [self.A, self.B]}, at="2026-11-14T21:00:00-03:00")
-        self.assertEqual(self.novas(r), ["Atualização 2.1", "Modelo 2027"])
+        self.assertEqual(self.new_list(r), ["Atualização 2.1", "Modelo 2027"])
         self.assertEqual({n["desde"] for n in r["novidades"]}, {"2026-11-14T21:00:00-03:00"})
         self.assertEqual(r["produto"], "X")
 
     def test_a_mesma_fonte_nao_e_nova_e_fica_com_o_desde_de_antes(self):
-        antes = server.news_mark(None, {"novidades": [self.A]}, at="2026-11-01T10:00:00-03:00")
-        r = server.news_mark(antes, {"novidades": [self.A, self.B]}, at="2026-11-14T21:00:00-03:00")
-        self.assertEqual(self.novas(r), ["Atualização 2.1", "Modelo 2027"], "1.171.0: a A ainda não foi aberta: continua Nova")
+        before = server.news_mark(None, {"novidades": [self.A]}, at="2026-11-01T10:00:00-03:00")
+        r = server.news_mark(before, {"novidades": [self.A, self.B]}, at="2026-11-14T21:00:00-03:00")
+        self.assertEqual(self.new_list(r), ["Atualização 2.1", "Modelo 2027"], "1.171.0: a A ainda não foi aberta: continua Nova")
         self.assertEqual(r["novas_agora"], 1, "nova desta vez, só a B")
         self.assertEqual([n["desde"] for n in r["novidades"]], ["2026-11-01T10:00:00-03:00", "2026-11-14T21:00:00-03:00"])
-        abrir(r)
-        de_novo = server.news_mark(r, {"novidades": [self.A, self.B]})
-        self.assertEqual((self.novas(de_novo), de_novo["novas_agora"]), ([], 0), "aberto e conferido de novo sem nada novo: nenhuma nova")
+        open_(r)
+        once_more = server.news_mark(r, {"novidades": [self.A, self.B]})
+        self.assertEqual((self.new_list(once_more), once_more["novas_agora"]), ([], 0), "aberto e conferido de novo sem nada novo: nenhuma nova")
 
     def test_o_mesmo_titulo_com_outra_fonte_nao_e_novo(self):
-        antes = {"novidades": [{"titulo": "ATUALIZAÇÃO 2.1", "fonte": "https://outro.exemplo/x"}]}
-        r = server.news_mark(antes, {"novidades": [self.A]})
-        self.assertEqual(self.novas(r), [])
+        before = {"novidades": [{"titulo": "ATUALIZAÇÃO 2.1", "fonte": "https://outro.exemplo/x"}]}
+        r = server.news_mark(before, {"novidades": [self.A]})
+        self.assertEqual(self.new_list(r), [])
         self.assertNotIn("desde", r["novidades"][0], "guardada antes da 1.62.0: sem o desde")
 
     def test_nada_achado(self):
@@ -145,80 +145,80 @@ class NovasEntradas(UnitBase):
 
     def test_as_apagadas_nao_entram(self):
         """As que a pessoa apagou (pela fonte ou pelo título) ficam de fora, e apagadas diz quantas."""
-        r = server.news_mark(None, {"novidades": [self.A, self.B]}, fora=[server.fold("ATUALIZAÇÃO 2.1")])
+        r = server.news_mark(None, {"novidades": [self.A, self.B]}, outside=[server.fold("ATUALIZAÇÃO 2.1")])
         self.assertEqual(([n["titulo"] for n in r["novidades"]], r["apagadas"]), (["Modelo 2027"], 1))
-        r = server.news_mark(None, {"novidades": [self.A, self.B]}, fora=["https://fab.exemplo/b"])
+        r = server.news_mark(None, {"novidades": [self.A, self.B]}, outside=["https://fab.exemplo/b"])
         self.assertEqual(([n["titulo"] for n in r["novidades"]], r["apagadas"]), (["Atualização 2.1"], 1))
 
 
-class JaLidas(UnitBase):
+class AlreadyRead(UnitBase):
     """A IA escreve a mesma novidade de outro jeito a cada busca."""
     AT1, AT2 = "2026-12-09T21:40:00-03:00", "2026-12-11T10:00:00-03:00"
-    ANTES = {"produto": "Fone Exemplo Som 720 branco", "novidades": [
+    BEFORE = {"produto": "Fone Exemplo Som 720 branco", "novidades": [
         {"tipo": "atualizacao", "titulo": "App Exemplo Fones 5.38 passa a suportar o Som 720", "data": "2026-10-26", "fonte": "https://suporte.exemplo.com/app"},
         {"tipo": "sucessor", "titulo": "Exemplo lança o Som 730, sucessor do 720", "data": "2026-02", "fonte": "https://www.blog-a.exemplo/som-730"},
         {"tipo": "atualizacao", "titulo": "Firmware 4.2.0 do Som 720", "data": "2026-01-30", "fonte": "https://suporte.exemplo.com/fw"}]}
-    novas = staticmethod(lambda r: [n["titulo"] for n in r["novidades"] if n.get("nova")])
+    new_list = staticmethod(lambda r: [n["titulo"] for n in r["novidades"] if n.get("nova")])
 
-    def lida(self):
-        return abrir(server.news_mark(None, self.ANTES, at=self.AT1))
+    def read(self):
+        return open_(server.news_mark(None, self.BEFORE, at=self.AT1))
 
     def test_a_mesma_escrita_de_outro_jeito_nao_e_nova(self):
-        r = server.news_mark(self.lida(), {"produto": "Fone Exemplo Som 720", "novidades": [
+        r = server.news_mark(self.read(), {"produto": "Fone Exemplo Som 720", "novidades": [
             {"tipo": "atualizacao", "titulo": "Aplicativo Exemplo Fones 5.38 com suporte ao Som 720", "data": "2026-10-26", "fonte": "https://suporte.exemplo.com/fones-app"},
             {"tipo": "sucessor", "titulo": "Som 730 substitui o Som 720", "data": "2026-02", "fonte": "https://blog-b.exemplo/730"},
             {"tipo": "atualizacao", "titulo": "Firmware 4.2.0 do Som 720", "data": "2026-01-30", "fonte": "http://suporte.exemplo.com/fw/?utm=x"}]}, at=self.AT2)
-        self.assertEqual((self.novas(r), r["novas_agora"]), ([], 0))
+        self.assertEqual((self.new_list(r), r["novas_agora"]), ([], 0))
         self.assertEqual({n["desde"] for n in r["novidades"]}, {self.AT1}, "o desde fica o da primeira vez (a versão, o modelo, a página)")
         self.assertEqual(r["visto_ate"], "2026-10-26")
 
     def test_a_de_antes_da_ultima_lida_nao_e_nova(self):
         """A que não estava, mas é de antes da mais recente que a pessoa já viu: não é novidade desde a última leitura."""
-        r = server.news_mark(self.lida(), {"novidades": [
+        r = server.news_mark(self.read(), {"novidades": [
             {"tipo": "recall", "titulo": "Recall de carregadores", "data": "2026-09", "fonte": "https://c.exemplo/recall"},
             {"tipo": "lancamento", "titulo": "Capa nova à venda", "data": "2026-10-26", "fonte": "https://c.exemplo/capa"}]}, at=self.AT2)
-        self.assertEqual((self.novas(r), r["novas_agora"]), ([], 0))
+        self.assertEqual((self.new_list(r), r["novas_agora"]), ([], 0))
         self.assertEqual({n["desde"] for n in r["novidades"]}, {self.AT2}, "é a primeira vez que aparecem")
 
     def test_o_que_saiu_depois_da_ultima_lida_e_nova(self):
-        r = server.news_mark(self.lida(), {"novidades": [
+        r = server.news_mark(self.read(), {"novidades": [
             {"tipo": "atualizacao", "titulo": "Firmware 4.3.0 do Som 720", "data": "2026-12-05", "fonte": "https://suporte.exemplo.com/fw"},
             {"tipo": "atualizacao", "titulo": "Firmware 4.2.0 do Som 720", "data": "2026-01-30", "fonte": "https://suporte.exemplo.com/fw"},
             {"tipo": "lancamento", "titulo": "Edição limitada em azul", "data": "2026-11", "fonte": "https://c.exemplo/azul"},
             {"tipo": "lancamento", "titulo": "Sem data", "data": "", "fonte": "https://c.exemplo/sem-data"}]}, at=self.AT2)
-        self.assertEqual(self.novas(r), ["Firmware 4.3.0 do Som 720", "Edição limitada em azul", "Sem data"],
+        self.assertEqual(self.new_list(r), ["Firmware 4.3.0 do Som 720", "Edição limitada em azul", "Sem data"],
                          "outra versão na mesma página é outra novidade; depois da última lida e sem data, Nova")
         self.assertEqual(r["novas_agora"], 3)
 
     def test_so_o_site_nao_basta(self):
         """Duas novidades que citam só o site (sem o caminho) não são a mesma."""
-        antes = abrir(server.news_mark(None, {"novidades": [{"tipo": "lancamento", "titulo": "Cor nova", "data": "", "fonte": "https://c.exemplo"}]}))
-        r = server.news_mark(antes, {"novidades": [{"tipo": "dica", "titulo": "Modo noturno chega", "data": "", "fonte": "https://www.c.exemplo/"}]})
-        self.assertEqual(self.novas(r), ["Modo noturno chega"])
+        before = open_(server.news_mark(None, {"novidades": [{"tipo": "lancamento", "titulo": "Cor nova", "data": "", "fonte": "https://c.exemplo"}]}))
+        r = server.news_mark(before, {"novidades": [{"tipo": "dica", "titulo": "Modo noturno chega", "data": "", "fonte": "https://www.c.exemplo/"}]})
+        self.assertEqual(self.new_list(r), ["Modo noturno chega"])
 
     def test_o_mesmo_site_dia_e_tipo(self):
-        antes = abrir(server.news_mark(None, {"novidades": [{"tipo": "recall", "titulo": "Chamado para troca", "data": "2026-11-03", "fonte": "https://c.exemplo/a"}]}))
-        r = server.news_mark(antes, {"novidades": [{"tipo": "recall", "titulo": "Fabricante convoca donos", "data": "2026-11-03", "fonte": "https://c.exemplo/b"}]})
-        self.assertEqual(self.novas(r), [])
+        before = open_(server.news_mark(None, {"novidades": [{"tipo": "recall", "titulo": "Chamado para troca", "data": "2026-11-03", "fonte": "https://c.exemplo/a"}]}))
+        r = server.news_mark(before, {"novidades": [{"tipo": "recall", "titulo": "Fabricante convoca donos", "data": "2026-11-03", "fonte": "https://c.exemplo/b"}]})
+        self.assertEqual(self.new_list(r), [])
 
     def test_o_visto_ate_fica_depois_de_apagar(self):
         """news_seen guarda até onde a pessoa leu; sem nenhuma lida, não há visto_ate."""
-        self.assertEqual(server.news_visto_ate(server.news_mark(None, self.ANTES)), "")
-        self.assertEqual(server.news_visto_ate({"visto_ate": "2026-03", "novidades": [{"data": "2026-01-02"}]}), "2026-03")
-        self.assertEqual(server.news_visto_ate(None), "")
-        self.assertEqual(server.news_dia("2026-03", True), (2026, 3, 31))
-        self.assertIsNone(server.news_dia("março"))
+        self.assertEqual(server.news_seen_until(server.news_mark(None, self.BEFORE)), "")
+        self.assertEqual(server.news_seen_until({"visto_ate": "2026-03", "novidades": [{"data": "2026-01-02"}]}), "2026-03")
+        self.assertEqual(server.news_seen_until(None), "")
+        self.assertEqual(server.news_day("2026-03", True), (2026, 3, 31))
+        self.assertIsNone(server.news_day("março"))
         r = server.news_mark({"visto_ate": "2026-10-26", "novidades": []}, {"novidades": [
             {"tipo": "dica", "titulo": "Dica antiga", "data": "2026-10", "fonte": "https://c.exemplo/d"}]})
-        self.assertEqual(self.novas(r), [], "as apagadas saíram, e o visto_ate de antes vale")
+        self.assertEqual(self.new_list(r), [], "as apagadas saíram, e o visto_ate de antes vale")
 
     def test_paginas(self):
-        self.assertEqual(server.news_pagina("HTTPS://www.Exemplo.com/a/?x=1#y"), "exemplo.com/a")
-        self.assertEqual(server.news_pagina(""), "")
-        self.assertEqual(server.news_palavras("O Som 720 da Exemplo, v1.2", server.news_palavras("Exemplo Som")), {"720", "v1.2"})
+        self.assertEqual(server.news_page("HTTPS://www.Exemplo.com/a/?x=1#y"), "exemplo.com/a")
+        self.assertEqual(server.news_page(""), "")
+        self.assertEqual(server.news_words("O Som 720 da Exemplo, v1.2", server.news_words("Exemplo Som")), {"720", "v1.2"})
 
 
-class Aviso(UnitBase):
+class Notice(UnitBase):
     def test_texto(self):
         with mock.patch.object(server.socket, "gethostname", return_value="a1b2c3d4-inventario"):
             n = server.news_notice(3)
@@ -277,22 +277,22 @@ class Aviso(UnitBase):
             self.assertEqual((e.exception.status, e.exception.msg), (400, "Escolha quem avisar."))
 
 
-class Sozinho(UnitBase):
+class Alone(UnitBase):
     """Conferir sozinho a cada N dias, no horário (hora local do servidor), pela última conferência que terminou."""
 
     def setUp(self):
         super().setUp()
         self.store.settings.update(news_every=7, news_hora="10:00")
 
-    def ultima(self, at, tentativa=None):
+    def last(self, at, attempt=None):
         d = server.news_read()
         d["ultima"] = {"at": at.isoformat() if at else None, "conferidos": 1} if at else None
-        if tentativa:
-            d["auto_tentativa"] = tentativa.isoformat()
+        if attempt:
+            d["auto_tentativa"] = attempt.isoformat()
         server.write_json_atomic(server.NEWS_FILE, d)
 
-    def due(self, quando):
-        return server.news_auto_due(quando.timestamp())
+    def due(self, when):
+        return server.news_auto_due(when.timestamp())
 
     def test_nunca_conferido_confere_hoje_no_horario(self):
         self.assertFalse(self.due(datetime(2026, 11, 4, 9, 59)), "antes do horário, espera")
@@ -311,7 +311,7 @@ class Sozinho(UnitBase):
                 self.store.settings[key] = True
 
     def test_a_cada_n_dias_no_horario(self):
-        self.ultima(datetime(2026, 11, 4, 10, 3))  # a última terminou às 10h03 de 4/11
+        self.last(datetime(2026, 11, 4, 10, 3))  # a última terminou às 10h03 de 4/11
         self.assertFalse(self.due(datetime(2026, 11, 7, 12, 0)), "3 dias depois: espera")
         self.assertFalse(self.due(datetime(2026, 11, 11, 9, 59)), "no 7º dia, antes do horário: espera")
         self.assertTrue(self.due(datetime(2026, 11, 11, 10, 0)), "no 7º dia, no horário: confere (não escorrega os 3 minutos)")
@@ -326,36 +326,36 @@ class Sozinho(UnitBase):
         for v in ("25:00", "9h", "", None, 930):
             with self.subTest(v=v):
                 self.store.settings["news_hora"] = v
-                self.assertEqual(server.news_hora(), "10:00")
+                self.assertEqual(server.news_hour(), "10:00")
 
     def test_depois_de_uma_tentativa_espera_6_horas(self):
-        self.ultima(datetime(2026, 11, 1, 8, 0), tentativa=datetime(2026, 11, 11, 10, 0))
+        self.last(datetime(2026, 11, 1, 8, 0), attempt=datetime(2026, 11, 11, 10, 0))
         self.assertFalse(self.due(datetime(2026, 11, 11, 12, 0)))
         self.assertTrue(self.due(datetime(2026, 11, 11, 16, 1)))
 
 
-class QuemRecebe(UnitBase):
+class WhoReceives(UnitBase):
     """Avisar no celular e Quem recebe (as pessoas da casa, uma ou várias); quem vinha do jeito antigo (news_notify)
     continua recebendo."""
 
     def test_de_inicio_desligado_e_ninguem(self):
-        self.assertEqual((server.news_aviso(), server.news_para(), server.news_para_salvo()), (False, [], []))
+        self.assertEqual((server.news_notice_text(), server.news_for(), server.news_for_saved()), (False, [], []))
 
     def test_escolhidas(self):
         self.store.settings.update(news_aviso=True, news_para=["person.ana", "person.beto", "person.ana", "x", 3, "person.Ana"])
-        self.assertEqual(server.news_para(), ["person.ana", "person.beto"], "só pessoas, sem repetir")
-        self.assertEqual(server.news_para_salvo(), ["person.ana", "person.beto"])
-        self.assertTrue(server.news_aviso())
+        self.assertEqual(server.news_for(), ["person.ana", "person.beto"], "só pessoas, sem repetir")
+        self.assertEqual(server.news_for_saved(), ["person.ana", "person.beto"])
+        self.assertTrue(server.news_notice_text())
 
     def test_do_jeito_antigo(self):
         self.store.settings["news_notify"] = "person.carla"
-        self.assertEqual((server.news_aviso(), server.news_para(), server.news_para_salvo()), (True, ["person.carla"], ["person.carla"]))
+        self.assertEqual((server.news_notice_text(), server.news_for(), server.news_for_saved()), (True, ["person.carla"], ["person.carla"]))
         self.fake_ha()
         self.store.settings["news_notify"] = "todos"
-        self.assertEqual(server.news_para_salvo(), ["todos"], "a tela marca todas as pessoas com celular")
-        self.assertEqual(server.news_para(), ["person.ana", "person.beto", "person.carla"], "todas as pessoas da casa")
+        self.assertEqual(server.news_for_saved(), ["todos"], "a tela marca todas as pessoas com celular")
+        self.assertEqual(server.news_for(), ["person.ana", "person.beto", "person.carla"], "todas as pessoas da casa")
         self.store.settings["news_aviso"] = False
-        self.assertFalse(server.news_aviso(), "desligado vale sobre o jeito antigo")
+        self.assertFalse(server.news_notice_text(), "desligado vale sobre o jeito antigo")
 
     def test_avisa_os_celulares_de_quem_recebe(self):
         self.fake_ha()

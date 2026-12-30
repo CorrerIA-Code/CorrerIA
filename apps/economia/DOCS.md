@@ -124,7 +124,7 @@ Ligue em **Mais › Configurações › Opções › Lista de compras** (desliga
 - «Costuma ter leite e glúten. Leia o rótulo por causa de Beto»: um produto que varia de uma marca para outra.
 - «Leia o rótulo por causa de Beto»: o código não está na base ou está sem os ingredientes.
 
-A base é feita por voluntários e tem falhas. **Um item sem aviso não está liberado: leia sempre o rótulo.** Para a internet vai só o número do código de barras.
+A base é feita por voluntários e tem falhas. **Sem aviso não quer dizer que pode: leia sempre o rótulo.** Para a internet vai só o número do código de barras.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/camera.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Foto do que vocês compram
 
@@ -487,7 +487,7 @@ O **App Key** e o **App Secret** da API de afiliados. Crie a conta em portals.al
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/brave.webp" width="260" alt="A chave do Brave Search"></p>
 
-Acha o site das lojas que o mapa trouxe sem ele, sem IA. Crie a chave em api-dashboard.search.brave.com, no plano **Search**. O Brave pede um cartão e dá US$ 5 de crédito por mês, cerca de 1.000 buscas. Cada loja sem site gasta uma, e a resposta fica guardada por 30 dias. O EconomIA conta as buscas que fez no mês; o crédito que resta aparece no site do Brave.
+Acha o site das lojas que o mapa trouxe sem ele, sem IA. Crie a chave em api-dashboard.search.brave.com, no plano **Search**. O Brave pede um cartão e dá um crédito por mês. Cada loja sem site gasta uma, e a resposta fica guardada por 30 dias. O EconomIA conta as buscas que fez no mês; quanto é o crédito e quanto resta, o site do Brave mostra.
 
 ### Instagram
 
@@ -837,7 +837,7 @@ actions:
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/database.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Dados
 
-Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup são de todos. **Baixar banco**, **Importar**, **Ver backups**, **Versões anteriores** e **Começar do zero** aparecem só para quem administra o Home Assistant.
+Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup são de todos. **Baixar banco de dados**, **Importar**, **Ver backups**, **Versões anteriores** e **Começar do zero** aparecem só para quem administra o Home Assistant.
 
 ### Exportar
 
@@ -849,7 +849,7 @@ Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup sã
 
 As chaves das Integrações não vão junto.
 
-**Baixar banco**: uma cópia do banco de dados (SQLite), para consultar. O Importar não lê esse arquivo. Veja **O banco de dados**, abaixo.
+**Baixar banco de dados**: uma cópia do banco de dados (SQLite), para consultar. O Importar não lê esse arquivo. Veja **O banco de dados**, abaixo.
 
 ### Backup na pasta share
 
@@ -859,7 +859,7 @@ As chaves das Integrações não vão junto.
 
 **Criar backup sozinho**, ligado de início, cria um por semana. O que você criou no botão conta como o da semana. Ficam os 10 últimos. Com menos de 2 GB livres no Home Assistant, ele espera, e a tela avisa; o **Criar backup** continua valendo.
 
-O backup leva a lista, o perfil, os ajustes e a última busca. As chaves das integrações ficam de fora.
+O backup leva a lista, o perfil, as configurações e a última busca. As chaves das integrações ficam de fora.
 
 Quem não preencheu nada não ganha backup sozinho.
 
@@ -867,7 +867,7 @@ Quem não preencheu nada não ganha backup sozinho.
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/importar-dados.webp" width="260" alt="O cartão Importar"></p>
 
-Escolha o `.json` ou a planilha (Excel) do Exportar. O `.json` traz tudo de volta: itens repetidos não duplicam, as datas de compra novas entram, e o perfil só entra para quem ainda não tem um. Para levar também os ajustes e os preços, use o **Backup**.
+Escolha o `.json` ou a planilha (Excel) do Exportar. O `.json` traz tudo de volta: itens repetidos não duplicam, as datas de compra novas entram, e o perfil só entra para quem ainda não tem um. Para levar também as configurações e os preços, use o **Backup**.
 
 ### Versões anteriores
 
@@ -891,7 +891,7 @@ Um cartão onde o EconomIA começa diz **Os dados não abriram** e de quando é 
 Tudo fica num banco SQLite, o `/data/economia.db`, que entra no backup do Home Assistant. As chaves, as fotos e o que o EconomIA guarda por uns dias para não buscar de novo ficam em arquivos à parte.
 
 - **A cópia do dia**: uma vez por dia, o EconomIA guarda uma cópia do banco ao lado (`/data/economia-copia.db`). Se o banco estragar, o que não abrir volta dela.
-- **Baixar banco**, em **Exportar**: uma cópia para abrir num programa como o DB Browser for SQLite, que é grátis. O Excel e o Power BI abrem com o driver ODBC do SQLite. Use as visões, que já têm as colunas com nome. Mudar esse arquivo não muda nada no EconomIA.
+- **Baixar banco de dados**, em **Exportar**: uma cópia para abrir num programa como o DB Browser for SQLite, que é grátis. O Excel e o Power BI abrem com o driver ODBC do SQLite. Use as visões, que já têm as colunas com nome. Mudar esse arquivo não muda nada no EconomIA.
   - As visões: `v_lista`, `v_compras`, `v_historico`, `v_reposicao`, `v_cupons`, `v_precos_das_lojas`, `v_ofertas`, `v_precos_por_dia`, `v_pagos`, `v_gastos` e `v_uso_ia`.
 - **Os arquivos de antes do banco**: em quem já usava o EconomIA sem o banco de dados, a primeira abertura passa tudo para ele. Os arquivos de antes ficam em `/data/antes-do-sqlite`, e o EconomIA nunca os apaga. Se algo não bater (falta de espaço, por exemplo), o EconomIA continua com os arquivos de antes, avisa na aba **Dados** e tenta de novo quando reiniciar.
 - **Voltar a uma versão do EconomIA sem o banco**: antes, toque em **Criar backup**. Na versão antiga, abra **Ver backups** e toque em **Restaurar**. Ao atualizar de novo, vale o que foi usado por último, e o outro fica em **Versões anteriores**.

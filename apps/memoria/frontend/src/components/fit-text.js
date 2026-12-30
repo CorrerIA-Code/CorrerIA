@@ -25,20 +25,20 @@ export const FitText = (Base) => class extends Base {
    * inteira e o nome ficar em três linhas; o mais comprido segue em mais linhas (antes, «…»), e a letra só diminui de novo (até 14 px) se ele ou uma
    * palavra ainda não cabe na capa. Só a palavra que nem assim cabe quebra no meio.
    */
-  _fitCapas() {
-    const passa = (b) => b.scrollWidth > b.clientWidth;
-    const naoCabe = (b) => b.closest(".cover").scrollHeight > b.closest(".cover").clientHeight;
+  _fitCovers() {
+    const passes = (b) => b.scrollWidth > b.clientWidth;
+    const doesNotFit = (b) => b.closest(".cover").scrollHeight > b.closest(".cover").clientHeight;
     // todas de uma vez, primeiro lendo e depois mudando: uma por uma, a tela era medida de novo a cada capa
-    let nomes = [...this.renderRoot.querySelectorAll(".cover .sticker b")]
+    let names = [...this.renderRoot.querySelectorAll(".cover .sticker b")]
       .map((b) => [b, b.clientWidth, `${b.textContent}|${b.clientWidth}`])
-      .filter(([b, larg, chave]) => larg && b.dataset.fit !== chave)
-      .map(([b, , chave]) => ((b.dataset.fit = chave), b.removeAttribute("style"), b));
-    let antes = 25;
+      .filter(([b, wid, key]) => wid && b.dataset.fit !== key)
+      .map(([b, , key]) => ((b.dataset.fit = key), b.removeAttribute("style"), b));
+    let before = 25;
     for (const px of [22, 20, 18, 16, 14]) {
-      nomes = nomes.filter((b) => passa(b) || (px >= 20 ? b.clientHeight > antes * 3.7 : naoCabe(b))); // 3,7 letras: mais de três linhas
-      for (const b of nomes) b.style.fontSize = `${px}px`;
-      antes = px;
+      names = names.filter((b) => passes(b) || (px >= 20 ? b.clientHeight > before * 3.7 : doesNotFit(b))); // 3,7 letras: mais de três linhas
+      for (const b of names) b.style.fontSize = `${px}px`;
+      before = px;
     }
-    for (const b of nomes.filter(passa)) b.style.cssText = "font-size: 20px; overflow-wrap: anywhere";
+    for (const b of names.filter(passes)) b.style.cssText = "font-size: 20px; overflow-wrap: anywhere";
   }
 };

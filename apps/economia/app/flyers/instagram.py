@@ -20,19 +20,19 @@ from shared import api_versions
 # vez pela IA de fotos e guardado até vencer. Raspar o Instagram sem a API não é permitido.
 GRAPH = os.environ.get("OFERTAS_GRAPH", "https://graph.facebook.com/{v}")  # a versão vem da tabela (shared/api_versions.py)
 INSTAGRAM = os.path.join(settings.DATA, "instagram.json")
-INSTA_DIAS = 8
-MAX_INSTA_NOVOS = 3
-LEGENDA_OFERTA = re.compile(r"(?i)(oferta|promo|encarte|v[aá]lid|imbat|pre[cç]o|desconto|sald[aã]o|show de|feir[aã]o|"
+INSTA_DAYS = 8
+MAX_NEW_INSTA = 3
+OFFER_CAPTION = re.compile(r"(?i)(oferta|promo|encarte|v[aá]lid|imbat|pre[cç]o|desconto|sald[aã]o|show de|feir[aã]o|"
                             r"ter[cç]a|quarta|quinta|sexta|fim de semana|semana|R\$|a[cç]ougue|hortifr|leve \d)")
 
 
-def insta_chave():
-    i = keys.segredos().get("instagram") or {}
+def insta_key():
+    i = keys.secret_keys().get("instagram") or {}
     return str(i.get("token") or "").strip() or None, str(i.get("ig_id") or "").strip() or None
 
 
-def insta_pronto():
-    t, ig = insta_chave()
+def insta_ready():
+    t, ig = insta_key()
     return bool(t and ig)
 
 
@@ -48,30 +48,30 @@ def insta_handle(u):
 EXPIRED = "venceu ou foi cancelada"
 
 
-def graph_get(caminho, params, token, timeout=25):
+def graph_get(full_path, params, token, timeout=25):
     q = urllib.parse.urlencode(dict(params, access_token=token))
-    req = urllib.request.Request(f"{api_versions.address('meta_graph', GRAPH)}/{caminho.lstrip('/')}?{q}", headers={"Accept": "application/json"})
+    req = urllib.request.Request(f"{api_versions.address('meta_graph', GRAPH)}/{full_path.lstrip('/')}?{q}", headers={"Accept": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            return json.loads(web._le(r, 6_000_000).decode("utf-8") or "{}")
+            return json.loads(web._read_it(r, 6_000_000).decode("utf-8") or "{}")
     except urllib.error.HTTPError as e:
         try:
-            err = json.loads(web._le(e, 100_000).decode("utf-8") or "{}").get("error") or {}
+            err = json.loads(web._read_it(e, 100_000).decode("utf-8") or "{}").get("error") or {}
         except (ValueError, OSError):
             err = {}
         c, msg = err.get("code"), str(err.get("message") or "")
         if c == 190:
-            raise settings.ErroBusca(f"A chave do Instagram {EXPIRED}. Gere outra e cole em Mais › Configurações › Integrações › Mais fontes de preço.") from e
+            raise settings.SearchError(f"A chave do Instagram {EXPIRED}. Gere outra e cole em Mais › Configurações › Integrações › Mais fontes de preço.") from e
         if c in (4, 17, 32, 613):
-            raise settings.ErroBusca("O Instagram pediu para esperar (limite de consultas). Tento de novo mais tarde.") from e
+            raise settings.SearchError("O Instagram pediu para esperar (limite de consultas). Tento de novo mais tarde.") from e
         if c == 110 or err.get("error_subcode") == 2207013 or "cannot find user" in msg.lower():
-            raise settings.ErroBusca("conta não encontrada ou não é comercial (a API só lê contas comerciais e de criador)") from e
+            raise settings.SearchError("conta não encontrada ou não é comercial (a API só lê contas comerciais e de criador)") from e
         if c in (10, 200) or "permission" in msg.lower():
-            raise settings.ErroBusca("a chave não tem as permissões instagram_basic, instagram_manage_insights, pages_show_list e pages_read_engagement") from e
-        raise settings.ErroBusca(settings.com_motivo("O Instagram recusou o pedido. Veja o motivo no Registro do EconomIA.", f"{e.code}: {msg}")) from e
+            raise settings.SearchError("a chave não tem as permissões instagram_basic, instagram_manage_insights, pages_show_list e pages_read_engagement") from e
+        raise settings.SearchError(settings.with_reason("O Instagram recusou o pedido. Veja o motivo no Registro do EconomIA.", f"{e.code}: {msg}")) from e
 
 
-def insta_conta(token):
+def insta_account(token):
     """A conta profissional do Instagram ligada a uma página do Facebook da chave: (id, usuário)."""
     d = graph_get("me/accounts", {"fields": "name,instagram_business_account{id,username}", "limit": 50}, token)
     for pg in d.get("data") or []:
@@ -81,77 +81,77 @@ def insta_conta(token):
     return None, None
 
 
-def insta_validade(token):
+def insta_validity(token):
     try:
         d = (graph_get("debug_token", {"input_token": token}, token, timeout=15).get("data") or {})
-    except settings.ErroBusca:
+    except settings.SearchError:
         return ""
     exp = d.get("data_access_expires_at") if not d.get("expires_at") else d.get("expires_at")
     if d.get("expires_at") == 0:
         return " A chave não vence."
     if exp:
-        dia = (datetime.fromtimestamp(int(exp), timezone.utc) - timedelta(hours=3)).strftime("%d/%m/%Y")
-        return f" A chave vale até {dia}."
+        day = (datetime.fromtimestamp(int(exp), timezone.utc) - timedelta(hours=3)).strftime("%d/%m/%Y")
+        return f" A chave vale até {day}."
     return ""
 
 
 def testar_instagram():
-    token, ig = insta_chave()
+    token, ig = insta_key()
     if not token:
         return {"ok": False, "msg": "Falta a chave do Instagram."}
     try:
-        usuario = (keys.segredos().get("instagram") or {}).get("usuario")
+        user_id = (keys.secret_keys().get("instagram") or {}).get("usuario")
         if not ig:
-            ig, usuario = insta_conta(token)
+            ig, user_id = insta_account(token)
             if not ig:
                 return {"ok": False, "msg": "A chave funciona, mas não achei conta profissional do Instagram ligada a uma página do Facebook. "
                                             "Ligue a conta à página (no app do Instagram: Configurações › Central de contas) e gere a chave de novo."}
-            seg = keys.segredos()
-            seg["instagram"] = dict(seg.get("instagram") or {}, ig_id=ig, usuario=usuario)
-            keys.grava_segredos(seg)
+            sec = keys.secret_keys()
+            sec["instagram"] = dict(sec.get("instagram") or {}, ig_id=ig, usuario=user_id)
+            keys.write_secrets(sec)
         d = graph_get(ig, {"fields": "business_discovery.username(instagram){username,media_count}"}, token)
         if not (d.get("business_discovery") or {}).get("username"):
             return {"ok": False, "msg": "O Instagram não respondeu como esperado."}
-    except settings.ErroBusca as e:
+    except settings.SearchError as e:
         return {"ok": False, "msg": str(e)}
     except Exception as e:  # noqa: BLE001
-        return {"ok": False, "msg": settings.com_motivo(settings.SEM_TESTAR, f"Instagram: {e}")}
-    return {"ok": True, "msg": f"Pronta: conta @{usuario or '?'}. Consigo ler os posts das contas comerciais das lojas." + insta_validade(token)}
+        return {"ok": False, "msg": settings.with_reason(settings.NO_TESTING, f"Instagram: {e}")}
+    return {"ok": True, "msg": f"Pronta: conta @{user_id or '?'}. Consigo ler os posts das contas comerciais das lojas." + insta_validity(token)}
 
 
-def insta_posts(handle, cache, forcar=False):
+def insta_posts(handle, cache, force=False):
     """Posts recentes de uma conta comercial, guardados por 12 horas: (posts, erro)."""
-    token, ig = insta_chave()
-    contas = cache.setdefault("contas", {})
-    c = contas.get(handle) or {}
-    meio_dia = (datetime.now(timezone.utc) - timedelta(hours=12)).isoformat(timespec="seconds")
-    if c.get("em", "") >= meio_dia and not forcar:
+    token, ig = insta_key()
+    accounts = cache.setdefault("contas", {})
+    c = accounts.get(handle) or {}
+    half_day = (datetime.now(timezone.utc) - timedelta(hours=12)).isoformat(timespec="seconds")
+    if c.get("em", "") >= half_day and not force:
         return c.get("posts") or [], c.get("erro")
-    campos = ("business_discovery.username(" + handle + "){username,media.limit(12)"
+    fields = ("business_discovery.username(" + handle + "){username,media.limit(12)"
               "{id,caption,media_type,media_url,permalink,timestamp,children{media_type,media_url}}}")
     try:
-        d = graph_get(ig, {"fields": campos}, token)
+        d = graph_get(ig, {"fields": fields}, token)
         posts = (((d.get("business_discovery") or {}).get("media") or {}).get("data") or [])
-        contas[handle] = {"em": dates.agora(), "posts": posts}
-        if keys.recusa_da_chave("instagram"):
-            keys.anota_recusa("instagram", {"ok": True})
+        accounts[handle] = {"em": dates.now(), "posts": posts}
+        if keys.key_refusal("instagram"):
+            keys.note_refusal("instagram", {"ok": True})
         return posts, None
-    except settings.ErroBusca as e:
+    except settings.SearchError as e:
         if EXPIRED in str(e):
-            keys.anota_recusa("instagram", {"ok": False, "msg": str(e)})  # o cartão e a busca dizem, até entrar outra chave
-        contas[handle] = {"em": dates.agora(), "posts": [], "erro": str(e)}
+            keys.note_refusal("instagram", {"ok": False, "msg": str(e)})  # o cartão e a busca dizem, até entrar outra chave
+        accounts[handle] = {"em": dates.now(), "posts": [], "erro": str(e)}
         return [], str(e)
 
 
-def posts_encarte(posts):
+def flyer_posts(posts):
     """Posts de oferta dos últimos dias, pela legenda: [{id, url, de, imgs, legenda}] (até 3)."""
-    limite = (datetime.now(timezone.utc) - timedelta(days=INSTA_DIAS)).date().isoformat()
+    limit = (datetime.now(timezone.utc) - timedelta(days=INSTA_DAYS)).date().isoformat()
     out = []
     for p in posts:
         if not isinstance(p, dict) or p.get("media_type") not in ("IMAGE", "CAROUSEL_ALBUM"):
             continue
         ts = str(p.get("timestamp") or "")[:10]
-        if not ts or ts < limite or not LEGENDA_OFERTA.search(str(p.get("caption") or "")):
+        if not ts or ts < limit or not OFFER_CAPTION.search(str(p.get("caption") or "")):
             continue
         if p["media_type"] == "IMAGE":
             imgs = [p.get("media_url")]
@@ -163,105 +163,105 @@ def posts_encarte(posts):
     return out[:3]
 
 
-def lojas_instagram(cfg, cats=None, categorias=None):
+def instagram_stores(cfg, cats=None, categories=None):
     """As lojas que você acompanha e que têm Instagram (do mapa ou informado por você): [{nome, categoria, handle}]."""
-    lojas_cfg = cfg.get("lojas") or {}
-    ignorar, manter = set(lojas_cfg.get("ignorar") or []), set(lojas_cfg.get("manter") or [])
+    stores_cfg = cfg.get("lojas") or {}
+    ignore, keep = set(stores_cfg.get("ignorar") or []), set(stores_cfg.get("manter") or [])
     try:
-        raio = float(cfg.get("raio_km") or 2)
+        radius = float(cfg.get("raio_km") or 2)
     except (TypeError, ValueError):
-        raio = 2.0
-    out, vistos = [], set()
-    for a in lojas_cfg.get("adicionar") or []:
+        radius = 2.0
+    out, seen_items = [], set()
+    for a in stores_cfg.get("adicionar") or []:
         h = insta_handle(a.get("site")) if isinstance(a, dict) else None
-        if h and h not in vistos and (cats is None or a.get("categoria") in cats):
-            vistos.add(h)
-            out.append({"nome": text.texto(a.get("nome"), 60).split(",")[0].strip(), "categoria": a.get("categoria") or "mercados", "handle": h})
-    if categorias is None:
-        categorias = (data_files.ler_json(settings.OFERTAS, {}) or {}).get("categorias") or []
-    for c in categorias:
+        if h and h not in seen_items and (cats is None or a.get("categoria") in cats):
+            seen_items.add(h)
+            out.append({"nome": text.clipped_text(a.get("nome"), 60).split(",")[0].strip(), "categoria": a.get("categoria") or "mercados", "handle": h})
+    if categories is None:
+        categories = (data_files.read_json(settings.OFFERS, {}) or {}).get("categorias") or []
+    for c in categories:
         if not isinstance(c, dict) or c.get("id") not in ("mercados", "farmacias", "petshops") or (cats and c["id"] not in cats):
             continue
-        nomes = {r.get("id"): r.get("nome") for r in c.get("redes") or [] if isinstance(r, dict)}
+        names = {r.get("id"): r.get("nome") for r in c.get("redes") or [] if isinstance(r, dict)}
         for l in c.get("lojas") or []:
             rid, d = l.get("rede"), l.get("distancia_km")
             h = insta_handle(l.get("social")) or insta_handle(l.get("instagram_perfil"))
-            if not h or h in vistos or not nomes.get(rid) or rid in ignorar or (isinstance(d, (int, float)) and d > raio and rid not in manter):
+            if not h or h in seen_items or not names.get(rid) or rid in ignore or (isinstance(d, (int, float)) and d > radius and rid not in keep):
                 continue
-            vistos.add(h)
-            out.append({"nome": nomes[rid], "categoria": c["id"], "handle": h})
+            seen_items.add(h)
+            out.append({"nome": names[rid], "categoria": c["id"], "handle": h})
     return out
 
 
-def resultado_instagram(loja, p, r, cfg):
-    cat, parcial = weekly.resultado_folheto(loja, {"url": p["url"], "ate": p.get("ate")}, r, cfg)
+def instagram_result(store, p, r, cfg):
+    cat, partial = weekly.flyer_result(store, {"url": p["url"], "ate": p.get("ate")}, r, cfg)
     for l in cat["lojas"]:
         l["fontes"] = ["Instagram"]
         l["instagram"] = l.pop("folheto", None) or p["url"]
         l["instagram_ate"] = l.pop("folheto_ate", None)
-    return cat, parcial
+    return cat, partial
 
 
-def busca_instagram(cfg, cats, ja, ler=True, max_novos=MAX_INSTA_NOVOS):
+def search_instagram(cfg, cats, already, read=True, max_new=MAX_NEW_INSTA):
     """Encartes que as lojas postaram no Instagram. Devolve [(categoria, parcial)]."""
-    if not insta_pronto() or not options.opcao("folhetos", cfg):
+    if not insta_ready() or not options.option("folhetos", cfg):
         return []
-    lojas = lojas_instagram(cfg, cats)
-    if not lojas:
+    stores = instagram_stores(cfg, cats)
+    if not stores:
         return []
-    pular = {text.norm(n) for v in (ja or {}).values() for n in v}
-    hoje = dates.hoje_br()
-    out, novos = [], 0
-    cache = data_files.ler_json(INSTAGRAM, {}) or {}
-    lidos = cache.setdefault("lidos", {})
-    velho = (datetime.now(timezone.utc) - timedelta(days=10)).isoformat(timespec="seconds")
-    for k in [k for k, v in lidos.items() if (v.get("ate") or "9999") < hoje or v.get("lido_em", "") < velho]:
-        lidos.pop(k, None)
-    for loja in lojas:
-        if text.norm(loja["nome"]) in pular:
+    skip = {text.norm(n) for v in (already or {}).values() for n in v}
+    today = dates.today_br()
+    out, new_ones = [], 0
+    cache = data_files.read_json(INSTAGRAM, {}) or {}
+    read_set = cache.setdefault("lidos", {})
+    stale = (datetime.now(timezone.utc) - timedelta(days=10)).isoformat(timespec="seconds")
+    for k in [k for k, v in read_set.items() if (v.get("ate") or "9999") < today or v.get("lido_em", "") < stale]:
+        read_set.pop(k, None)
+    for store in stores:
+        if text.norm(store["nome"]) in skip:
             continue  # já tem preço pelo site
-        for k, v in lidos.items():
-            if v.get("handle") == loja["handle"] and v.get("r") and (v.get("ate") or "9999") >= hoje:
-                out.append(resultado_instagram(loja, {"url": v.get("url"), "ate": v.get("ate")}, v["r"], cfg))
-        if not ler or not options.ia_ligada(cfg) or novos >= max_novos:
+        for k, v in read_set.items():
+            if v.get("handle") == store["handle"] and v.get("r") and (v.get("ate") or "9999") >= today:
+                out.append(instagram_result(store, {"url": v.get("url"), "ate": v.get("ate")}, v["r"], cfg))
+        if not read or not options.is_ai_enabled(cfg) or new_ones >= max_new:
             continue
-        state.BUSCA["etapa"] = "Instagram · " + loja["nome"]
-        posts, erro = insta_posts(loja["handle"], cache)
-        if erro:
-            settings.log(f"Instagram de {loja['nome']} (@{loja['handle']}): {erro}")
+        state.SEARCH["etapa"] = "Instagram · " + store["nome"]
+        posts, error = insta_posts(store["handle"], cache)
+        if error:
+            settings.log(f"Instagram de {store['nome']} (@{store['handle']}): {error}")
             continue
-        for p in posts_encarte(posts):
-            if p["id"] in lidos or novos >= max_novos:
+        for p in flyer_posts(posts):
+            if p["id"] in read_set or new_ones >= max_new:
                 continue
-            dados = []
+            data = []
             for u in p["imgs"]:
                 try:
-                    dados.append(web.baixar(u, 8_000_000))
+                    data.append(web.download(u, 8_000_000))
                 except Exception:  # noqa: BLE001
                     continue
-            if not dados:
+            if not data:
                 continue
-            state.BUSCA["etapa"] = "Instagram · " + loja["nome"] + " (lendo o encarte)"
+            state.SEARCH["etapa"] = "Instagram · " + store["nome"] + " (lendo o encarte)"
             try:
-                r = requests.ia_com_arquivos(usage.tarefa_ia("encarte"),
-                                    store_site.instrucoes_encarte(dict(loja, site=p["url"]), "Legenda do post: " + p["legenda"], len(dados), cfg), dados)
-            except settings.ErroBusca as e:
-                settings.log(f"Instagram de {loja['nome']}: {e}")
+                r = requests.ai_with_files(usage.task_ai("encarte"),
+                                    store_site.flyer_instructions(dict(store, site=p["url"]), "Legenda do post: " + p["legenda"], len(data), cfg), data)
+            except settings.SearchError as e:
+                settings.log(f"Instagram de {store['nome']}: {e}")
                 break
-            novos += 1
+            new_ones += 1
             r = r if isinstance(r, dict) else {}
-            nomes = shopping_list.nomes_da_lista(cfg)
-            r["lista"] = [dict({k: v for k, v in it.items() if k != "item"}, produto=shopping_list.casar_item(it, nomes))
-                          for it in r.get("lista") or [] if isinstance(it, dict) and shopping_list.casar_item(it, nomes)]
-            ate = dates.data_ok(r.get("validade"))
-            vazio = not [o for o in r.get("ofertas") or [] if isinstance(o, dict)]
-            vencido = bool(ate and ate < hoje)
-            lidos[p["id"]] = {"handle": loja["handle"], "loja": loja["nome"], "url": p["url"], "de": p["de"],
-                              "ate": ate or (datetime.fromisoformat(p["de"]) + timedelta(days=7)).date().isoformat(),
-                              "lido_em": dates.agora(), "r": None if (vazio or vencido) else r}
-            data_files.gravar_json(INSTAGRAM, cache)
-            settings.log(f"Instagram de {loja['nome']}: post de {p['de']} " + ("sem ofertas" if vazio else "vencido" if vencido else f"{len(r.get('ofertas') or [])} oferta(s)"))
-            if not vazio and not vencido:
-                out.append(resultado_instagram(loja, dict(p, ate=lidos[p["id"]]["ate"]), r, cfg))
-    data_files.gravar_json(INSTAGRAM, cache)
+            names = shopping_list.list_names(cfg)
+            r["lista"] = [dict({k: v for k, v in it.items() if k != "item"}, produto=shopping_list.match_item(it, names))
+                          for it in r.get("lista") or [] if isinstance(it, dict) and shopping_list.match_item(it, names)]
+            until = dates.data_ok(r.get("validade"))
+            empty = not [o for o in r.get("ofertas") or [] if isinstance(o, dict)]
+            expired = bool(until and until < today)
+            read_set[p["id"]] = {"handle": store["handle"], "loja": store["nome"], "url": p["url"], "de": p["de"],
+                              "ate": until or (datetime.fromisoformat(p["de"]) + timedelta(days=7)).date().isoformat(),
+                              "lido_em": dates.now(), "r": None if (empty or expired) else r}
+            data_files.write_json(INSTAGRAM, cache)
+            settings.log(f"Instagram de {store['nome']}: post de {p['de']} " + ("sem ofertas" if empty else "vencido" if expired else f"{len(r.get('ofertas') or [])} oferta(s)"))
+            if not empty and not expired:
+                out.append(instagram_result(store, dict(p, ate=read_set[p["id"]]["ate"]), r, cfg))
+    data_files.write_json(INSTAGRAM, cache)
     return out

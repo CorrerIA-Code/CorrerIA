@@ -2,7 +2,7 @@
 a J&T, que pede o CPF. Encomendas, códigos e pessoas inventados."""
 import unittest.mock as mock
 
-from tests.base import ServidorFalso
+from tests.base import FakeServer
 from integrations import pacotevicio
 from shared import internet
 
@@ -30,7 +30,7 @@ def error(status, code, headers=None, **more):
     return status, {"error": {"code": code, "message": "Texto deles.", "request_id": "r-1", **more}}, headers or {}
 
 
-class FakeTracking(ServidorFalso):
+class FakeTracking(FakeServer):
     """packages: {código: a resposta, um error(…) ou uma função(handler)}; asked: [(caminho, o CPF que foi)] das consultas."""
 
     def __init__(self):
@@ -38,7 +38,7 @@ class FakeTracking(ServidorFalso):
         self.packages, self.asked, self.left, self.limit, self.quota_header, self.down = {}, [], 1000, 1000, True, None
         self.couriers = [{"id": "correios", "name": "Correios", "required_headers": []}, {"id": "jtexpress", "name": "J&T Express", "required_headers": ["X-Tracking-Document"]},
                          {"id": "nova", "name": "Transportadora Nova", "required_headers": []}, {"id": "<b>", "name": "x"}]
-        self.rotas = self
+        self.route_list = self
 
     def headers_now(self):
         if not self.quota_header:
@@ -72,8 +72,8 @@ class FakeTracking(ServidorFalso):
 def serve(test):
     """O PacoteVício de mentira no lugar do de verdade, até o fim do teste."""
     fake = FakeTracking()
-    test.addCleanup(fake.fechar)
-    for where, name, value in ((pacotevicio, "API", fake.url + "/v1"), (internet, "REDE_LOCAL_TESTE", True)):
+    test.addCleanup(fake.close)
+    for where, name, value in ((pacotevicio, "API", fake.url + "/v1"), (internet, "LOCAL_TEST_NETWORK", True)):
         p = mock.patch.object(where, name, value)
         p.start()
         test.addCleanup(p.stop)

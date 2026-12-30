@@ -19,7 +19,7 @@ class TestTable(unittest.TestCase):
         new = {**self.good, "whatsapp": {**self.good["whatsapp"], "131051": "O WhatsApp não aceita este tipo de mensagem."}, "google": {**self.good["google"], "limite": ["novoLimite"]}}
         with mock.patch.object(tables.OTHERS, "data", lambda name: new):
             tables.OTHERS.changed(E.TABLE)
-        self.assertEqual((whatsapp.ERROS[131051], E.of_whatsapp({"code": 131051}), E.GOOGLE["limite"]), ("O WhatsApp não aceita este tipo de mensagem.",) * 2 + ({"novoLimite"},))
+        self.assertEqual((whatsapp.ERRORS[131051], E.of_whatsapp({"code": 131051}), E.GOOGLE["limite"]), ("O WhatsApp não aceita este tipo de mensagem.",) * 2 + ({"novoLimite"},))
 
     def test_a_bad_table_does_not_enter(self):
         good, phrase = self.good, "Uma frase que serve para a tela."

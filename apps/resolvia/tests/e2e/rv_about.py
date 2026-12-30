@@ -13,7 +13,7 @@ SP = _os.environ["E2E_TMP"]; REPO = RESOLVIA
 HA_PORT = _os.environ.get("E2E_HA_PORT", "8123")
 APP_PORT = _os.environ.get("E2E_APP_PORT", "8099")
 URL = f"http://127.0.0.1:{APP_PORT}/"
-LISTAS = URL + "?aba=listas"  # The app opens on Sugestões; these checks start on Listas
+ALL_LISTS = URL + "?aba=listas"  # The app opens on Sugestões; these checks start on Listas
 DATA, SHARE = f"{SP}/rvab-data", f"{SP}/rvab-share"
 for d in (DATA, SHARE): shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
 n_ok, failed = 0, []
@@ -24,8 +24,8 @@ def check(c, label):
     else: failed.append(label)
 fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, TZ="America/Sao_Paulo"), stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-with open(f"{SP}/rvab_app.log", "w") as saida:
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rvab_app.log", "w") as exit_:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 
 GH = "https://github.com/CorrerIA-Code"
@@ -47,7 +47,7 @@ async def main():
             ctx.set_default_timeout(8000)
             pg = await ctx.new_page(); errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)))
-            await pg.goto(LISTAS); await pg.wait_for_timeout(1500)
+            await pg.goto(ALL_LISTS); await pg.wait_for_timeout(1500)
             a = pg.locator("resolvia-panel")
             tag = f"{scheme} {w}px"
             await a.evaluate("(el) => el._go('/mais')"); await pg.wait_for_timeout(500)
@@ -73,8 +73,8 @@ async def main():
             check(hrefs == [page_of(r) for _, r in APPS], f"{tag}: the eight apps, each to its GitHub ({hrefs})")
             names = [" ".join(t.split()).split(" Este módulo")[0] for t in await rows.locator("b").all_inner_texts()]
             check(names == [n for n, _ in APPS], f"{tag}: the names, in one piece ({names})")
-            cor = " ".join((await rows.nth(7).inner_text()).split())
-            check(cor.endswith("Pergunte e peça a qualquer módulo, aqui ou no WhatsApp."), f"{tag}: CorrerIA, the chat with every app (2.50.1) ({cor})")
+            color = " ".join((await rows.nth(7).inner_text()).split())
+            check(color.endswith("Pergunte e peça a qualquer módulo, aqui ou no WhatsApp."), f"{tag}: CorrerIA, the chat with every app (2.50.1) ({color})")
             here = a.locator(".ab-row.here")
             check(await here.count() == 1 and f"Este módulo · v{VERSION}" in await here.inner_text() and await here.get_attribute("href") == page_of("resolvia"), f"{tag}: this app marked, with v{VERSION}")
             targets = await a.locator(".about a").evaluate_all("(xs) => xs.map((x) => x.target + ' ' + x.rel)")

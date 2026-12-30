@@ -38,7 +38,7 @@ REFUSED = "O modelo do OpenRouter não quis responder a este pedido."
 BAD_FORMAT = "O modelo do OpenRouter respondeu fora do formato pedido, também na segunda tentativa."
 
 
-class OpenRouterError(P.ErroProvedor):
+class OpenRouterError(P.ProviderError):
     """plain: a frase vai para a pessoa como está. limit: "day" (o dos grátis acabou), "minute", "model" (a empresa dele está cheia) ou
     "credit". cap: quantos pedidos o limite dá, quando ele diz."""
     plain = True
@@ -142,22 +142,22 @@ def _limit_error(message, headers, meta, detail, code, free):
     wait = max(1, math.ceil(reset / 1000 - now)) if reset else 0
     if wait > DAY_WAIT or not reset and "per-day" in message:
         end = now + wait if wait else next_utc_day(now)
-        return OpenRouterError(429, f"O limite de pedidos grátis do OpenRouter acabou. Recomeça {reset_text(end, now)}.", "day", cap, espera=math.ceil(end - now), tecnico=detail, codigo=code)
+        return OpenRouterError(429, f"O limite de pedidos grátis do OpenRouter acabou. Recomeça {reset_text(end, now)}.", "day", cap, waits=math.ceil(end - now), technical=detail, code=code)
     if reset or "per-min" in message:
         DAY.per_minute = cap if free and cap else DAY.per_minute
         text = f"O OpenRouter aceita {cap or LIMITS['por_minuto']} pedidos grátis por minuto." if free else "O OpenRouter recebeu pedidos demais de uma vez."
-        return OpenRouterError(429, text + " Espere um minuto e tente de novo.", "minute", cap, espera=wait or 60, tecnico=detail, codigo=code)
+        return OpenRouterError(429, text + " Espere um minuto e tente de novo.", "minute", cap, waits=wait or 60, technical=detail, code=code)
     return OpenRouterError(429, "Esse modelo está cheio agora. Tente de novo daqui a pouco ou escolha outro no cartão OpenRouter.", "model",
-                           espera=math.ceil(_number(headers.get("retry-after")) or 60), tecnico=detail, codigo=code)
+                           waits=math.ceil(_number(headers.get("retry-after")) or 60), technical=detail, code=code)
 
 
 def error_from(code, body, headers=None, model=""):
     """A recusa do OpenRouter com a frase para a pessoa; o que ele disse fica no registro e no Uso da IA."""
-    err, headers = P._ler_erro(body), {k.lower(): v for k, v in (headers or {}).items()}
+    err, headers = P._read_error(body), {k.lower(): v for k, v in (headers or {}).items()}
     meta = err["metadata"] if isinstance(err.get("metadata"), dict) else {}
     message = " ".join(str(err.get("message") or "").split())[:200]
     detail = f"O OpenRouter recusou o pedido ({code}): {message}".rstrip(": ")
-    make = lambda status, msg, limit="": OpenRouterError(status, msg, limit, tecnico=detail, codigo=code)  # noqa: E731
+    make = lambda status, msg, limit="": OpenRouterError(status, msg, limit, technical=detail, code=code)  # noqa: E731
     if code == 429:
         return _limit_error(message, headers, meta, detail, code, is_free(model))
     if code == 401:
@@ -169,7 +169,7 @@ def error_from(code, body, headers=None, model=""):
         return make(502, "O limite de gasto da chave do OpenRouter acabou: mude em openrouter.ai/keys." if meta.get("limit_source") else REFUSED if meta.get("reasons")
                     else "As regras da sua conta no OpenRouter barraram este pedido.")
     if code == 404 or code == 400 and "valid model" in message:
-        return OpenRouterError(502, "Nenhuma empresa oferece esse modelo agora sem guardar ou treinar com o que você escreve.", tecnico=detail, codigo=404)
+        return OpenRouterError(502, "Nenhuma empresa oferece esse modelo agora sem guardar ou treinar com o que você escreve.", technical=detail, code=404)
     if 400 <= code < 500 and code != 408:
         too_long = "context_length" in str(meta.get("error_type")) or "context length" in message
         return make(502, "O pedido ficou grande demais para esse modelo. Escolha outro no cartão OpenRouter." if too_long else "O OpenRouter não aceitou o pedido.")
@@ -197,7 +197,7 @@ def request(key, method, path, body=None, timeout=20, model=""):
     except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError):
         raise OpenRouterError(503, "O OpenRouter não respondeu agora.") from None
     v = v if isinstance(v, dict) else {}
-    failed = v.get("error") or next(iter(P._itens(v.get("choices"))), {}).get("error")  # caiu antes de responder ou no meio da resposta
+    failed = v.get("error") or next(iter(P._items(v.get("choices"))), {}).get("error")  # caiu antes de responder ou no meio da resposta
     if isinstance(failed, dict):
         raise error_from(int(_number(failed.get("code")) or 502), json.dumps({"error": failed}), model=model)
     return v
@@ -214,7 +214,7 @@ def check_key(key):
 
 def list_models(key):
     """Os modelos que a chave pode usar, já sem os que as escolhas de privacidade da conta tiram."""
-    return P._itens(request(key, "GET", "/models/user").get("data"))
+    return P._items(request(key, "GET", "/models/user").get("data"))
 
 
 def is_up(key, model):
@@ -232,14 +232,14 @@ def chat(key, model, messages, tools=None, timeout=150, retries=1, testing=False
         try:
             answer = request(key, "POST", "/chat/completions", body, timeout, model)
         except OpenRouterError as e:
-            if is_free(model) and e.codigo:
+            if is_free(model) and e.code:
                 DAY.add(full=e.limit == "day", cap=e.cap)
-            again = e.limit == "model" or e.codigo in RETRY or e.codigo == 404 and model == FREE
+            again = e.limit == "model" or e.code in RETRY or e.code == 404 and model == FREE
             if again and attempt < retries:
-                P.dormir(min(30, max(2, e.espera if e.espera < 60 else 2)))
+                P.snooze(min(30, max(2, e.waits if e.waits < 60 else 2)))
                 continue
-            if e.codigo == 404 and model != FREE and not testing:
-                P.ao_sumir("openrouter")
+            if e.code == 404 and model != FREE and not testing:
+                P.on_disappear("openrouter")
             raise
         if is_free(model):
             DAY.add()
@@ -261,13 +261,13 @@ def usage(answer, model):
 
 def read_answer(answer):
     """(o texto, os pedidos de ferramenta, por que parou) da primeira escolha."""
-    choice = next(iter(P._itens(answer.get("choices"))), {})
+    choice = next(iter(P._items(answer.get("choices"))), {})
     message = choice["message"] if isinstance(choice.get("message"), dict) else {}
     content = message.get("content")
     if isinstance(content, list):
-        content = "".join(str(p.get("text") or "") for p in P._itens(content))
+        content = "".join(str(p.get("text") or "") for p in P._items(content))
     stop = "content_filter" if message.get("refusal") else str(choice.get("finish_reason") or "")
-    return str(content or "").strip(), P._itens(message.get("tool_calls")), stop
+    return str(content or "").strip(), P._items(message.get("tool_calls")), stop
 
 
 def _sum(a, b):
@@ -284,27 +284,27 @@ def generate(key, model, instructions, structure=None, attachments=(), search=Fa
         raise OpenRouterError(400, NO_SEARCH)
     if any(a["tipo"] == "application/pdf" for a in attachments or []):
         raise OpenRouterError(400, NO_PDF)
-    schema, loose = P.esquema(structure) if structure else ({"required": []}, [])
+    schema, loose = P.schema(structure) if structure else ({"required": []}, [])
     if structure:
-        instructions = P._no_texto(instructions, schema)
+        instructions = P._in_text(instructions, schema)
     images = [{"type": "image_url", "image_url": {"url": f"data:{a['tipo']};base64,{a['base64']}"}} for a in attachments or []]
     content, spent = [{"type": "text", "text": instructions}, *images] if images else instructions, {}
     for _ in range(2):
         try:
             answer = chat(key, model, [{"role": "user", "content": content}], timeout=timeout, retries=retries, testing=testing)
         except OpenRouterError as e:
-            e.uso = spent
+            e.usage = spent
             raise
         spent = _sum(spent, usage(answer, model))
         text, _, stop = read_answer(answer)
         if stop == "content_filter":
-            raise OpenRouterError(502, REFUSED, uso=spent)
+            raise OpenRouterError(502, REFUSED, usage=spent)
         if stop == "length":
-            raise OpenRouterError(502, "A resposta do modelo do OpenRouter ficou grande demais e foi cortada.", uso=spent)
-        data = P.json_do_texto(text) if structure else text
+            raise OpenRouterError(502, "A resposta do modelo do OpenRouter ficou grande demais e foi cortada.", usage=spent)
+        data = P.json_from_text(text) if structure else text
         if data and (not structure or isinstance(data, dict) and set(schema["required"]) <= set(data)):
-            return P.restaurar(data, loose) if structure else data, spent, spent["modelo"]
-    raise OpenRouterError(502, BAD_FORMAT, uso=spent)
+            return P.restore(data, loose) if structure else data, spent, spent["modelo"]
+    raise OpenRouterError(502, BAD_FORMAT, usage=spent)
 
 
 def test_model(key, model):

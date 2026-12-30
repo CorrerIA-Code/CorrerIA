@@ -10,7 +10,7 @@ from _boot import AppServer, FakeHA, ServerCase
 ITEM = "sal-007"
 
 
-def esperar(app, jid, timeout=8):
+def wait(app, jid, timeout=8):
     t0 = time.time()
     while time.time() - t0 < timeout:
         st = app.ok("GET", f"api/news/{jid}")
@@ -20,7 +20,7 @@ def esperar(app, jid, timeout=8):
     raise AssertionError("a busca de novidades não terminou")
 
 
-class Simulado(ServerCase):
+class Simulated(ServerCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
@@ -49,7 +49,7 @@ class Simulado(ServerCase):
 
     def test_termina_com_as_novidades_conferidas(self):
         jid = self.app.ok("POST", "api/news", {"item": ITEM})["id"]
-        st = esperar(self.app, jid)
+        st = wait(self.app, jid)
         self.assertEqual(st["stage"], "done")
         self.assertEqual([n["titulo"] for n in st["news"]["novidades"]], ["Modelo 2027", "Troca de fonte"], "sem a que não tem fonte, a mais nova primeiro")
         self.assertEqual(st["news"]["produto"], "TV de teste")
@@ -60,7 +60,7 @@ class Simulado(ServerCase):
         self.assertIn(st["stage"], ("busy", "done"))
         if st["stage"] == "busy":
             self.assertEqual(st["msg"], "Procurando novidades…")
-        esperar(self.app, jid)
+        wait(self.app, jid)
 
     def test_item_que_nao_existe_404(self):
         st, _, body = self.app.request("POST", "api/news", {"item": "nao-existe"})
@@ -95,22 +95,22 @@ class Simulado(ServerCase):
 
     def test_ia_desligada_no_meio_nao_entrega(self):
         jid = self.app.ok("POST", "api/news", {"item": ITEM})["id"]
-        esperar(self.app, jid)
+        wait(self.app, jid)
         self.app.ok("PUT", "api/settings", {"ai": False})
         self.assertEqual(self.app.request("GET", f"api/news/{jid}")[0], 409)
 
     def test_conta_no_uso_da_ia(self):
         app = self.fresh(**self.server_kw)  # sozinho: as buscas dos outros testes também contam
-        esperar(app, app.ok("POST", "api/news", {"item": ITEM})["id"])
+        wait(app, app.ok("POST", "api/news", {"item": ITEM})["id"])
         self.assertEqual(app.ok("GET", "api/ai/usage")["today"]["kinds"].get("novidades"), 1)
 
     def test_nao_muda_o_inventario(self):
         rev = self.app.ok("GET", "api/rev")["rev"]
-        esperar(self.app, self.app.ok("POST", "api/news", {"item": ITEM})["id"])
+        wait(self.app, self.app.ok("POST", "api/news", {"item": ITEM})["id"])
         self.assertEqual(self.app.ok("GET", "api/rev")["rev"], rev)
 
 
-class Todos(ServerCase):
+class TodoLists(ServerCase):
     server_kw = {"mock_ai": True}
 
     def setUp(self):
@@ -130,10 +130,10 @@ class Todos(ServerCase):
         app = self.fresh(mock_ai=True)
         st, _, body = app.request("POST", "api/news/all", {})
         self.assertEqual(st, 202)
-        fim = esperar(app, body["id"], timeout=30)
-        self.assertEqual(fim["stage"], "done")
+        end = wait(app, body["id"], timeout=30)
+        self.assertEqual(end["stage"], "done")
         n = sum(1 for i in app.data()["items"] if i["cat"] == "eletronicos" and i["name"] != "Caixa de som de estante")
-        self.assertEqual(fim["summary"]["conferidos"], n, "a IA simulada escolhe os eletrônicos, menos a caixa de som de estante")
+        self.assertEqual(end["summary"]["conferidos"], n, "a IA simulada escolhe os eletrônicos, menos a caixa de som de estante")
         ov = app.ok("GET", "api/news")
         self.assertEqual(len(ov["itens"]), n)
         self.assertEqual(ov["ultima"]["conferidos"], n)
@@ -184,15 +184,15 @@ class Todos(ServerCase):
     def test_novidades_de_um_item_para_a_ficha(self):
         app = self.fresh(mock_ai=True)
         self.assertEqual(app.ok("GET", "api/news?item=sal-007"), {}, "nunca conferido")
-        esperar(app, app.ok("POST", "api/news", {"item": "sal-007"})["id"])
+        wait(app, app.ok("POST", "api/news", {"item": "sal-007"})["id"])
         r = app.ok("GET", "api/news?item=sal-007")
         self.assertTrue(r["at"])
         self.assertEqual(len(r["news"]["novidades"]), 3)
         self.assertTrue(all(n["nova"] and n["desde"] for n in r["news"]["novidades"]), "a primeira conferência: tudo é novo, com o desde")
-        st = esperar(app, app.ok("POST", "api/news", {"item": "sal-007"})["id"])
+        st = wait(app, app.ok("POST", "api/news", {"item": "sal-007"})["id"])
         self.assertTrue(all(n.get("nova") for n in st["news"]["novidades"]), "1.171.0: ainda não abertas: continuam Novas")
         app.ok("POST", "api/news/visto", {"item": "sal-007"})
-        st = esperar(app, app.ok("POST", "api/news", {"item": "sal-007"})["id"])
+        st = wait(app, app.ok("POST", "api/news", {"item": "sal-007"})["id"])
         self.assertFalse(any(n.get("nova") for n in st["news"]["novidades"]), "1.62.0: abertas e buscadas de novo sem nada novo: nenhuma nova")
         self.assertEqual([n["desde"] for n in app.ok("GET", "api/news?item=sal-007")["news"]["novidades"]],
                          [n["desde"] for n in r["news"]["novidades"]], "e o desde fica o da primeira vez")
@@ -204,11 +204,11 @@ class Todos(ServerCase):
         """Abriu a janela ou a ficha (POST api/news/visto): as novas deixam de ser novas, no item e no mesmo equipamento dos outros cômodos; de novo,
         nada a mudar."""
         app = self.fresh(mock_ai=True)
-        outro = app.ok("POST", "api/items", {"room": "quarto", "name": "Smart TV 55 polegadas", "cat": "eletronicos", "value": 10})["item"]["id"]
-        esperar(app, app.ok("POST", "api/news", {"item": "sal-007"})["id"])
-        self.assertTrue(all(n.get("nova") for n in app.ok("GET", f"api/news?item={outro}")["news"]["novidades"]))
+        other = app.ok("POST", "api/items", {"room": "quarto", "name": "Smart TV 55 polegadas", "cat": "eletronicos", "value": 10})["item"]["id"]
+        wait(app, app.ok("POST", "api/news", {"item": "sal-007"})["id"])
+        self.assertTrue(all(n.get("nova") for n in app.ok("GET", f"api/news?item={other}")["news"]["novidades"]))
         self.assertEqual(app.ok("POST", "api/news/visto", {"item": "sal-007"}), {"vistas": 6}, "3 em cada cômodo")
-        for i in ("sal-007", outro):
+        for i in ("sal-007", other):
             self.assertFalse(any(n.get("nova") for n in app.ok("GET", f"api/news?item={i}")["news"]["novidades"]), i)
         self.assertEqual(app.ok("POST", "api/news/visto", {"item": "sal-007"}), {"vistas": 0})
         self.assertEqual(app.request("POST", "api/news/visto", {})[0], 400)
@@ -217,18 +217,18 @@ class Todos(ServerCase):
         """DELETE api/news?item= apaga as achadas do equipamento (e dos outros cômodos com o mesmo); elas não voltam ao buscar de novo, e Limpar
         novidades começa do zero."""
         app = self.fresh(mock_ai=True)
-        outro = app.ok("POST", "api/items", {"room": "quarto", "name": "Smart TV 55 polegadas", "cat": "eletronicos", "value": 10})["item"]["id"]
-        esperar(app, app.ok("POST", "api/news", {"item": "sal-007"})["id"])
-        self.assertEqual(len(app.ok("GET", f"api/news?item={outro}")["news"]["novidades"]), 3, "o mesmo equipamento no quarto")
+        other = app.ok("POST", "api/items", {"room": "quarto", "name": "Smart TV 55 polegadas", "cat": "eletronicos", "value": 10})["item"]["id"]
+        wait(app, app.ok("POST", "api/news", {"item": "sal-007"})["id"])
+        self.assertEqual(len(app.ok("GET", f"api/news?item={other}")["news"]["novidades"]), 3, "o mesmo equipamento no quarto")
         r = app.ok("DELETE", "api/news?item=sal-007")
         self.assertEqual((r["news"]["novidades"], r["news"]["apagadas"]), ([], 3))
-        self.assertEqual(app.ok("GET", f"api/news?item={outro}")["news"]["novidades"], [], "e no outro cômodo também")
+        self.assertEqual(app.ok("GET", f"api/news?item={other}")["news"]["novidades"], [], "e no outro cômodo também")
         self.assertEqual(app.ok("GET", "api/news")["itens"]["sal-007"]["news"]["novidades"], [])
-        st = esperar(app, app.ok("POST", "api/news", {"item": outro})["id"])
+        st = wait(app, app.ok("POST", "api/news", {"item": other})["id"])
         self.assertEqual((st["news"]["novidades"], st["news"]["apagadas"]), ([], 3), "buscar de novo: as apagadas não voltam")
         self.assertEqual(app.request("DELETE", "api/news?item=nao-existe")[0], 404)
         app.ok("DELETE", "api/news")
-        st = esperar(app, app.ok("POST", "api/news", {"item": "sal-007"})["id"])
+        st = wait(app, app.ok("POST", "api/news", {"item": "sal-007"})["id"])
         self.assertEqual(len(st["news"]["novidades"]), 3, "Limpar novidades começa do zero: voltam")
         app.ok("PUT", "api/settings", {"ai": False})
         self.assertEqual(app.request("DELETE", "api/news?item=sal-007")[0], 409, "IA desligada: recusa")
@@ -239,7 +239,7 @@ class Todos(ServerCase):
 
     def test_limpar_novidades(self):
         app = self.fresh(mock_ai=True)
-        esperar(app, app.ok("POST", "api/news/all", {})["id"], timeout=30)
+        wait(app, app.ok("POST", "api/news/all", {})["id"], timeout=30)
         self.assertTrue(app.ok("GET", "api/news")["itens"])
         rev = app.ok("GET", "api/rev")["rev"]
         st, _, ov = app.request("DELETE", "api/news")
@@ -254,14 +254,14 @@ class Todos(ServerCase):
         self.assertEqual(self.app.request("POST", "api/news/all", {})[0], 409)
 
 
-class SemHomeAssistant(ServerCase):
+class NoHomeAssistant(ServerCase):
     def test_sem_acesso_ao_home_assistant_503(self):
         st, _, body = self.app.request("POST", "api/news", {"item": ITEM})
         self.assertEqual(st, 503)
         self.assertIn("não consegue falar com o Home Assistant", body["error"])
 
 
-class ComHomeAssistant(unittest.TestCase):
+class WithHomeAssistant(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.ha = FakeHA()
@@ -275,21 +275,21 @@ class ComHomeAssistant(unittest.TestCase):
     def test_pergunta_a_ia_de_busca_e_traz_as_novidades(self):
         self.ha.ai_reply = lambda kind, payload: json.dumps({"produto": "Smart TV", "novidades": [
             {"tipo": "atualizacao", "titulo": "Firmware novo", "data": "2026-09", "fonte": "https://fab.exemplo/fw"}]})
-        st = esperar(self.app, self.app.ok("POST", "api/news", {"item": ITEM})["id"])
+        st = wait(self.app, self.app.ok("POST", "api/news", {"item": ITEM})["id"])
         self.assertEqual(st["news"]["novidades"][0]["site"], "fab.exemplo")
         instr = self.ha.calls("POST", "/core/api/services/ai_task")[-1]["body"]["instructions"]
         self.assertIn("Use a busca na web agora", instr)
 
     def test_sem_busca_na_web_vira_erro_explicado(self):
         self.ha.ai_reply = lambda kind, payload: '{"erro": "sem_busca"}'
-        st = esperar(self.app, self.app.ok("POST", "api/news", {"item": ITEM})["id"])
+        st = wait(self.app, self.app.ok("POST", "api/news", {"item": ITEM})["id"])
         self.assertEqual(st["stage"], "error")
         self.assertIn("busca na web", st["msg"])
 
     def test_erro_do_home_assistant_vira_erro(self):
         self.ha.ai_error = (500, "falhou")
         try:
-            st = esperar(self.app, self.app.ok("POST", "api/news", {"item": ITEM})["id"])
+            st = wait(self.app, self.app.ok("POST", "api/news", {"item": ITEM})["id"])
         finally:
             self.ha.ai_error = None
         self.assertEqual(st["stage"], "error")

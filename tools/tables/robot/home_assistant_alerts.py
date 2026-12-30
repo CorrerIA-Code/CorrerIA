@@ -40,7 +40,7 @@ def read(address, fields, get):
 def review(addresses, get=fetch.download):
     """(as issues, o resumo). WrongPage: uma das listas mudou de forma."""
     names = core_names(addresses[ADVISORIES])
-    alerts, advisories = read(addresses[ALERTS], ALERT_FIELDS, get), read(addresses[ADVISORIES] + QUERY, ADVISORY_FIELDS, get)
+    alert_list, advisories = read(addresses[ALERTS], ALERT_FIELDS, get), read(addresses[ADVISORIES] + QUERY, ADVISORY_FIELDS, get)
     issues, of_core = [], 0
     for row in advisories:
         for part in row.get("vulnerabilities") or []:
@@ -58,4 +58,7 @@ def review(addresses, get=fetch.download):
                                        "Se não for, ponha o nome no `OTHERS` do `robot/home_assistant_alerts.py`."})
     if not of_core:
         raise fetch.WrongPage("nenhuma falha da lista é do próprio Home Assistant: o nome dele deve ter mudado")
-    return list({x["mark"]: x for x in issues}.values()), f"{len(alerts)} alertas e {len(advisories)} falhas, {of_core} do Core"
+    first = {}
+    for issue in issues:
+        first.setdefault(issue["mark"], issue)
+    return list(first.values()), f"{len(alert_list)} alertas e {len(advisories)} falhas, {of_core} do Core"

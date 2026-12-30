@@ -1,16 +1,16 @@
 /* Gravar o microfone para o Falar, e a frase de quando ele não abre. */
 /* global noSite -- de cada app */
 // O microfone grava PCM cru, 16 kHz, 16 bits, mono (o que a fala para texto do Home Assistant recebe, igual ao Assist).
-// O aoNivel recebe o volume (0 a 1), para a tela; o start() falha com o erro do navegador, que o erroMicrofone explica.
-export const VOZ_TAXA = 16000, VOZ_MAX_S = 120;
-export class Gravador {
-  constructor(aoNivel) { this.aoNivel = aoNivel; this.pedacos = []; this.total = 0; this.taxa = VOZ_TAXA; }
+// O aoNivel recebe o volume (0 a 1), para a tela; o start() falha com o erro do navegador, que o microphoneError explica.
+export const VOICE_RATE_PT = 16000, SPEECH_MAX_S = 120;
+export class VoiceRecorder {
+  constructor(onLevel) { this.aoNivel = onLevel; this.pedacos = []; this.total = 0; this.taxa = VOICE_RATE_PT; }
   async start() {
     const md = navigator.mediaDevices;
     if (!md || !md.getUserMedia) throw Object.assign(new Error('sem api'), { name: 'NoApi' });
     this.stream = await md.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
     const AC = window.AudioContext || window.webkitAudioContext;
-    try { this.ctx = new AC({ sampleRate: VOZ_TAXA }); } catch { this.ctx = new AC(); } // alguns navegadores só gravam na taxa deles: reamostra no fim
+    try { this.ctx = new AC({ sampleRate: VOICE_RATE_PT }); } catch { this.ctx = new AC(); } // alguns navegadores só gravam na taxa deles: reamostra no fim
     if (this.ctx.state === 'suspended') await this.ctx.resume().catch(() => {});
     this.taxa = this.ctx.sampleRate;
     this.src = this.ctx.createMediaStreamSource(this.stream);
@@ -28,31 +28,31 @@ export class Gravador {
   }
   segundos() { return this.total / this.taxa; }
   stop() {
-    this._fechar();
-    const tudo = new Float32Array(this.total);
+    this._requestClose();
+    const everything = new Float32Array(this.total);
     let o = 0;
-    for (const c of this.pedacos) { tudo.set(c, o); o += c.length; }
+    for (const c of this.pedacos) { everything.set(c, o); o += c.length; }
     this.pedacos = [];
-    const k = this.taxa / VOZ_TAXA, n = Math.floor(tudo.length / k), out = new Int16Array(n);
+    const k = this.taxa / VOICE_RATE_PT, n = Math.floor(everything.length / k), out = new Int16Array(n);
     for (let i = 0; i < n; i++) {
       // a média de cada janela: um passa-baixa simples quando o navegador gravou a 44,1/48 kHz
-      const a = Math.floor(i * k), b = Math.max(a + 1, Math.min(tudo.length, Math.floor((i + 1) * k)));
+      const a = Math.floor(i * k), b = Math.max(a + 1, Math.min(everything.length, Math.floor((i + 1) * k)));
       let s = 0;
-      for (let j = a; j < b; j++) s += tudo[j];
+      for (let j = a; j < b; j++) s += everything[j];
       const v = Math.max(-1, Math.min(1, s / (b - a)));
       out[i] = v < 0 ? v * 0x8000 : v * 0x7fff;
     }
     return out;
   }
-  cancel() { this._fechar(); this.pedacos = []; this.total = 0; }
-  _fechar() {
+  cancel() { this._requestClose(); this.pedacos = []; this.total = 0; }
+  _requestClose() {
     try { if (this.no) this.no.onaudioprocess = null; if (this.src) this.src.disconnect(); if (this.no) this.no.disconnect(); } catch { /* já fechado */ }
     if (this.stream) for (const t of this.stream.getTracks()) t.stop();
     if (this.ctx && this.ctx.state !== 'closed') this.ctx.close().catch(() => {});
     this.stream = null; this.no = null; this.src = null;
   }
 }
-export function erroMicrofone(err) {
+export function microphoneError(err) {
   const n = (err && err.name) || '';
   if (n === 'NotAllowedError' || n === 'SecurityError') return `O microfone está bloqueado para o ${globalThis.appsDoSite?.casa().onde || "Home Assistant"}. Libere no cadeado ao lado do endereço ou, no celular, nas permissões do app.`;
   if (n === 'NotFoundError' || n === 'OverconstrainedError') return 'Não achei um microfone neste aparelho.';

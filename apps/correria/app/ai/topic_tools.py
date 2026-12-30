@@ -3,12 +3,12 @@ import json
 
 from ai.tool_scope import FROM_MCP
 from integrations import home_assistant
-from integrations.house_assist import dobrar
+from integrations.house_assist import fold
 from services import topic_follow
 from services import topic_rules as rules
 import context
 
-DAYS = tuple(dobrar(d) for d in rules.WEEKDAYS)
+DAYS = tuple(fold(d) for d in rules.WEEKDAYS)
 ANY_DAY = "qualquer"
 DO = {"buscar": "busca agora", "pausar": "para de buscar, sem apagar", "voltar": "volta a buscar", "gostei": "a novidade agradou", "nao_interessa": "a novidade não interessou"}
 # internet «pesquisa»: não abre um link, só procura; o que uma IA conectada pede espera uma pessoa na tela
@@ -43,9 +43,9 @@ STOP = {"nome": "parar_de_acompanhar", "titulo": "Parar de acompanhar um assunto
 
 
 def _receivers(names):
-    people, out = home_assistant.pessoas_ha(), []
+    people, out = home_assistant.ha_people(), []
     for name in names:
-        found = next((p for p in people if dobrar(p["nome"]) == dobrar(name)), None) or next((p for p in people if dobrar(p["nome"]).split()[:1] == [dobrar(name).strip()]), None)
+        found = next((p for p in people if fold(p["nome"]) == fold(name)), None) or next((p for p in people if fold(p["nome"]).split()[:1] == [fold(name).strip()]), None)
         if not found:
             raise ValueError(f"{name} não é uma pessoa da casa. As pessoas: {', '.join(p['nome'] for p in people) or 'nenhuma'}.")
         out.append(found["id"])

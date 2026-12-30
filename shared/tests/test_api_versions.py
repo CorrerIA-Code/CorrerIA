@@ -30,6 +30,11 @@ class ApiVersionsTest(unittest.TestCase):
         for bad in (None, [], {}, {k: v for k, v in DATA.items() if k != "gmail"}):
             with self.subTest(bad), self.assertRaises(ValueError):
                 V.check_table(bad)
+        for good in ("v1beta", "v2beta", "v1beta2", "v2"):  # só a do Gemini pode ser a de teste
+            V.check_table({**DATA, "gemini": good})
+        for bad in ("beta", "v1alpha", "v1beta/x", "v1beta?key=1", "v1betaa"):
+            with self.subTest(bad), self.assertRaises(ValueError):
+                V.check_table({**DATA, "gemini": bad})
         V.check_table({**DATA, "servico_novo": "qualquer coisa", "gmail": "v2", "microsoft_graph": "v2.0"})
 
     def test_the_address(self):
@@ -43,10 +48,10 @@ class ApiVersionsTest(unittest.TestCase):
 
     def test_no_version_left_in_the_code(self):
         """Um endereço destes serviços com o número escrito no código deixaria de seguir a tabela."""
-        fixed = re.compile(r"""["'`]https://(?:gmail|sheets|tasks|notebook|safebrowsing)\.googleapis\.com/[^"'`\s]*?\bv\d|https://www\.googleapis\.com/(?:upload/)?(?:calendar|drive|youtube)/v\d"""
+        fixed = re.compile(r"""["'`]https://(?:gmail|sheets|tasks|notebook|safebrowsing|generativelanguage|places|routes|vision)\.googleapis\.com/[^"'`\s]*?\bv\d|https://www\.googleapis\.com/(?:upload/)?(?:calendar|drive|youtube|books)/v\d"""
                            r"""|https://(?:graph\.microsoft|graph\.facebook|api\.spotify)\.com/v\d""")
         found = []
-        for folder in ("apps/correria/app", "apps/economia/app", "site/app"):
+        for folder in ("apps/correria/app", "apps/economia/app", "apps/inventaria/app", "apps/odisseia/app", "site/app"):
             for base, _, files in os.walk(os.path.join(ROOT, folder)):
                 for file in files:
                     if file.endswith((".py", ".js")) and "www" not in base.split(os.sep):

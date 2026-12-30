@@ -30,248 +30,248 @@ import contextlib
 
 # ---------------------------------------------------------------- Dados: exportar, backup, importar, versões, começar do zero
 
-def montar_zip():
-    with settings.TRAVA:
-        d = store.ler()
-    if isinstance(d, store._NaoAbriu):  # A casa vazia de quem não abriu: guardada dez vezes, tirava o último backup bom
-        raise store.ErroDados(store.NAO_ABRIU)
+def build_zip():
+    with settings.LOCK:
+        d = store.read()
+    if isinstance(d, store._DidNotOpen):  # A casa vazia de quem não abriu: guardada dez vezes, tirava o último backup bom
+        raise store.DataError(store.DID_NOT_OPEN)
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("odisseia.json", json.dumps(d, ensure_ascii=False, indent=1))
-        z.writestr("manifesto.json", json.dumps({"app": "odisseia", "nome": "OdisseIA", "versao": settings.VERSAO, "gravado_em": datetime.now().astimezone().isoformat(timespec="seconds")}))
+        z.writestr("manifesto.json", json.dumps({"app": "odisseia", "nome": "OdisseIA", "versao": settings.VERSION, "gravado_em": datetime.now().astimezone().isoformat(timespec="seconds")}))
         for t in d["titulos"]:
-            if t.get("capa") and os.path.exists(covers.caminho_capa(t["capa"])):
-                z.write(covers.caminho_capa(t["capa"]), "capas/" + t["capa"], compress_type=zipfile.ZIP_STORED)
+            if t.get("capa") and os.path.exists(covers.cover_path(t["capa"])):
+                z.write(covers.cover_path(t["capa"]), "capas/" + t["capa"], compress_type=zipfile.ZIP_STORED)
     return buf.getvalue()
 
 
-def exportar_planilha():
+def export_spreadsheet():
     """Dados › Exportar › Planilha (Excel): a lista à vista (sem os tipos desligados), pelo tipo e pelo nome."""
-    with settings.TRAVA:
-        d = store.ler()
-    if isinstance(d, store._NaoAbriu):
-        raise store.ErroDados(store.NAO_ABRIU)
-    nomes, ordem = {p["id"]: p["nome"] for p in home_assistant.pessoas()}, list(R.TIPOS)
-    colunas = [("Nome", 44, lambda t: t["nome"]), ("Tipo", 10, lambda t: R.TIPOS[t["tipo"]]), ("Situação", 16, R.nome_situacao),
-               *([("Quem", 26, lambda t: ", ".join(nomes.get(p, p[7:]) for p in t["quem"]))] if d["ajustes"]["quem"] else []),
-               ("Categoria", 20, lambda t: R.nome_categoria(d, t)),
-               *([("Concluído em", 14, lambda t: R.dia_de(t.get("visto_em")))] if R.guarda_concluidos(d) else [])]
-    ts = sorted(R.visiveis(d), key=lambda t: (ordem.index(t["tipo"]), R.sem_acento(t["nome"])))
-    return spreadsheet.xlsx("Lista", [c[0] for c in colunas], [[c[2](t) for c in colunas] for t in ts], [c[1] for c in colunas])
+    with settings.LOCK:
+        d = store.read()
+    if isinstance(d, store._DidNotOpen):
+        raise store.DataError(store.DID_NOT_OPEN)
+    names, order = {p["id"]: p["nome"] for p in home_assistant.people_list()}, list(R.KINDS)
+    columns = [("Nome", 44, lambda t: t["nome"]), ("Tipo", 10, lambda t: R.KINDS[t["tipo"]]), ("Situação", 16, R.situation_name),
+               *([("Quem", 26, lambda t: ", ".join(names.get(p, p[7:]) for p in t["quem"]))] if d["ajustes"]["quem"] else []),
+               ("Categoria", 20, lambda t: R.category_name(d, t)),
+               *([("Concluído em", 14, lambda t: R.day_of(t.get("visto_em")))] if R.store_completed(d) else [])]
+    ts = sorted(R.visible(d), key=lambda t: (order.index(t["tipo"]), R.strip_accent(t["nome"])))
+    return spreadsheet.xlsx("Lista", [c[0] for c in columns], [[c[2](t) for c in columns] for t in ts], [c[1] for c in columns])
 
 
-def baixar_banco():
+def download_database():
     """Dados › Exportar › Banco de dados (SQLite): uma cópia do odisseia.db, sem as chaves (que nunca ficam nele)."""
-    if isinstance(store.ler(), store._NaoAbriu):
-        raise store.ErroDados(store.NAO_ABRIU)
-    return store.BANCO.baixar()
+    if isinstance(store.read(), store._DidNotOpen):
+        raise store.DataError(store.DID_NOT_OPEN)
+    return store.DATABASE.download()
 
 
-def nome_zip():
+def zip_name():
     return f"odisseia-{datetime.now().strftime('%Y-%m-%d-%H%M%S')}.zip"
 
 
 def backups():
     try:
-        nomes = sorted((n for n in os.listdir(settings.BACKUPS) if re.match(r"^odisseia-[\d-]+\.zip$", n)), reverse=True)
+        names = sorted((n for n in os.listdir(settings.BACKUPS) if re.match(r"^odisseia-[\d-]+\.zip$", n)), reverse=True)
     except OSError:
         return []
     out = []
-    for n in nomes:
+    for n in names:
         p = os.path.join(settings.BACKUPS, n)
         out.append({"nome": n, "em": datetime.fromtimestamp(os.path.getmtime(p)).isoformat(timespec="seconds"), "tamanho": os.path.getsize(p), "motivo": ""})
     return out
 
 
-BACKUP_TRAVA = threading.RLock()  # Um backup de cada vez, o da pessoa e o sozinho
+BACKUP_LOCK = threading.RLock()  # Um backup de cada vez, o da pessoa e o sozinho
 
 
-def fazer_backup():
-    with BACKUP_TRAVA:
-        dado = montar_zip()
-        nome = nome_zip()
+def make_backup():
+    with BACKUP_LOCK:
+        datum = build_zip()
+        name = zip_name()
         try:
-            safe_files.gravar(os.path.join(settings.BACKUPS, nome), dado, 0o600)
+            safe_files.write(os.path.join(settings.BACKUPS, name), datum, 0o600)
         except OSError as e:  # A pasta share cheia ou fora
             settings.log("Backup: não gravou na pasta share", e)
-            raise ValueError(settings.SEM_SHARE) from e
+            raise ValueError(settings.NO_SHARE) from e
         for b in backups()[10:]:
             with contextlib.suppress(OSError):
                 os.remove(os.path.join(settings.BACKUPS, b["nome"]))
-        return nome
+        return name
 
 
 # Dados › Criar backup sozinho, ligado de início
-BACKUP_DIAS = 7
+BACKUP_DAYS = 7
 BACKUP_TICK = 3600
-BACKUP_LIVRE = 2_000_000_000  # o sozinho nunca enche o disco: com menos que isto livre, espera; o botão continua valendo
+BACKUP_FREE = 2_000_000_000  # o sozinho nunca enche o disco: com menos que isto livre, espera; o botão continua valendo
 
 
-def espaco_livre():
+def free_space():
     """Os bytes livres onde ficam os backups (os testes trocam: tests/support.py)."""
     return shutil.disk_usage(settings.BACKUPS).free
 
 
-def sem_espaco():
+def without_space():
     """Menos de 2 GB livres. Sem a resposta (a pasta que não existe), há espaço."""
     try:
-        return espaco_livre() < BACKUP_LIVRE
+        return free_space() < BACKUP_FREE
     except OSError:
         return False
 
 
-def falta_backup():
+def missing_backup():
     """A pasta share deixa gravar e não há nenhum backup dos últimos 7 dias."""
     try:
         os.makedirs(settings.BACKUPS, exist_ok=True)
     except OSError:
         return False
-    limite = datetime.now() - timedelta(days=BACKUP_DIAS)
-    return os.access(settings.BACKUPS, os.W_OK) and not any(datetime.fromisoformat(b["em"]) > limite for b in backups())
+    limit = datetime.now() - timedelta(days=BACKUP_DAYS)
+    return os.access(settings.BACKUPS, os.W_OK) and not any(datetime.fromisoformat(b["em"]) > limit for b in backups())
 
 
-def backup_sozinho():
+def auto_backup():
     """O mesmo arquivo do Criar backup, um por semana, sem ninguém tocar. Desligado, com os dados sem abrir, sem nenhum título, com
     outro backup no meio ou com menos de 2 GB livres, nada. Devolve o nome do que criou, ou ""."""
-    if not BACKUP_TRAVA.acquire(blocking=False):
+    if not BACKUP_LOCK.acquire(blocking=False):
         return ""
     try:
-        d = store.ler()
-        if isinstance(d, store._NaoAbriu) or not d["ajustes"]["backup_auto"] or not d["titulos"] or not falta_backup():
+        d = store.read()
+        if isinstance(d, store._DidNotOpen) or not d["ajustes"]["backup_auto"] or not d["titulos"] or not missing_backup():
             return ""
-        if sem_espaco():
+        if without_space():
             settings.log("Backup sozinho: parado, há menos de 2 GB livres na pasta share.")
             return ""
-        nome = fazer_backup()
-        settings.log("Backup sozinho:", nome)
-        return nome
-    except ValueError as e:  # a pasta cheia (o SEM_SHARE, já no Registro) ou os dados que pararam de abrir
+        name = make_backup()
+        settings.log("Backup sozinho:", name)
+        return name
+    except ValueError as e:  # a pasta cheia (o NO_SHARE, já no Registro) ou os dados que pararam de abrir
         settings.log("Backup sozinho:", e)
         return ""
     finally:
-        BACKUP_TRAVA.release()
+        BACKUP_LOCK.release()
 
 
-def laco_backup():
+def backup_loop():
     time.sleep(60)
     while True:
         try:
-            backup_sozinho()
+            auto_backup()
         except Exception as e:  # noqa: BLE001 (o laço nunca para)
             settings.log("Backup sozinho:", e)
         try:
-            store.BANCO.copia_do_dia()
+            store.DATABASE.daily_backup()
         except Exception as e:  # noqa: BLE001
             settings.log("Banco: sem a cópia do dia:", e)
         time.sleep(BACKUP_TICK)
 
 
-def ler_pacote(dado):
+def read_package(datum):
     """O que vem num arquivo do Exportar (um .zip com o odisseia.json e as capas) ou só o odisseia.json: (dados, capas). Os erros são os da
     família: sem o fim do .zip, INCOMPLETO; o que abre e não lê (o CRC, o deflate, o JSON), DANIFICADO; sem o odisseia.json ou sem os
-    títulos, NAO_E_BACKUP; a senha e a compressão que o zipfile não lê, os delas."""
-    capas, soma = {}, 0
-    if dado[:2] == b"PK":
+    títulos, NOT_A_BACKUP; a senha e a compressão que o zipfile não lê, os delas."""
+    cover_list, total = {}, 0
+    if datum[:2] == b"PK":
         try:
-            z = zipfile.ZipFile(io.BytesIO(dado))
+            z = zipfile.ZipFile(io.BytesIO(datum))
         except (zipfile.BadZipFile, OSError) as e:
-            raise ValueError(settings.INCOMPLETO) from e
+            raise ValueError(settings.INCOMPLETE) from e
         try:
             with z:
-                nomes = set(z.namelist())
-                if "odisseia.json" not in nomes:
-                    raise ValueError(settings.NAO_E_BACKUP)
+                names = set(z.namelist())
+                if "odisseia.json" not in names:
+                    raise ValueError(settings.NOT_A_BACKUP)
                 # um .zip pequeno que abre em gigas enchia a memória. Aberto, o odisseia.json e as capas somadas ficam cada um no tamanho de
                 # um arquivo que dá para importar (a capa que passa fica de fora: o laço baixa de novo); o zipfile nunca lê além do tamanho
                 # dito, e o que diz menos falha no CRC
-                if z.getinfo("odisseia.json").file_size > settings.MAX_IMPORTAR:
-                    raise ValueError(f"Um arquivo do backup passa de {settings.MAX_IMPORTAR // 1048576} MB, o máximo para importar.")
-                bruto = json.loads(z.read("odisseia.json").decode("utf-8"))
-                for n in sorted(nomes):
+                if z.getinfo("odisseia.json").file_size > settings.MAX_IMPORT:
+                    raise ValueError(f"Um arquivo do backup passa de {settings.MAX_IMPORT // 1048576} MB, o máximo para importar.")
+                raw = json.loads(z.read("odisseia.json").decode("utf-8"))
+                for n in sorted(names):
                     m = re.match(r"^capas/(t[0-9a-f]{8}\.(?:jpg|png))$", n)
-                    tam = z.getinfo(n).file_size
-                    if m and tam <= T.MAX_IMG and soma + tam <= settings.MAX_IMPORTAR:
-                        capas[m.group(1)] = z.read(n)
-                        soma += tam
+                    size = z.getinfo(n).file_size
+                    if m and size <= T.MAX_IMG and total + size <= settings.MAX_IMPORT:
+                        cover_list[m.group(1)] = z.read(n)
+                        total += size
         except NotImplementedError as e:  # antes do RuntimeError, que é a classe dele
-            raise ValueError(settings.COMPACTADO) from e
+            raise ValueError(settings.COMPRESSED) from e
         except RuntimeError as e:  # o zipfile pede a senha
-            raise ValueError(settings.COM_SENHA) from e
+            raise ValueError(settings.WITH_PASSWORD) from e
         except (zipfile.BadZipFile, zlib.error, EOFError, KeyError, UnicodeDecodeError, json.JSONDecodeError) as e:
-            raise ValueError(settings.DANIFICADO) from e
+            raise ValueError(settings.DAMAGED) from e
     else:
         try:
-            bruto = json.loads(dado.decode("utf-8"))
+            raw = json.loads(datum.decode("utf-8"))
         except (UnicodeDecodeError, ValueError) as e:
-            raise ValueError(settings.NAO_E_BACKUP) from e
-    if not isinstance(bruto, dict) or not isinstance(bruto.get("titulos"), list):
-        raise ValueError(settings.NAO_E_BACKUP)
-    return R.limpar_dados(bruto), capas
+            raise ValueError(settings.NOT_A_BACKUP) from e
+    if not isinstance(raw, dict) or not isinstance(raw.get("titulos"), list):
+        raise ValueError(settings.NOT_A_BACKUP)
+    return R.clear_data(raw), cover_list
 
 
-def trocar_tudo(novos, capas, motivo):
+def replace_all(new_ones, cover_list, reason):
     """Troca os dados (e as capas) pelos de um arquivo: antes, a versão de agora vai para as Versões anteriores."""
-    with settings.TRAVA:
-        atual = store.ler()
-        if not isinstance(atual, store._NaoAbriu):  # a cópia do que não abriu já ficou ao lado
-            store.guardar_versao(motivo)
-        store.esquecer_volta()
-        novos["rev"] = atual["rev"]
-        novos["ajustes"]["correria"] = correria.correria_ligada()  # a ligação com o CorrerIA é desta casa
-        usados = set()
-        for t in novos["titulos"]:
-            if t.get("capa") in capas:
-                safe_files.gravar(covers.caminho_capa(t["capa"]), capas[t["capa"]])
-            elif titles.sem_capa_no_disco(t):  # Uma versão não traz as capas: a do lixo de um dia, ou o laço baixa de novo
-                titles.capa_do_lixo(t["capa"])
+    with settings.LOCK:
+        current = store.read()
+        if not isinstance(current, store._DidNotOpen):  # a cópia do que não abriu já ficou ao lado
+            store.store_version(reason)
+        store.forget_return()
+        new_ones["rev"] = current["rev"]
+        new_ones["ajustes"]["correria"] = correria.correria_is_enabled()  # a ligação com o CorrerIA é desta casa
+        used_items = set()
+        for t in new_ones["titulos"]:
+            if t.get("capa") in cover_list:
+                safe_files.write(covers.cover_path(t["capa"]), cover_list[t["capa"]])
+            elif titles.no_cover_on_disk(t):  # Uma versão não traz as capas: a do lixo de um dia, ou o laço baixa de novo
+                titles.trash_cover(t["capa"])
             if t.get("capa"):
-                usados.add(t["capa"])
-        titles.capas_para_o_lixo([t for t in atual["titulos"] if t.get("capa") not in usados], {"titulos": []})
+                used_items.add(t["capa"])
+        titles.covers_to_trash([t for t in current["titulos"] if t.get("capa") not in used_items], {"titulos": []})
         with contextlib.suppress(OSError):
-            for n in os.listdir(settings.CAPAS):
-                if n not in usados:
-                    covers.apagar_capa(n)
-        store.salvar_titulos(novos, por_cima=isinstance(atual, store._NaoAbriu))
-        watched.esquecer_importacao()
-        tools.APAGADOS.update(em=0.0, titulos=[])  # os apagados pela conversa eram dos dados de antes
-    if any(map(titles.sem_capa_no_disco, novos["titulos"])):
-        titles.buscar_capas_ja()
-    correria.publicar_correria()
-    return novos
+            for n in os.listdir(settings.COVERS):
+                if n not in used_items:
+                    covers.delete_cover(n)
+        store.save_titles(new_ones, on_top=isinstance(current, store._DidNotOpen))
+        watched.forget_import()
+        tools.DELETED_ONES.update(em=0.0, titulos=[])  # os apagados pela conversa eram dos dados de antes
+    if any(map(titles.no_cover_on_disk, new_ones["titulos"])):
+        titles.fetch_covers()
+    correria.publish_to_correria()
+    return new_ones
 
 
-def restaurar(origem, nome):
-    if origem == "backup" and re.match(r"^odisseia-[\d-]+\.zip$", str(nome)):
-        arq = os.path.join(settings.BACKUPS, nome)
-    elif origem == "versao" and re.match(r"^odisseia-\d{8}-\d{6}-[a-z-]+\.json$", str(nome)):
-        arq = os.path.join(settings.VERSOES, nome)
+def restore(origin, name):
+    if origin == "backup" and re.match(r"^odisseia-[\d-]+\.zip$", str(name)):
+        file = os.path.join(settings.BACKUPS, name)
+    elif origin == "versao" and re.match(r"^odisseia-\d{8}-\d{6}-[a-z-]+\.json$", str(name)):
+        file = os.path.join(settings.VERSIONS, name)
     else:
         raise ValueError("Escolha um backup ou uma versão da lista.")
     try:
-        with open(arq, "rb") as f:
-            dado = f.read()
+        with open(file, "rb") as f:
+            datum = f.read()
     except OSError as e:
         raise ValueError("Esse arquivo não existe mais.") from e
-    novos, capas = ler_pacote(dado)
-    return trocar_tudo(novos, capas, "antes de restaurar")
+    new_ones, cover_list = read_package(datum)
+    return replace_all(new_ones, cover_list, "antes de restaurar")
 
 
-def zerar():
+def reset():
     """Começar do zero: saem os títulos, as capas e a Conversa; ficam as categorias, as chaves e os ajustes."""
-    with settings.TRAVA:
-        d = store.ler()
-        if not isinstance(d, store._NaoAbriu):
-            store.guardar_versao("antes de comecar do zero")
-        store.esquecer_volta()
-        d["ajustes"]["correria"] = correria.correria_ligada()
-        ruim = isinstance(d, store._NaoAbriu)
+    with settings.LOCK:
+        d = store.read()
+        if not isinstance(d, store._DidNotOpen):
+            store.store_version("antes de comecar do zero")
+        store.forget_return()
+        d["ajustes"]["correria"] = correria.correria_is_enabled()
+        bad = isinstance(d, store._DidNotOpen)
         d = dict(d)  # o dict: um banco que não abre também sai (a cópia dele ficou ao lado), ou nada gravaria mais
-        titles.capas_para_o_lixo(d["titulos"], {"titulos": []})  # Ficam um dia: restaurar a versão traz as capas junto
+        titles.covers_to_trash(d["titulos"], {"titulos": []})  # Ficam um dia: restaurar a versão traz as capas junto
         d["titulos"], d["ajustes"]["sagas_fora"] = [], []
-        store.salvar_titulos(d, por_cima=ruim)
-        watched.esquecer_importacao()
-    with streaming.SAGAS_TRAVA:
-        stores._gravar_json(streaming.SAGAS_ARQ, SG.limpar({}))
-    conversation.nova_conversa()
-    tools.APAGADOS.update(em=0.0, titulos=[])
+        store.save_titles(d, on_top=bad)
+        watched.forget_import()
+    with streaming.SAGAS_LOCK:
+        stores._write_json(streaming.SAGAS_FILE, SG.clear({}))
+    conversation.new_conversation()
+    tools.DELETED_ONES.update(em=0.0, titulos=[])
     return d

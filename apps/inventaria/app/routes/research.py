@@ -33,22 +33,22 @@ def r_news_clear(h, query):
 
 def r_news_all(h, query):
     body = h.read_body()
-    h.send_json(news_batch.news_batch_start(so=str(body.get("so") or ""), itens=body.get("itens"), todos=body.get("todos") is True), 202)
+    h.send_json(news_batch.news_batch_start(so=str(body.get("so") or ""), items=body.get("itens"), all_items=body.get("todos") is True), 202)
 
 
 def r_news_people(h, query):
     me = notify.my_person(h.headers.get("X-Remote-User-Id") or "")
     # A cor de cada pessoa vem do CronologIA (o `pessoas` do integracao.json de lá), achada pelo nome; sem achar, sem cor
-    cores = people_colors.ler(settings.CRONOLOGIA_ARQ)
+    colors = people_colors.read(settings.CRONOLOGIA_FILE)
     h.send_json({"people": [{"id": p["id"], "name": p["name"], "phone": bool(p["phones"]), "eu": bool(me and me["id"] == p["id"]),
-                             **({"cor": c} if (c := people_colors.cor_de(p["name"], cores)) else {})} for p in notify.news_people()]})
+                             **({"cor": c} if (c := people_colors.color_of(p["name"], colors)) else {})} for p in notify.news_people()]})
 
 
 def r_news_notify_test(h, query):
     body = h.read_body()
     who = str(body.get("who") or news_settings.news_notify_target())
     if who == "eu":  # Testar no meu celular: o de quem está na tela
-        who = notify.pessoa_da_tela(h)["id"]
+        who = notify.screen_person(h)["id"]
     if not news_settings.WHO_RE.fullmatch(who):
         raise settings.ApiError(400, "Escolha quem avisar.")
     h.send_json({"ok": True, "sent": notify.send_news_notice(2, who, test=True)})
@@ -81,12 +81,12 @@ def r_par_status(h, jid, query):
     h.send_json({"stage": job["stage"], "msg": job["msg"], "parecer": job.get("parecer"), "progress": job.get("progress"), "summary": job.get("summary")})
 
 
-def r_par_todos(h, query):
+def r_par_all(h, query):
     h.send_json(opinion.par_overview())
 
 
-def r_par_lote(h, query):
-    h.send_json(opinion.par_lote_start(h.read_body()), 202)
+def r_par_batch(h, query):
+    h.send_json(opinion.par_batch_start(h.read_body()), 202)
 
 
 def r_rec_del(h, query):
@@ -102,29 +102,29 @@ def r_rec_all_get(h, query):
     h.send_json(features.rec_overview())
 
 
-def r_merc_get(h, query):
-    h.send_json(market_price.merc_of(market_price.merc_item((query.get("item") or [""])[0])["id"]))
+def r_grocery_get(h, query):
+    h.send_json(market_price.market_of(market_price.market_item((query.get("item") or [""])[0])["id"]))
 
 
-def r_merc_start(h, query):
-    h.send_json(market_price.merc_job_start(h.read_body()), 202)
+def r_grocery_start(h, query):
+    h.send_json(market_price.market_job_start(h.read_body()), 202)
 
 
-def r_merc_status(h, jid, query):
+def r_grocery_status(h, jid, query):
     job = web_photos.web_job(jid)
     h.send_json({"stage": job["stage"], "msg": job["msg"], "mercado": job.get("mercado"), "progress": job.get("progress"), "summary": job.get("summary")})
 
 
-def r_merc_todos(h, query):
-    h.send_json(market_price.merc_overview())
+def r_grocery_all(h, query):
+    h.send_json(market_price.market_overview())
 
 
-def r_merc_lote(h, query):
-    h.send_json(market_price.merc_lote_start(h.read_body()), 202)
+def r_grocery_batch(h, query):
+    h.send_json(market_price.market_batch_start(h.read_body()), 202)
 
 
-def r_merc_del(h, query):
-    h.send_json(market_price.merc_clear() if (query.get("todos") or [""])[0] == "1" else market_price.merc_dismiss((query.get("item") or [""])[0]))
+def r_grocery_del(h, query):
+    h.send_json(market_price.market_clear() if (query.get("todos") or [""])[0] == "1" else market_price.market_dismiss((query.get("item") or [""])[0]))
 
 
 def r_news_app_start(h, query):
@@ -147,24 +147,24 @@ def r_news_app_choice(h, query):
     h.send_json(phone_apps.app_choice(h.read_body()))
 
 
-def r_news_apps_ler(h, query):
-    h.send_json(phone_apps.apps_ler(h.read_body()))
+def r_news_apps_read(h, query):
+    h.send_json(phone_apps.read_phone_apps(h.read_body()))
 
 
 def r_news_apps_add(h, query):
-    h.send_json(phone_apps.apps_adicionar(h.read_body(), h.headers.get("X-Remote-User-Id") or ""))
+    h.send_json(phone_apps.apps_add(h.read_body(), h.headers.get("X-Remote-User-Id") or ""))
 
 
 def r_news_pc_add(h, query):
-    h.send_json(computer_apps.pc_novo(h.read_body()))
+    h.send_json(computer_apps.pc_new(h.read_body()))
 
 
-def r_news_pc_ler(h, query):
-    h.send_json(computer_apps.pc_ler(h.read_body()))
+def r_news_pc_read(h, query):
+    h.send_json(computer_apps.read_pc(h.read_body()))
 
 
-def r_news_pc_adicionar(h, query):
-    h.send_json(computer_apps.pc_adicionar(h.read_body()))
+def r_news_pc_append(h, query):
+    h.send_json(computer_apps.pc_add(h.read_body()))
 
 
 def r_news_cancel(h, jid, query):

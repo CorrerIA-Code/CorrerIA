@@ -1,6 +1,6 @@
 """O Uso da IA do CorrerIA e do OdisseIA: o Home Assistant não devolve tokens nem custo, então o app conta as próprias chamadas e estima os
 tokens pelo tamanho do texto (uns 4 caracteres por token). Ficam os totais de 120 dias e as últimas 40 chamadas, em /data/uso_ia.json ou
-onde o app disser (o _guardar). Os tipos são os de cada app: whatsapp, conversa, foto (a Conversa com uma foto) e pesquisa (a pesquisa na
+onde o app disser (o _store). Os tipos são os de cada app: whatsapp, conversa, foto (a Conversa com uma foto) e pesquisa (a pesquisa na
 internet da Conversa)."""
 import json
 import os
@@ -10,91 +10,91 @@ from datetime import date, datetime, timedelta
 
 from shared import ai_errors
 
-DIAS = 120
-ULTIMAS = 40
-CONTAS = ("chamadas", "erros", "cota", "tokens", "segundos")
+DAYS = 120
+LATEST = 40
+ACCOUNTS = ("chamadas", "erros", "cota", "tokens", "segundos")
 
 
-def resultado(erro):
+def result(error):
     """ok | cota (sem cota ou limite de pedidos) | formato (a resposta não era o JSON esperado) | erro."""
-    if not erro:
+    if not error:
         return "ok"
-    m = str(erro)
+    m = str(error)
     if ai_errors.is_quota(m):
         return "cota"
-    if re.search(r"json|formato|unexpected token|parse", m, re.I):
+    if re.search(r"json|formato|deu para ler a resposta|unexpected token|parse", m, re.I):
         return "formato"
     return "erro"
 
 
-class Uso:
-    def __init__(self, arquivo):
-        self.arquivo = arquivo
-        self.trava = threading.Lock()
+class Usage:
+    def __init__(self, file):
+        self.file = file
+        self.lock = threading.Lock()
 
-    def ler(self):
+    def read(self):
         try:
-            with open(self.arquivo, encoding="utf-8") as f:
+            with open(self.file, encoding="utf-8") as f:
                 u = json.load(f)
             return u if isinstance(u, dict) else {}
         except (OSError, ValueError):
             return {}
 
-    def registrar(self, tipo, entrada=0, saida=0, segundos=0.0, erro=None, agora=None, ia=""):
+    def record(self, kind, input_data=0, exit_=0, seconds=0.0, error=None, now=None, ia=""):
         """Uma chamada: o tipo, os caracteres que foram e voltaram, quanto tempo levou, como terminou e qual IA."""
-        agora = agora or datetime.now()
-        res = resultado(erro)
-        tokens = round((int(entrada) + int(saida)) / 4)
-        with self.trava:
-            u = self.ler()
-            dias = u["dias"] if isinstance(u.get("dias"), dict) else {}
-            d = dias.setdefault(agora.date().isoformat(), {})
-            soma = {"chamadas": 1, "tokens": tokens, "segundos": round(segundos, 1), "erros": 0 if res in ("ok", "cota") else 1, "cota": 1 if res == "cota" else 0}
-            for k, v in soma.items():
+        now = now or datetime.now()
+        res = result(error)
+        tokens = round((int(input_data) + int(exit_)) / 4)
+        with self.lock:
+            u = self.read()
+            days = u["dias"] if isinstance(u.get("dias"), dict) else {}
+            d = days.setdefault(now.date().isoformat(), {})
+            total = {"chamadas": 1, "tokens": tokens, "segundos": round(seconds, 1), "erros": 0 if res in ("ok", "cota") else 1, "cota": 1 if res == "cota" else 0}
+            for k, v in total.items():
                 d[k] = round((d.get(k) or 0) + v, 1)
             d.setdefault("tipos", {})
-            d["tipos"][tipo] = d["tipos"].get(tipo, 0) + 1
-            for velho in sorted(dias)[:-DIAS]:
-                del dias[velho]
-            u["dias"] = dias
-            ult = u["ultimas"] if isinstance(u.get("ultimas"), list) else []
-            nova = {"quando": agora.isoformat(timespec="seconds"), "tipo": tipo, "resultado": res, "segundos": round(segundos, 1), "tokens": tokens}
+            d["tipos"][kind] = d["tipos"].get(kind, 0) + 1
+            for stale in sorted(days)[:-DAYS]:
+                del days[stale]
+            u["dias"] = days
+            last = u["ultimas"] if isinstance(u.get("ultimas"), list) else []
+            new_one = {"quando": now.isoformat(timespec="seconds"), "tipo": kind, "resultado": res, "segundos": round(seconds, 1), "tokens": tokens}
             if ia:
-                nova["ia"] = str(ia)[:60]
-            if res != "ok" and erro:
-                nova["erro"] = str(erro)[:200]  # o motivo, embaixo da chamada (como nos outros apps)
-            u["ultimas"] = ([nova, *ult])[:ULTIMAS]
-            self._guardar(u)
+                new_one["ia"] = str(ia)[:60]
+            if res != "ok" and error:
+                new_one["erro"] = str(error)[:200]  # o motivo, embaixo da chamada (como nos outros apps)
+            u["ultimas"] = ([new_one, *last])[:LATEST]
+            self._store(u)
 
-    def _guardar(self, u):
-        tmp = self.arquivo + ".tmp"
+    def _store(self, u):
+        tmp = self.file + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(u, f, ensure_ascii=False)
-        os.replace(tmp, self.arquivo)
+        os.replace(tmp, self.file)
 
-    def resumo(self, hoje=None):
+    def summary(self, today=None):
         """Hoje, os últimos 7 dias, este mês, os 7 dias um a um e as últimas chamadas."""
-        hoje = hoje or date.today()
-        u = self.ler()
-        dias = u.get("dias") if isinstance(u.get("dias"), dict) else {}
-        semana = [(hoje - timedelta(days=i)).isoformat() for i in range(6, -1, -1)]
+        today = today or date.today()
+        u = self.read()
+        days = u.get("dias") if isinstance(u.get("dias"), dict) else {}
+        week = [(today - timedelta(days=i)).isoformat() for i in range(6, -1, -1)]
 
-        def soma(chaves):
-            t = {k: 0 for k in CONTAS}
+        def total(keys):
+            t = {k: 0 for k in ACCOUNTS}
             t["tipos"] = {}
-            for k in chaves:
-                d = dias.get(k) or {}
-                for c in CONTAS:
+            for k in keys:
+                d = days.get(k) or {}
+                for c in ACCOUNTS:
                     t[c] = round(t[c] + (d.get(c) or 0), 1)
                 for n, v in (d.get("tipos") or {}).items():
                     t["tipos"][n] = t["tipos"].get(n, 0) + v
             return t
 
-        mes = hoje.isoformat()[:7]
+        month = today.isoformat()[:7]
         return {
-            "hoje": soma([hoje.isoformat()]),
-            "semana": soma(semana),
-            "mes": soma([k for k in dias if k[:7] == mes]),
-            "dias": [{"dia": k, **{c: (dias.get(k) or {}).get(c, 0) for c in ("chamadas", "erros", "cota")}} for k in semana],
+            "hoje": total([today.isoformat()]),
+            "semana": total(week),
+            "mes": total([k for k in days if k[:7] == month]),
+            "dias": [{"dia": k, **{c: (days.get(k) or {}).get(c, 0) for c in ("chamadas", "erros", "cota")}} for k in week],
             "ultimas": (u.get("ultimas") if isinstance(u.get("ultimas"), list) else [])[:12],
         }

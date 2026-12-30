@@ -21,9 +21,9 @@ import subprocess
 import sys
 import tempfile
 
-RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-WEB = os.path.join(RAIZ, "app", "web")
-ALVOS = [(f"{n}.js", rf"/{n}\.js$", os.path.join(WEB, f"{n}.js"))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+WEB = os.path.join(ROOT, "app", "web")
+TARGETS = [(f"{n}.js", rf"/{n}\.js$", os.path.join(WEB, f"{n}.js"))
          for n in ("app", "select-sheet", "ha-theme", "text-areas", "keyboard-keys", "new-tab", "fold-all")]
 
 
@@ -37,22 +37,22 @@ def main():
     ap.add_argument("--resumo", default="")
     a = ap.parse_args()
 
-    sys.path.insert(0, RAIZ)
-    falhou = False
-    pasta = a.juntar
-    if not pasta:
-        pasta = tempfile.mkdtemp(prefix="cobertura-tela-")
-        env = dict(os.environ, COBERTURA_TELA=pasta, E2E_TMP=os.path.join(pasta, "e2e"))
-        falhou = subprocess.call(["bash", os.path.join(RAIZ, "tests", "e2e", "run.sh"), *a.nomes], env=env) != 0
+    sys.path.insert(0, ROOT)
+    failed = False
+    folder = a.do_merge
+    if not folder:
+        folder = tempfile.mkdtemp(prefix="cobertura-tela-")
+        env = dict(os.environ, COBERTURA_TELA=folder, E2E_TMP=os.path.join(folder, "e2e"))
+        failed = subprocess.call(["bash", os.path.join(ROOT, "tests", "e2e", "run.sh"), *a.names], env=env) != 0
         print()
     from tests import screen_coverage
-    menor = screen_coverage.imprimir(screen_coverage.juntar(pasta, ALVOS), a.linhas, a.funcoes, a.resumo)
-    if not a.juntar:
-        shutil.rmtree(pasta, ignore_errors=True)
-    if falhou:
+    smaller = screen_coverage.print_page(screen_coverage.do_merge(folder, TARGETS), a.rows, a.functions, a.summary)
+    if not a.do_merge:
+        shutil.rmtree(folder, ignore_errors=True)
+    if failed:
         sys.exit(1)
-    if menor < a.minimo:
-        print(f"Cobertura da tela {menor:.1f}% abaixo do mínimo de {a.minimo:g}%.")
+    if smaller < a.minimum:
+        print(f"Cobertura da tela {smaller:.1f}% abaixo do mínimo de {a.minimum:g}%.")
         sys.exit(1)
 
 

@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 
 from tests import support
 from tests.support import S
-from tests.test_igdb import G, cliente
+from tests.test_igdb import G, client
 
 from integrations.igdb_popularity import PopularityTypes, read_types
 from services import search
@@ -51,11 +51,11 @@ class TestTypes(unittest.TestCase):
         self.assertEqual(self.asked, 3, "o relógio que voltou no tempo não segura a leitura")
 
     def test_without_an_answer_the_last_one_is_used(self):
-        with self.assertRaises(G.ErroIGDB):
-            self.types().number("visits", self.ask(G.ErroIGDB("fora")))
+        with self.assertRaises(G.IgdbError):
+            self.types().number("visits", self.ask(G.IgdbError("fora")))
         self.types().number("visits", self.ask())
         self.when = NOW + timedelta(days=9)
-        self.assertEqual(self.types().number("playing", self.ask(G.ErroIGDB("fora"))), 3)
+        self.assertEqual(self.types().number("playing", self.ask(G.IgdbError("fora"))), 3)
         self.assertIn("valem os de antes", self.logs[-1])
 
     def test_a_broken_file_or_a_full_disk(self):
@@ -65,33 +65,33 @@ class TestTypes(unittest.TestCase):
             self.assertEqual(self.types().number("visits", self.ask()), 1, broken)
         with open(self.path, encoding="utf-8") as f:
             self.assertEqual(json.load(f)["tipos"]["playing"], 3)
-        with mock.patch("integrations.igdb_popularity.safe_files.gravar", side_effect=OSError("cheio")):
+        with mock.patch("integrations.igdb_popularity.safe_files.write", side_effect=OSError("cheio")):
             self.assertEqual(self.types().number("visits", self.ask(), again=True), 1)
         self.assertIn("não guardei", self.logs[-1])
 
 
 class TestLists(unittest.TestCase):
     def setUp(self):
-        support.limpar()
+        support.clear()
 
     def test_a_new_number_is_found_at_once(self):
-        c = cliente()
-        self.assertEqual(len(c.lista("alta")[0]), 3)
+        c = client()
+        self.assertEqual(len(c.item_list("alta")[0]), 3)
         moved = [{"id": 31, "popularity_source": 121, "name": "Visits"}]
-        with mock.patch.object(support, "POPULARES", {31: [701]}), mock.patch.object(support, "POPULARITY_TYPES", moved):
-            self.assertEqual([r["nome"] for r in c.lista("alta")[0]], ["Torre do Relógio"], "veio vazia: lê os tipos de novo na hora")
-            self.assertEqual(c.lista("alta", 2), ([], False), "a segunda página vazia é só o fim")
+        with mock.patch.object(support, "POPULAR", {31: [701]}), mock.patch.object(support, "POPULARITY_TYPES", moved):
+            self.assertEqual([r["nome"] for r in c.item_list("alta")[0]], ["Torre do Relógio"], "veio vazia: lê os tipos de novo na hora")
+            self.assertEqual(c.item_list("alta", 2), ([], False), "a segunda página vazia é só o fim")
 
     def test_the_list_that_ended_says_so(self):
         with mock.patch.object(support, "POPULARITY_TYPES", TYPES[1:2]):
             with self.assertRaisesRegex(G.ListGone, r"^O IGDB não tem mais a lista Em alta\.$"):
-                cliente().lista("alta")
+                client().item_list("alta")
             with self.assertRaisesRegex(G.ListGone, "Mais jogados"):
-                cliente().lista("populares")
+                client().item_list("populares")
 
     def test_the_collections_go_on_without_it(self):
-        with mock.patch.object(search.catalogs, "cliente_igdb", cliente), mock.patch.object(support, "POPULARITY_TYPES", TYPES[1:2]), mock.patch.object(S.settings, "log") as log:
-            self.assertTrue(search.lista_colecoes_jogos(1)[0])
+        with mock.patch.object(search.catalogs, "igdb_client", client), mock.patch.object(support, "POPULARITY_TYPES", TYPES[1:2]), mock.patch.object(S.settings, "log") as log:
+            self.assertTrue(search.list_game_collections(1)[0])
         self.assertIn("não tem mais a lista Em alta", str(log.call_args))
 
 

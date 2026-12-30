@@ -6,8 +6,8 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { APPS } from "../../site/app/lib/addresses.js";
-import { abrir } from "../../site/app/server.js";
-import { TOKEN, ligarHA } from "../../site/tests/_ha.mjs";
+import { open } from "../../site/app/server.js";
+import { TOKEN, connectHA } from "../../site/tests/_ha.mjs";
 
 const folder = process.argv[2], PORT = 8123, CONTROL = 8124, PASSWORD = "uma frase da casa", KEY = "chave-de-teste-com-mais-de-24";
 const page = (name) => `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${name}</title>
@@ -48,19 +48,19 @@ const startModule = (app) => new Promise((ok) => {
   }).listen(0, "127.0.0.1", () => ok([app.id, `http://127.0.0.1:${s.address().port}`]));
 });
 
-const ha = await ligarHA();
+const ha = await connectHA();
 ha.estados.push({ entity_id: "person.beto", state: "home", attributes: { friendly_name: "Beto", user_id: "u-beto", device_trackers: ["device_tracker.celular_do_beto"] } }, { entity_id: "sensor.celular_do_beto_battery_level", state: "55", attributes: {} });
 const apps = Object.fromEntries(await Promise.all(APPS.map(startModule)));
 if (process.env.CORRERIA) apps.correria = process.env.CORRERIA;
 for (const p of ["dados", "share", "media"]) fs.mkdirSync(path.join(folder, p), { recursive: true });
-const s = abrir({ SITE_DADOS: path.join(folder, "dados"), SITE_SHARE: path.join(folder, "share"), SITE_MIDIA: path.join(folder, "media"), SITE_ENDERECO: `http://localhost:${PORT}`, SITE_SEM_HTTPS: "1",
+const s = open({ SITE_DADOS: path.join(folder, "dados"), SITE_SHARE: path.join(folder, "share"), SITE_MIDIA: path.join(folder, "media"), SITE_ENDERECO: `http://localhost:${PORT}`, SITE_SEM_HTTPS: "1",
   SITE_CHAVE: KEY, SITE_PORTA: String(PORT), SITE_PORTA_PONTE: "0", SITE_ESCUTA: "127.0.0.1", SITE_APPS: JSON.stringify(apps) });
 await s.pronto;
 // os avisos vão ao serviço de mentira daqui ou, no teste com o do Google, ao de verdade
 Object.assign(s.avisos, { isPushService: (host) => ["127.0.0.1", "fcm.googleapis.com"].includes(host), http: true });
-const { acervo } = s.portao, locations = [], delivered = [], events = [];
-const { posicao: addLocation, esquecer: forget } = acervo.lugar;
-Object.assign(acervo.lugar, { posicao: (p) => (locations.push(p), addLocation.call(acervo.lugar, p)), esquecer: (id) => (locations.push({ forget: id }), forget.call(acervo.lugar, id)) });
+const { acervo: collection } = s.portao, locations = [], delivered = [], events = [];
+const { posicao: addLocation, esquecer: forget } = collection.lugar;
+Object.assign(collection.lugar, { posicao: (p) => (locations.push(p), addLocation.call(collection.lugar, p)), esquecer: (id) => (locations.push({ forget: id }), forget.call(collection.lugar, id)) });
 
 /** Um app da casa, ligado na ponte como os de verdade: app("get_states"). */
 let app = null;
@@ -93,7 +93,7 @@ const invite = async (login, name) => {
 };
 // só o site; a base no Home Assistant; a base no site, com o Home Assistant só para os aparelhos
 const MODES = { site: ["", "", "site"], ha: [ha.url, TOKEN, "ha"], devices: [ha.url, TOKEN, "site"] };
-const setMode = async (which) => (s.portao.casa._guardar(...MODES[which]), connectApp());
+const setMode = async (which) => (s.portao.casa._store(...MODES[which]), connectApp());
 await setMode("ha");
 await invite("u-beto", "Beto");
 await setMode("site");
@@ -119,7 +119,7 @@ const ROUTES = {
   },
   "/note": (d) => (console.log("NOTE", JSON.stringify(d)), {}),
   "/sessions": () => s.pessoas.d.sessoes.map((x) => x.aparelho),
-  "/clear-sessions": () => ((s.pessoas.d.sessoes = []), s.portao._soltar(), {}),
+  "/clear-sessions": () => ((s.pessoas.d.sessoes = []), s.portao._drop(), {}),
   "/take-down": () => new Promise((ok) => (s.portao.servidor.close(() => ok({})), s.portao.servidor.closeAllConnections())),
   "/bring-up": () => new Promise((ok) => (s.portao.servidor.listening ? ok({}) : s.portao.servidor.listen(PORT, "127.0.0.1", () => ok({})))),
 };

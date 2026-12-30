@@ -9,11 +9,11 @@ import sys
 import unittest
 import unittest.mock as mock
 
-RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-sys.path.insert(0, os.path.join(RAIZ, "app"))
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+sys.path.insert(0, os.path.join(ROOT, "app"))
 from services import notice_table as T, purchase_notices as C, unread_notices as U  # noqa: E402
 
-with open(os.path.join(RAIZ, "app", "tables", "bank-notices.json"), encoding="utf-8") as f:
+with open(os.path.join(ROOT, "app", "tables", "bank-notices.json"), encoding="utf-8") as f:
     BUNDLED = json.load(f)
 
 
@@ -97,16 +97,16 @@ class Table(unittest.TestCase):
     def test_a_new_one_changes_the_reading(self):
         self.addCleanup(C.use_table, BUNDLED["data"])
         text = "Passou R$ 32,40 no seu cartão em PADARIA LUME"
-        self.assertIsNone(C.ler("Banco Lua", text))
+        self.assertIsNone(C.read("Banco Lua", text))
         C.use_table(changed(compra=[*BUNDLED["data"]["compra"], "passou"], feita=[*BUNDLED["data"]["feita"], "passou {valor}", "passou r"], bancos=[{"app": "bancolua", "banco": "Banco Lua"}]))
-        self.assertEqual((C.ler("Banco Lua", text) or {}).get("loja"), "Padaria Lume")
-        self.assertEqual(C.banco_do_aviso("com.bancolua.app", ""), "Banco Lua")
+        self.assertEqual((C.read("Banco Lua", text) or {}).get("loja"), "Padaria Lume")
+        self.assertEqual(C.notice_bank("com.bancolua.app", ""), "Banco Lua")
 
     def test_every_bank_of_the_table(self):
         for app, bank in C.rules().banks:
             with self.subTest(bank):
-                self.assertEqual(C.banco_do_aviso(f"br{app}x" if app.startswith(".") else app, ""), bank)
-                self.assertEqual(C.ler("Compra aprovada", "Compra de R$ 25,90 em PADARIA LUME no cartão final 1234")["loja"], "Padaria Lume")
+                self.assertEqual(C.notice_bank(f"br{app}x" if app.startswith(".") else app, ""), bank)
+                self.assertEqual(C.read("Compra aprovada", "Compra de R$ 25,90 em PADARIA LUME no cartão final 1234")["loja"], "Padaria Lume")
                 got = U.read("Cartão usado", "Passou R$ 25,90 no cartão final 1234: PADARIA LUME", app, bank)
                 self.assertEqual((got["valor"], got["cartao"]), (25.9, True))
 

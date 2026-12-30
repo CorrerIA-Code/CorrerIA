@@ -4,10 +4,10 @@ import copy
 import unittest
 import unittest.mock as mock
 
-from tests.base import importar_servidor, pasta_temp
-from tests.screen_base import Tela, base, sync_playwright
+from tests.base import import_server, temp_folder
+from tests.screen_base import Screen, base, sync_playwright
 
-S = importar_servidor()
+S = import_server()
 from data import tables  # noqa: E402
 from integrations import brasilapi  # noqa: E402
 from services import known_banks, promotion_search, rate_opportunities, subscription_list, subscription_tips  # noqa: E402
@@ -36,18 +36,18 @@ class Lists(unittest.TestCase):
 
 class BanksTest(Lists):
     def test_a_new_bank_from_the_table(self):
-        self.assertEqual(rate_opportunities.pagina_pronta("Banco Lua"), "")
+        self.assertEqual(rate_opportunities.ready_page("Banco Lua"), "")
         brasilapi.use_table({**BANKS, "bancos": [*BANKS["bancos"], MOON]})
-        self.assertEqual([rate_opportunities.pagina_pronta(n) for n in ("Banco Lua", "Lua Prime", "Banco da Lua", "Luar")], [MOON["ofertas"], MOON["ofertas"], MOON["ofertas"], ""])
-        self.assertEqual(brasilapi.por_codigo("999"), {"codigo": "999", "ispb": "99999999", "nome": "Banco Lua", "oficial": "", "comum": True})
+        self.assertEqual([rate_opportunities.ready_page(n) for n in ("Banco Lua", "Lua Prime", "Banco da Lua", "Luar")], [MOON["ofertas"], MOON["ofertas"], MOON["ofertas"], ""])
+        self.assertEqual(brasilapi.by_code("999"), {"codigo": "999", "ispb": "99999999", "nome": "Banco Lua", "oficial": "", "comum": True})
 
     def test_the_friendly_name_of_the_list_already_stored(self):
-        file = pasta_temp(self) + "/bancos.json"
-        brasilapi._gravar(file, {"bancos": [{"codigo": "077", "ispb": "00416968", "nome": "Inter", "oficial": "BCO INTER S.A.", "comum": True}, {"codigo": "999", "ispb": "99999999", "nome": "Banco Lua S.A.", "oficial": "BCO LUA S.A.", "comum": False}]})
-        self.addCleanup(brasilapi.carregar_bancos, brasilapi.os.path.join(S.DATA_DIR, "bancos_br.json"))
-        brasilapi.carregar_bancos(file)
+        file = temp_folder(self) + "/bancos.json"
+        brasilapi._write(file, {"bancos": [{"codigo": "077", "ispb": "00416968", "nome": "Inter", "oficial": "BCO INTER S.A.", "comum": True}, {"codigo": "999", "ispb": "99999999", "nome": "Banco Lua S.A.", "oficial": "BCO LUA S.A.", "comum": False}]})
+        self.addCleanup(brasilapi.load_banks, brasilapi.os.path.join(S.DATA_DIR, "bancos_br.json"))
+        brasilapi.load_banks(file)
         brasilapi.use_table({**BANKS, "bancos": [b for b in BANKS["bancos"] if b["nome"] != "Inter"] + [MOON]})
-        self.assertEqual([(b["nome"], b["comum"]) for b in brasilapi.LISTA], [("Banco Inter S.A.", False), ("Banco Lua", True)])
+        self.assertEqual([(b["nome"], b["comum"]) for b in brasilapi.ITEM_LIST], [("Banco Inter S.A.", False), ("Banco Lua", True)])
 
     def test_a_wrong_table_does_not_enter(self):
         inter = next(i for i, b in enumerate(BANKS["bancos"]) if b["nome"] == "Inter")
@@ -61,17 +61,17 @@ class BanksTest(Lists):
 class SubscriptionsTest(Lists):
     def test_a_new_one_from_the_table(self):
         subscription_list.use_table({"promocoes": [*SUBSCRIPTIONS["promocoes"][:5], FILMS], "precos": [*SUBSCRIPTIONS["precos"][:1]]})
-        self.assertEqual((len(promotion_search.CATALOGO), len(promotion_search.POR_ID), list(subscription_tips.POR_ID)), (6, 6, ["nabucasa"]), "quem saiu da tabela sai daqui")
-        new = promotion_search.POR_ID["filmes_da_lua"]
+        self.assertEqual((len(promotion_search.CATALOG), len(promotion_search.BY_ID), list(subscription_tips.BY_ID)), (6, 6, ["nabucasa"]), "quem saiu da tabela sai daqui")
+        new = promotion_search.BY_ID["filmes_da_lua"]
         self.assertEqual(new["onde"], (*subscription_list.TVS, "switch"))
         bills = {"recorrencias": [{"tipo": "despesa", "descricao": name, "valor": 10, "freq": "mensal", "inicio": "2026-01"} for name in ("Filmes da Lua", "Lua", "Luar", "Clube da Lua")]}
-        with mock.patch.object(promotion_search.calc, "ativa_em", lambda *a: True):
-            self.assertEqual(promotion_search.de_quem_paga(bills), {"filmes_da_lua": 20}, "«Lua» só quando o nome é esse, inteiro")
+        with mock.patch.object(promotion_search.calc, "active_in", lambda *a: True):
+            self.assertEqual(promotion_search.whose_payer(bills), {"filmes_da_lua": 20}, "«Lua» só quando o nome é esse, inteiro")
 
     def test_how_each_name_is_known(self):
         for text, want in (("NABU CASA INC", "nabucasa"), ("NabuCasa", "nabucasa"), ("Office 365 Família", "microsoft365"), ("OFFICE365", "microsoft365"), ("m365", "microsoft365"), ("Anthropic", "claude"), ("Claudete", None), ("Spotify*Ana", "spotify")):
             with self.subTest(text):
-                self.assertEqual((subscription_tips.identificar(text) or {}).get("id"), want)
+                self.assertEqual((subscription_tips.identify(text) or {}).get("id"), want)
 
     def test_a_wrong_table_does_not_enter(self):
         self.refused(subscription_list.check_table, SUBSCRIPTIONS, [
@@ -81,13 +81,13 @@ class SubscriptionsTest(Lists):
 
 
 @unittest.skipUnless(sync_playwright, "precisa do playwright")
-class ScreenTest(Tela):
+class ScreenTest(Screen):
     def test_the_new_bank_uses_the_table(self):
-        self.abrir(base(bancos=[]))
+        self.open_(base(bancos=[]))
         self.addCleanup(self.js, "(T.useOutsideRules(null), T.S.bancosBr = null, true)")
-        self.js("(T.useOutsideRules({ common_banks: a }), T.S.bancosBr = null, T.abrirBanco(null), true)", {"bancos": [*BANKS["bancos"], MOON], "sugestoes": ["Banco Lua", *BANKS["sugestoes"]]})
+        self.js("(T.useOutsideRules({ common_banks: a }), T.S.bancosBr = null, T.openBank(null), true)", {"bancos": [*BANKS["bancos"], MOON], "sugestoes": ["Banco Lua", *BANKS["sugestoes"]]})
         self.assertEqual(self.pg.inner_text(".banco-sug .chip >> nth=0").strip(), "Banco Lua")
-        self.assertEqual(self.js("[T.paginaPronta('Lua'), T.bancoBrPorNome('Banco Lua').codigo]"), [MOON["ofertas"], "999"])
+        self.assertEqual(self.js("[T.readyPage('Lua'), T.brBankByName('Banco Lua').codigo]"), [MOON["ofertas"], "999"])
 
 
 if __name__ == "__main__":

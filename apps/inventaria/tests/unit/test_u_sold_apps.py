@@ -11,25 +11,25 @@ from _boot import UnitBase, server as S
 from ai import tools_inventaria as F
 
 ANA = {"id": "person.ana", "nome": "Ana"}
-VOLTA = [{"app": "CronologIA", "tipo": "evento", "nome": "Trocar o óleo", "volta": "ab12"}, {"app": "GerencIA", "tipo": "fixo", "nome": "Seguro", "volta": "r-seg"}]
+RETURN = [{"app": "CronologIA", "tipo": "evento", "nome": "Trocar o óleo", "volta": "ab12"}, {"app": "GerencIA", "tipo": "fixo", "nome": "Seguro", "volta": "r-seg"}]
 
 
 class Correria(BaseHTTPRequestHandler):
-    pedidos, respostas = [], {}
+    requests, replies = [], {}
 
     def log_message(self, *a):
         pass
 
     def do_POST(self):
-        corpo = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
-        rota = self.path.rsplit("/", 1)[-1]
-        type(self).pedidos.append((rota, self.headers.get("X-App"), corpo))
-        st, d = type(self).respostas.get(rota, (404, {"erro": "Não achei."}))
-        dado = json.dumps(d).encode()
+        body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
+        route = self.path.rsplit("/", 1)[-1]
+        type(self).requests.append((route, self.headers.get("X-App"), body))
+        st, d = type(self).replies.get(route, (404, {"erro": "Não achei."}))
+        datum = json.dumps(d).encode()
         self.send_response(st)
-        self.send_header("Content-Length", str(len(dado)))
+        self.send_header("Content-Length", str(len(datum)))
         self.end_headers()
-        self.wfile.write(dado)
+        self.wfile.write(datum)
 
 
 class Base(UnitBase):
@@ -38,148 +38,148 @@ class Base(UnitBase):
         srv = ThreadingHTTPServer(("127.0.0.1", 0), Correria)
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         self.addCleanup(lambda: (srv.shutdown(), srv.server_close()))
-        self.arq = os.path.join(S.DATA_DIR, "chrome-venda.json")
-        self.publica(url=f"http://127.0.0.1:{srv.server_address[1]}")
-        for nome, v in (("CHROME_CORRERIA_ARQ", self.arq), ("correria_enabled", lambda: True)):
-            p = mock.patch.object(S, nome, v)
+        self.file = os.path.join(S.DATA_DIR, "chrome-venda.json")
+        self.publishes(url=f"http://127.0.0.1:{srv.server_address[1]}")
+        for name, v in (("CORRERIA_CHROME_FILE", self.file), ("correria_enabled", lambda: True)):
+            p = mock.patch.object(S, name, v)
             p.start()
             self.addCleanup(p.stop)
-        p = mock.patch.object(S.CORRERIA, "chave", return_value="chave-de-teste")
+        p = mock.patch.object(S.CORRERIA, "key", return_value="chave-de-teste")
         p.start()
         self.addCleanup(p.stop)
         self.store.settings["venda_apps"] = True
         self.addCleanup(self.store.settings.pop, "venda_apps", None)
-        Correria.pedidos = []
-        Correria.respostas = {
+        Correria.requests = []
+        Correria.replies = {
             "ver": (200, {"itens": [{"id": "cronologia|evento|a", "app": "CronologIA", "tipo": "evento", "nome": "Trocar o óleo", "diz": "Manutenção · a cada 6 meses"}, {"nome": "sem id"}, 3], "mudos": ["GerencIA"]}),
-            "encerrar": (200, {"feitos": VOLTA, "falhas": []}), "voltar": (200, {"voltaram": 2, "falhas": []})}
+            "encerrar": (200, {"feitos": RETURN, "falhas": []}), "voltar": (200, {"voltaram": 2, "falhas": []})}
         self.it = next(i for i in self.store.data["items"] if not self.store.is_cons(i["room"]))
 
-    def publica(self, **mais):
-        self.dado = {"versao": 1, "venda": 1, **getattr(self, "dado", {}), **mais}
-        with open(self.arq, "w", encoding="utf-8") as f:
-            json.dump(self.dado, f)
+    def publishes(self, **more):
+        self.datum = {"versao": 1, "venda": 1, **getattr(self, "datum", {}), **more}
+        with open(self.file, "w", encoding="utf-8") as f:
+            json.dump(self.datum, f)
 
-    def rotas(self):
-        return [r for r, _, _ in Correria.pedidos]
+    def route_list(self):
+        return [r for r, _, _ in Correria.requests]
 
 
-class Ver(Base):
+class View(Base):
     def test_o_que_era_do_item(self):
-        d = S.venda_ver(self.it["id"])
+        d = S.sale_view(self.it["id"])
         self.assertEqual(d, {"itens": [{"id": "cronologia|evento|a", "app": "CronologIA", "nome": "Trocar o óleo", "diz": "Manutenção · a cada 6 meses"}], "mudos": ["GerencIA"]})
-        self.assertEqual(Correria.pedidos, [("ver", "inventario", {"id": self.it["id"], "nome": self.it["name"], "carro": False, "carros": []})])
+        self.assertEqual(Correria.requests, [("ver", "inventario", {"id": self.it["id"], "nome": self.it["name"], "carro": False, "carros": []})])
         with self.assertRaises(S.ApiError) as cm:
-            S.venda_ver("nao-tem")
+            S.sale_view("nao-tem")
         self.assertEqual(cm.exception.status, 404)
 
     def test_o_nome_do_carro_vai_junto(self):
-        carro = {"nome": "Solaris", "nomes": ["Solaris 1.0"], "km": 100, "em": "2026-11-01"}
-        with mock.patch.object(S, "cronologia_info", return_value={"carros": [carro, {"nome": "Aurora 2.0"}, 3]}):
-            self.assertEqual(S._venda_corpo({"id": "x", "name": "Solaris 1.0", "cat": "veiculos"}), {"id": "x", "nome": "Solaris 1.0", "carro": True, "carros": ["Solaris"]})
-            self.assertEqual(S._venda_corpo({"id": "x", "name": "Solaris", "cat": "imoveis"})["carros"], [])
+        car = {"nome": "Solaris", "nomes": ["Solaris 1.0"], "km": 100, "em": "2026-11-01"}
+        with mock.patch.object(S, "cronologia_info", return_value={"carros": [car, {"nome": "Aurora 2.0"}, 3]}):
+            self.assertEqual(S._sale_body({"id": "x", "name": "Solaris 1.0", "cat": "veiculos"}), {"id": "x", "nome": "Solaris 1.0", "carro": True, "carros": ["Solaris"]})
+            self.assertEqual(S._sale_body({"id": "x", "name": "Solaris", "cat": "imoveis"})["carros"], [])
 
     def test_desligada_ou_com_um_correria_de_antes(self):
-        for liga in (lambda: self.store.settings.update(venda_apps=False), lambda: (self.store.settings.update(venda_apps=True), self.publica(venda=0))):
-            liga()
-            self.assertFalse(S.venda_on())
+        for turns_on in (lambda: self.store.settings.update(venda_apps=False), lambda: (self.store.settings.update(venda_apps=True), self.publishes(venda=0))):
+            turns_on()
+            self.assertFalse(S.sale_on())
             with self.assertRaisesRegex(S.ApiError, "Vendeu"):
-                S.venda_ver(self.it["id"])
-        os.remove(self.arq)
-        self.assertFalse(S.venda_tem())
-        self.assertEqual(self.rotas(), [])
+                S.sale_view(self.it["id"])
+        os.remove(self.file)
+        self.assertFalse(S.sale_has())
+        self.assertEqual(self.route_list(), [])
 
 
-class Parar(Base):
+class Stop(Base):
     def test_vende_para_e_desfaz(self):
-        r = S.vender(self.it["id"], 100, None, "Ana", parar=["cronologia|evento|a", "gerencia|fixo|r-seg", 3, ""])
-        self.assertEqual((r["parou"], r["erro_parar"], r["sold"]["soldParou"]), (2, "", VOLTA))
-        self.assertEqual(Correria.pedidos[-1][2]["ids"], ["cronologia|evento|a", "gerencia|fixo|r-seg"])
+        r = S.sell(self.it["id"], 100, None, "Ana", stop=["cronologia|evento|a", "gerencia|fixo|r-seg", 3, ""])
+        self.assertEqual((r["parou"], r["erro_parar"], r["sold"]["soldParou"]), (2, "", RETURN))
+        self.assertEqual(Correria.requests[-1][2]["ids"], ["cronologia|evento|a", "gerencia|fixo|r-seg"])
         self.assertEqual(r["rev"], self.store.data["rev"])
-        d = S.desvender(self.it["id"])
+        d = S.unsell(self.it["id"])
         self.assertEqual((d["voltaram"], d["erro_voltar"], d["item"]["id"]), (2, "", self.it["id"]))
         self.assertNotIn("soldParou", d["item"])
-        self.assertEqual(Correria.pedidos[-1], ("voltar", "inventario", {"feitos": VOLTA}))
+        self.assertEqual(Correria.requests[-1], ("voltar", "inventario", {"feitos": RETURN}))
 
     def test_sem_escolher_nada_o_correria_nem_e_chamado(self):
-        for parar in (None, [], "x", [""]):
-            r = S.vender(self.it["id"], 100, None, "Ana", parar=parar)
+        for stop in (None, [], "x", [""]):
+            r = S.sell(self.it["id"], 100, None, "Ana", stop=stop)
             self.assertEqual((r["parou"], r["erro_parar"]), (0, ""))
-            self.assertEqual(S.desvender(self.it["id"])["voltaram"], 0)
-        self.assertEqual(self.rotas(), [])
+            self.assertEqual(S.unsell(self.it["id"])["voltaram"], 0)
+        self.assertEqual(self.route_list(), [])
 
     def test_o_que_nao_deu(self):
-        falha = {"app": "GerencIA", "nome": "Seguro", "erro": "o GerencIA não respondeu"}
-        Correria.respostas["encerrar"] = (200, {"feitos": [{**VOLTA[0], "volta": ""}], "falhas": [falha, {"app": "CronologIA", "nome": "", "erro": "não está mais lá."}]})
-        r = S.vender(self.it["id"], 100, None, "Ana", parar=["a"])
+        failure = {"app": "GerencIA", "nome": "Seguro", "erro": "o GerencIA não respondeu"}
+        Correria.replies["encerrar"] = (200, {"feitos": [{**RETURN[0], "volta": ""}], "falhas": [failure, {"app": "CronologIA", "nome": "", "erro": "não está mais lá."}]})
+        r = S.sell(self.it["id"], 100, None, "Ana", stop=["a"])
         self.assertEqual((r["parou"], r["erro_parar"]), (1, "Seguro (o GerencIA não respondeu), um do CronologIA (não está mais lá)"))
         self.assertNotIn("soldParou", r["sold"], "o que não tem volta não se promete")
         self.assertTrue(self.store.sold_item(self.it["id"]), "vendido do mesmo jeito")
-        Correria.respostas["encerrar"] = (503, {"erro": "Sem resposta."})
-        self.assertEqual(S.venda_parar(self.it["id"], ["a"])["erro_parar"], "Sem resposta.")
-        with mock.patch.object(S, "correria_chrome_chamar", side_effect=S.ApiError(504, "x")):
-            self.assertIn("Confira nos outros módulos", S.venda_parar(self.it["id"], ["a"])["erro_parar"])
-            self.assertIn("o que voltou", S._venda_volta(VOLTA)["erro_voltar"])
+        Correria.replies["encerrar"] = (503, {"erro": "Sem resposta."})
+        self.assertEqual(S.sale_stop(self.it["id"], ["a"])["erro_parar"], "Sem resposta.")
+        with mock.patch.object(S, "correria_chrome_call", side_effect=S.ApiError(504, "x")):
+            self.assertIn("Confira nos outros módulos", S.sale_stop(self.it["id"], ["a"])["erro_parar"])
+            self.assertIn("o que voltou", S._sale_return(RETURN)["erro_voltar"])
         self.store.settings["venda_apps"] = False
-        self.assertIn("não está ligado", S.venda_parar(self.it["id"], ["a"])["erro_parar"])
+        self.assertIn("não está ligado", S.sale_stop(self.it["id"], ["a"])["erro_parar"])
         with self.assertRaises(S.ApiError):
-            S.venda_parar("nao-tem", ["a"])
+            S.sale_stop("nao-tem", ["a"])
 
     def test_o_desfazer_diz_o_que_nao_voltou(self):
-        S.vender(self.it["id"], 100, None, "Ana", parar=["a"])
-        Correria.respostas["voltar"] = (200, {"voltaram": 1, "falhas": [{"app": "CronologIA", "nome": "Trocar o óleo", "erro": "o CronologIA não respondeu"}]})
-        d = S.desvender(self.it["id"])
+        S.sell(self.it["id"], 100, None, "Ana", stop=["a"])
+        Correria.replies["voltar"] = (200, {"voltaram": 1, "falhas": [{"app": "CronologIA", "nome": "Trocar o óleo", "erro": "o CronologIA não respondeu"}]})
+        d = S.unsell(self.it["id"])
         self.assertEqual((d["voltaram"], d["erro_voltar"]), (1, "Trocar o óleo (o CronologIA não respondeu)"))
         self.assertTrue(self.store.item(self.it["id"]))
 
     def test_a_venda_desfeita_enquanto_parava(self):
-        S.vender(self.it["id"], 100, None, "Ana")
+        S.sell(self.it["id"], 100, None, "Ana")
 
-        def no_meio(*a, **k):
+        def in_middle(*a, **k):
             self.store.unsell_item(self.it["id"])
-            return {"feitos": VOLTA}
-        with mock.patch.object(S, "correria_chrome_chamar", side_effect=no_meio):
-            self.assertEqual(S.venda_parar(self.it["id"], ["a"])["parou"], 2)
+            return {"feitos": RETURN}
+        with mock.patch.object(S, "correria_chrome_call", side_effect=in_middle):
+            self.assertEqual(S.sale_stop(self.it["id"], ["a"])["parou"], 2)
         self.assertNotIn("soldParou", self.store.item(self.it["id"]))
 
 
-class Pedido:
-    def __init__(self, corpo=None):
-        self.corpo, self.saiu = corpo, None
+class Request:
+    def __init__(self, body=None):
+        self.body, self.has_left = body, None
 
     def read_body(self):
-        return self.corpo
+        return self.body
 
     def user(self):
         return "Ana"
 
     def send_json(self, d):
-        self.saiu = d
+        self.has_left = d
 
 
-class Rotas(Base):
-    def vai(self, fn, corpo=None, iid=None):
-        h = Pedido(corpo)
+class RouteList(Base):
+    def goes(self, fn, body=None, iid=None):
+        h = Request(body)
         fn(h, iid or self.it["id"], {})
-        return h.saiu
+        return h.has_left
 
     def test_vender_parar_depois_e_voltar_so_os_ultimos(self):
-        self.assertEqual(self.vai(S.r_venda_ver)["mudos"], ["GerencIA"])
-        self.assertEqual(self.vai(S.r_item_sell, {"value": 10, "parar": ["a"]})["parou"], 2)
-        r = self.vai(S.r_sold_parar, {"ids": ["b"]})
+        self.assertEqual(self.goes(S.r_sale_view)["mudos"], ["GerencIA"])
+        self.assertEqual(self.goes(S.r_item_sell, {"value": 10, "parar": ["a"]})["parou"], 2)
+        r = self.goes(S.r_sold_stop, {"ids": ["b"]})
         self.assertEqual((r["parou"], len(r["sold"]["soldParou"])), (2, 4))
-        r = self.vai(S.r_sold_parar, {"voltar": 1})
-        self.assertEqual((len(r["sold"]["soldParou"]), Correria.pedidos[-1][2]), (3, {"feitos": VOLTA[1:]}))
-        self.assertEqual(self.vai(S.r_venda_ver)["itens"][0]["app"], "CronologIA", "vale para um vendido")
-        self.assertEqual(self.vai(S.r_sold_restore)["voltaram"], 2)
+        r = self.goes(S.r_sold_stop, {"voltar": 1})
+        self.assertEqual((len(r["sold"]["soldParou"]), Correria.requests[-1][2]), (3, {"feitos": RETURN[1:]}))
+        self.assertEqual(self.goes(S.r_sale_view)["itens"][0]["app"], "CronologIA", "vale para um vendido")
+        self.assertEqual(self.goes(S.r_sold_restore)["voltaram"], 2)
         with self.assertRaises(S.ApiError):
-            self.vai(S.r_sold_parar, {"voltar": 1})
+            self.goes(S.r_sold_stop, {"voltar": 1})
 
     def test_pelas_ias(self):
-        self.assertIn("vendeu_o_resto_vai_junto", json.loads(F.chamar("opcoes", {}, ANA, "Claude")))
-        F.chamar("mudar_opcoes", {"vendeu_o_resto_vai_junto": True}, ANA, "Claude")
+        self.assertIn("vendeu_o_resto_vai_junto", json.loads(F.call_fn("opcoes", {}, ANA, "Claude")))
+        F.call_fn("mudar_opcoes", {"vendeu_o_resto_vai_junto": True}, ANA, "Claude")
         self.assertIs(self.store.settings["venda_apps"], True)
-        for voltaram, falhas, diz in ((1, [], "voltou 1 coisa"), (2, [], "voltaram 2 coisas"), (0, [{"app": "GerencIA", "nome": "Seguro", "erro": "não deu tempo"}], "Não voltou: Seguro (não deu tempo).")):
-            S.vender(self.it["id"], 100, None, "Ana", parar=["a"])
-            Correria.respostas["voltar"] = (200, {"voltaram": voltaram, "falhas": falhas})
-            self.assertIn(diz, F.chamar("desfazer_venda", {"id": self.it["id"]}, ANA, "Claude"))
+        for came_back_list, failures, says in ((1, [], "voltou 1 coisa"), (2, [], "voltaram 2 coisas"), (0, [{"app": "GerencIA", "nome": "Seguro", "erro": "não deu tempo"}], "Não voltou: Seguro (não deu tempo).")):
+            S.sell(self.it["id"], 100, None, "Ana", stop=["a"])
+            Correria.replies["voltar"] = (200, {"voltaram": came_back_list, "falhas": failures})
+            self.assertIn(says, F.call_fn("desfazer_venda", {"id": self.it["id"]}, ANA, "Claude"))

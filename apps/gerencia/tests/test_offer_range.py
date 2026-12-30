@@ -2,9 +2,9 @@
 import unittest
 from datetime import date
 
-from tests.base import importar_servidor
+from tests.base import import_server
 
-importar_servidor()
+import_server()
 from services import offer_range, rate_opportunities as O  # noqa: E402
 
 DAY, PAGE = date(2026, 11, 2), "https://banco.exemplo/cdb"
@@ -54,7 +54,7 @@ class TestRefused(unittest.TestCase):
 
     def clean(self, indices):
         logs = []
-        offers, refused = O.limpar_ofertas(self.OFFERS, self.TEXT, PAGE, DAY, indices=indices, log=logs.append)
+        offers, refused = O.clear_offers(self.OFFERS, self.TEXT, PAGE, DAY, indices=indices, log=logs.append)
         return [o["taxa"] for o in offers], refused, logs
 
     def test_the_log_says_which_and_why(self):
@@ -62,14 +62,14 @@ class TestRefused(unittest.TestCase):
         self.assertEqual(self.clean({**BCB, "selic": 2}), ([420, 110], 1, []), "com a Selic de 2020, a mesma oferta entra")
         self.assertEqual(self.clean({}), ([420, 110], 1, []))
         logs = []
-        self.assertEqual(O.limpar_ofertas({"ofertas": [offer("pre", 130, "130% ao ano")]}, "130% ao ano", PAGE, DAY, log=logs.append), ([], 1))
+        self.assertEqual(O.clear_offers({"ofertas": [offer("pre", 130, "130% ao ano")]}, "130% ao ano", PAGE, DAY, log=logs.append), ([], 1))
         self.assertIn("sem a Selic do Banco Central", logs[0])
 
     def test_the_search_on_the_internet_too(self):
         logs, found = [], {"onde": "Banco Sol", "fonte": PAGE, "data": DAY.isoformat(), **offer("pre", 60, "CDB prefixado: 60% ao ano")}
-        self.assertEqual(O.limpar_busca({"ofertas": [found]}, ["Banco Sol"], DAY, indices={**BCB, "selic": 13.75}, log=logs.append), ([], 1))
+        self.assertEqual(O.clear_search({"ofertas": [found]}, ["Banco Sol"], DAY, indices={**BCB, "selic": 13.75}, log=logs.append), ([], 1))
         self.assertIn("60,00% ao ano em banco.exemplo", logs[0])
-        self.assertEqual(len(O.limpar_busca({"ofertas": [found]}, ["Banco Sol"], DAY, indices={**BCB, "selic": 26.5})[0]), 1)
+        self.assertEqual(len(O.clear_search({"ofertas": [found]}, ["Banco Sol"], DAY, indices={**BCB, "selic": 26.5})[0]), 1)
 
 
 if __name__ == "__main__":

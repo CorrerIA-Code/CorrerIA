@@ -12,7 +12,7 @@ async def body(r, p):
     base = r.base.rstrip("/")
 
     # -- new-tab.js: as páginas em volta de mentira, na mesma origem do app
-    async def volta(route):
+    async def back(route):
         url = route.request.url
         if "/meio/" in url:  # a moldura do meio (nada de painel), com o app dentro
             html = f'<iframe id="app" src="{base}/" style="width:900px;height:600px"></iframe>'
@@ -21,11 +21,11 @@ async def body(r, p):
             if "/topo/" in url:
                 html = f'<iframe id="meio" src="{base}/meio/" style="width:950px;height:650px"></iframe>'
         await route.fulfill(status=200, content_type="text/html", body=f"<!doctype html><meta charset=utf-8>{html}")
-    for caminho in ("app/**", "hassio/ingress/a1_inv/**", "a1b2c3d4_inventario/**", "api/hassio_ingress/tok/**",
+    for full_path in ("app/**", "hassio/ingress/a1_inv/**", "a1b2c3d4_inventario/**", "api/hassio_ingress/tok/**",
                     "topo/**", "meio/**"):
-        await ctx.route(f"{base}/{caminho}", volta)
+        await ctx.route(f"{base}/{full_path}", back)
 
-    async def quadro(url):
+    async def board(url):
         await pg.goto(url)
         el = await pg.wait_for_selector("iframe#app" if "/topo/" not in url else "iframe#meio")
         f = await el.content_frame()
@@ -38,7 +38,7 @@ async def body(r, p):
             document.body.append(d); }""")
         return f
 
-    async def toques(f):
+    async def taps(f):
         return await f.evaluate("""() => {
             const ev = (id, tipo, o) => { const e = new MouseEvent(tipo, Object.assign({ bubbles: true, cancelable: true, composed: true }, o)); document.getElementById(id).dispatchEvent(e); return e.defaultPrevented; };
             const res = [];
@@ -52,10 +52,10 @@ async def body(r, p):
             res.push(window.__ab.map((x) => x[0].replace(location.origin, '') + ' ' + x[1] + ' ' + x[2]));
             return res; }""")
 
-    f = await quadro(f"{base}/app/a1_inv/c/x")
+    f = await board(f"{base}/app/a1_inv/c/x")
     r.eq(await f.evaluate("() => [window.abaNova.endereco('/buscar'), window.abaNova.endereco('/'), window.abaNova.endereco(''), window.abaNova.endereco(null), window.abaNova.endereco(' mais ')].map((u) => u.replace(location.origin, ''))"),
          ["/app/a1_inv/buscar", "/app/a1_inv", "/app/a1_inv", "/app/a1_inv", "/app/a1_inv/mais"], "abanova: o endereço no painel /app/<slug>")
-    r.eq(await toques(f), [True, False, False, True, False, False, True, True, False, False, False, False,
+    r.eq(await taps(f), [True, False, False, True, False, False, True, True, False, False, False, False,
                            ["/app/a1_inv/buscar _blank noopener", "/app/a1_inv/mais _blank noopener", "/app/a1_inv _blank noopener"]],
          "abanova: o botão do meio, o Ctrl e o ⌘ + clique, o clique comum e sem o composedPath")
     # ligar de novo não liga duas vezes; o arquivo carregado de novo não refaz nada
@@ -63,16 +63,16 @@ async def body(r, p):
         const s = document.createElement('script'); s.src = 'new-tab.js?de-novo'; const ok = new Promise((v) => { s.onload = v; s.onerror = v; });
         document.head.append(s); await ok; return window.abaNova === a; }"""), True, "abanova: ligar de novo e o arquivo carregado duas vezes")
 
-    f = await quadro(f"{base}/hassio/ingress/a1_inv/")
+    f = await board(f"{base}/hassio/ingress/a1_inv/")
     r.eq(await f.evaluate("() => window.abaNova.endereco('/mais').replace(location.origin, '')"), "/hassio/ingress/a1_inv/mais", "abanova: o painel de antes")
-    f = await quadro(f"{base}/a1b2c3d4_inventario/")
+    f = await board(f"{base}/a1b2c3d4_inventario/")
     r.eq(await f.evaluate("() => window.abaNova.endereco('/c/1').replace(location.origin, '')"), "/a1b2c3d4_inventario/c/1", "abanova: o app na barra lateral do Home Assistant")
-    f = await quadro(f"{base}/api/hassio_ingress/tok/")
+    f = await board(f"{base}/api/hassio_ingress/tok/")
     r.eq(await f.evaluate("() => [window.abaNova.endereco('/mais')]"), [None], "abanova: dentro de outro app, nada")
-    r.eq((await toques(f))[:4], [False, False, False, False], "abanova: dentro de outro app, o botão do meio não faz nada")
-    f = await quadro(f"{base}/topo/a1/")
+    r.eq((await taps(f))[:4], [False, False, False, False], "abanova: dentro de outro app, o botão do meio não faz nada")
+    f = await board(f"{base}/topo/a1/")
     r.eq(await f.evaluate("() => window.abaNova.endereco('/mais')"), None, "abanova: a página de cima sem o painel")
-    f = await quadro(f"{base}/app/b2_inv/topo/")
+    f = await board(f"{base}/app/b2_inv/topo/")
     r.eq(await f.evaluate("() => window.abaNova.endereco('/mais').replace(location.origin, '')"), "/app/b2_inv/mais", "abanova: o painel na página de cima, com outra no meio")
     # fora do Home Assistant (sem página em volta)
     await pg.goto(base + "/")
@@ -434,7 +434,7 @@ async def body(r, p):
 
     # keyboard-keys.js: janelas novas, cada uma com o seu jeito (sem opções, sem raiz, um Shadow DOM com janelas e listas). Do
     # segundo botão de uma linha, a seta desce para a linha de baixo no arquivo que tem o data-abre; no de antes, fica
-    segundo = [True, "r5"] if "data-abre" in await (await ctx.request.get(f"{base}/keyboard-keys.js")).text() else [False, "r1b"]
+    second = [True, "r5"] if "data-abre" in await (await ctx.request.get(f"{base}/keyboard-keys.js")).text() else [False, "r1b"]
     r.eq(await js("""const res = []; try {
         const a = window.tecladoComputador; await carrega(window, 'keyboard-keys.js'); res.push(window.tecladoComputador === a);
         const evento = (w, alvo, key, o) => { const e = new w.KeyboardEvent('keydown', Object.assign({ key, bubbles: true, cancelable: true, composed: true }, o)); alvo.dispatchEvent(e); return e.defaultPrevented; };
@@ -523,7 +523,7 @@ async def body(r, p):
         } catch (e) { res.push('ERRO ' + e.stack); }
         return res"""),
          [True, False, False, False, False, True, False, False, "ponteiro", "ponteiro", "teclado", False, False, True, 1, "Add1 (F2)", "F4", "",
-          True, 1, "", False, 1, True, "r1", "r5", "r5", "r1", "campo", "r5", "r1", *segundo, True, "campo", False, False, "g2", "g1", "g2", "g1",
+          True, 1, "", False, 1, True, "r1", "r5", "r5", "r1", "campo", "r5", "r1", *second, True, "campo", False, False, "g2", "g1", "g2", "g1",
           False, False, False, False, False, "jg2", "jbusca", "jfim", "q2", "jpri", "q2", "q2", "jfim", "q3", "q4", "q2", True, "q1", "jpri", "jr1",
           "jfim", "jr1", "jbusca", False, False, "q2", True, 2, False, False, False, False], "teclas: de novo, sem opções, sem raiz, o Shadow DOM, o F2 e o F4, a dica, os resultados, as escolhas e a janela")
 

@@ -2,13 +2,13 @@
 
 Fixos, salário, caixa, faturas, extrato, benefícios e promoções. Cálculo novo vale nos dois lados, no servidor (`services/`) e na tela (`web/`), com o mesmo resultado. Os caminhos são a partir de `apps/gerencia/`.
 
-- Com a **Conta de luz** ligada, o valor do fixo da luz é travado em todo mês não pago, na tela (`luzTravada`) e no `editar_lancamento` (`_trava_luz`), e mostra a projeção pelo consumo
-- **Salário por hora** (config em Integrações, não em Opções): ligado, o valor do fixo do salário vem das horas (mês recebido) e da previsão, travado como o da luz; `hourly_salary.py` e a tela (`salary-hours.js`) fazem a mesma conta; os dias úteis sem horas (`dias_sem_horas`/`diasSemHoras`) vão para os Avisos do Agora, e o **Não trabalhei** guarda a folga em `hora_folgas`, sem mudar a previsão nem o salário
-- O dia de um fixo sempre sai de `calc.data_fixo`/`dataFixo` (fim de semana ou feriado: mesmo dia, dia útil seguinte ou anterior, o `fds`), nunca do dia cru; mudar a regra realinha os meses não pagos
-- O fixo de tantos em tantos meses guarda `freq: "meses"` e `cada` (2 a 120); de quanto em quanto tempo ele cai se pergunta ao `meses_fixo`/`mesesFixo`, nunca ao `freq`
-- Caixa, previsão e fim do mês usam a competência configurada (`mes_fecha`, `fim_comp`/`fimComp`), igual no `calc.py` e no `cash-math.js`
-- O **Limite por mês** é da categoria de gasto (`limite`) e conta como o Gastos por categoria: o mês do caixa, pela data da compra (`limites_do_mes`/`limitesDoMes`); o aviso do Agora só informa
-- **O que vence, no celular** (`due_notices.py`, `vence_vez`): uma mensagem por dia de cada assunto; a conta avisa uma vez antes de vencer e outra quando atrasa, e o que já foi fica em `/data/vence_aviso.json`
+- Com a **Conta de luz** ligada, o valor do fixo da luz é travado em todo mês não pago, na tela (`lockedElectricity`) e no `editar_lancamento` (`_electricity_lock`), e mostra a projeção pelo consumo
+- **Salário por hora** (config em Integrações, não em Opções): ligado, o valor do fixo do salário vem das horas (mês recebido) e da previsão, travado como o da luz; `hourly_salary.py` e a tela (`salary-hours.js`) fazem a mesma conta; os dias úteis sem horas (`days_without_time`/`daysWithoutTime`) vão para os Avisos do Agora, e o **Não trabalhei** guarda a folga em `hora_folgas`, sem mudar a previsão nem o salário
+- O dia de um fixo sempre sai de `calc.data_fixo`/`recurringDate` (fim de semana ou feriado: mesmo dia, dia útil seguinte ou anterior, o `fds`), nunca do dia cru; mudar a regra realinha os meses não pagos
+- O fixo de tantos em tantos meses guarda `freq: "meses"` e `cada` (2 a 120); de quanto em quanto tempo ele cai se pergunta ao `months_recurring`/`recurringMonths`, nunca ao `freq`
+- Caixa, previsão e fim do mês usam a competência configurada (`mes_fecha`, `end_comp`/`endComp`), igual no `calc.py` e no `cash-math.js`
+- O **Limite por mês** é da categoria de gasto (`limite`) e conta como o Gastos por categoria: o mês do caixa, pela data da compra (`month_limits`/`monthLimits`); o aviso do Agora só informa
+- **O que vence, no celular** (`due_notices.py`, `due_time`): uma mensagem por dia de cada assunto; a conta avisa uma vez antes de vencer e outra quando atrasa, e o que já foi fica em `/data/vence_aviso.json`
 - **Benefícios** são dois cartões: **Benefícios Gerais** (sem os de conta com cartão) e **Benefícios de Cartões**, cada um com Novo benefício e Procurar de todos; o achado vai para **Para conferir**
 - Oportunidade de gasto com a lista `cartoes` vazia é o Nenhum: conta todo gasto da conta (débito e crédito); o crédito soma as compras, não o pagamento da fatura
 - **Caixa › Selecionar**: fora os `d:`, as despesas com `vinculo`, os ajustes e os aportes; uma seleção é de um tipo só; a marca fica à esquerda; apagar um fixo do mês só o pula
@@ -16,7 +16,7 @@ Fixos, salário, caixa, faturas, extrato, benefícios e promoções. Cálculo no
 - **As compras pelo aviso do banco** ficam num item só das `faturas` (`origem: "celular"`), na mesma conferência das faturas. O texto delas nunca se guarda nem vai para uma IA; `vistas` diz quantas a pessoa viu, para a que entrou com a janela aberta não se perder
 - **As frases dos bancos** são dado, não código: a tabela viva `shared/tables/bank-notices.json`, só com palavras; quem monta e confere os padrões é o `notice_table.py`. Uma frase nova ganha um exemplo na tabela: com um exemplo lido errado, nenhuma casa a usa
 - **O aviso do banco não entendido** (`unread_notices.py`, `unread_purchases.py`): só o que parece dinheiro que saiu. O texto, sem números, fica 7 dias em `/data/avisos_banco.json` e só vai para a tela; a forma aprendida, sem valor, loja nem nome, em `/data/avisos_aprendidos.json`. O que já está lançado ou esperando a conferência não aparece (`not_here_yet`)
-- **O extrato pelo Open Finance** é um item das `faturas` por conta (`origem: "banco"`, `conta_banco`), na conferência do extrato em arquivo (`IAS.extrato`). O `ja_lancado` só tira o que é certo (pago, mesma conta, nome e valor) e põe nele o `id_banco`; o que está a pagar vai para a conferência, e pela Conversa ele não é lançado (`a_baixar`). O banco parado é um aviso com `estado: "erro"` (`bancos_parados`). As chaves nunca voltam para a tela nem passam pelo CorrerIA
+- **O extrato pelo Open Finance** é um item das `faturas` por conta (`origem: "banco"`, `conta_banco`), na conferência do extrato em arquivo (`IAS.extrato`). O `already_posted` só tira o que é certo (pago, mesma conta, nome e valor) e põe nele o `id_banco`; o que está a pagar vai para a conferência, e pela Conversa ele não é lançado (`to_download`). O banco parado é um aviso com `estado: "erro"` (`stalled_banks`). As chaves nunca voltam para a tela nem passam pelo CorrerIA
 - **O Abate no imposto** é o `ir` (`quem`, `doc`, `volta`) do lançamento ou do fixo; num mês do fixo, `ir: null` é não abater. O CPF ou CNPJ (`doc`) só aparece na tela e no Relatório: nenhuma ferramenta do CorrerIA o mostra nem recebe
 - Lançar com `moeda` USD, EUR ou GBP converte pela PTAX do Banco Central e escreve a conversão na obs; sem a cotação, pede o valor em reais
 - **Promoções**: vale também a de parceiro (com a página e o trecho com R$ onde foi vista) e o plano de vários meses com desconto escrito; o preço se confere pelo R$ na página, não pela frase copiada
@@ -24,18 +24,18 @@ Fixos, salário, caixa, faturas, extrato, benefícios e promoções. Cálculo no
 
   | No servidor (`services/`) | Na tela (`web/`) |
   |---|---|
-  | `income_tax.py`: `tipo`, `ler_doc`, `ir_de` | `entry-form-parts.js`: `tipoIR`, `lerDoc`, `irDe` |
-  | `yearly_bills.py`: `proxima`, `entradas`, `resumo` | `cash-flow.js`: `proximaConta`, `contasDoAno` |
-  | `who_owes.py`: `racha_de`, `parte`, `acertos` | `cash-flow.js`: `rachaDe`, `parteRacha`, `acertos` |
-  | `piggy_bank.py`: `saldo`, `resumo` | `cash-flow.js`: `saldoCofre`, `faltaCofre` |
-  | `financing.py`: `parcelas`, `resumo`, `simular`, `falta_total` | `purchase-simulator.js`: `parcelasFin`, `resumoFin`, `simularFin`, `faltaFin` |
-  | `cash_or_installments.py`: `comparar` | `purchase-simulator.js`: `comparaCompra` |
-  | `refund.py`: `itens`, `entradas`, `estado_escrito`, `avisos` | `refunds.js`: `reembolsos`, `entradasReemb`, `estadoReemb`, `avisosReembolso` |
-  | `free_trials.py`: `abertos` | `home.js`: `gratisAbertos` |
+  | `income_tax.py`: `kind`, `read_doc`, `go_from` | `entry-form-parts.js`: `kindIR`, `readDoc`, `irOf` |
+  | `yearly_bills.py`: `next_one`, `inputs`, `summary` | `cash-flow.js`: `nextBill`, `yearBills` |
+  | `who_owes.py`: `split_of`, `part`, `adjustments` | `cash-flow.js`: `splitOf`, `splitShare`, `adjustments` |
+  | `piggy_bank.py`: `balance`, `summary` | `cash-flow.js`: `vaultBalance`, `missingVault` |
+  | `financing.py`: `installments`, `summary`, `simulate`, `missing_total` | `purchase-simulator.js`: `finInstallments`, `finSummary`, `simulateFinance`, `missingFin` |
+  | `cash_or_installments.py`: `compare` | `purchase-simulator.js`: `comparesPurchase` |
+  | `refund.py`: `items`, `inputs`, `written_state`, `notices` | `refunds.js`: `refunds`, `refundInflows`, `refundState`, `refundNotices` |
+  | `free_trials.py`: `open_items` | `home.js`: `freeOpen` |
   | `investment_tax.py`: `applied_on`, `tax_bands`, `tax_rate` | `investment-tax.js`: `appliedOn`, `taxBands`, `taxRate` |
-  | `emergency_fund.py`: `gasto_do_mes`, `resumo` | `investments.js`: `reservaDaCasa` |
-  | `payment_code.py`: `ler`, `conferir` | `payment-code.js`: `lerCodigo`, `avisoCodigo` |
-  | `calc.py`: `juntar_compra` | `cash-math.js`: `juntarCompra` |
+  | `emergency_fund.py`: `month_expense`, `summary` | `investments.js`: `homeReserve` |
+  | `payment_code.py`: `read`, `check` | `payment-code.js`: `readCode`, `codeNotice` |
+  | `calc.py`: `merge_purchase` | `cash-math.js`: `mergePurchase` |
 
 - **O limite da educação** no Imposto de renda sai só da tabela viva (`shared/tables/income-tax.json`), um por ano dos gastos; o ano que não está nela usa o do mais novo, e o cartão diz
 - **Os preços da luz** (`aneel.py`): a ficha de cada conjunto da ANEEL diz qual é o arquivo de hoje, e as colunas são achadas pelo sentido (`COLUMNS`). Nenhum código de arquivo aqui. A distribuidora que muda de nome é seguida pelo CNPJ

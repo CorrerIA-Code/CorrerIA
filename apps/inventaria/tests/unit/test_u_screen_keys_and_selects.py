@@ -17,12 +17,12 @@ from _boot import helpers
 
 WEB = os.path.join(os.path.dirname(__file__), "..", "..", "app", "web")
 
-def ler(nome):
-    with open(os.path.join(WEB, nome), encoding="utf-8") as f:
+def read(name):
+    with open(os.path.join(WEB, name), encoding="utf-8") as f:
         return f.read()
 
 # o que um:hover pode fazer: o cursor, o sublinhado de um link e mostrar um botão escondido (a opacidade)
-PODE = {"cursor", "text-decoration", "text-decoration-line", "text-underline-offset", "opacity"}
+CAN = {"cursor", "text-decoration", "text-decoration-line", "text-underline-offset", "opacity"}
 LATERAL = re.compile(r"\.nav a:hover|\.side-room:hover|button\.side-room:hover")
 
 def hovers(css):
@@ -36,30 +36,30 @@ def hovers(css):
         props = [p.split(":")[0].strip() for p in css[b + 1:c].split(";") if ":" in p]
         yield sel, props
 
-class Tela1138(unittest.TestCase):
+class Screen1138(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.js, cls.css, cls.teclas, cls.ss = helpers.screen_source(), ler("style.css"), ler("keyboard-keys.js"), ler("select-sheet.js")
+        cls.js, cls.css, cls.key_names, cls.ss = helpers.screen_source(), read("style.css"), read("keyboard-keys.js"), read("select-sheet.js")
 
     # -- o foco
     def test_o_teclas_marca_o_jeito_da_ultima_mexida(self):
-        self.assertIn('window.addEventListener("pointerdown", () => marcarFoco("ponteiro"), true);', self.teclas)
-        self.assertIn('if (e.key === "Tab" || (/^(Arrow|Page)|^(Home|End)$/.test(e.key) && !escrevendo(ativo()))) marcarFoco("teclado");', self.teclas)
-        self.assertIn("for (const el of [document.documentElement, r && r.host])", self.teclas)
+        self.assertIn('window.addEventListener("pointerdown", () => markFocus("ponteiro"), true);', self.key_names)
+        self.assertIn('if (e.key === "Tab" || (/^(Arrow|Page)|^(Home|End)$/.test(e.key) && !isWriting(active()))) markFocus("teclado");', self.key_names)
+        self.assertIn("for (const el of [document.documentElement, r && r.host])", self.key_names)
         # da busca para a lista de resultados, pela seta: o teclado
-        self.assertRegex(self.teclas, r'marcarFoco\("teclado"\);[^\n]*\n\s*L\[0\]\.focus\(\);')
+        self.assertRegex(self.key_names, r'markFocus\("teclado"\);[^\n]*\n\s*L\[0\]\.focus\(\);')
 
     def test_o_contorno_so_com_o_teclado(self):
         self.assertIn(":focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }", self.css)
         self.assertNotRegex(self.css, r"\n:focus-visible \{[^}]*border-radius")  # os cantos são os do elemento
         self.assertIn("--focus: var(--a-text);", self.css)  # na cor do app, também no tema claro
         self.assertFalse("--focus: #" in self.css, "o --focus sempre na cor do app")
-        guarda = self.css[self.css.index('html:not([data-foco="teclado"]) :focus-visible,'):]
-        guarda = guarda[:guarda.index("}") + 1]
+        stashes = self.css[self.css.index('html:not([data-foco="teclado"]) :focus-visible,'):]
+        stashes = stashes[:stashes.index("}") + 1]
         for sel in (".switch input:focus-visible + .track", ".chip:has(input:focus-visible)", ".sw:has(input:focus-visible)"):
             with self.subTest(sel=sel):
-                self.assertIn(f'html:not([data-foco="teclado"]) {sel}', guarda)
-        self.assertIn("{ outline: none !important; }", guarda)
+                self.assertIn(f'html:not([data-foco="teclado"]) {sel}', stashes)
+        self.assertIn("{ outline: none !important; }", stashes)
         # nas linhas de lista, por dentro
         self.assertRegex(self.css, r"\.irow:focus-visible, \.rrow:focus-visible, \.menu-row:focus-visible[^{]*\{ outline-offset: -2px; \}")
 
@@ -69,47 +69,47 @@ class Tela1138(unittest.TestCase):
 
     # -- passar o mouse
     def test_passar_o_mouse_nao_pinta_nada(self):
-        for nome, css in (("style.css", self.css), ("select-sheet.js", self.ss)):
+        for name, css in (("style.css", self.css), ("select-sheet.js", self.ss)):
             for sel, props in hovers(css):
                 if LATERAL.search(sel):
                     continue
-                with self.subTest(arquivo=nome, sel=sel):
-                    self.assertEqual([p for p in props if p not in PODE], [])
+                with self.subTest(arquivo=name, sel=sel):
+                    self.assertEqual([p for p in props if p not in CAN], [])
 
     # -- o alto das telas e o cômodo
     def test_o_catalogar_esta_dentro_do_adicionar(self):
         # Catalogar itens com IA saiu da barra do alto e fica dentro do menu Adicionar
-        top = self.js[self.js.index("function renderTop()"):self.js.index("function addAqui(")]
+        top = self.js[self.js.index("function renderTop()"):self.js.index("function addHere(")]
         self.assertNotIn('data-act="catalog"', top)
         self.assertIn('["catalog", "scan", "Catalogar itens com IA"', self.js)
 
     def test_no_comodo_o_adicionar_e_o_catalogar_so_no_alto(self):
-        top = self.js[self.js.index("function renderTop()"):self.js.index("function addAqui(")]
+        top = self.js[self.js.index("function renderTop()"):self.js.index("function addHere(")]
         self.assertNotIn('r.name !== "room" ? html`<div class="top-actions">', top)
-        # O botão do alto sempre Adicionar, com a ação da tela (o addAqui); no cômodo, o menu com o cômodo
+        # O botão do alto sempre Adicionar, com a ação da tela (o add_here); no cômodo, o menu com o cômodo
         self.assertIn('data-room=${aq.act === "add-menu" && r.name === "room" ? r.id : nothing}', top)
-        sala = self.js[self.js.index("function viewRoom(id, zona"):self.js.index("function zonesHtml(id)")]
-        acoes = sala[sala.index('<section class="rhead">'):sala.index("</section>")]
-        self.assertNotIn('data-act="item-new"', acoes)
-        self.assertNotIn('data-act="catalog"', acoes)
-        self.assertNotIn('data-act="room-edit"', acoes)  # o Editar cômodo é o lápis da linha, em Mais › Cômodos
+        living_room = self.js[self.js.index("function viewRoom(id, zone"):self.js.index("function zonesHtml(id)")]
+        actions = living_room[living_room.index('<section class="rhead">'):living_room.index("</section>")]
+        self.assertNotIn('data-act="item-new"', actions)
+        self.assertNotIn('data-act="catalog"', actions)
+        self.assertNotIn('data-act="room-edit"', actions)  # o Editar cômodo é o lápis da linha, em Mais › Cômodos
         self.assertFalse("so-pc" in self.css, "sem o .so-pc no CSS")
 
     def test_no_comodo_a_busca_o_agrupar_e_as_fotos(self):
-        sala = self.js[self.js.index("function viewRoom(id, zona"):self.js.index("function zonesHtml(id)")]
-        busca, agrupar, fotos = sala.index("'data-input': 'room-filter'"), sala.index('agruparHtml("comodo-agrupar"'), sala.index('<div class="strip"')
-        self.assertLess(busca, agrupar)
-        self.assertLess(agrupar, fotos)
+        living_room = self.js[self.js.index("function viewRoom(id, zone"):self.js.index("function zonesHtml(id)")]
+        search, group, photos = living_room.index("'data-input': 'room-filter'"), living_room.index('groupByHtml("comodo-agrupar"'), living_room.index('<div class="strip"')
+        self.assertLess(search, group)
+        self.assertLess(group, photos)
         # O Abrir tudo ao lado do Procurar do cômodo; sem a busca (6 itens ou menos), na linha da contagem
-        self.assertIn('"Procurar neste cômodo", roomFilter[id])}${dobrarGrupos("#zones")}</div>', sala)
-        zonas = self.js[self.js.index("function zonesHtml(id)"):self.js.index("const comodoOpcoes")]
-        self.assertIn('${all.length > 6 ? "" : dobrarGrupos("#zones")}`);', zonas)
-        self.assertNotIn("agruparHtml(", zonas)
+        self.assertIn('"Procurar neste cômodo", roomFilter[id])}${foldGroups("#zones")}</div>', living_room)
+        zone_list = self.js[self.js.index("function zonesHtml(id)"):self.js.index("const roomGroupOptions")]
+        self.assertIn('${all.length > 6 ? "" : foldGroups("#zones")}`);', zone_list)
+        self.assertNotIn("groupByHtml(", zone_list)
 
     def test_a_janela_do_item_sem_o_conversar(self):
-        ficha = self.js[self.js.index("function itemSheetHtml(it)"):]
-        ficha = ficha[:ficha.index('<div class="dlg-b">')]
-        self.assertNotIn('data-act="chat"', ficha)
+        info_card = self.js[self.js.index("function itemSheetHtml(it)"):]
+        info_card = info_card[:info_card.index('<div class="dlg-b">')]
+        self.assertNotIn('data-act="chat"', info_card)
         self.assertFalse("Conversar sobre este item" in self.js, "sem o Conversar sobre este item")
 
     def test_no_catalogar_a_zona_embaixo_do_comodo(self):

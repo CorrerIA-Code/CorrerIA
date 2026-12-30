@@ -11,14 +11,14 @@ Três camadas, rodando a cada push no GitHub (aba Actions):
 Só Python 3 para as duas primeiras (uns 60 segundos), e nada de internet: os pedidos para fora vão para um proxy que
 não existe, e tudo o que o app consulta é falso e local. As visuais precisam de `pip install playwright` e
 `python3 -m playwright install chromium`; as capturas ficam em `$E2E_TMP/shots`. Nada fica na pasta temporária do
-sistema: os unitários guardam tudo numa pasta da rodada (`RODADA`, no `tests/support.py`: o `tempfile` e o `TMP` dos processos
+sistema: os unitários guardam tudo numa pasta da rodada (`TURN_ROUND`, no `tests/support.py`: o `tempfile` e o `TMP` dos processos
 que eles sobem), apagada no fim mesmo com falha; o `tests/e2e/run.sh` dá a cada script uma Temp própria (o perfil do
 Chromium, os dados do servidor), apagada em seguida, e apaga a pasta do `mktemp` quando tudo passa (com falha, ela fica e o
 caminho aparece no fim; um `E2E_TMP` que vem de fora nunca é apagado). Um script visual que falha por tempo esgotado
 (`TimeoutError` do Playwright; o GitHub às vezes fica lento) roda mais uma vez: a linha `~~` e o `logs/<script>.1.txt`
 guardam a 1ª falha. Uma conferência que falha não repete.
 
-Um clique ou uma leitura que não acha o que procura desiste em 8 s (o `set_default_timeout(8000)` do contexto, no `pagina()` do `e2e/base_e2e.py`, e o `espera()` de lá; o padrão do Playwright é 30 s); um download espera até 30 s, com o motivo ao lado. No GitHub, os visuais rodam em 3 máquinas ao mesmo tempo: `E2E_PARTE=k E2E_PARTES=n tests/e2e/run.sh` roda um script a cada n, a partir do k-ésimo.
+Um clique ou uma leitura que não acha o que procura desiste em 8 s (o `set_default_timeout(8000)` do contexto, no `page()` do `e2e/base_e2e.py`, e o `waits()` de lá; o padrão do Playwright é 30 s); um download espera até 30 s, com o motivo ao lado. No GitHub, os visuais rodam em 3 máquinas ao mesmo tempo: `E2E_PARTE=k E2E_PARTES=n tests/e2e/run.sh` roda um script a cada n, a partir do k-ésimo.
 
 Cobertura de linhas (sem dependências): `tests/run.sh --cobertura` (o mesmo que `TZ=America/Sao_Paulo python3
 tools/cobertura.py --linhas`) mostra o % de cada arquivo do servidor e as linhas que nenhum teste roda. Na 1.9.1: 98,1% do
@@ -42,7 +42,7 @@ o `tests/llm/test_questions.py` (no `tests/run.sh`) confere as perguntas sem a I
 
 ## Peças de apoio
 
-- `support.py`: `read_screen()` é a página como foi escrita, para o teste que lê o código (na montada, o esbuild troca as aspas e os nomes); `servidor()` carrega o `server.py` do zero numa pasta de dados temporária, sem internet; `LojasFalsas`
+- `support.py`: `read_screen()` é a página como foi escrita, para o teste que lê o código (na montada, o esbuild troca as aspas e os nomes); `server()` carrega o `server.py` do zero numa pasta de dados temporária, sem internet; `FakeStores`
   responde como a busca da VTEX (regiões, texto, código de barras, seção), o OAuth e o previsor de categorias do
   Mercado Livre, o Open Food Facts, páginas soltas (com cabeçalhos, redirecionamento ou `FECHA`, a conexão fechada sem
   resposta) e rotas com função (`rotas[caminho] = f(pedido)`: Overpass, Google, Brave, Graph API, Shopee, AliExpress); `prod()` monta
@@ -51,7 +51,7 @@ o `tests/llm/test_questions.py` (no `tests/run.sh`) confere as perguntas sem a I
 - `fake_ha.py`: o Home Assistant falso (REST e WebSocket): estados, `ai_task.generate_data` com roteiro por tarefa
   (resposta, função ou `Erro`), assistentes de conversa, listas de tarefas (`todo.*`), fala para texto (`/api/stt`),
   assistentes de voz pelo WebSocket, token conferido e tudo o que chegou guardado para conferir.
-- `e2e/base_e2e.py`: o servidor do add-on num processo com as lojas falsas (`App`), o Chromium (`pagina`), `check`,
+- `e2e/base_e2e.py`: o servidor do add-on num processo com as lojas falsas (`App`), o Chromium (`page`), `check`,
   `espera` e `abrir_mais(pg, onde)`, que abre Mais e a linha da tela (casa, lojas, config, sobre) ou Configurações numa
   aba (integracoes, dados, aparencia, opcoes).
 
@@ -168,7 +168,7 @@ o `tests/llm/test_questions.py` (no `tests/run.sh`) confere as perguntas sem a I
 - `e2e/ec_stores.py`: Mais › Lojas: abas, procurar, só sem fonte, inativas, clube, loja sem localização e, da 1.153.0, todas as
   lojas online desmarcadas, da busca às Ofertas.
 - `e2e/ec_store_actions.py`: Encontrar lojas, Testar agora, Como foi testado, adicionar e ignorar loja.
-- `e2e/ec_aliexpress.py`: AliExpress Afiliados em Integrações (assinatura errada e certa, o exemplo, o App Secret só como ••••, marcado em Online com o Preço pela API, desmarcado, Apagar, 320 px).
+- `e2e/ec_aliexpress.py`: AliExpress Afiliados em Integrações (assinatura errada e certa, o exemplo, o App Secret só como ••••, marcado em Online com o Preço direto da loja, desmarcado, Apagar, 320 px).
 - `e2e/ec_benefits_all.py`: Mais › Lojas › Benefícios de todas: uma loja por rede, também as online, o andamento, o Parar e as procuradas há pouco de fora.
 - `e2e/ec_offers.py`: Ofertas e cupons por categoria, filtros, cupom que vence, online com frete; as escondidas no fim, em
   Escondidas (N), e os cupons vencidos em Vencidos (N), recolhidos até um toque.

@@ -4,15 +4,15 @@ import "./_lit.mjs";
 import { describe, it, mock } from "node:test";
 import assert from "node:assert/strict";
 import { html } from "../frontend/vendor/lit-all.min.js";
-import { achaData, fundoMarcado, rolaFundo, estilosMarca } from "../frontend/src/shared/date-in-name.js";
+import { findDate, markedBackground, scrollBackground, brandStyles } from "../frontend/src/shared/date-in-name.js";
 import { render, text } from "./_lit.mjs";
-import { painel } from "./_panel.mjs";
+import { dashboard } from "./_panel.mjs";
 import { local } from "./_helpers.mjs";
 
 const now = local(2026, 12, 26, 9);
-const acha = (t, o = {}) => achaData(t, { now, ...o });
+const finds = (t, o = {}) => findDate(t, { now, ...o });
 
-const SIM = [
+const YES = [
   ["Ligar para o dentista sexta às 10h", "2027-01-01", "10:00", "Ligar para o dentista"],
   ["Pagar o boleto até sexta", "2027-01-01", null, "Pagar o boleto"],
   ["Amanhã ligar para a Ana", "2026-12-27", null, "Ligar para a Ana"],
@@ -49,7 +49,7 @@ const SIM = [
   ["Consulta às 10h de quinta", "2026-12-31", "10:00", "Consulta"],
   ["Pagar a luz, amanhã.", "2026-12-27", null, "Pagar a luz."],
 ];
-const NAO = [
+const NO = [
   "Pão de segunda",
   "Segunda via do boleto",
   "Pagar a segunda parcela",
@@ -85,131 +85,131 @@ const NAO = [
 ];
 
 describe("a data escrita no nome", () => {
-  for (const [t, date, time, nome] of SIM) {
+  for (const [t, date, time, name] of YES) {
     it(`«${t}»`, () => {
-      const a = acha(t);
-      assert.deepEqual(a && [a.date, a.time, a.nome], [date, time, nome]);
+      const a = finds(t);
+      assert.deepEqual(a && [a.date, a.time, a.nome], [date, time, name]);
       assert.equal(t.slice(a.ini, a.fim), a.trecho, "o trecho marcado é o do texto da pessoa");
     });
   }
   it("o que é do nome fica no nome", () => {
-    for (const t of NAO) assert.equal(acha(t), null, t);
+    for (const t of NO) assert.equal(finds(t), null, t);
   });
   it("na sexta, «sexta» é a da outra semana; a data que já passou é a do ano que vem", () => {
-    const sexta = local(2027, 1, 1, 9);
-    assert.equal(acha("Ligar sexta", { now: sexta }).date, "2027-01-08");
-    assert.equal(acha("Ligar 20/12", { now: sexta }).date, "2027-12-20");
-    assert.equal(acha("Festa 29/02", { now: sexta }).date, "2028-02-29");
-    assert.equal(acha("Pagar dia 31", { now: local(2027, 2, 3) }).date, "2027-03-31", "o próximo mês que tem o dia 31");
-    assert.equal(acha("Revisar daqui a um mês", { now: local(2027, 1, 31) }).date, "2027-02-28");
-    assert.equal(acha("Lavar o carro no fim de semana", { now: local(2027, 1, 3) }).date, "2027-01-03", "no domingo, é hoje");
-    for (const t of ["Ligar 31/02", "Ligar 10/13", "Ligar dia 45", "Ligar daqui a 0 dias"]) assert.equal(acha(t), null, t);
+    const friday = local(2027, 1, 1, 9);
+    assert.equal(finds("Ligar sexta", { now: friday }).date, "2027-01-08");
+    assert.equal(finds("Ligar 20/12", { now: friday }).date, "2027-12-20");
+    assert.equal(finds("Festa 29/02", { now: friday }).date, "2028-02-29");
+    assert.equal(finds("Pagar dia 31", { now: local(2027, 2, 3) }).date, "2027-03-31", "o próximo mês que tem o dia 31");
+    assert.equal(finds("Revisar daqui a um mês", { now: local(2027, 1, 31) }).date, "2027-02-28");
+    assert.equal(finds("Lavar o carro no fim de semana", { now: local(2027, 1, 3) }).date, "2027-01-03", "no domingo, é hoje");
+    for (const t of ["Ligar 31/02", "Ligar 10/13", "Ligar dia 45", "Ligar daqui a 0 dias"]) assert.equal(finds(t), null, t);
   });
   it("a hora: a de tarde sem dizer, a madrugada escrita, e o que não é hora", () => {
-    const h = (t) => (acha(t) || {}).time;
+    const h = (t) => (finds(t) || {}).time;
     assert.deepEqual([h("Ligar hoje às 3"), h("Ligar hoje às 03:00"), h("Ligar hoje às 3 da manhã"), h("Ligar hoje às 9 e meia")], ["15:00", "03:00", "03:00", "09:30"]);
-    assert.equal(acha("Ligar hoje às 27h").time, null);
-    assert.equal(acha("Ligar às 25h"), null);
+    assert.equal(finds("Ligar hoje às 27h").time, null);
+    assert.equal(finds("Ligar às 25h"), null);
   });
   it("com duas datas, vale a última; uma lista sem hora fica com ela no nome", () => {
-    assert.equal(acha("Amanhã confirmar o dentista para sexta").date, "2027-01-01");
-    const a = acha("Dentista sexta às 10h", { hora: false });
+    assert.equal(finds("Amanhã confirmar o dentista para sexta").date, "2027-01-01");
+    const a = finds("Dentista sexta às 10h", { hora: false });
     assert.deepEqual([a.date, a.time, a.nome], ["2027-01-01", null, "Dentista às 10h"]);
-    assert.equal(acha("Remédio às 10h", { hora: false }), null);
+    assert.equal(finds("Remédio às 10h", { hora: false }), null);
   });
   it("o trecho desfeito não volta, nem mais comprido", () => {
-    assert.equal(acha("Filme Sexta", { nao: "Sexta" }), null);
-    assert.equal(acha("Filme Sexta às 10h", { nao: "Sexta" }), null);
-    assert.equal(acha("Filme Sexta amanhã", { nao: "Sexta" }).date, "2026-12-27", "outra data, sim");
-    for (const t of ["", null, undefined]) assert.equal(acha(t), null);
+    assert.equal(finds("Filme Sexta", { nao: "Sexta" }), null);
+    assert.equal(finds("Filme Sexta às 10h", { nao: "Sexta" }), null);
+    assert.equal(finds("Filme Sexta amanhã", { nao: "Sexta" }).date, "2026-12-27", "outra data, sim");
+    for (const t of ["", null, undefined]) assert.equal(finds(t), null);
   });
   it("o fundo do campo: o mesmo texto, com o trecho pintado", () => {
     const t = "Ligar sexta às 10h";
-    const v = render(fundoMarcado(html, t, acha(t))).html;
+    const v = render(markedBackground(html, t, finds(t))).html;
     assert.match(v, /Ligar <mark>sexta às 10h<\/mark>/);
-    assert.equal(text(fundoMarcado(html, t, null)), "");
-    const fundo = { scrollTop: 0 };
-    rolaFundo({ target: { scrollTop: 12, previousElementSibling: fundo } });
-    rolaFundo({ target: { scrollTop: 12, previousElementSibling: null } });
-    assert.equal(fundo.scrollTop, 12);
-    assert.match(estilosMarca({ cor: "red", fundo: "blue", canto: "3px" }), /mark \{[^}]*background: red/);
+    assert.equal(text(markedBackground(html, t, null)), "");
+    const background = { scrollTop: 0 };
+    scrollBackground({ target: { scrollTop: 12, previousElementSibling: background } });
+    scrollBackground({ target: { scrollTop: 12, previousElementSibling: null } });
+    assert.equal(background.scrollTop, 12);
+    assert.match(brandStyles({ cor: "red", fundo: "blue", canto: "3px" }), /mark \{[^}]*background: red/);
   });
 });
 
 describe("o Novo item com a data no nome", () => {
   const F = { CREATE: 1, UPDATE: 4, DATE: 16, TIME: 32 };
-  const abre = (faz = F.CREATE | F.UPDATE | F.DATE | F.TIME, app = {}) => {
-    const p = painel();
+  const opens = (does = F.CREATE | F.UPDATE | F.DATE | F.TIME, app = {}) => {
+    const p = dashboard();
     p._sheet = "item";
     p._openSheet = (s, f) => Object.assign(p, { _sheet: s, _form: f });
-    const postos = [];
+    const gasStations = [];
     p.hass = {
-      states: { "todo.casa": { entity_id: "todo.casa", state: "0", attributes: { friendly_name: "Casa", supported_features: faz } } },
+      states: { "todo.casa": { entity_id: "todo.casa", state: "0", attributes: { friendly_name: "Casa", supported_features: does } } },
       user: { name: "Ana", is_admin: true }, connected: true, resolvia: {},
       callWS: async () => ({}),
-      callService: async (d, s, dados) => void postos.push([s, dados]),
+      callService: async (d, s, data) => void gasStations.push([s, data]),
     };
     p._prefs = { lists: {}, app };
     p._items.set("todo.casa", []);
     p._openAdd("todo.casa");
-    p.escreve = (v) => p._setForm(p._dataDoNome(v));
-    return Object.assign(p, { postos });
+    p.writesText = (v) => p._setForm(p._dateFromName(v));
+    return Object.assign(p, { postos: gasStations });
   };
-  const relogio = (fn) => async () => {
+  const clock = (fn) => async () => {
     mock.timers.enable({ apis: ["Date"], now: now.getTime() });
     try { await fn(); } finally { mock.timers.reset(); }
   };
-  const prazo = (p) => [p._form.date, p._form.time];
+  const dueDate = (p) => [p._form.date, p._form.time];
 
-  it("escreveu, o prazo entra; apagou a data, ele sai", relogio(() => {
-    const p = abre();
-    p.escreve("Ligar para o dentista sexta");
-    assert.deepEqual(prazo(p), ["2027-01-01", null]);
-    p.escreve("Ligar para o dentista sexta às 10h");
-    assert.deepEqual(prazo(p), ["2027-01-01", "10:00"]);
-    assert.equal(p._fraseDe(p._form).diz, "sexta, 10:00 · Confraternização mundial");
-    p.escreve("Ligar para o dentista");
-    assert.deepEqual([...prazo(p), p._form.frase, p._fraseDe(p._form)], [null, null, null, null]);
+  it("escreveu, o prazo entra; apagou a data, ele sai", clock(() => {
+    const p = opens();
+    p.writesText("Ligar para o dentista sexta");
+    assert.deepEqual(dueDate(p), ["2027-01-01", null]);
+    p.writesText("Ligar para o dentista sexta às 10h");
+    assert.deepEqual(dueDate(p), ["2027-01-01", "10:00"]);
+    assert.equal(p._sentenceFor(p._form).diz, "sexta, 10:00 · Confraternização mundial");
+    p.writesText("Ligar para o dentista");
+    assert.deepEqual([...dueDate(p), p._form.frase, p._sentenceFor(p._form)], [null, null, null, null]);
   }));
-  it("salva o nome sem a data, com o prazo", relogio(async () => {
-    const p = abre();
-    p.escreve("Ligar para o dentista sexta às 10h");
+  it("salva o nome sem a data, com o prazo", clock(async () => {
+    const p = opens();
+    p.writesText("Ligar para o dentista sexta às 10h");
     await p._saveItem();
-    const [, dados] = p.postos.find(([s]) => s === "add_item");
-    assert.equal(dados.item, "Ligar para o dentista");
-    assert.match(String(dados.due_datetime), /^2027-01-01[ T]10:00/);
+    const [, data] = p.postos.find(([s]) => s === "add_item");
+    assert.equal(data.item, "Ligar para o dentista");
+    assert.match(String(data.due_datetime), /^2027-01-01[ T]10:00/);
   }));
-  it("o dia trocado nos botões fica, com o resto do nome; Sem prazo devolve a data ao nome", relogio(async () => {
-    const p = abre();
-    p.escreve("Ligar para o dentista sexta");
+  it("o dia trocado nos botões fica, com o resto do nome; Sem prazo devolve a data ao nome", clock(async () => {
+    const p = opens();
+    p.writesText("Ligar para o dentista sexta");
     p._setForm({ date: "2026-12-28", cal: null });
-    p.escreve("Ligar para o dentista da Ana sexta");
-    assert.deepEqual(prazo(p), ["2026-12-28", null]);
-    assert.equal(p._fraseDe(p._form).nome, "Ligar para o dentista da Ana");
+    p.writesText("Ligar para o dentista da Ana sexta");
+    assert.deepEqual(dueDate(p), ["2026-12-28", null]);
+    assert.equal(p._sentenceFor(p._form).nome, "Ligar para o dentista da Ana");
     p._setForm({ date: null, time: null });
-    assert.equal(p._fraseDe(p._form), null);
+    assert.equal(p._sentenceFor(p._form), null);
     await p._saveItem();
     assert.equal(p.postos.find(([s]) => s === "add_item")[1].item, "Ligar para o dentista da Ana sexta");
   }));
-  it("o prazo já escolhido, Controlar prazos desligado e o Editar ficam como estão", relogio(() => {
-    const p = abre();
+  it("o prazo já escolhido, Controlar prazos desligado e o Editar ficam como estão", clock(() => {
+    const p = opens();
     p._setForm({ date: "2026-12-30" });
-    p.escreve("Ver Sexta em casa hoje");
-    assert.deepEqual([...prazo(p), p._form.frase], ["2026-12-30", null, undefined]);
-    const q = abre(undefined, { due_off: true });
-    q.escreve("Ligar amanhã");
+    p.writesText("Ver Sexta em casa hoje");
+    assert.deepEqual([...dueDate(p), p._form.frase], ["2026-12-30", null, undefined]);
+    const q = opens(undefined, { due_off: true });
+    q.writesText("Ligar amanhã");
     assert.equal(q._form.date, null);
-    const e = abre();
+    const e = opens();
     e._setForm({ mode: "edit" });
-    e.escreve("Ligar amanhã");
+    e.writesText("Ligar amanhã");
     assert.equal(e._form.date, null);
   }));
-  it("a lista que só guarda o dia: a hora continua no nome", relogio(async () => {
-    const p = abre(F.CREATE | F.DATE);
-    p.escreve("Dentista sexta às 10h");
-    assert.deepEqual(prazo(p), ["2027-01-01", null]);
+  it("a lista que só guarda o dia: a hora continua no nome", clock(async () => {
+    const p = opens(F.CREATE | F.DATE);
+    p.writesText("Dentista sexta às 10h");
+    assert.deepEqual(dueDate(p), ["2027-01-01", null]);
     await p._saveItem();
-    const [, dados] = p.postos.find(([s]) => s === "add_item");
-    assert.deepEqual([dados.item, dados.due_date], ["Dentista às 10h", "2027-01-01"]);
+    const [, data] = p.postos.find(([s]) => s === "add_item");
+    assert.deepEqual([data.item, data.due_date], ["Dentista às 10h", "2027-01-01"]);
   }));
 });

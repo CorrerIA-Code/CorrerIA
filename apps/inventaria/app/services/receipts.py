@@ -17,279 +17,279 @@ from integrations import barcodes
 from shared import nfce
 
 
-def _nfce_cache_ler(chave):
-    ch = nfce.access_key(chave)
+def _nfce_cache_read(key):
+    ch = nfce.access_key(key)
     if not ch:
         return None
     with settings.NFCE_CACHE_LOCK:
         try:
             with open(settings.NFCE_CACHE_FILE, encoding="utf-8") as f:
-                dados = json.load(f)
+                data = json.load(f)
         except (OSError, ValueError):
             return None
-        if not isinstance(dados, dict):
+        if not isinstance(data, dict):
             return None
-        reg = dados.get(ch)
-        nota = reg.get("nota") if isinstance(reg, dict) else None
-        if not isinstance(nota, dict) or not isinstance(nota.get("itens"), list) or not nota["itens"]:
+        reg = data.get(ch)
+        note = reg.get("nota") if isinstance(reg, dict) else None
+        if not isinstance(note, dict) or not isinstance(note.get("itens"), list) or not note["itens"]:
             return None
-        out = json.loads(json.dumps(nota, ensure_ascii=False))
+        out = json.loads(json.dumps(note, ensure_ascii=False))
         for it in out["itens"]:  # Uma nota lida antes desta versão pode ter o IMEI no nome
             if isinstance(it, dict):
-                it.update({k: text.sem_ids(it[k]) or "Item da nota" for k in ("nome", "nome_original") if it.get(k)})
-        barcodes.aplicar_cache_ean(out.get("itens") or [], settings.EAN_CACHE_FILE)
-        return {**out, **_nfce_marcas(reg)}
+                it.update({k: text.without_ids(it[k]) or "Item da nota" for k in ("nome", "nome_original") if it.get(k)})
+        barcodes.apply_ean_cache(out.get("itens") or [], settings.EAN_CACHE_FILE)
+        return {**out, **_nfce_brands(reg)}
 
 
-def _nfce_marcas(reg) -> dict:
+def _nfce_brands(reg) -> dict:
     """O que a tela precisa saber de uma nota guardada: já lançada no GerencIA (quando e quanto); Os itens já entraram aqui, mas o gasto não entrou
     lá (falta_gasto; Gasto_duvida, quando ele pode ter entrado); Quando os itens entraram e quais (lancado_inventario)."""
     return {**({"lancado_gerencia": dict(reg["lancado_gerencia"])} if isinstance(reg.get("lancado_gerencia"), dict) else {}),
             **({"lancado_inventario": dict(reg["lancado_inventario"])} if isinstance(reg.get("lancado_inventario"), dict) else {}),
-            **({"compra": reg["compra"]} if reg.get("compra") else {}), **_nfce_falta(reg)}
+            **({"compra": reg["compra"]} if reg.get("compra") else {}), **_nfce_missing(reg)}
 
 
-def _nfce_falta(reg) -> dict:
+def _nfce_missing(reg) -> dict:
     """Com o número da compra (compra: foi e ficou sem resposta), lançar de novo não repete: não há o que conferir lá."""
     return {k: True for k in ("falta_gasto", "gasto_duvida") if reg.get(k) and not (k == "gasto_duvida" and reg.get("compra"))}
 
 
-def _nfce_cache_gravar(nota) -> dict:
+def _nfce_cache_write(note) -> dict:
     """Guarda a nota lida e devolve as marcas de quando ela já tinha passado por aqui."""
-    if not isinstance(nota, dict):
+    if not isinstance(note, dict):
         return {}
-    ch = nfce.access_key(nota.get("chave"))
-    if not ch or not nota.get("itens"):
+    ch = nfce.access_key(note.get("chave"))
+    if not ch or not note.get("itens"):
         return {}
-    copia = json.loads(json.dumps({**nota, "ean_achados": 0}, ensure_ascii=False))
-    copia.pop("lancado_gerencia", None), copia.pop("lancado_inventario", None)
-    eans_novo = sum(1 for i in copia.get("itens") or [] if isinstance(i, dict) and i.get("ean"))
+    backup = json.loads(json.dumps({**note, "ean_achados": 0}, ensure_ascii=False))
+    backup.pop("lancado_gerencia", None), backup.pop("lancado_inventario", None)
+    new_eans = sum(1 for i in backup.get("itens") or [] if isinstance(i, dict) and i.get("ean"))
     with settings.NFCE_CACHE_LOCK:
         try:
             with open(settings.NFCE_CACHE_FILE, encoding="utf-8") as f:
-                dados = json.load(f)
-            if not isinstance(dados, dict):
-                dados = {}
+                data = json.load(f)
+            if not isinstance(data, dict):
+                data = {}
         except (OSError, ValueError):
-            dados = {}
-        reg_ant = dados.get(ch) if isinstance(dados.get(ch), dict) else {}
-        ant = reg_ant.get("nota") if isinstance(reg_ant.get("nota"), dict) else None
-        lanc_ant = reg_ant.get("lancado_gerencia") if isinstance(reg_ant.get("lancado_gerencia"), dict) else None
-        inv_ant = reg_ant.get("lancado_inventario") if isinstance(reg_ant.get("lancado_inventario"), dict) else None
-        eans_ant = sum(1 for i in (ant.get("itens") or []) if isinstance(i, dict) and i.get("ean")) if isinstance(ant, dict) else -1
-        if eans_ant <= eans_novo:
-            novo_reg = {"em": int(time.time()), "nota": copia}
-            if lanc_ant:
-                novo_reg["lancado_gerencia"] = lanc_ant
-            if inv_ant:
-                novo_reg["lancado_inventario"] = inv_ant
-            novo_reg.update({k: reg_ant[k] for k in ("falta_gasto", "gasto_duvida", "compra") if reg_ant.get(k)})
-            dados[ch] = novo_reg
-            if len(dados) > 100:
-                ord_k = sorted(dados.items(), key=lambda kv: int((kv[1] or {}).get("em") or 0), reverse=True)
-                dados = dict(ord_k[:100])
+            data = {}
+        prev_reg = data.get(ch) if isinstance(data.get(ch), dict) else {}
+        ant = prev_reg.get("nota") if isinstance(prev_reg.get("nota"), dict) else None
+        prev_entry = prev_reg.get("lancado_gerencia") if isinstance(prev_reg.get("lancado_gerencia"), dict) else None
+        prev_inv = prev_reg.get("lancado_inventario") if isinstance(prev_reg.get("lancado_inventario"), dict) else None
+        prev_eans = sum(1 for i in (ant.get("itens") or []) if isinstance(i, dict) and i.get("ean")) if isinstance(ant, dict) else -1
+        if prev_eans <= new_eans:
+            new_record = {"em": int(time.time()), "nota": backup}
+            if prev_entry:
+                new_record["lancado_gerencia"] = prev_entry
+            if prev_inv:
+                new_record["lancado_inventario"] = prev_inv
+            new_record.update({k: prev_reg[k] for k in ("falta_gasto", "gasto_duvida", "compra") if prev_reg.get(k)})
+            data[ch] = new_record
+            if len(data) > 100:
+                ord_k = sorted(data.items(), key=lambda kv: int((kv[1] or {}).get("em") or 0), reverse=True)
+                data = dict(ord_k[:100])
             with contextlib.suppress(OSError):
                 os.makedirs(os.path.dirname(settings.NFCE_CACHE_FILE), exist_ok=True)
                 tmp = f"{settings.NFCE_CACHE_FILE}.{os.getpid()}.tmp"
                 with open(tmp, "w", encoding="utf-8") as f:
-                    json.dump(dados, f, ensure_ascii=False)
+                    json.dump(data, f, ensure_ascii=False)
                 os.replace(tmp, settings.NFCE_CACHE_FILE)
-        return _nfce_marcas(reg_ant)
+        return _nfce_brands(prev_reg)
 
 
-def _nfce_cache_atualizar(chave, campos):
-    ch = nfce.access_key(chave)
+def _nfce_cache_refresh(key, fields):
+    ch = nfce.access_key(key)
     if not ch:
         return
     with settings.NFCE_CACHE_LOCK:
         try:
             with open(settings.NFCE_CACHE_FILE, encoding="utf-8") as f:
-                dados = json.load(f)
-            if not isinstance(dados, dict):
-                dados = {}
+                data = json.load(f)
+            if not isinstance(data, dict):
+                data = {}
         except (OSError, ValueError):
-            dados = {}
-        reg = dados.get(ch) if isinstance(dados.get(ch), dict) else {"em": int(time.time()), "nota": {}}
-        reg.update(campos)
-        dados[ch] = reg
+            data = {}
+        reg = data.get(ch) if isinstance(data.get(ch), dict) else {"em": int(time.time()), "nota": {}}
+        reg.update(fields)
+        data[ch] = reg
         with contextlib.suppress(OSError):
             os.makedirs(os.path.dirname(settings.NFCE_CACHE_FILE), exist_ok=True)
             tmp = f"{settings.NFCE_CACHE_FILE}.{os.getpid()}.tmp"
             with open(tmp, "w", encoding="utf-8") as f:
-                json.dump(dados, f, ensure_ascii=False)
+                json.dump(data, f, ensure_ascii=False)
             os.replace(tmp, settings.NFCE_CACHE_FILE)
 
 
-def _nfce_cache_mesclar_itens(chave, indices, itens_novos):
+def _nfce_cache_blend_items(key, indices, new_items):
     """Persiste no backup da nota os nomes, destinos, categorias e flags EAN/IA já identificados."""
-    ch = nfce.access_key(chave)
-    if not ch or not isinstance(itens_novos, list) or not itens_novos:
+    ch = nfce.access_key(key)
+    if not ch or not isinstance(new_items, list) or not new_items:
         return
     with settings.NFCE_CACHE_LOCK:
         try:
             with open(settings.NFCE_CACHE_FILE, encoding="utf-8") as f:
-                dados = json.load(f)
+                data = json.load(f)
         except (OSError, ValueError):
             return
-        if not isinstance(dados, dict) or not isinstance(dados.get(ch), dict):
+        if not isinstance(data, dict) or not isinstance(data.get(ch), dict):
             return
-        nota = dados[ch].get("nota")
-        lista = nota.get("itens") if isinstance(nota, dict) and isinstance(nota.get("itens"), list) else None
-        if not lista:
+        note = data[ch].get("nota")
+        item_list = note.get("itens") if isinstance(note, dict) and isinstance(note.get("itens"), list) else None
+        if not item_list:
             return
-        mudou = False
-        for pos, it in enumerate(itens_novos):
+        changed = False
+        for pos, it in enumerate(new_items):
             if not isinstance(it, dict):
                 continue
             orig_idx = indices[pos] if isinstance(indices, list) and pos < len(indices) and isinstance(indices[pos], int) else pos
-            if not (0 <= orig_idx < len(lista)) or not isinstance(lista[orig_idx], dict):
+            if not (0 <= orig_idx < len(item_list)) or not isinstance(item_list[orig_idx], dict):
                 continue
-            alvo = lista[orig_idx]
+            target = item_list[orig_idx]
             for k in ("nome", "ean", "ean_achado", "ean_fonte", "ia_achado", "cat", "destino", "marca"):
                 if k in it and it[k] not in (None, ""):
-                    alvo[k] = it[k]
-                    mudou = True
-        if not mudou:
+                    target[k] = it[k]
+                    changed = True
+        if not changed:
             return
         with contextlib.suppress(OSError):
             os.makedirs(os.path.dirname(settings.NFCE_CACHE_FILE), exist_ok=True)
             tmp = f"{settings.NFCE_CACHE_FILE}.{os.getpid()}.tmp"
             with open(tmp, "w", encoding="utf-8") as f:
-                json.dump(dados, f, ensure_ascii=False)
+                json.dump(data, f, ensure_ascii=False)
             os.replace(tmp, settings.NFCE_CACHE_FILE)
 
 
-def _nfce_cache_marcar_gerencia(chave, resumo, compra=""):
-    _nfce_cache_atualizar(chave, {"lancado_gerencia": {"em": int(time.time()), "resumo": str(resumo or "")[:160], **({"compra": compra} if compra else {})},
+def _nfce_cache_mark_gerencia(key, summary, purchase=""):
+    _nfce_cache_refresh(key, {"lancado_gerencia": {"em": int(time.time()), "resumo": str(summary or "")[:160], **({"compra": purchase} if purchase else {})},
                                   "falta_gasto": False, "gasto_duvida": False, "compra": ""})
 
 
-def _nfce_cache_marcar_inventaria(chave, n_cons, n_itens, linhas=(), gasto=False):
+def _nfce_cache_marcar_inventaria(key, n_cons, n_items, rows=(), expense=False):
     """Linhas, os nomes que entraram, como estão na nota: lida de novo, ela diz quando entrou e quais. Somam com os
     da vez de antes (a pessoa volta só para o que faltou). Gasto, quando ele vai ao GerencIA em seguida: se o app parar no
     meio, a nota continua nas Pendentes, para conferir lá."""
-    antes = ((_nfce_cache_ler(chave) or {}).get("lancado_inventario") or {}).get("linhas") or []
-    _nfce_cache_atualizar(chave, {"lancado_inventario": {
-        "em": int(time.time()), "consumiveis": int(n_cons), "itens": int(n_itens),
-        "linhas": list(dict.fromkeys([*antes, *(str(x)[:160] for x in linhas if x)]))[:240]}, "dispensada": False,
-        **({"falta_gasto": True, "gasto_duvida": True} if gasto else {})})
+    before = ((_nfce_cache_read(key) or {}).get("lancado_inventario") or {}).get("linhas") or []
+    _nfce_cache_refresh(key, {"lancado_inventario": {
+        "em": int(time.time()), "consumiveis": int(n_cons), "itens": int(n_items),
+        "linhas": list(dict.fromkeys([*before, *(str(x)[:160] for x in rows if x)]))[:240]}, "dispensada": False,
+        **({"falta_gasto": True, "gasto_duvida": True} if expense else {})})
 
 
 _NFCE_PEND = [None, []]  # o arquivo lido por último e as pendentes dele: o /api/rev pergunta a cada 30 s
 
 
-def _nfce_pendentes():
+def _nfce_pending():
     """As notas guardadas que ainda não foram lançadas no InventarIA nem dispensadas, da lida por último à mais antiga. Também a que já entrou aqui,
     mas cujo gasto não entrou no GerencIA (falta_gasto)."""
     with settings.NFCE_CACHE_LOCK:
         try:
             s = os.stat(settings.NFCE_CACHE_FILE)
-            arq = (settings.NFCE_CACHE_FILE, s.st_ino, s.st_mtime_ns, s.st_size)
-            if _NFCE_PEND[0] == arq:
+            file = (settings.NFCE_CACHE_FILE, s.st_ino, s.st_mtime_ns, s.st_size)
+            if _NFCE_PEND[0] == file:
                 return [dict(x) for x in _NFCE_PEND[1]]
             with open(settings.NFCE_CACHE_FILE, encoding="utf-8") as f:
-                dados = json.load(f)
+                data = json.load(f)
         except (OSError, ValueError):
             return []
-        if not isinstance(dados, dict):
+        if not isinstance(data, dict):
             return []
         out = []
-        for ch, reg in dados.items():
+        for ch, reg in data.items():
             if not isinstance(reg, dict) or reg.get("dispensada") or (reg.get("lancado_inventario") and not reg.get("falta_gasto")):
                 continue
-            nota = reg.get("nota")
-            if not isinstance(nota, dict) or not isinstance(nota.get("itens"), list) or not nota["itens"]:
+            note = reg.get("nota")
+            if not isinstance(note, dict) or not isinstance(note.get("itens"), list) or not note["itens"]:
                 continue
             out.append({
                 "chave": str(ch),
-                "emitente": str(nota.get("emitente") or "Estabelecimento"),
-                "data": str(nota.get("data") or ""),
-                "total": round(float(nota.get("total") or 0), 2),
-                "qtd_itens": len(nota["itens"]),
-                "modelo": str(nota.get("modelo") or ""),
+                "emitente": str(note.get("emitente") or "Estabelecimento"),
+                "data": str(note.get("data") or ""),
+                "total": round(float(note.get("total") or 0), 2),
+                "qtd_itens": len(note["itens"]),
+                "modelo": str(note.get("modelo") or ""),
                 "em": int(reg.get("em") or 0),
                 "lancado_gerencia": bool(reg.get("lancado_gerencia")),
-                **_nfce_falta(reg),
+                **_nfce_missing(reg),
             })
         out.sort(key=lambda x: x["em"], reverse=True)
-        _NFCE_PEND[:] = [arq, out[:30]]
+        _NFCE_PEND[:] = [file, out[:30]]
         return [dict(x) for x in out[:30]]
 
 
-def notas_por_lancar() -> list:
+def invoices_to_post() -> list:
     """As da
     janela da Nota fiscal, para o cartão e o número do Agora e a ferramenta agora. Com os itens da casa e os consumíveis
     desligados não há Nota fiscal: nenhuma."""
-    return _nfce_pendentes() if enabled.itens_enabled() or enabled.consumiveis_enabled() else []
+    return _nfce_pending() if enabled.items_enabled() or enabled.consumables_enabled() else []
 
 
-def _nfce_foto_do_item(raw) -> dict:
+def _nfce_item_photo(raw) -> dict:
     """A foto do produto que a tela já guardou (api/photos), se ela existe aqui."""
     f = raw.get("foto")
     return {"photos": [f]} if isinstance(f, str) and clean.photo_exists(f) else {}
 
 
-def nota_categorias() -> dict:
+def invoice_categories() -> dict:
     """A categoria do GerencIA que a pessoa escolheu para cada produto (o separada.chaves)."""
     v = store.STORE.settings.get("nota_categorias")
     return v if isinstance(v, dict) else {}
 
 
-def _nfce_gasto_separado(ger, payload, total, parcelas, antes, chave_n) -> dict:
+def _nfce_separate_expense(ger, payload, total, installments, before, key_n) -> dict:
     """o gasto direto no GerencIA, um lançamento para cada categoria, todos da mesma compra. O número da compra fica
      na nota antes de ir: sem a resposta, o de antes sai (se entrou) e vai de novo, sem repetir. Guarda o que a pessoa escolheu."""
-    info = gerencia.gerencia_recebe()
+    info = gerencia.gerencia_receives()
     if not info:
-        raise settings.ApiError(409, settings.GERENCIA_NAO_COMPARTILHA)
-    linhas = [p for p in (ger.get("partes") if isinstance(ger.get("partes"), list) else [])[:500] if isinstance(p, dict)]
-    partes = split_receipt.somar([(str(p.get("categoria") or "")[:80], p.get("valor")) for p in linhas], total) or [{"categoria": payload.get("categoria", ""), "valor": total}]
-    compra, tirou = antes or "nf-" + secrets.token_hex(8), not antes
-    mudo = correria_browser.GASTO_DE_NOVO if _nfce_cache_ler(chave_n) else correria_browser.GASTO_DUVIDA
-    _nfce_cache_atualizar(chave_n, {"compra": compra})
+        raise settings.ApiError(409, settings.GERENCIA_NOT_SHARED)
+    rows = [p for p in (ger.get("partes") if isinstance(ger.get("partes"), list) else [])[:500] if isinstance(p, dict)]
+    parts = split_receipt.sum_([(str(p.get("categoria") or "")[:80], p.get("valor")) for p in rows], total) or [{"categoria": payload.get("categoria", ""), "valor": total}]
+    purchase, did_remove = before or "nf-" + secrets.token_hex(8), not before
+    is_muted = correria_browser.EXPENSE_AGAIN if _nfce_cache_read(key_n) else correria_browser.DOUBT_EXPENSE
+    _nfce_cache_refresh(key_n, {"compra": purchase})
     try:
-        if antes:
-            gerencia.gerencia_mandar(info, economia.GERENCIA_DESFAZER, {"id": "compra:" + compra}, mudo)
-            tirou = True
-        gerencia.gerencia_mandar(info, info["recebimentos"], {
-            "compra": compra, "descricao": payload["descricao"], "data": payload.get("data") or news.news_today().isoformat(), "valor": total, "conta": payload.get("conta", ""),
-            "cartao": payload["cartao"], "parcelas": parcelas, "obs": payload["obs"], "partes": partes}, mudo)
+        if before:
+            gerencia.gerencia_send(info, economia.GERENCIA_UNDO, {"id": "compra:" + purchase}, is_muted)
+            did_remove = True
+        gerencia.gerencia_send(info, info["recebimentos"], {
+            "compra": purchase, "descricao": payload["descricao"], "data": payload.get("data") or news.news_today().isoformat(), "valor": total, "conta": payload.get("conta", ""),
+            "cartao": payload["cartao"], "parcelas": installments, "obs": payload["obs"], "partes": parts}, is_muted)
     except settings.ApiError as e:
-        if tirou and not e.demorou:  # ele respondeu que não, ou o pedido nem saiu: não há nada desta compra no GerencIA
-            _nfce_cache_atualizar(chave_n, {"compra": ""})
+        if did_remove and not e.took_long:  # ele respondeu que não, ou o pedido nem saiu: não há nada desta compra no GerencIA
+            _nfce_cache_refresh(key_n, {"compra": ""})
         raise
-    escolhas = [({"nome_original": text.sem_ids(str(p.get("nome_original") or p.get("nome") or "")[:200]), "ean": p.get("ean")}, str(p.get("categoria") or "")[:80])
-                for p in linhas if p.get("escolha") is True]
-    if escolhas:
+    choices = [({"nome_original": text.without_ids(str(p.get("nome_original") or p.get("nome") or "")[:200]), "ean": p.get("ean")}, str(p.get("categoria") or "")[:80])
+                for p in rows if p.get("escolha") is True]
+    if choices:
         with store.STORE.lock:
-            store.STORE.settings["nota_categorias"] = split_receipt.lembrar(nota_categorias(), escolhas)
+            store.STORE.settings["nota_categorias"] = split_receipt.remember(invoice_categories(), choices)
             store.STORE.save_settings()
-    return {"gerencia_compra": compra, "gerencia_partes": partes}
+    return {"gerencia_compra": purchase, "gerencia_partes": parts}
 
 
-def _nfce_lancar_gasto(ger, emitente, data_n, modelo, chave_n, duvida=False) -> dict:
+def _nfce_post_expense(ger, emitter, data_n, model, key_n, doubt=False) -> dict:
     """Lança no GerencIA, pelo CorrerIA, o gasto que a pessoa conferiu (ger). Devolve gerencia_ok com o resumo, ou gerencia_erro com o
     motivo. O que não entrou fica marcado na nota (falta_gasto): ela continua nas Pendentes de lançamento até o gasto entrar ou a pessoa
     dispensar. gasto_duvida: ele pode ter entrado (agora ou, com duvida, na tentativa anterior)."""
     try:
-        desc_g = " ".join(str(ger.get("descricao") or emitente or "Compra").split())[:120]
+        desc_g = " ".join(str(ger.get("descricao") or emitter or "Compra").split())[:120]
         val_tot = round(float(ger.get("valor") or 0), 2)
         if val_tot <= 0:
             raise ValueError("Informe um valor maior que zero para lançar no GerencIA.")
-        cartao_g = bool(ger.get("cartao"))
-        parc_g = max(1, min(120, int(ger.get("parcelas") or 1))) if cartao_g else 1
+        card_g = bool(ger.get("cartao"))
+        parc_g = max(1, min(120, int(ger.get("parcelas") or 1))) if card_g else 1
         val_env = round(val_tot / parc_g, 2) if parc_g >= 2 else val_tot
-        data_iso = ""
+        iso_date = ""
         m_dt = re.match(r"^(\d{2})/(\d{2})/(\d{4})", data_n)
         if m_dt:
-            data_iso = f"{m_dt.group(3)}-{m_dt.group(2)}-{m_dt.group(1)}"
+            iso_date = f"{m_dt.group(3)}-{m_dt.group(2)}-{m_dt.group(1)}"
         elif re.match(r"^\d{4}-\d{2}-\d{2}", data_n):
-            data_iso = data_n[:10]
-        obs_partes = ["NF-e" if modelo == "55" else "NFC-e"]
-        if len(chave_n) == 44:
-            obs_partes.append(f"Chave {chave_n}")
-        payload_g = {"descricao": desc_g, "valor": val_env, "cartao": cartao_g, "obs": " · ".join(obs_partes)}
-        if data_iso:
-            payload_g["data"] = data_iso
+            iso_date = data_n[:10]
+        parts_obs = ["NF-e" if model == "55" else "NFC-e"]
+        if len(key_n) == 44:
+            parts_obs.append(f"Chave {key_n}")
+        payload_g = {"descricao": desc_g, "valor": val_env, "cartao": card_g, "obs": " · ".join(parts_obs)}
+        if iso_date:
+            payload_g["data"] = iso_date
         if str(ger.get("conta") or "").strip():
             payload_g["conta"] = str(ger.get("conta")).strip()[:80]
         if str(ger.get("categoria") or "").strip():
@@ -298,29 +298,29 @@ def _nfce_lancar_gasto(ger, emitente, data_n, modelo, chave_n, duvida=False) -> 
             # O total vai junto, para o GerencIA dividir com a sobra na última parcela (R$ 100,00 em 3 vezes), quando o CorrerIA e ele souberem ler;
             # até lá, vale o valor de cada uma
             payload_g["parcelas"], payload_g["valor_total"] = parc_g, val_tot
-        compra = (_nfce_cache_ler(chave_n) or {}).get("compra") or ""
-        if (gerencia.separada_on() or compra) and gerencia.gerencia_separa():
-            feito = _nfce_gasto_separado(ger, payload_g, val_tot, parc_g, compra, chave_n)
+        purchase = (_nfce_cache_read(key_n) or {}).get("compra") or ""
+        if (gerencia.split_on() or purchase) and gerencia.gerencia_splits():
+            done = _nfce_separate_expense(ger, payload_g, val_tot, parc_g, purchase, key_n)
         else:
             # o CorrerIA espera o GerencIA por 15 s: um pouco mais aqui, para ouvir dele o que aconteceu
-            r_g = correria_browser.correria_chrome_chamar("POST", "/api/central/gerencia/lancar", payload_g, timeout=20)
-            feito = {"gerencia_texto": str((r_g or {}).get("texto") or "")}
+            r_g = correria_browser.correria_chrome_call("POST", "/api/central/gerencia/lancar", payload_g, timeout=20)
+            done = {"gerencia_texto": str((r_g or {}).get("texto") or "")}
         val_fmt = "R$ " + f"{val_tot:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
-        forma_txt = (f"Cartão de crédito ({parc_g}x)" if parc_g >= 2 else "Cartão de crédito") if cartao_g else "À vista"
-        resumo_g = f"{val_fmt} · {forma_txt}"
-        _nfce_cache_marcar_gerencia(chave_n, resumo_g, feito.get("gerencia_compra"))
-        return {"gerencia_ok": True, "gerencia_resumo": resumo_g, **feito}
+        shape_txt = (f"Cartão de crédito ({parc_g}x)" if parc_g >= 2 else "Cartão de crédito") if card_g else "À vista"
+        summary_g = f"{val_fmt} · {shape_txt}"
+        _nfce_cache_mark_gerencia(key_n, summary_g, done.get("gerencia_compra"))
+        return {"gerencia_ok": True, "gerencia_resumo": summary_g, **done}
     except (settings.ApiError, ValueError, TypeError) as e:
         msg = str(getattr(e, "msg", None) or e)
-        demorou = getattr(e, "demorou", False) or "não respondeu a tempo" in msg
-        _nfce_cache_atualizar(chave_n, {"falta_gasto": True, "gasto_duvida": demorou or duvida})
-        if demorou:  # pode ter entrado lá: a tela não diz que não
-            return {"gerencia_ok": False, "gerencia_duvida": True, "gerencia_erro": msg if msg == correria_browser.GASTO_DE_NOVO else correria_browser.GASTO_DUVIDA}
+        took_long = getattr(e, "took_long", False) or "não respondeu a tempo" in msg
+        _nfce_cache_refresh(key_n, {"falta_gasto": True, "gasto_duvida": took_long or doubt})
+        if took_long:  # pode ter entrado lá: a tela não diz que não
+            return {"gerencia_ok": False, "gerencia_duvida": True, "gerencia_erro": msg if msg == correria_browser.EXPENSE_AGAIN else correria_browser.DOUBT_EXPENSE}
         if getattr(e, "status", 0) == 503:
-            msg = correria_browser.GASTO_SEM_CORRERIA
+            msg = correria_browser.EXPENSE_WITHOUT_CORRERIA
         elif getattr(e, "status", 0) == 409 and not correria_browser.correria_chrome_info():
             msg = "Ligue o CorrerIA em Configurações › Integrações e lance de novo."
         return {"gerencia_ok": False, "gerencia_erro": msg}
 
 
-GASTO_TRAVA = threading.Lock()
+EXPENSE_LOCK = threading.Lock()

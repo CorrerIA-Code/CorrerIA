@@ -4,7 +4,7 @@ computador, claro e escuro. Casa inventada."""
 from e2e_lib import OVERFLOW, main
 
 GER = "O GerencIA não está compartilhando: ligue em GerencIA › Integrações com outros módulos."
-ECO = "O EconomIA não está compartilhando: ligue em EconomIA › Opções › Reposição › Consumíveis do InventarIA."
+ECHO = "O EconomIA não está compartilhando: ligue em EconomIA › Opções › Reposição › Consumíveis do InventarIA."
 MEM = "O MemorIA não está compartilhando: ligue em MemorIA › Integrações › InventarIA › Equipamentos do InventarIA."
 
 
@@ -12,8 +12,8 @@ async def body(r, p):
     r.start(search=False)
     r.api("PUT", "api/settings", {"consumiveis": True})
     r.api("POST", "api/rooms", {"kind": "consumiveis"})
-    creme = r.api("POST", "api/items", {"room": "consumiveis", "name": "Creme de teste", "dur": 90})["item"]
-    r.eq(r.data()["motivos"], {"valor_hoje": GER, "receber": GER, "compras": ECO, "memoria": MEM}, "o /api/data diz os quatro")
+    cream = r.api("POST", "api/items", {"room": "consumiveis", "name": "Creme de teste", "dur": 90})["item"]
+    r.eq(r.data()["motivos"], {"valor_hoje": GER, "receber": GER, "compras": ECHO, "memoria": MEM}, "o /api/data diz os quatro")
     b = await r.browser(p)
     for size, scheme in (("cel", "dark"), ("pc", "light")):
         tag = f"[{size} {scheme}]"
@@ -40,9 +40,9 @@ async def body(r, p):
         await r.shot(pg, f"vendido-{size}")
         await pg.keyboard.press("Escape")
         # a ficha de um consumível: as Compras no EconomIA com o porquê
-        await r.open(pg, f"#/i/{creme['id']}", "dialog.sheet .icompras")
+        await r.open(pg, f"#/i/{cream['id']}", "dialog.sheet .icompras")
         r.eq((await pg.text_content("dialog.sheet .icompras h3")).strip(), "Compras no EconomIA", f"{tag} o título da seção")
-        r.eq((await pg.text_content("dialog.sheet .icompras .motivo")).strip(), ECO, f"{tag} a ficha diz por quê")
+        r.eq((await pg.text_content("dialog.sheet .icompras .motivo")).strip(), ECHO, f"{tag} a ficha diz por quê")
         await pg.locator("dialog.sheet .icompras").scroll_into_view_if_needed()
         await r.shot(pg, f"compras-{size}")
         await ctx.close()

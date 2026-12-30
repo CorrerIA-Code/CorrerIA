@@ -3,32 +3,32 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "./_source.mjs";
 import { describe, it } from "node:test";
-import { TAREFAS, tarefa } from "../rootfs/app/ai/ai.js";
-import { USO_NOMES } from "../frontend/src/helpers/usage-names.js";
+import { TASKS, task } from "../rootfs/app/ai/ai.js";
+import { USAGE_NAMES } from "../frontend/src/helpers/usage-names.js";
 
 const src = readFileSync(new URL("../rootfs/app/ai/ai.js", import.meta.url), "utf8");
 
 describe("1.110.9: o nome de cada pedido à IA", () => {
   it("os nomes do servidor são os da tela", () => {
-    assert.deepEqual(TAREFAS, USO_NOMES);
-    assert.equal(tarefa("conversa"), "MemorIA: Conversa por chat");
-    assert.equal(tarefa("outro"), "MemorIA: Ler mensagem colada", "um tipo sem nome: o da mensagem");
+    assert.deepEqual(TASKS, USAGE_NAMES);
+    assert.equal(task("conversa"), "MemorIA: Conversa por chat");
+    assert.equal(task("outro"), "MemorIA: Ler mensagem colada", "um tipo sem nome: o da mensagem");
   });
 
   it("todo pedido usa o tarefa(), sem nome solto", () => {
-    const nomes = [...src.matchAll(/task_name: ([^,]+),/g)].map((m) => m[1]);
-    assert.deepEqual(nomes, ["this.tarefa(kind)"], "um caminho só");
-    assert.match(src, /super\(\{[^\n]*, tarefa, /, "o tarefa() deste app");
-    const tipos = [...src.matchAll(/(?:kind: |_le\([^"\n]*)"(\w+)"/g)].map((m) => m[1]);
-    assert.deepEqual(tipos.filter((t) => !TAREFAS[t]), []);
-    assert.ok(tipos.length >= 4, `${tipos}`);
+    const names = [...src.matchAll(/task_name: ([^,]+),/g)].map((m) => m[1]);
+    assert.deepEqual(names, ["this.tarefa(kind)"], "um caminho só");
+    assert.match(src, /super\(\{[^\n]*, tarefa: task, /, "o tarefa() deste app");
+    const kinds = [...src.matchAll(/(?:kind: |_read\([^"\n]*)"(\w+)"/g)].map((m) => m[1]);
+    assert.deepEqual(kinds.filter((t) => !TASKS[t]), []);
+    assert.ok(kinds.length >= 4, `${kinds}`);
   });
 
   it("cada nome cabe inteiro no Uso da IA do CorrerIA", () => {
-    for (const nome of Object.values(TAREFAS)) {
+    for (const name of Object.values(TASKS)) {
       // o CorrerIA tira a pontuação, corta depois de 40 letras e tira o nome próprio depois de «de», «do», «na»…
-      assert.ok(nome.replace(/[^\p{L}\p{N} ]/gu, "").length <= 40, nome);
-      assert.doesNotMatch(nome, /\s(?:de|da|do|das|dos|na|no|em)\s+\p{Lu}/u, nome);
+      assert.ok(name.replace(/[^\p{L}\p{N} ]/gu, "").length <= 40, name);
+      assert.doesNotMatch(name, /\s(?:de|da|do|das|dos|na|no|em)\s+\p{Lu}/u, name);
     }
   });
 });

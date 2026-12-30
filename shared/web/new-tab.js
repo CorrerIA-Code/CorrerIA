@@ -17,67 +17,67 @@
      - /app/<slug>: o painel geral dos apps (Home Assistant 2026.2 ou mais novo), o dos links dos avisos;
      - /hassio/ingress/<slug>: o de antes.
      Sem o primeiro, o app aberto pela barra lateral do Home Assistant (o jeito de sempre) não abria nada. */
-  const PAINEL = /^\/(?:(?:app|hassio\/ingress)\/[^/]+|[a-z0-9]+_[a-z0-9_.-]+(?=\/|$))/;
+  const PANEL_UI = /^\/(?:(?:app|hassio\/ingress)\/[^/]+|[a-z0-9]+_[a-z0-9_.-]+(?=\/|$))/;
   // a página em volta é outro app (o painel da CronologIA dentro da Tela cheia do CorrerIA): o painel de cima é o dele
-  const OUTRO_APP = /^\/api\/hassio_ingress\//;
+  const OTHER_APP = /^\/api\/hassio_ingress\//;
   function base() {
-    const janelas = [];
-    try { if (window.parent && window.parent !== window) janelas.push(window.parent); } catch { /* outra origem */ }
-    try { if (window.top && window.top !== window && window.top !== window.parent) janelas.push(window.top); } catch { /* outra origem */ }
-    for (const w of janelas) {
+    const dialogs = [];
+    try { if (window.parent && window.parent !== window) dialogs.push(window.parent); } catch { /* outra origem */ }
+    try { if (window.top && window.top !== window && window.top !== window.parent) dialogs.push(window.top); } catch { /* outra origem */ }
+    for (const w of dialogs) {
       let p, s;
       try { p = String(w.location.pathname); s = w.correriaSite; } catch { continue; /* outra origem */ }
-      if (OUTRO_APP.test(p)) return null;
-      const aqui = s && s.apps.find((a) => a.id === s.atual);
-      if (aqui) return w.location.origin + aqui.endereco;
-      const m = PAINEL.exec(p);
+      if (OTHER_APP.test(p)) return null;
+      const here = s && s.apps.find((a) => a.id === s.atual);
+      if (here) return w.location.origin + here.endereco;
+      const m = PANEL_UI.exec(p);
       if (m) return w.location.origin + m[0];
     }
     return null;
   }
 
-  function endereco(caminho) {
+  function address(path) {
     const b = base();
     if (!b) return null;
-    const c = String(caminho || "").trim();
+    const c = String(path || "").trim();
     return !c || c === "/" ? b : b + (c[0] === "/" ? c : "/" + c);
   }
 
-  function alvo(e) {
-    const caminho = e.composedPath ? e.composedPath() : [];
-    for (const el of caminho) {
+  function target(e) {
+    const path = e.composedPath ? e.composedPath() : [];
+    for (const el of path) {
       if (el && el.nodeType === 1 && el.hasAttribute("data-caminho")) return el;
     }
     return null;
   }
 
-  function abrir(el) {
-    const u = endereco(el.getAttribute("data-caminho"));
+  function open(el) {
+    const u = address(el.getAttribute("data-caminho"));
     if (!u) return false;
     window.open(u, "_blank", "noopener");
     return true;
   }
 
-  function ligar(raiz) {
-    raiz = raiz || document;
-    if (raiz.__abaNova) return;
-    raiz.__abaNova = true;
+  function enable(root) {
+    root = root || document;
+    if (root.__abaNova) return;
+    root.__abaNova = true;
     // o botão do meio sobre uma linha: sem a rolagem automática do navegador
-    raiz.addEventListener("mousedown", (e) => {
-      if (e.button === 1 && alvo(e) && base()) e.preventDefault();
+    root.addEventListener("mousedown", (e) => {
+      if (e.button === 1 && target(e) && base()) e.preventDefault();
     }, true);
-    raiz.addEventListener("auxclick", (e) => {
+    root.addEventListener("auxclick", (e) => {
       if (e.button !== 1) return;
-      const el = alvo(e);
-      if (el && abrir(el)) { e.preventDefault(); e.stopPropagation(); }
+      const el = target(e);
+      if (el && open(el)) { e.preventDefault(); e.stopPropagation(); }
     }, true);
     // Ctrl ou ⌘ + clique: a aba nova, e o app fica onde estava
-    raiz.addEventListener("click", (e) => {
+    root.addEventListener("click", (e) => {
       if (e.button !== 0 || !(e.ctrlKey || e.metaKey)) return;
-      const el = alvo(e);
-      if (el && abrir(el)) { e.preventDefault(); e.stopImmediatePropagation(); }
+      const el = target(e);
+      if (el && open(el)) { e.preventDefault(); e.stopImmediatePropagation(); }
     }, true);
   }
 
-  window.abaNova = { ligar, endereco };
+  window.abaNova = { ligar: enable, endereco: address };
 })();

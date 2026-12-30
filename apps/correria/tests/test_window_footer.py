@@ -7,94 +7,94 @@ from concurrent.futures import ThreadPoolExecutor
 
 from tests import test_rounds as R
 from tests.base import screen_source
-from tests.window_footer import Pe
+from tests.window_footer import Foot
 from tests.test_screen_states import Base, S
 
 ANA = {"X-Remote-User-Id": "u-ana", "X-Remote-User-Display-Name": "Ana Exemplo"}
 
 
-def ir(pg, tela):
+def go_to(pg, screen):
     """Da Conversa a uma tela, pelo Mais (no computador, pelo lado, quando ela está lá)."""
     pg.goto(pg.url.split("?")[0].split("#")[0])
     pg.wait_for_selector("#ch-txt")
-    no_lado = pg.locator(f'#lado [data-a="lado-ir"][data-v="{tela}"]')
-    if no_lado.count() and no_lado.is_visible():
-        return no_lado.click()
+    on_side = pg.locator(f'#lado [data-a="lado-ir"][data-v="{screen}"]')
+    if on_side.count() and on_side.is_visible():
+        return on_side.click()
     pg.locator('#lado [data-a="lado-ir"][data-v="mais"], .cab-bts [data-a="mais"]').locator("visible=true").first.click()
-    pg.click(f'.mais-menu [data-a="tela-{tela}"]')
+    pg.click(f'.mais-menu [data-a="tela-{screen}"]')
     return None
 
 
-def nova_ronda(pg):
-    ir(pg, "rondas")
+def new_round(pg):
+    go_to(pg, "rondas")
     pg.click('#app [data-aqui="rd-editar"]')
     pg.wait_for_selector("#rd-acoes .btn")
 
 
-def editar(ronda):
-    def abre(pg):
-        ir(pg, "rondas")
-        pg.click(f'#ronda-{ronda} [data-a="rd-editar"]')
+def edit(round_):
+    def opens(pg):
+        go_to(pg, "rondas")
+        pg.click(f'#ronda-{round_} [data-a="rd-editar"]')
         pg.wait_for_selector("#rd-acoes .btn")
-    return abre
+    return opens
 
 
-def pedir_fim(ronda):
+def request_end(round_):
     """O Apagar da ronda da pessoa ou o Voltar ao original da pronta, com a pergunta no lugar dos botões."""
-    def abre(pg):
-        editar(ronda)(pg)
+    def opens(pg):
+        edit(round_)(pg)
         pg.click('[data-a="dados-pedir"][data-v="rd-fim"]')
         pg.wait_for_selector("#rd-acoes .dados-conf")
-    return abre
+    return opens
 
 
-def recusada(pg):
+def refused(pg):
     """O Salvar que o servidor recusa: o porquê fica em cima dele, dentro do pé."""
     pg.route("**/api/rondas/editor", lambda r: r.fulfill(status=400, json={"erro": "Escreva a pergunta da etapa Contas."}) if r.request.method == "POST" else r.continue_())
-    editar("casa")(pg)
+    edit("casa")(pg)
     pg.click('[data-a="rd-salvar"]')
     pg.wait_for_selector("#rd-acoes .rd-erro")
     pg.unroute("**/api/rondas/editor")
 
 
-def novo_quadro(pg):
-    ir(pg, "quadros")
+def new_board(pg):
+    go_to(pg, "quadros")
     pg.click('#app [data-aqui="qd-nova"]')
     pg.wait_for_selector("#qd-acoes .btn")
 
 
-def quadro(pg):
-    ir(pg, "quadros")
+def board(pg):
+    go_to(pg, "quadros")
     pg.click('.qd-lista:has-text("Cristaleira") .qd-abre')
     pg.wait_for_selector("#qd-acoes .btn")
 
 
-def apagar_quadro(pg):
-    quadro(pg)
+def delete_board(pg):
+    board(pg)
     pg.click('#qd-acoes [data-a="dados-pedir"]')
     pg.wait_for_selector("#qd-acoes .dados-conf")
 
 
-def ordem(tela):
-    def abre(pg):
-        ir(pg, tela)
+def order(screen):
+    def opens(pg):
+        go_to(pg, screen)
         pg.wait_for_selector(".ordem-fim")
         pg.click(".ordem-fim")
         pg.wait_for_selector("#janela .gr-voltar")
-    return abre
+    return opens
 
 
-def backup_fora(pg):
+def outside_backup(pg):
     """Os passos do backup que está só em casa, com o quadro Casa em dia dizendo isso."""
-    linha = {"nome": "Último backup", "valor": "hoje · Só em casa", "tom": "atrasado", "backup": {"tipo": "casa", "lugar": "", "motivo": ""}}
-    pg.route("**/api/agora*", lambda r: r.fulfill(json={"apps": [], "em_dia": [], "paginas": [{"id": "c1", "titulo": "Casa em dia", "estilo": "proprio", "vis": "estado", "linhas": [linha]}]}))
-    ir(pg, "agora")
+    row = {"nome": "Último backup", "valor": "hoje · Só em casa", "tom": "atrasado", "backup": {"tipo": "casa", "lugar": "", "motivo": ""}}
+    pg.route("**/api/agora*", lambda r: r.fulfill(json={"apps": [], "em_dia": [], "paginas": [{"id": "c1", "titulo": "Casa em dia", "estilo": "proprio", "vis": "estado", "linhas": [row]}]}))
+    go_to(pg, "agora")
     pg.click('[data-a="backup-fora"]')
     pg.wait_for_selector("#janela .passos")
     pg.unroute("**/api/agora*")
 
 
-def encomenda(pg):
+def parcel(pg):
     """A encomenda que chegou, com o Guardar no InventarIA."""
     pg.route("**/api/encomendas/comodos", lambda r: r.fulfill(json={"comodos": [{"id": "Sala", "nome": "Sala"}, {"id": "Cozinha", "nome": "Cozinha"}]}))
     pg.evaluate("() => { const { S, render } = window.CORRERIA_TESTE; S.enc = { itens: [{ id: 'e1', nome: 'Fone de ouvido', loja: 'Loja Sol' }] }; S.encG = { id: 'e1', comodo: '', comodos: [{ id: 'Sala', nome: 'Sala' }, { id: 'Cozinha', nome: 'Cozinha' }] }; S.form['enc-nome'] = 'Fone de ouvido'; S.janela = 'enc-guardar'; render(); }")
@@ -102,7 +102,7 @@ def encomenda(pg):
     pg.unroute("**/api/encomendas/comodos")
 
 
-def chegada(pg):
+def arrival(pg):
     """A chegada já criada, com o Apagar e o Salvar."""
     pg.route("**/api/chegadas", lambda r: r.fulfill(json={"on": True, "agenda": True, "pessoas": [{"id": "person.davi", "nome": "Davi", "tem": True}, {"id": "person.ana", "nome": "Ana", "tem": True}],
                                                          "lugares": [{"id": "zone.home", "nome": "Em casa"}, {"id": "zone.escola", "nome": "Escola"}], "lista": []}))
@@ -113,27 +113,27 @@ def chegada(pg):
     pg.unroute("**/api/chegadas")
 
 
-def mcp_fora(pg):
+def mcp_external(pg):
     """Um MCP de fora já guardado, com o Apagar e o Salvar."""
     pg.evaluate("""() => { const { S, render } = window.CORRERIA_TESTE; S.mc = { id: 'm1', nome: 'Oficina', url: '', token: '', onde: 'https://mcp.exemplo.com', fim: '', assunto: '', todos: false, fora: [], direto: [],
         ferramentas: [{ nome: 'ver_pecas', titulo: 'Ver peças', grava: false }] }; S.janela = 'mcp-fora'; render(); }""")
     pg.wait_for_selector('#janela [data-a="mc-salvar"]')
 
 
-def alarme_da_alexa(pg):
+def alexa_alarm(pg):
     """O alarme novo."""
     pg.evaluate("""() => { const { S, render } = window.CORRERIA_TESTE; S.alexa = { aparelhos: [{ id: 'S1', nome: 'Alexa da Sala', tipo: 'caixa', ligada: true }], avisos: [] };
         S.al = { onde: 'S1', hora: '', dias: [] }; S.janela = 'alexa-alarme'; render(); }""")
     pg.wait_for_selector('#janela [data-a="alexa-criar"]')
 
 
-def continuar_pedido(pg):
+def resume_request(pg):
     """Mais um pedido na mesma conversa do programa."""
     pg.evaluate("() => { const { S, render } = window.CORRERIA_TESTE; S.pgV = { id: 'p1' }; S.janela = 'prog-mais'; render(); }")
     pg.wait_for_selector('#janela [data-a="prog-mais-enviar"]')
 
 
-def acompanhar(pg):
+def follow(pg):
     """Acompanhar uma encomenda pelo código."""
     pg.evaluate("() => { const { S, render } = window.CORRERIA_TESTE; S.janela = 'trk-new'; render(); }")
     pg.wait_for_selector('#janela [data-a="trk-add"]')
@@ -153,40 +153,40 @@ def follow_topic(pg):
     pg.evaluate("() => { const { S, render } = window.CORRERIA_TESTE; S.topic.sites = [{ nome: 'moddb', endereco: 'moddb.com' }]; render(); }")
 
 
-JANELAS = [("Nova ronda", nova_ronda), ("Editar ronda", editar("GARAGEM")), ("Apagar a ronda", pedir_fim("GARAGEM")), ("Ronda pronta mudada", editar("casa")),
-           ("Voltar ao original", pedir_fim("casa")), ("Ronda recusada", recusada), ("Novo quadro", novo_quadro), ("Editar quadro", quadro),
-           ("Apagar o quadro", apagar_quadro), ("Ordem dos Gráficos", ordem("agora")), ("Ordem do Relatório", ordem("relatorio")),
-           ("Backup fora de casa", backup_fora), ("Encomenda que chegou", encomenda), ("Chegada", chegada),
-           ("MCP de fora", mcp_fora), ("Alarme da Alexa", alarme_da_alexa), ("Continuar o pedido", continuar_pedido), ("Acompanhar encomenda", acompanhar), ("Vigiar página", watch_page), ("Acompanhar assunto", follow_topic)]
+DIALOGS = [("Nova ronda", new_round), ("Editar ronda", edit("GARAGEM")), ("Apagar a ronda", request_end("GARAGEM")), ("Ronda pronta mudada", edit("casa")),
+           ("Voltar ao original", request_end("casa")), ("Ronda recusada", refused), ("Novo quadro", new_board), ("Editar quadro", board),
+           ("Apagar o quadro", delete_board), ("Ordem dos Gráficos", order("agora")), ("Ordem do Relatório", order("relatorio")),
+           ("Backup fora de casa", outside_backup), ("Encomenda que chegou", parcel), ("Chegada", arrival),
+           ("MCP de fora", mcp_external), ("Alarme da Alexa", alexa_alarm), ("Continuar o pedido", resume_request), ("Acompanhar encomenda", follow), ("Vigiar página", watch_page), ("Acompanhar assunto", follow_topic)]
 
 
-class PeDasJanelas(Base):
-    ligar = R.Base.ligar
-    casa = R.Base.casa
+class DialogsFoot(Base):
+    enable = R.Base.enable
+    home = R.Base.home
 
     def test_o_salvar_a_vista_em_todas_as_janelas(self):
-        self.casa()
-        S.APPS.lista()
-        self.addCleanup(lambda: (S._tirar_dado(S.MINHAS_ARQ), S.montar_rondas()))
-        ed = next(r for r in S.editor_rondas()["rondas"] if r["id"] == "casa")
-        S.editar_rondas({"acao": "salvar", "ronda": {"id": "casa", "nome": "Ronda da minha casa", "onde": True, "etapas": [{"de": e["de"], "id": e["id"]} for e in ed["etapas"]]}})
-        S.editar_rondas({"acao": "salvar", "ronda": {"nome": "Garagem", "onde": False, "etapas": [{"de": e["de"]} for e in ed["etapas"] if e["ligada"]][:6]}})
-        minha = next(r["id"] for r in S.editor_rondas()["rondas"] if r["minha"])
-        S.gravar_config({**S.ler_config(), "quadro": {"listas": [{"id": "aabbccdd", "nome": "Cristaleira", "ligada": True, "sensores": [{"id": "sensor.cristaleira_luz", "nome": "Luz"}]}]}})
-        janelas = [(nome, editar(minha) if nome == "Editar ronda" else pedir_fim(minha) if nome == "Apagar a ronda" else abre) for nome, abre in JANELAS]
+        self.home()
+        S.APPS.item_list()
+        self.addCleanup(lambda: (S._remove_datum(S.MINE_FILE), S.build_rounds()))
+        ed = next(r for r in S.round_editor()["rondas"] if r["id"] == "casa")
+        S.edit_rounds({"acao": "salvar", "ronda": {"id": "casa", "nome": "Ronda da minha casa", "onde": True, "etapas": [{"de": e["de"], "id": e["id"]} for e in ed["etapas"]]}})
+        S.edit_rounds({"acao": "salvar", "ronda": {"nome": "Garagem", "onde": False, "etapas": [{"de": e["de"]} for e in ed["etapas"] if e["ligada"]][:6]}})
+        my_own = next(r["id"] for r in S.round_editor()["rondas"] if r["minha"])
+        S.write_config({**S.load_config(), "quadro": {"listas": [{"id": "aabbccdd", "nome": "Cristaleira", "ligada": True, "sensores": [{"id": "sensor.cristaleira_luz", "nome": "Luz"}]}]}})
+        dialogs = [(name, edit(my_own) if name == "Editar ronda" else request_end(my_own) if name == "Apagar a ronda" else opens) for name, opens in DIALOGS]
         # a régua abre o navegador dela: noutra linha de execução, porque esta já tem um Playwright aberto
-        regua = Pe(self.url, janelas, janela="#janela .janela", pe=".jn-pe", pronto="#ch-txt", contexto={"bypass_csp": True},
-                   touched=("Apagar a ronda", "Voltar ao original", "Ronda recusada", "Apagar o quadro"), soltos=[(r"^(Apagar|Voltar ao original).*vão", "a pergunta fica entre os campos e os botões"), (r"^Ronda recusada.*vão", "o porquê da recusa fica em cima do Salvar")])
+        ruler = Foot(self.url, dialogs, dialog="#janela .janela", foot=".jn-pe", is_ready="#ch-txt", context={"bypass_csp": True},
+                   touched=("Apagar a ronda", "Voltar ao original", "Ronda recusada", "Apagar o quadro"), loose=[(r"^(Apagar|Voltar ao original).*vão", "a pergunta fica entre os campos e os botões"), (r"^Ronda recusada.*vão", "o porquê da recusa fica em cima do Salvar")])
         with ThreadPoolExecutor(1) as x:
-            erros = x.submit(regua.medir).result()
-        self.assertEqual(erros, [], "\n".join(erros))
-        rolam = {n for (n, _w), r in regua.vistos.items() if r.get("alto", 0) > 60}
-        self.assertGreaterEqual(rolam, {"Nova ronda", "Ronda pronta mudada", "Novo quadro", "Ordem do Relatório"}, "as compridas rolam, e o botão continua à vista")
+            errors = x.submit(ruler.measure).result()
+        self.assertEqual(errors, [], "\n".join(errors))
+        they_scroll = {n for (n, _w), r in ruler.seen_items.items() if r.get("alto", 0) > 60}
+        self.assertGreaterEqual(they_scroll, {"Nova ronda", "Ronda pronta mudada", "Novo quadro", "Ordem do Relatório"}, "as compridas rolam, e o botão continua à vista")
 
     def test_toda_janela_com_botao_embaixo_esta_na_lista(self):
         """Uma janela nova com o pé entra na lista de cima: hoje são os passos do backup, o editor da ronda, o guardar
-        da encomenda e o acompanhar uma pelo código, a chegada, o MCP de fora, o alarme da Alexa, o pedido de programação, a página vigiada, o do quadro e as duas de ordem."""
-        self.assertEqual(re.findall(r'class="jn-pe"(?: id="([\w-]+)")?', screen_source()), ["", "", "rd-acoes", "", "", "", "", "", "", "", "qd-acoes"])
+        da encomenda e o acompanhar uma pelo código, a chegada, o MCP de fora, o alarme da Alexa, o pedido de programação, a página vigiada, o assunto acompanhado, o do quadro e as duas de ordem."""
+        self.assertEqual(re.findall(r'class="jn-pe"(?: id="([\w-]+)")?', screen_source()), ["", "", "rd-acoes", "", "", "", "", "", "", "", "", "qd-acoes"])
 
 
 if __name__ == "__main__":

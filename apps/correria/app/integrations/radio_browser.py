@@ -67,7 +67,7 @@ class RadioBrowser:
 
     def _get(self, url):
         request = urllib.request.Request(url, headers={"User-Agent": self.agent, "Accept": "application/json"})
-        with internet.abrir(request, timeout=TIMEOUT) as response:
+        with internet.open_(request, timeout=TIMEOUT) as response:
             data = response.read(MAX_ANSWER + 1)
         if len(data) > MAX_ANSWER:
             raise ValueError("a resposta veio grande demais")

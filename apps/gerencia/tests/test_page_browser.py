@@ -7,10 +7,10 @@ import unittest
 import unittest.mock as mock
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from tests.base import importar_servidor
-from tests.test_internet import _Paginas
+from tests.base import import_server
+from tests.test_internet import _Pages
 
-S = importar_servidor()
+S = import_server()
 from ai import reading  # noqa: E402
 from integrations import page_browser as B  # noqa: E402
 from services import investment_offers, promotion_search, promotions, savings_tips, subscription_tips  # noqa: E402
@@ -47,19 +47,19 @@ class FakeCentral:
 
 class Base(unittest.TestCase):
     def setUp(self):
-        self.central, self.site = FakeCentral(), _Paginas({"/p": SHELL})
+        self.central, self.site = FakeCentral(), _Pages({"/p": SHELL})
         self.addCleanup(self.central.close)
-        self.addCleanup(self.site.fechar)
-        self.url = f"http://127.0.0.1:{self.site.porta}/p"
+        self.addCleanup(self.site.close)
+        self.url = f"http://127.0.0.1:{self.site.port}/p"
         self.file = os.path.join(S.DATA_DIR, "central-do-teste.json")
         self.addCleanup(lambda: os.path.exists(self.file) and os.remove(self.file))
-        for target, name, value in ((B.requests, "CENTRAL_ARQ", self.file), (S, "IA_MOCK", True)):
+        for target, name, value in ((B.requests, "HUB_FILE", self.file), (S, "IA_MOCK", True)):
             p = mock.patch.object(target, name, value)
             p.start()
             self.addCleanup(p.stop)
-        d = S.vazio()
+        d = S.empty()
         d["ajustes"].update(ia=True, correria=True)
-        S.salvar(d, versao=False)
+        S.save(d, version=False)
         self.reader(True)
 
     def reader(self, on):
@@ -72,12 +72,12 @@ class Base(unittest.TestCase):
 
 class Benefits(Base):
     def text(self):
-        return reading._fonte_ia({"texto": self.url}, "Benefícios")[1]
+        return reading._ai_source({"texto": self.url}, "Benefícios")[1]
 
     def test_reads_in_the_browser_only_what_came_empty(self):
         self.assertIn("Sala VIP grátis duas vezes por ano", self.text())
         self.assertEqual(self.central.asked, [("/api/central/pagina", "gerencia", self.url)])
-        self.site.rotas["/p"] = "<html><body><p>" + "Seguro para o celular e sala VIP. " * 30 + "</p><script>1</script></body></html>"
+        self.site.route_list["/p"] = "<html><body><p>" + "Seguro para o celular e sala VIP. " * 30 + "</p><script>1</script></body></html>"
         self.assertIn("Seguro para o celular", self.text())
         self.assertEqual(len(self.central.asked), 1, "a página que veio inteira não vai ao navegador")
 
@@ -85,9 +85,9 @@ class Benefits(Base):
         self.reader(False)
         with self.assertRaisesRegex(ValueError, r"^Essa página só aparece num navegador\. No CorrerIA, ligue Mais › Configurações › Integrações › Leitor de página\. Ou tente um print dela\.$"):
             self.text()
-        d = S.ler()
+        d = S.load()
         d["ajustes"]["correria"] = False
-        S.salvar(d, versao=False)
+        S.save(d, version=False)
         with self.assertRaisesRegex(ValueError, "Ligue Usar com o CorrerIA"):
             self.text()
         self.assertEqual(self.central.asked, [])
@@ -96,12 +96,12 @@ class Benefits(Base):
         self.central.reply = (502, {"erro": "O site não deixa programas lerem essa página.", "motivo": "robots"})
         with self.assertRaisesRegex(ValueError, r"^O site não deixa programas lerem essa página\. Tente um print dela\.$"):
             self.text()
-        self.site.rotas["/p"] = "<p>Cartão Exemplo, com sala VIP e seguro para o celular da casa.</p><script>1</script>"
+        self.site.route_list["/p"] = "<p>Cartão Exemplo, com sala VIP e seguro para o celular da casa.</p><script>1</script>"
         self.assertIn("com sala VIP", self.text(), "o pouco que a leitura simples trouxe continua valendo")
-        self.site.rotas["/p"] = SHELL
+        self.site.route_list["/p"] = SHELL
         self.shows("<p>oi</p>")
         for page in (SHELL, "<p>oi</p>"):  # também a que não tem o que montar
-            self.site.rotas["/p"] = page
+            self.site.route_list["/p"] = page
             with self.assertRaisesRegex(ValueError, r"^A página não mostrou o texto\. Tente um print dela\.$"):
                 self.text()
         self.assertEqual(len(self.central.asked), 3)
@@ -109,47 +109,47 @@ class Benefits(Base):
 
 class ByThemselves(Base):
     def test_the_yearly_plan(self):
-        service = dict(subscription_tips.POR_ID["spotify"], url=self.url)
+        service = dict(subscription_tips.BY_ID["spotify"], url=self.url)
         self.shows("<h2>Premium Individual</h2><p>R$ 23,90 por mês</p><p>R$ 239,00 por ano</p>")
-        read = lambda: savings_tips.conferir_fonte(service, S.ler())["status"]
-        with mock.patch.object(savings_tips, "FONTES_MOCK", ""):
+        read = lambda: savings_tips.check_source(service, S.load())["status"]
+        with mock.patch.object(savings_tips, "SOURCES_MOCK", ""):
             self.assertIn(read(), ("ok", "nao_confere"), "os preços do navegador chegaram à IA")
             self.central.reply = (502, {"erro": "x", "motivo": "nao_abriu"})
             self.assertEqual(read(), "sem_precos")
             self.reader(False)
             self.assertEqual(read(), "sem_navegador")
-        self.assertIn("Ligue o Leitor de página no CorrerIA", subscription_tips.TEXTOS["sem_navegador"])
+        self.assertIn("Ligue o Leitor de página no CorrerIA", subscription_tips.TEXTS["sem_navegador"])
 
     def test_the_promotions(self):
-        service = dict(promotion_search.POR_ID["paramount"], url=self.url)
+        service = dict(promotion_search.BY_ID["paramount"], url=self.url)
         self.shows("<h2>Essencial</h2><p>R$ 24,90/mês</p>")
-        with mock.patch.object(promotions, "PROMOS_BASE", ""), mock.patch.object(promotions, "promo_busca", side_effect=lambda serv, d, base, velho, why: {**base, "status": why}) as search:
-            read = promotions.ler_pagina_promo(service, S.ler())
+        with mock.patch.object(promotions, "PROMOS_BASE", ""), mock.patch.object(promotions, "promo_search", side_effect=lambda serv, d, base, stale, why: {**base, "status": why}) as search:
+            read = promotions.read_promo_page(service, S.load())
             self.assertNotIn(read["status"], ("sem_precos", "sem_acesso"))
             search.assert_not_called()
             self.reader(False)
-            read = promotions.ler_pagina_promo(service, S.ler())
+            read = promotions.read_promo_page(service, S.load())
             self.assertEqual((read["status"], read["navegador"]), ("sem_precos", True))
 
     def test_the_offers_of_a_bank(self):
         self.shows("<h2>CDB Banco Sol</h2><p>110% do CDI, com liquidez diária, a partir de R$ 100,00</p>")
-        read = investment_offers.ler_pagina_ofertas(self.url, S.ler())
+        read = investment_offers.fetch_offers_page(self.url, S.load())
         self.assertNotIn(read["status"], ("sem_acesso",))
         self.assertEqual(len(self.central.asked), 1)
         self.reader(False)
-        read = investment_offers.ler_pagina_ofertas(self.url, S.ler())
+        read = investment_offers.fetch_offers_page(self.url, S.load())
         self.assertEqual((read["status"], read["navegador"]), ("sem_ofertas", True))
 
     def test_the_screen_knows_a_page_needs_a_browser(self):
-        d = S.ler()
+        d = S.load()
         d["bancos"] = [{"id": "b", "nome": "Banco Sol", "ofertas": self.url}]
-        S.salvar(d, versao=False)
-        self.addCleanup(investment_offers.oport_gravar, {})
-        investment_offers.oport_gravar({"paginas": {self.url: {"status": "sem_ofertas", "navegador": True, "em": S.agora_iso(), "ofertas": []}}})
+        S.save(d, version=False)
+        self.addCleanup(investment_offers.oport_write, {})
+        investment_offers.oport_write({"paginas": {self.url: {"status": "sem_ofertas", "navegador": True, "em": S.now_iso(), "ofertas": []}}})
         self.reader(False)
-        self.assertTrue(investment_offers.oport_estado(S.ler(), disparar=False)["navegador"])
+        self.assertTrue(investment_offers.oport_state(S.load(), fire=False)["navegador"])
         self.reader(True)
-        self.assertFalse(investment_offers.oport_estado(S.ler(), disparar=False)["navegador"], "ligado, o aviso sai")
+        self.assertFalse(investment_offers.oport_state(S.load(), fire=False)["navegador"], "ligado, o aviso sai")
 
 
 if __name__ == "__main__":

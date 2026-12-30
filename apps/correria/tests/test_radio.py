@@ -33,15 +33,15 @@ class WithRadio(TS.Base):
         self.tried = fake_internet.__enter__()
         self.addCleanup(fake_internet.__exit__, None, None, None)
         self.states, self.sent, self.clock, self.logged = [box(KITCHEN, "Caixa da cozinha"), box(ROOM, "Caixa da sala"), box(TV, "TV", device_class="tv")], [], [1000.0], []
-        browser = radio_browser.RadioBrowser(lambda: "http://all.api.radio-browser.info", "CorrerIA/9.9.9", self.log)
-        self.radio = radio.Radio(browser, os.path.join(S.DATA_DIR, "radio.json"), lambda: self.states, list, self.call, self.log, now=lambda: self.clock[0])
+        browser = radio_browser.RadioBrowser(lambda: "http://all.api.radio-browser.info", "CorrerIA/9.9.9", self.logger)
+        self.radio = radio.Radio(browser, os.path.join(S.DATA_DIR, "radio.json"), lambda: self.states, list, self.call, self.logger, now=lambda: self.clock[0])
         self.swap(S.context, "RADIO", self.radio)
         self.swap(browser, "count_play", lambda station: None)
         self.swap(browser, "servers", lambda: ["http://de9.api.radio-browser.info"])
-        S.salvar_config({"radio_on": True})
-        self.addCleanup(S._tirar_dado, self.radio.path)
+        S.save_config({"radio_on": True})
+        self.addCleanup(S._remove_datum, self.radio.path)
 
-    def log(self, *a):
+    def logger(self, *a):
         self.logged.append(" ".join(map(str, a)))
 
     def call(self, service, data):
@@ -213,12 +213,12 @@ class PlayTest(WithRadio):
         self.assertEqual(len(self.radio.favorites()), 2)
         with mock.patch.object(radio, "MAX_FAVORITES", 2):
             self.refused("As favoritas são até 2", self.radio.favorite, uuid(6), True)
-        with zipfile.ZipFile(io.BytesIO(S.exportar_zip())) as z:
+        with zipfile.ZipFile(io.BytesIO(S.export_zip())) as z:
             self.assertIn("Farol do Sul FM", z.read("radio.json").decode())
         self.radio.favorite(uuid(2), False)
         self.assertEqual([s["name"] for s in self.radio.favorites()], ["Rádio Farol"])
-        self.assertIn("radios_favoritas", S.VISOES["v_radios"])
-        S.comecar_do_zero()
+        self.assertIn("radios_favoritas", S.VIEW_MODES["v_radios"])
+        S.start_from_scratch()
         self.assertEqual(self.radio.favorites(), [])
 
     def test_the_memory_of_the_searches_has_an_end(self):
@@ -283,41 +283,41 @@ class ToolsTest(WithRadio):
         self.assertTrue(radio_tools.RADIOS_F["de_fora"], "depois de ler a lista, a mudança espera o Sim")
 
     def test_the_tools_follow_the_switch(self):
-        app = TS.AppFalso("GerencIA")
-        self.addCleanup(app.fechar)
-        app.publicar(S.SHARE_DIR, "gerencia")
-        ids = lambda: {f["id"] for f in S.FERR.todas()} & {"correria_radios", "correria_tocar_radio", "correria_parar_radio", "correria_favoritar_radio"}  # noqa: E731
+        app = TS.FakeApp("GerencIA")
+        self.addCleanup(app.close)
+        app.publish(S.SHARE_DIR, "gerencia")
+        ids = lambda: {f["id"] for f in S.TOOL_DEF.every_one()} & {"correria_radios", "correria_tocar_radio", "correria_parar_radio", "correria_favoritar_radio"}  # noqa: E731
         self.assertEqual(len(ids()), 4)
-        call = lambda name, **args: S.MCP.tratar({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": args}}, {"id": "x", "cliente": "Claude"})["result"]  # noqa: E731
+        call = lambda name, **args: S.MCP.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": args}}, {"id": "x", "cliente": "Claude"})["result"]  # noqa: E731
         self.assertEqual(call("correria_tocar_radio", radio="farol", onde="sala")["content"][0]["text"], "Tocando Rádio Farol em Caixa da sala.")
         self.assertTrue(call("correria_tocar_radio", radio="farol", onde="garagem")["isError"])
-        only_see = S.MCP.tratar({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}, {"id": "x", "so_ver": True})["result"]["tools"]
+        only_see = S.MCP.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}, {"id": "x", "so_ver": True})["result"]["tools"]
         self.assertEqual({t["name"] for t in only_see} & ids(), {"correria_radios"}, "no Só ver, uma IA não liga som na casa")
-        self.assertIn("a Rádio desligada", S.mudar_opcoes({"radio": False}))
+        self.assertIn("a Rádio desligada", S.change_options({"radio": False}))
         self.assertEqual(ids(), set())
-        self.assertIs(json.loads(S.texto_opcoes())["radio"], False)
+        self.assertIs(json.loads(S.options_text())["radio"], False)
 
     def test_in_every_conversation(self):
-        app = TS.AppFalso("GerencIA")
-        self.addCleanup(app.fechar)
-        app.publicar(S.SHARE_DIR, "gerencia")
+        app = TS.FakeApp("GerencIA")
+        self.addCleanup(app.close)
+        app.publish(S.SHARE_DIR, "gerencia")
         for channel, client in (("correria", "CorrerIA"), ("whatsapp", "WhatsApp"), ("telegram", "Telegram")):
             self.sent.clear()
-            fake = TS.IAFalsa({"chamar": [{"ferramenta": "correria_tocar_radio", "argumentos": {"radio": "farol", "onde": "cozinha"}}]}, {"resposta": "Tocando."})
-            r = S.ia.Agente(S.FERR, fake, S.log).responder([{"papel": "eu", "texto": "toca a rádio farol na cozinha"}], {"nome": "Ana"}, channel, client)
+            fake = TS.FakeAI({"chamar": [{"ferramenta": "correria_tocar_radio", "argumentos": {"radio": "farol", "onde": "cozinha"}}]}, {"resposta": "Tocando."})
+            r = S.ia.Agent(S.TOOL_DEF, fake, S.log).answer([{"papel": "eu", "texto": "toca a rádio farol na cozinha"}], {"nome": "Ana"}, channel, client)
             self.assertEqual((r["resposta"], [s for s, _ in self.sent]), ("Tocando.", ["media_player/play_media"]), f"{client}: na hora, sem o Sim")
 
 
 class RoutesTest(WithRadio):
     def setUp(self):
         super().setUp()
-        self.server = TS.ThreadingHTTPServer(("127.0.0.1", 0), S.Tela)
+        self.server = TS.ThreadingHTTPServer(("127.0.0.1", 0), S.Screen)
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
 
     def ask(self, route, body=None):
-        status, data = TS.pedir_url(f"http://127.0.0.1:{self.server.server_address[1]}/api/{route}", "GET" if body is None else "POST", body)
+        status, data = TS.request_url(f"http://127.0.0.1:{self.server.server_address[1]}/api/{route}", "GET" if body is None else "POST", body)
         return status, json.loads(data)
 
     def test_the_routes(self):
@@ -339,20 +339,20 @@ class RoutesTest(WithRadio):
         self.assertEqual((r["boxes"], r["problem"]), ([], radio.NO_HOUSE), "as favoritas e esta tela continuam")
 
     def test_switched_off(self):
-        self.assertIn("media-src 'self' blob: https: http:;", S.Tela.csp(None, b""))
-        S.salvar_config({"radio_on": False})
+        self.assertIn("media-src 'self' blob: https: http:;", S.Screen.csp(None, b""))
+        S.save_config({"radio_on": False})
         self.assertEqual(self.ask("radio"), (400, {"erro": radio.OFF}))
         self.assertEqual(self.ask("radio/play", {"id": uuid(1)}), (400, {"erro": radio.OFF}))
-        self.assertIn("media-src 'self' blob:;", S.Tela.csp(None, b""), "desligada, a página não toca nada de fora")
-        self.assertEqual(S.estado()["radio"], {"on": False, "site": "https://www.radio-browser.info"})
+        self.assertIn("media-src 'self' blob:;", S.Screen.csp(None, b""), "desligada, a página não toca nada de fora")
+        self.assertEqual(S.app_state()["radio"], {"on": False, "site": "https://www.radio-browser.info"})
 
     def test_a_computer_without_a_house(self):
         self.assertEqual([b["name"] for b in radio.for_house("x").speakers()], ["Caixa da sala"], "a de exemplo, no computador de quem programa")
         radio._call("media_player/x", {})
         with mock.patch.object(S.settings, "DEV", False):
             self.assertEqual(radio.for_house("x").speakers(), [], "sem o Home Assistant, só esta tela")
-        with mock.patch.object(S.settings, "TOKEN", "t"), mock.patch.object(S.CAIXAS, "chamar") as call, mock.patch.object(S.CAIXAS, "estados", return_value=[]), \
-                mock.patch.object(S.CAIXAS, "registro", return_value=[]):
+        with mock.patch.object(S.settings, "TOKEN", "t"), mock.patch.object(S.SPEAKERS, "call_fn") as call, mock.patch.object(S.SPEAKERS, "states", return_value=[]), \
+                mock.patch.object(S.SPEAKERS, "registry", return_value=[]):
             radio._call("media_player/x", {"a": 1})
             self.assertEqual(radio.for_house("x").speakers(), [])
         call.assert_called_once_with("media_player/x", {"a": 1})

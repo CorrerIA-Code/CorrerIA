@@ -19,7 +19,7 @@ def stt_posts(ha):
     return [c for c in ha.calls("POST", STT)]
 
 
-async def mede(pg):
+async def measures(pg):
     """A janela aberta, depois da animação de abrir: a largura, o meio (diferença do meio da tela), se cabe e se é o Falar."""
     await pg.wait_for_function("() => { const d = document.querySelector('dialog[open]'); return d && !d.getAnimations().length; }")
     return await pg.evaluate("""() => { const d = document.querySelector('dialog[open]'), r = d.getBoundingClientRect(), W = document.documentElement.clientWidth;
@@ -48,7 +48,7 @@ async def body(r, p):
         await pg.wait_for_timeout(ms)
         await pg.click('[data-ct="done"]')
 
-    async def falar_says(pg):
+    async def speak_says(pg):
         """O que a tela diz de quem separa os itens: a linha Falar os itens (Adicionar) e o painel Falar (Integrações)."""
         await r.open(pg, "#/", ".mic-top")
         await pg.click(".tabbar .tab-add")
@@ -81,8 +81,8 @@ async def body(r, p):
     await r.shot(pg, "revisar")
     await pg.click('[data-ct="add"]')
     await pg.locator(".toast", has_text="2 itens adicionados em Quarto").wait_for(timeout=6000)
-    voz = [i for i in r.data()["items"] if i.get("source") == "voz"]
-    r.check(len(voz) == 2 and all(i["room"] == "quarto" for i in voz), "os itens falados vão para o Quarto, como falados")
+    speech_voice = [i for i in r.data()["items"] if i.get("source") == "voz"]
+    r.check(len(speech_voice) == 2 and all(i["room"] == "quarto" for i in speech_voice), "os itens falados vão para o Quarto, como falados")
 
     # -- outra fala para texto, escolhida em Integrações: o idioma é o que ela aceita
     await r.open(pg, "#/config/integracoes", ".more-tabs")
@@ -161,7 +161,7 @@ async def body(r, p):
     r.eq(len(stt_posts(ha)), n_stt, "Tentar de novo lê o mesmo texto, sem gravar de novo")
     await pg.click('.dlg-h [data-ct="cancel"]')
     await pg.click('[data-r="1"]')
-    add, lead = await falar_says(pg)
+    add, lead = await speak_says(pg)
     r.eq(add, "Diga o que tem e quanto vale; a IA separa os itens", "com uma IA pronta, Falar os itens diz que a IA separa")
     r.eq(lead[0], "Quem transforma a sua fala em texto, na Conversa.", "o cartão Falar com o texto dos outros apps")
     r.check(lead[1].startswith("Transcreve com ") and "separa" not in lead[1], f"com a IA, a linha só diz quem transcreve ({lead[1]})")
@@ -173,19 +173,19 @@ async def body(r, p):
     await r.open(pg, "#/", ".mic-top")
     await pg.click(".mic-top")
     await pg.wait_for_selector(".voice.on", timeout=8000)
-    m = await mede(pg)
+    m = await measures(pg)
     r.eq([m["w"], abs(m["meio"]) <= 2, m["dentro"], m["falar"]], [440, True, True, True], f"computador: o Falar com 440 px, no meio, tudo dentro ({m})")
     await r.shot(pg, "falar-pc", full_page=False)
     await pg.wait_for_timeout(1300)
     await pg.click('[data-ct="done"]')
     await pg.wait_for_selector(".found li", timeout=15000)
-    m = await mede(pg)
+    m = await measures(pg)
     r.check(m["w"] > 440 and not m["falar"], f"a revisão dos itens: a largura de sempre da janela de catalogar ({m})")
     await pg.set_viewport_size({"width": 384, "height": 854})
     await r.open(pg, "#/", ".mic-top")
     await pg.click(".mic-top")
     await pg.wait_for_selector(".voice.on", timeout=8000)
-    m = await mede(pg)
+    m = await measures(pg)
     r.eq([m["w"], m["dentro"]], [384, True], f"celular: o Falar com a largura da tela, como antes ({m})")
     await ctx.close()
 
@@ -200,7 +200,7 @@ async def body(r, p):
     r.eq(found, [["Sofá cinza", "2.000"], ["Televisão de 50 polegadas", "1.500"]], "sem IA que responda: o Home Assistant transcreve e o app separa, com os valores falados")
     r.eq(len(ha.calls("POST", "/core/api/services/ai_task/generate_data")), n_ai, "sem chamar a IA")
     await r.shot(pg, "sem-ia")
-    add, lead = await falar_says(pg)
+    add, lead = await speak_says(pg)
     r.eq(add, "Diga o que tem e quanto vale; o InventarIA separa pelas vírgulas", "sem IA que responda, Falar os itens diz que o InventarIA separa pelas vírgulas")
     r.check(lead[1].endswith("Sem a IA, o InventarIA separa os itens pelas vírgulas."), f"e o cartão Falar também ({lead[1]})")
     r.check("a IA separa" not in await pg.text_content("#p-voice"), "nada diz que a IA separa")

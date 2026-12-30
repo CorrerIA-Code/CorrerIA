@@ -9,28 +9,28 @@ import settings
 from stores import find, names, region, store_list
 
 
-def descreve_casa(cfg):
+def describe_home(cfg):
     p = cfg.get("perfil") or {}
     pets = p.get("pets") or {}
     if isinstance(pets, list):
         pets = {k: 1 for k in pets}
-    partes = [f"{int(p.get('adultos') or 1)} adulto(s)"]
+    parts = [f"{int(p.get('adultos') or 1)} adulto(s)"]
     kids = int(p.get("criancas") or 0) + int(p.get("bebes") or 0)
-    partes.append(f"{int(p.get('criancas') or 0)} criança(s) e {int(p.get('bebes') or 0)} bebê(s)" if kids else "sem crianças")
-    bichos = [f"{int(n)} {k}" for k, n in pets.items() if int(n or 0) > 0]
-    partes.append("pets: " + ", ".join(bichos) if bichos else "sem pets")
-    excluir = []
+    parts.append(f"{int(p.get('criancas') or 0)} criança(s) e {int(p.get('bebes') or 0)} bebê(s)" if kids else "sem crianças")
+    critters = [f"{int(n)} {k}" for k, n in pets.items() if int(n or 0) > 0]
+    parts.append("pets: " + ", ".join(critters) if critters else "sem pets")
+    exclude = []
     if not kids:
-        excluir.append("produtos de bebê e infantis")
-    if not bichos:
-        excluir.append("produtos para animais")
-    excluir += [f"etiqueta {t}" for t in (p.get("nunca") or [])]
-    excluir += tastes.odiados_da_busca(cfg)  # As marcas e os produtos odiados (o InventarIA)
+        exclude.append("produtos de bebê e infantis")
+    if not critters:
+        exclude.append("produtos para animais")
+    exclude += [f"etiqueta {t}" for t in (p.get("nunca") or [])]
+    exclude += tastes.search_disliked(cfg)  # As marcas e os produtos odiados (o InventarIA)
     restr = p.get("restricoes") or []
-    return "; ".join(partes), excluir, restr, p.get("interesses") or []
+    return "; ".join(parts), exclude, restr, p.get("interesses") or []
 
 
-TAMANHOS_TXT = ("Para cada item da lista: \"base\" é o tamanho do item (se a lista indicar \"base\", use essa; se o item não diz "
+SIZES_TXT = ("Para cada item da lista: \"base\" é o tamanho do item (se a lista indicar \"base\", use essa; se o item não diz "
                 "o tamanho, use o mais vendido, por exemplo 1 L) e \"precos\" traz só embalagens desse tamanho. Em \"tamanhos\", traga as outras embalagens "
                 "do mesmo produto que achar (maiores, menores, kits, fardos e leve X pague Y), cada uma com a quantidade total "
                 "e o preço total do pacote, sem dividir. Unidades: L, ml, kg, g, un ou m; com \"un\", diga em \"rotulo\" o que "
@@ -51,13 +51,13 @@ def fmt_base(b):
     return f"{q:g} {u}"
 
 
-def itens_prompt(cfg):
-    of = data_files.ler_json(settings.OFERTAS, {}) or {}
+def items_prompt(cfg):
+    of = data_files.read_json(settings.OFFERS, {}) or {}
     bases = {text.norm(i.get("produto") or ""): i["base"] for i in of.get("lista") or []
              if isinstance(i, dict) and isinstance(i.get("base"), dict) and i["base"].get("quantidade")}
     out = []
     for i in cfg.get("lista") or []:
-        n = config.nome_item(i)
+        n = config.name_of_item(i)
         if n:
             b = bases.get(text.norm(n))
             out.append(f"{len(out) + 1}) " + (f"{n} (base: {fmt_base(b)})" if b else n))
@@ -70,142 +70,142 @@ APPS_TXT = ("No iFood e no Rappi, procure mercados, farmácias e pet shops que e
             "o pedido mínimo do benefício em \"obs\". O preço no app pode ser diferente do preço no balcão: use o do app.")
 
 
-def entrega_ligada(cfg):
+def delivery_enabled(cfg):
     return (cfg.get("online") or {}).get("mercados_entrega") is not False
 
 
-def mkts_marcados(cfg):
+def marked_mkts(cfg):
     """As lojas marcadas em Mais › Lojas › Online: o Mercado Livre e a Amazon antes da primeira escolha. Com todas desmarcadas (a lista vazia),
     nenhuma; até aqui, a lista vazia valia as duas, e a busca seguia nelas."""
     m = ((cfg or {}).get("online") or {}).get("marketplaces")
     return list(m) if isinstance(m, list) else ["mercadolivre", "amazon"]
 
 
-def mkts_online(cfg):
+def online_mkts(cfg):
     """Marketplaces que a IA procura (Shopee, AliExpress, Amazon e Mercado Livre saem quando vêm pela API)."""
-    ids = mkts_marcados(cfg)
-    if shopee.shopee_ligada(cfg):
+    ids = marked_mkts(cfg)
+    if shopee.shopee_enabled(cfg):
         ids = [m for m in ids if m != "shopee"]
-    if aliexpress.aliexpress_pronta():
+    if aliexpress.aliexpress_ready():
         ids = [m for m in ids if m != "aliexpress"]
-    if serpapi.serpapi_amazon_ligada(cfg):
+    if serpapi.serpapi_amazon_enabled(cfg):
         ids = [m for m in ids if m != "amazon"]
-    if serpapi.serpapi_ml_ligado(cfg):
+    if serpapi.serpapi_ml_enabled(cfg):
         ids = [m for m in ids if m != "mercadolivre"]
     return [store_list.MARKETPLACES.get(m, m) for m in ids]
 
 
-def online_pela_ia(cfg):
+def online_via_ai(cfg):
     """Se a IA tem onde procurar no Online: uma loja marcada que não vem pela API ou os mercados que entregam."""
-    return bool(mkts_online(cfg)) or entrega_ligada(cfg)
+    return bool(online_mkts(cfg)) or delivery_enabled(cfg)
 
 
-SEM_LOJA_ONLINE = "Nenhuma loja online está marcada. Marque as que quiser em Mais › Lojas › Online."
+NO_ONLINE_STORE = "Nenhuma loja online está marcada. Marque as que quiser em Mais › Lojas › Online."
 
 
-def sem_onde_buscar(cfg):
+def no_place_to_fetch(cfg):
     """Só o Online ligado e nada nele: nenhuma loja marcada nem posta à mão, e os mercados que entregam desligados."""
-    return (cfg.get("categorias") or list(settings.CATEGORIAS)) == ["online"] and not mkts_marcados(cfg) and not entrega_ligada(cfg) \
+    return (cfg.get("categorias") or list(settings.CATEGORIES)) == ["online"] and not marked_mkts(cfg) and not delivery_enabled(cfg) \
         and not any(isinstance(a, dict) and a.get("categoria") == "online" for a in (cfg.get("lojas") or {}).get("adicionar") or [])
 
 
-def lojas_perto(cfg):
+def nearby_stores(cfg):
     """Lojas físicas do raio que a última busca achou, para a parte online não repetir."""
-    of = data_files.ler_json(settings.OFERTAS, {}) or {}
+    of = data_files.read_json(settings.OFFERS, {}) or {}
     try:
-        raio = float(cfg.get("raio_km") or 2)
+        radius = float(cfg.get("raio_km") or 2)
     except (TypeError, ValueError):
-        raio = 2.0
+        radius = 2.0
     out = []
     for c in of.get("categorias") or []:
         if not isinstance(c, dict) or c.get("id") == "online":
             continue
-        nomes = {r.get("id"): r.get("nome") for r in c.get("redes") or [] if isinstance(r, dict)}
+        name_list = {r.get("id"): r.get("nome") for r in c.get("redes") or [] if isinstance(r, dict)}
         for l in c.get("lojas") or []:
             d = l.get("distancia_km") if isinstance(l, dict) else None
-            if isinstance(d, (int, float)) and d <= raio and nomes.get(l.get("rede")):
-                out.append(nomes[l["rede"]])
+            if isinstance(d, (int, float)) and d <= radius and name_list.get(l.get("rede")):
+                out.append(name_list[l["rede"]])
     return sorted(set(out))[:20]
 
 
-def lojas_perto_cat(cfg):
+def nearby_stores_cat(cfg):
     """{nome normalizado: categoria} de todas as lojas físicas do raio, com distância (sem o limite de 20 do texto para a IA)."""
-    of = data_files.ler_json(settings.OFERTAS, {}) or {}
+    of = data_files.read_json(settings.OFFERS, {}) or {}
     try:
-        raio = float(cfg.get("raio_km") or 2)
+        radius = float(cfg.get("raio_km") or 2)
     except (TypeError, ValueError):
-        raio = 2.0
+        radius = 2.0
     out = {}
     for c in of.get("categorias") or []:
         if not isinstance(c, dict) or c.get("id") in (None, "online"):
             continue
-        nomes = {r.get("id"): r.get("nome") for r in c.get("redes") or [] if isinstance(r, dict)}
+        name_list = {r.get("id"): r.get("nome") for r in c.get("redes") or [] if isinstance(r, dict)}
         for l in c.get("lojas") or []:
             d = l.get("distancia_km") if isinstance(l, dict) else None
-            if isinstance(d, (int, float)) and d <= raio and nomes.get(l.get("rede")):
-                out.setdefault(text.norm(nomes[l["rede"]]), c["id"])
+            if isinstance(d, (int, float)) and d <= radius and name_list.get(l.get("rede")):
+                out.setdefault(text.norm(name_list[l["rede"]]), c["id"])
     return out  # loja sem localização (cadastrada à mão e não achada no mapa) conta como online
 
 
-def categoria_da_loja(nome, perto):
+def store_category(name, near):
     """Loja que está entre as do bairro fica na categoria dela (mesmo que antes tenha sido vista só como "mercado que
     entrega"); a que não está é online, porque entrega."""
-    k = text.norm(nome)
-    return perto.get(k) or next((c for n, c in perto.items() if names.mesma_loja(n, nome)), None) or "online"
+    k = text.norm(name)
+    return near.get(k) or next((c for n, c in near.items() if names.same_store(n, name)), None) or "online"
 
 
-def entrega_txt(cfg):
-    if not entrega_ligada(cfg):
+def delivery_txt(cfg):
+    if not delivery_enabled(cfg):
         return ""
-    tipos = [settings.CATEGORIAS[c]["o_que"].split(",")[0] for c in (cfg.get("categorias") or list(settings.CATEGORIAS)) if c in settings.CATEGORIAS and c != "online"]
-    perto = lojas_perto(cfg)
-    km = region.entrega_km(cfg)
-    sim = [m["nome"] for m in region.regiao_guardada(cfg) if (m.get("entrega") or {}).get("atende") or region.entrega_confirmada(cfg, m["nome"])]
-    return (f"Mercados que entregam: procure também {', '.join(tipos) or 'supermercados'} da cidade e da região, inclusive fora do raio de "
+    kinds = [settings.CATEGORIES[c]["o_que"].split(",")[0] for c in (cfg.get("categorias") or list(settings.CATEGORIES)) if c in settings.CATEGORIES and c != "online"]
+    near = nearby_stores(cfg)
+    km = region.delivery_km(cfg)
+    yes = [m["nome"] for m in region.stored_region(cfg) if (m.get("entrega") or {}).get("atende") or region.delivery_confirmed(cfg, m["nome"])]
+    return (f"Mercados que entregam: procure também {', '.join(kinds) or 'supermercados'} da cidade e da região, inclusive fora do raio de "
             f"{cfg.get('raio_km') or 2} km" + (f" (até {km} km do CEP)" if km else "") + ", que vendem pelo site ou app próprio com entrega neste CEP (redes regionais com loja online). "
-            + (f"Estes entregam neste CEP: procure o preço dos itens da lista neles: {', '.join(sim)}. " if sim else "")
+            + (f"Estes entregam neste CEP: procure o preço dos itens da lista neles: {', '.join(yes)}. " if yes else "")
             + 
             "Em \"rede\", só o nome da loja, sem \"online\" ou \"delivery\". \"frete\" é a taxa de entrega para este CEP; se o site só mostra "
             "a taxa no carrinho, use \"frete\": \"carrinho\" e escreva em \"obs\" a regra que achar (por exemplo \"frete grátis acima de R$ 550\"). "
             "\"prazo_dias\" é 0 para entrega no mesmo dia."
-            + (f" Não precisa trazer estas lojas, que ficam perto e já são buscadas: {', '.join(perto)}." if perto else ""))
+            + (f" Não precisa trazer estas lojas, que ficam perto e já são buscadas: {', '.join(near)}." if near else ""))
 
 
-def ja_tenho_txt(cfg, cat_id):
-    ja = (cfg.get("_ja_tenho") or {}).get(cat_id) or []
-    return (f"Os preços da lista destas lojas já vieram direto do site delas: {', '.join(ja)}. "
-            "Não traga preços da lista dessas lojas; procure as outras.") if ja else ""
+def already_have_txt(cfg, cat_id):
+    already = (cfg.get("_ja_tenho") or {}).get(cat_id) or []
+    return (f"Os preços da lista destas lojas já vieram direto do site delas: {', '.join(already)}. "
+            "Não traga preços da lista dessas lojas; procure as outras.") if already else ""
 
 
-PAGINA_PRODUTO = ("Na Amazon, no Mercado Livre e nos outros marketplaces, use o preço da página do produto (o do botão de comprar), "
+PRODUCT_PAGE = ("Na Amazon, no Mercado Livre e nos outros marketplaces, use o preço da página do produto (o do botão de comprar), "
                   "não o do Google Shopping, que costuma estar desatualizado.")
 # Sem marketplace para a IA (todos desmarcados ou pela API), o pedido não cita nenhum como exemplo e diz para não procurar
-PAGINA_DO_SITE = "Use o preço da página do produto (o do botão de comprar), não o do Google Shopping, que costuma estar desatualizado."
-SEM_MARKETPLACE = "Não procure no Mercado Livre, na Amazon, na Shopee nem em outro marketplace."
+SITE_PAGE = "Use o preço da página do produto (o do botão de comprar), não o do Google Shopping, que costuma estar desatualizado."
+NO_MARKETPLACE = "Não procure no Mercado Livre, na Amazon, na Shopee nem em outro marketplace."
 
 
-def instrucoes_online(cfg):
-    casa, excluir, restr, interesses = descreve_casa(cfg)
+def online_instructions(cfg):
+    home, exclude, restr, interests = describe_home(cfg)
     on = cfg.get("online") or {}
-    mkts = mkts_online(cfg)
-    assin = [store_list.ASSINATURAS.get(a, a) for a in (on.get("assinaturas") or [])]
-    lista = itens_prompt(cfg)
+    mkts = online_mkts(cfg)
+    subscr = [store_list.SUBSCRIPTIONS.get(a, a) for a in (on.get("assinaturas") or [])]
+    item_list = items_prompt(cfg)
     ex = ("Mercado Livre", "Amazon") if mkts else ("nome da loja", "nome da loja")
-    return f"""Encontre preços válidos hoje ({dates.hoje_br()}) {('em ' + ', '.join(mkts)) if mkts else 'em mercados da cidade e da região com loja online própria,'} para entrega no CEP {cfg.get('cep')}, no Brasil.
+    return f"""Encontre preços válidos hoje ({dates.today_br()}) {('em ' + ', '.join(mkts)) if mkts else 'em mercados da cidade e da região com loja online própria,'} para entrega no CEP {cfg.get('cep')}, no Brasil.
 
-Use a busca na web agora. Use só o que encontrar nas páginas: não invente produtos, preços, fretes nem prazos. {requests.REGRA_SEM_BUSCA}
+Use a busca na web agora. Use só o que encontrar nas páginas: não invente produtos, preços, fretes nem prazos. {requests.NO_SEARCH_RULE}
 
-Assinaturas do morador: {', '.join(assin) or 'nenhuma'}. Quando a assinatura der frete grátis no item, use frete 0.
-{APPS_TXT if any(m in mkts_marcados(cfg) for m in ("ifood", "rappi")) else ""}
-{entrega_txt(cfg)}{"" if mkts else chr(10) + SEM_MARKETPLACE}
-{ja_tenho_txt(cfg, "online")}
-Casa: {casa}.
-Não traga: {', '.join(excluir) or 'nada a excluir'}.
-Restrições: {', '.join(restr) or 'nenhuma'}. Interesses, que devem vir primeiro: {', '.join(interesses) or 'nenhum'}.
-Lista de compras: {'; '.join(lista) or 'vazia'}.
-{TAMANHOS_TXT} Em "tamanhos", informe também o frete e o prazo de cada opção.
+Assinaturas do morador: {', '.join(subscr) or 'nenhuma'}. Quando a assinatura der frete grátis no item, use frete 0.
+{APPS_TXT if any(m in marked_mkts(cfg) for m in ("ifood", "rappi")) else ""}
+{delivery_txt(cfg)}{"" if mkts else chr(10) + NO_MARKETPLACE}
+{already_have_txt(cfg, "online")}
+Casa: {home}.
+Não traga: {', '.join(exclude) or 'nada a excluir'}.
+Restrições: {', '.join(restr) or 'nenhuma'}. Interesses, que devem vir primeiro: {', '.join(interests) or 'nenhum'}.
+Lista de compras: {'; '.join(item_list) or 'vazia'}.
+{SIZES_TXT} Em "tamanhos", informe também o frete e o prazo de cada opção.
 
-Regras: em "fonte", use o link da página do produto. {PAGINA_PRODUTO if mkts else PAGINA_DO_SITE} Só lojas oficiais ou vendedores bem avaliados. Marque "importado": true quando o envio for internacional. Não inclua remédios que exigem receita. Informe frete e prazo de entrega para este CEP. Só lojas que entregam neste CEP: supermercado de outra cidade ou de outro estado fica de fora. Em "rede", só o nome da loja; o vendedor vai em "vendedor". Em kits, informe "unidades". Até 15 ofertas, priorizando os itens da lista e os interesses.
+Regras: em "fonte", use o link da página do produto. {PRODUCT_PAGE if mkts else SITE_PAGE} Só lojas oficiais ou vendedores bem avaliados. Marque "importado": true quando o envio for internacional. Não inclua remédios que exigem receita. Informe frete e prazo de entrega para este CEP. Só lojas que entregam neste CEP: supermercado de outra cidade ou de outro estado fica de fora. Em "rede", só o nome da loja; o vendedor vai em "vendedor". Em kits, informe "unidades". Até 15 ofertas, priorizando os itens da lista e os interesses.
 
 Responda somente com um objeto JSON, sem texto antes ou depois, neste formato:
 {{
@@ -217,40 +217,40 @@ Responda somente com um objeto JSON, sem texto antes ou depois, neste formato:
 Etiquetas permitidas em "tags": {', '.join(sorted(settings.TAGS))}."""
 
 
-def instrucoes_para(cat_id, cfg):
+def instructions_for(cat_id, cfg):
     if cat_id == "online":
-        return instrucoes_online(cfg)
-    cat = settings.CATEGORIAS[cat_id]
-    casa, excluir, restr, interesses = descreve_casa(cfg)
-    lojas = cfg.get("lojas") or {}
-    lista = itens_prompt(cfg)
-    adicionadas = [a.get("nome") + (f" ({text.texto(a['endereco'], 160)})" if text.texto(a.get("endereco"), 160) else "")  # O endereço pelo CEP
+        return online_instructions(cfg)
+    cat = settings.CATEGORIES[cat_id]
+    home, exclude, restr, interests = describe_home(cfg)
+    stores = cfg.get("lojas") or {}
+    item_list = items_prompt(cfg)
+    added = [a.get("nome") + (f" ({text.clipped_text(a['endereco'], 160)})" if text.clipped_text(a.get("endereco"), 160) else "")  # O endereço pelo CEP
                    + (f" (site: {a['site']})" if text.url_ok(a.get("site")) else "")
-                   for a in (lojas.get("adicionar") or []) if isinstance(a, dict) and a.get("categoria") == cat_id and a.get("nome")]
+                   for a in (stores.get("adicionar") or []) if isinstance(a, dict) and a.get("categoria") == cat_id and a.get("nome")]
     extra = ""
     if cat_id == "farmacias":
         extra = ' Em remédios, inclua "receita": "tarja" (venda sob prescrição) ou "mip" (sem receita).'
     if cat_id == "petshops":
         extra = ' Em produtos para animais, use as etiquetas "pet" e "gato" ou "cachorro".'
-    socios = set(cfg.get("clubes") or [])
-    if socios:  # clube marcado em Mais › Lojas: a IA procura o preço de membro dessas lojas
-        of = data_files.ler_json(settings.OFERTAS, {}) or {}
-        nomes_c = [r.get("nome") for c in of.get("categorias") or [] if isinstance(c, dict) and c.get("id") == cat_id
-                   for r in c.get("redes") or [] if isinstance(r, dict) and r.get("id") in socios and r.get("nome")]
-        if nomes_c:
-            extra += f' O morador é do clube de {", ".join(nomes_c[:8])}: traga o "preco_clube" dessas lojas sempre que a loja mostrar.'
-    return f"""Encontre ofertas e cupons válidos hoje ({dates.hoje_br()}) de {cat['o_que']} perto do CEP {cfg.get('cep')}{postal_code._cep_casa(cfg)}, num raio de {cfg.get('raio_km') or 2} km, no Brasil.
+    partners = set(cfg.get("clubes") or [])
+    if partners:  # clube marcado em Mais › Lojas: a IA procura o preço de membro dessas lojas
+        of = data_files.read_json(settings.OFFERS, {}) or {}
+        names_c = [r.get("nome") for c in of.get("categorias") or [] if isinstance(c, dict) and c.get("id") == cat_id
+                   for r in c.get("redes") or [] if isinstance(r, dict) and r.get("id") in partners and r.get("nome")]
+        if names_c:
+            extra += f' O morador é do clube de {", ".join(names_c[:8])}: traga o "preco_clube" dessas lojas sempre que a loja mostrar.'
+    return f"""Encontre ofertas e cupons válidos hoje ({dates.today_br()}) de {cat['o_que']} perto do CEP {cfg.get('cep')}{postal_code._home_cep(cfg)}, num raio de {cfg.get('raio_km') or 2} km, no Brasil.
 
-Use a busca na web agora. Use só o que encontrar nas páginas: não invente lojas, preços nem cupons. {requests.REGRA_SEM_BUSCA}
+Use a busca na web agora. Use só o que encontrar nas páginas: não invente lojas, preços nem cupons. {requests.NO_SEARCH_RULE}
 
-Casa: {casa}.
-Não traga: {', '.join(excluir) or 'nada a excluir'}.
-Restrições: {', '.join(restr) or 'nenhuma'}. Interesses, que devem vir primeiro: {', '.join(interesses) or 'nenhum'}.
-Lista de compras (procure o preço atual de cada item nestas lojas): {'; '.join(lista) or 'vazia'}.
-{TAMANHOS_TXT}
-Lojas para ignorar: {', '.join(lojas.get('ignorar') or []) or 'nenhuma'}. Lojas para incluir mesmo mais longe: {', '.join(lojas.get('manter') or []) or 'nenhuma'}. Lojas indicadas pelo morador: {', '.join(adicionadas) or 'nenhuma'}.
-{ja_tenho_txt(cfg, cat_id)}
-{find.mapa_txt(cfg, cat_id)}
+Casa: {home}.
+Não traga: {', '.join(exclude) or 'nada a excluir'}.
+Restrições: {', '.join(restr) or 'nenhuma'}. Interesses, que devem vir primeiro: {', '.join(interests) or 'nenhum'}.
+Lista de compras (procure o preço atual de cada item nestas lojas): {'; '.join(item_list) or 'vazia'}.
+{SIZES_TXT}
+Lojas para ignorar: {', '.join(stores.get('ignorar') or []) or 'nenhuma'}. Lojas para incluir mesmo mais longe: {', '.join(stores.get('manter') or []) or 'nenhuma'}. Lojas indicadas pelo morador: {', '.join(added) or 'nenhuma'}.
+{already_have_txt(cfg, cat_id)}
+{find.map_txt(cfg, cat_id)}
 
 Responda somente com um objeto JSON, sem texto antes ou depois, neste formato:
 {{

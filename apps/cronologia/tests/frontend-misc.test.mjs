@@ -3,7 +3,7 @@
 import { at, isoLocal, flushPromises } from "./helpers.mjs";
 import { describe, it, mock, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { toEvent, EventStore, eventsOfDay, layoutDay, linhasDoBloco, multiDay, onDay, atSameStart, BACK_DAYS } from "../frontend/src/core/events.js";
+import { toEvent, EventStore, eventsOfDay, layoutDay, blockRows, multiDay, onDay, atSameStart, BACK_DAYS } from "../frontend/src/core/events.js";
 import { addDays } from "../frontend/src/helpers/util.js";
 import { searchEquips, renderEquipPicker } from "../frontend/src/shared/equip-picker.js";
 import { Recorder, micError, VOICE_RATE, VOICE_MAX_S } from "../frontend/src/shared/voice.js";
@@ -63,17 +63,17 @@ describe("events: eventsOfDay / layoutDay", () => {
     assert.equal(eventsOfDay([night], at(2026, 11, 3))[0].key, "calendar.x|n1|night");
   });
   it("1.221.0 linhasDoBloco: up to one hour, one line for the name and one for the time; taller, the name in two; alone (a narrow block), all the whole lines that fit", () => {
-    const de = (min) => linhasDoBloco((min / 60) * 48 - 2); // 48 px an hour
-    assert.deepEqual(de(30), { hora: false, nome: 1, so: 1 });
-    assert.deepEqual(de(45), { hora: true, nome: 1, so: 1 });
-    assert.deepEqual(de(60), { hora: true, nome: 1, so: 2 });
-    assert.deepEqual(de(75), { hora: true, nome: 2, so: 3 });
-    assert.deepEqual(de(180), { hora: true, nome: 2, so: 6 });
+    const src = (min) => blockRows((min / 60) * 48 - 2); // 48 px an hour
+    assert.deepEqual(src(30), { hora: false, nome: 1, so: 1 });
+    assert.deepEqual(src(45), { hora: true, nome: 1, so: 1 });
+    assert.deepEqual(src(60), { hora: true, nome: 1, so: 2 });
+    assert.deepEqual(src(75), { hora: true, nome: 2, so: 3 });
+    assert.deepEqual(src(180), { hora: true, nome: 2, so: 6 });
     // what it says fits, with the time under the name
     for (let min = 45; min <= 240; min += 5) {
       const h = (min / 60) * 48 - 2;
-      const { nome, so } = linhasDoBloco(h);
-      assert.ok(6 + nome * 14.4 + 13.2 <= h && 6 + so * 14.4 <= h, `${min} min`);
+      const { nome: name, so } = blockRows(h);
+      assert.ok(6 + name * 14.4 + 13.2 <= h && 6 + so * 14.4 <= h, `${min} min`);
     }
   });
   it("layoutDay: overlapping events side by side, short ones at least half an hour, clipped to the day", () => {
@@ -200,15 +200,15 @@ describe("events: EventStore", () => {
     s.setCalendars(["calendar.a"]);
     s.ensure(at(2026, 11, 2), at(2026, 11, 3));
     s.ensure(at(2027, 5, 1), at(2027, 5, 2));
-    const vazio = { uids: new Set(), dias: [] };
-    assert.deepEqual(s.lidos("calendar.a", "Consulta"), vazio, "nothing read yet");
+    const empty = { uids: new Set(), dias: [] };
+    assert.deepEqual(s.lidos("calendar.a", "Consulta"), empty, "nothing read yet");
     api.subs[0].cb({ events: [raw("Consulta", at(2026, 11, 3, 9), at(2026, 11, 3, 10)), raw("Pia", at(2026, 11, 4, 9), at(2026, 11, 4, 10))] });
     api.subs[1].cb({ events: [raw("Viagem", at(2027, 5, 1, 9), at(2027, 5, 1, 10))] });
-    const { uids, dias } = s.lidos("calendar.a", "Consulta");
-    assert.deepEqual([[...uids], dias], [["Consulta", "Pia"], [[at(2026, 9, 1), at(2026, 11, 11)]]]);
-    assert.deepEqual([s.lidos("calendar.a", "Outro"), s.lidos("calendar.b", "Consulta")], [vazio, vazio]);
+    const { uids, dias: days } = s.lidos("calendar.a", "Consulta");
+    assert.deepEqual([[...uids], days], [["Consulta", "Pia"], [[at(2026, 9, 1), at(2026, 11, 11)]]]);
+    assert.deepEqual([s.lidos("calendar.a", "Outro"), s.lidos("calendar.b", "Consulta")], [empty, empty]);
     api.subs[0].cb({ nope: 1 });
-    assert.deepEqual(s.lidos("calendar.a", "Consulta"), vazio, "a reading that failed says nothing");
+    assert.deepEqual(s.lidos("calendar.a", "Consulta"), empty, "a reading that failed says nothing");
   });
   it("a bad answer or a refused subscription is an error of that calendar", async () => {
     const api = fakeApi({ refuse: { code: "not_found", message: "Calendário sumiu" } });
@@ -586,16 +586,16 @@ describe("voice (frontend): micError", () => {
     assert.match(micError({ name: "OverconstrainedError" }), /Não achei um microfone/);
     assert.match(micError({ name: "NotReadableError" }), /outro app/);
     // the message of the browser is in English: it goes to the console, the screen says what to do
-    const avisos = [];
-    const era = console.warn;
-    console.warn = (...a) => avisos.push(a);
+    const notices = [];
+    const was = console.warn;
+    console.warn = (...a) => notices.push(a);
     try {
       assert.equal(micError({ name: "AbortError", message: "x" }), "Não consegui abrir o microfone. Tente de novo.");
       assert.equal(micError(null), "Não consegui abrir o microfone. Tente de novo.");
     } finally {
-      console.warn = era;
+      console.warn = was;
     }
-    assert.equal(avisos.length, 2);
+    assert.equal(notices.length, 2);
   });
   it("no API: https is needed on an insecure page", () => {
     globalThis.window = { isSecureContext: false };

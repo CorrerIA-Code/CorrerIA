@@ -1,13 +1,13 @@
 """Itens: ficha, cadastro com foto (só com o Salvar item, 1.129.0), editar, mover, duplicar, excluir e desfazer, conflito, rascunho e atalhos."""
 import os
 
-from e2e_lib import OVERFLOW, adicionar, helpers, main
+from e2e_lib import OVERFLOW, add, helpers, main
 
 
 async def body(r, p):
     r.start(search=False)
     b = await r.browser(p)
-    foto = os.path.join(helpers.FIXTURE, "photos", "quarto-1.jpg")
+    photo = os.path.join(helpers.FIXTURE, "photos", "quarto-1.jpg")
 
     for size, scheme in (("cel", "dark"), ("pc", "light")):
         ctx, pg = await r.page(b, size, scheme, accent="azul")
@@ -29,36 +29,36 @@ async def body(r, p):
     ctx, pg = await r.page(b, "cel", "dark")
     # cadastro com foto, valor e quantidade
     await r.open(pg, "#/c/escritorio", ".rhead")
-    await adicionar(pg)
+    await add(pg)
     await pg.wait_for_selector("#f-name")
     r.eq(await pg.input_value("#f-room"), "escritorio", "dentro do cômodo, o item novo vai para ele")
     # Cada título de campo com o ícone; Fotos fecha pelo título e abre de novo
     r.check(await pg.evaluate("() => [...document.querySelectorAll('dialog .field > label:not(.sr), dialog .field > .lbl')].filter(l => l.textContent.trim()).every(l => l.querySelector('svg'))"), "os títulos dos campos com o ícone")
-    fotos = pg.locator("dialog .field.dobravel > .lbl", has_text="Fotos")
-    await fotos.click(); await pg.wait_for_timeout(150)
-    r.check(await fotos.get_attribute("aria-expanded") == "false" and not await pg.locator('[data-slot="photos"]').is_visible(), "Fotos fecha pelo título")
-    await fotos.click(); await pg.wait_for_timeout(150)
+    photos = pg.locator("dialog .field.dobravel > .lbl", has_text="Fotos")
+    await photos.click(); await pg.wait_for_timeout(150)
+    r.check(await photos.get_attribute("aria-expanded") == "false" and not await pg.locator('[data-slot="photos"]').is_visible(), "Fotos fecha pelo título")
+    await photos.click(); await pg.wait_for_timeout(150)
     r.check(await pg.locator('[data-slot="photos"]').is_visible(), "e abre de novo")
     async with pg.expect_file_chooser() as fc:
         await pg.click('[data-ed="upload"]')
-    await (await fc.value).set_files(foto)
+    await (await fc.value).set_files(photo)
     await pg.wait_for_selector('[data-slot="photos"] .ph img', timeout=10000)
     await pg.click('[data-ed="save"]')
     await pg.wait_for_timeout(300)
     r.check(await pg.is_visible('[data-err="name"]'), "sem nome, o editor avisa")
     # Vazio, Nenhum (Sem categoria, Nenhuma)
-    campo0 = lambda t: pg.locator("dialog .field.dobravel > .lbl", has_text=t)
+    field0 = lambda t: pg.locator("dialog .field.dobravel > .lbl", has_text=t)
     for t in ("Detalhes", "Observação"):
-        await campo0(t).click(); await pg.wait_for_timeout(120)
-    r.eq([await campo0(t).get_attribute("data-val") for t in ("Detalhes", "Observação")], ["Nenhum", "Nenhuma"], "vazios e fechados: Nenhum, Nenhuma")
+        await field0(t).click(); await pg.wait_for_timeout(120)
+    r.eq([await field0(t).get_attribute("data-val") for t in ("Detalhes", "Observação")], ["Nenhum", "Nenhuma"], "vazios e fechados: Nenhum, Nenhuma")
     # o escrito longo não alarga a janela: termina em «…»
     for t in ("Detalhes", "Observação"):
-        await campo0(t).click(); await pg.wait_for_timeout(120)
+        await field0(t).click(); await pg.wait_for_timeout(120)
     await pg.fill("#f-details", "Abertura superior, tampa de vidro preta, lavagem a vapor, motor com dez anos de garantia e mais coisas")
-    await campo0("Detalhes").click(); await pg.wait_for_timeout(150)
-    larg = await pg.evaluate("() => { const l = document.querySelector('dialog[open] #f-details').closest('.field').querySelector(':scope > .lbl'); const d = l.closest('dialog'); return [Math.round(l.getBoundingClientRect().right), Math.round(d.getBoundingClientRect().right)]; }")
-    r.check(larg[0] <= larg[1], f"Detalhes fechado com o texto longo: dentro da janela ({larg})")
-    await campo0("Detalhes").click(); await pg.wait_for_timeout(120)
+    await field0("Detalhes").click(); await pg.wait_for_timeout(150)
+    wid = await pg.evaluate("() => { const l = document.querySelector('dialog[open] #f-details').closest('.field').querySelector(':scope > .lbl'); const d = l.closest('dialog'); return [Math.round(l.getBoundingClientRect().right), Math.round(d.getBoundingClientRect().right)]; }")
+    r.check(wid[0] <= wid[1], f"Detalhes fechado com o texto longo: dentro da janela ({wid})")
+    await field0("Detalhes").click(); await pg.wait_for_timeout(120)
     await pg.fill("#f-name", "Luminária de mesa")
     await pg.fill("#f-details", "Braço articulado")
     await pg.select_option("#f-cat", "decoracao")
@@ -67,18 +67,18 @@ async def body(r, p):
     unit = (await pg.text_content('[data-slot="unit"]')).replace("\xa0", " ")
     r.eq(unit, "R$ 617,25 cada", "valor por unidade")
     # Fechado, o escolhido ao lado do título (Cômodo · Escritório, Fotos · 1 foto)
-    campo = lambda t: pg.locator("dialog .field.dobravel > .lbl", has_text=t)
-    CAMPOS = ("Fotos", "Cômodo", "Categoria", "Valores")
-    for t in CAMPOS:
-        await campo(t).click(); await pg.wait_for_timeout(120)
-    vals = [await campo(t).get_attribute("data-val") for t in CAMPOS]
+    field = lambda t: pg.locator("dialog .field.dobravel > .lbl", has_text=t)
+    FIELDS = ("Fotos", "Cômodo", "Categoria", "Valores")
+    for t in FIELDS:
+        await field(t).click(); await pg.wait_for_timeout(120)
+    vals = [await field(t).get_attribute("data-val") for t in FIELDS]
     r.eq(vals, ["1 foto", "Escritório", "Decoração e arte", "2 · R$\xa01.234,50"], "fechados, o escolhido ao lado do título (1.105.1: a Quantidade e o Valor total num bloco só)")
     r.check(not await pg.locator("#f-qty").is_visible() and not await pg.locator("#f-value").is_visible(), "Valores fechado: a quantidade e o valor somem juntos")
-    antes = await pg.evaluate("() => getComputedStyle(document.querySelector('dialog .field.shut > .lbl[data-val]'), '::before').content")
-    r.check(antes.startswith('"· '), f"desenhado depois do título ({antes})")
+    before = await pg.evaluate("() => getComputedStyle(document.querySelector('dialog .field.shut > .lbl[data-val]'), '::before').content")
+    r.check(before.startswith('"· '), f"desenhado depois do título ({before})")
     await r.shot(pg, "editor-campos-fechados")
-    for t in CAMPOS:
-        await campo(t).click(); await pg.wait_for_timeout(120)
+    for t in FIELDS:
+        await field(t).click(); await pg.wait_for_timeout(120)
     await r.shot(pg, "editor-novo")
     await pg.click('[data-ed="save"]')
     await pg.wait_for_selector("dialog.modal", state="detached", timeout=8000)
@@ -89,7 +89,7 @@ async def body(r, p):
     r.check("Item adicionado" in toast, f"aviso com Ver ({toast.strip()})")
 
     # O item novo com ele (o que ele faz, o e2e_cov_editor confere)
-    await adicionar(pg)
+    await add(pg)
     await pg.wait_for_selector("#f-name")
     r.eq(await pg.locator('[data-ed="again"]').count(), 1, "1.177.0: com o Adicionar e abrir outro")
     await pg.fill("#f-name", "rascunho")

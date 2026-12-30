@@ -9,7 +9,7 @@ import time
 MAX_BYTES, MAX_PHRASES, MAX_PHRASE, MAX_WAYS, MAX_EXAMPLES = 64 * 1024, 200, 90, 12, 60
 MAX_SECONDS = 5  # do processador, nos piores textos: o normal é menos de um décimo
 MAX_TEXT = 600   # o que se lê de um aviso
-MAX_STORE = 120  # a loja mais comprida que se procura; nome_loja corta em 60
+MAX_STORE = 120  # a loja mais comprida que se procura; name_of_store corta em 60
 WORD = re.compile(r"\*?[a-z0-9]{1,30}\*?")
 TOKENS = {"{valor}": "§", "{cartao}": r"[:*x•. ]{0,12}\d{4}", "{numero}": r"\d", "{inicio}": r"^[^a-z0-9§]*", "{fim}": "$"}
 MARKS = {":", "-", "–", ",", ";", "."}

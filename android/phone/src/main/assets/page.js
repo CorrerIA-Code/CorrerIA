@@ -32,10 +32,10 @@
   // a etiqueta de encostar (NFC): quem lê e grava é o celular, e a tela diz os passos (shared/web/tag-reader.js)
   const asked = new Map();
   let questions = 0;
-  const ask = (fazer, d = {}) => new Promise((done) => {
+  const ask = (make, d = {}) => new Promise((done) => {
     const n = `nfc-${++questions}`;
     asked.set(n, done);
-    send({ ...d, n, fazer });
+    send({ ...d, n, fazer: make });
   });
   channel.addEventListener("message", (e) => {
     const d = JSON.parse(e.data), done = asked.get(d.n);

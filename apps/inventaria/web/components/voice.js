@@ -3,9 +3,9 @@ import { API } from "../api/server.js";
 import { S, aiOn } from "../core/state.js";
 import { $, ic } from "../helpers/format.js";
 import { aiCache } from "../screens/settings.js";
-import { daCasa } from "../shared/house.js";
-import { desenhar, emTexto, html, live } from "../shared/lit.js";
-import { passosDe } from "./ai-card.js";
+import { ofHome } from "../shared/house.js";
+import { draw, asText, html, live } from "../shared/lit.js";
+import { stepsOf } from "./ai-card.js";
 import { oti } from "./item-row.js";
 import { renderTop } from "./nav.js";
 
@@ -21,15 +21,15 @@ export function renderVoicePanel(slot) {
   // Os mesmos textos dos outros apps da família: quem transcreve, a Fala para texto (com Automático, que diz qual é), Verificar de novo e, sem fala
   // para texto, Como configurar. Só aqui: sem uma IA que responda, o app separa os itens sozinho, e a linha diz
   const split = v && v.ready && aiCache.data && !aiCache.data.ready ? " Sem a IA, o InventarIA separa os itens pelas vírgulas." : "";
-  const using = v && v.ready ? `Transcreve com ${emTexto(v.name || v.engine)}.${v.missing ? " O escolhido não foi encontrado: usando o automático." : ""}${split}` : "";
-  desenhar(html`<ul class="opts"><li><div class="ot"><b><span class="status ${v && v.ready ? "ok" : "bad"}"><i></i>${v && v.ready ? "Pronto para ouvir" : v ? "Sem fala para texto" : "Verificando…"}</span></b>
-        <span>${v && v.ready ? using : v && !daCasa().ha ? "Veja abaixo como ligar." : (v && v.reason) || ""}</span></div></li>
+  const using = v && v.ready ? `Transcreve com ${asText(v.name || v.engine)}.${v.missing ? " O escolhido não foi encontrado: usando o automático." : ""}${split}` : "";
+  draw(html`<ul class="opts"><li><div class="ot"><b><span class="status ${v && v.ready ? "ok" : "bad"}"><i></i>${v && v.ready ? "Pronto para ouvir" : v ? "Sem fala para texto" : "Verificando…"}</span></b>
+        <span>${v && v.ready ? using : v && !ofHome().ha ? "Veja abaixo como ligar." : (v && v.reason) || ""}</span></div></li>
       ${engines.length ? /* O nome em cima, a caixa embaixo */ html`<li class="campo-li"><div class="field"><label for="voice-stt" id="voice-stt-l">${oti("mic")}Fala para texto</label><select id="voice-stt" class="select" data-input="voice-stt">
-          <option value="">Automático${!sel && v.ready && innerWidth >= 384 ? `: ${emTexto(v.name || v.engine)}` : "" /* num celular estreito o nome não cabe na caixa: a linha de cima já diz quem transcreve */}</option>
+          <option value="">Automático${!sel && v.ready && innerWidth >= 384 ? `: ${asText(v.name || v.engine)}` : "" /* num celular estreito o nome não cabe na caixa: a linha de cima já diz quem transcreve */}</option>
           ${engines.map((e) => html`<option value="${e.id}" .selected=${live(e.id === sel)}>${e.name}</option>`)}
         </select>${notice && !v.missing ? html`<p class="help">${notice}</p>` : ""}</div></li>` : ""}
       <li class="oa-fim"><div class="oa"><button class="btn" data-act="voice-refresh">${ic("refresh")}Verificar de novo</button></div></li></ul>
-      ${v && !v.ready && !v.fora ? html`<div class="steps-box"><b>Como configurar</b><ol class="steps">${!daCasa().ha ? passosDe(daCasa().passosFala) : html`
+      ${v && !v.ready && !v.fora ? html`<div class="steps-box"><b>Como configurar</b><ol class="steps">${!ofHome().ha ? stepsOf(ofHome().passosFala) : html`
         <li>Com o <a class="site" href="https://www.nabucasa.com/" target="_blank" rel="noopener noreferrer">Home Assistant Cloud</a>, a fala para texto já vem pronta.</li>
         <li>Sem ele, instale o app Whisper e aceite a integração que o Home Assistant oferecer. Ele é de graça e roda em casa.</li>
         <li>Volte aqui, toque em Verificar de novo e escolha o motor na lista.</li>`}</ol></div>` : ""}`, slot);

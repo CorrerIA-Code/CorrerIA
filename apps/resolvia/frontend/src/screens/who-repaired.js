@@ -4,7 +4,7 @@
 import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { warrantyDays } from "../../../rootfs/app/services/consumer-law.js";
 import { ICONS } from "../helpers/icons.js";
-import { addDays, dayDiff, fold, fromYmd, naoDeu, numero, plural, ymd } from "../helpers/util.js";
+import { addDays, dayDiff, fold, fromYmd, failedMsg, number, plural, ymd } from "../helpers/util.js";
 import { renderEquipPicker } from "../shared/equip-picker.js";
 
 const icon = (name, cls = "") =>
@@ -12,39 +12,39 @@ const icon = (name, cls = "") =>
 
 const pad = (n) => String(n).padStart(2, "0");
 /** «26/03/2027», ou «26/03» quando é deste ano. */
-export const diaBR = (d, ano = String(new Date().getFullYear())) => (d ? d.split("-").reverse().slice(0, d.startsWith(ano) ? 2 : 3).join("/") : "");
-const meses = (d, n) => {
+export const brDay = (d, year = String(new Date().getFullYear())) => (d ? d.split("-").reverse().slice(0, d.startsWith(year) ? 2 : 3).join("/") : "");
+const months = (d, n) => {
   const x = fromYmd(d);
-  const alvo = new Date(x.getFullYear(), x.getMonth() + n, 1);
-  const ultimo = new Date(alvo.getFullYear(), alvo.getMonth() + 1, 0).getDate();
-  return `${alvo.getFullYear()}-${pad(alvo.getMonth() + 1)}-${pad(Math.min(x.getDate(), ultimo))}`;
+  const target = new Date(x.getFullYear(), x.getMonth() + n, 1);
+  const last = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+  return `${target.getFullYear()}-${pad(target.getMonth() + 1)}-${pad(Math.min(x.getDate(), last))}`;
 };
 /** As garantias prontas: o último dia de cada uma, contado do conserto. A primeira é a da lei. */
 export const guarantees = () => [
   ["lei", `${warrantyDays()} dias`, (d) => ymd(addDays(fromYmd(d), warrantyDays()))],
-  ["6m", "6 meses", (d) => meses(d, 6)],
-  ["1a", "1 ano", (d) => meses(d, 12)],
+  ["6m", "6 meses", (d) => months(d, 6)],
+  ["1a", "1 ano", (d) => months(d, 12)],
 ];
 /** Qual das prontas é esta (o dia do conserto e o último dia da garantia); "outra" ou "nao". */
-export const garantiaQual = (data, ate) => (!ate ? "nao" : (guarantees().find(([, , f]) => f(data) === ate) || ["outra"])[0]);
+export const whichWarranty = (data, until) => (!until ? "nao" : (guarantees().find(([, , f]) => f(data) === until) || ["outra"])[0]);
 
 /** «1.250,50», «1250.5» ou «1250» em número; 0 sem nada. */
-export function reaisDe(txt) {
+export function brlOf(txt) {
   const s = String(txt || "").replace(/[^\d.,]/g, "");
-  const centavos = /[.,]\d{1,2}$/.exec(s);
-  const inteiro = (centavos ? s.slice(0, centavos.index) : s).replace(/\D/g, "");
-  return Number(`${inteiro || 0}.${centavos ? centavos[0].slice(1) : 0}`) || 0;
+  const centsBr = /[.,]\d{1,2}$/.exec(s);
+  const integer = (centsBr ? s.slice(0, centsBr.index) : s).replace(/\D/g, "");
+  return Number(`${integer || 0}.${centsBr ? centsBr[0].slice(1) : 0}`) || 0;
 }
-export const reaisBR = (n) => (n ? n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "");
+export const brlBR = (n) => (n ? n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "");
 /** «(51) 99999-1234»; o de outro país, só os números. */
-export const foneBR = (f) => (/^\d{10,11}$/.test(f || "") ? `(${f.slice(0, 2)}) ${f.slice(2, -4)}-${f.slice(-4)}` : f || "");
+export const brPhone = (f) => (/^\d{10,11}$/.test(f || "") ? `(${f.slice(0, 2)}) ${f.slice(2, -4)}-${f.slice(-4)}` : f || "");
 /** A conversa do WhatsApp com esse número (o do Brasil, com o 55). */
-export const zapDe = (f) => `https://wa.me/${f.length <= 11 ? "55" : ""}${f}`;
-const foneServe = (txt) => { const n = String(txt || "").replace(/\D/g, "").length; return n === 0 || (n >= 10 && n <= 15); };
+export const zapOf = (f) => `https://wa.me/${f.length <= 11 ? "55" : ""}${f}`;
+const phoneWorks = (txt) => { const n = String(txt || "").replace(/\D/g, "").length; return n === 0 || (n >= 10 && n <= 15); };
 
-export const ConsertosMixin = (Base) =>
+export const RepairsMixin = (Base) =>
   class extends Base {
-    async _loadConsertos() {
+    async _loadRepairs() {
       if (!this.hass || !this.hass.resolvia) return;
       try {
         this._consertos = await this.hass.callWS({ type: "resolvia/consertos/get" });
@@ -55,119 +55,119 @@ export const ConsertosMixin = (Base) =>
     }
 
     /** Mais › Configurações › Opções › Quem faz › Quem consertou: desligado de início, e só com os Serviços externos. */
-    _consertosOn() {
+    _repairsOn() {
       return this._extOn() && this._app("consertos_on", false) === true;
     }
 
-    _consertosLista() {
-      return (this._consertosOn() && this._consertos && this._consertos.consertos) || [];
+    _repairsList() {
+      return (this._repairsOn() && this._consertos && this._consertos.consertos) || [];
     }
 
-    _consertoItens(c) {
+    _repairItems(c) {
       return (this._equipsOn() ? c.itens : []).map((id) => (this._equipItems().find((i) => i.id === id) || {}).nome).filter(Boolean);
     }
 
     /** «Na garantia até 26/03», «Garantia até 12/03 (terminou)» ou nada. */
-    _garantiaDiz(c) {
+    _warrantySays(c) {
       if (!c.garantia) return nothing;
-      const vale = dayDiff(c.garantia) >= 0;
-      return html`<span class="garantia ${vale ? "vale" : ""}">${icon("shield-check")}${vale ? `Na garantia até ${diaBR(c.garantia)}` : `A garantia acabou em ${diaBR(c.garantia)}`}</span>`;
+      const isValid = dayDiff(c.garantia) >= 0;
+      return html`<span class="garantia ${isValid ? "vale" : ""}">${icon("shield-check")}${isValid ? `Na garantia até ${brDay(c.garantia)}` : `A garantia acabou em ${brDay(c.garantia)}`}</span>`;
     }
 
     /** O botão que abre a conversa com quem consertou. */
-    _consertoZap(c) {
-      return c.fone ? html`<a class="btn outline zap" href=${zapDe(c.fone)} target="_blank" rel="noreferrer" aria-label="Chamar ${c.nome} no WhatsApp">${icon("message-circle")}WhatsApp</a>` : nothing;
+    _repairWhatsapp(c) {
+      return c.fone ? html`<a class="btn outline zap" href=${zapOf(c.fone)} target="_blank" rel="noreferrer" aria-label="Chamar ${c.nome} no WhatsApp">${icon("message-circle")}WhatsApp</a>` : nothing;
     }
 
     /** Quem já fez um serviço aqui, um de cada, do mais novo; com q, os que têm isso no nome. */
-    _quemConsertou(q = "") {
-      const vistos = new Set();
-      return this._consertosLista().filter((c) => !vistos.has(fold(c.nome)) && vistos.add(fold(c.nome)) && fold(c.nome).includes(fold(q)) && fold(c.nome) !== fold(q));
+    _whoRepaired(q = "") {
+      const seenItems = new Set();
+      return this._repairsList().filter((c) => !seenItems.has(fold(c.nome)) && seenItems.add(fold(c.nome)) && fold(c.nome).includes(fold(q)) && fold(c.nome) !== fold(q));
     }
 
     /** Na janela do item: o último conserto do mesmo equipamento ou, sem ele, o de quem está escrito em Quem faz. */
-    _renderConsertoDica(f) {
-      const lista = this._consertosLista();
+    _renderRepairHint(f) {
+      const itemList = this._repairsList();
       const eq = f.equips || [];
-      const quem = typeof f.ext === "string" ? fold(f.ext) : "";
-      const c = lista.find((x) => x.itens.some((id) => eq.includes(id))) || (quem && lista.find((x) => fold(x.nome) === quem));
+      const who = typeof f.ext === "string" ? fold(f.ext) : "";
+      const c = itemList.find((x) => x.itens.some((id) => eq.includes(id))) || (who && itemList.find((x) => fold(x.nome) === who));
       if (!c) return nothing;
       return html`<div class="conserto-dica">
-        <div><b>${c.nome}</b><span>${[c.oque, diaBR(c.data), reaisBR(c.valor)].filter(Boolean).join(" · ")}</span>${this._garantiaDiz(c)}</div>
-        ${this._consertoZap(c)}
+        <div><b>${c.nome}</b><span>${[c.oque, brDay(c.data), brlBR(c.valor)].filter(Boolean).join(" · ")}</span>${this._warrantySays(c)}</div>
+        ${this._repairWhatsapp(c)}
       </div>`;
     }
 
     /** Embaixo do «Quem?» da tarefa: os nomes de quem já veio, para um toque. */
-    _renderQuemJaVeio(q, onPick) {
-      const l = this._quemConsertou(q).slice(0, 4);
+    _renderWhoAlreadyCame(q, onPick) {
+      const l = this._whoRepaired(q).slice(0, 4);
       return l.length ? html`<div class="chip-row grid ja-veio" role="group" aria-label="Quem já consertou aqui">${l.map((c) => html`<button type="button" class="pick" @click=${() => onPick(c)}>${icon("hard-hat")}<span>${c.nome}</span></button>`)}</div>` : nothing;
     }
 
     // ------------------------------------------------------------ ao concluir
 
     /** Concluiu um Serviço externo: a pergunta (a que volta toda semana, não). Os pontos podem ter aberto o Quem fez?: espera ele fechar. */
-    _perguntaConserto(list, item, rule) {
-      const ext = this._consertosOn() && this._externalOf(list.id, item.summary);
+    _askRepair(list, item, rule) {
+      const ext = this._repairsOn() && this._externalOf(list.id, item.summary);
       if (!ext || (rule && (rule.tipo === "semana" || (rule.days && rule.days < 28)))) return;
-      const dados = { depois: true, nome: ext === true ? "" : ext, oque: item.summary, equips: this._equipsOn() ? this._equipIdsOf(list.id, item.summary) : [] };
-      const abre = () => (this._sheet ? setTimeout(abre, 400) : this._abreConserto(dados));
-      abre();
+      const data = { depois: true, nome: ext === true ? "" : ext, oque: item.summary, equips: this._equipsOn() ? this._equipIdsOf(list.id, item.summary) : [] };
+      const opens = () => (this._sheet ? setTimeout(opens, 400) : this._openRepair(data));
+      opens();
     }
 
     /** A janela: um conserto novo ({nome, oque, equips}) ou um guardado (com id). */
-    _abreConserto(c = {}) {
+    _openRepair(c = {}) {
       const data = c.data || ymd(new Date());
-      const garantia = c.id ? c.garantia : guarantees()[0][2](data);
-      const antes = !c.id && c.nome && this._consertosLista().find((x) => fold(x.nome) === fold(c.nome));
+      const warranty = c.id ? c.garantia : guarantees()[0][2](data);
+      const before = !c.id && c.nome && this._repairsList().find((x) => fold(x.nome) === fold(c.nome));
       this._openSheet("conserto", {
         id: c.id || "",
         depois: !!c.depois,
         nome: c.nome || "",
-        fone: foneBR(c.fone || (antes && antes.fone) || ""),
+        fone: brPhone(c.fone || (before && before.fone) || ""),
         valor: c.valor ? c.valor.toLocaleString("pt-BR", { minimumFractionDigits: 2 }) : "",
         oque: c.oque || "",
         equips: c.itens || c.equips || [],
         data,
-        gar: garantiaQual(data, garantia),
-        garantia,
+        gar: whichWarranty(data, warranty),
+        garantia: warranty,
         gasto: !c.id,
         noGerencia: !!c.gasto,
         calOpen: "",
       });
-      this._loadConsertos(); // outro aparelho pode ter guardado algum
+      this._loadRepairs(); // outro aparelho pode ter guardado algum
     }
 
-    _consertoData(data) {
+    _repairDate(data) {
       const f = this._form;
-      const pronta = guarantees().find(([k]) => k === f.gar);
-      this._setForm({ data, cal: null, calOpen: "", ...(pronta ? { garantia: pronta[2](data) } : f.garantia && f.garantia < data ? { gar: "lei", garantia: guarantees()[0][2](data) } : {}) });
+      const ready = guarantees().find(([k]) => k === f.gar);
+      this._setForm({ data, cal: null, calOpen: "", ...(ready ? { garantia: ready[2](data) } : f.garantia && f.garantia < data ? { gar: "lei", garantia: guarantees()[0][2](data) } : {}) });
     }
 
-    _consertoCal(qual) {
+    _repairCal(which) {
       const f = this._form;
-      const abre = f.calOpen !== qual;
-      this._setForm({ calOpen: abre ? qual : "", cal: abre ? (f[qual] || f.data).slice(0, 7) : null, calMonths: false });
+      const opens = f.calOpen !== which;
+      this._setForm({ calOpen: opens ? which : "", cal: opens ? (f[which] || f.data).slice(0, 7) : null, calMonths: false });
     }
 
-    _renderConserto() {
+    _renderRepair() {
       const f = this._form;
-      const hoje = ymd(new Date());
-      const ontem = ymd(addDays(new Date(), -1));
-      const valor = reaisDe(f.valor);
+      const today = ymd(new Date());
+      const yesterday = ymd(addDays(new Date(), -1));
+      const value = brlOf(f.valor);
       const gerencia = !!(this._consertos && this._consertos.gerencia);
-      const cal = (qual, onPick) => (f.calOpen === qual ? this._renderCal(f[qual], onPick) : nothing);
+      const cal = (which, onPick) => (f.calOpen === which ? this._renderCal(f[which], onPick) : nothing);
       return html`
         <div class="sheet-head">
           <h3 class="display">${icon("wrench", "sh-ic")}${f.id ? "Editar conserto" : f.depois ? "Quem consertou" : "Novo conserto"}</h3>
-          <button class="icon-btn" tabindex="-1" @click=${() => this._fechar()} aria-label="Fechar">${icon("x")}</button>
+          <button class="icon-btn" tabindex="-1" @click=${() => this._requestClose()} aria-label="Fechar">${icon("x")}</button>
         </div>
         <div class="field">
           <span class="flabel">${icon("hard-hat", "lbl-ic")}Quem fez</span>
-          <input type="text" class="ext-who" maxlength="60" data-obrigatorio="nome" aria-required="true" aria-label="Quem fez" aria-invalid=${this._falta === "nome" ? "true" : "false"} aria-describedby="falta-nome" .value=${f.nome} placeholder="A pessoa ou a empresa"
-            @input=${(e) => ((this._falta = ""), this._setForm({ nome: e.target.value }))} />
-          ${this._oQueFalta("nome", "Escreva quem fez.")}
-          ${f.id ? nothing : this._renderQuemJaVeio(f.nome, (c) => this._setForm({ nome: c.nome, fone: foneBR(c.fone) }))}
+          <input type="text" class="ext-who" maxlength="60" data-obrigatorio="nome" aria-required="true" aria-label="Quem fez" aria-invalid=${this._missing === "nome" ? "true" : "false"} aria-describedby="falta-nome" .value=${f.nome} placeholder="A pessoa ou a empresa"
+            @input=${(e) => ((this._missing = ""), this._setForm({ nome: e.target.value }))} />
+          ${this._whatIsMissing("nome", "Escreva quem fez.")}
+          ${f.id ? nothing : this._renderWhoAlreadyCame(f.nome, (c) => this._setForm({ nome: c.nome, fone: brPhone(c.fone) }))}
         </div>
         <label class="field">
           <span class="flabel">${icon("phone", "lbl-ic")}Telefone</span>
@@ -210,75 +210,75 @@ export const ConsertosMixin = (Base) =>
         <div class="field">
           <span class="flabel">${icon("calendar", "lbl-ic")}Quando</span>
           <div class="chip-row grid">
-            ${[[hoje, "Hoje", "sun"], [ontem, "Ontem", "calendar"]].map(([d, n, ic]) => html`<button type="button" class="pick ${f.data === d ? "on" : ""}" @click=${() => this._consertoData(d)}>${icon(ic)}<span>${n}</span></button>`)}
-            <button type="button" class="pick ${![hoje, ontem].includes(f.data) ? "on" : ""}" aria-expanded=${f.calOpen === "data" ? "true" : "false"} @click=${() => this._consertoCal("data")}>${icon("calendar")}<span>${[hoje, ontem].includes(f.data) ? "Outra data" : diaBR(f.data)}</span></button>
+            ${[[today, "Hoje", "sun"], [yesterday, "Ontem", "calendar"]].map(([d, n, ic]) => html`<button type="button" class="pick ${f.data === d ? "on" : ""}" @click=${() => this._repairDate(d)}>${icon(ic)}<span>${n}</span></button>`)}
+            <button type="button" class="pick ${![today, yesterday].includes(f.data) ? "on" : ""}" aria-expanded=${f.calOpen === "data" ? "true" : "false"} @click=${() => this._repairCal("data")}>${icon("calendar")}<span>${[today, yesterday].includes(f.data) ? "Outra data" : brDay(f.data)}</span></button>
           </div>
-          ${cal("data", (d) => this._consertoData(d > hoje ? hoje : d))}
+          ${cal("data", (d) => this._repairDate(d > today ? today : d))}
         </div>
         <div class="field">
           <span class="flabel">${icon("shield-check", "lbl-ic")}Garantia do serviço</span>
           <div class="chip-row grid">
-            ${guarantees().map(([k, n, ate]) => html`<button type="button" class="pick ${f.gar === k ? "on" : ""}" @click=${() => this._setForm({ gar: k, garantia: ate(f.data), cal: null, calOpen: "" })}>${icon("shield-check")}<span>${n}</span></button>`)}
-            <button type="button" class="pick ${f.gar === "outra" ? "on" : ""}" aria-expanded=${f.calOpen === "garantia" ? "true" : "false"} @click=${() => this._consertoCal("garantia")}>${icon("calendar")}<span>${f.gar === "outra" ? diaBR(f.garantia) : "Outra data"}</span></button>
+            ${guarantees().map(([k, n, until]) => html`<button type="button" class="pick ${f.gar === k ? "on" : ""}" @click=${() => this._setForm({ gar: k, garantia: until(f.data), cal: null, calOpen: "" })}>${icon("shield-check")}<span>${n}</span></button>`)}
+            <button type="button" class="pick ${f.gar === "outra" ? "on" : ""}" aria-expanded=${f.calOpen === "garantia" ? "true" : "false"} @click=${() => this._repairCal("garantia")}>${icon("calendar")}<span>${f.gar === "outra" ? brDay(f.garantia) : "Outra data"}</span></button>
             <button type="button" class="pick ${f.gar === "nao" ? "on" : ""}" @click=${() => this._setForm({ gar: "nao", garantia: null, cal: null, calOpen: "" })}>${icon("x")}<span>Nenhuma</span></button>
           </div>
-          ${cal("garantia", (d) => this._setForm({ garantia: d < f.data ? f.data : d, gar: garantiaQual(f.data, d < f.data ? f.data : d), cal: null, calOpen: "" }))}
-          ${f.garantia ? html`<p class="field-hint">${icon("info")}<span>Até ${diaBR(f.garantia)}${f.gar === "lei" ? ", o prazo da lei para reclamar do serviço" : ""}.</span></p>` : nothing}
+          ${cal("garantia", (d) => this._setForm({ garantia: d < f.data ? f.data : d, gar: whichWarranty(f.data, d < f.data ? f.data : d), cal: null, calOpen: "" }))}
+          ${f.garantia ? html`<p class="field-hint">${icon("info")}<span>Até ${brDay(f.garantia)}${f.gar === "lei" ? ", o prazo da lei para reclamar do serviço" : ""}.</span></p>` : nothing}
         </div>
         ${f.noGerencia
           ? html`<p class="field-hint">${icon("wallet")}<span>O gasto já foi para o GerencIA. Se o valor mudar, mude lá também.</span></p>`
-          : gerencia && valor
+          : gerencia && value
             ? html`<div class="row switch-row conserto-gasto">
                 <div class="grow"><div class="label">${icon("wallet", "lbl-ic")}Lançar no GerencIA</div><div class="hint" style="white-space:normal">Entra como despesa paga, no dia do conserto.</div></div>
                 <label class="switch"><input type="checkbox" switch role="switch" .checked=${!!f.gasto} @change=${(e) => this._setForm({ gasto: e.target.checked })} aria-label="Lançar no GerencIA" /><span class="track"></span></label>
               </div>`
             : nothing}
-        ${this._avisoSalvar(f)}
+        ${this._noticeSave(f)}
         <div class="sheet-actions">
-          ${f.id ? html`<button class="btn danger" ?disabled=${!!f.busy} @click=${() => this._apagaConserto(f.id)} aria-label="Apagar">${icon("trash")}</button>` : nothing}
+          ${f.id ? html`<button class="btn danger" ?disabled=${!!f.busy} @click=${() => this._deletesRepair(f.id)} aria-label="Apagar">${icon("trash")}</button>` : nothing}
           ${f.depois ? html`<button class="btn outline" ?disabled=${!!f.busy} @click=${() => this._closeSheet()}>${icon("x")}Agora não</button>` : nothing}
-          <button class="btn primary" ?disabled=${!!f.busy} @click=${() => this._saveConserto()}>${this._icSalva(f, "salvar", "check")}Salvar</button>
+          <button class="btn primary" ?disabled=${!!f.busy} @click=${() => this._saveRepair()}>${this._icSave(f, "salvar", "check")}Salvar</button>
         </div>
       `;
     }
 
-    async _saveConserto() {
+    async _saveRepair() {
       const f = this._form;
       if (f.busy) return;
       if (!f.nome.trim()) {
-        this._falta = "nome";
+        this._missing = "nome";
         this.requestUpdate();
         await this.updateComplete;
         const el = this.renderRoot && this.renderRoot.querySelector(".sheet [data-obrigatorio]");
         if (el) el.scrollIntoView({ block: "center" });
         return;
       }
-      if (!foneServe(f.fone)) return this._salvaDiz({ erro: "Confira o telefone: ele precisa do DDD." });
-      const valor = reaisDe(f.valor);
-      const gasto = !!(f.gasto && valor && !f.noGerencia && this._consertos && this._consertos.gerencia);
+      if (!phoneWorks(f.fone)) return this._saveSays({ erro: "Confira o telefone: ele precisa do DDD." });
+      const value = brlOf(f.valor);
+      const expense = !!(f.gasto && value && !f.noGerencia && this._consertos && this._consertos.gerencia);
       this._setForm({ busy: "salvar", erro: "" });
       let r;
       try {
         r = await this.hass.callWS({
           type: "resolvia/consertos/set",
-          n: numero(),
-          gasto,
-          conserto: { ...(f.id ? { id: f.id } : {}), nome: f.nome, fone: f.fone, valor: valor || null, oque: f.oque, itens: f.equips, data: f.data, garantia: f.garantia },
+          n: number(),
+          gasto: expense,
+          conserto: { ...(f.id ? { id: f.id } : {}), nome: f.nome, fone: f.fone, valor: value || null, oque: f.oque, itens: f.equips, data: f.data, garantia: f.garantia },
         });
       } catch (err) {
-        if (this._sheet === "conserto") this._setForm({ busy: "", erro: naoDeu("Não consegui guardar o conserto.", err) });
+        if (this._sheet === "conserto") this._setForm({ busy: "", erro: failedMsg("Não consegui guardar o conserto.", err) });
         return;
       }
       this._consertos = r;
       this._haptic("success");
       if (this._sheet === "conserto") this._closeSheet();
-      this._showToast(r.falhou ? `Conserto guardado, sem o gasto. ${r.falhou}` : gasto ? "Conserto guardado. O gasto foi para o GerencIA." : "Conserto guardado");
+      this._showToast(r.falhou ? `Conserto guardado, sem o gasto. ${r.falhou}` : expense ? "Conserto guardado. O gasto foi para o GerencIA." : "Conserto guardado");
     }
 
-    async _apagaConserto(id) {
-      const era = this._consertosLista().find((c) => c.id === id);
+    async _deletesRepair(id) {
+      const was = this._repairsList().find((c) => c.id === id);
       this._closeSheet();
-      if (!era) return;
+      if (!was) return;
       try {
         this._consertos = await this.hass.callWS({ type: "resolvia/consertos/del", conserto: id });
         this.requestUpdate();
@@ -286,44 +286,44 @@ export const ConsertosMixin = (Base) =>
           label: "Desfazer",
           run: async () => {
             try {
-              this._consertos = await this.hass.callWS({ type: "resolvia/consertos/set", n: numero(), conserto: era, volta: true });
+              this._consertos = await this.hass.callWS({ type: "resolvia/consertos/set", n: number(), conserto: was, volta: true });
               this.requestUpdate();
             } catch (err) {
-              this._showToast(naoDeu("O conserto não voltou.", err));
+              this._showToast(failedMsg("O conserto não voltou.", err));
             }
           },
         });
       } catch (err) {
-        this._showToast(naoDeu("Não consegui apagar o conserto.", err));
+        this._showToast(failedMsg("Não consegui apagar o conserto.", err));
       }
     }
 
     // ------------------------------------------------------------ Mais › Consertos
 
-    _consertosStatus() {
-      const l = this._consertosLista();
+    _repairsStatus() {
+      const l = this._repairsList();
       const na = l.filter((c) => c.garantia && dayDiff(c.garantia) >= 0).length;
       return l.length ? { text: `${plural(l.length, "conserto", "consertos")}${na ? ` · ${na} na garantia` : ""}` } : null;
     }
 
-    _renderConsertos() {
-      const l = this._consertosLista();
+    _renderRepairs() {
+      const l = this._repairsList();
       return html`<div class="panel" id="consertos">
         ${this._secHead("wrench", "Quem consertou")}
         ${l.length
           ? html`<div class="data-list consertos">
               ${l.map((c) => html`<div class="data-item">
-                <button type="button" class="conserto" @click=${() => this._abreConserto(c)}>
+                <button type="button" class="conserto" @click=${() => this._openRepair(c)}>
                   <b>${c.nome}</b>
                   ${c.oque ? html`<span>${c.oque}</span>` : nothing}
-                  <span>${[...this._consertoItens(c), diaBR(c.data), reaisBR(c.valor)].filter(Boolean).join(" · ")}</span>
-                  ${this._garantiaDiz(c)}
+                  <span>${[...this._repairItems(c), brDay(c.data), brlBR(c.valor)].filter(Boolean).join(" · ")}</span>
+                  ${this._warrantySays(c)}
                 </button>
-                ${this._consertoZap(c)}
+                ${this._repairWhatsapp(c)}
               </div>`)}
             </div>`
           : html`<p class="sheet-note top">${this._consertos ? "Nenhum conserto guardado. Ao concluir um serviço externo, o ResolvIA pergunta quem fez." : "Carregando…"}</p>`}
       </div>
-      <div class="btn-row sec-actions nova-fim"><button class="btn nova" @click=${() => this._abreConserto()}>${icon("plus")}Novo conserto</button></div>`;
+      <div class="btn-row sec-actions nova-fim"><button class="btn nova" @click=${() => this._openRepair()}>${icon("plus")}Novo conserto</button></div>`;
     }
   };

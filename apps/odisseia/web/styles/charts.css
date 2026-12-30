@@ -132,7 +132,7 @@
 .side-h { display: flex; align-items: baseline; justify-content: space-between; padding: 22px 10px 8px; font: 600 17px/1.2 var(--font-d); }
 .side-h small { font: 400 13px/1.2 var(--font); color: var(--muted); }
 .side-num { flex: none; margin-left: auto; font: 500 15px/1 var(--font-d); color: var(--muted); }
-/* As Categorias na barra do lado, com as medidas das Listas do ResolvIA. A letra dos nomes é a que o letraLado mediu (data-letra); o .comprido é o
+/* As Categorias na barra do lado, com as medidas das Listas do ResolvIA. A letra dos nomes é a que o sideFont mediu (data-letra); o .comprido é o
    nome que não cabe numa linha nem com a menor */
 .side-busca { display: flex; align-items: center; gap: 8px; margin: 0 4px 8px; padding: 0 10px; min-height: 40px; border: 1px solid var(--field-line); border-radius: var(--r-ctl); background: var(--card-2); }
 .side-busca:focus-within { border-color: var(--accent); }

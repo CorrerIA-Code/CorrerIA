@@ -1,5 +1,5 @@
 """O código do boleto (a linha digitável ou o código de barras, do banco e da conta de consumo) e o Pix copia e cola: o tipo, o valor e o
-vencimento que ele traz e se os dígitos de conferência batem. Só conta: nada de rede nem de IA. A tela faz a mesma conta (`lerCodigo`),
+vencimento que ele traz e se os dígitos de conferência batem. Só conta: nada de rede nem de IA. A tela faz a mesma conta (`read_code`),
 para a câmera e para o campo; mudou aqui, mude lá (o tests/test_payment_code.py compara as duas)."""
 import re
 from datetime import date, timedelta
@@ -9,13 +9,13 @@ from services import calc
 MAX = 700  # um Pix com o endereço do banco não passa disso
 
 
-class CodigoErrado(ValueError):
+class WrongCode(ValueError):
     """O texto não é um código que dá para pagar; a mensagem vai para a tela."""
 
 
-INCOMPLETO = "Falta um pedaço do código. Copie de novo, do começo ao fim."
-NAO_BATE = "Os números do código não batem. Confira ou copie de novo."
-NAO_E = "Isso não parece um código de boleto nem de Pix."
+INCOMPLETE = "Falta um pedaço do código. Copie de novo, do começo ao fim."
+DOES_NOT_MATCH = "Os números do código não batem. Confira ou copie de novo."
+IS_NOT = "Isso não parece um código de boleto nem de Pix."
 
 
 def _mod10(s):
@@ -27,57 +27,57 @@ def _mod10(s):
     return (10 - t % 10) % 10
 
 
-def _mod11(s, banco):
+def _mod11(s, bank):
     """O dígito geral: 2 a 9 da direita para a esquerda. No boleto do banco, 0, 10 e 11 viram 1; na conta de consumo, 10 e 11 viram 0."""
     r = 11 - sum(int(c) * (2 + i % 8) for i, c in enumerate(reversed(s))) % 11
-    if banco:
+    if bank:
         return 1 if r in (0, 10, 11) else r
     return 0 if r in (10, 11) else r
 
 
-def _vence(fator):
+def _due(factor):
     """O vencimento pelo fator: dias desde 07/10/1997 até 9999; em 22/02/2025, a contagem recomeçou em 1000. 0000: sem vencimento."""
-    f = int(fator)
+    f = int(factor)
     return (date(2025, 2, 22) + timedelta(days=f - 1000)).isoformat() if f >= 1000 else None
 
 
-def _do_banco(d):
+def _of_database(d):
     if len(d) == 47:
-        campos = (d[0:9], d[9]), (d[10:20], d[20]), (d[21:31], d[31])
-        if any(_mod10(c) != int(dv) for c, dv in campos):
-            raise CodigoErrado(NAO_BATE)
-        barras = d[0:4] + d[32] + d[33:47] + d[4:9] + d[10:20] + d[21:31]
+        fields = (d[0:9], d[9]), (d[10:20], d[20]), (d[21:31], d[31])
+        if any(_mod10(c) != int(dv) for c, dv in fields):
+            raise WrongCode(DOES_NOT_MATCH)
+        bars = d[0:4] + d[32] + d[33:47] + d[4:9] + d[10:20] + d[21:31]
     else:
-        barras = d
-    if _mod11(barras[:4] + barras[5:], True) != int(barras[4]):
-        raise CodigoErrado(NAO_BATE)
-    return barras
+        bars = d
+    if _mod11(bars[:4] + bars[5:], True) != int(bars[4]):
+        raise WrongCode(DOES_NOT_MATCH)
+    return bars
 
 
-def _de_consumo(d):
+def _from_usage(d):
     if d[2] not in "6789":
-        raise CodigoErrado(NAO_BATE)
-    conta = _mod10 if d[2] in "67" else (lambda s: _mod11(s, False))
+        raise WrongCode(DOES_NOT_MATCH)
+    account = _mod10 if d[2] in "67" else (lambda s: _mod11(s, False))
     if len(d) == 48:
-        blocos = [(d[i:i + 11], d[i + 11]) for i in range(0, 48, 12)]
-        if any(conta(b) != int(dv) for b, dv in blocos):
-            raise CodigoErrado(NAO_BATE)
-        barras = "".join(b for b, _ in blocos)
+        blocks = [(d[i:i + 11], d[i + 11]) for i in range(0, 48, 12)]
+        if any(account(b) != int(dv) for b, dv in blocks):
+            raise WrongCode(DOES_NOT_MATCH)
+        bars = "".join(b for b, _ in blocks)
     else:
-        barras = d
-    if conta(barras[:3] + barras[4:]) != int(barras[3]):
-        raise CodigoErrado(NAO_BATE)
-    return barras
+        bars = d
+    if account(bars[:3] + bars[4:]) != int(bars[3]):
+        raise WrongCode(DOES_NOT_MATCH)
+    return bars
 
 
-def _linha(barras):
+def _row(bars):
     """A linha digitável de um código de barras: é ela que o aplicativo do banco aceita colada."""
-    if barras[0] == "8":
-        conta = _mod10 if barras[2] in "67" else (lambda s: _mod11(s, False))
-        return "".join(b + str(conta(b)) for b in (barras[i:i + 11] for i in range(0, 44, 11)))
-    livre = barras[19:]
-    c1, c2, c3 = barras[:4] + livre[:5], livre[5:15], livre[15:25]
-    return f"{c1}{_mod10(c1)}{c2}{_mod10(c2)}{c3}{_mod10(c3)}{barras[4]}{barras[5:19]}"
+    if bars[0] == "8":
+        account = _mod10 if bars[2] in "67" else (lambda s: _mod11(s, False))
+        return "".join(b + str(account(b)) for b in (bars[i:i + 11] for i in range(0, 44, 11)))
+    free = bars[19:]
+    c1, c2, c3 = bars[:4] + free[:5], free[5:15], free[15:25]
+    return f"{c1}{_mod10(c1)}{c2}{_mod10(c2)}{c3}{_mod10(c3)}{bars[4]}{bars[5:19]}"
 
 
 def _crc16(s):
@@ -103,54 +103,54 @@ def _tlv(s):
 
 def _pix(s):
     if not re.search(r"6304[0-9A-Fa-f]{4}$", s):
-        raise CodigoErrado(INCOMPLETO)
+        raise WrongCode(INCOMPLETE)
     if _crc16(s[:-4]) != s[-4:].upper():
-        raise CodigoErrado(NAO_BATE)
-    campos = _tlv(s)
-    v = campos.get("54", "")
-    valor = round(float(v), 2) if re.fullmatch(r"\d{1,10}(\.\d{1,2})?", v) else 0
-    return {"tipo": "pix", "codigo": s, "valor": valor or None, "vence": None}
+        raise WrongCode(DOES_NOT_MATCH)
+    fields = _tlv(s)
+    v = fields.get("54", "")
+    value = round(float(v), 2) if re.fullmatch(r"\d{1,10}(\.\d{1,2})?", v) else 0
+    return {"tipo": "pix", "codigo": s, "valor": value or None, "vence": None}
 
 
-def ler(texto):
-    """{tipo: "banco" | "consumo" | "pix", codigo: o que se cola no banco, valor ou None, vence: AAAA-MM-DD ou None}. CodigoErrado: não dá."""
-    s = " ".join(str(texto or "").split())
+def read(text):
+    """{tipo: "banco" | "consumo" | "pix", codigo: o que se cola no banco, valor ou None, vence: AAAA-MM-DD ou None}. WrongCode: não dá."""
+    s = " ".join(str(text or "").split())
     if not s or len(s) > MAX:
-        raise CodigoErrado(NAO_E)
+        raise WrongCode(IS_NOT)
     if s.startswith("0002"):
         return _pix(s)
     if re.search(r"[^\d .\-]", s):
-        raise CodigoErrado(NAO_E)
+        raise WrongCode(IS_NOT)
     d = re.sub(r"\D", "", s)
     if len(d) < 30:
-        raise CodigoErrado(NAO_E)
+        raise WrongCode(IS_NOT)
     if d[0] == "8" and len(d) in (44, 48):
-        b = _de_consumo(d)
+        b = _from_usage(d)
         # 6 e 8: o valor em reais; 7 e 9: uma quantidade, que não é o valor. O vencimento é opcional e não dá para saber se está lá
-        return {"tipo": "consumo", "codigo": _linha(b), "valor": int(b[4:15]) / 100 or None if b[2] in "68" else None, "vence": None}
+        return {"tipo": "consumo", "codigo": _row(b), "valor": int(b[4:15]) / 100 or None if b[2] in "68" else None, "vence": None}
     if d[0] != "8" and len(d) in (44, 47):
-        b = _do_banco(d)
-        return {"tipo": "banco", "codigo": _linha(b), "valor": int(b[9:19]) / 100 or None, "vence": _vence(b[5:9])}
-    raise CodigoErrado(INCOMPLETO)
+        b = _of_database(d)
+        return {"tipo": "banco", "codigo": _row(b), "valor": int(b[9:19]) / 100 or None, "vence": _due(b[5:9])}
+    raise WrongCode(INCOMPLETE)
 
 
-def _mesmo_dia(vence, data):
+def _same_day(due, data):
     """O dia do código é o da conta? No fim de semana e no feriado, vale o dia útil do lado."""
-    v = date.fromisoformat(vence)
-    return str(data or "")[:10] in {d.isoformat() for d in (v, calc.ajusta_fds(v, "seg"), calc.ajusta_fds(v, "sex"))}
+    v = date.fromisoformat(due)
+    return str(data or "")[:10] in {d.isoformat() for d in (v, calc.adjust_weekend(v, "seg"), calc.adjust_weekend(v, "sex"))}
 
 
-def conferir(l):
+def check(l):
     """O que dizer antes de pagar o lançamento com código: o que não bate, ou que não deu para conferir. "": está tudo certo."""
     try:
-        c = ler(l.get("codigo"))
-    except CodigoErrado as e:
+        c = read(l.get("codigo"))
+    except WrongCode as e:
         return str(e)
     if c["valor"] is None:
         return f"{'O Pix' if c['tipo'] == 'pix' else 'O código'} não traz o valor. Confira no banco."
-    dif = []
+    diff = []
     if abs(c["valor"] - calc.num(l.get("valor"))) > 0.005:
-        dif.append(f"é de {calc.fmt_brl(c['valor'])}")
-    if c["vence"] and not _mesmo_dia(c["vence"], l.get("data")):
-        dif.append(f"vence em {date.fromisoformat(c['vence']):%d/%m/%Y}")
-    return f"Confira antes de pagar: o código {' e '.join(dif)}." if dif else ""
+        diff.append(f"é de {calc.fmt_brl(c['valor'])}")
+    if c["vence"] and not _same_day(c["vence"], l.get("data")):
+        diff.append(f"vence em {date.fromisoformat(c['vence']):%d/%m/%Y}")
+    return f"Confira antes de pagar: o código {' e '.join(diff)}." if diff else ""

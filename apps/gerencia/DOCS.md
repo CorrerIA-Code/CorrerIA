@@ -1003,7 +1003,7 @@ actions:
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/database.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Dados
 
-Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup são de todos. **Baixar banco**, **Importar**, **Ver backups**, **Versões anteriores** e **Começar do zero** aparecem só para quem administra o Home Assistant.
+Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup são de todos. **Baixar banco de dados**, **Importar**, **Ver backups**, **Versões anteriores** e **Começar do zero** aparecem só para quem administra o Home Assistant.
 
 ### Exportar
 
@@ -1016,7 +1016,7 @@ Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup sã
 
 Os CSV abrem no Excel e no Google Planilhas. As senhas dos PDFs não vão.
 
-**Baixar banco**: uma cópia do banco de dados (SQLite), para consultar. O Importar não lê esse arquivo. Veja **O banco de dados**, abaixo.
+**Baixar banco de dados**: uma cópia do banco de dados (SQLite), para consultar. O Importar não lê esse arquivo. Veja **O banco de dados**, abaixo.
 
 ### Backup na pasta share
 
@@ -1059,7 +1059,7 @@ O Começar do zero funciona também com o arquivo estragado: o antigo fica numa 
 Tudo fica num banco SQLite, o `/data/gerencia.db`, que entra no backup do Home Assistant. As imagens dos investimentos ficam em `/data/fotos`, e as senhas dos PDFs, em `/data/senhas_pdf.json`, fora das exportações e dos backups da pasta share.
 
 - **A cópia do dia**: uma vez por dia, o GerencIA guarda uma cópia do banco ao lado (`/data/gerencia-copia.db`). Se o banco estragar, o que não abrir volta dela.
-- **Baixar banco**, em **Exportar**: uma cópia para abrir num programa como o DB Browser for SQLite, que é grátis. O Excel e o Power BI abrem com o driver ODBC do SQLite. Use as visões, que já têm as colunas com nome. Mudar esse arquivo não muda nada no GerencIA.
+- **Baixar banco de dados**, em **Exportar**: uma cópia para abrir num programa como o DB Browser for SQLite, que é grátis. O Excel e o Power BI abrem com o driver ODBC do SQLite. Use as visões, que já têm as colunas com nome. Mudar esse arquivo não muda nada no GerencIA.
   - As visões: `v_lancamentos`, `v_fixos`, `v_contas`, `v_categorias`, `v_investimentos`, `v_patrimonio`, `v_horas`, `v_beneficios`, `v_cofrinhos`, `v_financiamentos` e `v_uso_ia`.
 - **Os arquivos de antes do banco**: em quem já usava o GerencIA sem o banco de dados, a primeira abertura passa tudo para ele. Os arquivos de antes ficam em `/data/antes-do-sqlite`, e o GerencIA nunca os apaga. Se algo não bater (falta de espaço, por exemplo), o GerencIA continua com os arquivos de antes, avisa na aba **Dados** e tenta de novo quando reiniciar.
 - **Voltar a uma versão do GerencIA sem o banco**: antes, toque em **Baixar ZIP**. Na versão antiga, use o **Importar** com esse arquivo. Ao atualizar de novo, vale o que foi usado por último, e o outro fica em **Versões anteriores**.

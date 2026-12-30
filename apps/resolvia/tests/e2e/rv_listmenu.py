@@ -36,11 +36,11 @@ async def main():
         async def go(path):  # the panel's own navigation (outside the Home Assistant it lives in history.state)
             await a.evaluate("(el, p) => el._go(p)", path); await pg.wait_for_timeout(600)
         check("Casa" in await cards(), f"Casa is on the start screen ({await cards()})")
-        async def personalizar(lid="todo.casa"):  # Mais › Listas › the list (the same sheet)
+        async def customize(lid="todo.casa"):  # Mais › Listas › the list (the same sheet)
             await a.evaluate("(el, id) => el._openCustomize(el._list(id))", lid); await pg.wait_for_timeout(350)
         labels = lambda: a.locator(".lists-panel .row .label").all_inner_texts()
-        # As cores em botões com o nome (o colorPicker do look.js), e o Sem cor em cima delas
-        async def cor():
+        # As cores em botões com o nome (o color_picker do look.js), e o Sem cor em cima delas
+        async def color():
             return [t.strip() for t in await sheet.locator(".field:has(> .tag-swatches) :is(.tsw.on, .pick.on)").all_inner_texts()]
 
         # ---- the list page has no ⋯ any more
@@ -52,23 +52,23 @@ async def main():
         await go("/listas")
         await a.locator(".lists-panel .row .grow", has_text="Casa").first.click(); await pg.wait_for_timeout(350)
         # Cor and Ícone fold by the title, like the other fields of choices (kept on the device)
-        for nome, grade in (("Cor", ".tag-swatches"), ("Ícone", ".icon-grid")):
-            f = sheet.locator(f".field:has(> .flabel:text-is('{nome}'))")
+        for name, grid in (("Cor", ".tag-swatches"), ("Ícone", ".icon-grid")):
+            f = sheet.locator(f".field:has(> .flabel:text-is('{name}'))")
             lab = f.locator(":scope > .flabel")
-            check(await lab.get_attribute("role") == "button" and await lab.get_attribute("aria-expanded") == "true", f"{nome} folds, open at first")
+            check(await lab.get_attribute("role") == "button" and await lab.get_attribute("aria-expanded") == "true", f"{name} folds, open at first")
             await lab.click(); await pg.wait_for_timeout(200)
-            check(await lab.get_attribute("aria-expanded") == "false" and not await f.locator(grade).is_visible(), f"{nome} closed: only the title")
+            check(await lab.get_attribute("aria-expanded") == "false" and not await f.locator(grid).is_visible(), f"{name} closed: only the title")
         kept = await pg.evaluate("() => JSON.parse(localStorage.getItem('resolvia-campos') || '[]')")
         check({"Cor", "Ícone"} <= set(kept), f"kept on the device ({kept})")
         await sheet.screenshot(path=f"{SP}/shots/rvm-personalizar-fechado.png")
-        for nome in ("Cor", "Ícone"):
-            await sheet.locator(f".field > .flabel:text-is('{nome}')").click(); await pg.wait_for_timeout(150)
+        for name in ("Cor", "Ícone"):
+            await sheet.locator(f".field > .flabel:text-is('{name}')").click(); await pg.wait_for_timeout(150)
         check(await sheet.locator(".tag-swatches").is_visible() and await sheet.locator(".icon-grid").is_visible(), "open again")
         await sheet.locator(".field textarea").fill("Casa da praia")
         await sheet.get_by_role("radio", name="Azul", exact=True).click()
         await sheet.locator(".icon-grid .ig").nth(3).click(); await pg.wait_for_timeout(200)
         check(await sheet.locator(".preview-tile").count() == 0, "no card repeating the name")
-        check(await cor() == ["Azul"] and await sheet.locator(".tsw.on").get_attribute("aria-checked") == "true", f"the chosen color is checked ({await cor()})")
+        check(await color() == ["Azul"] and await sheet.locator(".tsw.on").get_attribute("aria-checked") == "true", f"the chosen color is checked ({await color()})")
         await sheet.screenshot(path=f"{SP}/shots/rvm-customize.png")
         await sheet.locator(".btn.primary", has_text="Salvar").click(); await pg.wait_for_timeout(600)
         check("Casa da praia" in await labels(), f"Mais › Listas shows the new name ({await labels()})")
@@ -78,7 +78,7 @@ async def main():
         check("#2" in (style or "") or "--c:" in (style or ""), f"the card has its color ({(style or '')[:40]})")
 
         # ---- Sem cor and Sem ícone (the first choice of each), and the icons of Mostrar a lista and Controlar prazos
-        await personalizar()
+        await customize()
         for lab in ("Mostrar a lista", "Controlar prazos"):
             n = await sheet.locator(".row .label", has_text=lab).locator("svg.lbl-ic").count()
             check(n == 1, f"{lab} has its icon, like the other options")
@@ -87,7 +87,7 @@ async def main():
         check(box[0] == 1 and box[1] == 26 and box[2] >= 2 and box[3], f"Opções: the items in the recessed box ({box})")
         await sheet.get_by_role("button", name="Sem cor", exact=True).click()
         await sheet.get_by_label("Sem ícone", exact=True).click(); await pg.wait_for_timeout(200)
-        check(await cor() == ["Sem cor"], f"Sem cor is checked ({await cor()})")
+        check(await color() == ["Sem cor"], f"Sem cor is checked ({await color()})")
         check(await sheet.locator(".ig.on").get_attribute("aria-label") == "Sem ícone", "Sem ícone is checked")
         await sheet.screenshot(path=f"{SP}/shots/rvm-sem.png")
         await sheet.locator(".btn.primary", has_text="Salvar").click(); await pg.wait_for_timeout(600)
@@ -97,14 +97,14 @@ async def main():
         check(await card.locator(".tile").count() == 0, "the card has no icon, kept after reloading")
         check("var(--rv-text-2)" in style and "#" not in style, f"nor a color of the palette ({style[:60]})")
         await card.click(); await pg.wait_for_timeout(500)
-        await personalizar()
-        check(await cor() == ["Sem cor"] and await sheet.locator(".ig.on").get_attribute("aria-label") == "Sem ícone", "reopened: Sem cor and Sem ícone")
+        await customize()
+        check(await color() == ["Sem cor"] and await sheet.locator(".ig.on").get_attribute("aria-label") == "Sem ícone", "reopened: Sem cor and Sem ícone")
 
         # ---- Padrão: back to the name of the Home Assistant (and the color and icon of before)
         await sheet.locator(".btn", has_text="Padrão").click(); await pg.wait_for_timeout(150)
-        check(len(await cor()) == 1 and await cor() != ["Sem cor"] and await sheet.locator(".ig.on").get_attribute("aria-label") != "Sem ícone", "Padrão gives back a color and the icon")
+        check(len(await color()) == 1 and await color() != ["Sem cor"] and await sheet.locator(".ig.on").get_attribute("aria-label") != "Sem ícone", "Padrão gives back a color and the icon")
         await sheet.locator(".btn.primary", has_text="Salvar").click(); await pg.wait_for_timeout(600)
-        await personalizar()
+        await customize()
         await sheet.locator(".btn", has_text="Padrão").click(); await pg.wait_for_timeout(150)
         check(await sheet.locator(".field textarea").input_value() == "", "Padrão clears the name")
         await sheet.locator(".btn.primary", has_text="Salvar").click(); await pg.wait_for_timeout(600)
@@ -118,12 +118,12 @@ async def main():
         check("Casa" not in got and "Shopping list" in got, f"hidden from the start screen, the others still there ({got})")
         await go("/listas")
         # Sem a linha «N listas · 1 oculta» embaixo do título; A oculta fica no cartão Inativas, com 1
-        inativas = " ".join((await a.locator("#listas-inativas > .mais-head").inner_text()).split())
-        check(inativas == "Inativas 1", f"Mais › Listas counts it as hidden ({inativas})")
-        await personalizar()
-        mostrar = sheet.locator(".row:has(.label:text-is('Mostrar a lista')) input")
-        check(not await mostrar.is_checked(), "Personalizar: Mostrar a lista off")
-        await mostrar.click(); await sheet.locator(".btn.primary", has_text="Salvar").click(); await pg.wait_for_timeout(600)
+        inactive_list = " ".join((await a.locator("#listas-inativas > .mais-head").inner_text()).split())
+        check(inactive_list == "Inativas 1", f"Mais › Listas counts it as hidden ({inactive_list})")
+        await customize()
+        show = sheet.locator(".row:has(.label:text-is('Mostrar a lista')) input")
+        check(not await show.is_checked(), "Personalizar: Mostrar a lista off")
+        await show.click(); await sheet.locator(".btn.primary", has_text="Salvar").click(); await pg.wait_for_timeout(600)
         await go("/minhas-listas")
         check("Casa" in await cards(), "back on the start screen")
 

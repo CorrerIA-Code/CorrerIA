@@ -13,212 +13,212 @@ import state
 import contextlib
 
 # A fila das buscas. Nenhum pedido é recusado: o Buscar ofertas e o Comparar preço entram na FILA, e os itens, cada um com o seu estado em
-# BUSCA_ITENS (fila, buscando, pronto ou erro, com a mensagem). O _anda_fila começa o próximo, na ordem em que vieram, quando nenhuma busca
-# está rodando (os itens da fila vão juntos, até MAX_FOCADA). Uma por vez, porque todas gravam as mesmas ofertas e perguntam às mesmas
+# SEARCH_ITEMS (fila, buscando, pronto ou erro, com a mensagem). O _advance_queue começa o próximo, na ordem em que vieram, quando nenhuma busca
+# está rodando (os itens da fila vão juntos, até MAX_FOCUSED). Uma por vez, porque todas gravam as mesmas ofertas e perguntam às mesmas
 # lojas.
-# A busca que passa do tempo dela (BUSCA_TEMPO: presa num site que não responde e não cai) solta a vez (busca_ocupada), e os itens dela
+# A busca que passa do tempo dela (TIME_SEARCH: presa num site que não responde e não cai) solta a vez (busy_search), e os itens dela
 # viram erro; a que termina depois disso não mexe na vez da seguinte (BUSCA["vez"]).
-FILA = []  # [{"tipo": "tudo" | "comparar" | "marcas", "arg", "em"}]
-BUSCA_ITENS = {}  # norm(nome) -> {"nome", "estado", "msg", "em"}
-BUSCA_TEMPO = {"tudo": 30 * 60, "comparar": 6 * 60, "itens": 6 * 60, "marcas": 6 * 60}
-ITEM_GUARDA = 15 * 60  # o pronto e o erro ficam um tempo, para a página ler (e o card mostrar o erro)
-NAO_RESPONDERAM = "As lojas não responderam. Tente de novo."
-NAO_RESPONDERAM_NEM_IA = "As lojas não responderam, e "  # e o que houve com a IA
+QUEUE = []  # [{"tipo": "tudo" | "comparar" | "marcas", "arg", "em"}]
+SEARCH_ITEMS = {}  # norm(nome) -> {"nome", "estado", "msg", "em"}
+TIME_SEARCH = {"tudo": 30 * 60, "comparar": 6 * 60, "itens": 6 * 60, "marcas": 6 * 60}
+ITEM_GUARD = 15 * 60  # o pronto e o erro ficam um tempo, para a página ler (e o card mostrar o erro)
+DID_NOT_REPLY = "As lojas não responderam. Tente de novo."
+NOT_EVEN_AI_REPLIED = "As lojas não responderam, e "  # e o que houve com a IA
 
 
-def _depois_do_e(e):
+def _after_and(e):
     """A frase de um erro no meio de outra: sem a maiúscula do começo, fora nos nomes (Claude, EconomIA)."""
     t = str(e)
     return t[0].lower() + t[1:] if t[:2] in ("A ", "O ", "Es", "Nã") else t
 
 
-RESPOSTAS = {"ok": 0, "falhou": 0}  # os pedidos aos sites das lojas na busca de agora: os que responderam e os que não
+RESPONSES = {"ok": 0, "falhou": 0}  # os pedidos aos sites das lojas na busca de agora: os que responderam e os que não
 
 
-def _conta_fonte(ok):
-    RESPOSTAS["ok" if ok else "falhou"] += 1
+def _count_source(ok):
+    RESPONSES["ok" if ok else "falhou"] += 1
 
 
-def busca_ocupada():
+def busy_search():
     """Se uma busca está rodando de verdade (chame com a trava). A que passou do tempo dela sem terminar solta a vez."""
-    if state.BUSCA["rodando"] and time.time() > (state.BUSCA.get("expira") or float("inf")):
-        settings.log(f"a busca ({state.BUSCA.get('tipo') or 'busca'}) passou do tempo sem terminar: solta a vez")
-        state.BUSCA.update({"rodando": False, "etapa": None, "erro": "A busca demorou demais e parou. Tente de novo.", "terminou_em": dates.agora(),
-                      "vez": (state.BUSCA.get("vez") or 0) + 1})
-        for e in BUSCA_ITENS.values():
+    if state.SEARCH["rodando"] and time.time() > (state.SEARCH.get("expira") or float("inf")):
+        settings.log(f"a busca ({state.SEARCH.get('tipo') or 'busca'}) passou do tempo sem terminar: solta a vez")
+        state.SEARCH.update({"rodando": False, "etapa": None, "erro": "A busca demorou demais e parou. Tente de novo.", "terminou_em": dates.now(),
+                      "vez": (state.SEARCH.get("vez") or 0) + 1})
+        for e in SEARCH_ITEMS.values():
             if e["estado"] == "buscando":
-                e.update(estado="erro", msg=NAO_RESPONDERAM, em=time.time())
-    return state.BUSCA["rodando"]
+                e.update(estado="erro", msg=DID_NOT_REPLY, em=time.time())
+    return state.SEARCH["rodando"]
 
 
-def _ocupada():
-    """busca_ocupada com a trava."""
-    with state.trava:
-        return busca_ocupada()
+def _is_busy():
+    """busy_search com a trava."""
+    with state.lock:
+        return busy_search()
 
 
-def _ocupa(tipo, oferta=None):
+def _occupy(kind, offer=None):
     """Marca a busca como rodando (com a trava): o tempo dela, uma vez nova e a oferta do Comparar."""
-    state.BUSCA.update({"rodando": True, "tipo": tipo, "desde": time.time(), "expira": time.time() + BUSCA_TEMPO[tipo], "vez": (state.BUSCA.get("vez") or 0) + 1,
-                  "oferta": oferta})
+    state.SEARCH.update({"rodando": True, "tipo": kind, "desde": time.time(), "expira": time.time() + TIME_SEARCH[kind], "vez": (state.SEARCH.get("vez") or 0) + 1,
+                  "oferta": offer})
 
 
-def _solta(minha):
+def _release(my_own):
     """O fim de uma busca: solta a vez só se ainda é dela; depois, a próxima da fila."""
-    with state.trava:
-        if state.BUSCA.get("vez") == minha:
-            silent_stores.anota_mudas()
-            state.BUSCA.update({"rodando": False, "etapa": None, "terminou_em": dates.agora()})
-    _anda_fila()
+    with state.lock:
+        if state.SEARCH.get("vez") == my_own:
+            silent_stores.note_silent()
+            state.SEARCH.update({"rodando": False, "etapa": None, "terminou_em": dates.now()})
+    _advance_queue()
 
 
-def _marca_itens_msg(res):
+def _mark_items_msg(res):
     """{nome: msg} no item que segue buscando ("online", os sites já acharam e a IA procura no online)."""
-    with state.trava:
+    with state.lock:
         for n, msg in res.items():
-            e = BUSCA_ITENS.get(text.norm(n))
+            e = SEARCH_ITEMS.get(text.norm(n))
             if e and e["estado"] == "buscando":
                 e["msg"] = msg
 
 
-def _marca_itens(res):
+def _mark_items(res):
     """{nome: (estado, msg)}: o resultado de cada item que estava buscando (o pedido pelo CorrerIA não entra aqui)."""
-    with state.trava:
+    with state.lock:
         for n, (est, msg) in res.items():
-            e = BUSCA_ITENS.get(text.norm(n))
+            e = SEARCH_ITEMS.get(text.norm(n))
             if e and e["estado"] == "buscando":
                 e.update(estado=est, msg=msg, em=time.time())
 
 
-def pedir_busca(tipo, arg=None):
+def request_search(kind, arg=None):
     """Põe a busca na fila e começa, se der; nunca recusa. tipo "itens": arg são os nomes (o item que já está na fila ou
     buscando fica como está). Devolve, dos itens, {nome: {estado, msg}}; das outras, "agora" ou "fila"."""
-    with state.trava:
-        if tipo == "itens":
+    with state.lock:
+        if kind == "itens":
             for n in arg:
-                e = BUSCA_ITENS.get(text.norm(n))
+                e = SEARCH_ITEMS.get(text.norm(n))
                 if not (e and e["estado"] in ("fila", "buscando")):
-                    BUSCA_ITENS[text.norm(n)] = {"nome": n, "estado": "fila", "msg": "", "em": time.time()}
-        elif not any(j["tipo"] == tipo and j["arg"] == arg for j in FILA):
-            FILA.append({"tipo": tipo, "arg": arg, "em": time.time()})
-    _anda_fila()
-    with state.trava:
-        if tipo == "itens":
-            return {n: {"estado": BUSCA_ITENS[text.norm(n)]["estado"], "msg": BUSCA_ITENS[text.norm(n)]["msg"]} for n in arg}
-        return "fila" if any(j["tipo"] == tipo and j["arg"] == arg for j in FILA) else "agora"
+                    SEARCH_ITEMS[text.norm(n)] = {"nome": n, "estado": "fila", "msg": "", "em": time.time()}
+        elif not any(j["tipo"] == kind and j["arg"] == arg for j in QUEUE):
+            QUEUE.append({"tipo": kind, "arg": arg, "em": time.time()})
+    _advance_queue()
+    with state.lock:
+        if kind == "itens":
+            return {n: {"estado": SEARCH_ITEMS[text.norm(n)]["estado"], "msg": SEARCH_ITEMS[text.norm(n)]["msg"]} for n in arg}
+        return "fila" if any(j["tipo"] == kind and j["arg"] == arg for j in QUEUE) else "agora"
 
 
-def _anda_fila():
+def _advance_queue():
     """Começa a próxima busca da fila, se nenhuma está rodando. Devolve se começou."""
-    with state.trava:
-        if busca_ocupada():
+    with state.lock:
+        if busy_search():
             return False
-        fila_itens = sorted((e for e in BUSCA_ITENS.values() if e["estado"] == "fila"), key=lambda e: e["em"])
-        prox = min(FILA, key=lambda j: j["em"]) if FILA else None
-        if prox is None and not fila_itens:
+        item_queue = sorted((e for e in SEARCH_ITEMS.values() if e["estado"] == "fila"), key=lambda e: e["em"])
+        nxt = min(QUEUE, key=lambda j: j["em"]) if QUEUE else None
+        if nxt is None and not item_queue:
             return False
-        if prox is not None and (not fila_itens or prox["em"] <= fila_itens[0]["em"]):
-            FILA.remove(prox)
-            alvo, args = {"tudo": (search_run.buscar, ()), "comparar": (compare.comparar_oferta, (prox["arg"],)), "marcas": (brands.buscar_marcas, (prox["arg"],))}[prox["tipo"]]
-            _ocupa(prox["tipo"], prox["arg"] if prox["tipo"] in ("comparar", "marcas") else None)  # E o item do Escolher a marca
+        if nxt is not None and (not item_queue or nxt["em"] <= item_queue[0]["em"]):
+            QUEUE.remove(nxt)
+            target, args = {"tudo": (search_run.fetch, ()), "comparar": (compare.compare_offer, (nxt["arg"],)), "marcas": (brands.search_brands, (nxt["arg"],))}[nxt["tipo"]]
+            _occupy(nxt["tipo"], nxt["arg"] if nxt["tipo"] in ("comparar", "marcas") else None)  # E o item do Escolher a marca
         else:
-            nomes = [e["nome"] for e in fila_itens][:focused.MAX_FOCADA]
-            for n in nomes:
-                BUSCA_ITENS[text.norm(n)].update(estado="buscando", em=time.time())
-            alvo, args = buscar_itens, (nomes,)
-            _ocupa("itens")
-    threading.Thread(target=alvo, args=args, daemon=True).start()
+            names = [e["nome"] for e in item_queue][:focused.MAX_FOCUSED]
+            for n in names:
+                SEARCH_ITEMS[text.norm(n)].update(estado="buscando", em=time.time())
+            target, args = search_items, (names,)
+            _occupy("itens")
+    threading.Thread(target=target, args=args, daemon=True).start()
     return True
 
 
-def estado_busca():
+def search_state():
     """O /api/busca: a busca de agora, quantas esperam e o estado de cada item pedido (anda a fila antes, se parou)."""
-    _anda_fila()
-    with state.trava:
-        busca_ocupada()
-        for k in [k for k, e in BUSCA_ITENS.items() if e["estado"] in ("pronto", "erro") and time.time() - e["em"] > ITEM_GUARDA]:
-            del BUSCA_ITENS[k]
+    _advance_queue()
+    with state.lock:
+        busy_search()
+        for k in [k for k, e in SEARCH_ITEMS.items() if e["estado"] in ("pronto", "erro") and time.time() - e["em"] > ITEM_GUARD]:
+            del SEARCH_ITEMS[k]
         # o Comparar de cada oferta: a que está rodando e as da fila (a página marca cada uma, e o resultado vai para a dela)
-        cmp = ([state.BUSCA["oferta"]] if state.BUSCA["rodando"] and state.BUSCA.get("tipo") == "comparar" and state.BUSCA.get("oferta") else []) \
-            + [j["arg"] for j in FILA if j["tipo"] == "comparar"]
+        cmp = ([state.SEARCH["oferta"]] if state.SEARCH["rodando"] and state.SEARCH.get("tipo") == "comparar" and state.SEARCH.get("oferta") else []) \
+            + [j["arg"] for j in QUEUE if j["tipo"] == "comparar"]
         # e a de tudo (o Buscar ofertas): rodando, na fila ou nada
-        tudo = "buscando" if state.BUSCA["rodando"] and state.BUSCA.get("tipo") == "tudo" else "fila" if any(j["tipo"] == "tudo" for j in FILA) else ""
-        return dict({k: v for k, v in state.BUSCA.items() if k not in ("desde", "expira", "vez", "oferta")}, fila=len(FILA), comparando=cmp, tudo=tudo,
-                    itens={e["nome"]: {"estado": e["estado"], "msg": e["msg"]} for e in BUSCA_ITENS.values()})
+        everything = "buscando" if state.SEARCH["rodando"] and state.SEARCH.get("tipo") == "tudo" else "fila" if any(j["tipo"] == "tudo" for j in QUEUE) else ""
+        return dict({k: v for k, v in state.SEARCH.items() if k not in ("desde", "expira", "vez", "oferta")}, fila=len(QUEUE), comparando=cmp, tudo=everything,
+                    itens={e["nome"]: {"estado": e["estado"], "msg": e["msg"]} for e in SEARCH_ITEMS.values()})
 
 
-def buscar_itens(itens):
+def search_items(items):
     """Busca só esses itens da lista e junta ao resultado."""
-    cfg = config.config_cru()
-    cats = [c for c in (cfg.get("categorias") or list(settings.CATEGORIAS)) if c in settings.CATEGORIAS]
-    usage._uso_local.chamadas = 0
-    minha = state.BUSCA.get("vez")
-    state.BUSCA.update({"rodando": True, "erro": None, "avisos": [], "atual": 1, "total": 1, "chamadas_ia": None,
-                  "etapa": (itens[0] if len(itens) == 1 else f"{len(itens)} itens").lower()})
-    silent_stores.zera_consulta()
+    cfg = config.raw_config()
+    cats = [c for c in (cfg.get("categorias") or list(settings.CATEGORIES)) if c in settings.CATEGORIES]
+    usage._local_usage.calls = 0
+    my_own = state.SEARCH.get("vez")
+    state.SEARCH.update({"rodando": True, "erro": None, "avisos": [], "atual": 1, "total": 1, "chamadas_ia": None,
+                  "etapa": (items[0] if len(items) == 1 else f"{len(items)} itens").lower()})
+    silent_stores.reset_query()
     try:
         if not cfg.get("cep"):
-            raise settings.ErroBusca("Salve o CEP em Configurações › Casa antes de buscar.")
+            raise settings.SearchError("Salve o CEP em Configurações › Casa antes de buscar.")
         if not cats:
-            raise settings.ErroBusca("Ligue mercados, farmácias, pet shops ou lojas online em Mais › Lojas.")
-        if search_prompts.sem_onde_buscar(cfg):
-            raise settings.ErroBusca(search_prompts.SEM_LOJA_ONLINE)
-        silent_stores._PROCURA.clear()
-        silent_stores._PROCURA.update({text.norm(n): {"achou": [], "nada": [], "falhou": []} for n in itens})
-        resultado, rel, _ = without_ai.busca_scripts(cfg, cats, itens, ler_folhetos=False, relaxar=True)
-        conta = {n: sum(len(p[n]["precos"]) for _, p in resultado if n in p) for n in itens}
-        par = data_files.ler_json(loose.PARECIDOS, {}) or {}
+            raise settings.SearchError("Ligue mercados, farmácias, pet shops ou lojas online em Mais › Lojas.")
+        if search_prompts.no_place_to_fetch(cfg):
+            raise settings.SearchError(search_prompts.NO_ONLINE_STORE)
+        silent_stores._SEARCH.clear()
+        silent_stores._SEARCH.update({text.norm(n): {"achou": [], "nada": [], "falhou": []} for n in items})
+        result, rel, _ = without_ai.search_scripts(cfg, cats, items, read_flyers=False, relax=True)
+        account = {n: sum(len(p[n]["precos"]) for _, p in result if n in p) for n in items}
+        pair = data_files.read_json(loose.SIMILAR, {}) or {}
         # O parecido (a busca solta) não conta como achado: a IA ainda procura nas outras lojas
-        faltam = [n for n in itens if conta[n] - len(par.get(text.norm(n)) or []) < 2]
+        still_missing = [n for n in items if account[n] - len(pair.get(text.norm(n)) or []) < 2]
         # Os sites das lojas físicas costumam bastar (2 preços), mas o online (Mercado Livre, Amazon, iFood…) só a IA procura. A Shopee e o
         # AliExpress pela API não cobrem o online; com a aba Online e a IA ligadas, a IA procura sempre nos marketplaces de Mais › Lojas › Online
-        mkts = search_prompts.mkts_online(cfg) if "online" in cats else []
-        sem_online = [n for n in itens if mkts and n not in faltam]
-        erro_ia = None
-        if (faltam or sem_online) and options.ia_ligada(cfg):
-            if resultado:  # o que os sites acharam aparece já; o online da IA vem depois, na mesma vez da fila
-                merge.mesclar_resultado(resultado, cfg, rel)
-                _marca_itens_msg({n: "online" for n in itens})
+        mkts = search_prompts.online_mkts(cfg) if "online" in cats else []
+        no_online = [n for n in items if mkts and n not in still_missing]
+        ai_error = None
+        if (still_missing or no_online) and options.is_ai_enabled(cfg):
+            if result:  # o que os sites acharam aparece já; o online da IA vem depois, na mesma vez da fila
+                merge.blend_result(result, cfg, rel)
+                _mark_items_msg({n: "online" for n in items})
             try:
-                pedir = faltam + sem_online
-                resultado = focused.busca_focada(cfg, pedir, cats if faltam else ["online"]) + resultado  # o site da loja por último: vale mais
-            except settings.ErroBusca as e:
-                if not resultado and not RESPOSTAS["ok"] and RESPOSTAS["falhou"]:  # Nem os sites nem a IA
-                    raise settings.ErroBusca(NAO_RESPONDERAM_NEM_IA + _depois_do_e(e)) from e
-                if not resultado:
+                ask_for = still_missing + no_online
+                result = focused.focused_search(cfg, ask_for, cats if still_missing else ["online"]) + result  # o site da loja por último: vale mais
+            except settings.SearchError as e:
+                if not result and not RESPONSES["ok"] and RESPONSES["falhou"]:  # Nem os sites nem a IA
+                    raise settings.SearchError(NOT_EVEN_AI_REPLIED + _after_and(e)) from e
+                if not result:
                     raise
-                erro_ia = _depois_do_e(e)  # os sites responderam: a busca segue com eles, e o aviso diz que a IA falhou
+                ai_error = _after_and(e)  # os sites responderam: a busca segue com eles, e o aviso diz que a IA falhou
                 settings.log(f"busca de itens: a IA falhou ({e}); ficam os preços dos sites")
         # Sem nada para a IA no Online, o porquê: o tipo desligado, nenhuma loja marcada ou todas pela API, que se veem à parte
-        silent_stores.guarda_procurados({"mkts": mkts, "estado": ("desligada" if not options.ia_ligada(cfg) else "falhou" if erro_ia else "ok") if mkts
-                           else "sem_online" if "online" not in cats else "pela_api" if search_prompts.mkts_marcados(cfg) else "nenhuma"})
-        lista = merge.mesclar_resultado(resultado, cfg, rel)
-        achados = [n for n in itens if n in lista and any(n in p for _, p in resultado)]
+        silent_stores.store_searched({"mkts": mkts, "estado": ("desligada" if not options.is_ai_enabled(cfg) else "falhou" if ai_error else "ok") if mkts
+                           else "sem_online" if "online" not in cats else "pela_api" if search_prompts.marked_mkts(cfg) else "nenhuma"})
+        item_list = merge.blend_result(result, cfg, rel)
+        findings = [n for n in items if n in item_list and any(n in p for _, p in result)]
         # «não achei» só quando alguma loja respondeu; sem nenhuma resposta (os sites fora, a IA falhou ou sem nenhuma loja para perguntar e a IA
         # falhou), é erro: tente de novo
-        mudos = not achados and not RESPOSTAS["ok"] and (RESPOSTAS["falhou"] or erro_ia)
-        if mudos:
-            raise settings.ErroBusca(NAO_RESPONDERAM_NEM_IA + erro_ia if erro_ia else NAO_RESPONDERAM)
-        if not achados:
-            state.BUSCA["avisos"] = [f"Não achei preço para {', '.join(itens)} nos sites das lojas, e {erro_ia}" if erro_ia else
-                               "Não achei preço para " + ", ".join(itens) + ". Tente com marca e tamanho, por exemplo \"Detergente Ypê 500 ml\"."]
-        elif erro_ia:
-            sem = faltam + sem_online
-            state.BUSCA["avisos"] = [f"{', '.join(sem)} {'ficou' if len(sem) == 1 else 'ficaram'} só com os preços dos sites das lojas: {erro_ia}"]
-        state.BUSCA["chamadas_ia"] = usage._uso_local.chamadas
-        _marca_itens({n: ("pronto", "" if n in achados else "Não achei preço. Tente com marca e tamanho.") for n in itens})
-        settings.log(f"busca de itens: {len(achados)} de {len(itens)} com preço, {usage._uso_local.chamadas} chamada(s) de IA "
-            f"({RESPOSTAS['ok']} resposta(s) das lojas, {RESPOSTAS['falhou']} sem resposta)")
-    except settings.ErroBusca as e:
-        state.BUSCA["erro"] = str(e)
-        _marca_itens({n: ("erro", str(e)) for n in itens})
+        muted_list = not findings and not RESPONSES["ok"] and (RESPONSES["falhou"] or ai_error)
+        if muted_list:
+            raise settings.SearchError(NOT_EVEN_AI_REPLIED + ai_error if ai_error else DID_NOT_REPLY)
+        if not findings:
+            state.SEARCH["avisos"] = [f"Não achei preço para {', '.join(items)} nos sites das lojas, e {ai_error}" if ai_error else
+                               "Não achei preço para " + ", ".join(items) + ". Tente com marca e tamanho, por exemplo \"Detergente Ypê 500 ml\"."]
+        elif ai_error:
+            without = still_missing + no_online
+            state.SEARCH["avisos"] = [f"{', '.join(without)} {'ficou' if len(without) == 1 else 'ficaram'} só com os preços dos sites das lojas: {ai_error}"]
+        state.SEARCH["chamadas_ia"] = usage._local_usage.calls
+        _mark_items({n: ("pronto", "" if n in findings else "Não achei preço. Tente com marca e tamanho.") for n in items})
+        settings.log(f"busca de itens: {len(findings)} de {len(items)} com preço, {usage._local_usage.calls} chamada(s) de IA "
+            f"({RESPONSES['ok']} resposta(s) das lojas, {RESPONSES['falhou']} sem resposta)")
+    except settings.SearchError as e:
+        state.SEARCH["erro"] = str(e)
+        _mark_items({n: ("erro", str(e)) for n in items})
         settings.log(f"busca de itens falhou: {e}")
     except Exception as e:  # noqa: BLE001
-        state.BUSCA["erro"] = settings.com_motivo(settings.BUSCA_FALHOU, e)
-        _marca_itens({n: ("erro", state.BUSCA["erro"]) for n in itens})
+        state.SEARCH["erro"] = settings.with_reason(settings.SEARCH_FAILED, e)
+        _mark_items({n: ("erro", state.SEARCH["erro"]) for n in items})
     finally:
         with contextlib.suppress(OSError):
-            vocabulary.grava_vocab()
-        if not state.BUSCA["erro"]:
-            search_run._sites_da_busca(itens)
-        _solta(minha)
+            vocabulary.write_vocab()
+        if not state.SEARCH["erro"]:
+            search_run._search_sites(items)
+        _release(my_own)

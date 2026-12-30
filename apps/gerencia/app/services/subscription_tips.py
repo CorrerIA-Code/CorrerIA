@@ -14,17 +14,17 @@ from services import card_iof
 
 from services import subscription_list
 
-CATALOGO, POR_ID = subscription_list.PRICES, subscription_list.PRICE
+CATALOG, BY_ID = subscription_list.PRICES, subscription_list.PRICE
 
-MOEDAS = ("BRL", "USD", "EUR", "GBP")
-SIMBOLO = {"BRL": "R$", "USD": "US$", "EUR": "€", "GBP": "£"}
+CURRENCIES = ("BRL", "USD", "EUR", "GBP")
+SYMBOL = {"BRL": "R$", "USD": "US$", "EUR": "€", "GBP": "£"}
 
 # Quanto o valor pago pode diferir do preço do plano para dizer que é aquele plano.
 # Em reais: arredondamento. Em dólar, já com o IOF: o câmbio do cartão e o spread em cima do dólar do Banco Central.
-TOLERANCIA = {"BRL": (0.95, 1.06), "USD": (0.935, 1.21)}
-ALVO = {"BRL": 1.0, "USD": 1.045}
-MINIMO_ANO = 10.0     # economia mínima (R$ por ano) para virar dica
-MINIMO_PCT = 0.03     # e pelo menos 3%
+TOLERANCE = {"BRL": (0.95, 1.06), "USD": (0.935, 1.21)}
+TARGET = {"BRL": 1.0, "USD": 1.045}
+YEAR_MINIMUM = 10.0     # economia mínima (R$ por ano) para virar dica
+MINIMUM_PCT = 0.03     # e pelo menos 3%
 
 
 def normal(t):
@@ -35,11 +35,11 @@ def normal(t):
     return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9]+", " ", t)).strip()
 
 
-def identificar(descricao):
-    n = normal(descricao)
+def identify(description):
+    n = normal(description)
     if not n:
         return None
-    for c in CATALOGO:
+    for c in CATALOG:
         if re.search(c["padrao"], n):
             return c
     return None
@@ -47,54 +47,54 @@ def identificar(descricao):
 
 # ---------------------------------------------------------------- página -> texto
 
-_BLOCOS_FORA = re.compile(r"<(script|style|noscript|svg|template|head|iframe)\b.*?</\1\s*>", re.S | re.I)
-_QUEBRA = re.compile(r"<\s*(br|/p|/div|/li|/h[1-6]|/tr|/section|/article|/header|/footer|/ul|/ol|/table|/button|/a)\b[^>]*>", re.I)
+_EXCLUDED_BLOCKS = re.compile(r"<(script|style|noscript|svg|template|head|iframe)\b.*?</\1\s*>", re.S | re.I)
+_BREAK = re.compile(r"<\s*(br|/p|/div|/li|/h[1-6]|/tr|/section|/article|/header|/footer|/ul|/ol|/table|/button|/a)\b[^>]*>", re.I)
 
 
-def html_texto(raw):
-    t = _BLOCOS_FORA.sub(" ", raw or "")
+def html_text(raw):
+    t = _EXCLUDED_BLOCKS.sub(" ", raw or "")
     t = re.sub(r"<!--.*?-->", " ", t, flags=re.S)
-    t = _QUEBRA.sub("\n", t)
+    t = _BREAK.sub("\n", t)
     t = re.sub(r"<[^>]+>", " ", t)
     t = html.unescape(t).replace("\xa0", " ").replace(" ", " ")
-    linhas = (re.sub(r"[ \t\r\f\v]+", " ", ln).strip() for ln in t.split("\n"))
-    return "\n".join(ln for ln in linhas if ln)
+    rows = (re.sub(r"[ \t\r\f\v]+", " ", ln).strip() for ln in t.split("\n"))
+    return "\n".join(ln for ln in rows if ln)
 
 
-_PRECO = re.compile(r"(?:R\$|US\$|\$|€|£)\s?\d|\d[\d.,]*\s?(?:USD|BRL|EUR|reais|d[oó]lares)\b", re.I)
+_PRICE = re.compile(r"(?:R\$|US\$|\$|€|£)\s?\d|\d[\d.,]*\s?(?:USD|BRL|EUR|reais|d[oó]lares)\b", re.I)
 
 
-def trechos_preco(texto, limite=14000, margem=220, padrao=None):
+def price_excerpts(text, limit=14000, margin=220, default_value=None):
     """Só as partes da página que têm preço (ou o que padrao procura), para mandar pouco texto à IA."""
-    faixas = []
-    for m in (padrao or _PRECO).finditer(texto):
-        a, b = max(0, m.start() - margem), min(len(texto), m.end() + margem)
-        if faixas and a <= faixas[-1][1]:
-            faixas[-1][1] = b
+    bands = []
+    for m in (default_value or _PRICE).finditer(text):
+        a, b = max(0, m.start() - margin), min(len(text), m.end() + margin)
+        if bands and a <= bands[-1][1]:
+            bands[-1][1] = b
         else:
-            faixas.append([a, b])
-    saida, total = [], 0
-    for a, b in faixas:
-        pedaco = texto[a:b].strip()
-        if total + len(pedaco) > limite:
+            bands.append([a, b])
+    exit_, total = [], 0
+    for a, b in bands:
+        chunk = text[a:b].strip()
+        if total + len(chunk) > limit:
             break
-        saida.append(pedaco)
-        total += len(pedaco) + 5
-    return "\n[...]\n".join(saida)
+        exit_.append(chunk)
+        total += len(chunk) + 5
+    return "\n[...]\n".join(exit_)
 
 
-def para_comparar(t):
+def to_compare(t):
     return re.sub(r"\s+", " ", str(t or "").replace("\xa0", " ").lower()).strip()
 
 
-def numeros(t):
+def numbers(t):
     """Números escritos num trecho, entendendo 1.299,00 / 1,299.00 / 6.50 / 6,50 / 65."""
     out = set()
     for tok in re.findall(r"\d[\d.,]*\d|\d", str(t or "")):
         if "." in tok and "," in tok:
             dec = "," if tok.rfind(",") > tok.rfind(".") else "."
-            mil = "." if dec == "," else ","
-            v = tok.replace(mil, "").replace(dec, ".")
+            thousand = "." if dec == "," else ","
+            v = tok.replace(thousand, "").replace(dec, ".")
         elif "," in tok:
             v = tok.replace(",", ".") if len(tok) - tok.rfind(",") - 1 in (1, 2) and tok.count(",") == 1 else tok.replace(",", "")
         elif "." in tok:
@@ -106,14 +106,14 @@ def numeros(t):
     return out
 
 
-def confere(trecho, valor, texto_cmp):
+def checks(excerpt, value, cmp_text):
     """O trecho está escrito na página e tem esse número?"""
-    if not trecho or not valor or valor <= 0:
+    if not excerpt or not value or value <= 0:
         return False
-    tc = para_comparar(trecho)
-    if len(tc) < 3 or tc not in texto_cmp:
+    tc = to_compare(excerpt)
+    if len(tc) < 3 or tc not in cmp_text:
         return False
-    return any(abs(n - valor) < 0.006 for n in numeros(trecho))
+    return any(abs(n - value) < 0.006 for n in numbers(excerpt))
 
 
 def _num(v):
@@ -121,48 +121,48 @@ def _num(v):
     return calc.num_br(v)
 
 
-def limpar_planos(parsed, texto):
+def clear_plans(parsed, text):
     """Fica só com os preços que a página confirma."""
-    lista = parsed.get("planos") if isinstance(parsed, dict) else parsed
-    texto_cmp = para_comparar(texto)
-    planos, so_anual, recusados = [], [], 0
-    for p in (lista or [])[:16]:
+    item_list = parsed.get("planos") if isinstance(parsed, dict) else parsed
+    cmp_text = to_compare(text)
+    plans, yearly_only, refused_items = [], [], 0
+    for p in (item_list or [])[:16]:
         if not isinstance(p, dict):
             continue
-        moeda = str(p.get("moeda") or "").upper()
-        if moeda not in MOEDAS:
+        currency = str(p.get("moeda") or "").upper()
+        if currency not in CURRENCIES:
             tm = str(p.get("trecho_mensal") or "") + str(p.get("trecho_anual") or "")
-            moeda = "BRL" if "R$" in tm else "USD" if "$" in tm else ""
-        if not moeda:
-            recusados += 1
+            currency = "BRL" if "R$" in tm else "USD" if "$" in tm else ""
+        if not currency:
+            refused_items += 1
             continue
-        mensal = round(_num(p.get("mensal")), 2)
+        monthly = round(_num(p.get("mensal")), 2)
         at, apm = round(_num(p.get("anual_total")), 2), round(_num(p.get("anual_por_mes")), 2)
-        ok_m = confere(p.get("trecho_mensal"), mensal, texto_cmp)
-        anual, por_mes = 0.0, False
-        if at > 0 and confere(p.get("trecho_anual"), at, texto_cmp):
-            anual = at
-        elif apm > 0 and confere(p.get("trecho_anual"), apm, texto_cmp):
-            anual, por_mes = round(apm * 12, 2), True
-        if (mensal > 0 and not ok_m) or ((at > 0 or apm > 0) and not anual):
-            recusados += 1
+        ok_m = checks(p.get("trecho_mensal"), monthly, cmp_text)
+        yearly, by_month = 0.0, False
+        if at > 0 and checks(p.get("trecho_anual"), at, cmp_text):
+            yearly = at
+        elif apm > 0 and checks(p.get("trecho_anual"), apm, cmp_text):
+            yearly, by_month = round(apm * 12, 2), True
+        if (monthly > 0 and not ok_m) or ((at > 0 or apm > 0) and not yearly):
+            refused_items += 1
         if not ok_m:
-            if anual and mensal <= 0:
-                so_anual.append({"moeda": moeda, "anual": anual, "anual_por_mes": por_mes,
+            if yearly and monthly <= 0:
+                yearly_only.append({"moeda": currency, "anual": yearly, "anual_por_mes": by_month,
                                  "trecho_anual": str(p.get("trecho_anual") or "").strip()[:140]})
             continue
-        planos.append({
+        plans.append({
             "plano": str(p.get("plano") or "").strip()[:60] or "Plano",
-            "moeda": moeda, "mensal": mensal, "anual": anual, "anual_por_mes": por_mes,
+            "moeda": currency, "mensal": monthly, "anual": yearly, "anual_por_mes": by_month,
             "trecho_mensal": str(p.get("trecho_mensal") or "").strip()[:140],
-            "trecho_anual": str(p.get("trecho_anual") or "").strip()[:140] if anual else "",
-            "anual_recusado": bool((at > 0 or apm > 0) and not anual),
+            "trecho_anual": str(p.get("trecho_anual") or "").strip()[:140] if yearly else "",
+            "anual_recusado": bool((at > 0 or apm > 0) and not yearly),
         })
     # página com um cartão "mensal" e outro "anual" do mesmo serviço: junta os dois
-    sem_anual = [p for p in planos if not p["anual"]]
-    if len(sem_anual) == 1 and len(so_anual) == 1 and sem_anual[0]["moeda"] == so_anual[0]["moeda"]:
-        sem_anual[0].update(so_anual[0], anual_recusado=False)
-    return planos, recusados
+    without_yearly = [p for p in plans if not p["anual"]]
+    if len(without_yearly) == 1 and len(yearly_only) == 1 and without_yearly[0]["moeda"] == yearly_only[0]["moeda"]:
+        without_yearly[0].update(yearly_only[0], anual_recusado=False)
+    return plans, refused_items
 
 
 PROMPT = """Você lê a página oficial de preços de {nome} ({url}). Abaixo estão os trechos da página que têm preços.
@@ -186,66 +186,66 @@ Trechos da página:
 >>>"""
 
 
-def prompt(servico, trechos):
-    return PROMPT.format(nome=servico["nome"], url=servico["url"], trechos=trechos)
+def prompt(service, excerpts):
+    return PROMPT.format(nome=service["nome"], url=service["url"], trechos=excerpts)
 
 
 # ---------------------------------------------------------------- casar com o que a pessoa paga
 
-def casar(valor, planos, dolar, dia=None):
+def match(value, plans, dollar, day=None):
     """Qual plano da página é o que a pessoa paga? Devolve (plano, motivo). dia: o da cobrança (AAAA-MM-DD), que diz o IOF; sem ele, hoje."""
-    iof = 1 + card_iof.rate(dia or date.today().isoformat()) / 100
-    candidatos = []
-    for p in planos:
+    iof = 1 + card_iof.rate(day or date.today().isoformat()) / 100
+    candidates = []
+    for p in plans:
         if p["mensal"] <= 0:
             continue
         if p["moeda"] == "BRL":
-            preco = p["mensal"]
-        elif p["moeda"] == "USD" and dolar:
-            preco = p["mensal"] * dolar * iof
+            price = p["mensal"]
+        elif p["moeda"] == "USD" and dollar:
+            price = p["mensal"] * dollar * iof
         else:
             continue
-        lo, hi = TOLERANCIA[p["moeda"]]
-        razao = valor / preco
-        if lo <= razao <= hi:
-            candidatos.append((abs(razao - ALVO[p["moeda"]]), p))
-    if not candidatos:
+        lo, hi = TOLERANCE[p["moeda"]]
+        ratio = value / price
+        if lo <= ratio <= hi:
+            candidates.append((abs(ratio - TARGET[p["moeda"]]), p))
+    if not candidates:
         return None, "plano_nao_bate"
-    candidatos.sort(key=lambda x: x[0])
-    melhor = candidatos[0][1]
+    candidates.sort(key=lambda x: x[0])
+    best = candidates[0][1]
     # dois planos com o mesmo preço mensal e anuais diferentes: não dá para saber qual é
-    iguais = [p for _, p in candidatos if abs(p["mensal"] - melhor["mensal"]) < 0.01 and p["moeda"] == melhor["moeda"]]
-    if len({p["anual"] for p in iguais}) > 1:
+    equal = [p for _, p in candidates if abs(p["mensal"] - best["mensal"]) < 0.01 and p["moeda"] == best["moeda"]]
+    if len({p["anual"] for p in equal}) > 1:
         return None, "ambiguo"
-    return melhor, None
+    return best, None
 
 
-def avaliar(valor, fonte, dolar):
+def rate(value, source, dollar):
     """Uma assinatura (valor mensal em reais) contra a fonte conferida. Devolve status e, se valer, a economia."""
-    if not fonte:
+    if not source:
         return {"status": "pendente"}
-    if fonte.get("status") != "ok":
-        return {"status": fonte.get("status") or "erro"}
-    usa_dolar = any(p["moeda"] == "USD" for p in fonte.get("planos", []))
-    if usa_dolar and not dolar and not any(p["moeda"] == "BRL" for p in fonte["planos"]):
+    if source.get("status") != "ok":
+        return {"status": source.get("status") or "erro"}
+    uses_dollar = any(p["moeda"] == "USD" for p in source.get("planos", []))
+    if uses_dollar and not dollar and not any(p["moeda"] == "BRL" for p in source["planos"]):
         return {"status": "sem_dolar"}
-    plano, motivo = casar(valor, fonte.get("planos", []), dolar)
-    if not plano:
-        return {"status": motivo}
-    base = {"plano": plano["plano"], "moeda": plano["moeda"], "mensal": plano["mensal"], "anual": plano["anual"],
-            "anual_por_mes": plano["anual_por_mes"], "trecho_mensal": plano["trecho_mensal"], "trecho_anual": plano["trecho_anual"]}
-    if not plano["anual"]:
-        return {"status": "nao_confere" if plano.get("anual_recusado") else "sem_anual", **base}
-    pct = 1 - plano["anual"] / (12 * plano["mensal"])
-    economia = round(12 * valor * pct, 2)
-    if pct < MINIMO_PCT or economia < MINIMO_ANO:
+    plan_data, reason = match(value, source.get("planos", []), dollar)
+    if not plan_data:
+        return {"status": reason}
+    base = {"plano": plan_data["plano"], "moeda": plan_data["moeda"], "mensal": plan_data["mensal"], "anual": plan_data["anual"],
+            "anual_por_mes": plan_data["anual_por_mes"], "trecho_mensal": plan_data["trecho_mensal"], "trecho_anual": plan_data["trecho_anual"]}
+    if not plan_data["anual"]:
+        return {"status": "nao_confere" if plan_data.get("anual_recusado") else "sem_anual", **base}
+    pct = 1 - plan_data["anual"] / (12 * plan_data["mensal"])
+    economia = round(12 * value * pct, 2)
+    if pct < MINIMUM_PCT or economia < YEAR_MINIMUM:
         return {"status": "sem_vantagem", "pct": round(pct * 100, 1), **base}
-    preco_anual = round(plano["anual"], 2) if plano["moeda"] == "BRL" else round(12 * valor * (1 - pct), 2)
-    return {"status": "ok", "pct": round(pct * 100, 1), "economia_ano": economia, "preco_anual": preco_anual,
-            "estimado": plano["moeda"] != "BRL", **base}
+    yearly_price = round(plan_data["anual"], 2) if plan_data["moeda"] == "BRL" else round(12 * value * (1 - pct), 2)
+    return {"status": "ok", "pct": round(pct * 100, 1), "economia_ano": economia, "preco_anual": yearly_price,
+            "estimado": plan_data["moeda"] != "BRL", **base}
 
 
-TEXTOS = {
+TEXTS = {
     "pendente": "Falta conferir.",
     "conferindo": "Conferindo na página oficial…",
     "sem_ia": "Para ler a página oficial, o GerencIA precisa da IA do Home Assistant.",

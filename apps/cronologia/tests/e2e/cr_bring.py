@@ -21,8 +21,8 @@ def check(c, label):
 data = f"{SP}/crb-data"; shutil.rmtree(data, ignore_errors=True)
 os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share/resolvia")
 Path(f"{data}/cronologia.json").write_text(json.dumps({"app": {"score": {"enabled": True, "participants": ["Davi", "Aurora"], "period": "semana"}}}))
-with open(f"{data}/fake.log", "w") as saida:
-    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{data}/fake.log", "w") as exit_:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(0.6)
 def post(path, body): urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:8123{path}", data=json.dumps(body).encode(), method="POST")).read()
 def items(eid="todo.casa"): return json.loads(urllib.request.urlopen(f"http://127.0.0.1:8123/dev/todo?entity_id={eid}").read())
@@ -34,8 +34,8 @@ Path(f"{data}/share/resolvia/integracao.json").write_text(json.dumps({"app": "Re
            "repete": {"todo.casa": {uid("Passar pano na casa"): 2, uid("Pagar o IPVA"): 7, uid("Comprar presente da Ana"): 3}},
            # Os anexos ficam lá
            "anexos": {"todo.casa": {"trocar a lampada da varanda": 1}}}))
-with open(f"{data}/app.log", "w") as saida:
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share"), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{data}/app.log", "w") as exit_:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share"), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 today = datetime.date.today()
 D = lambda n: (today + datetime.timedelta(days=n)).isoformat()
@@ -84,10 +84,10 @@ async def main():
         btn = await a.locator(".sheet .btn.primary").inner_text()
         check(f"Trazer {n} tarefas" in btn, f"button counts the marked ones ({btn.strip()})")
         await a.locator(".sheet .btn.primary").click()
-        visto = {}  # O aviso guardado quando aparece (depois das conferências abaixo, ele já pode ter saído da tela)
+        seen = {}  # O aviso guardado quando aparece (depois das conferências abaixo, ele já pode ter saído da tela)
         async def finished():
             t = await a.locator(".toast").inner_text() if await a.locator(".toast").count() else ""
-            if "rotinas criadas" in t: visto["t"] = t
+            if "rotinas criadas" in t: seen["t"] = t
             return "rotinas criadas" in t
         await wait_for(finished, "finished (toast)")
         await wait_for(lambda: len(events("Passar pano na casa")) == 1, "routines created in the calendar")
@@ -105,7 +105,7 @@ async def main():
         log = Path(f"{data}/fake.log").read_text()
         check("fired resolvia_esquecer" in log and uid_present(log), "the ResolvIA is told to forget them")
         check('"status":"needs_action"' in log, "the done repeating one was reopened before deleting (old ResolvIA)")
-        toast = visto.get("t", "")
+        toast = seen.get("t", "")
         check("4 rotinas criadas em Casa · tiradas do ResolvIA" in toast, f"toast ({toast.strip()})")
         await a.locator(".tab", has_text="Agora").click(); await A.wait_for_timeout(800)
         chores = await a.locator(".panel.chores").inner_text()

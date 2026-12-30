@@ -8,119 +8,119 @@ import unittest.mock
 import zipfile
 from datetime import datetime, timedelta
 
-from support import Cenario, estraga
+from support import Scenario, spoils
 
-HOJE = datetime(2026, 12, 25, 10, 0, 0)
+TODAY = datetime(2026, 12, 25, 10, 0, 0)
 
 
-class BackupSozinho(Cenario):
+class AutoBackup(Scenario):
     def setUp(self):
         super().setUp()
         self.config(lista=[{"produto": "Café Serra Azul"}])
 
-    def poe(self, quando):
+    def put(self, when):
         """Um backup deste dia na pasta share."""
         os.makedirs(self.S.SHARE, exist_ok=True)
-        with zipfile.ZipFile(os.path.join(self.S.SHARE, f"economia-{quando:%Y%m%d-%H%M%S}.zip"), "w") as z:
+        with zipfile.ZipFile(os.path.join(self.S.SHARE, f"economia-{when:%Y%m%d-%H%M%S}.zip"), "w") as z:
             z.writestr("config.json", "{}")
 
     def test_um_por_semana(self):
         S = self.S
-        self.assertTrue(S.falta_backup(HOJE), "nenhum ainda")
-        self.poe(HOJE - timedelta(days=7))
-        self.assertTrue(S.falta_backup(HOJE), "o de sete dias já conta como velho")
-        self.poe(HOJE - timedelta(days=6, hours=23, minutes=59))
-        self.assertFalse(S.falta_backup(HOJE), "o de menos de sete dias, seja da pessoa ou o sozinho")
-        self.assertTrue(S.falta_backup(HOJE + timedelta(minutes=1)), "um minuto depois, faz falta de novo")
-        self.assertTrue(S.falta_backup(HOJE - timedelta(days=30)), "os com a data no futuro (o relógio estava errado) não contam")
+        self.assertTrue(S.missing_backup(TODAY), "nenhum ainda")
+        self.put(TODAY - timedelta(days=7))
+        self.assertTrue(S.missing_backup(TODAY), "o de sete dias já conta como velho")
+        self.put(TODAY - timedelta(days=6, hours=23, minutes=59))
+        self.assertFalse(S.missing_backup(TODAY), "o de menos de sete dias, seja da pessoa ou o sozinho")
+        self.assertTrue(S.missing_backup(TODAY + timedelta(minutes=1)), "um minuto depois, faz falta de novo")
+        self.assertTrue(S.missing_backup(TODAY - timedelta(days=30)), "os com a data no futuro (o relógio estava errado) não contam")
 
     def test_cria_o_mesmo_do_criar_backup(self):
         S = self.S
-        nome = S.backup_sozinho()
-        self.assertEqual([b["nome"] for b in S.listar_backups()], [nome])
-        with zipfile.ZipFile(os.path.join(S.SHARE, nome)) as z:
+        name = S.auto_backup()
+        self.assertEqual([b["nome"] for b in S.list_backups()], [name])
+        with zipfile.ZipFile(os.path.join(S.SHARE, name)) as z:
             self.assertIn("Café Serra Azul", z.read("config.json").decode())
-        self.assertIsNone(S.backup_sozinho(), "já há um desta semana")
-        self.assertEqual(len(S.listar_backups()), 1)
+        self.assertIsNone(S.auto_backup(), "já há um desta semana")
+        self.assertEqual(len(S.list_backups()), 1)
 
     def test_desligado_vazia_ou_com_o_arquivo_estragado_nada_e_criado(self):
         S = self.S
         self.config(lista=[{"produto": "Café Serra Azul"}], opcoes={"backup_auto": False})
-        self.assertIsNone(S.backup_sozinho())
+        self.assertIsNone(S.auto_backup())
         self.config(cep="", lista=[])
-        self.assertTrue(S.casa_vazia(S.ler_config()))
-        self.assertIsNone(S.backup_sozinho(), "a casa vazia")
-        for campo in ({"cep": "01001-000"}, {"lista": ["Café"]}, {"historico": [{"produto": "Café"}]}, {"reposicao": [{"nome": "Filtro"}]}, {"cupons_meus": [{"id": "c1"}]}):
-            self.assertFalse(S.casa_vazia(campo), campo)
+        self.assertTrue(S.empty_home(S.load_config()))
+        self.assertIsNone(S.auto_backup(), "a casa vazia")
+        for field in ({"cep": "01001-000"}, {"lista": ["Café"]}, {"historico": [{"produto": "Café"}]}, {"reposicao": [{"nome": "Filtro"}]}, {"cupons_meus": [{"id": "c1"}]}):
+            self.assertFalse(S.empty_home(field), field)
         self.config(lista=[{"produto": "Café Serra Azul"}])
-        estraga(S, S.CONFIG)
-        for v in os.listdir(S.VERSOES) if os.path.isdir(S.VERSOES) else []:
-            os.remove(os.path.join(S.VERSOES, v))
-        self.assertTrue(S.dados_nao_abriram())
-        self.assertIsNone(S.backup_sozinho(), "senão, os bons sairiam um a um")
-        self.assertEqual(S.listar_backups(), [])
+        spoils(S, S.CONFIG)
+        for v in os.listdir(S.VERSIONS) if os.path.isdir(S.VERSIONS) else []:
+            os.remove(os.path.join(S.VERSIONS, v))
+        self.assertTrue(S.data_did_not_open())
+        self.assertIsNone(S.auto_backup(), "senão, os bons sairiam um a um")
+        self.assertEqual(S.list_backups(), [])
 
     def test_sem_a_pasta_share(self):
         S = self.S
         with unittest.mock.patch.object(S, "share_ok", return_value=False):
-            self.assertIsNone(S.backup_sozinho())
+            self.assertIsNone(S.auto_backup())
 
     def test_com_pouco_espaco_livre_ele_espera(self):
         S = self.S
-        self.assertNotIn("sem_espaco", S.backups_da_tela(), "com espaço, a tela nem fica sabendo")
+        self.assertNotIn("sem_espaco", S.screen_backups(), "com espaço, a tela nem fica sabendo")
         disco = unittest.mock.Mock(free=1_999_999_999)
-        with unittest.mock.patch.object(S, "BACKUP_LIVRE", 2_000_000_000), unittest.mock.patch.object(S.shutil, "disk_usage", return_value=disco) as pergunta:
-            self.assertIsNone(S.backup_sozinho())
-            pergunta.assert_called_with(S.SHARE)
-            self.assertEqual(S.listar_backups(), [])
+        with unittest.mock.patch.object(S, "BACKUP_FREE", 2_000_000_000), unittest.mock.patch.object(S.shutil, "disk_usage", return_value=disco) as question:
+            self.assertIsNone(S.auto_backup())
+            question.assert_called_with(S.SHARE)
+            self.assertEqual(S.list_backups(), [])
             self.assertTrue(any("menos de 2 GB livres" in m for m in self.log), self.log)
-            self.assertEqual(S.backups_da_tela(), {"disponivel": True, "backups": [], "sem_espaco": True})
-            self.assertTrue(S.criar_backup(), "o Criar backup continua valendo")
+            self.assertEqual(S.screen_backups(), {"disponivel": True, "backups": [], "sem_espaco": True})
+            self.assertTrue(S.create_backup(), "o Criar backup continua valendo")
             disco.free = 2_000_000_000
-            self.assertFalse(S.sem_espaco())
-            self.assertNotIn("sem_espaco", S.backups_da_tela())
-            pergunta.side_effect = OSError("a pasta que não existe")
-            self.assertFalse(S.sem_espaco(), "sem como perguntar, vale como tem espaço")
+            self.assertFalse(S.without_space())
+            self.assertNotIn("sem_espaco", S.screen_backups())
+            question.side_effect = OSError("a pasta que não existe")
+            self.assertFalse(S.without_space(), "sem como perguntar, vale como tem espaço")
 
     def test_nunca_dois_ao_mesmo_tempo(self):
         S = self.S
-        pronto, solta, r = threading.Event(), threading.Event(), []
+        is_ready, release, r = threading.Event(), threading.Event(), []
 
-        def demora():
-            pronto.set()
-            solta.wait(10)
+        def delay_time():
+            is_ready.set()
+            release.wait(10)
             return "economia-20261225-100000.zip"
-        with unittest.mock.patch.object(S, "_criar_backup", side_effect=demora) as cria:
-            t = threading.Thread(target=lambda: r.append(S.criar_backup()))
+        with unittest.mock.patch.object(S, "_create_backup", side_effect=delay_time) as creates:
+            t = threading.Thread(target=lambda: r.append(S.create_backup()))
             t.start()
-            self.assertTrue(pronto.wait(10))
-            self.assertIsNone(S.backup_sozinho(), "a pessoa está criando um agora")
-            solta.set()
+            self.assertTrue(is_ready.wait(10))
+            self.assertIsNone(S.auto_backup(), "a pessoa está criando um agora")
+            release.set()
             t.join(10)
-        self.assertEqual((r, cria.call_count), (["economia-20261225-100000.zip"], 1))
-        self.assertTrue(S.backup_sozinho(), "acabou: agora pode")
+        self.assertEqual((r, creates.call_count), (["economia-20261225-100000.zip"], 1))
+        self.assertTrue(S.auto_backup(), "acabou: agora pode")
 
     def test_olha_um_minuto_depois_de_abrir_e_de_hora_em_hora(self):
         S = self.S
-        esperas = []
+        wait_list = []
 
-        def dorme(s):
-            esperas.append(s)
-            if len(esperas) == 4:
+        def sleeps(s):
+            wait_list.append(s)
+            if len(wait_list) == 4:
                 raise SystemExit
-        S.BACKUP_ESPERA = 60
-        with unittest.mock.patch.object(S.time, "sleep", side_effect=dorme), \
-                unittest.mock.patch.object(S, "backup_sozinho", side_effect=[None, S.ErroBusca("sem espaço"), None]) as olha:
+        S.BACKUP_WAIT = 60
+        with unittest.mock.patch.object(S.time, "sleep", side_effect=sleeps), \
+                unittest.mock.patch.object(S, "auto_backup", side_effect=[None, S.SearchError("sem espaço"), None]) as look:
             with self.assertRaises(SystemExit):
-                S.laco_backup()
-        self.assertEqual((esperas, olha.call_count), ([60, 3600, 3600, 3600], 3))
+                S.backup_loop()
+        self.assertEqual((wait_list, look.call_count), ([60, 3600, 3600, 3600], 3))
         self.assertTrue(any("backup sozinho: sem espaço" in m for m in self.log), "o erro fica no registro, e ele tenta de novo dali a uma hora")
 
     def test_o_comecar_do_zero_guarda_a_escolha(self):
         S = self.S
         self.config(lista=[{"produto": "Café Serra Azul"}], opcoes={"backup_auto": False})
-        S.zerar()
-        self.assertFalse(S.opcao("backup_auto"))
+        S.reset()
+        self.assertFalse(S.option("backup_auto"))
 
 
 if __name__ == "__main__":

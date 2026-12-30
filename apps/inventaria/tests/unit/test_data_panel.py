@@ -11,32 +11,32 @@ import unittest.mock as mock
 from _boot import UnitBase, helpers, server as S
 
 
-def nomes_historico():
+def history_names():
     return sorted(n for n in os.listdir(S.HISTORY_DIR) if S.HISTORY_NAME.fullmatch(n))
 
 
-class Versoes(UnitBase):
+class Versions(UnitBase):
     def test_copia_automatica_a_cada_10_minutos(self):
-        self.assertEqual(nomes_historico(), [])
+        self.assertEqual(history_names(), [])
         self.store.create_room({"name": "A"})
-        self.assertEqual(len(nomes_historico()), 1, "a primeira gravação guarda uma cópia")
+        self.assertEqual(len(history_names()), 1, "a primeira gravação guarda uma cópia")
         self.store.create_room({"name": "B"})
-        self.assertEqual(len(nomes_historico()), 1, "dentro dos 10 minutos, não guarda outra")
+        self.assertEqual(len(history_names()), 1, "dentro dos 10 minutos, não guarda outra")
         self.store.last_snapshot -= S.HISTORY_EVERY + 1
         time.sleep(1.05)
         self.store.create_room({"name": "C"})
-        self.assertEqual(len(nomes_historico()), 2)
+        self.assertEqual(len(history_names()), 2)
 
     def test_fica_so_com_as_3_mais_recentes(self):
         for i in range(5):
             self.store.last_snapshot = 0
             self.store.create_room({"name": f"R{i}"})
             time.sleep(1.05)
-        self.assertEqual(len(nomes_historico()), 3)
-        lista = self.store.history_list()
-        self.assertEqual([v["name"] for v in lista], sorted(nomes_historico(), reverse=True), "a mais nova primeiro")
-        self.assertTrue(all({"date", "size", "items", "rooms", "reason"} <= set(v) for v in lista))
-        self.assertEqual(lista[0]["rooms"], 6 + 4, "a cópia é de antes da última gravação")
+        self.assertEqual(len(history_names()), 3)
+        item_list = self.store.history_list()
+        self.assertEqual([v["name"] for v in item_list], sorted(history_names(), reverse=True), "a mais nova primeiro")
+        self.assertTrue(all({"date", "size", "items", "rooms", "reason"} <= set(v) for v in item_list))
+        self.assertEqual(item_list[0]["rooms"], 6 + 4, "a cópia é de antes da última gravação")
 
     def test_versoes_antigas_sao_apagadas_ao_carregar(self):
         # As automáticas e as de antes contam à parte, HISTORY_KEEP de cada
@@ -47,7 +47,7 @@ class Versoes(UnitBase):
             "inventario-20260102-120000.json": "import", "inventario-20260105-120000.json": "restore"})
         st = S.Store()
         st.load()
-        self.assertEqual(nomes_historico(), [f"inventario-2026010{i}-120000.json" for i in (1, 2, 4, 5, 6, 7)])
+        self.assertEqual(history_names(), [f"inventario-2026010{i}-120000.json" for i in (1, 2, 4, 5, 6, 7)])
         self.assertEqual(S.read_json(os.path.join(S.HISTORY_DIR, S.HISTORY_REASONS)), {
             "inventario-20260101-120000.json": "restore", "inventario-20260102-120000.json": "import",
             "inventario-20260105-120000.json": "restore"}, "o motivo de uma cópia apagada sai junto")
@@ -56,16 +56,16 @@ class Versoes(UnitBase):
         self.store.create_room({"name": "A"})
         time.sleep(1.05)
         self.store.snapshot_if_due(force=True, reason="import")
-        motivos = [v["reason"] for v in self.store.history_list()]
-        self.assertEqual(motivos, ["import", "auto"])
-        n = len(nomes_historico())
+        reasons = [v["reason"] for v in self.store.history_list()]
+        self.assertEqual(reasons, ["import", "auto"])
+        n = len(history_names())
         self.store.snapshot_if_due(force=True, reason="restore")
-        self.assertEqual(len(nomes_historico()), n, "uma cópia forçada logo depois de outra, sem mudança, não repete")
+        self.assertEqual(len(history_names()), n, "uma cópia forçada logo depois de outra, sem mudança, não repete")
 
     def test_trocar_tudo_guarda_antes(self):
-        novo = {"rooms": [{"id": "r", "name": "Único"}], "items": [{"id": "i1", "room": "r", "name": "Coisa", "photo": "sala-1.jpg"}]}
+        new_item = {"rooms": [{"id": "r", "name": "Único"}], "items": [{"id": "i1", "room": "r", "name": "Coisa", "photo": "sala-1.jpg"}]}
         rev = self.store.data["rev"]
-        self.store.replace_all(novo, "restore")
+        self.store.replace_all(new_item, "restore")
         self.assertEqual([r["name"] for r in self.store.data["rooms"]], ["Único"])
         it = self.store.data["items"][0]
         self.assertEqual(it["photos"], ["sala-1.jpg"], "o formato antigo (photo) vira a lista photos")
@@ -76,13 +76,13 @@ class Versoes(UnitBase):
         self.assertEqual(self.store.history_list()[0]["items"], 38, "a cópia é a casa de antes")
 
     def test_recusa_arquivo_que_nao_e_inventario(self):
-        for ruim in ({}, {"rooms": []}, {"rooms": "x", "items": []}, {"rooms": [{"name": "sem id"}], "items": []},
+        for bad in ({}, {"rooms": []}, {"rooms": "x", "items": []}, {"rooms": [{"name": "sem id"}], "items": []},
                      {"rooms": [{"id": "a", "name": "A"}], "items": [{"id": "i", "room": "b"}]}, [1, 2]):
-            with self.subTest(ruim=ruim):
-                self.assertApiError(400, S.Store.check_inventory, ruim)
+            with self.subTest(ruim=bad):
+                self.assertApiError(400, S.Store.check_inventory, bad)
 
 
-class Exportar(UnitBase):
+class Export(UnitBase):
     def test_planilha(self):
         raw = S.export_csv_bytes()
         self.assertTrue(raw.startswith("﻿".encode()), "BOM para o Excel abrir em UTF-8")
@@ -124,44 +124,44 @@ class Backups(UnitBase):
             self.assertTrue(any(r["id"] == "depois-do-backup" for r in json.loads(z.read("inventario.json"))["rooms"]), "a cópia de segurança tem o de antes")
 
     def test_nomes_de_backup_seguros(self):
-        for ruim in ("../x.zip", "x.txt", "", None, "a/b.zip"):
-            with self.subTest(ruim=ruim):
-                self.assertApiError(400, S.restore_backup, ruim)
+        for bad in ("../x.zip", "x.txt", "", None, "a/b.zip"):
+            with self.subTest(ruim=bad):
+                self.assertApiError(400, S.restore_backup, bad)
         self.assertApiError(404, S.restore_backup, "nao-existe.zip")
 
     def test_sem_pasta_share(self):
-        with mock.patch.object(S, "SHARE_DIR", "/nao/existe/inventario"):
+        with mock.patch.object(S, "SHARE_DIR", os.path.join(__file__, "share", "inventario")):
             self.assertFalse(S.share_available())
             self.assertApiError(500, S.create_backup)
             self.assertEqual(S.backups_list(), [])
 
 
-class Importar(UnitBase):
-    def arquivo(self, nome, conteudo):
-        p = os.path.join(S.TMP_DIR, nome)
+class Import(UnitBase):
+    def file(self, name, content):
+        p = os.path.join(S.TMP_DIR, name)
         with open(p, "wb") as f:
-            f.write(conteudo if isinstance(conteudo, bytes) else conteudo.encode())
+            f.write(content if isinstance(content, bytes) else content.encode())
         return p
 
     def test_o_que_tem_no_arquivo(self):
-        dados = json.dumps(helpers.fixture_data())
-        self.assertEqual(S.inspect_file(self.arquivo("a.json", dados)), {"kind": "json", "hasData": True, "items": 38, "rooms": 6, "photos": 0})
-        self.assertEqual(S.inspect_file(self.arquivo("bom.json", "﻿" + dados))["items"], 38, "aceita o BOM do Windows")
-        z = helpers.zip_bytes({"backup/inventario.json": dados, "backup/photos/a.jpg": helpers.jpeg(), "backup/thumbs/a.jpg": helpers.jpeg()})
-        self.assertEqual(S.inspect_file(self.arquivo("b.zip", z)), {"kind": "backup", "hasData": True, "items": 38, "rooms": 6, "photos": 1})
-        so_fotos = helpers.zip_bytes({"photos/x.jpg": helpers.jpeg(), "__MACOSX/photos/._x.jpg": b"lixo"})
-        self.assertEqual(S.inspect_file(self.arquivo("c.zip", so_fotos))["kind"], "photos")
-        self.assertApiError(400, S.inspect_file, self.arquivo("d.zip", helpers.zip_bytes({"leia.txt": "nada"})))
-        self.assertApiError(400, S.inspect_file, self.arquivo("e.json", "{não é json"))
-        self.assertApiError(400, S.inspect_file, self.arquivo("f.zip", helpers.zip_bytes({"inventario.json": "{quebrado"})), msg_part="danificado")
+        data = json.dumps(helpers.fixture_data())
+        self.assertEqual(S.inspect_file(self.file("a.json", data)), {"kind": "json", "hasData": True, "items": 38, "rooms": 6, "photos": 0})
+        self.assertEqual(S.inspect_file(self.file("bom.json", "﻿" + data))["items"], 38, "aceita o BOM do Windows")
+        z = helpers.zip_bytes({"backup/inventario.json": data, "backup/photos/a.jpg": helpers.jpeg(), "backup/thumbs/a.jpg": helpers.jpeg()})
+        self.assertEqual(S.inspect_file(self.file("b.zip", z)), {"kind": "backup", "hasData": True, "items": 38, "rooms": 6, "photos": 1})
+        photos_only = helpers.zip_bytes({"photos/x.jpg": helpers.jpeg(), "__MACOSX/photos/._x.jpg": b"lixo"})
+        self.assertEqual(S.inspect_file(self.file("c.zip", photos_only))["kind"], "photos")
+        self.assertApiError(400, S.inspect_file, self.file("d.zip", helpers.zip_bytes({"leia.txt": "nada"})))
+        self.assertApiError(400, S.inspect_file, self.file("e.json", "{não é json"))
+        self.assertApiError(400, S.inspect_file, self.file("f.zip", helpers.zip_bytes({"inventario.json": "{quebrado"})), msg_part="danificado")
 
     def test_restaurar_zip_traz_fotos_e_troca_o_inventario(self):
         data = {"rooms": [{"id": "r", "name": "Novo"}], "items": [{"id": "i", "room": "r", "name": "N", "photos": ["nova.jpg"]}]}
         z = helpers.zip_bytes({"pasta/funda/inventario.json": json.dumps(data), "pasta/funda/photos/nova.jpg": helpers.jpeg(),
                                "pasta/funda/thumbs/nova.jpg": helpers.jpeg(), "pasta/funda/photos/../../fuga.jpg": helpers.jpeg()})
-        safety, fotos, trocou = S.restore_zip(self.arquivo("z.zip", z), "antes-de-importar")
-        self.assertTrue(trocou)
-        self.assertEqual(fotos, 1)
+        safety, photos, replaced = S.restore_zip(self.file("z.zip", z), "antes-de-importar")
+        self.assertTrue(replaced)
+        self.assertEqual(photos, 1)
         self.assertTrue(S.photo_exists("nova.jpg"))
         self.assertFalse(os.path.exists(os.path.join(S.DATA_DIR, "fuga.jpg")))
         self.assertEqual(self.store.data["rooms"][0]["name"], "Novo")
@@ -171,21 +171,21 @@ class Importar(UnitBase):
     def test_parte_so_com_fotos_nao_mexe_nos_itens(self):
         z = helpers.zip_bytes({"photos/parte2.jpg": helpers.jpeg(), "thumbs/parte2.jpg": helpers.jpeg()})
         rev = self.store.data["rev"]
-        safety, fotos, trocou = S.restore_zip(self.arquivo("p.zip", z), "antes-de-importar")
-        self.assertEqual((safety, fotos, trocou), (None, 1, False))
+        safety, photos, replaced = S.restore_zip(self.file("p.zip", z), "antes-de-importar")
+        self.assertEqual((safety, photos, replaced), (None, 1, False))
         self.assertEqual(self.store.data["rev"], rev)
         self.assertEqual(len(self.store.data["items"]), 38)
 
     def test_foto_que_ja_existe_nao_e_trocada(self):
         original = helpers.fixture_photo("sala-1.jpg")
         z = helpers.zip_bytes({"photos/sala-1.jpg": helpers.fixture_photo("cozinha-1.jpg")})
-        S.restore_zip(self.arquivo("q.zip", z), "antes-de-importar")
+        S.restore_zip(self.file("q.zip", z), "antes-de-importar")
         with open(os.path.join(S.PHOTOS_DIR, "sala-1.jpg"), "rb") as f:
             self.assertEqual(f.read(), original)
 
     def test_zip_ruim(self):
-        self.assertApiError(400, S.restore_zip, self.arquivo("r.zip", b"PK\x03\x04 quebrado"), "x")
-        self.assertApiError(400, S.restore_zip, self.arquivo("s.zip", helpers.zip_bytes({"nada.txt": "x"})), "x")
+        self.assertApiError(400, S.restore_zip, self.file("r.zip", b"PK\x03\x04 quebrado"), "x")
+        self.assertApiError(400, S.restore_zip, self.file("s.zip", helpers.zip_bytes({"nada.txt": "x"})), "x")
 
     def test_envio_em_partes(self):
         self.assertApiError(404, S.upload_paths, "../../etc")

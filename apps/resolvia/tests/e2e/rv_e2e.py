@@ -8,7 +8,7 @@ INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
 import asyncio, subprocess, os, time, shutil
 from playwright.async_api import async_playwright
-from database_lib import guardado
+from database_lib import kept
 SP = _os.environ["E2E_TMP"]
 REPO = RESOLVIA
 HA_PORT = _os.environ.get("E2E_HA_PORT", "8123")
@@ -17,16 +17,16 @@ DATA = f"{SP}/rve-data"
 shutil.rmtree(DATA, ignore_errors=True)
 env = dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, TZ="America/Sao_Paulo")
 def start_fake():
-    with open(f"{SP}/rve_fake.log", "a") as saida:
-        return subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=saida, stderr=subprocess.STDOUT)
+    with open(f"{SP}/rve_fake.log", "a") as exit_:
+        return subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=exit_, stderr=subprocess.STDOUT)
 fake = start_fake()
 time.sleep(0.6)
 appenv = dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=f"{SP}/rve-share", PORT=APP_PORT, RESOLVIA_DAY_MS="4000")
-with open(f"{SP}/rve_app.log", "w") as saida:
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=appenv, stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rve_app.log", "w") as exit_:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=appenv, stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.0)
 URL = f"http://127.0.0.1:{APP_PORT}/"
-LISTAS = URL + "?aba=listas"  # The app opens on Sugestões; these checks start on Listas
+ALL_LISTS = URL + "?aba=listas"  # The app opens on Sugestões; these checks start on Listas
 passed, failed = 0, []
 def check(c, label):
     global passed
@@ -34,7 +34,7 @@ def check(c, label):
     print(("PASS " if c else "FAIL ") + label, flush=True)
     if c: passed += 1
     else: failed.append(label)
-stored = lambda: guardado(DATA)
+stored = lambda: kept(DATA)
 # one command on the app's WebSocket, like the panel (the reply, or {"__error": …})
 WS = """(m) => new Promise((res) => { const ws = new WebSocket(location.origin.replace('http', 'ws') + '/ws'); ws.onopen = () => ws.send(JSON.stringify({ id: 1, ...m })); ws.onmessage = (e) => { const r = JSON.parse(e.data); if (r.id !== 1 || r.type !== 'result') return; ws.close(); res(r.success ? r.result : { __error: r.error }); }; })"""
 
@@ -50,7 +50,7 @@ async def main():
         pg.on("console", lambda m: m.type in ("error", "warning") and errs.append(f"{m.type}: {m.text}"))
         pg.on("pageerror", lambda e: errs.append(f"pageerror: {e}"))
         ws = lambda m: pg.evaluate(WS, m)
-        async def casa():
+        async def home():
             return {i["summary"]: i for i in (await ws({"type": "todo/item/list", "entity_id": "todo.casa"}))["items"]}
         async def wait_until(fn, secs=10):
             for _ in range(int(secs * 4)):
@@ -61,10 +61,10 @@ async def main():
         texts = lambda sel: pg.locator(sel).all_inner_texts()
         pend = lambda: texts(".items .item:not(.done) .it-text")
 
-        await pg.goto(LISTAS); await pg.wait_for_timeout(1200)
+        await pg.goto(ALL_LISTS); await pg.wait_for_timeout(1200)
         # ResolvIA 2.9.2: repetition is a switch in Mais › Repetições (off on a fresh install)
         await ws({"type": "resolvia/prefs/set_app", "prefs": {"repeat_on": True}})
-        await pg.goto(LISTAS); await pg.wait_for_timeout(1200)
+        await pg.goto(ALL_LISTS); await pg.wait_for_timeout(1200)
         names = await texts(".list-card .lc-title")
         check(sorted(names) == sorted(["Shopping list", "To-do list", "Casa", "Problem List"]), f"home: the four lists of Home Assistant ({names})")
         await pg.screenshot(path=f"{SP}/shots/rve-home.png")
@@ -83,7 +83,7 @@ async def main():
         row = pg.locator(".items .item", has_text="Passar pano")
         check(await row.locator(".tag").all_inner_texts() == ["todo dia"], "the row shows the rule")
         # O servidor grava o arquivo um pouco depois (numa máquina ocupada, mais de 600 ms): espera até 3 s
-        uid0 = (await casa())["Passar pano na casa"]["uid"]
+        uid0 = (await home())["Passar pano na casa"]["uid"]
         for _ in range(30):
             rules = list(stored()["rules"].values())
             if len(rules) == 1 and rules[0].get("uid") == uid0: break
@@ -102,11 +102,11 @@ async def main():
         check(chips == ["volta hoje"], f"done: 'volta hoje' ({chips})")
         await pg.screenshot(path=f"{SP}/shots/rve-done-rule.png")
         # back by itself (4 s + the tick), due today
-        check(await wait_until(lambda: casa_pending(pend), 9), "reopened automatically")
+        check(await wait_until(lambda: home_pending(pend), 9), "reopened automatically")
         chips = await pg.locator(".items .item:not(.done)", has_text="Passar pano").locator(".tag").all_inner_texts()
         chips = [c.split(" · ")[0] for c in chips]  # num feriado, «Hoje · Natal»
         check(chips == ["Hoje", "todo dia"], f"back with deadline today ({chips})")
-        it = (await casa())["Passar pano na casa"]
+        it = (await home())["Passar pano na casa"]
         check(it["uid"] == uid0 and it["status"] == "needs_action", "the same item was reopened (not a new one)")
 
         # complete again, clear the completed (confirmed; The Limpar is inside the open group): it is gone, then created again
@@ -114,15 +114,15 @@ async def main():
         await pg.locator(".feitos .limpar").click(); await pg.wait_for_timeout(300)
         check("Limpar concluídos?" in await pg.locator(".sheet h3").inner_text() and "1 item concluído vai ser apagado de “Casa”" in await pg.locator(".sheet .confirm-text").inner_text(), "Limpar asks first")
         await pg.locator(".sheet .btn.primary", has_text="Limpar").click(); await pg.wait_for_timeout(800)
-        now = await casa()
+        now = await home()
         check("Passar pano na casa" not in now, f"cleared in Home Assistant ({sorted(now)})")
         on_screen = await texts(".items .item .it-text")
         check(not any("Passar pano" in t for t in on_screen) and await pg.locator(".feitos").count() == 0, f"cleared on the screen ({on_screen})")
-        check(await wait_until(lambda: casa_pending(pend), 9), "created again after the clear")
+        check(await wait_until(lambda: home_pending(pend), 9), "created again after the clear")
         chips = await pg.locator(".items .item:not(.done)", has_text="Passar pano").locator(".tag").all_inner_texts()
         chips = [c.split(" · ")[0] for c in chips]
         check(chips == ["Hoje", "todo dia"], f"the rule follows the new item ({chips})")
-        it = (await casa())["Passar pano na casa"]
+        it = (await home())["Passar pano na casa"]
         check(it["uid"] != uid0, f"a new item ({uid0} -> {it['uid']})")
         check(await wait_until(lambda: asyncio.sleep(0, list(stored()["rules"].values())[0]["uid"] == it["uid"]), 3), "the rule is bound to it (saved)")
         # and completing the new item counts: it comes back once more
@@ -130,7 +130,7 @@ async def main():
         if await pg.locator(".items .item.done").count() == 0: await pg.locator(".feitos > .grp-h").dispatch_event("click"); await pg.wait_for_timeout(300)
         chips = await pg.locator(".item.done", has_text="Passar pano").locator(".tag").all_inner_texts()
         check(chips == ["volta hoje"], f"the new item, completed, is scheduled ({chips})")
-        check(await wait_until(lambda: casa_pending(pend), 9), "and comes back again")
+        check(await wait_until(lambda: home_pending(pend), 9), "and comes back again")
 
         # + (Adicionar) with a repetition
         await pg.locator(".tab.fab").click(); await pg.wait_for_timeout(300)
@@ -170,15 +170,15 @@ async def main():
 
         # Home Assistant restarts: the page loads again
         fake.kill(); fake.wait()
-        await pg.goto(LISTAS); await pg.wait_for_timeout(500)
+        await pg.goto(ALL_LISTS); await pg.wait_for_timeout(500)
         fake = start_fake()
         await pg.wait_for_timeout(2500)
-        await pg.goto(LISTAS); await pg.wait_for_timeout(1500)
+        await pg.goto(ALL_LISTS); await pg.wait_for_timeout(1500)
         check(len(await texts(".list-card .lc-title")) == 4, "after Home Assistant restarts, the lists are back")
         check(not errs, f"no console errors {errs}")
         await b.close()
 
-async def casa_pending(pend):
+async def home_pending(pend):
     return any("Passar pano" in t for t in await pend())
 
 try:

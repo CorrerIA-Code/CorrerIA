@@ -250,19 +250,19 @@ describe("Voice.engine and status", () => {
 
   it("1.121.0: as duas perguntas vão juntas: com o Home Assistant fora, a espera é uma só", async () => {
     const h = voice();
-    const solta = [];
-    h.v.ha = { send: (m) => new Promise((ok) => solta.push([m.type, ok])) };
+    const release = [];
+    h.v.ha = { send: (m) => new Promise((ok) => release.push([m.type, ok])) };
     const o = h.v.options();
-    assert.deepEqual(solta.map(([t]) => t), ["assist_pipeline/pipeline/list", "get_states"]);
-    solta[1][1](STATES);
-    solta[0][1](PIPES);
+    assert.deepEqual(release.map(([t]) => t), ["assist_pipeline/pipeline/list", "get_states"]);
+    release[1][1](STATES);
+    release[0][1](PIPES);
     assert.equal((await o).auto.engine, "stt.home_assistant_cloud");
   });
 
   it("only the engines without an answer: not known either; an old Home Assistant without assistants does say so", async () => {
     assert.equal((await voice({ pipes: { pipelines: [] }, statesFail: true }).v.status()).fora, true);
-    const velho = await voice({ states: [], pipesFail: "unknown_command" }).v.status();
-    assert.deepEqual([velho.fora, /assistente de voz com fala para texto/.test(velho.reason)], [undefined, true]);
+    const stale = await voice({ states: [], pipesFail: "unknown_command" }).v.status();
+    assert.deepEqual([stale.fora, /assistente de voz com fala para texto/.test(stale.reason)], [undefined, true]);
     assert.equal((await voice({ pipesFail: true }).v.status()).ready, true, "one of the two answers is enough to find an engine");
   });
 

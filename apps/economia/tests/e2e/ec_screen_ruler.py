@@ -1,37 +1,37 @@
 # A régua da família (tests/screen_ruler.py) no EconomIA: cada tela com nomes de 60 letras, em 320, 390 e 1280 px, nos dois temas.
 import datetime, os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from screen_ruler import Regua
-from base_e2e import CEP, CONFIG_ABAS, App
+from screen_ruler import Ruler
+from base_e2e import CEP, CONFIG_TABS, App
 
-HOJE = datetime.date.today()
-DIA = lambda n: (HOJE + datetime.timedelta(days=n)).isoformat()  # noqa: E731
+TODAY = datetime.date.today()
+DAY = lambda n: (TODAY + datetime.timedelta(days=n)).isoformat()  # noqa: E731
 CFG = {"cep": CEP, "raio_km": 5, "categorias": ["mercados", "farmacias"], "lista": [{"produto": "Café Sol 500 g"}, {"produto": "Leite integral 1 L"}],
-       "reposicao": [{"id": "aaaa1", "nome": "Ração Rex", "cada": 30, "unidade": "dia", "desde": DIA(-10)}, {"id": "bbbb2", "nome": "Sabão Coral", "cada": 2, "unidade": "semana", "desde": DIA(-20)}]}
-TOCA = "(a) => { const L = [...document.querySelectorAll(a)], b = L.find((x) => x.getClientRects().length) || L[0]; if (!b) throw new Error('sem ' + a); b.click(); }"
+       "reposicao": [{"id": "aaaa1", "nome": "Ração Rex", "cada": 30, "unidade": "dia", "desde": DAY(-10)}, {"id": "bbbb2", "nome": "Sabão Coral", "cada": 2, "unidade": "semana", "desde": DAY(-20)}]}
+TOUCHES = "(a) => { const L = [...document.querySelectorAll(a)], b = L.find((x) => x.getClientRects().length) || L[0]; if (!b) throw new Error('sem ' + a); b.click(); }"
 
 
-def clica(*alvos):
-    def ir(pg):
-        for a in alvos:
-            pg.evaluate(TOCA, a)
+def clicks(*targets):
+    def go_to(pg):
+        for a in targets:
+            pg.evaluate(TOUCHES, a)
             pg.wait_for_timeout(300)
-    return ir
+    return go_to
 
 
-vista = lambda v: clica(f'.tabbar [data-view="{v}"], #lado [data-lado="{v}"]')  # noqa: E731
-mais = lambda t: clica('.tabbar [data-view="mais"], #lado [data-lado="mais"]', f'#maisMenu [data-mais="{t}"]')  # noqa: E731
-aba = lambda a: clica('.tabbar [data-view="mais"], #lado [data-lado="mais"]', '#maisMenu [data-mais="config"]', f"#aba-{a}")  # noqa: E731
-NOMES = {"integracoes": "Integrações", "casa": "Casa", "dados": "Dados", "aparencia": "Aparência", "opcoes": "Opções"}
-TELAS = [("Agora", vista("lista")), ("Ofertas", vista("ofertas")), ("Roteiro", vista("roteiro")), ("Mais", vista("mais")), ("Lojas", mais("lojas")), ("Reposição", mais("reposicao")), ("Combustível", mais("combustivel")), ("Gráficos", mais("graficos")),
-         ("Relatório", mais("relatorio")), ("Sobre", mais("sobre"))] + [(NOMES[a], aba(a)) for a in CONFIG_ABAS]
+sight = lambda v: clicks(f'.tabbar [data-view="{v}"], #lado [data-lado="{v}"]')  # noqa: E731
+more = lambda t: clicks('.tabbar [data-view="mais"], #lado [data-lado="mais"]', f'#maisMenu [data-mais="{t}"]')  # noqa: E731
+tab = lambda a: clicks('.tabbar [data-view="mais"], #lado [data-lado="mais"]', '#maisMenu [data-mais="config"]', f"#aba-{a}")  # noqa: E731
+NAMES = {"integracoes": "Integrações", "casa": "Casa", "dados": "Dados", "aparencia": "Aparência", "opcoes": "Opções"}
+SCREEN_LIST = [("Agora", sight("lista")), ("Ofertas", sight("ofertas")), ("Roteiro", sight("roteiro")), ("Mais", sight("mais")), ("Lojas", more("lojas")), ("Reposição", more("reposicao")), ("Combustível", more("combustivel")), ("Gráficos", more("graficos")),
+         ("Relatório", more("relatorio")), ("Sobre", more("sobre"))] + [(NAMES[a], tab(a)) for a in CONFIG_TABS]
 
-with App(CFG, buscar=True) as app:
-    erros = Regua(app.url, TELAS, pronto=":is(.tabbar, #lado):visible", fora=["Ana", "Beto"], aceitos=[
+with App(CFG, fetch=True) as app:
+    errors = Ruler(app.url, SCREEN_LIST, is_ready=":is(.tabbar, #lado):visible", outside=["Ana", "Beto"], accepted=[
         (r"^toque: .*uso-bar", "as 7 barras do Uso da IA dividem a largura do celular de 320 px"),
         (r"^(toque|encostado): .*picks\.dias", "os 7 dias da semana dividem a largura do celular"),
-    ]).medir()
-for e in erros:
+    ]).measure()
+for e in errors:
     print("FAIL " + e)
-print(f"{len(erros)} FAILED" if erros else "1 checks passed")
-sys.exit(1 if erros else 0)
+print(f"{len(errors)} FAILED" if errors else "1 checks passed")
+sys.exit(1 if errors else 0)

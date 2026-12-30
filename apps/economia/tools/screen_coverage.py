@@ -27,66 +27,66 @@ import subprocess
 import sys
 import tempfile
 
-RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PAGINA = os.path.join(RAIZ, "app", "www", "index.html")
-PASTA_FONTE = os.path.join(RAIZ, "page")
-sys.path.insert(0, os.path.join(RAIZ, "tools"))
-from build_page import IGUAIS  # noqa: E402 (os arquivos que a página embute)
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PAGE = os.path.join(ROOT, "app", "www", "index.html")
+FONT_FOLDER = os.path.join(ROOT, "page")
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+from build_page import EQUALS  # noqa: E402 (os arquivos que a página embute)
 
-CABECA = "painel <head>"
-PAINEL = "painel.html"
-# (nome, padrão do endereço, arquivo): o endereço é o que o juntar() vê depois do _separar() (um por script); o arquivo
+HEAD = "painel <head>"
+PANEL_UI = "painel.html"
+# (nome, padrão do endereço, arquivo): o endereço é o que o juntar() vê depois do _separate() (um por script); o arquivo
 # é a página montada, que tem o código de todos (o juntar() fica só com o que está nela, se ela mudou no meio)
-ALVOS = [(CABECA, r"^/cabeca$", PAGINA)]
-ALVOS += [(n, "^/" + re.escape(n) + "$", PAGINA) for n in IGUAIS]
-ALVOS += [(PAINEL, r"^/painel$", PAGINA)]
+TARGETS = [(HEAD, r"^/cabeca$", PAGE)]
+TARGETS += [(n, "^/" + re.escape(n) + "$", PAGE) for n in EQUALS]
+TARGETS += [(PANEL_UI, r"^/painel$", PAGE)]
 
 
 def _norm(s):
     return s.replace("\r\n", "\n").strip()
 
 
-def scripts_da_pagina():
+def page_scripts():
     """{código do script (normalizado): endereço} dos <script> da página montada."""
-    with open(PAGINA, encoding="utf-8", newline="") as f:
+    with open(PAGE, encoding="utf-8", newline="") as f:
         html = f.read()
-    with open(os.path.join(PASTA_FONTE, "painel.html"), encoding="utf-8") as f:
-        fonte = f.read()
+    with open(os.path.join(FONT_FOLDER, "painel.html"), encoding="utf-8") as f:
+        source = f.read()
     # a ordem dos scripts na página montada: o do <head>, os arquivos iguais na ordem dos <script src> da fonte e o da
     # página (pela ordem, e não pelo código: um arquivo igual mudado e ainda não montado continua com o nome dele)
-    ordem = ["/cabeca"] + ["/" + n for n in sorted(IGUAIS, key=lambda n: fonte.find('<script src="%s">' % n))] + ["/painel"]
-    corpos = [m.group(2) for m in re.finditer(r"<script\b([^>]*)>(.*?)</script[^>]*>", html, re.S | re.I) if "src=" not in m.group(1)
+    order = ["/cabeca"] + ["/" + n for n in sorted(EQUALS, key=lambda n: source.find('<script src="%s">' % n))] + ["/painel"]
+    bodies = [m.group(2) for m in re.finditer(r"<script\b([^>]*)>(.*?)</script[^>]*>", html, re.S | re.I) if "src=" not in m.group(1)
               and "application/json" not in m.group(1)]
-    if len(corpos) != len(ordem):
+    if len(bodies) != len(order):
         raise SystemExit("A página montada não tem os scripts esperados: rode python3 tools/build_page.py")
-    return {_norm(c): u for c, u in zip(corpos, ordem)}
+    return {_norm(c): u for c, u in zip(bodies, order)}
 
 
-def _separar(pasta):
+def _separate(folder):
     """Uma cópia da medida com cada script da página no endereço dele (os outros, como a página do Home Assistant de
     mentira do ec_ha_theme, ficam de fora)."""
-    conhecidos = scripts_da_pagina()
-    destino = tempfile.mkdtemp(prefix="cobertura-tela-sep-")
-    os.makedirs(os.path.join(destino, "fontes"))
-    qual = {}
-    for arq in sorted(os.listdir(pasta)):
-        if not arq.endswith(".json"):
+    known_items = page_scripts()
+    destination = tempfile.mkdtemp(prefix="cobertura-tela-sep-")
+    os.makedirs(os.path.join(destination, "fontes"))
+    which = {}
+    for file in sorted(os.listdir(folder)):
+        if not file.endswith(".json"):
             continue
-        with open(os.path.join(pasta, arq), encoding="utf-8") as f:
-            itens = json.load(f)
-        saida = []
-        for s in itens:
+        with open(os.path.join(folder, file), encoding="utf-8") as f:
+            items = json.load(f)
+        exit_ = []
+        for s in items:
             h = s["fonte"]
-            if h not in qual:
-                with open(os.path.join(pasta, "fontes", h + ".js"), encoding="utf-8", newline="", errors="surrogatepass") as f:
-                    qual[h] = conhecidos.get(_norm(f.read()))
-                if qual[h]:
-                    shutil.copy(os.path.join(pasta, "fontes", h + ".js"), os.path.join(destino, "fontes", h + ".js"))
-            if qual[h]:
-                saida.append(dict(s, url="http://pagina" + qual[h]))
-        with open(os.path.join(destino, arq), "w", encoding="utf-8") as f:
-            json.dump(saida, f)
-    return destino
+            if h not in which:
+                with open(os.path.join(folder, "fontes", h + ".js"), encoding="utf-8", newline="", errors="surrogatepass") as f:
+                    which[h] = known_items.get(_norm(f.read()))
+                if which[h]:
+                    shutil.copy(os.path.join(folder, "fontes", h + ".js"), os.path.join(destination, "fontes", h + ".js"))
+            if which[h]:
+                exit_.append(dict(s, url="http://pagina" + which[h]))
+        with open(os.path.join(destination, file), "w", encoding="utf-8") as f:
+            json.dump(exit_, f)
+    return destination
 
 
 def main():
@@ -99,25 +99,25 @@ def main():
     ap.add_argument("--resumo", default="")
     a = ap.parse_args()
 
-    sys.path.insert(0, os.path.join(RAIZ, "tests"))
-    falhou = False
-    pasta = a.juntar
-    if not pasta:
-        pasta = tempfile.mkdtemp(prefix="cobertura-tela-")
-        env = dict(os.environ, COBERTURA_TELA=pasta)
-        r = subprocess.run(["bash", os.path.join("tests", "e2e", "run.sh"), *a.nomes], cwd=RAIZ, env=env)
-        falhou = r.returncode != 0
+    sys.path.insert(0, os.path.join(ROOT, "tests"))
+    failed = False
+    folder = a.do_merge
+    if not folder:
+        folder = tempfile.mkdtemp(prefix="cobertura-tela-")
+        env = dict(os.environ, COBERTURA_TELA=folder)
+        r = subprocess.run(["bash", os.path.join("tests", "e2e", "run.sh"), *a.names], cwd=ROOT, env=env)
+        failed = r.returncode != 0
     screen_coverage = importlib.import_module("screen_coverage")  # o da pasta tests; sem COBERTURA_TELA aqui (só nos testes), o ligar() não faz nada
-    sep = _separar(pasta)
-    menor = screen_coverage.imprimir(screen_coverage.juntar(sep, ALVOS), a.linhas, a.funcoes, a.resumo)
+    sep = _separate(folder)
+    smaller = screen_coverage.print_page(screen_coverage.do_merge(sep, TARGETS), a.rows, a.functions, a.summary)
     shutil.rmtree(sep, ignore_errors=True)
-    if not a.juntar:
-        shutil.rmtree(pasta, ignore_errors=True)
-    if falhou:
+    if not a.do_merge:
+        shutil.rmtree(folder, ignore_errors=True)
+    if failed:
         print("Algum teste visual falhou (acima).")
         sys.exit(1)
-    if menor < a.minimo:
-        print(f"Cobertura da tela {menor:.1f}% abaixo do mínimo de {a.minimo:g}%.")
+    if smaller < a.minimum:
+        print(f"Cobertura da tela {smaller:.1f}% abaixo do mínimo de {a.minimum:g}%.")
         sys.exit(1)
 
 

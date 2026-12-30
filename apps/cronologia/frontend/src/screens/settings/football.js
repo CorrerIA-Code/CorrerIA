@@ -2,7 +2,7 @@
 // servidor (integrations/football.js). Entra no <cronologia-app>.
 import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { icon, footballInfo } from "../routines/labels.js";
-import { cap, dayLabel, hm, naoDeu, plural } from "../../helpers/util.js";
+import { cap, dayLabel, hm, failedMsg, plural } from "../../helpers/util.js";
 
 const SITE = "https://www.football-data.org/client/register";
 
@@ -13,10 +13,10 @@ export const FootballMixin = (Base) =>
       try {
         this._football = await this.api.footballState();
         this._footballError = "";
-        const { chave, team } = this._football;
-        if (chave) await this._loadFootballTeams(this._footballLeague || (team && team.liga) || this._firstLeague());
+        const { chave: key, team } = this._football;
+        if (key) await this._loadFootballTeams(this._footballLeague || (team && team.liga) || this._firstLeague());
       } catch (err) {
-        this._footballError = naoDeu("Não consegui ver o Futebol", err);
+        this._footballError = failedMsg("Não consegui ver o Futebol", err);
       }
       this.requestUpdate();
     }
@@ -84,7 +84,7 @@ export const FootballMixin = (Base) =>
             </div>
             ${on ? this._renderFootballTeam(f) : nothing}`
           : nothing}
-        ${this._administra() ? this._renderFootballKey(f, steps) : html`<span class="field-hint">${icon("info")}<span>Só quem administra muda as chaves e as contas da casa.</span></span>`}
+        ${this._manages() ? this._renderFootballKey(f, steps) : html`<span class="field-hint">${icon("info")}<span>Só quem administra muda as chaves e as contas da casa.</span></span>`}
       </div>`;
     }
 
@@ -93,7 +93,7 @@ export const FootballMixin = (Base) =>
       const league = this._footballLeague || (team && team.liga) || this._firstLeague();
       const teams = this._footballTeams;
       const chosen = team && team.liga === league ? team : null;
-      const erro = this._footballError || f.erro;
+      const error = this._footballError || f.erro;
       return html`<div class="field">
           <span class="flabel">Campeonato</span>
           <select class="select" aria-label="Campeonato" @change=${(ev) => this._loadFootballTeams(ev.target.value)}>
@@ -104,11 +104,11 @@ export const FootballMixin = (Base) =>
         <div class="field">
           <span class="flabel">Time</span>
           <select class="select" aria-label="Time" ?disabled=${!teams} @change=${(ev) => this._pickFootballTeam(ev.target.value)}>
-            <option value="" ?selected=${!chosen}>${teams ? "Escolha o time" : erro ? "Sem a lista dos times" : "Buscando os times…"}</option>
+            <option value="" ?selected=${!chosen}>${teams ? "Escolha o time" : error ? "Sem a lista dos times" : "Buscando os times…"}</option>
             ${(teams || []).map((t) => html`<option value=${String(t.id)} ?selected=${!!chosen && t.id === chosen.id}>${t.nome}</option>`)}
           </select>
-          ${erro
-            ? html`<div class="field-hint">${icon("info")}<span>${erro}</span></div>`
+          ${error
+            ? html`<div class="field-hint">${icon("info")}<span>${error}</span></div>`
             : team ? html`<div class="field-hint">${icon("info")}<span>${f.jogos ? `${plural(f.jogos, "jogo", "jogos")} do ${team.nome} nos próximos 90 dias.` : `Nenhum jogo do ${team.nome} nos próximos 90 dias.`}</span></div>` : nothing}
         </div>`;
     }
@@ -129,7 +129,7 @@ export const FootballMixin = (Base) =>
       const m = e.football;
       const info = footballInfo({ ...m, campeonato: "" });
       return html`
-        ${this._fichaHead("soccer-ball", e.summary, html`Futebol${m.campeonato ? html` · <b>${m.campeonato}</b>` : nothing}`)}
+        ${this._profileHead("soccer-ball", e.summary, html`Futebol${m.campeonato ? html` · <b>${m.campeonato}</b>` : nothing}`)}
         <div class="ev-facts">
           <div class="fact">${icon("calendar")}<span><b>${cap(dayLabel(e.start, new Date(this._now)))}</b>${m.hora ? `, às ${hm(e.start)}` : ""}</span></div>
           ${info ? html`<div class="fact">${icon("info")}<span>${info}</span></div>` : nothing}

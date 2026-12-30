@@ -6,63 +6,63 @@ from integrations.house_assist import _num
 from board import catalog
 
 
-def _nada(texto):
+def _nothing(text):
     """A linha que só diz que não há nada (Nenhuma promoção agora, Tudo em dia…). A Prévia do quadro com só essas
     linhas mostra o exemplo (a casa inventada), como o quadro sem nenhuma linha."""
-    return {"nome": texto, "valor": "", "nada": True}
+    return {"nome": text, "valor": "", "nada": True}
 
 
-def so_nada(pagina):
-    """A página que só tem as linhas do _nada (para a Prévia trocar pelo exemplo)."""
-    ls = (pagina or {}).get("linhas") or []
-    return bool(ls) and not (pagina or {}).get("placar") and all(isinstance(l, dict) and l.get("nada") for l in ls)
+def only_nothing(page):
+    """A página que só tem as linhas do _nothing (para a Prévia trocar pelo exemplo)."""
+    ls = (page or {}).get("linhas") or []
+    return bool(ls) and not (page or {}).get("placar") and all(isinstance(l, dict) and l.get("nada") for l in ls)
 
 
-def nao_respondeu(nomes):
+def did_not_answer(names):
     """«O GerencIA não respondeu agora»; «CronologIA e GerencIA não responderam agora» (o porques dos indicadores)."""
-    return f"O {nomes[0]} não respondeu agora" if len(nomes) == 1 else f"{indicators.juntar(nomes)} não responderam agora"
+    return f"O {names[0]} não respondeu agora" if len(names) == 1 else f"{indicators.do_merge(names)} não responderam agora"
 
 
-def _cortou(v, atrasadas=False):
+def _did_cut(v, late=False):
     """O app diz que tem mais linhas do que mandou. As notas por lançar e as novidades do InventarIA não contam: vão no outros. atrasadas:
     só se pode haver uma atrasada entre as que não vieram; elas vêm na frente, então a última que veio é uma."""
     ls = [l for l in v.get("linhas") or [] if isinstance(l, dict) and not (v.get("outros") and l.get("tipo") in ("nota", "novidade", "recall"))]
-    falta = (v.get("total") or 0) - (v.get("outros") or 0) - len(ls)
-    return falta > 0 and (not atrasadas or bool(ls) and ls[-1].get("tom") == "atrasado")
+    missing = (v.get("total") or 0) - (v.get("outros") or 0) - len(ls)
+    return missing > 0 and (not late or bool(ls) and ls[-1].get("tom") == "atrasado")
 
 
-def _com_mais(linhas):
-    """Até MAX_SENSORES linhas; com mais, a última diz quantas ficaram de fora."""
-    falta = len(linhas) - catalog.MAX_SENSORES
-    return [*linhas[:catalog.MAX_SENSORES - 1], {"nome": f"E mais {falta + 1}", "valor": ""}] if falta > 0 else linhas
+def _with_more(rows):
+    """Até MAX_SENSORS linhas; com mais, a última diz quantas ficaram de fora."""
+    missing = len(rows) - catalog.MAX_SENSORS
+    return [*rows[:catalog.MAX_SENSORS - 1], {"nome": f"E mais {missing + 1}", "valor": ""}] if missing > 0 else rows
 
 
-def _reais(v):
+def _brl(v):
     n = _num(v)
     if n is None:
         return ""
-    inteiro, _, cent = f"{abs(n):,.2f}".partition(".")
-    return ("-" if n < 0 else "") + "R$ " + inteiro.replace(",", ".") + "," + cent
+    integer, _, cent = f"{abs(n):,.2f}".partition(".")
+    return ("-" if n < 0 else "") + "R$ " + integer.replace(",", ".") + "," + cent
 
 
-def _dia_curto(ymd, hoje=None):
+def _short_day(ymd, today=None):
     try:
         d = datetime.date.fromisoformat(str(ymd)[:10])
     except ValueError:
         return ""
-    hoje = hoje or datetime.date.today()
-    k = (d - hoje).days
-    return "hoje" if k == 0 else "amanhã" if k == 1 else f"{catalog.DIAS_CURTOS[d.weekday()].lower()} {d:%d/%m}" if 0 < k < 7 else f"{d:%d/%m}"
+    today = today or datetime.date.today()
+    k = (d - today).days
+    return "hoje" if k == 0 else "amanhã" if k == 1 else f"{catalog.SHORT_DAYS[d.weekday()].lower()} {d:%d/%m}" if 0 < k < 7 else f"{d:%d/%m}"
 
 
-def _sem_estes(nomes):
+def _without_these(names):
     """A linha de quem não respondeu nos quadros dos números da casa (indicadores.mudos), ou nenhuma."""
-    return [_nada(nao_respondeu(nomes))] if nomes else []
+    return [_nothing(did_not_answer(names))] if names else []
 
 
 # ---------- Os quadros dos números de cada app (o
 # indicadores, a mesma leitura guardada dos Gráficos da casa, em apps["correria:casa"]) e os de duas ferramentas novas
-def _casa_apps(t):
+def _home_apps(t):
     return [a for a in (t or {}).get("apps") or [] if isinstance(a, dict)] if isinstance(t, dict) else None
 
 

@@ -7,9 +7,9 @@
 import { html, svg, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
 import { plural, colorVars, colorById, dueInfo, fold } from "../helpers/util.js";
-import { deNovo, naoVeio } from "../shared/search.js";
-import { semCartoes } from "./suggest.js";
-import { porcentos, subLugar, somaD7, sinalLugares, sinalPrazo, sinalQuemFaz } from "../../../rootfs/app/services/chart-signal.js";
+import { again, didNotCome } from "../shared/search.js";
+import { noCards } from "./suggest.js";
+import { percents, subPlace, sumD7, signalPlaces, dueDateSignal, whoDoesSignal } from "../../../rootfs/app/services/chart-signal.js";
 
 const icon = (name, cls = "") =>
   html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS["list-checks"])}</svg>`;
@@ -44,7 +44,7 @@ export const CHART_CARDS = [
   { id: "quem", ic: "hard-hat", name: "Quem faz" },
 ];
 /** Os que saem do histórico do servidor. */
-const DO_SERVIDOR = ["atrasadas-tempo", "semanas", "idades", "pessoas", "repetidas"];
+const OF_SERVER = ["atrasadas-tempo", "semanas", "idades", "pessoas", "repetidas"];
 
 /** A ordem guardada primeiro (sem repetir e sem os que não existem mais); um cartão que ela não tem, um novo, no fim. */
 export function chartOrder(saved, all = CHART_CARDS.map((c) => c.id)) {
@@ -65,9 +65,9 @@ export function chartMove(order, id, to) {
 
 const isDone = (i) => i.status === "completed";
 /** "2026-12-13" -> the number of the day (the x of the line). */
-const dayNum = (dia) => Math.round(Date.UTC(+dia.slice(0, 4), +dia.slice(5, 7) - 1, +dia.slice(8, 10)) / 86400000);
+const dayNum = (day) => Math.round(Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10)) / 86400000);
 /** "2026-12-13" -> "13/12". */
-export const curto = (dia) => `${Number(dia.slice(8, 10))}/${Number(dia.slice(5, 7))}`;
+export const short = (day) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
 
 /** Most first; ties keep the order given (Mais › Listas, the InventarIA); the ones at zero go out. */
 export function rank(rows) {
@@ -133,13 +133,13 @@ export function summarize({ lists = [], due = true, rooms = null, equips = null,
     let late = 0;
     for (const i of open) {
       // The late ones of each list, room and equipment (the problem beside the count)
-      const atrasada = withDue && dueKey(i.due, now) === "late";
-      if (atrasada) late++;
+      const lateOne = withDue && dueKey(i.due, now) === "late";
+      if (lateOne) late++;
       const es = equips ? [...new Set(equipsOf(l.id, i.summary))].filter((id) => equipById.has(id)) : [];
       if (equips) {
         for (const id of es) {
           add(perEquip, id);
-          if (atrasada) add(lateEquip, id);
+          if (lateOne) add(lateEquip, id);
         }
         if (!es.length) noEquip++;
       }
@@ -147,7 +147,7 @@ export function summarize({ lists = [], due = true, rooms = null, equips = null,
         const rs = new Set([...roomsOf(l.id, i.summary), ...es.map((id) => equipById.get(id).comodo)].filter((id) => roomIds.has(id)));
         for (const id of rs) {
           add(perRoom, id);
-          if (atrasada) add(lateRoom, id);
+          if (lateOne) add(lateRoom, id);
         }
         if (!rs.size) noRoom++;
       }
@@ -155,7 +155,7 @@ export function summarize({ lists = [], due = true, rooms = null, equips = null,
       if (!e) house++;
       else {
         ext++;
-        if (atrasada) extLate++;
+        if (lateOne) extLate++;
         if (typeof e === "string") {
           const w = who.get(fold(e)) || { name: e, n: 0 };
           w.n++;
@@ -247,7 +247,7 @@ export const ChartsMixin = (Base) =>
     /** O ícone e o nome de um cartão na Ordem dos cartões (só com o Usar bens, os equipamentos são bens). */
     _chartInfo(id) {
       const c = CHART_CARDS.find((x) => x.id === id);
-      return id === "equips" && this._soBens && this._soBens() ? { ...c, ic: "car", name: "Por bens" } : c;
+      return id === "equips" && this._assetsOnly && this._assetsOnly() ? { ...c, ic: "car", name: "Por bens" } : c;
     }
 
     /**
@@ -256,27 +256,27 @@ export const ChartsMixin = (Base) =>
      * servidor (o cartoes do reports/report.js), na tela e no PDF.
      */
     _repCards() {
-      const listas = new Map([...this._L].sort((a, b) => a.name.localeCompare(b.name, "pt-BR")).map((l) => [l.id, l]));
-      const sempre = [...CHART_CARDS.map((c) => c.id), ...listas.keys()];
-      const ordem = chartOrder(this._chartsPref("relatorio_ordem"), sempre);
-      const ocultos = this._chartsPref("relatorio_ocultos") || [];
-      const itens = this._repItens();
-      const vai = (id) => (listas.has(id) ? itens && !listas.get(id).hidden : this._chartsAvail(id));
-      const linha = (id) => (listas.has(id) ? { id, ic: "list-todo", name: listas.get(id).name } : this._chartInfo(id));
-      return { sempre, ordem, ocultos, rows: ordem.filter(vai).map((id) => ({ ...linha(id), off: ocultos.includes(id) })) };
+      const allLists = new Map([...this._L].sort((a, b) => a.name.localeCompare(b.name, "pt-BR")).map((l) => [l.id, l]));
+      const always = [...CHART_CARDS.map((c) => c.id), ...allLists.keys()];
+      const order = chartOrder(this._chartsPref("relatorio_ordem"), always);
+      const hiddenItems = this._chartsPref("relatorio_ocultos") || [];
+      const items = this._repItems();
+      const goes = (id) => (allLists.has(id) ? items && !allLists.get(id).hidden : this._chartsAvail(id));
+      const row = (id) => (allLists.has(id) ? { id, ic: "list-todo", name: allLists.get(id).name } : this._chartInfo(id));
+      return { sempre: always, ordem: order, ocultos: hiddenItems, rows: order.filter(goes).map((id) => ({ ...row(id), off: hiddenItems.includes(id) })) };
     }
     /** Relatório › Ordem dos cartões: a janela dos Gráficos, com os cartões do Relatório. */
-    _renderRepSheet() {
-      const { sempre, ordem, ocultos, rows } = this._repCards();
+    _renderRestockSheet() {
+      const { sempre: always, ordem: order, ocultos: hiddenItems, rows } = this._repCards();
       return this._renderOrderSheet({
         note: "A ordem do Relatório e do PDF e quais cartões aparecem, para todos da casa.",
         rows,
-        drop: (id, to) => this._saveRep({ relatorio_ordem: chartMove(ordem, id, to) }),
-        reset: ordem.join() !== sempre.join() ? () => this._saveRep({ relatorio_ordem: null }) : null,
+        drop: (id, to) => this._saveRepeat({ relatorio_ordem: chartMove(order, id, to) }),
+        reset: order.join() !== always.join() ? () => this._saveRepeat({ relatorio_ordem: null }) : null,
         show: (id, on) => {
-          const h = ocultos.filter((x) => x !== id);
+          const h = hiddenItems.filter((x) => x !== id);
           if (!on) h.push(id);
-          this._saveRep({ relatorio_ocultos: h.length ? h : null });
+          this._saveRepeat({ relatorio_ocultos: h.length ? h : null });
         },
       });
     }
@@ -293,28 +293,28 @@ export const ChartsMixin = (Base) =>
      * O cartão Resumo no alto, na largura toda, com os números (os .g-kpis da CronologIA e do MemorIA): as pendentes, as concluídas e, com o
      * Controlar prazos, as atrasadas e as de hoje; sem ele, as listas e, havendo, o Serviço externo.
      */
-    _gResumo(s, h = this._hist) {
-      const parte = (k) => ((s.due || []).find((p) => p.key === k) || { n: 0 }).n;
-      const listas = this._visible().length;
+    _gSummary(s, h = this._hist) {
+      const part = (k) => ((s.due || []).find((p) => p.key === k) || { n: 0 }).n;
+      const allLists = this._visible().length;
       // As Concluídas eram as marcadas que ainda estavam nas listas (um % que não dizia nada): agora, as dos últimos 7 dias, do histórico,
       // com as criadas ao lado (verde quando a fila anda)
-      const feitas = h ? h.feitas7 : null;
+      const doneList = h ? h.feitas7 : null;
       const kpis = [
         { ic: "list-todo", n: s.pending, t: s.pending === 1 ? "Pendente" : "Pendentes", sub: `em ${plural(s.lists.length, "lista", "listas")}` },
         {
           ic: "circle-check",
-          n: h ? feitas : "–",
-          t: feitas === 1 ? "Concluído" : "Concluídos",
-          sub: !h ? "em 7 dias" : h.historico < 7 ? `desde ${curto(h.inicio)}` : `em 7 dias · ${plural(h.criadas7, "criado", "criados").replace(" ", "\u00a0")}`,
-          cls: h && feitas && feitas >= h.criadas7 ? "bom" : "",
+          n: h ? doneList : "–",
+          t: doneList === 1 ? "Concluído" : "Concluídos",
+          sub: !h ? "em 7 dias" : h.historico < 7 ? `desde ${short(h.inicio)}` : `em 7 dias · ${plural(h.criadas7, "criado", "criados").replace(" ", "\u00a0")}`,
+          cls: h && doneList && doneList >= h.criadas7 ? "bom" : "",
         },
         ...(this._dueOn()
           ? [
-              { ic: "triangle-alert", n: parte("late"), t: parte("late") === 1 ? "Atrasado" : "Atrasados", cls: parte("late") ? "late" : "" },
-              { ic: "calendar-clock", n: parte("today"), t: "Para hoje" },
+              { ic: "triangle-alert", n: part("late"), t: part("late") === 1 ? "Atrasado" : "Atrasados", cls: part("late") ? "late" : "" },
+              { ic: "calendar-clock", n: part("today"), t: "Para hoje" },
             ]
           : [
-              { ic: "layout-list", n: listas, t: listas === 1 ? "Lista" : "Listas" },
+              { ic: "layout-list", n: allLists, t: allLists === 1 ? "Lista" : "Listas" },
               ...(s.ext ? [{ ic: "hard-hat", n: s.ext.ext, t: "Serviço externo" }] : []),
             ]),
       ];
@@ -355,15 +355,15 @@ export const ChartsMixin = (Base) =>
       const f = foldTop(rows);
       const tone = (l) => colorVars(l.color, this._dark);
       const d7 = (l) => (h && h.listas && h.listas[l.id] ? h.listas[l.id].d7 : 0);
-      const sub = (l) => subLugar(l.late, d7(l));
+      const sub = (l) => subPlace(l.late, d7(l));
       // O sinal do alto (services/chart-signal.js), o mesmo do Relatório
-      const s = sinalLugares(rows.map((l) => ({ ...l, d7: d7(l) })), h && h.listas ? somaD7(Object.fromEntries(Object.entries(h.listas).map(([k, v]) => [k, v.d7]))) : null);
+      const s = signalPlaces(rows.map((l) => ({ ...l, d7: d7(l) })), h && h.listas ? sumD7(Object.fromEntries(Object.entries(h.listas).map(([k, v]) => [k, v.d7]))) : null);
       const split = [...f.shown.map((l) => ({ name: l.name, n: l.n, style: tone(l) })), ...(f.more ? [{ name: `+${plural(f.more, "lista", "listas")}`, n: f.moreN, cls: "k-rest" }] : [])];
       return this._gPanel(
         "listas",
         "list-checks",
         "Por lista",
-        html`${s.frase ? this._gSinal(s.sinal, s.frase) : nothing}${this._gSplit("Pendentes por lista", split)}
+        html`${s.frase ? this._gSignal(s.sinal, s.frase) : nothing}${this._gSplit("Pendentes por lista", split)}
           ${f.shown.map((l) => this._gRow({ name: l.name, sub: sub(l), n: l.n, max: rows[0].n, tile: l.icon, style: tone(l), cls: l.late ? "tem-late" : "" }))}
           ${this._gMore(f, ["lista", "listas"])}`,
       );
@@ -377,14 +377,14 @@ export const ChartsMixin = (Base) =>
       const [none, empty, unit] = words;
       if (!data.rows.length) return this._gPanel(key, ic, title, html`<p class="panel-lead g-empty">${empty}</p>`);
       const f = foldTop(data.rows);
-      const mudou = h && h.lugares ? h.lugares[key === "rooms" ? "comodos" : "equipamentos"] : null;
-      const d7 = (r) => (mudou ? mudou[r.id] || 0 : 0);
-      const s = sinalLugares(data.rows.map((r) => ({ ...r, d7: d7(r) })), somaD7(mudou));
+      const changed = h && h.lugares ? h.lugares[key === "rooms" ? "comodos" : "equipamentos"] : null;
+      const d7 = (r) => (changed ? changed[r.id] || 0 : 0);
+      const s = signalPlaces(data.rows.map((r) => ({ ...r, d7: d7(r) })), sumD7(changed));
       return this._gPanel(
         key,
         ic,
         title,
-        html`${s.frase ? this._gSinal(s.sinal, s.frase) : nothing}${f.shown.map((r) => this._gRow({ name: r.name, sub: subLugar(r.late, d7(r), r.room || ""), n: r.n, max: data.rows[0].n, cls: r.late ? "tem-late" : "", style: key === "rooms" ? this._comodoCor(r.id) : "" }))}
+        html`${s.frase ? this._gSignal(s.sinal, s.frase) : nothing}${f.shown.map((r) => this._gRow({ name: r.name, sub: subPlace(r.late, d7(r), r.room || ""), n: r.n, max: data.rows[0].n, cls: r.late ? "tem-late" : "", style: key === "rooms" ? this._roomColor(r.id) : "" }))}
           ${this._gMore(f, unit)}
           ${data.none ? html`<p class="g-foot">${none}: <b>${data.none}</b></p>` : nothing}`,
       );
@@ -392,15 +392,15 @@ export const ChartsMixin = (Base) =>
 
     /** Por prazo: the parts of all the pending ones, in the colors of Prazos (late red, today amber, the rest grey). */
     _gDue(parts) {
-      const pct = porcentos(parts.map((p) => p.n));
+      const pct = percents(parts.map((p) => p.n));
       const max = Math.max(...parts.map((p) => p.n));
       // O sinal: as atrasadas e a parte delas nas que têm prazo, ou Nada atrasado
-      const s = sinalPrazo(parts);
+      const s = dueDateSignal(parts);
       return this._gPanel(
         "prazos",
         "calendar-clock",
         "Por prazo",
-        html`${this._gSinal(s.sinal, s.frase)}${this._gSplit("Pendentes por prazo", parts.map((p) => ({ name: p.label, n: p.n, cls: `k-${p.key}` })))}
+        html`${this._gSignal(s.sinal, s.frase)}${this._gSplit("Pendentes por prazo", parts.map((p) => ({ name: p.label, n: p.n, cls: `k-${p.key}` })))}
           ${parts.map((p, i) =>
             this._gRow({ name: p.label, n: p.n, max, pct: pct[i], tile: p.icon, cls: `k-${p.key}` }),
           )}`,
@@ -415,14 +415,14 @@ export const ChartsMixin = (Base) =>
         { key: "house", name: "Nós mesmos", n: x.house, icon: "house" },
         { key: "ext", name: "Serviço externo", n: x.ext, icon: "hard-hat", sub: names },
       ].filter((p) => p.n);
-      const pct = porcentos(parts.map((p) => p.n));
+      const pct = percents(parts.map((p) => p.n));
       // O sinal: os serviços externos atrasados (sem o Controlar prazos, sem frase)
-      const s = sinalQuemFaz(x.late || 0, !!x.prazos);
+      const s = whoDoesSignal(x.late || 0, !!x.prazos);
       return this._gPanel(
         "quem",
         "hard-hat",
         "Quem faz",
-        html`${s.frase ? this._gSinal(s.sinal, s.frase) : nothing}${this._gSplit("Quem faz", parts.map((p) => ({ name: p.name, n: p.n, cls: `k-${p.key}` })))}
+        html`${s.frase ? this._gSignal(s.sinal, s.frase) : nothing}${this._gSplit("Quem faz", parts.map((p) => ({ name: p.name, n: p.n, cls: `k-${p.key}` })))}
           ${parts.map((p, i) => this._gRow({ name: p.name, sub: p.sub, n: p.n, max: Math.max(x.house, x.ext), pct: pct[i], tile: p.icon, cls: `k-${p.key}` }))}`,
       );
     }
@@ -446,7 +446,7 @@ export const ChartsMixin = (Base) =>
           this._histErro = "";
         })
         .catch((e) => {
-          this._histErro = naoVeio(e, "ResolvIA");
+          this._histErro = didNotCome(e, "ResolvIA");
         })
         .finally(() => {
           this._histBusy = false;
@@ -456,53 +456,53 @@ export const ChartsMixin = (Base) =>
         });
     }
 
-    _histDeNovo() {
+    _histAgain() {
       this._histErro = "";
       this._histAt = 0;
       this.requestUpdate();
     }
 
     /** Ainda sem o bastante: a frase que diz quando aparece, nunca um gráfico vazio ou reto. */
-    _gAinda(texto) {
-      return html`<p class="panel-lead g-empty g-ainda">${icon("hourglass")}<span>${texto}</span></p>`;
+    _gStill(text) {
+      return html`<p class="panel-lead g-empty g-ainda">${icon("hourglass")}<span>${text}</span></p>`;
     }
 
     /** A frase do sinal, no alto do gráfico: verde o que está bom, vermelho o que está ruim. */
-    _gSinal(sinal, texto) {
-      return html`<p class="g-sinal ${sinal}">${icon(sinal === "ruim" ? "triangle-alert" : sinal === "bom" ? "circle-check" : "activity")}<span>${texto}</span></p>`;
+    _gSignal(signal, text) {
+      return html`<p class="g-sinal ${signal}">${icon(signal === "ruim" ? "triangle-alert" : signal === "bom" ? "circle-check" : "activity")}<span>${text}</span></p>`;
     }
 
     /** Atrasados ao longo do tempo: uma linha, do retrato de cada dia; vermelha quando cresce. */
-    _gAtrasadasTempo(h) {
+    _gOverdueTime(h) {
       const a = h.atrasadas;
-      if (!a.pronto) return this._gPanel("atrasadas-tempo", "activity", "Atrasados ao longo do tempo", this._gAinda(`O gráfico aparece com 1 semana de histórico.`));
+      if (!a.pronto) return this._gPanel("atrasadas-tempo", "activity", "Atrasados ao longo do tempo", this._gStill(`O gráfico aparece com 1 semana de histórico.`));
       const s = a.serie;
       const W = 300;
       const H = 90;
       const top = Math.max(1, ...s.map((p) => p.n));
-      const dia0 = dayNum(s[0].dia);
-      const span = Math.max(1, dayNum(s[s.length - 1].dia) - dia0);
-      const pts = s.map((p) => [((dayNum(p.dia) - dia0) / span) * W, H - (p.n / top) * (H - 6) - 3]);
+      const day0 = dayNum(s[0].dia);
+      const span = Math.max(1, dayNum(s[s.length - 1].dia) - day0);
+      const pts = s.map((p) => [((dayNum(p.dia) - day0) / span) * W, H - (p.n / top) * (H - 6) - 3]);
       const line = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
       return this._gPanel(
         "atrasadas-tempo",
         "activity",
         "Atrasados ao longo do tempo",
-        html`${this._gSinal(a.sinal, a.frase)}
-          <div class="g-linha ${a.sinal}" role="img" aria-label="Atrasados por dia: ${s.map((p) => `${curto(p.dia)} ${p.n}`).join(", ")}">
+        html`${this._gSignal(a.sinal, a.frase)}
+          <div class="g-linha ${a.sinal}" role="img" aria-label="Atrasados por dia: ${s.map((p) => `${short(p.dia)} ${p.n}`).join(", ")}">
             <span class="g-max">${top}</span>
             <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
               ${svg`<polygon class="g-area" points="0,${H} ${line} ${W},${H}"></polygon><polyline class="g-traco" points=${line}></polyline>`}
             </svg>
           </div>
-          <div class="g-eixo"><span>${curto(s[0].dia)}</span><span>Hoje</span></div>`,
+          <div class="g-eixo"><span>${short(s[0].dia)}</span><span>Hoje</span></div>`,
       );
     }
 
     /** Criados × concluídos, de 7 em 7 dias: duas colunas por semana; o saldo das últimas 4 diz se a fila diminui. */
-    _gSemanas(h) {
+    _gWeeks(h) {
       const w = h.semanas;
-      if (!w.pronto) return this._gPanel("semanas", "chart-column", "Criados × concluídos por semana", this._gAinda(`O gráfico aparece com 2 semanas de histórico.`));
+      if (!w.pronto) return this._gPanel("semanas", "chart-column", "Criados × concluídos por semana", this._gStill(`O gráfico aparece com 2 semanas de histórico.`));
       const top = Math.max(1, ...w.serie.map((x) => Math.max(x.criadas, x.feitas)));
       const alt = (n) => (n ? Math.max(4, Math.round((n / top) * 100)) : 0);
       const c = w.serie.reduce((n, x) => n + x.criadas, 0);
@@ -511,12 +511,12 @@ export const ChartsMixin = (Base) =>
         "semanas",
         "chart-column",
         "Criados × concluídos por semana",
-        html`${this._gSinal(w.sinal, w.frase)}
-          <div class="g-cols" role="img" aria-label="Por semana: ${w.serie.map((x) => `até ${curto(x.ate)} ${x.criadas} criados e ${x.feitas} concluídos`).join("; ")}">
+        html`${this._gSignal(w.sinal, w.frase)}
+          <div class="g-cols" role="img" aria-label="Por semana: ${w.serie.map((x) => `até ${short(x.ate)} ${x.criadas} criados e ${x.feitas} concluídos`).join("; ")}">
             ${w.serie.map(
               (x) => html`<div class="g-col">
                 <div class="g-col-bars"><i class="k-criadas" style="height:${alt(x.criadas)}%"></i><i class="k-feitas" style="height:${alt(x.feitas)}%"></i></div>
-                <small>${curto(x.de)}</small>
+                <small>${short(x.de)}</small>
               </div>`,
             )}
           </div>
@@ -526,27 +526,27 @@ export const ChartsMixin = (Base) =>
     }
 
     /** Idade dos itens pendentes: há quanto tempo cada um está na lista; Mais de 30 dias em vermelho. */
-    _gIdades(h) {
+    _gAges(h) {
       const d = h.idades;
       const parts = d.faixas.filter((f) => f.n);
       if (!parts.length) return nothing;
       const max = Math.max(...parts.map((f) => f.n));
-      const pct = porcentos(parts.map((f) => f.n));
+      const pct = percents(parts.map((f) => f.n));
       return this._gPanel(
         "idades",
         "hourglass",
         "Idade dos itens pendentes",
-        html`${d.frase ? this._gSinal(d.sinal, d.frase) : nothing}
+        html`${d.frase ? this._gSignal(d.sinal, d.frase) : nothing}
           ${parts.map((f, i) => this._gRow({ name: f.nome, n: f.n, max, pct: pct[i], cls: `k-${f.key}` }))}
-          ${d.desde ? html`<p class="g-foot">Desde ${curto(d.desde.dia)}: <b>${d.desde.n}</b> já estavam nas listas quando o ResolvIA começou a contar.</p>` : nothing}`,
+          ${d.desde ? html`<p class="g-foot">Desde ${short(d.desde.dia)}: <b>${d.desde.n}</b> já estavam nas listas quando o ResolvIA começou a contar.</p>` : nothing}`,
       );
     }
 
     /** Concluídos por pessoa, nas últimas 4 semanas: quem concluiu (pela tela, pelos pontos, pelo CorrerIA). */
-    _gPessoas(h) {
+    _gPeople(h) {
       const p = h.pessoas;
       const rows = p.linhas.map((x) => ({ name: x.nome, n: x.n, style: x.cor ? colorVars(colorById(x.cor), this._dark) : "" })); // Cada pessoa na cor dela
-      if (!rows.length) return this._gPanel("pessoas", "users", "Concluídos por pessoa", this._gAinda("O gráfico aparece quando o ResolvIA souber quem concluiu um item."));
+      if (!rows.length) return this._gPanel("pessoas", "users", "Concluídos por pessoa", this._gStill("O gráfico aparece quando o ResolvIA souber quem concluiu um item."));
       const f = foldTop(rows);
       return this._gPanel(
         "pessoas",
@@ -560,16 +560,16 @@ export const ChartsMixin = (Base) =>
     }
 
     /** Repetidos: em dia × atrasados, por item que se repete (90 dias); os que mais atrasam primeiro. */
-    _gRepetidas(h) {
+    _gRepeated(h) {
       const r = h.repetidas;
-      if (!r.linhas.length) return this._gPanel("repetidas", "repeat", "Repetidos: em dia × atrasados", this._gAinda("O gráfico aparece quando um item que se repete for concluído."));
+      if (!r.linhas.length) return this._gPanel("repetidas", "repeat", "Repetidos: em dia × atrasados", this._gStill("O gráfico aparece quando um item que se repete for concluído."));
       const rows = r.linhas.map((x) => ({ ...x, n: x.ok + x.late + x.sem }));
       const f = foldTop(rows);
       return this._gPanel(
         "repetidas",
         "repeat",
         "Repetidos: em dia × atrasados",
-        html`${this._gSinal(r.sinal, r.frase)}
+        html`${this._gSignal(r.sinal, r.frase)}
           ${f.shown.map(
             (x) => html`<div class="g-row bare duo">
               <span class="g-name"><b>${x.nome}</b><small>${[x.ok ? `${x.ok} em dia` : "", x.late ? `${x.late} ${x.late === 1 ? "atrasado" : "atrasados"}` : "", x.sem ? `${x.sem} sem prazo` : ""].filter(Boolean).join(" · ")}</small></span>
@@ -584,44 +584,44 @@ export const ChartsMixin = (Base) =>
 
     /** Mais › Gráficos. */
     _renderCharts() {
-      const sem = this._semLista("chart-column");
-      if (sem) return html`<section class="page">${this._renderPageHead("Gráficos", null, "lateral")}${sem}</section>`;
+      const without = this._noList("chart-column");
+      if (without) return html`<section class="page">${this._renderPageHead("Gráficos", null, "lateral")}${without}</section>`;
       const s = this._chartsData();
       const h = this._hist;
       const status = { text: s.pending ? `${plural(s.pending, "pendente", "pendentes")} em ${plural(s.lists.length, "lista", "listas")}` : "Nada pendente" };
       // Os de tendência primeiro (o que piorou ou melhorou), depois onde estão as pendências; Na ordem e sem os escondidos da Ordem dos cartões
       // (cada um segue a regra dele quando não tem o que mostrar)
       const draw = {
-        resumo: () => (s.pending ? this._gResumo(s) : nothing),
-        "atrasadas-tempo": () => (h && this._dueOn() ? this._gAtrasadasTempo(h) : nothing),
-        semanas: () => (h ? this._gSemanas(h) : nothing),
-        idades: () => (h && s.pending ? this._gIdades(h) : nothing),
+        resumo: () => (s.pending ? this._gSummary(s) : nothing),
+        "atrasadas-tempo": () => (h && this._dueOn() ? this._gOverdueTime(h) : nothing),
+        semanas: () => (h ? this._gWeeks(h) : nothing),
+        idades: () => (h && s.pending ? this._gAges(h) : nothing),
         listas: () => (s.pending ? this._gLists(s.lists) : nothing),
         rooms: () => (s.pending && s.rooms ? this._gPlaces("rooms", "door-open", "Por cômodo", s.rooms, ["Sem cômodo", "Nenhum item pendente com cômodo.", ["cômodo", "cômodos"]]) : nothing),
         equips: () =>
           s.pending && s.equips
-            ? this._soBens()
+            ? this._assetsOnly()
               ? this._gPlaces("equips", "car", "Por bens", s.equips, ["Sem bem", "Nenhum item pendente com bem.", ["bem", "bens"]])
               : this._gPlaces("equips", "package", "Por equipamento", s.equips, ["Sem equipamento", "Nenhum item pendente com equipamento.", ["equipamento", "equipamentos"]])
             : nothing,
         prazos: () => (s.pending && s.due ? this._gDue(s.due) : nothing),
-        pessoas: () => (h ? this._gPessoas(h) : nothing),
-        repetidas: () => (h && h.repetidas ? this._gRepetidas(h) : nothing),
+        pessoas: () => (h ? this._gPeople(h) : nothing),
+        repetidas: () => (h && h.repetidas ? this._gRepeated(h) : nothing),
         quem: () => (s.pending && s.ext ? this._gWho(s.ext) : nothing),
       };
       const hidden = this._chartsHidden();
       const cards = chartOrder(this._chartsPref("charts_order")).filter((id) => !hidden.has(id)).map((id) => draw[id]());
-      const esperando = !h && DO_SERVIDOR.some((id) => !hidden.has(id) && this._chartsAvail(id));
+      const isWaiting = !h && OF_SERVER.some((id) => !hidden.has(id) && this._chartsAvail(id));
       // Os que vêm do servidor não vieram (sem conexão): a frase e o Tentar de novo, no alto dos outros
-      const falta = esperando && this._histErro;
-      const escondidos = hidden.size > 0 && !esperando && cards.every((c) => c === nothing);
+      const missing = isWaiting && this._histErro;
+      const concealedOnes = hidden.size > 0 && !isWaiting && cards.every((c) => c === nothing);
       return html`<section class="page">
         ${this._renderPageHead("Gráficos", status, "lateral")}
-        ${falta ? deNovo(`Alguns gráficos não abriram. ${this._histErro}`, () => this._histDeNovo()) : nothing}
+        ${missing ? again(`Alguns gráficos não abriram. ${this._histErro}`, () => this._histAgain()) : nothing}
         ${s.pending
-          ? escondidos
-            ? semCartoes()
-            : html`${this._dobrarTudo(".g-grid > .panel > .mais-head")}<div class="g-grid">${cards}</div>`
+          ? concealedOnes
+            ? noCards()
+            : html`${this._foldAll(".g-grid > .panel > .mais-head")}<div class="g-grid">${cards}</div>`
           : html`<div class="panel">
                 <div class="empty">
                   <div class="em-icon">${icon("chart-column")}</div>

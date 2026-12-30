@@ -15,7 +15,7 @@ from shared import phone_notice, ws_ha
 
 # As compras do cartão pelo aviso do banco (o purchase_notices.py tira a loja e o valor) se juntam num item só das faturas (a origem «celular»), para
 # conferir com as do e-mail; o texto delas não se guarda. O aviso com valor que não se entende espera a pessoa no unread_purchases.py.
-COMPRAS_MAX = 300
+PURCHASES_MAX = 300
 _house = {"t": 0, "v": None, "people": []}
 _SIMULATED = [{"ent": "sensor.celular_da_ana_aviso", "nome": "Celular da Ana Última notificação", "agora": "Compra de R$ 25,90 APROVADA em PADARIA LUME", "pessoa": "Ana", "sugestao": True},
               {"ent": "sensor.celular_do_beto_aviso", "nome": "Celular do Beto Última notificação", "agora": "", "pessoa": "Beto", "sugestao": False}]
@@ -23,19 +23,19 @@ _SIMULATED = [{"ent": "sensor.celular_da_ana_aviso", "nome": "Celular da Ana Úl
 
 def notice_sensors_of_house(force=False):
     """Os sensores que podem trazer o aviso do banco (notice_sensors.candidates), por 5 minutos; None: não consegui ver."""
-    if bill_emails._email_simulado():
+    if bill_emails._simulated_email():
         return _SIMULATED
     if not settings.TOKEN:
         return None
     if not force and _house["v"] is not None and time.time() - _house["t"] < 300:
         return _house["v"]
     try:
-        reg = ws_ha.perguntar(settings.HA_WS, settings.TOKEN, {"type": "config/entity_registry/list"})
-        dev = ws_ha.perguntar(settings.HA_WS, settings.TOKEN, {"type": "config/device_registry/list"})
-        estados = home_assistant.ha_request("GET", "/states")
-        people = savings_tips.AVISOS.pessoas()
-        v = notice_sensors.candidates(estados, _owners(reg, dev, estados, people))
-        _bring_old_choice(reg, estados)
+        reg = ws_ha.ask(settings.HA_WS, settings.TOKEN, {"type": "config/entity_registry/list"})
+        dev = ws_ha.ask(settings.HA_WS, settings.TOKEN, {"type": "config/device_registry/list"})
+        states = home_assistant.ha_request("GET", "/states")
+        people = savings_tips.TIP_NOTICES.people_list()
+        v = notice_sensors.candidates(states, _owners(reg, dev, states, people))
+        _bring_old_choice(reg, states)
     except Exception as e:  # noqa: BLE001
         settings.log("Compras do cartão: não consegui ver os sensores da casa:", e)
         return _house["v"]
@@ -43,34 +43,34 @@ def notice_sensors_of_house(force=False):
     return v
 
 
-def _owners(reg, dev, estados, people):
+def _owners(reg, dev, states, people):
     """{o sensor: o nome da pessoa}: a que recebe os avisos naquele celular ou, sem eles, a que o celular rastreia."""
     phones = {c: p["nome"] for p in people for c in p["celulares"]}
     made = {x.get("id"): x.get("name") or "" for x in dev or [] if isinstance(x, dict)}
     by_device = {str(e.get("entity_id") or ""): phones.get("mobile_app_" + phone_notice.slug(made.get(e.get("device_id")) or "")) for e in reg or [] if isinstance(e, dict) and e.get("device_id")}
-    return {**purchase_notices.donos(reg, estados), **{ent: who for ent, who in by_device.items() if who}}
+    return {**purchase_notices.owners(reg, states), **{ent: who for ent, who in by_device.items() if who}}
 
 
-def _bring_old_choice(reg, estados):
+def _bring_old_choice(reg, states):
     """Quem já usava: os sensores que eram achados pelo nome ficam escolhidos, uma vez só."""
-    if store.ler()["ajustes"]["compras_sensores"] is not None:
+    if store.load()["ajustes"]["compras_sensores"] is not None:
         return
-    with store.TRAVA:
-        d = store.ler()
+    with store.LOCK:
+        d = store.load()
         aj = d["ajustes"]
         if aj["compras_sensores"] is None:
-            aj["compras_sensores"] = notice_sensors.old_choice(reg, estados, aj["compras_fora"])
+            aj["compras_sensores"] = notice_sensors.old_choice(reg, states, aj["compras_fora"])
             d["rev"] = d["rev"] + 1
-            store.salvar(d, versao=False)
+            store.save(d, version=False)
 
 
 def chosen_sensors(d=None):
     """{o sensor: de quem é, dito pela pessoa}."""
     if d is None:
-        d = store.ler()
+        d = store.load()
     if d["ajustes"]["compras_sensores"] is None:
         notice_sensors_of_house(True)
-        d = store.ler()
+        d = store.load()
     return d["ajustes"]["compras_sensores"] or {}
 
 
@@ -79,12 +79,12 @@ def owner_of(ent, d=None):
     return chosen_sensors(d).get(ent) or next((x["pessoa"] for x in notice_sensors_of_house() or [] if x["ent"] == ent), "")
 
 
-def compras_estado(d, forcar=False):
+def shopping_state(d, force=False):
     """Para o cartão das Configurações: os sensores escolhidos e os sugeridos, cada um com a chave dele, e os outros, para a caixa Outro sensor."""
-    house = notice_sensors_of_house(forcar)
+    house = notice_sensors_of_house(force)
     chosen = chosen_sensors(d)
-    if ESCUTA_COMPRAS and not ESCUTA_COMPRAS.conectada:
-        ESCUTA_COMPRAS.acordar()
+    if SHOPPING_LISTENING and not SHOPPING_LISTENING.is_connected:
+        SHOPPING_LISTENING.wake_up()
     if house is None:
         return {"sensores": None, **unread_purchases.for_screen(d)}
     there = {x["ent"] for x in house}
@@ -94,78 +94,78 @@ def compras_estado(d, forcar=False):
             "pessoas": _house["people"], **unread_purchases.for_screen(d)}
 
 
-def _compras_pedido():
+def _purchases_request():
     ents = list(chosen_sensors())
     return {"type": "subscribe_trigger", "trigger": {"platform": "state", "entity_id": ents}} if ents else None
 
 
-def _compras_dados(evento):
-    return ((evento.get("variables") or {}).get("trigger") or {}).get("to_state")
+def _purchases_data(event):
+    return ((event.get("variables") or {}).get("trigger") or {}).get("to_state")
 
 
-def compras_de_agora():
+def current_purchases():
     """A cada conexão: o aviso que está em cada celular (a compra feita com o app reiniciando não se perde)."""
-    for ent in ((_compras_pedido() or {}).get("trigger") or {}).get("entity_id") or []:
-        compra_chegou(home_assistant.ha_request("GET", "/states/" + ent) or {})
+    for ent in ((_purchases_request() or {}).get("trigger") or {}).get("entity_id") or []:
+        purchase_arrived(home_assistant.ha_request("GET", "/states/" + ent) or {})
 
 
-def compra_chegou(estado):
+def purchase_arrived(state):
     """O sensor do aviso mudou: a compra aprovada entra nas que esperam a conferência, e o aviso com valor que não se entende, nos que esperam
     a pessoa. Devolve o id do item da conferência."""
-    d, ent, a = store.ler(), str(estado.get("entity_id") or ""), estado.get("attributes")
-    hora = purchase_notices.quando(estado) if isinstance(a, dict) else None
-    if d["ajustes"].get("compras") is not True or ent not in chosen_sensors(d) or not hora or not timedelta(days=-1) < datetime.now() - hora < timedelta(days=1):
+    d, ent, a = store.load(), str(state.get("entity_id") or ""), state.get("attributes")
+    hour = purchase_notices.when(state) if isinstance(a, dict) else None
+    if d["ajustes"].get("compras") is not True or ent not in chosen_sensors(d) or not hour or not timedelta(days=-1) < datetime.now() - hour < timedelta(days=1):
         return None
-    x = purchase_notices.do_sensor(estado, [b.get("nome") for b in d.get("bancos", [])])
-    aviso, resposta = (None, None) if x else unread_purchases.read(estado, d)
-    if not x and not aviso:
+    x = purchase_notices.of_sensor(state, [b.get("nome") for b in d.get("bancos", [])])
+    notice, response = (None, None) if x else unread_purchases.read(state, d)
+    if not x and not notice:
         return None
-    pessoa = owner_of(ent, d)
-    if pessoa:
-        (x or aviso)["pessoa"] = pessoa
-    texto, seg = f"{a.get('package')}|{a.get('android.title')}|{a.get('android.text')}", int(hora.timestamp())
-    marca = hashlib.sha256(texto.encode()).hexdigest()[:12]
-    chave = f"compra:{ent}:{seg}:{marca}"
-    with bill_emails._trava_emails:
-        e = bill_emails.emails_ler()
-        if chave in e["vistos"]:
+    person = owner_of(ent, d)
+    if person:
+        (x or notice)["pessoa"] = person
+    text, sec = f"{a.get('package')}|{a.get('android.title')}|{a.get('android.text')}", int(hour.timestamp())
+    brand = hashlib.sha256(text.encode()).hexdigest()[:12]
+    key = f"compra:{ent}:{sec}:{brand}"
+    with bill_emails._emails_lock:
+        e = bill_emails.read_emails()
+        if key in e["vistos"]:
             return None
         # o mesmo cartão em dois celulares da casa: o aviso igual, com o mesmo final do cartão, em até 3 minutos
-        gemeo = re.search(r"\d{4}", texto) and any(v.startswith("compra:") and v.endswith(":" + marca) and v.split(":")[1] != ent
-                                                   and abs(int(v.split(":")[2]) - seg) <= 180 for v in e["vistos"])
-        eid = None if gemeo else para_conferir([x]) if x else unread_purchases.arrived(aviso, resposta)
-        e = bill_emails.emails_ler()  # anotado só depois de guardado: se a gravação falha no meio, o aviso não se perde
-        e["vistos"] = (e["vistos"] + [chave])[-bill_emails.EMAILS_VISTOS:]
-        bill_emails._emails_gravar(e)
+        twin = re.search(r"\d{4}", text) and any(v.startswith("compra:") and v.endswith(":" + brand) and v.split(":")[1] != ent
+                                                   and abs(int(v.split(":")[2]) - sec) <= 180 for v in e["vistos"])
+        eid = None if twin else to_check([x]) if x else unread_purchases.arrived(notice, response)
+        e = bill_emails.read_emails()  # anotado só depois de guardado: se a gravação falha no meio, o aviso não se perde
+        e["vistos"] = (e["vistos"] + [key])[-bill_emails.SEEN_EMAILS:]
+        bill_emails._write_emails(e)
         return eid
 
 
-def para_conferir(linhas):
+def to_check(rows):
     """As compras entram no item «Compras do cartão», aberto enquanto espera a conferência. Devolve o id dele."""
-    if not linhas:
+    if not rows:
         return None
-    with bill_emails._trava_emails:
-        e = bill_emails.emails_ler()
+    with bill_emails._emails_lock:
+        e = bill_emails.read_emails()
         it = next((y for y in e["itens"] if y.get("origem") == "celular" and y.get("estado") == "conferir"), None)
         if it:
             e["itens"].remove(it)
         else:
             it = {"id": secrets.token_hex(6), "origem": "celular", "chave": "", "de": "Compras do cartão", "assunto": "", "arquivo": "",
                   "estado": "conferir", "erro": "", "resultado": {"lancamentos": [], "investimentos": []}}
-        it.update(data=settings.agora_iso(), recebido_em=settings.agora_iso())
-        it["resultado"]["lancamentos"] = (it["resultado"]["lancamentos"] + linhas)[:COMPRAS_MAX]
+        it.update(data=settings.now_iso(), recebido_em=settings.now_iso())
+        it["resultado"]["lancamentos"] = (it["resultado"]["lancamentos"] + rows)[:PURCHASES_MAX]
         e["itens"].insert(0, it)
-        for velho in e["itens"][bill_emails.EMAILS_MAX:]:
-            bill_emails._email_apagar_pdf(velho["id"])
+        for stale in e["itens"][bill_emails.EMAILS_MAX:]:
+            bill_emails._email_delete_pdf(stale["id"])
         e["itens"] = e["itens"][:bill_emails.EMAILS_MAX]
-        bill_emails._emails_gravar(e)
-    settings.log("Compras do cartão: uma compra ficou para conferir" if len(linhas) == 1 else f"Compras do cartão: {len(linhas)} compras ficaram para conferir")
+        bill_emails._write_emails(e)
+    settings.log("Compras do cartão: uma compra ficou para conferir" if len(rows) == 1 else f"Compras do cartão: {len(rows)} compras ficaram para conferir")
     return it["id"]
 
 
-def _compras_ligado():
-    return store.ler()["ajustes"].get("compras") is True
+def _purchases_on():
+    return store.load()["ajustes"].get("compras") is True
 
 
-ESCUTA_COMPRAS = emails.Escuta(settings.HA_WS, settings.TOKEN, compra_chegou, _compras_ligado, settings.log, nome="Compras do cartão", pedido=_compras_pedido, dados=_compras_dados,
-                               ao_ligar=compras_de_agora) if settings.TOKEN else None
+SHOPPING_LISTENING = emails.Listener(settings.HA_WS, settings.TOKEN, purchase_arrived, _purchases_on, settings.log, name="Compras do cartão", request=_purchases_request, data=_purchases_data,
+                               on_enable=current_purchases) if settings.TOKEN else None

@@ -3,94 +3,94 @@
 // (POST {nome, argumentos, pessoa, cliente}); aqui ficam a lista e as regras. As gravações usam as mesmas
 // funções da tela e do servidor (criar, mudar e apagar eventos pelo Home Assistant; Feito, Pular, Desfazer,
 // manutenção feita e pontos pelo Home), e a tela se atualiza como quando outra pessoa muda algo.
-// Each tool: {nome, titulo, descricao, entrada (JSON Schema), grava, apaga}. chamar() -> {texto, grava}.
-import { parseKind, buildDescription, occurrenceKey, KINDS, foldText, namesOf, everyLabel, cadaLabel, parseEvery, parseMoney, formatMoney, addEvery, isoWithOffset, ymdOf, periodInfo, cleanAway, PERIODS, personCalendar, cadaVale, cadaDaRegra, rruleDe, vezSeguinte, CADA_MAX, MAX_REVEZA } from "../services/kinds.js";
-import { dizQuem } from "../services/take-turns.js";
-import { noDiaCerto, diaDoFim, fimDoMes, comFimDoMes, noFimDoMes, fimDoMesTexto } from "../helpers/recurrence.js";
+// Each tool: {nome, titulo, descricao, entrada (JSON Schema), grava, apaga}. callFn() -> {texto, grava}.
+import { parseKind, buildDescription, occurrenceKey, KINDS, foldText, namesOf, everyLabel, eachLabel, parseEvery, parseMoney, formatMoney, addEvery, isoWithOffset, ymdOf, periodInfo, cleanAway, PERIODS, personCalendar, eachValid, ruleEach, rruleOf, nextTurn, EVERY_LIMIT, MAX_TAKE_TURNS } from "../services/kinds.js";
+import { saysWho } from "../services/take-turns.js";
+import { onRightDay, endDay, monthEnd, withMonthEnd, atMonthEnd, monthEndText } from "../helpers/recurrence.js";
 import { scoreSettings, scoreEvery } from "../services/score.js";
 import { asActor } from "../helpers/actor.js";
-import { antesPedido, antesTexto, jaAvisa } from "../services/notify-before.js";
-import { chegarPedido, chegarTexto, podeSair } from "../services/leave-time.js";
-import { NAO_SAIR } from "../services/leave-notice.js";
-import { DIA_MAX, foneBonito, foneLimpo, guideNumbers, guideRule, limpaDiarista, linkDoZap, PALAVRA } from "../services/cleaner-rules.js";
-import { acharCarro, CADA_KM_MAX, CADA_KM_MIN, comLeitura, kmNoDia, kmTexto, lerKm } from "../services/car-rules.js";
+import { requestedBefore, beforeText, jaAvisa } from "../services/notify-before.js";
+import { arriveOrder, arriveText, canLeave } from "../services/leave-time.js";
+import { DO_NOT_LEAVE } from "../services/leave-notice.js";
+import { DIA_MAX, prettyPhone, cleanPhone, guideNumbers, guideRule, cleanCleaner, zapLink, WORD } from "../services/cleaner-rules.js";
+import { findCar, EVERY_KM_MAX, EVERY_KM_MIN, withReading, kmOnDay, kmText, readKm } from "../services/car-rules.js";
 import { SENSOR_FIELD, chooseSensor, measureTools } from "./health-tools.js";
 import { deviceTools, routineDevice } from "./device-tools.js";
-import { QUAIS as QUAIS_MED, TIPOS as TIPOS_MED, doPeriodo, quando as quandoMediu, texto as textoMedida } from "../services/measure-rules.js";
-import { acha, calendarVersion, dataBR, dosesDe, idadeTexto, marca, repete } from "../services/vaccine-rules.js";
-import { DIAS_MAX, MAX_TAREFAS as MAX_PREPAROS, diasAntes, modelosDe } from "../services/preparation-rules.js";
-import { FIGURAS, chaveDe as chaveDaContagem, faltaTexto, figura as figuraDe } from "../services/countdown.js";
-import { casaTexto, faltamTexto, levaTexto, montaMala, RESERVA, RESERVA_MAX } from "../services/travel-medicine.js";
-import { achaDoc, comNome, daViagem, diaCerto, emOrdem, limpaDocs, MAX_DOCS, nomeDoc, novoId, situacao as situacaoDoc, tipoDito, TIPOS as TIPOS_DOC, tiposDe } from "../services/document-rules.js";
-import { weatherOptions } from "./weather-options.js";
-import { DUR_MAX as LIVRE_MAX, horarios, MAX_DIAS as LIVRE_DIAS, PARTES } from "../services/free-time.js";
-import { mensagem as mensagemDoEvento } from "../services/send-invite.js";
-import { tempoTexto } from "../helpers/event-weather.js";
-import { MIMES, correriaFiles, noArquivo } from "../shared/ai-attachments.js";
+import { WHICH_ONES as QUAIS_MED, KINDS as TIPOS_MED, ofPeriod, when as quandoMediu, text as textoMedida } from "../services/measure-rules.js";
+import { finds, calendarVersion, brDate, dosesOf, ageText, brand, repeats } from "../services/vaccine-rules.js";
+import { DAYS_LIMIT, MAX_TASKS as MAX_PREPAROS, daysBefore, modelsOf } from "../services/preparation-rules.js";
+import { FIGURES, keyOf as chaveDaContagem, missingText, figure as figuraDe } from "../services/countdown.js";
+import { homeText, missingTextList, takeText, buildPacking, RESERVE, BOOKING_MAX } from "../services/travel-medicine.js";
+import { findDoc, withName, ofTrip, validDay, inOrder, cleanDocs, MAX_DOCS, docName, newIdFor, situation as situacaoDoc, saidKind, KINDS as TIPOS_DOC, kindsOf } from "../services/document-rules.js";
+import { dangerRows, dangerSummary, weatherOptions } from "./weather-options.js";
+import { DUR_MAX as LIVRE_MAX, schedules, MAX_DAYS as LIVRE_DIAS, PARTS } from "../services/free-time.js";
+import { message as mensagemDoEvento } from "../services/send-invite.js";
+import { timeText } from "../helpers/event-weather.js";
+import { MIMES, correriaFiles, inArchive } from "../shared/ai-attachments.js";
 import { COLORS, LATE_MAX } from "../data/store.js";
-import { entre as feriadosEntre, proximos as proximosFeriados } from "../shared/holidays.js";
-import { feitaTexto, JANELA, MIN_PULOS, MIN_TAXA, RAZAO } from "../services/forgotten.js";
-import { ROTULOS } from "../data/attached-files.js";
-import { medKey, PERFIS } from "./medicine-info.js";
-import { acabaTexto, quantoTexto, numeroDe, TEM_MAX, SAI_MAX } from "../services/medicine-stock.js";
-import { pagarCom } from "../integrations/gerencia.js";
+import { between as feriadosEntre, upcoming as proximosFeriados } from "../shared/holidays.js";
+import { doneText, DIALOG, MIN_SKIPS, MIN_RATE, RATIO } from "../services/forgotten.js";
+import { LABELS } from "../data/attached-files.js";
+import { medKey, PROFILES } from "./medicine-info.js";
+import { runsOutText, howMuchText, numberOf, HAS_MAX, LEAVE_MAX } from "../services/medicine-stock.js";
+import { payWith } from "../integrations/gerencia.js";
 import { Manual } from "../shared/manual.js";
-import { argumentoDesconhecido } from "../shared/correria.js";
+import { unknownArgument } from "../shared/correria.js";
 import { FOOTBALL_TOOL, QUOTAS_TOOL, footballText, quotasText } from "./outside-tools.js";
-import { IDS as ALLERGY_IDS, limpaAlergias, nomesDe } from "../services/allergies.js";
+import { IDS as ALLERGY_IDS, cleanAllergies, listNamesOf } from "../services/allergies.js";
 
 const DAY = 86400000;
-const MAX_DIAS = 400; // a busca da agenda: até 400 dias
-const MAX_LISTA = 500;
+const MAX_DAYS = 400; // a busca da agenda: até 400 dias
+const MAX_LIST = 500;
 const WEEKDAY = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
-const TIPOS = ["compromisso", "remedio", "rotina", "conta", "manutencao"];
-const REPETE = { nao: "", diario: "FREQ=DAILY", semanal: "FREQ=WEEKLY", mensal: "FREQ=MONTHLY", anual: "FREQ=YEARLY" };
-// Onde a repetição de todo mês cai (o fimDoMes do helpers/recurrence.js; dia: o dia da data, como sempre foi)
-const NO_MES = { dia: "dia", ultimo_dia: "ultimo", ultimo_dia_util: "util" };
-const noMesPedido = (v) => {
+const KIND_LIST = ["compromisso", "remedio", "rotina", "conta", "manutencao"];
+const REPEATS = { nao: "", diario: "FREQ=DAILY", semanal: "FREQ=WEEKLY", mensal: "FREQ=MONTHLY", anual: "FREQ=YEARLY" };
+// Onde a repetição de todo mês cai (o monthEnd do helpers/recurrence.js; dia: o dia da data, como sempre foi)
+const IN_MONTH = { dia: "dia", ultimo_dia: "ultimo", ultimo_dia_util: "util" };
+const inRequestedMonth = (v) => {
   if (v == null || v === "") return "";
-  if (!Object.hasOwn(NO_MES, v)) throw erro(`no_mes: ${Object.keys(NO_MES).join(", ")}.`);
-  return NO_MES[v];
+  if (!Object.hasOwn(IN_MONTH, v)) throw error(`no_mes: ${Object.keys(IN_MONTH).join(", ")}.`);
+  return IN_MONTH[v];
 };
-const SO_MENSAL = "no_mes vale só na repetição de todo mês (repete mensal, ou a_cada em meses).";
+const MONTHLY_ONLY = "no_mes vale só na repetição de todo mês (repete mensal, ou a_cada em meses).";
 // O a_cada, no lugar do repete
-const A_CADA = "de quanto em quanto tempo se repete, no lugar de repete (ex.: 10 dias, 2 semanas, 3 meses, 2 anos)";
-const MAXIMOS = `até ${CADA_MAX.dias} dias, ${CADA_MAX.semanas} semanas, ${CADA_MAX.meses} meses ou ${CADA_MAX.anos} anos`;
+const EVERY = "de quanto em quanto tempo se repete, no lugar de repete (ex.: 10 dias, 2 semanas, 3 meses, 2 anos)";
+const MAXIMUMS = `até ${EVERY_LIMIT.dias} dias, ${EVERY_LIMIT.semanas} semanas, ${EVERY_LIMIT.meses} meses ou ${EVERY_LIMIT.anos} anos`;
 const F = { CREATE: 1, DELETE: 2, UPDATE: 4 };
 
-export const INSTRUCOES =
+export const INSTRUCTIONS =
   "CronologIA: a agenda da família no Home Assistant (compromissos dos calendários, rotinas da casa, remédios, contas, manutenção e o placar de pontos). " +
   "Datas AAAA-MM-DD (aceita hoje e amanhã) e horários HH:MM. Comece por cronologia_resumo: os ids que ele mostra servem nas outras ferramentas. " +
   "Cada compromisso diz de quem é (de: a pessoa do calendário, ou casa); o de outra pessoa não é de quem pergunta: diga de quem é. " +
   "Antes de gravar, diga à pessoa o que vai ser feito.";
 
 /** A wrong argument: the AI reads the message (it says what is valid) and tries again (400). */
-export class ErroFerramenta extends Error {
+export class ToolError extends Error {
   constructor(message) {
     super(message);
     this.status = 400;
   }
 }
-const erro = (m) => new ErroFerramenta(m);
-const minuscula = (t) => t.charAt(0).toLowerCase() + t.slice(1);
+const error = (m) => new ToolError(m);
+const lowercase = (t) => t.charAt(0).toLowerCase() + t.slice(1);
 // errors of home.js, gerencia.js and the calendar commands of Home Assistant that mean "not like this"
-const ERROS_DA_REGRA = new Set(["invalid_format", "not_found", "not_supported", "away", "gerencia_off", "no_gerencia", "gerencia_error"]);
+const RULE_ERRORS = new Set(["invalid_format", "not_found", "not_supported", "away", "gerencia_off", "no_gerencia", "gerencia_error"]);
 
 // ------------------------------------------------------------------ the list
 
 const obj = (props, required = []) => ({ type: "object", properties: props, required, additionalProperties: false });
 const DATA = { type: "string", description: "AAAA-MM-DD (ou hoje, amanhã)." };
-const HORA = { type: "string", description: "HH:MM" };
+const HOUR = { type: "string", description: "HH:MM" };
 const ID = { type: "string", description: "O id (de cronologia_resumo ou cronologia_agenda)." };
-const ESCOPO = (todos) => ({ type: "string", enum: todos ? ["este", "este_e_proximos", "todos"] : ["este", "este_e_proximos"], description: `Num evento que se repete: só este dia (padrão), este e os próximos${todos ? " ou a série toda" : ""}.` });
+const SCOPE = (allItems) => ({ type: "string", enum: allItems ? ["este", "este_e_proximos", "todos"] : ["este", "este_e_proximos"], description: `Num evento que se repete: só este dia (padrão), este e os próximos${allItems ? " ou a série toda" : ""}.` });
 
-export const FERRAMENTAS = [
+export const TOOLS = [
   {
     nome: "resumo",
     titulo: "Hoje na agenda",
     grava: false,
     descricao:
-      "Visão geral de agora: os compromissos de hoje e de amanhã, os remédios de hoje (tomados ou não), as rotinas da casa de hoje (feitas, puladas, atrasadas), as contas perto do vencimento, a manutenção da casa, o placar, as férias e a rotina mais esquecida (as outras em cronologia_rotinas_esquecidas). Comece por aqui: os ids servem nas outras ferramentas.",
+      "Visão geral de agora: os compromissos de hoje e de amanhã, os remédios de hoje (tomados ou não), as rotinas da casa de hoje (feitas, puladas, atrasadas), as contas perto do vencimento, a manutenção da casa, o placar, as férias, a rotina mais esquecida (as outras em cronologia_rotinas_esquecidas) e, com os avisos de tempo ligados, os avisos de perigo do INMET e da Defesa Civil (avisos_de_perigo): diga-os primeiro. Comece por aqui: os ids servem nas outras ferramentas.",
     entrada: obj({}),
   },
   {
@@ -104,7 +104,7 @@ export const FERRAMENTAS = [
       ate: DATA,
       busca: { type: "string", description: "Parte do título, do local ou das observações." },
       calendario: { type: "string", description: "Id ou nome do calendário (de cronologia_cadastros)." },
-      limite: { type: "integer", minimum: 1, maximum: MAX_LISTA, description: "Padrão: 200." },
+      limite: { type: "integer", minimum: 1, maximum: MAX_LIST, description: "Padrão: 200." },
     }),
   },
   {
@@ -139,19 +139,19 @@ export const FERRAMENTAS = [
     entrada: obj(
       {
         titulo: { type: "string" },
-        tipo: { type: "string", enum: TIPOS, description: "Padrão: compromisso." },
+        tipo: { type: "string", enum: KIND_LIST, description: "Padrão: compromisso." },
         data: { type: "string", description: "AAAA-MM-DD (ou hoje, amanhã); sem data, hoje. manutencao: a próxima vez; sem data, a ultima_vez mais o a_cada." },
-        inicio: HORA,
+        inicio: HOUR,
         fim: { type: "string", description: "HH:MM; sem fim, 1 hora depois (remédio 15 min, rotina 30 min)." },
         data_fim: { type: "string", description: "Último dia de um evento de dia todo com vários dias (AAAA-MM-DD)." },
-        repete: { type: "string", enum: Object.keys(REPETE), description: "Padrão: nao; remédio e rotina: diario; conta: mensal." },
-        no_mes: { type: "string", enum: Object.keys(NO_MES), description: "Na repetição de todo mês, onde cai: no dia da data (padrão), no último dia do mês ou no último dia útil (de segunda a sexta). A data vai para esse dia, no mês dela." },
+        repete: { type: "string", enum: Object.keys(REPEATS), description: "Padrão: nao; remédio e rotina: diario; conta: mensal." },
+        no_mes: { type: "string", enum: Object.keys(IN_MONTH), description: "Na repetição de todo mês, onde cai: no dia da data (padrão), no último dia do mês ou no último dia útil (de segunda a sexta). A data vai para esse dia, no mês dela." },
         repete_ate: { type: "string", description: "Último dia da repetição (AAAA-MM-DD); sem, para sempre." },
         calendario: { type: "string", description: "Id ou nome do calendário." },
         local: { type: "string" },
         notas: { type: "string" },
         quem: { type: "string", description: "compromisso: de quem é (vai para o calendário da pessoa); remedio: quem toma; rotina e manutencao: quem faz." },
-        revezam: { type: "array", items: { type: "string" }, maxItems: MAX_REVEZA, description: "rotina: quem se reveza, na ordem da vez (2 pessoas ou mais), no lugar do quem. A vez passa quando a rotina fica feita." },
+        revezam: { type: "array", items: { type: "string" }, maxItems: MAX_TAKE_TURNS, description: "rotina: quem se reveza, na ordem da vez (2 pessoas ou mais), no lugar do quem. A vez passa quando a rotina fica feita." },
         dose: { type: "string", description: "remedio: a dose (ex.: 1 comprimido)." },
         pontos: { type: "integer", minimum: 0, maximum: 1000, description: "rotina e manutencao: pontos no placar." },
         como_se_faz: { type: "string", description: "rotina, manutencao e remedio: a folha do MemorIA que explica o passo a passo (o título ou o id dela); a pessoa abre na hora de fazer." },
@@ -162,9 +162,9 @@ export const FERRAMENTAS = [
         avisar_antes: { type: "string", description: "compromisso: quanto antes o celular da pessoa do calendário avisa (o Avisar antes da tela): 10 minutos, 1 hora, 2 dias; no dia (às 9h, só no de dia todo); nao tira. Não vale num calendário do Google nem do Outlook, que já avisam." },
         chegar: { type: "string", description: "compromisso com hora e local: o celular avisa a hora de sair de casa, com o trânsito, para chegar na hora, 10 minutos antes, 2 horas antes (o Avisar a hora de sair da tela); nao tira." },
         valor: { type: "number", exclusiveMinimum: 0, description: "conta: o valor em reais." },
-        a_cada: { type: "string", description: `manutencao: de quanto em quanto tempo (ex.: 15 dias, 6 meses, 1 ano). Padrão: 6 meses. Nos outros: ${A_CADA}.` },
+        a_cada: { type: "string", description: `manutencao: de quanto em quanto tempo (ex.: 15 dias, 6 meses, 1 ano). Padrão: 6 meses. Nos outros: ${EVERY}.` },
         ultima_vez: { type: "string", description: "manutencao: quando foi feita pela última vez (AAAA-MM-DD); padrão: hoje." },
-        a_cada_km: { type: "integer", minimum: CADA_KM_MIN, maximum: CADA_KM_MAX, description: "manutencao de um carro: vence também a cada tantos quilômetros, o que vier primeiro (com o carro)." },
+        a_cada_km: { type: "integer", minimum: EVERY_KM_MIN, maximum: EVERY_KM_MAX, description: "manutencao de um carro: vence também a cada tantos quilômetros, o que vier primeiro (com o carro)." },
         carro: { type: "string", description: "manutencao com a_cada_km: o nome do carro (cronologia_carros)." },
         km_ultima_vez: { type: "integer", minimum: 0, description: "manutencao com a_cada_km: os quilômetros do painel na ultima_vez; sem ele, a conta do CronologIA." },
       },
@@ -181,13 +181,13 @@ export const FERRAMENTAS = [
         id: ID,
         titulo: { type: "string" },
         data: DATA,
-        inicio: HORA,
-        fim: HORA,
+        inicio: HOUR,
+        fim: HOUR,
         dia_todo: { type: "boolean" },
         local: { type: "string", description: "Vazio tira o local." },
         notas: { type: "string", description: "As observações. Vazio tira." },
         quem: { type: "string" },
-        revezam: { type: "array", items: { type: "string" }, maxItems: MAX_REVEZA, description: "rotina: quem se reveza, na ordem da vez (2 pessoas ou mais); vazio: ninguém mais se reveza." },
+        revezam: { type: "array", items: { type: "string" }, maxItems: MAX_TAKE_TURNS, description: "rotina: quem se reveza, na ordem da vez (2 pessoas ou mais); vazio: ninguém mais se reveza." },
         dose: { type: "string" },
         pontos: { type: "integer", minimum: 0, maximum: 1000 },
         comodos: { type: "array", items: { type: "string" }, description: "Os cômodos de uma rotina ou manutenção, pelo nome (os de cronologia_cadastros); vazio tira." },
@@ -197,14 +197,14 @@ export const FERRAMENTAS = [
         avisar_antes: { type: "string", description: "compromisso: quanto antes o celular da pessoa do calendário avisa (o Avisar antes da tela): 10 minutos, 1 hora, 2 dias; no dia (às 9h, só no de dia todo); nao tira. Não vale num calendário do Google nem do Outlook, que já avisam." },
         chegar: { type: "string", description: "compromisso com hora e local: o celular avisa a hora de sair de casa, com o trânsito, para chegar na hora, 10 minutos antes, 2 horas antes (o Avisar a hora de sair da tela); nao tira." },
         valor: { type: "number", exclusiveMinimum: 0 },
-        repete: { type: "string", enum: Object.keys(REPETE), description: "A repetição nova, deste dia em diante (nao: para de repetir depois deste)." },
-        no_mes: { type: "string", enum: Object.keys(NO_MES), description: "Na repetição de todo mês, deste dia em diante: no dia da data, no último dia do mês ou no último dia útil (de segunda a sexta)." },
-        a_cada: { type: "string", description: `manutencao: de quanto em quanto tempo (ex.: 15 dias, 6 meses, 1 ano). Nos outros, a repetição nova, deste dia em diante: ${A_CADA}.` },
-        a_cada_km: { type: "integer", minimum: 0, maximum: CADA_KM_MAX, description: "manutencao de um carro: vence também a cada tantos quilômetros; 0 tira." },
+        repete: { type: "string", enum: Object.keys(REPEATS), description: "A repetição nova, deste dia em diante (nao: para de repetir depois deste)." },
+        no_mes: { type: "string", enum: Object.keys(IN_MONTH), description: "Na repetição de todo mês, deste dia em diante: no dia da data, no último dia do mês ou no último dia útil (de segunda a sexta)." },
+        a_cada: { type: "string", description: `manutencao: de quanto em quanto tempo (ex.: 15 dias, 6 meses, 1 ano). Nos outros, a repetição nova, deste dia em diante: ${EVERY}.` },
+        a_cada_km: { type: "integer", minimum: 0, maximum: EVERY_KM_MAX, description: "manutencao de um carro: vence também a cada tantos quilômetros; 0 tira." },
         carro: { type: "string", description: "manutencao com a_cada_km: o nome do carro (cronologia_carros)." },
         km_ultima_vez: { type: "integer", minimum: 0, description: "manutencao com a_cada_km: os quilômetros do painel na última vez." },
         repete_ate: { type: "string", description: "Último dia da repetição (AAAA-MM-DD); vazio: para sempre." },
-        escopo: ESCOPO(false),
+        escopo: SCOPE(false),
       },
       ["id"],
     ),
@@ -216,7 +216,7 @@ export const FERRAMENTAS = [
     apaga: true,
     descricao:
       "Apaga um evento do calendário (num que se repete: só este dia, este e os próximos ou a série toda). A pessoa parou um remédio, uma rotina ou outro que se repete (não toma mais, não faz mais, acabou): escopo este_e_proximos, que tira de hoje em diante e guarda o que passou; nunca só este dia.",
-    entrada: obj({ id: ID, escopo: ESCOPO(true) }, ["id"]),
+    entrada: obj({ id: ID, escopo: SCOPE(true) }, ["id"]),
   },
   // 1.231.0 (Mais › Configurações › Dados › Apagados)
   {
@@ -350,7 +350,7 @@ export const FERRAMENTAS = [
       {
         ids: { type: "array", minItems: 1, maxItems: 200, items: { type: "string" } },
         quem: { type: "string", description: "Quem faz (vazio: ninguém em especial)." },
-        revezam: { type: "array", items: { type: "string" }, maxItems: MAX_REVEZA, description: "Só rotinas: quem se reveza, na ordem da vez (2 pessoas ou mais); vazio: ninguém mais se reveza." },
+        revezam: { type: "array", items: { type: "string" }, maxItems: MAX_TAKE_TURNS, description: "Só rotinas: quem se reveza, na ordem da vez (2 pessoas ou mais); vazio: ninguém mais se reveza." },
         pontos: { type: "integer", minimum: 0, maximum: 1000 },
         comodos: { type: "array", items: { type: "string" }, description: "Os cômodos, pelo nome; vazio tira." },
       },
@@ -451,7 +451,7 @@ export const FERRAMENTAS = [
       hora_de_sair: { type: "boolean", description: "O celular pode avisar a hora de sair para os compromissos com local, com o trânsito que o EconomIA pergunta ao TomTom ou ao Google." },
       // Opções › Dia da diarista
       dia_da_diarista: { type: "boolean", description: "Na véspera do compromisso da diarista, a mensagem para o WhatsApp já sai pronta: por onde começar e o que falta comprar." },
-      diarista_nome: { type: "string", description: `O nome que o compromisso dela tem na agenda. De início, ${PALAVRA}.` },
+      diarista_nome: { type: "string", description: `O nome que o compromisso dela tem na agenda. De início, ${WORD}.` },
       diarista_whatsapp: { type: "string", description: "O telefone com o DDD; vazio tira." },
       diarista_avisar: { type: "boolean", description: "Avisa no celular às 18h da véspera." },
       diarista_valor: { type: "number", description: "O valor do dia, em reais: no dia, entra em Contas a pagar no GerencIA. 0 desliga." },
@@ -520,7 +520,7 @@ export const FERRAMENTAS = [
     entrada: obj({
       pessoas: { type: "array", items: { type: "string" }, description: "Quem vai (os nomes). Sem elas, todas as que têm calendário." },
       minutos: { type: "integer", minimum: 15, maximum: LIVRE_MAX.minutos, description: "Quanto dura. Padrão: 60." },
-      parte: { type: "string", enum: PARTES.map((p) => p.id).filter(Boolean), description: "Sem ela, das 8h às 22h." },
+      parte: { type: "string", enum: PARTS.map((p) => p.id).filter(Boolean), description: "Sem ela, das 8h às 22h." },
       de: DATA,
       ate: DATA,
       quantos: { type: "integer", minimum: 1, maximum: 10, description: "Padrão: 3." },
@@ -541,7 +541,7 @@ export const FERRAMENTAS = [
     grava: true,
     descricao:
       "Liga (ou para) a contagem de um compromisso: «Faltam 12 dias», com uma figura, no Agora e na Tela cheia. Até três ao mesmo tempo. As que já contam estão em cronologia_resumo (contagens). Para «quanto falta para a praia?», veja cronologia_agenda e responda, sem ligar nada.",
-    entrada: obj({ id: ID, figura: { type: "string", enum: FIGURAS.map((x) => x.id), description: "Sem ela, a que combina com o nome." }, parar: { type: "boolean", description: "true: para de contar." } }, ["id"]),
+    entrada: obj({ id: ID, figura: { type: "string", enum: FIGURES.map((x) => x.id), description: "Sem ela, a que combina com o nome." }, parar: { type: "boolean", description: "true: para de contar." } }, ["id"]),
   },
   // Quantos remédios levar numa viagem (services/travel-medicine.js)
   {
@@ -553,7 +553,7 @@ export const FERRAMENTAS = [
     entrada: obj({
       id: ID, de: DATA, ate: DATA,
       pessoas: { type: "array", items: { type: "string" }, description: "Quem vai, pessoas e pets. Sem elas, as marcadas no CronologIA; sem marca, a do calendário do compromisso ou todas." },
-      reserva: { type: "integer", description: `Dias de reserva, se a volta atrasar (0 a ${RESERVA_MAX}). Sem ela, a do CronologIA (de início, ${RESERVA}).` },
+      reserva: { type: "integer", description: `Dias de reserva, se a volta atrasar (0 a ${BOOKING_MAX}). Sem ela, a do CronologIA (de início, ${RESERVE}).` },
     }),
   },
   // Os preparativos de um compromisso (services/preparations.js)
@@ -575,7 +575,7 @@ export const FERRAMENTAS = [
       {
         id: ID,
         modelo: { type: "string", description: "O nome do modelo. Sem tarefas, entram todas as dele." },
-        tarefas: { type: "array", maxItems: MAX_PREPAROS, items: obj({ nome: { type: "string" }, dias_antes: { type: "integer", minimum: 0, maximum: DIAS_MAX } }, ["nome", "dias_antes"]), description: "As tarefas, no lugar das do modelo (dias_antes 0: no dia). O modelo guardado não muda." },
+        tarefas: { type: "array", maxItems: MAX_PREPAROS, items: obj({ nome: { type: "string" }, dias_antes: { type: "integer", minimum: 0, maximum: DAYS_LIMIT } }, ["nome", "dias_antes"]), description: "As tarefas, no lugar das do modelo (dias_antes 0: no dia). O modelo guardado não muda." },
         lista: { type: "string", description: "O nome ou o id da lista do ResolvIA. Só precisa quando há mais de uma." },
       },
       ["id"],
@@ -647,7 +647,7 @@ export const FERRAMENTAS = [
     titulo: "O que vale agora",
     grava: false,
     descricao:
-      "Em poucas linhas, o que precisa de atenção agora: os remédios atrasados e os da hora, as rotinas de hoje que faltam, as contas atrasadas ou que vencem hoje, a manutenção vencida e os compromissos que ainda vêm hoje, as atrasadas primeiro; no fim, a rotina mais esquecida; e o placar. Para os detalhes e os ids, use cronologia_resumo.",
+      "Em poucas linhas, o que precisa de atenção agora: os avisos de perigo do tempo, os remédios atrasados e os da hora, as rotinas de hoje que faltam, as contas atrasadas ou que vencem hoje, a manutenção vencida e os compromissos que ainda vêm hoje, as atrasadas primeiro; no fim, a rotina mais esquecida; e o placar. Para os detalhes e os ids, use cronologia_resumo.",
     entrada: obj({}),
   },
   {
@@ -655,7 +655,7 @@ export const FERRAMENTAS = [
     titulo: "Rotinas esquecidas",
     grava: false,
     descricao:
-      `As rotinas da casa que estão ficando para trás, como no fim de Mais › Rotinas: as mais puladas (nos últimos ${JANELA} dias, puladas em ${MIN_TAXA}% ou mais das vezes em que eram para ser feitas e pelo menos ${MIN_PULOS} vezes; a taxa é puladas ÷ (puladas + feitas); a de maior taxa primeiro) e as esquecidas (o tempo desde a última vez feita é ${RAZAO} vezes a frequência ou mais, a pior primeiro; a que nunca foi feita conta da criação), com quando foi feita pela última vez e quantas vezes foi feita das que eram para ser nos últimos ${JANELA} dias. O feriado (na rotina que pula feriados) e os dias de férias não contam. Para fazer hoje, cronologia_mudar_dia; para mudar a frequência, cronologia_editar_compromisso, com o id.`,
+      `As rotinas da casa que estão ficando para trás, como no fim de Mais › Rotinas: as mais puladas (nos últimos ${DIALOG} dias, puladas em ${MIN_RATE}% ou mais das vezes em que eram para ser feitas e pelo menos ${MIN_SKIPS} vezes; a taxa é puladas ÷ (puladas + feitas); a de maior taxa primeiro) e as esquecidas (o tempo desde a última vez feita é ${RATIO} vezes a frequência ou mais, a pior primeiro; a que nunca foi feita conta da criação), com quando foi feita pela última vez e quantas vezes foi feita das que eram para ser nos últimos ${DIALOG} dias. O feriado (na rotina que pula feriados) e os dias de férias não contam. Para fazer hoje, cronologia_mudar_dia; para mudar a frequência, cronologia_editar_compromisso, com o id.`,
     entrada: obj({}),
   },
   {
@@ -812,11 +812,11 @@ export const FERRAMENTAS = [
 ];
 // The lines of the tool agora (the Agora of the CorrerIA shows them). Com 8, os remédios e as rotinas deixavam a manutenção vencida de fora, e o
 // quadro de lá dizia que não havia nenhuma. São 40 de cada tipo
-const AGORA_MAX = 40;
+const NOW_MAX = 40;
 export const MANUAL = new Manual("CronologIA"); // O DOCS.md, lido na primeira pergunta
 // O que o manual do app diz (shared/manual.js), sem IA
-FERRAMENTAS.push({ nome: "como_usar", titulo: "Como usar o CronologIA", grava: false, descricao: MANUAL.descricao(), entrada: obj({ pergunta: { type: "string", description: "A pergunta, com as palavras da pessoa." } }, ["pergunta"]) });
-const POR_NOME = new Map(FERRAMENTAS.map((f) => [f.nome, f]));
+TOOLS.push({ nome: "como_usar", titulo: "Como usar o CronologIA", grava: false, descricao: MANUAL.descricao(), entrada: obj({ pergunta: { type: "string", description: "A pergunta, com as palavras da pessoa." } }, ["pergunta"]) });
+const BY_NAME_MAP = new Map(TOOLS.map((f) => [f.nome, f]));
 
 /**
  * A lista segue o que está ligado no app, como o toolList(on) do ResolvIA (a recusa na hora continua). on: {placar, resolvia, feriados, ia}; sem on,
@@ -824,20 +824,20 @@ const POR_NOME = new Map(FERRAMENTAS.map((f) => [f.nome, f]));
  * ResolvIA desligado: sem o levar e o trazer, nem as opções das listas. Feriados desligado: sem a ferramenta e sem o pular_feriados. Usar IA
  * desligado: sem o ler_arquivo (quem lê é a IA daqui).
  */
-const SO_COM = { placar: ["placar", "dar_pontos", "definir_premio", "premio_entregue", "mudar_extrato", "demeritos"], resolvia: ["levar_para_resolvia", "trazer_tarefas"], feriados: ["feriados"], ia: ["ler_arquivo"], diarista: ["diarista"], vacinas: ["vacinas", "marcar_vacina"], medidas: ["medidas", "anotar_medida"], documentos: ["documentos", "guardar_documento"], preparos: ["preparativos", "preparar_compromisso", "apagar_preparativos"], livre: ["horario_livre"], mandar: ["mandar_compromisso"], contagem: ["contar_os_dias"], mala: ["remedios_da_viagem"], carros: ["carros", "anotar_quilometros"], copias: ["copias_antigas"], futebol: ["jogos_do_time"] };
-const CAMPOS_COM = { placar: ["pontos", "placar_na_tela_cheia", "marcar_por_outros"], resolvia: ["listas_de_fora", "tarefas_sem_prazo", "tarefas_fora_do_calendario", "preparar_compromissos"], feriados: ["pular_feriados"], diarista: ["diarista_guia_paga"], vacinas: ["vacinas_avisar"], medidas: ["medidas_do_celular"], documentos: ["documentos_avisar"], carros: ["a_cada_km", "carro", "km_ultima_vez", "km"], folhas: ["como_se_faz"] };
-export function lista(on = {}) {
-  const off = Object.keys({ ...SO_COM, ...CAMPOS_COM }).filter((k) => on[k] === false);
-  const fora = new Set(off.flatMap((k) => SO_COM[k] || []));
-  const semCampo = new Set(off.flatMap((k) => CAMPOS_COM[k] || []));
-  return FERRAMENTAS.filter((f) => !fora.has(f.nome)).map((f) => {
+const ONLY_WITH = { placar: ["placar", "dar_pontos", "definir_premio", "premio_entregue", "mudar_extrato", "demeritos"], resolvia: ["levar_para_resolvia", "trazer_tarefas"], feriados: ["feriados"], ia: ["ler_arquivo"], diarista: ["diarista"], vacinas: ["vacinas", "marcar_vacina"], medidas: ["medidas", "anotar_medida"], documentos: ["documentos", "guardar_documento"], preparos: ["preparativos", "preparar_compromisso", "apagar_preparativos"], livre: ["horario_livre"], mandar: ["mandar_compromisso"], contagem: ["contar_os_dias"], mala: ["remedios_da_viagem"], carros: ["carros", "anotar_quilometros"], copias: ["copias_antigas"], futebol: ["jogos_do_time"] };
+const FIELDS_WITH = { placar: ["pontos", "placar_na_tela_cheia", "marcar_por_outros"], resolvia: ["listas_de_fora", "tarefas_sem_prazo", "tarefas_fora_do_calendario", "preparar_compromissos"], feriados: ["pular_feriados"], diarista: ["diarista_guia_paga"], vacinas: ["vacinas_avisar"], medidas: ["medidas_do_celular"], documentos: ["documentos_avisar"], carros: ["a_cada_km", "carro", "km_ultima_vez", "km"], folhas: ["como_se_faz"] };
+export function itemList(on = {}) {
+  const off = Object.keys({ ...ONLY_WITH, ...FIELDS_WITH }).filter((k) => on[k] === false);
+  const outside = new Set(off.flatMap((k) => ONLY_WITH[k] || []));
+  const noField = new Set(off.flatMap((k) => FIELDS_WITH[k] || []));
+  return TOOLS.filter((f) => !outside.has(f.nome)).map((f) => {
     const t = { ...f, apaga: !!f.apaga };
-    const sai = (k) => semCampo.has(k) && !(f.nome === "mudar_opcoes" && k === "como_se_faz"); // ali ele é a opção que liga
+    const leaves = (k) => noField.has(k) && !(f.nome === "mudar_opcoes" && k === "como_se_faz"); // ali ele é a opção que liga
     if (f.nome === "recompensas" && on.placar === false) {
       t.descricao = "O placar está desligado no CronologIA: ligue com ligado true e quem participa (participantes). Os outros ajustes, depois de ligado.";
       t.entrada = obj({ ligado: f.entrada.properties.ligado, participantes: f.entrada.properties.participantes });
-    } else if (Object.keys(f.entrada.properties).some(sai)) {
-      t.entrada = { ...f.entrada, properties: Object.fromEntries(Object.entries(f.entrada.properties).filter(([k]) => !sai(k))) };
+    } else if (Object.keys(f.entrada.properties).some(leaves)) {
+      t.entrada = { ...f.entrada, properties: Object.fromEntries(Object.entries(f.entrada.properties).filter(([k]) => !leaves(k))) };
     }
     return t;
   });
@@ -859,48 +859,48 @@ const hm = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const dm = (s) => (isDay(String(s).slice(0, 10)) ? `${String(s).slice(8, 10)}/${String(s).slice(5, 7)}/${String(s).slice(0, 4)}` : String(s || ""));
 const json = (v) => JSON.stringify(v);
 // O atraso de uma esquecida, «4,2 vezes a frequência»
-const vezesTexto = (x) => `${String(x.razao).replace(".", ",")} vezes a frequência`;
-const esqDe = (ix) => ix.esquecidas || { puladas: [], esquecidas: [] };
-const linha = (v, n = 200) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, n);
-const texto = (v, n = 2000) => String(v == null ? "" : v).replace(/\r/g, "").trim().slice(0, n);
+const timesText = (x) => `${String(x.razao).replace(".", ",")} vezes a frequência`;
+const leftOf = (ix) => ix.esquecidas || { puladas: [], esquecidas: [] };
+const row = (v, n = 200) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, n);
+const text = (v, n = 2000) => String(v == null ? "" : v).replace(/\r/g, "").trim().slice(0, n);
 const money = (v) => (v == null ? "" : `R$ ${Number(v).toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, ".")}`);
-const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+const plural = (n, one, several) => `${n} ${n === 1 ? one : several}`;
 const utcStamp = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 
 /**
  * The year of a DD/MM: the day nearest to today (in December «05/01» is next month; in January «30/12» was last week), the first one from `desde` on
  * (the end of a period, a new event) or the last one up to `limite` (when something was done).
  */
-function anoDoDia(m, d, hoje, { desde, limite } = {}) {
-  const dias = [0, 1, -1, 2].map((k) => new Date(hoje.getFullYear() + k, m - 1, d)).filter((t) => t.getMonth() === m - 1);
-  const valem = dias.filter((t) => (!desde || t >= desde) && (!limite || t <= limite)).sort((a, b) => Math.abs(a - (desde || hoje)) - Math.abs(b - (desde || hoje)));
-  return (valem[0] || hoje).getFullYear();
+function yearOfDay(m, d, today, { desde: since, limite: limit } = {}) {
+  const days = [0, 1, -1, 2].map((k) => new Date(today.getFullYear() + k, m - 1, d)).filter((t) => t.getMonth() === m - 1);
+  const areValid = days.filter((t) => (!since || t >= since) && (!limit || t <= limit)).sort((a, b) => Math.abs(a - (since || today)) - Math.abs(b - (since || today)));
+  return (areValid[0] || today).getFullYear();
 }
 
 /** A day the AI wrote: AAAA-MM-DD, DD/MM/AAAA, DD/MM, hoje, amanhã, ontem (a real day of the calendar). */
-export function parseDia(v, hoje, campo = "data", semAno = {}) {
+export function parseDay(v, today, field = "data", noYear = {}) {
   const s = foldText(v);
-  if (!s || s === "hoje") return startOfDay(hoje);
-  if (s === "amanha") return addDays(hoje, 1);
-  if (s === "depois de amanha") return addDays(hoje, 2);
-  if (s === "ontem") return addDays(hoje, -1);
+  if (!s || s === "hoje") return startOfDay(today);
+  if (s === "amanha") return addDays(today, 1);
+  if (s === "depois de amanha") return addDays(today, 2);
+  if (s === "ontem") return addDays(today, -1);
   let y;
   let m;
   let d;
   let r = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s);
   if (r) [y, m, d] = [r[1], r[2], r[3]].map(Number);
-  else if ((r = /^(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?$/.exec(s))) [d, m, y] = [Number(r[1]), Number(r[2]), r[3] ? Number(r[3]) : anoDoDia(Number(r[2]), Number(r[1]), hoje, semAno)];
+  else if ((r = /^(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?$/.exec(s))) [d, m, y] = [Number(r[1]), Number(r[2]), r[3] ? Number(r[3]) : yearOfDay(Number(r[2]), Number(r[1]), today, noYear)];
   const t = r ? new Date(y, m - 1, d) : null;
-  if (!t || t.getFullYear() !== y || t.getMonth() !== m - 1 || t.getDate() !== d) throw erro(`${campo}: data inválida (${v}). Use AAAA-MM-DD.`);
+  if (!t || t.getFullYear() !== y || t.getMonth() !== m - 1 || t.getDate() !== d) throw error(`${field}: data inválida (${v}). Use AAAA-MM-DD.`);
   return t;
 }
 
 /** A time: HH:MM, H:MM, 9h, 9h30, 14:00:00 -> "HH:MM". */
-export function parseHora(v, campo = "inicio") {
-  const r = /^(\d{1,2})(?:[:h](\d{2})?)?(?::\d{2})?$/.exec(linha(v).toLowerCase().replace(/\s/g, ""));
+export function parseTime(v, field = "inicio") {
+  const r = /^(\d{1,2})(?:[:h](\d{2})?)?(?::\d{2})?$/.exec(row(v).toLowerCase().replace(/\s/g, ""));
   const h = r ? Number(r[1]) : NaN;
   const m = r && r[2] ? Number(r[2]) : 0;
-  if (!(h >= 0 && h <= 23 && m >= 0 && m <= 59)) throw erro(`${campo}: horário inválido (${v}). Use HH:MM.`);
+  if (!(h >= 0 && h <= 23 && m >= 0 && m <= 59)) throw error(`${field}: horário inválido (${v}). Use HH:MM.`);
   return `${pad(h)}:${pad(m)}`;
 }
 
@@ -911,10 +911,10 @@ const at = (day, t) => {
 
 /** O tempo de um pedido ("2 semanas", "a cada 10 dias") em {n, unit}; o que não é um número inteiro de dias, semanas, meses ou
  *  anos ("1,5 dias", "0 dias"): null, e não outro tempo parecido (o parseEvery lê o texto livre da agenda). */
-const tempoPedido = (v) => (/^(?:a cada\s+)?[1-9]\d{0,2}\s*[a-z]+$/.test(foldText(v)) ? parseEvery(v) : null);
+const askedInterval = (v) => (/^(?:a cada\s+)?[1-9]\d{0,2}\s*[a-z]+$/.test(foldText(v)) ? parseEvery(v) : null);
 
 /** "FREQ=WEEKLY;BYDAY=MO,WE" -> "toda semana (seg, qua)"; no fim do mês, "todo mês (no último dia útil)". */
-export function repeteTexto(rrule) {
+export function repeatText(rrule) {
   if (!rrule) return "";
   const p = Object.fromEntries(String(rrule).replace(/^RRULE:/, "").split(";").map((x) => x.split("=")));
   const n = Number(p.INTERVAL || 1);
@@ -926,16 +926,16 @@ export function repeteTexto(rrule) {
     s += ` (${p.BYDAY.split(",").map((d) => map[d] || d).join(", ")})`;
   }
   // Do dia 29 em diante, o último dia nos meses sem ele: a vez de 28/02 também é da conta do dia 31
-  const dia = diaDoFim(rrule);
-  if (dia) s += p.FREQ === "YEARLY" ? " (29/02; nos anos sem ele, 28/02)" : ` (dia ${dia}; nos meses curtos, o último)`;
-  else if (fimDoMesTexto(rrule)) s += ` (${fimDoMesTexto(rrule)})`;
+  const day = endDay(rrule);
+  if (day) s += p.FREQ === "YEARLY" ? " (29/02; nos anos sem ele, 28/02)" : ` (dia ${day}; nos meses curtos, o último)`;
+  else if (monthEndText(rrule)) s += ` (${monthEndText(rrule)})`;
   if (p.COUNT) s += `, ${plural(Number(p.COUNT), "vez", "vezes")}`;
-  else if (p.UNTIL && Number.isFinite(quandoMs(p.UNTIL))) s += ` até ${dm(ymd(new Date(quandoMs(p.UNTIL))))}`; // 23:59 here is already tomorrow in UTC
+  else if (p.UNTIL && Number.isFinite(whenMs(p.UNTIL))) s += ` até ${dm(ymd(new Date(whenMs(p.UNTIL))))}`; // 23:59 here is already tomorrow in UTC
   return s;
 }
 
 /** The parts of an occurrence id ("calendar.casa|uid|2026-11-08" or "...|20261108T190000"): {cal, uid, quando}. */
-export function partesId(id) {
+export function partsId(id) {
   const s = String(id || "").trim();
   const i = s.indexOf("|");
   const j = s.lastIndexOf("|");
@@ -947,7 +947,7 @@ export function partesId(id) {
  * When an id points to: a start (ISO or AAAA-MM-DD) or a recurrence id (20261108, 20261108T190000,...Z). The Google calendar gives the recurrence id
  * of a repeating event as <event id>_<the date> (abc123_20261108T110000Z).
  */
-export function quandoMs(q) {
+export function whenMs(q) {
   const r = /^(?:[^|]*_)?(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z?))?$/.exec(String(q || ""));
   if (r) {
     const [y, m, d, h = 0, mi = 0, s = 0] = r.slice(1, 7).map((x) => Number(x || 0));
@@ -956,19 +956,19 @@ export function quandoMs(q) {
   return msOf(q);
 }
 
-const modelo = (k) => (k ? KINDS[k.kind].label : null);
-const situacaoManut = (m) => (m.state === "vencida" ? `vencida há ${plural(-m.days, "dia", "dias")}` : m.days === 0 ? "vence hoje" : m.state === "perto" ? `vence em ${plural(m.days, "dia", "dias")}` : "em dia");
+const model = (k) => (k ? KINDS[k.kind].label : null);
+const maintStatus = (m) => (m.state === "vencida" ? `vencida há ${plural(-m.days, "dia", "dias")}` : m.days === 0 ? "vence hoje" : m.state === "perto" ? `vence em ${plural(m.days, "dia", "dias")}` : "em dia");
 
 // ------------------------------------------------------------------ the tools
 
-export class Ferramentas {
+export class Tools {
   /**
    * store, home, gerencia (contas do GerencIA) and gerenciaOn(); calStates() (id -> state of Home Assistant);
    * fetchEvents(cal, startIso, endIso) -> events; createEvent(cal, ev), updateEvent(cal, uid, ev, {recurrence_id,
    * recurrence_range}), deleteEvent(cal, uid, opts): the same as the screen's commands.
    */
-  constructor({ lembrar = null, indicadores = null, arquivos = null, voos = null, store, home, gerencia, gerenciaOn = () => false, calStates, fetchEvents, createEvent, updateEvent, deleteEvent, apagados = () => [], trazerDeVolta = null, copias = () => [], tirarCopias = null, acharFolha = null, log, ler = null, awaySync = () => {}, prefsChanged = () => {}, setApp = null, backup = null }) {
-    Object.assign(this, { lembrar, indicadores, arquivos, voos, store, home, gerencia, gerenciaOn, calStates, fetchEvents, createEvent, updateEvent, deleteEvent, apagados, trazerDeVolta, copias, tirarCopias, acharFolha, log, ler, awaySync, prefsChanged, backup });
+  constructor({ lembrar: remember = null, indicadores: indicators = null, arquivos: files = null, voos: flights = null, store, home, gerencia, gerenciaOn = () => false, calStates, fetchEvents, createEvent, updateEvent, deleteEvent, apagados: deleted = () => [], trazerDeVolta: bringBack = null, copias: backups = () => [], tirarCopias: removeCopies = null, acharFolha: findSheet = null, log, ler: read = null, awaySync = () => {}, prefsChanged = () => {}, setApp = null, backup = null }) {
+    Object.assign(this, { lembrar: remember, indicadores: indicators, arquivos: files, voos: flights, store, home, gerencia, gerenciaOn, calStates, fetchEvents, createEvent, updateEvent, deleteEvent, apagados: deleted, trazerDeVolta: bringBack, copias: backups, tirarCopias: removeCopies, acharFolha: findSheet, log, ler: read, awaySync, prefsChanged, backup });
     // As opções pela IA gravam pelo mesmo caminho da tela (o applyApp do server.js); sem ele (testes), só o store a revisão: as férias e os
     // deméritos também passam por aqui (o applyApp do server.js: a tela aberta vê na hora); sem ele (nos testes), o store e, nas férias, o awaySync
     this.setApp =
@@ -989,25 +989,25 @@ export class Ferramentas {
     return [...new Set([...ha, ...Object.keys(people).filter((n) => pets || !people[n].pet)])];
   }
 
-  _pessoa(v, campo) {
-    const n = foldText(linha(v, 40));
+  _pessoa(v, field) {
+    const n = foldText(row(v, 40));
     const all = this._pessoas();
     const p = all.find((x) => foldText(x) === n) || all.find((x) => n && foldText(x).split(" ")[0] === n);
-    if (!p) throw erro(`${campo}: ${linha(v, 40) || "(vazio)"} não é uma pessoa da casa. As pessoas: ${all.join(", ") || "nenhuma"}.`);
+    if (!p) throw error(`${field}: ${row(v, 40) || "(vazio)"} não é uma pessoa da casa. As pessoas: ${all.join(", ") || "nenhuma"}.`);
     return p;
   }
 
   /** Quem se reveza numa rotina, na ordem da vez, pessoas da casa; vazio: ninguém. */
   _revezam(v) {
-    if (!Array.isArray(v)) throw erro("revezam: a lista das pessoas, na ordem da vez.");
-    const nomes = [...new Set(v.map((n) => this._pessoa(n, "revezam")))].slice(0, MAX_REVEZA);
-    if (nomes.length === 1) throw erro("revezam: duas pessoas ou mais.");
-    return nomes;
+    if (!Array.isArray(v)) throw error("revezam: a lista das pessoas, na ordem da vez.");
+    const names = [...new Set(v.map((n) => this._pessoa(n, "revezam")))].slice(0, MAX_TAKE_TURNS);
+    if (names.length === 1) throw error("revezam: duas pessoas ou mais.");
+    return names;
   }
 
   /** Quem faz a rotina, nas respostas: quem, ou de quem é a vez e quem se reveza. */
-  _quemFaz(who, reveza) {
-    return reveza ? { ...(who ? { vez_de: who } : {}), revezam: reveza } : who ? { quem: who } : {};
+  _whoDoes(who, takesTurns) {
+    return takesTurns ? { ...(who ? { vez_de: who } : {}), revezam: takesTurns } : who ? { quem: who } : {};
   }
 
   /** As listas de tarefas do Home Assistant (as do ResolvIA): [{id, nome}]. */
@@ -1016,34 +1016,34 @@ export class Ferramentas {
     return st.filter(([, s]) => s).map(([id, s]) => ({ id, nome: (s.attributes && s.attributes.friendly_name) || id }));
   }
 
-  _lista(v, campo = "lista") {
+  _lista(v, field = "lista") {
     const all = this._listas();
-    const t = linha(v, 120);
+    const t = row(v, 120);
     const n = foldText(t);
     const l = all.find((x) => x.id === t) || all.find((x) => foldText(x.nome) === n) || all.find((x) => n && foldText(x.nome).includes(n));
-    if (!l) throw erro(`${campo}: lista não encontrada: ${t || "(vazio)"}. As listas do ResolvIA: ${all.map((x) => `${x.nome} (${x.id})`).join(", ") || "nenhuma"}.`);
+    if (!l) throw error(`${field}: lista não encontrada: ${t || "(vazio)"}. As listas do ResolvIA: ${all.map((x) => `${x.nome} (${x.id})`).join(", ") || "nenhuma"}.`);
     return l;
   }
 
   /** O que está ligado agora (a lista de ferramentas e o recursos do correria.json). */
-  ligados() {
+  enabled() {
     const app = this.store.data.app || {};
     return { placar: !!this.placarOn(), carros: app.carros_on === true, resolvia: app.resolvia_on === true, feriados: app.feriados !== false, ia: !app.ai_off, diarista: !!(app.diarista && app.diarista.on), vacinas: !!(app.vacinas && app.vacinas.on), medidas: !!(app.medidas && app.medidas.on), documentos: !!(app.documentos && app.documentos.on), preparos: app.resolvia_on === true && app.preparar_on === true, livre: app.horario_livre === true, mandar: app.mandar_on === true, contagem: app.contagem_on === true, mala: app.mala_on === true, folhas: app.folhas_on === true, copias: this.copias().length > 0, futebol: !!this.football && this.football.index().on };
   }
 
   /** A lista do GET de /api/integracao/ferramentas, só com o que está ligado. */
-  listar() {
-    return lista(this.ligados());
+  listItems() {
+    return itemList(this.enabled());
   }
 
-  _resolviaLigado() {
-    if (this.store.data.app.resolvia_on !== true) throw erro("A integração com o ResolvIA está desligada no CronologIA (ligue com cronologia_mudar_opcoes, resolvia true).");
+  _resolviaEnabled() {
+    if (this.store.data.app.resolvia_on !== true) throw error("A integração com o ResolvIA está desligada no CronologIA (ligue com cronologia_mudar_opcoes, resolvia true).");
   }
 
   async _como_usar(a) {
-    const pergunta = String(a.pergunta || "").trim().slice(0, 300);
-    if (!pergunta) throw erro("pergunta: o que a pessoa quer saber fazer no CronologIA.");
-    return MANUAL.resposta(pergunta, await this._opcoes(), guideNumbers);
+    const question = String(a.pergunta || "").trim().slice(0, 300);
+    if (!question) throw error("pergunta: o que a pessoa quer saber fazer no CronologIA.");
+    return MANUAL.resposta(question, await this._opcoes(), guideNumbers);
   }
 
   async _opcoes() {
@@ -1052,7 +1052,7 @@ export class Ferramentas {
     const sc = scoreSettings(app);
     const al = app.alerts || {};
     const people = app.people || {};
-    const nomeLista = (id) => (id ? (this._listas().find((l) => l.id === id) || { nome: id }).nome : null);
+    const listName = (id) => (id ? (this._listas().find((l) => l.id === id) || { nome: id }).nome : null);
     const m = app.mirror || {};
     const cal = app.default_calendar ? this.calendarios().find((c) => c.id === app.default_calendar) : null;
     return json({
@@ -1069,7 +1069,7 @@ export class Ferramentas {
         tarefas_sem_prazo: !!app.todo_undated,
         tarefas_fora_do_calendario: !!app.todo_off_calendar,
         preparar_compromissos: app.preparar_on === true,
-        listas_de_fora: (app.todo_hidden || []).map(nomeLista),
+        listas_de_fora: (app.todo_hidden || []).map(listName),
         esconder_contas: !!app.gerencia_hidden,
         marcar_por_outros: !!app.who_pick,
         placar_na_tela_cheia: app.placar_cheia !== false,
@@ -1085,321 +1085,321 @@ export class Ferramentas {
         sensores_de_saude: { ...((app.medidas || {}).sensores ? { medidas: app.medidas.sensores } : {}), ...(app.sono_sensores ? { sono: app.sono_sensores } : {}) },
         documentos: !!(app.documentos && app.documentos.on),
         ...(app.documentos && app.documentos.on ? { documentos_avisar: !!app.documentos.avisar } : {}),
-        ...(di.on ? { diarista: { nome: di.palavra, whatsapp: foneBonito(di.fone) || "nao", avisar: di.avisar, valor: di.conta ? di.valor : 0, dia_da_guia: di.dia || guideRule(ymdOf(new Date()).slice(0, 7)).dia } } : {}),
+        ...(di.on ? { diarista: { nome: di.palavra, whatsapp: prettyPhone(di.fone) || "nao", avisar: di.avisar, valor: di.conta ? di.valor : 0, dia_da_guia: di.dia || guideRule(ymdOf(new Date()).slice(0, 7)).dia } } : {}),
       },
       integracoes: { resolvia: app.resolvia_on === true, gerencia: app.gerencia_on === true, memoria: app.memoria_on === true, odisseia: app.odisseia_on === true, google_health: app.sono_on === true, tempo: app.tempo_on === true, hora_de_sair: app.sair_on === true, futebol: app.football_on === true, usar_ia: !app.ai_off },
-      recompensas: { ligado: sc.enabled, participantes: sc.participants, periodo: sc.period, ...(sc.every ? { cada: everyLabel(sc.every) } : {}), avisar_resultado: sc.notify !== false, pontuar_a_mao: !!sc.manual, lembrete: sc.remind || "nao", lembrete_para: sc.remind_to || "todos", mesada: !!(sc.mesada && sc.mesada.on), ...(sc.mesada && sc.mesada.on ? { valores: Object.entries(sc.mesada.pessoas).map(([pessoa, v]) => ({ pessoa, por_periodo: v.fixo, por_ponto: v.ponto })) } : {}) },
+      recompensas: { ligado: sc.enabled, participantes: sc.participants, periodo: sc.period, ...(sc.every ? { cada: everyLabel(sc.every) } : {}), avisar_resultado: sc.notify !== false, pontuar_a_mao: !!sc.manual, lembrete: sc.remind || "nao", lembrete_para: sc.remind_to || "todos", mesada: !!(sc.mesada && sc.mesada.on), ...(sc.mesada && sc.mesada.on ? { valores: Object.entries(sc.mesada.pessoas).map(([person, v]) => ({ pessoa: person, por_periodo: v.fixo, por_ponto: v.ponto })) } : {}) },
       avisos: { remedios: al.meds !== false, atraso_minutos: Number.isFinite(al.late) ? al.late : 30, quem_cuida: al.caregivers || [], agenda: app.agenda_mudou === true, chuva: app.chuva_vespera === true, tempestade: app.inmet || "nao", defesa_civil: (app.defesa || {}).nome || "nao" },
-      pessoas: this._pessoas(true).map((n) => ({ nome: n, ...(people[n] && people[n].pet ? { pet: true } : {}), ...(people[n] && people[n].care ? { cuida: people[n].care } : {}), ...(people[n] && nomesDe(people[n]).length ? { nao_pode_comer: nomesDe(people[n]) } : {}), ...(people[n] ? { adicionada_aqui: true } : {}) })),
-      levar_para_resolvia: { manutencoes: nomeLista(m.maint_list), rotinas: nomeLista(m.routine_list) },
+      pessoas: this._pessoas(true).map((n) => ({ nome: n, ...(people[n] && people[n].pet ? { pet: true } : {}), ...(people[n] && people[n].care ? { cuida: people[n].care } : {}), ...(people[n] && listNamesOf(people[n]).length ? { nao_pode_comer: listNamesOf(people[n]) } : {}), ...(people[n] ? { adicionada_aqui: true } : {}) })),
+      levar_para_resolvia: { manutencoes: listName(m.maint_list), rotinas: listName(m.routine_list) },
       ferias: app.away ? { de: app.away.from, ate: app.away.to } : null,
     });
   }
 
   async _mudar_opcoes(a) {
     const p = {};
-    const mudou = [];
-    const chave = (campo, key, sim, nao, valor = (v) => (v ? true : null)) => {
-      if (a[campo] === undefined) return;
-      if (typeof a[campo] !== "boolean") throw erro(`${campo}: true ou false.`);
-      p[key] = valor(a[campo]);
-      mudou.push(a[campo] ? sim : nao);
+    const changed = [];
+    const key = (field, key, yes, no, value = (v) => (v ? true : null)) => {
+      if (a[field] === undefined) return;
+      if (typeof a[field] !== "boolean") throw error(`${field}: true ou false.`);
+      p[key] = value(a[field]);
+      changed.push(a[field] ? yes : no);
     };
     if (a.semana_comeca !== undefined) {
-      if (!["domingo", "segunda"].includes(a.semana_comeca)) throw erro("semana_comeca: domingo ou segunda.");
+      if (!["domingo", "segunda"].includes(a.semana_comeca)) throw error("semana_comeca: domingo ou segunda.");
       p.week_start = a.semana_comeca === "segunda" ? 1 : 0;
-      mudou.push(`a semana começa ${a.semana_comeca === "segunda" ? "na segunda" : "no domingo"}`);
+      changed.push(`a semana começa ${a.semana_comeca === "segunda" ? "na segunda" : "no domingo"}`);
     }
-    chave("local_e_notas", "event_details", "Local e observações nos compromissos", "sem Local e observações nos compromissos");
-    chave("achar_horario_livre", "horario_livre", "Achar um horário livre ligado", "Achar um horário livre desligado");
-    chave("mandar_para_fora", "mandar_on", "Mandar para quem é de fora ligado", "Mandar para quem é de fora desligado");
-    chave("contar_os_dias", "contagem_on", "Contar os dias ligado", "Contar os dias desligado");
-    chave("remedios_da_viagem", "mala_on", "Remédios da viagem ligados", "Remédios da viagem desligados");
-    chave("como_se_faz", "folhas_on", "Como se faz ligado", "Como se faz desligado");
-    chave("carro_pelos_quilometros", "carros_on", "o carro pelos quilômetros ligado", "o carro pelos quilômetros desligado");
-    chave("esconder_o_que_passou", "hide_past", "o que já passou fica escondido", "o que já passou aparece");
-    chave("tarefas_sem_prazo", "todo_undated", "as tarefas sem prazo aparecem no Agora", "as tarefas sem prazo saem do Agora");
-    chave("tarefas_fora_do_calendario", "todo_off_calendar", "as tarefas ficam fora do Calendário", "as tarefas aparecem no Calendário");
-    chave("preparar_compromissos", "preparar_on", "Preparar festas e viagens ligado", "Preparar festas e viagens desligado");
-    chave("esconder_contas", "gerencia_hidden", "as contas do GerencIA ficam escondidas", "as contas do GerencIA aparecem");
-    chave("marcar_por_outros", "who_pick", "o Feito pergunta quem fez", "o Feito não pergunta quem fez");
-    chave("placar_na_tela_cheia", "placar_cheia", "o placar aparece na Tela cheia", "o placar sai da Tela cheia", (v) => (v ? null : false));
-    chave("sensores", "sensors_on", "Sensores no Home Assistant ligados", "Sensores no Home Assistant desligados");
-    chave("feriados", "feriados", "os feriados aparecem (e as rotinas podem pular)", "sem os feriados (nem o Pular feriados das rotinas)", (v) => (v ? null : false));
-    chave("backup_sozinho", "backup_auto", "backup sozinho ligado (um por semana)", "backup sozinho desligado", (v) => (v ? null : false));
-    chave("resolvia", "resolvia_on", "integração com o ResolvIA ligada", "integração com o ResolvIA desligada");
-    chave("gerencia", "gerencia_on", "integração com o GerencIA ligada", "integração com o GerencIA desligada");
-    chave("memoria", "memoria_on", "trechos do MemorIA no Agora", "sem os trechos do MemorIA no Agora");
-    chave("odisseia", "odisseia_on", "o que sai no OdisseIA aparece na agenda", "a agenda fica sem o que sai no OdisseIA");
-    chave("futebol", "football_on", "os jogos do time aparecem na agenda", "a agenda fica sem os jogos do time");
-    chave("google_health", "sono_on", "a noite de cada pessoa aparece no Agora", "sem a noite de cada pessoa no Agora");
-    chave("tempo", "tempo_on", "o tempo aparece nos compromissos", "sem o tempo nos compromissos");
-    chave("hora_de_sair", "sair_on", "a hora de sair ligada", "a hora de sair desligada");
-    this._mudaDiarista(a, p, mudou);
+    key("local_e_notas", "event_details", "Local e observações nos compromissos", "sem Local e observações nos compromissos");
+    key("achar_horario_livre", "horario_livre", "Achar um horário livre ligado", "Achar um horário livre desligado");
+    key("mandar_para_fora", "mandar_on", "Mandar para quem é de fora ligado", "Mandar para quem é de fora desligado");
+    key("contar_os_dias", "contagem_on", "Contar os dias ligado", "Contar os dias desligado");
+    key("remedios_da_viagem", "mala_on", "Remédios da viagem ligados", "Remédios da viagem desligados");
+    key("como_se_faz", "folhas_on", "Como se faz ligado", "Como se faz desligado");
+    key("carro_pelos_quilometros", "carros_on", "o carro pelos quilômetros ligado", "o carro pelos quilômetros desligado");
+    key("esconder_o_que_passou", "hide_past", "o que já passou fica escondido", "o que já passou aparece");
+    key("tarefas_sem_prazo", "todo_undated", "as tarefas sem prazo aparecem no Agora", "as tarefas sem prazo saem do Agora");
+    key("tarefas_fora_do_calendario", "todo_off_calendar", "as tarefas ficam fora do Calendário", "as tarefas aparecem no Calendário");
+    key("preparar_compromissos", "preparar_on", "Preparar festas e viagens ligado", "Preparar festas e viagens desligado");
+    key("esconder_contas", "gerencia_hidden", "as contas do GerencIA ficam escondidas", "as contas do GerencIA aparecem");
+    key("marcar_por_outros", "who_pick", "o Feito pergunta quem fez", "o Feito não pergunta quem fez");
+    key("placar_na_tela_cheia", "placar_cheia", "o placar aparece na Tela cheia", "o placar sai da Tela cheia", (v) => (v ? null : false));
+    key("sensores", "sensors_on", "Sensores no Home Assistant ligados", "Sensores no Home Assistant desligados");
+    key("feriados", "feriados", "os feriados aparecem (e as rotinas podem pular)", "sem os feriados (nem o Pular feriados das rotinas)", (v) => (v ? null : false));
+    key("backup_sozinho", "backup_auto", "backup sozinho ligado (um por semana)", "backup sozinho desligado", (v) => (v ? null : false));
+    key("resolvia", "resolvia_on", "integração com o ResolvIA ligada", "integração com o ResolvIA desligada");
+    key("gerencia", "gerencia_on", "integração com o GerencIA ligada", "integração com o GerencIA desligada");
+    key("memoria", "memoria_on", "trechos do MemorIA no Agora", "sem os trechos do MemorIA no Agora");
+    key("odisseia", "odisseia_on", "o que sai no OdisseIA aparece na agenda", "a agenda fica sem o que sai no OdisseIA");
+    key("futebol", "football_on", "os jogos do time aparecem na agenda", "a agenda fica sem os jogos do time");
+    key("google_health", "sono_on", "a noite de cada pessoa aparece no Agora", "sem a noite de cada pessoa no Agora");
+    key("tempo", "tempo_on", "o tempo aparece nos compromissos", "sem o tempo nos compromissos");
+    key("hora_de_sair", "sair_on", "a hora de sair ligada", "a hora de sair desligada");
+    this._changeCleaner(a, p, changed);
     // a opção e a chave de dentro dela (Opções › Família)
-    for (const [key, vazia, campos] of [
+    for (const [key, blank, fields] of [
       ["vacinas", { on: false, avisar: false }, [["vacinas", "on", "vacinas"], ["vacinas_avisar", "avisar", "aviso das vacinas"]]],
       ["medidas", { on: false, celular: false }, [["medidas", "on", "peso, pressão e febre"], ["medidas_do_celular", "celular", "medidas do celular"]]],
       ["documentos", { on: false, avisar: false }, [["documentos", "on", "documentos que vencem"], ["documentos_avisar", "avisar", "aviso dos documentos"]]],
     ]) {
-      for (const [campo, chave, nome] of campos) {
-        if (a[campo] === undefined) continue;
-        if (typeof a[campo] !== "boolean") throw erro(`${campo}: true ou false.`);
-        p[key] = { ...vazia, ...(p[key] || this.store.data.app[key] || {}), [chave]: a[campo] };
-        mudou.push(`${nome}: ${a[campo] ? "sim" : "não"}`);
+      for (const [field, keyName, name] of fields) {
+        if (a[field] === undefined) continue;
+        if (typeof a[field] !== "boolean") throw error(`${field}: true ou false.`);
+        p[key] = { ...blank, ...(p[key] || this.store.data.app[key] || {}), [keyName]: a[field] };
+        changed.push(`${name}: ${a[field] ? "sim" : "não"}`);
       }
     }
     if (a.sensor_de_saude !== undefined) {
-      mudou.push(await chooseSensor(a.sensor_de_saude || {}, p, { home: this.home, app: this.store.data.app, person: (v) => this._pessoa(v, "sensor_de_saude.pessoa"), fail: erro }));
+      changed.push(await chooseSensor(a.sensor_de_saude || {}, p, { home: this.home, app: this.store.data.app, person: (v) => this._pessoa(v, "sensor_de_saude.pessoa"), fail: error }));
     }
     if (a.listas_de_fora !== undefined) {
-      if (!Array.isArray(a.listas_de_fora)) throw erro("listas_de_fora: a lista dos nomes (vazia: todas entram).");
+      if (!Array.isArray(a.listas_de_fora)) throw error("listas_de_fora: a lista dos nomes (vazia: todas entram).");
       const ids = [...new Set(a.listas_de_fora.map((v) => this._lista(v, "listas_de_fora").id))];
       p.todo_hidden = ids;
-      mudou.push(ids.length ? `de fora da agenda: ${ids.map((id) => this._listas().find((l) => l.id === id).nome).join(", ")}` : "todas as listas do ResolvIA entram na agenda");
+      changed.push(ids.length ? `de fora da agenda: ${ids.map((id) => this._listas().find((l) => l.id === id).nome).join(", ")}` : "todas as listas do ResolvIA entram na agenda");
     }
     if (a.calendario_padrao !== undefined) {
-      if (foldText(a.calendario_padrao) === "nenhum" || !linha(a.calendario_padrao)) {
+      if (foldText(a.calendario_padrao) === "nenhum" || !row(a.calendario_padrao)) {
         p.default_calendar = null;
-        mudou.push("sem calendário padrão");
+        changed.push("sem calendário padrão");
       } else {
         const c = this.calendario(a.calendario_padrao, true);
         p.default_calendar = c.id;
-        mudou.push(`calendário padrão: ${c.nome}`);
+        changed.push(`calendário padrão: ${c.nome}`);
       }
     }
-    if (!mudou.length) throw erro("Nada a mudar: mande ao menos uma opção. As de agora estão em cronologia_opcoes.");
+    if (!changed.length) throw error("Nada a mudar: mande ao menos uma opção. As de agora estão em cronologia_opcoes.");
     this.setApp(p);
-    return `Opções mudadas: ${mudou.join("; ")}.`;
+    return `Opções mudadas: ${changed.join("; ")}.`;
   }
 
   async _recompensas(a) {
     const app = this.store.data.app || {};
     const sc = { ...scoreSettings(app), ...(app.score || {}) };
-    const novo = { enabled: !!sc.enabled, participants: [...(sc.participants || [])], period: sc.period || "semana", ...(sc.every ? { every: sc.every } : {}), anchor: sc.anchor || null, notify: sc.notify !== false, manual: !!sc.manual, remind: sc.remind || null, remind_to: sc.remind_to || null, mesada: sc.mesada || null };
-    const mudou = [];
-    const chave = (campo, key, sim, nao) => {
-      if (a[campo] === undefined) return;
-      if (typeof a[campo] !== "boolean") throw erro(`${campo}: true ou false.`);
-      novo[key] = a[campo];
-      mudou.push(a[campo] ? sim : nao);
+    const newItem = { enabled: !!sc.enabled, participants: [...(sc.participants || [])], period: sc.period || "semana", ...(sc.every ? { every: sc.every } : {}), anchor: sc.anchor || null, notify: sc.notify !== false, manual: !!sc.manual, remind: sc.remind || null, remind_to: sc.remind_to || null, mesada: sc.mesada || null };
+    const changed = [];
+    const key = (field, key, yes, no) => {
+      if (a[field] === undefined) return;
+      if (typeof a[field] !== "boolean") throw error(`${field}: true ou false.`);
+      newItem[key] = a[field];
+      changed.push(a[field] ? yes : no);
     };
     if (a.participantes !== undefined) {
-      if (!Array.isArray(a.participantes)) throw erro("participantes: a lista das pessoas.");
+      if (!Array.isArray(a.participantes)) throw error("participantes: a lista das pessoas.");
       const people = app.people || {};
-      const nomes = [...new Set(a.participantes.map((v) => this._pessoa(v, "participantes")))];
-      const pet = nomes.find((n) => people[n] && people[n].pet);
-      if (pet) throw erro(`${pet} é um pet: não entra no placar.`);
-      if (nomes.length > 10) throw erro("participantes: até 10 pessoas.");
-      novo.participants = nomes;
-      mudou.push(nomes.length ? `participam ${nomes.join(", ")}` : "ninguém participa");
+      const names = [...new Set(a.participantes.map((v) => this._pessoa(v, "participantes")))];
+      const pet = names.find((n) => people[n] && people[n].pet);
+      if (pet) throw error(`${pet} é um pet: não entra no placar.`);
+      if (names.length > 10) throw error("participantes: até 10 pessoas.");
+      newItem.participants = names;
+      changed.push(names.length ? `participam ${names.join(", ")}` : "ninguém participa");
     }
-    chave("ligado", "enabled", "placar ligado", "placar desligado");
+    key("ligado", "enabled", "placar ligado", "placar desligado");
     if (a.periodo !== undefined || a.cada !== undefined || a.unidade !== undefined) {
       // Cada (e unidade) sem o periodo é o Outro
-      const tipo = a.periodo === undefined ? "outro" : a.periodo;
-      if (!["semana", "quinzena", "mes", "outro"].includes(tipo)) throw erro("periodo: semana, quinzena, mes ou outro.");
-      if (tipo !== "outro" && (a.cada !== undefined || a.unidade !== undefined)) throw erro("cada e unidade são do periodo outro.");
-      novo.period = tipo;
-      delete novo.every;
-      if (tipo === "outro") {
+      const kind = a.periodo === undefined ? "outro" : a.periodo;
+      if (!["semana", "quinzena", "mes", "outro"].includes(kind)) throw error("periodo: semana, quinzena, mes ou outro.");
+      if (kind !== "outro" && (a.cada !== undefined || a.unidade !== undefined)) throw error("cada e unidade são do periodo outro.");
+      newItem.period = kind;
+      delete newItem.every;
+      if (kind === "outro") {
         const every = scoreEvery({ n: a.cada === undefined ? (sc.every || {}).n : a.cada, unit: a.unidade || (a.cada === undefined && sc.every ? sc.every.unit : "dias") });
-        if (!every) throw erro("periodo outro: mande cada (1 a 365 dias, 1 a 52 semanas, 1 a 24 meses ou 1 a 2 anos) e a unidade (dias, semanas, meses ou anos).");
-        novo.every = every;
+        if (!every) throw error("periodo outro: mande cada (1 a 365 dias, 1 a 52 semanas, 1 a 24 meses ou 1 a 2 anos) e a unidade (dias, semanas, meses ou anos).");
+        newItem.every = every;
         // conta do começo do período de agora: os pontos dele ficam
-        novo.anchor = ((this.store.data.score || {}).current || {}).start || novo.anchor;
-        mudou.push(`período: a cada ${everyLabel(every)}`);
-      } else mudou.push(`período: ${{ semana: "a semana", quinzena: "a quinzena", mes: "o mês" }[tipo]}`);
+        newItem.anchor = ((this.store.data.score || {}).current || {}).start || newItem.anchor;
+        changed.push(`período: a cada ${everyLabel(every)}`);
+      } else changed.push(`período: ${{ semana: "a semana", quinzena: "a quinzena", mes: "o mês" }[kind]}`);
     }
-    chave("avisar_resultado", "notify", "o resultado vai para os celulares", "o resultado não vai para os celulares");
-    chave("pontuar_a_mao", "manual", "dá para pontuar à mão em Recompensas", "sem pontuar à mão");
+    key("avisar_resultado", "notify", "o resultado vai para os celulares", "o resultado não vai para os celulares");
+    key("pontuar_a_mao", "manual", "dá para pontuar à mão em Recompensas", "sem pontuar à mão");
     if (a.lembrete !== undefined) {
-      const h = linha(a.lembrete, 8);
+      const h = row(a.lembrete, 8);
       if (["nao", ""].includes(foldText(h))) {
-        novo.remind = null;
-        mudou.push("sem lembrete do placar");
+        newItem.remind = null;
+        changed.push("sem lembrete do placar");
       } else if (/^([01]\d|2[0-3]):[0-5]\d$/.test(h)) {
-        novo.remind = h;
-        mudou.push(`lembrete do placar às ${h}`);
-      } else throw erro("lembrete: HH:MM, ou nao.");
+        newItem.remind = h;
+        changed.push(`lembrete do placar às ${h}`);
+      } else throw error("lembrete: HH:MM, ou nao.");
     }
     if (a.lembrete_para !== undefined) {
-      if (!Array.isArray(a.lembrete_para)) throw erro("lembrete_para: a lista de quem recebe (vazia: todos).");
-      const nomes = [...new Set(a.lembrete_para.map((v) => this._pessoa(v, "lembrete_para")))];
-      const fora = nomes.find((n) => !novo.participants.includes(n));
-      if (fora) throw erro(`${fora} não participa do placar. Participam: ${novo.participants.join(", ") || "ninguém"}.`);
-      novo.remind_to = nomes.length ? nomes : null;
-      mudou.push(nomes.length ? `o lembrete vai para ${nomes.join(", ")}` : "o lembrete vai para todos");
+      if (!Array.isArray(a.lembrete_para)) throw error("lembrete_para: a lista de quem recebe (vazia: todos).");
+      const names = [...new Set(a.lembrete_para.map((v) => this._pessoa(v, "lembrete_para")))];
+      const outside = names.find((n) => !newItem.participants.includes(n));
+      if (outside) throw error(`${outside} não participa do placar. Participam: ${newItem.participants.join(", ") || "ninguém"}.`);
+      newItem.remind_to = names.length ? names : null;
+      changed.push(names.length ? `o lembrete vai para ${names.join(", ")}` : "o lembrete vai para todos");
     }
     if (a.mesada !== undefined || a.valores !== undefined) {
       // A mesada pelos pontos (services/allowance.js): só com o GerencIA que tem os cofrinhos; os valores ligam
-      if (a.mesada !== undefined && typeof a.mesada !== "boolean") throw erro("mesada: true ou false.");
+      if (a.mesada !== undefined && typeof a.mesada !== "boolean") throw error("mesada: true ou false.");
       const on = a.mesada === undefined ? true : a.mesada;
-      if (on && !this.gerenciaOn()) throw erro("A mesada precisa do GerencIA: ligue a integração em Mais › Configurações › Integrações.");
-      if (on && !this.home.mesada.cofrinhos()) throw erro("A mesada precisa do GerencIA 1.209.0 ou mais novo, aberto.");
-      const pessoas = { ...((novo.mesada || {}).pessoas || {}) };
+      if (on && !this.gerenciaOn()) throw error("A mesada precisa do GerencIA: ligue a integração em Mais › Configurações › Integrações.");
+      if (on && !this.home.mesada.cofrinhos()) throw error("A mesada precisa do GerencIA 1.209.0 ou mais novo, aberto.");
+      const peopleList = { ...((newItem.mesada || {}).pessoas || {}) };
       for (const v of Array.isArray(a.valores) ? a.valores : []) {
-        const nome = this._pessoa(v && v.pessoa, "valores");
-        if (!novo.participants.includes(nome)) throw erro(`${nome} não participa do placar. Participam: ${novo.participants.join(", ") || "ninguém"}.`);
-        const de = pessoas[nome] || { fixo: 0, ponto: 0 };
-        for (const [k, campo] of [["por_periodo", "fixo"], ["por_ponto", "ponto"]]) {
+        const name = this._pessoa(v && v.pessoa, "valores");
+        if (!newItem.participants.includes(name)) throw error(`${name} não participa do placar. Participam: ${newItem.participants.join(", ") || "ninguém"}.`);
+        const src = peopleList[name] || { fixo: 0, ponto: 0 };
+        for (const [k, field] of [["por_periodo", "fixo"], ["por_ponto", "ponto"]]) {
           if (v[k] === undefined) continue;
-          if (!Number.isFinite(v[k]) || v[k] < 0) throw erro(`${k}: um valor em reais, de zero para cima.`);
-          de[campo] = v[k];
+          if (!Number.isFinite(v[k]) || v[k] < 0) throw error(`${k}: um valor em reais, de zero para cima.`);
+          src[field] = v[k];
         }
-        pessoas[nome] = de;
-        mudou.push(`a mesada de ${nome}: ${formatMoney(de.fixo)} por período e ${formatMoney(de.ponto)} por ponto`);
+        peopleList[name] = src;
+        changed.push(`a mesada de ${name}: ${formatMoney(src.fixo)} por período e ${formatMoney(src.ponto)} por ponto`);
       }
-      if (a.mesada !== undefined) mudou.push(on ? "mesada pelos pontos ligada" : "mesada pelos pontos desligada");
-      novo.mesada = { on, pessoas };
+      if (a.mesada !== undefined) changed.push(on ? "mesada pelos pontos ligada" : "mesada pelos pontos desligada");
+      newItem.mesada = { on, pessoas: peopleList };
     }
-    if (!mudou.length) throw erro("Nada a mudar: mande ligado, participantes, periodo, cada, avisar_resultado, pontuar_a_mao, lembrete, lembrete_para, mesada ou valores.");
-    if (novo.enabled && !novo.participants.length) throw erro("Para ligar o placar, diga quem participa (participantes).");
-    if (novo.remind_to) novo.remind_to = novo.remind_to.filter((n) => novo.participants.includes(n));
-    this.setApp({ score: novo });
-    return `Recompensas: ${mudou.join("; ")}.`;
+    if (!changed.length) throw error("Nada a mudar: mande ligado, participantes, periodo, cada, avisar_resultado, pontuar_a_mao, lembrete, lembrete_para, mesada ou valores.");
+    if (newItem.enabled && !newItem.participants.length) throw error("Para ligar o placar, diga quem participa (participantes).");
+    if (newItem.remind_to) newItem.remind_to = newItem.remind_to.filter((n) => newItem.participants.includes(n));
+    this.setApp({ score: newItem });
+    return `Recompensas: ${changed.join("; ")}.`;
   }
 
   async _avisos(a) {
     const al = { meds: true, late: 30, caregivers: [], ...(this.store.data.app.alerts || {}) };
-    const mudou = [];
+    const changed = [];
     if (a.remedios !== undefined) {
-      if (typeof a.remedios !== "boolean") throw erro("remedios: true ou false.");
+      if (typeof a.remedios !== "boolean") throw error("remedios: true ou false.");
       al.meds = a.remedios;
-      mudou.push(a.remedios ? "os remédios avisam no celular" : "os remédios não avisam no celular");
+      changed.push(a.remedios ? "os remédios avisam no celular" : "os remédios não avisam no celular");
     }
     if (a.atraso_minutos !== undefined) {
       const n = Number(a.atraso_minutos);
-      if (!Number.isInteger(n) || n < 0 || n > LATE_MAX) throw erro(`atraso_minutos: de 0 (não avisa) a ${LATE_MAX} (12 horas).`);
+      if (!Number.isInteger(n) || n < 0 || n > LATE_MAX) throw error(`atraso_minutos: de 0 (não avisa) a ${LATE_MAX} (12 horas).`);
       al.late = n;
-      mudou.push(n ? `quem cuida é avisado com ${n} minutos de atraso` : "quem cuida não é avisado do atraso");
+      changed.push(n ? `quem cuida é avisado com ${n} minutos de atraso` : "quem cuida não é avisado do atraso");
     }
     if (a.quem_cuida !== undefined) {
-      if (!Array.isArray(a.quem_cuida)) throw erro("quem_cuida: a lista das pessoas.");
+      if (!Array.isArray(a.quem_cuida)) throw error("quem_cuida: a lista das pessoas.");
       al.caregivers = [...new Set(a.quem_cuida.map((v) => this._pessoa(v, "quem_cuida")))].slice(0, 10);
-      mudou.push(al.caregivers.length ? `quem cuida: ${al.caregivers.join(", ")}` : "ninguém cuida");
+      changed.push(al.caregivers.length ? `quem cuida: ${al.caregivers.join(", ")}` : "ninguém cuida");
     }
-    const sobre = {};
+    const about = {};
     if (a.agenda !== undefined) {
-      if (typeof a.agenda !== "boolean") throw erro("agenda: true ou false.");
-      sobre.agenda_mudou = a.agenda;
-      mudou.push(a.agenda ? "cada pessoa sabe quando outra muda a agenda dela" : "ninguém é avisado quando outra pessoa muda a agenda");
+      if (typeof a.agenda !== "boolean") throw error("agenda: true ou false.");
+      about.agenda_mudou = a.agenda;
+      changed.push(a.agenda ? "cada pessoa sabe quando outra muda a agenda dela" : "ninguém é avisado quando outra pessoa muda a agenda");
     }
-    const tempo = await weatherOptions(a, { app: this.store.data.app, cities: (regiao) => this.home.tempo.cidades(regiao), fail: erro });
-    Object.assign(sobre, tempo.change);
-    mudou.push(...tempo.said);
-    if (!mudou.length) throw erro("Nada a mudar: mande remedios, atraso_minutos, quem_cuida, agenda, chuva, tempestade ou defesa_civil.");
+    const duration = await weatherOptions(a, { app: this.store.data.app, cities: (region) => this.home.tempo.cities(region), fail: error });
+    Object.assign(about, duration.change);
+    changed.push(...duration.said);
+    if (!changed.length) throw error("Nada a mudar: mande remedios, atraso_minutos, quem_cuida, agenda, chuva, tempestade ou defesa_civil.");
     if (["remedios", "atraso_minutos", "quem_cuida"].some((k) => a[k] !== undefined)) this.setApp({ alerts: al });
-    if (Object.keys(sobre).length) this.setApp(sobre);
-    return `Avisos: ${mudou.join("; ")}.`;
+    if (Object.keys(about).length) this.setApp(about);
+    return `Avisos: ${changed.join("; ")}.`;
   }
 
-  async _pessoas_ferramenta(a) {
+  async _toolPeople(a) {
     const people = JSON.parse(JSON.stringify(this.store.data.app.people || {}));
-    const nome = linha(a.nome, 40);
-    if (!nome) throw erro("Falta o nome.");
-    const n = foldText(nome);
-    const todas = this._pessoas(true);
-    const existe = todas.find((x) => foldText(x) === n);
+    const name = row(a.nome, 40);
+    if (!name) throw error("Falta o nome.");
+    const n = foldText(name);
+    const everyOne = this._pessoas(true);
+    const exists = everyOne.find((x) => foldText(x) === n);
     // A cor ou quem cuida de uma pessoa do Home Assistant também ficam em people: por ele não se sabe de onde ela é
-    const doHA = !!existe && [...(this.home.persons ? this.home.persons.values() : [])].some((p) => p.name === existe);
-    if (a.pet !== undefined && typeof a.pet !== "boolean") throw erro("pet: true ou false.");
-    const cuida = a.cuida === undefined ? undefined : linha(a.cuida, 40) ? this._pessoa(a.cuida, "cuida") : "";
-    if (cuida && people[cuida] && people[cuida].pet) throw erro(`${cuida} é um pet: quem cuida é uma pessoa.`);
-    if (a.alergias !== undefined && !Array.isArray(a.alergias)) throw erro("alergias: uma lista.");
-    const alergia = a.alergias === undefined && a.alergia_outra === undefined ? null : { ...(a.alergias !== undefined ? { alergias: a.alergias } : {}), ...(a.alergia_outra !== undefined ? { alergia_outra: linha(a.alergia_outra, 160) } : {}) };
-    if (alergia && (a.pet === true || (a.pet === undefined && existe && people[existe] && people[existe].pet))) throw erro("As alergias são só das pessoas.");
+    const ofHA = !!exists && [...(this.home.persons ? this.home.persons.values() : [])].some((p) => p.name === exists);
+    if (a.pet !== undefined && typeof a.pet !== "boolean") throw error("pet: true ou false.");
+    const takesCare = a.cuida === undefined ? undefined : row(a.cuida, 40) ? this._pessoa(a.cuida, "cuida") : "";
+    if (takesCare && people[takesCare] && people[takesCare].pet) throw error(`${takesCare} é um pet: quem cuida é uma pessoa.`);
+    if (a.alergias !== undefined && !Array.isArray(a.alergias)) throw error("alergias: uma lista.");
+    const allergy = a.alergias === undefined && a.alergia_outra === undefined ? null : { ...(a.alergias !== undefined ? { alergias: a.alergias } : {}), ...(a.alergia_outra !== undefined ? { alergia_outra: row(a.alergia_outra, 160) } : {}) };
+    if (allergy && (a.pet === true || (a.pet === undefined && exists && people[exists] && people[exists].pet))) throw error("As alergias são só das pessoas.");
     if (a.acao === "nova") {
-      if (existe) throw erro(`Já existe ${existe}. Para mudar, acao mudar.`);
-      if (Object.keys(people).length >= 40) throw erro("Já são 40 pessoas e pets adicionados.");
-      people[nome] = { ...(a.pet ? { pet: true } : {}), ...(cuida ? { care: cuida } : {}), ...limpaAlergias(alergia) };
+      if (exists) throw error(`Já existe ${exists}. Para mudar, acao mudar.`);
+      if (Object.keys(people).length >= 40) throw error("Já são 40 pessoas e pets adicionados.");
+      people[name] = { ...(a.pet ? { pet: true } : {}), ...(takesCare ? { care: takesCare } : {}), ...cleanAllergies(allergy) };
       this.setApp({ people });
-      return `${a.pet ? "Pet adicionado" : "Pessoa adicionada"}: ${nome}${cuida ? ` (os avisos vão para ${cuida})` : ""}.`;
+      return `${a.pet ? "Pet adicionado" : "Pessoa adicionada"}: ${name}${takesCare ? ` (os avisos vão para ${takesCare})` : ""}.`;
     }
-    if (!existe) throw erro(`${nome} não está na lista. Pessoas e pets: ${todas.join(", ") || "ninguém"}.`);
+    if (!exists) throw error(`${name} não está na lista. Pessoas e pets: ${everyOne.join(", ") || "ninguém"}.`);
     if (a.acao === "apagar") {
-      if (doHA || !people[existe]) throw erro(`${existe} é uma pessoa do Home Assistant: só sai por lá.`);
-      delete people[existe];
-      for (const v of Object.values(people)) if (v.care === existe) delete v.care;
+      if (ofHA || !people[exists]) throw error(`${exists} é uma pessoa do Home Assistant: só sai por lá.`);
+      delete people[exists];
+      for (const v of Object.values(people)) if (v.care === exists) delete v.care;
       this.setApp({ people });
-      return `Tirado de Pessoas e pets: ${existe}. O que já foi marcado continua.`;
+      return `Tirado de Pessoas e pets: ${exists}. O que já foi marcado continua.`;
     }
-    if (a.acao !== "mudar") throw erro("acao: nova, mudar ou apagar.");
-    if (a.pet === undefined && cuida === undefined && !alergia) throw erro("Diga o que muda: pet, cuida ou alergias.");
-    const v = { ...(people[existe] || {}) };
-    const mudou = [];
-    if (alergia) {
-      const fica = limpaAlergias({ ...v, ...alergia });
+    if (a.acao !== "mudar") throw error("acao: nova, mudar ou apagar.");
+    if (a.pet === undefined && takesCare === undefined && !allergy) throw error("Diga o que muda: pet, cuida ou alergias.");
+    const v = { ...(people[exists] || {}) };
+    const changed = [];
+    if (allergy) {
+      const stays = cleanAllergies({ ...v, ...allergy });
       delete v.alergias;
       delete v.alergia_outra;
-      Object.assign(v, fica);
-      mudou.push(nomesDe(v).length ? `não pode comer: ${nomesDe(v).join(", ")}` : "sem alergia marcada");
+      Object.assign(v, stays);
+      changed.push(listNamesOf(v).length ? `não pode comer: ${listNamesOf(v).join(", ")}` : "sem alergia marcada");
     }
     if (a.pet !== undefined) {
-      if (a.pet && (doHA || !people[existe])) throw erro(`${existe} é uma pessoa do Home Assistant: não vira pet.`);
+      if (a.pet && (ofHA || !people[exists])) throw error(`${exists} é uma pessoa do Home Assistant: não vira pet.`);
       if (a.pet) v.pet = true;
       else delete v.pet;
-      mudou.push(a.pet ? "é um pet" : "não é um pet");
+      changed.push(a.pet ? "é um pet" : "não é um pet");
     }
-    if (cuida !== undefined) {
-      if (cuida === existe) throw erro("Quem cuida é outra pessoa.");
-      if (cuida) v.care = cuida;
+    if (takesCare !== undefined) {
+      if (takesCare === exists) throw error("Quem cuida é outra pessoa.");
+      if (takesCare) v.care = takesCare;
       else delete v.care;
-      mudou.push(cuida ? `os avisos vão para ${cuida}` : "sem alguém escolhido para os avisos");
+      changed.push(takesCare ? `os avisos vão para ${takesCare}` : "sem alguém escolhido para os avisos");
     }
-    people[existe] = v;
+    people[exists] = v;
     this.setApp({ people });
-    return `${existe}: ${mudou.join("; ")}.`;
+    return `${exists}: ${changed.join("; ")}.`;
   }
 
   /** Os horários em que ninguém tem nada (services/free-time.js), como o Achar um horário livre da tela. */
   async _horario_livre(a, ctx, now) {
-    if (this.store.data.app.horario_livre !== true) throw erro("O Achar um horário livre está desligado no CronologIA (ligue com cronologia_mudar_opcoes, achar_horario_livre true).");
-    const donos = this.donos(now);
-    const todos = [...donos.values()];
-    if (!todos.length) throw erro("Nenhuma pessoa tem calendário. Diga de quem é cada um em Mais › Família, no CronologIA.");
-    const quem = Array.isArray(a.pessoas) && a.pessoas.length ? a.pessoas.map((n) => {
-      const p = todos.find((x) => foldText(x) === foldText(n));
-      if (!p) throw erro(`${linha(n, 40)} não tem calendário no CronologIA. Têm: ${todos.join(", ")}.`);
+    if (this.store.data.app.horario_livre !== true) throw error("O Achar um horário livre está desligado no CronologIA (ligue com cronologia_mudar_opcoes, achar_horario_livre true).");
+    const owners = this.donos(now);
+    const allItems = [...owners.values()];
+    if (!allItems.length) throw error("Nenhuma pessoa tem calendário. Diga de quem é cada um em Mais › Família, no CronologIA.");
+    const who = Array.isArray(a.pessoas) && a.pessoas.length ? a.pessoas.map((n) => {
+      const p = allItems.find((x) => foldText(x) === foldText(n));
+      if (!p) throw error(`${row(n, 40)} não tem calendário no CronologIA. Têm: ${allItems.join(", ")}.`);
       return p;
-    }) : todos;
-    const minutos = a.minutos === undefined ? 60 : Number(a.minutos);
-    if (!(Number.isInteger(minutos) && minutos >= 15 && minutos <= LIVRE_MAX.minutos)) throw erro(`minutos: de 15 a ${LIVRE_MAX.minutos}.`);
-    if (a.parte !== undefined && !PARTES.some((p) => p.id && p.id === a.parte)) throw erro("parte: manha, tarde ou noite.");
-    const hoje = startOfDay(now);
-    const pedido = a.de ? parseDia(a.de, hoje, "de") : hoje;
-    const de = pedido < hoje ? hoje : pedido;
-    const ate = a.ate ? parseDia(a.ate, hoje, "ate", { desde: de }) : addDays(de, 6);
-    if (ate < de) throw erro("O fim do período (ate) vem antes do começo (de).");
-    if ((ate - de) / DAY > LIVRE_DIAS) throw erro(`Período grande demais (até ${LIVRE_DIAS} dias).`);
-    const { lista, falhas } = await this.eventos(de, ate);
-    const conta = (c) => (donos.has(c.id) ? quem.includes(donos.get(c.id)) : c.cria);
-    const eventos = lista.filter((x) => conta(x.cal) && !parseKind(x.e.description)).map((x) => ({ inicio: new Date(x.s), fim: new Date(x.f), diaTodo: isDay(x.e.start), titulo: x.e.summary || "" }));
+    }) : allItems;
+    const minutesCount = a.minutos === undefined ? 60 : Number(a.minutos);
+    if (!(Number.isInteger(minutesCount) && minutesCount >= 15 && minutesCount <= LIVRE_MAX.minutos)) throw error(`minutos: de 15 a ${LIVRE_MAX.minutos}.`);
+    if (a.parte !== undefined && !PARTS.some((p) => p.id && p.id === a.parte)) throw error("parte: manha, tarde ou noite.");
+    const today = startOfDay(now);
+    const request = a.de ? parseDay(a.de, today, "de") : today;
+    const src = request < today ? today : request;
+    const until = a.ate ? parseDay(a.ate, today, "ate", { desde: src }) : addDays(src, 6);
+    if (until < src) throw error("O fim do período (ate) vem antes do começo (de).");
+    if ((until - src) / DAY > LIVRE_DIAS) throw error(`Período grande demais (até ${LIVRE_DIAS} dias).`);
+    const { lista: itemList, falhas: failures } = await this.eventos(src, until);
+    const account = (c) => (owners.has(c.id) ? who.includes(owners.get(c.id)) : c.cria);
+    const events = itemList.filter((x) => account(x.cal) && !parseKind(x.e.description)).map((x) => ({ inicio: new Date(x.s), fim: new Date(x.f), diaTodo: isDay(x.e.start), titulo: x.e.summary || "" }));
     const away = cleanAway(this.store.data.app.away);
-    const fora = (d) => !!away && ymd(d) >= away.from && ymd(d) <= away.to;
-    const l = horarios({ eventos, de, ate: addDays(ate, 1), minutos, parte: a.parte || "", agora: now, fora }).slice(0, Math.max(1, Math.min(10, Number(a.quantos) || 3)));
+    const outside = (d) => !!away && ymd(d) >= away.from && ymd(d) <= away.to;
+    const l = schedules({ eventos: events, de: src, ate: addDays(until, 1), minutos: minutesCount, parte: a.parte || "", agora: now, fora: outside }).slice(0, Math.max(1, Math.min(10, Number(a.quantos) || 3)));
     return json({
-      pessoas: quem, minutos,
+      pessoas: who, minutos: minutesCount,
       horarios: l.map((x) => ({ data: ymd(x.inicio), dia: WEEKDAY[x.inicio.getDay()], inicio: hm(x.inicio), fim: hm(x.fim), ...(x.junto.length ? { no_dia: x.junto } : {}) })),
       ...(l.length ? {} : { aviso: "Nenhum horário livre desse tamanho no período. Tente outro período, outra parte do dia ou menos tempo." }),
-      ...(falhas.length ? { calendarios_sem_resposta: falhas } : {}),
+      ...(failures.length ? { calendarios_sem_resposta: failures } : {}),
     });
   }
 
   /** A mensagem do Mandar (services/send-invite.js). */
   async _mandar_compromisso(a, ctx, now) {
-    if (this.store.data.app.mandar_on !== true) throw erro("O Mandar para quem é de fora está desligado no CronologIA (ligue com cronologia_mudar_opcoes, mandar_para_fora true).");
-    const { raw } = await this.acharEvento(a.id);
-    if (parseKind(raw.description)) throw erro("Só um compromisso vai para quem é de fora: este é um remédio, uma rotina, uma conta ou uma manutenção.");
+    if (this.store.data.app.mandar_on !== true) throw error("O Mandar para quem é de fora está desligado no CronologIA (ligue com cronologia_mudar_opcoes, mandar_para_fora true).");
+    const { raw } = await this.findEvent(a.id);
+    if (parseKind(raw.description)) throw error("Só um compromisso vai para quem é de fora: este é um remédio, uma rotina, uma conta ou uma manutenção.");
     const [s, f] = [msOf(raw.start), msOf(raw.end)];
-    const texto = mensagemDoEvento({ titulo: raw.summary, inicio: new Date(s), fim: new Date(f || s), diaTodo: isDay(raw.start), local: raw.location, notas: a.com_observacoes === true ? raw.description : "" }, now);
-    return json({ mensagem: texto, abrir_whatsapp: linkDoZap("", texto), ...(raw.description && a.com_observacoes !== true ? { aviso: "O compromisso tem observações, que não estão na mensagem." } : {}) });
+    const text = mensagemDoEvento({ titulo: raw.summary, inicio: new Date(s), fim: new Date(f || s), diaTodo: isDay(raw.start), local: raw.location, notas: a.com_observacoes === true ? raw.description : "" }, now);
+    return json({ mensagem: text, abrir_whatsapp: zapLink("", text), ...(raw.description && a.com_observacoes !== true ? { aviso: "O compromisso tem observações, que não estão na mensagem." } : {}) });
   }
 
   /** Os dias que faltam (services/countdown.js). */
   async _contar_os_dias(a) {
-    if (this.store.data.app.contagem_on !== true) throw erro("O Contar os dias está desligado no CronologIA (ligue com cronologia_mudar_opcoes, contar_os_dias true).");
-    const { cal, raw } = await this.acharEvento(a.id);
+    if (this.store.data.app.contagem_on !== true) throw error("O Contar os dias está desligado no CronologIA (ligue com cronologia_mudar_opcoes, contar_os_dias true).");
+    const { cal, raw } = await this.findEvent(a.id);
     const c = this.home.contagem;
     if (a.parar === true) {
       const k = chaveDaContagem(cal.id, raw.uid, raw.recurrence_id);
@@ -1407,630 +1407,630 @@ export class Ferramentas {
       c.tira(k);
       return `Parou de contar os dias para ${raw.summary}.`;
     }
-    const { data, figura } = c.todas[c.poe(raw, { cal: cal.id, fig: a.figura || "" })];
-    return `Contando os dias para ${raw.summary} (${data}, ${figuraDe(figura).nome}): ${faltaTexto(data, c.hoje())}`;
+    const { data, figura: figure } = c.todas[c.put(raw, { cal: cal.id, fig: a.figura || "" })];
+    return `Contando os dias para ${raw.summary} (${data}, ${figuraDe(figure).nome}): ${missingText(data, c.hoje())}`;
   }
 
   /** O que a janela Remédios da viagem mostra (services/travel-medicine.js). Só lê: quem vai e a reserva guardados não mudam. */
   async _remedios_da_viagem(a, ctx, now) {
-    const { malas } = this.home;
-    if (!malas.ligado()) throw erro("Os Remédios da viagem estão desligados no CronologIA (ligue com cronologia_mudar_opcoes, remedios_da_viagem true).");
-    let viagem = malas.fora();
-    let dono = "";
+    const { malas: packings } = this.home;
+    if (!packings.ligado()) throw error("Os Remédios da viagem estão desligados no CronologIA (ligue com cronologia_mudar_opcoes, remedios_da_viagem true).");
+    let journey = packings.fora();
+    let owner = "";
     if (a.id) {
-      const { cal, raw } = await this.acharEvento(a.id);
-      viagem = malas.doEvento(cal.id, raw);
-      dono = this.donos(now).get(cal.id) || "";
+      const { cal, raw } = await this.findEvent(a.id);
+      journey = packings.ofEvent(cal.id, raw);
+      owner = this.donos(now).get(cal.id) || "";
     } else if (a.de || a.ate) {
-      if (!a.de || !a.ate) throw erro("Diga de e ate: o dia da saída e o da volta.");
-      const hoje = startOfDay(now);
-      const de = parseDia(a.de, hoje, "de");
-      const ate = parseDia(a.ate, hoje, "ate", { desde: de });
-      if (ate < de) throw erro("A volta (ate) vem antes da saída (de).");
-      viagem = { nome: "Viagem", start: ymd(de), end: ymd(addDays(ate, 1)) };
-    } else if (!viagem) throw erro("Diga a viagem: o id do compromisso, ou de e ate. Não há Dias fora marcados.");
-    if (a.reserva !== undefined && !(Number.isInteger(a.reserva) && a.reserva >= 0 && a.reserva <= RESERVA_MAX)) throw erro(`reserva: de 0 a ${RESERVA_MAX} dias.`);
+      if (!a.de || !a.ate) throw error("Diga de e ate: o dia da saída e o da volta.");
+      const today = startOfDay(now);
+      const src = parseDay(a.de, today, "de");
+      const until = parseDay(a.ate, today, "ate", { desde: src });
+      if (until < src) throw error("A volta (ate) vem antes da saída (de).");
+      journey = { nome: "Viagem", start: ymd(src), end: ymd(addDays(until, 1)) };
+    } else if (!journey) throw error("Diga a viagem: o id do compromisso, ou de e ate. Não há Dias fora marcados.");
+    if (a.reserva !== undefined && !(Number.isInteger(a.reserva) && a.reserva >= 0 && a.reserva <= BOOKING_MAX)) throw error(`reserva: de 0 a ${BOOKING_MAX} dias.`);
     let v;
     try {
-      v = malas.ver(viagem);
+      v = packings.ver(journey);
     } catch (err) {
-      throw err.code ? erro(err.message) : err;
+      throw err.code ? error(err.message) : err;
     }
     if (a.reserva !== undefined) v.mala.reserva = a.reserva;
     if (a.pessoas !== undefined) {
-      if (!Array.isArray(a.pessoas) || !a.pessoas.length) throw erro("pessoas: os nomes de quem vai.");
+      if (!Array.isArray(a.pessoas) || !a.pessoas.length) throw error("pessoas: os nomes de quem vai.");
       v.mala.quem = a.pessoas.map((n) => {
-        const nome = [...v.pessoas.map((x) => x.nome), ...this._pessoas(true)].find((x) => foldText(x) === foldText(linha(n, 40)));
-        return nome || this._pessoa(n, "pessoas");
+        const name = [...v.pessoas.map((x) => x.nome), ...this._pessoas(true)].find((x) => foldText(x) === foldText(row(n, 40)));
+        return name || this._pessoa(n, "pessoas");
       });
     }
-    const m = montaMala(v, dono);
-    // com uma pessoa só tomando remédio, a tela não pergunta quem vai (montaMala a leva sempre); aqui vale quem foi pedido
-    const pedida = (n) => a.pessoas === undefined || v.mala.quem.includes(n);
-    const pessoas = m.pessoas.filter((p) => pedida(p.nome) && p.itens.length);
-    const ditas = a.pessoas === undefined ? [] : v.mala.quem.filter((n) => !pessoas.some((p) => p.nome === n));
-    const avulsos = m.avulsos.filter((x) => pedida((v.pessoas.find((p) => foldText(p.nome) === foldText(x.quem)) || {}).nome));
-    const na_mala = (x) => (x.na ? { na_mala: true } : {});
+    const m = buildPacking(v, owner);
+    // com uma pessoa só tomando remédio, a tela não pergunta quem vai (buildPacking a leva sempre); aqui vale quem foi pedido
+    const requested = (n) => a.pessoas === undefined || v.mala.quem.includes(n);
+    const peopleList = m.pessoas.filter((p) => requested(p.nome) && p.itens.length);
+    const spoken = a.pessoas === undefined ? [] : v.mala.quem.filter((n) => !peopleList.some((p) => p.nome === n));
+    const looseItems = m.avulsos.filter((x) => requested((v.pessoas.find((p) => foldText(p.nome) === foldText(x.quem)) || {}).nome));
+    const inPacking = (x) => (x.na ? { na_mala: true } : {});
     return json({
-      viagem: v.nome, saida: isDay(viagem.start) ? viagem.start : `${ymd(new Date(v.de))} ${hm(new Date(v.de))}`, volta: isDay(viagem.start) ? v.ultimo : `${ymd(new Date(v.ate))} ${hm(new Date(v.ate))}`,
+      viagem: v.nome, saida: isDay(journey.start) ? journey.start : `${ymd(new Date(v.de))} ${hm(new Date(v.de))}`, volta: isDay(journey.start) ? v.ultimo : `${ymd(new Date(v.ate))} ${hm(new Date(v.ate))}`,
       dias: v.dias, dias_de_reserva: v.mala.reserva,
-      pessoas: pessoas.map((p) => ({
+      pessoas: peopleList.map((p) => ({
         nome: p.nome || "Sem pessoa",
-        remedios: p.itens.map((x) => ({ remedio: x.nome, leve: levaTexto(x.conta), doses: x.conta.doses, doses_de_reserva: x.conta.dosesReserva, ...(x.conta.naSaida == null ? {} : { em_casa: casaTexto(x.conta), faltam: x.conta.falta, ...(x.conta.falta ? { aviso: faltamTexto(x.conta) } : {}) }), ...na_mala(x) })),
+        remedios: p.itens.map((x) => ({ remedio: x.nome, leve: takeText(x.conta), doses: x.conta.doses, doses_de_reserva: x.conta.dosesReserva, ...(x.conta.naSaida == null ? {} : { em_casa: homeText(x.conta), faltam: x.conta.falta, ...(x.conta.falta ? { aviso: missingTextList(x.conta) } : {}) }), ...inPacking(x) })),
       })),
-      ...(ditas.length ? { sem_dose_na_viagem: ditas } : {}),
-      ...(avulsos.length ? { de_vez_em_quando: avulsos.map((x) => ({ remedio: x.nome, ...(x.quem ? { quem: x.quem } : {}), ...na_mala(x) })) } : {}),
+      ...(spoken.length ? { sem_dose_na_viagem: spoken } : {}),
+      ...(looseItems.length ? { de_vez_em_quando: looseItems.map((x) => ({ remedio: x.nome, ...(x.quem ? { quem: x.quem } : {}), ...inPacking(x) })) } : {}),
       ...(v.sem_resposta.length ? { calendarios_sem_resposta: v.sem_resposta } : {}),
     });
   }
 
   /** A folha do MemorIA pedida em como_se_faz: {id, titulo}; null tira; undefined: não veio. */
-  async _folhaPedida(a) {
+  async _requestedSheet(a) {
     if (a.como_se_faz == null) return undefined;
-    if (!this.home.como.ligado()) throw erro("O Como se faz está desligado no CronologIA (ligue com cronologia_mudar_opcoes, como_se_faz true).");
+    if (!this.home.como.ligado()) throw error("O Como se faz está desligado no CronologIA (ligue com cronologia_mudar_opcoes, como_se_faz true).");
     try {
       return await this.acharFolha(String(a.como_se_faz));
     } catch (err) {
-      throw erro(`como_se_faz: ${err.message}`);
+      throw error(`como_se_faz: ${err.message}`);
     }
   }
 
   /** O como_se_faz de um item, para as leituras: {} sem nenhuma folha. */
   _como(x) {
-    const f = this.home.como && x.uid ? this.home.como.doEvento(x.cal, x.uid) : null;
+    const f = this.home.como && x.uid ? this.home.como.ofEvent(x.cal, x.uid) : null;
     return f ? { como_se_faz: f.titulo } : {};
   }
 
-  _preparosLigados() {
-    this._resolviaLigado();
-    if (this.store.data.app.preparar_on !== true) throw erro("O Preparar festas e viagens está desligado no CronologIA (ligue com cronologia_mudar_opcoes, preparar_compromissos true).");
+  _prepsEnabled() {
+    this._resolviaEnabled();
+    if (this.store.data.app.preparar_on !== true) throw error("O Preparar festas e viagens está desligado no CronologIA (ligue com cronologia_mudar_opcoes, preparar_compromissos true).");
   }
 
   /** Os modelos e o que está andando. */
   async _preparativos() {
-    this._preparosLigados();
-    const { casa, feitos } = this.home.preparos.indice();
-    const falta = (e) => e.tarefas.filter((t) => !t.saiu).map((t) => ({ tarefa: t.nome, prazo: t.prazo || "sem prazo", ...(t.feita ? { feita: true } : {}) }));
+    this._prepsEnabled();
+    const { casa: home, feitos: done } = this.home.preparos.indice();
+    const missing = (e) => e.tarefas.filter((t) => !t.saiu).map((t) => ({ tarefa: t.nome, prazo: t.prazo || "sem prazo", ...(t.feita ? { feita: true } : {}) }));
     return json({
-      modelos: modelosDe(casa).map((m) => ({ nome: m.nome, tarefas: m.tarefas.map((t) => `${t.nome} (${diasAntes(t.dias)})`) })),
-      preparados: Object.entries(feitos).map(([id, e]) => ({
-        id, compromisso: e.nome, dia: e.data, ...(e.sumiu ? { aviso: "O compromisso saiu da agenda. Pergunte à pessoa se as tarefas saem também." } : {}), lista: this._nomeDaLista(e.lista), tarefas: falta(e),
+      modelos: modelsOf(home).map((m) => ({ nome: m.nome, tarefas: m.tarefas.map((t) => `${t.nome} (${daysBefore(t.dias)})`) })),
+      preparados: Object.entries(done).map(([id, e]) => ({
+        id, compromisso: e.nome, dia: e.data, ...(e.sumiu ? { aviso: "O compromisso saiu da agenda. Pergunte à pessoa se as tarefas saem também." } : {}), lista: this._listName(e.lista), tarefas: missing(e),
       })),
     });
   }
 
-  _nomeDaLista(id) {
+  _listName(id) {
     return (this.home.todos.index(Date.now(), []).lists.find((l) => l.id === id) || {}).name || id;
   }
 
   async _preparar_compromisso(a, ctx) {
-    this._preparosLigados();
-    const { cal, raw } = await this.acharEvento(a.id);
-    const { casa, feitos } = this.home.preparos.indice();
-    const nome = foldText(linha(a.modelo, 40));
-    const m = nome ? modelosDe(casa).find((x) => foldText(x.nome) === nome || x.id === nome) : null;
-    if (nome && !m && !a.tarefas) throw erro(`Não achei o modelo ${linha(a.modelo, 40)}. Os modelos: ${modelosDe(casa).map((x) => x.nome).join(", ")}.`);
-    const tarefas = Array.isArray(a.tarefas) && a.tarefas.length ? a.tarefas.map((t) => ({ nome: t && t.nome, dias: t && t.dias_antes })) : m && m.tarefas.filter((t) => !t.fora);
-    if (!tarefas) throw erro("Diga o modelo ou as tarefas, cada uma com dias_antes.");
-    const ja = feitos[`${cal.id}|${raw.uid}${raw.recurrence_id ? `|${raw.recurrence_id}` : ""}`];
-    const usam = this.home.todos.index(Date.now(), this.store.data.app.todo_hidden || []).lists.filter((l) => l.features & 1 && l.features & 48 && !l.hidden && !l.unavailable);
-    if (!ja && !a.lista && usam.length !== 1) throw erro(usam.length ? `Diga a lista: ${usam.map((l) => l.name).join(", ")}.` : "Nenhuma lista do ResolvIA aceita tarefa com prazo.");
-    const l = ja ? null : a.lista ? this._lista(a.lista, "lista") : { id: usam[0].id, nome: usam[0].name };
-    const r = await this.home.preparos.criar(raw, { cal: cal.id, modelo: "", nome: "", tarefas, lista: l && l.id, mais: !!ja });
+    this._prepsEnabled();
+    const { cal, raw } = await this.findEvent(a.id);
+    const { casa: home, feitos: done } = this.home.preparos.indice();
+    const name = foldText(row(a.modelo, 40));
+    const m = name ? modelsOf(home).find((x) => foldText(x.nome) === name || x.id === name) : null;
+    if (name && !m && !a.tarefas) throw error(`Não achei o modelo ${row(a.modelo, 40)}. Os modelos: ${modelsOf(home).map((x) => x.nome).join(", ")}.`);
+    const tasks = Array.isArray(a.tarefas) && a.tarefas.length ? a.tarefas.map((t) => ({ nome: t && t.nome, dias: t && t.dias_antes })) : m && m.tarefas.filter((t) => !t.fora);
+    if (!tasks) throw error("Diga o modelo ou as tarefas, cada uma com dias_antes.");
+    const already = done[`${cal.id}|${raw.uid}${raw.recurrence_id ? `|${raw.recurrence_id}` : ""}`];
+    const theyUse = this.home.todos.index(Date.now(), this.store.data.app.todo_hidden || []).lists.filter((l) => l.features & 1 && l.features & 48 && !l.hidden && !l.unavailable);
+    if (!already && !a.lista && theyUse.length !== 1) throw error(theyUse.length ? `Diga a lista: ${theyUse.map((l) => l.name).join(", ")}.` : "Nenhuma lista do ResolvIA aceita tarefa com prazo.");
+    const l = already ? null : a.lista ? this._lista(a.lista, "lista") : { id: theyUse[0].id, nome: theyUse[0].name };
+    const r = await this.home.preparos.criar(raw, { cal: cal.id, modelo: "", nome: "", tarefas: tasks, lista: l && l.id, mais: !!already });
     const e = this.home.preparos.feitos[r.chave];
-    if (m && !ja) e.modelo = m.nome;
+    if (m && !already) e.modelo = m.nome;
     this.log.info(`CorrerIA: ${ctx.cliente}${ctx.nome ? ` (${ctx.nome})` : ""} preparou ${raw.summary}`);
-    const novas = e.tarefas.slice(-(r.criadas + r.faltam));
-    return `Preparativos de ${raw.summary}, em ${this._nomeDaLista(e.lista)}: ${novas.map((t) => `${t.nome} (${t.prazo})`).join("; ")}.${r.faltam ? ` ${r.faltam} entram daqui a pouco.` : ""} Id: ${r.chave}.`;
+    const newList = e.tarefas.slice(-(r.criadas + r.faltam));
+    return `Preparativos de ${raw.summary}, em ${this._listName(e.lista)}: ${newList.map((t) => `${t.nome} (${t.prazo})`).join("; ")}.${r.faltam ? ` ${r.faltam} entram daqui a pouco.` : ""} Id: ${r.chave}.`;
   }
 
   async _apagar_preparativos(a) {
-    this._preparosLigados();
+    this._prepsEnabled();
     const id = this.home.trocas.chave(String(a.id || "").trim());
     const e = this.home.preparos.feitos[id];
-    if (!e || e.tiradas) throw erro("Não achei esses preparativos. Veja o id em cronologia_preparativos.");
+    if (!e || e.tiradas) throw error("Não achei esses preparativos. Veja o id em cronologia_preparativos.");
     const n = await this.home.preparos.apagar(id);
     return `Preparativos de ${e.nome}: ${n === 1 ? "1 tarefa saiu" : `${n} tarefas saíram`} da lista.`;
   }
 
   async _levar_para_resolvia(a) {
-    this._resolviaLigado();
+    this._resolviaEnabled();
     const m = { maint_list: null, routine_list: null, ...(this.store.data.app.mirror || {}) };
-    const mudou = [];
-    for (const [campo, key, rot] of [["manutencoes", "maint_list", "as manutenções"], ["rotinas", "routine_list", "as rotinas"]]) {
-      if (a[campo] === undefined) continue;
-      if (["nenhuma", "nenhum", ""].includes(foldText(linha(a[campo])))) {
+    const changed = [];
+    for (const [field, key, labelText] of [["manutencoes", "maint_list", "as manutenções"], ["rotinas", "routine_list", "as rotinas"]]) {
+      if (a[field] === undefined) continue;
+      if (["nenhuma", "nenhum", ""].includes(foldText(row(a[field])))) {
         m[key] = null;
-        mudou.push(`${rot} não vão mais para o ResolvIA`);
+        changed.push(`${labelText} não vão mais para o ResolvIA`);
       } else {
-        const l = this._lista(a[campo], campo);
+        const l = this._lista(a[field], field);
         m[key] = l.id;
-        mudou.push(`${rot} vão para ${l.nome}`);
+        changed.push(`${labelText} vão para ${l.nome}`);
       }
     }
-    if (!mudou.length) throw erro("Mande manutencoes e/ou rotinas: o nome da lista, ou nenhuma.");
+    if (!changed.length) throw error("Mande manutencoes e/ou rotinas: o nome da lista, ou nenhuma.");
     this.setApp({ mirror: { maint_list: m.maint_list || null, routine_list: m.routine_list || null } });
-    return `Levar para o ResolvIA: ${mudou.join("; ")}.`;
+    return `Levar para o ResolvIA: ${changed.join("; ")}.`;
   }
 
   async _trazer_tarefas(a) {
-    this._resolviaLigado();
+    this._resolviaEnabled();
     const l = this._lista(a.lista);
     const prev = this.home.bringPreview(l.id);
-    const dizer = () => prev.items.map((i) => `${i.summary}${i.every ? ` (a cada ${plural(i.every, "dia", "dias")})` : ""}`).join("; ");
-    if (!prev.items.length) throw erro(`A lista ${l.nome} não tem tarefa para trazer.`);
-    const quer = Array.isArray(a.tarefas) ? a.tarefas.map((t) => foldText(linha(t, 200))).filter(Boolean) : [];
-    if (!quer.length) throw erro(`Diga as tarefas (ou ["todas"]). Em ${l.nome}: ${dizer()}.`);
+    const say = () => prev.items.map((i) => `${i.summary}${i.every ? ` (a cada ${plural(i.every, "dia", "dias")})` : ""}`).join("; ");
+    if (!prev.items.length) throw error(`A lista ${l.nome} não tem tarefa para trazer.`);
+    const wants = Array.isArray(a.tarefas) ? a.tarefas.map((t) => foldText(row(t, 200))).filter(Boolean) : [];
+    if (!wants.length) throw error(`Diga as tarefas (ou ["todas"]). Em ${l.nome}: ${say()}.`);
     // A rotina não tem anexos: com todas, a que tem um fica na lista; pelo nome, vem, e a resposta diz que ele não veio
-    const comAnexo = prev.items.filter((i) => i.anexos).map((i) => i.summary);
-    let ficaram = comAnexo;
-    let itens = prev.items.filter((i) => !i.anexos);
-    if (!itens.length && quer.length === 1 && quer[0] === "todas") throw erro(`Nenhuma trazida: o anexo não vai junto, e todas têm um. Para trazer mesmo assim, diga os nomes: ${comAnexo.join("; ")}.`);
-    if (!(quer.length === 1 && quer[0] === "todas")) {
-      ficaram = [];
-      itens = [];
-      for (const q of quer) {
+    const withAttachment = prev.items.filter((i) => i.anexos).map((i) => i.summary);
+    let stayedList = withAttachment;
+    let items = prev.items.filter((i) => !i.anexos);
+    if (!items.length && wants.length === 1 && wants[0] === "todas") throw error(`Nenhuma trazida: o anexo não vai junto, e todas têm um. Para trazer mesmo assim, diga os nomes: ${withAttachment.join("; ")}.`);
+    if (!(wants.length === 1 && wants[0] === "todas")) {
+      stayedList = [];
+      items = [];
+      for (const q of wants) {
         const i = prev.items.find((x) => foldText(x.summary) === q) || prev.items.find((x) => foldText(x.summary).includes(q));
-        if (!i) throw erro(`Tarefa não encontrada em ${l.nome}: ${q}. As que dá para trazer: ${dizer()}.`);
-        if (!itens.includes(i)) itens.push(i);
+        if (!i) throw error(`Tarefa não encontrada em ${l.nome}: ${q}. As que dá para trazer: ${say()}.`);
+        if (!items.includes(i)) items.push(i);
       }
     }
-    const padrao = this.store.data.app.default_calendar;
-    if (!linha(a.calendario) && !padrao) throw erro(`Diga o calendario onde criar as rotinas. Os que aceitam eventos novos: ${this.calendarios().filter((c) => c.cria && !c.fora).map((c) => c.nome).join(", ") || "nenhum"}.`);
-    const cal = this.calendario(linha(a.calendario) || padrao, true);
-    const tirar = a.tirar_da_lista !== false && prev.canDelete;
-    const r = await this.home.bring({ entity_id: l.id, calendar: cal.id, uids: itens.map((i) => i.uid), remove: tirar });
-    return `${plural(r.created, "rotina criada", "rotinas criadas")} em ${cal.nome}, de ${l.nome}${r.removed ? " (tiradas da lista)" : " (as tarefas continuam na lista)"}: ${itens.map((i) => i.summary).join("; ")}.${ficaram.length ? ` Ficaram na lista, porque o anexo não vai junto: ${ficaram.join("; ")}. Para trazer mesmo assim, diga o nome.` : ""}${itens.some((i) => i.anexos) ? ` Sem o anexo: ${itens.filter((i) => i.anexos).map((i) => i.summary).join("; ")}.` : ""}`;
+    const defaultValue = this.store.data.app.default_calendar;
+    if (!row(a.calendario) && !defaultValue) throw error(`Diga o calendario onde criar as rotinas. Os que aceitam eventos novos: ${this.calendarios().filter((c) => c.cria && !c.fora).map((c) => c.nome).join(", ") || "nenhum"}.`);
+    const cal = this.calendario(row(a.calendario) || defaultValue, true);
+    const remove = a.tirar_da_lista !== false && prev.canDelete;
+    const r = await this.home.bring({ entity_id: l.id, calendar: cal.id, uids: items.map((i) => i.uid), remove: remove });
+    return `${plural(r.created, "rotina criada", "rotinas criadas")} em ${cal.nome}, de ${l.nome}${r.removed ? " (tiradas da lista)" : " (as tarefas continuam na lista)"}: ${items.map((i) => i.summary).join("; ")}.${stayedList.length ? ` Ficaram na lista, porque o anexo não vai junto: ${stayedList.join("; ")}. Para trazer mesmo assim, diga o nome.` : ""}${items.some((i) => i.anexos) ? ` Sem o anexo: ${items.filter((i) => i.anexos).map((i) => i.summary).join("; ")}.` : ""}`;
   }
 
   /**
    * What needs attention now, in short lines for the Agora of the CorrerIA:
-   * {linhas: [{texto, detalhe?, tom?: atrasado|hoje, tipo}], total, placar?}. The late first, then what is due now, then the
-   * rest of today in time order. The bills of the GerencIA stay out (the GerencIA tells its own). tipo is what the line is (remedio, rotina, conta, manutencao,
-   * evento), for the icon there.
+   * {linhas: [{texto, detalhe?, tom?: atrasado|hoje, tipo}], total, placar?}. The danger notices of the weather first, then the late, what is due
+   * now and the rest of today in time order. The bills of the GerencIA stay out (the GerencIA tells its own). tipo is what the line is (aviso,
+   * remedio, rotina, conta, manutencao, evento), for the icon there.
    */
   async _agora(a, ctx, now) {
     const ix = this.index(now);
-    const hoje = startOfDay(now);
-    const hojeYmd = ymd(hoje);
-    const itens = [];
-    const de = (w) => (w ? ` · ${w}` : "");
-    const atraso = (min) => (min >= 60 ? `${Math.floor(min / 60)} h` : `${Math.max(1, min)} min`);
-    let tipo = "";
-    const por = (o, texto, detalhe, tom, k = "") => itens.push({ o, k, l: { texto: linha(texto, 90) || "(sem título)", ...(detalhe ? { detalhe } : {}), ...(tom ? { tom } : {}), tipo } });
-    tipo = "remedio";
+    const today = startOfDay(now);
+    const todayYmd = ymd(today);
+    const items = dangerRows(ix.tempo, now.getTime());
+    const src = (w) => (w ? ` · ${w}` : "");
+    const delay = (min) => (min >= 60 ? `${Math.floor(min / 60)} h` : `${Math.max(1, min)} min`);
+    let kind = "";
+    const by = (o, text, detail, hue, k = "") => items.push({ o, k, l: { texto: row(text, 90) || "(sem título)", ...(detail ? { detalhe: detail } : {}), ...(hue ? { tom: hue } : {}), tipo: kind } });
+    kind = "remedio";
     for (const m of ix.meds || []) {
       if (m.state === "tomado" || m.state === "pulado") continue;
-      if (m.state === "atrasado") por(0, m.summary, `atrasado ${atraso(m.late_min)}${de(m.who)}`, "atrasado");
-      else if (m.state === "agora") por(1, m.summary, `agora${de(m.who)}`, "hoje");
-      else por(3, m.summary, `${m.time ? `às ${m.time}` : "hoje"}${de(m.who)}`, "", m.time || "99");
+      if (m.state === "atrasado") by(0, m.summary, `atrasado ${delay(m.late_min)}${src(m.who)}`, "atrasado");
+      else if (m.state === "agora") by(1, m.summary, `agora${src(m.who)}`, "hoje");
+      else by(3, m.summary, `${m.time ? `às ${m.time}` : "hoje"}${src(m.who)}`, "", m.time || "99");
     }
     // O remédio que acaba em 5 dias ou menos; na lista de compras, não falta fazer nada
-    for (const e of ix.estoque || []) if (e.acaba && !e.na_lista) por(e.dias === 0 ? 0 : 1, e.nome, `${minuscula(acabaTexto(e))}${de(e.quem)}`, e.dias === 0 ? "atrasado" : "hoje");
-    tipo = "rotina";
+    for (const e of ix.estoque || []) if (e.acaba && !e.na_lista) by(e.dias === 0 ? 0 : 1, e.nome, `${lowercase(runsOutText(e))}${src(e.quem)}`, e.dias === 0 ? "atrasado" : "hoje");
+    kind = "rotina";
     for (const x of ix.routines || []) {
       if (x.done) continue;
-      const quando = x.time || (periodInfo(x.period) ? periodInfo(x.period).when : "");
-      if (x.yesterday) por(0, x.summary, `de ontem${de(dizQuem(x))}`, "atrasado");
-      else if (x.late > 0) por(0, x.summary, `atrasada ${plural(x.late, "dia", "dias")}${de(dizQuem(x))}`, "atrasado");
-      else por(3, x.summary, `${quando ? `rotina · ${quando}` : "rotina"}${de(dizQuem(x))}`, "", x.time || "99");
+      const when = x.time || (periodInfo(x.period) ? periodInfo(x.period).when : "");
+      if (x.yesterday) by(0, x.summary, `de ontem${src(saysWho(x))}`, "atrasado");
+      else if (x.late > 0) by(0, x.summary, `atrasada ${plural(x.late, "dia", "dias")}${src(saysWho(x))}`, "atrasado");
+      else by(3, x.summary, `${when ? `rotina · ${when}` : "rotina"}${src(saysWho(x))}`, "", x.time || "99");
     }
     // A rotina mais esquecida, no fim (a que já está aí como atrasada, não de novo); nas férias, nada
-    const pior = ix.away ? null : esqDe(ix).esquecidas[0];
-    if (pior && !itens.some((i) => i.l.tipo === "rotina" && i.l.texto === linha(pior.nome, 90))) por(4, pior.nome, `esquecida · ${pior.freq.charAt(0).toLowerCase()}${pior.freq.slice(1)} · ${feitaTexto(pior)}`, "atrasado");
-    tipo = "conta";
+    const worst = ix.away ? null : leftOf(ix).esquecidas[0];
+    if (worst && !items.some((i) => i.l.tipo === "rotina" && i.l.texto === row(worst.nome, 90))) by(4, worst.nome, `esquecida · ${worst.freq.charAt(0).toLowerCase()}${worst.freq.slice(1)} · ${doneText(worst)}`, "atrasado");
+    kind = "conta";
     for (const b of ix.bills || []) {
       if (b.paid) continue;
-      const valor = b.value != null ? ` · ${money(b.value)}` : "";
-      if (b.overdue) por(0, b.summary, `atrasada${valor}`, "atrasado");
-      else if (b.due === hojeYmd) por(1, b.summary, `vence hoje${valor}`, "hoje");
+      const value = b.value != null ? ` · ${money(b.value)}` : "";
+      if (b.overdue) by(0, b.summary, `atrasada${value}`, "atrasado");
+      else if (b.due === todayYmd) by(1, b.summary, `vence hoje${value}`, "hoje");
     }
-    tipo = "manutencao";
+    kind = "manutencao";
     if (!ix.away)
       for (const m of ix.maint || []) {
-        if (m.state === "vencida") por(0, m.summary, situacaoManut(m), "atrasado");
-        else if (m.days === 0) por(1, m.summary, "vence hoje", "hoje");
+        if (m.state === "vencida") by(0, m.summary, maintStatus(m), "atrasado");
+        else if (m.days === 0) by(1, m.summary, "vence hoje", "hoje");
       }
-    const { lista: evs } = await this.eventos(hoje, addDays(hoje, 1));
-    tipo = "evento";
+    const { lista: evs } = await this.eventos(today, addDays(today, 1));
+    kind = "evento";
     for (const x of evs) {
-      if (parseKind(x.e.description) || x.s >= addDays(hoje, 1).getTime() || Math.max(x.f, x.s + 1) <= now.getTime()) continue;
-      const dia = isDay(x.e.start);
-      por(2, x.e.summary, dia ? "o dia todo" : x.s <= now.getTime() ? `agora, até ${hm(new Date(x.f))}` : `às ${hm(new Date(x.s))}`, "", dia ? "" : hm(new Date(x.s)));
+      if (parseKind(x.e.description) || x.s >= addDays(today, 1).getTime() || Math.max(x.f, x.s + 1) <= now.getTime()) continue;
+      const day = isDay(x.e.start);
+      by(2, x.e.summary, day ? "o dia todo" : x.s <= now.getTime() ? `agora, até ${hm(new Date(x.f))}` : `às ${hm(new Date(x.s))}`, "", day ? "" : hm(new Date(x.s)));
     }
-    itens.sort((p, q) => p.o - q.o || String(p.k).localeCompare(String(q.k)));
-    const vez = {};
-    const out = { linhas: itens.map((i) => i.l).filter((l) => (vez[l.tipo] = (vez[l.tipo] || 0) + 1) <= AGORA_MAX), total: itens.length };
+    items.sort((p, q) => p.o - q.o || String(p.k).localeCompare(String(q.k)));
+    const occasion = {};
+    const out = { linhas: items.map((i) => i.l).filter((l) => (occasion[l.tipo] = (occasion[l.tipo] || 0) + 1) <= NOW_MAX), total: items.length };
     if (this.placarOn()) {
       const s = this.home.scoreIndex(now.getTime());
       out.placar = { periodo: { nome: s.current.label }, pontos: Object.fromEntries(s.rows.map((r) => [r.name, r.points])), lider: s.leader || (s.rows.some((r) => r.points) ? "empate" : "ninguém pontuou") };
-      const premio = s.current.reward || Object.entries(s.current.prizes || {}).map(([n, t]) => `${n}: ${t}`).join(" · ");
-      if (premio) out.placar.premio = premio;
+      const prize = s.current.reward || Object.entries(s.current.prizes || {}).map(([n, t]) => `${n}: ${t}`).join(" · ");
+      if (prize) out.placar.premio = prize;
     }
     return json(out);
   }
 
-  _vacinasLigadas() {
+  _vaccinesEnabled() {
     const v = this.store.data.app.vacinas;
-    if (!v || !v.on) throw erro("As Vacinas estão desligadas no CronologIA (ligue com cronologia_mudar_opcoes, vacinas true).");
+    if (!v || !v.on) throw error("As Vacinas estão desligadas no CronologIA (ligue com cronologia_mudar_opcoes, vacinas true).");
   }
 
   /** As vacinas de cada um, pela conta do services/vaccine-rules.js. */
   async _vacinas(a, ctx, now) {
-    this._vacinasLigadas();
+    this._vaccinesEnabled();
     const people = this.store.data.app.people || {};
-    const hoje = ymdOf(now);
-    const nomes = linha(a.pessoa, 40) ? [this._deCasa(a.pessoa)] : this._pessoas(true);
-    const texto = (d) => ({ id: d.id, vacina: d.nome, ...(d.dose ? { dose: d.dose } : {}) });
+    const today = ymdOf(now);
+    const names = row(a.pessoa, 40) ? [this._fromHome(a.pessoa)] : this._pessoas(true);
+    const text = (d) => ({ id: d.id, vacina: d.nome, ...(d.dose ? { dose: d.dose } : {}) });
     return json({
       calendario: `SUS, ${calendarVersion()}`,
-      pessoas: nomes.map((nome) => {
-        const p = people[nome] || {};
-        const l = dosesDe(p, hoje);
-        const de = (grupo) => l.filter((d) => d.grupo === grupo);
+      pessoas: names.map((name) => {
+        const p = people[name] || {};
+        const l = dosesOf(p, today);
+        const src = (group) => l.filter((d) => d.grupo === group);
         return {
-          nome,
+          nome: name,
           ...(p.pet ? { pet: true } : p.nasc ? { nascimento: p.nasc } : { falta: "a data de nascimento" }),
-          falta_marcar: de("conferir").map((d) => ({ ...texto(d), ...(d.idade == null ? { desde: d.quando } : { idade: idadeTexto(d.idade) }) })),
-          proximas: de("proximas").slice(0, 12).map((d) => ({ ...texto(d), data: d.quando })),
-          tomadas: de("feitas").map((d) => ({ ...texto(d), ...(d.feita === "nao" ? { nao_precisa: true } : d.feita === "sim" ? {} : { data: d.feita }) })),
+          falta_marcar: src("conferir").map((d) => ({ ...text(d), ...(d.idade == null ? { desde: d.quando } : { idade: ageText(d.idade) }) })),
+          proximas: src("proximas").slice(0, 12).map((d) => ({ ...text(d), data: d.quando })),
+          tomadas: src("feitas").map((d) => ({ ...text(d), ...(d.feita === "nao" ? { nao_precisa: true } : d.feita === "sim" ? {} : { data: d.feita }) })),
         };
       }),
     });
   }
 
   /** O nome como está na lista de Pessoas e pets. */
-  _deCasa(dito) {
-    const n = foldText(linha(dito, 40));
-    const todas = this._pessoas(true);
-    const nome = todas.find((x) => foldText(x) === n) || todas.find((x) => foldText(x).split(" ")[0] === n);
-    if (!nome) throw erro(`${linha(dito, 40) || "Sem nome"} não está na lista. Pessoas e pets: ${todas.join(", ") || "ninguém"}.`);
-    return nome;
+  _fromHome(spoken) {
+    const n = foldText(row(spoken, 40));
+    const everyOne = this._pessoas(true);
+    const name = everyOne.find((x) => foldText(x) === n) || everyOne.find((x) => foldText(x).split(" ")[0] === n);
+    if (!name) throw error(`${row(spoken, 40) || "Sem nome"} não está na lista. Pessoas e pets: ${everyOne.join(", ") || "ninguém"}.`);
+    return name;
   }
 
   async _marcar_vacina(a, ctx, now) {
-    this._vacinasLigadas();
-    const nome = this._deCasa(a.pessoa);
+    this._vaccinesEnabled();
+    const name = this._fromHome(a.pessoa);
     const people = JSON.parse(JSON.stringify(this.store.data.app.people || {}));
-    const hoje = ymdOf(now);
-    const p = people[nome] || {};
-    const fez = [];
-    const diaDe = (v, campo) => {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || Number.isNaN(Date.parse(v)) || v > hoje) throw erro(`${campo}: AAAA-MM-DD, até hoje.`);
+    const today = ymdOf(now);
+    const p = people[name] || {};
+    const did = [];
+    const dayOf = (v, field) => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || Number.isNaN(Date.parse(v)) || v > today) throw error(`${field}: AAAA-MM-DD, até hoje.`);
       return v;
     };
     if (a.nascimento !== undefined) {
-      if (p.pet) throw erro("Num pet, a data de nascimento não muda as vacinas.");
-      p.nasc = diaDe(linha(a.nascimento), "nascimento");
-      fez.push(`nascimento em ${dataBR(p.nasc)}`);
+      if (p.pet) throw error("Num pet, a data de nascimento não muda as vacinas.");
+      p.nasc = dayOf(row(a.nascimento), "nascimento");
+      did.push(`nascimento em ${brDate(p.nasc)}`);
     }
     if (a.vacina !== undefined) {
-      const situacao = a.situacao || "tomou";
-      if (!["tomou", "nao_precisa", "desmarcar"].includes(situacao)) throw erro("situacao: tomou, nao_precisa ou desmarcar.");
-      const valor = situacao === "desmarcar" ? "" : situacao === "nao_precisa" ? "nao" : a.data === "nao_sei" ? "sim" : a.data ? diaDe(linha(a.data), "data") : hoje;
+      const situation = a.situacao || "tomou";
+      if (!["tomou", "nao_precisa", "desmarcar"].includes(situation)) throw error("situacao: tomou, nao_precisa ou desmarcar.");
+      const value = situation === "desmarcar" ? "" : situation === "nao_precisa" ? "nao" : a.data === "nao_sei" ? "sim" : a.data ? dayOf(row(a.data), "data") : today;
       if (a.nova === true) {
         const n = a.cada_meses === undefined ? 0 : a.cada_meses;
-        if (!Number.isInteger(n) || n < 0 || n > 240) throw erro("cada_meses: de 1 a 240.");
+        if (!Number.isInteger(n) || n < 0 || n > 240) throw error("cada_meses: de 1 a 240.");
         const vacx = p.vacx || [];
         const id = `x${1 + Math.max(0, ...vacx.map((x) => Number(x.id.slice(1))))}`;
-        const nova = linha(a.vacina, 60);
-        if (!nova) throw erro("Falta o nome da vacina.");
-        if (situacao !== "tomou") throw erro("Com nova, a situacao é tomou.");
-        p.vacx = [...vacx, { id, nome: nova, datas: [valor], ...(n ? { cada: { n, unit: "meses" } } : {}) }];
-        fez.push(`${nova}: ${valor === "sim" ? "tomada" : `tomada em ${dataBR(valor)}`}`);
+        const newOne = row(a.vacina, 60);
+        if (!newOne) throw error("Falta o nome da vacina.");
+        if (situation !== "tomou") throw error("Com nova, a situacao é tomou.");
+        p.vacx = [...vacx, { id, nome: newOne, datas: [value], ...(n ? { cada: { n, unit: "meses" } } : {}) }];
+        did.push(`${newOne}: ${value === "sim" ? "tomada" : `tomada em ${brDate(value)}`}`);
       } else {
-        const l = dosesDe(p, hoje);
+        const l = dosesOf(p, today);
         // o que falta vem antes; para desmarcar, só as tomadas
-        const d = acha(l.filter((x) => (situacao === "desmarcar" ? x.grupo === "feitas" : x.grupo !== "feitas")), a.vacina);
-        if (!d) throw erro(`Não achei ${linha(a.vacina, 60) || "a vacina"} entre as ${situacao === "desmarcar" ? "tomadas" : "que faltam"} de ${nome}. Veja os nomes com cronologia_vacinas${!p.pet && !p.nasc ? "; falta a data de nascimento" : ""}.`);
-        Object.assign(p, marca(p, d.id, valor));
-        fez.push(`${d.nome}${d.dose && !repete(d.id) ? ` (${d.dose})` : ""}: ${valor === "" ? "desmarcada" : valor === "nao" ? "não precisa" : valor === "sim" ? "tomada, sem o dia" : `tomada em ${dataBR(valor)}`}`);
+        const d = finds(l.filter((x) => (situation === "desmarcar" ? x.grupo === "feitas" : x.grupo !== "feitas")), a.vacina);
+        if (!d) throw error(`Não achei ${row(a.vacina, 60) || "a vacina"} entre as ${situation === "desmarcar" ? "tomadas" : "que faltam"} de ${name}. Veja os nomes com cronologia_vacinas${!p.pet && !p.nasc ? "; falta a data de nascimento" : ""}.`);
+        Object.assign(p, brand(p, d.id, value));
+        did.push(`${d.nome}${d.dose && !repeats(d.id) ? ` (${d.dose})` : ""}: ${value === "" ? "desmarcada" : value === "nao" ? "não precisa" : value === "sim" ? "tomada, sem o dia" : `tomada em ${brDate(value)}`}`);
       }
     }
-    if (!fez.length) throw erro("Diga a vacina ou o nascimento.");
-    people[nome] = p;
+    if (!did.length) throw error("Diga a vacina ou o nascimento.");
+    people[name] = p;
     this.setApp({ people });
-    return `${nome}: ${fez.join("; ")}.`;
+    return `${name}: ${did.join("; ")}.`;
   }
 
-  _documentosLigados() {
+  _linkedDocuments() {
     const d = this.store.data.app.documentos;
-    if (!d || !d.on) throw erro("Os Documentos que vencem estão desligados no CronologIA (ligue com cronologia_mudar_opcoes, documentos true).");
+    if (!d || !d.on) throw error("Os Documentos que vencem estão desligados no CronologIA (ligue com cronologia_mudar_opcoes, documentos true).");
   }
 
   /** Os documentos de cada um e a validade; a foto só dizemos na tela. */
   async _documentos(a, ctx, now) {
-    this._documentosLigados();
+    this._linkedDocuments();
     const app = this.store.data.app;
     const people = app.people || {};
-    const hoje = ymdOf(now);
-    const nomes = linha(a.pessoa, 40) ? [this._deCasa(a.pessoa)] : this._pessoas(true);
-    const viagem = daViagem(Object.fromEntries(nomes.map((n) => [n, people[n]])), this.voos ? this.voos.estado(now).voos : [], app.away && app.away.to, hoje);
+    const today = ymdOf(now);
+    const names = row(a.pessoa, 40) ? [this._fromHome(a.pessoa)] : this._pessoas(true);
+    const journey = ofTrip(Object.fromEntries(names.map((n) => [n, people[n]])), this.voos ? this.voos.estado(now).voos : [], app.away && app.away.to, today);
     return json({
-      pessoas: nomes.map((nome) => ({
-        nome,
-        documentos: emOrdem((people[nome] || {}).docs).map((d) => ({ id: d.id, documento: nomeDoc(d), ...(d.vence ? { vence: d.vence } : {}), situacao: situacaoDoc(d, hoje).texto })),
+      pessoas: names.map((name) => ({
+        nome: name,
+        documentos: inOrder((people[name] || {}).docs).map((d) => ({ id: d.id, documento: docName(d), ...(d.vence ? { vence: d.vence } : {}), situacao: situacaoDoc(d, today).texto })),
       })),
-      ...(viagem.length ? { na_viagem: viagem.map((x) => `${nomeDoc(x.d)} de ${x.quem} ${x.texto}`) } : {}),
+      ...(journey.length ? { na_viagem: journey.map((x) => `${docName(x.d)} de ${x.quem} ${x.texto}`) } : {}),
     });
   }
 
   async _guardar_documento(a) {
-    this._documentosLigados();
-    const nome = this._deCasa(a.pessoa);
+    this._linkedDocuments();
+    const name = this._fromHome(a.pessoa);
     const people = JSON.parse(JSON.stringify(this.store.data.app.people || {}));
-    const p = people[nome] || {};
+    const p = people[name] || {};
     const docs = p.docs || [];
-    const t = tipoDito(a.documento);
-    const era = a.novo === true ? null : achaDoc(docs, t && t !== "outro" ? t : linha(a.documento, 60));
-    const grava = (l) => {
-      people[nome] = { ...p, docs: l };
+    const t = saidKind(a.documento);
+    const was = a.novo === true ? null : findDoc(docs, t && t !== "outro" ? t : row(a.documento, 60));
+    const writes = (l) => {
+      people[name] = { ...p, docs: l };
       this.setApp({ people });
     };
     if (a.apagar === true) {
-      if (!era) throw erro(`Não achei ${linha(a.documento, 60) || "o documento"} entre os de ${nome}. Veja com cronologia_documentos.`);
-      grava(docs.filter((d) => d.id !== era.id));
-      return `${nome}: ${nomeDoc(era)} apagado.`;
+      if (!was) throw error(`Não achei ${row(a.documento, 60) || "o documento"} entre os de ${name}. Veja com cronologia_documentos.`);
+      writes(docs.filter((d) => d.id !== was.id));
+      return `${name}: ${docName(was)} apagado.`;
     }
-    const vence = a.vence === undefined ? era && era.vence : a.vence === "nao_vence" ? "" : linha(a.vence);
-    if (vence !== "" && !diaCerto(vence)) throw erro("vence: a validade em AAAA-MM-DD, ou nao_vence.");
+    const due = a.vence === undefined ? was && was.vence : a.vence === "nao_vence" ? "" : row(a.vence);
+    if (due !== "" && !validDay(due)) throw error("vence: a validade em AAAA-MM-DD, ou nao_vence.");
     // sem um tipo conhecido, é um «outro» com esse nome
-    const tipo = era ? era.t : t || "outro";
-    if (!tiposDe(!!p.pet).includes(tipo)) throw erro(`Num pet: ${tiposDe(true).join(", ")}.`);
-    if (!era && docs.length >= MAX_DOCS) throw erro(`Até ${MAX_DOCS} documentos por pessoa.`);
-    const chamado = linha(a.nome, 60) || (era ? era.nome : !t ? linha(a.documento, 60) : "");
-    const [d] = limpaDocs([{ id: era ? era.id : novoId(), t: tipo, ...(comNome(tipo) && chamado ? { nome: chamado } : {}), vence }]);
-    if (!d) throw erro("Num outro documento, diga o nome.");
-    grava(era ? docs.map((x) => (x.id === era.id ? d : x)) : [...docs, d]);
-    return `${nome}: ${nomeDoc(d)}, ${d.vence ? `vence em ${dataBR(d.vence)}` : "não vence"}.`;
+    const kind = was ? was.t : t || "outro";
+    if (!kindsOf(!!p.pet).includes(kind)) throw error(`Num pet: ${kindsOf(true).join(", ")}.`);
+    if (!was && docs.length >= MAX_DOCS) throw error(`Até ${MAX_DOCS} documentos por pessoa.`);
+    const called = row(a.nome, 60) || (was ? was.nome : !t ? row(a.documento, 60) : "");
+    const [d] = cleanDocs([{ id: was ? was.id : newIdFor(), t: kind, ...(withName(kind) && called ? { nome: called } : {}), vence: due }]);
+    if (!d) throw error("Num outro documento, diga o nome.");
+    writes(was ? docs.map((x) => (x.id === was.id ? d : x)) : [...docs, d]);
+    return `${name}: ${docName(d)}, ${d.vence ? `vence em ${brDate(d.vence)}` : "não vence"}.`;
   }
 
-  _carrosLigados() {
+  _enabledCars() {
     const c = this.home.carros;
-    if (!c.ligado()) throw erro("O carro pelos quilômetros está desligado no CronologIA (ligue com cronologia_mudar_opcoes, carro_pelos_quilometros true).");
+    if (!c.ligado()) throw error("O carro pelos quilômetros está desligado no CronologIA (ligue com cronologia_mudar_opcoes, carro_pelos_quilometros true).");
     return c;
   }
 
-  _carroDito(nome) {
-    const { todos } = this._carrosLigados();
-    const dito = linha(nome, 40);
-    const c = dito ? todos.find((x) => x.id === dito) || acharCarro(todos, dito) : todos.length === 1 ? todos[0] : null;
-    if (!c) throw erro(todos.length ? `Qual carro? Os da casa: ${todos.map((x) => x.nome).join(", ")}.` : "Nenhum carro cadastrado: anote os quilômetros com novo true e o nome dele.");
+  _carSaid(name) {
+    const { todos: allItems } = this._enabledCars();
+    const spoken = row(name, 40);
+    const c = spoken ? allItems.find((x) => x.id === spoken) || findCar(allItems, spoken) : allItems.length === 1 ? allItems[0] : null;
+    if (!c) throw error(allItems.length ? `Qual carro? Os da casa: ${allItems.map((x) => x.nome).join(", ")}.` : "Nenhum carro cadastrado: anote os quilômetros com novo true e o nome dele.");
     return c;
   }
 
   /** O a_cada_km, o carro e o km_ultima_vez de uma manutenção: {km, carro, kmFeita}, ou {} sem eles. dia: o da última vez. */
-  _kmPedido(a, era, dia) {
-    const km = "a_cada_km" in a ? Number(a.a_cada_km) : era.km || 0;
+  _kmRequest(a, was, day) {
+    const km = "a_cada_km" in a ? Number(a.a_cada_km) : was.km || 0;
     if (!km) {
-      if ("carro" in a || "km_ultima_vez" in a) throw erro("carro e km_ultima_vez vão com o a_cada_km.");
+      if ("carro" in a || "km_ultima_vez" in a) throw error("carro e km_ultima_vez vão com o a_cada_km.");
       return {};
     }
-    if (!Number.isInteger(km) || km < CADA_KM_MIN || km > CADA_KM_MAX) throw erro(`a_cada_km: de ${CADA_KM_MIN} a ${CADA_KM_MAX}.`);
-    const c = this._carroDito("carro" in a ? a.carro : era.carro);
-    const kmFeita = "km_ultima_vez" in a ? lerKm(a.km_ultima_vez) : era.kmFeita ?? kmNoDia(c, dia);
-    if (kmFeita === null) throw erro(`Quantos quilômetros o ${c.nome} tinha na última vez? Mande km_ultima_vez.`);
-    return { km, carro: c.nome, kmFeita };
+    if (!Number.isInteger(km) || km < EVERY_KM_MIN || km > EVERY_KM_MAX) throw error(`a_cada_km: de ${EVERY_KM_MIN} a ${EVERY_KM_MAX}.`);
+    const c = this._carSaid("carro" in a ? a.carro : was.carro);
+    const kmDone = "km_ultima_vez" in a ? readKm(a.km_ultima_vez) : was.kmFeita ?? kmOnDay(c, day);
+    if (kmDone === null) throw error(`Quantos quilômetros o ${c.nome} tinha na última vez? Mande km_ultima_vez.`);
+    return { km, carro: c.nome, kmFeita: kmDone };
   }
 
   /** Os carros, as leituras e as manutenções de cada um (services/cars.js). */
   async _carros(a, ctx, now) {
-    const { todos } = this._carrosLigados();
-    const l = linha(a.carro, 40) ? [this._carroDito(a.carro)] : todos;
-    const ix = this.home.carros.publico((this.home.index && this.home.index.maint) || []);
-    const hoje = ymd(now);
+    const { todos: allItems } = this._enabledCars();
+    const l = row(a.carro, 40) ? [this._carSaid(a.carro)] : allItems;
+    const ix = this.home.carros.publicItem((this.home.index && this.home.index.maint) || []);
+    const today = ymd(now);
     return json({
       carros: l.map((c) => {
         const p = ix.find((x) => x.nome === c.nome);
-        const agora = kmNoDia(c, hoje);
+        const now = kmOnDay(c, today);
         return {
           nome: c.nome,
-          ...(p.km === null ? { quilometros: null } : { quilometros: p.km, lidos_em: p.em, hoje_cerca_de: agora }),
+          ...(p.km === null ? { quilometros: null } : { quilometros: p.km, lidos_em: p.em, hoje_cerca_de: now }),
           anda_por_mes: p.por_mes,
           ...(c.sensor ? { le_sozinho: true } : {}),
-          manutencoes: p.manutencoes.map((m) => ({ nome: m.nome, proxima: m.data, a_cada: m.cada.replace("\u00a0", " "), ...(m.limite_km === null ? {} : { ate_km: m.limite_km, faltam_km: m.limite_km - agora }), vence_pelos: m.por === "km" ? "quilômetros" : "dias" })),
+          manutencoes: p.manutencoes.map((m) => ({ nome: m.nome, proxima: m.data, a_cada: m.cada.replace("\u00a0", " "), ...(m.limite_km === null ? {} : { ate_km: m.limite_km, faltam_km: m.limite_km - now }), vence_pelos: m.por === "km" ? "quilômetros" : "dias" })),
         };
       }),
     });
   }
 
   async _anotar_quilometros(a, ctx, now) {
-    const carros = this._carrosLigados();
-    const hoje = startOfDay(now);
-    const em = ymd(a.dia ? parseDia(a.dia, hoje, "dia", { limite: hoje, desde: addDays(hoje, -3650) }) : hoje);
+    const cars = this._enabledCars();
+    const today = startOfDay(now);
+    const at = ymd(a.dia ? parseDay(a.dia, today, "dia", { limite: today, desde: addDays(today, -3650) }) : today);
     const dm2 = (s) => s.split("-").reverse().join("/");
     try {
       if (a.novo === true) {
-        if (!linha(a.carro, 40)) throw new Error("Diga o nome do carro novo.");
+        if (!row(a.carro, 40)) throw new Error("Diga o nome do carro novo.");
         if (a.km == null) throw new Error("Diga os quilômetros do painel do carro novo.");
-        comLeitura({ leituras: [] }, { em: ymd(hoje), km: a.km }, ymd(hoje));
-        const c = await carros.salva({ nome: linha(a.carro, 40), km: a.km }, +now);
-        return `${c.nome}: carro novo, com ${kmTexto(a.km)}.`;
+        withReading({ leituras: [] }, { em: ymd(today), km: a.km }, ymd(today));
+        const c = await cars.salva({ nome: row(a.carro, 40), km: a.km }, +now);
+        return `${c.nome}: carro novo, com ${kmText(a.km)}.`;
       }
       // O carro vendido (o Vendeu? do InventarIA) sai da lista com as leituras, e volta por 30 dias
       if (a.voltar_carro === true) {
-        const saidos = carros.saidos(+now);
-        const dito = linha(a.carro, 40);
-        const l = [(s) => !dito || s.id === dito, (s) => foldText(s.nome) === foldText(dito), (s) => acharCarro([s], dito)].map((ok) => saidos.filter(ok)).find((x) => x.length) || [];
-        if (!l.length) throw new Error(`${dito ? `Não achei ${dito} entre os carros` : "Nenhum carro"} que ${dito ? "saíram" : "saiu"} da lista nos últimos 30 dias. Cadastre de novo com novo true.`);
+        const gone = cars.gone(+now);
+        const spoken = row(a.carro, 40);
+        const l = [(s) => !spoken || s.id === spoken, (s) => foldText(s.nome) === foldText(spoken), (s) => findCar([s], spoken)].map((ok) => gone.filter(ok)).find((x) => x.length) || [];
+        if (!l.length) throw new Error(`${spoken ? `Não achei ${spoken} entre os carros` : "Nenhum carro"} que ${spoken ? "saíram" : "saiu"} da lista nos últimos 30 dias. Cadastre de novo com novo true.`);
         if (l.length > 1) throw new Error(`Qual deles volta? ${l.map((s) => `${s.nome}, que saiu em ${dm2(ymd(new Date(s.saiu)))} (id ${s.id})`).join("; ")}. Mande o id em carro.`);
-        return `${carros.volta(l[0].id, +now).nome}: de volta na lista, com as leituras.`;
+        return `${cars.volta(l[0].id, +now).nome}: de volta na lista, com as leituras.`;
       }
       if (a.tirar_carro === true) {
-        if (!linha(a.carro, 40)) throw new Error(`Diga qual carro sai${carros.todos.length ? `: ${carros.todos.map((x) => x.nome).join(", ")}` : ""}.`);
-        const c = carros.apaga(this._carroDito(a.carro).id, +now);
-        const dele = ((this.home.index && this.home.index.maint) || []).filter((m) => m.km && acharCarro([c], m.carro)).map((m) => m.summary);
+        if (!row(a.carro, 40)) throw new Error(`Diga qual carro sai${cars.todos.length ? `: ${cars.todos.map((x) => x.nome).join(", ")}` : ""}.`);
+        const c = cars.apaga(this._carSaid(a.carro).id, +now);
+        const dele = ((this.home.index && this.home.index.maint) || []).filter((m) => m.km && findCar([c], m.carro)).map((m) => m.summary);
         return `${c.nome}: fora da lista.${dele.length ? ` ${dele.length === 1 ? "A manutenção dele continua" : "As manutenções dele continuam"} na agenda, só pelo tempo: ${dele.join(", ")}.` : ""} Para desfazer: cronologia_anotar_quilometros, carro ${c.id}, voltar_carro true.`;
       }
-      const c = this._carroDito(a.carro);
-      if (a.apagar === true) return `${c.nome}: apagada a leitura de ${dm2(em)}, ${kmTexto((await carros.tira(c.id, em, +now)).km)}.`;
-      const r = await carros.anota(c.id, { km: a.km, em }, +now);
+      const c = this._carSaid(a.carro);
+      if (a.apagar === true) return `${c.nome}: apagada a leitura de ${dm2(at)}, ${kmText((await cars.tira(c.id, at, +now)).km)}.`;
+      const r = await cars.notesDown(c.id, { km: a.km, em: at }, +now);
       const m = r.mudaram.map((x) => `${x.nome} agora é em ${dm2(x.dia)}`).join("; ");
-      return `${c.nome}: ${kmTexto(r.leitura.km)} em ${dm2(em)}.${m ? ` ${m}.` : ""}`;
+      return `${c.nome}: ${kmText(r.leitura.km)} em ${dm2(at)}.${m ? ` ${m}.` : ""}`;
     } catch (err) {
-      throw erro(err.message);
+      throw error(err.message);
     }
   }
 
-  _medidasLigadas() {
+  _enabledMeasurements() {
     const m = this.home.medidas;
-    if (!m.opcoes().on) throw erro("Peso, pressão e febre está desligado no CronologIA (ligue com cronologia_mudar_opcoes, medidas true).");
+    if (!m.opcoes().on) throw error("Peso, pressão e febre está desligado no CronologIA (ligue com cronologia_mudar_opcoes, medidas true).");
     return m;
   }
 
   /** As medidas de cada um (services/measures.js). */
   async _medidas(a, ctx, now) {
-    const m = this._medidasLigadas();
-    const dias = a.dias === undefined ? 90 : a.dias;
-    if (!Number.isInteger(dias) || dias < 1 || dias > 3650) throw erro("dias: de 1 a 3650.");
-    if (a.tipo !== undefined && !TIPOS_MED[a.tipo]) throw erro(`tipo: ${QUAIS_MED.join(", ")}.`);
-    const nomes = linha(a.pessoa, 40) ? [this._deCasa(a.pessoa)] : this._pessoas(true);
-    const de = (nome) => {
-      const l = (a.tipo ? [a.tipo] : QUAIS_MED).flatMap((t) => doPeriodo(m.de(nome), t, dias, +now)).sort((x, y) => y.em.localeCompare(x.em));
-      return { nome, medidas: l.slice(0, 60).map((x) => ({ id: x.id, tipo: x.t, medida: textoMedida(x), quando: quandoMediu(x.em, +now, true) })), ...(l.length > 60 ? { ha_mais: l.length - 60 } : {}) };
+    const m = this._enabledMeasurements();
+    const days = a.dias === undefined ? 90 : a.dias;
+    if (!Number.isInteger(days) || days < 1 || days > 3650) throw error("dias: de 1 a 3650.");
+    if (a.tipo !== undefined && !TIPOS_MED[a.tipo]) throw error(`tipo: ${QUAIS_MED.join(", ")}.`);
+    const names = row(a.pessoa, 40) ? [this._fromHome(a.pessoa)] : this._pessoas(true);
+    const src = (name) => {
+      const l = (a.tipo ? [a.tipo] : QUAIS_MED).flatMap((t) => ofPeriod(m.de(name), t, days, +now)).sort((x, y) => y.em.localeCompare(x.em));
+      return { nome: name, medidas: l.slice(0, 60).map((x) => ({ id: x.id, tipo: x.t, medida: textoMedida(x), quando: quandoMediu(x.em, +now, true) })), ...(l.length > 60 ? { ha_mais: l.length - 60 } : {}) };
     };
-    return json({ dias, pessoas: nomes.map(de) });
+    return json({ dias: days, pessoas: names.map(src) });
   }
 
   async _anotar_medida(a, ctx, now) {
-    const m = this._medidasLigadas();
-    const nome = this._deCasa(a.pessoa);
+    const m = this._enabledMeasurements();
+    const name = this._fromHome(a.pessoa);
     try {
-      if (a.apagar !== undefined) return `${nome}: apagada a medida ${textoMedida(m.apaga(nome, linha(a.apagar, 20)))}.`;
-      if (a.quando !== undefined && !/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}$/.test(linha(a.quando))) throw new Error("quando: AAAA-MM-DD HH:MM.");
-      const x = m.anota(nome, { t: a.tipo, v: a.valor, w: a.minima, em: a.quando === undefined ? "" : linha(a.quando).replace(" ", "T") }, +now);
-      return `${nome}: ${TIPOS_MED[x.t].nome.toLowerCase()} ${textoMedida(x)}, ${quandoMediu(x.em, +now, true)}.`;
+      if (a.apagar !== undefined) return `${name}: apagada a medida ${textoMedida(m.apaga(name, row(a.apagar, 20)))}.`;
+      if (a.quando !== undefined && !/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}$/.test(row(a.quando))) throw new Error("quando: AAAA-MM-DD HH:MM.");
+      const x = m.notesDown(name, { t: a.tipo, v: a.valor, w: a.minima, em: a.quando === undefined ? "" : row(a.quando).replace(" ", "T") }, +now);
+      return `${name}: ${TIPOS_MED[x.t].nome.toLowerCase()} ${textoMedida(x)}, ${quandoMediu(x.em, +now, true)}.`;
     } catch (err) {
-      throw erro(err.message);
+      throw error(err.message);
     }
   }
 
   /** As opções do Dia da diarista, no mudar_opcoes. */
-  _mudaDiarista(a, p, mudou) {
-    const di = { on: false, palavra: PALAVRA, fone: "", avisar: false, conta: false, valor: 0, ...(this.store.data.app.diarista || {}) };
-    const era = mudou.length;
-    const sim = (campo) => {
-      if (typeof a[campo] !== "boolean") throw erro(`${campo}: true ou false.`);
-      return a[campo];
+  _changeCleaner(a, p, changed) {
+    const di = { on: false, palavra: WORD, fone: "", avisar: false, conta: false, valor: 0, ...(this.store.data.app.diarista || {}) };
+    const was = changed.length;
+    const yes = (field) => {
+      if (typeof a[field] !== "boolean") throw error(`${field}: true ou false.`);
+      return a[field];
     };
-    if (a.dia_da_diarista !== undefined) di.on = sim("dia_da_diarista"), mudou.push(di.on ? "o dia da diarista ligado" : "o dia da diarista desligado");
-    if (a.diarista_nome !== undefined) mudou.push(`na agenda, a diarista é «${(di.palavra = linha(a.diarista_nome, 40) || PALAVRA)}»`);
+    if (a.dia_da_diarista !== undefined) di.on = yes("dia_da_diarista"), changed.push(di.on ? "o dia da diarista ligado" : "o dia da diarista desligado");
+    if (a.diarista_nome !== undefined) changed.push(`na agenda, a diarista é «${(di.palavra = row(a.diarista_nome, 40) || WORD)}»`);
     if (a.diarista_whatsapp !== undefined) {
-      di.fone = foneLimpo(a.diarista_whatsapp);
-      if (!di.fone && linha(a.diarista_whatsapp)) throw erro("diarista_whatsapp: o telefone com o DDD.");
-      mudou.push(di.fone ? `WhatsApp da diarista: ${foneBonito(di.fone)}` : "sem o WhatsApp da diarista");
+      di.fone = cleanPhone(a.diarista_whatsapp);
+      if (!di.fone && row(a.diarista_whatsapp)) throw error("diarista_whatsapp: o telefone com o DDD.");
+      changed.push(di.fone ? `WhatsApp da diarista: ${prettyPhone(di.fone)}` : "sem o WhatsApp da diarista");
     }
-    if (a.diarista_avisar !== undefined) di.avisar = sim("diarista_avisar"), mudou.push(di.avisar ? "aviso na véspera da diarista" : "sem o aviso na véspera da diarista");
+    if (a.diarista_avisar !== undefined) di.avisar = yes("diarista_avisar"), changed.push(di.avisar ? "aviso na véspera da diarista" : "sem o aviso na véspera da diarista");
     if (a.diarista_valor !== undefined) {
-      if (!(Number.isFinite(a.diarista_valor) && a.diarista_valor >= 0 && a.diarista_valor <= 10000)) throw erro("diarista_valor: de 0 a 10000.");
-      if (a.diarista_valor && this.store.data.app.gerencia_on !== true && p.gerencia_on !== true) throw erro("O pagamento precisa da integração com o GerencIA ligada (gerencia true).");
+      if (!(Number.isFinite(a.diarista_valor) && a.diarista_valor >= 0 && a.diarista_valor <= 10000)) throw error("diarista_valor: de 0 a 10000.");
+      if (a.diarista_valor && this.store.data.app.gerencia_on !== true && p.gerencia_on !== true) throw error("O pagamento precisa da integração com o GerencIA ligada (gerencia true).");
       Object.assign(di, { valor: a.diarista_valor, conta: a.diarista_valor > 0 });
-      mudou.push(di.conta ? `o pagamento da diarista entra em Contas a pagar: ${formatMoney(di.valor)}` : "o pagamento da diarista não vai para o GerencIA");
+      changed.push(di.conta ? `o pagamento da diarista entra em Contas a pagar: ${formatMoney(di.valor)}` : "o pagamento da diarista não vai para o GerencIA");
     }
     if (a.diarista_dia_da_guia !== undefined) {
-      if (!(Number.isInteger(a.diarista_dia_da_guia) && a.diarista_dia_da_guia >= 0 && a.diarista_dia_da_guia <= DIA_MAX)) throw erro(`diarista_dia_da_guia: de 1 a ${DIA_MAX}, ou 0.`);
+      if (!(Number.isInteger(a.diarista_dia_da_guia) && a.diarista_dia_da_guia >= 0 && a.diarista_dia_da_guia <= DIA_MAX)) throw error(`diarista_dia_da_guia: de 1 a ${DIA_MAX}, ou 0.`);
       di.dia = a.diarista_dia_da_guia;
-      mudou.push(di.dia ? `a guia do eSocial vence no dia ${di.dia}` : "a guia do eSocial vence no dia da lei");
+      changed.push(di.dia ? `a guia do eSocial vence no dia ${di.dia}` : "a guia do eSocial vence no dia da lei");
     }
-    if (mudou.length > era) p.diarista = limpaDiarista(di);
+    if (changed.length > was) p.diarista = cleanCleaner(di);
     if (a.diarista_guia_paga !== undefined) {
-      const paga = sim("diarista_guia_paga");
-      const { mes } = paga ? ((this.home.index || {}).diarista || {}).guia || {} : { mes: this.store.data.faxina.guia };
-      if (!mes) throw erro(paga ? "Nenhuma guia do eSocial perto de vencer." : "Nenhuma guia do eSocial marcada como paga.");
-      this.home.diarista.pagouGuia(mes, paga);
-      mudou.push(`guia do eSocial de ${mes.slice(5)}/${mes.slice(0, 4)} ${paga ? "paga" : "em aberto"}`);
+      const pays = yes("diarista_guia_paga");
+      const { mes: month } = pays ? ((this.home.index || {}).diarista || {}).guia || {} : { mes: this.store.data.faxina.guia };
+      if (!month) throw error(pays ? "Nenhuma guia do eSocial perto de vencer." : "Nenhuma guia do eSocial marcada como paga.");
+      this.home.diarista.guidePaid(month, pays);
+      changed.push(`guia do eSocial de ${month.slice(5)}/${month.slice(0, 4)} ${pays ? "paga" : "em aberto"}`);
     }
   }
 
   /** O cartão do Agora, com a mensagem e o link. */
   async _diarista() {
     const di = this.store.data.app.diarista;
-    if (!di || !di.on) throw erro("O Dia da diarista está desligado no CronologIA (ligue com cronologia_mudar_opcoes, dia_da_diarista true).");
-    const { visita: v, guia } = (this.home.index || {}).diarista || {};
-    if (!v && !guia) return `Nenhum compromisso «${di.palavra}» hoje nem amanhã.`;
+    if (!di || !di.on) throw error("O Dia da diarista está desligado no CronologIA (ligue com cronologia_mudar_opcoes, dia_da_diarista true).");
+    const { visita: v, guia: guide } = (this.home.index || {}).diarista || {};
+    if (!v && !guide) return `Nenhum compromisso «${di.palavra}» hoje nem amanhã.`;
     return json({
       ...(v ? { compromisso: v.titulo, quando: v.quando, comecar_por: v.comodos.map((c) => ({ comodo: c.nome, atrasado: c.itens })), falta_comprar: v.falta, mensagem: v.texto, abrir_no_whatsapp: v.link } : {}),
-      ...(guia ? { guia_do_esocial: { mes: guia.mes, vence: guia.vence } } : {}),
+      ...(guide ? { guia_do_esocial: { mes: guide.mes, vence: guide.vence } } : {}),
     });
   }
 
   /** As Mais puladas e as Esquecidas do fim de Mais › Rotinas (o mesmo cálculo, o services/forgotten.js). */
   async _rotinas_esquecidas(a, ctx, now) {
     const ix = this.index(now);
-    const { puladas, esquecidas } = esqDe(ix);
-    if (!puladas.length && !esquecidas.length) return `Nenhuma rotina esquecida, nem pulada em ${MIN_TAXA}% ou mais das vezes nos últimos ${JANELA} dias.`;
+    const { puladas: skipped, esquecidas: forgotten } = leftOf(ix);
+    if (!skipped.length && !forgotten.length) return `Nenhuma rotina esquecida, nem pulada em ${MIN_RATE}% ou mais das vezes nos últimos ${DIALOG} dias.`;
     return json({
-      janela_dias: JANELA,
+      janela_dias: DIALOG,
       // Com a taxa, como na tela («pulada 18 de 20 vezes (90%)»)
-      mais_puladas: puladas.map((x) => ({ ...this.esquecidaItem(ix, x), puladas: x.puladas, vezes: x.vezes, taxa: `${x.taxa}%` })),
-      esquecidas: esquecidas.map((x) => ({ ...this.esquecidaItem(ix, x), atraso: vezesTexto(x), [`feitas_nos_ultimos_${JANELA}_dias`]: `${x.feitas} de ${x.esperadas}` })),
+      mais_puladas: skipped.map((x) => ({ ...this.forgottenItem(ix, x), puladas: x.puladas, vezes: x.vezes, taxa: `${x.taxa}%` })),
+      esquecidas: forgotten.map((x) => ({ ...this.forgottenItem(ix, x), atraso: timesText(x), [`feitas_nos_ultimos_${DIALOG}_dias`]: `${x.feitas} de ${x.esperadas}` })),
     });
   }
 
   async _fazer_backup() {
-    if (!this.backup) throw erro("O backup não está disponível agora.");
+    if (!this.backup) throw error("O backup não está disponível agora.");
     const out = await this.backup();
-    const fora = out.fora || []; // O calendário que não respondeu fica de fora do backup, e a resposta diz qual
-    return `Backup salvo em ${out.folder}/${out.name}.${fora.length ? ` Sem os eventos de ${fora.join(", ")}, que ${fora.length === 1 ? "não respondeu" : "não responderam"}: tente de novo mais tarde.` : ""}`;
+    const outside = out.fora || []; // O calendário que não respondeu fica de fora do backup, e a resposta diz qual
+    return `Backup salvo em ${out.folder}/${out.name}.${outside.length ? ` Sem os eventos de ${outside.join(", ")}, que ${outside.length === 1 ? "não respondeu" : "não responderam"}: tente de novo mais tarde.` : ""}`;
   }
 
   /** What the AI of this app reads in the file the person sent (the same reading of the screen). */
   async _ler_arquivo(a, ctx) {
     // All the photos and PDFs of the message (anexos), read together
     const { files, total } = correriaFiles(ctx.anexo, ctx.anexos);
-    if (!total) throw erro("Falta o arquivo: peça para a pessoa mandar a foto ou o PDF na conversa e tente de novo.");
-    if (!files.length) throw erro("O CronologIA lê foto (JPG, PNG ou WebP) ou PDF. Diga isso à pessoa.");
-    if (!this.ler) throw erro("A leitura por IA não está disponível no CronologIA.");
+    if (!total) throw error("Falta o arquivo: peça para a pessoa mandar a foto ou o PDF na conversa e tente de novo.");
+    if (!files.length) throw error("O CronologIA lê foto (JPG, PNG ou WebP) ou PDF. Diga isso à pessoa.");
+    if (!this.ler) throw error("A leitura por IA não está disponível no CronologIA.");
     let out;
     try {
       out = await this.ler({ text: typeof a.dica === "string" ? a.dica.slice(0, 500) : "", images: files });
     } catch (err) {
-      throw erro(`O CronologIA não conseguiu ler o arquivo: ${err.message} Diga isso à pessoa, sem inventar o que há nele.`);
+      throw error(`O CronologIA não conseguiu ler o arquivo: ${err.message} Diga isso à pessoa, sem inventar o que há nele.`);
     }
     const evs = (out && out.events) || [];
     if (!evs.length) return "A IA do CronologIA leu o arquivo e não achou nenhum compromisso com data nele. Diga isso à pessoa e pergunte o que ela quer fazer.";
     const REP = { daily: "todo dia", weekly: "toda semana", monthly: "todo mês", yearly: "todo ano" };
     const lines = evs.map((e) => {
-      const quando = `${e.date}${e.start ? ` ${e.start}` : ""}${e.end ? `–${e.end}` : ""}${e.end_date ? ` até ${e.end_date}` : ""}`;
-      return `- ${e.title} · ${quando}${e.location ? ` · ${e.location}` : ""}${e.repeat ? ` · repete ${REP[e.repeat] || e.repeat}` : ""}${e.notes ? ` · observações: ${e.notes.replace(/\s+/g, " ").slice(0, 200)}` : ""}`;
+      const when = `${e.date}${e.start ? ` ${e.start}` : ""}${e.end ? `–${e.end}` : ""}${e.end_date ? ` até ${e.end_date}` : ""}`;
+      return `- ${e.title} · ${when}${e.location ? ` · ${e.location}` : ""}${e.repeat ? ` · repete ${REP[e.repeat] || e.repeat}` : ""}${e.notes ? ` · observações: ${e.notes.replace(/\s+/g, " ").slice(0, 200)}` : ""}`;
     });
-    return `${noArquivo(files.length)} (lido pela IA do CronologIA${out.provider ? `, ${out.provider}` : ""}) ${evs.length === 1 ? "há 1 compromisso" : `há ${evs.length} compromissos`}:\n${lines.join("\n")}\nNada foi criado. Mostre à pessoa e crie com cronologia_criar_compromisso os que ela quiser.`;
+    return `${inArchive(files.length)} (lido pela IA do CronologIA${out.provider ? `, ${out.provider}` : ""}) ${evs.length === 1 ? "há 1 compromisso" : `há ${evs.length} compromissos`}:\n${lines.join("\n")}\nNada foi criado. Mostre à pessoa e crie com cronologia_criar_compromisso os que ela quiser.`;
   }
 
-  /** Runs a tool: {texto, grava}. A wrong argument throws ErroFerramenta (400); an unknown name, status 404. */
+  /** Runs a tool: {texto, grava}. A wrong argument throws ToolError (400); an unknown name, status 404. */
   /**
    * O Selecionar de Mais › Rotinas: muda (quem, pontos, comodos) ou apaga vários cadastros de uma vez, deste em diante, com as mesmas regras do
    * editar_compromisso e do apagar_compromisso. itens: [{id, campos}] para alterar (cada um com os seus campos: o Desfazer manda os de antes) ou
    * [id] para apagar. -> {feitos, falhas: [{nome, erro}], desfazer: [{id, campos}], apagados: [os ids nos Apagados]}
    */
-  async lote(acao, itens, { nome = "", cliente = "CronologIA" } = {}, now = new Date()) {
-    if (!["alterar", "apagar"].includes(acao)) throw erro("acao: alterar ou apagar.");
-    if (!Array.isArray(itens) || !itens.length) throw erro("Nada selecionado.");
-    const ctx = { cliente: linha(cliente, 20) || "CronologIA", nome: linha(nome, 40), apagados: [] };
+  async lote(action, items, { nome: name = "", cliente: client = "CronologIA" } = {}, now = new Date()) {
+    if (!["alterar", "apagar"].includes(action)) throw error("acao: alterar ou apagar.");
+    if (!Array.isArray(items) || !items.length) throw error("Nada selecionado.");
+    const ctx = { cliente: row(client, 20) || "CronologIA", nome: row(name, 40), apagados: [] };
     const cat = new Map((this.index(now).catalog || []).map((c) => [c.key, c]));
     const out = { feitos: 0, falhas: [], desfazer: [], apagados: ctx.apagados };
-    for (const it of itens.slice(0, 200)) {
-      const id = acao === "apagar" ? it : it && it.id;
+    for (const it of items.slice(0, 200)) {
+      const id = action === "apagar" ? it : it && it.id;
       if (typeof id !== "string" || !id) {
         out.falhas.push({ nome: "?", erro: "Item inválido." });
         continue;
       }
       const row = cat.get(id);
       try {
-        if (acao === "apagar") await this._apagar_compromisso({ id, escopo: "este_e_proximos" }, ctx, now);
+        if (action === "apagar") await this._apagar_compromisso({ id, escopo: "este_e_proximos" }, ctx, now);
         else {
           const c = it.campos && typeof it.campos === "object" ? it.campos : {};
-          const campos = {};
-          for (const k of ["quem", "revezam", "pontos", "comodos"]) if (k in c) campos[k] = c[k];
-          if (!Object.keys(campos).length) throw erro("Nada para mudar.");
-          const t = await this._editar_compromisso({ id, ...campos, escopo: "este_e_proximos" }, ctx, now);
-          const novo = / id: (\S+)$/.exec(t);
+          const fields = {};
+          for (const k of ["quem", "revezam", "pontos", "comodos"]) if (k in c) fields[k] = c[k];
+          if (!Object.keys(fields).length) throw error("Nada para mudar.");
+          const t = await this._editar_compromisso({ id, ...fields, escopo: "este_e_proximos" }, ctx, now);
+          const newItem = / id: (\S+)$/.exec(t);
           if (row) {
-            const antes = {};
-            if ("quem" in campos || "revezam" in campos) Object.assign(antes, row.reveza ? { revezam: row.reveza } : { quem: row.who || "" });
-            if ("pontos" in campos) antes.pontos = row.points || 0;
-            if ("comodos" in campos) antes.comodos = namesOf(row.rooms, row.room);
-            out.desfazer.push({ id: novo ? novo[1] : id, campos: antes });
+            const before = {};
+            if ("quem" in fields || "revezam" in fields) Object.assign(before, row.reveza ? { revezam: row.reveza } : { quem: row.who || "" });
+            if ("pontos" in fields) before.pontos = row.points || 0;
+            if ("comodos" in fields) before.comodos = namesOf(row.rooms, row.room);
+            out.desfazer.push({ id: newItem ? newItem[1] : id, campos: before });
           }
         }
         out.feitos += 1;
@@ -2041,25 +2041,25 @@ export class Ferramentas {
     return out;
   }
 
-  async chamar(nome, argumentos, { pessoa, cliente, anexo = null, anexos = null } = {}, now = new Date()) {
-    const f = POR_NOME.get(String(nome || ""));
-    if (!f) throw Object.assign(new Error(`Ferramenta desconhecida: ${nome}.`), { status: 404 });
-    const a = argumentos && typeof argumentos === "object" && !Array.isArray(argumentos) ? argumentos : {};
-    const campos = (x) => Object.keys((x || f).entrada.properties);
-    const sobra = argumentoDesconhecido(a, campos(f), campos(this.listar().find((x) => x.nome === f.nome)));
-    if (sobra) throw erro(sobra);
-    const p = pessoa && typeof pessoa === "object" ? pessoa : {};
+  async callFn(name, arguments_, { pessoa: person, cliente: client, anexo: attachment = null, anexos: attachments = null } = {}, now = new Date()) {
+    const f = BY_NAME_MAP.get(String(name || ""));
+    if (!f) throw Object.assign(new Error(`Ferramenta desconhecida: ${name}.`), { status: 404 });
+    const a = arguments_ && typeof arguments_ === "object" && !Array.isArray(arguments_) ? arguments_ : {};
+    const fields = (x) => Object.keys((x || f).entrada.properties);
+    const leftover = unknownArgument(a, fields(f), fields(this.listItems().find((x) => x.nome === f.nome)));
+    if (leftover) throw error(leftover);
+    const p = person && typeof person === "object" ? person : {};
     // who connected (approved in the panel): the person of Home Assistant by the id, else the name sent
     const known = typeof p.id === "string" && this.home.persons ? this.home.persons.get(p.id) : null;
-    const ctx = { nome: linha(known ? known.name : p.nome, 40), cliente: linha(cliente, 20) || "CorrerIA", anexo, anexos };
+    const ctx = { nome: row(known ? known.name : p.nome, 40), cliente: row(client, 20) || "CorrerIA", anexo: attachment, anexos: attachments };
     // the Extrato of the placar says who did it and where from ("pelo Claude")
     return asActor({ by: this.home.participant(ctx.nome) || ctx.nome, via: ctx.cliente }, async () => {
       try {
-        const texto = await this[f.nome === "pessoas" ? "_pessoas_ferramenta" : `_${f.nome}`](a, ctx, now);
-        return { texto, grava: f.grava };
+        const text = await this[f.nome === "pessoas" ? "_toolPeople" : `_${f.nome}`](a, ctx, now);
+        return { texto: text, grava: f.grava };
       } catch (err) {
         // what the rules of the app (or the calendar) refuse is said to the AI as a wrong argument
-        if (!err.status && ERROS_DA_REGRA.has(err.code)) throw erro(err.message);
+        if (!err.status && RULE_ERRORS.has(err.code)) throw error(err.message);
         throw err;
       }
     });
@@ -2089,42 +2089,42 @@ export class Ferramentas {
   }
 
   /** The calendar of a person (chosen in Mais › Avisos › Pessoas e pets, or the one with the name). */
-  daPessoa(nome) {
+  ofPerson(name) {
     const w = this.calendarios().filter((c) => c.cria && !c.fora);
-    const pc = personCalendar(nome, this.store.data.app.people || {}, w.map((c) => ({ id: c.id, name: c.nome })));
-    if (!pc) throw erro(`${nome} não tem calendário (escolha em Mais › Família › Pessoas e pets) ou mande calendario. Os que aceitam eventos novos: ${w.map((c) => `${c.nome} (${c.id})`).join(", ") || "nenhum"}.`);
+    const pc = personCalendar(name, this.store.data.app.people || {}, w.map((c) => ({ id: c.id, name: c.nome })));
+    if (!pc) throw error(`${name} não tem calendário (escolha em Mais › Família › Pessoas e pets) ou mande calendario. Os que aceitam eventos novos: ${w.map((c) => `${c.nome} (${c.id})`).join(", ") || "nenhum"}.`);
     return w.find((c) => c.id === pc.id);
   }
 
   /** A calendar for a model: one named like it (Remédios, Casa…), else the default one. */
-  doModelo(kind) {
+  ofModel(kind) {
     const w = this.calendarios().filter((c) => c.cria && !c.fora);
     const re = { remedio: /rem[eé]dio|medica|sa[uú]de/i, conta: /conta|finan|pagar|boleto/i, rotina: /casa|lar|rotina|tarefa/i, manutencao: /manuten|casa|lar/i }[kind];
     return w.find((c) => re.test(c.nome) && c.edita) || this.padrao();
   }
 
   /** A calendar by id or name; `cria`: it must take new events. */
-  calendario(v, cria = false) {
+  calendario(v, creates = false) {
     const all = this.calendarios().filter((c) => !c.fora);
     const n = foldText(v);
     const c = all.find((x) => x.id === String(v).trim()) || all.find((x) => foldText(x.nome) === n) || all.find((x) => n && foldText(x.nome).includes(n));
     const ok = all.filter((x) => x.cria);
-    const nomes = (cria ? ok : all).map((x) => `${x.nome} (${x.id})`).join(", ") || "nenhum";
-    if (!c) throw erro(`Calendário não encontrado: ${v}. ${cria ? "Os que aceitam eventos novos" : "Os calendários"}: ${nomes}.`);
-    if (cria && !c.cria) throw erro(`O calendário ${c.nome} não aceita eventos novos. Os que aceitam: ${ok.map((x) => `${x.nome} (${x.id})`).join(", ") || "nenhum"}.`);
+    const names = (creates ? ok : all).map((x) => `${x.nome} (${x.id})`).join(", ") || "nenhum";
+    if (!c) throw error(`Calendário não encontrado: ${v}. ${creates ? "Os que aceitam eventos novos" : "Os calendários"}: ${names}.`);
+    if (creates && !c.cria) throw error(`O calendário ${c.nome} não aceita eventos novos. Os que aceitam: ${ok.map((x) => `${x.nome} (${x.id})`).join(", ") || "nenhum"}.`);
     return c;
   }
 
   /** The events of the calendars (the visible ones, or one) overlapping [de, ate], sorted. */
-  async eventos(de, ate, cal = null) {
-    const vistos = cal ? [cal] : this.calendarios().filter((c) => !c.oculto);
-    const cals = cal ? vistos : vistos.filter((c) => !c.fora);
-    const t0 = startOfDay(de).getTime();
-    const t1 = addDays(ate, 1).getTime();
+  async eventos(src, until, cal = null) {
+    const seenItems = cal ? [cal] : this.calendarios().filter((c) => !c.oculto);
+    const cals = cal ? seenItems : seenItems.filter((c) => !c.fora);
+    const t0 = startOfDay(src).getTime();
+    const t1 = addDays(until, 1).getTime();
     const start = isoWithOffset(new Date(t0));
     const end = isoWithOffset(new Date(t1));
     // O calendário fora do ar no Home Assistant também é dito: sem os eventos dele, a resposta parecia completa
-    const falhas = vistos.filter((c) => !cals.includes(c)).map((c) => c.nome);
+    const failures = seenItems.filter((c) => !cals.includes(c)).map((c) => c.nome);
     const out = [];
     await Promise.all(
       cals.map(async (c) => {
@@ -2135,12 +2135,12 @@ export class Ferramentas {
             if (Number.isFinite(s) && s < t1 && Math.max(f, s + 1) > t0) out.push({ cal: c, e, s, f });
           }
         } catch {
-          falhas.push(c.nome);
+          failures.push(c.nome);
         }
       }),
     );
     out.sort((a, b) => a.s - b.s || String(a.e.summary).localeCompare(String(b.e.summary), "pt-BR"));
-    return { lista: out, falhas: falhas.sort() };
+    return { lista: out, falhas: failures.sort() };
   }
 
   /** One event as the AI reads it. */
@@ -2157,11 +2157,11 @@ export class Ferramentas {
     return m;
   }
 
-  evento({ cal, e, s, f }, comCalendario = true, donos = null) {
+  evento({ cal, e, s, f }, withCalendar = true, owners = null) {
     const k = parseKind(e.description);
     const out = { id: occurrenceKey(cal.id, e), titulo: e.summary || "(sem título)", data: ymd(new Date(s)) };
     // De quem é (a pessoa do calendário); sem pessoa, da casa
-    if (donos) out.de = donos.get(cal.id) || "casa";
+    if (owners) out.de = owners.get(cal.id) || "casa";
     if (isDay(e.start)) {
       out.dia_todo = true;
       const last = ymd(addDays(new Date(f), -1));
@@ -2171,57 +2171,57 @@ export class Ferramentas {
       out.fim = hm(new Date(f));
       if (ymd(new Date(f - 1)) > out.data) out.termina = ymd(new Date(f - 1));
     }
-    if (comCalendario) out.calendario = cal.nome;
-    if (e.location) out.local = linha(e.location, 200);
+    if (withCalendar) out.calendario = cal.nome;
+    if (e.location) out.local = row(e.location, 200);
     if (k) {
-      out.modelo = modelo(k);
-      Object.assign(out, this._quemFaz(k.reveza ? this.home.quemFaz(cal.id, e, k) : k.who, k.reveza));
+      out.modelo = model(k);
+      Object.assign(out, this._whoDoes(k.reveza ? this.home.quemFaz(cal.id, e, k) : k.who, k.reveza));
       if (k.dose) out.dose = k.dose;
       if (k.alto) out.tocar_no_silencioso = true;
       if (k.value != null) out.valor = k.value;
       if (k.points) out.pontos = k.points;
-      if (k.kind === "manutencao") out.a_cada = cadaLabel(k).replace("\u00a0", " ");
+      if (k.kind === "manutencao") out.a_cada = eachLabel(k).replace("\u00a0", " ");
       if (k.after) out.volta = `${everyLabel(k.after)} depois de feita`;
       Object.assign(out, this._como({ cal: cal.id, uid: e.uid }));
-      if (k.notes) out.notas = linha(k.notes, 300);
+      if (k.notes) out.notas = row(k.notes, 300);
     } else {
-      if (e.description) out.notas = linha(e.description, 300);
-      const a = this.home.agenda && e.uid ? this.home.agenda.doEvento(cal.id, e) : null;
-      if (a) out.avisa = antesTexto(a.min);
-      const sai = this.home.sair && e.uid && this.home.sair.ligada() ? this.home.sair.doEvento(cal.id, e) : null;
-      if (sai) out.avisa_hora_de_sair = `para chegar ${chegarTexto(sai.min)}`;
-      const tempo = this.home.tempo ? tempoTexto(this.home.tempo.doEvento(e)) : "";
-      if (tempo) out.tempo = tempo;
+      if (e.description) out.notas = row(e.description, 300);
+      const a = this.home.agenda && e.uid ? this.home.agenda.ofEvent(cal.id, e) : null;
+      if (a) out.avisa = beforeText(a.min);
+      const leaves = this.home.sair && e.uid && this.home.sair.isEnabled() ? this.home.sair.ofEvent(cal.id, e) : null;
+      if (leaves) out.avisa_hora_de_sair = `para chegar ${arriveText(leaves.min)}`;
+      const duration = this.home.tempo ? timeText(this.home.tempo.ofEvent(e)) : "";
+      if (duration) out.tempo = duration;
     }
-    if (e.rrule) out.repete = repeteTexto(e.rrule);
+    if (e.rrule) out.repete = repeatText(e.rrule);
     return out;
   }
 
   /** "Dentista · 13/11/2026 (sexta) 15:00–16:00 · Pessoal · toda semana". */
-  linhaEvento(cal, ev) {
+  eventRow(cal, ev) {
     const s = new Date(msOf(ev.start));
     const f = new Date(msOf(ev.end));
-    const quando = isDay(ev.start)
+    const when = isDay(ev.start)
       ? `${dm(ev.start)} (${WEEKDAY[s.getDay()]})${f - s > DAY ? ` a ${dm(ymd(addDays(f, -1)))}` : ""}, dia todo`
       : `${dm(ymd(s))} (${WEEKDAY[s.getDay()]}) ${hm(s)}–${hm(f)}`;
     const k = parseKind(ev.description);
     const extra = k ? [k.dose, k.value != null ? money(k.value) : "", k.reveza ? `${k.reveza.join(", ")} se revezam` : k.who, k.kind === "manutencao" ? `a cada ${everyLabel(k.every)}` : "", k.points ? plural(k.points, "ponto", "pontos") : ""].filter(Boolean).join(", ") : "";
-    const tipo = k ? `${KINDS[k.kind].label.toLowerCase()}${extra ? ` (${extra})` : ""}` : "";
-    return [ev.summary, quando, cal.nome, tipo, repeteTexto(ev.rrule)].filter(Boolean).join(" · ");
+    const kind = k ? `${KINDS[k.kind].label.toLowerCase()}${extra ? ` (${extra})` : ""}` : "";
+    return [ev.summary, when, cal.nome, kind, repeatText(ev.rrule)].filter(Boolean).join(" · ");
   }
 
   /**
    * The event of an id, read again from Home Assistant: {cal, raw}. O id é o de quando ele foi criado, e o dia, a hora ou o calendário podem ter
    * mudado depois (o Tirar de um e-mail do CorrerIA dizia que o compromisso já não estava lá).
    */
-  async acharEvento(id) {
-    const p = partesId(this.home.trocas.chave(String(id || "").trim()));
-    if (!p) throw erro(`Id inválido: ${id || "(vazio)"}. Use o id de cronologia_agenda ou de cronologia_resumo.`);
-    if (p.cal === "gerencia") throw erro("Essa é uma conta do GerencIA: mude pelo GerencIA.");
+  async findEvent(id) {
+    const p = partsId(this.home.trocas.chave(String(id || "").trim()));
+    if (!p) throw error(`Id inválido: ${id || "(vazio)"}. Use o id de cronologia_agenda ou de cronologia_resumo.`);
+    if (p.cal === "gerencia") throw error("Essa é uma conta do GerencIA: mude pelo GerencIA.");
     const cal = this.calendarios().find((c) => c.id === p.cal);
-    if (!cal) throw erro(`Calendário não encontrado: ${p.cal}. Busque o evento de novo com cronologia_agenda.`);
-    const t = quandoMs(p.quando);
-    if (!Number.isFinite(t)) throw erro(`Id inválido: ${id}. Use o id de cronologia_agenda.`);
+    if (!cal) throw error(`Calendário não encontrado: ${p.cal}. Busque o evento de novo com cronologia_agenda.`);
+    const t = whenMs(p.quando);
+    if (!Number.isFinite(t)) throw error(`Id inválido: ${id}. Use o id de cronologia_agenda.`);
     const d0 = startOfDay(new Date(t));
     const evs = await this.fetchEvents(cal.id, isoWithOffset(addDays(d0, -1)), isoWithOffset(addDays(d0, 2)));
     const same = (e) => (e.uid || e.summary) === p.uid;
@@ -2231,7 +2231,7 @@ export class Ferramentas {
       const dele = (await this.fetchEvents(cal.id, isoWithOffset(addDays(d0, -60)), isoWithOffset(addDays(d0, 400)))).filter((e) => e.uid && e.uid === p.uid);
       if (dele.length === 1 && !dele[0].recurrence_id && !dele[0].rrule) raw = dele[0];
     }
-    if (!raw) throw erro(`Evento não encontrado: ${id}. Busque de novo com cronologia_agenda.`);
+    if (!raw) throw error(`Evento não encontrado: ${id}. Busque de novo com cronologia_agenda.`);
     return { cal, raw };
   }
 
@@ -2252,19 +2252,19 @@ export class Ferramentas {
    * de criar (o que outra pessoa já tinha com o mesmo título e hora); o novo é o que não estava. null quando não deu para ler antes: só vale se há
    * um só.
    */
-  async idCriado(cal, ev, uid = "", antes = []) {
-    const agora = (await this.iguais(cal, ev, uid)) || [];
-    if (!antes) return agora.length === 1 ? agora[0] : null;
-    return agora.find((k) => !antes.includes(k)) || null;
+  async createdId(cal, ev, uid = "", before = []) {
+    const now = (await this.iguais(cal, ev, uid)) || [];
+    if (!before) return now.length === 1 ? now[0] : null;
+    return now.find((k) => !before.includes(k)) || null;
   }
 
   /** A model occurrence followed by the app (dose, routine, bill, maintenance) by its id. */
-  ocorrencia(id) {
+  instance(id) {
     const o = this.home.findOccurrence(id);
     if (o) return o;
-    const p = partesId(id);
+    const p = partsId(id);
     if (!p) return null;
-    const t = quandoMs(p.quando);
+    const t = whenMs(p.quando);
     for (const x of this.home.occurrences()) if (x.cal === p.cal && (x.raw.uid || x.raw.summary) === p.uid && (x.raw.recurrence_id === p.quando || x.start === t)) return x;
     return null;
   }
@@ -2278,12 +2278,12 @@ export class Ferramentas {
    * Uma rotina das Mais puladas ou das Esquecidas (services/forgotten.js), com o id da próxima vez dela (o de Mais › Rotinas, para mudar_dia e
    * editar_compromisso) e quando foi feita pela última vez.
    */
-  esquecidaItem(ix, x) {
+  forgottenItem(ix, x) {
     const c = ix.catalog.find((r) => r.kind === "rotina" && r.cal === x.cal && foldText(r.summary) === foldText(x.nome));
     const r = { ...(c ? { id: c.key } : {}), nome: x.nome };
     if (x.quem) r.quem = x.quem;
     r.frequencia = x.freq;
-    r.ultima_vez = feitaTexto(x);
+    r.ultima_vez = doneText(x);
     if (x.feita) r.feita_em = x.feita;
     return r;
   }
@@ -2297,36 +2297,36 @@ export class Ferramentas {
 
   async _resumo(a, ctx, now) {
     const ix = this.index(now);
-    const hoje = startOfDay(now);
+    const today = startOfDay(now);
     const st = this.placarOn();
-    const out = { agora: `${ymd(now)} ${hm(now)} (${WEEKDAY[now.getDay()]})` };
+    const out = { agora: `${ymd(now)} ${hm(now)} (${WEEKDAY[now.getDay()]})`, ...dangerSummary(ix.tempo, now.getTime()) };
     const away = cleanAway(this.store.data.app.away);
-    if (away && away.to >= ymd(hoje)) out.ferias = { de: away.from, ate: away.to, agora: ymd(hoje) >= away.from, regra: "rotinas, tarefas e manutenção pausadas; remédios continuam" };
-    const { lista: evs, falhas } = await this.eventos(hoje, addDays(hoje, 1));
+    if (away && away.to >= ymd(today)) out.ferias = { de: away.from, ate: away.to, agora: ymd(today) >= away.from, regra: "rotinas, tarefas e manutenção pausadas; remédios continuam" };
+    const { lista: evs, falhas: failures } = await this.eventos(today, addDays(today, 1));
     const comp = evs.filter((x) => !parseKind(x.e.description));
-    const donos = this.donos(now);
-    const noDia = (d) => comp.filter((x) => x.s < addDays(d, 1).getTime() && Math.max(x.f, x.s + 1) > d.getTime()).map((x) => this.evento(x, true, donos));
-    out.compromissos = { hoje: noDia(hoje), amanha: noDia(addDays(hoje, 1)) };
-    if (ix.contagens && ix.contagens.length) out.contagens = ix.contagens.map((c) => ({ id: c.chave, nome: c.nome, data: c.data, falta: faltaTexto(c.data, ymd(now)) }));
-    if (falhas.length) out.calendarios_sem_resposta = falhas;
+    const owners = this.donos(now);
+    const onDay = (d) => comp.filter((x) => x.s < addDays(d, 1).getTime() && Math.max(x.f, x.s + 1) > d.getTime()).map((x) => this.evento(x, true, owners));
+    out.compromissos = { hoje: onDay(today), amanha: onDay(addDays(today, 1)) };
+    if (ix.contagens && ix.contagens.length) out.contagens = ix.contagens.map((c) => ({ id: c.chave, nome: c.nome, data: c.data, falta: missingText(c.data, ymd(now)) }));
+    if (failures.length) out.calendarios_sem_resposta = failures;
     out.remedios_hoje = ix.meds.map((m) => {
       const r = { id: m.key, nome: m.summary, hora: m.time || "dia todo" };
       if (m.dose) r.dose = m.dose;
       if (m.who) r.quem = m.who;
       r.situacao = m.state === "tomado" ? "tomado" : m.state === "pulado" ? "pulado" : m.state === "atrasado" ? `atrasado (${m.late_min} min)` : m.state === "agora" ? "na hora" : "mais tarde";
       if (m.taken && m.taken.by) r.marcado_por = m.taken.by;
-      const mi = this._medInfoDe(m.summary, m.who);
+      const mi = this._medInfoFrom(m.summary, m.who);
       if (mi) {
         r.tem_info_medica = true;
         if (mi.confere === false && mi.aviso_dose) r.aviso_dose = mi.aviso_dose;
       }
-      const casa = this.emCasa(ix, m.summary, m.who);
-      if (casa) r.em_casa = casa;
+      const home = this.atHome(ix, m.summary, m.who);
+      if (home) r.em_casa = home;
       return Object.assign(r, this._como(m));
     });
     out.rotinas_hoje = ix.routines.map((x) => {
       const r = { id: x.key, nome: x.summary, quando: x.time || (periodInfo(x.period) ? periodInfo(x.period).when : "dia todo") };
-      Object.assign(r, this._quemFaz(x.who, x.reveza));
+      Object.assign(r, this._whoDoes(x.who, x.reveza));
       if (st && x.points) r.pontos = x.points;
       if (x.after) r.volta = `${everyLabel(x.after)} depois de feita`;
       r.situacao = x.done ? (x.done.skipped ? "pulada" : x.done.part ? `feita em parte hoje (${Math.round(((x.part && x.part.done) || x.done.part.frac) * 100)}%), o resto amanhã` : "feita") : x.yesterday ? "de ontem, não feita" : x.late > 0 ? `atrasada ${plural(x.late, "dia", "dias")}` : "a fazer";
@@ -2335,23 +2335,23 @@ export class Ferramentas {
       if (x.done && x.done.by && !x.done.skipped) r.feita_por = x.done.by;
       return Object.assign(r, this._como(x));
     });
-    const contas = ix.bills.map((b) => ({ id: b.key, nome: b.summary, valor: b.value, vence: b.due, situacao: b.paid ? "paga" : b.overdue ? "atrasada" : "a pagar", origem: "calendário" }));
+    const accounts = ix.bills.map((b) => ({ id: b.key, nome: b.summary, valor: b.value, vence: b.due, situacao: b.paid ? "paga" : b.overdue ? "atrasada" : "a pagar", origem: "calendário" }));
     const g = this.gerenciaOn() && this.gerencia && this.gerencia.state && this.gerencia.state.ligado ? this.gerencia.state : null;
     if (g) {
-      const lim = ymd(addDays(hoje, 9));
+      const lim = ymd(addDays(today, 9));
       for (const c of g.contas || []) {
         if (c.pago || !(String(c.vencimento) <= lim)) continue;
-        const pagar = (this.store.data.app.pagar_em || {})[c.id]; // o dia em que a pessoa disse que vai pagar
-        contas.push({ id: `gerencia|${c.id}`, nome: c.descricao, valor: c.valor, vence: c.vencimento, situacao: String(c.vencimento) < ymd(hoje) ? "atrasada" : "a pagar", origem: "GerencIA", ...(pagar >= ymd(hoje) ? { vai_pagar_em: pagar } : {}) });
+        const pay = (this.store.data.app.pagar_em || {})[c.id]; // o dia em que a pessoa disse que vai pagar
+        accounts.push({ id: `gerencia|${c.id}`, nome: c.descricao, valor: c.valor, vence: c.vencimento, situacao: String(c.vencimento) < ymd(today) ? "atrasada" : "a pagar", origem: "GerencIA", ...(pay >= ymd(today) ? { vai_pagar_em: pay } : {}) });
       }
-      contas.sort((x, y) => String(x.vence).localeCompare(String(y.vence)));
+      accounts.sort((x, y) => String(x.vence).localeCompare(String(y.vence)));
     }
-    out.contas = contas;
+    out.contas = accounts;
     // A rotina mais esquecida (as outras em rotinas_esquecidas)
-    const { esquecidas } = esqDe(ix);
-    if (esquecidas.length) out.rotina_mais_esquecida = { ...this.esquecidaItem(ix, esquecidas[0]), atraso: vezesTexto(esquecidas[0]), outras_esquecidas: esquecidas.length - 1 };
+    const { esquecidas: forgotten } = leftOf(ix);
+    if (forgotten.length) out.rotina_mais_esquecida = { ...this.forgottenItem(ix, forgotten[0]), atraso: timesText(forgotten[0]), outras_esquecidas: forgotten.length - 1 };
     out.manutencao = ix.maint.map((m) => {
-      const r = { id: m.key, nome: m.summary, proxima: m.due, situacao: ix.away ? "pausada nas férias" : situacaoManut(m), a_cada: cadaLabel(m).replace("\u00a0", " ") };
+      const r = { id: m.key, nome: m.summary, proxima: m.due, situacao: ix.away ? "pausada nas férias" : maintStatus(m), a_cada: eachLabel(m).replace("\u00a0", " ") };
       if (m.falta != null) Object.assign(r, { carro: m.carro, faltam_km: m.falta, vence_pelos: m.por === "km" ? "quilômetros" : "dias" });
       if (m.who) r.quem = m.who;
       if (m.history && m.history[0]) r.ultima_vez = m.history[0];
@@ -2361,8 +2361,8 @@ export class Ferramentas {
     if (st) {
       const s = this.home.scoreIndex(now.getTime());
       out.placar = { periodo: s.current.label, ate: ymd(addDays(fromYmd(s.current.end), -1)), pontos: Object.fromEntries(s.rows.map((r) => [r.name, r.points])), lider: s.leader || (s.rows.some((r) => r.points) ? "empate" : "ninguém pontuou") };
-      const premio = s.current.reward || Object.entries(s.current.prizes || {}).map(([n, t]) => `${n}: ${t}`).join(" · ");
-      if (premio) out.placar.premio = premio;
+      const prize = s.current.reward || Object.entries(s.current.prizes || {}).map(([n, t]) => `${n}: ${t}`).join(" · ");
+      if (prize) out.placar.premio = prize;
     }
     const p = this.padrao();
     out.calendario_padrao = p ? `${p.nome} (${p.id})` : null;
@@ -2370,88 +2370,88 @@ export class Ferramentas {
   }
 
   async _agenda(a, ctx, now) {
-    const hoje = startOfDay(now);
-    const de = a.de ? parseDia(a.de, hoje, "de") : hoje;
-    const ate = a.ate ? parseDia(a.ate, hoje, "ate", { desde: de }) : addDays(de, 7);
-    if (ate < de) throw erro("O fim do período (ate) vem antes do começo (de).");
-    if ((ate - de) / DAY > MAX_DIAS) throw erro(`Período grande demais (até ${MAX_DIAS} dias).`);
+    const today = startOfDay(now);
+    const src = a.de ? parseDay(a.de, today, "de") : today;
+    const until = a.ate ? parseDay(a.ate, today, "ate", { desde: src }) : addDays(src, 7);
+    if (until < src) throw error("O fim do período (ate) vem antes do começo (de).");
+    if ((until - src) / DAY > MAX_DAYS) throw error(`Período grande demais (até ${MAX_DAYS} dias).`);
     const cal = a.calendario ? this.calendario(a.calendario) : null;
-    const limite = Math.max(1, Math.min(MAX_LISTA, Math.round(Number(a.limite) || 200)));
-    const busca = foldText(a.busca);
-    const { lista, falhas } = await this.eventos(de, ate, cal);
+    const limit = Math.max(1, Math.min(MAX_LIST, Math.round(Number(a.limite) || 200)));
+    const search = foldText(a.busca);
+    const { lista: itemList, falhas: failures } = await this.eventos(src, until, cal);
     // Como no Calendário, sem a cópia antiga de uma rotina que já está na próxima data
-    const copias = new Set((this.home.index || {}).copias || []);
-    const evs = lista.filter((x) => !copias.has(occurrenceKey(x.cal.id, x.e)));
-    const achados = busca ? evs.filter((x) => [x.e.summary, x.e.location, x.e.description].some((t) => foldText(t).includes(busca))) : evs;
-    const donos = this.donos(now);
-    const out = { periodo: { de: ymd(de), ate: ymd(ate) }, encontrados: achados.length, mostrando: Math.min(limite, achados.length), eventos: achados.slice(0, limite).map((x) => this.evento(x, true, donos)) };
-    if (falhas.length) out.calendarios_sem_resposta = falhas;
+    const backups = new Set((this.home.index || {}).copias || []);
+    const evs = itemList.filter((x) => !backups.has(occurrenceKey(x.cal.id, x.e)));
+    const findings = search ? evs.filter((x) => [x.e.summary, x.e.location, x.e.description].some((t) => foldText(t).includes(search))) : evs;
+    const owners = this.donos(now);
+    const out = { periodo: { de: ymd(src), ate: ymd(until) }, encontrados: findings.length, mostrando: Math.min(limit, findings.length), eventos: findings.slice(0, limit).map((x) => this.evento(x, true, owners)) };
+    if (failures.length) out.calendarios_sem_resposta = failures;
     return json(out);
   }
 
   /** Os feriados nacionais, os próximos ou os de um período (até 400 dias). */
   /** Os indicadores e, com graficos, as séries dos gráficos (montados pelo servidor, do histórico e do índice). */
   async _indicadores(a, ctx, now) {
-    if (!this.indicadores) throw erro("Os indicadores não estão disponíveis agora.");
+    if (!this.indicadores) throw error("Os indicadores não estão disponíveis agora.");
     // O ano da casa do CorrerIA
     if (a.ano !== undefined && a.ano !== null) {
-      const ano = Number(a.ano);
-      if (!(Number.isInteger(ano) && ano >= 2000 && ano <= 2100)) throw erro("ano: use 4 números, como 2026.");
-      return json(await this.indicadores({ ano }));
+      const year = Number(a.ano);
+      if (!(Number.isInteger(year) && year >= 2000 && year <= 2100)) throw error("ano: use 4 números, como 2026.");
+      return json(await this.indicadores({ ano: year }));
     }
     // Os compromissos de hoje até daqui a 7 dias (os eventos sem modelo dos calendários à vista, o que ainda não acabou), lidos na hora como na
     // agenda
-    const hoje = startOfDay(now);
-    const { lista, falhas } = await this.eventos(hoje, addDays(hoje, 7));
-    const compromissos = lista
+    const today = startOfDay(now);
+    const { lista: itemList, falhas: failures } = await this.eventos(today, addDays(today, 7));
+    const appointments = itemList
       .filter((x) => !parseKind(x.e.description) && Math.max(x.f, x.s + 1) > now.getTime())
-      .map((x) => ({ titulo: linha(x.e.summary, 40), dia: ymd(new Date(x.s)), hora: isDay(x.e.start) ? "" : hm(new Date(x.s)) }));
-    return json(await this.indicadores({ graficos: a.graficos === true || a.graficos === "true", compromissos, semResposta: falhas }));
+      .map((x) => ({ titulo: row(x.e.summary, 40), dia: ymd(new Date(x.s)), hora: isDay(x.e.start) ? "" : hm(new Date(x.s)) }));
+    return json(await this.indicadores({ graficos: a.graficos === true || a.graficos === "true", compromissos: appointments, semResposta: failures }));
   }
 
   /** Os anexos (os nomes e quantos; o conteúdo nunca sai por aqui). */
   async _anexos(a, ctx, now) {
-    const itens = Object.values(this.arquivos ? this.arquivos.ler().itens : {}).filter((it) => it.tipo !== "documento"); // A foto de um documento não aparece aqui
-    if (!itens.length) return "Nenhum anexo no CronologIA.";
+    const items = Object.values(this.arquivos ? this.arquivos.ler().itens : {}).filter((it) => it.tipo !== "documento"); // A foto de um documento não aparece aqui
+    if (!items.length) return "Nenhum anexo no CronologIA.";
     const ix = this.index(now);
     const cad = new Map((ix.catalog || []).map((c) => [`${c.cal}|${c.uid || c.summary}`, c]));
-    const nomeDe = (it) => (cad.get(it.chave) ? cad.get(it.chave).summary : it.titulo || "(fora da agenda)");
-    const base = (it) => ({ item: nomeDe(it), tipo: KINDS[it.tipo].label, ...(cad.get(it.chave) ? { id: cad.get(it.chave).key } : {}) });
-    const q = linha(a.item, 300);
-    if (!q) return json(itens.map((it) => ({ ...base(it), anexos: it.arquivos.length })));
+    const nameOf = (it) => (cad.get(it.chave) ? cad.get(it.chave).summary : it.titulo || "(fora da agenda)");
+    const base = (it) => ({ item: nameOf(it), tipo: KINDS[it.tipo].label, ...(cad.get(it.chave) ? { id: cad.get(it.chave).key } : {}) });
+    const q = row(a.item, 300);
+    if (!q) return json(items.map((it) => ({ ...base(it), anexos: it.arquivos.length })));
     const n = foldText(q);
-    const achados = itens.filter((it) => q === it.chave || q.startsWith(`${it.chave}|`) || (n && foldText(nomeDe(it)).includes(n)));
-    if (!achados.length) return `Nenhum item com anexos parecido com «${q}».`;
-    const formato = (m) => (m === "application/pdf" ? "PDF" : m.split("/")[1].replace("jpeg", "jpg").toUpperCase());
+    const findings = items.filter((it) => q === it.chave || q.startsWith(`${it.chave}|`) || (n && foldText(nameOf(it)).includes(n)));
+    if (!findings.length) return `Nenhum item com anexos parecido com «${q}».`;
+    const fmtKind = (m) => (m === "application/pdf" ? "PDF" : m.split("/")[1].replace("jpeg", "jpg").toUpperCase());
     return json(
-      achados.map((it) => ({
+      findings.map((it) => ({
         ...base(it),
-        anexos: it.arquivos.map((f) => ({ nome: f.nome, ...(f.rotulo ? { rotulo: ROTULOS[it.tipo][f.rotulo] } : {}), formato: formato(f.mime), tamanho_kb: Math.max(1, Math.round(f.tamanho / 1024)), em: ymd(new Date(f.em)) })),
+        anexos: it.arquivos.map((f) => ({ nome: f.nome, ...(f.rotulo ? { rotulo: LABELS[it.tipo][f.rotulo] } : {}), formato: fmtKind(f.mime), tamanho_kb: Math.max(1, Math.round(f.tamanho / 1024)), em: ymd(new Date(f.em)) })),
       })),
     );
   }
 
   async _feriados(a, ctx, now) {
-    if (this.store.data.app.feriados === false) throw erro("Os feriados estão desligados no CronologIA (ligue com cronologia_mudar_opcoes, feriados true).");
-    const hoje = startOfDay(now);
-    let lista;
+    if (this.store.data.app.feriados === false) throw error("Os feriados estão desligados no CronologIA (ligue com cronologia_mudar_opcoes, feriados true).");
+    const today = startOfDay(now);
+    let itemList;
     if (a.de || a.ate) {
-      const de = a.de ? parseDia(a.de, hoje, "de") : hoje;
-      const ate = a.ate ? parseDia(a.ate, hoje, "ate", { desde: de }) : addDays(de, 365);
-      if (ate < de) throw erro("ate antes de de.");
-      if ((ate - de) / DAY > MAX_DIAS) throw erro(`Período grande demais: até ${MAX_DIAS} dias.`);
-      lista = feriadosEntre(ymd(de), ymd(ate));
-    } else lista = proximosFeriados(hoje, Math.max(1, Math.min(50, Math.round(Number(a.quantos) || 5))));
-    if (!lista.length) return "Nenhum feriado nacional nesse período.";
-    return lista.map((f) => `${f.data} (${WEEKDAY[fromYmd(f.data).getDay()]}): ${f.nome}`).join("\n");
+      const src = a.de ? parseDay(a.de, today, "de") : today;
+      const until = a.ate ? parseDay(a.ate, today, "ate", { desde: src }) : addDays(src, 365);
+      if (until < src) throw error("ate antes de de.");
+      if ((until - src) / DAY > MAX_DAYS) throw error(`Período grande demais: até ${MAX_DAYS} dias.`);
+      itemList = feriadosEntre(ymd(src), ymd(until));
+    } else itemList = proximosFeriados(today, Math.max(1, Math.min(50, Math.round(Number(a.quantos) || 5))));
+    if (!itemList.length) return "Nenhum feriado nacional nesse período.";
+    return itemList.map((f) => `${f.data} (${WEEKDAY[fromYmd(f.data).getDay()]}): ${f.nome}`).join("\n");
   }
 
   async _cadastros(a, ctx, now) {
     const ix = this.index(now);
     const p = this.padrao();
     const st = this.placarOn();
-    const nomeCal = new Map(this.calendarios().map((c) => [c.id, c.nome]));
-    const calendarios = this.calendarios().map((c) => {
+    const calName = new Map(this.calendarios().map((c) => [c.id, c.nome]));
+    const calendarList = this.calendarios().map((c) => {
       const r = { id: c.id, nome: c.nome, pode: c.cria ? ["criar", ...(c.edita || c.apaga ? ["editar"] : []), ...(c.apaga ? ["apagar"] : [])].join(", ") : "só ler" };
       if (p && p.id === c.id) r.padrao = true;
       if (c.oculto) r.oculto = true;
@@ -2459,24 +2459,24 @@ export class Ferramentas {
       return r;
     });
     // Only what is of one room (the routines and the maintenances have rooms; the rest has none)
-    const comodo = foldText(String(a.comodo || "")).trim();
-    const doComodo = (c) => !comodo || (c.rooms || []).some((r) => foldText(r).trim() === comodo);
-    const cadastrados = (ix.catalog || []).filter(doComodo).slice(0, 300).map((c) => {
+    const room = foldText(String(a.comodo || "")).trim();
+    const ofRoom = (c) => !room || (c.rooms || []).some((r) => foldText(r).trim() === room);
+    const registeredItems = (ix.catalog || []).filter(ofRoom).slice(0, 300).map((c) => {
       const r = { id: c.key, tipo: KINDS[c.kind].label, nome: c.summary, quando: c.time || (periodInfo(c.period) ? periodInfo(c.period).when : "dia todo") };
-      r.repete = c.kind === "manutencao" ? `a cada ${cadaLabel(c).replace("\u00a0", " ")}` : c.after ? `volta ${everyLabel(c.after)} depois de feita` : c.rrule ? repeteTexto(c.rrule) : "uma vez";
+      r.repete = c.kind === "manutencao" ? `a cada ${eachLabel(c).replace("\u00a0", " ")}` : c.after ? `volta ${everyLabel(c.after)} depois de feita` : c.rrule ? repeatText(c.rrule) : "uma vez";
       r.proxima = c.next;
       if (c.late) r.atrasada = true;
-      Object.assign(r, this._quemFaz(c.who, c.reveza));
+      Object.assign(r, this._whoDoes(c.who, c.reveza));
       if (c.dose) r.dose = c.dose;
       if (c.alto) r.tocar_no_silencioso = true;
       if (c.kind === "remedio") {
-        const mi = this._medInfoDe(c.summary, c.who);
+        const mi = this._medInfoFrom(c.summary, c.who);
         if (mi) {
           r.info_medica = mi.resumo;
           if (mi.confere === false && mi.aviso_dose) r.aviso_dose = mi.aviso_dose;
         }
-        const casa = this.emCasa(ix, c.summary, c.who);
-        if (casa) r.em_casa = casa;
+        const home = this.atHome(ix, c.summary, c.who);
+        if (home) r.em_casa = home;
       }
       if (c.value != null) r.valor = c.value;
       if (st && c.points) r.pontos = c.points;
@@ -2484,17 +2484,17 @@ export class Ferramentas {
       if (c.equips && c.equips.length) r.equipamentos = c.equips;
       if (c.carro) r.carro = c.carro; // A manutenção pelos quilômetros
       Object.assign(r, this._como(c));
-      r.calendario = nomeCal.get(c.cal) || c.cal;
+      r.calendario = calName.get(c.cal) || c.cal;
       return r;
     });
     // Each person with their calendar (where an appointment of theirs goes)
     const w = this.calendarios().filter((c) => c.cria && !c.fora);
-    const calDe = (n) => {
+    const calOf = (n) => {
       const pc = personCalendar(n, this.store.data.app.people || {}, w.map((c) => ({ id: c.id, name: c.nome })));
       const c = pc && w.find((x) => x.id === pc.id);
       return c ? ` (calendário ${c.nome})` : "";
     };
-    const out = { calendarios, cadastrados, pessoas: (ix.people || []).map((x) => (x.pet ? `${x.name} (pet)` : `${x.name}${calDe(x.name)}`)) };
+    const out = { calendarios: calendarList, cadastrados: registeredItems, pessoas: (ix.people || []).map((x) => (x.pet ? `${x.name} (pet)` : `${x.name}${calOf(x.name)}`)) };
     out.placar = st ? { participantes: st.participants, demeritos: (this.store.data.app.demerits || []).map((d) => ({ nome: d.title, pontos: d.points })) } : "desligado";
     return json(out);
   }
@@ -2503,23 +2503,23 @@ export class Ferramentas {
     const st = this.placarOn();
     if (!st) return "O placar está desligado no CronologIA (Mais › Configurações › Placar).";
     const s = this.home.scoreIndex(now.getTime());
-    const limite = Math.max(1, Math.min(100, Math.round(Number(a.limite) || 30)));
+    const limit = Math.max(1, Math.min(100, Math.round(Number(a.limite) || 30)));
     const last = (end) => ymd(addDays(fromYmd(end), -1));
-    const quando = (iso) => {
+    const when = (iso) => {
       const d = new Date(iso);
       return `${dm(ymd(d))} ${hm(d)}`;
     };
-    const inteiro = (v, nome, min, max, padrao) => {
-      if (v == null || v === "") return padrao;
+    const integer = (v, name, min, max, defaultValue) => {
+      if (v == null || v === "") return defaultValue;
       const n = Number(v);
-      if (!Number.isInteger(n) || n < min || n > max) throw erro(`${nome}: um número inteiro de ${min} a ${max}.`);
+      if (!Number.isInteger(n) || n < min || n > max) throw error(`${name}: um número inteiro de ${min} a ${max}.`);
       return n;
     };
-    const antes = inteiro(a.antes, "antes", 0, 104, 0);
-    const nAnteriores = inteiro(a.anteriores, "anteriores", 1, 104, 5);
+    const before = integer(a.antes, "antes", 0, 104, 0);
+    const nPrevious = integer(a.anteriores, "anteriores", 1, 104, 5);
     const hist = this.store.data.score.history || [];
-    const linhaDo = (l) => {
-      const r = { quando: quando(l.at), tipo: l.type, pessoa: l.who, pontos: l.points, o_que: l.title || "" };
+    const rowDo = (l) => {
+      const r = { quando: when(l.at), tipo: l.type, pessoa: l.who, pontos: l.points, o_que: l.title || "" };
       if (l.from) r.de = l.from;
       if (l.by) r.por = l.by;
       if (l.via) r.via = l.via;
@@ -2527,33 +2527,33 @@ export class Ferramentas {
       if (l.key && this.store.pointsByKey(l.key)) r.id = l.key;
       return r;
     };
-    const premio = (p) => p.reward || Object.entries(p.prizes || {}).map(([n, t]) => `${n}: ${t}`).join(" · ") || null;
+    const prize = (p) => p.reward || Object.entries(p.prizes || {}).map(([n, t]) => `${n}: ${t}`).join(" · ") || null;
     // Um período que já fechou, com o extrato dele
-    if (antes > 0) {
-      const h = hist[antes - 1];
-      if (!h) throw erro(hist.length ? `Há ${plural(hist.length, "período anterior", "períodos anteriores")}: antes vai de 1 a ${hist.length}.` : "Ainda não há período anterior: o placar começou neste.");
+    if (before > 0) {
+      const h = hist[before - 1];
+      if (!h) throw error(hist.length ? `Há ${plural(hist.length, "período anterior", "períodos anteriores")}: antes vai de 1 a ${hist.length}.` : "Ainda não há período anterior: o placar começou neste.");
       const ms = (d) => new Date(`${d}T00:00:00`).getTime();
-      const pontos = h.totals || {};
-      const r = { periodo: { de: h.start, ate: last(h.end), antes }, pontos, vencedor: h.winner || (Object.values(pontos).some((p) => p) ? "empate" : "ninguém pontuou") };
+      const pointList = h.totals || {};
+      const r = { periodo: { de: h.start, ate: last(h.end), antes: before }, pontos: pointList, vencedor: h.winner || (Object.values(pointList).some((p) => p) ? "empate" : "ninguém pontuou") };
       if (h.reward) r.premio = h.reward;
       if (h.winner) r.entregue = !!h.delivered;
-      r.extrato = this.home.scoreLog(0, limite, h.start, h.end).map(linhaDo);
+      r.extrato = this.home.scoreLog(0, limit, h.start, h.end).map(rowDo);
       r.extrato_total = this.store.logCount(ms(h.start), ms(h.end));
       return json(r);
     }
-    const extrato = this.home.scoreLog(0, limite, s.current.start, s.current.end).map(linhaDo);
+    const bankStatement = this.home.scoreLog(0, limit, s.current.start, s.current.end).map(rowDo);
     const out = {
       periodo: { nome: s.current.label, de: s.current.start, ate: last(s.current.end) },
       pontos: Object.fromEntries(s.rows.map((r) => [r.name, r.points])),
       lider: s.leader || (s.rows.some((r) => r.points) ? "empate" : "ninguém pontuou"),
     };
-    if (premio(s.current)) out.premio = premio(s.current);
-    if (premio(s.next)) out.premio_do_proximo = premio(s.next);
-    out.extrato = extrato;
+    if (prize(s.current)) out.premio = prize(s.current);
+    if (prize(s.next)) out.premio_do_proximo = prize(s.next);
+    out.extrato = bankStatement;
     out.extrato_total = s.log_count;
     if (s.mesada_agora && s.mesada_agora.length) out.mesada = s.mesada_agora.map((m) => ({ pessoa: m.nome, ate_agora: m.valor, ...(m.saldo === undefined ? {} : { no_cofrinho: m.saldo }), ...(m.quer ? { quer_comprar: m.quer, custa: m.custa, falta: m.falta } : {}) }));
-    out.anteriores = hist.slice(0, nAnteriores).map((h, i) => ({ antes: i + 1, de: h.start, ate: last(h.end), vencedor: h.winner || "empate", pontos: h.totals, ...(h.mesada ? { mesada: h.mesada } : {}), ...(h.reward ? { premio: h.reward } : {}), ...(h.winner ? { entregue: !!h.delivered } : {}) }));
-    if (hist.length > nAnteriores) out.anteriores_total = hist.length;
+    out.anteriores = hist.slice(0, nPrevious).map((h, i) => ({ antes: i + 1, de: h.start, ate: last(h.end), vencedor: h.winner || "empate", pontos: h.totals, ...(h.mesada ? { mesada: h.mesada } : {}), ...(h.reward ? { premio: h.reward } : {}), ...(h.winner ? { entregue: !!h.delivered } : {}) }));
+    if (hist.length > nPrevious) out.anteriores_total = hist.length;
     out.demeritos = (this.store.data.app.demerits || []).map((d) => ({ nome: d.title, pontos: d.points }));
     return json(out);
   }
@@ -2561,213 +2561,213 @@ export class Ferramentas {
   // ---------------------------------------------------------------- writing
 
   async _criar_compromisso(a, ctx, now) {
-    const tipo = a.tipo == null || a.tipo === "" ? "compromisso" : String(a.tipo);
-    if (!TIPOS.includes(tipo)) throw erro(`tipo inválido: ${a.tipo}. Use: ${TIPOS.join(", ")}.`);
-    const titulo = linha(a.titulo, 200);
-    if (!titulo) throw erro("Falta o titulo.");
+    const kind = a.tipo == null || a.tipo === "" ? "compromisso" : String(a.tipo);
+    if (!KIND_LIST.includes(kind)) throw error(`tipo inválido: ${a.tipo}. Use: ${KIND_LIST.join(", ")}.`);
+    const title = row(a.titulo, 200);
+    if (!title) throw error("Falta o titulo.");
     // fields of other models: a wrong call says so instead of losing them
     const so = { dose: ["remedio"], quem: ["compromisso", "remedio", "rotina", "manutencao"], pontos: ["rotina", "manutencao"], periodo: ["rotina"], volta_dias: ["rotina"], pular_feriados: ["rotina"], tocar_no_silencioso: ["remedio"], como_se_faz: ["remedio", "rotina", "manutencao"], avisar_antes: ["compromisso"], chegar: ["compromisso"], valor: ["conta"], ultima_vez: ["manutencao"], a_cada_km: ["manutencao"], carro: ["manutencao"], km_ultima_vez: ["manutencao"] };
-    for (const [campo, tipos] of Object.entries(so)) if (a[campo] != null && a[campo] !== "" && !tipos.includes(tipo)) throw erro(`${campo} só vale para tipo ${tipos.join(" ou ")}.`);
-    const hoje = startOfDay(now);
-    const noMes = noMesPedido(a.no_mes);
-    const dia = fromYmd(noFimDoMes(ymd(parseDia(a.data, hoje, "data", { desde: addDays(hoje, -60) })), noMes, ymd(hoje)));
-    const inicio = a.inicio ? parseHora(a.inicio, "inicio") : null;
-    const fim = a.fim ? parseHora(a.fim, "fim") : null;
-    if (fim && !inicio) throw erro("fim sem inicio: mande o inicio também (ou nenhum dos dois, para o dia todo).");
-    if (a.data_fim && inicio) throw erro("data_fim é só para o dia todo; com horário, use fim (passando da meia-noite, termina no dia seguinte).");
+    for (const [field, kinds] of Object.entries(so)) if (a[field] != null && a[field] !== "" && !kinds.includes(kind)) throw error(`${field} só vale para tipo ${kinds.join(" ou ")}.`);
+    const today = startOfDay(now);
+    const inMonth = inRequestedMonth(a.no_mes);
+    const day = fromYmd(atMonthEnd(ymd(parseDay(a.data, today, "data", { desde: addDays(today, -60) })), inMonth, ymd(today)));
+    const start = a.inicio ? parseTime(a.inicio, "inicio") : null;
+    const end = a.fim ? parseTime(a.fim, "fim") : null;
+    if (end && !start) throw error("fim sem inicio: mande o inicio também (ou nenhum dos dois, para o dia todo).");
+    if (a.data_fim && start) throw error("data_fim é só para o dia todo; com horário, use fim (passando da meia-noite, termina no dia seguinte).");
     // The appointment of a person goes to the calendar of the person
-    const cal = a.calendario ? this.calendario(a.calendario, true) : tipo === "compromisso" ? (linha(a.quem) ? this.daPessoa(linha(a.quem, 40)) : this.padrao()) : this.doModelo(tipo);
-    if (!cal) throw erro("Nenhum calendário do Home Assistant aceita eventos novos.");
+    const cal = a.calendario ? this.calendario(a.calendario, true) : kind === "compromisso" ? (row(a.quem) ? this.ofPerson(row(a.quem, 40)) : this.padrao()) : this.ofModel(kind);
+    if (!cal) throw error("Nenhum calendário do Home Assistant aceita eventos novos.");
     let k = null;
-    if (a.revezam != null && tipo !== "rotina") throw erro("revezam só vale para rotina.");
-    if (tipo !== "compromisso") {
-      k = { kind: tipo, notes: texto(a.notas) };
-      const who = linha(a.quem, 40);
-      const pontos = Math.max(0, Math.min(1000, Math.round(Number(a.pontos) || 0)));
-      if (tipo === "remedio") {
-        if (!inicio) throw erro("Remédio precisa do horário (inicio). Em mais de um horário, chame uma vez para cada um.");
-        Object.assign(k, { dose: linha(a.dose, 80), who, alert: true, ...(a.tocar_no_silencioso === true ? { alto: true } : {}) });
-      } else if (tipo === "rotina") {
-        Object.assign(k, { who, points: pontos, period: "", rooms: [], equips: [] });
+    if (a.revezam != null && kind !== "rotina") throw error("revezam só vale para rotina.");
+    if (kind !== "compromisso") {
+      k = { kind: kind, notes: text(a.notas) };
+      const who = row(a.quem, 40);
+      const pointList = Math.max(0, Math.min(1000, Math.round(Number(a.pontos) || 0)));
+      if (kind === "remedio") {
+        if (!start) throw error("Remédio precisa do horário (inicio). Em mais de um horário, chame uma vez para cada um.");
+        Object.assign(k, { dose: row(a.dose, 80), who, alert: true, ...(a.tocar_no_silencioso === true ? { alto: true } : {}) });
+      } else if (kind === "rotina") {
+        Object.assign(k, { who, points: pointList, period: "", rooms: [], equips: [] });
         if (a.periodo) {
-          if (inicio) throw erro("periodo é para a rotina sem horário (sem inicio).");
-          if (!periodInfo(a.periodo)) throw erro(`periodo inválido: ${a.periodo}. Use: ${PERIODS.map((p) => p.id).join(", ")}.`);
+          if (start) throw error("periodo é para a rotina sem horário (sem inicio).");
+          if (!periodInfo(a.periodo)) throw error(`periodo inválido: ${a.periodo}. Use: ${PERIODS.map((p) => p.id).join(", ")}.`);
           k.period = a.periodo;
         }
         if (a.volta_dias != null && a.volta_dias !== "") {
           const n = Math.round(Number(a.volta_dias));
-          if (!(n >= 1 && n <= 365)) throw erro("volta_dias: de 1 a 365.");
+          if (!(n >= 1 && n <= 365)) throw error("volta_dias: de 1 a 365.");
           Object.assign(k, { after: { n, unit: "dias" }, history: [] });
         }
         if (a.pular_feriados === true) k.skipHolidays = true;
-        const ordem = a.revezam == null ? [] : this._revezam(a.revezam);
-        if (ordem.length) {
-          if (who) throw erro("Mande quem ou revezam, um dos dois.");
-          if (a.repete === "nao" && !k.after) throw erro("Só reveza a rotina que se repete.");
-          k.reveza = ordem;
+        const order = a.revezam == null ? [] : this._revezam(a.revezam);
+        if (order.length) {
+          if (who) throw error("Mande quem ou revezam, um dos dois.");
+          if (a.repete === "nao" && !k.after) throw error("Só reveza a rotina que se repete.");
+          k.reveza = order;
         }
-      } else if (tipo === "conta") {
-        if (inicio) throw erro("Conta fica no dia todo do vencimento (sem inicio).");
+      } else if (kind === "conta") {
+        if (start) throw error("Conta fica no dia todo do vencimento (sem inicio).");
         k.value = typeof a.valor === "number" ? Math.round(a.valor * 100) / 100 : parseMoney(a.valor);
-        if (!(k.value > 0)) throw erro("Conta precisa do valor (em reais).");
+        if (!(k.value > 0)) throw error("Conta precisa do valor (em reais).");
       } else {
-        if (inicio || a.data_fim) throw erro("Manutenção fica no dia todo (sem inicio nem data_fim).");
-        const every = a.a_cada ? this.cadaManutencao(a.a_cada) : { n: 6, unit: "meses" };
-        const ultima = a.ultima_vez ? parseDia(a.ultima_vez, hoje, "ultima_vez", { limite: hoje }) : hoje;
-        if (ultima > hoje) throw erro("ultima_vez não pode ser depois de hoje.");
-        Object.assign(k, { who, every, warn: 7, history: a.data && !a.ultima_vez ? [] : [ymd(ultima)], points: pontos, rooms: [], equips: [] });
-        Object.assign(k, this._kmPedido(a, {}, ymd(ultima)));
+        if (start || a.data_fim) throw error("Manutenção fica no dia todo (sem inicio nem data_fim).");
+        const every = a.a_cada ? this.eachMaintenance(a.a_cada) : { n: 6, unit: "meses" };
+        const last = a.ultima_vez ? parseDay(a.ultima_vez, today, "ultima_vez", { limite: today }) : today;
+        if (last > today) throw error("ultima_vez não pode ser depois de hoje.");
+        Object.assign(k, { who, every, warn: 7, history: a.data && !a.ultima_vez ? [] : [ymd(last)], points: pointList, rooms: [], equips: [] });
+        Object.assign(k, this._kmRequest(a, {}, ymd(last)));
       }
     }
     // the repetition: the defaults of the screen's forms
-    const moves = tipo === "manutencao" || !!(k && k.after);
-    const padrao = moves ? "nao" : tipo === "remedio" || tipo === "rotina" ? "diario" : tipo === "conta" ? "mensal" : "nao";
-    const repete = a.repete == null || a.repete === "" ? (noMes ? "mensal" : padrao) : String(a.repete);
-    if (!(repete in REPETE)) throw erro(`repete inválido: ${a.repete}. Use: ${Object.keys(REPETE).join(", ")}.`);
-    if (moves && repete !== "nao") throw erro(tipo === "manutencao" ? "Manutenção se repete pelo a_cada (sem repete)." : "Rotina com volta_dias não usa repete.");
-    if (moves && tipo === "rotina" && a.a_cada) throw erro("Rotina com volta_dias não usa a_cada.");
-    if (tipo === "conta" && !["nao", "mensal", "anual"].includes(repete)) throw erro("Conta: repete nao, mensal ou anual (ou a_cada).");
+    const moves = kind === "manutencao" || !!(k && k.after);
+    const defaultValue = moves ? "nao" : kind === "remedio" || kind === "rotina" ? "diario" : kind === "conta" ? "mensal" : "nao";
+    const repeats = a.repete == null || a.repete === "" ? (inMonth ? "mensal" : defaultValue) : String(a.repete);
+    if (!(repeats in REPEATS)) throw error(`repete inválido: ${a.repete}. Use: ${Object.keys(REPEATS).join(", ")}.`);
+    if (moves && repeats !== "nao") throw error(kind === "manutencao" ? "Manutenção se repete pelo a_cada (sem repete)." : "Rotina com volta_dias não usa repete.");
+    if (moves && kind === "rotina" && a.a_cada) throw error("Rotina com volta_dias não usa a_cada.");
+    if (kind === "conta" && !["nao", "mensal", "anual"].includes(repeats)) throw error("Conta: repete nao, mensal ou anual (ou a_cada).");
     // A regra da agenda: a do a_cada ou a do repete (o repete de início não conta contra o a_cada)
-    const cada = moves ? null : this.cadaPedido(a) || cadaDaRegra(REPETE[repete]);
-    if (a.repete_ate && !cada) throw erro("repete_ate sem repete.");
-    if (noMes && !(cada && cada.unit === "meses")) throw erro(SO_MENSAL);
+    const each = moves ? null : this.eachRequest(a) || ruleEach(REPEATS[repeats]);
+    if (a.repete_ate && !each) throw error("repete_ate sem repete.");
+    if (inMonth && !(each && each.unit === "meses")) throw error(MONTHLY_ONLY);
 
-    const ev = { summary: titulo };
-    const description = k ? buildDescription(k) : texto(a.notas, 8000);
+    const ev = { summary: title };
+    const description = k ? buildDescription(k) : text(a.notas, 8000);
     if (description) ev.description = description;
-    if (linha(a.local)) ev.location = linha(a.local, 500);
-    let allDay = !inicio;
-    let first = dia;
-    if (tipo === "manutencao") {
+    if (row(a.local)) ev.location = row(a.local, 500);
+    let allDay = !start;
+    let first = day;
+    if (kind === "manutencao") {
       // the next one: the date asked or the last time plus the interval (as Nova manutenção does)
-      first = a.data ? dia : addEvery(fromYmd(k.history[0]), k.every);
+      first = a.data ? day : addEvery(fromYmd(k.history[0]), k.every);
       if (k.km) first = fromYmd(this.home.carros.proxima(k, ymd(first), +now));
       ev.start = ymd(first);
       ev.end = ymd(addDays(first, 1));
       allDay = true;
     } else if (allDay) {
-      const last = a.data_fim ? parseDia(a.data_fim, hoje, "data_fim", { desde: dia }) : dia;
-      if (last < dia) throw erro("data_fim vem antes da data.");
-      ev.start = ymd(dia);
+      const last = a.data_fim ? parseDay(a.data_fim, today, "data_fim", { desde: day }) : day;
+      if (last < day) throw error("data_fim vem antes da data.");
+      ev.start = ymd(day);
       ev.end = ymd(addDays(last, 1));
     } else {
-      let s = at(dia, inicio);
+      let s = at(day, start);
       // a dose or chore starting today at a time already gone starts at the next one (no late dose this morning)
-      if ((tipo === "remedio" || tipo === "rotina") && cada && s < now && ymd(dia) === ymd(hoje)) {
-        s = at(fromYmd(noFimDoMes(ymd(vezSeguinte(s, cada)), noMes)), inicio);
+      if ((kind === "remedio" || kind === "rotina") && each && s < now && ymd(day) === ymd(today)) {
+        s = at(fromYmd(atMonthEnd(ymd(nextTurn(s, each)), inMonth)), start);
         first = startOfDay(s);
       }
-      let e = fim ? at(startOfDay(s), fim) : new Date(s.getTime() + (tipo === "remedio" ? 15 : tipo === "rotina" ? 30 : 60) * 60000);
+      let e = end ? at(startOfDay(s), end) : new Date(s.getTime() + (kind === "remedio" ? 15 : kind === "rotina" ? 30 : 60) * 60000);
       if (e <= s) e = new Date(e.getFullYear(), e.getMonth(), e.getDate() + 1, e.getHours(), e.getMinutes()); // ends after midnight
       ev.start = isoWithOffset(s);
       ev.end = isoWithOffset(e);
     }
-    if (cada) {
-      let r = comFimDoMes(rruleDe(cada), noMes);
+    if (each) {
+      let r = withMonthEnd(rruleOf(each), inMonth);
       if (a.repete_ate) {
-        const end = parseDia(a.repete_ate, hoje, "repete_ate", { desde: startOfDay(first) });
-        if (end < first) throw erro("repete_ate vem antes do começo.");
+        const end = parseDay(a.repete_ate, today, "repete_ate", { desde: startOfDay(first) });
+        if (end < first) throw error("repete_ate vem antes do começo.");
         r += allDay ? `;UNTIL=${ymd(end).replace(/-/g, "")}` : `;UNTIL=${utcStamp(new Date(end.getFullYear(), end.getMonth(), end.getDate(), 23, 59, 59))}`;
       }
-      ev.rrule = noDiaCerto(r, ymd(dia)); // a data pedida: a dose do dia 31 pode começar no último do mês seguinte
+      ev.rrule = onRightDay(r, ymd(day)); // a data pedida: a dose do dia 31 pode começar no último do mês seguinte
     }
-    const avisar = this._avisarAntes(a, cal, allDay);
-    const sair = this._chegar(a, ev.location, allDay);
-    const folha = await this._folhaPedida(a);
-    const antes = await this.iguais(cal, ev);
-    await this.createEvent(cal.id, ev, { ...(avisar == null ? {} : { avisar }), ...(sair == null ? {} : { sair }), ...(folha ? { folha } : {}) });
-    const id = await this.idCriado(cal, ev, "", antes);
-    this.log.info(`CorrerIA: ${ctx.cliente}${ctx.nome ? ` (${ctx.nome})` : ""} criou ${titulo} em ${cal.id}`);
-    return `Criado: ${this.linhaEvento(cal, ev)}.${folha ? ` Como se faz: ${folha.titulo}.` : ""} ${id ? `id: ${id}` : "O id aparece em cronologia_agenda."}`;
+    const notify = this._notifyBefore(a, cal, allDay);
+    const leave = this._chegar(a, ev.location, allDay);
+    const sheet = await this._requestedSheet(a);
+    const before = await this.iguais(cal, ev);
+    await this.createEvent(cal.id, ev, { ...(notify == null ? {} : { avisar: notify }), ...(leave == null ? {} : { sair: leave }), ...(sheet ? { folha: sheet } : {}) });
+    const id = await this.createdId(cal, ev, "", before);
+    this.log.info(`CorrerIA: ${ctx.cliente}${ctx.nome ? ` (${ctx.nome})` : ""} criou ${title} em ${cal.id}`);
+    return `Criado: ${this.eventRow(cal, ev)}.${sheet ? ` Como se faz: ${sheet.titulo}.` : ""} ${id ? `id: ${id}` : "O id aparece em cronologia_agenda."}`;
   }
 
   /** O avisar_antes pedido, em minutos; null tira; undefined: não veio. */
-  _avisarAntes(a, cal, allDay) {
+  _notifyBefore(a, cal, allDay) {
     if (a.avisar_antes == null || a.avisar_antes === "") return undefined;
-    const min = antesPedido(a.avisar_antes);
-    if (min === undefined) throw erro(`avisar_antes inválido: ${a.avisar_antes}. Exemplos: 10 minutos, 1 hora, 2 dias, no dia, nao.`);
+    const min = requestedBefore(a.avisar_antes);
+    if (min === undefined) throw error(`avisar_antes inválido: ${a.avisar_antes}. Exemplos: 10 minutos, 1 hora, 2 dias, no dia, nao.`);
     if (min == null) return null;
-    if (jaAvisa(this.store.data.calendars, cal.id) === true) throw erro(`O calendário ${cal.nome} já avisa no celular por outro aplicativo: mande sem avisar_antes (muda em cronologia_mudar_calendario).`);
-    if (allDay ? min % 1440 : !min) throw erro(allDay ? "Num compromisso de dia todo, avisar_antes é em dias, ou no dia." : "avisar_antes no dia só vale num compromisso de dia todo.");
+    if (jaAvisa(this.store.data.calendars, cal.id) === true) throw error(`O calendário ${cal.nome} já avisa no celular por outro aplicativo: mande sem avisar_antes (muda em cronologia_mudar_calendario).`);
+    if (allDay ? min % 1440 : !min) throw error(allDay ? "Num compromisso de dia todo, avisar_antes é em dias, ou no dia." : "avisar_antes no dia só vale num compromisso de dia todo.");
     return min;
   }
 
   /** O chegar pedido, em minutos antes do começo; null tira; undefined: não veio. */
   _chegar(a, location, allDay) {
     if (a.chegar == null || a.chegar === "") return undefined;
-    const min = chegarPedido(a.chegar);
-    if (min === undefined) throw erro(`chegar inválido: ${a.chegar}. Exemplos: na hora, 10 minutos antes, 2 horas antes, nao.`);
+    const min = arriveOrder(a.chegar);
+    if (min === undefined) throw error(`chegar inválido: ${a.chegar}. Exemplos: na hora, 10 minutos antes, 2 horas antes, nao.`);
     if (min == null) return null;
-    if (!podeSair({ location, allDay })) throw erro("chegar só vale num compromisso com horário e com o local de verdade (não pela internet).");
-    if (!this.home.sair.tem()) throw erro(NAO_SAIR);
-    if (this.store.data.app.sair_on !== true) throw erro("A Hora de sair está desligada: ligue com cronologia_mudar_opcoes, hora_de_sair.");
+    if (!canLeave({ location, allDay })) throw error("chegar só vale num compromisso com horário e com o local de verdade (não pela internet).");
+    if (!this.home.sair.tem()) throw error(DO_NOT_LEAVE);
+    if (this.store.data.app.sair_on !== true) throw error("A Hora de sair está desligada: ligue com cronologia_mudar_opcoes, hora_de_sair.");
     return min;
   }
 
   /** O a_cada de uma manutenção ("6 meses") em {n, unit}. */
-  cadaManutencao(v) {
-    const every = tempoPedido(v);
-    if (!every) throw erro(`a_cada inválido: ${v}. Exemplos: 15 dias, 2 semanas, 6 meses, 1 ano.`);
+  eachMaintenance(v) {
+    const every = askedInterval(v);
+    if (!every) throw error(`a_cada inválido: ${v}. Exemplos: 15 dias, 2 semanas, 6 meses, 1 ano.`);
     return every;
   }
 
   /** O a_cada pedido ("2 semanas") em {n, unit}; sem ele, null. Com o repete junto, os dois têm de dizer o mesmo (semanal com 2 semanas). */
-  cadaPedido(a) {
+  eachRequest(a) {
     if (a.a_cada == null || a.a_cada === "") return null;
-    const e = cadaVale(tempoPedido(a.a_cada));
-    if (!e) throw erro(`a_cada inválido: ${a.a_cada}. Exemplos: 10 dias, 2 semanas, 3 meses, 1 ano (${MAXIMOS}).`);
-    const r = a.repete ? cadaDaRegra(REPETE[a.repete]) : null;
-    if (a.repete && (!r || r.unit !== e.unit)) throw erro("Mande a_cada ou repete, não os dois.");
+    const e = eachValid(askedInterval(a.a_cada));
+    if (!e) throw error(`a_cada inválido: ${a.a_cada}. Exemplos: 10 dias, 2 semanas, 3 meses, 1 ano (${MAXIMUMS}).`);
+    const r = a.repete ? ruleEach(REPEATS[a.repete]) : null;
+    if (a.repete && (!r || r.unit !== e.unit)) throw error("Mande a_cada ou repete, não os dois.");
     return e;
   }
 
   async _editar_compromisso(a, ctx, now) {
-    const campos = ["titulo", "data", "inicio", "fim", "dia_todo", "local", "notas", "quem", "revezam", "dose", "pontos", "comodos", "pular_feriados", "tocar_no_silencioso", "avisar_antes", "chegar", "valor", "repete", "no_mes", "a_cada", "repete_ate", ...(this.home.carros.ligado() ? ["a_cada_km", "carro", "km_ultima_vez"] : []), ...(this.home.como.ligado() || a.como_se_faz != null ? ["como_se_faz"] : [])];
-    if (!campos.some((c) => c in a)) throw erro(`Diga o que muda: ${campos.join(", ")}.`);
-    const escopo = a.escopo || "este";
-    if (!["este", "este_e_proximos"].includes(escopo)) throw erro("escopo: este ou este_e_proximos.");
-    const { cal, raw } = await this.acharEvento(a.id);
-    if (!raw.uid) throw erro("Esse evento não muda por aqui: o calendário não dá um identificador para ele.");
-    if (!(cal.edita || (cal.cria && cal.apaga))) throw erro(`O calendário ${cal.nome} não deixa mudar eventos.`);
+    const fields = ["titulo", "data", "inicio", "fim", "dia_todo", "local", "notas", "quem", "revezam", "dose", "pontos", "comodos", "pular_feriados", "tocar_no_silencioso", "avisar_antes", "chegar", "valor", "repete", "no_mes", "a_cada", "repete_ate", ...(this.home.carros.ligado() ? ["a_cada_km", "carro", "km_ultima_vez"] : []), ...(this.home.como.ligado() || a.como_se_faz != null ? ["como_se_faz"] : [])];
+    if (!fields.some((c) => c in a)) throw error(`Diga o que muda: ${fields.join(", ")}.`);
+    const scope = a.escopo || "este";
+    if (!["este", "este_e_proximos"].includes(scope)) throw error("escopo: este ou este_e_proximos.");
+    const { cal, raw } = await this.findEvent(a.id);
+    if (!raw.uid) throw error("Esse evento não muda por aqui: o calendário não dá um identificador para ele.");
+    if (!(cal.edita || (cal.cria && cal.apaga))) throw error(`O calendário ${cal.nome} não deixa mudar eventos.`);
     const k = parseKind(raw.description);
     const kind = k ? k.kind : "compromisso";
     const so = { quem: ["remedio", "rotina", "manutencao"], dose: ["remedio"], pontos: ["rotina", "manutencao"], comodos: ["rotina", "manutencao"], como_se_faz: ["remedio", "rotina", "manutencao"], valor: ["conta"], revezam: ["rotina"] };
-    for (const [campo, tipos] of Object.entries(so)) if (campo in a && !tipos.includes(kind)) throw erro(`${campo} só vale num evento de ${tipos.map((t) => KINDS[t].label.toLowerCase()).join(" ou ")}${k ? `; este é ${KINDS[kind].label.toLowerCase()}` : ""}.`);
+    for (const [field, kinds] of Object.entries(so)) if (field in a && !kinds.includes(kind)) throw error(`${field} só vale num evento de ${kinds.map((t) => KINDS[t].label.toLowerCase()).join(" ou ")}${k ? `; este é ${KINDS[kind].label.toLowerCase()}` : ""}.`);
     // Estas duas não têm regra na agenda: a manutenção se repete pelo a_cada (o A cada da janela), e a rotina que volta depois de feita, pelo
     // volta_dias (com uma regra junto, ela aparecia duas vezes)
-    const manut = kind === "manutencao";
-    if (manut && ("repete" in a || "repete_ate" in a || "no_mes" in a)) throw erro("Manutenção se repete pelo a_cada (sem repete).");
-    if (k && k.after) for (const campo of ["repete", "no_mes", "a_cada", "repete_ate"]) if (campo in a) throw erro(`Rotina com volta_dias não usa ${campo}.`);
-    const folha = await this._folhaPedida(a);
-    const como = folha === undefined ? "" : folha ? ` Como se faz: ${folha.titulo}.` : " Sem o Como se faz.";
-    if (folha !== undefined && campos.every((c) => c === "como_se_faz" || !(c in a))) {
+    const maintenance = kind === "manutencao";
+    if (maintenance && ("repete" in a || "repete_ate" in a || "no_mes" in a)) throw error("Manutenção se repete pelo a_cada (sem repete).");
+    if (k && k.after) for (const field of ["repete", "no_mes", "a_cada", "repete_ate"]) if (field in a) throw error(`Rotina com volta_dias não usa ${field}.`);
+    const sheet = await this._requestedSheet(a);
+    const how = sheet === undefined ? "" : sheet ? ` Como se faz: ${sheet.titulo}.` : " Sem o Como se faz.";
+    if (sheet !== undefined && fields.every((c) => c === "como_se_faz" || !(c in a))) {
       // Só a folha, que é da rotina inteira: a agenda fica como está
-      this.home.como.guarda(cal.id, raw.uid, folha);
+      this.home.como.guarda(cal.id, raw.uid, sheet);
       this.log.info(`CorrerIA: ${ctx.cliente}${ctx.nome ? ` (${ctx.nome})` : ""} mudou o Como se faz de ${raw.summary} em ${cal.id}`);
-      return `Alterado: ${this.linhaEvento(cal, raw)}.${como} id: ${occurrenceKey(cal.id, raw)}`;
+      return `Alterado: ${this.eventRow(cal, raw)}.${how} id: ${occurrenceKey(cal.id, raw)}`;
     }
-    const hoje = startOfDay(now);
+    const today = startOfDay(now);
     const wasAllDay = isDay(raw.start);
     const s0 = new Date(msOf(raw.start));
     const e0 = new Date(msOf(raw.end));
     // Numa série no fim do mês (a de agora ou a pedida), a data nova vai para o dia certo do mês dela; num dia só, não
-    const noMes = noMesPedido(a.no_mes);
-    const daSerie = "repete_ate" in a || escopo === "este_e_proximos" || !raw.recurrence_id;
-    const noFim = noMes || (a.repete === undefined && !a.a_cada && daSerie ? fimDoMes(raw.rrule) : "");
-    const day = fromYmd(noFimDoMes(ymd("data" in a ? parseDia(a.data, hoje, "data", { desde: addDays(hoje, -60) }) : s0), noFim));
-    if (a.dia_todo === true && (a.inicio || a.fim)) throw erro("dia_todo com inicio ou fim: escolha um.");
+    const inMonth = inRequestedMonth(a.no_mes);
+    const ofSeries = "repete_ate" in a || scope === "este_e_proximos" || !raw.recurrence_id;
+    const atEnd = inMonth || (a.repete === undefined && !a.a_cada && ofSeries ? monthEnd(raw.rrule) : "");
+    const day = fromYmd(atMonthEnd(ymd("data" in a ? parseDay(a.data, today, "data", { desde: addDays(today, -60) }) : s0), atEnd));
+    if (a.dia_todo === true && (a.inicio || a.fim)) throw error("dia_todo com inicio ou fim: escolha um.");
     const allDay = a.dia_todo === true || (!a.inicio && wasAllDay);
-    if (allDay && a.dia_todo === false) throw erro("Para tirar do dia todo, mande o inicio.");
-    if (allDay && a.fim) throw erro("Para pôr horário num evento de dia todo, mande o inicio.");
-    const ev = { summary: "titulo" in a ? linha(a.titulo, 200) || raw.summary : raw.summary };
+    if (allDay && a.dia_todo === false) throw error("Para tirar do dia todo, mande o inicio.");
+    if (allDay && a.fim) throw error("Para pôr horário num evento de dia todo, mande o inicio.");
+    const ev = { summary: "titulo" in a ? row(a.titulo, 200) || raw.summary : raw.summary };
     if (allDay) {
       const len = wasAllDay ? Math.max(1, Math.round((startOfDay(e0) - startOfDay(s0)) / DAY)) : 1;
       ev.start = ymd(day);
       ev.end = ymd(addDays(day, len));
     } else {
-      const s = at(day, a.inicio ? parseHora(a.inicio, "inicio") : hm(s0));
+      const s = at(day, a.inicio ? parseTime(a.inicio, "inicio") : hm(s0));
       let e;
-      if (a.fim) e = at(day, parseHora(a.fim, "fim"));
+      if (a.fim) e = at(day, parseTime(a.fim, "fim"));
       else if (!wasAllDay) e = new Date(s.getTime() + (e0 - s0)); // the same length
       else e = new Date(s.getTime() + (kind === "remedio" ? 15 : kind === "rotina" ? 30 : 60) * 60000);
       if (e <= s) e = new Date(e.getFullYear(), e.getMonth(), e.getDate() + 1, e.getHours(), e.getMinutes());
@@ -2777,171 +2777,171 @@ export class Ferramentas {
     let description;
     if (k) {
       const nk = { ...k };
-      if ("notas" in a) nk.notes = texto(a.notas);
-      if ("quem" in a) [nk.who, nk.reveza] = [linha(a.quem, 40), null];
+      if ("notas" in a) nk.notes = text(a.notas);
+      if ("quem" in a) [nk.who, nk.reveza] = [row(a.quem, 40), null];
       if ("revezam" in a) {
-        const ordem = this._revezam(a.revezam);
-        if (ordem.length && linha(a.quem)) throw erro("Mande quem ou revezam, um dos dois.");
-        if (ordem.length && !raw.rrule && !nk.after) throw erro("Só reveza a rotina que se repete.");
-        nk.reveza = ordem;
-        if (ordem.length) nk.who = "";
+        const order = this._revezam(a.revezam);
+        if (order.length && row(a.quem)) throw error("Mande quem ou revezam, um dos dois.");
+        if (order.length && !raw.rrule && !nk.after) throw error("Só reveza a rotina que se repete.");
+        nk.reveza = order;
+        if (order.length) nk.who = "";
       }
-      if ("dose" in a) nk.dose = linha(a.dose, 80);
+      if ("dose" in a) nk.dose = row(a.dose, 80);
       if ("pontos" in a) nk.points = Math.max(0, Math.min(1000, Math.round(Number(a.pontos) || 0)));
       if ("pular_feriados" in a) {
-        if (nk.kind !== "rotina") throw erro("pular_feriados só vale para rotina.");
+        if (nk.kind !== "rotina") throw error("pular_feriados só vale para rotina.");
         nk.skipHolidays = a.pular_feriados === true;
       }
       if ("tocar_no_silencioso" in a) {
-        if (nk.kind !== "remedio") throw erro("tocar_no_silencioso só vale para remédio.");
+        if (nk.kind !== "remedio") throw error("tocar_no_silencioso só vale para remédio.");
         nk.alto = a.tocar_no_silencioso === true;
       }
       // Os cômodos (o Selecionar de Mais › Rotinas e a IA), pelo nome; uma lista ou "A; B"
       if ("comodos" in a) {
-        const lista = (Array.isArray(a.comodos) ? a.comodos : String(a.comodos || "").split(";")).map((s) => linha(String(s || "").replace(/;/g, ","), 60)).filter(Boolean);
-        const uns = lista.filter((s, i) => lista.findIndex((x) => foldText(x) === foldText(s)) === i).slice(0, 40);
-        nk.rooms = uns;
-        nk.room = uns[0] || "";
+        const itemList = (Array.isArray(a.comodos) ? a.comodos : String(a.comodos || "").split(";")).map((s) => row(String(s || "").replace(/;/g, ","), 60)).filter(Boolean);
+        const ones = itemList.filter((s, i) => itemList.findIndex((x) => foldText(x) === foldText(s)) === i).slice(0, 40);
+        nk.rooms = ones;
+        nk.room = ones[0] || "";
       }
       if ("valor" in a) {
         nk.value = typeof a.valor === "number" ? Math.round(a.valor * 100) / 100 : parseMoney(a.valor);
-        if (!(nk.value > 0)) throw erro(`valor inválido: ${a.valor}.`);
+        if (!(nk.value > 0)) throw error(`valor inválido: ${a.valor}.`);
       }
-      if (manut && a.a_cada) nk.every = this.cadaManutencao(a.a_cada);
+      if (maintenance && a.a_cada) nk.every = this.eachMaintenance(a.a_cada);
       if (["a_cada_km", "carro", "km_ultima_vez"].some((c) => c in a)) {
-        if (!manut) throw erro("a_cada_km, carro e km_ultima_vez só valem para manutenção.");
-        const era = [nk.km, nk.carro, nk.kmFeita].join("|");
+        if (!maintenance) throw error("a_cada_km, carro e km_ultima_vez só valem para manutenção.");
+        const was = [nk.km, nk.carro, nk.kmFeita].join("|");
         if (a.a_cada_km === 0) Object.assign(nk, { km: 0, carro: "", kmFeita: null });
-        else Object.assign(nk, this._kmPedido(a, nk, (nk.history || [])[0] || ymd(hoje)));
+        else Object.assign(nk, this._kmRequest(a, nk, (nk.history || [])[0] || ymd(today)));
         // sem uma data pedida, a próxima vai para o dia da conta nova
-        if (!("data" in a) && era !== [nk.km, nk.carro, nk.kmFeita].join("|")) {
-          const dia = fromYmd(this.home.carros.proxima(nk, nk.history && nk.history[0] ? ymd(addEvery(fromYmd(nk.history[0]), nk.every)) : ev.start.slice(0, 10), +now));
-          Object.assign(ev, allDay ? { start: ymd(dia), end: ymd(addDays(dia, 1)) } : {});
+        if (!("data" in a) && was !== [nk.km, nk.carro, nk.kmFeita].join("|")) {
+          const day = fromYmd(this.home.carros.proxima(nk, nk.history && nk.history[0] ? ymd(addEvery(fromYmd(nk.history[0]), nk.every)) : ev.start.slice(0, 10), +now));
+          Object.assign(ev, allDay ? { start: ymd(day), end: ymd(addDays(day, 1)) } : {});
         }
       }
       description = buildDescription(nk);
-    } else description = "notas" in a ? texto(a.notas, 8000) : raw.description || "";
+    } else description = "notas" in a ? text(a.notas, 8000) : raw.description || "";
     if (description) ev.description = description;
-    const loc = "local" in a ? linha(a.local, 500) : raw.location || "";
+    const loc = "local" in a ? row(a.local, 500) : raw.location || "";
     if (loc) ev.location = loc;
-    const antes = this.linhaEvento(cal, raw);
-    for (const campo of ["avisar_antes", "chegar"]) if (k && campo in a) throw erro(`${campo} só vale num compromisso; este é ${KINDS[kind].label.toLowerCase()}.`);
-    const avisar = this._avisarAntes(a, cal, allDay);
-    const sair = this._chegar(a, ev.location, allDay);
-    const avisos = { ...(avisar === undefined ? {} : { avisar }), ...(sair === undefined ? {} : { sair }), ...(folha === undefined ? {} : { folha }) };
+    const before = this.eventRow(cal, raw);
+    for (const field of ["avisar_antes", "chegar"]) if (k && field in a) throw error(`${field} só vale num compromisso; este é ${KINDS[kind].label.toLowerCase()}.`);
+    const notify = this._notifyBefore(a, cal, allDay);
+    const leave = this._chegar(a, ev.location, allDay);
+    const notices = { ...(notify === undefined ? {} : { avisar: notify }), ...(leave === undefined ? {} : { sair: leave }), ...(sheet === undefined ? {} : { folha: sheet }) };
     // A repetição nova, deste dia em diante (nao: a série acaba neste dia)
-    let regra = null;
+    let ruleDef = null;
     // A conta do dia 31, aberta em 28 de fevereiro, continua do dia 31; em outra data, é do dia dela
-    const mudouDia = ymd(day) !== ymd(s0);
-    const certa = (r) => noDiaCerto(r, ymd(day), mudouDia ? 0 : diaDoFim(raw.rrule));
-    const cada = manut ? null : this.cadaPedido(a);
-    if ("repete" in a || "repete_ate" in a || cada || noMes) {
+    const dayChanged = ymd(day) !== ymd(s0);
+    const right = (r) => onRightDay(r, ymd(day), dayChanged ? 0 : endDay(raw.rrule));
+    const each = maintenance ? null : this.eachRequest(a);
+    if ("repete" in a || "repete_ate" in a || each || inMonth) {
       // Só com o repete_ate, a regra de agora inteira (os dias da semana e o «a cada 2»), sem o fim dela
-      const agora = String(raw.rrule || "").replace(/^RRULE:/, "").split(";").filter((x) => x && !/^(UNTIL|COUNT)=/.test(x)).join(";");
-      const freq = agora.split(";").find((x) => x.startsWith("FREQ=")) || "";
-      const r = a.repete !== undefined ? a.repete : cada ? Object.keys(REPETE).find((k) => REPETE[k] && cadaDaRegra(REPETE[k]).unit === cada.unit) : noMes && noMes !== "dia" && freq !== REPETE.mensal ? "mensal" : freq ? "igual" : null;
-      if (r === null) throw erro("Diga a repetição: repete.");
-      if (r !== "igual" && !(r in REPETE)) throw erro(`repete: ${Object.keys(REPETE).join(", ")}.`);
-      const fim = r === "nao" ? (raw.rrule ? day : null) : a.repete_ate ? parseDia(a.repete_ate, hoje, "repete_ate", { desde: startOfDay(day) }) : null;
-      if (r === "nao" && !raw.rrule) throw erro("Esse evento não se repete.");
-      if (fim && fim < day) throw erro("repete_ate vem antes deste dia.");
-      let base = r === "nao" ? freq : cada ? rruleDe(cada) : r === "igual" ? agora : REPETE[r];
-      if (!base) throw erro("Diga a repetição: repete.");
-      if (noMes && (r === "nao" || (cadaDaRegra(base) || {}).unit !== "meses")) throw erro(SO_MENSAL);
-      if (noMes) base = comFimDoMes(base, noMes);
-      regra = certa(base + (!fim ? "" : allDay ? `;UNTIL=${ymd(fim).replace(/-/g, "")}` : `;UNTIL=${utcStamp(new Date(fim.getFullYear(), fim.getMonth(), fim.getDate(), 23, 59, 59))}`));
+      const now = String(raw.rrule || "").replace(/^RRULE:/, "").split(";").filter((x) => x && !/^(UNTIL|COUNT)=/.test(x)).join(";");
+      const freq = now.split(";").find((x) => x.startsWith("FREQ=")) || "";
+      const r = a.repete !== undefined ? a.repete : each ? Object.keys(REPEATS).find((k) => REPEATS[k] && ruleEach(REPEATS[k]).unit === each.unit) : inMonth && inMonth !== "dia" && freq !== REPEATS.mensal ? "mensal" : freq ? "igual" : null;
+      if (r === null) throw error("Diga a repetição: repete.");
+      if (r !== "igual" && !(r in REPEATS)) throw error(`repete: ${Object.keys(REPEATS).join(", ")}.`);
+      const end = r === "nao" ? (raw.rrule ? day : null) : a.repete_ate ? parseDay(a.repete_ate, today, "repete_ate", { desde: startOfDay(day) }) : null;
+      if (r === "nao" && !raw.rrule) throw error("Esse evento não se repete.");
+      if (end && end < day) throw error("repete_ate vem antes deste dia.");
+      let base = r === "nao" ? freq : each ? rruleOf(each) : r === "igual" ? now : REPEATS[r];
+      if (!base) throw error("Diga a repetição: repete.");
+      if (inMonth && (r === "nao" || (ruleEach(base) || {}).unit !== "meses")) throw error(MONTHLY_ONLY);
+      if (inMonth) base = withMonthEnd(base, inMonth);
+      ruleDef = right(base + (!end ? "" : allDay ? `;UNTIL=${ymd(end).replace(/-/g, "")}` : `;UNTIL=${utcStamp(new Date(end.getFullYear(), end.getMonth(), end.getDate(), 23, 59, 59))}`));
     }
     // one day of a series (as the screen asks Só este / Este e os próximos)
     const repeats = !!raw.recurrence_id;
-    let nota = "";
-    let novoId = null;
+    let note = "";
+    let newIdFor = null;
     if (cal.edita) {
-      const opts = { ...avisos };
+      const opts = { ...notices };
       if (repeats) {
         opts.recurrence_id = raw.recurrence_id;
-        if (escopo === "este_e_proximos") {
+        if (scope === "este_e_proximos") {
           opts.recurrence_range = "THISANDFUTURE";
-          ev.rrule = certa(raw.rrule);
-          nota = " (este e os próximos)";
-        } else nota = " (só este dia)";
-      } else if (raw.rrule) ev.rrule = mudouDia ? certa(raw.rrule) : raw.rrule; // a série toda: no mesmo dia, as vezes que já foram ficam
-      if (regra !== null) {
-        ev.rrule = regra;
+          ev.rrule = right(raw.rrule);
+          note = " (este e os próximos)";
+        } else note = " (só este dia)";
+      } else if (raw.rrule) ev.rrule = dayChanged ? right(raw.rrule) : raw.rrule; // a série toda: no mesmo dia, as vezes que já foram ficam
+      if (ruleDef !== null) {
+        ev.rrule = ruleDef;
         if (repeats) {
           opts.recurrence_id = raw.recurrence_id;
           opts.recurrence_range = "THISANDFUTURE";
-          nota = " (este e os próximos)";
+          note = " (este e os próximos)";
         }
       }
       // «este e os próximos» pode virar uma série nova: outra que já havia com o mesmo título e hora não é ela
-      const havia = opts.recurrence_range ? await this.iguais(cal, ev) : [];
+      const existed = opts.recurrence_range ? await this.iguais(cal, ev) : [];
       await this.updateEvent(cal.id, raw.uid, ev, opts);
       // Read again (a calendar may give "este e os próximos" another uid): the Desfazer of the Selecionar uses it
-      novoId = (await this.idCriado(cal, ev, raw.uid)) || (await this.idCriado(cal, ev, "", havia)) || (repeats ? occurrenceKey(cal.id, raw) : occurrenceKey(cal.id, { uid: raw.uid, start: ev.start }));
+      newIdFor = (await this.createdId(cal, ev, raw.uid)) || (await this.createdId(cal, ev, "", existed)) || (repeats ? occurrenceKey(cal.id, raw) : occurrenceKey(cal.id, { uid: raw.uid, start: ev.start }));
     } else {
       // a calendar that can't change events (the Google one in Home Assistant): a new one and the old one out, like
       // the screen does (data/swap-event.js); a repeating one is the whole series, starting on the day that was edited
-      if (raw.rrule || regra !== null) {
-        ev.rrule = regra !== null ? regra : certa(raw.rrule);
-        nota = " (a série recomeça neste dia)";
+      if (raw.rrule || ruleDef !== null) {
+        ev.rrule = ruleDef !== null ? ruleDef : right(raw.rrule);
+        note = " (a série recomeça neste dia)";
       }
-      const novo = await this.updateEvent(cal.id, raw.uid, ev, { antes: raw, ...avisos });
-      novoId = await this.idCriado(cal, ev, novo && novo.uid);
+      const newItem = await this.updateEvent(cal.id, raw.uid, ev, { antes: raw, ...notices });
+      newIdFor = await this.createdId(cal, ev, newItem && newItem.uid);
     }
     this.log.info(`CorrerIA: ${ctx.cliente}${ctx.nome ? ` (${ctx.nome})` : ""} mudou ${raw.summary} em ${cal.id}`);
-    return `Alterado${nota}: ${this.linhaEvento(cal, ev)}. Antes: ${antes}.${como}${novoId ? ` id: ${novoId}` : ""}`;
+    return `Alterado${note}: ${this.eventRow(cal, ev)}. Antes: ${before}.${how}${newIdFor ? ` id: ${newIdFor}` : ""}`;
   }
 
   async _ferias(a, ctx, now) {
-    const atual = cleanAway(this.store.data.app.away);
+    const current = cleanAway(this.store.data.app.away);
     if (a.cancelar === true) {
-      if (!atual) throw erro("Não há férias marcadas.");
+      if (!current) throw error("Não há férias marcadas.");
       this.setApp({ away: null });
-      return `Férias canceladas (eram de ${dm(atual.from)} a ${dm(atual.to)}): as rotinas, as tarefas e a manutenção voltam.`;
+      return `Férias canceladas (eram de ${dm(current.from)} a ${dm(current.to)}): as rotinas, as tarefas e a manutenção voltam.`;
     }
-    if (!a.de || !a.ate) throw erro("Diga de e ate (as datas das férias), ou cancelar.");
-    const hoje = startOfDay(now);
-    const de = parseDia(a.de, hoje, "de");
-    const v = cleanAway({ from: ymd(de), to: ymd(parseDia(a.ate, hoje, "ate", { desde: de })) });
-    if (!v) throw erro("As datas das férias não valem: ate vem depois de de, em até um ano.");
-    if (v.to < ymd(hoje)) throw erro("Essas férias já passaram.");
+    if (!a.de || !a.ate) throw error("Diga de e ate (as datas das férias), ou cancelar.");
+    const today = startOfDay(now);
+    const src = parseDay(a.de, today, "de");
+    const v = cleanAway({ from: ymd(src), to: ymd(parseDay(a.ate, today, "ate", { desde: src })) });
+    if (!v) throw error("As datas das férias não valem: ate vem depois de de, em até um ano.");
+    if (v.to < ymd(today)) throw error("Essas férias já passaram.");
     this.setApp({ away: v });
     this.log.info(`CorrerIA: ${ctx.cliente}${ctx.nome ? ` (${ctx.nome})` : ""} marcou as férias de ${v.from} a ${v.to}`);
-    return `Férias de ${dm(v.from)} a ${dm(v.to)}: as rotinas, as tarefas e a manutenção pausam; os remédios continuam.${atual ? ` Antes: de ${dm(atual.from)} a ${dm(atual.to)}.` : ""}`;
+    return `Férias de ${dm(v.from)} a ${dm(v.to)}: as rotinas, as tarefas e a manutenção pausam; os remédios continuam.${current ? ` Antes: de ${dm(current.from)} a ${dm(current.to)}.` : ""}`;
   }
 
   async _apagar_compromisso(a, ctx) {
-    const escopo = a.escopo || "este";
-    if (!["este", "este_e_proximos", "todos"].includes(escopo)) throw erro("escopo: este, este_e_proximos ou todos.");
-    const { cal, raw } = await this.acharEvento(a.id);
-    if (!raw.uid) throw erro("Esse evento não sai por aqui: o calendário não dá um identificador para ele.");
-    if (!cal.apaga) throw erro(`O calendário ${cal.nome} não deixa apagar eventos.`);
+    const scope = a.escopo || "este";
+    if (!["este", "este_e_proximos", "todos"].includes(scope)) throw error("escopo: este, este_e_proximos ou todos.");
+    const { cal, raw } = await this.findEvent(a.id);
+    if (!raw.uid) throw error("Esse evento não sai por aqui: o calendário não dá um identificador para ele.");
+    if (!cal.apaga) throw error(`O calendário ${cal.nome} não deixa apagar eventos.`);
     const repeats = !!raw.recurrence_id;
     const opts = {};
-    if (repeats && escopo !== "todos") {
+    if (repeats && scope !== "todos") {
       opts.recurrence_id = raw.recurrence_id;
-      if (escopo === "este_e_proximos") opts.recurrence_range = "THISANDFUTURE";
+      if (scope === "este_e_proximos") opts.recurrence_range = "THISANDFUTURE";
     }
-    const { apagado = "" } = (await this.deleteEvent(cal.id, raw.uid, { ...opts, antes: raw })) || {};
-    if (ctx.apagados && apagado) ctx.apagados.push(apagado); // O Desfazer do Selecionar
+    const { apagado: deleted = "" } = (await this.deleteEvent(cal.id, raw.uid, { ...opts, antes: raw })) || {};
+    if (ctx.apagados && deleted) ctx.apagados.push(deleted); // O Desfazer do Selecionar
     this.log.info(`CorrerIA: ${ctx.cliente}${ctx.nome ? ` (${ctx.nome})` : ""} apagou ${raw.summary} de ${cal.id}`);
-    const nota = !repeats ? "" : escopo === "todos" ? " (a série toda)" : escopo === "este_e_proximos" ? " (este e os próximos)" : " (só este dia)";
-    const orfas = Object.entries(this.home.preparos ? this.home.preparos.indice().feitos || {} : {}).find(([k, x]) => x.sumiu && `${k}|`.startsWith(`${cal.id}|${raw.uid}|`));
-    const sobra = orfas ? orfas[1].tarefas.filter((t) => !t.feita && !t.saiu).length : 0;
-    return `Apagado${nota}: ${this.linhaEvento(cal, raw)}.${apagado ? ` Para desfazer: cronologia_trazer_de_volta, id ${apagado}.` : ""}${sobra ? ` ${sobra === 1 ? "1 tarefa dos preparativos continua" : `${sobra} tarefas dos preparativos continuam`} no ResolvIA: pergunte se saem também (cronologia_apagar_preparativos, id ${orfas[0]}).` : ""}`;
+    const note = !repeats ? "" : scope === "todos" ? " (a série toda)" : scope === "este_e_proximos" ? " (este e os próximos)" : " (só este dia)";
+    const orphans = Object.entries(this.home.preparos ? this.home.preparos.indice().feitos || {} : {}).find(([k, x]) => x.sumiu && `${k}|`.startsWith(`${cal.id}|${raw.uid}|`));
+    const leftover = orphans ? orphans[1].tarefas.filter((t) => !t.feita && !t.saiu).length : 0;
+    return `Apagado${note}: ${this.eventRow(cal, raw)}.${deleted ? ` Para desfazer: cronologia_trazer_de_volta, id ${deleted}.` : ""}${leftover ? ` ${leftover === 1 ? "1 tarefa dos preparativos continua" : `${leftover} tarefas dos preparativos continuam`} no ResolvIA: pergunte se saem também (cronologia_apagar_preparativos, id ${orphans[0]}).` : ""}`;
   }
 
   /** Dados › Apagados. */
   async _apagados() {
-    const SAIU = { vez: "só este dia", proximos: "este e os próximos" };
-    const lista = this.apagados();
-    if (!lista.length) return "Nada apagado nos últimos 30 dias.";
+    const LEFT = { vez: "só este dia", proximos: "este e os próximos" };
+    const itemList = this.apagados();
+    if (!itemList.length) return "Nada apagado nos últimos 30 dias.";
     return json({
-      apagados: lista.map((x) => ({
+      apagados: itemList.map((x) => ({
         id: x.id,
-        evento: this.linhaEvento({ nome: x.calendario }, x),
+        evento: this.eventRow({ nome: x.calendario }, x),
         tipo: x.tipo === "evento" ? "compromisso" : x.tipo,
-        ...(x.rrule || x.escopo ? { saiu: SAIU[x.escopo] || "a série toda" } : {}),
+        ...(x.rrule || x.escopo ? { saiu: LEFT[x.escopo] || "a série toda" } : {}),
         apagado_em: `${ymd(new Date(x.em))} ${hm(new Date(x.em))}`,
         ...(x.sem ? { sem_calendario: "O calendário não existe mais: diga outro em calendario." } : {}),
       })),
@@ -2949,256 +2949,256 @@ export class Ferramentas {
   }
 
   async _trazer_de_volta(a, ctx) {
-    const x = this.apagados().find((i) => i.id === linha(a.id, 40));
-    if (!x) throw erro("Não está nos Apagados: já voltou, ou passou dos 30 dias. Veja cronologia_apagados.");
-    if (x.sem && !linha(a.calendario)) throw erro(`O calendário ${x.calendario} não existe mais. Diga outro em calendario: ${this.calendarios().filter((c) => c.cria && !c.fora).map((c) => c.nome).join(", ")}.`);
-    const cal = linha(a.calendario) ? this.calendario(a.calendario, true) : null;
+    const x = this.apagados().find((i) => i.id === row(a.id, 40));
+    if (!x) throw error("Não está nos Apagados: já voltou, ou passou dos 30 dias. Veja cronologia_apagados.");
+    if (x.sem && !row(a.calendario)) throw error(`O calendário ${x.calendario} não existe mais. Diga outro em calendario: ${this.calendarios().filter((c) => c.cria && !c.fora).map((c) => c.nome).join(", ")}.`);
+    const cal = row(a.calendario) ? this.calendario(a.calendario, true) : null;
     const r = await this.trazerDeVolta([x.id], cal ? cal.id : "");
-    if (r.falhas.length) throw erro(r.falhas[0].erro);
+    if (r.falhas.length) throw error(r.falhas[0].erro);
     this.log.info(`CorrerIA: ${ctx.cliente}${ctx.nome ? ` (${ctx.nome})` : ""} trouxe ${x.summary} de volta em ${cal ? cal.id : x.cal}`);
-    const dias = (motivo) => r.faltou.filter((f) => f.motivo === motivo).flatMap((f) => f.quais).join(", ");
-    const [igual, aMais] = [dias("dia_igual"), dias("dia_a_mais")];
-    return `${r.haviam ? "Já estava lá" : "De volta"}: ${this.linhaEvento({ nome: r.calendario }, x)}.${igual ? ` Ficou como nos outros dias: ${igual}.` : ""}${aMais ? ` Ficou a mais, e pode ser apagado: ${aMais}.` : ""}`;
+    const days = (reason) => r.faltou.filter((f) => f.motivo === reason).flatMap((f) => f.quais).join(", ");
+    const [isEqual, extra] = [days("dia_igual"), days("dia_a_mais")];
+    return `${r.haviam ? "Já estava lá" : "De volta"}: ${this.eventRow({ nome: r.calendario }, x)}.${isEqual ? ` Ficou como nos outros dias: ${isEqual}.` : ""}${extra ? ` Ficou a mais, e pode ser apagado: ${extra}.` : ""}`;
   }
 
   /** As cópias que ficaram no Google (data/old-copies.js). */
   async _copias_antigas(a, ctx) {
-    const lista = this.copias();
-    if (!lista.length) return "Nenhuma cópia antiga de rotina no calendário.";
-    if (a.tirar !== true) return json({ copias: lista.map((x) => ({ rotina: x.summary, dia: x.dia, calendario: this.calendario(x.cal).nome })) });
-    const r = await this.tirarCopias(lista.map((x) => x.key));
-    if (!r.sairam && r.erro) throw erro(r.erro);
+    const itemList = this.copias();
+    if (!itemList.length) return "Nenhuma cópia antiga de rotina no calendário.";
+    if (a.tirar !== true) return json({ copias: itemList.map((x) => ({ rotina: x.summary, dia: x.dia, calendario: this.calendario(x.cal).nome })) });
+    const r = await this.tirarCopias(itemList.map((x) => x.key));
+    if (!r.sairam && r.erro) throw error(r.erro);
     this.log.info(`CorrerIA: ${ctx.cliente}${ctx.nome ? ` (${ctx.nome})` : ""} tirou ${r.sairam} cópias antigas`);
     return `${plural(r.sairam, "cópia saiu", "cópias saíram")} do calendário${r.faltam ? ` e ${plural(r.faltam, "falta", "faltam")}. ${r.erro}` : "."}`;
   }
 
   /** "+10 pontos para Ana" when the action gave points (a key of the placar). */
-  pontosDe(key) {
+  pointsOfPerson(key) {
     const e = key && this.store.pointsByKey(key);
     if (!e) return "";
     // Feito por Todos, cada um com os pontos (as outras entradas: key|+N)
-    const outros = this.store.data.score.entries.filter((x) => x.key.startsWith(`${key}|+`)).map((x) => x.who);
-    return `; ${e.points > 0 ? "+" : ""}${plural(e.points, "ponto", "pontos")} para ${outros.length ? `cada um: ${[e.who, ...outros].join(", ")}` : e.who}`;
+    const otherItems = this.store.data.score.entries.filter((x) => x.key.startsWith(`${key}|+`)).map((x) => x.who);
+    return `; ${e.points > 0 ? "+" : ""}${plural(e.points, "ponto", "pontos")} para ${otherItems.length ? `cada um: ${[e.who, ...otherItems].join(", ")}` : e.who}`;
   }
 
   /** A conta do GerencIA com este id (gerencia|…). */
-  contaDoGerencia(id) {
-    if (!this.gerenciaOn()) throw erro("As contas do GerencIA estão desligadas no CronologIA (Mais › Configurações › Integrações).");
+  gerenciaAccount(id) {
+    if (!this.gerenciaOn()) throw error("As contas do GerencIA estão desligadas no CronologIA (Mais › Configurações › Integrações).");
     const cid = id.slice(9);
     const c = ((this.gerencia.state && this.gerencia.state.contas) || []).find((x) => x.id === cid);
-    if (!c) throw erro(`Conta do GerencIA não encontrada: ${cid}. Veja as contas em cronologia_resumo.`);
+    if (!c) throw error(`Conta do GerencIA não encontrada: ${cid}. Veja as contas em cronologia_resumo.`);
     return c;
   }
 
   /** Lembrar alguém: quem recebe, pelo nome (o inteiro ou o primeiro); quem pediu vai no aviso. */
   async _lembrar_alguem(a, ctx) {
-    const o = this.ocorrencia(linha(a.id, 600));
-    if (!o || !["rotina", "manutencao"].includes(o.k.kind)) throw erro(`Não achei essa rotina ou manutenção: ${linha(a.id, 600)}. Os ids estão em cronologia_resumo.`);
-    const nome = foldText(linha(a.pessoa, 40));
-    const todos = [...this.home.persons.values()];
-    const para = todos.find((p) => foldText(p.name) === nome) || todos.find((p) => nome && foldText(p.name).split(" ")[0] === nome);
-    if (!para) throw erro(`Não achei essa pessoa no Home Assistant: ${linha(a.pessoa, 40) || "(sem nome)"}. Há: ${todos.map((p) => p.name).join(", ")}.`);
+    const o = this.instance(row(a.id, 600));
+    if (!o || !["rotina", "manutencao"].includes(o.k.kind)) throw error(`Não achei essa rotina ou manutenção: ${row(a.id, 600)}. Os ids estão em cronologia_resumo.`);
+    const name = foldText(row(a.pessoa, 40));
+    const allItems = [...this.home.persons.values()];
+    const to = allItems.find((p) => foldText(p.name) === name) || allItems.find((p) => name && foldText(p.name).split(" ")[0] === name);
+    if (!to) throw error(`Não achei essa pessoa no Home Assistant: ${row(a.pessoa, 40) || "(sem nome)"}. Há: ${allItems.map((p) => p.name).join(", ")}.`);
     try {
-      const r = await this.lembrar(o.key, para.id, ctx.nome);
+      const r = await this.lembrar(o.key, to.id, ctx.nome);
       return `Lembrete enviado para o celular de ${r.para}: ${r.nome}.`;
     } catch (e) {
-      throw e.code ? erro(e.message) : e;
+      throw e.code ? error(e.message) : e;
     }
   }
 
   async _marcar_feito(a, ctx, now) {
-    const id = linha(a.id, 600);
-    if (!id) throw erro("Falta o id.");
-    const feito = a.feito !== false;
+    const id = row(a.id, 600);
+    if (!id) throw error("Falta o id.");
+    const done = a.feito !== false;
     const by = ctx.nome || ctx.cliente;
-    const quem = linha(a.quem, 40) || ctx.nome;
-    const comData = a.data != null && a.data !== "";
-    if (comData && !id.startsWith("gerencia|")) throw erro("data: só numa conta do GerencIA.");
+    const who = row(a.quem, 40) || ctx.nome;
+    const withDate = a.data != null && a.data !== "";
+    if (withDate && !id.startsWith("gerencia|")) throw error("data: só numa conta do GerencIA.");
     if (id.startsWith("gerencia|")) {
-      const c = this.contaDoGerencia(id);
-      if (comData && !feito) throw erro("Para desfazer, use feito false sem data.");
-      const dia = comData ? ymd(parseDia(a.data, startOfDay(now))) : "";
-      await this.gerencia.act(feito ? "pagar" : "desfazer", feito ? pagarCom(this.gerencia.state, { id: c.id, data: dia }, now) : { id: c.id });
-      return `${feito ? "Paga no GerencIA" : "Voltou para a pagar no GerencIA"}: ${c.descricao} · ${money(c.valor)} · vence ${dm(c.vencimento)}${dia ? ` · paga em ${dm(dia)}` : ""}.`;
+      const c = this.gerenciaAccount(id);
+      if (withDate && !done) throw error("Para desfazer, use feito false sem data.");
+      const day = withDate ? ymd(parseDay(a.data, startOfDay(now))) : "";
+      await this.gerencia.act(done ? "pagar" : "desfazer", done ? payWith(this.gerencia.state, { id: c.id, data: day }, now) : { id: c.id });
+      return `${done ? "Paga no GerencIA" : "Voltou para a pagar no GerencIA"}: ${c.descricao} · ${money(c.valor)} · vence ${dm(c.vencimento)}${day ? ` · paga em ${dm(day)}` : ""}.`;
     }
-    const o = this.ocorrencia(id);
+    const o = this.instance(id);
     const c = o ? this.home.marcaDe(o) : this.store.data.checks[id];
     if (!o) {
-      const p = partesId(id);
-      if (!feito && p && this.home.undo.has(`${p.cal}|${p.uid}`)) {
+      const p = partsId(id);
+      if (!done && p && this.home.undo.has(`${p.cal}|${p.uid}`)) {
         await this.home.maintUndo(p.cal, p.uid);
         return "Desfeito: a manutenção voltou para a data de antes.";
       }
       // a routine that already moved to its next date (done today): Desfazer brings it back
       if (c && c.moved) {
-        if (feito) return `Já estava ${c.skipped ? "pulada" : "feita"}: ${c.moved.summary || ""}.`;
+        if (done) return `Já estava ${c.skipped ? "pulada" : "feita"}: ${c.moved.summary || ""}.`;
         await this.home.check(id, false, by, c.kind);
         return `Desfeito: ${c.moved.summary || "a rotina"} volta para ${dm(String(c.moved.start).slice(0, 10))}.`;
       }
-      throw erro(`Não achei: ${id}. Os ids de remédios, rotinas, contas e manutenção estão em cronologia_resumo.`);
+      throw error(`Não achei: ${id}. Os ids de remédios, rotinas, contas e manutenção estão em cronologia_resumo.`);
     }
     const kind = o.k.kind;
-    const nome = o.raw.summary || "";
-    const feitoTxt = { remedio: "tomado", conta: "paga", rotina: "feita", manutencao: "feita" }[kind];
+    const name = o.raw.summary || "";
+    const doneTxt = { remedio: "tomado", conta: "paga", rotina: "feita", manutencao: "feita" }[kind];
     // who did it gets the points: someone out of the placar is a mistake worth saying
     const st = this.placarOn();
-    if (feito && linha(a.quem) && st && (kind === "rotina" || kind === "manutencao") && o.k.points > 0 && !this.home.quemGanha(quem).length) throw erro(`${a.quem} não está no placar. No placar: ${st.participants.join(", ")} (ou todos).`);
+    if (done && row(a.quem) && st && (kind === "rotina" || kind === "manutencao") && o.k.points > 0 && !this.home.whoWins(who).length) throw error(`${a.quem} não está no placar. No placar: ${st.participants.join(", ")} (ou todos).`);
     if (kind === "manutencao" && !o.raw.rrule) {
-      if (feito) {
-        if (a.km != null && (!o.k.km || !this.home.carros.ligado())) throw erro(`${nome} não conta os quilômetros: marque sem o km.`);
-        const r = await this.home.maintDone(o.cal, o.raw.uid, by, quem, 0, a.km ?? null).catch((err) => {
-          throw a.km != null ? erro(err.message) : err;
+      if (done) {
+        if (a.km != null && (!o.k.km || !this.home.carros.ligado())) throw error(`${name} não conta os quilômetros: marque sem o km.`);
+        const r = await this.home.maintDone(o.cal, o.raw.uid, by, who, 0, a.km ?? null).catch((err) => {
+          throw a.km != null ? error(err.message) : err;
         });
-        return `Feita: ${nome} (manutenção); a próxima ficou para ${dm(r.next)}${this.pontosDe(r.key)}.`;
+        return `Feita: ${name} (manutenção); a próxima ficou para ${dm(r.next)}${this.pointsOfPerson(r.key)}.`;
       }
       if (this.home.undo.has(`${o.cal}|${o.raw.uid}`)) {
         await this.home.maintUndo(o.cal, o.raw.uid);
-        return `Desfeito: ${nome} voltou para a data de antes.`;
+        return `Desfeito: ${name} voltou para a data de antes.`;
       }
-      throw erro(`${nome} não foi feita agora há pouco: só dá para desfazer até 30 minutos depois. Para mudar a data, use cronologia_editar_compromisso.`);
+      throw error(`${name} não foi feita agora há pouco: só dá para desfazer até 30 minutos depois. Para mudar a data, use cronologia_editar_compromisso.`);
     }
     // Feito em parte: 25, 50 or 75% of a routine; the rest goes to the next day
     if (a.parte != null) {
-      if (![25, 50, 75].includes(a.parte)) throw erro("parte: 25, 50 ou 75.");
-      if (kind !== "rotina") throw erro(`Só rotina se faz em parte; este é ${KINDS[kind].label.toLowerCase()}.`);
-      if (!feito) throw erro("Para desfazer, use feito false sem parte.");
-      if (c && !c.skipped && !c.part) return `Já estava feita: ${nome}.`;
-      const r = await this.home.part(o.key, a.parte / 100, by, quem);
-      if (r && r.ja) return `Já estava feita hoje: ${nome}.`;
+      if (![25, 50, 75].includes(a.parte)) throw error("parte: 25, 50 ou 75.");
+      if (kind !== "rotina") throw error(`Só rotina se faz em parte; este é ${KINDS[kind].label.toLowerCase()}.`);
+      if (!done) throw error("Para desfazer, use feito false sem parte.");
+      if (c && !c.skipped && !c.part) return `Já estava feita: ${name}.`;
+      const r = await this.home.part(o.key, a.parte / 100, by, who);
+      if (r && r.ja) return `Já estava feita hoje: ${name}.`;
       // what was left or less: the rest, done
-      if (!r || r.moved !== undefined) return `Feita por ${(this.store.data.checks[o.key] || {}).by || quem || by}: ${nome} (era o que faltava)${r && r.next ? `; volta em ${dm(r.next)}` : ""}${this.pontosDe(o.key)}.`;
-      return `Feita em parte (${a.parte}%) por ${quem || by}: ${nome}${r.points > 0 ? ` · +${r.points}` : ""}; o resto (${Math.round((1 - r.done) * 100)}%) fica para amanhã.`;
+      if (!r || r.moved !== undefined) return `Feita por ${(this.store.data.checks[o.key] || {}).by || who || by}: ${name} (era o que faltava)${r && r.next ? `; volta em ${dm(r.next)}` : ""}${this.pointsOfPerson(o.key)}.`;
+      return `Feita em parte (${a.parte}%) por ${who || by}: ${name}${r.points > 0 ? ` · +${r.points}` : ""}; o resto (${Math.round((1 - r.done) * 100)}%) fica para amanhã.`;
     }
-    if (feito && c && !c.skipped && !c.part) return `Já estava ${feitoTxt}: ${nome}.`;
-    if (!feito && !c) return `${nome} já estava ${kind === "remedio" ? "por tomar" : kind === "conta" ? "a pagar" : "a fazer"}.`;
-    const r = await this.home.check(o.key, feito, by, kind, quem);
-    if (r && r.ja) return `Já estava feita hoje: ${nome}.`;
-    if (!feito) return `Desfeito: ${nome} voltou para ${kind === "remedio" ? "por tomar" : kind === "conta" ? "a pagar" : "a fazer"}.`;
+    if (done && c && !c.skipped && !c.part) return `Já estava ${doneTxt}: ${name}.`;
+    if (!done && !c) return `${name} já estava ${kind === "remedio" ? "por tomar" : kind === "conta" ? "a pagar" : "a fazer"}.`;
+    const r = await this.home.check(o.key, done, by, kind, who);
+    if (r && r.ja) return `Já estava feita hoje: ${name}.`;
+    if (!done) return `Desfeito: ${name} voltou para ${kind === "remedio" ? "por tomar" : kind === "conta" ? "a pagar" : "a fazer"}.`;
     // a dose: whose it is; a chore: who did it
-    const quemTxt = kind === "remedio" ? "" : kind === "conta" ? "" : ` por ${(this.store.data.checks[o.key] || {}).by || quem || by}`;
-    const de = kind === "remedio" && o.k.who ? ` (${o.k.who})` : "";
-    return `${feitoTxt[0].toUpperCase()}${feitoTxt.slice(1)}${quemTxt}: ${nome}${de}${r && r.next ? `; volta em ${dm(r.next)}` : ""}${this.pontosDe(o.key)}.`;
+    const whoTxt = kind === "remedio" ? "" : kind === "conta" ? "" : ` por ${(this.store.data.checks[o.key] || {}).by || who || by}`;
+    const src = kind === "remedio" && o.k.who ? ` (${o.k.who})` : "";
+    return `${doneTxt[0].toUpperCase()}${doneTxt.slice(1)}${whoTxt}: ${name}${src}${r && r.next ? `; volta em ${dm(r.next)}` : ""}${this.pointsOfPerson(o.key)}.`;
   }
 
   async _pular(a, ctx) {
-    const id = linha(a.id, 600);
-    if (!id) throw erro("Falta o id.");
-    const o = this.ocorrencia(id);
-    if (!o) throw erro(`Não achei: ${id}. Os ids das rotinas e dos remédios de hoje estão em cronologia_resumo.`);
-    if (!["remedio", "rotina", "manutencao"].includes(o.k.kind)) throw erro(`Só rotina, manutenção ou remédio se pula; este é ${KINDS[o.k.kind].label.toLowerCase()}.`);
+    const id = row(a.id, 600);
+    if (!id) throw error("Falta o id.");
+    const o = this.instance(id);
+    if (!o) throw error(`Não achei: ${id}. Os ids das rotinas e dos remédios de hoje estão em cronologia_resumo.`);
+    if (!["remedio", "rotina", "manutencao"].includes(o.k.kind)) throw error(`Só rotina, manutenção ou remédio se pula; este é ${KINDS[o.k.kind].label.toLowerCase()}.`);
     const c = this.home.marcaDe(o);
-    if (c) throw erro(`Já está ${c.skipped ? (o.k.kind === "remedio" ? "pulado" : "pulada") : o.k.kind === "remedio" ? "tomado" : "feita"}: ${o.raw.summary}. Para desfazer, use cronologia_marcar_feito com feito false.`);
+    if (c) throw error(`Já está ${c.skipped ? (o.k.kind === "remedio" ? "pulado" : "pulada") : o.k.kind === "remedio" ? "tomado" : "feita"}: ${o.raw.summary}. Para desfazer, use cronologia_marcar_feito com feito false.`);
     const r = await this.home.skip(o.key, ctx.nome || ctx.cliente);
     return `Pulado: ${o.raw.summary}${r && r.next ? `; volta em ${dm(r.next)}` : ""}.`;
   }
 
   /** O Hoje (num atrasado; O Fazer hoje, numa futura) e o Amanhã da ficha, pelo home.toTomorrow da tela. */
   async _mudar_dia(a, ctx, now) {
-    const id = linha(a.id, 600);
-    if (!id) throw erro("Falta o id.");
-    if (id.startsWith("gerencia|")) return this.pagarEm(this.contaDoGerencia(id), a.para, now);
-    if (!["hoje", "amanha"].includes(a.para)) throw erro("para: hoje ou amanha.");
-    const o = this.ocorrencia(id);
-    if (!o) throw erro(`Não achei: ${id}. Os ids das rotinas de hoje e das atrasadas estão em cronologia_resumo.`);
-    if (!["rotina", "manutencao"].includes(o.k.kind)) throw erro(`Só uma rotina ou uma manutenção muda de dia assim; este é ${KINDS[o.k.kind].label.toLowerCase()}.`);
-    if (this.home.marcaDe(o)) throw erro(`Já está feita ou pulada: ${o.raw.summary}.`);
+    const id = row(a.id, 600);
+    if (!id) throw error("Falta o id.");
+    if (id.startsWith("gerencia|")) return this.payIn(this.gerenciaAccount(id), a.para, now);
+    if (!["hoje", "amanha"].includes(a.para)) throw error("para: hoje ou amanha.");
+    const o = this.instance(id);
+    if (!o) throw error(`Não achei: ${id}. Os ids das rotinas de hoje e das atrasadas estão em cronologia_resumo.`);
+    if (!["rotina", "manutencao"].includes(o.k.kind)) throw error(`Só uma rotina ou uma manutenção muda de dia assim; este é ${KINDS[o.k.kind].label.toLowerCase()}.`);
+    if (this.home.marcaDe(o)) throw error(`Já está feita ou pulada: ${o.raw.summary}.`);
     let r;
     try {
       r = await this.home.toTomorrow(o.cal, o.raw.uid, a.para === "hoje", (a.para === "hoje" || !o.raw.rrule) && o.raw.recurrence_id ? o.raw.recurrence_id : null);
     } catch (e) {
-      if (e && ["not_supported", "invalid_format", "not_found"].includes(e.code)) throw erro(`${e.message}.`);
+      if (e && ["not_supported", "invalid_format", "not_found"].includes(e.code)) throw error(`${e.message}.`);
       throw e;
     }
     return `${o.raw.summary}: fica para ${a.para === "hoje" ? "hoje" : "amanhã"} (${dm(r.next)}).`;
   }
 
   /** O Pagar hoje, o Pagar amanhã e o Outro dia da conta do GerencIA (o pagar_em da tela); os que já passaram saem junto. */
-  pagarEm(c, para, now) {
-    if (c.pago) throw erro(`Já está paga: ${c.descricao}.`);
-    const hoje = ymd(now);
-    const tira = foldText(para) === "nenhum";
-    const dia = tira ? "" : ymd(parseDia(para || "?", startOfDay(now), "para"));
-    if (dia && dia < hoje) throw erro("para: de hoje em diante. Uma conta que já foi paga: cronologia_marcar_feito, com data.");
-    if (dia > ymd(addDays(now, 364))) throw erro("para: até um ano na frente.");
-    const mapa = Object.fromEntries(Object.entries(this.store.data.app.pagar_em || {}).filter(([k, d]) => d >= hoje && k !== c.id));
-    if (dia) mapa[c.id] = dia;
-    this.setApp({ pagar_em: Object.keys(mapa).length ? mapa : null });
-    return `${c.descricao}: ${dia ? `a pagar em ${dm(dia)}` : "sem dia para pagar"} (vence ${dm(c.vencimento)}).`;
+  payIn(c, to, now) {
+    if (c.pago) throw error(`Já está paga: ${c.descricao}.`);
+    const today = ymd(now);
+    const strip = foldText(to) === "nenhum";
+    const day = strip ? "" : ymd(parseDay(to || "?", startOfDay(now), "para"));
+    if (day && day < today) throw error("para: de hoje em diante. Uma conta que já foi paga: cronologia_marcar_feito, com data.");
+    if (day > ymd(addDays(now, 364))) throw error("para: até um ano na frente.");
+    const mapData = Object.fromEntries(Object.entries(this.store.data.app.pagar_em || {}).filter(([k, d]) => d >= today && k !== c.id));
+    if (day) mapData[c.id] = day;
+    this.setApp({ pagar_em: Object.keys(mapData).length ? mapData : null });
+    return `${c.descricao}: ${day ? `a pagar em ${dm(day)}` : "sem dia para pagar"} (vence ${dm(c.vencimento)}).`;
   }
 
   /** O Prêmio de Recompensas (o mesmo para todos, ou um para cada pessoa), pelo store.setPrizes da tela. */
   async _definir_premio(a, ctx, now) {
     const st = this.placarOn();
-    if (!st) throw erro("O placar está desligado no CronologIA (Mais › Configurações › Placar).");
-    const qual = a.periodo == null || a.periodo === "" ? "este" : String(a.periodo);
-    if (!["este", "proximo"].includes(qual)) throw erro("periodo: este ou proximo.");
+    if (!st) throw error("O placar está desligado no CronologIA (Mais › Configurações › Placar).");
+    const which = a.periodo == null || a.periodo === "" ? "este" : String(a.periodo);
+    if (!["este", "proximo"].includes(which)) throw error("periodo: este ou proximo.");
     const s = this.home.scoreIndex(now.getTime());
-    const p = qual === "proximo" ? s.next : s.current;
-    const shared = linha(a.premio, 200);
-    const lista = Array.isArray(a.por_pessoa) ? a.por_pessoa : a.por_pessoa == null ? [] : null;
-    if (!lista) throw erro("por_pessoa: uma lista de {pessoa, premio}.");
+    const p = which === "proximo" ? s.next : s.current;
+    const shared = row(a.premio, 200);
+    const itemList = Array.isArray(a.por_pessoa) ? a.por_pessoa : a.por_pessoa == null ? [] : null;
+    if (!itemList) throw error("por_pessoa: uma lista de {pessoa, premio}.");
     const per = {};
-    for (const x of lista) {
-      const quem = this.home.participant(linha(x && x.pessoa, 40));
-      if (!quem) throw erro(`${(x && x.pessoa) || "(vazio)"} não está no placar. No placar: ${st.participants.join(", ")}.`);
-      const t = linha(x.premio, 200);
-      if (t) per[quem] = t;
+    for (const x of itemList) {
+      const who = this.home.participant(row(x && x.pessoa, 40));
+      if (!who) throw error(`${(x && x.pessoa) || "(vazio)"} não está no placar. No placar: ${st.participants.join(", ")}.`);
+      const t = row(x.premio, 200);
+      if (t) per[who] = t;
     }
     if (a.tirar === true) {
-      if (shared || Object.keys(per).length) throw erro("Com tirar, sem premio nem por_pessoa.");
+      if (shared || Object.keys(per).length) throw error("Com tirar, sem premio nem por_pessoa.");
       this.store.setPrizes(p.key, "", {});
     } else {
-      if (!shared && !Object.keys(per).length) throw erro("Mande o premio (o mesmo para quem vencer) ou por_pessoa (um para cada), ou tirar: true.");
-      if (shared && Object.keys(per).length) throw erro("Um dos dois: premio (o mesmo para todos) ou por_pessoa (um para cada).");
+      if (!shared && !Object.keys(per).length) throw error("Mande o premio (o mesmo para quem vencer) ou por_pessoa (um para cada), ou tirar: true.");
+      if (shared && Object.keys(per).length) throw error("Um dos dois: premio (o mesmo para todos) ou por_pessoa (um para cada).");
       this.store.setPrizes(p.key, shared, per);
     }
     this.home.changed();
-    const nome = qual === "proximo" ? "do próximo período" : "deste período";
-    if (a.tirar === true) return `Prêmio ${nome} (${p.label}) tirado.`;
-    return shared ? `Prêmio ${nome} (${p.label}): ${shared}. Quem vencer ganha; empate, ninguém leva.` : `Prêmios ${nome} (${p.label}): ${Object.entries(per).map(([n, t]) => `${n}: ${t}`).join("; ")}. Quem vencer ganha o seu; empate, ninguém leva.`;
+    const name = which === "proximo" ? "do próximo período" : "deste período";
+    if (a.tirar === true) return `Prêmio ${name} (${p.label}) tirado.`;
+    return shared ? `Prêmio ${name} (${p.label}): ${shared}. Quem vencer ganha; empate, ninguém leva.` : `Prêmios ${name} (${p.label}): ${Object.entries(per).map(([n, t]) => `${n}: ${t}`).join("; ")}. Quem vencer ganha o seu; empate, ninguém leva.`;
   }
 
   async _premio_entregue(a, ctx, now) {
-    if (!this.placarOn()) throw erro("O placar está desligado no CronologIA (Mais › Configurações › Placar).");
+    if (!this.placarOn()) throw error("O placar está desligado no CronologIA (Mais › Configurações › Placar).");
     const hist = this.store.data.score.history || [];
     let h;
     if (a.periodo) {
-      const dia = ymd(parseDia(a.periodo, startOfDay(now), "periodo"));
-      h = hist.find((x) => x.key === dia || x.start === dia) || hist.find((x) => x.start <= dia && dia < x.end);
-      if (!h) throw erro(`Nenhum período fechado em ${dm(dia)}. Os de cronologia_placar, em anteriores (de).`);
+      const day = ymd(parseDay(a.periodo, startOfDay(now), "periodo"));
+      h = hist.find((x) => x.key === day || x.start === day) || hist.find((x) => x.start <= day && day < x.end);
+      if (!h) throw error(`Nenhum período fechado em ${dm(day)}. Os de cronologia_placar, em anteriores (de).`);
     } else {
       h = hist.find((x) => x.winner && x.reward && !x.delivered);
-      if (!h) throw erro("Nenhum prêmio esperando a entrega.");
+      if (!h) throw error("Nenhum prêmio esperando a entrega.");
     }
-    if (!h.winner) throw erro(`O período de ${dm(h.start)} acabou empatado: ninguém leva o prêmio.`);
-    const entregue = a.entregue !== false;
-    this.store.setDelivered(h.key, entregue);
+    if (!h.winner) throw error(`O período de ${dm(h.start)} acabou empatado: ninguém leva o prêmio.`);
+    const isDelivered = a.entregue !== false;
+    this.store.setDelivered(h.key, isDelivered);
     this.home.changed();
-    return `${entregue ? "Entregue" : "Ainda não entregue"}: o prêmio de ${h.winner}${h.reward ? ` (${h.reward})` : ""}, do período de ${dm(h.start)} a ${dm(ymd(addDays(fromYmd(h.end), -1)))}.`;
+    return `${isDelivered ? "Entregue" : "Ainda não entregue"}: o prêmio de ${h.winner}${h.reward ? ` (${h.reward})` : ""}, do período de ${dm(h.start)} a ${dm(ymd(addDays(fromYmd(h.end), -1)))}.`;
   }
 
   /** O Tirar e o trocar de pessoa de uma linha do Extrato (home.removePoints e home.reassign, os da tela). */
   async _mudar_extrato(a, ctx, now) {
     const st = this.placarOn();
-    if (!st) throw erro("O placar está desligado no CronologIA (Mais › Configurações › Placar).");
+    if (!st) throw error("O placar está desligado no CronologIA (Mais › Configurações › Placar).");
     if (a.acao === "devolver") {
       this.home.restorePoints(String(a.id || "")); // o Desfazer da tela: só o que saiu há pouco
       const v = this.store.pointsByKey(String(a.id || ""));
       return v ? `De volta no placar: ${v.title} (${v.who}, ${v.points > 0 ? "+" : ""}${v.points}).` : "De volta no placar.";
     }
     const e = this.store.pointsByKey(String(a.id || ""));
-    if (!e) throw erro("Essa linha não está mais no placar. Veja os ids em cronologia_placar (extrato).");
+    if (!e) throw error("Essa linha não está mais no placar. Veja os ids em cronologia_placar (extrato).");
     const pts = `${e.points > 0 ? "+" : ""}${e.points}`;
     if (a.acao === "tirar") {
       this.home.removePoints(e.key);
       return `Tirado do placar: ${e.title} (${e.who}, ${pts}).`;
     }
-    if (a.acao !== "trocar") throw erro("acao: tirar, devolver ou trocar.");
-    const quem = this.home.participant(linha(a.quem, 40));
-    if (!quem) throw erro(`${a.quem || "(vazio)"} não está no placar. No placar: ${st.participants.join(", ")}.`);
-    if (quem === e.who) return `${e.title} já é de ${quem}.`;
-    this.home.reassign(e.key, quem);
-    return `${e.title} (${pts}) passou de ${e.who} para ${quem}.`;
+    if (a.acao !== "trocar") throw error("acao: tirar, devolver ou trocar.");
+    const who = this.home.participant(row(a.quem, 40));
+    if (!who) throw error(`${a.quem || "(vazio)"} não está no placar. No placar: ${st.participants.join(", ")}.`);
+    if (who === e.who) return `${e.title} já é de ${who}.`;
+    this.home.reassign(e.key, who);
+    return `${e.title} (${pts}) passou de ${e.who} para ${who}.`;
   }
 
   /** A lista dos deméritos (Mais › Recompensas › Deméritos), pelo store.setApp da tela. */
@@ -3207,208 +3207,208 @@ export class Ferramentas {
     const cals = this.calendarios();
     const w = cals.filter((c) => c.cria && !c.fora).map((c) => ({ id: c.id, name: c.nome }));
     const people = this.store.data.app.people || {};
-    const nomes = [...new Set([...Object.keys(people).filter((n) => !people[n].pet), ...[...(this.home.persons ? this.home.persons.values() : [])].map((p) => p.name).filter(Boolean)])];
-    const dono = new Map();
-    for (const n of nomes) {
+    const names = [...new Set([...Object.keys(people).filter((n) => !people[n].pet), ...[...(this.home.persons ? this.home.persons.values() : [])].map((p) => p.name).filter(Boolean)])];
+    const owner = new Map();
+    for (const n of names) {
       const pc = personCalendar(n, people, w);
-      if (pc && !dono.has(pc.id)) dono.set(pc.id, n);
+      if (pc && !owner.has(pc.id)) owner.set(pc.id, n);
     }
-    return { cals, dono, nomes };
+    return { cals, dono: owner, nomes: names };
   }
 
   async _calendarios() {
-    const { cals, dono } = this._donos();
+    const { cals, dono: owner } = this._donos();
     const prefs = this.store.data.calendars || {};
     if (!cals.length) return "Nenhum calendário no Home Assistant.";
     return JSON.stringify({
       calendarios: cals.map((c) => ({
         id: c.id, nome: c.nome, ...((prefs[c.id] || {}).color ? { cor: prefs[c.id].color } : {}), ...(c.oculto ? { oculto: true } : {}), ...(typeof jaAvisa(prefs, c.id) === "boolean" ? { ja_avisa_no_celular: jaAvisa(prefs, c.id) } : {}),
-        ...(c.fora ? { fora_do_ar: true } : {}), aceita_novos: c.cria, ...(dono.has(c.id) ? { de_quem: dono.get(c.id) } : {}),
+        ...(c.fora ? { fora_do_ar: true } : {}), aceita_novos: c.cria, ...(owner.has(c.id) ? { de_quem: owner.get(c.id) } : {}),
       })),
       padrao: (this.padrao() || {}).id || null,
     });
   }
 
   async _mudar_calendario(a) {
-    const { cals, nomes } = this._donos();
-    const v = linha(a.calendario, 120);
+    const { cals, nomes: names } = this._donos();
+    const v = row(a.calendario, 120);
     const n = foldText(v);
-    const achados = cals.filter((c) => c.id === v);
-    const pelo = achados.length ? achados : cals.filter((c) => foldText(c.nome) === n);
-    const cal = pelo.length ? pelo : cals.filter((c) => n && foldText(c.nome).includes(n));
-    if (!cal.length) throw erro(`Calendário não encontrado: ${v || "(vazio)"}. Os calendários: ${cals.map((c) => `${c.nome} (${c.id})`).join(", ") || "nenhum"}.`);
-    if (cal.length > 1) throw erro(`Mais de um calendário com esse nome: ${cal.map((c) => `${c.nome} (${c.id})`).join(", ")}. Mande o id.`);
+    const findings = cals.filter((c) => c.id === v);
+    const byThe = findings.length ? findings : cals.filter((c) => foldText(c.nome) === n);
+    const cal = byThe.length ? byThe : cals.filter((c) => n && foldText(c.nome).includes(n));
+    if (!cal.length) throw error(`Calendário não encontrado: ${v || "(vazio)"}. Os calendários: ${cals.map((c) => `${c.nome} (${c.id})`).join(", ") || "nenhum"}.`);
+    if (cal.length > 1) throw error(`Mais de um calendário com esse nome: ${cal.map((c) => `${c.nome} (${c.id})`).join(", ")}. Mande o id.`);
     const c = cal[0];
-    const mudou = [];
+    const changed = [];
     const prefs = {};
     if (typeof a.oculto === "boolean") {
       prefs.hidden = a.oculto;
-      mudou.push(a.oculto ? "oculto" : "à vista");
+      changed.push(a.oculto ? "oculto" : "à vista");
     }
     if (a.nome != null) {
-      prefs.name = linha(a.nome, 80) || null;
-      mudou.push(prefs.name ? `nome ${prefs.name}` : "o nome do Home Assistant");
+      prefs.name = row(a.nome, 80) || null;
+      changed.push(prefs.name ? `nome ${prefs.name}` : "o nome do Home Assistant");
     }
     if (a.cor != null) {
-      if (!COLORS.includes(a.cor)) throw erro(`cor: ${COLORS.join(", ")}.`);
+      if (!COLORS.includes(a.cor)) throw error(`cor: ${COLORS.join(", ")}.`);
       prefs.color = a.cor;
-      mudou.push(`cor ${a.cor}`);
+      changed.push(`cor ${a.cor}`);
     }
     if (typeof a.ja_avisa_no_celular === "boolean") {
       prefs.avisa = a.ja_avisa_no_celular;
-      mudou.push(`${prefs.avisa ? "já" : "não"} avisa no celular por outro aplicativo`);
+      changed.push(`${prefs.avisa ? "já" : "não"} avisa no celular por outro aplicativo`);
     }
     let people = null;
     if (a.de_quem != null) {
-      const q = foldText(linha(a.de_quem, 40));
+      const q = foldText(row(a.de_quem, 40));
       people = JSON.parse(JSON.stringify(this.store.data.app.people || {}));
       if (["ninguem", "nenhum", "nenhuma", ""].includes(q)) {
         const w = cals.filter((x) => x.cria && !x.fora).map((x) => ({ id: x.id, name: x.nome }));
-        const eram = nomes.filter((p) => (personCalendar(p, people, w) || {}).id === c.id);
-        if (!eram.length) throw erro(`${c.nome} já não é o calendário de ninguém.`);
-        for (const p of eram) people[Object.keys(people).find((k) => foldText(k) === foldText(p)) || p] = { ...(people[p] || {}), cal: false };
-        mudou.push(`não é mais o calendário de ${eram.join(" e ")}`);
+        const were = names.filter((p) => (personCalendar(p, people, w) || {}).id === c.id);
+        if (!were.length) throw error(`${c.nome} já não é o calendário de ninguém.`);
+        for (const p of were) people[Object.keys(people).find((k) => foldText(k) === foldText(p)) || p] = { ...(people[p] || {}), cal: false };
+        changed.push(`não é mais o calendário de ${were.join(" e ")}`);
       } else {
-        const pessoa = nomes.find((p) => foldText(p) === q) || nomes.find((p) => foldText(p).split(" ")[0] === q);
-        if (!pessoa) throw erro(`Pessoa não encontrada: ${a.de_quem}. As pessoas: ${nomes.join(", ") || "nenhuma"}.`);
-        if (!c.cria) throw erro(`${c.nome} não aceita eventos novos: não serve de calendário de uma pessoa.`);
-        const k = Object.keys(people).find((x) => foldText(x) === foldText(pessoa)) || pessoa;
+        const person = names.find((p) => foldText(p) === q) || names.find((p) => foldText(p).split(" ")[0] === q);
+        if (!person) throw error(`Pessoa não encontrada: ${a.de_quem}. As pessoas: ${names.join(", ") || "nenhuma"}.`);
+        if (!c.cria) throw error(`${c.nome} não aceita eventos novos: não serve de calendário de uma pessoa.`);
+        const k = Object.keys(people).find((x) => foldText(x) === foldText(person)) || person;
         people[k] = { ...(people[k] || {}), cal: c.id };
-        mudou.push(`é o calendário de ${pessoa}`);
+        changed.push(`é o calendário de ${person}`);
       }
     }
-    if (!mudou.length) throw erro("Diga o que muda: oculto, nome, cor ou de_quem.");
+    if (!changed.length) throw error("Diga o que muda: oculto, nome, cor ou de_quem.");
     if (Object.keys(prefs).length) this.store.setCalendar(c.id, prefs);
     if (people) this.store.setApp({ people });
     this.prefsChanged();
     this.home.changed();
-    return `${prefs.name || c.nome}: ${mudou.join(", ")}.`;
+    return `${prefs.name || c.nome}: ${changed.join(", ")}.`;
   }
 
   async _demeritos(a, ctx, now) {
-    if (!this.placarOn()) throw erro("O placar está desligado no CronologIA (Mais › Configurações › Placar).");
+    if (!this.placarOn()) throw error("O placar está desligado no CronologIA (Mais › Configurações › Placar).");
     const list = (this.store.data.app.demerits || []).map((d) => ({ ...d }));
-    const nome = linha(a.nome, 80);
-    if (!nome) throw erro("Falta o nome.");
-    const n = foldText(nome);
+    const name = row(a.nome, 80);
+    if (!name) throw error("Falta o nome.");
+    const n = foldText(name);
     const d = list.find((x) => x.id === a.nome || foldText(x.title) === n);
-    const pontos = a.pontos == null || a.pontos === "" ? null : Math.round(Number(a.pontos));
-    if (pontos !== null && !(pontos >= 1 && pontos <= 1000)) throw erro("pontos: de 1 a 1000 (quantos o demérito tira).");
-    const grava = (l) => {
+    const pointList = a.pontos == null || a.pontos === "" ? null : Math.round(Number(a.pontos));
+    if (pointList !== null && !(pointList >= 1 && pointList <= 1000)) throw error("pontos: de 1 a 1000 (quantos o demérito tira).");
+    const writes = (l) => {
       this.setApp({ demerits: l });
       this.home.changed();
     };
     if (a.acao === "novo") {
-      if (d) throw erro(`Já existe o demérito ${d.title} (${plural(d.points, "ponto", "pontos")}). Para mudar, acao mudar.`);
-      if (pontos === null) throw erro("Faltam os pontos que o demérito tira.");
-      if (list.length >= 40) throw erro("Já são 40 deméritos: apague um antes.");
-      grava([...list, { title: nome, points: pontos }]);
-      return `Demérito criado: ${nome} (${plural(pontos, "ponto", "pontos")}).`;
+      if (d) throw error(`Já existe o demérito ${d.title} (${plural(d.points, "ponto", "pontos")}). Para mudar, acao mudar.`);
+      if (pointList === null) throw error("Faltam os pontos que o demérito tira.");
+      if (list.length >= 40) throw error("Já são 40 deméritos: apague um antes.");
+      writes([...list, { title: name, points: pointList }]);
+      return `Demérito criado: ${name} (${plural(pointList, "ponto", "pontos")}).`;
     }
-    if (!d) throw erro(list.length ? `Demérito não encontrado: ${nome}. Os deméritos: ${list.map((x) => x.title).join(", ")}.` : "Nenhum demérito cadastrado.");
+    if (!d) throw error(list.length ? `Demérito não encontrado: ${name}. Os deméritos: ${list.map((x) => x.title).join(", ")}.` : "Nenhum demérito cadastrado.");
     if (a.acao === "apagar") {
-      grava(list.filter((x) => x.id !== d.id));
+      writes(list.filter((x) => x.id !== d.id));
       return `Demérito apagado: ${d.title}. O que já foi descontado continua no placar.`;
     }
-    if (a.acao !== "mudar") throw erro("acao: novo, mudar ou apagar.");
-    const novo = linha(a.novo_nome, 80);
-    if (!novo && pontos === null) throw erro("Diga o que muda: novo_nome ou pontos.");
-    if (novo && list.some((x) => x.id !== d.id && foldText(x.title) === foldText(novo))) throw erro(`Já existe o demérito ${novo}.`);
-    grava(list.map((x) => (x.id === d.id ? { ...x, title: novo || x.title, points: pontos === null ? x.points : pontos } : x)));
-    return `Demérito mudado: ${novo || d.title} (${plural(pontos === null ? d.points : pontos, "ponto", "pontos")}).`;
+    if (a.acao !== "mudar") throw error("acao: novo, mudar ou apagar.");
+    const newItem = row(a.novo_nome, 80);
+    if (!newItem && pointList === null) throw error("Diga o que muda: novo_nome ou pontos.");
+    if (newItem && list.some((x) => x.id !== d.id && foldText(x.title) === foldText(newItem))) throw error(`Já existe o demérito ${newItem}.`);
+    writes(list.map((x) => (x.id === d.id ? { ...x, title: newItem || x.title, points: pointList === null ? x.points : pointList } : x)));
+    return `Demérito mudado: ${newItem || d.title} (${plural(pointList === null ? d.points : pointList, "ponto", "pontos")}).`;
   }
 
   async _alterar_rotinas(a, ctx, now) {
     const ids = Array.isArray(a.ids) ? a.ids.filter((x) => typeof x === "string" && x) : [];
-    if (!ids.length) throw erro("ids: a lista dos ids (de cronologia_cadastros).");
-    const campos = {};
-    for (const k of ["quem", "revezam", "pontos", "comodos"]) if (a[k] !== undefined) campos[k] = a[k];
-    if (!Object.keys(campos).length) throw erro("Mande o que mudar: quem, revezam, pontos ou comodos.");
-    const r = await this.lote("alterar", ids.map((id) => ({ id, campos })), { nome: ctx.nome, cliente: ctx.cliente }, now);
+    if (!ids.length) throw error("ids: a lista dos ids (de cronologia_cadastros).");
+    const fields = {};
+    for (const k of ["quem", "revezam", "pontos", "comodos"]) if (a[k] !== undefined) fields[k] = a[k];
+    if (!Object.keys(fields).length) throw error("Mande o que mudar: quem, revezam, pontos ou comodos.");
+    const r = await this.lote("alterar", ids.map((id) => ({ id, campos: fields })), { nome: ctx.nome, cliente: ctx.cliente }, now);
     const out = [`${plural(r.feitos, "cadastro mudado", "cadastros mudados")}.`];
     if (r.falhas.length) out.push(`Não deu em ${r.falhas.length}: ${r.falhas.map((f) => `${f.nome}: ${f.erro}`).join("; ")}`);
     return out.join(" ");
   }
 
   _aparelho_da_rotina(a) {
-    return routineDevice(a, { devices: this.home.aparelhos, find: (id) => this.acharEvento(id), fail: erro });
+    return routineDevice(a, { devices: this.home.aparelhos, find: (id) => this.findEvent(id), fail: error });
   }
 
   async _dar_pontos(a, ctx, now) {
     const st = this.placarOn();
-    if (!st) throw erro("O placar está desligado no CronologIA (Mais › Configurações › Placar).");
+    if (!st) throw error("O placar está desligado no CronologIA (Mais › Configurações › Placar).");
     // O demérito também para todos («todos»: cada pessoa do placar perde os pontos) 1.166.0: e os pontos avulsos (cada pessoa do placar ganha os
     // pontos inteiros)
-    const todos = foldText(linha(a.quem, 40)) === "todos";
-    const quem = todos ? "todos" : this.home.participant(linha(a.quem, 40));
-    if (!quem) throw erro(`${a.quem || "(vazio)"} não está no placar. No placar: ${st.participants.join(", ")}.`);
-    const temPontos = a.pontos != null && a.pontos !== "";
-    if (temPontos === !!linha(a.demerito)) throw erro("Mande pontos (com o motivo) ou um demerito, um dos dois.");
+    const allItems = foldText(row(a.quem, 40)) === "todos";
+    const who = allItems ? "todos" : this.home.participant(row(a.quem, 40));
+    if (!who) throw error(`${a.quem || "(vazio)"} não está no placar. No placar: ${st.participants.join(", ")}.`);
+    const hasPoints = a.pontos != null && a.pontos !== "";
+    if (hasPoints === !!row(a.demerito)) throw error("Mande pontos (com o motivo) ou um demerito, um dos dois.");
     if (a.demerito) {
       const list = this.store.data.app.demerits || [];
       const n = foldText(a.demerito);
       const d = list.find((x) => x.id === a.demerito || foldText(x.title) === n) || list.find((x) => n && foldText(x.title).includes(n));
-      if (!d) throw erro(list.length ? `Demérito não encontrado: ${a.demerito}. Os deméritos: ${list.map((x) => `${x.title} (${plural(x.points, "ponto", "pontos")})`).join(", ")}.` : "Nenhum demérito cadastrado (Recompensas › Deméritos).");
-      this.home.demerit(d.id, quem);
-      if (todos) return `Demérito para todos (${st.participants.join(", ")}): ${d.title} (−${plural(d.points, "ponto", "pontos")} cada).`;
-      return `Demérito para ${quem}: ${d.title} (−${plural(d.points, "ponto", "pontos")}).`;
+      if (!d) throw error(list.length ? `Demérito não encontrado: ${a.demerito}. Os deméritos: ${list.map((x) => `${x.title} (${plural(x.points, "ponto", "pontos")})`).join(", ")}.` : "Nenhum demérito cadastrado (Recompensas › Deméritos).");
+      this.home.demerit(d.id, who);
+      if (allItems) return `Demérito para todos (${st.participants.join(", ")}): ${d.title} (−${plural(d.points, "ponto", "pontos")} cada).`;
+      return `Demérito para ${who}: ${d.title} (−${plural(d.points, "ponto", "pontos")}).`;
     }
     const n = Math.round(Number(a.pontos));
-    if (!n || Math.abs(n) > 1000) throw erro("pontos: um número inteiro de -1000 a 1000, sem ser zero.");
-    const motivo = linha(a.motivo, 120);
-    if (!motivo) throw erro("Diga o motivo (o que foi feito).");
-    this.home.extraPoints(quem, n, motivo);
-    if (todos) return `${n > 0 ? "+" : "−"}${plural(Math.abs(n), "ponto", "pontos")} para cada um (${st.participants.join(", ")}): ${motivo}.`;
-    return `${n > 0 ? "+" : "−"}${plural(Math.abs(n), "ponto", "pontos")} para ${quem}: ${motivo}.`;
+    if (!n || Math.abs(n) > 1000) throw error("pontos: um número inteiro de -1000 a 1000, sem ser zero.");
+    const reason = row(a.motivo, 120);
+    if (!reason) throw error("Diga o motivo (o que foi feito).");
+    this.home.extraPoints(who, n, reason);
+    if (allItems) return `${n > 0 ? "+" : "−"}${plural(Math.abs(n), "ponto", "pontos")} para cada um (${st.participants.join(", ")}): ${reason}.`;
+    return `${n > 0 ? "+" : "−"}${plural(Math.abs(n), "ponto", "pontos")} para ${who}: ${reason}.`;
   }
 
   async _voos(a, _ctx, now) {
     if (!this.voos) return json({ tem_chave: false, voos: [] });
     if (a.codigo) {
       try {
-        const st = await this.voos.consultarCodigo(a.codigo, { agora: now });
+        const st = await this.voos.queryCode(a.codigo, { agora: now });
         return json({ codigo: String(a.codigo).toUpperCase().replace(/[\s-]+/g, ""), encontrado: Boolean(st), status: st });
       } catch (e) {
-        throw erro(e.message);
+        throw error(e.message);
       }
     }
-    if (a.atualizar === true) await this.voos.atualizarTodos({ forcar: true, agora: now });
+    if (a.atualizar === true) await this.voos.refreshAll({ forcar: true, agora: now });
     return json(this.voos.estado(now));
   }
 
   async _gerenciar_voo(a, _ctx, now) {
-    if (!this.voos) throw erro("O acompanhamento de voos não está disponível neste servidor.");
+    if (!this.voos) throw error("O acompanhamento de voos não está disponível neste servidor.");
     if (a.acao === "adicionar") {
       try {
         const v = this.voos.adicionar({ codigo: a.codigo, data: a.data, nota: a.nota });
-        if (this.voos.chave() && this.voos._ativoNaJanela(v, now)) await this.voos.atualizarVoo(v.id, { forcar: true, agora: now }).catch(() => {});
+        if (this.voos.chave() && this.voos._activeInDialog(v, now)) await this.voos.refreshFlight(v.id, { forcar: true, agora: now }).catch(() => {});
         return `Voo ${v.codigo} em ${v.data}${v.nota ? ` (${v.nota})` : ""} adicionado aos voos das férias.`;
       } catch (e) {
-        throw erro(e.message);
+        throw error(e.message);
       }
     }
     if (a.acao === "remover") {
       const ok = this.voos.remover(a.id || a.codigo);
-      if (!ok) throw erro("Voo não encontrado na lista das férias.");
+      if (!ok) throw error("Voo não encontrado na lista das férias.");
       return `Voo ${a.codigo || a.id} apagado das férias.`;
     }
-    throw erro("acao: adicionar ou remover.");
+    throw error("acao: adicionar ou remover.");
   }
 
-  _medInfoDe(nome, quem = "") {
-    if (!this.store || typeof this.store.allMedInfo !== "function" || !nome) return null;
+  _medInfoFrom(name, who = "") {
+    if (!this.store || typeof this.store.allMedInfo !== "function" || !name) return null;
     const map = this.store.allMedInfo();
-    return map[medKey(nome, quem)] || (quem ? map[medKey(nome, "")] : null) || null;
+    return map[medKey(name, who)] || (who ? map[medKey(name, "")] : null) || null;
   }
 
   async _informacoes_medicas(a) {
     const map = this.store && typeof this.store.allMedInfo === "function" ? this.store.allMedInfo() : {};
-    const entradas = Object.entries(map).map(([chave, v]) => {
-      const [cn, cq] = chave.split("|");
+    const inputs = Object.entries(map).map(([key, v]) => {
+      const [cn, cq] = key.split("|");
       const item = {
         remedio: v.nome || cn,
         ...(v.quem || cq ? { quem: v.quem || cq } : {}),
-        ...(v.perfil && PERFIS[v.perfil] ? { perfil: PERFIS[v.perfil] } : {}),
+        ...(v.perfil && PROFILES[v.perfil] ? { perfil: PROFILES[v.perfil] } : {}),
         resumo: v.resumo,
         ...(v.como_tomar && v.como_tomar.length ? { como_tomar: v.como_tomar } : {}),
         ...(v.efeitos_colaterais && v.efeitos_colaterais.length ? { efeitos_colaterais: v.efeitos_colaterais } : {}),
@@ -3418,81 +3418,81 @@ export class Ferramentas {
         ...(v.confere === false && v.aviso_dose ? { aviso_dose: v.aviso_dose } : {}),
         ...(v.em ? { atualizado_em: String(v.em).slice(0, 10) } : {}),
       };
-      return { chave, cn, cq, item };
+      return { chave: key, cn, cq, item };
     });
-    if (!entradas.length) {
+    if (!inputs.length) {
       return "Nenhuma informação médica salva nos remédios ainda (busque ao cadastrar ou editar o remédio no CronologIA).";
     }
-    const qRem = foldText(linha(a.remedio, 120));
-    const qQuem = foldText(linha(a.quem, 40));
-    const achados = entradas.filter((e) => {
+    const qRem = foldText(row(a.remedio, 120));
+    const qWho = foldText(row(a.quem, 40));
+    const findings = inputs.filter((e) => {
       if (qRem && !foldText(e.item.remedio).includes(qRem) && !e.cn.includes(qRem)) return false;
-      if (qQuem && !foldText(e.item.quem || "").includes(qQuem) && !e.cq.includes(qQuem)) return false;
+      if (qWho && !foldText(e.item.quem || "").includes(qWho) && !e.cq.includes(qWho)) return false;
       return true;
     });
-    if (!achados.length) {
-      const disp = entradas.map((e) => `${e.item.remedio}${e.item.quem ? ` (${e.item.quem})` : ""}`).join(", ");
-      const filtro = [a.remedio ? `remédio «${linha(a.remedio, 80)}»` : "", a.quem ? `quem «${linha(a.quem, 40)}»` : ""].filter(Boolean).join(" e ");
-      return `Nenhuma informação médica encontrada para ${filtro}. Com informações salvas: ${disp}.`;
+    if (!findings.length) {
+      const disp = inputs.map((e) => `${e.item.remedio}${e.item.quem ? ` (${e.item.quem})` : ""}`).join(", ");
+      const filterSel = [a.remedio ? `remédio «${row(a.remedio, 80)}»` : "", a.quem ? `quem «${row(a.quem, 40)}»` : ""].filter(Boolean).join(" e ");
+      return `Nenhuma informação médica encontrada para ${filterSel}. Com informações salvas: ${disp}.`;
     }
     return json({
-      remedios: achados.map((e) => e.item),
+      remedios: findings.map((e) => e.item),
       nota: "Informações de apoio; não substituem médico ou veterinário.",
     });
   }
 
   /** «12 comprimidos, acaba em 12 dias»; "" quando a pessoa não conta este remédio. */
-  emCasa(ix, nome, quem = "") {
-    const chave = medKey(nome, quem);
-    const e = (ix.estoque || []).find((x) => x.chave === chave);
-    return e ? [quantoTexto(e.tem, e), minuscula(acabaTexto(e)) || "dá para todas as doses", e.na_lista ? "na lista de compras" : ""].filter(Boolean).join(", ") : "";
+  atHome(ix, name, who = "") {
+    const key = medKey(name, who);
+    const e = (ix.estoque || []).find((x) => x.chave === key);
+    return e ? [howMuchText(e.tem, e), lowercase(runsOutText(e)) || "dá para todas as doses", e.na_lista ? "na lista de compras" : ""].filter(Boolean).join(", ") : "";
   }
 
   async _remedio_em_casa(a, ctx, now) {
-    const [qRem, qQuem] = [foldText(linha(a.remedio, 120)), foldText(linha(a.quem, 40))];
-    if (!qRem) throw erro("Falta o nome do remédio.");
-    const todos = new Map();
-    for (const c of this.index(now).catalog || []) if (c.kind === "remedio") todos.set(medKey(c.summary, c.who), { nome: c.summary, quem: c.who || "" });
-    const dele = [...todos].filter(([, r]) => foldText(r.nome).includes(qRem) && (!qQuem || foldText(r.quem).includes(qQuem)));
-    const exatos = dele.filter(([, r]) => foldText(r.nome) === qRem);
-    const achados = exatos.length ? exatos : dele;
-    const dito = (r) => `${r.nome}${r.quem ? ` (${r.quem})` : ""}`;
-    if (!achados.length) throw erro(`Não achei o remédio ${linha(a.remedio, 80)}. Os remédios estão em cronologia_cadastros.`);
-    if (achados.length > 1) throw erro(`Mais de um remédio com esse nome: ${achados.map(([, r]) => dito(r)).join(", ")}. Diga o nome inteiro e quem toma.`);
-    const [chave, r] = achados[0];
-    const feito = [];
+    const [qRem, qWho] = [foldText(row(a.remedio, 120)), foldText(row(a.quem, 40))];
+    if (!qRem) throw error("Falta o nome do remédio.");
+    const allItems = new Map();
+    for (const c of this.index(now).catalog || []) if (c.kind === "remedio") allItems.set(medKey(c.summary, c.who), { nome: c.summary, quem: c.who || "" });
+    const dele = [...allItems].filter(([, r]) => foldText(r.nome).includes(qRem) && (!qWho || foldText(r.quem).includes(qWho)));
+    const exact = dele.filter(([, r]) => foldText(r.nome) === qRem);
+    const findings = exact.length ? exact : dele;
+    const spoken = (r) => `${r.nome}${r.quem ? ` (${r.quem})` : ""}`;
+    if (!findings.length) throw error(`Não achei o remédio ${row(a.remedio, 80)}. Os remédios estão em cronologia_cadastros.`);
+    if (findings.length > 1) throw error(`Mais de um remédio com esse nome: ${findings.map(([, r]) => spoken(r)).join(", ")}. Diga o nome inteiro e quem toma.`);
+    const [key, r] = findings[0];
+    const done = [];
     if (a.parar === true) {
-      this.store.setEstoque(chave, null);
+      this.store.setStock(key, null);
       this.home.changed();
-      return `${dito(r)}: o CronologIA não conta mais quanto resta.`;
+      return `${spoken(r)}: o CronologIA não conta mais quanto resta.`;
     }
-    const antes = this.store.allEstoque()[chave];
-    if (a.tem != null || (a.sai != null && antes)) {
-      if (a.tem != null && numeroDe(a.tem) == null) throw erro("tem: de 0 a 99999.");
-      if (a.sai != null && !numeroDe(a.sai, SAI_MAX, 0.01)) throw erro("sai: mais que 0, até 999.");
-      this.store.setEstoque(chave, { ...r, tem: a.tem != null ? a.tem : antes.tem, sai: a.sai != null ? a.sai : antes && antes.sai });
-      feito.push("Gravado");
+    const before = this.store.allStock()[key];
+    if (a.tem != null || (a.sai != null && before)) {
+      if (a.tem != null && numberOf(a.tem) == null) throw error("tem: de 0 a 99999.");
+      if (a.sai != null && !numberOf(a.sai, LEAVE_MAX, 0.01)) throw error("sai: mais que 0, até 999.");
+      this.store.setStock(key, { ...r, tem: a.tem != null ? a.tem : before.tem, sai: a.sai != null ? a.sai : before && before.sai });
+      done.push("Gravado");
     }
     if (a.comprei != null) {
-      const n = numeroDe(a.comprei, TEM_MAX, 0.01);
-      if (n == null) throw erro("comprei: mais que 0, até 99999.");
-      if (!this.store.somaEstoque(chave, n)) throw erro(`O CronologIA não conta quanto há em casa de ${dito(r)}. Mande tem com quantos há agora, já com a compra.`);
-      feito.push("Somado");
+      const n = numberOf(a.comprei, HAS_MAX, 0.01);
+      if (n == null) throw error("comprei: mais que 0, até 99999.");
+      if (!this.store.sumStock(key, n)) throw error(`O CronologIA não conta quanto há em casa de ${spoken(r)}. Mande tem com quantos há agora, já com a compra.`);
+      done.push("Somado");
     }
     if (a.na_lista != null) {
-      const compras = this.home.compras;
+      const purchases = this.home.compras;
       try {
-        if (!compras) throw erro("A lista de compras do EconomIA não está disponível.");
-        const out = await compras.muda(r.nome, a.na_lista === true);
-        feito.push(out.texto || (out.na_lista ? "Na lista de compras do EconomIA." : "Tirado da lista de compras."));
+        if (!purchases) throw error("A lista de compras do EconomIA não está disponível.");
+        const out = await purchases.muda(r.nome, a.na_lista === true);
+        done.push(out.texto || (out.na_lista ? "Na lista de compras do EconomIA." : "Tirado da lista de compras."));
       } catch (err) {
         // O que já foi gravado é dito: com o erro sozinho, a IA pede tudo de novo e a compra é somada duas vezes
-        if (!feito.length) throw err;
-        feito.push(`A lista de compras não mudou: ${err.message}`);
+        if (!done.length) throw err;
+        done.push(`A lista de compras não mudou: ${err.message}`);
       }
     }
-    const casa = this.emCasa(this.index(now), r.nome, r.quem);
-    return `${feito.length ? `${feito.join(". ").replace(/\.$/, "")}. ` : ""}${dito(r)}: ${casa || "o CronologIA não conta quanto há em casa. Mande tem com o número"}.`;
+    const home = this.atHome(this.index(now), r.nome, r.quem);
+    return `${done.length ? `${done.join(". ").replace(/\.$/, "")}. ` : ""}${spoken(r)}: ${home || "o CronologIA não conta quanto há em casa. Mande tem com o número"}.`;
   }
 
   _jogos_do_time(a) {

@@ -1,9 +1,9 @@
 // Pure helpers: features, palette, dates, links, names.
-import { feriado } from "../../../rootfs/app/shared/holidays.js";
-import { NAO_DEU, SEM_CONEXAO } from "../shared/phrases.js";
-import { PALETTE, hexToRgba, fold, ymd, hm, fromYmd, emColunas } from "../shared/basics.js";
-export { PALETTE, hexToRgba, fold, foldKeepLength, marcas, clip, ymd, hm, fromYmd, greeting, prepareImage, alturaDentro, emColunas } from "../shared/basics.js";
-export { NAO_DEU, SEM_CONEXAO, SEM_RESPOSTA, semFrase } from "../shared/phrases.js";
+import { holiday } from "../../../rootfs/app/shared/holidays.js";
+import { FAILED_MSG, NO_CONNECTION } from "../shared/phrases.js";
+import { PALETTE, hexToRgba, fold, ymd, hm, fromYmd, inColumns } from "../shared/basics.js";
+export { PALETTE, hexToRgba, fold, foldKeepLength, brands, clip, ymd, hm, fromYmd, greeting, prepareImage, visibleHeight, inColumns } from "../shared/basics.js";
+export { FAILED_MSG, NO_CONNECTION, NO_ANSWER, noSentence } from "../shared/phrases.js";
 
 export const F = {
   CREATE: 1,
@@ -64,7 +64,7 @@ export const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 /** The groups of Minhas listas: [{key, name, icon, lists, off}], in order. how: "quem" (each person A–Z, then De todos),
  *  "dispositivo" (the device with more pending first, the local lists last) or "nenhum" (one card, Listas). The lists
  *  turned off (off) go in the card of their group; without that card, in the last one. */
-export function listasGrupos(lists, off, how) {
+export function groupLists(lists, off, how) {
   const groups = [];
   const keyOf = (l) => (how === "quem" ? (l.owner ? fold(l.owner.trim()) : "") : l.group || "");
   if (how === "quem" || how === "dispositivo") {
@@ -92,14 +92,14 @@ export function listasGrupos(lists, off, how) {
 
 /** The hits of Buscar by whose list they are in: [{id, name, icon, rows: [{l, i}]}], each person (A–Z), then De todos.
  *  results: [{l, hits}] (the lists, each with the items found in it). */
-export function gruposDeQuem(results, deQuem = (l) => l.owner || "") {
+export function whoseGroups(results, whose = (l) => l.owner || "") {
   const by = new Map();
   const names = new Map();
   for (const { l, hits } of results) {
     for (const i of hits) {
-      const nome = deQuem(l, i).trim(); // A tarefa dividida é da pessoa dela; as outras, do dono da lista
-      const k = nome ? fold(nome) : "";
-      if (k && !names.has(k)) names.set(k, nome);
+      const name = whose(l, i).trim(); // A tarefa dividida é da pessoa dela; as outras, do dono da lista
+      const k = name ? fold(name) : "";
+      if (k && !names.has(k)) names.set(k, name);
       (by.has(k) ? by.get(k) : by.set(k, []).get(k)).push({ l, i });
     }
   }
@@ -121,7 +121,7 @@ export const taskKey = (s) =>
     .slice(0, 255);
 
 /** O campo de número: um campo de texto com inputmode="numeric"; o que não é número sai ao digitar. e: o evento input; devolve só os dígitos. */
-export const soNumero = (e) => {
+export const numberOnly = (e) => {
   const v = e.target.value.replace(/\D/g, "");
   if (v !== e.target.value) e.target.value = v;
   return v;
@@ -131,39 +131,39 @@ export const soNumero = (e) => {
 export const keyOf = (item) => item.uid || item.summary;
 export const isDone = (item) => item.status === "completed";
 /** A alça de arrastar só aparece com mais de um item pendente para trocar de lugar. */
-export const haOrdem = (items) => items.filter((i) => !isDone(i)).length > 1;
+export const hasOrder = (items) => items.filter((i) => !isDone(i)).length > 1;
 
 // ---------- O pedido que não deu certo ----------
 
 /** O pedido não chegou (o TypeError é o do navegador: «Failed to fetch» nunca vai para a tela). */
-export const semConexao = (err) => err instanceof TypeError || ["disconnected", "ha_fora"].includes(err && err.code);
+export const noConnection = (err) => err instanceof TypeError || ["disconnected", "ha_fora"].includes(err && err.code);
 /** O pedido não chegou, ou a resposta não veio (a fila do offline-queue.js guarda para depois). */
-export const deRede = (err) => semConexao(err) || (err && err.code) === "timeout";
+export const fromNet = (err) => noConnection(err) || (err && err.code) === "timeout";
 /** O número de um pedido: mandado de novo, o servidor sabe que é o mesmo (services/only-once.js). */
-export const numero = () => [...globalThis.crypto.getRandomValues(new Uint8Array(10))].map((b) => b.toString(16).padStart(2, "0")).join("");
+export const number = () => [...globalThis.crypto.getRandomValues(new Uint8Array(10))].map((b) => b.toString(16).padStart(2, "0")).join("");
 /** O que dizer a quem pediu: sem conexão, a frase da família; senão, o que o servidor respondeu. O erro do navegador (tem um
  *  nome só dele: «NotReadableError») e o sem mensagem viram a frase, e a mensagem vai para o registro do navegador. */
-export function porque(err, frase = NAO_DEU) {
-  if (semConexao(err)) return SEM_CONEXAO;
+export function why(err, sentence = FAILED_MSG) {
+  if (noConnection(err)) return NO_CONNECTION;
   if (err && err.message && (!err.name || err.name === "Error")) return err.message;
   console.warn(err);
-  return frase;
+  return sentence;
 }
 /** As respostas que já dizem tudo (o que houve e o que fazer): vão para a tela como vieram. */
-const INTEIRAS = ["timeout", "unauthorized", "unavailable", "no_copy", "nao_abriu", "sessao", "app_fora"];
+const WHOLE = ["timeout", "unauthorized", "unavailable", "no_copy", "nao_abriu", "sessao", "app_fora"];
 /** O que não foi e o porquê: «Os pontos não foram. Sem conexão…»; sem um porquê, «Os pontos não foram. Tente de novo.» */
-export function comPorque(antes, err) {
-  const frase = porque(err);
-  return `${antes} ${frase === NAO_DEU ? "Tente de novo." : frase}`;
+export function withWhy(before, err) {
+  const sentence = why(err);
+  return `${before} ${sentence === FAILED_MSG ? "Tente de novo." : sentence}`;
 }
 /** O aviso do que não foi: «Não consegui importar.» e o porquê; ou só a frase, quando ela já diz tudo (sem conexão, quem
  *  administra). */
-export const naoDeu = (antes, err) => (semConexao(err) || INTEIRAS.includes(err && err.code) ? porque(err) : comPorque(antes, err));
+export const failedMsg = (before, err) => (noConnection(err) || WHOLE.includes(err && err.code) ? why(err) : withWhy(before, err));
 /** No meio de um salvar (save.js), o que não foi (oque: «os pontos») entra na conta dele, que diz tudo junto; fora de um,
  *  o aviso de baixo diz na hora (texto). */
-export function naoSalvou(host, err, oque = "", texto = "") {
-  if (host._salvando) host._salvando.faltou.push({ oque, porque: porque(err), rede: deRede(err) });
-  else host._showToast(texto || porque(err));
+export function didNotSave(host, err, what = "", text = "") {
+  if (host._salvando) host._salvando.faltou.push({ oque: what, porque: why(err), rede: fromNet(err) });
+  else host._showToast(text || why(err));
 }
 
 // ---------- lists ----------
@@ -222,7 +222,7 @@ export const LIST_ICONS = [
   "monitor", "sparkles", "flame", "zap",
 ];
 // o nome de cada ícone, para quem lê a tela e para o campo fechado («Ícone · Lista»), em português
-export const ICON_NOMES = {
+export const ICON_NAMES = {
   "list-checks": "Lista", "shopping-cart": "Carrinho", house: "Casa", wrench: "Ferramenta", package: "Pacote", download: "Baixar",
   "triangle-alert": "Alerta", briefcase: "Trabalho", "graduation-cap": "Estudos", "book-open": "Livro", lightbulb: "Ideia", star: "Estrela",
   heart: "Coração", gift: "Presente", plane: "Viagem", pill: "Remédio", dumbbell: "Academia", utensils: "Cozinha", "flower-2": "Flor", car: "Carro",
@@ -280,10 +280,10 @@ export function dueInfo(due, now = new Date()) {
   else text = shortDate(p.date, diff < 0 && diff > -120 ? fromYmd(p.date) : now);
   if (p.time) text += `, ${p.time}`;
   // O prazo num feriado nacional diz qual (o que já passou, não; o nome cortava a data na linha do Adiar)
-  const holiday = feriado(p.date);
-  if (holiday && diff >= 0) text += ` · ${holiday}`;
+  const holidayDay = holiday(p.date);
+  if (holidayDay && diff >= 0) text += ` · ${holidayDay}`;
   const tone = overdue ? "late" : diff === 0 ? "today" : diff <= 2 ? "soon" : "later";
-  return { ...p, diff, overdue, text, tone, holiday };
+  return { ...p, diff, overdue, text, tone, holiday: holidayDay };
 }
 
 export function quickDates(now = new Date()) {
@@ -390,10 +390,10 @@ export function parseListText(text) {
   return out;
 }
 /** A partir de que largura do campo (em px) cabe cada número de colunas: [largura, colunas]. */
-const faixas = (sel, de) =>
-  de.map(([px, n], i) => `@container escolhas (min-width: ${px}px)${de[i + 1] ? ` and (max-width: ${de[i + 1][0] - 0.02}px)` : ""} { ${emColunas(sel, n)} }`).join("\n");
+const bands = (sel, src) =>
+  src.map(([px, n], i) => `@container escolhas (min-width: ${px}px)${src[i + 1] ? ` and (max-width: ${src[i + 1][0] - 0.02}px)` : ""} { ${inColumns(sel, n)} }`).join("\n");
 /** 152 px por escolha (106 nos pontos), com 8 px entre elas. Com menos de 312 px, uma embaixo da outra. */
-export const ESCOLHAS_CSS = [
-  faixas(".chip-row.grid:not(.rep-modos, .pts-row)", [[312, 2], [472, 3], [632, 4], [792, 5], [952, 6]]),
-  faixas(".chip-row.grid.pts-row", [[0, 2], [333, 3], [446, 4]]),
+export const CHOICES_CSS = [
+  bands(".chip-row.grid:not(.rep-modos, .pts-row)", [[312, 2], [472, 3], [632, 4], [792, 5], [952, 6]]),
+  bands(".chip-row.grid.pts-row", [[0, 2], [333, 3], [446, 4]]),
 ].join("\n");

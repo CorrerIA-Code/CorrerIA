@@ -23,20 +23,20 @@ async def body(r, p):
     rooms = await pg.evaluate("[...document.querySelectorAll('.rep-room h2')].map(e => e.textContent.trim())")
     r.eq(rooms, ["SALSala de estar", "COZCozinha", "QUAQuarto", "ESCEscritório", "LAVLavanderia", "VARVaranda"], "cômodos na ordem da casa")
     # o cabeçalho dos relatórios dos apps
-    cab = " ".join((await pg.inner_text(".rcab > div")).split())
-    r.check(cab.startswith("InventarIA · inventário da casa Relatório 38 itens em 6 cômodos · ") and re.search(r"\d\d/\d\d/\d{4} às \d\d:\d\d$", cab), f"o cabeçalho: o app, o título, a contagem e quando ({cab})")
+    hdr = " ".join((await pg.inner_text(".rcab > div")).split())
+    r.check(hdr.startswith("InventarIA · inventário da casa Relatório 38 itens em 6 cômodos · ") and re.search(r"\d\d/\d\d/\d{4} às \d\d:\d\d$", hdr), f"o cabeçalho: o app, o título, a contagem e quando ({hdr})")
     r.eq(await pg.locator(".rcab svg.app-ic").count(), 1, "o ícone do app no cabeçalho")
     # os gráficos da tela Gráficos (os que só repartem o valor em «Onde está o valor», aberto; sem as faixas; O «Valiosos sem foto» antes, como na
     # tela, com os Anexos desligados na casa de exemplo)
-    titulos = [t.strip() for t in await pg.locator(".rep-g h2").all_inner_texts()]
-    r.eq(titulos, ["Valiosos sem foto", "Onde está o valor"], "os gráficos da tela Gráficos")
-    partes = [t.strip() for t in await pg.locator("#rg-valor .valor-parte > h3").all_inner_texts()]
-    r.eq(partes, ["Cômodos", "Categorias", "Itens mais valiosos"], "os cômodos, as categorias e os mais valiosos, à vista")
+    title_list = [t.strip() for t in await pg.locator(".rep-g h2").all_inner_texts()]
+    r.eq(title_list, ["Valiosos sem foto", "Onde está o valor"], "os gráficos da tela Gráficos")
+    pieces = [t.strip() for t in await pg.locator("#rg-valor .valor-parte > h3").all_inner_texts()]
+    r.eq(pieces, ["Cômodos", "Categorias", "Itens mais valiosos"], "os cômodos, as categorias e os mais valiosos, à vista")
     parts = await pg.evaluate("[...document.querySelectorAll('#rg-rooms .hb-v span')].map(e => parseFloat(e.textContent.replace(',', '.')))")
     r.check(len(parts) == 6 and 97 <= sum(parts) <= 103, f"as partes dos cômodos somam 100% ({parts})")
     # no fim, a marca CorrerIA Code (como no Mais > Sobre)
-    marca = " ".join((await pg.inner_text(".report .marca")).split())
-    r.eq(marca, "CorrerIA Code DESENVOLVIMENTO DE SOFTWARES", "no fim, a marca CorrerIA Code")
+    brand = " ".join((await pg.inner_text(".report .marca")).split())
+    r.eq(brand, "CorrerIA Code DESENVOLVIMENTO DE SOFTWARES", "no fim, a marca CorrerIA Code")
     r.eq(await pg.evaluate("document.querySelector('.report').lastElementChild.className"), "marca", "a marca é a última coisa")
     secs = await pg.locator(".rep-room").count()
     r.eq(secs, 6, "uma seção por cômodo com itens")

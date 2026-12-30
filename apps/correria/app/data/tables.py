@@ -21,10 +21,11 @@ OTHER_NAMES = {AIRPORTS: "Cidades dos aeroportos", LIMITS: "Limites do ar e da t
                openrouter_limits.TABLE: openrouter_limits.TITLE, parcel_phrases.TABLE: "Frases dos e-mails de encomenda",
                google_limits.TABLE: google_limits.TITLE}  # a do Google por último: o for_screen monta a linha dela. O fim dos modelos vai à parte: só conta como novo quando um dia muda
 CODE_RE = re.compile(r"[A-Z]{3}")
-# O domínio de cada endereço usado aqui. O do Telegram leva o token do bot junto: nunca pode ser outro
+# O domínio de cada endereço usado aqui. O do Telegram leva o token do bot junto, e o do Tavily e o da OpenAI, a chave: nunca podem ser outros
 DOMAINS = {"nasa_photo": "nasa.gov", "telegram": "telegram.org", "telegram_chat": "t.me",
            "radio_browser": "radio-browser.info", "radio_browser_site": "radio-browser.info", "cloudflare_ips": "cloudflare.com", "rdap_list": "iana.org",
-           "ha_alerts": "home-assistant.io", "ha_advisories": "api.github.com", "pacotevicio": "pacotevicio.dev"}
+           "ha_alerts": "home-assistant.io", "ha_advisories": "api.github.com", "pacotevicio": "pacotevicio.dev",
+           "tavily": "tavily.com", "openai": "openai.com", "open_meteo_air": "open-meteo.com"}
 ADVISORIES_URL = re.compile(r"https://api\.github\.com/repos/home-assistant/[\w.-]+/security-advisories")  # no GitHub, o dono é quem diz de quem é a lista
 OUTSIDE_IP = ("outside_ip", "outside_ip_spare")  # o que diz o IP da casa visto de fora, e o de reserva
 OUTSIDE_URL = re.compile(r"https://(?:[a-z0-9-]+\.)+[a-z0-9-]+(?:/[a-z0-9./-]*)?")
@@ -52,7 +53,7 @@ def check_limits(data):
     """Todos os limites do catalog.LIMITES, cada um no intervalo dele."""
     if not isinstance(data, dict):
         raise ValueError("os limites não valem")
-    for fields in catalog.LIMITES.values():
+    for fields in catalog.LIMITS.values():
         catalog.check_limits({key: data.get(key) for key in fields})
 
 
@@ -150,7 +151,7 @@ def limits(own=None):
 def for_boards():
     """Para a janela do quadro: {quadro: [{k, nome, valor}]}, com o número da tabela."""
     values = limits()
-    return {board: [{"k": k, "nome": f[0], "valor": values[k]} for k, f in fields.items()] for board, fields in catalog.LIMITES.items()}
+    return {board: [{"k": k, "nome": f[0], "valor": values[k]} for k, f in fields.items()] for board, fields in catalog.LIMITS.items()}
 
 
 def for_screen():

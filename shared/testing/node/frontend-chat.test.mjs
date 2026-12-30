@@ -5,7 +5,7 @@ import "./_lit.mjs";
 import { describe, it, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { render, text, click, fire, labels, controls } from "./_lit.mjs";
-import { renderChat, chatFiles, chatColados, chatQuestions, CHAT_MAX_FILES } from "../frontend/src/shared/chat.js";
+import { renderChat, chatFiles, pastedChat, chatQuestions, CHAT_MAX_FILES } from "../frontend/src/shared/chat.js";
 
 const { html, nothing } = await import("../frontend/vendor/lit-all.min.js");
 /** The aria-labels of the controls that answer to a click (labels() gives the visible text first). */
@@ -16,14 +16,14 @@ const icon = (n) => html`<svg data-ic=${n}></svg>`;
 const store = new Map();
 globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
 
-const SEIS = ["Por onde eu começo hoje?", "O que está atrasado?", "O que vence esta semana?", "Quantas tarefas eu tenho?", "Qual lista tem mais pendências?", "Adiciona leite na lista de compras"];
-const MODELOS = Array.from({ length: 20 }, (_, i) => `Modelo ${i + 1}?`);
+const SIX = ["Por onde eu começo hoje?", "O que está atrasado?", "O que vence esta semana?", "Quantas tarefas eu tenho?", "Qual lista tem mais pendências?", "Adiciona leite na lista de compras"];
+const MODELS = Array.from({ length: 20 }, (_, i) => `Modelo ${i + 1}?`);
 
 /** A chat on screen: the props, what each callback got, and draw() to render it again (as onRedraw asks). */
 function chat(over = {}) {
   const got = { sent: [], mic: 0, micCancel: 0, actions: [], all: [], cleared: 0, closed: 0, drafts: [], attach: [], removed: [], redraws: 0 };
   const props = {
-    lit: { html, nothing }, icon, app: "teste", messages: [], draft: "", busy: false, error: "", voice: null, examples: SEIS, models: MODELOS, files: [],
+    lit: { html, nothing }, icon, app: "teste", messages: [], draft: "", busy: false, error: "", voice: null, examples: SIX, models: MODELS, files: [],
     onDraft: (t) => got.drafts.push(t), onSend: (t) => got.sent.push(t), onMic: () => got.mic++, onMicCancel: () => got.micCancel++, onAction: (k, j) => got.actions.push([k, j]),
     onAll: (k) => got.all.push(k), onClear: () => got.cleared++, onClose: () => got.closed++, onAttach: (k) => got.attach.push(k),
     onFileRemove: (i) => got.removed.push(i), onRedraw: () => got.redraws++, ...over,
@@ -54,7 +54,7 @@ describe("chat: the window", () => {
   it("empty: the 6 ready questions, a tap asks; Editar perguntas only with an app", () => {
     const c = chat();
     const v = c.draw();
-    for (const q of SEIS) assert.ok(text(v).includes(q), q);
+    for (const q of SIX) assert.ok(text(v).includes(q), q);
     click(v, "O que está atrasado?");
     assert.deepEqual(c.got.sent, ["O que está atrasado?"]);
     assert.ok(labels(v).includes("Editar perguntas"));
@@ -77,8 +77,8 @@ describe("chat: the window", () => {
     click(c.draw(), "Adicionar");
     click(c.draw(), "Pronto");
     const saved = JSON.parse(store.get("teste-perguntas"));
-    assert.deepEqual(saved, [...SEIS.filter((q) => q !== "O que está atrasado?"), "Modelo 3?", "Quanto falta na lista Casa?"]);
-    assert.deepEqual(chatQuestions("teste", SEIS), saved, "the device keeps them");
+    assert.deepEqual(saved, [...SIX.filter((q) => q !== "O que está atrasado?"), "Modelo 3?", "Quanto falta na lista Casa?"]);
+    assert.deepEqual(chatQuestions("teste", SIX), saved, "the device keeps them");
     v = c.draw();
     assert.ok(text(v).includes("Modelo 3?") && !text(v).includes("O que está atrasado?"), "the screen shows them");
     click(v, "Editar perguntas");
@@ -162,7 +162,7 @@ describe("chat: the window", () => {
     click(c.draw(), "Pronto");
     assert.equal(JSON.parse(store.get("teste-perguntas")).at(-1), "Digitada sem Adicionar");
     store.set("teste-perguntas", "não é JSON");
-    assert.deepEqual(chatQuestions("teste", SEIS), SEIS, "a broken saved list: the app's");
+    assert.deepEqual(chatQuestions("teste", SIX), SIX, "a broken saved list: the app's");
   });
 
   it("the messages, the cards: Fazer, Tentar de novo, Feito and Fazer todas", () => {
@@ -206,52 +206,52 @@ describe("chat: the window", () => {
   });
 
   it("on the phone (the on-screen keyboard), Enter is a new line and the button sends; with a real keyboard, Enter sends", () => {
-    const antes = globalThis.matchMedia;
+    const before = globalThis.matchMedia;
     try {
       globalThis.matchMedia = (q) => ({ matches: q === "(hover: none) and (pointer: coarse)" });
       const c = chat({});
       const v = c.draw({ draft: "Quanto falta?" });
       assert.match(render(v).html, /enterkeyhint="enter"/);
-      let parou = 0;
-      fire(v, "Mensagem para a IA", "keydown", { key: "Enter", preventDefault: () => parou++ });
-      assert.deepEqual([c.got.sent, parou], [[], 0], "the Enter is left alone: the box gets the new line");
+      let hasStopped = 0;
+      fire(v, "Mensagem para a IA", "keydown", { key: "Enter", preventDefault: () => hasStopped++ });
+      assert.deepEqual([c.got.sent, hasStopped], [[], 0], "the Enter is left alone: the box gets the new line");
       fire(v, /^$/, "submit");
       assert.deepEqual(c.got.sent, ["Quanto falta?"], "the button sends");
       globalThis.matchMedia = () => ({ matches: false });
       const d = chat({});
       const w = d.draw({ draft: "E amanhã?" });
       assert.match(render(w).html, /enterkeyhint="send"/);
-      fire(w, "Mensagem para a IA", "keydown", { key: "Enter", preventDefault: () => parou++ });
-      assert.deepEqual([d.got.sent, parou], [["E amanhã?"], 1]);
+      fire(w, "Mensagem para a IA", "keydown", { key: "Enter", preventDefault: () => hasStopped++ });
+      assert.deepEqual([d.got.sent, hasStopped], [["E amanhã?"], 1]);
     } finally {
-      globalThis.matchMedia = antes;
+      globalThis.matchMedia = before;
     }
   });
 
   it("revisão: the Enter of who is still composing the word on the keyboard (isComposing, 229) neither sends nor saves", () => {
-    const antes = globalThis.matchMedia;
+    const before = globalThis.matchMedia;
     try {
       globalThis.matchMedia = () => ({ matches: false }); // teclado de verdade: o Enter envia
       const c = chat();
       const v = c.draw({ draft: "Quanto falta?" });
-      let parou = 0;
-      fire(v, "Mensagem para a IA", "keydown", { key: "Enter", isComposing: true, preventDefault: () => parou++ });
-      fire(v, "Mensagem para a IA", "keydown", { key: "Enter", keyCode: 229, preventDefault: () => parou++ });
-      assert.deepEqual([c.got.sent, parou], [[], 0], "a palavra ainda sendo escrita não vai");
+      let hasStopped = 0;
+      fire(v, "Mensagem para a IA", "keydown", { key: "Enter", isComposing: true, preventDefault: () => hasStopped++ });
+      fire(v, "Mensagem para a IA", "keydown", { key: "Enter", keyCode: 229, preventDefault: () => hasStopped++ });
+      assert.deepEqual([c.got.sent, hasStopped], [[], 0], "a palavra ainda sendo escrita não vai");
       click(c.draw(), "Editar perguntas");
       let blurred = 0;
       for (const ime of [{ isComposing: true }, { keyCode: 229 }]) {
-        fire(c.draw(), "Mudar “O que vence esta semana?”", "keydown", { key: "Enter", ...ime, preventDefault: () => parou++, target: { blur: () => blurred++ } });
+        fire(c.draw(), "Mudar “O que vence esta semana?”", "keydown", { key: "Enter", ...ime, preventDefault: () => hasStopped++, target: { blur: () => blurred++ } });
         fire(c.draw(), "Nova pergunta", "input", { target: { value: "Uma pergunta nova" } });
-        fire(c.draw(), "Nova pergunta", "keydown", { key: "Enter", ...ime, preventDefault: () => parou++, target: { closest: () => null } });
+        fire(c.draw(), "Nova pergunta", "keydown", { key: "Enter", ...ime, preventDefault: () => hasStopped++, target: { closest: () => null } });
       }
-      assert.deepEqual([parou, blurred], [0, 0]);
+      assert.deepEqual([hasStopped, blurred], [0, 0]);
       assert.ok(!labels(c.draw(), "input").includes("Mudar “Uma pergunta nova”"), "não entrou na lista");
-      fire(c.draw(), "Nova pergunta", "keydown", { key: "Enter", keyCode: 13, preventDefault: () => parou++, target: { closest: () => null } });
+      fire(c.draw(), "Nova pergunta", "keydown", { key: "Enter", keyCode: 13, preventDefault: () => hasStopped++, target: { closest: () => null } });
       assert.ok(labels(c.draw(), "input").includes("Mudar “Uma pergunta nova”"), "o Enter de depois põe");
       click(c.draw(), "Pronto");
     } finally {
-      globalThis.matchMedia = antes;
+      globalThis.matchMedia = before;
     }
   });
 
@@ -307,32 +307,32 @@ describe("chat: the window", () => {
     assert.ok(labels(v).includes("Adicionar mais"));
     click(v, "Adicionar mais");
     assert.deepEqual(c.got.attach, ["arquivo", "arquivo"]);
-    const seis = Array.from({ length: 6 }, (_, i) => ({ nome: `Foto ${i}.jpg`, pdf: false, url: `blob:${i}` }));
-    assert.ok(!labels(c.draw({ files: seis })).includes("Adicionar mais"));
+    const sixItems = Array.from({ length: 6 }, (_, i) => ({ nome: `Foto ${i}.jpg`, pdf: false, url: `blob:${i}` }));
+    assert.ok(!labels(c.draw({ files: sixItems })).includes("Adicionar mais"));
     // with a file and the box empty, the microphone beside Enviar
     const voice = { ready: true, on: false, starting: false };
-    v = c.draw({ voice, files: seis.slice(0, 1) });
+    v = c.draw({ voice, files: sixItems.slice(0, 1) });
     assert.ok(arias(v).includes("Falar: junto com os arquivos"));
     assert.match(render(v).html, /class="icon-btn chat-send" aria-label="Enviar"/, "and Enviar beside it");
     assert.ok(!arias(v).includes("Perguntas prontas"), "with files, no sparkles");
     click(v, "Falar: junto com os arquivos");
     assert.equal(c.got.mic, 1);
-    assert.ok(!arias(c.draw({ voice, files: seis.slice(0, 1), draft: "Lança" })).includes("Falar: junto com os arquivos"), "writing: Enviar only");
-    assert.ok(!arias(c.draw({ voice: { ...voice, on: true }, files: seis.slice(0, 1) })).includes("Falar: junto com os arquivos"), "listening: the check only");
+    assert.ok(!arias(c.draw({ voice, files: sixItems.slice(0, 1), draft: "Lança" })).includes("Falar: junto com os arquivos"), "writing: Enviar only");
+    assert.ok(!arias(c.draw({ voice: { ...voice, on: true }, files: sixItems.slice(0, 1) })).includes("Falar: junto com os arquivos"), "listening: the check only");
     assert.ok(!labels(chat({ onAttach: null }).draw()).includes("Anexar"), "without onAttach, no clip");
   });
 
   it("Ctrl+V: a photo or a PDF goes like the clip; a text goes to the box", () => {
     const ev = (files) => ({ prevented: 0, clipboardData: { files }, preventDefault() { this.prevented++; } });
-    const foto = { name: "image.png", type: "image/png" }, pdf = { name: "nota.pdf", type: "application/pdf" }, xls = { name: "a.xlsx", type: "application/vnd.ms-excel" };
+    const photo = { name: "image.png", type: "image/png" }, pdf = { name: "nota.pdf", type: "application/pdf" }, xls = { name: "a.xlsx", type: "application/vnd.ms-excel" };
     const so = ev([]);
-    assert.equal(chatColados(so), null, "only a text: nothing to take");
+    assert.equal(pastedChat(so), null, "only a text: nothing to take");
     assert.equal(so.prevented, 0, "the text goes to the box");
-    assert.equal(chatColados(ev([xls])), null, "neither a photo nor a PDF: nothing");
-    assert.equal(chatColados(null), null);
-    const dois = ev([foto, xls, pdf]);
-    assert.deepEqual(chatColados(dois), [foto, pdf], "the photo and the PDF");
-    assert.equal(dois.prevented, 1);
+    assert.equal(pastedChat(ev([xls])), null, "neither a photo nor a PDF: nothing");
+    assert.equal(pastedChat(null), null);
+    const two = ev([photo, xls, pdf]);
+    assert.deepEqual(pastedChat(two), [photo, pdf], "the photo and the PDF");
+    assert.equal(two.prevented, 1);
     const c = chat();
     click(c.draw({ files: [{ nome: "image.jpg", pdf: false, url: "blob:1" }] }), "Adicionar mais");
     assert.deepEqual(c.got.attach, ["arquivo"], "Adicionar mais opens the files");
@@ -374,11 +374,11 @@ describe("chatFiles: what goes to the AI", () => {
     assert.equal((await chatFiles([file("planilha.xlsx", "application/vnd.ms-excel")])).error, "Escolha uma foto ou um PDF.");
     assert.equal((await chatFiles([file("enorme.pdf", "application/pdf", 16 * 1024 * 1024)])).error, "Arquivo grande demais (até 15 MB).");
     assert.equal((await chatFiles([file("quebrada.jpg", "image/jpeg")])).error, "Não consegui abrir essa foto. Use JPG ou PNG.");
-    const cheio = Array.from({ length: CHAT_MAX_FILES }, (_, i) => ({ nome: `Foto ${i}.jpg`, pdf: false }));
-    const d = await chatFiles([file("mais.jpg", "image/jpeg")], cheio);
+    const full = Array.from({ length: CHAT_MAX_FILES }, (_, i) => ({ nome: `Foto ${i}.jpg`, pdf: false }));
+    const d = await chatFiles([file("mais.jpg", "image/jpeg")], full);
     assert.equal(d.error, `Até ${CHAT_MAX_FILES} arquivos por mensagem.`);
     assert.equal(d.files.length, CHAT_MAX_FILES);
-    const e = await chatFiles([file("mais.pdf", "application/pdf")], cheio);
+    const e = await chatFiles([file("mais.pdf", "application/pdf")], full);
     assert.equal(e.error, `Até ${CHAT_MAX_FILES} arquivos por mensagem.`, "a PDF counts too");
   });
 });

@@ -7,8 +7,8 @@ from e2e_lib import main
 H = 50
 # a grade de escolha (.seg.agrupar-seg) pode ter mais de uma linha (o Ordenar por: 6 opções, 3 por linha): cada botão
 # dela tem 50 px; os outros .seg são uma fileira só e contam inteiros
-CONTROLES = ".btn:not(.icon), .input, .select, .seg:not(.agrupar-seg), .seg.agrupar-seg > button, .chip, .quem-p, .more-tabs"
-MEDIR = """(sel) => [...document.querySelectorAll(sel)].filter(e => e.offsetParent && e.getBoundingClientRect().width > 4 && !e.closest('.found, .imp-tiles, .rph, .chat-in, .tabbar, .side'))
+CONTROL_LIST = ".btn:not(.icon), .input, .select, .seg:not(.agrupar-seg), .seg.agrupar-seg > button, .chip, .quem-p, .more-tabs"
+MEASURE_IT = """(sel) => [...document.querySelectorAll(sel)].filter(e => e.offsetParent && e.getBoundingClientRect().width > 4 && !e.closest('.found, .imp-tiles, .rph, .chat-in, .tabbar, .side'))
   .map(e => [e.offsetHeight, (e.className || e.tagName) + ' ' + (e.textContent || e.placeholder || '').replace(/\\s+/g, ' ').trim().slice(0, 30)])"""
 
 
@@ -17,12 +17,12 @@ async def body(r, p):
     b = await r.browser(p)
     for size in ("cel", "estreito", "pc"):
         ctx, pg = await r.page(b, size, "dark")
-        for rota in ("#/config", "#/config/dados", "#/config/aparencia", "#/config/opcoes", "#/bens", "#/categorias", "#/novidades", "#/buscar", "#/item/novo"):
-            await r.open(pg, rota, "#view")
+        for route in ("#/config", "#/config/dados", "#/config/aparencia", "#/config/opcoes", "#/bens", "#/categorias", "#/novidades", "#/buscar", "#/item/novo"):
+            await r.open(pg, route, "#view")
             await pg.wait_for_timeout(500)
-            hs = await pg.evaluate(MEDIR, CONTROLES)
-            fora = [x for x in hs if x[0] != H]
-            r.check(not fora, f"[{size}] {rota}: {len(hs)} controles, todos com {H} px {fora[:4]}")
+            hs = await pg.evaluate(MEASURE_IT, CONTROL_LIST)
+            outside = [x for x in hs if x[0] != H]
+            r.check(not outside, f"[{size}] {route}: {len(hs)} controles, todos com {H} px {outside[:4]}")
         await r.shot(pg, f"alturas-{size}")
         await ctx.close()
     await b.close()

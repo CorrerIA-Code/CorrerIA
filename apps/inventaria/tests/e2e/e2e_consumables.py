@@ -10,7 +10,7 @@ def txt(s):
     return " ".join((s or "").replace("\xa0", " ").split())
 
 
-TIPOS = "[...document.querySelectorAll('.tipos .tipo')].map(a => [a.querySelector('b').textContent, a.querySelector('.tn').textContent, a.querySelector('.ts').textContent, a.getAttribute('href')])"
+KINDS = "[...document.querySelectorAll('.tipos .tipo')].map(a => [a.querySelector('b').textContent, a.querySelector('.tn').textContent, a.querySelector('.ts').textContent, a.getAttribute('href')])"
 MENU = "[...document.querySelectorAll('.menu-row b')].map(b => b.textContent)"
 TAB3 = "(a => [a.textContent.trim(), a.getAttribute('href'), a.getAttribute('aria-current')])(document.querySelector('.tabbar [data-tab=\"rooms\"]'))"
 
@@ -35,8 +35,8 @@ async def body(r, p):
 
     # -- Opções: o cartão Inventário com as três chaves
     await r.open(pg, "#/config/opcoes", "#p-tipos")
-    linhas = await pg.evaluate("[...document.querySelectorAll('#p-tipos .opts li')].map(li => [li.querySelector('b').textContent, li.querySelector('.ot > span').textContent, li.querySelector('input').checked, !!li.querySelector('b .ic')])")
-    r.eq(linhas, [["Usar itens da casa", "Os cômodos e o que há em cada um.", True, True], ["Usar bens", "Casa, terreno, carro: o que fica fora de casa.", True, True],
+    rows = await pg.evaluate("[...document.querySelectorAll('#p-tipos .opts li')].map(li => [li.querySelector('b').textContent, li.querySelector('.ot > span').textContent, li.querySelector('input').checked, !!li.querySelector('b .ic')])")
+    r.eq(rows, [["Usar itens da casa", "Os cômodos e o que há em cada um.", True, True], ["Usar bens", "Casa, terreno, carro: o que fica fora de casa.", True, True],
                   ["Usar consumíveis", "Sabão, café, pilhas: o que se gasta.", False, True]], "as três chaves, cada uma com o ícone e o que é")
     r.eq(txt(await pg.text_content("#p-tipos h2")), "Inventário", "o cartão se chama Inventário")
     await pg.click('label.switch:has([data-input="cons-on"])')
@@ -46,7 +46,7 @@ async def body(r, p):
     await r.shot(pg, "opcoes", full_page=True)
 
     await r.open(pg, "#/", ".tag")
-    r.eq(await pg.evaluate(TIPOS), [["Itens da casa", str(n_house), "itens", "#/itens"], ["Bens", "0", "bens", "#/bens"], ["Consumíveis", "0", "consumíveis", "#/consumiveis"]],
+    r.eq(await pg.evaluate(KINDS), [["Itens da casa", str(n_house), "itens", "#/itens"], ["Bens", "0", "bens", "#/bens"], ["Consumíveis", "0", "consumíveis", "#/consumiveis"]],
          "com os consumíveis ligados, o Agora ganha um quadro para cada tipo")
 
     # --: a 3ª aba vira Consumíveis e o Mais ganha Cômodos, antes de Bens; sem nenhum consumível, o convite
@@ -73,18 +73,18 @@ async def body(r, p):
     # Sem a Quantidade e sem o Valor; a Categoria é a dos consumíveis e, no lugar, a Duração estimada com os atalhos
     r.eq(await pg.locator("#f-cat").count(), 1, "tem a Categoria")
     r.check(not await pg.locator("#f-qty").is_visible() and not await pg.locator("#f-value").is_visible(), "sem a Quantidade e sem o Valor")
-    opcoes = await pg.evaluate("[...document.querySelectorAll('#f-cat option')].map(o => o.textContent)")
-    r.eq(opcoes, ["Escolha a categoria", "Limpeza", "Higiene e cuidados", "Cozinha e despensa", "Farmácia", "Pets", "Escritório e papelaria", "Manutenção e reparos",
+    options = await pg.evaluate("[...document.querySelectorAll('#f-cat option')].map(o => o.textContent)")
+    r.eq(options, ["Escolha a categoria", "Limpeza", "Higiene e cuidados", "Cozinha e despensa", "Farmácia", "Pets", "Escritório e papelaria", "Manutenção e reparos",
                   "Pilhas e eletrônicos", "Carro", "Jardim", "Outros"], "as categorias dos consumíveis, já com as sugestões (nenhuma da casa)")
     durs = await pg.evaluate("[...document.querySelectorAll('#f-dur .chip')].map(c => c.textContent.trim())")
     r.eq(durs, ["Sem duração", "1 semana", "15 dias", "1 mês", "3 meses", "6 meses", "1 ano", "Outra"], "a Duração estimada com os atalhos e a Outra (1.83.0)")
     r.eq(txt(await pg.text_content("#f-dur > .lbl")), "Duração estimada", "o título do campo")
     # Os campos da janela fecham e abrem pelo título, como nos outros apps (o texto longo e a Categoria também)
-    for alvo, campo in (('label[for="f-details"]', "#f-details"), ("#f-cat-l", "#f-cat-g")):
-        await pg.click(alvo)
-        r.check(not await pg.locator(campo).is_visible() and await pg.get_attribute(alvo, "aria-expanded") == "false", f"{campo} fecha pelo título")
-        await pg.click(alvo)
-        r.check(await pg.locator(campo).is_visible() and await pg.get_attribute(alvo, "aria-expanded") == "true", f"{campo} abre de novo")
+    for target, field in (('label[for="f-details"]', "#f-details"), ("#f-cat-l", "#f-cat-g")):
+        await pg.click(target)
+        r.check(not await pg.locator(field).is_visible() and await pg.get_attribute(target, "aria-expanded") == "false", f"{field} fecha pelo título")
+        await pg.click(target)
+        r.check(await pg.locator(field).is_visible() and await pg.get_attribute(target, "aria-expanded") == "true", f"{field} abre de novo")
     r.eq(await pg.locator(".dur-outra").count(), 0, "sem a Outra escolhida, sem o quadro dela")
     cx = await pg.evaluate("[...document.querySelectorAll('#f-dur .chip')].map(c => { const b = c.getBoundingClientRect(); return [Math.round(b.width), Math.round(b.height), c.scrollWidth > c.clientWidth + 1]; })")
     r.check(len({c[0] for c in cx}) == 1 and len({c[1] for c in cx}) == 1 and not any(c[2] for c in cx), f"os atalhos do mesmo tamanho, sem cortar ({cx})")
@@ -106,20 +106,20 @@ async def body(r, p):
     areas = [x for x in d["rooms"] if x.get("kind") == "consumiveis"]
     r.check(len(areas) == 1 and areas[0]["code"] == "CON" and areas[0]["name"] == "Consumíveis", f"a área foi criada, com o código CON ({areas})")
     con = areas[0]["id"]
-    creme = next(i for i in d["items"] if i["name"] == "Creme de barbear")
-    r.check(creme["room"] == con and creme["dur"] == 90 and creme["cat"] == "c-higiene" and creme["value"] == 0 and creme["qty"] == "1" and not creme.get("zone"),
-            f"gravado na área, com a duração e a categoria, sem valor, quantidade nem zona ({creme})")
+    cream = next(i for i in d["items"] if i["name"] == "Creme de barbear")
+    r.check(cream["room"] == con and cream["dur"] == 90 and cream["cat"] == "c-higiene" and cream["value"] == 0 and cream["qty"] == "1" and not cream.get("zone"),
+            f"gravado na área, com a duração e a categoria, sem valor, quantidade nem zona ({cream})")
     r.check(d["rooms"][-1]["id"] == con, "a área fica depois de todos os cômodos")
 
     # -- a leitura por IA: com uma foto, a IA preenche o nome e o que é e para que serve
-    foto = next(i["photos"][0] for i in d["items"] if i.get("photos"))
+    photo = next(i["photos"][0] for i in d["items"] if i.get("photos"))
     await r.open(pg, "#/consumiveis", ".mscreen.cons")
     await pg.click(".tabbar .plus")
     await pg.wait_for_selector("#f-name")
     r.eq(txt(await pg.text_content("dialog.modal .dlg-h h2")), "Novo consumível", "em Consumíveis, o + já abre um consumível")
     await pg.click("dialog.modal [data-x], dialog.modal [data-ed='cancel']")
     await pg.wait_for_timeout(300)
-    st, _, out = r.app.request("POST", "api/ai/identify", {"file": foto, "mode": "single", "room": con, "consumivel": True})
+    st, _, out = r.app.request("POST", "api/ai/identify", {"file": photo, "mode": "single", "room": con, "consumivel": True})
     r.eq((st, out["items"][0]["name"], out["items"][0]["zone"]), (200, "Pasta de polir", ""), "a IA lê um consumível (a simulada devolve a pasta de polir)")
     r.check("para polir metais" in out["items"][0]["details"], "com o que é e para que serve nos detalhes")
     r.api("POST", "api/items", {"room": con, "name": out["items"][0]["name"], "details": out["items"][0]["details"], "cat": out["items"][0]["cat"], "dur": out["items"][0]["dur"], "source": "ia"})
@@ -127,17 +127,17 @@ async def body(r, p):
 
     # -- a tela: por categoria, com a quantidade em destaque; o valor, só de quem tem
     await r.open(pg, "#/consumiveis", ".mscreen.cons")
-    grupos = await pg.evaluate("[...document.querySelectorAll('.mscreen.cons .zone')].map(z => [z.querySelector('h3').textContent.trim(), z.querySelector('.zs').textContent.trim(), [...z.querySelectorAll('.ilist > li')].map(r => [r.querySelector('.nm').textContent, (r.querySelector('.iv .val') || {textContent: ''}).textContent, ((r.querySelector('.iv .qty') || {}).textContent || '').replace(/\u00a0/g, ' ')])])")
-    r.eq([(g[0], g[1]) for g in grupos], [("Higiene e cuidados", "1 consumível"), ("Manutenção e reparos", "2 consumíveis")], "os grupos são as categorias dos consumíveis, com a contagem")
+    groups = await pg.evaluate("[...document.querySelectorAll('.mscreen.cons .zone')].map(z => [z.querySelector('h3').textContent.trim(), z.querySelector('.zs').textContent.trim(), [...z.querySelectorAll('.ilist > li')].map(r => [r.querySelector('.nm').textContent, (r.querySelector('.iv .val') || {textContent: ''}).textContent, ((r.querySelector('.iv .qty') || {}).textContent || '').replace(/\u00a0/g, ' ')])])")
+    r.eq([(g[0], g[1]) for g in groups], [("Higiene e cuidados", "1 consumível"), ("Manutenção e reparos", "2 consumíveis")], "os grupos são as categorias dos consumíveis, com a contagem")
     # A busca no alto; o grupo sem nenhum some
     await pg.fill("#busca-cons", "pilhas")
     vis = await pg.evaluate("[...document.querySelectorAll('.mscreen.cons .zone:not([hidden]) .ilist > li:not([hidden]) .nm')].map(n => n.textContent)")
     r.eq(vis, ["Pilhas AA"], "1.123.0: só o consumível que casa, sem maiúscula")
     await pg.click(".mscreen.cons .busca-rapida .busca-x")
     import re as _re
-    ate = grupos[1][2][0][1]
-    r.check(_re.fullmatch(r"até \d\d/\d\d/\d{4}", ate), f"1.168.0: a linha diz até quando dura em destaque, com o ano quando não é este ({ate})")
-    r.eq([grupos[1][2][0][0], grupos[1][2][0][2], grupos[1][2][1]], ["Pasta de polir", "1 ano", ["Pilhas AA", "", ""]], "cada linha com a data em destaque e a duração abaixo; sem quantidade e sem valor")
+    until = groups[1][2][0][1]
+    r.check(_re.fullmatch(r"até \d\d/\d\d/\d{4}", until), f"1.168.0: a linha diz até quando dura em destaque, com o ano quando não é este ({until})")
+    r.eq([groups[1][2][0][0], groups[1][2][0][2], groups[1][2][1]], ["Pasta de polir", "1 ano", ["Pilhas AA", "", ""]], "cada linha com a data em destaque e a duração abaixo; sem quantidade e sem valor")
     r.eq(txt(await pg.text_content(".mscreen.cons .ssum-n")), "3 consumíveis", "a linha da contagem diz quantos")
     r.eq(await pg.locator(".uplink").count(), 0, "1.126.0: Consumíveis é a aba da barra, sem o ‹ Mais")
     r.check(await pg.evaluate(OVERFLOW), "sem rolagem para o lado")
@@ -162,18 +162,18 @@ async def body(r, p):
     await r.shot(pg, "outra")
     await pg.click('[data-ed="save"]')
     await pg.locator(".toast", has_text="Consumível adicionado").wait_for(timeout=8000)
-    filtro = next(i for i in r.data()["items"] if i["name"] == "Filtro de água")
-    r.check(filtro["dur"] == 730 and filtro.get("durAt"), f"gravada em dias, com o dia em que foi informada ({filtro})")
+    filter_sel = next(i for i in r.data()["items"] if i["name"] == "Filtro de água")
+    r.check(filter_sel["dur"] == 730 and filter_sel.get("durAt"), f"gravada em dias, com o dia em que foi informada ({filter_sel})")
     await pg.locator(".mscreen.cons .irow", has_text="Filtro de água").click()
     await pg.wait_for_selector("dialog.sheet h1")
     # A lista mostra até quando dura (o que já passou da data, em vermelho, como acabou)
-    linha = txt(await pg.locator(".mscreen.cons .ilist > li", has_text="Filtro de água").locator(".iv").inner_text())  # A duração fica entre o − e o +, fora do link
-    r.check(linha.startswith("até ") and "2 anos" in linha, f"a linha diz até quando dura ({linha})")
+    row = txt(await pg.locator(".mscreen.cons .ilist > li", has_text="Filtro de água").locator(".iv").inner_text())  # A duração fica entre o − e o +, fora do link
+    r.check(row.startswith("até ") and "2 anos" in row, f"a linha diz até quando dura ({row})")
     r.eq(txt(await pg.text_content("dialog.sheet .ival .big")), "2 anos", "a ficha diz 2 anos")
     import datetime
-    y, m, d0 = (int(x) for x in filtro["durAt"][:10].split("-"))
-    ate = (datetime.date(y, m, d0) + datetime.timedelta(days=730)).strftime("%d/%m/%Y")
-    r.eq(txt(await pg.text_content('dialog.sheet [data-slot="dura-ate"]')), ate, "Dura até: a duração contada do dia em que foi informada")
+    y, m, d0 = (int(x) for x in filter_sel["durAt"][:10].split("-"))
+    until = (datetime.date(y, m, d0) + datetime.timedelta(days=730)).strftime("%d/%m/%Y")
+    r.eq(txt(await pg.text_content('dialog.sheet [data-slot="dura-ate"]')), until, "Dura até: a duração contada do dia em que foi informada")
     await pg.click('dialog.sheet [data-act="item-edit"]')
     await pg.wait_for_selector("#f-dur-n")
     r.check(await pg.input_value("#f-dur-n") == "2" and await pg.input_value("#f-dur-u") == "365" and await pg.locator('#f-dur input[value="outra"]').is_checked(),
@@ -183,7 +183,7 @@ async def body(r, p):
     if await pg.locator('dialog.sheet [data-act="sheet-close"]').count():
         await pg.click('dialog.sheet [data-act="sheet-close"]')
         await pg.wait_for_timeout(300)
-    r.api("DELETE", f"api/items/{filtro['id']}")  # o resto do teste conta os três de antes
+    r.api("DELETE", f"api/items/{filter_sel['id']}")  # o resto do teste conta os três de antes
     await r.open(pg, "#/consumiveis", ".mscreen.cons")
 
     # -- a ficha: a quantidade em destaque, Onde: Consumíveis, sem zona
@@ -202,13 +202,13 @@ async def body(r, p):
     ben = next(x["id"] for x in r.data()["rooms"] if x.get("kind") == "bens")
     r.api("POST", "api/items", {"room": ben, "name": "Carro hatch 2020", "cat": "veiculos", "value": 60000})
     await r.open(pg, "#/", ".tag")
-    r.eq(await pg.evaluate(TIPOS), [["Itens da casa", str(n_house), "itens", "#/itens"], ["Bens", "1", "bem", "#/bens"], ["Consumíveis", "3", "consumíveis", "#/consumiveis"]],
+    r.eq(await pg.evaluate(KINDS), [["Itens da casa", str(n_house), "itens", "#/itens"], ["Bens", "1", "bem", "#/bens"], ["Consumíveis", "3", "consumíveis", "#/consumiveis"]],
          "Agora: os três quadros, cada um com a contagem e o caminho")
-    caixas = await pg.evaluate("[...document.querySelectorAll('.tipos .tipo')].map(a => { const b = a.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.width), Math.round(b.height)]; })")
-    r.check(len({c[0] for c in caixas}) == 1 and len({c[1] for c in caixas}) == 1 and len({c[2] for c in caixas}) == 1, f"lado a lado, do mesmo tamanho ({caixas})")
+    speakers = await pg.evaluate("[...document.querySelectorAll('.tipos .tipo')].map(a => { const b = a.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.width), Math.round(b.height)]; })")
+    r.check(len({c[0] for c in speakers}) == 1 and len({c[1] for c in speakers}) == 1 and len({c[2] for c in speakers}) == 1, f"lado a lado, do mesmo tamanho ({speakers})")
     await pg.evaluate("document.fonts.ready.then(() => 1)")
-    cortado = await pg.evaluate("[...document.querySelectorAll('.tipos .tipo b, .tipos .tipo .tv')].filter(e => e.scrollWidth > e.clientWidth).map(e => e.textContent)")
-    r.eq(cortado, [], "nenhum nome ou total cortado nos quadros")
+    clipped = await pg.evaluate("[...document.querySelectorAll('.tipos .tipo b, .tipos .tipo .tv')].filter(e => e.scrollWidth > e.clientWidth).map(e => e.textContent)")
+    r.eq(clipped, [], "nenhum nome ou total cortado nos quadros")
     val = int("".join(ch for ch in await pg.text_content(".tag-value") if ch.isdigit()))
     r.eq(val, round(house_total + 60000), "o patrimônio com os bens e sem os consumíveis")
     r.eq(txt(await pg.text_content(".tag-sub")), f"{n_house} itens em 6 cômodos e 1 bem", "a etiqueta sem os consumíveis")
@@ -244,10 +244,10 @@ async def body(r, p):
     r.eq(await pg.locator('[data-input="search-room"]').count(), 0, "Consumíveis, sem Consumíveis por cômodo: sem o Cômodo")
     ops = await pg.evaluate("[...document.querySelectorAll('[data-input=\"search-cat\"] option')].map(o => o.value)")
     r.check(len(ops) > 1 and all(v == "" or v.startswith("c-") for v in ops), f"a Categoria com as dos consumíveis ({ops})")
-    pasta = next(i for i in r.data()["items"] if i["name"] == "Pasta de polir")
-    await pg.select_option('[data-input="search-cat"]', pasta["cat"])
+    folder = next(i for i in r.data()["items"] if i["name"] == "Pasta de polir")
+    await pg.select_option('[data-input="search-cat"]', folder["cat"])
     await pg.wait_for_timeout(400)
-    want = sorted(i["name"] for i in r.data()["items"] if i["room"] == con and i["cat"] == pasta["cat"])
+    want = sorted(i["name"] for i in r.data()["items"] if i["room"] == con and i["cat"] == folder["cat"])
     r.eq(sorted(await pg.evaluate("[...document.querySelectorAll('#results .irow .nm')].map(n => n.textContent)")), want, "a Categoria filtra os consumíveis")
     await pg.select_option('[data-input="search-tipo"]', "")
     await pg.wait_for_timeout(400)
@@ -257,8 +257,8 @@ async def body(r, p):
     # -- fora do patrimônio: gráficos, relatório e os outros apps
     await r.open(pg, "#/graficos", ".kpis")
     # O O que acaba cita os consumíveis; os outros gráficos (o patrimônio) não (o Amados × odiados saiu)
-    fora = await pg.evaluate("(() => { const v = document.querySelector('#view').cloneNode(true); v.querySelectorAll('#g-acaba').forEach((g) => g.remove()); return v.textContent; })()")
-    r.check("Pasta de polir" not in txt(fora), "Gráficos sem os consumíveis no patrimônio")
+    outside = await pg.evaluate("(() => { const v = document.querySelector('#view').cloneNode(true); v.querySelectorAll('#g-acaba').forEach((g) => g.remove()); return v.textContent; })()")
+    r.check("Pasta de polir" not in txt(outside), "Gráficos sem os consumíveis no patrimônio")
     # O Categorias dos consumíveis saiu (só contava); no lugar, o O que acaba e quando (pelo Dura até), e todo gráfico é um cartão que fecha
     r.eq(await pg.locator("#g-cons").count(), 0, "sem o Categorias dos consumíveis")
     r.eq(txt(await pg.text_content("#g-acaba h2")), "O que acaba e quando", "o gráfico do que acaba")
@@ -315,7 +315,7 @@ async def body(r, p):
     m = await pg.evaluate(MENU)
     r.check(m[0] == "Bens" and "Consumíveis" not in m and "Cômodos" not in m, f"o Mais com Bens, sem Consumíveis (está na barra) e sem Cômodos ({m[:3]})")
     await r.open(pg, "#/", ".tag")
-    r.eq(await pg.evaluate(TIPOS), [["Bens", "1", "bem", "#/bens"], ["Consumíveis", "3", "consumíveis", "#/consumiveis"]], "Agora: só os dois quadros")
+    r.eq(await pg.evaluate(KINDS), [["Bens", "1", "bem", "#/bens"], ["Consumíveis", "3", "consumíveis", "#/consumiveis"]], "Agora: só os dois quadros")
     r.eq(txt(await pg.text_content(".tag-sub")), "1 bem", "a etiqueta só com o bem")
     r.eq(int("".join(ch for ch in await pg.text_content(".tag-value") if ch.isdigit())), 60000, "o patrimônio só com o bem")
     r.eq(await pg.locator('.sec [data-act="room-new"]').count(), 0, "sem a seção Cômodos")
@@ -364,8 +364,8 @@ async def body(r, p):
         r.check(await pg.evaluate(OVERFLOW), f"320 px, {h}: nada passa da largura")
     await r.open(pg, "#/", ".tag")
     await pg.evaluate("document.fonts.ready.then(() => 1)")
-    cortado = await pg.evaluate("[...document.querySelectorAll('.tipos .tipo b, .tipos .tipo .tv')].filter(e => e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight + 1).map(e => e.textContent)")
-    r.eq(cortado, [], "320 px: nenhum nome ou total cortado nos quadros")
+    clipped = await pg.evaluate("[...document.querySelectorAll('.tipos .tipo b, .tipos .tipo .tv')].filter(e => e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight + 1).map(e => e.textContent)")
+    r.eq(clipped, [], "320 px: nenhum nome ou total cortado nos quadros")
     tops = await pg.evaluate("[...document.querySelectorAll('.tipos .tipo .tn')].map(e => Math.round(e.getBoundingClientRect().top))")
     r.check(len(set(tops)) == 1, f"320 px: os números dos três quadros na mesma linha ({tops})")
     await pg.evaluate("document.querySelector('.tipos').scrollIntoView({ block: 'center' })")

@@ -8,7 +8,7 @@ INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
 import asyncio, subprocess, os, json, time, shutil
 from playwright.async_api import async_playwright
-from database_lib import guardado
+from database_lib import kept
 SP = _os.environ["E2E_TMP"]
 REPO = RESOLVIA
 DATA, SHARE = f"{SP}/rvs-data", f"{SP}/rvs-share"
@@ -22,16 +22,16 @@ Path(f"{DATA}/idades.json").write_text(json.dumps({"versao": 1, "itens": {
     "todo.notas_da_assistente_to_do_list": {"u4": now - 10 * DAY},
     "todo.notas_da_assistente_shopping_list": {"u1": now - 12 * DAY},
 }}))
-with open(f"{SP}/rvs_fake.log", "w") as saida:
-    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo"), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rvs_fake.log", "w") as exit_:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo"), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-with open(f"{SP}/rvs_app.log", "w") as saida:
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rvs_app.log", "w") as exit_:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=exit_, stderr=subprocess.STDOUT)
 def restart_app():
     global app
     app.kill(); time.sleep(0.5)
-    with open(f"{SP}/rvs_app.log", "w") as saida:
-        app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=saida, stderr=subprocess.STDOUT)
+    with open(f"{SP}/rvs_app.log", "w") as exit_:
+        app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=exit_, stderr=subprocess.STDOUT)
     time.sleep(1.5)
 time.sleep(1.2)
 passed, failed = 0, []
@@ -40,7 +40,7 @@ def check(c, label):
     print(("PASS " if c else "FAIL ") + label, flush=True)
     if c: passed += 1
     else: failed.append(label)
-def stored(): return guardado(DATA)
+def stored(): return kept(DATA)
 WS1 = """(m) => new Promise((res) => { const ws = new WebSocket(location.origin.replace('http','ws') + '/ws'); ws.onopen = () => ws.send(JSON.stringify({id: 1, ...m})); ws.onmessage = (e) => { const r = JSON.parse(e.data); if (r.type === 'result') { ws.close(); res(r); } }; })"""
 async def main():
     async with async_playwright() as p:
@@ -79,8 +79,8 @@ async def main():
             if await pg.locator(".now-hero").count(): break
             await pg.locator("nav .tab", has_text="Agora").click(); await pg.wait_for_timeout(500)
         check("atrasado" not in await pg.locator(".now-hero").inner_text(), "Agora: nothing late on the notebook page")
-        comece = pg.locator(".page .panel", has=pg.locator("h2", has_text="Comece por aqui"))
-        cont = (await comece.locator(".mh-count").first.inner_text()).strip()
+        begin = pg.locator(".page .panel", has=pg.locator("h2", has_text="Comece por aqui"))
+        cont = (await begin.locator(".mh-count").first.inner_text()).strip()
         check(num.isdigit() and int(num) > 0 and num == cont, f"the red number beside Agora is the one of Comece por aqui ({num}, {cont})")
         for _ in range(3):
             if await pg.locator(".list-card", has_text="Casa").count(): break
@@ -110,8 +110,8 @@ async def main():
         cfg = [t for t in texts if "Pesquisar um curso" in t]
         check(cfg and "Na lista há 10 dias" in cfg[0], "an item 10 days on the list")
         check(["Faltam 2 para zerar a lista" in t for t in texts] == [True] + [False] * 4, "2.176.0 (RE-T35): «Faltam 2 para zerar a lista» only on the first that says it")
-        pano = [t for t in texts if "Passar pano" in t]
-        check(pano and "Na lista há 2 semanas" in pano[0], "Passar pano: 2 semanas")
+        cloth = [t for t in texts if "Passar pano" in t]
+        check(cloth and "Na lista há 2 semanas" in cloth[0], "Passar pano: 2 semanas")
         check(not any("A data já passou" in t or "Tem data para hoje" in t for t in texts), "2.175.0 (RE-T23): Controlar prazos off: the date is no reason here either")
         check(sum("Casa" in t for t in texts) <= 2, "at most 2 from the same list")
         heads = [t.strip() for t in await pg.locator(".page .mais-head h2").all_inner_texts()]
@@ -131,8 +131,8 @@ async def main():
         check(await start.locator(".item").count() == 3 and "Escolhidos pela IA." in txt and "Google AI Task" not in txt and "o porquê" not in txt, f"Comece por aqui now has the AI picks, with who and why ({txt[:160]!r})")
         check("Na lista há" not in txt, "the automatic reasons gave way to the AI's")
         check(await start.locator(".btn", has_text="Sugerir de novo").count() == 1 and await start.locator(".btn", has_text="Voltar ao automático").count() == 1, "then: Sugerir de novo and Voltar ao automático")
-        uso = guardado(DATA, "uso_ia")
-        check(any(c.get("tipo") == "sugestao" for c in uso.get("ultimas", uso.get("last", []))) or "sugestao" in json.dumps(uso), "counted in Uso da IA as sugestão")
+        usage = kept(DATA, "uso_ia")
+        check(any(c.get("tipo") == "sugestao" for c in usage.get("ultimas", usage.get("last", []))) or "sugestao" in json.dumps(usage), "counted in Uso da IA as sugestão")
         await start.screenshot(path=f"{SP}/shots/rvs-ia.png")
         # the pick survives a restart of the app (an update): kept on disk
         check(os.path.exists(f"{DATA}/sugestao_ia.json"), "saved in sugestao_ia.json")

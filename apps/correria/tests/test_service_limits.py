@@ -6,7 +6,8 @@ import unittest.mock as mock
 importlib.import_module("tests.test_server")  # abre o servidor de teste, com o app no caminho
 
 from data import tables
-from integrations import alexa, notebook, telegram, whatsapp
+from ai import provider_apis, web_research
+from integrations import air_quality, alexa, notebook, tavily, telegram, whatsapp
 from services import service_limits as L
 
 
@@ -40,19 +41,55 @@ class TestUsed(unittest.TestCase):
         self.assertEqual((wa._size("letras"), wa._size("letras_com_botoes"), bot.max_text), (4000, 1024, 4096))
         with lower(whatsapp={"letras": 2096, "letras_com_botoes": 600}, telegram={"letras": 2000}, alexa={"letras": 300, "letras_por_fala": 120, "letras_do_item": 60}):
             self.assertEqual((wa._size("letras"), wa._size("letras_com_botoes"), bot.max_text), (2000, 600, 2000))
-            self.assertTrue(all(len(p) <= 120 for p in alexa._partes("Uma frase inventada. " * 40)))
-            with self.assertRaisesRegex(alexa.ErroAlexa, "grande demais para a Alexa falar"):
-                alexa.Alexa._fala("x" * 301)
-            with self.assertRaisesRegex(alexa.ErroAlexa, "grande demais para a lista"):
-                alexa.Alexa._texto_do_item("x" * 61)
+            self.assertTrue(all(len(p) <= 120 for p in alexa._parts("Uma frase inventada. " * 40)))
+            with self.assertRaisesRegex(alexa.AlexaError, "grande demais para a Alexa falar"):
+                alexa.Alexa._speech("x" * 301)
+            with self.assertRaisesRegex(alexa.AlexaError, "grande demais para a lista"):
+                alexa.Alexa._item_text("x" * 61)
 
     def test_the_notebook_says_the_number(self):
         with lower(notebook={"texto_bytes": 1_500_000, "arquivo_mb": 0}):
             nb = notebook.Notebook.__new__(notebook.Notebook)
-            with self.assertRaisesRegex(notebook.ErroNotebook, r"^O texto passa de 1,5 MB"):
-                nb.mandar("T", "x" * 1_500_001)
-            with self.assertRaisesRegex(notebook.ErroNotebook, r"^O arquivo passa de 0 MB"):
-                nb.mandar("T", b"x")
+            with self.assertRaisesRegex(notebook.NotebookError, r"^O texto passa de 1,5 MB"):
+                nb.do_send("T", "x" * 1_500_001)
+            with self.assertRaisesRegex(notebook.NotebookError, r"^O arquivo passa de 0 MB"):
+                nb.do_send("T", b"x")
+
+    def test_a_search_is_split_by_the_sites_that_fit(self):
+        sites, asked = [f"s{i}.exemplo.com" for i in range(5)], []
+        with lower(tavily={"sites": 2}, chatgpt={"sites": 4}), mock.patch.object(web_research, "_once", lambda ask, subject, some, since: asked.append(len(some)) or {"text": "", "pages": ["x"], "cited": []}):
+            for who, sizes in (("tavily", [2, 2, 1]), ("chatgpt", [4, 1]), ("claude", [5])):
+                with self.subTest(who), mock.patch.object(web_research, "who_searches", lambda who=who: who):
+                    asked.clear()
+                    web_research.research(None, "mods", sites, None)
+                    self.assertEqual(asked, sizes)
+
+
+class TestAddresses(unittest.TestCase):
+    def test_the_services_with_a_key_answer_where_the_table_says(self):
+        """O Tavily, a OpenAI e a qualidade do ar: sem o endereço dos testes, o da tabela, de agora."""
+        opened = []
+
+        def opens(req, timeout=0):
+            opened.append(req.full_url)
+            raise OSError("sem rede")
+        new = {"tavily": "https://nova.tavily.com", "openai": "https://nova.openai.com", "open_meteo_air": "https://ar.open-meteo.com"}
+        for module, name in ((tavily, "API"), (provider_apis, "OPENAI_API"), (air_quality, "API")):
+            patch = mock.patch.object(module, name, "")
+            patch.start()
+            self.addCleanup(patch.stop)
+        with mock.patch.object(tables, "address", new.get), mock.patch("urllib.request.urlopen", opens), mock.patch.object(provider_apis, "snooze", lambda s: None):
+            for call in (lambda: tavily._ask("k", "/usage"), lambda: provider_apis.openai_request("k", "GET", "/v1/models", attempts=0), lambda: air_quality.fetch(-23.5, -46.6, opens)):
+                with self.assertRaises(Exception):
+                    call()
+        self.assertEqual([url.split("?")[0] for url in opened], ["https://nova.tavily.com/usage", "https://nova.openai.com/v1/models", "https://ar.open-meteo.com/v1/air-quality"])
+
+    def test_no_table_takes_a_key_to_another_site(self):
+        check, good = tables.OTHERS.valid["service-addresses"], tables.OTHERS.data("service-addresses")
+        for name in ("tavily", "openai", "open_meteo_air"):
+            for bad in ("https://tavily.com.exemplo.org", "http://api.openai.com", ""):
+                with self.subTest(name=name, bad=bad), self.assertRaises(ValueError):
+                    check({**good, name: bad})
 
 
 if __name__ == "__main__":

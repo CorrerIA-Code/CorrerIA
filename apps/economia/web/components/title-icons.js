@@ -1,8 +1,8 @@
 /* Os ícones dos títulos e dos botões da página. */
 import { $ } from "../core/boot.js";
-import { nadaAchado } from "../screens/offers.js";
+import { nothingFound } from "../screens/offers.js";
 import * as icons from "../shared/icon-set.js";
-import { desenhar, desenhoSvg, html } from "../shared/lit.js";
+import { draw, desenhoSvg, html } from "../shared/lit.js";
 import { IC_PICK } from "./icons.js";
 
 // O padrão da família: o ícone antes do título de cada opção e campo de Mais (pelas palavras dele), a seta nas abas que não cabem e toda seção fecha
@@ -32,7 +32,7 @@ var T_PAL = [[/^O que lembrar/, 'edit'], [/^Remédios/, 'pill'], [/^Consumíveis
 T_IC.pata = IC_PICK.petshops;
 /* O ícone posto à mão num título ou num botão, pelo texto dele. O Lit só troca o texto, no mesmo elemento: aqui o ícone acompanha */
 var placedIcons = new WeakMap();  // o elemento → o <svg> que se pôs nele e o nome do desenho
-function nodeFrom(content){ var fragment = document.createDocumentFragment(); desenhar(content, fragment); return fragment.firstElementChild; }
+function nodeFrom(content){ var fragment = document.createDocumentFragment(); draw(content, fragment); return fragment.firstElementChild; }
 function placeIcon(el, name, draw){
   var placed = placedIcons.get(el), present = placed && placed.svg.parentNode === el;
   if (present && placed.name === name) return;
@@ -45,28 +45,28 @@ function placeIcon(el, name, draw){
 function hasOwnIcon(el, selector){ var placed = placedIcons.get(el); return Array.prototype.some.call(el.querySelectorAll(selector), function(x){ return !placed || x !== placed.svg; }); }
 var G_PAL = [[/^Loja$/, 'store'], [/^Paradas/, 'pin'], [/^O que comprar|^Compare/, 'list'], [/^O que acompanhar/, 'store'], [/^Pets/, 'pata'], [/^Distância/, 'pin'], [/^Dias/, 'calendar'], [/estoque/i, 'box'],
   [/entrega|online|Online/i, 'truck']];
-export function iconesGrupos(raiz){
+export function groupIcons(root){
   if (!T_IC || !T_PAL || !G_PAL) return;  // antes do iniciar, as listas dos ícones ainda não existem: ele chama de novo
-  Array.prototype.forEach.call((raiz || document).querySelectorAll('.group > h3'), function(h){
+  Array.prototype.forEach.call((root || document).querySelectorAll('.group > h3'), function(h){
     if (hasOwnIcon(h, '.t-ic')) return;
     var t = h.textContent.trim(), k = h.closest('#lojasCats') ? 'store' : 'tag', l = G_PAL.concat(T_PAL);
     for (var i = 0; i < l.length; i++) if (l[i][0].test(t)){ k = l[i][1]; break; }
     placeIcon(h, k, svgT);
   });
 }
-export function iconesTitulos(){
+export function titleIcons(){
   var els = document.querySelectorAll('.panel.settings .set-t, .panel.settings .sh-row > label');
   Array.prototype.forEach.call(els, function(el){
     if (el.querySelector('.t-ic')) return;
     var t = el.textContent.trim(), k = 'toggle';
     for (var i = 0; i < T_PAL.length; i++) if (T_PAL[i][0].test(t)){ k = T_PAL[i][1]; break; }
     // um campo (o título e a caixa dentro do label): o ícone vai na linha do título
-    var alvo = el, f = el.firstChild;
+    var target = el, f = el.firstChild;
     if (el.tagName === 'LABEL'){
-      if (f && f.nodeType === 3 && f.textContent.trim()){ alvo = document.createElement('span'); alvo.className = 'lbl-t'; el.insertBefore(alvo, f); alvo.appendChild(f); }
-      else if (f && f.nodeType === 1 && f.tagName === 'SPAN') alvo = f;
+      if (f && f.nodeType === 3 && f.textContent.trim()){ target = document.createElement('span'); target.className = 'lbl-t'; el.insertBefore(target, f); target.appendChild(f); }
+      else if (f && f.nodeType === 1 && f.tagName === 'SPAN') target = f;
     }
-    alvo.insertBefore(nodeFrom(svgT(k)), alvo.firstChild);
+    target.insertBefore(nodeFrom(svgT(k)), target.firstChild);
   });
 }
 // e todo botão com texto, com o ícone do que ele faz (os que ainda não trazem o seu)
@@ -83,9 +83,9 @@ var B_PAL = [[/^Salvar|^Guardar/, 'check'], [/^Testar/, 'refresh'], [/^Apagar|^L
   // O Pronto da câmera do código de barras e o Avaliar de novo
   [/^Pronto$/, 'check'], [/^Avaliar de novo/, 'refresh']];
 export function bIc(k){ return html`<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${T_IC[k]}</svg>`; }
-[['cfgBuscaNada', 'cfgBuscaIn'], ['memBuscaNada', 'memBuscaIn'], ['repNada', 'repBusca'], ['combNada', 'combBusca']].forEach(function(p){ desenhar(nadaAchado(p[1]), $(p[0])); });
-export function iconesBotoes(raiz){
-  Array.prototype.forEach.call((raiz || document).querySelectorAll('button'), function(b){
+[['cfgBuscaNada', 'cfgBuscaIn'], ['memBuscaNada', 'memBuscaIn'], ['repNada', 'repBusca'], ['combNada', 'combBusca']].forEach(function(p){ draw(nothingFound(p[1]), $(p[0])); });
+export function buttonIcons(root){
+  Array.prototype.forEach.call((root || document).querySelectorAll('button'), function(b){
     // Os links de texto (o Desfazer do aviso, o Editar da lista) ficam como estão
     if (hasOwnIcon(b, 'svg')){ placeIcon(b, ''); return; }
     if (b.closest('.tabbar, .cmp-dia, .uso-chart') || b.classList.contains('link') || b.classList.contains('linkbtn')){ placeIcon(b, ''); return; }
@@ -96,11 +96,11 @@ export function iconesBotoes(raiz){
 }
 // O que a pessoa abre ou fecha num <details>, pelo toque no título (o clique vem antes de ele mudar). O evento toggle dispara também no que já nasce
 // aberto (as Inativas no Procurar das Lojas, as Outras opções no Comparar) e guardava aquilo como escolha dela: ficava aberto depois
-export function aoAbrir(raiz, fn){
-  raiz.addEventListener('click', function(e){
+export function onOpen(root, fn){
+  root.addEventListener('click', function(e){
     var s = e.target.closest('summary'), d = s && s.parentElement;
     if (d && d.tagName === 'DETAILS' && !e.defaultPrevented) fn(d, !d.open);
   });
 }
-export var FECHADAS_KEY = 'economia.fechadas';
-export function fechadas(){ try { return JSON.parse(localStorage.getItem(FECHADAS_KEY) || '[]'); } catch { return []; } }
+export var CLOSED_KEY = 'economia.fechadas';
+export function closedList(){ try { return JSON.parse(localStorage.getItem(CLOSED_KEY) || '[]'); } catch { return []; } }

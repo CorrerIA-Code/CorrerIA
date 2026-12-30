@@ -8,8 +8,8 @@ from e2e_lib import INV_FAKE, main
 async def body(r, p):
     r.start(search=False)
     b = await r.browser(p)
-    _ctx, pg = await r.page(b, "pc", "dark", sem_csp=True)
-    await r.por_dentro(pg, "#/", "#view")
+    _ctx, pg = await r.page(b, "pc", "dark", without_csp=True)
+    await r.on_the_inside(pg, "#/", "#view")
     r.check(await pg.evaluate(INV_FAKE), "a API trocada por dentro")
 
     async def js(expr, arg=None):

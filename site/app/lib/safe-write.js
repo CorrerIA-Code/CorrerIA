@@ -2,11 +2,11 @@
 import fs from "node:fs";
 import path from "node:path";
 
-export function gravar(arq, d) {
-  fs.mkdirSync(path.dirname(arq), { recursive: true });
-  fs.writeFileSync(`${arq}.novo`, JSON.stringify(d), { mode: 0o600 });
-  fs.renameSync(`${arq}.novo`, arq);
+export function write(file, d) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(`${file}.novo`, JSON.stringify(d), { mode: 0o600 });
+  fs.renameSync(`${file}.novo`, file);
 }
 
 /** O que está no arquivo; `seNao` quando ele não existe. Um arquivo estragado é erro: gravar por cima perderia o que há nele. */
-export const ler = (arq, seNao) => (fs.existsSync(arq) ? JSON.parse(fs.readFileSync(arq, "utf8")) : seNao);
+export const read = (file, ifNot) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : ifNot);

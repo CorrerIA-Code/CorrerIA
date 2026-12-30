@@ -17,11 +17,11 @@ data = f"{SP}/cragr-data"; shutil.rmtree(data, ignore_errors=True); os.makedirs(
 procs = [subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)]
 time.sleep(0.6)
 env = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-with open(f"{data}/app.log", "w") as saida:
-    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=saida, stderr=subprocess.STDOUT)); time.sleep(1.3)
+with open(f"{data}/app.log", "w") as exit_:
+    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=exit_, stderr=subprocess.STDOUT)); time.sleep(1.3)
 
 OPS = "(root) => [...root.shadowRoot.querySelectorAll('.agrupar-seg button')].map((b) => [b.textContent.trim(), b.getAttribute('aria-checked')])"
-GRUPOS = "(root) => [...root.shadowRoot.querySelectorAll('.cat-grp')].map((p) => [(p.querySelector('.overline') || {}).textContent || '', (p.querySelector('.sec-head small') || {}).textContent || '', p.querySelectorAll('.cat-row').length])"
+GROUPS = "(root) => [...root.shadowRoot.querySelectorAll('.cat-grp')].map((p) => [(p.querySelector('.overline') || {}).textContent || '', (p.querySelector('.sec-head small') || {}).textContent || '', p.querySelectorAll('.cat-row').length])"
 
 
 async def main():
@@ -39,22 +39,22 @@ async def main():
         await a.locator(".agrupar-l").click(); await A.wait_for_timeout(300)
         ops = await a.evaluate(OPS)
         check([x[0] for x in ops][:2] == ["Tipo", "Quem faz"] and ops[-1][0] == "Repete" and ops[0][1] == "true", f"Tipo (de início), Quem faz… e Repete ({ops})")
-        caixas = [await x.bounding_box() for x in await a.locator(".agrupar-seg button").all()]
-        check(len({round(c["y"]) for c in caixas}) == 1 and max(c["width"] for c in caixas) - min(c["width"] for c in caixas) < 2, "numa linha, do mesmo tamanho")
+        speakers = [await x.bounding_box() for x in await a.locator(".agrupar-seg button").all()]
+        check(len({round(c["y"]) for c in speakers}) == 1 and max(c["width"] for c in speakers) - min(c["width"] for c in speakers) < 2, "numa linha, do mesmo tamanho")
         check(await a.locator("#cat-rotina").count() == 1 and await a.locator(".cat-grp").count() == 0, "Tipo: as seções de sempre")
-        n_todos = await a.locator(".cat-row").count()
+        n_all = await a.locator(".cat-row").count()
         # Quem faz
         await a.locator(".agrupar-seg button", has_text="Quem faz").click(); await A.wait_for_timeout(400)
-        gs = await a.evaluate(GRUPOS)
+        gs = await a.evaluate(GROUPS)
         check(len(gs) >= 2 and gs[-1][0] == "Sem quem faz" and all(int(g[1]) == g[2] for g in gs), f"Quem faz: um cartão por pessoa, quantos no título ({gs})")
         check(await a.locator("#cat-rotina").count() == 0, "sem as seções por tipo")
         await A.screenshot(path=f"{SP}/shots/cragr-quem.png")
         # Repete
         await a.locator(".agrupar-seg button", has_text="Repete").click(); await A.wait_for_timeout(400)
-        nomes = [g[0] for g in await a.evaluate(GRUPOS)]
-        ordem = ["Todo dia", "Até uma semana", "Até um mês", "Mais de um mês", "Uma vez"]
-        check(nomes and all(n in ordem for n in nomes) and nomes == sorted(nomes, key=ordem.index) and "Todo dia" in nomes, f"Repete: na ordem ({nomes})")
-        check(sum(g[2] for g in await a.evaluate(GRUPOS)) == n_todos, "os mesmos cadastros, nos grupos")
+        names = [g[0] for g in await a.evaluate(GROUPS)]
+        order = ["Todo dia", "Até uma semana", "Até um mês", "Mais de um mês", "Uma vez"]
+        check(names and all(n in order for n in names) and names == sorted(names, key=order.index) and "Todo dia" in names, f"Repete: na ordem ({names})")
+        check(sum(g[2] for g in await a.evaluate(GROUPS)) == n_all, "os mesmos cadastros, nos grupos")
         # Sem a Nova rotina no fim; o + do meio, nesta tela, cria a rotina
         check(await a.locator(".cat-nova").count() == 0, "sem a Nova rotina no fim da lista")
         fab = a.locator("nav .tab.fab")

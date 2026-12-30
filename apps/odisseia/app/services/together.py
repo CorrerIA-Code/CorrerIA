@@ -11,43 +11,43 @@ import settings
 
 # ---------------------------------------------------------------- Escolher juntos (choose_together.py)
 
-JUNTOS = choose_together.Juntos()
+TOGETHER = choose_together.TogetherSession()
 
 
-def _juntos_valem(d):
+def _together_valid(d):
     """Os títulos que podem estar numa escolha: os filmes e as séries do Quero ver."""
     return {t["id"] for t in d["titulos"] if t["tipo"] in ("filme", "serie") and t["situacao"] == "quero"}
 
 
-def juntos_tela(d, usuario):
+def together_screen(d, user_id):
     """{pode: quem tem login (só eles respondem no seu celular), agora: a escolha aberta para quem está na tela, ou None}."""
-    return {"pode": [p["id"] for p in home_assistant.pessoas() if p.get("usuario")], "agora": JUNTOS.ver(home_assistant.eu(usuario), _juntos_valem(d))}
+    return {"pode": [p["id"] for p in home_assistant.people_list() if p.get("usuario")], "agora": TOGETHER.view(home_assistant.me(user_id), _together_valid(d))}
 
 
-def juntos_chamar(de, quem):
+def together_call(src, who):
     """O aviso no celular de quem foi chamado; o toque abre a escolha."""
     try:
-        ps = {p["id"]: p for p in news.AVISOS.pessoas()}
-    except (*covers.ERROS, IA.ErroIA, ValueError, TypeError) as e:
+        ps = {p["id"]: p for p in news.NOTICES.people_list()}
+    except (*covers.ERRORS, IA.AiError, ValueError, TypeError) as e:
         settings.log("Avisos: sem as pessoas do Home Assistant:", e)
         return 0
-    nome = next((p["nome"] for p in home_assistant.pessoas() if p["id"] == de), "").split(" ")[0]
-    alvos = list(dict.fromkeys(c for pid in quem for c in (ps.get(pid) or {}).get("celulares", [])))
-    texto = {"title": "Escolher juntos", "message": f"{nome} chamou você para escolher o que ver."}
-    return news.AVISOS.enviar(alvos, texto, "odisseia-juntos", caminho="/juntos", canal="Escolher juntos") if alvos else 0
+    name = next((p["nome"] for p in home_assistant.people_list() if p["id"] == src), "").split(" ")[0]
+    targets = list(dict.fromkeys(c for pid in who for c in (ps.get(pid) or {}).get("celulares", [])))
+    text = {"title": "Escolher juntos", "message": f"{name} chamou você para escolher o que ver."}
+    return news.NOTICES.submit(targets, text, "odisseia-juntos", full_path="/juntos", channel="Escolher juntos") if targets else 0
 
 
-def juntos_agir(corpo, usuario):
-    d = store.ler()
-    pid, valem, acao = home_assistant.eu(usuario), _juntos_valem(d), corpo.get("acao")
-    if acao == "comecar":
-        chamar = JUNTOS.comecar(pid, corpo.get("quem"), corpo.get("ids"), [p["id"] for p in home_assistant.pessoas() if p.get("usuario")], valem)
-        if chamar:
-            threading.Thread(target=juntos_chamar, args=(pid, chamar), daemon=True).start()
-    elif acao == "votar":
-        JUNTOS.votar(pid, corpo.get("id"), corpo.get("sim"), valem)
-    elif acao in ("seguir", "fechar", "sair"):
-        getattr(JUNTOS, acao)(pid, valem)
+def together_act(body, user_id):
+    d = store.read()
+    pid, are_valid, action = home_assistant.me(user_id), _together_valid(d), body.get("acao")
+    if action == "comecar":
+        call_fn = TOGETHER.start(pid, body.get("quem"), body.get("ids"), [p["id"] for p in home_assistant.people_list() if p.get("usuario")], are_valid)
+        if call_fn:
+            threading.Thread(target=together_call, args=(pid, call_fn), daemon=True).start()
+    elif action == "votar":
+        TOGETHER.vote(pid, body.get("id"), body.get("sim"), are_valid)
+    elif action in ("seguir", "fechar", "sair"):
+        {"seguir": TOGETHER.follow, "fechar": TOGETHER.close, "sair": TOGETHER.leave}[action](pid, are_valid)
     else:
         raise ValueError("Ação desconhecida.")
-    return juntos_tela(d, usuario)
+    return together_screen(d, user_id)

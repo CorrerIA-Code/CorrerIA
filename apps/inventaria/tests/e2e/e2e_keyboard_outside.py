@@ -5,7 +5,7 @@ dentro de um quadro, numa página rolada (como dentro do Home Assistant), e um c
 botão não mexe em nada."""
 from e2e_lib import main
 
-QUADRO = """async (alvo) => {
+BOARD = """async (alvo) => {
   const f = document.createElement('iframe');
   f.src = location.href; f.style.cssText = 'display:block;width:320px;height:320px';
   const alto = document.createElement('div'); alto.style.height = '3000px';
@@ -31,10 +31,10 @@ async def body(r, p):
     b = await r.browser(p)
     _ctx, pg = await r.page(b)
     await r.open(pg)
-    antes, depois, _ = await pg.evaluate(QUADRO, "button")
-    r.check(antes == 80 and depois == 80, f"o foco num botão não mexe na página de fora ({antes} → {depois})")
-    antes, depois, _ = await pg.evaluate(QUADRO, "textarea")
-    r.check(antes == 80 and depois == 0, f"o foco num campo de texto põe a página de fora no começo ({antes} → {depois})")
+    before, after, _ = await pg.evaluate(BOARD, "button")
+    r.check(before == 80 and after == 80, f"o foco num botão não mexe na página de fora ({before} → {after})")
+    before, after, _ = await pg.evaluate(BOARD, "textarea")
+    r.check(before == 80 and after == 0, f"o foco num campo de texto põe a página de fora no começo ({before} → {after})")
     r.check(await pg.evaluate("window.__tecladoCalmo === true"), "o app liga a guarda do teclado")
     await b.close()
 

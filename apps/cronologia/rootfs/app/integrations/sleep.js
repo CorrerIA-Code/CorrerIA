@@ -1,14 +1,14 @@
 // «A noite»: quanto cada pessoa dormiu, pelos sensores que ela escolheu (services/health-sensors.js): o relógio, a pulseira, o celular. Nada aqui
 // sabe o nome de um sensor.
-import { EM_MINUTOS, trocaSensor } from "../services/health-sensors.js";
+import { IN_MINUTES, trocaSensor } from "../services/health-sensors.js";
 import { sonoDeAntes } from "../services/old-health-sensors.js";
 
-const DURACOES = ["dormiu", "profundo", "leve", "rem", "acordado", "cama"];
-const CORPO = ["batimentos", "variacao", "oxigenio", "respiracao"];
+const DURATIONS = ["dormiu", "profundo", "leve", "rem", "acordado", "cama"];
+const BODY = ["batimentos", "variacao", "oxigenio", "respiracao"];
 
-const dois = (n) => String(n).padStart(2, "0");
-const hhmm = (d) => `${dois(d.getHours())}:${dois(d.getMinutes())}`;
-const mesmoDia = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+const two = (n) => String(n).padStart(2, "0");
+const hhmm = (d) => `${two(d.getHours())}:${two(d.getMinutes())}`;
+const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 const data = (v) => {
   const d = v ? new Date(v) : null;
   return d && !Number.isNaN(d.getTime()) ? d : null;
@@ -19,47 +19,47 @@ const data = (v) => {
  * respiracao}, só com o que há. sensores: {campo: entity_id}; estado(entity_id) → o estado do Home Assistant. A noite de ontem (hoje não chegou
  * nada), a soneca da tarde e um sensor sem valor não são noite.
  */
-export function noiteDeHoje(sensores, estado, agora = new Date()) {
-  const ler = (campo) => {
-    const s = sensores[campo] && estado(sensores[campo]);
+export function tonight(sensorList, state, now = new Date()) {
+  const read = (field) => {
+    const s = sensorList[field] && state(sensorList[field]);
     return s && !["", "unknown", "unavailable"].includes(String(s.state ?? "")) ? s : null;
   };
-  const numero = (s) => (s && Number.isFinite(Number(s.state)) && Number(s.state) >= 0 ? Number(s.state) : null);
-  const minutos = (campo) => {
-    const s = ler(campo);
-    const n = numero(s);
-    const vezes = EM_MINUTOS[(s && s.attributes && s.attributes.unit_of_measurement) || "min"];
-    return n === null || !vezes ? null : Math.round(n * vezes);
+  const number = (s) => (s && Number.isFinite(Number(s.state)) && Number(s.state) >= 0 ? Number(s.state) : null);
+  const minutesCount = (field) => {
+    const s = read(field);
+    const n = number(s);
+    const times = IN_MINUTES[(s && s.attributes && s.attributes.unit_of_measurement) || "min"];
+    return n === null || !times ? null : Math.round(n * times);
   };
   // sem o sensor da hora, o próprio «quanto dormiu» às vezes a diz (o Conexão Saúde do Android)
-  const total = ler("dormiu");
+  const total = read("dormiu");
   const doTotal = (total && total.attributes) || {};
-  const fim = data((ler("fim") || {}).state) || data(doTotal.endTime);
-  const inicio = data((ler("inicio") || {}).state) || data(doTotal.startTime);
-  const chegou = fim || (sensores.fim ? null : data(total && total.last_changed));
-  if (!chegou || !mesmoDia(chegou, agora) || chegou > agora) return null;
-  if (inicio && ((fim && inicio >= fim) || (mesmoDia(inicio, agora) && inicio.getHours() >= 12))) return null;
+  const end = data((read("fim") || {}).state) || data(doTotal.endTime);
+  const start = data((read("inicio") || {}).state) || data(doTotal.startTime);
+  const arrived = end || (sensorList.fim ? null : data(total && total.last_changed));
+  if (!arrived || !sameDay(arrived, now) || arrived > now) return null;
+  if (start && ((end && start >= end) || (sameDay(start, now) && start.getHours() >= 12))) return null;
   const out = {};
-  for (const campo of DURACOES) {
-    const n = minutos(campo);
-    if (n !== null) out[campo] = n;
+  for (const field of DURATIONS) {
+    const n = minutesCount(field);
+    if (n !== null) out[field] = n;
   }
   // sem o total: a soma das fases ou, sem elas, o tempo entre as duas horas, sem o acordado
   if (!out.dormiu) {
-    const fases = (out.profundo || 0) + (out.leve || 0) + (out.rem || 0);
-    out.dormiu = fases || (inicio && fim ? Math.round((fim - inicio) / 60000) - (out.acordado || 0) : 0);
+    const phases = (out.profundo || 0) + (out.leve || 0) + (out.rem || 0);
+    out.dormiu = phases || (start && end ? Math.round((end - start) / 60000) - (out.acordado || 0) : 0);
   }
   if (!(out.dormiu > 0)) return null;
-  if (inicio) out.inicio = hhmm(inicio);
-  if (fim) out.fim = hhmm(fim);
-  for (const campo of CORPO) {
-    const n = numero(ler(campo));
-    if (n) out[campo] = Math.round(n * 10) / 10;
+  if (start) out.inicio = hhmm(start);
+  if (end) out.fim = hhmm(end);
+  for (const field of BODY) {
+    const n = number(read(field));
+    if (n) out[field] = Math.round(n * 10) / 10;
   }
   return out;
 }
 
-const igual = (t) =>
+const isEqual = (t) =>
   String(t || "")
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
@@ -70,18 +70,18 @@ const igual = (t) =>
  * A noite de cada pessoa ao vivo. Desligada (de início), não guarda número de ninguém. O sono fica na casa: não vai à IA, ao CorrerIA nem ao
  * integracao.json.
  */
-export class Noites {
+export class SleepNights {
   /** enabled(): a chave do Sono; escolhas(): {pessoa: {campo: entity_id}}, ou undefined antes da primeira escolha; antes(): a escolha da versão de
    *  antes; guardar(escolhas). */
-  constructor({ ha, log, onChange, enabled = () => false, escolhas = () => ({}), antes = () => ({}), guardar = () => {} }) {
-    Object.assign(this, { ha, log, onChange, enabled, escolhas, antes, guardar });
+  constructor({ ha, log, onChange, enabled = () => false, escolhas: choices = () => ({}), antes: before = () => ({}), guardar: stash = () => {} }) {
+    Object.assign(this, { ha, log, onChange, enabled, escolhas: choices, antes: before, guardar: stash });
     this.reg = null; // os registros, só até a mudança da versão de antes
     this.estados = new Map();
     this.leu = false;
     this.lendo = null;
   }
 
-  quero() {
+  iWant() {
     return new Set(Object.values(this.escolhas() || {}).flatMap((v) => Object.values(v)));
   }
 
@@ -91,10 +91,10 @@ export class Noites {
   }
 
   /** Quem já usava: os sensores que eram achados pelo nome ficam escolhidos, uma vez só. */
-  trazDeAntes(pessoas) {
-    if (!this.reg || !this.enabled() || this.escolhas() || !pessoas.length) return;
-    const nomes = pessoas.filter((p) => !p.pet).map((p) => p.name);
-    this.guardar(sonoDeAntes(...this.reg, nomes, this.antes()));
+  trazDeAntes(peopleList) {
+    if (!this.reg || !this.enabled() || this.escolhas() || !peopleList.length) return;
+    const names = peopleList.filter((p) => !p.pet).map((p) => p.name);
+    this.guardar(sonoDeAntes(...this.reg, names, this.antes()));
     this.reg = null;
     this.ler();
   }
@@ -102,12 +102,12 @@ export class Noites {
   /** Os números de agora: ao ligar, numa escolha nova e ao voltar a falar com o Home Assistant. */
   ler() {
     if (!this.enabled()) this.estados.clear();
-    if (!this.enabled() || !this.quero().size) return Promise.resolve();
+    if (!this.enabled() || !this.iWant().size) return Promise.resolve();
     this.lendo ||= this.ha
       .send({ type: "get_states" })
-      .then((todos) => {
+      .then((allItems) => {
         this.estados.clear();
-        for (const st of todos || []) this.estado(st.entity_id, st, false);
+        for (const st of allItems || []) this.estado(st.entity_id, st, false);
         this.leu = true;
         this.onChange();
       })
@@ -117,33 +117,33 @@ export class Noites {
   }
 
   /** Um estado que mudou; diz se era de um destes sensores. */
-  estado(id, st, avisa = true) {
-    if (!this.enabled() || !this.quero().has(id)) return false;
+  estado(id, st, notifies = true) {
+    if (!this.enabled() || !this.iWant().has(id)) return false;
     if (st) this.estados.set(id, st);
     else this.estados.delete(id);
-    if (avisa) this.onChange();
+    if (notifies) this.onChange();
     return true;
   }
 
   /** O sensor mudou de id no Home Assistant: a escolha vai junto. */
-  trocou(de, para) {
-    const novas = trocaSensor(this.escolhas(), de, para);
-    if (novas) this.guardar(novas);
+  trocou(src, to) {
+    const newList = trocaSensor(this.escolhas(), src, to);
+    if (newList) this.guardar(newList);
   }
 
   /** O pedaço do índice da casa: pessoas são as de Mais › Família ({name, pet}); pet não tem noite. sumiram: os escolhidos que não existem mais. */
-  index(pessoas, agora = new Date()) {
+  index(peopleList, now = new Date()) {
     if (!this.enabled()) return { ligado: false };
-    this.trazDeAntes(pessoas);
-    const ditas = new Map(Object.entries(this.escolhas() || {}).map(([n, v]) => [igual(n), v]));
-    const delas = pessoas.filter((p) => !p.pet).flatMap((p) => (ditas.has(igual(p.name)) ? [{ quem: p.name, sensores: ditas.get(igual(p.name)) }] : []));
+    this.trazDeAntes(peopleList);
+    const spoken = new Map(Object.entries(this.escolhas() || {}).map(([n, v]) => [isEqual(n), v]));
+    const theirOnes = peopleList.filter((p) => !p.pet).flatMap((p) => (spoken.has(isEqual(p.name)) ? [{ quem: p.name, sensores: spoken.get(isEqual(p.name)) }] : []));
     return {
       ligado: true,
-      noites: delas.flatMap(({ quem, sensores }) => {
-        const n = noiteDeHoje(sensores, (id) => this.estados.get(id), agora);
-        return n ? [{ quem, ...n }] : [];
+      noites: theirOnes.flatMap(({ quem: who, sensores: sensorList }) => {
+        const n = tonight(sensorList, (id) => this.estados.get(id), now);
+        return n ? [{ quem: who, ...n }] : [];
       }),
-      ...(this.leu ? { sumiram: delas.flatMap(({ quem, sensores }) => Object.entries(sensores).flatMap(([campo, id]) => (this.estados.has(id) ? [] : [{ quem, campo }]))) } : {}),
+      ...(this.leu ? { sumiram: theirOnes.flatMap(({ quem: who, sensores: sensorList }) => Object.entries(sensorList).flatMap(([field, id]) => (this.estados.has(id) ? [] : [{ quem: who, campo: field }]))) } : {}),
     };
   }
 }

@@ -11,20 +11,20 @@ from datetime import datetime, timedelta
 
 BASE = os.environ.get("GERENCIA_BRAPI", "https://brapi.dev/api")
 TICKER_RE = re.compile(r"^(?=.*[A-Z])[A-Z0-9]{4,8}$")
-MAX_PAPEIS = 40
+MAX_TICKERS = 40
 SHORT_WINDOW = 3600  # segundos: uma janela curta é a trava por minuto de quem está sem chave, e não a cota do plano
 KINDS = ("acoes", "fii")  # Os tipos de investimento com código na bolsa
 
 
-class Erro(Exception):
+class Err(Exception):
     """O que deu errado, numa frase para a tela. fatal: não adianta tentar os outros papéis (a chave, o limite, sem internet)."""
 
-    def __init__(self, texto, fatal=False):
-        super().__init__(texto)
+    def __init__(self, text, fatal=False):
+        super().__init__(text)
         self.fatal = fatal
 
 
-def limpar_ticker(v):
+def clean_ticker(v):
     """O código como a bolsa escreve (PETR4); "" se não parece um código. O fracionário (PETR4F) é o mesmo papel."""
     t = re.sub(r"[^A-Z0-9]", "", str(v or "").upper())
     if re.match(r"^[A-Z]{4}[0-9]{1,2}F$", t):
@@ -32,7 +32,7 @@ def limpar_ticker(v):
     return t if TICKER_RE.match(t) else ""
 
 
-def quantidade(v):
+def quantity(v):
     """A quantidade de cotas ou ações (0 se não é um número que valha)."""
     if isinstance(v, bool):
         return 0.0
@@ -70,12 +70,12 @@ def _over(quota):
     return "O limite de consultas da brapi acabou." + (f" Volta em {day[2]}/{day[1]}." if len(day) == 3 else "")
 
 
-def cotacao(ticker, token, timeout=15, base=None, quota=None):
+def quote(ticker, token, timeout=15, base=None, quota=None):
     """{preco, em, nome} do papel agora. Erro diz o que houve. quota: um dicionário que recebe o que a brapi disser da cota."""
     quota = {} if quota is None else quota
-    t = limpar_ticker(ticker)
+    t = clean_ticker(ticker)
     if not t:
-        raise Erro(f"{ticker} não parece um código da bolsa (como PETR4 ou MXRF11).")
+        raise Err(f"{ticker} não parece um código da bolsa (como PETR4 ou MXRF11).")
     req = urllib.request.Request(f"{base or BASE}/quote/{t}", headers={"Authorization": f"Bearer {token}", "Accept": "application/json", "User-Agent": "GerencIA"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -84,46 +84,46 @@ def cotacao(ticker, token, timeout=15, base=None, quota=None):
     except urllib.error.HTTPError as e:
         quota.update(read_quota(e.headers))
         if e.code in (401, 403):
-            raise Erro("A brapi recusou a chave.", fatal=True) from None
+            raise Err("A brapi recusou a chave.", fatal=True) from None
         if e.code == 404:
-            raise Erro(f"{t} não foi encontrado na B3.") from None
+            raise Err(f"{t} não foi encontrado na B3.") from None
         if e.code == 429:
-            raise Erro(_over(quota), fatal=True) from None
-        raise Erro(f"A brapi respondeu com erro ({e.code}).") from None
+            raise Err(_over(quota), fatal=True) from None
+        raise Err(f"A brapi respondeu com erro ({e.code}).") from None
     except (urllib.error.URLError, OSError, ValueError, http.client.HTTPException):
-        raise Erro("Sem resposta da brapi.", fatal=True) from None
+        raise Err("Sem resposta da brapi.", fatal=True) from None
     res = d.get("results") if isinstance(d, dict) else None
     r0 = res[0] if isinstance(res, list) and res and isinstance(res[0], dict) else {}
     p = r0.get("regularMarketPrice")
     if isinstance(p, bool) or not isinstance(p, (int, float)) or not 0 < p < 1e7:
-        raise Erro(f"A brapi não trouxe o preço de {t}.")
+        raise Err(f"A brapi não trouxe o preço de {t}.")
     return {"preco": round(float(p), 4), "em": str(r0.get("regularMarketTime") or "")[:19], "nome": str(r0.get("longName") or r0.get("shortName") or "")[:80]}
 
 
-def papeis(d):
-    """Os investimentos com código e quantidade: [(investimento, código, quantidade)], até MAX_PAPEIS códigos diferentes."""
-    out, vistos = [], set()
+def papers(d):
+    """Os investimentos com código e quantidade: [(investimento, código, quantidade)], até MAX_TICKERS códigos diferentes."""
+    out, seen_items = [], set()
     for i in d.get("investimentos", []):
-        t, q = limpar_ticker(i.get("ticker")), quantidade(i.get("qtd"))
+        t, q = clean_ticker(i.get("ticker")), quantity(i.get("qtd"))
         if not t or not q:
             continue
-        if t not in vistos and len(vistos) >= MAX_PAPEIS:
+        if t not in seen_items and len(seen_items) >= MAX_TICKERS:
             continue
-        vistos.add(t)
+        seen_items.add(t)
         out.append((i, t, q))
     return out
 
 
-def aplicar(d, precos, hoje):
+def apply(d, price_values, today):
     """Põe o valor de hoje (quantidade × preço) em cada investimento com código cujo preço veio. Devolve quantos mudaram."""
     n = 0
-    for i, t, q in papeis(d):
-        c = precos.get(t)
+    for i, t, q in papers(d):
+        c = price_values.get(t)
         if not c:
             continue
-        valor = round(q * c["preco"], 2)
-        nova = {"preco": c["preco"], "em": c.get("em") or ""}
-        if abs((i.get("valor") or 0) - valor) >= 0.005 or i.get("data_valor") != hoje or i.get("cotacao") != nova:
-            i.update(valor=valor, data_valor=hoje, cotacao=nova, ticker=t, qtd=q)
+        value = round(q * c["preco"], 2)
+        new_one = {"preco": c["preco"], "em": c.get("em") or ""}
+        if abs((i.get("valor") or 0) - value) >= 0.005 or i.get("data_valor") != today or i.get("cotacao") != new_one:
+            i.update(valor=value, data_valor=today, cotacao=new_one, ticker=t, qtd=q)
             n += 1
     return n

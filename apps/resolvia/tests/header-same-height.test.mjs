@@ -7,11 +7,11 @@ const css = readFileSync(new URL("../frontend/src/styles/styles.js", import.meta
 
 describe("os botões do alto com a mesma altura", () => {
   it("no computador, 50 px, como o Adicionar", () => {
-    const regra = "@media (min-width: 1000px) { .top-acts .mic-top { height: 50px; min-width: 50px; font-size: 14px; font-weight: 600; line-height: 1; } }";
-    const i = css.lastIndexOf(regra);
+    const ruleDef = "@media (min-width: 1000px) { .top-acts .mic-top { height: 50px; min-width: 50px; font-size: 14px; font-weight: 600; line-height: 1; } }";
+    const i = css.lastIndexOf(ruleDef);
     assert.ok(i > 0, "a regra dos 50 px");
     // nada depois dela volta aos 44 px
-    assert.doesNotMatch(css.slice(i + regra.length), /\.mic-top[^{]*\{[^}]*height: 4\d/);
+    assert.doesNotMatch(css.slice(i + ruleDef.length), /\.mic-top[^{]*\{[^}]*height: 4\d/);
   });
   it("o Adicionar pequeno do alto continua com o texto branco no laranja", () => {
     const i = css.lastIndexOf(".btn.nova.sm { color: #fff; }");

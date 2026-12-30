@@ -20,11 +20,11 @@ def start(host):
     env = dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099")
     env.pop("RESOLVIA_HOST", None)
     if host: env["RESOLVIA_HOST"] = host
-    with open(f"{SP}/rva_app.log", "w") as saida:
-        pr = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=saida, stderr=subprocess.STDOUT)
+    with open(f"{SP}/rva_app.log", "w") as exit_:
+        pr = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=exit_, stderr=subprocess.STDOUT)
     time.sleep(1.2)
     return pr
-async def opcoes(pg):
+async def options(pg):
     await pg.locator("nav .tab", has_text="Mais").click(); await pg.wait_for_timeout(300)
     await pg.locator(".more-row", has_text="Configurações").click(); await pg.wait_for_timeout(400)
     await pg.get_by_role("tab", name="Opções", exact=True).click(); await pg.wait_for_timeout(500)
@@ -44,7 +44,7 @@ async def main():
             errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)))
             await pg.goto("http://127.0.0.1:8099/"); await pg.wait_for_timeout(1300)
-            await opcoes(pg)
+            await options(pg)
             card = pg.locator("resolvia-panel .panel.shortcut")
             check(await card.count() == 1, f"{w} px: Atalho no celular in Opções")
             txt = " ".join((await card.inner_text()).split())
@@ -67,7 +67,7 @@ async def main():
         pg = await b.new_page(viewport={"width": 390, "height": 844})
         pg.set_default_timeout(8000)
         await pg.goto("http://127.0.0.1:8099/"); await pg.wait_for_timeout(1300)
-        await opcoes(pg)
+        await options(pg)
         check(await pg.locator("resolvia-panel .panel.shortcut").count() == (1 if _os.uname().nodename.endswith("-resolvia") else 0), "outside Home Assistant: no Atalho no celular")
         await b.close()
 try:

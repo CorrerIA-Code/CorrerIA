@@ -17,107 +17,109 @@ import urllib.error
 import urllib.request
 import contextlib
 
+from shared import api_versions
+
 DIM = 768
-TIPO, TAKES_TASK, TASK_TEXT = "SEMANTIC_SIMILARITY", "gemini-embedding-001", "task: sentence similarity | query: "  # só esse modelo aceita o tipo à parte; nos outros, vai no texto
-LOTE = 100  # o máximo de textos por pedido, nos dois caminhos
-MAX_TEXTO = 2000
-GEMINI = "https://generativelanguage.googleapis.com/v1beta"  # SENTIDO_GEMINI no ambiente troca (os testes)
-_SEM_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # a central fica dentro do Home Assistant
+KIND, TAKES_TASK, TASK_TEXT = "SEMANTIC_SIMILARITY", "gemini-embedding-001", "task: sentence similarity | query: "  # só esse modelo aceita o tipo à parte; nos outros, vai no texto
+BATCH = 100  # o máximo de textos por pedido, nos dois caminhos
+MAX_TEXT = 2000
+GEMINI = "https://generativelanguage.googleapis.com/{v}"  # a versão vem da tabela (shared/api_versions.py); SENTIDO_GEMINI no ambiente troca (os testes)
+_NO_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # a central fica dentro do Home Assistant
 
 
-class ErroSentido(Exception):
+class SemanticError(Exception):
     """codigo: o HTTP (401, 403, 429, 503…) ou None (sem conexão); espera: os segundos para tentar de novo (429)."""
 
-    def __init__(self, msg, codigo=None, espera=None):
+    def __init__(self, msg, code=None, waits=None):
         super().__init__(msg)
-        self.codigo, self.espera = codigo, espera
+        self.code, self.waits = code, waits
 
 
-def texto_limpo(t):
-    return " ".join(str(t or "").split())[:MAX_TEXTO]
+def clean_text(t):
+    return " ".join(str(t or "").split())[:MAX_TEXT]
 
 
-def chave_cache(modelo, dim, texto):
+def cache_key(model, dim, text):
     """sha256 do modelo, da dimensão e do texto normalizado (minúsculas, espaços simples)."""
-    return hashlib.sha256(f"{modelo}\n{dim}\n{texto_limpo(texto).lower()}".encode("utf-8")).hexdigest()
+    return hashlib.sha256(f"{model}\n{dim}\n{clean_text(text).lower()}".encode("utf-8")).hexdigest()
 
 
-def unitario(v):
+def unit_price(v):
     n = math.sqrt(sum(x * x for x in v)) or 1.0
     return [x / n for x in v]
 
 
-def cosseno(a, b):
+def cosine(a, b):
     """Os vetores já unitários (Cache.poe guarda assim): o produto escalar."""
     return sum(x * y for x, y in zip(a, b))
 
 
-def _espera(e, padrao=30):
+def _waits(e, default_value=30):
     try:
         d = json.loads(e.read(20000).decode("utf-8") or "{}")
     except (OSError, ValueError):
         d = {}
     try:
-        s = float((d if isinstance(d, dict) else {}).get("espera") or e.headers.get("Retry-After") or padrao)
+        s = float((d if isinstance(d, dict) else {}).get("espera") or e.headers.get("Retry-After") or default_value)
     except (TypeError, ValueError):
-        s = padrao
+        s = default_value
     return max(1.0, min(s, 3600.0)), d if isinstance(d, dict) else {}
 
 
-def pelo_gemini(textos, chave, modelo, dim=DIM, timeout=20):
+def via_gemini(texts, key, model, dim=DIM, timeout=20):
     """A chave do Gemini (só a calibragem à mão, tests/llm/embeddings.py): um batchEmbedContents (até LOTE textos).
     → (modelo, [vetores])."""
-    one = (lambda t: {"content": {"parts": [{"text": t}]}, "taskType": TIPO}) if modelo == TAKES_TASK else (lambda t: {"content": {"parts": [{"text": TASK_TEXT + t}]}})
-    corpo = {"requests": [{"model": f"models/{modelo}", **one(texto_limpo(t)), "outputDimensionality": dim} for t in textos[:LOTE]]}
-    base = os.environ.get("SENTIDO_GEMINI") or GEMINI
-    req = urllib.request.Request(f"{base}/models/{modelo}:batchEmbedContents", data=json.dumps(corpo).encode("utf-8"), method="POST",
-                                 headers={"Content-Type": "application/json", "x-goog-api-key": chave})
+    one = (lambda t: {"content": {"parts": [{"text": t}]}, "taskType": KIND}) if model == TAKES_TASK else (lambda t: {"content": {"parts": [{"text": TASK_TEXT + t}]}})
+    body = {"requests": [{"model": f"models/{model}", **one(clean_text(t)), "outputDimensionality": dim} for t in texts[:BATCH]]}
+    base = api_versions.address("gemini", os.environ.get("SENTIDO_GEMINI") or GEMINI)
+    req = urllib.request.Request(f"{base}/models/{model}:batchEmbedContents", data=json.dumps(body).encode("utf-8"), method="POST",
+                                 headers={"Content-Type": "application/json", "x-goog-api-key": key})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             d = json.loads(r.read(20_000_000).decode("utf-8") or "{}")
     except urllib.error.HTTPError as e:
         if e.code == 429:
-            raise ErroSentido("O Gemini pediu para esperar (limite da chave).", 429, _espera(e)[0]) from e
+            raise SemanticError("O Gemini pediu para esperar (limite da chave).", 429, _waits(e)[0]) from e
         if e.code in (400, 401, 403):
-            raise ErroSentido(f"O Gemini recusou a chave ({e.code}). Confira a chave no Google AI Studio.", e.code) from e
-        raise ErroSentido(f"O Gemini respondeu com erro {e.code}.", e.code) from e
+            raise SemanticError(f"O Gemini recusou a chave ({e.code}). Confira a chave no Google AI Studio.", e.code) from e
+        raise SemanticError(f"O Gemini respondeu com erro {e.code}.", e.code) from e
     except (OSError, ValueError) as e:
-        raise ErroSentido("Sem conexão com o Gemini.") from e
+        raise SemanticError("Sem conexão com o Gemini.") from e
     vs = [x.get("values") for x in (d.get("embeddings") or []) if isinstance(x, dict)]
-    if len(vs) != len(corpo["requests"]) or not all(isinstance(v, list) and v for v in vs):
-        raise ErroSentido("O Gemini respondeu sem os vetores.")
-    return modelo, vs
+    if len(vs) != len(body["requests"]) or not all(isinstance(v, list) and v for v in vs):
+        raise SemanticError("O Gemini respondeu sem os vetores.")
+    return model, vs
 
 
-def pelo_correria(textos, central, chave, app, timeout=20):
+def via_correria(texts, central, key, app, timeout=20):
     """A central do CorrerIA: POST <url><rota> (de reserva o ip_url) com a chave do app. → (modelo, [vetores])."""
     emb = (central or {}).get("embeddings") if isinstance(central, dict) else None
     if not isinstance(emb, dict) or not str(emb.get("rota") or "").startswith("/"):
-        raise ErroSentido("O CorrerIA ainda não tem a chave do Gemini.", 503)
-    corpo = json.dumps({"textos": [texto_limpo(t) for t in textos[:LOTE]], "tipo": TIPO}).encode("utf-8")
-    ultimo = ErroSentido("Sem conexão com o CorrerIA.")
+        raise SemanticError("O CorrerIA ainda não tem a chave do Gemini.", 503)
+    body = json.dumps({"textos": [clean_text(t) for t in texts[:BATCH]], "tipo": KIND}).encode("utf-8")
+    last = SemanticError("Sem conexão com o CorrerIA.")
     for base in (central.get("url"), central.get("ip_url")):
         if not str(base or "").startswith(("http://", "https://")):
             continue
-        req = urllib.request.Request(str(base).rstrip("/") + emb["rota"], data=corpo, method="POST",
-                                     headers={"Content-Type": "application/json", "Authorization": "Bearer " + str(chave), "X-App": app})
+        req = urllib.request.Request(str(base).rstrip("/") + emb["rota"], data=body, method="POST",
+                                     headers={"Content-Type": "application/json", "Authorization": "Bearer " + str(key), "X-App": app})
         try:
-            with _SEM_PROXY.open(req, timeout=timeout) as r:
+            with _NO_PROXY.open(req, timeout=timeout) as r:
                 d = json.loads(r.read(20_000_000).decode("utf-8") or "{}")
         except urllib.error.HTTPError as e:
-            espera, d = _espera(e)
+            waits, d = _waits(e)
             if e.code in (401, 403):
-                raise ErroSentido("O CorrerIA recusou o pedido: a chave não confere ou a central está desligada no CorrerIA.", e.code) from e
+                raise SemanticError("O CorrerIA recusou o pedido: a chave não confere ou a central está desligada no CorrerIA.", e.code) from e
             if e.code == 429:
-                raise ErroSentido("O CorrerIA pediu para esperar.", 429, espera) from e
-            raise ErroSentido(str(d.get("erro") or f"O CorrerIA respondeu com erro {e.code}."), e.code) from e
+                raise SemanticError("O CorrerIA pediu para esperar.", 429, waits) from e
+            raise SemanticError(str(d.get("erro") or f"O CorrerIA respondeu com erro {e.code}."), e.code) from e
         except (OSError, ValueError):
             continue
         vs = d.get("vetores") if isinstance(d, dict) else None
-        if not isinstance(vs, list) or len(vs) != len(textos[:LOTE]) or not all(isinstance(v, list) and v for v in vs):
-            raise ErroSentido("O CorrerIA respondeu sem os vetores.")
+        if not isinstance(vs, list) or len(vs) != len(texts[:BATCH]) or not all(isinstance(v, list) and v for v in vs):
+            raise SemanticError("O CorrerIA respondeu sem os vetores.")
         return str(d.get("modelo") or emb.get("modelo") or ""), vs
-    raise ultimo
+    raise last
 
 
 class Cache:
@@ -125,21 +127,21 @@ class Cache:
     (MAX entradas). Cada nome é pedido uma vez por modelo e dimensão."""
     MAX = 4000
 
-    def __init__(self, arq):
-        self.arq, self.trava, self.d = arq, threading.Lock(), None
+    def __init__(self, file):
+        self.file, self.lock, self.d = file, threading.Lock(), None
 
-    def _ler(self):
+    def _read(self):
         if self.d is None:
             try:
-                with open(self.arq, encoding="utf-8") as f:
+                with open(self.file, encoding="utf-8") as f:
                     d = json.load(f)
                 self.d = d["v"] if isinstance(d, dict) and isinstance(d.get("v"), dict) else {}
             except (OSError, ValueError):
                 self.d = {}
         return self.d
 
-    def pega(self, modelo, dim, texto):
-        b = self._ler().get(chave_cache(modelo, dim, texto))
+    def grab(self, model, dim, text):
+        b = self._read().get(cache_key(model, dim, text))
         if not b:
             return None
         try:
@@ -148,38 +150,38 @@ class Cache:
         except (ValueError, struct.error):
             return None
 
-    def poe(self, modelo, dim, pares):
-        with self.trava:
-            d = self._ler()
-            for texto, v in pares:
-                k = chave_cache(modelo, dim, texto)
+    def put(self, model, dim, pairs):
+        with self.lock:
+            d = self._read()
+            for text, v in pairs:
+                k = cache_key(model, dim, text)
                 d.pop(k, None)
-                d[k] = base64.b64encode(struct.pack(f"<{len(v)}e", *unitario(v))).decode("ascii")
+                d[k] = base64.b64encode(struct.pack(f"<{len(v)}e", *unit_price(v))).decode("ascii")
             for k in list(d)[:-self.MAX]:
                 del d[k]
-            tmp = self.arq + ".tmp"
+            tmp = self.file + ".tmp"
             with open(tmp, "w", encoding="utf-8") as f:
                 json.dump({"versao": 1, "v": d}, f)
             with contextlib.suppress(OSError):
                 os.chmod(tmp, 0o600)
-            os.replace(tmp, self.arq)
+            os.replace(tmp, self.file)
 
 
-def vetores(textos, pedir, cache, modelo, dim=DIM, again=True):
+def vectors(texts, ask_for, cache, model, dim=DIM, again=True):
     """{texto: vetor unitário} de todos os textos: os do cache e, os que faltam, por pedir(lote) → (modelo, vetores), de
-    LOTE em LOTE. modelo: o que o caminho usa (o do CorrerIA vem na resposta; muda a chave do cache). Erro: ErroSentido.
+    LOTE em LOTE. modelo: o que o caminho usa (o do CorrerIA vem na resposta; muda a chave do cache). Erro: SemanticError.
     A resposta veio de outro modelo: começa de novo com ele, porque os vetores de dois modelos não se comparam."""
-    unicos = list(dict.fromkeys(texto_limpo(t) for t in textos if texto_limpo(t)))
-    out, faltam = {}, []
-    for t in unicos:
-        v = cache.pega(modelo, dim, t)
-        (out.__setitem__(t, v) if v else faltam.append(t))
-    for i in range(0, len(faltam), LOTE):
-        lote = faltam[i:i + LOTE]
-        mod, vs = pedir(lote)
-        cache.poe(mod, dim, list(zip(lote, vs)))
-        if mod != modelo and again:
-            return vetores(textos, pedir, cache, mod, dim, again=False)
-        for t, v in zip(lote, vs):
-            out[t] = unitario(v)
+    uniques = list(dict.fromkeys(clean_text(t) for t in texts if clean_text(t)))
+    out, still_missing = {}, []
+    for t in uniques:
+        v = cache.grab(model, dim, t)
+        (out.__setitem__(t, v) if v else still_missing.append(t))
+    for i in range(0, len(still_missing), BATCH):
+        batch = still_missing[i:i + BATCH]
+        mod, vs = ask_for(batch)
+        cache.put(mod, dim, list(zip(batch, vs)))
+        if mod != model and again:
+            return vectors(texts, ask_for, cache, mod, dim, again=False)
+        for t, v in zip(batch, vs):
+            out[t] = unit_price(v)
     return out

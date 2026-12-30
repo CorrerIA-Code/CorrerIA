@@ -4,10 +4,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { bancoDoApp } from "./tables.js";
-import { fixa } from "../services/repeat-types.js";
-import { consertoOk, consertosOk } from "../services/repairs.js";
-import { CAMPOS, comValor, diaOk, limpaCampo, semVencidas } from "../services/per-task.js";
+import { appDatabase } from "./tables.js";
+import { pinned } from "../services/repeat-types.js";
+import { repairOk, repairsOk } from "../services/repairs.js";
+import { FIELDS, withAmount, dayOk, cleanField, withoutOverdue } from "../services/per-task.js";
 import { StoreBase, stamp } from "../shared/store-base.js";
 
 /** The order of the safety copies: by when they were made ("resolvia-YYYYMMDD-HHMMSS[mmm]-motivo.json"), not by the name. */
@@ -125,7 +125,7 @@ function cleanRule(r, id) {
   // Or a fixed one on the calendar (tipo semana with dias, tipo mes with dia; services/repeat-types.js)
   let fx = null;
   try {
-    fx = fixa(r.tipo, r.dias, r.dia, r);
+    fx = pinned(r.tipo, r.dias, r.dia, r);
   } catch {
     return null;
   }
@@ -228,7 +228,7 @@ export function cleanDue(v) {
 }
 
 /** {todo.x: {task key: deadline}}: the deadlines the app keeps for the lists that take no date (Alexa, Shopping list); chave: how each key is written. */
-function cleanDues(raw, chave = taskKey) {
+function cleanDues(raw, key = taskKey) {
   const out = {};
   if (!isObj(raw)) return out;
   for (const [id, map] of Object.entries(raw)) {
@@ -236,7 +236,7 @@ function cleanDues(raw, chave = taskKey) {
     const m = {};
     for (const [k, v] of Object.entries(map).slice(0, 2000)) {
       const d = cleanDue(v);
-      if (k && d) m[chave(k)] = d;
+      if (k && d) m[key(k)] = d;
     }
     if (Object.keys(m).length) out[id] = m;
   }
@@ -244,25 +244,25 @@ function cleanDues(raw, chave = taskKey) {
 }
 
 /**
- * As notas que o app guarda para as listas cuja integração não aceita notas (a Lista de compras), como os prazos (dues): até MAX_NOTA letras cada
- * uma e MAX_NOTAS por lista. cleanNota -> o texto, sem \r e sem os espaços das pontas, ou null.
+ * As notas que o app guarda para as listas cuja integração não aceita notas (a Lista de compras), como os prazos (dues): até MAX_NOTE letras cada
+ * uma e MAX_NOTE_COUNT por lista. cleanNote -> o texto, sem \r e sem os espaços das pontas, ou null.
  */
-export const MAX_NOTA = 4000;
-export const MAX_NOTAS = 2000;
-export function cleanNota(v) {
+export const MAX_NOTE = 4000;
+export const MAX_NOTE_COUNT = 2000;
+export function cleanNote(v) {
   if (v == null || typeof v === "object") return null;
-  const s = String(v).replace(/\r/g, "").trim().slice(0, MAX_NOTA);
+  const s = String(v).replace(/\r/g, "").trim().slice(0, MAX_NOTE);
   return s || null;
 }
 /** {todo.x: {task key: text}}: the notes the app keeps for the lists that take no description. */
-function cleanNotas(raw) {
+function cleanNotes(raw) {
   const out = {};
   if (!isObj(raw)) return out;
   for (const [id, map] of Object.entries(raw)) {
     if (!/^todo\.[a-z0-9_]+$/.test(id) || !isObj(map)) continue;
     const m = {};
-    for (const [k, v] of Object.entries(map).slice(0, MAX_NOTAS)) {
-      const t = cleanNota(v);
+    for (const [k, v] of Object.entries(map).slice(0, MAX_NOTE_COUNT)) {
+      const t = cleanNote(v);
       if (k && taskKey(k) && t) m[taskKey(k)] = t;
     }
     if (Object.keys(m).length) out[id] = m;
@@ -271,33 +271,33 @@ function cleanNotas(raw) {
 }
 
 /**
- * Os passos de uma tarefa, na ordem: [{t: o texto, f: feito}], até MAX_PASSOS. Aceita só o texto de cada um; os vazios e os repetidos saem. Ficam no
+ * Os passos de uma tarefa, na ordem: [{t: o texto, f: feito}], até MAX_STEPS. Aceita só o texto de cada um; os vazios e os repetidos saem. Ficam no
  * app, pelo nome da tarefa: o Home Assistant e a Alexa mostram só a tarefa.
  */
-export const MAX_PASSOS = 60;
-export const MAX_PASSO = 200;
-export function passosList(v) {
+export const MAX_STEPS = 60;
+export const MAX_STEP = 200;
+export function stepsList(v) {
   const out = [];
-  const vistos = new Set();
+  const seenItems = new Set();
   for (const x of Array.isArray(v) ? v : []) {
-    const t = String((isObj(x) ? x.t : x) ?? "").replace(/\s+/g, " ").trim().slice(0, MAX_PASSO);
+    const t = String((isObj(x) ? x.t : x) ?? "").replace(/\s+/g, " ").trim().slice(0, MAX_STEP);
     const k = taskKey(t);
-    if (!k || vistos.has(k)) continue;
-    vistos.add(k);
+    if (!k || seenItems.has(k)) continue;
+    seenItems.add(k);
     out.push({ t, f: isObj(x) && x.f === true });
-    if (out.length >= MAX_PASSOS) break;
+    if (out.length >= MAX_STEPS) break;
   }
   return out;
 }
 /** {todo.x: {task key: [{t, f}]}}: os passos de cada tarefa. */
-function cleanPassos(raw) {
+function cleanSteps(raw) {
   const out = {};
   if (!isObj(raw)) return out;
   for (const [id, map] of Object.entries(raw)) {
     if (!/^todo\.[a-z0-9_]+$/.test(id) || !isObj(map)) continue;
     for (const [k, v] of Object.entries(map)) {
       const key = taskKey(k);
-      const val = passosList(v);
+      const val = stepsList(v);
       if (key && val.length) (out[id] || (out[id] = {}))[key] = val;
     }
   }
@@ -305,19 +305,19 @@ function cleanPassos(raw) {
 }
 
 /** Os lugares do mapa do Home Assistant (zone.*) em que a tarefa é lembrada a quem chega. */
-export const MAX_LUGARES = 10;
-export function lugaresList(v) {
-  return [...new Set((Array.isArray(v) ? v : []).filter((x) => typeof x === "string" && /^zone\.[a-z0-9_]+$/.test(x)))].slice(0, MAX_LUGARES);
+export const MAX_PLACE_COUNT = 10;
+export function placesList(v) {
+  return [...new Set((Array.isArray(v) ? v : []).filter((x) => typeof x === "string" && /^zone\.[a-z0-9_]+$/.test(x)))].slice(0, MAX_PLACE_COUNT);
 }
 /** {todo.x: {task key: ["zone.mercado"]}}: os lugares de cada tarefa. */
-function cleanChegar(raw) {
+function cleanArrive(raw) {
   const out = {};
   if (!isObj(raw)) return out;
   for (const [id, map] of Object.entries(raw)) {
     if (!/^todo\.[a-z0-9_]+$/.test(id) || !isObj(map)) continue;
     for (const [k, v] of Object.entries(map)) {
       const key = taskKey(k);
-      const val = lugaresList(v);
+      const val = placesList(v);
       if (key && val.length) (out[id] || (out[id] = {}))[key] = val;
     }
   }
@@ -351,7 +351,7 @@ function cleanPhotos(raw) {
 }
 
 /** The name the person's file had ("boleto.pdf"), only for the screen: never in a path. No control characters. */
-export function anexoNome(v) {
+export function attachmentName(v) {
   return typeof v === "string"
     ? v
         .replace(/[\u0000-\u001f\u007f<>"\\/|?*:]/g, " ")
@@ -362,16 +362,16 @@ export function anexoNome(v) {
 }
 
 /** {file: {nome, em}} of the attachments in use (the file names of photos, the ms it came in). */
-function cleanAnexos(raw, photos) {
+function cleanAttachments(raw, photos) {
   const out = {};
   if (!isObj(raw)) return out;
   const used = new Set();
   for (const map of Object.values(photos)) for (const list of Object.values(map)) for (const f of list) used.add(f);
   for (const [f, v] of Object.entries(raw)) {
     if (!PHOTO_RE.test(f) || !used.has(f) || !isObj(v)) continue;
-    const nome = anexoNome(v.nome);
-    const em = Number.isFinite(v.em) && v.em > 0 ? Math.round(v.em) : null;
-    if (nome || em) out[f] = { ...(nome ? { nome } : {}), ...(em ? { em } : {}) };
+    const name = attachmentName(v.nome);
+    const at = Number.isFinite(v.em) && v.em > 0 ? Math.round(v.em) : null;
+    if (name || at) out[f] = { ...(name ? { nome: name } : {}), ...(at ? { em: at } : {}) };
   }
   return out;
 }
@@ -443,16 +443,16 @@ export function normalize(raw, strict = false) {
   data.rooms = cleanLinks(raw.rooms); // {todo.x: {task key: room id | [room ids]}}
   data.ext = cleanExternal(raw.ext); // {todo.x: {task key: true | "who"}}: Serviço externo
   data.photos = cleanPhotos(raw.photos); // {todo.x: {task key: ["file.jpg"]}}
-  data.anexos = cleanAnexos(raw.anexos, data.photos); // {file: {nome, em}}
+  data.anexos = cleanAttachments(raw.anexos, data.photos); // {file: {nome, em}}
   data.equips = cleanLinks(raw.equips); // {todo.x: {task key: item id | [item ids] of the InventarIA}}
   data.dues = cleanDues(raw.dues); // {todo.x: {task key: deadline}}: the lists without dates
-  data.notas = cleanNotas(raw.notas); // {todo.x: {task key: text}}: the lists without notes
-  data.passos = cleanPassos(raw.passos); // {todo.x: {task key: [{t, f}]}}: os passos
-  data.chegar = cleanChegar(raw.chegar); // {todo.x: {task key: ["zone.mercado"]}}: Quando chegar em
-  data.consertos = consertosOk(raw.consertos); // [{id, nome, fone, valor, data, garantia, oque, itens, gasto}]
-  for (const campo of Object.keys(CAMPOS)) data[campo] = limpaCampo(campo, raw[campo]); // Por-tarefa.js
-  const feitas = cleanDues(raw.dues_feitas, String); // {todo.x: {uid: deadline}}: the ones of the done tasks
-  if (Object.keys(feitas).length) data.dues_feitas = feitas;
+  data.notas = cleanNotes(raw.notas); // {todo.x: {task key: text}}: the lists without notes
+  data.passos = cleanSteps(raw.passos); // {todo.x: {task key: [{t, f}]}}: os passos
+  data.chegar = cleanArrive(raw.chegar); // {todo.x: {task key: ["zone.mercado"]}}: Quando chegar em
+  data.consertos = repairsOk(raw.consertos); // [{id, nome, fone, valor, data, garantia, oque, itens, gasto}]
+  for (const field of Object.keys(FIELDS)) data[field] = cleanField(field, raw[field]); // Por-tarefa.js
+  const doneList = cleanDues(raw.dues_feitas, String); // {todo.x: {uid: deadline}}: the ones of the done tasks
+  if (Object.keys(doneList).length) data.dues_feitas = doneList;
   // the day each daily alert went out ({prazos: "YYYY-MM-DD"}), so it goes once a day even after a restart
   if (isObj(raw.alerts) && typeof raw.alerts.prazos === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.alerts.prazos)) data.alerts = { prazos: raw.alerts.prazos };
   // the owners of the lists came from the CronologIA once: never again, so a list made everyone's stays so
@@ -467,17 +467,17 @@ export class Store extends StoreBase {
   constructor(dir, log) {
     super();
     this.data = normalize(null);
-    const { raw, porque, ocupado } = this._abre(dir, log, "resolvia", bancoDoApp);
+    const { raw, porque: why, ocupado: busy } = this._opens(dir, log, "resolvia", appDatabase);
     // Só a casa sem os dados começa vazia. Os que não abrem (cortados, sem permissão) ficam guardados ao lado, e a casa abre com
     // o que há de mais novo que abre; sem nada, vazia e sem gravar nada por cima. Antes, a primeira gravação punha a casa vazia
     // por cima deles e, em meia hora, as 3 versões também.
-    if (porque) {
-      const v = ocupado ? null : this._lastGoodVersion();
+    if (why) {
+      const v = busy ? null : this._lastGoodVersion();
       if (v) this.data = normalize(v.data);
-      if (this.arquivo.estragou(porque, v)) this.flush({ version: false });
+      if (this.arquivo.broke(why, v)) this.flush({ version: false });
     } else if (raw) {
       this.data = normalize(raw);
-      this._conferirBanco();
+      this._checkDatabase();
     }
   }
 
@@ -486,7 +486,7 @@ export class Store extends StoreBase {
   }
 
   /** Com os milésimos: duas no mesmo segundo ficam as duas. */
-  _nomeDaVersao(reason) {
+  _versionName(reason) {
     let at = new Date();
     let name = "";
     do {
@@ -501,7 +501,7 @@ export class Store extends StoreBase {
     const next = normalize(raw, true);
     if (this.timer) this.flush({ version: false });
     this.version(reason, true, extra);
-    this.arquivo.trocados();
+    this.arquivo.swappedItems();
     // the ids of the registry are of this house: a file of Exportar has none; a version has the ones of its day
     if (!next.ids && this.data.ids) next.ids = this.data.ids;
     if (this.data.dues_feitas) next.dues_feitas = this.data.dues_feitas; // The same: by the uids of the lists of now
@@ -521,7 +521,7 @@ export class Store extends StoreBase {
     const count = (o) => Object.values(o || {}).reduce((n, m) => n + (m && typeof m === "object" ? Object.keys(m).length : 0), 0);
     const out = { rules: Object.keys(this.data.rules).length, points: count(this.data.points), rooms: count(this.data.rooms), equips: count(this.data.equips), ext: count(this.data.ext), dues: count(this.data.dues), notas: count(this.data.notas), passos: count(this.data.passos), chegar: count(this.data.chegar) };
     // a casa que nunca gravou (ou que não abriu, e agora recomeça) grava agora: a cópia sai do banco
-    if (this.arquivo.naoAbriu) this.arquivo.trocados();
+    if (this.arquivo.naoAbriu) this.arquivo.swappedItems();
     this.flush({ version: false });
     if (!this.version("antes-de-apagar", true, extra)) {
       const err = new Error("Não consegui guardar a cópia em Versões anteriores. Nada foi apagado.");
@@ -530,7 +530,7 @@ export class Store extends StoreBase {
     }
     out.consertos = this.consertos.length;
     this.data = { ...this.data, tempos: {}, depois: {}, quem: {}, nao_faz: {}, folhas: {}, consertos: [], rules: {}, points: {}, rooms: {}, equips: {}, ext: {}, dues: {}, dues_feitas: {}, notas: {}, passos: {}, chegar: {}, photos: {}, anexos: {} };
-    this.arquivo.trocados();
+    this.arquivo.swappedItems();
     this.flush({ version: false });
     return out;
   }
@@ -582,42 +582,42 @@ export class Store extends StoreBase {
   }
 
   /** Guarda um conserto, novo ou mudado (o mesmo id); devolve como ficou. */
-  setConserto(raw) {
-    const c = consertoOk(raw);
+  setRepair(raw) {
+    const c = repairOk(raw);
     if (!c) throw new Error("Diga quem fez e em que dia.");
-    this.data.consertos = consertosOk([c, ...this.consertos.filter((x) => x.id !== c.id)]);
+    this.data.consertos = repairsOk([c, ...this.consertos.filter((x) => x.id !== c.id)]);
     this.save();
     return c;
   }
 
-  delConserto(id) {
-    const fica = this.consertos.filter((x) => x.id !== id);
-    const saiu = fica.length < this.consertos.length;
-    if (saiu) {
-      this.data.consertos = fica;
+  delRepair(id) {
+    const stays = this.consertos.filter((x) => x.id !== id);
+    const hasLeft = stays.length < this.consertos.length;
+    if (hasLeft) {
+      this.data.consertos = stays;
       this.save();
     }
-    return saiu;
+    return hasLeft;
   }
 
   // ---- O que se guarda por tarefa (per-task.js): campo é tempos ou depois
-  daTarefa(campo, entityId, summary) {
-    const map = (this.data[campo] || {})[entityId];
+  ofTask(field, entityId, summary) {
+    const map = (this.data[field] || {})[entityId];
     return (map && map[taskKey(summary)]) || null;
   }
 
   /** Põe em várias de uma vez ([{entity_id, summary, valor, previous_summary?}]; valor null tira), numa gravação só. */
-  poeNasTarefas(campo, itens) {
-    if (!Object.hasOwn(CAMPOS, campo)) throw new Error("Unknown field");
-    let mapa = this.data[campo] || {};
-    for (const i of itens) mapa = comValor(campo, mapa, i.entity_id, taskKey(i.summary), i.valor, i.previous_summary == null ? null : taskKey(i.previous_summary));
-    if (campo === "depois") {
+  putInTasks(field, items) {
+    if (!Object.hasOwn(FIELDS, field)) throw new Error("Unknown field");
+    let mapData = this.data[field] || {};
+    for (const i of items) mapData = withAmount(field, mapData, i.entity_id, taskKey(i.summary), i.valor, i.previous_summary == null ? null : taskKey(i.previous_summary));
+    if (field === "depois") {
       const d = new Date();
-      mapa = semVencidas(mapa, `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`);
+      mapData = withoutOverdue(mapData, `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`);
     }
-    this.data[campo] = mapa;
+    this.data[field] = mapData;
     this.save();
-    return mapa;
+    return mapData;
   }
 
   // ---- Os passos de uma tarefa
@@ -625,17 +625,17 @@ export class Store extends StoreBase {
     return this.data.passos || {};
   }
 
-  passosFor(entityId, summary) {
+  stepsFor(entityId, summary) {
     const map = this.passos[entityId];
-    return passosList(map && map[taskKey(summary)]);
+    return stepsList(map && map[taskKey(summary)]);
   }
 
   /** Põe os passos de uma tarefa ([] tira); `previous`: o nome de antes. */
-  setPassos(entityId, summary, lista, previous = null) {
+  setSteps(entityId, summary, itemList, previous = null) {
     if (typeof entityId !== "string" || !/^todo\.[a-z0-9_]+$/.test(entityId)) throw new Error("Not a to-do entity");
     const key = taskKey(summary);
     if (!key) throw new Error("Task name required");
-    const val = passosList(lista);
+    const val = stepsList(itemList);
     const all = { ...this.passos };
     const map = { ...(all[entityId] || {}) };
     if (previous != null && taskKey(previous) !== key) delete map[taskKey(previous)];
@@ -649,20 +649,20 @@ export class Store extends StoreBase {
   }
 
   /** Um passo feito ou por fazer, pelo texto dele. Devolve os passos da tarefa, ou null: ele não está mais lá. */
-  marcaPasso(entityId, summary, texto, feito) {
-    const lista = this.passosFor(entityId, summary);
-    const p = lista.find((x) => taskKey(x.t) === taskKey(texto));
+  markStep(entityId, summary, text, done) {
+    const itemList = this.stepsFor(entityId, summary);
+    const p = itemList.find((x) => taskKey(x.t) === taskKey(text));
     if (!p) return null;
-    if (p.f === !!feito) return lista;
-    p.f = !!feito;
-    return this.setPassos(entityId, summary, lista);
+    if (p.f === !!done) return itemList;
+    p.f = !!done;
+    return this.setSteps(entityId, summary, itemList);
   }
 
   /** A tarefa que se repete voltou: os passos dela, por fazer. True quando algum estava feito. */
-  limpaPassos(entityId, summary) {
-    const lista = this.passosFor(entityId, summary);
-    if (!lista.some((x) => x.f)) return false;
-    this.setPassos(entityId, summary, lista.map((x) => x.t));
+  cleanSteps(entityId, summary) {
+    const itemList = this.stepsFor(entityId, summary);
+    if (!itemList.some((x) => x.f)) return false;
+    this.setSteps(entityId, summary, itemList.map((x) => x.t));
     return true;
   }
 
@@ -671,17 +671,17 @@ export class Store extends StoreBase {
     return this.data.chegar || {};
   }
 
-  chegarFor(entityId, summary) {
+  arriveFor(entityId, summary) {
     const map = this.chegar[entityId];
-    return lugaresList(map && map[taskKey(summary)]);
+    return placesList(map && map[taskKey(summary)]);
   }
 
   /** Põe os lugares de uma tarefa ([] tira); `previous`: o nome de antes. */
-  setChegar(entityId, summary, lista, previous = null) {
+  setArrive(entityId, summary, itemList, previous = null) {
     if (typeof entityId !== "string" || !/^todo\.[a-z0-9_]+$/.test(entityId)) throw new Error("Not a to-do entity");
     const key = taskKey(summary);
     if (!key) throw new Error("Task name required");
-    const val = lugaresList(lista);
+    const val = placesList(itemList);
     const all = { ...this.chegar };
     const map = { ...(all[entityId] || {}) };
     if (previous != null && taskKey(previous) !== key) delete map[taskKey(previous)];
@@ -741,10 +741,10 @@ export class Store extends StoreBase {
    */
   forgetTask(entityId, key) {
     let n = 0;
-    for (const field of ["points", "rooms", "equips", "ext", "photos", "passos", "chegar", ...Object.keys(CAMPOS)]) {
+    for (const field of ["points", "rooms", "equips", "ext", "photos", "passos", "chegar", ...Object.keys(FIELDS)]) {
       const cur = this.data[field] || {};
       if (!cur[entityId] || !Object.hasOwn(cur[entityId], key)) continue;
-      const { [key]: era, ...map } = cur[entityId];
+      const { [key]: was, ...map } = cur[entityId];
       const all = { ...cur, [entityId]: map };
       if (!Object.keys(map).length) delete all[entityId];
       this.data[field] = all;
@@ -758,32 +758,32 @@ export class Store extends StoreBase {
    * Lists whose entity_id changed in Home Assistant ({old: new}, all at once: two may have swapped names). What the app keeps of each goes to the
    * new one; what is already there for the new one stays. True when something moved.
    */
-  renameLists(troca) {
-    const novo = (id) => (Object.hasOwn(troca, id) ? troca[id] : id);
-    let mudou = false;
-    const mapa = (m) => {
-      if (!Object.keys(m || {}).some((id) => novo(id) !== id)) return m;
-      mudou = true;
+  renameLists(swap) {
+    const newItem = (id) => (Object.hasOwn(swap, id) ? swap[id] : id);
+    let changed = false;
+    const mapData = (m) => {
+      if (!Object.keys(m || {}).some((id) => newItem(id) !== id)) return m;
+      changed = true;
       const out = {};
-      for (const [id, v] of Object.entries(m)) out[novo(id)] = novo(id) === id ? { ...(out[id] || {}), ...v } : { ...v, ...(out[novo(id)] || {}) };
+      for (const [id, v] of Object.entries(m)) out[newItem(id)] = newItem(id) === id ? { ...(out[id] || {}), ...v } : { ...v, ...(out[newItem(id)] || {}) };
       return out;
     };
     const d = this.data;
-    d.prefs.lists = mapa(d.prefs.lists);
-    for (const field of ["points", "rooms", "equips", "ext", "photos", "dues", "dues_feitas", "notas", "passos", "chegar", ...Object.keys(CAMPOS)]) if (d[field]) d[field] = mapa(d[field]);
+    d.prefs.lists = mapData(d.prefs.lists);
+    for (const field of ["points", "rooms", "equips", "ext", "photos", "dues", "dues_feitas", "notas", "passos", "chegar", ...Object.keys(FIELDS)]) if (d[field]) d[field] = mapData(d[field]);
     for (const k of LIST_IDS) {
       const ids = d.prefs.app[k];
-      if (!Array.isArray(ids) || !ids.some((id) => novo(id) !== id)) continue;
-      d.prefs.app = { ...d.prefs.app, [k]: [...new Set(ids.map(novo))] };
-      mudou = true;
+      if (!Array.isArray(ids) || !ids.some((id) => newItem(id) !== id)) continue;
+      d.prefs.app = { ...d.prefs.app, [k]: [...new Set(ids.map(newItem))] };
+      changed = true;
     }
     for (const r of Object.values(d.rules)) {
-      if (novo(r.entity_id) === r.entity_id) continue;
-      r.entity_id = novo(r.entity_id);
-      mudou = true;
+      if (newItem(r.entity_id) === r.entity_id) continue;
+      r.entity_id = newItem(r.entity_id);
+      changed = true;
     }
-    if (mudou) this.save();
-    return mudou;
+    if (changed) this.save();
+    return changed;
   }
 
   // ---- Anexos: the name the file had and when it came (the file itself is in /data/fotos)
@@ -792,15 +792,15 @@ export class Store extends StoreBase {
   }
 
   /** {nome, em} of an attachment ({} when the app has nothing of it: a photo of before 2.161.0). */
-  anexoMeta(file) {
+  attachmentMeta(file) {
     return this.anexos[file] || {};
   }
 
   /** Keeps the name and the time of a file that has just come (it may not be in a task yet: the form saves later). */
-  setAnexoMeta(file, { nome = "", em = Date.now() } = {}) {
+  setAttachmentMeta(file, { nome: name = "", em: at = Date.now() } = {}) {
     if (!PHOTO_RE.test(String(file))) return;
-    const n = anexoNome(nome);
-    this.data.anexos = { ...this.anexos, [file]: { ...(n ? { nome: n } : {}), em } };
+    const n = attachmentName(name);
+    this.data.anexos = { ...this.anexos, [file]: { ...(n ? { nome: n } : {}), em: at } };
     this.save();
   }
 
@@ -851,60 +851,60 @@ export class Store extends StoreBase {
    * waits by its uid (dues_feitas), and the task opened again has it back, unless another open one has the same name.
    * Returns {sairam, voltaram}: how many went and came back.
    */
-  seguirDues(entityId, itens, antes = null) {
+  followDues(entityId, items, before = null) {
     const map = this.dues[entityId] || {};
-    const guardadas = (this.data.dues_feitas || {})[entityId] || {};
-    const abertas = new Map(); // task key → how many open ones
-    for (const i of itens) if (i.status === "needs_action") abertas.set(taskKey(i.summary), (abertas.get(taskKey(i.summary)) || 0) + 1);
-    const eraAberta = antes && antes.length && new Set(antes.filter((i) => i.status === "needs_action").map((i) => i.uid));
-    const dues = Object.fromEntries(Object.entries(map).filter(([k]) => abertas.has(k)));
-    const feitas = {};
-    let voltaram = 0;
-    for (const i of itens) {
+    const storedList = (this.data.dues_feitas || {})[entityId] || {};
+    const openOnes = new Map(); // task key → how many open ones
+    for (const i of items) if (i.status === "needs_action") openOnes.set(taskKey(i.summary), (openOnes.get(taskKey(i.summary)) || 0) + 1);
+    const wasOpen = before && before.length && new Set(before.filter((i) => i.status === "needs_action").map((i) => i.uid));
+    const dues = Object.fromEntries(Object.entries(map).filter(([k]) => openOnes.has(k)));
+    const doneList = {};
+    let cameBackList = 0;
+    for (const i of items) {
       const k = taskKey(i.summary);
-      const era = guardadas[i.uid];
+      const was = storedList[i.uid];
       if (i.status === "completed") {
-        const due = era || ((eraAberta ? eraAberta.has(i.uid) : !abertas.has(k)) && map[k]);
-        if (due) feitas[i.uid] = due;
-      } else if (era && !dues[k] && abertas.get(k) === 1) {
-        dues[k] = era;
-        voltaram++;
+        const due = was || ((wasOpen ? wasOpen.has(i.uid) : !openOnes.has(k)) && map[k]);
+        if (due) doneList[i.uid] = due;
+      } else if (was && !dues[k] && openOnes.get(k) === 1) {
+        dues[k] = was;
+        cameBackList++;
       }
     }
-    const sairam = Object.keys(map).filter((k) => !abertas.has(k)).length;
-    const troca = (campo, novo, velho) => {
-      if (JSON.stringify(novo) === JSON.stringify(velho)) return false;
-      const { [entityId]: _, ...outras } = this.data[campo] || {};
-      this.data[campo] = Object.keys(novo).length ? { ...outras, [entityId]: novo } : outras;
+    const theyLeft = Object.keys(map).filter((k) => !openOnes.has(k)).length;
+    const swap = (field, newItem, stale) => {
+      if (JSON.stringify(newItem) === JSON.stringify(stale)) return false;
+      const { [entityId]: _, ...otherOnes } = this.data[field] || {};
+      this.data[field] = Object.keys(newItem).length ? { ...otherOnes, [entityId]: newItem } : otherOnes;
       return true;
     };
-    if ([troca("dues", dues, map), troca("dues_feitas", feitas, guardadas)].some(Boolean)) this.save();
-    return { sairam, voltaram };
+    if ([swap("dues", dues, map), swap("dues_feitas", doneList, storedList)].some(Boolean)) this.save();
+    return { sairam: theyLeft, voltaram: cameBackList };
   }
 
   /**
    * The notes the app keeps, for the lists whose integration takes no description (the Shopping list): by the name of the task, like the deadlines.
-   * notaFor -> "text" | null.
+   * noteFor -> "text" | null.
    */
   get notas() {
     return this.data.notas || {};
   }
 
-  notaFor(entityId, summary) {
+  noteFor(entityId, summary) {
     const map = this.notas[entityId];
     return (map && map[taskKey(summary)]) || null;
   }
 
   /** Sets (a text) or clears (null or empty) the notes of a task; `previous`: the old name after a rename. */
-  setNota(entityId, summary, text, previous = null) {
+  setNote(entityId, summary, text, previous = null) {
     if (typeof entityId !== "string" || !/^todo\.[a-z0-9_]+$/.test(entityId)) throw new Error("Not a to-do entity");
     const key = taskKey(summary);
     if (!key) throw new Error("Task name required");
     const all = { ...this.notas };
     const map = { ...(all[entityId] || {}) };
     if (previous != null && taskKey(previous) !== key) delete map[taskKey(previous)];
-    let t = cleanNota(text);
-    if (t && !(key in map) && Object.keys(map).length >= MAX_NOTAS) t = null; // a lista cheia: a nota nova não entra
+    let t = cleanNote(text);
+    if (t && !(key in map) && Object.keys(map).length >= MAX_NOTE_COUNT) t = null; // a lista cheia: a nota nova não entra
     if (t) map[key] = t;
     else delete map[key];
     if (Object.keys(map).length) all[entityId] = map;
@@ -915,16 +915,16 @@ export class Store extends StoreBase {
   }
 
   /** Moves the notes of a task to its new name (a rename). */
-  renameNota(entityId, from, to) {
-    const t = this.notaFor(entityId, from);
-    if (t && taskKey(from) !== taskKey(to)) this.setNota(entityId, to, t, from);
+  renameNote(entityId, from, to) {
+    const t = this.noteFor(entityId, from);
+    if (t && taskKey(from) !== taskKey(to)) this.setNote(entityId, to, t, from);
   }
 
   /**
    * The notes of a list whose task is gone go (done ones keep theirs: the Concluídos shows them); keep: the task keys
    * still in the list; only: just these keys (the ones the app deleted), or all of the list.
    */
-  dropNotas(entityId, keep, only = null) {
+  dropNotes(entityId, keep, only = null) {
     const map = this.notas[entityId];
     if (!map) return 0;
     const gone = Object.keys(map).filter((k) => !keep.has(k) && (!only || only.has(k)));
@@ -1069,7 +1069,7 @@ export class Store extends StoreBase {
       } else if (type === "days") {
         // {who: "AAAA-MM-DD"}, up to `limit` people; empty = unset
         if (!isObj(value)) throw new Error(`${key} must be an object`);
-        const by = Object.entries(value).slice(0, limit).filter(([, d]) => diaOk(d)).map(([who, d]) => [String(who).slice(0, 80), d]);
+        const by = Object.entries(value).slice(0, limit).filter(([, d]) => dayOk(d)).map(([who, d]) => [String(who).slice(0, 80), d]);
         out[key] = by.length ? Object.fromEntries(by) : null;
       }
     }

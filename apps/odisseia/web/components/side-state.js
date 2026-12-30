@@ -1,5 +1,5 @@
 /* O que a barra do lado lembra. */
-import { guardada, guardar } from "./icons.js";
+import { stored, stash } from "./icons.js";
 
 // pinta: o nav.js põe (como ela se redesenha)
-export const LADO = { lido: guardada('odisseia-lado-curto') === '1', guarda: v => guardar('odisseia-lado-curto', v ? '1' : '0') };
+export const SIDE = { lido: stored('odisseia-lado-curto') === '1', guarda: v => stash('odisseia-lado-curto', v ? '1' : '0') };

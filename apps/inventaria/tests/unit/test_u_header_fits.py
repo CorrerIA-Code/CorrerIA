@@ -10,15 +10,15 @@ from _boot import helpers
 WEB = os.path.join(os.path.dirname(__file__), "..", "..", "app", "web")
 
 
-def ler(nome):
-    with open(os.path.join(WEB, nome), encoding="utf-8") as f:
+def read(name):
+    with open(os.path.join(WEB, name), encoding="utf-8") as f:
         return re.sub(r"\s+", " ", f.read())
 
 
-class CabecalhoAjusta(unittest.TestCase):
+class HeaderAdjusts(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.js, cls.css = helpers.screen_source(), ler("style.css")
+        cls.js, cls.css = helpers.screen_source(), read("style.css")
 
     def test_os_botoes_numa_caixa(self):
         self.assertEqual(self.js.count('<div class="top-acts">'), 1)

@@ -14,22 +14,22 @@ WEB = os.path.join(APP, "web")
 if APP not in sys.path:
     sys.path.insert(0, APP)
 
-from reports import report_inventaria as relatorio  # noqa: E402
+from reports import report_inventaria as report  # noqa: E402
 import server  # noqa: E402
 
-def ler(nome):
-    with open(os.path.join(WEB, nome), encoding="utf-8") as f:
+def read(name):
+    with open(os.path.join(WEB, name), encoding="utf-8") as f:
         return f.read()
 
-class Tela1165(unittest.TestCase):
+class Screen1165(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.js, cls.css = helpers.screen_source(), ler("style.css")
+        cls.js, cls.css = helpers.screen_source(), read("style.css")
 
     def test_etiqueta_expande_na_largura(self):
-        bloco = self.css[self.css.index(".tag {"):self.css.index(".tag::before")]
-        self.assertNotIn("max-width: 520px", bloco)
-        self.assertIn("width: 100%", bloco)
+        block = self.css[self.css.index(".tag {"):self.css.index(".tag::before")]
+        self.assertNotIn("max-width: 520px", block)
+        self.assertIn("width: 100%", block)
 
     def test_relatorio_chaves_padrao_e_consumiveis(self):
         rep = self.js[self.js.index("function viewReport()"):]
@@ -45,13 +45,13 @@ class Tela1165(unittest.TestCase):
         row = self.js[self.js.index("if (cons) {"):self.js.index("const acts = it.sale")]
         self.assertIn('bt("item-substituir", "swap", "Substituir"', row)
         self.assertIn('class="iv-btn" data-act="linha-dur"', row)
-        dur = self.js[self.js.index("function openLinhaDur(id)"):self.js.index("const durToques")]
-        for salto in ('data-dur="-30"', 'data-dur="-7"', 'data-dur="7"', 'data-dur="30"', "data-dur-set", "data-dur-form", "data-dur-ok", 'data-dur-modo="falta"', 'data-dur-modo="data"', "data-dur-cal"):
-            self.assertIn(salto, dur)
+        dur = self.js[self.js.index("function openDurationRow(id)"):self.js.index("const durTaps")]
+        for hop in ('data-dur="-30"', 'data-dur="-7"', 'data-dur="7"', 'data-dur="30"', "data-dur-set", "data-dur-form", "data-dur-ok", 'data-dur-modo="falta"', 'data-dur-modo="data"', "data-dur-cal"):
+            self.assertIn(hop, dur)
         self.assertNotIn("data-dur-subst", dur)
 
     def test_compras_economia_tirar_lista_e_reposicao(self):
-        comp = self.js[self.js.index("function comprasHtml(it)"):self.js.index("function paintCompras(it)")]
+        comp = self.js[self.js.index("function purchasesHtml(it)"):self.js.index("function paintShopping(it)")]
         self.assertIn('data-acao="tirar_lista"', comp)
         self.assertIn("Tirar da lista", comp)
         self.assertIn('data-acao="tirar_repor"', comp)
@@ -59,10 +59,10 @@ class Tela1165(unittest.TestCase):
 
     def test_substituir_retrair_tudo_e_divisoria_fixa(self):
         self.assertIn(":scope > .imp-tiles", self.js)
-        self.assertIn('const linhasFixas = (root) => linhasEntre(root, { forma: ".dlg-b .form", campo: ".field"', self.js)
+        self.assertIn('const fixedRows = (root) => rowsBetween(root, { forma: ".dlg-b .form", campo: ".field"', self.js)
         self.assertIn(".dlg-b .form > .fixo-fim", self.css)
 
-class RelatorioConsumiveis(unittest.TestCase):
+class ConsumablesReport(unittest.TestCase):
     def test_dados_e_pdf_com_consumiveis(self):
         rooms = [{"id": "sala", "name": "Sala", "code": "SAL", "order": 0}]
         items = [{"id": "s1", "room": "sala", "seq": 1, "name": "Sofá Ana", "cat": "moveis", "value": 1200, "qty": "1"}]
@@ -73,14 +73,14 @@ class RelatorioConsumiveis(unittest.TestCase):
             {"id": "c2", "room": "cons", "seq": 2, "name": "Filtro de água", "cat": "c-despensa", "dur": 180},
         ]
         cons_cats = {"c-limpeza": "Limpeza", "c-despensa": "Cozinha e despensa", "c-outros": "Outros"}
-        d = relatorio.dados(rooms, items, cats, consumiveis=cons_items, cons_room=cons_room, cons_cats=cons_cats)
+        d = report.data(rooms, items, cats, consumables=cons_items, cons_room=cons_room, cons_cats=cons_cats)
         self.assertIn(("Consumíveis", "2"), d["numeros"])
         g = next((x for x in d["graficos"] if x["titulo"] == "Consumíveis"), None)
         self.assertIsNone(g, "1.181.0: o Consumíveis por categoria saiu (só contava)")
         sec = next((s for s in d["secoes"] if s.get("cons")), None)
         self.assertIsNotNone(sec)
         self.assertEqual([i["dur"] for i in sec["itens"]], ["1 mês", "6 meses"])
-        raw = relatorio.gerar_pdf(d)
+        raw = report.generate_pdf(d)
         self.assertTrue(raw.startswith(b"%PDF-"))
         txt = b"\n".join(zlib.decompress(m.group(1)) for m in re.finditer(rb"stream\n(.*?)\nendstream", raw, re.S))
         self.assertIn(b"Total dos consum", txt)
@@ -99,15 +99,15 @@ class RelatorioConsumiveis(unittest.TestCase):
                 self.sent = obj
 
         fake_item = {"id": "c1", "name": "Detergente Beto", "dur": 30}
-        with patch.object(server, "economia_consumivel", return_value=fake_item), \
-             patch.object(server, "economia_pedir", return_value={"item": "Detergente Beto", "na_lista": False, "vezes": 0, "compras": [], "reposicao": None, "listas": [], "texto": "ok"}) as pedir:
-            for acao in ("tirar_lista", "tirar_repor"):
-                h = FakeHandler({"item": "c1", "acao": acao})
-                server.r_economia_fazer(h, {})
-                self.assertEqual(pedir.call_args[0][2]["acao"], acao)
+        with patch.object(server, "economia_consumable", return_value=fake_item), \
+             patch.object(server, "economia_request", return_value={"item": "Detergente Beto", "na_lista": False, "vezes": 0, "compras": [], "reposicao": None, "listas": [], "texto": "ok"}) as ask_for:
+            for action in ("tirar_lista", "tirar_repor"):
+                h = FakeHandler({"item": "c1", "acao": action})
+                server.r_economia_make(h, {})
+                self.assertEqual(ask_for.call_args[0][2]["acao"], action)
                 self.assertFalse(h.sent["compras"]["na_lista"])
             with self.assertRaises(server.ApiError):
-                server.r_economia_fazer(FakeHandler({"item": "c1", "acao": "invalida"}), {})
+                server.r_economia_make(FakeHandler({"item": "c1", "acao": "invalida"}), {})
 
 if __name__ == "__main__":
     unittest.main()

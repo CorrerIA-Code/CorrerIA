@@ -54,18 +54,18 @@ def rec_clean(data) -> dict:
             r = {"nome": r}
         if not isinstance(r, dict):
             continue
-        nome = " ".join(str(r.get("nome") or r.get("name") or "").split())[:60]
-        if not nome or text.fold(nome) in seen:
+        name = " ".join(str(r.get("nome") or r.get("name") or "").split())[:60]
+        if not name or text.fold(name) in seen:
             continue
-        seen.add(text.fold(nome))
-        out.append({"nome": nome, "detalhe": " ".join(str(r.get("detalhe") or r.get("detail") or "").split())[:240]})
-    fonte = web_pages._fix_url(data.get("fonte") or data.get("source") or "")
+        seen.add(text.fold(name))
+        out.append({"nome": name, "detalhe": " ".join(str(r.get("detalhe") or r.get("detail") or "").split())[:240]})
+    source = web_pages._fix_url(data.get("fonte") or data.get("source") or "")
     return {"produto": " ".join(str(data.get("produto") or "").split())[:200], "recursos": out[:REC_MAX],
-            "fonte": fonte or "", "site": web_pages.site_of(fonte) if fonte else ""}
+            "fonte": source or "", "site": web_pages.site_of(source) if source else ""}
 
 
 def ai_find_rec(name: str, details: str, entity: str) -> dict:
-    found = rec_clean(web_answer.pesquisar("recursos", "recursos", rec_prompt(name, details), entity, MOCK_REC))
+    found = rec_clean(web_answer.do_research("recursos", "recursos", rec_prompt(name, details), entity, MOCK_REC))
     if not found["recursos"]:
         raise settings.ApiError(502, "A IA não achou os recursos deste item. Ponha a marca e o modelo no nome ou nos detalhes e tente de novo.")
     return found
@@ -85,16 +85,16 @@ def rec_of(iid: str) -> dict:
     return {"recursos": r.get("recursos") or [], "fonte": r.get("fonte") or "", "site": r.get("site") or "", "at": r.get("at")}
 
 
-def ainda_guarda(iid: str) -> bool:
+def still_stores(iid: str) -> bool:
     """O item está no inventário ou nos Apagados (o Trazer de volta traz também os recursos, o parecer e o preço)."""
-    return bool(store.STORE.item(iid)) or store.STORE.apagados.tem(iid)
+    return bool(store.STORE.item(iid)) or store.STORE.deleted.has(iid)
 
 
 def rec_save(iid: str, found: dict):
     with REC_LOCK:
         d = rec_read()
         it = store.STORE.item(iid)
-        d = {k: v for k, v in d.items() if ainda_guarda(k)}  # itens que saíram do inventário saem daqui também
+        d = {k: v for k, v in d.items() if still_stores(k)}  # itens que saíram do inventário saem daqui também
         d[iid] = {"at": dates.now_iso(), "sig": news.item_sig(it) if it else "", **found}
         files.write_json_atomic(settings.REC_FILE, d)
 
@@ -136,30 +136,30 @@ def rec_job_start(body: dict) -> dict:
         raise settings.ApiError(503, restore.NO_API)
     details, entity = " ".join(str(it.get("details") or "").split())[:300], web_photos.search_entity()
 
-    def fazer(job):
+    def make(job):
         found = ai_find_rec(it["name"], details, entity)
         if not job.get("cancelled"):
             rec_save(it["id"], found)
         return {"rec": {**found, "at": dates.now_iso()}}
-    return jobs.comecar("recursos", "Procurando os recursos…", fazer, "Não consegui ver os recursos agora. Tente de novo em instantes.")
+    return jobs.start("recursos", "Procurando os recursos…", make, "Não consegui ver os recursos agora. Tente de novo em instantes.")
 
 
 # ---------- Novidades › Eletrônicos: os recursos de todos os eletrônicos. Conferir novidades › Só eletrônicos (na conferência das
 # novidades) busca os que ainda não têm (ou que mudaram depois); o mesmo equipamento em vários cômodos é uma busca só, guardada em todos.
-REC_LOTE_CAT = "eletronicos"
+REC_BATCH_CAT = "eletronicos"
 
 
 def rec_overview() -> dict:
     """Os eletrônicos e os recursos guardados de cada um ({id: {n, at}}), e o grupo de cada um."""
     requests.need_ai_on()
-    itens = {}
+    items = {}
     for it in store.STORE.data["items"]:
-        if it.get("cat") == REC_LOTE_CAT:
+        if it.get("cat") == REC_BATCH_CAT:
             r = rec_of(it["id"])
-            itens[it["id"]] = {"n": len(r.get("recursos") or []), "at": r.get("at")} if r else None
+            items[it["id"]] = {"n": len(r.get("recursos") or []), "at": r.get("at")} if r else None
     job = next(({"id": j, "stage": v["stage"], "msg": v["msg"], "progress": v.get("progress"), "so": v.get("so") or ""}
                 for j, v in web_pages.web_jobs() if v.get("kind") == "lote" and v["stage"] == "busy" and not v.get("cancelled")), None)
-    return {"itens": itens, "grupos": {i: news.news_group_key(store.STORE.item(i)) for i in itens}, "job": job}
+    return {"itens": items, "grupos": {i: news.news_group_key(store.STORE.item(i)) for i in items}, "job": job}
 
 
 def rec_pending() -> list[list[dict]]:
@@ -167,29 +167,29 @@ def rec_pending() -> list[list[dict]]:
     grupo em que algum já tem: os outros ganham os mesmos, sem perguntar à IA de novo."""
     groups = {}
     for it in store.STORE.sorted_items():
-        if it.get("cat") == REC_LOTE_CAT:
+        if it.get("cat") == REC_BATCH_CAT:
             groups.setdefault(news.news_group_key(it), []).append(it)
     todo = []
     for ms in groups.values():
-        tem = next((r for r in (rec_of(m["id"]) for m in ms) if r), None)
-        if not tem:
+        has = next((r for r in (rec_of(m["id"]) for m in ms) if r), None)
+        if not has:
             todo.append(ms)
             continue
         for m in ms:
             if not rec_of(m["id"]):
-                rec_save(m["id"], {k: tem[k] for k in ("recursos", "fonte", "site")})
+                rec_save(m["id"], {k: has[k] for k in ("recursos", "fonte", "site")})
     return todo
 
 
-def rec_escolhidos(ids) -> list[list[dict]]:
+def rec_chosen(ids) -> list[list[dict]]:
     """Os eletrônicos escolhidos, por grupo
     (o mesmo equipamento em vários cômodos é uma busca só, e o grupo inteiro recebe o resultado); também os que já têm os
     recursos, que são buscados de novo."""
     ids = set(ids)
-    itens = [it for it in store.STORE.sorted_items() if it.get("cat") == REC_LOTE_CAT]
-    chaves = {news.news_group_key(it) for it in itens if it["id"] in ids}
+    items = [it for it in store.STORE.sorted_items() if it.get("cat") == REC_BATCH_CAT]
+    keys = {news.news_group_key(it) for it in items if it["id"] in ids}
     groups = {}
-    for it in itens:
-        if news.news_group_key(it) in chaves:
+    for it in items:
+        if news.news_group_key(it) in keys:
             groups.setdefault(news.news_group_key(it), []).append(it)
     return list(groups.values())

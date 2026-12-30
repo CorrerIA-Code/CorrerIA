@@ -17,36 +17,36 @@ import urllib.error
 import urllib.request
 import contextlib
 
-from integrations.coding_permissions import precisa_do_sim, understands  # o arquivo que a pessoa baixa traz esta parte escrita aqui (coding_queue.py)
+from integrations.coding_permissions import needs_the_yes, understands  # o arquivo que a pessoa baixa traz esta parte escrita aqui (coding_queue.py)
 
-VERSAO = "3"
-ENDERECO = ""  # o CorrerIA escreve estes dois ao baixar; o código vale uma vez, por 15 minutos
-CODIGO = ""
-CASA = os.path.join(os.path.expanduser("~"), ".correria-ajudante")
+VERSION = "3"
+ADDRESS = ""  # o CorrerIA escreve estes dois ao baixar; o código vale uma vez, por 15 minutos
+CODE = ""
+HOME = os.path.join(os.path.expanduser("~"), ".correria-ajudante")
 WIN = os.name == "nt"
-SEM_JANELA = {"creationflags": 0x08000000} if WIN else {"start_new_session": True}
-PARADO, TRABALHANDO = 25, 2          # quanto o CorrerIA segura a resposta, em segundos
-LIMITES_CADA, ESPERA_SIM, MAX_TEMPO = 600, 2 * 3600, 3 * 3600
-MAX_DIFF, MAX_TEXTO = 200_000, 8000
-NOMES = {"claude": "Claude Code", "agy": "Antigravity", "codex": "Codex"}
-ENTRAR = {"claude": "claude auth login", "agy": "agy", "codex": "codex login"}
-AVISO = ("A pessoa está longe do computador e fala com você pelo CorrerIA. Responda em português, curto. Trabalhe só nesta pasta. "
+NO_DIALOG = {"creationflags": 0x08000000} if WIN else {"start_new_session": True}
+STOPPED, WORKING = 25, 2          # quanto o CorrerIA segura a resposta, em segundos
+LIMITS_EVERY, YES_WAIT, MAX_TIME = 600, 2 * 3600, 3 * 3600
+MAX_DIFF, MAX_TEXT = 200_000, 8000
+NAMES = {"claude": "Claude Code", "agy": "Antigravity", "codex": "Codex"}
+ENTER = {"claude": "claude auth login", "agy": "agy", "codex": "codex login"}
+NOTICE = ("A pessoa está longe do computador e fala com você pelo CorrerIA. Responda em português, curto. Trabalhe só nesta pasta. "
          "Não faça pergunta no meio: se faltar algo, termine dizendo o que falta. Quando terminar uma mudança e os testes passarem, faça o commit, "
          "sem enviar: o CorrerIA pergunta à pessoa se pode enviar ao GitHub.")
-# no Claude Code, tudo que muda algo passa pelo precisa_do_sim, mesmo o que as configurações da pessoa já liberam: a regra «ask» vence a
+# no Claude Code, tudo que muda algo passa pelo needs_the_yes, mesmo o que as configurações da pessoa já liberam: a regra «ask» vence a
 # «allow». O modo acceptEdits não serve: nele o rm e o Remove-Item dentro do projeto saem sem perguntar
-PERGUNTE = json.dumps({"permissions": {"ask": ["Bash", "PowerShell", "Monitor", "Edit", "Write", "NotebookEdit", "mcp__*"]}})
-ENVIE = "A pessoa disse Sim. Envie para o GitHub agora, do jeito deste projeto, e diga em uma linha o que deu."
-FORA_DO_AMBIENTE = re.compile(r"CLAUDECODE|CLAUDE_CODE_\w+|CLAUDE_AGENT_\w+|ANTHROPIC_(API_KEY|AUTH_TOKEN)|OPENAI_API_KEY|CODEX_API_KEY|GEMINI_API_KEY|GOOGLE_API_KEY")
-SEGREDO = re.compile(r"\b(sk-[\w-]{12,}|gh[pousr]_\w{16,}|github_pat_\w{16,}|AI[z]a[\w-]{20,}|xox[abp]-[\w-]{10,}|eyJ[\w-]{16,}\.[\w.-]{10,})|((?:password|senha|token|secret|api_?key)[\"']?\s*[=:]\s*[\"']?)[^\s\"']{6,}", re.I)
+ASK_PROMPT = json.dumps({"permissions": {"ask": ["Bash", "PowerShell", "Monitor", "Edit", "Write", "NotebookEdit", "mcp__*"]}})
+SEND_IT = "A pessoa disse Sim. Envie para o GitHub agora, do jeito deste projeto, e diga em uma linha o que deu."
+OUT_OF_ENV = re.compile(r"CLAUDECODE|CLAUDE_CODE_\w+|CLAUDE_AGENT_\w+|ANTHROPIC_(API_KEY|AUTH_TOKEN)|OPENAI_API_KEY|CODEX_API_KEY|GEMINI_API_KEY|GOOGLE_API_KEY")
+SECRET = re.compile(r"\b(sk-[\w-]{12,}|gh[pousr]_\w{16,}|github_pat_\w{16,}|AI[z]a[\w-]{20,}|xox[abp]-[\w-]{10,}|eyJ[\w-]{16,}\.[\w.-]{10,})|((?:password|senha|token|secret|api_?key)[\"']?\s*[=:]\s*[\"']?)[^\s\"']{6,}", re.I)
 
-def limpo(t, n=MAX_TEXTO):
+def cleaned(t, n=MAX_TEXT):
     """O texto sem o que parece chave ou senha, e sem passar do tamanho."""
-    t = SEGREDO.sub(lambda m: (m.group(2) or "") + "••••", str(t or "")).replace("\0", "")
+    t = SECRET.sub(lambda m: (m.group(2) or "") + "••••", str(t or "")).replace("\0", "")
     return t if len(t) <= n else t[:n - 1] + "…"
 
 
-def simples(t):
+def simple(t):
     """O texto do programa no jeito da Conversa: *negrito*, sem crase, sem título e sem link para arquivo do computador."""
     t = re.sub(r"\[([^\]\n]+)\]\((https?://[^)\s]+)\)", r"\1 (\2)", str(t or ""))
     t = re.sub(r"\[([^\]\n]+)\]\([^)\n]*\)", r"\1", t)
@@ -55,65 +55,65 @@ def simples(t):
 
 
 # ---------- o git do projeto
-def git(pasta, *args, entrada=None, ambiente=None, timeout=60):
+def git(folder, *args, input_data=None, environment=None, timeout=60):
     try:
-        r = subprocess.run(["git", "-C", pasta, *args], input=entrada, capture_output=True, timeout=timeout, env=ambiente, **SEM_JANELA)
+        r = subprocess.run(["git", "-C", folder, *args], input=input_data, capture_output=True, timeout=timeout, env=environment, **NO_DIALOG)
     except (OSError, subprocess.SubprocessError) as e:
         return 1, str(type(e).__name__)
     return r.returncode, (r.stdout if r.returncode == 0 else r.stdout + r.stderr).decode("utf-8", "replace").strip()
 
 
-def repositorios(pasta):
+def repositories(folder):
     """Os repositórios desta pasta: ela mesma, ou os que estão um nível abaixo."""
-    if os.path.exists(os.path.join(pasta, ".git")):
-        return [pasta]
+    if os.path.exists(os.path.join(folder, ".git")):
+        return [folder]
     try:
-        return [d.path for d in sorted(os.scandir(pasta), key=lambda d: d.name.lower()) if d.is_dir() and os.path.exists(os.path.join(d.path, ".git"))][:40]
+        return [d.path for d in sorted(os.scandir(folder), key=lambda d: d.name.lower()) if d.is_dir() and os.path.exists(os.path.join(d.path, ".git"))][:40]
     except OSError:
         return []
 
 
-VAZIA = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"  # a árvore vazia do git
+BLANK = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"  # a árvore vazia do git
 
 
-def foto(pasta):
+def photo(folder):
     """Como cada repositório está agora: o commit, o que já estava mudado (sem mexer em nada) e os arquivos novos."""
     out = {}
-    for r in repositorios(pasta):
+    for r in repositories(folder):
         c, h = git(r, "rev-parse", "--verify", "-q", "HEAD")
-        h = h if c == 0 else VAZIA
-        c, s = git(r, "stash", "create") if h != VAZIA else (1, "")
+        h = h if c == 0 else BLANK
+        c, s = git(r, "stash", "create") if h != BLANK else (1, "")
         out[r] = {"head": h, "base": s if c == 0 and s else h, "novos": set(git(r, "ls-files", "--others", "--exclude-standard")[1].splitlines())}
     return out
 
 
-def mudou(pasta, antes):
+def changed(folder, before):
     """(os arquivos que mudaram desde a foto: [{nome, mais, menos}], o texto da diferença)."""
-    arqs, texto = [], []
-    for r, a in antes.items():
-        pre = "" if r == pasta else os.path.basename(r) + "/"
-        for linha in git(r, "diff", "--numstat", a["base"])[1].splitlines():
-            m = re.fullmatch(r"(\d+|-)\t(\d+|-)\t(.+)", linha)
+    file_list, text = [], []
+    for r, a in before.items():
+        pre = "" if r == folder else os.path.basename(r) + "/"
+        for row in git(r, "diff", "--numstat", a["base"])[1].splitlines():
+            m = re.fullmatch(r"(\d+|-)\t(\d+|-)\t(.+)", row)
             if m:
-                arqs.append({"nome": pre + m.group(3), "mais": int(m.group(1)) if m.group(1) != "-" else 0, "menos": int(m.group(2)) if m.group(2) != "-" else 0})
+                file_list.append({"nome": pre + m.group(3), "mais": int(m.group(1)) if m.group(1) != "-" else 0, "menos": int(m.group(2)) if m.group(2) != "-" else 0})
         d = git(r, "diff", "--no-color", a["base"])[1]
         if d:
-            texto.append(d)
+            text.append(d)
         for n in sorted(set(git(r, "ls-files", "--others", "--exclude-standard")[1].splitlines()) - a["novos"])[:200]:
             try:
                 with open(os.path.join(r, n), encoding="utf-8") as f:
-                    linhas = f.read(40_000).splitlines()
+                    rows = f.read(40_000).splitlines()
             except (OSError, UnicodeError):
-                linhas = []
-            arqs.append({"nome": pre + n, "mais": len(linhas), "menos": 0})
-            texto.append(f"diff --git a/{pre}{n} b/{pre}{n}\nnew file\n" + "\n".join("+" + x for x in linhas))
-    return arqs[:300], limpo("\n".join(texto), MAX_DIFF)
+                rows = []
+            file_list.append({"nome": pre + n, "mais": len(rows), "menos": 0})
+            text.append(f"diff --git a/{pre}{n} b/{pre}{n}\nnew file\n" + "\n".join("+" + x for x in rows))
+    return file_list[:300], cleaned("\n".join(text), MAX_DIFF)
 
 
-def por_enviar(antes):
+def to_be_sent(before):
     """[(o repositório, quantos commits)] que este pedido fez e que ainda não foram para a internet."""
     out = []
-    for r, a in antes.items():
+    for r, a in before.items():
         c, h = git(r, "rev-parse", "--verify", "-q", "HEAD")
         if c or h == a["head"]:
             continue
@@ -123,12 +123,12 @@ def por_enviar(antes):
     return out
 
 
-def ramo_de_envio(r):
+def send_branch(r):
     """Para onde vai o envio: o ramo que o projeto usa para publicar (um fluxo do GitHub que escuta o «pronto») ou o ramo de sempre."""
-    pasta = os.path.join(r, ".github", "workflows")
-    for n in os.listdir(pasta) if os.path.isdir(pasta) else []:
+    folder = os.path.join(r, ".github", "workflows")
+    for n in os.listdir(folder) if os.path.isdir(folder) else []:
         try:
-            with open(os.path.join(pasta, n), encoding="utf-8") as f:
+            with open(os.path.join(folder, n), encoding="utf-8") as f:
                 if re.search(r"branches:\s*(?:\[[^\]]*|\n\s*-\s*)[\"']?pronto\b", f.read(50_000)):
                     return ["origin", "HEAD:pronto"]
         except (OSError, UnicodeError):
@@ -146,38 +146,38 @@ def _system_path():
             with contextlib.suppress(OSError), winreg.OpenKey(root, key) as k:
                 found.append(os.path.expandvars(winreg.QueryValueEx(k, "Path")[0]))
         return os.pathsep.join(found)
-    m = re.search(r"@@(.+)@@", _saida([os.environ.get("SHELL") or "/bin/sh", "-ilc", 'printf "\\n@@%s@@\\n" "$PATH"'], 10)[1])
+    m = re.search(r"@@(.+)@@", _exit_path([os.environ.get("SHELL") or "/bin/sh", "-ilc", 'printf "\\n@@%s@@\\n" "$PATH"'], 10)[1])
     return m.group(1) if m else ""
 
 
-def achar(p):
+def find(p):
     """O caminho do programa neste computador, ou "". A ~/.local/bin é a pasta dos programas da própria pessoa, que nem todo sistema põe no PATH."""
     c = shutil.which(p) or shutil.which(p, path=os.pathsep.join(x for x in (_system_path(), os.path.join(os.path.expanduser("~"), ".local", "bin")) if x)) or ""
     return c if os.path.isfile(c) else ""
 
 
-def ambiente(trava=False):
+def environment(lock=False):
     """O ambiente do programa: sem as chaves de API (a conta é a do plano). trava: o git push e o gh não saem (Antigravity e Codex, que
     não perguntam no meio)."""
-    env = {k: v for k, v in os.environ.items() if not FORA_DO_AMBIENTE.fullmatch(k)}
-    if trava:
-        troca = ["https://", "http://", "ssh://", "git@", "git://"]
-        env.update({"GIT_CONFIG_COUNT": str(len(troca)), "GH_TOKEN": "bloqueado", "GITHUB_TOKEN": "bloqueado", "GIT_TERMINAL_PROMPT": "0"})
-        for i, t in enumerate(troca):
+    env = {k: v for k, v in os.environ.items() if not OUT_OF_ENV.fullmatch(k)}
+    if lock:
+        swap = ["https://", "http://", "ssh://", "git@", "git://"]
+        env.update({"GIT_CONFIG_COUNT": str(len(swap)), "GH_TOKEN": "bloqueado", "GITHUB_TOKEN": "bloqueado", "GIT_TERMINAL_PROMPT": "0"})
+        for i, t in enumerate(swap):
             env[f"GIT_CONFIG_KEY_{i}"], env[f"GIT_CONFIG_VALUE_{i}"] = "url.espera-o-sim://.pushInsteadOf", t
     return env
 
 
-def _saida(cmd, timeout=45, entrada=None, pasta=None):
+def _exit_path(cmd, timeout=45, input_data=None, folder=None):
     try:
-        r = subprocess.run(cmd, input=entrada, stdin=None if entrada is not None else subprocess.DEVNULL, capture_output=True, timeout=timeout, cwd=pasta or CASA_OU_TMP(), env=ambiente(), **SEM_JANELA)
+        r = subprocess.run(cmd, input=input_data, stdin=None if input_data is not None else subprocess.DEVNULL, capture_output=True, timeout=timeout, cwd=folder or HOME_OR_TMP(), env=environment(), **NO_DIALOG)
         return r.returncode, r.stdout.decode("utf-8", "replace"), r.stderr.decode("utf-8", "replace")
     except (OSError, subprocess.SubprocessError):
         return 1, "", ""
 
 
-def CASA_OU_TMP():
-    return CASA if os.path.isdir(CASA) else os.path.expanduser("~")
+def HOME_OR_TMP():
+    return HOME if os.path.isdir(HOME) else os.path.expanduser("~")
 
 
 def _json(t):
@@ -188,7 +188,7 @@ def _json(t):
     return v if isinstance(v, dict) else {}
 
 
-def _hora(v):
+def _time(v):
     """O segundo de uma hora em ISO, em segundos ou em milésimos; 0 quando não há (o Antigravity manda 1970)."""
     if isinstance(v, (int, float)) and not isinstance(v, bool):
         n = v / 1000 if v > 1e11 else v
@@ -201,23 +201,23 @@ def _hora(v):
     return int(n) if n > 1e9 else 0
 
 
-def _janela(nome, volta):
+def _dialog(name, back):
     """5h ou semana, pelo nome do limite ou, sem nome, por quando ele volta; "" no que é de um modelo só."""
-    n = str(nome or "").lower()
+    n = str(name or "").lower()
     if re.search(r"opus|sonnet|haiku|overage|spend", n):
         return ""
     if re.search(r"five|5\s*h|session|sess", n):
         return "5h"
     if re.search(r"seven|7\s*d|week|seman", n):
         return "semana"
-    return ("5h" if volta - time.time() <= 5 * 3600 + 60 else "semana") if volta else ""
+    return ("5h" if back - time.time() <= 5 * 3600 + 60 else "semana") if back else ""
 
 
-def _limite(usado, volta):
-    return {"resta": max(0, min(100, round(100 - usado))), "volta": volta}
+def _limit(used, back):
+    return {"resta": max(0, min(100, round(100 - used))), "volta": back}
 
 
-def limites_do_claude(m):
+def claude_limits(m):
     """A cota do plano na resposta do Claude Code ao get_usage. Vazia: a conta não tem cota. None: ele não respondeu, ou de um jeito que o ajudante não conhece."""
     said = (m or {}).get("response") or {}
     said = said.get("response") if said.get("subtype") == "success" else None
@@ -236,36 +236,36 @@ def _windows(v, when):
         x = v.get(k) if isinstance(v, dict) else None
         used = x.get("utilization") if isinstance(x, dict) else None
         if isinstance(used, (int, float)) and not isinstance(used, bool):
-            out[j] = _limite(used, _hora(x.get(when)))
+            out[j] = _limit(used, _time(x.get(when)))
     return out
 
 
-def limite_do_evento(m):
+def event_limit(m):
     """O rate_limit_event que vem no meio de uma conversa do Claude Code. Nele, o usado vai de 0 a 1."""
     i = m.get("rate_limit_info") or {}
     both = i.get("unifiedWindows")
     if isinstance(both, dict):
         return _windows({k: dict(x, utilization=x["utilization"] * 100) for k, x in both.items() if isinstance(x, dict) and isinstance(x.get("utilization"), (int, float))}, "resetsAt")
-    u, volta = i.get("utilization"), _hora(i.get("resetsAt"))
+    u, back = i.get("utilization"), _time(i.get("resetsAt"))
     if not isinstance(u, (int, float)) or isinstance(u, bool):
         u = 100 if i.get("status") == "rejected" else None
     elif u <= 1:
         u *= 100
-    j = _janela(i.get("rateLimitType"), volta)
-    return {j: _limite(u, volta)} if j and u is not None else {}
+    j = _dialog(i.get("rateLimitType"), back)
+    return {j: _limit(u, back)} if j and u is not None else {}
 
 
-def limites_do_agy(texto):
-    groups = ((_json(texto).get("command") or {}).get("data") or {}).get("groups")
+def agy_limits(text):
+    groups = ((_json(text).get("command") or {}).get("data") or {}).get("groups")
     out = {}
     for b in (groups[0].get("buckets") or []) if isinstance(groups, list) and groups else []:
-        j, f = _janela(b.get("window"), 0), b.get("remaining_fraction")
+        j, f = _dialog(b.get("window"), 0), b.get("remaining_fraction")
         if j and isinstance(f, (int, float)):
-            out[j] = _limite(100 - f * 100, _hora(b.get("reset_time")))
+            out[j] = _limit(100 - f * 100, _time(b.get("reset_time")))
     return out or None
 
 
-def limites_do_codex(m):
+def codex_limits(m):
     result = (m or {}).get("result")
     if not isinstance(result, dict) or "rateLimits" not in result:
         return None
@@ -275,31 +275,31 @@ def limites_do_codex(m):
     for k in ("primary", "secondary"):
         x = result["rateLimits"].get(k) or {}
         if isinstance(x.get("usedPercent"), (int, float)):
-            out["5h" if (x.get("windowDurationMins") or 0) <= 600 else "semana"] = _limite(x["usedPercent"], _hora(x.get("resetsAt")))
+            out["5h" if (x.get("windowDurationMins") or 0) <= 600 else "semana"] = _limit(x["usedPercent"], _time(x.get("resetsAt")))
     return out or None
 
 
 def _ask(cmd, messages, is_answer, seconds=45):
     """Abre o programa, manda as mensagens, uma por linha, e devolve a que responde; None sem resposta. Ele não fecha sozinho."""
     try:
-        p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=ambiente(), cwd=CASA_OU_TMP(), **SEM_JANELA)
+        p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=environment(), cwd=HOME_OR_TMP(), **NO_DIALOG)
     except OSError:
         return None
-    fim = threading.Timer(seconds, lambda: matar(p))
-    fim.start()
+    end = threading.Timer(seconds, lambda: kill(p))
+    end.start()
     try:
         for m in messages:
             p.stdin.write((json.dumps(m) + "\n").encode())
         p.stdin.flush()
-        for linha in p.stdout:
-            m = _json(linha.decode("utf-8", "replace"))
+        for row in p.stdout:
+            m = _json(row.decode("utf-8", "replace"))
             if is_answer(m):
                 return m
     except OSError:
         pass  # o programa fechou no meio
     finally:
-        fim.cancel()
-        matar(p)
+        end.cancel()
+        kill(p)
         with contextlib.suppress(OSError):
             p.stdin.close()
         p.stdout.close()
@@ -309,46 +309,46 @@ def _ask(cmd, messages, is_answer, seconds=45):
 
 def _claude_quota(exe):
     """O get_usage é a pergunta que devolve a cota em campos, sem gastar o plano. O skip_behaviors deixa de fora a leitura das conversas do computador, que passa de um minuto."""
-    return limites_do_claude(_ask([exe, "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--strict-mcp-config"],
+    return claude_limits(_ask([exe, "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--strict-mcp-config"],
                                   [{"type": "control_request", "request_id": "cota", "request": {"subtype": "get_usage", "skip_behaviors": True}}],
                                   lambda m: m.get("type") == "control_response" and (m.get("response") or {}).get("request_id") == "cota"))
 
 
-def _codex_limites(exe):
-    return limites_do_codex(_ask([exe, "app-server"], [{"id": 1, "method": "initialize", "params": {"clientInfo": {"name": "correria", "title": "CorrerIA", "version": VERSAO}}}, {"method": "initialized"},
+def _codex_limits(exe):
+    return codex_limits(_ask([exe, "app-server"], [{"id": 1, "method": "initialize", "params": {"clientInfo": {"name": "correria", "title": "CorrerIA", "version": VERSION}}}, {"method": "initialized"},
                                                        {"id": 2, "method": "account/rateLimits/read"}], lambda m: m.get("id") == 2))
 
 
-def olhar(p):
+def look_at(p):
     """O programa neste computador: {tem, versao, logado, limites} e unread, quando ele não disse a cota de um jeito conhecido. Nada disso gasta o plano."""
-    exe = achar(p)
+    exe = find(p)
     if not exe:
         return {"tem": False}
-    v = re.search(r"\d+\.\d+[\w.]*", _saida([exe, "--version"])[1])
+    v = re.search(r"\d+\.\d+[\w.]*", _exit_path([exe, "--version"])[1])
     out, quota = {"tem": True, "versao": v.group() if v else "", "logado": True, "limites": {}}, {}
     if p == "claude":
-        out["logado"] = _json(_saida([exe, "auth", "status"])[1]).get("loggedIn") is not False
+        out["logado"] = _json(_exit_path([exe, "auth", "status"])[1]).get("loggedIn") is not False
         if out["logado"]:
             quota = _claude_quota(exe)
     elif p == "agy":
-        c, o, e = _saida([exe, "-p", "/usage", "--output-format", "json"])
+        c, o, e = _exit_path([exe, "-p", "/usage", "--output-format", "json"])
         out["logado"] = not re.search(r"authentication required|not (?:logged|signed) in", o + e, re.I)
         if out["logado"]:
-            quota = limites_do_agy(o)
+            quota = agy_limits(o)
     else:
-        out["logado"] = _saida([exe, "login", "status"])[0] == 0
+        out["logado"] = _exit_path([exe, "login", "status"])[0] == 0
         if out["logado"]:
-            quota = _codex_limites(exe)
+            quota = _codex_limits(exe)
     return dict(out, unread=True) if quota is None else dict(out, limites=quota)
 
 
-def matar(p):
+def kill(p):
     """Para o programa e o que ele abriu (só ele)."""
     if p.poll() is not None:
         return
     try:
         if WIN:
-            subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True, timeout=15, **SEM_JANELA)
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True, timeout=15, **NO_DIALOG)
         else:
             os.killpg(p.pid, 9)
     except (OSError, subprocess.SubprocessError):
@@ -356,91 +356,91 @@ def matar(p):
 
 
 # ---------- os passos, em poucas palavras
-def _nome(c):
+def _name(c):
     return re.split(r"[\\/]", str(c or "").rstrip("\\/"))[-1]
 
 
-def passo_do_claude(n, a):
-    alvo = _nome(a.get("file_path") or a.get("notebook_path") or a.get("path"))
+def claude_step(n, a):
+    target = _name(a.get("file_path") or a.get("notebook_path") or a.get("path"))
     if n in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
-        return f"Mudou {alvo}"
+        return f"Mudou {target}"
     if n in ("Bash", "PowerShell"):
-        return "Rodou: " + limpo(a.get("command"), 160).replace("\n", " ")
+        return "Rodou: " + cleaned(a.get("command"), 160).replace("\n", " ")
     if n == "Read":
-        return f"Leu {alvo}"
+        return f"Leu {target}"
     if n in ("Grep", "Glob"):
-        return "Procurou " + limpo(a.get("pattern"), 80)
+        return "Procurou " + cleaned(a.get("pattern"), 80)
     if n in ("WebFetch", "WebSearch"):
-        return "Pesquisou " + limpo(a.get("query") or a.get("url"), 100)
+        return "Pesquisou " + cleaned(a.get("query") or a.get("url"), 100)
     if n in ("Task", "Agent"):
-        return "Dividiu o trabalho: " + limpo(a.get("description"), 80)
+        return "Dividiu o trabalho: " + cleaned(a.get("description"), 80)
     return "" if n in ("TodoWrite", "TaskCreate", "TaskUpdate", "ToolSearch") else f"Usou {n}"
 
 
-def passo_do_agy(i):
+def agy_step(i):
     n, a = str(i.get("name") or ""), i.get("parameters") or {}
-    alvo = _nome(next((a[k] for k in ("TargetFile", "Path", "AbsolutePath", "File") if a.get(k)), ""))
+    target = _name(next((a[k] for k in ("TargetFile", "Path", "AbsolutePath", "File") if a.get(k)), ""))
     if n == "run_command":
-        return "Rodou: " + limpo(a.get("CommandLine"), 160).replace("\n", " ")
+        return "Rodou: " + cleaned(a.get("CommandLine"), 160).replace("\n", " ")
     if re.search(r"write|replace|edit|create_file", n):
-        return f"Mudou {alvo}"
+        return f"Mudou {target}"
     if n in ("view_file", "read_file"):
-        return f"Leu {alvo}"
+        return f"Leu {target}"
     if re.search(r"search|find|grep", n):
-        return "Procurou " + limpo(a.get("Query") or a.get("Pattern") or a.get("query"), 80)
+        return "Procurou " + cleaned(a.get("Query") or a.get("Pattern") or a.get("query"), 80)
     return "" if re.search(r"task|status|permission|list_dir|finish", n) else f"Usou {n}"
 
 
-class Corrida(threading.Thread):
+class Run(threading.Thread):
     """Um pedido em andamento. aj.contar(pedido, tipo, **dados) guarda o que o CorrerIA precisa saber."""
 
-    def __init__(self, aj, p, pasta, exe):
+    def __init__(self, aj, p, folder, exe):
         super().__init__(daemon=True)
-        self.aj, self.p, self.pasta, self.exe, self.proc, self.parou, self.sims, self.erros = aj, p, pasta, exe, None, False, {}, ""
-        self.trava = threading.Lock()
+        self.aj, self.p, self.folder, self.exe, self.proc, self.has_stopped, self.yeses, self.errors = aj, p, folder, exe, None, False, {}, ""
+        self.lock = threading.Lock()
 
-    def conta(self, tipo, **d):
-        self.aj.contar(self.p["id"], tipo, **d)
+    def account(self, kind, **d):
+        self.aj.count(self.p["id"], kind, **d)
 
-    def passo(self, t):
+    def step(self, t):
         if t:
-            self.conta("passo", texto=limpo(t, 300))
+            self.account("passo", texto=cleaned(t, 300))
 
     def run(self):
-        antes = {}
+        before = {}
         try:
-            antes = foto(self.pasta)
-            texto, erro = self.envio() if self.p.get("enviar") and self.p["programa"] != "claude" else getattr(self, self.p["programa"])()
+            before = photo(self.folder)
+            text, error = self.submission() if self.p.get("enviar") and self.p["programa"] != "claude" else getattr(self, self.p["programa"])()
         except Exception as e:  # noqa: BLE001  (um pedido que quebra não derruba o ajudante)
-            texto, erro = "", f"O ajudante falhou: {type(e).__name__}."
+            text, error = "", f"O ajudante falhou: {type(e).__name__}."
         finally:
             if self.proc:
-                matar(self.proc)
-        arqs, dif = mudou(self.pasta, antes) if antes else ([], "")
-        env = [] if self.p.get("enviar") or erro or self.parou else [{"repo": os.path.basename(r), "n": n} for r, n in por_enviar(antes)]
-        self.conta("fim", texto=limpo(simples(texto)), erro=limpo(erro, 600), parou=self.parou, mudou=arqs, dif=dif, enviar=env)
+                kill(self.proc)
+        file_list, diff = changed(self.folder, before) if before else ([], "")
+        env = [] if self.p.get("enviar") or error or self.has_stopped else [{"repo": os.path.basename(r), "n": n} for r, n in to_be_sent(before)]
+        self.account("fim", texto=cleaned(simple(text)), erro=cleaned(error, 600), parou=self.has_stopped, mudou=file_list, dif=diff, enviar=env)
 
-    def abrir(self, cmd, env, entrada=None):
+    def open_(self, cmd, env, input_data=None):
         """Abre o programa e devolve as linhas dele. O que vai para o erro padrão fica guardado, para o fim."""
-        with self.trava:
-            if self.parou:
+        with self.lock:
+            if self.has_stopped:
                 return
-            self.proc = p = subprocess.Popen(cmd, cwd=self.pasta, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, **SEM_JANELA)
+            self.proc = p = subprocess.Popen(cmd, cwd=self.folder, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, **NO_DIALOG)
 
-        def erros():
-            for linha in p.stderr:
-                self.erros = (self.erros + linha.decode("utf-8", "replace"))[-4000:]
-        t = threading.Thread(target=erros, daemon=True)
+        def errors():
+            for row in p.stderr:
+                self.errors = (self.errors + row.decode("utf-8", "replace"))[-4000:]
+        t = threading.Thread(target=errors, daemon=True)
         t.start()
-        fim = threading.Timer(MAX_TEMPO, self.parar)
-        fim.daemon = True
-        fim.start()
+        end = threading.Timer(MAX_TIME, self.stop)
+        end.daemon = True
+        end.start()
         try:
-            if entrada is not None:
-                p.stdin.write(entrada.encode())
+            if input_data is not None:
+                p.stdin.write(input_data.encode())
                 p.stdin.close()
-            for linha in p.stdout:
-                m = _json(linha.decode("utf-8", "replace"))
+            for row in p.stdout:
+                m = _json(row.decode("utf-8", "replace"))
                 if m:
                     yield m
             p.wait(30)
@@ -448,383 +448,383 @@ class Corrida(threading.Thread):
         except (OSError, subprocess.SubprocessError):
             pass  # o programa já tinha saído
         finally:
-            fim.cancel()
+            end.cancel()
 
-    def parar(self):
-        with self.trava:
-            self.parou = True
-            for k in list(self.sims):
-                self.sims[k].set()
+    def stop(self):
+        with self.lock:
+            self.has_stopped = True
+            for k in list(self.yeses):
+                self.yeses[k].set()
             if self.proc:
-                matar(self.proc)
+                kill(self.proc)
 
-    def _erro(self, padrao):
-        nome = NOMES[self.p["programa"]]
-        if re.search(r"authenticat|not logged|login|unauthorized|401", self.erros + padrao, re.I):
-            return f"O {nome} pediu para entrar na conta. No computador, abra o terminal e rode: {ENTRAR[self.p['programa']]}"
-        ult = [x.strip() for x in (padrao or self.erros).strip().splitlines() if x.strip()]
-        return f"O {nome} parou: {ult[-1] if ult else 'sem dizer o motivo'}"
+    def _error(self, default_value):
+        name = NAMES[self.p["programa"]]
+        if re.search(r"authenticat|not logged|login|unauthorized|401", self.errors + default_value, re.I):
+            return f"O {name} pediu para entrar na conta. No computador, abra o terminal e rode: {ENTER[self.p['programa']]}"
+        last = [x.strip() for x in (default_value or self.errors).strip().splitlines() if x.strip()]
+        return f"O {name} parou: {last[-1] if last else 'sem dizer o motivo'}"
 
     # o Claude Code pergunta aqui antes de cada ação que o modo dele não libera
     def claude(self):
-        sessao = self.aj.sessao(self.p)
+        session = self.aj.session(self.p)
         cmd = [self.exe, "-p", "--output-format", "stream-json", "--input-format", "stream-json", "--verbose", "--permission-mode", "default",
-               "--settings", PERGUNTE, "--permission-prompt-tool", "stdio", "--append-system-prompt", AVISO] + (["--resume", sessao] if sessao else [])
-        manda, texto, erro = threading.Lock(), "", None
+               "--settings", ASK_PROMPT, "--permission-prompt-tool", "stdio", "--append-system-prompt", NOTICE] + (["--resume", session] if session else [])
+        send, text, error = threading.Lock(), "", None
 
-        def dizer(o):
-            with manda:
+        def say(o):
+            with send:
                 with contextlib.suppress(OSError, ValueError):
                     self.proc.stdin.write((json.dumps(o) + "\n").encode())
                     self.proc.stdin.flush()
-        linhas = self.abrir(cmd, ambiente())
-        primeira = {"type": "user", "message": {"role": "user", "content": ENVIE if self.p.get("enviar") else self.p["texto"]}}
+        rows = self.open_(cmd, environment())
+        first = {"type": "user", "message": {"role": "user", "content": SEND_IT if self.p.get("enviar") else self.p["texto"]}}
 
-        def comeca():
-            while not self.proc and not self.parou:
+        def starts():
+            while not self.proc and not self.has_stopped:
                 time.sleep(0.02)
             if self.proc:
-                dizer(primeira)
-        threading.Thread(target=comeca, daemon=True).start()
-        for m in linhas:
+                say(first)
+        threading.Thread(target=starts, daemon=True).start()
+        for m in rows:
             t = m.get("type")
             if m.get("session_id"):
-                self.aj.guardar_sessao(self.p, m["session_id"])
+                self.aj.store_session(self.p, m["session_id"])
             if t == "control_request" and (m.get("request") or {}).get("subtype") == "can_use_tool":
-                threading.Thread(target=lambda m=m: dizer({"type": "control_response", "response": {"subtype": "success", "request_id": m.get("request_id"), "response": self.pode(m["request"])}}), daemon=True).start()
+                threading.Thread(target=lambda m=m: say({"type": "control_response", "response": {"subtype": "success", "request_id": m.get("request_id"), "response": self.can(m["request"])}}), daemon=True).start()
             elif t == "control_request":  # sem resposta, ele esperaria para sempre
-                dizer({"type": "control_response", "response": {"subtype": "error", "request_id": m.get("request_id"), "error": "O ajudante do CorrerIA não sabe responder a isso."}})
+                say({"type": "control_response", "response": {"subtype": "error", "request_id": m.get("request_id"), "error": "O ajudante do CorrerIA não sabe responder a isso."}})
             elif t == "rate_limit_event":
-                self.aj.limites("claude", limite_do_evento(m))
+                self.aj.limits("claude", event_limit(m))
             elif t == "assistant" and not m.get("parent_tool_use_id"):
                 for b in (m.get("message") or {}).get("content") or []:
                     if b.get("type") == "tool_use":
-                        self.passo(passo_do_claude(b.get("name") or "", b.get("input") or {}))
+                        self.step(claude_step(b.get("name") or "", b.get("input") or {}))
                     elif b.get("type") == "text" and b.get("text", "").strip():
-                        self.conta("fala", texto=limpo(simples(b["text"]), 1200))
+                        self.account("fala", texto=cleaned(simple(b["text"]), 1200))
             elif t == "result":
-                texto = str(m.get("result") or "")
-                erro = self._erro(texto) if m.get("is_error") or m.get("subtype") != "success" else ""
+                text = str(m.get("result") or "")
+                error = self._error(text) if m.get("is_error") or m.get("subtype") != "success" else ""
                 with contextlib.suppress(OSError):
                     self.proc.stdin.close()
-        return (texto if not erro else ""), (erro if erro is not None else "" if self.parou else self._erro(""))
+        return (text if not error else ""), (error if error is not None else "" if self.has_stopped else self._error(""))
 
-    def pode(self, r):
+    def can(self, r):
         """A resposta a um pedido de permissão do Claude Code. O que o ajudante não entende é recusado."""
         n, a = str(r.get("tool_name") or ""), r.get("input") if isinstance(r.get("input"), dict) else {}
         if n == "AskUserQuestion":
             return {"behavior": "deny", "message": "Ninguém está no computador. Siga pelo que for mais simples ou termine dizendo o que falta decidir."}
         if not understands(n, a):
-            self.passo(f"Recusou {n or 'uma ação'}: o ajudante não sabe o que ela faz")
+            self.step(f"Recusou {n or 'uma ação'}: o ajudante não sabe o que ela faz")
             return {"behavior": "deny", "message": "O ajudante do CorrerIA não conhece esta ação e não tem como conferir o que ela faz. Siga sem ela ou termine dizendo o que falta."}
-        q = precisa_do_sim(n, a, self.pasta, bool(self.p.get("enviar")))
-        if not q or self.perguntar(*q):
+        q = needs_the_yes(n, a, self.folder, bool(self.p.get("enviar")))
+        if not q or self.ask(*q):
             return {"behavior": "allow", "updatedInput": a}
         return {"behavior": "deny", "message": "A pessoa disse não. Não tente de outro jeito: siga sem isso ou termine."}
 
-    def perguntar(self, motivo, comando):
-        with self.trava:
-            if self.parou:
+    def ask(self, reason, command):
+        with self.lock:
+            if self.has_stopped:
                 return False
-            k = f"{self.p['id']}-{len(self.sims) + 1}"
-            self.sims[k] = ev = threading.Event()
-        self.conta("pede", k=k, motivo=motivo, comando=limpo(comando, 1500))
-        ev.wait(ESPERA_SIM)
-        sim = getattr(ev, "sim", False) and not self.parou
-        self.conta("respondida", k=k, sim=sim)
-        return sim
+            k = f"{self.p['id']}-{len(self.yeses) + 1}"
+            self.yeses[k] = ev = threading.Event()
+        self.account("pede", k=k, motivo=reason, comando=cleaned(command, 1500))
+        ev.wait(YES_WAIT)
+        yes = getattr(ev, "yes", False) and not self.has_stopped
+        self.account("respondida", k=k, sim=yes)
+        return yes
 
-    def responder(self, k, sim):
-        ev = self.sims.get(k)
+    def answer(self, k, yes):
+        ev = self.yeses.get(k)
         if ev and not ev.is_set():
-            ev.sim = sim is True
+            ev.yes = yes is True
             ev.set()
 
     def agy(self):
-        sessao, texto, erro = self.aj.sessao(self.p), "", None
-        cmd = [self.exe, "-p", self.p["texto"] if sessao else AVISO + "\n\nO pedido: " + self.p["texto"], "--output-format", "stream-json", "--add-dir", self.pasta] + (["--conversation", sessao] if sessao else [])
-        for m in self.abrir(cmd, ambiente(True), ""):
+        session, text, error = self.aj.session(self.p), "", None
+        cmd = [self.exe, "-p", self.p["texto"] if session else NOTICE + "\n\nO pedido: " + self.p["texto"], "--output-format", "stream-json", "--add-dir", self.folder] + (["--conversation", session] if session else [])
+        for m in self.open_(cmd, environment(True), ""):
             if m.get("conversation_id"):
-                self.aj.guardar_sessao(self.p, m["conversation_id"])
+                self.aj.store_session(self.p, m["conversation_id"])
             s = m.get("step_update") or {}
             if s.get("step_type") == "tool" and s.get("state") in ("DONE", "ERROR"):
-                t = passo_do_agy(s.get("tool_info") or {})
+                t = agy_step(s.get("tool_info") or {})
                 if s["state"] == "DONE":
-                    self.passo(t)
+                    self.step(t)
                 elif re.match("Rodou|Mudou", t):  # ler um arquivo que não existe não conta
-                    self.passo("Não deu: " + t[0].lower() + t[1:])
+                    self.step("Não deu: " + t[0].lower() + t[1:])
             r = m.get("result")
             if isinstance(r, dict):
-                texto = str(r.get("response") or "")
+                text = str(r.get("response") or "")
                 if r.get("conversation_id"):
-                    self.aj.guardar_sessao(self.p, r["conversation_id"])
-                erro = "" if r.get("status") == "SUCCESS" else self._erro(str(r.get("error") or ""))
-                if not erro and not texto.strip():
+                    self.aj.store_session(self.p, r["conversation_id"])
+                error = "" if r.get("status") == "SUCCESS" else self._error(str(r.get("error") or ""))
+                if not error and not text.strip():
                     neg = [" ".join(map(str, x.values())) if isinstance(x, dict) else str(x) for x in r.get("denied_actions") or []]
-                    texto = f"O Antigravity parou numa ação que ele não faz sem alguém no computador: {limpo(neg[-1], 300)}" if neg else "Terminou, sem dizer nada."
-        return texto, (erro if erro is not None else "" if self.parou else self._erro(""))
+                    text = f"O Antigravity parou numa ação que ele não faz sem alguém no computador: {cleaned(neg[-1], 300)}" if neg else "Terminou, sem dizer nada."
+        return text, (error if error is not None else "" if self.has_stopped else self._error(""))
 
     def codex(self):
-        sessao, texto, erro = self.aj.sessao(self.p), "", None
-        cmd = [self.exe, "exec", "--json", "--sandbox", "workspace-write", "--skip-git-repo-check", "-C", self.pasta] + (["resume", sessao, "-"] if sessao else ["-"])
-        for m in self.abrir(cmd, ambiente(True), self.p["texto"] if sessao else AVISO + "\n\nO pedido: " + self.p["texto"]):
+        session, text, error = self.aj.session(self.p), "", None
+        cmd = [self.exe, "exec", "--json", "--sandbox", "workspace-write", "--skip-git-repo-check", "-C", self.folder] + (["resume", session, "-"] if session else ["-"])
+        for m in self.open_(cmd, environment(True), self.p["texto"] if session else NOTICE + "\n\nO pedido: " + self.p["texto"]):
             t, i = m.get("type"), m.get("item") or {}
             if m.get("thread_id"):
-                self.aj.guardar_sessao(self.p, m["thread_id"])
+                self.aj.store_session(self.p, m["thread_id"])
             if t == "item.completed":
                 if i.get("type") == "agent_message":
-                    texto = str(i.get("text") or "")
-                    self.conta("fala", texto=limpo(simples(texto), 1200))
+                    text = str(i.get("text") or "")
+                    self.account("fala", texto=cleaned(simple(text), 1200))
                 elif i.get("type") == "command_execution":
-                    self.passo("Rodou: " + limpo(i.get("command"), 160).replace("\n", " "))
+                    self.step("Rodou: " + cleaned(i.get("command"), 160).replace("\n", " "))
                 elif i.get("type") == "file_change":
                     for c in (i.get("changes") or [])[:20]:
-                        self.passo(f"Mudou {_nome(c.get('path'))}")
+                        self.step(f"Mudou {_name(c.get('path'))}")
             elif t == "turn.completed":
-                erro = ""
+                error = ""
             elif t in ("turn.failed", "error"):
-                erro = self._erro(str((m.get("error") or {}).get("message") if isinstance(m.get("error"), dict) else m.get("message") or ""))
-        return texto, (erro if erro is not None else "" if self.parou else self._erro(""))
+                error = self._error(str((m.get("error") or {}).get("message") if isinstance(m.get("error"), dict) else m.get("message") or ""))
+        return text, (error if error is not None else "" if self.has_stopped else self._error(""))
 
-    def envio(self):
+    def submission(self):
         """O Sim do fim, no Antigravity e no Codex: quem envia é o ajudante."""
-        feitos = []
-        for r in repositorios(self.pasta):
+        done = []
+        for r in repositories(self.folder):
             c, n = git(r, "rev-list", "--count", "@{u}..HEAD")
             if c or not n.isdigit() or not int(n):
                 continue
-            self.passo(f"Enviando {os.path.basename(r)}")
-            c, o = git(r, "push", *ramo_de_envio(r), timeout=300)
+            self.step(f"Enviando {os.path.basename(r)}")
+            c, o = git(r, "push", *send_branch(r), timeout=300)
             if c:
-                return "", f"O GitHub não aceitou {os.path.basename(r)}: {limpo(o.splitlines()[-1] if o else '', 300)}"
-            feitos.append(os.path.basename(r))
-        return ("Enviado: " + ", ".join(feitos) + ".") if feitos else "Não havia nada para enviar.", ""
+                return "", f"O GitHub não aceitou {os.path.basename(r)}: {cleaned(o.splitlines()[-1] if o else '', 300)}"
+            done.append(os.path.basename(r))
+        return ("Enviado: " + ", ".join(done) + ".") if done else "Não havia nada para enviar.", ""
 
 
-class Ajudante:
-    def __init__(self, conf, achado=olhar, exe=achar):
-        self.conf, self.olhar, self.exe = conf, achado, exe
-        self.trava, self.corridas, self.eventos, self.n, self.acerto, self.fim = threading.RLock(), {}, [], 0, 0, False
-        self.programas, self.olhado, self.olhando = {}, 0, False
-        self.arq_sessoes = os.path.join(CASA, "sessoes.json")
+class Helper:
+    def __init__(self, conf, found=look_at, exe=find):
+        self.conf, self.look_at, self.exe = conf, found, exe
+        self.lock, self.run_list, self.events, self.n, self.adjustment, self.end = threading.RLock(), {}, [], 0, 0, False
+        self.programs, self.looked_at, self.looking = {}, 0, False
+        self.sessions_file = os.path.join(HOME, "sessoes.json")
         try:
-            with open(self.arq_sessoes, encoding="utf-8") as f:
-                self.sessoes = json.load(f)
+            with open(self.sessions_file, encoding="utf-8") as f:
+                self.sessions = json.load(f)
         except (OSError, ValueError):
-            self.sessoes = {}
+            self.sessions = {}
 
     # ---------- os projetos: as pastas escolhidas aqui, e só elas
-    def projetos(self):
+    def projects(self):
         out = {}
-        for raiz in self.conf["pastas"]:
-            if not os.path.isdir(raiz):
+        for root in self.conf["pastas"]:
+            if not os.path.isdir(root):
                 continue
-            for c in [raiz] + ([r for r in repositorios(raiz)] if not os.path.exists(os.path.join(raiz, ".git")) else []):
+            for c in [root] + ([r for r in repositories(root)] if not os.path.exists(os.path.join(root, ".git")) else []):
                 out[hashlib.sha256(os.path.normcase(os.path.abspath(c)).encode()).hexdigest()[:12]] = c
         return out
 
     # ---------- o que contar ao CorrerIA
-    def contar(self, pedido, tipo, **d):
-        with self.trava:
+    def count(self, request, kind, **d):
+        with self.lock:
             self.n += 1
-            self.eventos.append(dict(d, id=pedido, n=self.n, t=tipo, em=int(time.time())))
-            if len(self.eventos) > 3000:  # sem o CorrerIA por muito tempo: os passos mais velhos saem; o que decide fica
-                fica = [e for e in self.eventos if e["t"] not in ("passo", "fala")]
-                self.eventos = sorted(fica + [e for e in self.eventos if e["t"] in ("passo", "fala")][-500:], key=lambda e: e["n"])
+            self.events.append(dict(d, id=request, n=self.n, t=kind, em=int(time.time())))
+            if len(self.events) > 3000:  # sem o CorrerIA por muito tempo: os passos mais velhos saem; o que decide fica
+                stays = [e for e in self.events if e["t"] not in ("passo", "fala")]
+                self.events = sorted(stays + [e for e in self.events if e["t"] in ("passo", "fala")][-500:], key=lambda e: e["n"])
 
-    def limites(self, programa, novos):
-        with self.trava:
-            if programa in self.programas and novos:
-                self.programas[programa] = dict(self.programas[programa], limites={**self.programas[programa].get("limites", {}), **novos})
+    def limits(self, program, new_ones):
+        with self.lock:
+            if program in self.programs and new_ones:
+                self.programs[program] = dict(self.programs[program], limites={**self.programs[program].get("limites", {}), **new_ones})
 
-    def sessao(self, p):
-        return self.sessoes.get(p.get("conversa") or "", "") if p.get("continua") else ""
+    def session(self, p):
+        return self.sessions.get(p.get("conversa") or "", "") if p.get("continua") else ""
 
-    def guardar_sessao(self, p, s):
-        with self.trava:
-            if self.sessoes.get(p["conversa"]) == s:
+    def store_session(self, p, s):
+        with self.lock:
+            if self.sessions.get(p["conversa"]) == s:
                 return
-            self.sessoes[p["conversa"]] = s
-            self.sessoes = dict(list(self.sessoes.items())[-200:])
-            gravar(self.arq_sessoes, self.sessoes)
+            self.sessions[p["conversa"]] = s
+            self.sessions = dict(list(self.sessions.items())[-200:])
+            write(self.sessions_file, self.sessions)
 
-    def conferir_programas(self, agora=False):
+    def check_programs(self, now=False):
         """Lê os programas e os limites, sem segurar o resto."""
-        if self.olhando or not (agora or time.time() - self.olhado > LIMITES_CADA):
+        if self.looking or not (now or time.time() - self.looked_at > LIMITS_EVERY):
             return
 
-        def ler():
+        def read():
             try:
-                for p in NOMES:
-                    x = self.olhar(p)
-                    with self.trava:
-                        antes = self.programas.get(p) or {}
-                        self.programas[p] = dict(x, limites=x.get("limites") or (not x.get("unread") and antes.get("limites")) or {}) if x.get("tem") else x
+                for p in NAMES:
+                    x = self.look_at(p)
+                    with self.lock:
+                        before = self.programs.get(p) or {}
+                        self.programs[p] = dict(x, limites=x.get("limites") or (not x.get("unread") and before.get("limites")) or {}) if x.get("tem") else x
             finally:
-                self.olhado, self.olhando = time.time(), False
-        self.olhando = True
-        threading.Thread(target=ler, daemon=True).start()
+                self.looked_at, self.looking = time.time(), False
+        self.looking = True
+        threading.Thread(target=read, daemon=True).start()
 
     # ---------- a conversa com o CorrerIA: cada lado assina o que manda
-    def pedir(self, rota, corpo, espera=0):
-        n = int(time.time() * 1000) + self.acerto
-        dados, chave = json.dumps(corpo, ensure_ascii=False).encode(), bytes.fromhex(self.conf["chave"])
-        req = urllib.request.Request(f"{self.conf['endereco']}/ajudante/{rota}", data=dados, method="POST", headers={
-            "Content-Type": "application/json", "User-Agent": f"CorrerIA-ajudante/{VERSAO}", "X-Ajudante": f"{self.conf['id']}.{n}.{assinar(chave, 'pedido', rota, n, dados)}"})
+    def ask_for(self, route, body, waits=0):
+        n = int(time.time() * 1000) + self.adjustment
+        data, key = json.dumps(body, ensure_ascii=False).encode(), bytes.fromhex(self.conf["chave"])
+        req = urllib.request.Request(f"{self.conf['endereco']}/ajudante/{route}", data=data, method="POST", headers={
+            "Content-Type": "application/json", "User-Agent": f"CorrerIA-ajudante/{VERSION}", "X-Ajudante": f"{self.conf['id']}.{n}.{sign(key, 'pedido', route, n, data)}"})
         try:
-            with urllib.request.urlopen(req, timeout=espera + 30) as r:
-                resp, ass = r.read(8_000_000), r.headers.get("X-Ajudante") or ""
+            with urllib.request.urlopen(req, timeout=waits + 30) as r:
+                resp, sig = r.read(8_000_000), r.headers.get("X-Ajudante") or ""
         except urllib.error.HTTPError as e:
             r = _json(e.read(4000).decode("utf-8", "replace"))
             if e.code == 409 and isinstance(r.get("agora"), int):  # o relógio de um dos dois está errado
-                self.acerto = r["agora"] - int(time.time() * 1000)
+                self.adjustment = r["agora"] - int(time.time() * 1000)
             raise
-        if not hmac.compare_digest(ass, assinar(chave, "resposta", rota, n, resp)):
+        if not hmac.compare_digest(sig, sign(key, "resposta", route, n, resp)):
             raise ValueError("a resposta não é do CorrerIA")
         return json.loads(resp)
 
-    def volta(self):
+    def back(self):
         """Uma ida ao CorrerIA: leva o que aconteceu e traz o que fazer."""
-        with self.trava:
-            levo, vivos = list(self.eventos[:200]), [i for i, c in self.corridas.items() if c.is_alive()]
-            espera = 0 if len(self.eventos) > 200 else TRABALHANDO if vivos or self.olhando else PARADO
-            corpo = {"v": VERSAO, "nome": self.conf.get("nome") or platform.node() or "Computador", "espera": espera, "tenho": list(self.corridas), "eventos": levo,
-                     "programas": dict(self.programas), "projetos": [{"id": i, "nome": os.path.basename(c.rstrip("\\/")) or c} for i, c in self.projetos().items()]}
-        r = self.pedir("vez", corpo, espera)
-        ids = {e["n"] for e in levo}
-        with self.trava:
-            self.eventos = [e for e in self.eventos if e["n"] not in ids]
-            for i in [i for i, c in self.corridas.items() if not c.is_alive() and not any(e["id"] == i for e in self.eventos)]:
-                del self.corridas[i]
-                self.olhado = 0  # um pedido acabou: os limites mudaram
+        with self.lock:
+            takes_along, alive_items = list(self.events[:200]), [i for i, c in self.run_list.items() if c.is_alive()]
+            waits = 0 if len(self.events) > 200 else WORKING if alive_items or self.looking else STOPPED
+            body = {"v": VERSION, "nome": self.conf.get("nome") or platform.node() or "Computador", "espera": waits, "tenho": list(self.run_list), "eventos": takes_along,
+                     "programas": dict(self.programs), "projetos": [{"id": i, "nome": os.path.basename(c.rstrip("\\/")) or c} for i, c in self.projects().items()]}
+        r = self.ask_for("vez", body, waits)
+        ids = {e["n"] for e in takes_along}
+        with self.lock:
+            self.events = [e for e in self.events if e["n"] not in ids]
+            for i in [i for i, c in self.run_list.items() if not c.is_alive() and not any(e["id"] == i for e in self.events)]:
+                del self.run_list[i]
+                self.looked_at = 0  # um pedido acabou: os limites mudaram
         for p in r.get("fazer") or []:
-            self.comecar(p)
+            self.start(p)
         for x in r.get("dizer") or []:
-            c = self.corridas.get(x.get("id"))
+            c = self.run_list.get(x.get("id"))
             if c:
-                c.responder(x.get("k"), x.get("sim"))
+                c.answer(x.get("k"), x.get("sim"))
         for i in r.get("parar") or []:
-            if i in self.corridas:
-                threading.Thread(target=self.corridas[i].parar, daemon=True).start()
+            if i in self.run_list:
+                threading.Thread(target=self.run_list[i].stop, daemon=True).start()
         if r.get("limites"):
-            self.conferir_programas(True)
+            self.check_programs(True)
 
-    def comecar(self, p):
-        if p.get("id") in self.corridas or p.get("programa") not in NOMES:
+    def start(self, p):
+        if p.get("id") in self.run_list or p.get("programa") not in NAMES:
             return
-        pasta, exe = self.projetos().get(p.get("projeto")), self.exe(p["programa"])
-        c = Corrida(self, dict(p, texto=str(p.get("texto") or "")[:MAX_TEXTO], conversa=str(p.get("conversa") or p["id"])), pasta or "", exe)
-        with self.trava:
-            self.corridas[p["id"]] = c
-        if not pasta or not exe:
-            self.contar(p["id"], "fim", texto="", erro="Essa pasta não está mais liberada neste computador." if not pasta else f"O {NOMES[p['programa']]} não está instalado neste computador.", parou=False, mudou=[], dif="", enviar=[])
+        folder, exe = self.projects().get(p.get("projeto")), self.exe(p["programa"])
+        c = Run(self, dict(p, texto=str(p.get("texto") or "")[:MAX_TEXT], conversa=str(p.get("conversa") or p["id"])), folder or "", exe)
+        with self.lock:
+            self.run_list[p["id"]] = c
+        if not folder or not exe:
+            self.count(p["id"], "fim", texto="", erro="Essa pasta não está mais liberada neste computador." if not folder else f"O {NAMES[p['programa']]} não está instalado neste computador.", parou=False, mudou=[], dif="", enviar=[])
             return
         c.start()
 
-    def laco(self, dormir=time.sleep):
-        falhas = 0
-        while not self.fim:
-            self.conferir_programas()
+    def loop(self, snooze=time.sleep):
+        failures = 0
+        while not self.end:
+            self.check_programs()
             try:
-                self.volta()
-                if falhas:
-                    anotar("Voltou a falar com o CorrerIA.")
-                falhas = 0
+                self.back()
+                if failures:
+                    note_down("Voltou a falar com o CorrerIA.")
+                failures = 0
             except urllib.error.HTTPError as e:
                 if e.code == 401:
-                    anotar("O CorrerIA não conhece mais este computador. Baixe o ajudante de novo em Configurações › Programar.")
+                    note_down("O CorrerIA não conhece mais este computador. Baixe o ajudante de novo em Configurações › Programar.")
                     return
-                falhas += 1
+                failures += 1
             except Exception as e:  # noqa: BLE001  (sem rede, o CorrerIA reiniciando: tenta de novo)
-                falhas += 1
-                if falhas == 1:
-                    anotar(f"Sem falar com o CorrerIA ({type(e).__name__}). Tentando de novo.")
-            if falhas:
-                dormir(min(60, 2 ** min(falhas, 6)))
+                failures += 1
+                if failures == 1:
+                    note_down(f"Sem falar com o CorrerIA ({type(e).__name__}). Tentando de novo.")
+            if failures:
+                snooze(min(60, 2 ** min(failures, 6)))
 
 
-def assinar(chave, *partes):
-    return hmac.new(chave, b"\n".join(p if isinstance(p, bytes) else str(p).encode() for p in partes), hashlib.sha256).hexdigest()
+def sign(key, *parts):
+    return hmac.new(key, b"\n".join(p if isinstance(p, bytes) else str(p).encode() for p in parts), hashlib.sha256).hexdigest()
 
 
-def gravar(arq, v):
-    os.makedirs(os.path.dirname(arq), exist_ok=True)
-    tmp = arq + ".tmp"
+def write(file, v):
+    os.makedirs(os.path.dirname(file), exist_ok=True)
+    tmp = file + ".tmp"
     with os.fdopen(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w", encoding="utf-8") as f:
         json.dump(v, f, ensure_ascii=False)
-    os.replace(tmp, arq)
+    os.replace(tmp, file)
 
 
-def anotar(t):
-    linha = f"{time.strftime('%d/%m/%Y %H:%M:%S')} {t}"
+def note_down(t):
+    row = f"{time.strftime('%d/%m/%Y %H:%M:%S')} {t}"
     try:
-        print(linha, flush=True)
+        print(row, flush=True)
     except (OSError, ValueError, AttributeError):  # o pythonw não tem onde escrever
         pass
     with contextlib.suppress(OSError):
-        arq = os.path.join(CASA, "registro.txt")
-        if os.path.exists(arq) and os.path.getsize(arq) > 500_000:
-            os.replace(arq, arq + ".antes")
-        with open(arq, "a", encoding="utf-8") as f:
-            f.write(linha + "\n")
+        file = os.path.join(HOME, "registro.txt")
+        if os.path.exists(file) and os.path.getsize(file) > 500_000:
+            os.replace(file, file + ".antes")
+        with open(file, "a", encoding="utf-8") as f:
+            f.write(row + "\n")
 
 
 # ---------- a primeira vez, com a pessoa no computador
-def ligar(endereco, codigo):
+def enable(address, code):
     """Troca o código (uma vez só) pela chave deste computador."""
-    req = urllib.request.Request(f"{endereco}/ajudante/entrar", data=json.dumps({"codigo": codigo, "nome": platform.node()}).encode(), method="POST",
-                                 headers={"Content-Type": "application/json", "User-Agent": f"CorrerIA-ajudante/{VERSAO}"})
+    req = urllib.request.Request(f"{address}/ajudante/entrar", data=json.dumps({"codigo": code, "nome": platform.node()}).encode(), method="POST",
+                                 headers={"Content-Type": "application/json", "User-Agent": f"CorrerIA-ajudante/{VERSION}"})
     with urllib.request.urlopen(req, timeout=30) as r:
         v = json.loads(r.read(10_000))
-    return {"endereco": endereco, "id": v["id"], "chave": v["chave"], "nome": platform.node(), "pastas": []}
+    return {"endereco": address, "id": v["id"], "chave": v["chave"], "nome": platform.node(), "pastas": []}
 
 
-def escolher_pastas(perguntar=input):
+def choose_folders(ask=input):
     """As pastas dos projetos, na janela do sistema ou, sem ela, escritas."""
-    pastas = []
+    folders = []
     while True:
         try:
             import tkinter
             from tkinter import filedialog
-            raiz = tkinter.Tk()
-            raiz.withdraw()
-            raiz.attributes("-topmost", True)
+            root = tkinter.Tk()
+            root.withdraw()
+            root.attributes("-topmost", True)
             c = filedialog.askdirectory(title="CorrerIA: a pasta dos seus projetos")
-            raiz.destroy()
+            root.destroy()
         except Exception:  # noqa: BLE001  (sem o tkinter ou sem tela)
-            c = perguntar("A pasta dos seus projetos: ").strip().strip('"')
+            c = ask("A pasta dos seus projetos: ").strip().strip('"')
         if c and os.path.isdir(c):
-            pastas.append(os.path.abspath(c))
-            print("  Liberada:", pastas[-1])
-        elif not pastas:
+            folders.append(os.path.abspath(c))
+            print("  Liberada:", folders[-1])
+        elif not folders:
             print("  Sem uma pasta, o ajudante não tem onde trabalhar.")
-            if perguntar("Tentar de novo? (S/n) ").strip().lower().startswith("n"):
+            if ask("Tentar de novo? (S/n) ").strip().lower().startswith("n"):
                 return []
             continue
-        if not perguntar("Outra pasta? (s/N) ").strip().lower().startswith("s"):
-            return pastas
+        if not ask("Outra pasta? (s/N) ").strip().lower().startswith("s"):
+            return folders
 
 
-def _atalho():
+def _shortcut():
     return os.path.join(os.environ.get("APPDATA") or "", "Microsoft", "Windows", "Start Menu", "Programs", "Startup", "CorrerIA ajudante.lnk")
 
 
-def _sem_console():
+def _without_console():
     exe = os.path.join(os.path.dirname(sys.executable), "pythonw.exe")
     return exe if WIN and os.path.exists(exe) else sys.executable
 
 
-def abrir_com_o_windows(arq):
+def open_with_windows(file):
     """Um atalho na pasta Inicializar da pessoa."""
     q = lambda t: "'" + t.replace("'", "''") + "'"
-    ps = f"$a=(New-Object -ComObject WScript.Shell).CreateShortcut({q(_atalho())}); $a.TargetPath={q(_sem_console())}; $a.Arguments={q(chr(34) + arq + chr(34) + ' --fundo')}; $a.Save()"
-    return subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, timeout=60, **SEM_JANELA).returncode == 0
+    ps = f"$a=(New-Object -ComObject WScript.Shell).CreateShortcut({q(_shortcut())}); $a.TargetPath={q(_without_console())}; $a.Arguments={q(chr(34) + file + chr(34) + ' --fundo')}; $a.Save()"
+    return subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, timeout=60, **NO_DIALOG).returncode == 0
 
 
-def sozinho():
+def alone():
     """Um ajudante por computador: o arquivo que só um consegue travar."""
-    os.makedirs(CASA, exist_ok=True)
-    f = open(os.path.join(CASA, "aberto"), "a+")  # noqa: SIM115  (fica aberto enquanto o ajudante roda)
+    os.makedirs(HOME, exist_ok=True)
+    f = open(os.path.join(HOME, "aberto"), "a+")  # noqa: SIM115  (fica aberto enquanto o ajudante roda)
     try:
         if WIN:
             import msvcrt
@@ -839,60 +839,60 @@ def sozinho():
     return f
 
 
-def principal(args, perguntar=input):
-    arq, aqui = os.path.join(CASA, "config.json"), os.path.join(CASA, "ajudante.py")
+def main(args, ask=input):
+    file, here = os.path.join(HOME, "config.json"), os.path.join(HOME, "ajudante.py")
     try:
-        with open(arq, encoding="utf-8") as f:
+        with open(file, encoding="utf-8") as f:
             conf = json.load(f)
     except (OSError, ValueError):
         conf = None
     if "--desligar" in args:
-        for a in ([_atalho()] if WIN else []) + [arq]:
+        for a in ([_shortcut()] if WIN else []) + [file]:
             if os.path.exists(a):
                 os.remove(a)
         print("Pronto. O ajudante não abre mais neste computador. Se ele estiver aberto, para no próximo reinício.")
         return 0
     if "--fundo" in args and conf:
-        trava = sozinho()
-        if not trava:
+        lock = alone()
+        if not lock:
             return 0
-        with trava:
-            anotar(f"Ajudante {VERSAO} ligado.")
-            Ajudante(conf).laco()
+        with lock:
+            note_down(f"Ajudante {VERSION} ligado.")
+            Helper(conf).loop()
         return 0
     print("CorrerIA: o ajudante deste computador\n")
-    if CODIGO and ENDERECO:
+    if CODE and ADDRESS:
         try:
-            novo = ligar(ENDERECO, CODIGO)
+            new_item = enable(ADDRESS, CODE)
         except urllib.error.HTTPError:
-            novo = None
+            new_item = None
         except (OSError, ValueError, KeyError) as e:
-            perguntar(f"Não achei o CorrerIA em {ENDERECO} ({type(e).__name__}). Confira o endereço e baixe de novo. Enter para sair.")
+            ask(f"Não achei o CorrerIA em {ADDRESS} ({type(e).__name__}). Confira o endereço e baixe de novo. Enter para sair.")
             return 1
-        if not novo and not conf:
-            perguntar("Este arquivo já foi usado ou passou de 15 minutos. Baixe outro em Configurações › Programar. Enter para sair.")
+        if not new_item and not conf:
+            ask("Este arquivo já foi usado ou passou de 15 minutos. Baixe outro em Configurações › Programar. Enter para sair.")
             return 1
-        if novo:
-            conf = dict(novo, pastas=(conf or {}).get("pastas") or [])
+        if new_item:
+            conf = dict(new_item, pastas=(conf or {}).get("pastas") or [])
     if not conf:
-        perguntar("Baixe o ajudante pelo CorrerIA, em Configurações › Programar. Enter para sair.")
+        ask("Baixe o ajudante pelo CorrerIA, em Configurações › Programar. Enter para sair.")
         return 1
     if "--pastas" in args or not conf["pastas"]:
-        conf["pastas"] = escolher_pastas(perguntar) or conf["pastas"]
+        conf["pastas"] = choose_folders(ask) or conf["pastas"]
         if not conf["pastas"]:
             return 1
-    gravar(arq, conf)
+    write(file, conf)
     with open(os.path.abspath(__file__), encoding="utf-8") as f:
-        eu = re.sub(r'(?m)^(ENDERECO|CODIGO) = ".*?"', r'\1 = ""', f.read())
-    with open(aqui, "w", encoding="utf-8") as f:
-        f.write(eu)
-    if WIN and not perguntar("Abrir junto com o Windows? (S/n) ").strip().lower().startswith("n"):
-        print("  Certo." if abrir_com_o_windows(aqui) else "  Não consegui criar o atalho. Abra este arquivo quando quiser usar.")
-    subprocess.Popen([_sem_console(), aqui, "--fundo"], cwd=CASA, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True,
+        me = re.sub(r'(?m)^(ADDRESS|CODE) = ".*?"', r'\1 = ""', f.read())
+    with open(here, "w", encoding="utf-8") as f:
+        f.write(me)
+    if WIN and not ask("Abrir junto com o Windows? (S/n) ").strip().lower().startswith("n"):
+        print("  Certo." if open_with_windows(here) else "  Não consegui criar o atalho. Abra este arquivo quando quiser usar.")
+    subprocess.Popen([_without_console(), here, "--fundo"], cwd=HOME, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True,
                      **({"creationflags": 0x00000008} if WIN else {"start_new_session": True}))
-    perguntar("\nPronto: o computador aparece no CorrerIA em alguns segundos. Pode fechar esta janela (Enter).")
+    ask("\nPronto: o computador aparece no CorrerIA em alguns segundos. Pode fechar esta janela (Enter).")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(principal(sys.argv[1:]))
+    sys.exit(main(sys.argv[1:]))

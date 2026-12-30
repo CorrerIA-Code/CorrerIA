@@ -1,45 +1,45 @@
 /* A janela de editar um item. */
 import { API } from "../api/server.js";
 import { needAi } from "../components/ai-card.js";
-import { ANX_MAX, ANX_MB, anexoEnviar, anexosMiolo, anxTam } from "../components/attachments.js";
-import { lerCodigo } from "../components/barcode.js";
-import { calendario, diaMais, emMeses } from "../components/calendar.js";
-import { botaoTipo, campoEscolha, ligarEscolhas, pintaEscolhas } from "../components/choices.js";
-import { confirmBox, guardaPor, openDialog, requestClose } from "../components/dialog.js";
-import { alternarCampo, cartaoOn, garBr, garIso, iconesCampos, valoresCampos } from "../components/fields.js";
-import { dlgT, oti, semAno } from "../components/item-row.js";
+import { ATT_MAX, ATT_MB, attachmentSend, attachmentsBody, attSize } from "../components/attachments.js";
+import { readCode } from "../components/barcode.js";
+import { calendarCal, dayPlus, inMonths } from "../components/calendar.js";
+import { kindButton, choiceField, bindChoices, renderChoices } from "../components/choices.js";
+import { confirmBox, storeBy, openDialog, requestClose } from "../components/dialog.js";
+import { toggleField, cardOn, warBr, warIso, fieldIcons, fieldValues } from "../components/fields.js";
+import { dlgT, oti, noYear } from "../components/item-row.js";
 import { nav } from "../components/nav.js";
 import { pasteMessage } from "../components/paste-message.js";
 import { camera, imageFiles, pickFiles, roomPhotoPicker, uploadPhoto, wireDrop } from "../components/photos.js";
-import { fail, rolaDaJanela, toast } from "../components/toast.js";
-import { finalizeTroca } from "../components/viewer.js";
+import { fail, dialogScroll, toast } from "../components/toast.js";
+import { finalizeSwap } from "../components/viewer.js";
 import { siteOf, webFills, webPhotoSearch } from "../components/web-photos.js";
-import { CAT, CCAT, CCATS, DURS, durNum, durPartes } from "../core/constants.js";
+import { CAT, CCAT, CCATS, DURS, durNum, durParts } from "../core/constants.js";
 import { refreshAll } from "../core/render.js";
-import { janelaAdicionou } from "../core/add-window.js";
-import { BENS_GROUPS, BENS_NEW, CONS_NEW, D, PILHAS, S, aiOn, anxOn, apOn, bensGroup, bensId, bensOn, consComodoOn, consId, derive, garOn, isBens, isCons, itensOn, lastRoom, pecasOn, pilTxt, realRoom, roomOptions, serpFotosOn, setRev, upsertItem, usadoIds, zonesOf, zonesOn } from "../core/state.js";
+import { dialogAdded } from "../core/add-window.js";
+import { ASSETS_GROUPS, ASSETS_NEW, CONS_NEW, D, BATTERIES, S, aiOn, attOn, apOn, assetsGroup, assetsId, assetsOn, consRoomOn, consId, derive, warOn, isAssets, isCons, itemsOn, lastRoom, partsOn, pillTxt, realRoom, roomOptions, serpPhotosOn, setRev, upsertItem, usedIds, zonesOf, zonesOn } from "../core/state.js";
 import { roomPk } from "../helpers/colors.js";
 import { $, $$, CAMERA, COARSE, LS, MULTI_PICK, cursorNo, ic, icTxt, money, moneyInput, norm, parseMoney, plural, qtyClean, qtyNum, src } from "../helpers/format.js";
-import { attrs, clearBusy, desenhar, html, live, markBusy, pedacos, renderInto, travar, valorVivo } from "../shared/lit.js";
-import { recusar } from "../shared/refuse-field.js";
-import { cartoesDe, medidoresDe, mesesTxt } from "./home.js";
-import { buscaOn } from "./item-research.js";
+import { attrs, clearBusy, draw, html, live, markBusy, chunks, renderInto, travar, valorVivo } from "../shared/lit.js";
+import { refuse } from "../shared/refuse-field.js";
+import { cardsOf, metersOf, monthsTxt } from "./home.js";
+import { searchOn } from "./item-research.js";
 import { deleteItem } from "./item-sheet.js";
-import { CHEGOU, GARANTIAS, VALIDADES } from "./item-shopping.js";
+import { ARRIVED, WARRANTIES, VALIDITIES } from "./item-shopping.js";
 import { openManual } from "./research-manuals.js";
 import { openRoomNew } from "./room-forms.js";
-import { catsCasa } from "./search.js";
+import { homeCats } from "./search.js";
 
 // ------------------------------------------------------------------ editor de item lido: o código de barras já lido, {ean, validade, lote}; foco
 // "validade": abre com o campo à vista
-export function openEditor({ item = null, dup = null, room = null, zone = null, photos = null, cat = "", lido = null, foco = "" } = {}) {
+export function openEditor({ item = null, dup = null, room = null, zone = null, photos = null, cat = "", lido: readData = null, foco: focus = "" } = {}) {
   const from = item || dup || {};
   // sem os itens da casa, o que se adiciona é um bem (ou um consumível)
-  const rid = from.room || (room && (D.roomById.has(room) || room === BENS_NEW || room === CONS_NEW) ? room : itensOn() ? lastRoom() : bensOn() ? bensId() : consId());
+  const rid = from.room || (room && (D.roomById.has(room) || room === ASSETS_NEW || room === CONS_NEW) ? room : itemsOn() ? lastRoom() : assetsOn() ? assetsId() : consId());
   if (!rid) { toast("Crie um cômodo antes de adicionar itens."); openRoomNew(); return; }
-  const usadoBotoes = () => {
-    const bt = (v, icone, nome, on) => { const p = icone === "rooms" ? roomPk(v) : { cls: "", attr: null, ico: ic(icone, "sm") }; return html`<button type="button" class="pk${on ? " on" : ""}${p.cls}" data-usado="${v}" aria-pressed="${on}" ${attrs(p.attr)}>${p.ico}<span>${nome}</span></button>`; };
-    return pedacos([bt("", "close", "Nenhum", !F.usedIn.length), D.rooms.length > 1 ? bt("*", "home", "Todos", D.rooms.every((r) => F.usedIn.includes(r.id))) : "", D.rooms.map((r) => bt(r.id, "rooms", r.name, F.usedIn.includes(r.id)))]);
+  const usedButtons = () => {
+    const bt = (v, iconName, name, on) => { const p = iconName === "rooms" ? roomPk(v) : { cls: "", attr: null, ico: ic(iconName, "sm") }; return html`<button type="button" class="pk${on ? " on" : ""}${p.cls}" data-usado="${v}" aria-pressed="${on}" ${attrs(p.attr)}>${p.ico}<span>${name}</span></button>`; };
+    return chunks([bt("", "close", "Nenhum", !F.usedIn.length), D.rooms.length > 1 ? bt("*", "home", "Todos", D.rooms.every((r) => F.usedIn.includes(r.id))) : "", D.rooms.map((r) => bt(r.id, "rooms", r.name, F.usedIn.includes(r.id)))]);
   };
   const F = {
     id: item ? item.id : null, base: item ? item.updatedAt : null,
@@ -48,11 +48,11 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
     zone: item ? item.zone || "" : !zonesOn() ? "" : from.zone != null ? from.zone : zone != null ? zone : LS.get("lastZone:" + rid, "") || "",
     cat: from.cat || cat || "", qty: from.qty ? qtyClean(from.qty) : "1", value: from.value ? moneyInput(from.value) : "", // `cat`, a do filtro da tela
     dur: durNum(from.dur) ? String(durNum(from.dur)) : "", // Só num consumível
-    usedIn: usadoIds(from), // Onde se usa (Consumíveis por cômodo); Um ou vários
+    usedIn: usedIds(from), // Onde se usa (Consumíveis por cômodo); Um ou vários
     flag: from.flag || "", photos: [...(from.photos || photos || [])], photoSrc: { ...(from.photoSrc || {}) },
-    warranty: garBr(from.warranty), // A Garantia até, DD/MM/AAAA
+    warranty: warBr(from.warranty), // A Garantia até, DD/MM/AAAA
     arrived: (item && item.arrived) || "", // Comprei pela internet, AAAA-MM-DD (a cópia não leva)
-    validade: item ? garBr(item.validade) : "", lote: (item && item.lote) || "", // Os da embalagem (o Duplicar não leva)
+    validade: item ? warBr(item.validade) : "", lote: (item && item.lote) || "", // Os da embalagem (o Duplicar não leva)
     brand: from.brand || "", model: from.model || "", // A marca e o modelo (o Manual e recall)
     lentTo: (item && item.lentTo) || "", lentAt: (item && item.lentAt) || "", // Emprestado (a cópia nasce em casa)
     card: ((item && item.card) || {}).id || "", cardEm: ((item && item.card) || {}).em || "", // Comprei no cartão (a cópia não leva)
@@ -68,62 +68,62 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
   // um bem (casa, terreno, carro) não tem cômodo, zona nem a lista de categorias da casa: só o tipo (Imóvel, Veículo ou Outro, os grupos de Mais >
   // Bens). Para levar um bem a um cômodo, Mover. Um consumível (sabão em pó, filtro de café) também não tem cômodo nem zona: tem a categoria, a
   // quantidade e, no lugar dos detalhes, o que é e para que serve (é por aí que se acha depois)
-  const bem = isBens(rid), cons = isCons(rid), what = bem ? "bem" : cons ? "consumível" : "item";
-  const anxNovosHtml = () => html`${F.anxNovos.length ? html`<ul class="anx-l">${F.anxNovos.map((f, i) => html`<li class="anx"><div class="anx-t">${ic(f.type === "application/pdf" ? "file" : "image")}<span class="anx-n"><b>${f.name || "arquivo"}</b>
-        <span>${anxTam(f.size)} · vai junto ao salvar</span></span></div><div class="anx-b" data-sc-grade><button type="button" class="btn sm" data-ed="anx-tirar" data-i="${i}">${ic("close", "sm")}Tirar</button></div></li>`)}</ul>`
-      : html`<p class="muted anx-vazio">${bem ? "A escritura, o IPVA, o seguro, o CRLV: em PDF ou foto." : "A nota fiscal, a garantia, o manual: em PDF ou foto."}</p>`}
-      ${F.anxNovos.length < ANX_MAX ? html`<div class="anx-add"><button type="button" class="btn" data-ed="anx-add">${ic("plus")}Adicionar arquivo</button>
+  const well = isAssets(rid), cons = isCons(rid), what = well ? "bem" : cons ? "consumível" : "item";
+  const newAttHtml = () => html`${F.anxNovos.length ? html`<ul class="anx-l">${F.anxNovos.map((f, i) => html`<li class="anx"><div class="anx-t">${ic(f.type === "application/pdf" ? "file" : "image")}<span class="anx-n"><b>${f.name || "arquivo"}</b>
+        <span>${attSize(f.size)} · vai junto ao salvar</span></span></div><div class="anx-b" data-sc-grade><button type="button" class="btn sm" data-ed="anx-tirar" data-i="${i}">${ic("close", "sm")}Tirar</button></div></li>`)}</ul>`
+      : html`<p class="muted anx-vazio">${well ? "A escritura, o IPVA, o seguro, o CRLV: em PDF ou foto." : "A nota fiscal, a garantia, o manual: em PDF ou foto."}</p>`}
+      ${F.anxNovos.length < ATT_MAX ? html`<div class="anx-add"><button type="button" class="btn" data-ed="anx-add">${ic("plus")}Adicionar arquivo</button>
         ${CAMERA ? html`<button type="button" class="btn" data-ed="anx-cam">${ic("camera")}Tirar foto</button>` : ""}</div>` : ""}`;
   const title = item ? `Editar ${what}` : dup ? `Duplicar ${what}` : `Novo ${what}`;
   // O novo e o duplicado com o Adicionar; o que já existe, com o Salvar (o ícone volta junto depois do Salvando)
   const saveLbl = F.id ? html`${ic("check")}Salvar` : html`${ic("plus")}Adicionar`;
   // No item novo (não no Duplicar nem na janela de outro app, que fecha ao salvar), o botão com contorno ao lado do Adicionar; o save(true) adiciona
   // e deixa a janela limpa, no mesmo cômodo, na mesma zona e na mesma categoria: também na janela do CorrerIA, que fica aberta e recebe o adicionado
-  // (o janelaAdicionou)
-  const outro = !item && !dup;
+  // (o dialogAdded)
+  const other = !item && !dup;
   // no novo, embaixo do nome (o código preenche o produto); nos outros, na Validade
   const lerBt = html`<button type="button" class="btn f-man-btn" data-ed="codigo">${ic("scan-barcode")}Ler código de barras</button>`;
-  const otherCat = BENS_GROUPS.some(([k]) => k && k === F.cat) ? "outros" : F.cat || "outros"; // Outro guarda a categoria de um item que veio de um cômodo
-  const tipoBtns = () => pedacos(BENS_GROUPS.map(([k]) => botaoTipo(k, (k || "") === bensGroup(F), { 'data-ed': 'tipo' })));
+  const otherCat = ASSETS_GROUPS.some(([k]) => k && k === F.cat) ? "outros" : F.cat || "outros"; // Outro guarda a categoria de um item que veio de um cômodo
+  const kindBtns = () => chunks(ASSETS_GROUPS.map(([k]) => kindButton(k, (k || "") === assetsGroup(F), { 'data-ed': 'tipo' })));
   // A duração estimada de um consumível: os atalhos (e a de agora, se for outra, como a que veio do CorrerIA). E a Outra, com o número e a
   // unidade num quadro logo abaixo (a duração que não é um atalho abre nela)
   if (F.durOutra === undefined) F.durOutra = !!durNum(F.dur) && !DURS.some(([k]) => k === durNum(F.dur));
-  const durChips = () => pedacos([["", "Sem duração"], ...DURS, ["outra", "Outra"]]
+  const durChips = () => chunks([["", "Sem duração"], ...DURS, ["outra", "Outra"]]
     .map(([k, t]) => html`<label class="chip"><input type="radio" name="dur" value="${k}" .checked=${live(!!(F.durOutra ? k === "outra" : String(k) === String(F.dur || "")))}>${icTxt(k === "" ? "close" : k === "outra" ? "edit" : "calendar", t)}</label>`));
-  const durOutra = () => {
+  const durOther = () => {
     if (!F.durOutra) return "";
-    const [n, un] = durPartes(F.dur);
+    const [n, unit] = durParts(F.dur);
     return html`<div class="sub-box dur-outra"><div class="row2">
         <div class="field"><label for="f-dur-n">Quanto</label><input id="f-dur-n" class="input" name="durN" inputmode="numeric" maxlength="4" .value=${valorVivo(F.durN ?? n)} placeholder="Ex.: 2"></div>
         <div class="field"><label for="f-dur-u">Unidade</label><select id="f-dur-u" class="select" name="durU">${[[1, "dias"], [7, "semanas"], [30, "meses"], [365, "anos"]]
-        .map(([k, t]) => html`<option value="${k}" .selected=${live(!!(k === +(F.durU ?? un)))}>${t}</option>`)}</select></div></div>
+        .map(([k, t]) => html`<option value="${k}" .selected=${live(!!(k === +(F.durU ?? unit)))}>${t}</option>`)}</select></div></div>
         <p class="err" data-err="dur" ?hidden=${live(true)}></p></div>`;
   };
-  const durConta = () => { const n = Math.trunc(+String(F.durN ?? "").replace(",", ".")), un = +(F.durU ?? 30); F.dur = n > 0 ? String(n * un) : ""; };
-  const roomField = campoEscolha("f-room", "room", "Cômodo", roomOptions(F.room));
+  const durCount = () => { const n = Math.trunc(+String(F.durN ?? "").replace(",", ".")), unit = +(F.durU ?? 30); F.dur = n > 0 ? String(n * unit) : ""; };
+  const roomField = choiceField("f-room", "room", "Cômodo", roomOptions(F.room));
   const zoneField = html`<div class="field"><label for="f-zone">Zona</label><input id="f-zone" class="input" name="zone" data-sug="f-zones" maxlength="120" autocomplete="off" .value=${valorVivo(F.zone)} placeholder="Ex.: Estante, Bancada"><datalist id="f-zones"></datalist></div>`;
   const entry = openDialog({
     cls: "modal", label: title,
     html: html`<div class="dlg">
-        <div class="dlg-h"><h2>${dlgT(bem ? "home" : cons ? "drop" : "package", `${title}`)}</h2><button type="button" class="btn ghost icon" data-ed="cancel" tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
+        <div class="dlg-h"><h2>${dlgT(well ? "home" : cons ? "drop" : "package", `${title}`)}</h2><button type="button" class="btn ghost icon" data-ed="cancel" tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <form class="dlg-b drop" data-ed-form novalidate autocomplete="off">
           <div class="form">
             ${/* O Nome e, logo depois, as Fotos e IA */ ""}
-            <div class="field"><label for="f-name">Nome</label><textarea id="f-name" class="input grow" rows="1" name="name" aria-required="true" maxlength="200" placeholder="${bem ? "Ex.: Apartamento na praia" : cons ? "Ex.: Filtro de café" : "Ex.: Cafeteira elétrica"}" enterkeyhint="next" .value=${valorVivo(F.name)}></textarea>
-              <p id="err-f-name" class="err" data-err="name" hidden></p>${cons && outro ? lerBt : ""}</div>
+            <div class="field"><label for="f-name">Nome</label><textarea id="f-name" class="input grow" rows="1" name="name" aria-required="true" maxlength="200" placeholder="${well ? "Ex.: Apartamento na praia" : cons ? "Ex.: Filtro de café" : "Ex.: Cafeteira elétrica"}" enterkeyhint="next" .value=${valorVivo(F.name)}></textarea>
+              <p id="err-f-name" class="err" data-err="name" hidden></p>${cons && other ? lerBt : ""}</div>
             <div class="field"><span class="lbl">${aiOn() ? "Fotos e IA" : "Fotos"}</span><div class="phs" data-slot="photos"></div>
               ${aiOn() && !F.id ? html`<div class="aibox" data-slot="ai"></div>` : ""}</div>
-            <div class="field"><label for="f-details">${cons ? "O que é e para que serve" : "Detalhes"}</label><textarea id="f-details" class="textarea" name="details" rows="3" maxlength="4000" placeholder="${bem ? "Endereço, modelo, ano e estado" : cons ? "Ex.: Para o café da manhã, uma folha por vez" : "Marca, modelo, cor, tamanho e estado"}" .value=${valorVivo(F.details)}></textarea></div>
-            ${bem ? html`<div class="field"><span class="lbl" id="f-tipo-l">Tipo</span><div class="seg tipo" role="group" aria-labelledby="f-tipo-l" data-slot="tipo" ${renderInto(tipoBtns())}></div></div>`
-            : html`${cons ? "" : zonesOn() ? pedacos([roomField, zoneField]) : roomField}
-            ${campoEscolha("f-cat", "cat", "Categoria", html`<option value="">Escolha a categoria</option>${(cons ? CCATS : catsCasa(F.cat)).map(([k, v]) => html`<option value="${k}" .selected=${live(k === F.cat)}>${v}</option>`)}`)}`}
-            ${cons && consComodoOn() ? html`<div class="field"><span class="lbl" id="f-usado-l">Cômodos onde é usado</span><div class="pick-grid" id="f-usado" role="group" aria-labelledby="f-usado-l" ${renderInto(usadoBotoes())}></div></div>` : ""}
+            <div class="field"><label for="f-details">${cons ? "O que é e para que serve" : "Detalhes"}</label><textarea id="f-details" class="textarea" name="details" rows="3" maxlength="4000" placeholder="${well ? "Endereço, modelo, ano e estado" : cons ? "Ex.: Para o café da manhã, uma folha por vez" : "Marca, modelo, cor, tamanho e estado"}" .value=${valorVivo(F.details)}></textarea></div>
+            ${well ? html`<div class="field"><span class="lbl" id="f-tipo-l">Tipo</span><div class="seg tipo" role="group" aria-labelledby="f-tipo-l" data-slot="tipo" ${renderInto(kindBtns())}></div></div>`
+            : html`${cons ? "" : zonesOn() ? chunks([roomField, zoneField]) : roomField}
+            ${choiceField("f-cat", "cat", "Categoria", html`<option value="">Escolha a categoria</option>${(cons ? CCATS : homeCats(F.cat)).map(([k, v]) => html`<option value="${k}" .selected=${live(k === F.cat)}>${v}</option>`)}`)}`}
+            ${cons && consRoomOn() ? html`<div class="field"><span class="lbl" id="f-usado-l">Cômodos onde é usado</span><div class="pick-grid" id="f-usado" role="group" aria-labelledby="f-usado-l" ${renderInto(usedButtons())}></div></div>` : ""}
             ${cons ? html`<div class="field" id="f-dur"><span class="lbl" id="f-dur-l">Duração estimada</span>
               <div class="chips grid durs" role="radiogroup" aria-labelledby="f-dur-l" data-slot="durs" ${renderInto(durChips())}></div>
-              <div data-slot="dur-outra" ${renderInto(durOutra())}></div></div>
-            <div class="field dobravel${F.validade || foco === "validade" ? "" : " shut"}" data-lembra="nao" data-f="validade" id="f-val-f"><span class="lbl" id="f-val-l">Validade</span>
-              <div class="chips grid durs" role="radiogroup" aria-labelledby="f-val-l">${VALIDADES.map(([v, t, i]) => html`<label class="chip" ?data-val-outra=${v === "outra"}><input type="radio" name="valEsc" value="${v}">${ic(i, "sm")}<span ?data-val-l=${v === "outra"}>${t}</span></label>`)}</div>
-              <div data-val-cal hidden></div><input type="hidden" id="f-val" name="validade" value="">${outro ? "" : lerBt}</div>
+              <div data-slot="dur-outra" ${renderInto(durOther())}></div></div>
+            <div class="field dobravel${F.validade || focus === "validade" ? "" : " shut"}" data-lembra="nao" data-f="validade" id="f-val-f"><span class="lbl" id="f-val-l">Validade</span>
+              <div class="chips grid durs" role="radiogroup" aria-labelledby="f-val-l">${VALIDITIES.map(([v, t, i]) => html`<label class="chip" ?data-val-outra=${v === "outra"}><input type="radio" name="valEsc" value="${v}">${ic(i, "sm")}<span ?data-val-l=${v === "outra"}>${t}</span></label>`)}</div>
+              <div data-val-cal hidden></div><input type="hidden" id="f-val" name="validade" value="">${other ? "" : lerBt}</div>
             <div class="field dobravel" data-lembra="nao" data-f="lote" id="f-lote-f" hidden><label class="lbl" for="f-lote">${oti("tag")}Lote</label><input id="f-lote" class="input" name="lote" maxlength="40" autocomplete="off" value=""></div>` : ""}
             <div class="field" id="f-qv" ?hidden=${cons}><span class="lbl" id="f-qv-l">Valores</span>
               <div class="row3">
@@ -132,31 +132,31 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
                   <p class="unit-hint" data-slot="unit"></p><p class="err" data-err="value" hidden></p></div>
               </div>
             </div>
-            ${bem ? html`<div class="field dobravel${F.fipe ? "" : " shut"}" data-lembra="nao" data-f="fipe" id="f-fipe-f" ?hidden=${!(F.cat === "veiculos")}><span class="lbl" id="f-fipe-l">Tabela FIPE</span><input id="f-fipe" class="input" name="fipe" inputmode="text" maxlength="20" autocomplete="off" aria-labelledby="f-fipe-l" placeholder="Código e ano: 001234-5 2020" .value=${valorVivo(F.fipe)}><p class="err" data-err="fipe" hidden></p></div>` : ""}
-            ${cons || !garOn() ? "" : html`<div class="field dobravel${F.arrived ? "" : " shut"}" data-lembra="nao" data-f="arrived" id="f-che-f"><span class="lbl" id="f-che-l">${oti("package")}Comprei pela internet</span>
-              <div class="chips grid" role="radiogroup" aria-labelledby="f-che-l">${CHEGOU.map(([v, t, i]) => html`<label class="chip" ?data-che-outra=${v === "outra"}><input type="radio" name="cheEsc" value="${v}">${ic(i, "sm")}<span ?data-che-l=${v === "outra"}>${t}</span></label>`)}</div>
+            ${well ? html`<div class="field dobravel${F.fipe ? "" : " shut"}" data-lembra="nao" data-f="fipe" id="f-fipe-f" ?hidden=${!(F.cat === "veiculos")}><span class="lbl" id="f-fipe-l">Tabela FIPE</span><input id="f-fipe" class="input" name="fipe" inputmode="text" maxlength="20" autocomplete="off" aria-labelledby="f-fipe-l" placeholder="Código e ano: 001234-5 2020" .value=${valorVivo(F.fipe)}><p class="err" data-err="fipe" hidden></p></div>` : ""}
+            ${cons || !warOn() ? "" : html`<div class="field dobravel${F.arrived ? "" : " shut"}" data-lembra="nao" data-f="arrived" id="f-che-f"><span class="lbl" id="f-che-l">${oti("package")}Comprei pela internet</span>
+              <div class="chips grid" role="radiogroup" aria-labelledby="f-che-l">${ARRIVED.map(([v, t, i]) => html`<label class="chip" ?data-che-outra=${v === "outra"}><input type="radio" name="cheEsc" value="${v}">${ic(i, "sm")}<span ?data-che-l=${v === "outra"}>${t}</span></label>`)}</div>
               <div data-che-cal hidden></div><p class="help">São ${S.prazos.desistir} dias para devolver, contados de quando chegou.</p><p class="err" data-err="arrived" hidden></p></div>`}
-            ${cons || !garOn() ? "" : html`<div class="field dobravel${F.warranty ? "" : " shut"}" data-lembra="nao" data-f="warranty" id="f-gar-f"><span class="lbl" id="f-gar-l">Garantia até</span>
-              <div class="chips grid" role="radiogroup" aria-labelledby="f-gar-l">${GARANTIAS.map(([v, t, i]) => html`<label class="chip" ?data-gar-outra=${v === "outra"}><input type="radio" name="garEsc" value="${v}">${ic(i, "sm")}<span ?data-gar-l=${v === "outra"}>${t}</span></label>`)}</div>
+            ${cons || !warOn() ? "" : html`<div class="field dobravel${F.warranty ? "" : " shut"}" data-lembra="nao" data-f="warranty" id="f-gar-f"><span class="lbl" id="f-gar-l">Garantia até</span>
+              <div class="chips grid" role="radiogroup" aria-labelledby="f-gar-l">${WARRANTIES.map(([v, t, i]) => html`<label class="chip" ?data-gar-outra=${v === "outra"}><input type="radio" name="garEsc" value="${v}">${ic(i, "sm")}<span ?data-gar-l=${v === "outra"}>${t}</span></label>`)}</div>
               <div data-gar-cal hidden></div><input type="hidden" id="f-gar" name="warranty" value="${F.warranty}"><p class="err" data-err="warranty" hidden></p></div>`}
-            ${cons || !cartaoOn() || !cartoesDe(item).length ? "" : html`<div class="field dobravel${F.card ? "" : " shut"}" data-lembra="nao" data-f="card" id="f-car-f"><label class="lbl" for="f-car">Comprei no cartão</label>
-              <select id="f-car" class="select" name="card"><option value="">Nenhum</option>${cartoesDe(item).map((c) => html`<option value="${c.id}" .selected=${live(c.id === F.card)}>${c.nome}</option>`)}</select>
+            ${cons || !cardOn() || !cardsOf(item).length ? "" : html`<div class="field dobravel${F.card ? "" : " shut"}" data-lembra="nao" data-f="card" id="f-car-f"><label class="lbl" for="f-car">Comprei no cartão</label>
+              <select id="f-car" class="select" name="card"><option value="">Nenhum</option>${cardsOf(item).map((c) => html`<option value="${c.id}" .selected=${live(c.id === F.card)}>${c.nome}</option>`)}</select>
               <div class="field emp-dia" data-car-dia hidden><span class="lbl" id="f-car-d">Dia da compra</span>
                 <div><div class="chips grid" role="radiogroup" aria-labelledby="f-car-d">${[["", "Não sei", "close"], ["hoje", "Hoje", "sun"], ["ontem", "Ontem", "history"], ["outra", "Outro dia", "calendar"]].map(([v, t, i]) => html`<label class="chip" ?data-car-outra=${v === "outra"}><input type="radio" name="carDia" value="${v}">${ic(i, "sm")}<span ?data-car-l=${v === "outra"}>${t}</span></label>`)}</div></div>
                 <div data-car-cal hidden></div><p class="help" data-car-dica></p></div></div>`}
-            ${cons || !buscaOn() ? "" : html`<div class="field dobravel${F.brand || F.model || foco === "marca" ? "" : " shut"}" data-lembra="nao" data-f="marca" id="f-marca-f"><span class="lbl" id="f-marca-l">Marca e modelo</span>
+            ${cons || !searchOn() ? "" : html`<div class="field dobravel${F.brand || F.model || focus === "marca" ? "" : " shut"}" data-lembra="nao" data-f="marca" id="f-marca-f"><span class="lbl" id="f-marca-l">Marca e modelo</span>
               <div class="row2"><div class="field"><label for="f-brand">Marca</label><input id="f-brand" class="input" name="brand" maxlength="60" autocomplete="off" .value=${valorVivo(F.brand)} placeholder="Ex.: Marca X"></div>
                 <div class="field"><label for="f-model">Modelo</label><input id="f-model" class="input" name="model" maxlength="60" autocomplete="off" .value=${valorVivo(F.model)} placeholder="Ex.: AB123"></div></div>
-              <p class="help">Para o Manual e recall${pecasOn() && !bem ? " e O que ele usa" : ""}. Nunca o número de série ou o IMEI.</p><p class="err" data-err="brand" hidden></p>
+              <p class="help">Para o Manual e recall${partsOn() && !well ? " e O que ele usa" : ""}. Nunca o número de série ou o IMEI.</p><p class="err" data-err="brand" hidden></p>
               ${F.id ? html`<button type="button" class="btn f-man-btn" data-ed="manual">${ic("search")}Buscar manual e recall</button>` : ""}</div>`}
-            ${cons || bem || !apOn() ? "" : html`<div class="field dobravel${F.pilTipo ? "" : " shut"}" data-lembra="nao" data-f="pilha" data-vazio="Nenhuma" id="f-pil-f"><span class="lbl" id="f-pil-l">${oti("battery")}Pilha</span>
-              <div class="chips grid" role="radiogroup" aria-labelledby="f-pil-l">${["", ...PILHAS, "outro"].map((v) => html`<label class="chip"><input type="radio" name="pilEsc" value="${v}">${icTxt(!v ? "close" : v === "outro" ? "edit" : v === "Recarregável" ? "plug" : "battery", !v ? "Sem pilha" : v === "outro" ? "Outro" : v)}</label>`)}</div>
+            ${cons || well || !apOn() ? "" : html`<div class="field dobravel${F.pilTipo ? "" : " shut"}" data-lembra="nao" data-f="pilha" data-vazio="Nenhuma" id="f-pil-f"><span class="lbl" id="f-pil-l">${oti("battery")}Pilha</span>
+              <div class="chips grid" role="radiogroup" aria-labelledby="f-pil-l">${["", ...BATTERIES, "outro"].map((v) => html`<label class="chip"><input type="radio" name="pilEsc" value="${v}">${icTxt(!v ? "close" : v === "outro" ? "edit" : v === "Recarregável" ? "plug" : "battery", !v ? "Sem pilha" : v === "outro" ? "Outro" : v)}</label>`)}</div>
               <div class="sub-box dur-outra" data-pil-mais hidden><div class="row2"><div class="field" data-pil-tipo><label for="f-pil-t">Tipo</label><input id="f-pil-t" class="input" name="pilTipo" maxlength="20" autocomplete="off" placeholder="Ex.: CR123A"></div>
                 <div class="field"><label for="f-pil-n">Quantas</label><input id="f-pil-n" class="input" name="pilN" inputmode="numeric" maxlength="2" autocomplete="off"></div></div></div></div>`}
-            ${cons || !medidoresDe(F).length ? "" : html`<div class="field dobravel${F.medidor ? "" : " shut"}" data-lembra="nao" data-f="medidor" id="f-med-f"><label class="lbl" for="f-med">${oti("bulb")}Medidor de luz</label>
-              <select id="f-med" class="select" name="medidor"><option value="">${(item && item.ha || []).length ? "O do aparelho associado" : "Nenhum"}</option>${medidoresDe(F).map((m) => html`<option value="${m.id}" .selected=${live(m.id === F.medidor)}>${m.nome}</option>`)}</select></div>`}
-            ${cons || !anxOn() ? "" : html`<div class="field dobravel anx-form${(item && (item.anexos || []).length) ? "" : " shut"}" data-lembra="nao" data-f="anexos"><span class="lbl" id="f-anx-l">${oti("clip")}Anexos</span>
-              ${F.id ? html`<div data-anexos="${F.id}" ${renderInto(anexosMiolo(D.itemById.get(F.id) || item))}></div>` : html`<div data-slot="anx-novos" ${renderInto(anxNovosHtml())}></div>`}</div>`}
+            ${cons || !metersOf(F).length ? "" : html`<div class="field dobravel${F.medidor ? "" : " shut"}" data-lembra="nao" data-f="medidor" id="f-med-f"><label class="lbl" for="f-med">${oti("bulb")}Medidor de luz</label>
+              <select id="f-med" class="select" name="medidor"><option value="">${(item && item.ha || []).length ? "O do aparelho associado" : "Nenhum"}</option>${metersOf(F).map((m) => html`<option value="${m.id}" .selected=${live(m.id === F.medidor)}>${m.nome}</option>`)}</select></div>`}
+            ${cons || !attOn() ? "" : html`<div class="field dobravel anx-form${(item && (item.anexos || []).length) ? "" : " shut"}" data-lembra="nao" data-f="anexos"><span class="lbl" id="f-anx-l">${oti("clip")}Anexos</span>
+              ${F.id ? html`<div data-anexos="${F.id}" ${renderInto(attachmentsBody(D.itemById.get(F.id) || item))}></div>` : html`<div data-slot="anx-novos" ${renderInto(newAttHtml())}></div>`}</div>`}
             ${cons || !F.id ? "" : html`<div class="field dobravel${F.lentTo ? "" : " shut"}" data-lembra="nao" data-f="lent" data-vazio="Ninguém" id="f-emp-f"><span class="lbl" id="f-emp-l">Emprestado para</span>
               <input id="f-emp" class="input" name="lentTo" data-sug="f-emp-nomes" maxlength="60" autocomplete="off" aria-labelledby="f-emp-l" .value=${valorVivo(F.lentTo)} placeholder="Ex.: Beto"><datalist id="f-emp-nomes">${(S.lentNames || []).map((n) => html`<option value="${n}">`)}</datalist>
               <div class="field emp-dia" data-emp-dia hidden><span class="lbl" id="f-emp-d">Desde</span>
@@ -168,27 +168,27 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
         </form>
         <div class="dlg-f">
           ${F.id ? html`<button type="button" class="btn danger so-ic" data-ed="delete" aria-label="Apagar" title="Apagar">${ic("trash")}</button>`
-          : ""}${outro ? html`<button type="button" class="btn outro" data-ed="again">${ic("plus")}Adicionar e abrir outro</button>` : ""}
+          : ""}${other ? html`<button type="button" class="btn outro" data-ed="again">${ic("plus")}Adicionar e abrir outro</button>` : ""}
           <button type="button" class="btn primary" data-ed="save">${saveLbl}</button>
         </div></div>`,
-    guard: guardaPor(() => F.dirty, () => save(false)),
+    guard: storeBy(() => F.dirty, () => save(false)),
   });
   const dlg = entry.dlg;
   const form = $("[data-ed-form]", dlg);
   const slot = (n) => $(`[data-slot="${n}"]`, dlg);
   entry.onSubmit = () => save(false);
 
-  const renderZones = () => { const dl = $("#f-zones", dlg); if (dl) desenhar(pedacos(zonesOf(F.room).map((z) => html`<option value="${z}">`)), dl); };
+  const renderZones = () => { const dl = $("#f-zones", dlg); if (dl) draw(chunks(zonesOf(F.room).map((z) => html`<option value="${z}">`)), dl); };
   const renderUnit = () => {
     const n = qtyNum(F.qty), v = parseMoney(F.value);
     slot("unit").textContent = n && n > 1 && v > 0 ? `${money(v / n)} cada` : "";
   };
   const renderPhotos = () => {
     const hasRoomPhotos = (D.roomById.get(F.room)?.photos || []).some((p) => !F.photos.includes(p.file));
-    desenhar(html`${F.photos.map((f, i) => html`<div class="ph"><img src="${src(f)}" alt="Foto ${i + 1}" width="96" height="96" loading="lazy" decoding="async">
+    draw(html`${F.photos.map((f, i) => html`<div class="ph"><img src="${src(f)}" alt="Foto ${i + 1}" width="96" height="96" loading="lazy" decoding="async">
           ${F.photoSrc[f] ? html`<span class="web" title="Foto ilustrativa de ${siteOf(F.photoSrc[f])}">Internet</span>` : ""}
           ${i === 0 ? html`<span class="cover">Capa</span>` : html`<button type="button" class="mkcover" data-ed="cover" data-i="${i}">${ic("image", "sm")}Usar como capa</button>`}
-          <button type="button" class="x" data-ed="rmphoto" data-i="${i}" aria-label="Remover foto ${i + 1}">${ic("close")}</button></div>`)}${Array.from({ length: F.uploading }, () => html`<div class="ph loading"><span class="spin lg"></span></div>`)}${CAMERA ? html`<button type="button" class="add" data-ed="camera">${ic("camera")}Tirar foto</button>` : ""}<button type="button" class="add" data-ed="upload">${ic("image")}Escolher fotos</button>${hasRoomPhotos ? html`<button type="button" class="add" data-ed="roomphotos">${ic("images")}Fotos do cômodo</button>` : ""}${F.photos.length < 12 && (aiOn() || serpFotosOn()) ? html`<button type="button" class="add" data-ed="web">${ic("search")}Buscar na internet</button>` : ""}${aiOn() && !F.id ? html`<button type="button" class="add" data-ed="paste" ?disabled=${!!F.aiBusy}>${ic("paste")}Colar mensagem</button>` : ""}`, slot("photos"));
+          <button type="button" class="x" data-ed="rmphoto" data-i="${i}" aria-label="Remover foto ${i + 1}">${ic("close")}</button></div>`)}${Array.from({ length: F.uploading }, () => html`<div class="ph loading"><span class="spin lg"></span></div>`)}${CAMERA ? html`<button type="button" class="add" data-ed="camera">${ic("camera")}Tirar foto</button>` : ""}<button type="button" class="add" data-ed="upload">${ic("image")}Escolher fotos</button>${hasRoomPhotos ? html`<button type="button" class="add" data-ed="roomphotos">${ic("images")}Fotos do cômodo</button>` : ""}${F.photos.length < 12 && (aiOn() || serpPhotosOn()) ? html`<button type="button" class="add" data-ed="web">${ic("search")}Buscar na internet</button>` : ""}${aiOn() && !F.id ? html`<button type="button" class="add" data-ed="paste" ?disabled=${!!F.aiBusy}>${ic("paste")}Colar mensagem</button>` : ""}`, slot("photos"));
     renderAi();
   };
   // O Digitalizar com IA e a Dica para a IA só no item novo (também o Duplicar); editando, a caixa nem existe. O Buscar na internet das fotos fica
@@ -198,22 +198,22 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
     if (!box || F.id) return;
     box.hidden = !F.aiBusy && !F.photos.length;  // sem foto, sem a caixa
     if (F.aiBusy) {
-      desenhar(html`<div class="aih"><p><b>Lendo ${F.aiBusy}…</b> Pode levar até um minuto.</p><button type="button" class="btn" disabled><span class="spin"></span>Lendo</button></div>`, box);
+      draw(html`<div class="aih"><p><b>Lendo ${F.aiBusy}…</b> Pode levar até um minuto.</p><button type="button" class="btn" disabled><span class="spin"></span>Lendo</button></div>`, box);
       return;
     }
-    if (!F.photos.length) { desenhar("", box); return; }
-    desenhar(html`<div class="aih"><p>A IA lê a primeira foto e preenche os campos.</p>
+    if (!F.photos.length) { draw("", box); return; }
+    draw(html`<div class="aih"><p>A IA lê a primeira foto e preenche os campos.</p>
           <button type="button" class="btn" data-ed="ai">${ic("scan")}Digitalizar com IA</button></div>
         <textarea class="input grow" rows="1" data-ed-hint placeholder="Dica para a IA, ex.: é uma cafeteira Oster" maxlength="300" aria-label="Dica para a IA" .value=${valorVivo(F.hint)}></textarea>`, box);
   };
-  const showErr = (msg) => { const el = slot("formerr"); el.hidden = !msg; desenhar(msg || "", el); if (msg) el.scrollIntoView({ block: "nearest", behavior: "smooth" }); };
+  const showErr = (msg) => { const el = slot("formerr"); el.hidden = !msg; draw(msg || "", el); if (msg) el.scrollIntoView({ block: "nearest", behavior: "smooth" }); };
   const fieldErr = (name, msg) => {
     const p = $(`[data-err="${name}"]`, dlg), inp = form[name];
     if (!p) return;
     p.hidden = !msg; p.textContent = msg || "";
     // um erro num campo fechado abre o campo, para se ver
-    const fechado = msg && p.closest(".field.dobravel.shut");
-    if (fechado) alternarCampo(fechado.querySelector(":scope > .lbl"));
+    const closed = msg && p.closest(".field.dobravel.shut");
+    if (closed) toggleField(closed.querySelector(":scope > .lbl"));
     if (inp && inp.setAttribute) {
       inp.setAttribute("aria-invalid", msg ? "true" : "false");
       // o leitor de tela lê a mensagem junto com o campo
@@ -224,105 +224,105 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
     F.busy = on;
     $$('[data-ed="save"], [data-ed="again"]', dlg).forEach((b) => { b.disabled = on; });
     const b = $('[data-ed="save"]', dlg);
-    desenhar(on ? html`<span class="spin"></span>Salvando` : saveLbl, b);
+    draw(on ? html`<span class="spin"></span>Salvando` : saveLbl, b);
   };
 
-  renderZones(); renderPhotos(); renderUnit(); pintaEscolhas(form);
+  renderZones(); renderPhotos(); renderUnit(); renderChoices(form);
   // Comprei no cartão: com um cartão, o Dia da compra (até hoje) e quanto ele aumenta a Garantia até
   const carF = $("#f-car-f", dlg);
-  const carCal = carF ? calendario($("[data-car-cal]", carF), { ate: diaMais(0), aoEscolher: (d) => { F.cardEm = d; F.dirty = true; pintaCar("outra"); } }) : null;
-  function pintaCar(marcar) {
+  const carCal = carF ? calendarCal($("[data-car-cal]", carF), { ate: dayPlus(0), aoEscolher: (d) => { F.cardEm = d; F.dirty = true; renderCar("outra"); } }) : null;
+  function renderCar(mark) {
     if (!carF) return;
-    const c = cartoesDe(item).find((x) => x.id === F.card), v = marcar != null ? marcar : !F.cardEm ? "" : F.cardEm === diaMais(0) ? "hoje" : F.cardEm === diaMais(-1) ? "ontem" : "outra";
+    const c = cardsOf(item).find((x) => x.id === F.card), v = mark != null ? mark : !F.cardEm ? "" : F.cardEm === dayPlus(0) ? "hoje" : F.cardEm === dayPlus(-1) ? "ontem" : "outra";
     $("[data-car-dia]", carF).hidden = !c;
     carF.querySelector(`input[name="carDia"][value="${v}"]`).checked = true;
-    $("[data-car-l]", carF).textContent = v === "outra" && F.cardEm ? garBr(F.cardEm) : "Outro dia";
-    $("[data-car-dica]", carF).textContent = c ? `O cartão dobra a garantia do fabricante, até ${mesesTxt(c.meses)} a mais.${F.warranty ? "" : " Diga também a Garantia até."}` : "";
+    $("[data-car-l]", carF).textContent = v === "outra" && F.cardEm ? warBr(F.cardEm) : "Outro dia";
+    $("[data-car-dica]", carF).textContent = c ? `O cartão dobra a garantia do fabricante, até ${monthsTxt(c.meses)} a mais.${F.warranty ? "" : " Diga também a Garantia até."}` : "";
     carCal.valor = F.cardEm;
-    carF.dataset.valFixo = c ? c.nome + (F.cardEm ? `, em ${semAno(garBr(F.cardEm))}` : "") : "";
-    valoresCampos(dlg);
+    carF.dataset.valFixo = c ? c.nome + (F.cardEm ? `, em ${noYear(warBr(F.cardEm))}` : "") : "";
+    fieldValues(dlg);
   }
   if (carF) $("[data-car-outra]", carF).addEventListener("click", (e) => { if (e.target.matches("input") && e.target.checked && !carCal.aberto) carCal.abrir(); });
   // A Garantia até em botões e, na Outra data, o mês no visual do app; a data fica no campo escondido, DD/MM/AAAA, como quando era escrita (o salvar
   // e o fill seguem iguais)
-  const garF = $("#f-gar-f", dlg);
-  const garCal = garF ? calendario($("[data-gar-cal]", garF), { aoEscolher: (d) => { F.warranty = garBr(d); F.dirty = true; pintaGar("outra"); fieldErr("warranty", ""); } }) : null;
-  function pintaGar(marcar) {
-    if (!garF) return;
-    const atual = (garF.querySelector('input[name="garEsc"]:checked') || {}).value;
-    const rapido = (n) => atual === n && F.warranty === garBr(emMeses(+n));
-    const v = marcar != null ? marcar : !F.warranty ? "" : rapido("12") ? "12" : rapido("24") ? "24" : "outra";
-    garF.querySelector(`input[name="garEsc"][value="${v}"]`).checked = true;
-    $("[data-gar-l]", garF).textContent = v === "outra" && F.warranty ? F.warranty : "Outra data";
+  const warF = $("#f-gar-f", dlg);
+  const warCal = warF ? calendarCal($("[data-gar-cal]", warF), { aoEscolher: (d) => { F.warranty = warBr(d); F.dirty = true; renderWarranty("outra"); fieldErr("warranty", ""); } }) : null;
+  function renderWarranty(mark) {
+    if (!warF) return;
+    const current = (warF.querySelector('input[name="garEsc"]:checked') || {}).value;
+    const fast = (n) => current === n && F.warranty === warBr(inMonths(+n));
+    const v = mark != null ? mark : !F.warranty ? "" : fast("12") ? "12" : fast("24") ? "24" : "outra";
+    warF.querySelector(`input[name="garEsc"][value="${v}"]`).checked = true;
+    $("[data-gar-l]", warF).textContent = v === "outra" && F.warranty ? F.warranty : "Outra data";
     form.warranty.value = F.warranty;
-    garCal.valor = garIso(F.warranty) || "";
-    pintaCar();
-    valoresCampos(dlg);
+    warCal.valor = warIso(F.warranty) || "";
+    renderCar();
+    fieldValues(dlg);
   }
-  pintaGar();
-  if (garF) $("[data-gar-outra]", garF).addEventListener("click", (e) => { if (e.target.matches("input") && e.target.checked && !garCal.aberto) garCal.abrir(); });
+  renderWarranty();
+  if (warF) $("[data-gar-outra]", warF).addEventListener("click", (e) => { if (e.target.matches("input") && e.target.checked && !warCal.aberto) warCal.abrir(); });
   // Comprei pela internet: o dia em que chegou (Hoje, Ontem ou, no Outro dia, o mês até hoje)
   const cheF = $("#f-che-f", dlg);
-  const cheCal = cheF ? calendario($("[data-che-cal]", cheF), { ate: diaMais(0), aoEscolher: (d) => { F.arrived = d; F.dirty = true; pintaChe("outra"); } }) : null;
-  function pintaChe(marcar) {
+  const cheCal = cheF ? calendarCal($("[data-che-cal]", cheF), { ate: dayPlus(0), aoEscolher: (d) => { F.arrived = d; F.dirty = true; renderChe("outra"); } }) : null;
+  function renderChe(mark) {
     if (!cheF) return;
-    const v = marcar || (!F.arrived ? "" : F.arrived === diaMais(0) ? "hoje" : F.arrived === diaMais(-1) ? "ontem" : "outra");
+    const v = mark || (!F.arrived ? "" : F.arrived === dayPlus(0) ? "hoje" : F.arrived === dayPlus(-1) ? "ontem" : "outra");
     cheF.querySelector(`input[name="cheEsc"][value="${v}"]`).checked = true;
-    $("[data-che-l]", cheF).textContent = v === "outra" && F.arrived ? garBr(F.arrived) : "Outro dia";
+    $("[data-che-l]", cheF).textContent = v === "outra" && F.arrived ? warBr(F.arrived) : "Outro dia";
     cheCal.valor = F.arrived;
-    cheF.dataset.valFixo = F.arrived ? `Chegou em ${semAno(garBr(F.arrived))}` : "Não";
-    valoresCampos(dlg);
+    cheF.dataset.valFixo = F.arrived ? `Chegou em ${noYear(warBr(F.arrived))}` : "Não";
+    fieldValues(dlg);
   }
-  pintaChe();
+  renderChe();
   if (cheF) $("[data-che-outra]", cheF).addEventListener("click", (e) => { if (e.target.matches("input") && e.target.checked && !cheCal.aberto) cheCal.abrir(); });
   // Emprestado para: com um nome, o Desde embaixo (Hoje, Ontem ou, no Outro, o mês até hoje)
-  const empF = $("#f-emp-f", dlg);
-  const empCal = empF ? calendario($("[data-emp-cal]", empF), { ate: diaMais(0), aoEscolher: (d) => { F.lentAt = d; F.dirty = true; pintaEmp("outra"); } }) : null;
-  function pintaEmp(marcar) {
-    if (!empF) return;
-    const quem = F.lentTo.trim(), at = F.lentAt || diaMais(0), v = marcar || (at === diaMais(0) ? "hoje" : at === diaMais(-1) ? "ontem" : "outra");
-    $("[data-emp-dia]", empF).hidden = !quem;
-    empF.querySelector(`input[name="empDia"][value="${v}"]`).checked = true;
-    $("[data-emp-l]", empF).textContent = v === "outra" ? garBr(at) : "Outro";
-    empCal.valor = at;
-    empF.dataset.valFixo = quem ? `${quem} desde ${semAno(garBr(at))}` : "";
-    valoresCampos(dlg);
+  const lentF = $("#f-emp-f", dlg);
+  const lentCal = lentF ? calendarCal($("[data-emp-cal]", lentF), { ate: dayPlus(0), aoEscolher: (d) => { F.lentAt = d; F.dirty = true; renderEmp("outra"); } }) : null;
+  function renderEmp(mark) {
+    if (!lentF) return;
+    const who = F.lentTo.trim(), at = F.lentAt || dayPlus(0), v = mark || (at === dayPlus(0) ? "hoje" : at === dayPlus(-1) ? "ontem" : "outra");
+    $("[data-emp-dia]", lentF).hidden = !who;
+    lentF.querySelector(`input[name="empDia"][value="${v}"]`).checked = true;
+    $("[data-emp-l]", lentF).textContent = v === "outra" ? warBr(at) : "Outro";
+    lentCal.valor = at;
+    lentF.dataset.valFixo = who ? `${who} desde ${noYear(warBr(at))}` : "";
+    fieldValues(dlg);
   }
-  pintaEmp();
-  if (empF) $("[data-emp-outra]", empF).addEventListener("click", (e) => { if (e.target.matches("input") && !empCal.aberto) empCal.abrir(); });
+  renderEmp();
+  if (lentF) $("[data-emp-outra]", lentF).addEventListener("click", (e) => { if (e.target.matches("input") && !lentCal.aberto) lentCal.abrir(); });
   // a Pilha: os tipos em botões, o Outro escreve; embaixo, Quantas (a recarregável, não)
-  const pilF = $("#f-pil-f", dlg);
-  const pilDe = () => { const tipo = F.pilTipo.trim(); return tipo ? { tipo, n: tipo === "Recarregável" ? 1 : Math.min(Math.max(parseInt(F.pilN, 10) || 1, 1), 20) } : null; };
-  function pintaPil() {
-    if (!pilF) return;
-    const v = F.pilOutro || (F.pilTipo && !PILHAS.includes(F.pilTipo)) ? "outro" : F.pilTipo;
-    pilF.querySelector(`input[name="pilEsc"][value="${v}"]`).checked = true;
-    $("[data-pil-mais]", pilF).hidden = !v || v === "Recarregável";
-    $("[data-pil-tipo]", pilF).hidden = v !== "outro";
+  const pillF = $("#f-pil-f", dlg);
+  const pillOf = () => { const kind = F.pilTipo.trim(); return kind ? { tipo: kind, n: kind === "Recarregável" ? 1 : Math.min(Math.max(parseInt(F.pilN, 10) || 1, 1), 20) } : null; };
+  function renderPill() {
+    if (!pillF) return;
+    const v = F.pilOutro || (F.pilTipo && !BATTERIES.includes(F.pilTipo)) ? "outro" : F.pilTipo;
+    pillF.querySelector(`input[name="pilEsc"][value="${v}"]`).checked = true;
+    $("[data-pil-mais]", pillF).hidden = !v || v === "Recarregável";
+    $("[data-pil-tipo]", pillF).hidden = v !== "outro";
     if (form.pilTipo.value !== F.pilTipo) form.pilTipo.value = F.pilTipo;
     if (form.pilN.value !== F.pilN) form.pilN.value = F.pilN;
-    pilF.dataset.valFixo = pilTxt(pilDe());
-    valoresCampos(dlg);
+    pillF.dataset.valFixo = pillTxt(pillOf());
+    fieldValues(dlg);
   }
-  pintaPil();
+  renderPill();
   // a Validade, do mesmo jeito; o Lote só aparece quando há um (o que o código de barras trouxe)
   const valF = $("#f-val-f", dlg);
-  const valCal = valF ? calendario($("[data-val-cal]", valF), { aoEscolher: (d) => { F.validade = garBr(d); F.dirty = true; pintaVal("outra"); } }) : null;
-  function pintaVal(marcar) {
+  const valCal = valF ? calendarCal($("[data-val-cal]", valF), { aoEscolher: (d) => { F.validade = warBr(d); F.dirty = true; renderVal("outra"); } }) : null;
+  function renderVal(mark) {
     if (!valF) return;
-    const atual = (valF.querySelector('input[name="valEsc"]:checked') || {}).value;
-    const v = marcar != null ? marcar : !F.validade ? "" : atual && atual !== "outra" && F.validade === garBr(emMeses(+atual)) ? atual : "outra";
+    const current = (valF.querySelector('input[name="valEsc"]:checked') || {}).value;
+    const v = mark != null ? mark : !F.validade ? "" : current && current !== "outra" && F.validade === warBr(inMonths(+current)) ? current : "outra";
     valF.querySelector(`input[name="valEsc"][value="${v}"]`).checked = true;
     $("[data-val-l]", valF).textContent = v === "outra" && F.validade ? F.validade : "Outra data";
     form.validade.value = F.validade; form.lote.value = F.lote;
-    valCal.valor = garIso(F.validade) || "";
+    valCal.valor = warIso(F.validade) || "";
     $("#f-lote-f", dlg).hidden = !F.lote;
-    valoresCampos(dlg);
+    fieldValues(dlg);
   }
-  pintaVal();
+  renderVal();
   if (valF) $("[data-val-outra]", valF).addEventListener("click", (e) => { if (e.target.matches("input") && e.target.checked && !valCal.aberto) valCal.abrir(); });
-  const verValidade = () => { if (valF.classList.contains("shut")) alternarCampo($(".lbl", valF)); valF.scrollIntoView({ block: "center" }); };
-  if (!COARSE && !foco && !lido) cursorNo(form.name);
+  const viewValidity = () => { if (valF.classList.contains("shut")) toggleField($(".lbl", valF)); valF.scrollIntoView({ block: "center" }); };
+  if (!COARSE && !focus && !readData) cursorNo(form.name);
 
   form.addEventListener("input", (e) => {
     const t = e.target;
@@ -330,42 +330,42 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
     if (!t.name) return;
     if (t.name === "dur") { // Um atalho, ou a Outra (o número e a unidade logo abaixo)
       F.durOutra = t.value === "outra";
-      if (F.durOutra) { [F.durN, F.durU] = durPartes(F.dur); durConta(); } else { F.dur = t.value; F.durN = F.durU = undefined; }
+      if (F.durOutra) { [F.durN, F.durU] = durParts(F.dur); durCount(); } else { F.dur = t.value; F.durN = F.durU = undefined; }
       F.dirty = true;
-      desenhar(durOutra(), slot("dur-outra"));
-      iconesCampos(dlg);
+      draw(durOther(), slot("dur-outra"));
+      fieldIcons(dlg);
       if (F.durOutra) form.durN.focus();
       return;
     }
     if (t.name === "garEsc") { // Sem garantia, Em 1 ano, Em 2 anos (a partir de hoje) ou a Outra data (o mês abre)
-      if (t.value === "outra") { garCal.abrir(); return; }
-      F.warranty = t.value ? garBr(emMeses(+t.value)) : "";
-      F.dirty = true; garCal.fechar(); pintaGar(t.value); fieldErr("warranty", "");
+      if (t.value === "outra") { warCal.abrir(); return; }
+      F.warranty = t.value ? warBr(inMonths(+t.value)) : "";
+      F.dirty = true; warCal.fechar(); renderWarranty(t.value); fieldErr("warranty", "");
       return;
     }
     if (t.name === "cheEsc") { // O Outro dia só abre o mês; o dia marcado nele é o que fica
       if (t.value === "outra") { cheCal.abrir(); return; }
-      F.arrived = t.value ? diaMais(t.value === "hoje" ? 0 : -1) : ""; F.dirty = true; cheCal.fechar(); pintaChe(t.value);
+      F.arrived = t.value ? dayPlus(t.value === "hoje" ? 0 : -1) : ""; F.dirty = true; cheCal.fechar(); renderChe(t.value);
       return;
     }
     if (t.name === "carDia") { // O Outro dia só abre o mês
       if (t.value === "outra") { carCal.abrir(); return; }
-      F.cardEm = t.value ? diaMais(t.value === "hoje" ? 0 : -1) : ""; F.dirty = true; carCal.fechar(); pintaCar(t.value);
+      F.cardEm = t.value ? dayPlus(t.value === "hoje" ? 0 : -1) : ""; F.dirty = true; carCal.fechar(); renderCar(t.value);
       return;
     }
     if (t.name === "empDia") { // O Outro só abre o mês; o dia marcado nele é o que fica
       if (t.value === "outra") return;
-      F.lentAt = diaMais(t.value === "hoje" ? 0 : -1); F.dirty = true; empCal.fechar(); pintaEmp(t.value);
+      F.lentAt = dayPlus(t.value === "hoje" ? 0 : -1); F.dirty = true; lentCal.fechar(); renderEmp(t.value);
       return;
     }
     if (t.name === "valEsc") { // Sem validade, um atalho ou a Outra data (o mês abre)
       if (t.value === "outra") { valCal.abrir(); return; }
-      F.validade = t.value ? garBr(emMeses(+t.value)) : "";
-      F.dirty = true; valCal.fechar(); pintaVal(t.value);
+      F.validade = t.value ? warBr(inMonths(+t.value)) : "";
+      F.dirty = true; valCal.fechar(); renderVal(t.value);
       return;
     }
     if (t.name === "pilEsc") {
-      F.pilOutro = t.value === "outro"; F.pilTipo = F.pilOutro ? "" : t.value; F.dirty = true; pintaPil();
+      F.pilOutro = t.value === "outro"; F.pilTipo = F.pilOutro ? "" : t.value; F.dirty = true; renderPill();
       if (F.pilOutro && !COARSE) form.pilTipo.focus();
       return;
     }
@@ -374,25 +374,25 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
     if (t.name === "fipe") fieldErr("fipe", "");
     F[t.name] = t.value;
     F.dirty = true;
-    if (t.name === "pilN" || t.name === "pilTipo") pintaPil();
-    if (t.name === "lentTo") pintaEmp();
-    if (t.name === "card") pintaCar();
-    if (t.name === "durN" || t.name === "durU") { durConta(); fieldErr("dur", ""); }
+    if (t.name === "pilN" || t.name === "pilTipo") renderPill();
+    if (t.name === "lentTo") renderEmp();
+    if (t.name === "card") renderCar();
+    if (t.name === "durN" || t.name === "durU") { durCount(); fieldErr("dur", ""); }
     if (t.name === "qty" || t.name === "value") renderUnit();
     if (t.name === "name" && t.value.trim()) fieldErr("name", "");
     if (t.name === "value") fieldErr("value", "");
   });
   // Nenhum e Todos em cima, depois um botão por cômodo, em duas colunas
-  ligarEscolhas(form);
+  bindChoices(form);
   form.addEventListener("click", (e) => {
     const b = e.target.closest("[data-usado]");
     if (!b) return;
-    const v = b.dataset.usado, todos = D.rooms.map((r) => r.id);
+    const v = b.dataset.usado, allItems = D.rooms.map((r) => r.id);
     if (v === "") F.usedIn = [];
-    else if (v === "*") F.usedIn = todos.every((id) => F.usedIn.includes(id)) ? [] : todos;
-    else F.usedIn = todos.filter((id) => (id === v) !== F.usedIn.includes(id));
+    else if (v === "*") F.usedIn = allItems.every((id) => F.usedIn.includes(id)) ? [] : allItems;
+    else F.usedIn = allItems.filter((id) => (id === v) !== F.usedIn.includes(id));
     F.dirty = true;
-    desenhar(usadoBotoes(), $("#f-usado", form));
+    draw(usedButtons(), $("#f-usado", form));
   });
   form.addEventListener("change", (e) => {
     if (e.target.name === "room") {
@@ -441,11 +441,11 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
   }
   // O que a IA leu, sem mexer no que a pessoa já escreveu; o cômodo só muda quando a mensagem diz outro
   function readFields(r) {
-    const noValue = !String(F.value || "").trim() || parseMoney(F.value) === 0, moved = !bem && !cons && D.roomById.has(r.room) && r.room !== F.room;
+    const noValue = !String(F.value || "").trim() || parseMoney(F.value) === 0, moved = !well && !cons && D.roomById.has(r.room) && r.room !== F.room;
     const zone = moved ? r.zone || LS.get("lastZone:" + r.room, "") || "" : F.zone || r.zone || "";
     return { name: r.name || F.name, details: F.details.trim() ? F.details : r.details || "", cat: F.cat && F.cat !== "outros" && F.cat !== "c-outros" ? F.cat : r.cat || F.cat,
       dur: cons ? F.dur || (durNum(r.dur) ? String(durNum(r.dur)) : "") : F.dur, qty: qtyClean(F.qty) !== "1" ? F.qty : r.qty || F.qty, value: noValue && r.value ? moneyInput(r.value) : F.value,
-      room: moved ? r.room : F.room, zone: zonesOn() ? zone : F.zone, arrived: F.arrived || r.arrived || "", warranty: F.warranty || garBr(r.warranty), source: "ia", dirty: true };
+      room: moved ? r.room : F.room, zone: zonesOn() ? zone : F.zone, arrived: F.arrived || r.arrived || "", warranty: F.warranty || warBr(r.warranty), source: "ia", dirty: true };
   }
   function put(fields) {
     Object.assign(F, fields);
@@ -456,20 +456,20 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
     form.name.value = F.name; form.details.value = F.details;
     if (form.room) { form.room.value = F.room; renderZones(); }
     if (form.cat) form.cat.value = (cons ? CCAT : CAT)[F.cat] ? F.cat : "";
-    pintaEscolhas(form);
-    if (bem) desenhar(tipoBtns(), slot("tipo"));
-    if (cons) { F.durOutra = undefined; F.durN = F.durU = undefined; desenhar(durChips(), slot("durs")); desenhar(durOutra(), slot("dur-outra")); iconesCampos(dlg); }
-    form.qty.value = F.qty; form.value.value = F.value; form.flag.value = F.flag; if (form.warranty) { form.warranty.value = F.warranty; pintaGar(); } pintaChe();
-    pintaVal();
+    renderChoices(form);
+    if (well) draw(kindBtns(), slot("tipo"));
+    if (cons) { F.durOutra = undefined; F.durN = F.durU = undefined; draw(durChips(), slot("durs")); draw(durOther(), slot("dur-outra")); fieldIcons(dlg); }
+    form.qty.value = F.qty; form.value.value = F.value; form.flag.value = F.flag; if (form.warranty) { form.warranty.value = F.warranty; renderWarranty(); } renderChe();
+    renderVal();
     if (form.zone) form.zone.value = F.zone;
     // E estes, que ficavam com o de antes no Carregar a versão atual e no Adicionar e abrir outro
     for (const k of ["brand", "model", "fipe", "lentTo", "medidor", "card"]) if (form[k]) form[k].value = F[k];
-    const usado = $("#f-usado", form); if (usado) desenhar(usadoBotoes(), usado);
-    F.pilOutro = false; pintaPil(); pintaCar();
-    pintaEmp(); valoresCampos(dlg);
+    const used = $("#f-usado", form); if (used) draw(usedButtons(), used);
+    F.pilOutro = false; renderPill(); renderCar();
+    renderEmp(); fieldValues(dlg);
     renderUnit(); fieldErr("name", ""); fieldErr("value", "");
   }
-  function procurando(on) {
+  function searching(on) {
     const bt = $('[data-ed="codigo"]', dlg);
     if (!bt || bt.disabled === on) return;
     if (on) markBusy(bt, html`<span class="spin"></span>Procurando o produto`); else clearBusy(bt);
@@ -477,33 +477,33 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
   /* o código de barras lido: a validade e o lote da embalagem e, no novo, o nome, a categoria e a foto do produto. O «EAN …» fica nos
      detalhes, como na Nota fiscal: é por ele que o app acha o consumível na próxima leitura. O de um consumível que a casa já tem abre o
      Editar dele. */
-  async function usarCodigo(c) {
-    const dono = !outro && eansDe(F.details).includes(semZeros(c.ean)) ? null : consDoEan(c.ean); // o código é também deste (o duplicado)
-    if (dono && dono.id !== F.id) {
-      const abrir = !outro ? false : !F.dirty || await confirmBox({ title: `Você já tem ${dono.name}`, body: "O que você preencheu aqui não vai junto.", ok: "Abrir" });
-      if (abrir && document.contains(dlg)) finalizeTroca(entry, () => openEditor({ item: dono, lido: c }));
-      else if (!outro) toast(`Este código é de ${dono.name}.`);
+  async function useCode(c) {
+    const owner = !other && eansOf(F.details).includes(stripZeros(c.ean)) ? null : consFromEan(c.ean); // o código é também deste (o duplicado)
+    if (owner && owner.id !== F.id) {
+      const open = !other ? false : !F.dirty || await confirmBox({ title: `Você já tem ${owner.name}`, body: "O que você preencheu aqui não vai junto.", ok: "Abrir" });
+      if (open && document.contains(dlg)) finalizeSwap(entry, () => openEditor({ item: owner, lido: c }));
+      else if (!other) toast(`Este código é de ${owner.name}.`);
       return;
     }
-    const pelo = (...o) => { const l = [...o, c.validade && "validade", c.lote && "lote"].filter(Boolean), t = l.length > 1 ? `${l.slice(0, -1).join(", ")} e ${l.at(-1)}` : l[0] || "produto"; return `${t[0].toUpperCase()}${t.slice(1)} pelo código. Confira antes de salvar.`; };
+    const byThe = (...o) => { const l = [...o, c.validade && "validade", c.lote && "lote"].filter(Boolean), t = l.length > 1 ? `${l.slice(0, -1).join(", ")} e ${l.at(-1)}` : l[0] || "produto"; return `${t[0].toUpperCase()}${t.slice(1)} pelo código. Confira antes de salvar.`; };
     // a validade e o lote são da mesma embalagem: trocou um, o outro da antiga sai
-    const val = c.validade ? garBr(c.validade) : "";
+    const val = c.validade ? warBr(c.validade) : "";
     if (val && !c.lote && F.validade !== val) F.lote = "";
     if (c.lote && !val && F.lote && F.lote !== c.lote) F.validade = "";
     if (val) F.validade = val;
     if (c.lote) F.lote = c.lote;
-    if (!eansDe(F.details).includes(semZeros(c.ean))) F.details = [F.details.trim(), `EAN ${c.ean}`].filter(Boolean).join(" · ");
+    if (!eansOf(F.details).includes(stripZeros(c.ean))) F.details = [F.details.trim(), `EAN ${c.ean}`].filter(Boolean).join(" · ");
     F.dirty = true;
     fill();
-    if (!outro) {
-      verValidade();
-      toast(c.validade ? pelo() : "Este código não traz a validade. Escolha a data.");
+    if (!other) {
+      viewValidity();
+      toast(c.validade ? byThe() : "Este código não traz a validade. Escolha a data.");
       return;
     }
-    const vez = F.procura = {}; // a resposta vale só para o consumível em que o código foi lido
-    procurando(true);
+    const occasion = F.procura = {}; // a resposta vale só para o consumível em que o código foi lido
+    searching(true);
     const p = await API.get(`api/ean/${encodeURIComponent(c.ean)}`).catch(() => ({}));
-    if (!document.contains(dlg) || F.procura !== vez) return;
+    if (!document.contains(dlg) || F.procura !== occasion) return;
     if (p.nome && !F.name.trim()) F.name = p.nome;
     if (CCAT[p.categoria] && !CCAT[F.cat]) F.cat = p.categoria;
     if (p.foto && !F.photos.length) {
@@ -512,9 +512,9 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
       F.uploading -= 1;
       if (!document.contains(dlg)) return;
     }
-    procurando(false);
+    searching(false);
     fill(); renderPhotos();
-    toast(F.name.trim() ? pelo(p.nome && "produto") : "Não achei o nome deste produto. Escreva o nome.");
+    toast(F.name.trim() ? byThe(p.nome && "produto") : "Não achei o nome deste produto. Escreva o nome.");
     if (!F.name.trim() && !COARSE) form.name.focus();
   }
 
@@ -531,25 +531,25 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
       $("#f-dur", dlg).classList.remove("shut");
       fieldErr("dur", "Diga quanto dura, até 10 anos."); bad = true;
     }
-    const gar = cons || !garOn() ? "" : garIso(F.warranty);
-    if (gar === null) { fieldErr("warranty", "Uma data, como 31/12/2027."); form.warranty.focus(); return; }
-    if (bad) { recusar(name ? form.value : form.name); return; }
+    const war = cons || !warOn() ? "" : warIso(F.warranty);
+    if (war === null) { fieldErr("warranty", "Uma data, como 31/12/2027."); form.warranty.focus(); return; }
+    if (bad) { refuse(name ? form.value : form.name); return; }
     // sem zonas, a zona escondida só fica se o item continuar no mesmo cômodo
     const zone = cons ? "" : zonesOn() ? F.zone.trim() : item && F.room === item.room ? item.zone || "" : "";
     const body = { name, details: F.details.trim(), room: F.room, zone, cat: F.cat || "outros", qty: F.qty.trim() || "1", value, photos: F.photos, photoSrc: F.photoSrc, flag: F.flag.trim(), source: F.source };
-    if (!cons && garOn()) { body.warranty = gar; body.arrived = F.arrived; } // Desligada, a data gravada fica como está
-    if (!cons && buscaOn()) { body.brand = F.brand.trim(); body.model = F.model.trim(); } // Desligada, as gravadas ficam
+    if (!cons && warOn()) { body.warranty = war; body.arrived = F.arrived; } // Desligada, a data gravada fica como está
+    if (!cons && searchOn()) { body.brand = F.brand.trim(); body.model = F.model.trim(); } // Desligada, as gravadas ficam
     if (form.medidor) body.medidor = F.medidor;
     if (carF && (F.id || F.card)) body.card = F.card ? { id: F.card, em: F.cardEm } : "";
-    if (pilF) body.pilha = pilDe(); // Com a opção desligada, a gravada fica
+    if (pillF) body.pilha = pillOf(); // Com a opção desligada, a gravada fica
     if (!F.id && !cons && F.pecas.length) body.pecas = F.pecas;
-    if (!cons && F.id) { body.lentTo = F.lentTo.trim(); body.lentAt = body.lentTo ? F.lentAt || diaMais(0) : ""; }
-    if (bem) {
+    if (!cons && F.id) { body.lentTo = F.lentTo.trim(); body.lentAt = body.lentTo ? F.lentAt || dayPlus(0) : ""; }
+    if (well) {
       const fp = F.cat === "veiculos" ? String(F.fipe || "").trim() : "";
       if (fp && !/\d{6}\s*-?\s*\d(?!\d).*(19[5-9]\d|20\d\d)/.test(fp)) { $("#f-fipe-f", dlg).classList.remove("shut"); fieldErr("fipe", "O código e o ano, como 001234-5 2020."); form.fipe.focus(); return; }
       body.fipe = fp;
     }
-    if (cons) { delete body.qty; delete body.value; body.cat = CCAT[F.cat] ? F.cat : "c-outros"; body.dur = durNum(F.dur); if (consComodoOn()) body.usedIn = F.usedIn || []; body.validade = garIso(F.validade) || ""; body.lote = F.lote.trim(); } // Sem quantidade e sem valor
+    if (cons) { delete body.qty; delete body.value; body.cat = CCAT[F.cat] ? F.cat : "c-outros"; body.dur = durNum(F.dur); if (consRoomOn()) body.usedIn = F.usedIn || []; body.validade = warIso(F.validade) || ""; body.lote = F.lote.trim(); } // Sem quantidade e sem valor
     setBusy(true);
     try {
       body.room = F.room = await realRoom(F.room); // o primeiro bem (ou consumível) cria a área
@@ -561,21 +561,21 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
       LS.set("lastRoom", res.item.room); if (zonesOn()) LS.set("lastZone:" + res.item.room, res.item.zone || "");
       refreshAll();
       if (!F.id && F.anxNovos.length) { // Os anexos do item novo vão depois de ele existir
-        anexoEnviar(res.item.id, F.anxNovos.splice(0));
-        const s = slot("anx-novos"); if (s) desenhar(anxNovosHtml(), s);
+        attachmentSend(res.item.id, F.anxNovos.splice(0));
+        const s = slot("anx-novos"); if (s) draw(newAttHtml(), s);
       }
       if (again) {
         Object.assign(F, { name: "", details: "", qty: "1", value: "", flag: "", warranty: "", arrived: "", validade: "", lote: "", fipe: "", brand: "", model: "", pilTipo: "", pilN: "1", pecas: [], medidor: "", card: "", cardEm: "", photos: [], photoSrc: {}, source: "manual", hint: "", message: "", procura: null, dirty: false });
-        procurando(false); fill(); renderPhotos();
-        const corpo = rolaDaJanela(dlg); if (corpo) corpo.scrollTop = 0;
+        searching(false); fill(); renderPhotos();
+        const body = dialogScroll(dlg); if (body) body.scrollTop = 0;
         form.name.focus();
-        janelaAdicionou(res.item.name, res.item.id);
+        dialogAdded(res.item.name, res.item.id);
         toast("Adicionado. Pode adicionar o próximo.");
       } else {
         F.dirty = false;
         requestClose(entry, { force: true });
         if (F.id) toast("Alterações salvas");
-        else toast(isBens(res.item.room) ? "Bem adicionado" : isCons(res.item.room) ? "Consumível adicionado" : "Item adicionado", { action: "Ver", onAction: () => nav(`#/i/${encodeURIComponent(res.item.id)}`) });
+        else toast(isAssets(res.item.room) ? "Bem adicionado" : isCons(res.item.room) ? "Consumível adicionado" : "Item adicionado", { action: "Ver", onAction: () => nav(`#/i/${encodeURIComponent(res.item.id)}`) });
       }
     } catch (e) {
       if (e.status === 409 && e.data && e.data.item) {
@@ -599,7 +599,7 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
       await deleteItem(it);
       if (!D.itemById.get(F.id)) requestClose(entry, { force: true });
     }
-    else if (act === "tipo") { F.cat = b.dataset.v || otherCat; F.dirty = true; desenhar(tipoBtns(), slot("tipo")); const ff = $("#f-fipe-f", dlg); if (ff) ff.hidden = F.cat !== "veiculos"; }
+    else if (act === "tipo") { F.cat = b.dataset.v || otherCat; F.dirty = true; draw(kindBtns(), slot("tipo")); const ff = $("#f-fipe-f", dlg); if (ff) ff.hidden = F.cat !== "veiculos"; }
     else if (act === "save") save(false);
     else if (act === "again") save(true);
     else if (act === "manual") {
@@ -607,7 +607,7 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
       fieldErr("brand", "");
       if (!br || !md) {
         fieldErr("brand", "Escreva a marca e o modelo para buscar o manual e os recalls.");
-        recusar(!br ? form.brand : form.model);
+        refuse(!br ? form.brand : form.model);
         return;
       }
       let cur = D.itemById.get(F.id);
@@ -628,28 +628,28 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
       }
       openManual(cur);
     }
-    else if (act === "codigo") { const c = await lerCodigo(); if (c && document.contains(dlg)) usarCodigo(c); }
+    else if (act === "codigo") { const c = await readCode(); if (c && document.contains(dlg)) useCode(c); }
     else if (act === "upload") pickFiles(addFiles);
     else if (act === "camera") camera(addFiles, { max: 12 - F.photos.length, title: "Fotos do item" });
     else if (act === "anx-add" || act === "anx-cam") { // Os anexos de um item novo, guardados aqui até salvar
-      const pega = (fs) => {
+      const grab = (fs) => {
         for (const f of fs) {
-          if (F.anxNovos.length >= ANX_MAX) { toast(`Até ${ANX_MAX} anexos por item.`); break; }
-          if (f.size > ANX_MB * 1048576) { toast(`${f.name || "O arquivo"} passa de ${ANX_MB} MB.`, { error: true }); continue; }
+          if (F.anxNovos.length >= ATT_MAX) { toast(`Até ${ATT_MAX} anexos por item.`); break; }
+          if (f.size > ATT_MB * 1048576) { toast(`${f.name || "O arquivo"} passa de ${ATT_MB} MB.`, { error: true }); continue; }
           F.anxNovos.push(f);
         }
-        F.dirty = true; const s = slot("anx-novos"); if (s) desenhar(anxNovosHtml(), s);
+        F.dirty = true; const s = slot("anx-novos"); if (s) draw(newAttHtml(), s);
       };
-      if (act === "anx-cam") camera(pega, { max: 1, title: "Foto do documento" });
+      if (act === "anx-cam") camera(grab, { max: 1, title: "Foto do documento" });
       else {
         const inp = document.createElement("input");
         inp.type = "file"; inp.accept = "application/pdf,image/jpeg,image/png,image/webp"; inp.multiple = MULTI_PICK; inp.hidden = true;
-        inp.addEventListener("change", () => { const fs = [...(inp.files || [])]; inp.remove(); if (fs.length) pega(fs); });
+        inp.addEventListener("change", () => { const fs = [...(inp.files || [])]; inp.remove(); if (fs.length) grab(fs); });
         inp.addEventListener("cancel", () => inp.remove());
         document.body.appendChild(inp); inp.click();
       }
     }
-    else if (act === "anx-tirar") { F.anxNovos.splice(+b.dataset.i, 1); const s = slot("anx-novos"); if (s) desenhar(anxNovosHtml(), s); }
+    else if (act === "anx-tirar") { F.anxNovos.splice(+b.dataset.i, 1); const s = slot("anx-novos"); if (s) draw(newAttHtml(), s); }
     else if (act === "roomphotos") { const chosen = await roomPhotoPicker(F.room, F.photos); if (chosen.length) { F.photos.push(...chosen.slice(0, 12 - F.photos.length)); F.dirty = true; renderPhotos(); } }
     else if (act === "web") {
       const q = F.name.trim();
@@ -674,26 +674,26 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
     else if (act === "paste") pasteMessage(runAi, F.message);
     else if (act === "theirs" && entry.conflict) {
       const c = entry.conflict;
-      Object.assign(F, { base: c.updatedAt, name: c.name, details: c.details || "", room: c.room, zone: c.zone || "", cat: c.cat, qty: qtyClean(c.qty), value: moneyInput(c.value), flag: c.flag || "", warranty: garBr(c.warranty), arrived: c.arrived || "", photos: [...(c.photos || [])], dirty: false,
-        photoSrc: { ...(c.photoSrc || {}) }, dur: durNum(c.dur) ? String(durNum(c.dur)) : "", usedIn: usadoIds(c), brand: c.brand || "", model: c.model || "", lentTo: c.lentTo || "", lentAt: c.lentAt || "", validade: garBr(c.validade), lote: c.lote || "", medidor: c.medidor || "", card: (c.card || {}).id || "", cardEm: (c.card || {}).em || "", pilTipo: (c.pilha || {}).tipo || "", pilN: String((c.pilha || {}).n || 1), // Tudo o que o Editar grava
+      Object.assign(F, { base: c.updatedAt, name: c.name, details: c.details || "", room: c.room, zone: c.zone || "", cat: c.cat, qty: qtyClean(c.qty), value: moneyInput(c.value), flag: c.flag || "", warranty: warBr(c.warranty), arrived: c.arrived || "", photos: [...(c.photos || [])], dirty: false,
+        photoSrc: { ...(c.photoSrc || {}) }, dur: durNum(c.dur) ? String(durNum(c.dur)) : "", usedIn: usedIds(c), brand: c.brand || "", model: c.model || "", lentTo: c.lentTo || "", lentAt: c.lentAt || "", validade: warBr(c.validade), lote: c.lote || "", medidor: c.medidor || "", card: (c.card || {}).id || "", cardEm: (c.card || {}).em || "", pilTipo: (c.pilha || {}).tipo || "", pilN: String((c.pilha || {}).n || 1), // Tudo o que o Editar grava
         fipe: c.fipe ? `${c.fipe} ${c.fipeYear || ""}`.trim() : "" });
       fill(); renderPhotos(); showErr("");
     } else if (act === "mine" && entry.conflict) { F.base = entry.conflict.updatedAt; showErr(""); save(false); }
   });
-  if (lido) usarCodigo(lido); else if (foco === "validade" && valF) requestAnimationFrame(verValidade);
-  else if (foco === "marca" && form.brand) requestAnimationFrame(() => { const c = F.brand ? form.model : form.brand; c.scrollIntoView({ block: "center" }); c.focus({ preventScroll: true }); });
+  if (readData) useCode(readData); else if (focus === "validade" && valF) requestAnimationFrame(viewValidity);
+  else if (focus === "marca" && form.brand) requestAnimationFrame(() => { const c = F.brand ? form.model : form.brand; c.scrollIntoView({ block: "center" }); c.focus({ preventScroll: true }); });
 }
 
 // ------------------------------------------------------------------ ler o código de barras de um produto
-const semZeros = (e) => String(e || "").replace(/^0+/, "");
-const eansDe = (t) => [...String(t || "").matchAll(/\bEAN (\d{8,14})\b/g)].map((m) => semZeros(m[1]));
+const stripZeros = (e) => String(e || "").replace(/^0+/, "");
+const eansOf = (t) => [...String(t || "").matchAll(/\bEAN (\d{8,14})\b/g)].map((m) => stripZeros(m[1]));
 // o consumível em uso com este código nos detalhes ou, depois, no de um que o Juntar pôs nele; ou null
-function consDoEan(ean) {
-  const e = semZeros(ean), usa = S.items.filter((x) => isCons(x.room) && !x.archived);
-  return usa.find((x) => eansDe(x.details).includes(e)) || usa.find((x) => (x.joined || []).some((j) => (j.ean || []).some((y) => semZeros(y) === e))) || null;
+function consFromEan(ean) {
+  const e = stripZeros(ean), uses = S.items.filter((x) => isCons(x.room) && !x.archived);
+  return uses.find((x) => eansOf(x.details).includes(e)) || uses.find((x) => (x.joined || []).some((j) => (j.ean || []).some((y) => stripZeros(y) === e))) || null;
 }
 // o código lido fora do Editar (na Nota fiscal): o consumível que a casa tem ou um novo
-export function abrirPeloCodigo(c) {
-  const dono = consDoEan(c.ean);
-  openEditor(dono ? { item: dono, lido: c } : { room: consId(), lido: c });
+export function openByCode(c) {
+  const owner = consFromEan(c.ean);
+  openEditor(owner ? { item: owner, lido: c } : { room: consId(), lido: c });
 }

@@ -9,16 +9,16 @@ from tests import test_screen as T
 from tests.test_screen_states import Base
 
 S = T.S
-ROSA = "rgb(255, 119, 169)"
-GENTE = {"pessoas": [{"id": "person.ana", "nome": "Ana", "celular": True, "eu": True, "cor": "rosa"},
+PINK = "rgb(255, 119, 169)"
+FOLKS = {"pessoas": [{"id": "person.ana", "nome": "Ana", "celular": True, "eu": True, "cor": "rosa"},
                      {"id": "person.beto", "nome": "Beto", "celular": False, "eu": False}]}
 ANA, BETO = '#resumo-aviso [data-v="person.ana"]', '#resumo-aviso [data-v="person.beto"]'
-BOTAO = """(sel) => { const e = document.querySelector(sel), d = e.querySelector('.pdot'), s = getComputedStyle(e);
+BUTTON = """(sel) => { const e = document.querySelector(sel), d = e.querySelector('.pdot'), s = getComputedStyle(e);
   return { ponto: d ? getComputedStyle(d).backgroundColor : '', icone: !!e.querySelector('svg'), fundo: s.backgroundColor, borda: s.borderTopColor }; }"""
-TINTA = """([cor, perto]) => { const t = document.createElement('span'); t.style.cssText = `display:block;border-top:1px solid ${cor};background:color-mix(in srgb, ${cor} 18%, var(--card))`;
+INK = """([cor, perto]) => { const t = document.createElement('span'); t.style.cssText = `display:block;border-top:1px solid ${cor};background:color-mix(in srgb, ${cor} 18%, var(--card))`;
   document.querySelector(perto).append(t); const s = getComputedStyle(t), o = [s.borderTopColor, s.backgroundColor]; t.remove(); return o; }"""
 DO_APP = "(perto) => { const t = document.createElement('span'); t.style.cssText = 'display:block;background:var(--accent)'; document.querySelector(perto).append(t); const c = getComputedStyle(t).backgroundColor; t.remove(); return c; }"
-REGUA = """([novo, ref]) => {
+RULER = """([novo, ref]) => {
   const P = ['font-size', 'font-weight', 'line-height', 'font-family', 'text-transform', 'letter-spacing', 'padding-top',
     'padding-bottom', 'border-top-width', 'border-top-left-radius', 'column-gap', 'flex-direction'];
   const med = (e) => { const c = getComputedStyle(e), o = {}; for (const p of P) o[p] = c.getPropertyValue(p);
@@ -26,49 +26,49 @@ REGUA = """([novo, ref]) => {
   const A = med(document.querySelector(novo)), B = med(document.querySelector(ref));
   return Object.keys(A).filter(k => A[k] !== B[k]).map(k => `${k}: ${A[k]} ≠ ${B[k]} (referência)`);
 }"""
-APP_COR = "() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()"
+APP_COLOR = "() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()"
 
 
-class PessoasCor(Base):
+class PeopleColor(Base):
     def setUp(self):
         Base.setUp(self)
-        self.publicar_app()  # o Resumo do dia só com a IA (um app com ferramentas)
-        p = mock.patch.object(S, "pessoas_do_aviso", lambda u: GENTE)
+        self.publish_app()  # o Resumo do dia só com a IA (um app com ferramentas)
+        p = mock.patch.object(S, "people_of_notice", lambda u: FOLKS)
         p.start()
         self.addCleanup(p.stop)
-        self.addCleanup(S.salvar_config, {"resumo": False, "resumo_semana": False, "resumo_para": []})
-        S.salvar_config({"resumo": True, "resumo_para": []})
+        self.addCleanup(S.save_config, {"resumo": False, "resumo_semana": False, "resumo_para": []})
+        S.save_config({"resumo": True, "resumo_para": []})
 
     def test_quem_recebe(self):
-        for largura, tema in ((390, "dark"), (390, "light"), (1280, "dark")):
-            with self.subTest(largura=largura, tema=tema):
-                S.salvar_config({"resumo_para": []})
-                self.abrir(largura=largura, altura=900, antes=lambda pg: pg.emulate_media(color_scheme=tema))
-                if largura < 1000:
-                    self.opcoes("opcoes")
+        for width, theme_name in ((390, "dark"), (390, "light"), (1280, "dark")):
+            with self.subTest(largura=width, tema=theme_name):
+                S.save_config({"resumo_para": []})
+                self.open_(width=width, height=900, before=lambda pg: pg.emulate_media(color_scheme=theme_name))
+                if width < 1000:
+                    self.options("opcoes")
                 else:  # no computador, Configurações fica na barra lateral
                     self.pg.click('#lado [data-a="lado-ir"][data-v="mais"]')
                     self.pg.click('.mais-menu [data-a="opcoes"]')
                     self.pg.click('.abas [data-v="opcoes"]')
                     self.pg.wait_for_selector('.abas [data-v="opcoes"].on')
                 self.pg.wait_for_selector(ANA)
-                cor0 = self.pg.evaluate(APP_COR)
-                a, b = self.pg.evaluate(BOTAO, ANA), self.pg.evaluate(BOTAO, BETO)
-                self.assertEqual([a["ponto"], a["icone"], b["ponto"], b["icone"]], [ROSA, False, "", True], "a Ana com o pontinho rosa; o Beto com o ícone")
-                self.assertEqual(self.pg.evaluate(REGUA, [ANA, BETO]), [], "a pessoa com cor igual à sem cor (o mesmo papel)")
+                color0 = self.pg.evaluate(APP_COLOR)
+                a, b = self.pg.evaluate(BUTTON, ANA), self.pg.evaluate(BUTTON, BETO)
+                self.assertEqual([a["ponto"], a["icone"], b["ponto"], b["icone"]], [PINK, False, "", True], "a Ana com o pontinho rosa; o Beto com o ícone")
+                self.assertEqual(self.pg.evaluate(RULER, [ANA, BETO]), [], "a pessoa com cor igual à sem cor (o mesmo papel)")
                 self.pg.click(ANA)
                 self.pg.wait_for_selector(ANA + '[aria-pressed="true"]')
-                a = self.pg.evaluate(BOTAO, ANA)
-                self.assertEqual([a["borda"], a["fundo"]], self.pg.evaluate(TINTA, [ROSA, "#resumo-aviso"]), "a Ana marcada no fundo e na borda rosa")
+                a = self.pg.evaluate(BUTTON, ANA)
+                self.assertEqual([a["borda"], a["fundo"]], self.pg.evaluate(INK, [PINK, "#resumo-aviso"]), "a Ana marcada no fundo e na borda rosa")
                 self.pg.click(BETO)
                 self.pg.wait_for_selector(BETO + '[aria-pressed="true"]')
-                self.assertEqual(self.pg.evaluate(BOTAO, BETO)["fundo"], self.pg.evaluate(DO_APP, "#resumo-aviso"), "o Beto, sem cor, marcado na cor do app como antes")
-                self.assertEqual(self.pg.evaluate(REGUA, [ANA, BETO]), [], "as duas marcadas, iguais")
-                self.assertEqual(self.pg.evaluate(APP_COR), cor0, "a cor do app não muda")
+                self.assertEqual(self.pg.evaluate(BUTTON, BETO)["fundo"], self.pg.evaluate(DO_APP, "#resumo-aviso"), "o Beto, sem cor, marcado na cor do app como antes")
+                self.assertEqual(self.pg.evaluate(RULER, [ANA, BETO]), [], "as duas marcadas, iguais")
+                self.assertEqual(self.pg.evaluate(APP_COLOR), color0, "a cor do app não muda")
                 self.assertFalse(self.pg.evaluate("document.documentElement.scrollWidth > innerWidth"), "nada passa da largura")
                 if os.environ.get("CORRERIA_PRINTS"):  # os prints para conferir a olho
                     self.pg.locator("#resumo-aviso").scroll_into_view_if_needed()
-                    self.pg.screenshot(path=os.path.join(os.environ["CORRERIA_PRINTS"], f"correria-pessoas-cor-{tema}-{largura}.png"))
+                    self.pg.screenshot(path=os.path.join(os.environ["CORRERIA_PRINTS"], f"correria-pessoas-cor-{theme_name}-{width}.png"))
                 self.pg.close()
 
 

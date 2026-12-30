@@ -5,7 +5,7 @@ Editar."""
 from e2e_lib import OVERFLOW, main
 
 # o que está no ponto do meio da primeira opção não marcada: a folha (e não a janela de baixo)
-EM_CIMA = """() => { const o = document.querySelector('.ss-wrap.in .ss-opt:not(.on)'); if (!o) return 'sem folha';
+ON_TOP = """() => { const o = document.querySelector('.ss-wrap.in .ss-opt:not(.on)'); if (!o) return 'sem folha';
   const b = o.getBoundingClientRect(), hit = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
   return hit && hit.closest('.ss-wrap') ? 'folha' : (hit ? hit.tagName + '.' + hit.className : 'nada'); }"""
 
@@ -47,7 +47,7 @@ async def body(r, p):
         r.eq(await pg.get_attribute("#f-cat-g .pk.on", "aria-pressed"), "true", f"{scheme}: marcada para quem ouve a tela")
         # A categoria marcada no fundo e na borda da cor dela (o data-accent dela no botão). O cômodo marcado também, na borda da cor dele (o
         # data-accent do cômodo), como a categoria
-        cor = await pg.evaluate("""(scheme) => { const k = document.querySelector('#f-cat-g .pk.on'), c = getComputedStyle(k), a = k.dataset.accent;
+        color = await pg.evaluate("""(scheme) => { const k = document.querySelector('#f-cat-g .pk.on'), c = getComputedStyle(k), a = k.dataset.accent;
           const p = document.createElement('i'); p.dataset.accent = a; p.style.color = 'var(--a-edge)'; document.body.append(p); const borda = getComputedStyle(p).color;
           p.style.color = 'var(--a)'; const cheia = getComputedStyle(p).color; p.remove();
           const q = document.createElement('i'); q.style.color = 'var(--a-edge)'; k.closest('.form').append(q); const tema = getComputedStyle(q).color;
@@ -56,7 +56,7 @@ async def body(r, p):
                   (() => { const m = document.querySelector('#f-room-g .pk.on'), am = m.dataset.accent; if (!am) return false;
                     const t = document.createElement('i'); t.dataset.accent = am; t.style.color = 'var(--a-edge)'; document.body.append(t); const bm = getComputedStyle(t).color; t.remove();
                     return getComputedStyle(m).borderTopColor === bm; })(), !!k.querySelector('.dot, .cat-dot, [class*=dot]'), cheia]; }""", scheme)
-        r.check(cor[0] and cor[1] and cor[2] and cor[3], f"{scheme}: a categoria marcada na cor dela e o cômodo na dele ({cor})")
+        r.check(color[0] and color[1] and color[2] and color[3], f"{scheme}: a categoria marcada na cor dela e o cômodo na dele ({color})")
         r.check(await pg.evaluate(OVERFLOW), f"{scheme}: sem rolagem para o lado")
         await ctx.close()
     # o Editar item gravado com o cômodo e a categoria novos (no claro, a cama ficou como estava)
@@ -83,7 +83,7 @@ async def body(r, p):
     await pg.wait_for_selector("#ld-un")
     await pg.wait_for_timeout(500)  # a janela termina de subir
     await tap(pg, "#ld-un")
-    r.eq(await pg.evaluate(EM_CIMA), "folha", "Duração: a folha fica por cima")
+    r.eq(await pg.evaluate(ON_TOP), "folha", "Duração: a folha fica por cima")
     await pg.locator(".ss-wrap.in .ss-opt", has_text="semanas").click()
     await pg.wait_for_timeout(400)
     r.eq(await pg.input_value("#ld-un"), "7", "Duração: a unidade muda")
@@ -103,7 +103,7 @@ async def body(r, p):
     await pg.wait_for_timeout(400)
     await pg.click("#ld-un", force=True)
     await pg.wait_for_timeout(400)
-    r.eq(await pg.evaluate(EM_CIMA), "folha", "computador: a folha fica por cima")
+    r.eq(await pg.evaluate(ON_TOP), "folha", "computador: a folha fica por cima")
     await pg.keyboard.press("Escape")
     await pg.wait_for_timeout(400)
     r.check(await pg.locator(".ss-wrap").count() == 0 and await pg.locator("#ld-un").is_visible(), "computador: o Esc fecha só a folha")

@@ -7,7 +7,7 @@ import unittest
 import unittest.mock as mock
 
 from support import APP
-from test_api_routes import Rotas
+from test_api_routes import RouteList
 
 if APP not in sys.path:
     sys.path.insert(0, APP)
@@ -17,11 +17,11 @@ from services.official_tables import TABLES  # noqa: E402
 DAVI = {"nome": "Davi", "evita": ["leite", "gluten"], "outras": ["kiwi"]}
 ANA = {"nome": "Ana", "evita": ["lactose"], "outras": []}
 BETO = {"nome": "Beto", "evita": ["amendoim", "mar"], "outras": []}
-CASA = [DAVI, ANA, BETO]
+HOME = [DAVI, ANA, BETO]
 
 
-def txt(nome, produto=None, pessoas=CASA):
-    x = allergy_rules.avisa(nome, produto, pessoas)
+def txt(name, product=None, people_list=HOME):
+    x = allergy_rules.notifies(name, product, people_list)
     return x and x["txt"]
 
 
@@ -35,7 +35,7 @@ class TestTable(unittest.TestCase):
         new = {"id": "tremoco", "nome": "Tremoço", "icone": "bean", "frase": "tremoço", "etiquetas": ["en:lupin"], "tem": "tremocos?", "costuma": "mix de sementes", "sem": "sem tremocos?"}
         allergy_rules.check_table({"alergias": [*self.rows, new]})
         allergy_rules.use_table({"alergias": [*self.rows, new]})
-        self.assertEqual(allergy_rules.avisa("Tremoço em conserva", None, [{"nome": "Ana", "evita": ["tremoco"], "outras": []}])["txt"], "Tem tremoço: Ana não pode.")
+        self.assertEqual(allergy_rules.notifies("Tremoço em conserva", None, [{"nome": "Ana", "evita": ["tremoco"], "outras": []}])["txt"], "Tem tremoço: Ana não pode.")
 
     def test_a_wrong_table(self):
         first, *rest = self.rows
@@ -44,9 +44,9 @@ class TestTable(unittest.TestCase):
                 allergy_rules.check_table(wrong)
 
 
-class Regras(unittest.TestCase):
+class Rules(unittest.TestCase):
     def test_o_que_o_nome_ja_diz(self):
-        self.assertEqual(allergy_rules.avisa("Leite integral 1L", None, [DAVI]), {"txt": "Tem leite: Davi não pode.", "curto": "Tem leite", "tipo": "tem"})
+        self.assertEqual(allergy_rules.notifies("Leite integral 1L", None, [DAVI]), {"txt": "Tem leite: Davi não pode.", "curto": "Tem leite", "tipo": "tem"})
         self.assertEqual(txt("Leite integral 1L"), "Tem leite: Davi não pode. Tem lactose: Ana não pode.")
         self.assertEqual(txt("Leite zero lactose"), "Tem leite: Davi não pode.")
         self.assertEqual(txt("Pão francês"), "Tem glúten: Davi não pode.")
@@ -54,129 +54,129 @@ class Regras(unittest.TestCase):
         self.assertEqual(txt("Camarão rosa"), "Tem frutos do mar: Beto não pode.")
         self.assertEqual(txt("Kiwis"), "Tem kiwi: Davi não pode.")
         self.assertEqual(txt("Leite Lume", None, [DAVI, dict(DAVI, nome="Bia")]), "Tem leite: Davi e Bia não podem.")
-        for nome in ("Leite de coco 200 ml", "Arroz 5 kg", "Sabonete de leite", "Pão sem glúten", "Ração de peixe para gatos", "Ovo de Páscoa", ""):
-            self.assertIsNone(txt(nome), nome)
+        for name in ("Leite de coco 200 ml", "Arroz 5 kg", "Sabonete de leite", "Pão sem glúten", "Ração de peixe para gatos", "Ovo de Páscoa", ""):
+            self.assertIsNone(txt(name), name)
         # as palavras da louça e da limpeza que também são de comida
-        for nome, tem in (("Queijo prato", "leite"), ("Requeijão copo 200 g", "leite"), ("Pão de forma", "glúten"), ("Cerveja sem álcool", "glúten"), ("Macarrão cabelo de anjo", "glúten")):
-            self.assertEqual(txt(nome, None, [DAVI]), f"Tem {tem}: Davi não pode.", nome)
-        for nome in ("Prato fundo para pão", "Forma de pão", "Álcool 70% leite"):
-            self.assertIsNone(txt(nome), nome)
+        for name, has in (("Queijo prato", "leite"), ("Requeijão copo 200 g", "leite"), ("Pão de forma", "glúten"), ("Cerveja sem álcool", "glúten"), ("Macarrão cabelo de anjo", "glúten")):
+            self.assertEqual(txt(name, None, [DAVI]), f"Tem {has}: Davi não pode.", name)
+        for name in ("Prato fundo para pão", "Forma de pão", "Álcool 70% leite"):
+            self.assertIsNone(txt(name), name)
         self.assertIsNone(txt("Ovo de Páscoa", None, [{"nome": "Ana", "evita": ["ovo"], "outras": []}]))
 
     def test_o_que_costuma_ter_manda_ler_o_rotulo(self):
-        self.assertEqual(allergy_rules.avisa("Bolo de laranja", None, CASA), {"txt": "Costuma ter leite e glúten. Leia o rótulo por causa de Davi e Ana.", "curto": "Leia o rótulo", "tipo": "costuma"})
+        self.assertEqual(allergy_rules.notifies("Bolo de laranja", None, HOME), {"txt": "Costuma ter leite e glúten. Leia o rótulo por causa de Davi e Ana.", "curto": "Leia o rótulo", "tipo": "costuma"})
         self.assertEqual(txt("Bolo sem lactose", None, [ANA]), None)
 
     def test_o_codigo_de_barras(self):
-        f = allergy_rules.ficha({"allergens_tags": ["en:gluten"], "traces_tags": ["en:peanuts", 3], "product_type": "food"})
+        f = allergy_rules.info_card({"allergens_tags": ["en:gluten"], "traces_tags": ["en:peanuts", 3], "product_type": "food"})
         self.assertEqual(f, {"tem": ["en:gluten"], "tracos": ["en:peanuts"], "txt": "", "sem": [], "comida": True})
-        self.assertEqual(allergy_rules.avisa("Biscoito Lume", f, CASA), {"txt": "Tem glúten: Davi não pode. Pode ter traços de amendoim: Beto não pode.", "curto": "Tem glúten", "tipo": "tem"})
-        self.assertEqual(allergy_rules.avisa("Barra Lume", allergy_rules.ficha({"traces_tags": ["en:peanuts"]}), [BETO])["curto"], "Traços de amendoim")
+        self.assertEqual(allergy_rules.notifies("Biscoito Lume", f, HOME), {"txt": "Tem glúten: Davi não pode. Pode ter traços de amendoim: Beto não pode.", "curto": "Tem glúten", "tipo": "tem"})
+        self.assertEqual(allergy_rules.notifies("Barra Lume", allergy_rules.info_card({"traces_tags": ["en:peanuts"]}), [BETO])["curto"], "Traços de amendoim")
         # a base não sabe, ou não tem o código: nunca liberado
-        for vazia in ({}, allergy_rules.ficha({})):
-            self.assertEqual(allergy_rules.avisa("Tempero Lume", vazia, [BETO]), {"txt": "Leia o rótulo por causa de Beto.", "curto": "Leia o rótulo", "tipo": "rotulo"})
-        self.assertEqual(txt("Tempero Lume", allergy_rules.ficha({"ingredients_text_pt": "Sal, extrato de levedura, LEITE em pó, kiwi"}), [DAVI]), "Tem leite e kiwi: Davi não pode.")
-        self.assertIsNone(txt("Tempero Lume", allergy_rules.ficha({"ingredients_text_pt": "Sal, salsa"})))
-        self.assertEqual(txt("Bebida Lume", allergy_rules.ficha({"allergens_tags": ["en:milk"], "labels_tags": ["en:no-lactose"]}), [ANA]), None)
-        self.assertIsNone(txt("Creme Lume", allergy_rules.ficha({"product_type": "beauty"})))
+        for blank in ({}, allergy_rules.info_card({})):
+            self.assertEqual(allergy_rules.notifies("Tempero Lume", blank, [BETO]), {"txt": "Leia o rótulo por causa de Beto.", "curto": "Leia o rótulo", "tipo": "rotulo"})
+        self.assertEqual(txt("Tempero Lume", allergy_rules.info_card({"ingredients_text_pt": "Sal, extrato de levedura, LEITE em pó, kiwi"}), [DAVI]), "Tem leite e kiwi: Davi não pode.")
+        self.assertIsNone(txt("Tempero Lume", allergy_rules.info_card({"ingredients_text_pt": "Sal, salsa"})))
+        self.assertEqual(txt("Bebida Lume", allergy_rules.info_card({"allergens_tags": ["en:milk"], "labels_tags": ["en:no-lactose"]}), [ANA]), None)
+        self.assertIsNone(txt("Creme Lume", allergy_rules.info_card({"product_type": "beauty"})))
         self.assertIsNone(txt("Esponja Lume", {}))
 
     def test_as_pessoas_limpas(self):
-        self.assertEqual(allergy_rules.pessoas([DAVI, {"nome": " Ana ", "evita": ["nada"], "outras": [" x", "corante  azul"]}, {"nome": "", "evita": ["ovo"]}, "torto", {"nome": "Beto", "evita": "ovo"}]),
+        self.assertEqual(allergy_rules.people_list([DAVI, {"nome": " Ana ", "evita": ["nada"], "outras": [" x", "corante  azul"]}, {"nome": "", "evita": ["ovo"]}, "torto", {"nome": "Beto", "evita": "ovo"}]),
                          [DAVI, {"nome": "Ana", "evita": [], "outras": ["corante azul"]}])
-        self.assertEqual(allergy_rules.pessoas(None), [])
+        self.assertEqual(allergy_rules.people_list(None), [])
 
     def test_todo_alimento_tem_o_sem(self):
-        self.assertEqual(set(allergy_rules.SEM), set(allergy_rules.ALIMENTOS))
+        self.assertEqual(set(allergy_rules.WITHOUT), set(allergy_rules.FOODS))
 
 
-class NaLista(Rotas):
+class InList(RouteList):
     def setUp(self):
         super().setUp()
-        self.S.ALERGENOS_ARQ = os.path.join(self.S.DATA, "alergenos.json")
-        self.S._ALERG["mudo"] = 0.0
+        self.S.ALLERGENS_FILE = os.path.join(self.S.DATA, "alergenos.json")
+        self.S._ALLERG["mudo"] = 0.0
         self.S.FACTS = self.S.open_facts.OpenFacts("EconomIA", self.S.FACTS.address, lambda: 3000)
-        self.pasta = os.path.join(self.S.SHARE_CASA, "cronologia")
-        os.makedirs(self.pasta, exist_ok=True)
-        self.casa(alergias=[DAVI])
-        self.lidos = []
+        self.folder = os.path.join(self.S.SHARE_HOME, "cronologia")
+        os.makedirs(self.folder, exist_ok=True)
+        self.home(alergias=[DAVI])
+        self.read_set = []
         self.base = {"7891000100103": {"allergens_tags": ["en:milk"], "product_type": "food"}, "7896004000008": {}}
-        p = mock.patch.object(self.S, "_open_facts_le", self.le)
+        p = mock.patch.object(self.S, "_open_facts_read", self.le)
         p.start()
         self.addCleanup(p.stop)
 
-    def casa(self, **mais):
-        with open(os.path.join(self.pasta, "integracao.json"), "w", encoding="utf-8") as f:
-            json.dump({"app": "CronologIA", **mais}, f)
+    def home(self, **more):
+        with open(os.path.join(self.folder, "integracao.json"), "w", encoding="utf-8") as f:
+            json.dump({"app": "CronologIA", **more}, f)
 
-    def le(self, ean, campos):
-        self.lidos.append(ean)
-        self.assertIn("allergens_tags", campos)
+    def le(self, ean, fields):
+        self.read_set.append(ean)
+        self.assertIn("allergens_tags", fields)
         return self.base.get(ean, {})
 
-    def liga(self, lista, **repor):
-        cfg = self.S.ler_config()
-        cfg.update(lista=lista, repor=dict({"alergia": True}, **repor))
-        self.S.gravar_config(cfg)
+    def turns_on(self, item_list, **restock):
+        cfg = self.S.load_config()
+        cfg.update(lista=item_list, repor=dict({"alergia": True}, **restock))
+        self.S.write_config(cfg)
         return cfg
 
     def test_desligado_sem_o_cronologia_e_sem_alergia(self):
-        self.liga([{"produto": "Leite"}], alergia=False)
-        d = self.S.alergias([("Leite", "", "")])
+        self.turns_on([{"produto": "Leite"}], alergia=False)
+        d = self.S.allergies([("Leite", "", "")])
         self.assertEqual((d["ligado"], d["itens"]), (False, {}))
-        self.liga([{"produto": "Leite"}])
-        self.casa(alergias=[])
-        self.assertIn("Marque as alergias", self.S.alergias([])["aviso"])
-        self.casa()
-        self.assertIn("Atualize o CronologIA", self.S.alergias([])["aviso"])
-        os.remove(os.path.join(self.pasta, "integracao.json"))
-        self.assertIn("não está", self.S.alergias([])["aviso"])
+        self.turns_on([{"produto": "Leite"}])
+        self.home(alergias=[])
+        self.assertIn("Marque as alergias", self.S.allergies([])["aviso"])
+        self.home()
+        self.assertIn("Atualize o CronologIA", self.S.allergies([])["aviso"])
+        os.remove(os.path.join(self.folder, "integracao.json"))
+        self.assertIn("não está", self.S.allergies([])["aviso"])
 
     def test_a_rota_le_a_base_uma_vez_e_guarda(self):
-        self.liga([])
-        itens = [{"produto": "Doce Lume", "ean": "7891000100103"}, {"produto": "Leite"}, {"produto": "Leite de magnésia", "setor": "farmacias"}, {"produto": ""}, 3]
-        st, j = self.pede("POST", "/api/alergias", {"itens": itens})[:2]
+        self.turns_on([])
+        items = [{"produto": "Doce Lume", "ean": "7891000100103"}, {"produto": "Leite"}, {"produto": "Leite de magnésia", "setor": "farmacias"}, {"produto": ""}, 3]
+        st, j = self.asks("POST", "/api/alergias", {"itens": items})[:2]
         j = j if isinstance(j, dict) else json.loads(j)
         self.assertEqual((st, j["pessoas"], j["falta"]), (200, ["Davi"], 0))
         self.assertEqual({k: v["txt"] for k, v in j["itens"].items()}, {"Doce Lume": "Tem leite: Davi não pode.", "Leite": "Tem leite: Davi não pode."})
-        self.pede("POST", "/api/alergias", {"itens": itens})
-        self.assertEqual(self.lidos, ["7891000100103"], "a segunda vez, do que ficou guardado")
-        self.assertEqual(self.pede("POST", "/api/alergias", {"itens": "x"})[0], 400)
+        self.asks("POST", "/api/alergias", {"itens": items})
+        self.assertEqual(self.read_set, ["7891000100103"], "a segunda vez, do que ficou guardado")
+        self.assertEqual(self.asks("POST", "/api/alergias", {"itens": "x"})[0], 400)
 
     def test_muitos_codigos_aos_poucos_e_a_base_fora_do_ar(self):
-        self.liga([])
+        self.turns_on([])
         eans = [f"{i:012d}" for i in range(100, 112)]
-        fichas, falta = self.S.alergenos(eans)
-        self.assertEqual((len(self.lidos), falta, fichas[eans[0]]), (8, 4, {}))
-        self.assertEqual(self.S.alergenos(eans)[1], 0)
-        self.assertEqual(len(self.lidos), 12)
-        with mock.patch.object(self.S, "_open_facts_le", lambda *a: None):
-            self.assertEqual(self.S.alergenos(["999999999999"]), ({"999999999999": {}}, 0))
-        self.lidos.clear()
-        self.S.alergenos(["888888888888"])
-        self.assertEqual(self.lidos, [], "sem resposta: não insiste por 5 minutos")
-        self.assertEqual(self.S.alergenos(["888888888888"], 0)[0], {"888888888888": {}})
+        profiles, missing = self.S.allergens(eans)
+        self.assertEqual((len(self.read_set), missing, profiles[eans[0]]), (8, 4, {}))
+        self.assertEqual(self.S.allergens(eans)[1], 0)
+        self.assertEqual(len(self.read_set), 12)
+        with mock.patch.object(self.S, "_open_facts_read", lambda *a: None):
+            self.assertEqual(self.S.allergens(["999999999999"]), ({"999999999999": {}}, 0))
+        self.read_set.clear()
+        self.S.allergens(["888888888888"])
+        self.assertEqual(self.read_set, [], "sem resposta: não insiste por 5 minutos")
+        self.assertEqual(self.S.allergens(["888888888888"], 0)[0], {"888888888888": {}})
 
     def test_o_limite_do_minuto(self):
         """A base publica 15 leituras por minuto para cada casa, e a parte daqui são 5: a página para de pedir, e o resto vem na próxima vez."""
-        self.liga([])
-        agora, eans = [0], [f"{i:012d}" for i in range(100, 107)]
-        self.S.FACTS = facts = self.S.open_facts.OpenFacts("EconomIA", self.S.FACTS.address, lambda: 15, clock=lambda: agora[0])
-        self.assertEqual((self.S.alergenos(eans)[1], len(self.lidos)), (2, 5))
+        self.turns_on([])
+        now, eans = [0], [f"{i:012d}" for i in range(100, 107)]
+        self.S.FACTS = facts = self.S.open_facts.OpenFacts("EconomIA", self.S.FACTS.address, lambda: 15, clock=lambda: now[0])
+        self.assertEqual((self.S.allergens(eans)[1], len(self.read_set)), (2, 5))
         facts.asked = [0] * 5  # as leituras de mentira não passam por ele
-        self.assertEqual((self.S.alergenos(eans)[1], len(self.lidos)), (0, 5), "no limite: nem pergunta nem diz que falta")
-        agora[0] = 61
-        self.assertEqual((self.S.alergenos(eans)[1], len(self.lidos)), (0, 7))
+        self.assertEqual((self.S.allergens(eans)[1], len(self.read_set)), (0, 5), "no limite: nem pergunta nem diz que falta")
+        now[0] = 61
+        self.assertEqual((self.S.allergens(eans)[1], len(self.read_set)), (0, 7))
 
     def test_as_ferramentas(self):
-        self.liga([{"produto": "Doce Lume", "ean": "7891000100103"}, {"produto": "Arroz"}])
-        t = self.S.usar_ferramenta("lista", {})
+        self.turns_on([{"produto": "Doce Lume", "ean": "7891000100103"}, {"produto": "Arroz"}])
+        t = self.S.use_tool("lista", {})
         self.assertIn("Doce Lume: sem preço na última busca; Tem leite: Davi não pode", t)
         self.assertNotIn("Arroz: sem preço na última busca; Tem", t)
-        self.assertIn("Avise a pessoa: Tem glúten: Davi não pode.", self.S.usar_ferramenta("por_na_lista", {"produto": "Pão francês"}))
-        self.assertIn('"alergias_da_familia": true', self.S.usar_ferramenta("opcoes", {}).replace("True", "true"))
-        self.S.usar_ferramenta("mudar_opcoes", {"alergias_da_familia": False})
-        self.assertFalse(self.S.ler_config()["repor"]["alergia"])
+        self.assertIn("Avise a pessoa: Tem glúten: Davi não pode.", self.S.use_tool("por_na_lista", {"produto": "Pão francês"}))
+        self.assertIn('"alergias_da_familia": true', self.S.use_tool("opcoes", {}).replace("True", "true"))
+        self.S.use_tool("mudar_opcoes", {"alergias_da_familia": False})
+        self.assertFalse(self.S.load_config()["repor"]["alergia"])
 
 
 if __name__ == "__main__":

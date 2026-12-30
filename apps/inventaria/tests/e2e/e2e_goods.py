@@ -38,8 +38,8 @@ async def body(r, p):
     await pg.wait_for_selector("#f-name")
     r.eq(txt(await pg.text_content("dialog.modal .dlg-h h2")), "Novo bem", "a janela diz Novo bem")
     r.eq(await pg.locator("#f-room, #f-zone, #f-cat").count(), 0, "um bem não tem Cômodo nem Categoria")
-    tipos = await pg.evaluate("[...document.querySelectorAll('.seg.tipo button')].map(b => [b.textContent, b.getAttribute('aria-pressed')])")
-    r.eq(tipos, [["Imóvel", "false"], ["Veículo", "false"], ["Outro", "true"]], "só o Tipo: Imóvel, Veículo ou Outro (de início, Outro)")
+    kinds = await pg.evaluate("[...document.querySelectorAll('.seg.tipo button')].map(b => [b.textContent, b.getAttribute('aria-pressed')])")
+    r.eq(kinds, [["Imóvel", "false"], ["Veículo", "false"], ["Outro", "true"]], "só o Tipo: Imóvel, Veículo ou Outro (de início, Outro)")
     w = await pg.evaluate("[...document.querySelectorAll('.seg.tipo button')].map(b => Math.round(b.getBoundingClientRect().width))")
     r.check(len(set(w)) == 1, f"os três do mesmo tamanho ({w})")
     # Cada botão ocupa a altura da barra, que tem os 50 px dos outros
@@ -50,28 +50,28 @@ async def body(r, p):
     await pg.click('.seg.tipo [data-v="imoveis"]')
     r.eq(await pg.get_attribute('.seg.tipo [data-v="imoveis"]', "aria-pressed"), "true", "Imóvel marcado")
     # O Tipo fecha pelo título, como nos outros apps; fechado, Tipo · Imóvel
-    tipo = pg.locator("dialog .field.dobravel:has(> .seg.tipo) > .lbl")
-    await tipo.click(); await pg.wait_for_timeout(200)
-    r.check(not await pg.locator(".seg.tipo").is_visible() and await tipo.get_attribute("data-val") == "Imóvel", "o Tipo fechado: · Imóvel")
-    await tipo.click(); await pg.wait_for_timeout(200)
+    kind = pg.locator("dialog .field.dobravel:has(> .seg.tipo) > .lbl")
+    await kind.click(); await pg.wait_for_timeout(200)
+    r.check(not await pg.locator(".seg.tipo").is_visible() and await kind.get_attribute("data-val") == "Imóvel", "o Tipo fechado: · Imóvel")
+    await kind.click(); await pg.wait_for_timeout(200)
     await pg.fill("#f-value", "450.000")
     r.check(await pg.evaluate(OVERFLOW), "sem rolagem para o lado")
     await r.shot(pg, "novo-bem")
     await pg.click('[data-ed="save"]')
     await pg.locator(".toast", has_text="Bem adicionado").wait_for(timeout=8000)
     d = r.data()
-    bens = [x for x in d["rooms"] if x.get("kind") == "bens"]
-    r.check(len(bens) == 1 and bens[0]["code"] == "BEN" and bens[0]["name"] == "Bens", f"a área Bens foi criada, com o código BEN ({bens})")
-    ben = bens[0]["id"]
-    apto = next(i for i in d["items"] if i["name"] == "Apartamento na praia")
-    r.check(apto["room"] == ben and apto["cat"] == "imoveis" and apto["value"] == 450000, "o bem foi gravado em Bens, como Imóveis, com o valor")
+    assets = [x for x in d["rooms"] if x.get("kind") == "bens"]
+    r.check(len(assets) == 1 and assets[0]["code"] == "BEN" and assets[0]["name"] == "Bens", f"a área Bens foi criada, com o código BEN ({assets})")
+    ben = assets[0]["id"]
+    apt = next(i for i in d["items"] if i["name"] == "Apartamento na praia")
+    r.check(apt["room"] == ben and apt["cat"] == "imoveis" and apt["value"] == 450000, "o bem foi gravado em Bens, como Imóveis, com o valor")
     r.check(d["rooms"][-1]["id"] == ben, "Bens fica depois de todos os cômodos")
     r.api("POST", "api/items", {"room": ben, "name": "Carro hatch 2020", "cat": "veiculos", "value": 60000})
     r.api("POST", "api/items", {"room": ben, "name": "Barco inflável", "cat": "outros", "value": 3000})
     r.api("POST", "api/rooms", {"name": "Garagem", "code": "GAR"})
     order = [x["name"] for x in r.data()["rooms"]]
     r.eq(order[-2:], ["Garagem", "Bens"], "um cômodo novo entra antes de Bens")
-    bens_total = 450000 + 60000 + 3000
+    assets_total = 450000 + 60000 + 3000
 
     # -- a tela Bens: Imóveis, Veículos e Outros, cada um com o total
     await r.open(pg, "#/bens", ".mscreen.bens .zone")
@@ -94,7 +94,7 @@ async def body(r, p):
     await r.open(pg, "#/", ".tag")
     r.eq(txt(await pg.text_content(".tag-sub")), f"{n_house} itens em 7 cômodos e 3 bens", "a etiqueta diz quantos itens, cômodos e bens")
     val = int("".join(ch for ch in await pg.text_content(".tag-value") if ch.isdigit()))
-    r.eq(val, round(house_total + bens_total), "o patrimônio soma a casa e os bens")
+    r.eq(val, round(house_total + assets_total), "o patrimônio soma a casa e os bens")
     r.eq(await pg.evaluate("[...document.querySelectorAll('#home-bens .nm')].map(n => n.textContent)"),
          ["Apartamento na praia", "Carro hatch 2020", "Barco inflável"], "Início: Bens, do maior para o menor")
     r.check("Bens" not in await pg.evaluate("[...document.querySelectorAll('.rows .rn')].map(n => [...n.childNodes].find((x) => x.nodeType === 3 && x.data.trim()).textContent)"), "Bens não aparece entre os cômodos")
@@ -112,7 +112,7 @@ async def body(r, p):
     r.eq(sum(rc), n_house, "e conta só os itens da casa")
 
     # -- a ficha de um bem
-    await r.open(pg, f"#/i/{apto['id']}", "dialog.sheet h1")
+    await r.open(pg, f"#/i/{apt['id']}", "dialog.sheet h1")
     r.check("Onde" in txt(await pg.text_content("dialog.sheet .facts, dialog.sheet dl")), "a ficha diz Onde: Bens")
     props = [txt(t) for t in await pg.locator("dialog.sheet .props dt").all_text_contents()]
     r.check("Tipo" in props and "Categoria" not in props and await pg.locator('dialog.sheet .props a[href^="#/buscar?tipo=imoveis"]').count() == 1,
@@ -145,29 +145,29 @@ async def body(r, p):
     # Cada opção com o ícone dela; cada categoria com o pontinho na cor dela e, marcada, o fundo e a borda na cor dela
     ics = await pg.evaluate("""[...document.querySelectorAll('.sfilters .sf-grupo')].map(g => [g.querySelector('select').dataset.input,
       [...g.querySelectorAll('.pk')].map(b => b.querySelector('.cat-dot') ? 'cor:' + b.dataset.accent : (b.querySelector('use') || {getAttribute: () => ''}).getAttribute('href'))])""")
-    tipos = dict(ics)
-    r.eq(tipos["search-tipo"], ["#i-layers", "#i-package", "#i-home", "#i-car", "#i-gem"], "o Tipo: o ícone de cada tipo")
+    kinds = dict(ics)
+    r.eq(kinds["search-tipo"], ["#i-layers", "#i-package", "#i-home", "#i-car", "#i-gem"], "o Tipo: o ícone de cada tipo")
     # Cada cômodo com o pontinho na cor dele (como a categoria); o de todos com o ícone
-    r.check(tipos["search-room"][0] == "#i-layers" and len(tipos["search-room"]) > 1 and all(x.startswith("cor:") for x in tipos["search-room"][1:]),
-            f"o Cômodo: o de todos com o ícone e cada cômodo com o pontinho na cor dele ({tipos['search-room']})")
+    r.check(kinds["search-room"][0] == "#i-layers" and len(kinds["search-room"]) > 1 and all(x.startswith("cor:") for x in kinds["search-room"][1:]),
+            f"o Cômodo: o de todos com o ícone e cada cômodo com o pontinho na cor dele ({kinds['search-room']})")
     r.eq(await pg.evaluate("[...document.querySelectorAll('.ordenar [data-act=busca-ordem] use')].map(u => u.getAttribute('href'))"),
          ["#i-star", "#i-down", "#i-up", "#i-sort", "#i-clock", "#i-tag"], "o Ordenar por (1.207.0, fora dos Filtros): o ícone de cada ordem")
-    r.check(tipos["search-cat"][0] == "#i-layers" and all(x.startswith("cor:") and len(x) > 4 for x in tipos["search-cat"][1:]), f"a Categoria: o pontinho na cor de cada uma ({tipos['search-cat']})")
+    r.check(kinds["search-cat"][0] == "#i-layers" and all(x.startswith("cor:") and len(x) > 4 for x in kinds["search-cat"][1:]), f"a Categoria: o pontinho na cor de cada uma ({kinds['search-cat']})")
     v = await pg.locator('.sf-grupo:has([data-input="search-cat"]) [data-sf]').nth(1).get_attribute("data-sf")
     await pg.click(f'.sf-grupo:has([data-input="search-cat"]) [data-sf="{v}"]')
     await pg.wait_for_selector(f'.sf-grupo:has([data-input="search-cat"]) [data-sf="{v}"].on', timeout=4000)
     # A borda e o fundo do .pk mudam com a transição (0,15 s): no GitHub (o CI da 1.206.0 falhou só lá, [False, True]), a leitura logo depois do .on
     # pegava a borda no meio do caminho. Espera chegar na cor da categoria e então confere
-    TOM = """(v) => { const b = document.querySelector(`.sf-grupo:has([data-input="search-cat"]) [data-sf="${v}"]`), c = getComputedStyle(b);
+    TONE = """(v) => { const b = document.querySelector(`.sf-grupo:has([data-input="search-cat"]) [data-sf="${v}"]`), c = getComputedStyle(b);
       const i = document.createElement('i'); i.dataset.accent = b.dataset.accent; i.style.color = 'var(--a-edge)'; document.body.append(i); const borda = getComputedStyle(i).color; i.remove();
       const t = getComputedStyle(document.querySelector('.sf-grupo:has([data-input="search-tipo"]) .pk.on'));
       return [c.borderTopColor === borda, c.backgroundColor !== t.backgroundColor]; }"""
     try:
-        await pg.wait_for_function(f"(v) => ({TOM})(v).every(Boolean)", arg=v, timeout=3000)
+        await pg.wait_for_function(f"(v) => ({TONE})(v).every(Boolean)", arg=v, timeout=3000)
     except Exception:  # noqa: BLE001 - o r.eq abaixo diz o que veio
         pass
-    tom = await pg.evaluate(TOM, v)
-    r.eq(tom, [True, True], "a categoria marcada na cor dela, não na do app")
+    hue = await pg.evaluate(TONE, v)
+    r.eq(hue, [True, True], "a categoria marcada na cor dela, não na do app")
     await pg.click('.sf-grupo:has([data-input="search-cat"]) [data-sf=""]')
     await pg.wait_for_selector('.sf-grupo:has([data-input="search-cat"]) [data-sf=""].on', timeout=4000)
     await pg.select_option('[data-input="search-tipo"]', "imoveis")
@@ -187,8 +187,8 @@ async def body(r, p):
     await r.open(pg, "#/i/sal-001", "dialog.sheet h1")
     await pg.click('dialog.sheet [data-act="item-edit"]')
     await pg.wait_for_selector("#f-cat-g .pk", timeout=5000)
-    nomes = [txt(t) for t in await pg.locator("#f-cat-g .pk").all_text_contents()]
-    r.check(nomes and not any(n in ("Imóveis", "Veículos") for n in nomes), f"o item da casa sem Imóveis e Veículos ({nomes})")
+    names = [txt(t) for t in await pg.locator("#f-cat-g .pk").all_text_contents()]
+    r.check(names and not any(n in ("Imóveis", "Veículos") for n in names), f"o item da casa sem Imóveis e Veículos ({names})")
     await pg.keyboard.press("Escape"); await pg.wait_for_timeout(300)
 
     # -- o + de baixo, fora de Bens: Adicionar bem no menu
@@ -213,15 +213,15 @@ async def body(r, p):
     await pg.click("dialog.modal [data-ok]")
     await pg.locator(".toast", has_text="Movido para Bens").wait_for(timeout=5000)
     r.eq(next(i for i in r.data()["items"] if i["id"] == "sal-007")["room"], ben, "o item foi para Bens")
-    sal = next(i for i in r.data()["items"] if i["id"] == "sal-007")
+    salt = next(i for i in r.data()["items"] if i["id"] == "sal-007")
     await pg.locator(".toast button", has_text="Desfazer").click()
     await pg.wait_for_timeout(600)
     r.eq(next(i for i in r.data()["items"] if i["id"] == "sal-007")["room"], "sala", "Desfazer volta para a sala")
 
     # -- Editar um bem: sem Cômodo nem Categoria; Outro guarda a categoria que o item trouxe do cômodo
-    r.api("PUT", f"api/items/{sal['id']}", {"room": ben, "_base": next(i for i in r.data()["items"] if i["id"] == "sal-007")["updatedAt"]})
-    cat0, sal_zone = sal["cat"], next(i for i in d0["items"] if i["id"] == "sal-007").get("zone", "")
-    await r.open(pg, f"#/i/{sal['id']}", "dialog.sheet h1")
+    r.api("PUT", f"api/items/{salt['id']}", {"room": ben, "_base": next(i for i in r.data()["items"] if i["id"] == "sal-007")["updatedAt"]})
+    cat0, sal_zone = salt["cat"], next(i for i in d0["items"] if i["id"] == "sal-007").get("zone", "")
+    await r.open(pg, f"#/i/{salt['id']}", "dialog.sheet h1")
     await pg.click('dialog.sheet [data-act="item-edit"]')
     await pg.wait_for_selector("#f-name")
     r.eq(txt(await pg.text_content("dialog.modal .dlg-h h2")), "Editar bem", "a janela diz Editar bem")
@@ -232,14 +232,14 @@ async def body(r, p):
     await pg.click('[data-ed="save"]')
     await pg.locator(".toast", has_text="Alterações salvas").wait_for(timeout=5000)
     r.eq(next(i for i in r.data()["items"] if i["id"] == "sal-007")["cat"], cat0, "Outro de novo: a categoria que ele tinha continua")
-    await r.open(pg, f"#/i/{apto['id']}", "dialog.sheet h1")
+    await r.open(pg, f"#/i/{apt['id']}", "dialog.sheet h1")
     await pg.click('dialog.sheet [data-act="item-edit"]')
     await pg.wait_for_selector("#f-name")
     r.eq(await pg.get_attribute('.seg.tipo [data-v="imoveis"]', "aria-pressed"), "true", "o apartamento abre como Imóvel")
     await pg.click('.seg.tipo [data-v="veiculos"]')
     await pg.click('[data-ed="save"]')
     await pg.locator(".toast", has_text="Alterações salvas").wait_for(timeout=5000)
-    r.eq(next(i for i in r.data()["items"] if i["id"] == apto["id"])["cat"], "veiculos", "trocar o tipo grava a categoria")
+    r.eq(next(i for i in r.data()["items"] if i["id"] == apt["id"])["cat"], "veiculos", "trocar o tipo grava a categoria")
     cur = next(i for i in r.data()["items"] if i["id"] == "sal-007")
     r.api("PUT", "api/items/sal-007", {"room": "sala", "zone": sal_zone, "_base": cur["updatedAt"]})  # de volta, para o relatório
     await ctx.close()
@@ -270,8 +270,8 @@ async def body(r, p):
     r.check("do que há em casa" in txt(await pg.text_content("#g-rooms .lead")), "a parte de cada cômodo é do que há em casa")
     r.check("Veículos" not in txt(await pg.text_content("#g-cats")) and "Barco" not in txt(await pg.text_content("#g-top")), "categorias e mais valiosos só da casa")
     r.eq(txt(await pg.text_content("#g-bens h3")), "Bens", "o gráfico exclusivo dos bens")
-    nomes = await pg.evaluate("[...document.querySelectorAll('#g-bens .hb-n b')].map(b => b.textContent.trim())")
-    r.eq(nomes, [apto["name"]] + [i["name"] for i in sorted([x for x in r.data()["items"] if x["room"] == ben and x["id"] != apto["id"]], key=lambda x: -x["value"])],
+    names = await pg.evaluate("[...document.querySelectorAll('#g-bens .hb-n b')].map(b => b.textContent.trim())")
+    r.eq(names, [apt["name"]] + [i["name"] for i in sorted([x for x in r.data()["items"] if x["room"] == ben and x["id"] != apt["id"]], key=lambda x: -x["value"])],
          "cada bem, do maior para o menor")
     r.check(txt(await pg.text_content("#g-bens .lead")).startswith("Veículos são"), f"o tipo que mais vale ({txt(await pg.text_content('#g-bens .lead'))})")
     r.check("R$ 513.000 em bens" in txt(await pg.text_content(".kpis")), "o patrimônio do alto diz quanto está em bens")
@@ -311,7 +311,7 @@ async def body(r, p):
     r.check("em bens" not in txt(await pg.text_content(".kpis")), "o patrimônio do alto sem os bens")
     await r.open(pg, "#/relatorio", ".report")
     r.eq(await pg.locator(".rep-bens").count(), 0, "o relatório sem a seção Bens")
-    await r.open(pg, f"#/i/{sal['id']}", "dialog.sheet h1")
+    await r.open(pg, f"#/i/{salt['id']}", "dialog.sheet h1")
     await pg.click('dialog.sheet [data-act="item-move"]')
     await pg.wait_for_selector("#mv-room")
     r.check("Bens" not in await pg.evaluate("[...document.querySelectorAll('#mv-room option')].map(o => o.textContent)"), "Mover sem Bens")

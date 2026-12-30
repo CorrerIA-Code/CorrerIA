@@ -1,4 +1,4 @@
-"""Quadros prontos Cotas das integrações (todos os apps) e Próximo voo (AirLabs, cartão de embarque)."""
+"""Quadros prontos Limites das integrações (todos os apps) e Próximo voo (AirLabs, cartão de embarque)."""
 import datetime
 import json
 import os
@@ -9,20 +9,20 @@ APP = os.path.join(os.path.dirname(__file__), "..", "app")
 if APP not in sys.path:
     sys.path.insert(0, APP)
 
-from tests.base import QUADRO as quadro  # noqa: E402
+from tests.base import BOARD as board  # noqa: E402
 
 
-class TestQuadroCotasEVoo(unittest.TestCase):
+class TestQuotasAndFlightBoard(unittest.TestCase):
     def test_modelos_vis_e_extras(self):
-        self.assertIn("cotas", quadro.MODELO)
-        self.assertIn("voo", quadro.MODELO)
-        self.assertEqual(quadro.VIS["cotas"], "barras")
-        self.assertEqual(quadro.VIS["voo"], "voo")
-        self.assertEqual(quadro.IC_PAGINA["voo"], "voo")
-        self.assertIn("voo", quadro.EXTRAS)
+        self.assertIn("cotas", board.MODEL)
+        self.assertIn("voo", board.MODEL)
+        self.assertEqual(board.VIS["cotas"], "barras")
+        self.assertEqual(board.VIS["voo"], "voo")
+        self.assertEqual(board.IC_PAGE["voo"], "voo")
+        self.assertIn("voo", board.EXTRAS)
 
     def test_cotas_ordena_por_uso_e_alerta_80_por_cento(self):
-        dados = [
+        data = [
             {"app": "EconomIA", "apis": [
                 {"nome": "SerpApi", "periodo": "mes", "usadas": 210, "limite": 250, "restam": 40, "real": True},
                 {"nome": "Google (Places/Routes)", "periodo": "mes", "usadas": 15, "limite": None, "restam": None, "real": False},
@@ -34,7 +34,7 @@ class TestQuadroCotasEVoo(unittest.TestCase):
                 {"nome": "YouTube", "periodo": "dia", "usadas": 5, "limite": 100, "restam": 95, "real": False},
             ]},
         ]
-        ls = quadro._cotas(dados)
+        ls = board._quotas(data)
         self.assertTrue(ls[0]["destaque"])
         self.assertEqual((ls[0]["nome"], ls[0]["valor"]), ("1 integração perto do limite", ""), "1.158.0: o título já diz integrações")
         self.assertEqual(ls[0]["tom"], "atrasado")
@@ -52,19 +52,19 @@ class TestQuadroCotasEVoo(unittest.TestCase):
         # Quanto falta em frase, não «restam 95 · dia»
         self.assertEqual([x["valor"] for x in ls[1:4]], ["210 de 250 · restam 40 neste mês", "5 de 100 · restam 95 hoje", "35 de 1.000 · restam 965 neste mês"])
         self.assertEqual([x["cartao"]["pequeno"] for x in ls[1:]], ["Restam 40 neste mês", "Restam 95 hoje", "Restam 965 neste mês", "consultas neste mês"])
-        usou = lambda usadas, periodo: quadro._cotas([{"app": "CorrerIA", "apis": [{"nome": "X", "periodo": periodo, "usadas": usadas, "limite": 50}]}])[1]["valor"]  # noqa: E731
-        self.assertEqual([usou(49, "dia"), usou(50, "dia"), usou(50, "mes"), usou(49, "total"), usou(50, "total")],
+        did_use = lambda used, date_range: board._quotas([{"app": "CorrerIA", "apis": [{"nome": "X", "periodo": date_range, "usadas": used, "limite": 50}]}])[1]["valor"]  # noqa: E731
+        self.assertEqual([did_use(49, "dia"), did_use(50, "dia"), did_use(50, "mes"), did_use(49, "total"), did_use(50, "total")],
                          ["49 de 50 · resta 1 hoje", "50 de 50 · acabou hoje", "50 de 50 · acabou neste mês", "49 de 50 fontes · resta 1", "50 de 50 fontes · cheio"])
 
     def test_cotas_vazio_e_sem_consulta(self):
-        self.assertEqual(quadro._cotas([]), [quadro._nada("Nenhuma integração com chave configurada")])
-        ls = quadro._cotas([{"app": "InventarIA", "apis": [{"nome": "SerpApi", "periodo": "mes", "usadas": None, "limite": None, "restam": None}]}])
+        self.assertEqual(board._quotas([]), [board._nothing("Nenhuma integração com chave configurada")])
+        ls = board._quotas([{"app": "InventarIA", "apis": [{"nome": "SerpApi", "periodo": "mes", "usadas": None, "limite": None, "restam": None}]}])
         self.assertEqual((ls[0]["nome"], ls[0]["valor"]), ("1 integração em 1 módulo", ""))
         self.assertEqual(ls[1]["valor"], "Sem consulta ainda")
 
     def test_voo_contagem_rota_atraso_e_proximos(self):
-        agora = datetime.datetime(2026, 12, 20, 11, 0)
-        bruto = json.dumps({
+        now = datetime.datetime(2026, 12, 20, 11, 0)
+        raw = json.dumps({
             "tem_chave": True,
             "voos": [
                 {"id": "old", "codigo": "LA1000", "data": "2026-12-10", "status": {"situacao": "landed"}},
@@ -76,7 +76,7 @@ class TestQuadroCotasEVoo(unittest.TestCase):
                 {"id": "v2", "codigo": "LA3022", "data": "2026-12-26", "nota": "Volta", "status": None},
             ],
         })
-        ls = quadro._voo(bruto, agora=agora)
+        ls = board._flight(raw, now=now)
         self.assertEqual(len(ls), 2)
         v1 = ls[0]["voo"]
         self.assertEqual(v1["codigo"], "LA3021")
@@ -90,9 +90,9 @@ class TestQuadroCotasEVoo(unittest.TestCase):
         self.assertEqual(ls[1]["voo"]["falta"], "Faltam 6 dias")
 
     def test_voo_estados_especiais(self):
-        agora = datetime.datetime(2026, 12, 20, 11, 0)
+        now = datetime.datetime(2026, 12, 20, 11, 0)
         # Cancelado, em voo, atrasado, sem voos
-        bruto = json.dumps({
+        raw = json.dumps({
             "tem_chave": True,
             "voos": [
                 {"id": "c1", "codigo": "G31234", "data": "2026-12-20", "status": {
@@ -106,7 +106,7 @@ class TestQuadroCotasEVoo(unittest.TestCase):
                 {"id": "c3", "codigo": "LA9999", "data": "2026-12-21", "status": {"situacao": "cancelled"}},
             ],
         })
-        ls = quadro._voo(bruto, agora=agora)
+        ls = board._flight(raw, now=now)
         # Voo em andamento vem primeiro; atrasado e cancelado ficam em vermelho
         self.assertEqual(ls[0]["voo"]["codigo"], "AD4001")
         self.assertIn("pouso em 2h 10min", ls[0]["voo"]["falta"].lower())
@@ -117,32 +117,32 @@ class TestQuadroCotasEVoo(unittest.TestCase):
         self.assertEqual(ls[2]["voo"]["falta"], "Cancelado")
         self.assertEqual(ls[2]["tom"], "atrasado")
 
-        vazio = quadro._voo(json.dumps({"tem_chave": False, "voos": []}), agora=agora)
-        self.assertEqual(vazio, [quadro._nada("Configure a AirLabs no CronologIA")])
+        empty = board._flight(json.dumps({"tem_chave": False, "voos": []}), now=now)
+        self.assertEqual(empty, [board._nothing("Configure a AirLabs no CronologIA")])
 
     def test_paginas_renderiza_cotas_e_voo(self):
         q = {"ligado": True, "listas": [
-            {"id": "cotas", "nome": "Cotas das integrações", "pronta": "cotas", "bloco": "esq_baixo", "ligada": True, "sensores": []},
+            {"id": "cotas", "nome": "Limites das integrações", "pronta": "cotas", "bloco": "esq_baixo", "ligada": True, "sensores": []},
             {"id": "voo", "nome": "Próximo voo", "pronta": "voo", "bloco": "dir_baixo", "ligada": True, "sensores": []},
         ]}
         apps = {
             "correria:cotas": [{"app": "CronologIA", "apis": [{"nome": "AirLabs", "periodo": "mes", "usadas": 10, "limite": 1000, "restam": 990}]}],
             "cronologia:voos": json.dumps({"tem_chave": True, "voos": [{"id": "v1", "codigo": "LA3021", "data": "2099-01-10", "nota": "Ida"}]}),
         }
-        pags = {p["id"]: p for p in quadro.paginas(q, [], apps=apps)}
-        self.assertEqual(pags["cotas"]["vis"], "barras")
-        self.assertEqual(pags["voo"]["vis"], "voo")
-        self.assertEqual(pags["voo"]["ic"], "voo")
+        pgs = {p["id"]: p for p in board.board_pages(q, [], apps=apps)}
+        self.assertEqual(pgs["cotas"]["vis"], "barras")
+        self.assertEqual(pgs["voo"]["vis"], "voo")
+        self.assertEqual(pgs["voo"]["ic"], "voo")
 
     def test_cotas_direto_nos_graficos_e_ordem_dos_cartoes(self):
         import unittest.mock as mock
         import server as S  # noqa: E402
-        self.assertIsNotNone(S.CARTAO_RE.match("cotas"))
-        fake_cotas = [{"app": "CorrerIA", "apis": [{"nome": "YouTube", "periodo": "dia", "usadas": 12, "limite": 100, "restam": 88}]}]
-        with mock.patch.object(S, "quadro_cotas", return_value=fake_cotas), \
-             mock.patch.object(S, "agora_apps", return_value=([], None)), \
-             mock.patch.object(S, "quadro_estados", return_value=([], {})):
-            ag = S.agora_dados(None, forcar=True)
+        self.assertIsNotNone(S.CARD_RE.match("cotas"))
+        fake_quotas = [{"app": "CorrerIA", "apis": [{"nome": "YouTube", "periodo": "dia", "usadas": 12, "limite": 100, "restam": 88}]}]
+        with mock.patch.object(S, "quotas_board", return_value=fake_quotas), \
+             mock.patch.object(S, "now_apps", return_value=([], None)), \
+             mock.patch.object(S, "board_states", return_value=([], {})):
+            ag = S.now_data(None, force=True)
         self.assertIn("cotas", ag)
         self.assertEqual(ag["cotas"]["id"], "cotas")
         self.assertEqual(ag["cotas"]["vis"], "barras")
@@ -154,50 +154,50 @@ class TestQuadroCotasEVoo(unittest.TestCase):
         import unittest.mock as mock
         import server as S  # noqa: E402
         app = {"app": "odisseia", "nome": "OdisseIA", "ferramentas": "/api/integracao/ferramentas"}
-        with mock.patch.object(S, "quadro_cotas", return_value=[]), \
-             mock.patch.object(S, "agora_apps", return_value=([], None)), \
-             mock.patch.object(S, "quadro_estados", return_value=([], {})), \
-             mock.patch.object(S.APPS, "lista", return_value=[app]), \
-             mock.patch.dict(S._cotas_cache, {"t": 0.0, "v": [], "indo": False}):
-            ag = S.agora_dados(None, forcar=True)
-            self.assertEqual(ag["cotas"]["linhas"], [{"nome": "Nenhum módulo mandou as cotas", "valor": "", "nada": True}])
-            with mock.patch.dict(S._cotas_cache, {"v": None}):
-                self.assertEqual(S.agora_dados(None, forcar=True)["cotas"]["linhas"][0]["nome"], "Lendo as cotas dos módulos…")
-        with mock.patch.object(S, "quadro_cotas", return_value=[]), \
-             mock.patch.object(S, "agora_apps", return_value=([], None)), \
-             mock.patch.object(S, "quadro_estados", return_value=([], {})), \
-             mock.patch.object(S.APPS, "lista", return_value=[]):
-            self.assertNotIn("cotas", S.agora_dados(None, forcar=True), "sem nenhum app, a tela vazia leva aos Quadros")
+        with mock.patch.object(S, "quotas_board", return_value=[]), \
+             mock.patch.object(S, "now_apps", return_value=([], None)), \
+             mock.patch.object(S, "board_states", return_value=([], {})), \
+             mock.patch.object(S.APPS, "item_list", return_value=[app]), \
+             mock.patch.dict(S._quotas_cache, {"t": 0.0, "v": [], "indo": False}):
+            ag = S.now_data(None, force=True)
+            self.assertEqual(ag["cotas"]["linhas"], [{"nome": "Nenhum módulo mandou os limites", "valor": "", "nada": True}])
+            with mock.patch.dict(S._quotas_cache, {"v": None}):
+                self.assertEqual(S.now_data(None, force=True)["cotas"]["linhas"][0]["nome"], "Vendo os limites dos módulos…")
+        with mock.patch.object(S, "quotas_board", return_value=[]), \
+             mock.patch.object(S, "now_apps", return_value=([], None)), \
+             mock.patch.object(S, "board_states", return_value=([], {})), \
+             mock.patch.object(S.APPS, "item_list", return_value=[]):
+            self.assertNotIn("cotas", S.now_data(None, force=True), "sem nenhum app, a tela vazia leva aos Quadros")
         # vazio, lê de novo em 1 minuto (com cotas, em 10)
-        chamadas = []
-        with mock.patch.object(S, "TOKEN", "x"), mock.patch.object(S, "_buscar_cotas", side_effect=lambda forcar=False: chamadas.append(1)), \
+        calls = []
+        with mock.patch.object(S, "TOKEN", "x"), mock.patch.object(S, "_fetch_quotas", side_effect=lambda force=False: calls.append(1)), \
              mock.patch.object(S.threading, "Thread", side_effect=lambda target, daemon: mock.Mock(start=lambda: target())), \
-             mock.patch.dict(S._cotas_cache, {"t": S.time.time() - 61, "v": [], "indo": False}):
-            S.quadro_cotas()
-            self.assertEqual(len(chamadas), 1)
-        with mock.patch.object(S, "TOKEN", "x"), mock.patch.object(S, "_buscar_cotas", side_effect=lambda forcar=False: chamadas.append(1)), \
-             mock.patch.dict(S._cotas_cache, {"t": S.time.time() - 61, "v": [{"app": "OdisseIA", "apis": []}], "indo": False}):
-            S.quadro_cotas()
-            self.assertEqual(len(chamadas), 1, "com cotas, espera os 10 minutos")
+             mock.patch.dict(S._quotas_cache, {"t": S.time.time() - 61, "v": [], "indo": False}):
+            S.quotas_board()
+            self.assertEqual(len(calls), 1)
+        with mock.patch.object(S, "TOKEN", "x"), mock.patch.object(S, "_fetch_quotas", side_effect=lambda force=False: calls.append(1)), \
+             mock.patch.dict(S._quotas_cache, {"t": S.time.time() - 61, "v": [{"app": "OdisseIA", "apis": []}], "indo": False}):
+            S.quotas_board()
+            self.assertEqual(len(calls), 1, "com cotas, espera os 10 minutos")
 
     def test_1_150_1_o_registro_diz_qual_app_nao_mandou(self):
         import unittest.mock as mock
         import server as S  # noqa: E402
         from integrations import apps as A  # noqa: E402
         app = {"app": "odisseia", "nome": "OdisseIA", "ferramentas": "/api/integracao/ferramentas"}
-        ditos = []
-        with mock.patch.object(S, "ler_config", return_value={}), mock.patch.object(S, "log", side_effect=ditos.append), \
-             mock.patch.object(S.APPS, "lista", return_value=[app]), \
-             mock.patch.object(S.APPS, "ferramentas", side_effect=A.ErroApp("sem resposta")):
-            self.assertEqual(json.loads(S.texto_cotas())["apps"], [])
-        self.assertEqual(ditos, ["Cotas: o OdisseIA não mandou as ferramentas (sem resposta)"])
-        ditos.clear()
-        with mock.patch.object(S, "ler_config", return_value={}), mock.patch.object(S, "log", side_effect=ditos.append), \
-             mock.patch.object(S.APPS, "lista", return_value=[app]), \
-             mock.patch.object(S.APPS, "ferramentas", return_value={"ferramentas": [{"nome": "cotas"}]}), \
-             mock.patch.object(S.APPS, "usar", side_effect=A.ErroApp("demorou")):
-            S.texto_cotas()
-        self.assertEqual(ditos, ["Cotas: o OdisseIA não mandou as cotas (demorou)"])
+        spoken_list = []
+        with mock.patch.object(S, "load_config", return_value={}), mock.patch.object(S, "log", side_effect=spoken_list.append), \
+             mock.patch.object(S.APPS, "item_list", return_value=[app]), \
+             mock.patch.object(S.APPS, "tools", side_effect=A.AppError("sem resposta")):
+            self.assertEqual(json.loads(S.quotas_text())["apps"], [])
+        self.assertEqual(spoken_list, ["Cotas: o OdisseIA não mandou as ferramentas (sem resposta)"])
+        spoken_list.clear()
+        with mock.patch.object(S, "load_config", return_value={}), mock.patch.object(S, "log", side_effect=spoken_list.append), \
+             mock.patch.object(S.APPS, "item_list", return_value=[app]), \
+             mock.patch.object(S.APPS, "tools", return_value={"ferramentas": [{"nome": "cotas"}]}), \
+             mock.patch.object(S.APPS, "use", side_effect=A.AppError("demorou")):
+            S.quotas_text()
+        self.assertEqual(spoken_list, ["Cotas: o OdisseIA não mandou as cotas (demorou)"])
 
     def test_texto_cotas_real_com_youtube_notebook_e_chaves(self):
         import unittest.mock as mock
@@ -210,37 +210,37 @@ class TestQuadroCotasEVoo(unittest.TestCase):
             "claude_chave": "",
             "central_limites": {"gerar": 200, "buscar": 50, "embeddings": 60},
         }
-        with mock.patch.object(S, "ler_config", return_value=cfg), \
-             mock.patch.object(S.NB, "pronto", return_value=True), \
-             mock.patch.object(S.NB, "publico", return_value={"fontes": 12, "cheio": False, "cheio_em": 0}), \
-             mock.patch.object(S.CENTRAL, "usado", return_value=[{"app": "economia", "nome": "EconomIA", "servico": "buscar", "hoje": 7}]), \
-             mock.patch.object(S.APPS, "lista", return_value=[]):
-            dado = json.loads(S.texto_cotas())
-        nomes = [a["nome"] for a in dado["apps"][0]["apis"]]
-        self.assertIn("YouTube", nomes)
-        self.assertIn("Gemini Notebook", nomes)
-        self.assertTrue(any("Perguntas" in n for n in nomes))
-        self.assertTrue(any("Pesquisas (EconomIA)" in n for n in nomes))
+        with mock.patch.object(S, "load_config", return_value=cfg), \
+             mock.patch.object(S.NB, "is_ready", return_value=True), \
+             mock.patch.object(S.NB, "public_item", return_value={"fontes": 12, "cheio": False, "cheio_em": 0}), \
+             mock.patch.object(S.CENTRAL, "used", return_value=[{"app": "economia", "nome": "EconomIA", "servico": "buscar", "hoje": 7}]), \
+             mock.patch.object(S.APPS, "item_list", return_value=[]):
+            datum = json.loads(S.quotas_text())
+        names = [a["nome"] for a in datum["apps"][0]["apis"]]
+        self.assertIn("YouTube", names)
+        self.assertIn("Gemini Notebook", names)
+        self.assertTrue(any("Perguntas" in n for n in names))
+        self.assertTrue(any("Pesquisas (EconomIA)" in n for n in names))
 
     def test_texto_cotas_inclui_airlabs_da_cronologia(self):
         import unittest.mock as mock
         import server as S  # noqa: E402
-        self.assertIn("AirLabs", S.COTAS_F["descricao"])
-        self.assertIn("CronologIA", S.COTAS_F["descricao"])
-        crono_app = {"app": "cronologia", "nome": "CronologIA", "ferramentas": "/api/integracao/ferramentas"}
+        self.assertIn("AirLabs", S.QUOTAS_F["descricao"])
+        self.assertIn("CronologIA", S.QUOTAS_F["descricao"])
+        chrono_app = {"app": "cronologia", "nome": "CronologIA", "ferramentas": "/api/integracao/ferramentas"}
         airlabs_resp = json.dumps({
             "app": "CronologIA",
             "apis": [{"nome": "AirLabs", "periodo": "mes", "usadas": 12, "limite": 1000, "restam": 988, "real": False}],
         })
-        with mock.patch.object(S, "ler_config", return_value={}), \
-             mock.patch.object(S.APPS, "lista", return_value=[crono_app]), \
-             mock.patch.object(S.APPS, "ferramentas", return_value={"ferramentas": [{"nome": "cotas"}]}), \
-             mock.patch.object(S.APPS, "usar", return_value=airlabs_resp):
-            dado = json.loads(S.texto_cotas(forcar=True))
-        self.assertEqual(len(dado["apps"]), 1)
-        self.assertEqual(dado["apps"][0]["app"], "CronologIA")
-        self.assertEqual(dado["apps"][0]["apis"][0]["nome"], "AirLabs")
-        self.assertEqual(dado["apps"][0]["apis"][0]["usadas"], 12)
+        with mock.patch.object(S, "load_config", return_value={}), \
+             mock.patch.object(S.APPS, "item_list", return_value=[chrono_app]), \
+             mock.patch.object(S.APPS, "tools", return_value={"ferramentas": [{"nome": "cotas"}]}), \
+             mock.patch.object(S.APPS, "use", return_value=airlabs_resp):
+            datum = json.loads(S.quotas_text(force=True))
+        self.assertEqual(len(datum["apps"]), 1)
+        self.assertEqual(datum["apps"][0]["app"], "CronologIA")
+        self.assertEqual(datum["apps"][0]["apis"][0]["nome"], "AirLabs")
+        self.assertEqual(datum["apps"][0]["apis"][0]["usadas"], 12)
 
 
 if __name__ == "__main__":

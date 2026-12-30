@@ -7,38 +7,38 @@
 import { linksToText } from "../helpers/links.js";
 import { firstLine } from "../helpers/writing.js";
 
-export const APAGADOS = "apagados";
-export const FOLHAS = "folhas_antes";
-export const GUARDA = 30 * 86400000; // os apagados
-export const PARADA = 3600000; // uma folha parada há uma hora: o texto dela vira uma versão quando ela muda
-export const MAX_ITENS = 300;
-export const MAX_VERSOES = 5;
-export const MAX_LETRAS = 5e6; // em cada arquivo: o que passa disso sai, do mais velho para o mais novo
+export const DELETED_ONES = "apagados";
+export const SHEETS = "folhas_antes";
+export const STORES = 30 * 86400000; // os apagados
+export const STOP_POINT = 3600000; // uma folha parada há uma hora: o texto dela vira uma versão quando ela muda
+export const MAX_ITEMS = 300;
+export const MAX_VERSIONS = 5;
+export const MAX_LETTERS = 5e6; // em cada arquivo: o que passa disso sai, do mais velho para o mais novo
 
-const numero = (n) => Number.isFinite(n) && n > 0;
-const folhaOk = (p) => !!p && typeof p.id === "string" && typeof p.text === "string";
+const number = (n) => Number.isFinite(n) && n > 0;
+const sheetOk = (p) => !!p && typeof p.id === "string" && typeof p.text === "string";
 const itemOk = (x) =>
-  !!x && numero(x.em) && !!x.bloco && typeof x.bloco.id === "string" && Array.isArray(x.folhas) && x.folhas.every(folhaOk) && (x.tipo === "bloco" || (x.tipo === "folha" && x.folhas.length === 1));
-const idDe = (x) => (x.tipo === "bloco" ? x.bloco.id : x.folhas[0].id);
-const letras = (folhas) => folhas.reduce((n, p) => n + p.text.length, 0);
+  !!x && number(x.em) && !!x.bloco && typeof x.bloco.id === "string" && Array.isArray(x.folhas) && x.folhas.every(sheetOk) && (x.tipo === "bloco" || (x.tipo === "folha" && x.folhas.length === 1));
+const idOf = (x) => (x.tipo === "bloco" ? x.bloco.id : x.folhas[0].id);
+const letters = (sheets) => sheets.reduce((n, p) => n + p.text.length, 0);
 
-export class Guardados {
+export class Stored {
   /** banco: o shared/database.js; agora: o relógio (os testes trocam). */
-  constructor(banco, log, { agora = () => Date.now() } = {}) {
-    this.banco = banco;
+  constructor(bank, log, { agora: now = () => Date.now() } = {}) {
+    this.banco = bank;
     this.log = log;
-    this.agora = agora;
+    this.agora = now;
     this.sujos = new Set();
     this.itens = [];
     this.folhas = new Map(); // o id da folha -> [{em, text}], da mais nova para a mais velha
-    this.faltaLer = new Set([APAGADOS, FOLHAS]);
-    banco.aoRefazer.push(() => {
-      this.sujos = new Set([APAGADOS, FOLHAS]);
+    this.faltaLer = new Set([DELETED_ONES, SHEETS]);
+    bank.aoRefazer.push(() => {
+      this.sujos = new Set([DELETED_ONES, SHEETS]);
       this.gravar();
     });
-    for (const doc of [APAGADOS, FOLHAS]) {
+    for (const doc of [DELETED_ONES, SHEETS]) {
       try {
-        this._ler(doc);
+        this._read(doc);
       } catch (err) {
         log.warn(`Não consegui ler ${doc}: ${err.message}. Tento de novo antes de gravar.`);
       }
@@ -46,14 +46,14 @@ export class Guardados {
   }
 
   /** O que está no banco entra na memória, uma vez, atrás do que já estiver nela. */
-  _ler(doc) {
+  _read(doc) {
     if (!this.faltaLer.has(doc)) return;
-    const { itens, folhas } = this.banco.lerSe(doc);
-    if (doc === APAGADOS) this.itens.push(...(Array.isArray(itens) ? itens : []).filter((x) => itemOk(x) && !this.itens.some((y) => idDe(y) === idDe(x))));
+    const { itens: items, folhas: sheets } = this.banco.lerSe(doc);
+    if (doc === DELETED_ONES) this.itens.push(...(Array.isArray(items) ? items : []).filter((x) => itemOk(x) && !this.itens.some((y) => idOf(y) === idOf(x))));
     else
-      for (const [id, l] of Object.entries(folhas && typeof folhas === "object" ? folhas : {})) {
-        const boas = (Array.isArray(l) ? l : []).filter((v) => v && numero(v.em) && typeof v.text === "string");
-        if (boas.length && !this.folhas.has(id)) this.folhas.set(id, boas.slice(0, MAX_VERSOES));
+      for (const [id, l] of Object.entries(sheets && typeof sheets === "object" ? sheets : {})) {
+        const good = (Array.isArray(l) ? l : []).filter((v) => v && number(v.em) && typeof v.text === "string");
+        if (good.length && !this.folhas.has(id)) this.folhas.set(id, good.slice(0, MAX_VERSIONS));
       }
     this.faltaLer.delete(doc);
   }
@@ -61,33 +61,33 @@ export class Guardados {
   // ------------------------------------------------------------ Apagados
 
   /** Uma folha ou um bloco (com as folhas dele) que saiu da casa. Uma folha em branco e sem horário não entra. */
-  apagou(tipo, bloco, folhas, marcas = {}) {
-    if (!bloco || (tipo === "folha" && !folhas[0].text.trim() && !(folhas[0].times || []).length)) return;
-    const item = { tipo, em: this.agora(), bloco: { ...bloco }, folhas, marcas };
-    let soma = 0;
-    this.itens = [item, ...this.itens.filter((x) => idDe(x) !== idDe(item))]
-      .slice(0, MAX_ITENS)
-      .filter((x) => x === item || (soma += letras(x.folhas)) + letras(folhas) <= MAX_LETRAS);
-    this.sujos.add(APAGADOS);
+  didDelete(kind, block, sheets, brands = {}) {
+    if (!block || (kind === "folha" && !sheets[0].text.trim() && !(sheets[0].times || []).length)) return;
+    const item = { tipo: kind, em: this.agora(), bloco: { ...block }, folhas: sheets, marcas: brands };
+    let total = 0;
+    this.itens = [item, ...this.itens.filter((x) => idOf(x) !== idOf(item))]
+      .slice(0, MAX_ITEMS)
+      .filter((x) => x === item || (total += letters(x.folhas)) + letters(sheets) <= MAX_LETTERS);
+    this.sujos.add(DELETED_ONES);
   }
 
   /** Os que a casa (data) não tem e que ainda não fizeram 30 dias, do mais novo para o mais velho. */
   fora(data) {
-    const blocos = new Set(data.blocks.map((b) => b.id));
-    const folhas = new Set(data.pages.map((p) => p.id));
-    const limite = this.agora() - GUARDA;
-    return this.itens.filter((x) => x.em > limite && !(x.tipo === "bloco" ? blocos : folhas).has(idDe(x)));
+    const blocks = new Set(data.blocks.map((b) => b.id));
+    const sheets = new Set(data.pages.map((p) => p.id));
+    const limit = this.agora() - STORES;
+    return this.itens.filter((x) => x.em > limit && !(x.tipo === "bloco" ? blocks : sheets).has(idOf(x)));
   }
 
   /** O apagado com esse id (o da folha ou o do bloco). */
   acha(id, data) {
-    return this.fora(data).find((x) => idDe(x) === id);
+    return this.fora(data).find((x) => idOf(x) === id);
   }
 
   /** Para a janela Apagados, sem os textos: [{id, tipo, nome, bloco, folhas, em}]. */
   lista(data) {
     return this.fora(data).map((x) => ({
-      id: idDe(x),
+      id: idOf(x),
       tipo: x.tipo,
       nome: x.tipo === "bloco" ? x.bloco.name : firstLine(linksToText(x.folhas[0].text)).slice(0, 120) || "Folha em branco",
       bloco: x.bloco.name,
@@ -99,12 +99,12 @@ export class Guardados {
   // ------------------------------------------------------------ Versões desta folha
 
   /** O texto da folha vai mudar: o de agora vira uma versão, se ela ficou parada uma hora (`sempre`: também sem isso). */
-  vaiMudar(page, sempre = false) {
-    if (!page.text.trim() || (!sempre && this.agora() - page.updated < PARADA)) return;
-    const antes = this.folhas.get(page.id) || [];
-    this.folhas.set(page.id, [{ em: page.updated, text: page.text }, ...antes.filter((v) => v.em !== page.updated && v.text !== page.text)].slice(0, MAX_VERSOES));
-    this._cabe();
-    this.sujos.add(FOLHAS);
+  willChange(page, always = false) {
+    if (!page.text.trim() || (!always && this.agora() - page.updated < STOP_POINT)) return;
+    const before = this.folhas.get(page.id) || [];
+    this.folhas.set(page.id, [{ em: page.updated, text: page.text }, ...before.filter((v) => v.em !== page.updated && v.text !== page.text)].slice(0, MAX_VERSIONS));
+    this._fits();
+    this.sujos.add(SHEETS);
   }
 
   /** As versões da folha, da mais nova para a mais velha, sem a igual ao texto de agora: [{em, text}]. */
@@ -112,15 +112,15 @@ export class Guardados {
     return (this.folhas.get(page.id) || []).filter((v) => v.text !== page.text);
   }
 
-  _cabe() {
-    const todas = [...this.folhas].flatMap(([id, l]) => l.map((v) => ({ id, v })));
-    let soma = letras(todas.map((x) => x.v));
-    if (soma <= MAX_LETRAS) return;
-    for (const { id, v } of todas.sort((a, b) => a.v.em - b.v.em)) {
-      if (soma <= MAX_LETRAS) return;
-      soma -= v.text.length;
-      const ficam = this.folhas.get(id).filter((x) => x !== v);
-      if (ficam.length) this.folhas.set(id, ficam);
+  _fits() {
+    const everyOne = [...this.folhas].flatMap(([id, l]) => l.map((v) => ({ id, v })));
+    let total = letters(everyOne.map((x) => x.v));
+    if (total <= MAX_LETTERS) return;
+    for (const { id, v } of everyOne.sort((a, b) => a.v.em - b.v.em)) {
+      if (total <= MAX_LETTERS) return;
+      total -= v.text.length;
+      const theyStay = this.folhas.get(id).filter((x) => x !== v);
+      if (theyStay.length) this.folhas.set(id, theyStay);
       else this.folhas.delete(id);
     }
   }
@@ -129,24 +129,24 @@ export class Guardados {
 
   /** Sai o que voltou para a casa, o que fez 30 dias e as versões, também de 30 dias, das folhas que não existem mais. */
   limpa(data) {
-    const ficam = this.fora(data);
-    if (ficam.length !== this.itens.length) {
-      this.itens = ficam;
-      this.sujos.add(APAGADOS);
+    const theyStay = this.fora(data);
+    if (theyStay.length !== this.itens.length) {
+      this.itens = theyStay;
+      this.sujos.add(DELETED_ONES);
     }
     const ids = new Set([...data.pages, ...this.itens.flatMap((x) => x.folhas)].map((p) => p.id));
-    const limite = this.agora() - GUARDA;
+    const limit = this.agora() - STORES;
     for (const [id, l] of this.folhas) {
-      if (ids.has(id) || l[0].em > limite) continue;
+      if (ids.has(id) || l[0].em > limit) continue;
       this.folhas.delete(id);
-      this.sujos.add(FOLHAS);
+      this.sujos.add(SHEETS);
     }
   }
 
   /** Começar do zero. */
   zerar() {
-    if (this.itens.length) this.sujos.add(APAGADOS);
-    if (this.folhas.size) this.sujos.add(FOLHAS);
+    if (this.itens.length) this.sujos.add(DELETED_ONES);
+    if (this.folhas.size) this.sujos.add(SHEETS);
     for (const doc of this.faltaLer) this.sujos.add(doc);
     this.faltaLer.clear();
     this.itens = [];
@@ -156,9 +156,9 @@ export class Guardados {
   gravar() {
     for (const doc of [...this.sujos]) {
       try {
-        this._ler(doc);
+        this._read(doc);
         // com o id no registro, cada apagado é sempre a mesma linha do banco
-        this.banco.gravar(doc, doc === APAGADOS ? { versao: 1, itens: this.itens.map((x) => ({ id: idDe(x), ...x })) } : { versao: 1, folhas: Object.fromEntries(this.folhas) });
+        this.banco.gravar(doc, doc === DELETED_ONES ? { versao: 1, itens: this.itens.map((x) => ({ id: idOf(x), ...x })) } : { versao: 1, folhas: Object.fromEntries(this.folhas) });
         this.sujos.delete(doc);
       } catch (err) {
         this.log.warn(`Não consegui gravar ${doc}: ${err.message}`);

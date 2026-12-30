@@ -1,13 +1,13 @@
 // Mais e Configurações: as listas, as repetições, as opções, a aparência e os avisos do que vence hoje. Mixed into <resolvia-panel>.
 import { html, nothing, repeat, live } from "../../vendor/lit-all.min.js";
-import { rotulo } from "../../../rootfs/app/services/repeat-types.js";
+import { label } from "../../../rootfs/app/services/repeat-types.js";
 import { themePicker, colorPicker } from "../shared/look.js";
-import { PALETTE, colorById, colorVars, plural, timeSlots, soNumero, naoDeu } from "../helpers/util.js";
-import { temHA } from "../shared/basics.js";
+import { PALETTE, colorById, colorVars, plural, timeSlots, numberOnly, failedMsg } from "../helpers/util.js";
+import { hasHA } from "../shared/basics.js";
 import { THEME_KEY, icon, store } from "../core/keys.js";
 
 // As linhas do Mais que são também uma linha da barra lateral; com ela à vista (o styles.js, 1000 px), ficam só lá
-const NA_LATERAL = ["/graficos", "/relatorio"];
+const IN_SIDEBAR = ["/graficos", "/relatorio"];
 
 export const SettingsScreen = (Base) => class extends Base {
   _setTheme(theme) {
@@ -23,7 +23,7 @@ export const SettingsScreen = (Base) => class extends Base {
         <div class="panel more-menu" role="navigation" aria-label="Mais">
           <ul>
             ${this._moreRows().map(
-              ([path, ic, title, text]) => html`<li class=${NA_LATERAL.includes(path) ? "na-lateral" : ""}>
+              ([path, ic, title, text]) => html`<li class=${IN_SIDEBAR.includes(path) ? "na-lateral" : ""}>
                 <button class="more-row" @click=${() => this._openFromMenu(path)}>
                   <span class="mais-ic" aria-hidden="true">${icon(ic)}</span>
                   <span class="mb"><b>${title}</b><span>${text}</span></span>
@@ -61,17 +61,17 @@ export const SettingsScreen = (Base) => class extends Base {
       this._haptic("light");
       this._go(this._configPath(k), true, history.state && history.state.rvUp ? { rvUp: true } : null);
     };
-    const integracoes = () => html`${this._renderRewardsPanel()} ${this._renderRoomsPanel()} ${this._renderFolhasPanel()} ${this._renderCorreriaPanel()} ${this._renderAiPanel()} ${this.hass.resolvia && this._aiOn() ? this._renderMemoriaIa() : nothing} ${this.hass.resolvia && this.hass.resolvia.voiceStatus && this._aiOn() ? this._renderVoicePanel() : nothing} ${this.hass.resolvia && this._aiOn() ? this._renderUsage() : nothing} ${this._renderSensorsPanel()}`;
-    // Com algo escrito no campo, os cartões de todas as abas, um embaixo do outro, sem as abas; o filtro é pelo texto de cada cartão (_buscaConfig)
-    const busca = this._buscando("config");
-    const de = { integracoes, dados: () => this._renderDataPanel(), aparencia: () => this._renderAppearanceTab(), opcoes: () => this._renderOptionsTab() };
+    const integrations = () => html`${this._renderRewardsPanel()} ${this._renderRoomsPanel()} ${this._renderSheetsPanel()} ${this._renderCorreriaPanel()} ${this._renderAiPanel()} ${this.hass.resolvia && this._aiOn() ? this._renderAiMemory() : nothing} ${this.hass.resolvia && this.hass.resolvia.voiceStatus && this._aiOn() ? this._renderVoicePanel() : nothing} ${this.hass.resolvia && this._aiOn() ? this._renderUsage() : nothing} ${this._renderSensorsPanel()}`;
+    // Com algo escrito no campo, os cartões de todas as abas, um embaixo do outro, sem as abas; o filtro é pelo texto de cada cartão (_searchConfig)
+    const search = this._searching("config");
+    const src = { integracoes: integrations, dados: () => this._renderDataPanel(), aparencia: () => this._renderAppearanceTab(), opcoes: () => this._renderOptionsTab() };
     // O Abrir tudo e o Fechar tudo desenham todas as abas por um instante (_cfgTodas), para valer em todas
-    const body = busca || this._cfgTodas ? tabs.map(([k]) => (de[k] || de.opcoes)()) : (de[tab] || de.opcoes)();
+    const body = search || this._cfgTodas ? tabs.map(([k]) => (src[k] || src.opcoes)()) : (src[tab] || src.opcoes)();
     return html`
       <section class="page config-page">
         ${this._renderPageHead("Configurações", null, true)}
-        ${this._buscaCampo("config", "Procurar", false, this._dobrarTudo(".panel > .mais-head", false, 1, true))}${this._buscaNada("config", "config-nada")}
-        ${busca
+        ${this._searchField("config", "Procurar", false, this._foldAll(".panel > .mais-head", false, 1, true))}${this._searchNothing("config", "config-nada")}
+        ${search
           ? html`<div class="config-tudo cfg-pares">${body}</div>`
           : html`<div class="tabs-wrap"><div class="seg compact more-tabs" role="tablist" aria-label="Seções de Configurações" @scroll=${() => this._markTabs()}>
           ${tabs.map(([k, label, ic]) => html`<button class=${tab === k ? "on" : ""} role="tab" aria-selected=${tab === k ? "true" : "false"} @click=${() => go(k)}>${icon(ic)}<span>${label}</span></button>`)}
@@ -90,9 +90,9 @@ export const SettingsScreen = (Base) => class extends Base {
   _renderListsTab() {
     const sw = (on, label, ev) => html`<label class="switch"><input type="checkbox" switch role="switch" .checked=${on} @change=${ev} aria-label=${label} /><span class="track"></span></label>`;
     // the ones turned off go last, folded under Inativas; A busca rápida filtra pelo nome
-    const acha = (l) => this._casa("listas", l.name, l.group || "");
-    const off = this._L.filter((l) => l.hidden && acha(l));
-    const on = this._L.filter((l) => !l.hidden && acha(l));
+    const finds = (l) => this._matches("listas", l.name, l.group || "");
+    const off = this._L.filter((l) => l.hidden && finds(l));
+    const on = this._L.filter((l) => !l.hidden && finds(l));
     const row = (l) => html`
       <div class="row ${l.hidden ? "inact" : ""}" data-resultado style=${colorVars(l.color, this._dark)}>
         <button class="tile ${l.icon ? "" : "sem"}" @click=${() => this._openCustomize(l)} aria-label="Personalizar ${l.name}">${l.icon ? icon(l.icon) : nothing}</button>
@@ -105,24 +105,24 @@ export const SettingsScreen = (Base) => class extends Base {
     `;
     // O cartão Ativas e, com alguma desligada, o Inativas embaixo, fechado de início; o Abrir tudo e o Fechar tudo dos dois ao lado do Procurar (sem
     // a busca, na linha fina)
-    const buscando = this._buscando("listas");
-    const cab = (ic, titulo, n) => html`<div class="mais-head"><span class="mais-ic" aria-hidden="true">${icon(ic)}</span><h2>${titulo}</h2><small class="mh-count">${n}</small></div>`;
-    const dobrar = this._dobrarTudo(".lists-panel > .mais-head", this._L.length < 2);
+    const searching = this._searching("listas");
+    const hdr = (ic, title, n) => html`<div class="mais-head"><span class="mais-ic" aria-hidden="true">${icon(ic)}</span><h2>${title}</h2><small class="mh-count">${n}</small></div>`;
+    const fold = this._foldAll(".lists-panel > .mais-head", this._L.length < 2);
     return html`
-        ${this._L.length > 1 ? this._buscaCampo("listas", "Procurar lista", !on.length && !off.length, dobrar) : dobrar}
-        ${on.length || !buscando
+        ${this._L.length > 1 ? this._searchField("listas", "Procurar lista", !on.length && !off.length, fold) : fold}
+        ${on.length || !searching
           ? html`<section class="panel lists-panel" id="listas-ativas" data-resultados>
-              ${cab("list-checks", "Ativas", on.length)}
+              ${hdr("list-checks", "Ativas", on.length)}
               ${on.length ? repeat(on, (l) => l.id, row) : html`<div class="row"><div class="hint">${this._L.length ? "Nenhuma lista ativa." : "Nenhuma lista encontrada."}</div></div>`}
               ${/* O Adicionar do alto e o + da barra criam a lista aqui; o Nova lista no fim, só sem nenhuma lista */ ""}
               ${this._L.length ? nothing : this._renderNewList()}
             </section>`
           : nothing}
         ${off.length
-          ? html`<section class="panel lists-panel inativas ${buscando ? "buscando" : ""}" id="listas-inativas" data-inicio-fechado data-resultados>${cab("eye-off", "Inativas", off.length)}${repeat(off, (l) => l.id, row)}</section>`
+          ? html`<section class="panel lists-panel inativas ${searching ? "buscando" : ""}" id="listas-inativas" data-inicio-fechado data-resultados>${hdr("eye-off", "Inativas", off.length)}${repeat(off, (l) => l.id, row)}</section>`
           : nothing}
 
-        ${temHA() && this.hass.user && this.hass.user.is_admin
+        ${hasHA() && this.hass.user && this.hass.user.is_admin
           ? html`<div class="panel">
               <button class="row" @click=${() => this._openInHA("/todo")}>
                 <span class="tile" style=${colorVars(colorById("grafite"), this._dark)}>${icon("external-link")}</span>
@@ -156,7 +156,7 @@ export const SettingsScreen = (Base) => class extends Base {
                 ? nothing
                 : html`<div class="sub-op"><div class="sub-box rep-list ${on ? "" : "paused"}" id="repetem">
                     <div class="sub-tit">${icon("rotate-ccw", "lbl-ic")}<span>Tarefas que se repetem</span>${n ? html`<small>${n}</small>` : nothing}</div>
-                    ${n < 2 ? nothing : this._buscaCampo("repete", "Procurar tarefa", n > 0 && !this._rules.some((r) => this._casa("repete", r.summary || r.match, (this._list(r.entity_id) || {}).name || "")))}
+                    ${n < 2 ? nothing : this._searchField("repete", "Procurar tarefa", n > 0 && !this._rules.some((r) => this._matches("repete", r.summary || r.match, (this._list(r.entity_id) || {}).name || "")))}
                     ${!on && n
                       ? html`<p class="panel-lead">Não voltam mais sozinhas. Apague para limpar.</p>
                           <div class="btn-row sec-actions"><button class="btn danger sm" @click=${() => this._confirmClearRules(false)}>${icon("trash")}Apagar ${plural(n, "repetição", "repetições")}</button></div>`
@@ -164,12 +164,12 @@ export const SettingsScreen = (Base) => class extends Base {
                     ${n
                       ? html`<div data-resultados>${this._rules.map((r) => {
                           const l = this._list(r.entity_id);
-                          if (!l || !this._casa("repete", r.summary || r.match, l.name)) return nothing;
+                          if (!l || !this._matches("repete", r.summary || r.match, l.name)) return nothing;
                           return html`<div class="row" data-resultado style=${colorVars(l.color, this._dark)}>
                             <span class="tile">${icon("repeat")}</span>
                             <button class="grow" data-abre style="text-align:left" @click=${() => this._go(`/lista/${l.id}`)}>
                               <div class="label">${r.summary || r.match}</div>
-                              <div class="hint">${l.name} · ${rotulo(r)}${!on ? " · desligada" : r.reopen_at ? ` · ${this._voltaDe(r)}` : ""}</div>
+                              <div class="hint">${l.name} · ${label(r)}${!on ? " · desligada" : r.reopen_at ? ` · ${this._returnOf(r)}` : ""}</div>
                             </button>
                             <button class="icon-btn" style="color:var(--rv-muted)" aria-label="Parar de repetir" @click=${() => this._setRule(r.entity_id, { uid: r.uid, summary: r.match || r.summary, days: null })}>${icon("x")}</button>
                           </div>`;
@@ -197,11 +197,11 @@ export const SettingsScreen = (Base) => class extends Base {
         this._closeSheet();
         try {
           await this.hass.callWS({ type: "resolvia/recurring/clear" });
-          const desligou = turnOff && (await this._saveAppPrefs({ repeat_on: false })) !== false;
+          const didDisable = turnOff && (await this._saveAppPrefs({ repeat_on: false })) !== false;
           this._haptic("warning");
-          this._showToast(`${plural(n, "repetição apagada", "repetições apagadas")}${desligou ? " · repetição desligada" : ""}`);
+          this._showToast(`${plural(n, "repetição apagada", "repetições apagadas")}${didDisable ? " · repetição desligada" : ""}`);
         } catch (err) {
-          this._showToast(naoDeu("Não consegui apagar as repetições.", err));
+          this._showToast(failedMsg("Não consegui apagar as repetições.", err));
         }
       },
     });
@@ -242,7 +242,7 @@ export const SettingsScreen = (Base) => class extends Base {
         ${this._renderNoAgoraOption(sw)}
         ${this._renderExternalOption(sw)}
         ${this._renderRulesPanels()}
-        ${this._renderAcesso()}
+        ${this._renderAccess()}
         ${this._renderShortcut()}
     `;
   }
@@ -264,9 +264,9 @@ export const SettingsScreen = (Base) => class extends Base {
     const chosen = this._alertChosen();
     const isOn = (p) => !chosen || chosen.includes(p.id);
     const without = (people || []).filter((p) => isOn(p) && !p.phone).map((p) => p.name);
-    const antes = this._app("due_alert_days", 0) || 0;
-    const outro = this._antesOutro || (antes && antes !== 1 && antes !== 3);
-    const why = !people ? "" : !me && temHA() ? "Sua conta não está ligada a uma pessoa no Home Assistant." : !me || !me.phone ? window.appsDoSite.casa().semCelular : "";
+    const before = this._app("due_alert_days", 0) || 0;
+    const other = this._antesOutro || (before && before !== 1 && before !== 3);
+    const why = !people ? "" : !me && hasHA() ? "Sua conta não está ligada a uma pessoa no Home Assistant." : !me || !me.phone ? window.appsDoSite.casa().semCelular : "";
     return html`<div class="row">
         <div class="grow"><div class="label">${icon("bell", "lbl-ic")}Avisar o que vence hoje</div><div class="hint" style="white-space:normal">Cada pessoa recebe no celular os itens das listas dela e das listas de todos.</div></div>
         ${sw(on, "Avisar o que vence hoje", (e) => this._saveAppPrefs({ due_alert: e.target.checked ? true : null }))}
@@ -286,17 +286,17 @@ export const SettingsScreen = (Base) => class extends Base {
               <span class="flabel" id="alerta-antes">${icon("calendar-clock", "lbl-ic")}Quando avisar</span>
               <div class="due-who" role="radiogroup" aria-labelledby="alerta-antes">
                 ${[[0, "No dia", "sun"], [1, "Na véspera", "sunrise"], [3, "3 dias antes", "calendar-days"]].map(
-                  ([n, nome, ic]) => html`<button type="button" class="pick ${!outro && antes === n ? "on" : ""}" role="radio" aria-checked=${!outro && antes === n ? "true" : "false"} @click=${() => this._mudaAntes(n)}>${icon(ic)}<span>${nome}</span></button>`,
+                  ([n, name, ic]) => html`<button type="button" class="pick ${!other && before === n ? "on" : ""}" role="radio" aria-checked=${!other && before === n ? "true" : "false"} @click=${() => this._changeBefore(n)}>${icon(ic)}<span>${name}</span></button>`,
                 )}
-                <button type="button" class="pick ${outro ? "on" : ""}" role="radio" aria-checked=${outro ? "true" : "false"} @click=${() => this._mudaAntes(antes || 7, true)}>${icon("pencil")}<span>Outro</span></button>
+                <button type="button" class="pick ${other ? "on" : ""}" role="radio" aria-checked=${other ? "true" : "false"} @click=${() => this._changeBefore(before || 7, true)}>${icon("pencil")}<span>Outro</span></button>
               </div>
-              ${outro
+              ${other
                 ? html`<div class="time-row">
-                    <input type="text" inputmode="numeric" maxlength="2" class="num" aria-label="Quantos dias antes" .value=${live(String(antes))} @input=${soNumero} @change=${(e) => this._mudaAntes(Math.max(1, Math.min(30, parseInt(e.target.value, 10) || antes)), true)} />
-                    <span class="tl">${antes === 1 ? "dia" : "dias"} antes</span>
+                    <input type="text" inputmode="numeric" maxlength="2" class="num" aria-label="Quantos dias antes" .value=${live(String(before))} @input=${numberOnly} @change=${(e) => this._changeBefore(Math.max(1, Math.min(30, parseInt(e.target.value, 10) || before)), true)} />
+                    <span class="tl">${before === 1 ? "dia" : "dias"} antes</span>
                   </div>`
                 : nothing}
-              ${antes ? html`<div class="field-hint">${icon("info")}<span>Um aviso só, com o que vence hoje e o que vence ${antes === 1 ? "amanhã" : `em ${antes} dias`}.</span></div>` : nothing}
+              ${before ? html`<div class="field-hint">${icon("info")}<span>Um aviso só, com o que vence hoje e o que vence ${before === 1 ? "amanhã" : `em ${before} dias`}.</span></div>` : nothing}
             </div>
             <div class="field">
               <span class="flabel">${icon("users", "lbl-ic")}Quem recebe</span>
@@ -306,12 +306,12 @@ export const SettingsScreen = (Base) => class extends Base {
                 ? html`<p class="field-hint">Procurando as pessoas da casa…</p>`
                 : people.length
                   ? html`<div class="due-who" role="group" aria-label="Quem recebe">${people.map(
-                      (p) => html`<button type="button" class="dw ${isOn(p) ? "on" : ""} ${p.phone ? "" : "off"} ${this._pessoaCor(p.name) ? "cor" : ""}" style=${this._pessoaCor(p.name)} aria-pressed=${isOn(p) ? "true" : "false"} @click=${() => this._toggleAlertPerson(p)}>${icon("user-round")}<b>${p.name}</b>${p.phone ? nothing : html`<span>sem celular</span>`}</button>`,
+                      (p) => html`<button type="button" class="dw ${isOn(p) ? "on" : ""} ${p.phone ? "" : "off"} ${this._personColor(p.name) ? "cor" : ""}" style=${this._personColor(p.name)} aria-pressed=${isOn(p) ? "true" : "false"} @click=${() => this._toggleAlertPerson(p)}>${icon("user-round")}<b>${p.name}</b>${p.phone ? nothing : html`<span>sem celular</span>`}</button>`,
                     )}</div>
                     ${without.length
                       ? html`<p class="field-hint">${icon("info")}<span>Sem celular para ${list(without)}: ${window.appsDoSite.casa().comoLigar}</span></p>`
                       : nothing}`
-                  : html`<p class="field-hint">${icon("info")}<span>${temHA() ? "Nenhuma pessoa da casa no Home Assistant." : "Nenhuma pessoa cadastrada no site."}</span></p>`}
+                  : html`<p class="field-hint">${icon("info")}<span>${hasHA() ? "Nenhuma pessoa da casa no Home Assistant." : "Nenhuma pessoa cadastrada no site."}</span></p>`}
             </div>
             <button class="btn outline remind-test" ?disabled=${!me || !me.phone} @click=${() => this._testDueAlert()}>${icon("send")}Testar no meu celular</button>
             ${/* o porquê na tela, embaixo do botão: no celular o title não aparece (a skill textos, regra 6) */ ""}${why ? html`<p class="field-hint test-why">${icon("info")}<span>${why}</span></p>` : nothing}
@@ -320,9 +320,9 @@ export const SettingsScreen = (Base) => class extends Base {
   }
 
   /** Quando avisar: quantos dias antes; outro: o campo livre fica à vista, também com um número dos botões. */
-  _mudaAntes(n, outro = false) {
+  _changeBefore(n, other = false) {
     this._haptic("light");
-    this._antesOutro = outro;
+    this._antesOutro = other;
     this.requestUpdate();
     if (n !== (this._app("due_alert_days", 0) || 0)) this._saveAppPrefs({ due_alert_days: n || null });
   }
@@ -362,7 +362,7 @@ export const SettingsScreen = (Base) => class extends Base {
       const res = await this.hass.callWS({ type: "resolvia/due_alert/test" });
       this._showToast(res && (res.today || res.soon) ? "Aviso enviado para o seu celular. Toque no aviso para abrir o Agora." : "Aviso enviado para o seu celular (nada vence hoje).");
     } catch (err) {
-      this._showToast(naoDeu("Não consegui enviar o aviso.", err));
+      this._showToast(failedMsg("Não consegui enviar o aviso.", err));
     }
   }
 

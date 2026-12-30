@@ -77,7 +77,7 @@ html:not([data-foco="teclado"]) .ss-wrap :focus-visible{outline:none}
   const ICON_LIST = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/></svg>';
   const ICON_LUPA = '<svg class="ss-lupa" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
   // sem acento nem maiúscula, os espaços juntos
-  const plano = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+  const planData = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
 
   const addCss = () => {
     if (document.getElementById("ss-css")) return;
@@ -216,7 +216,7 @@ html:not([data-foco="teclado"]) .ss-wrap :focus-visible{outline:none}
     sheet.querySelector(".ss-head b").textContent = title;
     const list = sheet.querySelector(".ss-list");
     let selectedBtn = null;
-    let grupo = "";
+    let group = "";
     const addOpt = (o) => {
       const b = document.createElement("button");
       b.type = "button";
@@ -234,7 +234,7 @@ html:not([data-foco="teclado"]) .ss-wrap :focus-visible{outline:none}
         im.src = o.dataset.foto;
         b.prepend(im);
       }
-      b.dataset.ssTexto = plano(`${b.firstChild.textContent} ${grupo}`);
+      b.dataset.ssTexto = planData(`${b.firstChild.textContent} ${group}`);
       b.addEventListener("click", () => choose(o.value));
       if (o.selected) selectedBtn = b;
       list.appendChild(b);
@@ -245,63 +245,63 @@ html:not([data-foco="teclado"]) .ss-wrap :focus-visible{outline:none}
         g.className = "ss-group";
         g.textContent = n.label;
         list.appendChild(g);
-        grupo = n.label || "";
+        group = n.label || "";
         for (const o of n.children) if (o.tagName === "OPTION" && !o.hidden) addOpt(o);
-        grupo = "";
+        group = "";
       } else if (n.tagName === "OPTION" && !n.hidden) addOpt(n);
     }
     // o Procurar, numa lista longa: no alto, antes das opções
-    const opcoes = [...list.querySelectorAll(".ss-opt")];
-    let busca = null;
-    if (opcoes.length >= BUSCA_MIN) {
-      const caixa = document.createElement("div");
-      caixa.className = "ss-busca";
-      const nome = (title ? `Procurar em ${title}` : "Procurar").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-      caixa.innerHTML = `${ICON_LUPA}<input type="search" placeholder="Procurar" aria-label="${nome}" autocomplete="off" spellcheck="false" enterkeyhint="search"><button type="button" class="ss-limpa" tabindex="-1" aria-label="Limpar a busca" hidden>${ICON_X}</button>`;
-      busca = caixa.querySelector("input");
-      const limpa = caixa.querySelector(".ss-limpa");
-      const nada = document.createElement("p");
-      nada.className = "ss-nada";
-      nada.setAttribute("role", "status");
-      nada.textContent = "Nada com esse nome. Tente outra palavra.";
-      nada.hidden = true;
+    const options = [...list.querySelectorAll(".ss-opt")];
+    let search = null;
+    if (options.length >= BUSCA_MIN) {
+      const box = document.createElement("div");
+      box.className = "ss-busca";
+      const name = (title ? `Procurar em ${title}` : "Procurar").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+      box.innerHTML = `${ICON_LUPA}<input type="search" placeholder="Procurar" aria-label="${name}" autocomplete="off" spellcheck="false" enterkeyhint="search"><button type="button" class="ss-limpa" tabindex="-1" aria-label="Limpar a busca" hidden>${ICON_X}</button>`;
+      search = box.querySelector("input");
+      const clean = box.querySelector(".ss-limpa");
+      const nothingVal = document.createElement("p");
+      nothingVal.className = "ss-nada";
+      nothingVal.setAttribute("role", "status");
+      nothingVal.textContent = "Nada com esse nome. Tente outra palavra.";
+      nothingVal.hidden = true;
       const filtrar = () => {
-        const q = plano(busca.value);
-        const palavras = q ? q.split(" ") : [];
-        let algum = false;
-        for (const b of opcoes) {
-          const ok = palavras.every((p) => b.dataset.ssTexto.includes(p));
+        const q = planData(search.value);
+        const words = q ? q.split(" ") : [];
+        let someOne = false;
+        for (const b of options) {
+          const ok = words.every((p) => b.dataset.ssTexto.includes(p));
           b.hidden = !ok;
-          if (ok) algum = true;
+          if (ok) someOne = true;
         }
         // o nome de um grupo some sem nenhuma opção dele à vista
         for (const g of list.querySelectorAll(".ss-group")) {
           let n = g.nextElementSibling;
-          let tem = false;
-          for (; n && !n.classList.contains("ss-group"); n = n.nextElementSibling) if (!n.hidden) tem = true;
-          g.hidden = !tem;
+          let has = false;
+          for (; n && !n.classList.contains("ss-group"); n = n.nextElementSibling) if (!n.hidden) has = true;
+          g.hidden = !has;
         }
-        nada.hidden = algum;
-        limpa.hidden = !busca.value;
+        nothingVal.hidden = someOne;
+        clean.hidden = !search.value;
         list.scrollTop = 0;
       };
-      busca.addEventListener("input", filtrar);
-      busca.addEventListener("keydown", (e) => {
+      search.addEventListener("input", filtrar);
+      search.addEventListener("keydown", (e) => {
         if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) {
           e.preventDefault();
-          const p = opcoes.find((b) => !b.hidden && !b.disabled);
-          if (p && busca.value.trim()) p.click();
+          const p = options.find((b) => !b.hidden && !b.disabled);
+          if (p && search.value.trim()) p.click();
         }
       });
       // o toque no X não tira o foco do campo (o teclado do celular continua aberto)
-      limpa.addEventListener("mousedown", (e) => e.preventDefault());
-      limpa.addEventListener("click", () => {
-        busca.value = "";
+      clean.addEventListener("mousedown", (e) => e.preventDefault());
+      clean.addEventListener("click", () => {
+        search.value = "";
         filtrar();
-        if (matchMedia("(hover: hover) and (pointer: fine)").matches) busca.focus({ preventScroll: true });
+        if (matchMedia("(hover: hover) and (pointer: fine)").matches) search.focus({ preventScroll: true });
       });
-      sheet.insertBefore(caixa, list);
-      caixa.after(nada);
+      sheet.insertBefore(box, list);
+      box.after(nothingVal);
       list.setAttribute("aria-label", title || "Opções");
     }
     const back = document.createElement("div");
@@ -330,19 +330,19 @@ html:not([data-foco="teclado"]) .ss-wrap :focus-visible{outline:none}
         const opts = [...list.querySelectorAll(".ss-opt:not(:disabled):not([hidden])")];
         const i = opts.indexOf(document.activeElement);
         // da primeira opção para cima, de volta ao Procurar
-        if (busca && e.key === "ArrowUp" && i <= 0 && document.activeElement !== busca) {
+        if (search && e.key === "ArrowUp" && i <= 0 && document.activeElement !== search) {
           e.preventDefault();
-          busca.focus();
+          search.focus();
           return;
         }
-        const next = document.activeElement === busca ? (e.key === "ArrowDown" ? opts[0] : null) : opts[Math.max(0, Math.min(opts.length - 1, i + (e.key === "ArrowDown" ? 1 : -1)))];
+        const next = document.activeElement === search ? (e.key === "ArrowDown" ? opts[0] : null) : opts[Math.max(0, Math.min(opts.length - 1, i + (e.key === "ArrowDown" ? 1 : -1)))];
         if (next) {
           e.preventDefault();
           next.focus();
         }
-      } else if (busca && document.activeElement !== busca && e.key.length === 1 && e.key !== " " && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      } else if (search && document.activeElement !== search && e.key.length === 1 && e.key !== " " && !e.ctrlKey && !e.metaKey && !e.altKey) {
         // escrever com a janela aberta já procura (o teclado de verdade; no celular, o toque no campo)
-        busca.focus({ preventScroll: true });
+        search.focus({ preventScroll: true });
       }
     });
     // the Back of the phone closes only this
@@ -351,7 +351,7 @@ html:not([data-foco="teclado"]) .ss-wrap :focus-visible{outline:none}
     } catch {}
     requestAnimationFrame(() => {
       // com o Procurar, a janela fica da altura com que abriu: filtrar não a faz pular
-      if (busca) sheet.style.height = `${sheet.offsetHeight}px`;
+      if (search) sheet.style.height = `${sheet.offsetHeight}px`;
       wrap.classList.add("in");
       if (selectedBtn) {
         selectedBtn.scrollIntoView({ block: "center" });

@@ -7,9 +7,9 @@ import settings
 from shared import moved_app
 
 if __name__ == "__main__":  # antes de carregar o resto: há módulos que leem os dados ao abrir
-    moved_app.receber(settings.DATA_DIR, settings.SHARE_DIR, "gerencia", settings.log)
+    moved_app.receive(settings.DATA_DIR, settings.SHARE_DIR, "gerencia", settings.log)
 
-from shared.http_app import Pedido, Servidor
+from shared.http_app import Request, Server
 from shared import access_control
 from shared import central_ai
 import errno
@@ -26,7 +26,7 @@ from datetime import date, datetime, timedelta
 from urllib.parse import urlparse, parse_qs
 
 from services import who_owes
-from integrations import notify_gerencia as avisos
+from integrations import notify_gerencia as notices
 from services import house_goods
 from integrations import brasilapi
 from services import calc
@@ -34,7 +34,7 @@ from integrations import exchange_rates
 from services import piggy_bank
 from integrations import stock_quotes
 from integrations import cvm
-from services import charts_gerencia as graficos
+from services import charts_gerencia as chart_list
 from services import hourly_salary
 from integrations import shared_data
 from services import split_purchase
@@ -58,403 +58,403 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 
 # o erro que o app não previu: o texto do programa, em inglês, fica no Registro, e a tela diz o que fazer
-NAO_DEU = "O GerencIA falhou ao fazer isso. Tente de novo; se repetir, veja o Registro do GerencIA."
-DISCO_CHEIO = "O disco do Home Assistant está cheio. Nada foi salvo."
-COM_FRASE = (home_assistant.ErroHA, voice_input.ErroVoz, house_goods.ErroBens, central_ai.Erro, stock_quotes.Erro, cvm.Erro, exchange_rates.Erro, brasilapi.Erro)
+FAILED_MSG = "O GerencIA falhou ao fazer isso. Tente de novo; se repetir, veja o Registro do GerencIA."
+DISK_FULL = "O disco do Home Assistant está cheio. Nada foi salvo."
+WITH_SENTENCE = (home_assistant.HaError, voice_input.ErroVoz, house_goods.AssetsError, central_ai.Err, stock_quotes.Err, cvm.Err, exchange_rates.Err, brasilapi.Err)
 
 
-def frase_do_erro(e):
+def error_sentence(e):
     """O que a tela diz de um erro que chegou até o Handler: a frase dele, quando o erro é do app, ou uma das de cima."""
     if isinstance(e, OSError) and e.errno in (errno.ENOSPC, errno.EDQUOT):
-        return DISCO_CHEIO
-    return (str(e) if isinstance(e, COM_FRASE) else "") or NAO_DEU
+        return DISK_FULL
+    return (str(e) if isinstance(e, WITH_SENTENCE) else "") or FAILED_MSG
 
 
 # Gravar, trocar, apagar, ligar ou tirar uma chave ou conta da casa é só de quem administra. As rotas que mexem nelas e, em cada uma, o que continua
 # de todos: usar o que já está guardado e escolher as contas do extrato
-DAS_CHAVES = {"/api/emails/conta": set(), "/api/cotacoes": {"atualizar"}, "/api/fundos": {"atualizar", "procurar"}, "/api/bancos": {"atualizar", "conta", "on"}}
+OF_KEYS = {"/api/emails/conta": set(), "/api/cotacoes": {"atualizar"}, "/api/fundos": {"atualizar", "procurar"}, "/api/bancos": {"atualizar", "conta", "on"}}
 
 
-def mexe_nas_chaves(p, corpo):
+def touches_keys(p, body):
     """O pedido muda uma chave ou conta da casa? Um campo a mais junto do que é de todos conta: recusa o pedido inteiro, e nada se perde calado."""
-    return p in DAS_CHAVES and not (corpo and set(corpo) <= DAS_CHAVES[p])
+    return p in OF_KEYS and not (body and set(body) <= OF_KEYS[p])
 
 
 # Quem abre este app: quem decide é o app, não o menu do Home Assistant (panel_admin: false). Nasce só para quem administra
-ACESSO = access_control.Acesso(settings.DATA_DIR, os.path.dirname(settings.SHARE_DIR), os.path.basename(settings.SHARE_DIR), lambda comando: ws_ha.perguntar(settings.HA_WS, settings.TOKEN, comando), todos=False, dev=settings.DEV)
+ACCESS = access_control.Access(settings.DATA_DIR, os.path.dirname(settings.SHARE_DIR), os.path.basename(settings.SHARE_DIR), lambda command: ws_ha.ask(settings.HA_WS, settings.TOKEN, command), all_items=False, dev=settings.DEV)
 
 
-class Handler(Pedido):
-    APP, MAX_CORPO = "GerencIA", settings.MAX_CORPO
+class Handler(Request):
+    APP, MAX_BODY = "GerencIA", settings.MAX_BODY
 
     @property
     def DEV(self):  # no computador de quem programa, sem o Home Assistant
         return settings.DEV
 
     @property
-    def ACESSO(self):  # quem abre este app
-        return ACESSO
-    server_version = "GerencIA/" + settings.VERSAO
-    perguntar_ha = staticmethod(lambda comando: ws_ha.perguntar(settings.HA_WS, settings.TOKEN, comando))
+    def ACCESS(self):  # quem abre este app
+        return ACCESS
+    server_version = "GerencIA/" + settings.VERSION
+    ask_ha = staticmethod(lambda command: ws_ha.ask(settings.HA_WS, settings.TOKEN, command))
 
-    def permitido(self):
-        if self.caminho() in ("/api/integracao/conversa", "/api/integracao/ferramentas"):
+    def is_allowed(self):
+        if self.full_path() in ("/api/integracao/conversa", "/api/integracao/ferramentas"):
             # o CorrerIA (WhatsApp, Claude e Gemini), com a chave de share/gerencia/correria.json
-            conversa = self.caminho().endswith("conversa")
-            if apps.ligada(apps.CORRERIA, apps.correria_conversa if conversa else apps.correria_ligada) and apps.CORRERIA.autorizado(self.headers, marcar=conversa):
+            chat = self.full_path().endswith("conversa")
+            if apps.is_enabled(apps.CORRERIA, apps.correria_chat if chat else apps.correria_is_enabled) and apps.CORRERIA.authorized(self.headers, mark=chat):
                 return True
-            self.enviar(401, {"erro": "Chave inválida ou CorrerIA desligado no GerencIA."})
+            self.submit(401, {"erro": "Chave inválida ou CorrerIA desligado no GerencIA."})
             return False
-        if self.caminho().startswith("/api/integracao/"):
+        if self.full_path().startswith("/api/integracao/"):
             # Outros apps do Home Assistant (CronologIA) chegam pela rede interna, com a chave de share/gerencia.
-            if apps.ligada(apps.CONEXAO, apps.integracao_ligada) and apps.CONEXAO.autorizado(self.headers):
+            if apps.is_enabled(apps.CONNECTION, apps.is_integration_enabled) and apps.CONNECTION.authorized(self.headers):
                 return True
-            self.enviar(401, {"erro": "Chave inválida ou conexão com outros módulos desligada no GerencIA."})
+            self.submit(401, {"erro": "Chave inválida ou conexão com outros módulos desligada no GerencIA."})
             return False
-        if settings.DEV or self.client_address[0].replace("::ffff:", "") in settings.PERMITIDOS:
-            apps.anotar_tela(self.headers)  # O endereço da tela no navegador, para o Adicionar do CorrerIA
-            return self.liberado()
+        if settings.DEV or self.client_address[0].replace("::ffff:", "") in settings.ALLOWED:
+            apps.note_screen(self.headers)  # O endereço da tela no navegador, para o Adicionar do CorrerIA
+            return self.is_released()
         self.send_error(403, "Use o GerencIA pelo painel do Home Assistant.")
         return False
 
     # ---- GET
     def do_GET(self):
-        if not self.permitido():
+        if not self.is_allowed():
             return None
-        p = self.caminho()
+        p = self.full_path()
         q = parse_qs(urlparse(self.path).query)
         try:
             if p == "/api/acesso":
-                return self.sobre_acesso(lambda: ACESSO.estado(self.headers.get("X-Remote-User-Id")))
+                return self.about_access(lambda: ACCESS.state(self.headers.get("X-Remote-User-Id")))
             if p == "/api/state":
-                d = store.ler()
+                d = store.load()
                 # O ingress do Home Assistant informa quem está usando o app.
                 d["usuario"] = (self.headers.get("X-Remote-User-Display-Name")
                                 or self.headers.get("X-Remote-User-Name") or None)
-                d["integracao_ultimo"] = apps.CONEXAO.ultimo
-                d["correria_ultimo"] = apps.CORRERIA.ultimo
-                d["correria_uso"] = apps.CORRERIA_USO["ultimo"]
-                d["atalho"] = avisos.endereco_app()  # o caminho do app no Home Assistant, para o Atalho no celular
-                d["energia_auto"], d["energy_tariff"] = energy.energia_auto(), energy.tariff_notice()
-                d["feriados"] = brasilapi.feriados_para_tela()  # Os da BrasilAPI; o ano que falta, a tela calcula
+                d["integracao_ultimo"] = apps.CONNECTION.last
+                d["correria_ultimo"] = apps.CORRERIA.last
+                d["correria_uso"] = apps.CORRERIA_USAGE["ultimo"]
+                d["atalho"] = notices.app_address()  # o caminho do app no Home Assistant, para o Atalho no celular
+                d["energia_auto"], d["energy_tariff"] = energy.energy_auto(), energy.tariff_notice()
+                d["feriados"] = brasilapi.screen_holidays()  # Os da BrasilAPI; o ano que falta, a tela calcula
                 # As pessoas e os pets da CronologIA com a cor de cada um; a tela acha o dono de um investimento pelo nome
-                d["pessoas_cor"] = [{"nome": p["nome"], "cor": p["cor"]} for p in people_colors.ler(settings.CRONOLOGIA_ARQ)]
+                d["pessoas_cor"] = [{"nome": p["nome"], "cor": p["cor"]} for p in people_colors.read(settings.CRONOLOGIA_FILE)]
                 d.update(tables.for_screen())  # O cartão Tabelas e o imposto dos investimentos
-                return self.enviar(200, store.com_aviso(d))
+                return self.submit(200, store.with_notice(d))
             if p == "/api/rev":
-                return self.enviar(200, {"rev": store.ler()["rev"], "dados": store.dados_aviso(), "integracao_ultimo": apps.CONEXAO.ultimo, "correria_ultimo": apps.CORRERIA.ultimo,
-                                         "correria_uso": apps.CORRERIA_USO["ultimo"], "emails": bill_emails.emails_carimbo(),
-                                         "energia_auto": energy.energia_auto(), "energy_tariff": energy.tariff_notice()})
+                return self.submit(200, {"rev": store.load()["rev"], "dados": store.notice_data(), "integracao_ultimo": apps.CONNECTION.last, "correria_ultimo": apps.CORRERIA.last,
+                                         "correria_uso": apps.CORRERIA_USAGE["ultimo"], "emails": bill_emails.emails_stamp(),
+                                         "energia_auto": energy.energy_auto(), "energy_tariff": energy.tariff_notice()})
             if p == "/api/integracao/ferramentas":
-                rec = apps.recursos(store.ler())  # Só as ferramentas do que está ligado
-                return self.enviar(200, {"versao": settings.VERSAO, "instrucoes": definitions.instrucoes(rec), "ferramentas": definitions.lista(rec)})
+                rec = apps.features(store.load())  # Só as ferramentas do que está ligado
+                return self.submit(200, {"versao": settings.VERSION, "instrucoes": definitions.instructions(rec), "ferramentas": definitions.item_list(rec)})
             if p == "/api/integracao/contas":
-                hoje = date.today()
-                de = date.fromisoformat(q.get("de", [(hoje - timedelta(days=31)).isoformat()])[0])
-                ate = date.fromisoformat(q.get("ate", [(hoje + timedelta(days=62)).isoformat()])[0])
-                d = store.ler_certo()
-                return self.enviar(200, dict(shared_data.listar(d, de, ate, hoje), versao=settings.VERSAO, cofrinhos=piggy_bank.resumo(d), painel=avisos.endereco_app(),
-                                             avisos=shared_data.avisos(d, bill_emails.emails_pendentes(d), hoje, promotions.promos_recentes(d, hoje), unread=len(unread_purchases.waiting(d)))))
+                today = date.today()
+                src = date.fromisoformat(q.get("de", [(today - timedelta(days=31)).isoformat()])[0])
+                until = date.fromisoformat(q.get("ate", [(today + timedelta(days=62)).isoformat()])[0])
+                d = store.read_correctly()
+                return self.submit(200, dict(shared_data.list_items(d, src, until, today), versao=settings.VERSION, cofrinhos=piggy_bank.summary(d), painel=notices.app_address(),
+                                             avisos=shared_data.notices(d, bill_emails.pending_emails(d), today, promotions.recent_promos(d, today), unread=len(unread_purchases.waiting(d)))))
             if p == "/api/integracao/assinaturas":  # O OdisseIA e os streamings da casa; só os nomes
-                return self.enviar(200, {"versao": settings.VERSAO, "assinaturas": registers.nomes_assinaturas(store.ler_certo(), date.today())})
+                return self.submit(200, {"versao": settings.VERSION, "assinaturas": registers.subscription_names(store.read_correctly(), date.today())})
             if p == "/api/integracao/limites":  # O EconomIA e a lista que cabe no mês
-                return self.enviar(200, dict(shared_data.limites(store.ler_certo(), date.today()), versao=settings.VERSAO))
+                return self.submit(200, dict(shared_data.limits(store.read_correctly(), date.today()), versao=settings.VERSION))
             if p == "/api/export/json":
-                return self.baixar(json.dumps(store.ler_certo(), ensure_ascii=False, indent=1).encode(),
-                                   "application/json", exports.nome_arquivo("json"))
+                return self.download(json.dumps(store.read_correctly(), ensure_ascii=False, indent=1).encode(),
+                                   "application/json", exports.file_name("json"))
             if p == "/api/export/csv":
-                return self.baixar(exports.gerar_csv(store.ler_certo()), "text/csv; charset=utf-8", exports.nome_arquivo("csv"))
+                return self.download(exports.generate_csv(store.read_correctly()), "text/csv; charset=utf-8", exports.file_name("csv"))
             if p == "/api/export/banco":  # Uma cópia do banco inteiro; só quem administra
-                if self.recusado("banco", True):
+                if self.refused("banco", True):
                     return None
-                store.ler_certo()
-                return self.baixar(store.BANCO.baixar(), "application/vnd.sqlite3", exports.nome_arquivo("db"))
+                store.read_correctly()
+                return self.download(store.DATABASE.download(), "application/vnd.sqlite3", exports.file_name("db"))
             if p == "/api/export/lancamentos":
-                return self.baixar(exports.gerar_csv_lancamentos(store.ler_certo()), "text/csv; charset=utf-8", "lancamentos-" + exports.nome_arquivo("csv")[9:])
+                return self.download(exports.generate_entries_csv(store.read_correctly()), "text/csv; charset=utf-8", "lancamentos-" + exports.file_name("csv")[9:])
             if p.startswith("/fotos/"):
-                nome = p[7:]
-                arq = os.path.join(settings.FOTOS, nome)
-                if not settings.RE_FOTO.fullmatch(nome) or not os.path.isfile(arq):
-                    return self.enviar(404, {"erro": "imagem não encontrada"})
-                with open(arq, "rb") as f:
-                    return self.enviar(200, f.read(), "image/jpeg")
+                name = p[7:]
+                file = os.path.join(settings.PHOTOS, name)
+                if not settings.RE_PHOTO.fullmatch(name) or not os.path.isfile(file):
+                    return self.submit(404, {"erro": "imagem não encontrada"})
+                with open(file, "rb") as f:
+                    return self.submit(200, f.read(), "image/jpeg")
             if p == "/api/beneficios/lote":  # O Procurar de todos andando e o que ele achou para conferir
-                return self.enviar(200, benefits.lote_ben_estado())
+                return self.submit(200, benefits.benefit_batch_state())
             if p == "/api/ia/status":
-                return self.enviar(200, requests.ia_status(store.ler()))
+                return self.submit(200, requests.ia_status(store.load()))
             if p == "/api/ia/uso":
-                return self.enviar(200, usage.resumo_uso())
+                return self.submit(200, usage.usage_summary())
             if p == "/api/voz/status":
                 if q.get("novo"):  # o Verificar de novo do Falar: lê os motores de novo, sem esperar o minuto
-                    speech.VOZ.cache = None
-                return self.enviar(200, speech.voz_status())
+                    speech.VOICE_PT.cache = None
+                return self.submit(200, speech.spoken_status())
             if p == "/api/energia":  # A conta de luz pelo consumo
-                return self.enviar(200, energy.energia_estado())
+                return self.submit(200, energy.energy_state())
             if p == "/api/cambio":  # A PTAX do dia (dólar, euro e libra)
-                return self.enviar(200, quotes.cambio_estado())
+                return self.submit(200, quotes.exchange_state())
             if p == "/api/bancos/lista":  # A lista oficial dos bancos (BrasilAPI), para o Novo banco
-                return self.enviar(200, {"bancos": [dict({k: b.get(k) or "" for k in ("codigo", "ispb", "nome", "oficial")}, comum=b.get("comum") is True)
-                                                       for b in brasilapi.LISTA]})
+                return self.submit(200, {"bancos": [dict({k: b.get(k) or "" for k in ("codigo", "ispb", "nome", "oficial")}, comum=b.get("comum") is True)
+                                                       for b in brasilapi.ITEM_LIST]})
             if p == "/api/cotacoes":  # As cotações da B3 (a chave da brapi, só o fim)
-                return self.enviar(200, quotes.cotacoes_estado())
+                return self.submit(200, quotes.quotes_state())
             if p == "/api/fundos":  # A cota dos fundos, pela CVM
-                return self.enviar(200, fund_quotas.state())
+                return self.submit(200, fund_quotas.state())
             if p == "/api/previsao":  # A previsão de gastos do mês (o cartão do Agora)
-                return self.enviar(200, calc.previsao_mes(store.ler()))
+                return self.submit(200, calc.month_forecast(store.load()))
             if p == "/api/memoria-ia":  # A Memória da IA, de todos os apps
-                return self.enviar(200, requests.memoria_estado())
+                return self.submit(200, requests.memory_state())
             if p == "/api/chat":
-                return self.enviar(200, conversation.chat_estado())
+                return self.submit(200, conversation.chat_state())
             if p == "/api/backups":
-                return self.enviar(200, exports.backups_da_tela())
+                return self.submit(200, exports.screen_backups())
             if p == "/api/novidades":  # O cartão Novidades da versão, no Sobre
-                return self.enviar(200, {"versoes": store.NOVIDADES})
+                return self.submit(200, {"versoes": store.NEWS_ITEMS})
             if p == "/api/dicas":
-                return self.enviar(200, savings_tips.dicas_estado(store.ler()))
+                return self.submit(200, savings_tips.tips_state(store.load()))
             if p == "/api/oportunidades":
-                return self.enviar(200, investment_offers.oport_estado(store.ler()))
+                return self.submit(200, investment_offers.oport_state(store.load()))
             if p == "/api/promocoes":
-                return self.enviar(200, promotions.promos_estado(store.ler()))
+                return self.submit(200, promotions.promos_state(store.load()))
             if p == "/api/senhas":
-                return self.enviar(200, {"senhas": pdf_passwords.senhas_listar()})
+                return self.submit(200, {"senhas": pdf_passwords.list_passwords()})
             if p == "/api/emails":
-                return self.enviar(200, bill_emails.emails_estado(forcar=bool(q.get("forcar"))))
+                return self.submit(200, bill_emails.emails_state(force=bool(q.get("forcar"))))
             if p == "/api/emails/pdf":
-                return self.enviar(200, bill_emails.email_pdf_b64((q.get("id") or [""])[0]))
+                return self.submit(200, bill_emails.email_pdf_b64((q.get("id") or [""])[0]))
             if p == "/api/emails/arquivo":  # Recebidos › ⋯ › Abrir o PDF: o arquivo do e-mail, para baixar e abrir
-                return self.baixar(*bill_emails.email_pdf_arquivo((q.get("id") or [""])[0]))
+                return self.download(*bill_emails.email_pdf_file((q.get("id") or [""])[0]))
             if p == "/api/avisos/pessoas":
                 try:
-                    return self.enviar(200, {"pessoas": savings_tips.pessoas_aviso(self.headers.get("X-Remote-User-Id"))})
+                    return self.submit(200, {"pessoas": savings_tips.notice_people(self.headers.get("X-Remote-User-Id"))})
                 except Exception as e:  # noqa: BLE001
-                    return self.enviar(200, {"pessoas": None, "erro": str(e) if isinstance(e, home_assistant.ErroHA) else "Não consegui ver as pessoas da casa."})
+                    return self.submit(200, {"pessoas": None, "erro": str(e) if isinstance(e, home_assistant.HaError) else "Não consegui ver as pessoas da casa."})
             if p == "/api/bens":
-                return self.enviar(200, apps.bens_estado(store.ler()))
+                return self.submit(200, apps.assets_state(store.load()))
             if p == "/api/export/zip":
-                return self.baixar(exports.gerar_zip(store.ler_certo()), "application/zip", exports.nome_arquivo("zip"))
+                return self.download(exports.generate_zip(store.read_correctly()), "application/zip", exports.file_name("zip"))
             if p == "/api/versoes":
-                return self.enviar(200, store.listar_versoes())
-            # Com os dados que não abriram, nenhum relatório nem PDF da casa vazia (ler_certo)
+                return self.submit(200, store.list_versions())
+            # Com os dados que não abriram, nenhum relatório nem PDF da casa vazia (read_correctly)
             if p == "/relatorio.pdf":
-                d = store.ler_certo()
-                return self.baixar(wealth.gerar_relatorio_pdf(d, wealth.bens_relatorio(d), (q.get("detalhar") or [""])[0] == "1", self.quem_usa()),
-                                   "application/pdf", wealth.nome_relatorio())
+                d = store.read_correctly()
+                return self.download(wealth.generate_report_pdf(d, wealth.assets_report(d), (q.get("detalhar") or [""])[0] == "1", self.who_uses()),
+                                   "application/pdf", wealth.report_name())
             if p == "/relatorio-oportunidades.pdf":
-                mostrar, d = (q.get("mostrar") or ["tudo"])[0], store.ler_certo()
-                return self.baixar(opportunities.gerar_relatorio_ob_pdf(d, mostrar), "application/pdf", opportunities.nome_relatorio_ob(mostrar))
+                show, d = (q.get("mostrar") or ["tudo"])[0], store.read_correctly()
+                return self.download(opportunities.generate_ob_report_pdf(d, show), "application/pdf", opportunities.report_name_ob(show))
             if p == "/relatorio-graficos.pdf":  # Horas=1, o apontamento das horas
-                return self.baixar(charts.gerar_relatorio_graficos_pdf(store.ler_certo(), card_limit.uso_ler(), (q.get("horas") or [""])[0] == "1", charts._ano_ir(q)), "application/pdf",
-                                   charts.nome_relatorio_graficos())
+                return self.download(charts.generate_charts_report_pdf(store.read_correctly(), card_limit.read_usage(), (q.get("horas") or [""])[0] == "1", charts._tax_year(q)), "application/pdf",
+                                   charts.chart_report_name())
             if p in ("/relatorio-graficos", "/relatorio-graficos.html"):
-                return self.enviar(200, charts.gerar_relatorio_graficos(store.ler_certo(), (q.get("tema") or [None])[0], (q.get("parte") or [""])[0] == "1",
-                                                                 card_limit.uso_ler(), (q.get("horas") or [""])[0] == "1", (q.get("larg") or [None])[0], charts._ano_ir(q)),
+                return self.submit(200, charts.generate_charts_report(store.read_correctly(), (q.get("tema") or [None])[0], (q.get("parte") or [""])[0] == "1",
+                                                                 card_limit.read_usage(), (q.get("horas") or [""])[0] == "1", (q.get("larg") or [None])[0], charts._tax_year(q)),
                                    "text/html; charset=utf-8")
             if p == "/api/graficos/uso":  # O uso do limite mês a mês, para o gráfico dos Cartões
-                return self.enviar(200, {"meses": graficos.uso_da_tela(card_limit.uso_ler())})
+                return self.submit(200, {"meses": chart_list.screen_usage(card_limit.read_usage())})
             if p in ("/relatorio-oportunidades", "/relatorio-oportunidades.html"):
-                return self.enviar(200, opportunities.gerar_relatorio_ob(store.ler_certo(), (q.get("tema") or [None])[0], (q.get("mostrar") or ["tudo"])[0],
+                return self.submit(200, opportunities.generate_ob_report(store.read_correctly(), (q.get("tema") or [None])[0], (q.get("mostrar") or ["tudo"])[0],
                                                            (q.get("parte") or [""])[0] == "1"), "text/html; charset=utf-8")
             if p in ("/relatorio", "/relatorio.html"):
-                d = store.ler_certo()
-                corpo = wealth.gerar_relatorio(d, (q.get("tema") or [None])[0], wealth.bens_relatorio(d), (q.get("detalhar") or [""])[0] == "1",
-                                        self.quem_usa(), (q.get("parte") or [""])[0] == "1")
+                d = store.read_correctly()
+                body = wealth.generate_report(d, (q.get("tema") or [None])[0], wealth.assets_report(d), (q.get("detalhar") or [""])[0] == "1",
+                                        self.who_uses(), (q.get("parte") or [""])[0] == "1")
                 if q.get("baixar"):
-                    return self.baixar(corpo, "text/html; charset=utf-8", exports.nome_arquivo("html"))
-                return self.enviar(200, corpo, "text/html; charset=utf-8")
-            return self.arquivo(settings.WWW, p)
-        except store.ErroDados as e:
-            return self.sem_dados(p, e)
+                    return self.download(body, "text/html; charset=utf-8", exports.file_name("html"))
+                return self.submit(200, body, "text/html; charset=utf-8")
+            return self.file(settings.WWW, p)
+        except store.DataError as e:
+            return self.no_data(p, e)
         except ValueError as e:  # pedido inválido (um período ou uma data ruim): 400, não erro do app
-            return self.enviar(400, {"erro": str(e)})
+            return self.submit(400, {"erro": str(e)})
         except Exception as e:  # noqa: BLE001
             settings.log("Erro GET", p, e)
-            return self.enviar(500, {"erro": frase_do_erro(e)})
+            return self.submit(500, {"erro": error_sentence(e)})
 
-    def sem_dados(self, p, e):
-        """Os dados não abriram (ErroDados). Para os outros apps, 503: o CronologIA fica com as contas que já tinha."""
+    def no_data(self, p, e):
+        """Os dados não abriram (DataError). Para os outros apps, 503: o CronologIA fica com as contas que já tinha."""
         if p.startswith("/api/integracao/"):
-            return self.enviar(503, {"erro": store.NAO_ABRIU_FORA})
-        return self.enviar(400, {"erro": str(e), "codigo": e.codigo})
+            return self.submit(503, {"erro": store.DID_NOT_OPEN_OUTSIDE})
+        return self.submit(400, {"erro": str(e), "codigo": e.code})
 
     # ---- PUT/POST
     def do_PUT(self):
-        if not self.permitido():
+        if not self.is_allowed():
             return None
-        p = self.caminho()
+        p = self.full_path()
         try:
             if p == "/api/state":
-                corpo = self.corpo_json()
-                if corpo.get("zerar") is True and self.recusado("zerar", corpo_lido=True):
+                body = self.json_body()
+                if body.get("zerar") is True and self.refused("zerar", read_body=True):
                     return None
-                return self.put_state(corpo)
+                return self.put_state(body)
             if p == "/api/indices":
-                return self.put_indices(self.corpo_json())
-            return self.enviar(404, {"erro": "não encontrado"})
-        except store.ErroDados as e:
-            return self.sem_dados(p, e)
+                return self.put_indices(self.json_body())
+            return self.submit(404, {"erro": "não encontrado"})
+        except store.DataError as e:
+            return self.no_data(p, e)
         except ValueError as e:
-            return self.enviar(400, {"erro": str(e)})
+            return self.submit(400, {"erro": str(e)})
         except Exception as e:  # noqa: BLE001
             settings.log("Erro PUT", p, e)
-            return self.enviar(500, {"erro": frase_do_erro(e)})
+            return self.submit(500, {"erro": error_sentence(e)})
 
     def do_POST(self):
-        if not self.permitido():
+        if not self.is_allowed():
             return None
-        p = self.caminho()
-        if self.recusado({"/api/importar": "importar", "/api/versoes/restaurar": "restaurar", "/api/backups/restaurar": "restaurar"}.get(p)):
+        p = self.full_path()
+        if self.refused({"/api/importar": "importar", "/api/versoes/restaurar": "restaurar", "/api/backups/restaurar": "restaurar"}.get(p)):
             return None
         try:
             if p == "/api/indices/atualizar":
-                return self.enviar(200, store.com_aviso(central_bank.atualizar_indices()))
+                return self.submit(200, store.with_notice(central_bank.refresh_indexes()))
             if p == "/api/acesso":
-                return self.sobre_acesso(lambda: ACESSO.mudar(self.headers.get("X-Remote-User-Id"), self.corpo_json()))
+                return self.about_access(lambda: ACCESS.do_change(self.headers.get("X-Remote-User-Id"), self.json_body()))
             if p == "/api/dados/entendi":  # O cartão da versão que voltou sai para a casa toda
-                store.esquecer_volta()
-                return self.enviar(200, {"ok": True, "dados": store.dados_aviso()})
+                store.forget_return()
+                return self.submit(200, {"ok": True, "dados": store.notice_data()})
             if p == "/api/backup":
                 return self.post_backup()
             if p == "/api/fotos":
-                return self.enviar(200, imports.salvar_foto(self.corpo_json()))
+                return self.submit(200, imports.save_photo(self.json_body()))
             if p == "/api/ia/ler":
-                return self.enviar(200, reading.ia_ler(self.corpo_json()))
+                return self.submit(200, reading.ai_read(self.json_body()))
             if p == "/api/extrato":
-                return self.enviar(200, reading.extrato_ler(self.corpo_json()))
+                return self.submit(200, reading.read_bank_statement(self.json_body()))
             if p == "/api/beneficios/ler":
-                return self.enviar(200, benefits.beneficios_ler(self.corpo_json()))
+                return self.submit(200, benefits.benefits_read(self.json_body()))
             if p == "/api/beneficios/explicar":
-                return self.enviar(200, benefits.beneficios_explicar(self.corpo_json()))
+                return self.submit(200, benefits.benefits_explain(self.json_body()))
             if p == "/api/beneficios/lote":  # Procurar de todos
-                return self.enviar(200, benefits.lote_ben_comecar(self.corpo_json()))
+                return self.submit(200, benefits.start_benefit_batch(self.json_body()))
             if p == "/api/beneficios/lote/parar":
-                return self.enviar(200, benefits.lote_ben_parar())
+                return self.submit(200, benefits.stop_benefit_batch())
             if p == "/api/beneficios/achados/tirar":
-                return self.enviar(200, benefits.achado_tirar(self.corpo_json()))
+                return self.submit(200, benefits.remove_find(self.json_body()))
             if p == "/api/milhas/ler":
-                return self.enviar(200, benefits.milhas_ler(self.corpo_json()))
+                return self.submit(200, benefits.read_miles(self.json_body()))
             if p == "/api/tables/refresh":  # Configurações › Dados › Tabelas › Atualizar agora
-                return self.enviar(200, tables.refresh_now())
+                return self.submit(200, tables.refresh_now())
             if p == "/api/bens/atualizar":
-                return self.enviar(200, apps.bens_estado(store.ler(), forcar=True))
+                return self.submit(200, apps.assets_state(store.load(), force=True))
             if p == "/api/senhas":
-                c = self.corpo_json()
-                r = {"senhas": pdf_passwords.senha_nova(c.get("nome"), c.get("senha"))}
-                bill_emails.reler_emails_com_senha()  # a senha nova pode abrir as faturas do e-mail que esperavam
-                return self.enviar(200, r)
+                c = self.json_body()
+                r = {"senhas": pdf_passwords.new_password(c.get("nome"), c.get("senha"))}
+                bill_emails.reread_emails_with_password()  # a senha nova pode abrir as faturas do e-mail que esperavam
+                return self.submit(200, r)
             if p in ("/api/emails/ler", "/api/emails/feito", "/api/emails/ignorar"):
-                c = self.corpo_json()
+                c = self.json_body()
                 eid = str(c.get("id") or "")
                 if p.endswith("ler"):
-                    bill_emails.email_ler_depois(eid)
+                    bill_emails.email_read_later(eid)
                 else:
-                    bill_emails.email_fecha(eid, "feito" if p.endswith("feito") else "ignorado", c.get("vistas"))
-                return self.enviar(200, bill_emails.emails_estado())
+                    bill_emails.email_close(eid, "feito" if p.endswith("feito") else "ignorado", c.get("vistas"))
+                return self.submit(200, bill_emails.emails_state())
             if p == "/api/emails/resto":  # Lançou parte; a fatura fica para conferir só com o resto
-                c = self.corpo_json()
-                bill_emails.email_resto(str(c.get("id") or ""), c.get("lancamentos"), c.get("investimentos"), c.get("sem_fixo") is True, c.get("vistas"))
-                return self.enviar(200, bill_emails.emails_estado())
-            if p in DAS_CHAVES:  # a conta de e-mail sem o Home Assistant, a chave da brapi, a cota dos fundos e os bancos pelo Open Finance
-                c = self.corpo_json()
-                if mexe_nas_chaves(p, c) and self.recusado("chaves", corpo_lido=True):
+                c = self.json_body()
+                bill_emails.email_rest(str(c.get("id") or ""), c.get("lancamentos"), c.get("investimentos"), c.get("sem_fixo") is True, c.get("vistas"))
+                return self.submit(200, bill_emails.emails_state())
+            if p in OF_KEYS:  # a conta de e-mail sem o Home Assistant, a chave da brapi, a cota dos fundos e os bancos pelo Open Finance
+                c = self.json_body()
+                if touches_keys(p, c) and self.refused("chaves", read_body=True):
                     return None
-                return self.enviar(200, {"/api/emails/conta": bill_emails.caixa_mudar, "/api/cotacoes": quotes.cotacoes_mudar, "/api/fundos": fund_quotas.change, "/api/bancos": open_finance.bancos_mudar}[p](c))
+                return self.submit(200, {"/api/emails/conta": bill_emails.box_change, "/api/cotacoes": quotes.change_quotes, "/api/fundos": fund_quotas.change, "/api/bancos": open_finance.banks_change}[p](c))
             if p == "/api/emails/procurar":
-                return self.enviar(200, bill_emails.email_procurar())
+                return self.submit(200, bill_emails.email_search())
             if p == "/api/emails/simular":
-                return self.enviar(200, bill_emails.email_simular(self.corpo_json()))
+                return self.submit(200, bill_emails.simulate_email(self.json_body()))
             if p == "/api/pix":  # O Cobrar pelo Pix do Acerto
-                c = self.corpo_json()
-                return self.enviar(200, who_owes.cobrar(c.get("chave"), c.get("nome"), c.get("valor")))
+                c = self.json_body()
+                return self.submit(200, who_owes.charge(c.get("chave"), c.get("nome"), c.get("valor")))
             if p == "/api/energia":
-                return self.enviar(200, energy.energia_mudar(self.corpo_json()))
+                return self.submit(200, energy.change_energy(self.json_body()))
             if p == "/api/senhas/apagar":
-                return self.enviar(200, {"senhas": pdf_passwords.senha_apagar(str(self.corpo_json().get("id") or ""))})
+                return self.submit(200, {"senhas": pdf_passwords.delete_password(str(self.json_body().get("id") or ""))})
             if p == "/api/avisos/testar":
-                tipo = self.corpo_json().get("tipo")
-                tipo = tipo if tipo in ("email", "energia", "beneficios", "horas", *due_notices.ASSUNTOS) else "dicas"
-                return self.enviar(200, savings_tips.testar_aviso(self.headers.get("X-Remote-User-Id"), tipo))
+                kind = self.json_body().get("tipo")
+                kind = kind if kind in ("email", "energia", "beneficios", "horas", *due_notices.SUBJECTS) else "dicas"
+                return self.submit(200, savings_tips.testar_aviso(self.headers.get("X-Remote-User-Id"), kind))
             if p == "/api/avisos/banco":  # O aviso do banco que o app não entendeu: a pessoa diz se é compra
-                return self.enviar(200, unread_purchases.answer(self.corpo_json()))
+                return self.submit(200, unread_purchases.answer(self.json_body()))
             if p == "/api/oportunidades/conferir":
                 if not investment_offers.oport_on():
-                    return self.enviar(400, {"erro": promotions.OPORT_DESLIGADAS})
-                forcar = self.corpo_json().get("forcar") is not False
-                investment_offers.iniciar_oport(forcar=forcar, manual=True)
-                return self.enviar(200, investment_offers.oport_estado(store.ler(), disparar=False))
+                    return self.submit(400, {"erro": promotions.OPPORT_DISABLED})
+                force = self.json_body().get("forcar") is not False
+                investment_offers.start_opportunities(force=force, manual=True)
+                return self.submit(200, investment_offers.oport_state(store.load(), fire=False))
             if p == "/api/oportunidades/testar":
-                return self.enviar(200, investment_offers.testar_oport(self.headers.get("X-Remote-User-Id")))
+                return self.submit(200, investment_offers.testar_oport(self.headers.get("X-Remote-User-Id")))
             if p == "/api/promocoes/conferir":
-                promotions.iniciar_promos(forcar=True)
-                return self.enviar(200, promotions.promos_estado(store.ler(), disparar=False))
+                promotions.start_promos(force=True)
+                return self.submit(200, promotions.promos_state(store.load(), fire=False))
             if p == "/api/dicas/conferir":
-                savings_tips.iniciar_conferencia(forcar=True, manual=True)
-                return self.enviar(200, savings_tips.dicas_estado(store.ler(), disparar=False))
+                savings_tips.start_check(force=True, manual=True)
+                return self.submit(200, savings_tips.tips_state(store.load(), fire=False))
             if p == "/api/voz":
-                return self.enviar(200, speech.voz_texto(self.corpo()))
+                return self.submit(200, speech.spoken_text(self.body()))
             if p == "/api/memoria-ia":
-                return self.enviar(200, requests.memoria_mudar(self.corpo_json(), self.quem_usa()))
+                return self.submit(200, requests.memory_change(self.json_body(), self.who_uses()))
             if p == "/api/chat":
-                return self.enviar(200, conversation.chat_enviar(self.corpo_json(), self.headers.get("X-Remote-User-Display-Name") or self.headers.get("X-Remote-User-Name")))
+                return self.submit(200, conversation.chat_send(self.json_body(), self.headers.get("X-Remote-User-Display-Name") or self.headers.get("X-Remote-User-Name")))
             if p == "/api/chat/acao":
-                c = self.corpo_json()
-                return self.enviar(200, {"mensagens": conversation.CHAT.marcar(str(c.get("id") or ""), c.get("grupo"), c.get("estado"))})
+                c = self.json_body()
+                return self.submit(200, {"mensagens": conversation.CHAT.mark(str(c.get("id") or ""), c.get("grupo"), c.get("estado"))})
             if p == "/api/chat/limpar":
-                return self.enviar(200, {"mensagens": conversation.CHAT.limpar()})
+                return self.submit(200, {"mensagens": conversation.CHAT.clear()})
             if p == "/api/backups/restaurar":
-                return self.enviar(200, store.com_aviso(exports.restaurar_backup(self.corpo_json().get("nome", ""))))
+                return self.submit(200, store.with_notice(exports.restore_backup(self.json_body().get("nome", ""))))
             if p == "/api/importar":
-                d = imports.importar(self.corpo(grande=settings.GRANDE_IMPORTAR), self.headers.get("X-Nome-Arquivo"))
-                return self.enviar(200, store.com_aviso(d))
+                d = imports.do_import(self.body(big=settings.BIG_IMPORT), self.headers.get("X-Nome-Arquivo"))
+                return self.submit(200, store.with_notice(d))
             if p == "/api/versoes/restaurar":
-                return self.restaurar(self.corpo_json().get("nome", ""))
+                return self.restore(self.json_body().get("nome", ""))
             if p in ("/api/integracao/pagar", "/api/integracao/desfazer", "/api/integracao/nova", "/api/integracao/cofrinho"):
-                return self.post_integracao(p.rsplit("/", 1)[1], self.corpo_json())
+                return self.post_integration(p.rsplit("/", 1)[1], self.json_body())
             if p == "/api/integracao/conversa":
-                return self.enviar(200, whatsapp.conversa_correria(self.corpo_json()))
+                return self.submit(200, whatsapp.correria_conversation(self.json_body()))
             if p == "/api/integracao/ferramentas":
-                return self.enviar(200, tools.usar_ferramenta(self.corpo_json()))
-            return self.enviar(404, {"erro": "não encontrado"})
+                return self.submit(200, tools.use_tool(self.json_body()))
+            return self.submit(404, {"erro": "não encontrado"})
         except (KeyError, IndexError) as e:  # um campo que faltou é erro do programa; o LookupError traz a frase de quem não achou
             settings.log("Erro POST", p, repr(e))
-            return self.enviar(500, {"erro": frase_do_erro(e)})
+            return self.submit(500, {"erro": error_sentence(e)})
         except LookupError as e:
-            return self.enviar(404, {"erro": str(e)})
-        except store.ErroDados as e:
-            return self.sem_dados(p, e)
+            return self.submit(404, {"erro": str(e)})
+        except store.DataError as e:
+            return self.no_data(p, e)
         except (ValueError, zipfile.BadZipFile) as e:  # com o código, quando há (senha_pdf: a tela pede a senha do PDF)
-            return self.enviar(400, {"erro": str(e), **({"codigo": e.codigo} if getattr(e, "codigo", None) else {})})
+            return self.submit(400, {"erro": str(e), **({"codigo": e.code} if getattr(e, "code", None) else {})})
         except Exception as e:  # noqa: BLE001
             settings.log("Erro POST", p, e)
-            return self.enviar(500, {"erro": frase_do_erro(e)})
+            return self.submit(500, {"erro": error_sentence(e)})
 
-    def post_integracao(self, acao, corpo):
-        with store.TRAVA:
-            d = store.ler_certo()
-            feito = {}
-            if acao == "nova" and "partes" in corpo:  # A nota do InventarIA, separada por categoria
-                feito = split_purchase.nova(d, corpo)
-                novo = feito["id"]
-            elif acao == "desfazer" and str(corpo.get("id") or "").startswith("compra:"):
-                novo = corpo["id"]
-                split_purchase.tirar(d, novo[7:])
-            elif acao == "nova":
-                novo = shared_data.nova(d, corpo)
-            elif acao == "cofrinho":  # A mesada dos pontos do CronologIA
-                novo = piggy_bank.receber(d, corpo, date.today(), shared_data.uid)["id"]
+    def post_integration(self, action, body):
+        with store.LOCK:
+            d = store.read_correctly()
+            done = {}
+            if action == "nova" and "partes" in body:  # A nota do InventarIA, separada por categoria
+                done = split_purchase.new_one(d, body)
+                new_item = done["id"]
+            elif action == "desfazer" and str(body.get("id") or "").startswith("compra:"):
+                new_item = body["id"]
+                split_purchase.remove(d, new_item[7:])
+            elif action == "nova":
+                new_item = shared_data.new_one(d, body)
+            elif action == "cofrinho":  # A mesada dos pontos do CronologIA
+                new_item = piggy_bank.receive(d, body, date.today(), shared_data.uid)["id"]
             else:
-                v, pago = corpo.get("valor"), acao == "pagar"
-                dia = shared_data.dia_do_pagamento(corpo.get("data")) if pago else None  # O Pagar em outro dia do CronologIA
-                shared_data.pagar(d, corpo.get("id"), house.numero_de_fora(v) if v not in (None, "") else None, pago=pago, dia=dia)
-                novo = corpo.get("id")
+                v, paid = body.get("valor"), action == "pagar"
+                day = shared_data.payment_day(body.get("data")) if paid else None  # O Pagar em outro dia do CronologIA
+                shared_data.pay(d, body.get("id"), house.outside_number(v) if v not in (None, "") else None, paid=paid, day=day)
+                new_item = body.get("id")
             d["rev"] = d["rev"] + 1
-            store.salvar(d)
-        settings.log("Conexão:", apps.CONEXAO.ultimo["app"] if apps.CONEXAO.ultimo else "app", acao, novo)
-        return self.enviar(200, dict(feito, ok=True, id=novo, rev=d["rev"]))
+            store.save(d)
+        settings.log("Conexão:", apps.CONNECTION.last["app"] if apps.CONNECTION.last else "app", action, new_item)
+        return self.submit(200, dict(done, ok=True, id=new_item, rev=d["rev"]))
 
-    def put_state(self, corpo):
-        with store.TRAVA:
-            atual = store.ler()
-            rev = corpo.get("rev", -1)
+    def put_state(self, body):
+        with store.LOCK:
+            current = store.load()
+            rev = body.get("rev", -1)
             if isinstance(rev, bool) or not isinstance(rev, (int, float, str)):
                 raise ValueError("rev inválida.")
             try:
@@ -463,133 +463,133 @@ class Handler(Pedido):
                 raise ValueError("rev inválida.") from None
             # O número desta gravação. A resposta que se perde na rede deixa a mudança guardada sem a tela saber: antes da seguinte ela pergunta se o
             # número está aqui (o persistir da tela), e o mesmo pedido de novo não grava outra vez
-            pedido, guardados = corpo.get("pedido"), atual.get("pedidos") or []
-            if isinstance(pedido, str) and pedido in guardados:
-                return self.enviar(200, store.com_aviso(atual))
-            if rev != atual["rev"]:
-                return self.enviar(409, store.com_aviso(atual))
-            atual["pedidos"] = guardados + [pedido]  # o normalizar tira o que não é um número destes
-            antes, sem_backup = apps.publicado_antes(atual), atual["ajustes"].get("backup_auto") is False
-            for k in apps.CAMPOS_USUARIO:
-                if k in corpo:
-                    atual[k] = corpo[k]
-            if corpo.get("substituir_historico") and isinstance(corpo.get("historico"), list):
-                atual["historico"] = corpo["historico"]
-            d = house.normalizar(atual)
-            d["rev"] = atual["rev"] + 1
-            if corpo.get("zerar") is not True:
-                hourly_salary.aplicar(d, date.today(), shared_data.uid)  # O salário pelas horas (a tela já faz o mesmo)
-            if corpo.get("zerar") is True:
+            request, stored = body.get("pedido"), current.get("pedidos") or []
+            if isinstance(request, str) and request in stored:
+                return self.submit(200, store.with_notice(current))
+            if rev != current["rev"]:
+                return self.submit(409, store.with_notice(current))
+            current["pedidos"] = stored + [request]  # o normalizar tira o que não é um número destes
+            before, no_backup = apps.published_before(current), current["ajustes"].get("backup_auto") is False
+            for k in apps.USER_FIELDS:
+                if k in body:
+                    current[k] = body[k]
+            if body.get("substituir_historico") and isinstance(body.get("historico"), list):
+                current["historico"] = body["historico"]
+            d = house.normalize(current)
+            d["rev"] = current["rev"] + 1
+            if body.get("zerar") is not True:
+                hourly_salary.apply(d, date.today(), shared_data.uid)  # O salário pelas horas (a tela já faz o mesmo)
+            if body.get("zerar") is True:
                 # Começar do zero: a cópia de antes fica em Versões anteriores na hora
-                store.guardar_versao("antes-de-apagar", forcar=True)
+                store.store_version("antes-de-apagar", force=True)
                 # com o gerencia.json que não abre, o Começar do zero grava assim mesmo (o ruim já tem a cópia ao lado,
-                # gerencia.json.ruim-<quando>, do _arquivo_ruim)
-                store.salvar(d, versao=False, por_cima=True)
-                backup.zerar_extras()
+                # gerencia.json.ruim-<quando>, do _bad_file)
+                store.save(d, version=False, on_top=True)
+                backup.reset_extras()
             else:
-                store.salvar(d)
-        apps.publicar_se_mudou(antes, d)
-        if sem_backup and d["ajustes"]["backup_auto"]:  # Ligou o Criar backup sozinho: se falta o da semana, ele sai já
-            threading.Thread(target=backup.backup_sozinho, daemon=True).start()
-        return self.enviar(200, store.com_aviso(d))
+                store.save(d)
+        apps.publish_if_changed(before, d)
+        if no_backup and d["ajustes"]["backup_auto"]:  # Ligou o Criar backup sozinho: se falta o da semana, ele sai já
+            threading.Thread(target=backup.auto_backup, daemon=True).start()
+        return self.submit(200, store.with_notice(d))
 
-    def put_indices(self, corpo):
-        with store.TRAVA:
-            d = store.ler()
+    def put_indices(self, body):
+        with store.LOCK:
+            d = store.load()
             ind = d["indices"]
-            mudou = False
+            changed = False
             for k in ("cdi", "selic", "ipca", "tr"):
-                if k in corpo:
-                    v = house.numero_de_fora(corpo[k], k)
+                if k in body:
+                    v = house.outside_number(body[k], k)
                     if not -50 < v < 200:
                         raise ValueError("Valor fora do esperado.")
                     if v != ind.get(k):
                         ind[k] = v
-                        mudou = True
-            if mudou:
+                        changed = True
+            if changed:
                 ind["auto"] = False  # valor digitado à mão não é sobrescrito sozinho
-            if "auto" in corpo:
-                ind["auto"] = bool(corpo["auto"])
-            if mudou:
+            if "auto" in body:
+                ind["auto"] = bool(body["auto"])
+            if changed:
                 ind["fonte"] = "manual"
-                ind["atualizado_em"] = settings.agora_iso()
+                ind["atualizado_em"] = settings.now_iso()
                 ind["erro"] = None
-            store.salvar(d, versao=False)
-        return self.enviar(200, store.com_aviso(d))
+            store.save(d, version=False)
+        return self.submit(200, store.with_notice(d))
 
     def post_backup(self):
-        return self.enviar(200, backup.fazer_backup())
+        return self.submit(200, backup.make_backup())
 
-    def restaurar(self, nome):
-        if not re.fullmatch(r"gerencia-[\w\-]+\.json", nome or ""):
+    def restore(self, name):
+        if not re.fullmatch(r"gerencia-[\w\-]+\.json", name or ""):
             raise ValueError("Versão inválida.")
-        origem = os.path.join(settings.VERSOES, nome)
-        if not os.path.isfile(origem):
+        origin = os.path.join(settings.VERSIONS, name)
+        if not os.path.isfile(origin):
             raise ValueError("Essa versão não existe mais.")
-        with open(origem, encoding="utf-8") as f:
-            antiga = house.normalizar(json.load(f))
-        with store.TRAVA:
-            atual = store.ler()
-            antes = apps.publicado_antes(atual)
-            store.guardar_versao("antes-de-restaurar", forcar=True)
-            antiga["rev"] = atual["rev"] + 1
-            if antes is not None:  # os dados não abriram: ficam os índices da versão
-                antiga["indices"] = atual["indices"]
-            store.salvar(antiga, versao=False, por_cima=True)
-        apps.publicar_se_mudou(antes, antiga)
-        return self.enviar(200, store.com_aviso(antiga))
+        with open(origin, encoding="utf-8") as f:
+            old = house.normalize(json.load(f))
+        with store.LOCK:
+            current = store.load()
+            before = apps.published_before(current)
+            store.store_version("antes-de-restaurar", force=True)
+            old["rev"] = current["rev"] + 1
+            if before is not None:  # os dados não abriram: ficam os índices da versão
+                old["indices"] = current["indices"]
+            store.save(old, version=False, on_top=True)
+        apps.publish_if_changed(before, old)
+        return self.submit(200, store.with_notice(old))
 
 
-def rotina():
+def routine():
     """Atualiza índices (a cada 12 h), grava o ponto do dia e republica os sensores a cada 15 min."""
     while True:
         try:
-            d = store.ler_certo()  # Com os dados que não abriram, nada (o limpar_fotos apagaria as fotos da casa)
+            d = store.read_correctly()  # Com os dados que não abriram, nada (o clear_photos apagaria as fotos da casa)
             ind = d["indices"]
-            precisa = ind.get("auto", True) and (
+            needs = ind.get("auto", True) and (
                 not ind.get("atualizado_em")
                 or ind.get("fonte") == "padrao"
                 or datetime.now() - datetime.fromisoformat(ind["atualizado_em"]) > timedelta(hours=12))
-            if precisa:
-                d = central_bank.atualizar_indices()
-            if energy.energia_na_hora():  # A conta de luz pelo consumo
-                energy.energia_sem_erro()
-            if energy.energia_preco_na_hora():  # O preço do kWh, de tempos em tempos
-                energy.energia_preco_auto()
-            if energy._energia_ler().get("ligado") is True:  # A bandeira do mês, direto da ANEEL
-                energy.ANEEL.bandeira()
-            if energy.energia_hora_na_hora():
-                energy.energia_por_hora()
+            if needs:
+                d = central_bank.refresh_indexes()
+            if energy.live_energy():  # A conta de luz pelo consumo
+                energy.energy_without_error()
+            if energy.energy_live_price():  # O preço do kWh, de tempos em tempos
+                energy.energy_price_auto()
+            if energy._energy_read().get("ligado") is True:  # A bandeira do mês, direto da ANEEL
+                energy.ANEEL.flag()
+            if energy.energy_live_hour():
+                energy.energy_by_hour()
             if energy.tariff_is_due():
                 energy.check_tariff()
-            if d["ajustes"]["openfinance"] and open_finance.BANCOS.na_hora():  # O extrato dos bancos
-                open_finance.bancos_sem_erro()
-                d = store.ler()
-            if work_hours.horas_na_hora():  # O salário por hora acompanha o dia útil que passa e o mês que vira
-                d = store.ler()
-            if quotes.cotacoes_na_hora():
-                quotes.atualizar_cotacoes()
-                d = store.ler()
+            if d["ajustes"]["openfinance"] and open_finance.BANKS_OPEN_FINANCE.immediately():  # O extrato dos bancos
+                open_finance.banks_without_error()
+                d = store.load()
+            if work_hours.hours_on_the_spot():  # O salário por hora acompanha o dia útil que passa e o mês que vira
+                d = store.load()
+            if quotes.live_quotes():
+                quotes.refresh_quotes()
+                d = store.load()
             if fund_quotas.is_due():
                 fund_quotas.quietly()
-                d = store.ler()
-            hoje = date.today().isoformat()
-            if d.get("investimentos") and not any(h.get("d") == hoje for h in d.get("historico", [])):
-                with store.TRAVA:
-                    d = store.ler()
-                    store.salvar(d, versao=False)
+                d = store.load()
+            today = date.today().isoformat()
+            if d.get("investimentos") and not any(h.get("d") == today for h in d.get("historico", [])):
+                with store.LOCK:
+                    d = store.load()
+                    store.save(d, version=False)
             else:
-                sensors.publicar_sensores_async(d)
-            imports.limpar_fotos(d)
-            apps.publicar_integracao(d)
-            apps.publicar_correria(d)
-            savings_tips.dicas_estado(d)  # confere assinaturas novas e, a partir das 8h, os preços mais velhos que a frequência escolhida
-            savings_tips.avisar_dicas(d)  # uma dica nova vai para o celular de quem foi escolhido
-            usage.publicar_uso_sensor()  # zera na virada do dia e volta depois que o Home Assistant reinicia
-            card_limit.uso_registrar(d)  # O uso do limite dos cartões no mês
-            quotes.brasilapi_atualizar()  # Os feriados e os bancos
+                sensors.publish_sensors_async(d)
+            imports.clear_photos(d)
+            apps.publish_integration(d)
+            apps.publish_to_correria(d)
+            savings_tips.tips_state(d)  # confere assinaturas novas e, a partir das 8h, os preços mais velhos que a frequência escolhida
+            savings_tips.notify_tips(d)  # uma dica nova vai para o celular de quem foi escolhido
+            usage.publish_usage_of_sensor()  # zera na virada do dia e volta depois que o Home Assistant reinicia
+            card_limit.record_card_usage(d)  # O uso do limite dos cartões no mês
+            quotes.brasilapi_refresh()  # Os feriados e os bancos
             tables.TABLES.refresh()  # Uma vez por dia
-        except store.ErroDados:
+        except store.DataError:
             pass  # já está no registro
         except Exception as e:  # noqa: BLE001
             settings.log("Rotina:", e)
@@ -599,25 +599,25 @@ def rotina():
 
 def main():
     os.makedirs(settings.DATA_DIR, exist_ok=True)
-    store.abrir_banco()
-    if os.path.exists(pdf_passwords.SENHAS_ARQ):  # O de antes foi gravado sem a proteção
-        safe_files.so_o_app_le(pdf_passwords.SENHAS_ARQ)
-    apps.publicar_integracao()
-    apps.publicar_correria()
-    threading.Thread(target=rotina, daemon=True).start()
-    threading.Thread(target=sensors.laco_sensores, daemon=True).start()  # Os sensores de volta depois que o Home Assistant reinicia
-    threading.Thread(target=ACESSO.laco, daemon=True).start()  # Quem abre, para os outros apps e o menu do Home Assistant
-    threading.Thread(target=backup.laco_backup, daemon=True).start()  # O Criar backup sozinho
-    threading.Thread(target=investment_offers.rotina_oport, daemon=True).start()  # oportunidades: o aviso no horário escolhido
-    threading.Thread(target=quotes.brasilapi_atualizar, daemon=True).start()  # Os feriados e os bancos logo ao abrir
+    store.open_database()
+    if os.path.exists(pdf_passwords.PASSWORDS_PATH):  # O de antes foi gravado sem a proteção
+        safe_files.only_app_reads(pdf_passwords.PASSWORDS_PATH)
+    apps.publish_integration()
+    apps.publish_to_correria()
+    threading.Thread(target=routine, daemon=True).start()
+    threading.Thread(target=sensors.sensors_loop, daemon=True).start()  # Os sensores de volta depois que o Home Assistant reinicia
+    threading.Thread(target=ACCESS.loop, daemon=True).start()  # Quem abre, para os outros apps e o menu do Home Assistant
+    threading.Thread(target=backup.backup_loop, daemon=True).start()  # O Criar backup sozinho
+    threading.Thread(target=investment_offers.oport_routine, daemon=True).start()  # oportunidades: o aviso no horário escolhido
+    threading.Thread(target=quotes.brasilapi_refresh, daemon=True).start()  # Os feriados e os bancos logo ao abrir
     # as faturas do e-mail que ficaram esperando a senha e que uma senha já cadastrada abre
-    threading.Thread(target=bill_emails.reler_emails_com_senha, daemon=True).start()
-    if bill_emails.ESCUTA:
-        bill_emails.ESCUTA.iniciar()  # faturas por e-mail: só conecta com a opção ligada
-        card_purchases.ESCUTA_COMPRAS.iniciar()  # Idem, a compra do cartão pelo aviso do banco
-    bill_emails.CAIXAS.iniciar(bill_emails._email_ligado, bill_emails.email_chegou)
-    srv = Servidor(("0.0.0.0", settings.PORTA), Handler)
-    settings.log(f"GerencIA {settings.VERSAO} ouvindo na porta {settings.PORTA} (dados em {settings.DATA_DIR})")
+    threading.Thread(target=bill_emails.reread_emails_with_password, daemon=True).start()
+    if bill_emails.LISTENING:
+        bill_emails.LISTENING.begin()  # faturas por e-mail: só conecta com a opção ligada
+        card_purchases.SHOPPING_LISTENING.begin()  # Idem, a compra do cartão pelo aviso do banco
+    bill_emails.MAILBOXES.begin(bill_emails._email_enabled, bill_emails.email_arrived)
+    srv = Server(("0.0.0.0", settings.PORT), Handler)
+    settings.log(f"GerencIA {settings.VERSION} ouvindo na porta {settings.PORT} (dados em {settings.DATA_DIR})")
     srv.serve_forever()
 
 

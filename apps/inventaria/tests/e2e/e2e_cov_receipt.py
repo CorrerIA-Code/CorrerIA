@@ -5,7 +5,7 @@ separadas, o que não entrou e o Desfazer) e a lista de compras. O servidor é t
 códigos e valores inventados (a chave da nota é só o número 1)."""
 from e2e_lib import INV_FAKE, main
 
-CHAVE = "1" * 44
+KEY = "1" * 44
 EAN = "7890000000017"
 
 
@@ -15,8 +15,8 @@ async def body(r, p):
     cons = r.api("POST", "api/rooms", {"kind": "consumiveis"})["room"]["id"]
     r.api("POST", "api/items", {"room": cons, "name": "Café Exemplo", "dur": 30, "details": f"EAN {EAN}"})
     b = await r.browser(p)
-    ctx, pg = await r.page(b, "pc", "dark", sem_csp=True)
-    await r.por_dentro(pg, "#/", "#view")
+    ctx, pg = await r.page(b, "pc", "dark", without_csp=True)
+    await r.on_the_inside(pg, "#/", "#view")
     r.check(await pg.evaluate(INV_FAKE), "a API trocada por dentro")
 
     async def js(expr, arg=None):
@@ -34,11 +34,11 @@ async def body(r, p):
         { nome: 'Vaso Exemplo', nome_original: 'VASO EX', qtd: 1, un: 'UN', preco_total: 4, destino: 'item' }], ...o });
       window.zera = () => { Flimpa(); F('GET', '^api/nfce/estado$', () => ESTADO); F('POST', 'nfce/restaurar$', {}); F('POST', 'nfce/tela$', {}); F('POST', 'nfce/dispensar$', { pendentes: [] }); };
       // abre a janela já na nota
-      window.abre = async (nota, est = {}) => { await fecha(); zera(); window.ESTADO_AGORA = { ...ESTADO, ...est }; F('GET', '^api/nfce/estado$', () => ESTADO_AGORA); F('POST', 'nfce/abrir$', { em_cache: true, nota, chave: K }); T.openCupomFiscal(); await dorme(60); await poe('#nfce-url', K); await nf('ir-chrome'); await dorme(60); };
-      return true""", [CHAVE, EAN])
+      window.abre = async (nota, est = {}) => { await fecha(); zera(); window.ESTADO_AGORA = { ...ESTADO, ...est }; F('GET', '^api/nfce/estado$', () => ESTADO_AGORA); F('POST', 'nfce/abrir$', { em_cache: true, nota, chave: K }); T.openFiscalReceipt(); await dorme(60); await poe('#nfce-url', K); await nf('ir-chrome'); await dorme(60); };
+      return true""", [KEY, EAN])
 
     # -- o começo: sem o link, um código de produto, o Enter e a nota guardada
-    r.eq(await js("""const res = []; zera(); T.openCupomFiscal(); await dorme(80); await nf('ir-chrome'); res.push(erro());
+    r.eq(await js("""const res = []; zera(); T.openFiscalReceipt(); await dorme(80); await nf('ir-chrome'); res.push(erro());
         F('POST', 'nfce/abrir$', { __erro: 'Esta nota não existe.' }); await poe('#nfce-url', K); topo().querySelector('#nfce-url').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); await dorme(60); res.push(erro());
         F('POST', 'nfce/abrir$', { em_cache: true, nota: NOTA({ ean_achados: 1 }) }); await nf('ir-chrome'); res.push(oks()); await nf('voltar'); res.push(!!topo().querySelector('#nfce-url'));
         // o código de um produto da casa abre o consumível dele; sem os consumíveis, diz o que é
@@ -47,35 +47,35 @@ async def body(r, p):
 
     # -- o Chrome virtual: liga, abre, lê
     r.eq(await js("""const res = []; zera(); let ligou = 0; ESTADO.chrome.pronto = false; const abriu = []; F('POST', 'nfce/ligar$', () => { ligou++; return { pronto: false }; }); F('POST', 'nfce/abrir$', (b) => { abriu.push(b.url); return abriu.length === 1 ? { aguardando: true, chave: K, modelo: '65', url: K, tela: '/tela-inventada' } : {}; });
-        T.openCupomFiscal({ url: K }); await dorme(80); res.push(tx('.nfce-carrega b'), topo().querySelector('[data-nfce="ler-chrome"]').disabled); F('GET', '^api/nfce/estado$', { __erro: 'Sem rede.' }); await dorme(1300); F('GET', '^api/nfce/estado$', () => ({ ...ESTADO, chrome: { ...ESTADO.chrome, pronto: true } })); await ate(() => topo().querySelector('.nfce-chrome-wrap iframe'));
+        T.openFiscalReceipt({ url: K }); await dorme(80); res.push(tx('.nfce-carrega b'), topo().querySelector('[data-nfce="ler-chrome"]').disabled); F('GET', '^api/nfce/estado$', { __erro: 'Sem rede.' }); await dorme(1300); F('GET', '^api/nfce/estado$', () => ({ ...ESTADO, chrome: { ...ESTADO.chrome, pronto: true } })); await ate(() => topo().querySelector('.nfce-chrome-wrap iframe'));
         res.push(ligou, abriu.length, topo().querySelector('.nfce-chrome-wrap iframe').title); await ate(() => Fviu('nfce/tela')); res.push(Fviu('POST api/nfce/tela'));
         // copiar a chave, com e sem permissão
         Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t) => { window.COPIOU = t; } } }); await nf('copiar-chave'); res.push(ultimo(), COPIOU === K); navigator.clipboard.writeText = async () => { throw new Error('não'); }; await nf('copiar-chave'); res.push(ultimo());
         F('POST', 'nfce/ler$', { __erro: 'A nota ainda não abriu.' }); await nf('ler-chrome'); res.push(tx('.nfce-msg .nfce-alert')); F('POST', 'nfce/ler$', { pendentes: [], nota: NOTA() }); await nf('ler-chrome'); res.push(topo().querySelectorAll('.nfce-li').length, Fviu('nfce/restaurar')); await fecha(); return res"""),
          ["Ligando o Chrome virtual…", True, 1, 2, "Chrome virtual: nota fiscal", True, "Chave copiada", True, "Não consegui copiar", "A nota ainda não abriu.", 3, True], "o Chrome virtual: liga, abre a nota e lê")
-    r.eq(await js("""const res = []; zera(); F('POST', 'nfce/abrir$', { aguardando: true, chave: K, modelo: '55' }); F('POST', 'nfce/ligar$', { __erro: 'O CorrerIA não respondeu.' }); T.openCupomFiscal({ url: K }); await dorme(120); res.push(erro(), !!topo().querySelector('#nfce-url')); await fecha();
+    r.eq(await js("""const res = []; zera(); F('POST', 'nfce/abrir$', { aguardando: true, chave: K, modelo: '55' }); F('POST', 'nfce/ligar$', { __erro: 'O CorrerIA não respondeu.' }); T.openFiscalReceipt({ url: K }); await dorme(120); res.push(erro(), !!topo().querySelector('#nfce-url')); await fecha();
         // já ligado: abre a que esperava; o portal da NF-e diz o que fazer; voltar
-        zera(); let n = 0; F('POST', 'nfce/abrir$', () => (n++ ? { __erro: 'O portal não abriu.' } : { aguardando: true, chave: K, modelo: '55', chrome: { tela: '/tela-inventada' } })); F('POST', 'nfce/ligar$', { pronto: true }); T.openCupomFiscal({ url: K }); await dorme(120); res.push(/Cole a chave no portal/.test(tx('.nfce-help')), tx('.nfce-msg .nfce-alert')); await nf('voltar-passo'); res.push(!!topo().querySelector('#nfce-url')); await fecha();
+        zera(); let n = 0; F('POST', 'nfce/abrir$', () => (n++ ? { __erro: 'O portal não abriu.' } : { aguardando: true, chave: K, modelo: '55', chrome: { tela: '/tela-inventada' } })); F('POST', 'nfce/ligar$', { pronto: true }); T.openFiscalReceipt({ url: K }); await dorme(120); res.push(/Cole a chave no portal/.test(tx('.nfce-help')), tx('.nfce-msg .nfce-alert')); await nf('voltar-passo'); res.push(!!topo().querySelector('#nfce-url')); await fecha();
         // fechou a janela enquanto o Chrome virtual abria a nota: ele volta ao que era, e ninguém fica perguntando por ele
-        zera(); let solta; F('POST', 'nfce/abrir$', () => new Promise((ok) => { solta = ok; })); T.openCupomFiscal({ url: K }); await ate(() => solta); await fecha(); __H.length = 0; solta({ aguardando: true, chave: K }); await dorme(60); res.push([...__H]);
-        zera(); F('POST', 'nfce/abrir$', { aguardando: true, chave: K }); solta = null; F('POST', 'nfce/ligar$', () => new Promise((ok) => { solta = ok; })); T.openCupomFiscal({ url: K }); await ate(() => solta); await fecha(); __H.length = 0; solta({ pronto: false }); await dorme(1400); res.push([...__H]); return res"""),
+        zera(); let solta; F('POST', 'nfce/abrir$', () => new Promise((ok) => { solta = ok; })); T.openFiscalReceipt({ url: K }); await ate(() => solta); await fecha(); __H.length = 0; solta({ aguardando: true, chave: K }); await dorme(60); res.push([...__H]);
+        zera(); F('POST', 'nfce/abrir$', { aguardando: true, chave: K }); solta = null; F('POST', 'nfce/ligar$', () => new Promise((ok) => { solta = ok; })); T.openFiscalReceipt({ url: K }); await ate(() => solta); await fecha(); __H.length = 0; solta({ pronto: false }); await dorme(1400); res.push([...__H]); return res"""),
          ["O CorrerIA não respondeu.", True, True, "O portal não abriu.", True, ["POST api/nfce/restaurar"], []], "o Chrome virtual que não liga, e a janela fechada no meio")
 
     # -- a câmera e o arquivo
     r.eq(await js("""const res = []; const BD = window.BarcodeDetector; const cam = () => { const c = document.createElement('canvas'); c.width = 64; c.height = 48; const x = c.getContext('2d'); window.PINTA = setInterval(() => { x.fillRect(0, 0, Math.random() * 60, 40); }, 50); return c.captureStream(10); };
-        const gum = navigator.mediaDevices ? navigator.mediaDevices.getUserMedia : null; if (!navigator.mediaDevices) return ['sem mediaDevices']; window.BarcodeDetector = undefined; zera(); T.openCupomFiscal(); await dorme(60); await nf('qr'); res.push(erro());
+        const gum = navigator.mediaDevices ? navigator.mediaDevices.getUserMedia : null; if (!navigator.mediaDevices) return ['sem mediaDevices']; window.BarcodeDetector = undefined; zera(); T.openFiscalReceipt(); await dorme(60); await nf('qr'); res.push(erro());
         window.LEU = []; window.BarcodeDetector = class { static async getSupportedFormats() { return ['qr_code', 'ean_13', 'itf']; } async detect() { return LEU.map((rawValue) => ({ rawValue })); } };
         navigator.mediaDevices.getUserMedia = async () => { throw new Error('negado'); }; await nf('qr'); await dorme(60); res.push(/Não consegui abrir a câmera/.test(erro())); navigator.mediaDevices.getUserMedia = async () => cam();
         await nf('qr'); await ate(() => topo().querySelector('#nfce-qr-vid')); await nf('qr-parar'); res.push(!!topo().querySelector('#nfce-qr-vid'));
         // a nota lida abre sozinha; sem o Chrome virtual, o link fica no campo
         F('POST', 'nfce/abrir$', { em_cache: true, nota: NOTA() }); await nf('qr'); await dorme(900); LEU = [EAN, K]; await ate(() => topo().querySelector('.nfce-li')); res.push(topo().querySelectorAll('.nfce-li').length); await fecha();
-        const c0 = ESTADO.chrome; ESTADO.chrome = { disponivel: false }; zera(); T.openCupomFiscal(); await dorme(60); res.push(!!topo().querySelector('[data-nfce="ir-chrome"]')); await nf('qr'); await ate(() => topo().querySelector('#nfce-url').value); res.push(topo().querySelector('#nfce-url').value === K); ESTADO.chrome = c0;
+        const c0 = ESTADO.chrome; ESTADO.chrome = { disponivel: false }; zera(); T.openFiscalReceipt(); await dorme(60); res.push(!!topo().querySelector('[data-nfce="ir-chrome"]')); await nf('qr'); await ate(() => topo().querySelector('#nfce-url').value); res.push(topo().querySelector('#nfce-url').value === K); ESTADO.chrome = c0;
         // só o código de um produto
         T.S.settings.consumiveis = false; LEU = [EAN]; await nf('qr'); await ate(() => erro()); res.push(erro()); T.S.settings.consumiveis = true;
         // fechou a janela enquanto a câmera abria
         let solta; navigator.mediaDevices.getUserMedia = () => new Promise((ok) => { solta = ok; }); await nf('qr'); await ate(() => solta); await fecha(); const s = cam(); solta(s); await dorme(60); res.push(s.getTracks().every((t) => t.readyState === 'ended')); clearInterval(PINTA); window.BarcodeDetector = BD; navigator.mediaDevices.getUserMedia = gum; return res"""),
          ["Este navegador não lê QR Code. Leia com a câmera do celular e cole o link aqui.", True, False, 3, False, True, "Este código é de um produto, e não de uma nota fiscal.", True], "a câmera: a nota, só um produto, sem permissão e a janela fechada no meio")
-    r.eq(await js("""const res = []; zera(); T.openCupomFiscal(); await dorme(60); const arq = async (f) => { const i = topo().querySelector('#nfce-arq'), dt = new DataTransfer(); if (f) dt.items.add(f); i.files = dt.files; i.dispatchEvent(new Event('change', { bubbles: true })); await dorme(80); };
+    r.eq(await js("""const res = []; zera(); T.openFiscalReceipt(); await dorme(60); const arq = async (f) => { const i = topo().querySelector('#nfce-arq'), dt = new DataTransfer(); if (f) dt.items.add(f); i.files = dt.files; i.dispatchEvent(new Event('change', { bubbles: true })); await dorme(80); };
         await arq(null); F('POST', 'nfce/ler$', { __erro: 'Este arquivo não é uma nota.' }); await arq(new File(['x'], 'a.xml')); res.push(erro()); F('POST', 'nfce/ler$', { nota: NOTA({ ean_achados: 2 }) }); await arq(new File(['x'], 'a.xml')); res.push(oks()); await fecha(); return res"""),
          ["Este arquivo não é uma nota.", ["2 produtos identificados pelo código de barras."]], "o arquivo que não é uma nota, e o que é")
 

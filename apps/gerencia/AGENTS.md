@@ -12,14 +12,14 @@ InventarIA e a leitura por IA (fatura, print, foto, mensagem ou fala).
 - **O servidor** é Python, só com a biblioteca padrão: `app/server.py` recebe os pedidos, e cada assunto tem o seu arquivo nas pastas do `app/`.
 - **A tela** é em Lit, no DOM comum (`` html`…` `` e `desenhar`; o jeito e as armadilhas: `docs/technical/screens-lit.md`, na raiz), em partes por assunto na `web/`
   (`core`, `api`, `helpers`, `components`, `screens`, `styles`). O `web/main.js` traz todas as partes de JavaScript, e elas rodam na ordem dele: uma nova entra lá. O
-  `tools/build.py` junta tudo em `app/www/` (o CSS, pelo `web/order.json`): não edite os gerados. As ações vão por `data-a`; as janelas de baixo, com `abrirFolha`,
-  `pintarFolha` e `fecharFolha`; a gravação, com `persistir`.
+  `tools/build.py` junta tudo em `app/www/` (o CSS, pelo `web/order.json`): não edite os gerados. As ações vão por `data-a`; as janelas de baixo, com `openSheet`,
+  `renderSheet` e `closeSheet`; a gravação, com `persistir`.
 - **O que a tela ganha depois de desenhada** (o ícone e o escolhido no título de um campo, o campo que fecha) sai no `clearDecorations` antes da pintura seguinte e
   volta depois dela: uma decoração nova entra nos dois.
 - **Cálculo novo vale nos dois lados**, com o mesmo resultado: o servidor (`services/calc.py` e o arquivo do assunto) e a tela (`web/helpers/cash-math.js` e a tela
   do assunto).
 - **Os dados** ficam no banco `/data/gerencia.db`, só por `ler()`/`salvar()` e pelo `BANCO`. Uma lista nova entra no `LISTAS` e ganha a tabela dela.
-  O PUT com revisão velha recebe 409, e a tela refaz a mudança campo a campo (`juntarDado`).
+  O PUT com revisão velha recebe 409, e a tela refaz a mudança campo a campo (`mergeDatum`).
 - **Quem abre**: nasce só para quem administra, porque são as finanças da casa. É conferido a cada pedido (`liberado()`, do
   `shared/python/http_app.py`). **Uma rota nova da tela passa pelo `permitido()`, sem exceção.**
 - **A versão fica em três lugares** (`config.yaml`, `app/settings.py` e `web/core/constants.js`), porque cada um é lido sozinho: quem escreve é o
@@ -42,10 +42,10 @@ Abra `http://localhost:8099`; em **Carregar exemplo** aparecem dados inventados.
   brapi ficam em arquivos próprios (600), fora do banco e das exportações.
 - **O código do boleto** fica só no lançamento e nunca vai para uma IA.
 - **O valor da luz e o kWh** têm um lugar só, a Conta de luz: o fixo da luz é travado, e o CorrerIA e o InventarIA leem daqui.
-- **O dia de um fixo** sai sempre de `calc.data_fixo`/`dataFixo`; o mês, da competência configurada (`mes_fecha`).
-- **Casa nova começa no básico** (`casa_nova()`); a casa antiga fica como estava.
+- **O dia de um fixo** sai sempre de `calc.data_fixo`/`recurringDate`; o mês, da competência configurada (`mes_fecha`).
+- **Casa nova começa no básico** (`new_home()`); a casa antiga fica como estava.
 - **O número em vermelho do Agora** é o que pede uma ação da pessoa, e sai da mesma conta dos cartões.
-- Uma janela aberta de dentro de outra volta para ela no Voltar, no X e no Cancelar (`abrirFolha(..., sobre)`).
+- Uma janela aberta de dentro de outra volta para ela no Voltar, no X e no Cancelar (`openSheet(..., sobre)`).
 
 ## Vai mexer em quê → leia isto
 

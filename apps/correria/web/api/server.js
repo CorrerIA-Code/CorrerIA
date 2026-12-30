@@ -1,59 +1,59 @@
 /* Os pedidos ao servidor. */
 import { $, ic } from "../components/icons.js";
-import { FALTOU, deNovo, lerNovas, pintarNovas, religar, semDescer, veio } from "../components/news-badge.js";
-import { linhaGoogle } from "../components/quota.js";
+import { WAS_MISSING, againNewsBadge, readNew, renderNewOnes, reenable, noScrollDown, came } from "../components/news-badge.js";
+import { googleLine } from "../components/quota.js";
 import { render } from "../core/render.js";
-import { S, SEM_REDE, caiu, ok } from "../core/state.js";
-import { itensGov } from "../screens/gov-emails.js";
+import { S, NO_NETWORK, fell, ok } from "../core/state.js";
+import { govItems } from "../screens/gov-emails.js";
 import { bottomNotices } from "../screens/settings.js";
-import { desenhar, html } from "../shared/lit.js";
+import { draw, html } from "../shared/lit.js";
 import { opening } from "../shared/opening.js";
 import { toast } from "../shared/toast.js";
 
-export const pedir = (rota, op = { cache: 'no-store' }) => fetch('api/' + rota, op).catch(() => { throw caiu(SEM_REDE); }).then(ok);
+export const askFor = (route, op = { cache: 'no-store' }) => fetch('api/' + route, op).catch(() => { throw fell(NO_NETWORK); }).then(ok);
 export const api = {
-  get: () => pedir('estado'),
-  post: (rota, corpo) => pedir(rota, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo || {}) }),
-  conversa: () => pedir('conversa'),
-  rondas: () => pedir('rondas'),
-  relatorio: qs => pedir('relatorio' + (qs ? '?' + qs : '')),
-  ano: qs => pedir('ano?' + qs),
-  conversas: () => pedir('conversas'),
+  get: () => askFor('estado'),
+  post: (route, body) => askFor(route, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }),
+  conversa: () => askFor('conversa'),
+  rondas: () => askFor('rondas'),
+  relatorio: qs => askFor('relatorio' + (qs ? '?' + qs : '')),
+  ano: qs => askFor('ano?' + qs),
+  conversas: () => askFor('conversas'),
 };
 
 // na conversa, só redesenha quando muda o que ela mostra (um pedido para conectar, os apps): assim a lista não pula
-const assinatura = e => (S.tela ? JSON.stringify(e) : JSON.stringify([(e.mcp || {}).pedidos, e.apps.map(a => [a.app, a.anexos, a.guarda]), e.painel, e.dados, linhaGoogle(e), itensGov(e)]));
+const subscription = e => (S.tela ? JSON.stringify(e) : JSON.stringify([(e.mcp || {}).pedidos, e.apps.map(a => [a.app, a.anexos, a.guarda]), e.painel, e.dados, googleLine(e), govItems(e)]));
 /* A leitura que saiu antes de uma mudança e chegou depois traz o que havia antes dela, e a chave que a pessoa acabou de ligar voltaria
    atrás. Essa não vale, e a tela lê de novo */
-let mudouEm = 0;
+let changedAt = 0;
 // Os e-mails do governo que chegaram só vêm na leitura e nos botões deles: na resposta de uma chave, valem os de antes
-export const mudou = e => { if (e.emails && !e.emails.itens) e.emails.itens = itensGov(S.e); S.e = e; mudouEm = Date.now(); };
-export async function carregar() {
-  const saiu = Date.now(), c = S.ch;
+export const changed = e => { if (e.emails && !e.emails.itens) e.emails.itens = govItems(S.e); S.e = e; changedAt = Date.now(); };
+export async function load() {
+  const hasLeft = Date.now(), c = S.ch;
   try {
-    const { nao_lidas: novas = {}, ...e } = await api.get();
-    if (saiu < mudouEm) return carregar();
-    const outro = !S.e || assinatura(e) !== assinatura(S.e);
+    const { nao_lidas: newList = {}, ...e } = await api.get();
+    if (hasLeft < changedAt) return load();
+    const other = !S.e || subscription(e) !== subscription(S.e);
     // O que a pessoa não leu; a leitura que saiu antes de a tela marcar uma mensagem como lida não vale
-    const mudaram = !c.lendo && saiu >= (c.lidaEm || 0) && JSON.stringify(novas) !== JSON.stringify(c.novas);
-    if (mudaram) c.novas = novas;
+    const haveChanged = !c.lendo && hasLeft >= (c.lidaEm || 0) && JSON.stringify(newList) !== JSON.stringify(c.novas);
+    if (haveChanged) c.novas = newList;
     // o que chegou embaixo da última mensagem (um pedido de conexão, os dados que não abriram) é para ver já: a tela vai até lá
-    const parada = !!S.e && (!bottomNotices(e) || bottomNotices(e) === bottomNotices(S.e));
-    S.e = e; veio('abertura'); opening(false);
-    if (outro) (parada ? semDescer : f => f())(render);
-    if (mudaram) { pintarNovas(); lerNovas(); }
-    religar();
+    const stopPoint = !!S.e && (!bottomNotices(e) || bottomNotices(e) === bottomNotices(S.e));
+    S.e = e; came('abertura'); opening(false);
+    if (other) (stopPoint ? noScrollDown : f => f())(render);
+    if (haveChanged) { renderNewOnes(); readNew(); }
+    reenable();
   } catch (err) {
     if (S.e) return;
-    FALTOU.abertura = err; opening(false);
-    desenhar(html`<div class="boot">${deNovo('abertura', err.caiu ? '' : 'Não consegui abrir o CorrerIA. ')}</div>`, $('#app'));
+    WAS_MISSING.abertura = err; opening(false);
+    draw(html`<div class="boot">${againNewsBadge('abertura', err.caiu ? '' : 'Não consegui abrir o CorrerIA. ')}</div>`, $('#app'));
   }
 }
-export async function acao(rota, corpo, msg) {
+export async function action(route, body, msg) {
   try {
-    const r = await api.post(rota, corpo);
-    if (r && r.versao) mudou(r);
-    if (rota === 'config') { S.agEm = 0; veio('agora'); }  // O Agora lê de novo assim que se volta a ele (o servidor também limpa o dele)
+    const r = await api.post(route, body);
+    if (r && r.versao) changed(r);
+    if (route === 'config') { S.agEm = 0; came('agora'); }  // O Agora lê de novo assim que se volta a ele (o servidor também limpa o dele)
     if (msg) toast(msg);
     render();
     return r;
@@ -65,17 +65,17 @@ export async function acao(rota, corpo, msg) {
 
 // Quem recebe e as listas de botões: o mesmo toque põe e tira. O segundo de dois toques seguidos espera o primeiro voltar, para contar com
 // ele
-let VEZ = Promise.resolve();
-export const poeTira = (v, ler, grava) => (VEZ = VEZ.then(() => {
-  const l = new Set(ler());
+let TURN = Promise.resolve();
+export const putStrip = (v, read, writes) => (TURN = TURN.then(() => {
+  const l = new Set(read());
   if (l.has(v)) l.delete(v); else l.add(v);
-  return grava([...l]);
+  return writes([...l]);
 }).catch(() => null));
 
 /* ---------- toques */
 /* Arrastar e soltar pela alça, com o dedo e o mouse. A alça é o .grip com o data-arrasta do grupo; a linha, o pai mais perto com o
    data-ordem (o índice dela na lista que se grava). As linhas do mesmo grupo e do mesmo pai abrem espaço, e o soltar chama o
-   soltou(grupo, de, para). */
-export function alca(grupo, nome) {
-  return html`<button type="button" class="bt-icone grip" data-arrasta="${grupo}" tabindex="-1" aria-label="Arrastar ${nome}" title="Arrastar para mudar a ordem">${ic('grip-vertical')}</button>`;
+   dropped(grupo, de, para). */
+export function handle(group, name) {
+  return html`<button type="button" class="bt-icone grip" data-arrasta="${group}" tabindex="-1" aria-label="Arrastar ${name}" title="Arrastar para mudar a ordem">${ic('grip-vertical')}</button>`;
 }

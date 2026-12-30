@@ -4,7 +4,7 @@ import { aboutPage } from "../shared/about.js";
 import { themePicker, colorPicker } from "../shared/look.js";
 import { PALETTE, colorVars, local, plural, hm } from "../helpers/util.js";
 import { PERIODS, periodTimes } from "../../../rootfs/app/services/schedule.js";
-import { temHA } from "../shared/basics.js";
+import { hasHA } from "../shared/basics.js";
 import { THEME_KEY, icon } from "../core/keys.js";
 
 export const SettingsScreen = (Base) => class extends Base {
@@ -51,14 +51,14 @@ export const SettingsScreen = (Base) => class extends Base {
       this._go(this._configPath(k), true, history.state && history.state.rvUp ? { rvUp: true } : null);
     };
     let body;
-    // Com algo escrito no campo, os cartões de todas as abas, um embaixo do outro, sem as abas (o _buscaConfig esconde os que não casam)
-    const busca = this._buscando("config");
+    // Com algo escrito no campo, os cartões de todas as abas, um embaixo do outro, sem as abas (o _searchConfig esconde os que não casam)
+    const search = this._searching("config");
     // the order of the family: the other apps (o InventarIA) › CorrerIA › IA › Falar › Uso da IA › Sensores
-    if (busca || this._cfgTodas)
-      body = html`${this._renderInventariaPanel()} ${this._renderCorreriaPanel()} ${this._renderAiPanel()} ${this._aiOn() && this.api.memoriaIa ? this._renderMemoriaIa() : nothing} ${this._aiOn() && this.api.voiceStatus ? this._renderVoicePanel() : nothing}
+    if (search || this._cfgTodas)
+      body = html`${this._renderInventariaPanel()} ${this._renderCorreriaPanel()} ${this._renderAiPanel()} ${this._aiOn() && this.api.memoriaIa ? this._renderAiMemory() : nothing} ${this._aiOn() && this.api.voiceStatus ? this._renderVoicePanel() : nothing}
         ${this._aiOn() ? this._renderUsage() : nothing} ${this._renderSensorPanel()} ${this._renderDataPanel()} ${this._renderAppearanceTab()} ${this._renderOptionsTab()}`;
     else if (tab === "integracoes")
-      body = html`${this._renderInventariaPanel()} ${this._renderCorreriaPanel()} ${this._renderAiPanel()} ${this._aiOn() && this.api.memoriaIa ? this._renderMemoriaIa() : nothing} ${this._aiOn() && this.api.voiceStatus ? this._renderVoicePanel() : nothing}
+      body = html`${this._renderInventariaPanel()} ${this._renderCorreriaPanel()} ${this._renderAiPanel()} ${this._aiOn() && this.api.memoriaIa ? this._renderAiMemory() : nothing} ${this._aiOn() && this.api.voiceStatus ? this._renderVoicePanel() : nothing}
         ${this._aiOn() ? this._renderUsage() : nothing} ${this._renderSensorPanel()}`;
     else if (tab === "dados") body = this._renderDataPanel();
     else if (tab === "aparencia") body = this._renderAppearanceTab();
@@ -66,8 +66,8 @@ export const SettingsScreen = (Base) => class extends Base {
     return html`
       <section class="page config-page">
         ${this._renderHead("Configurações", null, true)}
-        ${this._buscaCampo("config", "Procurar", false, html`<button type="button" class="dobrar-tudo" data-cabecas=".panel > .mais-head" data-escopo=".page" data-todas hidden></button>`)}${this._buscaNada("config", "config-nada")}
-        ${busca
+        ${this._searchField("config", "Procurar", false, html`<button type="button" class="dobrar-tudo" data-cabecas=".panel > .mais-head" data-escopo=".page" data-todas hidden></button>`)}${this._searchNothing("config", "config-nada")}
+        ${search
           ? html`<div class="config-tudo cfg-pares">${body}</div>`
           : html`<div class="tabs-wrap"><div class="seg compact more-tabs" role="tablist" aria-label="Seções de Configurações" @scroll=${() => this._markTabs()}>
           ${tabs.map(([k, label, ic]) => html`<button class=${tab === k ? "on" : ""} role="tab" aria-selected=${tab === k ? "true" : "false"} @click=${() => go(k)}>${icon(ic)}<span>${label}</span></button>`)}
@@ -78,12 +78,12 @@ export const SettingsScreen = (Base) => class extends Base {
   }
 
   /** A busca nas Configurações esconde os cartões que não casam (e diz quando nenhum casou). */
-  _buscaConfig() {
-    const raiz = this.renderRoot && this.renderRoot.querySelector(".config-page .config-tudo");
-    const nada = this.renderRoot && this.renderRoot.querySelector("#config-nada");
+  _searchConfig() {
+    const root = this.renderRoot && this.renderRoot.querySelector(".config-page .config-tudo");
+    const nothingVal = this.renderRoot && this.renderRoot.querySelector("#config-nada");
     // sem nada escrito não há a caixa dos resultados: a frase do que não achou sai junto
-    const algum = !raiz || this._buscaCartoes(raiz, "config");
-    if (nada) nada.hidden = algum || !this._buscando("config");
+    const someOne = !root || this._searchCards(root, "config");
+    if (nothingVal) nothingVal.hidden = someOne || !this._searching("config");
   }
 
   /** Mais › Configurações › Aparência: theme, color of the app and the handwriting. */
@@ -119,13 +119,13 @@ export const SettingsScreen = (Base) => class extends Base {
     const cats = this._catsOn();
     const owners = this._ownersOn();
     const view = this._app("view", "caderno");
-    const modo = (k, nome, ic) => html`<button role="radio" aria-checked=${view === k ? "true" : "false"} class=${view === k ? "on" : ""}
-      @click=${() => this._saveSettings({ app: { view: k === "rolar" ? "rolar" : null } })}>${icon(ic)}${nome}</button>`;
+    const mode = (k, name, ic) => html`<button role="radio" aria-checked=${view === k ? "true" : "false"} class=${view === k ? "on" : ""}
+      @click=${() => this._saveSettings({ app: { view: k === "rolar" ? "rolar" : null } })}>${icon(ic)}${name}</button>`;
     return html`<div class="panel" id="modo-ver">
       ${this._secHead("book-open", "Modo de ver")}
       <div class="row" style="display:block">
         <div class="label">${icon("book-open", "lbl-ic")}As folhas</div>
-        <div class="seg view-seg" role="radiogroup" aria-label="Modo de ver">${modo("caderno", "Caderno", "notebook")}${modo("rolar", "Rolar", "file-text")}</div>
+        <div class="seg view-seg" role="radiogroup" aria-label="Modo de ver">${mode("caderno", "Caderno", "notebook")}${mode("rolar", "Rolar", "file-text")}</div>
         <div class="hint view-hint">${view === "rolar" ? "As folhas uma embaixo da outra: a tela rola." : "Uma folha de cada vez, como num caderno."}</div>
       </div>
       ${'' /* Numa instalação nova começa desligada; desligada, sem o botão e sem a Tela cheia */}
@@ -155,8 +155,8 @@ export const SettingsScreen = (Base) => class extends Base {
         </div>`,
       )}
     </div>
-    ${this._renderOpcoesNova()} ${this._renderOpcoesProcurar()}
-    ${this._renderAcesso()} ${this._renderShortcut()}`;
+    ${this._renderNewOptions()} ${this._renderSearchOptions()}
+    ${this._renderAccess()} ${this._renderShortcut()}`;
   }
 
   /**
@@ -229,7 +229,7 @@ export const SettingsScreen = (Base) => class extends Base {
 
   /** Mais › Configurações › Integrações › Sensores no Home Assistant: Criar sensores and, in the box under it, each one (like the ResolvIA). */
   _renderSensorPanel() {
-    if (!temHA()) return nothing;
+    if (!hasHA()) return nothing;
     const on = this._app("sensor", true);
     return html`<div class="panel" id="sensor">
       ${this._secHead("activity", "Sensores no Home Assistant")}
@@ -251,13 +251,13 @@ export const SettingsScreen = (Base) => class extends Base {
   }
 
   /** Sobre › Novidades da versão: pedidas uma vez, quando o Sobre abre; sem elas, o cartão não aparece. */
-  _novidadesLoad() {
-    const aqui = this._view().name === "sobre";
-    const entrou = aqui && !this._sobreAqui;
-    this._sobreAqui = aqui;
-    if (!entrou || this._novidades || !this.api.novidades) return;
+  _newsLoad() {
+    const here = this._view().name === "sobre";
+    const entered = here && !this._sobreAqui;
+    this._sobreAqui = here;
+    if (!entered || this._newsItems || !this.api.novidades) return;
     this.api.novidades().then((r) => {
-      this._novidades = r.versoes;
+      this._newsItems = r.versoes;
       this.requestUpdate();
     }, () => {}); // não veio: pede de novo quando o Sobre abrir
   }
@@ -265,7 +265,7 @@ export const SettingsScreen = (Base) => class extends Base {
   /** Mais › Sobre: CorrerIA Code, the apps of the family and the GitHub (the same page as the other apps). */
   _renderAbout() {
     return html`<section class="page">
-      ${this._renderHead("Sobre", null, true)} ${aboutPage({ app: "MemorIA", version: this._version, novidades: this._novidades })}
+      ${this._renderHead("Sobre", null, true)} ${aboutPage({ app: "MemorIA", version: this._version, novidades: this._newsItems })}
     </section>`;
   }
 };

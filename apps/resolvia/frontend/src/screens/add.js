@@ -1,8 +1,8 @@
 // Adicionar: escrever, colar, falar, as fotos e a câmera, e o que a IA leu, para conferir. Mixed into <resolvia-panel>.
 import { html, nothing } from "../../vendor/lit-all.min.js";
-import { campoRecusado } from "../shared/phone-keyboard.js";
+import { rejectedField } from "../shared/phone-keyboard.js";
 import { renderEquipPicker } from "../shared/equip-picker.js";
-import { F, has, colorVars, plural, parseListText, porque } from "../helpers/util.js";
+import { F, has, colorVars, plural, parseListText, why } from "../helpers/util.js";
 import { icon, store } from "../core/keys.js";
 import { SpeakBase } from "../shared/speak.js";
 
@@ -18,24 +18,24 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
   }
 
   /** A lista de um item novo: a pedida, a última usada ou a primeira que aceita itens novos ("": nenhuma). */
-  _listaPraNovo(listId) {
-    const pedida = listId && this._list(listId);
-    if (pedida && has(pedida.features, F.CREATE)) return listId;
+  _listForNew(listId) {
+    const requested = listId && this._list(listId);
+    if (requested && has(requested.features, F.CREATE)) return listId;
     const candidates = this._visible().filter((l) => has(l.features, F.CREATE) && !l.unavailable);
     const last = store.get(LAST_LIST_KEY, null);
     const l = candidates.find((x) => x.id === last) || candidates[0];
     return l ? l.id : "";
   }
 
-  _ultimaLista(id) {
+  _lastList(id) {
     store.set(LAST_LIST_KEY, id);
   }
 
   _openAdd(listId, extra = {}) {
-    const target = this._listaPraNovo(listId);
+    const target = this._listForNew(listId);
     if (!target) {
       // Sem nenhuma lista, o primeiro passo é criar uma (a janela aberta por outro app só avisa)
-      if (!this._janela && this._addLista(this._view())) return this._newList();
+      if (!this._dialog && this._addList(this._view())) return this._newList();
       this._showToast("Nenhuma lista aceita itens novos");
       return;
     }
@@ -84,7 +84,7 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
 
   /** start: "pick" | "text" | "photos" | "scan". Photos/scan open the file chooser right away. sub: aberta de dentro do
    *  Novo item (o Voltar volta para ele). */
-  _openImport(listId, start = "pick", sub = false, troca = false) {
+  _openImport(listId, start = "pick", sub = false, swap = false) {
     const target = this._importTarget(listId);
     if (!target) {
       this._showToast("Nenhuma lista aceita itens novos");
@@ -102,7 +102,7 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
       provider: null,
       error: null,
       note: null,
-    }, troca);
+    }, swap);
     if (start === "photos") this._pickFiles("photos");
     if (start === "scan") this._openCamera();
     if (start === "text") this._focusSheetText();
@@ -160,9 +160,9 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
           return;
         }
       }
-      const nao = porque(err, "A IA não respondeu. Tente de novo.");
-      if (appending) this._setForm({ step: "review", note: nao });
-      else this._setForm({ step: text ? "text" : "pick", error: nao });
+      const no = why(err, "A IA não respondeu. Tente de novo.");
+      if (appending) this._setForm({ step: "review", note: no });
+      else this._setForm({ step: text ? "text" : "pick", error: no });
     }
   }
 
@@ -224,13 +224,13 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
     const head = (title, back) => html`<div class="sheet-head">
       ${back ? html`<button class="icon-btn back" @click=${back} aria-label="Voltar">${icon("chevron-left")}</button>` : nothing}
       <h3 class="display">${icon({ Falar: "mic", "Lendo…": "scan-text", "Revisar itens": "list-checks" }[title] || "list-plus", "sh-ic")}${title}</h3>
-      <button class="icon-btn" tabindex="-1" @click=${() => this._fechar()} aria-label="Fechar">${icon("x")}</button>
+      <button class="icon-btn" tabindex="-1" @click=${() => this._requestClose()} aria-label="Fechar">${icon("x")}</button>
     </div>`;
     const toPick = () => {
       this._importToken = 0;
       // Aberta do Novo item, a seta volta para ele (os mesmos botões já estão lá); Com o passo, pelo Voltar
-      if (this._parentSheet) return this._fechar();
-      if (this._passo && history.state && history.state.rvStep) return history.go(history.state.rvOver ? -2 : -1);
+      if (this._parentSheet) return this._requestClose();
+      if (this._step && history.state && history.state.rvStep) return history.go(history.state.rvOver ? -2 : -1);
       this._setForm({ step: "pick", error: null, note: null });
     };
     const error = f.error ? html`<div class="imp-error">${icon("circle-alert")}<span>${f.error}</span></div>` : nothing;
@@ -296,8 +296,8 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
                   </label>`
                 : nothing}
               ${this._roomsOn()
-                ? html`<label class="imp-dest imp-room ${it.room ? "" : "none"}" style=${this._comodoCor(it.room)}>
-                    ${icon(this._comodoIc(it.room))}<span class="dname">${it.room === "*" ? "Todos os cômodos" : it.room ? this._roomName(it.room) || "" : "Cômodo"}</span>${icon("chevron-down")}
+                ? html`<label class="imp-dest imp-room ${it.room ? "" : "none"}" style=${this._roomColor(it.room)}>
+                    ${icon(this._roomIc(it.room))}<span class="dname">${it.room === "*" ? "Todos os cômodos" : it.room ? this._roomName(it.room) || "" : "Cômodo"}</span>${icon("chevron-down")}
                     <select aria-label="Cômodo de ${it.text}" @change=${(e) => this._setImportItem(i, { room: e.target.value || null })}>
                       <option value="" ?selected=${!it.room}>Nenhum</option>
                       ${this._houseRooms().length > 1 ? html`<option value="*" ?selected=${it.room === "*"}>Todos os cômodos</option>` : nothing}
@@ -341,7 +341,7 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
           <button class="pick ghost add-row" @click=${() => {
             this._setForm({ items: [...f.items, { text: "", on: true }] });
             // No computador, o foco vai para ela; no celular, nunca (abriria o teclado)
-            this.updateComplete.then(() => campoRecusado([...this.renderRoot.querySelectorAll(".imp-row .imp-text")].at(-1)));
+            this.updateComplete.then(() => rejectedField([...this.renderRoot.querySelectorAll(".imp-row .imp-text")].at(-1)));
           }}>${icon("plus")}<span>Adicionar linha</span></button>
         </div>
         ${ai.images
@@ -358,11 +358,11 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
               </div>
             </div>`
           : nothing}
-        ${this._avisoSalvar(f)}
+        ${this._noticeSave(f)}
         <div class="sheet-actions">
-          ${this._parentSheet ? nothing : html`<button class="btn outline outro" ?disabled=${!chosen || !!f.busy} @click=${() => this._importAdd(true)}>${this._icSalva(f, "outro", "plus")}Adicionar e abrir outro</button>`}
+          ${this._parentSheet ? nothing : html`<button class="btn outline outro" ?disabled=${!chosen || !!f.busy} @click=${() => this._importAdd(true)}>${this._icSave(f, "outro", "plus")}Adicionar e abrir outro</button>`}
           <button class="btn primary" ?disabled=${!chosen || !!f.busy} @click=${() => this._importAdd()}>
-            ${this._icSalva(f, "salvar", "plus")}${chosen ? `Adicionar ${plural(chosen, "item", "itens")}` : "Nenhum item marcado"}${chosen && dests.size > 1 ? ` em ${dests.size} listas` : ""}
+            ${this._icSave(f, "salvar", "plus")}${chosen ? `Adicionar ${plural(chosen, "item", "itens")}` : "Nenhum item marcado"}${chosen && dests.size > 1 ? ` em ${dests.size} listas` : ""}
           </button>
         </div>
       `;
@@ -373,14 +373,14 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
       ${head("Importar itens")}
       ${this._renderImportTiles(
         {
-          text: () => (this._passoEntra(), this._setForm({ step: "text", error: null }), this._focusSheetText()),
+          text: () => (this._stepEnter(), this._setForm({ step: "text", error: null }), this._focusSheetText()),
           photos: () => this._pickFiles("photos"),
           scan: () => this._openCamera(),
         },
         { label: false },
       )}
       ${!ai.images
-        ? html`<div class="imp-error soft">${icon("sparkles")}<span>${ai.reason || "Para ler fotos, o Home Assistant precisa de uma integração de IA com tarefa de IA que entenda imagens."}
+        ? html`<div class="imp-error soft">${icon("sparkles")}<span>${ai.reason || "Para ler fotos, escolha uma IA que entenda imagens em Mais › Configurações › Integrações."}
             <button class="text-btn inline" @click=${() => this._goAiSettings()}>${icon("sparkles")}Ver IA</button></span></div>`
         : nothing}
       ${error}

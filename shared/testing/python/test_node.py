@@ -5,15 +5,15 @@ import shutil
 import subprocess
 import unittest
 
-AQUI = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 @unittest.skipUnless(shutil.which("node"), "sem o Node")
-class PeloNode(unittest.TestCase):
+class ViaNode(unittest.TestCase):
     def test_os_mjs_desta_pasta(self):
-        arquivos = sorted(glob.glob(os.path.join(AQUI, "*.test.mjs")))
-        self.assertTrue(arquivos)
-        r = subprocess.run(["node", "--test", *arquivos], capture_output=True, text=True, encoding="utf-8", timeout=120)
+        files = sorted(glob.glob(os.path.join(HERE, "*.test.mjs")))
+        self.assertTrue(files)
+        r = subprocess.run(["node", "--test", *files], capture_output=True, text=True, encoding="utf-8", timeout=120)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
 

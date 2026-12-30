@@ -41,171 +41,171 @@
    (o mesmo botão, a linha) não mostra o contorno depois de um clique ou de um toque. */
 (function () {
   if (typeof window === "undefined" || window.tecladoComputador) return;
-  const FOCAVEIS = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]';
-  const SETAS = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1, Home: -Infinity, End: Infinity };
+  const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]';
+  const ARROWS = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1, Home: -Infinity, End: Infinity };
   // o botão da ação principal (o Salvar, o Adicionar): o verde de todos os apps
-  const PRINCIPAL = ".btn.primary, .btn.pri, .sair-salvar, [data-principal]";
-  const VERDE = "rgb(26, 127, 55)";
-  const CARTAO = "form, section, .panel, .card, .sec, [role=dialog]";
+  const MAIN = ".btn.primary, .btn.pri, .sair-salvar, [data-principal]";
+  const GREEN = "rgb(26, 127, 55)";
+  const CARD_ITEM = "form, section, .panel, .card, .sec, [role=dialog]";
   // o Conversar do alto (o balão), em todos os apps
-  const CONVERSAR = 'button[aria-label^="Conversar"], [data-conversar]';
+  const TALK = 'button[aria-label^="Conversar"], [data-conversar]';
   // as abas: as linhas da barra lateral (data-caminho), as abas das Configurações e das telas, a barra de baixo
-  const ABAS = "[data-caminho], [role=tab], .tabs > button, .tabbar > button, #nav button";
+  const TABS = "[data-caminho], [role=tab], .tabs > button, .tabbar > button, #nav button";
   // a barra lateral: a busca dela não é a da tela
   const LATERAL = "nav, aside, .side, #side, #lado";
   // fora do Tab: o Ver mais de uma lista (o texto do botão) e, numa janela, o ‹ Voltar do alto dela
-  const VER_MAIS = /^\s*(?:(?:ver|mostrar) (?:mais|menos)\b|mais \d+\s*$)/i;
-  const VOLTAR = '[aria-label="Voltar"], [data-voltar]';
+  const SEE_MORE = /^\s*(?:(?:ver|mostrar) (?:mais|menos)\b|mais \d+\s*$)/i;
+  const GO_BACK = '[aria-label="Voltar"], [data-voltar]';
   // a opção escolhida de um campo de escolhas
-  const escolhido = (x) => x.checked === true || x.classList.contains("on") || x.getAttribute("aria-checked") === "true" || x.getAttribute("aria-pressed") === "true" || x.getAttribute("aria-selected") === "true";
+  const chosen = (x) => x.checked === true || x.classList.contains("on") || x.getAttribute("aria-checked") === "true" || x.getAttribute("aria-pressed") === "true" || x.getAttribute("aria-selected") === "true";
   // o campo de um rádio sem um campo de escolhas em volta: o menor que tem todos os rádios de mesmo nome
-  function radioCasa(el) {
+  function radioHome(el) {
     if (!el.name) return null;
     const r = el.getRootNode();
-    const irmaos = [...r.querySelectorAll('input[type="radio"]')].filter((x) => x.name === el.name && x.form === el.form);
+    const siblings = [...r.querySelectorAll('input[type="radio"]')].filter((x) => x.name === el.name && x.form === el.form);
     let g = el.parentElement;
-    while (g && !irmaos.every((x) => g.contains(x))) g = g.parentElement;
+    while (g && !siblings.every((x) => g.contains(x))) g = g.parentElement;
     return g;
   }
 
   // o elemento com o foco, também dentro do Shadow DOM
-  function ativo() {
+  function active() {
     let a = document.activeElement;
     while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement;
     return a;
   }
-  const visivel = (el) => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
-  function focaveis(caixa) {
-    return [...caixa.querySelectorAll(FOCAVEIS)].filter((el) => el.tabIndex >= 0 && !el.hasAttribute("data-sem-tab") && !el.closest("[inert]") && visivel(el));
+  const visible = (el) => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
+  function focusables(box) {
+    return [...box.querySelectorAll(FOCUSABLE)].filter((el) => el.tabIndex >= 0 && !el.hasAttribute("data-sem-tab") && !el.closest("[inert]") && visible(el));
   }
   // a janela de cima: a última visível na ordem da página
-  function janelaDeCima(raiz, sel) {
-    if (!raiz || !sel) return null;
-    const lista = [...raiz.querySelectorAll(sel)].filter(visivel);
-    return lista.length ? lista[lista.length - 1] : null;
+  function topDialog(root, sel) {
+    if (!root || !sel) return null;
+    const itemList = [...root.querySelectorAll(sel)].filter(visible);
+    return itemList.length ? itemList[itemList.length - 1] : null;
   }
-  const dentro = (caixa, el) => {
-    for (let n = el; n; n = n.parentNode || n.host) if (n === caixa) return true;
+  const inside = (box, el) => {
+    for (let n = el; n; n = n.parentNode || n.host) if (n === box) return true;
     return false;
   };
   // uma caixa de seleção do select-sheet.js aberta cuida das teclas dela
-  const selecaoAberta = () => !!document.querySelector(".ss-wrap");
+  const openSelection = () => !!document.querySelector(".ss-wrap");
   // um campo onde as setas andam no texto (não mudam o jeito de mexer)
-  const escrevendo = (el) => !!el && !!el.matches && el.matches('textarea, [contenteditable]:not([contenteditable="false"]), input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="range"]):not([type="color"]):not([type="file"])');
+  const isWriting = (el) => !!el && !!el.matches && el.matches('textarea, [contenteditable]:not([contenteditable="false"]), input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="range"]):not([type="color"]):not([type="file"])');
 
-  let raizFoco = null;
-  const marcarFoco = (modo) => {
-    const r = raizFoco ? raizFoco() : null;
-    for (const el of [document.documentElement, r && r.host]) if (el && el.getAttribute("data-foco") !== modo) el.setAttribute("data-foco", modo);
+  let focusRoot = null;
+  const markFocus = (mode) => {
+    const r = focusRoot ? focusRoot() : null;
+    for (const el of [document.documentElement, r && r.host]) if (el && el.getAttribute("data-foco") !== mode) el.setAttribute("data-foco", mode);
   };
 
   window.tecladoComputador = function (op) {
-    const o = Object.assign({ raiz: () => document, janelas: "", grupos: ".chip-row, .seg, [role=radiogroup], [role=group]", adicionar: "", principal: PRINCIPAL, resultados: "[data-resultados]", conversar: CONVERSAR, abas: ABAS }, op || {});
-    raizFoco = o.raiz;
+    const o = Object.assign({ raiz: () => document, janelas: "", grupos: ".chip-row, .seg, [role=radiogroup], [role=group]", adicionar: "", principal: MAIN, resultados: "[data-resultados]", conversar: TALK, abas: TABS }, op || {});
+    focusRoot = o.raiz;
     const offs = [];
     // o que a tela diz ao leitor de tela e a linha que se move pelo teclado (accessibility.js); antes das teclas daqui
     const stopAccessibility = window.accessibility ? window.accessibility.start(o) : null;
     if (stopAccessibility) offs.push(stopAccessibility);
-    const on = (alvo, ev, fn, cap = true) => {
-      if (!alvo || !alvo.addEventListener) return;
-      alvo.addEventListener(ev, fn, cap);
-      offs.push(() => alvo.removeEventListener(ev, fn, cap));
+    const on = (target, ev, fn, cap = true) => {
+      if (!target || !target.addEventListener) return;
+      target.addEventListener(ev, fn, cap);
+      offs.push(() => target.removeEventListener(ev, fn, cap));
     };
     // o jeito da última mexida (o contorno do foco só com o teclado): no <html> e no host do app (uma única inscrição por página)
     if (!window.__teclasFoco) {
       window.__teclasFoco = true;
-      window.addEventListener("pointerdown", () => marcarFoco("ponteiro"), true);
+      window.addEventListener("pointerdown", () => markFocus("ponteiro"), true);
     }
     on(
       window,
       "keydown",
       (e) => {
-        if (e.key === "Tab" || (/^(Arrow|Page)|^(Home|End)$/.test(e.key) && !escrevendo(ativo()))) marcarFoco("teclado");
+        if (e.key === "Tab" || (/^(Arrow|Page)|^(Home|End)$/.test(e.key) && !isWriting(active()))) markFocus("teclado");
       },
       true,
     );
     // a busca e a lista de resultados dela, na mesma janela (ou na tela): a busca de uma lista é a última antes dela
-    const ehBusca = (el) => !!el && !!el.matches && el.matches('input[type="search"], input[data-busca], [data-busca] input');
-    const casaDe = (el) => (o.janelas && el.closest && el.closest(o.janelas)) || o.raiz();
+    const isFind = (el) => !!el && !!el.matches && el.matches('input[type="search"], input[data-busca], [data-busca] input');
+    const homeOf = (el) => (o.janelas && el.closest && el.closest(o.janelas)) || o.raiz();
     // (a da barra lateral só serve às listas da barra)
-    const buscaDe = (lista) => {
-      const casa = casaDe(lista);
-      const lado = lista.closest(LATERAL);
-      const cs = casa ? [...casa.querySelectorAll('input[type="search"], input[data-busca], [data-busca] input')].filter((c) => visivel(c) && c.closest(LATERAL) === lado && c.compareDocumentPosition(lista) & Node.DOCUMENT_POSITION_FOLLOWING) : [];
+    const searchOf = (itemList) => {
+      const home = homeOf(itemList);
+      const side = itemList.closest(LATERAL);
+      const cs = home ? [...home.querySelectorAll('input[type="search"], input[data-busca], [data-busca] input')].filter((c) => visible(c) && c.closest(LATERAL) === side && c.compareDocumentPosition(itemList) & Node.DOCUMENT_POSITION_FOLLOWING) : [];
       return cs.length ? cs[cs.length - 1] : null;
     };
     // as linhas da lista (li, [role=option], tr ou o que o app marca com data-resultado); o resto dela (o Selecionar, o
     // Agrupar por, os títulos dos grupos) fica como está
-    const LINHA = "li, [role=listitem], [role=option], tr, [data-resultado]";
-    const nasLinhas = (lista) => [...lista.querySelectorAll(FOCAVEIS)].filter((el) => !!el.closest(LINHA) && dentro(lista, el.closest(LINHA)) && !el.matches("input, select, textarea"));
+    const ROW = "li, [role=listitem], [role=option], tr, [data-resultado]";
+    const inRows = (itemList) => [...itemList.querySelectorAll(FOCUSABLE)].filter((el) => !!el.closest(ROW) && inside(itemList, el.closest(ROW)) && !el.matches("input, select, textarea"));
     // os botões e links das linhas que as setas alcançam; o que já era tabindex=-1 (um título que fecha) fica de fora
-    const alcanca = (lista) => nasLinhas(lista).filter((el) => !el.disabled && visivel(el) && (el.tabIndex >= 0 || el.hasAttribute("data-res")));
+    const reaches = (itemList) => inRows(itemList).filter((el) => !el.disabled && visible(el) && (el.tabIndex >= 0 || el.hasAttribute("data-res")));
     // um resultado por linha (o data-abre, ou o primeiro botão ou link dela), na ordem da tela
-    const itensDe = (lista) => {
-      const linhas = new Map();
-      for (const el of alcanca(lista)) {
-        const linha = el.closest(LINHA);
-        if (!linhas.has(linha) || (el.hasAttribute("data-abre") && !linhas.get(linha).hasAttribute("data-abre"))) linhas.set(linha, el);
+    const itemsOf = (itemList) => {
+      const rows = new Map();
+      for (const el of reaches(itemList)) {
+        const row = el.closest(ROW);
+        if (!rows.has(row) || (el.hasAttribute("data-abre") && !rows.get(row).hasAttribute("data-abre"))) rows.set(row, el);
       }
-      return [...linhas.values()];
+      return [...rows.values()];
     };
     // os resultados de um campo: os das listas marcadas que têm nele a busca mais perto (um cartão por grupo), senão os da
     // primeira lista depois dele
-    const resultadosDe = (campo) => {
-      const casa = casaDe(campo);
-      const listas = casa ? [...casa.querySelectorAll(o.resultados)].filter((l) => campo.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING) : [];
-      const L = [...new Set(listas.filter((l) => buscaDe(l) === campo).flatMap(itensDe))];
+    const resultsOf = (field) => {
+      const home = homeOf(field);
+      const allLists = home ? [...home.querySelectorAll(o.resultados)].filter((l) => field.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING) : [];
+      const L = [...new Set(allLists.filter((l) => searchOf(l) === field).flatMap(itemsOf))];
       if (L.length) return L;
-      const outra = listas.find((l) => itensDe(l).length);
-      return outra ? itensDe(outra) : [];
+      const another = allLists.find((l) => itemsOf(l).length);
+      return another ? itemsOf(another) : [];
     };
     // fora do Tab: os resultados ganham tabindex=-1 (as setas ainda os alcançam; o data-res guarda o de antes); também o
     // Ver mais e o ‹ Voltar de uma janela. Sem a busca à vista (uma lista de um item só), a lista é uma lista comum
-    const tirarDoTab = () => {
-      const raiz = o.raiz();
-      if (!raiz) return;
-      for (const l of raiz.querySelectorAll(o.resultados)) {
-        const busca = buscaDe(l);
-        for (const el of nasLinhas(l)) {
-          if (busca && el.tabIndex >= 0) {
+    const removeFromTab = () => {
+      const root = o.raiz();
+      if (!root) return;
+      for (const l of root.querySelectorAll(o.resultados)) {
+        const search = searchOf(l);
+        for (const el of inRows(l)) {
+          if (search && el.tabIndex >= 0) {
             el.setAttribute("data-res", el.getAttribute("tabindex") || "");
             el.tabIndex = -1;
-          } else if (!busca && el.hasAttribute("data-res")) {
-            const antes = el.getAttribute("data-res");
-            if (antes) el.setAttribute("tabindex", antes);
+          } else if (!search && el.hasAttribute("data-res")) {
+            const before = el.getAttribute("data-res");
+            if (before) el.setAttribute("tabindex", before);
             else el.removeAttribute("tabindex");
             el.removeAttribute("data-res");
           }
         }
       }
-      for (const el of raiz.querySelectorAll("button, a[href], [role=button]")) {
+      for (const el of root.querySelectorAll("button, a[href], [role=button]")) {
         if (el.tabIndex < 0) continue;
-        if (VER_MAIS.test(el.textContent || "") || (o.janelas && el.matches(VOLTAR) && el.closest(o.janelas))) el.tabIndex = -1;
+        if (SEE_MORE.test(el.textContent || "") || (o.janelas && el.matches(GO_BACK) && el.closest(o.janelas))) el.tabIndex = -1;
       }
     };
     // o campo de escolhas de um botão ou de um rádio
-    const grupo = (el) => {
-      if (el.matches('input[type="radio"]')) return el.closest(o.grupos) || radioCasa(el);
+    const group = (el) => {
+      if (el.matches('input[type="radio"]')) return el.closest(o.grupos) || radioHome(el);
       return el.matches("button, [role=radio]") ? el.closest(o.grupos) : null;
     };
     // as opções do campo: os rádios de mesmo nome, ou os botões do campo
-    const membros = (g, a) => (a && a.matches && a.matches('input[type="radio"]')
-      ? [...g.querySelectorAll('input[type="radio"]')].filter((x) => !x.disabled && x.name === a.name && visivel(x))
-      : [...g.querySelectorAll("button:not([disabled]), [role=radio], [role=tab]")].filter((x) => visivel(x) && x.closest(o.grupos) === g));
+    const members = (g, a) => (a && a.matches && a.matches('input[type="radio"]')
+      ? [...g.querySelectorAll('input[type="radio"]')].filter((x) => !x.disabled && x.name === a.name && visible(x))
+      : [...g.querySelectorAll("button:not([disabled]), [role=radio], [role=tab]")].filter((x) => visible(x) && x.closest(o.grupos) === g));
     // fora de uma janela, o Tab é o do navegador: em cada campo de escolhas fica uma parada só (a do foco, a escolhida ou a
     // primeira) e as outras ganham tabindex=-1 (data-rod guarda o de antes); os rádios o navegador já agrupa
-    const rodizio = (a) => {
-      const raiz = o.raiz();
-      if (!raiz) return;
-      for (const g of raiz.querySelectorAll(o.grupos)) {
+    const rotation = (a) => {
+      const root = o.raiz();
+      if (!root) return;
+      for (const g of root.querySelectorAll(o.grupos)) {
         const bts = [...g.querySelectorAll("button, [role=radio]")].filter((x) => x.closest(o.grupos) === g && !x.disabled && (x.tabIndex >= 0 || x.hasAttribute("data-rod")));
         if (bts.length < 2) continue;
-        const fica = bts.includes(a) ? a : bts.find(escolhido) || bts[0];
+        const stays = bts.includes(a) ? a : bts.find(chosen) || bts[0];
         for (const x of bts) {
-          if (x === fica) {
+          if (x === stays) {
             if (!x.hasAttribute("data-rod")) continue;
-            const antes = x.getAttribute("data-rod");
-            if (antes) x.setAttribute("tabindex", antes);
+            const before = x.getAttribute("data-rod");
+            if (before) x.setAttribute("tabindex", before);
             else x.removeAttribute("tabindex");
             x.removeAttribute("data-rod");
           } else if (!x.hasAttribute("data-rod")) {
@@ -216,55 +216,55 @@
       }
     };
     // o F2: o botão do Adicionar (o que está à vista; senão, o da barra escondida no computador)
-    const botaoAdicionar = () => {
+    const addButton = () => {
       if (!o.adicionar || typeof o.adicionar !== "string") return null;
-      const raiz = o.raiz();
-      const todos = raiz ? [...raiz.querySelectorAll(o.adicionar)].filter((b) => !b.disabled) : [];
-      return todos.find(visivel) || todos[0] || null;
+      const root = o.raiz();
+      const allItems = root ? [...root.querySelectorAll(o.adicionar)].filter((b) => !b.disabled) : [];
+      return allItems.find(visible) || allItems[0] || null;
     };
     // o F4: o botão verde da janela de cima ou, sem janela, o do cartão onde está o foco
-    const botaoPrincipal = () => {
-      const raiz = o.raiz();
-      let onde = janelaDeCima(raiz, o.janelas);
-      if (!onde) {
-        const a = ativo();
-        onde = a && a.closest && a !== document.body ? a.closest(CARTAO) : null;
-        if (!onde || !dentro(raiz, onde)) return null;
+    const mainButton = () => {
+      const root = o.raiz();
+      let where = topDialog(root, o.janelas);
+      if (!where) {
+        const a = active();
+        where = a && a.closest && a !== document.body ? a.closest(CARD_ITEM) : null;
+        if (!where || !inside(root, where)) return null;
       }
-      const bts = [...onde.querySelectorAll(o.principal)].filter((b) => !b.disabled && b.getAttribute("aria-disabled") !== "true" && !b.closest("[inert]") && visivel(b));
-      const verdes = bts.filter((b) => getComputedStyle(b).backgroundColor === VERDE);
-      return verdes[verdes.length - 1] || (onde.matches(o.janelas || ":not(*)") ? bts[bts.length - 1] : null) || null;
+      const bts = [...where.querySelectorAll(o.principal)].filter((b) => !b.disabled && b.getAttribute("aria-disabled") !== "true" && !b.closest("[inert]") && visible(b));
+      const greens = bts.filter((b) => getComputedStyle(b).backgroundColor === GREEN);
+      return greens[greens.length - 1] || (where.matches(o.janelas || ":not(*)") ? bts[bts.length - 1] : null) || null;
     };
     // o F1: o campo de busca da janela de cima ou, sem janela, o da tela à vista (antes o da tela que o da barra lateral)
-    const BUSCAS = 'input[type="search"], input[data-busca], [data-busca] input';
-    const buscasEm = (onde) => (onde ? [...onde.querySelectorAll(BUSCAS)].filter((c) => !c.disabled && !c.closest("[inert]") && visivel(c)) : []);
-    const campoBusca = () => {
-      const raiz = o.raiz();
-      const cs = buscasEm(janelaDeCima(raiz, o.janelas) || raiz);
+    const SEARCHES = 'input[type="search"], input[data-busca], [data-busca] input';
+    const searchesIn = (where) => (where ? [...where.querySelectorAll(SEARCHES)].filter((c) => !c.disabled && !c.closest("[inert]") && visible(c)) : []);
+    const searchField = () => {
+      const root = o.raiz();
+      const cs = searchesIn(topDialog(root, o.janelas) || root);
       return cs.find((c) => !c.closest(LATERAL)) || cs[0] || null;
     };
     // o F3: o Conversar à vista (o da barra escondida também serve)
-    const botaoConversar = () => {
+    const talkButton = () => {
       if (!o.conversar || typeof o.conversar !== "string") return null;
-      const raiz = o.raiz();
-      const todos = raiz ? [...raiz.querySelectorAll(o.conversar)].filter((b) => !b.disabled && !b.closest("[inert]")) : [];
-      return todos.find(visivel) || null;
+      const root = o.raiz();
+      const allItems = root ? [...root.querySelectorAll(o.conversar)].filter((b) => !b.disabled && !b.closest("[inert]")) : [];
+      return allItems.find(visible) || null;
     };
     // o Ctrl+>, o Ctrl+< e o F6: o Abrir tudo e Fechar tudo da janela de cima ou, sem janela, o do cartão do foco ou o
     // primeiro da tela (o da barra lateral por último)
-    const botaoDobrar = () => {
-      const raiz = o.raiz();
-      const caixa = janelaDeCima(raiz, o.janelas);
-      const onde = caixa || raiz;
-      const bs = onde ? [...onde.querySelectorAll(".dobrar-tudo")].filter((b) => !b.hidden && !b.disabled && !b.closest("[inert]") && visivel(b)) : [];
+    const foldButton = () => {
+      const root = o.raiz();
+      const box = topDialog(root, o.janelas);
+      const where = box || root;
+      const bs = where ? [...where.querySelectorAll(".dobrar-tudo")].filter((b) => !b.hidden && !b.disabled && !b.closest("[inert]") && visible(b)) : [];
       if (!bs.length) return null;
-      const a = ativo();
-      const cartao = !caixa && a && a.closest && a !== document.body ? a.closest(CARTAO) : null;
-      return (cartao && bs.find((b) => dentro(cartao, b))) || bs.find((b) => !b.closest(LATERAL)) || bs[0];
+      const a = active();
+      const card = !box && a && a.closest && a !== document.body ? a.closest(CARD_ITEM) : null;
+      return (card && bs.find((b) => inside(card, b))) || bs.find((b) => !b.closest(LATERAL)) || bs[0];
     };
-    const dica = (b, tecla) => {
-      const nome = (b.getAttribute("aria-label") || b.textContent || "").replace(/\s+/g, " ").trim();
-      const t = nome ? `${nome} (${tecla})` : tecla;
+    const hint = (b, keyName) => {
+      const name = (b.getAttribute("aria-label") || b.textContent || "").replace(/\s+/g, " ").trim();
+      const t = name ? `${name} (${keyName})` : keyName;
       if (b.title !== t) b.title = t;
     };
     on(
@@ -272,14 +272,14 @@
       "pointerover",
       (e) => {
         if (e.pointerType && e.pointerType !== "mouse") return;
-        const campo = (e.composedPath ? e.composedPath() : [e.target]).find((x) => x instanceof Element && x.matches("input") && ehBusca(x));
-        if (campo) return campo === campoBusca() && dica(campo, "F1");
+        const field = (e.composedPath ? e.composedPath() : [e.target]).find((x) => x instanceof Element && x.matches("input") && isFind(x));
+        if (field) return field === searchField() && hint(field, "F1");
         const b = (e.composedPath ? e.composedPath() : [e.target]).find((x) => x instanceof Element && x.matches("button, a[href], [role=button]"));
         if (!b) return;
-        if (b === botaoAdicionar()) dica(b, "F2");
-        else if (b === botaoPrincipal()) dica(b, "F4");
-        else if (b === botaoConversar()) dica(b, "F3");
-        else if (b.matches(".dobrar-tudo") && b === botaoDobrar()) dica(b, b.getAttribute("data-estado") === "fechar" ? "F6 ou Ctrl+<" : "F6 ou Ctrl+>");
+        if (b === addButton()) hint(b, "F2");
+        else if (b === mainButton()) hint(b, "F4");
+        else if (b === talkButton()) hint(b, "F3");
+        else if (b.matches(".dobrar-tudo") && b === foldButton()) hint(b, b.getAttribute("data-estado") === "fechar" ? "F6 ou Ctrl+<" : "F6 ou Ctrl+>");
       },
       true,
     );
@@ -287,23 +287,23 @@
       window,
       "keydown",
       (e) => {
-        if (e.defaultPrevented || e.altKey || selecaoAberta()) return;
+        if (e.defaultPrevented || e.altKey || openSelection()) return;
         // o Ctrl+> e o Ctrl+< (o ponto e a vírgula, com ou sem o Shift)
         if (e.ctrlKey || e.metaKey) {
-          const quer = e.key === ">" || e.code === "Period" ? "abrir" : e.key === "<" || e.code === "Comma" ? "fechar" : "";
-          if (!quer || e.repeat) return;
-          const b = botaoDobrar();
+          const wants = e.key === ">" || e.code === "Period" ? "abrir" : e.key === "<" || e.code === "Comma" ? "fechar" : "";
+          if (!wants || e.repeat) return;
+          const b = foldButton();
           if (!b || !window.dobrarTudo) return;
           e.preventDefault();
           e.stopPropagation();
-          window.dobrarTudo.alternar(b, quer);
+          window.dobrarTudo.alternar(b, wants);
           return;
         }
-        const raiz = o.raiz();
-        const caixa = janelaDeCima(raiz, o.janelas);
-        const a = ativo();
+        const root = o.raiz();
+        const box = topDialog(root, o.janelas);
+        const a = active();
         if (e.key === "F6") {
-          const b = e.shiftKey || e.repeat ? null : botaoDobrar();
+          const b = e.shiftKey || e.repeat ? null : foldButton();
           if (!b) return;
           e.preventDefault();
           e.stopPropagation();
@@ -311,8 +311,8 @@
           return;
         }
         if (e.key === "F3") {
-          if (e.shiftKey || e.repeat || caixa || !o.conversar) return;
-          const b = typeof o.conversar === "function" ? null : botaoConversar();
+          if (e.shiftKey || e.repeat || box || !o.conversar) return;
+          const b = typeof o.conversar === "function" ? null : talkButton();
           if (typeof o.conversar !== "function" && !b) return;
           e.preventDefault();
           e.stopPropagation();
@@ -321,11 +321,11 @@
           return;
         }
         if (e.key === "F1") {
-          const c = e.shiftKey || e.repeat ? null : campoBusca();
+          const c = e.shiftKey || e.repeat ? null : searchField();
           if (!c) return;
           e.preventDefault();
           e.stopPropagation();
-          marcarFoco("teclado");
+          markFocus("teclado");
           c.focus();
           c.select?.();
           return;
@@ -333,83 +333,83 @@
         if (e.key === "F2" || e.key === "F4") {
           if (e.shiftKey || e.repeat) return;
           if (e.key === "F2") {
-            if (caixa || !o.adicionar) return;
+            if (box || !o.adicionar) return;
             e.preventDefault();
             if (typeof o.adicionar === "function") o.adicionar();
-            else { const b = botaoAdicionar(); if (b) b.click(); }
+            else { const b = addButton(); if (b) b.click(); }
             return;
           }
-          const b = botaoPrincipal();
+          const b = mainButton();
           if (!b) return;
           e.preventDefault();
           e.stopPropagation();
           // o campo com o foco entrega o que foi escrito (o change) antes do toque
           if (a && a !== b && a.matches && a.matches("input, textarea, select, [contenteditable]")) a.blur();
-          setTimeout(() => { const c = botaoPrincipal() || b; if (c.isConnected) c.click(); }, 0);
+          setTimeout(() => { const c = mainButton() || b; if (c.isConnected) c.click(); }, 0);
           return;
         }
         // uma parada por campo de escolhas (a escolhida, ou a primeira); dentro dele, as setas
         // a próxima parada do Tab na janela (para trás com volta), o mesmo que o Tab; sem a ronda (as setas), não passa
         // do fim para o começo
-        const pararEm = (volta, ronda = true, de = a) => {
-          const vistos = new Set();
+        const stopAt = (back, round = true, src = a) => {
+          const seenItems = new Set();
           const L = [];
-          for (const el of focaveis(caixa)) {
-            const g = grupo(el);
+          for (const el of focusables(box)) {
+            const g = group(el);
             if (!g) { L.push(el); continue; }
-            if (vistos.has(g)) continue;
-            vistos.add(g);
-            const bts = focaveis(g).filter((x) => grupo(x) === g);
-            L.push(bts.find(escolhido) || bts[0] || el);
+            if (seenItems.has(g)) continue;
+            seenItems.add(g);
+            const bts = focusables(g).filter((x) => group(x) === g);
+            L.push(bts.find(chosen) || bts[0] || el);
           }
           if (!L.length) return null;
-          const ga = dentro(caixa, de) ? grupo(de) : null;
-          let i = ga ? L.findIndex((x) => grupo(x) === ga) : L.indexOf(de);
-          if (i < 0 && !dentro(caixa, de)) i = volta ? 0 : -1;
-          if (!ronda && (volta ? i <= 0 : i >= L.length - 1)) return null;
-          return volta ? L[(i <= 0 ? L.length : i) - 1] : L[(i + 1) % L.length];
+          const ga = inside(box, src) ? group(src) : null;
+          let i = ga ? L.findIndex((x) => group(x) === ga) : L.indexOf(src);
+          if (i < 0 && !inside(box, src)) i = back ? 0 : -1;
+          if (!round && (back ? i <= 0 : i >= L.length - 1)) return null;
+          return back ? L[(i <= 0 ? L.length : i) - 1] : L[(i + 1) % L.length];
         };
         // o resultado onde está o foco, e a lista dele
-        const naLista = a && a.closest && a.closest(LINHA) ? a.closest(o.resultados) : null;
+        const inList = a && a.closest && a.closest(ROW) ? a.closest(o.resultados) : null;
         if (e.key === "Tab") {
-          tirarDoTab();
-          if (naLista) {
+          removeFromTab();
+          if (inList) {
             // de um resultado: com o Shift, o campo de busca; sem, o que vem depois da lista (o mesmo que o Tab do campo)
-            const campo = buscaDe(naLista);
-            if (e.shiftKey && campo) { e.preventDefault(); campo.focus(); return; }
-            if (!caixa) return;
-            const prox = pararEm(false, true, campo || a);
-            if (!prox) return;
+            const field = searchOf(inList);
+            if (e.shiftKey && field) { e.preventDefault(); field.focus(); return; }
+            if (!box) return;
+            const nxt = stopAt(false, true, field || a);
+            if (!nxt) return;
             e.preventDefault();
-            prox.focus();
+            nxt.focus();
             return;
           }
-          if (!caixa) { rodizio(a); return; }
-          const prox = pararEm(e.shiftKey);
-          if (!prox) return;
+          if (!box) { rotation(a); return; }
+          const nxt = stopAt(e.shiftKey);
+          if (!nxt) return;
           e.preventDefault();
-          prox.focus();
+          nxt.focus();
           return;
         }
-        if (!(e.key in SETAS) || !a || !a.closest) return;
+        if (!(e.key in ARROWS) || !a || !a.closest) return;
         // a busca e os resultados: para baixo no campo, o primeiro; nos resultados, para cima e para baixo
-        if (e.key === "ArrowDown" && ehBusca(a)) {
-          const L = resultadosDe(a);
+        if (e.key === "ArrowDown" && isFind(a)) {
+          const L = resultsOf(a);
           if (!L.length) return;
-          tirarDoTab();
+          removeFromTab();
           e.preventDefault();
           e.stopPropagation();
-          marcarFoco("teclado"); // do campo de busca à lista: agora é o teclado que anda
+          markFocus("teclado"); // do campo de busca à lista: agora é o teclado que anda
           L[0].focus();
           return;
         }
-        if (naLista && (e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === "Home" || e.key === "End")) {
-          const linha = a.closest(LINHA);
-          const daLinha = (x) => x.closest(LINHA) === linha;
-          const campo = buscaDe(naLista);
-          const todos = campo ? resultadosDe(campo) : [];
-          const L = todos.some(daLinha) ? todos : itensDe(naLista);
-          const i = L.findIndex(daLinha);
+        if (inList && (e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === "Home" || e.key === "End")) {
+          const row = a.closest(ROW);
+          const ofRow = (x) => x.closest(ROW) === row;
+          const field = searchOf(inList);
+          const allItems = field ? resultsOf(field) : [];
+          const L = allItems.some(ofRow) ? allItems : itemsOf(inList);
+          const i = L.findIndex(ofRow);
           if (i < 0) return;
           e.preventDefault();
           e.stopPropagation();
@@ -417,57 +417,57 @@
           else if (e.key === "End") L[L.length - 1].focus();
           else if (e.key === "ArrowDown") L[Math.min(L.length - 1, i + 1)].focus();
           else if (i > 0) L[i - 1].focus();
-          else if (campo) campo.focus();
+          else if (field) field.focus();
           return;
         }
         if (a.matches('input:not([type="checkbox"]):not([type="radio"]), textarea, select, [contenteditable]')) return;
-        const g = grupo(a) || a.closest(o.grupos);
+        const g = group(a) || a.closest(o.grupos);
         // para os lados, os outros botões da mesma linha (o Tab passa por fora da lista)
-        if (naLista && !g) {
-          const B = alcanca(naLista).filter((x) => x.closest(LINHA) === a.closest(LINHA));
-          const vai = B.includes(a) && B[B.indexOf(a) + SETAS[e.key]];
-          if (!vai) return;
+        if (inList && !g) {
+          const B = reaches(inList).filter((x) => x.closest(ROW) === a.closest(ROW));
+          const goes = B.includes(a) && B[B.indexOf(a) + ARROWS[e.key]];
+          if (!goes) return;
           e.preventDefault();
           e.stopPropagation();
-          vai.focus();
+          goes.focus();
           return;
         }
-        if (!g || (caixa && !dentro(caixa, g))) return;
-        const L = membros(g, a);
+        if (!g || (box && !inside(box, g))) return;
+        const L = members(g, a);
         const i = L.indexOf(a);
         if (i < 0 || L.length < 2) return;
         // num rádio, a seta já escolhe (como no navegador)
-        const ir = (x) => { x.focus(); if (x.matches('input[type="radio"]') && !x.checked) x.click(); };
+        const goTo = (x) => { x.focus(); if (x.matches('input[type="radio"]') && !x.checked) x.click(); };
         if (e.key === "ArrowUp" || e.key === "ArrowDown") {
           // a linha de cima ou de baixo: a opção mais perto na mesma coluna
-          const baixo = e.key === "ArrowDown";
+          const low = e.key === "ArrowDown";
           const r = a.getBoundingClientRect();
           const cy = r.top + r.height / 2;
           const cx = r.left + r.width / 2;
-          const meio = (x) => { const q = x.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; };
-          const outras = L.filter((x) => x !== a).map((x) => [x, ...meio(x)]).filter(([, , y]) => (baixo ? y > cy + r.height / 2 : y < cy - r.height / 2));
-          if (outras.length) {
-            const alvoY = baixo ? Math.min(...outras.map((v) => v[2])) : Math.max(...outras.map((v) => v[2]));
-            const linha = outras.filter((v) => Math.abs(v[2] - alvoY) < r.height / 2);
-            linha.sort((u, v) => Math.abs(u[1] - cx) - Math.abs(v[1] - cx));
+          const middle = (x) => { const q = x.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; };
+          const otherOnes = L.filter((x) => x !== a).map((x) => [x, ...middle(x)]).filter(([, , y]) => (low ? y > cy + r.height / 2 : y < cy - r.height / 2));
+          if (otherOnes.length) {
+            const targetY = low ? Math.min(...otherOnes.map((v) => v[2])) : Math.max(...otherOnes.map((v) => v[2]));
+            const row = otherOnes.filter((v) => Math.abs(v[2] - targetY) < r.height / 2);
+            row.sort((u, v) => Math.abs(u[1] - cx) - Math.abs(v[1] - cx));
             e.preventDefault();
             e.stopPropagation();
-            ir(linha[0][0]);
+            goTo(row[0][0]);
             return;
           }
           // sem linha ali: numa janela, o campo de antes ou o seguinte; fora dela, a página rola como sempre
-          if (!caixa) return;
-          const prox = pararEm(!baixo, false);
+          if (!box) return;
+          const nxt = stopAt(!low, false);
           e.preventDefault();
           e.stopPropagation();
-          if (prox) prox.focus();
+          if (nxt) nxt.focus();
           return;
         }
         e.preventDefault();
         e.stopPropagation();
-        const d = SETAS[e.key];
+        const d = ARROWS[e.key];
         const j = d === -Infinity ? 0 : d === Infinity ? L.length - 1 : Math.max(0, Math.min(L.length - 1, i + d));
-        ir(L[j]);
+        goTo(L[j]);
       },
       true,
     );
@@ -487,58 +487,58 @@
     // se desenha de novo (um dado que chega, a leitura de cada minuto) é marcada outra vez no mesmo quadro; o campo que
     // esvazia (o X, o Limpar) ou some (a janela que fecha) tira a marca. Nos apps em Lit (realce: false), quem marca é o
     // app, depois de desenhar a lista.
-    let realceT = 0;
-    let realceQuadro = 0;
-    let realceCampo = null;
-    let realceQ = "";
-    const realceObs = o.realce !== false && typeof MutationObserver === "function" && typeof requestAnimationFrame === "function"
-      ? new MutationObserver(() => { if (!realceT && !realceQuadro) realceQuadro = requestAnimationFrame(() => refazerRealce()); })
+    let highlightT = 0;
+    let boardHighlight = 0;
+    let fieldHighlight = null;
+    let highlightQ = "";
+    const highlightObs = o.realce !== false && typeof MutationObserver === "function" && typeof requestAnimationFrame === "function"
+      ? new MutationObserver(() => { if (!highlightT && !boardHighlight) boardHighlight = requestAnimationFrame(() => redoHighlight()); })
       : null;
-    const refazerRealce = (soSeMudou) => {
-      realceT = realceQuadro = 0;
-      const raiz = o.raiz();
+    const redoHighlight = (onlyIfChanged) => {
+      highlightT = boardHighlight = 0;
+      const root = o.raiz();
       // a tela desenhada de novo traz outro campo no lugar do que a pessoa usou: o do mesmo id ou, sem ele, o da tela
-      if (realceCampo && !realceCampo.isConnected) realceCampo = (realceCampo.id && raiz && [...raiz.querySelectorAll(BUSCAS)].find((c) => c.id === realceCampo.id)) || campoBusca();
-      const q = realceCampo && visivel(realceCampo) ? realceCampo.value || "" : "";
-      if (soSeMudou && q === realceQ) return;
-      realceQ = q;
-      realcarBusca(raiz, q);
-      if (!realceObs) return;
-      realceObs.disconnect();
-      if (q.trim() && raiz) realceObs.observe(raiz, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["hidden"] });
+      if (fieldHighlight && !fieldHighlight.isConnected) fieldHighlight = (fieldHighlight.id && root && [...root.querySelectorAll(SEARCHES)].find((c) => c.id === fieldHighlight.id)) || searchField();
+      const q = fieldHighlight && visible(fieldHighlight) ? fieldHighlight.value || "" : "";
+      if (onlyIfChanged && q === highlightQ) return;
+      highlightQ = q;
+      highlightSearch(root, q);
+      if (!highlightObs) return;
+      highlightObs.disconnect();
+      if (q.trim() && root) highlightObs.observe(root, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["hidden"] });
     };
-    const atualizarBusca = (e) => {
-      if (o.realce === false || !ehBusca(e.target)) return;
-      realceCampo = e.target;
-      clearTimeout(realceT);
-      realceT = setTimeout(() => refazerRealce(true), 150);
+    const refreshSearch = (e) => {
+      if (o.realce === false || !isFind(e.target)) return;
+      fieldHighlight = e.target;
+      clearTimeout(highlightT);
+      highlightT = setTimeout(() => redoHighlight(true), 150);
     };
-    bindRoot("input", atualizarBusca, true);
-    bindRoot("search", atualizarBusca, true);
+    bindRoot("input", refreshSearch, true);
+    bindRoot("search", refreshSearch, true);
 
     // closedby="any" onde o navegador ainda não tem: o toque fora da janela passa pelo cancel, e a pergunta de salvar vale
-    let desceu = null; // onde o toque começou: selecionar um texto e soltar fora da janela não a fecha
-    bindRoot("pointerdown", (e) => { desceu = e.target; }, true);
+    let wentDown = null; // onde o toque começou: selecionar um texto e soltar fora da janela não a fecha
+    bindRoot("pointerdown", (e) => { wentDown = e.target; }, true);
     bindRoot("click", (e) => {
       if (e.defaultPrevented || (typeof HTMLDialogElement !== "undefined" && "closedBy" in HTMLDialogElement.prototype)) return;
       const dlg = e.target;
-      if (!dlg || dlg.localName !== "dialog" || !dlg.open || dlg.getAttribute("closedby") !== "any" || (desceu && desceu !== dlg)) return;
+      if (!dlg || dlg.localName !== "dialog" || !dlg.open || dlg.getAttribute("closedby") !== "any" || (wentDown && wentDown !== dlg)) return;
       const rect = dlg.getBoundingClientRect();
-      const dentro = rect.top <= e.clientY && e.clientY <= rect.top + rect.height && rect.left <= e.clientX && e.clientX <= rect.left + rect.width;
-      if (!dentro) {
+      const inside = rect.top <= e.clientY && e.clientY <= rect.top + rect.height && rect.left <= e.clientX && e.clientX <= rect.left + rect.width;
+      if (!inside) {
         const cancelEv = typeof CustomEvent === "function" ? new CustomEvent("cancel", { cancelable: true }) : null;
         if (!cancelEv || dlg.dispatchEvent?.(cancelEv) !== false) dlg.close?.();
       }
     }, false);
 
-    const stopRolagem = vigiarRolagem(o.raiz());
+    const stopScrolling = watchScroll(o.raiz());
     return () => {
-      if (raizFoco === o.raiz) raizFoco = null;
+      if (focusRoot === o.raiz) focusRoot = null;
       for (const off of offs) off();
       offs.length = 0;
-      clearTimeout(realceT);
-      realceObs?.disconnect();
-      stopRolagem?.();
+      clearTimeout(highlightT);
+      highlightObs?.disconnect();
+      stopScrolling?.();
     };
   };
 
@@ -548,61 +548,61 @@
   // para o fim»: a seta para baixo, aparece quando a pessoa sobe (mais de LONGE px do fim) e leva à última mensagem; fica no meio da lista, logo
   // acima da caixa de escrever (data-rolagem-pe). Nos apps em Lit, o <main> chega depois (o ResolvIA não desenha nada antes de ligar ao Home
   // Assistant) ou é trocado (o «Abrindo…» da CronologIA e do MemorIA vira outro <main>): o botão e a barra vão sempre para o <main> de agora.
-  function vigiarRolagem(raiz) {
-    if (!(raiz && raiz.host)) return iniciarRolagemUI(raiz);
+  function watchScroll(root) {
+    if (!(root && root.host)) return startScrollUI(root);
     let main = null;
-    let parar = null;
-    const ver = () => {
-      const m = raiz.querySelector?.("main") || null;
+    let stop = null;
+    const view = () => {
+      const m = root.querySelector?.("main") || null;
       if (m === main) return;
-      parar?.();
-      parar = null;
+      stop?.();
+      stop = null;
       main = m;
-      if (m) parar = iniciarRolagemUI(raiz);
+      if (m) stop = startScrollUI(root);
     };
-    const mo = typeof MutationObserver === "function" ? new MutationObserver(ver) : null;
-    mo?.observe(raiz, { childList: true, subtree: true });
-    ver();
+    const mo = typeof MutationObserver === "function" ? new MutationObserver(view) : null;
+    mo?.observe(root, { childList: true, subtree: true });
+    view();
     return () => {
       mo?.disconnect?.();
-      parar?.();
+      stop?.();
     };
   }
-  const SETA_CIMA = "M12 19V5M5 12l7-7 7 7";
-  const SETA_BAIXO = "M12 5v14M19 12l-7 7-7-7";
-  const LONGE = 160;
-  function iniciarRolagemUI(raiz) {
-    const ehShadow = !!(raiz && raiz.host);
-    const scroller = ehShadow ? raiz.querySelector?.("main") : null;
-    if (ehShadow && !scroller) return () => {};
-    const styleParent = ehShadow ? raiz : document.head;
-    const hostParent = ehShadow ? scroller : document.body;
-    if (!hostParent || !styleParent || (ehShadow ? raiz.querySelector?.("#mwg-rolagem-css") : document.getElementById?.("mwg-rolagem-css"))) return () => {};
+  const ARROW_UP = "M12 19V5M5 12l7-7 7 7";
+  const ARROW_DOWN = "M12 5v14M19 12l-7 7-7-7";
+  const FAR = 160;
+  function startScrollUI(root) {
+    const isShadow = !!(root && root.host);
+    const scroller = isShadow ? root.querySelector?.("main") : null;
+    if (isShadow && !scroller) return () => {};
+    const styleParent = isShadow ? root : document.head;
+    const hostParent = isShadow ? scroller : document.body;
+    if (!hostParent || !styleParent || (isShadow ? root.querySelector?.("#mwg-rolagem-css") : document.getElementById?.("mwg-rolagem-css"))) return () => {};
     const st = document.createElement("style");
     st.id = "mwg-rolagem-css";
     const mkSvg = (t) => (document.createElementNS ? document.createElementNS("http://www.w3.org/2000/svg", t) : document.createElement(t));
-    const botao = (fundo, texto) => `.mwg-topo{position:fixed;right:16px;bottom:var(--mwg-baixo,calc(16px + env(safe-area-inset-bottom,0px)));z-index:25;width:44px;height:44px;border-radius:50%;border:1px solid color-mix(in srgb,currentColor 16%,${fundo});background:${fundo};color:${texto};box-shadow:0 4px 16px rgba(0,0,0,.16);display:grid;place-items:center;cursor:pointer;visibility:hidden;opacity:0;pointer-events:none;translate:0 12px;transition:visibility .22s,opacity .22s ease,translate .22s ease}`;
-    const comum = [
+    const button = (background, text) => `.mwg-topo{position:fixed;right:16px;bottom:var(--mwg-baixo,calc(16px + env(safe-area-inset-bottom,0px)));z-index:25;width:44px;height:44px;border-radius:50%;border:1px solid color-mix(in srgb,currentColor 16%,${background});background:${background};color:${text};box-shadow:0 4px 16px rgba(0,0,0,.16);display:grid;place-items:center;cursor:pointer;visibility:hidden;opacity:0;pointer-events:none;translate:0 12px;transition:visibility .22s,opacity .22s ease,translate .22s ease}`;
+    const common = [
       ".mwg-topo svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}",
       "@media (min-width:900px){.mwg-topo{bottom:var(--mwg-baixo,24px);right:24px}}",
       "@media (prefers-reduced-motion:reduce){.mwg-topo{transition:none}}",
     ];
     // na Conversa: o lugar (no meio da lista, acima da caixa de escrever) e só longe do fim
-    const fim = (e) => [
+    const end = (e) => [
       `${e}[data-rolagem-modo='fim'] .mwg-topo{left:calc(var(--mwg-fim-x,50%) - 22px);right:auto;bottom:var(--mwg-fim-y,24px)}`,
       `${e}[data-rolagem-modo='fim']:not([data-longe='1']) .mwg-topo{visibility:hidden;opacity:0;pointer-events:none;translate:0 12px}`,
       `${e}[data-rolagem-modo='fim'][data-longe='1'] .mwg-topo{visibility:visible;opacity:1;pointer-events:auto;translate:0 0}`,
     ];
-    st.textContent = ehShadow
+    st.textContent = isShadow
       ? [
           ".mwg-prog{position:sticky;left:0;top:0;width:100%;height:2.5px;margin-bottom:-2.5px;pointer-events:none;z-index:20;transform-origin:0 50%;transform:scaleX(0);background:var(--rv-accent,#1a7f37)}",
           "@media (prefers-reduced-motion:no-preference){@supports (animation-timeline:scroll()){@keyframes mwg-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}.mwg-prog{animation:mwg-grow auto linear both;animation-timeline:scroll(nearest block)}}}",
           ".mwg-sentinela{height:0;width:0;visibility:hidden;pointer-events:none}",
-          botao("var(--rv-surface,#fff)", "var(--rv-text,#111)"),
-          ...comum,
+          button("var(--rv-surface,#fff)", "var(--rv-text,#111)"),
+          ...common,
           ".mwg-topo:focus-visible{outline:2px solid var(--rv-accent,#1a7f37);outline-offset:2px}",
           "main[data-rolado='1'] .mwg-topo{visibility:visible;opacity:1;pointer-events:auto;translate:0 0}",
-          ...fim("main"),
+          ...end("main"),
           ".root:has(.sheet,.sair-caixa,dialog[open]) .mwg-topo{visibility:hidden!important;opacity:0!important;pointer-events:none!important}",
         ].join("\n")
       : [
@@ -610,12 +610,12 @@
           "@media (prefers-reduced-motion:no-preference){@supports (animation-timeline:scroll()){@keyframes mwg-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}.mwg-prog{animation:mwg-grow auto linear both;animation-timeline:scroll(root block)}}}",
           "html{container-type:scroll-state}",
           ".mwg-sentinela{position:absolute;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none}",
-          botao("var(--surface,var(--card,#fff))", "var(--ink,var(--text,#111))"),
-          ...comum,
+          button("var(--surface,var(--card,#fff))", "var(--ink,var(--text,#111))"),
+          ...common,
           ".mwg-topo:focus-visible{outline:2px solid var(--a,var(--accent,#1a7f37));outline-offset:2px}",
           "html[data-rolado='1'] .mwg-topo{visibility:visible;opacity:1;pointer-events:auto;translate:0 0}",
           "@supports (container-type:scroll-state){@container scroll-state(scrollable:top){.mwg-topo{visibility:visible;opacity:1;pointer-events:auto;translate:0 0}}}",
-          ...fim("html"),
+          ...end("html"),
           "body:has(dialog[open],.veu,.folha.on,.chat.on,.janela:not([hidden]),.jn-fundo:not([hidden]),.sair-fundo:not([hidden])) .mwg-topo{visibility:hidden!important;opacity:0!important;pointer-events:none!important}",
         ].join("\n");
     styleParent.appendChild(st);
@@ -636,47 +636,47 @@
     svg.setAttribute("viewBox", "0 0 24 24");
     svg.setAttribute("aria-hidden", "true");
     const path = mkSvg("path");
-    path.setAttribute("d", SETA_CIMA);
+    path.setAttribute("d", ARROW_UP);
     svg.appendChild(path);
     btn.appendChild(svg);
-    const alvoRolagem = ehShadow ? scroller : window;
-    const alvoEstado = ehShadow ? scroller : document.documentElement;
-    const base = ehShadow ? scroller : document;
+    const scrollTarget = isShadow ? scroller : window;
+    const targetState = isShadow ? scroller : document.documentElement;
+    const base = isShadow ? scroller : document;
     // a Conversa à vista (a lista das mensagens), ou null
-    let conversa = null;
+    let conversation = null;
     // para onde vai o foco: o título da tela (na Conversa, a lista); sem ele, o <main>
-    const destino = () => conversa || base.querySelector?.('h1, [role="heading"][aria-level="1"]') || (ehShadow ? scroller : document.querySelector?.('main, [role="main"], #view')) || null;
-    const focar = (dest) => {
+    const destination = () => conversation || base.querySelector?.('h1, [role="heading"][aria-level="1"]') || (isShadow ? scroller : document.querySelector?.('main, [role="main"], #view')) || null;
+    const focusOn = (dest) => {
       if (!dest) return;
       if (!dest.hasAttribute?.("tabindex")) dest.setAttribute("tabindex", "-1");
       dest.focus?.({ preventScroll: true });
     };
     // quanto falta para o fim da rolagem; a lista da Conversa que rola dentro dela (a Conversa do CorrerIA no computador)
     // é a rolagem dela
-    const rolaSozinha = (l) => !!l && (l.scrollHeight || 0) > (l.clientHeight || 0) + 1 && /auto|scroll/.test(String(getComputedStyle(l).overflowY));
-    const rolagem = () => (ehShadow ? scroller : document.scrollingElement || document.documentElement);
-    const falta = () => {
-      if (rolaSozinha(conversa)) return conversa.scrollHeight - (conversa.scrollTop || 0) - conversa.clientHeight;
-      const el = rolagem();
-      const topo = ehShadow ? el.scrollTop || 0 : window.scrollY || 0;
-      return (el.scrollHeight || 0) - topo - ((ehShadow ? el.clientHeight : window.innerHeight) || 0);
+    const scrollsAlone = (l) => !!l && (l.scrollHeight || 0) > (l.clientHeight || 0) + 1 && /auto|scroll/.test(String(getComputedStyle(l).overflowY));
+    const scrolling = () => (isShadow ? scroller : document.scrollingElement || document.documentElement);
+    const missing = () => {
+      if (scrollsAlone(conversation)) return conversation.scrollHeight - (conversation.scrollTop || 0) - conversation.clientHeight;
+      const el = scrolling();
+      const top = isShadow ? el.scrollTop || 0 : window.scrollY || 0;
+      return (el.scrollHeight || 0) - top - ((isShadow ? el.clientHeight : window.innerHeight) || 0);
     };
     // o lugar embaixo: logo acima da barra de baixo do app (nos apps em Lit, a barra vem depois do <main> que rola: o que sobra embaixo dele; nos
     // outros, o elemento fixo que encosta no fim da tela, no meio dela), e acima da barra presa no fim da lista (a do Selecionar: a seta cobria o
     // Alterar); sem barra, 0, e o botão fica no fim da tela; a conta que dá erro (uma página que troca o elementFromPoint ou o getComputedStyle),
     // null: o botão fica onde estava
-    const barraDeBaixo = () => {
+    const bottomBar = () => {
       try {
-        return porCimaDaPresa(medirBarra());
+        return overStuck(measureBar());
       } catch {
         return null;
       }
     };
-    const medirBarra = () => {
+    const measureBar = () => {
       const h = window.innerHeight || 0;
       const w = window.innerWidth || 0;
       if (!h || !w) return 0;
-      if (ehShadow) {
+      if (isShadow) {
         const r = scroller.getBoundingClientRect?.();
         return r && r.height ? Math.max(0, Math.round(h - r.bottom)) : 0;
       }
@@ -690,8 +690,8 @@
     };
     // o elemento preso no fim (sticky, com o bottom) que passa por baixo da seta, em três alturas dela: a seta vai para
     // cima dele. Só o sticky: a mensagem que aparece e some (fixed) não mexe a seta
-    const presaEm = (x, y, h) => {
-      for (const e of (ehShadow ? raiz : document).elementsFromPoint?.(x, y) || []) {
+    const stuckOn = (x, y, h) => {
+      for (const e of (isShadow ? root : document).elementsFromPoint?.(x, y) || []) {
         if (e === btn || btn.contains?.(e)) continue;
         for (let n = e; n && n.nodeType === 1 && n !== scroller && n !== document.body; n = n.parentElement) {
           const s = getComputedStyle(n);
@@ -702,25 +702,25 @@
       }
       return null;
     };
-    const porCimaDaPresa = (baixo) => {
+    const overStuck = (low) => {
       const h = window.innerHeight || 0;
       const w = window.innerWidth || 0;
-      if (!h || !w || typeof getComputedStyle !== "function") return baixo;
-      const lado = w >= 900 ? 24 : 16;
+      if (!h || !w || typeof getComputedStyle !== "function") return low;
+      const side = w >= 900 ? 24 : 16;
       for (let i = 0; i < 2; i++) {
-        const pe = h - (baixo ? baixo + 12 : lado);
-        const topo = [2, 22, 42].map((d) => presaEm(w - lado - 22, pe - d, h)).filter((t) => t !== null);
-        if (!topo.length) return baixo;
-        baixo = Math.max(baixo, Math.round(h - Math.min(...topo)));
+        const foot = h - (low ? low + 12 : side);
+        const top = [2, 22, 42].map((d) => stuckOn(w - side - 22, foot - d, h)).filter((t) => t !== null);
+        if (!top.length) return low;
+        low = Math.max(low, Math.round(h - Math.min(...top)));
       }
-      return baixo;
+      return low;
     };
-    let baixoAntes = null;
-    const olhar = () => {
-      const baixo = barraDeBaixo();
-      if (baixo !== null && baixo !== baixoAntes) {
-        baixoAntes = baixo;
-        if (baixo > 0) btn.style.setProperty("--mwg-baixo", baixo + 12 + "px");
+    let lowBefore = null;
+    const lookAt = () => {
+      const low = bottomBar();
+      if (low !== null && low !== lowBefore) {
+        lowBefore = low;
+        if (low > 0) btn.style.setProperty("--mwg-baixo", low + 12 + "px");
         else btn.style.removeProperty("--mwg-baixo");
       }
       // o Lit, ao trocar a tela, limpa o <main> depois da marca dele: o que foi posto aqui volta para o começo do <main>
@@ -731,101 +731,101 @@
         io?.observe?.(sent);
       }
       const l = base.querySelector?.('[data-rolagem="fim"]');
-      const agora = l && l.getClientRects().length ? l : null;
-      if (agora !== conversa) {
-        conversa = agora;
-        const texto = agora ? "Ir para o fim" : "Ir para o começo";
-        btn.setAttribute("aria-label", texto);
-        btn.setAttribute("title", texto);
-        path.setAttribute("d", agora ? SETA_BAIXO : SETA_CIMA);
-        if (agora) alvoEstado.setAttribute("data-rolagem-modo", "fim");
-        else alvoEstado.removeAttribute("data-rolagem-modo");
+      const now = l && l.getClientRects().length ? l : null;
+      if (now !== conversation) {
+        conversation = now;
+        const text = now ? "Ir para o fim" : "Ir para o começo";
+        btn.setAttribute("aria-label", text);
+        btn.setAttribute("title", text);
+        path.setAttribute("d", now ? ARROW_DOWN : ARROW_UP);
+        if (now) targetState.setAttribute("data-rolagem-modo", "fim");
+        else targetState.removeAttribute("data-rolagem-modo");
       }
-      if (!conversa) return alvoEstado.removeAttribute("data-longe");
-      alvoEstado.setAttribute("data-longe", falta() > LONGE ? "1" : "0");
-      const r = conversa.getBoundingClientRect();
-      const pe = base.querySelector?.("[data-rolagem-pe]");
-      const rp = pe && pe.getClientRects().length ? pe.getBoundingClientRect() : null;
+      if (!conversation) return targetState.removeAttribute("data-longe");
+      targetState.setAttribute("data-longe", missing() > FAR ? "1" : "0");
+      const r = conversation.getBoundingClientRect();
+      const foot = base.querySelector?.("[data-rolagem-pe]");
+      const rp = foot && foot.getClientRects().length ? foot.getBoundingClientRect() : null;
       btn.style.setProperty("--mwg-fim-x", Math.round(r.left + r.width / 2) + "px");
       btn.style.setProperty("--mwg-fim-y", (rp ? Math.max(0, Math.round((window.innerHeight || 0) - rp.top)) + 12 : 24) + "px");
     };
-    let quadro = false;
-    const agendar = () => {
-      if (quadro) return;
-      quadro = true;
-      const vai = () => {
-        quadro = false;
-        olhar();
+    let board = false;
+    const schedule = () => {
+      if (board) return;
+      board = true;
+      const goes = () => {
+        board = false;
+        lookAt();
       };
-      if (typeof requestAnimationFrame === "function") requestAnimationFrame(vai);
-      else vai();
+      if (typeof requestAnimationFrame === "function") requestAnimationFrame(goes);
+      else goes();
     };
     btn.addEventListener("click", () => {
       const red = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const comportamento = red ? "auto" : "smooth";
-      if (conversa) {
-        if (rolaSozinha(conversa)) conversa.scrollTo?.({ top: conversa.scrollHeight, behavior: comportamento });
-        else alvoRolagem.scrollTo?.({ top: rolagem().scrollHeight || 0, behavior: comportamento });
-        return focar(conversa);
+      const behavior = red ? "auto" : "smooth";
+      if (conversation) {
+        if (scrollsAlone(conversation)) conversation.scrollTo?.({ top: conversation.scrollHeight, behavior: behavior });
+        else scrollTarget.scrollTo?.({ top: scrolling().scrollHeight || 0, behavior: behavior });
+        return focusOn(conversation);
       }
-      alvoRolagem.scrollTo?.({ top: 0, behavior: comportamento });
-      focar(destino());
+      scrollTarget.scrollTo?.({ top: 0, behavior: behavior });
+      focusOn(destination());
     });
     // o botão some no começo da tela: o foco que ficou nele não se perde
     btn.addEventListener("focusout", (e) => {
-      if (!e.relatedTarget) focar(destino() || document.body);
+      if (!e.relatedTarget) focusOn(destination() || document.body);
     });
     // no começo do <main> (fixo na tela, o lugar no DOM não aparece): o Lit não mexe no que vem antes da marca dele
     hostParent.insertBefore(btn, sent.nextSibling || null);
     let io = null;
-    if ((ehShadow || !(typeof CSS !== "undefined" && CSS.supports?.("container-type", "scroll-state"))) && typeof IntersectionObserver === "function") {
+    if ((isShadow || !(typeof CSS !== "undefined" && CSS.supports?.("container-type", "scroll-state"))) && typeof IntersectionObserver === "function") {
       io = new IntersectionObserver((entries) => {
-        for (const en of entries) alvoEstado?.setAttribute("data-rolado", en.isIntersecting ? "0" : "1");
-      }, ehShadow ? { root: scroller } : undefined);
+        for (const en of entries) targetState?.setAttribute("data-rolado", en.isIntersecting ? "0" : "1");
+      }, isShadow ? { root: scroller } : undefined);
       io.observe(sent);
     }
     // a Conversa aparece e some com a tela; a rolagem e a largura mudam o lugar e o longe do fim
-    const mo = typeof MutationObserver === "function" ? new MutationObserver(agendar) : null;
-    mo?.observe(ehShadow ? raiz : document.body, { childList: true, subtree: true });
-    const rolante = ehShadow ? scroller : window;
-    rolante.addEventListener?.("scroll", agendar, { passive: true });
+    const mo = typeof MutationObserver === "function" ? new MutationObserver(schedule) : null;
+    mo?.observe(isShadow ? root : document.body, { childList: true, subtree: true });
+    const scrollable = isShadow ? scroller : window;
+    scrollable.addEventListener?.("scroll", schedule, { passive: true });
     // a rolagem de dentro de um elemento (a lista da Conversa) não sobe: a captura pega
-    const captura = ehShadow ? raiz : document;
-    captura.addEventListener?.("scroll", agendar, { passive: true, capture: true });
-    window.addEventListener?.("resize", agendar);
-    agendar();
+    const capture = isShadow ? root : document;
+    capture.addEventListener?.("scroll", schedule, { passive: true, capture: true });
+    window.addEventListener?.("resize", schedule);
+    schedule();
     return () => {
       io?.disconnect?.();
       mo?.disconnect?.();
-      rolante.removeEventListener?.("scroll", agendar, { passive: true });
-      captura.removeEventListener?.("scroll", agendar, { passive: true, capture: true });
-      window.removeEventListener?.("resize", agendar);
-      alvoEstado.removeAttribute?.("data-rolagem-modo");
-      alvoEstado.removeAttribute?.("data-longe");
+      scrollable.removeEventListener?.("scroll", schedule, { passive: true });
+      capture.removeEventListener?.("scroll", schedule, { passive: true, capture: true });
+      window.removeEventListener?.("resize", schedule);
+      targetState.removeAttribute?.("data-rolagem-modo");
+      targetState.removeAttribute?.("data-longe");
       for (const el of [st, prog, sent, btn]) if (el.parentNode) el.parentNode.removeChild(el);
     };
   }
 
   // Marca o termo procurado na área da raiz, sem acento nem maiúscula (o CSS Custom Highlight, sem mexer no texto). Fica de
   // fora o que não é resultado: os campos, a barra lateral e o alto da tela.
-  const FORA = "script, style, input, textarea, .busca-rapida, .busca, .search-box, [data-busca-fora], nav, aside, .side, #side, .brand-head, .top-acts, #tabbar";
-  const plano = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  function realcarBusca(raiz, termo, nome = "busca-rapida") {
+  const OUT_MARK = "script, style, input, textarea, .busca-rapida, .busca, .search-box, [data-busca-fora], nav, aside, .side, #side, .brand-head, .top-acts, #tabbar";
+  const planData = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  function highlightSearch(root, searchTerm, name = "busca-rapida") {
     if (typeof CSS === "undefined" || !CSS.highlights || typeof Highlight === "undefined" || typeof Range === "undefined") return 0;
-    CSS.highlights.delete(nome);
-    const q = plano(String(termo || "")).replace(/\s+/g, " ").trim();
-    if (!q || !raiz || !document.createTreeWalker) return 0;
-    const walker = document.createTreeWalker(raiz, 4);
+    CSS.highlights.delete(name);
+    const q = planData(String(searchTerm || "")).replace(/\s+/g, " ").trim();
+    if (!q || !root || !document.createTreeWalker) return 0;
+    const walker = document.createTreeWalker(root, 4);
     const ranges = [];
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       const raw = n.nodeValue || "";
       // o texto inteiro de uma vez primeiro: quase todos não têm o termo e param aqui
-      if (raw.length < q.length || !plano(raw).includes(q)) continue;
-      const pai = n.parentElement;
-      if (!pai || pai.closest(FORA)) continue;
+      if (raw.length < q.length || !planData(raw).includes(q)) continue;
+      const parent = n.parentElement;
+      if (!parent || parent.closest(OUT_MARK)) continue;
       const norm = [], idx = [];
       for (let i = 0; i < raw.length; i++) {
-        const ch = plano(raw[i]);
+        const ch = planData(raw[i]);
         for (let k = 0; k < ch.length; k++) { norm.push(ch[k]); idx.push(i); }
       }
       const hay = norm.join("");
@@ -838,9 +838,9 @@
         pos = hay.indexOf(q, pos + q.length);
       }
     }
-    if (ranges.length) CSS.highlights.set(nome, new Highlight(...ranges));
+    if (ranges.length) CSS.highlights.set(name, new Highlight(...ranges));
     return ranges.length;
   }
 
-  window.realcarBusca = realcarBusca;
+  window.realcarBusca = highlightSearch;
 })();

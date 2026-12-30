@@ -10,10 +10,10 @@ async def body(r, p):
     r.start(search=False)
     r.api("PUT", "api/settings", {"consumiveis": True, "zones": True, "anexos": True})
     cons = r.api("POST", "api/rooms", {"kind": "consumiveis"})["room"]["id"]
-    bens = r.api("POST", "api/rooms", {"kind": "bens"})["room"]["id"]
+    assets = r.api("POST", "api/rooms", {"kind": "bens"})["room"]["id"]
     for i in range(8):
         r.api("POST", "api/items", {"room": cons, "name": f"Consumível {i + 1}", "cat": "c-limpeza" if i % 2 else "c-higiene", "dur": 30})
-        r.api("POST", "api/items", {"room": bens, "name": f"Bem {i + 1}", "cat": "imoveis" if i % 2 else "outros", "value": 1000})
+        r.api("POST", "api/items", {"room": assets, "name": f"Bem {i + 1}", "cat": "imoveis" if i % 2 else "outros", "value": 1000})
     b = await r.browser(p)
     ctx, pg = await r.page(b, "pc", "light", user="Ana")
 
@@ -53,21 +53,21 @@ async def body(r, p):
     await ctx.close()
 
     # -- por dentro: o botão ocupado, a tela pintada no meio do pedido e a foto da linha
-    ctx, pg = await r.page(b, "pc", "light", user="Ana", sem_csp=True)
-    await r.por_dentro(pg, "#/config/dados", '[data-act="backup-create"]')
+    ctx, pg = await r.page(b, "pc", "light", user="Ana", without_csp=True)
+    await r.on_the_inside(pg, "#/config/dados", '[data-act="backup-create"]')
     r.check(await pg.evaluate(INV_FAKE), "a API trocada por dentro")
     r.eq(await pg.evaluate("""async () => { const T = window.INV_T, bt = () => document.querySelector('[data-act="backup-create"]'), diz = () => [bt().textContent.trim(), bt().disabled, !!bt().querySelector('svg')], res = [diz()];
         let solta; F('POST', '^api/backups$', () => new Promise((ok, erro) => { solta = () => erro(new Error('A pasta sumiu.')); }));
         const eu = bt(); eu.click(); await dorme(40); res.push(diz());
-        T.desenhar('x', document.createElement('div')); res.push(diz());            // outra pintura, noutro lugar, não solta
+        T.draw('x', document.createElement('div')); res.push(diz());            // outra pintura, noutro lugar, não solta
         solta(); await ate(() => !bt().disabled); res.push(diz(), bt() === eu);
         eu.click(); await dorme(40); T.renderView(false); await dorme(200); res.push(diz()); solta(); return res; }"""),
          [["Criar backup", False, True], ["Criando", True, False], ["Criando", True, False], ["Criar backup", False, True], True, ["Criar backup", False, True]], "o botão ocupado volta ao que dizia")
     r.eq(await pg.evaluate("""() => { const T = window.INV_T, d = document.createElement('div'), it = T.S.items[0], A = { file: 'f1', nome: 'Nota', tipo: 'application/pdf', tam: 2048 }; document.body.append(d);
         const res = [], n = () => d.querySelectorAll('li.anx').length;
-        T.desenhar(T.anexosHtml(it), d); res.push(n()); T.desenhar(T.anexosMiolo({ ...it, anexos: [A] }), d.querySelector('[data-anexos]')); res.push(n());  // só o miolo
-        T.desenhar(T.anexosHtml({ ...it, anexos: [A, A] }), d); res.push(n(), d.querySelector('h3').textContent.trim());                                    // e tudo outra vez, por cima
-        T.desenhar(T.procurar({ id: 'zz' }, 'Procurar', 'a'), d); const c = d.querySelector('input'); res.push([c.value, c.defaultValue]); c.value = 'b'; res.push(c.defaultValue);
+        T.draw(T.attachmentsHtml(it), d); res.push(n()); T.draw(T.attachmentsBody({ ...it, anexos: [A] }), d.querySelector('[data-anexos]')); res.push(n());  // só o miolo
+        T.draw(T.attachmentsHtml({ ...it, anexos: [A, A] }), d); res.push(n(), d.querySelector('h3').textContent.trim());                                    // e tudo outra vez, por cima
+        T.draw(T.searchFor({ id: 'zz' }, 'Procurar', 'a'), d); const c = d.querySelector('input'); res.push([c.value, c.defaultValue]); c.value = 'b'; res.push(c.defaultValue);
         res.push(T.buildElement(T.oti('tag')).className); d.remove(); return res; }"""),
          [0, 1, 2, "Anexos (2)", ["a", "a"], "a", "ot-ic"], "o lugar desenhado pelos dois, o valor de início do campo e o pedaço solto")
     await ctx.close()

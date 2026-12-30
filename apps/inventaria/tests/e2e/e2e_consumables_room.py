@@ -14,8 +14,8 @@ async def body(r, p):
     r.app.request("PUT", "api/settings", {"consumiveis": True})
     st, _, area = r.app.request("POST", "api/rooms", {"kind": "consumiveis"})
     area = area["room"]
-    st, _, novo = r.app.request("POST", "api/items", {"room": area["id"], "name": "Detergente", "dur": 30})
-    iid = (novo.get("item") or novo)["id"]
+    st, _, new_item = r.app.request("POST", "api/items", {"room": area["id"], "name": "Detergente", "dur": 30})
+    iid = (new_item.get("item") or new_item)["id"]
     b = await r.browser(p)
     ctx, pg = await r.page(b, "cel", "dark")
 
@@ -48,8 +48,8 @@ async def body(r, p):
     cx = await pg.evaluate("[...document.querySelectorAll('#f-usado .pk')].slice(0, 4).map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.width), Math.round(r.height)]; })")
     r.check(cx[0][0] == cx[2][0] and cx[1][0] == cx[3][0] and cx[0][0] != cx[1][0] and len({(w, h) for _, w, h in cx}) == 1 and cx[0][2] >= 50, f"duas colunas, do mesmo tamanho ({cx})")
     # O nome de cada botão aparece dentro dele (a 1.91.1 saiu só com os ícones)
-    dentro = await pg.evaluate("[...document.querySelectorAll('#f-usado .pk')].every(b => { const n = b.querySelector('span:not(.cat-dot)'), s = n.getBoundingClientRect(), r = b.getBoundingClientRect(); return s.width > 10 && s.top >= r.top && s.bottom <= r.bottom && s.left >= r.left && s.right <= r.right && getComputedStyle(n).position === 'static'; })")
-    r.check(dentro, "o nome de cada cômodo dentro do botão")
+    inside = await pg.evaluate("[...document.querySelectorAll('#f-usado .pk')].every(b => { const n = b.querySelector('span:not(.cat-dot)'), s = n.getBoundingClientRect(), r = b.getBoundingClientRect(); return s.width > 10 && s.top >= r.top && s.bottom <= r.bottom && s.left >= r.left && s.right <= r.right && getComputedStyle(n).position === 'static'; })")
+    r.check(inside, "o nome de cada cômodo dentro do botão")
     r.eq(await pg.get_attribute('#f-usado [data-usado=""]', "aria-pressed"), "true", "começa em Nenhum")
     await pg.click('#f-usado [data-usado="*"]')
     r.eq(await pg.locator('#f-usado .pk.on').count(), len(ops) - 1, "Todos marca todos os cômodos (e o Todos)")
@@ -73,11 +73,11 @@ async def body(r, p):
     r.eq([txt(t) for t in await pg.locator(".agrupar .seg button").all_inner_texts()], ["Categoria", "Vencimento", "Cômodo"], "Agrupar por (1.102.0: também Vencimento)")
     r.eq(await pg.locator(".agrupar .seg button svg").count(), 3, "com ícone")
     # O título em cima e as três escolhas numa linha só, do mesmo tamanho
-    caixas = [await x.bounding_box() for x in await pg.locator(".agrupar .seg button").all()]
-    r.check(len({round(c["y"]) for c in caixas}) == 1, f"as três na mesma linha {[round(c['y']) for c in caixas]}")
-    r.check(max(c["width"] for c in caixas) - min(c["width"] for c in caixas) < 2, "do mesmo tamanho")
+    speakers = [await x.bounding_box() for x in await pg.locator(".agrupar .seg button").all()]
+    r.check(len({round(c["y"]) for c in speakers}) == 1, f"as três na mesma linha {[round(c['y']) for c in speakers]}")
+    r.check(max(c["width"] for c in speakers) - min(c["width"] for c in speakers) < 2, "do mesmo tamanho")
     tit = await pg.locator(".agrupar-l").bounding_box()
-    r.check(tit["y"] + tit["height"] <= caixas[0]["y"] + 1, "o título Agrupar por em cima")
+    r.check(tit["y"] + tit["height"] <= speakers[0]["y"] + 1, "o título Agrupar por em cima")
     r.eq(await pg.get_attribute('.agrupar [data-v="cat"]', "aria-pressed"), "true", "começa por categoria")
     await pg.click('.agrupar [data-v="comodo"]')
     await pg.wait_for_selector('.zone[data-zk="r:cozinha"]')
@@ -97,8 +97,8 @@ async def body(r, p):
     # -- os outros apps (o EconomIA) recebem o cômodo
     import json, os
     with open(os.path.join(r.app.path("share"), "integracao.json"), encoding="utf-8") as f:
-        chave = json.load(f)["chave"]
-    st, _, d = r.app.request("GET", "api/integracao/consumiveis", headers={"Authorization": "Bearer " + chave})
+        key = json.load(f)["chave"]
+    st, _, d = r.app.request("GET", "api/integracao/consumiveis", headers={"Authorization": "Bearer " + key})
     r.eq([(c.get("comodo"), c.get("comodos")) for c in d["consumiveis"]], [("Cozinha", ["Cozinha", "Quarto"])], "o /api/integracao/consumiveis leva o comodo (o primeiro) e os comodos")
 
     # -- 1.89.0: Buscar › Selecionar com consumíveis: vários de uma vez, a categoria e o cômodo onde são usados
@@ -178,9 +178,9 @@ async def body(r, p):
     await pg.wait_for_selector(".mscreen.cons .ssum:not(.sel)")
 
     # -- as fotos do cômodo no celular: os três botões na mesma linha, com a mesma altura, e o texto dentro do botão
-    sala = next(x for x in r.data()["rooms"] if (x.get("photos") or []) and not x.get("kind"))
+    living_room = next(x for x in r.data()["rooms"] if (x.get("photos") or []) and not x.get("kind"))
     await r.open(pg, "#/comodos", ".ilist.rooms")
-    await pg.click(f'[data-act="room-edit"][data-room="{sala["id"]}"]')
+    await pg.click(f'[data-act="room-edit"][data-room="{living_room["id"]}"]')
     await pg.wait_for_selector(".rph", timeout=5000)
     # A alça (.grip) no lugar do Subir
     cx = await pg.evaluate("""[...document.querySelectorAll('.rph')].map(li => ['[data-re="cover"]', '.grip', '[data-re="rm"]'].map(k => { const b = li.querySelector(k), q = b.getBoundingClientRect();
@@ -188,8 +188,8 @@ async def body(r, p):
     r.check(all(len({(t, h) for t, h, _ in li}) == 1 for li in cx), f"Capa, a alça e Apagar na mesma linha e com a mesma altura ({cx[:2]})")
     r.check(all(ok for li in cx for _, _, ok in li), "o texto da capa cabe no botão")
     quad = await pg.evaluate("[...document.querySelectorAll('.rph .grip, .rph [data-re=\"rm\"]')].map(b => { const q = b.getBoundingClientRect(); return Math.round(q.width) === Math.round(q.height); })")
-    borda = await pg.evaluate("(li => Math.round(li.querySelector('[data-re=\"rm\"]').getBoundingClientRect().right - li.querySelector('.input').getBoundingClientRect().right))(document.querySelector('.rph'))")
-    r.check(all(quad) and abs(borda) <= 1, f"a alça e o Apagar quadrados, até a borda da legenda ({borda})")
+    border = await pg.evaluate("(li => Math.round(li.querySelector('[data-re=\"rm\"]').getBoundingClientRect().right - li.querySelector('.input').getBoundingClientRect().right))(document.querySelector('.rph'))")
+    r.check(all(quad) and abs(border) <= 1, f"a alça e o Apagar quadrados, até a borda da legenda ({border})")
     # O Escolher fotos na linha do Código, rente a ele no celular, o Nome fica na linha toda e o Código com o Tirar foto e o Escolher fotos na de
     # baixo
     ad = await pg.evaluate("""(() => { const c = document.querySelector('#re-code').getBoundingClientRect(), f = document.querySelector('.re-fotos').getBoundingClientRect(),

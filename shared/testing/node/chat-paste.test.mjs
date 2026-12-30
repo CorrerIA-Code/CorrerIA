@@ -2,22 +2,22 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "./_source.mjs";
-import { chatColados } from "../frontend/src/shared/chat.js";
+import { pastedChat } from "../frontend/src/shared/chat.js";
 
 const ev = (files) => ({ prevented: 0, clipboardData: { files }, preventDefault() { this.prevented++; } });
 
 test("a foto e o PDF colados vão como os do clipe; o texto, para a caixa", () => {
-  const foto = { name: "image.png", type: "image/png" };
+  const photo = { name: "image.png", type: "image/png" };
   const pdf = { name: "nota.pdf", type: "application/pdf" };
   const xls = { name: "a.xlsx", type: "application/vnd.ms-excel" };
   const so = ev([]);
-  assert.equal(chatColados(so), null, "só um texto: nada a pegar");
+  assert.equal(pastedChat(so), null, "só um texto: nada a pegar");
   assert.equal(so.prevented, 0, "o texto segue para a caixa");
-  assert.equal(chatColados(ev([xls])), null, "nem foto nem PDF: nada");
-  assert.equal(chatColados(null), null);
-  const dois = ev([foto, xls, pdf]);
-  assert.deepEqual(chatColados(dois), [foto, pdf]);
-  assert.equal(dois.prevented, 1);
+  assert.equal(pastedChat(ev([xls])), null, "nem foto nem PDF: nada");
+  assert.equal(pastedChat(null), null);
+  const two = ev([photo, xls, pdf]);
+  assert.deepEqual(pastedChat(two), [photo, pdf]);
+  assert.equal(two.prevented, 1);
 });
 
 test("a Conversa ouve o colar só aberta, livre e sem gravar", () => {
@@ -33,20 +33,20 @@ test("o F3 de novo fecha a Conversa, pelo X dela; fechada, o F3 é do keyboard-k
   assert.match(src, /onClose: \(\) => this\._closeSheet\(\),/, "o X da Conversa: o mesmo _closeSheet");
   const i = src.indexOf("this._f3 = (ev) => {");
   const f3 = new Function("ev", src.slice(src.indexOf("{", i) + 1, src.indexOf("\n        };\n", i)));
-  let fechou = 0;
-  const app = (sheet) => ({ _sheet: sheet, _closeSheet() { fechou++; this._sheet = null; } });
-  const tecla = (o = {}) => ({ key: "F3", feito: 0, preventDefault() { this.feito++; }, stopPropagation() { this.feito++; }, ...o });
+  let didClose = 0;
+  const app = (sheet) => ({ _sheet: sheet, _closeSheet() { didClose++; this._sheet = null; } });
+  const keyName = (o = {}) => ({ key: "F3", feito: 0, preventDefault() { this.feito++; }, stopPropagation() { this.feito++; }, ...o });
   const c = app("chat");
   for (const o of [{ key: "F2" }, { shiftKey: true }, { ctrlKey: true }, { altKey: true }, { metaKey: true }, { repeat: true }, { defaultPrevented: true }]) {
-    const e = tecla(o);
+    const e = keyName(o);
     f3.call(c, e);
     assert.equal(e.feito, 0, JSON.stringify(o));
   }
-  const e = tecla();
+  const e = keyName();
   f3.call(c, e);
-  assert.deepEqual([fechou, e.feito, c._sheet], [1, 2, null], "aberta: fecha, e a tecla para aí");
-  const outra = tecla();
-  f3.call(app("import"), outra);
-  f3.call(app(null), outra);
-  assert.deepEqual([fechou, outra.feito], [1, 0], "outra janela ou nenhuma: nada aqui");
+  assert.deepEqual([didClose, e.feito, c._sheet], [1, 2, null], "aberta: fecha, e a tecla para aí");
+  const another = keyName();
+  f3.call(app("import"), another);
+  f3.call(app(null), another);
+  assert.deepEqual([didClose, another.feito], [1, 0], "outra janela ou nenhuma: nada aqui");
 });

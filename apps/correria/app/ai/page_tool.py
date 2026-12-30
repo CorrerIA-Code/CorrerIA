@@ -18,8 +18,8 @@ READ_PAGE = {"nome": "ler_pagina", "titulo": "Ler uma página da internet", "gra
 def _read(link):
     """A página pela regra e pelo limite daqui. ValueError com a frase para a pessoa."""
     try:
-        return context.CENTRAL.read_page(central.HERE, link, config.ler_config())
-    except central.Recusa as e:  # o limite do dia
+        return context.CENTRAL.read_page(central.HERE, link, config.load_config())
+    except central.Refusal as e:  # o limite do dia
         raise ValueError(str(e)) from None
 
 
@@ -41,8 +41,8 @@ def tested_home(body):
     address = str(body.get("endereco") or "").strip()
     if not address:
         return {"crawl4ai_url": "", "crawl4ai_token": ""}
-    address = config.limpar_endereco(address if "://" in address else "http://" + address)
-    token = "".join(str(body.get("senha") or "").split()) or config.ler_config()["crawl4ai_token"]
+    address = config.clean_address(address if "://" in address else "http://" + address)
+    token = "".join(str(body.get("senha") or "").split()) or config.load_config()["crawl4ai_token"]
     try:
         crawl4ai.test_home(address, token)
     except Refused as e:

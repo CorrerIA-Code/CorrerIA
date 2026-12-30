@@ -7,7 +7,7 @@ import path from "node:path";
 import { makeZip, readZip } from "../shared/zip.js";
 import { toICS } from "../helpers/events.js";
 import { parseKind, KINDS } from "../services/kinds.js";
-import { BackupFolder, csvCell, dateTime, fileStamp, listVersions as versoes, MAX_BACKUPS, naoEBackup, readVersion as versao, safeName, versionRe } from "../shared/backup-files.js";
+import { BackupFolder, csvCell, dateTime, fileStamp, listVersions as versions, MAX_BACKUPS, notABackup, readVersion as version, safeName, versionRe } from "../shared/backup-files.js";
 
 export { fileStamp, MAX_BACKUPS };
 
@@ -21,13 +21,13 @@ const csv = (rows) => Buffer.from("﻿" + rows.map((r) => r.map(csvCell).join(";
  * [{entity_id, name, events: séries}].
  * fora: the calendars that did not answer (their events are not in the file).
  */
-export function appData(store, version, events = [], fora = []) {
-  const { sent, mirror, longe, trocas, caminho, ...rest } = store.data;
-  return { app_name: "CronologIA", app_version: version, exported_at: new Date().toISOString(), ...rest, events, ...(fora.length ? { calendarios_fora: fora } : {}) };
+export function appData(store, version, events = [], outside = []) {
+  const { sent, mirror, longe: far, trocas: swaps, caminho: path, ...rest } = store.data;
+  return { app_name: "CronologIA", app_version: version, exported_at: new Date().toISOString(), ...rest, events, ...(outside.length ? { calendarios_fora: outside } : {}) };
 }
 
 /** O fim de um evento de dia inteiro é o dia seguinte (o padrão do calendário): na planilha, o último dia. */
-const ultimoDia = (s) => {
+const lastDay = (s) => {
   const d = new Date(`${String(s).slice(0, 10)}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() - 1);
   return Number.isFinite(+d) ? d.toISOString().slice(0, 10) : s;
@@ -45,7 +45,7 @@ export function eventsCSV(calendars) {
   for (const cal of calendars) {
     for (const e of cal.events) {
       const k = parseKind(e.description);
-      rows.push([cal.name, e.summary, when(e.start, e.all_day), when(e.all_day && e.end ? ultimoDia(e.end) : e.end, e.all_day), e.all_day ? "sim" : "", e.location || "", e.rrule || "", k ? KINDS[k.kind].label : "", e.description || ""]);
+      rows.push([cal.name, e.summary, when(e.start, e.all_day), when(e.all_day && e.end ? lastDay(e.end) : e.end, e.all_day), e.all_day ? "sim" : "", e.location || "", e.rrule || "", k ? KINDS[k.kind].label : "", e.description || ""]);
     }
   }
   return csv(rows);
@@ -60,7 +60,7 @@ export function pointsCSV(data) {
 }
 
 /** The full backup: app data, the events of every calendar (.ics + CSV), the points. fora: the calendars that did not answer. */
-export function backupZip(data, calendars, version, range, anexos = [], fora = []) {
+export function backupZip(data, calendars, version, range, attachments = [], outside = []) {
   const files = [
     { name: "cronologia.json", data: JSON.stringify(data, null, 1) },
     { name: "eventos.csv", data: eventsCSV(calendars) },
@@ -81,15 +81,15 @@ export function backupZip(data, calendars, version, range, anexos = [], fora = [
       "Recompensas, as marcações de Tomei, Paguei e Feito, e os remédios, rotinas, contas e manutenções.\n" +
       `A pasta calendarios tem os eventos de cada calendário (${range}) em .ics, que abrem no Google Agenda,\n` +
       "no Outlook e no iPhone; eventos.csv e pontos.csv abrem no Excel.\n" +
-      (anexos.length ? "A pasta anexos tem os arquivos anexados às contas, às manutenções e aos remédios.\n" : "") +
-      (fora.length ? `Sem resposta na hora do backup, e por isso fora dele: ${fora.join(", ")}.\n` : "") +
+      (attachments.length ? "A pasta anexos tem os arquivos anexados às contas, às manutenções e aos remédios.\n" : "") +
+      (outside.length ? `Sem resposta na hora do backup, e por isso fora dele: ${outside.join(", ")}.\n` : "") +
       "Para restaurar: em Mais › Configurações › Dados › Importar, toque em Escolher arquivo e abra este .zip. Os remédios,\n" +
       "rotinas, contas e manutenções que faltarem voltam aos calendários.\n" +
       "Para trazer os outros eventos: no mesmo lugar, toque em Escolher .ics, um calendário de cada vez. O que já está no\n" +
       "calendário não entra de novo.\n",
   });
   // Os Anexos (anexos/indice.json e os arquivos), que voltam no Importar e no Restaurar
-  return makeZip([...files, ...anexos]);
+  return makeZip([...files, ...attachments]);
 }
 
 /** As entradas de um .zip (para os anexos do Importar e do Restaurar); um .json ou um .zip quebrado, nenhuma. */
@@ -101,23 +101,23 @@ export function zipEntries(buf) {
     return [];
   }
 }
-const objeto = (v) => !!v && typeof v === "object" && !Array.isArray(v);
-const cheio = (v) => (Array.isArray(v) ? v.length > 0 : objeto(v) && Object.keys(v).length > 0);
+const object = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+const full = (v) => (Array.isArray(v) ? v.length > 0 : object(v) && Object.keys(v).length > 0);
 
 /**
  * Importar troca tudo o que o app guarda, então o arquivo precisa ser mesmo dele: com o app_name (todo Exportar e todo backup) ou, sem
  * ele, com as partes dos dados do app; e com alguma coisa dentro. Antes, bastava uma palavra em comum: o integracao.json, que fica na mesma pasta
  * dos backups, apagava as pessoas, os pontos e as marcações.
  */
-function conferir(raw) {
-  const recusa = (texto) => Object.assign(new Error(texto), { code: "invalid_format" });
-  if (!objeto(raw)) throw naoEBackup(APP.nome);
-  const nome = typeof raw.app_name === "string" ? raw.app_name.slice(0, 40) : "";
-  if (nome && nome !== "CronologIA") throw recusa(`Este arquivo é do ${nome}. Escolha um backup do CronologIA.`);
-  if (!nome && !(objeto(raw.app) && objeto(raw.calendars))) throw naoEBackup(APP.nome);
-  const score = objeto(raw.score) ? raw.score : {};
-  const cadastros = [raw.calendars, raw.checks, raw.events, score.entries, score.history].some(cheio);
-  if (!cadastros && !(nome && cheio(raw.app))) throw nome ? recusa("Este arquivo não tem nada para importar.") : naoEBackup(APP.nome);
+function check(raw) {
+  const refusal = (text) => Object.assign(new Error(text), { code: "invalid_format" });
+  if (!object(raw)) throw notABackup(APP.nome);
+  const name = typeof raw.app_name === "string" ? raw.app_name.slice(0, 40) : "";
+  if (name && name !== "CronologIA") throw refusal(`Este arquivo é do ${name}. Escolha um backup do CronologIA.`);
+  if (!name && !(object(raw.app) && object(raw.calendars))) throw notABackup(APP.nome);
+  const score = object(raw.score) ? raw.score : {};
+  const registrations = [raw.calendars, raw.checks, raw.events, score.entries, score.history].some(full);
+  if (!registrations && !(name && full(raw.app))) throw name ? refusal("Este arquivo não tem nada para importar.") : notABackup(APP.nome);
   return raw;
 }
 
@@ -128,7 +128,7 @@ export function parseImport(buf, fileName = "") {
   if (isZip || /\.zip$/i.test(fileName)) {
     const entries = readZip(buf).filter((e) => !e.name.startsWith("__MACOSX/") && !path.basename(e.name).startsWith("._"));
     const entry = entries.find((e) => path.basename(e.name) === "cronologia.json") || entries.find((e) => /\.json$/i.test(e.name));
-    if (!entry) throw naoEBackup(APP.nome);
+    if (!entry) throw notABackup(APP.nome);
     text = entry.data.toString("utf8");
   } else {
     text = buf.toString("utf8");
@@ -137,9 +137,9 @@ export function parseImport(buf, fileName = "") {
   try {
     raw = JSON.parse(text.replace(/^﻿/, ""));
   } catch {
-    throw naoEBackup(APP.nome);
+    throw notABackup(APP.nome);
   }
-  return conferir(raw);
+  return check(raw);
 }
 
 // ------------------------------------------------------------------ versions
@@ -156,14 +156,14 @@ export function summarize(d) {
 }
 
 export class Backups extends BackupFolder {
-  constructor(opcoes) {
-    super({ app: APP, ler: parseImport, ...opcoes });
+  constructor(options) {
+    super({ app: APP, ler: parseImport, ...options });
   }
 
   /** O .zip vem pronto: num temporário e depois o nome (um backup pela metade nunca aparece na lista), e ficam os 10 mais novos. */
   save(zip) {
     this.confere();
-    const name = this.nomeNovo();
+    const name = this.newName();
     const tmp = path.join(this.dir, `.${name}.${process.pid}.tmp`);
     fs.writeFileSync(tmp, zip);
     fs.renameSync(tmp, path.join(this.dir, name));
@@ -181,5 +181,5 @@ export class Backups extends BackupFolder {
   }
 }
 
-export const listVersions = (dir) => versoes(dir, VERSION_RE, summarize);
-export const readVersion = (dir, name) => versao(dir, name, VERSION_RE);
+export const listVersions = (dir) => versions(dir, VERSION_RE, summarize);
+export const readVersion = (dir, name) => version(dir, name, VERSION_RE);

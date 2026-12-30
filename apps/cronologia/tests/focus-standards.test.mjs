@@ -10,7 +10,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "./_source.mjs";
 
-const ler = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
+const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const SRC = readdirSync(new URL("../frontend/src/", import.meta.url)).filter((f) => f.endsWith(".js"));
 
 /** Cada regra com :hover de um texto de CSS: [seletor, [propriedades]]. */
@@ -27,36 +27,36 @@ function hovers(css) {
   }
   return out;
 }
-const PODE = new Set(["cursor", "text-decoration", "text-decoration-line", "text-underline-offset", "opacity"]);
+const CAN = new Set(["cursor", "text-decoration", "text-decoration-line", "text-underline-offset", "opacity"]);
 const LATERAL = /^\.side-link:hover$/;
 
 test("1.147.0: o keyboard-keys.js marca o jeito da última mexida (o teclado ou o ponteiro)", () => {
-  const t = ler("frontend/src/shared/keyboard-keys.js");
-  assert.ok(t.includes('window.addEventListener("pointerdown", () => marcarFoco("ponteiro"), true);'));
-  assert.ok(t.includes('if (e.key === "Tab" || (/^(Arrow|Page)|^(Home|End)$/.test(e.key) && !escrevendo(ativo()))) marcarFoco("teclado");'));
+  const t = read("frontend/src/shared/keyboard-keys.js");
+  assert.ok(t.includes('window.addEventListener("pointerdown", () => markFocus("ponteiro"), true);'));
+  assert.ok(t.includes('if (e.key === "Tab" || (/^(Arrow|Page)|^(Home|End)$/.test(e.key) && !isWriting(active()))) markFocus("teclado");'));
 });
 
 test("1.147.0: o contorno do foco só com o teclado, na cor do app, por dentro nas linhas", () => {
-  const css = ler("frontend/src/styles/styles.js");
+  const css = read("frontend/src/styles/styles.js");
   assert.match(css, /:focus-visible \{\s*outline: 2px solid var\(--rv-accent-ink\);\s*outline-offset: 2px;\s*\}/);
   assert.match(css, /:host\(:not\(\[data-foco="teclado"\]\)\) :focus-visible,\s*:host\(:not\(\[data-foco="teclado"\]\)\) \.switch input:focus-visible \+ \.track \{\s*outline: none !important;\s*\}/);
   assert.match(css, /\.row:focus-visible,\s*\.menu-row:focus-visible,[^{]*\.tk-row:focus-visible,[^{]*\{\s*outline-offset: -2px;/);
-  const wp = ler("frontend/src/components/when-picker.js");
+  const wp = read("frontend/src/components/when-picker.js");
   assert.ok(wp.includes('html:not([data-foco="teclado"]) .wp :focus-visible{outline:none}'));
-  assert.ok(ler("frontend/src/shared/select-sheet.js").includes('html[data-foco="teclado"] .ss-opt:focus-visible{background:var(--ss-soft2)}'));
+  assert.ok(read("frontend/src/shared/select-sheet.js").includes('html[data-foco="teclado"] .ss-opt:focus-visible{background:var(--ss-soft2)}'));
 });
 
 test("1.147.0: passar o mouse não pinta nada (fora a barra lateral)", () => {
   for (const f of SRC) {
-    for (const [sel, props] of hovers(ler(`frontend/src/${f}`))) {
+    for (const [sel, props] of hovers(read(`frontend/src/${f}`))) {
       if (sel.startsWith("@media") || LATERAL.test(sel)) continue;
-      assert.deepEqual(props.filter((p) => !PODE.has(p)), [], `${f}: ${sel}`);
+      assert.deepEqual(props.filter((p) => !CAN.has(p)), [], `${f}: ${sel}`);
     }
   }
 });
 
 test("1.147.0: no Agora, o Abrir tudo e o Fechar tudo dos cartões, à direita do Procurar", () => {
-  const app = ler("frontend/src/core/cronologia-app.js");
+  const app = read("frontend/src/core/cronologia-app.js");
   assert.ok(app.includes('search: html`<div class="busca-linha now-busca">${this._renderNowSearch()}<button type="button" class="dobrar-tudo" data-cabecas=".panel.dobra > .fold-head" data-escopo=".page" data-min="1" hidden></button></div> ${hidden}`,'));
-  assert.match(ler("frontend/src/styles/styles.js"), /:host\(\[full\]\) \.now-busca \{\s*display: none;/);
+  assert.match(read("frontend/src/styles/styles.js"), /:host\(\[full\]\) \.now-busca \{\s*display: none;/);
 });

@@ -7,8 +7,8 @@
 // order of the house and without the hidden ones (Ordem dos cartões), on the page and in the PDF.
 import { drawFooter } from "./pdf-footer.js";
 import { Pdf, wrap, textWidth } from "../shared/pdf.js";
-import { curto } from "../services/trends.js";
-import { porcentos, subLugar, somaD7, sinalLugares, sinalPrazo, sinalQuemFaz } from "../services/chart-signal.js";
+import { short } from "../services/trends.js";
+import { percents, subPlace, sumD7, signalPlaces, dueDateSignal, whoDoesSignal } from "../services/chart-signal.js";
 
 // The colors of the lists, the same as frontend/src/helpers/util.js (PALETTE and AUTO_COLORS): a list without a chosen
 // color takes the warm ones in turn, in the order of the app (by device, then by name).
@@ -63,7 +63,7 @@ const dueMs = (due) => {
 };
 
 /** "Atrasado há 3 dias", "Hoje", "Amanhã", "sex, 14 nov" (+ the time when it has one). tarefa: the words of the tools of the CorrerIA, that speak of tarefas ("Atrasada há 3 dias"). */
-export function dueText(due, now, tarefa = false) {
+export function dueText(due, now, task = false) {
   const at = dueMs(due);
   if (!Number.isFinite(at)) return { text: "", late: false };
   const d = new Date(at);
@@ -71,8 +71,8 @@ export function dueText(due, now, tarefa = false) {
   const timed = String(due).length > 10;
   const time = timed ? ` às ${pad(d.getHours())}:${pad(d.getMinutes())}` : "";
   const late = timed ? at < now : days < 0;
-  const atrasado = tarefa ? "Atrasada" : "Atrasado";
-  if (late) return { text: days < 0 ? (days === -1 ? `${atrasado} desde ontem` : `${atrasado} há ${-days} dias`) : `${atrasado} (hoje${time})`, late: true, days };
+  const overdue = task ? "Atrasada" : "Atrasado";
+  if (late) return { text: days < 0 ? (days === -1 ? `${overdue} desde ontem` : `${overdue} há ${-days} dias`) : `${overdue} (hoje${time})`, late: true, days };
   if (days === 0) return { text: `Hoje${time}`, late: false, days };
   if (days === 1) return { text: `Amanhã${time}`, late: false, days };
   return { text: `${WEEK[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}${d.getFullYear() !== new Date(now).getFullYear() ? ` ${d.getFullYear()}` : ""}${time}`, late: false, days };
@@ -86,7 +86,7 @@ const every = (days) => (typeof days === "string" ? days : days === 1 ? "todo di
  * items: Map list id -> HA items; pick: a marked list id (a hidden one is not offered), or "" for all the marked ones; extra(listId, item):
  * {repeat (days or words), points, rooms, equips, external}, only what is on.
  */
-export function pendencias({ lists = [], items = new Map(), pick = "", now = Date.now(), extra = () => ({}) }) {
+export function pendingIssues({ lists = [], items = new Map(), pick = "", now = Date.now(), extra = () => ({}) }) {
   const marked = lists.filter((l) => !l.hidden);
   const chosen = pick && marked.some((l) => l.id === pick) ? marked.filter((l) => l.id === pick) : marked;
   const sections = [];
@@ -150,24 +150,24 @@ const share = (n, of) => (n && of ? Math.max(1, Math.round((n / of) * 100)) : 0)
  * a chart {title, rows: [{name, n, sub?, key?, color?}], max, total, pct, split (the whole split on top, not in the
  * places, like the app), none?, unit} or null.
  */
-export function graficos(rep) {
+export function charts(rep) {
   const rows = rep.sections.flatMap((s) => s.rows);
   const total = rows.length;
-  const hist = tendencia(rep);
+  const hist = trend(rep);
   if (!total) return { lists: null, due: null, rooms: null, equips: null, who: null, ...hist };
   const t = rep.tend || null;
   const d7 = (id) => (t && t.listas[id] ? t.listas[id].d7 : 0);
   // As atrasadas e quanto mudou em 7 dias; E o sinal do alto (services/chart-signal.js), o mesmo da tela
-  const lists = rank(rep.sections.map((s) => ({ name: s.name, n: s.rows.length, color: s.color, late: s.late, d7: d7(s.id), sub: subLugar(s.late, d7(s.id)) })));
+  const lists = rank(rep.sections.map((s) => ({ name: s.name, n: s.rows.length, color: s.color, late: s.late, d7: d7(s.id), sub: subPlace(s.late, d7(s.id)) })));
   const parts = Object.fromEntries(DUE_PARTS.map(([k]) => [k, 0]));
   for (const r of rows) parts[r.part]++;
   const due = DUE_PARTS.map(([key, name]) => ({ key, name, n: parts[key] })).filter((p) => p.n);
   // Cada lugar com a mudança em 7 dias (mudou, o mapa {id: d7} do histórico: a soma dos ids com o mesmo nome); e com a cor dele (cores: {id: cor}),
   // a mesma dos Gráficos
-  const places = (get, getIds, mudou, cores = {}) => {
+  const places = (get, getIds, changed, colors = {}) => {
     const m = new Map();
     const late = new Map();
-    const deIds = new Map();
+    const fromIds = new Map();
     let none = 0;
     for (const r of rows) {
       const xs = [...new Set(get(r))];
@@ -176,13 +176,13 @@ export function graficos(rep) {
         m.set(x, (m.get(x) || 0) + 1);
         if (r.part === "late") late.set(x, (late.get(x) || 0) + 1);
       }
-      const nomes = get(r);
-      getIds(r).forEach((id, k) => deIds.set(nomes[k], (deIds.get(nomes[k]) || new Set()).add(id)));
+      const names = get(r);
+      getIds(r).forEach((id, k) => fromIds.set(names[k], (fromIds.get(names[k]) || new Set()).add(id)));
     }
-    const d7De = (name) => (mudou ? [...(deIds.get(name) || [])].reduce((n, id) => n + (mudou[id] || 0), 0) : 0);
-    const corDe = (name) => PALETTE[[...(deIds.get(name) || [])].map((id) => cores[id]).find(Boolean)] || "";
-    const rs = rank([...m].map(([name, n]) => ({ name, n, color: corDe(name), late: late.get(name) || 0, d7: d7De(name), sub: subLugar(late.get(name) || 0, d7De(name)) })));
-    return { rows: rs, none, ...sinalLugares(rs, somaD7(mudou)) };
+    const d7Of = (name) => (changed ? [...(fromIds.get(name) || [])].reduce((n, id) => n + (changed[id] || 0), 0) : 0);
+    const colorOf = (name) => PALETTE[[...(fromIds.get(name) || [])].map((id) => colors[id]).find(Boolean)] || "";
+    const rs = rank([...m].map(([name, n]) => ({ name, n, color: colorOf(name), late: late.get(name) || 0, d7: d7Of(name), sub: subPlace(late.get(name) || 0, d7Of(name)) })));
+    return { rows: rs, none, ...signalPlaces(rs, sumD7(changed)) };
   };
   const chart = (title, rs, extra = {}) => ({ title, rows: rs, max: Math.max(0, ...rs.map((x) => x.n)), total: rs.reduce((n, x) => n + x.n, 0), pct: false, split: true, ...extra });
   const ext = rows.filter((r) => r.external);
@@ -196,17 +196,17 @@ export function graficos(rep) {
   const lug = (t && t.lugares) || {};
   const rooms = rows.some((r) => r.rooms.length) ? places((r) => r.rooms, (r) => r.roomIds, lug.comodos, rep.coresComodos) : null;
   const equips = rows.some((r) => r.equips.length) ? places((r) => r.equips, (r) => r.equipIds, lug.equipamentos) : null;
-  const sinal = (x) => ({ sinal: x.sinal, ...(x.frase ? { frase: x.frase } : {}) });
-  const D7 = (mapa) => somaD7(mapa && Object.fromEntries(Object.entries(mapa).map(([k, v]) => [k, v.d7])));
+  const signal = (x) => ({ sinal: x.sinal, ...(x.frase ? { frase: x.frase } : {}) });
+  const D7 = (mapData) => sumD7(mapData && Object.fromEntries(Object.entries(mapData).map(([k, v]) => [k, v.d7])));
   return {
-    lists: lists.length > 1 ? chart("Por lista", lists, { unit: ["lista", "listas"], ...sinal(sinalLugares(lists, t ? D7(t.listas) : null)) }) : null,
-    due: rep.dueOn && due.length > 1 ? chart("Por prazo", due, { pct: true, ...sinal(sinalPrazo(due)) }) : null,
-    rooms: rooms ? chart("Por cômodo", rooms.rows, { none: rooms.none, noneLabel: "Sem cômodo", unit: ["cômodo", "cômodos"], split: false, ...sinal(rooms) }) : null,
+    lists: lists.length > 1 ? chart("Por lista", lists, { unit: ["lista", "listas"], ...signal(signalPlaces(lists, t ? D7(t.listas) : null)) }) : null,
+    due: rep.dueOn && due.length > 1 ? chart("Por prazo", due, { pct: true, ...signal(dueDateSignal(due)) }) : null,
+    rooms: rooms ? chart("Por cômodo", rooms.rows, { none: rooms.none, noneLabel: "Sem cômodo", unit: ["cômodo", "cômodos"], split: false, ...signal(rooms) }) : null,
     // Só com o Usar bens (sem os equipamentos), os itens são bens
     equips: equips
       ? rep.soBens
-        ? chart("Por bens", equips.rows, { none: equips.none, noneLabel: "Sem bem", unit: ["bem", "bens"], split: false, ...sinal(equips) })
-        : chart("Por equipamento", equips.rows, { none: equips.none, noneLabel: "Sem equipamento", unit: ["equipamento", "equipamentos"], split: false, ...sinal(equips) })
+        ? chart("Por bens", equips.rows, { none: equips.none, noneLabel: "Sem bem", unit: ["bem", "bens"], split: false, ...signal(equips) })
+        : chart("Por equipamento", equips.rows, { none: equips.none, noneLabel: "Sem equipamento", unit: ["equipamento", "equipamentos"], split: false, ...signal(equips) })
       : null,
     who: ext.length
       ? chart(
@@ -215,7 +215,7 @@ export function graficos(rep) {
             { key: "house", name: "Nós mesmos", n: total - ext.length },
             { key: "ext", name: "Serviço externo", n: ext.length, sub: who.length ? who[0].name + (who.length > 1 ? ` +${who.length - 1}` : "") : "" },
           ].filter((p) => p.n),
-          { pct: true, ...sinal(sinalQuemFaz(ext.filter((r) => r.part === "late").length, rep.sections.some((s) => s.due && s.rows.length))) },
+          { pct: true, ...signal(whoDoesSignal(ext.filter((r) => r.part === "late").length, rep.sections.some((s) => s.due && s.rows.length))) },
         )
       : null,
     ...hist,
@@ -224,7 +224,7 @@ export function graficos(rep) {
 
 
 /** As frases de quando ainda não há histórico bastante (o gráfico não aparece vazio nem reto). */
-export const AINDA = {
+export const STILL = {
   linha: "O gráfico aparece com 1 semana de histórico.",
   semanas: "O gráfico aparece com 2 semanas de histórico.",
   pessoas: "O gráfico aparece quando o ResolvIA souber quem concluiu um item.",
@@ -236,20 +236,20 @@ export const AINDA = {
  * semanas, idades (com pendentes), pessoas, repetidas (com a repetição)}. Cada um com kind (linha, colunas, duo; sem ele, as linhas de sempre), a
  * frase do sinal e, sem histórico bastante, ainda.
  */
-function tendencia(rep) {
+function trend(rep) {
   const t = rep.tend;
   if (!t) return { atrasadas: null, semanas: null, idades: null, pessoas: null, repetidas: null };
   const { atrasadas: a, semanas: w, idades: d, pessoas: p, repetidas: r } = t;
-  const faixas = d.faixas.filter((f) => f.n).map((f) => ({ key: f.key, name: f.nome, n: f.n }));
+  const bands = d.faixas.filter((f) => f.n).map((f) => ({ key: f.key, name: f.nome, n: f.n }));
   return {
-    atrasadas: rep.dueOn ? { kind: "linha", title: "Atrasados ao longo do tempo", sinal: a.sinal, frase: a.frase, serie: a.serie, ainda: a.pronto ? "" : AINDA.linha } : null,
-    semanas: { kind: "colunas", title: "Criados × concluídos por semana", sinal: w.sinal, frase: w.frase, serie: w.serie, ainda: w.pronto ? "" : AINDA.semanas, foot: "Criados conta também os repetidos que voltaram." },
-    idades: faixas.length
-      ? { title: "Idade dos itens pendentes", rows: faixas, max: Math.max(...faixas.map((f) => f.n)), total: d.total, pct: true, split: false, unit: ["faixa", "faixas"], sinal: d.sinal, frase: d.frase, foot: d.desde ? `Desde ${curto(d.desde.dia)}: ${d.desde.n} já estavam nas listas quando o ResolvIA começou a contar.` : "" }
+    atrasadas: rep.dueOn ? { kind: "linha", title: "Atrasados ao longo do tempo", sinal: a.sinal, frase: a.frase, serie: a.serie, ainda: a.pronto ? "" : STILL.linha } : null,
+    semanas: { kind: "colunas", title: "Criados × concluídos por semana", sinal: w.sinal, frase: w.frase, serie: w.serie, ainda: w.pronto ? "" : STILL.semanas, foot: "Criados conta também os repetidos que voltaram." },
+    idades: bands.length
+      ? { title: "Idade dos itens pendentes", rows: bands, max: Math.max(...bands.map((f) => f.n)), total: d.total, pct: true, split: false, unit: ["faixa", "faixas"], sinal: d.sinal, frase: d.frase, foot: d.desde ? `Desde ${short(d.desde.dia)}: ${d.desde.n} já estavam nas listas quando o ResolvIA começou a contar.` : "" }
       : null,
     pessoas: p.linhas.length
       ? { title: "Concluídos por pessoa", rows: p.linhas.map((x) => ({ name: x.nome, n: x.n, color: PALETTE[x.cor] || "" })), max: p.linhas[0].n, total: 0, pct: false, split: false, unit: ["pessoa", "pessoas"], lead: "Nas últimas 4 semanas.", none: p.sem, noneLabel: "Sem saber quem" }
-      : { title: "Concluídos por pessoa", ainda: AINDA.pessoas },
+      : { title: "Concluídos por pessoa", ainda: STILL.pessoas },
     repetidas: !r
       ? null
       : r.linhas.length
@@ -262,7 +262,7 @@ function tendencia(rep) {
             frase: r.frase,
             foot: "Nos últimos 90 dias.",
           }
-        : { title: "Repetidos: em dia × atrasados", ainda: AINDA.repetidas },
+        : { title: "Repetidos: em dia × atrasados", ainda: STILL.repetidas },
   };
 }
 
@@ -291,7 +291,7 @@ export const mixWhite = (hex, k) => {
   return `#${[1, 3, 5].map((i) => Math.round(255 - (255 - parseInt(c.slice(i, i + 2), 16)) * k).toString(16).padStart(2, "0")).join("")}`;
 };
 /** A cor do app como letra no papel claro, com 4,5:1 (a de encher, o laranja, tem 2,3). */
-export const tintaDe = (hex) => {
+export const inkOf = (hex) => {
   const c = /^#[0-9a-f]{6}$/i.test(hex || "") ? hex : "#ff8a65";
   return `#${[1, 3, 5].map((i) => Math.round(parseInt(c.slice(i, i + 2), 16) * 0.55).toString(16).padStart(2, "0")).join("")}`;
 };
@@ -308,9 +308,9 @@ const CHART_IC = {
  * The charts in the order of always (the ones of the history first), each with the id it has in Mais › Gráficos (the CHART_CARDS of charts.js) and
  * its name in graficos.
  */
-const GRAFICOS = [["atrasadas-tempo", "atrasadas"], ["semanas", "semanas"], ["idades", "idades"], ["listas", "lists"], ["rooms", "rooms"], ["equips", "equips"], ["prazos", "due"], ["pessoas", "pessoas"], ["repetidas", "repetidas"], ["quem", "who"]];
+const CHARTS = [["atrasadas-tempo", "atrasadas"], ["semanas", "semanas"], ["idades", "idades"], ["listas", "lists"], ["rooms", "rooms"], ["equips", "equips"], ["prazos", "due"], ["pessoas", "pessoas"], ["repetidas", "repetidas"], ["quem", "who"]];
 /** What the page and the PDF say with every card hidden (the same as Mais › Gráficos). */
-export const SEM_CARTOES = "Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.";
+export const NO_CARDS = "Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.";
 
 /**
  * What goes below the header, in the order of the house (ordem: ids, relatorio_ordem; one it does not have goes after them, in the order of always)
@@ -318,35 +318,35 @@ export const SEM_CARTOES = "Todos os cartões estão escondidos. Mostre algum em
  * that come one after another make a single block, side by side. Returns {blocos: [{resumo: true} | {graficos: [chart]} | {lista: section}],
  * escondidos: true when there was something and all of it is hidden}.
  */
-export function cartoes(rep, { itens = true, ordem = null, ocultos = null } = {}) {
-  const g = graficos(rep);
-  const todos = [
+export function cardList(rep, { itens: items = true, ordem: order = null, ocultos: hiddenItems = null } = {}) {
+  const g = charts(rep);
+  const allItems = [
     ...(rep.total ? [{ id: "resumo", resumo: true }] : []),
-    ...GRAFICOS.filter(([, k]) => g[k]).map(([id, k]) => ({ id, grafico: g[k] })),
-    ...(itens ? rep.sections.map((s) => ({ id: s.id, lista: s })) : []),
+    ...CHARTS.filter(([, k]) => g[k]).map(([id, k]) => ({ id, grafico: g[k] })),
+    ...(items ? rep.sections.map((s) => ({ id: s.id, lista: s })) : []),
   ];
-  const salva = ordem || [];
-  const lugar = (x) => (salva.includes(x.id) ? salva.indexOf(x.id) : salva.length);
-  const vistos = todos.filter((x) => !(ocultos || []).includes(x.id)).sort((a, b) => lugar(a) - lugar(b));
-  const blocos = [];
-  for (const x of vistos) {
-    if (!x.grafico) blocos.push(x);
-    else if (blocos.length && blocos.at(-1).graficos) blocos.at(-1).graficos.push(x.grafico);
-    else blocos.push({ graficos: [x.grafico] });
+  const saves = order || [];
+  const place = (x) => (saves.includes(x.id) ? saves.indexOf(x.id) : saves.length);
+  const seenItems = allItems.filter((x) => !(hiddenItems || []).includes(x.id)).sort((a, b) => place(a) - place(b));
+  const blocks = [];
+  for (const x of seenItems) {
+    if (!x.grafico) blocks.push(x);
+    else if (blocks.length && blocks.at(-1).graficos) blocks.at(-1).graficos.push(x.grafico);
+    else blocks.push({ graficos: [x.grafico] });
   }
-  return { blocos, escondidos: todos.length > 0 && !vistos.length };
+  return { blocos: blocks, escondidos: allItems.length > 0 && !seenItems.length };
 }
 /** "2026-12-13" -> the number of the day (the x of the line). */
-const diaNum = (dia) => Math.round(Date.UTC(+dia.slice(0, 4), +dia.slice(5, 7) - 1, +dia.slice(8, 10)) / DAY);
+const dayNum = (day) => Math.round(Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10)) / DAY);
 /** The points of the line of the late ones in a box w × h (the most on top, a bit inside). */
-function pontosLinha(serie, w, h) {
-  const top = Math.max(1, ...serie.map((p) => p.n));
-  const d0 = diaNum(serie[0].dia);
-  const span = Math.max(1, diaNum(serie[serie.length - 1].dia) - d0);
-  return { top, pts: serie.map((p) => [((diaNum(p.dia) - d0) / span) * w, h - (p.n / top) * (h - 6) - 3]) };
+function rowPoints(series, w, h) {
+  const top = Math.max(1, ...series.map((p) => p.n));
+  const d0 = dayNum(series[0].dia);
+  const span = Math.max(1, dayNum(series[series.length - 1].dia) - d0);
+  return { top, pts: series.map((p) => [((dayNum(p.dia) - d0) / span) * w, h - (p.n / top) * (h - 6) - 3]) };
 }
 /** The height of a column of created × done (0–100, at least 4 when there is something). */
-const altura = (n, top) => (n ? Math.max(4, Math.round((n / top) * 100)) : 0);
+const height = (n, top) => (n ? Math.max(4, Math.round((n / top) * 100)) : 0);
 
 /** The lightning of CorrerIA Code (Lucide zap), in a box of 24. */
 const ZAP = [[13, 2], [3, 14], [12, 14], [11, 22], [21, 10], [12, 10]];
@@ -355,8 +355,8 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 /** The icon of the app (the block with the check), in the color of the app. */
-const ICON = (cor) => `<svg class="ic" viewBox="0 0 32 32" aria-hidden="true">
-<path d="M8 6h16a5 5 0 0 1 5 5v12.5L22.5 30H8a5 5 0 0 1-5-5V11a5 5 0 0 1 5-5z" fill="${cor}"/>
+const ICON = (color) => `<svg class="ic" viewBox="0 0 32 32" aria-hidden="true">
+<path d="M8 6h16a5 5 0 0 1 5 5v12.5L22.5 30H8a5 5 0 0 1-5-5V11a5 5 0 0 1 5-5z" fill="${color}"/>
 <path d="M3 14.2h26M3 19h26M3 23.8h19" stroke="#000" stroke-opacity=".13" stroke-width="1"/>
 <path d="M22.5 30v-4.6a1.9 1.9 0 0 1 1.9-1.9H29z" fill="#000" fill-opacity=".28"/>
 <path d="M9.6 18.6l4.3 4.3 8.6-9" fill="none" stroke="#2a1614" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
@@ -367,7 +367,7 @@ const ICON = (cor) => `<svg class="ic" viewBox="0 0 32 32" aria-hidden="true">
  * Assistant itself asks for (a frame's link does nothing there). So the link goes to the top page, as Home Assistant downloads its backups: a link
  * there with download, clicked. The same origin (ingress) lets it; without it (another origin, no frame), the link downloads as always.
  */
-export const BAIXAR =
+export const DOWNLOAD =
   "try{var d=window.top.document,a=d.createElement('a');a.href=this.href;a.download=this.getAttribute('download')||'';a.target='_blank';a.style.display='none';" +
   "d.body.appendChild(a);a.dispatchEvent(new MouseEvent('click'));d.body.removeChild(a);var b=this.querySelector('span')||this;b.textContent='Baixando…';" +
   "setTimeout(function(){b.textContent='Baixar PDF'},4000);return false}catch(e){return true}";
@@ -380,47 +380,47 @@ const partColor = (x) => x.color || PART[x.key] || "var(--a)";
 function chartHtml(c) {
   const head = `<h3><span class="hic">${svg(CHART_IC[c.title])}</span>${esc(c.title)}</h3>`;
   if (c.ainda) return `<section class="g">${head}<p class="ainda">${esc(c.ainda)}</p></section>`;
-  const sinal = c.frase ? `<p class="sinal ${c.sinal}">${esc(c.frase)}</p>` : "";
+  const signal = c.frase ? `<p class="sinal ${c.sinal}">${esc(c.frase)}</p>` : "";
   const foot = c.foot ? `<p class="gpe">${esc(c.foot)}</p>` : "";
   if (c.kind === "linha") {
-    const { top, pts } = pontosLinha(c.serie, 300, 90);
+    const { top, pts } = rowPoints(c.serie, 300, 90);
     const line = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
-    return `<section class="g">${head}${sinal}<div class="linha ${c.sinal}" role="img" aria-label="Atrasados por dia: ${esc(c.serie.map((p) => `${curto(p.dia)} ${p.n}`).join(", "))}"><span class="max">${top}</span>` +
+    return `<section class="g">${head}${signal}<div class="linha ${c.sinal}" role="img" aria-label="Atrasados por dia: ${esc(c.serie.map((p) => `${short(p.dia)} ${p.n}`).join(", "))}"><span class="max">${top}</span>` +
       `<svg viewBox="0 0 300 90" preserveAspectRatio="none" aria-hidden="true"><polygon class="area" points="0,90 ${line} 300,90"/><polyline class="traco" points="${line}"/></svg></div>` +
-      `<div class="eixo"><span>${curto(c.serie[0].dia)}</span><span>Hoje</span></div>${foot}</section>`;
+      `<div class="eixo"><span>${short(c.serie[0].dia)}</span><span>Hoje</span></div>${foot}</section>`;
   }
   if (c.kind === "colunas") {
     const top = Math.max(1, ...c.serie.map((x) => Math.max(x.criadas, x.feitas)));
-    const cols = c.serie.map((x) => `<div class="col"><div class="cb"><i style="height:${altura(x.criadas, top)}%;background:var(--g2)"></i><i style="height:${altura(x.feitas, top)}%;background:var(--ok)"></i></div><small>${curto(x.de)}</small></div>`).join("");
-    const soma = (k) => c.serie.reduce((n, x) => n + x[k], 0);
-    return `<section class="g">${head}${sinal}<div class="cols" role="img" aria-label="Por semana: ${esc(c.serie.map((x) => `até ${curto(x.ate)} ${x.criadas} criados e ${x.feitas} concluídos`).join("; "))}">${cols}</div>` +
-      `<div class="leg"><span><i style="background:var(--g2)"></i>Criados <b>${soma("criadas")}</b></span><span><i style="background:var(--ok)"></i>Concluídos <b>${soma("feitas")}</b></span></div>${foot}</section>`;
+    const cols = c.serie.map((x) => `<div class="col"><div class="cb"><i style="height:${height(x.criadas, top)}%;background:var(--g2)"></i><i style="height:${height(x.feitas, top)}%;background:var(--ok)"></i></div><small>${short(x.de)}</small></div>`).join("");
+    const total = (k) => c.serie.reduce((n, x) => n + x[k], 0);
+    return `<section class="g">${head}${signal}<div class="cols" role="img" aria-label="Por semana: ${esc(c.serie.map((x) => `até ${short(x.ate)} ${x.criadas} criados e ${x.feitas} concluídos`).join("; "))}">${cols}</div>` +
+      `<div class="leg"><span><i style="background:var(--g2)"></i>Criados <b>${total("criadas")}</b></span><span><i style="background:var(--ok)"></i>Concluídos <b>${total("feitas")}</b></span></div>${foot}</section>`;
   }
   const f = foldTop(c.rows);
   const split = [...f.shown, ...(f.more ? [{ key: "rest", name: `+${plural(f.more, c.unit[0], c.unit[1])}`, n: f.moreN }] : [])];
   const bar = c.split && split.length > 1 ? `<div class="split" role="img" aria-label="${esc(c.title)}: ${esc(split.map((x) => `${x.name} ${x.n}`).join(", "))}">${split.map((x) => `<i style="flex:${x.n} 1 0;background:${partColor(x)}"></i>`).join("")}</div>` : "";
   // duo (as repetidas): a barra em dia (verde) e atrasada (vermelha)
-  const barra = (x) => (c.kind === "duo" ? `<span class="bar duo"><i style="width:${share(x.ok, x.n)}%;background:var(--ok)"></i><i style="width:${share(x.late, x.n)}%;background:var(--late)"></i></span>` : `<span class="bar"><i style="width:${share(x.n, c.max)}%;background:${partColor(x)}"></i></span>`);
-  const pct = c.pct ? porcentos(f.shown.map((x) => x.n)) : [];
+  const barShape = (x) => (c.kind === "duo" ? `<span class="bar duo"><i style="width:${share(x.ok, x.n)}%;background:var(--ok)"></i><i style="width:${share(x.late, x.n)}%;background:var(--late)"></i></span>` : `<span class="bar"><i style="width:${share(x.n, c.max)}%;background:${partColor(x)}"></i></span>`);
+  const pct = c.pct ? percents(f.shown.map((x) => x.n)) : [];
   const rows = f.shown
     .map((x, i) => `<div class="gl${c.pct ? " pct" : ""}${x.late && c.kind !== "duo" ? " late" : ""}"><span class="nm"><b>${esc(x.name)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ""}</span><span class="v">${x.n}</span>` +
-      `${barra(x)}${c.pct ? `<span class="p">${pct[i]}%</span>` : ""}</div>`)
+      `${barShape(x)}${c.pct ? `<span class="p">${pct[i]}%</span>` : ""}</div>`)
     .join("");
   const more = f.more ? `<p class="gpe">+${plural(f.more, c.unit[0], c.unit[1])}: <b>${f.moreN}</b></p>` : "";
   const none = c.none ? `<p class="gpe">${esc(c.noneLabel)}: <b>${c.none}</b></p>` : "";
   const lead = c.lead ? `<p class="gpe lead">${esc(c.lead)}</p>` : "";
-  return `<section class="g">${head}${sinal}${lead}${bar}${rows}${more}${none}${foot}</section>`;
+  return `<section class="g">${head}${signal}${lead}${bar}${rows}${more}${none}${foot}</section>`;
 }
 
 /** The mark of CorrerIA Code (as in Mais › Sobre): the lightning in the tilted square, the name and what it does. */
-const MARCA = `<footer class="marca"><span class="raio" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M${ZAP.map((p) => p.join(" ")).join("L")}Z"/></svg></span>` +
+const BRAND = `<footer class="marca"><span class="raio" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M${ZAP.map((p) => p.join(" ")).join("L")}Z"/></svg></span>` +
   `<span><b class="nome">Correr<i>IA</i> Code</b><small>desenvolvimento de softwares</small></span></footer>`;
 
 /**
  * Inside the app, the report has the letters of the app, by the name it loads them (frontend/src/core/fonts.js: with the name of the page, the
  * titles and the numbers came out in the wide letter of the system), and its text and its grays.
  */
-const letraDoApp = (css) => css.replaceAll('"Barlow Condensed",Barlow', '"RV Barlow Condensed","RV Barlow"').replaceAll(" Barlow,sans-serif", ' "RV Barlow",sans-serif');
+const appFont = (css) => css.replaceAll('"Barlow Condensed",Barlow', '"RV Barlow Condensed","RV Barlow"').replaceAll(" Barlow,sans-serif", ' "RV Barlow",sans-serif');
 const DO_APP = "--bg:var(--rv-bg);--card:var(--rv-surface);--fg:var(--rv-text);--mut:var(--rv-muted);--linha:var(--rv-line);--linha2:var(--rv-surface-2);--borda:var(--rv-line-strong);--late:var(--rv-late);--late-t:var(--rv-late-ink);--at:var(--rv-accent-ink)";
 
 /**
@@ -518,11 +518,11 @@ h2 > span:first-child{display:inline-flex;align-items:center;gap:10px}
  * the device); cor: the color of the app (#rrggbb). On paper it is always light. itens: false leaves out the part of each list (the Mostrar itens of
  * the screen, off by default there): the header, the counts and the charts stay. ordem, ocultos: the Ordem dos cartões of the house (cartoes).
  */
-export function reportHtml(rep, { tema = null, cor = "#ff8a65", parte = false, itens = true, ordem = null, ocultos = null } = {}) {
+export function reportHtml(rep, { tema: themeName = null, cor: color = "#ff8a65", parte: part = false, itens: items = true, ordem: order = null, ocultos: hiddenItems = null } = {}) {
   // the PDF of what is on screen (the same list, with or without the items), in the color of the app
-  const pdfHref = `relatorio.pdf?${new URLSearchParams({ ...(rep.pick ? { lista: rep.pick } : {}), cor: /^#[0-9a-f]{6}$/i.test(cor || "") ? cor : "#ff8a65", ...(itens ? {} : { itens: "0" }) })}`;
-  const attr = tema === "claro" ? ' data-theme="light"' : tema === "escuro" ? ' data-theme="dark"' : "";
-  const accent = /^#[0-9a-f]{6}$/i.test(cor || "") ? cor : "#ff8a65";
+  const pdfHref = `relatorio.pdf?${new URLSearchParams({ ...(rep.pick ? { lista: rep.pick } : {}), cor: /^#[0-9a-f]{6}$/i.test(color || "") ? color : "#ff8a65", ...(items ? {} : { itens: "0" }) })}`;
+  const attr = themeName === "claro" ? ' data-theme="light"' : themeName === "escuro" ? ' data-theme="dark"' : "";
+  const accent = /^#[0-9a-f]{6}$/i.test(color || "") ? color : "#ff8a65";
   const d = new Date(rep.at);
   const when = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} às ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   const marked = rep.lists.filter((l) => !l.hidden);
@@ -548,21 +548,21 @@ export function reportHtml(rep, { tema = null, cor = "#ff8a65", parte = false, i
     const sub = [s.owner ? `de ${s.owner}` : "", plural(s.rows.length, "pendente", "pendentes"), s.late ? `${s.late} ${s.late === 1 ? "atrasado" : "atrasados"}` : ""].filter(Boolean).join(" · ");
     return `<section><h2><span><span class="hic"${s.color ? ` style="--c:${esc(s.color)}"` : ""}>${svg("list-todo")}</span>${esc(s.name)}</span><small>${esc(sub)}</small></h2>${s.rows.length ? `<table><tbody>${rows}</tbody></table>` : `<p class="vazio">Nada pendente nesta lista.</p>`}</section>`;
   };
-  const claro = "--bg:var(--ha-bg-light,#fafafa);--card:var(--ha-card-light,#fff);--fg:#141a22;--mut:#5b6573;--linha:#e3e7ec;--linha2:#eef1f4;--borda:#d6dbe2;--late:#d92d20;--late-t:#b42318;--pts:#7d5600;--today:#f59e0b;--ext:#4f46e5;--g1:#7b8590;--g2:#aab3bd;--g3:#d5dbe2;--ok:#1a7f37;--ok-t:#166c2f;--at:" + tintaDe(accent);
-  const escuro = "--bg:var(--ha-bg-dark,#111111);--card:var(--ha-card-dark,#1c1c1c);--fg:#e8edf3;--mut:#9aa6b4;--linha:#2a3340;--linha2:#1f2732;--borda:#334051;--late:#ff6b5e;--late-t:#ff6b5e;--pts:#f5c451;--today:#ffb547;--ext:#a5b4fc;--g1:#9aa6b4;--g2:#66727f;--g3:#3a4552;--ok:#4ac26b;--ok-t:#4ac26b;--at:var(--a)";
-  const { blocos, escondidos } = cartoes(rep, { itens, ordem, ocultos });
-  const bloco = (b) => (b.resumo ? `<div class="resumo">${tiles}</div>` : b.graficos ? `<div class="graficos">${b.graficos.map(chartHtml).join("")}</div>` : section(b.lista));
-  const conteudo = `<header class="cab">${ICON(accent)}<div><div class="app"><span class="wm">Resolv<b>IA</b></span> · listas de tarefas</div><h1>Relatório</h1><p>O que falta fazer ${esc(which)} · ${when}</p></div></header>
-${blocos.map(bloco).join("\n")}
-${!rep.sections.length ? `<p class="vazio">Nenhuma lista marcada.</p>` : escondidos ? `<section><p class="vazio">${SEM_CARTOES}</p></section>` : ""}
-${MARCA}`;
+  const light = "--bg:var(--ha-bg-light,#fafafa);--card:var(--ha-card-light,#fff);--fg:#141a22;--mut:#5b6573;--linha:#e3e7ec;--linha2:#eef1f4;--borda:#d6dbe2;--late:#d92d20;--late-t:#b42318;--pts:#7d5600;--today:#f59e0b;--ext:#4f46e5;--g1:#7b8590;--g2:#aab3bd;--g3:#d5dbe2;--ok:#1a7f37;--ok-t:#166c2f;--at:" + inkOf(accent);
+  const darkTone = "--bg:var(--ha-bg-dark,#111111);--card:var(--ha-card-dark,#1c1c1c);--fg:#e8edf3;--mut:#9aa6b4;--linha:#2a3340;--linha2:#1f2732;--borda:#334051;--late:#ff6b5e;--late-t:#ff6b5e;--pts:#f5c451;--today:#ffb547;--ext:#a5b4fc;--g1:#9aa6b4;--g2:#66727f;--g3:#3a4552;--ok:#4ac26b;--ok-t:#4ac26b;--at:var(--a)";
+  const { blocos: blocks, escondidos: concealedOnes } = cardList(rep, { itens: items, ordem: order, ocultos: hiddenItems });
+  const block = (b) => (b.resumo ? `<div class="resumo">${tiles}</div>` : b.graficos ? `<div class="graficos">${b.graficos.map(chartHtml).join("")}</div>` : section(b.lista));
+  const content = `<header class="cab">${ICON(accent)}<div><div class="app"><span class="wm">Resolv<b>IA</b></span> · listas de tarefas</div><h1>Relatório</h1><p>O que falta fazer ${esc(which)} · ${when}</p></div></header>
+${blocks.map(block).join("\n")}
+${!rep.sections.length ? `<p class="vazio">Nenhuma lista marcada.</p>` : concealedOnes ? `<section><p class="vazio">${NO_CARDS}</p></section>` : ""}
+${BRAND}`;
   // The part that goes inside the screen of the app (in a shadow root: its look stays its own), in the theme of the app; the app draws the top of
   // the screen, the choice of the lists and Baixar PDF
-  if (parte) {
-    return `<style>:host{display:block;--a:${accent};${tema === "escuro" ? escuro : claro};${DO_APP};color:var(--fg);font:15px/1.45 "RV Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  if (part) {
+    return `<style>:host{display:block;--a:${accent};${themeName === "escuro" ? darkTone : light};${DO_APP};color:var(--fg);font:15px/1.45 "RV Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box}
 main{display:block}
-${letraDoApp(CSS)}</style><div class="relatorio">${conteudo}</div>`;
+${appFont(CSS)}</style><div class="relatorio">${content}</div>`;
   }
   return `<!doctype html><html lang="pt-BR"${attr}><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -572,9 +572,9 @@ ${letraDoApp(CSS)}</style><div class="relatorio">${conteudo}</div>`;
 @font-face{font-family:Barlow;font-weight:400;src:url(fonts/barlow-400.woff2) format("woff2")}
 @font-face{font-family:Barlow;font-weight:600;src:url(fonts/barlow-600.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-weight:700;src:url(fonts/barlow-condensed-700.woff2) format("woff2")}
-:root{--a:${accent};${claro};color-scheme:light}
-:root[data-theme="dark"]{${escuro};color-scheme:dark}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){${escuro};color-scheme:dark}}
+:root{--a:${accent};${light};color-scheme:light}
+:root[data-theme="dark"]{${darkTone};color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){${darkTone};color-scheme:dark}}
 *{box-sizing:border-box}
 /* 2.121.1 (o PADROES.md, «Rolagem fina»): no computador, a rolagem fina, sem as setas, na cor do texto bem clara; no celular, a do aparelho */
 @media (hover:hover) and (pointer:fine){*::-webkit-scrollbar{width:10px;height:10px}*::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:transparent}*::-webkit-scrollbar-thumb{background:color-mix(in srgb,currentColor 22%,transparent);border:3px solid transparent;border-radius:99px;background-clip:padding-box}*::-webkit-scrollbar-button{display:none}@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,currentColor 25%,transparent) transparent}}}
@@ -588,13 +588,13 @@ main{max-width:860px;margin:0 auto}
 .barra select{grid-column:1/-1;text-align:left;font-size:15px;padding:10px 40px 10px 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 20px) 52%,calc(100% - 14px) 52%;background-size:6px 6px;background-repeat:no-repeat}
 .barra .pdf{background:var(--a);border-color:transparent;color:#1a1210}
 ${CSS}
-@media print{:root,:root[data-theme],:root:not([data-theme="light"]){${claro};--bg:#fff;color-scheme:light} .barra{display:none} body{padding:0} section,.marca{break-inside:avoid-page} .cab,section,.resumo div{border-color:#d6dbe2} .raio{box-shadow:none}}
+@media print{:root,:root[data-theme],:root:not([data-theme="light"]){${light};--bg:#fff;color-scheme:light} .barra{display:none} body{padding:0} section,.marca{break-inside:avoid-page} .cab,section,.resumo div{border-color:#d6dbe2} .raio{box-shadow:none}}
 </style><script src="select-sheet.js"></script><script src="ha-theme.js"></script></head><body><main>
 <div class="barra">
 <select aria-label="Listas" onchange="var u=new window.URL(window.location.href);if(this.value)u.searchParams.set('lista',this.value);else u.searchParams.delete('lista');location.replace(u.href)">${options}</select>
-<a href="./" onclick="if(history.length>1){history.back();return false}">${svg("chevron-left")}<span>Voltar</span></a><a class="pdf" href="${esc(pdfHref)}" download="${esc(pdfName(rep))}" onclick="${BAIXAR}">${svg("download")}<span>Baixar PDF</span></a>
+<a href="./" onclick="if(history.length>1){history.back();return false}">${svg("chevron-left")}<span>Voltar</span></a><a class="pdf" href="${esc(pdfHref)}" download="${esc(pdfName(rep))}" onclick="${DOWNLOAD}">${svg("download")}<span>Baixar PDF</span></a>
 </div>
-${conteudo}
+${content}
 </main></body></html>`;
 }
 
@@ -611,10 +611,10 @@ export function pdfName(rep) {
  * charts two by two and a part per list, a page after another; at the foot of each page, the mark of CorrerIA Code and the page. itens: false,
  * without the part of each list (as the page). ordem, ocultos: the Ordem dos cartões of the house, the same as on the page.
  */
-export function reportPdf(rep, { cor = "#ff8a65", itens = true, ordem = null, ocultos = null } = {}) {
-  const A = /^#[0-9a-f]{6}$/i.test(cor || "") ? cor : "#ff8a65";
+export function reportPdf(rep, { cor: color = "#ff8a65", itens: items = true, ordem: order = null, ocultos: hiddenItems = null } = {}) {
+  const A = /^#[0-9a-f]{6}$/i.test(color || "") ? color : "#ff8a65";
   const C = { fg: "#141a22", mut: "#5b6573", line: "#e3e7ec", line2: "#eef1f4", box: "#d6dbe2", late: "#d92d20", pts: "#7d5600", card: "#f6f7f9" };
-  const AT = tintaDe(A);
+  const AT = inkOf(A);
   const OK = "#1a7f37";
   const PARTS = { late: C.late, today: "#f59e0b", week: "#7b8590", later: "#aab3bd", none: "#d5dbe2", house: "#aab3bd", ext: "#4f46e5", rest: "#aab3bd", novas: "#aab3bd", meio: "#f59e0b" };
   // the phrase of the signal: red what is bad, green what is good, grey the rest (as on the screen)
@@ -660,7 +660,7 @@ export function reportPdf(rep, { cor = "#ff8a65", itens = true, ordem = null, oc
   head();
 
   // the counts
-  const drawResumo = () => {
+  const drawSummary = () => {
     // each count with the icon in a square (the late
     // one in red) and the name above, as on the screen
     const tiles = [["Pendentes", rep.total, C.fg, "list-todo"], ...(rep.dueOn ? [["Atrasados", rep.late, rep.late ? C.late : C.fg, "triangle-alert"], ["Para hoje", rep.today, C.fg, "calendar-clock"]] : []), ["Sem prazo", rep.undated, C.fg, "calendar-off"]];
@@ -690,69 +690,69 @@ export function reportPdf(rep, { cor = "#ff8a65", itens = true, ordem = null, oc
   // the charts, two by two, each in a card: the split, then a row per part (name, number, bar; the share in Por prazo); The phrase of the signal on
   // top, the line, the columns and the bars on time × late, and the foot
   const ROW = 24;
-  const fraseL = (c, iw) => (c.frase ? wrap(c.frase, iw - 16, 9.5, true) : []);
+  const sentenceL = (c, iw) => (c.frase ? wrap(c.frase, iw - 16, 9.5, true) : []);
   const footL = (c, iw) => (c.foot ? wrap(c.foot, iw, 9) : []);
   // O nome comprido de uma linha passa para a linha de baixo (antes, só o começo dele ia
   // para o papel); o que vem ao lado (os números de um cômodo) fica na última linha do nome quando cabe, senão desce inteiro
-  const NOME = 12;
-  const nomeDe = (p, iw) => {
-    const largo = iw - textWidth(String(p.n), 11, true) - 10;
-    const nome = wrap(p.name, largo, 10);
-    const resto = p.sub ? wrap(p.sub, largo, 8.5) : [];
-    const x = textWidth(nome.at(-1), 10) + 6;
-    const junto = resto.length === 1 && x + textWidth(resto[0], 8.5) <= largo;
-    return { nome, resto, x: junto ? x : 0, desce: nome.length - (junto ? 1 : 0), mais: (nome.length - 1 + (junto ? 0 : resto.length)) * NOME };
+  const NAME = 12;
+  const nameOf = (p, iw) => {
+    const wide = iw - textWidth(String(p.n), 11, true) - 10;
+    const name = wrap(p.name, wide, 10);
+    const rest = p.sub ? wrap(p.sub, wide, 8.5) : [];
+    const x = textWidth(name.at(-1), 10) + 6;
+    const together = rest.length === 1 && x + textWidth(rest[0], 8.5) <= wide;
+    return { nome: name, resto: rest, x: together ? x : 0, desce: name.length - (together ? 1 : 0), mais: (name.length - 1 + (together ? 0 : rest.length)) * NAME };
   };
   const chartH = (c, w) => {
     const iw = w - 24;
     if (c.ainda) return 34 + wrap(c.ainda, iw, 10).length * 13 + 8;
-    const fl = fraseL(c, iw).length;
+    const fl = sentenceL(c, iw).length;
     let h = 34 + (fl ? 16 + fl * 12 : 0) + footL(c, iw).length * 11 + 4;
     if (c.kind === "linha") return h + 114;
     if (c.kind === "colunas") return h + 132;
     const f = foldTop(c.rows);
-    h += (c.lead ? 14 : 0) + (c.split && f.shown.length + (f.more ? 1 : 0) > 1 ? 16 : 0) + f.shown.reduce((n, p) => n + ROW + nomeDe(p, iw).mais, 0) + (f.more ? 15 : 0) + (c.none ? 15 : 0);
+    h += (c.lead ? 14 : 0) + (c.split && f.shown.length + (f.more ? 1 : 0) > 1 ? 16 : 0) + f.shown.reduce((n, p) => n + ROW + nameOf(p, iw).mais, 0) + (f.more ? 15 : 0) + (c.none ? 15 : 0);
     return h;
   };
-  const drawLinha = (c, ix, cy, iw) => {
+  const drawLine = (c, ix, cy, iw) => {
     const H = 80;
     const y0 = cy + 14;
-    const cor = c.sinal === "ruim" ? C.late : c.sinal === "bom" ? OK : "#7b8590";
-    const { top, pts } = pontosLinha(c.serie, iw, H);
+    const color = c.sinal === "ruim" ? C.late : c.sinal === "bom" ? OK : "#7b8590";
+    const { top, pts } = rowPoints(c.serie, iw, H);
     const at = pts.map(([px, py]) => [ix + px, y0 + py]);
-    pdf.begin("Figure", { alt: `${c.title}, por dia: ${c.serie.map((x) => `${curto(x.dia)}, ${x.n}`).join("; ")}` });
+    pdf.begin("Figure", { alt: `${c.title}, por dia: ${c.serie.map((x) => `${short(x.dia)}, ${x.n}`).join("; ")}` });
     pdf.text(ix, cy + 8, String(top), { size: 8, color: C.mut });
-    pdf.path([[ix, y0 + H], ...at, [ix + iw, y0 + H]], { fill: mixWhite(cor, 0.15), close: true });
-    pdf.path(at, { stroke: cor, width: 1.8, round: true });
+    pdf.path([[ix, y0 + H], ...at, [ix + iw, y0 + H]], { fill: mixWhite(color, 0.15), close: true });
+    pdf.path(at, { stroke: color, width: 1.8, round: true });
     pdf.line(ix, y0 + H, ix + iw, y0 + H, { color: C.line });
-    pdf.text(ix, y0 + H + 12, curto(c.serie[0].dia), { size: 8, color: C.mut });
+    pdf.text(ix, y0 + H + 12, short(c.serie[0].dia), { size: 8, color: C.mut });
     pdf.text(ix + iw, y0 + H + 12, "Hoje", { size: 8, color: C.mut, align: "right" });
     pdf.end();
     return y0 + H + 20;
   };
-  const drawColunas = (c, ix, cy, iw) => {
+  const drawColumns = (c, ix, cy, iw) => {
     const H = 96;
     const gap = 6;
     const n = c.serie.length;
     const cw = (iw - gap * (n - 1)) / n;
     const bw = Math.min(10, (cw - 2) / 2);
     const top = Math.max(1, ...c.serie.map((x) => Math.max(x.criadas, x.feitas)));
-    pdf.begin("Figure", { alt: `${c.title}: ${c.serie.map((x) => `semana de ${curto(x.de)}, ${plural(x.criadas, "criado", "criados")} e ${plural(x.feitas, "concluído", "concluídos")}`).join("; ")}` });
+    pdf.begin("Figure", { alt: `${c.title}: ${c.serie.map((x) => `semana de ${short(x.de)}, ${plural(x.criadas, "criado", "criados")} e ${plural(x.feitas, "concluído", "concluídos")}`).join("; ")}` });
     c.serie.forEach((x, k) => {
       const mx = ix + k * (cw + gap) + cw / 2;
-      const hc = (altura(x.criadas, top) / 100) * H;
-      const hf = (altura(x.feitas, top) / 100) * H;
+      const hc = (height(x.criadas, top) / 100) * H;
+      const hf = (height(x.feitas, top) / 100) * H;
       if (hc) pdf.rect(mx - bw - 1, cy + H - hc, bw, hc, { fill: "#aab3bd", r: 1.5 });
       if (hf) pdf.rect(mx + 1, cy + H - hf, bw, hf, { fill: OK, r: 1.5 });
-      pdf.text(mx, cy + H + 11, curto(x.de), { size: 7.5, color: C.mut, align: "center" });
+      pdf.text(mx, cy + H + 11, short(x.de), { size: 7.5, color: C.mut, align: "center" });
     });
     pdf.end();
     pdf.line(ix, cy + H, ix + iw, cy + H, { color: C.line });
     const ly = cy + H + 28;
     let lx = ix;
-    for (const [nome, k, cor] of [["Criados", "criadas", "#aab3bd"], ["Concluídos", "feitas", OK]]) {
-      const t = `${nome} ${c.serie.reduce((s, x) => s + x[k], 0)}`;
-      pdf.rect(lx, ly - 7, 8, 8, { fill: cor, r: 2 });
+    for (const [name, k, color] of [["Criados", "criadas", "#aab3bd"], ["Concluídos", "feitas", OK]]) {
+      const t = `${name} ${c.serie.reduce((s, x) => s + x[k], 0)}`;
+      pdf.rect(lx, ly - 7, 8, 8, { fill: color, r: 2 });
       pdf.text(lx + 12, ly, t, { size: 9, color: C.fg });
       lx += 12 + textWidth(t, 9) + 14;
     }
@@ -769,15 +769,15 @@ export function reportPdf(rep, { cor = "#ff8a65", itens = true, ordem = null, oc
       wrap(c.ainda, iw, 10).forEach((l, k) => pdf.text(ix, cy + 12 + k * 13, l, { size: 10, color: C.mut }));
       return;
     }
-    const fl = fraseL(c, iw);
+    const fl = sentenceL(c, iw);
     if (fl.length) {
-      const [cor, fundo] = SIN[c.sinal] || SIN.neutro;
-      pdf.rect(ix, cy, iw, 10 + fl.length * 12, { fill: fundo, r: 5 });
-      pdf.tag("P", () => fl.forEach((l, k) => pdf.text(ix + 8, cy + 14 + k * 12, l, { size: 9.5, bold: true, color: cor })));
+      const [color, background] = SIN[c.sinal] || SIN.neutro;
+      pdf.rect(ix, cy, iw, 10 + fl.length * 12, { fill: background, r: 5 });
+      pdf.tag("P", () => fl.forEach((l, k) => pdf.text(ix + 8, cy + 14 + k * 12, l, { size: 9.5, bold: true, color: color })));
       cy += 16 + fl.length * 12;
     }
-    if (c.kind === "linha") cy = drawLinha(c, ix, cy, iw);
-    else if (c.kind === "colunas") cy = drawColunas(c, ix, cy, iw);
+    if (c.kind === "linha") cy = drawLine(c, ix, cy, iw);
+    else if (c.kind === "colunas") cy = drawColumns(c, ix, cy, iw);
     else cy = drawRows(c, ix, cy, iw);
     pdf.tag("P", () => footL(c, iw).forEach((l, k) => pdf.text(ix, cy + 9 + k * 11, l, { size: 9, color: C.mut })));
   };
@@ -800,14 +800,14 @@ export function reportPdf(rep, { cor = "#ff8a65", itens = true, ordem = null, oc
       });
       cy += 16;
     }
-    const pct = c.pct ? porcentos(f.shown.map((p) => p.n)) : [];
+    const pct = c.pct ? percents(f.shown.map((p) => p.n)) : [];
     pdf.begin("L");
     for (const [i, p] of f.shown.entries()) {
       pdf.begin("LI").begin("LBody");
       const pctW = c.pct ? 30 : 0;
-      const l = nomeDe(p, iw);
-      l.nome.forEach((t, k) => pdf.text(ix, cy + 10 + k * NOME, t, { size: 10, color: C.fg }));
-      l.resto.forEach((t, k) => pdf.text(ix + l.x, cy + 10 + (l.desce + k) * NOME, t, { size: 8.5, color: p.late && c.kind !== "duo" ? C.late : C.mut }));
+      const l = nameOf(p, iw);
+      l.nome.forEach((t, k) => pdf.text(ix, cy + 10 + k * NAME, t, { size: 10, color: C.fg }));
+      l.resto.forEach((t, k) => pdf.text(ix + l.x, cy + 10 + (l.desce + k) * NAME, t, { size: 8.5, color: p.late && c.kind !== "duo" ? C.late : C.mut }));
       pdf.text(ix + iw, cy + 10, String(p.n), { size: 11, bold: true, color: C.fg, align: "right" });
       cy += l.mais;
       pdf.rect(ix, cy + 15, iw - pctW, 4, { fill: C.line2, r: 2 });
@@ -831,7 +831,7 @@ export function reportPdf(rep, { cor = "#ff8a65", itens = true, ordem = null, oc
     }
     return cy;
   };
-  const drawGraficos = (charts) => {
+  const drawPlots = (charts) => {
     const cw = charts.length > 1 ? (W - 12) / 2 : W; // one alone takes the whole line, as on the page
     for (let k = 0; k < charts.length; k += 2) {
       const pair = charts.slice(k, k + 2);
@@ -842,22 +842,22 @@ export function reportPdf(rep, { cor = "#ff8a65", itens = true, ordem = null, oc
     }
     y += 6;
   };
-  const metaDe = (s) => [s.owner ? `de ${s.owner}` : "", plural(s.rows.length, "pendente", "pendentes"), s.late ? `${s.late} ${s.late === 1 ? "atrasado" : "atrasados"}` : ""].filter(Boolean).join(" · ");
-  const tituloDe = (s, cont) => wrap(`${s.name}${cont ? " (continuação)" : ""}`, W - 26 - 14 - textWidth(metaDe(s), 9), 14, true); // inteiro, também em mais linhas
+  const goalOf = (s) => [s.owner ? `de ${s.owner}` : "", plural(s.rows.length, "pendente", "pendentes"), s.late ? `${s.late} ${s.late === 1 ? "atrasado" : "atrasados"}` : ""].filter(Boolean).join(" · ");
+  const titleOf = (s, cont) => wrap(`${s.name}${cont ? " (continuação)" : ""}`, W - 26 - 14 - textWidth(goalOf(s), 9), 14, true); // inteiro, também em mais linhas
   const sectionHead = (s, cont = false) => {
-    const cor = /^#[0-9a-f]{6}$/i.test(s.color || "") ? s.color : A;  // the icon of the list in its color, as on the screen
-    const nome = tituloDe(s, cont);
-    pdf.iconBox(M, y + 1, 19, IC["list-todo"], { color: cor, fill: mixWhite(cor, 0.16) });
-    pdf.tag("H2", () => nome.forEach((t, k) => pdf.text(M + 26, y + 14 + k * 17, t, { size: 14, bold: true, color: C.fg })));
-    pdf.text(M + W, y + 14, metaDe(s), { size: 9, color: C.mut, align: "right" });
-    y += (nome.length - 1) * 17;
+    const color = /^#[0-9a-f]{6}$/i.test(s.color || "") ? s.color : A;  // the icon of the list in its color, as on the screen
+    const name = titleOf(s, cont);
+    pdf.iconBox(M, y + 1, 19, IC["list-todo"], { color: color, fill: mixWhite(color, 0.16) });
+    pdf.tag("H2", () => name.forEach((t, k) => pdf.text(M + 26, y + 14 + k * 17, t, { size: 14, bold: true, color: C.fg })));
+    pdf.text(M + W, y + 14, goalOf(s), { size: 9, color: C.mut, align: "right" });
+    y += (name.length - 1) * 17;
     pdf.line(M, y + 21, M + W, y + 21, { color: A, width: 1.5 });
     y += 30;
   };
 
   const DUE_W = 120;
-  const drawLista = (s) => {
-    if (y + 60 + (tituloDe(s).length - 1) * 17 > BOTTOM) newPage();
+  const drawList = (s) => {
+    if (y + 60 + (titleOf(s).length - 1) * 17 > BOTTOM) newPage();
     sectionHead(s);
     if (!s.rows.length) {
       pdf.text(M, y + 10, "Nada pendente nesta lista.", { size: 10, color: C.mut });
@@ -887,10 +887,10 @@ export function reportPdf(rep, { cor = "#ff8a65", itens = true, ordem = null, oc
     pdf.end();
     y += 16;
   };
-  const { blocos, escondidos } = cartoes(rep, { itens, ordem, ocultos });
-  for (const b of blocos) b.resumo ? drawResumo() : b.graficos ? drawGraficos(b.graficos) : drawLista(b.lista);
+  const { blocos: blocks, escondidos: concealedOnes } = cardList(rep, { itens: items, ordem: order, ocultos: hiddenItems });
+  for (const b of blocks) b.resumo ? drawSummary() : b.graficos ? drawPlots(b.graficos) : drawList(b.lista);
   if (!rep.sections.length) pdf.text(M, y + 10, "Nenhuma lista marcada.", { size: 11, color: C.mut });
-  else if (escondidos) pdf.text(M, y + 10, SEM_CARTOES, { size: 11, color: C.mut });
+  else if (concealedOnes) pdf.text(M, y + 10, NO_CARDS, { size: 11, color: C.mut });
 
   drawFooter(pdf, { M, W, A, AT, C });
   return pdf.build();

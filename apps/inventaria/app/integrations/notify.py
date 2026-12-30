@@ -8,15 +8,15 @@ import settings
 
 
 def ingress_path() -> str | None:
-    return phone_notice.endereco_app("inventario", "INV_HOST")
+    return phone_notice.app_address("inventario", "INV_HOST")
 
 
 def news_notice(n: int, test: bool = False, apps: int = 0) -> dict:
     """O aviso: "Novidades em 3 itens e 1 app. Toque para abrir.", que abre o InventarIA em Novidades (o Home Assistant
     passa o "/novidades" para a tela por mensagem, e a tela vai para #/novidades)."""
     link = f"{ingress_path()}/novidades" if ingress_path() else None
-    partes = ([f"{n} {'item' if n == 1 else 'itens'}"] if n else []) + ([f"{apps} {'app' if apps == 1 else 'apps'}"] if apps else [])
-    msg = f"Novidades em {' e '.join(partes) or '0 itens'}. Toque para abrir."
+    parts = ([f"{n} {'item' if n == 1 else 'itens'}"] if n else []) + ([f"{apps} {'app' if apps == 1 else 'apps'}"] if apps else [])
+    msg = f"Novidades em {' e '.join(parts) or '0 itens'}. Toque para abrir."
     # como em todos os apps da família, o título começa pelo nome do app (no celular, todos chegam como Home Assistant)
     return {"title": "InventarIA · 🆕 Novidades" + (" (teste)" if test else ""), "message": msg, "link": link}
 
@@ -29,23 +29,23 @@ def send_news_notice(n: int, who: str | None = None, test: bool = False, apps: i
             raise settings.ApiError(400, "Escolha quem avisar.")
         phones = news_phones(who)
     else:
-        phones = celulares_de(news_settings.news_para())
+        phones = phones_of(news_settings.news_for())
     data = {"tag": "inventaria-novidades", "group": "inventaria", "channel": "Novidades", "notification_icon": "mdi:tag-outline"}  # o ícone do app
     return ha_notify(phones, news_notice(n, test, apps), data, "aviso das novidades")
 
 
-def celulares_de(para: list[str]) -> list[str]:
+def phones_of(to: list[str]) -> list[str]:
     """Os celulares das pessoas escolhidas em Quem recebe; ninguém escolhido, ou ninguém com celular, é um erro."""
-    if not para:
+    if not to:
         raise settings.ApiError(400, "Escolha quem avisar.")
     people = {p["id"]: p for p in news_people()}
-    phones = list(dict.fromkeys(ph for x in para for ph in (people.get(x) or {}).get("phones", [])))
+    phones = list(dict.fromkeys(ph for x in to for ph in (people.get(x) or {}).get("phones", [])))
     if not phones:
         raise settings.ApiError(400, "Ninguém escolhido tem celular ligado.")
     return phones
 
 
-def ha_notify(phones, note: dict, data: dict, rotulo: str) -> int:
+def ha_notify(phones, note: dict, data: dict, label: str) -> int:
     """Manda o aviso (title, message, link) a cada celular (notify.mobile_app_*). Devolve quantos receberam; nenhum, o erro."""
     if settings.AI_MOCK and not settings.SUPERVISOR_TOKEN:
         settings.log.info("aviso simulado para %s: %s", ", ".join(phones), note["message"])  # dev/run.sh: sem Home Assistant
@@ -59,7 +59,7 @@ def ha_notify(phones, note: dict, data: dict, rotulo: str) -> int:
             home_assistant.ha_request("POST", f"/services/notify/{ph}", {"title": note["title"], "message": note["message"], "data": data}, timeout=15)
             sent += 1
         except settings.ApiError as e:
-            settings.log.warning("%s para %s: %s", rotulo, ph, e.msg)
+            settings.log.warning("%s para %s: %s", label, ph, e.msg)
             err = e
     if not sent and err:
         raise err
@@ -80,11 +80,11 @@ def news_people() -> list[dict]:
         return _people_cache["value"]
     states, services = (home_assistant.ha_request("GET", p, timeout=15) for p in ("/states", "/services"))
     try:
-        devices = phone_notice.aparelhos(home_assistant.ha_ws({"type": "config/entity_registry/list_for_display"}),
+        devices = phone_notice.devices(home_assistant.ha_ws({"type": "config/entity_registry/list_for_display"}),
                                           home_assistant.ha_ws({"type": "config/device_registry/list"}))
     except (settings.ApiError, OSError, ValueError):  # sem os registros: pelo id do rastreador
         devices = None
-    out = [{"id": p["id"], "name": p["nome"], "user_id": p["user_id"], "phones": p["celulares"]} for p in phone_notice.dos_estados(states, services, devices)]
+    out = [{"id": p["id"], "name": p["nome"], "user_id": p["user_id"], "phones": p["celulares"]} for p in phone_notice.of_states(states, services, devices)]
     _people_cache.update(at=time.time(), value=out)
     return out
 
@@ -98,7 +98,7 @@ def my_person(user_id: str):
     return next((p for p in people if user_id and p.get("user_id") == user_id), None)
 
 
-def pessoa_da_tela(h) -> dict:
+def screen_person(h) -> dict:
     """O Testar no meu celular: a pessoa do Home Assistant de quem está na tela; sem ela, o porquê."""
     me = my_person(h.headers.get("X-Remote-User-Id") or "")
     if not me:

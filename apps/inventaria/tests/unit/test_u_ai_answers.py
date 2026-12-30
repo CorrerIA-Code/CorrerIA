@@ -6,21 +6,21 @@ import unittest
 from _boot import UnitBase, server as S
 
 # os itens da sala na casa de teste, do mais caro para o mais barato
-SALA_POR_VALOR = ["Smart TV 55 polegadas", "Sofá de 3 lugares cinza-azulado", "Soundbar", "Livros variados",
+ROOM_BY_VALUE = ["Smart TV 55 polegadas", "Sofá de 3 lugares cinza-azulado", "Soundbar", "Livros variados",
                   "Estante de madeira com três prateleiras", "Rack de madeira com três portas", "Tapete listrado",
                   "Caixa de som de estante", "Luminária de chão com cúpula de tecido", "Quadro de paisagem com moldura preta",
                   "Costela-de-adão em vaso de cerâmica", "Almofadas decorativas"]
 SOFA = "Sofá de 3 lugares cinza-azulado"
-GARAGEM = {"id": "garagem", "name": "Garagem"}  # cômodo inventado, sem itens na casa de teste
+GARAGE = {"id": "garagem", "name": "Garagem"}  # cômodo inventado, sem itens na casa de teste
 
 
-def formato_pedido(prompt: str) -> dict:
+def requested_format(prompt: str) -> dict:
     """O modelo de resposta em JSON que vai no fim das regras."""
-    linha = next(ln for ln in prompt.splitlines() if ln.startswith('{"items":'))
-    return json.loads(linha)["items"][0]
+    row = next(ln for ln in prompt.splitlines() if ln.startswith('{"items":'))
+    return json.loads(row)["items"][0]
 
 
-class InstrucoesFotoUnica(UnitBase):
+class SinglePhotoInstructions(UnitBase):
     def test_foto_unica_nao_pede_lista_de_ate_25(self):
         p = S.ai_prompt("single", None, "")
         self.assertNotIn("até 25", p)
@@ -42,7 +42,7 @@ class InstrucoesFotoUnica(UnitBase):
         self.assertNotIn('"room"', p)
 
 
-class InstrucoesCatalogo(UnitBase):
+class CatalogInstructions(UnitBase):
     def test_catalogo_ignora_paredes_tomadas_e_embalagens(self):
         p = S.ai_prompt("multi", None, "")
         self.assertIn("Ignore paredes, piso, tomadas, interruptores, embalagens vazias", p)
@@ -52,13 +52,13 @@ class InstrucoesCatalogo(UnitBase):
         p = S.ai_prompt("multi", None, "")
         self.assertNotIn("Cômodo:", p)
         self.assertNotIn("Itens já cadastrados neste cômodo", p)
-        self.assertIn("Cômodos da casa (id = nome):\n- sala = Sala de estar. Itens já cadastrados: " + "; ".join(SALA_POR_VALOR) + ".", p)
+        self.assertIn("Cômodos da casa (id = nome):\n- sala = Sala de estar. Itens já cadastrados: " + "; ".join(ROOM_BY_VALUE) + ".", p)
         self.assertIn('Responda também "room", ao lado de "items": o id do cômodo que a foto mostra', p)
         self.assertIn('{"room":"","items":[', p)
 
     def test_catalogo_lista_os_itens_do_mais_caro_para_o_mais_barato(self):
         p = S.ai_prompt("multi", self.store.room("sala"), "")
-        self.assertIn("Itens já cadastrados neste cômodo: " + "; ".join(SALA_POR_VALOR) + ".", p)
+        self.assertIn("Itens já cadastrados neste cômodo: " + "; ".join(ROOM_BY_VALUE) + ".", p)
 
     def test_catalogo_lista_so_os_itens_do_proprio_comodo(self):
         p = S.ai_prompt("multi", self.store.room("cozinha"), "")
@@ -67,24 +67,24 @@ class InstrucoesCatalogo(UnitBase):
         self.assertNotIn("Notebook", p)
 
     def test_catalogo_de_comodo_sem_itens_nao_traz_lista(self):
-        p = S.ai_prompt("multi", GARAGEM, "")
+        p = S.ai_prompt("multi", GARAGE, "")
         self.assertIn("Cômodo: Garagem.", p)
         self.assertNotIn("Itens já cadastrados", p)
 
     def test_catalogo_lista_no_maximo_150_itens(self):
         for n in range(160):
             self.store.data["items"].append({"id": f"gar-{n:03d}", "room": "garagem", "name": f"Ferramenta {n:03d}", "value": 1000 - n})
-        p = S.ai_prompt("multi", GARAGEM, "")
-        linha = next(ln for ln in p.split("\n\n") if ln.startswith("Itens já cadastrados"))
-        nomes = linha.split(": ", 1)[1].rstrip(".").split("; ")
-        self.assertEqual(len(nomes), 150)
-        self.assertEqual((nomes[0], nomes[-1]), ("Ferramenta 000", "Ferramenta 149"), "ficam de fora os mais baratos")
+        p = S.ai_prompt("multi", GARAGE, "")
+        row = next(ln for ln in p.split("\n\n") if ln.startswith("Itens já cadastrados"))
+        names = row.split(": ", 1)[1].rstrip(".").split("; ")
+        self.assertEqual(len(names), 150)
+        self.assertEqual((names[0], names[-1]), ("Ferramenta 000", "Ferramenta 149"), "ficam de fora os mais baratos")
 
     def test_item_sem_valor_vai_para_o_fim_da_lista(self):
         self.store.data["items"] += [{"id": "g1", "room": "garagem", "name": "Escada", "value": None},
                                      {"id": "g2", "room": "garagem", "name": "Furadeira", "value": 300},
                                      {"id": "g3", "room": "garagem", "name": "Trena"}]
-        p = S.ai_prompt("multi", GARAGEM, "")
+        p = S.ai_prompt("multi", GARAGE, "")
         self.assertIn("Itens já cadastrados neste cômodo: Furadeira; Escada; Trena.", p)
 
     def test_modo_desconhecido_vira_catalogo(self):
@@ -94,11 +94,11 @@ class InstrucoesCatalogo(UnitBase):
         self.assertNotIn("exatamente 1 item", p)
 
 
-class InstrucoesFala(UnitBase):
+class SpeechInstructions(UnitBase):
     def test_fala_lista_os_seis_comodos_na_ordem_da_casa(self):
         p = S.ai_prompt("voice", None, "", "um sofá")
-        linhas = [ln.split(".")[0] for ln in p.split("Cômodos da casa (id = nome):\n")[1].split("\n\n")[0].splitlines()]
-        self.assertEqual(linhas, ["- sala = Sala de estar", "- cozinha = Cozinha", "- quarto = Quarto", "- escritorio = Escritório",
+        rows = [ln.split(".")[0] for ln in p.split("Cômodos da casa (id = nome):\n")[1].split("\n\n")[0].splitlines()]
+        self.assertEqual(rows, ["- sala = Sala de estar", "- cozinha = Cozinha", "- quarto = Quarto", "- escritorio = Escritório",
                                   "- lavanderia = Lavanderia", "- varanda = Varanda"])
         self.assertIn('- "room": o id do cômodo onde o item fica', p)
         self.assertIn("geladeira na cozinha", p, "sem cômodo escolhido, a IA escolhe pelo objeto")
@@ -129,35 +129,35 @@ class InstrucoesFala(UnitBase):
         self.assertTrue(p.endswith("O que a pessoa falou:\nsofá e tapete"))
 
 
-class InstrucoesDicaZonasCategorias(UnitBase):
+class TipZonesCategoriesInstructions(UnitBase):
     def test_sem_dica_nao_tem_linha_de_dica(self):
         self.assertNotIn("Dica de quem está cadastrando", S.ai_prompt("multi", self.store.room("sala"), ""))
 
     def test_dica_com_chaves_e_aspas_vai_como_foi_escrita(self):
-        dica = 'tem {chaves}, {cats} e "aspas"'
-        self.assertIn(f"Dica de quem está cadastrando: {dica}", S.ai_prompt("single", None, dica))
+        hint = 'tem {chaves}, {cats} e "aspas"'
+        self.assertIn(f"Dica de quem está cadastrando: {hint}", S.ai_prompt("single", None, hint))
 
     def test_zonas_desligadas_tiram_a_zona_do_modelo_de_resposta(self):
         p = S.ai_prompt("multi", self.store.room("sala"), "")
-        self.assertEqual(list(formato_pedido(p)), ["name", "details", "cat", "qty", "value", "existing", "confidence"])
+        self.assertEqual(list(requested_format(p)), ["name", "details", "cat", "qty", "value", "existing", "confidence"])
         self.assertNotIn('Eletrônicos e aparelhos de saúde usam "Eletrônicos"', p)
 
     def test_zonas_ligadas_pedem_a_zona_no_modelo_de_resposta(self):
         self.store.settings["zones"] = True
         p = S.ai_prompt("single", None, "")
-        self.assertEqual(list(formato_pedido(p)), ["name", "details", "cat", "qty", "value", "zone", "existing", "confidence"])
+        self.assertEqual(list(requested_format(p)), ["name", "details", "cat", "qty", "value", "zone", "existing", "confidence"])
         self.assertIn('Eletrônicos e aparelhos de saúde usam "Eletrônicos"', p)
 
     def test_zonas_ligadas_em_comodo_sem_zonas_nao_traz_a_linha(self):
         self.store.settings["zones"] = True
         self.store.data["items"].append({"id": "g1", "room": "garagem", "name": "Escada", "value": 100, "zone": ""})
-        self.assertNotIn("Zonas já usadas", S.ai_prompt("multi", GARAGEM, ""))
+        self.assertNotIn("Zonas já usadas", S.ai_prompt("multi", GARAGE, ""))
 
     def test_categorias_padrao_na_ordem_com_outros_no_fim(self):
         p = S.ai_prompt("multi", None, "")
-        esperado = ", ".join(f"{k} ({v})" for k, v in S.CATS.items())
-        self.assertIn(f'- "cat": uma destas chaves: {esperado}.', p)
-        self.assertTrue(esperado.endswith("outros (Outros)"))
+        awaited = ", ".join(f"{k} ({v})" for k, v in S.CATS.items())
+        self.assertIn(f'- "cat": uma destas chaves: {awaited}.', p)
+        self.assertTrue(awaited.endswith("outros (Outros)"))
 
     def test_categoria_renomeada_vai_com_o_nome_novo(self):
         self.store.update_cat("moveis", {"name": "Mobília"})
@@ -180,7 +180,7 @@ class InstrucoesDicaZonasCategorias(UnitBase):
                 self.assertTrue(S.ai_prompt(mode, None, "").startswith("Você ajuda a catalogar o inventário de uma casa no Brasil"))
 
 
-class JsonDaResposta(UnitBase):
+class AnswerJson(UnitBase):
     def test_objeto_ja_decodificado_volta_o_mesmo(self):
         obj = {"items": [{"name": "Sofá"}]}
         self.assertIs(S.extract_json(obj), obj)
@@ -224,8 +224,8 @@ class JsonDaResposta(UnitBase):
         self.assertIn("Sofá", e.extra["raw"])
 
     def test_resposta_enorme_valida_com_texto_depois(self):
-        itens = [{"name": f"Item {n}", "details": "d" * 1000, "value": n} for n in range(25)]
-        raw = json.dumps({"items": itens}, ensure_ascii=False) + "\n\nObservação: " + "texto " * 500
+        items = [{"name": f"Item {n}", "details": "d" * 1000, "value": n} for n in range(25)]
+        raw = json.dumps({"items": items}, ensure_ascii=False) + "\n\nObservação: " + "texto " * 500
         out = S.extract_json(raw)
         self.assertEqual(len(out["items"]), 25)
         self.assertEqual(out["items"][24]["value"], 24)
@@ -244,14 +244,14 @@ class JsonDaResposta(UnitBase):
                 self.assertApiError(502, S.clean_ai_items, S.extract_json(raw), None, msg_part="não devolveu itens")
 
 
-class ItensLimpos(UnitBase):
-    def limpa(self, item: dict, room=None) -> dict:
+class CleanItems(UnitBase):
+    def clean(self, item: dict, room=None) -> dict:
         out = S.clean_ai_items({"items": [item]}, room)
         self.assertEqual(len(out), 1, "o item devia ter passado")
         return out[0]
 
     def test_saida_tem_sempre_os_nove_campos(self):
-        out = self.limpa({"name": "Banco", "preco": 10, "marca": "X", "serial": "abc"})
+        out = self.clean({"name": "Banco", "preco": 10, "marca": "X", "serial": "abc"})
         self.assertEqual(sorted(out), ["cat", "confidence", "details", "existing", "name", "qty", "room", "value", "zone"], "campos a mais ficam de fora")
 
     def test_nome_vazio_so_espacos_ou_ausente_sai(self):
@@ -259,7 +259,7 @@ class ItensLimpos(UnitBase):
         self.assertEqual([o["name"] for o in out], ["Banco"])
 
     def test_nome_em_numero_vira_texto(self):
-        self.assertEqual(self.limpa({"name": 2024})["name"], "2024")
+        self.assertEqual(self.clean({"name": 2024})["name"], "2024")
 
     def test_ordem_da_ia_e_mantida(self):
         out = S.clean_ai_items({"items": [{"name": n} for n in ("Cadeira", "Abajur", "Mesa")]}, None)
@@ -267,41 +267,41 @@ class ItensLimpos(UnitBase):
 
     def test_categoria_criada_na_casa_e_aceita(self):
         self.store.create_cat({"name": "Oficina"})
-        self.assertEqual(self.limpa({"name": "Furadeira", "cat": "oficina"})["cat"], "oficina")
+        self.assertEqual(self.clean({"name": "Furadeira", "cat": "oficina"})["cat"], "oficina")
 
     def test_categoria_excluida_vira_outros(self):
         self.store.delete_cat("pets")
-        self.assertEqual(self.limpa({"name": "Casinha de cachorro", "cat": "pets"})["cat"], "outros")
+        self.assertEqual(self.clean({"name": "Casinha de cachorro", "cat": "pets"})["cat"], "outros")
 
     def test_categoria_vazia_ou_ausente_vira_outros(self):
         for cat in ("", None):
             with self.subTest(cat=cat):
-                self.assertEqual(self.limpa({"name": "Coisa", "cat": cat})["cat"], "outros")
-        self.assertEqual(self.limpa({"name": "Coisa"})["cat"], "outros")
+                self.assertEqual(self.clean({"name": "Coisa", "cat": cat})["cat"], "outros")
+        self.assertEqual(self.clean({"name": "Coisa"})["cat"], "outros")
 
     def test_categoria_em_lista_ou_objeto_vira_outros(self):
         out = S.clean_ai_items({"items": [{"name": "Sofá", "cat": ["moveis"]}, {"name": "Vaso", "cat": {"id": "decoracao"}}]}, None)
         self.assertEqual([o["cat"] for o in out], ["outros", "outros"])
 
     def test_quantidade_em_numero_vira_texto(self):
-        self.assertEqual(self.limpa({"name": "Cadeira", "qty": 4})["qty"], "4")
+        self.assertEqual(self.clean({"name": "Cadeira", "qty": 4})["qty"], "4")
 
     def test_quantidade_zero_vazia_ou_ausente_vira_um(self):
         for qty in (0, "", "   ", None):
             with self.subTest(qty=qty):
-                self.assertEqual(self.limpa({"name": "Cadeira", "qty": qty})["qty"], "1")
+                self.assertEqual(self.clean({"name": "Cadeira", "qty": qty})["qty"], "1")
 
     def test_quantidade_com_unidade_fica_como_veio(self):
-        self.assertEqual(self.limpa({"name": "Brincos", "qty": " 1 par "})["qty"], "1 par")
+        self.assertEqual(self.clean({"name": "Brincos", "qty": " 1 par "})["qty"], "1 par")
 
     def test_valor_em_texto_com_reais_milhar_e_centavos(self):
-        self.assertEqual(self.limpa({"name": "Sofá", "value": "R$ 1.200,50"})["value"], 1200.5)
+        self.assertEqual(self.clean({"name": "Sofá", "value": "R$ 1.200,50"})["value"], 1200.5)
 
     def test_valor_negativo_vira_zero(self):
-        self.assertEqual(self.limpa({"name": "Sofá", "value": -300})["value"], 0)
+        self.assertEqual(self.clean({"name": "Sofá", "value": -300})["value"], 0)
 
     def test_valor_acima_de_um_bilhao_vira_zero(self):
-        self.assertEqual(self.limpa({"name": "Quadro", "value": 5e9})["value"], 0)
+        self.assertEqual(self.clean({"name": "Quadro", "value": 5e9})["value"], 0)
 
     def test_valor_nan_vindo_do_json_vira_zero(self):
         parsed = S.extract_json('{"items": [{"name": "Vaso", "value": NaN}]}')
@@ -310,36 +310,36 @@ class ItensLimpos(UnitBase):
     def test_valor_verdadeiro_ou_lista_vira_zero(self):
         for v in (True, [100], {"valor": 100}):
             with self.subTest(v=v):
-                self.assertEqual(self.limpa({"name": "Vaso", "value": v})["value"], 0)
+                self.assertEqual(self.clean({"name": "Vaso", "value": v})["value"], 0)
 
     def test_zona_aparada_e_ausente_vira_vazia(self):
-        self.assertEqual(self.limpa({"name": "Livro", "zone": "  Estante  "})["zone"], "Estante")
-        self.assertEqual(self.limpa({"name": "Livro"})["zone"], "")
+        self.assertEqual(self.clean({"name": "Livro", "zone": "  Estante  "})["zone"], "Estante")
+        self.assertEqual(self.clean({"name": "Livro"})["zone"], "")
 
     def test_detalhes_ausentes_viram_texto_vazio(self):
-        self.assertEqual(self.limpa({"name": "Livro", "details": None})["details"], "")
+        self.assertEqual(self.clean({"name": "Livro", "details": None})["details"], "")
 
     def test_confianca_em_maiusculas_ou_com_acento(self):
-        casos = {"ALTA": "alta", "Média": "media", "MÉDIA": "media", "Baixa": "baixa"}
-        for entrada, esperado in casos.items():
-            with self.subTest(entrada=entrada):
-                self.assertEqual(self.limpa({"name": "X", "confidence": entrada})["confidence"], esperado)
+        cases = {"ALTA": "alta", "Média": "media", "MÉDIA": "media", "Baixa": "baixa"}
+        for input_data, awaited in cases.items():
+            with self.subTest(entrada=input_data):
+                self.assertEqual(self.clean({"name": "X", "confidence": input_data})["confidence"], awaited)
 
     def test_confianca_ausente_ou_em_numero_vira_media(self):
         for conf in (None, 0.9, ""):
             with self.subTest(conf=conf):
-                self.assertEqual(self.limpa({"name": "X", "confidence": conf})["confidence"], "media")
+                self.assertEqual(self.clean({"name": "X", "confidence": conf})["confidence"], "media")
 
     def test_existing_com_espacos_nas_pontas_ainda_casa(self):
-        out = self.limpa({"name": "Sofá", "existing": f"  {SOFA}  "}, self.store.room("sala"))
+        out = self.clean({"name": "Sofá", "existing": f"  {SOFA}  "}, self.store.room("sala"))
         self.assertEqual(out["existing"], SOFA)
 
     def test_existing_de_outro_comodo_nao_casa(self):
-        out = self.limpa({"name": "TV", "existing": "Smart TV 55 polegadas"}, self.store.room("quarto"))
+        out = self.clean({"name": "TV", "existing": "Smart TV 55 polegadas"}, self.store.room("quarto"))
         self.assertEqual(out["existing"], "")
 
     def test_existing_em_lista_nao_casa(self):
-        out = self.limpa({"name": "Sofá", "existing": [SOFA]}, self.store.room("sala"))
+        out = self.clean({"name": "Sofá", "existing": [SOFA]}, self.store.room("sala"))
         self.assertEqual(out["existing"], "")
 
     def test_itens_que_nao_sao_objetos_saem(self):

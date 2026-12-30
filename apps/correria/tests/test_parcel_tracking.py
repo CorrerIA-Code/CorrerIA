@@ -8,10 +8,10 @@ import unittest.mock as mock
 import zipfile
 from datetime import date, datetime, timedelta
 
-from tests.base import pelo_painel
+from tests.base import via_panel
 from tests.fake_tracking import CPF, CREDIT, DOG_FOOD, JT_CODE, KEY, LAMP, OTHER_KEY, SHOES, SHOPEE_CODE, error, event, package, serve
-from tests.test_email_server import ANA, CAB_BETO, S
-from tests.test_parcels import Base, diz
+from tests.test_email_server import ANA, BETO_HDR, S
+from tests.test_parcels import Base, says
 from data import tables
 from integrations import pacotevicio
 from services import parcel_rules as E
@@ -56,10 +56,10 @@ class TheAnswer(unittest.TestCase):
                                       ("available_for_pickup", "hoje", "Esperando você retirar"), ("tax", "atrasada", "Tem imposto a pagar"), ("exception", "atrasada", "A entrega não deu certo"),
                                       ("returned", "atrasada", "Voltou para quem enviou"), ("delivered", "hoje", "Entregue em 11/01/2027"), ("algo_novo", "caminho", "A caminho")):
             p = tracked(status)
-            self.assertEqual((E.grupo(p, TODAY), E.frase(p, TODAY)), (group, phrase), status)
+            self.assertEqual((E.group(p, TODAY), E.sentence(p, TODAY)), (group, phrase), status)
         p = tracked()
         T.apply(p, package(SHOES, "out_for_delivery", event("out_for_delivery", "Objeto saiu para entrega", "2027-01-12T12:00:00Z")), NOW)
-        self.assertEqual((E.grupo(p, TODAY), E.frase(p, TODAY)), ("hoje", "Saiu para entrega hoje"))
+        self.assertEqual((E.group(p, TODAY), E.sentence(p, TODAY)), ("hoje", "Saiu para entrega hoje"))
 
     def test_the_credit_stays_as_it_came(self):
         p = tracked("in_transit")
@@ -76,11 +76,11 @@ class TheAnswer(unittest.TestCase):
     def test_the_forecast(self):
         p = tracked()
         T.apply(p, package(SHOES, estimated_delivery={"type": "range", "from_date": "2027-01-15", "to_date": "2027-01-18"}, estimated_delivery_date="2027-01-15"), NOW)
-        self.assertEqual(E.frase(p, TODAY), "Chega entre 15/01/2027 e 18/01/2027")
+        self.assertEqual(E.sentence(p, TODAY), "Chega entre 15/01/2027 e 18/01/2027")
         T.apply(p, package(SHOES, estimated_delivery={"type": "fixed", "from_date": "2027-01-13", "to_date": "2027-01-13"}), NOW)
-        self.assertEqual(E.frase(p, TODAY), "Chega amanhã")
+        self.assertEqual(E.sentence(p, TODAY), "Chega amanhã")
         T.apply(p, package(SHOES, estimated_delivery_date="2027-01-10"), NOW)
-        self.assertEqual((E.grupo(p, TODAY), E.frase(p, TODAY)), ("atrasada", "Era para chegar até 10/01/2027"))
+        self.assertEqual((E.group(p, TODAY), E.sentence(p, TODAY)), ("atrasada", "Era para chegar até 10/01/2027"))
         T.apply(p, package(SHOES, estimated_delivery={"from_date": "logo"}), NOW)
         self.assertEqual((p["data"], p["ate"]), ("", ""))
 
@@ -108,13 +108,13 @@ class TheAnswer(unittest.TestCase):
     def test_the_first_news_after_a_miss_is_a_change(self):
         p = tracked()
         T.miss(p, "tracking_not_found")
-        self.assertEqual(E.frase(p, TODAY), "Sem notícia da transportadora")
+        self.assertEqual(E.sentence(p, TODAY), "Sem notícia da transportadora")
         T.apply(p, package(SHOES, "available_for_pickup"), NOW)
         self.assertEqual((p["avisar"], p["falta"]), ("retirar", ""))
 
     def test_the_person_says_it_did_not_arrive(self):
         p = tracked("delivered", chegou="", entregue="")
-        self.assertEqual((E.grupo(p, TODAY), E.frase(p, TODAY)), ("atrasada", "A transportadora diz que entregou"))
+        self.assertEqual((E.group(p, TODAY), E.sentence(p, TODAY)), ("atrasada", "A transportadora diz que entregou"))
         T.apply(p, package(SHOES, "delivered", delivered_at="2027-01-11T15:00:00Z"), NOW)
         self.assertEqual(p["entregue"], "")
 
@@ -172,18 +172,18 @@ class TheJoin(unittest.TestCase):
         for mail in (self.mail(rastreio=SHOES), self.mail(numero=SHOES)):
             joined = T.join([mail, self.mail(id="m2")], [tracked("tax", produto="")])
             self.assertEqual([p["id"] for p in joined], ["m2", "r1"])
-            self.assertEqual((joined[1]["produto"], joined[1]["de"], E.frase(joined[1], TODAY)), ("Tênis azul", "Loja Sol", "Tem imposto a pagar"))
+            self.assertEqual((joined[1]["produto"], joined[1]["de"], E.sentence(joined[1], TODAY)), ("Tênis azul", "Loja Sol", "Tem imposto a pagar"))
         self.assertEqual(len(T.join([self.mail()], [tracked()])), 2)
 
     def test_the_store_speaks_while_the_courier_does_not(self):
         p = tracked()
         T.miss(p, "tracking_not_found")
         joined = T.join([self.mail(rastreio=SHOES, data="2027-01-13")], [p])[0]
-        self.assertEqual((E.frase(joined, TODAY), joined["produto"]), ("Chega amanhã", "Tênis da Ana"))
+        self.assertEqual((E.sentence(joined, TODAY), joined["produto"]), ("Chega amanhã", "Tênis da Ana"))
         joined = T.join([self.mail(rastreio=SHOES, entregue="2027-01-12", situacao="entregue")], [p])[0]
-        self.assertEqual(E.frase(joined, TODAY), "A loja diz que entregou hoje")
+        self.assertEqual(E.sentence(joined, TODAY), "A loja diz que entregou hoje")
         joined = T.join([self.mail(rastreio=SHOES, data="2027-01-13")], [tracked("in_transit")])[0]
-        self.assertEqual(E.frase(joined, TODAY), "Chega amanhã", "o dia que só a loja disse")
+        self.assertEqual(E.sentence(joined, TODAY), "Chega amanhã", "o dia que só a loja disse")
 
     def test_the_notice_of_the_store_is_enough(self):
         joined = T.join([self.mail(rastreio=SHOES, saiu="2027-01-12", avisou="2027-01-12")], [tracked("in_transit", avisar="saiu")])
@@ -206,7 +206,7 @@ class TheApi(unittest.TestCase):
         answer, quota = pacotevicio.track(KEY, SHOES)
         self.assertEqual(answer["courier"], "correios")
         self.assertEqual((quota["limite"], quota["resta"]), (1000, 999))
-        method, path, headers, _ = self.api.pedidos[-1]
+        method, path, headers, _ = self.api.requests[-1]
         self.assertEqual((method, path, headers["X-Api-Key"], headers["User-Agent"]), ("GET", f"/v1/track/{SHOES}", KEY, "CorrerIA"))
         self.assertNotIn("X-Tracking-Document", {k.title() for k in headers})
         pacotevicio.track(KEY, SHOES, "correios", CPF)
@@ -219,7 +219,7 @@ class TheApi(unittest.TestCase):
     def test_the_address_comes_from_the_table(self):
         with mock.patch.object(pacotevicio, "API", ""), mock.patch.object(tables, "address", {"pacotevicio": self.api.url + "/v9"}.__getitem__):
             self.assertEqual(self.fails(KEY, SHOES).code, "tracking_not_found")
-        self.assertEqual(self.api.pedidos[-1][1], f"/v9/track/{SHOES}")
+        self.assertEqual(self.api.requests[-1][1], f"/v9/track/{SHOES}")
         for wrong in ("https://pacotevicio.dev.exemplo.org/v1", "http://api.pacotevicio.dev/v1", "https://api.pacotevicio.dev/v1/"):
             with self.assertRaises(ValueError, msg="a chave da casa nunca vai para outro site"):
                 tables.check_services({"pacotevicio": wrong})
@@ -238,9 +238,9 @@ class TheApi(unittest.TestCase):
 
     def test_nothing_is_followed_nor_too_big(self):
         self.api.down = (302, "", {"Location": self.api.url + "/v1/couriers"})
-        n = len(self.api.pedidos)
+        n = len(self.api.requests)
         self.assertEqual(self.fails(KEY, SHOES).code, "service_unavailable")
-        self.assertEqual(len(self.api.pedidos), n + 1, "a chave não vai atrás do desvio")
+        self.assertEqual(len(self.api.requests), n + 1, "a chave não vai atrás do desvio")
         for body in ("[]", "não é json", json.dumps({"x": "a" * pacotevicio.MAX_BODY})):
             self.api.down = (200, body)
             self.assertEqual(self.fails(KEY, SHOES).code, "offline")
@@ -249,7 +249,7 @@ class TheApi(unittest.TestCase):
             self.assertEqual(self.fails(KEY, SHOES).code, "offline", "lento demais")
         with mock.patch.object(pacotevicio, "API", "http://127.0.0.1:9/v1"):
             self.assertEqual(self.fails(KEY, SHOES).code, "offline")
-        with mock.patch.object(pacotevicio.internet, "REDE_LOCAL_TESTE", False):
+        with mock.patch.object(pacotevicio.internet, "LOCAL_TEST_NETWORK", False):
             self.assertEqual(self.fails(KEY, SHOES).code, "offline", "nunca um endereço da rede de casa")
 
     def test_no_quota_header(self):
@@ -262,67 +262,67 @@ class ServerBase(Base):
     def setUp(self):
         super().setUp()
         self.api, self.t = serve(self), S.TRACKED
-        for k, v in (("now", lambda: self.relogio[0]), ("log", lambda *a: self.registro.append(" ".join(map(str, a))))):
+        for k, v in (("now", lambda: self.clock[0]), ("log", lambda *a: self.log.append(" ".join(map(str, a))))):
             p = mock.patch.object(self.t, k, v)
             p.start()
             self.addCleanup(p.stop)
-        self.addCleanup(S._tirar_dado, S.TRACKED_ARQ)
+        self.addCleanup(S._remove_datum, S.TRACKED_ARQ)
         self.addCleanup(self.t.forget)
         S._notice["again"] = 0.0
         self.api.packages.update({SHOES: package(SHOES), DOG_FOOD: package(DOG_FOOD), LAMP: package(LAMP), JT_CODE: package(JT_CODE, courier="jtexpress"),
                                   SHOPEE_CODE: package(SHOPEE_CODE, courier="shopee")})
 
     def on(self, key=True):
-        r = self.certo("/api/rastreio/mudar", {"ligado": True})
-        return self.certo("/api/rastreio/chave", {"chave": f" {KEY}\n"})["rastreio"] if key else r["rastreio"]
+        r = self.correct("/api/rastreio/mudar", {"ligado": True})
+        return self.correct("/api/rastreio/chave", {"chave": f" {KEY}\n"})["rastreio"] if key else r["rastreio"]
 
     def follow(self, code=SHOES, name="Tênis da Ana"):
-        r = self.certo("/api/encomendas/acompanhar", {"codigo": code, "nome": name})
+        r = self.correct("/api/encomendas/acompanhar", {"codigo": code, "nome": name})
         return next(x for x in r["itens"] if x["id"] == r["nova"])
 
     def later(self, **k):
-        self.relogio[0] += timedelta(**k).total_seconds()
+        self.clock[0] += timedelta(**k).total_seconds()
 
     def moment(self):
-        return datetime.fromtimestamp(self.relogio[0])
+        return datetime.fromtimestamp(self.clock[0])
 
 
 class OnTheServer(ServerBase):
     def test_off_at_first(self):
-        self.os_apps(S, "cronologia")
-        e = self.certo("/api/estado")["rastreio"]
-        self.assertEqual(e, {"ligado": False, "avisos": True, "chave": "", "documento": "", "erro": "", "cota": None, "parou": ""})
-        self.assertIsNone(S.FERR.achar("correria_acompanhar_encomenda"))
-        self.assertTrue(S.quadro_desligado("encomendas"))
+        self.the_apps(S, "cronologia")
+        e = self.correct("/api/estado")["rastreio"]
+        self.assertEqual(e, {"ligado": False, "avisos": True, "chave": "", "documento": "", "erro": "", "transportadoras": [], "pedem_cpf": None, "cota": None, "parou": ""})
+        self.assertIsNone(S.TOOL_DEF.find("correria_acompanhar_encomenda"))
+        self.assertTrue(S.board_disabled("encomendas"))
         S.tick()
         self.assertEqual(self.j("/api/encomendas/acompanhar", {"codigo": SHOES})[1]["erro"], f"O Rastreio de encomendas está desligado. Ligue em {T.WHERE}.")
         self.on(key=False)
-        self.assertEqual(S.EMAILS.escolhas()["recebe"], ["person.ana"], "recebe quem ligou")
+        self.assertEqual(S.EMAILS.choices()["recebe"], ["person.ana"], "recebe quem ligou")
         self.assertEqual(self.j("/api/encomendas/acompanhar", {"codigo": SHOES})[1]["erro"], f"Falta a chave do PacoteVício. Cole em {T.WHERE}.")
-        self.assertEqual(self.api.pedidos, [])
-        self.assertTrue(self.certo("/api/encomendas")["ligado"], "sem a leitura de e-mails")
+        self.assertEqual(self.api.requests, [])
+        self.assertTrue(self.correct("/api/encomendas")["ligado"], "sem a leitura de e-mails")
 
     def test_the_key(self):
         self.assertEqual(self.j("/api/rastreio/chave", {"chave": "sk-123"})[1]["erro"], "Essa chave parece incompleta. A chave do PacoteVício começa com pv1_.")
         self.assertEqual(self.j("/api/rastreio/chave", {"chave": OTHER_KEY})[1]["erro"], T.explain("invalid_api_key"))
         r = self.on()
         self.assertEqual((r["chave"], r["cota"]), ("••••" + KEY[-4:], {"limite": 1000, "usado": 0, "volta": "26/01/2027"}))
-        self.assertEqual([p[1] for p in self.api.pedidos], ["/v1/couriers"] * 2, "testar não gasta consulta")
-        self.certo("/api/rastreio/documento", {"documento": "529.982.247-25"})
-        everything = str(self.certo("/api/estado")) + str(self.certo("/api/encomendas")) + "".join(self.registro)
+        self.assertEqual([p[1] for p in self.api.requests], ["/v1/couriers"] * 2, "testar não gasta consulta")
+        self.correct("/api/rastreio/documento", {"documento": "529.982.247-25"})
+        everything = str(self.correct("/api/estado")) + str(self.correct("/api/encomendas")) + "".join(self.log)
         self.assertNotIn(KEY, everything)
         self.assertNotIn(CPF, everything)
         self.assertIn("••••4725", everything)
         if os.name != "nt":
             self.assertEqual(os.stat(self.t.account_path).st_mode & 0o777, 0o600)
         self.assertEqual(self.j("/api/rastreio/documento", {"documento": "52998224726"})[1]["erro"], "Esse CPF tem um número trocado. Confira e escreva de novo.")
-        self.assertEqual(self.certo("/api/rastreio/documento", {"documento": ""})["rastreio"]["documento"], "")
-        self.assertEqual(self.certo("/api/rastreio/chave", {"chave": ""})["rastreio"]["chave"], "")
+        self.assertEqual(self.correct("/api/rastreio/documento", {"documento": ""})["rastreio"]["documento"], "")
+        self.assertEqual(self.correct("/api/rastreio/chave", {"chave": ""})["rastreio"]["chave"], "")
         self.assertFalse(os.path.exists(self.t.account_path))
         self.assertEqual(self.j("/api/rastreio/outra", {})[0], 400)
 
     def test_only_who_manages_the_house(self):
-        with pelo_painel(S), self.como(CAB_BETO):
+        with via_panel(S), self.how(BETO_HDR):
             for route in ("chave", "documento"):
                 self.assertEqual(self.j("/api/rastreio/" + route, {route: ""})[0], 403, route)
             self.assertEqual(self.j("/api/rastreio/mudar", {"avisos": False})[0], 200)
@@ -335,9 +335,9 @@ class OnTheServer(ServerBase):
         self.assertEqual((r["codigo"], r["transportadora"], r["ultima"]["texto"], r["ultima"]["onde"], r["porque"]), (SHOES, "Correios", "Objeto em trânsito", "Unidade de Distribuição · Curitiba, PR", ""))
         self.assertEqual(r["eventos"][0]["texto"], "Rastreio fornecido por PacoteVicio.dev", "o crédito fica no histórico")
         self.assertEqual(self.api.asked, [(SHOES, None)])
-        self.assertEqual(self.certo("/api/estado")["rastreio"]["cota"]["usado"], 1)
+        self.assertEqual(self.correct("/api/estado")["rastreio"]["cota"]["usado"], 1)
         self.assertEqual(self.j("/api/encomendas/acompanhar", {"codigo": SHOES})[1]["erro"], "Essa encomenda já está na lista.")
-        change = lambda what: self.certo("/api/encomendas/mudar", {"id": x["id"], "acao": what})["itens"]  # noqa: E731
+        change = lambda what: self.correct("/api/encomendas/mudar", {"id": x["id"], "acao": what})["itens"]  # noqa: E731
         self.assertEqual([p["frase"] for p in change("chegou")], ["Chegou hoje"])
         self.assertEqual([p["frase"] for p in change("nao_chegou")], ["A caminho"])
         self.assertEqual(change("tirar"), [])
@@ -353,7 +353,7 @@ class OnTheServer(ServerBase):
             st, r = self.j("/api/encomendas/acompanhar", {"codigo": code})
             self.assertEqual(st, 400)
             self.assertIn(said, r["erro"])
-        self.assertEqual(self.tela(), [])
+        self.assertEqual(self.screen(), [])
         with mock.patch.object(T, "MAX_OPEN", 1):
             self.follow()
             self.assertIn("São até 1 encomendas", self.j("/api/encomendas/acompanhar", {"codigo": LAMP})[1]["erro"])
@@ -366,7 +366,7 @@ class OnTheServer(ServerBase):
         self.api.packages[SHOES] = package(SHOES)
         self.later(hours=4)
         self.assertEqual(self.t.round(), 1)
-        self.assertEqual(self.tela()[0]["frase"], "A caminho")
+        self.assertEqual(self.screen()[0]["frase"], "A caminho")
 
     def test_no_answer_now(self):
         self.on()
@@ -377,15 +377,15 @@ class OnTheServer(ServerBase):
         self.api.packages[SHOES] = package(SHOES)
         self.later(hours=1)
         self.t.round()
-        self.assertEqual(self.tela()[0]["rastreio"]["porque"], "")
+        self.assertEqual(self.screen()[0]["rastreio"]["porque"], "")
         self.api.down = (500, "x")
         self.later(hours=4)
         self.assertEqual(self.t.round(), 0)
-        n = len(self.api.pedidos)
+        n = len(self.api.requests)
         self.later(minutes=10)
         self.assertEqual(self.t.round(), 0)
-        self.assertEqual(len(self.api.pedidos), n, "o PacoteVício fora do ar: espera 15 minutos")
-        self.assertEqual(self.tela()[0]["frase"], "A caminho", "o que já se sabia fica")
+        self.assertEqual(len(self.api.requests), n, "o PacoteVício fora do ar: espera 15 minutos")
+        self.assertEqual(self.screen()[0]["frase"], "A caminho", "o que já se sabia fica")
 
     def test_the_cpf_goes_only_to_jt(self):
         self.on()
@@ -394,9 +394,9 @@ class OnTheServer(ServerBase):
         self.assertIn("Escreva o CPF em " + T.WHERE, x["rastreio"]["porque"])
         self.later(hours=4)
         self.assertEqual(self.t.round(), 0, "sem o CPF, não adianta perguntar")
-        self.certo("/api/rastreio/documento", {"documento": CPF})
+        self.correct("/api/rastreio/documento", {"documento": CPF})
         self.assertEqual(self.t.round(), 1)
-        self.assertEqual(self.tela()[0]["frase"], "A caminho")
+        self.assertEqual(self.screen()[0]["frase"], "A caminho")
         self.later(hours=4)
         self.t.round()
         self.follow(SHOES)
@@ -404,17 +404,17 @@ class OnTheServer(ServerBase):
         self.api.asked.clear()
         self.api.packages[JT_CODE] = None
         self.later(minutes=2)
-        self.certo("/api/encomendas/atualizar", {"id": x["id"]})
-        self.assertIn("Nessa transportadora, o CPF tem de ser o de quem comprou.", next(p for p in self.tela() if p["id"] == x["id"])["rastreio"]["porque"])
+        self.correct("/api/encomendas/atualizar", {"id": x["id"]})
+        self.assertIn("Nessa transportadora, o CPF tem de ser o de quem comprou.", next(p for p in self.screen() if p["id"] == x["id"])["rastreio"]["porque"])
         self.api.packages[JT_CODE] = package(JT_CODE, courier="jtexpress")
         self.api.asked.clear()
-        self.certo("/api/encomendas/mudar", {"id": x["id"], "acao": "tirar"})
+        self.correct("/api/encomendas/mudar", {"id": x["id"], "acao": "tirar"})
         self.follow(JT_CODE)
         self.assertEqual(self.api.asked, [(JT_CODE, None), (JT_CODE, CPF)], "só depois que o PacoteVício diz que é da J&T")
 
     def test_the_catalog_says_who_asks_for_the_cpf(self):
         self.on()
-        e = self.certo("/api/rastreio/documento", {"documento": CPF})["rastreio"]
+        e = self.correct("/api/rastreio/documento", {"documento": CPF})["rastreio"]
         self.assertEqual((e["transportadoras"], e["pedem_cpf"]), (["Correios", "J&T Express", "Transportadora Nova"], ["J&T Express"]))
         self.api.couriers = [{"id": "correios", "name": "Correios", "required_headers": ["X-Tracking-Document"]}, {"id": "jtexpress", "name": "J&T Express", "required_headers": []}]
         self.follow(SHOES)
@@ -424,7 +424,7 @@ class OnTheServer(ServerBase):
         self.later(days=8)
         self.t.read_catalog()
         self.assertEqual((self.t.account()["pedem_cpf"], sorted(self.t.account()["nomes"])), (["correios"], ["correios", "jtexpress"]))
-        self.t.refresh(self.tela()[0]["id"])
+        self.t.refresh(self.screen()[0]["id"])
         self.assertEqual(self.api.asked[-1], (f"correios/{SHOES}", CPF), "agora são os Correios que pedem")
 
     def test_a_silent_catalog_keeps_the_one_before(self):
@@ -436,35 +436,35 @@ class OnTheServer(ServerBase):
             self.t.read_catalog()
             now = self.t.account()
             self.assertEqual((now["nomes"], now["pedem_cpf"]), (before["nomes"], before["pedem_cpf"]))
-            n = len(self.api.pedidos)
+            n = len(self.api.requests)
             self.later(hours=2)
             self.t.read_catalog()
-            self.assertEqual(len(self.api.pedidos), n, "de novo só no dia seguinte")
+            self.assertEqual(len(self.api.requests), n, "de novo só no dia seguinte")
 
     def test_who_already_had_the_key(self):
         """A conta gravada por uma versão antiga não tem o catálogo inteiro: ele vem na primeira volta, e o CPF chega a quem pede mesmo antes."""
         self.on()
-        self.certo("/api/rastreio/documento", {"documento": CPF})
+        self.correct("/api/rastreio/documento", {"documento": CPF})
         with open(self.t.account_path, encoding="utf-8") as f:
             old = {k: v for k, v in json.load(f).items() if k not in ("pedem_cpf", "catalogo")}
         with open(self.t.account_path, "w", encoding="utf-8") as f:
             json.dump(old, f)
-        self.assertIsNone(self.certo("/api/rastreio/mudar", {"avisos": True})["rastreio"]["pedem_cpf"])
+        self.assertIsNone(self.correct("/api/rastreio/mudar", {"avisos": True})["rastreio"]["pedem_cpf"])
         self.follow(JT_CODE)
         self.assertEqual(self.api.asked, [(JT_CODE, None), (JT_CODE, CPF)])
         self.t.read_catalog()
         self.assertEqual(self.t.account()["pedem_cpf"], ["jtexpress"])
         self.t.forget()
-        self.assertEqual(self.tela()[0]["rastreio"]["transportadora"], "J&T Express", "sem a chave, o nome fica na encomenda")
+        self.assertEqual(self.screen()[0]["rastreio"]["transportadora"], "J&T Express", "sem a chave, o nome fica na encomenda")
 
     def test_update_now(self):
         self.on()
         x = self.follow()
-        self.certo("/api/encomendas/atualizar", {"id": x["id"]})
+        self.correct("/api/encomendas/atualizar", {"id": x["id"]})
         self.assertEqual(len(self.api.asked), 1, "acabou de perguntar")
         self.later(minutes=2)
         self.api.packages[SHOES] = package(SHOES, "delivered", delivered_at="2027-01-12T12:00:00Z")
-        r = self.certo("/api/encomendas/atualizar", {"id": x["id"]})
+        r = self.correct("/api/encomendas/atualizar", {"id": x["id"]})
         self.assertEqual(r["itens"][0]["frase"], "Entregue hoje")
         self.assertEqual(self.api.asked[-1], (f"correios/{SHOES}", None), "já se sabe a transportadora")
         self.assertEqual(self.j("/api/encomendas/atualizar", {"id": "nada"})[0], 400)
@@ -482,7 +482,7 @@ class OnTheServer(ServerBase):
             self.t.change_parcel(x["id"], chegou="2027-01-12")
             return package(SHOES, "tax")
         self.api.packages[SHOES] = slow
-        self.certo("/api/encomendas/atualizar", {"id": x["id"]})
+        self.correct("/api/encomendas/atualizar", {"id": x["id"]})
         p = self.t.find(x["id"])
         self.assertEqual((p["chegou"], p["situacao"]), ("2027-01-12", "imposto"))
 
@@ -525,22 +525,22 @@ class TheRounds(ServerBase):
         self.assertEqual(self.t.round(), 1)
         self.later(hours=4)
         self.assertEqual(self.t.round(), 0, "sobra a reserva")
-        said = self.certo("/api/estado")["rastreio"]["parou"]
+        said = self.correct("/api/estado")["rastreio"]["parou"]
         self.assertEqual(said, "As consultas do mês estão no fim. Até 26/01/2027, as encomendas só mudam quando você toca em Atualizar agora.")
-        self.certo("/api/encomendas/atualizar", {"id": x["id"]})
+        self.correct("/api/encomendas/atualizar", {"id": x["id"]})
         self.assertEqual(self.api.left, 99)
         self.api.left = 0
         self.later(minutes=5)
         for _ in range(2):
             st, r = self.j("/api/encomendas/atualizar", {"id": x["id"]})
             self.assertEqual((st, r["erro"][:29]), (400, "As consultas do mês acabaram."))
-        n = len(self.api.pedidos)
+        n = len(self.api.requests)
         self.assertIn("Voltam em 26/01/2027.", self.j("/api/encomendas/acompanhar", {"codigo": LAMP})[1]["erro"])
-        self.assertEqual(len(self.api.pedidos), n)
+        self.assertEqual(len(self.api.requests), n)
         self.api.left = 1000
         self.later(days=15)
         self.assertEqual(self.t.round(), 1, "o mês virou")
-        self.assertEqual(self.certo("/api/estado")["rastreio"]["parou"], "")
+        self.assertEqual(self.correct("/api/estado")["rastreio"]["parou"], "")
 
     def test_the_wait_they_ask_for(self):
         self.on()
@@ -549,12 +549,12 @@ class TheRounds(ServerBase):
         self.api.packages[SHOES] = error(429, "rate_limit_exceeded", {"Retry-After": "300"})
         self.t.round()
         self.later(minutes=3)
-        n = len(self.api.pedidos)
+        n = len(self.api.requests)
         self.assertEqual(self.j("/api/encomendas/atualizar", {"id": x["id"]})[1]["erro"], "Foram muitas consultas seguidas. Espere um minuto e tente de novo.")
-        self.assertEqual(len(self.api.pedidos), n)
+        self.assertEqual(len(self.api.requests), n)
         self.api.packages[SHOES] = package(SHOES)
         self.later(minutes=3)
-        self.certo("/api/encomendas/atualizar", {"id": x["id"]})
+        self.correct("/api/encomendas/atualizar", {"id": x["id"]})
         self.later(minutes=2)
         self.api.packages[SHOES] = error(503, "service_unavailable", {"Retry-After": "600"})
         for _ in range(2):
@@ -566,24 +566,24 @@ class TheRounds(ServerBase):
         self.follow(LAMP)
         self.later(hours=4)
         self.api.down = error(403, "phone_verification_required")
-        n = len(self.api.pedidos)
+        n = len(self.api.requests)
         self.t.round()
-        self.assertEqual(len(self.api.pedidos), n + 1, "não insiste com as outras")
-        self.assertEqual(self.certo("/api/estado")["rastreio"]["erro"], "Falta confirmar o telefone no site do PacoteVício.")
+        self.assertEqual(len(self.api.requests), n + 1, "não insiste com as outras")
+        self.assertEqual(self.correct("/api/estado")["rastreio"]["erro"], "Falta confirmar o telefone no site do PacoteVício.")
         self.assertEqual(self.j("/api/encomendas/acompanhar", {"codigo": DOG_FOOD})[1]["erro"], "Falta confirmar o telefone no site do PacoteVício.")
         self.api.down = None
-        self.certo("/api/rastreio/chave", {"chave": KEY})
-        self.assertEqual(self.certo("/api/estado")["rastreio"]["erro"], "")
+        self.correct("/api/rastreio/chave", {"chave": KEY})
+        self.assertEqual(self.correct("/api/estado")["rastreio"]["erro"], "")
 
     def test_what_the_person_marks_stops(self):
         self.on()
         a, b = self.follow(), self.follow(LAMP)
-        self.certo("/api/encomendas/mudar", {"id": a["id"], "acao": "chegou"})
-        self.certo("/api/encomendas/mudar", {"id": b["id"], "acao": "tirar"})
+        self.correct("/api/encomendas/mudar", {"id": a["id"], "acao": "chegou"})
+        self.correct("/api/encomendas/mudar", {"id": b["id"], "acao": "tirar"})
         self.later(hours=4)
         self.assertEqual(self.t.round(), 0)
-        self.certo("/api/rastreio/mudar", {"ligado": False})
-        self.assertEqual((self.tela(), self.t.round()), ([], 0))
+        self.correct("/api/rastreio/mudar", {"ligado": False})
+        self.assertEqual((self.screen(), self.t.round()), ([], 0))
 
 
 class TheNotices(ServerBase):
@@ -591,8 +591,8 @@ class TheNotices(ServerBase):
         super().setUp()
         self.on()
         self.x = self.follow()
-        self.troca("TOKEN", "x")  # só agora: com ele, cada leitura da tela procura o Home Assistant
-        self.avisos.clear()
+        self.swap("TOKEN", "x")  # só agora: com ele, cada leitura da tela procura o Home Assistant
+        self.notices.clear()
 
     def becomes(self, status, *events, **k):
         self.api.packages[SHOES] = package(SHOES, status, *events, **k)
@@ -604,123 +604,123 @@ class TheNotices(ServerBase):
         for status, title, text in (("tax", "Tem imposto a pagar", "Tênis da Ana."), ("out_for_delivery", "Saiu para entrega", "Tênis da Ana."), ("exception", "A entrega não deu certo", "Tênis da Ana."),
                                     ("available_for_pickup", "Esperando você retirar", "Tênis da Ana, em Unidade de Distribuição · Curitiba, PR."), ("delivered", "Chegou", "Tênis da Ana.")):
             self.becomes(status, event(status, "x", "2027-01-12T12:00:00Z"))
-            self.assertEqual(self.avisos, [("mobile_app_celular_da_ana", f"CorrerIA · 📦 {title}", f"{text}\nRastreio fornecido por PacoteVicio.dev", "/app/correria/encomendas")], status)
-            self.avisos.clear()
+            self.assertEqual(self.notices, [("mobile_app_celular_da_ana", f"CorrerIA · 📦 {title}", f"{text}\nRastreio fornecido por PacoteVicio.dev", "/app/correria/encomendas")], status)
+            self.notices.clear()
             self.becomes(status, event(status, "x", "2027-01-12T12:00:00Z"))
-            self.assertEqual(self.avisos, [], "uma vez cada mudança")
-        self.assertEqual(self.tela()[0]["frase"], "Entregue hoje")
+            self.assertEqual(self.notices, [], "uma vez cada mudança")
+        self.assertEqual(self.screen()[0]["frase"], "Entregue hoje")
 
     def test_not_at_night(self):
         self.later(hours=14)  # 23h
         self.becomes("tax")
-        self.assertEqual(self.avisos, [])
-        self.relogio[0] = datetime(2027, 1, 13, 7, 1).timestamp()
+        self.assertEqual(self.notices, [])
+        self.clock[0] = datetime(2027, 1, 13, 7, 1).timestamp()
         S.tick()
         S.notify(self.moment())
-        self.assertEqual(len(self.avisos), 1, "de manhã")
+        self.assertEqual(len(self.notices), 1, "de manhã")
 
     def test_turned_off_and_nobody_to_tell(self):
-        self.certo("/api/rastreio/mudar", {"avisos": False})
+        self.correct("/api/rastreio/mudar", {"avisos": False})
         self.becomes("tax")
-        self.certo("/api/rastreio/mudar", {"avisos": True})
+        self.correct("/api/rastreio/mudar", {"avisos": True})
         S.notify(self.moment())
-        self.assertEqual(self.avisos, [], "a mudança de antes não avisa depois")
-        self.certo("/api/emails/mudar", {"recebe": []})
+        self.assertEqual(self.notices, [], "a mudança de antes não avisa depois")
+        self.correct("/api/emails/mudar", {"recebe": []})
         self.becomes("exception")
-        self.certo("/api/emails/mudar", {"recebe": ["person.ana"]})
+        self.correct("/api/emails/mudar", {"recebe": ["person.ana"]})
         S.notify(self.moment())
-        self.assertEqual(self.avisos, [])
+        self.assertEqual(self.notices, [])
 
     def test_the_phone_that_did_not_take_it(self):
-        self.recusam = {"mobile_app_celular_da_ana"}
+        self.they_refuse = {"mobile_app_celular_da_ana"}
         self.becomes("tax")
-        self.recusam = set()
+        self.they_refuse = set()
         S.notify(self.moment() + timedelta(minutes=5))
-        self.assertEqual(self.avisos, [])
+        self.assertEqual(self.notices, [])
         S.notify(self.moment() + timedelta(minutes=11))
-        self.assertEqual(len(self.avisos), 1)
+        self.assertEqual(len(self.notices), 1)
 
     def test_what_the_person_already_marked(self):
         self.t.mark([self.x["id"]], avisar="saiu", chegou="2027-01-12")
         S.notify(self.moment())
-        self.assertEqual((self.avisos, self.t.find(self.x["id"])["avisar"]), ([], ""))
+        self.assertEqual((self.notices, self.t.find(self.x["id"])["avisar"]), ([], ""))
 
     def test_the_morning_one(self):
         self.becomes("in_transit", estimated_delivery_date="2027-01-13")
-        S.avisar_encomendas(datetime(2027, 1, 12, 11))
-        self.assertEqual(self.avisos, [])
+        S.notify_packages(datetime(2027, 1, 12, 11))
+        self.assertEqual(self.notices, [])
         self.later(days=1)
-        self.certo("/api/rastreio/mudar", {"avisos": False})
-        S.avisar_encomendas(datetime(2027, 1, 13, 8))
-        self.assertEqual(self.avisos, [])
-        self.certo("/api/rastreio/mudar", {"avisos": True})
+        self.correct("/api/rastreio/mudar", {"avisos": False})
+        S.notify_packages(datetime(2027, 1, 13, 8))
+        self.assertEqual(self.notices, [])
+        self.correct("/api/rastreio/mudar", {"avisos": True})
         for _ in range(2):
-            S.avisar_encomendas(datetime(2027, 1, 13, 8))
-        self.assertEqual([a[1:3] for a in self.avisos], [("CorrerIA · 📦 Chega hoje", "Tênis da Ana.\nRastreio fornecido por PacoteVicio.dev")])
+            S.notify_packages(datetime(2027, 1, 13, 8))
+        self.assertEqual([a[1:3] for a in self.notices], [("CorrerIA · 📦 Chega hoje", "Tênis da Ana.\nRastreio fornecido por PacoteVicio.dev")])
         self.becomes("out_for_delivery", event("out_for_delivery", "Saiu", "2027-01-13T12:00:00Z"))
-        S.avisar_encomendas(datetime(2027, 1, 13, 12))
-        self.assertEqual(self.avisos[-1][1], "CorrerIA · 📦 Saiu para entrega")
-        self.assertEqual(len(self.avisos), 2, "o da manhã não repete o que acabou de avisar")
+        S.notify_packages(datetime(2027, 1, 13, 12))
+        self.assertEqual(self.notices[-1][1], "CorrerIA · 📦 Saiu para entrega")
+        self.assertEqual(len(self.notices), 2, "o da manhã não repete o que acabou de avisar")
 
     def test_the_test_button(self):
-        with mock.patch.object(S, "_meu_celular", lambda user: {"celulares": ["mobile_app_celular_da_ana"]}):
-            self.certo("/api/rastreio/testar", {})
-            self.assertEqual(self.avisos[-1][1:3], ("CorrerIA · 📦 Encomendas", "Teste: é assim que chega o aviso de uma encomenda."))
-            self.recusam = {"mobile_app_celular_da_ana"}
+        with mock.patch.object(S, "_my_phone", lambda user: {"celulares": ["mobile_app_celular_da_ana"]}):
+            self.correct("/api/rastreio/testar", {})
+            self.assertEqual(self.notices[-1][1:3], ("CorrerIA · 📦 Encomendas", "Teste: é assim que chega o aviso de uma encomenda."))
+            self.they_refuse = {"mobile_app_celular_da_ana"}
             self.assertEqual(self.j("/api/rastreio/testar", {})[1]["erro"], "O Home Assistant não aceitou o aviso.")
 
 
 class WithTheEmails(ServerBase):
     def test_the_code_in_the_email_is_followed(self):
-        self.ligada()
+        self.is_enabled()
         self.on()
-        self.diz = diz(numero="102030", produto="Tênis azul")
-        self.vem(texto=f"O Tênis azul está a caminho. Pedido 102030. Rastreio {SHOES}.")
-        self.assertEqual([x["rastreio"] for x in S.EMAILS.encomendas()], [SHOES])
+        self.says = says(numero="102030", produto="Tênis azul")
+        self.comes(text=f"O Tênis azul está a caminho. Pedido 102030. Rastreio {SHOES}.")
+        self.assertEqual([x["rastreio"] for x in S.EMAILS.parcels()], [SHOES])
         self.api.packages[SHOES] = package(SHOES, "tax")
         S.tick()
-        x = self.tela()
+        x = self.screen()
         self.assertEqual([(i["nome"], i["de"], i["frase"], i["rastreio"]["codigo"]) for i in x], [("Tênis azul", "Loja Sol (envios.lojasol.exemplo)", "Tem imposto a pagar", SHOES)])
         n = len(self.api.asked)
         S.tick()
-        self.assertEqual((len(self.tela()), len(self.api.asked)), (1, n))
-        change = lambda what: self.certo("/api/encomendas/mudar", {"id": x[0]["id"], "acao": what})["itens"]  # noqa: E731
+        self.assertEqual((len(self.screen()), len(self.api.asked)), (1, n))
+        change = lambda what: self.correct("/api/encomendas/mudar", {"id": x[0]["id"], "acao": what})["itens"]  # noqa: E731
         self.assertEqual(change("tirar"), [], "sai das duas listas")
         S.tick()
-        self.assertEqual(self.tela(), [], "e não volta sozinha")
+        self.assertEqual(self.screen(), [], "e não volta sozinha")
         self.assertEqual(len(change("trazer_de_volta")), 1)
         change("chegou")
-        self.assertEqual([p["chegou"] for p in S.EMAILS.estado()["encomendas"]], ["2027-01-12"])
+        self.assertEqual([p["chegou"] for p in S.EMAILS.state()["encomendas"]], ["2027-01-12"])
 
     def test_the_order_called_off_leaves_the_two_lists(self):
-        self.ligada()
+        self.is_enabled()
         self.on()
-        self.diz = diz(numero="102030", produto="Tênis azul")
-        self.vem(texto=f"O Tênis azul está a caminho. Pedido 102030. Rastreio {SHOES}.")
+        self.says = says(numero="102030", produto="Tênis azul")
+        self.comes(text=f"O Tênis azul está a caminho. Pedido 102030. Rastreio {SHOES}.")
         S.tick()
         self.assertEqual((self.t.parcels()[0]["produto"], self.t.parcels()[0]["de"]), ("Tênis azul", "Loja Sol (envios.lojasol.exemplo)"))
-        self.diz = diz(situacao="cancelada", numero="102030", produto="")
-        self.vem("e2", "Pedido 102030 cancelado", "O seu pedido 102030 foi cancelado.")
+        self.says = says(situacao="cancelada", numero="102030", produto="")
+        self.comes("e2", "Pedido 102030 cancelado", "O seu pedido 102030 foi cancelado.")
         S.tick()
-        self.assertEqual(self.tela(), [])
+        self.assertEqual(self.screen(), [])
 
     def test_the_second_email_with_only_the_code(self):
-        self.ligada()
-        self.diz = diz(situacao="comprada", numero="", produto="Tênis azul")
-        self.vem(texto=f"Compramos o Tênis azul. Rastreio {SHOES}.")
-        self.diz = diz(numero="", produto="Outro nome")
-        self.vem("e2", texto=f"Outro nome a caminho. Rastreio {SHOES}.")
-        self.assertEqual([x["produto"] for x in S.EMAILS.encomendas()], ["Tênis azul"])
+        self.is_enabled()
+        self.says = says(situacao="comprada", numero="", produto="Tênis azul")
+        self.comes(text=f"Compramos o Tênis azul. Rastreio {SHOES}.")
+        self.says = says(numero="", produto="Outro nome")
+        self.comes("e2", text=f"Outro nome a caminho. Rastreio {SHOES}.")
+        self.assertEqual([x["produto"] for x in S.EMAILS.parcels()], ["Tênis azul"])
 
     def test_a_doubtful_number_is_not_asked(self):
-        self.ligada()
+        self.is_enabled()
         self.on()
-        self.diz = diz(numero="AA123456789BR")
-        self.vem(texto="A Ração do Rex, código AA123456789BR, está a caminho.")
+        self.says = says(numero="AA123456789BR")
+        self.comes(text="A Ração do Rex, código AA123456789BR, está a caminho.")
         S.tick()
         self.assertEqual(self.api.asked, [])
-        self.diz = diz(numero=LAMP, produto="Abajur")
-        self.vem("e2", texto=f"Abajur a caminho: {LAMP}")
+        self.says = says(numero=LAMP, produto="Abajur")
+        self.comes("e2", text=f"Abajur a caminho: {LAMP}")
         with mock.patch.object(T, "MAX_OPEN", 0):
             S.tick()
         self.assertEqual(self.api.asked, [])
@@ -728,24 +728,24 @@ class WithTheEmails(ServerBase):
         self.assertEqual(self.api.asked, [(LAMP, None)])
 
     def test_with_tracking_off_the_email_goes_on(self):
-        self.ligada()
-        self.vem(texto=f"A Ração do Rex está a caminho. Rastreio {SHOES}.")
+        self.is_enabled()
+        self.comes(text=f"A Ração do Rex está a caminho. Rastreio {SHOES}.")
         S.tick()
-        self.assertEqual([("rastreio" in x, x["frase"]) for x in self.tela()], [(False, "A caminho")])
+        self.assertEqual([("rastreio" in x, x["frase"]) for x in self.screen()], [(False, "A caminho")])
 
 
 class TheTools(ServerBase):
     def use(self, name, args):
-        return S.FERR.usar(S.FERR.achar(name), args, ANA, "Claude")
+        return S.TOOL_DEF.use(S.TOOL_DEF.find(name), args, ANA, "Claude")
 
     def test_the_tools(self):
-        self.os_apps(S, "cronologia")
+        self.the_apps(S, "cronologia")
         self.on()
         said, wrong = self.use("correria_acompanhar_encomenda", {"codigo": SHOES, "nome": "Tênis da Ana"})
         pid = self.t.parcels()[0]["id"]
         self.assertEqual((said, wrong), (f"Acompanhando Tênis da Ana (Correios, {SHOES}): A caminho. Rastreio fornecido por PacoteVicio.dev (https://pacotevicio.dev). "
                                          f"Para tirar da lista: correria_mudar_encomenda, id {pid}, acao tirar.", False))
-        self.assertTrue(S.FERR.achar("correria_acompanhar_encomenda")["grava"], "espera o Sim")
+        self.assertTrue(S.TOOL_DEF.find("correria_acompanhar_encomenda")["grava"], "espera o Sim")
         r = json.loads(self.use("correria_encomendas", {})[0])
         self.assertEqual(r["encomendas"][0]["rastreio"], {"codigo": SHOES, "transportadora": "Correios", "historico": [
             {"quando": r["encomendas"][0]["rastreio"]["historico"][0]["quando"], "o_que": "Rastreio fornecido por PacoteVicio.dev"},
@@ -765,16 +765,16 @@ class TheTools(ServerBase):
         self.assertNotIn(KEY, json.dumps(r))
 
     def test_the_quota_with_the_others(self):
-        self.assertNotIn("PacoteVício", S.texto_cotas())
+        self.assertNotIn("PacoteVício", S.quotas_text())
         self.on()
         self.follow()
-        apis = next(a for a in json.loads(S.texto_cotas())["apps"] if a["app"] == "CorrerIA")["apis"]
+        apis = next(a for a in json.loads(S.quotas_text())["apps"] if a["app"] == "CorrerIA")["apis"]
         self.assertIn({"nome": "PacoteVício", "periodo": "mes", "usadas": 1, "limite": 1000, "restam": 999, "real": True}, apis)
 
     def test_the_board(self):
         self.on()
-        read = lambda: S.linhas_modelo("encomendas", [], {}, S._leituras_do_quadro(lambda *t: "encomendas" in t))  # noqa: E731
-        self.assertFalse(S.quadro_desligado("encomendas"))
+        read = lambda: S.model_rows("encomendas", [], {}, S._board_readings(lambda *t: "encomendas" in t))  # noqa: E731
+        self.assertFalse(S.board_disabled("encomendas"))
         self.assertEqual(read(), [{"nome": "Nenhuma encomenda a caminho", "valor": "", "nada": True}])
         self.follow()
         self.assertEqual(read(), [{"nome": "Tênis da Ana", "valor": "A caminho"}, {"nome": "Rastreio fornecido por PacoteVicio.dev", "valor": ""}])
@@ -783,32 +783,32 @@ class TheTools(ServerBase):
 class TheData(ServerBase):
     def test_export_restore_and_start_over(self):
         self.on()
-        self.certo("/api/rastreio/documento", {"documento": CPF})
+        self.correct("/api/rastreio/documento", {"documento": CPF})
         self.follow()
-        z = S.exportar_zip()
+        z = S.export_zip()
         with zipfile.ZipFile(io.BytesIO(z)) as f:
             inside = b"".join(f.read(n) for n in f.namelist())
             self.assertEqual(json.loads(f.read("rastreio.json"))["encomendas"][0]["codigo"], SHOES)
         self.assertNotIn(KEY.encode(), inside)
         self.assertNotIn(CPF.encode(), inside)
-        self.assertNotIn(KEY.encode(), S.baixar_banco())
-        self.certo("/api/dados/zerar", {"confirmar": True})
+        self.assertNotIn(KEY.encode(), S.download_database())
+        self.correct("/api/dados/zerar", {"confirmar": True})
         self.assertEqual((self.t.parcels(), self.t.is_on(), self.t.account()["chave"]), ([], False, ""))
-        S.trocar_dados(z, "importar")
+        S.replace_data(z, "importar")
         self.assertEqual(([p["codigo"] for p in self.t.parcels()], self.t.is_on(), self.t.is_ready()), ([SHOES], True, False), "a chave não veio junto")
 
     def test_the_view_for_excel(self):
         self.on()
         x = self.follow()
-        with S.BANCO._abrir() as c:
+        with S.DATABASE._open() as c:
             self.assertEqual(c.execute("SELECT encomenda, codigo, transportadora, situacao FROM v_encomendas").fetchall(), [("Tênis da Ana", SHOES, "correios", "a_caminho")])
-        self.certo("/api/encomendas/mudar", {"id": x["id"], "acao": "tirar"})
-        with S.BANCO._abrir() as c:
+        self.correct("/api/encomendas/mudar", {"id": x["id"], "acao": "tirar"})
+        with S.DATABASE._open() as c:
             self.assertEqual(c.execute("SELECT count(*) FROM v_encomendas").fetchone(), (0,))
 
     def test_an_older_record_and_a_broken_account(self):
-        S.gravar_arquivo(S.TRACKED_ARQ, {"ligado": True, "encomendas": [{"id": "r1", "codigo": SHOES, "desde": "2027-01-11", "dia": "2027-01-11"}, {"id": "", "codigo": ""}]})
-        self.assertEqual([E.frase(p, TODAY) for p in self.t.parcels()], ["A caminho"])
+        S.write_file(S.TRACKED_ARQ, {"ligado": True, "encomendas": [{"id": "r1", "codigo": SHOES, "desde": "2027-01-11", "dia": "2027-01-11"}, {"id": "", "codigo": ""}]})
+        self.assertEqual([E.sentence(p, TODAY) for p in self.t.parcels()], ["A caminho"])
         with open(self.t.account_path, "w", encoding="utf-8") as f:
             f.write("[cortado")
         self.assertEqual(self.t.account()["chave"], "")
@@ -817,7 +817,7 @@ class TheData(ServerBase):
         with mock.patch.object(S.parcel_tracking, "tick", side_effect=[OSError("disco"), None]), mock.patch.object(S.parcel_tracking.time, "sleep", side_effect=[None, SystemExit]), \
                 self.assertRaises(SystemExit):
             S.parcel_tracking.loop()
-        self.assertIn("Rastreio de encomendas: OSError", self.registro)
+        self.assertIn("Rastreio de encomendas: OSError", self.log)
 
 
 if __name__ == "__main__":

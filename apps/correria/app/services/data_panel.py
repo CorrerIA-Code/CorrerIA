@@ -14,7 +14,7 @@ import contextlib
 
 # O que entra, nesta ordem; o que não existe fica de fora. O lembrancas.json só vem de um backup antigo: ao voltar, o servidor leva as
 # frases para a memória de todos os apps
-ARQUIVOS = ("config.json", "conversas.json", "mcp.json", "rondas.json", "rondas_minhas.json", "ronda_pulos.json", "lembrancas.json", "uso_ia.json", "youtube.json", "custo_ia.json", "planilhas.json", "emails_gov.json", "agendas.json", "rastreio.json", "paginas.json", "assuntos.json", "radio.json")
+FILES = ("config.json", "conversas.json", "mcp.json", "rondas.json", "rondas_minhas.json", "ronda_pulos.json", "lembrancas.json", "uso_ia.json", "youtube.json", "custo_ia.json", "planilhas.json", "emails_gov.json", "agendas.json", "rastreio.json", "paginas.json", "assuntos.json", "radio.json")
 # O que o Começar do zero apaga: as conversas, as rondas, o Uso da IA, as encomendas, as páginas vigiadas, os assuntos acompanhados, as rádios favoritas e as escolhas das planilhas, dos e-mails do governo e das agendas (o
 # login do Google, a chave do rastreio e o que chegou por e-mail saem junto, pelo servidor, e nunca entram no arquivo). Ficam as configurações e as IAs
 # conectadas. A Memória da IA não é daqui (é de todos os apps, na pasta share): não entra no arquivo nem é apagada.
@@ -22,162 +22,162 @@ DO_ZERO = ("conversas.json", "rondas.json", "rondas_minhas.json", "ronda_pulos.j
 MISNAMED = {"emails_gov.json": "gov_mailbox.json"}  # o nome errado com que umas versões de 29/12/2026 puseram no backup
 MANIFESTO = "correria.json"
 MAX_ZIP = 30 * 1024 * 1024       # o arquivo que chega
-MAX_ARQUIVO = 25 * 1024 * 1024   # cada arquivo dentro dele, aberto
+MAX_FILE = 25 * 1024 * 1024   # cada arquivo dentro dele, aberto
 # Os erros do Importar iguais nos 8 apps
-NAO_E = "Este arquivo não é um backup do CorrerIA. Escolha o arquivo de um Exportar ou de um backup."
-INCOMPLETO = "O arquivo está incompleto ou não é um backup. Baixe de novo e tente outra vez."
-MAX_BACKUPS, MAX_VERSOES = 10, 3
-NOME_RE = re.compile(r"^correria-(\d{4}-\d{2}-\d{2})-(\d{6})(?:-([a-z]+))?\.zip$")
-MOTIVOS = {"importar": "antes de importar", "restaurar": "antes de restaurar", "zero": "antes de começar do zero",
+IS_NOT = "Este arquivo não é um backup do CorrerIA. Escolha o arquivo de um Exportar ou de um backup."
+INCOMPLETE = "O arquivo está incompleto ou não é um backup. Baixe de novo e tente outra vez."
+MAX_BACKUPS, MAX_VERSIONS = 10, 3
+NAME_RE = re.compile(r"^correria-(\d{4}-\d{2}-\d{2})-(\d{6})(?:-([a-z]+))?\.zip$")
+REASONS = {"importar": "antes de importar", "restaurar": "antes de restaurar", "zero": "antes de começar do zero",
            "antiga": "de quando o CorrerIA estava numa versão antiga"}
 
 
-class ErroDados(ValueError):
+class DataError(ValueError):
     """O que dizer à pessoa."""
 
 
-def _abrir_arquivo(caminho):
-    with open(caminho, "rb") as f:
+def _open_file(full_path):
+    with open(full_path, "rb") as f:
         return f.read()
 
 
-def montar_zip(data_dir, versao, agora_iso, fora=(), ler=_abrir_arquivo):
+def build_zip(data_dir, version, now_iso, outside=(), read=_open_file):
     """O .zip com os arquivos que existem em data_dir (menos os de `fora`: os que não abriram). ler(caminho) dá o que há em cada um (alguns moram no
     banco). Devolve os bytes."""
-    saida = io.BytesIO()
-    dentro = []
-    with zipfile.ZipFile(saida, "w", zipfile.ZIP_DEFLATED) as z:
-        for nome in (n for n in ARQUIVOS if n not in fora):
+    exit_ = io.BytesIO()
+    inside = []
+    with zipfile.ZipFile(exit_, "w", zipfile.ZIP_DEFLATED) as z:
+        for name in (n for n in FILES if n not in outside):
             with contextlib.suppress(OSError):
-                z.writestr(nome, ler(os.path.join(data_dir, nome)))
-                dentro.append(nome)
-        z.writestr(MANIFESTO, json.dumps({"app": "correria", "nome": "CorrerIA", "versao": versao, "gravado_em": agora_iso, "arquivos": dentro},
+                z.writestr(name, read(os.path.join(data_dir, name)))
+                inside.append(name)
+        z.writestr(MANIFESTO, json.dumps({"app": "correria", "nome": "CorrerIA", "versao": version, "gravado_em": now_iso, "arquivos": inside},
                                          ensure_ascii=False))
-    return saida.getvalue()
+    return exit_.getvalue()
 
 
-def _do_zip(z, nome):
+def _do_zip(z, name):
     """O texto de um arquivo do .zip, com o tamanho conferido antes de ler: um .zip de poucos KB pode abrir em GB."""
-    if z.getinfo(nome).file_size > MAX_ARQUIVO:
-        raise ErroDados(f"Um arquivo do backup passa de {MAX_ARQUIVO // 1048576} MB, o máximo para importar.")
-    return z.read(nome).decode("utf-8")
+    if z.getinfo(name).file_size > MAX_FILE:
+        raise DataError(f"Um arquivo do backup passa de {MAX_FILE // 1048576} MB, o máximo para importar.")
+    return z.read(name).decode("utf-8")
 
 
-def ler_zip(dados):
-    """Confere um .zip do CorrerIA e devolve ({arquivo: texto}, manifesto). ErroDados diz o que há de errado."""
-    if not dados or len(dados) > MAX_ZIP:
-        raise ErroDados(f"O arquivo passa de {MAX_ZIP // 1048576} MB, o máximo para importar." if dados else "Escolha o arquivo do backup.")
+def read_zip(data):
+    """Confere um .zip do CorrerIA e devolve ({arquivo: texto}, manifesto). DataError diz o que há de errado."""
+    if not data or len(data) > MAX_ZIP:
+        raise DataError(f"O arquivo passa de {MAX_ZIP // 1048576} MB, o máximo para importar." if data else "Escolha o arquivo do backup.")
     try:
-        z = zipfile.ZipFile(io.BytesIO(dados))
-        nomes = z.namelist()
-        if MANIFESTO not in nomes:
-            raise ErroDados(NAO_E)
+        z = zipfile.ZipFile(io.BytesIO(data))
+        names = z.namelist()
+        if MANIFESTO not in names:
+            raise DataError(IS_NOT)
         man = json.loads(_do_zip(z, MANIFESTO))
         if not isinstance(man, dict) or man.get("app") != "correria":
-            raise ErroDados(NAO_E)
-        arquivos = {}
-        for nome in ARQUIVOS:
-            no_zip = nome if nome in nomes else MISNAMED.get(nome)
-            if no_zip not in nomes:
+            raise DataError(IS_NOT)
+        files = {}
+        for name in FILES:
+            no_zip = name if name in names else MISNAMED.get(name)
+            if no_zip not in names:
                 continue
-            texto = _do_zip(z, no_zip)
-            if not isinstance(json.loads(texto), dict):
-                raise ErroDados("O arquivo está danificado. Exporte de novo e tente outra vez.")
-            arquivos[nome] = texto
-    except ErroDados:
+            text = _do_zip(z, no_zip)
+            if not isinstance(json.loads(text), dict):
+                raise DataError("O arquivo está danificado. Exporte de novo e tente outra vez.")
+            files[name] = text
+    except DataError:
         raise
     except (zipfile.BadZipFile, zlib.error, ValueError, KeyError, OSError, UnicodeDecodeError):
-        raise ErroDados(INCOMPLETO) from None
-    if "config.json" not in arquivos:
-        raise ErroDados(INCOMPLETO)
-    return arquivos, man
+        raise DataError(INCOMPLETE) from None
+    if "config.json" not in files:
+        raise DataError(INCOMPLETE)
+    return files, man
 
 
-def um_arquivo(dados, nome):
+def one_file(data, name):
     """O texto de um arquivo só de um .zip do CorrerIA, para trazer de volta o que estragou; None quando ele não está
     no .zip ou também não abre."""
     try:
-        with zipfile.ZipFile(io.BytesIO(dados)) as z:
-            if z.getinfo(nome).file_size > MAX_ARQUIVO:
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            if z.getinfo(name).file_size > MAX_FILE:
                 return None
-            texto = z.read(nome).decode("utf-8")
-        return texto if isinstance(json.loads(texto), dict) else None
+            text = z.read(name).decode("utf-8")
+        return text if isinstance(json.loads(text), dict) else None
     except (zipfile.BadZipFile, zlib.error, ValueError, KeyError, OSError):
         return None
 
 
-def aplicar(data_dir, arquivos, gravar, ficam=(), tirar=None):
+def apply(data_dir, files, write, they_stay=(), remove=None):
     """Troca os dados pelos do backup: grava os que vieram e tira os que o backup não tem. ficam: os que continuam como estão."""
-    for nome in (n for n in ARQUIVOS if n not in ficam):
-        caminho = os.path.join(data_dir, nome)
-        if nome in arquivos:
-            gravar(caminho, arquivos[nome])
+    for name in (n for n in FILES if n not in they_stay):
+        full_path = os.path.join(data_dir, name)
+        if name in files:
+            write(full_path, files[name])
         else:
-            (tirar or _tirar)(caminho)
+            (remove or _remove)(full_path)
 
 
-def zerar(data_dir, tirar=None):
-    for nome in DO_ZERO:
-        (tirar or _tirar)(os.path.join(data_dir, nome))
+def reset(data_dir, remove=None):
+    for name in DO_ZERO:
+        (remove or _remove)(os.path.join(data_dir, name))
 
 
-def _tirar(caminho):
+def _remove(full_path):
     with contextlib.suppress(OSError):
-        os.remove(caminho)
+        os.remove(full_path)
 
 
-def nome_do_arquivo(agora=None, motivo=""):
-    t = time.localtime(agora if agora is not None else time.time())
-    return f"correria-{time.strftime('%Y-%m-%d-%H%M%S', t)}{'-' + motivo if motivo else ''}.zip"
+def name_of_file(now=None, reason=""):
+    t = time.localtime(now if now is not None else time.time())
+    return f"correria-{time.strftime('%Y-%m-%d-%H%M%S', t)}{'-' + reason if reason else ''}.zip"
 
 
-def guardar(pasta, dados, maximo, agora=None, motivo=""):
+def stash(folder, data, maximum, now=None, reason=""):
     """Grava um .zip em pasta e fica com os `maximo` mais novos do mesmo jeito: os automáticos (sem motivo) e os de antes de uma mudança (com motivo)
     contam à parte, e uma cópia automática nunca tira a de antes. Devolve o nome."""
-    os.makedirs(pasta, exist_ok=True)
-    nome = nome_do_arquivo(agora, motivo)
-    caminho = os.path.join(pasta, nome)
-    tmp = f"{caminho}.{os.getpid()}.{secrets.token_hex(4)}.tmp"  # dois ao mesmo tempo não gravam no mesmo .tmp
+    os.makedirs(folder, exist_ok=True)
+    name = name_of_file(now, reason)
+    full_path = os.path.join(folder, name)
+    tmp = f"{full_path}.{os.getpid()}.{secrets.token_hex(4)}.tmp"  # dois ao mesmo tempo não gravam no mesmo .tmp
     with open(tmp, "wb") as f:
-        f.write(dados)
+        f.write(data)
         f.flush()
         os.fsync(f.fileno())
     os.chmod(tmp, 0o600)
-    os.replace(tmp, caminho)
-    de_antes = bool(motivo)
-    for velho in [x["nome"] for x in listar(pasta) if bool(NOME_RE.match(x["nome"]).group(3)) == de_antes][maximo:]:
-        _tirar(os.path.join(pasta, velho))
-    return nome
+    os.replace(tmp, full_path)
+    from_before = bool(reason)
+    for stale in [x["nome"] for x in list_items(folder) if bool(NAME_RE.match(x["nome"]).group(3)) == from_before][maximum:]:
+        _remove(os.path.join(folder, stale))
+    return name
 
 
-def listar(pasta):
+def list_items(folder):
     """Os .zip de pasta, do mais novo para o mais velho: [{nome, em (AAAA-MM-DDTHH:MM:SS), tamanho, motivo}]."""
     try:
-        nomes = os.listdir(pasta)
+        names = os.listdir(folder)
     except OSError:
         return []
     out = []
-    for n in nomes:
-        m = NOME_RE.match(n)
+    for n in names:
+        m = NAME_RE.match(n)
         if not m:
             continue
         h = m.group(2)
         try:
-            st = os.stat(os.path.join(pasta, n))
+            st = os.stat(os.path.join(folder, n))
         except OSError:
             continue
-        out.append({"nome": n, "em": f"{m.group(1)}T{h[:2]}:{h[2:4]}:{h[4:]}", "tamanho": st.st_size, "motivo": MOTIVOS.get(m.group(3) or "", ""),
+        out.append({"nome": n, "em": f"{m.group(1)}T{h[:2]}:{h[2:4]}:{h[4:]}", "tamanho": st.st_size, "motivo": REASONS.get(m.group(3) or "", ""),
                     "_ordem": (m.group(1), h, st.st_mtime_ns)})  # dois no mesmo segundo: o gravado por último é o mais novo
     out.sort(key=lambda x: x.pop("_ordem"), reverse=True)
     return out
 
 
-def abrir(pasta, nome):
+def open_(folder, name):
     """Os bytes de um .zip de pasta, pelo nome (só os nomes que o app mesmo dá)."""
-    if not NOME_RE.match(str(nome or "")):
-        raise ErroDados("Não achei esse backup.")
+    if not NAME_RE.match(str(name or "")):
+        raise DataError("Não achei esse backup.")
     try:
-        with open(os.path.join(pasta, nome), "rb") as f:
+        with open(os.path.join(folder, name), "rb") as f:
             return f.read()
     except OSError:
-        raise ErroDados("Não achei esse backup.") from None
+        raise DataError("Não achei esse backup.") from None

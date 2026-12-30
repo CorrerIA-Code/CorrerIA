@@ -1,5 +1,5 @@
 """IN-R03: o que falta preencher (Sem foto, Sem valor e Sem nota, o Falta dos Filtros da tela Itens), na ferramenta de buscar itens do CorrerIA. A
-tela faz a mesma conta (o temNota e o faltaNo do app.js, conferidos no e2e_missing_items com os NOTAS daqui)."""
+tela faz a mesma conta (o has_note e o faltaNo do app.js, conferidos no e2e_missing_items com os NOTAS daqui)."""
 import json
 import unittest
 
@@ -11,7 +11,7 @@ from assistant import definitions_inventaria as definitions  # noqa: E402
 from assistant import values_inventaria as values  # noqa: E402
 
 # (os detalhes do item, os nomes dos anexos, tem a nota?)
-NOTAS = (
+NOTES = (
     ("", [], False),
     ("Madeira de demolição, 1,80 m", [], False),
     ("Nota fiscal · EAN 7891000100103 · Loja Exemplo", [], True),  # o que a leitura de uma nota escreve
@@ -46,85 +46,85 @@ NOTAS = (
 )
 
 
-class Nota(UnitBase):
+class Note(UnitBase):
     def test_tem_nota(self):
-        for detalhes, nomes, tem in NOTAS:
-            it = {"details": detalhes, "anexos": [{"id": f"a{k}", "nome": n} for k, n in enumerate(nomes)]}
-            self.assertIs(definitions.tem_nota(it), tem, (detalhes, nomes))
-        self.assertFalse(definitions.tem_nota({}))
-        self.assertTrue(definitions.tem_nota({"anexos": [{"id": "a"}, None]}), "um anexo sem nome também vale")
+        for details, names, has in NOTES:
+            it = {"details": details, "anexos": [{"id": f"a{k}", "nome": n} for k, n in enumerate(names)]}
+            self.assertIs(definitions.has_note(it), has, (details, names))
+        self.assertFalse(definitions.has_note({}))
+        self.assertTrue(definitions.has_note({"anexos": [{"id": "a"}, None]}), "um anexo sem nome também vale")
 
     def test_falta_no(self):
-        inteiro = {"photos": ["a.jpg"], "value": 10, "details": "Nota fiscal de Loja Exemplo"}
-        self.assertEqual(definitions.falta_no(inteiro), set())
-        self.assertEqual(definitions.falta_no({**inteiro, "photos": []}), {"foto"})
+        integer = {"photos": ["a.jpg"], "value": 10, "details": "Nota fiscal de Loja Exemplo"}
+        self.assertEqual(definitions.missing_in(integer), set())
+        self.assertEqual(definitions.missing_in({**integer, "photos": []}), {"foto"})
         for v in (0, None, ""):
-            self.assertEqual(definitions.falta_no({**inteiro, "value": v}), {"valor"}, v)
-        self.assertEqual(definitions.falta_no({}), {"foto", "valor", "nota"})
+            self.assertEqual(definitions.missing_in({**integer, "value": v}), {"valor"}, v)
+        self.assertEqual(definitions.missing_in({}), {"foto", "valor", "nota"})
 
 
-class DaLeitura(Nota1216):
+class FromReading(Nota1216):
     def test_o_item_que_veio_da_leitura_de_uma_nota_tem_a_nota(self):
-        r = self.pedir(S.r_nfce_salvar, {"emitente": "Loja Exemplo", "data": "20/12/2026", "modelo": "55", "room": "sala",
+        r = self.ask_for(S.r_nfce_save, {"emitente": "Loja Exemplo", "data": "20/12/2026", "modelo": "55", "room": "sala",
                                          "itens": [{"nome": "Luminária de mesa", "destino": "item", "valor": 90, "ean": "7891000100103"}]})
-        self.assertEqual(definitions.falta_no(r["items"][0]), {"foto"})
+        self.assertEqual(definitions.missing_in(r["items"][0]), {"foto"})
 
 
-class Buscar(UnitBase):
+class Fetch(UnitBase):
     def setUp(self):
         super().setUp()
         for it in self.store.data["items"]:  # a casa toda preenchida
             it.update(photos=["sala-1.jpg"], value=100, details="Nota fiscal de Loja Exemplo")
-        self.foto, self.valor, self.nota, self.tudo = self.store.data["items"][:4]
-        self.foto["photos"], self.valor["value"], self.nota["details"] = [], 0, ""
-        self.tudo.update(photos=[], value=0, details="")
+        self.photo, self.value, self.note, self.everything = self.store.data["items"][:4]
+        self.photo["photos"], self.value["value"], self.note["details"] = [], 0, ""
+        self.everything.update(photos=[], value=0, details="")
 
-    def buscar(self, **a):
-        return json.loads(F.chamar("buscar_itens", {"limite": 200, **a}, {"id": "person.ana", "nome": "Ana"}, "Claude"))
+    def fetch(self, **a):
+        return json.loads(F.call_fn("buscar_itens", {"limite": 200, **a}, {"id": "person.ana", "nome": "Ana"}, "Claude"))
 
     def ids(self, **a):
-        return sorted(x["id"] for x in self.buscar(**a)["itens"])
+        return sorted(x["id"] for x in self.fetch(**a)["itens"])
 
-    def de(self, *its):
+    def src(self, *its):
         return sorted(i["id"] for i in its)
 
     def test_cada_falta(self):
-        self.assertEqual(self.ids(falta=["foto"]), self.de(self.foto, self.tudo))
-        self.assertEqual(self.ids(falta=["valor"]), self.de(self.valor, self.tudo))
-        self.assertEqual(self.ids(falta=["nota"]), self.de(self.nota, self.tudo))
+        self.assertEqual(self.ids(falta=["foto"]), self.src(self.photo, self.everything))
+        self.assertEqual(self.ids(falta=["valor"]), self.src(self.value, self.everything))
+        self.assertEqual(self.ids(falta=["nota"]), self.src(self.note, self.everything))
 
     def test_com_mais_de_uma_quem_tem_qualquer_uma(self):
-        self.assertEqual(self.ids(falta=["foto", "nota"]), self.de(self.foto, self.nota, self.tudo))
-        r = self.buscar(falta=["foto", "valor", "nota"])
-        self.assertEqual((r["encontrados"], sorted(x["id"] for x in r["itens"])), (4, self.de(self.foto, self.valor, self.nota, self.tudo)), "o total segue o filtro")
+        self.assertEqual(self.ids(falta=["foto", "nota"]), self.src(self.photo, self.note, self.everything))
+        r = self.fetch(falta=["foto", "valor", "nota"])
+        self.assertEqual((r["encontrados"], sorted(x["id"] for x in r["itens"])), (4, self.src(self.photo, self.value, self.note, self.everything)), "o total segue o filtro")
 
     def test_um_texto_solto_vazio_e_junto_dos_outros_filtros(self):
         self.assertEqual(self.ids(falta="foto"), self.ids(falta=["foto"]))
-        for nada in (None, "", []):
-            self.assertEqual(self.buscar(falta=nada)["encontrados"], len(self.store.data["items"]), nada)
-        self.assertEqual(self.ids(falta=["foto", "valor"], valor_min=1), self.de(self.foto))
+        for nothing_val in (None, "", []):
+            self.assertEqual(self.fetch(falta=nothing_val)["encontrados"], len(self.store.data["items"]), nothing_val)
+        self.assertEqual(self.ids(falta=["foto", "valor"], valor_min=1), self.src(self.photo))
 
     def test_so_os_itens_da_casa(self):
         """Como na tela Itens: um bem e um consumível não entram."""
         self.store.settings["consumiveis"] = True
-        bens, cons = self.store.create_room({"kind": "bens"}), self.store.create_room({"kind": "consumiveis"})
-        self.store.create_items([{"room": bens["id"], "name": "Terreno na serra", "cat": "imoveis"}, {"room": cons["id"], "name": "Café em grãos"}], "Ana")
-        self.assertEqual(self.ids(falta=["foto", "valor", "nota"]), self.de(self.foto, self.valor, self.nota, self.tudo))
+        assets, cons = self.store.create_room({"kind": "bens"}), self.store.create_room({"kind": "consumiveis"})
+        self.store.create_items([{"room": assets["id"], "name": "Terreno na serra", "cat": "imoveis"}, {"room": cons["id"], "name": "Café em grãos"}], "Ana")
+        self.assertEqual(self.ids(falta=["foto", "valor", "nota"]), self.src(self.photo, self.value, self.note, self.everything))
 
     def test_um_pedido_ruim_diz_o_que_vale(self):
-        for ruim in ("fotos", ["foto", "marca"], [1], {"foto": True}, True, 3):
-            with self.assertRaises(values.ErroFerramenta) as cm:
-                self.buscar(falta=ruim)
-            self.assertEqual(str(cm.exception), "falta: foto, valor, nota (uma ou mais).", ruim)
+        for bad in ("fotos", ["foto", "marca"], [1], {"foto": True}, True, 3):
+            with self.assertRaises(values.ToolError) as cm:
+                self.fetch(falta=bad)
+            self.assertEqual(str(cm.exception), "falta: foto, valor, nota (uma ou mais).", bad)
 
     def test_com_os_itens_da_casa_desligados_o_campo_some(self):
-        campos = lambda: next(f for f in definitions.lista(so_ligadas=True) if f["nome"] == "buscar_itens")["entrada"]["properties"]  # noqa: E731
-        self.assertEqual(campos()["falta"]["items"]["enum"], ["foto", "valor", "nota"])
+        fields = lambda: next(f for f in definitions.item_list(only_enabled=True) if f["nome"] == "buscar_itens")["entrada"]["properties"]  # noqa: E731
+        self.assertEqual(fields()["falta"]["items"]["enum"], ["foto", "valor", "nota"])
         self.store.settings["itens"] = False
-        self.assertNotIn("falta", campos())
-        with self.assertRaises(values.ErroFerramenta) as cm:
-            self.buscar(falta=["foto"])
-        self.assertEqual(str(cm.exception), definitions.DESLIGADO["areas"])
+        self.assertNotIn("falta", fields())
+        with self.assertRaises(values.ToolError) as cm:
+            self.fetch(falta=["foto"])
+        self.assertEqual(str(cm.exception), definitions.DISABLED["areas"])
 
 
 if __name__ == "__main__":

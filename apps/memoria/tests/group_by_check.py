@@ -30,7 +30,7 @@ def texts(loc):
     return [" ".join(t.split()) for t in loc.all_inner_texts()]
 
 
-HORAS = ["Manhã", "Tarde", "Noite", "Sem horário"]
+HOURS = ["Manhã", "Tarde", "Noite", "Sem horário"]
 
 # Em cada linha de botões dos filtros, os botões do mesmo tamanho e a linha até a borda da grade, sem vão no fim (toda linha, também a última: o
 # botão que sobra sozinho ocupa a linha toda)
@@ -60,11 +60,11 @@ with sync_playwright() as p:
         pg.wait_for_timeout(500)
         a.locator("nav .tab", has_text="Blocos").click()
         pg.wait_for_timeout(500)
-        n_blocos = a.locator(".shelf .cover:not(.add)").count()
+        n_blocks = a.locator(".shelf .cover:not(.add)").count()
         # Na primeira vez, no celular, os três começam fechados, com o que vale ao lado, e um toque abre
-        topo = [a.locator(s) for s in ("#blocos-filtros", "#blocos-agrupar", "#blocos-ver")]
-        check([x.get_attribute("aria-expanded") for x in topo] == ["false"] * 3 and all("·" in x.inner_text() for x in topo) and a.locator(".agrupar-seg").count() == 0, f"{tag}: na primeira vez, Filtros, Agrupar por e Ver como fechados, com o que vale ao lado")
-        for x in topo:
+        top = [a.locator(s) for s in ("#blocos-filtros", "#blocos-agrupar", "#blocos-ver")]
+        check([x.get_attribute("aria-expanded") for x in top] == ["false"] * 3 and all("·" in x.inner_text() for x in top) and a.locator(".agrupar-seg").count() == 0, f"{tag}: na primeira vez, Filtros, Agrupar por e Ver como fechados, com o que vale ao lado")
+        for x in top:
             x.click()
             pg.wait_for_timeout(200)
         ops = texts(a.locator(".agrupar-seg:not(.ver-seg) button"))
@@ -77,12 +77,12 @@ with sync_playwright() as p:
         fb, gb = filt.bounding_box(), a.locator("#blocos-agrupar").bounding_box()
         check(abs(fb["height"] - gb["height"]) < 1 and pg.evaluate("(e) => getComputedStyle(e).fontSize", filt.element_handle()) == "15px", f"{tag}: Filtros e Agrupar por do mesmo tamanho, 15 px")
         # Os botões dos filtros descem de linha, todos dentro da largura, do mesmo tamanho, nada rola para o lado
-        fora = pg.evaluate("""(app) => { const r = app.shadowRoot; const out = [];
+        outside = pg.evaluate("""(app) => { const r = app.shadowRoot; const out = [];
           for (const row of r.querySelectorAll('.alto-lista .who-filter, .alto-lista .cat-filter')) {
             const b = row.getBoundingClientRect(); if (row.scrollWidth > row.clientWidth + 1) out.push('rola');
             for (const p of row.querySelectorAll('.pick')) { const c = p.getBoundingClientRect(); if (c.left < b.left - 1 || c.right > b.right + 1) out.push(p.textContent.trim()); } }
           return out; }""", a.element_handle())
-        check(not fora, f"{tag}: os filtros cabem na largura, sem rolar ({fora})")
+        check(not outside, f"{tag}: os filtros cabem na largura, sem rolar ({outside})")
         fill_ok(pg, a, tag)
         filt.click()
         pg.wait_for_timeout(200)
@@ -96,11 +96,11 @@ with sync_playwright() as p:
         # Horário
         a.locator(".agrupar-seg:not(.ver-seg) button", has_text="Horário").click()
         pg.wait_for_timeout(300)
-        nomes = texts(a.locator(".shelf-grp:not(.seu-dia, .arquivados) .grp-h b"))
-        check(nomes and all(n in HORAS for n in nomes) and nomes == sorted(nomes, key=HORAS.index), f"{tag}: Horário: na ordem do dia ({nomes})")
-        conta = [int(t.split()[0]) for t in texts(a.locator(".shelf-grp:not(.seu-dia, .arquivados) .grp-n"))]
-        capas = [g.locator(".cover").count() for g in a.locator(".shelf-grp:not(.seu-dia, .arquivados)").all()]
-        check(conta == capas and sum(capas) >= n_blocos, f"{tag}: quantos no título ({conta}), cada bloco em cada período em que abre")
+        names = texts(a.locator(".shelf-grp:not(.seu-dia, .arquivados) .grp-h b"))
+        check(names and all(n in HOURS for n in names) and names == sorted(names, key=HOURS.index), f"{tag}: Horário: na ordem do dia ({names})")
+        account = [int(t.split()[0]) for t in texts(a.locator(".shelf-grp:not(.seu-dia, .arquivados) .grp-n"))]
+        covers = [g.locator(".cover").count() for g in a.locator(".shelf-grp:not(.seu-dia, .arquivados)").all()]
+        check(account == covers and sum(covers) >= n_blocks, f"{tag}: quantos no título ({account}), cada bloco em cada período em que abre")
         check(a.locator(".nova-bloco").count() == 0, f"{tag}: sem o Novo bloco no fim: o + da barra cria")
         pg.screenshot(path=str(SHOTS / f"agrupar-hora-{scheme}-{w}.png"), full_page=True)
         # Em Blocos, o + cria um bloco
@@ -117,8 +117,8 @@ with sync_playwright() as p:
         pg.wait_for_timeout(300)
         check(a.locator('.shelf-grp .grp-h[style*="--c"]').count() >= 1, f"{tag}: Categoria: o ícone na cor da categoria")
         # Cada grupo é um cartão, com a borda e os cantos do .panel; o Abrir tudo e o Fechar tudo ao lado da busca (ou numa linha fina)
-        estilo = "(s => [s.borderTopWidth, s.borderTopLeftRadius, s.backgroundColor])(getComputedStyle(el))"
-        check(a.locator(".shelf-grp").first.evaluate(f"el => {estilo}") == a.locator(".panel.alto-lista").evaluate(f"el => {estilo}"), f"{tag}: o grupo é um cartão")
+        style = "(s => [s.borderTopWidth, s.borderTopLeftRadius, s.backgroundColor])(getComputedStyle(el))"
+        check(a.locator(".shelf-grp").first.evaluate(f"el => {style}") == a.locator(".panel.alto-lista").evaluate(f"el => {style}"), f"{tag}: o grupo é um cartão")
         check(a.locator(".dobrar-tudo").count() == 1, f"{tag}: o Abrir tudo e o Fechar tudo em Blocos")
         # um grupo fecha pelo título
         g0 = a.locator(".shelf-grp").first
@@ -153,20 +153,20 @@ with sync_playwright() as p:
         pg.wait_for_timeout(300)
         # O Nenhum é um grupo só, Blocos, com todos os blocos, e o Abrir tudo à vista
         g = a.locator(".shelf-grp:not(.seu-dia, .arquivados)")
-        check(g.count() == 1 and "Blocos" in g.locator(".grp-h b").inner_text() and a.locator(".shelf-grp .cover:not(.add)").count() == n_blocos, f"{tag}: de volta ao Nenhum, num cartão só")
+        check(g.count() == 1 and "Blocos" in g.locator(".grp-h b").inner_text() and a.locator(".shelf-grp .cover:not(.add)").count() == n_blocks, f"{tag}: de volta ao Nenhum, num cartão só")
         check(a.locator(".busca-linha > .dobrar-tudo:not([hidden])").count() == 1, f"{tag}: o Abrir tudo também com o Nenhum")
         # O Procurar bloco à vista também com um bloco só, com o Abrir tudo e o Fechar tudo à direita dele
         a.evaluate("(el) => { el._data = { ...el._data, blocks: el._data.blocks.filter((b) => b.id === 'ideias00001') }; el.requestUpdate(); }")
         pg.wait_for_timeout(400)
         a.locator(".agrupar-seg:not(.ver-seg) button", has_text="Horário").click()
         pg.wait_for_timeout(400)
-        campo, dob = a.locator(".busca-linha #busca-blocos"), a.locator(".busca-linha > .dobrar-tudo")
-        check(a.evaluate("(el) => el._allBlocks().length") == 1 and campo.is_visible(), f"{tag}: 1.70.0: com um bloco só, o Procurar bloco à vista")
-        cb, db = campo.bounding_box(), dob.bounding_box() if dob.is_visible() else None
+        field, dob = a.locator(".busca-linha #busca-blocos"), a.locator(".busca-linha > .dobrar-tudo")
+        check(a.evaluate("(el) => el._allBlocks().length") == 1 and field.is_visible(), f"{tag}: 1.70.0: com um bloco só, o Procurar bloco à vista")
+        cb, db = field.bounding_box(), dob.bounding_box() if dob.is_visible() else None
         check(db is not None and db["x"] >= cb["x"] + cb["width"] and abs((db["y"] + db["height"] / 2) - (cb["y"] + cb["height"] / 2)) < 2 and db["x"] + db["width"] <= w,
               f"{tag}: 1.70.0: o Abrir tudo e o Fechar tudo à direita da busca, na mesma linha ({cb}, {db})")
         check(a.locator(".page > .dobrar-linha").count() == 0, f"{tag}: 1.70.0: sem a linha fina sozinha")
-        campo.fill("zzz")
+        field.fill("zzz")
         pg.wait_for_timeout(300)
         check(a.locator(".busca-nada p").inner_text().strip() == "Nada com esse nome. Tente outra palavra." and a.locator(".busca-nada button").inner_text().strip() == "Limpar", f"{tag}: 1.70.0: a busca diz quando nada casa, com o Limpar")
         a.locator(".busca-linha .busca-x").click()

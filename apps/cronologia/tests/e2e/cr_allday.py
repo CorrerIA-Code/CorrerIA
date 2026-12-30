@@ -29,10 +29,11 @@ async def main():
             check(loose == 0, f"{scheme}: none loose on the page")
             texts = [" ".join(t.split()) for t in await chips.all_inner_texts()]
             end = today + datetime.timedelta(days=2)
+            until = f"até {end.day} {MON[end.month - 1]}" + (f" {end.year}" if end.year != today.year else "")
             check(any(t == "Torre Azul" for t in texts), f"{scheme}: one that ends today, just its name")
             await chips.filter(has_text="o dia todo").click(); await A.wait_for_timeout(300)
             texts = [" ".join(t.split()) for t in await chips.all_inner_texts()]
-            check(any(t.startswith("Rio de Pedra: o caminho do vale") and t.endswith(f"até {end.day} {MON[end.month - 1]}") for t in texts), f"{scheme}: a stay of 3 days says until when ({texts})")
+            check(any(t.startswith("Rio de Pedra: o caminho do vale") and t.endswith(until) for t in texts), f"{scheme}: a stay of 3 days says until when ({texts})")
             check("Ilha dos Ventos Deluxe (Loja Sol) Giveaway" in texts and not any("o dia todo" in t for t in texts), f"{scheme}: +N o dia todo shows the others ({len(texts)})")
             check(await card.locator(".add-line", has_text="Evento hoje").count() == 1, f"{scheme}: with Evento hoje")
             await card.screenshot(path=f"{SP}/shots/crad-{scheme}.png")

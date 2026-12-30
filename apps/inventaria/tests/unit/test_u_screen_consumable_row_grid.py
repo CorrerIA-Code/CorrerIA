@@ -7,23 +7,23 @@ from _boot import helpers
 WEB = os.path.join(os.path.dirname(__file__), "..", "..", "app", "web")
 
 
-def ler(nome):
-    with open(os.path.join(WEB, nome), encoding="utf-8") as f:
+def read(name):
+    with open(os.path.join(WEB, name), encoding="utf-8") as f:
         return f.read().replace("\r\n", "\n")
 
 
-class Tela1174_2(unittest.TestCase):
+class Screen1174_2(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.js = helpers.screen_source()
-        cls.css = ler("style.css")
+        cls.css = read("style.css")
 
     def test_a_data_fora_dos_botoes(self):
-        self.assertIn('return html`<li class="ia-li dur-li"><a class="irow" href="${href}">${head}</a>${ivBtn}<div class="iacts durs">${passos}${bt("linha-comprei"', self.js)
+        self.assertIn('return html`<li class="ia-li dur-li"><a class="irow" href="${href}">${head}</a>${ivBtn}<div class="iacts durs">${steps}${bt("linha-comprei"', self.js)
         self.assertNotIn('<div class="iacts durs">${ivBtn}', self.js)
 
     def test_a_grade_com_subgrid(self):
-        for regra in (
+        for rule_def in (
             ".ilist > li.ia-li.dur-li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-rows: 1fr auto auto 1fr auto;",
             ".ilist > li.ia-li.dur-li > .irow { grid-column: 1; grid-row: 1 / 5; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: subgrid;",
             ".ilist > li.ia-li.dur-li > .irow > .ib { grid-row: 2 / 4; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid;",
@@ -34,15 +34,15 @@ class Tela1174_2(unittest.TestCase):
             ".ilist > li.ia-li.dur-li > .iacts { grid-column: 1 / -1; grid-row: 5; margin: 0; padding: 0 2px 10px; justify-content: flex-end;",
             ".iacts .iv .val, .dur-li > .iv-btn .val { font:",
         ):
-            self.assertIn(regra, self.css)
+            self.assertIn(rule_def, self.css)
         # estreita (o celular e a linha das duas colunas do computador): os botões na linha 5, na largura toda
         for ini in ("@media (max-width: 680px) {", "@container linha (max-width: 540px) {"):
-            bloco = self.css[self.css.index(ini):]
-            bloco = bloco[:bloco.index("\n}\n")]
-            self.assertIn(".ilist > li.ia-li.dur-li > .iacts { grid-column: 1 / -1; grid-row: 5; margin: 0; }", bloco)
+            block = self.css[self.css.index(ini):]
+            block = block[:block.index("\n}\n")]
+            self.assertIn(".ilist > li.ia-li.dur-li > .iacts { grid-column: 1 / -1; grid-row: 5; margin: 0; }", block)
 
     def test_o_nome_no_titulo_do_substituir(self):
-        j = self.js[self.js.index("function openSubstituir(it) {"):]
+        j = self.js[self.js.index("function openReplace(it) {"):]
         j = j[:3000]
         self.assertIn('label: `Substituir ${it.name}`', j)
         self.assertIn('<h2>${dlgT("swap", it.name)}</h2>', j)

@@ -1,10 +1,10 @@
 // O menu da folha: quando ela aparece, mudar de bloco, copiar, o link e apagar. Mixed into <memoria-app>.
 import { html, nothing } from "../../vendor/lit-all.min.js";
-import { SENHA_SAI, WIFI_DA_VISITA } from "./wifi.js";
+import { PASSWORD_GOES, VISIT_WIFI } from "./wifi.js";
 import { plural, clip, firstLine, enterKey } from "../helpers/util.js";
-import { linksToText, normalizeUrl, semFotos } from "../../../rootfs/app/helpers/links.js";
-import { appendLink, semMarcados } from "../../../rootfs/app/helpers/writing.js";
-import { juntar } from "../../../rootfs/app/data/merge.js";
+import { linksToText, normalizeUrl, noPhotos } from "../../../rootfs/app/helpers/links.js";
+import { appendLink, withoutMarked } from "../../../rootfs/app/helpers/writing.js";
+import { doMerge } from "../../../rootfs/app/data/merge.js";
 import { DURATIONS, fmtDur, periodTimes, normTime } from "../../../rootfs/app/services/schedule.js";
 import { icon, periodOf } from "../core/keys.js";
 
@@ -72,7 +72,7 @@ export const EditPage = (Base) => class extends Base {
    */
   _durPick(value, onPick) {
     // Outro tempo: as horas e depois os minutos, nas janelas do select-sheet.js, como o + Horário; escolhido, fica marcado com o tempo (1 h 30)
-    const outro = value && !DURATIONS.includes(value);
+    const other = value && !DURATIONS.includes(value);
     const boxes = (el) => el.closest(".field").querySelectorAll("select.tp-box");
     const open = (ev) => {
       const [h, m] = boxes(ev.currentTarget);
@@ -86,7 +86,7 @@ export const EditPage = (Base) => class extends Base {
       <span class="flabel" id="dur-l">${icon("hourglass", "lbl-ic")}Fica no Agora</span>
       <div class="chip-row grid dur-pick" data-sc-grade role="radiogroup" aria-labelledby="dur-l">
         ${DURATIONS.map((d) => html`<button class="pick ${value === d ? "on" : ""}" role="radio" aria-checked=${value === d ? "true" : "false"} @click=${() => onPick(d)}>${icon(d ? "hourglass" : "arrow-right-left")}<span>${d ? fmtDur(d) : "Até o próximo"}</span></button>`)}
-        <button class="pick ${outro ? "on" : ""}" role="radio" aria-checked=${outro ? "true" : "false"} @click=${open}>${icon(outro ? "hourglass" : "plus")}<span>${outro ? fmtDur(value) : "Outro tempo"}</span></button>
+        <button class="pick ${other ? "on" : ""}" role="radio" aria-checked=${other ? "true" : "false"} @click=${open}>${icon(other ? "hourglass" : "plus")}<span>${other ? fmtDur(value) : "Outro tempo"}</span></button>
       </div>
       <select class="tp-box" tabindex="-1" aria-label="Horas" @change=${(e) => {
         this._dpHour = e.target.value;
@@ -134,16 +134,16 @@ export const EditPage = (Base) => class extends Base {
     if (!page) return;
     this._openConfirm({
       title: "Apagar esta folha?",
-      text: `${page.text.trim() ? `“${clip(firstLine(linksToText(page.text)), 60)}”` : this._wifiDa(id) ? "A folha do Wi-Fi" : "A folha em branco"} será apagada.${this._wifiDa(id) ? ` ${SENHA_SAI}` : ""}`,
+      text: `${page.text.trim() ? `“${clip(firstLine(linksToText(page.text)), 60)}”` : this._wifiOf(id) ? "A folha do Wi-Fi" : "A folha em branco"} será apagada.${this._wifiOf(id) ? ` ${PASSWORD_GOES}` : ""}`,
       label: "Apagar folha",
       danger: true,
       run: () => {
         this._closeSheet();
         const backup = { ...(this._page(id) || page) };
-        const wifi = this._wifiDa(id);
+        const wifi = this._wifiOf(id);
         if (!this._deletePage(id)) return;
         this._haptic("medium");
-        this._showToast("Folha apagada", { label: "Desfazer", run: () => this._desfazApagar(backup, wifi) });
+        this._showToast("Folha apagada", { label: "Desfazer", run: () => this._undoDelete(backup, wifi) });
       },
     });
   }
@@ -160,8 +160,8 @@ export const EditPage = (Base) => class extends Base {
       ${this._sheetHead("Adicionar link")}
       <label class="field">
         <span class="flabel">${icon("link", "lbl-ic")}Link</span>
-        <textarea class="grow" rows="1" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" data-obrigatorio="url" aria-required="true" aria-invalid=${f.error || this._falta === "url" ? "true" : "false"} .value=${f.url} placeholder="https://…" aria-label="Link" @input=${(e) => this._setForm({ url: e.target.value, error: "" })} @keydown=${(e) => enterKey(e) && (e.preventDefault(), this._addLink())}></textarea>
-        ${f.error || this._falta === "url" ? html`<span class="field-error" role="alert">${f.error || "Escreva o link."}</span>` : nothing}
+        <textarea class="grow" rows="1" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" data-obrigatorio="url" aria-required="true" aria-invalid=${f.error || this._missing === "url" ? "true" : "false"} .value=${f.url} placeholder="https://…" aria-label="Link" @input=${(e) => this._setForm({ url: e.target.value, error: "" })} @keydown=${(e) => enterKey(e) && (e.preventDefault(), this._addLink())}></textarea>
+        ${f.error || this._missing === "url" ? html`<span class="field-error" role="alert">${f.error || "Escreva o link."}</span>` : nothing}
       </label>
       <label class="field">
         <span class="flabel">${icon("pencil", "lbl-ic")}Nome</span>
@@ -174,11 +174,11 @@ export const EditPage = (Base) => class extends Base {
     `;
   }
 
-  async _addLink(outro = false) {
+  async _addLink(other = false) {
     const f = this._form;
     const page = this._page(f.page);
     if (!page) return this._closeSheet();
-    if (!(f.url || "").trim()) return this._recusar("url");
+    if (!(f.url || "").trim()) return this._refuse("url");
     const url = normalizeUrl(f.url);
     if (!url) {
       this._setForm({ error: "Esse link não abre. Use um endereço como https://site.com.br" });
@@ -186,10 +186,10 @@ export const EditPage = (Base) => class extends Base {
     }
     this._putPage({ ...page, text: appendLink(page.text, url, f.name) });
     this._queueSave(page.id, 0);
-    if (outro) {
+    if (other) {
       // O link entra no fim da folha e os campos ficam limpos para o próximo
       this._setForm({ url: "", name: "", error: "" });
-      return this._abriuOutro("");
+      return this._openedOther("");
     }
     this._closeSheet();
     this._haptic("success");
@@ -197,33 +197,33 @@ export const EditPage = (Base) => class extends Base {
   }
 
   /** O Limpar marcados do ⋯ da folha: saem as linhas já marcadas, com o Desfazer. */
-  _limpaMarcados(id) {
+  _clearMarked(id) {
     const page = this._page(id);
-    const antes = page ? page.text : "";
-    const { text, n } = semMarcados(antes);
+    const before = page ? page.text : "";
+    const { text, n } = withoutMarked(before);
     this._closeSheet();
     if (!n) return;
     this._putPage({ ...page, text });
     this._queueSave(id, 0);
     this._haptic("success");
-    this._showToast(n === 1 ? "1 item tirado da folha" : `${n} itens tirados da folha`, { label: "Desfazer", run: () => this._voltaTexto(id, antes, text, "Itens de volta à folha") });
+    this._showToast(n === 1 ? "1 item tirado da folha" : `${n} itens tirados da folha`, { label: "Desfazer", run: () => this._restoreText(id, before, text, "Itens de volta à folha") });
   }
 
   /** O Desfazer do Limpar marcados e do Voltar a uma versão: o texto de `antes` volta, com o que foi escrito depois. */
-  _voltaTexto(id, antes, novo, aviso) {
+  _restoreText(id, before, newItem, notice) {
     const page = this._page(id);
-    const text = page && (page.text === novo ? antes : juntar(novo, antes, page.text));
+    const text = page && (page.text === newItem ? before : doMerge(newItem, before, page.text));
     if (typeof text !== "string") return this._showToast("Não consegui desfazer. A folha mudou depois.");
     this._putPage({ ...page, text });
     this._queueSave(id, 0);
-    this._showToast(aviso);
+    this._showToast(notice);
   }
 
   async _copyPage(id) {
     const page = this._page(id);
     if (!page) return;
     try {
-      await navigator.clipboard.writeText(semFotos(page.text));
+      await navigator.clipboard.writeText(noPhotos(page.text));
       this._showToast("Texto copiado");
     } catch {
       this._showToast("Não consegui copiar");
@@ -243,12 +243,12 @@ export const EditPage = (Base) => class extends Base {
    */
   _renderNotebookRows(f) {
     const st = (this._notebook.blocos || {})[f.id];
-    const tom = st ? (st.estado === "erro" ? "bad" : st.estado === "fila" ? "off" : "ok") : "";
+    const hue = st ? (st.estado === "erro" ? "bad" : st.estado === "fila" ? "off" : "ok") : "";
     return html`<div class="row nb-row">
         <div class="grow">
           <div class="label">${icon("send", "lbl-ic")}Gemini Notebook</div>
           <div class="hint" style="white-space:normal">Guarda o texto das folhas deste bloco no seu notebook do Google.</div>
-          ${f.nb && st ? html`<div class="nb-status ${tom}" role="status"><span class="dot"></span>${st.texto}</div>` : nothing}
+          ${f.nb && st ? html`<div class="nb-status ${hue}" role="status"><span class="dot"></span>${st.texto}</div>` : nothing}
         </div>
         <label class="switch"><input type="checkbox" switch role="switch" .checked=${!!f.nb} @change=${(e) => this._setForm({ nb: e.target.checked })} aria-label="Gemini Notebook" /><span class="track"></span></label>
       </div>
@@ -264,7 +264,7 @@ export const EditPage = (Base) => class extends Base {
   }
 
   /** A opção Gemini Notebook ligada (e salva): o bloco vai ao notebook, como ia o botão; o erro, num aviso. */
-  async _nbMandar(id) {
+  async _nbSend(id) {
     try {
       this._notebook = await this.api.notebookMandar(id);
       this._showToast("Na fila do CorrerIA para o Gemini Notebook");
@@ -282,7 +282,7 @@ export const EditPage = (Base) => class extends Base {
     const blocks = here && here.archived ? [...this._blocks(), here] : this._blocks();
     const f = this._form;
     const times = f.times || [];
-    const marcados = semMarcados(page.text).n;
+    const markedItems = withoutMarked(page.text).n;
     const sorted = (xs) => [...new Set(xs.map(normTime).filter(Boolean))].sort();
     // As escolhas ficam na janela até o Salvar; o Opções (o campo .field que fecha pelo título, como os outros) com o Adicionar link e o Copiar
     // texto; embaixo, o Apagar pequeno e o Salvar
@@ -304,17 +304,17 @@ export const EditPage = (Base) => class extends Base {
             </div>
           </div>`
         : nothing}
-      <div class="field page-opts" data-vazio="Adicionar link, Copiar texto, Versões, ${WIFI_DA_VISITA}${this._temFazer(page) ? ", O que fazer" : ""}${this._temCompras(page) ? ", Lista de compras" : ""}${marcados ? ", Limpar marcados" : ""}">
+      <div class="field page-opts" data-vazio="Adicionar link, Copiar texto, Versões, ${VISIT_WIFI}${this._hasTodo(page) ? ", O que fazer" : ""}${this._hasShopping(page) ? ", Lista de compras" : ""}${markedItems ? ", Limpar marcados" : ""}">
         <span class="flabel">${icon("toggle-right", "lbl-ic")}Opções</span>
         <div class="opt-rows">
           ${/* O nome e, embaixo, o que faz */ ""}
           <button class="menu-row op-dica" @click=${() => this._openLinkSheet(page.id)}>${icon("link")}<span class="op-txt"><b>Adicionar link</b><small>Põe no fim da folha um site que abre num toque.</small></span></button>
           <button class="menu-row op-dica" @click=${() => this._copyPage(page.id)}>${icon("copy")}<span class="op-txt"><b>Copiar texto</b><small>Copia a folha inteira para colar em outro lugar.</small></span></button>
-          <button class="menu-row op-dica" @click=${() => this._openVersoesDaFolha(page.id)}>${icon("archive-restore")}<span class="op-txt"><b>Versões desta folha</b><small>Mostra como ela era antes e volta o texto.</small></span></button>
-          <button class="menu-row op-dica" @click=${() => this._openWifi(page.id)}>${icon("wifi")}<span class="op-txt"><b>${WIFI_DA_VISITA}</b><small>Põe na folha um QR Code: o celular aponta e entra na internet.</small></span></button>
-          ${this._temFazer(page) ? html`<button class="menu-row op-dica" @click=${() => this._openFazer(page.id)}>${icon("list-checks")}<span class="op-txt"><b>O que fazer</b><small>Leva cada linha para a agenda, os remédios ou as tarefas.</small></span></button>` : nothing}
-          ${this._temCompras(page) ? html`<button class="menu-row op-dica" @click=${() => this._openCompras(page.id)}>${icon("shopping-cart")}<span class="op-txt"><b>Pôr na lista de compras</b><small>Leva os itens da folha para a lista do EconomIA.</small></span></button>` : nothing}
-          ${marcados ? html`<button class="menu-row op-dica" @click=${() => this._limpaMarcados(page.id)}>${icon("list-checks")}<span class="op-txt"><b>Limpar marcados</b><small>Tira da folha os itens já marcados.</small></span></button>` : nothing}
+          <button class="menu-row op-dica" @click=${() => this._openSheetVersions(page.id)}>${icon("archive-restore")}<span class="op-txt"><b>Versões desta folha</b><small>Mostra como ela era antes e volta o texto.</small></span></button>
+          <button class="menu-row op-dica" @click=${() => this._openWifi(page.id)}>${icon("wifi")}<span class="op-txt"><b>${VISIT_WIFI}</b><small>Põe na folha um QR Code: o celular aponta e entra na internet.</small></span></button>
+          ${this._hasTodo(page) ? html`<button class="menu-row op-dica" @click=${() => this._openMake(page.id)}>${icon("list-checks")}<span class="op-txt"><b>O que fazer</b><small>Leva cada linha para a agenda, os remédios ou as tarefas.</small></span></button>` : nothing}
+          ${this._hasShopping(page) ? html`<button class="menu-row op-dica" @click=${() => this._openShoppingList(page.id)}>${icon("shopping-cart")}<span class="op-txt"><b>Pôr na lista de compras</b><small>Leva os itens da folha para a lista do EconomIA.</small></span></button>` : nothing}
+          ${markedItems ? html`<button class="menu-row op-dica" @click=${() => this._clearMarked(page.id)}>${icon("list-checks")}<span class="op-txt"><b>Limpar marcados</b><small>Tira da folha os itens já marcados.</small></span></button>` : nothing}
         </div>
       </div>
       ${/* Sem a linha de quando foi escrita e editada (a data de escrita já está no alto da folha) */ ""}

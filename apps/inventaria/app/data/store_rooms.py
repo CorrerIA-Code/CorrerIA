@@ -7,21 +7,21 @@ from services import enabled
 import settings
 
 
-class Comodos:
+class Rooms:
     def _unique_code(self, wanted: str, skip_id=None) -> str:
         return files.free_code(wanted, {r["code"] for r in self.data["rooms"] if r["id"] != skip_id})
 
-    def bens_room(self) -> dict | None:
+    def assets_room(self) -> dict | None:
         """A área Bens: o que não fica dentro de casa (casa, terreno, carro). É um "cômodo" do sistema, fora da lista de cômodos."""
         return next((r for r in self.data["rooms"] if r.get("kind") == "bens"), None)
 
-    def consumiveis_room(self) -> dict | None:
+    def consumables_room(self) -> dict | None:
         """A área Consumíveis (sabão em pó, filtro de café): o que se gasta e se compra de novo. Como a Bens,
         um "cômodo" do sistema fora da lista de cômodos; não conta no patrimônio."""
         return next((r for r in self.data["rooms"] if r.get("kind") == "consumiveis"), None)
 
-    def _ensure_consumiveis(self) -> dict:
-        room = self.consumiveis_room()
+    def _ensure_consumables(self) -> dict:
+        room = self.consumables_room()
         if room:
             return room
         ids = {r["id"] for r in self.data["rooms"]}
@@ -35,8 +35,8 @@ class Comodos:
         self.save()
         return room
 
-    def _ensure_bens(self) -> dict:
-        room = self.bens_room()
+    def _ensure_assets(self) -> dict:
+        room = self.assets_room()
         if room:
             return room
         ids = {r["id"] for r in self.data["rooms"]}
@@ -48,7 +48,7 @@ class Comodos:
         self.data["rooms"].append(room)
         # Imóveis e Veículos na lista de categorias da casa (a lista editada não tinha): só acrescenta, nada muda nos itens
         cats = self.cats()
-        missing = [{"id": c, "name": settings.CATS[c]} for c in settings.BENS_CATS if not any(x["id"] == c for x in cats)]
+        missing = [{"id": c, "name": settings.CATS[c]} for c in settings.ASSET_CATS if not any(x["id"] == c for x in cats)]
         if missing and self.data.get("cats"):
             at = next((i for i, c in enumerate(cats) if c["id"] == "outros"), len(cats))
             self.data["cats"] = cats[:at] + missing + cats[at:]
@@ -59,38 +59,38 @@ class Comodos:
     def create_room(self, body: dict) -> dict:
         with self.lock:
             if body.get("kind") == "bens":  # a área Bens: criada na primeira vez, depois devolve a mesma
-                if not enabled.bens_enabled():
+                if not enabled.assets_enabled():
                     raise settings.ApiError(409, "Os bens estão desligados. Para usar, ligue em Mais › Configurações › Opções.")
-                return self._ensure_bens()
+                return self._ensure_assets()
             if body.get("kind") == "consumiveis":  # a área Consumíveis: criada com o primeiro, depois devolve a mesma
-                if not enabled.consumiveis_enabled():
+                if not enabled.consumables_enabled():
                     raise settings.ApiError(409, "Os consumíveis estão desligados. Para usar, ligue em Mais › Configurações › Opções.")
-                return self._ensure_consumiveis()
-            if not enabled.itens_enabled():
+                return self._ensure_consumables()
+            if not enabled.items_enabled():
                 raise settings.ApiError(409, "Os itens da casa estão desligados. Para usar, ligue em Mais › Configurações › Opções.")
             if body.get("kind"):
                 raise settings.ApiError(400, "Tipo de cômodo inválido.")
             name = clean.text(body.get("name"), 60, "nome do cômodo", required=True)
             code_in = clean.text(body.get("code"), 4, "código") or name
-            room = self._novo_comodo(name, code_in, self._cor(body))  # Sem cor no pedido, a primeira livre (comodos_com_cor, no _normalize_order)
+            room = self._new_room(name, code_in, self._color(body))  # Sem cor no pedido, a primeira livre (rooms_with_color, no _normalize_order)
             self.save()
             return room
 
     @staticmethod
-    def _id_comodo(name: str, ids: set) -> str:
+    def _room_id(name: str, ids: set) -> str:
         rid, n = text.slug(name), 2
         while rid in ids:
             rid, n = f"{text.slug(name)}-{n}", n + 1
         return rid
 
-    def _novo_comodo(self, name: str, code_in: str, cor=None) -> dict:
-        geral = self.room("geral")
+    def _new_room(self, name: str, code_in: str, color=None) -> dict:
+        general = self.room("geral")
         house = [r.get("order", 0) for r in self.data["rooms"] if not r.get("kind")]
         room = {
-            "id": self._id_comodo(name, {r["id"] for r in self.data["rooms"]}), "code": self._unique_code(code_in), "name": name,
+            "id": self._room_id(name, {r["id"] for r in self.data["rooms"]}), "code": self._unique_code(code_in), "name": name,
             # novos cômodos entram no fim da lista, antes de "Geral" (e a área Bens fica sempre depois de todos)
-            "order": (geral.get("order", 0) - 0.5) if geral else max(house or [0]) + 1,
-            "cover": 0, "photos": [], "updatedAt": dates.now_iso(), **({"cor": cor} if cor else {}),
+            "order": (general.get("order", 0) - 0.5) if general else max(house or [0]) + 1,
+            "cover": 0, "photos": [], "updatedAt": dates.now_iso(), **({"cor": color} if color else {}),
         }
         self.data["rooms"].append(room)
         self._normalize_order()
@@ -113,7 +113,7 @@ class Comodos:
                 if code != room["code"] and any(r["code"] == code for r in self.data["rooms"] if r["id"] != rid):
                     raise settings.ApiError(400, f"O código {code} já é usado por outro cômodo.")
                 upd["code"] = code
-            if self._cor(body):  # A cor do cômodo (uma das 12 da paleta)
+            if self._color(body):  # A cor do cômodo (uma das 12 da paleta)
                 upd["cor"] = body["cor"]
             if "photos" in body:
                 photos = []
@@ -150,7 +150,7 @@ class Comodos:
             self.save()
             return self.room(rid)
 
-    def conferir_room(self, rid: str, body: dict) -> dict:
+    def check_room(self, rid: str, body: dict) -> dict:
         """A conferência de um cômodo (room_check.py). de_novo: começa outra (True: sempre; o fim da que a tela mostrava: só se ela ainda é
         a de lá, porque outra pessoa pode já ter começado a nova, e a marca entra nela); marcas: {id: "aqui", "nao" ou ""}; terminar:
         fecha, com o resto ("aqui" ou "nao") para os sem marca. O updatedAt do cômodo fica: quem está com o Editar cômodo aberto não
@@ -159,17 +159,17 @@ class Comodos:
             room = self.room(rid)
             if not room or room.get("kind"):
                 raise settings.ApiError(404, "Este cômodo não existe mais.")
-            ids, agora, conf = room_check.do_comodo(self.data["items"], rid), dates.now_iso(), room.get("conf")
+            ids, now, conf = room_check.of_room(self.data["items"], rid), dates.now_iso(), room.get("conf")
             if not ids:
                 raise settings.ApiError(409, "Este cômodo não tem itens para conferir.")
             try:
-                novo = body.get("de_novo")
-                if novo is True or novo and novo == (conf or {}).get("fim"):
-                    conf = room_check.nova(conf, agora)
+                new_item = body.get("de_novo")
+                if new_item is True or new_item and new_item == (conf or {}).get("fim"):
+                    conf = room_check.new_one(conf, now)
                 if "marcas" in body:
-                    conf = room_check.marca(conf, ids, body["marcas"], agora)
+                    conf = room_check.brand(conf, ids, body["marcas"], now)
                 if body.get("terminar") is True:
-                    conf = room_check.termina(conf, ids, agora, body.get("resto"))
+                    conf = room_check.ends(conf, ids, now, body.get("resto"))
             except ValueError as e:
                 raise settings.ApiError(409, str(e)) from None
             if conf != room.get("conf"):
@@ -191,7 +191,7 @@ class Comodos:
         rooms.sort(key=lambda r: (settings.AREAS.index(r.get("kind")) + 1 if r.get("kind") in settings.AREAS else 0, r.get("order", 0)))
         for n, r in enumerate(rooms):
             r["order"] = n
-        clean.comodos_com_cor(rooms)  # O cômodo novo, o restaurado ou o importado sem cor ganha uma
+        clean.rooms_with_color(rooms)  # O cômodo novo, o restaurado ou o importado sem cor ganha uma
 
     def delete_room(self, rid):
         with self.lock:
@@ -200,9 +200,9 @@ class Comodos:
                 raise settings.ApiError(404, "Este cômodo não existe mais.")
             if any(i["room"] == rid for i in self.data["items"]):
                 raise settings.ApiError(400, "Mova ou apague os itens deste cômodo antes de apagá-lo.")
-            self._marca_seq(room.get("code"), text.num_pos(room.get("lastSeq")))  # um cômodo novo com o mesmo código continua dali
+            self._mark_seq(room.get("code"), text.num_pos(room.get("lastSeq")))  # um cômodo novo com o mesmo código continua dali
             self.data["rooms"].remove(room)
             self._normalize_order()
             self.save()
-            self.apagados.apagou("comodo", [room], lambda d: None)
+            self.deleted.did_delete("comodo", [room], lambda d: None)
             return room

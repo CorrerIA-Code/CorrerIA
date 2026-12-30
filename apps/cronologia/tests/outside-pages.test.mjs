@@ -10,7 +10,7 @@ test("a que veio com o módulo", () => {
   checkPages(DATA);
   usePages(DATA);
   assert.equal(outsidePage("esocial"), "https://www.gov.br/esocial/pt-br");
-  assert.deepEqual(Object.keys(outsidePages()).sort(), ["esocial", "ms365_calendar"], "só as daqui vão para a tela");
+  assert.deepEqual(Object.keys(outsidePages()).sort(), ["esocial", "inmet_page", "ms365_calendar"], "só as daqui vão para a tela");
 });
 
 test("no domínio de sempre ou vazia", () => {

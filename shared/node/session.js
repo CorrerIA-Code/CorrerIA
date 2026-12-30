@@ -5,14 +5,14 @@ import { acceptUpgrade } from "./ws.js";
 
 export class SessionBase {
   /** user: quem abriu; aoConectar: quem avisa a tela que acabou de abrir (o Home Assistant fora, os dados que não abriram). */
-  constructor(ws, user, aoConectar = []) {
+  constructor(ws, user, onConnect = []) {
     this.ws = ws;
     this.user = user;
     this.subs = new Map(); // client subscription id -> {unsubscribe}
     this.vigias = []; // os conjuntos de quem acompanha uma coisa ({session, id}): a tela que fecha sai deles
     ws.on("message", (text) => this.onMessage(text));
     ws.on("close", () => this.dispose());
-    for (const quem of aoConectar) quem.avisar(ws);
+    for (const who of onConnect) who.avisar(ws);
   }
 
   send(obj) {
@@ -49,18 +49,18 @@ export class SessionBase {
     return fn();
   }
 
-  /** A rota de um pedido; o que não existe: desconhecido(id, tipo). */
+  /** A rota de um pedido; o que não existe: unknown(id, tipo). */
   async handle(id, type, msg) {
-    const nao = await this.recusa(type, msg);
-    if (nao) return this.error(id, nao.code, nao.message);
-    const rota = typeof type === "string" && Object.hasOwn(this.rotas, type) ? this.rotas[type] : null;
-    return rota ? rota.call(this, id, type, msg) : this.desconhecido(id, type);
+    const no = await this.recusa(type, msg);
+    if (no) return this.error(id, no.code, no.message);
+    const route = typeof type === "string" && Object.hasOwn(this.rotas, type) ? this.rotas[type] : null;
+    return route ? route.call(this, id, type, msg) : this.unknown(id, type);
   }
   /** Before anything else, also before the copy that restoring and erasing keep: who may not ask for it. */
   async recusa() {
     return null;
   }
-  desconhecido(id, type) {
+  unknown(id, type) {
     this.error(id, "unknown_command", `Comando desconhecido: ${type}`);
   }
 
@@ -79,16 +79,16 @@ export class SessionBase {
 }
 
 /** As telas que chegam no /ws: só as do ingress (permitido(req)) e de quem pode abrir o app (access.js). nova(ws, req): a sessão. */
-export function ouveTelas(server, { permitido, acesso, usuarioDe, log, nova }) {
+export function listenScreens(server, { permitido: isAllowed, acesso: access, usuarioDe: accountOf, log, nova: newOne }) {
   server.on("upgrade", (req, socket, head) => {
     const url = parseUrl(req.url);
-    if (!url || !permitido(req) || url.pathname !== "/ws") {
+    if (!url || !isAllowed(req) || url.pathname !== "/ws") {
       socket.end("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n");
       return;
     }
-    acesso.ligar(socket, usuarioDe(req.headers), () => {
+    access.ligar(socket, accountOf(req.headers), () => {
       const ws = acceptUpgrade(req, socket, head);
-      if (ws) nova(ws, req);
+      if (ws) newOne(ws, req);
       return ws;
     }).catch((err) => (socket.destroy(), log.warn(`Tela: ${err.message}`)));
   });

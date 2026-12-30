@@ -10,16 +10,16 @@ async def body(r, p):
     r.start(search=False)
     r.app.request("PUT", "api/settings", {"consumiveis": True, "cons_comodo": True, "zones": True})
     st, _, area = r.app.request("POST", "api/rooms", {"kind": "bens"})
-    for nome, cat in (("Carro Exemplo", "veiculos"), ("Apartamento Exemplo", "imoveis"), ("Barco Exemplo", "outros")):
-        r.app.request("POST", "api/items", {"room": area["room"]["id"], "name": nome, "cat": cat, "value": 1000})
+    for name, cat in (("Carro Exemplo", "veiculos"), ("Apartamento Exemplo", "imoveis"), ("Barco Exemplo", "outros")):
+        r.app.request("POST", "api/items", {"room": area["room"]["id"], "name": name, "cat": cat, "value": 1000})
     _st, _, cons = r.app.request("POST", "api/rooms", {"kind": "consumiveis"})
-    sala = r.data()["rooms"][0]["id"]
-    for nome, extra in (("Detergente Exemplo", {"dur": 30, "usedIn": [sala]}), ("Sabão Exemplo", {"dur": 15}), ("Esponja Exemplo", {}),
+    living_room = r.data()["rooms"][0]["id"]
+    for name, extra in (("Detergente Exemplo", {"dur": 30, "usedIn": [living_room]}), ("Sabão Exemplo", {"dur": 15}), ("Esponja Exemplo", {}),
                         ("Pano Exemplo", {})):
-        r.app.request("POST", "api/items", {"room": cons["room"]["id"], "name": nome, **extra})
+        r.app.request("POST", "api/items", {"room": cons["room"]["id"], "name": name, **extra})
     b = await r.browser(p)
-    ctx, pg = await r.page(b, "cel", "dark", sem_csp=True)
-    await r.por_dentro(pg, "#/buscar", ".sbar")
+    ctx, pg = await r.page(b, "cel", "dark", without_csp=True)
+    await r.on_the_inside(pg, "#/buscar", ".sbar")
     r.check(await pg.evaluate(INV_FAKE), "a API trocada por dentro")
 
     async def js(expr, arg=None):
@@ -40,7 +40,7 @@ async def body(r, p):
       return true""")
 
     # -- os grupos da busca
-    r.eq(await js("""const res = [], g = (q, como) => { T.LS.set('busca-agrupar', como); return T.gruposDaBusca(q, T.searchItems(q).list).map((x) => x.k); };
+    r.eq(await js("""const res = [], g = (q, como) => { T.LS.set('busca-agrupar', como); return T.searchGroups(q, T.searchItems(q).list).map((x) => x.k); };
         const c1 = g({ tipo: 'consumiveis' }, 'comodo'); res.push(c1.includes('r:' + B.sala), c1.includes('r:'));
         const c2 = g({}, 'comodo'); res.push(c2.includes('a:cons'), c2.includes('a:bens'));
         res.push(g({ tipo: 'consumiveis' }, 'cat').length > 0, g({ tipo: 'casa' }, 'cat').length > 0);
@@ -49,11 +49,11 @@ async def body(r, p):
         res.push(g({ tipo: 'consumiveis' }, 'cat').includes('c-outros'), g({ tipo: 'casa' }, 'cat').includes('outros'));
         T.LS.set('busca-agrupar', ''); return res"""), [True, True, True, True, True, True, True, True, True, True, True, True],
          "gruposDaBusca: por cômodo (o consumível usado num cômodo e o sem cômodo), por categoria (com Outros) e por tipo")
-    r.eq(await js("""const res = [], TIPOS = T.tipos();
-        res.push(toMarkup(T.filtrosVal({ room: 'nao-ha', cat: 'nao-ha' }, TIPOS, 'xx', T.filtrosDe(''))).includes(TIPOS[0][1]));
-        res.push(toMarkup(T.filtrosVal({ room: B.sala }, TIPOS, '', T.filtrosDe(''))).includes(T.D.roomById.get(B.sala).name));
-        res.push(toMarkup(T.filtrosVal({ cat: 'c-outros' }, TIPOS, 'consumiveis', T.filtrosDe('consumiveis'))).includes('Outros'));
-        res.push(toMarkup(T.filtrosVal({}, [], '', { room: false, cats: [] })).includes('Todos os itens'));
+    r.eq(await js("""const res = [], TIPOS = T.kinds();
+        res.push(toMarkup(T.filtersVal({ room: 'nao-ha', cat: 'nao-ha' }, TIPOS, 'xx', T.filtersOf(''))).includes(TIPOS[0][1]));
+        res.push(toMarkup(T.filtersVal({ room: B.sala }, TIPOS, '', T.filtersOf(''))).includes(T.D.roomById.get(B.sala).name));
+        res.push(toMarkup(T.filtersVal({ cat: 'c-outros' }, TIPOS, 'consumiveis', T.filtersOf('consumiveis'))).includes('Outros'));
+        res.push(toMarkup(T.filtersVal({}, [], '', { room: false, cats: [] })).includes('Todos os itens'));
         return res"""), [True, True, True, True], "filtrosVal: o tipo que não há, o cômodo, a categoria e nada")
     r.eq(await js("""const res = [];
         res.push(T.searchItems({ tipo: 'consumiveis', cat: 'c-outros' }).list.length > 0, T.searchItems({ tipo: 'casa', cat: 'outros' }).list.length > 0);
@@ -81,8 +81,8 @@ async def body(r, p):
 
     # -- o Alterar dos itens da casa
     r.eq(await js("""Flimpa(); location.hash = '#/buscar'; await dorme(200); const res = [];
-        T.SEL = new Set(); T.SEL_TELA = 'vendas'; res.push(T.selEdit());
-        T.SEL = new Set([B.carro, B.det]); T.SEL_TELA = 'search'; T.selEdit(); res.push(!topo());
+        T.SEL = new Set(); T.SEL_SCREEN = 'vendas'; res.push(T.selEdit());
+        T.SEL = new Set([B.carro, B.det]); T.SEL_SCREEN = 'search'; T.selEdit(); res.push(!topo());
         T.SEL = new Set([B.a, B.b]); T.selEdit(); await dorme(60); const d = topo();
         const room = d.querySelector('input[name="bk-room"][value="' + B.outro + '"]'); room.checked = true; room.dispatchEvent(new Event('change', { bubbles: true }));
         res.push(d.querySelector('#bk-help').hidden);
@@ -107,7 +107,7 @@ async def body(r, p):
 
     # -- o Alterar dos bens
     r.eq(await js("""Flimpa(); const res = [];
-        T.SEL = new Set([B.carro, B.barco]); T.SEL_TELA = 'bens'; T.selEdit(); await dorme(60); let d = topo();
+        T.SEL = new Set([B.carro, B.barco]); T.SEL_SCREEN = 'bens'; T.selEdit(); await dorme(60); let d = topo();
         const o = d.querySelector('input[name="bk-tipo"][value="outro"]'); o.checked = true; o.dispatchEvent(new Event('change', { bubbles: true }));
         const g = d.querySelector('input[name="bk-gar"][value="outra"]'); g.checked = true; g.dispatchEvent(new Event('change', { bubbles: true })); await dorme(30);
         res.push(d.querySelector('[data-ok]').disabled);
@@ -134,7 +134,7 @@ async def body(r, p):
 
     # -- o Alterar dos consumíveis
     r.eq(await js("""Flimpa(); const res = [];
-        T.SEL = new Set([B.det, B.sab, B.esp]); T.SEL_TELA = 'cons'; T.selEdit(); await dorme(60); let d = topo();
+        T.SEL = new Set([B.det, B.sab, B.esp]); T.SEL_SCREEN = 'cons'; T.selEdit(); await dorme(60); let d = topo();
         res.push(d.textContent.includes('Um sem duração'));
         const o = d.querySelector('#bk-dur-n'), ok = d.querySelector('[data-ok]');
         o.value = 'xx'; o.dispatchEvent(new Event('input', { bubbles: true })); res.push(o.getAttribute('aria-invalid'), ok.disabled);

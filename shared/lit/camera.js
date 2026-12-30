@@ -1,6 +1,6 @@
 // A câmera dentro do app (e a do sistema, quando o navegador não deixa) e as fotos que vão para a IA.
-// Cada app diz, no components/camera.js dele: _camOutra (as fotos que não são para a IA), _camDaqui e _camDoNovo (de onde a
-// câmera abriu), _abreIA (a janela que lê as fotos) e _camTexto.
+// Cada app diz, no components/camera.js dele: _camOther (as fotos que não são para a IA), _camFromHere e _camAgain (de onde a
+// câmera abriu), _openIA (a janela que lê as fotos) e _camText.
 import { html, nothing } from "../../vendor/lit-all.min.js";
 import { APP } from "../core/app.js";
 import { prepareImage } from "./basics.js";
@@ -13,15 +13,15 @@ export const CameraBase = (Base) =>
     // ------------------------------------------------------------ camera ("Digitalizar com IA")
 
     /** As fotos que não vão para a IA (as da tarefa, as de uma folha): {usa(fotos), escolhe()}; null: vão. */
-    _camOutra() {
+    _camOther() {
       return null;
     }
     /** A entrada da câmera no histórico fica para a escolha da foto (a janela ou o passo a troca)? */
-    _camDaqui() {
+    _camFromHere() {
       return false;
     }
     /** A câmera abriu da janela de um item novo: ela vira a da IA, sem voltar e pôr outra. */
-    _camDoNovo() {
+    _camAgain() {
       return false;
     }
     /** The entry of the camera in the history. */
@@ -36,11 +36,11 @@ export const CameraBase = (Base) =>
     async _openCamera(opts = {}) {
       const md = navigator.mediaDevices;
       // from the clip of the Conversa (Tirar foto), the photos go to the chat
-      const { chat = false, ...mais } = opts;
-      const outra = this._camOutra(mais);
-      const cam = { shots: [], chat: !!chat, ...mais, flash: 0, appending: !chat && !outra && !!(this._form && this._form.step === "review") };
+      const { chat = false, ...more } = opts;
+      const another = this._camOther(more);
+      const cam = { shots: [], chat: !!chat, ...more, flash: 0, appending: !chat && !another && !!(this._form && this._form.step === "review") };
       if (!md || !md.getUserMedia) {
-        if (this._camSemCamera) return this._camSemCamera(outra, chat);
+        if (this._camWithoutCamera) return this._camWithoutCamera(another, chat);
         // http:// (not the https address): the browser does not let a page use the camera. Say so
         // instead of opening the gallery as if it were the camera.
         this._cam = {
@@ -115,7 +115,7 @@ export const CameraBase = (Base) =>
     async _shoot() {
       const video = this.renderRoot.querySelector(".cam video");
       if (!video || !video.videoWidth || !this._cam || this._cam.shots.length >= 6) return;
-      const max = this._camLado?.(this._cam) || 1800;
+      const max = this._camSide?.(this._cam) || 1800;
       const scale = Math.min(1, max / Math.max(video.videoWidth, video.videoHeight));
       const canvas = document.createElement("canvas");
       canvas.width = Math.round(video.videoWidth * scale);
@@ -131,45 +131,45 @@ export const CameraBase = (Base) =>
     async _useShots() {
       if (!this._cam || !this._cam.shots.length) return;
       const { shots, appending, chat } = this._cam;
-      const outra = this._camOutra(this._cam);
+      const another = this._camOther(this._cam);
       this._cam = { ...this._cam, used: true };
-      const daIA = !chat && !outra;
+      const fromAI = !chat && !another;
       // da janela de um item novo, a entrada da câmera vira a da IA (sem voltar e pôr outra)
-      if (daIA && this._camDoNovo()) {
+      if (fromAI && this._camAgain()) {
         this._closeCamera(true);
-        const abre = this._importDaqui(true);
-        if (abre) await abre;
+        const opens = this._importFromHere(true);
+        if (opens) await opens;
         return this._readImages(shots, false);
       }
       // na janela da IA, a entrada da câmera vira a do passo, e o Voltar volta para as opções
       const st = history.state || {};
-      if (daIA && !appending && this._sheet === APP.janelaIa && !this._parentSheet && st.rvCam && !st.rvStep) {
+      if (fromAI && !appending && this._sheet === APP.janelaIa && !this._parentSheet && st.rvCam && !st.rvStep) {
         this._closeCamera(true);
-        this._passoEntra(true);
+        this._stepEnter(true);
         return this._readImages(shots, false);
       }
       this._closeCamera();
       if (this._popping) await this._popping;
       if (chat) return this._chatAddShots(shots);
-      if (outra) return outra.usa(shots);
-      const abre = this._sheet !== APP.janelaIa && this._abreIA("pick");
-      if (abre) await abre;
+      if (another) return another.usa(shots);
+      const opens = this._sheet !== APP.janelaIa && this._openIA("pick");
+      if (opens) await opens;
       this._readImages(shots, appending && this._form.step === "review");
     }
 
     _cameraFallback() {
       const { appending, chat } = this._cam || {};
-      const outra = this._cam && this._camOutra(this._cam);
-      if (chat || outra) {
+      const another = this._cam && this._camOther(this._cam);
+      if (chat || another) {
         this._closeCamera();
-        return outra ? outra.escolhe() : this._chatAttach("fotos");
+        return another ? another.escolhe() : this._chatAttach("fotos");
       }
-      // a entrada da câmera fica para a escolha da foto (a janela ou o passo a troca); desistindo, sai (_sobraSai)
-      if (!appending && this._camDaqui() && history.state && history.state.rvCam && !history.state.rvStep) {
+      // a entrada da câmera fica para a escolha da foto (a janela ou o passo a troca); desistindo, sai (_leftoverGoes)
+      if (!appending && this._camFromHere() && history.state && history.state.rvCam && !history.state.rvStep) {
         this._closeCamera(true);
         try {
           history.replaceState({ ...history.state, rvCam: false }, "");
-          this._sobra = true;
+          this._leftover = true;
         } catch {
           /* ignore */
         }
@@ -184,16 +184,16 @@ export const CameraBase = (Base) =>
       const c = this._cam;
       if (!c) return nothing;
       const n = c.shots.length;
-      const outra = this._camOutra(c);
-      const titulo = c.chat || outra ? "Tirar foto" : "Digitalizar com IA";
-      const [uma, varias, dica] = outra ? ["foto", "fotos", "Enquadre e toque no botão"] : this._camTexto;
+      const another = this._camOther(c);
+      const title = c.chat || another ? "Tirar foto" : "Digitalizar com IA";
+      const [single, several, hint] = another ? ["foto", "fotos", "Enquadre e toque no botão"] : this._camText;
       return html`
-        <div class="cam" role="dialog" aria-label=${titulo}>
+        <div class="cam" role="dialog" aria-label=${title}>
           <video playsinline muted autoplay></video>
           ${c.flash ? html`<div class="cam-flash" .key=${c.flash}></div>` : nothing}
           <div class="cam-top">
             <button class="cam-btn" aria-label="Fechar" @click=${() => this._closeCamera()}>${icon("x")}</button>
-            <span class="cam-title">${titulo}</span>
+            <span class="cam-title">${title}</span>
             ${c.torchOk
               ? html`<button class="cam-btn ${c.torch ? "on" : ""}" aria-label="Lanterna" @click=${() => this._toggleTorch()}>${icon("zap")}</button>`
               : html`<span class="cam-btn ghost"></span>`}
@@ -205,7 +205,7 @@ export const CameraBase = (Base) =>
                 <button class="btn primary" @click=${() => this._cameraFallback()}>${icon("image")}Escolher foto</button>
               </div>`
             : html`<div class="cam-frame"><i></i><i></i><i></i><i></i></div>
-                <p class="cam-hint">${c.status === "starting" ? "Abrindo a câmera…" : n ? `${plural(n, uma, varias)}. Fotografe outra ou toque em Pronto.` : dica}</p>`}
+                <p class="cam-hint">${c.status === "starting" ? "Abrindo a câmera…" : n ? `${plural(n, single, several)}. Fotografe outra ou toque em Pronto.` : hint}</p>`}
           <div class="cam-bottom">
             <div class="cam-shots">${c.shots.slice(-3).map((s) => html`<img src=${s.url} alt="" width="44" height="44" decoding="async" />`)}${n > 3 ? html`<span>+${n - 3}</span>` : nothing}</div>
             <button class="cam-shutter" aria-label="Fotografar" ?disabled=${c.status !== "live" || n >= 6} @click=${() => this._shoot()}><span></span></button>
@@ -223,9 +223,9 @@ export const CameraBase = (Base) =>
       let files = [...(ev.target.files || [])].filter((f) => !f.type || f.type.startsWith("image/") || isPdf(f)).slice(0, 6);
       ev.target.value = "";
       if (files.some(isPdf)) files = [files.find(isPdf)];
-      if (!files.length) return this._sobraSai();
-      const abre = this._sheet !== APP.janelaIa && this._abreIA("daqui");
-      if (abre) await abre;
+      if (!files.length) return this._leftoverGoes();
+      const opens = this._sheet !== APP.janelaIa && this._openIA("daqui");
+      if (opens) await opens;
       const appending = this._form.step === "review";
       this._setForm({ step: "loading", error: null, loadingText: "Preparando as fotos…", prevStep: appending ? "review" : "pick" });
       const images = [];
@@ -243,7 +243,7 @@ export const CameraBase = (Base) =>
     /** Send photos to the AI. With `appending`, what is found is added to what is under review. */
     _readImages(images, appending) {
       if (this._sheet !== APP.janelaIa || !images.length) return;
-      if (!appending) this._passoEntra(); // o Voltar volta para as opções
+      if (!appending) this._stepEnter(); // o Voltar volta para as opções
       const all = appending ? [...(this._form.images || []), ...images] : (this._releaseImages(), images);
       this._setForm({
         step: "loading",

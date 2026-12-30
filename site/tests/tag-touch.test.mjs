@@ -5,7 +5,7 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { abrir } from "../app/server.js";
+import { open } from "../app/server.js";
 
 const TAG = "etiqueta-de-teste-000a", TOUCH = { codigo: TAG, toque: "toque-de-teste-0001", idade_ms: 0 };
 
@@ -27,7 +27,7 @@ async function site(t, answers) {
   const apps = { cronologia: await fake("cronologia"), inventario: await fake("inventario") };
   const log = console.log, lines = [];
   console.log = (...x) => lines.push(x.join(" "));
-  const s = abrir({ SITE_DADOS: path.join(folder, "data"), SITE_SHARE: path.join(folder, "share"), SITE_MIDIA: path.join(folder, "media"), SITE_ENDERECO: "https://casa.exemplo", SITE_SEM_HTTPS: "1", SITE_CHAVE: "uma-chave-so-deste-site-de-teste",
+  const s = open({ SITE_DADOS: path.join(folder, "data"), SITE_SHARE: path.join(folder, "share"), SITE_MIDIA: path.join(folder, "media"), SITE_ENDERECO: "https://casa.exemplo", SITE_SEM_HTTPS: "1", SITE_CHAVE: "uma-chave-so-deste-site-de-teste",
     SITE_PORTA: "0", SITE_PORTA_PONTE: "0", SITE_ESCUTA: "127.0.0.1", SITE_QUAIS: "cronologia, inventario", SITE_APPS: JSON.stringify(apps) });
   await s.pronto;
   t.after(() => {
@@ -42,9 +42,9 @@ async function site(t, answers) {
   const ana = await s.pessoas.primeira(s.pessoas.convidar(), { nome: "Ana", senha: "uma frase da ana" });
   s.portao.casa.soSite();
   const beto = s.pessoas.cadastrar({ nome: "Beto" });
-  await s.pessoas.aceitar(s.pessoas.convidar(beto, "Beto"), { nome: "Beto", senha: "uma frase do beto" });
+  await s.pessoas.accept(s.pessoas.convidar(beto, "Beto"), { nome: "Beto", senha: "uma frase do beto" });
   const touch = async (login, body = TOUCH, headers = {}) => {
-    const r = await fetch(`http://127.0.0.1:${s.portao.servidor.address().port}/correria/-/api/etiqueta`, { method: "POST", headers: { "content-type": "application/json", ...(login ? { cookie: `correria=${s.pessoas.abrirSessao(login, "Aplicativo no Android")}` } : {}), ...headers }, body: JSON.stringify(body) });
+    const r = await fetch(`http://127.0.0.1:${s.portao.servidor.address().port}/correria/-/api/etiqueta`, { method: "POST", headers: { "content-type": "application/json", ...(login ? { cookie: `correria=${s.pessoas.openSession(login, "Aplicativo no Android")}` } : {}), ...headers }, body: JSON.stringify(body) });
     return [r.status, await r.json()];
   };
   return { came, touch, ana, beto, folder, lines, apps, servers };

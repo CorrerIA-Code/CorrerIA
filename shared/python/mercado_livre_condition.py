@@ -43,7 +43,7 @@ class Conditions:
         return saved if isinstance(saved, dict) else {}
 
     def _save(self, codes):
-        safe_files.gravar(self.path, json.dumps({**codes, "em": self.clock()}))
+        safe_files.write(self.path, json.dumps({**codes, "em": self.clock()}))
 
     def codes(self):
         saved = self._load()

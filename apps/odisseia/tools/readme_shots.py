@@ -5,38 +5,38 @@ import sys
 import threading
 from http.server import ThreadingHTTPServer
 
-RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(RAIZ, "tests"))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tests"))
 import support  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 S = support.S
-SAIDA = os.path.join(RAIZ, "docs")
+EXIT = os.path.join(ROOT, "docs")
 
 
-def casa():
+def home():
     """A mesma casa do dev/run.py."""
-    support.limpar()
-    S.guardar_chave(support.CHAVE)
-    S.guardar_igdb(support.IGDB_ID, support.IGDB_SEGREDO)
-    S.adicionar({"tipo": "serie", "tmdb": 202, "situacao": "quero"}, "person.ana")
-    S.adicionar({"tipo": "filme", "tmdb": 101, "situacao": "quero"}, "person.beto")
-    S.adicionar({"tipo": "serie", "tmdb": 204, "situacao": "visto"}, "person.ana")
-    S.adicionar({"tipo": "filme", "tmdb": 103, "situacao": "visto"}, "")
-    S.adicionar({"tipo": "jogo", "igdb": 701, "situacao": "visto"}, "person.beto")
-    S.adicionar({"tipo": "jogo", "igdb": 703, "situacao": "quero"}, "person.ana")
-    d = S.ler()
-    for tipo, nome in (("filme", "Para ver em família"), ("filme", "Clássicos"), ("serie", "Para ver a dois"), ("jogo", "Para jogar junto")):
-        S.R.mudar_categorias(d, {"acao": "nova", "tipo": tipo, "nome": nome})
-    S.salvar_titulos(d)
-    serie = next(t for t in d["titulos"] if t["tmdb"] == 202)
-    S.mudar_titulo({"acao": "mudar", "id": serie["id"], "campos": {"temp": 1, "ep": 3, "categoria": d["categorias"]["serie"][0]["id"]}})
-    return serie["id"]
+    support.clear()
+    S.store_key(support.KEY)
+    S.store_igdb(support.IGDB_ID, support.IGDB_SECRET)
+    S.add({"tipo": "serie", "tmdb": 202, "situacao": "quero"}, "person.ana")
+    S.add({"tipo": "filme", "tmdb": 101, "situacao": "quero"}, "person.beto")
+    S.add({"tipo": "serie", "tmdb": 204, "situacao": "visto"}, "person.ana")
+    S.add({"tipo": "filme", "tmdb": 103, "situacao": "visto"}, "")
+    S.add({"tipo": "jogo", "igdb": 701, "situacao": "visto"}, "person.beto")
+    S.add({"tipo": "jogo", "igdb": 703, "situacao": "quero"}, "person.ana")
+    d = S.read()
+    for kind, name in (("filme", "Para ver em família"), ("filme", "Clássicos"), ("serie", "Para ver a dois"), ("jogo", "Para jogar junto")):
+        S.R.change_categories(d, {"acao": "nova", "tipo": kind, "nome": name})
+    S.save_titles(d)
+    series = next(t for t in d["titulos"] if t["tmdb"] == 202)
+    S.change_title({"acao": "mudar", "id": series["id"], "campos": {"temp": 1, "ep": 3, "categoria": d["categorias"]["serie"][0]["id"]}})
+    return series["id"]
 
 
 def main():
-    os.makedirs(SAIDA, exist_ok=True)
-    serie = casa()
+    os.makedirs(EXIT, exist_ok=True)
+    series = home()
     srv = ThreadingHTTPServer(("127.0.0.1", 0), S.Handler)
     srv.daemon_threads = True
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -48,22 +48,22 @@ def main():
         pg.goto(url)
         pg.wait_for_selector("#nav [data-v=agora]")
         pg.wait_for_timeout(800)
-        pg.screenshot(path=f"{SAIDA}/agora.png")
+        pg.screenshot(path=f"{EXIT}/agora.png")
         pg.click('#nav [data-a="adicionar"]')
         pg.wait_for_selector(".cartazes .cz")
         pg.wait_for_timeout(800)
-        pg.screenshot(path=f"{SAIDA}/adicionar.png")
+        pg.screenshot(path=f"{EXIT}/adicionar.png")
         pg.keyboard.press("Escape")
         pg.wait_for_selector(".folha", state="detached")
-        pg.click(f'[data-a="abrir"][data-id="{serie}"]')
+        pg.click(f'[data-a="abrir"][data-id="{series}"]')
         pg.wait_for_selector(".folha")
         pg.wait_for_timeout(600)
-        pg.screenshot(path=f"{SAIDA}/titulo.png")
+        pg.screenshot(path=f"{EXIT}/titulo.png")
         pg.keyboard.press("Escape")
         pg.wait_for_selector(".folha", state="detached")
         pg.click("#nav [data-v=vistos]")
         pg.wait_for_timeout(800)
-        pg.screenshot(path=f"{SAIDA}/concluidos.png")
+        pg.screenshot(path=f"{EXIT}/concluidos.png")
         nav.close()
     srv.shutdown()
     print("ok")

@@ -1,5 +1,5 @@
 """O que nem todo modelo do Gemini aceita: o nível de raciocínio e o texto do PDF. Se o modelo pensa, quem diz é a lista que o Google manda com a chave (o thinking do
-/v1beta/models). O resto se descobre no pedido: recusado, ele vai sem os dois, e o que deu certo vale até o CorrerIA reiniciar (o gemini_gerar do provider_apis.py)."""
+/v1beta/models). O resto se descobre no pedido: recusado, ele vai sem os dois, e o que deu certo vale até o CorrerIA reiniciar (o gemini_generate do provider_apis.py)."""
 import re
 
 CHEAPEST = re.compile(r"-lite(?:-|$)")  # os Flash-Lite ficam no nível deles, o mínimo: é o que os faz baratos

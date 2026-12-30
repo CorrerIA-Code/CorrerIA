@@ -32,8 +32,8 @@ SEARCH_TYPES = ("track", "artist", "album", "playlist")
 
 def page_csp(body):
     """A CSP da página: a do YouTube e, só com o Spotify ligado, o tocador (o script e o quadro dele) e as capas."""
-    csp = youtube_player.csp_pagina(body)
-    if not config.ler_config()["spotify_on"]:
+    csp = youtube_player.page_csp(body)
+    if not config.load_config()["spotify_on"]:
         return csp
     # o shared/security.py é igual em todos os apps e não soma nada no script-src
     return csp.replace("script-src 'self'", f"script-src 'self' {SDK}", 1).replace("img-src 'self'", f"img-src 'self' {COVERS}", 1) + f" {SDK}"
@@ -41,8 +41,8 @@ def page_csp(body):
 
 def spotify_ready(c=None):
     """O Spotify vale com a chave dele e a Tela cheia ligadas e o painel do CronologIA com os botões no alto, como o YouTube."""
-    c = c or config.ler_config()
-    panel = state.painel() if c["spotify_on"] and c["cheia"] else None
+    c = c or config.load_config()
+    panel = state.dashboard() if c["spotify_on"] and c["cheia"] else None
     return bool(panel and panel.endswith("&conversa=1"))
 
 
@@ -222,7 +222,7 @@ def spotify_get(path, query, login):
 
 
 def spotify_post(path, c, headers):
-    person, login = screen_chat.pessoa_da_tela(headers)
+    person, login = screen_chat.screen_person(headers)
     accounts, action = context.SPOTIFY, path.removeprefix("/api/spotify/")
     if action == "client":  # só de quem administra, como o forget (access.SO_ADMIN)
         accounts.set_client(c.get("client_id"))
@@ -230,7 +230,7 @@ def spotify_post(path, c, headers):
         accounts.forget()
     elif action == "unlink":
         accounts.unlink(login)
-    elif not config.ler_config()["spotify_on"]:
+    elif not config.load_config()["spotify_on"]:
         raise ValueError("O Spotify da Tela cheia está desligado.")
     elif action == "login":
         return {"url": accounts.login_url(login, person["nome"], c.get("return"))}
@@ -252,7 +252,7 @@ def answer(request, body=None):
     url = urllib.parse.urlparse(request.path)
     try:
         if body is None:
-            return 200, spotify_get(url.path, urllib.parse.parse_qs(url.query), screen_chat.pessoa_da_tela(request.headers)[1])
+            return 200, spotify_get(url.path, urllib.parse.parse_qs(url.query), screen_chat.screen_person(request.headers)[1])
         return 200, spotify_post(url.path, body, request.headers)
     except SpotifyError as e:
         return 400, {"erro": str(e), "codigo": e.code, "wait": e.wait}

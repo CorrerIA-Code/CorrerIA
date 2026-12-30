@@ -6,7 +6,7 @@ import { Inventaria } from "../rootfs/app/integrations/inventaria.js";
 import { tmpDir, fakeLog, httpServer, closedPort, json } from "./_helpers.mjs";
 
 const KEY = "chave-secreta-123";
-const COMODOS = [
+const ROOMS = [
   { id: "cozinha", nome: "Cozinha", itens: 4 },
   { id: "banho-1", nome: "Banheiro social", itens: "2" },
   { id: "bad id", nome: "Inválido" },
@@ -15,7 +15,7 @@ const COMODOS = [
   null,
   { id: "longo", nome: "L".repeat(80), itens: "x" },
 ];
-const ITENS = [
+const ITEMS = [
   { id: "geladeira", nome: "Geladeira", comodo: "cozinha", zona: "Bancada" },
   { id: "chuveiro", nome: "Chuveiro", comodo: "banho-1" },
   { id: "solto", nome: "Furadeira", comodo: null, zona: null },
@@ -52,7 +52,7 @@ function share(info) {
 }
 
 function inv({ info = { url: srv.url, chave: KEY, versao: "1.15.0" }, rooms = true, items = false, r = {} } = {}) {
-  routes = { "/api/integracao/comodos": [200, { versao: "1.15.0", comodos: COMODOS }], "/api/integracao/itens": [200, { itens: ITENS }], ...r };
+  routes = { "/api/integracao/comodos": [200, { versao: "1.15.0", comodos: ROOMS }], "/api/integracao/itens": [200, { itens: ITEMS }], ...r };
   const log = fakeLog();
   let changes = 0;
   const flags = { rooms, items };
@@ -288,33 +288,33 @@ describe("Inventaria: no answer (the apps start together after a power cut)", ()
   it("asks again in 5, 15 and 30 s; an answer brings the rooms and stops it", async () => {
     mock.timers.enable({ apis: ["setTimeout"] });
     const { i, changes } = inv({ info: { url: "http://inventario", chave: KEY } });
-    let fora = true;
+    let outside = true;
     const f = mock.method(globalThis, "fetch", async () => {
-      if (fora) throw new Error("fetch failed");
-      return { ok: true, status: 200, json: async () => ({ versao: "1.15.0", comodos: COMODOS }) };
+      if (outside) throw new Error("fetch failed");
+      return { ok: true, status: 200, json: async () => ({ versao: "1.15.0", comodos: ROOMS }) };
     });
-    const depois = async (ms) => {
+    const after = async (ms) => {
       mock.timers.tick(ms);
       await i.busy;
       return f.mock.callCount();
     };
     await i.refresh();
     assert.deepEqual([i.state.erro, i.state.comodos.length], ["O InventarIA não respondeu. Espere um pouco e tente de novo.", 0]);
-    assert.deepEqual([await depois(4999), await depois(1), await depois(15000)], [1, 2, 3]);
-    fora = false;
-    assert.equal(await depois(30000), 4);
+    assert.deepEqual([await after(4999), await after(1), await after(15000)], [1, 2, 3]);
+    outside = false;
+    assert.equal(await after(30000), 4);
     assert.deepEqual([i.state.erro, i.state.comodos.length, changes()], [null, 4, 2]);
-    assert.equal(await depois(600000), 4);
+    assert.equal(await after(600000), 4);
   });
   it("the items that do not answer count too; an answer with an error does not", async () => {
     mock.timers.enable({ apis: ["setTimeout"] });
     const { i } = inv({ info: { url: "http://inventario", chave: KEY }, items: true });
-    let itens = () => {
+    let items = () => {
       throw new Error("fetch failed");
     };
-    const f = mock.method(globalThis, "fetch", async (url) => (url.endsWith("/itens") ? itens() : { ok: true, status: 200, json: async () => ({ comodos: COMODOS }) }));
+    const f = mock.method(globalThis, "fetch", async (url) => (url.endsWith("/itens") ? items() : { ok: true, status: 200, json: async () => ({ comodos: ROOMS }) }));
     await i.refresh();
-    itens = () => ({ ok: false, status: 500, json: async () => ({}) });
+    items = () => ({ ok: false, status: 500, json: async () => ({}) });
     mock.timers.tick(5000);
     await i.busy;
     assert.equal(f.mock.callCount(), 4, "the rooms and the items, twice");

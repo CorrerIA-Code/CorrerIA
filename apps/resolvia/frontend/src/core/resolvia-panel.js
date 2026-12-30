@@ -2,16 +2,16 @@ import { openTab, openRoom, watchHaPath, haLink } from "./deep-link.js";
 import { paintFieldVals } from "../shared/field-value.js";
 import { aboutPage } from "../shared/about.js";
 import { LitElement, html, nothing } from "../../vendor/lit-all.min.js";
-import { AcessoMixin } from "../shared/access.js";
-import { MemoriaIaMixin } from "../shared/ai-memory.js";
-import { BuscaMixin, altoFechado } from "../shared/search.js";
-import { GuardaMixin } from "../shared/unsaved-changes.js";
-import { DadosAvisoMixin } from "../shared/data-notice.js";
-import { JanelaMixin } from "./window-only.js"; // A janela de cadastro sozinha, no Adicionar do CorrerIA
-import { CronoMixin } from "./cronologia-tasks.js";
-import { ComoSeFazMixin } from "../shared/how-to.js";
-import { FilaMixin } from "./offline-queue.js"; // O que foi anotado ou marcado sem conexão vai quando ela voltar
-import { SalvarMixin } from "./save.js"; // O adicionar, o salvar, o mover e o apagar, e as janelas que esperam o sim do servidor
+import { AccessMixin } from "../shared/access.js";
+import { AiMemoryMixin } from "../shared/ai-memory.js";
+import { SearchMixin, closedTop } from "../shared/search.js";
+import { StoreMixin } from "../shared/unsaved-changes.js";
+import { NoticeDataMixin } from "../shared/data-notice.js";
+import { DialogMixin } from "./window-only.js"; // A janela de cadastro sozinha, no Adicionar do CorrerIA
+import { ChronoMixin } from "./cronologia-tasks.js";
+import { HowToMixin } from "../shared/how-to.js";
+import { QueueMixin } from "./offline-queue.js"; // O que foi anotado ou marcado sem conexão vai quando ela voltar
+import { SaveMixin } from "./save.js"; // O adicionar, o salvar, o mover e o apagar, e as janelas que esperam o sim do servidor
 import { ensureFonts } from "./fonts.js";
 import "../shared/accessibility.js"; // O leitor de tela e a linha que se move pelo teclado (o mesmo arquivo em todos os apps)
 import "../shared/keyboard-keys.js"; // O Tab e as setas no computador (o mesmo arquivo em todos os apps)
@@ -27,17 +27,17 @@ import { SuggestMixin } from "../screens/suggest.js";
 import { RoomsMixin } from "../screens/rooms.js";
 import { ChatMixin } from "../screens/chat-panel.js";
 import { ExternalMixin } from "../components/external.js";
-import { LembrarMixin } from "../components/remind.js";
-import { PassosMixin } from "../components/steps.js";
-import { ConsertosMixin } from "../screens/who-repaired.js";
-import { NoAgoraMixin } from "../screens/now-extras.js";
-import { DividirMixin } from "../components/split-tasks.js";
-import { ChegarMixin } from "../components/on-arrival.js";
+import { RememberMixin } from "../components/remind.js";
+import { StepsMixin } from "../components/steps.js";
+import { RepairsMixin } from "../screens/who-repaired.js";
+import { OnNowMixin } from "../screens/now-extras.js";
+import { SplitMixin } from "../components/split-tasks.js";
+import { ArriveMixin } from "../components/on-arrival.js";
 import { PhotosMixin } from "../components/photos.js";
 import { ChartsMixin } from "../screens/charts.js";
 import { CorreriaMixin } from "../screens/correria.js";
 import { F, has, hexToRgba, keyOf } from "../helpers/util.js";
-import { THEME_KEY, LOCAL_PREFS_KEY, icon, store, LADO_CURTO, INCLUIR_KEY, AGRUPAR_FECHADO_KEY } from "./keys.js";
+import { THEME_KEY, LOCAL_PREFS_KEY, icon, store, SHORT_SIDE, INCLUDE_KEY, GROUP_CLOSED_KEY } from "./keys.js";
 import { FoldsMixin } from "../components/folds.js";
 import { ListsCore } from "./lists.js";
 import { NavigationMixin } from "./navigation.js";
@@ -60,18 +60,18 @@ export { foldKeyOf } from "../shared/folds.js";
 // from config.yaml, put here by the build (frontend/build.mjs); the only place the version is written
 // eslint-disable-next-line no-undef
 // As telas que o painel do Home Assistant pode abrir pelo resto do endereço (/app/<slug>/<caminho>)
-const HA_TELAS = /^\/(minhas-listas|buscar|mais|listas|graficos|relatorio|consertos|sobre|config(\/(integracoes|dados|aparencia|opcoes))?|lista\/todo\.[^/]+)$/;
+const HA_SCREENS = /^\/(minhas-listas|buscar|mais|listas|graficos|relatorio|consertos|sobre|config(\/(integracoes|dados|aparencia|opcoes))?|lista\/todo\.[^/]+)$/;
 const WHO_KEY = "resolvia-busca-quem";
 
 /** The icon of a confirmation (its title and its button), by what the button does. */
 
-class ResolviaPanel extends FoldsMixin(ListsCore(NavigationMixin(ReportScreen(AddScreen(CameraMixin(EditItem(EditList(ShellMixin(ListsScreen(ListScreen(SelectionMixin(SearchScreen(SettingsScreen(SettingsAi(FilaMixin(SalvarMixin(ComoSeFazMixin(CronoMixin(JanelaMixin(DadosAvisoMixin(LembrarMixin(ChegarMixin(PassosMixin(ConsertosMixin(DividirMixin(NoAgoraMixin(GuardaMixin(BuscaMixin(MemoriaIaMixin(CorreriaMixin(ChartsMixin(PhotosMixin(ExternalMixin(ChatMixin(RoomsMixin(SuggestMixin(PointsMixin(DataMixin(AcessoMixin(LitElement, "ResolvIA")))))))))))))))))))))))))))))))))))))))) {
+class ResolviaPanel extends FoldsMixin(ListsCore(NavigationMixin(ReportScreen(AddScreen(CameraMixin(EditItem(EditList(ShellMixin(ListsScreen(ListScreen(SelectionMixin(SearchScreen(SettingsScreen(SettingsAi(QueueMixin(SaveMixin(HowToMixin(ChronoMixin(DialogMixin(NoticeDataMixin(RememberMixin(ArriveMixin(StepsMixin(RepairsMixin(SplitMixin(OnNowMixin(StoreMixin(SearchMixin(AiMemoryMixin(CorreriaMixin(ChartsMixin(PhotosMixin(ExternalMixin(ChatMixin(RoomsMixin(SuggestMixin(PointsMixin(DataMixin(AccessMixin(LitElement, "ResolvIA")))))))))))))))))))))))))))))))))))))))) {
   static properties = {
     _ladoCurto: { state: true }, // A barra lateral recolhida
     _photoView: { state: true }, // A photo of a task opened big
     _fotoNao: { state: true }, // Why it did not open
-    _busca: { state: true }, // A busca rápida aberta ({chave: texto})
-    _sair: { state: true }, // A pergunta «Salvar as mudanças?»
+    _search: { state: true }, // A busca rápida aberta ({chave: texto})
+    _leaving: { state: true }, // A pergunta «Salvar as mudanças?»
     hass: { attribute: false },
     narrow: { type: Boolean },
     route: { attribute: false },
@@ -86,7 +86,7 @@ class ResolviaPanel extends FoldsMixin(ListsCore(NavigationMixin(ReportScreen(Ad
     _toast: { state: true },
     _query: { state: true },
     _sideQ: { state: true }, // O Procurar das listas da barra lateral
-    _falta: { state: true }, // O campo obrigatório que o Salvar recusou vazio (a borda vermelha)
+    _missing: { state: true }, // O campo obrigatório que o Salvar recusou vazio (a borda vermelha)
     _searchDone: { state: true },
     _searchRooms: { state: true },
     _searchEquips: { state: true },
@@ -111,12 +111,12 @@ class ResolviaPanel extends FoldsMixin(ListsCore(NavigationMixin(ReportScreen(Ad
 
   constructor() {
     super();
-    this._busca = {};
+    this._search = {};
     /** Buscar: the lists folded on this visit (open again each time Buscar is entered) */
     this._searchShut = new Set();
     // Buscar › Incluir: closed or open (kept), and De quem é ("" = everyone's lists)
-    this._incluirShut = altoFechado(store.get(INCLUIR_KEY));
-    this._agruparShut = altoFechado(store.get(AGRUPAR_FECHADO_KEY));
+    this._incluirShut = closedTop(store.get(INCLUDE_KEY));
+    this._agruparShut = closedTop(store.get(GROUP_CLOSED_KEY));
     // O app abre sempre em quem está usando (null); outra escolha vale até fechar o app
     this._searchWho = null;
     store.set(WHO_KEY, null); // (a escolha guardada antes da 2.72.0 sai do aparelho)
@@ -128,9 +128,9 @@ class ResolviaPanel extends FoldsMixin(ListsCore(NavigationMixin(ReportScreen(Ad
     this._prefsLoaded = false;
     this._prefsRemote = false;
     // ?novo=item&janela=1 (o Adicionar do CorrerIA): só a janela de cadastro, e o histórico na memória da página (antes de qualquer entrada)
-    this._janelaLer();
+    this._dialogRead();
     // a janela de cadastro espera as preferências (as listas ocultas): o fim do _loadPrefs
-    this._prefsPronto = new Promise((r) => { this._prefsFim = r; });
+    this._prefsPronto = new Promise((r) => { this._prefsEnd = r; });
     // Coming back from a page of the server (the Relatório), the app loads again: it opens where it was (the place is in the history entry), not at
     // the start
     this._path = (history.state && history.state.rvPath) || "";
@@ -166,7 +166,7 @@ class ResolviaPanel extends FoldsMixin(ListsCore(NavigationMixin(ReportScreen(Ad
 
   connectedCallback() {
     super.connectedCallback();
-    this._ladoCurto = store.get(LADO_CURTO, false) === true;
+    this._ladoCurto = store.get(SHORT_SIDE, false) === true;
     this.toggleAttribute("lado-curto", this._ladoCurto);
     ensureFonts();
     // Cor do dia: past midnight, the color of the new day (and the dates) without a reload
@@ -192,9 +192,9 @@ class ResolviaPanel extends FoldsMixin(ListsCore(NavigationMixin(ReportScreen(Ad
     if (t && t.closest && t.closest("input, textarea, select, [contenteditable]")) return;
     e.preventDefault();
     // O Procurar da tela em que a pessoa está; sem ele (e no Agora, que leva até lá), a busca de sempre
-    const raiz = this.renderRoot;
-    const aqui = raiz && raiz.querySelectorAll ? [...raiz.querySelectorAll(".page .search-box input, .page .busca-rapida input")].find((i) => i.offsetWidth) : null;
-    if (aqui) aqui.focus();
+    const root = this.renderRoot;
+    const here = root && root.querySelectorAll ? [...root.querySelectorAll(".page .search-box input, .page .busca-rapida input")].find((i) => i.offsetWidth) : null;
+    if (here) here.focus();
     else this._toSearch();
   };
 
@@ -249,16 +249,16 @@ class ResolviaPanel extends FoldsMixin(ListsCore(NavigationMixin(ReportScreen(Ad
         this._loadPoints();
         this._loadRooms();
         this._loadExternal();
-        this._loadPassos();
-        this._loadDaTarefa();
-        this._loadFolhas();
-        this._loadChegar();
-        this._loadConsertos();
+        this._loadSteps();
+        this._loadFromTask();
+        this._loadSheets();
+        this._loadArrive();
+        this._loadRepairs();
         this._loadPhotos();
       }
       if (!this._filaAberta) {
         this._filaAberta = true;
-        this._filaDepois(1500); // O que ficou esperando da outra vez
+        this._queueLater(1500); // O que ficou esperando da outra vez
       }
       if (!this._rulesUnsub && this.isConnected) this._subscribeRules();
       if (!this._dataUnsub && this.isConnected) this._subscribeData();
@@ -267,29 +267,29 @@ class ResolviaPanel extends FoldsMixin(ListsCore(NavigationMixin(ReportScreen(Ad
         this._loadVoice();
       }
       this._syncSubscriptions();
-      const antes = changed.get("hass");
-      this._refreshPolled(antes);
+      const before = changed.get("hass");
+      this._refreshPolled(before);
       // Home Assistant is back: the AI and the Falar, read while it was away, said «Sem conexão»
-      if (antes && antes.ha === false && this.hass.ha) {
+      if (before && before.ha === false && this.hass.ha) {
         this._refreshAi();
         this._loadVoice(true);
       }
-      if (antes && ((antes.ha === false && this.hass.ha) || (antes.connected === false && this.hass.connected))) this._voltou();
+      if (before && ((before.ha === false && this.hass.ha) || (before.connected === false && this.hass.connected))) this._cameBack();
     }
     this._dark = this._isDark();
     this._L = this.hass ? this._computeLists() : [];
   }
 
-  _dadosEntendido() {
+  _dataUnderstood() {
     return this._data().entendi();
   }
 
   updated(changed) {
     this.toggleAttribute("dark", this._dark);
     this._overSync();
-    this._buscaConfig();
-    this._cfgPares(); // As Configurações em linhas de dois no computador (search.js)
-    this._realcarDepois(this._query); // o termo marcado depois de a tela parar de mudar (search.js)
+    this._searchConfig();
+    this._cfgPairs(); // As Configurações em linhas de dois no computador (search.js)
+    this._highlightLater(this._query); // o termo marcado depois de a tela parar de mudar (search.js)
     this._markTabs();
     this._applyFolds();
     this._applyFieldFolds();
@@ -297,7 +297,7 @@ class ResolviaPanel extends FoldsMixin(ListsCore(NavigationMixin(ReportScreen(Ad
     requestAnimationFrame(() => paintFieldVals(this.renderRoot));
     this._chatAfterRender();
     this._repLoad(); // A parte do relatório, na tela do relatório
-    this._janelaVer(); // Os avisos da janela de cadastro sozinha (pronto, fechou)
+    this._dialogView(); // Os avisos da janela de cadastro sozinha (pronto, fechou)
     const view = this._view();
     if (view.name === "graficos" && this.hass) this._histLoad(); // Os gráficos de tendência (charts.js)
     // an address of Mais before 2.37 (/mais/dados): the new one in its place (/config/dados)
@@ -321,18 +321,18 @@ class ResolviaPanel extends FoldsMixin(ListsCore(NavigationMixin(ReportScreen(Ad
         this._loadPoints();
         this._loadRooms();
         this._loadExternal();
-        this._loadPassos();
-        this._loadDaTarefa();
-        this._loadFolhas();
-        this._loadChegar();
-        this._loadConsertos();
+        this._loadSteps();
+        this._loadFromTask();
+        this._loadSheets();
+        this._loadArrive();
+        this._loadRepairs();
         this._loadPhotos();
         this._loadUsage();
         this._loadCorreria();
       }
       if (tab === "dados") this._loadBackups();
     }
-    if (changed.has("_path") && view.name === "sobre") this._loadNovidades();
+    if (changed.has("_path") && view.name === "sobre") this._loadNews();
     // Buscar: the lists of the results open again each time Buscar is entered (Incluir is kept, 2.68.0)
     // The link of a round (_openRoom) keeps only that room open while the Buscar is on the screen
     if (changed.has("_path") && this._view().name !== "search") this._openRoom = "";
@@ -386,8 +386,8 @@ class ResolviaPanel extends FoldsMixin(ListsCore(NavigationMixin(ReportScreen(Ad
       else this._toggleField(lab);
     });
     // A janela de cadastro sozinha (o Adicionar do CorrerIA): nada de abas nem de links do Home Assistant
-    if (this._janela) {
-      this._janelaComeca();
+    if (this._dialog) {
+      this._dialogStart();
       return;
     }
     // the alert of Prazos (Avisar o que vence hoje) opens the app on Sugestões
@@ -402,12 +402,12 @@ class ResolviaPanel extends FoldsMixin(ListsCore(NavigationMixin(ReportScreen(Ad
     if (!this._inHA()) {
       this._stopHaPath = watchHaPath((p) => {
         // Também as telas da barra lateral (a aba nova do botão do meio do mouse); O /relatorio é uma delas
-        const to = haLink(p) || (p === "/agora" ? { path: "", room: "" } : HA_TELAS.test(p) ? { path: p, room: "" } : null);
+        const to = haLink(p) || (p === "/agora" ? { path: "", room: "" } : HA_SCREENS.test(p) ? { path: p, room: "" } : null);
         if (!to) return;
         // /novo/item (o CorrerIA sem a tela do app): o app normal, com a janela de cadastro aberta
-        if (to.novo) return void this._novoPeloCaminho(to.novo);
-        if (to.tarefa) return void this._tarefaPeloCaminho(to.tarefa);
-        if (to.ir) return void window.abreCaminho.ir(to.ir, this._mapaTelas()); // O Abrir da Conversa do CorrerIA
+        if (to.novo) return void this._newByPath(to.novo);
+        if (to.tarefa) return void this._taskByPath(to.tarefa);
+        if (to.ir) return void window.abreCaminho.ir(to.ir, this._screenMap()); // O Abrir da Conversa do CorrerIA
         if (to.room) {
           this._openRoom = to.room;
           this._searchGroup = "comodo";
@@ -444,62 +444,62 @@ class ResolviaPanel extends FoldsMixin(ListsCore(NavigationMixin(ReportScreen(Ad
       this._prefs = store.get(LOCAL_PREFS_KEY, { lists: {}, app: {} });
       this._prefsRemote = false;
     }
-    this._prefsFim();
+    this._prefsEnd();
   }
 
   /** A janela de cadastro (o Adicionar do CorrerIA e o /novo/item) abre com as listas e as preferências já lidas. */
-  async _novoPronto() {
+  async _newReady() {
     await this._prefsPronto;
     // Com o item do InventarIA no endereço, espera os itens chegarem (até 4 s), para ele já vir escolhido
-    for (let i = 0; i < 40 && this._janela && this._janela.equip && this._rooms === undefined && this.hass && this.hass.resolvia; i++) await new Promise((r) => setTimeout(r, 100));
+    for (let i = 0; i < 40 && this._dialog && this._dialog.equip && this._rooms === undefined && this.hass && this.hass.resolvia; i++) await new Promise((r) => setTimeout(r, 100));
     // Um item cadastrado agora lá não está na última leitura: lê de novo, para ele vir escolhido
     const inv = this._rooms;
-    if (this._janela && this._janela.equip && inv && (inv.equips_on || inv.bens_on) && !this._equipOf(this._janela.equip)) await Promise.race([this._loadRooms("resolvia/rooms/refresh"), new Promise((r) => setTimeout(r, 4000))]);
+    if (this._dialog && this._dialog.equip && inv && (inv.equips_on || inv.bens_on) && !this._equipOf(this._dialog.equip)) await Promise.race([this._loadRooms("resolvia/rooms/refresh"), new Promise((r) => setTimeout(r, 4000))]);
     // A tarefa a editar, com os itens da lista dela já lidos (até 4 s)
-    for (let i = 0; i < 40 && this._janela && this._janela.editar && this.hass && !(this._list(this._janela.lista) || {}).items; i++) await new Promise((r) => setTimeout(r, 100));
+    for (let i = 0; i < 40 && this._dialog && this._dialog.editar && this.hass && !(this._list(this._dialog.lista) || {}).items; i++) await new Promise((r) => setTimeout(r, 100));
     await this.updateComplete;
   }
 
   /** /tarefa/<lista>:<uid ou nome> (o id das ferramentas; o Procurar do CorrerIA), como o toque na tarefa. */
-  async _tarefaPeloCaminho(id) {
-    const [, lista, chave] = /^(todo\.[a-z0-9_]+):([^]+)$/.exec(id) || [];
-    const lida = () => this._L.length && (!lista || !this._list(lista) || this._list(lista).items);
-    await this._novoPronto();
-    for (let i = 0; i < 80 && !lida(); i++) await new Promise((r) => setTimeout(r, 100)); // as listas chegam depois da tela
-    const l = lista && this._list(lista);
+  async _taskByPath(id) {
+    const [, itemList, key] = /^(todo\.[a-z0-9_]+):([^]+)$/.exec(id) || [];
+    const read = () => this._L.length && (!itemList || !this._list(itemList) || this._list(itemList).items);
+    await this._newReady();
+    for (let i = 0; i < 80 && !read(); i++) await new Promise((r) => setTimeout(r, 100)); // as listas chegam depois da tela
+    const l = itemList && this._list(itemList);
     const items = (l && l.items) || [];
-    const item = items.find((x) => keyOf(x) === chave) || items.find((x) => x.summary === chave);
-    if (item) return this._abreTarefa(l, item);
-    this._showToast(lida() ? "Esta tarefa não existe mais." : "Não consegui abrir a tarefa. Tente de novo.");
+    const item = items.find((x) => keyOf(x) === key) || items.find((x) => x.summary === key);
+    if (item) return this._openTask(l, item);
+    this._showToast(read() ? "Esta tarefa não existe mais." : "Não consegui abrir a tarefa. Tente de novo.");
   }
 
   /** O + desta tela: o Item, na lista da tela (numa lista, ela; fora, a última usada). A Lista (a Nova lista). */
-  _novoAbre(tipo) {
-    if (tipo === "lista") return this._openNovaLista();
+  _newOpen(kind) {
+    if (kind === "lista") return this._openNewList();
     // A janela da tarefa, pelo uid ou pelo nome; sem ela (já resolvida, apagada), a janela vazia diz o porquê
-    if (this._janela && this._janela.editar) {
-      const l = this._list(this._janela.lista);
-      const it = this._tarefaDaJanela(l, this._janela.editar);
+    if (this._dialog && this._dialog.editar) {
+      const l = this._list(this._dialog.lista);
+      const it = this._dialogTask(l, this._dialog.editar);
       if (it && has(l.features, F.UPDATE)) this._openEdit(l, it);
       return;
     }
     const v = this._view();
     // A Nova tarefa da ficha de um item do InventarIA vem com o item já escolhido (o Onde, Casa ou Bens, e o cômodo saem dele)
-    const eq = this._janela && this._janela.equip;
+    const eq = this._dialog && this._dialog.equip;
     const extra = eq && this._equipsOn() && this._equipOf(eq) ? { equips: [eq] } : {};
     // O nome, o dia e a hora que vieram no endereço (o O que fazer do MemorIA); o prazo, só na lista que guarda
-    const { nome, data, hora } = this._janela || {};
-    const lista = v.name === "list" ? v.id : null;
-    const guarda = data ? this._guardaPrazo({ target: this._listaPraNovo(lista) }) : {};
-    if (nome) extra.summary = nome;
-    if (guarda.dia) Object.assign(extra, { date: data, time: (guarda.hora && hora) || null });
-    this._openAdd(lista, extra);
+    const { nome: name, data, hora: time } = this._dialog || {};
+    const itemList = v.name === "list" ? v.id : null;
+    const stashes = data ? this._storesDueDate({ target: this._listForNew(itemList) }) : {};
+    if (name) extra.summary = name;
+    if (stashes.dia) Object.assign(extra, { date: data, time: (stashes.hora && time) || null });
+    this._openAdd(itemList, extra);
   }
 
   /** A tarefa aberta da lista pelo uid ou, sem ele, pelo nome (a primeira: as de mesmo nome são uma só aqui). */
-  _tarefaDaJanela(l, chave) {
-    const abertas = ((l && l.items) || []).filter((i) => i.status !== "completed");
-    return abertas.find((i) => i.uid === chave) || abertas.find((i) => i.summary === chave) || null;
+  _dialogTask(l, key) {
+    const openOnes = ((l && l.items) || []).filter((i) => i.status !== "completed");
+    return openOnes.find((i) => i.uid === key) || openOnes.find((i) => i.summary === key) || null;
   }
 
   // ------------------------------------------------------------ navigation
@@ -508,20 +508,20 @@ class ResolviaPanel extends FoldsMixin(ListsCore(NavigationMixin(ReportScreen(Ad
     return !!this.route;
   }
 
-  get _folhasTipo() {
+  get _sheetsKind() {
     return this.hass.resolvia ? "resolvia/folhas/get" : ""; // O how-to.js
   }
 
-  _abreNoHA(path) {
+  _openHAPath(path) {
     this._openInHA(path);
   }
 
   /** Mais › Configurações › Integrações › MemorIA. */
-  _renderFolhasPanel() {
+  _renderSheetsPanel() {
     if (!this.hass.resolvia) return nothing;
     return html`<div class="panel" id="memoria-app">
       ${this._secHead("book-open", "MemorIA", "Para ligar uma tarefa às anotações da casa.")}
-      ${this._renderFolhasSwitch("Escolha, na tarefa, a folha que explica o passo a passo. Um toque abre a folha na hora de fazer.")}
+      ${this._renderSheetsSwitch("Escolha, na tarefa, a folha que explica o passo a passo. Um toque abre a folha na hora de fazer.")}
     </div>`;
   }
 
@@ -551,14 +551,14 @@ class ResolviaPanel extends FoldsMixin(ListsCore(NavigationMixin(ReportScreen(Ad
       `--rv-accent:${accent.fill};--rv-accent-ink:${dark ? accent.claro || accent.fill : accent.ink};` +
       `--rv-accent-soft:${hexToRgba(accent.fill, dark ? 0.18 : 0.14)};--rv-accent-ink-light:${accent.ink};`;
     // Uma conta só para as duas barras; Com os dados que não abriram, o Agora não mostra nada para contar
-    const atencao = this._janela || this._dadosNaoAbriu() ? 0 : this._agoraAtencao();
+    const attention = this._dialog || this._dataFailedToOpen() ? 0 : this._nowAttention();
     const extras = html`${this._renderSheet()} ${this._renderToast()} ${this._renderCamera()} ${this._renderPhotoView()}
         ${this._canImport()
-          ? html`<input id="rv-photos" class="sr" type="file" accept="image/*,application/pdf" ?multiple=${!this._isHaAndroid()} tabindex="-1" aria-hidden="true" @change=${(e) => this._onFiles(e)} @cancel=${() => this._sobraSai()} />
-              <input id="rv-scan" class="sr" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true" @change=${(e) => this._onFiles(e)} @cancel=${() => this._sobraSai()} />`
+          ? html`<input id="rv-photos" class="sr" type="file" accept="image/*,application/pdf" ?multiple=${!this._isHaAndroid()} tabindex="-1" aria-hidden="true" @change=${(e) => this._onFiles(e)} @cancel=${() => this._leftoverGoes()} />
+              <input id="rv-scan" class="sr" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true" @change=${(e) => this._onFiles(e)} @cancel=${() => this._leftoverGoes()} />`
           : nothing}`;
     // A página é só a janela, sem a barra de baixo, a lateral, o alto e a tela atrás
-    if (this._janela) return html`<div class="root janela" style=${style}>${this._renderJanelaVazia()} ${extras}</div>`;
+    if (this._dialog) return html`<div class="root janela" style=${style}>${this._renderEmptyDialog()} ${extras}</div>`;
     let page;
     if (view.name === "list") page = this._renderList(view.id);
     else if (view.name === "lists") page = this._renderLists();
@@ -566,12 +566,12 @@ class ResolviaPanel extends FoldsMixin(ListsCore(NavigationMixin(ReportScreen(Ad
     else if (view.name === "more") page = this._renderMore();
     else if (view.name === "listas") page = this._renderMoreScreen("Listas", this._listsStatus(), this._renderListsTab());
     // Os Gráficos têm os mesmos números do Relatório: sem os dados, o cartão que diz o que houve
-    else if (view.name === "graficos") page = this._dadosNaoAbriu() ? html`<section class="page">${this._renderPageHead("Gráficos", null, "lateral")}${this._dadosCard()}</section>` : this._renderCharts();
+    else if (view.name === "graficos") page = this._dataFailedToOpen() ? html`<section class="page">${this._renderPageHead("Gráficos", null, "lateral")}${this._cardData()}</section>` : this._renderCharts();
     else if (view.name === "relatorio") page = this._renderReport();
-    else if (view.name === "consertos") page = this._renderMoreScreen("Consertos", this._consertosStatus(), this._renderConsertos());
-    else if (view.name === "sobre") page = this._renderMoreScreen("Sobre", null, aboutPage({ app: "ResolvIA", version: VERSION, novidades: this._novidades }));
+    else if (view.name === "consertos") page = this._renderMoreScreen("Consertos", this._repairsStatus(), this._renderRepairs());
+    else if (view.name === "sobre") page = this._renderMoreScreen("Sobre", null, aboutPage({ app: "ResolvIA", version: VERSION, novidades: this._newsItems }));
     else if (view.name === "config") page = this._renderConfig();
-    else page = this._dadosNaoAbriu() ? html`<section class="page">${this._renderPageHead("Agora", null)}</section>` : this._renderSuggest();
+    else page = this._dataFailedToOpen() ? html`<section class="page">${this._renderPageHead("Agora", null)}</section>` : this._renderSuggest();
 
     return html`
       <div class="root" style=${style}>
@@ -584,10 +584,10 @@ class ResolviaPanel extends FoldsMixin(ListsCore(NavigationMixin(ReportScreen(Ad
             : nothing}
           ${this.hass.connected === false || this.hass.ha === false
             ? html`<div class="offline" role="status">${icon("wifi-off")}<span>Sem conexão com o ${window.appsDoSite.casa().ha ? "Home Assistant" : "site"}. Reconectando…</span></div>`
-            : this._dadosFaixa()}
-          ${this._renderSide(view, atencao)}
+            : this._dataRange()}
+          ${this._renderSide(view, attention)}
           <main @touchstart=${(e) => this._onSwipeStart(e)} @touchend=${(e) => this._onSwipeEnd(e)}>${page}</main>
-          ${this._renderNav(view, atencao)}
+          ${this._renderNav(view, attention)}
         </div>
         ${extras}
       </div>

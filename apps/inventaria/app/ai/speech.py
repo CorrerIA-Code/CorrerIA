@@ -58,17 +58,17 @@ def stt_language(engine: str, fallback: str) -> str:
     return next((x for x in langs if x.lower().startswith("pt")), fallback)
 
 
-def voice_centrais() -> list:
+def voice_centrals() -> list:
     """O Gemini e o ChatGPT
     do CorrerIA na Fala para texto, os que dão para usar (nenhum com a opção CorrerIA desligada aqui; cada um, com a chave lá)."""
-    return [{"engine": ia, "language": "pt-BR", "name": central_ai.IAS[ia], "assistant": ""} for ia in central_ai.FALAS
-            if integrations_apps.correria_enabled() and central_ai.fala(settings.CENTRAL_ARQ, ia)]
+    return [{"engine": ia, "language": "pt-BR", "name": central_ai.AIS[ia], "assistant": ""} for ia in central_ai.SPEECHES
+            if integrations_apps.correria_enabled() and central_ai.speech(settings.HUB_FILE, ia)]
 
 
 def voice_engine():
     """A fala para texto a usar: o Gemini ou o ChatGPT do CorrerIA, se foi o escolhido e dá para usar; senão, a do Home Assistant."""
     sel = store.STORE.settings.get("voice_stt")
-    return (next((x for x in voice_centrais() if x["engine"] == sel), None) if sel in central_ai.FALAS else None) or voice_engine_ha()
+    return (next((x for x in voice_centrals() if x["engine"] == sel), None) if sel in central_ai.SPEECHES else None) or voice_engine_ha()
 
 
 def voice_engine_ha():
@@ -78,7 +78,7 @@ def voice_engine_ha():
     if now - _voice_cache["at"] < 60:
         return _voice_cache["value"]
     sel = store.STORE.settings.get("voice_stt") or ""
-    pipe, engines, mudo = None, [], False
+    pipe, engines, is_muted = None, [], False
     if settings.AI_MOCK:
         pipe = {"engine": "stt.simulado", "language": "pt-BR", "assistant": "Assistente simulado"}
         engines = [{"id": "stt.outra", "name": "Outra fala (teste)"}, {"id": "stt.simulado", "name": "Fala simulada (teste)"}]
@@ -91,12 +91,12 @@ def voice_engine_ha():
             if p:
                 pipe = {"engine": p["stt_engine"], "language": p.get("stt_language") or p.get("language") or "pt-BR", "assistant": p.get("name") or ""}
         except (settings.ApiError, OSError, ValueError) as e:
-            mudo = not getattr(e, "recusou", False)
+            is_muted = not getattr(e, "refused", False)
             settings.log.info("assistentes de voz: %s", getattr(e, "msg", e))
         try:
             engines = stt_entities()
         except settings.ApiError as e:
-            mudo = True  # um 502 do Supervisor não é um Home Assistant sem fala para texto
+            is_muted = True  # um 502 do Supervisor não é um Home Assistant sem fala para texto
             settings.log.info("fala para texto: %s", e.msg)
     names = {e["id"]: e["name"] for e in engines}
     missing = bool(sel and engines and sel not in names)
@@ -109,18 +109,18 @@ def voice_engine_ha():
                  "name": names.get(pipe["engine"]) or STT_LEGACY.get(pipe["engine"]) or pipe["engine"]}
     elif engines:
         value = {"engine": engines[0]["id"], "language": stt_language(engines[0]["id"], "pt-BR"), "name": engines[0]["name"], "assistant": ""}
-    fora = mudo and not value
-    _voice_cache.update(at=now - 30 if fora else now, value=value, engines=engines, missing=missing, fora=fora)
+    outside = is_muted and not value
+    _voice_cache.update(at=now - 30 if outside else now, value=value, engines=engines, missing=missing, fora=outside)
     return value
 
 
 def voice_status() -> dict:
     voice_engine_ha()  # os motores do Home Assistant, para a lista, também com um do CorrerIA escolhido
-    e, centrais, sel = voice_engine(), voice_centrais(), store.STORE.settings.get("voice_stt") or ""
-    extra = {"engines": (_voice_cache.get("engines") or []) + central_ai.com_aviso(settings.CENTRAL_ARQ, [{"id": x["engine"], "name": x["name"]} for x in centrais], "notice"), "selected": sel,
-             "missing": not any(x["engine"] == sel for x in centrais) if sel in central_ai.FALAS else bool(_voice_cache.get("missing"))}
+    e, hubs, sel = voice_engine(), voice_centrals(), store.STORE.settings.get("voice_stt") or ""
+    extra = {"engines": (_voice_cache.get("engines") or []) + central_ai.with_notice(settings.HUB_FILE, [{"id": x["engine"], "name": x["name"]} for x in hubs], "notice"), "selected": sel,
+             "missing": not any(x["engine"] == sel for x in hubs) if sel in central_ai.SPEECHES else bool(_voice_cache.get("missing"))}
     if not e and _voice_cache.get("fora"):  # a tela não mostra o Como configurar, que não ajuda
-        return {"ready": False, "fora": True, "reason": settings.HA_MUDO, **extra}
+        return {"ready": False, "fora": True, "reason": settings.HA_MUTE, **extra}
     if not e:
         return {"ready": False, "reason": VOICE_HOWTO, **extra}
     return {"ready": True, "engine": e["engine"], "language": e["language"], "name": e["name"], "assistant": e.get("assistant") or "", **extra}
@@ -130,12 +130,12 @@ def voice_central_text(pcm: bytes, ia: str) -> str:
     """O que foi dito, pelo Gemini ou pelo ChatGPT do CorrerIA, com os tokens e o custo no Uso da IA."""
     with usage.AiCall("voz", ia, "") as call:
         try:
-            r = central_ai.transcrever(settings.CENTRAL_ARQ if integrations_apps.correria_enabled() else None, integrations_apps.CORRERIA.chave(), "inventario", pcm, ia, log=settings.log.info)
-        except central_ai.Erro as e:
-            if e.codigo == "cota":
+            r = central_ai.transcribe(settings.HUB_FILE if integrations_apps.correria_enabled() else None, integrations_apps.CORRERIA.key(), "inventario", pcm, ia, log=settings.log.info)
+        except central_ai.Err as e:
+            if e.code == "cota":
                 call.result = "cota"
-            raise settings.ApiError(requests.STATUS_CENTRAL.get(e.codigo, 502), str(e)) from None
-        call.uso = r["uso"]
+            raise settings.ApiError(requests.STATUS_CENTRAL.get(e.code, 502), str(e)) from None
+        call.usage = r["uso"]
     if not r["texto"]:
         raise settings.ApiError(422, "Não entendi. Tente de novo, mais perto do microfone.")
     return r["texto"]
@@ -149,8 +149,8 @@ def voice_text(pcm: bytes) -> dict:
         raise settings.ApiError(413, "Fale até 2 minutos de cada vez.")
     e = voice_engine()
     if not e:
-        raise settings.ApiError(504, settings.HA_MUDO) if _voice_cache.get("fora") else settings.ApiError(409, VOICE_HOWTO)
-    if e["engine"] in central_ai.FALAS:
+        raise settings.ApiError(504, settings.HA_MUTE) if _voice_cache.get("fora") else settings.ApiError(409, VOICE_HOWTO)
+    if e["engine"] in central_ai.SPEECHES:
         return {"text": voice_central_text(pcm, e["engine"]), "engine": e["engine"], "name": e["name"]}
     if settings.AI_MOCK:
         time.sleep(0.6)
@@ -171,15 +171,15 @@ def voice_text(pcm: bytes) -> dict:
         status, raw = r.status, r.read().decode("utf-8", "replace")
     except (OSError, http.client.HTTPException) as err:
         settings.log.info("fala para texto (%s): sem resposta (%s)", e["engine"], err)
-        raise settings.erro_tecnico(504, settings.HA_MUDO, err) from None
+        raise settings.technical_error(504, settings.HA_MUTE, err) from None
     finally:
         conn.close()
     if not 200 <= status < 300:
         _voice_cache["at"] = 0.0
         detail = " ".join(raw.split())[:200]
         settings.log.info("fala para texto (%s): %s %s", e["engine"], status, detail)
-        # As três frases da família (com a HA_MUDO); o que veio de lá, só no Registro
-        raise settings.erro_tecnico(502, "A fala para texto não aceitou o áudio. Tente de novo." if status in (400, 415)
+        # As três frases da família (com a HA_MUTE); o que veio de lá, só no Registro
+        raise settings.technical_error(502, "A fala para texto não aceitou o áudio. Tente de novo." if status in (400, 415)
                            else "A fala para texto do Home Assistant falhou. Tente de novo.", f"{status}: {detail}")
     try:
         j = json.loads(raw)
@@ -198,8 +198,8 @@ def ai_from_speech(body: dict) -> dict:
     room = photo_items.ai_fixed_room(body)
     prompt = photo_items.ai_prompt("voice", room, "", spoken)
     entity = requests.chat_entity()
-    with usage.AiCall("fala", "ai_task.simulado" if requests.simulado(entity) else entity, prompt) as call:
-        if requests.simulado(entity):
+    with usage.AiCall("fala", "ai_task.simulado" if requests.mocked(entity) else entity, prompt) as call:
+        if requests.mocked(entity):
             time.sleep(0.8)
             res = MOCK_VOICE_RESULT
         else:

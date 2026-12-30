@@ -9,7 +9,7 @@ import urllib.parse
 from integrations import safe_browsing as B
 from services import scam_signs
 from tests import test_server as TS
-from tests.base import ServidorFalso
+from tests.base import FakeServer
 
 S = TS.S
 KEY = "AIzaChaveInventadaDoSafeBrowsing1234567"
@@ -20,7 +20,7 @@ def code(expression):
     return hashlib.sha256(expression.encode()).digest()
 
 
-class FakeGoogle(ServidorFalso):
+class FakeGoogle(FakeServer):
     def __init__(self, *listed, kind="SOCIAL_ENGINEERING", attributes=()):
         self.listed, self.kind, self.attributes, self.status, self.duration = [code(x) for x in listed], kind, list(attributes), 200, "300s"
         super().__init__({"/hashes:search": self.search})
@@ -58,7 +58,7 @@ class Expressions(unittest.TestCase):
 class Check(unittest.TestCase):
     def use(self, *listed, **more):
         self.google = FakeGoogle(*listed, **more)
-        self.addCleanup(self.google.fechar)
+        self.addCleanup(self.google.close)
         p = mock.patch.object(B, "API", self.google.url)
         p.start()
         self.addCleanup(p.stop)
@@ -72,7 +72,7 @@ class Check(unittest.TestCase):
         self.assertIn("entrega-lojaazul․com․br", bad[0])
         self.assertIn("suspeito de golpe", bad[0])
         self.assertIn(B.ADVISORY, bad[0], "o crédito que os termos pedem")
-        sent = self.google.pedidos[0][1]
+        sent = self.google.requests[0][1]
         self.assertNotIn("lojaazul", sent)
         self.assertNotIn("pagar", sent)
         self.assertEqual({len(p) for p in urllib.parse.parse_qs(sent.split("?")[1])["hashPrefixes"]}, {6}, "4 bytes de cada código")
@@ -99,10 +99,10 @@ class Check(unittest.TestCase):
         checker = self.use("entrega-lojaazul.com.br/")
         checker.check([BAD])
         checker.check([BAD])
-        self.assertEqual(len(self.google.pedidos), 1)
+        self.assertEqual(len(self.google.requests), 1)
         with mock.patch.object(B.time, "time", return_value=B.time.time() + 301):
             self.assertEqual(checker.check([BAD]), {BAD: "SOCIAL_ENGINEERING"})
-        self.assertEqual(len(self.google.pedidos), 2)
+        self.assertEqual(len(self.google.requests), 2)
         self.google.duration = ""
         checker.kept.clear()
         self.assertEqual((checker.check([BAD]), checker.kept), ({BAD: "SOCIAL_ENGINEERING"}, {}), "sem o tempo, não guarda")
@@ -113,7 +113,7 @@ class Check(unittest.TestCase):
             self.google.status = status
             with self.subTest(status):
                 self.assertEqual(checker.lines(BAD), ([], ["Não consegui ver agora se o link está na lista de sites suspeitos do Google."]))
-        self.google.status, self.google.rotas["/hashes:search"] = 200, (200, "[1]")
+        self.google.status, self.google.route_list["/hashes:search"] = 200, (200, "[1]")
         self.assertIn("Não consegui", checker.lines(BAD)[1][0])
         self.assertNotIn(KEY, " ".join(self.logs))
         self.assertNotIn("lojaazul", " ".join(self.logs))
@@ -128,7 +128,7 @@ class Check(unittest.TestCase):
                 bad, facts = checker.lines(BAD)
                 self.assertEqual((bad, checker.is_stopped), ([], True))
                 self.assertIn("está parada", facts[0])
-        r = scam_signs.conferir(f"Sua encomenda foi taxada. Pague em {BAD}", lambda site: None, da_lista=(bad, facts))
+        r = scam_signs.check(f"Sua encomenda foi taxada. Pague em {BAD}", lambda site: None, of_list=(bad, facts))
         self.assertIn("está parada", r["texto"])
         self.google.status = 500
         checker.lines(BAD)
@@ -146,7 +146,7 @@ class Check(unittest.TestCase):
 
     def test_in_the_answer(self):
         checker = self.use("entrega-lojaazul.com.br/")
-        r = scam_signs.conferir(f"Pague em {BAD}", lambda site: "2013-05-02", da_lista=checker.lines(BAD))
+        r = scam_signs.check(f"Pague em {BAD}", lambda site: "2013-05-02", of_list=checker.lines(BAD))
         self.assertIn("**1 sinal de golpe**", r["texto"])
         self.assertIn("Não toque no link", r["texto"])
 
@@ -154,31 +154,31 @@ class Check(unittest.TestCase):
 class Key(TS.Base):
     def test_only_a_key_that_works_is_saved_and_only_the_end_comes_back(self):
         google = FakeGoogle()
-        self.addCleanup(google.fechar)
+        self.addCleanup(google.close)
         with mock.patch.object(B, "API", google.url):
             for key, status, says in (("curta", 200, "parece incompleta"), (KEY, 400, "Ative a Safe Browsing API"), (KEY, 429, "acabaram por hoje"), (KEY, 503, "não respondeu"), (KEY, 404, "está parada")):
                 google.status = status
                 with self.subTest(says), self.assertRaisesRegex(ValueError, says):
                     S.outside_keys.tested({"service": "safe_browsing", "key": key})
             google.status = 200
-            S.salvar_config(S.outside_keys.tested({"service": "safe_browsing", "key": f" {KEY} "}))
-        self.assertEqual(S.estado()["services"]["safe_browsing"], {"key": "••••4567"})
+            S.save_config(S.outside_keys.tested({"service": "safe_browsing", "key": f" {KEY} "}))
+        self.assertEqual(S.app_state()["services"]["safe_browsing"], {"key": "••••4567"})
         with mock.patch.object(S.context.SAFE_BROWSING, "gone", "v5"):
-            self.assertEqual(S.estado()["services"]["safe_browsing"], {"key": "••••4567", "stopped": True})
-        S.salvar_config(S.outside_keys.tested({"service": "safe_browsing", "key": ""}))
-        self.assertEqual(S.estado()["services"]["safe_browsing"], {"key": ""})
+            self.assertEqual(S.app_state()["services"]["safe_browsing"], {"key": "••••4567", "stopped": True})
+        S.save_config(S.outside_keys.tested({"service": "safe_browsing", "key": ""}))
+        self.assertEqual(S.app_state()["services"]["safe_browsing"], {"key": ""})
         with self.assertRaises(ValueError):
             S.outside_keys.tested({"service": "outro", "key": "x"})
         with self.assertRaises(ValueError):
-            S.salvar_config({"safe_browsing_key": "curta"})
-        self.assertTrue(S.mexe_em_chave({"safe_browsing_key": ""}))
+            S.save_config({"safe_browsing_key": "curta"})
+        self.assertTrue(S.touches_key({"safe_browsing_key": ""}))
 
     def test_the_tool_and_the_chat_use_the_list(self):
-        S.salvar_config({"ia_on": False, "safe_browsing_key": KEY})
+        S.save_config({"ia_on": False, "safe_browsing_key": KEY})
         google = FakeGoogle("entrega-lojaazul.com.br/")
-        self.addCleanup(google.fechar)
-        with mock.patch.object(B, "API", google.url), mock.patch.object(scam_signs, "criado_em", return_value=None):
-            self.assertIn("está na lista do Google", S.texto_e_golpe({"mensagem": f"Pague em {BAD}"}))
+        self.addCleanup(google.close)
+        with mock.patch.object(B, "API", google.url), mock.patch.object(scam_signs, "created_at", return_value=None):
+            self.assertIn("está na lista do Google", S.is_scam_text({"mensagem": f"Pague em {BAD}"}))
 
 
 del TS

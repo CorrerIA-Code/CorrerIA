@@ -15,8 +15,8 @@
    null). Sem dependências: vai como <script> antes do app (ou importado pelo build dos apps em Lit). */
 (function () {
   if (window.__haTema) return;
-  var PADRAO = { light: { bg: "#fafafa", card: "#ffffff" }, dark: { bg: "#111111", card: "#1c1c1c" } };
-  var api = { cores: { light: PADRAO.light, dark: PADRAO.dark }, doHA: null, aplicar: aplicar };
+  var DEFAULT = { light: { bg: "#fafafa", card: "#ffffff" }, dark: { bg: "#111111", card: "#1c1c1c" } };
+  var api = { cores: { light: DEFAULT.light, dark: DEFAULT.dark }, doHA: null, aplicar: apply };
   window.__haTema = api;
 
   /* a janela do Home Assistant: a de cima (o painel do app) ou a do alto (um app dentro de outro, como o CronologIA
@@ -35,10 +35,10 @@
   }
 
   // a cor escura? (pela luz da cor, quando o Home Assistant não diz o modo)
-  function escura(cor) {
+  function darkShade(color) {
     var c = document.createElement("canvas").getContext("2d");
     if (!c) return false;
-    c.fillStyle = cor;  // o que não é uma cor deixa o preto do começo
+    c.fillStyle = color;  // o que não é uma cor deixa o preto do começo
     var m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(c.fillStyle);
     var r = m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : (c.fillStyle.match(/\d+(\.\d+)?/g) || [0, 0, 0]).map(Number);
     return (0.2126 * r[0] + 0.7152 * r[1] + 0.0722 * r[2]) / 255 < 0.5;
@@ -47,29 +47,29 @@
   /* a cor sem transparência: num tema "de vidro" o cartão é meio transparente (rgba), e as janelas dos apps, pintadas com ele, deixavam ver o que
      estava atrás. Aqui a cor é a que se vê: ela pintada por cima de embaixo (o fundo, já sem transparência). Uma cor que o navegador não entende
      fica como veio. */
-  function opaca(cor, embaixo) {
+  function opaque(color, underneath) {
     try {
       var cv = document.createElement("canvas");
       cv.width = cv.height = 1;
       var c = cv.getContext("2d");
-      if (!c) return cor;
+      if (!c) return color;
       c.fillStyle = "#010203";
-      c.fillStyle = cor;
-      var lida = String(c.fillStyle);
-      if (lida.charAt(0) === "#") return cor; // sem transparência: fica como veio
-      if (lida === "#010203" || !/^rgba?\(/.test(lida)) return cor; // o navegador não entendeu
-      c.fillStyle = embaixo;
+      c.fillStyle = color;
+      var read = String(c.fillStyle);
+      if (read.charAt(0) === "#") return color; // sem transparência: fica como veio
+      if (read === "#010203" || !/^rgba?\(/.test(read)) return color; // o navegador não entendeu
+      c.fillStyle = underneath;
       c.fillRect(0, 0, 1, 1);
-      c.fillStyle = cor;
+      c.fillStyle = color;
       c.fillRect(0, 0, 1, 1);
       var p = c.getImageData(0, 0, 1, 1).data;
       return "#" + [p[0], p[1], p[2]].map(function (n) { return (n < 16 ? "0" : "") + n.toString(16); }).join("");
     } catch {
-      return cor;
+      return color;
     }
   }
 
-  function lerHA() {
+  function readHA() {
     var h = ha();
     if (!h) return null;
     try {
@@ -78,49 +78,49 @@
       var card = cs.getPropertyValue("--ha-card-background").trim() || cs.getPropertyValue("--card-background-color").trim();
       if (!bg) return null;
       var t = h.el.hass && h.el.hass.themes;
-      var dark = t && typeof t.darkMode === "boolean" ? t.darkMode : escura(bg);
-      var base = PADRAO[dark ? "dark" : "light"];
-      bg = opaca(bg, base.bg);
-      return { modo: dark ? "dark" : "light", bg: bg, card: card ? opaca(card, bg) : base.card };
+      var dark = t && typeof t.darkMode === "boolean" ? t.darkMode : darkShade(bg);
+      var base = DEFAULT[dark ? "dark" : "light"];
+      bg = opaque(bg, base.bg);
+      return { modo: dark ? "dark" : "light", bg: bg, card: card ? opaque(card, bg) : base.card };
     } catch {
       return null;
     }
   }
 
-  function aplicar() {
-    var lido = lerHA(), s = document.documentElement.style;
-    api.doHA = lido ? lido.modo : null;
+  function apply() {
+    var readData = readHA(), s = document.documentElement.style;
+    api.doHA = readData ? readData.modo : null;
     ["light", "dark"].forEach(function (m) {
-      var v = lido && lido.modo === m ? { bg: lido.bg, card: lido.card } : PADRAO[m];
+      var v = readData && readData.modo === m ? { bg: readData.bg, card: readData.card } : DEFAULT[m];
       api.cores[m] = v;
       if (s.getPropertyValue("--ha-bg-" + m) !== v.bg) s.setProperty("--ha-bg-" + m, v.bg);
       if (s.getPropertyValue("--ha-card-" + m) !== v.card) s.setProperty("--ha-card-" + m, v.card);
     });
-    vigiar();
+    keepWatch();
   }
 
   // o Home Assistant pinta o tema no <html> dele: quando muda (outro tema, claro e escuro), lê de novo
-  var vigiado = null, pendente = 0;
-  function depois() {
-    if (pendente) return;
-    pendente = setTimeout(function () { pendente = 0; aplicar(); }, 60);
+  var isWatched = null, pending = 0;
+  function after() {
+    if (pending) return;
+    pending = setTimeout(function () { pending = 0; apply(); }, 60);
   }
-  function vigiar() {
+  function keepWatch() {
     var h = ha();
-    if (!h || vigiado === h.doc.documentElement || typeof MutationObserver !== "function") return;
+    if (!h || isWatched === h.doc.documentElement || typeof MutationObserver !== "function") return;
     try {
-      new MutationObserver(depois).observe(h.doc.documentElement, { attributes: true, attributeFilter: ["style", "class"] });
-      vigiado = h.doc.documentElement;
+      new MutationObserver(after).observe(h.doc.documentElement, { attributes: true, attributeFilter: ["style", "class"] });
+      isWatched = h.doc.documentElement;
     } catch { /* sem como vigiar: fica o que foi lido */ }
   }
 
-  aplicar();
+  apply();
   try {
     var mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
-    if (mq && mq.addEventListener) mq.addEventListener("change", depois);
+    if (mq && mq.addEventListener) mq.addEventListener("change", after);
   } catch { /* antigo */ }
-  document.addEventListener("visibilitychange", function () { if (!document.hidden) depois(); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) after(); });
   // o Home Assistant pode ainda estar montando o tema quando este app abre
-  setTimeout(aplicar, 400);
-  setTimeout(aplicar, 2000);
+  setTimeout(apply, 400);
+  setTimeout(apply, 2000);
 })();

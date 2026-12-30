@@ -9,8 +9,8 @@ import assert from "node:assert/strict";
 import { html, nothing } from "../../frontend/vendor/lit-all.min.js";
 import { text, render, click, fire, labels, controls, fakeApi, hostOf } from "../_lit.mjs";
 import { TasksMixin, dueTone } from "../../frontend/src/screens/routines/tasks.js";
-import { TituloDataMixin } from "../../frontend/src/screens/calendar/title-date.js";
-import { LembrarMixin } from "../../frontend/src/screens/routines/remind.js";
+import { TitleDateMixin } from "../../frontend/src/screens/calendar/title-date.js";
+import { RememberMixin } from "../../frontend/src/screens/routines/remind.js";
 import { PALETTE } from "../../frontend/src/helpers/util.js";
 
 const NOW = at(2026, 11, 6, 10);
@@ -23,21 +23,21 @@ const REX = { name: "Rex", pet: true };
 const list = (id, name, over = {}) => ({ id, name, features: ALL, hidden: false, unavailable: false, due: 0, overdue: 0, open: 0, ...over });
 const task = (summary, over = {}) => ({ key: `todo.casa|${summary}`, list: "todo.casa", uid: `u-${summary}`, summary, description: "", listName: "Casa", allDay: true, due: "2026-11-06", days: 0, undated: false, done: false, overdue: false, points: 0, every: 0, ...over });
 
-/** Uma .sheet de mentira para o alturaDentro: o topo em 10, os filhos terminam em `fundos` (0: sem altura). */
-const folhaDe = (scrollHeight, clientHeight, fundos, padB) => ({
+/** Uma .sheet de mentira para o visibleHeight: o topo em 10, os filhos terminam em `fundos` (0: sem altura). */
+const sheetOf = (scrollHeight, clientHeight, backgrounds, padB) => ({
   scrollHeight,
   clientHeight,
   getClientRects: () => [1],
   getBoundingClientRect: () => ({ top: 10 }),
-  children: fundos.map((b) => ({ getBoundingClientRect: () => ({ height: b ? 5 : 0, bottom: b }) })),
+  children: backgrounds.map((b) => ({ getBoundingClientRect: () => ({ height: b ? 5 : 0, bottom: b }) })),
   _padB: padB,
 });
 if (typeof globalThis.getComputedStyle !== "function") globalThis.getComputedStyle = (el) => ({ paddingBottom: `${el._padB || 0}px`, borderBottomWidth: "0px" });
 
-class App extends hostOf(TasksMixin, TituloDataMixin, LembrarMixin) {
-  constructor({ todos = {}, people = [ANA, BETO], me = "Ana", app = {}, form = {}, score = null, mirror = null, api = fakeApi(), away = false, full = false, writable = [] } = {}) {
+class App extends hostOf(TasksMixin, TitleDateMixin, RememberMixin) {
+  constructor({ todos: allItems = {}, people = [ANA, BETO], me = "Ana", app = {}, form = {}, score = null, mirror = null, api = fakeApi(), away = false, full = false, writable = [] } = {}) {
     super(api);
-    this.todos = { lists: [], items: [], ...todos };
+    this.todos = { lists: [], items: [], ...allItems };
     this.people = people;
     this.me = me;
     this._app_ = { ...app };
@@ -88,8 +88,8 @@ class App extends hostOf(TasksMixin, TituloDataMixin, LembrarMixin) {
   _sheetHead(t, back) {
     return html`${back ? html`<button aria-label="Voltar" @click=${back}></button>` : ""}<h3>${t}</h3><button aria-label="Fechar" @click=${() => this._closeSheet()}></button>`;
   }
-  _fichaHead(ic, nome, sub) {
-    return html`<h3>${nome}</h3><p>${sub}</p><button aria-label="Fechar" @click=${() => this._closeSheet()}></button>`;
+  _profileHead(ic, name, sub) {
+    return html`<h3>${name}</h3><p>${sub}</p><button aria-label="Fechar" @click=${() => this._closeSheet()}></button>`;
   }
   _renderModelChips(kind) {
     return html`<div class="models" data-kind=${kind}></div>`;
@@ -118,8 +118,8 @@ class App extends hostOf(TasksMixin, TituloDataMixin, LembrarMixin) {
   _kindCal() {
     return (this.writable[0] || {}).id || null;
   }
-  // O X e o Cancelar passam pelo _fechar do GuardaMixin (sem mudança, fecha)
-  _fechar() {
+  // O X e o Cancelar passam pelo _requestClose do StoreMixin (sem mudança, fecha)
+  _requestClose() {
     return this._closeSheet();
   }
   async _closeSheet() {
@@ -135,27 +135,27 @@ const store = () => {
 beforeEach(() => store());
 
 describe("tasks: whose each list is", () => {
-  const todos = { lists: [list("todo.casa", "Casa"), list("todo.ana", "Ana"), list("todo.beto", "Beto")], items: [task("Regar"), task("Estudar", { list: "todo.ana" }), task("Treinar", { list: "todo.beto" })] };
+  const allItems = { lists: [list("todo.casa", "Casa"), list("todo.ana", "Ana"), list("todo.beto", "Beto")], items: [task("Regar"), task("Estudar", { list: "todo.ana" }), task("Treinar", { list: "todo.beto" })] };
 
   it("with no owners, or on a device of nobody of the house (a shared tablet), everything shows", () => {
-    const plain = new App({ todos });
-    assert.equal(plain._todos(), plain.todos, "the very same data: nothing to filter");
+    const plain = new App({ todos: allItems });
+    assert.equal(plain._all(), plain.todos, "the very same data: nothing to filter");
     assert.deepEqual(new App()._todosAll(), { lists: [], items: [] });
-    const a = new App({ todos, app: { todo_owner: { "todo.beto": "Beto" } }, me: "Visita" });
-    assert.equal(a._todos().items.length, 3);
-    assert.equal(new App({ todos, app: { todo_owner: { "todo.beto": "Beto" } }, me: "" })._todos().items.length, 3);
-    assert.equal(new App({ todos, app: { todo_owner: { "todo.beto": "Beto" } }, me: "Rex", people: [ANA, REX] })._todos().items.length, 3, "a pet is not a person of the house");
+    const a = new App({ todos: allItems, app: { todo_owner: { "todo.beto": "Beto" } }, me: "Visita" });
+    assert.equal(a._all().items.length, 3);
+    assert.equal(new App({ todos: allItems, app: { todo_owner: { "todo.beto": "Beto" } }, me: "" })._all().items.length, 3);
+    assert.equal(new App({ todos: allItems, app: { todo_owner: { "todo.beto": "Beto" } }, me: "Rex", people: [ANA, REX] })._all().items.length, 3, "a pet is not a person of the house");
   });
 
   it("a list of another person does not show; theirs and everyone's do (accents and case aside), and the view is kept", () => {
-    const a = new App({ todos, app: { todo_owner: { "todo.beto": "BETO", "todo.ana": "ána" } } });
-    const v = a._todos();
+    const a = new App({ todos: allItems, app: { todo_owner: { "todo.beto": "BETO", "todo.ana": "ána" } } });
+    const v = a._all();
     assert.deepEqual([v.lists.map((l) => l.id), v.items.map((i) => i.summary)], [["todo.casa", "todo.ana"], ["Regar", "Estudar"]]);
-    assert.equal(a._todos(), v, "the same data, person and owners: the same view (the caches of the screens hold)");
+    assert.equal(a._all(), v, "the same data, person and owners: the same view (the caches of the screens hold)");
     a.me = "Beto";
-    assert.deepEqual(a._todos().items.map((i) => i.summary), ["Regar", "Treinar"]);
+    assert.deepEqual(a._all().items.map((i) => i.summary), ["Regar", "Treinar"]);
     a._app_.todo_owner = { "todo.beto": "Ana" };
-    assert.deepEqual(a._todos().items.map((i) => i.summary), ["Regar", "Estudar"], "the owners changed: a new view");
+    assert.deepEqual(a._all().items.map((i) => i.summary), ["Regar", "Estudar"], "the owners changed: a new view");
     assert.equal(a._otherOwner("todo.beto"), "Ana");
     assert.equal(a._otherOwner("todo.casa"), null);
     a.me = "Ana";
@@ -165,23 +165,23 @@ describe("tasks: whose each list is", () => {
   });
 
   it("the owners come from the ResolvIA when it sends them (2.42.0+); who can be an owner: the people of the house and of the scoreboard", () => {
-    const a = new App({ todos: { ...todos, app: { donos: { "todo.ana": "Ana" } } }, app: { todo_owner: { "todo.beto": "Beto" } }, people: [ANA, BETO, REX], score: { participants: ["Beto", "Caio"] } });
+    const a = new App({ todos: { ...allItems, app: { donos: { "todo.ana": "Ana" } } }, app: { todo_owner: { "todo.beto": "Beto" } }, people: [ANA, BETO, REX], score: { participants: ["Beto", "Caio"] } });
     assert.deepEqual(a._listOwners(), { "todo.ana": "Ana" }, "those of the ResolvIA win over the ones chosen here before");
     assert.equal(a._ownersFromResolvia(), true);
     assert.deepEqual(a._todoOwners(), ["Ana", "Beto", "Caio"]);
-    const b = new App({ todos, people: [ANA] });
+    const b = new App({ todos: allItems, people: [ANA] });
     assert.deepEqual([b._listOwners(), b._ownersFromResolvia(), b._todoOwners()], [{}, false, ["Ana"]]);
-    assert.deepEqual(Object.assign(new App({ todos }), { _ix: () => ({ todos }) })._todoOwners(), []);
+    assert.deepEqual(Object.assign(new App({ todos: allItems }), { _ix: () => ({ todos: allItems }) })._todoOwners(), []);
   });
 });
 
 describe("tasks: on the calendar", () => {
-  const todos = {
+  const allItems = {
     lists: [list("todo.casa", "Casa")],
     items: [task("Dia todo", { due: "2026-11-06" }), task("Com hora", { allDay: false, due: at(2026, 11, 7, 15).toISOString(), description: "levar o cartão" }), task("Sem prazo", { undated: true, due: null })],
   };
   it("each task with a deadline is an entry on its day (30 minutes with a time); none without a deadline; kept until the tasks change", () => {
-    const a = new App({ todos });
+    const a = new App({ todos: allItems });
     const evs = a._todoEvents(at(2026, 11, 1), at(2026, 11, 30));
     assert.deepEqual(evs.map((e) => [e.summary, e.allDay, e.cal]), [["Dia todo", true, "todo"], ["Com hora", false, "todo"]]);
     assert.equal(evs[0].end - evs[0].start, 86400000);
@@ -192,9 +192,9 @@ describe("tasks: on the calendar", () => {
     assert.deepEqual(a._todoEvents(at(2026, 12, 1), at(2026, 12, 2)), []);
   });
   it("Mostrar no calendário off: none; on vacation, none on the days away", () => {
-    assert.deepEqual(new App({ todos, app: { todo_off_calendar: true } })._todoEvents(at(2026, 11, 1), at(2026, 11, 30)), []);
-    assert.deepEqual(new App({ todos, away: true })._todoEvents(at(2026, 11, 1), at(2026, 11, 30)).map((e) => e.summary), ["Dia todo"]);
-    const plain = Object.assign(new App({ todos }), { _awayDay: undefined });
+    assert.deepEqual(new App({ todos: allItems, app: { todo_off_calendar: true } })._todoEvents(at(2026, 11, 1), at(2026, 11, 30)), []);
+    assert.deepEqual(new App({ todos: allItems, away: true })._todoEvents(at(2026, 11, 1), at(2026, 11, 30)).map((e) => e.summary), ["Dia todo"]);
+    const plain = Object.assign(new App({ todos: allItems }), { _awayDay: undefined });
     assert.equal(plain._todoEvents(at(2026, 11, 1), at(2026, 11, 30)).length, 2);
   });
 });
@@ -293,67 +293,67 @@ describe("tasks: the card of the Agora", () => {
   });
 
   it("1.167.0: with the screen of the ResolvIA, a task opens in its own window there (the frame), which says pronto, salvo and fechou", async () => {
-    const ouvintes = new Set();
-    const antes = { add: globalThis.addEventListener, rem: globalThis.removeEventListener, loc: globalThis.location };
-    globalThis.addEventListener = (n, f) => n === "message" && ouvintes.add(f);
-    globalThis.removeEventListener = (n, f) => ouvintes.delete(f);
+    const listeners = new Set();
+    const before = { add: globalThis.addEventListener, rem: globalThis.removeEventListener, loc: globalThis.location };
+    globalThis.addEventListener = (n, f) => n === "message" && listeners.add(f);
+    globalThis.removeEventListener = (n, f) => listeners.delete(f);
     globalThis.location = { origin: "http://casa" };
-    const manda = (data, source = quadro.contentWindow, origin = "http://casa") => [...ouvintes].forEach((f) => f({ data, source, origin }));
+    const send = (data, source = board.contentWindow, origin = "http://casa") => [...listeners].forEach((f) => f({ data, source, origin }));
     const posts = [];
-    const quadro = { contentWindow: { postMessage: (m, o) => posts.push([m, o]) } };
+    const board = { contentWindow: { postMessage: (m, o) => posts.push([m, o]) } };
     try {
-      const tela = "/api/hassio_ingress/AbCdEf12";
-      const a = new App({ todos: { items: [task("Regar"), task("Sem uid", { uid: "" })], app: { tela } } });
-      a.renderRoot = { querySelector: (q) => (q === ".sheet-rv iframe" ? quadro : null) };
-      a._abrirTarefa("todo.casa|Sem uid");
+      const screen = "/api/hassio_ingress/AbCdEf12";
+      const a = new App({ todos: { items: [task("Regar"), task("Sem uid", { uid: "" })], app: { tela: screen } } });
+      a.renderRoot = { querySelector: (q) => (q === ".sheet-rv iframe" ? board : null) };
+      a._openTask("todo.casa|Sem uid");
       assert.equal(a._sheet, "todo", "sem o uid, a janela daqui");
       a._sheet = null;
-      a._abrirTarefa("todo.casa|Regar");
+      a._openTask("todo.casa|Regar");
       assert.equal(a._sheet, "rvtodo");
-      assert.equal(a._rvq.url, `${tela}/?novo=item&janela=1&editar=u-Regar&lista=todo.casa`);
-      assert.match(render(a._renderRvTarefa()).html, /<iframe title="Tarefa no ResolvIA" src="\/api\/hassio_ingress\/AbCdEf12\/\?novo=item&janela=1&editar=u-Regar&lista=todo.casa"/);
-      assert.match(text(a._renderRvTarefa()), /Abrindo o ResolvIA/);
-      await a._rvFechar();
+      assert.equal(a._rvq.url, `${screen}/?novo=item&janela=1&editar=u-Regar&lista=todo.casa`);
+      assert.match(render(a._renderRvTask()).html, /<iframe title="Tarefa no ResolvIA" src="\/api\/hassio_ingress\/AbCdEf12\/\?novo=item&janela=1&editar=u-Regar&lista=todo.casa"/);
+      assert.match(text(a._renderRvTask()), /Abrindo o ResolvIA/);
+      await a._rvClose();
       assert.deepEqual(posts, [], "antes do pronto, o fechar não vai");
       a._sheet = null;
-      a._abrirTarefa("todo.casa|Regar");
+      a._openTask("todo.casa|Regar");
       // A altura de dentro da janela de lá (a .sheet do ResolvIA, numa página toda)
-      quadro.contentDocument = { body: { children: [{ shadowRoot: { querySelectorAll: () => [folhaDe(240, 240, [70, 228], 22)] } }] } };
-      manda({ novo: "pronto" }, {});
-      manda({ novo: "pronto" }, quadro.contentWindow, "http://outro");
-      manda("pronto");
+      board.contentDocument = { body: { children: [{ shadowRoot: { querySelectorAll: () => [sheetOf(240, 240, [70, 228], 22)] } }] } };
+      send({ novo: "pronto" }, {});
+      send({ novo: "pronto" }, board.contentWindow, "http://outro");
+      send("pronto");
       assert.equal(a._rvq.pronto, false, "de outro quadro, de outra origem ou sem o formato: nada");
-      manda({ novo: "pronto" });
+      send({ novo: "pronto" });
       assert.equal(a._rvq.pronto, true);
       assert.equal(a._rvq.alt, 240, "1.183.0: a janela daqui com a altura de dentro da de lá");
-      a._rvMedir(a._rvq);
+      a._rvMeasure(a._rvq);
       assert.equal(a._rvq.alt, 240, "a mesma: nada muda");
-      a._rvFechar();
+      a._rvClose();
       assert.deepEqual(posts, [[{ novo: "fechar" }, "http://casa"]], "o X daqui pede o fechar à janela de lá");
-      manda({ novo: "salvo", nome: "Regar as plantas" });
+      send({ novo: "salvo", nome: "Regar as plantas" });
       assert.equal(a._sheet, null);
       assert.equal(a.toasts.at(-1), "Tarefa salva no ResolvIA: Regar as plantas");
-      assert.equal(ouvintes.size, 0, "e para de ouvir");
-      a._abrirTarefa("todo.casa|Regar");
-      manda({ novo: "fechou" });
+      assert.equal(listeners.size, 0, "e para de ouvir");
+      a._openTask("todo.casa|Regar");
+      send({ novo: "fechou" });
       assert.equal(a._sheet, null);
       assert.equal(a.toasts.length, 1, "fechou sem salvar: sem aviso");
       mock.timers.enable({ apis: ["setTimeout"] });
-      a._abrirTarefa("todo.casa|Regar");
+      a._openTask("todo.casa|Regar");
       mock.timers.tick(10000);
       await new Promise((r) => setImmediate(r));
       assert.equal(a.toasts.at(-1), "O ResolvIA não abriu.");
       assert.deepEqual([a._sheet, a._form], ["todo", { key: "todo.casa|Regar" }], "sem o pronto em 10 s, a janela daqui");
-      const b = new App({ todos: { items: [task("Regar")], app: { tela } } });
-      b._abrirTarefa("todo.casa|Regar");
+      const b = new App({ todos: { items: [task("Regar")], app: { tela: screen } } });
+      b._openTask("todo.casa|Regar");
       b._sheet = null;
       mock.timers.tick(10000);
       await new Promise((r) => setImmediate(r));
       assert.equal(b._sheet, null, "fechada antes (o Voltar): não abre outra");
-      assert.equal(new App({ todos: { items: [task("Regar")] } })._renderRvTarefa(), nothing);
+      assert.equal(new App({ todos: { items: [task("Regar")] } })._renderRvTask(), nothing);
     } finally {
       mock.timers.reset();
-      Object.assign(globalThis, { addEventListener: antes.add, removeEventListener: antes.rem, location: antes.loc });
+      Object.assign(globalThis, { addEventListener: before.add, removeEventListener: before.rem, location: before.loc });
     }
   });
 
@@ -437,24 +437,24 @@ describe("tasks: the sheet of a task", () => {
 
 describe("tasks: Adicionar › Tarefa", () => {
   const lists = [list("todo.casa", "Casa"), list("todo.beto", "Tarefas do Beto"), list("todo.simples", "Compras", { features: TF.CREATE }), list("todo.fora", "Fora do ar", { unavailable: true }), list("todo.leitura", "Só leitura", { features: 0 }), list("todo.oculta", "Oculta", { hidden: true })];
-  const todos = { lists, items: [] };
+  const allItems = { lists, items: [] };
   const owner = { todo_owner: { "todo.beto": "Beto" } };
 
   it("the lists offered: this person's and everyone's that accept a new task; the others' only when asked", () => {
-    assert.deepEqual(new App({ todos, app: owner })._todoLists().map((l) => l.id), ["todo.casa", "todo.simples", "todo.oculta"]);
-    assert.deepEqual(new App({ todos, app: { ...owner, todo_create_any: true } })._todoLists().map((l) => l.id), ["todo.casa", "todo.beto", "todo.simples", "todo.oculta"]);
+    assert.deepEqual(new App({ todos: allItems, app: owner })._todoLists().map((l) => l.id), ["todo.casa", "todo.simples", "todo.oculta"]);
+    assert.deepEqual(new App({ todos: allItems, app: { ...owner, todo_create_any: true } })._todoLists().map((l) => l.id), ["todo.casa", "todo.beto", "todo.simples", "todo.oculta"]);
   });
 
   it("opens on the last list used, else on one of this person that takes a deadline; today, with no time; the name takes the focus", async () => {
     const kept = store();
     const ta = { n: 0, focus() { this.n++; } };
-    const a = new App({ todos, app: { ...owner, todo_create_any: true } });
+    const a = new App({ todos: allItems, app: { ...owner, todo_create_any: true } });
     a.renderRoot = { querySelector: (q) => (q === ".sheet .ev-title-input" ? ta : null) };
     a._openTodoForm();
     await a.updateComplete;
     assert.deepEqual([a._sheet, ta.n], ["form", 1]);
-    const { date, inicio, ...rest } = a._form;
-    assert.deepEqual(JSON.parse(inicio), { date, noDue: false, timed: false, time: "09:00" }, "o começo, para a data escrita no nome voltar atrás (1.233.0)");
+    const { date, inicio: start, ...rest } = a._form;
+    assert.deepEqual(JSON.parse(start), { date, noDue: false, timed: false, time: "09:00" }, "o começo, para a data escrita no nome voltar atrás (1.233.0)");
     assert.deepEqual(rest, { mode: "add", kind: "tarefa", title: "", list: "todo.casa", noDue: false, timed: false, time: "09:00", notes: "" });
     assert.match(date, /^\d{4}-\d\d-\d\d$/, "today");
     kept["cronologia.todo_list"] = '"todo.simples"';
@@ -480,18 +480,18 @@ describe("tasks: Adicionar › Tarefa", () => {
     a._openTodoForm();
     a._form.list = "todo.casa";
     const h = render(a._renderTodoForm()).html;
-    const azul = PALETTE.find((c) => c.id === "azul");
-    const laranja = PALETTE.find((c) => c.id === "laranja");
-    const botoes = [...h.matchAll(/<button class="pick list ?(on)?" style="([^"]*)"[^>]*>(.*?)<\/button>/g)].map((m) => [!!m[1], m[2], m[3]]);
-    assert.equal(botoes.length, 3);
-    assert.ok(botoes[0][0] && botoes[0][1].startsWith(`--c:${azul.fill};`) && botoes[0][2].includes('<span class="dot"></span>'), "Casa: the blue of the ResolvIA, marked, with the dot");
-    assert.ok(!botoes[1][0] && botoes[1][1].startsWith(`--c:${laranja.fill};`) && /class="i dot-ic"/.test(botoes[1][2]) && !botoes[1][2].includes('class="dot"'), "Beto's list: no color there, the orange; the icon of the person in place of the dot");
-    assert.ok(botoes[2][1].startsWith(`--c:${azul.fill};`), "the hex in any case");
-    assert.equal(a._listColor(null), laranja, "no list: the orange");
+    const blue = PALETTE.find((c) => c.id === "azul");
+    const orange = PALETTE.find((c) => c.id === "laranja");
+    const buttons = [...h.matchAll(/<button class="pick list ?(on)?" style="([^"]*)"[^>]*>(.*?)<\/button>/g)].map((m) => [!!m[1], m[2], m[3]]);
+    assert.equal(buttons.length, 3);
+    assert.ok(buttons[0][0] && buttons[0][1].startsWith(`--c:${blue.fill};`) && buttons[0][2].includes('<span class="dot"></span>'), "Casa: the blue of the ResolvIA, marked, with the dot");
+    assert.ok(!buttons[1][0] && buttons[1][1].startsWith(`--c:${orange.fill};`) && /class="i dot-ic"/.test(buttons[1][2]) && !buttons[1][2].includes('class="dot"'), "Beto's list: no color there, the orange; the icon of the person in place of the dot");
+    assert.ok(buttons[2][1].startsWith(`--c:${blue.fill};`), "the hex in any case");
+    assert.equal(a._listColor(null), orange, "no list: the orange");
     const tiles = (v) => [...render(v).html.matchAll(/<span class="tile" style="--c:(#[0-9A-Fa-f]{6});/g)].map((m) => m[1]);
-    assert.deepEqual(tiles(a._renderTodosSettings()).slice(0, 3), [azul.fill, laranja.fill, azul.fill], "Mais › Integrações: each list with its color");
+    assert.deepEqual(tiles(a._renderTodosSettings()).slice(0, 3), [blue.fill, orange.fill, blue.fill], "Mais › Integrações: each list with its color");
     a._openBring();
-    assert.deepEqual(tiles(a._renderBringSheet()), [azul.fill, laranja.fill, azul.fill], "Trazer do ResolvIA: the same");
+    assert.deepEqual(tiles(a._renderBringSheet()), [blue.fill, orange.fill, blue.fill], "Trazer do ResolvIA: the same");
   });
 
   it("the form: the name, the list (of whom, and its name in the Home Assistant), the deadline, the time, the notes", () => {
@@ -531,7 +531,7 @@ describe("tasks: Adicionar › Tarefa", () => {
   });
 
   it("Enter in the name creates; Shift+Enter is a new line", () => {
-    const a = new App({ todos, form: { title: "x", list: "todo.casa" } });
+    const a = new App({ todos: allItems, form: { title: "x", list: "todo.casa" } });
     let saved = 0;
     a._saveTodoForm = () => saved++;
     const ev = (o) => ({ key: "Enter", prevented: 0, preventDefault() { this.prevented++; }, ...o });
@@ -556,27 +556,27 @@ describe("tasks: Adicionar › Tarefa", () => {
 
   it("1.187.0: Adicionar e abrir outro: a tarefa criada e a janela de novo, limpa, no mesmo dia (a lista é a última)", async () => {
     const api = fakeApi({ addTodo: () => ({}) });
-    const a = new App({ todos, api, form: { title: "Varrer a varanda", list: "todo.casa", date: "2026-11-10", noDue: false } });
+    const a = new App({ todos: allItems, api, form: { title: "Varrer a varanda", list: "todo.casa", date: "2026-11-10", noDue: false } });
     a._sheet = "form";
-    const abertos = [];
-    a._openTodoForm = (o) => abertos.push(o);
-    a._abrirOutro = (abrir) => abrir();
+    const openItems = [];
+    a._openTodoForm = (o) => openItems.push(o);
+    a._openOther = (open) => open();
     await a._saveTodoForm(true);
     assert.equal(api.calls[0][0], "addTodo");
-    assert.deepEqual([a._sheet, abertos.length, abertos[0].date.getFullYear(), abertos[0].date.getMonth(), abertos[0].date.getDate()], ["form", 1, 2026, 10, 10]);
-    assert.deepEqual(a.toasts, [], "o aviso é o do _abrirOutro");
-    const sem = new App({ todos, api: fakeApi({ addTodo: () => ({}) }), form: { title: "Sem dia", list: "todo.casa", date: "" } });
-    sem._sheet = "form";
-    sem._openTodoForm = (o) => abertos.push(o);
-    sem._abrirOutro = (abrir) => abrir();
-    await sem._saveTodoForm(true);
-    assert.equal(abertos[1].date, null);
+    assert.deepEqual([a._sheet, openItems.length, openItems[0].date.getFullYear(), openItems[0].date.getMonth(), openItems[0].date.getDate()], ["form", 1, 2026, 10, 10]);
+    assert.deepEqual(a.toasts, [], "o aviso é o do _openOther");
+    const without = new App({ todos: allItems, api: fakeApi({ addTodo: () => ({}) }), form: { title: "Sem dia", list: "todo.casa", date: "" } });
+    without._sheet = "form";
+    without._openTodoForm = (o) => openItems.push(o);
+    without._openOther = (open) => open();
+    await without._saveTodoForm(true);
+    assert.equal(openItems[1].date, null);
   });
 
   it("creating: with the deadline and the time the list takes, the room or the equipment; the list is remembered", async () => {
     const kept = store();
     const api = fakeApi({ addTodo: () => ({}) });
-    const a = new App({ todos, api, form: { title: "  Levar o carro  ", list: "todo.casa", date: "2026-11-10", noDue: false, timed: true, time: "14:30", notes: "revisão", equips: ["carro"], rooms: ["a", "b"], room: "a" } });
+    const a = new App({ todos: allItems, api, form: { title: "  Levar o carro  ", list: "todo.casa", date: "2026-11-10", noDue: false, timed: true, time: "14:30", notes: "revisão", equips: ["carro"], rooms: ["a", "b"], room: "a" } });
     a._sheet = "form";
     await a._saveTodoForm();
     assert.deepEqual(api.calls[0], ["addTodo", "todo.casa", { summary: "Levar o carro", date: "2026-11-10", time: "14:30", description: "revisão", equips: ["carro"] }]);
@@ -602,24 +602,24 @@ describe("tasks: Adicionar › Tarefa", () => {
   });
 
   it("no list, no name, or a failure: says what", async () => {
-    const a = new App({ todos, form: { title: "x", list: "nenhuma" } });
+    const a = new App({ todos: allItems, form: { title: "x", list: "nenhuma" } });
     await a._saveTodoForm();
-    const b = new App({ todos, form: { title: "  ", list: "todo.casa" } });
+    const b = new App({ todos: allItems, form: { title: "  ", list: "todo.casa" } });
     await b._saveTodoForm();
     assert.deepEqual([a.toasts, b.toasts], [["Escolha a lista"], ["Dê um nome à tarefa"]]);
     assert.deepEqual([a.recusados, b.recusados], [undefined, ["title"]], "1.146.0: o nome recusado (a lista é uma escolha)");
-    const c = new App({ todos, api: fakeApi({ addTodo: new Error("sem conexão") }), form: { title: "x", list: "todo.casa", date: "2026-11-10" } });
+    const c = new App({ todos: allItems, api: fakeApi({ addTodo: new Error("sem conexão") }), form: { title: "x", list: "todo.casa", date: "2026-11-10" } });
     c._sheet = "form";
     await c._saveTodoForm();
     assert.deepEqual([c.toasts, c._form.saving, c._sheet], [["Não consegui criar: sem conexão"], false, "form"]);
-    const d = new App({ todos, api: fakeApi({ addTodo: new Error("sem conexão") }), form: { title: "x", list: "todo.casa" } });
+    const d = new App({ todos: allItems, api: fakeApi({ addTodo: new Error("sem conexão") }), form: { title: "x", list: "todo.casa" } });
     d._sheet = null; // the person closed the window meanwhile
     await d._saveTodoForm();
     assert.equal(d._form.saving, true);
-    const saving = new App({ todos, form: { title: "x", list: "todo.casa", saving: true } });
+    const saving = new App({ todos: allItems, form: { title: "x", list: "todo.casa", saving: true } });
     assert.match(text(saving._renderTodoForm()), /Salvando…$/);
     // a revisão: o Enter de novo enquanto grava não cria outra
-    const twice = new App({ todos, api: fakeApi({ addTodo: () => ({}) }), form: { title: "x", list: "todo.casa", saving: true } });
+    const twice = new App({ todos: allItems, api: fakeApi({ addTodo: () => ({}) }), form: { title: "x", list: "todo.casa", saving: true } });
     await twice._saveTodoForm();
     assert.equal(twice.api.calls.length, 0);
   });
@@ -702,15 +702,15 @@ describe("tasks: the room and the equipment of the InventarIA (by the ResolvIA)"
   });
 
   it("Casa ou Bens: an equipment of Bens out, the area is still Bens", () => {
-    const bens = { comodos: [...inv.comodos, { id: "bens", nome: "Bens", tipo: "bens" }], equipamentos: [...inv.equipamentos, { id: "carro", nome: "Carro", comodo: "Bens" }] };
-    const a = app({ equips: ["carro"] }, bens);
+    const assets = { comodos: [...inv.comodos, { id: "bens", nome: "Bens", tipo: "bens" }], equipamentos: [...inv.equipamentos, { id: "carro", nome: "Carro", comodo: "Bens" }] };
+    const a = app({ equips: ["carro"] }, assets);
     const view = () => a._renderRoomEquipFields(a._form, { multiRoom: true });
     assert.match(text(view()), /^Onde Nenhum Casa Bens Bem /);
     click(view(), "Bens"); // already there: nothing changes
     assert.deepEqual(a._form.equips, ["carro"]);
     click(view(), "Tirar Carro");
     assert.deepEqual([a._form.equips, a._form.where], [[], "bens"]);
-    const two = app({ equips: ["carro", "carro2"] }, { ...bens, equipamentos: [...bens.equipamentos, { id: "carro2", nome: "Moto", comodo: "Bens" }] });
+    const two = app({ equips: ["carro", "carro2"] }, { ...assets, equipamentos: [...assets.equipamentos, { id: "carro2", nome: "Moto", comodo: "Bens" }] });
     assert.match(text(two._renderRoomEquipFields(two._form, { multiRoom: true })), /^Onde Nenhum Casa Bens Bens /, "several: Bens");
   });
 });
@@ -754,7 +754,7 @@ describe("tasks: Mais › Configurações › Integrações › Tarefas do Resol
   it("without the ResolvIA (any to-do list of the Home Assistant), with no list, and with the deadlines off there", () => {
     assert.match(text(new App({ todos: { lists, items: [] }, app: on })._renderTodosSettings()), /Lendo as listas de tarefas do Home Assistant 5 listas · 3 tarefas com prazo, 1 atrasada\. Concluir aqui conclui lá\./);
     const none = text(new App({ app: on })._renderTodosSettings());
-    assert.match(none, /Nenhuma lista de tarefas encontrada .* Nada a configurar\.$/);
+    assert.match(none, /Nenhuma lista de tarefas encontrada .* aparecem aqui sozinhas\.$/);
     assert.doesNotMatch(none, /Mostrar no calendário|Levar para o ResolvIA/);
     const off = text(new App({ todos: { lists: [lists[3]], items: [], app: { prazos: false } }, app: on })._renderTodosSettings());
     assert.match(off, /Conectado ao ResolvIA 1 lista · prazos desligados no ResolvIA\./);

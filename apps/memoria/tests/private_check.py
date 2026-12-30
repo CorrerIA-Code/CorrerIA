@@ -23,16 +23,16 @@ def check(c, label):
         failed.append(label)
 
 
-MEDE = """(el) => { const r = el.renderRoot, q = (x) => x.getBoundingClientRect(), s = r.querySelector('.so-eu'), o = r.querySelector('.block-opts .opt-rows'), g = r.querySelector('.owner-pick'), c = (x) => { const y = getComputedStyle(x); return [y.fontSize, y.fontWeight, y.color].join(' '); };
+MEASURE_JS = """(el) => { const r = el.renderRoot, q = (x) => x.getBoundingClientRect(), s = r.querySelector('.so-eu'), o = r.querySelector('.block-opts .opt-rows'), g = r.querySelector('.owner-pick'), c = (x) => { const y = getComputedStyle(x); return [y.fontSize, y.fontWeight, y.color].join(' '); };
   return {esq: Math.round(q(s).left - q(o).left), dir: Math.round(q(s).right - q(o).right), vao: Math.round(q(s).top - q(g).bottom), nome: c(s.querySelector('.label')) === c(o.querySelector('.label')), dica: c(s.querySelector('.hint')) === c(o.querySelector('.hint')),
     corta: [...s.querySelectorAll('.label, .hint')].filter((x) => x.scrollWidth > x.clientWidth + 1).length, lado: document.documentElement.scrollWidth - innerWidth}; }"""
 
 with sync_playwright() as p:
     b = p.chromium.launch()
-    for w, h, tema in ((390, 844, "light"), (320, 640, "dark"), (1280, 800, "light")):
-        fone = w < 700
+    for w, h, theme_name in ((390, 844, "light"), (320, 640, "dark"), (1280, 800, "light")):
+        phone_num = w < 700
         tag = f"{w} px"
-        ctx = b.new_context(viewport={"width": w, "height": h}, color_scheme=tema, has_touch=fone, is_mobile=fone, device_scale_factor=2 if fone else 1)
+        ctx = b.new_context(viewport={"width": w, "height": h}, color_scheme=theme_name, has_touch=phone_num, is_mobile=phone_num, device_scale_factor=2 if phone_num else 1)
         ctx.set_default_timeout(8000)
         pg = ctx.new_page()
         errs = []
@@ -43,29 +43,29 @@ with sync_playwright() as p:
         pg.wait_for_timeout(300)
         bid = a.evaluate("async (el) => { const b = await el.api.saveBlock({name: 'Meu caderno', color: 'uva', owner: 'Beto'}); await el.api.savePage({block: b.id, text: 'Domingo no parque'}); return b.id; }")
         pg.wait_for_timeout(250)
-        bloco = lambda: a.evaluate("(el, id) => { const b = el._block(id); return [b.so || '', b.owner || '']; }", bid)
-        ajustes = lambda: (a.evaluate("(el, id) => el._openBlockSheet(el._block(id))", bid), a.locator(".so-eu").wait_for(), pg.wait_for_timeout(350))
-        dono = lambda: a.locator(".owner-pick .pick.on").inner_text().strip()
-        chave = a.locator(".so-eu .switch")
-        marcada = lambda: a.locator(".so-eu input").evaluate("(x) => x.checked")
-        salva = lambda: (a.locator(".sheet-actions .btn.primary").click(), a.locator(".sheet-actions").wait_for(state="detached"), pg.wait_for_timeout(300))
+        block = lambda: a.evaluate("(el, id) => { const b = el._block(id); return [b.so || '', b.owner || '']; }", bid)
+        settings = lambda: (a.evaluate("(el, id) => el._openBlockSheet(el._block(id))", bid), a.locator(".so-eu").wait_for(), pg.wait_for_timeout(350))
+        owner = lambda: a.locator(".owner-pick .pick.on").inner_text().strip()
+        key = a.locator(".so-eu .switch")
+        is_marked = lambda: a.locator(".so-eu input").evaluate("(x) => x.checked")
+        saves = lambda: (a.locator(".sheet-actions .btn.primary").click(), a.locator(".sheet-actions").wait_for(state="detached"), pg.wait_for_timeout(300))
 
-        ajustes()
-        check(not marcada() and dono() == "Beto", f"{tag}: a chave começa desligada")
-        m = a.evaluate(MEDE)
+        settings()
+        check(not is_marked() and owner() == "Beto", f"{tag}: a chave começa desligada")
+        m = a.evaluate(MEASURE_JS)
         check(m == {"esq": 0, "dir": 0, "vao": m["vao"], "nome": True, "dica": True, "corta": 0, "lado": 0} and 4 <= m["vao"] <= 12, f"{tag}: o quadro é igual ao das Opções ({m})")
-        chave.click()
-        check(marcada() and dono() == "Ana", f"{tag}: ligar escolhe a pessoa deste login")
+        key.click()
+        check(is_marked() and owner() == "Ana", f"{tag}: ligar escolhe a pessoa deste login")
         a.locator(".so-eu").scroll_into_view_if_needed()
         pg.wait_for_timeout(200)
         pg.screenshot(path=str(SHOTS / f"so-ajustes-{w}.png"))
         a.locator(".owner-pick .pick", has_text="Beto").click()
-        check(not marcada(), f"{tag}: escolher outra pessoa desliga")
+        check(not is_marked(), f"{tag}: escolher outra pessoa desliga")
         a.locator(".owner-pick .pick", has_text="Ana").click()
-        check(not marcada(), f"{tag}: escolher a pessoa do login não liga sozinho")
-        chave.click()
-        salva()
-        check(bloco() == ["u-ana", "Ana"], f"{tag}: salvo ({bloco()})")
+        check(not is_marked(), f"{tag}: escolher a pessoa do login não liga sozinho")
+        key.click()
+        saves()
+        check(block() == ["u-ana", "Ana"], f"{tag}: salvo ({block()})")
 
         a.evaluate("(el) => el._go('/blocos')")
         pg.wait_for_timeout(400)
@@ -81,11 +81,11 @@ with sync_playwright() as p:
         # com o Controle por pessoa desligado, a chave continua no bloco que já a tem, para dar para desligar
         a.evaluate("(el) => el._saveSettings({ app: { owners_off: true } })")
         pg.wait_for_timeout(250)
-        ajustes()
-        check(marcada() and a.locator(".owner-pick").count() == 0, f"{tag}: sem o Controle por pessoa, a chave fica no bloco que a tem")
-        chave.click()
-        salva()
-        check(bloco()[0] == "", f"{tag}: desligada e salva")
+        settings()
+        check(is_marked() and a.locator(".owner-pick").count() == 0, f"{tag}: sem o Controle por pessoa, a chave fica no bloco que a tem")
+        key.click()
+        saves()
+        check(block()[0] == "", f"{tag}: desligada e salva")
         a.evaluate("(el, id) => el._openBlockSheet(el._block(id))", bid)
         a.locator(".sheet-actions").wait_for()
         check(a.locator(".so-eu").count() == 0, f"{tag}: e aí some")
@@ -97,8 +97,8 @@ with sync_playwright() as p:
         a.evaluate("(el) => el._openBlockSheet(null)")
         a.locator(".so-eu").wait_for()
         a.locator(".sheet input[type=text]").first.fill("Cartas")
-        chave.click()
-        salva()
+        key.click()
+        saves()
         check(a.evaluate("(el) => { const b = el._allBlocks().find((x) => x.name === 'Cartas'); return [b.so, b.owner]; }") == ["u-ana", "Ana"], f"{tag}: Novo bloco já nasce só dela")
         a.evaluate("(el) => { el._user = { ...el._user, login: false }; el._openBlockSheet(null); }")
         a.locator(".sheet-actions").wait_for()

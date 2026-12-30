@@ -40,7 +40,7 @@ export const ScoreHistory = (Base) =>
      * Extrato of this period (semana, quinzena or mês, as in Mais › Placar): every change to the points, the whole list at once: the older lines come from the server by themselves, page after page,
      * until the end.
      */
-    _renderExtrato(s) {
+    _renderBankStatement(s) {
       // a new period starts a new Extrato: what was loaded belongs to the old one
       if (this._extFor !== s.current.key) {
         this._extFor = s.current.key;
@@ -53,13 +53,13 @@ export const ScoreHistory = (Base) =>
       const total = Math.max(s.log_count || 0, list.length);
       if (first.length && !this._extEnd && !this._extBusy && list.length < total) {
         const before = Math.min(...list.map((l) => l.id));
-        Promise.resolve().then(() => this._loadExtrato(before, s.current));
+        Promise.resolve().then(() => this._loadStatement(before, s.current));
       }
-      // O Abrir tudo e o Fechar tudo dos dias no título do cartão, à direita; o Procurar é o do alto da aba (o _buscaRecompensas também olha estas
+      // O Abrir tudo e o Fechar tudo dos dias no título do cartão, à direita; o Procurar é o do alto da aba (o _searchRewards também olha estas
       // linhas)
-      const dobrar = html`<button type="button" class="dobrar-tudo" data-cabecas=".ext-dia > .ext-day" data-escopo="^.panel" data-min="1" hidden></button>`;
+      const fold = html`<button type="button" class="dobrar-tudo" data-cabecas=".ext-dia > .ext-day" data-escopo="^.panel" data-min="1" hidden></button>`;
       return html`<div class="panel extrato">
-        ${this._panelHead("file-text", "accent", `Extrato ${THIS[s.period]}`, list.length ? plural(total, "mudança", "mudanças") : "", { extra: list.length ? dobrar : nothing })}
+        ${this._panelHead("file-text", "accent", `Extrato ${THIS[s.period]}`, list.length ? plural(total, "mudança", "mudanças") : "", { extra: list.length ? fold : nothing })}
         ${list.length ? this._extRows(list, s, new Map((s.entries || []).map((e) => [e.key, e])), { busca: "recompensas" }) : html`<p class="empty-line">Nada mexeu nos pontos ${IN[s.period]}.</p>`}
         ${this._extBusy ? html`<p class="empty-line">Carregando…</p>` : nothing}
       </div>`;
@@ -69,41 +69,41 @@ export const ScoreHistory = (Base) =>
      * The lines with a header per day. `live` (this period only): the entries still on the placar; the × goes on the newest line of each. Cada dia é
      * um bloco (.ext-dia) que fecha e abre no título (.ext-day, com quantas linhas e a seta; os fechados no _extFechados, pela data). `busca`: a
      * chave do Procurar em volta; com algo escrito, os dias ficam abertos, para o achado aparecer. `filtra`: só as linhas que casam (a janela do
-     * Extrato de um período; na aba, o _buscaRecompensas esconde depois do desenho). O calendário antes do nome do dia.
+     * Extrato de um período; na aba, o _searchRewards esconde depois do desenho). O calendário antes do nome do dia.
      */
-    _extRows(list, s, live = null, { busca = "", filtra = false } = {}) {
+    _extRows(list, s, live = null, { busca: search = "", filtra: applyFilter = false } = {}) {
       const now = new Date(this._now);
       const dayOf = (iso) => {
         const d = new Date(iso);
         const diff = dayDiff(d, now);
         return diff === 0 ? "Hoje" : diff === -1 ? "Ontem" : `${cap(WEEKDAYS[d.getDay()])}, ${dateShort(d, now)}`;
       };
-      const fechados = this._extFechados || (this._extFechados = new Set());
-      const procura = !!busca && this._buscando(busca);
+      const closed = this._extFechados || (this._extFechados = new Set());
+      const query = !!search && this._searching(search);
       const seen = new Set();
-      const dias = [];
+      const days = [];
       for (const l of list) {
         const k = ymd(new Date(l.at));
-        let g = dias[dias.length - 1];
-        if (!g || g.k !== k) dias.push((g = { k, label: dayOf(l.at), rows: [] }));
+        let g = days[days.length - 1];
+        if (!g || g.k !== k) days.push((g = { k, label: dayOf(l.at), rows: [] }));
         const entry = live && l.key && !seen.has(l.key) && ["ganhou", "perdeu", "trocou", "voltou", "ajuste"].includes(l.type) ? live.get(l.key) : null;
         if (l.key) seen.add(l.key);
-        if (filtra && !this._casa(busca, ...this._extBusca(l))) continue;
+        if (applyFilter && !this._matches(search, ...this._extSearch(l))) continue;
         g.rows.push(this._renderExtLine(l, s, entry, !!live));
       }
-      return dias
+      return days
         .filter((g) => g.rows.length)
         .map((g) => {
-          const shut = fechados.has(g.k) && !procura;
+          const shut = closed.has(g.k) && !query;
           return html`<div class="ext-dia ${shut ? "shut" : ""}" data-dia=${g.k}>
-            <button type="button" class="ext-day" tabindex="-1" aria-expanded=${shut ? "false" : "true"} @click=${() => this._extDobra(g.k)}>${icon("calendar-days", "ext-ic")}<span>${g.label}</span><small class="ext-n">${g.rows.length}</small>${icon(shut ? "chevron-right" : "chevron-down", "ext-seta")}</button>
+            <button type="button" class="ext-day" tabindex="-1" aria-expanded=${shut ? "false" : "true"} @click=${() => this._extFold(g.k)}>${icon("calendar-days", "ext-ic")}<span>${g.label}</span><small class="ext-n">${g.rows.length}</small>${icon(shut ? "chevron-right" : "chevron-down", "ext-seta")}</button>
             ${shut ? nothing : g.rows}
           </div>`;
         });
     }
 
     /** Um dia do Extrato fecha ou abre. */
-    _extDobra(k) {
+    _extFold(k) {
       const f = this._extFechados || (this._extFechados = new Set());
       if (f.has(k)) f.delete(k);
       else f.add(k);
@@ -111,12 +111,12 @@ export const ScoreHistory = (Base) =>
     }
 
     /** O que o Procurar da janela do Extrato olha numa linha (as pessoas, o título e a frase dela). */
-    _extBusca(l) {
+    _extSearch(l) {
       const base = [l.who, l.by, l.from, l.title, l.winner, l.reward].filter(Boolean);
       return l.type === "fechou" ? base : [...base, ...this._extText(l)];
     }
 
-    async _loadExtrato(before, period) {
+    async _loadStatement(before, period) {
       this._extBusy = true;
       this.requestUpdate();
       try {
@@ -133,7 +133,7 @@ export const ScoreHistory = (Base) =>
 
     /** Histórico › a period: its result and its Extrato (no ×: it is closed). */
     async _openPeriodLog(x) {
-      this._buscaLimpar("plog"); // Cada abertura começa sem busca
+      this._searchClear("plog"); // Cada abertura começa sem busca
       await this._openSheet("periodlog", { period: x, lines: null, end: false, busy: true });
       this._morePeriodLog();
     }
@@ -167,10 +167,10 @@ export const ScoreHistory = (Base) =>
           <span class="hist-tx"><b>${x.winner ? `${x.winner} venceu` : "Empate"}</b><small>${totals.map(([n, p]) => `${n} ${p}`).join(" × ")}${x.reward ? ` · ${x.reward}` : ""}</small></span>
         </div>
         ${f.lines && f.lines.length
-          ? this._buscaCampo(
+          ? this._searchField(
               "plog",
               "Procurar no extrato",
-              !f.lines.some((l) => this._casa("plog", ...this._extBusca(l))),
+              !f.lines.some((l) => this._matches("plog", ...this._extSearch(l))),
               html`<button type="button" class="dobrar-tudo" data-cabecas=".ext-dia > .ext-day" data-escopo="^.sheet" data-min="1" hidden></button>`,
             )
           : nothing}

@@ -12,110 +12,110 @@ import settings
 from shared import safe_files
 
 
-def fazer_backup():
+def make_backup():
     """O Backup na pasta share (Mais › Configurações › Dados): o .zip de agora em share/gerencia."""
-    with exports.FAZENDO_BACKUP:
-        return _gravar_backup(store.ler_certo())
+    with exports.DOING_BACKUP:
+        return _write_backup(store.read_correctly())
 
 
-def _gravar_backup(d):
+def _write_backup(d):
     """O .zip só ganha o nome quando está inteiro (a luz que cai no meio não deixa um pela metade), e saem os mais velhos."""
-    nome = exports.nome_arquivo("zip")
-    final = os.path.join(settings.SHARE_DIR, nome)
+    name = exports.file_name("zip")
+    final = os.path.join(settings.SHARE_DIR, name)
     try:
         os.makedirs(settings.SHARE_DIR, exist_ok=True)
         with open(final + ".tmp", "wb") as f:
-            f.write(exports.gerar_zip(d))
+            f.write(exports.generate_zip(d))
         os.replace(final + ".tmp", final)
     except OSError as e:  # A pasta share cheia ou fora
         settings.log("Backup: não gravou na pasta share", e)
         with contextlib.suppress(OSError):
             os.remove(final + ".tmp")  # com a pasta cheia, o que ficou pela metade só ocupa lugar
-        raise ValueError(settings.SEM_SHARE) from e
+        raise ValueError(settings.NO_SHARE) from e
     try:
-        exports.podar_backups()
+        exports.prune_backups()
     except OSError as e:
         settings.log("Backup: não apaguei os antigos", e)  # fica para o próximo
-    return {"arquivo": nome, "pasta": "share/gerencia"}
+    return {"arquivo": name, "pasta": "share/gerencia"}
 
 
-def casa_vazia(d):
+def empty_home(d):
     """Nada cadastrado (ou só os dados de exemplo): não há o que guardar."""
-    return d.get("exemplo") is True or not any(d.get(k) for k in settings.LISTAS if k not in ("categorias", "historico"))
+    return d.get("exemplo") is True or not any(d.get(k) for k in settings.ALL_LISTS if k not in ("categorias", "historico"))
 
 
-def backup_sozinho(agora=None):
+def auto_backup(now=None):
     """Criar backup sozinho: um por semana na pasta share. Nada com a chave desligada, com os dados que não abriram, com a
     casa vazia, com pouco espaço livre nem com outro backup andando. Devolve o nome do que criou, ou None."""
-    if not exports.FAZENDO_BACKUP.acquire(blocking=False):
+    if not exports.DOING_BACKUP.acquire(blocking=False):
         return None
     try:
-        d = store.ler_certo()
-        if d["ajustes"].get("backup_auto") is False or casa_vazia(d) or not exports.falta_backup(agora):
+        d = store.read_correctly()
+        if d["ajustes"].get("backup_auto") is False or empty_home(d) or not exports.missing_backup(now):
             return None
-        if exports.sem_espaco():
+        if exports.without_space():
             settings.log("Backup sozinho: parado, há menos de 2 GB livres na pasta share")
             return None
-        nome = _gravar_backup(d)["arquivo"]
-        settings.log("Backup sozinho:", nome)
-        return nome
-    except store.ErroDados:
+        name = _write_backup(d)["arquivo"]
+        settings.log("Backup sozinho:", name)
+        return name
+    except store.DataError:
         return None  # já está no registro
     except Exception as e:  # noqa: BLE001
         settings.log("Backup sozinho:", e)
         return None
     finally:
-        exports.FAZENDO_BACKUP.release()
+        exports.DOING_BACKUP.release()
 
 
-def ligar_backup_sozinho(ligar):
+def enable_auto_backup(enable):
     """A chave pelo CorrerIA. Ligada, se falta o da semana, ele sai já."""
-    with store.TRAVA:
-        d = store.ler_certo()
-        d["ajustes"]["backup_auto"] = ligar
+    with store.LOCK:
+        d = store.read_correctly()
+        d["ajustes"]["backup_auto"] = enable
         d["rev"] += 1
-        store.salvar(d, versao=False)
-    if not ligar:
+        store.save(d, version=False)
+    if not enable:
         return "Criar backup sozinho: desligado."
-    if exports.sem_espaco():
+    if exports.without_space():
         return "Criar backup sozinho: ligado, mas parado: há menos de 2 GB livres no Home Assistant. Libere espaço."
-    threading.Thread(target=backup_sozinho, daemon=True).start()
+    threading.Thread(target=auto_backup, daemon=True).start()
     return f"Criar backup sozinho: ligado. Um por semana na pasta share/gerencia, e ficam os {exports.MAX_BACKUPS} últimos."
 
 
-def copia_do_dia():
+def daily_backup():
     try:
-        store.BANCO.copia_do_dia()
+        store.DATABASE.daily_backup()
     except (OSError, ValueError) as e:
         settings.log("Cópia do dia do banco:", e)
 
 
-def laco_backup():
+def backup_loop():
     """O Criar backup sozinho olha 1 minuto depois de abrir e de hora em hora, e a cópia do dia do banco também."""
     time.sleep(60)
     while True:
-        backup_sozinho()
-        copia_do_dia()
+        auto_backup()
+        daily_backup()
         time.sleep(60 * 60)
 
 
 # o que não é e-mail: a foto pelo WhatsApp, as compras pelo aviso do banco e o extrato pelo Open Finance
-FORA_DO_EMAIL = ("whatsapp", "celular", "banco")
-QUE_CRESCEM = ("celular", "banco")  # um item só, que recebe linhas enquanto espera a conferência
+OUTSIDE_EMAIL = ("whatsapp", "celular", "banco")
+THAT_GROW = ("celular", "banco")  # um item só, que recebe linhas enquanto espera a conferência
 
 
-def zerar_extras():
+def reset_extras():
     """Começar do zero: também a
     conversa com a IA e as faturas do e-mail guardadas para conferir (com os PDFs); os já recebidos ficam anotados, para o
     mesmo e-mail não voltar."""
-    conversation.CHAT.limpar()
-    with benefits._trava_achados:  # O que o Procurar de todos achou para conferir
-        store.BANCO.apagar("achados")
-    safe_files.apagar(due_dates.VENCE_ARQ)  # As contas e os investimentos já avisados
-    apps.BENS.esquecer()  # A última leitura do InventarIA
-    with bill_emails._trava_emails:
-        e = bill_emails.emails_ler()
+    conversation.CHAT.clear()
+    with benefits._found_lock:  # O que o Procurar de todos achou para conferir
+        store.DATABASE.delete("achados")
+    safe_files.delete(due_dates.DUE_PATH)  # As contas e os investimentos já avisados
+    apps.ASSETS.forget()  # A última leitura do InventarIA
+    with bill_emails._emails_lock:
+        e = bill_emails.read_emails()
         for x in e["itens"]:
-            bill_emails._email_apagar_pdf(x["id"])
-        bill_emails._emails_gravar({"itens": [], "vistos": e["vistos"]})
+            bill_emails._email_delete_pdf(x["id"])
+        bill_emails._write_emails({"itens": [], "vistos": e["vistos"]})
         bank_notices.forget_pending()  # O que a casa aprendeu com eles é configuração, e fica

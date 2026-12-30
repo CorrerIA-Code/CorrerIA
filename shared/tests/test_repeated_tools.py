@@ -38,6 +38,11 @@ class CiFailures(unittest.TestCase):
               '  File "/home/runner/work/CorrerIA/CorrerIA/apps/correria/tests/test_x.py", line 12, in test_a', "AssertionError: 1 != 2", "XX rv_charts: 1 FAILED, 90 passed", "87 ok, 0 com falha"))
         self.assertEqual(C.failures(log), [("tests.test_x.Tela.test_a", "AssertionError: 1 != 2", "apps/correria/tests/test_x.py:12"), ("XX rv_charts: 1 FAILED, 90 passed", "", "")])
 
+    def test_a_part_stopped_in_the_middle_is_not_a_pass(self):
+        self.assertIn("cancelled", C.STOPPED)
+        self.assertTrue(C.unfinished("2026-12-29T19:00:00.0Z   ✔ a lista (3ms)\n2026-12-29T19:00:01.0Z ▶ o Aparelho\n").endswith("O último que acabou: ✔ a lista (3ms)"))
+        self.assertTrue(C.unfinished("").endswith("ninguém conferiu"))
+
 
 class Deliver(unittest.TestCase):
     def test_the_newer_one_there_is_never_overwritten(self):

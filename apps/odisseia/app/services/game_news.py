@@ -6,15 +6,15 @@ import unicodedata
 from datetime import date, datetime, timedelta
 from urllib.parse import urlparse
 
-TIPOS = {"atualizacao": "Atualização", "temporada": "Temporada", "expansao": "Expansão", "evento": "Evento",
+KINDS = {"atualizacao": "Atualização", "temporada": "Temporada", "expansao": "Expansão", "evento": "Evento",
          "servidores": "Fim dos servidores", "anuncio": "Anúncio", "outro": "Novidade"}
-GRANDES = ("temporada", "expansao", "servidores")  # o «Só as grandes» do aviso
+BIG_ONES = ("temporada", "expansao", "servidores")  # o «Só as grandes» do aviso
 MAX = 4             # por jogo, só as mais recentes
-DIAS = 183          # o que saiu nos últimos 6 meses (e o que já foi anunciado para a frente)
-CACHE_DIAS = 3      # conferido há menos que isso: a conferência de todos, a sozinha e o CorrerIA usam o guardado
-LIMITE = 8          # jogos por conferência (o custo da IA); os que ficam vão na próxima, os mais antigos primeiro
-CADA_NOMES = {0: "Só quando eu pedir", 1: "Todo dia", 7: "Toda semana", 30: "Todo mês"}  # os outros: «A cada 10 dias»
-ESPERA_ERRO = timedelta(hours=6)  # depois de uma conferência sozinha que deu erro, para não gastar a IA à toa
+DAYS = 183          # o que saiu nos últimos 6 meses (e o que já foi anunciado para a frente)
+CACHE_DAYS = 3      # conferido há menos que isso: a conferência de todos, a sozinha e o CorrerIA usam o guardado
+LIMIT = 8          # jogos por conferência (o custo da IA); os que ficam vão na próxima, os mais antigos primeiro
+EACH_NAMES = {0: "Só quando eu pedir", 1: "Todo dia", 7: "Toda semana", 30: "Todo mês"}  # os outros: «A cada 10 dias»
+ERROR_WAIT = timedelta(hours=6)  # depois de uma conferência sozinha que deu erro, para não gastar a IA à toa
 
 MOCK = [  # a IA simulada (fora do Home Assistant e nos testes): novidades inventadas, com a data contada de hoje
     {"tipo": "temporada", "titulo": "Temporada nova com mapa e modo cooperativo", "resumo": "A temporada traz um mapa novo, "
@@ -26,12 +26,12 @@ MOCK = [  # a IA simulada (fora do Home Assistant e nos testes): novidades inven
 ]
 
 
-def mock(hoje):
+def mock(today):
     """{jogo, novidades} da IA simulada (as datas contadas de hoje)."""
-    return {"novidades": [{**{k: v for k, v in n.items() if k != "dias"}, "data": (hoje + timedelta(days=n["dias"])).isoformat()} for n in MOCK]}
+    return {"novidades": [{**{k: v for k, v in n.items() if k != "dias"}, "data": (today + timedelta(days=n["dias"])).isoformat()} for n in MOCK]}
 
 
-def prompt(t, hoje):
+def prompt(t, today):
     """O pedido à IA (com a busca na web) das novidades de um jogo."""
     plat = t.get("plataforma") or ", ".join(t.get("plataformas") or [])
     return "\n".join(filter(None, [
@@ -39,7 +39,7 @@ def prompt(t, hoje):
         f"Jogo: {t['nome']}" + (f" ({t['ano']})" if t.get("ano") else ""),
         f"Nome original: {t['original']}" if t.get("original") and t["original"] != t["nome"] else "",
         f"Onde a casa joga: {plat[:160]}" if plat else "",
-        f"Hoje é {hoje.isoformat()}.",
+        f"Hoje é {today.isoformat()}.",
         "",
         ("Use a busca na web agora: o site oficial do jogo, as notas de atualização, as páginas do jogo nas lojas (Steam, "
         "PlayStation, Xbox, Nintendo) e sites de jogos confiáveis. Procure o que saiu nos últimos 6 meses e o que já foi "
@@ -63,7 +63,7 @@ def prompt(t, hoje):
     ]))
 
 
-class SemBusca(ValueError):
+class NoSearch(ValueError):
     """A IA respondeu sem usar a busca na web."""
 
 
@@ -91,7 +91,7 @@ def data_ok(v):
     return v
 
 
-def fim(v):
+def end(v):
     """O último dia de uma data: 2026 → 31/12/2026; 2026-09 → 30/09/2026."""
     p = [int(x) for x in v.split("-")]
     if len(p) == 3:
@@ -100,39 +100,39 @@ def fim(v):
     return date(y + (m == 12), m % 12 + 1, 1) - timedelta(days=1)
 
 
-def recente(v, hoje):
+def recent(v, today):
     """Dos últimos 6 meses, anunciada para a frente ou sem data (a IA às vezes traz notícia de anos atrás)."""
-    return not v or fim(v) >= hoje - timedelta(days=DIAS)
+    return not v or end(v) >= today - timedelta(days=DAYS)
 
 
 def _txt(v, n):
     return " ".join(str(v or "").split())[:n]
 
 
-def limpar(dados, hoje):
+def clear(data, today):
     """O que a IA achou, conferido: só com a fonte (http ou https), o tipo conhecido, a data no formato certo (ou vazia), dos últimos 6 meses, sem
-    repetidas, as mais novas primeiro. {"erro":...} (sem a busca na web) levanta SemBusca."""
-    if not isinstance(dados, dict):
-        dados = {}
-    if dados.get("erro"):
-        raise SemBusca(str(dados["erro"]))
-    bruto = dados.get("novidades") or dados.get("news") or []
-    out, vistos = [], set()
-    for n in bruto if isinstance(bruto, list) else []:
+    repetidas, as mais novas primeiro. {"erro":...} (sem a busca na web) levanta NoSearch."""
+    if not isinstance(data, dict):
+        data = {}
+    if data.get("erro"):
+        raise NoSearch(str(data["erro"]))
+    raw = data.get("novidades") or data.get("news") or []
+    out, seen_items = [], set()
+    for n in raw if isinstance(raw, list) else []:
         if not isinstance(n, dict):
             continue
-        titulo, url = _txt(n.get("titulo") or n.get("title"), 160), _url(n.get("fonte_url") or n.get("fonte") or n.get("url"))
-        if not titulo or not url or (titulo.lower(), url) in vistos:
+        title, url = _txt(n.get("titulo") or n.get("title"), 160), _url(n.get("fonte_url") or n.get("fonte") or n.get("url"))
+        if not title or not url or (title.lower(), url) in seen_items:
             continue
-        vistos.add((titulo.lower(), url))
+        seen_items.add((title.lower(), url))
         dt = data_ok(n.get("data") or n.get("date"))
-        if not recente(dt, hoje):
+        if not recent(dt, today):
             continue
-        tipo = _txt(n.get("tipo") or n.get("type"), 20).lower()
-        out.append({"tipo": tipo if tipo in TIPOS else "outro", "titulo": titulo, "resumo": _txt(n.get("resumo") or n.get("summary"), 400),
+        kind = _txt(n.get("tipo") or n.get("type"), 20).lower()
+        out.append({"tipo": kind if kind in KINDS else "outro", "titulo": title, "resumo": _txt(n.get("resumo") or n.get("summary"), 400),
                     "data": dt, "fonte_url": url, "site": site(url)})
     out.sort(key=lambda x: x["data"] or "0000", reverse=True)
-    return {"jogo": _txt(dados.get("jogo"), 160), "novidades": out[:MAX]}
+    return {"jogo": _txt(data.get("jogo"), 160), "novidades": out[:MAX]}
 
 
 def _norm(s):
@@ -140,34 +140,34 @@ def _norm(s):
     return " ".join(re.sub(r"[^a-z0-9]+", " ", "".join(c for c in s if not unicodedata.combining(c))).split())
 
 
-def mesma(a, b):
+def identical(a, b):
     """A mesma novidade, escrita de outro jeito ou não: o mesmo título, ou a mesma página com o mesmo tipo e a mesma data."""
     return _norm(a.get("titulo")) == _norm(b.get("titulo")) or (
         a.get("fonte_url") == b.get("fonte_url") and a.get("tipo") == b.get("tipo") and a.get("data") == b.get("data"))
 
 
-def marcar(antes, achou, agora):
+def mark(before, did_find, now):
     """Cada novidade guarda desde quando aparece (desde); a que não estava na conferência anterior ganha nova: true, e
     continua nova até a pessoa abrir as novidades do jogo (visto). novas_agora: quantas são novas desta vez (o aviso)."""
-    prev = [n for n in (antes or {}).get("novidades") or [] if isinstance(n, dict)]
-    out, novas = [], []
-    for n in achou["novidades"]:
-        velha = next((o for o in prev if mesma(n, o)), None)
-        m = dict(n, desde=(velha or {}).get("desde") or agora)
-        if velha is None or velha.get("nova"):
+    prev = [n for n in (before or {}).get("novidades") or [] if isinstance(n, dict)]
+    out, new_list = [], []
+    for n in did_find["novidades"]:
+        stale = next((o for o in prev if identical(n, o)), None)
+        m = dict(n, desde=(stale or {}).get("desde") or now)
+        if stale is None or stale.get("nova"):
             m["nova"] = True
-        if velha is None:
-            novas.append(m["tipo"])
+        if stale is None:
+            new_list.append(m["tipo"])
         out.append(m)
-    return {"jogo": achou.get("jogo") or "", "novidades": out, "novas_agora": len(novas), "grandes_agora": sum(t in GRANDES for t in novas)}
+    return {"jogo": did_find.get("jogo") or "", "novidades": out, "novas_agora": len(new_list), "grandes_agora": sum(t in BIG_ONES for t in new_list)}
 
 
-def novas(g):
+def new_list(g):
     """Quantas novidades do jogo ninguém leu ainda."""
     return sum(1 for n in (g or {}).get("novidades") or [] if isinstance(n, dict) and n.get("nova"))
 
 
-def visto(g):
+def seen(g):
     """Abriu as novidades do jogo: o que era novo deixa de ser."""
     for n in (g or {}).get("novidades") or []:
         n.pop("nova", None)
@@ -181,108 +181,108 @@ def _dt(v):
         return None
 
 
-def reler(jogos, agora):
+def reread(games, now):
     """No arquivo antigo, abrir a ficha do jogo dava as novidades como lidas também com a seção fechada: as achadas nos últimos 30 dias
-    voltam a contar como por ler, uma vez (o nov_ler)."""
-    for g in jogos.values():
+    voltam a contar como por ler, uma vez (o news_read_state)."""
+    for g in games.values():
         for n in (g or {}).get("novidades") or []:
-            desde = _dt(n.get("desde")) if isinstance(n, dict) else None
-            if desde and agora - desde < timedelta(days=30):
+            since = _dt(n.get("desde")) if isinstance(n, dict) else None
+            if since and now - since < timedelta(days=30):
                 n["nova"] = True
 
 
-def fresco(g, agora):
+def recent_item(g, now):
     """Conferido há menos de 3 dias: vale o guardado."""
     at = _dt((g or {}).get("at"))
-    return bool(at) and agora - at < timedelta(days=CACHE_DIAS)
+    return bool(at) and now - at < timedelta(days=CACHE_DAYS)
 
 
-def acompanhado(t, escolha, guarda):
+def followed(t, choice, stashes):
     """Quem a conferência olha: escolha é o Acompanhar (True) ou o Deixar de fora (False) da ficha; sem escolha, os jogos
     em Quero jogar. Um Jogado só com o Acompanhar e com o Guardar o que foi concluído ligado."""
     if t.get("tipo") != "jogo":
         return False
     if t.get("situacao") == "visto":
-        return guarda and escolha is True
-    return escolha is not False
+        return stashes and choice is True
+    return choice is not False
 
 
-def fila(jogos, guardados, agora, forcar=False):
+def queue(games, stored, now, force=False):
     """Os jogos a conferir agora, os que nunca foram conferidos e os mais antigos primeiro; sem forcar, deixa de fora os
     conferidos há menos de 3 dias. Até o limite (o custo da IA)."""
-    lista = [t for t in jogos if forcar or not fresco(guardados.get(t["id"]), agora)]
-    lista.sort(key=lambda t: str((guardados.get(t["id"]) or {}).get("at") or ""))
-    return lista[:LIMITE]
+    item_list = [t for t in games if force or not recent_item(stored.get(t["id"]), now)]
+    item_list.sort(key=lambda t: str((stored.get(t["id"]) or {}).get("at") or ""))
+    return item_list[:LIMIT]
 
 
-def cada_nome(n):
+def each_name(n):
     """O Conferir a cada por extenso, também o número que a pessoa escreveu no Outro («A cada 10 dias»)."""
-    return CADA_NOMES.get(n or 0) or f"A cada {n} dias"
+    return EACH_NAMES.get(n or 0) or f"A cada {n} dias"
 
 
-def devido(aj, dados, agora):
+def is_due(aj, data, now):
     """Está na hora de conferir sozinho? A cada N dias (Conferir a cada), a partir do horário: N dias depois do dia da
     última conferência; nunca conferido, hoje a partir do horário. Depois de uma tentativa, 6 horas de espera."""
-    cada = aj.get("nov_cada") or 0
-    if not cada:
+    each = aj.get("nov_cada") or 0
+    if not each:
         return False
-    tent = _dt(dados.get("tentativa"))
-    if tent and agora - tent < ESPERA_ERRO:
+    tent = _dt(data.get("tentativa"))
+    if tent and now - tent < ERROR_WAIT:
         return False
     h, m = (int(x) for x in str(aj.get("nov_hora") or "10:00").split(":"))
-    ult = _dt((dados.get("ultima") or {}).get("at"))
-    dia = ult.date() + timedelta(days=cada) if ult else agora.date()
-    return agora >= datetime(dia.year, dia.month, dia.day, h, m)
+    last = _dt((data.get("ultima") or {}).get("at"))
+    day = last.date() + timedelta(days=each) if last else now.date()
+    return now >= datetime(day.year, day.month, day.day, h, m)
 
 
-def _linhas(itens, n=5):
-    out = [f"• {x}" for x in itens[:n]]
-    if len(itens) > n:
-        out.append(f"e mais {len(itens) - n}")
+def _rows(items, n=5):
+    out = [f"• {x}" for x in items[:n]]
+    if len(items) > n:
+        out.append(f"e mais {len(items) - n}")
     return "\n".join(out)
 
 
-def aviso(achados, grandes):
+def notice(findings, big):
     """O aviso de uma conferência: um só, com os jogos que tiveram novidade nova, uma linha curta de cada (com o Só as
     grandes, só temporada, expansão e fim dos servidores). achados: [(nome do jogo, [as novidades novas])]. None: nada."""
-    linhas = []
-    for nome, novas in achados:
-        n = next((x for x in novas if not grandes or x["tipo"] in GRANDES), None)
+    rows = []
+    for name, new_list in findings:
+        n = next((x for x in new_list if not big or x["tipo"] in BIG_ONES), None)
         if n:
-            linhas.append(f"{nome}: {n['titulo']}")
-    if not linhas:
+            rows.append(f"{name}: {n['titulo']}")
+    if not rows:
         return None
-    return {"title": "🎮 Novidade de jogo" if len(linhas) == 1 else f"🎮 Novidades em {len(linhas)} jogos", "message": _linhas(linhas)}
+    return {"title": "🎮 Novidade de jogo" if len(rows) == 1 else f"🎮 Novidades em {len(rows)} jogos", "message": _rows(rows)}
 
 
 def _data_txt(v):
     p = v.split("-")
-    mes = ("jan.", "fev.", "mar.", "abr.", "maio", "jun.", "jul.", "ago.", "set.", "out.", "nov.", "dez.")
-    return f"{int(p[2])} {mes[int(p[1]) - 1]} {p[0]}" if len(p) == 3 else f"{mes[int(p[1]) - 1]} {p[0]}" if len(p) == 2 else p[0]
+    month = ("jan.", "fev.", "mar.", "abr.", "maio", "jun.", "jul.", "ago.", "set.", "out.", "nov.", "dez.")
+    return f"{int(p[2])} {month[int(p[1]) - 1]} {p[0]}" if len(p) == 3 else f"{month[int(p[1]) - 1]} {p[0]}" if len(p) == 2 else p[0]
 
 
-def texto(jogos, aj, quem):
+def text(games, aj, who):
     """A ferramenta novidades (o CorrerIA e a Conversa): as opções e, de cada jogo, o que foi achado. jogos: [(o título,
     o guardado ou None)]; quem: os nomes de quem recebe o aviso."""
-    linhas = [f"Novidades dos jogos: conferir {cada_nome(aj.get('nov_cada')).lower()}" + (f", às {aj.get('nov_hora')}" if aj.get("nov_cada") else "") + "; "
-              + (f"aviso no celular para {', '.join(quem)} ({'só as grandes' if aj.get('nov_grandes') else 'todas'})" if aj.get("nov_aviso") and quem and aj.get("nov_cada")
+    rows = [f"Novidades dos jogos: conferir {each_name(aj.get('nov_cada')).lower()}" + (f", às {aj.get('nov_hora')}" if aj.get("nov_cada") else "") + "; "
+              + (f"aviso no celular para {', '.join(who)} ({'só as grandes' if aj.get('nov_grandes') else 'todas'})" if aj.get("nov_aviso") and who and aj.get("nov_cada")
                  else "sem aviso no celular") + "."]
-    if not jogos:
-        return linhas[0] + "\nNenhum jogo acompanhado (os jogos em Quero jogar entram sozinhos; na ficha, Acompanhar)."
-    for t, g in jogos:
+    if not games:
+        return rows[0] + "\nNenhum jogo acompanhado (os jogos em Quero jogar entram sozinhos; na ficha, Acompanhar)."
+    for t, g in games:
         if not g:
-            linhas.append(f"- {t['nome']} ({t['id']}): ainda não conferido.")
+            rows.append(f"- {t['nome']} ({t['id']}): ainda não conferido.")
             continue
         ns = g.get("novidades") or []
-        novas = sum(1 for n in ns if n.get("nova"))
-        linhas.append(f"- {t['nome']} ({t['id']}; conferido em {quando(g.get('at'))}): " + (f"{len(ns)} novidade(s), {novas} nova(s) desde a última olhada." if ns else "nada novo nos últimos 6 meses."))
+        new_list = sum(1 for n in ns if n.get("nova"))
+        rows.append(f"- {t['nome']} ({t['id']}; conferido em {when(g.get('at'))}): " + (f"{len(ns)} novidade(s), {new_list} nova(s) desde a última olhada." if ns else "nada novo nos últimos 6 meses."))
         for n in ns:
-            linhas.append(f"  · {'[nova] ' if n.get('nova') else ''}{TIPOS.get(n['tipo'], 'Novidade')}" + (f", {_data_txt(n['data'])}" if n.get("data") else ", sem data")
+            rows.append(f"  · {'[nova] ' if n.get('nova') else ''}{KINDS.get(n['tipo'], 'Novidade')}" + (f", {_data_txt(n['data'])}" if n.get("data") else ", sem data")
                           + f": {n['titulo']}" + (f". {n['resumo']}" if n.get("resumo") else "") + f" (fonte: {n['fonte_url']})")
-    return "\n".join(linhas)
+    return "\n".join(rows)
 
 
-def quando(v):
+def when(v):
     """«12/12/2026» (a data de uma conferência, para o CorrerIA)."""
     d = _dt(v)
     return d.strftime("%d/%m/%Y") if d else ""

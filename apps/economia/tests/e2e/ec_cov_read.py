@@ -7,11 +7,11 @@ import asyncio
 
 from playwright.async_api import async_playwright
 
-from base_e2e import CEP, App, categoria, check, pagina, resumo
-from inside import por_dentro
+from base_e2e import CEP, App, category, check, page, summary
+from inside import on_the_inside
 
-OFERTAS = {"versao": 2, "gerado_em": "2026-11-02T10:00:00-03:00", "categorias": [
-    categoria("mercados", [("merc-azul", "Mercado Azul", 0.8), ("merc-verde", "Mercado Verde", 1.5)]), categoria("online", [("onl-exemplo", "Loja Online Exemplo", None)])],
+OFFERS = {"versao": 2, "gerado_em": "2026-11-02T10:00:00-03:00", "categorias": [
+    category("mercados", [("merc-azul", "Mercado Azul", 0.8), ("merc-verde", "Mercado Verde", 1.5)]), category("online", [("onl-exemplo", "Loja Online Exemplo", None)])],
     "lista": [{"produto": "Arroz de Exemplo", "precos": {"merc-azul": 20, "merc-verde": 22}}]}
 CFG = {"cep": CEP, "raio_km": 5, "categorias": ["mercados", "online"], "usar_ia": True, "ia": {"entidade": "ai_task.exemplo"},
        "lista": [{"produto": "Arroz de Exemplo"}]}
@@ -32,26 +32,26 @@ MOCK = """() => { const f0 = window.fetch; window.L = {};
 
 
 async def main():
-    with App(CFG, buscar=False, antes=lambda S: S.gravar_json(S.OFERTAS, OFERTAS)) as app:
+    with App(CFG, fetch=False, before=lambda S: S.write_json(S.OFFERS, OFFERS)) as app:
         async with async_playwright() as p:
-            b, pg = await pagina(p, sem_csp=True)
-            erros = []
-            pg.on("pageerror", lambda e: erros.append(str(e)))
+            b, pg = await page(p, without_csp=True)
+            errors = []
+            pg.on("pageerror", lambda e: errors.append(str(e)))
             pg.on("filechooser", lambda fc: None)
-            await por_dentro(pg, app.url)
+            await on_the_inside(pg, app.url)
             await pg.evaluate(MOCK)
 
             # -- as fotos da lista
-            r = await pg.evaluate("""async () => { const T = ECO_T, r = []; T.abreFoto('fotos');
-              r.push(await poe('fotoArq', 9), tx('fotoMsg'), await poe('fotoArq', 1), T.fotosSel.length);
-              document.querySelector('#fotoPrev .foto-rm').click(); r.push(T.fotosSel.length, tx('fotoMsg'));
-              T.fotosSel = []; T.abreFoto('fotos'); await poe('fotoArq', 1, true); r.push(tx('fotoMsg'));
-              T.abreFoto('texto'); document.getElementById('fotoTxt').value = ''; T.lerAgora(); r.push(tx('fotoMsg')); return r; }""")
+            r = await pg.evaluate("""async () => { const T = ECO_T, r = []; T.opensPhoto('fotos');
+              r.push(await poe('fotoArq', 9), tx('fotoMsg'), await poe('fotoArq', 1), T.photosSel.length);
+              document.querySelector('#fotoPrev .foto-rm').click(); r.push(T.photosSel.length, tx('fotoMsg'));
+              T.photosSel = []; T.opensPhoto('fotos'); await poe('fotoArq', 1, true); r.push(tx('fotoMsg'));
+              T.opensPhoto('texto'); document.getElementById('fotoTxt').value = ''; T.readNow(); r.push(tx('fotoMsg')); return r; }""")
             check(r[0] == "Até 8 fotos por leitura" and r[1] == "Limite de 8 fotos atingido.", f"mais fotos que o limite ({r[:2]})")
             check(r[3] == 8 and r[4] == 7 and r[5] == "", f"cheia; tirar uma ({r[2:6]})")
             check(r[6] == "Não consegui abrir essa foto. Use JPG ou PNG." and r[7] == "Cole o texto da mensagem.", f"a imagem que não abre; a mensagem vazia ({r[6:]})")
-            r = await pg.evaluate("""async () => { const T = ECO_T, r = [], ler = async (ms) => { T.lerAgora(); await dorme(ms); return tx('fotoMsg'); };
-              T.abreFoto('fotos'); T.fotosSel = []; await poe('fotoArq', 1);
+            r = await pg.evaluate("""async () => { const T = ECO_T, r = [], ler = async (ms) => { T.readNow(); await dorme(ms); return tx('fotoMsg'); };
+              T.opensPhoto('fotos'); T.photosSel = []; await poe('fotoArq', 1);
               L['POST api/ler-lista'] = {ok: false, ruim: true}; r.push(await ler(100));
               L['POST api/ler-lista'] = 'cai'; r.push(await ler(100));
               L['POST api/ler-lista'] = {ok: true, j: {id: 'l1'}};
@@ -61,17 +61,17 @@ async def main():
               L['GET api/ler-lista'] = ['cai', {ok: true, j: {status: 'lendo'}}, {ok: true, j: {status: 'pronto', itens: [{produto: 'Arroz de Exemplo'}, {produto: 'Feijão de Exemplo', quantidade: '2'}]}}];
               r.push(await ler(5200), document.getElementById('fotoItens').textContent, document.getElementById('fotoAddRow').hidden);
               L['GET api/ler-lista'] = {ok: true, j: {status: 'pronto', itens: [{produto: 'Arroz de Exemplo'}]}}; r.push(await ler(1800), document.getElementById('fotoAddRow').hidden);
-              L = {}; T.abreFoto(false); return r; }""")
+              L = {}; T.opensPhoto(false); return r; }""")
             check(r[0] == "Não consegui enviar. As fotos podem estar grandes demais." and r[1].startswith("Sem conexão"), f"o envio recusado ({r[:2]})")
             check(r[2] == "A IA não leu de exemplo." and r[3] == "A leitura demorou demais. Tente de novo." and r[4].startswith("Não achei itens de compra"), f"a leitura falha ({r[2:5]})")
             # A quantidade lida vem no − e + da linha (o que já está na lista não tem)
             check(r[5].startswith("Achei 2 itens.") and "Já na lista" in r[6] and r[6].endswith("−2+") and r[6].count("−") == 1 and r[7] is False, f"cai e volta; já na lista ({r[5:8]})")
             check(r[8].startswith("Achei 1 item.") and r[9] is True, f"só um, já na lista ({r[8:]})")
-            ex = await pg.evaluate("""() => [ECO_T.exemploLeitura('').length, ECO_T.exemploLeitura('Oi\\nLista:\\n- 2 pacotes de café, e leite; traz pão e 3x sabão\\nobrigado\\nx').map((i) => i.produto + '|' + i.quantidade)]""")
+            ex = await pg.evaluate("""() => [ECO_T.sampleReading('').length, ECO_T.sampleReading('Oi\\nLista:\\n- 2 pacotes de café, e leite; traz pão e 3x sabão\\nobrigado\\nx').map((i) => i.produto + '|' + i.quantidade)]""")
             check(ex[0] == 4 and ex[1] == ["Café|2 pacotes", "Leite|", "Pão|", "Sabão|3x"], f"o exemplo separa a mensagem ({ex})")
             # O que é quantidade e o que é medida (a medida vai para o nome)
             q = await pg.evaluate("""() => ['3', '2 pacotes', '3x', '1 dúzia', '250', '0', '', null, 4, '2 kg', '1,5 L', '500g', 'meio quilo', '1/2 kg', 'alguns', '10 unidades', '2 latas', '3 garrafas de 2 L']
-              .map((t) => { const r = ECO_T.qtdLida(t); return r.n + (r.medida ? '|' + r.medida : ''); })""")
+              .map((t) => { const r = ECO_T.qtyRead(t); return r.n + (r.medida ? '|' + r.medida : ''); })""")
             check(q == ["3", "2", "3", "1", "99", "1", "1", "1", "4", "1|2 kg", "1|1,5 L", "1|500g", "1|meio quilo", "1|1/2 kg", "1", "10", "2", "3"], f"a quantidade lida ({q})")
 
             # -- o encarte
@@ -88,7 +88,7 @@ async def main():
               r.push(await ler(5200));
               await poe('encArq', 1); L['GET api/ler-lista'] = {ok: true, j: {status: 'pronto', ofertas: 3, loja: 'Mercado Azul'}}; r.push(await ler(1800));
               const b = document.createElement('button'); b.dataset.enc = 'Mercado Verde'; document.body.appendChild(b); b.click(); r.push(document.getElementById('encLoja').value);
-              const c0 = T.CAT; T.CAT = T.D.categorias.find((c) => c.id === 'online'); r.push(T.SUG_FONTES.encLojas()); T.CAT = c0;
+              const c0 = T.CAT; T.CAT = T.D.categorias.find((c) => c.id === 'online'); r.push(T.SUG_SOURCES.encLojas()); T.CAT = c0;
               L = {}; document.getElementById('encFechar').click(); return r; }""")
             check(r[0] == "Escolha as fotos do encarte." and r[1].startswith("2 fotos. Diga de qual loja") and r[2] == 1, f"sem fotos; duas; tirar uma ({r[:3]})")
             check(r[3] == "Não consegui abrir essa foto. Use JPG ou PNG." and r[4] == "Diga de qual loja é o encarte.", f"a imagem que não abre; sem a loja ({r[3:5]})")
@@ -99,7 +99,7 @@ async def main():
 
             # -- os prints de cupons
             r = await pg.evaluate("""async () => { const T = ECO_T, r = [], ler = async (ms) => { document.getElementById('cupLer').click(); await dorme(ms); return tx('cupMsg'); };
-              const n0 = T.estado.cupons_meus.length; document.getElementById('cupLer').click();
+              const n0 = T.state.cupons_meus.length; document.getElementById('cupLer').click();
               r.push(await poe('cupArq', 9), tx('cupMsg')); document.querySelector('#cupPrev .foto-rm').click(); r.push(tx('cupMsg'));
               document.getElementById('cupFechar').click(); await poe('cupArq', 1, true); r.push(tx('cupMsg'));
               await poe('cupArq', 2);
@@ -117,9 +117,9 @@ async def main():
               lis[2].querySelector('textarea').value = 'x';
               // o aviso vem depois de gravar: espera por ele, e não um tempo certo
               const t = document.getElementById('toast'), guarda = async () => { await quieto(); t.hidden = true; document.getElementById('cupAdd').click(); for (let q = 0; q < 100 && t.hidden; q++) await dorme(20); };
-              await guarda(); r.push(t.textContent, T.estado.cupons_meus.length - n0);
-              T.mostraCupLidos([{rede: 'merc-azul', beneficio: 'R$ 5 de desconto', codigo: 'AZUL5'}, {rede: 'merc-azul', beneficio: 'Outro de exemplo'}]);
-              await guarda(); r.push(t.textContent, T.estado.cupons_meus.length - n0);
+              await guarda(); r.push(t.textContent, T.state.cupons_meus.length - n0);
+              T.showReadCoupons([{rede: 'merc-azul', beneficio: 'R$ 5 de desconto', codigo: 'AZUL5'}, {rede: 'merc-azul', beneficio: 'Outro de exemplo'}]);
+              await guarda(); r.push(t.textContent, T.state.cupons_meus.length - n0);
               L = {}; return r; }""")
             check(r[0] == "Até 8 prints por leitura" and r[1].startswith("8 prints.") and r[2].startswith("7 prints."), f"os prints ({r[:3]})")
             check(r[3] == "Não consegui abrir essa foto. Use JPG ou PNG." and r[4].startswith("Não consegui enviar. Os prints") and r[5] == "A leitura demorou demais. Tente de novo.", f"falhas ({r[3:6]})")
@@ -129,7 +129,7 @@ async def main():
             check(r[13] == "Cupom guardado" and r[14] == 3, f"o repetido fica de fora ({r[13:]})")
 
             # -- o Comparar: o limite e menos de duas; o setor de um item
-            r = await pg.evaluate("""async () => { const T = ECO_T, t = document.getElementById('toast'), r = []; T.irPara('lista'); T.estado.usar_ia = true; T.entraComparar();
+            r = await pg.evaluate("""async () => { const T = ECO_T, t = document.getElementById('toast'), r = []; T.goTo('lista'); T.state.usar_ia = true; T.enterCompare();
               const m = T.MAX_CMP; T.CMP.sel = {}; for (let i = 0; i < m; i++) T.CMP.sel['k' + i] = {item: 'A', produto: 'A', preco: 1, loja: 'L'};
               const el = document.createElement('span'); el.dataset.cmp = 'outro'; document.getElementById('wish').appendChild(el);
               await quieto(); t.hidden = true; el.click(); await dorme(30); r.push(t.textContent);
@@ -138,27 +138,27 @@ async def main():
               // 1.144.0: o Onde comprar do item são botões (era uma caixa que abre)
               const poeSetor = (i) => { const d = document.createElement('div'); d.dataset.setor = i; d.innerHTML = '<button type="button" data-v="">Automático</button>'; document.getElementById('wish').appendChild(d); return d.firstChild; };
               poeSetor('99').click();
-              T.estado.lista[0].setor = 'farmacias'; T.estado.lista[0].escolha = {rede: 'merc-azul'}; T.pintaLista();
+              T.state.lista[0].setor = 'farmacias'; T.state.lista[0].escolha = {rede: 'merc-azul'}; T.renderList();
               const b2 = poeSetor('0');
               await quieto(); t.hidden = true; b2.click(); for (let q = 0; q < 100 && !/autom/.test(t.textContent); q++) await dorme(20);  // o aviso vem depois de gravar
-              r.push(t.textContent, T.estado.lista[0].setor, !!T.estado.lista[0].escolha);
+              r.push(t.textContent, T.state.lista[0].setor, !!T.state.lista[0].escolha);
               return r; }""")
             check(r[0].startswith("No máximo ") and r[1] is True and r[2] is True and r[3] is None, f"o Comparar ({r[:4]})")
             check(r[4] == "Arroz de Exemplo: automático" and r[5] is None and r[6] is True, f"o setor automático ({r[4:]})")
 
             # -- Limpar a lista e Desfazer
-            r = await pg.evaluate("""async () => { const T = ECO_T, r = [], l0 = T.estado.lista;
-              T.estado.lista = []; document.getElementById('limpar').click(); r.push(document.getElementById('limparConf').hidden);
-              T.estado.lista = l0; document.getElementById('limpar').click(); r.push(tx('limparTxt'));
+            r = await pg.evaluate("""async () => { const T = ECO_T, r = [], l0 = T.state.lista;
+              T.state.lista = []; document.getElementById('limpar').click(); r.push(document.getElementById('limparConf').hidden);
+              T.state.lista = l0; document.getElementById('limpar').click(); r.push(tx('limparTxt'));
               document.getElementById('limparNao').click(); r.push(document.getElementById('limparConf').hidden);
-              document.getElementById('limpar').click(); r.push(document.getElementById('limparLinha').hidden); document.getElementById('limparSim').click(); await dorme(400); r.push(T.estado.lista.length, tx('toast'));
-              document.getElementById('selDesfazer').click(); await dorme(50); r.push(T.estado.lista.length, document.getElementById('limparLinha').hidden); return r; }""")
+              document.getElementById('limpar').click(); r.push(document.getElementById('limparLinha').hidden); document.getElementById('limparSim').click(); await dorme(400); r.push(T.state.lista.length, tx('toast'));
+              document.getElementById('selDesfazer').click(); await dorme(50); r.push(T.state.lista.length, document.getElementById('limparLinha').hidden); return r; }""")
             check(r[0] is True and r[1].startswith("Tirar o item da lista? Ele fica no Histórico") and r[2] is True, f"o Limpar ({r[:3]})")
             check(r[3] is True and r[4] == 0 and r[5].startswith("Lista limpa") and r[6] == 1 and r[7] is False, f"com a pergunta aberta, sem o botão; o Desfazer no aviso traz a lista ({r[3:]})")
 
-            check(not erros, f"nenhum erro na tela ({erros})")
+            check(not errors, f"nenhum erro na tela ({errors})")
             await b.close()
 
 
 asyncio.run(main())
-resumo()
+summary()

@@ -4,7 +4,7 @@ import unittest
 from datetime import datetime, timedelta, timezone
 
 from tests.fake_tracking import CPF, DOG_FOOD, JT_CODE, KEY, LAMP, OTHER_KEY, SHOES, error, event, package, serve
-from tests.test_screen_last_backup import CasaEmDia, TELAS
+from tests.test_screen_last_backup import HomeUpToDate, SCREEN_LIST
 from tests.test_screen_states import S
 
 
@@ -12,15 +12,15 @@ def stamp(**ago):
     return (datetime.now(timezone.utc) - timedelta(**ago)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-class ScreenBase(CasaEmDia):
+class ScreenBase(HomeUpToDate):
     def setUp(self):
         super().setUp()
         self.api = serve(self)
-        self.addCleanup(S._tirar_dado, S.TRACKED_ARQ)
+        self.addCleanup(S._remove_datum, S.TRACKED_ARQ)
         self.addCleanup(S.TRACKED.forget)
-        self.addCleanup(S.EMAILS._gravar, {})
+        self.addCleanup(S.EMAILS._write, {})
         S.TRACKED.forget()
-        S._tirar_dado(S.TRACKED_ARQ)
+        S._remove_datum(S.TRACKED_ARQ)
         self.api.packages.update({
             SHOES: package(SHOES, "out_for_delivery", event("collected", "Objeto postado", stamp(days=2), "Franca", "SP"), event("in_transit", "Objeto em trânsito", stamp(days=1)),
                            event("out_for_delivery", "Objeto saiu para entrega ao destinatário", stamp(minutes=1))),
@@ -31,9 +31,9 @@ class ScreenBase(CasaEmDia):
         S.TRACKED.change(ligado=True)
         S.TRACKED.save_key(KEY)
 
-    def screen(self, name, larg=390, alt=844, tema="dark"):
-        self.abrir(largura=larg, altura=alt)
-        self.pg.emulate_media(color_scheme=tema)
+    def screen(self, name, wid=390, alt=844, theme_name="dark"):
+        self.open_(width=wid, height=alt)
+        self.pg.emulate_media(color_scheme=theme_name)
         if name == "opcoes":
             self.pg.evaluate("() => { const C = CORRERIA_TESTE; C.S.tela = 'opcoes'; C.S.aba = 'apps'; C.render(); }")
             self.pg.wait_for_selector("#tracking")
@@ -53,27 +53,27 @@ class ScreenBase(CasaEmDia):
 
     def heights(self, *sels):
         for s in sels:
-            self.assertGreaterEqual(self.altura(s), 50, s)
+            self.assertGreaterEqual(self.height(s), 50, s)
 
     def shot(self, sel, name):
         self.pg.locator(sel).scroll_into_view_if_needed()
-        self.foto(name)
+        self.photo(name)
 
 
 class TheCard(ScreenBase):
     def test_from_off_to_working(self):
-        for larg, alt, tema in TELAS:
-            with self.subTest(largura=larg):
+        for wid, alt, theme_name in SCREEN_LIST:
+            with self.subTest(largura=wid):
                 S.TRACKED.forget()
-                S._tirar_dado(S.TRACKED_ARQ)
-                self.screen("opcoes", larg, alt, tema)
+                S._remove_datum(S.TRACKED_ARQ)
+                self.screen("opcoes", wid, alt, theme_name)
                 self.assertEqual((self.pg.get_attribute('[data-a="trk-on"]', "aria-checked"), self.pg.locator("#f-trk-key").count()), ("false", 0), "desligado de início")
                 self.pg.click('[data-a="trk-on"]')
                 self.toast("Rastreio de encomendas ligado")
                 self.says("#tracking", "Em PacoteVício, crie a conta e confirme o telefone.", "Escolha o plano. O site mostra qual é grátis e quantas consultas ele dá.", "Em Chaves de API, crie uma chave e copie.")
                 self.assertEqual(self.pg.get_attribute("#tracking .yt-saiba a", "href"), "https://pacotevicio.dev")
                 self.assertEqual(self.pg.locator("#f-trk-cpf, [data-a='trk-notices']").count(), 0, "sem a chave, só o que falta")
-                self.shot("#tracking", f"tracking-steps-{larg}")
+                self.shot("#tracking", f"tracking-steps-{wid}")
                 self.pg.click('[data-a="trk-key-save"]')
                 self.toast("Cole a chave do PacoteVício.")
                 self.pg.fill("#f-trk-key", OTHER_KEY)
@@ -95,9 +95,9 @@ class TheCard(ScreenBase):
                 self.pg.wait_for_selector('[data-a="trk-cpf-delete"]')
                 self.assertNotIn(CPF, self.pg.content())
                 self.heights("#f-trk-key", '[data-a="trk-key-save"]', '[data-a="trk-key-delete"]', "#f-trk-cpf", '[data-a="trk-cpf-save"]', '[data-a="trk-cpf-delete"]')
-                self.cabe()
-                self.shot("#tracking .yt-cota", f"tracking-key-{larg}")
-                self.shot("#trk-document", f"tracking-cpf-{larg}")
+                self.fits()
+                self.shot("#tracking .yt-cota", f"tracking-key-{wid}")
+                self.shot("#trk-document", f"tracking-cpf-{wid}")
                 self.pg.click('[data-a="trk-cpf-delete"]')
                 self.toast("CPF apagado")
                 self.pg.click('[data-a="trk-notices"]')
@@ -110,7 +110,7 @@ class TheCard(ScreenBase):
                 self.pg.click('[data-a="trk-on"]')
                 self.toast("Rastreio de encomendas desligado")
                 self.pg.wait_for_selector("#f-trk-key", state="detached")
-        self.assertEqual({p[1] for p in self.api.pedidos}, {"/v1/couriers"}, "nenhuma consulta foi gasta")
+        self.assertEqual({p[1] for p in self.api.requests}, {"/v1/couriers"}, "nenhuma consulta foi gasta")
 
     def test_what_went_wrong(self):
         self.ready()
@@ -123,7 +123,7 @@ class TheCard(ScreenBase):
         self.screen("opcoes", 320, 700, "light")
         self.says("#tracking .status.manual", "As consultas do mês estão no fim.", "quando você toca em Atualizar agora.")
         self.says("#tracking .yt-cota", "910 de 1000 consultas", "Restam 90")
-        self.cabe()
+        self.fits()
         self.pg.click(".trk-how > summary")
         self.says(".trk-how", "Entre em PacoteVício.", "Em Chaves de API")
         self.pg.evaluate("CORRERIA_TESTE.render()")
@@ -148,12 +148,12 @@ class TheCard(ScreenBase):
 
 class TheList(ScreenBase):
     def test_follow_see_and_mark(self):
-        for larg, alt, tema in TELAS:
-            with self.subTest(largura=larg):
+        for wid, alt, theme_name in SCREEN_LIST:
+            with self.subTest(largura=wid):
                 S.TRACKED.forget()
-                S._tirar_dado(S.TRACKED_ARQ)
+                S._remove_datum(S.TRACKED_ARQ)
                 self.ready()
-                self.screen("encomendas", larg, alt, tema)
+                self.screen("encomendas", wid, alt, theme_name)
                 self.says("#app", "Nenhuma encomenda a caminho. Toque em Acompanhar encomenda e cole o código.")
                 self.assertEqual(self.pg.locator(".trk-credit").count(), 0)
                 self.assertEqual(self.pg.evaluate("getComputedStyle(document.querySelector('[data-a=\"trk-new\"]')).backgroundColor"), "rgb(200, 60, 10)", "a cor do Adicionar")
@@ -169,7 +169,7 @@ class TheList(ScreenBase):
                 self.toast("Esse código dos Correios tem uma letra ou um número trocado.")
                 self.pg.fill("#trk-code", "aa 123 456 785 br")
                 self.pg.fill("#trk-name", "Tênis da Ana")
-                self.foto(f"tracking-window-{larg}")
+                self.photo(f"tracking-window-{wid}")
                 self.pg.click('[data-a="trk-add-more"]')
                 self.toast("Adicionado. Pode adicionar o próximo.")
                 self.assertEqual((self.pg.input_value("#trk-code"), self.pg.input_value("#trk-name")), ("", ""))
@@ -182,15 +182,15 @@ class TheList(ScreenBase):
                 self.says("#enc-atrasada", "Tem imposto a pagar", "Aguardando pagamento do despacho postal")
                 self.assertEqual(self.pg.get_attribute("#app > .trk-credit a", "href"), "https://pacotevicio.dev")
                 self.assertEqual(self.pg.inner_text("#app > .trk-credit"), "Rastreio fornecido por PacoteVicio.dev")
-                self.cabe()
-                self.foto(f"tracking-list-{larg}")
+                self.fits()
+                self.photo(f"tracking-list-{wid}")
                 self.pg.click("#enc-hoje .trk-hist > summary")
                 self.says("#enc-hoje .trk-hist", "Objeto postado · Unidade de Distribuição · Franca, SP", "Última consulta: hoje às")
                 rows = self.pg.locator("#enc-hoje .trk-hist li .t").all_inner_texts()
                 self.assertEqual((len(rows), rows[-1]), (4, "Rastreio fornecido por PacoteVicio.dev"), "o evento deles, como veio")
                 self.heights('#enc-hoje [data-a="trk-refresh"]')
-                self.cabe()
-                self.shot('#enc-hoje [data-a="trk-refresh"]', f"tracking-history-{larg}")
+                self.fits()
+                self.shot('#enc-hoje [data-a="trk-refresh"]', f"tracking-history-{wid}")
                 eid = self.pg.get_attribute("#enc-hoje [data-enc]", "data-enc")
                 S.TRACKED.change_parcel(eid, lida=0)
                 self.api.packages[SHOES] = package(SHOES, "delivered", event("delivered", "Objeto entregue", stamp(minutes=1)), delivered_at=stamp(minutes=1))
@@ -219,8 +219,8 @@ class TheList(ScreenBase):
         self.pg.click(f'#enc-caminho li:has-text("{LAMP}") [data-a="trk-refresh"]')
         self.toast("A transportadora não respondeu. Tente de novo mais tarde.")
         self.pg.wait_for_selector(f'#enc-caminho li:has-text("{LAMP}") [data-a="trk-refresh"]:not([disabled])')
-        self.cabe()
-        self.foto("tracking-missing-390")
+        self.fits()
+        self.photo("tracking-missing-390")
 
     def test_when_it_does_not_update_by_itself(self):
         S.TRACKED.change(ligado=True)

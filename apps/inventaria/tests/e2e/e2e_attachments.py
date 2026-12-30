@@ -13,7 +13,7 @@ from e2e_lib import OVERFLOW, main
 
 PDF = b"%PDF-1.4\n% nota fiscal inventada\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n"
 # a linha do anexo: a largura da lista, o nome e cada botão (esquerda, direita, alto, baixo, largura, o nome cabe)
-LINHA = """(sel) => { const ul = document.querySelector(sel + ' .anx-l'), li = ul.querySelector('.anx'), R = (e) => e.getBoundingClientRect();
+ROW = """(sel) => { const ul = document.querySelector(sel + ' .anx-l'), li = ul.querySelector('.anx'), R = (e) => e.getBoundingClientRect();
   const cs = getComputedStyle(li), n = R(li.querySelector('.anx-n b'));
   return { w: Math.round(ul.clientWidth), aperta: ul.classList.contains('anx-aperta'), dir: R(li).right - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth),
     nome: [n.top, n.bottom, n.right], bs: [...li.querySelectorAll('.anx-b > .btn')].map((b) => { const r = R(b); return [r.left, r.right, r.top, r.bottom, r.width, b.scrollWidth <= b.clientWidth + 1]; }) }; }"""
@@ -28,17 +28,17 @@ ADD = """(sel) => { const b = document.querySelector(sel + ' [data-act="anexo-ad
     bs: [...b.parentElement.querySelectorAll(':scope > .btn')].map((x) => Math.round(x.getBoundingClientRect().width)) }; }"""
 
 
-def jeito(r, tag, m, quer):
+def manner(r, tag, m, wants):
     """confere o jeito da linha do anexo (quer: "linha", "colunas" ou "embaixo") pela medida m do LINHA"""
     bs, (nt, nb, nr) = m["bs"], m["nome"]
     r.check(all(b[5] for b in bs), f"{tag} o nome de cada botão cabe, sem quebrar")
-    if quer == "linha":
+    if wants == "linha":
         r.check(m["w"] >= 720 and not m["aperta"], f"{tag} a lista com 720 px ou mais ({m['w']})")
         r.check(max(b[2] for b in bs) - min(b[2] for b in bs) < 1.5, f"{tag} os botões numa linha só")
         r.check(bs[0][2] < nb and bs[0][3] > nt, f"{tag} os botões na linha do nome ({[round(b[2]) for b in bs]}, o nome {round(nt)}-{round(nb)})")
         r.check(abs(bs[-1][1] - m["dir"]) < 1.5, f"{tag} o último botão encostado no espaço de dentro, à direita ({round(bs[-1][1])} de {round(m['dir'])})")
         r.check(nr <= bs[0][0], f"{tag} o nome antes dos botões")
-    elif quer == "colunas":
+    elif wants == "colunas":
         r.check(480 <= m["w"] < 720 and not m["aperta"], f"{tag} a lista entre 480 e 719 px ({m['w']}, {m['aperta']})")
         r.eq(len(bs), 4, f"{tag} os quatro botões")
         if len(bs) == 4:
@@ -56,7 +56,7 @@ def jeito(r, tag, m, quer):
 
 async def body(r, p):
     r.start(search=False)
-    estado = r.app.path("correria", "notebook", "estado.json")
+    state = r.app.path("correria", "notebook", "estado.json")
     pdf = r.app.path("Nota fiscal da TV.pdf")
     with open(pdf, "wb") as f:
         f.write(PDF)
@@ -87,8 +87,8 @@ async def body(r, p):
             await sec.locator('[data-act="anexo-add"]').click()
         await (await fc.value).set_files(pdf)
         await pg.wait_for_selector("dialog.sheet .ianx .anx")
-        linha = " ".join((await sec.locator(".anx .anx-n").text_content()).split())
-        r.check(linha.startswith("Nota fiscal da TV.pdf PDF · 1 KB · "), f"{tag} o nome, o tipo, o tamanho e a data ({linha})")
+        row = " ".join((await sec.locator(".anx .anx-n").text_content()).split())
+        r.check(row.startswith("Nota fiscal da TV.pdf PDF · 1 KB · "), f"{tag} o nome, o tipo, o tamanho e a data ({row})")
         r.eq((await sec.locator(".inews-h").text_content()).strip(), "Anexos (1)", f"{tag} quantos no título")
         r.eq(await sec.locator('[data-act="anexo-nb"]').count(), 0, f"{tag} sem o CorrerIA conectado, sem o Mandar")
         r.check(await pg.evaluate(OVERFLOW), f"{tag} nada passa da largura")
@@ -104,7 +104,7 @@ async def body(r, p):
         r.check(not any("SN4455667788" in s or "111111111111111" in s for s in sug), f"{tag} sem número de série nem IMEI")
         await r.shot(pg, f"ler-{w}")
         await pg.locator("dialog.modal input.fcheck[value='loja']").uncheck()
-        antes = next(i for i in r.data()["items"] if i["id"] == "sal-001")
+        before = next(i for i in r.data()["items"] if i["id"] == "sal-001")
         await pg.click("dialog.modal [data-ok]")
         await pg.wait_for_selector("dialog.modal .anx-sug", state="detached")
         it = next(i for i in r.data()["items"] if i["id"] == "sal-001")
@@ -113,28 +113,28 @@ async def body(r, p):
         await pg.click("#toasts .toast button")
         await pg.wait_for_function("() => [...document.querySelectorAll('#toasts .toast')].some(t => t.textContent.includes('Desfeito'))")
         it = next(i for i in r.data()["items"] if i["id"] == "sal-001")
-        r.eq((it["value"], it["valueAt"]), (antes["value"], antes.get("valueAt") or antes["createdAt"]), f"{tag} o Desfazer volta o valor e a data dele, com a hora (1.225.0)")
+        r.eq((it["value"], it["valueAt"]), (before["value"], before.get("valueAt") or before["createdAt"]), f"{tag} o Desfazer volta o valor e a data dele, com a hora (1.225.0)")
         # o Mandar ao Gemini Notebook: com o CorrerIA conectado
-        os.makedirs(os.path.dirname(estado), exist_ok=True)
-        with open(estado, "w", encoding="utf-8") as f:
+        os.makedirs(os.path.dirname(state), exist_ok=True)
+        with open(state, "w", encoding="utf-8") as f:
             json.dump({"conectado": True}, f)
         r.api("PUT", "api/settings", {"correria": True})
         await r.open(pg, "#/i/sal-001", "dialog.sheet .ianx .anx")
         sec = pg.locator("dialog.sheet .ianx")
         await pg.wait_for_timeout(200)
         # a linha do anexo na ficha: no celular, os botões embaixo do nome; no computador (a ficha de 560 px), em duas colunas
-        jeito(r, f"{tag} ficha:", await pg.evaluate(LINHA, "dialog.sheet .ianx"), "embaixo" if size == "cel" else "colunas")
+        manner(r, f"{tag} ficha:", await pg.evaluate(ROW, "dialog.sheet .ianx"), "embaixo" if size == "cel" else "colunas")
         await sec.locator(".anx").scroll_into_view_if_needed()
         await r.shot(pg, "anexos-390" if size == "cel" else "anexos-media")
         await sec.locator('[data-act="anexo-nb"]').click()
         await pg.click('dialog.modal [data-r="1"]')
         await pg.wait_for_selector("dialog.sheet .anx-nb")
         r.eq((await sec.locator(".anx-nb").text_content()).strip(), "Na fila para o Gemini Notebook", f"{tag} o status")
-        entrada = r.app.path("share", "notebook", "entrada")
-        r.eq(len([n for n in os.listdir(entrada) if n.endswith(".pdf")]), 1, f"{tag} o arquivo na pasta de entrada")
-        for n in os.listdir(entrada):
-            os.unlink(os.path.join(entrada, n))
-        os.unlink(estado)
+        input_data = r.app.path("share", "notebook", "entrada")
+        r.eq(len([n for n in os.listdir(input_data) if n.endswith(".pdf")]), 1, f"{tag} o arquivo na pasta de entrada")
+        for n in os.listdir(input_data):
+            os.unlink(os.path.join(input_data, n))
+        os.unlink(state)
         r.api("PUT", "api/settings", {"correria": False})
         # o Editar: a seção com a nota
         await sec.locator('[data-act="anexo-apagar"]').scroll_into_view_if_needed()
@@ -147,7 +147,7 @@ async def body(r, p):
         a = await pg.evaluate(ADD, '[data-f="anexos"]')
         r.check(a["bg"] == a["ref"] and not a["nova"] and abs(a["w"] - a["larg"]) <= 1 and a["h"] == 50, f"{tag} Editar: o Adicionar arquivo como na ficha ({a})")
         # no computador, a janela larga: os botões à direita, na linha do nome
-        jeito(r, f"{tag} Editar:", await pg.evaluate(LINHA, '[data-f="anexos"]'), "embaixo" if size == "cel" else "linha")
+        manner(r, f"{tag} Editar:", await pg.evaluate(ROW, '[data-f="anexos"]'), "embaixo" if size == "cel" else "linha")
         await r.shot(pg, f"editar-{w}")
         if size == "pc":
             await r.shot(pg, "anexos-1280")

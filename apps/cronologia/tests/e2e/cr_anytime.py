@@ -2,7 +2,7 @@
 import contextlib
 import os as _os
 from pathlib import Path
-from database_lib import guardado
+from database_lib import kept
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -24,10 +24,10 @@ Path(f"{data}/cronologia.json").write_text(json.dumps({"app": {"score": {"enable
 procs = [subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)]
 time.sleep(0.6)
 env = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", CRONOLOGIA_DEV_USER_ID="u-davi", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-with open(f"{data}/app.log", "w") as saida:
-    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=saida, stderr=subprocess.STDOUT))
+with open(f"{data}/app.log", "w") as exit_:
+    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=exit_, stderr=subprocess.STDOUT))
 time.sleep(1.2)
-def stored(): return guardado(data)
+def stored(): return kept(data)
 ROUTINES = ["Regar as plantas", "Lavar a louça", "Limpar o aquário"]
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
@@ -52,7 +52,7 @@ async def main():
         check(not any(r[:6] in allday for r in ROUTINES), f"Semana: no routine in dia todo ({allday[:60]!r})")
         import datetime as _dt
         in_week = (_dt.date.today().isoweekday() - 1) + 5 <= 6  # Aniversário da Ana is in 5 days; the week runs Monday to Sunday (week_start 1)
-        check(("Anivers" in allday) if in_week else ("Bad" in allday or "Age" in allday), "a real all-day event stays there")
+        check(("Anivers" in allday) if in_week else "Torre Azul" in allday, "a real all-day event stays there")
         counters = [t.strip() for t in await a.locator(".tgrid-any .tg-any").all_inner_texts()]
         check(counters and all("/" in c for c in counters), f"a counter per day ({counters})")
         await pg.screenshot(path=f"{SP}/shots/crq-semana.png")
@@ -95,10 +95,10 @@ async def main():
           return out; }""")
         later = [t for d, t in first_tomorrow if d > 0]
         check(first_tomorrow and all("Trocar o filtro" in t or "ar-condicionado" in t or "Dedetiza" in t for t in later), f"routines only on today; ahead, only maintenance (can be done early) ({[t[:30] for t in later]})")
-        regar = a.locator(".panel.agenda .ev-line", has_text="Regar as plantas").first
-        check(await regar.locator(".qw-btn:not(.todos)").count() == 2, "Regar as plantas: D and A on the right")
+        water_plants = a.locator(".panel.agenda .ev-line", has_text="Regar as plantas").first
+        check(await water_plants.locator(".qw-btn:not(.todos)").count() == 2, "Regar as plantas: D and A on the right")
         await pg.screenshot(path=f"{SP}/shots/crq-lista.png")
-        await regar.locator(".qw-btn[aria-label^='Aurora']").click()
+        await water_plants.locator(".qw-btn[aria-label^='Aurora']").click()
         await wait_for(lambda: sum(1 for c in stored().get("checks", {}).values() if c.get("by") == "Aurora") >= 2, "one tap in the list: done by Aurora")
         await pg.wait_for_timeout(500)
         check(await a.locator(".panel.agenda .ev-line", has_text="Regar as plantas").count() == 0, "done: the initials go away")

@@ -3,14 +3,14 @@ import "./_lit.mjs";
 import { text, render } from "./_lit.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { cleanQuadro, VIS_TIPOS, CARTAO_IC } from "../frontend/src/screens/now/panel-cards.js";
-import { PainelMixin } from "../frontend/src/screens/now/wall-panel.js";
+import { cleanBoard, VIS_KINDS, CARD_IC } from "../frontend/src/screens/now/panel-cards.js";
+import { PanelMixin } from "../frontend/src/screens/now/wall-panel.js";
 
 describe("Tela cheia: quadro Próximo voo (vis: voo)", () => {
   it("aceita vis voo, ic voo e limpa os campos do cartão de embarque", () => {
-    assert.ok(VIS_TIPOS.includes("voo"));
-    assert.equal(CARTAO_IC.voo, "plane");
-    const q = cleanQuadro({
+    assert.ok(VIS_KINDS.includes("voo"));
+    assert.equal(CARD_IC.voo, "plane");
+    const q = cleanBoard({
       titulo: "Próximo voo",
       estilo: "proprio",
       vis: "voo",
@@ -51,9 +51,9 @@ describe("Tela cheia: quadro Próximo voo (vis: voo)", () => {
     assert.equal(q.linhas[0].voo.destino_nome, "São Paulo");
     assert.equal(q.linhas[0].voo.portao, "A4");
 
-    const P = PainelMixin(class {});
+    const P = PanelMixin(class {});
     const p = new P();
-    const t = text(p._pnProprio(q));
+    const t = text(p._pnOwn(q));
     assert.match(t, /LA3021/);
     assert.match(t, /Em 3h 20min/);
     assert.match(t, /CWB/);
@@ -63,20 +63,20 @@ describe("Tela cheia: quadro Próximo voo (vis: voo)", () => {
     assert.match(t, /LA3022 · Volta/);
 
     // voo sem rota ainda (aguardando AirLabs) + vazio + atrasado
-    const qAguarda = cleanQuadro({
+    const qAwaits = cleanBoard({
       titulo: "Próximo voo",
       estilo: "proprio",
       vis: "voo",
       linhas: [{ nome: "LA3022", valor: "Faltam 6 dias", tom: "atrasado", voo: { codigo: "LA3022", falta: "Atrasado 20 min", data: "26/12", situacao: "Atrasado 20 min", atraso: 20 } }],
     });
-    assert.match(text(p._pnProprio(qAguarda)), /dados ao vivo 24h antes pela AirLabs/);
+    assert.match(text(p._pnOwn(qAwaits)), /dados ao vivo 24h antes pela AirLabs/);
 
-    const qVazio = cleanQuadro({
+    const qEmpty = cleanBoard({
       titulo: "Próximo voo",
       estilo: "proprio",
       vis: "voo",
       linhas: [{ nome: "", valor: "Nenhum voo acompanhado", destaque: true }],
     });
-    assert.match(render(p._pnProprio(qVazio)).html, /Nenhum voo acompanhado/);
+    assert.match(render(p._pnOwn(qEmpty)).html, /Nenhum voo acompanhado/);
   });
 });

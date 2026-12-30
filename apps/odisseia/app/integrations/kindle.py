@@ -18,93 +18,93 @@ from datetime import datetime, timezone
 from data import tables
 from shared import amazon_app
 
-PAISES = {"br": ("amazon.com.br", "ler.amazon.com.br", "pt_BR"), "us": ("amazon.com", "read.amazon.com", "en_US")}
+COUNTRIES = {"br": ("amazon.com.br", "ler.amazon.com.br", "pt_BR"), "us": ("amazon.com", "read.amazon.com", "en_US")}
 APP = "OdisseIA"  # o nome do aparelho na conta da Amazon
-CONTA = "https://api.amazon.com"
-TEMPO, MAX = 20, 8 * 1024 * 1024
-PEDIDO_VALE = 3600
-COOKIES_VALEM = 4 * 86400
-LIVROS = 10  # os mais recentes que a biblioteca devolve
+ACCOUNT = "https://api.amazon.com"
+TIME, MAX = 20, 8 * 1024 * 1024
+REQUEST_VALID = 3600
+COOKIES_VALID = 4 * 86400
+BOOKS = 10  # os mais recentes que a biblioteca devolve
 # onde fica o tamanho do livro (metadataUrl): sem cookie, e só nos endereços da Amazon
-DA_AMAZON = ("amazon.com", "amazon.com.br", "amazonaws.com", "media-amazon.com", "ssl-images-amazon.com")
-CODIGO_RE = re.compile(r"[\x21-\x7e]{1,8000}")
+FROM_AMAZON = ("amazon.com", "amazon.com.br", "amazonaws.com", "media-amazon.com", "ssl-images-amazon.com")
+CODE_RE = re.compile(r"[\x21-\x7e]{1,8000}")
 COOKIE_RE = re.compile(r"[\x20-\x3a\x3c-\x7e]{0,8000}")
-NOME_RE = re.compile(r"[A-Za-z0-9_.-]{1,80}")
+NAME_RE = re.compile(r"[A-Za-z0-9_.-]{1,80}")
 ASIN_RE = re.compile(r"[A-Z0-9]{10}")
 TOKEN_RE = re.compile(r"var\s+deviceToken\s*=\s*(\{.*?\})\s*;", re.S)
 POS_RE = re.compile(r'"mostRecentPositionRead"\s*:\s*(\d+)')
-FIM_RE = re.compile(r'"endReadingPosition"\s*:\s*(?:\{[^{}]*?"(?:position|value|pos)"\s*:\s*)?"?(\d+)')
+END_RE = re.compile(r'"endReadingPosition"\s*:\s*(?:\{[^{}]*?"(?:position|value|pos)"\s*:\s*)?"?(\d+)')
 
-DE_NOVO = "A Amazon pediu para entrar de novo."
-SEM_RESPOSTA = "A Amazon não respondeu. Tente mais tarde."
-MUDOU = "A Amazon mudou o Kindle do navegador, e a página não foi lida. O resto continua funcionando."
-NAO_VALE = "Esse endereço da Amazon não vale mais. Toque em Entrar na Amazon de novo e cole o endereço novo."
-COLE = "Cole o endereço da página do fim, que tem openid.oa2.authorization_code."
+AGAIN = "A Amazon pediu para entrar de novo."
+NO_ANSWER = "A Amazon não respondeu. Tente mais tarde."
+CHANGED = "A Amazon mudou o Kindle do navegador, e a página não foi lida. O resto continua funcionando."
+NOT_VALID = "Esse endereço da Amazon não vale mais. Toque em Entrar na Amazon de novo e cole o endereço novo."
+PASTE_IT = "Cole o endereço da página do fim, que tem openid.oa2.authorization_code."
 
 
-class ErroKindle(ValueError):
+class KindleError(ValueError):
     """tipo: sessao (entrar de novo), dados (o que foi colado não vale), mudou (a Amazon mudou) ou rede (tenta de novo depois)."""
 
-    def __init__(self, msg, tipo="rede"):
+    def __init__(self, msg, kind="rede"):
         super().__init__(msg)
-        self.tipo = tipo
+        self.kind = kind
 
 
-class _SemDesvio(urllib.request.HTTPRedirectHandler):
+class _NoRedirects(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *_a, **_k):  # os cookies da conta não vão atrás de um desvio
         return None
 
 
-_abridor = urllib.request.build_opener(_SemDesvio)
+_opener = urllib.request.build_opener(_NoRedirects)
 
 
-def _abrir(metodo, url, cab, corpo):
+def _open(method, url, hdr, body):
     """(o status, para onde desvia, o corpo) de um pedido à Amazon."""
     try:
-        r = _abridor.open(urllib.request.Request(url, data=corpo, method=metodo, headers=cab), timeout=TEMPO)
+        r = _opener.open(urllib.request.Request(url, data=body, method=method, headers=hdr), timeout=TIME)
     except urllib.error.HTTPError as e:
         r = e
     with r:
         return r.status, r.headers.get("Location") or "", r.read(MAX + 1)
 
 
-ABRIR = _abrir  # os testes trocam
+OPEN = _open  # os testes trocam
 
 
-def _pedir(metodo, url, cab=None, corpo=None):
-    if isinstance(corpo, dict):
-        corpo, cab = json.dumps(corpo).encode(), {**(cab or {}), "Content-Type": "application/json"}
-    elif isinstance(corpo, str):
-        corpo, cab = corpo.encode(), {**(cab or {}), "Content-Type": "application/x-www-form-urlencoded"}
+def _ask_for(method, url, hdr=None, body=None):
+    if isinstance(body, dict):
+        body, hdr = json.dumps(body).encode(), {**(hdr or {}), "Content-Type": "application/json"}
+    elif isinstance(body, str):
+        body, hdr = body.encode(), {**(hdr or {}), "Content-Type": "application/x-www-form-urlencoded"}
     try:
-        st, vai, b = ABRIR(metodo, url, {"User-Agent": amazon_app.browser_agent(tables.amazon()), "Accept": "application/json, text/plain, */*", **(cab or {})}, corpo)
+        st, goes, b = OPEN(method, url, {"User-Agent": amazon_app.browser_agent(tables.amazon()), "Accept": "application/json, text/plain, */*", **(hdr or {})}, body)
     except (OSError, http.client.HTTPException, ValueError):
-        raise ErroKindle(SEM_RESPOSTA) from None
+        raise KindleError(NO_ANSWER) from None
     if st == 429 or st >= 500:
-        raise ErroKindle(SEM_RESPOSTA)
+        raise KindleError(NO_ANSWER)
     if len(b) > MAX:
-        raise ErroKindle(MUDOU, "mudou")
-    return st, vai, b.decode("utf-8", "replace")
+        raise KindleError(CHANGED, "mudou")
+    return st, goes, b.decode("utf-8", "replace")
 
 
-def _json(texto):
+def _json(text):
     """O objeto da resposta ({} quando não é um); o que vem embrulhado em «body» sai do embrulho."""
     for _ in range(2):
         try:
-            v = json.loads(texto) if isinstance(texto, str) else texto
+            v = json.loads(text) if isinstance(text, str) else text
         except ValueError:
             return {}
         if not isinstance(v, dict):
             return {}
         if "body" in v and len(v) <= 3 and isinstance(v["body"], (str, dict)):
-            texto = v["body"]
+            text = v["body"]
             continue
         return v
     return {}
 
 
-def _dentro(v, *caminho):
-    for k in caminho:
+def _inside(v, *full_path):
+    for k in full_path:
         v = v.get(k) if isinstance(v, dict) else None
     return v
 
@@ -120,142 +120,142 @@ def _b64(b):
     return base64.urlsafe_b64encode(b).rstrip(b"=").decode()
 
 
-def fim(segredo):
-    s = str(segredo or "")
+def end(secret):
+    s = str(secret or "")
     return "••••" + s[-4:] if len(s) >= 8 else ""
 
 
 # ---------------------------------------------------------------- entrar e sair
-def _cliente(serie):
-    return f"{serie}#{tables.amazon()['aparelho']}".encode().hex()
+def _client(series):
+    return f"{series}#{tables.amazon()['aparelho']}".encode().hex()
 
 
-def entrar(pais="br", agora=None):
+def enter(country="br", now=None):
     """(o endereço da Amazon, para a pessoa entrar no navegador dela; o que fica guardado até ela colar o do fim)."""
-    if pais not in PAISES:
-        raise ErroKindle("Escolha o país da conta da Amazon.", "dados")
-    p = {"pais": pais, "serie": secrets.token_hex(16).upper(), "verificador": _b64(secrets.token_bytes(32)), "em": time.time() if agora is None else agora}
+    if country not in COUNTRIES:
+        raise KindleError("Escolha o país da conta da Amazon.", "dados")
+    p = {"pais": country, "serie": secrets.token_hex(16).upper(), "verificador": _b64(secrets.token_bytes(32)), "em": time.time() if now is None else now}
     oid = "http://specs.openid.net/auth/2.0"
     return "https://www.amazon.com/ap/signin?" + urllib.parse.urlencode({
         "openid.return_to": "https://www.amazon.com/ap/maplanding", "openid.assoc_handle": "amzn_dp_project_dee_ios",
         "openid.identity": oid + "/identifier_select", "openid.claimed_id": oid + "/identifier_select", "openid.mode": "checkid_setup",
         "openid.ns": oid, "openid.ns.oa2": "http://www.amazon.com/ap/ext/oauth/2", "openid.ns.pape": "http://specs.openid.net/extensions/pape/1.0",
-        "openid.pape.max_auth_age": "0", "openid.oa2.client_id": "device:" + _cliente(p["serie"]), "openid.oa2.response_type": "code",
+        "openid.pape.max_auth_age": "0", "openid.oa2.client_id": "device:" + _client(p["serie"]), "openid.oa2.response_type": "code",
         "openid.oa2.scope": "device_auth_access offline_access", "openid.oa2.code_challenge_method": "S256",
         "openid.oa2.code_challenge": _b64(hashlib.sha256(p["verificador"].encode()).digest()), "pageId": "amzn_dp_project_dee_ios",
-        "accountStatusPolicy": "P1", "language": PAISES[pais][2]}), p
+        "accountStatusPolicy": "P1", "language": COUNTRIES[country][2]}), p
 
 
-def _codigo_colado(colado):
-    t = str(colado or "").strip()
+def _pasted_code(pasted):
+    t = str(pasted or "").strip()
     q = urllib.parse.parse_qs(urllib.parse.urlsplit(t).query if "?" in t[:4000] and len(t) <= 8000 else "")
     c = (q.get("openid.oa2.authorization_code") or [""])[0]
-    if not CODIGO_RE.fullmatch(c):
-        raise ErroKindle(COLE, "dados")
+    if not CODE_RE.fullmatch(c):
+        raise KindleError(PASTE_IT, "dados")
     return c
 
 
-def _cookies(por_site, site):
+def _cookies(by_site, site):
     """{nome: valor} dos cookies desse site, só com o que cabe num cabeçalho."""
     out = {}
-    for s, lista in por_site.items() if isinstance(por_site, dict) else ():
-        for c in lista if str(s).lower().lstrip(".") == site and isinstance(lista, list) else ():
-            n, v = _dentro(c, "Name"), _dentro(c, "Value")
+    for s, item_list in by_site.items() if isinstance(by_site, dict) else ():
+        for c in item_list if str(s).lower().lstrip(".") == site and isinstance(item_list, list) else ():
+            n, v = _inside(c, "Name"), _inside(c, "Value")
             v = v.replace('"', "") if isinstance(v, str) else None
-            if isinstance(n, str) and NOME_RE.fullmatch(n) and v is not None and COOKIE_RE.fullmatch(v):
+            if isinstance(n, str) and NAME_RE.fullmatch(n) and v is not None and COOKIE_RE.fullmatch(v):
                 out[n] = v
     return out
 
 
-def conectar(pendente, colado, agora=None):
+def connect(pending, pasted, now=None):
     """A sessão da pessoa (o que se guarda), a partir do endereço do fim da entrada."""
-    agora = time.time() if agora is None else agora
-    p = pendente if isinstance(pendente, dict) else {}
-    if not p.get("serie") or not 0 <= agora - (_num(p.get("em")) or 0) < PEDIDO_VALE:
-        raise ErroKindle("Toque em Entrar na Amazon, entre e depois cole o endereço do fim.", "dados")
-    codigo = _codigo_colado(colado)
+    now = time.time() if now is None else now
+    p = pending if isinstance(pending, dict) else {}
+    if not p.get("serie") or not 0 <= now - (_num(p.get("em")) or 0) < REQUEST_VALID:
+        raise KindleError("Toque em Entrar na Amazon, entre e depois cole o endereço do fim.", "dados")
+    code = _pasted_code(pasted)
     app, frc = tables.amazon(), _b64(secrets.token_bytes(313))
-    mapa = {"device_user_dictionary": [], "device_registration_data": {"software_version": "1"},
+    map_data = {"device_user_dictionary": [], "device_registration_data": {"software_version": "1"},
             "app_identifier": {"app_version": amazon_app.bundle_version(app), "bundle_id": "com.amazon.echo"}}
-    st, _, corpo = _pedir("POST", CONTA + "/auth/register", {"User-Agent": amazon_app.phone_agent(app), "Cookie": f"frc={frc}; map-md={_b64(json.dumps(mapa).encode())}"}, {
+    st, _, body = _ask_for("POST", ACCOUNT + "/auth/register", {"User-Agent": amazon_app.phone_agent(app), "Cookie": f"frc={frc}; map-md={_b64(json.dumps(map_data).encode())}"}, {
         "requested_extensions": ["device_info", "customer_info"], "cookies": {"website_cookies": [], "domain": ".amazon.com"},
         "registration_data": {"domain": "Device", "app_version": app["versao"], "device_type": app["aparelho"], "device_name": f"%FIRST_NAME%'s%DUPE_STRATEGY_1ST%{APP}",
                               "os_version": app["ios"], "device_serial": p["serie"], "device_model": "iPhone", "app_name": APP, "software_version": "1"},
-        "auth_data": {"use_global_authentication": "true", "client_id": _cliente(p["serie"]), "authorization_code": codigo,
+        "auth_data": {"use_global_authentication": "true", "client_id": _client(p["serie"]), "authorization_code": code,
                       "code_verifier": p["verificador"], "code_algorithm": "SHA-256", "client_domain": "DeviceLegacy"},
         "user_context_map": {"frc": frc}, "requested_token_type": ["bearer", "mac_dms", "website_cookies", "store_authentication_cookie"]})
-    r = _dentro(_json(corpo), "response", "success")
-    renovar = _dentro(r, "tokens", "bearer", "refresh_token")
-    if not isinstance(renovar, str) or not CODIGO_RE.fullmatch(renovar):
-        raise ErroKindle(MUDOU, "mudou") if st == 200 and r else ErroKindle(NAO_VALE, "dados")
-    nome = _dentro(r, "extensions", "customer_info", "given_name") or _dentro(r, "extensions", "customer_info", "name")
+    r = _inside(_json(body), "response", "success")
+    renew = _inside(r, "tokens", "bearer", "refresh_token")
+    if not isinstance(renew, str) or not CODE_RE.fullmatch(renew):
+        raise KindleError(CHANGED, "mudou") if st == 200 and r else KindleError(NOT_VALID, "dados")
+    name = _inside(r, "extensions", "customer_info", "given_name") or _inside(r, "extensions", "customer_info", "name")
     # do que veio, só o que o app usa: as chaves do aparelho não são guardadas
-    return {"pais": p["pais"], "serie": p["serie"], "renovar": renovar, "conta": str(nome or "")[:60] or "Amazon", "cookies": {}, "cookies_em": 0}
+    return {"pais": p["pais"], "serie": p["serie"], "renovar": renew, "conta": str(name or "")[:60] or "Amazon", "cookies": {}, "cookies_em": 0}
 
 
-def _trocar(url, s, tipo, **mais):
+def _replace(url, s, kind, **more):
     app = tables.amazon()
-    return _pedir("POST", url, {"User-Agent": amazon_app.phone_agent(app)}, urllib.parse.urlencode({
+    return _ask_for("POST", url, {"User-Agent": amazon_app.phone_agent(app)}, urllib.parse.urlencode({
         "app_name": "Amazon Alexa", "app_version": app["versao"], "di.sdk.version": app["mapa"], "source_token": s["renovar"], "package_name": "com.amazon.echo",
-        "di.hw.version": "iPhone", "platform": "iOS", "requested_token_type": tipo, "source_token_type": "refresh_token", "di.os.name": "iOS",
-        "di.os.version": app["ios"], "current_version": app["mapa"], "previous_version": app["mapa"], **mais}))
+        "di.hw.version": "iPhone", "platform": "iOS", "requested_token_type": kind, "source_token_type": "refresh_token", "di.os.name": "iOS",
+        "di.os.version": app["ios"], "current_version": app["mapa"], "previous_version": app["mapa"], **more}))
 
 
-def _acesso(s):
-    st, _, corpo = _trocar(CONTA + "/auth/token", s, "access_token")
-    r = _json(corpo)
-    if st == 200 and isinstance(r.get("access_token"), str) and CODIGO_RE.fullmatch(r["access_token"]):
+def _access(s):
+    st, _, body = _replace(ACCOUNT + "/auth/token", s, "access_token")
+    r = _json(body)
+    if st == 200 and isinstance(r.get("access_token"), str) and CODE_RE.fullmatch(r["access_token"]):
         return r["access_token"]
     if st in (400, 401) and r.get("error") in ("invalid_grant", "invalid_token", "unauthorized_client"):
-        raise ErroKindle(DE_NOVO, "sessao")
-    raise ErroKindle(SEM_RESPOSTA)
+        raise KindleError(AGAIN, "sessao")
+    raise KindleError(NO_ANSWER)
 
 
-def _com_cookies(s, agora):
+def _with_cookies(s, now):
     """A sessão com os cookies do site em dia (a Amazon os dá por uns 14 dias; aqui, novos a cada 4)."""
-    if s.get("cookies") and 0 <= agora - (_num(s.get("cookies_em")) or 0) < COOKIES_VALEM:
+    if s.get("cookies") and 0 <= now - (_num(s.get("cookies_em")) or 0) < COOKIES_VALID:
         return s
-    site = PAISES[s["pais"]][0]
-    for url, dominio in ((f"https://www.{site}/ap/exchangetoken/cookies", "." + site), (CONTA + "/auth/token", "www." + site)):
-        st, _, corpo = _trocar(url, s, "auth_cookies", domain=dominio)
-        novos = _cookies(_dentro(_json(corpo), "response", "tokens", "cookies"), site)
-        if st == 200 and novos:
-            return {**s, "cookies": novos, "cookies_em": agora}
-    _acesso(s)  # diz se a entrada acabou (sessao); se não acabou, foi só isto que falhou
-    raise ErroKindle(SEM_RESPOSTA)
+    site = COUNTRIES[s["pais"]][0]
+    for url, domain in ((f"https://www.{site}/ap/exchangetoken/cookies", "." + site), (ACCOUNT + "/auth/token", "www." + site)):
+        st, _, body = _replace(url, s, "auth_cookies", domain=domain)
+        new_ones = _cookies(_inside(_json(body), "response", "tokens", "cookies"), site)
+        if st == 200 and new_ones:
+            return {**s, "cookies": new_ones, "cookies_em": now}
+    _access(s)  # diz se a entrada acabou (sessao); se não acabou, foi só isto que falhou
+    raise KindleError(NO_ANSWER)
 
 
-def sair(s):
+def leave(s):
     """Tira o aparelho da conta da pessoa. False: ele ficou na lista da Amazon, e a pessoa tira por lá."""
     try:
-        st, _, _ = _pedir("POST", CONTA + "/auth/deregister", {"User-Agent": amazon_app.phone_agent(tables.amazon()), "Authorization": "Bearer " + _acesso(s)}, {"requested_deregister_type": "deregister_device"})
+        st, _, _ = _ask_for("POST", ACCOUNT + "/auth/deregister", {"User-Agent": amazon_app.phone_agent(tables.amazon()), "Authorization": "Bearer " + _access(s)}, {"requested_deregister_type": "deregister_device"})
         return st == 200
-    except (ErroKindle, KeyError):
+    except (KindleError, KeyError):
         return False
 
 
 # ---------------------------------------------------------------- ler
-def _da_amazon(url):
+def _from_amazon(url):
     u = urllib.parse.urlsplit(str(url or ""))
     h = (u.hostname or "").lower()
-    return u.scheme == "https" and not u.port and any(h == d or h.endswith("." + d) for d in DA_AMAZON)
+    return u.scheme == "https" and not u.port and any(h == d or h.endswith("." + d) for d in FROM_AMAZON)
 
 
-def _site(s, caminho, token=""):
+def _site(s, full_path, token=""):
     """(o status, o texto) de uma página do Kindle do navegador, com a conta da pessoa."""
-    casa = "https://" + PAISES[s["pais"]][1]
-    cab = {"Accept-Language": "pt-BR,pt;q=0.9", "Referer": casa + "/kindle-library", "Cookie": "; ".join(f"{k}={v}" for k, v in s["cookies"].items())}
+    home = "https://" + COUNTRIES[s["pais"]][1]
+    hdr = {"Accept-Language": "pt-BR,pt;q=0.9", "Referer": home + "/kindle-library", "Cookie": "; ".join(f"{k}={v}" for k, v in s["cookies"].items())}
     if s["cookies"].get("session-id"):
-        cab["x-amzn-sessionid"] = s["cookies"]["session-id"]
+        hdr["x-amzn-sessionid"] = s["cookies"]["session-id"]
     if token:
-        cab["x-adp-session-token"] = token
-    st, vai, texto = _pedir("GET", casa + caminho, cab)
-    if st == 401 and not token or 300 <= st < 400 and ("/ap/" in vai or "signin" in vai or "/landing" in vai):
-        raise ErroKindle(DE_NOVO, "sessao")
-    return st, texto
+        hdr["x-adp-session-token"] = token
+    st, goes, text = _ask_for("GET", home + full_path, hdr)
+    if st == 401 and not token or 300 <= st < 400 and ("/ap/" in goes or "signin" in goes or "/landing" in goes):
+        raise KindleError(AGAIN, "sessao")
+    return st, text
 
 
-def _autores(v):
+def _authors(v):
     """Os nomes de «Sobrenome, Nome:Outro, Fulano»."""
     out = []
     for x in v if isinstance(v, list) else [v]:
@@ -267,31 +267,31 @@ def _autores(v):
     return out[:4]
 
 
-def _livros(s):
-    st, texto = _site(s, f"/kindle-library/search?query=&libraryType=BOOKS&sortType=recency&querySize={LIVROS}")
-    itens = _json(texto).get("itemsList")
-    if st != 200 or not isinstance(itens, list):
-        raise ErroKindle(DE_NOVO, "sessao") if st == 403 else ErroKindle(MUDOU, "mudou")
-    return [{"asin": x["asin"], "nome": " ".join(str(x.get("title") or "").split())[:200], "autores": _autores(x.get("authors")), "pct": _num(x.get("percentageRead"))}
-            for x in itens[:LIVROS] if isinstance(x, dict) and ASIN_RE.fullmatch(str(x.get("asin") or "")) and x.get("title")]
+def _books(s):
+    st, text = _site(s, f"/kindle-library/search?query=&libraryType=BOOKS&sortType=recency&querySize={BOOKS}")
+    items = _json(text).get("itemsList")
+    if st != 200 or not isinstance(items, list):
+        raise KindleError(AGAIN, "sessao") if st == 403 else KindleError(CHANGED, "mudou")
+    return [{"asin": x["asin"], "nome": " ".join(str(x.get("title") or "").split())[:200], "autores": _authors(x.get("authors")), "pct": _num(x.get("percentageRead"))}
+            for x in items[:BOOKS] if isinstance(x, dict) and ASIN_RE.fullmatch(str(x.get("asin") or "")) and x.get("title")]
 
 
-def _solta(texto):
+def _release(text):
     """A página traz o JSON dentro de um texto do JavaScript (\\x22 é a aspa)."""
-    return texto.replace("\\x22", '"').replace("\\u0022", '"').replace('\\"', '"').replace("\\/", "/")
+    return text.replace("\\x22", '"').replace("\\u0022", '"').replace('\\"', '"').replace("\\/", "/")
 
 
-def _tamanho(url):
+def _size(url):
     """(onde o livro começa, onde acaba) no arquivo do tamanho dele; (0, 0) sem ele."""
-    if not _da_amazon(url):
+    if not _from_amazon(url):
         return 0, 0
-    st, _, texto = _pedir("GET", url)
-    i, f = texto.find("{"), texto.rfind("}")
-    m = _json(texto[i:f + 1]) if st == 200 and 0 <= i < f else {}
+    st, _, text = _ask_for("GET", url)
+    i, f = text.find("{"), text.rfind("}")
+    m = _json(text[i:f + 1]) if st == 200 and 0 <= i < f else {}
     return int(_num(m.get("startPosition")) or 0), int(_num(m.get("endPosition")) or 0)
 
 
-def _dia_hora(v):
+def _day_time(v):
     n = _num(v)
     try:
         return datetime.fromtimestamp(n / 1000, timezone.utc).isoformat(timespec="seconds") if n and n > 0 else ""
@@ -299,82 +299,82 @@ def _dia_hora(v):
         return ""
 
 
-def _posicao(s, asin, token, tamanhos):
+def _position(s, asin, token, sizes):
     """{"pct", "em"} do livro: a porcentagem lida e quando o Kindle a mandou."""
-    st, texto = _site(s, f"/service/mobile/reader/startReading?asin={asin}&clientVersion={tables.amazon()["kindle"]}", token)
+    st, text = _site(s, f"/service/mobile/reader/startReading?asin={asin}&clientVersion={tables.amazon()["kindle"]}", token)
     if st != 200:
-        raise ErroKindle(MUDOU, "mudou")
-    r = _json(texto)
+        raise KindleError(CHANGED, "mudou")
+    r = _json(text)
     u = r.get("lastPageReadData")
     if isinstance(u, str):
         u = _json(u)
     if isinstance(u, list):
         u = max((x for x in u if isinstance(x, dict)), key=lambda x: _num(x.get("syncTime")) or 0, default=None)
-    pos, em = _num(_dentro(u, "position")), _dia_hora(_dentro(u, "syncTime"))
-    de, ate = tamanhos.get(asin) or (0, 0)
-    if not ate:
-        de, ate = _tamanho(r.get("metadataUrl"))
-    if pos is None or not ate:  # os livros de formato novo: a posição e o fim estão na página do livro
-        pagina = _solta(_site(s, f"/?asin={asin}")[1])
-        a, b = POS_RE.search(pagina), FIM_RE.search(pagina)
+    pos, at = _num(_inside(u, "position")), _day_time(_inside(u, "syncTime"))
+    src, until = sizes.get(asin) or (0, 0)
+    if not until:
+        src, until = _size(r.get("metadataUrl"))
+    if pos is None or not until:  # os livros de formato novo: a posição e o fim estão na página do livro
+        page = _release(_site(s, f"/?asin={asin}")[1])
+        a, b = POS_RE.search(page), END_RE.search(page)
         pos = pos if pos is not None else _num(a and a.group(1))
-        de, ate = (de, ate) if ate else (0, int(b.group(1)) if b else 0)
-    if ate:
-        tamanhos[asin] = [de, ate]
-    return {"pct": round(max(0.0, min(100.0, (de + pos) * 100 / ate)), 1) if pos is not None and ate else None, "em": em}
+        src, until = (src, until) if until else (0, int(b.group(1)) if b else 0)
+    if until:
+        sizes[asin] = [src, until]
+    return {"pct": round(max(0.0, min(100.0, (src + pos) * 100 / until)), 1) if pos is not None and until else None, "em": at}
 
 
-def ler(s, interessa=lambda _: True, agora=None):
+def read(s, is_of_interest=lambda _: True, now=None):
     """(os livros recentes do Kindle da pessoa, cada um com pct e em; a sessão para guardar). A posição só é pedida dos que
     interessam (os que estão no OdisseIA). Os cookies que a Amazon recusou antes da hora são trocados uma vez."""
-    agora = time.time() if agora is None else agora
-    s = _com_cookies(dict(s), agora)
+    now = time.time() if now is None else now
+    s = _with_cookies(dict(s), now)
     try:
-        livros = _livros(s)
-    except ErroKindle as e:
-        if e.tipo != "sessao" or s["cookies_em"] == agora:
+        books = _books(s)
+    except KindleError as e:
+        if e.kind != "sessao" or s["cookies_em"] == now:
             raise
-        s = _com_cookies({**s, "cookies": {}}, agora)
-        livros = _livros(s)
-    quer = [x for x in livros if interessa(x)]
-    tamanhos = dict(s.get("tamanhos") or {})
-    if quer:
-        m = TOKEN_RE.search(_site(s, f"/?asin={quer[0]['asin']}")[1])
+        s = _with_cookies({**s, "cookies": {}}, now)
+        books = _books(s)
+    wants = [x for x in books if is_of_interest(x)]
+    sizes = dict(s.get("tamanhos") or {})
+    if wants:
+        m = TOKEN_RE.search(_site(s, f"/?asin={wants[0]['asin']}")[1])
         token = _json(m.group(1)).get("deviceSessionToken") if m else None
-        if not isinstance(token, str) or not CODIGO_RE.fullmatch(token):
-            raise ErroKindle(MUDOU, "mudou")
-        for x in quer:
-            p = _posicao(s, x["asin"], token, tamanhos)
+        if not isinstance(token, str) or not CODE_RE.fullmatch(token):
+            raise KindleError(CHANGED, "mudou")
+        for x in wants:
+            p = _position(s, x["asin"], token, sizes)
             x["em"] = p["em"]
             x["pct"] = p["pct"] if p["pct"] is not None else (x["pct"] or None)
-    s["tamanhos"] = {x["asin"]: tamanhos[x["asin"]] for x in quer if x["asin"] in tamanhos}
-    return livros, s
+    s["tamanhos"] = {x["asin"]: sizes[x["asin"]] for x in wants if x["asin"] in sizes}
+    return books, s
 
 
 # ---------------------------------------------------------------- casar com os títulos da casa
-def _norma(t):
+def _norm(t):
     t = unicodedata.normalize("NFKD", str(t or "").lower())
     return " ".join(re.findall(r"[a-z0-9]+", "".join(c for c in t if not unicodedata.combining(c))))
 
 
-def _nomes(nome):
+def _names(name):
     """O nome inteiro e o curto (sem o que vem entre parênteses, depois de: ou de um traço)."""
-    curto = re.split(r"\s*[:(\[]|\s+[-–—]\s+", str(nome or ""), maxsplit=1)[0]
-    return _norma(nome), _norma(curto)
+    short = re.split(r"\s*[:(\[]|\s+[-–—]\s+", str(name or ""), maxsplit=1)[0]
+    return _norm(name), _norm(short)
 
 
-def mesmo(livro, titulo):
+def same(book, title):
     """O livro do Kindle é esse título? O nome igual, ou o nome curto igual com um sobrenome de autor em comum."""
-    (a, ac), (b, bc) = _nomes(livro.get("nome")), _nomes(titulo.get("nome"))
+    (a, ac), (b, bc) = _names(book.get("nome")), _names(title.get("nome"))
     if not a or not b:
         return False
-    sobre = lambda v: {_norma(n).split()[-1] for n in v or [] if _norma(n)}
-    x, y = sobre(livro.get("autores")), sobre(titulo.get("autores"))
+    about = lambda v: {_norm(n).split()[-1] for n in v or [] if _norm(n)}
+    x, y = about(book.get("autores")), about(title.get("autores"))
     if x and y and not x & y:
         return False
     return a == b or bool(ac) and ac == bc and bool(x and y or len(ac.split()) > 1)
 
 
-def pagina(pct, total):
+def page(pct, total):
     """A página do livro da casa nessa porcentagem; None sem o total ou sem a posição."""
     return max(0, min(total, round(pct * total / 100))) if pct is not None and total else None

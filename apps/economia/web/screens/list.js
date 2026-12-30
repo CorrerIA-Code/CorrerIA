@@ -1,170 +1,170 @@
 /* A Lista. */
-import { copia, juntaTres } from "../api/server.js";
+import { backup, mergeThree } from "../api/server.js";
 import { IC_PICK } from "../components/icons.js";
-import { clearHighlight, itBuscaTxt, itBuscando, itErro, itNada } from "../components/nav.js";
-import { pintaSel, saiSel } from "../components/selection.js";
-import { aoAbrir, bIc } from "../components/title-icons.js";
+import { clearHighlight, itSearchTxt, itSearching, itError, itNothing } from "../components/nav.js";
+import { renderSel, leaveSel } from "../components/selection.js";
+import { onOpen, bIc } from "../components/title-icons.js";
 import { $, arr, brl, paintLater } from "../core/boot.js";
-import { tudo } from "../core/navigation.js";
-import { salvar } from "../core/save.js";
-import { D, G, MODO, SETORES, estado, setToastT, toastT, ui } from "../core/state.js";
-import { salvarUI } from "../core/theme.js";
-import { hojeSP, norm } from "../helpers/format.js";
-import { abreLink, blocoAParte, blocoProcurado, botaoEscolher, ehEscolha, escolhaDe, igualQ, linkCompra, medidaTxt, pctTxt, precosDe, ritmo, setaLink, setorDe, vistoHtml } from "../helpers/price-math.js";
+import { everything } from "../core/navigation.js";
+import { save } from "../core/save.js";
+import { D, G, MODE, DEPARTMENTS, state, setToastT, toastT, ui } from "../core/state.js";
+import { saveUI } from "../core/theme.js";
+import { todaySP, norm } from "../helpers/format.js";
+import { openLink, separateBlock, searchedBlock, chooseButton, isChoice, choiceOf, sameQ, purchaseLink, measurementTxt, pctTxt, pricesOf, pace, linkArrow, departmentOf, watchedHtml } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
-import { attrs, desenhar, desenhoSvg, emTexto, html, keyed, keyedRow, keyedRows, live, nothing, pedacos } from "../shared/lit.js";
-import { AMADOS, ICO_AMADO, blocoAmado, chipGratis, gratisDe, linhaGratis } from "./benefits.js";
-import { noComputador } from "./chat.js";
-import { CMP, baseDe, blocoSimilares, cmpAttr, dicaClube, melhorTamanho, pintaCmp, pintaSetorAdd, plural, q0De, qtdDe, saiComparar, seletorQtd, seletorSetor, setCMP_REG, setoresLigados, vezesDe } from "./compare.js";
-import { pintaHero } from "./home.js";
-import { DET_ABERTO, blocoHistorico, caixaEscolha, chipBaixa, detalhesCompra, linhaBaixa, quandoPrecos } from "./list-item.js";
-import { comprado, iconeItem, listaAtual, listaObj, listasOn, naListaAtual, nomeLista, pintaListas } from "./lists.js";
-import { IC_ACOES } from "./offers.js";
-import { desfazPago } from "./paid-price.js";
-import { REP_F, REP_FOTO_FALHOU, REP_F_PEDINDO, carregaRepFontes, pintaRepComprou, pintaReposicao, repComprou, repDesfazInventaria, repFotos, setREP_COMP } from "./restock.js";
-import { ICO_ESTRELA } from "./review.js";
-import { pintaRoteiro } from "./route.js";
-import { ALERG_ESPERA, CASA_ESPERA, FOTOS_ESPERA, GEN_ESPERA, acimaCls, botaoFoto, casaDe, chipAlergia, fotoDe, linhaAlergia, linhaCasa, linhaGenerico, pedeAlergia, pedeCasa, pedeFotos, pedeGenericos, verFoto } from "./settings-extras.js";
-import { pintaSync } from "./settings-house.js";
+import { attrs, draw, desenhoSvg, asText, html, keyed, keyedRow, keyedRows, live, nothing, chunks } from "../shared/lit.js";
+import { LOVED, ICO_LOVED, lovedBlock, freeChip, freeOf, freeRow } from "./benefits.js";
+import { onComputer } from "./chat.js";
+import { CMP, baseOf, similarBlock, cmpAttr, clubHint, bestSize, renderCmp, renderSectorAdd, plural, q0Of, qtyOf, leaveCompare, qtySelector, departmentSelector, setCMP_REG, enabledDepartments, timesOf } from "./compare.js";
+import { renderHero } from "./home.js";
+import { DET_OPEN, historyBlock, choiceBox, writeOffChip, purchaseDetails, lowRow, whenPrices } from "./list-item.js";
+import { bought, itemIcon, currentList, listObj, listsOn, inCurrentList, listName, renderLists } from "./lists.js";
+import { IC_ACTIONS } from "./offers.js";
+import { undoPaid } from "./paid-price.js";
+import { RESTOCK_F, RESTOCK_PHOTO_FAILED, RESTOCK_F_ASKING, loadsRepeatSources, renderRestockBought, renderRestock, restockBought, repDesfazInventaria, restockPhotos, setREPCOMP } from "./restock.js";
+import { ICO_STAR } from "./review.js";
+import { renderItinerary } from "./route.js";
+import { ALLERG_WAIT, HOME_WAIT, PHOTOS_WAIT, GEN_WAIT, aboveCls, photoButton, homeOf, allergyChip, photoOf, allergyRow, homeRow, genericRow, asksAllergy, asksHome, asksPhotos, asksGenerics, viewPhoto } from "./settings-extras.js";
+import { renderSync } from "./settings-house.js";
 import { iaOn } from "./settings-options.js";
-import { temParaMandar } from "./shopping.js";
+import { hasToSend } from "./shopping.js";
 
-export function pintaLista(){
+export function renderList(){
   clearHighlight();
-  if (!CASA_ESPERA) pedeCasa();
-  if (!FOTOS_ESPERA) pedeFotos();
-  if (!ALERG_ESPERA) pedeAlergia();
-  if (!GEN_ESPERA) pedeGenericos();
-  pintaListas(); pintaReposicao();  // O Hora de repor diz o que já está na lista
-  var aberta = listaAtual();
-  var todos = estado.lista.map(function(it, i){ var r = ritmo(it.compras); return {it:it, i:i, r:r}; }).filter(function(x){ return naListaAtual(x.it); });
-  var jaComprados = todos.filter(function(x){ return comprado(x.it, aberta); });
-  pintaComprados(jaComprados, aberta);
-  var itens = todos.filter(function(x){ return !comprado(x.it, aberta); })
+  if (!HOME_WAIT) asksHome();
+  if (!PHOTOS_WAIT) asksPhotos();
+  if (!ALLERG_WAIT) asksAllergy();
+  if (!GEN_WAIT) asksGenerics();
+  renderLists(); renderRestock();  // O Hora de repor diz o que já está na lista
+  var opened = currentList();
+  var allItems = state.lista.map(function(it, i){ var r = pace(it.compras); return {it:it, i:i, r:r}; }).filter(function(x){ return inCurrentList(x.it); });
+  var alreadyBought = allItems.filter(function(x){ return bought(x.it, opened); });
+  renderBought(alreadyBought, opened);
+  var items = allItems.filter(function(x){ return !bought(x.it, opened); })
     .sort(function(a, b){
       var x = a.r.dias == null ? 9999 : a.r.dias, y = b.r.dias == null ? 9999 : b.r.dias;
       return x - y || a.i - b.i;
     });
-  pintaSetorAdd();
-  if (D) pintaSync();  // A última busca some com a lista vazia
+  renderSectorAdd();
+  if (D) renderSync();  // A última busca some com a lista vazia
   setCMP_REG({});
-  $('cmpBtn').hidden = !iaOn() || !itens.some(function(x){ return precosDe(x.it.produto).length; });
-  if (CMP && $('cmpBtn').hidden) saiComparar();
-  $('selBtn').hidden = !!CMP || !itens.length;
-  $('listaN').textContent = itens.length ? itens.length + (itens.length > 1 ? ' itens' : ' item') : ''; $('listaN').hidden = !itens.length;  // A linha da contagem
-  if (SELL && !SELL.rep && (!itens.length || SELL.lista !== aberta)) saiSel();  // outra lista aberta: acaba a seleção
-  if (!itens.length || aberta) $('limparConf').hidden = true;
-  $('mandarLista').hidden = listasOn() || !temParaMandar('');  // Com as Listas ligadas, no cartão delas
-  $('limparLinha').hidden = !itens.length || !!aberta || !$('limparConf').hidden;  // numa lista pronta, nada de limpar: ela é para usar de novo (em Nenhuma, limpa só os dela)
-  pintaRoteiro();
-  var resumida = ui.lista === 'resumida' && itens.length >= 2;
-  pintaAgrupar(itens);  // Antes da lista vazia também (o cartão do alto some; antes ficava o da última vez)
-  pintaVerComo(itens, resumida);
-  if (MODO === 'addon' && estado.repor.inventario && !REP_F && !REP_F_PEDINDO) carregaRepFontes();
-  if (!itens.length && jaComprados.length){ pintaHero(); desenhar(html`<li class="empty">Tudo comprado.</li>`, $('wish')); return; }
-  if (!itens.length){ pintaHero(); desenhar(html`<li class="empty">${aberta ? 'Nada em ' + emTexto(nomeLista(aberta)) + '. Adicione o que falta comprar.'
-    : listasOn() ? 'Nenhuma lista. Crie a primeira em Nova lista.' : 'Sua lista está vazia. Adicione o que você compra sempre.'}</li>`, $('wish')); return; }
-  pintaHero();
+  $('cmpBtn').hidden = !iaOn() || !items.some(function(x){ return pricesOf(x.it.produto).length; });
+  if (CMP && $('cmpBtn').hidden) leaveCompare();
+  $('selBtn').hidden = !!CMP || !items.length;
+  $('listaN').textContent = items.length ? items.length + (items.length > 1 ? ' itens' : ' item') : ''; $('listaN').hidden = !items.length;  // A linha da contagem
+  if (SELL && !SELL.rep && (!items.length || SELL.lista !== opened)) leaveSel();  // outra lista aberta: acaba a seleção
+  if (!items.length || opened) $('limparConf').hidden = true;
+  $('mandarLista').hidden = listsOn() || !hasToSend('');  // Com as Listas ligadas, no cartão delas
+  $('limparLinha').hidden = !items.length || !!opened || !$('limparConf').hidden;  // numa lista pronta, nada de limpar: ela é para usar de novo (em Nenhuma, limpa só os dela)
+  renderItinerary();
+  var summarizedOne = ui.lista === 'resumida' && items.length >= 2;
+  renderGroupBy(items);  // Antes da lista vazia também (o cartão do alto some; antes ficava o da última vez)
+  renderViewAs(items, summarizedOne);
+  if (MODE === 'addon' && state.repor.inventario && !RESTOCK_F && !RESTOCK_F_ASKING) loadsRepeatSources();
+  if (!items.length && alreadyBought.length){ renderHero(); draw(html`<li class="empty">Tudo comprado.</li>`, $('wish')); return; }
+  if (!items.length){ renderHero(); draw(html`<li class="empty">${opened ? 'Nada em ' + asText(listName(opened)) + '. Adicione o que falta comprar.'
+    : listsOn() ? 'Nenhuma lista. Crie a primeira em Nova lista.' : 'Sua lista está vazia. Adicione o que você compra sempre.'}</li>`, $('wish')); return; }
+  renderHero();
   // o que vale para vários itens é dito uma vez só, aqui em cima, e não em cada cartão: sem a dica em cima da lista (a aba Documentação explica)
   if (SELL && !SELL.rep){
-    var vis = itens.map(function(x){ return norm(x.it.produto); });
+    var vis = items.map(function(x){ return norm(x.it.produto); });
     Object.keys(SELL.sel).forEach(function(k){ if (vis.indexOf(k) < 0) delete SELL.sel[k]; });  // só o que está na lista
     SELL.vis = vis;
-    desenhar(keyedRows(itens.map(function(x){ return keyedRow(norm(x.it.produto), linhaSel(x)); })), $('wish'));
-    pintaSel();
+    draw(keyedRows(items.map(function(x){ return keyedRow(norm(x.it.produto), selRow(x)); })), $('wish'));
+    renderSel();
     return;
   }
-  var fotosLista = repFotos();
-  var fotoItemHtml = function(prod){
-    if (estado.repor.fotos){
-      var f = fotoDe(estado.lista.filter(function(i){ return i.produto === prod; })[0]);
-      return f ? html`<button type="button" class="i-foto-btn" ${attrs(verFoto(f))}><img class="i-foto" src="${f.src}" alt="" width="48" height="48" loading="lazy" decoding="async" data-foto="${f.id}"></button>` : '';
+  var photosList = restockPhotos();
+  var photoItemHtml = function(prod){
+    if (state.repor.fotos){
+      var f = photoOf(state.lista.filter(function(i){ return i.produto === prod; })[0]);
+      return f ? html`<button type="button" class="i-foto-btn" ${attrs(viewPhoto(f))}><img class="i-foto" src="${f.src}" alt="" width="48" height="48" loading="lazy" decoding="async" data-foto="${f.id}"></button>` : '';
     }
-    var ft = fotosLista[norm(prod)] || '';
+    var ft = photosList[norm(prod)] || '';
     if (!ft) return '';
     var src = 'api/reposicao/foto?id=' + encodeURIComponent(ft);
     return html`<button type="button" class="i-foto-btn" data-ver-foto="${src}" data-ver-tit="${prod}" aria-label="Ver foto de ${prod}" title="Ver foto maior"><img class="i-foto" src="${src}" alt="" width="48" height="48" loading="lazy" decoding="async" data-foto="${ft}"></button>`;
   };
-  var cartao = function(x){
-    var p = precosDe(x.it.produto), soon = x.r.dias != null && x.r.dias <= 3;
-    if (resumida && !RES_ABERTO[norm(x.it.produto)]) return linhaResumida(x, p, soon);
-    var N = qtdDe(x.it);
-    var comprei = html`<button type="button" class="btn i-comprei" data-comprei="${x.i}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SHOPPING_BAG_CHECK)}</svg>Comprei hoje</button>`;
+  var card = function(x){
+    var p = pricesOf(x.it.produto), soon = x.r.dias != null && x.r.dias <= 3;
+    if (summarizedOne && !RES_OPEN[norm(x.it.produto)]) return briefRow(x, p, soon);
+    var N = qtyOf(x.it);
+    var iBought = html`<button type="button" class="btn i-comprei" data-comprei="${x.i}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SHOPPING_BAG_CHECK)}</svg>Comprei hoje</button>`;
     // Só a quantidade e o Comprei hoje
-    var acoes = html`<div class="i-actions">${seletorQtd(x)}${comprei}</div>`;
+    var actions = html`<div class="i-actions">${qtySelector(x)}${iBought}</div>`;
     // Buscar de novo, os similares, o setor e o tirar desta lista (ou remover) são botões como os outros do app, dois por linha na largura
     // do cartão; o item sem preço tem só o setor e o tirar
-    var tirar = html`<button type="button" class="ghost big ic-btn rm" data-rm="${x.i}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.MINUS)}</svg>${aberta ? 'Tirar desta lista' : 'Tirar da lista'}</button>`;
+    var remove = html`<button type="button" class="ghost big ic-btn rm" data-rm="${x.i}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.MINUS)}</svg>${opened ? 'Tirar desta lista' : 'Tirar da lista'}</button>`;
     // O Avaliar (a estrela), com a IA ligada; o Tirar da lista fica sozinho na linha de baixo quando sobra
-    var avaliar = iaOn() ? html`<button type="button" class="ghost big ic-btn i-avaliar so-ia" data-avaliar="${x.it.produto}">${ICO_ESTRELA}Avaliar</button>` : '';
-    var botoes = function(mais){ return html`${seletorSetor(x)}<div class="i-botoes" data-sc-grade>${mais}${avaliar}${botaoFoto(x)}${tirar}</div>`; };
+    var rate = iaOn() ? html`<button type="button" class="ghost big ic-btn i-avaliar so-ia" data-avaliar="${x.it.produto}">${ICO_STAR}Avaliar</button>` : '';
+    var buttons = function(more){ return html`${departmentSelector(x)}<div class="i-botoes" data-sc-grade>${more}${rate}${photoButton(x)}${remove}</div>`; };
     var kIt = norm(x.it.produto);
-    var blocoAcoes = function(mais){
+    var actionsBlock = function(more){
       var kAc = kIt + '|acoes';
-      return html`<details class="i-det i-acoes-det" data-det="${kAc}" ?open=${live(!!(DET_ABERTO[kAc]))}><summary>${
-        IC_ACOES}Ações</summary><div
-        class="i-tam">${acoes}${botoes(mais)}</div></details>`;
+      return html`<details class="i-det i-acoes-det" data-det="${kAc}" ?open=${live(!!(DET_OPEN[kAc]))}><summary>${
+        IC_ACTIONS}Ações</summary><div
+        class="i-tam">${actions}${buttons(more)}</div></details>`;
     };
     if (!p.length){
-      var procurou = arr((D.relatorio || {}).sem_preco).map(norm).indexOf(norm(x.it.produto)) >= 0;
-      var buscando = itBuscando(x.it.produto), erroB = itErro(x.it.produto), sug = ((D.relatorio || {}).sugestoes || {})[x.it.produto];
-      return html`<li class="item wait" data-k="${norm(x.it.produto)}"><div class="i-head" ${attrs(fechaRes(x, resumida))}>${iconeItem(x.it.produto)}<p class="i-prod">${x.it.produto}</p>${fotoItemHtml(x.it.produto)}</div>${
+      var searched = arr((D.relatorio || {}).sem_preco).map(norm).indexOf(norm(x.it.produto)) >= 0;
+      var searching = itSearching(x.it.produto), errorB = itError(x.it.produto), sug = ((D.relatorio || {}).sugestoes || {})[x.it.produto];
+      return html`<li class="item wait" data-k="${norm(x.it.produto)}"><div class="i-head" ${attrs(closeRes(x, summarizedOne))}>${itemIcon(x.it.produto)}<p class="i-prod">${x.it.produto}</p>${photoItemHtml(x.it.produto)}</div>${
         x.r.txt ? html`<p class="rhythm${soon ? ' soon' : ''}">${x.r.txt}</p>` : ''}${
-        linhaAlergia(x)}${linhaGratis(x.it.produto)}${linhaGenerico(x)}${linhaCasa(x, aberta)}${linhaBaixa(x)}${blocoAmado(x, [])}<div
+        allergyRow(x)}${freeRow(x.it.produto)}${genericRow(x)}${homeRow(x, opened)}${lowRow(x)}${lovedBlock(x, [])}<div
         class="i-best"><span class="lbl">Sem preço</span>${
         // O quadro só com o aviso e a sugestão numa linha dela; embaixo, as ações retraídas
-        erroB ? html`<span class="i-wait i-erro" role="status">${erroB}</span>` : itNada(x.it.produto) ? html`<span class="i-wait">${itNada(x.it.produto)}</span>` : procurou ? html`<span class="i-wait">A última busca não achou.</span>${sug ? html`<span class="i-quis">Quis dizer <button type="button" class="link corr-btn" data-de="${x.it.produto}" data-para="${sug}">${sug}</button>? Toque no nome para trocar.</span>` : ''}` : ''}</div
+        errorB ? html`<span class="i-wait i-erro" role="status">${errorB}</span>` : itNothing(x.it.produto) ? html`<span class="i-wait">${itNothing(x.it.produto)}</span>` : searched ? html`<span class="i-wait">A última busca não achou.</span>${sug ? html`<span class="i-quis">Quis dizer <button type="button" class="link corr-btn" data-de="${x.it.produto}" data-para="${sug}">${sug}</button>? Toque no nome para trocar.</span>` : ''}` : ''}</div
         >${
-        blocoAParte(x)}${blocoProcurado(x.it.produto, '')}${
-        blocoAcoes(html`<button type="button" class="ghost big ic-btn i-busca" data-buscapreco="${x.i}" aria-busy=${buscando ? 'true' : nothing}><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TAG)}</svg>${buscando ? itBuscaTxt(x.it.produto) : 'Buscar preço'}</button><button
+        separateBlock(x)}${searchedBlock(x.it.produto, '')}${
+        actionsBlock(html`<button type="button" class="ghost big ic-btn i-busca" data-buscapreco="${x.i}" aria-busy=${searching ? 'true' : nothing}><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TAG)}</svg>${searching ? itSearchTxt(x.it.produto) : 'Buscar preço'}</button><button
           type="button" class="ghost big ic-btn i-marca" data-buscaitem="${x.i}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SEARCH)}</svg>Buscar item</button>`)}</li>`;
     }
-    var best = p[0], conta = {}, mt = melhorTamanho(x.it, x.r, p), dc = mt && mt.principal ? mt.dica : null;
-    var es = escolhaDe(x.it, p);
-    p.forEach(function(y){ conta[G[y.id].cat] = (conta[G[y.id].cat] || 0) + 1; });
-    var onde = D.categorias.filter(function(c){ return conta[c.id]; }).map(function(c){ return plural(conta[c.id], c.id); }).join(' e ');
+    var best = p[0], account = {}, mt = bestSize(x.it, x.r, p), dc = mt && mt.principal ? mt.dica : null;
+    var es = choiceOf(x.it, p);
+    p.forEach(function(y){ account[G[y.id].cat] = (account[G[y.id].cat] || 0) + 1; });
+    var where = D.categorias.filter(function(c){ return account[c.id]; }).map(function(c){ return plural(account[c.id], c.id); }).join(' e ');
     // O próximo mais barato da Melhor compra vai para dentro das Outras opções (que aparecem também só com ele)
-    var proxLinha = !es && dc && dc.prox ? html`<p class="i-avulso num">O próximo mais barato: <b>${brl.format(dc.prox.porUn)}</b> por ${dc.un} · ${dc.prox.rot} por ${brl.format(dc.prox.total)} (${abreLink(linkCompra(dc.prox.id, dc.prox.obs || x.it.produto, dc.prox.link), 'i-txtlink', G[dc.prox.id].nome)}${vistoHtml(x.it.produto, dc.prox.id, ', ')})</p>` : '';
-    var outrasChips = p.length > 1 && !(dc && dc.comum && !es);
-    var limpaBtn = html`<button type="button" class="i-limpa-preco" data-limpar-preco="${x.i}" aria-label="Limpar preços de ${x.it.produto}" title="Limpar preços"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.X)}</svg></button>`;
-    return html`<li class="item" data-k="${norm(x.it.produto)}"><div class="i-head" ${attrs(fechaRes(x, resumida))}>${iconeItem(x.it.produto, G[best.id].cat)}<p class="i-prod">${x.it.produto}</p>${fotoItemHtml(x.it.produto)}</div>${
+    var nextRow = !es && dc && dc.prox ? html`<p class="i-avulso num">O próximo mais barato: <b>${brl.format(dc.prox.porUn)}</b> por ${dc.un} · ${dc.prox.rot} por ${brl.format(dc.prox.total)} (${openLink(purchaseLink(dc.prox.id, dc.prox.obs || x.it.produto, dc.prox.link), 'i-txtlink', G[dc.prox.id].nome)}${watchedHtml(x.it.produto, dc.prox.id, ', ')})</p>` : '';
+    var otherChips = p.length > 1 && !(dc && dc.comum && !es);
+    var clearBtn = html`<button type="button" class="i-limpa-preco" data-limpar-preco="${x.i}" aria-label="Limpar preços de ${x.it.produto}" title="Limpar preços"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.X)}</svg></button>`;
+    return html`<li class="item" data-k="${norm(x.it.produto)}"><div class="i-head" ${attrs(closeRes(x, summarizedOne))}>${itemIcon(x.it.produto, G[best.id].cat)}<p class="i-prod">${x.it.produto}</p>${photoItemHtml(x.it.produto)}</div>${
       x.r.txt ? html`<p class="rhythm${soon ? ' soon' : ''}">${x.r.txt}</p>` : ''}${
-      linhaAlergia(x)}${linhaGratis(x.it.produto)}${linhaGenerico(x)}${linhaCasa(x, aberta)}${linhaBaixa(x)}${blocoAmado(x, p)}${
+      allergyRow(x)}${freeRow(x.it.produto)}${genericRow(x)}${homeRow(x, opened)}${lowRow(x)}${lovedBlock(x, p)}${
       x.it.escolha && !es ? html`<p class="i-esc-nota">Sua escolha (${G[x.it.escolha.rede] ? G[x.it.escolha.rede].nome : 'a loja'}) não veio na última busca. <button type="button" class="link" data-desescolher="${x.i}">Desfazer escolha</button></p>` : ''}${
-      es ? caixaEscolha(x, es, best, dc, limpaBtn) : dc
-        ? html`<div class="i-best-wrap">${abreLink(linkCompra(dc.id, x.it.produto + ' ' + dc.como, dc.link), 'i-best i-link', html`<span class="lbl">Melhor compra</span><span class="por num">${brl.format(dc.porUn)}<span class="un">por ${dc.un}</span></span><span class="i-store">${dc.como} por ${brl.format(dc.total)} · ${G[dc.id].nome} <span class="chip">${G[dc.id].singular}</span>${vistoHtml(x.it.produto, dc.id)}</span>${setaLink(linkCompra(dc.id, '', dc.link))}`, cmpAttr(x.it.produto, dc.como, G[dc.id].nome, dc.total, dc.Q, dc.b))}${limpaBtn}</div>${
+      es ? choiceBox(x, es, best, dc, clearBtn) : dc
+        ? html`<div class="i-best-wrap">${openLink(purchaseLink(dc.id, x.it.produto + ' ' + dc.como, dc.link), 'i-best i-link', html`<span class="lbl">Melhor compra</span><span class="por num">${brl.format(dc.porUn)}<span class="un">por ${dc.un}</span></span><span class="i-store">${dc.como} por ${brl.format(dc.total)} · ${G[dc.id].nome} <span class="chip">${G[dc.id].singular}</span>${watchedHtml(x.it.produto, dc.id)}</span>${linkArrow(purchaseLink(dc.id, '', dc.link))}`, cmpAttr(x.it.produto, dc.como, G[dc.id].nome, dc.total, dc.Q, dc.b))}${clearBtn}</div>${
           dc.prox ? ''
             : dc.comum ? html`<p class="i-avulso num">O comum é <b>${brl.format(dc.comum)}</b> por ${dc.un}, em ${dc.n} opções.</p>`
-            : html`<p class="i-avulso num">Avulso, o mais barato: <b>${brl.format(best.v / dc.q0)}</b> por ${dc.un}${igualQ(dc.q0, 1) ? '' : ' · ' + emTexto(medidaTxt(dc.q0, dc.b)) + ' por ' + brl.format(best.v)} (${abreLink(linkCompra(best.id, best.obs || x.it.produto, best.link), 'i-txtlink', G[best.id].nome)}${vistoHtml(x.it.produto, best.id, ', ')})</p>`}`
-        : html`<div class="i-best-wrap">${abreLink(linkCompra(best.id, best.obs || x.it.produto, best.link), 'i-best i-link', html`<span class="lbl">${best.parecido ? 'Parecido' : 'Mais barato'}</span><span class="por num${acimaCls(x, best.id)}">${brl.format(best.v * N)}${N > 1 ? html`<span class="un">${N} × ${brl.format(best.v)}</span>` : ''}</span><span class="i-store">${G[best.id].nome} <span class="chip">${G[best.id].singular}</span>${best.clube ? html` <span class="chip selo">Clube</span>` : ''}${best.desc ? html` <span class="chip selo">−${pctTxt(best.desc)}%</span>` : ''}${vistoHtml(x.it.produto, best.id)}</span>${setaLink(linkCompra(best.id, '', best.link))}`, cmpAttr(x.it.produto, best.obs || x.it.produto, G[best.id].nome, best.v, q0De(x.it.produto), baseDe(x.it.produto)))}${limpaBtn}</div>`}${
-      outrasChips || proxLinha ? html`<details class="i-det i-outras" data-det="${kIt + '|outras'}" ?open=${live(!!(DET_ABERTO[kIt + '|outras'] || CMP))}><summary><svg class="det-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TAG)}</svg>Outras opções (${outrasChips ? p.length - 1 : 1})</summary><div class="i-tam">${proxLinha}${!outrasChips ? '' : html`<ul class="i-others num">${p.slice(1).map(function(y){ return html`<li class=${ehEscolha(x.it, y.id, null, y.obs) ? 'escolhida' : nothing} ${attrs(cmpAttr(x.it.produto, y.obs || x.it.produto, G[y.id].nome, y.v, q0De(x.it.produto), baseDe(x.it.produto)))}>${abreLink(linkCompra(y.id, y.obs || x.it.produto, y.link), 'i-chip', html`<span class="ic-n">${G[y.id].curto}</span><b class="num${acimaCls(x, y.id)}">${brl.format(y.v)}</b>${y.online && y.carrinho ? html`<small>+ frete</small>` : y.online && y.frete ? html`<small>c/ frete</small>` : ''}${y.clube ? html`<small>clube</small>` : ''}${y.desc ? html`<small>−${pctTxt(y.desc)}%</small>` : ''}${vistoHtml(x.it.produto, y.id)}`)}${botaoEscolher(x.it, y.id, null, y.obs, G[y.id].nome + ' por ' + brl.format(y.v))}</li>`; })}</ul>`}</div></details>` : ''}${
-      blocoAParte(x)}${
-      dicaClube(p, best)}${
-      detalhesCompra(x, p, dc, mt)}${
-      blocoHistorico(x)}${
-      blocoSimilares(x, p)}${
-      blocoProcurado(x.it.produto, 'Em ' + onde + quandoPrecos(p))}${
+            : html`<p class="i-avulso num">Avulso, o mais barato: <b>${brl.format(best.v / dc.q0)}</b> por ${dc.un}${sameQ(dc.q0, 1) ? '' : ' · ' + asText(measurementTxt(dc.q0, dc.b)) + ' por ' + brl.format(best.v)} (${openLink(purchaseLink(best.id, best.obs || x.it.produto, best.link), 'i-txtlink', G[best.id].nome)}${watchedHtml(x.it.produto, best.id, ', ')})</p>`}`
+        : html`<div class="i-best-wrap">${openLink(purchaseLink(best.id, best.obs || x.it.produto, best.link), 'i-best i-link', html`<span class="lbl">${best.parecido ? 'Parecido' : 'Mais barato'}</span><span class="por num${aboveCls(x, best.id)}">${brl.format(best.v * N)}${N > 1 ? html`<span class="un">${N} × ${brl.format(best.v)}</span>` : ''}</span><span class="i-store">${G[best.id].nome} <span class="chip">${G[best.id].singular}</span>${best.clube ? html` <span class="chip selo">Clube</span>` : ''}${best.desc ? html` <span class="chip selo">−${pctTxt(best.desc)}%</span>` : ''}${watchedHtml(x.it.produto, best.id)}</span>${linkArrow(purchaseLink(best.id, '', best.link))}`, cmpAttr(x.it.produto, best.obs || x.it.produto, G[best.id].nome, best.v, q0Of(x.it.produto), baseOf(x.it.produto)))}${clearBtn}</div>`}${
+      otherChips || nextRow ? html`<details class="i-det i-outras" data-det="${kIt + '|outras'}" ?open=${live(!!(DET_OPEN[kIt + '|outras'] || CMP))}><summary><svg class="det-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TAG)}</svg>Outras opções (${otherChips ? p.length - 1 : 1})</summary><div class="i-tam">${nextRow}${!otherChips ? '' : html`<ul class="i-others num">${p.slice(1).map(function(y){ return html`<li class=${isChoice(x.it, y.id, null, y.obs) ? 'escolhida' : nothing} ${attrs(cmpAttr(x.it.produto, y.obs || x.it.produto, G[y.id].nome, y.v, q0Of(x.it.produto), baseOf(x.it.produto)))}>${openLink(purchaseLink(y.id, y.obs || x.it.produto, y.link), 'i-chip', html`<span class="ic-n">${G[y.id].curto}</span><b class="num${aboveCls(x, y.id)}">${brl.format(y.v)}</b>${y.online && y.carrinho ? html`<small>+ frete</small>` : y.online && y.frete ? html`<small>c/ frete</small>` : ''}${y.clube ? html`<small>clube</small>` : ''}${y.desc ? html`<small>−${pctTxt(y.desc)}%</small>` : ''}${watchedHtml(x.it.produto, y.id)}`)}${chooseButton(x.it, y.id, null, y.obs, G[y.id].nome + ' por ' + brl.format(y.v))}</li>`; })}</ul>`}</div></details>` : ''}${
+      separateBlock(x)}${
+      clubHint(p, best)}${
+      purchaseDetails(x, p, dc, mt)}${
+      historyBlock(x)}${
+      similarBlock(x, p)}${
+      searchedBlock(x.it.produto, 'Em ' + where + whenPrices(p))}${
       // Recolhido, logo embaixo dos Similares
-      blocoAcoes(html`<button type="button" class="ghost big ic-btn i-rebusca" data-buscapreco="${x.i}" aria-busy=${itBuscando(x.it.produto) ? 'true' : nothing}><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ROTATE_CW)}</svg>${itBuscando(x.it.produto) ? itBuscaTxt(x.it.produto) : 'Buscar de novo'}</button>${
+      actionsBlock(html`<button type="button" class="ghost big ic-btn i-rebusca" data-buscapreco="${x.i}" aria-busy=${itSearching(x.it.produto) ? 'true' : nothing}><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ROTATE_CW)}</svg>${itSearching(x.it.produto) ? itSearchTxt(x.it.produto) : 'Buscar de novo'}</button>${
         // Os similares (a mesma seção da loja) só vêm da busca direta; ligados, o mesmo lugar os esconde
-        estado.opcoes.lojas_diretas || x.it.similares ? html`<button type="button" class="ghost big ic-btn i-sim" data-sim="${x.i}" aria-pressed="${!!x.it.similares}" aria-label="${x.it.similares ? 'Esconder os similares' : 'Buscar similares'}" ?disabled=${itBuscando(x.it.produto)}>${x.it.similares ? html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SQUARE_CHECK)}</svg>` : html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SQUARE)}</svg>`}Similares</button>` : ''}`)}${
+        state.opcoes.lojas_diretas || x.it.similares ? html`<button type="button" class="ghost big ic-btn i-sim" data-sim="${x.i}" aria-pressed="${!!x.it.similares}" aria-label="${x.it.similares ? 'Esconder os similares' : 'Buscar similares'}" ?disabled=${itSearching(x.it.produto)}>${x.it.similares ? html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SQUARE_CHECK)}</svg>` : html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SQUARE)}</svg>`}Similares</button>` : ''}`)}${
       // o erro da busca deste item, só nele
-      itErro(x.it.produto) ? html`<p class="i-erro" role="status">${itErro(x.it.produto)}</p>` : ''}</li
+      itError(x.it.produto) ? html`<p class="i-erro" role="status">${itError(x.it.produto)}</p>` : ''}</li
       >`;
   };
-  var como = agruparLista(itens), fech = ui.gruposLista || {};
+  var how = groupList(items), closeDay = ui.gruposLista || {};
   // No Nenhum, a lista num cartão só, Itens, que fecha como um grupo (nenhum:todos), e o Abrir tudo aparece
-  var gs = como ? gruposLista(itens, como) : [{k:'todos', nome:'Itens', ic:'list', itens:itens}];
-  desenhar(pedacos(gs.map(function(g){
-    var id = (como || 'nenhum') + ':' + g.k, off = !!fech[id];
+  var gs = how ? listGroups(items, how) : [{k:'todos', nome:'Itens', ic:'list', itens:items}];
+  draw(chunks(gs.map(function(g){
+    var id = (how || 'nenhum') + ':' + g.k, off = !!closeDay[id];
     // O grupo é um cartão com o título e os itens dele numa lista de dentro (.grp-itens), separados pela linha fina
     return html`<li class="wish-grp${off ? ' fechado' : ''}"><button type="button" class="grp-h" tabindex="-1" data-grupo="${id}" aria-expanded="${!off}"><span class="grp-ic">${icAg(g.ic)}</span><b>${g.nome}</b><span class="grp-n">${g.itens.length === 1 ? '1 item' : g.itens.length + ' itens'}</span></button>${
-      off ? '' : html`<ul class="grp-itens">${keyedRows(g.itens.map(function(x){ return keyedRow(norm(x.it.produto), cartao(x)); }))}</ul>`}</li>`;
+      off ? '' : html`<ul class="grp-itens">${keyedRows(g.itens.map(function(x){ return keyedRow(norm(x.it.produto), card(x)); }))}</ul>`}</li>`;
   })), $('wish'));
-  pintaCmp();
-  requestAnimationFrame(alinhaMelhorLista);
+  renderCmp();
+  requestAnimationFrame(alignBestList);
 }
-export function alinhaMelhorLista(){
+export function alignBestList(){
   [].forEach.call(document.querySelectorAll('#wish .grp-itens'), function(ul){
     var cards = [].slice.call(ul.querySelectorAll(':scope > .item'));
     cards.forEach(function(li){ var b = li.querySelector('.i-best'); if (b) b.style.minHeight = ''; });
@@ -185,8 +185,8 @@ export function alinhaMelhorLista(){
     });
   });
 }
-var alinhaListaT;
-window.addEventListener('resize', function(){ clearTimeout(alinhaListaT); alinhaListaT = setTimeout(alinhaMelhorLista, 80); });
+var alignListT;
+window.addEventListener('resize', function(){ clearTimeout(alignListT); alignListT = setTimeout(alignBestList, 80); });
 // ----- Minha lista › Agrupar por Nenhum (a ordem de sempre), Onde comprar (o setor de cada item, com mais de um setor ligado) e Loja (onde está o
 // preço escolhido: a sua escolha, a melhor compra ou o mais barato; sem preço no fim). O título fecha o bloco (fechado, o escolhido ao lado); cada
 // grupo fecha pelo nome; o aparelho lembra (ui.agrupar, ui.agruparFechado, ui.gruposLista).
@@ -201,97 +201,97 @@ var IC_AG = {
 export function icAg(k){ return html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_AG[k] || k}</svg>`; }  // Ou o desenho, direto (o do setor)
 // Na primeira vez, o Agrupar por, o Ver como e o Filtros das Lojas nascem fechados no celular (a lista aparece logo, com o escolhido ao lado do
 // nome) e abertos no computador; depois, vale o que o aparelho lembra
-export function altoFechado(k){ return typeof ui[k] === 'boolean' ? ui[k] : !noComputador(); }
+export function closedTop(k){ return typeof ui[k] === 'boolean' ? ui[k] : !onComputer(); }
 // de início, a que mais ajuda (a primeira); o Nenhum por último
-function opcoesAgrupar(){
-  return (setoresLigados().length > 1 ? [['setor', 'Onde comprar', 'tag']] : []).concat([['loja', 'Loja', 'store'], ['nenhum', 'Nenhum', 'list']]);
+function groupByOptions(){
+  return (enabledDepartments().length > 1 ? [['setor', 'Onde comprar', 'tag']] : []).concat([['loja', 'Loja', 'store'], ['nenhum', 'Nenhum', 'list']]);
 }
-export function agruparLista(itens){
-  if (itens.length < 2) return '';
-  var v = ui.agrupar || '', ops = opcoesAgrupar();
+export function groupList(items){
+  if (items.length < 2) return '';
+  var v = ui.agrupar || '', ops = groupByOptions();
   var k = ops.some(function(o){ return o[0] === v; }) ? v : ops[0][0];
   return k === 'nenhum' ? '' : k;
 }
-function lojaDe(x, p){
-  var es = escolhaDe(x.it, p); if (es) return es.y.id;
-  var mt = melhorTamanho(x.it, x.r, p), dc = mt && mt.principal ? mt.dica : null;
+function storeOf(x, p){
+  var es = choiceOf(x.it, p); if (es) return es.y.id;
+  var mt = bestSize(x.it, x.r, p), dc = mt && mt.principal ? mt.dica : null;
   return dc ? dc.id : p[0].id;
 }
-export function gruposLista(itens, como){
-  var by = {}, ordem = [];
-  var put = function(k, nome, ic, x){ if (!by[k]){ by[k] = {k:k, nome:nome, ic:ic, itens:[]}; ordem.push(k); } by[k].itens.push(x); };
-  itens.forEach(function(x){
-    if (como === 'setor'){ var s = setorDe(x.it.produto); put(s || '_', s ? SETORES[s] : 'Qualquer lugar', s ? IC_PICK[s] : 'globe', x); return; }
-    var p = precosDe(x.it.produto);
+export function listGroups(items, how){
+  var by = {}, order = [];
+  var put = function(k, name, ic, x){ if (!by[k]){ by[k] = {k:k, nome:name, ic:ic, itens:[]}; order.push(k); } by[k].itens.push(x); };
+  items.forEach(function(x){
+    if (how === 'setor'){ var s = departmentOf(x.it.produto); put(s || '_', s ? DEPARTMENTS[s] : 'Qualquer lugar', s ? IC_PICK[s] : 'globe', x); return; }
+    var p = pricesOf(x.it.produto);
     if (!p.length){ put('_', 'Sem preço', 'clock', x); return; }
-    var id = lojaDe(x, p); put(id, (G[id] || {}).nome || id, 'store', x);
+    var id = storeOf(x, p); put(id, (G[id] || {}).nome || id, 'store', x);
   });
-  var setores = Object.keys(SETORES);
-  return ordem.map(function(k){ return by[k]; }).sort(function(a, b){
+  var departments = Object.keys(DEPARTMENTS);
+  return order.map(function(k){ return by[k]; }).sort(function(a, b){
     if ((a.k === '_') !== (b.k === '_')) return a.k === '_' ? 1 : -1;
-    if (como === 'setor') return setores.indexOf(a.k) - setores.indexOf(b.k);
+    if (how === 'setor') return departments.indexOf(a.k) - departments.indexOf(b.k);
     return (b.itens.length - a.itens.length) || a.nome.localeCompare(b.nome, 'pt-BR');
   });
 }
-function pintaAgrupar(itens){
-  var el = $('listaAgrupar'), ok = itens.length >= 1 && !(SELL && !SELL.rep);
+function renderGroupBy(items){
+  var el = $('listaAgrupar'), ok = items.length >= 1 && !(SELL && !SELL.rep);
   el.hidden = !ok; $('listaAlto').hidden = !ok;  // O cartão do alto da lista (.alto-lista) some junto
-  if (!ok){ desenhar(nothing, el); return; }
-  var ops = opcoesAgrupar(), cur = agruparLista(itens) || 'nenhum', shut = altoFechado('agruparFechado');
-  var nome = (ops.filter(function(o){ return o[0] === cur; })[0] || ops[0])[1];
+  if (!ok){ draw(nothing, el); return; }
+  var ops = groupByOptions(), cur = groupList(items) || 'nenhum', shut = closedTop('agruparFechado');
+  var name = (ops.filter(function(o){ return o[0] === cur; })[0] || ops[0])[1];
   el.className = 'agrupar' + (shut ? ' fechado' : '');
-  desenhar(html`<button type="button" class="agrupar-l" id="listaAgruparL" tabindex="-1" data-agrupar-dobra aria-expanded="${!shut}">${icAg('layers')}<span>Agrupar por</span>${shut ? html`<span class="agrupar-val">· ${nome}</span>` : ''}</button>${
+  draw(html`<button type="button" class="agrupar-l" id="listaAgruparL" tabindex="-1" data-agrupar-dobra aria-expanded="${!shut}">${icAg('layers')}<span>Agrupar por</span>${shut ? html`<span class="agrupar-val">· ${name}</span>` : ''}</button>${
     shut ? '' : html`<div class="seg agrupar-seg" role="group" aria-labelledby="listaAgruparL" data-n="${ops.length}" style="--n:${ops.length}">${ops.map(function(o){
       return html`<button type="button" data-agrupar="${o[0]}" aria-pressed="${o[0] === cur}">${icAg(o[2])}<span>${o[1]}</span></button>`;
     })}</div>`}`, el);
 }
-function pintaVerComo(itens, resumida){
-  var el = $('visLista'), ok = itens.length >= 2 && !(SELL && !SELL.rep);
+function renderViewAs(items, summarizedOne){
+  var el = $('visLista'), ok = items.length >= 2 && !(SELL && !SELL.rep);
   el.hidden = !ok;
-  if (!ok){ desenhar(nothing, el); return; }
-  var shut = altoFechado('verFechado'), nome = resumida ? 'Resumida' : 'Completa';
+  if (!ok){ draw(nothing, el); return; }
+  var shut = closedTop('verFechado'), name = summarizedOne ? 'Resumida' : 'Completa';
   el.className = 'agrupar' + (shut ? ' fechado' : '');
-  desenhar(html`<button type="button" class="agrupar-l" id="listaVerL" tabindex="-1" data-ver-dobra aria-expanded="${!shut}">${icAg('grid')}<span>Ver como</span>${shut ? html`<span class="agrupar-val">· ${nome}</span>` : ''}</button>${
+  draw(html`<button type="button" class="agrupar-l" id="listaVerL" tabindex="-1" data-ver-dobra aria-expanded="${!shut}">${icAg('grid')}<span>Ver como</span>${shut ? html`<span class="agrupar-val">· ${name}</span>` : ''}</button>${
     shut ? '' : html`<div class="seg agrupar-seg" role="group" aria-labelledby="listaVerL" data-n="2" style="--n:2"><button
-      type="button" data-vis="completa" aria-pressed="${!resumida}">${icAg('cards')}<span>Completa</span></button><button
-      type="button" data-vis="resumida" aria-pressed="${resumida}">${icAg('list')}<span>Resumida</span></button></div
+      type="button" data-vis="completa" aria-pressed="${!summarizedOne}">${icAg('cards')}<span>Completa</span></button><button
+      type="button" data-vis="resumida" aria-pressed="${summarizedOne}">${icAg('list')}<span>Resumida</span></button></div
       >`}`, el);
 }
 // ----- a lista resumida: o item, o preço escolhido (a sua escolha, a melhor compra ou o mais barato) e onde comprar -----
-export var RES_ABERTO = {};
-export function setRES_ABERTO(v) { return (RES_ABERTO = v); }
-export function precoResumido(x, p){
-  var best = p[0], mt = melhorTamanho(x.it, x.r, p), dc = mt && mt.principal ? mt.dica : null, es = escolhaDe(x.it, p);
-  var N = qtdDe(x.it), vezes = N > 1 ? N + ' × · ' : '';
-  if (es) return {id:es.y.id, v:es.total * vezesDe(x.it, es), onde:(vezesDe(x.it, es) > 1 ? vezes : '') + G[es.y.id].nome + (es.emb ? ' · ' + es.emb : ''), emb:!!(es.sim || es.emb)};
+export var RES_OPEN = {};
+export function setRESOPEN(v) { return (RES_OPEN = v); }
+export function summaryPrice(x, p){
+  var best = p[0], mt = bestSize(x.it, x.r, p), dc = mt && mt.principal ? mt.dica : null, es = choiceOf(x.it, p);
+  var N = qtyOf(x.it), times = N > 1 ? N + ' × · ' : '';
+  if (es) return {id:es.y.id, v:es.total * timesOf(x.it, es), onde:(timesOf(x.it, es) > 1 ? times : '') + G[es.y.id].nome + (es.emb ? ' · ' + es.emb : ''), emb:!!(es.sim || es.emb)};
   if (dc) return {id:dc.id, v:dc.total, onde:G[dc.id].nome + ' · ' + dc.como, emb:true};
-  return {id:best.id, v:best.v * N, onde:vezes + G[best.id].nome};
+  return {id:best.id, v:best.v * N, onde:times + G[best.id].nome};
 }
 // os comprados nesta rodada da lista pronta, no fim e recolhidos (como os inativos dos apps da família)
-export var COMPRADOS_ABERTO = false;
-export function setCOMPRADOS_ABERTO(v) { return (COMPRADOS_ABERTO = v); }
-function pintaComprados(xs, aberta){
+export var BOUGHT_OPEN = false;
+export function setBOUGHTOPEN(v) { return (BOUGHT_OPEN = v); }
+function renderBought(xs, opened){
   var el = $('wishComprados');
-  desenhar(!aberta || !xs.length ? '' : html`<details class="inativas" data-inat="comprados" ?open=${live(!!COMPRADOS_ABERTO)}><summary>Comprados (${xs.length})</summary><ul class="rows">${
+  draw(!opened || !xs.length ? '' : html`<details class="inativas" data-inat="comprados" ?open=${live(!!BOUGHT_OPEN)}><summary>Comprados (${xs.length})</summary><ul class="rows">${
     xs.map(function(x){ return html`<li class="row comprado"><span class="r-name">${x.it.produto}</span><button type="button" class="ghost big" data-descomprar="${x.i}">${bIc('x')}Desmarcar</button></li>`; })}</ul></details>`, el);
 }
-function linhaResumida(x, p, soon){
-  var r = p.length ? precoResumido(x, p) : null, k = norm(x.it.produto);
-  return html`<li class="item mini" data-k="${k}"><button type="button" class="i-mini" data-abrir="${k}" aria-expanded="false">${iconeItem(x.it.produto, p.length ? G[p[0].id].cat : null)}<span
-    class="i-prod">${x.it.produto}${chipGratis(gratisDe(x.it.produto))}${casaDe(x.it.produto) ? html` <span class="chip selo">Tem em casa</span>` : ''}${chipBaixa(x)}${chipAlergia(x.it.produto)}</span>${AMADOS[x.it.produto] ? html`<span class="i-mini-amado" title="Vocês amam">${ICO_AMADO}</span>` : ''}${soon ? html`<span class="soon-dot" title="${x.r.txt || ''}"></span>` : ''}${
-    r ? html`<span class="i-mini-v num"><b class="num${acimaCls(x, r.emb ? '' : r.id)}">${brl.format(r.v)}</b><small>${r.onde}</small>${vistoHtml(x.it.produto, r.id)}</span>`
-      : html`<span class="i-mini-v sem"><b>${itBuscando(x.it.produto) ? itBuscaTxt(x.it.produto) : 'Sem preço'}</b></span>`}</button></li>`;
+function briefRow(x, p, soon){
+  var r = p.length ? summaryPrice(x, p) : null, k = norm(x.it.produto);
+  return html`<li class="item mini" data-k="${k}"><button type="button" class="i-mini" data-abrir="${k}" aria-expanded="false">${itemIcon(x.it.produto, p.length ? G[p[0].id].cat : null)}<span
+    class="i-prod">${x.it.produto}${freeChip(freeOf(x.it.produto))}${homeOf(x.it.produto) ? html` <span class="chip selo">Tem em casa</span>` : ''}${writeOffChip(x)}${allergyChip(x.it.produto)}</span>${LOVED[x.it.produto] ? html`<span class="i-mini-amado" title="Vocês amam">${ICO_LOVED}</span>` : ''}${soon ? html`<span class="soon-dot" title="${x.r.txt || ''}"></span>` : ''}${
+    r ? html`<span class="i-mini-v num"><b class="num${aboveCls(x, r.emb ? '' : r.id)}">${brl.format(r.v)}</b><small>${r.onde}</small>${watchedHtml(x.it.produto, r.id)}</span>`
+      : html`<span class="i-mini-v sem"><b>${itSearching(x.it.produto) ? itSearchTxt(x.it.produto) : 'Sem preço'}</b></span>`}</button></li>`;
 }
 // ----- Selecionar, como no InventarIA, no ResolvIA e no GerencIA: Selecionar (ou segurar o dedo num item), marcar vários (ou Todos) e, de uma vez,
 // Comprei hoje ou Alterar (onde comprar e, com as listas prontas, para qual lista), ou Tirar da lista; depois, o Desfazer. A seleção vale só para o
 // que está na lista aberta; o Voltar do celular sai.
-export var SELL = null, SELL_VOLTA = null, SELL_DESFAZ = null, SELL_DEPOIS = {}, SELL_JUNTO = null, TOAST_MAIS = null, PAGO_FEITO = null, SELL_INV = [], INV_ANTES = [];
-export function setSELL_JUNTO(v) { return (SELL_JUNTO = v); }
-export function setPAGO_FEITO(v) { return (PAGO_FEITO = v); }
-export function setSELL_INV(v) { return (SELL_INV = v); }
-export function setINV_ANTES(v) { return (INV_ANTES = v); }
-export function setSELL_VOLTA(v) { return (SELL_VOLTA = v); }
-export function setSELL_DESFAZ(v) { return (SELL_DESFAZ = v); }
+export var SELL = null, SELL_BACK = null, SELL_UNDO = null, SELL_AFTER = {}, SELL_TOGETHER = null, TOAST_MORE = null, PAID_DONE = null, SELL_INV = [], INV_BEFORE = [];
+export function setSELLTOGETHER(v) { return (SELL_TOGETHER = v); }
+export function setPAIDDONE(v) { return (PAID_DONE = v); }
+export function setSELLINV(v) { return (SELL_INV = v); }
+export function setINVBEFORE(v) { return (INV_BEFORE = v); }
+export function setSELLBACK(v) { return (SELL_BACK = v); }
+export function setSELLUNDO(v) { return (SELL_UNDO = v); }
 export function setSELL(v) { return (SELL = v); }
 export var CHECK = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHECK)}</svg>`;
 export var IC_SEL = {
@@ -302,114 +302,114 @@ export var IC_SEL = {
   todos: html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.LIST_CHECKS)}</svg>`
 };
 export function histSel(){ try { return !!(history.state && history.state.sell); } catch { return false; } }
-function linhaSel(x){
-  var k = norm(x.it.produto), on = !!SELL.sel[k], p = precosDe(x.it.produto), r = p.length ? precoResumido(x, p) : null;
+function selRow(x){
+  var k = norm(x.it.produto), on = !!SELL.sel[k], p = pricesOf(x.it.produto), r = p.length ? summaryPrice(x, p) : null;
   return html`<li class="item mini sel${on ? ' on' : ''}" data-k="${k}"><button type="button" class="i-mini" data-selit="${k}" aria-pressed="${on}"><span
-    class="sel-marca" aria-hidden="true">${CHECK}</span>${iconeItem(x.it.produto, p.length ? G[p[0].id].cat : null)}<span
-    class="i-prod">${x.it.produto}${qtdDe(x.it) > 1 ? ' · ' + qtdDe(x.it) : ''}${chipGratis(gratisDe(x.it.produto))}</span>${
-    r ? html`<span class="i-mini-v num"><b>${brl.format(r.v)}</b><small>${r.onde}</small>${vistoHtml(x.it.produto, r.id)}</span>` : ''}</button></li>`;
+    class="sel-marca" aria-hidden="true">${CHECK}</span>${itemIcon(x.it.produto, p.length ? G[p[0].id].cat : null)}<span
+    class="i-prod">${x.it.produto}${qtyOf(x.it) > 1 ? ' · ' + qtyOf(x.it) : ''}${freeChip(freeOf(x.it.produto))}</span>${
+    r ? html`<span class="i-mini-v num"><b>${brl.format(r.v)}</b><small>${r.onde}</small>${watchedHtml(x.it.produto, r.id)}</span>` : ''}</button></li>`;
 }
 // o Comprei hoje de um item, dos marcados no Selecionar e do Comprar agora: a compra de hoje, o comprado da lista pronta (lo; sem ela, como na
 // Conversa, as listas prontas do item) e a Reposição, que recomeça de hoje (o InventarIA fica sabendo e a tela pergunta quanto dura)
-export function compraHoje(its, lo){
-  var hoje = hojeSP();
+export function purchaseToday(its, lo){
+  var today = todaySP();
   its.forEach(function(it){
-    if (arr(it.compras).indexOf(hoje) < 0) it.compras = arr(it.compras).concat([hoje]);
-    (lo !== undefined ? [lo] : listasOn() ? arr(it.listas).map(listaObj) : []).forEach(function(l){
+    if (arr(it.compras).indexOf(today) < 0) it.compras = arr(it.compras).concat([today]);
+    (lo !== undefined ? [lo] : listsOn() ? arr(it.listas).map(listObj) : []).forEach(function(l){
       if (l && arr(l.comprados).indexOf(norm(it.produto)) < 0) l.comprados = arr(l.comprados).concat([norm(it.produto)]);
     });
-    repComprou(it.produto);
+    restockBought(it.produto);
   });
 }
-export function toastDesfazer(msg, mais){
+export function toastUndo(msg, more){
   // como ficou: o Desfazer desfaz só esta mudança (o que entrou depois dela, daqui ou de outro aparelho, fica)
-  SELL_DEPOIS = {}; PAGO_FEITO = null; SELL_JUNTO = null; SELL_INV = [];
-  Object.keys(JSON.parse(SELL_DESFAZ || '{}')).forEach(function(k){ if (estado[k] !== undefined) SELL_DEPOIS[k] = copia(estado[k]); });
-  mostraDesfazer(msg, mais);
+  SELL_AFTER = {}; PAID_DONE = null; SELL_TOGETHER = null; SELL_INV = [];
+  Object.keys(JSON.parse(SELL_UNDO || '{}')).forEach(function(k){ if (state[k] !== undefined) SELL_AFTER[k] = backup(state[k]); });
+  showUndo(msg, more);
 }
 var ICON_UNDO = html`<svg class="toast-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.UNDO_2)}</svg>`;
-export function mostraDesfazer(msg, mais, noUndo){
+export function showUndo(msg, more, noUndo){
   var t = $('toast');
-  TOAST_MAIS = mais || null;
-  desenhar(keyed({}, html`<span class="toast-m">${msg}</span> <span class="toast-as">${
-    mais ? html`<button type="button" class="link toast-a" id="toastMais">${mais.ic}${mais.rot}</button> ` : ''}${
+  TOAST_MORE = more || null;
+  draw(keyed({}, html`<span class="toast-m">${msg}</span> <span class="toast-as">${
+    more ? html`<button type="button" class="link toast-a" id="toastMais">${more.ic}${more.rot}</button> ` : ''}${
     noUndo ? '' : html`<button type="button" class="link toast-a" id="selDesfazer">${ICON_UNDO}Desfazer</button>`}</span>`), t);  // nasce de novo: o leitor de tela lê também o aviso igual ao de antes
   t.hidden = false; t.classList.add('com-acao');
   clearTimeout(toastT); setToastT(setTimeout(function(){ t.hidden = true; t.classList.remove('com-acao'); }, 7000));
 }
 // O aviso com o Desfazer do que não mora no config (o de cima devolve o config)
-export function toastFaz(msg, rot, faz){
-  mostraDesfazer(msg, {ic:ICON_UNDO, rot:rot, faz:faz}, true);
+export function toastDoes(msg, labelText, does){
+  showUndo(msg, {ic:ICON_UNDO, rot:labelText, faz:does}, true);
 }
 $('toast').addEventListener('click', function(e){
-  if (e.target.closest('#toastMais') && TOAST_MAIS){
-    var mais = TOAST_MAIS; TOAST_MAIS = null;
+  if (e.target.closest('#toastMais') && TOAST_MORE){
+    var more = TOAST_MORE; TOAST_MORE = null;
     this.hidden = true; this.classList.remove('com-acao'); clearTimeout(toastT);
-    mais.faz(); return;
+    more.faz(); return;
   }
-  if (!e.target.closest('#selDesfazer') || !SELL_DESFAZ) return;
-  var v = JSON.parse(SELL_DESFAZ); SELL_DESFAZ = null;
-  Object.keys(v).forEach(function(k){ estado[k] = estado[k] === undefined ? v[k] : juntaTres(SELL_DEPOIS[k], v[k], copia(estado[k]), k); });
-  if (v.reposicao){ setREP_COMP(null); pintaRepComprou(); }  // a pergunta de quanto dura era da compra desfeita
-  if (SELL_JUNTO){ SELL_JUNTO(); SELL_JUNTO = null; }  // O que ficou marcado no Comprar agora volta
-  if (PAGO_FEITO){ desfazPago(PAGO_FEITO); PAGO_FEITO = null; }  // e o preço pago sai junto
+  if (!e.target.closest('#selDesfazer') || !SELL_UNDO) return;
+  var v = JSON.parse(SELL_UNDO); SELL_UNDO = null;
+  Object.keys(v).forEach(function(k){ state[k] = state[k] === undefined ? v[k] : mergeThree(SELL_AFTER[k], v[k], backup(state[k]), k); });
+  if (v.reposicao){ setREPCOMP(null); renderRestockBought(); }  // a pergunta de quanto dura era da compra desfeita
+  if (SELL_TOGETHER){ SELL_TOGETHER(); SELL_TOGETHER = null; }  // O que ficou marcado no Comprar agora volta
+  if (PAID_DONE){ undoPaid(PAID_DONE); PAID_DONE = null; }  // e o preço pago sai junto
   SELL_INV.forEach(repDesfazInventaria); SELL_INV = [];  // Lá também
   this.hidden = true; this.classList.remove('com-acao');
-  salvar('Desfeito'); tudo();
+  save('Desfeito'); everything();
 });
 /* =====: o Quanto pagou?, do aviso do Comprei hoje e do fim do Comprar agora. O preço vai à parte da lista (POST api/pago): entra no Histórico de
-   preços do item e no Gasto por mês e por loja dos Gráficos. Sem conexão, fica neste aparelho (KEY_PAGO) e vai quando ela volta, como as mudanças da
+   preços do item e no Gasto por mês e por loja dos Gráficos. Sem conexão, fica neste aparelho (KEY_PAID) e vai quando ela volta, como as mudanças da
    lista. */
-export var KEY_PAGO = 'ofertas-bairro:pago-por-salvar', PAGO = null, PAGO_VAI = false, pagoT = null;
-export function setPAGO_VAI(v) { return (PAGO_VAI = v); }
-export function setPagoT(v) { return (pagoT = v); }
-export function setPAGO(v) { return (PAGO = v); }
-export var IC_PAGO = desenhoSvg(icons.BANKNOTE);
-export function compradosTxt(n){ return (n === 1 ? '1 item comprado' : n + ' itens comprados') + ' hoje'; }
+export var KEY_PAID = 'ofertas-bairro:pago-por-salvar', PAID = null, PAID_GOES = false, paidT = null;
+export function setPAIDGOING(v) { return (PAID_GOES = v); }
+export function setPaidT(v) { return (paidT = v); }
+export function setPAID(v) { return (PAID = v); }
+export var IC_PAID = desenhoSvg(icons.BANKNOTE);
+export function boughtTxt(n){ return (n === 1 ? '1 item comprado' : n + ' itens comprados') + ' hoje'; }
 // «1.299,90», «12,5» e «12.50» → o número (0 sem um)
-export function lerReais(t){
+export function readBrl(t){
   t = String(t || '').replace(/[^\d.,]/g, '');
   if (t.indexOf(',') >= 0 || /^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '').replace(',', '.');
   var n = Math.round(Number(t) * 100) / 100;
   return n > 0 && n < 1000000 ? n : 0;
 }
-function fechaRes(x, resumida){
-  return resumida ? {'data-fechar':norm(x.it.produto), role:'button', tabindex:'0', 'aria-expanded':'true', title:'Resumir'} : null;
+function closeRes(x, summarizedOne){
+  return summarizedOne ? {'data-fechar':norm(x.it.produto), role:'button', tabindex:'0', 'aria-expanded':'true', title:'Resumir'} : null;
 }
 $('visLista').addEventListener('click', function(e){
   var b = e.target.closest('button'); if (!b) return;
-  if (b.hasAttribute('data-ver-dobra')){ ui.verFechado = !altoFechado('verFechado'); salvarUI(); pintaLista(); return; }
-  ui.lista = b.dataset.vis; salvarUI(); RES_ABERTO = {}; pintaLista();
+  if (b.hasAttribute('data-ver-dobra')){ ui.verFechado = !closedTop('verFechado'); saveUI(); renderList(); return; }
+  ui.lista = b.dataset.vis; saveUI(); RES_OPEN = {}; renderList();
 });
 $('wishComprados').addEventListener('click', function(e){
   var b = e.target.closest('[data-descomprar]'); if (!b) return;
-  var it = estado.lista[Number(b.dataset.descomprar)], lo = listaObj(listaAtual()); if (!it || !lo) return;
+  var it = state.lista[Number(b.dataset.descomprar)], lo = listObj(currentList()); if (!it || !lo) return;
   lo.comprados = arr(lo.comprados).filter(function(k){ return k !== norm(it.produto); });
-  salvar('Desmarcado: ' + it.produto); tudo();
+  save('Desmarcado: ' + it.produto); everything();
 });
-aoAbrir($('wishComprados'), function(d, abriu){ if (d.dataset.inat === 'comprados') COMPRADOS_ABERTO = abriu; });
+onOpen($('wishComprados'), function(d, didOpen){ if (d.dataset.inat === 'comprados') BOUGHT_OPEN = didOpen; });
 $('listaAgrupar').addEventListener('click', function(e){
   var b = e.target.closest('button'); if (!b) return;
-  if (b.hasAttribute('data-agrupar-dobra')) ui.agruparFechado = !altoFechado('agruparFechado');
+  if (b.hasAttribute('data-agrupar-dobra')) ui.agruparFechado = !closedTop('agruparFechado');
   else ui.agrupar = b.dataset.agrupar || '';
-  salvarUI(); pintaLista();
+  saveUI(); renderList();
 });
 $('wish').addEventListener('click', function(e){
   var gh = e.target.closest('[data-grupo]');
-  if (gh){ var f = ui.gruposLista || {}; if (f[gh.dataset.grupo]) delete f[gh.dataset.grupo]; else f[gh.dataset.grupo] = true; ui.gruposLista = f; salvarUI(); pintaLista(); return; }
+  if (gh){ var f = ui.gruposLista || {}; if (f[gh.dataset.grupo]) delete f[gh.dataset.grupo]; else f[gh.dataset.grupo] = true; ui.gruposLista = f; saveUI(); renderList(); return; }
   var a = e.target.closest('[data-abrir]');
-  if (a){ RES_ABERTO[a.dataset.abrir] = true; pintaLista(); return; }
+  if (a){ RES_OPEN[a.dataset.abrir] = true; renderList(); return; }
   // o nome do cartão aberto (na resumida) fecha; os botões e os links dele, não
   var f = e.target.closest('.i-head[data-fechar]');
-  if (f && !e.target.closest('a, button')){ delete RES_ABERTO[f.dataset.fechar]; pintaLista(); }
+  if (f && !e.target.closest('a, button')){ delete RES_OPEN[f.dataset.fechar]; renderList(); }
 });
 $('wish').addEventListener('error', function(e){
   var im = e.target;
   if (im && im.classList && im.classList.contains('i-foto')){
-    REP_FOTO_FALHOU[im.dataset.foto] = true; paintLater(pintaLista);
+    RESTOCK_PHOTO_FAILED[im.dataset.foto] = true; paintLater(renderList);
   }
 }, true);
 $('wish').addEventListener('keydown', function(e){
   var f = e.target.closest && e.target.closest('.i-head[data-fechar]');
-  if (f && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); delete RES_ABERTO[f.dataset.fechar]; pintaLista(); }
+  if (f && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); delete RES_OPEN[f.dataset.fechar]; renderList(); }
 });

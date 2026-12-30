@@ -3,7 +3,7 @@
 import contextlib
 import os as _os
 from pathlib import Path
-from database_lib import guardado
+from database_lib import kept
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -21,15 +21,15 @@ def check(c, label):
 data = f"{SP}/crh-data"; shutil.rmtree(data, ignore_errors=True)
 os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share")
 env = dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media", FAKE_STT_TEXT="O que tenho amanhã?")
-with open(f"{data}/fake.log", "w") as saida:
-    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{data}/fake.log", "w") as exit_:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(0.6)
 aenv = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-with open(f"{data}/app.log", "w") as saida:
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{data}/app.log", "w") as exit_:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 def fake_log(): return Path(f"{data}/fake.log").read_text()
-def stored(): return guardado(data)
+def stored(): return kept(data)
 D = lambda n: (datetime.date.today() + datetime.timedelta(days=n)).isoformat()
 WS = """(msgs) => new Promise((res) => { const ws = new WebSocket(location.origin.replace('http','ws') + '/ws'); let n = 0; ws.onopen = () => msgs.forEach((m, k) => ws.send(JSON.stringify({id: k + 1, ...m}))); ws.onmessage = (e) => { if (JSON.parse(e.data).type === 'result' && ++n === msgs.length) { ws.close(); res(); } }; })"""
 async def wait_for(fn, label, tries=40):
@@ -172,8 +172,8 @@ async def main():
         await wait_for(lambda: answered(7), "the PDF goes with the question")
         ia = await chat.locator(".chat-msg.ia .chat-bubble").last.inner_text()
         check(ia == "Li o arquivo (application/pdf).", f"the AI got the PDF ({ia!r})")
-        arq = [t.strip() for t in await chat.locator(".chat-msg.me .chat-arq").all_inner_texts()]
-        check(arq == ["convite.pdf"] and await chat.locator(".chat-file").count() == 0, f"its name in the question; the box clean ({arq})")
+        file = [t.strip() for t in await chat.locator(".chat-msg.me .chat-arq").all_inner_texts()]
+        check(file == ["convite.pdf"] and await chat.locator(".chat-file").count() == 0, f"its name in the question; the box clean ({file})")
         # Tirar foto: the camera of the app, titled Tirar foto; Pronto puts the photo in the Conversa
         await chat.locator(".chat-clip").click(); await pg.wait_for_timeout(200)
         await chat.locator(".chat-op", has_text="Tirar foto").click(); await pg.wait_for_timeout(1500)
@@ -184,7 +184,7 @@ async def main():
         check(await a.locator(".cam").count() == 0 and await chat.locator(".chat-file img").count() == 1, "Pronto: the photo in the Conversa, ready to send")
         await chat.locator(".chat-file .icon-btn").click(); await pg.wait_for_timeout(150)
         # Ctrl+V: a photo or a PDF in the clipboard goes like the clip; a text goes to the box
-        COLAR = """async (tipos) => {
+        PASTE = """async (tipos) => {
           const c = document.createElement('canvas'); c.width = c.height = 8; c.getContext('2d').fillRect(0, 0, 8, 8);
           const jpg = await new Promise((r) => c.toBlob(r, 'image/jpeg'));
           const dt = new DataTransfer();
@@ -195,8 +195,8 @@ async def main():
           const ev = new ClipboardEvent('paste', {clipboardData: dt, bubbles: true, cancelable: true});
           document.dispatchEvent(ev);
           return ev.defaultPrevented; }"""
-        check(not await pg.evaluate(COLAR, ["texto"]) and await chat.locator(".chat-file").count() == 0, "Ctrl+V with a text: it goes to the box")
-        check(await pg.evaluate(COLAR, ["foto", "pdf"]), "Ctrl+V with a photo and a PDF: the app takes them")
+        check(not await pg.evaluate(PASTE, ["texto"]) and await chat.locator(".chat-file").count() == 0, "Ctrl+V with a text: it goes to the box")
+        check(await pg.evaluate(PASTE, ["foto", "pdf"]), "Ctrl+V with a photo and a PDF: the app takes them")
         await wait_for(lambda: chat.locator(".chat-file").count(), "the pasted files")
         await pg.wait_for_timeout(300)
         check(await chat.locator(".chat-file").count() == 2 and await chat.locator(".chat-file .chat-pdf").count() == 1 and await chat.locator(".chat-mais").count() == 1, "the photo and the PDF, with Adicionar mais")

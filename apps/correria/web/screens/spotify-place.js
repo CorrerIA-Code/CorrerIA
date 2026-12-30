@@ -1,10 +1,10 @@
 /* Onde o cartão do Spotify fica na Tela cheia: aberto no lugar da Conversa, na barra de baixo com a música tocando, ou fora. */
 import { stopHere } from "../api/radio-player.js";
 import { $ } from "../components/icons.js";
-import { contarAoPainel, esperarLugar, fixa } from "../core/panel-messages.js";
+import { reportToPanel, waitForPlace, pinned } from "../core/panel-messages.js";
 import { S } from "../core/state.js";
-import { abrirConversa, recolher } from "./full-screen.js";
-import { ytFechar } from "./youtube.js";
+import { openConversation, collectBack } from "./full-screen.js";
+import { ytClose } from "./youtube.js";
 
 /* button: o CronologIA desenha o botão no alto do painel (o pronto dele diz); sem isso, ele fica no alto da Conversa */
 export const SPOTIFY_PANEL = { button: false };
@@ -17,14 +17,14 @@ function place(where) {
   document.body.classList.toggle('spotify-on', where === 'card');
   document.body.classList.toggle('spotify-bar', where === 'bar');
   if (card) card.classList.toggle('bar', where === 'bar');
-  contarAoPainel();
+  reportToPanel();
 }
 export function openSpotify() {
   if (!S.cheia || !spotifyReady(S.e)) return;
-  ytFechar();
+  ytClose();
   stopHere();
-  if (S.aberta) recolher();
-  if (!isSpotifyOpen()) esperarLugar();
+  if (S.aberta) collectBack();
+  if (!isSpotifyOpen()) waitForPlace();
   if (!spotifyCard()) document.body.insertBefore(document.createElement('spotify-card'), $('#app'));
   place('card');
 }
@@ -37,7 +37,7 @@ export function collapseSpotify() {
 /* Foi a pessoa que recolheu: a Conversa fixada volta para o lugar dela */
 export function hideSpotify() {
   collapseSpotify();
-  if (S.cheia && fixa() && !S.aberta) abrirConversa();
+  if (S.cheia && pinned() && !S.aberta) openConversation();
 }
 /* everywhere: outro som vai começar, e a música para também no aparelho em que ela toca */
 export function closeSpotify(everywhere = false) {

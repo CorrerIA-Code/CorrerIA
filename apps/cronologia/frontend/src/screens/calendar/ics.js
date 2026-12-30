@@ -119,11 +119,11 @@ export function parseICS(text) {
     else if (p.name === "EXDATE") cur.fora.push(...p.value.split(",").map((value) => parseDate({ ...p, value })).filter(Boolean));
   }
   const events = [];
-  const series = new Map(); // uid → the repeating event of the file
-  const mudados = out.filter((e) => e.de);
-  for (const e of [...out.filter((x) => !x.de), ...mudados]) {
-    const serie = e.de && series.get(e.uid);
-    if (serie && e.status === "CANCELLED") serie.fora.push(ymd(e.de.date));
+  const seriesList = new Map(); // uid → the repeating event of the file
+  const changedItems = out.filter((e) => e.de);
+  for (const e of [...out.filter((x) => !x.de), ...changedItems]) {
+    const series = e.de && seriesList.get(e.uid);
+    if (series && e.status === "CANCELLED") series.fora.push(ymd(e.de.date));
     if (!e.dtstart || e.status === "CANCELLED") continue;
     const s = e.dtstart.date;
     let end = e.dtend ? e.dtend.date : e.duration != null ? new Date(s.getTime() + e.duration) : null;
@@ -148,14 +148,14 @@ export function parseICS(text) {
       ev.end = hm(end);
       if (ymd(end) !== ymd(s)) ev.end_date = ymd(end);
     }
-    if (serie) {
-      serie.mudadas.push({ de: ymd(e.de.date), ...ev });
+    if (series) {
+      series.mudadas.push({ de: ymd(e.de.date), ...ev });
       continue;
     }
     if (e.uid) ev.uid = e.uid;
     if (ev.rrule) {
       Object.assign(ev, { fora: e.fora.map((x) => ymd(x.date)), mudadas: [] });
-      if (e.uid) series.set(e.uid, ev);
+      if (e.uid) seriesList.set(e.uid, ev);
     }
     events.push(ev);
   }

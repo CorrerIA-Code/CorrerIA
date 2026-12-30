@@ -11,13 +11,13 @@ from integrations import whatsapp
 from integrations import youtube
 
 
-class Corta(BaseHTTPRequestHandler):
+class Cuts(BaseHTTPRequestHandler):
     """Diz que manda 5000 bytes, manda 10 e fecha."""
 
     def log_message(self, *a):
         pass
 
-    def _corta(self):
+    def _cuts(self):
         self.rfile.read(int(self.headers.get("Content-Length") or 0))
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
@@ -25,26 +25,26 @@ class Corta(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(b'{"data": [')
 
-    do_GET = do_POST = do_DELETE = _corta
+    do_GET = do_POST = do_DELETE = _cuts
 
 
-class RecusaCortada(Corta):
+class CutRefusal(Cuts):
     """A recusa (o código do endereço) com o corpo cortado no meio."""
 
-    def _corta(self):
+    def _cuts(self):
         self.rfile.read(int(self.headers.get("Content-Length") or 0))
-        self.send_response(self.server.codigo)
+        self.send_response(self.server.code)
         self.send_header("Content-Length", "5000")
         self.end_headers()
         self.wfile.write(b'{"error": {')
 
-    do_GET = do_POST = do_DELETE = _corta
+    do_GET = do_POST = do_DELETE = _cuts
 
 
-class RespostaCortada(unittest.TestCase):
+class CutResponse(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.srv = ThreadingHTTPServer(("127.0.0.1", 0), Corta)
+        cls.srv = ThreadingHTTPServer(("127.0.0.1", 0), Cuts)
         cls.url = f"http://127.0.0.1:{cls.srv.server_address[1]}"
         threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
 
@@ -54,48 +54,48 @@ class RespostaCortada(unittest.TestCase):
         cls.srv.server_close()
 
     def test_as_ias(self):
-        with mock.patch.object(provider_apis, "GEMINI_API", self.url), self.assertRaises(provider_apis.ErroProvedor) as e:
-            provider_apis.gemini_pedir("chave", "GET", "models")
+        with mock.patch.object(provider_apis, "GEMINI_API", self.url), self.assertRaises(provider_apis.ProviderError) as e:
+            provider_apis.gemini_request("chave", "GET", "models")
         self.assertEqual((e.exception.status, str(e.exception)), (503, "O Google não respondeu agora."))
-        with mock.patch.object(provider_apis, "CLAUDE_API", self.url), self.assertRaises(provider_apis.ErroProvedor) as e:
-            provider_apis.claude_pedir("chave", "POST", "/v1/messages", {})
+        with mock.patch.object(provider_apis, "CLAUDE_API", self.url), self.assertRaises(provider_apis.ProviderError) as e:
+            provider_apis.claude_ask("chave", "POST", "/v1/messages", {})
         self.assertEqual((e.exception.status, str(e.exception)), (503, "A Anthropic não respondeu agora."))
 
     def test_o_whatsapp(self):
         w = whatsapp.WhatsApp("123", "token", base=self.url)
-        with self.assertRaises(whatsapp.ErroWhatsApp) as e:
-            w.texto(base.ANA, "Oi")
-        self.assertEqual(str(e.exception), whatsapp.NAO_RESPONDEU)
+        with self.assertRaises(whatsapp.WhatsAppError) as e:
+            w.text(base.ANA, "Oi")
+        self.assertEqual(str(e.exception), whatsapp.NO_ANSWER)
 
     def test_o_youtube(self):
         with mock.patch.object(youtube, "API", self.url), mock.patch.object(youtube, "OEMBED", self.url):
-            with self.assertRaises(youtube.ErroYouTube) as e:
-                youtube.buscar("chave", "música calma")
+            with self.assertRaises(youtube.YouTubeError) as e:
+                youtube.fetch("chave", "música calma")
             self.assertEqual(str(e.exception), "O YouTube não respondeu. Tente de novo.")
-            self.assertEqual(youtube.titulo({"id": "abcdefghijk"}), {"titulo": "", "canal": "", "embutivel": True})
+            self.assertEqual(youtube.title({"id": "abcdefghijk"}), {"titulo": "", "canal": "", "embutivel": True})
 
     def test_a_recusa_cortada_no_meio(self):
         """O código que chegou já diz o que houve: a frase é a dele, não o erro geral do app."""
-        srv = ThreadingHTTPServer(("127.0.0.1", 0), RecusaCortada)
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), CutRefusal)
         self.addCleanup(srv.server_close)
         self.addCleanup(srv.shutdown)
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         url, app = f"http://127.0.0.1:{srv.server_address[1]}", {"app": "gerencia", "nome": "GerencIA", "url": "", "chave": "k"}
         app["url"] = url
-        srv.codigo = 401
-        with mock.patch.object(provider_apis, "GEMINI_API", url), self.assertRaises(provider_apis.ErroProvedor):
-            provider_apis.gemini_pedir("chave", "GET", "models")
-        with mock.patch.object(provider_apis, "CLAUDE_API", url), self.assertRaisesRegex(provider_apis.ErroProvedor, "A Anthropic recusou a chave do Claude"):
-            provider_apis.claude_pedir("chave", "POST", "/v1/messages", {})
-        with self.assertRaisesRegex(whatsapp.ErroWhatsApp, whatsapp.NAO_RESPONDEU):
-            whatsapp.WhatsApp("123", "token", base=url).texto(base.ANA, "Oi")
-        with mock.patch.object(youtube, "API", url), self.assertRaisesRegex(youtube.ErroYouTube, "A chave do YouTube não vale"):
-            youtube.buscar("chave", "música calma")
-        srv.codigo = 529
-        esperas = []
-        with mock.patch.object(provider_apis, "CLAUDE_API", url), mock.patch.object(provider_apis, "dormir", esperas.append), self.assertRaises(provider_apis.ErroProvedor):
-            provider_apis.claude_pedir("chave", "POST", "/v1/messages", {}, tentativas=2)
-        self.assertEqual(len(esperas), 2, "o Claude ocupado ganha as novas tentativas")
+        srv.code = 401
+        with mock.patch.object(provider_apis, "GEMINI_API", url), self.assertRaises(provider_apis.ProviderError):
+            provider_apis.gemini_request("chave", "GET", "models")
+        with mock.patch.object(provider_apis, "CLAUDE_API", url), self.assertRaisesRegex(provider_apis.ProviderError, "A Anthropic recusou a chave do Claude"):
+            provider_apis.claude_ask("chave", "POST", "/v1/messages", {})
+        with self.assertRaisesRegex(whatsapp.WhatsAppError, whatsapp.NO_ANSWER):
+            whatsapp.WhatsApp("123", "token", base=url).text(base.ANA, "Oi")
+        with mock.patch.object(youtube, "API", url), self.assertRaisesRegex(youtube.YouTubeError, "A chave do YouTube não vale"):
+            youtube.fetch("chave", "música calma")
+        srv.code = 529
+        wait_list = []
+        with mock.patch.object(provider_apis, "CLAUDE_API", url), mock.patch.object(provider_apis, "snooze", wait_list.append), self.assertRaises(provider_apis.ProviderError):
+            provider_apis.claude_ask("chave", "POST", "/v1/messages", {}, attempts=2)
+        self.assertEqual(len(wait_list), 2, "o Claude ocupado ganha as novas tentativas")
 
 
 if __name__ == "__main__":

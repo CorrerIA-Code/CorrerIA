@@ -26,16 +26,16 @@ def save_photo(body: dict) -> dict:
             os.replace(os.path.join(d, name + ".tmp"), os.path.join(d, name))
     except OSError as e:  # sem espaço: a foto pela metade não fica
         for d in (settings.PHOTOS_DIR, settings.THUMBS_DIR):
-            safe_files.apagar(os.path.join(d, name + ".tmp")), safe_files.apagar(os.path.join(d, name))
-        raise settings.nao_gravou(e) from e
+            safe_files.delete(os.path.join(d, name + ".tmp")), safe_files.delete(os.path.join(d, name))
+        raise settings.did_not_write(e) from e
     return {"file": name}
 
 
-def caminho_foto(nome) -> str | None:
+def photo_path(name) -> str | None:
     """O arquivo da foto de um relatório: a miniatura ou, sem ela, a foto (até 8 MB)."""
-    if nome and settings.SAFE_FILE.fullmatch(nome):
-        for pasta in (settings.THUMBS_DIR, settings.PHOTOS_DIR):
-            p = os.path.join(pasta, nome)
+    if name and settings.SAFE_FILE.fullmatch(name):
+        for folder in (settings.THUMBS_DIR, settings.PHOTOS_DIR):
+            p = os.path.join(folder, name)
             if os.path.isfile(p) and os.path.getsize(p) <= 8 * 1024 * 1024:
                 return p
     return None

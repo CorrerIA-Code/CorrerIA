@@ -25,12 +25,12 @@ DOCS = {
     "biblioteca": {"arquivo": "biblioteca.json", "mapas": {"lojas": "lojas_de_jogos"}},
     "uso_ia": {"arquivo": "uso_ia.json", "listas": {"ultimas": "uso_ia_pedidos"}, "mapas": {"dias": "uso_ia_dias"}},
 }
-_CATEGORIA = ("(SELECT json_extract(c.value, '$.nome') FROM categorias k, json_each(k.dados) c "
+_CATEGORY = ("(SELECT json_extract(c.value, '$.nome') FROM categorias k, json_each(k.dados) c "
               "WHERE json_extract(c.value, '$.id') = json_extract(titulos.dados, '$.categoria') LIMIT 1)")
-VISOES = {
-    "v_titulos": database.colunas("titulos", [
+VIEW_MODES = {
+    "v_titulos": database.columns("titulos", [
         ("id", "id"), ("tipo", "$.tipo"), ("nome", "$.nome"), ("nome_original", "$.original"), ("ano", "$.ano"), ("situacao", "$.situacao"),
-        ("concluido_em", "$.visto_em"), ("quem", "$.quem"), ("categoria", _CATEGORIA), ("plataforma", "$.plataforma"), ("generos", "$.generos"),
+        ("concluido_em", "$.visto_em"), ("quem", "$.quem"), ("categoria", _CATEGORY), ("plataforma", "$.plataforma"), ("generos", "$.generos"),
         ("idade", "$.idade"), ("temporada", "$.temp"), ("episodio", "$.ep"), ("pagina", "$.pagina"), ("paginas", "$.paginas"), ("autores", "$.autores"),
         ("editora", "$.editora"), ("isbn", "$.isbn"), ("duracao_min", "$.duracao"), ("lancamento", "$.data"), ("terminar_ate", "$.terminar"),
         ("notas", "$.notas"), ("sinopse", "$.sinopse"), ("criado_em", "$.criado"), ("mudado_em", "$.atualizado")]),
@@ -41,194 +41,194 @@ VISOES = {
                    "FROM andamento a, json_each(a.dados) g, json_each(g.value) x ORDER BY a.id",
     "v_biblioteca": "SELECT l.id AS loja, json_extract(j.value, '$.nome') AS nome, json_extract(j.value, '$.min') AS minutos_jogados, "
                     "json_extract(j.value, '$.ult') AS jogado_em FROM lojas_de_jogos l, json_each(l.dados, '$.jogos') j ORDER BY l.ordem, j.key",
-    "v_uso_ia": database.colunas("uso_ia_dias", [("dia", "id"), ("pedidos", "$.chamadas"), ("tokens", "$.tokens"), ("segundos", "$.segundos"),
+    "v_uso_ia": database.columns("uso_ia_dias", [("dia", "id"), ("pedidos", "$.chamadas"), ("tokens", "$.tokens"), ("segundos", "$.segundos"),
                                               ("erros", "$.erros"), ("sem_limite", "$.cota"), ("custo_dolar", "$.custo_usd")]),
 }
 
 
-def _ficou_de_fora(texto):
+def _left_out(text):
     """O banco e um odisseia.json de uma versão antiga, os dois com dados: o que não vale mais vai para as Versões anteriores."""
-    safe_files.gravar(os.path.join(settings.VERSOES, f"odisseia-{datetime.now().strftime('%Y%m%d-%H%M%S')}-ficou-de-fora.json"), texto, 0o600)
+    safe_files.write(os.path.join(settings.VERSIONS, f"odisseia-{datetime.now().strftime('%Y%m%d-%H%M%S')}-ficou-de-fora.json"), text, 0o600)
 
 
-BANCO = database.Banco(settings.DATA_DIR, "odisseia", DOCS, VISOES, settings.VERSAO, settings.log, _ficou_de_fora)
+DATABASE = database.Database(settings.DATA_DIR, "odisseia", DOCS, VIEW_MODES, settings.VERSION, settings.log, _left_out)
 
 
-class ErroDados(ValueError):
+class DataError(ValueError):
     """O banco existe e não abriu: nada é gravado por cima dele."""
 
 
-class _NaoAbriu(dict):
+class _DidNotOpen(dict):
     """o que o ler devolve quando o banco existe e não abre (um erro do cartão, o arquivo cortado): a casa vazia, que o salvar não grava
      por cima dele. Os dados que vêm de outro lugar (o Importar, o Restaurar) e o
      Começar do zero gravam: a cópia do ruim ficou ao lado."""
 
 
-NAO_ABRIU = "Não consegui abrir os dados guardados, e nada foi gravado. Restaure um backup em Mais › Configurações › Dados."
-VOLTOU_ARQ = os.path.join(settings.DATA_DIR, "voltou.json")  # A versão a que o app voltou sozinho, até alguém tocar em Entendi
-_COPIA_RUIM = {"de": None}  # o arquivo ruim que já tem a cópia ao lado: (mtime, tamanho)
+DID_NOT_OPEN = "Não consegui abrir os dados guardados, e nada foi gravado. Restaure um backup em Mais › Configurações › Dados."
+CAME_BACK_PATH = os.path.join(settings.DATA_DIR, "voltou.json")  # A versão a que o app voltou sozinho, até alguém tocar em Entendi
+_BAD_BACKUP = {"de": None}  # o arquivo ruim que já tem a cópia ao lado: (mtime, tamanho)
 
 
-def _guardar_ruim(e):
+def _store_bad(e):
     """Uma cópia do odisseia.db que não abriu, ao lado (odisseia.db.ruim-<quando>), uma vez para cada arquivo ruim.
     Devolve se a cópia está lá."""
     try:
-        arq = BANCO.caminho()
-        st = os.stat(arq)
-        if _COPIA_RUIM["de"] != (st.st_mtime, st.st_size):
-            destino = f"{arq}.ruim-{datetime.now().strftime('%Y%m%d-%H%M%S')}"
-            shutil.copy2(arq, destino)
-            _COPIA_RUIM["de"] = (st.st_mtime, st.st_size)
-            settings.log("Erro lendo os dados:", e, "· a cópia ficou em", destino)
+        file = DATABASE.full_path()
+        st = os.stat(file)
+        if _BAD_BACKUP["de"] != (st.st_mtime, st.st_size):
+            destination = f"{file}.ruim-{datetime.now().strftime('%Y%m%d-%H%M%S')}"
+            shutil.copy2(file, destination)
+            _BAD_BACKUP["de"] = (st.st_mtime, st.st_size)
+            settings.log("Erro lendo os dados:", e, "· a cópia ficou em", destination)
         return True
     except OSError as e2:
         settings.log("Erro lendo os dados:", e, "· sem a cópia:", e2)
         return False
 
 
-def _abrir(arq):
-    with open(arq, encoding="utf-8") as f:
-        bruto = json.load(f)
-    if not isinstance(bruto, dict):
+def _open(file):
+    with open(file, encoding="utf-8") as f:
+        raw = json.load(f)
+    if not isinstance(raw, dict):
         raise ValueError("o arquivo não tem os dados do OdisseIA")
-    return R.limpar_dados(bruto)
+    return R.clear_data(raw)
 
 
-def _abrir_dados():
-    return R.limpar_dados(BANCO.ler("dados"))
+def _open_data():
+    return R.clear_data(DATABASE.read("dados"))
 
 
-def _voltar(e):
+def _go_back(e):
     """Os dados estragaram (o arquivo cortado, vazio, outra coisa). A cópia deles fica ao lado, o que há de mais novo que abre (uma versão
     anterior ou a cópia do dia do banco) vira os dados de agora, e a tela conta a que dia voltou. Sem nada disso (ou sem a cópia do
     ruim), a casa vazia que o salvar não grava por cima."""
-    with settings.TRAVA:
+    with settings.LOCK:
         try:
-            return _abrir_dados()  # outro pedido, ao mesmo tempo, já voltou
+            return _open_data()  # outro pedido, ao mesmo tempo, já voltou
         except (OSError, ValueError):
             pass
-        if not _guardar_ruim(e):
-            return _NaoAbriu(R.limpar_dados({}))
-        for em, nome in BANCO.ordem_da_volta([(v["em"], v["nome"], "-ficou-de-fora" in v["nome"]) for v in versoes()]):
+        if not _store_bad(e):
+            return _DidNotOpen(R.clear_data({}))
+        for at, name in DATABASE.return_order([(v["em"], v["nome"], "-ficou-de-fora" in v["nome"]) for v in versions()]):
             try:
-                d = _abrir(os.path.join(settings.VERSOES, nome)) if nome else R.limpar_dados(BANCO.da_copia("dados"))
-                BANCO.repor("dados", d)
-                safe_files.gravar(VOLTOU_ARQ, json.dumps({"em": em}))
+                d = _open(os.path.join(settings.VERSIONS, name)) if name else R.clear_data(DATABASE.from_backup("dados"))
+                DATABASE.restock("dados", d)
+                safe_files.write(CAME_BACK_PATH, json.dumps({"em": at}))
             except (OSError, ValueError):
                 continue
-            settings.log("Dados: de volta à", nome or "cópia do dia,", em)
+            settings.log("Dados: de volta à", name or "cópia do dia,", at)
             return d
-    return _NaoAbriu(R.limpar_dados({}))
+    return _DidNotOpen(R.clear_data({}))
 
 
-def abrir_banco():
+def open_database():
     """Ao ligar: na primeira vez, os arquivos de antes passam para o banco. Depois, a conferência: com um pedaço estragado que ainda deixa
     ler a lista, o banco é refeito com ela."""
-    with settings.TRAVA:
-        d = ler()
+    with settings.LOCK:
+        d = read()
         try:
-            ruim = BANCO.conferir()
+            bad = DATABASE.check()
         except OSError as e:  # não deu para olhar agora
             settings.log("Banco: sem a conferência:", e)
             return
-        if ruim and not isinstance(d, _NaoAbriu) and _guardar_ruim(ruim):
-            BANCO.repor("dados", d)
-            settings.log("Banco: refeito,", ruim)
+        if bad and not isinstance(d, _DidNotOpen) and _store_bad(bad):
+            DATABASE.restock("dados", d)
+            settings.log("Banco: refeito,", bad)
     return None
 
 
-def nao_abriram():
+def did_not_open_list():
     """O arquivo existe e não abre, e nenhuma versão boa: quem pede os números recebe o porquê, e não uma casa vazia."""
-    return isinstance(ler(), _NaoAbriu)
+    return isinstance(read(), _DidNotOpen)
 
 
-def voltou_a():
+def went_back_to():
     """Quando era a versão a que o app voltou sozinho, para o aviso do Agora; vazio sem aviso."""
     try:
-        with open(VOLTOU_ARQ, encoding="utf-8") as f:
+        with open(CAME_BACK_PATH, encoding="utf-8") as f:
             return str(json.load(f)["em"])
     except (OSError, ValueError, TypeError, KeyError):
         return ""
 
 
-def esquecer_volta():
+def forget_return():
     """O Entendi do aviso, ou os dados trocados por outros (Importar, Restaurar, Começar do zero)."""
     with contextlib.suppress(OSError):
-        os.remove(VOLTOU_ARQ)
+        os.remove(CAME_BACK_PATH)
 
 
-def ler():
+def read():
     try:
-        return _abrir_dados()
+        return _open_data()
     except FileNotFoundError:
         # Numa casa nova, o Marcar quem vê começa desligado (como o De quem é do ResolvIA); uma casa que já usava, sem a chave gravada, fica como
         # estava (ligado)
-        d = R.limpar_dados({})
+        d = R.clear_data({})
         d["ajustes"]["quem"] = False
         return d
     except OSError as e:  # o cartão não leu desta vez: nada muda no arquivo
-        _guardar_ruim(e)
-        return _NaoAbriu(R.limpar_dados({}))
+        _store_bad(e)
+        return _DidNotOpen(R.clear_data({}))
     except ValueError as e:
-        return _voltar(e)
+        return _go_back(e)
 
 
 # As 3 automáticas e, à parte, as 3 de antes de uma mudança (uma automática nunca tira a de antes)
-VERSAO_A_CADA = 600
-MAX_VERSOES = 3
-_versao_auto = {"em": 0.0}
-MOTIVOS = {"automatica": "automática", "do dia": "automática", "antes de comecar do zero": "antes de começar do zero",
+VERSION_INTERVAL = 600
+MAX_VERSIONS = 3
+_auto_version = {"em": 0.0}
+REASONS = {"automatica": "automática", "do dia": "automática", "antes de comecar do zero": "antes de começar do zero",
            "antes de apagar tudo": "antes de começar do zero", "antes de trazer o que ja vi": "antes de importar o que já vi",
            "antes de desfazer o que ja vi": "antes de desfazer a importação", "ficou de fora": "de quando o OdisseIA estava numa versão antiga"}
 
 
-def salvar_titulos(d, andou=True, por_cima=False):
+def save_titles(d, advanced=True, on_top=False):
     """Grava com a revisão nova. A cada 10 minutos de uso, a versão de antes vai para as Versões anteriores. andou=False: o que mudou não foi visto
-    hoje (o Importar o que já vi põe cada episódio no dia dele). por_cima: o que havia não abriu, e a pessoa trouxe outro (Importar, Restaurar) ou
+    hoje (o Importar o que já vi põe cada episódio no dia dele). on_top: o que havia não abriu, e a pessoa trouxe outro (Importar, Restaurar) ou
     começou do zero."""
-    ha = BANCO.existe("dados")
-    if isinstance(d, _NaoAbriu) and ha:
-        raise ErroDados(NAO_ABRIU)
+    ha = DATABASE.exists("dados")
+    if isinstance(d, _DidNotOpen) and ha:
+        raise DataError(DID_NOT_OPEN)
     d["rev"] = d.get("rev", 0) + 1
-    if ha and time.time() - _versao_auto["em"] >= VERSAO_A_CADA:
-        _versao_auto["em"] = time.time()
-        guardar_versao("automatica")
-    if andou:
-        progress.prog_registrar(d)  # O que andou vai para o log do andamento (antes de gravar: a lista de antes ainda está no disco)
-    if por_cima:
-        BANCO.repor("dados", d)
+    if ha and time.time() - _auto_version["em"] >= VERSION_INTERVAL:
+        _auto_version["em"] = time.time()
+        store_version("automatica")
+    if advanced:
+        progress.progress_record(d)  # O que andou vai para o log do andamento (antes de gravar: a lista de antes ainda está no disco)
+    if on_top:
+        DATABASE.restock("dados", d)
     else:
-        BANCO.gravar("dados", d)
-    sensors.sensores_depois(d)
+        DATABASE.write("dados", d)
+    sensors.sensors_after(d)
     return d
 
 
-def versoes():
+def versions():
     """As versões anteriores: [{nome, em, tamanho, motivo}], a mais nova primeiro."""
     out = []
     try:
-        nomes = os.listdir(settings.VERSOES)
+        names = os.listdir(settings.VERSIONS)
     except OSError:
         return out
-    for n in nomes:
+    for n in names:
         m = re.match(r"^odisseia-(\d{8})-(\d{6})-([a-z-]+)\.json$", n)
         if not m:
             continue
-        em = f"{m.group(1)[:4]}-{m.group(1)[4:6]}-{m.group(1)[6:]}T{m.group(2)[:2]}:{m.group(2)[2:4]}:{m.group(2)[4:]}"
-        motivo = m.group(3).replace("-", " ").strip()
-        out.append({"nome": n, "em": em, "tamanho": os.path.getsize(os.path.join(settings.VERSOES, n)), "motivo": MOTIVOS.get(motivo, motivo)})
+        at = f"{m.group(1)[:4]}-{m.group(1)[4:6]}-{m.group(1)[6:]}T{m.group(2)[:2]}:{m.group(2)[2:4]}:{m.group(2)[4:]}"
+        reason = m.group(3).replace("-", " ").strip()
+        out.append({"nome": n, "em": at, "tamanho": os.path.getsize(os.path.join(settings.VERSIONS, n)), "motivo": REASONS.get(reason, reason)})
     return sorted(out, key=lambda v: v["nome"], reverse=True)
 
 
-def guardar_versao(motivo):
+def store_version(reason):
     """Uma cópia dos dados de agora, em JSON (ficam as 3 últimas automáticas e as 3 últimas de antes de uma mudança)."""
     try:
-        dado = BANCO.texto("dados")
+        datum = DATABASE.text("dados")
     except (OSError, ValueError):
         return
-    nome = f"odisseia-{datetime.now().strftime('%Y%m%d-%H%M%S')}-{re.sub(r'[^a-z]+', '-', motivo)}.json"
-    safe_files.gravar(os.path.join(settings.VERSOES, nome), dado, 0o600)
-    automatica = MOTIVOS.get(motivo) == "automática"
-    for v in [v for v in versoes() if (v["motivo"] == "automática") == automatica][MAX_VERSOES:]:
+    name = f"odisseia-{datetime.now().strftime('%Y%m%d-%H%M%S')}-{re.sub(r'[^a-z]+', '-', reason)}.json"
+    safe_files.write(os.path.join(settings.VERSIONS, name), datum, 0o600)
+    automatic = REASONS.get(reason) == "automática"
+    for v in [v for v in versions() if (v["motivo"] == "automática") == automatic][MAX_VERSIONS:]:
         with contextlib.suppress(OSError):
-            os.remove(os.path.join(settings.VERSOES, v["nome"]))
+            os.remove(os.path.join(settings.VERSIONS, v["nome"]))

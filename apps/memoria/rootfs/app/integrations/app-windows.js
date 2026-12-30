@@ -3,16 +3,16 @@
 // escritos (janela_com). Sem isso, a janela abriria vazia: não vale.
 import fs from "node:fs";
 import path from "node:path";
-import { TELA_RE } from "../shared/correria.js";
+import { SCREEN_RE } from "../shared/correria.js";
 
-const telaDe = (raiz, app) => {
+const screenOf = (root, app) => {
   try {
-    const j = JSON.parse(fs.readFileSync(path.join(raiz, app, "integracao.json"), "utf8"));
-    return Array.isArray(j.janela_com) && ["nome", "data", "hora"].every((k) => j.janela_com.includes(k)) && TELA_RE.test(j.tela || "") ? j.tela : "";
+    const j = JSON.parse(fs.readFileSync(path.join(root, app, "integracao.json"), "utf8"));
+    return Array.isArray(j.janela_com) && ["nome", "data", "hora"].every((k) => j.janela_com.includes(k)) && SCREEN_RE.test(j.tela || "") ? j.tela : "";
   } catch {
     return "";
   }
 };
 
 /** {cronologia, resolvia}: o endereço da tela de cada um, ou "" (sem o app, nunca aberto ou de antes). */
-export const janelasDosApps = (raiz) => ({ cronologia: telaDe(raiz, "cronologia"), resolvia: telaDe(raiz, "resolvia") });
+export const appsDialogs = (root) => ({ cronologia: screenOf(root, "cronologia"), resolvia: screenOf(root, "resolvia") });

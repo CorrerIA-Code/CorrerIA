@@ -6,14 +6,14 @@ import asyncio
 
 from playwright.async_api import async_playwright
 
-from base_e2e import CEP, App, categoria, check, pagina, resumo, shot
+from base_e2e import CEP, App, category, check, page, summary, shot
 
 WEB = {"em": "2026-11-12T20:00:00-03:00", "via": "web"}
-OFERTAS = {"versao": 2, "gerado_em": "2026-11-12T20:00:00-03:00", "categorias": [
-    categoria("mercados", [("merc-azul", "Mercado Azul", 0.8), ("merc-longo", "Supermercado Boa Vista do Centro Novo", 1.2)]),
-    categoria("online", [("onli-americanas", "Americanas", None), ("onli-amazon", "Amazon", None), ("onli-mercado-livre", "Mercado Livre", None),
+OFFERS = {"versao": 2, "gerado_em": "2026-11-12T20:00:00-03:00", "categorias": [
+    category("mercados", [("merc-azul", "Mercado Azul", 0.8), ("merc-longo", "Supermercado Boa Vista do Centro Novo", 1.2)]),
+    category("online", [("onli-americanas", "Americanas", None), ("onli-amazon", "Amazon", None), ("onli-mercado-livre", "Mercado Livre", None),
                          ("onli-casas-bahia", "Casas Bahia", None)],
-              ofertas=[{"id": "o-alc", "rede": "onli-americanas", "produto": "Álcool 70 Tupi 1 L", "preco_oferta": 9.9, "preco_normal": 14.9, "tipo": "promo", "tags": [],
+              offers=[{"id": "o-alc", "rede": "onli-americanas", "produto": "Álcool 70 Tupi 1 L", "preco_oferta": 9.9, "preco_normal": 14.9, "tipo": "promo", "tags": [],
                         "fonte": "https://www.americanas.com.br/produto/7788990011"},
                        {"id": "o-ml", "rede": "onli-mercado-livre", "produto": "Álcool gel 500 ml", "preco_oferta": 8.9, "preco_normal": 12.9, "tipo": "promo", "tags": [],
                         "fonte": "https://produto.mercadolivre.com.br/MLB-1234567890-alcool-gel-500ml"}])],
@@ -30,7 +30,7 @@ OFERTAS = {"versao": 2, "gerado_em": "2026-11-12T20:00:00-03:00", "categorias": 
                    "onli-mercado-livre": dict(WEB, via="api")}},
              {"produto": "Leite", "precos": {"merc-azul": 4.99, "merc-longo": 1005.29, "onli-mercado-livre": {"preco": 1105.9, "frete": 19.9, "prazo_dias": 3}}}]}
 # as listas à vista: [quanto passam do cartão, os nomes cortados, os pedaços que passam da borda deles, quantas lojas]
-OUTRAS = """() => { if (!document.getElementById('larga')) { const s = document.createElement('style'); s.id = 'larga'; s.textContent = '* { letter-spacing: .3px !important }'; document.head.append(s); }
+OTHER_ONES = """() => { if (!document.getElementById('larga')) { const s = document.createElement('style'); s.id = 'larga'; s.textContent = '* { letter-spacing: .3px !important }'; document.head.append(s); }
   const us = [...document.querySelectorAll('#wish li.item .i-others')].filter((u) => u.getClientRects().length);
   return us.map((u) => { const li = u.closest('li.item').getBoundingClientRect(), ps = [...u.querySelectorAll('.i-chip')];
     return [Math.max(0, Math.round(Math.max(...[u, ...ps].map((e) => e.getBoundingClientRect().right)) - li.right + 12)), [...u.querySelectorAll('.ic-n')].filter((n) => n.scrollWidth > n.clientWidth + 1).map((n) => n.textContent),
@@ -40,9 +40,9 @@ OUTRAS = """() => { if (!document.getElementById('larga')) { const s = document.
 async def main():
     cfg = {"cep": CEP, "raio_km": 5, "categorias": ["mercados", "online"], "online": {"marketplaces": ["americanas", "amazon", "mercadolivre", "casasbahia"]},
            "lista": [{"produto": "Álcool"}, {"produto": "Leite"}]}
-    with App(cfg, buscar=False, antes=lambda S: S.gravar_json(S.OFERTAS, OFERTAS)) as app:
+    with App(cfg, fetch=False, before=lambda S: S.write_json(S.OFFERS, OFFERS)) as app:
         async with async_playwright() as p:
-            b, pg = await pagina(p, abertos=True)
+            b, pg = await page(p, open_items=True)
             await pg.goto(app.url)
             await pg.wait_for_timeout(1200)
             await pg.click('.tabbar [data-view="lista"]')
@@ -73,20 +73,20 @@ async def main():
             check(h == "https://www.americanas.com.br/busca/alcool-70-tupi-1-l", f"a oferta da Americanas: a busca dela ({h})")
             h = await pg.locator("#deals .deal", has_text="Álcool gel").locator(".d-acts a").get_attribute("href")
             check(h == "https://produto.mercadolivre.com.br/MLB-1234567890-alcool-gel-500ml", f"a do Mercado Livre, com o anúncio: o anúncio ({h})")
-            check(not pg.erros, f"sem erros na página {pg.erros}")
+            check(not pg.errors, f"sem erros na página {pg.errors}")
             await b.close()
-            for largura in (320, 360, 390):
-                b, pg = await pagina(p, largura, abertos=True)
+            for width in (320, 360, 390):
+                b, pg = await page(p, width, open_items=True)
                 await pg.goto(app.url)
                 await pg.wait_for_timeout(1200)
                 await pg.evaluate("() => document.querySelectorAll('#wish details.i-outras').forEach((d) => { d.open = true; })")
-                await pg.evaluate(OUTRAS)
+                await pg.evaluate(OTHER_ONES)
                 await pg.wait_for_timeout(300)
-                r = await pg.evaluate(OUTRAS)
-                check(len(r) == 2 and all(x[:3] == [0, [], []] and x[3] >= 2 for x in r), f"[{largura}] as outras lojas cabem no cartão, com o nome inteiro ({r})")
-                await shot(pg, f"links-outras-{largura}", full_page=True)
+                r = await pg.evaluate(OTHER_ONES)
+                check(len(r) == 2 and all(x[:3] == [0, [], []] and x[3] >= 2 for x in r), f"[{width}] as outras lojas cabem no cartão, com o nome inteiro ({r})")
+                await shot(pg, f"links-outras-{width}", full_page=True)
                 await b.close()
 
 
 asyncio.run(main())
-resumo()
+summary()

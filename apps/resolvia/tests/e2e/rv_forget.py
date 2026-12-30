@@ -8,17 +8,17 @@ GERENCIA = _os.environ.get("E2E_GERENCIA", "")
 INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
 import subprocess, os, json, time, shutil, urllib.request
-from database_lib import guardado
+from database_lib import kept
 SP = _os.environ["E2E_TMP"]
 REPO = RESOLVIA
 DATA, SHARE = f"{SP}/rvf-data", f"{SP}/rvf-share"
 for d in (DATA, SHARE): shutil.rmtree(d, ignore_errors=True)
 os.makedirs(SHARE)
-with open(f"{SP}/rvf_fake.log", "w") as saida:
-    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123"), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rvf_fake.log", "w") as exit_:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123"), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-with open(f"{SP}/rvf_app.log", "w") as saida:
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rvf_app.log", "w") as exit_:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 passed, failed = 0, []
 def check(c, label):
@@ -31,7 +31,7 @@ def ws(msgs):
 ws.onopen = () => msgs.forEach((m, k) => ws.send(JSON.stringify({ id: k + 1, ...m })));
 ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.type === 'result') { out.push(m); if (out.length === msgs.length) { console.log(JSON.stringify(out)); ws.close(); } } };"""
     return json.loads(subprocess.check_output(["node", "-e", js, json.dumps(msgs)], timeout=20).decode())
-def stored(): return guardado(DATA)
+def stored(): return kept(DATA)
 def presence(): return json.loads(Path(f"{SHARE}/resolvia/integracao.json").read_text())
 def wait(fn, label, tries=40):
     for _ in range(tries):

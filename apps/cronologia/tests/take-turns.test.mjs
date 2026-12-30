@@ -6,131 +6,131 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { Home } from "../rootfs/app/services/home.js";
 import { Store } from "../rootfs/app/data/store.js";
-import { Ferramentas, lista } from "../rootfs/app/ai/tools.js";
-import { parseKind, buildDescription, occurrenceKey, MAX_REVEZA } from "../rootfs/app/services/kinds.js";
-import { dadosSeguem } from "../rootfs/app/data/series.js";
-import { revezam, ordemDaCasa, vezAgora, depoisDe, aVez, turnosDe, vezNoDia, idDaVez, limpaVez, dizQuem } from "../rootfs/app/services/take-turns.js";
+import { Tools, itemList } from "../rootfs/app/ai/tools.js";
+import { parseKind, buildDescription, occurrenceKey, MAX_TAKE_TURNS } from "../rootfs/app/services/kinds.js";
+import { dataFollows } from "../rootfs/app/data/series.js";
+import { theyTakeTurns, homeOrder, turnNow, afterOf, inTurn, shiftsOf, timeOfDay, currentId, cleanTurn, saysWho } from "../rootfs/app/services/take-turns.js";
 import { cronologiaReportData } from "../rootfs/app/reports/report.js";
 
 const CAL = "calendar.casa";
 const NOW = at(2026, 12, 2, 14, 0).getTime(); // uma quarta-feira
-const TRES = ["Ana", "Beto", "Carla"];
+const THREE_ITEMS = ["Ana", "Beto", "Carla"];
 const p2 = (n) => String(n).padStart(2, "0");
 const ymd = (d) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
-const dia = (n) => ymd(at(2026, 12, 2 + n));
-const descr = (k = {}) => buildDescription({ kind: "rotina", points: 10, reveza: TRES, ...k });
+const day = (n) => ymd(at(2026, 12, 2 + n));
+const descr = (k = {}) => buildDescription({ kind: "rotina", points: 10, reveza: THREE_ITEMS, ...k });
 
 describe("a ordem escrita no evento", () => {
   it("vai no último campo e volta igual; uma versão antiga lê o resto e a tem como observação", () => {
-    const texto = buildDescription({ kind: "rotina", who: "", points: 10, period: "noite", skipHolidays: true, reveza: ["Ana", "Beto"], notes: "Com o detergente azul" });
-    assert.equal(texto, "#rotina\nPontos: 10\nPeríodo: Noite\nFeriados: pular\nReveza: Ana; Beto\nCom o detergente azul");
-    const k = parseKind(texto);
+    const text = buildDescription({ kind: "rotina", who: "", points: 10, period: "noite", skipHolidays: true, reveza: ["Ana", "Beto"], notes: "Com o detergente azul" });
+    assert.equal(text, "#rotina\nPontos: 10\nPeríodo: Noite\nFeriados: pular\nReveza: Ana; Beto\nCom o detergente azul");
+    const k = parseKind(text);
     assert.deepEqual([k.reveza, k.who, k.points, k.skipHolidays, k.notes], [["Ana", "Beto"], "", 10, true, "Com o detergente azul"]);
   });
   it("uma pessoa só, repetida ou vazia, não reveza; o ponto e vírgula no nome não divide", () => {
     for (const l of [["Ana"], ["Ana", "ana "], [], null]) assert.ok(!buildDescription({ kind: "rotina", reveza: l }).includes("Reveza"), JSON.stringify(l));
     assert.equal(parseKind("#rotina\nReveza: Ana").reveza, undefined);
     assert.deepEqual(parseKind(buildDescription({ kind: "rotina", reveza: ["Ana; mãe", "Beto"] })).reveza, ["Ana, mãe", "Beto"]);
-    assert.equal(parseKind(buildDescription({ kind: "rotina", reveza: Array.from({ length: 20 }, (_, i) => `Pessoa ${i}`) })).reveza.length, MAX_REVEZA);
-    assert.equal(revezam(parseKind(descr())), true);
-    for (const k of [null, parseKind("#rotina"), parseKind("#remédio\nQuem toma: Ana")]) assert.equal(revezam(k), false);
+    assert.equal(parseKind(buildDescription({ kind: "rotina", reveza: Array.from({ length: 20 }, (_, i) => `Pessoa ${i}`) })).reveza.length, MAX_TAKE_TURNS);
+    assert.equal(theyTakeTurns(parseKind(descr())), true);
+    for (const k of [null, parseKind("#rotina"), parseKind("#remédio\nQuem toma: Ana")]) assert.equal(theyTakeTurns(k), false);
   });
 });
 
 describe("de quem é a vez", () => {
   it("do primeiro, de quem está guardado, e de quem vem depois", () => {
-    assert.equal(vezAgora(TRES, null), "Ana");
-    assert.equal(vezAgora(TRES, { nome: "beto", i: 1 }), "Beto");
-    assert.deepEqual(TRES.map((n) => depoisDe(TRES, n)), ["Beto", "Carla", "Ana"]);
-    assert.deepEqual([aVez(TRES, "Carla"), aVez(TRES, "Davi")], [{ nome: "Carla", i: 2 }, { nome: "Davi", i: 0 }]);
+    assert.equal(turnNow(THREE_ITEMS, null), "Ana");
+    assert.equal(turnNow(THREE_ITEMS, { nome: "beto", i: 1 }), "Beto");
+    assert.deepEqual(THREE_ITEMS.map((n) => afterOf(THREE_ITEMS, n)), ["Beto", "Carla", "Ana"]);
+    assert.deepEqual([inTurn(THREE_ITEMS, "Carla"), inTurn(THREE_ITEMS, "Davi")], [{ nome: "Carla", i: 2 }, { nome: "Davi", i: 0 }]);
   });
   it("quem saiu da casa sai da ordem, e a vez vai a quem vinha depois", () => {
-    assert.deepEqual(ordemDaCasa(TRES, ["beto"]), ["Ana", "Carla"]);
-    assert.equal(vezAgora(TRES, { nome: "Beto", i: 1 }, ["Beto"]), "Carla");
-    assert.equal(vezAgora(TRES, { nome: "Carla", i: 2 }, ["Carla"]), "Ana");
-    assert.equal(vezAgora(TRES, null, ["Ana"]), "Beto");
+    assert.deepEqual(homeOrder(THREE_ITEMS, ["beto"]), ["Ana", "Carla"]);
+    assert.equal(turnNow(THREE_ITEMS, { nome: "Beto", i: 1 }, ["Beto"]), "Carla");
+    assert.equal(turnNow(THREE_ITEMS, { nome: "Carla", i: 2 }, ["Carla"]), "Ana");
+    assert.equal(turnNow(THREE_ITEMS, null, ["Ana"]), "Beto");
     // se todos saíram, a ordem inteira
-    assert.deepEqual([ordemDaCasa(TRES, TRES), ordemDaCasa(TRES, ["Davi"])], [TRES, TRES]);
+    assert.deepEqual([homeOrder(THREE_ITEMS, THREE_ITEMS), homeOrder(THREE_ITEMS, ["Davi"])], [THREE_ITEMS, THREE_ITEMS]);
   });
   it("quem foi tirado da rotina, na janela, dá a vez a quem ficou no lugar", () => {
-    assert.equal(vezAgora(["Ana", "Carla"], { nome: "Beto", i: 1 }), "Carla");
-    assert.equal(vezAgora(["Ana", "Beto"], { nome: "Carla", i: 2 }), "Ana");
+    assert.equal(turnNow(["Ana", "Carla"], { nome: "Beto", i: 1 }), "Carla");
+    assert.equal(turnNow(["Ana", "Beto"], { nome: "Carla", i: 2 }), "Ana");
   });
   it("o que se guarda, conferido campo a campo", () => {
-    assert.deepEqual(limpaVez({ nome: " Ana ", i: "2", rotina: "lixo", em: "2026-12-02T10:00:00Z", x: 1 }), { nome: "Ana", i: 2, rotina: "lixo", em: "2026-12-02T10:00:00Z" });
-    assert.deepEqual(limpaVez({ nome: "Ana", i: -3, em: "ontem" }), { nome: "Ana", i: 0, rotina: "" });
-    for (const v of [null, "Ana", {}, { nome: 3 }, { nome: " " }]) assert.equal(limpaVez(v), null);
+    assert.deepEqual(cleanTurn({ nome: " Ana ", i: "2", rotina: "lixo", em: "2026-12-02T10:00:00Z", x: 1 }), { nome: "Ana", i: 2, rotina: "lixo", em: "2026-12-02T10:00:00Z" });
+    assert.deepEqual(cleanTurn({ nome: "Ana", i: -3, em: "ontem" }), { nome: "Ana", i: 0, rotina: "" });
+    for (const v of [null, "Ana", {}, { nome: 3 }, { nome: " " }]) assert.equal(cleanTurn(v), null);
   });
   it("como a tela diz", () => {
-    assert.deepEqual([{ who: "Ana" }, { who: "Ana", reveza: TRES }, { reveza: TRES }, {}].map(dizQuem), ["Ana", "vez de Ana", "", ""]);
+    assert.deepEqual([{ who: "Ana" }, { who: "Ana", reveza: THREE_ITEMS }, { reveza: THREE_ITEMS }, {}].map(saysWho), ["Ana", "vez de Ana", "", ""]);
   });
 });
 
 /** Uma rotina de todo dia (ou de `cada` em `cada` dias) às 20h, de `desde` a `ate`. */
-const serie = (uid = "louca", { desde = -3, ate = 12, cada = 1, k = {}, nome = "Lavar a louça", rrule = "FREQ=DAILY" } = {}) => {
+const series = (uid = "louca", { desde: since = -3, ate: until = 12, cada: each = 1, k = {}, nome: name = "Lavar a louça", rrule = "FREQ=DAILY" } = {}) => {
   const out = [];
-  for (let n = desde; n <= ate; n += cada) out.push({ uid, summary: nome, start: `${dia(n)}T20:00:00-03:00`, end: `${dia(n)}T20:30:00-03:00`, rrule, recurrence_id: `${dia(n).replace(/-/g, "")}T200000`, description: descr(k) });
+  for (let n = since; n <= until; n += each) out.push({ uid, summary: name, start: `${day(n)}T20:00:00-03:00`, end: `${day(n)}T20:30:00-03:00`, rrule, recurrence_id: `${day(n).replace(/-/g, "")}T200000`, description: descr(k) });
   return out;
 };
-const ocorrencias = (events) => events.map((raw) => ({ cal: CAL, raw, k: parseKind(raw.description), key: occurrenceKey(CAL, raw), start: Date.parse(raw.start) || at(2026, 12, 2).getTime() }));
-const turno = (events, mais = {}) => turnosDe({ ocorrencias: ocorrencias(events), now: NOW, ...mais }).get(`${CAL}|${events[0].uid}`);
-const dias = (t, ns) => ns.map((n) => vezNoDia(t, dia(n)));
+const instances = (events) => events.map((raw) => ({ cal: CAL, raw, k: parseKind(raw.description), key: occurrenceKey(CAL, raw), start: Date.parse(raw.start) || at(2026, 12, 2).getTime() }));
+const shift = (events, more = {}) => shiftsOf({ ocorrencias: instances(events), now: NOW, ...more }).get(`${CAL}|${events[0].uid}`);
+const days = (t, ns) => ns.map((n) => timeOfDay(t, day(n)));
 
 describe("a agenda", () => {
   it("hoje é de quem está na vez, e os dias seguintes seguem a ordem", () => {
-    const t = turno(serie(), { vezes: { [`${CAL}|louca`]: { nome: "Beto", i: 1 } }, marcaDe: (o) => (o.raw.start.startsWith(dia(-1)) ? { by: "Ana" } : null) });
-    assert.deepEqual([t.vez, t.de, t.ate, t.ordem], ["Beto", dia(0), dia(0), TRES]);
-    assert.deepEqual(dias(t, [-2, -1, 0, 1, 2, 3, 4]), ["", "", "Beto", "Carla", "Ana", "Beto", "Carla"]);
+    const t = shift(series(), { vezes: { [`${CAL}|louca`]: { nome: "Beto", i: 1 } }, marcaDe: (o) => (o.raw.start.startsWith(day(-1)) ? { by: "Ana" } : null) });
+    assert.deepEqual([t.vez, t.de, t.ate, t.ordem], ["Beto", day(0), day(0), THREE_ITEMS]);
+    assert.deepEqual(days(t, [-2, -1, 0, 1, 2, 3, 4]), ["", "", "Beto", "Carla", "Ana", "Beto", "Carla"]);
   });
   it("a de ontem que ninguém fez é da mesma pessoa que a de hoje", () => {
-    const t = turno(serie());
-    assert.deepEqual([t.de, t.ate], [dia(-1), dia(0)]);
-    assert.deepEqual(dias(t, [-2, -1, 0, 1]), ["", "Ana", "Ana", "Beto"]);
+    const t = shift(series());
+    assert.deepEqual([t.de, t.ate], [day(-1), day(0)]);
+    assert.deepEqual(days(t, [-2, -1, 0, 1]), ["", "Ana", "Ana", "Beto"]);
   });
   it("feita ou pulada hoje: a vez é da próxima; a pulada adiante não conta", () => {
-    const marcas = new Map([[dia(-1), { by: "Ana" }], [dia(0), { skipped: true }], [dia(2), { skipped: true }]]);
-    const t = turno(serie(), { marcaDe: (o) => marcas.get(o.raw.start.slice(0, 10)) || null });
-    assert.deepEqual([t.de, t.ate], [dia(1), dia(1)]);
-    assert.deepEqual(dias(t, [0, 1, 2, 3, 4]), ["", "Ana", "", "Beto", "Carla"]);
+    const brands = new Map([[day(-1), { by: "Ana" }], [day(0), { skipped: true }], [day(2), { skipped: true }]]);
+    const t = shift(series(), { marcaDe: (o) => brands.get(o.raw.start.slice(0, 10)) || null });
+    assert.deepEqual([t.de, t.ate], [day(1), day(1)]);
+    assert.deepEqual(days(t, [0, 1, 2, 3, 4]), ["", "Ana", "", "Beto", "Carla"]);
   });
   it("o resto de uma feita em parte continua de quem está na vez", () => {
-    const t = turno(serie(), { marcaDe: (o) => (o.raw.start.startsWith(dia(-3)) ? { part: { frac: 0.5 } } : o.start < NOW ? { by: "Ana" } : null) });
-    assert.equal(t.de, dia(-3));
-    assert.deepEqual(dias(t, [-3, 0, 1]), ["Ana", "Ana", "Beto"]);
+    const t = shift(series(), { marcaDe: (o) => (o.raw.start.startsWith(day(-3)) ? { part: { frac: 0.5 } } : o.start < NOW ? { by: "Ana" } : null) });
+    assert.equal(t.de, day(-3));
+    assert.deepEqual(days(t, [-3, 0, 1]), ["Ana", "Ana", "Beto"]);
   });
   it("o feriado e as férias não gastam a vez de ninguém", () => {
-    const natal = turnosDe({ ocorrencias: ocorrencias(serie("n", { desde: 0, ate: 30, k: { skipHolidays: true } })), now: NOW }).get(`${CAL}|n`);
-    assert.equal(vezNoDia(natal, "2026-12-25"), "");
-    assert.equal(vezNoDia(natal, "2026-12-26"), vezNoDia(turno(serie("n", { desde: 0, ate: 30 })), "2026-12-25"));
-    const desligado = turnosDe({ ocorrencias: ocorrencias(serie("n", { desde: 0, ate: 30, k: { skipHolidays: true } })), now: NOW, feriados: false }).get(`${CAL}|n`);
-    assert.notEqual(vezNoDia(desligado, "2026-12-25"), "");
-    const fora = turno(serie(), { away: { from: dia(1), to: dia(5) } });
-    assert.deepEqual(dias(fora, [0, 1, 5, 6]), ["Ana", "", "", "Beto"]);
+    const christmas = shiftsOf({ ocorrencias: instances(series("n", { desde: 0, ate: 30, k: { skipHolidays: true } })), now: NOW }).get(`${CAL}|n`);
+    assert.equal(timeOfDay(christmas, "2026-12-25"), "");
+    assert.equal(timeOfDay(christmas, "2026-12-26"), timeOfDay(shift(series("n", { desde: 0, ate: 30 })), "2026-12-25"));
+    const disabled = shiftsOf({ ocorrencias: instances(series("n", { desde: 0, ate: 30, k: { skipHolidays: true } })), now: NOW, feriados: false }).get(`${CAL}|n`);
+    assert.notEqual(timeOfDay(disabled, "2026-12-25"), "");
+    const outside = shift(series(), { away: { from: day(1), to: day(5) } });
+    assert.deepEqual(days(outside, [0, 1, 5, 6]), ["Ana", "", "", "Beto"]);
   });
   it("a que volta depois de feita: a da agenda é sempre de quem está na vez; uma de outro tipo, sem vez", () => {
-    const volta = [{ uid: "v", summary: "Regar", start: dia(4), end: dia(5), description: descr({ after: { n: 4, unit: "dias" }, history: [dia(0)] }) }];
-    const t = turno(volta);
-    assert.deepEqual(t, { ordem: TRES, vez: "Ana" });
-    assert.equal(vezNoDia(t, dia(4)), "Ana");
-    assert.equal(vezNoDia(null, dia(4)), "");
-    assert.equal(turnosDe({ ocorrencias: ocorrencias(serie("fixa", { k: { reveza: [], who: "Ana" } })), now: NOW }).size, 0);
+    const back = [{ uid: "v", summary: "Regar", start: day(4), end: day(5), description: descr({ after: { n: 4, unit: "dias" }, history: [day(0)] }) }];
+    const t = shift(back);
+    assert.deepEqual(t, { ordem: THREE_ITEMS, vez: "Ana" });
+    assert.equal(timeOfDay(t, day(4)), "Ana");
+    assert.equal(timeOfDay(null, day(4)), "");
+    assert.equal(shiftsOf({ ocorrencias: instances(series("fixa", { k: { reveza: [], who: "Ana" } })), now: NOW }).size, 0);
   });
   it("uma de vez em quando, sem outra na agenda: a vez continua dita", () => {
-    const t = turno(serie("so", { desde: -5, ate: -5 }));
-    assert.deepEqual([t.vez, t.de, t.dias], ["Ana", dia(0), []]);
+    const t = shift(series("so", { desde: -5, ate: -5 }));
+    assert.deepEqual([t.vez, t.de, t.dias], ["Ana", day(0), []]);
   });
   it("a parte nova de uma série dividida segue a vez da outra; duas do mesmo nome, cada uma a sua", () => {
-    const guardada = { [`${CAL}|louca`]: { nome: "Carla", i: 2, rotina: "lavar a louca", em: "2026-12-01T10:00:00Z" }, [`${CAL}|antiga`]: { nome: "Beto", i: 1, rotina: "lavar a louca", em: "2026-10-01T10:00:00Z" } };
-    const duas = (rrule) => turnosDe({ ocorrencias: ocorrencias([...serie("louca", { ate: 3, rrule }), ...serie("nova", { desde: 4 })]), vezes: guardada, now: NOW });
-    assert.equal(duas("FREQ=DAILY;UNTIL=20261205T235959Z").get(`${CAL}|nova`).vez, "Carla");
-    delete guardada[`${CAL}|antiga`];
-    assert.equal(duas("FREQ=DAILY").get(`${CAL}|nova`).vez, "Ana", "a outra continua para sempre: não é a mesma");
+    const stored = { [`${CAL}|louca`]: { nome: "Carla", i: 2, rotina: "lavar a louca", em: "2026-12-01T10:00:00Z" }, [`${CAL}|antiga`]: { nome: "Beto", i: 1, rotina: "lavar a louca", em: "2026-10-01T10:00:00Z" } };
+    const twoOf = (rrule) => shiftsOf({ ocorrencias: instances([...series("louca", { ate: 3, rrule }), ...series("nova", { desde: 4 })]), vezes: stored, now: NOW });
+    assert.equal(twoOf("FREQ=DAILY;UNTIL=20261205T235959Z").get(`${CAL}|nova`).vez, "Carla");
+    delete stored[`${CAL}|antiga`];
+    assert.equal(twoOf("FREQ=DAILY").get(`${CAL}|nova`).vez, "Ana", "a outra continua para sempre: não é a mesma");
   });
   it("a vez segue com o evento que troca de uid", () => {
     const data = { checks: {}, sent: {}, score: { entries: [], log: [] }, vez: { [`${CAL}|a`]: { nome: "Beto", i: 1 }, [`${CAL}|b`]: { nome: "Ana", i: 0 } } };
-    dadosSeguem(data, new Map([[`${CAL}|a`, { para: "calendar.outro|z", vezes: new Map() }]]));
+    dataFollows(data, new Map([[`${CAL}|a`, { para: "calendar.outro|z", vezes: new Map() }]]));
     assert.deepEqual(Object.keys(data.vez), ["calendar.outro|z", `${CAL}|b`]);
-    assert.equal(idDaVez(CAL, { summary: "Sem uid" }), `${CAL}|Sem uid`);
+    assert.equal(currentId(CAL, { summary: "Sem uid" }), `${CAL}|Sem uid`);
   });
 });
 
@@ -146,186 +146,186 @@ afterEach(() => {
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
-function casa(events, { pessoas = TRES } = {}) {
+function home(events, { pessoas: peopleList = THREE_ITEMS } = {}) {
   const store = new Store(dir, makeLog());
   const ha = { ready: true, send: async () => null, subscribe: () => ({ unsubscribe() {} }), on: () => {} };
   const calStates = new Map([[CAL, { state: "off", attributes: { friendly_name: "Casa", supported_features: 7 } }]]);
   const home = new Home({ ha, store, log: makeLog(), rest: "http://ha/api", token: "", calState: () => calStates, gerencia: { state: { ligado: false } }, todos: null, onChange: () => {} });
-  for (const n of pessoas) home.persons.set(`person.${n.toLowerCase()}`, { id: `person.${n.toLowerCase()}`, name: n, user_id: `u-${n.toLowerCase()}`, trackers: [] });
+  for (const n of peopleList) home.persons.set(`person.${n.toLowerCase()}`, { id: `person.${n.toLowerCase()}`, name: n, user_id: `u-${n.toLowerCase()}`, trackers: [] });
   home.tracked.set(CAL, { sub: null, poll: null, events, day: "2026-12-02" });
-  const linha = (n = 0) => {
+  const row = (n = 0) => {
     home.rebuild();
-    return home.index.routines.find((r) => r.start.startsWith(dia(n)));
+    return home.index.routines.find((r) => r.start.startsWith(day(n)));
   };
-  const chave = (n = 0, uid = "louca") => occurrenceKey(CAL, events.find((e) => e.uid === uid && e.start.startsWith(dia(n))));
-  return { store, home, linha, chave, vez: () => (home.rebuild(), home.index.vezes[`${CAL}|louca`].vez) };
+  const key = (n = 0, uid = "louca") => occurrenceKey(CAL, events.find((e) => e.uid === uid && e.start.startsWith(day(n))));
+  return { store, home, linha: row, chave: key, vez: () => (home.rebuild(), home.index.vezes[`${CAL}|louca`].vez) };
 }
 
 describe("o Feito passa a vez", () => {
   it("faça quem fizer; marcar de novo não passa outra vez; o Desfazer devolve", () => {
-    const { store, home, linha, chave, vez } = casa(serie());
-    store.setApp({ score: { enabled: true, participants: TRES } });
-    assert.deepEqual([linha().who, linha().reveza], ["Ana", TRES]);
-    assert.equal(home.index.catalog[0].who, "Ana");
-    home.check(chave(), true, "Beto", "rotina", "Beto");
-    assert.equal(vez(), "Beto", "a vez era da Ana: passou, com o Beto fazendo");
-    assert.deepEqual(store.data.checks[chave()].vez, { nome: "Ana", i: 0 });
-    assert.equal(linha().who, "Ana", "a de hoje, feita, continua sendo a vez de quem era");
-    assert.equal(store.pointsByKey(chave()).who, "Beto", "os pontos são de quem fez");
-    home.check(chave(), true, "Carla", "rotina", "Carla"); // Quem fez?
-    assert.equal(vez(), "Beto");
-    assert.equal(store.data.checks[chave()].by, "Carla");
-    home.check(chave(), false, "Beto", "rotina");
-    assert.equal(vez(), "Ana");
-    assert.equal(store.data.checks[chave()], undefined);
+    const { store, home: house, linha: row, chave: key, vez: occasion } = home(series());
+    store.setApp({ score: { enabled: true, participants: THREE_ITEMS } });
+    assert.deepEqual([row().who, row().reveza], ["Ana", THREE_ITEMS]);
+    assert.equal(house.index.catalog[0].who, "Ana");
+    house.check(key(), true, "Beto", "rotina", "Beto");
+    assert.equal(occasion(), "Beto", "a vez era da Ana: passou, com o Beto fazendo");
+    assert.deepEqual(store.data.checks[key()].vez, { nome: "Ana", i: 0 });
+    assert.equal(row().who, "Ana", "a de hoje, feita, continua sendo a vez de quem era");
+    assert.equal(store.pointsByKey(key()).who, "Beto", "os pontos são de quem fez");
+    house.check(key(), true, "Carla", "rotina", "Carla"); // Quem fez?
+    assert.equal(occasion(), "Beto");
+    assert.equal(store.data.checks[key()].by, "Carla");
+    house.check(key(), false, "Beto", "rotina");
+    assert.equal(occasion(), "Ana");
+    assert.equal(store.data.checks[key()], undefined);
   });
   it("dá a volta, e a próxima da agenda é de quem vem depois", () => {
-    const { home, chave, vez } = casa(serie());
-    for (const [n, quem] of [[-1, "Beto"], [0, "Carla"], [1, "Ana"]]) {
-      home.check(chave(n), true, "Ana", "rotina", "Ana");
-      assert.equal(vez(), quem);
+    const { home: house, chave: key, vez: occasion } = home(series());
+    for (const [n, who] of [[-1, "Beto"], [0, "Carla"], [1, "Ana"]]) {
+      house.check(key(n), true, "Ana", "rotina", "Ana");
+      assert.equal(occasion(), who);
       mock.timers.setTime(NOW + (n + 1) * 86400000);
     }
   });
   it("o Pular e o Feito em parte não passam; o resto passa, e o Desfazer dele devolve", async () => {
-    const { home, chave, vez, linha, store } = casa(serie("louca", { desde: 0 }));
-    await home.skip(chave(), "Ana");
-    assert.equal(vez(), "Ana");
-    assert.equal(linha().done.skipped, true);
-    home.check(chave(), true, "Ana", "rotina", "Ana");
-    assert.equal(vez(), "Beto", "a pulada, feita depois");
-    home.check(chave(), false, "Ana", "rotina");
-    assert.equal(vez(), "Ana");
-    await home.part(chave(), 0.5, "Ana", "Ana");
-    assert.equal(vez(), "Ana");
+    const { home: house, chave: key, vez: occasion, linha: row, store } = home(series("louca", { desde: 0 }));
+    await house.skip(key(), "Ana");
+    assert.equal(occasion(), "Ana");
+    assert.equal(row().done.skipped, true);
+    house.check(key(), true, "Ana", "rotina", "Ana");
+    assert.equal(occasion(), "Beto", "a pulada, feita depois");
+    house.check(key(), false, "Ana", "rotina");
+    assert.equal(occasion(), "Ana");
+    await house.part(key(), 0.5, "Ana", "Ana");
+    assert.equal(occasion(), "Ana");
     mock.timers.setTime(NOW + 86400000);
-    home.check(chave(), true, "Beto", "rotina", "Beto");
-    assert.equal(vez(), "Beto");
-    home.check(chave(), false, "Beto", "rotina");
-    assert.equal(vez(), "Ana");
-    assert.equal(store.data.parts[chave()].done, 0.5, "e a parte de antes volta");
+    house.check(key(), true, "Beto", "rotina", "Beto");
+    assert.equal(occasion(), "Beto");
+    house.check(key(), false, "Beto", "rotina");
+    assert.equal(occasion(), "Ana");
+    assert.equal(store.data.parts[key()].done, 0.5, "e a parte de antes volta");
   });
   it("feita antes do dia, com a de hoje por fazer: a de hoje continua de quem está na vez", () => {
-    const { home, chave, vez, store } = casa(serie());
-    home.check(chave(1), true, "Beto", "rotina", "Beto");
-    assert.equal(vez(), "Ana");
-    assert.equal(store.data.checks[chave(1)].vez, undefined);
+    const { home: house, chave: key, vez: occasion, store } = home(series());
+    house.check(key(1), true, "Beto", "rotina", "Beto");
+    assert.equal(occasion(), "Ana");
+    assert.equal(store.data.checks[key(1)].vez, undefined);
   });
   it("quem saiu da casa não entra mais; sem o Home Assistant dizer as pessoas, a ordem inteira", () => {
-    const c = casa(serie());
-    assert.deepEqual(c.linha().reveza, TRES);
+    const c = home(series());
+    assert.deepEqual(c.linha().reveza, THREE_ITEMS);
     c.home.persons.delete("person.beto");
     assert.deepEqual(c.linha().reveza, ["Ana", "Carla"]);
     assert.ok(!c.home.index.people.some((p) => p.name === "Beto"));
     c.home.check(c.chave(), true, "Ana", "rotina", "Ana");
     assert.equal(c.vez(), "Carla");
     c.home.persons.clear();
-    assert.deepEqual(c.linha().reveza, TRES);
+    assert.deepEqual(c.linha().reveza, THREE_ITEMS);
     // quem nunca foi do Home Assistant nem de Mais › Família (a pessoa que ajuda na casa) fica na ordem
-    const outra = casa(serie(), { pessoas: ["Ana"] });
-    assert.deepEqual(outra.linha().reveza, TRES);
-    assert.ok(outra.home.index.people.some((p) => p.name === "Carla"));
+    const another = home(series(), { pessoas: ["Ana"] });
+    assert.deepEqual(another.linha().reveza, THREE_ITEMS);
+    assert.ok(another.home.index.people.some((p) => p.name === "Carla"));
   });
   it("de quem é a vez fica no arquivo e no backup; Começar do zero volta ao primeiro", () => {
-    const { store, home, chave } = casa(serie());
-    home.check(chave(), true, "Ana", "rotina", "Ana");
+    const { store, home: house, chave: key } = home(series());
+    house.check(key(), true, "Ana", "rotina", "Ana");
     store.flush();
-    const outra = new Store(dir, makeLog());
-    assert.equal(outra.data.vez[`${CAL}|louca`].nome, "Beto");
-    outra.setVez(`${CAL}|x`, { nome: "" });
-    assert.equal(outra.data.vez[`${CAL}|x`], undefined);
-    assert.throws(() => outra.setVez("", { nome: "Ana" }), /item inválido/);
-    for (let i = 0; i < 310; i++) outra.setVez(`${CAL}|r${i}`, { nome: "Ana" });
-    assert.equal(Object.keys(outra.data.vez).length, 300);
-    outra.resetAll();
-    assert.deepEqual(outra.data.vez, {});
+    const another = new Store(dir, makeLog());
+    assert.equal(another.data.vez[`${CAL}|louca`].nome, "Beto");
+    another.setVez(`${CAL}|x`, { nome: "" });
+    assert.equal(another.data.vez[`${CAL}|x`], undefined);
+    assert.throws(() => another.setVez("", { nome: "Ana" }), /item inválido/);
+    for (let i = 0; i < 310; i++) another.setVez(`${CAL}|r${i}`, { nome: "Ana" });
+    assert.equal(Object.keys(another.data.vez).length, 300);
+    another.resetAll();
+    assert.deepEqual(another.data.vez, {});
   });
 });
 
 describe("onde mais aparece", () => {
   it("o Relatório e as Esquecidas dizem «vez de», pela vez de agora", () => {
-    const events = serie("louca", { desde: -60 });
-    const { home, chave, store } = casa(events);
-    home.check(chave(-40), true, "Ana", "rotina", "Ana");
-    home.check(chave(), true, "Ana", "rotina", "Ana");
-    home.rebuild();
-    const rep = cronologiaReportData({ calendars: [{ entity_id: CAL, name: "Casa", events }], checks: store.data.checks, startYmd: dia(-3), endYmd: dia(3), agora: NOW, ix: home.index });
-    const vez = home.index.vezes[`${CAL}|louca`].vez;
-    assert.notEqual(vez, "Ana");
-    assert.deepEqual(rep.rotinas.map((r) => [r.nome, r.quem]), [["Lavar a louça", `vez de ${vez}`]]);
-    const sem = cronologiaReportData({ calendars: [{ entity_id: CAL, name: "Casa", events }], checks: {}, startYmd: dia(-3), endYmd: dia(3), agora: NOW });
-    assert.equal(sem.rotinas[0].quem, "", "sem o índice, ninguém, e não um nome errado");
+    const events = series("louca", { desde: -60 });
+    const { home: house, chave: key, store } = home(events);
+    house.check(key(-40), true, "Ana", "rotina", "Ana");
+    house.check(key(), true, "Ana", "rotina", "Ana");
+    house.rebuild();
+    const rep = cronologiaReportData({ calendars: [{ entity_id: CAL, name: "Casa", events }], checks: store.data.checks, startYmd: day(-3), endYmd: day(3), agora: NOW, ix: house.index });
+    const occasion = house.index.vezes[`${CAL}|louca`].vez;
+    assert.notEqual(occasion, "Ana");
+    assert.deepEqual(rep.rotinas.map((r) => [r.nome, r.quem]), [["Lavar a louça", `vez de ${occasion}`]]);
+    const without = cronologiaReportData({ calendars: [{ entity_id: CAL, name: "Casa", events }], checks: {}, startYmd: day(-3), endYmd: day(3), agora: NOW });
+    assert.equal(without.rotinas[0].quem, "", "sem o índice, ninguém, e não um nome errado");
     store.data.checks = {};
-    home.rebuild();
-    const { puladas, esquecidas } = home.index.esquecidas;
-    assert.deepEqual([...puladas, ...esquecidas].map((x) => [x.nome, x.quem]), [["Lavar a louça", `vez de ${vez}`]]);
+    house.rebuild();
+    const { puladas: skipped, esquecidas: forgotten } = house.index.esquecidas;
+    assert.deepEqual([...skipped, ...forgotten].map((x) => [x.nome, x.quem]), [["Lavar a louça", `vez de ${occasion}`]]);
   });
   it("numa automação (a etiqueta NFC), «quem» escolhe a rotina de quem está na vez, e o Feito passa a vez", async () => {
-    const { home, store, chave, vez } = casa([...serie("louca", { desde: 0 }), ...serie("outra", { desde: 0, k: { reveza: ["Beto", "Carla"] } })]);
-    home.rebuild();
-    home.onFeito({ nome: "lavar a louça", quem: "Beto" });
+    const { home: house, store, chave: key, vez: occasion } = home([...series("louca", { desde: 0 }), ...series("outra", { desde: 0, k: { reveza: ["Beto", "Carla"] } })]);
+    house.rebuild();
+    house.onFeito({ nome: "lavar a louça", quem: "Beto" });
     await new Promise((r) => setImmediate(r));
-    assert.deepEqual([!!store.data.checks[chave()], !!store.data.checks[chave(0, "outra")]], [false, true]);
-    assert.deepEqual([vez(), home.index.vezes[`${CAL}|outra`].vez], ["Ana", "Carla"]);
-    home.onFeito({ nome: "lavar a louça" });
+    assert.deepEqual([!!store.data.checks[key()], !!store.data.checks[key(0, "outra")]], [false, true]);
+    assert.deepEqual([occasion(), house.index.vezes[`${CAL}|outra`].vez], ["Ana", "Carla"]);
+    house.onFeito({ nome: "lavar a louça" });
     await new Promise((r) => setImmediate(r));
-    assert.equal(vez(), "Beto");
+    assert.equal(occasion(), "Beto");
   });
 });
 
 describe("as ferramentas do CorrerIA", () => {
-  const abre = (events) => {
-    const c = casa(events);
-    const feitos = [];
+  const opens = (events) => {
+    const c = home(events);
+    const done = [];
     const calStates = new Map([[CAL, { state: "off", attributes: { friendly_name: "Casa", supported_features: 7 } }]]);
-    const f = new Ferramentas({
+    const f = new Tools({
       log: makeLog(),
       store: c.store, home: c.home, gerencia: { state: { ligado: false, contas: [] } }, calStates: () => calStates, fetchEvents: async () => events,
-      createEvent: async (cal, ev) => feitos.push(["criar", ev]), updateEvent: async (cal, uid, ev) => (feitos.push(["mudar", ev]), { entity_id: cal, uid }), deleteEvent: async () => {},
+      createEvent: async (cal, ev) => done.push(["criar", ev]), updateEvent: async (cal, uid, ev) => (done.push(["mudar", ev]), { entity_id: cal, uid }), deleteEvent: async () => {},
     });
     c.home.rebuild();
-    const pede = async (nome, args = {}) => (await f.chamar(nome, args, { pessoa: { id: "person.ana", nome: "Ana" }, cliente: "Claude" }, new Date())).texto;
-    const recusa = (nome, args, re) => assert.rejects(pede(nome, args), (err) => (assert.equal(err.status, 400, err.message), assert.match(err.message, re), true));
-    return { ...c, f, feitos, pede, recusa };
+    const asks = async (name, args = {}) => (await f.callFn(name, args, { pessoa: { id: "person.ana", nome: "Ana" }, cliente: "Claude" }, new Date())).texto;
+    const refusal = (name, args, re) => assert.rejects(asks(name, args), (err) => (assert.equal(err.status, 400, err.message), assert.match(err.message, re), true));
+    return { ...c, f, feitos: done, pede: asks, recusa: refusal };
   };
   it("dizem de quem é a vez e quem se reveza", async () => {
-    const { pede } = abre(serie());
-    const resumo = JSON.parse(await pede("resumo"));
-    const hoje = resumo.rotinas_hoje.find((r) => r.situacao !== "de ontem, não feita");
-    assert.deepEqual([hoje.vez_de, hoje.revezam, hoje.quem], ["Ana", TRES, undefined]);
-    const [c] = JSON.parse(await pede("cadastros")).cadastrados;
-    assert.deepEqual([c.vez_de, c.revezam], ["Ana", TRES]);
-    const agenda = JSON.parse(await pede("agenda", { de: dia(1), ate: dia(2) }));
-    const evs = (agenda.eventos || agenda.dias.flatMap((d) => d.eventos)).filter((e) => e.titulo === "Lavar a louça");
+    const { pede: asks } = opens(series());
+    const summary = JSON.parse(await asks("resumo"));
+    const today = summary.rotinas_hoje.find((r) => r.situacao !== "de ontem, não feita");
+    assert.deepEqual([today.vez_de, today.revezam, today.quem], ["Ana", THREE_ITEMS, undefined]);
+    const [c] = JSON.parse(await asks("cadastros")).cadastrados;
+    assert.deepEqual([c.vez_de, c.revezam], ["Ana", THREE_ITEMS]);
+    const calendar = JSON.parse(await asks("agenda", { de: day(1), ate: day(2) }));
+    const evs = (calendar.eventos || calendar.dias.flatMap((d) => d.eventos)).filter((e) => e.titulo === "Lavar a louça");
     assert.deepEqual(evs.map((e) => e.vez_de), ["Beto", "Carla"]);
-    const agora = await pede("agora");
-    assert.match(agora, /vez de Ana/);
+    const now = await asks("agora");
+    assert.match(now, /vez de Ana/);
   });
   it("criam, mudam e param de revezar", async () => {
-    const { pede, recusa, feitos, chave } = abre(serie());
-    assert.ok(["criar_compromisso", "editar_compromisso", "alterar_rotinas"].every((n) => lista({ placar: true }).find((x) => x.nome.endsWith(n)).entrada.properties.revezam));
-    await pede("criar_compromisso", { titulo: "Pôr a mesa", data: dia(1), tipo: "rotina", revezam: ["beto", "Ana"] });
-    assert.deepEqual(parseKind(feitos.at(-1)[1].description).reveza, ["Beto", "Ana"]);
-    await recusa("criar_compromisso", { titulo: "X", data: dia(1), tipo: "rotina", revezam: ["Ana"] }, /duas pessoas ou mais/);
-    await recusa("criar_compromisso", { titulo: "X", data: dia(1), tipo: "rotina", revezam: "Ana" }, /a lista das pessoas/);
-    await recusa("criar_compromisso", { titulo: "X", data: dia(1), tipo: "rotina", revezam: ["Ana", "Davi"] }, /não é uma pessoa da casa/);
-    await recusa("criar_compromisso", { titulo: "X", data: dia(1), tipo: "rotina", quem: "Ana", revezam: ["Ana", "Beto"] }, /quem ou revezam/);
-    await recusa("criar_compromisso", { titulo: "X", data: dia(1), tipo: "rotina", repete: "nao", revezam: ["Ana", "Beto"] }, /se repete/);
-    await recusa("criar_compromisso", { titulo: "X", data: dia(1), revezam: ["Ana", "Beto"] }, /só vale para rotina/);
-    await pede("editar_compromisso", { id: chave(), revezam: ["Carla", "Beto"], escopo: "este_e_proximos" });
-    assert.deepEqual(parseKind(feitos.at(-1)[1].description).reveza, ["Carla", "Beto"]);
-    await pede("editar_compromisso", { id: chave(), quem: "Beto", escopo: "este_e_proximos" });
-    assert.deepEqual([parseKind(feitos.at(-1)[1].description).reveza, parseKind(feitos.at(-1)[1].description).who], [undefined, "Beto"]);
-    await pede("editar_compromisso", { id: chave(), revezam: [], escopo: "este_e_proximos" });
-    assert.equal(parseKind(feitos.at(-1)[1].description).reveza, undefined);
-    await recusa("editar_compromisso", { id: chave(), quem: "Ana", revezam: ["Ana", "Beto"], escopo: "este_e_proximos" }, /quem ou revezam/);
+    const { pede: asks, recusa: refusal, feitos: done, chave: key } = opens(series());
+    assert.ok(["criar_compromisso", "editar_compromisso", "alterar_rotinas"].every((n) => itemList({ placar: true }).find((x) => x.nome.endsWith(n)).entrada.properties.revezam));
+    await asks("criar_compromisso", { titulo: "Pôr a mesa", data: day(1), tipo: "rotina", revezam: ["beto", "Ana"] });
+    assert.deepEqual(parseKind(done.at(-1)[1].description).reveza, ["Beto", "Ana"]);
+    await refusal("criar_compromisso", { titulo: "X", data: day(1), tipo: "rotina", revezam: ["Ana"] }, /duas pessoas ou mais/);
+    await refusal("criar_compromisso", { titulo: "X", data: day(1), tipo: "rotina", revezam: "Ana" }, /a lista das pessoas/);
+    await refusal("criar_compromisso", { titulo: "X", data: day(1), tipo: "rotina", revezam: ["Ana", "Davi"] }, /não é uma pessoa da casa/);
+    await refusal("criar_compromisso", { titulo: "X", data: day(1), tipo: "rotina", quem: "Ana", revezam: ["Ana", "Beto"] }, /quem ou revezam/);
+    await refusal("criar_compromisso", { titulo: "X", data: day(1), tipo: "rotina", repete: "nao", revezam: ["Ana", "Beto"] }, /se repete/);
+    await refusal("criar_compromisso", { titulo: "X", data: day(1), revezam: ["Ana", "Beto"] }, /só vale para rotina/);
+    await asks("editar_compromisso", { id: key(), revezam: ["Carla", "Beto"], escopo: "este_e_proximos" });
+    assert.deepEqual(parseKind(done.at(-1)[1].description).reveza, ["Carla", "Beto"]);
+    await asks("editar_compromisso", { id: key(), quem: "Beto", escopo: "este_e_proximos" });
+    assert.deepEqual([parseKind(done.at(-1)[1].description).reveza, parseKind(done.at(-1)[1].description).who], [undefined, "Beto"]);
+    await asks("editar_compromisso", { id: key(), revezam: [], escopo: "este_e_proximos" });
+    assert.equal(parseKind(done.at(-1)[1].description).reveza, undefined);
+    await refusal("editar_compromisso", { id: key(), quem: "Ana", revezam: ["Ana", "Beto"], escopo: "este_e_proximos" }, /quem ou revezam/);
   });
   it("mudam várias, e o Desfazer da tela devolve a ordem", async () => {
-    const { f, chave, feitos } = abre(serie());
-    const r = await f.lote("alterar", [{ id: chave(), campos: { quem: "Ana" } }], { nome: "Ana" });
+    const { f, chave: key, feitos: done } = opens(series());
+    const r = await f.lote("alterar", [{ id: key(), campos: { quem: "Ana" } }], { nome: "Ana" });
     assert.equal(r.feitos, 1, JSON.stringify(r.falhas));
-    assert.deepEqual(r.desfazer[0].campos, { revezam: TRES });
+    assert.deepEqual(r.desfazer[0].campos, { revezam: THREE_ITEMS });
     await f.lote("alterar", r.desfazer, { nome: "Ana" });
-    assert.deepEqual(parseKind(feitos.at(-1)[1].description).reveza, TRES);
+    assert.deepEqual(parseKind(done.at(-1)[1].description).reveza, THREE_ITEMS);
   });
 });

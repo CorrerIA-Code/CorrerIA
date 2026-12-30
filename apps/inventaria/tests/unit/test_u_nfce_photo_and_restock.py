@@ -37,64 +37,64 @@ class _Resp(io.BytesIO):
         self.close()
 
 
-class TestRegras(unittest.TestCase):
+class TestRules(unittest.TestCase):
     def test_regras_e_ignorado(self):
-        self.assertEqual(nfce.regras_ignorar(["alface", " Alface ", "0705.19", "x", "1", "pão francês", 7, None, "123456789"]),
+        self.assertEqual(nfce.ignore_rules(["alface", " Alface ", "0705.19", "x", "1", "pão francês", 7, None, "123456789"]),
                          ["alface", "070519", "pão francês"], "sem repetir; NCM de 2 a 8 números; nome com 2 letras ou mais")
-        self.assertEqual(nfce.regras_ignorar("alface"), [])
-        self.assertEqual(len(nfce.regras_ignorar([f"item {i}" for i in range(150)])), 100)
+        self.assertEqual(nfce.ignore_rules("alface"), [])
+        self.assertEqual(len(nfce.ignore_rules([f"item {i}" for i in range(150)])), 100)
         it = {"nome": "Alface Crespa", "nome_original": "ALFACE CRESPA", "ncm": "07051900"}
-        self.assertEqual(nfce.ignorado(it, ["0705"]), "0705", "o NCM que começa com a regra")
-        self.assertEqual(nfce.ignorado(it, ["alface"]), "alface", "o nome, sem acento nem maiúscula")
-        self.assertEqual(nfce.ignorado({"nome": "Pão Francês"}, ["pao frances"]), "pao frances")
-        self.assertEqual(nfce.ignorado({"nome": "Calface"}, ["alface"]), "", "um pedaço no começo de uma palavra")
-        self.assertEqual(nfce.ignorado({"nome": "Café"}, ["0705"]), "", "sem o NCM, a regra de NCM não pega")
-        itens = [dict(it), {"nome": "Café", "ignorado": "velho"}]
-        self.assertEqual(nfce.marcar_ignorados(itens, ["alface"]), 1)
-        self.assertEqual([x.get("ignorado") for x in itens], ["alface", None], "o que não casa mais perde a marca")
+        self.assertEqual(nfce.ignored(it, ["0705"]), "0705", "o NCM que começa com a regra")
+        self.assertEqual(nfce.ignored(it, ["alface"]), "alface", "o nome, sem acento nem maiúscula")
+        self.assertEqual(nfce.ignored({"nome": "Pão Francês"}, ["pao frances"]), "pao frances")
+        self.assertEqual(nfce.ignored({"nome": "Calface"}, ["alface"]), "", "um pedaço no começo de uma palavra")
+        self.assertEqual(nfce.ignored({"nome": "Café"}, ["0705"]), "", "sem o NCM, a regra de NCM não pega")
+        items = [dict(it), {"nome": "Café", "ignorado": "velho"}]
+        self.assertEqual(nfce.mark_ignored(items, ["alface"]), 1)
+        self.assertEqual([x.get("ignorado") for x in items], ["alface", None], "o que não casa mais perde a marca")
 
     def test_1_214_o_ean(self):
         """O EAN (12 a 14 números) também entra na lista e pega o item pelo código inteiro."""
-        self.assertEqual(nfce.regras_ignorar(["7891000200308", "789100020030", "12345678901234", "123456789", "1234567890123456"]),
+        self.assertEqual(nfce.ignore_rules(["7891000200308", "789100020030", "12345678901234", "123456789", "1234567890123456"]),
                          ["7891000200308", "789100020030", "12345678901234"], "9 e 16 números ficam de fora")
-        self.assertEqual(nfce.ignorado({"nome": "Esponja", "ean": "7891000200308"}, ["7891000200308"]), "7891000200308")
-        self.assertEqual(nfce.ignorado({"nome": "Esponja", "ean": "07891000200308"}, ["7891000200308"]), "7891000200308", "com o zero do GTIN-14")
-        self.assertEqual(nfce.ignorado({"nome": "Esponja", "ean": "7891000200315"}, ["7891000200308"]), "", "outro código")
-        self.assertEqual(nfce.ignorado({"nome": "Esponja", "ncm": "78910002"}, ["7891000200308"]), "", "o EAN não é um começo de NCM")
+        self.assertEqual(nfce.ignored({"nome": "Esponja", "ean": "7891000200308"}, ["7891000200308"]), "7891000200308")
+        self.assertEqual(nfce.ignored({"nome": "Esponja", "ean": "07891000200308"}, ["7891000200308"]), "7891000200308", "com o zero do GTIN-14")
+        self.assertEqual(nfce.ignored({"nome": "Esponja", "ean": "7891000200315"}, ["7891000200308"]), "", "outro código")
+        self.assertEqual(nfce.ignored({"nome": "Esponja", "ncm": "78910002"}, ["7891000200308"]), "", "o EAN não é um começo de NCM")
 
     def test_ncm_do_xml_e_imagem(self):
-        nota = nfce.parse_conteudo(XML)
-        self.assertEqual([i.get("ncm") for i in nota["itens"]], ["09012100", "07051900", "19059090"])
-        self.assertEqual(barcodes.imagem_url("https://images.exemplo.org/p/1.jpg"), "https://images.exemplo.org/p/1.jpg")
-        for ruim in ("http://images.exemplo.org/1.jpg", "javascript:alert(1)", "https://a b", "", None, "https://" + "a" * 400):
-            self.assertEqual(barcodes.imagem_url(ruim), "", ruim)
+        note = nfce.parse_content(XML)
+        self.assertEqual([i.get("ncm") for i in note["itens"]], ["09012100", "07051900", "19059090"])
+        self.assertEqual(barcodes.image_url("https://images.exemplo.org/p/1.jpg"), "https://images.exemplo.org/p/1.jpg")
+        for bad in ("http://images.exemplo.org/1.jpg", "javascript:alert(1)", "https://a b", "", None, "https://" + "a" * 400):
+            self.assertEqual(barcodes.image_url(bad), "", bad)
 
     def test_foto_pelas_bases_abertas_e_cache(self):
-        def abrir(req, timeout=4):
+        def open_(req, timeout=4):
             self.assertIn("image_front_url", req.full_url)
             return _Resp(json.dumps({"status": "success", "product": {"product_name_pt": "Café de Exemplo", "brands": "Marca X",
                                                                "image_front_url": "https://images.exemplo.org/cafe.jpg"}}).encode())
         with tempfile.TemporaryDirectory() as tmp:
             cache = os.path.join(tmp, "ean.json")
-            nota = nfce.parse_conteudo(XML)
-            barcodes.enriquecer_por_ean(nota["itens"], cache_arq=cache, abrir=abrir)
-            self.assertTrue(nota["itens"][0]["foto"])
-            self.assertNotIn("foto", nota["itens"][1])
-            self.assertEqual(barcodes.foto_do_ean("7891000100103", cache), "https://images.exemplo.org/cafe.jpg")
-            self.assertEqual(barcodes.foto_do_ean("7891000100104", cache), "", "código de barras inválido")
-            self.assertEqual(barcodes.foto_do_ean("7891000100103", None), "")
-            nota2 = nfce.parse_conteudo(XML)
-            barcodes.aplicar_cache_ean(nota2["itens"], cache)
-            self.assertTrue(nota2["itens"][0]["foto"], "da base local, sem rede")
+            note = nfce.parse_content(XML)
+            barcodes.enrich_by_ean(note["itens"], cache_file=cache, open_=open_)
+            self.assertTrue(note["itens"][0]["foto"])
+            self.assertNotIn("foto", note["itens"][1])
+            self.assertEqual(barcodes.ean_photo("7891000100103", cache), "https://images.exemplo.org/cafe.jpg")
+            self.assertEqual(barcodes.ean_photo("7891000100104", cache), "", "código de barras inválido")
+            self.assertEqual(barcodes.ean_photo("7891000100103", None), "")
+            note2 = nfce.parse_content(XML)
+            barcodes.apply_ean_cache(note2["itens"], cache)
+            self.assertTrue(note2["itens"][0]["foto"], "da base local, sem rede")
         si5 = {"produto": "Café", "imagem_url": "http://inseguro/1.jpg", "ncm": "0901.21.00"}
         with mock.patch("urllib.request.urlopen", return_value=_Resp(json.dumps(si5).encode())):
-            r = barcodes.consultar_si5("7891000100103", "tok")
+            r = barcodes.query_si5("7891000100103", "tok")
         self.assertEqual((r["imagem_url"], r["ncm"]), ("", "09012100"), "só https")
 
 
 class _H:
-    def __init__(self, corpo=None):
-        self._c = corpo or {}
+    def __init__(self, body=None):
+        self._c = body or {}
         self.code = self.data = None
         self.bytes = None
 
@@ -111,34 +111,34 @@ class _H:
         self.code, self.bytes, self.ctype = code, body, ctype
 
 
-class TestServidor(UnitBase):
+class TestServer(UnitBase):
     def test_nunca_controlar_na_leitura(self):
         self.store.settings.update(itens=True, consumiveis=True)
-        S.aplicar_ajustes({"nfce_ignorar": ["alface", "1905", "x"]})
+        S.apply_settings({"nfce_ignorar": ["alface", "1905", "x"]})
         self.assertEqual(self.store.settings["nfce_ignorar"], ["alface", "1905"])
         with self.assertRaises(S.ApiError):
-            S.aplicar_ajustes({"nfce_ignorar": "alface"})
+            S.apply_settings({"nfce_ignorar": "alface"})
         h = _H({"conteudo": XML})
-        S.r_nfce_ler(h, {})
+        S.r_nfce_read(h, {})
         self.assertEqual([i.get("ignorado") for i in h.data["nota"]["itens"]], [None, "alface", "1905"])
         h2 = _H({"url": "42261212345678000190650020000999991000999990"})
-        S.r_nfce_abrir(h2, {})
+        S.r_nfce_open(h2, {})
         self.assertEqual([i.get("ignorado") for i in h2.data["nota"]["itens"]], [None, "alface", "1905"], "também da nota guardada")
-        S.aplicar_ajustes({"nfce_ignorar": []})
+        S.apply_settings({"nfce_ignorar": []})
         h3 = _H({"url": "42261212345678000190650020000999991000999990"})
-        S.r_nfce_abrir(h3, {})
+        S.r_nfce_open(h3, {})
         self.assertEqual([i.get("ignorado") for i in h3.data["nota"]["itens"]], [None, None, None], "a lista mudou: a marca sai")
 
     def test_quando_repor_e_foto_ao_salvar(self):
         self.store.settings.update(itens=True, consumiveis=True)
-        foto = S.save_photo({"full": "/9j/" + "A" * 200})["file"]
+        photo = S.save_photo({"full": "/9j/" + "A" * 200})["file"]
         h = _H({"emitente": "Mercado de Exemplo", "itens": [
-            {"nome": "Café de Exemplo", "destino": "consumivel", "dur": 30, "foto": foto},
+            {"nome": "Café de Exemplo", "destino": "consumivel", "dur": 30, "foto": photo},
             {"nome": "Detergente de Exemplo", "destino": "consumivel", "dur": "abc", "foto": "nao-existe.jpg"},
         ]})
-        S.r_nfce_salvar(h, {})
+        S.r_nfce_save(h, {})
         a, b = h.data["items"]
-        self.assertEqual((a.get("dur"), a.get("photos")), (30, [foto]))
+        self.assertEqual((a.get("dur"), a.get("photos")), (30, [photo]))
         self.assertTrue(a.get("durAt"), "o Dura até conta de hoje")
         self.assertEqual((b.get("dur") or 0, b.get("photos") or []), (0, []), "duração ruim e foto que não existe ficam de fora")
 
@@ -149,17 +149,17 @@ class TestServidor(UnitBase):
         jpg = b"\xff\xd8\xff" + b"0" * 4000
         with mock.patch.object(S, "fetch_image", return_value=("https://images.exemplo.org/cafe.jpg", "jpeg", (400, 400), jpg)) as fi:
             h = _H()
-            S.r_nfce_foto(h, {"ean": ["7891000100103"]})
+            S.r_nfce_photo(h, {"ean": ["7891000100103"]})
             self.assertEqual((h.code, h.ctype, h.bytes), (200, "image/jpeg", jpg))
-            S.r_nfce_foto(_H(), {"ean": ["7891000100103"]})
+            S.r_nfce_photo(_H(), {"ean": ["7891000100103"]})
         self.assertEqual(fi.call_count, 1, "a segunda vez vem do tmp")
         for ean in ("7896004000015", "123", ""):
             with self.assertRaises(S.ApiError) as e:
-                S.r_nfce_foto(_H(), {"ean": [ean]})
+                S.r_nfce_photo(_H(), {"ean": [ean]})
             self.assertEqual(e.exception.status, 404)
         os.remove(os.path.join(S.TMP_DIR, "ean-7891000100103.img"))
         with mock.patch.object(S, "fetch_image", side_effect=S.WebError("foto pequena demais")), self.assertRaises(S.ApiError):
-            S.r_nfce_foto(_H(), {"ean": ["7891000100103"]})
+            S.r_nfce_photo(_H(), {"ean": ["7891000100103"]})
 
 
 if __name__ == "__main__":

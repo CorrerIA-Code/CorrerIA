@@ -12,7 +12,7 @@ const bytes = (text, size = 1e9) => {
   const all = new TextEncoder().encode(text);
   return Array.from({ length: Math.ceil(all.length / size) }, (_, i) => all.subarray(i * size, (i + 1) * size));
 };
-const read = (alerts, size) => readAlerts(bytes(feed(alerts), size), TOWN);
+const read = (alertList, size) => readAlerts(bytes(feed(alertList), size), TOWN);
 
 describe("os alertas da Defesa Civil", () => {
   it("lê o de quem tem o código da cidade, com o nome de todo dia, a hora, o texto e o que fazer", async () => {
@@ -27,9 +27,9 @@ describe("os alertas da Defesa Civil", () => {
     assert.deepEqual(await read([{ codes: ["5208707"], shapes: [SQUARE] }]), []);
   });
   it("o do estado todo, sem código, vale pelo desenho; sem o meio da cidade, não dá para saber", async () => {
-    const alerts = [{ id: "1", shapes: ["0,0 0,1 1,1 1,0 0,0", SQUARE] }, { id: "2", shapes: ["0,0 0,1 1,1 1,0 0,0"] }, { id: "3" }];
-    assert.deepEqual((await read(alerts)).map((a) => a.id), ["1"]);
-    assert.deepEqual(await readAlerts(bytes(feed(alerts)), { ibge: "5200050", points: [] }), []);
+    const alertList = [{ id: "1", shapes: ["0,0 0,1 1,1 1,0 0,0", SQUARE] }, { id: "2", shapes: ["0,0 0,1 1,1 1,0 0,0"] }, { id: "3" }];
+    assert.deepEqual((await read(alertList)).map((a) => a.id), ["1"]);
+    assert.deepEqual(await readAlerts(bytes(feed(alertList)), { ibge: "5200050", points: [] }), []);
   });
   it("de teste, cancelado, sem nome ou sem hora: fora; a gravidade que o módulo não conhece aparece como alta", async () => {
     const codes = ["5200050"];
@@ -52,10 +52,10 @@ describe("os alertas da Defesa Civil", () => {
     assert.deepEqual([alert.texto, alert.quem], ["Chuva intensa. Cuidado.", "Defesa Civil"]);
   });
   it("em pedaços de qualquer tamanho dá o mesmo, também com o acento e o fim do alerta partidos", async () => {
-    const alerts = [{ id: "1", codes: ["5200050"] }, { id: "2", codes: ["1"] }, { id: "3", codes: ["5200050"] }];
-    const whole = await read(alerts);
+    const alertList = [{ id: "1", codes: ["5200050"] }, { id: "2", codes: ["1"] }, { id: "3", codes: ["5200050"] }];
+    const whole = await read(alertList);
     assert.deepEqual(whole.map((a) => a.id), ["1", "3"]);
-    for (const size of [1, 7, 64, 1000]) assert.deepEqual(await read(alerts, size), whole, `pedaços de ${size}`);
+    for (const size of [1, 7, 64, 1000]) assert.deepEqual(await read(alertList, size), whole, `pedaços de ${size}`);
   });
   it("a lista cortada ou que não é a lista dá erro, e a de antes continua valendo", async () => {
     await assert.rejects(readAlerts(bytes(feed([{ codes: ["5200050"] }]).slice(0, -20)), TOWN), /pela metade/);

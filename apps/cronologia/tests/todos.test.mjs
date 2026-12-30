@@ -3,7 +3,7 @@
 import { at, isoLocal, makeLog, flushPromises } from "./helpers.mjs";
 import { describe, it, mock, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { Todos, taskKey, TODO_F, cleanListas } from "../rootfs/app/integrations/todos.js";
+import { TodoLists, taskKey, TODO_F, cleanLists } from "../rootfs/app/integrations/todos.js";
 
 const NOW = at(2026, 11, 2, 14, 0).getTime();
 const ALL = 127; // every feature
@@ -43,7 +43,7 @@ const appFile = (extra = {}) => ({
 
 function make({ app = appFile(), ha = fakeHA() } = {}) {
   const changes = [];
-  const t = new Todos({ ha, log: makeLog(), onChange: () => changes.push(1), readApp: app === null ? null : () => (typeof app === "function" ? app() : app) });
+  const t = new TodoLists({ ha, log: makeLog(), onChange: () => changes.push(1), readApp: app === null ? null : () => (typeof app === "function" ? app() : app) });
   return { t, ha, changes };
 }
 
@@ -117,7 +117,7 @@ describe("Todos: following the lists", () => {
   });
   it("another subscription error is only logged", async () => {
     const ha = fakeHA({ subscribeError: { code: "not_found", message: "nope" } });
-    const t = new Todos({ ha, log: makeLog(), onChange: () => {} });
+    const t = new TodoLists({ ha, log: makeLog(), onChange: () => {} });
     t.setState("todo.casa", state("Casa"));
     await flushPromises();
     assert.equal(t.log.lines[0][0], "warn");
@@ -498,8 +498,8 @@ describe("todos: the names of the lists as the ResolvIA shows them (1.159.0)", (
     assert.equal(ix.items.find((i) => i.uid === "t1").listName, "Tarefas da casa");
   });
   it("cleanListas: only todo ids with a name, the first of each, a color only in hex", () => {
-    assert.deepEqual(cleanListas([{ id: "todo.a", nome: " A ", cor: "red" }, { id: "todo.a", nome: "B" }, { id: "x", nome: "C" }, { id: "todo.d", nome: "" }, null, { id: "todo.e", nome: "E", cor: "#00ff00" }]), { "todo.a": { nome: "A" }, "todo.e": { nome: "E", cor: "#00ff00" } });
-    assert.deepEqual(cleanListas("x"), {});
+    assert.deepEqual(cleanLists([{ id: "todo.a", nome: " A ", cor: "red" }, { id: "todo.a", nome: "B" }, { id: "x", nome: "C" }, { id: "todo.d", nome: "" }, null, { id: "todo.e", nome: "E", cor: "#00ff00" }]), { "todo.a": { nome: "A" }, "todo.e": { nome: "E", cor: "#00ff00" } });
+    assert.deepEqual(cleanLists("x"), {});
   });
   it("a list unmarked in the ResolvIA (inativas) is left out: not its tasks, nor to add one there", () => {
     const { t, ha } = make({ app: appFile({ listas: [{ id: "todo.compras", nome: "Compras" }], inativas: ["todo.casa", "x.nao"] }) });
@@ -526,8 +526,8 @@ describe("todos: Casa ou Bens (1.76.0)", () => {
   });
 
   it("1.214.0: a cor do cômodo (a do InventarIA, pelo ResolvIA 2.169.0) fica, se for uma da paleta", () => {
-    const lista = [{ id: "coz", nome: "Cozinha", cor: "laranja" }, { id: "qto", nome: "Quarto", cor: "#ff0000" }, { id: "esc", nome: "Escritório", cor: 3 }];
-    const { t } = make({ app: appFile({ comodos: { lista, tarefas: {} } }) });
+    const itemList = [{ id: "coz", nome: "Cozinha", cor: "laranja" }, { id: "qto", nome: "Quarto", cor: "#ff0000" }, { id: "esc", nome: "Escritório", cor: 3 }];
+    const { t } = make({ app: appFile({ comodos: { lista: itemList, tarefas: {} } }) });
     assert.deepEqual(t.app(NOW).comodos.lista, [{ id: "coz", nome: "Cozinha", cor: "laranja" }, { id: "qto", nome: "Quarto" }, { id: "esc", nome: "Escritório" }]);
   });
 });

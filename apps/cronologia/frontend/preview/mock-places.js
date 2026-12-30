@@ -2,7 +2,7 @@
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
 export const mockPlaces = {
-  async lugarDoLocal(local) {
+  async placeOfLocation(local) {
     await wait(300);
     if (/^\d*$/.test(local)) throw new Error("O Google não achou este lugar. Escreva o Local com a rua, o número e a cidade.");
     return { lugar: local, endereco: "Rua das Flores, 120, Centro" };

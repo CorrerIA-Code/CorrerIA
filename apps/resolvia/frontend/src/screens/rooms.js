@@ -6,7 +6,7 @@
 // Mixed into <resolvia-panel>.
 import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
-import { plural, colorById, colorVars, naoSalvou, naoDeu } from "../helpers/util.js";
+import { plural, colorById, colorVars, didNotSave, failedMsg } from "../helpers/util.js";
 import { renderEquipPicker } from "../shared/equip-picker.js";
 
 const icon = (name, cls = "") =>
@@ -51,14 +51,14 @@ export const RoomsMixin = (Base) =>
     // Casa ou Bens: the area Bens of the InventarIA (house, car: what is outside the house) is not a room of the house. The item first says where
     // (Casa or Bens), and only Casa shows the rooms; each one has its own equipment.
     /** The id of the area Bens of the InventarIA (or null). */
-    _bensId() {
+    _assetsId() {
       const b = this._roomList().find((c) => c.tipo === "bens");
       return b ? b.id : null;
     }
 
     /** The rooms of the house (without Bens). */
     _houseRooms() {
-      const b = this._bensId();
+      const b = this._assetsId();
       return this._roomList().filter((c) => c.id !== b);
     }
 
@@ -67,7 +67,7 @@ export const RoomsMixin = (Base) =>
      * rooms. Without the area Bens there is nothing to choose: "casa".
      */
     _whereOf(f) {
-      const b = this._bensId();
+      const b = this._assetsId();
       if (!b || !(this._roomsOn() || this._equipsOn())) return "casa";
       if (f.where) return f.where;
       const ids = this._equipsOn() ? f.equips || [] : [];
@@ -76,13 +76,13 @@ export const RoomsMixin = (Base) =>
     }
 
     /** The form is about a bem. */
-    _inBens(f) {
+    _inAssets(f) {
       return this._whereOf(f) === "bens";
     }
 
     /** Casa | Bens, before the rooms: only when the InventarIA has the area Bens. */
     _renderWhere(f) {
-      const b = this._bensId();
+      const b = this._assetsId();
       if (!b || !(this._roomsOn() || this._equipsOn())) return nothing;
       const now = this._whereOf(f);
       const equips = this._equipsOn() ? f.equips || [] : [];
@@ -94,7 +94,7 @@ export const RoomsMixin = (Base) =>
       };
       // As escolhas como as do Quem faz
       const opt = (id, ic, label) => html`<button class="pick ${now === id ? "on" : ""}" aria-pressed=${now === id ? "true" : "false"} @click=${() => go(id)}>${icon(ic)}<span>${label}</span></button>`;
-      const so = this._soBens() && !this._roomsOn();
+      const so = this._assetsOnly() && !this._roomsOn();
       // Nenhum first, and where a new item starts (the rooms and the items only show after Casa or Bens) 2.93.0: with its title (Onde), so it folds
       // like the other fields ("Onde · Casa")
       return html`<div class="field where-field">
@@ -110,7 +110,7 @@ export const RoomsMixin = (Base) =>
     }
 
     /** Usar bens without Usar equipamentos: the items are only the bens, and the item has Nenhum or Bens. */
-    _soBens() {
+    _assetsOnly() {
       const r = this._rooms;
       return !!(r && r.bens_on && !r.equips_on);
     }
@@ -148,7 +148,7 @@ export const RoomsMixin = (Base) =>
         this._rooms = await this.hass.callWS({ type: "resolvia/equips/set", entity_id: listId, summary, equips: asIds(equips) });
         this.requestUpdate();
       } catch (err) {
-        naoSalvou(this, err, "o equipamento", naoDeu("Não consegui guardar o equipamento.", err));
+        didNotSave(this, err, "o equipamento", failedMsg("Não consegui guardar o equipamento.", err));
       }
     }
 
@@ -162,11 +162,11 @@ export const RoomsMixin = (Base) =>
 
     /** The items for the picker: with the name of their room; with `f`, only those of its side (Casa or Bens). */
     _equipItems(f = null) {
-      const b = this._bensId();
+      const b = this._assetsId();
       const all = this._equipList().map((i) => ({ id: i.id, nome: i.nome, zona: i.zona, roomId: i.comodo, roomName: this._roomName(i.comodo) || "" }));
       if (!f || !b) return all;
-      const bens = this._inBens(f);
-      return all.filter((i) => (i.roomId === b) === bens);
+      const assets = this._inAssets(f);
+      return all.filter((i) => (i.roomId === b) === assets);
     }
 
     /**
@@ -174,18 +174,18 @@ export const RoomsMixin = (Base) =>
      * above (the others apart). With items, the room is theirs (one or several) and is locked.
      */
     _renderEquipField(f) {
-      if (!this._equipsOn() || this._whereOf(f) === "nenhum" || (this._soBens() && !this._inBens(f))) return nothing;
+      if (!this._equipsOn() || this._whereOf(f) === "nenhum" || (this._assetsOnly() && !this._inAssets(f))) return nothing;
       const ids = f.equips || [];
-      const bens = this._inBens(f);
+      const assets = this._inAssets(f);
       // with every room (Todos), the search is the whole house; Bens: the bens
-      const room = bens ? this._bensId() : this._roomsOn() ? (ids.length ? this._roomsOfEquips(ids)[0] || null : this._allRooms(this._pickedRooms(f)) ? null : f.room) : null;
-      return html`<div class="field" data-varios=${bens ? "Vários bens" : "Vários equipamentos"}>
-        <span class="flabel">${icon(bens ? "car" : "package", "lbl-ic")}${bens ? (ids.length > 1 ? "Bens" : "Bem") : ids.length > 1 ? "Equipamentos" : "Equipamento"}</span>
+      const room = assets ? this._assetsId() : this._roomsOn() ? (ids.length ? this._roomsOfEquips(ids)[0] || null : this._allRooms(this._pickedRooms(f)) ? null : f.room) : null;
+      return html`<div class="field" data-varios=${assets ? "Vários bens" : "Vários equipamentos"}>
+        <span class="flabel">${icon(assets ? "car" : "package", "lbl-ic")}${assets ? (ids.length > 1 ? "Bens" : "Bem") : ids.length > 1 ? "Equipamentos" : "Equipamento"}</span>
         ${renderEquipPicker({
           lit: { html, nothing },
           icon,
           items: this._equipItems(f),
-          bens,
+          bens: assets,
           room,
           roomName: room ? this._roomName(room) || "" : "",
           value: ids,
@@ -201,7 +201,7 @@ export const RoomsMixin = (Base) =>
             const next = ids.filter((x) => x !== id);
             // the last one out: the room is free again, starting from the one it had
             const back = this._roomsOfEquips(ids);
-            this._setForm({ equips: next, ...(bens ? { where: "bens" } : {}), ...(!next.length && this._roomsOn() ? { room: back[0] || f.room || null, rooms: back.length ? back : f.room ? [f.room] : [] } : {}) });
+            this._setForm({ equips: next, ...(assets ? { where: "bens" } : {}), ...(!next.length && this._roomsOn() ? { room: back[0] || f.room || null, rooms: back.length ? back : f.room ? [f.room] : [] } : {}) });
           },
         })}
       </div>`;
@@ -229,7 +229,7 @@ export const RoomsMixin = (Base) =>
         this._rooms = await this.hass.callWS({ type: "resolvia/place/move", entity_id: from, summary: fromSummary, to_entity_id: to, to_summary: summary });
         this.requestUpdate();
       } catch (err) {
-        naoSalvou(this, err, "o cômodo", naoDeu("Não consegui guardar o cômodo.", err));
+        didNotSave(this, err, "o cômodo", failedMsg("Não consegui guardar o cômodo.", err));
       }
     }
 
@@ -270,23 +270,23 @@ export const RoomsMixin = (Base) =>
      * A cor do cômodo, a do InventarIA, como as variáveis de uma lista (--c, --ci, --cs); sem ela (um InventarIA antigo), "" (o botão neutro, com a
      * porta).
      */
-    _comodoCor(id) {
+    _roomColor(id) {
       const c = this._roomList().find((x) => x.id === id);
-      const cor = c && colorById(c.cor);
-      return cor ? colorVars(cor, this._dark) : "";
+      const color = c && colorById(c.cor);
+      return color ? colorVars(color, this._dark) : "";
     }
 
     /**
      * O ícone de um lugar, o mesmo no grupo, na etiqueta e no Revisar itens: o carro nos Bens, a casa em Todos os cômodos («*»), a porta num cômodo.
      */
-    _comodoIc(id) {
-      return id === "*" ? "house" : id && id === this._bensId() ? "car" : "door-open";
+    _roomIc(id) {
+      return id === "*" ? "house" : id && id === this._assetsId() ? "car" : "door-open";
     }
 
     /** O botão de um cômodo (o Cômodo do item e o do Alterar N itens): com a cor, o pontinho dela; marcado, tingido. */
     _roomPick(c, on, locked, click) {
-      const cor = this._comodoCor(c.id);
-      return html`<button class="pick room ${cor ? "list" : ""} ${on ? "on" : ""}" style=${cor} aria-pressed=${on ? "true" : "false"} ?disabled=${locked} @click=${click}>${cor ? html`<span class="dot"></span>` : icon("door-open")}<span>${c.nome}</span></button>`;
+      const color = this._roomColor(c.id);
+      return html`<button class="pick room ${color ? "list" : ""} ${on ? "on" : ""}" style=${color} aria-pressed=${on ? "true" : "false"} ?disabled=${locked} @click=${click}>${color ? html`<span class="dot"></span>` : icon("door-open")}<span>${c.nome}</span></button>`;
     }
 
     /** Every room of the house (2 or more; Bens is not one) is in ids? (Todos: a task of the whole house.) */
@@ -302,7 +302,7 @@ export const RoomsMixin = (Base) =>
         this._rooms = await this.hass.callWS({ type: "resolvia/rooms/set", entity_id: listId, summary, rooms: asIds(room) });
         this.requestUpdate();
       } catch (err) {
-        naoSalvou(this, err, "o cômodo", naoDeu("Não consegui guardar o cômodo.", err));
+        didNotSave(this, err, "o cômodo", failedMsg("Não consegui guardar o cômodo.", err));
       }
     }
 
@@ -316,8 +316,8 @@ export const RoomsMixin = (Base) =>
       if (ids.length > 1) return html`<span class="tag room" title=${names}>${icon("door-open")}Vários cômodos</span>`;
       if (!ids.length) return nothing;
       // Na cor do cômodo, como a lista
-      const cor = this._comodoCor(ids[0]);
-      return html`<span class="tag room ${cor ? "cor" : ""}" style=${cor}>${icon(this._comodoIc(ids[0]))}${this._roomName(ids[0])}</span>`;
+      const color = this._roomColor(ids[0]);
+      return html`<span class="tag room ${color ? "cor" : ""}" style=${color}>${icon(this._roomIc(ids[0]))}${this._roomName(ids[0])}</span>`;
     }
 
     /** Item sheet: Cômodo (when on). With equipment, the rooms are those of the items, locked. */
@@ -364,12 +364,12 @@ export const RoomsMixin = (Base) =>
       </div>`;
       // Usar bens: only when the InventarIA uses bens (its Usar bens); also alone, without the rooms and the equipment
       const bon = this._app("bens_on", false) === true; // Off at first
-      const lido = (on || eon || bon) && r.encontrado && !this._roomsBusy; // the InventarIA was read: r.bens says if it has the area
-      const bens =
-        !lido || r.bens
-          ? sw("Usar bens", bon, "Cada item pode ser de um bem, como a casa ou o carro.", (v) => this._toggleBens(v))
+      const readData = (on || eon || bon) && r.encontrado && !this._roomsBusy; // the InventarIA was read: r.bens says if it has the area
+      const assets =
+        !readData || r.bens
+          ? sw("Usar bens", bon, "Cada item pode ser de um bem, como a casa ou o carro.", (v) => this._toggleAssets(v))
           : sw("Usar bens", false, "", () => {}, "O InventarIA não usa bens.", true);
-      const nb = bon ? (r.itens || []).filter((i) => i.comodo === this._bensId()).length : 0;
+      const nb = bon ? (r.itens || []).filter((i) => i.comodo === this._assetsId()).length : 0;
       let state = nothing;
       if (on || eon || bon) {
         const got = [on && nr ? plural(nr, "cômodo", "cômodos") : "", eon && ne ? plural(ne, "equipamento", "equipamentos") : "", !eon && nb ? plural(nb, "bem", "bens") : ""].filter(Boolean).join(" · ");
@@ -388,12 +388,12 @@ export const RoomsMixin = (Base) =>
         ${this._secHead("package", "InventarIA", "Para ligar um item a um cômodo ou a um equipamento da casa.")}
         ${sw("Usar cômodos", on, `Cada item pode ter um cômodo${ai}.`, (v) => this._toggleRooms(v))}
         ${sw("Usar equipamentos", eon, `Cada item pode ser de um equipamento ou móvel${ai}.`, (v) => this._toggleEquips(v))}
-        ${bens}
+        ${assets}
         ${state}
       </div>`;
     }
 
-    async _toggleBens(on) {
+    async _toggleAssets(on) {
       await this._saveAppPrefs({ bens_on: on ? true : null });
       await this._refreshRooms();
     }

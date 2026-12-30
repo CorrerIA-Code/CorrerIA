@@ -1,26 +1,26 @@
 /* Mandar a pergunta e os arquivos à Conversa. */
 import { $ } from "../components/icons.js";
-import { lerNovas } from "../components/news-badge.js";
-import { VOZ, chaveDaVoz, vozAlta } from "../components/voice.js";
-import { abrirCupomNfce, ehCupomNfce } from "../core/panel-messages.js";
+import { readNew } from "../components/news-badge.js";
+import { VOICE_PT, voiceKey, aloud } from "../components/voice.js";
+import { openNfceReceipt, isNfceCoupon } from "../core/panel-messages.js";
 import { render } from "../core/render.js";
-import { S, SEM_SESSAO } from "../core/state.js";
-import { armarRecolher, ytPedido } from "../screens/full-screen.js";
+import { S, NO_SESSION } from "../core/state.js";
+import { armCollapse, ytRequest } from "../screens/full-screen.js";
 import { toast } from "../shared/toast.js";
-import { api, pedir } from "./server.js";
+import { api, askFor } from "./server.js";
 
 // No app do Home Assistant no Android, o Escolher fotos é de uma em uma (escolhendo várias, ele não entrega nenhuma). O Escolher arquivo
 // também escolhe vários; no app do Android, os dois de um em um, com o Adicionar mais embaixo
 if (/Home Assistant\//.test(navigator.userAgent) && /Android/.test(navigator.userAgent)) ['ch-galeria', 'ch-arquivo'].forEach(id => { const g = document.getElementById(id); if (g) g.multiple = false; });
 // Até 6 fotos (ou arquivos) por mensagem
-export const MAX_ANEXOS = 6;
-export function poeAnexo(a) {
-  if (S.ch.anexos.length >= MAX_ANEXOS) { toast(`Até ${MAX_ANEXOS} arquivos por mensagem.`); return false; }
+export const MAX_ATTACHMENTS = 6;
+export function putAttachment(a) {
+  if (S.ch.anexos.length >= MAX_ATTACHMENTS) { toast(`Até ${MAX_ATTACHMENTS} arquivos por mensagem.`); return false; }
   S.ch.anexos.push(a);
   return true;
 }
 // a foto com até 1600 px, em JPEG (como a da câmera); a que não abre fica como veio
-export function encolher(b64) {
+export function shrink(b64) {
   return new Promise(ok2 => {
     const im = new Image();
     im.onload = () => {
@@ -37,7 +37,7 @@ export function encolher(b64) {
   });
 }
 // A miniatura da foto (96 px, JPEG), para a conversa mostrar qual foto foi; um PDF ou uma foto que não abre: nenhuma
-function miniatura(b64) {
+function thumbnail(b64) {
   return new Promise(ok2 => {
     if (!/^data:image\//.test(String(b64 || ''))) return ok2('');
     const im = new Image();
@@ -56,13 +56,13 @@ function miniatura(b64) {
 }
 
 // Enquanto a IA trabalha, a tela pergunta o passo de agora («Consultando o InventarIA…») e escreve ao lado dos pontos
-let relogioPasso = 0;
-function seguirPasso(liga) {
-  clearInterval(relogioPasso);
+let stepClock = 0;
+function followStep(turnsOn) {
+  clearInterval(stepClock);
   S.ch.passo = '';
-  if (!liga) return;
-  relogioPasso = setInterval(() => {
-    pedir('conversa/passo', { cache: 'no-store', priority: 'low' }).then(r => {
+  if (!turnsOn) return;
+  stepClock = setInterval(() => {
+    askFor('conversa/passo', { cache: 'no-store', priority: 'low' }).then(r => {
       if (!S.ch.enviando) return;
       S.ch.passo = r.passo || '';
       const e = $('#ch-passo');
@@ -73,72 +73,72 @@ function seguirPasso(liga) {
 
 // a conversa da tela mudou (Nova conversa, abrir, apagar) com uma resposta a caminho: o servidor grava a resposta na conversa em que a
 // pergunta foi feita, e a tela não a desenha por cima da que está aberta agora
-export function trocou() { S.ch.troca = (S.ch.troca || 0) + 1; }
+export function replaced() { S.ch.troca = (S.ch.troca || 0) + 1; }
 
 /* A resposta que se perde no caminho (o celular bloqueou com a IA pensando, a rede trocou, o túnel cortou a espera): o servidor já fez o que foi
    pedido e guardou. A tela manda de novo, com o mesmo número, e ele faz uma vez só (o only_once.py): a mensagem não entra em dobro, e a ronda não pula
    etapa. Se nem assim vier, o texto volta para o campo, e o Enviar leva o mesmo número. Trocou de conversa no meio: não manda mais (iria para a
    conversa nova) */
-const CH_ESPERAS = [600, 1800, 4000];
-let chPerdida = null;  // {oQue, pedido}: o que ficou sem resposta
-export async function chMandar(rota, corpo) {
-  const c = S.ch, troca = c.troca;
-  const oQue = JSON.stringify([rota, c.conversa, corpo], (k, v) => (typeof v === 'string' && v.length > 4000 ? v.length + v.slice(-80) : v));  // um arquivo, pelo tamanho e o fim
-  const pedido = chPerdida && chPerdida.oQue === oQue ? chPerdida.pedido : Date.now().toString(36) + Math.random().toString(36).slice(2);
+const CH_WAITS = [600, 1800, 4000];
+let lostCh = null;  // {oQue, pedido}: o que ficou sem resposta
+export async function chSend(route, body) {
+  const c = S.ch, swap = c.troca;
+  const whatItIs = JSON.stringify([route, c.conversa, body], (k, v) => (typeof v === 'string' && v.length > 4000 ? v.length + v.slice(-80) : v));  // um arquivo, pelo tamanho e o fim
+  const request = lostCh && lostCh.oQue === whatItIs ? lostCh.pedido : Date.now().toString(36) + Math.random().toString(36).slice(2);
   for (let i = 0; ; i++) {
     try {
-      const r = await api.post(rota, { ...corpo, pedido });
-      chPerdida = null;
+      const r = await api.post(route, { ...body, pedido: request });
+      lostCh = null;
       return r;
     } catch (err) {
-      chPerdida = err.caiu ? { oQue, pedido } : null;
-      if (!err.caiu || err.message === SEM_SESSAO || i >= CH_ESPERAS.length || c.troca !== troca) throw err;
-      await new Promise(foi => setTimeout(foi, CH_ESPERAS[i]));
+      lostCh = err.caiu ? { oQue: whatItIs, pedido: request } : null;
+      if (!err.caiu || err.message === NO_SESSION || i >= CH_WAITS.length || c.troca !== swap) throw err;
+      await new Promise(wasDone => setTimeout(wasDone, CH_WAITS[i]));
     }
   }
 }
 
-export async function enviarConversa(texto, para, desfazer, falada) {
+export async function sendConversation(text, to, undo, voiced) {
   const c = S.ch;
-  texto = String(texto == null ? c.texto : texto).trim();
-  if ((!texto && !c.anexos.length) || c.enviando) return;
-  if (S.cheia && !c.anexos.length && ehCupomNfce(texto)) {
+  text = String(text == null ? c.texto : text).trim();
+  if ((!text && !c.anexos.length) || c.enviando) return;
+  if (S.cheia && !c.anexos.length && isNfceCoupon(text)) {
     c.texto = '';
     render();
-    abrirCupomNfce(texto, true);
+    openNfceReceipt(text, true);
     return;
   }
-  const anexos = c.anexos, ult = (c.msgs || []).filter(m => !m.gov).pop();  // O e-mail que chegou depois não tira o código
-  const mudanca = ult && ult.confirmar && ult.mudanca;  // O Sim diz de qual mudança é (a mesma pessoa em duas telas)
+  const attachments = c.anexos, last = (c.msgs || []).filter(m => !m.gov).pop();  // O e-mail que chegou depois não tira o código
+  const changeInfo = last && last.confirmar && last.mudanca;  // O Sim diz de qual mudança é (a mesma pessoa em duas telas)
   c.enviando = true;
-  for (const a of anexos) if (!a.mini) a.mini = await miniatura(a.b64);
-  const nome = anexos.length === 1 ? anexos[0].nome : anexos.length ? `${anexos.length} ${anexos.every(a => /^data:image\//.test(a.b64)) ? 'fotos' : 'arquivos'}` : '';
-  c.msgs = (c.msgs || []).concat([{ papel: 'eu', texto, anexo: nome, mini: anexos.length ? anexos[0].mini : '', ...(anexos.length > 1 ? { minis: anexos.map(a => a.mini).filter(Boolean) } : {}) }]);
+  for (const a of attachments) if (!a.mini) a.mini = await thumbnail(a.b64);
+  const name = attachments.length === 1 ? attachments[0].nome : attachments.length ? `${attachments.length} ${attachments.every(a => /^data:image\//.test(a.b64)) ? 'fotos' : 'arquivos'}` : '';
+  c.msgs = (c.msgs || []).concat([{ papel: 'eu', texto: text, anexo: name, mini: attachments.length ? attachments[0].mini : '', ...(attachments.length > 1 ? { minis: attachments.map(a => a.mini).filter(Boolean) } : {}) }]);
   c.texto = ''; c.anexos = []; c.enviando = true;
-  VOZ.calar();
-  const troca = c.troca;  // trocou de conversa no meio, a resposta fica na de antes (o servidor) e não vem para esta
+  VOICE_PT.calar();
+  const swap = c.troca;  // trocou de conversa no meio, a resposta fica na de antes (o servidor) e não vem para esta
   render();
   try {
-    seguirPasso(true);
+    followStep(true);
     // As fotos vão todas juntas (até 6); uma só continua como antes
-    const r = await chMandar('conversa', { texto, ...(anexos.length === 1 ? { anexo: anexos[0] } : anexos.length ? { anexos } : {}), ...(para ? { para } : {}), ...(desfazer ? { desfazer: true } : {}), ...(mudanca ? { mudanca } : {}) });
+    const r = await chSend('conversa', { texto: text, ...(attachments.length === 1 ? { anexo: attachments[0] } : attachments.length ? { anexos: attachments } : {}), ...(to ? { para: to } : {}), ...(undo ? { desfazer: true } : {}), ...(changeInfo ? { mudanca: changeInfo } : {}) });
     if (r.aviso) toast(r.aviso);
-    if (c.troca === troca) {
+    if (c.troca === swap) {
       c.msgs = r.mensagens || [];
       c.conversa = r.conversa || null;
       if (r.ronda) c.ronda = r.ronda.ativa || null;
-      const dita = c.msgs.filter(m => !m.gov).pop();  // Quem perguntou falando ouve a resposta
-      if (falada && vozAlta() && VOZ.tem() && dita && dita.papel === 'ia') VOZ.falar(chaveDaVoz(dita), dita.texto);
+      const spoken = c.msgs.filter(m => !m.gov).pop();  // Quem perguntou falando ouve a resposta
+      if (voiced && aloud() && VOICE_PT.tem() && spoken && spoken.papel === 'ia') VOICE_PT.falar(voiceKey(spoken), spoken.texto);
     }
     c.lista = undefined;  // a lista muda (a conversa nova entra, a de agora sobe)
   } catch (err) {
-    if (c.troca === troca) { c.msgs = c.msgs.slice(0, -1); c.texto = texto; c.anexos = anexos; }
+    if (c.troca === swap) { c.msgs = c.msgs.slice(0, -1); c.texto = text; c.anexos = attachments; }
     toast(err.message);
   }
   c.enviando = false;
-  if (c.troca === troca) lerNovas(true);  // A pessoa viu a resposta chegar: lida, mesmo que saia na hora
-  seguirPasso(false);
+  if (c.troca === swap) readNew(true);  // A pessoa viu a resposta chegar: lida, mesmo que saia na hora
+  followStep(false);
   render();
-  armarRecolher();
-  ytPedido();  // «toca no YouTube…» abre na hora
+  armCollapse();
+  ytRequest();  // «toca no YouTube…» abre na hora
 }

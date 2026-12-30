@@ -10,7 +10,7 @@ const WD = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 // the generic names; each app gives its own (kinds), that say what each one is and where it comes from
 const KIND = { mensagem: "Mensagens", fotos: "Fotos", sugestao: "Sugestões", conversa: "Conversa por chat", anexo: "Anexos", arquivo: "Arquivos pelo CorrerIA" };
 // (só o texto; os nomes no código ficam)
-const RESULT = { erro: "erro", cota: "recusado pelo limite", formato: "resposta fora do formato" };
+const RESULT = { erro: "erro", cota: "recusado pelo limite", formato: "resposta que não deu para ler" };
 const pad = (n) => String(n).padStart(2, "0");
 const ymdOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const dayOf = (s) => {
@@ -33,7 +33,7 @@ const costTile = (k, v) =>
 /** 850 tokens, 1,2 mil tokens. */
 export const kTokens = (n) => (n >= 1000 ? `${n1(n / 1000)} mil` : String(Math.round(n || 0)));
 const calls = (n) => `${n} ${n === 1 ? "pedido" : "pedidos"}`;
-// the Claude, the Gemini and the ChatGPT of the CorrerIA (shared/correria.js, CENTRAL_IAS): the same name in every app
+// the Claude, the Gemini and the ChatGPT of the CorrerIA (shared/correria.js, HUB_AIS): the same name in every app
 const CENTRAL = { "correria.claude": "Claude pelo CorrerIA", "correria.gemini": "Gemini pelo CorrerIA", "correria.chatgpt": "ChatGPT pelo CorrerIA", "correria.openrouter": "OpenRouter pelo CorrerIA" };
 /** The id of the AI chosen, in words, when it is not in the list any more: the ones of the CorrerIA (correria.claude: Claude
  *  pelo CorrerIA) and one that left Home Assistant, its code written as a name (ai_task.google_ai_task: Google AI Task). */
@@ -69,7 +69,7 @@ let whereOpen = false;
 // no computador, os Últimos pedidos ficam na coluna da direita, abertos de início; depois, como a pessoa deixou (só a sessão lembra)
 let lastOpen = null;
 const DESK = "(min-width: 1000px)";
-function provider(ids, names = {}) {
+function providerName(ids, names = {}) {
   const j = ids.filter((id) => !CENTRAL[id]).map((id) => `${id} ${names[id] || ""}`).join(" ").toLowerCase();
   const found = PROVIDERS.filter(([re]) => re.test(j)).map(([, note]) => html`<p class="uso-note">${note()}</p>`);
   // the key is the CorrerIA's: the use and the limit of each app are there
@@ -105,8 +105,8 @@ export function usagePanel({ u, day, onDay, head, app, using = "", names = {}, k
   // the AIs of the month and of the week, and the ones in use; with the ones in use all by the central of the CorrerIA
   // (Claude, Gemini e ChatGPT pelo CorrerIA), only its line: the calls of before with the key of the app do not count: only
   // the note at the end stays
-  const em = [].concat(using).filter(Boolean);
-  const ids = em.length && em.every((id) => CENTRAL[id]) ? em : [...Object.keys((u.mes && u.mes.ias) || {}), ...Object.keys((u.semana && u.semana.ias) || {}), ...em].filter(Boolean);
+  const at = [].concat(using).filter(Boolean);
+  const ids = at.length && at.every((id) => CENTRAL[id]) ? at : [...Object.keys((u.mes && u.mes.ias) || {}), ...Object.keys((u.semana && u.semana.ias) || {}), ...at].filter(Boolean);
   const last = u.ultimas || [];
   return html`<div class="panel uso-panel" id="uso-ia">
     ${head}
@@ -126,7 +126,7 @@ export function usagePanel({ u, day, onDay, head, app, using = "", names = {}, k
         html`${subTitle("wallet", "Custo pelo CorrerIA")}
           <div class="uso-tiles">${costTile("Hoje", u.hoje.custo_usd)}${costTile("7 dias", u.semana && u.semana.custo_usd)}${costTile("Este mês", u.mes.custo_usd)}</div>`
       : nothing}
-    ${provider(ids, names)}
+    ${providerName(ids, names)}
     </div><div class="uso-cons">
     <details class="uso-ult" ?open=${lastOpen ?? (typeof matchMedia === "function" && matchMedia(DESK).matches)} @toggle=${(e) => (lastOpen = e.target.open)}>
       <summary>${chevron}<svg class="ic-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS.clock)}</svg>Últimos pedidos${last.length ? ` (${last.length})` : ""}</summary>

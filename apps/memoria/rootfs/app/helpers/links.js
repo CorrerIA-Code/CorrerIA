@@ -9,32 +9,32 @@ const TRAIL = /[.,;:!?…'"»”’*]$/;
 const LINK_RE = /\[([^[\]\n]{1,200})\]\((https?:\/\/[^\s()<>]+(?:\([^\s()<>]*\)[^\s()<>]*)*)\)|((?:https?:\/\/|www\.)[^\s<>"]+)|\[Foto ([a-z0-9]{7}[hvq])\](?!\()/gi;
 
 // A foto da folha, no lugar em que ela aparece: «[Foto ab12cd3h]» (data/photos.js). Um link com esse nome continua um link.
-export const FOTO_ID = /^[a-z0-9]{7}[hvq]$/;
-const FOTO = "\\[Foto ([a-z0-9]{7}[hvq])\\](?!\\()";
+export const PHOTO_ID = /^[a-z0-9]{7}[hvq]$/;
+const PHOTO = "\\[Foto ([a-z0-9]{7}[hvq])\\](?!\\()";
 
 /** Os ids das fotos de um texto, na ordem em que aparecem. */
-export const fotosDe = (text) => [...String(text || "").matchAll(new RegExp(FOTO, "g"))].map((m) => m[1]);
+export const photosOf = (text) => [...String(text || "").matchAll(new RegExp(PHOTO, "g"))].map((m) => m[1]);
 /** Como a foto fica escrita na folha. */
-export const marcaDaFoto = (id) => `[Foto ${id}]`;
+export const photoMark = (id) => `[Foto ${id}]`;
 
 /** O que se sabe de cada foto desta folha (page.fotos, ai/look-at-photos.js), só o das que estão nela e limpo: {id: texto}. */
-export const MAX_DITO = 600;
-export const ditoLimpo = (s) => String(s || "").replace(/\s+/g, " ").trim().slice(0, MAX_DITO);
-export function ditosDe(p) {
+export const MAX_SAID = 600;
+export const cleanSpoken = (s) => String(s || "").replace(/\s+/g, " ").trim().slice(0, MAX_SAID);
+export function spokenOf(p) {
   const f = p && p.fotos && typeof p.fotos === "object" ? p.fotos : {};
-  return Object.fromEntries(fotosDe(p && p.text).filter((id) => typeof f[id] === "string").map((id) => [id, ditoLimpo(f[id])]));
+  return Object.fromEntries(photosOf(p && p.text).filter((id) => typeof f[id] === "string").map((id) => [id, cleanSpoken(f[id])]));
 }
 /** O mesmo num texto só, para a busca. */
-export const ditoDasFotos = (p) => (p.fotos ? Object.values(ditosDe(p)).filter(Boolean).join(" · ") : "");
+export const saidOfPhotos = (p) => (p.fotos ? Object.values(spokenOf(p)).filter(Boolean).join(" · ") : "");
 
 /** O texto sem as fotos: a linha que só tinha fotos sai inteira. */
-export function semFotos(text) {
+export function noPhotos(text) {
   const s = String(text || "");
   if (!s.includes("[Foto ")) return s;
   return s
     .split("\n")
     .flatMap((l) => {
-      const r = l.replace(new RegExp(` ?${FOTO}`, "g"), "");
+      const r = l.replace(new RegExp(` ?${PHOTO}`, "g"), "");
       return r !== l && !r.trim() ? [] : [r];
     })
     .join("\n");
@@ -102,10 +102,10 @@ export function shortUrl(url) {
   const host = u.host.replace(/^www\./, "");
   const q = ["q", "query", "search_query", "p", "k"].map((k) => u.searchParams.get(k)).find((v) => v && v.trim());
   if (q) return clip(`${host} · ${q.trim().replace(/\s+/g, " ")}`, 40);
-  const segs = u.pathname.split("/").filter(Boolean).map(decode);
-  if (!segs.length) return clip(host + (u.search || u.hash ? "/…" : ""), 36);
+  const secsList = u.pathname.split("/").filter(Boolean).map(decode);
+  if (!secsList.length) return clip(host + (u.search || u.hash ? "/…" : ""), 36);
   // the last part of the path says the most (the article, the video, the recipe)
-  const label = segs.length > 1 ? `${host}/…/${segs[segs.length - 1]}` : `${host}/${segs[0]}`;
+  const label = secsList.length > 1 ? `${host}/…/${secsList[secsList.length - 1]}` : `${host}/${secsList[0]}`;
   return clip(label + (label.length < 36 && (u.search || u.hash) ? "…" : ""), 36);
 }
 
@@ -128,7 +128,7 @@ export function parseLinks(text) {
     let url = null;
     let name = "";
     if (m[4]) {
-      if (!fotosDe(m[0]).length) continue; // «[FOTO …]» com outra letra não é a marca
+      if (!photosOf(m[0]).length) continue; // «[FOTO …]» com outra letra não é a marca
       pushText(start);
       out.push({ type: "foto", id: m[4], start, end });
       from = end;
@@ -169,8 +169,8 @@ export const hasLinks = (text) => parseLinks(text).some((p) => p.type !== "text"
  */
 export function linksToText(text, { domain = false, marks = false } = {}) {
   // Sem as fotos; o texto que só tem fotos se lê «Foto» (o nome da folha na lista, no Buscar e no sensor)
-  const s = semFotos(text);
-  if (!s.trim() && fotosDe(text).length) return "Foto";
+  const s = noPhotos(text);
+  if (!s.trim() && photosOf(text).length) return "Foto";
   // Without the marks of the bold and of the colors (format.js); marks: with them, for the CronologIA
   return parseLinks(s)
     .map((p) => (p.type === "text" ? (marks ? p.text : stripFormat(p.text)) : p.name ? (domain ? `${p.name} (${domainOf(p.url)})` : p.name) : p.label))
@@ -187,7 +187,7 @@ export function normalizeUrl(input) {
 }
 
 /** The link as it is kept in the sheet: [Nome](https://…), or just the address without a name. */
-export function linkMarkdown(url, name = "") {
+export function markdownLink(url, name = "") {
   const n = String(name || "").replace(/[[\]]/g, "").replace(/\s+/g, " ").trim().slice(0, MAX_NAME);
   return n ? `[${n}](${String(url).replace(/\(/g, "%28").replace(/\)/g, "%29")})` : url;
 }

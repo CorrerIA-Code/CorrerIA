@@ -8,10 +8,10 @@ const appSrc = fs.readFileSync(path.join(root, "frontend/src/core/memoria-app.js
 const cssSrc = fs.readFileSync(path.join(root, "frontend/src/styles/styles.js"), "utf8");
 
 test("Seu dia marca horários passados mesmo sem horário ativo (cur === null)", () => {
-  const sec = appSrc.slice(appSrc.indexOf("const diaShut ="), appSrc.indexOf("\n  }\n", appSrc.indexOf("const diaShut =")));
+  const sec = appSrc.slice(appSrc.indexOf("const dayShut ="), appSrc.indexOf("\n  }\n", appSrc.indexOf("const dayShut =")));
   assert.match(sec, /const\s*\{\s*min,\s*cur\s*\}\s*=\s*this\._slot\(\)/);
   assert.match(sec, /const\s+isCur\s*=\s*!!cur\s*&&\s*cur\.min\s*===\s*g\.min/);
-  assert.match(sec, /const\s+passou\s*=\s*!isCur\s*&&\s*g\.min\s*<\s*min/);
+  assert.match(sec, /const\s+passed\s*=\s*!isCur\s*&&\s*g\.min\s*<\s*min/);
 });
 
 test("Janelas têm divisória fina separando campos fixos de campos dobráveis", () => {

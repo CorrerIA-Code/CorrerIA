@@ -12,21 +12,21 @@ from services import ratings  # noqa: E402
 
 @unittest.skipIf(T.sync_playwright is None, "sem o playwright")
 class Ratings(unittest.TestCase):
-    setUpClass = classmethod(T.TestTela.setUpClass.__func__)
-    tearDownClass = classmethod(T.TestTela.tearDownClass.__func__)
-    casa = I.Ingresso.casa
-    abrir = M.Mais.abrir
+    setUpClass = classmethod(T.TestScreen.setUpClass.__func__)
+    tearDownClass = classmethod(T.TestScreen.tearDownClass.__func__)
+    home = I.Ticket.home
+    open_ = M.More.open_
 
     def setUp(self):
-        I.Ingresso.setUp(self)
+        I.Ticket.setUp(self)
         self.api = D.FakeOmdb()
-        self.addCleanup(self.api.fechar)
+        self.addCleanup(self.api.close)
         for target, name, value in ((S, "OMDB_API", self.api.url), (support.TMDB, "imdb", {"101": "tt0000101"})):
             p = mock.patch.object(target, name, value)
             p.start()
             self.addCleanup(p.stop)
         ratings.save_key({"chave": ""})
-        self.casa(I.filme(1, "Rio Lua", tmdb=101, original="Moon River"))
+        self.home(I.movie(1, "Rio Lua", tmdb=101, original="Moon River"))
 
     def photo(self, pg, name):
         if os.environ.get("ODISSEIA_FOTOS"):
@@ -41,7 +41,7 @@ class Ratings(unittest.TestCase):
         for width, theme in ((320, "dark"), (390, "light"), (1280, "dark")):
             with self.subTest(width=width):
                 ratings.save_key({"chave": ""})
-                pg = self.abrir(width, theme)
+                pg = self.open_(width, theme)
                 pg.click("[data-v=mais] >> visible=true")
                 pg.click("#app [data-a=ir-config]")
                 pg.click("[data-a=aba][data-v=integracoes]")
@@ -77,12 +77,12 @@ class Ratings(unittest.TestCase):
                 self.photo(pg, f"sheet-{width}")
 
     def test_without_key_or_answer(self):
-        pg = self.abrir()
+        pg = self.open_()
         self.sheet(pg)
         self.assertEqual(pg.locator("text=Notas do público e da crítica").count(), 0, "sem a chave, some")
         ratings.save_key({"chave": D.KEY})
         self.api.reply = (503, "x")
-        pg = self.abrir()
+        pg = self.open_()
         self.sheet(pg)
         pg.wait_for_selector("text=A OMDb não respondeu. Tente de novo daqui a pouco.", state="attached")
 

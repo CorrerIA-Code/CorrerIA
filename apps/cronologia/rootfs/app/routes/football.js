@@ -7,7 +7,7 @@ export const footballRoutes = {
     return this.result(id, football.state());
   },
 
-  // Só quem administra (SO_QUEM_ADMINISTRA, no session.js)
+  // Só quem administra (ADMINS_ONLY, no session.js)
   async "cronologia/football/key"(id, type, msg) {
     return this.result(id, await football.saveKey(msg.key));
   },

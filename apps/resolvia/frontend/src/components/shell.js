@@ -1,25 +1,25 @@
 // A moldura do app: a barra de baixo, a lateral, o alto da tela, a marca, o botão de adicionar e os avisos. Mixed into <resolvia-panel>.
 import { html, nothing } from "../../vendor/lit-all.min.js";
-import { BUSCA_NADA, temTudo } from "../shared/search.js";
+import { SEARCH_NOTHING, hasAll } from "../shared/search.js";
 import { colorVars, fold, plural, greeting } from "../helpers/util.js";
-import { VERSION, JANELAS_LARGAS } from "../core/labels.js";
-import { icon, IN_MORE, LADO_CURTO, store } from "../core/keys.js";
+import { VERSION, WIDE_DIALOGS } from "../core/labels.js";
+import { icon, IN_MORE, SHORT_SIDE, store } from "../core/keys.js";
 import { ShellBase } from "../shared/shell.js";
 
 // O título de cada tela com o ícone (o da aba de baixo ou o da linha do Mais), como as seções
 const PAGE_IC = { Agora: "clock", Tarefas: "square-check-big", Catálogo: "list-todo", Mais: "ellipsis", Listas: "list-checks", "Gráficos": "chart-column", "Configurações": "settings-2", Sobre: "info", "Relatório": "clipboard-list" };
 /** O que o número em vermelho do Agora diz a quem ouve a tela. */
-const precisam = (n) => `${plural(n, "item precisa", "itens precisam")} de atenção`;
+const theyNeed = (n) => `${plural(n, "item precisa", "itens precisam")} de atenção`;
 
 export const ShellMixin = (Base) => class extends ShellBase(Base) {
   get _version() {
     return VERSION;
   }
-  get _atalho() {
+  get _shortcut() {
     return this.hass && this.hass.resolvia && this.hass.resolvia.atalho;
   }
-  _guardaLado(curto) {
-    store.set(LADO_CURTO, curto);
+  _storesSide(short) {
+    store.set(SHORT_SIDE, short);
   }
 
   _showToast(text, action = null) {
@@ -30,34 +30,34 @@ export const ShellMixin = (Base) => class extends ShellBase(Base) {
 
   /** O Adicionar do meio (e o da barra lateral): o app sabe onde está; em Mais › Listas, uma lista nova; no resto, um item. */
   _addHere(view) {
-    if (view.name === "consertos" && this._consertosOn()) return this._abreConserto();
-    if (this._addLista(view)) return this._newList();
+    if (view.name === "consertos" && this._repairsOn()) return this._openRepair();
+    if (this._addList(view)) return this._newList();
     return this._openAdd(view.name === "list" ? view.id : null);
   }
 
   /** O + cria uma lista: em Mais › Listas e em toda tela, enquanto a casa não tem nenhuma. */
-  _addLista(view) {
+  _addList(view) {
     return (view.name === "listas" || !this._L.length) && this._canNewList();
   }
 
   /** O que o _addHere cria na tela (o title do Adicionar do alto e do + da barra). */
-  _addNome(view) {
-    if (view.name === "consertos" && this._consertosOn()) return "Novo conserto";
-    return this._addLista(view) ? "Nova lista" : "Novo item";
+  _addName(view) {
+    if (view.name === "consertos" && this._repairsOn()) return "Novo conserto";
+    return this._addList(view) ? "Nova lista" : "Novo item";
   }
 
   /**
-   * Na tela, sempre Adicionar; o nome do botão (o aria-label) começa por ele, como o botaoAdicionar do CorrerIA: «Adicionar: novo item», «Adicionar:
+   * Na tela, sempre Adicionar; o nome do botão (o aria-label) começa por ele, como o addButton do CorrerIA: «Adicionar: novo item», «Adicionar:
    * nova lista».
    */
-  _addRotulo(view) {
-    return `Adicionar: ${this._addNome(view).toLowerCase()}`;
+  _addButtonLabel(view) {
+    return `Adicionar: ${this._addName(view).toLowerCase()}`;
   }
 
-  _renderNav(view, atencao = this._agoraAtencao()) {
+  _renderNav(view, attention = this._nowAttention()) {
     const cur = view.name === "list" ? "lists" : IN_MORE.includes(view.name) ? "more" : view.name;
     const tab = (name, path, label, ic, badge = 0) => html`
-      <button class="tab ${cur === name ? "on" : ""}" @click=${() => this._goTab(path)} aria-label=${badge ? `${label}: ${precisam(badge)}` : label}>
+      <button class="tab ${cur === name ? "on" : ""}" @click=${() => this._goTab(path)} aria-label=${badge ? `${label}: ${theyNeed(badge)}` : label}>
         ${icon(ic)}<span>${label}</span>
         ${badge ? html`<span class="badge">${badge > 99 ? "99+" : badge}</span>` : nothing}
       </button>
@@ -65,8 +65,8 @@ export const ShellMixin = (Base) => class extends ShellBase(Base) {
     return html`
       <nav>
         <div class="tabs">
-          ${tab("home", "", "Agora", "clock", atencao)} ${tab("search", "/buscar", "Tarefas", "square-check-big")}
-          <button class="tab fab" @click=${() => this._addHere(view)} aria-label=${this._addRotulo(view)} title=${this._addNome(view)}>
+          ${tab("home", "", "Agora", "clock", attention)} ${tab("search", "/buscar", "Tarefas", "square-check-big")}
+          <button class="tab fab" @click=${() => this._addHere(view)} aria-label=${this._addButtonLabel(view)} title=${this._addName(view)}>
             <span class="pill">${icon("plus")}</span>
           </button>
           ${/* O nome na tela; o caminho fica */ ""}${tab("lists", "/minhas-listas", "Catálogo", "list-checks")} ${tab("more", "/mais", "Mais", "ellipsis")}
@@ -79,19 +79,19 @@ export const ShellMixin = (Base) => class extends ShellBase(Base) {
    * Computador (1000 px ou mais): a barra lateral no lugar das abas de baixo, como no
    * InventarIA. Adicionar, as seções e as listas com o que falta em cada uma.
    */
-  _renderSide(view, atencao = this._agoraAtencao()) {
+  _renderSide(view, attention = this._nowAttention()) {
     const lists = this._byPending(this._visible());
     const sideQ = fold((this._sideQ || "").trim());
-    const sideShown = lists.filter((l) => temTudo(l.name, sideQ));
+    const sideShown = lists.filter((l) => hasAll(l.name, sideQ));
     const cur = view.name === "graficos" || view.name === "relatorio" ? view.name : IN_MORE.includes(view.name) ? "more" : view.name;
     // O data-caminho do new-tab.js
     const item = (name, path, label, ic, badge = 0, key = "") => html`<button class="side-link" data-caminho=${path || "/"} aria-current=${cur === name ? "page" : "false"} @click=${() => this._goTab(path)} title=${this._ladoCurto ? label : nothing}>
-      ${icon(ic)}<span>${label}</span>${badge ? html`<span class="side-badge" aria-label=${precisam(badge)}>${badge > 99 ? "99+" : badge}</span>` : nothing}${key ? html`<kbd>${key}</kbd>` : nothing}
+      ${icon(ic)}<span>${label}</span>${badge ? html`<span class="side-badge" aria-label=${theyNeed(badge)}>${badge > 99 ? "99+" : badge}</span>` : nothing}${key ? html`<kbd>${key}</kbd>` : nothing}
     </button>`;
     return html`<aside class="side" aria-label="Navegação">
-      <div class="side-alto">${this._marca("side-brand", this._ladoCurto)}${this._dobraLado()}</div>
+      <div class="side-alto">${this._brand("side-brand", this._ladoCurto)}${this._foldsSide()}</div>
       <div class="side-nav">
-        ${item("home", "", "Agora", "clock", atencao)} ${item("search", "/buscar", "Tarefas", "square-check-big", 0, "/")}
+        ${item("home", "", "Agora", "clock", attention)} ${item("search", "/buscar", "Tarefas", "square-check-big", 0, "/")}
         ${item("lists", "/minhas-listas", "Catálogo", "list-checks")}
         ${'' /* Na barra lateral também */}
         ${item("graficos", "/graficos", "Gráficos", "chart-column")}
@@ -103,7 +103,7 @@ export const ShellMixin = (Base) => class extends ShellBase(Base) {
             ${'' /* O Procurar das listas; à vista também com uma lista só */}
             <label class="side-busca">${icon("search")}<input type="search" placeholder="Procurar" aria-label="Procurar lista" .value=${this._sideQ || ""} @input=${(e) => (this._sideQ = e.target.value)} /></label>
             <div class="side-lists" data-resultados>
-              ${sideShown.length ? nothing : html`<p class="side-vazio">${BUSCA_NADA}</p>`}
+              ${sideShown.length ? nothing : html`<p class="side-vazio">${SEARCH_NOTHING}</p>`}
               ${sideShown.map(
                 (l) => html`<button class="side-list" data-resultado data-caminho=${`/lista/${l.id}`} aria-current=${view.name === "list" && view.id === l.id ? "page" : "false"} style=${colorVars(l.color, this._dark)} @click=${() => this._go(`/lista/${l.id}`)}>
                   ${l.icon ? html`<span class="side-tile">${icon(l.icon)}</span>` : html`<span class="side-tile sem"></span>`}<span class="sl-name">${l.name}</span><span class="sl-num">${l.pending || ""}</span>
@@ -123,7 +123,7 @@ export const ShellMixin = (Base) => class extends ShellBase(Base) {
     return html`<div class="top-acts">
       ${this._renderChatBtn()}${this._renderMicBtn()}
       ${'' /* Dentro de uma lista, nela, como o + da barra. O mesmo _addHere do + (em Mais › Listas, uma lista nova) */}
-      <button class="btn nova sm" aria-label=${this._addRotulo(this._view())} title=${this._addNome(this._view())} @click=${() => this._addHere(this._view())}>${icon("plus")}Adicionar</button>
+      <button class="btn nova sm" aria-label=${this._addButtonLabel(this._view())} title=${this._addName(this._view())} @click=${() => this._addHere(this._view())}>${icon("plus")}Adicionar</button>
     </div>`;
   }
 
@@ -131,19 +131,19 @@ export const ShellMixin = (Base) => class extends ShellBase(Base) {
    * up: a screen of Mais, with "‹ Mais" above the title, like the InventarIA; "lateral": one that is also a line of the sidebar (the Gráficos, the
    * Relatório), whose ‹ Mais hides with the sidebar on screen. ola: sem o «Olá, Ana» no Agora, onde a folha do caderno já diz «Bom dia, Ana»
    */
-  _renderPageHead(title, status, up = false, ola = true) {
-    const name = ola ? ((this.hass.user && this.hass.user.name) || "").trim().split(/\s+/)[0] : "";
+  _renderPageHead(title, status, up = false, hello = true) {
+    const name = hello ? ((this.hass.user && this.hass.user.name) || "").trim().split(/\s+/)[0] : "";
     // Nada embaixo do título; sem conexão, quem diz é a faixa do alto (a .offline)
     return html`<header class="brand-head">
       ${this._renderBrandRow(name)}
       ${up ? html`<button class="uplink ${up === "lateral" ? "na-lateral" : ""}" @click=${() => this._toMenu()}>${icon("chevron-left")}Mais</button>` : nothing}
       <h1 class="page-title">${PAGE_IC[title] ? html`<span class="mais-ic page-ic" aria-hidden="true">${icon(PAGE_IC[title])}</span>` : nothing}${title}</h1>
-    </header>${title === "Agora" ? this._dadosCard() : nothing}`;
+    </header>${title === "Agora" ? this._cardData() : nothing}`;
   }
 
   /** The top line of every screen: the app, the hello, Conversar and Falar. */
   _renderBrandRow(name, micList = undefined) {
-    return html`<div class="head-row"><p class="eyebrow">${this._marca("brand")}${name ? html`<span class="sep"> · </span>Olá, ${name}` : ""}</p>${this._renderChatBtn()}${this._renderMicBtn(micList)}${this._renderTopActs()}</div>`;
+    return html`<div class="head-row"><p class="eyebrow">${this._brand("brand")}${name ? html`<span class="sep"> · </span>Olá, ${name}` : ""}</p>${this._renderChatBtn()}${this._renderMicBtn(micList)}${this._renderTopActs()}</div>`;
   }
 
   // ---------- home
@@ -184,33 +184,33 @@ export const ShellMixin = (Base) => class extends ShellBase(Base) {
     else if (this._sheet === "versions") body = this._renderVersions();
     else if (this._sheet === "who") body = this._renderWhoSheet();
     else if (this._sheet === "move") body = this._renderMoveSheet();
-    else if (this._sheet === "adiar") body = this._renderAdiarSheet();
-    else if (this._sheet === "lembrar") body = this._renderLembrar();
-    else if (this._sheet === "passos") body = this._renderPassos();
-    else if (this._sheet === "conserto") body = this._renderConserto();
-    else if (this._sheet === "rever") body = this._renderReverSheet();
-    else if (this._sheet === "dividir") body = this._renderDividirSheet();
-    else if (this._sheet === "apagados") body = this._renderApagados();
+    else if (this._sheet === "adiar") body = this._renderSnoozeSheet();
+    else if (this._sheet === "lembrar") body = this._renderRemember();
+    else if (this._sheet === "passos") body = this._renderSteps();
+    else if (this._sheet === "conserto") body = this._renderRepair();
+    else if (this._sheet === "rever") body = this._renderReviewSheet();
+    else if (this._sheet === "dividir") body = this._renderSplitSheet();
+    else if (this._sheet === "apagados") body = this._renderDeleted();
     else if (this._sheet === "bulk") body = this._renderBulkSheet();
     else if (this._sheet === "chat") body = this._renderChatSheet();
     else if (this._sheet === "cards") body = this._renderCardsSheet();
     else if (this._sheet === "graficos") body = this._renderChartsSheet(); // Gráficos › Ordem dos cartões
-    else if (this._sheet === "relatorio") body = this._renderRepSheet(); // Relatório › Ordem dos cartões
-    else if (this._sheet === "lista") body = this._renderNovaLista();
+    else if (this._sheet === "relatorio") body = this._renderRestockSheet(); // Relatório › Ordem dos cartões
+    else if (this._sheet === "lista") body = this._renderNewListForm();
     else if (this._sheet === "crono") body = this._renderCrono(); // O Editar da CronologIA
     const cr = this._sheet === "crono" ? `sheet-cr ${this._cq && this._cq.pronto ? "pronto" : ""}` : "";
-    const falar = this._passoFalar();
+    const speak = this._stepSpeak();
     return html`
-      <div class="scrim ${this._sheet === "chat" ? "chat-scrim" : ""}" @click=${() => this._fechar()}></div>
-      <div class="sheet ${JANELAS_LARGAS.has(this._sheet) && !falar ? "larga" : ""} ${falar ? "falar" : ""} ${this._sheet === "chat" ? "sheet-chat" : ""} ${cr}" tabindex="-1" role="dialog" aria-modal="true" style=${this._cronoAltura()} @keydown=${(e) => e.key === "Escape" && this._fechar()}>
+      <div class="scrim ${this._sheet === "chat" ? "chat-scrim" : ""}" @click=${() => this._requestClose()}></div>
+      <div class="sheet ${WIDE_DIALOGS.has(this._sheet) && !speak ? "larga" : ""} ${speak ? "falar" : ""} ${this._sheet === "chat" ? "sheet-chat" : ""} ${cr}" tabindex="-1" role="dialog" aria-modal="true" style=${this._chronoHeight()} @keydown=${(e) => e.key === "Escape" && this._requestClose()}>
         ${body}
       </div>
-      ${this._renderSair()}
+      ${this._renderLeave()}
     `;
   }
 
   /** As janelas com Salvar (a pergunta antes de fechar sem salvar) e o que salva cada uma. */
-  _guardaSalvar(sheet) {
-    return { item: "_saveItem", customize: "_saveCustomize", bulk: "_applyBulk", lista: "_saveNovaLista", conserto: "_saveConserto" }[sheet] || "";
+  _storeSave(sheet) {
+    return { item: "_saveItem", customize: "_saveCustomize", bulk: "_applyBulk", lista: "_saveNewList", conserto: "_saveRepair" }[sheet] || "";
   }
 };

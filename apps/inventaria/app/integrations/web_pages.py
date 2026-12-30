@@ -37,7 +37,7 @@ def web_jobs() -> list:
         return list(WEB_JOBS.items())
 
 
-def lote_andando(kind: str):
+def running_batch(kind: str):
     """O id do lote desse tipo que está andando (e não foi parado), ou None. Chame dentro da WEB_LOCK."""
     return next((j for j, v in WEB_JOBS.items() if v.get("kind") == kind and v["stage"] == "busy" and not v.get("cancelled")), None)
 WEB_KINDS = {"jpeg": ("jpg", "image/jpeg"), "png": ("png", "image/png"), "webp": ("webp", "image/webp"), "avif": ("avif", "image/avif")}
@@ -47,10 +47,10 @@ SEARCH_HOWTO = ("Na Anthropic, ligue \"Enable web search\" nas opções da taref
                 "pesquisar na internet.")
 
 
-def como_buscar(entity: str) -> str:
+def how_to_search(entity: str) -> str:
     """O que fazer quando a IA respondeu sem a busca na web: pelo Home Assistant, ligar a busca na IA de lá; Pelo CorrerIA, a busca já vai ligada no
     pedido (o pesquisar), e só resta tentar de novo."""
-    return "Tente de novo." if central_ai.eh_central(entity) else SEARCH_HOWTO
+    return "Tente de novo." if central_ai.is_central(entity) else SEARCH_HOWTO
 
 
 class WebError(Exception):
@@ -150,7 +150,7 @@ class _PageImages(HTMLParser):
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.metas: list[tuple[int, str]] = []
+        self.goals: list[tuple[int, str]] = []
         self.ld: list[str] = []
         self.shown: list[tuple[str, str]] = []  # (o endereço, o texto) das fotos à vista
         self.title = ""
@@ -162,9 +162,9 @@ class _PageImages(HTMLParser):
         if tag == "meta":
             key = (a.get("property") or a.get("name") or a.get("itemprop") or "").lower()
             if key in self.META and a.get("content"):
-                self.metas.append((self.META[key], a["content"]))
+                self.goals.append((self.META[key], a["content"]))
         elif tag == "link" and "image_src" in a.get("rel", "").lower() and a.get("href"):
-            self.metas.append((4, a["href"]))
+            self.goals.append((4, a["href"]))
         elif tag == "img" and (a.get("src") or a.get("data-src")) and a.get("alt"):
             self.shown.append((a.get("src") or a["data-src"], a["alt"]))
         elif tag == "script" and "ld+json" in a.get("type", "").lower():
@@ -236,8 +236,8 @@ def page_images(url: str, render=None):
     page = body.decode("utf-8", "replace")
     found = declared_images(page, final)
     if not found and render:
-        rendered = render(final, page)
-        found = declared_images(rendered, final, shown=True) if rendered else []
+        rendered_el = render(final, page)
+        found = declared_images(rendered_el, final, shown=True) if rendered_el else []
     return final, found
 
 
@@ -249,7 +249,7 @@ def declared_images(page: str, final: str, shown=False) -> list[str]:
         p.close()
     except Exception:  # noqa: BLE001  HTML quebrado: fica com o que já leu
         pass
-    found = [u for raw in p.ld for u in _ld_images(raw)] + [u for _, u in sorted(p.metas, key=lambda m: m[0])]
+    found = [u for raw in p.ld for u in _ld_images(raw)] + [u for _, u in sorted(p.goals, key=lambda m: m[0])]
     if shown and not found:
         words = lambda t: set(re.findall(r"\w{3,}", t.lower()))
         found = [src for src, alt in p.shown if len(words(alt) & words(p.title)) >= 2]
@@ -302,11 +302,11 @@ def image_size(b: bytes, kind: str):
                 if marker in (0xD8, 0x01) or 0xD0 <= marker <= 0xD7 or marker == 0xFF:
                     i += 1 if marker == 0xFF else 2
                     continue
-                seg = struct.unpack(">H", b[i + 2:i + 4])[0]
+                sec = struct.unpack(">H", b[i + 2:i + 4])[0]
                 if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
                     h, w = struct.unpack(">HH", b[i + 5:i + 9])
                     return w, h
-                i += 2 + seg
+                i += 2 + sec
     return None
 
 
@@ -368,18 +368,18 @@ def web_dedupe(imgs: list) -> list:
     for im in imgs:
         size = im.get("size")
         area = size[0] * size[1] if size else 0
-        igual = None
+        is_equal = None
         for o in out:
             if o["sha"] == im["sha"]:
-                igual = o
+                is_equal = o
                 break
             if o["key"] == im["key"]:
                 a, b = o.get("size"), size
                 if not a or not b or abs(a[0] * b[1] - b[0] * a[1]) <= 0.03 * a[0] * b[1]:
-                    igual = o
+                    is_equal = o
                     break
-        if igual is None:
+        if is_equal is None:
             out.append(dict(im, area=area))
-        elif area > igual["area"]:
-            igual.update(im, area=area)
+        elif area > is_equal["area"]:
+            is_equal.update(im, area=area)
     return out

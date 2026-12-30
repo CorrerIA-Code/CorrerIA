@@ -3,82 +3,82 @@
 // pessoa (sensors-ui.js). Só os números: nada de conselho. Mixed into <cronologia-app>.
 import { html, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
 import { ICONS } from "../../helpers/icons.js";
-import { corPessoa } from "../family/calendar-owners.js";
+import { personColor } from "../family/calendar-owners.js";
 import { durationLabel } from "../../helpers/util.js";
 
 const icon = (name, cls = "") =>
   html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS.moon)}</svg>`;
 
-const dura = (min) => durationLabel(min * 60000);
+const lasts = (min) => durationLabel(min * 60000);
 const num = (n) => n.toLocaleString("pt-BR");
 
 /** «das 23:10 às 06:45»; só com a de acordar, «até as 06:45»; sem nenhuma, «hoje». */
-export const noiteHoras = (n) => (n.inicio && n.fim ? `das ${n.inicio} às ${n.fim}` : n.fim ? `até as ${n.fim}` : "hoje");
+export const nightHours = (n) => (n.inicio && n.fim ? `das ${n.inicio} às ${n.fim}` : n.fim ? `até as ${n.fim}` : "hoje");
 
 // o que a ficha mostra, na ordem: o campo da noite, o ícone, o nome e o texto do valor; o que o aparelho não mediu não aparece
-const MEDIDAS = [
-  ["dormiu", "moon", "Dormiu", dura],
-  ["profundo", "layers", "Sono profundo", dura],
-  ["leve", "layers", "Sono leve", dura],
-  ["rem", "layers", "Sono REM", dura],
-  ["acordado", "eye", "Sem dormir", dura],
-  ["cama", "clock", "Na cama", dura],
+const MEASUREMENTS = [
+  ["dormiu", "moon", "Dormiu", lasts],
+  ["profundo", "layers", "Sono profundo", lasts],
+  ["leve", "layers", "Sono leve", lasts],
+  ["rem", "layers", "Sono REM", lasts],
+  ["acordado", "eye", "Sem dormir", lasts],
+  ["cama", "clock", "Na cama", lasts],
   ["batimentos", "heart", "Batimentos em repouso", (n) => `${num(n)} por minuto`],
   ["variacao", "activity", "Variação dos batimentos", (n) => `${num(n)} ms`],
   ["oxigenio", "droplet", "Oxigênio no sangue", (n) => `${num(n)}%`],
   ["respiracao", "wind", "Respiração", (n) => `${num(n)} por minuto`],
 ];
 /** O que há para mostrar da noite de uma pessoa: [[ícone, nome, valor]]. */
-export const noiteMedidas = (n) => MEDIDAS.filter(([k]) => n[k] != null).map(([k, ic, nome, txt]) => [ic, nome, txt(n[k])]);
+export const nightMeasures = (n) => MEASUREMENTS.filter(([k]) => n[k] != null).map(([k, ic, name, txt]) => [ic, name, txt(n[k])]);
 
-export const SonoMixin = (Base) =>
+export const SleepMixin = (Base) =>
   class extends Base {
-    _sono() {
+    _sleep() {
       return this._ix().sono || {};
     }
-    _sonoOn() {
+    _sleepOn() {
       return this._app("sono_on", false) === true;
     }
 
     /** Agora › A noite: a de hoje, de quem tem; sem nenhuma, sem cartão. */
-    _renderNoite() {
-      const s = this._sono();
-      const lista = s.ligado ? s.noites || [] : [];
-      if (!lista.length) return nothing;
+    _renderNight() {
+      const s = this._sleep();
+      const itemList = s.ligado ? s.noites || [] : [];
+      if (!itemList.length) return nothing;
       return html`<div class="panel noites" id="noite">
         ${this._panelHead("moon", "accent", "A noite")}
-        ${lista.map((n) => html`<button class="bill gav" @click=${() => this._openSheet("noite", { quem: n.quem })}>
-          <span class="avatar pc" style=${corPessoa(this, n.quem)} aria-hidden="true">${n.quem.trim().charAt(0).toUpperCase()}</span>
-          <span class="bill-tx"><b>${n.quem} dormiu ${dura(n.dormiu)}</b><small>${noiteHoras(n).replace(/^./, (c) => c.toUpperCase())}</small></span>
+        ${itemList.map((n) => html`<button class="bill gav" @click=${() => this._openSheet("noite", { quem: n.quem })}>
+          <span class="avatar pc" style=${personColor(this, n.quem)} aria-hidden="true">${n.quem.trim().charAt(0).toUpperCase()}</span>
+          <span class="bill-tx"><b>${n.quem} dormiu ${lasts(n.dormiu)}</b><small>${nightHours(n).replace(/^./, (c) => c.toUpperCase())}</small></span>
           ${icon("chevron-right", "gav-chev")}
         </button>`)}
       </div>`;
     }
 
     /** A ficha: o que o aparelho mediu na noite de hoje. A noite que saiu (outro dia, ou o aparelho trocado) fecha a janela. */
-    _renderNoiteSheet() {
-      const { quem } = this._form;
-      const n = (this._sono().noites || []).find((x) => x.quem === quem);
+    _renderNightSheet() {
+      const { quem: who } = this._form;
+      const n = (this._sleep().noites || []).find((x) => x.quem === who);
       return html`
-        ${this._fichaHead("moon", `A noite de ${quem}`, n ? html`Sono · <b>${noiteHoras(n)}</b>` : "Sono")}
+        ${this._profileHead("moon", `A noite de ${who}`, n ? html`Sono · <b>${nightHours(n)}</b>` : "Sono")}
         ${n
-          ? html`<div class="ev-facts">${noiteMedidas(n).map(([ic, nome, valor]) => html`<div class="fact">${icon(ic)}<span>${nome}: <b>${valor}</b></span></div>`)}</div>`
+          ? html`<div class="ev-facts">${nightMeasures(n).map(([ic, name, value]) => html`<div class="fact">${icon(ic)}<span>${name}: <b>${value}</b></span></div>`)}</div>`
           : html`<p class="sheet-note">${icon("info")} Nada da noite de hoje.</p>`}`;
     }
 
     /** Integrações › Sono: só com os aparelhos do Home Assistant (ou enquanto a chave está ligada). */
-    _renderSonoPanel() {
-      const on = this._sonoOn();
+    _renderSleepPanel() {
+      const on = this._sleepOn();
       if (!on && !window.appsDoSite.casa().aparelhos) return nothing;
-      const pessoas = (this._ix().people || []).filter((p) => !p.pet).map((p) => p.name);
-      const escolheu = Object.values(this._sensoresDe("sono")).some((v) => Object.keys(v).length);
+      const peopleList = (this._ix().people || []).filter((p) => !p.pet).map((p) => p.name);
+      const chose = Object.values(this._sensoresDe("sono")).some((v) => Object.keys(v).length);
       return html`<div class="panel" id="sono">
         ${this._secHead("moon", "Sono")}
         <div class="row switch-row integ-switch">
           <div class="grow"><div class="label">A noite no Agora</div><div class="hint" style="white-space:normal">Quanto cada pessoa da casa dormiu, pelo relógio, pela pulseira ou pelo celular.</div></div>
           <label class="switch"><input type="checkbox" switch role="switch" .checked=${on} @change=${(e) => this._saveAppPrefs({ sono_on: e.target.checked ? true : null })} aria-label="Mostrar no Agora quanto cada pessoa dormiu" /><span class="track"></span></label>
         </div>
-        ${on ? html`<div class="sub-op"><div class="sub-box">${this._renderSensoresPessoas("sono", pessoas)}${escolheu ? nothing : this._passosSensores("sono")}</div></div>` : nothing}
+        ${on ? html`<div class="sub-op"><div class="sub-box">${this._renderSensoresPessoas("sono", peopleList)}${chose ? nothing : this._passosSensores("sono")}</div></div>` : nothing}
       </div>`;
     }
   };

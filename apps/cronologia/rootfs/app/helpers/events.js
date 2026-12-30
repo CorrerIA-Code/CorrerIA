@@ -2,31 +2,31 @@
 // Event shape (same as Home Assistant's calendar/event/subscribe):
 //   {start, end, summary, description?, location?, uid?, recurrence_id?, rrule?, all_day}
 // start/end are "AAAA-MM-DD" for all-day events or ISO date-times with offset.
-import { seriesDe, emUTC, noDia } from "../data/series.js";
-import { soDia } from "./recurrence.js";
+import { seriesOf, inUTC, onDay } from "../data/series.js";
+import { dayOnly } from "./recurrence.js";
 
-const invalido = (m) => Object.assign(new Error(m), { code: "invalid_format" });
+const invalid = (m) => Object.assign(new Error(m), { code: "invalid_format" });
 const EVENT_KEYS = ["start", "end", "summary", "description", "location", "rrule"];
-const DIA_RE = /^\d{4}-\d{2}-\d{2}$/;
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Only these event fields go to Home Assistant. */
 export function cleanEvent(ev) {
-  if (!ev || typeof ev !== "object") throw invalido("Evento inválido");
+  if (!ev || typeof ev !== "object") throw invalid("Evento inválido");
   const out = {};
   for (const k of EVENT_KEYS) {
     if (ev[k] == null || ev[k] === "") continue;
-    if (typeof ev[k] !== "string") throw invalido(`${k} inválido`);
+    if (typeof ev[k] !== "string") throw invalid(`${k} inválido`);
     out[k] = ev[k].slice(0, k === "description" ? 8000 : 500);
   }
-  if (!out.summary || !out.start || !out.end) throw invalido("O evento precisa de título, início e fim");
+  if (!out.summary || !out.start || !out.end) throw invalid("O evento precisa de título, início e fim");
   return out;
 }
 
 /** Os dias tirados e os mudados de uma série de um .ics: {fora: [dias], mudadas: [{de, …}]}, ou null sem nenhum. */
-export function cleanExcecoes(ev) {
-  const fora = (Array.isArray(ev.fora) ? ev.fora : []).filter((d) => DIA_RE.test(d)).slice(0, 500);
-  const mudadas = (Array.isArray(ev.mudadas) ? ev.mudadas : []).filter((m) => m && DIA_RE.test(m.de)).slice(0, 200).map((m) => ({ de: m.de, ...cleanEvent({ ...m, rrule: "" }) }));
-  return fora.length || mudadas.length ? { fora, mudadas } : null;
+export function cleanExceptions(ev) {
+  const outside = (Array.isArray(ev.fora) ? ev.fora : []).filter((d) => DAY_RE.test(d)).slice(0, 500);
+  const changedList = (Array.isArray(ev.mudadas) ? ev.mudadas : []).filter((m) => m && DAY_RE.test(m.de)).slice(0, 200).map((m) => ({ de: m.de, ...cleanEvent({ ...m, rrule: "" }) }));
+  return outside.length || changedList.length ? { fora: outside, mudadas: changedList } : null;
 }
 
 /**
@@ -90,13 +90,13 @@ const DAY = 86400000;
  * repete com hora precisa dele (em UTC, a rotina das 22h de segunda cairia na terça). atraso(ms): os minutos do fuso naquele
  * instante, como o getTimezoneOffset.
  */
-export function fusoICS(nome, atraso = (ms) => new Date(ms).getTimezoneOffset(), agora = Date.now()) {
-  const off = (ms) => -atraso(ms);
-  const sinal = (m) => `${m < 0 ? "-" : "+"}${pad(Math.floor(Math.abs(m) / 60))}${pad(Math.abs(m) % 60)}`;
-  const parte = (tipo, comeca, de, para) => [`BEGIN:${tipo}`, `DTSTART:${comeca}`, `TZOFFSETFROM:${sinal(de)}`, `TZOFFSETTO:${sinal(para)}`, `END:${tipo}`];
-  const inicio = agora - 366 * DAY;
-  const mudancas = [];
-  for (let d = inicio; d < agora + 5 * 366 * DAY; d += DAY) {
+export function icsTimezone(name, delay = (ms) => new Date(ms).getTimezoneOffset(), now = Date.now()) {
+  const off = (ms) => -delay(ms);
+  const signal = (m) => `${m < 0 ? "-" : "+"}${pad(Math.floor(Math.abs(m) / 60))}${pad(Math.abs(m) % 60)}`;
+  const part = (kind, starts, src, to) => [`BEGIN:${kind}`, `DTSTART:${starts}`, `TZOFFSETFROM:${signal(src)}`, `TZOFFSETTO:${signal(to)}`, `END:${kind}`];
+  const start = now - 366 * DAY;
+  const changes = [];
+  for (let d = start; d < now + 5 * 366 * DAY; d += DAY) {
     if (off(d) === off(d + DAY)) continue;
     let [a, b] = [d, d + DAY];
     while (b - a > 1000) {
@@ -104,51 +104,51 @@ export function fusoICS(nome, atraso = (ms) => new Date(ms).getTimezoneOffset(),
       if (off(m) === off(a)) a = m;
       else b = m;
     }
-    const naHora = Math.round(b / 60000) * 60000 + off(a) * 60000; // o começo, na hora que valia antes
-    mudancas.push(parte(off(b) > off(a) ? "DAYLIGHT" : "STANDARD", emUTC(naHora).slice(0, -1), off(a), off(b)));
+    const onTheSpot = Math.round(b / 60000) * 60000 + off(a) * 60000; // o começo, na hora que valia antes
+    changes.push(part(off(b) > off(a) ? "DAYLIGHT" : "STANDARD", inUTC(onTheSpot).slice(0, -1), off(a), off(b)));
   }
-  const primeira = mudancas.length && mudancas[0][0] === "BEGIN:STANDARD" ? "DAYLIGHT" : "STANDARD";
-  return ["BEGIN:VTIMEZONE", `TZID:${nome}`, ...parte(primeira, "19700101T000000", off(inicio), off(inicio)), ...mudancas.flat(), "END:VTIMEZONE"];
+  const first = changes.length && changes[0][0] === "BEGIN:STANDARD" ? "DAYLIGHT" : "STANDARD";
+  return ["BEGIN:VTIMEZONE", `TZID:${name}`, ...part(first, "19700101T000000", off(start), off(start)), ...changes.flat(), "END:VTIMEZONE"];
 }
 
 /**
  * calendars: [{entity_id, name, series (data/series.js) ou events (as vezes)}] -> .ics. O que se repete vai uma vez só, com a regra, os dias tirados
  * (EXDATE) e os mudados (RECURRENCE-ID); antes, cada dia ia como um evento, e a rotina de todo dia voltava como dezenas.
  */
-export function toICS(calendars, { name = "CronologIA", fuso = process.env.TZ || "CronologIA" } = {}) {
-  const now = emUTC(Date.now());
+export function toICS(calendars, { name = "CronologIA", fuso: timezone = process.env.TZ || "CronologIA" } = {}) {
+  const now = inUTC(Date.now());
   const lines = [];
-  const usados = new Set();
-  let comFuso = false;
-  const naCasa = (iso) => {
+  const usedItems = new Set();
+  let withTimeZone = false;
+  const atHome = (iso) => {
     const d = new Date(iso);
     return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
   };
   /** Uma data: a do dia todo; a hora em UTC; a do que se repete, na hora da casa. */
-  const quando = (k, v, repete) => {
-    if (soDia(v)) return `${k};VALUE=DATE:${dateOnly(v)}`;
-    if (!repete) return `${k}:${emUTC(v)}`;
-    comFuso = true;
-    return `${k};TZID=${fuso}:${naCasa(v)}`;
+  const when = (k, v, repeats) => {
+    if (dayOnly(v)) return `${k};VALUE=DATE:${dateOnly(v)}`;
+    if (!repeats) return `${k}:${inUTC(v)}`;
+    withTimeZone = true;
+    return `${k};TZID=${timezone}:${atHome(v)}`;
   };
-  const evento = (cal, uid, e, extra = [], repete = false) => {
-    lines.push("BEGIN:VEVENT", `UID:${esc(uid)}`, `DTSTAMP:${now}`, ...extra, quando("DTSTART", e.start, repete), quando("DTEND", e.end, repete), `SUMMARY:${esc(e.summary)}`);
+  const event = (cal, uid, e, extra = [], repeats = false) => {
+    lines.push("BEGIN:VEVENT", `UID:${esc(uid)}`, `DTSTAMP:${now}`, ...extra, when("DTSTART", e.start, repeats), when("DTEND", e.end, repeats), `SUMMARY:${esc(e.summary)}`);
     if (e.location) lines.push(`LOCATION:${esc(e.location)}`);
     if (e.description) lines.push(`DESCRIPTION:${esc(e.description)}`);
     if (calendars.length > 1) lines.push(`CATEGORIES:${esc(cal.name)}`);
     lines.push("END:VEVENT");
   };
   for (const cal of calendars) {
-    for (const e of cal.series || seriesDe(cal.events)) {
+    for (const e of cal.series || seriesOf(cal.events)) {
       const base = e.uid || `${cal.entity_id}-${e.start}-${e.summary}`;
       let uid = base;
-      for (let n = 2; usados.has(uid); n++) uid = `${base}-${n}`;
-      usados.add(uid);
-      const nela = (k, dia) => quando(k, noDia(e.start, dia), true); // um dia da série, na hora dela
-      evento(cal, uid, e, e.rrule ? [`RRULE:${e.rrule}`, ...(e.fora || []).map((dia) => nela("EXDATE", dia))] : [], !!e.rrule);
-      for (const m of e.mudadas || []) evento(cal, uid, m, [nela("RECURRENCE-ID", m.de)]);
+      for (let n = 2; usedItems.has(uid); n++) uid = `${base}-${n}`;
+      usedItems.add(uid);
+      const inItF = (k, day) => when(k, onDay(e.start, day), true); // um dia da série, na hora dela
+      event(cal, uid, e, e.rrule ? [`RRULE:${e.rrule}`, ...(e.fora || []).map((day) => inItF("EXDATE", day))] : [], !!e.rrule);
+      for (const m of e.mudadas || []) event(cal, uid, m, [inItF("RECURRENCE-ID", m.de)]);
     }
   }
-  const alto = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//CronologIA//Home Assistant//PT-BR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", `X-WR-CALNAME:${esc(calendars.length === 1 ? calendars[0].name : name)}`];
-  return [...alto, ...(comFuso ? fusoICS(fuso) : []), ...lines, "END:VCALENDAR"].map(fold).join("\r\n") + "\r\n";
+  const topEdge = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//CronologIA//Home Assistant//PT-BR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", `X-WR-CALNAME:${esc(calendars.length === 1 ? calendars[0].name : name)}`];
+  return [...topEdge, ...(withTimeZone ? icsTimezone(timezone) : []), ...lines, "END:VCALENDAR"].map(fold).join("\r\n") + "\r\n";
 }

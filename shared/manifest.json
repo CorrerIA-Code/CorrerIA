@@ -512,10 +512,12 @@
    ],
    "live-tables.js": [
     "resolvia",
-    "cronologia"
+    "cronologia",
+    "memoria"
    ],
    "table-addresses.js": [
-    "cronologia"
+    "cronologia",
+    "resolvia"
    ],
    "manual.js": [
     "resolvia",
@@ -723,7 +725,9 @@
    ],
    "api_versions.py": [
     "correria",
-    "economia"
+    "economia",
+    "inventaria",
+    "odisseia"
    ],
    "outside_pages.py": [
     "economia",
@@ -1662,7 +1666,8 @@
     "economia",
     "inventaria",
     "odisseia",
-    "gerencia"
+    "gerencia",
+    "resolvia"
    ],
    "openrouter-limits.json": [
     "correria"
@@ -1691,7 +1696,9 @@
    ],
    "api-versions.json": [
     "correria",
-    "economia"
+    "economia",
+    "inventaria",
+    "odisseia"
    ],
    "payment-codes.json": [
     "correria",

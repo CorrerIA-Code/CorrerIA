@@ -13,7 +13,7 @@ import asyncio, json, os, subprocess, time, tempfile
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 from playwright.async_api import async_playwright
-from database_lib import guardado
+from database_lib import kept
 SP = _os.environ["E2E_TMP"]; REPO = RESOLVIA; INV = INVENTARIA
 T = tempfile.mkdtemp(prefix="rvb-", dir=SP)
 DATA, SHARE, INVDATA = f"{T}/data", f"{T}/share", f"{T}/invdata"
@@ -30,15 +30,15 @@ def check(c, label):
     if c: n_ok += 1
     else: failed.append(label)
 procs = []
-with open(f"{T}/inv.log", "w") as saida:
-    procs.append(subprocess.Popen(["python3", f"{INV}/app/server.py"], env=dict(os.environ, INV_DATA=INVDATA, INV_SHARE=f"{SHARE}/inventario", INV_SEED=f"{INV}/seed", INV_WEB=f"{INV}/app/web", INV_PORT="8097", INV_ALLOW="10.9.9.9", INV_URL_INTERNA="http://127.0.0.1:8097"), stdout=saida, stderr=subprocess.STDOUT))
-with open(f"{T}/fake.log", "w") as saida:
-    procs.append(subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo", FAKE_HA_EXTRA="1"), stdout=saida, stderr=subprocess.STDOUT))
+with open(f"{T}/inv.log", "w") as exit_:
+    procs.append(subprocess.Popen(["python3", f"{INV}/app/server.py"], env=dict(os.environ, INV_DATA=INVDATA, INV_SHARE=f"{SHARE}/inventario", INV_SEED=f"{INV}/seed", INV_WEB=f"{INV}/app/web", INV_PORT="8097", INV_ALLOW="10.9.9.9", INV_URL_INTERNA="http://127.0.0.1:8097"), stdout=exit_, stderr=subprocess.STDOUT))
+with open(f"{T}/fake.log", "w") as exit_:
+    procs.append(subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo", FAKE_HA_EXTRA="1"), stdout=exit_, stderr=subprocess.STDOUT))
 time.sleep(1)
-with open(f"{T}/app.log", "w") as saida:
-    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=saida, stderr=subprocess.STDOUT))
+with open(f"{T}/app.log", "w") as exit_:
+    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=exit_, stderr=subprocess.STDOUT))
 time.sleep(1.5)
-def stored(): return guardado(DATA)
+def stored(): return kept(DATA)
 WS = """(msgs) => new Promise((res) => { const out = []; const ws = new WebSocket(location.origin.replace('http','ws') + '/ws'); let n = 0; ws.onopen = () => msgs.forEach((m, k) => ws.send(JSON.stringify({id: k + 1, ...m}))); ws.onmessage = (e) => { const d = JSON.parse(e.data); if (d.type === 'result') { out[d.id - 1] = d.result; if (++n === msgs.length) { ws.close(); res(out); } } }; })"""
 TOMORROW = (date.today() + timedelta(days=1)).isoformat()
 OVER = """(el) => { const W = innerWidth, bad = [];
@@ -105,8 +105,8 @@ async def main():
         # Outra data and Outro horário in the look of the app, never the windows of the phone
         await sheet.locator("[data-f=prazo] .pick", has_text="Outra data").click(); await pg.wait_for_timeout(500)
         cal = sheet.locator("[data-f=prazo] .cal")
-        tom = date.today() + timedelta(days=1)
-        check(await cal.count() == 1 and await cal.locator(".cal-day.on").inner_text() == str(tom.day), "Outra data: the month, with the date chosen (Amanhã) marked")
+        hue = date.today() + timedelta(days=1)
+        check(await cal.count() == 1 and await cal.locator(".cal-day.on").inner_text() == str(hue.day), "Outra data: the month, with the date chosen (Amanhã) marked")
         await cal.locator(".cal-day.on").click(); await pg.wait_for_timeout(300)
         check(await cal.count() == 0 and await sheet.locator("[data-f=prazo] .pick.on").inner_text() == "Amanhã", "the same day: still Amanhã, the month folds")
         await sheet.locator("[data-f=horario] .pick", has_text="Outro horário").click(); await pg.wait_for_timeout(700)
@@ -126,10 +126,10 @@ async def main():
         await sheet.locator(".btn.primary", has_text="Aplicar").click()
         await wait_for(lambda: stored()["ext"].get("todo.shopping_list", {}).get("pao") == "Eletricista", "applied: Quem faz on all four")
         await pg.wait_for_timeout(600)
-        casa, google, shop = await items("todo.casa"), await items("todo.google_tasks"), await items("todo.shopping_list")
+        home, google, shop = await items("todo.casa"), await items("todo.google_tasks"), await items("todo.shopping_list")
         local = lambda d: datetime.fromisoformat(d.replace("Z", "+00:00")).astimezone(ZoneInfo("America/Sao_Paulo")).strftime("%Y-%m-%d %H:%M") if d else None
-        check(local(casa["Passar pano na casa"].get("due")) == f"{TOMORROW} 08:00" and local(casa["Trocar filtro do ar"].get("due")) == f"{TOMORROW} 08:00",
-              f"Casa: tomorrow at 08:00 ({casa['Passar pano na casa'].get('due')}, {casa['Trocar filtro do ar'].get('due')})")
+        check(local(home["Passar pano na casa"].get("due")) == f"{TOMORROW} 08:00" and local(home["Trocar filtro do ar"].get("due")) == f"{TOMORROW} 08:00",
+              f"Casa: tomorrow at 08:00 ({home['Passar pano na casa'].get('due')}, {home['Trocar filtro do ar'].get('due')})")
         check(google["Renovar passaporte"].get("due") == TOMORROW, f"Google Tasks (date only): tomorrow ({google['Renovar passaporte'].get('due')})")
         check(shop["Pão"].get("due") == f"{TOMORROW}T08:00:00", f"the shopping list takes no date: kept by the app (2.58.0) ({shop['Pão'].get('due')})")
         r = stored()["rooms"]
@@ -150,9 +150,9 @@ async def main():
         await sheet.locator(".btn.primary", has_text="Aplicar").click()
         toast = (await a.locator(".toast", has_text="2 itens").inner_text()).strip()  # assim que aparece: ele some sozinho
         await pg.wait_for_timeout(2500)
-        casa, google = await items("todo.casa"), await items("todo.google_tasks")
+        home, google = await items("todo.casa"), await items("todo.google_tasks")
         alexa = await items("todo.notas_da_assistente_shopping_list")
-        check("Pagar conta de luz" not in casa and "Café" not in alexa and "Pagar conta de luz" in google and "Café" in google, "Lista: moved to Google Tasks")
+        check("Pagar conta de luz" not in home and "Café" not in alexa and "Pagar conta de luz" in google and "Café" in google, "Lista: moved to Google Tasks")
         check(google["Pagar conta de luz"].get("due"), f"its deadline went along ({google['Pagar conta de luz'].get('due')})")
         r = stored()["rooms"]
         check(r.get("todo.google_tasks", {}).get("pagar conta de luz") == "banheiro" and "pagar conta de luz" not in r.get("todo.casa", {}), f"the room set and moved along ({r})")

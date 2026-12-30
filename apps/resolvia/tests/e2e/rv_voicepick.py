@@ -9,17 +9,17 @@ INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
 import asyncio, subprocess, os, time, shutil, re
 from playwright.async_api import async_playwright
-from database_lib import guardado
+from database_lib import kept
 SP = _os.environ["E2E_TMP"]; REPO = RESOLVIA
 DATA, SHARE = f"{SP}/rvf-data", f"{SP}/rvf-share"
 for d in (DATA, SHARE): shutil.rmtree(d, ignore_errors=True)
 os.makedirs(SHARE); os.makedirs(DATA)
 def start(extra=None):
-    with open(f"{SP}/rvf_fake.log", "w") as saida:
-        f = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo", **(extra or {})), stdout=saida, stderr=subprocess.STDOUT)
+    with open(f"{SP}/rvf_fake.log", "w") as exit_:
+        f = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo", **(extra or {})), stdout=exit_, stderr=subprocess.STDOUT)
     time.sleep(0.6)
-    with open(f"{SP}/rvf_app.log", "w") as saida:
-        a = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=saida, stderr=subprocess.STDOUT)
+    with open(f"{SP}/rvf_app.log", "w") as exit_:
+        a = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=exit_, stderr=subprocess.STDOUT)
     time.sleep(1.2)
     return [f, a]
 procs = start()
@@ -37,7 +37,7 @@ async def wait_for(fn, label, tries=40):
         await asyncio.sleep(0.25)
     check(False, label)
     return None
-def prefs(): return guardado(DATA)["prefs"]["app"]
+def prefs(): return kept(DATA)["prefs"]["app"]
 async def speak(pg, a, sheet):
     await a.locator(".mic-top:not(.chat-top):visible").click(); await pg.wait_for_timeout(2200)
     await sheet.locator(".btn.primary", has_text="Pronto").click()

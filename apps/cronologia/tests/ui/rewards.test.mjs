@@ -8,13 +8,13 @@ import { describe, it, mock } from "node:test";
 import assert from "node:assert/strict";
 import { html, nothing } from "../../frontend/vendor/lit-all.min.js";
 import { text, render, click, fire, labels, controls, fakeApi, hostOf } from "../_lit.mjs";
-import { CarroMixin } from "../../frontend/src/screens/family/car-ui.js";
-import { ComoMixin } from "../../frontend/src/screens/routines/how-to-ui.js";
+import { CarMixin } from "../../frontend/src/screens/family/car-ui.js";
+import { HowMixin } from "../../frontend/src/screens/routines/how-to-ui.js";
 import { ModelsMixin } from "../../frontend/src/screens/routines/models.js";
 import { TasksMixin } from "../../frontend/src/screens/routines/tasks.js";
 import { RewardsMixin } from "../../frontend/src/screens/score/rewards.js";
-import { TODOS } from "../../frontend/src/screens/score/terms.js";
-import { BuscaMixin } from "../../frontend/src/shared/search.js";
+import { ALL } from "../../frontend/src/screens/score/terms.js";
+import { SearchMixin } from "../../frontend/src/shared/search.js";
 
 const NOW = at(2026, 11, 18, 19);
 const row = (name, points, count = 0, demerits = 0) => ({ name, points, count, demerits });
@@ -27,11 +27,11 @@ const SCORE = (over = {}) => ({
 const ANA = { name: "Ana", person: "person.ana", pet: false, reach: true };
 const DAVI = { name: "Davi", person: "person.davi", pet: false, reach: false };
 const REX = { name: "Rex", pet: true };
-const pano = (over = {}) => ({ key: "k-pano", cal: "calendar.casa", uid: "u-pano", kind: "rotina", summary: "Passar pano", points: 20, period: "", time: "", after: null, history: [], next: "2026-11-18", late: 0, yesterday: false, done: null, part: null, who: "", ...over });
-const filtro = (over = {}) => ({ key: "k-filtro", cal: "calendar.casa", uid: "u-filtro", kind: "manutencao", summary: "Trocar o filtro", points: 15, state: "due", days: 0, ...over });
-const tarefa = (summary, over = {}) => ({ key: `todo.casa|${summary}`, list: "todo.casa", uid: `u-${summary}`, summary, listName: "Casa", allDay: true, due: "2026-11-18", days: 0, undated: false, done: false, overdue: false, points: 5, every: 0, ...over });
+const cloth = (over = {}) => ({ key: "k-pano", cal: "calendar.casa", uid: "u-pano", kind: "rotina", summary: "Passar pano", points: 20, period: "", time: "", after: null, history: [], next: "2026-11-18", late: 0, yesterday: false, done: null, part: null, who: "", ...over });
+const filterSel = (over = {}) => ({ key: "k-filtro", cal: "calendar.casa", uid: "u-filtro", kind: "manutencao", summary: "Trocar o filtro", points: 15, state: "due", days: 0, ...over });
+const task = (summary, over = {}) => ({ key: `todo.casa|${summary}`, list: "todo.casa", uid: `u-${summary}`, summary, listName: "Casa", allDay: true, due: "2026-11-18", days: 0, undated: false, done: false, overdue: false, points: 5, every: 0, ...over });
 
-class App extends hostOf(BuscaMixin, ModelsMixin, TasksMixin, RewardsMixin, CarroMixin, ComoMixin) {
+class App extends hostOf(SearchMixin, ModelsMixin, TasksMixin, RewardsMixin, CarMixin, HowMixin) {
   constructor({ score = SCORE(), home = {}, app = {}, api = fakeApi(), me = "Ana", view = "rewards", away = null, full = false, form = {} } = {}) {
     super(api);
     this._home = { meds: [], routines: [], bills: [], maint: [], checks: {}, people: [ANA, DAVI], caregivers: [], gerencia: { ligado: false, contas: [] }, catalog: [], todos: { lists: [], items: [] }, score, ...home };
@@ -76,8 +76,8 @@ class App extends hostOf(BuscaMixin, ModelsMixin, TasksMixin, RewardsMixin, Carr
   _openKindForm(o) {
     this.opened.push(["form", o.kind]);
   }
-  // O X e o Cancelar passam pelo _fechar do GuardaMixin (sem mudança, fecha)
-  _fechar() {
+  // O X e o Cancelar passam pelo _requestClose do StoreMixin (sem mudança, fecha)
+  _requestClose() {
     return this._closeSheet();
   }
   async _closeSheet() {
@@ -141,7 +141,7 @@ describe("Recompensas: who did it", () => {
     // the message: each one with the points, and Desfazer
     const api = fakeApi({ setCheck: null });
     const b = new App({ api });
-    await b._markDone(pano(), "rotina", "*");
+    await b._markDone(cloth(), "rotina", "*");
     assert.deepEqual(api.calls[0], ["setCheck", "k-pano", true, "rotina", "*"]);
     assert.deepEqual([b.toasts[0], b.undos[0].label], ["Feito por todos · +20 cada", "Desfazer"]);
     // done by Todos: the row shows the people icon with the points
@@ -155,13 +155,13 @@ describe("Recompensas: done, and the message after", () => {
   it("a routine done: the points to who did it; with one other person, Foi <ela> gives them the points", async () => {
     const api = fakeApi({ setCheck: null, scoreReassign: null });
     const a = new App({ api, view: "now" });
-    await a._markDone(pano(), "rotina");
+    await a._markDone(cloth(), "rotina");
     assert.deepEqual(api.calls[0], ["setCheck", "k-pano", true, "rotina", "Ana"]);
     assert.deepEqual([a.toasts[0], a.undos[0].label, a.haptics, a._choresHold], ["Feito por Ana · +20", "Foi Davi", ["success"], true]);
     await a.undos[0].run();
     assert.deepEqual([api.calls[1], a.toasts[1]], [["scoreReassign", "k-pano", "Davi"], "Pontos para Davi"]);
     const bad = new App({ api: fakeApi({ setCheck: null, scoreReassign: new Error("sem conexão") }) });
-    await bad._markDone(pano(), "rotina");
+    await bad._markDone(cloth(), "rotina");
     await bad.undos[0].run();
     await tick();
     assert.equal(bad.toasts[1], "sem conexão");
@@ -171,26 +171,26 @@ describe("Recompensas: done, and the message after", () => {
   it("with more people: Trocar asks who; without points (or the board off): Desfazer; a failure says why", async () => {
     const api = fakeApi({ setCheck: null, scoreReassign: null });
     const a = new App({ api, score: SCORE({ participants: ["Ana", "Davi", "Caio"] }) });
-    await a._markDone(pano(), "rotina");
+    await a._markDone(cloth(), "rotina");
     assert.equal(a.undos[0].label, "Trocar");
     a.undos[0].run();
     assert.deepEqual([a._sheet, a._form.title, a._form.points], ["who", "Passar pano", 20]);
     await a._form.run("Caio");
     assert.deepEqual([api.calls.at(-1), a._sheet], [["scoreReassign", "k-pano", "Caio"], null]);
     const plain = new App({ api: fakeApi({ setCheck: null }), score: SCORE({ enabled: false }) });
-    await plain._markDone(pano({ summary: "Passar pano na casa inteira hoje", points: 0 }), "rotina");
+    await plain._markDone(cloth({ summary: "Passar pano na casa inteira hoje", points: 0 }), "rotina");
     assert.deepEqual([plain.toasts[0], plain.undos[0].label], ["Passar pano na casa intei…: feito", "Desfazer"]);
     await plain.undos[0].run();
     assert.deepEqual(plain.api.calls.at(-1), ["setCheck", "k-pano", false, "rotina"]);
     const flaky = new App({ api: fakeApi({ setCheck: (k, done) => { if (!done) throw new Error("não desfez"); } }), score: null });
-    await flaky._markDone(pano({ points: undefined }), "rotina");
+    await flaky._markDone(cloth({ points: undefined }), "rotina");
     await flaky.undos[0].run();
     assert.equal(flaky.toasts[1], "não desfez");
     const bad = new App({ api: fakeApi({ setCheck: new Error("fora do ar") }), me: "Visita" });
     bad._sheet = "who";
-    await bad._markDone(pano(), "rotina", "Davi");
+    await bad._markDone(cloth(), "rotina", "Davi");
     assert.deepEqual([bad.toasts, bad._sheet], [["Não consegui marcar: fora do ar"], null]);
-    a._doneToast(pano(), "", 20, {});
+    a._doneToast(cloth(), "", 20, {});
     assert.deepEqual([a.toasts.at(-1), a.undos.at(-1)], ["Passar pano: feito", null], "nobody got the points: only that it is done");
   });
 
@@ -200,7 +200,7 @@ describe("Recompensas: done, and the message after", () => {
     click(a._renderPartPick(), "50%");
     assert.deepEqual([a._partFrac(), a.updates > 0], [0.5, true]);
     assert.match(render(a._renderPartPick()).html, /class="part-opt on" aria-pressed="true"[^>]*><span class="pie" style="--f:50%"/);
-    await a._markDone(pano(), "rotina", "Davi");
+    await a._markDone(cloth(), "rotina", "Davi");
     assert.deepEqual([a._sheet, a._form.frac, a._form.by], ["parte", 0.5, "Davi"]);
     const sheet = a._renderPartSheet();
     assert.equal(text(sheet), "Feito em parte Passar pano · 50% por Davi · +10 O resto amanhã Concluir com 50%");
@@ -210,36 +210,36 @@ describe("Recompensas: done, and the message after", () => {
     assert.deepEqual([a.toasts[0], a.undos[0].label, a._partFrac(), a._choresHold], ["Feito por Davi · +10", "Foi Ana", 1, true]);
     // the rest of a routine half done, with 75% chosen: all done, nothing asked
     a._part = 0.75;
-    await a._markDone(pano({ part: { done: 0.5 } }), "rotina");
+    await a._markDone(cloth({ part: { done: 0.5 } }), "rotina");
     assert.deepEqual(api.calls.at(-1), ["setCheck", "k-pano", true, "rotina", "Ana"]);
     assert.equal(a._partFrac(), 1);
     // without who and without points: the sheet says only how much
-    const b = new App({ score: SCORE({ enabled: false }), form: { it: pano({ points: 0 }), frac: 0.25, by: null } });
+    const b = new App({ score: SCORE({ enabled: false }), form: { it: cloth({ points: 0 }), frac: 0.25, by: null } });
     assert.equal(text(b._renderPartSheet()), "Feito em parte Passar pano · 25% O resto amanhã Concluir com 25%");
   });
 
   it("O resto amanhã: the part now (with Desfazer); Concluir com a parte with nobody on the board; the failures", async () => {
     const a = new App({ api: fakeApi({ checkPart: {}, setCheck: null }), score: SCORE({ enabled: false }), view: "now" });
-    await a._markPart(pano({ points: 0 }), 0.25);
+    await a._markPart(cloth({ points: 0 }), 0.25);
     assert.deepEqual([a.api.calls[0], a.toasts[0], a._choresHold], [["checkPart", "k-pano", 0.25, ""], "Passar pano: 25% · o resto amanhã", true]);
     await a.undos[0].run();
     assert.deepEqual(a.api.calls[1], ["setCheck", "k-pano", false, "rotina"]);
-    await a._finishPart(pano({ points: 0 }), 0.5);
+    await a._finishPart(cloth({ points: 0 }), 0.5);
     assert.deepEqual([a.api.calls[2], a.toasts[1], a.undos[1].label], [["setCheck", "k-pano", true, "rotina", "", 0.5], "Passar pano: feito", "Desfazer"]);
     await a.undos[1].run();
     assert.deepEqual(a.api.calls[3], ["setCheck", "k-pano", false, "rotina"]);
     // each thing that can fail says so
     const bad = new App({ api: fakeApi({ checkPart: new Error("fora do ar"), setCheck: new Error("fora do ar") }), me: "Visita" });
     bad._sheet = "who";
-    await bad._markPart(pano(), 0.5, "Ana");
+    await bad._markPart(cloth(), 0.5, "Ana");
     bad._sheet = "who";
-    await bad._finishPart(pano(), 0.5, "Ana");
+    await bad._finishPart(cloth(), 0.5, "Ana");
     assert.deepEqual([bad.toasts, bad._sheet], [["Não consegui marcar: fora do ar", "Não consegui marcar: fora do ar"], null]);
     const undo = new App({ api: fakeApi({ checkPart: {}, setCheck: new Error("não desfez") }) });
-    await undo._markPart(pano(), 0.5);
+    await undo._markPart(cloth(), 0.5);
     await undo.undos[0].run();
     const fin = new App({ api: fakeApi({ setCheck: (k, done) => { if (!done) throw new Error("não desfez"); } }), score: null });
-    await fin._finishPart(pano(), 0.5);
+    await fin._finishPart(cloth(), 0.5);
     await fin.undos[0].run();
     assert.deepEqual([undo.toasts[1], fin.toasts[1]], ["não desfez", "não desfez"]);
   });
@@ -247,26 +247,26 @@ describe("Recompensas: done, and the message after", () => {
   it("a maintenance done: the next date, the points, Desfazer when there is something to undo", async () => {
     const a = new App({ api: fakeApi({ maintDone: { next: "2027-02-18", key: "m|1" } }) });
     a._sheet = "event";
-    await a._maintDone(filtro());
+    await a._maintDone(filterSel());
     assert.deepEqual([a.api.calls[0], a._sheet, a.toasts[0], a.undos[0].label], [["maintDone", "calendar.casa", "u-filtro", "Ana"], null, "Feito por Ana · +15", "Foi Davi"]);
     const b = new App({ api: fakeApi({ maintDone: { next: "2027-02-18", undo: true }, maintUndo: null }), score: null });
     b._sheet = "event";
-    await b._maintDone(filtro({ points: 0 }), null, true);
+    await b._maintDone(filterSel({ points: 0 }), null, true);
     assert.deepEqual([b._sheet, b.toasts[0], b.undos[0].label], ["event", "Feito. Próxima em 18 fev 2027", "Desfazer"], "the sheet asked to stay stays");
     await b.undos[0].run();
     assert.deepEqual(b.api.calls[1], ["maintUndo", "calendar.casa", "u-filtro"]);
     const c = new App({ api: fakeApi({ maintDone: null }), score: null });
-    await c._maintDone(filtro({ points: undefined }));
+    await c._maintDone(filterSel({ points: undefined }));
     assert.deepEqual([c.toasts, c.undos], [["Feito"], [null]]);
     const who = new App({ api: fakeApi({ maintDone: {} }), me: "Visita" });
     who._sheet = "who";
-    await who._maintDone(filtro(), "Davi", true);
+    await who._maintDone(filterSel(), "Davi", true);
     assert.equal(who._sheet, null, "the question of who always closes");
     const bad = new App({ api: fakeApi({ maintDone: new Error("fora do ar") }) });
-    await bad._maintDone(filtro());
+    await bad._maintDone(filterSel());
     assert.deepEqual(bad.toasts, ["Não consegui: fora do ar"]);
     const flaky = new App({ api: fakeApi({ maintDone: { undo: true }, maintUndo: new Error("não desfez") }), score: null });
-    await flaky._maintDone(filtro());
+    await flaky._maintDone(filterSel());
     await flaky.undos[0].run();
     assert.equal(flaky.toasts[1], "não desfez");
   });
@@ -274,21 +274,21 @@ describe("Recompensas: done, and the message after", () => {
   it("Pular a maintenance: to the next one, with no points; Desfazer by what the server gave", async () => {
     const a = new App({ api: fakeApi({ maintSkip: { next: "2027-02-18", undo: true }, maintUndo: null }) });
     a._sheet = "event";
-    await a._maintSkip(filtro());
+    await a._maintSkip(filterSel());
     assert.deepEqual([a._sheet, a.haptics, a.toasts[0], a.undos[0].label], [null, ["light"], "Trocar o filtro: pulada, próxima em 18 fev 2027", "Desfazer"]);
     await a.undos[0].run();
     assert.deepEqual(a.api.calls[1], ["maintUndo", "calendar.casa", "u-filtro"]);
     const b = new App({ api: fakeApi({ maintSkip: { key: "k-filtro|2026-11-18" }, setCheck: new Error("não desfez") }) });
-    await b._maintSkip(filtro());
+    await b._maintSkip(filterSel());
     assert.equal(b.toasts[0], "Trocar o filtro: pulada");
     await b.undos[0].run();
     await tick();
     assert.deepEqual([b.api.calls.at(-1), b.toasts[1]], [["setCheck", "k-filtro|2026-11-18", false, "manutencao"], "não desfez"]);
     const c = new App({ api: fakeApi({ maintSkip: null }) });
-    await c._maintSkip(filtro());
+    await c._maintSkip(filterSel());
     assert.deepEqual(c.undos, [null], "nothing to undo");
     const bad = new App({ api: fakeApi({ maintSkip: new Error("fora do ar") }) });
-    await bad._maintSkip(filtro());
+    await bad._maintSkip(filterSel());
     assert.deepEqual(bad.toasts, ["Não consegui: fora do ar"]);
   });
 });
@@ -333,25 +333,25 @@ describe("Recompensas: the tab", () => {
   });
 
   it("the placar on the Agora only on the Tela cheia, with the board on and the option not turned off", () => {
-    assert.match(text(new App({ full: true })._renderPlacarNow()), /^Placar 16 a 22\/11 A Ana 40/);
+    assert.match(text(new App({ full: true })._renderScoreboardNow()), /^Placar 16 a 22\/11 A Ana 40/);
     const three = SCORE({ participants: ["Ana", "Davi", "Caio"], rows: [row("Ana", 3), row("Davi", 2), row("Caio", 1)] });
-    assert.match(render(new App({ full: true, score: three })._renderPlacarNow()).html, /rank-row/);
-    assert.equal(new App()._renderPlacarNow(), nothing);
-    assert.equal(new App({ full: true, score: null })._renderPlacarNow(), nothing);
-    assert.equal(new App({ full: true, app: { placar_cheia: false } })._renderPlacarNow(), nothing);
-    assert.equal(Object.assign(new App(), { _fullOn: undefined })._renderPlacarNow(), nothing);
+    assert.match(render(new App({ full: true, score: three })._renderScoreboardNow()).html, /rank-row/);
+    assert.equal(new App()._renderScoreboardNow(), nothing);
+    assert.equal(new App({ full: true, score: null })._renderScoreboardNow(), nothing);
+    assert.equal(new App({ full: true, app: { placar_cheia: false } })._renderScoreboardNow(), nothing);
+    assert.equal(Object.assign(new App(), { _fullOn: undefined })._renderScoreboardNow(), nothing);
     // Compacto, a lista de sempre, sem o duelo e sem a linha de baixo
-    const comp = render(new App({ full: true })._renderPlacarNow(nothing, true)).html;
+    const comp = render(new App({ full: true })._renderScoreboardNow(nothing, true)).html;
     assert.match(comp, /now-board compacto/);
     assert.match(comp, /rank-row/, "the ranking also with two people");
     assert.doesNotMatch(comp, /duel|board-foot/);
     const app = new App({ full: true });
     // The Acontecendo agora only with something going on (before the panel is drawn: nothing)
-    assert.deepEqual(app._fixosTem(), { agora: false, aseguir: true, depois: true, tarefasdia: true, folha: false, placar: true }, "1.145.0: the sheet only with one now");
-    app._folhaTem = true; // Never _memoTem, the method of memoria-card.js
-    assert.equal(app._fixosTem().folha, true);
+    assert.deepEqual(app._recurringsHave(), { agora: false, aseguir: true, depois: true, tarefasdia: true, folha: false, placar: true }, "1.145.0: the sheet only with one now");
+    app._folhaTem = true; // Never _memoHas, the method of memoria-card.js
+    assert.equal(app._recurringsHave().folha, true);
     app._pnAgoraTem = true;
-    assert.equal(app._fixosTem().agora, true);
+    assert.equal(app._recurringsHave().agora, true);
   });
 });
 
@@ -459,7 +459,7 @@ describe("Recompensas: the prize", () => {
 });
 
 describe("Recompensas: Para pontuar hoje", () => {
-  const home = (over = {}) => ({ routines: [pano(), pano({ key: "k-louca", uid: "u-louca", summary: "Lavar a louça", points: 10, done: { by: "Davi", at: NOW.toISOString() } }), pano({ key: "k-sem", summary: "Sem pontos", points: 0 })], maint: [filtro(), filtro({ key: "k-ok", summary: "Em dia", state: "ok" }), filtro({ key: "k-late", summary: "Limpar a calha", days: -3, state: "late", points: 8 }), filtro({ key: "k-soon", summary: "Revisar o carro", days: 4, state: "soon", points: 30 })], todos: { lists: [], items: [tarefa("Levar o lixo"), tarefa("Atrasada", { overdue: true, days: -2 }), tarefa("Um dia", { undated: true, due: null }), tarefa("Feita", { done: true }), tarefa("Feita ontem", { done: true, days: -1 }), tarefa("Amanhã", { days: 1 }), tarefa("Sem pontos", { points: 0 })] }, ...over });
+  const home = (over = {}) => ({ routines: [cloth(), cloth({ key: "k-louca", uid: "u-louca", summary: "Lavar a louça", points: 10, done: { by: "Davi", at: NOW.toISOString() } }), cloth({ key: "k-sem", summary: "Sem pontos", points: 0 })], maint: [filterSel(), filterSel({ key: "k-ok", summary: "Em dia", state: "ok" }), filterSel({ key: "k-late", summary: "Limpar a calha", days: -3, state: "late", points: 8 }), filterSel({ key: "k-soon", summary: "Revisar o carro", days: 4, state: "soon", points: 30 })], todos: { lists: [], items: [task("Levar o lixo"), task("Atrasada", { overdue: true, days: -2 }), task("Um dia", { undated: true, due: null }), task("Feita", { done: true }), task("Feita ontem", { done: true, days: -1 }), task("Amanhã", { days: 1 }), task("Sem pontos", { points: 0 })] }, ...over });
 
   it("what still gives points (routines, tasks and maintenance), the count, and the done of today folded", () => {
     const a = new App({ home: home() });
@@ -477,21 +477,21 @@ describe("Recompensas: Para pontuar hoje", () => {
   });
 
   it("1.166.0: the late ones first: the late routines (by the part of the day), the late tasks, the late maintenance", () => {
-    const a = new App({ home: home({ routines: [pano(), pano({ key: "k-varrer", uid: "u-varrer", summary: "Varrer", late: 1 })] }) });
+    const a = new App({ home: home({ routines: [cloth(), cloth({ key: "k-varrer", uid: "u-varrer", summary: "Varrer", late: 1 })] }) });
     const t = text(a._renderToScore());
-    const ordem = ["Varrer", "Atrasada", "Limpar a calha", "Passar pano", "Levar o lixo", "Um dia", "Trocar o filtro", "Revisar o carro"].map((n) => t.indexOf(`${n} `));
-    assert.ok(ordem.every((x) => x >= 0), "todos à vista");
-    assert.deepEqual([...ordem].sort((x, y) => x - y), ordem, "os vencidos em cima, na ordem de sempre de cada parte");
+    const order = ["Varrer", "Atrasada", "Limpar a calha", "Passar pano", "Levar o lixo", "Um dia", "Trocar o filtro", "Revisar o carro"].map((n) => t.indexOf(`${n} `));
+    assert.ok(order.every((x) => x >= 0), "todos à vista");
+    assert.deepEqual([...order].sort((x, y) => x - y), order, "os vencidos em cima, na ordem de sempre de cada parte");
     assert.match(t, /Atrasada atrasada/);
     assert.match(render(a._renderToScore()).html, /<small class="late">[^<]*atrasada · Casa/, "a tarefa atrasada em vermelho, como a rotina");
   });
 
   it("1.167.0: left from yesterday is late (red) and goes first, before the ones of today whose part of the day passed", () => {
-    const a = new App({ home: home({ routines: [pano(), pano({ key: "k-manha", uid: "u-manha", summary: "Arrumar a cama", period: "manha" }), pano({ key: "k-ontem", uid: "u-ontem", summary: "Lavar o quintal", yesterday: true })] }) });
+    const a = new App({ home: home({ routines: [cloth(), cloth({ key: "k-manha", uid: "u-manha", summary: "Arrumar a cama", period: "manha" }), cloth({ key: "k-ontem", uid: "u-ontem", summary: "Lavar o quintal", yesterday: true })] }) });
     const t = text(a._renderToScore());
-    const ordem = ["Lavar o quintal", "Atrasada", "Limpar a calha", "Arrumar a cama", "Passar pano"].map((n) => t.indexOf(`${n} `));
-    assert.ok(ordem.every((x) => x >= 0), "todos à vista");
-    assert.deepEqual([...ordem].sort((x, y) => x - y), ordem, "de um dia antes, depois o período que passou, depois o resto");
+    const order = ["Lavar o quintal", "Atrasada", "Limpar a calha", "Arrumar a cama", "Passar pano"].map((n) => t.indexOf(`${n} `));
+    assert.ok(order.every((x) => x >= 0), "todos à vista");
+    assert.deepEqual([...order].sort((x, y) => x - y), order, "de um dia antes, depois o período que passou, depois o resto");
     assert.match(render(a._renderToScore()).html, /<small class="late">[^<]*ficou de ontem/, "o que ficou de ontem em vermelho");
   });
 
@@ -545,7 +545,7 @@ describe("Recompensas: Para pontuar hoje", () => {
   });
 
   it("all scored today; nothing with points (and where to give them); on vacation, paused", () => {
-    const done = new App({ home: { routines: [pano({ done: { by: "Ana", at: NOW.toISOString() } })] } });
+    const done = new App({ home: { routines: [cloth({ done: { by: "Ana", at: NOW.toISOString() } })] } });
     assert.match(text(done._renderToScore()), /^Para pontuar hoje 1\/1 Tudo pontuado hoje\. Concluídas hoje \(1\)/);
     assert.equal(text(new App()._renderToScore()), "Para pontuar hoje Nenhuma tarefa com pontos hoje. Dê pontos às tarefas em Adicionar › Rotina ou Manutenção. Pontos avulsos");
     assert.match(text(new App({ app: { resolvia_on: true } })._renderToScore()), /ou Manutenção, ou a uma tarefa no ResolvIA\./);
@@ -560,7 +560,7 @@ describe("Recompensas: Para pontuar hoje", () => {
   it("Rotinas futuras, a card of its own: the ones with points for another day, to do earlier and score now", () => {
     const cat = (summary, next, over = {}) => ({ key: `c|${summary}`, cal: "calendar.casa", uid: `u-${summary}`, kind: "rotina", summary, points: 6, next, late: 0, who: "", after: null, ...over });
     const catalog = [cat("Varrer a varanda", "2026-11-20", { after: { n: 3, unit: "dias" }, who: "Davi" }), cat("Aspirar", "2026-11-19"), cat("Banheiro", "2026-11-19"), cat("Hoje", "2026-11-18"), cat("Atrasada", "2026-11-25", { late: 2 }), cat("Sem pontos", "2026-11-25", { points: 0 }), cat("Remédio", "2026-11-25", { kind: "remedio" }), { ...cat("Passar pano", "2026-11-25"), uid: "u-pano" }, cat("Já feita", "2026-11-25")];
-    const a = new App({ home: { routines: [pano()], catalog, checks: { "c|Já feita": { done: true } } } });
+    const a = new App({ home: { routines: [cloth()], catalog, checks: { "c|Já feita": { done: true } } } });
     const got = [];
     a._markDone = (r, kind, by) => got.push([r, kind, by]);
     assert.doesNotMatch(text(a._renderToScore()), /Próximas rotinas|Rotinas futuras|Aspirar/, "fora do Para pontuar hoje");
@@ -687,15 +687,15 @@ describe("Recompensas: points apart, and a wrong score taken off", () => {
     await tick();
     assert.deepEqual([a.api.calls[0], a.toasts, a._sheet, a.haptics], [["scoreExtra", "Davi", 45, "Lavou o carro"], ["+45 para Davi"], null, ["success"]]);
     // Cada pessoa do placar ganha os pontos
-    const todos = new App({ api: fakeApi({ scoreExtra: null }), form: { who: "Ana", points: 10, title: "Mutirão" } });
-    click(todos._renderExtraSheet(), /Todos/);
-    assert.equal(todos._form.who, TODOS);
-    assert.match(render(todos._renderExtraSheet()).html, /class="pick person todos on"/);
-    assert.match(text(todos._renderExtraSheet()), /Dar 10 pontos a cada um$/);
-    todos._sheet = "extra";
-    click(todos._renderExtraSheet(), "Dar 10 pontos a cada um");
+    const allItems = new App({ api: fakeApi({ scoreExtra: null }), form: { who: "Ana", points: 10, title: "Mutirão" } });
+    click(allItems._renderExtraSheet(), /Todos/);
+    assert.equal(allItems._form.who, ALL);
+    assert.match(render(allItems._renderExtraSheet()).html, /class="pick person todos on"/);
+    assert.match(text(allItems._renderExtraSheet()), /Dar 10 pontos a cada um$/);
+    allItems._sheet = "extra";
+    click(allItems._renderExtraSheet(), "Dar 10 pontos a cada um");
     await tick();
-    assert.deepEqual([todos.api.calls[0], todos.toasts], [["scoreExtra", TODOS, 10, "Mutirão"], ["+10 para cada um"]]);
+    assert.deepEqual([allItems.api.calls[0], allItems.toasts], [["scoreExtra", ALL, 10, "Mutirão"], ["+10 para cada um"]]);
     assert.doesNotMatch(text(new App({ score: SCORE({ participants: ["Ana"] }), form: { who: "", points: 5, title: "" } })._renderExtraSheet()), /Todos/, "with one person, no Todos");
     const bad = new App({ api: fakeApi({ scoreExtra: new Error("fora do ar") }), form: { who: "Ana", points: "x", title: "y" } });
     assert.match(text(bad._renderExtraSheet()), /Dar 0 pontos$/);
@@ -740,10 +740,10 @@ describe("Recompensas: the Histórico and the Extrato of a past period", () => {
     const v = a._renderHistory(s);
     assert.equal(text(v), "Histórico Davi 2 · Ana 1 D Davi venceu · 30 × 45 9 a 14 de nov · Escolher o filme = Empate · 20 × 20 2 a 7 de nov · Pizza D Davi venceu · 26 a 31 de out A Ana venceu · 9 × 1 19 a 24 de out · Café na cama");
     // Toda vitória tem a marca, também sem o prêmio escrito (o h3); o empate, o aperto de mãos
-    const marcas = controls(v).filter((c) => c.on.click && /^(Marcar prêmio como entregue|Prêmio entregue)$/.test(c.aria));
-    assert.deepEqual(marcas.map((c) => c.aria), ["Marcar prêmio como entregue", "Prêmio entregue", "Prêmio entregue"], "as três vitórias");
-    marcas[0].on.click({});
-    marcas[2].on.click({});
+    const brands = controls(v).filter((c) => c.on.click && /^(Marcar prêmio como entregue|Prêmio entregue)$/.test(c.aria));
+    assert.deepEqual(brands.map((c) => c.aria), ["Marcar prêmio como entregue", "Prêmio entregue", "Prêmio entregue"], "as três vitórias");
+    brands[0].on.click({});
+    brands[2].on.click({});
     await tick();
     assert.deepEqual(a.api.calls.slice(0, 2), [["scoreDelivered", "h1", true], ["scoreDelivered", "h4", false]]);
     assert.match(render(v).html, /hist-gift tie[^>]*aria-label="Empate: ninguém leva"/, "o empate com a marca dele");
@@ -767,8 +767,8 @@ describe("Recompensas: the Histórico and the Extrato of a past period", () => {
     assert.match(t, /Terça, 10 nov 63 A Ana ganhou 5 pontos Tarefa 0 · 09:00 \+5/);
     assert.doesNotMatch(t, /Ver mais|Carregando/);
     assert.doesNotMatch(render(a._renderPeriodLogSheet()).html, /Tirar do placar|ext-x-gap/, "a closed period: no × on the lines");
-    const meio = new App({ score: SCORE({ history: hist }), form: { period: hist[0], lines: lines(3), end: false } });
-    assert.match(text(meio._renderPeriodLogSheet()), /Carregando…$/, "more to come: Carregando… at the end");
+    const middle = new App({ score: SCORE({ history: hist }), form: { period: hist[0], lines: lines(3), end: false } });
+    assert.match(text(middle._renderPeriodLogSheet()), /Carregando…$/, "more to come: Carregando… at the end");
     const tie = new App({ score: SCORE({ history: hist }), form: { period: hist[1], lines: [], end: true } });
     assert.equal(text(tie._renderPeriodLogSheet()), "Extrato · 2 a 7 de nov = Empate Ana 20 × Davi 20 · Pizza Nada registrado nesse período.");
     const bare = new App({ score: null, form: { period: hist[2], lines: [], end: true } });
@@ -798,15 +798,15 @@ describe("Recompensas: the Histórico and the Extrato of a past period", () => {
 describe("Recompensas: the Extrato of this period", () => {
   const line = (id, over = {}) => ({ id, type: "ganhou", who: "Ana", points: 5, title: `Tarefa ${id}`, at: at(2026, 11, 18, 9).toISOString(), key: `k${id}`, ...over });
   it("nothing yet; then the whole list at once (1.130.2: no Ver mais nor Ver menos)", async () => {
-    assert.equal(text(new App()._renderExtrato(SCORE())), "Extrato desta semana Nada mexeu nos pontos nesta semana.");
+    assert.equal(text(new App()._renderBankStatement(SCORE())), "Extrato desta semana Nada mexeu nos pontos nesta semana.");
     const log = [9, 8, 7, 6, 5, 4, 3].map((i) => line(i, i === 8 ? { at: at(2026, 11, 17, 21).toISOString() } : i < 8 ? { at: at(2026, 11, 14, 8).toISOString() } : {}));
     const s = SCORE({ log, log_count: 7, entries: [{ key: "k9", title: "Tarefa 9", points: 5, who: "Ana" }] });
     const a = new App({ score: s });
-    const t = text(a._renderExtrato(s));
+    const t = text(a._renderBankStatement(s));
     assert.match(t, /^Extrato desta semana 7 mudanças Hoje 1 A Ana ganhou 5 pontos Tarefa 9 · 09:00 \+5 Ontem 1 A Ana ganhou 5 pontos Tarefa 8 · 21:00 \+5 Sábado, 14 nov 5 A Ana ganhou 5 pontos Tarefa 7 · 08:00 \+5/);
     assert.match(t, /Tarefa 3 · 08:00 \+5$/, "all of it, nothing to open");
     assert.doesNotMatch(t, /Ver mais|Ver menos/);
-    assert.equal(labels(a._renderExtrato(s)).filter((l) => /Tirar do placar/.test(l)).length, 1, "the × only on what is still on the board");
+    assert.equal(labels(a._renderBankStatement(s)).filter((l) => /Tirar do placar/.test(l)).length, 1, "the × only on what is still on the board");
   });
 
   it("more on the server: the older lines come by themselves (once each), until there are none; a new period starts over", async () => {
@@ -816,27 +816,27 @@ describe("Recompensas: the Extrato of this period", () => {
     const older = Array.from({ length: 40 }, (_, i) => line(44 - i));
     const api = fakeApi({ scoreLog: () => (n++ ? [line(5), line(4), line(3)] : older) });
     const a = new App({ score: s, api });
-    a._renderExtrato(s);
+    a._renderBankStatement(s);
     for (let k = 0; k < 5; k++) await tick();
     assert.deepEqual([api.calls[0], a._extMore.length, a._extEnd, a._extBusy], [["scoreLog", 45, 40, "2026-11-16", "2026-11-22"], 40, false, false]);
-    a._renderExtrato(s);
+    a._renderBankStatement(s);
     for (let k = 0; k < 5; k++) await tick();
     assert.deepEqual([api.calls[1][1], a._extEnd], [5, true], "the next page by itself, until the end");
-    await a._loadExtrato(5, s.current);
+    await a._loadStatement(5, s.current);
     assert.equal(a._extMore.filter((l) => l.id === 5).length, 1, "line 5 came again: once only");
-    assert.doesNotMatch(text(a._renderExtrato(s)), /Ver mais|Carregando/);
+    assert.doesNotMatch(text(a._renderBankStatement(s)), /Ver mais|Carregando/);
     const next = SCORE({ current: { ...s.current, key: "2026-11-23" }, log: [line(99)], log_count: 1 });
-    assert.match(text(a._renderExtrato(next)), /1 mudança Hoje 1 A Ana ganhou 5 pontos Tarefa 99/);
+    assert.match(text(a._renderBankStatement(next)), /1 mudança Hoje 1 A Ana ganhou 5 pontos Tarefa 99/);
     assert.deepEqual([a._extMore, a._extEnd], [[], false], "another period: what was read belongs to the old one");
-    const lendo = new App({ score: s });
-    lendo._extFor = s.current.key;
-    lendo._extBusy = true;
-    assert.match(text(lendo._renderExtrato(s)), /Carregando…$/, "reading the older ones: Carregando… at the end");
+    const isReading = new App({ score: s });
+    isReading._extFor = s.current.key;
+    isReading._extBusy = true;
+    assert.match(text(isReading._renderBankStatement(s)), /Carregando…$/, "reading the older ones: Carregando… at the end");
     const bad = new App({ score: s, api: fakeApi({ scoreLog: new Error("fora do ar") }) });
-    await bad._loadExtrato(45, s.current);
+    await bad._loadStatement(45, s.current);
     assert.deepEqual([bad.toasts, bad._extBusy], [["fora do ar"], false]);
     const empty = new App({ score: s, api: fakeApi({ scoreLog: null }) });
-    await empty._loadExtrato(45, s.current);
+    await empty._loadStatement(45, s.current);
     assert.equal(empty._extEnd, true);
   });
 
@@ -870,7 +870,7 @@ describe("Recompensas: the Extrato of this period", () => {
     const log = [9, 8, 7].map((i) => line(i, i < 9 ? { at: at(2026, 11, 14, 8).toISOString(), who: i === 7 ? "Beto" : "Ana" } : {}));
     const s = SCORE({ log, log_count: 3 });
     const a = new App({ score: s });
-    const v = a._renderExtrato(s);
+    const v = a._renderBankStatement(s);
     const h = render(v).html;
     assert.match(h, /<button type="button" class="dobrar-tudo" data-cabecas=".ext-dia > .ext-day" data-escopo="\^.panel" data-min="1" hidden><\/button>/);
     assert.match(h, /<div class="ext-dia " data-dia="2026-11-18">/);
@@ -882,20 +882,20 @@ describe("Recompensas: the Extrato of this period", () => {
     // fecha o sábado: fica o título, com quantas
     click(v, "Sábado, 14 nov 2");
     assert.deepEqual([...a._extFechados], ["2026-11-14"]);
-    const fechado = a._renderExtrato(s);
-    assert.equal(text(fechado), "Extrato desta semana 3 mudanças Hoje 1 A Ana ganhou 5 pontos Tarefa 9 · 09:00 +5 Sábado, 14 nov 2");
-    assert.match(render(fechado).html, /<div class="ext-dia shut" data-dia="2026-11-14">\s*<button type="button" class="ext-day" tabindex="-1" aria-expanded="false"/);
-    // o Procurar da aba: os dias ficam abertos, para o achado aparecer (o _buscaRecompensas esconde o resto)
-    a._busca = { recompensas: "beto" };
-    assert.match(text(a._renderExtrato(s)), /Sábado, 14 nov 2 A Ana ganhou 5 pontos Tarefa 8 · 08:00 \+5 B Beto ganhou/);
-    a._busca = {};
-    click(a._renderExtrato(s), "Sábado, 14 nov 2");
+    const closed = a._renderBankStatement(s);
+    assert.equal(text(closed), "Extrato desta semana 3 mudanças Hoje 1 A Ana ganhou 5 pontos Tarefa 9 · 09:00 +5 Sábado, 14 nov 2");
+    assert.match(render(closed).html, /<div class="ext-dia shut" data-dia="2026-11-14">\s*<button type="button" class="ext-day" tabindex="-1" aria-expanded="false"/);
+    // o Procurar da aba: os dias ficam abertos, para o achado aparecer (o _searchRewards esconde o resto)
+    a._search = { recompensas: "beto" };
+    assert.match(text(a._renderBankStatement(s)), /Sábado, 14 nov 2 A Ana ganhou 5 pontos Tarefa 8 · 08:00 \+5 B Beto ganhou/);
+    a._search = {};
+    click(a._renderBankStatement(s), "Sábado, 14 nov 2");
     assert.equal(a._extFechados.size, 0, "opens again");
-    assert.doesNotMatch(render(new App()._renderExtrato(SCORE())).html, /dobrar-tudo/, "nothing to fold: no Abrir tudo");
+    assert.doesNotMatch(render(new App()._renderBankStatement(SCORE())).html, /dobrar-tudo/, "nothing to fold: no Abrir tudo");
   });
 
   it("1.159.0: buscaRecompensas hides the lines that don't match, the day left empty and the card with nothing", async () => {
-    const { buscaRecompensas, REC_LINHAS } = await import("../../frontend/src/screens/score/rewards.js");
+    const { searchRewards, REC_ROWS } = await import("../../frontend/src/screens/score/rewards.js");
     /** Um elemento de mentira: o texto, as classes e os atributos. */
     const el = (cls, txt = "") => {
       const at = new Set();
@@ -903,46 +903,46 @@ describe("Recompensas: the Extrato of this period", () => {
         textContent: txt,
         nextElementSibling: null,
         classList: { contains: (c) => cls.split(" ").includes(c) },
-        matches: (sel) => sel === REC_LINHAS && /^(chore|demerit|ext-row|hist-row|prize-person|prize-next)$/.test(cls),
+        matches: (sel) => sel === REC_ROWS && /^(chore|demerit|ext-row|hist-row|prize-person|prize-next)$/.test(cls),
         toggleAttribute: (k, on) => (on ? at.add(k) : at.delete(k)),
         hasAttribute: (k) => at.has(k),
         fora: () => at.has("data-busca-fora"),
       };
     };
-    const painel = (filhos, txt = "") => {
-      for (let i = 0; i < filhos.length - 1; i++) filhos[i].nextElementSibling = filhos[i + 1];
-      const p = el("panel", txt || filhos.map((f) => f.textContent).join(" "));
-      p.querySelectorAll = (sel) => (sel === ".ext-day" ? filhos.filter((f) => f.classList.contains("ext-day")) : filhos.filter((f) => f.matches(sel)));
+    const dashboard = (children, txt = "") => {
+      for (let i = 0; i < children.length - 1; i++) children[i].nextElementSibling = children[i + 1];
+      const p = el("panel", txt || children.map((f) => f.textContent).join(" "));
+      p.querySelectorAll = (sel) => (sel === ".ext-day" ? children.filter((f) => f.classList.contains("ext-day")) : children.filter((f) => f.matches(sel)));
       return p;
     };
     const d1 = el("ext-day", "Hoje");
     const l1 = el("ext-row", "Ana ganhou 5 pontos Regar");
     const d2 = el("ext-day", "Ontem");
     const l2 = el("ext-row", "Beto perdeu 5 pontos Toalha");
-    const extrato = painel([d1, l1, d2, l2]);
-    const placar = painel([], "Placar Ana 30 Beto 20");
-    const premio = painel([el("prize-next", "Pizza")]);
-    const raiz = { querySelectorAll: (s) => (s === ":scope > .panel" ? [extrato, placar, premio] : []) };
-    assert.equal(buscaRecompensas(raiz, "toalha"), true);
-    assert.deepEqual([l1.fora(), d1.fora(), l2.fora(), d2.fora(), extrato.fora(), placar.fora(), premio.fora()], [true, true, false, false, false, true, true]);
-    assert.equal(buscaRecompensas(raiz, "beto"), true, "the placar by its own text");
-    assert.deepEqual([placar.fora(), premio.fora()], [false, true]);
-    assert.equal(buscaRecompensas(raiz, "zzz"), false);
-    assert.equal(buscaRecompensas(raiz, ""), true, "no search: everything back");
-    assert.deepEqual([l1, d1, l2, d2, extrato, placar, premio].map((x) => x.fora()), [false, false, false, false, false, false, false]);
-    // o _buscaRecompensas da aba: a frase da busca vazia só quando nada casa
-    const nada = { hidden: true };
-    const pagina = { querySelectorAll: raiz.querySelectorAll, querySelector: (s) => (s === "#rec-nada" ? nada : null) };
+    const bankStatement = dashboard([d1, l1, d2, l2]);
+    const scoreboard = dashboard([], "Placar Ana 30 Beto 20");
+    const prize = dashboard([el("prize-next", "Pizza")]);
+    const root = { querySelectorAll: (s) => (s === ":scope > .panel" ? [bankStatement, scoreboard, prize] : []) };
+    assert.equal(searchRewards(root, "toalha"), true);
+    assert.deepEqual([l1.fora(), d1.fora(), l2.fora(), d2.fora(), bankStatement.fora(), scoreboard.fora(), prize.fora()], [true, true, false, false, false, true, true]);
+    assert.equal(searchRewards(root, "beto"), true, "the placar by its own text");
+    assert.deepEqual([scoreboard.fora(), prize.fora()], [false, true]);
+    assert.equal(searchRewards(root, "zzz"), false);
+    assert.equal(searchRewards(root, ""), true, "no search: everything back");
+    assert.deepEqual([l1, d1, l2, d2, bankStatement, scoreboard, prize].map((x) => x.fora()), [false, false, false, false, false, false, false]);
+    // o _searchRewards da aba: a frase da busca vazia só quando nada casa
+    const nothingVal = { hidden: true };
+    const page = { querySelectorAll: root.querySelectorAll, querySelector: (s) => (s === "#rec-nada" ? nothingVal : null) };
     const a = new App();
-    Object.defineProperty(a, "renderRoot", { value: { querySelector: (s) => (s === ".page.rewards" ? pagina : null) }, configurable: true });
-    a._busca = { recompensas: "zzz" };
-    a._buscaRecompensas();
-    assert.equal(nada.hidden, false);
-    a._busca = { recompensas: "Toalha" };
-    a._buscaRecompensas();
-    assert.equal(nada.hidden, true);
+    Object.defineProperty(a, "renderRoot", { value: { querySelector: (s) => (s === ".page.rewards" ? page : null) }, configurable: true });
+    a._search = { recompensas: "zzz" };
+    a._searchRewards();
+    assert.equal(nothingVal.hidden, false);
+    a._search = { recompensas: "Toalha" };
+    a._searchRewards();
+    assert.equal(nothingVal.hidden, true);
     Object.defineProperty(a, "renderRoot", { value: { querySelector: () => null }, configurable: true });
-    a._buscaRecompensas(); // fora da aba, nada
+    a._searchRewards(); // fora da aba, nada
   });
 
   it("1.159.0: the Extrato of a past period: Procurar with the Abrir tudo beside it; nothing found says so; a new opening starts clean", async () => {
@@ -956,25 +956,25 @@ describe("Recompensas: the Extrato of this period", () => {
     let h = render(a._renderPeriodLogSheet()).html;
     assert.match(h, /aria-label="Procurar no extrato"/);
     assert.match(h, /<div class="busca-linha">[\s\S]*data-cabecas=".ext-dia > .ext-day" data-escopo="\^.sheet" data-min="1"/);
-    a._busca = { plog: "louca" };
+    a._search = { plog: "louca" };
     let t = text(a._renderPeriodLogSheet());
     assert.match(t, /Quarta, 11 nov 1 B Beto ganhou 5 pontos Lavar a louça/);
     assert.doesNotMatch(t, /Regar|Quinta|Nada com esse nome/);
-    a._busca = { plog: "pizza" };
+    a._search = { plog: "pizza" };
     assert.match(text(a._renderPeriodLogSheet()), /Quarta, 11 nov 1 Ana venceu · 30 Fechou: 2 a 7 de nov · Pizza/, "the closed period by its prize");
-    a._busca = { plog: "zzz" };
+    a._search = { plog: "zzz" };
     t = text(a._renderPeriodLogSheet());
     assert.match(t, /Nada com esse nome\. Tente outra palavra\./);
     assert.doesNotMatch(t, /Lavar|Regar/);
     // fechar um dia vale também na janela
-    a._busca = {};
+    a._search = {};
     click(a._renderPeriodLogSheet(), "Quarta, 11 nov 2");
     assert.doesNotMatch(text(a._renderPeriodLogSheet()), /Lavar a louça/);
     // abrir de novo: sem busca
-    a._busca = { plog: "louca" };
+    a._search = { plog: "louca" };
     a.api = fakeApi({ scoreLog: [] });
     await a._openPeriodLog(hist[0]);
-    assert.equal(a._buscando("plog"), false);
+    assert.equal(a._searching("plog"), false);
     // sem linhas, sem o Procurar
     h = render(new App({ score: SCORE({ history: hist }), form: { period: hist[0], lines: [], end: true } })._renderPeriodLogSheet()).html;
     assert.doesNotMatch(h, /Procurar no extrato/);
@@ -1005,7 +1005,7 @@ describe("Mais › Recompensas: the settings", () => {
     const t = text(v);
     assert.match(t, /^Placar Usar recompensas Placar da casa, prêmio e deméritos\. Quem participa A Ana D Davi C Caio O placar fecha /);
     assert.match(t, /Semanal Quinzenal Mensal Outro Marcar pontos em Recompensas Mostra o cartão Para pontuar hoje\. Marcar por outras pessoas As iniciais de cada pessoa ao lado das tarefas\. Resultado no celular Quem venceu, quando o período fecha\. Na tela cheia do Agora Os pontos e quem está ganhando\. Lembrete diário Os pontos e quem está ganhando, no celular\. Mesada pelos pontos Ligue antes o GerencIA em Integrações\.$/);
-    // O Placar foi para Configurações › Opções; os deméritos ficam em Mais › Recompensas (_renderRewardsMais)
+    // O Placar foi para Configurações › Opções; os deméritos ficam em Mais › Recompensas (_renderMoreRewards)
     assert.doesNotMatch(t, /Deméritos/);
     const turn = (label, checked) => fire(v, label, "change", { target: { checked } });
     click(v, /Caio/);
@@ -1026,9 +1026,9 @@ describe("Mais › Recompensas: the settings", () => {
     click(v, "Mensal");
     assert.match(a.prefs.at(-1).score.anchor, /^\d{4}-\d\d-\d\d$/);
     assert.equal(a.prefs.at(-1).score.period, "mes");
-    const mes = new App({ score: SCORE({ period: "mes" }) });
+    const month = new App({ score: SCORE({ period: "mes" }) });
     // Embaixo do O placar fecha, nada
-    assert.doesNotMatch(text(mes._renderScoreSettings()), /primeiro dia de cada mês/);
+    assert.doesNotMatch(text(month._renderScoreSettings()), /primeiro dia de cada mês/);
     assert.doesNotMatch(text(new App({ app: { week_start: 0 } })._renderScoreSettings()), /A semana começa/);
     const old = new App({ score: { enabled: true, participants: ["Ana"] } });
     fire(old._renderScoreSettings(), "Resultado no celular", "change", { target: { checked: true } });
@@ -1045,10 +1045,10 @@ describe("Mais › Recompensas: the settings", () => {
     try {
       const a = new App();
       const v = () => a._renderScoreSettings();
-      const marcados = () => controls(v()).filter((c) => /role="radio" aria-checked="true"/.test(c.attrs)).map((c) => c.text);
-      assert.deepEqual(marcados(), ["Semanal"]);
+      const markedItems = () => controls(v()).filter((c) => /role="radio" aria-checked="true"/.test(c.attrs)).map((c) => c.text);
+      assert.deepEqual(markedItems(), ["Semanal"]);
       click(v(), "Outro");
-      assert.deepEqual([marcados(), a.prefs.length], [["Outro", "dias"], 0], "7 dias, e nada muda até a pessoa escrever");
+      assert.deepEqual([markedItems(), a.prefs.length], [["Outro", "dias"], 0], "7 dias, e nada muda até a pessoa escrever");
       assert.match(render(v()).html, /data-valor="A cada 7 dias"/);
       fire(v(), "De quanto em quanto tempo o placar fecha", "input", { target: { value: "10" } });
       mock.timers.tick(700);
@@ -1063,7 +1063,7 @@ describe("Mais › Recompensas: the settings", () => {
       assert.match(b.prefs[0].score.anchor, /^\d{4}-\d\d-\d\d$/);
       // a pronta que já estava: só fecha o Outro
       click(v(), "Semanal");
-      assert.deepEqual([a.prefs.length, marcados()], [1, ["Semanal"]]);
+      assert.deepEqual([a.prefs.length, markedItems()], [1, ["Semanal"]]);
     } finally {
       mock.timers.reset();
     }
@@ -1079,8 +1079,8 @@ describe("Mais › Recompensas: the settings", () => {
     assert.match(a.prefs[0].score.remind, /^\d\d:\d\d$/);
     assert.notEqual(a.prefs[0].score.remind, "20:00");
     controls(v).find((c) => c.aria === "Horário do lembrete: 20:00");
-    const quem = (view) => controls(view).filter((c) => /quem-p/.test(c.attrs));
-    quem(v)[1].on.click();
+    const who = (view) => controls(view).filter((c) => /quem-p/.test(c.attrs));
+    who(v)[1].on.click();
     assert.deepEqual(a.prefs[1].score.remind_to, ["Ana"], "Davi out");
     click(v, "Testar no meu celular");
     await tick();
@@ -1089,9 +1089,9 @@ describe("Mais › Recompensas: the settings", () => {
     const only = new App({ score: SCORE({ remind: "07:30", remind_to: ["Ana"] }) });
     const w = only._renderScoreRemind(only._score());
     assert.doesNotMatch(text(w), /Sem celular para/);
-    quem(w)[1].on.click();
+    who(w)[1].on.click();
     assert.equal(only.prefs[0].score.remind_to, null);
-    quem(w)[0].on.click();
+    who(w)[0].on.click();
     assert.deepEqual(only.prefs[1].score.remind_to, []);
     const nobody = new App({ score: SCORE({ remind: "13:00", remind_to: [] }) });
     assert.doesNotMatch(text(nobody._renderScoreRemind(nobody._score())), /Escolha quem recebe/, "1.185.3: sem a frase óbvia");

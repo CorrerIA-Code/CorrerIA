@@ -1,20 +1,20 @@
 """As partes de teste da Anthropic e da OpenAI: quando a empresa tira uma do ar (400), o pedido vai de novo sem ela, e a Conversa não para."""
 import unittest
 
-from tests.base import importar_servidor
+from tests.base import import_server
 
-importar_servidor()
+import_server()
 from ai import provider_apis as P  # noqa: E402
 
 MODEL = "claude-exemplo-9"
 HOUSE = {"name": "lista_ver", "description": "Vê a lista", "input_schema": {"type": "object"}}
-TOOLS = [{"type": "tool_search_tool_bm25_20251119", "name": "tool_search_tool_bm25"}, dict(P.BUSCA_WEB), {**HOUSE, "defer_loading": True}]
+TOOLS = [{"type": "tool_search_tool_bm25_20251119", "name": "tool_search_tool_bm25"}, dict(P.WEB_SEARCH), {**HOUSE, "defer_loading": True}]
 
 
 class TestTestParts(unittest.TestCase):
     def setUp(self):
-        self.addCleanup(P.SO_O_BASICO.clear)
-        P.SO_O_BASICO.clear()
+        self.addCleanup(P.BASICS_ONLY.clear)
+        P.BASICS_ONLY.clear()
         self.sent = []
 
     def send(self, refuses, code=400):
@@ -22,19 +22,19 @@ class TestTestParts(unittest.TestCase):
         def answer(body, beta):
             self.sent.append((body, beta))
             if refuses(body, beta):
-                raise P.ErroProvedor(502, "Não aceitou.", codigo=code)
+                raise P.ProviderError(502, "Não aceitou.", code=code)
             return {"ok": len(self.sent)}
         return answer
 
     def claude(self, refuses, **kw):
-        body, beta = P.claude_corpo(MODEL, [{"role": "user", "content": "Oi"}], tools=[dict(t) for t in TOOLS])
+        body, beta = P.claude_body(MODEL, [{"role": "user", "content": "Oi"}], tools=[dict(t) for t in TOOLS])
         return P.without_test_parts("claude", body, self.send(refuses, **kw), beta)
 
     def test_nothing_refused_goes_whole(self):
         self.assertEqual(self.claude(lambda body, beta: False), {"ok": 1})
         body, beta = self.sent[0]
-        self.assertEqual((body["fallbacks"], body["output_config"], beta, len(body["tools"])), ("default", {"effort": P.ESFORCO}, P.FALLBACK_BETA, 3))
-        self.assertEqual(P.SO_O_BASICO, set())
+        self.assertEqual((body["fallbacks"], body["output_config"], beta, len(body["tools"])), ("default", {"effort": P.EFFORT}, P.FALLBACK_BETA, 3))
+        self.assertEqual(P.BASICS_ONLY, set())
 
     def test_the_beta_that_ended(self):
         for _ in range(2):
@@ -45,7 +45,7 @@ class TestTestParts(unittest.TestCase):
         self.assertEqual(len(self.sent[1][0]["tools"]), 3, "as buscas continuam")
 
     def test_the_format_of_the_answer_stays(self):
-        body, beta = P.claude_corpo(MODEL, [], formato={"type": "json_schema"})
+        body, beta = P.claude_body(MODEL, [], formato={"type": "json_schema"})
         P.without_test_parts("claude", body, self.send(lambda body, beta: bool(beta)), beta)
         self.assertEqual(self.sent[1][0]["output_config"], {"format": {"type": "json_schema"}})
 
@@ -63,11 +63,11 @@ class TestTestParts(unittest.TestCase):
 
     def test_another_error_is_not_retried(self):
         for code, sent in ((401, 1), (429, 1), (400, 3)):
-            with self.subTest(code), self.assertRaises(P.ErroProvedor):
+            with self.subTest(code), self.assertRaises(P.ProviderError):
                 self.sent.clear()
                 self.claude(lambda body, beta: True, code=code)
             self.assertEqual(len(self.sent), sent)
-        self.assertEqual(P.SO_O_BASICO, set(), "o que não deu certo de jeito nenhum não muda nada")
+        self.assertEqual(P.BASICS_ONLY, set(), "o que não deu certo de jeito nenhum não muda nada")
 
 
 if __name__ == "__main__":

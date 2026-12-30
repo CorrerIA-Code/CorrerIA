@@ -199,10 +199,10 @@ describe("data: appData and the backup ZIP", () => {
   const store = () => ({ data: { version: 1, calendars: { "calendar.casa": { name: "Casa" } }, app: { accent: "azul" }, checks: { k: { at: "2026-11-02T12:00:00.000Z" } }, sent: { x: {} }, mirror: { y: {} }, kind_cals: [], score: { entries: [] } } });
   it("appData leaves out the alerts sent and the ResolvIA links", () => {
     mock.timers.enable({ apis: ["Date"], now: at(2026, 11, 2, 14).getTime() });
-    const casa = store();
-    casa.data.longe = { "calendar.casa": { dias: ["2029-12-24"], varrido: "2026-12-24" } };
-    Object.assign(casa.data, { trocas: [{ cal: "calendar.casa" }], caminho: [{ de: "calendar.casa|a", para: "calendar.casa|b" }] });
-    const d = appData(casa, "1.37.1");
+    const home = store();
+    home.data.longe = { "calendar.casa": { dias: ["2029-12-24"], varrido: "2026-12-24" } };
+    Object.assign(home.data, { trocas: [{ cal: "calendar.casa" }], caminho: [{ de: "calendar.casa|a", para: "calendar.casa|b" }] });
+    const d = appData(home, "1.37.1");
     assert.deepEqual(["trocas" in d, "caminho" in d], [false, false], "1.222.0: a change under way is of the calendars here too");
     assert.equal("longe" in d, false, "1.221.0: the days of the maintenance far ahead are of the calendars here");
     assert.equal(d.app_name, "CronologIA");
@@ -217,14 +217,14 @@ describe("data: appData and the backup ZIP", () => {
     const events = [{ entity_id: "calendar.casa", name: "Casa", events: [{ uid: "u1", summary: "Lixo", start: "2026-11-02", end: "2026-11-03", description: "#rotina", rrule: "FREQ=WEEKLY" }] }];
     const d = appData(store(), "1.221.0", events, ["Escola"]);
     assert.deepEqual([d.events, d.calendarios_fora], [events, ["Escola"]]);
-    const leia = (...x) => readZip(backupZip(...x)).find((f) => f.name === "README.txt").data.toString();
-    const todo = leia(d, [], "1.221.0", "um ano", [{ name: "anexos/indice.json", data: "{}" }], ["Escola", "Trabalho"]);
+    const readThis = (...x) => readZip(backupZip(...x)).find((f) => f.name === "README.txt").data.toString();
+    const todo = readThis(d, [], "1.221.0", "um ano", [{ name: "anexos/indice.json", data: "{}" }], ["Escola", "Trabalho"]);
     assert.match(todo, /as marcações de Tomei, Paguei e Feito, e os remédios, rotinas, contas e manutenções\./);
     assert.match(todo, /Sem resposta na hora do backup, e por isso fora dele: Escola, Trabalho\./);
     assert.match(todo, /A pasta anexos tem os arquivos anexados/);
     assert.match(todo, /em Mais › Configurações › Dados › Importar, toque em Escolher arquivo e abra este \.zip\. Os remédios,\nrotinas, contas e manutenções que faltarem voltam aos calendários\./);
     assert.match(todo, /toque em Escolher \.ics, um calendário de cada vez\. O que já está no\ncalendário não entra de novo\./);
-    assert.doesNotMatch(leia(d, [], "1.221.0", "um ano"), /Sem resposta|A pasta anexos/);
+    assert.doesNotMatch(readThis(d, [], "1.221.0", "um ano"), /Sem resposta|A pasta anexos/);
   });
   it("backupZip: app data, CSVs, one .ics per calendar (unique, safe names) and a README", () => {
     const cals = [
@@ -286,14 +286,14 @@ describe("data: parseImport", () => {
   // Importar troca tudo o que o app guarda; antes, uma palavra em comum bastava e o integracao.json, que fica na mesma pasta dos backups, apagava as
   // pessoas, os pontos e as marcações
   it("refuses what is not a backup of the CronologIA, and a backup with nothing inside", () => {
-    const nao = /^Este arquivo não é um backup do CronologIA\. Escolha o arquivo de um Exportar ou de um backup\.$/;
-    const integracao = { app: "CronologIA", versao: "1.220.0", url: "http://exemplo.test:8099", token: "x", ferramentas: [] };
+    const no = /^Este arquivo não é um backup do CronologIA\. Escolha o arquivo de um Exportar ou de um backup\.$/;
+    const integration = { app: "CronologIA", versao: "1.220.0", url: "http://exemplo.test:8099", token: "x", ferramentas: [] };
     for (const [json, re] of [
-      [integracao, nao],
-      [{ score: 5 }, nao],
-      [{ app: { x: 1 } }, nao],
-      [{ app: {}, calendars: {} }, nao],
-      [{ app: [], calendars: { "calendar.casa": {} } }, nao],
+      [integration, no],
+      [{ score: 5 }, no],
+      [{ app: { x: 1 } }, no],
+      [{ app: {}, calendars: {} }, no],
+      [{ app: [], calendars: { "calendar.casa": {} } }, no],
       [{ app_name: "ResolvIA", app: { accent: "rosa" }, calendars: { "calendar.casa": {} } }, /^Este arquivo é do ResolvIA\. Escolha um backup do CronologIA\.$/],
       [{ app_name: "CronologIA", app: {}, calendars: {}, checks: {}, score: { entries: [] }, events: [] }, /^Este arquivo não tem nada para importar\.$/],
       [{ app_name: "CronologIA", score: "x" }, /^Este arquivo não tem nada para importar\.$/],
@@ -320,8 +320,8 @@ describe("data: the share folder (Backups)", () => {
     const dir = path.join(newDir(), "share", "cronologia");
     const b = new Backups({ dir });
     assert.equal(b.available(), true);
-    const dados = { app_name: "CronologIA", app: { accent: "verde" } };
-    const zip = makeZip([{ name: "cronologia.json", data: JSON.stringify(dados) }]);
+    const data = { app_name: "CronologIA", app: { accent: "verde" } };
+    const zip = makeZip([{ name: "cronologia.json", data: JSON.stringify(data) }]);
     const a = b.save(zip);
     const c = b.save(zip);
     assert.equal(a.name, "cronologia-2026-11-02-1405.zip");
@@ -336,7 +336,7 @@ describe("data: the share folder (Backups)", () => {
       [c.name, a.name],
     );
     assert.equal(l.backups[0].size, zip.length);
-    assert.deepEqual(b.read(a.name), dados);
+    assert.deepEqual(b.read(a.name), data);
   });
   it("revisão: only the 10 newest stay, and nothing half-written is left behind", () => {
     const dir = newDir();
@@ -481,7 +481,7 @@ describe("data.js: os caminhos que faltavam", () => {
     assert.equal(errOf(() => readVersion(tmpDir(), undefined)).code, "invalid_format");
     const csv = eventsCSV([{ events: [{ summary: "Sem data", start: "", end: "" }] }]).toString("utf8");
     assert.match(csv, /\r\n;Sem data;;;;;;;\r\n$/);
-    const nomes = readZip(backupZip({ score: {} }, [{ entity_id: "calendar.z", name: "   ", events: [] }], "1.194.0", "um ano")).map((f) => f.name);
-    assert.ok(nomes.includes("calendarios/Calendário.ics"), nomes.join(", "));
+    const names = readZip(backupZip({ score: {} }, [{ entity_id: "calendar.z", name: "   ", events: [] }], "1.194.0", "um ano")).map((f) => f.name);
+    assert.ok(names.includes("calendarios/Calendário.ics"), names.join(", "));
   });
 });

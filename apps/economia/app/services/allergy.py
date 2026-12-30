@@ -13,69 +13,69 @@ from services import restock
 import settings
 
 # ---------- O que a pessoa não pode comer (CronologIA) e o que o produto tem (Open Food Facts) ----------
-ALERGENOS_ARQ = os.path.join(settings.DATA, "alergenos.json")  # {ean: {"em": dia, "p": a ficha do allergy_rules.py ou {} (o código não está na base)}}
-ALERG_VEZ, ALERG_MAX = 8, 600  # quantos códigos novos por pedido da página (ela pede de novo enquanto falta); quantos ficam guardados
-_ALERG = {"mudo": 0.0}
-_ALERG_TRAVA = threading.Lock()
+ALLERGENS_FILE = os.path.join(settings.DATA, "alergenos.json")  # {ean: {"em": dia, "p": a ficha do allergy_rules.py ou {} (o código não está na base)}}
+ALLERG_TIME, ALLERG_MAX = 8, 600  # quantos códigos novos por pedido da página (ela pede de novo enquanto falta); quantos ficam guardados
+_ALLERG = {"mudo": 0.0}
+_ALLERG_LOCK = threading.Lock()
 
 
-def _alerg_vale(x):
+def _allerg_valid(x):
     """A ficha guardada vale 90 dias; o código que não está na base, 15."""
-    return isinstance(x, dict) and str(x.get("em") or "") >= (datetime.strptime(dates.hoje_br(), "%Y-%m-%d") - timedelta(days=90 if x.get("p") else 15)).date().isoformat()
+    return isinstance(x, dict) and str(x.get("em") or "") >= (datetime.strptime(dates.today_br(), "%Y-%m-%d") - timedelta(days=90 if x.get("p") else 15)).date().isoformat()
 
 
-def alergenos(eans, vez=ALERG_VEZ):
+def allergens(eans, occasion=ALLERG_TIME):
     """O que a base diz de cada código: ({ean: a ficha, ou {} sem ela}, quantos faltam perguntar). Só o código vai para a internet."""
-    with _ALERG_TRAVA:
-        lidos = data_files.ler_json(ALERGENOS_ARQ)
-        lidos = lidos if isinstance(lidos, dict) else {}
-        novos = [] if time.time() - _ALERG["mudo"] < 300 else [e for e in dict.fromkeys(eans) if not _alerg_vale(lidos.get(e))]
-        cabem = min(vez, barcodes.FACTS.room())
-        if vez and not cabem:  # o limite do minuto: os que faltam ficam para a próxima vez que a lista for aberta
-            novos = []
-        vez = cabem
-        if novos[:vez]:
+    with _ALLERG_LOCK:
+        read_set = data_files.read_json(ALLERGENS_FILE)
+        read_set = read_set if isinstance(read_set, dict) else {}
+        new_ones = [] if time.time() - _ALLERG["mudo"] < 300 else [e for e in dict.fromkeys(eans) if not _allerg_valid(read_set.get(e))]
+        they_fit = min(occasion, barcodes.FACTS.room())
+        if occasion and not they_fit:  # o limite do minuto: os que faltam ficam para a próxima vez que a lista for aberta
+            new_ones = []
+        occasion = they_fit
+        if new_ones[:occasion]:
             from concurrent.futures import ThreadPoolExecutor
             with ThreadPoolExecutor(max_workers=4) as tp:
-                for e, p in zip(novos, tp.map(lambda e: barcodes._open_facts_le(e, "allergens_tags,traces_tags,labels_tags,ingredients_text,ingredients_text_pt"), novos[:vez])):
+                for e, p in zip(new_ones, tp.map(lambda e: barcodes._open_facts_read(e, "allergens_tags,traces_tags,labels_tags,ingredients_text,ingredients_text_pt"), new_ones[:occasion])):
                     if p is None:  # sem resposta: não insiste por 5 minutos
-                        _ALERG["mudo"] = time.time()
+                        _ALLERG["mudo"] = time.time()
                     else:
-                        lidos[e] = {"em": dates.hoje_br(), "p": allergy_rules.ficha(p) if p else {}}
-            data_files.gravar_json(ALERGENOS_ARQ, dict(sorted(lidos.items(), key=lambda kv: str(kv[1].get("em") if isinstance(kv[1], dict) else ""))[-ALERG_MAX:]))
-        falta = 0 if time.time() - _ALERG["mudo"] < 300 else len(novos[vez:])
-    return {e: (lidos[e].get("p") or {}) if isinstance(lidos.get(e), dict) else {} for e in eans}, falta
+                        read_set[e] = {"em": dates.today_br(), "p": allergy_rules.info_card(p) if p else {}}
+            data_files.write_json(ALLERGENS_FILE, dict(sorted(read_set.items(), key=lambda kv: str(kv[1].get("em") if isinstance(kv[1], dict) else ""))[-ALLERG_MAX:]))
+        missing = 0 if time.time() - _ALLERG["mudo"] < 300 else len(new_ones[occasion:])
+    return {e: (read_set[e].get("p") or {}) if isinstance(read_set.get(e), dict) else {} for e in eans}, missing
 
 
-def alergias(itens=(), cfg=None, vez=ALERG_VEZ):
+def allergies(items=(), cfg=None, occasion=ALLERG_TIME):
     """O que a página, a foto e as ferramentas usam: {tem, ligado, aviso, pessoas, itens: {nome: {txt, curto, tipo}}, falta}. itens: [(nome,
     ean, setor)]. Desligado, nada é pedido à base; com vez 0, vale só o que já foi lido."""
-    cfg = cfg if cfg is not None else config.ler_config()
-    out = {"tem": inventory._integracao_de("cronologia") is not None, "ligado": restock.repor_ligado(cfg, "alergia"), "aviso": "", "pessoas": [], "itens": {}, "falta": 0}
+    cfg = cfg if cfg is not None else config.load_config()
+    out = {"tem": inventory._integration_of("cronologia") is not None, "ligado": restock.restock_enabled(cfg, "alergia"), "aviso": "", "pessoas": [], "itens": {}, "falta": 0}
     if not out["ligado"]:
         return out
     if not out["tem"]:
         return dict(out, aviso="O CronologIA não está neste Home Assistant.")
-    j = inventory._integracao_de("cronologia")
+    j = inventory._integration_of("cronologia")
     if not isinstance(j.get("alergias"), list):
         return dict(out, aviso="Atualize o CronologIA (1.247.0 ou mais novo).")
-    quem = allergy_rules.pessoas(j["alergias"])
-    if not quem:
+    who = allergy_rules.people_list(j["alergias"])
+    if not who:
         return dict(out, aviso="Marque as alergias no CronologIA: Mais › Família, na pessoa.")
-    itens = [x for x in itens if x[2] not in ("farmacias", "petshops")]
-    fichas, out["falta"] = alergenos([e for n, e, _ in itens if e and not allergy_rules.FORA.search(allergy_rules.simples(n))], vez)
-    for nome, ean, _ in itens:
-        x = allergy_rules.avisa(nome, fichas.get(ean) if ean else None, quem)
+    items = [x for x in items if x[2] not in ("farmacias", "petshops")]
+    profiles, out["falta"] = allergens([e for n, e, _ in items if e and not allergy_rules.OUT_MARK.search(allergy_rules.simple(n))], occasion)
+    for name, ean, _ in items:
+        x = allergy_rules.notifies(name, profiles.get(ean) if ean else None, who)
         if x:
-            out["itens"][nome] = x
-    return dict(out, pessoas=[x["nome"] for x in quem])
+            out["itens"][name] = x
+    return dict(out, pessoas=[x["nome"] for x in who])
 
 
-def _alerg_itens(itens):
+def _allerg_items(items):
     """[(nome, ean, setor)] dos itens da lista (os da configuração)."""
-    return [(config.nome_item(i), str(i.get("ean") or "") if barcodes.ean_valido(str(i.get("ean") or "")) else "", str(i.get("setor") or "")) for i in itens if isinstance(i, dict) and config.nome_item(i)]
+    return [(config.name_of_item(i), str(i.get("ean") or "") if barcodes.valid_ean(str(i.get("ean") or "")) else "", str(i.get("setor") or "")) for i in items if isinstance(i, dict) and config.name_of_item(i)]
 
 
-def _aviso_alergia(item, cfg):
-    x = alergias(_alerg_itens([item]), cfg, 0)["itens"].get(item["produto"])
+def _allergy_notice(item, cfg):
+    x = allergies(_allerg_items([item]), cfg, 0)["itens"].get(item["produto"])
     return f" Avise a pessoa: {x['txt']}" if x else ""

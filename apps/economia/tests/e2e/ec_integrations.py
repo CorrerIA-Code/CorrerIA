@@ -2,42 +2,48 @@
 # errado e o certo, Conectado com o teste, Testar, Apagar; chave guardada aparece só como ••••. A linha dele no Mais fontes de preço só existe com a
 # chave guardada (o teste começa com um cadastro antigo, que falta autorizar), e sai com o Apagar.
 import asyncio
+import json
+import os
 
 from playwright.async_api import async_playwright
 
-from base_e2e import CEP, SHOTS, App, abrir_fontes, abrir_mais, check, pagina, resumo
+from base_e2e import APP, CEP, SHOTS, App, open_sources, open_more, check, page, summary
 
 
-async def abre_integracoes(pg):
-    await abrir_mais(pg, "integracoes")
+async def open_integrations(pg):
+    await open_more(pg, "integracoes")
     await pg.wait_for_timeout(500)
-    await abrir_fontes(pg)
+    await open_sources(pg)
+
+
+with open(os.path.join(APP, "tables", "flyer-sites.json"), encoding="utf-8") as f:
+    FLYER_SITES = [[s["nome"], s["site"], "_blank"] for s in json.load(f)["data"]["sites"]]
 
 
 async def main():
-    def prepara(lojas):
-        lojas.categorias_ml_padrao()
-    def antes(S):
-        S.grava_segredos({"ml": {"app_id": "999", "secret": "segredo-antigo", "url_retorno": "https://www.google.com"}})
-    with App({"cep": CEP, "categorias": ["mercados"], "lista": []}, buscar=False, preparar=prepara, antes=antes) as app:
+    def prepares(stores):
+        stores.default_ml_categories()
+    def before(S):
+        S.write_secrets({"ml": {"app_id": "999", "secret": "segredo-antigo", "url_retorno": "https://www.google.com"}})
+    with App({"cep": CEP, "categorias": ["mercados"], "lista": []}, fetch=False, prepare=prepares, before=before) as app:
         async with async_playwright() as p:
-            b, pg = await pagina(p)
+            b, pg = await page(p)
             await pg.goto(app.url)
             await pg.wait_for_timeout(1200)
-            await abre_integracoes(pg)
+            await open_integrations(pg)
             check(await pg.locator("#iaGemini").count() == 0, "1.125.0: a nota fixa do Gemini saiu")
             # O estado de cada chave logo embaixo do texto da linha, antes do primeiro campo
-            ordem = await pg.evaluate("""() => ['shSt', 'alSt', 'spSt', 'gSt', 'bSt', 'mlSt', 'iSt'].map(id => {
+            order = await pg.evaluate("""() => ['shSt', 'alSt', 'spSt', 'gSt', 'bSt', 'mlSt', 'iSt'].map(id => {
                 const st = document.getElementById(id), l = st.closest('.fonte'), campo = l.querySelector('input');
                 return [id, st.previousElementSibling.matches('.sec-meta') && st.previousElementSibling === l.querySelector('.fonte-c').firstElementChild, !!(st.compareDocumentPosition(campo) & Node.DOCUMENT_POSITION_FOLLOWING)]; })""")
-            check(all(a and b for _, a, b in ordem), f"o estado acima da chave, nas sete linhas ({ordem})")
+            check(all(a and b for _, a, b in order), f"o estado acima da chave, nas sete linhas ({order})")
             card = pg.locator('[data-fonte="ml"]')
             check(await card.is_visible() and await card.locator(".agrupar-val").text_content() == "· Com erro", "a linha do Mercado Livre, para quem já tem a chave")
             check("Falta autorizar" in await pg.text_content("#mlSt"), "o cadastro antigo: falta autorizar")
             await card.locator("details.ml-como summary").click()
-            como = await card.locator("details.ml-como").inner_text()
-            check("DevCenter do Mercado Livre" in como and "Refresh Token" in como and "Sem acesso" in como and "offline_access" not in como,
-                  f"1.125.0: Como configurar, os passos do formulário novo ({como[:200]})")
+            how = await card.locator("details.ml-como").inner_text()
+            check("DevCenter do Mercado Livre" in how and "Refresh Token" in how and "Sem acesso" in how and "offline_access" not in how,
+                  f"1.125.0: Como configurar, os passos do formulário novo ({how[:200]})")
             # O site citado abre num toque, em outra janela (como nos outros apps)
             sites = await pg.evaluate("() => [...document.querySelectorAll('#mp-integracoes a.site')].map((x) => [x.closest('[aria-labelledby]').getAttribute('aria-labelledby'), x.textContent, x.getAttribute('href'), x.target, x.rel])")
             check([x[:3] for x in sites] == [["h-falar", "Home Assistant Cloud", "https://www.nabucasa.com/"], ["h-ml", "DevCenter do Mercado Livre", "https://developers.mercadolivre.com.br/devcenter"],
@@ -52,13 +58,11 @@ async def main():
                                              ["h-insta", "developers.facebook.com", "https://developers.facebook.com/tools/explorer"],
                                              ["h-ha", "Alexa Devices", "https://www.home-assistant.io/integrations/alexa_devices/"]]
                   and all(x[3] == "_blank" and "noopener" in x[4] for x in sites), f"1.46.0: cada site citado é um link que abre o site ({sites})")
-            fechada = await pg.evaluate("() => { const s = document.querySelector('[data-fonte=\"ali\"]'), a = s.querySelector('a.site'); a.addEventListener('click', (e) => e.preventDefault(), {once: true}); a.click(); return s.classList.contains('fechado') || s.closest('section').classList.contains('fechada'); }")
-            check(not fechada and await pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), "tocar no site não fecha a linha nem o cartão, e nada passa da largura")
+            closed = await pg.evaluate("() => { const s = document.querySelector('[data-fonte=\"ali\"]'), a = s.querySelector('a.site'); a.addEventListener('click', (e) => e.preventDefault(), {once: true}); a.click(); return s.classList.contains('fechado') || s.closest('section').classList.contains('fechada'); }")
+            check(not closed and await pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), "tocar no site não fecha a linha nem o cartão, e nada passa da largura")
             # Os sites de encartes (Opções) e o OpenStreetMap (Lojas) também abrem
-            outros = await pg.evaluate("() => [...document.querySelectorAll('#mp-opcoes a.site, #mp-lojas a.site')].map((x) => [x.textContent, x.getAttribute('href'), x.target])")
-            check(outros == [["OpenStreetMap", "https://www.openstreetmap.org/", "_blank"], ["Registro.br", "https://registro.br/", "_blank"],
-                             ["Kimbino", "https://www.kimbino.com.br/", "_blank"], ["Portafolhetos", "https://www.portafolhetos.com.br/", "_blank"],
-                             ["Seus Folhetos", "https://seusfolhetos.com.br/", "_blank"], ["Catálogos Ofertas", "https://www.catalogosofertas.com.br/", "_blank"]], f"1.46.1: os sites de encartes e o mapa ({outros})")
+            other_items = await pg.evaluate("() => [...document.querySelectorAll('#mp-opcoes a.site, #mp-lojas a.site')].map((x) => [x.textContent, x.getAttribute('href'), x.target])")
+            check(other_items == [["OpenStreetMap", "https://www.openstreetmap.org/", "_blank"], ["Registro.br", "https://registro.br/", "_blank"], *FLYER_SITES], f"1.46.1: os sites de encartes e o mapa ({other_items})")
             # URL de retorno sem https
             await pg.fill("#mlApp", "123456")
             await pg.fill("#mlSenha", "segredo-ml")
@@ -75,8 +79,8 @@ async def main():
             check(await pg.locator("#mlAutorizar").is_visible() and "client_id=123456" in href and "redirect_uri=https%3A%2F%2Fwww.google.com" in href,
                   "Autorizar aponta para o app certo")
             check(await pg.locator("#mlSenhaOk").is_visible() and await pg.input_value("#mlSenha") == "••••••••••••••••", "a chave aparece só como ••••")
-            seg = app.S.ler_json(app.pasta + "/segredos.json", {})
-            check(seg.get("ml", {}).get("secret") == "segredo-ml", "a chave ficou no Home Assistant")
+            sec = app.S.read_json(app.folder + "/segredos.json", {})
+            check(sec.get("ml", {}).get("secret") == "segredo-ml", "a chave ficou no Home Assistant")
             # tocar em Autorizar mostra o passo 2 (o link abre outra aba; aqui só conferimos o passo)
             await pg.evaluate("document.getElementById('mlAutorizar').addEventListener('click', e => e.preventDefault(), {once: true})")
             await pg.click("#mlAutorizar")
@@ -98,7 +102,7 @@ async def main():
             # recarregar: continua conectado
             await pg.reload()
             await pg.wait_for_timeout(1200)
-            await abre_integracoes(pg)
+            await open_integrations(pg)
             check("Conectado: a categoria confere" in await pg.text_content("#mlSt"), "depois de recarregar: conectado")
             await pg.click("#mlTestar")
             await pg.wait_for_function("() => /Conectado. Teste/.test(document.getElementById('mlSt').textContent)")
@@ -107,10 +111,10 @@ async def main():
             await pg.wait_for_timeout(800)
             check("Desligado" in await pg.text_content("#mlSt") and await pg.input_value("#mlApp") == "", "Apagar desliga e limpa")
             check(await card.is_hidden() and await pg.locator('[data-fonte="insta"]').is_visible(), "e a linha do Mercado Livre sai: sem a chave, ninguém mais a usa")
-            check("ml" not in app.S.ler_json(app.pasta + "/segredos.json", {}), "e tira a chave do Home Assistant")
-            check(not pg.erros, f"sem erros na página {pg.erros}")
+            check("ml" not in app.S.read_json(app.folder + "/segredos.json", {}), "e tira a chave do Home Assistant")
+            check(not pg.errors, f"sem erros na página {pg.errors}")
             await b.close()
 
 
 asyncio.run(main())
-resumo()
+summary()

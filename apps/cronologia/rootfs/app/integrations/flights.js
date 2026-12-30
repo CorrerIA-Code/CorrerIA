@@ -5,13 +5,13 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { milhar } from "../services/kinds.js";
+import { thousands } from "../services/kinds.js";
 
 export const AIRLABS_BASE = process.env.AIRLABS_URL || "https://airlabs.co/api/v9";
 export const CACHE_MIN = 10;
-export const MAX_VOOS = 20;
+export const MAX_FLIGHTS = 20;
 
-export const SITUACOES = {
+export const STATUSES = {
   scheduled: "Programado",
   active: "Em voo",
   "en-route": "Em voo",
@@ -21,17 +21,17 @@ export const SITUACOES = {
   unknown: "Sem informação",
 };
 
-const CODIGO_RE = /^[A-Z0-9]{2}\d{1,4}[A-Z]?$/;
+const CODE_RE = /^[A-Z0-9]{2}\d{1,4}[A-Z]?$/;
 const DATA_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Normaliza o código IATA do voo (ex.: "la 3021" -> "LA3021"); vazio se inválido. */
-export function limparCodigo(v) {
+export function cleanCode(v) {
   const s = String(v || "").toUpperCase().replace(/[\s-]+/g, "").trim();
-  return CODIGO_RE.test(s) ? s : "";
+  return CODE_RE.test(s) ? s : "";
 }
 
 /** Valida AAAA-MM-DD; vazio se inválido. */
-export function limparData(v) {
+export function cleanDate(v) {
   const s = String(v || "").trim().slice(0, 10);
   if (!DATA_RE.test(s)) return "";
   const [y, m, d] = s.split("-").map(Number);
@@ -40,43 +40,43 @@ export function limparData(v) {
 }
 
 /** Extrai HH:MM de "2026-12-20 14:30" ou ISO. */
-export function horaDe(s) {
+export function timeOf(s) {
   const m = String(s || "").match(/(?:^|[\sT])(\d{2}:\d{2})(?:$|[:\sZ+-])/);
   return m ? m[1] : "";
 }
 
-function mesDe(agora = new Date()) {
-  const d = agora instanceof Date ? agora : new Date(agora);
+function monthOf(now = new Date()) {
+  const d = now instanceof Date ? now : new Date(now);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
 
-function ymdDe(agora = new Date()) {
-  const d = agora instanceof Date ? agora : new Date(agora);
+function ymdFrom(now = new Date()) {
+  const d = now instanceof Date ? now : new Date(now);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-function somarDias(ymd, n) {
+function addDays(ymd, n) {
   const [y, m, d] = ymd.split("-").map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d + n));
   return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`;
 }
 
-function erroCod(code, message) {
+function errorCode(code, message) {
   const e = new Error(message);
   e.code = code;
   return e;
 }
 
 /** Converte um registro da AirLabs (/flight ou /schedules) para o formato do app. */
-export function normalizarStatus(raw, agoraIso = new Date().toISOString()) {
+export function normalizeStatus(raw, nowIso = new Date().toISOString()) {
   if (!raw || typeof raw !== "object") return null;
   const stRaw = String(raw.status || "").toLowerCase().trim();
-  const situacao = stRaw === "en-route" ? "active" : stRaw in SITUACOES ? stRaw : "unknown";
-  const atraso = Math.max(0, Math.round(Number(raw.dep_delayed ?? raw.delayed ?? 0) || 0));
+  const situation = stRaw === "en-route" ? "active" : stRaw in STATUSES ? stRaw : "unknown";
+  const delay = Math.max(0, Math.round(Number(raw.dep_delayed ?? raw.delayed ?? 0) || 0));
   const txt = (v, n = 24) => String(v == null ? "" : v).trim().slice(0, n);
   return {
-    situacao,
-    situacao_txt: SITUACOES[situacao] || SITUACOES.unknown,
+    situacao: situation,
+    situacao_txt: STATUSES[situation] || STATUSES.unknown,
     companhia: txt(raw.airline_iata || raw.airline_icao, 8).toUpperCase(),
     origem: txt(raw.dep_iata || raw.dep_icao, 8).toUpperCase(),
     destino: txt(raw.arr_iata || raw.arr_icao, 8).toUpperCase(),
@@ -85,53 +85,53 @@ export function normalizarStatus(raw, agoraIso = new Date().toISOString()) {
     partida_real: txt(raw.dep_actual, 20),
     terminal_partida: txt(raw.dep_terminal, 12),
     portao_partida: txt(raw.dep_gate, 12),
-    atraso_min: atraso,
+    atraso_min: delay,
     chegada_prev: txt(raw.arr_time, 20),
     chegada_est: txt(raw.arr_estimated, 20),
     chegada_real: txt(raw.arr_actual, 20),
     terminal_chegada: txt(raw.arr_terminal, 12),
     portao_chegada: txt(raw.arr_gate, 12),
-    atualizado_em: agoraIso,
+    atualizado_em: nowIso,
   };
 }
 
-function gravarAtomico(arq, obj, modo = null) {
-  fs.mkdirSync(path.dirname(arq), { recursive: true });
-  const tmp = `${arq}.${process.pid}.${Math.random().toString(36).slice(2, 6)}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(obj, null, 2), modo ? { mode: modo } : undefined);
-  fs.renameSync(tmp, arq);
-  if (modo) {
+function writeAtomic(file, obj, mode = null) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const tmp = `${file}.${process.pid}.${Math.random().toString(36).slice(2, 6)}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(obj, null, 2), mode ? { mode: mode } : undefined);
+  fs.renameSync(tmp, file);
+  if (mode) {
     try {
-      fs.chmodSync(arq, modo);
+      fs.chmodSync(file, mode);
     } catch {
       /* sistemas sem permissão POSIX */
     }
   }
 }
 
-function lerJson(arq) {
+function readJson(file) {
   try {
-    const d = JSON.parse(fs.readFileSync(arq, "utf8"));
+    const d = JSON.parse(fs.readFileSync(file, "utf8"));
     return d && typeof d === "object" && !Array.isArray(d) ? d : {};
   } catch {
     return {};
   }
 }
 
-export class Voos {
+export class Flights {
   /** banco: o shared/database.js, com os voos; dir: a pasta /data, com a chave. */
-  constructor({ dir, banco, base = AIRLABS_BASE, log = { info() {}, warn() {} }, notify = null, fetchFn = fetch } = {}) {
+  constructor({ dir, banco: bank, base = AIRLABS_BASE, log = { info() {}, warn() {} }, notify = null, fetchFn = fetch } = {}) {
     this.dir = dir;
     this.base = String(base || AIRLABS_BASE).replace(/\/+$/, "");
     this.log = log;
     this.notify = notify;
     this.fetchFn = fetchFn;
     this.segredosArq = path.join(dir, "segredos.json");
-    this.banco = banco;
+    this.banco = bank;
     this.dados = null; // o que está no banco, depois da primeira leitura
-    banco.aoRefazer.push(() => {
+    bank.aoRefazer.push(() => {
       try {
-        if (this.dados) this._gravarDados(this.dados);
+        if (this.dados) this._writeData(this.dados);
       } catch (err) {
         this.log.warn(`Não consegui gravar os voos: ${err.message}`);
       }
@@ -139,21 +139,21 @@ export class Voos {
   }
 
   chave() {
-    const s = lerJson(this.segredosArq);
+    const s = readJson(this.segredosArq);
     return String((s.airlabs && s.airlabs.key) || "").trim();
   }
 
-  salvarChave(key) {
-    const s = lerJson(this.segredosArq);
-    const limpa = String(key == null ? "" : key).trim();
-    if (!limpa) delete s.airlabs;
-    else s.airlabs = { key: limpa };
-    gravarAtomico(this.segredosArq, s, 0o600);
+  saveKey(key) {
+    const s = readJson(this.segredosArq);
+    const clean = String(key == null ? "" : key).trim();
+    if (!clean) delete s.airlabs;
+    else s.airlabs = { key: clean };
+    writeAtomic(this.segredosArq, s, 0o600);
     return this.estado();
   }
 
   /** Uma cópia para mudar. O que não deu para ler é um erro: quem não leu não grava por cima. */
-  _lerDados() {
+  _readData() {
     if (!this.dados) {
       const d = this.banco.lerSe("voos");
       this.dados = { voos: Array.isArray(d.voos) ? d.voos.filter((v) => v && v.id && v.codigo) : [], cota: d.cota && typeof d.cota === "object" ? d.cota : null };
@@ -162,228 +162,228 @@ export class Voos {
   }
 
   /** Para mostrar: o que não deu para ler agora fica vazio, e a próxima vez tenta de novo. */
-  _ver() {
+  _state() {
     try {
-      return this._lerDados();
+      return this._readData();
     } catch (err) {
       this.log.warn(`Não consegui ler os voos: ${err.message}`);
       return { voos: [], cota: null };
     }
   }
 
-  _gravarDados(d) {
-    const novo = { voos: d.voos || [], cota: d.cota || null };
-    this.banco.gravar("voos", novo);
-    this.dados = structuredClone(novo);
+  _writeData(d) {
+    const newItem = { voos: d.voos || [], cota: d.cota || null };
+    this.banco.gravar("voos", newItem);
+    this.dados = structuredClone(newItem);
   }
 
   /** As consultas do mês, com o último limite que a AirLabs disse; null sem a chave ou antes de ela dizer. */
-  cota(agora = new Date()) {
+  cota(now = new Date()) {
     if (!this.chave()) return null;
-    const mes = mesDe(agora);
-    const c = this._ver().cota;
-    const limite = c ? Math.round(Number(c.limite)) || 0 : 0;
-    if (limite <= 0) return null;
-    const usadas = c && c.mes === mes ? Math.max(0, Math.round(Number(c.usadas) || 0)) : 0;
-    return { mes, usadas, limite, restam: Math.max(0, limite - usadas), real: false };
+    const month = monthOf(now);
+    const c = this._state().cota;
+    const limit = c ? Math.round(Number(c.limite)) || 0 : 0;
+    if (limit <= 0) return null;
+    const used = c && c.mes === month ? Math.max(0, Math.round(Number(c.usadas) || 0)) : 0;
+    return { mes: month, usadas: used, limite: limit, restam: Math.max(0, limit - used), real: false };
   }
 
-  _contar(reqKey, agora = new Date()) {
-    const d = this._lerDados();
-    const mes = mesDe(agora);
+  _count(reqKey, now = new Date()) {
+    const d = this._readData();
+    const month = monthOf(now);
     const prev = d.cota || {};
     const said = reqKey && Number(reqKey.limits_by_month) > 0 ? Math.round(Number(reqKey.limits_by_month)) : 0;
-    const limite = said || Number(prev.limite) || 0;
-    const usadas = (prev.mes === mes ? Number(prev.usadas) || 0 : 0) + 1;
-    d.cota = { mes, usadas, limite, restam: Math.max(0, limite - usadas), real: false };
-    this._gravarDados(d);
+    const limit = said || Number(prev.limite) || 0;
+    const used = (prev.mes === month ? Number(prev.usadas) || 0 : 0) + 1;
+    d.cota = { mes: month, usadas: used, limite: limit, restam: Math.max(0, limit - used), real: false };
+    this._writeData(d);
     return d.cota;
   }
 
-  listar() {
-    return this._ver().voos.sort((a, b) => `${a.data}|${a.codigo}`.localeCompare(`${b.data}|${b.codigo}`));
+  listItems() {
+    return this._state().voos.sort((a, b) => `${a.data}|${a.codigo}`.localeCompare(`${b.data}|${b.codigo}`));
   }
 
-  estado(agora = new Date()) {
-    return { tem_chave: Boolean(this.chave()), cota: this.cota(agora), voos: this.listar() };
+  estado(now = new Date()) {
+    return { tem_chave: Boolean(this.chave()), cota: this.cota(now), voos: this.listItems() };
   }
 
-  adicionar({ codigo, data, nota = "" } = {}) {
-    const cod = limparCodigo(codigo);
-    if (!cod) throw erroCod("invalid_code", "Informe o código do voo (ex.: LA3021 ou G31234).");
-    const dt = limparData(data);
-    if (!dt) throw erroCod("invalid_date", "Informe a data do voo (AAAA-MM-DD).");
-    const obs = String(nota || "").trim().slice(0, 80);
-    const d = this._lerDados();
-    const ja = d.voos.find((v) => v.codigo === cod && v.data === dt);
-    if (ja) {
-      if (obs) ja.nota = obs;
-      this._gravarDados(d);
-      return ja;
+  adicionar({ codigo: code, data, nota: note = "" } = {}) {
+    const codeId = cleanCode(code);
+    if (!codeId) throw errorCode("invalid_code", "Informe o código do voo (ex.: LA3021 ou G31234).");
+    const dt = cleanDate(data);
+    if (!dt) throw errorCode("invalid_date", "Informe a data do voo (AAAA-MM-DD).");
+    const obs = String(note || "").trim().slice(0, 80);
+    const d = this._readData();
+    const already = d.voos.find((v) => v.codigo === codeId && v.data === dt);
+    if (already) {
+      if (obs) already.nota = obs;
+      this._writeData(d);
+      return already;
     }
-    if (d.voos.length >= MAX_VOOS) throw erroCod("limit", `Limite de ${MAX_VOOS} voos acompanhados atingido.`);
-    const novo = { id: `v${crypto.randomBytes(5).toString("hex")}`, codigo: cod, data: dt, nota: obs, status: null, avisado: {} };
-    d.voos.push(novo);
-    this._gravarDados(d);
-    return novo;
+    if (d.voos.length >= MAX_FLIGHTS) throw errorCode("limit", `Limite de ${MAX_FLIGHTS} voos acompanhados atingido.`);
+    const newItem = { id: `v${crypto.randomBytes(5).toString("hex")}`, codigo: codeId, data: dt, nota: obs, status: null, avisado: {} };
+    d.voos.push(newItem);
+    this._writeData(d);
+    return newItem;
   }
 
-  remover(idOuCodigo) {
-    const alvo = String(idOuCodigo || "").trim();
-    if (!alvo) return false;
-    const low = alvo.toLowerCase();
-    const cod = limparCodigo(alvo);
-    const d = this._lerDados();
-    const antes = d.voos.length;
-    d.voos = d.voos.filter((v) => v.id !== alvo && v.id.toLowerCase() !== low && (!cod || v.codigo !== cod));
-    if (d.voos.length === antes) return false;
-    this._gravarDados(d);
+  remover(idOrCode) {
+    const target = String(idOrCode || "").trim();
+    if (!target) return false;
+    const low = target.toLowerCase();
+    const codeId = cleanCode(target);
+    const d = this._readData();
+    const before = d.voos.length;
+    d.voos = d.voos.filter((v) => v.id !== target && v.id.toLowerCase() !== low && (!codeId || v.codigo !== codeId));
+    if (d.voos.length === before) return false;
+    this._writeData(d);
     return true;
   }
 
-  async _pedir(rota, params = {}, agora = new Date()) {
+  async _askFor(route, params = {}, now = new Date()) {
     const key = this.chave();
-    if (!key) throw erroCod("no_key", "Cole a chave da AirLabs em Mais › Configurações › Integrações.");
+    if (!key) throw errorCode("no_key", "Cole a chave da AirLabs em Mais › Configurações › Integrações.");
     const qs = new URLSearchParams({ ...params, api_key: key });
     let r;
     try {
-      r = await this.fetchFn(`${this.base}/${rota}?${qs}`, {
+      r = await this.fetchFn(`${this.base}/${route}?${qs}`, {
         headers: { accept: "application/json", "user-agent": "CronologIA/1.0 (Home Assistant)" },
         signal: AbortSignal.timeout(15000),
       });
     } catch {
-      throw erroCod("network", "Não consegui falar com a AirLabs agora. Tente de novo em instantes.");
+      throw errorCode("network", "Não consegui falar com a AirLabs agora. Tente de novo em instantes.");
     }
     const body = await r.json().catch(() => ({}));
     const err = body && body.error;
     const errCode = String((err && err.code) || "").toLowerCase();
     if (r.status === 401 || r.status === 403 || errCode === "unknown_api_key" || errCode === "expired_api_key") {
-      throw erroCod("auth", "A AirLabs recusou a chave. Confira em airlabs.co.");
+      throw errorCode("auth", "A AirLabs recusou a chave. Confira em airlabs.co.");
     }
     if (r.status === 429 || errCode.includes("limit")) {
-      throw erroCod("quota", "O limite de consultas da AirLabs acabou por agora.");
+      throw errorCode("quota", "O limite de consultas da AirLabs acabou por agora.");
     }
     if (!r.ok || err) {
       if (errCode === "not_found") {
-        this._contar(body.request && body.request.key, agora);
+        this._count(body.request && body.request.key, now);
         return null;
       }
-      throw erroCod("api", (err && err.message) || `A AirLabs respondeu ${r.status}.`);
+      throw errorCode("api", (err && err.message) || `A AirLabs respondeu ${r.status}.`);
     }
-    this._contar(body.request && body.request.key, agora);
+    this._count(body.request && body.request.key, now);
     return body.response ?? null;
   }
 
-  async testar(agora = new Date()) {
+  async testar(now = new Date()) {
     if (!this.chave()) return { ok: false, msg: "Cole a chave da AirLabs antes de testar." };
     try {
-      await this._pedir("ping", {}, agora);
-      const c = this.cota(agora);
+      await this._askFor("ping", {}, now);
+      const c = this.cota(now);
       if (!c) return { ok: true, msg: "Pronta." };
-      return { ok: true, msg: `Pronta: ${milhar(c.usadas)} de ${milhar(c.limite)} consultas usadas neste mês (restam ${milhar(c.restam)}).`, cota: c };
+      return { ok: true, msg: `Pronta: ${thousands(c.usadas)} de ${thousands(c.limite)} consultas usadas neste mês (restam ${thousands(c.restam)}).`, cota: c };
     } catch (e) {
       return { ok: false, msg: e.message || "Não deu para testar a AirLabs agora." };
     }
   }
 
-  async consultarCodigo(codigo, { data = "", agora = new Date() } = {}) {
-    const cod = limparCodigo(codigo);
-    if (!cod) throw erroCod("invalid_code", "Código de voo inválido (ex.: LA3021).");
-    const iso = (agora instanceof Date ? agora : new Date(agora)).toISOString();
-    const live = await this._pedir("flight", { flight_iata: cod }, agora);
+  async queryCode(code, { data = "", agora: now = new Date() } = {}) {
+    const codeId = cleanCode(code);
+    if (!codeId) throw errorCode("invalid_code", "Código de voo inválido (ex.: LA3021).");
+    const iso = (now instanceof Date ? now : new Date(now)).toISOString();
+    const live = await this._askFor("flight", { flight_iata: codeId }, now);
     if (live && typeof live === "object" && !Array.isArray(live) && (live.flight_iata || live.dep_iata || live.status)) {
-      return normalizarStatus(live, iso);
+      return normalizeStatus(live, iso);
     }
-    const lista = await this._pedir("schedules", { flight_iata: cod }, agora);
-    if (Array.isArray(lista) && lista.length) {
-      const dt = limparData(data);
-      const item = (dt && lista.find((x) => String(x.dep_time || "").startsWith(dt))) || lista[0];
-      return normalizarStatus(item, iso);
+    const itemList = await this._askFor("schedules", { flight_iata: codeId }, now);
+    if (Array.isArray(itemList) && itemList.length) {
+      const dt = cleanDate(data);
+      const item = (dt && itemList.find((x) => String(x.dep_time || "").startsWith(dt))) || itemList[0];
+      return normalizeStatus(item, iso);
     }
     return null;
   }
 
-  _ativoNaJanela(v, agora = new Date()) {
-    const hoje = ymdDe(agora);
-    const de = somarDias(hoje, -1);
-    const ate = somarDias(hoje, 1);
-    if (v.data < de || v.data > ate) return false;
+  _activeInDialog(v, now = new Date()) {
+    const today = ymdFrom(now);
+    const src = addDays(today, -1);
+    const until = addDays(today, 1);
+    if (v.data < src || v.data > until) return false;
     const st = v.status && v.status.situacao;
     return st !== "landed" && st !== "cancelled";
   }
 
-  async _avisarSeMudou(v, novo) {
-    if (!novo) return [];
+  async _notifyIfChanged(v, newItem) {
+    if (!newItem) return [];
     const av = v.avisado && typeof v.avisado === "object" ? v.avisado : {};
-    const rota = novo.origem && novo.destino ? ` (${novo.origem} → ${novo.destino})` : "";
-    const enviados = [];
-    const disparar = async (titulo, msg, sufixo) => {
-      enviados.push({ titulo, msg });
+    const route = newItem.origem && newItem.destino ? ` (${newItem.origem} → ${newItem.destino})` : "";
+    const sent = [];
+    const fire = async (title, msg, suffix) => {
+      sent.push({ titulo: title, msg });
       if (this.notify) {
         try {
-          await this.notify(titulo, msg, `cronologia-voo-${v.id}-${sufixo}`);
+          await this.notify(title, msg, `cronologia-voo-${v.id}-${suffix}`);
         } catch (e) {
           this.log.warn(`Aviso do voo ${v.codigo}: ${e.message}`);
         }
       }
     };
-    if (novo.situacao === "cancelled" && !av.cancelado) {
+    if (newItem.situacao === "cancelled" && !av.cancelado) {
       av.cancelado = true;
-      await disparar(`✈️ Voo ${v.codigo} cancelado`, `${v.codigo}${rota} aparece como cancelado.`, "canc");
+      await fire(`✈️ Voo ${v.codigo} cancelado`, `${v.codigo}${route} aparece como cancelado.`, "canc");
     }
-    if (novo.atraso_min >= 10 && novo.atraso_min >= (Number(av.atraso) || 0) + 10) {
-      av.atraso = novo.atraso_min;
-      const hora = horaDe(novo.partida_est || novo.partida_prev);
-      const extra = [hora ? `nova partida ${hora}` : "", novo.portao_partida ? `Portão ${novo.portao_partida}` : ""].filter(Boolean).join(" · ");
-      await disparar(`✈️ Voo ${v.codigo} atrasado`, `${v.codigo}${rota} atrasou ${novo.atraso_min} min${extra ? ` · ${extra}` : ""}.`, "atraso");
+    if (newItem.atraso_min >= 10 && newItem.atraso_min >= (Number(av.atraso) || 0) + 10) {
+      av.atraso = newItem.atraso_min;
+      const time = timeOf(newItem.partida_est || newItem.partida_prev);
+      const extra = [time ? `nova partida ${time}` : "", newItem.portao_partida ? `Portão ${newItem.portao_partida}` : ""].filter(Boolean).join(" · ");
+      await fire(`✈️ Voo ${v.codigo} atrasado`, `${v.codigo}${route} atrasou ${newItem.atraso_min} min${extra ? ` · ${extra}` : ""}.`, "atraso");
     }
-    if (novo.portao_partida && novo.portao_partida !== av.portao) {
-      const mudou = Boolean(av.portao);
-      av.portao = novo.portao_partida;
-      const hora = horaDe(novo.partida_est || novo.partida_prev);
-      const local = [novo.terminal_partida ? `Terminal ${novo.terminal_partida}` : "", `Portão ${novo.portao_partida}`].filter(Boolean).join(", ");
-      const titulo = mudou ? `✈️ Mudou o portão do voo ${v.codigo}` : `✈️ Portão do voo ${v.codigo}`;
-      await disparar(titulo, `${v.codigo}${rota}: embarque no ${local}${hora ? ` · partida ${hora}` : ""}.`, "portao");
+    if (newItem.portao_partida && newItem.portao_partida !== av.portao) {
+      const changed = Boolean(av.portao);
+      av.portao = newItem.portao_partida;
+      const time = timeOf(newItem.partida_est || newItem.partida_prev);
+      const local = [newItem.terminal_partida ? `Terminal ${newItem.terminal_partida}` : "", `Portão ${newItem.portao_partida}`].filter(Boolean).join(", ");
+      const title = changed ? `✈️ Mudou o portão do voo ${v.codigo}` : `✈️ Portão do voo ${v.codigo}`;
+      await fire(title, `${v.codigo}${route}: embarque no ${local}${time ? ` · partida ${time}` : ""}.`, "portao");
     }
     v.avisado = av;
-    return enviados;
+    return sent;
   }
 
-  async atualizarVoo(id, { forcar = false, agora = new Date() } = {}) {
-    const d = this._lerDados();
+  async refreshFlight(id, { forcar: force = false, agora: now = new Date() } = {}) {
+    const d = this._readData();
     const v = d.voos.find((x) => x.id === id);
-    if (!v) throw erroCod("not_found", "Voo não encontrado.");
-    const ms = agora instanceof Date ? agora.getTime() : Date.parse(agora);
-    const ult = v.status && v.status.atualizado_em ? Date.parse(v.status.atualizado_em) : 0;
-    if (!forcar && ult && ms - ult < CACHE_MIN * 60 * 1000) return { voo: v, alertas: [], cache: true };
-    const st = await this.consultarCodigo(v.codigo, { data: v.data, agora });
-    const alertas = [];
+    if (!v) throw errorCode("not_found", "Voo não encontrado.");
+    const ms = now instanceof Date ? now.getTime() : Date.parse(now);
+    const last = v.status && v.status.atualizado_em ? Date.parse(v.status.atualizado_em) : 0;
+    if (!force && last && ms - last < CACHE_MIN * 60 * 1000) return { voo: v, alertas: [], cache: true };
+    const st = await this.queryCode(v.codigo, { data: v.data, agora: now });
+    const alerts = [];
     if (st) {
       v.status = st;
-      alertas.push(...(await this._avisarSeMudou(v, st)));
-      const agora = this._lerDados(); // a consulta demora: a cota dela, e um voo posto ou tirado enquanto isso, ficam
-      const i = agora.voos.findIndex((x) => x.id === id);
-      if (i >= 0) agora.voos[i] = { ...agora.voos[i], status: v.status, avisado: v.avisado };
-      this._gravarDados(agora);
+      alerts.push(...(await this._notifyIfChanged(v, st)));
+      const now = this._readData(); // a consulta demora: a cota dela, e um voo posto ou tirado enquanto isso, ficam
+      const i = now.voos.findIndex((x) => x.id === id);
+      if (i >= 0) now.voos[i] = { ...now.voos[i], status: v.status, avisado: v.avisado };
+      this._writeData(now);
     }
-    return { voo: v, alertas, cache: false };
+    return { voo: v, alertas: alerts, cache: false };
   }
 
-  async atualizarTodos({ forcar = false, soAtivos = false, agora = new Date() } = {}) {
-    if (!this.chave()) return { atualizados: 0, alertas: [], voos: this.listar() };
-    const lista = this.listar().filter((v) => !soAtivos || this._ativoNaJanela(v, agora));
-    let atualizados = 0;
-    const alertas = [];
-    for (const v of lista) {
+  async refreshAll({ forcar: force = false, soAtivos: activeOnly = false, agora: now = new Date() } = {}) {
+    if (!this.chave()) return { atualizados: 0, alertas: [], voos: this.listItems() };
+    const itemList = this.listItems().filter((v) => !activeOnly || this._activeInDialog(v, now));
+    let refreshed = 0;
+    const alerts = [];
+    for (const v of itemList) {
       try {
-        const r = await this.atualizarVoo(v.id, { forcar, agora });
-        if (!r.cache && r.voo.status) atualizados += 1;
-        alertas.push(...r.alertas);
+        const r = await this.refreshFlight(v.id, { forcar: force, agora: now });
+        if (!r.cache && r.voo.status) refreshed += 1;
+        alerts.push(...r.alertas);
       } catch (e) {
         this.log.warn(`Voo ${v.codigo}: ${e.message}`);
         if (e.code === "auth" || e.code === "quota") break;
       }
     }
-    return { atualizados, alertas, voos: this.listar() };
+    return { atualizados: refreshed, alertas: alerts, voos: this.listItems() };
   }
 }

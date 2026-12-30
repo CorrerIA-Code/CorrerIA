@@ -2,7 +2,7 @@
 // anteriores. O que são os dados, e como se arrumam, é de cada app (data/store.js).
 import fs from "node:fs";
 import path from "node:path";
-import { DadosAviso, quandoFoi, TENTAR_DE_NOVO, tirar } from "./data-notice.js";
+import { NoticeData, whenItWas, TRY_AGAIN, remove } from "./data-notice.js";
 
 export const MAX_VERSIONS = 3; // de cada tipo, em /data/versoes
 const VERSION_EVERY = 10 * 60 * 1000;
@@ -14,29 +14,29 @@ export const stamp = (d = new Date(), ms = false) =>
 
 export class StoreBase {
   /**
-   * Abre os dados. banco: o bancoDoApp dele. -> {raw, nova, porque, ocupado}: o que há, se é casa nova, por que não abriu e se é
+   * Abre os dados. banco: o appDatabase dele. -> {raw, nova, porque, ocupado}: o que há, se é casa nova, por que não abriu e se é
    * outro programa que segura o banco (que está bom: nada fica no lugar dele).
    */
-  _abre(dir, log, chave, abreBanco) {
-    this.chave = chave;
+  _opens(dir, log, key, openDatabase) {
+    this.chave = key;
     this.versionsDir = path.join(dir, "versoes");
     this.log = log;
     this.timer = null;
     this.lastVersion = 0;
     fs.mkdirSync(dir, { recursive: true });
-    this.banco = abreBanco(dir, log, (texto) => this._ficouDeFora(texto));
-    this.arquivo = new DadosAviso(path.join(dir, `${chave}.json`), log, this.banco); // os dados que não abrem, a gravação que falha e o recado na tela
+    this.banco = openDatabase(dir, log, (text) => this._leftOut(text));
+    this.arquivo = new NoticeData(path.join(dir, `${key}.json`), log, this.banco); // os dados que não abrem, a gravação que falha e o recado na tela
     try {
-      return { raw: this._ler(), nova: false, porque: "", ocupado: false };
+      return { raw: this._read(), nova: false, porque: "", ocupado: false };
     } catch (err) {
       // o que não abria e sumiu antes de o app gravar a versão que voltou (faltou luz) também não é casa nova
-      const nova = err.code === "ENOENT" && !this.arquivo.voltou;
-      return { raw: null, nova, porque: nova ? "" : err.message, ocupado: err.code === "EBUSY" };
+      const newOne = err.code === "ENOENT" && !this.arquivo.voltou;
+      return { raw: null, nova: newOne, porque: newOne ? "" : err.message, ocupado: err.code === "EBUSY" };
     }
   }
 
   /** Os dados do banco; se o cartão falhou uma vez, de novo. */
-  _ler() {
+  _read() {
     try {
       return this.banco.ler("dados");
     } catch (err) {
@@ -46,20 +46,20 @@ export class StoreBase {
   }
 
   /** Os dados abriram, mas um pedaço do banco não presta: ele é refeito com eles. */
-  _conferirBanco(regrava = () => this.flush({ version: false })) {
+  _checkDatabase(rewrites = () => this.flush({ version: false })) {
     try {
-      const ruim = this.banco.conferir();
-      if (!ruim) return;
-      this.arquivo.refazer(ruim);
-      regrava();
+      const bad = this.banco.conferir();
+      if (!bad) return;
+      this.arquivo.refazer(bad);
+      rewrites();
     } catch (err) {
       this.log.warn(`Não consegui conferir o banco: ${err.message}`);
     }
   }
 
   /** Os dados de uma cópia, arrumados. */
-  _arruma(dados) {
-    return dados;
+  _tidies(data) {
+    return data;
   }
 
   /**
@@ -67,24 +67,24 @@ export class StoreBase {
    * versão que ficou de fora (de outra linha do tempo) só serve sem nenhuma outra. O que serve: _serve(dados), de cada app.
    */
   _lastGoodVersion() {
-    const c = this.banco.copiaBoa();
-    const copia = c && this._serve(c.dados) ? { name: path.basename(this.banco.copia), data: this._arruma(c.dados), em: c.em } : null;
-    const nomes = this._nomesDasVersoes().reverse();
-    const deFora = (f) => f.endsWith("-ficou-de-fora.json");
-    for (const name of [...nomes.filter((f) => !deFora(f)), ...nomes.filter(deFora)]) {
-      if (copia && (deFora(name) || copia.em > quandoFoi(name))) return copia;
+    const c = this.banco.goodBackup();
+    const backup = c && this._serve(c.dados) ? { name: path.basename(this.banco.copia), data: this._tidies(c.dados), em: c.em } : null;
+    const names = this._versionNames().reverse();
+    const fromOutside = (f) => f.endsWith("-ficou-de-fora.json");
+    for (const name of [...names.filter((f) => !fromOutside(f)), ...names.filter(fromOutside)]) {
+      if (backup && (fromOutside(name) || backup.em > whenItWas(name))) return backup;
       try {
         const data = JSON.parse(fs.readFileSync(path.join(this.versionsDir, name), "utf8"));
-        if (this._serve(data)) return { name, data: this._arruma(data), em: quandoFoi(name) };
+        if (this._serve(data)) return { name, data: this._tidies(data), em: whenItWas(name) };
       } catch {
         /* esta também não abre: a de antes */
       }
     }
-    return copia;
+    return backup;
   }
 
   /** Os arquivos de /data/versoes, do mais velho para o mais novo. */
-  _nomesDasVersoes() {
+  _versionNames() {
     try {
       return fs
         .readdirSync(this.versionsDir)
@@ -97,11 +97,11 @@ export class StoreBase {
 
   /** Copies the data as they are in the banco to /data/versoes (at most every 10 min unless forced); `extra` is added to the copy. */
   version(reason = "auto", force = false, extra = null) {
-    if (!this._horaDeVersao(force)) return null;
+    if (!this._versionTime(force)) return null;
     // o que não abre não vira versão (ele já está guardado ao lado e tiraria uma boa das 3)
     if (this.arquivo.ruim) return null;
     try {
-      const name = this._guardaVersao(reason, JSON.stringify({ ...this.banco.ler("dados"), ...extra }));
+      const name = this._storesVersion(reason, JSON.stringify({ ...this.banco.ler("dados"), ...extra }));
       this.lastVersion = Date.now();
       return name;
     } catch (err) {
@@ -109,37 +109,37 @@ export class StoreBase {
       return null;
     }
   }
-  _horaDeVersao(force) {
+  _versionTime(force) {
     return force || Date.now() - this.lastVersion >= VERSION_EVERY;
   }
 
-  _nomeDaVersao(reason) {
+  _versionName(reason) {
     return `${this.chave}-${stamp()}-${reason}.json`;
   }
 
   /** Uma versão a mais em /data/versoes; as mais velhas saem. O nome dela. */
-  _guardaVersao(reason, texto) {
+  _storesVersion(reason, text) {
     fs.mkdirSync(this.versionsDir, { recursive: true });
-    const name = this._nomeDaVersao(reason);
+    const name = this._versionName(reason);
     try {
-      fs.writeFileSync(path.join(this.versionsDir, name), texto, { mode: 0o600 });
+      fs.writeFileSync(path.join(this.versionsDir, name), text, { mode: 0o600 });
       this.trimVersions();
       return name;
     } catch (err) {
-      tirar(path.join(this.versionsDir, name)); // cortada no meio, tiraria uma boa das 3
+      remove(path.join(this.versionsDir, name)); // cortada no meio, tiraria uma boa das 3
       throw err;
     }
   }
-  _ficouDeFora(texto) {
-    return this._guardaVersao("ficou-de-fora", texto);
+  _leftOut(text) {
+    return this._storesVersion("ficou-de-fora", text);
   }
 
   /** As automáticas e as de antes de importar, restaurar ou apagar contam à parte: uma automática nunca tira a de antes. */
   trimVersions() {
-    const all = this._nomesDasVersoes();
+    const all = this._versionNames();
     for (const auto of [true, false]) {
-      const grupo = all.filter((f) => f.endsWith("-auto.json") === auto);
-      for (const old of grupo.slice(0, Math.max(0, grupo.length - MAX_VERSIONS))) fs.rmSync(path.join(this.versionsDir, old), { force: true });
+      const group = all.filter((f) => f.endsWith("-auto.json") === auto);
+      for (const old of group.slice(0, Math.max(0, group.length - MAX_VERSIONS))) fs.rmSync(path.join(this.versionsDir, old), { force: true });
     }
   }
 
@@ -153,21 +153,21 @@ export class StoreBase {
     clearTimeout(this.timer);
     this.timer = null;
     if (version && !this.arquivo.falha) this.version("auto");
-    this._antesDeGravar();
+    this._beforeWrite();
     // não gravou (o disco cheio): a tela diz, e o app tenta de novo; as versões boas ficam como estão até lá
-    if (this.arquivo.gravar(this.data)) return this._gravou();
+    if (this.arquivo.gravar(this.data)) return this._wrote();
     if (this.arquivo.naoAbriu) return;
-    this.timer = setTimeout(() => this.flush(), TENTAR_DE_NOVO);
+    this.timer = setTimeout(() => this.flush(), TRY_AGAIN);
     if (this.timer.unref) this.timer.unref();
   }
-  _antesDeGravar() {}
-  _gravou() {}
+  _beforeWrite() {}
+  _wrote() {}
 
   /** Uma vez por dia, a cópia do banco; e o banco que estragou com o app aberto é refeito com o que está na memória. */
-  copiaDoDia() {
+  dailyBackup() {
     if (this.arquivo.naoAbriu) return;
     try {
-      this.banco.copiaDoDia();
+      this.banco.dailyBackup();
     } catch (err) {
       this.log.warn(`Não consegui fazer a cópia do dia do banco: ${err.message}`);
     }
@@ -176,10 +176,10 @@ export class StoreBase {
 
   /** The ids of the registry of Home Assistant ({id: todo.x}); a gone one leaves when another list takes its name. */
   setIds(ids) {
-    const agora = new Set(Object.values(ids));
-    const antes = this.data.ids || {};
-    const next = { ...Object.fromEntries(Object.entries(antes).filter(([k, id]) => !(k in ids) && !agora.has(id))), ...ids };
-    if (JSON.stringify(next) === JSON.stringify(antes)) return;
+    const now = new Set(Object.values(ids));
+    const before = this.data.ids || {};
+    const next = { ...Object.fromEntries(Object.entries(before).filter(([k, id]) => !(k in ids) && !now.has(id))), ...ids };
+    if (JSON.stringify(next) === JSON.stringify(before)) return;
     this.data.ids = next;
     this.save();
   }

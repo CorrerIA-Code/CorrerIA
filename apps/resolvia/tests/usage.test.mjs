@@ -49,12 +49,12 @@ describe("AiUsage.record", () => {
 
   it("keeps the last 40 calls and 120 days", (t) => {
     const { u, dir, disk } = usage(t);
-    const dias = {};
+    const days = {};
     for (let i = 0; i < 130; i++) {
       const d = new Date(2026, 5, 1 + i);
-      dias[`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`] = { chamadas: 1 };
+      days[`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`] = { chamadas: 1 };
     }
-    fs.writeFileSync(path.join(dir, "uso_ia.json"), JSON.stringify({ dias, ultimas: Array.from({ length: 45 }, (_, i) => ({ n: i })) }));
+    fs.writeFileSync(path.join(dir, "uso_ia.json"), JSON.stringify({ dias: days, ultimas: Array.from({ length: 45 }, (_, i) => ({ n: i })) }));
     u.record({ kind: "mensagem", entity: "x" });
     const out = disk();
     assert.equal(Object.keys(out.dias).length, 120);

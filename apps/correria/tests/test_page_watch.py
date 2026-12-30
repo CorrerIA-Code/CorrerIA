@@ -8,7 +8,7 @@ import zipfile
 from datetime import datetime, timedelta
 
 from tests import test_central as TC
-from tests.base import pelo_painel
+from tests.base import via_panel
 from tests.test_page_reading import SHOP, Base as ReaderBase
 from ai import ai_correria as I
 from ai import mcp
@@ -34,10 +34,10 @@ class Base(ReaderBase):
     def setUp(self):
         super().setUp()
         self.t, self.clock, self.sent, self.said, self.asked = S.WATCHED, [NOW], [], "", []
-        S._tirar_dado(S.PAGES_FILE)
-        self.addCleanup(S._tirar_dado, S.PAGES_FILE)
+        S._remove_datum(S.PAGES_FILE)
+        self.addCleanup(S._remove_datum, S.PAGES_FILE)
         self.swap(self.t, "now", lambda: self.clock[0].timestamp())
-        self.swap(G, "ia_dos_emails", self.ai)
+        self.swap(G, "emails_ai", self.ai)
         self.swap(V, "_notice", {"again": 0.0})
         self.t.change(True, ["person.ana"])
         self.puts(PRODUCT.format("199,90", "x"))
@@ -73,11 +73,11 @@ class Base(ReaderBase):
 
     def with_phone(self, accepts=True):
         def send(phones, title, text, tag, **k):
-            self.sent.append((phones, title, text, tag, k["abrir"]))
+            self.sent.append((phones, title, text, tag, k["open_"]))
             return len(phones) if accepts else 0
         self.swap(V.settings, "TOKEN", "x")
-        self.swap(N, "pessoas_com_celular", lambda *_: [{"id": "person.ana", "nome": "Ana", "usuario": "u-ana", "celulares": ["mobile_app_ana"]}, {"id": "person.beto", "nome": "Beto", "usuario": "u-beto", "celulares": ["mobile_app_beto"]}])
-        self.swap(N, "mandar_aviso", send)
+        self.swap(N, "people_with_phone", lambda *_: [{"id": "person.ana", "nome": "Ana", "usuario": "u-ana", "celulares": ["mobile_app_ana"]}, {"id": "person.beto", "nome": "Beto", "usuario": "u-beto", "celulares": ["mobile_app_beto"]}])
+        self.swap(N, "send_notice", send)
 
     def notify(self):
         V.notify(self.clock[0])
@@ -161,7 +161,7 @@ class TheReading(Base):
         self.assertEqual(self.line()[0], "igual")
 
     def test_the_ai_that_invents_or_is_silent(self):
-        for said in ("Abriram 300 vagas agora", I.ErroIA("A IA não respondeu."), ""):
+        for said in ("Abriram 300 vagas agora", I.AiError("A IA não respondeu."), ""):
             self.puts(NOTICE.format("Fechado", "x"))
             page = self.t.add(SHOP, "Edital")
             self.said = said
@@ -189,11 +189,11 @@ class TheReading(Base):
         self.browser.page = {"html": PRODUCT.format("189,90", "")}
         self.next_day()
         self.assertEqual((self.line()[1], len(self.browser.asked)), ("O preço baixou de R$ 199,90 para R$ 189,90.", 2))
-        self.assertEqual(S.estado()["leitor"]["hoje"], [{"nome": "CorrerIA", "hoje": 2}], "conta no limite do Leitor")
-        S.salvar_config({"reader_on": False})
+        self.assertEqual(S.app_state()["leitor"]["hoje"], [{"nome": "CorrerIA", "hoje": 2}], "conta no limite do Leitor")
+        S.save_config({"reader_on": False})
         self.next_day()
         self.assertEqual(self.line(), ("erro", "Essa página só aparece num navegador. Ligue Mais › Configurações › Integrações › Leitor de página."))
-        S.salvar_config({"reader_on": True})
+        S.save_config({"reader_on": True})
         self.next_day()
         self.assertEqual(self.line()[0], "mudou", "voltou sozinha, sem outra mudança")
         self.assertEqual(len(self.only()["mudancas"]), 1)
@@ -205,21 +205,21 @@ class TheReading(Base):
         self.assertEqual((self.only()["navegador"], self.only()["visto"]["linhas"]), (True, ["R$ 199,90"]))
 
     def test_the_reader_is_off_or_fails(self):
-        S.salvar_config({"reader_on": False})
+        S.save_config({"reader_on": False})
         self.puts(EMPTY)
         with self.assertRaisesRegex(ValueError, "só aparece num navegador"):
             self.t.add(SHOP)
         self.puts(NOTICE.format("Em breve", "x"))
         self.t.add(SHOP, "Edital", "gabarito")
         self.assertEqual(self.line()[0], "igual")
-        S.salvar_config({"reader_on": True})
+        S.save_config({"reader_on": True})
         self.browser.page = R.Refused(R.FAILED)
         self.t.add(SHOP, "Edital", "resultado")
         self.assertEqual([p["falta"] for p in self.t.pages()], ["", ""], "a leitura simples já serviu")
 
     def test_the_limit_of_the_day(self):
         self.puts(EMPTY)
-        self.swap(S.CENTRAL, "read_page", mock.Mock(side_effect=TC.C.Recusa(429, {"erro": "O limite do dia acabou."})))
+        self.swap(S.CENTRAL, "read_page", mock.Mock(side_effect=TC.C.Refusal(429, {"erro": "O limite do dia acabou."})))
         self.t.add(SHOP, "Loja", "o preço")
         self.assertEqual((self.line(), self.only()["proxima"]), (("erro", "O limite do dia acabou."), (NOW + timedelta(days=1)).timestamp()), "entra na lista e espera")
         self.swap(S.CENTRAL, "read_page", mock.Mock(side_effect=R.Refused(R.BUSY, "ocupado")))
@@ -364,7 +364,7 @@ class TheNotices(Base):
 
 class TheScreen(Base):
     def post(self, path, body, user="u-ana"):
-        st, r = TC.pedir_url(self.url + path, "POST", body, {"X-Remote-User-Id": user})
+        st, r = TC.request_url(self.url + path, "POST", body, {"X-Remote-User-Id": user})
         return st, json.loads(r or b"{}")
 
     def ok(self, action, **body):
@@ -373,13 +373,13 @@ class TheScreen(Base):
         return r
 
     def test_from_off_to_the_list(self):
-        S._tirar_dado(S.PAGES_FILE)
-        self.assertEqual(S.estado()["paginas"], {"ligado": False, "recebe": []}, "desligado de início")
-        with mock.patch.object(S.screen_chat, "pessoa_da_tela", lambda *_: (ANA, "u-ana")):
+        S._remove_datum(S.PAGES_FILE)
+        self.assertEqual(S.app_state()["paginas"], {"ligado": False, "recebe": []}, "desligado de início")
+        with mock.patch.object(S.screen_chat, "screen_person", lambda *_: (ANA, "u-ana")):
             self.ok("mudar", ligado=True)
-        self.assertEqual(S.estado()["paginas"], {"ligado": True, "recebe": ["person.ana"]}, "começa com quem ligou")
+        self.assertEqual(S.app_state()["paginas"], {"ligado": True, "recebe": ["person.ana"]}, "começa com quem ligou")
         self.ok("mudar", recebe=["person.beto"])
-        self.assertEqual(S.estado()["paginas"]["recebe"], ["person.beto"])
+        self.assertEqual(S.app_state()["paginas"]["recebe"], ["person.beto"])
         self.assertEqual(self.post("/api/paginas/mudar", {"recebe": ["<b>"]})[0], 400)
         asked = []
         self.swap(self.t, "simple", lambda link: asked.append(link) or {"url": link, "html": PRODUCT.format("199,90", "")})
@@ -391,7 +391,7 @@ class TheScreen(Base):
         page = r["itens"][0]
         self.assertEqual({k: page[k] for k in ("nome", "link", "olhar", "cada", "grupo", "conferida", "parou", "mudancas")},
                          {"nome": "Cafeteira", "link": SHOP, "olhar": "o preço", "cada": 6, "grupo": "igual", "conferida": "2027-01-12T09:00", "parou": False, "mudancas": []})
-        st, got = TC.pedir_url(self.url + "/api/paginas", "GET", None, {"X-Remote-User-Id": "u-ana"})
+        st, got = TC.request_url(self.url + "/api/paginas", "GET", None, {"X-Remote-User-Id": "u-ana"})
         self.assertEqual((st, json.loads(got)["itens"]), (200, r["itens"]))
         self.puts(PRODUCT.format("100,00", ""))
         self.ok("conferir", id=page["id"])
@@ -429,25 +429,25 @@ class TheScreen(Base):
 
     def test_the_test_notice(self):
         self.with_phone()
-        with mock.patch.object(N, "_meu_celular", lambda user: {"celulares": ["mobile_app_ana"]}):
+        with mock.patch.object(N, "_my_phone", lambda user: {"celulares": ["mobile_app_ana"]}):
             self.ok("testar")
             self.assertEqual(self.sent[0][1:3], ("🔎 Páginas vigiadas", "Teste: é assim que chega o aviso de uma página que mudou."))
             self.with_phone(accepts=False)
             self.assertEqual(self.post("/api/paginas/testar", {})[1], {"erro": "O Home Assistant não aceitou o aviso."})
 
     def test_who_does_not_open_the_app(self):
-        with pelo_painel(S), mock.patch.object(S.Tela, "permitido", lambda h: h.enviar(403, {"erro": "não"}) and False):
+        with via_panel(S), mock.patch.object(S.Screen, "is_allowed", lambda h: h.submit(403, {"erro": "não"}) and False):
             self.assertEqual((self.post("/api/paginas/adicionar", {"link": SHOP}, "u-beto")[0], self.t.pages()), (403, []))
 
 
 class TheTools(Base):
     def setUp(self):
         super().setUp()
-        self.swap(S.FERR.apps, "lista", mock.Mock(return_value=[{"app": "gerencia", "nome": "GerencIA", "ferramentas": "x", "rota": "", "assunto": ""}]))
-        self.swap(S.FERR, "_lidas", mock.Mock(return_value=[]))
+        self.swap(S.TOOL_DEF.apps, "item_list", mock.Mock(return_value=[{"app": "gerencia", "nome": "GerencIA", "ferramentas": "x", "rota": "", "assunto": ""}]))
+        self.swap(S.TOOL_DEF, "_read_items", mock.Mock(return_value=[]))
 
     def use(self, name, **args):
-        return S.FERR.usar(S.FERR.achar("correria_" + name), args, ANA, "CorrerIA")
+        return S.TOOL_DEF.use(S.TOOL_DEF.find("correria_" + name), args, ANA, "CorrerIA")
 
     def test_watch_see_and_stop(self):
         said, wrong = self.use("vigiar_pagina", link=SHOP, nome="Cafeteira", olhar="o preço")
@@ -468,28 +468,28 @@ class TheTools(Base):
     def test_the_question_that_brings_the_tools(self):
         for text, comes in (("avisa quando o preço disto mudar https://loja.exemplo.com/x", True), ("me avisa quando abrirem as inscrições nesse site", True), ("para de vigiar a cafeteira", True),
                             ("avisa a Ana que o jantar está pronto", False), ("quanto gastei este mês?", False)):
-            self.assertEqual(apps.Apps.pontos(F.PROPRIO, text) > 0, comes, text)
+            self.assertEqual(apps.Apps.point_list(F.OWN, text) > 0, comes, text)
 
     def test_off_there_is_no_tool(self):
-        names = lambda: [f["nome"] for f in S.FERR.todas() if f["nome"] in {x[0]["nome"] for x in T.TOOLS}]  # noqa: E731
+        names = lambda: [f["nome"] for f in S.TOOL_DEF.every_one() if f["nome"] in {x[0]["nome"] for x in T.TOOLS}]  # noqa: E731
         self.assertEqual(names(), ["vigiar_pagina", "paginas_vigiadas", "parar_de_vigiar"])
         self.t.change(False)
         self.assertEqual(names(), [])
 
     def agent(self, link, text, channel="conversa"):
         """A resposta da Conversa quando a IA pede para vigiar este link."""
-        tools, asked = [dict(t[0], id="correria_" + t[0]["nome"], app=F.PROPRIO) for t in T.TOOLS], []
+        tools, asked = [dict(t[0], id="correria_" + t[0]["nome"], app=F.OWN) for t in T.TOOLS], []
 
         class Tools:
-            todas = staticmethod(lambda: tools)
-            achar = staticmethod(lambda fid, lista=None: next((f for f in (tools if lista is None else lista) if f["id"] == fid), None))
-            mudo = staticmethod(lambda fid: "")
-            instrucoes = staticmethod(lambda *a, **k: "")
+            every_one = staticmethod(lambda: tools)
+            find = staticmethod(lambda fid, item_list=None: next((f for f in (tools if item_list is None else item_list) if f["id"] == fid), None))
+            is_muted = staticmethod(lambda fid: "")
+            instructions = staticmethod(lambda *a, **k: "")
 
         def ai(prompt):
             asked.append(prompt)
             return json.dumps({"chamar": [{"ferramenta": "correria_vigiar_pagina", "argumentos": {"link": link}, "resumo": "Vigiar a cafeteira"}]} if len(asked) == 1 else {"resposta": "Mande o link."})
-        return I.Agente(Tools(), ai, lambda *a: None).responder([{"papel": "eu", "texto": text}], None, canal=channel), asked
+        return I.Agent(Tools(), ai, lambda *a: None).answer([{"papel": "eu", "texto": text}], None, channel=channel), asked
 
     def test_the_ai_only_watches_a_link_that_is_in_the_conversation(self):
         r, _ = self.agent(SHOP, f"avisa quando o preço disto mudar {SHOP}")
@@ -504,9 +504,9 @@ class TheTools(Base):
 
     def test_what_a_connected_ai_asks_for_waits_for_the_screen(self):
         """Ali não há conversa onde conferir o link: nada é aberto, nem perguntado ao DNS, até uma pessoa tocar em Vigiar."""
-        server = mcp.Servidor(S.FERR, "1", "x")
-        call = lambda name, **args: server.tratar({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": args}}, {"id": "k1", "pessoa": ANA, "cliente": "Claude"})["result"]  # noqa: E731
-        with mock.patch.object(R.internet, "ips_conferidos", side_effect=AssertionError("perguntou ao DNS")):
+        server = mcp.Server(S.TOOL_DEF, "1", "x")
+        call = lambda name, **args: server.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": args}}, {"id": "k1", "pessoa": ANA, "cliente": "Claude"})["result"]  # noqa: E731
+        with mock.patch.object(R.internet, "checked_ips", side_effect=AssertionError("perguntou ao DNS")):
             r = call("correria_vigiar_pagina", link=SHOP, olhar="o preço")
         self.assertFalse(r["isError"])
         self.assertIn("falta uma pessoa da casa conferir o link: Mais › Páginas vigiadas › Vigiar", r["content"][0]["text"])
@@ -529,26 +529,26 @@ class TheTools(Base):
 class TheData(Base):
     def test_export_restore_and_start_over(self):
         self.t.add(SHOP, "Cafeteira", "o preço")
-        z = S.exportar_zip()
+        z = S.export_zip()
         with zipfile.ZipFile(io.BytesIO(z)) as f:
             self.assertEqual(json.loads(f.read("paginas.json"))["paginas"][0]["link"], SHOP)
-        S.comecar_do_zero()
+        S.start_from_scratch()
         self.assertEqual((self.t.pages(), self.t.is_on()), ([], False))
-        S.trocar_dados(z, "importar")
+        S.replace_data(z, "importar")
         self.assertEqual(([p["nome"] for p in self.t.pages()], self.t.choices()), (["Cafeteira"], {"ligado": True, "recebe": ["person.ana"]}))
 
     def test_the_view_for_excel(self):
         page = self.t.add(SHOP, "Cafeteira", "o preço")
         self.puts(PRODUCT.format("179,90", ""))
         self.next_day()
-        with S.BANCO._abrir() as c:
+        with S.DATABASE._open() as c:
             self.assertEqual(c.execute("SELECT pagina, link, olha, desde, antes, agora FROM v_paginas").fetchall(), [("Cafeteira", SHOP, "o preço", "2027-01-12", "R$ 199,90", "R$ 179,90")])
         self.t.erase(page["id"])
-        with S.BANCO._abrir() as c:
+        with S.DATABASE._open() as c:
             self.assertEqual(c.execute("SELECT count(*) FROM v_paginas").fetchone(), (0,))
 
     def test_an_older_or_a_strange_record(self):
-        S.gravar_arquivo(S.PAGES_FILE, {"ligado": True, "recebe": ["person.ana", 5], "paginas": [{"id": "p1", "link": SHOP, "desde": "2027-01-01"}, {"id": "p2", "link": "javascript:alert(1)"}, {"id": ""}, "x"]})
+        S.write_file(S.PAGES_FILE, {"ligado": True, "recebe": ["person.ana", 5], "paginas": [{"id": "p1", "link": SHOP, "desde": "2027-01-01"}, {"id": "p2", "link": "javascript:alert(1)"}, {"id": ""}, "x"]})
         self.assertEqual([p["id"] for p in self.t.pages()], ["p1"])
         self.assertEqual((self.t.round(), self.line()[0], self.t.choices()["recebe"]), (1, "igual", ["person.ana"]))
 

@@ -42,7 +42,7 @@ def wait_port(port, t=10):
     return False
 
 
-def ate(fn, t=8):
+def until(fn, t=8):
     """Espera fn ficar verdade (ou o tempo acabar) e devolve o último valor."""
     end = time.time() + t
     v = fn()
@@ -54,7 +54,7 @@ def ate(fn, t=8):
 
 tmp = Path(tempfile.mkdtemp(prefix="memoria-duas-"))
 (tmp / "media").mkdir()
-subprocess.run(["node", "-e", "import('./tests/fixtures/home.mjs').then((m) => require('fs').writeFileSync(process.argv[1], JSON.stringify(m.casa(Date.now()))))", str(tmp / "memoria.json")], cwd=REPO, check=True)
+subprocess.run(["node", "-e", "import('./tests/fixtures/home.mjs').then((m) => require('fs').writeFileSync(process.argv[1], JSON.stringify(m.home(Date.now()))))", str(tmp / "memoria.json")], cwd=REPO, check=True)
 ha_port, port = free_port(), free_port()
 ha = subprocess.Popen(["node", "dev/fake-ha.mjs"], cwd=REPO, env=dict(os.environ, FAKE_HA_PORT=str(ha_port), FAKE_MEDIA_DIR=str(tmp / "media")), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 wait_port(ha_port)
@@ -62,28 +62,28 @@ env = dict(os.environ, MEMORIA_DEV="1", PORT=str(port), HA_WS_URL=f"ws://127.0.0
 srv = None
 
 
-def sobe():
+def goes_up():
     global srv
     srv = subprocess.Popen(["node", "rootfs/app/server.js"], cwd=REPO, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return wait_port(port)
 
 
-def para():
+def to():
     time.sleep(2.2)  # o arquivo é gravado um instante depois da última mudança
     srv.kill()
     srv.wait()
 
 
-check(sobe(), "o servidor está de pé")
+check(goes_up(), "o servidor está de pé")
 BASE = f"http://127.0.0.1:{port}/"
-SEM = "Sem conexão. O que você escrever fica guardado neste aparelho."
+WITHOUT = "Sem conexão. O que você escrever fica guardado neste aparelho."
 
 try:
     with sync_playwright() as p:
         b = p.chromium.launch()
         errs = []
 
-        def tela(ctx):
+        def screen(ctx):
             pg = ctx.new_page()
             pg.on("pageerror", lambda e: errs.append(str(e)))
             pg.goto(BASE)
@@ -91,28 +91,28 @@ try:
             pg.wait_for_timeout(400)
             return pg
 
-        fone = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, has_touch=True, is_mobile=True)
+        phone_num = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, has_touch=True, is_mobile=True)
         comp = b.new_context(viewport={"width": 1280, "height": 900})
-        for c in (fone, comp):
+        for c in (phone_num, comp):
             c.set_default_timeout(8000)
-        ana, beto = tela(fone), tela(comp)
+        ana, beto = screen(phone_num), screen(comp)
         el = lambda pg, js, arg=None: pg.locator("memoria-app").evaluate(js, arg)
         # as folhas de um bloco como o servidor as tem, e como uma tela mostra
-        textos = lambda pg, bloco: el(pg, "async (el, b) => (await el.api.bootstrap()).data.pages.filter((p) => p.block === b).sort((x, y) => x.created - y.created).map((p) => p.text)", bloco)
-        aberta = lambda pg: el(pg, "(el) => (el._page(el._pad && el._pad.page) || {}).text")
-        aviso = lambda pg: el(pg, "(el) => (el._toast && el._toast.text) || ''")
-        limpo = lambda pg: el(pg, "(el) => el._saving.size === 0 && !localStorage.getItem('memoria.nao-salvo')")
+        texts = lambda pg, block: el(pg, "async (el, b) => (await el.api.bootstrap()).data.pages.filter((p) => p.block === b).sort((x, y) => x.created - y.created).map((p) => p.text)", block)
+        opened = lambda pg: el(pg, "(el) => (el._page(el._pad && el._pad.page) || {}).text")
+        notice = lambda pg: el(pg, "(el) => (el._toast && el._toast.text) || ''")
+        cleaned = lambda pg: el(pg, "(el) => el._saving.size === 0 && !localStorage.getItem('memoria.nao-salvo')")
 
-        def bloco(nome, *folhas):
+        def block(name, *sheets):
             """Um bloco novo, com as folhas; as duas telas abrem a primeira."""
             ids = el(ana, """async (el, [nome, folhas]) => {
               const b = await el.api.saveBlock({ name: nome });
               const ids = [b.id];
               for (const text of folhas) { ids.push((await el.api.savePage({ block: b.id, text })).id); await new Promise((r) => setTimeout(r, 5)); }
               return ids;
-            }""", [nome, list(folhas)])
+            }""", [name, list(sheets)])
             for pg in (ana, beto):
-                ate(lambda: el(pg, "(el, id) => !!el._page(id)", ids[-1]))
+                until(lambda: el(pg, "(el, id) => !!el._page(id)", ids[-1]))
                 el(pg, "(el, [b, p]) => el._openPage(b, p)", ids[:2])
                 pg.wait_for_timeout(350)
             return ids
@@ -132,20 +132,20 @@ try:
             }""", pos)
             pg.wait_for_timeout(150)
 
-        def onde(pg):
+        def where(pg):
             """O texto da folha com o cursor em |."""
             return el(pg, "(el) => { const ta = el.renderRoot.activeElement; if (!ta || !ta.matches('textarea.ink')) return 'sem o cursor'; const t = el._page(el._pad.page).text, at = el._absOf(ta, ta.selectionStart); return t.slice(0, at) + '|' + t.slice(at); }")
 
         # ---------- ME-F02: a mesma folha nas duas telas
-        lista, folha = bloco("Compras da festa", "Festa\n☐ Pão\n☐ Leite\n☐ Ovos\n☐ Café")[:2]
-        caixas = [pg.locator("memoria-app").locator(".ink-view:not(.measure) .chk") for pg in (ana, beto)]
-        caixas[0].nth(0).click(no_wait_after=True)
-        caixas[1].nth(1).click(no_wait_after=True)
-        caixas[0].nth(2).click(no_wait_after=True)
-        caixas[1].nth(3).click(no_wait_after=True)
-        todas = "Festa\n☑ Pão\n☑ Leite\n☑ Ovos\n☑ Café"
-        check(ate(lambda: aberta(ana) == todas and aberta(beto) == todas), f"cada um marcou duas caixas: as quatro marcadas nas duas telas ({aberta(ana)!r})")
-        check(textos(ana, lista) == [todas], f"em uma folha só ({textos(ana, lista)})")
+        item_list, sheet = block("Compras da festa", "Festa\n☐ Pão\n☐ Leite\n☐ Ovos\n☐ Café")[:2]
+        speakers = [pg.locator("memoria-app").locator(".ink-view:not(.measure) .chk") for pg in (ana, beto)]
+        speakers[0].nth(0).click(no_wait_after=True)
+        speakers[1].nth(1).click(no_wait_after=True)
+        speakers[0].nth(2).click(no_wait_after=True)
+        speakers[1].nth(3).click(no_wait_after=True)
+        every_one = "Festa\n☑ Pão\n☑ Leite\n☑ Ovos\n☑ Café"
+        check(until(lambda: opened(ana) == every_one and opened(beto) == every_one), f"cada um marcou duas caixas: as quatro marcadas nas duas telas ({opened(ana)!r})")
+        check(texts(ana, item_list) == [every_one], f"em uma folha só ({texts(ana, item_list)})")
 
         cursor(ana, 5)
         cursor(beto)
@@ -153,94 +153,94 @@ try:
             ana.keyboard.type([" da", " Ana", " e do", " Beto"][i], delay=40)
             beto.keyboard.type([" com", " leite", " e", " mel"][i], delay=40)
             ana.wait_for_timeout([700, 100, 900, 50][i])
-        juntos = "Festa da Ana e do Beto\n☑ Pão\n☑ Leite\n☑ Ovos\n☑ Café com leite e mel"
-        check(ate(lambda: aberta(ana) == juntos and aberta(beto) == juntos and limpo(ana) and limpo(beto)), f"os dois escreveram em linhas diferentes: tudo nas duas telas ({aberta(ana)!r} e {aberta(beto)!r})")
-        check(textos(ana, lista) == [juntos], "e na única folha do bloco")
-        check(onde(ana) == juntos.replace("Beto\n", "Beto|\n"), f"o cursor da Ana ficou no lugar ({onde(ana)!r})")
-        check(onde(beto) == juntos + "|", f"e o do Beto também ({onde(beto)!r})")
+        together_list = "Festa da Ana e do Beto\n☑ Pão\n☑ Leite\n☑ Ovos\n☑ Café com leite e mel"
+        check(until(lambda: opened(ana) == together_list and opened(beto) == together_list and cleaned(ana) and cleaned(beto)), f"os dois escreveram em linhas diferentes: tudo nas duas telas ({opened(ana)!r} e {opened(beto)!r})")
+        check(texts(ana, item_list) == [together_list], "e na única folha do bloco")
+        check(where(ana) == together_list.replace("Beto\n", "Beto|\n"), f"o cursor da Ana ficou no lugar ({where(ana)!r})")
+        check(where(beto) == together_list + "|", f"e o do Beto também ({where(beto)!r})")
         ana.screenshot(path=str(SHOTS / "duas-junto-390.png"))
-        check(aviso(ana) == "" and aviso(beto) == "", "sem aviso nenhum")
+        check(notice(ana) == "" and notice(beto) == "", "sem aviso nenhum")
 
-        jantar, _ = bloco("Jantar", "Jantar:")
+        dinner, _ = block("Jantar", "Jantar:")
         cursor(ana)
         cursor(beto)
         el(beto, "(el) => { el._segura = el.api.savePage; el.api.savePage = async (x) => (await new Promise((r) => (el._solta = r)), el._segura.call(el.api, x)); }")
         beto.keyboard.type(" lasanha")
         beto.wait_for_timeout(750)
         ana.keyboard.type(" pizza")
-        ate(lambda: textos(ana, jantar) == ["Jantar: pizza"])
+        until(lambda: texts(ana, dinner) == ["Jantar: pizza"])
         el(beto, "(el) => { el.api.savePage = el._segura; el._solta(); }")
-        check(ate(lambda: "virou uma folha nova" in aviso(beto)), f"na mesma linha: a versão do Beto vira uma folha nova ({aviso(beto)!r})")
+        check(until(lambda: "virou uma folha nova" in notice(beto)), f"na mesma linha: a versão do Beto vira uma folha nova ({notice(beto)!r})")
         beto.wait_for_timeout(300)
         beto.screenshot(path=str(SHOTS / "duas-conflito-1280.png"))
-        check(onde(beto) == "Jantar: lasanha|", f"e ele continua escrevendo nela ({onde(beto)!r})")
-        for parte in (" de", " queijo", " com", " salada"):
-            beto.keyboard.type(parte)
+        check(where(beto) == "Jantar: lasanha|", f"e ele continua escrevendo nela ({where(beto)!r})")
+        for part in (" de", " queijo", " com", " salada"):
+            beto.keyboard.type(part)
             ana.keyboard.type("!")
             beto.wait_for_timeout(750)
-        duas = ["Jantar: pizza!!!!", "Jantar: lasanha de queijo com salada"]
-        check(ate(lambda: textos(ana, jantar) == duas), f"e só há duas folhas, por mais que os dois escrevam ({textos(ana, jantar)})")
+        two_of = ["Jantar: pizza!!!!", "Jantar: lasanha de queijo com salada"]
+        check(until(lambda: texts(ana, dinner) == two_of), f"e só há duas folhas, por mais que os dois escrevam ({texts(ana, dinner)})")
 
         # ---------- ME-F05: a folha e o bloco apagados no outro aparelho
-        recados, r1 = bloco("Recados", "Ligar para a escola", "Outro recado")[:2]
+        messages_left, r1 = block("Recados", "Ligar para a escola", "Outro recado")[:2]
         cursor(ana)
         ana.keyboard.type(" amanhã cedo")
         el(beto, "(el, id) => el.api.deletePage(id)", r1)
-        check(ate(lambda: aviso(ana) == "Esta folha foi apagada em outro aparelho. O que você escreveu virou uma folha nova."), f"o Beto apagou a folha em que a Ana escrevia: o aviso ({aviso(ana)!r})")
+        check(until(lambda: notice(ana) == "Esta folha foi apagada em outro aparelho. O que você escreveu virou uma folha nova."), f"o Beto apagou a folha em que a Ana escrevia: o aviso ({notice(ana)!r})")
         ana.wait_for_timeout(300)
         ana.screenshot(path=str(SHOTS / "duas-apagada-390.png"))
-        check(onde(ana) == "Ligar para a escola amanhã cedo|", f"e a Ana continua na folha nova ({onde(ana)!r})")
+        check(where(ana) == "Ligar para a escola amanhã cedo|", f"e a Ana continua na folha nova ({where(ana)!r})")
         ana.keyboard.type("!")
-        check(ate(lambda: textos(beto, recados) == ["Outro recado", "Ligar para a escola amanhã cedo!"]), f"com tudo o que ela escreveu ({textos(beto, recados)})")
-        el(beto, "(el, b) => el._openPage(b)", recados)
+        check(until(lambda: texts(beto, messages_left) == ["Outro recado", "Ligar para a escola amanhã cedo!"]), f"com tudo o que ela escreveu ({texts(beto, messages_left)})")
+        el(beto, "(el, b) => el._openPage(b)", messages_left)
         beto.wait_for_timeout(300)
-        ana.locator("memoria-app").evaluate("(el, b) => el.api.deleteBlock(b)", recados)
-        check(ate(lambda: aviso(beto) == "Este bloco foi apagado em outro aparelho." and el(beto, "(el) => el._view().name") == "shelf"), f"o bloco apagado: o Beto volta para Blocos, com o aviso ({aviso(beto)!r})")
+        ana.locator("memoria-app").evaluate("(el, b) => el.api.deleteBlock(b)", messages_left)
+        check(until(lambda: notice(beto) == "Este bloco foi apagado em outro aparelho." and el(beto, "(el) => el._view().name") == "shelf"), f"o bloco apagado: o Beto volta para Blocos, com o aviso ({notice(beto)!r})")
 
         # ---------- ME-F01 e ME-T13: o Desfazer
-        remedios, d1 = bloco("Remédios da Ana", "☐ Vitamina", "Segunda folha")[:2]
+        medicines, d1 = block("Remédios da Ana", "☐ Vitamina", "Segunda folha")[:2]
         el(ana, "(el, id) => el.api.savePage({ id, times: ['07:00', '19:00'], dur: 60 })", d1)
-        ate(lambda: el(ana, "(el, id) => (el._page(id).times || []).length", d1) == 2)
-        antes = el(ana, "(el, id) => { const { updated, ...p } = el._page(id); return p; }", d1)
+        until(lambda: el(ana, "(el, id) => (el._page(id).times || []).length", d1) == 2)
+        before = el(ana, "(el, id) => { const { updated, ...p } = el._page(id); return p; }", d1)
         a = ana.locator("memoria-app")
 
-        def apaga_folha(pg):
+        def delete_sheet(pg):
             """O ⋯ da folha › a lixeira › Apagar folha."""
             q = pg.locator("memoria-app")
             q.locator('.pad [aria-label="Opções da folha"]').first.click()
             q.locator('.sheet [aria-label="Apagar folha"]').click()
             q.locator(".sheet .btn.danger", has_text="Apagar folha").click()
 
-        apaga_folha(ana)
-        ate(lambda: textos(beto, remedios) == ["Segunda folha"])
+        delete_sheet(ana)
+        until(lambda: texts(beto, medicines) == ["Segunda folha"])
         a.locator(".toast button", has_text="Desfazer").click()
-        ate(lambda: len(textos(beto, remedios)) == 2)
-        depois = el(beto, "async (el, id) => { const { updated, ...p } = (await el.api.bootstrap()).data.pages.find((p) => p.id === id) || {}; return p; }", d1)
-        check(depois == antes, f"Desfazer a folha apagada: ela volta igual, com os horários e o Fica no Agora ({depois})")
+        until(lambda: len(texts(beto, medicines)) == 2)
+        after = el(beto, "async (el, id) => { const { updated, ...p } = (await el.api.bootstrap()).data.pages.find((p) => p.id === id) || {}; return p; }", d1)
+        check(after == before, f"Desfazer a folha apagada: ela volta igual, com os horários e o Fica no Agora ({after})")
         ana.wait_for_timeout(400)
         a.locator("nav .tab", has_text="Blocos").click()
         ana.wait_for_timeout(400)
-        el(ana, "(el, b) => el._openBlockSheet(el._block(b))", remedios)
+        el(ana, "(el, b) => el._openBlockSheet(el._block(b))", medicines)
         a.locator('.sheet [aria-label="Apagar bloco"]').click()
         ana.wait_for_timeout(300)
-        texto = a.locator(".sheet").inner_text()
+        text = a.locator(".sheet").inner_text()
         ana.screenshot(path=str(SHOTS / "duas-apagar-bloco-390.png"))
-        check("As 2 folhas deste bloco também serão apagadas." in texto and "Não dá para desfazer" not in texto, f"a confirmação do bloco, sem o «Não dá para desfazer» ({texto!r})")
+        check("As 2 folhas deste bloco também serão apagadas." in text and "Não dá para desfazer" not in text, f"a confirmação do bloco, sem o «Não dá para desfazer» ({text!r})")
         a.locator(".sheet .btn.danger", has_text="Apagar bloco").click()
-        check(ate(lambda: textos(beto, remedios) == []), "o bloco saiu com as folhas")
+        check(until(lambda: texts(beto, medicines) == []), "o bloco saiu com as folhas")
         ana.wait_for_timeout(200)
         ana.screenshot(path=str(SHOTS / "duas-desfazer-bloco-390.png"))
         a.locator(".toast button", has_text="Desfazer").click()
-        check(ate(lambda: len(textos(beto, remedios)) == 2 and el(beto, "(el, b) => (el._block(b) || {}).name", remedios) == "Remédios da Ana"), f"e o Desfazer traz o bloco e as folhas, nas duas telas ({textos(beto, remedios)})")
-        check(aviso(ana) == "Bloco de volta aos blocos", f"com o aviso ({aviso(ana)!r})")
+        check(until(lambda: len(texts(beto, medicines)) == 2 and el(beto, "(el, b) => (el._block(b) || {}).name", medicines) == "Remédios da Ana"), f"e o Desfazer traz o bloco e as folhas, nas duas telas ({texts(beto, medicines)})")
+        check(notice(ana) == "Bloco de volta aos blocos", f"com o aviso ({notice(ana)!r})")
 
         # ---------- ME-F07, F09 e C01: sem conexão
-        viagem, v1 = bloco("Viagem", "Malas", "Documentos")[:2]
+        journey, v1 = block("Viagem", "Malas", "Documentos")[:2]
         cursor(ana)
-        para()
-        faixa = a.locator(".offline")
-        faixa.wait_for()
-        check(faixa.inner_text().strip() == SEM, f"o servidor caiu: a faixa diz o que acontece ({faixa.inner_text()!r})")
+        to()
+        band = a.locator(".offline")
+        band.wait_for()
+        check(band.inner_text().strip() == WITHOUT, f"o servidor caiu: a faixa diz o que acontece ({band.inner_text()!r})")
         ana.keyboard.type(" e mochilas")
         ana.wait_for_timeout(900)
         for w, h in ((390, 844), (320, 740)):
@@ -250,66 +250,66 @@ try:
         ana.set_viewport_size({"width": 390, "height": 844})
         g = el(ana, "() => Object.values(JSON.parse(localStorage.getItem('memoria.nao-salvo') || '{}')).map((x) => x.text)")
         check(g == ["Malas e mochilas"], f"o que ela escreve fica guardado no aparelho ({g})")
-        apaga_folha(beto)
+        delete_sheet(beto)
         beto.wait_for_timeout(300)
-        check(aviso(beto) == "Sem conexão: a folha não foi apagada" and aberta(beto) == "Malas", f"apagar sem conexão: a folha fica, e a tela diz ({aviso(beto)!r}, {aberta(beto)!r})")
-        check(sobe(), "o servidor voltou")
-        check(ate(lambda: el(ana, "(el) => el._online") and el(beto, "(el) => el._online") and textos(beto, viagem) == ["Malas e mochilas", "Documentos"], 25), f"e o texto foi sozinho ({textos(beto, viagem) if el(beto, '(el) => el._online') else 'sem conexão'})")
-        check(ate(lambda: limpo(ana) and not faixa.count()), "sem a faixa, e sem nada guardado no aparelho")
-        check(onde(ana) == "Malas e mochilas|", f"a Ana ainda com o cursor no lugar ({onde(ana)!r})")
+        check(notice(beto) == "Sem conexão: a folha não foi apagada" and opened(beto) == "Malas", f"apagar sem conexão: a folha fica, e a tela diz ({notice(beto)!r}, {opened(beto)!r})")
+        check(goes_up(), "o servidor voltou")
+        check(until(lambda: el(ana, "(el) => el._online") and el(beto, "(el) => el._online") and texts(beto, journey) == ["Malas e mochilas", "Documentos"], 25), f"e o texto foi sozinho ({texts(beto, journey) if el(beto, '(el) => el._online') else 'sem conexão'})")
+        check(until(lambda: cleaned(ana) and not band.count()), "sem a faixa, e sem nada guardado no aparelho")
+        check(where(ana) == "Malas e mochilas|", f"a Ana ainda com o cursor no lugar ({where(ana)!r})")
 
-        para()
-        faixa.wait_for()
+        to()
+        band.wait_for()
         ana.keyboard.type(" novas")
         ana.wait_for_timeout(200)
         ana.close()  # o app fecha sem ter salvado
-        sobe()
-        check(ate(lambda: el(beto, "(el) => el._online && !el._aReler"), 25) and textos(beto, viagem)[0] == "Malas e mochilas", "o app da Ana fechou sem conexão: o servidor não tem o que ela escreveu")
-        el(beto, "(el, [b, id]) => el.api.savePage({ id, block: b, text: 'Lista da viagem\\nMalas e mochilas' })", [viagem, v1])
-        ana = tela(fone)
+        goes_up()
+        check(until(lambda: el(beto, "(el) => el._online && !el._aReler"), 25) and texts(beto, journey)[0] == "Malas e mochilas", "o app da Ana fechou sem conexão: o servidor não tem o que ela escreveu")
+        el(beto, "(el, [b, id]) => el.api.savePage({ id, block: b, text: 'Lista da viagem\\nMalas e mochilas' })", [journey, v1])
+        ana = screen(phone_num)
         a = ana.locator("memoria-app")
-        check(ate(lambda: textos(beto, viagem) == ["Lista da viagem\nMalas e mochilas novas", "Documentos"]), f"ela abre de novo: o texto vai, junto com o que mudou no meio ({textos(beto, viagem)})")
-        check(ate(lambda: limpo(ana)), "e o aparelho não guarda mais nada")
+        check(until(lambda: texts(beto, journey) == ["Lista da viagem\nMalas e mochilas novas", "Documentos"]), f"ela abre de novo: o texto vai, junto com o que mudou no meio ({texts(beto, journey)})")
+        check(until(lambda: cleaned(ana)), "e o aparelho não guarda mais nada")
 
         # ---------- Adicionar sem conexão, e a janela descartada antes de ela voltar: esse bloco não nasce depois
-        def novo_bloco(nome):
+        def new_block(name):
             el(ana, "(el) => el._openBlockSheet(null)")
-            a.locator(".sheet input[type=text]").first.fill(nome)
+            a.locator(".sheet input[type=text]").first.fill(name)
             a.locator(".sheet .btn.primary").click()
 
-        para()
+        to()
         a.locator(".offline").wait_for()
-        novo_bloco("Feira de sábado")
+        new_block("Feira de sábado")
         a.locator(".sheet .btn.primary").click(force=True)  # outro toque, enquanto espera
-        el(ana, "(el) => el._fechar()")
+        el(ana, "(el) => el._requestClose()")
         a.locator(".sair-descartar").click()
         a.locator(".sheet").wait_for(state="detached")
-        novo_bloco("Feira de domingo")
-        sobe()
+        new_block("Feira de domingo")
+        goes_up()
         # a tentativa de conexão que falha antes de ele subir devolve o pedido na hora: a janela fica aberta, com o nome, e ela toca de novo
-        ate(lambda: el(ana, "(el) => el._online"), 25)
-        if not ate(lambda: el(ana, "(el) => !el._sheet"), 2):
+        until(lambda: el(ana, "(el) => el._online"), 25)
+        if not until(lambda: el(ana, "(el) => !el._sheet"), 2):
             a.locator(".sheet .btn.primary").click()
-        feiras = lambda: el(beto, "async (el) => (await el.api.bootstrap()).data.blocks.map((b) => b.name).filter((n) => n.startsWith('Feira de'))")
-        ate(lambda: el(beto, "(el) => el._online") and feiras(), 25)
+        fairs = lambda: el(beto, "async (el) => (await el.api.bootstrap()).data.blocks.map((b) => b.name).filter((n) => n.startsWith('Feira de'))")
+        until(lambda: el(beto, "(el) => el._online") and fairs(), 25)
         ana.wait_for_timeout(1500)
-        check(feiras() == ["Feira de domingo"], f"Adicionar sem conexão e Descartar: só nasce o bloco que ela quis ({feiras()})")
-        check(ate(lambda: el(ana, "(el) => !el._sheet && el._block(el._view().id)?.name") == "Feira de domingo"), "e a tela abre nele")
+        check(fairs() == ["Feira de domingo"], f"Adicionar sem conexão e Descartar: só nasce o bloco que ela quis ({fairs()})")
+        check(until(lambda: el(ana, "(el) => !el._sheet && el._block(el._view().id)?.name") == "Feira de domingo"), "e a tela abre nele")
 
         # ---------- ME-F06: um texto maior que uma folha
-        ata = bloco("Ata", "Ata da reunião\n", "A folha seguinte")[0]
-        comprido = "\n".join(f"linha {i}" for i in range(12000))
+        minutes_log = block("Ata", "Ata da reunião\n", "A folha seguinte")[0]
+        long = "\n".join(f"linha {i}" for i in range(12000))
         cursor(ana)
-        el(ana, """(el, t) => { const ta = el.renderRoot.activeElement; ta.setRangeText(t, ta.selectionStart, ta.selectionEnd, "end"); ta.dispatchEvent(new Event("input", { bubbles: true, composed: true })); }""", comprido)
+        el(ana, """(el, t) => { const ta = el.renderRoot.activeElement; ta.setRangeText(t, ta.selectionStart, ta.selectionEnd, "end"); ta.dispatchEvent(new Event("input", { bubbles: true, composed: true })); }""", long)
         # o aviso, quando ele aparece na tela (130 mil letras num computador ocupado demoram a desenhar)
-        dito = ana.locator("memoria-app").locator(".toast span", has_text="folhas seguidas").first.inner_text(timeout=30000)
-        check(dito == "O texto não cabe numa folha só: ficou em 3 folhas seguidas.", f"colar 130 mil letras: o aviso ({dito!r})")
+        spoken = ana.locator("memoria-app").locator(".toast span", has_text="folhas seguidas").first.inner_text(timeout=30000)
+        check(spoken == "O texto não cabe numa folha só: ficou em 3 folhas seguidas.", f"colar 130 mil letras: o aviso ({spoken!r})")
         ana.wait_for_timeout(300)
         ana.screenshot(path=str(SHOTS / "duas-comprido-390.png"))
-        ate(lambda: len(textos(beto, ata)) == 4 and limpo(ana), 15)
-        t = textos(beto, ata)
-        check(len(t) == 4 and t[3] == "A folha seguinte" and "\n".join(t[:3]) == "Ata da reunião\n" + comprido, f"em 3 folhas seguidas, antes da que já vinha depois, sem perder nada ({[len(x) for x in t]})")
-        check(onde(ana).endswith("linha 11999|"), f"e o cursor no fim do que foi colado ({onde(ana)[-20:]!r})")
+        until(lambda: len(texts(beto, minutes_log)) == 4 and cleaned(ana), 15)
+        t = texts(beto, minutes_log)
+        check(len(t) == 4 and t[3] == "A folha seguinte" and "\n".join(t[:3]) == "Ata da reunião\n" + long, f"em 3 folhas seguidas, antes da que já vinha depois, sem perder nada ({[len(x) for x in t]})")
+        check(where(ana).endswith("linha 11999|"), f"e o cursor no fim do que foi colado ({where(ana)[-20:]!r})")
 
         check(errs == [], f"sem erro na página ({errs})")
         b.close()

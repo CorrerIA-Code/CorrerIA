@@ -265,7 +265,7 @@ html:not(.sem-ia) .so-semia{display:none!important}
 /* etapa da busca desligada em Mais › Configurações › Opções: some da ordem da busca */
 .sem-diretas .so-diretas,.sem-folhetos .so-folhetos,.sem-itens .so-itens{display:none!important}
 /* O Escolher fotos, o Colar mensagem, o Falar, o Histórico e o Código de barras são botões de ação como os outros, dois por linha; o que
-   está aberto fica marcado, e um sozinho no fim ocupa a linha (o arrumaTiles) */
+   está aberto fica marcado, e um sozinho no fim ocupa a linha (o tidiesTiles) */
 .ler-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .ler-tiles > .ler-tile{min-width:0;padding:6px 8px}
 .ler-tile[aria-expanded="true"]{border-color:var(--accent-text);background:var(--accent-soft)}

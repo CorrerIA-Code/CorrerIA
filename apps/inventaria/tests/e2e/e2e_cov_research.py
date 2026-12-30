@@ -2,7 +2,7 @@
 window.INV_T), com a API trocada por dentro (o window.F: método, caminho e resposta; o resto vai ao servidor de teste): o Limpar, as Novidades (a
 lista, os grupos, a busca, os apps do celular, o visto, a conferência andando, com erro e parada), os Recursos (a lista, a janela de um eletrônico
 e o Apagar) e os Pareceres (a lista, o Avaliar vários, a janela de um consumível e o Apagar). O Todos de cada aba no lugar do Escolher quais (o
-newsTodos e o parTodos: o que mandam ao servidor, e o aviso sem lista), inativo com o Os que faltam enquanto a pesquisa anda. Itens e respostas
+news_all e o pair_all: o que mandam ao servidor, e o aviso sem lista), inativo com o Os que faltam enquanto a pesquisa anda. Itens e respostas
 inventados."""
 from e2e_lib import INV_FAKE, main
 
@@ -11,12 +11,12 @@ async def body(r, p):
     r.start(search=False)
     r.app.request("PUT", "api/settings", {"consumiveis": True, "news": True, "news_apps": True})
     _st, _, area = r.app.request("POST", "api/rooms", {"kind": "consumiveis"})
-    for i, nome in enumerate(("Detergente Exemplo", "Sabão Exemplo", "Esponja Exemplo", "Filtro Exemplo", "Pilha Exemplo",
+    for i, name in enumerate(("Detergente Exemplo", "Sabão Exemplo", "Esponja Exemplo", "Filtro Exemplo", "Pilha Exemplo",
                               "Lâmpada Exemplo", "Pasta Exemplo", "Cera Exemplo")):
-        r.app.request("POST", "api/items", {"room": area["room"]["id"], "name": nome, "dur": 30 + i})
+        r.app.request("POST", "api/items", {"room": area["room"]["id"], "name": name, "dur": 30 + i})
     b = await r.browser(p)
-    ctx, pg = await r.page(b, "cel", "dark", sem_csp=True)
-    await r.por_dentro(pg, "#/pesquisas/novidades", '[data-slot="news-list"]')
+    ctx, pg = await r.page(b, "cel", "dark", without_csp=True)
+    await r.on_the_inside(pg, "#/pesquisas/novidades", '[data-slot="news-list"]')
     r.check(await pg.evaluate(INV_FAKE), "a API trocada por dentro")
 
     async def js(expr, arg=None):
@@ -27,18 +27,18 @@ async def body(r, p):
             "PESQ_TODAS: os cartões das três abas juntos")
 
     # -- o Apagar recursos e o Apagar pareceres
-    r.eq(await js("Flimpa(); const p = T.clearPesquisa('recursos'); await resp(0); await p; return Fviu('DELETE')"), False, "Apagar pesquisas: Cancelar não apaga")
-    r.eq(await js("Flimpa(); F('DELETE', 'todos=1', { __erro: 'Falhou ao apagar' }); const p = T.clearPesquisa('pareceres'); await resp(1); await p;"
+    r.eq(await js("Flimpa(); const p = T.clearResearch('recursos'); await resp(0); await p; return Fviu('DELETE')"), False, "Apagar pesquisas: Cancelar não apaga")
+    r.eq(await js("Flimpa(); F('DELETE', 'todos=1', { __erro: 'Falhou ao apagar' }); const p = T.clearResearch('pareceres'); await resp(1); await p;"
                   " return document.querySelector('#toasts').textContent.includes('Falhou ao apagar')"), True, "Apagar pesquisas: o erro do servidor")
     r.eq(await js("""Flimpa(); F('DELETE', 'todos=1', {}); F('GET', '^api/recursos/todos$', { itens: {} });
         const res = [];
         for (const [job, ov] of [['j1', { job: { so: 'recursos' } }], ['j2', null], ['j3', { job: { so: 'itens' } }], ['j4', {}]]) {
-          T.newsJob = job; T.newsOv = ov; const p = T.clearPesquisa('recursos'); await resp(1); await p; res.push(T.newsJob);
+          T.newsJob = job; T.newsOv = ov; const p = T.clearResearch('recursos'); await resp(1); await p; res.push(T.newsJob);
         }
         T.newsJob = null; return res"""), [None, None, "j3", None], "Apagar recursos: para a busca de recursos andando, não a das novidades")
     r.eq(await js("""Flimpa(); F('DELETE', 'todos=1', {}); F('GET', '^api/parecer/todos$', { itens: {} });
         const res = [];
-        for (const job of ['p1', null]) { T.LPAR.job = job; const p = T.clearPesquisa('pareceres'); await resp(1); await p; res.push(T.LPAR.job); }
+        for (const job of ['p1', null]) { T.LPAR.job = job; const p = T.clearResearch('pareceres'); await resp(1); await p; res.push(T.LPAR.job); }
         return res"""), [None, None], "Apagar pareceres: com e sem a avaliação andando")
 
     # -- as Novidades: o erro, a conferência que já andava
@@ -75,15 +75,15 @@ async def body(r, p):
             "renderNews: o grupo em dois cômodos, o recall, o ainda não conferido, o nada novo e os deixados de fora")
     r.check(await js("return !document.querySelector('#view [data-busca-de]')"), "renderNews: 1.154.0, sem a busca dentro da lista")
     r.eq(await js("""const pp = document.querySelector('#view #pp'); pp.classList.add('pesq-tudo');
-        for (const s of pp.querySelectorAll('[data-slot]')) if (/Carregando/.test(s.textContent)) T.desenhar('', s);
-        T.BUSCA.pesq = NI.fNome.split(' ').reverse().join(' '); T.aplicarBuscas();
+        for (const s of pp.querySelectorAll('[data-slot]')) if (/Carregando/.test(s.textContent)) T.draw('', s);
+        T.SEARCH.pesq = NI.fNome.split(' ').reverse().join(' '); T.applySearches();
         const out = document.querySelector('#view .news-out').open;
-        T.BUSCA.pesq = 'zzzz nada'; T.aplicarBuscas();
+        T.SEARCH.pesq = 'zzzz nada'; T.applySearches();
         const nada = document.querySelector('#view [data-busca-nada="pesq"]'), lista = document.querySelector('#p-news-list');
         const r1 = [out, !nada.hidden, lista.hidden];
-        const par = document.querySelector('#view [data-slot="par-list"]'); T.desenhar('Carregando…', par); T.aplicarBuscas();
+        const par = document.querySelector('#view [data-slot="par-list"]'); T.draw('Carregando…', par); T.applySearches();
         r1.push(!par.closest('section').hidden, nada.hidden);
-        T.BUSCA.pesq = ''; T.aplicarBuscas(); pp.classList.remove('pesq-tudo');
+        T.SEARCH.pesq = ''; T.applySearches(); pp.classList.remove('pesq-tudo');
         return r1.concat([nada.hidden, lista.hidden])"""), [True, True, True, True, True, True, False],
          "a busca do alto (1.217.1: as palavras em qualquer ordem): um deixado de fora abre a lista, nada casa, a lista que carrega fica, vazia volta")
     r.eq(await js("""const res = [];
@@ -92,8 +92,8 @@ async def body(r, p):
         T.newsOv = { cats: [] }; T.renderNews(); res.push(slot('news-list').includes('Nenhum item'));
         T.newsOv = null; T.renderNews(); res.push(true);
         return res"""), [True, True, True, True], "renderNews: pendentes, sem nada, sem itens nem triagem, sem a lista")
-    r.eq(await js("return [T.newsSt(null), toMarkup(T.newsPill(null)), T.newsRank(null), T.semNova(null), JSON.stringify(T.semNova({ at: 1 })),"
-                  " JSON.stringify(T.semNova({ news: {} }))]"),
+    r.eq(await js("return [T.newsSt(null), toMarkup(T.newsPill(null)), T.newsRank(null), T.noNew(null), JSON.stringify(T.noNew({ at: 1 })),"
+                  " JSON.stringify(T.noNew({ news: {} }))]"),
          ["Ainda não conferido", "", 3, None, '{"at":1}', '{"news":{"novidades":[]}}'], "newsSt, newsPill, newsRank e semNova sem nada")
 
     # -- o visto
@@ -150,7 +150,7 @@ async def body(r, p):
     r.eq(await js("""const res = [], ultimo = () => [...document.querySelectorAll('#toasts > *')].pop().textContent;
         for (const [so, sm, stage] of [['recursos', {}, 'done'], ['', {}, 'done'], ['', { recursos: 1 }, 'done'], ['', { conferidos: 2 }, 'done'], ['', null, 'error']]) {
           Flimpa(); F('GET', '^api/news/n3$', { stage, summary: sm, msg: 'Parou no meio' }); F('DELETE', '^api/news/n3$', {});
-          T.newsJob = 'n3'; T.newsSo = so; await T.pollNewsAll(); res.push(stage === 'done' ? ultimo() : slot('news-job').includes('Parou no meio'));
+          T.newsJob = 'n3'; T.newsOnly = so; await T.pollNewsAll(); res.push(stage === 'done' ? ultimo() : slot('news-job').includes('Parou no meio'));
         }
         Flimpa(); F('GET', '^api/news/n4$', { __erro: 'Caiu a rede' }); T.newsJob = 'n4'; await T.pollNewsAll(); res.push(slot('news-job').includes('Caiu a rede'));
         Flimpa(); F('GET', '^api/news/n5$', { stage: 'busy' });
@@ -192,20 +192,20 @@ async def body(r, p):
         Flimpa(); T.newsJob = null;
         Fseq('GET', '^api/recursos/todos$', [{ itens: {}, job: { id: 'r1' } }, { itens: {} }]);
         F('GET', '^api/news/r1$', { stage: 'done', summary: {} }); F('DELETE', '^api/news/r1$', {});
-        await T.loadRecAll(); await dorme(150); res.push(T.newsJob, T.newsSo);
+        await T.loadRecAll(); await dorme(150); res.push(T.newsJob, T.newsOnly);
         return res"""), [True, True, 8, True, True, True, True, True, None, ""],
          "loadRecAll: IA desligada, o erro, a lista agrupada, vazia e com a busca andando")
 
     # O Todos dos Recursos manda os ids de todos os eletrônicos (um por grupo, também os que já têm); o das Novidades manda {todos: true}
     r.eq(await js("""Flimpa(); const res = [];
-        T.recOv = null; T.newsJob = null; T.newsTodos('recursos'); res.push(ultimo(), Fviu('POST api/news/all'), !topo());
+        T.recOv = null; T.newsJob = null; T.newsAll('recursos'); res.push(ultimo(), Fviu('POST api/news/all'), !topo());
         F('POST', '^api/news/all$', (b) => { window.CORPO = b; return { id: 'n8' }; }); F('GET', '^api/news/n8$', { stage: 'done', summary: { recursos: 8 } });
         F('DELETE', '^api/news/n8$', {}); F('GET', '^api/recursos/todos$', REC);
-        T.recOv = REC; T.newsTodos('recursos'); await dorme(300);
+        T.recOv = REC; T.newsAll('recursos'); await dorme(300);
         res.push(window.CORPO.so, (window.CORPO.itens || []).length, 'todos' in window.CORPO, window.CORPO.itens.includes(RI.sem), ultimo());
         Flimpa(); F('POST', '^api/news/all$', (b) => { window.CORPO = b; return { id: 'n9' }; }); F('GET', '^api/news/n9$', { stage: 'done', summary: { conferidos: 2 } });
         F('DELETE', '^api/news/n9$', {}); F('GET', '^api/recursos/todos$', REC);
-        T.newsTodos(''); await dorme(300); res.push(JSON.stringify(window.CORPO), ultimo());
+        T.newsAll(''); await dorme(300); res.push(JSON.stringify(window.CORPO), ultimo());
         return res"""), ["Nenhum item em Eletrônicos.", False, True, "recursos", 8, False, True, "Recursos de 8 eletrônicos.",
                         '{"so":"","todos":true}', "Conferidos 2: 0 com novidades novas."],
          "newsTodos: sem a lista, o aviso; nos Recursos, os ids de todos; nas Novidades, todos: true")
@@ -249,64 +249,64 @@ async def body(r, p):
       window.PAR = { itens }; window.PI = { a: cs[0].id, b: cs[1].id, sem: cs[6].id };
       return true""")
     r.eq(await js("""Flimpa(); const res = [], sl = () => slot('par-list');
-        const ai = T.S.settings.ai; T.S.settings.ai = false; F('GET', '^api/parecer/todos$', { __erro: 'não devia' }); await T.leLote(T.LPAR); T.S.settings.ai = ai;
-        const co = T.S.settings.consumiveis; T.S.settings.consumiveis = false; await T.leLote(T.LPAR); T.S.settings.consumiveis = co;
+        const ai = T.S.settings.ai; T.S.settings.ai = false; F('GET', '^api/parecer/todos$', { __erro: 'não devia' }); await T.readBatch(T.LPAR); T.S.settings.ai = ai;
+        const co = T.S.settings.consumiveis; T.S.settings.consumiveis = false; await T.readBatch(T.LPAR); T.S.settings.consumiveis = co;
         res.push(!sl().includes('não devia'));
-        await T.leLote(T.LPAR); res.push(sl().includes('não devia'));
-        Flimpa(); F('GET', '^api/parecer/todos$', PAR); T.LPAR.job = null; await T.leLote(T.LPAR);
+        await T.readBatch(T.LPAR); res.push(sl().includes('não devia'));
+        Flimpa(); F('GET', '^api/parecer/todos$', PAR); T.LPAR.job = null; await T.readBatch(T.LPAR);
         res.push(document.querySelectorAll('#view [data-slot="par-list"] .nlist > li').length, sl().includes('Ainda não avaliado'), sl().includes('4,5'),
           !document.querySelector('#view [data-slot="par-list"] input'), slot('par-job'));
         T.LPAR.ov = { }; T.renderParAll(); res.push(sl().includes('Nenhum consumível'));
         T.LPAR.ov = null; T.renderParAll();
         Flimpa(); Fseq('GET', '^api/parecer/todos$', [{ itens: {}, job: { id: 'pj' } }, { itens: {} }]);
         F('GET', '^api/parecer/pj$', { stage: 'done', summary: { avaliados: 2, erros: 1 } }); F('DELETE', '^api/parecer/pj$', {});
-        await T.leLote(T.LPAR); await dorme(150); res.push(T.LPAR.job);
+        await T.readBatch(T.LPAR); await dorme(150); res.push(T.LPAR.job);
         return res"""), [True, True, 8, True, True, True, "", True, None],
          "loadParAll: IA e consumíveis desligados, o erro, a lista e com a avaliação andando")
     r.eq(await js("""const res = [], js = () => slot('par-job');
         const inativos = () => ['par-todos', 'par-faltam'].map((a) => document.querySelector('#view [data-act="' + a + '"]').disabled).join();
-        T.pintaLote(T.LPAR, { stage: 'busy', progress: { feitos: 1, total: 2 } }); res.push(js().includes('Avaliando'), inativos());
-        T.pintaLote(T.LPAR, { stage: 'busy', msg: 'Lendo' }); res.push(js().includes('Lendo'));
-        T.pintaLote(T.LPAR, { stage: 'error', msg: 'Sem cota' }); res.push(js().includes('Sem cota'));
-        T.pintaLote(T.LPAR, null); res.push(js(), inativos());
+        T.renderBatch(T.LPAR, { stage: 'busy', progress: { feitos: 1, total: 2 } }); res.push(js().includes('Avaliando'), inativos());
+        T.renderBatch(T.LPAR, { stage: 'busy', msg: 'Lendo' }); res.push(js().includes('Lendo'));
+        T.renderBatch(T.LPAR, { stage: 'error', msg: 'Sem cota' }); res.push(js().includes('Sem cota'));
+        T.renderBatch(T.LPAR, null); res.push(js(), inativos());
         return res"""), [True, "true,true", True, True, "", "false,false"], "renderParJob: andando (o Todos e o Os que faltam inativos), a mensagem, o erro e nada")
     r.eq(await js("""Flimpa(); const res = [], ultimo = () => [...document.querySelectorAll('#toasts > *')].pop().textContent;
-        F('POST', '^api/parecer/lote$', { __erro: 'Sem busca' }); await T.comecaLote(T.LPAR, null); res.push(ultimo().includes('Sem busca'));
+        F('POST', '^api/parecer/lote$', { __erro: 'Sem busca' }); await T.startsBatch(T.LPAR, null); res.push(ultimo().includes('Sem busca'));
         Flimpa(); F('POST', '^api/parecer/lote$', { id: 'pl' }); F('DELETE', '^api/parecer/pl$', {}); F('GET', '^api/parecer/todos$', PAR);
         Fseq('GET', '^api/parecer/pl$', [{ stage: 'busy', progress: { feitos: 0, total: 3 } }, { stage: 'busy', progress: { feitos: 1, total: 3 } },
           { stage: 'busy', progress: { feitos: 1, total: 3 } }, { stage: 'busy' }, { stage: 'done', summary: { avaliados: 1 } }]);
-        await T.comecaLote(T.LPAR, ['a']); for (let i = 0; i < 4; i++) { await T.segueLote(T.LPAR); await dorme(30); } res.push(T.LPAR.job, ultimo());
+        await T.startsBatch(T.LPAR, ['a']); for (let i = 0; i < 4; i++) { await T.followsBatch(T.LPAR); await dorme(30); } res.push(T.LPAR.job, ultimo());
         for (const [sm, stage] of [[{ avaliados: 2, erros: 2 }, 'done'], [{}, 'done'], [null, 'error']]) {
           Flimpa(); F('GET', '^api/parecer/pm$', { stage, summary: sm, msg: 'Parou' }); F('DELETE', '^api/parecer/pm$', {}); F('GET', '^api/parecer/todos$', PAR);
-          T.LPAR.job = 'pm'; await T.segueLote(T.LPAR); res.push(stage === 'done' ? ultimo() : slot('par-job').includes('Parou'));
+          T.LPAR.job = 'pm'; await T.followsBatch(T.LPAR); res.push(stage === 'done' ? ultimo() : slot('par-job').includes('Parou'));
         }
-        Flimpa(); F('GET', '^api/parecer/pn$', { __erro: 'Rede' }); T.LPAR.job = 'pn'; await T.segueLote(T.LPAR); res.push(slot('par-job').includes('Rede'));
-        T.LPAR.job = null; await T.segueLote(T.LPAR);
+        Flimpa(); F('GET', '^api/parecer/pn$', { __erro: 'Rede' }); T.LPAR.job = 'pn'; await T.followsBatch(T.LPAR); res.push(slot('par-job').includes('Rede'));
+        T.LPAR.job = null; await T.followsBatch(T.LPAR);
         Flimpa(); F('GET', '^api/parecer/po$', { stage: 'busy' });
         const s = document.querySelector('#view [data-slot="par-job"]'); s.removeAttribute('data-slot');
-        T.LPAR.job = 'po'; await T.segueLote(T.LPAR); res.push(T.LPAR.job); s.setAttribute('data-slot', 'par-job');
-        T.LPAR.job = null; await T.paraLote(T.LPAR);
-        Flimpa(); F('DELETE', '^api/parecer/pp$', { __erro: 'x' }); F('GET', '^api/parecer/todos$', PAR); T.LPAR.job = 'pp'; await T.paraLote(T.LPAR); res.push(T.LPAR.job, ultimo().includes('parada'));
+        T.LPAR.job = 'po'; await T.followsBatch(T.LPAR); res.push(T.LPAR.job); s.setAttribute('data-slot', 'par-job');
+        T.LPAR.job = null; await T.forBatch(T.LPAR);
+        Flimpa(); F('DELETE', '^api/parecer/pp$', { __erro: 'x' }); F('GET', '^api/parecer/todos$', PAR); T.LPAR.job = 'pp'; await T.forBatch(T.LPAR); res.push(T.LPAR.job, ultimo().includes('parada'));
         return res"""),
          [True, None, "1 consumível avaliado.", "2 consumíveis avaliados; 2 não deram.", "Nenhum consumível avaliado.", True, True, None, None, True],
          "startParLote e pollParLote: o erro, andando, os resumos, a rede, fora da aba e Parar")
     # O Todos dos Pareceres manda os ids de todos os consumíveis da lista, também os já avaliados
     r.eq(await js("""Flimpa(); const res = [];
-        T.LPAR.ov = null; T.LPAR.job = null; T.parTodos(); res.push(ultimo(), Fviu('POST api/parecer/lote'), !topo());
+        T.LPAR.ov = null; T.LPAR.job = null; T.pairAll(); res.push(ultimo(), Fviu('POST api/parecer/lote'), !topo());
         F('POST', '^api/parecer/lote$', (b) => { window.CORPO = b; return { id: 'pq' }; }); F('GET', '^api/parecer/pq$', { stage: 'done', summary: { avaliados: 8 } });
         F('DELETE', '^api/parecer/pq$', {}); F('GET', '^api/parecer/todos$', PAR);
-        T.LPAR.ov = PAR; T.parTodos(); await dorme(300);
+        T.LPAR.ov = PAR; T.pairAll(); await dorme(300);
         res.push(JSON.stringify(window.CORPO.itens) === JSON.stringify(T.D.consItems.map((x) => x.id)), window.CORPO.itens.includes(PI.a), ultimo());
         return res"""), ["Nenhum consumível ainda.", False, True, True, True, "8 consumíveis avaliados."],
          "parTodos: sem a lista, o aviso; com ela, os ids de todos os consumíveis")
 
     # a janela do parecer de um consumível
     r.eq(await js("""Flimpa(); const res = [], it = T.D.itemById.get(PI.a), sl = () => topo().querySelector('[data-slot="par"]').textContent;
-        const ai = T.S.settings.ai; T.S.settings.ai = false; T.openPar(it); T.S.settings.ai = ai; res.push(!topo());
+        const ai = T.S.settings.ai; T.S.settings.ai = false; T.openPair(it); T.S.settings.ai = ai; res.push(!topo());
         F('GET', 'api/parecer\\\\?item=', { nota: 4, resumo: 'Rende bastante', fortes: ['Barato'], fracos: ['Cheiro'], dicas: ['Dilua'],
           alternativas: [{ nome: 'Outra marca', porque: 'mais barata' }, { nome: 'Mais uma' }], fontes: [{ url: 'https://exemplo.com.br', site: 'Exemplo' }, { url: 'https://b.exemplo.com.br' }],
           preco: 'R$ 10', at: '2026-11-01T10:00:00' });
-        T.openPar(it); await dorme(80); res.push(sl().includes('Rende bastante'), sl().includes('Outra marca'));
+        T.openPair(it); await dorme(80); res.push(sl().includes('Rende bastante'), sl().includes('Outra marca'));
         await clica('[data-apagar]', 80); await resp(0); res.push(sl().includes('Rende'));
         F('DELETE', 'api/parecer\\\\?item=', { __erro: 'Não apagou' }); await clica('[data-apagar]', 80); await resp(1); res.push(sl().includes('Rende'));
         F('DELETE', 'api/parecer\\\\?item=', {}); T.IPAR.id = it.id; T.LPAR.ov = JSON.parse(JSON.stringify(PAR)); await clica('[data-apagar]', 80); await resp(1); T.IPAR.id = null;
@@ -318,29 +318,29 @@ async def body(r, p):
         return res"""), [True, True, True, True, True, True, None, True, False],
          "openPar: IA desligada, o guardado, o Apagar (Cancelar, erro e apagado) e Buscar de novo")
     r.eq(await js("""Flimpa(); const res = [], it = T.D.itemById.get(PI.b), sl = () => topo().querySelector('[data-slot="par"]').textContent;
-        F('GET', 'api/parecer\\\\?item=', { fortes: ['Só os fortes'] }); T.openPar(it); await dorme(80); res.push(sl().includes('Só os fortes')); await clica('[data-x]', 400);
+        F('GET', 'api/parecer\\\\?item=', { fortes: ['Só os fortes'] }); T.openPair(it); await dorme(80); res.push(sl().includes('Só os fortes')); await clica('[data-x]', 400);
         F('GET', 'api/parecer\\\\?item=', {}); F('POST', '^api/parecer$', { __erro: 'Sem busca na web' });
-        T.openPar(it); await dorme(100); res.push(sl().includes('Sem busca na web')); await clica('[data-x]', 400);
+        T.openPair(it); await dorme(100); res.push(sl().includes('Sem busca na web')); await clica('[data-x]', 400);
         F('GET', 'api/parecer\\\\?item=', { __erro: 'x' }); F('POST', '^api/parecer$', { id: 'ps' }); F('GET', '^api/parecer/ps$', { __erro: 'Caiu' });
-        T.openPar(it); await dorme(100); res.push(sl().includes('Caiu')); await clica('[data-x]', 400);
+        T.openPair(it); await dorme(100); res.push(sl().includes('Caiu')); await clica('[data-x]', 400);
         F('GET', '^api/parecer/ps$', { stage: 'error', msg: 'Sem avaliações' }); F('DELETE', '^api/parecer/ps$', {});
-        T.openPar(it); await dorme(100); res.push(sl().includes('Sem avaliações')); await clica('[data-x]', 400);
+        T.openPair(it); await dorme(100); res.push(sl().includes('Sem avaliações')); await clica('[data-x]', 400);
         F('GET', '^api/parecer/ps$', { stage: 'done' }); F('GET', '^api/parecer/todos$', PAR);
-        T.openPar(it); await dorme(100); res.push(!!topo().querySelector('[data-slot="par"] .par')); await clica('[data-x]', 400);
+        T.openPair(it); await dorme(100); res.push(!!topo().querySelector('[data-slot="par"] .par')); await clica('[data-x]', 400);
         F('GET', '^api/parecer/ps$', async () => { await dorme(250); return { stage: 'busy' }; });
-        T.openPar(it); await dorme(80); await clica('[data-x]', 450); res.push(Fviu('DELETE api/parecer/ps'));
+        T.openPair(it); await dorme(80); await clica('[data-x]', 450); res.push(Fviu('DELETE api/parecer/ps'));
         F('GET', 'api/parecer\\\\?item=', async () => { await dorme(200); return {}; });
-        T.openPar(it); await dorme(30); await clica('[data-x]', 400);
+        T.openPair(it); await dorme(30); await clica('[data-x]', 400);
         F('GET', 'api/parecer\\\\?item=', async () => { await dorme(200); throw new Error('x'); });
-        T.openPar(it); await dorme(30); await clica('[data-x]', 400);
+        T.openPair(it); await dorme(30); await clica('[data-x]', 400);
         F('GET', 'api/parecer\\\\?item=', { resumo: 'Bom' });
-        T.openPar(it); await dorme(80); await clica('[data-item]', 900); res.push(location.hash.startsWith('#/i/'));
+        T.openPair(it); await dorme(80); await clica('[data-item]', 900); res.push(location.hash.startsWith('#/i/'));
         return res"""), [True, True, True, True, True, True, True], "openPar: só os fortes, os erros, pronto sem nada, fechada no meio e Ver item")
 
     # os botões da tela chamam as mesmas funções
     await js("history.back(); await dorme(400); location.hash = '#/pesquisas/pareceres'; await dorme(500); todas(); return true")
     r.eq(await js("""Flimpa(); const res = [];
-        F('GET', '^api/parecer/todos$', PAR); F('GET', '^api/recursos/todos$', REC); await T.leLote(T.LPAR); await T.loadRecAll();
+        F('GET', '^api/parecer/todos$', PAR); F('GET', '^api/recursos/todos$', REC); await T.readBatch(T.LPAR); await T.loadRecAll();
         F('POST', '^api/parecer/lote$', { id: 'pt' }); F('GET', '^api/parecer/pt$', { stage: 'busy' }); F('DELETE', '^api/parecer/pt$', {});
         document.querySelector('#view [data-act="par-faltam"]').click(); await dorme(100); res.push(T.LPAR.job);
         document.querySelector('#view [data-act="par-cancel"]').click(); await dorme(100); res.push(T.LPAR.job);
@@ -360,7 +360,7 @@ async def body(r, p):
         return res"""), ["pt", None, "nt", '{"so":"recursos"}', None, "pu", 8, None, "nu", "recursos", 8, None, True, True],
          "os botões da tela: Avaliar, Parar, Buscar (os que faltam), Parar, os dois Todos, abrir e Limpar")
 
-    await js("T.PESQ_TODAS = false; Flimpa(); return true")
+    await js("T.RESEARCH_ALL = false; Flimpa(); return true")
     await ctx.close()
     await b.close()
 

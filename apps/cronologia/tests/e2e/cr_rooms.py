@@ -27,11 +27,11 @@ def presence(rooms=True):
         j["equipamentos"] = {"lista": [{"id": "gar-001", "nome": "Carro", "comodo": "Garagem"}, {"id": "coz-001", "nome": "Fogão", "comodo": "Cozinha"}], "tarefas": {"todo.casa": {"levar o carro na revisao": "gar-001"}}}
     Path(f"{data}/share/resolvia/integracao.json").write_text(json.dumps(j))
 presence()
-with open(f"{data}/fake.log", "w") as saida:
-    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{data}/fake.log", "w") as exit_:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-with open(f"{data}/app.log", "w") as saida:
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share"), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{data}/app.log", "w") as exit_:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share"), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.3)
 def fake_log(): return Path(f"{data}/fake.log").read_text()
 async def wait_for(fn, label, tries=40):
@@ -105,7 +105,7 @@ async def main():
         row = sheet.locator(".maint", has_text="Limpar o filtro do exaustor")
         tags = [" ".join(t.split()) for t in await row.locator(".place-tags .tag").all_inner_texts()]
         check(tags == ["Vários equipamentos"] and "Fogão" not in await row.locator("small").inner_text(), f"Manutenção da casa: several equipments, one tag, Vários equipamentos (1.60.4), no rooms ({tags})")
-        vence = m["due"]
+        due = m["due"]
         await row.locator(".maint-main").click(); await pg.wait_for_timeout(500)
         facts = [t.strip() for t in await sheet.locator(".fact").all_inner_texts()]
         check("Todos os cômodos" in facts and "Fogão" in facts and "Carro" in facts, f"its sheet: the rooms (both: the whole house of the test), then one line per equipment ({facts})")
@@ -122,7 +122,7 @@ async def main():
             m = await a.evaluate("(el) => (el._ix().maint || []).find((x) => x.summary === 'Limpar o filtro do exaustor')")
             check(m and m.get("equips") == ["Fogão"] and m.get("rooms") == ["Cozinha"], f"one equipment out: saved with the other ({m and (m.get('rooms'), m.get('equips'))})")
             # Opened from the list, the date is the one it is due, not the day of the last time
-            check(m and m.get("due") == vence and vence > datetime.date.today().isoformat(), f"and still due on the same day ({m and m.get('due')}, {vence})")
+            check(m and m.get("due") == due and due > datetime.date.today().isoformat(), f"and still due on the same day ({m and m.get('due')}, {due})")
         else:
             check(False, "an Editar button on the maintenance sheet")
         if await sheet.locator(".icon-btn[aria-label='Fechar']").count():
@@ -157,15 +157,15 @@ async def main():
         await sheet.locator(".ev-title-input").fill("Varrer o chão"); await pg.wait_for_timeout(100)
         rf = sheet.locator(".field:has(.flabel:text-matches('^Cômodos?$'))")
         # Todos: every room on; again: none; again: all, saved with every room
-        todos = rf.locator(".pick.all-rooms")
+        all_items = rf.locator(".pick.all-rooms")
         check(await rf.locator(".pick").nth(1).inner_text() == "Todos", "Rotina: Todos right after Nenhum")
-        await todos.click(); await pg.wait_for_timeout(150)
+        await all_items.click(); await pg.wait_for_timeout(150)
         on = sorted(t.strip() for t in await rf.locator(".pick.on").all_inner_texts())
-        check(on == ["Cozinha", "Garagem", "Todos"] and await todos.get_attribute("aria-pressed") == "true", f"Todos: every room ({on})")
-        await todos.click(); await pg.wait_for_timeout(150)
+        check(on == ["Cozinha", "Garagem", "Todos"] and await all_items.get_attribute("aria-pressed") == "true", f"Todos: every room ({on})")
+        await all_items.click(); await pg.wait_for_timeout(150)
         on = [t.strip() for t in await rf.locator(".pick.on").all_inner_texts()]
         check(on == ["Nenhum"], f"Todos again: none ({on})")
-        await todos.click(); await pg.wait_for_timeout(150)
+        await all_items.click(); await pg.wait_for_timeout(150)
         await rf.locator(".pick", has_text="Cozinha").click(); await pg.wait_for_timeout(150)
         check(await rf.locator(".pick.all-rooms.on").count() == 0 and await rf.locator(".pick.on").count() == 1, "one room off: Todos off")
         await rf.locator(".pick", has_text="Cozinha").click(); await pg.wait_for_timeout(150)
@@ -191,8 +191,8 @@ async def main():
         # (the CronologIA reads the ResolvIA file at most once a minute: restart it to see the change now)
         global app
         presence(False); app.kill(); time.sleep(0.5)
-        with open(f"{data}/app2.log", "w") as saida:
-            app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share"), stdout=saida, stderr=subprocess.STDOUT)
+        with open(f"{data}/app2.log", "w") as exit_:
+            app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share"), stdout=exit_, stderr=subprocess.STDOUT)
         time.sleep(1.5)
         await pg.reload(); await pg.wait_for_timeout(2200)
         await a.evaluate("(el) => el._openTodoForm ? el._openTodoForm() : el._openKindForm({ kind: 'tarefa' })"); await pg.wait_for_timeout(500)

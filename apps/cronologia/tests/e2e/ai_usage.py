@@ -1,7 +1,7 @@
 # CronologIA 1.14.0 / ResolvIA 2.12.0: Mais › Integrações › Uso da IA (like the EconomIA).
 import os as _os
 from pathlib import Path
-from database_lib import guardado
+from database_lib import kept
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -38,20 +38,20 @@ async def run(app):
     Path(f"{data}/{app}.json").write_text(json.dumps({"app": {"sensors_on": True}} if app == "cronologia" else {"prefs": {"app": {"sensors_on": True}}}))
     token = "dev" if app == "cronologia" else "test"
     fenv = dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media", FAKE_HA_TOKEN=token, FAKE_HA_PORT="8123")
-    with open(f"{data}/fake.log", "w") as saida:
-        fake = subprocess.Popen(["node", f"{repo}/dev/fake-ha.mjs"], env=fenv, stdout=saida, stderr=subprocess.STDOUT)
+    with open(f"{data}/fake.log", "w") as exit_:
+        fake = subprocess.Popen(["node", f"{repo}/dev/fake-ha.mjs"], env=fenv, stdout=exit_, stderr=subprocess.STDOUT)
     time.sleep(0.6)
     aenv = dict(os.environ, TZ="America/Sao_Paulo", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN=token, DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share", PORT="8099")
     aenv["CRONOLOGIA_DEV" if app == "cronologia" else "RESOLVIA_DEV"] = "1"
-    with open(f"{data}/app.log", "w") as saida:
-        srv = subprocess.Popen(["node", f"{repo}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT)
+    with open(f"{data}/app.log", "w") as exit_:
+        srv = subprocess.Popen(["node", f"{repo}/rootfs/app/server.js"], env=aenv, stdout=exit_, stderr=subprocess.STDOUT)
     time.sleep(1.2)
     name = "CronologIA" if app == "cronologia" else "ResolvIA"
     try:
         extract({"text": "Dentista amanhã às 10h e reunião sexta às 14h" if app == "cronologia" else "leite, ovos e café"})
         extract({"text": "Aniversário da Ana dia 30" if app == "cronologia" else "arroz e feijão"})
         extract({"images": [{"mime": "image/jpeg", "data": IMG}]})
-        u = guardado(data, "uso_ia", app)
+        u = kept(data, "uso_ia", app)
         today = max(u["dias"])
         d = u["dias"][today]
         check(d["chamadas"] == 3 and d["tipos"] == {"mensagem": 2, "fotos": 1} and d["imagens"] == 1 and d["tokens"] > 50, f"{name}: 3 calls counted (2 mensagem, 1 fotos, ≈{d['tokens']} tokens)")
@@ -79,25 +79,25 @@ async def run(app):
             check("0 pedidos" in await panel.locator(".uso-cap").inner_text(), f"{name}: tapping a bar shows that day")
             check(await panel.locator(".uso-kinds").count() == 0 and "Em 7 dias" not in await panel.inner_text(), f"{name}: no Em 7 dias")
             # a dobra fechada de início; aberta, o link
-            onde = panel.locator(".uso-onde")
-            check(await onde.count() == 1 and not await onde.evaluate("(d) => d.open") and "Google AI Studio" not in await panel.inner_text(), f"{name}: Onde ver o consumo e o saldo, closed at first")
-            await onde.locator("summary").click(); await pg.wait_for_timeout(200)
-            onde_txt = await onde.inner_text()
-            check(onde_txt.startswith("Onde ver o consumo e o saldo") and await onde.locator("a[href='https://aistudio.google.com/']").is_visible(), f"{name}: opened, the link of the provider ({onde_txt.strip()[:80]})")
-            ult_d = panel.locator(".uso-ult:not(.uso-onde)")
+            where = panel.locator(".uso-onde")
+            check(await where.count() == 1 and not await where.evaluate("(d) => d.open") and "Google AI Studio" not in await panel.inner_text(), f"{name}: Onde ver o consumo e o saldo, closed at first")
+            await where.locator("summary").click(); await pg.wait_for_timeout(200)
+            where_txt = await where.inner_text()
+            check(where_txt.startswith("Onde ver o consumo e o saldo") and await where.locator("a[href='https://aistudio.google.com/']").is_visible(), f"{name}: opened, the link of the provider ({where_txt.strip()[:80]})")
+            last_d = panel.locator(".uso-ult:not(.uso-onde)")
             # no computador, os Últimos pedidos já abertos, à direita
             lay = await panel.evaluate("""(p) => { const g = p.parentElement.closest('.cfg-pares') || p.parentElement, h = p.querySelector('.uso-hist').getBoundingClientRect(), u = p.querySelector('.uso-cons').getBoundingClientRect();
   return [innerWidth >= 1000, Math.round(g.getBoundingClientRect().width - p.getBoundingClientRect().width), Math.round(u.left - h.right), Math.round(h.top - u.top), u.top > h.bottom - 1]; }""")
             check((lay[1:4] == [0, 18, 0]) if lay[0] else lay[4], f"{name}: no computador, o Uso da IA na largura toda e o histórico e os Últimos pedidos lado a lado; no celular, um embaixo do outro ({lay})")
-            if not await ult_d.evaluate("(d) => d.open"):
-                await ult_d.locator("summary").click(); await pg.wait_for_timeout(200)
-            check(await ult_d.locator("li").count() == 3 and "Google AI Task" in await ult_d.locator("li").first.inner_text(), f"{name}: last calls listed")
-            kinds = (await ult_d.inner_text()).replace("\n", " ")
+            if not await last_d.evaluate("(d) => d.open"):
+                await last_d.locator("summary").click(); await pg.wait_for_timeout(200)
+            check(await last_d.locator("li").count() == 3 and "Google AI Task" in await last_d.locator("li").first.inner_text(), f"{name}: last calls listed")
+            kinds = (await last_d.inner_text()).replace("\n", " ")
             # o nome de cada tipo é o do app (usage-names.js)
             check("Ler mensagem colada" in kinds and "Ler fotos e PDF" in kinds and "Mensagens" not in kinds, f"{name}: kinds of call with the names of the app")
             # like the CorrerIA: the last thing in the card, after the notes; the arrow (turned, open) and the clock before the name
-            ult = await panel.evaluate("(p) => { const d = p.querySelector('.uso-cons').lastElementChild, ic = [...d.querySelectorAll('summary > svg')], n = p.querySelector('.uso-note'); return [d.tagName, d.className, ic.length, !!n && !!(n.compareDocumentPosition(d) & 4), ic.length ? getComputedStyle(ic[0]).transform : ''] }")
-            check(ult[:4] == ["DETAILS", "uso-ult", 2, True] and ", 1, -1," in ult[4], f"{name}: Últimos pedidos at the end of the card, the arrow turned when open ({ult})")
+            last = await panel.evaluate("(p) => { const d = p.querySelector('.uso-cons').lastElementChild, ic = [...d.querySelectorAll('summary > svg')], n = p.querySelector('.uso-note'); return [d.tagName, d.className, ic.length, !!n && !!(n.compareDocumentPosition(d) & 4), ic.length ? getComputedStyle(ic[0]).transform : ''] }")
+            check(last[:4] == ["DETAILS", "uso-ult", 2, True] and ", 1, -1," in last[4], f"{name}: Últimos pedidos at the end of the card, the arrow turned when open ({last})")
             note = await panel.inner_text()
             check("Google AI Studio" in note and "Cloud Console" not in note and f"sensor.{app}_ia_hoje" not in note, f"{name}: provider link (Gemini); the sensor is in Sensores, not here")
             # a ordem do cartão é a do CorrerIA, igual em todos os apps

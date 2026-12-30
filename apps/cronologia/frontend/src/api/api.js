@@ -1,11 +1,11 @@
 // O que o CronologIA pede ao servidor dele (o que é igual nos três apps está no shared/connection.js).
-import { ApiBase, appEnv, corpoArquivo, corpoJson, corpoVoz, detectDark, parentHass, pedir as pedirHttp } from "../shared/connection.js";
-import { falha } from "../shared/phrases.js";
+import { ApiBase, appEnv, fileBody, jsonBody, voiceBody, detectDark, parentHass, askFor as pedirHttp } from "../shared/connection.js";
+import { failure } from "../shared/phrases.js";
 
 export { appEnv, detectDark, parentHass };
 
 /** Um pedido por HTTP; sem a frase do servidor, «Erro 502». */
-const pedir = (caminho, opts) => pedirHttp(caminho, opts, (res) => falha(`Erro ${res.status}`));
+const askFor = (path, opts) => pedirHttp(path, opts, (res) => failure(`Erro ${res.status}`));
 
 /** Live API used by the agenda screens. */
 export class Api extends ApiBase {
@@ -36,7 +36,7 @@ export class Api extends ApiBase {
   }
 
   /** O lugar que o Google acha para o Local de um compromisso: {lugar, endereco}. */
-  lugarDoLocal(local) {
+  placeOfLocation(local) {
     return this.meu("sair/lugar", { local });
   }
 
@@ -46,129 +46,129 @@ export class Api extends ApiBase {
   }
 
   /** As cidades de uma região do INMET, para os alertas da Defesa Civil: [{ibge, nome}]. */
-  cidadesDaRegiao(regiao) {
-    return this.meu("tempo/cidades", { regiao });
+  cidadesDaRegiao(region) {
+    return this.meu("tempo/cidades", { regiao: region });
   }
 
   /** A guia do eSocial do mês (AAAA-MM), paga ou não. */
-  guiaPaga(mes, paga = true) {
-    return this.meu("diarista/guia", { mes, paga });
+  slipPaid(month, pays = true) {
+    return this.meu("diarista/guia", { mes: month, paga: pays });
   }
 
   // ---- Os carros (services/cars.js)
   /** {id?, nome, sensor, por_mes, km?} -> o carro */
-  async carroSalva(carro) {
-    return (await this.meu("carros/salva", { carro })).carro;
+  async carSaves(car) {
+    return (await this.meu("carros/salva", { carro: car })).carro;
   }
-  async carroApaga(id) {
+  async carDeletes(id) {
     return (await this.meu("carros/apaga", { carro: id })).carro;
   }
-  async carroVolta(id) {
+  async carReturns(id) {
     return (await this.meu("carros/volta", { carro: id })).carro;
   }
   /** -> {leitura, mudaram: [{nome, dia}]} */
-  carroAnota(id, km, em) {
-    return this.meu("carros/anota", { carro: id, km, em });
+  carroAnota(id, km, at) {
+    return this.meu("carros/anota", { carro: id, km, em: at });
   }
-  async carroTira(id, em) {
-    return (await this.meu("carros/tira", { carro: id, em })).leitura;
+  async carRemoves(id, at) {
+    return (await this.meu("carros/tira", { carro: id, em: at })).leitura;
   }
   /** Os sensores de quilômetros do Home Assistant: [{id, nome, km}] */
-  async carroSensores() {
+  async carSensors() {
     return (await this.meu("carros/sensores")).sensores;
   }
 
   /** As medidas de uma pessoa: {medidas: [{id, t, v, w, em, de}]}, da mais antiga para a mais nova. */
-  medidas(quem) {
-    return this.meu("medidas/lista", { quem });
+  medidas(who) {
+    return this.meu("medidas/lista", { quem: who });
   }
 
   /** medida: {t, v, w, em, id}; com o id de uma que existe, troca. */
-  anotaMedida(quem, medida) {
-    return this.meu("medidas/anota", { quem, medida });
+  noteMeasure(who, measurement) {
+    return this.meu("medidas/anota", { quem: who, medida: measurement });
   }
 
-  apagaMedida(quem, medida) {
-    return this.meu("medidas/apaga", { quem, medida });
+  deletesMeasure(who, measurement) {
+    return this.meu("medidas/apaga", { quem: who, medida: measurement });
   }
 
   /**
    * avisar: os minutos do Avisar antes; null tira; sair: quanto antes chegar, para a Hora de sair. pedido: o número da janela; com ele, o Salvar de
    * novo (deNovo) acha o que já entrou, em vez de criar outro.
    */
-  createEvent(entityId, event, { pedido, deNovo, avisar, sair, etiqueta, aparelho, folha } = {}) {
-    return this.call("calendar/event/create", { entity_id: entityId, event, ...(pedido ? { pedido, de_novo: !!deNovo } : {}), ...(avisar == null ? {} : { avisar }), ...(sair == null ? {} : { sair }), ...(etiqueta ? { etiqueta } : {}), ...(aparelho ? { aparelho } : {}), ...(folha ? { folha } : {}) });
+  createEvent(entityId, event, { pedido: request, deNovo: again, avisar: notify, sair: leave, etiqueta: tag, aparelho: device, folha: sheet } = {}) {
+    return this.call("calendar/event/create", { entity_id: entityId, event, ...(request ? { pedido: request, de_novo: !!again } : {}), ...(notify == null ? {} : { avisar: notify }), ...(leave == null ? {} : { sair: leave }), ...(tag ? { etiqueta: tag } : {}), ...(device ? { aparelho: device } : {}), ...(sheet ? { folha: sheet } : {}) });
   }
 
   /** A próxima etiqueta que a pessoa encostar: {tag, de}; {} em 1 minuto sem nenhuma. O mesmo pedido continua o de antes. */
-  lerEtiqueta(pedido) {
-    return this.meu("etiqueta/ler", { pedido });
+  readLabel(request) {
+    return this.meu("etiqueta/ler", { pedido: request });
   }
 
-  pararEtiqueta(pedido) {
-    return this.meu("etiqueta/parar", { pedido });
+  stopTag(request) {
+    return this.meu("etiqueta/parar", { pedido: request });
   }
 
   /** A etiqueta de um item da agenda; "" tira. */
-  guardarEtiqueta(entityId, uid, etiqueta) {
-    return this.meu("etiqueta/guardar", { entity_id: entityId, uid, etiqueta });
+  storeTag(entityId, uid, tag) {
+    return this.meu("etiqueta/guardar", { entity_id: entityId, uid, etiqueta: tag });
   }
 
   /** Os dias que faltam para um compromisso (services/countdown.js, no servidor); antes: ele, como está na tela. */
-  contagemPor(entityId, uid, rid, figura, antes) {
-    return this.meu("contagem/por", { entity_id: entityId, uid, ...(rid ? { recurrence_id: rid } : {}), figura, antes });
+  putCountdown(entityId, uid, rid, figure, before) {
+    return this.meu("contagem/por", { entity_id: entityId, uid, ...(rid ? { recurrence_id: rid } : {}), figura: figure, antes: before });
   }
 
   /** Os remédios de uma viagem. ref: {entity_id, uid, recurrence_id, antes} ou {fora: true}; o guarda leva o que mudou. */
-  malaVer(ref) {
+  packingView(ref) {
     return this.meu("mala/ver", ref);
   }
 
-  malaGuarda(ref) {
+  packingStore(ref) {
     return this.meu("mala/guarda", ref);
   }
 
-  contagemTirar(chave) {
-    return this.meu("contagem/tirar", { chave });
+  removeCountdown(key) {
+    return this.meu("contagem/tirar", { chave: key });
   }
 
   /** O Como se faz: {tem, abre} do MemorIA; com lista, {folhas, erro} para escolher (shared/how-to-pages.js, no servidor). */
-  folhas(lista = false) {
-    return this.meu("folhas/get", { lista });
+  folhas(itemList = false) {
+    return this.meu("folhas/get", { lista: itemList });
   }
 
   /** A folha de um item que já existe, sem mexer na agenda; null tira. */
-  folhaGuarda(entityId, uid, folha) {
-    return this.meu("folhas/guarda", { entity_id: entityId, uid, folha });
+  folhaGuarda(entityId, uid, sheet) {
+    return this.meu("folhas/guarda", { entity_id: entityId, uid, folha: sheet });
   }
 
   /** Os preparativos de um compromisso (services/preparations.js, no servidor): {chave, criadas, faltam}. */
-  preparosCriar(pedido) {
-    return this.meu("preparos/criar", pedido);
+  prepsCreate(request) {
+    return this.meu("preparos/criar", request);
   }
 
   /** As tarefas abertas saem da lista: {sairam}; evento: saem com o compromisso, e voltam com ele. */
-  preparosApagar(chave, evento = false) {
-    return this.meu("preparos/apagar", { chave, evento });
+  prepsDelete(key, event = false) {
+    return this.meu("preparos/apagar", { chave: key, evento: event });
   }
 
-  preparosVoltar(chave) {
-    return this.meu("preparos/voltar", { chave });
+  prepsBack(key) {
+    return this.meu("preparos/voltar", { chave: key });
   }
 
-  preparosDeixar(chave) {
-    return this.meu("preparos/deixar", { chave });
+  prepsKeep(key) {
+    return this.meu("preparos/deixar", { chave: key });
   }
 
   /** O modelo da casa sai (valor null) ou volta como era. */
-  preparosModelo(modelo, valor) {
-    return this.meu("preparos/modelo", { modelo, valor });
+  prepsModel(model, value) {
+    return this.meu("preparos/modelo", { modelo: model, valor: value });
   }
 
   /** Os aparelhos do Home Assistant que dizem quando terminam, abrem ou desligam: {aparelhos: [{nome, onde, opcoes}]}. palavras: os que dizem o estado com
    *  palavras que o CronologIA não reconhece. */
-  aparelhosDaCasa(palavras = false) {
-    return this.meu("aparelho/lista", palavras ? { palavras } : {});
+  homeDevices(words = false) {
+    return this.meu("aparelho/lista", words ? { palavras: words } : {});
   }
 
   /** Os estados que um sensor já teve: {estados: [{estado, quer_dizer}]}. */
@@ -177,13 +177,13 @@ export class Api extends ApiBase {
   }
 
   /** Os sensores que servem em cada campo («medidas» ou «sono»): {opcoes: {campo: [{id, nome, onde, agora}]}, sugestoes: {pessoa: {campo: id}}}. */
-  sensoresDaCasa(grupo) {
-    return this.meu("sensores/lista", { grupo });
+  sensoresDaCasa(group) {
+    return this.meu("sensores/lista", { grupo: group });
   }
 
   /** O aparelho de uma rotina: {id, faz, modo, aparelho}; null tira. */
-  guardarAparelho(entityId, uid, aparelho) {
-    return this.meu("aparelho/guardar", { entity_id: entityId, uid, aparelho });
+  storeDevice(entityId, uid, device) {
+    return this.meu("aparelho/guardar", { entity_id: entityId, uid, aparelho: device });
   }
 
   /**
@@ -191,27 +191,27 @@ export class Api extends ApiBase {
    * para outro calendário; outro: vira outro evento (a série que passa a voltar depois de feita); antes: como a janela o abriu; avisar: os minutos
    * do Avisar antes; sair: quanto antes chegar; null tira.
    */
-  updateEvent(entityId, uid, event, { recurrenceId, range, para, outro, antes, avisar, sair, folha } = {}) {
+  updateEvent(entityId, uid, event, { recurrenceId, range, para: to, outro: other, antes: before, avisar: notify, sair: leave, folha: sheet } = {}) {
     const msg = { entity_id: entityId, uid, event };
     if (recurrenceId) msg.recurrence_id = recurrenceId;
     if (range) msg.recurrence_range = range;
-    if (para) msg.para = para;
-    if (outro) msg.outro = true;
-    if (folha !== undefined) msg.folha = folha; // A do Como se faz; null tira
-    if (antes) msg.antes = antes;
-    if (avisar !== undefined) msg.avisar = avisar;
-    if (sair !== undefined) msg.sair = sair;
+    if (to) msg.para = to;
+    if (other) msg.outro = true;
+    if (sheet !== undefined) msg.folha = sheet; // A do Como se faz; null tira
+    if (before) msg.antes = before;
+    if (notify !== undefined) msg.avisar = notify;
+    if (leave !== undefined) msg.sair = leave;
     return this.call("calendar/event/update", msg);
   }
 
   /** Onde está agora, e com que uid, o evento que a janela aberta conhece: {entity_id, uid, recurrence_id}. */
-  eventoAtual(entityId, uid, recurrenceId) {
+  currentEvent(entityId, uid, recurrenceId) {
     return this.meu("event/atual", { entity_id: entityId, uid, ...(recurrenceId ? { recurrence_id: recurrenceId } : {}) });
   }
 
   /** antes: o evento como a tela o conhece, para os Apagados. -> {entity_id, uid, apagado: o id dele lá} */
-  deleteEvent(entityId, uid, { recurrenceId, range, antes } = {}) {
-    const msg = { entity_id: entityId, uid, ...(antes ? { antes } : {}) };
+  deleteEvent(entityId, uid, { recurrenceId, range, antes: before } = {}) {
+    const msg = { entity_id: entityId, uid, ...(before ? { antes: before } : {}) };
     if (recurrenceId) msg.recurrence_id = recurrenceId;
     if (range) msg.recurrence_range = range;
     return this.call("calendar/event/delete", msg);
@@ -256,14 +256,14 @@ export class Api extends ApiBase {
    * Mais › Rotinas › Selecionar. acao "alterar" with itens [{id, campos: {quem?, pontos?, comodos?}}], or "apagar" with itens [id] -> {feitos,
    * falhas: [{nome, erro}], desfazer: [{id, campos}]}
    */
-  catalogBulk(acao, itens) {
-    return this.meu("catalog/bulk", { acao, itens });
+  catalogBulk(action, items) {
+    return this.meu("catalog/bulk", { acao: action, itens: items });
   }
 
   /** Amanhã: this time of a routine or a maintenance goes to tomorrow -> {moved, next, undo}; Desfazer: maintUndo */
-  toTomorrow(entityId, uid, hoje = false, rid = null) {
+  toTomorrow(entityId, uid, today = false, rid = null) {
     // rid (Fazer hoje): this time of one the calendar repeats
-    return this.meu("event/tomorrow", { entity_id: entityId, uid, ...(hoje ? { para: "hoje" } : {}), ...(rid ? { recurrence_id: rid } : {}) });
+    return this.meu("event/tomorrow", { entity_id: entityId, uid, ...(today ? { para: "hoje" } : {}), ...(rid ? { recurrence_id: rid } : {}) });
   }
 
   /** Pular a maintenance: not done this time -> {skipped, moved, next?, undo?, key?} */
@@ -313,16 +313,16 @@ export class Api extends ApiBase {
   }
 
   /** data: paga num dia que já passou. */
-  payBill(id, valor, data) {
-    return this.meu("contas/pagar", { conta: id, ...(valor ? { valor } : {}), ...(data ? { data } : {}) });
+  payBill(id, value, data) {
+    return this.meu("contas/pagar", { conta: id, ...(value ? { valor: value } : {}), ...(data ? { data } : {}) });
   }
 
   unpayBill(id) {
     return this.meu("contas/desfazer", { conta: id });
   }
 
-  newBill(conta) {
-    return this.meu("contas/nova", { conta });
+  newBill(account) {
+    return this.meu("contas/nova", { conta: account });
   }
 
   // ---- Dados: exports, backups, import, versions
@@ -331,7 +331,7 @@ export class Api extends ApiBase {
   }
 
   importData(file) {
-    return pedir("api/import", corpoArquivo(file));
+    return askFor("api/import", fileBody(file));
   }
 
   /** O que o Restaurar deixou de fora por já estar no calendário em outro dia ou horário, e a pessoa quer também. */
@@ -365,9 +365,9 @@ export class Api extends ApiBase {
 
   /** Agora › MemorIA: the trecho of now and the next two, of the person of this screen (fresh: past the cache). */
   /** The sheet of now of the MemorIA, at the clock of this phone (like the Agora of the MemorIA, in any time zone). */
-  memoriaNow(fresh = false, now = new Date(), casa = false) {
+  memoriaNow(fresh = false, now = new Date(), home = false) {
     const two = (n) => String(n).padStart(2, "0");
-    return this.meu("memoria/agora", { fresh, ...(casa ? { casa: true } : {}), hora: `${two(now.getHours())}:${two(now.getMinutes())}`, dia: `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}` });
+    return this.meu("memoria/agora", { fresh, ...(home ? { casa: true } : {}), hora: `${two(now.getHours())}:${two(now.getMinutes())}`, dia: `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}` });
   }
 
   aiUsage() {
@@ -396,11 +396,11 @@ export class Api extends ApiBase {
     return this.meu("estoque/save", payload);
   }
 
-  estoqueSoma(payload) {
+  stockSum(payload) {
     return this.meu("estoque/soma", payload);
   }
 
-  estoqueLista(payload) {
+  stockList(payload) {
     return this.meu("estoque/lista", payload);
   }
 
@@ -428,16 +428,16 @@ export class Api extends ApiBase {
     return this.meu("voos/testar");
   }
 
-  voosAdicionar({ codigo, data, nota = "" }) {
-    return this.meu("voos/adicionar", { codigo, data, nota });
+  voosAdicionar({ codigo: code, data, nota: note = "" }) {
+    return this.meu("voos/adicionar", { codigo: code, data, nota: note });
   }
 
-  voosRemover(vooId) {
-    return this.meu("voos/remover", { voo_id: vooId });
+  voosRemover(flightId) {
+    return this.meu("voos/remover", { voo_id: flightId });
   }
 
-  voosAtualizar(vooId = "") {
-    return this.meu("voos/atualizar", vooId ? { voo_id: vooId } : {});
+  voosAtualizar(flightId = "") {
+    return this.meu("voos/atualizar", flightId ? { voo_id: flightId } : {});
   }
 
   /** Trazer uma lista do ResolvIA: what each task would become, then create the routines. */
@@ -468,8 +468,8 @@ export class Api extends ApiBase {
     return this.meu("lembrar/people");
   }
 
-  lembrar(key, para) {
-    return this.meu("lembrar", { key, para });
+  lembrar(key, to) {
+    return this.meu("lembrar", { key, para: to });
   }
 
   exportUrl({ calendars, start, end }) {
@@ -482,59 +482,59 @@ export class Api extends ApiBase {
 
   /** Raw PCM (Int16, 16 kHz, mono) -> {text} */
   voiceText(pcm) {
-    return pedir("api/voice", corpoVoz(pcm));
+    return askFor("api/voice", voiceBody(pcm));
   }
 
   /** Conversa with the clip: the files go by POST. */
   chat(payload) {
-    return pedir("api/chat", corpoJson(payload));
+    return askFor("api/chat", jsonBody(payload));
   }
 
   extract(payload) {
-    return pedir("api/extract", corpoJson(payload));
+    return askFor("api/extract", jsonBody(payload));
   }
 
   // Os arquivos das contas, das manutenções e dos remédios (/api/anexos)
   /** {anexos, notebook (o CorrerIA conectado), receitas (a chave das receitas)} de um item (o calendário e o uid). */
-  anexos(chave) {
-    return pedir(`api/anexos?${new URLSearchParams({ chave })}`, { method: "GET" });
+  anexos(key) {
+    return askFor(`api/anexos?${new URLSearchParams({ chave: key })}`, { method: "GET" });
   }
 
   /** Guarda um arquivo: q = {chave} (ou {cal, titulo, inicio}, o item novo) + {tipo, rotulo, dia, titulo}. */
   anexar(q, file) {
-    return pedir(`api/anexos?${new URLSearchParams(q)}`, { body: file, headers: { "x-file-name": encodeURIComponent(file.name || "") } });
+    return askFor(`api/anexos?${new URLSearchParams(q)}`, { body: file, headers: { "x-file-name": encodeURIComponent(file.name || "") } });
   }
 
-  anexoUrl(a) {
+  attachmentUrl(a) {
     return new URL(`api/anexos/${a.hash}/${a.id}`, location.href).href;
   }
 
   apagarAnexo(a) {
-    return pedir(`api/anexos/${a.hash}/${a.id}`, { method: "DELETE" });
+    return askFor(`api/anexos/${a.hash}/${a.id}`, { method: "DELETE" });
   }
 
   /** Ler com a IA: {item, tipo}, as sugestões (nada muda sozinho). */
   lerAnexo(a) {
-    return pedir(`api/anexos/${a.hash}/${a.id}/ler`, { method: "POST" });
+    return askFor(`api/anexos/${a.hash}/${a.id}/ler`, { method: "POST" });
   }
 
   /** Mandar ao Gemini Notebook: deixa na pasta de entrada daqui; o CorrerIA manda. */
   anexoNotebook(a) {
-    return pedir(`api/anexos/${a.hash}/${a.id}/notebook`, { method: "POST" });
+    return askFor(`api/anexos/${a.hash}/${a.id}/notebook`, { method: "POST" });
   }
 
   /** Quem tem remédio e as receitas de cada um: {pessoas: [{nome, receitas}], fora}. */
-  folhaMedica() {
-    return pedir("api/folha-medica", { method: "GET" });
+  medicalSheet() {
+    return askFor("api/folha-medica", { method: "GET" });
   }
 
-  folhaPdfUrl({ quem, dias, cor }) {
-    return new URL(`api/folha-medica.pdf?${new URLSearchParams({ quem, dias, ...(cor ? { cor } : {}) })}`, location.href).href;
+  sheetPdfUrl({ quem: who, dias: days, cor: color }) {
+    return new URL(`api/folha-medica.pdf?${new URLSearchParams({ quem: who, dias: days, ...(color ? { cor: color } : {}) })}`, location.href).href;
   }
 
   /** Dados para Gráficos e Relatório (e URL do PDF). */
   reportData(qs = "") {
-    return pedir(`api/relatorio${qs ? `?${qs}` : ""}`, { method: "GET" });
+    return askFor(`api/relatorio${qs ? `?${qs}` : ""}`, { method: "GET" });
   }
 
   reportPdfUrl(qs = "") {

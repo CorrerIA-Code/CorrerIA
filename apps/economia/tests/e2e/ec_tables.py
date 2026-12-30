@@ -6,7 +6,7 @@ from datetime import date
 
 from playwright.async_api import async_playwright
 
-from base_e2e import APP, CEP, SHOTS, App, abrir_mais, check, espera, pagina, resumo
+from base_e2e import APP, CEP, SHOTS, App, open_more, check, waits, page, summary
 from fake_tables import FakeTables, bundled, every_name
 
 PAGE = os.path.join(APP, "www", "index.html")
@@ -23,16 +23,16 @@ def day(name):
 
 async def main():
     today = date.today().isoformat()
-    with FakeTables() as site, App({"cep": CEP, "categorias": ["farmacias"], "lista": [{"produto": "Losartana 50 mg"}]}, buscar=False, env={"TABELAS_URL": site.url}) as app:
+    with FakeTables() as site, App({"cep": CEP, "categorias": ["farmacias"], "lista": [{"produto": "Losartana 50 mg"}]}, fetch=False, env={"TABELAS_URL": site.url}) as app:
         expected = [[title, f"Conferida em {day(name)}. Ver a fonte", bundled(name)["source"]] for name, title in (("medicine-icms", "ICMS dos remédios por estado"), ("popular-pharmacy", "Lista da Farmácia Popular"), ("allergens", "Alimentos das alergias"), ("google-limits", "Limites do Google"), ("stores", "Lojas da internet"), ("flyer-sites", "Sites de folhetos"))]
         expected.append(["Limites do TomTom", expected[3][1], "https://docs.tomtom.com/pricing"])
         async with async_playwright() as p:
             for width, dark in ((320, True), (390, False), (1280, False)):
                 wide = width > 1000
                 site.tables.clear()
-                b, pg = await pagina(p, width, 900 if wide else 844, toque=not wide, escuro=dark)
+                b, pg = await page(p, width, 900 if wide else 844, tap=not wide, dark_tone=dark)
                 await pg.goto(app.url)
-                await abrir_mais(pg, "dados", wide)
+                await open_more(pg, "dados", wide)
                 card = pg.locator("#cfgTabelas")
                 await card.scroll_into_view_if_needed()
                 rows = await pg.evaluate(ROWS)
@@ -56,27 +56,27 @@ async def main():
                     new = site.tables["popular-pharmacy"]
                     new["updated"] = today
                     new["data"].update(mes="2026-12", remedios=[r for r in new["data"]["remedios"] if not r["nome"].startswith("Losartana")])
-                    await abrir_mais(pg, "dados")
+                    await open_more(pg, "dados")
                     await pg.click("#tablesRefresh")
                     await pg.wait_for_function(TOAST, arg="Tabela nova: Lista da Farmácia Popular")
                     check((await pg.evaluate(ROWS))[1][1] == f"Conferida em {'/'.join(reversed(today.split('-')))}. Ver a fonte", "a linha diz o dia novo")
                     await pg.click('.tabbar [data-view="lista"]')
-                    await espera(pg, "() => !document.getElementById('wish').textContent.includes('De graça')")
+                    await waits(pg, "() => !document.getElementById('wish').textContent.includes('De graça')")
                     check(True, "a lista nova vale na hora, sem reabrir")
-                check(not pg.erros, f"{width}: sem erro na página ({pg.erros})")
+                check(not pg.errors, f"{width}: sem erro na página ({pg.errors})")
                 await b.close()
-            b, pg = await pagina(p, 390, 844, toque=True)
+            b, pg = await page(p, 390, 844, tap=True)
 
             async def loose(route):
                 await route.fulfill(**({"path": PAGE, "content_type": "text/html"} if route.request.url == "http://exemplo.test/" else {"status": 404, "body": ""}))
             await pg.route("**/*", loose)
             await pg.goto("http://exemplo.test/")
-            await abrir_mais(pg, "dados")
+            await open_more(pg, "dados")
             check([r[0] for r in await pg.evaluate(ROWS)] == ["ICMS dos remédios por estado", "Lista da Farmácia Popular", "Alimentos das alergias", "Limites do Google", "Lojas da internet", "Sites de folhetos", "Limites do TomTom"], "na página solta, as do exemplo")
             await pg.click("#tablesRefresh")
             await pg.wait_for_function(TOAST, arg="No Home Assistant, este botão busca as tabelas na hora.")
             await b.close()
-    resumo()
+    summary()
 
 
 if __name__ == "__main__":

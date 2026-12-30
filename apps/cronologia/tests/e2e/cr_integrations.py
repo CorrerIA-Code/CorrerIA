@@ -2,7 +2,7 @@
 import contextlib
 import os as _os
 from pathlib import Path
-from database_lib import guardado
+from database_lib import kept
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -31,20 +31,20 @@ genv = dict(os.environ, TZ="America/Sao_Paulo", GERENCIA_DEV="1", GERENCIA_PORTA
 # estaria no dia seguinte, e o «Vence amanhã» do CDB (o gerencia_data.py, na hora daqui) virava «Vence hoje». Lá, o
 # fuso da máquina
 if os.name == "nt": genv.pop("TZ", None)
-with open(f"{data}/g.log", "w") as saida:
-    procs.append(subprocess.Popen(["python3", f"{GREPO}/app/server.py"], env=genv, stdout=saida, stderr=subprocess.STDOUT))
-with open(f"{data}/fake.log", "w") as saida:
-    procs.append(subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=saida, stderr=subprocess.STDOUT))
+with open(f"{data}/g.log", "w") as exit_:
+    procs.append(subprocess.Popen(["python3", f"{GREPO}/app/server.py"], env=genv, stdout=exit_, stderr=subprocess.STDOUT))
+with open(f"{data}/fake.log", "w") as exit_:
+    procs.append(subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=exit_, stderr=subprocess.STDOUT))
 time.sleep(0.8)
 aenv = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-with open(f"{data}/app.log", "w") as saida:
-    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT))
+with open(f"{data}/app.log", "w") as exit_:
+    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=exit_, stderr=subprocess.STDOUT))
 time.sleep(1.2)
 def post(path, body): urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:8123{path}", data=json.dumps(body).encode(), method="POST")).read()
 def fire(t, d): post("/dev/fire", {"event_type": t, "data": d})
 def items(eid): return json.loads(urllib.request.urlopen(f"http://127.0.0.1:8123/dev/todo?entity_id={eid}").read())
 def mirrored(eid): return [i for i in items(eid) if "[cr:" in (i.get("description") or "")]
-def stored(): return guardado(data)
+def stored(): return kept(data)
 def presence(): return json.loads(Path(f"{data}/share/cronologia/integracao.json").read_text())
 def entries(): return (stored().get("score") or {}).get("entries") or []
 today = datetime.date.today().isoformat()
@@ -67,9 +67,9 @@ async def main():
         A.on("pageerror", lambda e: errs.append(str(e)))
         await A.goto("http://127.0.0.1:8099/"); await A.wait_for_timeout(1800)
         a = A.locator("cronologia-app")
-        agora = await a.locator("main").inner_text()
+        now = await a.locator("main").inner_text()
         check(await a.locator(".panel.todos").count() == 0, "off by default: no ResolvIA tasks in Agora")
-        check("Contas do GerencIA" not in agora, "off by default: no GerencIA bills in Agora")
+        check("Contas do GerencIA" not in now, "off by default: no GerencIA bills in Agora")
         await A.wait_for_timeout(5000)  # the mirror runs 4 s after start
         check(not mirrored("todo.casa"), "off: Levar para o ResolvIA writes nothing, even set up")
         check(presence().get("resolvia") is False and presence().get("espelho") == {}, "share file tells the ResolvIA it is off")

@@ -21,7 +21,7 @@ def _seconds_between(a, b):
 
 def _names(d, *stores):
     """O que nunca fica numa forma: a loja e as pessoas da casa."""
-    people = [c.get("pessoa") for b in d.get("bancos", []) for c in b.get("contas") or []] + [p["nome"] for p in people_colors.ler(settings.CRONOLOGIA_ARQ)]
+    people = [c.get("pessoa") for b in d.get("bancos", []) for c in b.get("contas") or []] + [p["nome"] for p in people_colors.read(settings.CRONOLOGIA_FILE)]
     return [str(n) for n in (*stores, *people) if n]
 
 
@@ -42,11 +42,11 @@ def read(state, d):
     """O aviso de um sensor que a tabela não entendeu e que parece dinheiro que saiu, com o que a casa já respondeu para ele: (aviso, resposta ou None)."""
     a = state["attributes"]
     title, text, app = a.get("android.title"), a.get("android.text") or state.get("state"), str(a.get("package") or "")[:120]
-    bank = purchase_notices.banco_do_aviso(app, f"{title or ''} {text or ''}", [b.get("nome") for b in d.get("bancos", [])])
+    bank = purchase_notices.notice_bank(app, f"{title or ''} {text or ''}", [b.get("nome") for b in d.get("bancos", [])])
     got = unread_notices.read(title, text, app, bank)
     if not got:
         return None, None
-    notice = {"id": secrets.token_hex(6), "app": app, "banco": bank, "pessoa": "", "quando": purchase_notices.quando(state).isoformat(timespec="seconds"),
+    notice = {"id": secrets.token_hex(6), "app": app, "banco": bank, "pessoa": "", "quando": purchase_notices.when(state).isoformat(timespec="seconds"),
               "texto": unread_notices.without_numbers(title, text), **{k: got[k] for k in ("loja", "valor", "total", "vezes", "cartao")}}
     return notice, _taught(notice, d)
 
@@ -55,7 +55,7 @@ def arrived(notice, known):
     """O aviso novo: a forma que é compra vai para a conferência, a que não é some, e a que ninguém respondeu espera a pessoa. Devolve o id da
     conferência. Quem chama está com a trava dos e-mails."""
     if known:
-        return card_purchases.para_conferir([_line(notice, known.get("cartao") is True)]) if known["compra"] else None
+        return card_purchases.to_check([_line(notice, known.get("cartao") is True)]) if known["compra"] else None
     pending = bank_notices.pending()
     if not any(x["texto"] == notice["texto"] and x["app"] == notice["app"] and _seconds_between(x, notice) <= 180 for x in pending):  # o banco refez o mesmo aviso
         bank_notices.save_pending([notice, *pending])
@@ -66,8 +66,8 @@ def arrived(notice, known):
 def _entries(d):
     """O que já está aqui: os lançamentos pagos ou no cartão e as linhas que esperam a conferência, cada um com o banco."""
     accounts = {c.get("id"): str(b.get("nome") or "") for b in d.get("bancos", []) for c in b.get("contas") or []}
-    waiting = [x for it in bill_emails.emails_ler()["itens"] if it["estado"] == "conferir" for x in (it.get("resultado") or {}).get("lancamentos") or [] if isinstance(x, dict)]
-    done = [x for x in calc.juntar_compra(d.get("lancamentos", [])) if (x.get("pago") or x.get("cartao")) and not x.get("pulado")]
+    waiting = [x for it in bill_emails.read_emails()["itens"] if it["estado"] == "conferir" for x in (it.get("resultado") or {}).get("lancamentos") or [] if isinstance(x, dict)]
+    done = [x for x in calc.merge_purchase(d.get("lancamentos", [])) if (x.get("pago") or x.get("cartao")) and not x.get("pulado")]
     return [(x, accounts.get(x.get("conta"), "")) for x in done] + [(x, str(x.get("banco") or "")) for x in waiting]
 
 
@@ -84,36 +84,36 @@ def for_screen(d):
 
 def stamp():
     """Muda quando muda o que a tela mostra: também quando um lançamento novo responde por um aviso."""
-    return "".join(x["id"][:4] for x in waiting(store.ler())) if bank_notices.has_pending_file() else ""
+    return "".join(x["id"][:4] for x in waiting(store.load())) if bank_notices.has_pending_file() else ""
 
 
 def tidy():
     """De tempos em tempos: tira o que passou de 7 dias e lê de novo o resto, porque a tabela das frases pode ter mudado."""
     if not bank_notices.has_pending_file():
         return
-    with bill_emails._trava_emails:  # o prazo primeiro: vale mesmo com os dados que não abrem
+    with bill_emails._emails_lock:  # o prazo primeiro: vale mesmo com os dados que não abrem
         bank_notices.drop_expired()
-    d = store.ler_certo()
+    d = store.read_correctly()
     if not is_on(d):
         bank_notices.forget_pending()
         return
-    with bill_emails._trava_emails:
+    with bill_emails._emails_lock:
         left, bought = [], []
         for notice in waiting(d):
             text = unread_notices.readable(notice["texto"])
-            got = purchase_notices.ler("", text)
+            got = purchase_notices.read("", text)
             if got:
                 bought.append(dict(_line(notice, got["cartao"]), descricao=got["loja"] or notice["loja"] or "Compra no cartão"))
             elif unread_notices.read("", text, notice["app"], notice["banco"]):
                 left.append(notice)
         bank_notices.save_pending(left)
-        card_purchases.para_conferir(bought)
+        card_purchases.to_check(bought)
 
 
 def tidy_quietly():
     try:
         tidy()
-    except store.ErroDados:
+    except store.DataError:
         pass  # já está no registro
     except Exception as e:  # noqa: BLE001
         settings.log("Avisos do banco:", type(e).__name__)
@@ -121,8 +121,8 @@ def tidy_quietly():
 
 def answer(c):
     """A resposta da tela: {id, resposta: compra|nao, loja, cartao}, {dispensar: "todos"} ou {esquecer: o id do aprendido}."""
-    d = store.ler()
-    with bill_emails._trava_emails:
+    d = store.load()
+    with bill_emails._emails_lock:
         if c.get("esquecer"):
             bank_notices.save_learned([x for x in bank_notices.learned() if x["id"] != c["esquecer"]])
         elif c.get("dispensar") == "todos":
@@ -131,7 +131,7 @@ def answer(c):
             _teach(d, str(c.get("id") or ""), c["resposta"] == "compra", str(c.get("loja") or "")[:120], c.get("cartao") is True)
         else:
             raise ValueError("resposta: compra ou nao.")
-    return bill_emails.emails_estado()
+    return bill_emails.emails_state()
 
 
 def _teach(d, notice_id, is_purchase, store_name, on_card):
@@ -149,5 +149,5 @@ def _teach(d, notice_id, is_purchase, store_name, on_card):
         equal = [x for x in left if _taught(x, d, [new])]
         left = [x for x in left if x not in equal]
         if is_purchase:
-            card_purchases.para_conferir([_line(x, on_card) for x in equal])
+            card_purchases.to_check([_line(x, on_card) for x in equal])
     bank_notices.save_pending(left)

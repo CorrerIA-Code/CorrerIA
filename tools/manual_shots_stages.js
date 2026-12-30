@@ -10,7 +10,7 @@
   const redraw = () => { correria().S.e = window.DEMONSTRACAO.copia(state()); correria().render(); return 0; };
   /** Uma conversa do CorrerIA: cada linha é [quem, texto, o resto]. */
   const talk = (...lines) => {
-    correria().S.ch.msgs = lines.map(([papel, texto, more], k) => ({ papel, texto, em: at(0, lines.length - k), ...more }));
+    correria().S.ch.msgs = lines.map(([role, text, more], k) => ({ papel: role, texto: text, em: at(0, lines.length - k), ...more }));
     return redraw();
   };
   const CONFIRM = "\n\nToque em *Sim* para confirmar.", yes = (app) => ({ app, confirmar: true, mudanca: "m1" });
@@ -55,7 +55,7 @@
   Object.assign(window.__stage, {
     /* As chaves de fora conferidas, e quem as usou hoje. */
     keys() {
-      const C = state().central, used = (nome, servico, hoje, minutes) => ({ app: state().apps.find((a) => a.nome === nome).app, nome, servico, hoje, quando: at(0, minutes) });
+      const C = state().central, used = (name, service, today, minutes) => ({ app: state().apps.find((a) => a.nome === name).app, nome: name, servico: service, hoje: today, quando: at(0, minutes) });
       C.gemini.chave = C.claude.chave = "••••m7Qa";
       C.usado = [used("EconomIA", "embeddings", 42, 18), used("GerencIA", "gerar", 12, 35), used("InventarIA", "buscar", 3, 130)];
       correria().S.chUsado = true;
@@ -70,7 +70,7 @@
     },
     /** As agendas e as listas de fora, no site com a base nele. */
     calendars() {
-      const E = state(), pick = (...names) => ({ on: true, erro: "", itens: names.map(([nome, sim, grava = true], n) => ({ id: `x${n}`, nome, sim, grava })) });
+      const E = state(), pick = (...names) => ({ on: true, erro: "", itens: names.map(([name, yes, writes = true], n) => ({ id: `x${n}`, nome: name, sim: yes, grava: writes })) });
       E.google.ligado = E.emails.on = false;
       E.agendas = { disponivel: true, google_agenda: pick(["Família", true], ["Trabalho", true], ["Aniversários", false], ["Feriados", true, false]), google_tarefas: pick(["Minhas tarefas", true], ["Mercado", false]), outlook: pick() };
       Object.assign(E.outlook, { cliente: "exemplo", codigo: "HK7M2QXPD", pagina: "https://microsoft.com/devicelogin" });
@@ -104,7 +104,7 @@
     async youtube() {
       const D = window.DEMONSTRACAO, videos = [["Pão caseiro sem sovar", "Cozinha da Dona Inventada", "#7a3b2e", '<ellipse cx="160" cy="104" rx="104" ry="46"/>'], ["Pão de forma fofinho", "Trio Fogão a Lenha", "#1f4e5f", '<rect x="70" y="56" width="180" height="82" rx="26"/>'],
         ["Pão de queijo em 30 minutos", "Receitas do Quintal", "#5b2a86", '<circle cx="104" cy="100" r="34"/><circle cx="180" cy="82" r="30"/><circle cx="226" cy="120" r="28"/>'], ["Como fazer fermento natural", "Os Vizinhos de Cima", "#23395b", '<rect x="112" y="40" width="96" height="108" rx="14"/>']]
-        .map(([titulo, canal, back, shape], n) => ({ id: `exemplo000${n}`, titulo, canal, art: cover(back, "#f4d9a6", shape) }));
+        .map(([title, channel, back, shape], n) => ({ id: `exemplo000${n}`, titulo: title, canal: channel, art: cover(back, "#f4d9a6", shape) }));
       state().youtube.ligado = true;
       D.le["api/youtube"] = () => ({ chave: "••••m7Qa", recentes: videos.slice(3) });
       D.le["api/youtube/buscar"] = () => ({ resultados: videos.slice(0, 3) });
@@ -157,7 +157,7 @@
       return redraw();
     },
     notebook() {
-      const sent = (titulo, origem, days) => ({ titulo, origem, estado: "enviado", em: at(-days, 60) });
+      const sent = (title, origin, days) => ({ titulo: title, origem: origin, estado: "enviado", em: at(-days, 60) });
       Object.assign(state().notebook, { cliente: "••••.com", ultimos: [sent("O contrato do aluguel, em resumo", "conversa", 9), sent("Resumo de novembro", "resumo", 28)] });
       correria().S.nbAberto = true;
       return redraw();
@@ -166,23 +166,23 @@
 
   // os três em Lit guardam o que o servidor respondeu no próprio elemento
   const lit = (tag, set) => { const el = document.querySelector(tag); set(el); el.requestUpdate(); return 0; };
-  const PAGES = [["Limpar o filtro do ar", "Casa"], ["Trocar a pilha da campainha", "Casa"], ["Banho do cachorro", "Rotina"], ["Regular a bicicleta", "Ideias"]].map(([titulo, bloco], n) => ({ id: `p${n}`, titulo, bloco }));
-  const withPages = (el) => { el._folhas = { tem: true, abre: "/app/a1b2c3d4_memoria/folha/", folhas: PAGES }; el._loadFolhas = async () => {}; };
+  const PAGES = [["Limpar o filtro do ar", "Casa"], ["Trocar a pilha da campainha", "Casa"], ["Banho do cachorro", "Rotina"], ["Regular a bicicleta", "Ideias"]].map(([title, block], n) => ({ id: `p${n}`, titulo: title, bloco: block }));
+  const withPages = (el) => { el._folhas = { tem: true, abre: "/app/a1b2c3d4_memoria/folha/", folhas: PAGES }; el._loadSheets = async () => {}; };
   Object.assign(window.__stage, {
     /** O ResolvIA com os lugares do mapa. */
     places: () => lit("resolvia-panel", (el) => {
-      el._recebeChegar({ chegar: {}, lugares: [["zone.home", "Casa"], ["zone.mercado", "Mercado"], ["zone.trabalho", "Trabalho"], ["zone.escola", "Escola"]].map(([id, nome]) => ({ id, nome })) });
+      el._receivesArrive({ chegar: {}, lugares: [["zone.home", "Casa"], ["zone.mercado", "Mercado"], ["zone.trabalho", "Trabalho"], ["zone.escola", "Escola"]].map(([id, name]) => ({ id, nome: name })) });
       el._semLugar = [];
     }),
     /** O ResolvIA sem sinal, com o que espera a conexão. */
     offline: () => lit("resolvia-panel", (el) => {
-      el._filaDepois = () => {};
-      el._usaFila = () => true;
+      el._queueLater = () => {};
+      el._usesQueue = () => true;
       const list = (name) => [...el._items.keys()].map((id) => el._list(id)).find((l) => l && l.name === name), home = list("Casa"), shop = list("Lista de compras");
       const added = (l, summary, date = "") => ({ tipo: "novo", lista: l.id, nomeLista: l.name, nome: summary, novo: { summary, date }, dados: {} });
-      el._poeNaFila(added(shop, "Pilhas AA"));
-      el._poeNaFila(added(home, "Regar as plantas da varanda", at(1).slice(0, 10)));
-      el._poeNaFila({ tipo: "feito", lista: home.id, nomeLista: home.name, nome: "Pagar conta de luz", status: "completed", era: "needs_action" });
+      el._enqueue(added(shop, "Pilhas AA"));
+      el._enqueue(added(home, "Regar as plantas da varanda", at(1).slice(0, 10)));
+      el._enqueue({ tipo: "feito", lista: home.id, nomeLista: home.name, nome: "Pagar conta de luz", status: "completed", era: "needs_action" });
     }),
     /** O InventarIA lê os dados ao abrir: ele abre de novo, numa casa vazia (empty) ou com os outros módulos ligados (linked), que o manual_shots_house.js responde. */
     house(which) {
@@ -202,7 +202,7 @@
       if (app === "inventaria") {
         return window.__stage.house("empty");
       }
-      return { resolvia: () => lit("resolvia-panel", (el) => Object.defineProperty(el, "_L", { get: () => [], set() {} })), cronologia: () => lit("cronologia-app", (el) => { el._casaNova = () => true; }),
+      return { resolvia: () => lit("resolvia-panel", (el) => Object.defineProperty(el, "_L", { get: () => [], set() {} })), cronologia: () => lit("cronologia-app", (el) => { el._newHome = () => true; }),
         memoria: () => lit("memoria-app", (el) => { el._pad = null; el._data.blocks.length = 0; el._data.pages.length = 0; }) }[app]();
     },
     /** As fotos que a busca do InventarIA achou na internet: mesas desenhadas aqui. */
@@ -217,8 +217,8 @@
     /** Uma nota do InventarIA dividida em três categorias, no Caixa do GerencIA. */
     purchase() {
       const T = window.GERENCIA_TESTE, day = at(-1).slice(0, 10);
-      const parts = [["Compra no Mercado Sol", 318, "c-mercado"], ["Compra no Mercado Sol", 64, "c-pets"], ["Compra no Mercado Sol", 30, "c-contas"]].map(([descricao, valor, categoria], n) => ({ id: `parte${n}`, obs: "",
-        conta: "k-lua-ana", cartao: false, recorrencia: null, competencia: null, parcela: null, grupo: null, tipo: "despesa", descricao, valor, categoria, data: day, pago: true, compra: "nota-exemplo" }));
+      const parts = [["Compra no Mercado Sol", 318, "c-mercado"], ["Compra no Mercado Sol", 64, "c-pets"], ["Compra no Mercado Sol", 30, "c-contas"]].map(([description, value, category], n) => ({ id: `parte${n}`, obs: "",
+        conta: "k-lua-ana", cartao: false, recorrencia: null, competencia: null, parcela: null, grupo: null, tipo: "despesa", descricao: description, valor: value, categoria: category, data: day, pago: true, compra: "nota-exemplo" }));
       T.S.d = { ...T.S.d, lancamentos: [...T.S.d.lancamentos, ...parts] }; // outro objeto: a tela refaz as contas
       T.render();
       return 0;
@@ -239,26 +239,26 @@
     },
     /** O CronologIA com os cômodos e os equipamentos do InventarIA, que o ResolvIA passa. */
     rooms: () => lit("cronologia-app", (el) => {
-      const rooms = [["Sala", "azul"], ["Cozinha", "laranja"], ["Quarto", "lilas"], ["Lavanderia", "verde"]].map(([nome, cor], n) => ({ id: `r${n}`, nome, cor }));
-      const items = [["Ar-condicionado", 2], ["Máquina de lavar", 3], ["Geladeira", 1], ["Filtro de água", 1]].map(([nome, r], n) => ({ id: `e${n}`, nome, zona: "", roomId: rooms[r].id, roomName: rooms[r].nome }));
+      const rooms = [["Sala", "azul"], ["Cozinha", "laranja"], ["Quarto", "lilas"], ["Lavanderia", "verde"]].map(([name, color], n) => ({ id: `r${n}`, nome: name, cor: color }));
+      const items = [["Ar-condicionado", 2], ["Máquina de lavar", 3], ["Geladeira", 1], ["Filtro de água", 1]].map(([name, r], n) => ({ id: `e${n}`, nome: name, zona: "", roomId: rooms[r].id, roomName: rooms[r].nome }));
       el._invLists = () => ({ rooms, items });
     }),
     /** Os aparelhos do Home Assistant que marcam uma rotina do CronologIA. */
     devices: () => lit("cronologia-app", (el) => {
-      const device = (nome, onde, faz) => ({ nome, onde, opcoes: [{ id: `x.${nome}`, nome: "", faz }] });
-      const others = el.api.aparelhosDaCasa.bind(el.api);
-      el.api.aparelhosDaCasa = async (words) => words ? others(true) : ({ aparelhos: [device("Robô aspirador", "Sala", "terminou"), device("Lavadora", "Lavanderia", "terminou"), device("Tomada da secadora", "Lavanderia", "terminou"), device("Porta da garagem", "Garagem", "abriu"), device("Luz da varanda", "Varanda", "desligou")] });
+      const device = (name, where, does) => ({ nome: name, onde: where, opcoes: [{ id: `x.${name}`, nome: "", faz: does }] });
+      const others = el.api.homeDevices.bind(el.api);
+      el.api.homeDevices = async (words) => words ? others(true) : ({ aparelhos: [device("Robô aspirador", "Sala", "terminou"), device("Lavadora", "Lavanderia", "terminou"), device("Tomada da secadora", "Lavanderia", "terminou"), device("Porta da garagem", "Garagem", "abriu"), device("Luz da varanda", "Varanda", "desligou")] });
     }),
     /** Uma folha a mais no bloco Ideias do MemorIA, com o texto dado. */
     page: (text) => lit("memoria-app", (el) => {
       const block = el.api.data.blocks.find((b) => b.name === "Ideias"), when = Date.now();
-      el.api.fotoUrl = () => cover("#cfe8f3", "#4b7a4a", '<rect y="118" width="320" height="62" fill="#b98a5a"/><rect x="118" y="96" width="84" height="54" rx="6" fill="#c8641b"/><path d="M160 96C104 88 92 44 122 28c18 14 34 36 38 68 4-32 20-54 38-68 30 16 18 60-38 68z"/>');
+      el.api.photoUrl = () => cover("#cfe8f3", "#4b7a4a", '<rect y="118" width="320" height="62" fill="#b98a5a"/><rect x="118" y="96" width="84" height="54" rx="6" fill="#c8641b"/><path d="M160 96C104 88 92 44 122 28c18 14 34 36 38 68 4-32 20-54 38-68 30 16 18 60-38 68z"/>');
       el._putPage({ id: "p-cena", block: block.id, text, times: [], created: when, updated: when });
     }),
     /** O MemorIA com a lista de compras do EconomIA aceitando os itens. */
     shopping: () => lit("memoria-app", (el) => {
       el._compras = true;
-      el.api.comprasSaber = async (names) => ({ itens: names.map((nome) => ({ nome, na_lista: nome === "Ovos", comprado: "" })) });
+      el.api.purchasesKnow = async (names) => ({ itens: names.map((name) => ({ nome: name, na_lista: name === "Ovos", comprado: "" })) });
     }),
     /** O CorrerIA conectado ao Gemini Notebook, com o bloco já mandado uma vez. */
     sentBlock: () => lit("memoria-app", (el) => {

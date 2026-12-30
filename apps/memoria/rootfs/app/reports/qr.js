@@ -1,22 +1,22 @@
-// O QR Code (o Wi-Fi da visita), o mesmo da etiqueta do InventarIA (o qr.py dele), sem biblioteca de fora: matriz(texto) devolve os quadradinhos
+// O QR Code (o Wi-Fi da visita), o mesmo da etiqueta do InventarIA (o qr.py dele), sem biblioteca de fora: matrix(texto) devolve os quadradinhos
 // (true = escuro), sem a margem. Vale para a tela e para o PDF. O texto vai em bytes (UTF-8), com a correção de nível M (lê com até 15% do desenho
 // riscado), no menor tamanho que cabe, da versão 1 (21 x 21) à 40. Quem desenha deixa 4 quadradinhos de margem clara em volta. O desenho segue a
 // ISO/IEC 18004.
 
 /** A margem clara em volta do desenho, em quadradinhos. */
-export const MARGEM = 4;
+export const MARGIN = 4;
 
 // a correção de erro do nível M, por versão: os bytes de correção de cada bloco e quantos blocos
-const CORRECAO = [10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28];
-const BLOCOS = [1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21, 23, 25, 26, 28, 29, 31, 33, 35, 37, 38, 40, 43, 45, 47, 49];
-const metade = (n) => Math.floor(n / 2);
-const terco = (n) => Math.floor(n / 3);
-const MASCARAS = [
+const CORRECTION = [10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28];
+const BLOCKS = [1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21, 23, 25, 26, 28, 29, 31, 33, 35, 37, 38, 40, 43, 45, 47, 49];
+const half = (n) => Math.floor(n / 2);
+const thirdOf = (n) => Math.floor(n / 3);
+const MASKS = [
   (x, y) => (x + y) % 2 === 0,
   (x, y) => y % 2 === 0,
   (x) => x % 3 === 0,
   (x, y) => (x + y) % 3 === 0,
-  (x, y) => (terco(x) + metade(y)) % 2 === 0,
+  (x, y) => (thirdOf(x) + half(y)) % 2 === 0,
   (x, y) => ((x * y) % 2) + ((x * y) % 3) === 0,
   (x, y) => (((x * y) % 2) + ((x * y) % 3)) % 2 === 0,
   (x, y) => (((x + y) % 2) + ((x * y) % 3)) % 2 === 0,
@@ -28,105 +28,105 @@ for (let i = 1; i < 255; i++) {
   EXP[i] = (EXP[i - 1] * 2) ^ (EXP[i - 1] & 0x80 ? 0x11d : 0);
   LOG[EXP[i]] = i;
 }
-const vezes = (a, b) => (a && b ? EXP[(LOG[a] + LOG[b]) % 255] : 0);
+const times = (a, b) => (a && b ? EXP[(LOG[a] + LOG[b]) % 255] : 0);
 
 /** Os bytes de correção (Reed-Solomon) de um bloco. */
-export function correcao(dados, quantos) {
-  let gerador = [1];
+export function correction(data, howMany) {
+  let generator = [1];
   // (x - 1)(x - 2)(x - 4)…, do maior grau para o menor
-  for (let i = 0; i < quantos; i++) gerador = [...gerador, 0].map((a, k) => a ^ vezes(k ? gerador[k - 1] : 0, EXP[i]));
-  let resto = new Array(quantos).fill(0);
-  for (const d of dados) {
-    const f = d ^ resto[0];
-    resto = [...resto.slice(1), 0].map((a, k) => a ^ vezes(gerador[k + 1], f));
+  for (let i = 0; i < howMany; i++) generator = [...generator, 0].map((a, k) => a ^ times(k ? generator[k - 1] : 0, EXP[i]));
+  let rest = new Array(howMany).fill(0);
+  for (const d of data) {
+    const f = d ^ rest[0];
+    rest = [...rest.slice(1), 0].map((a, k) => a ^ times(generator[k + 1], f));
   }
-  return resto;
+  return rest;
 }
 
 /** Onde ficam os quadros pequenos de alinhamento (o centro, nas linhas e nas colunas). */
-export function alinhamentos(versao) {
-  if (versao === 1) return [];
-  const n = Math.floor(versao / 7) + 2;
-  const passo = versao === 32 ? 26 : Math.floor((versao * 4 + n * 2 + 1) / (n * 2 - 2)) * 2;
-  return [6, ...Array.from({ length: n - 1 }, (_, i) => versao * 4 + 10 - i * passo).reverse()];
+export function alignments(version) {
+  if (version === 1) return [];
+  const n = Math.floor(version / 7) + 2;
+  const step = version === 32 ? 26 : Math.floor((version * 4 + n * 2 + 1) / (n * 2 - 2)) * 2;
+  return [6, ...Array.from({ length: n - 1 }, (_, i) => version * 4 + 10 - i * step).reverse()];
 }
 
 /** Quantos bytes de dados cabem na versão. */
-export function dadosDa(versao) {
-  let livres = (16 * versao + 128) * versao + 64;
-  if (versao >= 2) {
-    const n = Math.floor(versao / 7) + 2;
-    livres -= (25 * n - 10) * n - 55 + (versao >= 7 ? 36 : 0);
+export function dataOf(version) {
+  let freeList = (16 * version + 128) * version + 64;
+  if (version >= 2) {
+    const n = Math.floor(version / 7) + 2;
+    freeList -= (25 * n - 10) * n - 55 + (version >= 7 ? 36 : 0);
   }
-  return Math.floor(livres / 8) - CORRECAO[versao - 1] * BLOCOS[versao - 1];
+  return Math.floor(freeList / 8) - CORRECTION[version - 1] * BLOCKS[version - 1];
 }
 
-const bits = (n, quantos) => n.toString(2).padStart(quantos, "0");
+const bits = (n, howMany) => n.toString(2).padStart(howMany, "0");
 
 /** [versão, os bytes na ordem em que entram no desenho]. */
-function codifica(texto) {
-  const b = new TextEncoder().encode(texto);
-  let versao = 1;
-  const conta = () => (versao < 10 ? 8 : 16);
-  while (versao <= 40 && 4 + conta() + 8 * b.length > 8 * dadosDa(versao)) versao++;
-  if (versao > 40) throw new RangeError("o texto não cabe num QR Code");
-  const cabe = 8 * dadosDa(versao);
-  let s = "0100" + bits(b.length, conta()) + [...b].map((c) => bits(c, 8)).join("");
-  s += "0".repeat(Math.min(4, cabe - s.length));
+function encodes(text) {
+  const b = new TextEncoder().encode(text);
+  let version = 1;
+  const account = () => (version < 10 ? 8 : 16);
+  while (version <= 40 && 4 + account() + 8 * b.length > 8 * dataOf(version)) version++;
+  if (version > 40) throw new RangeError("o texto não cabe num QR Code");
+  const fits = 8 * dataOf(version);
+  let s = "0100" + bits(b.length, account()) + [...b].map((c) => bits(c, 8)).join("");
+  s += "0".repeat(Math.min(4, fits - s.length));
   s += "0".repeat((8 - (s.length % 8)) % 8);
-  const dados = s.match(/.{8}/g).map((o) => parseInt(o, 2));
-  for (let i = 0; dados.length < cabe / 8; i++) dados.push(i % 2 ? 0x11 : 0xec);
+  const data = s.match(/.{8}/g).map((o) => parseInt(o, 2));
+  for (let i = 0; data.length < fits / 8; i++) data.push(i % 2 ? 0x11 : 0xec);
   // os blocos, os mais curtos primeiro; entram no desenho um byte de cada
-  const n = BLOCOS[versao - 1];
-  const c = CORRECAO[versao - 1];
-  const curto = Math.floor(dados.length / n);
-  const longos = dados.length % n;
-  const blocos = [];
+  const n = BLOCKS[version - 1];
+  const c = CORRECTION[version - 1];
+  const short = Math.floor(data.length / n);
+  const longItems = data.length % n;
+  const blocks = [];
   for (let k = 0, i = 0; k < n; k++) {
-    const t = curto + (k >= n - longos ? 1 : 0);
-    blocos.push(dados.slice(i, i + t));
+    const t = short + (k >= n - longItems ? 1 : 0);
+    blocks.push(data.slice(i, i + t));
     i += t;
   }
-  const deCada = (listas, tam) => Array.from({ length: tam }, (_, j) => listas.filter((x) => j < x.length).map((x) => x[j])).flat();
-  return [versao, [...deCada(blocos, curto + 1), ...deCada(blocos.map((x) => correcao(x, c)), c)]];
+  const ofEach = (allLists, size) => Array.from({ length: size }, (_, j) => allLists.filter((x) => j < x.length).map((x) => x[j])).flat();
+  return [version, [...ofEach(blocks, short + 1), ...ofEach(blocks.map((x) => correction(x, c)), c)]];
 }
 
-const tamanho = (n) => n.toString(2).length;
+const dimension = (n) => n.toString(2).length;
 
 /** O valor com os bits de conferência (BCH) no fim: o formato e a versão. */
-export function bch(valor, gerador, quantos) {
-  let r = valor << quantos;
-  while (tamanho(r) > quantos) r ^= gerador << (tamanho(r) - tamanho(gerador));
-  return (valor << quantos) | r;
+export function bch(value, generator, howMany) {
+  let r = value << howMany;
+  while (dimension(r) > howMany) r ^= generator << (dimension(r) - dimension(generator));
+  return (value << howMany) | r;
 }
 
 /** Os 15 bits do formato (o nível M é 00), já com a máscara fixa da norma. */
-export const formato = (mascara) => bch(mascara, 0x537, 10) ^ 0x5412;
+export const fmtKind = (mask) => bch(mask, 0x537, 10) ^ 0x5412;
 
 /** O desenho fixo: os três cantos, os alinhamentos, as linhas de contagem e a versão. null = lugar dos dados. */
-export function moldura(versao) {
-  const t = versao * 4 + 17;
+export function frame(version) {
+  const t = version * 4 + 17;
   const m = Array.from({ length: t }, () => new Array(t).fill(null));
-  const quadro = (cx, cy, raio, claros) => {
-    for (let y = Math.max(0, cy - raio); y <= Math.min(t - 1, cy + raio); y++)
-      for (let x = Math.max(0, cx - raio); x <= Math.min(t - 1, cx + raio); x++) m[y][x] = !claros.includes(Math.max(Math.abs(x - cx), Math.abs(y - cy)));
+  const board = (cx, cy, radius, lightColors) => {
+    for (let y = Math.max(0, cy - radius); y <= Math.min(t - 1, cy + radius); y++)
+      for (let x = Math.max(0, cx - radius); x <= Math.min(t - 1, cx + radius); x++) m[y][x] = !lightColors.includes(Math.max(Math.abs(x - cx), Math.abs(y - cy)));
   };
-  for (const [cx, cy] of [[3, 3], [t - 4, 3], [3, t - 4]]) quadro(cx, cy, 4, [2, 4]);
+  for (const [cx, cy] of [[3, 3], [t - 4, 3], [3, t - 4]]) board(cx, cy, 4, [2, 4]);
   for (let i = 8; i < t - 8; i++) m[6][i] = m[i][6] = i % 2 === 0;
-  const pos = alinhamentos(versao);
-  const canto = (x, y) => (x === 6 && (y === 6 || y === t - 7)) || (x === t - 7 && y === 6);
-  for (const cy of pos) for (const cx of pos) if (!canto(cx, cy)) quadro(cx, cy, 2, [1]);
-  if (versao >= 7) {
-    const v = bch(versao, 0x1f25, 12);
-    for (let i = 0; i < 18; i++) m[terco(i)][t - 11 + (i % 3)] = m[t - 11 + (i % 3)][terco(i)] = !!((v >> i) & 1);
+  const pos = alignments(version);
+  const corner = (x, y) => (x === 6 && (y === 6 || y === t - 7)) || (x === t - 7 && y === 6);
+  for (const cy of pos) for (const cx of pos) if (!corner(cx, cy)) board(cx, cy, 2, [1]);
+  if (version >= 7) {
+    const v = bch(version, 0x1f25, 12);
+    for (let i = 0; i < 18; i++) m[thirdOf(i)][t - 11 + (i % 3)] = m[t - 11 + (i % 3)][thirdOf(i)] = !!((v >> i) & 1);
   }
-  poeFormato(m, 0); // guarda o lugar
+  putFormat(m, 0); // guarda o lugar
   return m;
 }
 
-function poeFormato(m, mascara) {
+function putFormat(m, mask) {
   const t = m.length;
-  const f = formato(mascara);
+  const f = fmtKind(mask);
   for (let i = 0; i < 15; i++) {
     const b = !!((f >> i) & 1);
     // em volta do canto de cima, pulando a linha de contagem; e de novo, metade em cada um dos outros cantos
@@ -142,65 +142,65 @@ function poeFormato(m, mascara) {
 }
 
 /** Os [x, y] dos dados, na ordem: duas colunas por vez, da direita para a esquerda, subindo e descendo. */
-export function lugares(mold) {
+export function places(mold) {
   const t = mold.length;
   const out = [];
   for (let n = 0, c = t - 1; c > 0; n++, c -= 2) {
-    const direita = c <= 6 ? c - 1 : c;
+    const right = c <= 6 ? c - 1 : c;
     for (let v = 0; v < t; v++) {
       const y = n % 2 ? v : t - 1 - v;
-      for (const x of [direita, direita - 1]) if (mold[y][x] === null) out.push([x, y]);
+      for (const x of [right, right - 1]) if (mold[y][x] === null) out.push([x, y]);
     }
   }
   return out;
 }
 
 /** Quanto o desenho atrapalha a leitura (as quatro regras da norma): fica a máscara de menor castigo. */
-function castigo(m) {
+function penalty(m) {
   const t = m.length;
   let total = 0;
-  let escuros = 0;
-  for (const linhas of [m, m.map((_, i) => m.map((l) => l[i]))])
-    for (const lin of linhas) {
+  let darkTones = 0;
+  for (const rows of [m, m.map((_, i) => m.map((l) => l[i]))])
+    for (const lin of rows) {
       const s = lin.map((c) => (c ? "1" : "0")).join("");
-      for (const igual of s.match(/0+|1+/g)) if (igual.length >= 5) total += igual.length - 2;
-      const borda = `0000${s}0000`;
-      for (const p of ["00001011101", "10111010000"]) for (let i = borda.indexOf(p); i >= 0; i = borda.indexOf(p, i + 1)) total += 40;
+      for (const isEqual of s.match(/0+|1+/g)) if (isEqual.length >= 5) total += isEqual.length - 2;
+      const border = `0000${s}0000`;
+      for (const p of ["00001011101", "10111010000"]) for (let i = border.indexOf(p); i >= 0; i = border.indexOf(p, i + 1)) total += 40;
     }
   for (let y = 0; y < t; y++)
     for (let x = 0; x < t; x++) {
-      if (m[y][x]) escuros++;
+      if (m[y][x]) darkTones++;
       if (x && y && m[y][x] === m[y][x - 1] && m[y][x] === m[y - 1][x] && m[y][x] === m[y - 1][x - 1]) total += 3;
     }
-  return total + 10 * Math.floor(Math.abs(escuros * 20 - t * t * 10) / (t * t));
+  return total + 10 * Math.floor(Math.abs(darkTones * 20 - t * t * 10) / (t * t));
 }
 
 /** Os quadradinhos do QR Code do texto: uma lista de linhas, true = escuro. */
-export function matriz(texto) {
-  const [versao, dados] = codifica(texto);
-  const mold = moldura(versao);
-  const onde = lugares(mold);
-  let melhor = null;
-  MASCARAS.forEach((mascara, n) => {
+export function matrix(text) {
+  const [version, data] = encodes(text);
+  const mold = frame(version);
+  const where = places(mold);
+  let best = null;
+  MASKS.forEach((mask, n) => {
     const m = mold.map((l) => [...l]);
     // os lugares que sobram depois do último byte ficam em zero
-    onde.forEach(([x, y], i) => (m[y][x] = !!((dados[i >> 3] >> (7 - (i & 7))) & 1) !== mascara(x, y)));
-    poeFormato(m, n);
-    const c = castigo(m);
-    if (!melhor || c < melhor.c) melhor = { c, m };
+    where.forEach(([x, y], i) => (m[y][x] = !!((data[i >> 3] >> (7 - (i & 7))) & 1) !== mask(x, y)));
+    putFormat(m, n);
+    const c = penalty(m);
+    if (!best || c < best.c) best = { c, m };
   });
-  return melhor.m;
+  return best.m;
 }
 
 /** [[x, y, largura]] das tiras escuras, linha por linha: menos retângulos para desenhar. */
-export function faixas(m) {
+export function bands(m) {
   const out = [];
   m.forEach((lin, y) => {
     for (let x = 0; x < lin.length; x++) {
       if (!lin[x]) continue;
-      const de = x;
+      const src = x;
       while (lin[x + 1]) x++;
-      out.push([de, y, x - de + 1]);
+      out.push([src, y, x - src + 1]);
     }
   });
   return out;

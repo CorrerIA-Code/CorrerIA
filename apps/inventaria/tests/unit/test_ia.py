@@ -8,11 +8,11 @@ import unittest.mock as mock
 from _boot import UnitBase, server as S
 
 
-def falha(erro):
-    raise erro
+def failure(error):
+    raise error
 
 
-class Instrucoes(UnitBase):
+class Instructions(UnitBase):
     def test_uma_foto_um_item(self):
         p = S.ai_prompt("single", None, "")
         self.assertIn("exatamente 1 item", p)
@@ -48,12 +48,12 @@ class Instrucoes(UnitBase):
         self.assertIn("oficina (Oficina)", S.web_prompt("furadeira", ""))
 
 
-class RespostaDaIA(UnitBase):
+class AIResponse(UnitBase):
     def test_json_puro_com_cerca_ou_com_texto_em_volta(self):
-        casos = ['{"items": [1]}', '```json\n{"items": [1]}\n```', 'Claro! Aqui está:\n{"items": [1]}\nEspero ter ajudado.',
+        cases = ['{"items": [1]}', '```json\n{"items": [1]}\n```', 'Claro! Aqui está:\n{"items": [1]}\nEspero ter ajudado.',
                  '```\n{"items": [1]}```', 'texto [1, 2] fim']
-        esperado = [{"items": [1]}] * 4 + [[1, 2]]
-        for raw, exp in zip(casos, esperado):
+        awaited = [{"items": [1]}] * 4 + [[1, 2]]
+        for raw, exp in zip(cases, awaited):
             with self.subTest(raw=raw):
                 self.assertEqual(S.extract_json(raw), exp)
         self.assertEqual(S.extract_json({"items": []}), {"items": []})
@@ -94,7 +94,7 @@ class RespostaDaIA(UnitBase):
         self.assertEqual((len(out["name"]), len(out["details"]), len(out["qty"]), len(out["zone"])), (200, 1000, 30, 120))
 
 
-class EstadoDaIA(UnitBase):
+class AiState(UnitBase):
     def test_sem_acesso_ao_home_assistant(self):
         st = S.ai_status()
         self.assertEqual((st["ready"], st["reason"]), (False, "no_api"))
@@ -127,7 +127,7 @@ class EstadoDaIA(UnitBase):
                 self.assertApiError(409, fn, body, msg_part="IA está desligada")
 
 
-class LerFoto(UnitBase):
+class ReadPhoto(UnitBase):
     def test_le_pelo_home_assistant_com_a_foto_em_media(self):
         ha = self.fake_ha()
         ha.ai_reply = lambda kind, payload: json.dumps({"items": [{"name": "Poltrona", "cat": "moveis", "value": 700, "confidence": "alta"}]})
@@ -160,8 +160,8 @@ class LerFoto(UnitBase):
         ha.ai_error = None
         self.assertApiError(502, S.ai_identify, {"file": "sala-1.jpg"}, msg_part="não devolveu")
         self.assertEqual(os.listdir(os.path.join(S.MEDIA_ROOT, S.AI_TMP_REL)), [], "mesmo com erro, a cópia é apagada")
-        resultados = [r["result"] for r in S.usage_summary()["recent"]]
-        self.assertEqual(resultados[:3], ["formato", "cota", "formato"], "o uso registra cada tipo de falha")
+        results = [r["result"] for r in S.usage_summary()["recent"]]
+        self.assertEqual(results[:3], ["formato", "cota", "formato"], "o uso registra cada tipo de falha")
 
     def test_simulado(self):
         with mock.patch.object(S, "AI_MOCK", True), mock.patch.object(S.time, "sleep"):
@@ -170,7 +170,7 @@ class LerFoto(UnitBase):
             self.assertEqual(len(S.ai_identify({"file": "sala-1.jpg", "mode": "single"})["items"]), 1)
 
 
-class Falado(UnitBase):
+class Voiced(UnitBase):
     def test_itens_e_comodo_do_que_foi_falado(self):
         ha = self.fake_ha()
         ha.ai_reply = lambda k, p: '{"room": "cozinha", "items": [{"name": "Batedeira", "value": 300, "cat": "cozinha"}]}'
@@ -188,19 +188,19 @@ class Falado(UnitBase):
         self.store.settings["ai_chat"] = "conversation.google_generative_ai"  # O Falar vai pela de conversar
         self.assertEqual(S.ai_from_speech({"text": "um banco"})["items"][0]["name"], "Banco")
         ha.conversation_reply = lambda body: "ERRO:Não entendi"
-        self.assertApiError(502, S.ai_from_speech, {"text": "um banco"}, msg_part="A IA não respondeu. Tente de novo.")
+        self.assertApiError(502, S.ai_from_speech, {"text": "um banco"}, msg_part="A IA recusou o pedido. Resposta dela: «Não entendi».")
 
 
-class UsoDaIA(UnitBase):
+class AIUsage(UnitBase):
     def test_conta_chamadas_tokens_e_resultados(self):
         with S.AiCall("foto", "ai_task.x", "a" * 400, images=1) as c:
             c.answer({"items": []})
         with self.assertRaises(S.ApiError):
             with S.AiCall("catalogo", "", "b" * 40) as c:
-                falha(S.ApiError(502, "429 Too Many Requests"))
+                failure(S.ApiError(502, "429 Too Many Requests"))
         with self.assertRaises(S.ApiError):
             with S.AiCall("busca", "", "c") as c:
-                falha(S.ApiError(502, "falhou"))
+                failure(S.ApiError(502, "falhou"))
         with S.AiCall("fala", "", "d") as c:
             c.result = "formato"
         u = S.usage_summary()
@@ -220,25 +220,25 @@ class UsoDaIA(UnitBase):
         S.write_json_atomic(S.USAGE_FILE, u)
         for _ in range(45):
             S.record_usage("foto", "", 10, 10, 0, 0.1, "ok")
-        salvo = S.read_json(S.USAGE_FILE)
-        self.assertEqual(len(salvo["days"]), 120)
-        self.assertIn(S.usage_day(), salvo["days"])
-        self.assertEqual(len(salvo["recent"]), 40)
+        was_saved = S.read_json(S.USAGE_FILE)
+        self.assertEqual(len(was_saved["days"]), 120)
+        self.assertIn(S.usage_day(), was_saved["days"])
+        self.assertEqual(len(was_saved["recent"]), 40)
         self.assertEqual(len(S.usage_summary()["recent"]), 12, "a tela mostra as 12 últimas")
 
     def test_cota(self):
         for msg in ("Error 429", "Quota exceeded", "RESOURCE_EXHAUSTED", "rate limit reached"):
-            self.assertTrue(S.e_cota(msg))
-        self.assertFalse(S.e_cota("timeout"))
+            self.assertTrue(S.is_quota(msg))
+        self.assertFalse(S.is_quota("timeout"))
 
     def test_dia_no_horario_de_brasilia(self):
-        meia_noite_utc = 1767225600  # 2026-01-01 00:00 UTC = 31/12 21h em Brasília
+        midnight_utc = 1767225600  # 2026-01-01 00:00 UTC = 31/12 21h em Brasília
         with mock.patch.dict(os.environ, {}, clear=False):
             os.environ.pop("TZ", None)
-            self.assertEqual(S.usage_day(meia_noite_utc), "2025-12-31")
+            self.assertEqual(S.usage_day(midnight_utc), "2025-12-31")
 
 
-class SensorNoHomeAssistant(UnitBase):
+class SensorInHomeAssistant(UnitBase):
     def test_so_com_a_opcao_ligada(self):
         ha = self.fake_ha()
         S.publish_usage_sensor()

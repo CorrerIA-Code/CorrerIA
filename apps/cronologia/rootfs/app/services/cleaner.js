@@ -1,28 +1,28 @@
 // O dia da diarista. Na véspera e no dia do compromisso dela, o Agora mostra por onde a limpeza começa (os cômodos com rotina ou manutenção
 // atrasada) e os produtos que faltam (o EconomIA 1.160.0 diz), com a mensagem pronta para o WhatsApp: quem manda é a pessoa. No dia, o valor entra
 // em Contas a pagar no GerencIA. Para quem vem mais dias por semana do que a lei deixa, a guia do eSocial.
-import { hashDe, quandoE } from "./calendar-notices.js";
-import { Compras, VALE } from "../integrations/shopping-list.js";
+import { hashOf, whenIs } from "./calendar-notices.js";
+import { Shopping, IS_VALID } from "../integrations/shopping-list.js";
 import { awayOn, foldText, occurrenceKey, parseKind, ymdOf } from "./kinds.js";
-import { atrasadasDaCasa, salasDe } from "../reports/report.js";
-import { diaDe, msDe } from "../data/series.js";
-import { ehDela, guideRule, linkDoZap, mensagem, temGuia, venceGuia } from "./cleaner-rules.js";
+import { homeLate, roomsOfKind } from "../reports/report.js";
+import { dayOf, msFrom } from "../data/series.js";
+import { isHers, guideRule, zapLink, message, hasGuide, dueGuide } from "./cleaner-rules.js";
 
-const DIA = 86400000;
-const AVISO = [18, 21]; // o aviso da véspera, na mesma hora do da chuva
-const COMODOS = 6;
-const ITENS = 4;
-const PRODUTOS = 12;
-const GUIA_ANTES = 7; // dias antes do vencimento em que o cartão aparece
-const GUIA_DEPOIS = 10;
-const DE_NOVO = 5 * 60000; // a conta que não chegou ao GerencIA
+const DAY = 86400000;
+const NOTICE = [18, 21]; // o aviso da véspera, na mesma hora do da chuva
+const ROOMS = 6;
+const ITEMS = 4;
+const PRODUCTS_LIST = 12;
+const GUIDE_BEFORE = 7; // dias antes do vencimento em que o cartão aparece
+const GUIDE_AFTER = 10;
+const AGAIN = 5 * 60000; // a conta que não chegou ao GerencIA
 const pad = (n) => String(n).padStart(2, "0");
-const soDia = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s);
-const mais = (dia, n) => ymdOf(new Date(Date.parse(`${dia}T12:00:00`) + n * DIA));
+const dayOnly = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s);
+const more = (day, n) => ymdOf(new Date(Date.parse(`${day}T12:00:00`) + n * DAY));
 
 /** O EconomIA, pela mesma pasta e com a mesma chave da lista de compras: aqui, só os produtos de limpeza. */
-export class Limpeza extends Compras {
-  aceita(j) {
+export class CleaningList extends Shopping {
+  isAccepted(j) {
     return String(j.limpeza || "").startsWith("/api/");
   }
 
@@ -31,30 +31,30 @@ export class Limpeza extends Compras {
   }
 
   async produtos() {
-    const { produtos } = await this.pedir("GET");
-    return [...new Set((Array.isArray(produtos) ? produtos : []).map((p) => String(p || "").replace(/\s+/g, " ").trim().slice(0, 80)).filter(Boolean))].slice(0, PRODUTOS);
+    const { produtos: products } = await this.pedir("GET");
+    return [...new Set((Array.isArray(products) ? products : []).map((p) => String(p || "").replace(/\s+/g, " ").trim().slice(0, 80)).filter(Boolean))].slice(0, PRODUCTS_LIST);
   }
 }
 
 /** [{nome, itens}] dos cômodos com limpeza atrasada, do que tem mais para o que tem menos. */
-export function porOndeComecar(ix, agora) {
-  const por = new Map();
-  for (const x of atrasadasDaCasa(ix, agora))
-    for (const nome of salasDe(x)) {
-      const itens = por.get(nome) || [];
-      if (!itens.some((i) => foldText(i) === foldText(x.summary))) itens.push(x.summary);
-      por.set(nome, itens);
+export function whereToStart(ix, now) {
+  const by = new Map();
+  for (const x of homeLate(ix, now))
+    for (const name of roomsOfKind(x)) {
+      const items = by.get(name) || [];
+      if (!items.some((i) => foldText(i) === foldText(x.summary))) items.push(x.summary);
+      by.set(name, items);
     }
-  return [...por]
+  return [...by]
     .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], "pt-BR"))
-    .slice(0, COMODOS)
-    .map(([nome, itens]) => ({ nome, itens: itens.slice(0, ITENS) }));
+    .slice(0, ROOMS)
+    .map(([name, items]) => ({ nome: name, itens: items.slice(0, ITEMS) }));
 }
 
-export class Diarista {
+export class Cleaner {
   /** limpeza: o EconomIA (Limpeza); agenda: quem recebe e como o aviso vai (services/calendar-notices.js); gerencia: as contas. */
-  constructor({ store, log, home, gerencia, agenda, limpeza = null }) {
-    Object.assign(this, { store, log, home, gerencia, agenda, limpeza });
+  constructor({ store, log, home, gerencia, agenda: calendar, limpeza: cleanup = null }) {
+    Object.assign(this, { store, log, home, gerencia, agenda: calendar, limpeza: cleanup });
     this.falta = { em: 0, itens: [] };
     this.tentou = 0;
     this.dito = "";
@@ -70,141 +70,141 @@ export class Diarista {
   /** Os compromissos dela: [{cal, raw}]. */
   *dela(o) {
     for (const cal of this.home.calState().keys())
-      for (const raw of this.home.eventosDe(cal)) if (raw.start && ehDela(raw.summary, o.palavra) && !parseKind(raw.description)) yield { cal, raw };
+      for (const raw of this.home.eventosDe(cal)) if (raw.start && isHers(raw.summary, o.palavra) && !parseKind(raw.description)) yield { cal, raw };
   }
 
   /** O de hoje que ainda não acabou ou, sem ele, o de amanhã; null sem nenhum e com a casa vazia. */
-  visita(o, agora) {
-    const hoje = ymdOf(new Date(agora));
-    const amanha = mais(hoje, 1);
+  visita(o, now) {
+    const today = ymdOf(new Date(now));
+    const tomorrow = more(today, 1);
     const l = [...this.dela(o)]
-      .map((x) => ({ ...x, dia: diaDe(x.raw.start) }))
-      .filter((x) => (x.dia === hoje && (soDia(x.raw.start) || !(msDe(x.raw.end || x.raw.start) <= agora))) || x.dia === amanha)
+      .map((x) => ({ ...x, dia: dayOf(x.raw.start) }))
+      .filter((x) => (x.dia === today && (dayOnly(x.raw.start) || !(msFrom(x.raw.end || x.raw.start) <= now))) || x.dia === tomorrow)
       .filter((x) => !awayOn(this.store.data.app.away, x.dia))
-      .sort((a, b) => msDe(a.raw.start) - msDe(b.raw.start));
-    return l.length ? { ...l[0], hoje: l[0].dia === hoje } : null;
+      .sort((a, b) => msFrom(a.raw.start) - msFrom(b.raw.start));
+    return l.length ? { ...l[0], hoje: l[0].dia === today } : null;
   }
 
   /** {mes, vence, dias} da guia perto de vencer, ou vencida e não marcada; senão, null. É a do mês passado; a deste mês, quando vence no começo do outro. */
-  guia(o, agora) {
-    return this.guiaDe(o, agora, 1) || this.guiaDe(o, agora, 0);
+  guia(o, now) {
+    return this.guiaDe(o, now, 1) || this.guiaDe(o, now, 0);
   }
 
-  guiaDe(o, agora, atras) {
-    const d = new Date(agora);
-    const mes = ymdOf(new Date(d.getFullYear(), d.getMonth() - atras, 1)).slice(0, 7);
-    if (this.store.data.faxina.guia >= mes) return null;
-    const vence = venceGuia(mes, o.dia);
-    const dias = Math.round((Date.parse(`${vence}T12:00:00`) - Date.parse(`${ymdOf(d)}T12:00:00`)) / DIA);
-    if (dias > GUIA_ANTES || dias < -GUIA_DEPOIS) return null;
-    return temGuia([...this.dela(o)].map(({ raw }) => diaDe(raw.start)).filter((x) => x.startsWith(mes))) ? { mes, vence, dias } : null;
+  guiaDe(o, now, behind) {
+    const d = new Date(now);
+    const month = ymdOf(new Date(d.getFullYear(), d.getMonth() - behind, 1)).slice(0, 7);
+    if (this.store.data.faxina.guia >= month) return null;
+    const due = dueGuide(month, o.dia);
+    const days = Math.round((Date.parse(`${due}T12:00:00`) - Date.parse(`${ymdOf(d)}T12:00:00`)) / DAY);
+    if (days > GUIDE_BEFORE || days < -GUIDE_AFTER) return null;
+    return hasGuide([...this.dela(o)].map(({ raw }) => dayOf(raw.start)).filter((x) => x.startsWith(month))) ? { mes: month, vence: due, dias: days } : null;
   }
 
   /** Para a tela: {tem: o EconomIA diz os produtos, visita, guia}; null com a chave desligada. */
-  indice(ix, agora = Date.now()) {
+  indice(ix, now = Date.now()) {
     const o = this.opcoes();
     if (!o) return null;
-    const v = this.visita(o, agora);
-    const guia = this.guia(o, agora);
-    const rule = guideRule(guia ? guia.mes : ymdOf(new Date(agora)).slice(0, 7));
-    return { tem: !!(this.limpeza && this.limpeza.info()), diaDaTabela: rule.dia, diasSemGuia: rule.mais_de_dias, ...(v ? { visita: this.pronta(o, v, ix, agora) } : {}), ...(guia ? { guia } : {}) };
+    const v = this.visita(o, now);
+    const guide = this.guia(o, now);
+    const rule = guideRule(guide ? guide.mes : ymdOf(new Date(now)).slice(0, 7));
+    return { tem: !!(this.limpeza && this.limpeza.info()), diaDaTabela: rule.dia, diasSemGuia: rule.mais_de_dias, ...(v ? { visita: this.pronta(o, v, ix, now) } : {}), ...(guide ? { guia: guide } : {}) };
   }
 
   /** O cartão: o que falta, por onde começar e a mensagem. */
-  pronta(o, { cal, raw, hoje }, ix, agora) {
-    const d = new Date(msDe(raw.start));
-    const comodos = porOndeComecar(ix, agora);
-    const falta = this.falta.itens;
-    const texto = mensagem({ hoje, hora: soDia(raw.start) ? "" : `${pad(d.getHours())}:${pad(d.getMinutes())}`, comodos, falta });
-    return { key: occurrenceKey(cal, raw), cal, titulo: String(raw.summary).slice(0, 120), quando: quandoE(raw, agora), hoje, comodos, falta, texto, link: linkDoZap(o.fone, texto) };
+  pronta(o, { cal, raw, hoje: today }, ix, now) {
+    const d = new Date(msFrom(raw.start));
+    const rooms = whereToStart(ix, now);
+    const missing = this.falta.itens;
+    const text = message({ hoje: today, hora: dayOnly(raw.start) ? "" : `${pad(d.getHours())}:${pad(d.getMinutes())}`, comodos: rooms, falta: missing });
+    return { key: occurrenceKey(cal, raw), cal, titulo: String(raw.summary).slice(0, 120), quando: whenIs(raw, now), hoje: today, comodos: rooms, falta: missing, texto: text, link: zapLink(o.fone, text) };
   }
 
   /** Marcou (ou desmarcou) a guia como paga. */
-  pagouGuia(mes, sim = true) {
-    if (!/^\d{4}-\d{2}$/.test(mes)) throw new Error("Mês inválido.");
-    this.store.data.faxina.guia = sim ? mes : "";
+  guidePaid(month, yes = true) {
+    if (!/^\d{4}-\d{2}$/.test(month)) throw new Error("Mês inválido.");
+    this.store.data.faxina.guia = yes ? month : "";
     this.store.save();
     this.home.changed();
   }
 
-  async tick(agora = Date.now()) {
+  async tick(now = Date.now()) {
     const o = this.opcoes();
     if (!o || this.busy) return;
     this.busy = true;
     try {
       for (const cal of this.home.calState().keys()) this.agenda.segue(cal);
-      const v = this.visita(o, agora);
-      if (v) await this.leFalta(agora);
-      if (v && v.hoje && o.conta && o.valor) await this.conta(o, v, agora);
-      const h = new Date(agora).getHours();
-      if (o.avisar && h >= AVISO[0] && h < AVISO[1]) await this.avisa(o, v, agora);
+      const v = this.visita(o, now);
+      if (v) await this.readAbsence(now);
+      if (v && v.hoje && o.conta && o.valor) await this.conta(o, v, now);
+      const h = new Date(now).getHours();
+      if (o.avisar && h >= NOTICE[0] && h < NOTICE[1]) await this.avisa(o, v, now);
     } finally {
       this.busy = false;
     }
   }
 
-  async leFalta(agora) {
+  async readAbsence(now) {
     if (!this.limpeza) return;
-    const tem = !!this.limpeza.info(); // ligou (ou desligou) no EconomIA: vale na volta seguinte, não em 10 minutos
-    if (tem && agora - this.falta.em < VALE) return;
-    const era = this.falta.itens.join("|");
-    let itens = [];
-    if (tem)
+    const has = !!this.limpeza.info(); // ligou (ou desligou) no EconomIA: vale na volta seguinte, não em 10 minutos
+    if (has && now - this.falta.em < IS_VALID) return;
+    const was = this.falta.itens.join("|");
+    let items = [];
+    if (has)
       try {
-        itens = await this.limpeza.produtos();
+        items = await this.limpeza.produtos();
         this.dito = "";
       } catch (err) {
-        itens = this.falta.itens; // o que ele disse por último
+        items = this.falta.itens; // o que ele disse por último
         this.diz(`Dia da diarista: ${err.message}`);
       }
-    this.falta = { em: tem ? agora : 0, itens };
-    if (itens.join("|") !== era) this.home.changed();
+    this.falta = { em: has ? now : 0, itens: items };
+    if (items.join("|") !== was) this.home.changed();
   }
 
-  diz(frase) {
-    if (this.dito !== frase) this.log.warn(frase);
-    this.dito = frase;
+  diz(sentence) {
+    if (this.dito !== sentence) this.log.warn(sentence);
+    this.dito = sentence;
   }
 
   /** O pagamento do dia em Contas a pagar, uma vez. O pedido que ficou sem resposta pode ter chegado: a lista de lá diz. */
-  async conta(o, { cal, raw, dia }, agora) {
-    const { contas } = this.store.data.faxina;
+  async conta(o, { cal, raw, dia: day }, now) {
+    const { contas: accounts } = this.store.data.faxina;
     const key = occurrenceKey(cal, raw);
     const g = this.gerencia.state;
-    if (contas[key] || !g.ligado || agora - this.tentou < DE_NOVO) return;
-    const descricao = String(raw.summary).replace(/\s+/g, " ").trim().slice(0, 120);
-    if (!(g.contas || []).some((c) => c.vencimento === dia && foldText(c.descricao) === foldText(descricao))) {
-      this.tentou = agora;
+    if (accounts[key] || !g.ligado || now - this.tentou < AGAIN) return;
+    const description = String(raw.summary).replace(/\s+/g, " ").trim().slice(0, 120);
+    if (!(g.contas || []).some((c) => c.vencimento === day && foldText(c.descricao) === foldText(description))) {
+      this.tentou = now;
       try {
-        await this.gerencia.act("nova", { descricao, valor: o.valor, vencimento: dia, repete: "nao" });
+        await this.gerencia.act("nova", { descricao: description, valor: o.valor, vencimento: day, repete: "nao" });
       } catch (err) {
         return this.diz(`Dia da diarista: o pagamento não foi ao GerencIA (${err.message})`);
       }
-      this.log.info(`Dia da diarista: ${descricao} em Contas a pagar`);
+      this.log.info(`Dia da diarista: ${description} em Contas a pagar`);
     }
-    contas[key] = dia;
-    for (const velha of Object.keys(contas).slice(0, -60)) delete contas[velha];
+    accounts[key] = day;
+    for (const stale of Object.keys(accounts).slice(0, -60)) delete accounts[stale];
     this.store.save();
   }
 
   /** Às 18h da véspera: a visita de amanhã, com o WhatsApp no aviso, e a guia que vence amanhã. */
-  async avisa(o, v, agora) {
+  async avisa(o, v, now) {
     if (v && !v.hoje) {
-      const p = this.pronta(o, v, this.home.index, agora);
-      const chave = `diarista|${p.key}`;
-      if (!this.store.data.sent[chave]) {
-        const { celulares } = this.agenda.deQuem(v.cal);
-        this.store.markSent(chave, "on", celulares);
-        const partes = [p.comodos.length ? `Começar por: ${p.comodos.map((c) => c.nome).join(", ")}.` : "", p.falta.length ? `Falta: ${p.falta.join(", ")}.` : ""].filter(Boolean);
-        await this.agenda.envia(celulares, `🧹 ${p.titulo}, ${p.quando}`, partes.join("\n") || "Nenhum cômodo atrasado.", `cronologia-diarista-${hashDe(p.key)}`, { actions: [{ action: "URI", title: "Mandar no WhatsApp", uri: p.link }] });
+      const p = this.pronta(o, v, this.home.index, now);
+      const key = `diarista|${p.key}`;
+      if (!this.store.data.sent[key]) {
+        const { celulares: phones } = this.agenda.whose(v.cal);
+        this.store.markSent(key, "on", phones);
+        const parts = [p.comodos.length ? `Começar por: ${p.comodos.map((c) => c.nome).join(", ")}.` : "", p.falta.length ? `Falta: ${p.falta.join(", ")}.` : ""].filter(Boolean);
+        await this.agenda.envia(phones, `🧹 ${p.titulo}, ${p.quando}`, parts.join("\n") || "Nenhum cômodo atrasado.", `cronologia-diarista-${hashOf(p.key)}`, { actions: [{ action: "URI", title: "Mandar no WhatsApp", uri: p.link }] });
       }
     }
-    const guia = this.guia(o, agora);
-    const chave = guia && `guia|${guia.mes}`;
-    if (guia && guia.dias === 1 && !this.store.data.sent[chave]) {
-      const celulares = this.agenda.todos();
-      this.store.markSent(chave, "on", celulares);
-      await this.agenda.envia(celulares, "🧾 A guia do eSocial vence amanhã", `É a de ${guia.mes.slice(5)}/${guia.mes.slice(0, 4)}. Depois de pagar, marque no Agora.`, "cronologia-guia");
+    const guide = this.guia(o, now);
+    const key = guide && `guia|${guide.mes}`;
+    if (guide && guide.dias === 1 && !this.store.data.sent[key]) {
+      const phones = this.agenda.todos();
+      this.store.markSent(key, "on", phones);
+      await this.agenda.envia(phones, "🧾 A guia do eSocial vence amanhã", `É a de ${guide.mes.slice(5)}/${guide.mes.slice(0, 4)}. Depois de pagar, marque no Agora.`, "cronologia-guia");
     }
   }
 }

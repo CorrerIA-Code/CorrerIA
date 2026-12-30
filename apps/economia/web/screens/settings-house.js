@@ -1,40 +1,40 @@
 /* Configurações: as pessoas, o CEP e as lojas perto. */
-import { recarrega } from "../api/search.js";
-import { semHA, toast } from "../api/server.js";
-import { ligaPrazo, prazoTxt } from "../components/custom-field.js";
+import { reloads } from "../api/search.js";
+import { noHA, toast } from "../api/server.js";
+import { enableDueDate, dueDateTxt } from "../components/custom-field.js";
 import { bIc } from "../components/title-icons.js";
-import { $, alterna } from "../core/boot.js";
-import { tudo } from "../core/navigation.js";
-import { DADOS, salvar } from "../core/save.js";
-import { MODO, PETS, estado, exemplo, n0, ui } from "../core/state.js";
-import { nuncaProduto, tiraNunca } from "../helpers/offers.js";
-import { ESTOQUE_ID, estoqueDe } from "../helpers/price-math.js";
-import { desenhar, html, travar } from "../shared/lit.js";
-import { beneficiosTodas } from "./benefits.js";
+import { $, toggles } from "../core/boot.js";
+import { everything } from "../core/navigation.js";
+import { DATA, save } from "../core/save.js";
+import { MODE, PETS, state, example, n0, ui } from "../core/state.js";
+import { neverProduct, removeNever } from "../helpers/offers.js";
+import { STOCK_ID, stockOf } from "../helpers/price-math.js";
+import { draw, html, travar } from "../shared/lit.js";
+import { allBenefits } from "./benefits.js";
 import { setCOMB } from "./fuel.js";
-import { pintaLista } from "./list.js";
-import { pintaOfertasTela } from "./offers.js";
-import { pintaPerfil } from "./settings-look.js";
-import { kmProntos } from "./settings-options.js";
+import { renderList } from "./list.js";
+import { renderScreenOffers } from "./offers.js";
+import { renderProfile } from "./settings-look.js";
+import { readyKms } from "./settings-options.js";
 
-var ALVO = {pRestr:function(){ return estado.perfil.restricoes; }, pInt:function(){ return estado.perfil.interesses; },
-  pNunca:function(){ return estado.perfil.nunca; }, dMercado:function(){ return estado.cotidiano.mercado; }, dFarmacia:function(){ return estado.cotidiano.farmacia; }};
+var TARGET = {pRestr:function(){ return state.perfil.restricoes; }, pInt:function(){ return state.perfil.interesses; },
+  pNunca:function(){ return state.perfil.nunca; }, dMercado:function(){ return state.cotidiano.mercado; }, dFarmacia:function(){ return state.cotidiano.farmacia; }};
 $('pNuncaProd').addEventListener('click', function(e){
   var b = e.target.closest('[data-termo]'); if (!b) return;
-  tiraNunca(b.dataset.termo); salvar('“' + b.dataset.termo + '” volta a aparecer'); pintaPerfil(); pintaOfertasTela();
+  removeNever(b.dataset.termo); save('“' + b.dataset.termo + '” volta a aparecer'); renderProfile(); renderScreenOffers();
 });
 $('fNuncaProd').addEventListener('submit', function(e){
   e.preventDefault();
   var inp = $('nuncaProdIn'), t = inp.value.trim();
-  if (!nuncaProduto(t)){ toast('Escreva uma palavra do produto.'); return; }
+  if (!neverProduct(t)){ toast('Escreva uma palavra do produto.'); return; }
   inp.value = '';
-  salvar('Você não vai mais ver ofertas com “' + t + '”'); pintaPerfil(); pintaOfertasTela();
+  save('Você não vai mais ver ofertas com “' + t + '”'); renderProfile(); renderScreenOffers();
 });
 $('v-mais').addEventListener('click', function(e){
   var b = e.target.closest('.pick'); if (!b || !b.parentNode) return;  // O pick que outro ouvinte já desenhou de novo
-  var grupo = b.parentNode.id; if (!ALVO[grupo]) return;
-  alterna(ALVO[grupo](), b.dataset.v);
-  salvar(); tudo();
+  var group = b.parentNode.id; if (!TARGET[group]) return;
+  toggles(TARGET[group](), b.dataset.v);
+  save(); everything();
 });
 // O campo é texto com inputmode="numeric", e o que não é número sai ao digitar
 ['pAdultos', 'pCriancas', 'pBebes', 'pCaes', 'pGatos', 'pOutros'].forEach(function(id){
@@ -42,39 +42,39 @@ $('v-mais').addEventListener('click', function(e){
 });
 ['pAdultos', 'pCriancas', 'pBebes'].forEach(function(id){
   $(id).addEventListener('change', function(){
-    var campo = {pAdultos:'adultos', pCriancas:'criancas', pBebes:'bebes'}[id];
-    estado.perfil[campo] = n0(this.value, 0); this.value = estado.perfil[campo];
-    salvar(); tudo();
+    var field = {pAdultos:'adultos', pCriancas:'criancas', pBebes:'bebes'}[id];
+    state.perfil[field] = n0(this.value, 0); this.value = state.perfil[field];
+    save(); everything();
   });
 });
 PETS.forEach(function(x){
   $(x.campo).addEventListener('change', function(){
-    estado.perfil.pets[x.id] = n0(this.value, 0); this.value = estado.perfil.pets[x.id];
-    salvar(); tudo();
+    state.perfil.pets[x.id] = n0(this.value, 0); this.value = state.perfil.pets[x.id];
+    save(); everything();
   });
 });
-ligaPrazo('estoque', {prontos:ESTOQUE_ID, un:['dia', 'semana', 'mes'], rot:'Espaço para estoque', valor:function(){ return estoqueDe(estado.cotidiano.estoque); },
-  guarda:function(p){ estado.cotidiano.estoque = p.id || p.n + p.un; salvar('Espaço para estoque: ' + prazoTxt(p.n, p.un)); pintaLista(); }});
+enableDueDate('estoque', {prontos:STOCK_ID, un:['dia', 'semana', 'mes'], rot:'Espaço para estoque', valor:function(){ return stockOf(state.cotidiano.estoque); },
+  guarda:function(p){ state.cotidiano.estoque = p.id || p.n + p.un; save('Espaço para estoque: ' + dueDateTxt(p.n, p.un)); renderList(); }});
 
-export function mascara(v){ var d = v.replace(/\D/g, '').slice(0, 8); return d.length > 5 ? d.slice(0, 5) + '-' + d.slice(5) : d; }
+export function mask(v){ var d = v.replace(/\D/g, '').slice(0, 8); return d.length > 5 ? d.slice(0, 5) + '-' + d.slice(5) : d; }
 // O CEP com os 8 números traz a rua, o bairro e a cidade (o api/cep, guardado no servidor e aqui); sem internet, nada aparece e o campo fica à mão.
 // No exemplo, um endereço inventado
-var CEP_END;
-export function enderecoCep(cep, cb){
-  CEP_END = CEP_END || {};
+var CEP_ADDR;
+export function zipAddress(cep, cb){
+  CEP_ADDR = CEP_ADDR || {};
   var d = String(cep || '').replace(/\D/g, '');
   if (d.length !== 8){ cb(null); return; }
-  if (CEP_END[d]){ cb(CEP_END[d]); return; }
-  if (MODO !== 'addon'){ cb(CEP_END[d] = {ok:true, cep:mascara(d), rua:'Rua das Flores', bairro:'Centro', cidade:'Exemplópolis', uf:'SP', endereco:'Rua das Flores, Centro, Exemplópolis - SP'}); return; }
+  if (CEP_ADDR[d]){ cb(CEP_ADDR[d]); return; }
+  if (MODE !== 'addon'){ cb(CEP_ADDR[d] = {ok:true, cep:mask(d), rua:'Rua das Flores', bairro:'Centro', cidade:'Exemplópolis', uf:'SP', endereco:'Rua das Flores, Centro, Exemplópolis - SP'}); return; }
   fetch('api/cep?cep=' + d, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
     var ok = j && (j.ok || j.nada) ? j : null;
-    if (ok) CEP_END[d] = ok;
+    if (ok) CEP_ADDR[d] = ok;
     cb(ok);
   }).catch(function(){ cb(null); });
 }
-export function pintaCepCasa(){
+export function renderHomeCep(){
   var cep = $('cep').value;
-  enderecoCep(cep, function(j){
+  zipAddress(cep, function(j){
     var el = $('cepEnd');
     if (cep !== $('cep').value) return;  // já mudou de novo
     el.textContent = !j ? '' : j.ok ? j.endereco : 'Não achei esse CEP. Confira os números.';
@@ -82,76 +82,76 @@ export function pintaCepCasa(){
     el.hidden = !el.textContent;
   });
 }
-function catsMarcadas(){ return Array.prototype.map.call($('catsCfg').querySelectorAll('.pick[aria-pressed="true"]:not([data-v="postos"])'), function(b){ return b.dataset.v; }); }
+function markedCats(){ return Array.prototype.map.call($('catsCfg').querySelectorAll('.pick[aria-pressed="true"]:not([data-v="postos"])'), function(b){ return b.dataset.v; }); }
 // O CEP (com os 8 números), a distância e os tipos de loja se salvam sozinhos, como as outras opções; o CEP pela metade não vale, e o aviso diz
-function ondeAviso(t){ var m = $('ondeMsg'); m.className = t ? 'hint err' : 'hint'; m.textContent = t || ''; }
-function salvaOnde(avisa, km){
-  var cep = mascara($('cep').value), ok = cep.replace('-', '').length === 8, raio = km || estado.raio_km, cats = catsMarcadas();
-  if (!ok && cep && avisa) ondeAviso('Digite os 8 números do CEP.');
-  else if ($('ondeMsg').classList.contains('err')) ondeAviso('');
-  var novoCep = ok ? cep : estado.cep;
-  if (novoCep === estado.cep && raio === estado.raio_km && cats.join() === (estado.categorias || []).join()) return;
-  if (raio !== estado.raio_km) setCOMB(null);  // A distância dos postos é esta
-  estado.cep = novoCep; estado.raio_km = raio; estado.categorias = cats;
-  salvar(km ? 'Distância salva' : 'Endereço salvo'); tudo();
+function whereNotice(t){ var m = $('ondeMsg'); m.className = t ? 'hint err' : 'hint'; m.textContent = t || ''; }
+function saveWhere(notifies, km){
+  var cep = mask($('cep').value), ok = cep.replace('-', '').length === 8, radius = km || state.raio_km, cats = markedCats();
+  if (!ok && cep && notifies) whereNotice('Digite os 8 números do CEP.');
+  else if ($('ondeMsg').classList.contains('err')) whereNotice('');
+  var newCep = ok ? cep : state.cep;
+  if (newCep === state.cep && radius === state.raio_km && cats.join() === (state.categorias || []).join()) return;
+  if (radius !== state.raio_km) setCOMB(null);  // A distância dos postos é esta
+  state.cep = newCep; state.raio_km = radius; state.categorias = cats;
+  save(km ? 'Distância salva' : 'Endereço salvo'); everything();
 }
-$('cep').addEventListener('input', function(){ this.value = mascara(this.value); if (this.value.length === 9) salvaOnde(false); pintaCepCasa(); });
-$('cep').addEventListener('change', function(){ salvaOnde(true); });
-ligaPrazo('raio', {prontos:kmProntos([1, 2, 5]), un:['km'], ex:3, rot:'Distância em km', valor:function(){ return {n:estado.raio_km, un:'km'}; }, guarda:function(p){ salvaOnde(false, p.n); }});
+$('cep').addEventListener('input', function(){ this.value = mask(this.value); if (this.value.length === 9) saveWhere(false); renderHomeCep(); });
+$('cep').addEventListener('change', function(){ saveWhere(true); });
+enableDueDate('raio', {prontos:readyKms([1, 2, 5]), un:['km'], ex:3, rot:'Distância em km', valor:function(){ return {n:state.raio_km, un:'km'}; }, guarda:function(p){ saveWhere(false, p.n); }});
 $('catsCfg').addEventListener('click', function(e){
   var b = e.target.closest('.pick'); if (!b) return;
-  var liga = b.getAttribute('aria-pressed') !== 'true';
+  var turnsOn = b.getAttribute('aria-pressed') !== 'true';
   if (b.dataset.v === 'postos'){
-    estado.postos = liga; setCOMB(null);
-    if (!liga && ui.maisTela === 'combustivel') ui.maisTela = '';
-    salvar(liga ? 'Postos de combustível ligados' : 'Postos de combustível desligados'); tudo(); return;
+    state.postos = turnsOn; setCOMB(null);
+    if (!turnsOn && ui.maisTela === 'combustivel') ui.maisTela = '';
+    save(turnsOn ? 'Postos de combustível ligados' : 'Postos de combustível desligados'); everything(); return;
   }
-  if (!liga && catsMarcadas().length < 2){ ondeAviso('Marque pelo menos um tipo de loja.'); return; }
-  b.setAttribute('aria-pressed', String(liga));
-  salvaOnde(false);
+  if (!turnsOn && markedCats().length < 2){ whereNotice('Marque pelo menos um tipo de loja.'); return; }
+  b.setAttribute('aria-pressed', String(turnsOn));
+  saveWhere(false);
 });
-$('ondeForm').addEventListener('submit', function(e){ e.preventDefault(); salvaOnde(true); });
+$('ondeForm').addEventListener('submit', function(e){ e.preventDefault(); saveWhere(true); });
 
 // Encontrar lojas: só o mapa, na hora, sem buscar preços
-function encontrarLojas(b, msg, naLojas){
-  if (MODO !== 'addon'){ toast('No Home Assistant, este botão registra as lojas perto de casa pelo mapa.'); return; }
-  var cats = catsMarcadas();
+function locateStores(b, msg, inStores){
+  if (MODE !== 'addon'){ toast('No Home Assistant, este botão registra as lojas perto de casa pelo mapa.'); return; }
+  var cats = markedCats();
   travar(b); msg.className = 'hint'; msg.textContent = 'Procurando as lojas no mapa…';
-  fetch('api/lojas-mapa/atualizar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({raio_km:estado.raio_km, categorias:cats})})
+  fetch('api/lojas-mapa/atualizar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({raio_km:state.raio_km, categorias:cats})})
     .then(function(r){ return r.json(); })
     .then(function(j){
       msg.className = 'hint ' + (j.ok ? 'ok' : 'err');
       if (!j.ok){ b.disabled = false; msg.textContent = j.msg || 'Sem resposta.'; return; }
-      recarrega();
-      var achou = j.msg;
-      var acompanha_ = function(){
+      reloads();
+      var didFind = j.msg;
+      var follows = function(){
         fetch('api/lojas-mapa/teste', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(t){
           if (t.rodando){
-            msg.className = 'hint'; msg.textContent = achou + (t.etapa === 'clubes' ? ' Procurando os benefícios do clube: ' + (t.loja || '') + '…'
+            msg.className = 'hint'; msg.textContent = didFind + (t.etapa === 'clubes' ? ' Procurando os benefícios do clube: ' + (t.loja || '') + '…'
               : ' Testando o preço de cada loja' + (t.total ? ': ' + (t.loja || '') + ' (' + t.atual + ' de ' + t.total + ')' : '') + '…');
-            setTimeout(acompanha_, 2000); return;
+            setTimeout(follows, 2000); return;
           }
           b.disabled = false; msg.className = 'hint ok';
-          desenhar(html`${achou + ' ' + (t.resumo || '')}<span class="row-form msg-bts">${naLojas ? '' : html`<button type="button" class="ghost big" data-ir="lojasSec">${bIc('store')}Ver lojas</button>`}<button type="button" class="ghost big" data-buscar-ja="1">${bIc('search')}Buscar preços agora</button></span>`, msg);
-          recarrega();
-        }).catch(function(){ setTimeout(acompanha_, 4000); });
+          draw(html`${didFind + ' ' + (t.resumo || '')}<span class="row-form msg-bts">${inStores ? '' : html`<button type="button" class="ghost big" data-ir="lojasSec">${bIc('store')}Ver lojas</button>`}<button type="button" class="ghost big" data-buscar-ja="1">${bIc('search')}Buscar preços agora</button></span>`, msg);
+          reloads();
+        }).catch(function(){ setTimeout(follows, 4000); });
       };
-      acompanha_();
+      follows();
     })
-    .catch(function(){ b.disabled = false; msg.className = 'hint err'; msg.textContent = semHA(); });
+    .catch(function(){ b.disabled = false; msg.className = 'hint err'; msg.textContent = noHA(); });
 }
-$('acharLojas').addEventListener('click', function(){ encontrarLojas(this, $('ondeMsg'), false); });
-$('benTodas').addEventListener('click', beneficiosTodas);
-$('acharLojas2').addEventListener('click', function(){ $('lojasAcharMsg').hidden = false; encontrarLojas(this, $('lojasAcharMsg'), true); });
+$('acharLojas').addEventListener('click', function(){ locateStores(this, $('ondeMsg'), false); });
+$('benTodas').addEventListener('click', allBenefits);
+$('acharLojas2').addEventListener('click', function(){ $('lojasAcharMsg').hidden = false; locateStores(this, $('lojasAcharMsg'), true); });
 $('lojasAcharMsg').addEventListener('click', function(e){ if (e.target.closest('[data-buscar-ja]')) $('buscar').click(); });
 
 $('ondeMsg').addEventListener('click', function(e){ if (e.target.closest('[data-buscar-ja]')) $('buscar').click(); });
 
 // ---------- início ---------- O aviso do Exemplo, embaixo do título. A data da última busca saiu da tela
-export function pintaSync(){
-  $('banner').hidden = !exemplo;
-  $('bannerTxt').textContent = MODO !== 'addon'
+export function renderSync(){
+  $('banner').hidden = !example;
+  $('bannerTxt').textContent = MODE !== 'addon'
     ? 'As lojas, os preços e os itens são inventados. No Home Assistant, o Buscar ofertas traz os do seu bairro.'
-    : 'As lojas e os preços daqui são inventados.' + (DADOS.nao_abriu ? '' : (estado.cep ? ' Toque' : ' Salve o CEP e toque') + ' em Buscar ofertas para ver os do seu bairro.');
-  $('bannerAcao').hidden = MODO !== 'addon' || !!estado.cep || !!DADOS.nao_abriu;
+    : 'As lojas e os preços daqui são inventados.' + (DATA.nao_abriu ? '' : (state.cep ? ' Toque' : ' Salve o CEP e toque') + ' em Buscar ofertas para ver os do seu bairro.');
+  $('bannerAcao').hidden = MODE !== 'addon' || !!state.cep || !!DATA.nao_abriu;
 }

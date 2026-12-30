@@ -1,12 +1,12 @@
 // A tela aberta (o WebSocket): quem é, o que pode pedir e as rotas de cada pedido.
 import { ingressUrl } from "../services/home.js";
 import { VERSION } from "../helpers/version.js";
-import { ler as lerNovidades } from "../shared/release-notes.js";
-import { abre } from "../shared/access.js";
+import { read as lerNovidades } from "../shared/release-notes.js";
+import { opens } from "../shared/access.js";
 import { asActor } from "../helpers/actor.js";
 import { SessionBase } from "../shared/session.js";
 import {
-  DEV, SHARE_DIR, store, ha, pedido, dizer, ai, calStates, calWatchers, prefWatchers, homeWatchers, mandaHome, soQuemAdministra,
+  DEV, SHARE_DIR, store, ha, request, say, ai, calStates, calWatchers, prefWatchers, homeWatchers, sendHome, adminsOnly,
 } from "../services/context.js";
 import { gerencia, home } from "../services/wiring.js";
 import { registryState, loadStates, registry } from "../services/calendars.js";
@@ -20,10 +20,10 @@ import { footballRoutes } from "./football.js";
 
 // ------------------------------------------------------------------ browser side
 
-const NOVIDADES = lerNovidades(); // o CHANGELOG.md não muda com o app aberto
+const NEWS_ITEMS = lerNovidades(); // o CHANGELOG.md não muda com o app aberto
 
 /** O que só quem administra o Home Assistant faz (shared/admin-only.js): Restaurar, Começar do zero e, a chave dos voos e a do futebol (o Importar é no /api/import). */
-const SO_QUEM_ADMINISTRA = { "cronologia/versions/restore": "restaurar", "cronologia/backups/restore": "restaurar", "cronologia/data/reset": "zerar", "cronologia/voos/chave": "chaves", "cronologia/football/key": "chaves" };
+const ADMINS_ONLY = { "cronologia/versions/restore": "restaurar", "cronologia/backups/restore": "restaurar", "cronologia/data/reset": "zerar", "cronologia/voos/chave": "chaves", "cronologia/football/key": "chaves" };
 
 export class Session extends SessionBase {
   constructor(ws, headers) {
@@ -36,23 +36,23 @@ export class Session extends SessionBase {
   pedido(fn) {
     // the Extrato of the placar says who did it: the person of this Home Assistant user
     const person = home.personOfUser(this.user.id, this.user.name) || this.user.name || "";
-    return asActor({ by: home.participant(person) || person }, () => pedido(fn));
+    return asActor({ by: home.participant(person) || person }, () => request(fn));
   }
   falhou(id, type, err) {
-    this.error(id, err.code || "failed", dizer(err));
+    this.error(id, err.code || "failed", say(err));
   }
 
   /** A pessoa abre este outro app da casa? */
   abre(app) {
-    return abre(SHARE_DIR, app, this.user.id);
+    return opens(SHARE_DIR, app, this.user.id);
   }
 
   get rotas() {
-    return ROTAS;
+    return ROUTE_LIST;
   }
   async recusa(type) {
     // Restaurar e começar do zero, só quem administra
-    return Object.hasOwn(SO_QUEM_ADMINISTRA, type) ? soQuemAdministra(this.user.id, SO_QUEM_ADMINISTRA[type]) : null;
+    return Object.hasOwn(ADMINS_ONLY, type) ? adminsOnly(this.user.id, ADMINS_ONLY[type]) : null;
   }
 }
 
@@ -64,7 +64,7 @@ export const sessionRoutes = {
 
   // O Sobre › Novidades da versão, o que o CHANGELOG.md diz
   "cronologia/novidades"(id) {
-    return this.result(id, { versoes: NOVIDADES });
+    return this.result(id, { versoes: NEWS_ITEMS });
   },
 
   async "cronologia/bootstrap"(id) {
@@ -89,7 +89,7 @@ export const sessionRoutes = {
   "cronologia/home/subscribe"(id) {
     const w = this.watch(homeWatchers, id);
     this.result(id);
-    if (home.index) mandaHome(w, home.index);
+    if (home.index) sendHome(w, home.index);
     else home.changed();
     gerencia.refresh().catch(() => {});
     return;
@@ -119,4 +119,4 @@ export const sessionRoutes = {
   },
 };
 
-export const ROTAS = { ...sessionRoutes, ...checkRoutes, ...eventRoutes, ...scoreRoutes, ...taskRoutes, ...dataRoutes, ...aiRoutes, ...alertRoutes, ...healthRoutes, ...flightRoutes, ...footballRoutes, ...calendarRoutes };
+export const ROUTE_LIST = { ...sessionRoutes, ...checkRoutes, ...eventRoutes, ...scoreRoutes, ...taskRoutes, ...dataRoutes, ...aiRoutes, ...alertRoutes, ...healthRoutes, ...flightRoutes, ...footballRoutes, ...calendarRoutes };

@@ -22,11 +22,11 @@ Path(f"{data}/cronologia.json").write_text(json.dumps({"app": {"people": {"Rex":
 procs = [subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)]
 time.sleep(0.6)
 env = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-with open(f"{data}/app.log", "w") as saida:
-    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=saida, stderr=subprocess.STDOUT))
+with open(f"{data}/app.log", "w") as exit_:
+    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=exit_, stderr=subprocess.STDOUT))
 time.sleep(1.3)
 
-REGUA = """((novo, ref) => {
+RULER = """((novo, ref) => {
   const acha = (s, r = document) => { const e = r.querySelector(s); if (e) return e;
     for (const h of r.querySelectorAll('*')) if (h.shadowRoot) { const x = acha(s, h.shadowRoot); if (x) return x; }
     return null; };
@@ -40,7 +40,7 @@ REGUA = """((novo, ref) => {
   const A = med(a), B = med(b);
   return Object.keys(A).filter(k => A[k] !== B[k]).map(k => `${k}: ${A[k]} ≠ ${B[k]} (referência)`);
 })"""
-LARGURA = """(() => {
+WIDTH = """(() => {
   const W = document.documentElement.clientWidth, fora = [], cortados = [];
   const rola = (e) => { for (let p = e.parentElement; p; p = p.parentElement || p.getRootNode().host)
     if (/(auto|scroll|hidden)/.test(getComputedStyle(p).overflowX)) return true; return false; };
@@ -53,20 +53,20 @@ LARGURA = """(() => {
   return { passa: document.documentElement.scrollWidth > W, fora: fora.slice(0, 10), cortados };
 })()"""
 # o tema: a cor do app, o fundo da tela e o da janela (não mudam com a cor da pessoa)
-TEMA = """(el) => { const r = el.renderRoot, c = getComputedStyle(el), s = r.querySelector('.sheet');
+THEME = """(el) => { const r = el.renderRoot, c = getComputedStyle(el), s = r.querySelector('.sheet');
   return [c.getPropertyValue('--rv-accent').trim(), getComputedStyle(r.querySelector('.app, main, .page') || el).backgroundColor, s ? getComputedStyle(s).backgroundColor : ''] }"""
-INTEGRACAO = f"{data}/share/cronologia/integracao.json"
-def pessoas():
+INTEGRATION = f"{data}/share/cronologia/integracao.json"
+def people_list():
     try:
-        return {p["nome"]: p for p in json.loads(Path(INTEGRACAO).read_text(encoding="utf-8")).get("pessoas", [])}
+        return {p["nome"]: p for p in json.loads(Path(INTEGRATION).read_text(encoding="utf-8")).get("pessoas", [])}
     except Exception:
         return {}
 
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        for w, esquema in ((390, "light"), (1280, "dark")):
-            pg = await b.new_page(viewport={"width": w, "height": 900}, device_scale_factor=1, color_scheme=esquema)
+        for w, schema in ((390, "light"), (1280, "dark")):
+            pg = await b.new_page(viewport={"width": w, "height": 900}, device_scale_factor=1, color_scheme=schema)
             pg.set_default_timeout(8000)
             errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -75,9 +75,9 @@ async def main():
             go = lambda path: a.evaluate("(el, p) => el._go(p)", path)
             # ---- o integracao.json: todos, com a cor da paleta; a Aurora no lilás do calendário dela
             for _ in range(40):
-                if "Aurora" in pessoas(): break
+                if "Aurora" in people_list(): break
                 await pg.wait_for_timeout(250)
-            ps = pessoas()
+            ps = people_list()
             check(set(ps) >= {"Aurora", "Davi", "Rex"} and all(x["cor"] for x in ps.values()), f"{w}px: pessoas no integracao.json, com a cor ({ {k: v['cor'] for k, v in ps.items()} })")
             check(ps.get("Aurora", {}).get("cor") == "lilas" and ps.get("Rex", {}).get("pet") is True, f"{w}px: a Aurora no lilás do calendário; o Rex é pet")
             # ---- Mais › Família: o avatar na cor e o campo Cor da janela da pessoa
@@ -85,7 +85,7 @@ async def main():
             av = lambda n: a.locator(".person-row", has_text=n).locator(".avatar.pc").first
             bg_aurora = await av("Aurora").evaluate("(e) => getComputedStyle(e).backgroundColor")
             check(bg_aurora.replace(" ", "").startswith("rgba(185,155,255"), f"{w}px: o avatar da Aurora tingido de lilás ({bg_aurora})")
-            tema0 = await a.evaluate(TEMA)
+            theme0 = await a.evaluate(THEME)
             await a.locator(".person-row", has_text="Davi").click(); await pg.wait_for_timeout(400)
             check(await a.locator(".sheet .sheet-head h3", has_text="Editar Davi").count() == 1, f"{w}px: a janela Editar Davi (1.221.0)")
             check(await a.locator(".sheet .tag-swatches .tsw").count() == 12, f"{w}px: as 12 cores")
@@ -95,28 +95,28 @@ async def main():
             bg_davi = await av("Davi").evaluate("(e) => getComputedStyle(e).backgroundColor")
             check(bg_davi.replace(" ", "").startswith("rgba(255,119,169"), f"{w}px: o avatar do Davi em rosa ({bg_davi})")
             for _ in range(40):
-                if pessoas().get("Davi", {}).get("cor") == "rosa": break
+                if people_list().get("Davi", {}).get("cor") == "rosa": break
                 await pg.wait_for_timeout(250)
-            check(pessoas().get("Davi", {}).get("cor") == "rosa", f"{w}px: o Davi em rosa no integracao.json")
+            check(people_list().get("Davi", {}).get("cor") == "rosa", f"{w}px: o Davi em rosa no integracao.json")
             await pg.screenshot(path=f"{SP}/shots/crpc-{w}-familia.png", full_page=True)
             # ---- Quem toma, num remédio novo: o botão da pessoa na cor; marcado, o fundo tingido e a borda na cor
             await a.evaluate("(el) => el._openKindForm({ kind: 'remedio' })"); await pg.wait_for_timeout(600)
             davi = a.locator(".sheet .pick.person.list", has_text="Davi").first
-            antes = await davi.evaluate("(e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e.querySelector('.avatar')).backgroundColor]")
-            check(antes[0] in ("rgba(0, 0, 0, 0)", "transparent") and antes[1].replace(" ", "").startswith("rgba(255,119,169"), f"{w}px: Davi sem marcar: o fundo do app, o avatar em rosa ({antes})")
-            rg = await pg.evaluate(REGUA + "(%r, %r)" % (".sheet .pick.person.list:not(.on)", ".sheet .chip-row > .pick:not(.person):not(.on)"))
+            before = await davi.evaluate("(e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e.querySelector('.avatar')).backgroundColor]")
+            check(before[0] in ("rgba(0, 0, 0, 0)", "transparent") and before[1].replace(" ", "").startswith("rgba(255,119,169"), f"{w}px: Davi sem marcar: o fundo do app, o avatar em rosa ({before})")
+            rg = await pg.evaluate(RULER + "(%r, %r)" % (".sheet .pick.person.list:not(.on)", ".sheet .chip-row > .pick:not(.person):not(.on)"))
             # o avatar (22 px, como antes) fica no lugar do ícone: a régua sem o «icone», e o avatar medido à parte
             rg = [x for x in rg if not x.startswith("icone:")]
             check(rg == [], f"{w}px: a régua do botão de pessoa contra o outro botão de escolha da janela {rg}")
-            lado = await davi.evaluate("(e) => Math.round(e.querySelector('.avatar').getBoundingClientRect().width)")
-            check(lado == 22, f"{w}px: o avatar de 22 px no lugar do ícone ({lado})")
+            side = await davi.evaluate("(e) => Math.round(e.querySelector('.avatar').getBoundingClientRect().width)")
+            check(side == 22, f"{w}px: o avatar de 22 px no lugar do ícone ({side})")
             await davi.click(); await pg.wait_for_timeout(300)
-            depois = await davi.evaluate("(e) => { const c = getComputedStyle(e); return [c.backgroundColor, c.borderTopColor, c.color, e.className] }")
-            check(depois[0].replace(" ", "").startswith("rgba(255,119,169") and depois[1].replace(" ", "") == "rgb(255,119,169)" and " on" in depois[3], f"{w}px: Davi marcado: o fundo tingido e a borda em rosa ({depois})")
-            tema1 = await a.evaluate(TEMA)
-            check(tema0[0] == tema1[0] and tema0[1] == tema1[1], f"{w}px: o tema não muda ({tema0} → {tema1})")
-            larg = await pg.evaluate(LARGURA)
-            check(not larg["passa"] and not larg["cortados"], f"{w}px: nada passa da largura nem corta {larg}")
+            after = await davi.evaluate("(e) => { const c = getComputedStyle(e); return [c.backgroundColor, c.borderTopColor, c.color, e.className] }")
+            check(after[0].replace(" ", "").startswith("rgba(255,119,169") and after[1].replace(" ", "") == "rgb(255,119,169)" and " on" in after[3], f"{w}px: Davi marcado: o fundo tingido e a borda em rosa ({after})")
+            theme1 = await a.evaluate(THEME)
+            check(theme0[0] == theme1[0] and theme0[1] == theme1[1], f"{w}px: o tema não muda ({theme0} → {theme1})")
+            wid = await pg.evaluate(WIDTH)
+            check(not wid["passa"] and not wid["cortados"], f"{w}px: nada passa da largura nem corta {wid}")
             await pg.screenshot(path=f"{SP}/shots/crpc-{w}-quem-toma.png")
             await a.evaluate("(el) => el._closeSheet && el._closeSheet()"); await pg.wait_for_timeout(300)
             check(not errs, f"{w}px: no page errors {errs}")

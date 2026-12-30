@@ -1,97 +1,97 @@
 /* A tela Agora. */
-import { aplicaDobras } from "../components/folds.js";
-import { PROCURADOS } from "../components/nav.js";
-import { abreAdd } from "../components/window.js";
+import { appliesFolds } from "../components/folds.js";
+import { SEARCHED_ONES } from "../components/nav.js";
+import { openAdd } from "../components/window.js";
 import { $, arr, brl } from "../core/boot.js";
-import { abrirMais, irPara, porQue } from "../core/navigation.js";
-import { DADOS, acompanha } from "../core/save.js";
-import { D, G, ROTULO_TAG, estado, exemplo, setFiltro, ui } from "../core/state.js";
-import { salvarUI } from "../core/theme.js";
-import { dataBR, diasAte, hojeSP, norm } from "../helpers/format.js";
-import { escondida } from "../helpers/offers.js";
-import { itemDe, precosDe, ritmo } from "../helpers/price-math.js";
+import { openMore, goTo, whyIs } from "../core/navigation.js";
+import { DATA, isTracking } from "../core/save.js";
+import { D, G, LABEL_TAG, state, example, setFilter, ui } from "../core/state.js";
+import { saveUI } from "../core/theme.js";
+import { brDate, daysUntil, todaySP, norm } from "../helpers/format.js";
+import { hidden } from "../helpers/offers.js";
+import { itemOf, pricesOf, pace } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
-import { desenhar, desenhoSvg, html, nothing } from "../shared/lit.js";
-import { melhorTamanho, nomeCurto, qtdDe } from "./compare.js";
-import { meusCupons } from "./coupons.js";
-import { paraComprar } from "./lists.js";
-import { pintaOfertasTela } from "./offers.js";
-import { calculaRoteiro, economiaPlano, paradasTxt } from "./route.js";
-import { abreSecao } from "./speak.js";
+import { draw, desenhoSvg, html, nothing } from "../shared/lit.js";
+import { bestSize, shortName, qtyOf } from "./compare.js";
+import { myCoupons } from "./coupons.js";
+import { toBuy } from "./lists.js";
+import { renderScreenOffers } from "./offers.js";
+import { computeRoute, economiaPlan, stopsTxt } from "./route.js";
+import { openSection } from "./speak.js";
 
 // ===== Abertura: oportunidades de economia =====
-function oportunidades(){
+function opportunities(){
   var o = {total:0, itens:[], acabando:0, acabandoNomes:[], paraVoce:0, cupom:null, tam:[], rot:null};
-  estado.lista.filter(paraComprar).forEach(function(it){  // a lista aberta (com as listas ligadas), sem o já comprado
-    var p = precosDe(it.produto), r = ritmo(it.compras), mt = p.length ? melhorTamanho(it, r, p) : null;
-    var n = qtdDe(it);
+  state.lista.filter(toBuy).forEach(function(it){  // a lista aberta (com as listas ligadas), sem o já comprado
+    var p = pricesOf(it.produto), r = pace(it.compras), mt = p.length ? bestSize(it, r, p) : null;
+    var n = qtyOf(it);
     // Como no cartão do item, nunca contra um parecido
-    if (p.length > 1 && !p[1].parecido && p[1].v - p[0].v > 0.004){ o.total += (p[1].v - p[0].v) * n; o.itens.push({nome:nomeCurto(it.produto), e:(p[1].v - p[0].v) * n}); }  // em relação à segunda opção
-    if (r.dias != null && r.dias <= 3){ o.acabando++; o.acabandoNomes.push(nomeCurto(it.produto)); }
-    if (mt && mt.economia > 0) o.tam.push({nome:nomeCurto(it.produto), e:mt.economia});
+    if (p.length > 1 && !p[1].parecido && p[1].v - p[0].v > 0.004){ o.total += (p[1].v - p[0].v) * n; o.itens.push({nome:shortName(it.produto), e:(p[1].v - p[0].v) * n}); }  // em relação à segunda opção
+    if (r.dias != null && r.dias <= 3){ o.acabando++; o.acabandoNomes.push(shortName(it.produto)); }
+    if (mt && mt.economia > 0) o.tam.push({nome:shortName(it.produto), e:mt.economia});
   });
-  var c = estado.lista.filter(paraComprar).length ? calculaRoteiro(true) : {};
-  if (c.rec && c.rec.pl.ids.length) o.rot = {n:c.rec.pl.ids.length, ids:c.rec.pl.ids, online:c.rec.pl.online.length > 0, eco:economiaPlano(c.rec.pl), total:c.rec.pl.custo};
+  var c = state.lista.filter(toBuy).length ? computeRoute(true) : {};
+  if (c.rec && c.rec.pl.ids.length) o.rot = {n:c.rec.pl.ids.length, ids:c.rec.pl.ids, online:c.rec.pl.online.length > 0, eco:economiaPlan(c.rec.pl), total:c.rec.pl.custo};
   D.categorias.forEach(function(c){
-    if (estado.categorias.indexOf(c.id) < 0) return;
-    arr(c.ofertas).forEach(function(of){ if (acompanha(of.rede) && !escondida(of) && !of.site_novo && porQue(of)) o.paraVoce++; });
-    meusCupons(c.id).concat(arr(c.cupons)).forEach(function(k){
-      if ((!k.meu && (!acompanha(k.rede) || !k.codigo || k.status !== 'confirmado')) || !k.valido_ate) return;
-      var n = diasAte(k.valido_ate);
+    if (state.categorias.indexOf(c.id) < 0) return;
+    arr(c.ofertas).forEach(function(of){ if (isTracking(of.rede) && !hidden(of) && !of.site_novo && whyIs(of)) o.paraVoce++; });
+    myCoupons(c.id).concat(arr(c.cupons)).forEach(function(k){
+      if ((!k.meu && (!isTracking(k.rede) || !k.codigo || k.status !== 'confirmado')) || !k.valido_ate) return;
+      var n = daysUntil(k.valido_ate);
       if (n >= 0 && n <= 10 && (!o.cupom || n < o.cupom.n)) o.cupom = {c:k, n:n, cat:c.id};
     });
   });
   return o;
 }
 var SVG = function(d){ return html`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`; };
-var ICONE = {
+var ICON_DEFAULT = {
   rota:SVG(desenhoSvg(icons.ROUTE)),
   caixa:SVG(desenhoSvg(icons.BOX)),
   relogio:SVG(desenhoSvg(icons.CLOCK)),
   etiqueta:SVG(desenhoSvg(icons.TAG)),
   cupom:SVG(desenhoSvg(icons.TICKET))
 };
-function linhaOpp(tipo, ir, cat, icone, titulo, sub, valor, rotulo){
-  return html`<button type="button" class="opp${tipo ? ' ' + tipo : ''}" data-ir="${ir}" data-cat=${cat || nothing}><span
-    class="opp-ic">${icone}</span><span
-    class="opp-txt"><b>${titulo}</b>${sub ? html`<small>${sub}</small>` : ''}</span><span
-    class="opp-val num"><strong>${valor}</strong><small>${rotulo}</small></span><svg
+function oppRow(kind, goTo, cat, iconName, title, sub, value, label){
+  return html`<button type="button" class="opp${kind ? ' ' + kind : ''}" data-ir="${goTo}" data-cat=${cat || nothing}><span
+    class="opp-ic">${iconName}</span><span
+    class="opp-txt"><b>${title}</b>${sub ? html`<small>${sub}</small>` : ''}</span><span
+    class="opp-val num"><strong>${value}</strong><small>${label}</small></span><svg
     class="opp-seta" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_RIGHT)}</svg></button>`;
 }
 // nada em nenhuma lista, no Histórico nem na Reposição, nada marcado nas listas e o perfil como veio (1 adulto, nada mais)
-function novoDeVerdade(){
-  var p = estado.perfil || {}, pets = p.pets || {};
-  return !estado.lista.length && !arr(estado.historico).length && !arr(estado.reposicao).length
-    && !estado.listas.some(function(l){ return arr(l.comprados).length; })
+function reallyNew(){
+  var p = state.perfil || {}, pets = p.pets || {};
+  return !state.lista.length && !arr(state.historico).length && !arr(state.reposicao).length
+    && !state.listas.some(function(l){ return arr(l.comprados).length; })
     && (Number(p.adultos) || 0) <= 1 && !Number(p.criancas) && !Number(p.bebes)
     && !Object.keys(pets).some(function(k){ return Number(pets[k]) > 0; })
     && !['restricoes', 'interesses', 'nunca', 'nunca_produtos'].some(function(k){ return arr(p[k]).length; });
 }
 // O cupom sem economia para somar diz por quê. O «Toque em Buscar…» saía também depois da busca, com um preço só em cada item
-function cupomSemValor(){
-  var l = estado.lista.filter(paraComprar);
+function couponWithoutValue(){
+  var l = state.lista.filter(toBuy);
   if (!l.length) return 'Farmácias, mercados e pet shops perto de casa';
-  var semP = arr((D.relatorio || {}).sem_preco).map(norm);
-  var buscou = !exemplo && l.some(function(it){ var k = norm(it.produto); return itemDe(it.produto) || PROCURADOS[k] || semP.indexOf(k) >= 0; });
-  if (!buscou) return 'Toque em Buscar para descobrir quanto dá para economizar na sua lista';
-  var mais = Math.max.apply(null, l.map(function(it){ return precosDe(it.produto).filter(function(x){ return !x.parecido; }).length; }));
-  return !mais ? 'Nenhum item da sua lista tem preço nas lojas que você acompanha' : mais === 1 ? 'Nenhum item da sua lista tem preço em mais de uma loja'
+  var noP = arr((D.relatorio || {}).sem_preco).map(norm);
+  var didSearch = !example && l.some(function(it){ var k = norm(it.produto); return itemOf(it.produto) || SEARCHED_ONES[k] || noP.indexOf(k) >= 0; });
+  if (!didSearch) return 'Toque em Buscar para descobrir quanto dá para economizar na sua lista';
+  var more = Math.max.apply(null, l.map(function(it){ return pricesOf(it.produto).filter(function(x){ return !x.parecido; }).length; }));
+  return !more ? 'Nenhum item da sua lista tem preço nas lojas que você acompanha' : more === 1 ? 'Nenhum item da sua lista tem preço em mais de uma loja'
     : 'Os itens da sua lista custam o mesmo nas lojas';
 }
-export function pintaHero(){
-  var o = oportunidades();
-  $('heroData').textContent = dataBR(hojeSP());
+export function renderHero(){
+  var o = opportunities();
+  $('heroData').textContent = brDate(todaySP());
   // O Vamos começar é só para quem começa: lista vazia e nada no Histórico (limpar a lista leva tudo para lá). Só na instalação nova de verdade (o
-  // novoDeVerdade)
-  $('comecar').hidden = !!DADOS.nao_abriu || !novoDeVerdade();
+  // reallyNew)
+  $('comecar').hidden = !!DATA.nao_abriu || !reallyNew();
   // o passo certo primeiro. Com o CEP salvo, é o primeiro item, e o do CEP vira o resto do perfil (as pessoas e os pets)
-  var temCep = !!estado.cep, cepB = $('comecarCep'), itemB = $('comecarItem');
-  $('comecarTxt').textContent = temCep ? 'Adicione o que vocês compram sempre, como café ou sabão.' : 'Salve o CEP: é com ele que o EconomIA acha as lojas perto de casa.';
-  $('comecarCepTxt').textContent = temCep ? 'Preencher o perfil' : 'Salvar o CEP';
-  cepB.className = temCep ? 'ghost big' : 'btn'; itemB.className = temCep ? 'btn nova' : 'ghost big';
-  cepB.parentNode.insertBefore(temCep ? itemB : cepB, cepB.parentNode.firstChild);
+  var hasCep = !!state.cep, cepB = $('comecarCep'), itemB = $('comecarItem');
+  $('comecarTxt').textContent = hasCep ? 'Adicione o que vocês compram sempre, como café ou sabão.' : 'Salve o CEP: é com ele que o EconomIA acha as lojas perto de casa.';
+  $('comecarCepTxt').textContent = hasCep ? 'Preencher o perfil' : 'Salvar o CEP';
+  cepB.className = hasCep ? 'ghost big' : 'btn'; itemB.className = hasCep ? 'btn nova' : 'ghost big';
+  cepB.parentNode.insertBefore(hasCep ? itemB : cepB, cepB.parentNode.firstChild);
   $('heroItens').hidden = true;
-  desenhar(nothing, $('heroItens'));
+  draw(nothing, $('heroItens'));
   if (o.total > 0){
     $('heroK').textContent = 'Economia possível';
     $('heroValor').textContent = brl.format(o.total);
@@ -100,31 +100,31 @@ export function pintaHero(){
   } else {
     $('heroK').textContent = 'Bem-vindo ao';
     $('heroValor').textContent = 'EconomIA';
-    $('heroSub').textContent = cupomSemValor();
+    $('heroSub').textContent = couponWithoutValue();
     $('heroSub').hidden = false;
   }
   $('heroValor').style.setProperty('--letras', $('heroValor').textContent.length);
-  var chips = [], somaTam = o.tam.reduce(function(s_, t){ return s_ + t.e; }, 0);
-  var nomes = function(l){ return l.length > 2 ? l.slice(0, 2).join(', ') + ' e mais ' + (l.length - 2) : l.join(' e '); };
-  if (o.rot) chips.push(linhaOpp('', 'roteiro', '', ICONE.rota, 'Roteiro em ' + paradasTxt(o.rot.n), nomes(o.rot.ids.map(function(id){ return G[id].nome; })) + (o.rot.online ? ' + online' : ''), o.rot.eco > 0 ? brl.format(o.rot.eco) : brl.format(o.rot.total), o.rot.eco > 0 ? 'economia' : 'total'));
-  if (o.tam.length) chips.push(linhaOpp('', 'itens', '', ICONE.caixa, 'Melhor tamanho', 'Compensa em ' + nomes(o.tam.map(function(t){ return t.nome; })), brl.format(somaTam), 'economia'));
-  if (o.acabando) chips.push(linhaOpp('warn', 'itens', '', ICONE.relogio, o.acabando > 1 ? 'Itens acabando' : 'Item acabando', nomes(o.acabandoNomes), String(o.acabando), o.acabando > 1 ? 'itens' : 'item'));
-  if (o.paraVoce) chips.push(linhaOpp('neutro', 'ofertas', '', ICONE.etiqueta, 'Ofertas para você', estado.perfil.interesses.length ? 'Combinam com ' + nomes(estado.perfil.interesses.map(function(t){ return ROTULO_TAG[t] || t; })) : 'Combinam com o perfil da casa', String(o.paraVoce), o.paraVoce > 1 ? 'ofertas' : 'oferta'));
-  if (o.cupom) chips.push(linhaOpp('deal', 'ofertas', o.cupom.cat, ICONE.cupom, o.cupom.c.codigo ? 'Cupom ' + o.cupom.c.codigo : 'Seu cupom', G[o.cupom.c.rede].nome + ' · ' + o.cupom.c.beneficio, o.cupom.n === 0 ? 'Hoje' : o.cupom.n + (o.cupom.n > 1 ? ' dias' : ' dia'), o.cupom.n === 0 ? 'vence' : 'para vencer'));
+  var chips = [], sumSize = o.tam.reduce(function(s_, t){ return s_ + t.e; }, 0);
+  var names = function(l){ return l.length > 2 ? l.slice(0, 2).join(', ') + ' e mais ' + (l.length - 2) : l.join(' e '); };
+  if (o.rot) chips.push(oppRow('', 'roteiro', '', ICON_DEFAULT.rota, 'Roteiro em ' + stopsTxt(o.rot.n), names(o.rot.ids.map(function(id){ return G[id].nome; })) + (o.rot.online ? ' + online' : ''), o.rot.eco > 0 ? brl.format(o.rot.eco) : brl.format(o.rot.total), o.rot.eco > 0 ? 'economia' : 'total'));
+  if (o.tam.length) chips.push(oppRow('', 'itens', '', ICON_DEFAULT.caixa, 'Melhor tamanho', 'Compensa em ' + names(o.tam.map(function(t){ return t.nome; })), brl.format(sumSize), 'economia'));
+  if (o.acabando) chips.push(oppRow('warn', 'itens', '', ICON_DEFAULT.relogio, o.acabando > 1 ? 'Itens acabando' : 'Item acabando', names(o.acabandoNomes), String(o.acabando), o.acabando > 1 ? 'itens' : 'item'));
+  if (o.paraVoce) chips.push(oppRow('neutro', 'ofertas', '', ICON_DEFAULT.etiqueta, 'Ofertas para você', state.perfil.interesses.length ? 'Combinam com ' + names(state.perfil.interesses.map(function(t){ return LABEL_TAG[t] || t; })) : 'Combinam com o perfil da casa', String(o.paraVoce), o.paraVoce > 1 ? 'ofertas' : 'oferta'));
+  if (o.cupom) chips.push(oppRow('deal', 'ofertas', o.cupom.cat, ICON_DEFAULT.cupom, o.cupom.c.codigo ? 'Cupom ' + o.cupom.c.codigo : 'Seu cupom', G[o.cupom.c.rede].nome + ' · ' + o.cupom.c.beneficio, o.cupom.n === 0 ? 'Hoje' : o.cupom.n + (o.cupom.n > 1 ? ' dias' : ' dia'), o.cupom.n === 0 ? 'vence' : 'para vencer'));
   // O cabeçalho das Oportunidades
-  desenhar(chips.length ? html`<div class="sec-head opps-h"><h2 id="h-opps"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TARGET)}</svg></span>Oportunidades</h2></div>${chips}` : '', $('heroChips'));
+  draw(chips.length ? html`<div class="sec-head opps-h"><h2 id="h-opps"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TARGET)}</svg></span>Oportunidades</h2></div>${chips}` : '', $('heroChips'));
   $('heroChips').hidden = !chips.length;
-  aplicaDobras();  // As Oportunidades fecham pelo título, como os outros cartões
+  appliesFolds();  // As Oportunidades fecham pelo título, como os outros cartões
 }
 document.addEventListener('click', function(e){
   var b = e.target.closest('[data-ir]'); if (!b) return;
-  var ir = b.dataset.ir;
-  if (ir === 'itens'){ $('wish').scrollIntoView({behavior:'smooth', block:'start'}); return; }
-  if (ir === 'lojasSec'){ abrirMais('lojas'); return; }
-  if (ir === 'cupons'){ abreSecao($('cupMeus')); abrirMais('lojas', null, 'h-contas'); return; }  // O Mandar print
-  if (ir === 'importar'){ abrirMais('config', 'dados', 'h-imp'); return; }
-  if (ir === 'mais'){ abrirMais('config', 'casa'); return; }  // Salvar o CEP, Preencher o perfil
-  if (ir === 'item'){ abreAdd(); return; }
-  if (b.dataset.cat){ ui.aba = b.dataset.cat; salvarUI(); setFiltro('todas'); pintaOfertasTela(); }
-  irPara(ir); window.scrollTo(0, 0);
+  var openAt = b.dataset.ir;
+  if (openAt === 'itens'){ $('wish').scrollIntoView({behavior:'smooth', block:'start'}); return; }
+  if (openAt === 'lojasSec'){ openMore('lojas'); return; }
+  if (openAt === 'cupons'){ openSection($('cupMeus')); openMore('lojas', null, 'h-contas'); return; }  // O Mandar print
+  if (openAt === 'importar'){ openMore('config', 'dados', 'h-imp'); return; }
+  if (openAt === 'mais'){ openMore('config', 'casa'); return; }  // Salvar o CEP, Preencher o perfil
+  if (openAt === 'item'){ openAdd(); return; }
+  if (b.dataset.cat){ ui.aba = b.dataset.cat; saveUI(); setFilter('todas'); renderScreenOffers(); }
+  goTo(openAt); window.scrollTo(0, 0);
 });

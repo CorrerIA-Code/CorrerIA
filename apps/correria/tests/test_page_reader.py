@@ -10,7 +10,7 @@ import types
 import unittest
 import unittest.mock as mock
 
-from tests.base import RAIZ, lido, pasta_temp
+from tests.base import ROOT, read_data, temp_folder
 from tests.fake_devtools import FakeChrome
 from tests.fake_sites import HOME_IP, OTHER_IP, SHOP_IP, Site, internet_of
 from integrations import page_gate as G
@@ -130,14 +130,14 @@ class TheGate(unittest.TestCase):
             self.assertEqual(self.get(SHOP), b"")
 
     def test_the_test_mode_opens_this_computer(self):
-        with mock.patch.object(internet, "REDE_LOCAL_TESTE", True):
+        with mock.patch.object(internet, "LOCAL_TEST_NETWORK", True):
             self.assertTrue(self.get(f"http://127.0.0.1:{self.site.port}/").endswith(b"da loja"))
             self.assertEqual(R.check_address("http://127.0.0.1:1234/"), "http://127.0.0.1:1234/")
 
 
 class TheReading(unittest.TestCase):
     def setUp(self):
-        self.folder, self.logs = pasta_temp(self), []
+        self.folder, self.logs = temp_folder(self), []
         for target, name, value in ((tempfile, "tempdir", self.folder), (R, "QUIET", 0), (R, "SETTLED", 0.3)):
             p = mock.patch.object(target, name, value)
             p.start()
@@ -285,7 +285,7 @@ class TheContainer(unittest.TestCase):
     """O que o AppArmor e a imagem prometem. A prova com o perfil ligado é o tests/running.sh, na ação Publicar."""
 
     def test_the_profile_sees_nothing_of_the_house(self):
-        text = lido(os.path.join(RAIZ, "apparmor.txt"))
+        text = read_data(os.path.join(ROOT, "apparmor.txt"))
         block = text.split("  profile reader ", 1)[1].split("\n  }", 1)[0]
         rules = [line.strip() for line in block.splitlines()[1:] if line.strip() and not line.strip().startswith("#")]
         allowed, denied = [r for r in rules if not r.startswith("deny ")], " ".join(r for r in rules if r.startswith("deny "))
@@ -301,6 +301,6 @@ class TheContainer(unittest.TestCase):
         self.assertIn(f"  {R.PROGRAM} cx -> reader,\n", text)
 
     def test_the_image_has_the_user(self):
-        docker = lido(os.path.join(RAIZ, "Dockerfile.amd64"))
+        docker = read_data(os.path.join(ROOT, "Dockerfile.amd64"))
         self.assertRegex(docker, rf"useradd --system [^\n]*--shell /usr/sbin/nologin {R.USER};")
         self.assertIn(f"test -x {R.PROGRAM}", docker)

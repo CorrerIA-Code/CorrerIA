@@ -10,9 +10,9 @@ import urllib.parse
 import xml.etree.ElementTree as ET
 
 from shared import payment_codes, receipt_portals
-from shared.strip_ids import sem_ids
+from shared.strip_ids import without_ids
 
-PALAVRAS_ITEM = (
+ITEM_WORDS = (
     "pano copa", "pano de prato", "jarra", "pote", "potes", "conj.potes", "conjunto de potes",
     "panela", "frigideira", "copo", "copos", "taca", "taça", "prato", "talher", "garfo", "faca",
     "colher", "toalha", "travesseiro", "lencol", "lençol", "cobertor", "edredom", "lampada", "lâmpada",
@@ -29,7 +29,7 @@ PALAVRAS_ITEM = (
     "sensor ", "placa ", "memoria ram", "memória ram", "gabinete", "fonte atx", "nobreak",
 )
 
-PALAVRAS_CONSUMIVEL = (
+CONSUMABLE_WORDS = (
     "racao", "ração", "petisco", "areia higien", "tapete higien", "detergente", "sabao", "sabão",
     "amaciante", "desinfetante", "agua sanitaria", "água sanitária", "papel higien", "papel toalha",
     "guardanapo", "shampoo", "xampu", "condicionador", "sabonete", "creme dental", "pasta de dente",
@@ -42,17 +42,17 @@ PALAVRAS_CONSUMIVEL = (
     "filtro de água", "refil ", "saco de lixo", "esponja", "alcool", "álcool",
 )
 
-SIGLAS_CURTAS = {"KG", "G", "MG", "ML", "L", "UN", "CX", "PC", "PCT", "LT", "GF", "LED", "USB", "HDMI", "UV", "TV", "HD", "SSD", "PET", "BOV", "FGO", "SC", "RS", "PR", "SP", "RJ", "MG"}
-PREPOSICOES = {"de", "da", "do", "das", "dos", "e", "em", "com", "sem", "para", "por", "a", "ao", "na", "no"}
-UNIDADES_DISCRETAS = {"UN", "UND", "UNID", "CX", "PC", "PÇ", "PCT", "FR", "LT", "GF", "FD", "DZ", "PT", "EMB", "BD", "SC"}
-URL_NOTA_RE = re.compile(r"(nfce|nfe|sefaz|sef\.|fazenda\.|sat\.sef|svrs|dfe\.|sefin|sefa\.|danfe)", re.I)
+SHORT_ACRONYMS = {"KG", "G", "MG", "ML", "L", "UN", "CX", "PC", "PCT", "LT", "GF", "LED", "USB", "HDMI", "UV", "TV", "HD", "SSD", "PET", "BOV", "FGO", "SC", "RS", "PR", "SP", "RJ", "MG"}
+PREPOSITIONS = {"de", "da", "do", "das", "dos", "e", "em", "com", "sem", "para", "por", "a", "ao", "na", "no"}
+DISCRETE_UNITS = {"UN", "UND", "UNID", "CX", "PC", "PÇ", "PCT", "FR", "LT", "GF", "FD", "DZ", "PT", "EMB", "BD", "SC"}
+INVOICE_URL_RE = re.compile(r"(nfce|nfe|sefaz|sef\.|fazenda\.|sat\.sef|svrs|dfe\.|sefin|sefa\.|danfe)", re.I)
 
 def _sa(s) -> str:
     s = unicodedata.normalize("NFKD", str(s or "").lower())
     return " ".join("".join(c for c in s if not unicodedata.combining(c)).split())
 
 
-def regras_ignorar(v) -> list:
+def ignore_rules(v) -> list:
     """A lista do Nunca controlar: um NCM (de 2 a 8 números: vale para os que começam com ele), um EAN (de 12 a 14 números, o código de barras
     inteiro) ou um pedaço do nome. Até 100, cada um com até 60 letras, sem repetir."""
     out = []
@@ -66,27 +66,27 @@ def regras_ignorar(v) -> list:
     return out[:100]
 
 
-def ignorado(it, regras) -> str:
+def ignored(it, rule_list) -> str:
     """A regra do Nunca controlar que pega este item da nota ('' se nenhuma)."""
     ncm = re.sub(r"\D", "", str((it or {}).get("ncm") or ""))
     ean = re.sub(r"\D", "", str((it or {}).get("ean") or ""))
-    nomes = " | ".join(_sa((it or {}).get(k)) for k in ("nome", "nome_original"))
-    for r in regras or []:
+    names = " | ".join(_sa((it or {}).get(k)) for k in ("nome", "nome_original"))
+    for r in rule_list or []:
         if r.isdigit() and len(r) >= 12:  # O EAN, o código inteiro
             if ean and ean.lstrip("0") == r.lstrip("0"):
                 return r
         elif r.isdigit():
             if ncm and ncm.startswith(r):
                 return r
-        elif re.search(r"(?<![a-z0-9])" + re.escape(_sa(r)), nomes):
+        elif re.search(r"(?<![a-z0-9])" + re.escape(_sa(r)), names):
             return r
     return ""
 
 
-def marcar_ignorados(itens, regras) -> int:
+def mark_ignored(items, rule_list) -> int:
     n = 0
-    for it in itens or []:
-        r = ignorado(it, regras)
+    for it in items or []:
+        r = ignored(it, rule_list)
         if r:
             it["ignorado"] = r
             n += 1
@@ -95,16 +95,16 @@ def marcar_ignorados(itens, regras) -> int:
     return n
 
 
-def ean_valido(cod) -> str:
+def valid_ean(code_id) -> str:
     """Confere se um código é um GTIN/EAN válido (8, 12, 13 ou 14 dígitos com dígito verificador GS1). Normaliza GTIN-14 com zero à esquerda (ex.
     0789… usado na SEFAZ) para EAN-13."""
-    dig = re.sub(r"\D", "", str(cod or ""))
+    dig = re.sub(r"\D", "", str(code_id or ""))
     if len(dig) not in (8, 12, 13, 14) or dig == "0" * len(dig):
         return ""
-    soma = 0
+    total = 0
     for i, ch in enumerate(reversed(dig[:-1])):
-        soma += int(ch) * (3 if i % 2 == 0 else 1)
-    dv = (10 - (soma % 10)) % 10
+        total += int(ch) * (3 if i % 2 == 0 else 1)
+    dv = (10 - (total % 10)) % 10
     if dv != int(dig[-1]):
         return ""
     if len(dig) == 14 and dig.startswith("0"):
@@ -112,13 +112,13 @@ def ean_valido(cod) -> str:
     return dig
 
 
-def eh_url_nota(url):
+def is_invoice_url(url):
     """Diz se um endereço parece ser de portal de consulta de NFC-e ou NF-e."""
     u = str(url or "").strip()
-    return bool(u.startswith(("http://", "https://")) and URL_NOTA_RE.search(u))
+    return bool(u.startswith(("http://", "https://")) and INVOICE_URL_RE.search(u))
 
 
-def _url_segura(url):
+def _safe_url(url):
     p = urllib.parse.urlparse(url)
     if p.scheme not in ("http", "https") or not p.hostname:
         raise ValueError("Endereço inválido. Cole um link http:// ou https:// da nota fiscal.")
@@ -155,23 +155,23 @@ def access_key(text):
     return m[0] if m and (m[0].isdigit() or key_digit_ok(m[0])) else ""
 
 
-def normalizar_destino(texto):
+def normalize_destination(text):
     """Recebe o link do QR Code ou a chave de acesso, de 44 letras e números (NF-e 55 ou NFC-e 65), e devolve {url, chave, modelo}."""
-    t = " ".join(str(texto or "").split())
+    t = " ".join(str(text or "").split())
     if not t:
         raise ValueError("Cole o link do QR Code ou a chave de 44 caracteres da nota.")
     if re.match(r"^https?://", t, re.I):
-        url = _url_segura(t)
+        url = _safe_url(t)
         m = _KEY.search(url.upper())
-        chave = access_key(m[0]) if m else ""
-        modelo = chave[20:22] if len(chave) == 44 else ("55" if "nfe.fazenda.gov.br" in url.lower() else "")
-        return {"url": url, "chave": chave, "modelo": modelo}
-    chave = access_key(t)
-    if chave:
-        uf, modelo = chave[:2], chave[20:22]
-        if modelo == "55":
-            return {"url": receipt_portals.national(), "chave": chave, "modelo": "55"}
-        return {"url": receipt_portals.of_state(uf), "chave": chave, "modelo": modelo}
+        key = access_key(m[0]) if m else ""
+        model = key[20:22] if len(key) == 44 else ("55" if "nfe.fazenda.gov.br" in url.lower() else "")
+        return {"url": url, "chave": key, "modelo": model}
+    key = access_key(t)
+    if key:
+        uf, model = key[:2], key[20:22]
+        if model == "55":
+            return {"url": receipt_portals.national(), "chave": key, "modelo": "55"}
+        return {"url": receipt_portals.of_state(uf), "chave": key, "modelo": model}
     raise ValueError("Cole o link inteiro do QR Code (https://…) ou a chave de 44 caracteres da nota.")
 
 
@@ -187,423 +187,423 @@ def _num_br(txt):
         return None
 
 
-def limpar_nome(nome):
+def sanitize_name(name):
     """Transforma nomes em CAIXA ALTA de cupom fiscal em texto legível, preservando siglas e medidas."""
-    t = " ".join(str(nome or "").split())
+    t = " ".join(str(name or "").split())
     if not t:
         return ""
-    letras = [c for c in t if c.isalpha()]
-    if not letras or sum(1 for c in letras if c.isupper()) / len(letras) < 0.75:
+    letters = [c for c in t if c.isalpha()]
+    if not letters or sum(1 for c in letters if c.isupper()) / len(letters) < 0.75:
         return t[:140]
-    palavras = t.split(" ")
+    words = t.split(" ")
     out = []
-    for i, w in enumerate(palavras):
-        limpa = re.sub(r"[^A-Za-zÀ-ÿ0-9]", "", w)
-        up = limpa.upper()
-        if up in SIGLAS_CURTAS or re.match(r"^\d+[A-Z]{1,3}$", up):
+    for i, w in enumerate(words):
+        clean = re.sub(r"[^A-Za-zÀ-ÿ0-9]", "", w)
+        up = clean.upper()
+        if up in SHORT_ACRONYMS or re.match(r"^\d+[A-Z]{1,3}$", up):
             out.append(w.upper())
-        elif i > 0 and w.lower() in PREPOSICOES:
+        elif i > 0 and w.lower() in PREPOSITIONS:
             out.append(w.lower())
         else:
             out.append(w.capitalize())
     return " ".join(out)[:140]
 
 
-def sugerir_destino(nome, modelo=""):
-    s = " " + str(nome or "").lower() + " "
-    if str(modelo or "") == "55":
-        for kw in PALAVRAS_CONSUMIVEL:
+def suggest_destination(name, model=""):
+    s = " " + str(name or "").lower() + " "
+    if str(model or "") == "55":
+        for kw in CONSUMABLE_WORDS:
             if kw in s:
                 return "consumivel"
         return "item"
-    for kw in PALAVRAS_ITEM:
+    for kw in ITEM_WORDS:
         if kw in s:
             return "item"
     return "consumivel"
 
 
-def _agrupar_itens(itens):
-    agrupados, por_chave = [], {}
-    for it in itens:
-        cod = str(it.get("ean") or it.get("codigo") or "").strip()
-        un = str(it.get("un") or "UN").upper().strip() or "UN"
+def _group_items(items):
+    grouped, by_key = [], {}
+    for it in items:
+        code_id = str(it.get("ean") or it.get("codigo") or "").strip()
+        unit = str(it.get("un") or "UN").upper().strip() or "UN"
         pu = round(float(it.get("preco_unit") or 0), 4)
-        chave = (cod, str(it.get("nome_original") or "").upper(), un, pu) if cod and un in UNIDADES_DISCRETAS else None
-        if chave and chave in por_chave:
-            dest = por_chave[chave]
+        key = (code_id, str(it.get("nome_original") or "").upper(), unit, pu) if code_id and unit in DISCRETE_UNITS else None
+        if key and key in by_key:
+            dest = by_key[key]
             dest["qtd"] = round(dest["qtd"] + float(it["qtd"]), 3)
             dest["preco_total"] = round(dest["preco_total"] + float(it["preco_total"]), 2)
         else:
-            copia = dict(it)
-            agrupados.append(copia)
-            if chave:
-                por_chave[chave] = copia
-    return agrupados
+            backup = dict(it)
+            grouped.append(backup)
+            if key:
+                by_key[key] = backup
+    return grouped
 
 
-def _finalizar_item(nome_orig, codigo="", ean="", qtd=1.0, un="UN", preco_unit=0.0, preco_total=0.0, modelo="", ncm=""):
-    orig = " ".join(str(nome_orig or "").split())
+def _finish_item(orig_name, code="", ean="", qty_count=1.0, unit="UN", unit_price=0.0, total_price=0.0, model="", ncm=""):
+    orig = " ".join(str(orig_name or "").split())
     if not orig:
         return None
-    orig, saiu = sem_ids(orig)  # Muita loja escreve o IMEI ou a série no nome do produto
+    orig, has_left = without_ids(orig)  # Muita loja escreve o IMEI ou a série no nome do produto
     orig = orig or "Item da nota"
-    q = round(float(qtd), 3) if qtd and qtd > 0 else 1.0
+    q = round(float(qty_count), 3) if qty_count and qty_count > 0 else 1.0
     if q == int(q):
         q = int(q)
-    pu = round(float(preco_unit or 0), 2)
-    pt = round(float(preco_total or 0), 2)
+    pu = round(float(unit_price or 0), 2)
+    pt = round(float(total_price or 0), 2)
     if not pt and pu:
         pt = round(pu * float(q), 2)
     if not pu and pt and q:
         pu = round(pt / float(q), 2)
-    ean_ok = ean_valido(ean) or ean_valido(codigo)
+    ean_ok = valid_ean(ean) or valid_ean(code)
     return {
-        "nome": limpar_nome(orig),
+        "nome": sanitize_name(orig),
         "nome_original": orig[:160],
-        "codigo": str(codigo or "").strip()[:40],
+        "codigo": str(code or "").strip()[:40],
         "ean": ean_ok,
         "qtd": q,
-        "un": (str(un or "UN").strip().upper() or "UN")[:10],
+        "un": (str(unit or "UN").strip().upper() or "UN")[:10],
         "preco_unit": pu,
         "preco_total": pt,
-        "destino": sugerir_destino(orig, modelo=modelo),
-        **({"tirei": saiu} if saiu else {}),  # o que saiu do nome, para a tela dizer; não vai para a nota guardada
+        "destino": suggest_destination(orig, model=model),
+        **({"tirei": has_left} if has_left else {}),  # o que saiu do nome, para a tela dizer; não vai para a nota guardada
         **({"ncm": re.sub(r"\D", "", str(ncm))[:8]} if re.sub(r"\D", "", str(ncm or "")) else {}),
     }
 
 
-def parse_xml(conteudo):
+def parse_xml(content):
     """Lê um XML oficial de NF-e ou NFC-e (nfeProc / NFe / infNFe)."""
-    txt = str(conteudo or "").strip()
+    txt = str(content or "").strip()
     if "<!DOCTYPE" in txt.upper() or "<!ENTITY" in txt.upper():
         raise ValueError("XML com declarações externas não é aceito.")
     try:
-        raiz = ET.fromstring(txt)
+        root = ET.fromstring(txt)
     except ET.ParseError as e:
         raise ValueError("Não consegui ler este XML. Baixe o arquivo da nota de novo.") from e
 
     def tag(el):
         return el.tag.rsplit("}", 1)[-1] if isinstance(el.tag, str) else ""
 
-    def achar(el, caminho):
-        atual = el
-        for parte in caminho.split("/"):
-            if atual is None:
+    def find(el, full_path):
+        current = el
+        for part in full_path.split("/"):
+            if current is None:
                 return None
-            atual = next((c for c in atual if tag(c) == parte), None)
-        return atual
+            current = next((c for c in current if tag(c) == part), None)
+        return current
 
-    def txt_de(el, caminho):
-        n = achar(el, caminho)
+    def txt_of(el, full_path):
+        n = find(el, full_path)
         return " ".join((n.text or "").split()) if n is not None and n.text else ""
 
-    inf = next((el for el in raiz.iter() if tag(el) == "infNFe"), None)
+    inf = next((el for el in root.iter() if tag(el) == "infNFe"), None)
     if inf is None:
         raise ValueError("Este XML não é de uma nota fiscal.")
 
-    chave = access_key(str(inf.attrib.get("Id") or "").removeprefix("NFe"))
-    emit = achar(inf, "emit")
-    ide = achar(inf, "ide")
-    tot = achar(inf, "total/ICMSTot")
-    emitente = txt_de(emit, "xFant") or txt_de(emit, "xNome")
-    cnpj = txt_de(emit, "CNPJ")
+    key = access_key(str(inf.attrib.get("Id") or "").removeprefix("NFe"))
+    emit = find(inf, "emit")
+    ide = find(inf, "ide")
+    tot = find(inf, "total/ICMSTot")
+    emitter = txt_of(emit, "xFant") or txt_of(emit, "xNome")
+    cnpj = txt_of(emit, "CNPJ")
     if len(cnpj) == 14:
         cnpj = f"{cnpj[:2]}.{cnpj[2:5]}.{cnpj[5:8]}/{cnpj[8:12]}-{cnpj[12:]}"
-    dh = txt_de(ide, "dhEmi") or txt_de(ide, "dEmi")
-    data_br = f"{dh[8:10]}/{dh[5:7]}/{dh[:4]}" if re.match(r"^\d{4}-\d{2}-\d{2}", dh) else dh[:10]
-    numero = txt_de(ide, "nNF")
-    serie = txt_de(ide, "serie")
-    modelo = txt_de(ide, "mod") or (chave[20:22] if len(chave) == 44 else "")
-    total = _num_br(txt_de(tot, "vNF")) or 0.0
-    pag = achar(inf, "pag/detPag")
-    pagamento = payment_codes.read(txt_de(pag, "tPag"), txt_de(pag, "card/tBand")) if pag is not None else {"meio": "", "rotulo": ""}
+    dh = txt_of(ide, "dhEmi") or txt_of(ide, "dEmi")
+    br_date = f"{dh[8:10]}/{dh[5:7]}/{dh[:4]}" if re.match(r"^\d{4}-\d{2}-\d{2}", dh) else dh[:10]
+    number = txt_of(ide, "nNF")
+    series = txt_of(ide, "serie")
+    model = txt_of(ide, "mod") or (key[20:22] if len(key) == 44 else "")
+    total = _num_br(txt_of(tot, "vNF")) or 0.0
+    page_no = find(inf, "pag/detPag")
+    payment = payment_codes.read(txt_of(page_no, "tPag"), txt_of(page_no, "card/tBand")) if page_no is not None else {"meio": "", "rotulo": ""}
 
-    itens = []
+    items = []
     for det in (c for c in inf if tag(c) == "det"):
-        prod = achar(det, "prod")
+        prod = find(det, "prod")
         if prod is None:
             continue
-        ean = txt_de(prod, "cEAN")
+        ean = txt_of(prod, "cEAN")
         if ean.upper() == "SEM GTIN":
             ean = ""
-        item = _finalizar_item(
-            txt_de(prod, "xProd"),
-            codigo=txt_de(prod, "cProd"),
+        item = _finish_item(
+            txt_of(prod, "xProd"),
+            code=txt_of(prod, "cProd"),
             ean=ean,
-            qtd=_num_br(txt_de(prod, "qCom")) or 1.0,
-            un=txt_de(prod, "uCom") or "UN",
-            preco_unit=_num_br(txt_de(prod, "vUnCom")) or 0.0,
-            preco_total=_num_br(txt_de(prod, "vProd")) or 0.0,
-            modelo=modelo,
-            ncm=txt_de(prod, "NCM"),
+            qty_count=_num_br(txt_of(prod, "qCom")) or 1.0,
+            unit=txt_of(prod, "uCom") or "UN",
+            unit_price=_num_br(txt_of(prod, "vUnCom")) or 0.0,
+            total_price=_num_br(txt_of(prod, "vProd")) or 0.0,
+            model=model,
+            ncm=txt_of(prod, "NCM"),
         )
         if item:
-            itens.append(item)
-    if not itens:
+            items.append(item)
+    if not items:
         raise ValueError("Nenhum item encontrado no XML da nota.")
-    itens = _agrupar_itens(itens)
+    items = _group_items(items)
     if not total:
-        total = round(sum(i["preco_total"] for i in itens), 2)
+        total = round(sum(i["preco_total"] for i in items), 2)
     return {
         "origem": "xml",
-        "modelo": modelo,
-        "emitente": limpar_nome(emitente) or "Estabelecimento",
+        "modelo": model,
+        "emitente": sanitize_name(emitter) or "Estabelecimento",
         "cnpj": cnpj,
-        "data": data_br,
-        "numero": numero,
-        "serie": serie,
-        "chave": chave,
+        "data": br_date,
+        "numero": number,
+        "serie": series,
+        "chave": key,
         "total": round(total, 2),
-        "pagamento": pagamento,
-        "qtd_linhas": len(itens),
-        "itens": itens,
+        "pagamento": payment,
+        "qtd_linhas": len(items),
+        "itens": items,
     }
 
 
 _VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
 
 
-class _ParserDanfeHtml(HTMLParser):
+class _DanfeHtmlParser(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.emitente = ""
-        self.chave = ""
+        self.emitter = ""
+        self.key = ""
         self.total = None
-        self.itens = []
-        self.texto_tudo = []
-        self._em_script = False
-        self._pilha = []
-        self._em_tabela = False
+        self.items = []
+        self.all_text = []
+        self._in_script = False
+        self._battery = []
+        self._in_table = False
         self._tab_prof = 0
-        self._tr_atual = None
-        self._span_alvo = None
+        self._current_tr = None
+        self._target_span = None
         self._buf = []
 
-    def _tem_classe(self, attrs, *nomes):
+    def _has_class(self, attrs, *names):
         cls = set((attrs.get("class") or "").split())
-        return any(n in cls for n in nomes)
+        return any(n in cls for n in names)
 
     def handle_starttag(self, tag, attrs_list):
         attrs = dict(attrs_list)
         t = tag.lower()
         if t in ("script", "style"):
-            self._em_script = True
+            self._in_script = True
             return
         if t in _VOID_TAGS:
             return
-        self._pilha.append(t)
+        self._battery.append(t)
         aid = attrs.get("id") or ""
         if t == "table" and (aid in ("tabResult", "myTable") or "tabResult" in aid):
-            self._em_tabela = True
-            self._tab_prof = len(self._pilha)
-        elif t == "tr" and (self._em_tabela or aid.lower().startswith("item")):
-            self._tr_atual = {"nome": "", "cod": "", "qtd": "", "un": "", "unit": "", "valor": ""}
-        elif self._tr_atual is not None and t in ("span", "td"):
-            if self._tem_classe(attrs, "txtTit", "txtTit2") and not self._tr_atual["nome"]:
-                self._span_alvo, self._buf = "nome", []
-            elif self._tem_classe(attrs, "RCod"):
-                self._span_alvo, self._buf = "cod", []
-            elif self._tem_classe(attrs, "Rqtd"):
-                self._span_alvo, self._buf = "qtd", []
-            elif self._tem_classe(attrs, "RUN"):
-                self._span_alvo, self._buf = "un", []
-            elif self._tem_classe(attrs, "RvlUnit"):
-                self._span_alvo, self._buf = "unit", []
-            elif self._tem_classe(attrs, "valor"):
-                self._span_alvo, self._buf = "valor", []
-        elif not self.emitente and (aid == "u20" or self._tem_classe(attrs, "txtTopo")):
-            self._span_alvo, self._buf = "emitente", []
-        elif not self.chave and self._tem_classe(attrs, "chave"):
-            self._span_alvo, self._buf = "chave", []
-        elif self.total is None and self._tem_classe(attrs, "txtMax"):
-            self._span_alvo, self._buf = "total", []
+            self._in_table = True
+            self._tab_prof = len(self._battery)
+        elif t == "tr" and (self._in_table or aid.lower().startswith("item")):
+            self._current_tr = {"nome": "", "cod": "", "qtd": "", "un": "", "unit": "", "valor": ""}
+        elif self._current_tr is not None and t in ("span", "td"):
+            if self._has_class(attrs, "txtTit", "txtTit2") and not self._current_tr["nome"]:
+                self._target_span, self._buf = "nome", []
+            elif self._has_class(attrs, "RCod"):
+                self._target_span, self._buf = "cod", []
+            elif self._has_class(attrs, "Rqtd"):
+                self._target_span, self._buf = "qtd", []
+            elif self._has_class(attrs, "RUN"):
+                self._target_span, self._buf = "un", []
+            elif self._has_class(attrs, "RvlUnit"):
+                self._target_span, self._buf = "unit", []
+            elif self._has_class(attrs, "valor"):
+                self._target_span, self._buf = "valor", []
+        elif not self.emitter and (aid == "u20" or self._has_class(attrs, "txtTopo")):
+            self._target_span, self._buf = "emitente", []
+        elif not self.key and self._has_class(attrs, "chave"):
+            self._target_span, self._buf = "chave", []
+        elif self.total is None and self._has_class(attrs, "txtMax"):
+            self._target_span, self._buf = "total", []
 
     def handle_endtag(self, tag):
         t = tag.lower()
         if t in ("script", "style"):
-            self._em_script = False
+            self._in_script = False
             return
         if t in _VOID_TAGS:
             return
-        if self._span_alvo and t in ("span", "div", "td"):
+        if self._target_span and t in ("span", "div", "td"):
             val = " ".join("".join(self._buf).split())
-            if self._span_alvo == "emitente" and val:
-                self.emitente = val
-            elif self._span_alvo == "chave" and val:
-                self.chave = access_key(val) or self.chave
-            elif self._span_alvo == "total" and val:
+            if self._target_span == "emitente" and val:
+                self.emitter = val
+            elif self._target_span == "chave" and val:
+                self.key = access_key(val) or self.key
+            elif self._target_span == "total" and val:
                 self.total = _num_br(val)
-            elif self._tr_atual is not None and self._span_alvo in self._tr_atual and val:
-                self._tr_atual[self._span_alvo] = val
-            self._span_alvo, self._buf = None, []
-        if t == "tr" and self._tr_atual is not None:
-            r = self._tr_atual
+            elif self._current_tr is not None and self._target_span in self._current_tr and val:
+                self._current_tr[self._target_span] = val
+            self._target_span, self._buf = None, []
+        if t == "tr" and self._current_tr is not None:
+            r = self._current_tr
             if r["nome"]:
-                self.itens.append(r)
-            self._tr_atual = None
-        if self._em_tabela and len(self._pilha) == self._tab_prof and t == "table":
-            self._em_tabela = False
-        if self._pilha:
-            self._pilha.pop()
+                self.items.append(r)
+            self._current_tr = None
+        if self._in_table and len(self._battery) == self._tab_prof and t == "table":
+            self._in_table = False
+        if self._battery:
+            self._battery.pop()
 
     def handle_data(self, data):
-        if self._em_script:
+        if self._in_script:
             return
-        if self._span_alvo:
+        if self._target_span:
             self._buf.append(data)
         if data.strip():
-            self.texto_tudo.append(data.strip())
+            self.all_text.append(data.strip())
 
 
-class _ParserNfePortalHtml(HTMLParser):
+class _NfePortalHtmlParser(HTMLParser):
     """Lê o HTML da consulta pública de NF-e (modelo 55) do Portal Nacional (nfe.fazenda.gov.br — #Prod)."""
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.itens = []
-        self.pares = []  # (label, span_val) globais para emitente/cnpj/data/total/chave
-        self._em_script = False
-        self._em_prod = False
+        self.items = []
+        self.pairs = []  # (label, span_val) globais para emitente/cnpj/data/total/chave
+        self._in_script = False
+        self._in_prod = False
         self._prod_prof = 0
-        self._pilha = []
-        self._modo_tab = ""  # "toggle" | "toggable"
+        self._battery = []
+        self._tab_mode = ""  # "toggle" | "toggable"
         self._tab_prof = 0
-        self._atual = None
-        self._td_alvo = None
-        self._em_label = False
-        self._em_span = False
+        self._current = None
+        self._td_target = None
+        self._in_label = False
+        self._in_span = False
         self._lbl_buf = []
         self._val_buf = []
-        self._ultimo_lbl = ""
+        self._last_lbl = ""
 
     def handle_starttag(self, tag, attrs_list):
         attrs = dict(attrs_list)
         t = tag.lower()
         if t in ("script", "style"):
-            self._em_script = True
+            self._in_script = True
             return
         if t in _VOID_TAGS:
             return
-        self._pilha.append(t)
+        self._battery.append(t)
         aid = attrs.get("id") or ""
         cls = set((attrs.get("class") or "").split())
         if aid == "Prod":
-            self._em_prod = True
-            self._prod_prof = len(self._pilha)
-        if t == "table" and self._em_prod:
+            self._in_prod = True
+            self._prod_prof = len(self._battery)
+        if t == "table" and self._in_prod:
             if "toggle" in cls:
-                self._modo_tab, self._tab_prof = "toggle", len(self._pilha)
-                self._atual = {"nome": "", "qtd": "", "un": "", "valor": "", "codigo": "", "ean": "", "unit": "", "ncm": ""}
-            elif "toggable" in cls and self.itens:
-                self._modo_tab, self._tab_prof = "toggable", len(self._pilha)
-                self._atual = self.itens[-1]
-        elif self._modo_tab == "toggle" and self._atual is not None and t == "td":
-            for c, campo in (("fixo-prod-serv-descricao", "nome"), ("fixo-prod-serv-qtd", "qtd"),
+                self._tab_mode, self._tab_prof = "toggle", len(self._battery)
+                self._current = {"nome": "", "qtd": "", "un": "", "valor": "", "codigo": "", "ean": "", "unit": "", "ncm": ""}
+            elif "toggable" in cls and self.items:
+                self._tab_mode, self._tab_prof = "toggable", len(self._battery)
+                self._current = self.items[-1]
+        elif self._tab_mode == "toggle" and self._current is not None and t == "td":
+            for c, field in (("fixo-prod-serv-descricao", "nome"), ("fixo-prod-serv-qtd", "qtd"),
                              ("fixo-prod-serv-uc", "un"), ("fixo-prod-serv-vb", "valor")):
                 if c in cls:
-                    self._td_alvo, self._val_buf = campo, []
+                    self._td_target, self._val_buf = field, []
                     break
         elif t == "label":
-            self._em_label, self._lbl_buf = True, []
-        elif t == "span" and not self._td_alvo:
-            self._em_span, self._val_buf = True, []
+            self._in_label, self._lbl_buf = True, []
+        elif t == "span" and not self._td_target:
+            self._in_span, self._val_buf = True, []
 
     def handle_endtag(self, tag):
         t = tag.lower()
         if t in ("script", "style"):
-            self._em_script = False
+            self._in_script = False
             return
         if t in _VOID_TAGS:
             return
-        if t == "td" and self._td_alvo and self._atual is not None:
+        if t == "td" and self._td_target and self._current is not None:
             val = " ".join("".join(self._val_buf).split())
             if val:
-                self._atual[self._td_alvo] = val
-            self._td_alvo, self._val_buf = None, []
-        elif t == "label" and self._em_label:
-            self._ultimo_lbl = " ".join("".join(self._lbl_buf).split())
-            self._em_label, self._lbl_buf = False, []
-        elif t == "span" and self._em_span:
+                self._current[self._td_target] = val
+            self._td_target, self._val_buf = None, []
+        elif t == "label" and self._in_label:
+            self._last_lbl = " ".join("".join(self._lbl_buf).split())
+            self._in_label, self._lbl_buf = False, []
+        elif t == "span" and self._in_span:
             val = " ".join("".join(self._val_buf).split())
-            self._em_span, self._val_buf = False, []
-            if self._ultimo_lbl and val:
-                lbl_l = self._ultimo_lbl.lower()
-                if self._modo_tab == "toggable" and self._atual is not None:
+            self._in_span, self._val_buf = False, []
+            if self._last_lbl and val:
+                lbl_l = self._last_lbl.lower()
+                if self._tab_mode == "toggable" and self._current is not None:
                     if "ean comercial" in lbl_l:
-                        self._atual["ean"] = val
-                    elif "ean tribut" in lbl_l and (not self._atual.get("ean") or str(self._atual.get("ean")).upper() == "SEM GTIN"):
-                        self._atual["ean"] = val
+                        self._current["ean"] = val
+                    elif "ean tribut" in lbl_l and (not self._current.get("ean") or str(self._current.get("ean")).upper() == "SEM GTIN"):
+                        self._current["ean"] = val
                     elif "código do produto" in lbl_l or "codigo do produto" in lbl_l:
-                        self._atual["codigo"] = val
+                        self._current["codigo"] = val
                     elif "código ncm" in lbl_l or "codigo ncm" in lbl_l or lbl_l == "ncm":  # Para o Nunca controlar
-                        self._atual["ncm"] = val
+                        self._current["ncm"] = val
                     elif "valor unitário de comercialização" in lbl_l or "valor unitario de comercializacao" in lbl_l:
-                        self._atual["unit"] = val
+                        self._current["unit"] = val
                 else:
-                    self.pares.append((lbl_l, val))
-                self._ultimo_lbl = ""
-        if t == "table" and self._modo_tab and len(self._pilha) == self._tab_prof:
-            if self._modo_tab == "toggle" and self._atual and self._atual["nome"]:
-                self.itens.append(self._atual)
-            self._modo_tab, self._atual = "", None
-        if self._em_prod and len(self._pilha) == self._prod_prof:
-            self._em_prod = False
-        if self._pilha:
-            self._pilha.pop()
+                    self.pairs.append((lbl_l, val))
+                self._last_lbl = ""
+        if t == "table" and self._tab_mode and len(self._battery) == self._tab_prof:
+            if self._tab_mode == "toggle" and self._current and self._current["nome"]:
+                self.items.append(self._current)
+            self._tab_mode, self._current = "", None
+        if self._in_prod and len(self._battery) == self._prod_prof:
+            self._in_prod = False
+        if self._battery:
+            self._battery.pop()
 
     def handle_data(self, data):
-        if self._em_script:
+        if self._in_script:
             return
-        if self._td_alvo or self._em_span:
+        if self._td_target or self._in_span:
             self._val_buf.append(data)
-        elif self._em_label:
+        elif self._in_label:
             self._lbl_buf.append(data)
 
 
 def parse_html(html, url=""):
     """Lê o HTML renderizado de uma página pública de NFC-e (XSLT 2.07) ou NF-e (Portal Nacional)."""
-    bruto = str(html or "")
-    if not bruto.strip():
+    raw = str(html or "")
+    if not raw.strip():
         raise ValueError("A página aberta está vazia.")
-    p = _ParserDanfeHtml()
-    p.feed(bruto)
-    texto = " ".join(p.texto_tudo)
+    p = _DanfeHtmlParser()
+    p.feed(raw)
+    text = " ".join(p.all_text)
 
-    modelo = ""
-    emitente = p.emitente
-    chave = p.chave
+    model = ""
+    emitter = p.emitter
+    key = p.key
     total_html = p.total
     cnpj_extra, data_extra, num_extra, ser_extra = "", "", "", ""
-    pag_meio_txt, pag_band_txt = "", ""
-    itens = []
-    for r in p.itens:
+    pay_method_txt, pay_brand_txt = "", ""
+    items = []
+    for r in p.items:
         m_cod = re.search(r"(\d+)", r["cod"])
-        m_qtd = re.search(r"(\d[\d.,]*)", r["qtd"])
-        un = re.sub(r"^UN\s*:\s*", "", r["un"], flags=re.I).strip() or "UN"
+        m_qty = re.search(r"(\d[\d.,]*)", r["qtd"])
+        unit = re.sub(r"^UN\s*:\s*", "", r["un"], flags=re.I).strip() or "UN"
         m_unit = re.search(r"(\d[\d.,]*)", r["unit"])
         m_val = re.search(r"(\d[\d.,]*)", r["valor"])
-        item = _finalizar_item(
+        item = _finish_item(
             r["nome"],
-            codigo=m_cod.group(1) if m_cod else "",
-            qtd=_num_br(m_qtd.group(1)) if m_qtd else 1.0,
-            un=un,
-            preco_unit=_num_br(m_unit.group(1)) if m_unit else 0.0,
-            preco_total=_num_br(m_val.group(1)) if m_val else 0.0,
-            modelo="65",
+            code=m_cod.group(1) if m_cod else "",
+            qty_count=_num_br(m_qty.group(1)) if m_qty else 1.0,
+            unit=unit,
+            unit_price=_num_br(m_unit.group(1)) if m_unit else 0.0,
+            total_price=_num_br(m_val.group(1)) if m_val else 0.0,
+            model="65",
         )
         if item:
-            itens.append(item)
+            items.append(item)
 
-    if itens:
-        modelo = "65"
+    if items:
+        model = "65"
     else:
         # Tenta o formato detalhado (Portal Nacional da NF-e 55 e consulta detalhada da NFC-e 65, ex. SC)
-        pn = _ParserNfePortalHtml()
-        pn.feed(bruto)
-        if pn.itens:
-            modelo_pn = ""
-            for lbl, val in pn.pares:
-                if not emitente and ("nome / razão social" in lbl or "nome / razao social" in lbl or "nome fantasia" in lbl):
-                    emitente = val
+        pn = _NfePortalHtmlParser()
+        pn.feed(raw)
+        if pn.items:
+            model_pn = ""
+            for lbl, val in pn.pairs:
+                if not emitter and ("nome / razão social" in lbl or "nome / razao social" in lbl or "nome fantasia" in lbl):
+                    emitter = val
                 elif not cnpj_extra and lbl == "cnpj":
                     cnpj_extra = val
                 elif not data_extra and ("data de emissão" in lbl or "data de emissao" in lbl):
@@ -612,81 +612,81 @@ def parse_html(html, url=""):
                     num_extra = val
                 elif not ser_extra and lbl in ("série", "serie"):
                     ser_extra = val
-                elif not modelo_pn and lbl == "modelo" and val.strip() in ("55", "65"):
-                    modelo_pn = val.strip()
+                elif not model_pn and lbl == "modelo" and val.strip() in ("55", "65"):
+                    model_pn = val.strip()
                 elif total_html is None and (
                     "valor total da nfe" in lbl or "valor total da nf-e" in lbl or "valor total da nota fiscal" in lbl
                 ):
                     total_html = _num_br(val)
-                elif not chave and "chave de acesso" in lbl:
-                    chave = access_key(val)
-                elif not pag_meio_txt and "meio de pagamento" in lbl:
-                    pag_meio_txt = val
-                elif not pag_band_txt and "bandeira" in lbl:
-                    pag_band_txt = val
-            modelo = modelo_pn or (chave[20:22] if len(chave) == 44 else "") or "55"
-            for r in pn.itens:
+                elif not key and "chave de acesso" in lbl:
+                    key = access_key(val)
+                elif not pay_method_txt and "meio de pagamento" in lbl:
+                    pay_method_txt = val
+                elif not pay_brand_txt and "bandeira" in lbl:
+                    pay_brand_txt = val
+            model = model_pn or (key[20:22] if len(key) == 44 else "") or "55"
+            for r in pn.items:
                 ean = "" if str(r.get("ean") or "").upper() == "SEM GTIN" else r.get("ean") or ""
-                item = _finalizar_item(
+                item = _finish_item(
                     r["nome"],
-                    codigo=r.get("codigo") or "",
+                    code=r.get("codigo") or "",
                     ean=ean,
-                    qtd=_num_br(r.get("qtd")) or 1.0,
-                    un=r.get("un") or "UN",
-                    preco_unit=_num_br(r.get("unit")) or 0.0,
-                    preco_total=_num_br(r.get("valor")) or 0.0,
-                    modelo=modelo,
+                    qty_count=_num_br(r.get("qtd")) or 1.0,
+                    unit=r.get("un") or "UN",
+                    unit_price=_num_br(r.get("unit")) or 0.0,
+                    total_price=_num_br(r.get("valor")) or 0.0,
+                    model=model,
                     ncm=r.get("ncm") or "",
                 )
                 if item:
-                    itens.append(item)
+                    items.append(item)
 
-    if not itens:
-        baixo = texto.lower()
-        if any(k in baixo for k in ("captcha", "não sou um robô", "nao sou um robo", "recaptcha", "hcaptcha", "verificação", "digite o código")):
+    if not items:
+        low = text.lower()
+        if any(k in low for k in ("captcha", "não sou um robô", "nao sou um robo", "recaptcha", "hcaptcha", "verificação", "digite o código")):
             raise ValueError("A página ainda pede a verificação. Resolva no Chrome virtual, espere os itens aparecerem e toque em Ler nota aberta.")
-        if "nfe.fazenda.gov.br" in str(url or "").lower() or ("dados da nf-e" in baixo and "produtos e serviços" in baixo):
+        if "nfe.fazenda.gov.br" in str(url or "").lower() or ("dados da nf-e" in low and "produtos e serviços" in low):
             raise ValueError("No Chrome virtual, abra Produtos e Serviços e toque em Ler nota aberta. Ou importe o XML da nota.")
         raise ValueError("Não achei os itens na página aberta. Abra a nota no Chrome virtual e espere a lista aparecer.")
 
-    itens = _agrupar_itens(itens)
-    m_cnpj = re.search(r"CNPJ\s*:\s*([0-9A-Z]{2}[0-9A-Z./-]*\d)", texto, re.I)
-    m_data = re.search(r"Emiss[ãa]o\s*:\s*(\d{2}/\d{2}/\d{4})", texto, re.I)
-    m_num = re.search(r"N[úu]mero\s*:\s*(\d+)", texto, re.I)
-    m_ser = re.search(r"S[ée]rie\s*:\s*(\d+)", texto, re.I)
-    if not chave:
-        blocos = re.finditer(r"(?<![0-9A-Z])[0-9A-Z]{4}(?:\s*[0-9A-Z]{4}){10}(?![0-9A-Z])", texto)
-        chave = next(filter(None, (access_key(m[0]) for m in blocos)), "") or access_key((_KEY.search(str(url or "").upper()) or [""])[0])
-    if not modelo and len(chave) == 44:
-        modelo = chave[20:22]
-    if not pag_meio_txt:
-        m_pag = re.search(r"Forma\s+de\s+pagamento\s*:?\s*([^\n]+)", texto, re.I)
+    items = _group_items(items)
+    m_cnpj = re.search(r"CNPJ\s*:\s*([0-9A-Z]{2}[0-9A-Z./-]*\d)", text, re.I)
+    m_data = re.search(r"Emiss[ãa]o\s*:\s*(\d{2}/\d{2}/\d{4})", text, re.I)
+    m_num = re.search(r"N[úu]mero\s*:\s*(\d+)", text, re.I)
+    m_ser = re.search(r"S[ée]rie\s*:\s*(\d+)", text, re.I)
+    if not key:
+        blocks = re.finditer(r"(?<![0-9A-Z])[0-9A-Z]{4}(?:\s*[0-9A-Z]{4}){10}(?![0-9A-Z])", text)
+        key = next(filter(None, (access_key(m[0]) for m in blocks)), "") or access_key((_KEY.search(str(url or "").upper()) or [""])[0])
+    if not model and len(key) == 44:
+        model = key[20:22]
+    if not pay_method_txt:
+        m_pag = re.search(r"Forma\s+de\s+pagamento\s*:?\s*([^\n]+)", text, re.I)
         if m_pag:
-            pag_meio_txt = m_pag.group(1)[:60]
-    pagamento = payment_codes.read(pag_meio_txt, pag_band_txt)
-    total = total_html if total_html is not None else round(sum(i["preco_total"] for i in itens), 2)
+            pay_method_txt = m_pag.group(1)[:60]
+    payment = payment_codes.read(pay_method_txt, pay_brand_txt)
+    total = total_html if total_html is not None else round(sum(i["preco_total"] for i in items), 2)
     return {
         "origem": "html",
-        "modelo": modelo,
-        "emitente": limpar_nome(emitente) or "Estabelecimento",
+        "modelo": model,
+        "emitente": sanitize_name(emitter) or "Estabelecimento",
         "cnpj": cnpj_extra or (m_cnpj.group(1) if m_cnpj else ""),
         "data": data_extra or (m_data.group(1) if m_data else ""),
         "numero": num_extra or (m_num.group(1) if m_num else ""),
         "serie": ser_extra or (m_ser.group(1) if m_ser else ""),
-        "chave": chave,
+        "chave": key,
         "total": round(float(total), 2),
-        "pagamento": pagamento,
-        "qtd_linhas": len(itens),
-        "itens": itens,
+        "pagamento": payment,
+        "qtd_linhas": len(items),
+        "itens": items,
     }
 
 
-def parse_conteudo(conteudo, url=""):
-    txt = str(conteudo or "").lstrip("\ufeff \t\r\n")
+def parse_content(content, url=""):
+    txt = str(content or "").lstrip("\ufeff \t\r\n")
     if not txt:
         raise ValueError("Nenhum conteúdo recebido da nota.")
-    inicio = txt[:600].lower()
-    if "<nfeproc" in inicio or "<infnfe" in inicio or (inicio.startswith("<?xml") and "<html" not in inicio and "<!doctype" not in inicio):
+    start = txt[:600].lower()
+    if "<nfeproc" in start or "<infnfe" in start or (start.startswith("<?xml") and "<html" not in start and "<!doctype" not in start):
         return parse_xml(txt)
     return parse_html(txt, url=url)
 

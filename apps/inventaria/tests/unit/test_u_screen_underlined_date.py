@@ -7,22 +7,22 @@ from _boot import helpers
 WEB = os.path.join(os.path.dirname(__file__), "..", "..", "app", "web")
 
 
-def ler(nome):
-    with open(os.path.join(WEB, nome), encoding="utf-8") as f:
+def read(name):
+    with open(os.path.join(WEB, name), encoding="utf-8") as f:
         return f.read()
 
 
-class DataSublinhada(unittest.TestCase):
+class UnderlinedDate(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.css, cls.js = ler("style.css"), helpers.screen_source()
+        cls.css, cls.js = read("style.css"), helpers.screen_source()
 
     def test_a_data_tem_a_linha_embaixo(self):
-        regra = self.css[self.css.index(".dur-li > .iv-btn .val { text-decoration"):]
-        regra = regra[:regra.index("}")]
-        self.assertIn("text-decoration: underline", regra)
-        self.assertIn("text-decoration-color: currentColor", regra)  # o vermelho, o amarelo e a cor do mês ficam na linha também
-        self.assertIn("text-underline-offset: 4px", regra)
+        rule_def = self.css[self.css.index(".dur-li > .iv-btn .val { text-decoration"):]
+        rule_def = rule_def[:rule_def.index("}")]
+        self.assertIn("text-decoration: underline", rule_def)
+        self.assertIn("text-decoration-color: currentColor", rule_def)  # o vermelho, o amarelo e a cor do mês ficam na linha também
+        self.assertIn("text-underline-offset: 4px", rule_def)
 
     def test_so_a_data(self):
         self.assertNotIn(".iv-btn .qty { text-decoration", self.css)

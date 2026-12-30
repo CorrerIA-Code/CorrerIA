@@ -10,12 +10,12 @@ const cssSrc = fs.readFileSync(path.join(root, "frontend/src/styles/styles.js"),
 test("Minhas listas não renderiza seção Inativas (que fica só em Mais › Listas)", () => {
   const fn = appSrc.slice(appSrc.indexOf("_renderLists() {"), appSrc.indexOf("_renderListCard("));
   assert.doesNotMatch(fn, /inact-grp/);
-  assert.match(fn, /listasGrupos\(lists,\s*\[\],\s*how\)/);
+  assert.match(fn, /groupLists\(lists,\s*\[\],\s*how\)/);
 });
 
 test("Cartão do Agora expande sem max-width fixo e janelas têm divisória de campos fixos", () => {
-  const bloco = /\.home-top > \.hero \{[^}]*\}/.exec(cssSrc)[0]; // A folha direto na grade do alto, da altura do Resumo
-  assert.doesNotMatch(bloco, /max-width/);
+  const block = /\.home-top > \.hero \{[^}]*\}/.exec(cssSrc)[0]; // A folha direto na grade do alto, da altura do Resumo
+  assert.doesNotMatch(block, /max-width/);
   assert.match(cssSrc, /\.sheet\s+\.field:not\(\.dobravel\):has\(\+\s*\.field\.dobravel\)/);
   assert.match(cssSrc, /\.sheet\s+\.field\.dobravel\s*\+\s*\.field:not\(\.dobravel\)/);
 });

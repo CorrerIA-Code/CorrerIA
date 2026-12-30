@@ -78,7 +78,7 @@ def parse(raw, before):
     for source, (prov, start) in SOURCES.items():
         models = data.get(source, {}).get("models") if isinstance(data, dict) and isinstance(data.get(source), dict) else None
         for i, m in sorted(models.items(), key=lambda x: len(x[0])) if isinstance(models, dict) else ():
-            name = P.sem_data(i)
+            name = P.without_date(i)
             if not i.startswith(start) or name in good or not isinstance(m, dict) or not m.get("cost"):
                 continue
             found = read_model(m["cost"], prov != "gemini")
@@ -95,7 +95,7 @@ def parse(raw, before):
 def download():
     """O api.json inteiro, com limite do que chega e do que abre."""
     req = urllib.request.Request(URL, headers={"Accept-Encoding": "gzip", "User-Agent": "CorrerIA"})
-    with internet.abrir(req, timeout=30) as r:
+    with internet.open_(req, timeout=30) as r:
         raw, zipped = r.read(MAX_BYTES + 1), str(r.headers.get("Content-Encoding") or "").lower() == "gzip"
     if zipped:
         try:
@@ -110,14 +110,14 @@ def download():
 def is_needed(companies, models):
     """Falta à tabela oficial alguma coisa que a casa usa? companies: as que têm chave; models: os ids que o campo Modelo delas mostra."""
     today = date.today()
-    return any(official_prices.is_stale(company, today) for company in companies) or any(not official_prices.model_price(P.sem_data(m), today) for m in models)
+    return any(official_prices.is_stale(company, today) for company in companies) or any(not official_prices.model_price(P.without_date(m), today) for m in models)
 
 
 class Prices:
     def __init__(self, path, log=print, now=time.time):
         self.path, self.log, self.now = path, log, now
         self.lock, self.read_at, self.asked_at = threading.Lock(), None, None
-        self._use(central._ler_json(path))
+        self._use(central._read_json(path))
 
     def _use(self, saved):
         """Os preços guardados passam a valer; o que estragou no arquivo fica de fora."""
@@ -156,7 +156,7 @@ class Prices:
                 return
             self.asked_at = self.now()
             try:
-                good, refused = parse(raw, P.preco)
+                good, refused = parse(raw, P.price)
             except BadAnswer as e:
                 self.log(f"Preços das IAs: {e}; ficam os de antes.")
                 return
@@ -166,7 +166,7 @@ class Prices:
             saved = {"em": datetime.fromtimestamp(self.now()).astimezone().isoformat(timespec="seconds"), "precos": {**kept, **good}}
             self._use(saved)
             try:
-                central._gravar_json(self.path, saved)
+                central._write_json(self.path, saved)
             except OSError as e:
                 self.log(f"Preços das IAs: não consegui guardar: {e}")
 

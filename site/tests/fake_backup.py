@@ -5,22 +5,22 @@ import sys
 import tarfile
 
 
-def pedaco(fora, nome, coisas):
+def chunk(outside, name, things):
     m = io.BytesIO()
     with tarfile.open(fileobj=m, mode="w:gz") as t:
-        for n, d in coisas:
+        for n, d in things:
             i = tarfile.TarInfo(n)
             i.type, i.mode, i.size = (tarfile.DIRTYPE, 0o755, 0) if d is None else (tarfile.REGTYPE, 0o600, len(d))
             t.addfile(i, io.BytesIO(d or b""))
-    i = tarfile.TarInfo(nome)
+    i = tarfile.TarInfo(name)
     i.size = m.tell()
     m.seek(0)
-    fora.addfile(i, m)
+    outside.addfile(i, m)
 
 
 with tarfile.open(sys.argv[1], "w") as f:
-    pedaco(f, "./a1b2c3d4_gerencia.tar.gz", [(".", None), ("./addon.json", b"{}"), ("data", None), ("data/options.json", b"{}"), ("data/veio-do-backup.json", b'{"da": "Ana"}')])
-    pedaco(f, "./share.tar.gz", [(".", None), ("./gerencia", None)])
+    chunk(f, "./a1b2c3d4_gerencia.tar.gz", [(".", None), ("./addon.json", b"{}"), ("data", None), ("data/options.json", b"{}"), ("data/veio-do-backup.json", b'{"da": "Ana"}')])
+    chunk(f, "./share.tar.gz", [(".", None), ("./gerencia", None)])
     d = json.dumps({"addons": [{"slug": "a1b2c3d4_gerencia", "version": "1.0.0"}]}).encode()
     i = tarfile.TarInfo("./backup.json")
     i.size = len(d)

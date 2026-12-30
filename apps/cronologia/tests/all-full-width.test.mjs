@@ -5,17 +5,17 @@ import assert from "node:assert/strict";
 import { readFileSync } from "./_source.mjs";
 import { describe, it } from "node:test";
 
-const ler = (f) => readFileSync(new URL(`../frontend/src/${f}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
+const read = (f) => readFileSync(new URL(`../frontend/src/${f}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 
 describe("1.187.1: o Todos na largura toda; o Fechar tudo da ficha no cabeçalho", () => {
   it("o Todos sozinho na última linha ocupa as colunas todas", () => {
-    const css = ler("cal-styles.js");
+    const css = read("cal-styles.js");
     assert.match(css, /\.who-grid > \.who-btn\.todos:last-child:nth-child\(odd\),\n\s+\.chip-row:not\(\.sc-linha\) > \.pick\.person\.todos:last-child:nth-child\(odd\) \{\n\s+grid-column: 1 \/ -1;\n\s+\}/);
     assert.match(css, /\.who-grid \{\n\s+display: grid;/, "a grade das pessoas");
   });
 
   it("a ficha do evento: o cabeçalho .ev-head também recebe o botão, antes do X", () => {
-    assert.match(ler("cronologia-app.js"), /cabeca: "\.sheet-head, \.ev-head"/);
-    assert.match(ler("styles.js"), /\.sheet-head > \.dobrar-tudo\.dt-cab,\n\s+\.ev-head > \.dobrar-tudo\.dt-cab \{\n\s+flex: none;\n\s+margin-left: auto;/);
+    assert.match(read("cronologia-app.js"), /cabeca: "\.sheet-head, \.ev-head"/);
+    assert.match(read("styles.js"), /\.sheet-head > \.dobrar-tudo\.dt-cab,\n\s+\.ev-head > \.dobrar-tudo\.dt-cab \{\n\s+flex: none;\n\s+margin-left: auto;/);
   });
 });

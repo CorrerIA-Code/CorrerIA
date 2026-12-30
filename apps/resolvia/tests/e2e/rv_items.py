@@ -8,28 +8,28 @@ import asyncio, subprocess, os, time, shutil, re
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 from playwright.async_api import async_playwright
-from database_lib import guardado
+from database_lib import kept
 from playwright.async_api import Locator as _Locator, Page as _Page
 import contextlib
 
-# No celular, o tecladoCalmo só deixa o app pôr o foco num campo depois do toque nele; o fill punha o foco sem tocar, e o texto se perdia. Antes do
+# No celular, o calm_keyboard só deixa o app pôr o foco num campo depois do toque nele; o fill punha o foco sem tocar, e o texto se perdia. Antes do
 # fill, o toque no campo, como a pessoa faz.
 _loc_fill, _pg_fill = _Locator.fill, _Page.fill
 
 
-async def _loc_fill_toque(self, valor, **kw):
+async def _loc_fill_tap(self, value, **kw):
     with contextlib.suppress(Exception):
         await self.dispatch_event("pointerdown", {"pointerType": "touch"}, timeout=kw.get("timeout"))
-    return await _loc_fill(self, valor, **kw)
+    return await _loc_fill(self, value, **kw)
 
 
-async def _pg_fill_toque(self, seletor, valor, **kw):
+async def _pg_fill_tap(self, selector, value, **kw):
     with contextlib.suppress(Exception):
-        await self.dispatch_event(seletor, "pointerdown", {"pointerType": "touch"}, timeout=kw.get("timeout"))
-    return await _pg_fill(self, seletor, valor, **kw)
+        await self.dispatch_event(selector, "pointerdown", {"pointerType": "touch"}, timeout=kw.get("timeout"))
+    return await _pg_fill(self, selector, value, **kw)
 
 
-_Locator.fill, _Page.fill = _loc_fill_toque, _pg_fill_toque
+_Locator.fill, _Page.fill = _loc_fill_tap, _pg_fill_tap
 SP = _os.environ["E2E_TMP"]
 REPO = RESOLVIA
 HA_PORT = _os.environ.get("E2E_HA_PORT", "8123")
@@ -37,15 +37,15 @@ APP_PORT = _os.environ.get("E2E_APP_PORT", "8099")
 TZ = "America/Sao_Paulo"
 DATA, SHARE = f"{SP}/rvit-data", f"{SP}/rvit-share"
 for d in (DATA, SHARE): shutil.rmtree(d, ignore_errors=True)
-with open(f"{SP}/rvit_fake.log", "w") as saida:
-    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, TZ=TZ), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rvit_fake.log", "w") as exit_:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, TZ=TZ), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-with open(f"{SP}/rvit_app.log", "w") as saida:
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, RESOLVIA_DEV="1", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rvit_app.log", "w") as exit_:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, RESOLVIA_DEV="1", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.0)
 URL = f"http://127.0.0.1:{APP_PORT}/"
-LISTAS = URL + "?aba=listas"  # The app opens on Sugestões; these checks start on Listas
-CASA, SHOP, TODO = "todo.casa", "todo.notas_da_assistente_shopping_list", "todo.notas_da_assistente_to_do_list"
+ALL_LISTS = URL + "?aba=listas"  # The app opens on Sugestões; these checks start on Listas
+HOME, SHOP, TODO = "todo.casa", "todo.notas_da_assistente_shopping_list", "todo.notas_da_assistente_to_do_list"
 passed, failed = 0, []
 def check(c, label):
     global passed
@@ -60,7 +60,7 @@ HIT = """(el) => { const r = el.getBoundingClientRect(); const x = r.x + r.width
 local_now = lambda: datetime.now(ZoneInfo(TZ))
 ymd = lambda d: d.strftime("%Y-%m-%d")
 
-def sem_feriado(t):
+def without_holiday(t):
     """O dia sem o nome do feriado: na véspera do Natal, «Amanhã · Natal»."""
     return t.split(" · ")[0]
 async def main():
@@ -74,9 +74,9 @@ async def main():
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.on("console", lambda m: m.type == "error" and errs.append(m.text))
         ws = lambda m: pg.evaluate(WS, m)
-        async def items(eid=CASA):
+        async def items(eid=HOME):
             return (await ws({"type": "todo/item/list", "entity_id": eid}))["items"]
-        async def item(summary, eid=CASA):
+        async def item(summary, eid=HOME):
             return next((i for i in await items(eid) if i["summary"] == summary), None)
         async def wait_until(fn, secs=6):
             for _ in range(int(secs * 5)):
@@ -95,7 +95,7 @@ async def main():
         async def open_edit(text):
             await row(text).first.locator(".it-body").click(); await pg.wait_for_timeout(300)
 
-        await pg.goto(LISTAS); await pg.wait_for_timeout(1300)
+        await pg.goto(ALL_LISTS); await pg.wait_for_timeout(1300)
         # A lista abre agrupada por Prazo (arrastar só no Sem prazo); por Quem faz, tudo em Nós mesmos, na ordem da lista
         await pg.evaluate("() => localStorage.setItem('resolvia-lista-agrupar', '\"quem\"')")
         await pg.locator(".list-card", has_text="Casa").click(); await pg.wait_for_timeout(600)
@@ -144,17 +144,17 @@ async def main():
         check(await tas.nth(0).input_value() == "Comprar pilhas", "the text is there")
         await tas.nth(0).fill("Comprar pilhas AA")
         await tas.nth(1).fill("Duracell, 4 unidades")
-        hora = pg.locator(".sheet .field", has=pg.locator(".flabel", has_text="Horário"))
-        check(await hora.count() == 0, "no time before a date")
+        hour = pg.locator(".sheet .field", has=pg.locator(".flabel", has_text="Horário"))
+        check(await hour.count() == 0, "no time before a date")
         await pg.locator(".sheet .pick", has_text="Amanhã").click(); await pg.wait_for_timeout(150)
-        check(await pg.locator(".sheet .pick.on", has_text="Amanhã").count() == 1 and await hora.count() == 1, "Amanhã chosen, the time appears (the list takes times)")
+        check(await pg.locator(".sheet .pick.on", has_text="Amanhã").count() == 1 and await hour.count() == 1, "Amanhã chosen, the time appears (the list takes times)")
         # Horário is Dia todo (chosen), 08:00 or Outro horário, side by side and the same size
-        picks = hora.locator(".pick")
-        check([t.strip() for t in await picks.all_inner_texts()] == ["Dia todo", "08:00", "Outro horário"] and await hora.locator(".pick.on").inner_text() == "Dia todo", f"Horário: Dia todo, 08:00, Outro horário ({await picks.all_inner_texts()})")
+        picks = hour.locator(".pick")
+        check([t.strip() for t in await picks.all_inner_texts()] == ["Dia todo", "08:00", "Outro horário"] and await hour.locator(".pick.on").inner_text() == "Dia todo", f"Horário: Dia todo, 08:00, Outro horário ({await picks.all_inner_texts()})")
         boxes = [await picks.nth(k).bounding_box() for k in range(3)]
         check(abs(boxes[0]["width"] - boxes[1]["width"]) < 1 and abs(boxes[0]["y"] - boxes[1]["y"]) < 1 and abs(boxes[0]["height"] - boxes[2]["height"]) < 1, f"the same size, aligned ({boxes})")
         await picks.nth(1).click(); await pg.wait_for_timeout(150)
-        check((await hora.locator(".pick.on").inner_text()).strip() == "08:00", "08:00 with a tap")
+        check((await hour.locator(".pick.on").inner_text()).strip() == "08:00", "08:00 with a tap")
         # Outro horário opens the times in the sheet of the app (select-sheet.js), from half to half an hour, 24 hours: never the clock of the phone
         # (with AM/PM)
         check(await pg.locator(".sheet input[type=time], .sheet input[type=date]").count() == 0, "no field of the phone for the date or the time")
@@ -166,9 +166,9 @@ async def main():
         check(await ss.locator(".ss-opt.on").inner_text() == "08:00", "08:00 marked (the time it has)")
         await ss.locator(".ss-opt", has_text="14:30").click(); await pg.wait_for_timeout(600)
         check(await pg.locator(".ss-wrap").count() == 0 and await pg.locator(".sheet").count() == 1, "choosing closes only the sheet of the times")
-        check((await hora.locator(".pick.on").inner_text()).strip() == "14:30", "another time: on Outro horário, with the time")
+        check((await hour.locator(".pick.on").inner_text()).strip() == "14:30", "another time: on Outro horário, with the time")
         check(await pg.locator("resolvia-panel").evaluate("(el) => !!el.renderRoot.activeElement && el.renderRoot.activeElement.classList.contains('time-other')"), "the focus back on Outro horário")
-        await hora.screenshot(path=f"{SP}/shots/rvit-horario.png")
+        await hour.screenshot(path=f"{SP}/shots/rvit-horario.png")
         await pg.screenshot(path=f"{SP}/shots/rvit-edit.png")
         await pg.locator(".sheet .btn.primary", has_text="Salvar").click(); await pg.wait_for_timeout(700)
         it = await item("Comprar pilhas AA")
@@ -177,7 +177,7 @@ async def main():
         check(it and it.get("description") == "Duracell, 4 unidades", "renamed, with its notes, in Home Assistant")
         check(due and due.date() == tomorrow and due.strftime("%H:%M") == "14:30", f"due tomorrow at 14:30 ({it and it.get('due')})")
         r = row("Comprar pilhas AA")
-        check(await r.locator(".it-desc").inner_text() == "Duracell, 4 unidades" and sem_feriado(await r.locator(".tag").inner_text()) == "Amanhã, 14:30", f"the row shows the notes and 'Amanhã, 14:30' ({await r.locator('.tag').all_inner_texts()})")
+        check(await r.locator(".it-desc").inner_text() == "Duracell, 4 unidades" and without_holiday(await r.locator(".tag").inner_text()) == "Amanhã, 14:30", f"the row shows the notes and 'Amanhã, 14:30' ({await r.locator('.tag').all_inner_texts()})")
         # ---- Mais › Configurações › Opções › Exibição › Observações off: no Observações field, unless the item already has notes
         flabels = lambda: pg.locator(".sheet .flabel").all_inner_texts()
         async def notes_switch():
@@ -192,7 +192,7 @@ async def main():
             return on, hint, after
         on, hint, after = await notes_switch()
         check(on and hint == after == "Cada item ganha um campo para os detalhes.", f"Opções › Exibição › Observações: on by default, then off, the same sentence ({hint} / {after})")
-        check(guardado(DATA)["prefs"]["app"].get("notes_off") is True, "Observações off: saved")
+        check(kept(DATA)["prefs"]["app"].get("notes_off") is True, "Observações off: saved")
         check(await pg.locator(".detail-head h1").inner_text() == "Casa", "back in Casa")
         await pg.locator(".tab.fab").click(); await pg.wait_for_timeout(400)
         check("Observações" not in [t.strip() for t in await flabels()], f"Observações off: Novo item without Observações ({await flabels()})")
@@ -206,7 +206,7 @@ async def main():
         await pg.locator(".sheet .icon-btn[aria-label='Fechar']").click(); await pg.wait_for_timeout(300)
         check(await row("Comprar pilhas AA").locator(".it-desc").inner_text() == "Duracell, 4 unidades", "Observações off: the notes still show in the list")
         on, hint, after = await notes_switch()
-        check(not on and after == "Cada item ganha um campo para os detalhes." and "notes_off" not in guardado(DATA)["prefs"]["app"], "Observações on again: saved")
+        check(not on and after == "Cada item ganha um campo para os detalhes." and "notes_off" not in kept(DATA)["prefs"]["app"], "Observações on again: saved")
         await pg.locator(".tab.fab").click(); await pg.wait_for_timeout(400)
         check("Observações" in [t.strip() for t in await flabels()], f"Observações on: Novo item has Observações again ({await flabels()})")
         await pg.locator(".sheet .icon-btn[aria-label='Fechar']").click(); await pg.wait_for_timeout(300)
@@ -215,7 +215,7 @@ async def main():
         await pg.locator(".sheet .pick", has_text="Dia todo").click(); await pg.wait_for_timeout(150)
         await pg.locator(".sheet .btn.primary").click(); await pg.wait_for_timeout(700)
         check((await item("Comprar pilhas AA")).get("due") == ymd(tomorrow), "Dia todo: a date without time")
-        check(sem_feriado(await row("Comprar pilhas AA").locator(".tag").inner_text()) == "Amanhã", "chip 'Amanhã'")
+        check(without_holiday(await row("Comprar pilhas AA").locator(".tag").inner_text()) == "Amanhã", "chip 'Amanhã'")
         # Outra data
         later = local_now().date() + timedelta(days=12)
         await open_edit("Comprar pilhas AA")
@@ -294,7 +294,7 @@ async def main():
         it = await item("Consertar a torneira")
         check(it and it.get("description") == "Vazando na cozinha" and it.get("due") == ymd(tomorrow), f"added with notes and deadline ({it})")
         toast = await pg.locator(".toast span").all_inner_texts()
-        check(not any(t.startswith("Adicionado em") for t in toast) and sem_feriado(await row("Consertar a torneira").locator(".tag").inner_text()) == "Amanhã", f"no 'Adicionado em' toast inside the list itself; the row shows it ({toast})")
+        check(not any(t.startswith("Adicionado em") for t in toast) and without_holiday(await row("Consertar a torneira").locator(".tag").inner_text()) == "Amanhã", f"no 'Adicionado em' toast inside the list itself; the row shows it ({toast})")
 
         # ---- delete, and Desfazer brings it back with its notes and deadline
         await open_edit("Consertar a torneira")
@@ -357,16 +357,16 @@ async def main():
 
         # ---- the home adds up what Home Assistant has
         total = 0
-        for eid in (CASA, SHOP, TODO, "todo.alertas_dos_aparelhos_problem_list"):
+        for eid in (HOME, SHOP, TODO, "todo.alertas_dos_aparelhos_problem_list"):
             total += len([i for i in await items(eid) if i["status"] == "needs_action"])
         await pg.locator("nav .tab", has_text="Agora").click(); await pg.wait_for_timeout(500)
         big = (await pg.locator(".now-hero .hero-big").inner_text()).split("\n")[0].strip()
         check(big == str(total), f"Agora: the notebook page counts every pending item ({big} == {total})")
         await pg.locator("nav .tab", has_text="Catálogo").click(); await pg.wait_for_timeout(500)
         check(await pg.locator(".hero").count() == 0, "2.97.0: Listas without the notebook page")
-        casa_n = len([i for i in await items() if i["status"] == "needs_action"])
+        home_n = len([i for i in await items() if i["status"] == "needs_action"])
         card = pg.locator(".list-card", has_text="Casa")  # The pending ones only in the number
-        check((await card.locator(".lc-num").inner_text()).strip() == str(casa_n) and "pendente" not in await card.inner_text(), f"the Casa card ({await card.inner_text()!r})")
+        check((await card.locator(".lc-num").inner_text()).strip() == str(home_n) and "pendente" not in await card.inner_text(), f"the Casa card ({await card.inner_text()!r})")
         # a link in an item: a short chip that opens the page
         await pg.locator(".list-card", has_text="To-do list").click(); await pg.wait_for_timeout(500)
         lnk = row("Ver sobre").locator("a.lnk")

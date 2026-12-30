@@ -10,7 +10,7 @@ from datetime import datetime
 from urllib.parse import urlsplit, parse_qs
 from zoneinfo import ZoneInfo
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from database_lib import guardado
+from database_lib import kept
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stack_lib import Stack, URL, SP, check, wait_for, summary
 from more_lib import open_more
@@ -19,8 +19,8 @@ from playwright.async_api import async_playwright
 KEY = {"ok": "segredo"}
 ASKED = []
 LONG = "Noite\n☐ Ler 20 páginas do livro\n☐ Preparar a lancheira de amanhã\n☑ Conferir a agenda da semana\n☐ Tirar o lixo reciclável\nLembrar: a reunião da escola é quinta às 19h. Levar o caderno de recados e a autorização assinada.\nComprar pão integral e frutas."
-def T(inicio, **kw):
-    t = {"inicio": inicio, "agora": False, "ontem": False, "amanha": False, "bloco": "Diário", "bloco_id": "b1", "cor": "lilas", "folha_id": f"f{inicio}", "titulo": "Noite", "texto": LONG, "tipo": "trecho", "outros": 0}
+def T(start, **kw):
+    t = {"inicio": start, "agora": False, "ontem": False, "amanha": False, "bloco": "Diário", "bloco_id": "b1", "cor": "lilas", "folha_id": f"f{start}", "titulo": "Noite", "texto": LONG, "tipo": "trecho", "outros": 0}
     t.update(kw)
     return t
 ANSWER = {"versao": "1.13.0", "pessoa": "Ana", "trechos": [T("18:00", agora=True), T("07:00", amanha=True, titulo="Manhã", texto="Manhã"), T("12:00", amanha=True, bloco="Cozinha da casa de praia com nome bem comprido", cor="laranja", titulo="Almoço da semana com um título que não cabe na linha", texto="Almoço")]}
@@ -68,7 +68,7 @@ async def main():
         # (the person and the Home Assistant user go along behind the ingress: tests/integration/memoria.test.mjs)
         check(ASKED and ASKED[-1]["path"].split("?")[0] == "/api/integracao/agora" and ASKED[-1]["auth"] == "Bearer segredo" and ASKED[-1]["app"] == "CronologIA", f"asked with the key ({ASKED[-1:]})")
         await card.screenshot(path=f"{SP}/shots/crmemoria-config.png")
-        await wait_for(lambda: guardado(st.dir)["app"].get("memoria_on") is True, "the switch is kept")
+        await wait_for(lambda: kept(st.dir)["app"].get("memoria_on") is True, "the switch is kept")
 
         await a.locator("nav .tab", has_text="Agora").click()
         memo = a.locator(".panel.memo")

@@ -11,7 +11,7 @@ A etiqueta do patrimônio, o **Procurar** e o **Resumo**: o mais valioso, o maio
 Estes só informam ou lembram:
 
 - **Pilhas fracas**: os itens ligados a um aparelho com a bateria em 20% ou menos, com o tipo da pilha. O carrinho põe a pilha na lista do EconomIA. Um item sem o tipo da pilha, ou de bateria recarregável, não aparece.
-- **Garantias vencendo**: as que acabam nos próximos 30 dias. **Dá para devolver**: o que veio pela internet e está nos 7 dias. **Bilhetes para emitir**: o que foi comprado num cartão com garantia a mais e está sem o bilhete.
+- **Garantias vencendo**: as que acabam nos próximos 30 dias. **Dá para devolver**: o que veio pela internet e está no prazo de desistir da compra. **Bilhetes para emitir**: o que foi comprado num cartão com garantia a mais e está sem o bilhete.
 - **Cômodos**, **Bens** e **Últimos cadastros**.
 
 Se um cartão não carregou, ele traz o **Tentar de novo**. Quando a conexão volta, carrega sozinho.

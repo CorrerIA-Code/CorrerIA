@@ -1,29 +1,29 @@
 """Os avisos no celular do EconomIA: as lojas e os benefícios novos, e o item da lista que baixou de preço."""
 from shared import phone_notice
-from shared.phone_notice import lista  # noqa: F401
+from shared.phone_notice import item_list  # noqa: F401
 
 
-class Avisos(phone_notice.Avisos):
-    APP, ICONE, SLUG, VARIAVEL, GRUPO, CANAL = "EconomIA", "mdi:receipt-text-outline", "ofertas-do-bairro", "ECONOMIA_HOST", "economia-lojas", "Lojas"
+class Notices(phone_notice.Notices):
+    APP, ICON_DEFAULT, SLUG, VARIABLE, GROUP, CHANNEL = "EconomIA", "mdi:receipt-text-outline", "ofertas-do-bairro", "ECONOMIA_HOST", "economia-lojas", "Lojas"
 
 
-def endereco_app(host=None):
-    return phone_notice.endereco_app(Avisos.SLUG, Avisos.VARIAVEL, host)
+def app_address(host=None):
+    return phone_notice.app_address(Notices.SLUG, Notices.VARIABLE, host)
 
 
-def titulo_do_app(titulo):
-    return phone_notice.titulo_do_app(Avisos.APP, titulo)
+def app_title(title):
+    return phone_notice.app_title(Notices.APP, title)
 
 
-def texto_lojas(nomes):
-    return lista(nomes, "🏪 Loja nova perto de casa", "🏪 Lojas novas perto de casa: {n}")
+def stores_text(names):
+    return item_list(names, "🏪 Loja nova perto de casa", "🏪 Lojas novas perto de casa: {n}")
 
 
-def texto_beneficios(linhas):
+def benefits_text(rows):
     """Uma linha por loja («Loja: Clube · o benefício»)."""
-    return lista(linhas, "🎁 Benefício novo de clube", "🎁 Benefícios novos de clube: {n} lojas")
+    return item_list(rows, "🎁 Benefício novo de clube", "🎁 Benefícios novos de clube: {n} lojas")
 
 
-def texto_baixou(linhas):
+def dropped_text(rows):
     """Até 3 («Item: R$ 0,00 em Loja, 12% abaixo da média»)."""
-    return lista(linhas, "📉 Item da lista baixou de preço", "📉 Itens da lista baixaram de preço: {n}", 3)
+    return item_list(rows, "📉 Item da lista baixou de preço", "📉 Itens da lista baixaram de preço: {n}", 3)

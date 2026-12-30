@@ -12,7 +12,7 @@ import subscriptions from "../../app/tables/subscriptions.json";
 import incomeTax from "../../app/tables/income-tax.json";
 import savingsRule from "../../app/tables/savings-rule.json";
 import bundled from "../../app/tables/investment-tax.json";
-import { fData, hoje, iso, pData, pct } from "./format.js";
+import { fData, today, iso, pData, pct } from "./format.js";
 
 const REGRESSIVE = 'regressiva', RULES = { lci: 'lci', lca: 'lci', acoes: 'acoes', fii: 'fii', ouro: 'ouro', poupanca: 'poupanca' };
 const UNTAXED = ['dinheiro', 'bens'], UNKNOWN = 'previdencia';
@@ -22,11 +22,11 @@ let table = bundled.data;
 export const useTaxTable = data => { table = data || bundled.data; };
 export const TABLES_BUNDLED = [['Imposto dos investimentos', bundled], ['Limite da educação no Imposto de renda', incomeTax],
   ['Avisos dos bancos', bankNotices], ['Feriados nacionais', holidays], ['Hora mais cara da luz', peakHours],
-  ['Reembolso do plano de saúde', healthPlan], ['IOF da compra no exterior', cardIof], ['Regra da poupança', savingsRule], ['Bancos mais comuns', banks], ['Assinaturas', subscriptions], ['Índices de partida', startingRates], ['Servidores de e-mail', mailServers]].map(([nome, t]) => ({ nome, conferida: t.updated, fonte: t.source }));
+  ['Reembolso do plano de saúde', healthPlan], ['IOF da compra no exterior', cardIof], ['Regra da poupança', savingsRule], ['Bancos mais comuns', banks], ['Assinaturas', subscriptions], ['Índices de partida', startingRates], ['Servidores de e-mail', mailServers]].map(([name, t]) => ({ nome: name, conferida: t.updated, fonte: t.source }));
 
 const dayOf = value => (/^\d{4}-\d{2}-\d{2}/.exec(String(value || '')) || [''])[0];
 /* o dia que a pessoa disse ou, sem ele, o mais antigo que se sabe (o do cadastro ou o do valor); uma oferta é de hoje */
-export const appliedOn = (inv, today = iso(hoje())) => dayOf(inv.aplicado_em) || [dayOf(inv.criado_em), dayOf(inv.data_valor)].filter(Boolean).sort()[0] || today;
+export const appliedOn = (inv, todayDate = iso(today())) => dayOf(inv.aplicado_em) || [dayOf(inv.criado_em), dayOf(inv.data_valor)].filter(Boolean).sort()[0] || todayDate;
 export const ownRate = inv => typeof inv.aliquota === 'number' && inv.aliquota >= 0 && inv.aliquota <= MAX_RATE ? inv.aliquota : null;
 const rulesOf = kind => RULES[kind] ? table.fixa[RULES[kind]].map(rule => [rule.desde, [[null, rule.aliquota]]]) : table[REGRESSIVE].map(rule => [rule.desde, rule.faixas]);
 /* as faixas de um investimento (tipo) ou de uma oferta (produto); null: não se sabe (a previdência) */

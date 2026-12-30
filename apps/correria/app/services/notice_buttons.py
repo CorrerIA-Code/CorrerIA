@@ -16,110 +16,110 @@ import time
 from ai import central as C
 from integrations import notebook
 
-ACAO = re.compile(r"CORRERIA_BOTAO_([0-9a-f]{32})")
+ACTION = re.compile(r"CORRERIA_BOTAO_([0-9a-f]{32})")
 
 
-class Botoes:
-    """ouvir(pronto, chegou, segue): o ws_ha.ouvir do evento dos botões."""
+class Buttons:
+    """listen(pronto, chegou, segue): o ws_ha.ouvir do evento dos botões."""
 
-    def __init__(self, arq, *, ouvir, log=print, agora=time.time, dormir=time.sleep):
-        self.arq, self.ouvir, self.log, self.agora, self.dormir = arq, ouvir, log, agora, dormir
-        self.fazer, self.d = {}, None
-        self.trava, self.pronto, self.linha = threading.RLock(), threading.Event(), None
+    def __init__(self, file, *, listen, log=print, now=time.time, snooze=time.sleep):
+        self.file, self.listen, self.log, self.now, self.snooze = file, listen, log, now, snooze
+        self.make, self.d = {}, None
+        self.lock, self.is_ready, self.row = threading.RLock(), threading.Event(), None
 
     # ---- o arquivo: {segredo: {assunto, dado, qual, ate, logins: {login: {id, nome}}}}
-    def dados(self):
+    def data(self):
         """Os que ainda valem."""
-        with self.trava:
+        with self.lock:
             if self.d is None:
-                self.d = C._ler_json(self.arq)
-            d, agora = self.d, self.agora()
-        return {s: b for s, b in d.items() if isinstance(b, dict) and isinstance(b.get("ate"), (int, float)) and agora < b["ate"]
-                and isinstance(b.get("logins"), dict) and b.get("assunto") in self.fazer}
+                self.d = C._read_json(self.file)
+            d, now = self.d, self.now()
+        return {s: b for s, b in d.items() if isinstance(b, dict) and isinstance(b.get("ate"), (int, float)) and now < b["ate"]
+                and isinstance(b.get("logins"), dict) and b.get("assunto") in self.make}
 
-    def _gravar(self, d):
+    def _write(self, d):
         self.d = d
         try:
-            notebook.gravar_so_dono(self.arq, json.dumps(d, ensure_ascii=False))
+            notebook.write_owner_only(self.file, json.dumps(d, ensure_ascii=False))
         except OSError as e:
             self.log("Botões do celular: não consegui guardar:", e)
 
-    def novos(self, assunto, dado, nomes, logins, ate):
+    def new_ones(self, subject, datum, names, logins, until):
         """Os botões de um aviso para um celular (o actions dele), na ordem de nomes ({qual: o que está escrito}). logins: {o login do Home
         Assistant: {id, nome}} de quem usa o celular; sem nenhum, nenhum botão."""
         if not logins:
             return []
-        segs = {q: secrets.token_hex(16) for q in nomes}
-        with self.trava:
-            self._gravar({**self.dados(), **{s: {"assunto": assunto, "dado": dado, "qual": q, "ate": ate, "logins": logins} for q, s in segs.items()}})
-        self._ouvindo()
-        return [{"action": f"CORRERIA_BOTAO_{segs[q]}", "title": t} for q, t in nomes.items()]
+        secs_list = {q: secrets.token_hex(16) for q in names}
+        with self.lock:
+            self._write({**self.data(), **{s: {"assunto": subject, "dado": datum, "qual": q, "ate": until, "logins": logins} for q, s in secs_list.items()}})
+        self._listening()
+        return [{"action": f"CORRERIA_BOTAO_{secs_list[q]}", "title": t} for q, t in names.items()]
 
-    def tirar(self, assunto, dado):
+    def remove(self, subject, datum):
         """Esse aviso já teve a resposta: nenhum botão dele vale mais."""
-        with self.trava:
-            d = self.dados()
-            fica = {s: b for s, b in d.items() if (b["assunto"], b["dado"]) != (assunto, dado)}
-            if fica != d:
-                self._gravar(fica)
+        with self.lock:
+            d = self.data()
+            stays = {s: b for s, b in d.items() if (b["assunto"], b["dado"]) != (subject, datum)}
+            if stays != d:
+                self._write(stays)
 
-    def esquecer(self):
+    def forget(self):
         """O Começar do zero."""
-        with self.trava:
-            self._gravar({})
+        with self.lock:
+            self._write({})
 
     # ---- a escuta
-    def _ouvindo(self, limite=8):
+    def _listening(self, limit=8):
         """De pé antes de o aviso sair: sem ela, o toque se perderia."""
-        with self.trava:
-            if not self.linha or not self.linha.is_alive():
-                self.linha = threading.Thread(target=self._laco, daemon=True)
-                self.linha.start()
-        return self.pronto.wait(limite)
+        with self.lock:
+            if not self.row or not self.row.is_alive():
+                self.row = threading.Thread(target=self._loop_run, daemon=True)
+                self.row.start()
+        return self.is_ready.wait(limit)
 
-    def retomar(self):
+    def resume(self):
         """O app abriu de novo com um botão que ainda vale."""
-        if self.dados() and not (self.linha and self.linha.is_alive()):
-            self._ouvindo(0)
+        if self.data() and not (self.row and self.row.is_alive()):
+            self._listening(0)
 
-    def _laco(self):
-        calado = False
+    def _loop_run(self):
+        silenced = False
         while True:
             try:
-                self.ouvir(self.pronto.set, self.responder, lambda: bool(self.dados()))
-                calado = False
+                self.listen(self.is_ready.set, self.answer, lambda: bool(self.data()))
+                silenced = False
             except Exception as e:  # noqa: BLE001 (o Home Assistant reiniciou: liga de novo)
-                if not calado:
+                if not silenced:
                     self.log("Botões do celular: a conexão com o Home Assistant caiu:", repr(e))
-                calado = True
-                self.dormir(4)
-            self.pronto.clear()
-            with self.trava:
-                if not self.dados():
-                    self.linha = None
+                silenced = True
+                self.snooze(4)
+            self.is_ready.clear()
+            with self.lock:
+                if not self.data():
+                    self.row = None
                     return
-            self.dormir(1)
+            self.snooze(1)
 
-    def responder(self, evento):
+    def answer(self, event):
         """Um toque num botão de aviso (o evento do Home Assistant). True quando ele valeu; qualquer outro não faz nada."""
-        dados, contexto = (evento.get(k) if isinstance(evento.get(k), dict) else {} for k in ("data", "context"))
-        acao = ACAO.fullmatch(str(dados.get("action") or ""))
-        if not acao:
+        data, context = (event.get(k) if isinstance(event.get(k), dict) else {} for k in ("data", "context"))
+        action = ACTION.fullmatch(str(data.get("action") or ""))
+        if not action:
             return False
-        with self.trava:
-            b = self.dados().get(acao[1])
+        with self.lock:
+            b = self.data().get(action[1])
             if not b:
                 return False
-            quem = b["logins"].get(str(contexto.get("user_id") or ""))
-            if not isinstance(quem, dict):
+            who = b["logins"].get(str(context.get("user_id") or ""))
+            if not isinstance(who, dict):
                 self.log("Botões do celular: o toque veio de outro login do Home Assistant e não vale.")
                 return False
-            self.tirar(b["assunto"], b["dado"])
-        threading.Thread(target=self._fazer, args=(b, quem), daemon=True).start()  # quem ouve o Home Assistant segue ouvindo
+            self.remove(b["assunto"], b["dado"])
+        threading.Thread(target=self._make, args=(b, who), daemon=True).start()  # quem ouve o Home Assistant segue ouvindo
         return True
 
-    def _fazer(self, b, quem):
+    def _make(self, b, who):
         try:
-            self.fazer[b["assunto"]](b["dado"], b["qual"], quem)
+            self.make[b["assunto"]](b["dado"], b["qual"], who)
         except Exception as e:  # noqa: BLE001
             self.log(f"Botões do celular ({b['assunto']}):", repr(e))

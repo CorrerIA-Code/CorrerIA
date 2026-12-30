@@ -12,25 +12,25 @@ from integrations import mcp_protocol as P
 FRESH_MS = 300_000
 CACHED = {"server/discover", "tools/list", "resources/list", "resources/read", "resources/templates/list", "prompts/list"}
 # O que espera o Sim da pessoa (Servidor.espera_sim) não é feito por aqui: numa IA de fora não há onde tocar no Sim
-SO_NA_CONVERSA = "Não fiz: abrir, destrancar e mexer no alarme esperam o Sim da pessoa. Peça na Conversa do CorrerIA."
+CONVERSATION_ONLY = "Não fiz: abrir, destrancar e mexer no alarme esperam o Sim da pessoa. Peça na Conversa do CorrerIA."
 # A conexão aprovada em Só ver lê e não muda nada: as ferramentas que mudam não vão na lista dela, e a chamada direta (de uma lista que a IA
 # guardou) para aqui. Sem a escolha guardada, vale Ver e mudar
-_ONDE_TROCA = "pedir na Conversa do CorrerIA ou trocar esta conexão para Ver e mudar no CorrerIA, em Configurações › MCP."
-SO_VER = "Não fiz: esta conexão é de Só ver, ela lê e não muda nada. Diga para a pessoa " + _ONDE_TROCA
-SO_VER_INSTRUCOES = ("Esta conexão é de Só ver: você lê os módulos e a casa, mas não grava, não apaga e não mexe em nada. Se a pessoa pedir uma "
-                     "mudança, diga para ela " + _ONDE_TROCA)
+_WHERE_SWAP = "pedir na Conversa do CorrerIA ou trocar esta conexão para Ver e mudar no CorrerIA, em Configurações › MCP."
+VIEW_ONLY = "Não fiz: esta conexão é de Só ver, ela lê e não muda nada. Diga para a pessoa " + _WHERE_SWAP
+VIEW_INSTRUCTIONS_ONLY = ("Esta conexão é de Só ver: você lê os módulos e a casa, mas não grava, não apaga e não mexe em nada. Se a pessoa pedir uma "
+                     "mudança, diga para ela " + _WHERE_SWAP)
 # O F.LIDO_ASSIM de uma que muda
-FEITO_ASSIM = "Já foi feito assim: se ficou errado, corrija o que foi feito, sem fazer outro."
+DONE_THIS_WAY = "Já foi feito assim: se ficou errado, corrija o que foi feito, sem fazer outro."
 
 
-class Erro(Exception):
-    def __init__(self, codigo, msg):
+class Err(Exception):
+    def __init__(self, code, msg):
         super().__init__(msg)
-        self.codigo = codigo
+        self.code = code
 
 
-def _erro(mid, codigo, msg):
-    return {"jsonrpc": "2.0", "id": mid, "error": {"code": codigo, "message": msg}}
+def _error(mid, code, msg):
+    return {"jsonrpc": "2.0", "id": mid, "error": {"code": code, "message": msg}}
 
 
 def _one(headers, name):
@@ -48,135 +48,135 @@ def _says_version(message, headers):
     return P.is_modern(headers.get(P.VERSION_HEADER)) and not (isinstance(message, dict) and message.get("method") == "initialize")
 
 
-def muda(f):
+def change(f):
     """A ferramenta grava ou apaga num app, ou age sem gravar (age: o vídeo que abre na TV; a pergunta à IA de um app, que pode
     gravar lá; a de um app que não diz se grava). É o que o Só ver deixa de fora."""
     return bool(f["grava"] or f["apaga"] or f.get("age"))
 
 
-def ferramenta_mcp(f, no_celular=False):
-    """Uma ferramenta de app no formato do MCP, com o app no nome, no título e na descrição. no_celular: o Aprovar no celular está ligado."""
-    nome_app = f["app"]["nome"]
+def mcp_tool(f, on_phone=False):
+    """Uma ferramenta de app no formato do MCP, com o app no nome, no título e na descrição. on_phone: o Aprovar no celular está ligado."""
+    app_name = f["app"]["nome"]
     # direto: a ferramenta da casa (casa_comando), que na Conversa faz na hora menos o que espera o sim
-    so_la = ("" if not f.get("direto") else
-             " Por este conector, o que espera o sim vai ao celular de quem aprova, e o que volta daqui diz se a pessoa deixou." if no_celular else
+    there_only = ("" if not f.get("direto") else
+             " Por este conector, o que espera o sim vai ao celular de quem aprova, e o que volta daqui diz se a pessoa deixou." if on_phone else
              " Por este conector, o que espera o sim não é feito: diga para a pessoa pedir na Conversa do CorrerIA.")
-    return {"name": f["id"], "title": f"{f['titulo']} ({nome_app})", "description": f"{nome_app}: {f['descricao']}{so_la}",
+    return {"name": f["id"], "title": f"{f['titulo']} ({app_name})", "description": f"{app_name}: {f['descricao']}{there_only}",
             "inputSchema": f["entrada"],
-            "annotations": {"title": f"{f['titulo']} ({nome_app})", "readOnlyHint": not f["grava"], "destructiveHint": bool(f["apaga"]),
+            "annotations": {"title": f"{f['titulo']} ({app_name})", "readOnlyHint": not f["grava"], "destructiveHint": bool(f["apaga"]),
                             "idempotentHint": not f["grava"], "openWorldHint": False}}
 
 
-class Servidor:
-    """tratar(mensagem, quem) → a resposta (ou None para notificações). quem: {id, pessoa, cliente, so_ver, claude} da conexão."""
+class Server:
+    """handle(mensagem, quem) → a resposta (ou None para notificações). quem: {id, pessoa, cliente, so_ver, claude} da conexão."""
 
-    def __init__(self, ferramentas, versao, instrucoes_base, ao_gravar=None, lembrancas=None, espera_sim=None, aprovacoes=None, ao_ler=None, telas=None):
-        self.ferr, self.versao, self.base = ferramentas, versao, instrucoes_base  # base: o texto, ou uma função que o devolve
-        self.lembrancas = lembrancas  # Lembrancas -> o que a casa pediu para lembrar, também para a IA conectada
-        self.ao_gravar = ao_gravar  # ao_gravar(quem, ferramenta, argumentos, texto, erro): o registro da tela
-        self.espera_sim = espera_sim  # Espera_sim(ferramenta, argumentos) -> este pedido só com o Sim da pessoa?
-        self.aprovacoes = aprovacoes  # Aprovar.Aprovacoes, o Sim no celular; sem ele, a recusa de sempre
-        self.ao_ler = ao_ler  # Ao_ler(quem, ferramenta): uma leitura que deu certo; nunca o que veio nem o pedido
-        self.telas = telas  # Telas_ia.Telas, para as IAs que mostram uma tela na conversa; None na voz
+    def __init__(self, tools, version, base_instructions, on_write=None, memories=None, awaits_yes=None, approvals=None, on_read=None, screen_list=None):
+        self.tool_def, self.version, self.base = tools, version, base_instructions  # base: o texto, ou uma função que o devolve
+        self.memories = memories  # Lembrancas -> o que a casa pediu para lembrar, também para a IA conectada
+        self.on_write = on_write  # on_write(quem, ferramenta, argumentos, texto, erro): o registro da tela
+        self.awaits_yes = awaits_yes  # Espera_sim(ferramenta, argumentos) -> este pedido só com o Sim da pessoa?
+        self.approvals = approvals  # Aprovar.Aprovacoes, o Sim no celular; sem ele, a recusa de sempre
+        self.on_read = on_read  # Ao_ler(quem, ferramenta): uma leitura que deu certo; nunca o que veio nem o pedido
+        self.screen_list = screen_list  # Telas_ia.Telas, para as IAs que mostram uma tela na conversa; None na voz
 
-    def instrucoes(self, so_ver=False):
-        apps = self.ferr.instrucoes()
-        fatos = [x for x in (self.lembrancas() if self.lembrancas else []) if str(x).strip()]
+    def instructions(self, view_only=False):
+        apps = self.tool_def.instructions()
+        fact_list = [x for x in (self.memories() if self.memories else []) if str(x).strip()]
         base = self.base() if callable(self.base) else self.base
-        return ((SO_VER_INSTRUCOES + "\n\n" if so_ver else "") + base + ("\n\nOs módulos:\n" + apps if apps else "\n\nNenhum módulo ligado ainda: em cada módulo, ligue a opção CorrerIA.")
-                + ("\n\nO que a casa pediu para lembrar (vale em toda conversa):\n" + "\n".join(f"- {x}" for x in fatos) if fatos else ""))
+        return ((VIEW_INSTRUCTIONS_ONLY + "\n\n" if view_only else "") + base + ("\n\nOs módulos:\n" + apps if apps else "\n\nNenhum módulo ligado ainda: em cada módulo, ligue a opção CorrerIA.")
+                + ("\n\nO que a casa pediu para lembrar (vale em toda conversa):\n" + "\n".join(f"- {x}" for x in fact_list) if fact_list else ""))
 
-    def tratar(self, msg, quem):
+    def handle(self, msg, who):
         if not isinstance(msg, dict) or msg.get("jsonrpc") != "2.0" or not isinstance(msg.get("method"), str):
             if isinstance(msg, dict) and ("result" in msg or "error" in msg):
                 return None  # resposta do cliente a algo que não pedimos: ignora
-            return _erro(msg.get("id") if isinstance(msg, dict) else None, -32600, "Pedido inválido.")
-        mid, metodo, params = msg.get("id"), msg["method"], msg.get("params") if isinstance(msg.get("params"), dict) else {}
-        notificacao = "id" not in msg
+            return _error(msg.get("id") if isinstance(msg, dict) else None, -32600, "Pedido inválido.")
+        mid, method, params = msg.get("id"), msg["method"], msg.get("params") if isinstance(msg.get("params"), dict) else {}
+        notification = "id" not in msg
         try:
-            r = self._metodo(metodo, params, quem)
-        except Erro as e:
-            return None if notificacao else _erro(mid, e.codigo, str(e))
-        if notificacao:
+            r = self._method(method, params, who)
+        except Err as e:
+            return None if notification else _error(mid, e.code, str(e))
+        if notification:
             return None
         return {"jsonrpc": "2.0", "id": mid, "result": r}
 
     def _info(self):
-        return {"name": "correria", "title": "CorrerIA", "version": self.versao}
+        return {"name": "correria", "title": "CorrerIA", "version": self.version}
 
-    def _capabilities(self, quem):
-        return {"tools": {"listChanged": False}, **({"resources": {}} if self._com_telas(quem) else {})}
+    def _capabilities(self, who):
+        return {"tools": {"listChanged": False}, **({"resources": {}} if self._with_screens(who) else {})}
 
-    def _com_telas(self, quem):
-        return bool(self.telas) and self.telas.vale(quem)
+    def _with_screens(self, who):
+        return bool(self.screen_list) and self.screen_list.is_valid(who)
 
-    def _metodo(self, metodo, params, quem):
-        so_ver = quem.get("so_ver") is True
-        if metodo == "initialize":
-            pedida = str(params.get("protocolVersion") or "")
-            if self.telas:
-                self.telas.anunciou(params, quem)
-            return {"protocolVersion": pedida if pedida in P.LEGACY else P.LEGACY[1],
-                    "capabilities": self._capabilities(quem),
+    def _method(self, method, params, who):
+        view_only = who.get("so_ver") is True
+        if method == "initialize":
+            requested = str(params.get("protocolVersion") or "")
+            if self.screen_list:
+                self.screen_list.announced(params, who)
+            return {"protocolVersion": requested if requested in P.LEGACY else P.LEGACY[1],
+                    "capabilities": self._capabilities(who),
                     "serverInfo": self._info(),
-                    "instructions": self.instrucoes(so_ver)}
-        if metodo == "ping":
+                    "instructions": self.instructions(view_only)}
+        if method == "ping":
             return {}
-        if metodo.startswith("notifications/"):
+        if method.startswith("notifications/"):
             return {}
-        if metodo == "tools/list":
+        if method == "tools/list":
             # As que recebem a foto da conversa ficam de fora: por aqui não há como mandar a foto. A de anexo opcional (criar uma tarefa)
             # também vai: por aqui ela só não leva foto
-            no_celular = bool(self.aprovacoes) and self.aprovacoes.ligado()
-            return {"tools": [ferramenta_mcp(f, no_celular) for f in self.ferr.todas() if (not f.get("anexo") or f.get("anexo_opcional")) and not (so_ver and muda(f))]
-                    + (self.telas.lista() if self._com_telas(quem) else [])}
-        if metodo == "tools/call":
-            nome, args = params.get("name"), params.get("arguments")
+            on_phone = bool(self.approvals) and self.approvals.is_enabled()
+            return {"tools": [mcp_tool(f, on_phone) for f in self.tool_def.every_one() if (not f.get("anexo") or f.get("anexo_opcional")) and not (view_only and change(f))]
+                    + (self.screen_list.item_list() if self._with_screens(who) else [])}
+        if method == "tools/call":
+            name, args = params.get("name"), params.get("arguments")
             if args is not None and not isinstance(args, dict):
-                raise Erro(-32602, "arguments deve ser um objeto.")
-            if self.telas and nome in self.telas.nomes:  # também quando a IA chama por uma lista guardada, com a chave desligada: ela diz o porquê
-                return self.telas.abrir(nome, args, quem)
-            f = self.ferr.achar(str(nome or ""))
+                raise Err(-32602, "arguments deve ser um objeto.")
+            if self.screen_list and name in self.screen_list.names:  # também quando a IA chama por uma lista guardada, com a chave desligada: ela diz o porquê
+                return self.screen_list.open_(name, args, who)
+            f = self.tool_def.find(str(name or ""))
             if not f:
-                mudo = self.ferr.mudo(str(nome or ""))  # A ferramenta existe, o app dela é que não respondeu
-                if mudo:
-                    return {"content": [{"type": "text", "text": mudo}], "isError": True}
-                raise Erro(-32602, f"Ferramenta desconhecida: {nome}.")
-            recusada = so_ver and muda(f)
-            anotar = f["grava"] or recusada
-            args, ruins, avisos = (args or {}, [], []) if recusada else F.conferir(f, args or {}, muda(f))
-            if recusada:
-                texto, erro = SO_VER, True
-            elif ruins:  # Nem chegou ao app: volta só para a IA, sem ir para as Últimas mudanças
-                texto, erro, anotar = f"Não fiz: {'; '.join(ruins[:8])}.", True, False
-            elif self.espera_sim and self.espera_sim(f, args):
+                is_muted = self.tool_def.is_muted(str(name or ""))  # A ferramenta existe, o app dela é que não respondeu
+                if is_muted:
+                    return {"content": [{"type": "text", "text": is_muted}], "isError": True}
+                raise Err(-32602, f"Ferramenta desconhecida: {name}.")
+            refused = view_only and change(f)
+            note_down = f["grava"] or refused
+            args, bad, notices = (args or {}, [], []) if refused else F.check(f, args or {}, change(f))
+            if refused:
+                text, error = VIEW_ONLY, True
+            elif bad:  # Nem chegou ao app: volta só para a IA, sem ir para as Últimas mudanças
+                text, error, note_down = f"Não fiz: {'; '.join(bad[:8])}.", True, False
+            elif self.awaits_yes and self.awaits_yes(f, args):
                 # Com o Aprovar no celular, o Sim ou o Não de quem aprova; quem foi perguntado ele mesmo anota
-                texto, erro, anotar = (self.aprovacoes and self.aprovacoes.pedir(quem, args.get("pedido"))) or (SO_NA_CONVERSA, True, True)
+                text, error, note_down = (self.approvals and self.approvals.ask_for(who, args.get("pedido"))) or (CONVERSATION_ONLY, True, True)
             else:
                 if f.get("internet") and f["grava"]:  # aqui não há conversa onde conferir se o link é da pessoa: ela confere na tela
-                    args = {**args, FROM_MCP: quem.get("cliente") or "MCP"}
-                texto, erro = self.ferr.usar(f, args, quem.get("pessoa"), quem.get("cliente") or "MCP")
-            if anotar and self.ao_gravar:
-                self.ao_gravar(quem, f, args, texto, erro)
-            if self.ao_ler and not erro and (not muda(f) or f["nome"] == F.PERGUNTAR):  # a pergunta à IA de um app também é leitura
-                self.ao_ler(quem, f)
-            if avisos and not erro:
-                texto = f"Atenção: {'; '.join(avisos[:8])}. {FEITO_ASSIM if muda(f) else F.LIDO_ASSIM}\n\n{texto}"
-            return {"content": [{"type": "text", "text": texto}], "isError": bool(erro)}
-        if metodo == "resources/list" and self._com_telas(quem):
-            return {"resources": self.telas.recursos()}
-        if metodo == "resources/read":  # sem as telas, nenhum endereço existe
-            if self._com_telas(quem) and params.get("uri") == self.telas.endereco:
-                return {"contents": [self.telas.recurso()]}
-            raise Erro(-32002, "Não achei esse recurso.")
-        if metodo in ("resources/list", "resources/templates/list"):
-            return {"resources" if metodo == "resources/list" else "resourceTemplates": []}
-        if metodo == "prompts/list":
+                    args = {**args, FROM_MCP: who.get("cliente") or "MCP"}
+                text, error = self.tool_def.use(f, args, who.get("pessoa"), who.get("cliente") or "MCP")
+            if note_down and self.on_write:
+                self.on_write(who, f, args, text, error)
+            if self.on_read and not error and (not change(f) or f["nome"] == F.ASK):  # a pergunta à IA de um app também é leitura
+                self.on_read(who, f)
+            if notices and not error:
+                text = f"Atenção: {'; '.join(notices[:8])}. {DONE_THIS_WAY if change(f) else F.READ_AS}\n\n{text}"
+            return {"content": [{"type": "text", "text": text}], "isError": bool(error)}
+        if method == "resources/list" and self._with_screens(who):
+            return {"resources": self.screen_list.features()}
+        if method == "resources/read":  # sem as telas, nenhum endereço existe
+            if self._with_screens(who) and params.get("uri") == self.screen_list.address:
+                return {"contents": [self.screen_list.feature()]}
+            raise Err(-32002, "Não achei esse recurso.")
+        if method in ("resources/list", "resources/templates/list"):
+            return {"resources" if method == "resources/list" else "resourceTemplates": []}
+        if method == "prompts/list":
             return {"prompts": []}
-        raise Erro(-32601, f"Método desconhecido: {metodo}.")
+        raise Err(-32601, f"Método desconhecido: {method}.")
 
     # ---- a era sem sessão
-    def modern(self, msg, quem, headers):
+    def modern(self, msg, who, headers):
         """Um pedido que diz a própria versão → (status, resposta). O que não confere com os cabeçalhos é recusado: um porteiro no meio do
         caminho pode ter decidido por eles."""
         mid = msg.get("id") if isinstance(msg, dict) else None
@@ -208,16 +208,16 @@ class Servidor:
                 return no(400, -32602, f"Falta {P.NAMED_BY[method]} no pedido.")
             if P.decode_header(_one(headers, P.NAME_HEADER)) != target:
                 return no(400, P.HEADER_MISMATCH, f"O cabeçalho {P.NAME_HEADER} não confere com o pedido.")
-        quem = {**quem, "shows": bool(self.telas) and self.telas.shows(abilities)}
+        who = {**who, "shows": bool(self.screen_list) and self.screen_list.shows(abilities)}
         if method == "subscriptions/listen":
             return 200, self._no_subscriptions(mid)
         if method == "server/discover":
-            r = {"supportedVersions": [*P.MODERN, *P.LEGACY], "capabilities": self._capabilities(quem), "instructions": self.instrucoes(quem.get("so_ver") is True)}
+            r = {"supportedVersions": [*P.MODERN, *P.LEGACY], "capabilities": self._capabilities(who), "instructions": self.instructions(who.get("so_ver") is True)}
         elif method in CACHED or method == "tools/call":
             try:
-                r = self._metodo(method, params, quem)
-            except Erro as e:
-                return no(200, -32602 if e.codigo == -32002 else e.codigo, str(e))
+                r = self._method(method, params, who)
+            except Err as e:
+                return no(200, -32602 if e.code == -32002 else e.code, str(e))
         else:  # também os que saíram desta versão: initialize, ping, logging/setLevel…
             return no(404, -32601, f"Método desconhecido: {method}.")
         fresh = {"ttlMs": FRESH_MS, "cacheScope": "private"} if method in CACHED else {}
@@ -230,19 +230,19 @@ class Servidor:
             {"jsonrpc": "2.0", "method": "notifications/subscriptions/acknowledged", "params": {"_meta": meta, "notifications": {}}},
             {"jsonrpc": "2.0", "id": mid, "result": {"resultType": "complete", "_meta": {**meta, P.SERVER: self._info()}}}))
 
-    def http(self, corpo, quem, headers=None):
+    def http(self, body, who, headers=None):
         """O corpo de um POST /mcp → (status, a resposta: um objeto, um texto em SSE ou None). Aceita um pedido ou, na era do initialize, uma lista."""
         headers = headers or {}
         try:
-            dados = json.loads(corpo or b"null")
+            data = json.loads(body or b"null")
         except ValueError:
-            return 400, _erro(None, -32700, "JSON inválido.")
-        if _says_version(dados, headers):
-            return self.modern(dados, quem, headers)
-        if isinstance(dados, list):
-            if not dados:
-                return 400, _erro(None, -32600, "Lista vazia.")
-            resp = [r for r in (self.tratar(m, quem) for m in dados[:50]) if r is not None]
+            return 400, _error(None, -32700, "JSON inválido.")
+        if _says_version(data, headers):
+            return self.modern(data, who, headers)
+        if isinstance(data, list):
+            if not data:
+                return 400, _error(None, -32600, "Lista vazia.")
+            resp = [r for r in (self.handle(m, who) for m in data[:50]) if r is not None]
             return (200, resp) if resp else (202, None)
-        r = self.tratar(dados, quem)
+        r = self.handle(data, who)
         return (200, r) if r is not None else (202, None)

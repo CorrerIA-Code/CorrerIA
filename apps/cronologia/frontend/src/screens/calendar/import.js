@@ -1,12 +1,12 @@
 // Adicionar por mensagem, foto, voz ou arquivo .ics: o que se manda e o que a IA leu, para conferir. Mixed into <cronologia-app>.
 import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { parseICS } from "./ics.js";
-import { seriesDe, comparar } from "../../../../rootfs/app/data/series.js";
-import { noDiaCerto, fimDoMes, noFimDoMes } from "../../../../rootfs/app/helpers/recurrence.js";
+import { seriesOf, compare } from "../../../../rootfs/app/data/series.js";
+import { onRightDay, monthEnd, atMonthEnd } from "../../../../rootfs/app/helpers/recurrence.js";
 import { timeField, dateField } from "../../components/when-picker.js";
-import { noCal, corCal } from "../family/calendar-owners.js";
-import { TIPOS_LIDOS, camposLidos } from "./read-items.js";
-import { plural, clip, cap, fromYmd, startOfDay, addDays, isoLocal, dayLabel, dateShort, REPEATS, rruleLabel, freqOf, naoDeu, semResposta } from "../../helpers/util.js";
+import { inCal, calColor } from "../family/calendar-owners.js";
+import { READ_KINDS, readFields } from "./read-items.js";
+import { plural, clip, cap, fromYmd, startOfDay, addDays, isoLocal, dayLabel, dateShort, REPEATS, rruleLabel, freqOf, failedMsg, noResponse } from "../../helpers/util.js";
 import { icon } from "../../core/keys.js";
 import { SpeakBase } from "../../shared/speak.js";
 
@@ -20,7 +20,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
   // ------------------------------------------------------------ import: message, photos, camera, .ics
 
   /** sub: aberta de dentro do Novo › Evento (o Voltar, o X e a seta voltam para ele; 1.137.2). */
-  _openImport(start = "pick", extra = {}, sub = false, troca = false) {
+  _openImport(start = "pick", extra = {}, sub = false, swap = false) {
     const target = this._defaultCal();
     if (!target && !extra.tipo) {
       this._openSheet("nocal", {});
@@ -28,7 +28,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
     }
     this._releaseImages();
     this._importToken = 0;
-    const opening = this[sub ? "_openSubSheet" : "_openSheet"]("import", { target, step: start === "text" ? "text" : start === "voice" ? "voice" : "pick", rec: start === "voice" ? "starting" : "off", text: "", images: [], items: [], provider: null, error: null, note: null, ...extra }, troca);
+    const opening = this[sub ? "_openSubSheet" : "_openSheet"]("import", { target, step: start === "text" ? "text" : start === "voice" ? "voice" : "pick", rec: start === "voice" ? "starting" : "off", text: "", images: [], items: [], provider: null, error: null, note: null, ...extra }, swap);
     if (start === "photos") this._pickFiles("photos");
     if (start === "scan") this._openCamera();
     if (start === "text") this._focusSheetText();
@@ -60,17 +60,17 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
     }
     if (this._sheet !== "import") await this._openImport("pick");
     this._setForm({ step: "review", items: items.map((it) => ({ ...it, on: true })), provider: "ics", fileName: file.name, note: null, error: null });
-    await this._icsConfere();
+    await this._icsCheck();
   }
 
   /**
    * O que do .ics já está no calendário escolhido fica desmarcado (trazer o mesmo arquivo de novo dobrava tudo), menos o que a pessoa marcou. Lê de
    * um ano atrás a 400 dias à frente, e mais longe quando o arquivo vai mais longe.
    */
-  async _icsConfere() {
-    const alvo = this._form.target;
-    if (!alvo) return;
-    const vez = (this._icsVez = {}); // outro calendário ou outro arquivo no meio: vale só a última leitura
+  async _icsCheck() {
+    const target = this._form.target;
+    if (!target) return;
+    const occasion = (this._icsVez = {}); // outro calendário ou outro arquivo no meio: vale só a última leitura
     const evs = this._form.items.map((it) => {
       try {
         return { uid: it.uid, ...this._itemEvent(it) };
@@ -79,30 +79,30 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
       }
     });
     this._setForm({ conferindo: true, note: null });
-    let atuais = null;
+    let current = null;
     try {
-      const hoje = startOfDay(new Date());
-      const dias = evs.filter(Boolean).map((e) => +startOfDay(/T/.test(e.start) ? new Date(e.start) : fromYmd(e.start)));
-      const ate = Math.max(+addDays(hoje, 400), ...dias.map((d) => +addDays(new Date(d), 1)));
-      const de = Math.min(+addDays(hoje, -365), ...dias);
-      const lidos = [];
+      const today = startOfDay(new Date());
+      const days = evs.filter(Boolean).map((e) => +startOfDay(/T/.test(e.start) ? new Date(e.start) : fromYmd(e.start)));
+      const until = Math.max(+addDays(today, 400), ...days.map((d) => +addDays(new Date(d), 1)));
+      const src = Math.min(+addDays(today, -365), ...days);
+      const readSet = [];
       // do fim para trás, em pedaços do tamanho que o servidor aceita: o que se repete há muitos anos aparece logo no primeiro
-      for (let fim = ate, n = 0; fim > de && n < 12 && this._icsVez === vez; n++) {
-        const inicio = Math.max(de, +addDays(new Date(fim), -800));
-        lidos.push(...(await this.api.listEvents(alvo, isoLocal(new Date(inicio)), isoLocal(new Date(fim)))).events);
-        fim = inicio;
+      for (let end = until, n = 0; end > src && n < 12 && this._icsVez === occasion; n++) {
+        const start = Math.max(src, +addDays(new Date(end), -800));
+        readSet.push(...(await this.api.listEvents(target, isoLocal(new Date(start)), isoLocal(new Date(end)))).events);
+        end = start;
       }
-      atuais = seriesDe(lidos);
+      current = seriesOf(readSet);
     } catch {
       /* o calendário não respondeu: a tela diz */
     }
     const f = this._form;
-    if (this._icsVez !== vez || this._sheet !== "import" || f.step !== "review") return;
-    if (f.items.length !== evs.length) return this._icsConfere(); // tirou um no meio
-    const la = new Set(atuais ? comparar(evs.filter(Boolean), atuais).filter((x) => x.la).map((x) => x.serie) : []);
+    if (this._icsVez !== occasion || this._sheet !== "import" || f.step !== "review") return;
+    if (f.items.length !== evs.length) return this._icsCheck(); // tirou um no meio
+    const la = new Set(current ? compare(evs.filter(Boolean), current).filter((x) => x.la).map((x) => x.serie) : []);
     this._setForm({
       conferindo: false,
-      note: atuais ? null : `Não consegui ver o que já está ${noCal(this, this._cal(alvo))}. Confira antes de adicionar.`,
+      note: current ? null : `Não consegui ver o que já está ${inCal(this, this._cal(target))}. Confira antes de adicionar.`,
       items: f.items.map((it, i) => ({ ...it, la: la.has(evs[i]), on: it.mexido ? it.on : !la.has(evs[i]) })),
     });
   }
@@ -112,10 +112,10 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
     const live = () => token === this._importToken && this._sheet === "import";
     const keep = appending ? this._form.items || [] : [];
     try {
-      const tipo = this._form.tipo || null;
-      const res = await this.api.extract({ text, images: images ? images.map(({ data, mime }) => ({ data, mime })) : undefined, ...(tipo ? { tipo } : {}) });
+      const kind = this._form.tipo || null;
+      const res = await this.api.extract({ text, images: images ? images.map(({ data, mime }) => ({ data, mime })) : undefined, ...(kind ? { tipo: kind } : {}) });
       if (!live()) return;
-      if (tipo) return this._preencheLido(tipo, res.item, !!text);
+      if (kind) return this._fillRead(kind, res.item, !!text);
       const found = res.events || [];
       if (!found.length) {
         const msg = text ? "Não encontrei eventos com data nessa mensagem." : "Não encontrei eventos com data nessa foto. Tente mais de perto e com boa luz.";
@@ -127,7 +127,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
       this._setForm({ step: "review", items: [...keep, ...found.map((e) => ({ ...e, on: true }))], provider: res.provider || null, note: null, error: null });
     } catch (err) {
       if (!live()) return;
-      if (this._form.tipo && !text) return this._voltarAoPai(), this._showToast(err.message || "Algo deu errado");
+      if (this._form.tipo && !text) return this._backToParent(), this._showToast(err.message || "Algo deu errado");
       if (appending) this._setForm({ step: "review", note: err.message || "Algo deu errado" });
       else this._setForm({ step: text ? "text" : "pick", error: err.message || "Algo deu errado" });
     }
@@ -137,7 +137,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
     const text = (this._form.text || "").trim();
     if (!text) return this._focusSheetText();
     if (!this._ai.ready) {
-      this._setForm({ error: "Para ler mensagens, configure uma IA no Home Assistant (veja em Mais › Configurações › Integrações)." });
+      this._setForm({ error: "Para ler mensagens e fotos, escolha uma IA em Mais › Configurações › Integrações." });
       return;
     }
     this._setForm({ step: "loading", error: null, note: null, prevStep: "text", loadingText: this._form.tipo ? "Lendo a mensagem com IA…" : "Procurando eventos com IA…" });
@@ -147,7 +147,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
   _setItem(i, changes) {
     const items = this._form.items.slice();
     // Mudar um que já estava no calendário faz dele outro evento, para adicionar
-    items[i] = { ...items[i], ...(items[i].la && !("on" in changes) ? { la: false, on: true, mexido: true } : {}), ...changes, ...(changes.date && items[i].rrule ? { rrule: noDiaCerto(items[i].rrule, changes.date), date: noFimDoMes(changes.date, fimDoMes(items[i].rrule)) } : {}) };
+    items[i] = { ...items[i], ...(items[i].la && !("on" in changes) ? { la: false, on: true, mexido: true } : {}), ...changes, ...(changes.date && items[i].rrule ? { rrule: onRightDay(items[i].rrule, changes.date), date: atMonthEnd(changes.date, monthEnd(items[i].rrule)) } : {}) };
     this._setForm({ items });
   }
 
@@ -159,7 +159,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
     };
     const repeat = { daily: "DAILY", weekly: "WEEKLY", monthly: "MONTHLY", yearly: "YEARLY" }[it.repeat] || "";
     // De um .ics, os dias tirados da série e os mudados vão junto
-    const excecoes = { ...(it.fora ? { fora: it.fora } : {}), ...(it.mudadas ? { mudadas: it.mudadas.map((m) => ({ de: m.de, ...this._itemEvent(m) })) } : {}) };
+    const exceptions = { ...(it.fora ? { fora: it.fora } : {}), ...(it.mudadas ? { mudadas: it.mudadas.map((m) => ({ de: m.de, ...this._itemEvent(m) })) } : {}) };
     const ev = this._eventFromForm({
       title: it.title,
       date: it.date,
@@ -172,10 +172,10 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
       location: it.location,
       notes: it.notes,
     });
-    return { ...ev, ...(it.rrule ? { rrule: it.rrule } : {}), ...excecoes }; // a regra do arquivo, como está nele
+    return { ...ev, ...(it.rrule ? { rrule: it.rrule } : {}), ...exceptions }; // a regra do arquivo, como está nele
   }
 
-  async _importAdd(outro = false) {
+  async _importAdd(other = false) {
     const f = this._form;
     const items = f.items.filter((i) => i.on && (i.title || "").trim());
     const cal = this._cal(f.target);
@@ -183,70 +183,70 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
     this._setForm({ adding: true });
     let ok = 0;
     let first = null;
-    let caiu = "";
-    const ficam = []; // Os que não entraram ficam na janela, com o porquê
-    const vao = items.map((x) => ({ ...x, deNovo: !!x.pedido, pedido: x.pedido || `${Date.now()}-${Math.random()}` })); // (_numeroDoSalvar)
-    for (const [i, it] of vao.entries()) {
+    let fell = "";
+    const theyStay = []; // Os que não entraram ficam na janela, com o porquê
+    const gap = items.map((x) => ({ ...x, deNovo: !!x.pedido, pedido: x.pedido || `${Date.now()}-${Math.random()}` })); // (_saveNumber)
+    for (const [i, it] of gap.entries()) {
       try {
         const ev = this._itemEvent(it);
         await this.api.createEvent(f.target, ev, { pedido: it.pedido, deNovo: it.deNovo });
         ok++;
         if (!first || ev.start < first) first = ev.start;
       } catch (err) {
-        if (!semResposta(err)) {
-          ficam.push({ ...it, erro: err.message });
+        if (!noResponse(err)) {
+          theyStay.push({ ...it, erro: err.message });
           continue;
         }
-        caiu = naoDeu("Não consegui adicionar", err);
-        ficam.push(...vao.slice(i).map((x) => ({ ...x, erro: "" }))); // os outros também não teriam resposta
+        fell = failedMsg("Não consegui adicionar", err);
+        theyStay.push(...gap.slice(i).map((x) => ({ ...x, erro: "" }))); // os outros também não teriam resposta
         break;
       }
     }
-    if (ficam.length) {
-      const aberta = this._sheet === "import" && this._form.adding;
-      if (aberta) this._setForm({ adding: false, items: ficam, note: null, error: caiu || null });
-      if (ok && this._janela) this._janelaSalvo = true;
+    if (theyStay.length) {
+      const opened = this._sheet === "import" && this._form.adding;
+      if (opened) this._setForm({ adding: false, items: theyStay, note: null, error: fell || null });
+      if (ok && this._dialog) this._janelaSalvo = true;
       if (ok) this._store.refresh(f.target);
-      const nomes = aberta ? "" : `. Não ${ficam.length === 1 ? "entrou" : "entraram"}: ${clip(ficam.map((x) => x.title).join(", "), 60)}`;
-      return this._showToast(ok ? `${ok} de ${items.length} eventos adicionados ${this._emCal(cal, 20)}${nomes}` : caiu || `Não consegui adicionar: ${ficam[0].erro}`);
+      const names = opened ? "" : `. Não ${theyStay.length === 1 ? "entrou" : "entraram"}: ${clip(theyStay.map((x) => x.title).join(", "), 60)}`;
+      return this._showToast(ok ? `${ok} de ${items.length} eventos adicionados ${this._onCal(cal, 20)}${names}` : fell || `Não consegui adicionar: ${theyStay[0].erro}`);
     }
     if (this._sheet === "import") this._setForm({ adding: false });
     // O Adicionar e abrir outro também nos eventos lidos: grava e volta para as opções, limpo, no mesmo calendário (pelo Voltar da entrada do passo,
     // como a seta); a janela não fecha
-    if (ok && outro && this._sheet === "import" && !this._parentSheet) {
-      return this._abrirOutro(() => {
+    if (ok && other && this._sheet === "import" && !this._parentSheet) {
+      return this._openOther(() => {
         this._releaseImages();
         this._importToken = 0;
-        const limpo = { step: "pick", rec: "off", text: "", images: [], items: [], provider: null, error: null, note: null, adding: false, conferindo: false };
-        this._setForm(limpo);
-        if (this._passo && history.state && history.state.rvStep) history.go(history.state.rvOver ? -2 : -1);
+        const cleaned = { step: "pick", rec: "off", text: "", images: [], items: [], provider: null, error: null, note: null, adding: false, conferindo: false };
+        this._setForm(cleaned);
+        if (this._step && history.state && history.state.rvStep) history.go(history.state.rvOver ? -2 : -1);
       }, f.target);
     }
-    if (ok) this._done(`${plural(ok, "evento adicionado", "eventos adicionados")} ${this._emCal(cal, 20)}`, f.target, first);
+    if (ok) this._done(`${plural(ok, "evento adicionado", "eventos adicionados")} ${this._onCal(cal, 20)}`, f.target, first);
   }
 
   /** The pickers of the photos, of the camera of the phone and of the .ics (opened by the Trazer eventos). */
   _renderFileInputs() {
-    return html`<input id="cr-photos" class="sr" type="file" accept="image/*,application/pdf" ?multiple=${!this._isHaAndroid()} tabindex="-1" aria-hidden="true" @change=${(e) => this._onFiles(e)} @cancel=${() => this._sobraSai()} />
-      <input id="cr-scan" class="sr" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true" @change=${(e) => this._onFiles(e)} @cancel=${() => this._sobraSai()} />
+    return html`<input id="cr-photos" class="sr" type="file" accept="image/*,application/pdf" ?multiple=${!this._isHaAndroid()} tabindex="-1" aria-hidden="true" @change=${(e) => this._onFiles(e)} @cancel=${() => this._leftoverGoes()} />
+      <input id="cr-scan" class="sr" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true" @change=${(e) => this._onFiles(e)} @cancel=${() => this._leftoverGoes()} />
       <input id="cr-ics" class="sr" type="file" accept=".ics,text/calendar" tabindex="-1" aria-hidden="true" @change=${(e) => this._onIcsFile(e)} />`;
   }
 
   /** O que a IA leu (cleanItem no ai/ai.js) vira os campos do Novo daquele tipo; sem nada, o aviso diz o que faltou. */
-  _preencheLido(tipo, item, deTexto) {
+  _fillRead(kind, item, fromText) {
     if (!item) {
-      const msg = `Não encontrei ${TIPOS_LIDOS[tipo]} ${deTexto ? "nessa mensagem" : "nessa foto. Tente mais de perto e com boa luz"}.`;
-      if (deTexto) return this._setForm({ step: "text", error: msg });
-      this._voltarAoPai();
+      const msg = `Não encontrei ${READ_KINDS[kind]} ${fromText ? "nessa mensagem" : "nessa foto. Tente mais de perto e com boa luz"}.`;
+      if (fromText) return this._setForm({ step: "text", error: msg });
+      this._backToParent();
       return this._showToast(msg);
     }
-    if (tipo === "caderneta") {
-      const itens = this._vacLidas(item, this._parentSheet.form);
-      this._voltarAoPai({ lida: itens.length ? { itens } : null, aberta: "" });
-      return this._showToast(itens.length ? "Confira as doses e toque em Marcar" : "Essas doses já estão marcadas");
+    if (kind === "caderneta") {
+      const items = this._vacRead(item, this._parentSheet.form);
+      this._backToParent({ lida: items.length ? { itens: items } : null, aberta: "" });
+      return this._showToast(items.length ? "Confira as doses e toque em Marcar" : "Essas doses já estão marcadas");
     }
     this._haptic("success");
-    this._voltarAoPai(camposLidos(tipo, item, this._parentSheet.form));
+    this._backToParent(readFields(kind, item, this._parentSheet.form));
     this._showToast("Preenchido pela IA: confira e toque em Adicionar");
   }
 
@@ -254,7 +254,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
   _renderImportTiles() {
     const ai = this._ai || {};
     const camOk = this._camOk();
-    const tile = (start, ic, text, off = false, note = "") => html`<button type="button" class="imp-tile ${note ? "no-cam" : ""}" ?disabled=${off} @click=${() => (start === "photos" ? this._pickFiles("photos") : start === "scan" ? this._openCamera() : this._openImport(start, { tipo: this._importTipo() }, true))}>${icon(ic)}<span>${text}</span>${note ? html`<small>${note}</small>` : nothing}</button>`;
+    const tile = (start, ic, text, off = false, note = "") => html`<button type="button" class="imp-tile ${note ? "no-cam" : ""}" ?disabled=${off} @click=${() => (start === "photos" ? this._pickFiles("photos") : start === "scan" ? this._openCamera() : this._openImport(start, { tipo: this._importKind() }, true))}>${icon(ic)}<span>${text}</span>${note ? html`<small>${note}</small>` : nothing}</button>`;
     return html`<div class="field imp-field">
         <span class="flabel">Trazer de mensagem ou foto</span>
         <div class="imp-tiles">
@@ -263,7 +263,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
           ${tile("scan", "scan-text", "Digitalizar com\u00a0IA", !ai.images, camOk ? "" : "Precisa de endereço seguro")}
         </div>
       </div>
-      ${ai.ready ? nothing : html`<div class="ai-box">${icon("scan-text")}<span>Para ler mensagens e fotos, configure a IA do Home Assistant em Mais › Configurações › Integrações.</span></div>`}`;
+      ${ai.ready ? nothing : html`<div class="ai-box">${icon("scan-text")}<span>Para ler mensagens e fotos, escolha uma IA em Mais › Configurações › Integrações.</span></div>`}`;
   }
 
   _renderImportSheet() {
@@ -274,13 +274,13 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
     const target = this._cal(f.target);
     const toPick = () => {
       this._importToken = 0;
-      if (this._parentSheet) return this._fechar(); // Aberta do Novo › Evento, volta para ele
-      if (this._passo && history.state && history.state.rvStep) return history.go(history.state.rvOver ? -2 : -1);
+      if (this._parentSheet) return this._requestClose(); // Aberta do Novo › Evento, volta para ele
+      if (this._step && history.state && history.state.rvStep) return history.go(history.state.rvOver ? -2 : -1);
       this._setForm({ step: "pick", error: null, note: null });
     };
     const error = f.error ? html`<div class="imp-error">${icon("circle-alert")}<span>${f.error}</span></div>` : nothing;
     const thumbs = f.images && f.images.length ? html`<div class="thumbs">${f.images.map((img) => (img.pdf ? html`<span class="thumb-pdf" title=${img.nome || "PDF"}>${icon("file-text")}</span>` : html`<img src=${img.url} alt="" width="72" height="72" decoding="async" />`))}</div>` : nothing;
-    const aiHint = html`<div class="imp-error soft">${icon("sparkles")}<span>${ai.reason || "Para ler mensagens e fotos, o Home Assistant precisa de uma integração de IA com tarefa de IA."}
+    const aiHint = html`<div class="imp-error soft">${icon("sparkles")}<span>${ai.reason || "Para ler mensagens e fotos, escolha uma IA em Mais › Configurações › Integrações."}
       <button class="text-btn inline" @click=${() => this._goAiSettings()}>${icon("sparkles")}Ver IA</button></span></div>`;
 
     if (f.step === "voice") return this._renderVoiceStep();
@@ -311,13 +311,13 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
       const chosen = f.items.filter((i) => i.on && (i.title || "").trim()).length;
       const from = f.provider === "ics" ? `do arquivo ${clip(f.fileName || ".ics", 28)}` : f.provider ? `lidos por ${f.provider}` : "";
       const la = f.items.filter((i) => i.la).length;
-      const sobraram = f.items.length > 0 && f.items.every((i) => i.pedido); // (o _importAdd: os que não entraram)
+      const remained = f.items.length > 0 && f.items.every((i) => i.pedido); // (o _importAdd: os que não entraram)
       const now = new Date();
       return html`
         ${this._sheetHead("Revisar eventos", toPick)}
         ${thumbs}
         ${f.heard ? html`<p class="heard">${icon("mic")}<span>“${f.heard}”</span></p>` : nothing}
-        <p class="sheet-note top">${sobraram ? plural(f.items.length, "evento não entrou", "eventos não entraram") : `${plural(f.items.length, "evento encontrado", "eventos encontrados")}${f.provider === "ics" && from ? ` · ${from}` : ""}`}.${la ? ` ${la === f.items.length ? (la === 1 ? "Já está" : "Todos já estão") : la === 1 ? "1 já está" : `${la} já estão`} ${noCal(this, target)}.` : ""}</p>
+        <p class="sheet-note top">${remained ? plural(f.items.length, "evento não entrou", "eventos não entraram") : `${plural(f.items.length, "evento encontrado", "eventos encontrados")}${f.provider === "ics" && from ? ` · ${from}` : ""}`}.${la ? ` ${la === f.items.length ? (la === 1 ? "Já está" : "Todos já estão") : la === 1 ? "1 já está" : `${la} já estão`} ${inCal(this, target)}.` : ""}</p>
         ${error}
         ${f.note ? html`<div class="imp-error soft">${icon(f.provider === "ics" ? "circle-alert" : "sparkles")}<span>${f.note}</span></div>` : nothing}
         <div class="rv-list">
@@ -348,7 +348,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
         ${writable.length > 1
           ? html`<div class="field">
               <span class="flabel">Adicionar em</span>
-              <div class="chip-row">${writable.map((c) => html`<button class="pick list ${f.target === c.id ? "on" : ""}" style=${corCal(this, c)} @click=${() => (this._setForm({ target: c.id, items: f.items.map((x) => ({ ...x, erro: "" })) }), f.provider === "ics" && this._icsConfere())}><span class="dot"></span><span>${this._calLabel(c)}</span></button>`)}</div>
+              <div class="chip-row">${writable.map((c) => html`<button class="pick list ${f.target === c.id ? "on" : ""}" style=${calColor(this, c)} @click=${() => (this._setForm({ target: c.id, items: f.items.map((x) => ({ ...x, erro: "" })) }), f.provider === "ics" && this._icsCheck())}><span class="dot"></span><span>${this._calLabel(c)}</span></button>`)}</div>
             </div>`
           : nothing}
         <div class="sheet-actions">
@@ -364,7 +364,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
     return html`
       ${this._sheetHead("Trazer eventos")}
       <div class="imp-options">
-        ${aiOn ? html`<button class="imp-opt" ?disabled=${!ai.ready} @click=${() => (this._passoEntra(), this._setForm({ step: "text", error: null }), this._focusSheetText())}>
+        ${aiOn ? html`<button class="imp-opt" ?disabled=${!ai.ready} @click=${() => (this._stepEnter(), this._setForm({ step: "text", error: null }), this._focusSheetText())}>
           <span class="imp-ic">${icon("message-square-text")}</span><span class="imp-tx"><b>Colar mensagem</b><small>WhatsApp, e-mail, convite</small></span>${icon("chevron-right")}
         </button>
         <button class="imp-opt" ?disabled=${!ai.images} @click=${() => this._pickFiles("photos")}>

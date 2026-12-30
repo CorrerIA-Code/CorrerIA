@@ -20,7 +20,7 @@ As janelas que criam e editam: os campos, as Opções, o Salvar e o que falta. A
   Adicionar do CorrerIA) ele também aparece:
   avisa `adicionado` à página em volta, e a janela fica aberta, limpa; o **Adicionar** fecha como sempre. Vale em toda
   janela que cria (também a nova categoria, o novo cômodo, a nova pessoa). Onde já se adiciona um atrás do outro sem janela (a busca do
-  OdisseIA, com o Quero ver e o Já vi em cada capa), não precisa. No lançamento do GerencIA, ele se chama **Adicionar e lançar outro**.
+  OdisseIA, com o Quero ver e o Já vi em cada capa), não precisa. No lançamento do GerencIA, ele se chama **Adicionar e abrir outro**.
 - Nas janelas, cada campo fecha pelo título (o aparelho lembra); fechado, o escolhido ou escrito aparece ao lado do
   título («Onde · Casa», «Prazo · Sem prazo»), numa linha só, com «…» no fim; sem nada escolhido nem escrito, «Nenhum»
   («Nenhuma», «Ninguém», «Sem categoria»). O nome principal nunca fecha e é o primeiro campo da janela, antes das fotos: o Nome, o Título, o

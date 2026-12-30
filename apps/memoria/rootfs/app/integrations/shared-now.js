@@ -7,10 +7,10 @@ import os from "node:os";
 import path from "node:path";
 import { addressOf, keyIn, bearerIs, writePrivate } from "../shared/correria.js";
 import { PERIODS, buildSchedule, ahead, occurrence, minutesOf, fmtMin, opensFor } from "../services/schedule.js";
-import { fotosDe, linksToText, semFotos } from "../helpers/links.js";
+import { photosOf, linksToText, noPhotos } from "../helpers/links.js";
 import { firstLine, checkOf, CHECK_TODO, CHECK_DONE } from "../helpers/writing.js";
 import { hasFormat, stripFormat } from "../helpers/format.js";
-import { nomeDaFolha } from "../services/week-menu.js";
+import { sheetName } from "../services/week-menu.js";
 
 export const ROUTE = "/api/integracao/agora";
 // As anotações de um equipamento do InventarIA (os blocos ligados a ele)
@@ -28,9 +28,9 @@ const PAPERS = new Set(["pautado", "quadriculado", "pontilhado", "liso"]);
  * The clock of whoever is looking, so the other app shows what their Agora here shows: hora "HH:MM" and dia "YYYY-MM-DD" of their phone (the server
  * may be in another time zone, or the person traveling). Missing or wrong: the clock of the server.
  */
-export function clockOf(hora, dia, fallback = new Date()) {
-  const h = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(hora || ""));
-  const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dia || ""));
+export function clockOf(time, day, fallback = new Date()) {
+  const h = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(time || ""));
+  const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(day || ""));
   if (!h || !d) return fallback;
   const at = new Date(+d[1], +d[2] - 1, +d[3], +h[1], +h[2]);
   return at.getMonth() === +d[2] - 1 && at.getDate() === +d[3] ? at : fallback;
@@ -88,7 +88,7 @@ export function nextOf(v) {
   return Number.isFinite(n) ? Math.min(12, Math.max(0, n)) : 2;
 }
 
-export function trechos(data, { person = "", now = new Date(), next = 2 } = {}) {
+export function excerpts(data, { person = "", now = new Date(), next = 2 } = {}) {
   const min = minutesOf(now);
   const blocks = new Map(((data && data.blocks) || []).map((b) => [b.id, b]));
   const pages = (data && data.pages) || [];
@@ -130,15 +130,15 @@ export function trechos(data, { person = "", now = new Date(), next = 2 } = {}) 
  * Todos os blocos não arquivados da pessoa/casa (até 60), cada um com sua última folha, para o seletor da Tela cheia do CronologIA (GET
  * /api/integracao/agora?blocos=1).
  */
-export const MAX_BLOCOS_OUT = 60;
-export function blocosDaCasa(data, { person = "" } = {}) {
+export const MAX_BLOCKS_OUT = 60;
+export function homeBlocks(data, { person = "" } = {}) {
   const who = data && data.app && data.app.owners_off === true ? "" : person;
   const pages = (data && data.pages) || [];
   const list = ((data && data.blocks) || [])
     .filter((b) => opensFor(b, who))
     .slice()
     .sort((a, b) => (a.order ?? 1e9) - (b.order ?? 1e9) || String(a.name || "").localeCompare(String(b.name || ""), "pt-BR"))
-    .slice(0, MAX_BLOCOS_OUT);
+    .slice(0, MAX_BLOCKS_OUT);
   return list.map((b) => {
     const page = pages.filter((p) => p.block === b.id).sort(byCreated).pop() || null;
     const raw = page ? page.text || "" : "";
@@ -166,31 +166,31 @@ export function blocosDaCasa(data, { person = "" } = {}) {
  * trecho?, atualizada, arquivado?}], o mudado por último primeiro, os arquivados no fim, até 30. A folha é a mudada por último; o trecho, o começo
  * dela depois do título, sem as marcas e com os links pelos nomes.
  */
-export const MAX_FOLHA = 4000;
+export const MAX_SHEET = 4000;
 
-/** As linhas da folha depois do título: sem os espaços sobrando, no máximo uma linha vazia seguida, até MAX_FOLHA. */
-function texto(linhas) {
-  const t = linhas
+/** As linhas da folha depois do título: sem os espaços sobrando, no máximo uma linha vazia seguida, até MAX_SHEET. */
+function text(rows) {
+  const t = rows
     .map((l) => l.replace(/[ \t]+/g, " ").trimEnd())
     .join("\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
-  return t.length > MAX_FOLHA ? `${t.slice(0, MAX_FOLHA - 1).trimEnd()}…` : t;
+  return t.length > MAX_SHEET ? `${t.slice(0, MAX_SHEET - 1).trimEnd()}…` : t;
 }
 
-export function anotacoesDoItem(data, item) {
+export function itemAnnotations(data, item) {
   const pages = data.pages || [];
   const out = (data.blocks || [])
     .filter((b) => Array.isArray(b.equips) && b.equips.includes(item))
     .map((b) => {
       const mine = pages.filter((p) => p.block === b.id);
       const last = mine.reduce((a, p) => (!a || p.updated > a.updated ? p : a), null);
-      const text = last ? stripFormat(linksToText(last.text || "")).trim() : "";
-      const lines = text.split("\n");
+      const message = last ? stripFormat(linksToText(last.text || "")).trim() : "";
+      const lines = message.split("\n");
       const i = lines.findIndex((l) => l.trim());
-      const titulo = i >= 0 ? lines[i].trim().slice(0, 120) : "";
-      const resto = i >= 0 ? lines.slice(i + 1).join(" ").replace(/\s+/g, " ").trim() : "";
-      const corpo = i >= 0 ? texto(lines.slice(i + 1)) : "";
+      const title = i >= 0 ? lines[i].trim().slice(0, 120) : "";
+      const rest = i >= 0 ? lines.slice(i + 1).join(" ").replace(/\s+/g, " ").trim() : "";
+      const body = i >= 0 ? text(lines.slice(i + 1)) : "";
       const when = Math.max(Number(b.updated) || 0, last ? Number(last.updated) || 0 : 0);
       return {
         bloco_id: b.id,
@@ -198,10 +198,10 @@ export function anotacoesDoItem(data, item) {
         cor: b.color || "lilas",
         folhas: mine.length,
         ...(last ? { folha_id: last.id } : {}),
-        ...(titulo ? { titulo } : {}),
-        ...(resto ? { trecho: resto.length > 140 ? `${resto.slice(0, 139).trimEnd()}…` : resto } : {}),
-        // O texto da folha depois do título, com as linhas, até MAX_FOLHA letras
-        ...(corpo ? { texto: corpo } : {}),
+        ...(title ? { titulo: title } : {}),
+        ...(rest ? { trecho: rest.length > 140 ? `${rest.slice(0, 139).trimEnd()}…` : rest } : {}),
+        // O texto da folha depois do título, com as linhas, até MAX_SHEET letras
+        ...(body ? { texto: body } : {}),
         // O papel do bloco e a Letra de mão, como nos trechos do Agora
         papel: PAPERS.has(b.paper) ? b.paper : "pautado",
         letra: data.app && data.app.hand === false ? "normal" : "mao",
@@ -216,20 +216,20 @@ export function anotacoesDoItem(data, item) {
  * As folhas da casa para outro app escolher, da mudada por último para a mais antiga: {id, titulo, bloco, bloco_id, cor, fotos?}. Sem as em branco
  * nem as dos blocos arquivados; com id, só essa (também de um arquivado). O app abre por painel + abre_folha + id.
  */
-export function folhasDaCasa(data, id = "") {
-  const blocos = new Map((data.blocks || []).map((b) => [b.id, b]));
+export function homeSheets(data, id = "") {
+  const blocks = new Map((data.blocks || []).map((b) => [b.id, b]));
   return (data.pages || [])
-    .filter((p) => (id ? p.id === id : !(blocos.get(p.block) || {}).archived) && blocos.has(p.block) && String(p.text || "").trim())
+    .filter((p) => (id ? p.id === id : !(blocks.get(p.block) || {}).archived) && blocks.has(p.block) && String(p.text || "").trim())
     .sort((a, b) => (b.updated || 0) - (a.updated || 0))
     .slice(0, MAX_SHEETS)
     .map((p) => {
-      const b = blocos.get(p.block);
-      const fotos = fotosDe(p.text).length;
-      return { id: p.id, titulo: stripFormat(nomeDaFolha({ text: semFotos(p.text) })).trim().slice(0, 120) || "Folha sem título", bloco: String(b.name || "").slice(0, 60), bloco_id: b.id, cor: b.color || "lilas", ...(fotos ? { fotos } : {}) };
+      const b = blocks.get(p.block);
+      const photos = photosOf(p.text).length;
+      return { id: p.id, titulo: stripFormat(sheetName({ text: noPhotos(p.text) })).trim().slice(0, 120) || "Folha sem título", bloco: String(b.name || "").slice(0, 60), bloco_id: b.id, cor: b.color || "lilas", ...(photos ? { fotos: photos } : {}) };
     });
 }
 
-export class Integracao {
+export class Integration {
   constructor({ dataDir, shareDir, port, version, log, internalUrl = process.env.MEMORIA_URL_INTERNA || "", extra = () => ({}) }) {
     this.keyFile = path.join(dataDir, "integracao.key");
     this.shareFile = path.join(shareDir, "integracao.json");

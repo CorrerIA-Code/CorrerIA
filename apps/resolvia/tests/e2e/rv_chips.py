@@ -9,17 +9,17 @@ INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
 import asyncio, subprocess, os, json, time, shutil, urllib.request, urllib.error
 from playwright.async_api import async_playwright
-from database_lib import guardado
+from database_lib import kept
 SP = _os.environ["E2E_TMP"]
 REPO = RESOLVIA
 DATA, SHARE = f"{SP}/rvc-data", f"{SP}/rvc-share"
 for d in (DATA, SHARE): shutil.rmtree(d, ignore_errors=True)
 os.makedirs(SHARE)
-with open(f"{SP}/rvc_fake.log", "w") as saida:
-    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123"), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rvc_fake.log", "w") as exit_:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123"), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-with open(f"{SP}/rvc_app.log", "w") as saida:
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rvc_app.log", "w") as exit_:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 passed, failed = 0, []
 def check(c, label):
@@ -27,7 +27,7 @@ def check(c, label):
     print(("PASS " if c else "FAIL ") + label, flush=True)
     if c: passed += 1
     else: failed.append(label)
-def stored(): return guardado(DATA)
+def stored(): return kept(DATA)
 def extract():
     try:
         urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8099/api/extract", data=json.dumps({"text": "leite, ovos"}).encode(), method="POST", headers={"content-type": "application/json"}))
@@ -45,7 +45,7 @@ async def lines(row, sel):
     """The widths of the buttons of each line, and the ones that end far from the edge of the row."""
     return await row.evaluate("""(g, sel) => { const dir = g.getBoundingClientRect().right, ls = new Map(); for (const e of g.querySelectorAll(sel)) { const r = e.getBoundingClientRect(), k = Math.round(r.top); ls.set(k, [...(ls.get(k) || []), r]); }
       return [[...ls.values()].map((l) => l.map((r) => Math.round(r.width))), [...ls.values()].filter((l) => Math.abs(dir - l.at(-1).right) > 1.5).length]; }""", sel)
-def iguais(ls): return len(ls) > 0 and all(len(set(l)) == 1 for l in ls) and len({l[0] for l in ls[:-1]}) <= 1 and all(l[0] >= ls[0][0] for l in ls)
+def equal(ls): return len(ls) > 0 and all(len(set(l)) == 1 for l in ls) and len({l[0] for l in ls[:-1]}) <= 1 and all(l[0] >= ls[0][0] for l in ls)
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
@@ -61,7 +61,7 @@ async def main():
         check(n >= 2, f"Adicionar: the choices are grids ({n})")
         for i in range(n):
             w, gaps = await lines(rows.nth(i), ".pick")
-            check(iguais(w) and max(len(l) for l in w) <= 3 and gaps == 0, f"row {i}: buttons of the same width in each line, up to the edge ({w}, {gaps})")
+            check(equal(w) and max(len(l) for l in w) <= 3 and gaps == 0, f"row {i}: buttons of the same width in each line, up to the edge ({w}, {gaps})")
         await pg.screenshot(path=f"{SP}/shots/rvc-add.png", full_page=True)
         await sh.locator(".icon-btn[aria-label='Fechar']").first.click(); await pg.wait_for_timeout(400)
         # Editar item: Lista (sem o "(mover)")
@@ -69,7 +69,7 @@ async def main():
         await pg.locator(".item .it-body").first.click(); await pg.wait_for_timeout(700)
         lst = sh.locator(".chip-row.grid").last
         w, gaps = await lines(lst, ".pick.list")
-        check(sum(map(len, w)) >= 2 and iguais(w) and gaps == 0, f"Editar: Lista buttons of the same width in each line, up to the edge ({w}, {gaps})")
+        check(sum(map(len, w)) >= 2 and equal(w) and gaps == 0, f"Editar: Lista buttons of the same width in each line, up to the edge ({w}, {gaps})")
         await pg.screenshot(path=f"{SP}/shots/rvc-edit.png")
         check(not errs, f"no page errors {errs}")
         await b.close()

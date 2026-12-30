@@ -6,68 +6,68 @@ import os
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from e2e_lib import CONTRASTE, OVERFLOW, SIZES, FakeHA, main, short_date
+from e2e_lib import CONTRAST, OVERFLOW, SIZES, FakeHA, main, short_date
 
 SIZES.update(c390=(390, 844, True), t1000=(1000, 800, False))
 ANA = "person.ana"
-CARTAO = """() => { const t = (e) => e ? e.textContent.replace(/\\s+/g, ' ').trim() : null, c = document.querySelector('#home-garantias');
+CARD_ITEM = """() => { const t = (e) => e ? e.textContent.replace(/\\s+/g, ' ').trim() : null, c = document.querySelector('#home-garantias');
   return { cartoes: [...document.querySelectorAll('#view > section.sec')].map((s) => s.id.slice(5)), titulo: c && t(c.querySelector('h2')), icone: c && c.querySelector('h2 use').getAttribute('href'),
     linhas: c ? [...c.querySelectorAll('.irow')].map((l) => [t(l.querySelector('.nm')), t(l.querySelector('.iv .val')), t(l.querySelector('.iv .qty'))]) : [],
     numero: ['#side .side-badge', '#tabbar .badge'].map((s) => t(document.querySelector(s))) }; }"""
-CORTES = """() => { const c = document.querySelector('#home-garantias'), f = c.getBoundingClientRect();
+CUTOFFS = """() => { const c = document.querySelector('#home-garantias'), f = c.getBoundingClientRect();
   return [...c.querySelectorAll('h2, .irow, .nm, .iv, .val, .qty')].filter((e) => { const r = e.getBoundingClientRect(); return r.right > f.right + 1 || r.left < f.left - 1 || e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible'; })
     .map((e) => e.className || e.tagName).concat([...c.querySelectorAll('.irow')].filter((l) => l.querySelector('.nm').getBoundingClientRect().width < 100).map((l) => 'nome estreito')); }"""
 
 
 async def body(r, p):
-    hoje = datetime.now(ZoneInfo(os.environ.get("TZ") or "America/Sao_Paulo")).date()  # o hoje da tela, para as duas contas baterem
+    today = datetime.now(ZoneInfo(os.environ.get("TZ") or "America/Sao_Paulo")).date()  # o hoje da tela, para as duas contas baterem
     ha = FakeHA()
-    r.start(search=False, mock_ai=False, ha=ha, env={"INV_HOJE": hoje.isoformat()})
-    dia = lambda n: (hoje + timedelta(days=n)).isoformat()  # noqa: E731
-    br = lambda n: short_date(hoje + timedelta(days=n), hoje)  # noqa: E731
+    r.start(search=False, mock_ai=False, ha=ha, env={"INV_HOJE": today.isoformat()})
+    day = lambda n: (today + timedelta(days=n)).isoformat()  # noqa: E731
+    br = lambda n: short_date(today + timedelta(days=n), today)  # noqa: E731
     b = await r.browser(p)
 
     # -- sem garantia nenhuma: nada a mais no Agora
     ctx, pg = await r.page(b, "c390", "light", accent="ouro")
     await r.open(pg, "#/", "#home-comodos")
-    v = await pg.evaluate(CARTAO)
+    v = await pg.evaluate(CARD_ITEM)
     r.check("garantias" not in v["cartoes"] and v["numero"] == [None, None], f"sem uso, nada aparece ({v})")
     await ctx.close()
 
     # -- de hoje a 30 dias, a que acaba primeiro antes; a de 31, a que já acabou e a de um consumível ficam fora
     for iid, n in (("sal-001", 30), ("sal-002", 0), ("coz-001", 1), ("qua-001", 12), ("sal-003", 31), ("sal-004", -1)):
-        r.api("PUT", f"api/items/{iid}", {"warranty": dia(n)})
-    nomes = {i["id"]: i["name"] for i in r.data()["items"]}
-    quer = [[nomes["sal-002"], f"até {br(0)}", "acaba hoje"], [nomes["coz-001"], f"até {br(1)}", "falta 1 dia"],
-            [nomes["qua-001"], f"até {br(12)}", "faltam 12 dias"], [nomes["sal-001"], f"até {br(30)}", "faltam 30 dias"]]
-    for tam, tema in (("c390", "light"), ("estreito", "dark"), ("t1000", "light"), ("pc", "dark"), ("pc", "light")):
-        ctx, pg = await r.page(b, tam, tema, accent="ouro")
+        r.api("PUT", f"api/items/{iid}", {"warranty": day(n)})
+    names = {i["id"]: i["name"] for i in r.data()["items"]}
+    wants = [[names["sal-002"], f"até {br(0)}", "acaba hoje"], [names["coz-001"], f"até {br(1)}", "falta 1 dia"],
+            [names["qua-001"], f"até {br(12)}", "faltam 12 dias"], [names["sal-001"], f"até {br(30)}", "faltam 30 dias"]]
+    for size, theme_name in (("c390", "light"), ("estreito", "dark"), ("t1000", "light"), ("pc", "dark"), ("pc", "light")):
+        ctx, pg = await r.page(b, size, theme_name, accent="ouro")
         await r.open(pg, "#/", "#home-garantias")
-        v = await pg.evaluate(CARTAO)
-        r.eq((v["titulo"], v["icone"], v["linhas"]), ("Garantias vencendo", "#i-calendar", quer), f"{tam} {tema}: as quatro, na ordem")
-        r.eq((v["cartoes"][:2], v["numero"]), (["garantias", "comodos"], [None, None]), f"{tam} {tema}: antes dos Cômodos e fora do número vermelho")
-        r.eq((await pg.evaluate(CORTES), await pg.evaluate(OVERFLOW)), ([], True), f"{tam} {tema}: nada cortado nem para fora do cartão")
-        c = await pg.evaluate(CONTRASTE, ["#home-garantias h2", "#home-garantias .nm", "#home-garantias .iv .val", "#home-garantias .iv .qty"])
-        r.check(all(x and x >= 4.5 for x in c), f"{tam} {tema}: contraste ({c})")
-        await r.shot(pg, f"agora-{tam}-{tema}")
+        v = await pg.evaluate(CARD_ITEM)
+        r.eq((v["titulo"], v["icone"], v["linhas"]), ("Garantias vencendo", "#i-calendar", wants), f"{size} {theme_name}: as quatro, na ordem")
+        r.eq((v["cartoes"][:2], v["numero"]), (["garantias", "comodos"], [None, None]), f"{size} {theme_name}: antes dos Cômodos e fora do número vermelho")
+        r.eq((await pg.evaluate(CUTOFFS), await pg.evaluate(OVERFLOW)), ([], True), f"{size} {theme_name}: nada cortado nem para fora do cartão")
+        c = await pg.evaluate(CONTRAST, ["#home-garantias h2", "#home-garantias .nm", "#home-garantias .iv .val", "#home-garantias .iv .qty"])
+        r.check(all(x and x >= 4.5 for x in c), f"{size} {theme_name}: contraste ({c})")
+        await r.shot(pg, f"agora-{size}-{theme_name}")
         await ctx.close()
 
     # -- o toque abre a ficha; com a data mudada, a linha sai
     ctx, pg = await r.page(b, "c390", "light", accent="ouro", user="Ana", user_id="u-ana")
     await r.open(pg, "#/", "#home-garantias")
-    await pg.locator("#home-garantias .irow", has_text=nomes["qua-001"]).click()
+    await pg.locator("#home-garantias .irow", has_text=names["qua-001"]).click()
     await pg.wait_for_selector("dialog.sheet h1")
-    r.eq(((await pg.inner_text("dialog.sheet h1")).strip(), "faltam 12 dias" in await pg.text_content('[data-slot="garantia"]')), (nomes["qua-001"], True), "o toque abre a ficha")
-    r.api("PUT", "api/items/qua-001", {"warranty": dia(400)})
+    r.eq(((await pg.inner_text("dialog.sheet h1")).strip(), "faltam 12 dias" in await pg.text_content('[data-slot="garantia"]')), (names["qua-001"], True), "o toque abre a ficha")
+    r.api("PUT", "api/items/qua-001", {"warranty": day(400)})
     await pg.reload()
     await r.open(pg, "#/", "#home-garantias")
-    r.eq([x[0] for x in (await pg.evaluate(CARTAO))["linhas"]], [quer[0][0], quer[1][0], quer[3][0]], "com outra data, sai da lista")
+    r.eq([x[0] for x in (await pg.evaluate(CARD_ITEM))["linhas"]], [wants[0][0], wants[1][0], wants[3][0]], "com outra data, sai da lista")
     # duas no mesmo dia: por nome
-    for iid, nome in (("qua-001", "Zabumba do quarto"), ("coz-001", "Ábaco da cozinha")):
-        r.api("PUT", f"api/items/{iid}", {"warranty": dia(5), "name": nome})
+    for iid, name in (("qua-001", "Zabumba do quarto"), ("coz-001", "Ábaco da cozinha")):
+        r.api("PUT", f"api/items/{iid}", {"warranty": day(5), "name": name})
     await pg.reload()
     await r.open(pg, "#/", "#home-garantias")
-    r.eq([x[0] for x in (await pg.evaluate(CARTAO))["linhas"]], [quer[0][0], "Ábaco da cozinha", "Zabumba do quarto", quer[3][0]], "no mesmo dia, em ordem de nome")
+    r.eq([x[0] for x in (await pg.evaluate(CARD_ITEM))["linhas"]], [wants[0][0], "Ábaco da cozinha", "Zabumba do quarto", wants[3][0]], "no mesmo dia, em ordem de nome")
     # o aviso com várias abre este mesmo endereço, com o app fechado ou aberto
     await r.open(pg, "#/agora", "#home-garantias")
     r.check(await pg.locator("#home-comodos").count() == 1, "o endereço do aviso (/agora) é o Agora")
@@ -101,14 +101,14 @@ async def body(r, p):
     await pg.wait_for_function("() => [...document.querySelectorAll('.toast')].some((t) => /celular/i.test(t.textContent))", timeout=8000)
     c = ha.calls("POST", "/core/api/services/notify/")
     r.eq([x["body"]["title"] for x in c], ["InventarIA · 📅 Garantia (teste)"], "o Testar manda uma mensagem, no celular de quem está na tela")
-    for tam, tema in (("c390", "dark"), ("estreito", "light"), ("pc", "light")):
-        c2, p2 = await r.page(b, tam, tema, accent="ouro", user="Ana", user_id="u-ana")
+    for size, theme_name in (("c390", "dark"), ("estreito", "light"), ("pc", "light")):
+        c2, p2 = await r.page(b, size, theme_name, accent="ouro", user="Ana", user_id="u-ana")
         await r.open(p2, "#/config/opcoes", "#p-garantia .quem-p")
-        r.check(await p2.evaluate(OVERFLOW), f"{tam} {tema}: Opções sem rolagem para o lado")
+        r.check(await p2.evaluate(OVERFLOW), f"{size} {theme_name}: Opções sem rolagem para o lado")
         m = await p2.evaluate("""() => { const c = document.querySelector('#p-garantia'), r = (s) => c.querySelector(s).getBoundingClientRect(), q = r('.sub-box'), t = r('.aviso-testar'), h = r('#gar-hora'), k = getComputedStyle(c), l = c.querySelector('.opts').getBoundingClientRect();
           return [Math.round(t.left - h.left), Math.round(t.right - h.right), Math.round(t.height), Math.round(c.getBoundingClientRect().bottom - q.bottom), Math.round(parseFloat(k.paddingBottom))]; }""")
-        r.check(m[0] == 0 and m[1] == 0 and m[2] >= 44, f"{tam} {tema}: o Testar na largura do horário ({m})")
-        await r.shot(p2, f"opcoes-{tam}-{tema}")
+        r.check(m[0] == 0 and m[1] == 0 and m[2] >= 44, f"{size} {theme_name}: o Testar na largura do horário ({m})")
+        await r.shot(p2, f"opcoes-{size}-{theme_name}")
         await c2.close()
 
     # -- tirar uma pessoa, e desligar o aviso
@@ -124,7 +124,7 @@ async def body(r, p):
     await pg.locator(".toast", has_text="Garantia desligada").wait_for(timeout=5000)
     r.eq(await pg.locator("#p-garantia .ot b").count(), 1, "sem controlar, o aviso não aparece")
     await r.open(pg, "#/", "#home-comodos")
-    r.check("garantias" not in (await pg.evaluate(CARTAO))["cartoes"], "nem o cartão do Agora")
+    r.check("garantias" not in (await pg.evaluate(CARD_ITEM))["cartoes"], "nem o cartão do Agora")
     await ctx.close()
     await b.close()
     ha.stop()

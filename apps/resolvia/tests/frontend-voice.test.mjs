@@ -157,16 +157,16 @@ describe("micError: why the microphone did not open", () => {
     assert.match(micError({ name: "OverconstrainedError" }), /Não achei um microfone/);
     assert.match(micError({ name: "NotReadableError" }), /outro app/);
     // the message of the browser is in English: it goes to the console, the screen says what to do
-    const avisos = [];
-    const era = console.warn;
-    console.warn = (...a) => avisos.push(a);
+    const notices = [];
+    const was = console.warn;
+    console.warn = (...a) => notices.push(a);
     try {
       assert.equal(micError({ name: "AbortError", message: "x" }), "Não consegui abrir o microfone. Tente de novo.");
       assert.equal(micError(null), "Não consegui abrir o microfone. Tente de novo.");
     } finally {
-      console.warn = era;
+      console.warn = was;
     }
-    assert.equal(avisos.length, 2);
+    assert.equal(notices.length, 2);
   });
 
   it("no API: explains https when the page is not secure", () => {

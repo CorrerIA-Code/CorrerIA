@@ -2,7 +2,7 @@
 import contextlib
 import os as _os
 from pathlib import Path
-from database_lib import guardado
+from database_lib import kept
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -22,13 +22,13 @@ def check(c, label):
 data = f"{SP}/crai-data"; shutil.rmtree(data, ignore_errors=True)
 os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share")
 Path(f"{data}/cronologia.json").write_text(json.dumps({"app": {"score": {"enabled": True, "participants": ["Davi", "Aurora"], "period": "semana"}}}))
-with open(f"{data}/fake.log", "w") as saida:
-    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{data}/fake.log", "w") as exit_:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-with open(f"{data}/app.log", "w") as saida:
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share"), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{data}/app.log", "w") as exit_:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share"), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.2)
-def stored(): return guardado(data)
+def stored(): return kept(data)
 def extract():
     try:
         urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8099/api/extract", data=json.dumps({"text": "Dentista amanhã às 10h"}).encode(), method="POST", headers={"content-type": "application/json"}))
@@ -43,7 +43,7 @@ async def wait_for(fn, label, tries=40):
     check(False, label)
     return None
 # the text of the chosen option and the room for it in the closed box (without the padding and the arrow), in px
-CABE = """(s) => { const cs = getComputedStyle(s); const c = document.createElement("canvas").getContext("2d");
+FITS = """(s) => { const cs = getComputedStyle(s); const c = document.createElement("canvas").getContext("2d");
   c.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
   return [Math.ceil(c.measureText(s.options[s.selectedIndex].textContent.trim()).width), s.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)]; }"""
 async def main():
@@ -68,7 +68,7 @@ async def main():
         # The settings under Placar (so the card folds), then the deméritos
         check(heads["Pontuação"] == ["Deméritos", "Valem pontos"], f"Mais › Pontuação: the deméritos and what is worth points (1.155.0: the Placar went to Opções) ({heads['Pontuação']})")
         # The CorrerIA with the apps of the family, before the AI; The MemorIA before it
-        check(heads["Integrações"] == ["Contas do GerencIA", "Tarefas do ResolvIA", "MemorIA", "OdisseIA", "CorrerIA", "Tempo", "Hora de sair", "Voos (AirLabs)", "Futebol", "IA", "Memória da IA", "Falar", "Uso da IA", "Sensores no Home Assistant"], f"Integrações ({heads['Integrações']})")
+        check(heads["Integrações"] == ["Contas do GerencIA", "Tarefas do ResolvIA", "MemorIA", "OdisseIA", "Sono", "CorrerIA", "Tempo", "Hora de sair", "Voos (AirLabs)", "Futebol", "IA", "Memória da IA", "Falar", "Uso da IA", "Sensores no Home Assistant"], f"Integrações ({heads['Integrações']})")
         check(await a.locator(".mais-head .mais-ic svg").count() == len(heads["Opções"]), "each heading has its icon")
         check(heads["Aparência"] == ["Tema", "Cor do módulo"] and heads["Opções"] == ["Adicionar", "Feriados", "Anexos", "Semana", "Avisos de remédio no celular", "Avisos da agenda no celular", "Família", "Dia da diarista", "Placar", "Quem abre este módulo"], f"Aparência: Tema and Cor do app; Opções: Adicionar, Feriados (1.192.0), Anexos (1.193.0), Semana, the medicine alerts and the Placar ({heads['Opções']})")
         # AI on by default: Novo shows the import strip
@@ -103,42 +103,42 @@ async def main():
         await wait_for(lambda: "ai_off" not in stored()["app"], "back on")
         # The IA card: one AI for conversing and one for photos and PDFs (none: the same)
         await A.wait_for_timeout(800)
-        conv, fotos = a.locator("#leitura-ia select[aria-label='IA para conversar']"), a.locator("#leitura-ia select[aria-label='IA para ler fotos e PDFs']")
-        check(await conv.count() == 1 and await fotos.count() == 1, "on: Para conversar and Para ler fotos e PDFs")
-        first = await fotos.evaluate("(s) => s.options[0].textContent.trim()")
-        opts = await fotos.evaluate("(s) => [...s.options].slice(1).map((o) => o.value)")
+        conv, photos = a.locator("#leitura-ia select[aria-label='IA para conversar']"), a.locator("#leitura-ia select[aria-label='IA para ler fotos e PDFs']")
+        check(await conv.count() == 1 and await photos.count() == 1, "on: Para conversar and Para ler fotos e PDFs")
+        first = await photos.evaluate("(s) => s.options[0].textContent.trim()")
+        opts = await photos.evaluate("(s) => [...s.options].slice(1).map((o) => o.value)")
         check(first == "Igual à de conversar" and opts and all(o.startswith("ai_task.") for o in opts), f"photos: the same of conversing by default, then the ones that read photos ({first}, {opts})")
-        await fotos.select_option(opts[0])
+        await photos.select_option(opts[0])
         await wait_for(lambda: stored()["app"].get("ai_photos") == opts[0], "the AI for photos saved")
-        await fotos.select_option("")
+        await photos.select_option("")
         await wait_for(lambda: not stored()["app"].get("ai_photos"), "back to the same of conversing")
         check(extract() != (409, "ai_off"), "on: the server reads again")
         # Com o CorrerIA ligado e a chave lá (share/correria/central.json), o Claude e o Gemini do CorrerIA na caixa
         os.makedirs(f"{data}/share/correria", exist_ok=True)
         Path(f"{data}/share/correria/central.json").write_text(json.dumps({"versao": 1, "url": "http://127.0.0.1:9", "ip_url": None, "gerar": {"rota": "/api/central/gerar"}, "ia": [{"id": "correria.claude", "nome": "Claude (pelo CorrerIA)", "modelo": "x"}, {"id": "correria.gemini", "nome": "Gemini (pelo CorrerIA)", "modelo": "y"}], "gravado_em": "2026-12-14T08:00:00-03:00"}))
-        nomes = lambda s: s.evaluate("(s) => [...s.options].map((o) => o.textContent.trim())")
-        check(not any("CorrerIA" in o for o in await nomes(conv)), "CorrerIA off: only the AIs of Home Assistant")
+        names = lambda s: s.evaluate("(s) => [...s.options].map((o) => o.textContent.trim())")
+        check(not any("CorrerIA" in o for o in await names(conv)), "CorrerIA off: only the AIs of Home Assistant")
         await a.locator("input[aria-label='Usar com o CorrerIA']").check()
         await wait_for(lambda: stored()["app"].get("correria_on") is True, "CorrerIA on")
-        async def tem_central():
-            o = await nomes(conv)
+        async def has_central():
+            o = await names(conv)
             return "Claude (pelo CorrerIA)" in o and "Gemini (pelo CorrerIA)" in o
-        await wait_for(tem_central, "the Claude and the Gemini of the CorrerIA in the select")
-        check("Gemini (pelo CorrerIA)" in await nomes(fotos), "and in the one for photos and PDFs")
+        await wait_for(has_central, "the Claude and the Gemini of the CorrerIA in the select")
+        check("Gemini (pelo CorrerIA)" in await names(photos), "and in the one for photos and PDFs")
         await conv.select_option("correria.gemini")
         await wait_for(lambda: stored()["app"].get("ai_entity") == "correria.gemini", "Gemini pelo CorrerIA saved")
         await a.locator("#leitura-ia").screenshot(path=f"{SP}/crai_central.png")
         # a chave saiu do CorrerIA: o cartão diz, e a escolha fica (sem trocar de IA sozinho)
         os.remove(f"{data}/share/correria/central.json")
         await a.locator("#leitura-ia button", has_text="Verificar de novo").click()
-        async def diz_que_saiu():
+        async def says_they_left():
             return "O Gemini pelo CorrerIA não está mais disponível" in await a.locator("#leitura-ia").inner_text()
-        await wait_for(diz_que_saiu, "gone: the card says it")
-        check("Gemini pelo CorrerIA" in await nomes(conv), "the choice stays, named")
+        await wait_for(says_they_left, "gone: the card says it")
+        check("Gemini pelo CorrerIA" in await names(conv), "the choice stays, named")
         # No celular (390 px) o nome cabe na caixa fechada (antes, «Gemini pelo CorrerIA (não encontrada)» era cortado); o porquê fica no alto do
         # cartão
-        cabe = await conv.evaluate(CABE)
-        check(cabe[0] <= cabe[1], f"390 px: the name of the AI that left fits in the closed box ({cabe})")
+        fits = await conv.evaluate(FITS)
+        check(fits[0] <= fits[1], f"390 px: the name of the AI that left fits in the closed box ({fits})")
         await a.locator("#leitura-ia").screenshot(path=f"{SP}/shots/crai-central-saiu.png")
         check(stored()["app"].get("ai_entity") == "correria.gemini", "never another AI in its place")
         await conv.select_option("")

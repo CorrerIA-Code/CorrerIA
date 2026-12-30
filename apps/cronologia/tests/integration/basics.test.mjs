@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import fs from "../_source.mjs";
 import path from "node:path";
 import { parseICS } from "../../frontend/src/screens/calendar/ics.js";
-import { CORES } from "../../rootfs/app/helpers/colors.js";
+import { COLORS } from "../../rootfs/app/helpers/colors.js";
 
 let stack;
 let c;
@@ -53,19 +53,19 @@ describe("HTTP", () => {
   it("serves /api/relatorio (JSON) and /api/relatorio.pdf (PDF)", async () => {
     const rj = await fetch(`${stack.url}/api/relatorio?periodo=30d`, { headers: { "accept-encoding": "gzip" } });
     assert.equal(rj.status, 200);
-    const dados = await rj.json();
-    assert.ok(dados.resumo && typeof dados.resumo.total === "number");
+    const data = await rj.json();
+    assert.ok(data.resumo && typeof data.resumo.total === "number");
     const rp = await fetch(`${stack.url}/api/relatorio.pdf?periodo=7d&cal=calendar.casa&cor=%2362B5FF`);
     assert.equal(rp.status, 200);
     assert.match(rp.headers.get("content-type"), /application\/pdf/);
     const buf = Buffer.from(await rp.arrayBuffer());
     assert.equal(buf.subarray(0, 5).toString("ascii"), "%PDF-");
     // O relatório é da casa toda; um quem no endereço não conta
-    const comQuem = Buffer.from(await (await fetch(`${stack.url}/api/relatorio.pdf?periodo=7d&quem=Beto`)).arrayBuffer()).toString("latin1");
-    assert.ok(!comQuem.includes("Beto"), "sem o nome de uma pessoa no alto do PDF");
+    const withWho = Buffer.from(await (await fetch(`${stack.url}/api/relatorio.pdf?periodo=7d&quem=Beto`)).arrayBuffer()).toString("latin1");
+    assert.ok(!withWho.includes("Beto"), "sem o nome de uma pessoa no alto do PDF");
     // o Outro do período: o De e o Até no título
-    const outro = await (await fetch(`${stack.url}/api/relatorio?periodo=outro&inicio=2026-01-01&fim=2026-01-15`)).json();
-    assert.deepEqual([outro.periodo.startYmd, outro.periodo.endYmd], ["2026-01-01", "2026-01-15"]);
+    const other = await (await fetch(`${stack.url}/api/relatorio?periodo=outro&inicio=2026-01-01&fim=2026-01-15`)).json();
+    assert.deepEqual([other.periodo.startYmd, other.periodo.endYmd], ["2026-01-01", "2026-01-15"]);
   });
   it("1.95.0: the address in the browser (X-Ingress-Path) goes to share/cronologia/integracao.json, for the CorrerIA", async () => {
     const file = path.join(stack.dirs.share, "cronologia", "integracao.json");
@@ -80,19 +80,19 @@ describe("HTTP", () => {
   });
   it("1.213.0: as pessoas e os pets com a cor no pessoas do integracao.json (e no índice); a cor de Mais › Família vale", async () => {
     const file = path.join(stack.dirs.share, "cronologia", "integracao.json");
-    const ler = () => JSON.parse(fs.readFileSync(file, "utf8"));
+    const read = () => JSON.parse(fs.readFileSync(file, "utf8"));
     const h = await stack.home(c);
     const j = await waitFor(() => {
-      const x = ler();
+      const x = read();
       return (x.pessoas || []).some((p) => p.nome === "Davi") && x;
     }, { what: "as pessoas no integracao.json" });
     for (const p of j.pessoas) {
-      assert.ok(CORES.includes(p.cor), `${p.nome}: a cor sempre preenchida, da paleta`);
+      assert.ok(COLORS.includes(p.cor), `${p.nome}: a cor sempre preenchida, da paleta`);
       assert.deepEqual(Object.keys(p).sort(), ["cor", "nome", "pet"]);
     }
     await c.call("cronologia/prefs/set_app", { prefs: { people: { Rex: { pet: true, cor: "coral" }, Davi: { cor: "grafite" } } } });
     const k = await waitFor(() => {
-      const x = ler();
+      const x = read();
       return (x.pessoas || []).some((p) => p.nome === "Rex" && p.cor === "coral") && x;
     }, { what: "o Rex em coral" });
     assert.deepEqual(k.pessoas.find((p) => p.nome === "Rex"), { nome: "Rex", pet: true, cor: "coral" });
@@ -131,9 +131,9 @@ describe("bootstrap and basics", () => {
     assert.equal(b.ai.using.id, "ai_task.google_ai_task");
     // A new install starts with the alert of the doses off
     // E olha se os calendários já tinham rotinas do app (ver; tinha, quando acha)
-    const { de_antes, ...resto } = b.prefs.app;
-    assert.ok(["ver", "tinha"].includes(de_antes), de_antes);
-    assert.deepEqual(resto, { resolvia_on: true, gerencia_on: true, alerts: { meds: false, late: 30, caregivers: [] } });
+    const { de_antes: fromBefore, ...rest } = b.prefs.app;
+    assert.ok(["ver", "tinha"].includes(fromBefore), fromBefore);
+    assert.deepEqual(rest, { cal_perguntado: true, resolvia_on: true, gerencia_on: true, alerts: { meds: false, late: 30, caregivers: [] } });
   });
   it("the calendars with models were found and are followed", async () => {
     const h = await stack.home(c);

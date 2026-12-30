@@ -11,13 +11,13 @@ from services import history_columns as H
 from services import watch_history as AS
 from services import watched
 
-DAY = datetime.date.fromisoformat(support.HOJE[:10])
+DAY = datetime.date.fromisoformat(support.TODAY[:10])
 UNKNOWN = "Zeta;Beta;Gama\n1;300;41\n2;301;42\n3;302;43\n"
 JSON = json.dumps({"itens": [{"zeta": "Rio Lua", "gama": "2024-05-02", "k": True}, {"zeta": "Torre", "gama": "2024-05-03"}]})
 
 
 def read(text, choice=None):
-    return AS.ler(text.encode("utf-8"), None, DAY, choice)
+    return AS.read(text.encode("utf-8"), None, DAY, choice)
 
 
 class TestUnknown(unittest.TestCase):
@@ -66,26 +66,26 @@ class TestAi(unittest.TestCase):
 class TestServer(SAEM.Base):
     def setUp(self):
         super().setUp()
-        S.guardar_chave(support.CHAVE)
-        S.PROCURA["p"] = None
-        self.addCleanup(S.PROCURA.update, p=None)
-        self.casa()
+        S.store_key(support.KEY)
+        S.SEARCH["p"] = None
+        self.addCleanup(S.SEARCH.update, p=None)
+        self.home()
 
     def ask(self, **more):
-        return self.pedir("POST", "/api/assistidos", {"acao": "ler", "fonte": "outro", "texto": UNKNOWN, **more})
+        return self.ask_for("POST", "/api/assistidos", {"acao": "ler", "fonte": "outro", "texto": UNKNOWN, **more})
 
     def test_with_and_without_the_ai(self):
-        with mock.patch.object(watched.requests, "ia_chamar", return_value='{"titulo": 1, "dia": null}') as ai:
-            self.pedir("POST", "/api/ajustes", {"ia": True})
+        with mock.patch.object(watched.requests, "ai_call", return_value='{"titulo": 1, "dia": null}') as ai:
+            self.ask_for("POST", "/api/ajustes", {"ia": True})
             st, r = self.ask()
             self.assertEqual((st, r["colunas"]["ia"], r["colunas"]["escolha"], ai.call_args[0][0]), (200, True, {"nome": 1}, "historico"))
-            ai.side_effect = watched.IA.ErroIA("fora")
+            ai.side_effect = watched.IA.AiError("fora")
             self.assertEqual(self.ask()[1]["colunas"]["escolha"], {}, "sem a resposta dela, a pessoa escolhe")
             ai.reset_mock()
-            self.pedir("POST", "/api/ajustes", {"ia": False})
+            self.ask_for("POST", "/api/ajustes", {"ia": False})
             r = self.ask()[1]["colunas"]
             self.assertEqual((r["nomes"], r["ia"], ai.called), (["Zeta", "Beta", "Gama"], False, False))
-        self.assertIsNone(S.PROCURA["p"], "nada começa antes de a pessoa conferir")
+        self.assertIsNone(S.SEARCH["p"], "nada começa antes de a pessoa conferir")
         self.assertEqual(self.ask(colunas={"data": 1})[0], 400)
 
 

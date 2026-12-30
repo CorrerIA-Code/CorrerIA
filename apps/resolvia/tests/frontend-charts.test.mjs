@@ -7,7 +7,7 @@ import { text as textoTodo, click, labels, render, fakeHass, hostOf } from "./_l
 // The Ordem dos cartões button closes the Gráficos; the texts below end at the last chart (the button: charts-order.test.mjs)
 const text = (v) => textoTodo(v).replace(/ ?Ordem dos cartões$/, "");
 import { readFileSync } from "./_source.mjs";
-import { ChartsMixin, chartStyles, summarize, rank, foldTop, dueKey, DUE_PARTS, TOP, curto } from "../frontend/src/screens/charts.js";
+import { ChartsMixin, chartStyles, summarize, rank, foldTop, dueKey, DUE_PARTS, TOP, short } from "../frontend/src/screens/charts.js";
 import { RoomsMixin } from "../frontend/src/screens/rooms.js";
 import { ExternalMixin } from "../frontend/src/components/external.js";
 import { colorById, colorVars } from "../frontend/src/helpers/util.js";
@@ -165,17 +165,17 @@ class Panel extends hostOf(RoomsMixin, ExternalMixin, ChartsMixin) {
   _go(p) {
     this.went.push(p);
   }
-  // O que os Gráficos dizem na casa sem nenhuma lista (o _semLista do suggest.js; list-screens.test.mjs)
-  _semLista(numeros) {
-    this.numeros = numeros;
+  // O que os Gráficos dizem na casa sem nenhuma lista (o _noList do suggest.js; list-screens.test.mjs)
+  _noList(numbers) {
+    this.numeros = numbers;
     return this.vazio || null;
   }
   _renderPageHead(title, status, up) {
     return html`<header><h1>${title}</h1>${status ? html`<p class="status">${status.text}</p>` : ""}${up ? "‹ Mais" : ""}</header>`;
   }
-  // O Abrir tudo e o Fechar tudo do painel (resolvia-panel.js › _dobrarTudo), que os Gráficos põem no alto da grade (como no
+  // O Abrir tudo e o Fechar tudo do painel (resolvia-panel.js › _foldAll), que os Gráficos põem no alto da grade (como no
   // tests/frontend-suggest.test.mjs, 2.117.0)
-  _dobrarTudo(...args) {
+  _foldAll(...args) {
     this.dobrar = args;
     return "";
   }
@@ -202,8 +202,8 @@ describe("charts: the screen", () => {
   afterEach(() => mock.timers.reset());
 
   it("2.169.0: Por cômodo, a barra de cada cômodo na cor dele (a do InventarIA); sem ela, a do app", () => {
-    const comodos = ROOMS.map((r) => (r.id === "cozinha" ? { ...r, cor: "laranja" } : r));
-    const h = render(new Panel(LISTS(), { rooms: ROOMS_STATE({ comodos }) })._renderCharts()).html;
+    const rooms = ROOMS.map((r) => (r.id === "cozinha" ? { ...r, cor: "laranja" } : r));
+    const h = render(new Panel(LISTS(), { rooms: ROOMS_STATE({ comodos: rooms }) })._renderCharts()).html;
     assert.match(h, /class="g-row[^"]*" style="--c:#FFA23E;[^"]*">\s*<span class="g-name"><b>Cozinha/);
     assert.match(h, /class="g-row[^"]*" style="">\s*<span class="g-name"><b>Sala/);
   });
@@ -316,9 +316,9 @@ describe("charts: the screen", () => {
   });
 
   it("many rooms fold too", () => {
-    const comodos = Array.from({ length: 8 }, (_, k) => ({ id: `c${k}`, nome: `Cômodo ${k}` }));
-    const map = { "todo.casa": Object.fromEntries(comodos.map((c, k) => [`t${k}`, c.id])) };
-    const p = new Panel([list("todo.casa", comodos.map((c, k) => item(`t${k}`)), { noDue: true })], { rooms: ROOMS_STATE({ comodos, map, equips_on: false }) });
+    const rooms = Array.from({ length: 8 }, (_, k) => ({ id: `c${k}`, nome: `Cômodo ${k}` }));
+    const map = { "todo.casa": Object.fromEntries(rooms.map((c, k) => [`t${k}`, c.id])) };
+    const p = new Panel([list("todo.casa", rooms.map((c, k) => item(`t${k}`)), { noDue: true })], { rooms: ROOMS_STATE({ comodos: rooms, map, equips_on: false }) });
     assert.match(text(p._renderCharts()), /Cômodo 5 1 \+2 cômodos 2$/);
   });
 
@@ -355,7 +355,7 @@ describe("charts: the screen", () => {
 
 // ------------------------------------------------------------------ The charts of the history
 
-import { tendencias } from "../rootfs/app/services/trends.js";
+import { trends } from "../rootfs/app/services/trends.js";
 
 /** O CSS todo do app: o que é igual nos três está nas partes de shared/styles. */
 const CSS = readFileSync(new URL("../frontend/src/styles/styles.js", import.meta.url), "utf8");
@@ -363,25 +363,25 @@ const CSS = readFileSync(new URL("../frontend/src/styles/styles.js", import.meta
 describe("charts: the history (2.159.0)", () => {
   beforeEach(() => mock.timers.enable({ apis: ["Date"], now: NOW }));
   afterEach(() => mock.timers.reset());
-  const DIA = 86400000;
+  const DAY = 86400000;
   const T = NOW.getTime();
   const IDS = ["todo.casa", "todo.compras"];
   const HIST = (n, over = {}) => {
-    const dias = {};
-    for (let k = n - 1; k >= 0; k--) dias[ymd(-k)] = { l: { "todo.casa": { p: 4, a: k < 7 ? 3 : 1, c: 2, f: 1 }, "todo.compras": { p: 2, a: 0 } }, q: {} };
-    const feitas = [
-      { em: T - DIA, l: "todo.casa", u: "1", q: "Ana" },
-      { em: T - 2 * DIA, l: "todo.casa", u: "2", q: "Beto" },
-      { em: T - 3 * DIA, l: "todo.casa", u: "3", q: "Ana" },
-      { em: T - 3 * DIA, l: "todo.casa", u: "4" },
-      { em: T - 5 * DIA, l: "todo.casa", u: "r", r: "rg1", n: "Regar as plantas", ok: true },
-      { em: T - 2 * DIA, l: "todo.casa", u: "r", r: "rg1", n: "Regar as plantas", ok: false },
-      { em: T - 2 * DIA, l: "todo.casa", u: "s", r: "rg2", n: "Tirar o lixo" },
+    const days = {};
+    for (let k = n - 1; k >= 0; k--) days[ymd(-k)] = { l: { "todo.casa": { p: 4, a: k < 7 ? 3 : 1, c: 2, f: 1 }, "todo.compras": { p: 2, a: 0 } }, q: {} };
+    const doneList = [
+      { em: T - DAY, l: "todo.casa", u: "1", q: "Ana" },
+      { em: T - 2 * DAY, l: "todo.casa", u: "2", q: "Beto" },
+      { em: T - 3 * DAY, l: "todo.casa", u: "3", q: "Ana" },
+      { em: T - 3 * DAY, l: "todo.casa", u: "4" },
+      { em: T - 5 * DAY, l: "todo.casa", u: "r", r: "rg1", n: "Regar as plantas", ok: true },
+      { em: T - 2 * DAY, l: "todo.casa", u: "r", r: "rg1", n: "Regar as plantas", ok: false },
+      { em: T - 2 * DAY, l: "todo.casa", u: "s", r: "rg2", n: "Tirar o lixo" },
     ];
-    return { inicio: ymd(-(n - 1)), dias, feitas, ...over };
+    return { inicio: ymd(-(n - 1)), dias: days, feitas: doneList, ...over };
   };
-  const IDADES = { "todo.casa": { a: T - DIA, b: T - 10 * DIA, c: T - 40 * DIA }, "todo.compras": { d: T - 2 * DIA } };
-  const hist = (n, over = {}, extra = {}) => tendencias({ hist: HIST(n, over), idades: IDADES, idadesInicio: T - 40 * DIA, ids: IDS, now: T, ...extra });
+  const AGES = { "todo.casa": { a: T - DAY, b: T - 10 * DAY, c: T - 40 * DAY }, "todo.compras": { d: T - 2 * DAY } };
+  const hist = (n, over = {}, extra = {}) => trends({ hist: HIST(n, over), idades: AGES, idadesInicio: T - 40 * DAY, ids: IDS, now: T, ...extra });
   const panel = (h, opts) => {
     const p = new Panel(LISTS(), opts);
     p._hist = h;
@@ -418,18 +418,18 @@ describe("charts: the history (2.159.0)", () => {
     let answer = new TypeError("Failed to fetch");
     const p = new Panel(LISTS());
     p.hass = fakeHass({ "resolvia/historico/get": () => (answer instanceof Error ? Promise.reject(answer) : answer) });
-    const espera = () => new Promise((r) => setImmediate(r));
+    const waits = () => new Promise((r) => setImmediate(r));
     p._histLoad(T);
-    await espera();
+    await waits();
     p._histLoad(T + 1000);
-    await espera();
+    await waits();
     assert.equal(p.hass.calls.length, 1, "drawing the screen again asks nothing");
     assert.match(text(p._renderCharts()), /Alguns gráficos não abriram\. Sem conexão com o Home Assistant\. ?Tentar de novo/);
     assert.ok(sections(p).includes("Por lista"), "the ones made here are there");
     click(p._renderCharts(), "Tentar de novo");
     answer = hist(30);
     p._histLoad(T + 2000);
-    await espera();
+    await waits();
     assert.equal(p.hass.calls.length, 2, "the tap asks at once");
     assert.doesNotMatch(text(p._renderCharts()), /não abriram/);
     assert.ok(sections(p).includes("Criados × concluídos por semana"));
@@ -459,14 +459,14 @@ describe("charts: the history (2.159.0)", () => {
 
   it("2.175.0 (FA-X09): each person in the color of the CronologIA, in the light and in the dark; without one, the first free of the palette", () => {
     const p = panel(hist(30, {}, { pessoas: [{ nome: "Ana Lima", pet: false, cor: "menta" }, { nome: "Rex", pet: true, cor: "vermelho" }] }));
-    const barra = (nome) => new RegExp(`<div class="g-row[^"]*" style="([^"]*)">\\s*<span class="g-name"><b>${nome}</b>`).exec(render(p._renderCharts()).html)[1];
-    for (const escuro of [false, true]) {
-      p._dark = escuro;
-      assert.equal(barra("Ana"), colorVars(colorById("menta"), escuro));
-      assert.equal(barra("Beto"), colorVars(colorById("coral"), escuro), "the red is Rex's");
+    const bar = (name) => new RegExp(`<div class="g-row[^"]*" style="([^"]*)">\\s*<span class="g-name"><b>${name}</b>`).exec(render(p._renderCharts()).html)[1];
+    for (const darkTone of [false, true]) {
+      p._dark = darkTone;
+      assert.equal(bar("Ana"), colorVars(colorById("menta"), darkTone));
+      assert.equal(bar("Beto"), colorVars(colorById("coral"), darkTone), "the red is Rex's");
     }
     p._hist = { ...p._hist, pessoas: { ...p._hist.pessoas, linhas: [{ nome: "Ana", n: 2, semana: 1 }] } };
-    assert.equal(barra("Ana"), "", "a server from before (the screen updates first): the color of the app");
+    assert.equal(bar("Ana"), "", "a server from before (the screen updates first): the color of the app");
   });
 
   it("the Resumo: the done of 7 days and the created beside; green when the queue moves; since when, at the start", () => {
@@ -474,10 +474,10 @@ describe("charts: the history (2.159.0)", () => {
     assert.match(text(p._renderCharts()), /Resumo 6 Pendentes em 2 listas 7 Concluídos em 7 dias · 14 criados 1 Atrasado/);
     const bom = panel({ ...hist(30), feitas7: 9, criadas7: 9 });
     assert.match(render(bom._renderCharts()).html, /<div class="g-kpi bom">/);
-    const novo = panel(hist(3));
-    assert.match(text(novo._renderCharts()), new RegExp(`Resumo 6 Pendentes em 2 listas 3 Concluídos desde ${curto(ymd(-2))} 1 Atrasado`));
-    const uma = panel({ ...hist(30), feitas7: 1 });
-    assert.match(text(uma._renderCharts()), /em 2 listas 1 Concluído em 7 dias/);
+    const newItem = panel(hist(3));
+    assert.match(text(newItem._renderCharts()), new RegExp(`Resumo 6 Pendentes em 2 listas 3 Concluídos desde ${short(ymd(-2))} 1 Atrasado`));
+    const single = panel({ ...hist(30), feitas7: 1 });
+    assert.match(text(single._renderCharts()), /em 2 listas 1 Concluído em 7 dias/);
   });
 
   it("few days: the phrase of when it comes, never an empty chart; without who or repeated, says when it comes", () => {
@@ -490,8 +490,8 @@ describe("charts: the history (2.159.0)", () => {
     assert.doesNotMatch(render(p._renderCharts()).html, /g-traco|g-cols/);
     const off = panel(hist(30, {}, { repete: false }), { due: false });
     assert.deepEqual(sections(off), ["Resumo", "Criados × concluídos por semana", "Idade dos itens pendentes", "Por lista", "Concluídos por pessoa"], "no deadlines: no line; Repetir off: no repeated");
-    const semIdade = panel({ ...hist(30), idades: { ...hist(30).idades, faixas: hist(30).idades.faixas.map((f) => ({ ...f, n: 0 })), desde: null } });
-    assert.ok(!sections(semIdade).includes("Idade dos itens pendentes"));
+    const noAge = panel({ ...hist(30), idades: { ...hist(30).idades, faixas: hist(30).idades.faixas.map((f) => ({ ...f, n: 0 })), desde: null } });
+    assert.ok(!sections(noAge).includes("Idade dos itens pendentes"));
   });
 
   it("Por lista: the late ones and how much it changed in 7 days", () => {
@@ -513,8 +513,8 @@ describe("charts: the history (2.159.0)", () => {
     assert.match(t, /Por cômodo Crescendo em 7 dias: Cozinha \+2, Sala \+1 Cozinha 1 atrasado · 2 a mais em 7 dias 3 Sala 1 atrasado · 1 a mais em 7 dias 1 Sem cômodo: 3/);
     assert.match(t, /Por equipamento Diminuindo em 7 dias: Geladeira −1 Geladeira Cozinha · 1 atrasado · 1 a menos em 7 dias 2 Ar-condicionado Sala · 1 atrasado 1/);
     h.lugares = { comodos: null, equipamentos: {} };
-    const sem = text(panel(h, { rooms: ROOMS_STATE() })._renderCharts());
-    assert.match(sem, /Por cômodo Cozinha 1 atrasado 3 Sala 1 atrasado 1 Sem cômodo: 3 Por equipamento Geladeira Cozinha · 1 atrasado 2/, "no snapshot of 7 days ago: no signal, no change");
+    const without = text(panel(h, { rooms: ROOMS_STATE() })._renderCharts());
+    assert.match(without, /Por cômodo Cozinha 1 atrasado 3 Sala 1 atrasado 1 Sem cômodo: 3 Por equipamento Geladeira Cozinha · 1 atrasado 2/, "no snapshot of 7 days ago: no signal, no change");
     delete h.lugares;
     assert.match(text(panel(h, { rooms: ROOMS_STATE() })._renderCharts()), /Por cômodo Cozinha 1 atrasado 3/, "a history of before 2.162.0");
   });
@@ -528,12 +528,12 @@ describe("charts: the history (2.159.0)", () => {
   });
 
   it("many people and repeated ones fold like the lists", () => {
-    const feitas = [];
+    const doneList = [];
     for (let k = 0; k < 9; k++) {
-      feitas.push({ em: T - DIA, l: "todo.casa", u: `p${k}`, q: `Pessoa ${k}` });
-      feitas.push({ em: T - DIA, l: "todo.casa", u: `r${k}`, r: `rg${k}`, n: `Tarefa ${k}`, ok: true });
+      doneList.push({ em: T - DAY, l: "todo.casa", u: `p${k}`, q: `Pessoa ${k}` });
+      doneList.push({ em: T - DAY, l: "todo.casa", u: `r${k}`, r: `rg${k}`, n: `Tarefa ${k}`, ok: true });
     }
-    const p = panel(hist(30, { feitas }));
+    const p = panel(hist(30, { feitas: doneList }));
     const t = text(p._renderCharts());
     assert.match(t, /\+3 pessoas 3/);
     assert.match(t, /\+3 itens 3/);
@@ -546,6 +546,6 @@ describe("charts: the history (2.159.0)", () => {
     assert.match(chartStyles, /\.g-cols/);
     assert.match(chartStyles, /\.k-feitas/);
     assert.match(chartStyles, /\.g-kpi\.bom/);
-    assert.equal(curto("2026-01-05"), "5/1");
+    assert.equal(short("2026-01-05"), "5/1");
   });
 });

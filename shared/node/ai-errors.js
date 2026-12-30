@@ -7,18 +7,18 @@ export const TABLE = "ai-errors";
 export const [LIMIT, CREDIT, SPEND, SIZE, ANSWER, DOWN] = ["limite", "credito", "gasto", "tamanho", "resposta", "fora"];
 const KINDS = [CREDIT, SPEND, ANSWER, SIZE, LIMIT, DOWN]; // nesta ordem: o crédito que acabou também vem com um 429
 const CODES = {
-  [CREDIT]: ["insufficient_quota", "billing_error", "billing_not_active", "billing_hard_limit_reached", "insufficient_credits", "payment_required", "402"],
+  [CREDIT]: ["insufficient_quota", "payment_required", "402"],
   [SIZE]: ["context_length_exceeded", "request_too_large", "string_above_max_length", "413"],
   [LIMIT]: ["resource_exhausted", "rate_limit_error", "rate_limit_exceeded", "too_many_requests", "slow_down", "429"],
   [DOWN]: ["unavailable", "deadline_exceeded", "internal", "overloaded_error", "overloaded", "api_error", "server_error", "server_is_overloaded", "service_unavailable", "timeout_error"],
 };
 const IN_TEXT = /["'](?:code|type|status|reason)["']\s*:\s*["']?([A-Za-z][A-Za-z0-9_.-]{2,60}|\d{3})\b/gi;
 const BARE = /\b(?:RESOURCE_EXHAUSTED|UNAVAILABLE|DEADLINE_EXCEEDED)\b|^\s*[45]\d\d(?=\s+[A-Z][A-Z_]{3,}\b)/g;
-const SPOKEN = /\b(?:error code:?|http(?: status)?|status code:?)\s*([45]\d\d)\b/gi;
+const SPOKEN = /\b(?:(?<!http )error(?: code)?:?|http(?: status)?|status code:?)\s*([45]\d\d)\b/gi;
 const SAID = /["']message["']\s*:\s*(?:"((?:[^"\\]|\\.){1,600})"|'((?:[^'\\]|\\.){1,600})')/;
 const SECRET = /\b(?:sk|pk|rk|gsk|xai|key)[-_][A-Za-z0-9_-]{6,}|\bAIza[A-Za-z0-9_-]{10,}|\bBearer\s+\S+|(?<=[?&]key=)[^\s&]+/gi;
 // O que o programa ou o Home Assistant diz quando a IA não disse nada: não é frase para a pessoa
-const TECHNICAL = /^(?:error|erro)[^\p{L}]*$|^[^\p{L}\p{N}<[]*(?:http error|<urlopen|\[(?:errno|winerror|ssl)|timed out|(?:\d{3}[^\p{L}\p{N}]+)?internal server error|o home assistant respondeu)|got itself in trouble|\w+(?:Error|Exception)\(|fetch failed/iu;
+const TECHNICAL = /^(?:error|erro)[^\p{L}]*$|^[^\p{L}\p{N}<[]*(?:http error|<urlopen|\[(?:errno|winerror|ssl)|timed out|(?:\d{3}[^\p{L}\p{N}]+)?internal server error|o home assistant (?:não )?respondeu|request failed$|\d{3}[^\p{L}\p{N}]+(?:bad request|unauthorized|forbidden|not found|method not allowed)[^\p{L}\p{N}]*$)|got itself in trouble|\w+(?:Error|Exception)\(|fetch failed/iu;
 const MAX_SAID = 160;
 
 const PHRASES = {
@@ -36,6 +36,7 @@ const compile = (words) => Object.fromEntries(KINDS.map((k) => [k, new RegExp(wo
 function codeKind(list) {
   const codes = list.map((c) => String(c ?? "").trim().toLowerCase()).filter(Boolean);
   if (codes.some((c) => /(?:spend|usage)_limit/.test(c))) return SPEND;
+  if (codes.some((c) => /^(?:credit_balance|insufficient_credit|billing_)/.test(c))) return CREDIT; // cada empresa tem o seu: credit_balance_exhausted, billing_not_active…
   return KINDS.find((k) => (CODES[k] || []).some((c) => codes.includes(c))) || (codes.some((c) => /^5\d\d$/.test(c)) ? DOWN : "");
 }
 const codesIn = (text) => [...[...text.matchAll(IN_TEXT), ...text.matchAll(SPOKEN)].map((m) => m[1]), ...(text.match(BARE) || [])];

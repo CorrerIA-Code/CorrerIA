@@ -15,7 +15,7 @@ import asyncio, json, os, subprocess, time, tempfile
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 from playwright.async_api import async_playwright
-from history_lib import semear
+from history_lib import seed
 SP = _os.environ["E2E_TMP"]; REPO = RESOLVIA; INV = INVENTARIA
 TZ = "America/Sao_Paulo"
 T = tempfile.mkdtemp(prefix="rvg-", dir=SP)
@@ -30,10 +30,10 @@ Path(f"{INVDATA}/inventario.json").write_text(json.dumps({"format": "inventario-
     {"id": "sala", "code": "SAL", "name": "Sala", "order": 2, "cover": 0, "photos": []},
     {"id": "banheiro", "code": "BAN", "name": "Banheiro", "order": 3, "cover": 0, "photos": []}]}))
 # cômodos and equipamentos on (the tasks get their rooms, equipments and who does them below, as the item sheet saves them)
-CASA = "todo.casa"
+HOME = "todo.casa"
 Path(f"{DATA}/resolvia.json").write_text(json.dumps({"version": 1, "prefs": {"lists": {}, "app": {"rooms_on": True, "equips_on": True, "repeat_on": True}}}))
 # The rooms and the equipments 7 days ago (Cozinha 1 → 3 today; Chuveiro 3 → 1)
-semear(DATA, lugares7={"rc": {"cozinha": 1, "sala": 2, "banheiro": 1}, "ec": {"coz-001": 2, "sal-001": 1, "ban-001": 3}})
+seed(DATA, places7={"rc": {"cozinha": 1, "sala": 2, "banheiro": 1}, "ec": {"coz-001": 2, "sal-001": 1, "ban-001": 3}})
 n_ok, failed = 0, []
 def check(c, label):
     global n_ok
@@ -41,10 +41,10 @@ def check(c, label):
     if c: n_ok += 1
     else: failed.append(label)
 procs = []
-with open(f"{T}/inv.log", "w") as saida:
-    procs.append(subprocess.Popen(["python3", f"{INV}/app/server.py"], env=dict(os.environ, INV_DATA=INVDATA, INV_SHARE=f"{SHARE}/inventario", INV_SEED=f"{INV}/seed", INV_WEB=f"{INV}/app/web", INV_PORT="8097", INV_ALLOW="10.9.9.9", INV_URL_INTERNA="http://127.0.0.1:8097"), stdout=saida, stderr=subprocess.STDOUT))
-with open(f"{T}/fake.log", "w") as saida:
-    procs.append(subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", FAKE_HA_EXTRA="1", TZ=TZ), stdout=saida, stderr=subprocess.STDOUT))
+with open(f"{T}/inv.log", "w") as exit_:
+    procs.append(subprocess.Popen(["python3", f"{INV}/app/server.py"], env=dict(os.environ, INV_DATA=INVDATA, INV_SHARE=f"{SHARE}/inventario", INV_SEED=f"{INV}/seed", INV_WEB=f"{INV}/app/web", INV_PORT="8097", INV_ALLOW="10.9.9.9", INV_URL_INTERNA="http://127.0.0.1:8097"), stdout=exit_, stderr=subprocess.STDOUT))
+with open(f"{T}/fake.log", "w") as exit_:
+    procs.append(subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", FAKE_HA_EXTRA="1", TZ=TZ), stdout=exit_, stderr=subprocess.STDOUT))
 # the InventarIA (python) can take more than a second on a busy machine: the ResolvIA reads it once at the start
 import urllib.request
 for _ in range(100):
@@ -54,11 +54,11 @@ for _ in range(100):
         if getattr(e, "code", None): break  # it answered (even 403/404): it is up
         time.sleep(0.1)
 time.sleep(1)
-with open(f"{T}/app.log", "w") as saida:
-    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=saida, stderr=subprocess.STDOUT))
+with open(f"{T}/app.log", "w") as exit_:
+    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=exit_, stderr=subprocess.STDOUT))
 time.sleep(1.5)
 URL = "http://127.0.0.1:8099/"
-LISTAS = URL + "?aba=listas"  # The app opens on Sugestões; these checks start on Listas
+ALL_LISTS = URL + "?aba=listas"  # The app opens on Sugestões; these checks start on Listas
 WS = """(m) => new Promise((res) => { const ws = new WebSocket(location.origin.replace('http', 'ws') + '/ws'); ws.onopen = () => ws.send(JSON.stringify({ id: 1, ...m })); ws.onmessage = (e) => { const r = JSON.parse(e.data); if (r.id !== 1 || r.type !== 'result') return; ws.close(); res(r.success ? r.result : { __error: r.error }); }; })"""
 day = lambda n: (datetime.now(ZoneInfo(TZ)) + timedelta(days=n)).strftime("%Y-%m-%d")
 # what goes past the right edge of the screen
@@ -94,21 +94,21 @@ async def main():
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.on("console", lambda m: m.type == "error" and errs.append(m.text))
-        await pg.goto(LISTAS); await pg.wait_for_timeout(1500)
+        await pg.goto(ALL_LISTS); await pg.wait_for_timeout(1500)
         ws = lambda m: pg.evaluate(WS, m)
-        add = lambda summary, due=None: ws({"type": "call_service", "domain": "todo", "service": "add_item", "service_data": {"item": summary, **({"due_date": due} if due else {})}, "target": {"entity_id": CASA}})
+        add = lambda summary, due=None: ws({"type": "call_service", "domain": "todo", "service": "add_item", "service_data": {"item": summary, **({"due_date": due} if due else {})}, "target": {"entity_id": HOME}})
         for s in ("Limpar a geladeira", "Limpar o filtro do ar", "Trocar a resistência do chuveiro", "Consertar a pia", "Trocar a lâmpada da sala"):
             await add(s)
         await add("Consertar o portão", day(10))
         await add("Levar o carro na revisão", day(3))
         # rooms; equipments (the server puts their rooms: two equipments, two rooms); who does it
         for s, rooms in (("Consertar a pia", ["cozinha"]), ("Trocar a lâmpada da sala", ["sala"])):
-            await ws({"type": "resolvia/rooms/set", "entity_id": CASA, "summary": s, "rooms": rooms})
+            await ws({"type": "resolvia/rooms/set", "entity_id": HOME, "summary": s, "rooms": rooms})
         for s, eq in (("Limpar a geladeira", ["coz-001"]), ("Limpar o filtro do ar", ["sal-001", "coz-001"]), ("Trocar a resistência do chuveiro", ["ban-001"])):
-            r = await ws({"type": "resolvia/equips/set", "entity_id": CASA, "summary": s, "equips": eq})
-        check(r.get("map", {}).get(CASA, {}).get("limpar o filtro do ar") == ["sala", "cozinha"], f"two equipments: their two rooms ({r.get('map')})")
+            r = await ws({"type": "resolvia/equips/set", "entity_id": HOME, "summary": s, "equips": eq})
+        check(r.get("map", {}).get(HOME, {}).get("limpar o filtro do ar") == ["sala", "cozinha"], f"two equipments: their two rooms ({r.get('map')})")
         for s, who in (("Trocar a resistência do chuveiro", "Eletricista"), ("Consertar a pia", "Encanador"), ("Consertar o portão", True)):
-            await ws({"type": "resolvia/external/set", "entity_id": CASA, "summary": s, "value": who})
+            await ws({"type": "resolvia/external/set", "entity_id": HOME, "summary": s, "value": who})
         a = pg.locator("resolvia-panel")
         await a.evaluate("(el) => Promise.all([el._loadRooms(), el._loadExternal()])")
         await pg.wait_for_timeout(1200)
@@ -140,26 +140,26 @@ async def main():
         await pg.screenshot(path=f"{SP}/shots/rvg-top-dark.png")
 
         # ---- The trend, from the history
-        sinal = a.locator("#g-atrasadas-tempo .g-sinal")
-        check((await sinal.inner_text()).strip() == "Diminuindo: 1 hoje, 2 há 7 dias" and "bom" in (await sinal.get_attribute("class")), f"Atrasados: going down, in green ({await sinal.inner_text()!r})")
-        cor = await a.evaluate("(el) => [getComputedStyle(el.renderRoot.querySelector('#g-atrasadas-tempo .g-traco')).stroke, getComputedStyle(el.renderRoot.querySelector('#g-atrasadas-tempo .g-sinal')).color]")
-        check(cor[0] == cor[1], f"the line in the color of its signal ({cor})")
+        signal = a.locator("#g-atrasadas-tempo .g-sinal")
+        check((await signal.inner_text()).strip() == "Diminuindo: 1 hoje, 2 há 7 dias" and "bom" in (await signal.get_attribute("class")), f"Atrasados: going down, in green ({await signal.inner_text()!r})")
+        color = await a.evaluate("(el) => [getComputedStyle(el.renderRoot.querySelector('#g-atrasadas-tempo .g-traco')).stroke, getComputedStyle(el.renderRoot.querySelector('#g-atrasadas-tempo .g-sinal')).color]")
+        check(color[0] == color[1], f"the line in the color of its signal ({color})")
         pts = await a.evaluate("(el) => el.renderRoot.querySelector('#g-atrasadas-tempo .g-traco').getAttribute('points').split(' ').length")
         check(pts == 36, f"a point a day: 35 days and today ({pts})")
         cols = await a.locator("#g-semanas .g-col").count()
         check(5 <= cols <= 8, f"Criados × concluídos: a pair of columns a week ({cols})")
-        frase = (await a.locator("#g-semanas .g-sinal").inner_text()).strip()
-        check(frase.startswith("A fila diminuiu:") and "bom" in (await a.locator("#g-semanas .g-sinal").get_attribute("class")), f"the queue shrinks, in green ({frase})")
-        par = await a.evaluate("(el) => [...el.renderRoot.querySelectorAll('#g-semanas .g-col')].slice(-2, -1).map((c) => [...c.querySelectorAll('.g-col-bars i')].map((i) => getComputedStyle(i).backgroundColor))[0]")
-        check(len(par) == 2 and par[0] != par[1], f"created and done in two colors ({par})")
-        ir = await rows("g-idades")
-        check(ir and ir[0][0] == "Até 7 dias", f"Idade dos itens pendentes: all new in the fake ({ir})")
+        sentence = (await a.locator("#g-semanas .g-sinal").inner_text()).strip()
+        check(sentence.startswith("A fila diminuiu:") and "bom" in (await a.locator("#g-semanas .g-sinal").get_attribute("class")), f"the queue shrinks, in green ({sentence})")
+        pair = await a.evaluate("(el) => [...el.renderRoot.querySelectorAll('#g-semanas .g-col')].slice(-2, -1).map((c) => [...c.querySelectorAll('.g-col-bars i')].map((i) => getComputedStyle(i).backgroundColor))[0]")
+        check(len(pair) == 2 and pair[0] != pair[1], f"created and done in two colors ({pair})")
+        go_to = await rows("g-idades")
+        check(go_to and go_to[0][0] == "Até 7 dias", f"Idade dos itens pendentes: all new in the fake ({go_to})")
         pr = await rows("g-pessoas")
         check([r[0] for r in pr] == ["Ana", "Beto", "Carla"] and pr[0][1] > pr[1][1], f"Concluídos por pessoa: the most first ({pr})")
         rp = await rows("g-repetidas")
         check([r[0] for r in rp] == ["Tirar o lixo", "Regar as plantas"] and rp[0][3] == "2 em dia · 2 atrasados", f"Repetidos: the most late first ({rp})")
-        resumo = " ".join((await a.locator("#g-resumo .g-kpi").nth(1).inner_text()).split())
-        check(resumo.split(" ", 1)[0].isdigit() and " em 7 dias · " in resumo, f"the Resumo: the done of 7 days, the created beside ({resumo})")
+        summary = " ".join((await a.locator("#g-resumo .g-kpi").nth(1).inner_text()).split())
+        check(summary.split(" ", 1)[0].isdigit() and " em 7 dias · " in summary, f"the Resumo: the done of 7 days, the created beside ({summary})")
         check(await a.locator("#g-resumo .g-kpi-anel").count() == 0, "no ring in the Resumo")
         await a.locator("#g-atrasadas-tempo").screenshot(path=f"{SP}/shots/rvg-atrasadas-dark.png")
         await a.locator("#g-semanas").screenshot(path=f"{SP}/shots/rvg-semanas-dark.png")
@@ -170,17 +170,17 @@ async def main():
         check(len(lr) == 6 and lr[0][:2] == ["Casa", 10] and lr[1][:2] == ["Lista de compras", 3] and [r[1] for r in lr] == sorted([r[1] for r in lr], reverse=True), f"Por lista: the most first, 6 of them ({lr})")
         check(lr[0][3] == "1 atrasado · 2 a menos em 7 dias", f"Por lista: the late ones and the change in 7 days ({lr[0][3]})")
         # The signal of each chart: what changed in 7 days, in its color
-        async def faixa(id):
+        async def band(id):
             s = a.locator(f"#{id} .g-sinal")
             return ((await s.inner_text()).strip(), (await s.get_attribute("class")).split()[-1]) if await s.count() else ("", "")
-        fl = await faixa("g-listas")
+        fl = await band("g-listas")
         check(fl[0].startswith("Diminuindo em 7 dias: Casa −2") and fl[1] == "bom", f"Por lista: going down, in green ({fl})")
         more = a.locator("#g-listas .g-more")
         check((await more.locator(".g-more-t").inner_text()).strip() == "+2 listas" and (await more.locator(".g-n").inner_text()).strip() == "2", f"+2 listas, with their pending ({await more.inner_text()!r})")
         check(await a.locator("#g-listas .g-split i").count() == 7, "the split bar: the 6 lists and the rest")
         colors = await a.evaluate("(el) => [...el.renderRoot.querySelectorAll('#g-listas .g-row')].slice(0, 2).map((r) => [getComputedStyle(r.querySelector('.g-bar i')).backgroundColor, getComputedStyle(r.querySelector('.g-tile')).color])")
-        seg = await a.evaluate("(el) => getComputedStyle(el.renderRoot.querySelector('#g-listas .g-split i')).backgroundColor")
-        check(colors[0][0] != colors[1][0] and seg == colors[0][0], f"each list in its color, the same in the split bar ({colors}, {seg})")
+        sec = await a.evaluate("(el) => getComputedStyle(el.renderRoot.querySelector('#g-listas .g-split i')).backgroundColor")
+        check(colors[0][0] != colors[1][0] and sec == colors[0][0], f"each list in its color, the same in the split bar ({colors}, {sec})")
         geo = await a.evaluate(GEO, "g-listas")
         check(len({g[0] for g in geo}) == 1 and len({g[1] for g in geo}) == 1 and len({g[2] for g in geo}) == 1 and len({g[3] for g in geo}) == 1, f"the names, the bars and the numbers lined up ({geo})")
         check(geo[0][4] > geo[1][4] > 0 and abs(geo[0][4] - (geo[0][2] - geo[0][1])) <= 1, f"the biggest fills its bar, the others in proportion ({[g[4] for g in geo]})")
@@ -189,14 +189,14 @@ async def main():
         rr = await rows("g-rooms")
         check([r[:2] for r in rr] == [["Cozinha", 3], ["Sala", 2], ["Banheiro", 1]], f"Por cômodo: Cozinha 3 (pia, geladeira, filtro), Sala 2, Banheiro 1 ({rr})")
         check([r[3] for r in rr] == ["2 a mais em 7 dias", "", ""], f"Por cômodo: the change in 7 days beside the name, as in Por lista ({rr})")
-        fr = await faixa("g-rooms")
+        fr = await band("g-rooms")
         check(fr == ("Crescendo em 7 dias: Cozinha +2", "ruim"), f"Por cômodo: growing, in red ({fr})")
         foot = (await a.locator("#g-rooms .g-foot").inner_text()).strip()
         check(foot == "Sem cômodo: 17", f"Sem cômodo: the others ({foot})")
         # ---- Por equipamento: Fogão has nothing, so it is not there; the room beside the name
         er = await rows("g-equips")
         check([r[:2] for r in er] == [["Geladeira", 2], ["Ar-condicionado", 1], ["Chuveiro", 1]] and [r[3] for r in er] == ["Cozinha", "Sala", "Banheiro · 2 a menos em 7 dias"], f"Por equipamento: Geladeira 2, the tie in the order of the InventarIA, the room and the change beside ({er})")
-        fe = await faixa("g-equips")
+        fe = await band("g-equips")
         check(fe == ("Diminuindo em 7 dias: Chuveiro −2", "bom"), f"Por equipamento: going down, in green ({fe})")
         check((await a.locator("#g-equips .g-foot").inner_text()).strip() == "Sem equipamento: 19", "Sem equipamento: the others")
         # ---- Por prazo: every pending item (RE-T06: the sum is the one of the Resumo, as in the Relatório; the items of
@@ -208,14 +208,14 @@ async def main():
         late = await a.evaluate("(el) => [getComputedStyle(el.renderRoot.querySelector('#g-prazos .g-row.k-late .g-bar i')).backgroundColor, getComputedStyle(el.renderRoot.querySelector('#g-prazos .g-row.k-today .g-bar i')).backgroundColor]")
         check(late[0] != late[1], f"late and today in their colors ({late})")
         # Nothing to click inside a chart
-        soltos = await a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.g-panel')].flatMap((p) => [...p.querySelectorAll('a, button, [role=button]')].filter((e) => !e.closest('.mais-head, .fold-head, h2')).map((e) => p.id + ': ' + e.outerHTML.slice(0, 80)))")
-        check(await a.locator("#g-prazos .g-row").count() == 5 and soltos == [], f"nothing to click inside the charts ({soltos})")
-        fp = await faixa("g-prazos")
+        loose = await a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.g-panel')].flatMap((p) => [...p.querySelectorAll('a, button, [role=button]')].filter((e) => !e.closest('.mais-head, .fold-head, h2')).map((e) => p.id + ': ' + e.outerHTML.slice(0, 80)))")
+        check(await a.locator("#g-prazos .g-row").count() == 5 and loose == [], f"nothing to click inside the charts ({loose})")
+        fp = await band("g-prazos")
         check(fp == ("1 atrasado: 20% dos que têm prazo", "ruim"), f"Por prazo: the late ones, in red ({fp})")
         # ---- Quem faz
         wr = await rows("g-quem")
         check([r[:3] for r in wr] == [["Nós mesmos", 19, "86%"], ["Serviço externo", 3, "14%"]] and wr[1][3] == "Eletricista +1", f"Quem faz: Nós mesmos 19, Serviço externo 3 with who ({wr})")
-        fq = await faixa("g-quem")
+        fq = await band("g-quem")
         check(fq == ("Nenhum serviço externo atrasado", "bom"), f"Quem faz: nobody from outside late, in green ({fq})")
         ext = await a.evaluate("(el) => getComputedStyle(el.renderRoot.querySelector('#g-quem .k-ext .g-bar i')).backgroundColor")
         tag = await a.evaluate("(el) => { const d = document.createElement('span'); d.className = 'tag ext'; el.renderRoot.querySelector('main').appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; }")
@@ -224,12 +224,12 @@ async def main():
         await shot(pg, a, "rvg-390-dark")
 
         # ---- the AI knows the screen
-        tela = await a.evaluate("(el) => el._chatScreen()")
-        check(tela == "Mais › Gráficos (gráficos dos itens pendentes por lista, cômodo, equipamento e prazo)", f"the Conversa is told the screen ({tela})")
+        screen = await a.evaluate("(el) => el._chatScreen()")
+        check(screen == "Mais › Gráficos (gráficos dos itens pendentes por lista, cômodo, equipamento e prazo)", f"the Conversa is told the screen ({screen})")
 
         # ---- completed out: the sink is fixed
-        pia = next(i for i in (await ws({"type": "todo/item/list", "entity_id": CASA}))["items"] if i["summary"] == "Consertar a pia")
-        await ws({"type": "call_service", "domain": "todo", "service": "update_item", "service_data": {"item": pia["uid"], "status": "completed"}, "target": {"entity_id": CASA}})
+        sink = next(i for i in (await ws({"type": "todo/item/list", "entity_id": HOME}))["items"] if i["summary"] == "Consertar a pia")
+        await ws({"type": "call_service", "domain": "todo", "service": "update_item", "service_data": {"item": sink["uid"], "status": "completed"}, "target": {"entity_id": HOME}})
         await pg.wait_for_timeout(900)
         rr = await rows("g-rooms")
         wr = await rows("g-quem")
@@ -317,7 +317,7 @@ async def main():
             ctx.set_default_timeout(8000)
             pg = await ctx.new_page()
             pg.on("pageerror", lambda e: errs.append(str(e)))
-            await pg.goto(LISTAS); await pg.wait_for_timeout(1800)
+            await pg.goto(ALL_LISTS); await pg.wait_for_timeout(1800)
             a = pg.locator("resolvia-panel")
             await a.evaluate("(el) => el._go('/graficos')"); await pg.wait_for_timeout(700)
             check(len(await a.locator(".g-panel:not(#g-resumo)").all()) == 10, f"{scheme}: the ten charts")
@@ -337,8 +337,8 @@ async def main():
                     boxes = {i: await a.locator(f"#{i}").bounding_box() for i in ("g-atrasadas-tempo", "g-semanas", "g-idades", "g-listas", "g-rooms", "g-equips", "g-prazos", "g-pessoas", "g-repetidas", "g-quem")}
                     xs = sorted({round(bx["x"]) for bx in boxes.values()})
                     check(len(xs) == 2 and len({round(bx["width"]) for bx in boxes.values()}) == 1 and boxes["g-atrasadas-tempo"]["y"] == min(bx["y"] for bx in boxes.values()), f"{scheme} computer: two columns of the same width, the trend first ({boxes})")
-                    lado = boxes["g-atrasadas-tempo"], boxes["g-semanas"]
-                    check(abs(lado[0]["y"] - lado[1]["y"]) < 1 and abs(lado[0]["height"] - lado[1]["height"]) < 1, f"{scheme} computer: the line and the columns side by side, the same height ({lado})")
+                    side = boxes["g-atrasadas-tempo"], boxes["g-semanas"]
+                    check(abs(side[0]["y"] - side[1]["y"]) < 1 and abs(side[0]["height"] - side[1]["height"]) < 1, f"{scheme} computer: the line and the columns side by side, the same height ({side})")
                     # Os Gráficos têm a linha deles na barra lateral (antes, o Mais)
                     cur = await a.locator(".side-link[aria-current='page']").inner_text()
                     check(cur.strip() == "Gráficos", f"{scheme} computer: Gráficos lit in the sidebar ({cur.strip()})")

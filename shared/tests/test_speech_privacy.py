@@ -17,7 +17,7 @@ class SpeechPrivacyTest(unittest.TestCase):
         with open(self.file, "w", encoding="utf-8") as f:
             json.dump({"url": "http://127.0.0.1:1", **({"falas": {"rota": "/fala", "ia": list(voices)}} if voices else {}), **more}, f)
         house = [{"id": "stt.casa", "nome": "Fala da casa"}, {"id": "correria.gemini", "nome": "Gemini"}, {"id": "correria.chatgpt", "nome": "ChatGPT"}]
-        return [o.get("aviso", "") for o in central_ai.com_aviso(self.file, house)]
+        return [o.get("aviso", "") for o in central_ai.with_notice(self.file, house)]
 
     def test_the_one_that_the_correria_sends(self):
         bundled = speech_privacy.notice("correria.gemini")

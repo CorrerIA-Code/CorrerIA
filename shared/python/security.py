@@ -9,7 +9,7 @@ import math
 import re
 from functools import lru_cache
 
-CABECALHOS = {
+HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "same-origin",
     "Permissions-Policy": "geolocation=(), payment=(), usb=(), camera=(self), microphone=(self)",
@@ -19,57 +19,57 @@ CABECALHOS = {
 # <script> sem src (os de dados, como application/json, não rodam e ficam de fora) e os atributos on...="..."
 _SCRIPT = re.compile(rb"<script\b([^>]*)>(.*?)</script[^>]*>", re.I | re.S)
 _SRC = re.compile(rb"\bsrc\s*=", re.I)
-_TIPO = re.compile(rb"""\btype\s*=\s*["']?([^"'\s>]+)""", re.I)
-_RODA = (b"text/javascript", b"application/javascript", b"module")
-_ATRIBUTO = re.compile(rb"""\son[a-z]+\s*=\s*(?:"([^"]*)"|'([^']*)')""", re.I)
+_KIND = re.compile(rb"""\btype\s*=\s*["']?([^"'\s>]+)""", re.I)
+_WHEEL = (b"text/javascript", b"application/javascript", b"module")
+_ATTRIBUTE = re.compile(rb"""\son[a-z]+\s*=\s*(?:"([^"]*)"|'([^']*)')""", re.I)
 
 
-def _h(texto):
+def _h(text):
     # O navegador lê a página com as quebras de linha em \n (o \r\n de um arquivo do Windows também)
-    texto = texto.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
-    return "'sha256-" + base64.b64encode(hashlib.sha256(texto).digest()).decode() + "'"
+    text = text.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    return "'sha256-" + base64.b64encode(hashlib.sha256(text).digest()).decode() + "'"
 
 
 @lru_cache(maxsize=8)
-def _hashes(corpo):
-    scripts, atributos = [], []
-    for m in _SCRIPT.finditer(corpo):
-        tipo = _TIPO.search(m.group(1))
-        if _SRC.search(m.group(1)) or (tipo and tipo.group(1).lower() not in _RODA):
+def _hashes(body):
+    scripts, attributes = [], []
+    for m in _SCRIPT.finditer(body):
+        kind = _KIND.search(m.group(1))
+        if _SRC.search(m.group(1)) or (kind and kind.group(1).lower() not in _WHEEL):
             continue
         h = _h(m.group(2))
         if h not in scripts:
             scripts.append(h)
-    for m in _ATRIBUTO.finditer(corpo):
-        valor = m.group(1) if m.group(1) is not None else m.group(2)
-        h = _h(html.unescape(valor.decode("utf-8", "replace")).encode("utf-8"))
-        if h not in atributos:
-            atributos.append(h)
-    return tuple(scripts), tuple(atributos)
+    for m in _ATTRIBUTE.finditer(body):
+        value = m.group(1) if m.group(1) is not None else m.group(2)
+        h = _h(html.unescape(value.decode("utf-8", "replace")).encode("utf-8"))
+        if h not in attributes:
+            attributes.append(h)
+    return tuple(scripts), tuple(attributes)
 
 
-def csp(corpo=b"", img="", connect=""):
+def csp(body=b"", img="", connect=""):
     """A Content-Security-Policy da página `corpo` (bytes). `img` e `connect` somam origens (o OdisseIA: https:)."""
-    scripts, atributos = _hashes(bytes(corpo or b""))
-    script_src = " ".join(["'self'", *scripts, *(("'unsafe-hashes'", *atributos) if atributos else ())])
+    scripts, attributes = _hashes(bytes(body or b""))
+    script_src = " ".join(["'self'", *scripts, *(("'unsafe-hashes'", *attributes) if attributes else ())])
     return (f"default-src 'self'; script-src {script_src}; style-src 'self' 'unsafe-inline'; "
             f"img-src 'self' blob: data:{(' ' + img) if img else ''}; font-src 'self' data:; media-src 'self' blob:; "
             f"connect-src 'self' blob: data:{(' ' + connect) if connect else ''}; frame-ancestors 'self'; "
             "object-src 'none'; base-uri 'none'; form-action 'self'")
 
 
-def _finito(t):
+def _finite(t):
     x = float(t)
     if not math.isfinite(x):  # 1e999 vira infinito
         raise ValueError("Número fora do esperado.")
     return x
 
 
-def _sem_infinito(t):
+def _without_infinity(t):
     raise ValueError(f"Número inválido: {t}.")
 
 
-def json_de_fora(texto):
+def external_json(text):
     """O JSON que vem de fora (a tela, os outros apps, um arquivo importado), sem NaN nem Infinity: o json do Python aceita,
     gravaria assim e o JSON.parse da tela recusaria o arquivo todo (o app não abriria mais)."""
-    return json.loads(texto, parse_constant=_sem_infinito, parse_float=_finito)
+    return json.loads(text, parse_constant=_without_infinity, parse_float=_finite)

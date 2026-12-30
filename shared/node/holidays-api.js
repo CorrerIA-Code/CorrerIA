@@ -1,37 +1,37 @@
 // Os feriados nacionais da BrasilAPI (GET /api/feriados/v1/{ano}), guardados por ano em /data/feriados.json: busca uma
-// vez cada ano (o de hoje e, em dezembro, o que vem); falhou, espera TENTAR_HORAS e segue com a conta do shared/holidays.js.
+// vez cada ano (o de hoje e, em dezembro, o que vem); falhou, espera RETRY_HOURS e segue com a conta do shared/holidays.js.
 // Só o servidor usa (fs e fetch). O mesmo arquivo no CronologIA e no ResolvIA.
 import fs from "node:fs";
 import path from "node:path";
-import { definir, daApiAgora } from "./holidays.js";
+import { assign, fromApiNow } from "./holidays.js";
 
-export const BASE = process.env.BRASILAPI_URL || "https://brasilapi.com.br/api";
-export const TENTAR_HORAS = 6;
+export const RETRY_HOURS = 6;
 
 /** {AAAA-MM-DD: nome} do ano, pela BrasilAPI (sem o nome do app no pedido, ela responde 403). */
-export async function daApi(ano, { base = BASE, app = "CronologIA", timeout = 15000 } = {}) {
-  const r = await fetch(`${base}/feriados/v1/${Number(ano)}`, { headers: { accept: "application/json", "user-agent": `${app}/1.0 (Home Assistant)` }, signal: AbortSignal.timeout(timeout) });
+export async function fromApi(year, { base, app = "CronologIA", timeout = 15000 } = {}) {
+  const r = await fetch(`${base}/feriados/v1/${Number(year)}`, { headers: { accept: "application/json", "user-agent": `${app}/1.0 (Home Assistant)` }, signal: AbortSignal.timeout(timeout) });
   if (!r.ok) throw new Error(`BrasilAPI: ${r.status}`);
-  const lista = await r.json();
+  const itemList = await r.json();
   const out = {};
-  for (const x of Array.isArray(lista) ? lista : []) {
+  for (const x of Array.isArray(itemList) ? itemList : []) {
     const d = String((x && x.date) || "");
     const n = String((x && x.name) || "").trim();
-    if (new RegExp(`^${Number(ano)}-\\d\\d-\\d\\d$`).test(d) && n && !out[d]) out[d] = n.slice(0, 60);
+    if (new RegExp(`^${Number(year)}-\\d\\d-\\d\\d$`).test(d) && n && !out[d]) out[d] = n.slice(0, 60);
   }
   if (Object.keys(out).length < 5) throw new Error("A BrasilAPI não trouxe os feriados.");
   return Object.fromEntries(Object.entries(out).sort(([a], [b]) => a.localeCompare(b)));
 }
 
 /** O ano de hoje e, em dezembro, o que vem. */
-export const anosPrecisa = (hoje = new Date()) => [hoje.getFullYear(), ...(hoje.getMonth() === 11 ? [hoje.getFullYear() + 1] : [])];
+export const yearsNeeded = (today = new Date()) => [today.getFullYear(), ...(today.getMonth() === 11 ? [today.getFullYear() + 1] : [])];
 
-export class FeriadosApi {
-  constructor({ dir, log = { info() {}, warn() {} }, app = "CronologIA", base = BASE } = {}) {
+export class HolidaysApi {
+  /** address: () => o endereço da BrasilAPI de agora (a tabela service-addresses, que muda com o módulo ligado). */
+  constructor({ dir, address, log = { info() {}, warn() {} }, app = "CronologIA" }) {
     this.arq = path.join(dir, "feriados.json");
     this.log = log;
     this.app = app;
-    this.base = base;
+    this.address = address;
     this.andando = null;
   }
 
@@ -53,43 +53,43 @@ export class FeriadosApi {
   /** Põe os anos guardados no shared/holidays.js. */
   carregar() {
     const c = this.ler();
-    return definir(c.anos);
+    return assign(c.anos);
   }
 
   /** Busca os anos que faltam; devolve os buscados agora. Uma busca de cada vez. */
-  atualizar(hoje = new Date()) {
-    if (!this.andando) this.andando = this._atualizar(hoje).finally(() => (this.andando = null));
+  atualizar(today = new Date()) {
+    if (!this.andando) this.andando = this._refresh(today).finally(() => (this.andando = null));
     return this.andando;
   }
 
-  async _atualizar(hoje) {
+  async _refresh(today) {
     const c = this.ler();
-    const anos = c.anos && typeof c.anos === "object" && !Array.isArray(c.anos) ? c.anos : {};
-    const faltam = anosPrecisa(hoje).filter((a) => !anos[a] || !Object.keys(anos[a]).length);
-    if (!faltam.length || (c.falhou_em && Date.now() - Date.parse(c.falhou_em) < TENTAR_HORAS * 3600000)) return [];
-    const feitos = [];
-    let falhou = false;
-    for (const a of faltam) {
+    const years = c.anos && typeof c.anos === "object" && !Array.isArray(c.anos) ? c.anos : {};
+    const stillMissing = yearsNeeded(today).filter((a) => !years[a] || !Object.keys(years[a]).length);
+    if (!stillMissing.length || (c.falhou_em && Date.now() - Date.parse(c.falhou_em) < RETRY_HOURS * 3600000)) return [];
+    const done = [];
+    let failed = false;
+    for (const a of stillMissing) {
       try {
-        anos[a] = await daApi(a, { base: this.base, app: this.app });
-        feitos.push(a);
+        years[a] = await fromApi(a, { base: this.address(), app: this.app });
+        done.push(a);
       } catch (e) {
-        falhou = true;
+        failed = true;
         this.log.warn(`Feriados de ${a}: ${e.message}`);
       }
     }
-    const novo = { anos: Object.fromEntries(Object.keys(anos).sort().slice(-6).map((a) => [a, anos[a]])), buscado_em: new Date().toISOString() };
-    if (falhou) novo.falhou_em = novo.buscado_em;
-    this.gravar(novo);
+    const newItem = { anos: Object.fromEntries(Object.keys(years).sort().slice(-6).map((a) => [a, years[a]])), buscado_em: new Date().toISOString() };
+    if (failed) newItem.falhou_em = newItem.buscado_em;
+    this.gravar(newItem);
     this.carregar();
-    if (feitos.length) this.log.info(`Feriados da BrasilAPI: ${feitos.join(", ")}`);
-    return feitos;
+    if (done.length) this.log.info(`Feriados da BrasilAPI: ${done.join(", ")}`);
+    return done;
   }
 
   /** {ano: {data: nome}} do ano passado ao que vem, os que vieram da BrasilAPI (a tela calcula o resto). */
-  paraTela(hoje = new Date()) {
-    const todos = daApiAgora();
-    const a = hoje.getFullYear();
-    return Object.fromEntries([a - 1, a, a + 1].filter((x) => todos[x]).map((x) => [String(x), todos[x]]));
+  toScreen(today = new Date()) {
+    const allItems = fromApiNow();
+    const a = today.getFullYear();
+    return Object.fromEntries([a - 1, a, a + 1].filter((x) => allItems[x]).map((x) => [String(x), allItems[x]]));
   }
 }

@@ -4,16 +4,16 @@
 // stay there; shared/correria.js), in the same selects.
 import { CHAT_STRUCTURE, cleanChat, chatInstructions, parseChatActions, replyOf } from "./chat.js";
 import { MIMES } from "../shared/ai-attachments.js";
-import { AiBase, coded, comLembrancas, SO_MATERIAL, soMaterial } from "../shared/ai-base.js";
-import { ehCentral, centralSaiu } from "../shared/correria.js";
+import { AiBase, coded, withMemories, MATERIAL_ONLY, materialOnly } from "../shared/ai-base.js";
+import { isCentral, hubLeft } from "../shared/correria.js";
 import { cleanMedCtx, medInfoInstructions, cleanMedInfo } from "./medicine-info.js";
-import { conhecida, paraLer } from "../services/vaccine-rules.js";
+import { known, toRead } from "../services/vaccine-rules.js";
 
-export { comLembrancas, SO_MATERIAL, soMaterial };
+export { withMemories, MATERIAL_ONLY, materialOnly };
 
 // O task_name que vai ao Home Assistant e ao CorrerIA é «CronologIA: » e o nome do tipo no Uso da IA, o mesmo do frontend/src/helpers/usage-names.js
 // (o teste confere). O CorrerIA agrupa o custo por ele e corta depois de 40 letras.
-export const TAREFAS = {
+export const TASKS = {
   mensagem: "Ler mensagem colada",
   fotos: "Ler fotos e PDF",
   anexo: "Ler anexo de conta, remédio ou manutenção",
@@ -23,7 +23,7 @@ export const TAREFAS = {
   voz: "Passar a fala para texto",
   conversa: "Conversa por chat",
 };
-export const tarefa = (kind) => `CronologIA: ${TAREFAS[kind] || TAREFAS.mensagem}`;
+export const task = (kind) => `CronologIA: ${TASKS[kind] || TASKS.mensagem}`;
 
 const MAX_EVENTS = 50;
 const WEEKDAYS = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
@@ -125,7 +125,7 @@ export function cleanEvents(raw) {
  * O Novo › Tarefa, Remédio, Conta, Rotina e Manutenção também leem uma mensagem ou uma foto. A IA devolve um item só, com os campos da janela
  * daquele tipo, e a tela preenche a janela.
  */
-export const TIPOS = {
+export const KINDS = {
   tarefa: {
     nome: "uma tarefa (algo a fazer, com ou sem prazo)",
     campos: [
@@ -190,7 +190,7 @@ export const TIPOS = {
     nome: "as doses já aplicadas numa caderneta de vacinação (de uma pessoa ou de um pet)",
     inicio: "Devolva todas as doses que têm a data da aplicação escrita ou carimbada:",
     campos: [
-      `- "doses": as que estão nesta lista, com o "id" dela e a "data" AAAA-MM-DD: ${paraLer().map(([id, nome]) => `${id} = ${nome}`).join("; ")}.`,
+      `- "doses": as que estão nesta lista, com o "id" dela e a "data" AAAA-MM-DD: ${toRead().map(([id, name]) => `${id} = ${name}`).join("; ")}.`,
       '- Nomes antigos: "Tetravalente", "Pentavalente" ou "DTP/Hib" nas 3 primeiras doses são a Penta; "Sabin", "VOP" ou "Pólio" são a Poliomielite; "Tetraviral" conta como a 2ª dose da Tríplice viral e a 1ª da Varicela; "dTpa" ou "Dupla adulto" são a dt. A que se repete (dt, gripe, covid60, raiva) entra uma vez para cada data.',
       '- "outras": as que não estão na lista, com "nome" e "data" (nos pets, V8, V10, V4, gripe canina…).',
       "- A data marcada a lápis ou como próxima dose não é uma dose aplicada: deixe de fora. O que não der para ler com certeza, também.",
@@ -200,8 +200,8 @@ export const TIPOS = {
   },
 };
 
-export function itemInstructions({ tipo, text, images, now = new Date(), tz = "" }) {
-  const t = TIPOS[tipo];
+export function itemInstructions({ tipo: kind, text, images, now = new Date(), tz = "" }) {
+  const t = KINDS[kind];
   const source = images ? (images > 1 ? "estas fotos" : "esta foto") : "a mensagem abaixo";
   const today = `${WEEKDAYS[now.getDay()]}, ${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}, ${pad(now.getHours())}:${pad(now.getMinutes())}`;
   return [
@@ -210,7 +210,7 @@ export function itemInstructions({ tipo, text, images, now = new Date(), tz = ""
     t.inicio || "Devolva um item só, o principal, em português do Brasil:",
     ...t.campos,
     'Regras: não invente nada; o que não estiver escrito fica vazio. Sem nada assim, devolva {"item":null}.',
-    PRIVACIDADE,
+    PRIVACY,
     "Responda somente com JSON válido, sem markdown e sem texto antes ou depois, neste formato:",
     t.modelo,
     text ? `\nMensagem:\n"""\n${text.slice(0, 20000)}\n"""` : "",
@@ -220,11 +220,11 @@ export function itemInstructions({ tipo, text, images, now = new Date(), tz = ""
 }
 
 // O que a IA nunca devolve, e o que sai da resposta
-export const PRIVACIDADE =
+export const PRIVACY =
   "Nunca extraia nem devolva número de série, IMEI, telefone, CPF, número de cartão ou de conta bancária, nem a linha digitável inteira de um boleto (uma referência curta pode).";
 /** Tira da resposta o número de série ou IMEI dito como tal e as sequências de 8 dígitos ou mais (CPF, cartão, telefone, a linha do boleto). */
 const DATA_NUM = /^(\d{4}-\d{2}-\d{2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4})$/; // uma data fica
-export function semNumeros(s) {
+export function stripNumbers(s) {
   return String(s || "")
     .replace(/\b(?:n[úu]mero de s[ée]rie|n[º°o]\.?\s*de\s+s[ée]rie|s[ée]rie|serial|s\/n|sn|imei)\s*(?:n[ºo°.]*\s*)?[:#-]?\s*[A-Z0-9][A-Z0-9./-]{3,}/gi, "")
     .replace(/[+(]?\d[\d\s.()/-]{6,}\d/g, (m) => (DATA_NUM.test(m.trim()) || (m.match(/\d/g) || []).length < 8 ? m : ""))
@@ -233,73 +233,73 @@ export function semNumeros(s) {
     .replace(/[\s,;:-]+$/, "")
     .trim();
 }
-const PARTES = ["manha", "tarde", "noite"];
-const UNIDADES = ["dias", "semanas", "meses", "anos"];
-const inteiro = (v, max) => {
+const PARTS = ["manha", "tarde", "noite"];
+const UNITS = ["dias", "semanas", "meses", "anos"];
+const integer = (v, max) => {
   const n = Math.round(Number(v));
   return Number.isFinite(n) && n > 0 ? Math.min(n, max) : 0;
 };
 
 /** {doses: [{id, data}], outras: [{nome, data}]} da caderneta lida; só as da lista e as datas que já passaram; null sem nenhuma. */
-function cleanCaderneta(e) {
-  const hoje = new Date();
-  const ate = `${hoje.getFullYear()}-${pad(hoje.getMonth() + 1)}-${pad(hoje.getDate())}`;
-  const lista = (l) => (Array.isArray(l) ? l : []).filter((x) => x && typeof x === "object").map((x) => ({ ...x, data: normDate(x.data) })).filter((x) => x.data && x.data <= ate);
-  const uma = (l, chave) => l.filter((x, i) => l.findIndex((y) => chave(y) === chave(x)) === i);
-  const doses = uma(lista(e.doses).filter((x) => conhecida(x.id)).map(({ id, data }) => ({ id, data })), (x) => `${x.id} ${x.data}`).slice(0, 120);
-  const outras = uma(lista(e.outras).map(({ nome, data }) => ({ nome: semNumeros(str(nome, 60)), data })).filter((x) => x.nome), (x) => `${x.nome} ${x.data}`).slice(0, 30);
-  return doses.length || outras.length ? { doses, outras } : null;
+function cleanBooklet(e) {
+  const today = new Date();
+  const until = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+  const itemList = (l) => (Array.isArray(l) ? l : []).filter((x) => x && typeof x === "object").map((x) => ({ ...x, data: normDate(x.data) })).filter((x) => x.data && x.data <= until);
+  const single = (l, key) => l.filter((x, i) => l.findIndex((y) => key(y) === key(x)) === i);
+  const doses = single(itemList(e.doses).filter((x) => known(x.id)).map(({ id, data }) => ({ id, data })), (x) => `${x.id} ${x.data}`).slice(0, 120);
+  const otherOnes = single(itemList(e.outras).map(({ nome: name, data }) => ({ nome: stripNumbers(str(name, 60)), data })).filter((x) => x.nome), (x) => `${x.nome} ${x.data}`).slice(0, 30);
+  return doses.length || otherOnes.length ? { doses, outras: otherOnes } : null;
 }
 
 /** The item the AI read, only with the fields of that kind, each one checked; null without a title. */
-export function cleanItem(raw, tipo) {
+export function cleanItem(raw, kind) {
   const parsed = extractJson(raw);
   let e = parsed && typeof parsed === "object" && !Array.isArray(parsed) && "item" in parsed ? parsed.item : parsed;
   if (Array.isArray(e)) e = e[0];
-  if (!e || typeof e !== "object" || !TIPOS[tipo]) return null;
-  if (tipo === "caderneta") return cleanCaderneta(e);
-  const title = semNumeros(str(e.title || e.name, 200));
+  if (!e || typeof e !== "object" || !KINDS[kind]) return null;
+  if (kind === "caderneta") return cleanBooklet(e);
+  const title = stripNumbers(str(e.title || e.name, 200));
   if (!title) return null;
-  const notes = semNumeros(str(e.notes || e.description, 2000));
-  if (tipo === "tarefa") return { title, date: normDate(e.date), time: normTime(e.time), notes };
-  if (tipo === "remedio") {
+  const notes = stripNumbers(str(e.notes || e.description, 2000));
+  if (kind === "tarefa") return { title, date: normDate(e.date), time: normTime(e.time), notes };
+  if (kind === "remedio") {
     const times = [...new Set((Array.isArray(e.times) ? e.times : []).map(normTime).filter(Boolean))].sort().slice(0, 8);
-    return { title, dose: semNumeros(str(e.dose, 120)), times, date: normDate(e.date), days: inteiro(e.days, 365), valid_until: normDate(e.valid_until), notes };
+    return { title, dose: stripNumbers(str(e.dose, 120)), times, date: normDate(e.date), days: integer(e.days, 365), valid_until: normDate(e.valid_until), notes };
   }
-  if (tipo === "conta") {
+  if (kind === "conta") {
     const v = Number(String(e.value ?? "").replace(",", "."));
     return { title, value: Number.isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : 0, date: normDate(e.date), repeat: ["monthly", "yearly"].includes(e.repeat) ? e.repeat : "", notes };
   }
-  if (tipo === "rotina") {
+  if (kind === "rotina") {
     const repeat = ["daily", "weekly", "monthly"].includes(e.repeat) ? e.repeat : "";
     const weekdays = repeat === "weekly" ? [...new Set((Array.isArray(e.weekdays) ? e.weekdays : []).map(Number).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort() : [];
     const time = normTime(e.time);
-    return { title, time, period: !time && PARTES.includes(e.period) ? e.period : "", repeat, weekdays, date: normDate(e.date), notes };
+    return { title, time, period: !time && PARTS.includes(e.period) ? e.period : "", repeat, weekdays, date: normDate(e.date), notes };
   }
-  const n = inteiro(e.every_n, 999);
-  const unit = UNIDADES.includes(e.every_unit) ? e.every_unit : "";
+  const n = integer(e.every_n, 999);
+  const unit = UNITS.includes(e.every_unit) ? e.every_unit : "";
   return { title, every_n: n && unit ? n : 0, every_unit: n && unit ? unit : "", last: normDate(e.last), warranty_until: normDate(e.warranty_until), notes };
 }
 
 export class AI extends AiBase {
   /** selectedSearch: a IA de pesquisar na internet (a bula dos remédios). */
-  constructor({ selectedSearch, ...mais }) {
+  constructor({ selectedSearch, ...more }) {
     // Resposta fora do formato que é código não aparece na Conversa
-    const semCodigo = (out) => replyOf(out).replace(/^\s*(?:[{[]|```)[\s\S]*$/, "");
-    super({ ...mais, app: { nome: "CronologIA", chave: "cronologia" }, tarefa, conversa: { CHAT_STRUCTURE, cleanChat, chatInstructions, parseChatActions, replyOf: semCodigo } });
+    const noCode = (out) => replyOf(out).replace(/^\s*(?:[{[]|```)[\s\S]*$/, "");
+    super({ ...more, app: { nome: "CronologIA", chave: "cronologia" }, tarefa: task, conversa: { CHAT_STRUCTURE, cleanChat, chatInstructions, parseChatActions, replyOf: noCode } });
     this.selectedSearch = selectedSearch || (() => "");
   }
 
-  _entidade({ central, pesquisar, ...e }) {
-    return { ...super._entidade(e), ...(central ? { central: true } : {}), ...(pesquisar ? { pesquisar: true } : {}) };
+  _entity({ central, pesquisar: doResearch, ...e }) {
+    return { ...super._entity(e), ...(central ? { central: true } : {}), ...(doResearch ? { pesquisar: true } : {}) };
   }
   _statusBase() {
     return { selected_search: this.selectedSearch(), agents: [] };
   }
-  async _statusAntes(states) {
+  async _statusBefore(states) {
     return { agents: await this.agents(states) };
   }
-  async _statusDepois(out, text, ents) {
+  async _statusAfter(out, text, ents) {
     try {
       const web = await this.resolveSearch(ents, out.agents);
       if (web.id !== text.id) out.search = { id: web.id, name: web.name };
@@ -325,11 +325,11 @@ export class AI extends AiBase {
   async resolveSearch(list, agentsList) {
     const chosen = this.selectedSearch();
     const sel = chosen || this.selected();
-    if (ehCentral(sel)) {
+    if (isCentral(sel)) {
       const c = this.centrais().find((x) => x.id === sel);
-      if (!c) throw coded("gone", centralSaiu(sel));
+      if (!c) throw coded("gone", hubLeft(sel));
       if (!c.pesquisar) {
-        if (chosen) throw coded("gone", centralSaiu(sel));
+        if (chosen) throw coded("gone", hubLeft(sel));
         throw coded("no_web", `Para o ${c.name} pesquisar na internet, atualize o CorrerIA. Ou escolha a IA Para pesquisar na internet em Mais › Configurações › Integrações.`);
       }
       return c;
@@ -348,18 +348,18 @@ export class AI extends AiBase {
    * `tipo`: one item of that kind ({item}) instead of the events ({events}). `kind`: what it is in Uso da IA when it is not the Colar mensagem nor
    * the photos of the screen: "anexo" (Ler com a IA of an attachment) or "arquivo" (the cronologia_ler_arquivo of the CorrerIA).
    */
-  async extract({ text, images, tipo, kind }) {
+  async extract({ text, images, tipo: category, kind }) {
     images = Array.isArray(images) ? images.slice(0, 6) : [];
     text = typeof text === "string" ? text.trim() : "";
-    if (tipo != null && !TIPOS[tipo]) throw coded("bad_kind", "Tipo inválido: use tarefa, remedio, conta, rotina, manutencao ou caderneta.");
-    if (!text && !images.length) return tipo ? { item: null, provider: null } : { events: [], provider: null };
+    if (category != null && !KINDS[category]) throw coded("bad_kind", "Tipo inválido: use tarefa, remedio, conta, rotina, manutencao ou caderneta.");
+    if (!text && !images.length) return category ? { item: null, provider: null } : { events: [], provider: null };
     const entity = await this._para(images.length);
-    kind = kind || (tipo === "caderneta" ? "caderneta" : images.length ? "fotos" : "mensagem");
-    const pede = { text, images: images.length, now: new Date(), tz: process.env.TZ || "" };
-    const prompt = soMaterial(tipo ? itemInstructions({ ...pede, tipo }) : instructions(pede));
+    kind = kind || (category === "caderneta" ? "caderneta" : images.length ? "fotos" : "mensagem");
+    const asks = { text, images: images.length, now: new Date(), tz: process.env.TZ || "" };
+    const prompt = materialOnly(category ? itemInstructions({ ...asks, tipo: category }) : instructions(asks));
     // No "structure": the answer comes as JSON text, like in the other apps (the PDF too)
     const files = images.map((img) => ({ data: img.data, mime: MIMES[img.mime] ? img.mime : "image/jpeg" }));
-    return this._pedido({ entity, kind, prompt, files }, (raw) => ({ ...(tipo ? { item: cleanItem(raw, tipo) } : { events: cleanEvents(raw) }), provider: entity.name, entity: entity.id }));
+    return this._request({ entity, kind, prompt, files }, (raw) => ({ ...(category ? { item: cleanItem(raw, category) } : { events: cleanEvents(raw) }), provider: entity.name, entity: entity.id }));
   }
 
   /**
@@ -370,7 +370,7 @@ export class AI extends AiBase {
     const ctx = cleanMedCtx(raw);
     if (!this.ha.ready) throw coded("no_ai", "Sem conexão com o Home Assistant.");
     const entity = await this.resolveSearch();
-    return this._pedido({ entity, kind: "sugestao", prompt: soMaterial(medInfoInstructions(ctx)), pesquisar: true }, (out) => {
+    return this._request({ entity, kind: "sugestao", prompt: materialOnly(medInfoInstructions(ctx)), pesquisar: true }, (out) => {
       const info = cleanMedInfo(out);
       if (!info) throw coded("formato", "Não reconheci esse remédio. Confira o nome e tente de novo.");
       return { info, provider: entity.name, entity: entity.id };

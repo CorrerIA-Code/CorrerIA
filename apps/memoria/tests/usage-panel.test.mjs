@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { html } from "../frontend/vendor/lit-all.min.js";
 import { text, click, labels, controls, render } from "./_lit.mjs";
 import { usagePanel, kTokens, usageStyles } from "../frontend/src/shared/usage-panel.js";
-import { USO_NOMES } from "../frontend/src/helpers/usage-names.js";
+import { USAGE_NAMES } from "../frontend/src/helpers/usage-names.js";
 import { local } from "./_helpers.mjs";
 
 const NOW = local(2026, 11, 2, 15, 30); // a Monday
@@ -70,7 +70,7 @@ describe("usage panel", () => {
     const t = text(usagePanel({ u: U(), head: "", names: { "ai_task.google_ai_task": "Google AI Task" } }));
     assert.match(t, /Fotos Google AI Task 3,3 s · ≈ 1,5 mil tokens · 2 imagens · hoje 14:05/);
     assert.match(t, /Mensagens Meu Ollama recusado pelo limite 0,4 s · ≈ 0 tokens · 30\/10 09:07/);
-    assert.match(t, /Sugestões padrão do Home Assistant resposta fora do formato 1 s · ≈ 800 tokens · 1 imagem ·/);
+    assert.match(t, /Sugestões padrão do Home Assistant resposta que não deu para ler 1 s · ≈ 800 tokens · 1 imagem ·/);
     assert.match(text(usagePanel({ u: U({ ultimas: [] }), head: "" })), /Nenhum pedido\./);
   });
   it("organized like the CorrerIA: the day, the cost, the notes folded and Últimos pedidos at the end", () => {
@@ -80,11 +80,11 @@ describe("usage panel", () => {
     assert.ok(at.every((x, i) => x >= 0 && (i === 0 || x > at[i - 1])), `in order (${at})`);
     assert.match(text(usagePanel({ u, head: "", using: "ai_task.google_ai_task" })), /Custo pelo CorrerIA Hoje US\$ 0 menos de 1 centavo 7 dias US\$ 0,09 Este mês US\$ 1,23 Onde ver o consumo e o saldo Gemini: /);
     assert.doesNotMatch(text(usagePanel({ u, head: "", using: "ai_task.google_ai_task" })), /estima o custo/, "");
-    const sem = render(usagePanel({ u: U(), head: "" })).html;
-    assert.ok(!sem.includes("Custo") && !sem.includes("Em 7 dias") && sem.includes('class="uso-ult"'), "no cost: no Custo");
+    const without = render(usagePanel({ u: U(), head: "" })).html;
+    assert.ok(!without.includes("Custo") && !without.includes("Em 7 dias") && without.includes('class="uso-ult"'), "no cost: no Custo");
   });
   it("where to see the exact use and the balance: a line for each provider of the AIs in use", () => {
-    const panel = (using, ias = {}, names = {}) => usagePanel({ u: U({ semana: { chamadas: 0, ias }, mes: { chamadas: 0 } }), head: "", using, names });
+    const panel = (using, ais = {}, names = {}) => usagePanel({ u: U({ semana: { chamadas: 0, ias: ais }, mes: { chamadas: 0 } }), head: "", using, names });
     // the notes come before the Últimos pedidos, the last thing in the card
     const note = (...a) => text(panel(...a)).split("Últimos pedidos")[0];
     assert.match(note("ai_task.google_generative_ai"), /Gemini: veja o consumo e o limite no Google AI Studio, em Dashboard › Usage\. O saldo fica em Billing\./);
@@ -93,50 +93,50 @@ describe("usage panel", () => {
     assert.match(note("ai_task.claude"), /Claude: veja o consumo e o custo no Claude Console\. O saldo fica em Billing\./);
     assert.doesNotMatch(render(panel("ai_task.ollama")).html, /class="uso-note"/, "T5: no note that does not say where");
     // one to chat and another to read photos: both, each with its link
-    const dois = render(panel(["ai_task.google_conversa", "ai_task.claude_leitura"])).html;
-    assert.equal((dois.match(/class="uso-note"/g) || []).length, 2);
-    for (const href of ["https://aistudio.google.com/", "https://platform.claude.com/usage", "https://platform.claude.com/settings/billing"]) assert.ok(dois.includes(`href="${href}"`), href);
+    const two = render(panel(["ai_task.google_conversa", "ai_task.claude_leitura"])).html;
+    assert.equal((two.match(/class="uso-note"/g) || []).length, 2);
+    for (const href of ["https://aistudio.google.com/", "https://platform.claude.com/usage", "https://platform.claude.com/settings/billing"]) assert.ok(two.includes(`href="${href}"`), href);
     assert.match(note(["ai_task.google_conversa", "ai_task.claude_leitura"]), /Gemini: .*Claude: /);
     // by the name of the entity too, and an empty one of the list does not count
     assert.match(note(["ai_task.minha", ""], {}, { "ai_task.minha": "Claude Leitura" }), /Claude Console/);
     assert.equal((render(panel(["ai_task.claude", "ai_task.claude_2"])).html.match(/class="uso-note"/g) || []).length, 1, "the same provider once");
     // the AIs in use all by the central of the CorrerIA (DIRETO): only its line, even with calls of before with the key of
     // the app
-    const direto = panel(["correria.claude", "correria.gemini"], { "ai_task.google_generative_ai": 3, "ai_task.claude": 2 });
-    assert.equal((render(direto).html.match(/class="uso-note"/g) || []).length, 1, "only the CorrerIA line");
+    const direct = panel(["correria.claude", "correria.gemini"], { "ai_task.google_generative_ai": 3, "ai_task.claude": 2 });
+    assert.equal((render(direct).html.match(/class="uso-note"/g) || []).length, 1, "only the CorrerIA line");
     assert.match(note(["correria.claude", "correria.gemini"], { "ai_task.google_generative_ai": 3 }), /Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada módulo, em Chaves para os módulos\./);
-    assert.doesNotMatch(text(direto), /Google AI Studio|Claude Console/);
+    assert.doesNotMatch(text(direct), /Google AI Studio|Claude Console/);
     assert.equal((render(panel("correria.gemini", { "ai_task.claude": 1 })).html.match(/class="uso-note"/g) || []).length, 1, "one, by the central");
     // one by the central and the other with the key of the app: its line and the CorrerIA's
     assert.match(note(["correria.claude", "ai_task.google_leitura"]), /Gemini: .*Claude, Gemini e ChatGPT pelo CorrerIA/);
   });
   it("as notas de onde ver numa dobra fechada de início", () => {
     const v = () => usagePanel({ u: U(), head: "", using: ["ai_task.google_conversa", "ai_task.claude_leitura"] });
-    const dobra = (h) => /<details class="uso-ult uso-onde"([^>]*)>([\s\S]*?)<\/details>/.exec(h);
-    let d = dobra(render(v()).html);
+    const fold = (h) => /<details class="uso-ult uso-onde"([^>]*)>([\s\S]*?)<\/details>/.exec(h);
+    let d = fold(render(v()).html);
     assert.ok(d, "a dobra");
     assert.doesNotMatch(d[1], /\bopen\b/, "fechada de início");
     assert.match(text(d[0]), /^Onde ver o consumo e o saldo Gemini: .*Claude: /);
-    const abre = (open) => controls(v()).find((c) => c.on.toggle).on.toggle({ target: { open } });
-    abre(true);
-    d = dobra(render(v()).html);
+    const opens = (open) => controls(v()).find((c) => c.on.toggle).on.toggle({ target: { open } });
+    opens(true);
+    d = fold(render(v()).html);
     assert.match(d[1], /\bopen\b/, "aberta, a sessão lembra");
     for (const href of ["https://aistudio.google.com/", "https://platform.claude.com/usage"]) assert.ok(d[2].includes(`href="${href}"`), href);
-    abre(false);
-    assert.doesNotMatch(dobra(render(v()).html)[1], /\bopen\b/, "fechada de novo");
+    opens(false);
+    assert.doesNotMatch(fold(render(v()).html)[1], /\bopen\b/, "fechada de novo");
     assert.doesNotMatch(render(usagePanel({ u: U({ semana: { chamadas: 0 }, mes: { chamadas: 0 } }), head: "", using: "ai_task.ollama" })).html, /uso-onde/, "sem nota, sem dobra");
   });
   it("o nome de cada tipo vem do app, o que é e de onde vem", () => {
     const u = U({ semana: { ...U().semana, tipos: { mensagem: 2, fotos: 1, conversa: 1 } }, ultimas: [{ tipo: "mensagem", ia: "", resultado: "ok", segundos: 1, tokens: 800, quando: "2026-11-02T14:05:00-03:00" }] });
-    const t = text(usagePanel({ u, head: "", kinds: USO_NOMES }));
+    const t = text(usagePanel({ u, head: "", kinds: USAGE_NAMES }));
     assert.doesNotMatch(t, /Em 7 dias/);
     assert.match(t, /Últimos pedidos \(1\) Ler mensagem colada padrão do Home Assistant/);
     assert.doesNotMatch(t, /(Sugestões|Mensagens|Fotos|Anexos|Arquivos pelo CorrerIA) (\d|padrão)|sugestao|\bmensagem \d|\bfotos \d/, "nem o nome genérico nem a chave crua");
     // cada tipo que o servidor deste app grava tem o seu nome
-    assert.deepEqual(Object.keys(USO_NOMES).sort(), ["conversa", "fotos", "gravada", "mensagem", "olhar", "receita", "resumo", "voz"]);
+    assert.deepEqual(Object.keys(USAGE_NAMES).sort(), ["conversa", "fotos", "gravada", "mensagem", "olhar", "receita", "resumo", "voz"]);
     // sem o mapa do app, o nome genérico (os testes de cima); com um tipo desconhecido, a chave
-    const novo = [{ tipo: "novo", ia: "", resultado: "ok", segundos: 1, tokens: 1, quando: "2026-11-02T14:05:00-03:00" }];
-    assert.match(text(usagePanel({ u: U({ ultimas: novo }), head: "", kinds: USO_NOMES })), /Últimos pedidos \(1\) novo /);
+    const newItem = [{ tipo: "novo", ia: "", resultado: "ok", segundos: 1, tokens: 1, quando: "2026-11-02T14:05:00-03:00" }];
+    assert.match(text(usagePanel({ u: U({ ultimas: newItem }), head: "", kinds: USAGE_NAMES })), /Últimos pedidos \(1\) novo /);
   });
   it("vira «pedido» e «cota» vira «limite» (só o texto)", () => {
     const v = usagePanel({ u: U(), day: "2026-10-29", head: "" });

@@ -1,7 +1,7 @@
 """Conversar com a IA: o botão ao lado do microfone, ideias de pergunta pela tela, enviar com Enter, a resposta formatada,
 a conversa que continua, Nova conversa, da ficha do item, erro e Tentar de novo, ditar a pergunta e a IA desligada."""
 
-from e2e_lib import CONTRASTE, OVERFLOW, FakeHA, main
+from e2e_lib import CONTRAST, OVERFLOW, FakeHA, main
 
 MSGS = "[...document.querySelectorAll('dialog.chat .msg:not(.typing)')].map(m => [m.classList.contains('me') ? 'eu' : 'ia', m.textContent.trim()])"
 
@@ -52,11 +52,11 @@ async def body(r, p):
 
     # No celular (o teclado da tela), o Enter é uma linha nova e quem envia é o botão (a tela do teste é a de um celular, com o dedo: vale o que o
     # aparelho diz)
-    antes = await pg.locator("dialog.chat .msg").count()
+    before = await pg.locator("dialog.chat .msg").count()
     await pg.fill("dialog.chat textarea", "linha um")
     await pg.press("dialog.chat textarea", "Enter")
     await pg.wait_for_timeout(200)
-    r.check(await pg.input_value("dialog.chat textarea") == "linha um\n" and await pg.locator("dialog.chat .msg").count() == antes, "no celular, o Enter vai para a próxima linha e nada é enviado")
+    r.check(await pg.input_value("dialog.chat textarea") == "linha um\n" and await pg.locator("dialog.chat .msg").count() == before, "no celular, o Enter vai para a próxima linha e nada é enviado")
     # com teclado de verdade (um computador), o Enter envia
     await pg.evaluate('() => { window.__mm = window.__mm || window.matchMedia.bind(window); window.matchMedia = (q) => (q === "(hover: none) and (pointer: coarse)" ? { matches: false } : window.__mm(q)); }')
     await pg.fill("dialog.chat textarea", "")
@@ -119,9 +119,9 @@ async def body(r, p):
     r.eq(await pg.locator("dialog.chat [data-ed-q]").first.input_value(), ideas[1] + " Hoje", "fechar e abrir não perde o que mudou")
     await r.shot(pg, "perguntas")
     await pg.click("dialog.chat [data-ed-ok]")
-    novas = [ideas[1] + " Hoje"] + ideas[2:] + ["Quanto vale a cozinha?"]
-    r.eq(await pg.evaluate("[...document.querySelectorAll('dialog.chat .chat-quick .chip')].map(c => c.textContent)"), novas, "Pronto: as perguntas novas")
-    r.eq(await pg.evaluate("JSON.parse(localStorage.getItem('inv.perguntas'))"), novas, "guardadas no aparelho")
+    new_list = [ideas[1] + " Hoje"] + ideas[2:] + ["Quanto vale a cozinha?"]
+    r.eq(await pg.evaluate("[...document.querySelectorAll('dialog.chat .chat-quick .chip')].map(c => c.textContent)"), new_list, "Pronto: as perguntas novas")
+    r.eq(await pg.evaluate("JSON.parse(localStorage.getItem('inv.perguntas'))"), new_list, "guardadas no aparelho")
     await q.click()
     r.eq(await pg.locator("dialog.chat .chat-quick").count(), 0, "o mesmo botão fecha")
 
@@ -144,10 +144,10 @@ async def body(r, p):
     r.eq(await pg.locator("dialog.chat .chat-in .chat-falar2[data-mic]").count(), 1, "com arquivo: o Falar ao lado do Enviar")
     r.eq(await pg.locator("dialog.chat [data-quick]:not([hidden])").count(), 0, "com arquivo, sem as perguntas prontas")
     # Na cor de ler do tema (no escuro, ele ficava com a tinta do claro)
-    for tema in ("light", "dark"):
-        await pg.emulate_media(color_scheme=tema)
-        c = (await pg.evaluate(CONTRASTE, ["dialog.chat .chat-mais"]))[0]
-        r.check(c >= 4.5, f"{tema}: dá para ler o Adicionar mais ({c}:1)")
+    for theme_name in ("light", "dark"):
+        await pg.emulate_media(color_scheme=theme_name)
+        c = (await pg.evaluate(CONTRAST, ["dialog.chat .chat-mais"]))[0]
+        r.check(c >= 4.5, f"{theme_name}: dá para ler o Adicionar mais ({c}:1)")
     async with pg.expect_file_chooser() as fc:
         await pg.click("dialog.chat [data-mais]")
     chooser = await fc.value
@@ -164,7 +164,7 @@ async def body(r, p):
     for _ in range(2):
         await pg.click('dialog.chat [data-file-rm="1"]')
     # O Ctrl+V com uma foto ou um PDF copiado anexa como o clipe; o texto colado vai para a caixa
-    colar = """async tipos => {
+    paste = """async tipos => {
       const c = document.createElement('canvas'); c.width = c.height = 8; c.getContext('2d').fillRect(0, 0, 8, 8);
       const png = await new Promise(r => c.toBlob(r, 'image/png'));
       const dt = new DataTransfer();
@@ -176,8 +176,8 @@ async def body(r, p):
       document.querySelector('dialog.chat textarea').dispatchEvent(ev);
       return ev.defaultPrevented;
     }"""
-    r.check(not await pg.evaluate(colar, ["texto"]), "colar só texto: a caixa recebe")
-    r.check(await pg.evaluate(colar, ["foto", "pdf"]), "colar uma foto e um PDF: anexa")
+    r.check(not await pg.evaluate(paste, ["texto"]), "colar só texto: a caixa recebe")
+    r.check(await pg.evaluate(paste, ["foto", "pdf"]), "colar uma foto e um PDF: anexa")
     await pg.wait_for_function("() => document.querySelectorAll('dialog.chat .chat-prev').length === 3")
     r.eq(await pg.evaluate("[...document.querySelectorAll('dialog.chat .chat-prev > span:not(.chat-pdf)')].map(x => x.textContent.trim())"), ["etiqueta.png", "image.png", "colado.pdf"], "os colados depois da foto")
     for _ in range(2):
@@ -211,7 +211,7 @@ async def body(r, p):
     await pg.click(".chat-top")
     await pg.wait_for_selector("dialog.chat .chat-ideas")
     r.eq((await pg.text_content(".chat-ctx")).strip(), "Sobre Sala de estar", "de um cômodo, a conversa é sobre ele")
-    r.eq(await pg.evaluate("[...document.querySelectorAll('dialog.chat .chat-ideas .chip')].map(c => c.textContent)"), novas, "editadas, valem em todas as telas")
+    r.eq(await pg.evaluate("[...document.querySelectorAll('dialog.chat .chat-ideas .chip')].map(c => c.textContent)"), new_list, "editadas, valem em todas as telas")
     await pg.fill("dialog.chat textarea", "vale pôr no seguro?")
     await pg.click('dialog.chat button[type="submit"]')
     await pg.wait_for_selector("dialog.chat .msg.ai:not(.typing)", timeout=15000)
@@ -251,8 +251,8 @@ async def body(r, p):
     r.check(await pg.is_visible("dialog.chat [data-mic-x]") and await pg.is_hidden("dialog.chat [data-clip]"), "ouvindo: o Cancelar no lugar do clipe")
     r.eq(await pg.get_attribute("dialog.chat [data-mic-x]", "aria-label"), "Cancelar: não enviar o que falei", "com o nome")
     r.eq(await pg.evaluate("(t => [t.placeholder, t.disabled])(document.querySelector('dialog.chat textarea[name=t]'))"), ["Ouvindo…", True], "a caixa diz Ouvindo…")
-    lado = await pg.evaluate("['[data-mic-x]', '[data-mic]'].map(s => { const b = document.querySelector('dialog.chat ' + s).getBoundingClientRect(); return [Math.round(b.width), Math.round(b.height)]; })")
-    r.check(lado[0] == lado[1], f"o Cancelar e o Pronto do mesmo tamanho ({lado})")
+    side = await pg.evaluate("['[data-mic-x]', '[data-mic]'].map(s => { const b = document.querySelector('dialog.chat ' + s).getBoundingClientRect(); return [Math.round(b.width), Math.round(b.height)]; })")
+    r.check(side[0] == side[1], f"o Cancelar e o Pronto do mesmo tamanho ({side})")
     await pg.wait_for_timeout(600)
     await r.shot(pg, "ouvindo")
     await pg.click("dialog.chat [data-mic-x]")
@@ -295,12 +295,12 @@ async def body(r, p):
     r.check(focused, "no computador, o cursor já está no campo")
     await r.shot(pg, "computador")
     # A IA recebe o que a busca da tela achou (antes, ela buscava de novo, só no nome e nos detalhes)
-    achados = await pg.evaluate("document.querySelectorAll('#results .ilist > li').length")
+    findings = await pg.evaluate("document.querySelectorAll('#results .ilist > li').length")
     await pg.fill("dialog.chat textarea", "quanto vale isso?")
     await pg.click('dialog.chat button[type="submit"]')  # no celular, quem envia é o botão
     await pg.wait_for_function("() => document.querySelectorAll('dialog.chat .msg.ai:not(.typing)').length === 1", timeout=15000)
-    r.check(f'Busca na tela "geladeira": {achados} {"item" if achados == 1 else "itens"}' in asked[-1] and "Geladeira frost free inox" in asked[-1],
-            f"a IA recebe a busca como a tela achou ({achados})")
+    r.check(f'Busca na tela "geladeira": {findings} {"item" if findings == 1 else "itens"}' in asked[-1] and "Geladeira frost free inox" in asked[-1],
+            f"a IA recebe a busca como a tela achou ({findings})")
     await ctx.close()
 
     # IA desligada: sem o botão

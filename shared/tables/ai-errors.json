@@ -1,6 +1,6 @@
 {
  "name": "ai-errors",
- "updated": "2026-12-29",
+ "updated": "2026-12-30",
  "source": "https://ai.google.dev/gemini-api/docs/troubleshooting",
  "about": "As palavras com que se reconhece por que uma IA recusou o pedido, para o que não vem com um código. Cada módulo olha primeiro o código (o status, o error.code, o error.type); as palavras só valem sem ele. palavras: em minúsculas, a palavra inteira. exemplos: a tabela só entra se acertar todos; tipo vazio é o que não pode ser confundido.",
  "data": {
@@ -9,7 +9,7 @@
    "gasto": ["spend limit", "spending limit", "spending cap", "usage limits", "limite de gasto"],
    "resposta": ["output token limit", "max_tokens", "maximum tokens", "maximum number of tokens", "token limit", "limite de tokens"],
    "tamanho": ["context length", "context window", "prompt is too long", "request too large", "request entity too large"],
-   "limite": ["quota", "cota", "429", "rate limit", "rate limited", "rate-limited", "too many requests", "limite de uso", "limite do dia"],
+   "limite": ["quota", "cota", "429", "rate limit", "rate limited", "rate-limited", "ratelimit", "resource exhausted", "too many requests", "limite de uso", "limite do dia"],
    "fora": ["overloaded", "service unavailable", "temporarily unavailable", "high demand", "bad gateway", "gateway timeout"]
   },
   "exemplos": [

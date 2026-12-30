@@ -3,159 +3,159 @@
 import { describe, it, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "./_source.mjs";
-import { novaPagina } from "./_page.mjs";
+import { newPage } from "./_page.mjs";
 
-novaPagina(); // o lit procura o navegador quando carrega
-const { naoVeio } = await import("../frontend/src/shared/search.js");
-const { temFolha } = await import("../frontend/src/helpers/util.js");
-const { semFrase } = await import("../frontend/src/api/api.js");
+newPage(); // o lit procura o navegador quando carrega
+const { didNotCome } = await import("../frontend/src/shared/search.js");
+const { hasSheet } = await import("../frontend/src/helpers/util.js");
+const { noSentence } = await import("../frontend/src/api/api.js");
 
 const src = readFileSync(new URL("../frontend/src/core/memoria-app.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
 /** Um método da classe do app, para rodar com um this de mentira. */
-const metodo = (nome, usa = {}) => {
-  const i = src.indexOf(`\n  ${nome}(`);
-  assert.ok(i > 0, nome);
-  return new Function(...Object.keys(usa), `return function ${src.slice(i + 3, src.indexOf("\n  }\n", i) + 4)}`)(...Object.values(usa));
+const method = (name, uses = {}) => {
+  const i = src.indexOf(`\n  ${name}(`);
+  assert.ok(i > 0, name);
+  return new Function(...Object.keys(uses), `return function ${src.slice(i + 3, src.indexOf("\n  }\n", i) + 4)}`)(...Object.values(uses));
 };
-const vez = () => new Promise((r) => setImmediate(r));
-const fetchDeAntes = globalThis.fetch;
-afterEach(() => (globalThis.fetch = fetchDeAntes));
+const occasion = () => new Promise((r) => setImmediate(r));
+const previousFetch = globalThis.fetch;
+afterEach(() => (globalThis.fetch = previousFetch));
 
 /** A tela do relatório, com o que o servidor responde a cada pedido. */
-function tela(respostas) {
+function screen(responses) {
   const t = {
     pedidos: 0,
     desenhos: 0,
     nome: "relatorio",
     ruim: false, // os dados não abriram
-    _dadosNaoAbriu: () => t.ruim,
+    _dataFailedToOpen: () => t.ruim,
     _data: { pages: [{ id: "p1", text: "Bolo de fubá" }] },
     _view: () => ({ name: t.nome }),
     _repQuery: () => "parte=1",
     requestUpdate: () => t.desenhos++,
     api: { reportUrl: (k) => `relatorio?${k}` },
     _repEmojis() {},
-    _repLoad: metodo("_repLoad", { naoVeio, temFolha, semFrase, dadosDaParte: () => ({ escolhas: null, faltam: [] }) }),
-    _repDeNovo: metodo("_repDeNovo"),
-    _voltou: metodo("_voltou"),
+    _repLoad: method("_repLoad", { didNotCome, hasSheet, noSentence, partData: () => ({ escolhas: null, faltam: [] }) }),
+    _repeatAgain: method("_repeatAgain"),
+    _cameBack: method("_cameBack"),
   };
   globalThis.fetch = async () => {
-    const r = respostas[Math.min(t.pedidos++, respostas.length - 1)];
+    const r = responses[Math.min(t.pedidos++, responses.length - 1)];
     if (r instanceof Error) throw r;
     return { ok: r.ok !== false, status: r.ok === false ? r.status || 502 : 200, text: async () => r.texto };
   };
   return t;
 }
-const SEM_REDE = new TypeError("Failed to fetch");
+const NO_NETWORK = new TypeError("Failed to fetch");
 
 describe("o relatório que não carrega", () => {
   it("sem conexão: a frase, um pedido só, e o Tentar de novo pede outra vez", async () => {
-    const t = tela([SEM_REDE, { texto: "<main>pronto</main>" }]);
+    const t = screen([NO_NETWORK, { texto: "<main>pronto</main>" }]);
     t._repLoad();
-    await vez();
+    await occasion();
     assert.equal(t._repErro, "Sem conexão com o Home Assistant.");
     for (let i = 0; i < 5; i++) t._repLoad(); // cada desenho da tela passa por aqui
-    await vez();
+    await occasion();
     assert.equal(t.pedidos, 1);
-    t._repDeNovo();
+    t._repeatAgain();
     assert.equal(t._repErro, "");
     t._repLoad();
-    await vez();
+    await occasion();
     assert.equal(t.pedidos, 2);
     assert.equal(t._repHtml, "<main>pronto</main>");
     assert.equal(t._repErro, "");
   });
 
   it("o app parado diz que ele não respondeu", async () => {
-    const t = tela([{ ok: false, texto: "" }]);
+    const t = screen([{ ok: false, texto: "" }]);
     t._repLoad();
-    await vez();
+    await occasion();
     assert.equal(t._repErro, "O MemorIA não respondeu.");
   });
 
   it("1.121.0: a sessão do Home Assistant que acabou diz isso, e não que o app parou", async () => {
     for (const status of [401, 403]) {
-      const t = tela([{ ok: false, status, texto: "" }]);
+      const t = screen([{ ok: false, status, texto: "" }]);
       t._repLoad();
-      await vez();
+      await occasion();
       assert.equal(t._repErro, "A sessão do Home Assistant expirou. Recarregue a página.");
     }
   });
 
   it("a conexão voltou: só o que tinha falhado abre de novo", async () => {
-    const t = tela([SEM_REDE, { texto: "ok" }]);
+    const t = screen([NO_NETWORK, { texto: "ok" }]);
     t._repLoad();
-    await vez();
-    t._voltou();
+    await occasion();
+    t._cameBack();
     t._repLoad();
-    await vez();
+    await occasion();
     assert.equal(t.pedidos, 2);
     assert.equal(t._repHtml, "ok");
-    const antes = t.desenhos;
-    t._voltou();
+    const before = t.desenhos;
+    t._cameBack();
     t._repLoad();
     assert.equal(t.pedidos, 2, "com o relatório na tela, nada é pedido");
-    assert.equal(t.desenhos, antes);
+    assert.equal(t.desenhos, before);
   });
 
   it("1.119.0: na casa sem folha nenhuma, nada é pedido; com a primeira, o relatório vem", async () => {
-    const t = tela([{ texto: "<main>com a folha</main>" }]);
+    const t = screen([{ texto: "<main>com a folha</main>" }]);
     t._data = { pages: [{ id: "p1", text: " " }] };
     t._repLoad();
-    await vez();
+    await occasion();
     assert.deepEqual([t.pedidos, t._repHtml], [0, undefined]);
     t._data = { pages: [{ id: "p1", text: "Bolo de fubá" }] };
     t._repLoad();
     t._repLoad();
-    await vez();
+    await occasion();
     assert.deepEqual([t.pedidos, t._repHtml], [1, "<main>com a folha</main>"]);
   });
 
   it("1.120.0: com os dados que não abriram, nada é pedido; restaurados, o relatório vem", async () => {
-    const t = tela([{ texto: "<main>de volta</main>" }]);
+    const t = screen([{ texto: "<main>de volta</main>" }]);
     t.ruim = true;
     t._repLoad();
-    await vez();
+    await occasion();
     assert.equal(t.pedidos, 0);
     t.ruim = false;
     t._repLoad();
-    await vez();
+    await occasion();
     assert.deepEqual([t.pedidos, t._repHtml], [1, "<main>de volta</main>"]);
   });
 
   it("sair da tela esquece o erro; a tela mostra o cartão no lugar do relatório", async () => {
-    const t = tela([SEM_REDE]);
+    const t = screen([NO_NETWORK]);
     t._repLoad();
-    await vez();
+    await occasion();
     t.nome = "agora";
     t._repLoad();
     assert.equal(t._repErro, "");
-    assert.match(src, /\$\{this\._repErro\s+\? deNovo\(this\._repErro, \(\) => this\._repDeNovo\(\)\)\s+: html`<rel-corpo /);
+    assert.match(src, /\$\{this\._repErro\s+\? again\(this\._repErro, \(\) => this\._repeatAgain\(\)\)\s+: html`<rel-corpo /);
   });
 
   it("os Gráficos: o histórico que não veio é pedido de novo quando a conexão volta", async () => {
-    let falha = true;
-    const t = tela([]);
+    let failure = true;
+    const t = screen([]);
     t.nome = "graficos";
-    t._histLoad = metodo("_histLoad");
-    t.api = { historico: async () => { t.pedidos++; if (falha) throw new Error("caiu"); return { dias: 1 }; } };
+    t._histLoad = method("_histLoad");
+    t.api = { historico: async () => { t.pedidos++; if (failure) throw new Error("caiu"); return { dias: 1 }; } };
     t._histLoad();
-    await vez();
+    await occasion();
     t._histLoad();
     assert.equal(t.pedidos, 1, "com a tela aberta, um pedido só");
-    falha = false;
-    t._voltou();
+    failure = false;
+    t._cameBack();
     t._histLoad();
-    await vez();
+    await occasion();
     assert.equal(t.pedidos, 2);
     assert.deepEqual(t._hist, { dias: 1 });
-    t._voltou();
+    t._cameBack();
     t._histLoad();
     assert.equal(t.pedidos, 2, "já veio: nada é pedido");
   });
 
   it("a volta da conexão: a do Home Assistant e a do aparelho", () => {
-    assert.match(src, /_onHa\(up\) \{[\s\S]{0,120}?this\._voltou\(\);/);
-    assert.match(src, /if \(again\) \{[\s\S]{0,140}?this\._voltou\(\);/);
+    assert.match(src, /_onHa\(up\) \{[\s\S]{0,120}?this\._cameBack\(\);/);
+    assert.match(src, /if \(again\) \{[\s\S]{0,140}?this\._cameBack\(\);/);
   });
 });

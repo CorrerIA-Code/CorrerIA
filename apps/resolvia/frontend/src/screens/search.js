@@ -1,12 +1,12 @@
 // A busca e os filtros: em todas as listas, por pessoa, por cômodo e por prazo. Mixed into <resolvia-panel>.
 import { html, nothing, repeat } from "../../vendor/lit-all.min.js";
-import { temTudo } from "../shared/search.js";
+import { hasAll } from "../shared/search.js";
 import { stripMark } from "./points.js";
 import { DUE_GROUPS } from "./suggest.js";
-import { colorVars, fold, plural, gruposDeQuem, dueInfo, isDone } from "../helpers/util.js";
-import { icon, store, INCLUIR_KEY, AGRUPAR_FECHADO_KEY } from "../core/keys.js";
+import { colorVars, fold, plural, whoseGroups, dueInfo, isDone } from "../helpers/util.js";
+import { icon, store, INCLUDE_KEY, GROUP_CLOSED_KEY } from "../core/keys.js";
 
-const AGRUPAR_KEY = "resolvia-buscar-agrupar"; // Buscar › Agrupar por (lista ou comodo), kept on the device
+const GROUP_KEY = "resolvia-buscar-agrupar"; // Buscar › Agrupar por (lista ou comodo), kept on the device
 
 export const SearchScreen = (Base) => class extends Base {
   /** Buscar with the cursor in the box: from the "/" key and from the box of the home. */
@@ -46,8 +46,8 @@ export const SearchScreen = (Base) => class extends Base {
     return html`<span class="filters-sub" id="incluir-quem">${icon("user-round", "lbl-ic")}De quem é</span>
       <div class="filters who-filter" role="radiogroup" aria-labelledby="incluir-quem" style="--n:${people.length + 1}">${["", ...people].map((n) => {
         const on = n ? fold(cur) === fold(n) : !cur;
-        const cor = n ? this._pessoaCor(n) : ""; // A pessoa na cor dela (a da CronologIA), com o pontinho
-        return html`<button class="pick ${cor ? "list" : ""} ${on ? "on" : ""}" style=${cor} role="radio" aria-checked=${on ? "true" : "false"} @click=${() => pick(n)}>${cor ? html`<span class="dot"></span>` : icon(n ? "user-round" : "users")}<span>${n || "Todos"}</span></button>`;
+        const color = n ? this._personColor(n) : ""; // A pessoa na cor dela (a da CronologIA), com o pontinho
+        return html`<button class="pick ${color ? "list" : ""} ${on ? "on" : ""}" style=${color} role="radio" aria-checked=${on ? "true" : "false"} @click=${() => pick(n)}>${color ? html`<span class="dot"></span>` : icon(n ? "user-round" : "users")}<span>${n || "Todos"}</span></button>`;
       })}</div>`;
   }
 
@@ -57,10 +57,10 @@ export const SearchScreen = (Base) => class extends Base {
    * Cômodo (only with Usar cômodos on); the device keeps it.
    */
   _searchGroupNow() {
-    const k = this._searchGroup ?? store.get(AGRUPAR_KEY, "lista");
+    const k = this._searchGroup ?? store.get(GROUP_KEY, "lista");
     // Sem o Controlar prazos, sem o Prazo
     if (k === "prazo" && this._dueOn()) return "prazo";
-    if (k === "quem" && this._porPessoa()) return "quem"; // Também com as tarefas divididas
+    if (k === "quem" && this._byPerson()) return "quem"; // Também com as tarefas divididas
     return k === "comodo" && this._roomsOn() && this._rooms && this._rooms.encontrado ? "comodo" : "lista";
   }
 
@@ -71,26 +71,26 @@ export const SearchScreen = (Base) => class extends Base {
       this._haptic("light");
       this._searchGroup = k;
       this._openRoom = "";
-      store.set(AGRUPAR_KEY, k);
+      store.set(GROUP_KEY, k);
       this._searchShut.clear();
       this.requestUpdate();
     };
     // As escolhas numa barra só, do mesmo tamanho
-    const op = (k, ic, nome) => html`<button type="button" class=${cur === k ? "on" : ""} role="radio" aria-checked=${cur === k ? "true" : "false"} @click=${() => pick(k)}>${icon(ic)}<span>${nome}</span></button>`;
+    const op = (k, ic, name) => html`<button type="button" class=${cur === k ? "on" : ""} role="radio" aria-checked=${cur === k ? "true" : "false"} @click=${() => pick(k)}>${icon(ic)}<span>${name}</span></button>`;
     // Um bloco dele, embaixo dos Filtros, que fecha e abre pelo título como eles (o aparelho lembra); fechado, o escolhido ao lado
-    const nome = { lista: "Lista", prazo: "Prazo", comodo: "Cômodo", quem: "De quem é" }[cur];
+    const name = { lista: "Lista", prazo: "Prazo", comodo: "Cômodo", quem: "De quem é" }[cur];
     const due = this._dueOn();
     // Com o De quem é ligado
-    const quem = this._porPessoa();
-    if (!due && !rooms && !quem) return nothing; // a Lista sozinha: sem o Agrupar por
+    const who = this._byPerson();
+    if (!due && !rooms && !who) return nothing; // a Lista sozinha: sem o Agrupar por
     return html`<button type="button" class="filters-label agrupar-l" id="agrupar-por" tabindex="-1" aria-expanded=${this._agruparShut ? "false" : "true"} @click=${() => {
         this._haptic("light");
         this._agruparShut = !this._agruparShut;
-        store.set(AGRUPAR_FECHADO_KEY, this._agruparShut);
+        store.set(GROUP_CLOSED_KEY, this._agruparShut);
         this.requestUpdate();
-      }}>${icon("layers", "lbl-ic")}Agrupar por${this._agruparShut ? html`<span class="filters-val">· ${nome}</span>` : nothing}</button>
+      }}>${icon("layers", "lbl-ic")}Agrupar por${this._agruparShut ? html`<span class="filters-val">· ${name}</span>` : nothing}</button>
       <div class="incluir ${this._agruparShut ? "shut" : ""}">
-        <div class="seg agrupar-seg" role="radiogroup" aria-labelledby="agrupar-por" style="--n:${1 + (due ? 1 : 0) + (rooms ? 1 : 0) + (quem ? 1 : 0)}">${op("lista", "list-checks", "Lista")}${due ? op("prazo", "calendar-days", "Prazo") : nothing}${rooms ? op("comodo", "door-open", "Cômodo") : nothing}${quem ? op("quem", "user-round", "De quem é") : nothing}</div>
+        <div class="seg agrupar-seg" role="radiogroup" aria-labelledby="agrupar-por" style="--n:${1 + (due ? 1 : 0) + (rooms ? 1 : 0) + (who ? 1 : 0)}">${op("lista", "list-checks", "Lista")}${due ? op("prazo", "calendar-days", "Prazo") : nothing}${rooms ? op("comodo", "door-open", "Cômodo") : nothing}${who ? op("quem", "user-round", "De quem é") : nothing}</div>
       </div>`;
   }
 
@@ -122,11 +122,11 @@ export const SearchScreen = (Base) => class extends Base {
       }
     }
     const order = this._roomList().map((c) => c.id).filter((id) => by.has(id));
-    return [...order.map((id) => ({ id: `comodo:${id}`, name: this._roomName(id), icon: this._comodoIc(id), tile: this._comodoCor(id), rows: by.get(id) })), ...(by.has("") ? [{ id: "comodo:", name: "Sem cômodo", icon: "ban", rows: by.get("") }] : [])];
+    return [...order.map((id) => ({ id: `comodo:${id}`, name: this._roomName(id), icon: this._roomIc(id), tile: this._roomColor(id), rows: by.get(id) })), ...(by.has("") ? [{ id: "comodo:", name: "Sem cômodo", icon: "ban", rows: by.get("") }] : [])];
   }
 
   /** 2.97.0: o Filtros fechado diz os que estão ligados ao lado do nome. */
-  _filtrosVal(selecting) {
+  _filtersVal(selecting) {
     const r = this._rooms && this._rooms.encontrado;
     const on = [
       this._searchWhoNow(), // De quem são as tarefas: sem isso, a lista parecia incompleta
@@ -145,10 +145,10 @@ export const SearchScreen = (Base) => class extends Base {
   /** Buscar › Incluir › De quem é: the people with a list of their own (Personalizar › De quem é), in order. */
   _searchPeople() {
     const seen = new Map();
-    const poe = (n) => n && !seen.has(fold(n)) && seen.set(fold(n), n);
+    const put = (n) => n && !seen.has(fold(n)) && seen.set(fold(n), n);
     for (const l of this._visible()) {
-      poe(l.owner);
-      if (this._dividirOn()) for (const i of l.items || []) if (!isDone(i)) poe(this._donoTarefa(l.id, i.summary));
+      put(l.owner);
+      if (this._splitOn()) for (const i of l.items || []) if (!isDone(i)) put(this._taskOwner(l.id, i.summary));
     }
     return [...seen.values()].sort((a, b) => a.localeCompare(b, "pt-BR"));
   }
@@ -167,12 +167,12 @@ export const SearchScreen = (Base) => class extends Base {
   /** The lists of Buscar: a person's, with the ones of everyone (De quem é: Todos), like the alert of Prazos. */
   _searchLists() {
     const w = this._searchWhoNow();
-    return this._visible().filter((l) => !w || !l.owner || fold(l.owner) === fold(w) || (this._dividirOn() && (l.items || []).some((i) => fold(this._donoTarefa(l.id, i.summary)) === fold(w))));
+    return this._visible().filter((l) => !w || !l.owner || fold(l.owner) === fold(w) || (this._splitOn() && (l.items || []).some((i) => fold(this._taskOwner(l.id, i.summary)) === fold(w))));
   }
 
   _renderSearch() {
-    const sem = this._semLista();
-    if (sem) return html`<section class="page">${this._renderPageHead("Tarefas", null)}${sem}</section>`;
+    const without = this._noList();
+    if (without) return html`<section class="page">${this._renderPageHead("Tarefas", null)}${without}</section>`;
     const q = this._query.trim();
     const needle = fold(q);
     const selecting = this._bselOn();
@@ -185,16 +185,16 @@ export const SearchScreen = (Base) => class extends Base {
     // torneira»)
     const hit = (l, i) =>
       !needle ||
-      temTudo(
+      hasAll(
         [i.summary, stripMark(i.description), byRoom || byEquip ? this._placeText(l.id, i.summary, { rooms: byRoom, equips: byEquip }) : "", byExt ? this._externalText(l.id, i.summary) : ""].join(" "),
         q,
       );
     // like the InventarIA: everything pending from the start (only the lists that are on, Mais › Listas), and a word
     // narrows it, also by the room or the item of the InventarIA ("cozinha", "fogão"); selecting, only what is pending
-    const quem = this._searchWhoNow(); // A tarefa dividida é da pessoa dela, em qualquer lista
-    const dela = (l, i) => !quem || !this._deQuem(l, i) || fold(this._deQuem(l, i)) === fold(quem);
+    const who = this._searchWhoNow(); // A tarefa dividida é da pessoa dela, em qualquer lista
+    const its = (l, i) => !who || !this._whose(l, i) || fold(this._whose(l, i)) === fold(who);
     for (const l of this._searchLists()) {
-      const hits = (l.items || []).filter((i) => ((this._searchDone && !selecting) || !isDone(i)) && dela(l, i) && hit(l, i));
+      const hits = (l.items || []).filter((i) => ((this._searchDone && !selecting) || !isDone(i)) && its(l, i) && hit(l, i));
       if (hits.length) {
         hits.sort((a, b) => Number(isDone(a)) - Number(isDone(b)));
         results.push({ l, hits });
@@ -204,7 +204,7 @@ export const SearchScreen = (Base) => class extends Base {
     // Agrupar por: the lists (as always), when they are due (_byDue) or the rooms of the InventarIA (a task in several rooms goes in the first; the
     // ones without a room, last). Each group: {id, name, color, rows: [{l, i}]}
     const how = this._searchGroupNow();
-    const groups = how === "comodo" ? this._byRoom(results) : how === "prazo" ? this._byDue(results) : how === "quem" ? gruposDeQuem(results, (l, i) => this._deQuem(l, i)).map((g) => (g.id === "quem:" ? g : { ...g, tile: this._pessoaCor(g.name) })) : results.map(({ l, hits }) => ({ id: l.id, name: `${l.name}${l.group ? ` · ${l.group}` : ""}`, color: l.color, icon: l.icon || "list-checks", rows: hits.map((i) => ({ l, i })) }));
+    const groups = how === "comodo" ? this._byRoom(results) : how === "prazo" ? this._byDue(results) : how === "quem" ? whoseGroups(results, (l, i) => this._whose(l, i)).map((g) => (g.id === "quem:" ? g : { ...g, tile: this._personColor(g.name) })) : results.map(({ l, hits }) => ({ id: l.id, name: `${l.name}${l.group ? ` · ${l.group}` : ""}`, color: l.color, icon: l.icon || "list-checks", rows: hits.map((i) => ({ l, i })) }));
     // The link of a round: while nobody opens or closes a group, only the room of the link is open (the lists and the rooms of the InventarIA arrive
     // little by little: a set of closed ids made in one render would miss the later ones)
     const only = this._openRoom && how === "comodo" && groups.some((x) => fold(x.name) === fold(this._openRoom)) ? fold(this._openRoom) : "";
@@ -227,17 +227,17 @@ export const SearchScreen = (Base) => class extends Base {
           <input type="search" data-q="buscar" placeholder="Procurar" .value=${this._query} @input=${(e) => (this._query = e.target.value)} enterkeyhint="search" aria-label="Procurar em todas as listas" /><kbd aria-hidden="true">/</kbd>
           ${this._query ? html`<button class="icon-btn" @click=${() => (this._query = "")} aria-label="Limpar">${icon("x")}</button>` : nothing}
         </label>
-        ${selecting ? nothing : this._dobrarTudo(".grp-h, .fila > .mais-head", false)}
+        ${selecting ? nothing : this._foldAll(".grp-h, .fila > .mais-head", false)}
         </div>
-        ${selecting ? nothing : this._renderFila()}
+        ${selecting ? nothing : this._renderQueue()}
         ${'' /* O Filtros e o Agrupar por num cartão só (.panel.alto-lista) */}
         <div class="panel alto-lista">
         <button type="button" class="filters-label" id="incluir" tabindex="-1" aria-expanded=${this._incluirShut ? "false" : "true"} @click=${() => {
           this._haptic("light");
           this._incluirShut = !this._incluirShut;
-          store.set(INCLUIR_KEY, this._incluirShut);
+          store.set(INCLUDE_KEY, this._incluirShut);
           this.requestUpdate();
-        }}>${icon("sliders-horizontal", "lbl-ic")}Filtros${this._incluirShut ? html`<span class="filters-val">· ${this._filtrosVal(selecting) || "Só pendentes"}</span>` : nothing}</button>
+        }}>${icon("sliders-horizontal", "lbl-ic")}Filtros${this._incluirShut ? html`<span class="filters-val">· ${this._filtersVal(selecting) || "Só pendentes"}</span>` : nothing}</button>
         <div class="incluir ${this._incluirShut ? "shut" : ""}">
         ${'' /* O --n é o número de escolhas, para caberem todas numa linha quando há lugar (o .filters do styles.js) */}
         <div class="filters" role="group" aria-labelledby="incluir" style="--n:${[!selecting, this._extOn(), this._rooms && this._rooms.encontrado && this._roomsOn(), this._rooms && this._rooms.encontrado && this._equipsOn()].filter(Boolean).length}">
@@ -278,10 +278,10 @@ export const SearchScreen = (Base) => class extends Base {
                 },
               )}</div>
               ${selecting
-                ? html`<div class="sel-bar ${this._dividirOn() ? "tres" : "dois"}">${this._renderSelApagar()}${this._renderSelDividir()}${this._renderSelAlterar()}</div>`
+                ? html`<div class="sel-bar ${this._splitOn() ? "tres" : "dois"}">${this._renderSelDelete()}${this._renderSelSplit()}${this._renderSelUpdate()}</div>`
                 : nothing}`
           : needle
-            ? this._buscaNada("", "", () => (this._query = ""))
+            ? this._searchNothing("", "", () => (this._query = ""))
             : html`<div class="panel"><div class="empty"><div class="em-icon">${icon("circle-check")}</div><h3>Nada pendente</h3><p>Tudo concluído nas listas.</p></div></div>`}
       </section>
     `;

@@ -1,12 +1,12 @@
 // Os calendários do Home Assistant: os que há, os eventos de cada um, criar e mudar um evento, e o que muda de nome.
-import { HA_FORA, ESPERA_DA_TELA } from "../shared/ha.js";
+import { HA_DOWN, SCREEN_WAIT } from "../shared/ha.js";
 import { normalizeApiEvent, cleanEvent } from "../helpers/events.js";
-import { seriesDe, doApp } from "../data/series.js";
-import { parseKind, temComo } from "./kinds.js";
-import { somaDias, ymdDe } from "../data/history.js";
+import { seriesOf, doApp } from "../data/series.js";
+import { parseKind, isPossible } from "./kinds.js";
+import { sumDays, ymdFrom } from "../data/history.js";
 import { log } from "../shared/http.js";
-import { HA_REST, TOKEN, store, ha, SEM_CONEXAO, calStates, calWatchers, coded } from "./context.js";
-import { noites, todos, home } from "./wiring.js";
+import { HA_REST, TOKEN, store, ha, NO_CONNECTION, calStates, calWatchers, coded } from "./context.js";
+import { nights, allItems, home } from "./wiring.js";
 import { bringOldAnswers } from "../data/calendar-prefs.js";
 import { pushPrefs } from "./options.js";
 
@@ -35,34 +35,34 @@ export async function loadStates() {
   for (const st of states) {
     if (isTodo(st.entity_id)) {
       seenTodo.add(st.entity_id);
-      todos.setState(st.entity_id, st);
+      allItems.setState(st.entity_id, st);
     }
     if (!isCal(st.entity_id)) continue;
     seen.add(st.entity_id);
     setCalState(st.entity_id, st);
   }
   for (const id of [...calStates.keys()]) if (!seen.has(id)) setCalState(id, null);
-  for (const id of [...todos.states.keys()]) if (!seenTodo.has(id)) todos.setState(id, null);
+  for (const id of [...allItems.states.keys()]) if (!seenTodo.has(id)) allItems.setState(id, null);
 }
 
 /**
  * A lista de tarefas pode mudar de id no Home Assistant (Configurações › Entidades). O que o app guarda dela vai para o novo, como no ResolvIA:
  * antes, o Levar dizia que a lista não existia mais, e o que era concluído lá não contava.
  */
-export function trocarListas(troca) {
-  if (!Object.keys(troca).length || !store.renameLists(troca)) return;
-  for (const [de, para] of Object.entries(troca)) log.info(`A lista ${de} agora é ${para} no Home Assistant: o que o CronologIA guarda dela foi junto`);
+export function replaceLists(swap) {
+  if (!Object.keys(swap).length || !store.renameLists(swap)) return;
+  for (const [src, to] of Object.entries(swap)) log.info(`A lista ${src} agora é ${to} no Home Assistant: o que o CronologIA guarda dela foi junto`);
   home.changed();
   pushPrefs();
 }
 /** Qual id cada lista tem agora, pelo registro do Home Assistant: as que mudaram com o app fechado. */
-export async function conferirListas() {
-  if (!todos.states.size) return;
+export async function checkLists() {
+  if (!allItems.states.size) return;
   try {
-    const regs = (await ha.send({ type: "config/entity_registry/get_entries", entity_ids: [...todos.states.keys()] })) || {};
-    const agora = Object.fromEntries(Object.entries(regs).filter(([, e]) => e && e.id).map(([id, e]) => [e.id, id]));
-    trocarListas(Object.fromEntries(Object.entries(store.data.ids).filter(([k, id]) => agora[k] && agora[k] !== id).map(([k, id]) => [id, agora[k]])));
-    store.setIds(agora);
+    const regs = (await ha.send({ type: "config/entity_registry/get_entries", entity_ids: [...allItems.states.keys()] })) || {};
+    const now = Object.fromEntries(Object.entries(regs).filter(([, e]) => e && e.id).map(([id, e]) => [e.id, id]));
+    replaceLists(Object.fromEntries(Object.entries(store.data.ids).filter(([k, id]) => now[k] && now[k] !== id).map(([k, id]) => [id, now[k]])));
+    store.setIds(now);
   } catch (err) {
     log.warn(`Registro das listas indisponível: ${err.message}`);
   }
@@ -84,11 +84,11 @@ export async function registry() {
     }
     for (const d of devs || []) if (need.has(d.id)) devices[d.id] = { id: d.id, name: d.name, name_by_user: d.name_by_user || null };
     // A new group of a calendar may change the color of a person (the one of their calendar)
-    const antes = JSON.stringify(regKnown);
+    const before = JSON.stringify(regKnown);
     regKnown = entities;
-    noites.registro(ents, devs);
+    nights.registro(ents, devs);
     if (bringOldAnswers(store, entities) && home.onPrefs) home.onPrefs();
-    if (JSON.stringify(entities) !== antes) home.changed();
+    if (JSON.stringify(entities) !== before) home.changed();
   } catch (err) {
     log.warn(`Registro de entidades indisponível: ${err.message}`);
   }
@@ -100,9 +100,9 @@ export async function registry() {
 export async function fetchEvents(entityId, start, end) {
   const url = `${HA_REST}/calendars/${entityId}?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`;
   // away (it restarts, no answer in 30 s): the person reads it in plain words, and what happened goes to the log
-  const fora = (motivo) => {
-    log.warn(`Home Assistant: os eventos de ${entityId} não vieram (${motivo})`);
-    return coded("ha_error", HA_FORA);
+  const outside = (reason) => {
+    log.warn(`Home Assistant: os eventos de ${entityId} não vieram (${reason})`);
+    return coded("ha_error", HA_DOWN);
   };
   let res;
   let list;
@@ -110,9 +110,9 @@ export async function fetchEvents(entityId, start, end) {
     res = await fetch(url, { headers: { authorization: `Bearer ${TOKEN}` }, signal: AbortSignal.timeout(30000) });
     if (res.ok) list = await res.json();
   } catch (err) {
-    throw fora(err.message);
+    throw outside(err.message);
   }
-  if (res.status >= 500) throw fora(`respondeu ${res.status}`);
+  if (res.status >= 500) throw outside(`respondeu ${res.status}`);
   if (!res.ok) throw coded("ha_error", `O Home Assistant respondeu ${res.status} para ${entityId}`);
   return (Array.isArray(list) ? list : []).map(normalizeApiEvent);
 }
@@ -129,18 +129,18 @@ export function checkRange(start, end) {
  * avisar: com quantos minutos o celular avisa antes do compromisso (services/calendar-notices.js); sair: quanto antes a pessoa quer chegar, para o aviso
  * da hora de sair (services/leave-notice.js).
  */
-export async function createEvent(entityId, ev, { pedido, de_novo, avisar, sair, etiqueta, aparelho, folha } = {}) {
+export async function createEvent(entityId, ev, { pedido: request, de_novo: onceMore, avisar: notify, sair: leave, etiqueta: tag, aparelho: device, folha: sheet } = {}) {
   if (!isCal(entityId)) throw coded("invalid_format", "Não é um calendário");
   const event = cleanEvent(ev);
-  if (parseKind(event.description)) home.comecouAqui();
-  const out = await home.trocas.criar(entityId, ev, typeof pedido === "string" ? pedido.slice(0, 80) : "", de_novo === true);
+  if (parseKind(event.description)) home.startedHere();
+  const out = await home.trocas.criar(entityId, ev, typeof request === "string" ? request.slice(0, 80) : "", onceMore === true);
   if (parseKind(event.description)) home.noteCalendar(entityId);
   home.refreshCalendar(entityId);
-  home.agenda.guardaNovo(entityId, event, avisar); // sem esperar: o evento leva um instante para aparecer no calendário
-  home.sair.guardaNovo(entityId, event, sair);
-  if (typeof etiqueta === "string" && etiqueta) home.etiquetas.guarda(event, etiqueta);
-  if (aparelho) home.aparelhos.guarda(event, aparelho);
-  if (folha) home.como.guardaNovo(entityId, event, folha); // A folha do Como se faz
+  home.agenda.storeNew(entityId, event, notify); // sem esperar: o evento leva um instante para aparecer no calendário
+  home.sair.storeNew(entityId, event, leave);
+  if (typeof tag === "string" && tag) home.etiquetas.guarda(event, tag);
+  if (device) home.aparelhos.guarda(event, device);
+  if (sheet) home.como.storeNew(entityId, event, sheet); // A folha do Como se faz
   home.agenda.mudou({ cal: entityId, depois: event });
   return out;
 }
@@ -151,84 +151,84 @@ export async function createEvent(entityId, ev, { pedido, de_novo, avisar, sair,
  * before. avisar: the minutes of the Avisar antes; null: none; not sent: as it was. sair: the same, for the Hora de sair. folha: the one of the Como
  * se faz, of the whole routine.
  */
-export async function changeEvent(type, entityId, uid, ev, { recurrence_id, recurrence_range, para, outro, antes, avisar, sair, folha } = {}) {
-  if (!isCal(entityId) || (para && !isCal(para))) throw coded("invalid_format", "Não é um calendário");
+export async function changeEvent(type, entityId, uid, ev, { recurrence_id: recurrenceId, recurrence_range: recurrenceRange, para: to, outro: other, antes: before, avisar: notify, sair: leave, folha: sheet } = {}) {
+  if (!isCal(entityId) || (to && !isCal(to))) throw coded("invalid_format", "Não é um calendário");
   if (typeof uid !== "string" || !uid) throw coded("invalid_format", "Evento sem identificador");
   const event = type === "calendar/event/update" ? cleanEvent(ev) : null;
-  const raw = antes && !Number.isNaN(Date.parse(antes.start)) ? antes : null;
-  if (event && parseKind(event.description)) home.comecouAqui();
-  const so = !!recurrence_id && recurrence_range !== "THISANDFUTURE";
-  const era = event && !so ? raw || home.findRaw(entityId, uid) : null;
-  const deAntes = raw || home.vezDe(entityId, uid, recurrence_id); // para o aviso de quem é dono
-  const agora = home.trocas.atual(entityId, uid, typeof recurrence_id === "string" ? recurrence_id : "");
-  const avisava = [home.agenda, home.sair].map((o) => o.doEvento(entityId, { uid, recurrence_id }));
-  const res = await home.trocas.mudar({ cal: entityId, uid, rid: typeof recurrence_id === "string" ? recurrence_id : "", proximos: recurrence_range === "THISANDFUTURE", para, outro: outro === true, event, raw });
+  const raw = before && !Number.isNaN(Date.parse(before.start)) ? before : null;
+  if (event && parseKind(event.description)) home.startedHere();
+  const so = !!recurrenceId && recurrenceRange !== "THISANDFUTURE";
+  const was = event && !so ? raw || home.findRaw(entityId, uid) : null;
+  const fromEarlier = raw || home.insteadOf(entityId, uid, recurrenceId); // para o aviso de quem é dono
+  const now = home.trocas.atual(entityId, uid, typeof recurrenceId === "string" ? recurrenceId : "");
+  const wasNotifying = [home.agenda, home.sair].map((o) => o.ofEvent(entityId, { uid, recurrence_id: recurrenceId }));
+  const res = await home.trocas.mudar({ cal: entityId, uid, rid: typeof recurrenceId === "string" ? recurrenceId : "", proximos: recurrenceRange === "THISANDFUTURE", para: to, outro: other === true, event, raw });
   if (event && parseKind(event.description)) home.noteCalendar(res.entity_id);
-  if (!event) home.preparos.apagou(agora.cal, agora.uid, { recurrence_id: agora.rid, recurrence_range }); // A tela pergunta das tarefas
-  if (!event) home.contagem.apagou(agora.cal, agora.uid, { recurrence_id: agora.rid, recurrence_range });
-  if (era) home.remedioMudou(era, event, uid); // O que há em casa vai com o nome novo
-  if (era) home.etiquetas.mudou(era, event, uid); // E a etiqueta também
-  if (era) home.aparelhos.mudou(era, event, uid);
+  if (!event) home.preparos.apagou(now.cal, now.uid, { recurrence_id: now.rid, recurrence_range: recurrenceRange }); // A tela pergunta das tarefas
+  if (!event) home.contagem.apagou(now.cal, now.uid, { recurrence_id: now.rid, recurrence_range: recurrenceRange });
+  if (was) home.medicineChanged(was, event, uid); // O que há em casa vai com o nome novo
+  if (was) home.etiquetas.mudou(was, event, uid); // E a etiqueta também
+  if (was) home.aparelhos.mudou(was, event, uid);
   if (event) {
-    for (const [i, [onde, pediu]] of [[home.agenda, avisar], [home.sair, sair]].entries()) {
-      const min = pediu === undefined && recurrence_range === "THISANDFUTURE" ? (avisava[i] ? avisava[i].min : undefined) : pediu;
+    for (const [i, [where, asked]] of [[home.agenda, notify], [home.sair, leave]].entries()) {
+      const min = asked === undefined && recurrenceRange === "THISANDFUTURE" ? (wasNotifying[i] ? wasNotifying[i].min : undefined) : asked;
       // este e os próximos: a parte nova da série pode ser outro evento
-      if (recurrence_range === "THISANDFUTURE" && min != null) onde.guardaNovo(res.entity_id, event, min);
-      else if (min !== undefined && !parseKind(event.description)) onde.guarda(res.entity_id, res.uid, min, so ? recurrence_id : "");
+      if (recurrenceRange === "THISANDFUTURE" && min != null) where.storeNew(res.entity_id, event, min);
+      else if (min !== undefined && !parseKind(event.description)) where.guarda(res.entity_id, res.uid, min, so ? recurrenceId : "");
     }
-    if (folha !== undefined && temComo((parseKind(event.description) || {}).kind)) {
-      if (recurrence_range === "THISANDFUTURE" || !res.uid) home.como.guardaNovo(res.entity_id, event, folha);
-      else home.como.guarda(res.entity_id, res.uid, folha);
+    if (sheet !== undefined && isPossible((parseKind(event.description) || {}).kind)) {
+      if (recurrenceRange === "THISANDFUTURE" || !res.uid) home.como.storeNew(res.entity_id, event, sheet);
+      else home.como.guarda(res.entity_id, res.uid, sheet);
     }
   }
-  if (deAntes) home.agenda.mudou({ cal: entityId, para: res.entity_id, antes: deAntes, depois: event });
+  if (fromEarlier) home.agenda.mudou({ cal: entityId, para: res.entity_id, antes: fromEarlier, depois: event });
   return res;
 }
 
 // ------------------------------------------------------------------ os eventos do app nos dados
 
 /** Com o Home Assistant fora, nada é trocado nem apagado pela metade: a pessoa lê o porquê e tenta de novo. */
-export const conectado = () => ha.whenReady(ESPERA_DA_TELA).catch(() => Promise.reject(coded("ha_fora", SEM_CONEXAO)));
+export const isConnected = () => ha.whenReady(SCREEN_WAIT).catch(() => Promise.reject(coded("ha_fora", NO_CONNECTION)));
 
-export const daquiA = (dias, anos = 0) => {
+export const inTime = (days, years = 0) => {
   const t = new Date();
-  return new Date(t.getFullYear() + anos, t.getMonth(), t.getDate() + dias);
+  return new Date(t.getFullYear() + years, t.getMonth(), t.getDate() + days);
 };
-export const nomeDoCal = (id) => (store.data.calendars[id] || {}).name || ((calStates.get(id) || {}).attributes || {}).friendly_name || id;
+export const nameOfCal = (id) => (store.data.calendars[id] || {}).name || ((calStates.get(id) || {}).attributes || {}).friendly_name || id;
 
-const vez = (e) => `${e.uid || e.summary}|${e.recurrence_id || ""}|${e.start}`;
+const occasion = (e) => `${e.uid || e.summary}|${e.recurrence_id || ""}|${e.start}`;
 /**
  * As vezes de um calendário, de um ano atrás a 400 dias à frente, e o que o app vê fora disso (a manutenção de 2 em 2 anos).
  * desde (ms): o primeiro dia de um backup mais velho; até ele, em pedaços de 800 dias, no máximo 12 (como a tela no .ics):
  * o que passou de um ano atrás voltava em dobro.
  */
-export async function lerCalendario(id, desde = Infinity, semLonge = null) {
-  let de = daquiA(0, -1);
-  const fim = daquiA(400);
-  const events = await fetchEvents(id, de.toISOString(), fim.toISOString());
-  const vistas = new Set(events.map(vez));
-  for (let n = 0; n < 12 && +de > desde; n++) {
-    const ate = de;
-    de = new Date(ate.getFullYear(), ate.getMonth(), ate.getDate() - 800);
+export async function readCalendar(id, since = Infinity, noFar = null) {
+  let src = inTime(0, -1);
+  const end = inTime(400);
+  const events = await fetchEvents(id, src.toISOString(), end.toISOString());
+  const sights = new Set(events.map(occasion));
+  for (let n = 0; n < 12 && +src > since; n++) {
+    const until = src;
+    src = new Date(until.getFullYear(), until.getMonth(), until.getDate() - 800);
     // o que cruza os dois pedaços vem nos dois
-    events.push(...(await fetchEvents(id, de.toISOString(), ate.toISOString())).filter((e) => !vistas.has(vez(e)) && vistas.add(vez(e))));
+    events.push(...(await fetchEvents(id, src.toISOString(), until.toISOString())).filter((e) => !sights.has(occasion(e)) && sights.add(occasion(e))));
   }
-  const tem = new Set(events.map((e) => e.uid));
-  const longe = await home.maisLonge(id, de, fim, () => {
-    if (!semLonge) throw coded("ha_error", HA_FORA); // o Restaurar criaria de novo a que já está lá
-    semLonge();
+  const has = new Set(events.map((e) => e.uid));
+  const far = await home.farthest(id, src, end, () => {
+    if (!noFar) throw coded("ha_error", HA_DOWN); // o Restaurar criaria de novo a que já está lá
+    noFar();
   });
-  return [...events, ...longe.filter((e) => !tem.has(e.uid))];
+  return [...events, ...far.filter((e) => !has.has(e.uid))];
 }
 /** O que o backup, ou o Começar do zero, diz que ficou de fora quando só as de longe não responderam. */
-export const deLonge = (name) => `as manutenções de ${name} para daqui a mais de um ano`;
+export const fromAfar = (name) => `as manutenções de ${name} para daqui a mais de um ano`;
 
 /** As vezes em volta dos dias ditos e, com serie, também as de um ano atrás a 400 dias à frente (data/swap-event.js). */
-export async function lerPerto(id, dias, serie) {
-  const janelas = dias.map((d) => [-1, 2].map((n) => new Date(`${somaDias(d, n)}T00:00:00`)));
-  if (serie) janelas.push([daquiA(0, -1), daquiA(400)]);
-  const lidas = await Promise.all(janelas.map(([de, ate]) => fetchEvents(id, de.toISOString(), ate.toISOString())));
-  return [...new Map(lidas.flat().map((e) => [vez(e), e])).values()];
+export async function readNearby(id, days, series) {
+  const dialogs = days.map((d) => [-1, 2].map((n) => new Date(`${sumDays(d, n)}T00:00:00`)));
+  if (series) dialogs.push([inTime(0, -1), inTime(400)]);
+  const readItems = await Promise.all(dialogs.map(([src, until]) => fetchEvents(id, src.toISOString(), until.toISOString())));
+  return [...new Map(readItems.flat().map((e) => [occasion(e), e])).values()];
 }
 
 /**
@@ -236,22 +236,22 @@ export async function lerPerto(id, dias, serie) {
  * fora: os nomes dos que não responderam, range}. Um escondido e sem resposta só conta quando tem eventos do app.
  */
 export async function allEvents() {
-  const ate = ymdDe(daquiA(399));
+  const until = ymdFrom(inTime(399));
   const cals = [];
-  const fora = [];
+  const outside = [];
   for (const [id, st] of calStates) {
-    const name = nomeDoCal(id);
+    const name = nameOfCal(id);
     try {
       if (!st || st.state === "unavailable") throw new Error("indisponível");
-      const events = await lerCalendario(id, Infinity, () => fora.push(deLonge(name)));
-      cals.push({ entity_id: id, name, events, series: seriesDe(events, { ate }) });
+      const events = await readCalendar(id, Infinity, () => outside.push(fromAfar(name)));
+      cals.push({ entity_id: id, name, events, series: seriesOf(events, { ate: until }) });
     } catch (err) {
       log.warn(`Backup: ${id} ficou de fora (${err.message})`);
-      if (!(store.data.calendars[id] || {}).hidden || store.data.kind_cals.includes(id)) fora.push(name);
+      if (!(store.data.calendars[id] || {}).hidden || store.data.kind_cals.includes(id)) outside.push(name);
     }
   }
-  return { cals, fora, range: "do último ano aos próximos 13 meses" };
+  return { cals, fora: outside, range: "do último ano aos próximos 13 meses" };
 }
 
 /** Os remédios, as rotinas, as contas e as manutenções de cada calendário, como vão nos dados: [{entity_id, name, events: as séries}]. */
-export const eventosDoApp = (cals) => cals.map((c) => ({ entity_id: c.entity_id, name: c.name, events: doApp(c.series) })).filter((c) => c.events.length);
+export const appEvents = (cals) => cals.map((c) => ({ entity_id: c.entity_id, name: c.name, events: doApp(c.series) })).filter((c) => c.events.length);

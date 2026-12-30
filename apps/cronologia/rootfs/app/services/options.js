@@ -1,17 +1,17 @@
 // O que muda quando uma opção do app muda.
 import { log } from "../shared/http.js";
 import { store, ha, usage, prefWatchers, memoria } from "./context.js";
-import { gerencia, odisseia, football, noites, home, mirror, buscarFeriados, refreshTables, correria, awayCal } from "./wiring.js";
+import { gerencia, odisseia, football, nights, home, mirror, fetchHolidays, refreshTables, correria, awayCal } from "./wiring.js";
 import { correriaSync } from "../integrations/correria-file.js";
-import { backupSozinho } from "./copies.js";
+import { autoBackup } from "./copies.js";
 import { nextSensor } from "./alerts.js";
 import { publishPresence } from "../integrations/presence.js";
 
 /** Quem manda só a chave não desfaz a escolha dos sensores; e ligar agora começa sem nenhum: só quem já usava recebe os que eram achados pelo nome. */
 function keepSensors(p) {
   const app = store.data.app;
-  const era = app.medidas || {};
-  if (p && p.medidas && !("sensores" in p.medidas)) p = { ...p, medidas: { ...p.medidas, ...(era.sensores ? { sensores: era.sensores } : p.medidas.celular === true && era.celular !== true ? { sensores: {} } : {}) } };
+  const was = app.medidas || {};
+  if (p && p.medidas && !("sensores" in p.medidas)) p = { ...p, medidas: { ...p.medidas, ...(was.sensores ? { sensores: was.sensores } : p.medidas.celular === true && was.celular !== true ? { sensores: {} } : {}) } };
   if (p && p.sono_on && !("sono_sensores" in p) && app.sono_on !== true && !app.sono_sensores && !app.sono_de) p = { ...p, sono_sensores: {} };
   return p;
 }
@@ -21,11 +21,11 @@ export function applyApp(p) {
   p = keepSensors(p);
   const prefs = store.setApp(p);
   if (p && "gerencia_on" in p) gerencia.refresh().catch(() => {});
-  if (p && "backup_auto" in p) backupSozinho(); // ligou: já olha se falta um
+  if (p && "backup_auto" in p) autoBackup(); // ligou: já olha se falta um
   if (p && "memoria_on" in p) memoria.forget();
   if (p && "odisseia_on" in p) odisseia.refresh();
   if (p && ("football_on" in p || "football_team" in p)) football.changed();
-  if (p && ("sono_on" in p || "sono_sensores" in p)) noites.ler().then(() => home.changed());
+  if (p && ("sono_on" in p || "sono_sensores" in p)) nights.ler().then(() => home.changed());
   // CorrerIA: on writes share/cronologia/correria.json, off removes it (and the key stops working)
   if (p && "correria_on" in p) {
     correria.publish();
@@ -56,7 +56,7 @@ export function applyApp(p) {
   // Opções › Feriados: ligado, busca na hora (a tela e as rotinas que pulam os feriados mudam junto)
   if (p && "feriados" in p) {
     home.changed();
-    buscarFeriados();
+    fetchHolidays();
   }
   // O recursos do correria.json acompanha as chaves (o placar, os feriados, o ResolvIA e o Usar IA)
   if (p && ("score" in p || "feriados" in p || "resolvia_on" in p || "ai_off" in p)) correriaSync();

@@ -3,10 +3,10 @@
 import { html, nothing, repeat } from "../../../vendor/lit-all.min.js";
 import { everyLabel, parseMoney } from "../../../../rootfs/app/services/kinds.js";
 import { periodLabel } from "../../../../rootfs/app/services/score.js";
-import { dizQuem } from "../../../../rootfs/app/services/take-turns.js";
-import { colorVars, plural, cap, ymd, fromYmd, dayDiff, dayLabel, naoDeu } from "../../helpers/util.js";
+import { saysWho } from "../../../../rootfs/app/services/take-turns.js";
+import { colorVars, plural, cap, ymd, fromYmd, dayDiff, dayLabel, failedMsg } from "../../helpers/util.js";
 import { routineSub, routineLate, routineLateRank, byPeriod, partLeft } from "../routines/labels.js";
-import { dobra, temTudo } from "../../shared/search.js";
+import { fold, hasAll } from "../../shared/search.js";
 import { icon, oneLine, initial, THIS } from "./terms.js";
 import { WhoDid } from "./who-did.js";
 import { DemeritsMixin } from "./demerits.js";
@@ -14,41 +14,41 @@ import { ScoreHistory } from "./history.js";
 import { ScoreSettings } from "./score-settings.js";
 
 /** As linhas que a busca da aba Recompensas olha, cartão por cartão (o resto do cartão é o título dele). */
-export const REC_LINHAS = ".chore, .demerit, .ext-row, .hist-row, .prize-person, .prize-next, .mesada-row";
+export const REC_ROWS = ".chore, .demerit, .ext-row, .hist-row, .prize-person, .prize-next, .mesada-row";
 
 /**
  * Esconde, em cada cartão da raiz, as linhas que não casam com q (já dobrado), e o dia do Extrato que ficou sem linha; o cartão sem nenhuma linha
  * que case (e sem o texto dele casar, como o placar) some inteiro. Devolve true quando algum cartão ficou.
  */
-export function buscaRecompensas(raiz, q) {
-  let algum = false;
-  for (const p of raiz.querySelectorAll(":scope > .panel")) {
-    const linhas = [...p.querySelectorAll(REC_LINHAS)];
-    let tem = false;
-    for (const l of linhas) {
-      const v = !q || temTudo(l.textContent, q);
+export function searchRewards(root, q) {
+  let someOne = false;
+  for (const p of root.querySelectorAll(":scope > .panel")) {
+    const rows = [...p.querySelectorAll(REC_ROWS)];
+    let has = false;
+    for (const l of rows) {
+      const v = !q || hasAll(l.textContent, q);
       l.toggleAttribute("data-busca-fora", !v);
-      tem = tem || v;
+      has = has || v;
     }
     for (const d of p.querySelectorAll(".ext-day")) {
       let n = d.nextElementSibling;
-      let vivo = false;
+      let alive = false;
       while (n && !n.classList.contains("ext-day")) {
-        if (n.matches(REC_LINHAS) && !n.hasAttribute("data-busca-fora")) vivo = true;
+        if (n.matches(REC_ROWS) && !n.hasAttribute("data-busca-fora")) alive = true;
         n = n.nextElementSibling;
       }
-      d.toggleAttribute("data-busca-fora", !!q && !vivo);
+      d.toggleAttribute("data-busca-fora", !!q && !alive);
     }
-    const fica = !q || tem || (!linhas.length && temTudo(p.textContent, q));
-    p.toggleAttribute("data-busca-fora", !fica);
-    algum = algum || fica;
+    const stays = !q || has || (!rows.length && hasAll(p.textContent, q));
+    p.toggleAttribute("data-busca-fora", !stays);
+    someOne = someOne || stays;
   }
-  return algum;
+  return someOne;
 }
 // Outro, o placar que fecha a cada N dias, semanas ou meses
 const NOUN = { semana: "semana", quinzena: "quinzena", mes: "mês", outro: "período" };
 const NEXT = { semana: "da próxima semana", quinzena: "da próxima quinzena", mes: "do próximo mês", outro: "do próximo período" };
-const POR = { semana: "Por semana", quinzena: "Por quinzena", mes: "Por mês", outro: "Por período" };
+const BY = { semana: "Por semana", quinzena: "Por quinzena", mes: "Por mês", outro: "Por período" };
 const LAST = { semana: "Semana passada", quinzena: "Quinzena passada", mes: "Mês passado", outro: "Período passado" };
 
 export const RewardsMixin = (Base) =>
@@ -65,35 +65,35 @@ export const RewardsMixin = (Base) =>
       const left = dayDiff(fromYmd(cur.end), now);
       const closes = left <= 1 ? "fecha hoje à meia-noite" : `fecha em ${plural(left, "dia", "dias")}`;
       const total = s.rows.reduce((a, r) => a + r.points, 0);
-      // O Procurar no alto, com o Abrir tudo na mesma linha (como em Mais › Calendários); o _buscaRecompensas, no updated, esconde as linhas e os
+      // O Procurar no alto, com o Abrir tudo na mesma linha (como em Mais › Calendários); o _searchRewards, no updated, esconde as linhas e os
       // cartões que não casam
-      const lado = html`<button type="button" class="dobrar-tudo" data-cabecas=".panel.dobra > .fold-head" data-escopo=".page" data-min="1" hidden></button>`;
+      const side = html`<button type="button" class="dobrar-tudo" data-cabecas=".panel.dobra > .fold-head" data-escopo=".page" data-min="1" hidden></button>`;
       return html`<section class="page rewards">
         ${this._renderHead("Recompensas", { text: `${cap(NOUN[s.period])} de ${cur.label} · ${closes}` })}
-        ${this._buscaCampo("recompensas", "Procurar nas recompensas", false, lado)}${this._buscando("recompensas") ? this._buscaNada("recompensas", "rec-nada") : nothing}
+        ${this._searchField("recompensas", "Procurar nas recompensas", false, side)}${this._searching("recompensas") ? this._searchNothing("recompensas", "rec-nada") : nothing}
         ${this._renderLastResult(s)}
         <div class="panel board">
           ${s.rows.length === 2 ? this._renderDuel(s, total) : this._renderRanking(s)}
           ${this._boardFoot(s, total)}
         </div>
         ${this._renderPrize(s)}
-        ${this._renderMesada(s)}
+        ${this._renderAllowance(s)}
         ${s.manual ? this._renderToScore() : nothing}
         ${s.manual ? this._renderFutureScore() : nothing}
         ${this._renderDemerits(s)}
-        ${this._renderExtrato(s)}
+        ${this._renderBankStatement(s)}
         ${this._renderHistory(s)}
       </section>`;
     }
 
     /** A busca da aba Recompensas (no updated): as linhas e os cartões que não casam somem. */
-    _buscaRecompensas() {
-      const raiz = this.renderRoot && this.renderRoot.querySelector(".page.rewards");
-      if (!raiz) return;
-      const q = this._buscando("recompensas") ? dobra(this._busca.recompensas) : "";
-      const algum = buscaRecompensas(raiz, q);
-      const nada = raiz.querySelector("#rec-nada");
-      if (nada) nada.hidden = algum || !q;
+    _searchRewards() {
+      const root = this.renderRoot && this.renderRoot.querySelector(".page.rewards");
+      if (!root) return;
+      const q = this._searching("recompensas") ? fold(this._search.recompensas) : "";
+      const someOne = searchRewards(root, q);
+      const nothingVal = root.querySelector("#rec-nada");
+      if (nothingVal) nothingVal.hidden = someOne || !q;
     }
 
     /** Who is ahead (and by how much), a tie, or nobody yet. */
@@ -103,7 +103,7 @@ export const RewardsMixin = (Base) =>
     }
 
     /** Placar na tela cheia (Mais › Recompensas; on unless turned off): app.placar_cheia false is off. */
-    _placarFullOn() {
+    _scoreboardFullOn() {
       return this._app("placar_cheia", true) !== false;
     }
 
@@ -113,46 +113,46 @@ export const RewardsMixin = (Base) =>
      */
     /** Nav, the ‹ › of the block of the CorrerIA when the Placar is one of its lists. */
     /** Compacto, uma linha por pessoa, sem o duelo grande nem a linha de baixo. */
-    _renderPlacarNow(nav = nothing, compacto = false) {
-      if (!this._placarAqui()) return nothing;
+    _renderScoreboardNow(nav = nothing, compact = false) {
+      if (!this._scoreboardHere()) return nothing;
       const s = this._score();
       const total = s.rows.reduce((a, r) => a + r.points, 0);
-      return html`<div class="panel board now-board ${compacto ? "compacto" : ""}" id="placar-agora">
+      return html`<div class="panel board now-board ${compact ? "compacto" : ""}" id="placar-agora">
         ${this._panelHead("trophy", "gold", "Placar", nav === nothing ? s.current.label : "", { extra: nav })}
-        ${compacto ? this._renderRanking(s) : s.rows.length === 2 ? this._renderDuel(s, total) : this._renderRanking(s)}
-        ${compacto ? nothing : this._boardFoot(s, total)}
-        ${/* Com visita em casa, sem os valores do cofrinho */ compacto || (this._comVisita && this._comVisita()) ? nothing : this._mesadaAlvos(s)}
+        ${compact ? this._renderRanking(s) : s.rows.length === 2 ? this._renderDuel(s, total) : this._renderRanking(s)}
+        ${compact ? nothing : this._boardFoot(s, total)}
+        ${/* Com visita em casa, sem os valores do cofrinho */ compact || (this._withVisit && this._withVisit()) ? nothing : this._allowanceTargets(s)}
       </div>`;
     }
 
     // ------------------------------------------------------------ Mesada pelos pontos (services/allowance.js)
 
     /** Quanto falta para o que a pessoa quer comprar (o cofrinho do GerencIA), com a barra. */
-    _mesadaFalta(m) {
-      const pronto = m.falta <= 0;
-      return html`<small>${pronto ? `Já dá para ${m.quer}` : `Faltam ${this._money(m.falta)} para ${m.quer}`}</small><span class="rank-bar"><i style="width:${Math.min(100, Math.max(0, (m.saldo / m.custa) * 100)).toFixed(1)}%"></i></span>`;
+    _allowanceRemaining(m) {
+      const isReady = m.falta <= 0;
+      return html`<small>${isReady ? `Já dá para ${m.quer}` : `Faltam ${this._money(m.falta)} para ${m.quer}`}</small><span class="rank-bar"><i style="width:${Math.min(100, Math.max(0, (m.saldo / m.custa) * 100)).toFixed(1)}%"></i></span>`;
     }
 
     /** Recompensas › Mesada: o que os pontos já dão neste período, o que há no cofrinho e quanto falta. */
-    _renderMesada(s) {
+    _renderAllowance(s) {
       const rows = s.mesada_agora || [];
       if (!rows.length) return nothing;
       return html`<div class="panel mesada" id="mesada">
         ${this._panelHead("wallet", "gold", `Mesada ${THIS[s.period]}`)}
         <div class="mesada-lista">${rows.map((m) => html`<div class="mesada-row" style=${colorVars(this._pColor(m.nome), this._dark)}>
           <span class="avatar">${initial(m.nome)}</span>
-          <span class="rank-main"><b>${m.nome}</b>${m.saldo == null ? nothing : html`<small>No cofrinho: ${this._money(m.saldo)}</small>`}${m.quer ? this._mesadaFalta(m) : nothing}</span>
+          <span class="rank-main"><b>${m.nome}</b>${m.saldo == null ? nothing : html`<small>No cofrinho: ${this._money(m.saldo)}</small>`}${m.quer ? this._allowanceRemaining(m) : nothing}</span>
           <span class="rank-pts">${this._money(m.valor)}</span>
         </div>`)}</div>
       </div>`;
     }
 
     /** O Placar da Tela cheia: só quem quer comprar alguma coisa. */
-    _mesadaAlvos(s) {
+    _allowanceTargets(s) {
       const rows = (s.mesada_agora || []).filter((m) => m.quer);
       if (!rows.length) return nothing;
       return html`<div class="mesada-lista alvos">${rows.map((m) => html`<div class="mesada-row" style=${colorVars(this._pColor(m.nome), this._dark)}>
-        <span class="avatar sm2">${initial(m.nome)}</span><span class="rank-main">${this._mesadaFalta(m)}</span>
+        <span class="avatar sm2">${initial(m.nome)}</span><span class="rank-main">${this._allowanceRemaining(m)}</span>
       </div>`)}</div>`;
     }
 
@@ -160,37 +160,37 @@ export const RewardsMixin = (Base) =>
      * Configurações › Opções › Placar › Mesada pelos pontos: para cada pessoa, um valor fixo e quanto vale cada ponto. Só com o GerencIA ligado e
      * que tenha os cofrinhos; sem ele, a chave diz o que falta.
      */
-    _renderMesadaOpcao(s) {
+    _renderAllowanceOption(s) {
       const m = s.mesada || { on: false, pessoas: {} };
       const g = (this._home && this._home.gerencia) || {};
-      const tem = g.ligado && Array.isArray(g.cofrinhos);
+      const has = g.ligado && Array.isArray(g.cofrinhos);
       const on = m.on && this._app("gerencia_on", false) === true;
-      const falta = on || tem ? "" : g.fechado ? "Só para quem abre o GerencIA." : !g.ligado ? "Ligue antes o GerencIA em Integrações." : "Atualize o GerencIA para usar.";
-      const muda = (nome, campo, texto) => {
-        const v = parseMoney(texto) || 0;
-        const de = m.pessoas[nome] || { fixo: 0, ponto: 0 };
-        if (v !== de[campo]) this._scorePrefs({ mesada: { on: true, pessoas: { ...m.pessoas, [nome]: { ...de, [campo]: v } } } });
+      const missing = on || has ? "" : g.fechado ? "Só para quem abre o GerencIA." : !g.ligado ? "Ligue antes o GerencIA em Integrações." : "Atualize o GerencIA para usar.";
+      const change = (name, field, text) => {
+        const v = parseMoney(text) || 0;
+        const src = m.pessoas[name] || { fixo: 0, ponto: 0 };
+        if (v !== src[field]) this._scorePrefs({ mesada: { on: true, pessoas: { ...m.pessoas, [name]: { ...src, [field]: v } } } });
       };
-      const campo = (nome, k, rotulo) => html`<label class="mesada-campo"><span>${rotulo}</span><span class="money"><span>R$</span><input type="text" inputmode="decimal" maxlength="10" placeholder="0,00" aria-label="${rotulo}, ${nome}" .value=${m.pessoas[nome] && m.pessoas[nome][k] ? m.pessoas[nome][k].toFixed(2).replace(".", ",") : ""} @change=${(e) => muda(nome, k, e.target.value)} /></span></label>`;
+      const field = (name, k, label) => html`<label class="mesada-campo"><span>${label}</span><span class="money"><span>R$</span><input type="text" inputmode="decimal" maxlength="10" placeholder="0,00" aria-label="${label}, ${name}" .value=${m.pessoas[name] && m.pessoas[name][k] ? m.pessoas[name][k].toFixed(2).replace(".", ",") : ""} @change=${(e) => change(name, k, e.target.value)} /></span></label>`;
       return html`<div class="row switch-row">
-          <div class="grow"><div class="label">Mesada pelos pontos</div><div class="hint">${falta || "Quando o placar fecha, o valor vai para o cofrinho no GerencIA."}</div></div>
-          <label class="switch"><input type="checkbox" switch role="switch" .checked=${on} ?disabled=${!!falta} @change=${(e) => this._scorePrefs({ mesada: { ...m, on: e.target.checked } })} aria-label="Mesada pelos pontos" /><span class="track"></span></label>
+          <div class="grow"><div class="label">Mesada pelos pontos</div><div class="hint">${missing || "Quando o placar fecha, o valor vai para o cofrinho no GerencIA."}</div></div>
+          <label class="switch"><input type="checkbox" switch role="switch" .checked=${on} ?disabled=${!!missing} @change=${(e) => this._scorePrefs({ mesada: { ...m, on: e.target.checked } })} aria-label="Mesada pelos pontos" /><span class="track"></span></label>
         </div>
-        ${on ? html`<div class="sub-op"><div class="sub-box mesada-op">${s.participants.map((n) => html`<div class="field mesada-quem"><span class="flabel">${icon("user-round", "lbl-ic")}${n}</span><div class="mesada-campos">${campo(n, "fixo", POR[s.period])}${campo(n, "ponto", "Por ponto")}</div></div>`)}</div></div>` : nothing}`;
+        ${on ? html`<div class="sub-op"><div class="sub-box mesada-op">${s.participants.map((n) => html`<div class="field mesada-quem"><span class="flabel">${icon("user-round", "lbl-ic")}${n}</span><div class="mesada-campos">${field(n, "fixo", BY[s.period])}${field(n, "ponto", "Por ponto")}</div></div>`)}</div></div>` : nothing}`;
     }
 
     /**
      * Which fixed lists of the panel have something to show now (the CorrerIA puts only those in its blocks). The Acontecendo agora only with
      * something going on now (_pnAgoraTem, of the last draw of the panel).
      */
-    _fixosTem() {
-      return { agora: !!this._pnAgoraTem, aseguir: true, depois: true, tarefasdia: true, folha: !!this._folhaTem, placar: this._placarAqui() };
+    _recurringsHave() {
+      return { agora: !!this._pnAgoraTem, aseguir: true, depois: true, tarefasdia: true, folha: !!this._folhaTem, placar: this._scoreboardHere() };
     }
 
     /** The Placar of the Tela cheia has something to show (the CorrerIA asks before putting it in a block). */
-    _placarAqui() {
+    _scoreboardHere() {
       try {
-        return !!(this._fullOn && this._fullOn()) && this._scoreOn() && this._placarFullOn();
+        return !!(this._fullOn && this._fullOn()) && this._scoreOn() && this._scoreboardFullOn();
       } catch {
         return false; // before the data comes
       }
@@ -313,7 +313,7 @@ export const RewardsMixin = (Base) =>
         this._haptic("success");
         this._showToast(shared || Object.keys(per).length ? (Object.keys(per).length ? "Prêmios salvos" : "Prêmio salvo") : "Prêmio apagado");
       } catch (err) {
-        this._showToast(naoDeu("Não consegui salvar", err));
+        this._showToast(failedMsg("Não consegui salvar", err));
       }
     }
 
@@ -370,7 +370,7 @@ export const RewardsMixin = (Base) =>
           ? html`${repeat(chores, (r) => r.key, (r) => this._choreRow(r, now))}
             ${repeat(tasks, (t) => t.key, (t) => html`<div class="chore todo done" data-resultado>
                 <button class="chk sq on" @click=${() => this._todoDone(t, false)} aria-label="Reabrir ${t.summary}">${icon("check")}</button>
-                <button class="chore-tx" data-abre @click=${() => this._abrirTarefa(t.key)}><b>${t.summary}</b><small>concluída · ${t.listName} · ResolvIA</small></button>
+                <button class="chore-tx" data-abre @click=${() => this._openTask(t.key)}><b>${t.summary}</b><small>concluída · ${t.listName} · ResolvIA</small></button>
                 <span class="pts got">+${t.points}</span>
               </div>`)}`
           : nothing}`;
@@ -394,20 +394,20 @@ export const RewardsMixin = (Base) =>
         .sort((a, b) => a.next.localeCompare(b.next) || (a.time || "").localeCompare(b.time || "") || a.summary.localeCompare(b.summary, "pt-BR"));
       if (!list.length) return nothing;
       // Um título por dia (Amanhã, Sexta, 20 de nov…), na ordem em que vencem
-      const dias = [];
+      const days = [];
       for (const c of list) {
-        const d = dias[dias.length - 1];
+        const d = days[days.length - 1];
         if (d && d.ymd === c.next) d.list.push(c);
-        else dias.push({ ymd: c.next, list: [c] });
+        else days.push({ ymd: c.next, list: [c] });
       }
       return html`<div class="panel chores score-future" id="rotinas-futuras" data-resultados>
         ${this._panelHead("calendar-range", "ok", "Rotinas futuras", String(list.length))}
         <p class="future-note">Fez antes do dia? Marque aqui.</p>
-              ${repeat(dias, (d) => d.ymd, (d) => html`<p class="future-dia">${icon("calendar-days")}<span>${dayLabel(fromYmd(d.ymd), now, { long: false })}</span><small>${d.list.length}</small></p>
+              ${repeat(days, (d) => d.ymd, (d) => html`<p class="future-dia">${icon("calendar-days")}<span>${dayLabel(fromYmd(d.ymd), now, { long: false })}</span><small>${d.list.length}</small></p>
               <div class="future-lista">${repeat(d.list, (c) => c.key, (c) => {
                 const it = { key: c.key, summary: c.summary, points: c.points };
                 // the day is in the title above; the line says the time, the back after and who
-                const sub = [c.time || "", c.after ? `volta ${everyLabel(c.after)} depois` : "", dizQuem(c)].filter(Boolean).join(" · ");
+                const sub = [c.time || "", c.after ? `volta ${everyLabel(c.after)} depois` : "", saysWho(c)].filter(Boolean).join(" · ");
                 return html`<div class="chore future" data-resultado>
                   <button class="chk" @click=${() => this._markDone(it, "rotina")} aria-label="Marcar ${c.summary} como feita hoje"></button>
                   <button class="chore-tx" data-abre @click=${() => this._openIndexItem(c)}><b>${c.summary}</b>${pick || sub ? html`<small>${pick ? html`<span class="pts-inline">+${c.points}</span>${sub ? " · " : ""}` : nothing}${sub}</small>` : nothing}</button>
@@ -425,7 +425,7 @@ export const RewardsMixin = (Base) =>
       const away = this._awayNow && this._awayNow() ? this._away() : null;
       const maint = away ? [] : (ix.maint || []).filter((m) => m.points > 0 && m.state !== "ok");
       // ResolvIA tasks with points that are due (or were done) today
-      const tasks = away ? [] : this._todos().items.filter((t) => t.points > 0 && (t.undated || (t.done ? t.days === 0 : t.overdue || t.days === 0)));
+      const tasks = away ? [] : this._all().items.filter((t) => t.points > 0 && (t.undated || (t.done ? t.days === 0 : t.overdue || t.days === 0)));
       const done = chores.filter((r) => r.done).length + tasks.filter((t) => t.done).length;
       const total = chores.length + tasks.length;
       // Marcar por outras pessoas: the initials on each row, as on the start screen
@@ -435,7 +435,7 @@ export const RewardsMixin = (Base) =>
       const openTasks = tasks.filter((t) => !t.done);
       // Uma lista só, os vencidos em cima (as rotinas atrasadas, as tarefas atrasadas e a manutenção vencida), depois o resto; cada parte na ordem
       // de sempre (as rotinas pelo período, depois as tarefas, depois a manutenção)
-      const linhas = [
+      const rows = [
         ...openChores.map((r) => ({ key: `r|${r.key}`, late: routineLateRank(r, now), row: () => html`<div class="chore" data-resultado>
             ${this._renderChk(r)}
             <button class="chore-tx" data-abre @click=${() => this._openIndexItem(r)}><b>${r.summary}</b><small class=${routineLate(r, now) ? "late" : ""}>${pick ? html`<span class="pts-inline">+${partLeft(r)}</span> · ` : nothing}${routineSub(r, now)}</small></button>
@@ -443,7 +443,7 @@ export const RewardsMixin = (Base) =>
           </div>` })),
         ...openTasks.map((t) => ({ key: `t|${t.key}`, late: !t.undated && t.overdue ? 2 : 0, row: () => html`<div class="chore" data-resultado>
             <button class="chk sq" @click=${() => this._todoDone(t, true)} aria-label="Concluir ${t.summary}"></button>
-            <button class="chore-tx" data-abre @click=${() => this._abrirTarefa(t.key)}><b>${t.summary}</b><small class=${!t.undated && t.overdue ? "late" : ""}>${pick ? html`<span class="pts-inline">+${t.points}</span> · ` : nothing}${t.undated ? "sem prazo" : t.overdue ? "atrasada" : "hoje"} · ${t.listName} · ResolvIA</small></button>
+            <button class="chore-tx" data-abre @click=${() => this._openTask(t.key)}><b>${t.summary}</b><small class=${!t.undated && t.overdue ? "late" : ""}>${pick ? html`<span class="pts-inline">+${t.points}</span> · ` : nothing}${t.undated ? "sem prazo" : t.overdue ? "atrasada" : "hoje"} · ${t.listName} · ResolvIA</small></button>
             ${pick ? this._renderQuickWho(t.summary, t.points, (p) => this._todoDone(t, true, p)) : html`<span class="pts">+${t.points}</span>`}
           </div>` })),
         ...maint.map((m) => ({ key: `m|${m.key}`, late: m.days < 0 ? 2 : 0, row: () => html`<div class="chore maint-score" data-resultado>
@@ -453,11 +453,11 @@ export const RewardsMixin = (Base) =>
           </div>` })),
       ];
       // Os de um dia antes (o que ficou de ontem também) em cima, depois os de hoje com o período passado, depois o resto
-      const emOrdem = [2, 1, 0].flatMap((n) => linhas.filter((l) => l.late === n));
+      const inOrder = [2, 1, 0].flatMap((n) => rows.filter((l) => l.late === n));
       return html`<div class="panel chores score-today" data-resultados>
-        ${this._panelHead("star", "ok", "Para pontuar hoje", "", { anel: [done, total, emOrdem.some((l) => l.late)] })}
+        ${this._panelHead("star", "ok", "Para pontuar hoje", "", { anel: [done, total, inOrder.some((l) => l.late)] })}
         ${openChores.length ? this._renderPartPick() : nothing}
-        ${repeat(emOrdem, (l) => l.key, (l) => l.row())}
+        ${repeat(inOrder, (l) => l.key, (l) => l.row())}
         ${total && !openChores.length && !openTasks.length && !maint.length ? html`<p class="empty-line all-done">${icon("circle-check")}Tudo pontuado hoje.</p>` : nothing}
         ${this._renderScoreDone(chores.filter((r) => r.done), tasks.filter((t) => t.done), now)}
         ${away

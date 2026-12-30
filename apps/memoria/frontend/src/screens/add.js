@@ -1,22 +1,22 @@
 // Adicionar uma folha: escrever, colar, falar, as fotos e o que a IA leu. Mixed into <memoria-app>.
 import { html, nothing } from "../../vendor/lit-all.min.js";
-import { nomeDe } from "./pages.js";
-import { RECEITA_DA_INTERNET } from "./recipe.js";
+import { nameOf } from "./pages.js";
+import { INTERNET_RECIPE } from "./recipe.js";
 import { ymd, newId } from "../helpers/util.js";
 import { icon } from "../core/keys.js";
 import { SpeakBase } from "../shared/speak.js";
 
 export const AddScreen = (Base) => class extends SpeakBase(Base) {
-  _falando() {
+  _speaking() {
     return this._sheet === "new";
   }
   /** O que foi dito vai como uma mensagem colada: a IA organiza, e a pessoa revisa. */
-  _ouviu(text) {
+  _heard(text) {
     this._setForm({ text, heard: text, result: "" });
     this._readText(true);
   }
-  _passoFalar() {
-    return this._sheet === "gravar" || super._passoFalar(); // O Gravar conversa
+  _stepSpeak() {
+    return this._sheet === "gravar" || super._stepSpeak(); // O Gravar conversa
   }
 
   _renderVoiceStep(head) {
@@ -54,16 +54,16 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
   }
 
   /**
-   * Na tela, sempre Adicionar; o nome do botão (o aria-label) começa por ele, como o botaoAdicionar do CorrerIA: «Adicionar: novo bloco» quando cria
+   * Na tela, sempre Adicionar; o nome do botão (o aria-label) começa por ele, como o addButton do CorrerIA: «Adicionar: novo bloco» quando cria
    * uma coisa só, e só «Adicionar» no resto.
    */
-  _addRotulo(view) {
+  _addButtonLabel(view) {
     const n = this._addLabel(view);
     return n === "Adicionar" ? n : `Adicionar: ${n.toLowerCase()}`;
   }
 
-  async _openNew(start = "pick", alvo = null) {
-    const target = (alvo && this._block(alvo) ? alvo : null) || this._defaultTarget();
+  async _openNew(start = "pick", goal = null) {
+    const target = (goal && this._block(goal) ? goal : null) || this._defaultTarget();
     if (!target) {
       this._openBlockSheet(null);
       return;
@@ -79,25 +79,25 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
   }
 
   /** Esta pessoa escreveu a folha agora, aqui ou em outro aparelho (o Continuar da Nova folha). */
-  _escreveu(id) {
-    const dia = ymd(new Date());
-    const antes = this._escritas && this._escritas.dia === dia ? this._escritas.ids : [];
-    this._escritas = { dia, ids: [id, ...antes.filter((x) => x !== id)].slice(0, 10) };
+  _wrote(id) {
+    const day = ymd(new Date());
+    const before = this._escritas && this._escritas.dia === day ? this._escritas.ids : [];
+    this._escritas = { dia: day, ids: [id, ...before.filter((x) => x !== id)].slice(0, 10) };
   }
 
   /** A última folha que esta pessoa escreveu hoje; null: nenhuma, ou é a que está aberta na tela. */
-  _folhaDeHoje() {
+  _todaySheet() {
     const e = this._escritas;
     if (this.janela || !e || e.dia !== ymd(new Date())) return null;
     const p = e.ids.map((id) => this._page(id)).find((x) => x && x.text.trim() && !(this._block(x.block) || { archived: 1 }).archived);
-    const aberta = ["now", "block"].includes(this._view().name) && this._pad && this._pad.page === (p || {}).id;
-    return aberta ? null : p || null;
+    const opened = ["now", "block"].includes(this._view().name) && this._pad && this._pad.page === (p || {}).id;
+    return opened ? null : p || null;
   }
 
   _write() {
     // No modo janela não há o caderno atrás: o Escrever é um passo da janela (o texto e o Criar folha)
     if (this.janela) {
-      this._passoEntra();
+      this._stepEnter();
       this._setForm({ step: "escrever", result: "", error: null, note: null });
       return;
     }
@@ -162,17 +162,17 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
     }
   }
 
-  _createFromText(text, outro = false) {
+  _createFromText(text, other = false) {
     // o bloco escolhido pode ter sido apagado em outro aparelho com a janela aberta: vai para o de sempre
     const target = this._block(this._form.target) ? this._form.target : this._defaultTarget();
     if (!target || !text.trim()) return;
-    if (this._form.foto) return this._criaComFoto(text, outro); // A foto da receita da internet
-    if (this.janela) return this._janelaCriarFolha(target, text, outro);
+    if (this._form.foto) return this._createsWithPhoto(text, other); // A foto da receita da internet
+    if (this.janela) return this._dialogCreateSheet(target, text, other);
     const now = Date.now();
     const page = { id: newId(), block: target, text: text.trim(), times: [], created: now, updated: now };
     this._putPage(page);
     this._queueSave(page.id, 0);
-    if (outro) return this._outroFolha(page.text);
+    if (other) return this._otherSheet(page.text);
     this._haptic("success");
     this._closeSheet();
     this._openPage(target, page.id);
@@ -185,7 +185,7 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
     const blocks = this._blocks();
     const target = this._block(f.target);
     const toPick = () => {
-      if (history.state && history.state.rvStep && this._passo) return history.go(history.state.rvOver ? -2 : -1); // Pelo Voltar
+      if (history.state && history.state.rvStep && this._step) return history.go(history.state.rvOver ? -2 : -1); // Pelo Voltar
       this._importToken = 0;
       this._setForm({ step: "pick", error: null, note: null });
     };
@@ -223,7 +223,7 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
       `;
     }
 
-    if (f.step === "receita") return this._renderPassoReceita(toPick);
+    if (f.step === "receita") return this._renderRecipeStep(toPick);
 
     if (f.step === "voice") return this._renderVoiceStep(this._sheetHead("Falar", () => (this._stopVoice(), toPick())));
 
@@ -241,9 +241,9 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
     }
 
     if (f.step === "loading") {
-      const oque = /^(Organizando|Transcrevendo)/.exec(f.loadingText || ""); // uma mensagem colada ou a fala; senão, as fotos
+      const what = /^(Organizando|Transcrevendo)/.exec(f.loadingText || ""); // uma mensagem colada ou a fala; senão, as fotos
       return html`
-        ${this._sheetHead(oque ? `${oque[0]}…` : "Lendo…")}
+        ${this._sheetHead(what ? `${what[0]}…` : "Lendo…")}
         ${thumbs}
         <div class="imp-loading"><span class="spin">${icon("loader-circle")}</span><span>${f.loadingText || "Lendo…"}</span></div>
         <div class="sheet-actions">
@@ -256,8 +256,8 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
     }
 
     if (f.step === "review") {
-      const leu = (f.images && f.images.length) || f.receita ? "Lido" : "Organizado"; // as fotos e o PDF ela lê; a mensagem e a fala, organiza
-      const from = f.provider === "local" ? "Texto original." : f.provider ? `${leu} por ${f.provider}.` : "";
+      const hasRead = (f.images && f.images.length) || f.receita ? "Lido" : "Organizado"; // as fotos e o PDF ela lê; a mensagem e a fala, organiza
+      const from = f.provider === "local" ? "Texto original." : f.provider ? `${hasRead} por ${f.provider}.` : "";
       return html`
         ${this._sheetHead("Revisar folha", toPick)}
         ${f.foto ? html`<div class="thumbs"><img src=${f.foto.url} alt="Foto da receita" width="72" height="72" /></div>` : thumbs}
@@ -280,44 +280,44 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
     }
 
     // Quem volta à mesma folha várias vezes no dia (a lista do mercado, a reunião) não passa por Blocos
-    const ultima = this._folhaDeHoje();
-    const continuar = ultima
+    const last = this._todaySheet();
+    const resume = last
       ? html`<div class="imp-options">
-          <button class="imp-opt" @click=${() => this._openPage(ultima.block, ultima.id)}>
+          <button class="imp-opt" @click=${() => this._openPage(last.block, last.id)}>
             <span class="imp-ic">${icon("notebook-text")}</span>
-            <span class="imp-tx"><b>Continuar: ${nomeDe(ultima).replace(/^[☐☑]\s*/, "")}</b><small>${this._block(ultima.block).name}</small></span>
+            <span class="imp-tx"><b>Continuar: ${nameOf(last).replace(/^[☐☑]\s*/, "")}</b><small>${this._block(last.block).name}</small></span>
             ${icon("chevron-right")}
           </button>
         </div>`
       : nothing;
     return html`
       ${this._sheetHead("Nova folha")}
-      ${continuar}
+      ${resume}
       ${targets(writeBtn)}
       <div class="imp-options">
         ${ai.ready && this._voice && this._voice.ready
-          ? html`<button class="imp-opt" @click=${() => (this._passoEntra(), this._setForm({ step: "voice", error: null, heard: "" }), this.updateComplete.then(() => this._startVoice()))}>
+          ? html`<button class="imp-opt" @click=${() => (this._stepEnter(), this._setForm({ step: "voice", error: null, heard: "" }), this.updateComplete.then(() => this._startVoice()))}>
               <span class="imp-ic">${icon("mic")}</span>
               <span class="imp-tx"><b>Falar</b><small>Diga a anotação; a IA organiza</small></span>
               ${icon("chevron-right")}
             </button>`
           : nothing}
-        ${this._temGravar()
-          ? html`<button class="imp-opt" @click=${() => this._openGravar(f.target)}>
+        ${this._hasSave()
+          ? html`<button class="imp-opt" @click=${() => this._openRecord(f.target)}>
               <span class="imp-ic">${icon("audio-lines")}</span>
               <span class="imp-tx"><b>Gravar conversa</b><small>A consulta ou a reunião vira resumo e o que fazer</small></span>
               ${icon("chevron-right")}
             </button>`
           : nothing}
-        <button class="imp-opt" @click=${() => (this._passoEntra(), this._setForm({ step: "text", error: null }), this._focusSheetText())}>
+        <button class="imp-opt" @click=${() => (this._stepEnter(), this._setForm({ step: "text", error: null }), this._focusSheetText())}>
           <span class="imp-ic">${icon("message-square-text")}</span>
           <span class="imp-tx"><b>Colar mensagem</b><small>WhatsApp, e-mail, anotação</small></span>
           ${icon("chevron-right")}
         </button>
-        ${this._temReceita()
-          ? html`<button class="imp-opt" @click=${() => this._abreReceita()}>
+        ${this._hasRecipe()
+          ? html`<button class="imp-opt" @click=${() => this._openRecipe()}>
               <span class="imp-ic">${icon("chef-hat")}</span>
-              <span class="imp-tx"><b>${RECEITA_DA_INTERNET}</b><small>Cole o link de um site; a folha sai com a foto</small></span>
+              <span class="imp-tx"><b>${INTERNET_RECIPE}</b><small>Cole o link de um site; a folha sai com a foto</small></span>
               ${icon("chevron-right")}
             </button>`
           : nothing}
@@ -335,7 +335,7 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
               </button>`}
       </div>
       ${!ai.images && !ai.off
-        ? html`<div class="imp-error soft">${icon("sparkles")}<span>${ai.reason || "Para ler fotos, o Home Assistant precisa de uma integração de IA com tarefa de IA que entenda imagens."}
+        ? html`<div class="imp-error soft">${icon("sparkles")}<span>${ai.reason || "Para ler fotos, escolha uma IA que entenda imagens em Mais › Configurações › Integrações."}
             <button class="text-btn inline" @click=${() => this._openAiSettings()}>${icon("sparkles")}Ver IA</button></span></div>`
         : nothing}
       ${error}

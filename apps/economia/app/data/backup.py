@@ -17,17 +17,17 @@ import contextlib
 
 # ---------- Mais › Configurações › Dados: backup na pasta share, começar do zero e a planilha no Importar ----------
 MAX_BACKUPS = 10
-BACKUP_A_CADA = 7  # O Criar backup sozinho: os dias sem nenhum backup para ele criar um
-BACKUP_ESPERA = int(os.environ.get("OFERTAS_BACKUP_SEG", "60"))  # o primeiro olhar, depois de abrir o app
-BACKUP_LIVRE = int(os.environ.get("OFERTAS_BACKUP_LIVRE", "2000000000"))  # com menos bytes livres que isto, o sozinho espera
-_backup_trava = threading.RLock()  # um backup por vez, o da pessoa ou o sozinho
+BACKUP_EVERY_N = 7  # O Criar backup sozinho: os dias sem nenhum backup para ele criar um
+BACKUP_WAIT = int(os.environ.get("OFERTAS_BACKUP_SEG", "60"))  # o primeiro olhar, depois de abrir o app
+BACKUP_FREE = int(os.environ.get("OFERTAS_BACKUP_LIVRE", "2000000000"))  # com menos bytes livres que isto, o sozinho espera
+_backup_lock = threading.RLock()  # um backup por vez, o da pessoa ou o sozinho
 # o que vai no backup: a configuração (lista, perfil, lojas, ajustes) e o resultado da busca; as chaves das integrações
 # (segredos.json) e a do CorrerIA ficam de fora, como nas versões
-ARQ_BACKUP = ("config.json", "ofertas.json", "comparacoes.json", "precos_dia.json", "pagos.json", "gastos.json", "combustivel_mes.json", "baixou.json")
+BACKUP_FILE = ("config.json", "ofertas.json", "comparacoes.json", "precos_dia.json", "pagos.json", "gastos.json", "combustivel_mes.json", "baixou.json")
 BACKUP_RE = re.compile(r"^economia-(\d{8})-(\d{6})\.zip$")
-FOTOS_ITEM, FOTO_NO_BACKUP = os.path.join(settings.DATA, "fotos-item"), re.compile(r"fotos-item/([0-9a-f]{16})\.jpg")
+ITEM_PHOTOS, PHOTO_IN_BACKUP = os.path.join(settings.DATA, "fotos-item"), re.compile(r"fotos-item/([0-9a-f]{16})\.jpg")
 # no Começar do zero ficam só os ajustes (IA, integrações, opções, sensores, a cor); a lista, o perfil, as lojas e o resto saem
-FICA_NO_ZERO = ("usar_ia", "ia", "sensores", "correria", "opcoes", "repor", "sync", "cor", "cor_dia",  # repor: as chaves de Opções › Reposição
+STAYS_ON_RESET = ("usar_ia", "ia", "sensores", "correria", "opcoes", "repor", "sync", "cor", "cor_dia",  # repor: as chaves de Opções › Reposição
                 "graficos_ordem", "graficos_ocultos", "relatorio_ordem", "relatorio_ocultos")  # a Ordem dos cartões
 
 
@@ -39,153 +39,153 @@ def share_ok():
         return False
 
 
-def listar_backups():
+def list_backups():
     if not os.path.isdir(settings.SHARE):
         return []
     out = []
-    for nome in sorted((f for f in os.listdir(settings.SHARE) if BACKUP_RE.match(f)), reverse=True):
-        m = BACKUP_RE.match(nome)
+    for name in sorted((f for f in os.listdir(settings.SHARE) if BACKUP_RE.match(f)), reverse=True):
+        m = BACKUP_RE.match(name)
         try:
-            quando = datetime.strptime(m.group(1) + m.group(2), "%Y%m%d%H%M%S").isoformat()
+            when = datetime.strptime(m.group(1) + m.group(2), "%Y%m%d%H%M%S").isoformat()
         except ValueError:
             continue  # um nome parecido, mas com uma data que não existe
-        out.append({"nome": nome, "quando": quando, "tamanho": os.path.getsize(os.path.join(settings.SHARE, nome))})
+        out.append({"nome": name, "quando": when, "tamanho": os.path.getsize(os.path.join(settings.SHARE, name))})
     return out
 
 
-def criar_backup():
+def create_backup():
     """share/economia/economia-AAAAMMDD-HHMMSS.zip com a configuração e o resultado da busca; ficam os 10 mais recentes."""
-    with _backup_trava:
-        return _criar_backup()
+    with _backup_lock:
+        return _create_backup()
 
 
-def _criar_backup():
-    if config.dados_nao_abriram():  # senão, os backups bons sairiam um a um para dar lugar a cópias vazias
-        raise config.DadosNaoAbriram()
+def _create_backup():
+    if config.data_did_not_open():  # senão, os backups bons sairiam um a um para dar lugar a cópias vazias
+        raise config.UnreadableData()
     if not share_ok():
-        raise settings.ErroBusca(settings.SEM_SHARE)
-    nome = f"economia-{datetime.now().strftime('%Y%m%d-%H%M%S')}.zip"
-    final = os.path.join(settings.SHARE, nome)
+        raise settings.SearchError(settings.NO_SHARE)
+    name = f"economia-{datetime.now().strftime('%Y%m%d-%H%M%S')}.zip"
+    final = os.path.join(settings.SHARE, name)
     tmp = final + ".tmp"
     try:
         with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
-            for arq in ARQ_BACKUP:
-                d = data_files.ler_json(os.path.join(settings.DATA, arq))
+            for file in BACKUP_FILE:
+                d = data_files.read_json(os.path.join(settings.DATA, file))
                 if d is not None:
-                    z.writestr(arq, data_files.json_bytes(d, 2))
-            for fid in sorted(purchase_photos.usadas(config.config_cru())):  # A foto que a pessoa pôs num item
-                d = purchase_photos.abre(FOTOS_ITEM, fid)
+                    z.writestr(file, data_files.json_bytes(d, 2))
+            for fid in sorted(purchase_photos.used(config.raw_config())):  # A foto que a pessoa pôs num item
+                d = purchase_photos.opens(ITEM_PHOTOS, fid)
                 if d:
                     z.writestr(f"fotos-item/{fid}.jpg", d)
         os.replace(tmp, final)
     except OSError as e:  # sem espaço, a frase para a pessoa, e a metade do .zip sai da pasta
         with contextlib.suppress(OSError):
             os.remove(tmp)
-        raise settings.ErroBusca(settings.com_motivo("Não consegui criar o backup. Veja se há espaço livre no Home Assistant e tente de novo.", e)) from e
-    for velho in [b["nome"] for b in listar_backups()][MAX_BACKUPS:]:
+        raise settings.SearchError(settings.with_reason("Não consegui criar o backup. Veja se há espaço livre no Home Assistant e tente de novo.", e)) from e
+    for stale in [b["nome"] for b in list_backups()][MAX_BACKUPS:]:
         with contextlib.suppress(OSError):
-            os.remove(os.path.join(settings.SHARE, velho))
-    settings.log(f"backup criado: {nome}")
-    return nome
+            os.remove(os.path.join(settings.SHARE, stale))
+    settings.log(f"backup criado: {name}")
+    return name
 
 
 # O Criar backup sozinho (Configurações › Dados; ligado de início: só o desligado fica guardado, em opcoes.backup_auto)
-def casa_vazia(cfg):
+def empty_home(cfg):
     """Uma casa nova, ou depois do Começar do zero: sem o CEP, a lista, as compras, a Reposição e os cupons."""
     return not any(cfg.get(k) for k in ("cep", "lista", "historico", "reposicao", "cupons_meus"))
 
 
-def falta_backup(quando=None):
+def missing_backup(when=None):
     """Nenhum backup dos últimos 7 dias, o da pessoa ou o sozinho. Um com a data no futuro (o relógio estava errado) não conta."""
-    quando = quando or datetime.now()
-    return not any(quando - timedelta(days=BACKUP_A_CADA) < datetime.fromisoformat(b["quando"]) <= quando for b in listar_backups())
+    when = when or datetime.now()
+    return not any(when - timedelta(days=BACKUP_EVERY_N) < datetime.fromisoformat(b["quando"]) <= when for b in list_backups())
 
 
-def sem_espaco():
+def without_space():
     """Menos de 2 GB livres na pasta share: o sozinho nunca enche o disco (o Criar backup continua valendo). Sem como perguntar,
     vale como tem espaço."""
     try:
-        return shutil.disk_usage(settings.SHARE).free < BACKUP_LIVRE
+        return shutil.disk_usage(settings.SHARE).free < BACKUP_FREE
     except OSError:
         return False
 
 
-def backup_sozinho(quando=None):
+def auto_backup(when=None):
     """O mesmo backup do Criar backup, se faz falta. Nada é criado com o arquivo dos dados estragado, com a casa vazia, sem a
     pasta share, com pouco espaço livre nem enquanto outro está sendo criado. Devolve o nome do arquivo, ou None."""
-    if config.dados_nao_abriram():
+    if config.data_did_not_open():
         return None
-    cfg = config.ler_config()
-    if not options.opcao("backup_auto", cfg) or casa_vazia(cfg) or not share_ok() or not _backup_trava.acquire(blocking=False):
+    cfg = config.load_config()
+    if not options.option("backup_auto", cfg) or empty_home(cfg) or not share_ok() or not _backup_lock.acquire(blocking=False):
         return None
     try:
-        if not falta_backup(quando):
+        if not missing_backup(when):
             return None
-        if sem_espaco():
+        if without_space():
             settings.log("backup sozinho: parado, há menos de 2 GB livres na pasta share")
             return None
-        return _criar_backup()
+        return _create_backup()
     finally:
-        _backup_trava.release()
+        _backup_lock.release()
 
 
-def backups_da_tela():
+def screen_backups():
     """O que o cartão Backup na pasta share mostra. O `sem_espaco` só vai quando falta espaço: o cartão diz que o sozinho parou."""
-    return {"disponivel": share_ok(), "backups": listar_backups(), **({"sem_espaco": True} if sem_espaco() else {})}
+    return {"disponivel": share_ok(), "backups": list_backups(), **({"sem_espaco": True} if without_space() else {})}
 
 
-def laco_backup():
+def backup_loop():
     """Um minuto depois de abrir e, dali em diante, de hora em hora."""
-    espera = BACKUP_ESPERA
+    waits = BACKUP_WAIT
     while True:
-        time.sleep(espera)
-        espera = 3600
+        time.sleep(waits)
+        waits = 3600
         try:
-            documents.BANCO.copia_do_dia()
+            documents.DATABASE.daily_backup()
         except Exception as e:  # noqa: BLE001
             settings.log(f"Banco: sem a cópia do dia ({e})")
         try:
-            backup_sozinho()
+            auto_backup()
         except Exception as e:  # noqa: BLE001 (sem espaço, por exemplo: tenta de novo dali a uma hora)
             settings.log(f"backup sozinho: {e}")
 
 
-def _do_backup(arq, bruto):
+def _do_backup(file, raw):
     """Um dos outros dados do .zip; None quando ele não veio ou não abre (recomeça vazio)."""
     try:
-        d = json.loads(bruto.decode("utf-8")) if bruto else None
+        d = json.loads(raw.decode("utf-8")) if raw else None
     except ValueError as e:
-        return settings.log(f"backup: o {arq} não abriu e ficou de fora ({e})")
+        return settings.log(f"backup: o {file} não abriu e ficou de fora ({e})")
     return d if isinstance(d, dict) else None
 
 
-def restaurar_backup(nome):
+def restore_backup(name):
     """Volta a configuração e o resultado da busca de um backup da pasta share."""
-    if not BACKUP_RE.match(str(nome or "")) or not os.path.exists(os.path.join(settings.SHARE, nome)):
-        raise settings.ErroBusca("Backup não encontrado.")
+    if not BACKUP_RE.match(str(name or "")) or not os.path.exists(os.path.join(settings.SHARE, name)):
+        raise settings.SearchError("Backup não encontrado.")
     try:
-        with zipfile.ZipFile(os.path.join(settings.SHARE, nome)) as z:
-            dentro = [arq for arq in z.namelist() if arq in ARQ_BACKUP or FOTO_NO_BACKUP.fullmatch(arq)]
-            if sum(z.getinfo(arq).file_size for arq in dentro) > settings.MAX_BACKUP:  # visto antes de ler
-                raise settings.ErroBusca(f"O backup passa de {settings.MAX_BACKUP // 1048576} MB depois de aberto, o máximo para restaurar. Escolha outro backup.")
-            dados = {arq: z.read(arq) for arq in dentro}
-        cfg = json.loads(dados["config.json"].decode("utf-8"))
+        with zipfile.ZipFile(os.path.join(settings.SHARE, name)) as z:
+            inside = [file for file in z.namelist() if file in BACKUP_FILE or PHOTO_IN_BACKUP.fullmatch(file)]
+            if sum(z.getinfo(file).file_size for file in inside) > settings.MAX_BACKUP:  # visto antes de ler
+                raise settings.SearchError(f"O backup passa de {settings.MAX_BACKUP // 1048576} MB depois de aberto, o máximo para restaurar. Escolha outro backup.")
+            data = {file: z.read(file) for file in inside}
+        cfg = json.loads(data["config.json"].decode("utf-8"))
     except (zipfile.BadZipFile, KeyError, ValueError, OSError):
-        raise settings.ErroBusca(settings.NAO_E_BACKUP) from None
+        raise settings.SearchError(settings.NOT_A_BACKUP) from None
     if not isinstance(cfg, dict):
-        raise settings.ErroBusca(settings.NAO_E_BACKUP)
-    with state.cfg_trava:
-        versions.guardar_versao("restaurar", forcar=True)
-        cfg["rev"] = config._rev_atual()
+        raise settings.SearchError(settings.NOT_A_BACKUP)
+    with state.cfg_lock:
+        versions.store_version("restaurar", force=True)
+        cfg["rev"] = config._current_rev()
         # cada um inteiro, tudo ou nada, e o que o backup não tem sai (a versão feita antes guarda tudo)
-        novo = versions._restaurar(cfg, {arq: _do_backup(arq, dados.get(arq)) for arq in versions.DADOS_COPIA})
+        new_item = versions._restore(cfg, {file: _do_backup(file, data.get(file)) for file in versions.BACKUP_DATA})
     try:
-        os.makedirs(FOTOS_ITEM, exist_ok=True)
-        for arq, d in dados.items():
-            m = FOTO_NO_BACKUP.fullmatch(arq)
+        os.makedirs(ITEM_PHOTOS, exist_ok=True)
+        for file, d in data.items():
+            m = PHOTO_IN_BACKUP.fullmatch(file)
             if m and d[:3] == b"\xff\xd8\xff" and len(d) <= purchase_photos.MAX:
-                purchase_photos.grava(FOTOS_ITEM, m[1], d)
+                purchase_photos.writes(ITEM_PHOTOS, m[1], d)
     except OSError as e:  # a lista voltou; o item fica sem a foto
         settings.log(f"backup restaurado sem as fotos dos itens: {e}")
-    settings.log(f"backup restaurado: {nome}")
-    return novo
+    settings.log(f"backup restaurado: {name}")
+    return new_item

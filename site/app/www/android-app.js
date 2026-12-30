@@ -1,27 +1,27 @@
 /* O aplicativo do Android em volta do site (a pasta apk): o que só ele faz, pedido por um canal que só existe dentro dele. */
-const canal = window.correriaCanal || null, espera = new Map(), ouve = new Map();
+const channel = window.correriaCanal || null, waits = new Map(), listens = new Map();
 let n = 0;
 
 /** O site está aberto dentro do aplicativo. */
-export const NO_APP = !!canal;
+export const NO_APP = !!channel;
 
-if (canal) canal.onmessage = (e) => {
-  const d = JSON.parse(e.data), certo = espera.get(d.n);
-  if (certo) {
-    espera.delete(d.n);
-    certo(d);
-  } else if (ouve.has(d.avisa)) ouve.get(d.avisa)(d);
+if (channel) channel.onmessage = (e) => {
+  const d = JSON.parse(e.data), correct = waits.get(d.n);
+  if (correct) {
+    waits.delete(d.n);
+    correct(d);
+  } else if (listens.has(d.avisa)) listens.get(d.avisa)(d);
 };
 
 /** Pede ao aplicativo e espera a resposta: o que ele devolve, ou o erro com a frase dele. */
-export async function aoApp(fazer, d = {}) {
+export async function toApp(make, d = {}) {
   const r = await new Promise((ok) => {
-    espera.set(++n, ok);
-    canal.postMessage(JSON.stringify({ ...d, n, fazer }));
+    waits.set(++n, ok);
+    channel.postMessage(JSON.stringify({ ...d, n, fazer: make }));
   });
   if (r.erro) throw new Error(r.erro);
   return r;
 }
 
 /** O que o aplicativo diz sem ninguém pedir: "abrir" (o toque num aviso) ou "compartilhado" (algo chegou pelo Compartilhar). */
-export const quandoApp = (nome, fazer) => ouve.set(nome, fazer);
+export const whenApp = (name, make) => listens.set(name, make);

@@ -1,24 +1,24 @@
 // O Tab nas escolhas, no Voltar e no Ver mais..
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { novaPagina } from "./_page.mjs";
+import { newPage } from "./_page.mjs";
 
-novaPagina();
+newPage();
 await import("../frontend/src/shared/keyboard-keys.js");
-const { tecladoComputador } = window;
+const { tecladoComputador: computerKeyboard } = window;
 
-function app(html, opcoes = { janelas: ".sheet" }) {
-  const p = novaPagina();
+function app(html, options = { janelas: ".sheet" }) {
+  const p = newPage();
   const host = p.html("<app-teste></app-teste>");
-  const raiz = host.attachShadow({ mode: "open" });
-  p.html(html, raiz);
-  tecladoComputador({ raiz: () => raiz, ...opcoes });
-  const $ = (s) => raiz.querySelector(s);
-  return { p, raiz, $, foco: () => p.ativo().id || p.ativo().localName };
+  const root = host.attachShadow({ mode: "open" });
+  p.html(html, root);
+  computerKeyboard({ raiz: () => root, ...options });
+  const $ = (s) => root.querySelector(s);
+  return { p, raiz: root, $, foco: () => p.ativo().id || p.ativo().localName };
 }
 
 // as cores: rádios de mesmo nome, duas linhas de três (pos="x y largura altura")
-const CORES = `
+const COLORS = `
   <div class="sheet" role="dialog">
     <div class="sheet-head"><button id="voltar" aria-label="Voltar">‹</button><h2>Nova categoria</h2></div>
     <input id="nome">
@@ -32,66 +32,66 @@ const CORES = `
 
 describe("teclas: as escolhas que são rádios", () => {
   it("o Tab para uma vez nas cores (na escolhida) e vai para o que vem depois; o ‹ Voltar e o Ver mais ficam fora", () => {
-    const { p, $, foco } = app(CORES);
+    const { p, $, foco: focus } = app(COLORS);
     $("#nome").focus();
     p.tecla("Tab");
-    assert.equal(foco(), "c2", "a cor escolhida, não a primeira");
+    assert.equal(focus(), "c2", "a cor escolhida, não a primeira");
     p.tecla("Tab");
-    assert.equal(foco(), "add", "das cores, o Adicionar: nem cada cor, nem o Ver mais");
+    assert.equal(focus(), "add", "das cores, o Adicionar: nem cada cor, nem o Ver mais");
     p.tecla("Tab");
-    assert.equal(foco(), "nome", "o ‹ Voltar do alto da janela fica fora (o Esc faz o mesmo)");
+    assert.equal(focus(), "nome", "o ‹ Voltar do alto da janela fica fora (o Esc faz o mesmo)");
     assert.equal($("#voltar").tabIndex, -1);
     assert.equal($("#mais").tabIndex, -1);
     p.tecla("Tab", { shiftKey: true });
     p.tecla("Tab", { shiftKey: true });
-    assert.equal(foco(), "c2");
+    assert.equal(focus(), "c2");
   });
 
   it("as setas andam nas cores e já escolhem (a de baixo e a de cima na mesma coluna); a inativa fica de fora", () => {
-    const { p, $, foco } = app(CORES);
-    const tocadas = [];
-    for (const r of ["#c1", "#c3", "#c5"]) $(r).addEventListener("click", (e) => { tocadas.push(e.target.id); e.target.checked = true; });
+    const { p, $, foco: focus } = app(COLORS);
+    const tappedItems = [];
+    for (const r of ["#c1", "#c3", "#c5"]) $(r).addEventListener("click", (e) => { tappedItems.push(e.target.id); e.target.checked = true; });
     $("#c2").focus();
     const ev = p.tecla("ArrowDown");
     assert.ok(ev.defaultPrevented);
-    assert.equal(foco(), "c5", "a de baixo, na mesma coluna");
-    assert.deepEqual(tocadas, ["c5"], "a seta escolhe, como no navegador");
+    assert.equal(focus(), "c5", "a de baixo, na mesma coluna");
+    assert.deepEqual(tappedItems, ["c5"], "a seta escolhe, como no navegador");
     p.tecla("ArrowRight");
-    assert.equal(foco(), "c5", "a inativa não conta: na última, fica");
+    assert.equal(focus(), "c5", "a inativa não conta: na última, fica");
     p.tecla("ArrowUp");
     p.tecla("ArrowRight");
-    assert.equal(foco(), "c3");
+    assert.equal(focus(), "c3");
     p.tecla("Home");
-    assert.equal(foco(), "c1");
-    assert.deepEqual(tocadas, ["c5", "c3", "c1"]);
+    assert.equal(focus(), "c1");
+    assert.deepEqual(tappedItems, ["c5", "c3", "c1"]);
     $("#c1").focus();
     p.tecla("ArrowLeft");
-    assert.deepEqual(tocadas, ["c5", "c3", "c1"], "a já escolhida não é tocada de novo");
+    assert.deepEqual(tappedItems, ["c5", "c3", "c1"], "a já escolhida não é tocada de novo");
   });
 
   it("um rádio sem nome ou fora de um grupo é uma parada como as outras", () => {
-    const { p, $, foco } = app(`<div class="sheet"><input id="a"><input type="radio" id="solto"><button id="b">B</button></div>`);
+    const { p, $, foco: focus } = app(`<div class="sheet"><input id="a"><input type="radio" id="solto"><button id="b">B</button></div>`);
     $("#a").focus();
     p.tecla("Tab");
-    assert.equal(foco(), "solto");
+    assert.equal(focus(), "solto");
     p.tecla("Tab");
-    assert.equal(foco(), "b");
+    assert.equal(focus(), "b");
     $("#solto").focus();
     assert.equal(p.tecla("ArrowRight").defaultPrevented, false, "sem campo, a seta é a do navegador");
   });
 
   it("os rádios de um campo do app (o seletor das escolhas) também", () => {
-    const { p, $, foco } = app(`<div class="sheet"><input id="a"><div class="seg"><label><input type="radio" name="d" id="d1"></label><label><input type="radio" name="d" id="d2"></label></div><button id="b">B</button></div>`);
+    const { p, $, foco: focus } = app(`<div class="sheet"><input id="a"><div class="seg"><label><input type="radio" name="d" id="d1"></label><label><input type="radio" name="d" id="d2"></label></div><button id="b">B</button></div>`);
     $("#a").focus();
     p.tecla("Tab");
-    assert.equal(foco(), "d1", "sem nenhuma escolhida, a primeira");
+    assert.equal(focus(), "d1", "sem nenhuma escolhida, a primeira");
     p.tecla("Tab");
-    assert.equal(foco(), "b");
+    assert.equal(focus(), "b");
   });
 });
 
 describe("teclas: fora de uma janela, uma parada por campo de escolhas", () => {
-  const TELA = `
+  const SCREEN = `
     <input id="busca">
     <div class="seg"><button id="t1">Tipo</button><button id="t2" aria-pressed="true">Quem</button><button id="t3" tabindex="0">Cômodo</button></div>
     <div class="seg"><button id="s1">Sozinho</button></div>
@@ -99,7 +99,7 @@ describe("teclas: fora de uma janela, uma parada por campo de escolhas", () => {
     <button id="depois">Depois</button>`;
 
   it("o Tab do navegador para só na escolhida: as outras ganham tabindex=-1, e voltam como eram quando o foco chega nelas", () => {
-    const { p, $ } = app(TELA);
+    const { p, $ } = app(SCREEN);
     $("#busca").focus();
     assert.equal(p.tecla("Tab").defaultPrevented, false, "fora de uma janela, o Tab continua do navegador");
     assert.equal($("#t2").tabIndex, 0);
@@ -135,9 +135,9 @@ describe("teclas: fora de uma janela, uma parada por campo de escolhas", () => {
     p.tecla("Tab");
     assert.equal($("#v").tabIndex, 0);
     assert.equal($("#m").tabIndex, -1);
-    const q = novaPagina();
+    const q = newPage();
     const b = q.html('<button id="x">X</button>');
-    tecladoComputador({ raiz: () => null });
+    computerKeyboard({ raiz: () => null });
     b.focus();
     assert.equal(q.tecla("Tab").defaultPrevented, false);
   });

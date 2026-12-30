@@ -9,15 +9,15 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { html } from "../../frontend/vendor/lit-all.min.js";
 import { text, render, click, labels, fakeApi, hostOf } from "../_lit.mjs";
-import { CarroMixin } from "../../frontend/src/screens/family/car-ui.js";
-import { ComoMixin } from "../../frontend/src/screens/routines/how-to-ui.js";
+import { CarMixin } from "../../frontend/src/screens/family/car-ui.js";
+import { HowMixin } from "../../frontend/src/screens/routines/how-to-ui.js";
 import { ModelsMixin } from "../../frontend/src/screens/routines/models.js";
-import { TituloDataMixin } from "../../frontend/src/screens/calendar/title-date.js";
-import { LembrarMixin } from "../../frontend/src/screens/routines/remind.js";
-import { EtiquetaMixin } from "../../frontend/src/screens/routines/touch-tag-ui.js";
-import { AparelhoMixin } from "../../frontend/src/screens/routines/device-ui.js";
-import { FolhaMixin } from "../../frontend/src/screens/routines/doctor-sheet-ui.js";
-import { EstoqueMixin } from "../../frontend/src/screens/routines/stock-ui.js";
+import { TitleDateMixin } from "../../frontend/src/screens/calendar/title-date.js";
+import { RememberMixin } from "../../frontend/src/screens/routines/remind.js";
+import { TagMixin } from "../../frontend/src/screens/routines/touch-tag-ui.js";
+import { DeviceMixin } from "../../frontend/src/screens/routines/device-ui.js";
+import { SheetMixin } from "../../frontend/src/screens/routines/doctor-sheet-ui.js";
+import { StockMixin } from "../../frontend/src/screens/routines/stock-ui.js";
 import { RewardsMixin } from "../../frontend/src/screens/score/rewards.js";
 import { TasksMixin } from "../../frontend/src/screens/routines/tasks.js";
 import { PALETTE, ymd } from "../../frontend/src/helpers/util.js";
@@ -26,7 +26,7 @@ const NOW = at(2026, 11, 6, 10);
 const ANA = { name: "Ana", person: "person.ana", pet: false, phone: true, care: null, reach: true };
 const BETO = { name: "Beto", person: "person.beto", pet: false, phone: true, care: null, reach: true };
 
-class App extends hostOf(ModelsMixin, RewardsMixin, TasksMixin, EstoqueMixin, TituloDataMixin, LembrarMixin, EtiquetaMixin, AparelhoMixin, FolhaMixin, CarroMixin, ComoMixin) {
+class App extends hostOf(ModelsMixin, RewardsMixin, TasksMixin, StockMixin, TitleDateMixin, RememberMixin, TagMixin, DeviceMixin, SheetMixin, CarMixin, HowMixin) {
   constructor({ home = {}, app = {}, form = {} } = {}) {
     super(fakeApi());
     this._home = { meds: [], routines: [], bills: [], maint: [], checks: {}, people: [ANA, BETO], caregivers: [], gerencia: { ligado: false, contas: [] }, score: null, catalog: [], ...home };
@@ -106,7 +106,7 @@ describe("Mais › Rotinas on vacation: the paused ones last, folded", () => {
 });
 
 describe("Integrações › Tarefas do ResolvIA › Listas: the hidden ones last, folded", () => {
-  const todos = {
+  const allItems = {
     lists: [
       { id: "todo.casa", name: "Casa", due: 2, overdue: 0, open: 3, features: 0, hidden: false },
       { id: "todo.mercado", name: "Mercado", due: 0, overdue: 0, open: 5, features: 0, hidden: true },
@@ -114,7 +114,7 @@ describe("Integrações › Tarefas do ResolvIA › Listas: the hidden ones last
     ],
     items: [],
   };
-  const app = () => new App({ home: { todos }, app: { resolvia_on: true } });
+  const app = () => new App({ home: { todos: allItems }, app: { resolvia_on: true } });
   it("the shown ones in their order, then Ocultas (1), closed", () => {
     const t = text(app()._renderTodosSettings());
     assert.match(t, /Casa .* Escola .* Ocultas \(1\)/);
@@ -129,18 +129,18 @@ describe("Integrações › Tarefas do ResolvIA › Listas: the hidden ones last
     assert.match(h, /row switch-row off/);
   });
   it("nothing hidden: no fold", () => {
-    const shown = { ...todos, lists: todos.lists.map((l) => ({ ...l, hidden: false })) };
+    const shown = { ...allItems, lists: allItems.lists.map((l) => ({ ...l, hidden: false })) };
     assert.doesNotMatch(text(new App({ home: { todos: shown }, app: { resolvia_on: true } })._renderTodosSettings()), /Ocultas/);
   });
   // Controlar prazos off in the ResolvIA: no deadline anywhere, so no Mostrar no calendário and no count of deadlines
   it("Controlar prazos off in the ResolvIA: no Mostrar no calendário, and Tarefas no Agora", () => {
     // the server marks every list info "resolvia" then (integrations/todos.js)
-    const off = { lists: todos.lists.map((l) => ({ ...l, info: "resolvia", due: 0, overdue: 0 })), items: [], app: { versao: "2.56.1", prazos: false } };
+    const off = { lists: allItems.lists.map((l) => ({ ...l, info: "resolvia", due: 0, overdue: 0 })), items: [], app: { versao: "2.56.1", prazos: false } };
     const t = text(new App({ home: { todos: off }, app: { resolvia_on: true } })._renderTodosSettings());
     assert.doesNotMatch(t, /Mostrar no calendário|tarefas? com prazo|Depois das que têm prazo/);
     assert.match(t, /3 listas · prazos desligados no ResolvIA\./);
     assert.match(t, /Tarefas no Agora/);
-    const on = text(new App({ home: { todos: { ...todos, app: { versao: "2.56.1", prazos: true } } }, app: { resolvia_on: true } })._renderTodosSettings());
+    const on = text(new App({ home: { todos: { ...allItems, app: { versao: "2.56.1", prazos: true } } }, app: { resolvia_on: true } })._renderTodosSettings());
     assert.match(on, /Mostrar no calendário No dia do prazo\..*Tarefas sem prazo no Agora Depois das que têm prazo\./);
   });
 });

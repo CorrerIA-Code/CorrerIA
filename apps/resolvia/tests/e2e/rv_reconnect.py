@@ -15,18 +15,18 @@ TZ = "America/Sao_Paulo"
 DATA, SHARE = f"{SP}/rvc-data", f"{SP}/rvc-share"
 for d in (DATA, SHARE): shutil.rmtree(d, ignore_errors=True)
 def start_fake():
-    with open(f"{SP}/rvc_fake.log", "a") as saida:
-        return subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, TZ=TZ), stdout=saida, stderr=subprocess.STDOUT)
+    with open(f"{SP}/rvc_fake.log", "a") as exit_:
+        return subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, TZ=TZ), stdout=exit_, stderr=subprocess.STDOUT)
 def start_app():
-    with open(f"{SP}/rvc_app.log", "a") as saida:
-        return subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, RESOLVIA_DEV="1", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=saida, stderr=subprocess.STDOUT)
+    with open(f"{SP}/rvc_app.log", "a") as exit_:
+        return subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, RESOLVIA_DEV="1", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=exit_, stderr=subprocess.STDOUT)
 procs = {"fake": start_fake()}
 time.sleep(0.6)
 procs["app"] = start_app()
 time.sleep(1.0)
 URL = f"http://127.0.0.1:{APP_PORT}/"
-LISTAS = URL + "?aba=listas"  # The app opens on Sugestões; these checks start on Listas
-CASA = "todo.casa"
+ALL_LISTS = URL + "?aba=listas"  # The app opens on Sugestões; these checks start on Listas
+HOME = "todo.casa"
 passed, failed = 0, []
 def check(c, label):
     global passed
@@ -49,7 +49,7 @@ async def main():
         pg.on("pageerror", lambda e: errs.append(str(e)))
         ws = lambda m: pg.evaluate(WS, m)
         async def item(summary):
-            return next((i for i in (await ws({"type": "todo/item/list", "entity_id": CASA}))["items"] if i["summary"] == summary), None)
+            return next((i for i in (await ws({"type": "todo/item/list", "entity_id": HOME}))["items"] if i["summary"] == summary), None)
         async def wait_until(fn, secs=20):
             for _ in range(int(secs * 4)):
                 with contextlib.suppress(Exception):
@@ -59,7 +59,7 @@ async def main():
         offline = pg.locator(".offline")
         texts = lambda: pg.locator(".items .item .it-text").all_inner_texts()
 
-        await pg.goto(LISTAS); await pg.wait_for_timeout(1300)
+        await pg.goto(ALL_LISTS); await pg.wait_for_timeout(1300)
         check(await offline.count() == 0, "connected: no warning")
         await pg.locator(".list-card", has_text="Casa").click(); await pg.wait_for_timeout(500)
 
@@ -75,20 +75,20 @@ async def main():
         check(await pg.locator(".page-title").inner_text() == "Catálogo" and await pg.evaluate("document.querySelector('resolvia-panel').renderRoot.textContent.split('Reconectando').length") == 2, "in the other screens too, said once")
         await pg.screenshot(path=f"{SP}/shots/rvc-offline-home.png")
         # The Relatório and the Gráficos opened without the app: the reason and Tentar de novo; back, they open by themselves
-        painel, falta = pg.locator("resolvia-panel"), pg.locator(".nao-veio")
-        await painel.evaluate("(el) => el._go('/graficos')"); await falta.wait_for()
-        check((await falta.locator("p").inner_text()) == "Alguns gráficos não abriram. Sem conexão com o Home Assistant.", f"Gráficos without the app: the reason ({await falta.locator('p').inner_text()})")
+        dashboard, missing = pg.locator("resolvia-panel"), pg.locator(".nao-veio")
+        await dashboard.evaluate("(el) => el._go('/graficos')"); await missing.wait_for()
+        check((await missing.locator("p").inner_text()) == "Alguns gráficos não abriram. Sem conexão com o Home Assistant.", f"Gráficos without the app: the reason ({await missing.locator('p').inner_text()})")
         await pg.screenshot(path=f"{SP}/shots/rvc-offline-graficos.png")
-        await painel.evaluate("(el) => el._go('/relatorio')"); await pg.wait_for_timeout(300); await falta.wait_for()
-        check((await falta.inner_text()).split("\n")[0] == "Sem conexão com o Home Assistant." and await falta.locator(".btn", has_text="Tentar de novo").count() == 1, f"Relatório without the app: the reason and the button ({await falta.inner_text()!r})")
-        pedidos = []
-        pg.on("request", lambda r: pedidos.append(r.url) if "/relatorio?" in r.url else None)
+        await dashboard.evaluate("(el) => el._go('/relatorio')"); await pg.wait_for_timeout(300); await missing.wait_for()
+        check((await missing.inner_text()).split("\n")[0] == "Sem conexão com o Home Assistant." and await missing.locator(".btn", has_text="Tentar de novo").count() == 1, f"Relatório without the app: the reason and the button ({await missing.inner_text()!r})")
+        requests = []
+        pg.on("request", lambda r: requests.append(r.url) if "/relatorio?" in r.url else None)
         await pg.wait_for_timeout(1500)
-        check(len(pedidos) <= 1, f"it does not ask again and again ({len(pedidos)})")
+        check(len(requests) <= 1, f"it does not ask again and again ({len(requests)})")
         await pg.screenshot(path=f"{SP}/shots/rvc-offline-relatorio.png")
         procs["app"] = start_app()
         check(await wait_until(lambda: offline_gone(offline)), "the app is back: the warning goes away by itself")
-        check(await wait_until(lambda: count_is(falta, 0), 8) and await wait_until(lambda: count_is(pg.locator("rel-corpo .cab"), 1), 8), "and the Relatório opens by itself")
+        check(await wait_until(lambda: count_is(missing, 0), 8) and await wait_until(lambda: count_is(pg.locator("rel-corpo .cab"), 1), 8), "and the Relatório opens by itself")
         await pg.screenshot(path=f"{SP}/shots/rvc-back-relatorio.png")
         await pg.locator(".tab", has_text="Catálogo").click(); await pg.wait_for_timeout(300)
         # it goes when the connection comes back; a try that failed before that refuses it, and the screen undoes the mark
@@ -100,7 +100,7 @@ async def main():
             return await status_is(item, "Passar pano na casa", "needs_action" if pending else "completed")
         check(await wait_until(agree, 8), "what was completed meanwhile: the screen and Home Assistant say the same")
         # live again: a change made elsewhere shows up
-        await ws({"type": "call_service", "domain": "todo", "service": "add_item", "service_data": {"item": "Comprado pela Alexa"}, "target": {"entity_id": CASA}})
+        await ws({"type": "call_service", "domain": "todo", "service": "add_item", "service_data": {"item": "Comprado pela Alexa"}, "target": {"entity_id": HOME}})
         check(await wait_until(lambda: has_text(texts, "Comprado pela Alexa"), 5), "changes made elsewhere show up again")
 
         # ---- Home Assistant restarts; the app stays
@@ -109,19 +109,19 @@ async def main():
         check(await offline.count() == 0 and len(await texts()) >= 3, "Home Assistant gone: the list stays on the screen")
         # The item goes by the + of the bar (the field at the top left): added meanwhile, it waits for Home Assistant 2.184.0: o item novo fica
         # guardado no aparelho, no cartão «Vai quando a conexão voltar», e vai sozinho, uma vez (rv_queue.py)
-        fila = pg.locator("resolvia-panel .fila")
-        na_lista = lambda: pg.locator(".items:not(.fila) .item .it-text").all_inner_texts()
+        queue = pg.locator("resolvia-panel .fila")
+        in_list = lambda: pg.locator(".items:not(.fila) .item .it-text").all_inner_texts()
         sheet = pg.locator("resolvia-panel .sheet")
         await pg.locator("resolvia-panel").evaluate("(el) => el._openAdd(el._view().id)"); await sheet.locator("textarea").first.fill("Feito sem o Home Assistant")
-        salvar = sheet.locator(".sheet-actions .btn.primary")
-        await salvar.click()
+        save = sheet.locator(".sheet-actions .btn.primary")
+        await save.click()
         check(await wait_until(lambda: has_text(pg.locator("resolvia-panel .toast").all_inner_texts, "Vai quando a conexão voltar"), 5), "Home Assistant gone: said at once")
-        check(await count_is(sheet, 0) and await has_text(fila.locator(".it-text").all_inner_texts, "Feito sem o Home Assistant"), "the window closes, and the item waits in the card")
+        check(await count_is(sheet, 0) and await has_text(queue.locator(".it-text").all_inner_texts, "Feito sem o Home Assistant"), "the window closes, and the item waits in the card")
         await pg.screenshot(path=f"{SP}/shots/rvc-ha-down.png")
         procs["fake"] = start_fake()
         # the fake comes back with its first items: the screen follows Home Assistant again
-        check(await wait_until(lambda: no_text(na_lista, "Comprado pela Alexa"), 20), "Home Assistant back: the list is the one it has")
-        check(await wait_until(lambda: has_text(na_lista, "Feito sem o Home Assistant"), 25) and await wait_until(lambda: count_is(fila, 0), 8), "the item that waited goes in by itself")
+        check(await wait_until(lambda: no_text(in_list, "Comprado pela Alexa"), 20), "Home Assistant back: the list is the one it has")
+        check(await wait_until(lambda: has_text(in_list, "Feito sem o Home Assistant"), 25) and await wait_until(lambda: count_is(queue, 0), 8), "the item that waited goes in by itself")
         await pg.wait_for_timeout(800)
         check(sum("Feito sem o Home Assistant" in t for t in await texts()) == 1, f"once only ({await texts()})")
         check(await wait_until(lambda: no_text(texts, "Comprado pela Alexa"), 5), "the list shows what Home Assistant has after its restart")
@@ -144,7 +144,7 @@ async def main():
         # ---- opening the app while Home Assistant is down: it waits, then opens
         stop("fake")
         await pg.wait_for_timeout(500)
-        await pg.goto(LISTAS); await pg.wait_for_timeout(1500)
+        await pg.goto(ALL_LISTS); await pg.wait_for_timeout(1500)
         check(await pg.locator("#opening").is_visible() and not await pg.locator("#boot").inner_text() and await pg.locator(".list-card").count() == 0, "it shows the logo while Home Assistant is down")
         check(await wait_until(lambda: has_text(pg.locator("#boot").all_inner_texts, "Sem conexão com o Home Assistant. Reconectando…"), 6) and await pg.locator("#opening").is_hidden(), "and after 3 s it says what it waits for, without the logo")
         await pg.screenshot(path=f"{SP}/shots/rvc-loading.png")

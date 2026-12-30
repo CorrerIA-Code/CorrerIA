@@ -18,5 +18,5 @@ class TouchTags:
 
     def place_of_tag(self, code: str) -> tuple[dict, str] | None:
         with self.lock:
-            rooms, items = enabled.visible_data(consumiveis=False)
+            rooms, items = enabled.visible_data(consumables=False)
             return touch_tags.find_place(rooms, items, code)

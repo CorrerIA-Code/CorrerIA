@@ -16,400 +16,400 @@ import time
 import wave
 
 from integrations import alexa
-from integrations.apps import ErroFerramenta
-from integrations.house_assist import dobrar
+from integrations.apps import ToolError
+from integrations.house_assist import fold
 
-ErroAlexa = alexa.ErroAlexa
-TAXA = 16000                  # a gravação da tela: 16 bits, mono
-MAX_PCM = TAXA * 2 * 121      # 2 minutos (a Alexa toca até 4)
-AUDIO_VALE, AUDIOS = 600, 10
-ESPERA_BUSCAR = 8             # quanto esperar a Amazon buscar o arquivo antes de dizer que ela não veio
-VOLTA, CADA, DEPOIS_DO_ERRO = 60, 300, 900
-POR_VOLTA = 25                # mudanças na Amazon em cada volta: muitas de uma vez, e ela recusa
-LISTA_ID = re.compile(r"todo\.[a-z0-9_]{1,200}")
-HORA = re.compile(r"([01]?\d|2[0-3])[:h]([0-5]\d)?")
-DIAS = ("segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo")
-SEM_ENDERECO = "Para mandar um áudio, escreva o Endereço da casa na internet em Configurações › MCP e ligue o conector."
-NAO_BUSCOU = "A Amazon não buscou o áudio. Confira se o endereço da casa abre fora do Wi-Fi."
-NAO_CONVERTEU = "Não consegui preparar o áudio. Grave de novo."
-NAO_OUVI = "Não ouvi nada. Toque em Gravar e fale."
+AlexaError = alexa.AlexaError
+RATE = 16000                  # a gravação da tela: 16 bits, mono
+MAX_PCM = RATE * 2 * 121      # 2 minutos (a Alexa toca até 4)
+AUDIO_VALID, AUDIOS = 600, 10
+WAIT_FETCH = 8             # quanto esperar a Amazon buscar o arquivo antes de dizer que ela não veio
+RETURN, EACH, AFTER_ERROR = 60, 300, 900
+AROUND = 25                # mudanças na Amazon em cada volta: muitas de uma vez, e ela recusa
+LIST_ID = re.compile(r"todo\.[a-z0-9_]{1,200}")
+HOUR = re.compile(r"([01]?\d|2[0-3])[:h]([0-5]\d)?")
+DAYS = ("segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo")
+NO_ADDRESS = "Para mandar um áudio, escreva o Endereço da casa na internet em Configurações › MCP e ligue o conector."
+DID_NOT_FETCH = "A Amazon não buscou o áudio. Confira se o endereço da casa abre fora do Wi-Fi."
+DID_NOT_CONVERT = "Não consegui preparar o áudio. Grave de novo."
+DID_NOT_HEAR = "Não ouvi nada. Toque em Gravar e fale."
 
 
-def em_mp3(pcm):
+def as_mp3(pcm):
     """A gravação da tela no MP3 que a Alexa toca (48 kbps, 24 kHz)."""
     buf = io.BytesIO()
     with wave.open(buf, "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)
-        w.setframerate(TAXA)
+        w.setframerate(RATE)
         w.writeframes(pcm)
     try:
         r = subprocess.run(["lame", "-S", "-t", "--cbr", "-b", "48", "--resample", "24", "-m", "m", "-", "-"], input=buf.getvalue(), capture_output=True, timeout=60)
     except (OSError, subprocess.SubprocessError):
-        raise ErroAlexa(NAO_CONVERTEU) from None
+        raise AlexaError(DID_NOT_CONVERT) from None
     if r.returncode or not r.stdout:
-        raise ErroAlexa(NAO_CONVERTEU)
+        raise AlexaError(DID_NOT_CONVERT)
     return r.stdout
 
 
-def _k(texto):
-    return " ".join(dobrar(texto).split())
+def _k(text):
+    return " ".join(fold(text).split())
 
 
-def comparar(pares, A, B):
+def compare(pairs, A, B):
     """O que mudou de cada lado. A e B: {id: (texto, feito)}, da Alexa e do app; pares: [{a, b, na, nb, fa, fb}], o que cada lado dizia na
     volta anterior. Devolve (os pares que ficam, [(lado, verbo, par, valor)]), com o lado onde a mudança tem de ser feita."""
-    fica, faz = [], []
-    for p in map(dict, pares):
+    stays, does = [], []
+    for p in map(dict, pairs):
         a, b = A.get(p["a"]), B.get(p["b"])
         if a is None and b is None:
             continue
         if not p["b"]:  # foi para o app, e ele guardou com outro nome: fica quieto até sair da Alexa
-            fica.append(p)
+            stays.append(p)
             continue
         if a is None or b is None:
             if p["fa"] or p["fb"] or (a or b)[1]:  # já estava feito: sair de um lado não apaga do outro
                 continue
-            fica.append(p)
-            faz.append(("app" if a is None else "alexa", "apagar", p, None))
+            stays.append(p)
+            does.append(("app" if a is None else "alexa", "apagar", p, None))
             continue
-        fica.append(p)
+        stays.append(p)
         if _k(a[0]) == _k(b[0]):
             p["na"] = p["nb"] = _k(a[0])
         if a[1] == b[1]:
             p["fa"] = p["fb"] = a[1]
         if _k(a[0]) != p["na"]:
-            faz.append(("app", "renomear", p, a[0]))
+            does.append(("app", "renomear", p, a[0]))
         elif _k(b[0]) != p["nb"]:
-            faz.append(("alexa", "renomear", p, b[0]))
+            does.append(("alexa", "renomear", p, b[0]))
         if a[1] != p["fa"]:
-            faz.append(("app", "marcar", p, a[1]))
+            does.append(("app", "marcar", p, a[1]))
         elif b[1] != p["fb"]:
-            faz.append(("alexa", "marcar", p, b[1]))
-    ja_a, ja_b = {p["a"] for p in fica}, {p["b"] for p in fica}
-    nomes = {p[c] for p in fica for c in ("na", "nb")}  # o repetido de um lado só não vira outro no outro lado
-    soltos = {}
-    for i, (t, feito) in B.items():
-        if i not in ja_b:
-            soltos.setdefault(_k(t), (i, t, feito))
-    da_alexa = {}
-    for i, (t, feito) in A.items():
-        if i not in ja_a and _k(t) and _k(t) not in nomes:
-            antes = da_alexa.get(_k(t))
-            if antes is None or antes[2] and not feito:
-                da_alexa[_k(t)] = (i, t, feito)
-    for n, (i, t, feito) in da_alexa.items():
-        b = soltos.pop(n, None)
+            does.append(("alexa", "marcar", p, b[1]))
+    already_a, already_b = {p["a"] for p in stays}, {p["b"] for p in stays}
+    names = {p[c] for p in stays for c in ("na", "nb")}  # o repetido de um lado só não vira outro no outro lado
+    loose = {}
+    for i, (t, done) in B.items():
+        if i not in already_b:
+            loose.setdefault(_k(t), (i, t, done))
+    from_alexa = {}
+    for i, (t, done) in A.items():
+        if i not in already_a and _k(t) and _k(t) not in names:
+            before = from_alexa.get(_k(t))
+            if before is None or before[2] and not done:
+                from_alexa[_k(t)] = (i, t, done)
+    for n, (i, t, done) in from_alexa.items():
+        b = loose.pop(n, None)
         if b is None:
-            if not feito:
-                faz.append(("app", "por", {"a": i, "b": "", "na": n, "nb": n, "fa": False, "fb": False}, t))
-        elif feito and b[2]:
+            if not done:
+                does.append(("app", "por", {"a": i, "b": "", "na": n, "nb": n, "fa": False, "fb": False}, t))
+        elif done and b[2]:
             continue
         else:
-            p = {"a": i, "b": b[0], "na": n, "nb": n, "fa": feito, "fb": b[2]}
-            fica.append(p)
+            p = {"a": i, "b": b[0], "na": n, "nb": n, "fa": done, "fb": b[2]}
+            stays.append(p)
             if b[2]:
-                faz.append(("app", "por", p, t))      # a casa quer de novo o que já tinha comprado
-            elif feito:
-                faz.append(("alexa", "marcar", p, False))
-    for n, (i, t, feito) in soltos.items():
-        if not feito and n and n not in nomes:
-            faz.append(("alexa", "por", {"a": "", "b": i, "na": n, "nb": n, "fa": False, "fb": False}, t))
-    return fica, faz
+                does.append(("app", "por", p, t))      # a casa quer de novo o que já tinha comprado
+            elif done:
+                does.append(("alexa", "marcar", p, False))
+    for n, (i, t, done) in loose.items():
+        if not done and n and n not in names:
+            does.append(("alexa", "por", {"a": "", "b": i, "na": n, "nb": n, "fa": False, "fb": False}, t))
+    return stays, does
 
 
-class Compras:
+class Shopping:
     """A lista de compras do EconomIA: o item é o nome dele."""
-    da_alexa, app = "compras", "economia"
+    from_alexa, app = "compras", "economia"
 
-    def __init__(self, usar, ler):
-        self.usar, self.ler = usar, ler  # ler(o texto do economia_lista) → [(nome, comprado)]
+    def __init__(self, use, read):
+        self.use, self.read = use, read  # ler(o texto do economia_lista) → [(nome, comprado)]
 
-    def itens(self):
-        return {_k(n): (n, feito) for n, feito in self.ler(self.usar(self.app, "lista", {})) if _k(n)}
+    def items(self):
+        return {_k(n): (n, done) for n, done in self.read(self.use(self.app, "lista", {})) if _k(n)}
 
-    def por(self, texto):
-        self.usar(self.app, "por_na_lista", {"produto": texto})
+    def by(self, text):
+        self.use(self.app, "por_na_lista", {"produto": text})
 
-    def marcar(self, i, texto, feito):
+    def mark(self, i, text, done):
         try:
-            self.usar(self.app, "comprei", {"produto": texto} if feito else {"produto": texto, "desfazer": True})
-        except ErroFerramenta:
-            if feito:
+            self.use(self.app, "comprei", {"produto": text} if done else {"produto": text, "desfazer": True})
+        except ToolError:
+            if done:
                 raise
-            self.por(texto)  # a compra é de outro dia: ela fica, e o item volta a faltar
+            self.by(text)  # a compra é de outro dia: ela fica, e o item volta a faltar
 
-    def renomear(self, i, texto, novo):
-        self.apagar(i, texto)
-        self.por(novo)
+    def rename(self, i, text, new_item):
+        self.delete(i, text)
+        self.by(new_item)
 
-    def apagar(self, i, texto):
-        self.usar(self.app, "tirar_da_lista", {"produto": texto})
+    def delete(self, i, text):
+        self.use(self.app, "tirar_da_lista", {"produto": text})
 
 
-class Tarefas:
+class Tasks:
     """Uma lista do ResolvIA."""
-    da_alexa, app = "tarefas", "resolvia"
+    from_alexa, app = "tarefas", "resolvia"
 
-    def __init__(self, usar, lista):
-        self.usar, self.lista = usar, lista
+    def __init__(self, use, item_list):
+        self.use, self.item_list = use, item_list
 
-    def itens(self):
-        r = json.loads(self.usar(self.app, "tarefas", {"lista": self.lista, "situacao": "todas", "limite": 500}))
+    def items(self):
+        r = json.loads(self.use(self.app, "tarefas", {"lista": self.item_list, "situacao": "todas", "limite": 500}))
         return {t["id"]: (t["texto"], t["situacao"] != "pendente") for t in r["tarefas"]}
 
-    def por(self, texto):
-        self.usar(self.app, "criar_tarefa", {"lista": self.lista, "texto": texto})
+    def by(self, text):
+        self.use(self.app, "criar_tarefa", {"lista": self.item_list, "texto": text})
 
-    def marcar(self, i, texto, feito):
-        self.usar(self.app, "concluir_tarefa", {"id": i, "quem": "ninguém", "concluida": feito})  # quem falou com a Alexa, ela não diz
+    def mark(self, i, text, done):
+        self.use(self.app, "concluir_tarefa", {"id": i, "quem": "ninguém", "concluida": done})  # quem falou com a Alexa, ela não diz
 
-    def renomear(self, i, texto, novo):
-        self.usar(self.app, "editar_tarefa", {"id": i, "texto": novo})
+    def rename(self, i, text, new_item):
+        self.use(self.app, "editar_tarefa", {"id": i, "texto": new_item})
 
-    def apagar(self, i, texto):
-        self.usar(self.app, "apagar_tarefa", {"id": i})
+    def delete(self, i, text):
+        self.use(self.app, "apagar_tarefa", {"id": i})
 
 
-class Casa:
+class Home:
     """opcoes: {compras, tarefas (a lista do ResolvIA)}; usar(app, ferramenta, argumentos) → o texto; publico: o endereço da casa na internet, ou "";
-    ler_compras(texto) → [(nome, comprado)]."""
+    read_shopping(texto) → [(nome, comprado)]."""
 
-    def __init__(self, pasta, opcoes, usar, publico, ler_compras, log, conta=None, converter=em_mp3, relogio=time.time):
-        self.conta = conta or alexa.Alexa(os.path.join(pasta, "alexa.json"), log)
-        self.arq = os.path.join(pasta, "alexa_listas.json")
-        self.opcoes, self.usar, self.publico, self.ler_compras, self.log, self.converter, self.relogio = opcoes, usar, publico, ler_compras, log, converter, relogio
-        self.acorda = threading.Event()
-        self._trava, self._audios, self._vistos, self._erros, self._hora = threading.Lock(), {}, {}, {}, 0
+    def __init__(self, folder, options, use, public_item, read_shopping, log, account=None, converter=as_mp3, clock=time.time):
+        self.account = account or alexa.Alexa(os.path.join(folder, "alexa.json"), log)
+        self.file = os.path.join(folder, "alexa_listas.json")
+        self.options, self.use, self.public_item, self.read_shopping, self.log, self.converter, self.clock = options, use, public_item, read_shopping, log, converter, clock
+        self.wakes = threading.Event()
+        self._lock, self._audios, self._watched_items, self._errors, self._time = threading.Lock(), {}, {}, {}, 0
         try:
-            with open(self.arq, encoding="utf-8") as f:
+            with open(self.file, encoding="utf-8") as f:
                 self._est = json.load(f)
         except (OSError, ValueError):
             self._est = {}
 
-    def ligada(self):
-        return self.conta.estado()["ligada"]
+    def is_enabled(self):
+        return self.account.state()["ligada"]
 
     # ---------- o que a tela mostra
-    def resumo(self):
+    def summary(self):
         """No estado do app: sem falar com a Amazon."""
-        e = self.conta.estado()
-        return {"ligada": e["ligada"], "conta": e["conta"], "erro": e["erro"], "listas": dict(self._erros)}
+        e = self.account.state()
+        return {"ligada": e["ligada"], "conta": e["conta"], "erro": e["erro"], "listas": dict(self._errors)}
 
-    def tela(self):
+    def screen(self):
         """As Alexas e o que está marcado nelas (os alarmes, os lembretes e os timers)."""
-        nomes = {}
-        aps = self.conta.aparelhos()
+        names = {}
+        aps = self.account.devices()
         for x in aps:
-            nomes[x["id"]] = x["nome"]
-        return {"aparelhos": [{k: x[k] for k in ("id", "nome", "tipo", "online")} for x in aps], "audio": bool(self.publico()),
-                "avisos": [dict(a, onde=nomes.get(a["aparelho"], "Alexa"), quando_txt=quando(a)) for a in self.conta.avisos() if a["ligado"] or a["tipo"] == "alarme"]}
+            names[x["id"]] = x["nome"]
+        return {"aparelhos": [{k: x[k] for k in ("id", "nome", "tipo", "online")} for x in aps], "audio": bool(self.public_item()),
+                "avisos": [dict(a, onde=names.get(a["aparelho"], "Alexa"), quando_txt=when(a)) for a in self.account.notices() if a["ligado"] or a["tipo"] == "alarme"]}
 
-    def nomes(self, ids):
-        aps = {x["id"]: x["nome"] for x in self.conta._caixas().values()}
+    def names(self, ids):
+        aps = {x["id"]: x["nome"] for x in self.account._speakers().values()}
         return [aps.get(i, "Alexa") for i in ids]
 
-    def por_nome(self, nomes):
+    def per_name(self, names):
         """Os ids das Alexas pelos nomes que a pessoa disse; None quando é a casa toda."""
-        nomes = [nomes] if isinstance(nomes, str) else nomes
-        if not nomes:
+        names = [names] if isinstance(names, str) else names
+        if not names:
             return None
-        aps, out = self.conta.aparelhos(), []
-        for n in nomes:
+        aps, out = self.account.devices(), []
+        for n in names:
             if _k(n) in ("todas", "todos", "casa toda", "casa inteira", "toda a casa"):
                 return None
             serve = [x for x in aps if _k(x["nome"]) == _k(n)] or [x for x in aps if _k(n) and _k(n) in _k(x["nome"])]
             if len(serve) != 1:
-                raise ErroAlexa(f"Não achei a Alexa «{n}». As da casa: {', '.join(x['nome'] for x in aps) or 'nenhuma'}.")
+                raise AlexaError(f"Não achei a Alexa «{n}». As da casa: {', '.join(x['nome'] for x in aps) or 'nenhuma'}.")
             out.append(serve[0]["id"])
         return out
 
     # ---------- falar e tocar
-    def dizer(self, texto, ids=None, sino=False):
+    def say(self, text, ids=None, bell=False):
         """O texto na voz da Alexa. Devolve a frase do que aconteceu."""
-        return self._foi((self.conta.anunciar if sino else self.conta.falar)(texto, ids))
+        return self._went((self.account.announce if bell else self.account.speak)(text, ids))
 
-    def _foi(self, r):
-        fora = self.nomes(r["fora"])
-        return "Enviado: " + junta(self.nomes(r["para"])) + (f". Sem internet: {junta(fora)}." if fora else "")
+    def _went(self, r):
+        outside = self.names(r["fora"])
+        return "Enviado: " + merge(self.names(r["para"])) + (f". Sem internet: {merge(outside)}." if outside else "")
 
-    def gravado(self, pcm, ids=None):
+    def written(self, pcm, ids=None):
         """A gravação da tela nas Alexas."""
-        base = self.publico()
+        base = self.public_item()
         if not base:
-            raise ErroAlexa(SEM_ENDERECO)
-        if len(pcm) < TAXA * 2 * 0.4:
-            raise ErroAlexa(NAO_OUVI)
-        mp3, nome, veio = self.converter(pcm[:MAX_PCM - MAX_PCM % 2]), secrets.token_urlsafe(12), threading.Event()
-        with self._trava:
-            agora = self.relogio()
-            vivos = [(n, x) for n, x in self._audios.items() if x[1] > agora][-(AUDIOS - 1):]
-            self._audios = dict(vivos, **{nome: (mp3, agora + AUDIO_VALE, veio)})
-        r = self.conta.tocar(f"{base}/alexa/{nome}.mp3", ids)
-        if not veio.wait(ESPERA_BUSCAR):
-            raise ErroAlexa(NAO_BUSCOU)
-        return self._foi(r)
+            raise AlexaError(NO_ADDRESS)
+        if len(pcm) < RATE * 2 * 0.4:
+            raise AlexaError(DID_NOT_HEAR)
+        mp3, name, came = self.converter(pcm[:MAX_PCM - MAX_PCM % 2]), secrets.token_urlsafe(12), threading.Event()
+        with self._lock:
+            now = self.clock()
+            alive_items = [(n, x) for n, x in self._audios.items() if x[1] > now][-(AUDIOS - 1):]
+            self._audios = dict(alive_items, **{name: (mp3, now + AUDIO_VALID, came)})
+        r = self.account.play(f"{base}/alexa/{name}.mp3", ids)
+        if not came.wait(WAIT_FETCH):
+            raise AlexaError(DID_NOT_FETCH)
+        return self._went(r)
 
-    def audio(self, nome):
+    def audio(self, name):
         """O MP3 deste nome, para a porta pública; None quando não há ou venceu."""
-        x = self._audios.get(nome)
-        if not x or x[1] <= self.relogio():
+        x = self._audios.get(name)
+        if not x or x[1] <= self.clock():
             return None
         x[2].set()
         return x[0]
 
     # ---------- as listas
-    def _lados(self):
-        o, out = self.opcoes(), []
+    def _sides(self):
+        o, out = self.options(), []
         if o["compras"]:
-            out.append((Compras(self.usar, self.ler_compras), "economia"))
+            out.append((Shopping(self.use, self.read_shopping), "economia"))
         if o["tarefas"]:
-            out.append((Tarefas(self.usar, o["tarefas"]), o["tarefas"]))
+            out.append((Tasks(self.use, o["tarefas"]), o["tarefas"]))
         return out
 
-    def _gravar(self):
-        tmp = self.arq + ".tmp"
+    def _write(self):
+        tmp = self.file + ".tmp"
         try:
             with open(tmp, "w", encoding="utf-8") as f:
                 json.dump(self._est, f, ensure_ascii=False)
-            os.replace(tmp, self.arq)
+            os.replace(tmp, self.file)
         except OSError as e:
             self.log("Alexa: não gravei as listas:", type(e).__name__)
 
-    def conferir(self, forcar=False):
+    def check(self, force=False):
         """Uma volta: o app é lido a cada minuto; a Amazon, a cada 5, ou na hora em que a lista do app mudou."""
-        lados = self._lados() if self.ligada() else []
-        for nome in [n for n in self._erros if n not in {x.da_alexa for x, _ in lados}]:
-            self._erros.pop(nome)
-        agora = self.relogio()
-        vence = forcar or agora - self._hora >= (DEPOIS_DO_ERRO if any(self._erros.values()) else CADA)
-        for lado, com in lados:
+        sides = self._sides() if self.is_enabled() else []
+        for name in [n for n in self._errors if n not in {x.from_alexa for x, _ in sides}]:
+            self._errors.pop(name)
+        now = self.clock()
+        due = force or now - self._time >= (AFTER_ERROR if any(self._errors.values()) else EACH)
+        for side, with_ in sides:
             try:
-                B = lado.itens()
-                if vence or (B != self._vistos.get(lado.da_alexa) and not self._erros.get(lado.da_alexa)):
-                    self._igualar(lado, com, B)
-                self._erros[lado.da_alexa] = ""
-            except ErroAlexa as e:
-                self._deu_erro(lado, str(e))
+                B = side.items()
+                if due or (B != self._watched_items.get(side.from_alexa) and not self._errors.get(side.from_alexa)):
+                    self._equalize(side, with_, B)
+                self._errors[side.from_alexa] = ""
+            except AlexaError as e:
+                self._errored(side, str(e))
             except Exception as e:  # noqa: BLE001  (o app fora do ar ou uma resposta de outra versão: tenta na próxima)
-                self._deu_erro(lado, f"O {'EconomIA' if lado.app == 'economia' else 'ResolvIA'} não respondeu.", type(e).__name__)
-        if vence:
-            self._hora = agora
+                self._errored(side, f"O {'EconomIA' if side.app == 'economia' else 'ResolvIA'} não respondeu.", type(e).__name__)
+        if due:
+            self._time = now
 
-    def _deu_erro(self, lado, frase, detalhe=""):
-        if self._erros.get(lado.da_alexa) != frase:
-            self.log(f"Alexa, lista de {lado.da_alexa}: {frase}", detalhe)
-        self._erros[lado.da_alexa] = frase
+    def _errored(self, side, sentence, detail=""):
+        if self._errors.get(side.from_alexa) != sentence:
+            self.log(f"Alexa, lista de {side.from_alexa}: {sentence}", detail)
+        self._errors[side.from_alexa] = sentence
 
-    def _igualar(self, lado, com, B):
-        A = {i["id"]: (i["texto"], i["feito"]) for i in self.conta.itens(lado.da_alexa)}
-        est = self._est.get(lado.da_alexa)
-        if not est or est.get("com") != com:
-            est = {"com": com, "pares": [], "sumiu": 0}
-        pares, faz = comparar(est["pares"], A, B)
+    def _equalize(self, side, with_, B):
+        A = {i["id"]: (i["texto"], i["feito"]) for i in self.account.items(side.from_alexa)}
+        est = self._est.get(side.from_alexa)
+        if not est or est.get("com") != with_:
+            est = {"com": with_, "pares": [], "sumiu": 0}
+        pairs, does = compare(est["pares"], A, B)
         # sumiu quase tudo de um lado: pode ser uma resposta pela metade. Só apaga do outro se continuar assim na terceira volta
-        some = [x for x in faz if x[1] == "apagar"]
-        muito = len(some) > 3 and len(some) * 2 > len(pares)
-        est["sumiu"] = est.get("sumiu", 0) + 1 if muito else 0
-        if muito and est["sumiu"] < 3:
-            faz = [x for x in faz if x[1] != "apagar"]
-        novos, na_amazon = [], 0
+        some = [x for x in does if x[1] == "apagar"]
+        much = len(some) > 3 and len(some) * 2 > len(pairs)
+        est["sumiu"] = est.get("sumiu", 0) + 1 if much else 0
+        if much and est["sumiu"] < 3:
+            does = [x for x in does if x[1] != "apagar"]
+        new_ones, in_amazon = [], 0
         try:
-            for onde, verbo, p, v in faz:
-                if onde == "alexa":
-                    if na_amazon >= POR_VOLTA:
+            for where, verb_word, p, v in does:
+                if where == "alexa":
+                    if in_amazon >= AROUND:
                         continue
-                    na_amazon += 1
+                    in_amazon += 1
                 try:
-                    if self._fazer(lado, onde, verbo, p, v, A, B, pares):
-                        novos.append(p)
-                except ErroFerramenta as e:  # o app não quis: fica como cada lado está, sem pedir de novo a cada volta
-                    self.log(f"Alexa, lista de {lado.da_alexa}: o módulo não aceitou {verbo}:", str(e)[:200])
+                    if self._make(side, where, verb_word, p, v, A, B, pairs):
+                        new_ones.append(p)
+                except ToolError as e:  # o app não quis: fica como cada lado está, sem pedir de novo a cada volta
+                    self.log(f"Alexa, lista de {side.from_alexa}: o módulo não aceitou {verb_word}:", str(e)[:200])
                     a, b = A.get(p["a"]), B.get(p["b"])
                     if a and b:
                         p.update(na=_k(a[0]), nb=_k(b[0]), fa=a[1], fb=b[1])
-                    elif verbo == "apagar":
-                        pares.remove(p)
+                    elif verb_word == "apagar":
+                        pairs.remove(p)
                     else:
-                        pares.append(p)
-                except ErroAlexa as e:
-                    if str(e) not in (alexa.SEM_ITEM, alexa.MUDOU, alexa.ITEM_LONGO):  # o deste item: os outros seguem
+                        pairs.append(p)
+                except AlexaError as e:
+                    if str(e) not in (alexa.NO_ITEM, alexa.CHANGED, alexa.LONG_ITEM):  # o deste item: os outros seguem
                         raise
-            if novos:
-                self._achar(lado, novos, {p["b"] for p in pares})
+            if new_ones:
+                self._find(side, new_ones, {p["b"] for p in pairs})
         finally:
-            self._est[lado.da_alexa] = dict(est, pares=pares)
-            self._gravar()
-        self._vistos[lado.da_alexa] = lado.itens() if faz else B
+            self._est[side.from_alexa] = dict(est, pares=pairs)
+            self._write()
+        self._watched_items[side.from_alexa] = side.items() if does else B
 
-    def _fazer(self, lado, onde, verbo, p, v, A, B, pares):
+    def _make(self, side, where, verb_word, p, v, A, B, pairs):
         """Uma mudança; o par só guarda o que deu certo, e o resto volta na próxima. True: entrou no app e falta saber com que id."""
-        if onde == "app":
-            texto = B.get(p["b"], ("",))[0]
-            if verbo == "por":
-                lado.por(v[:1].upper() + v[1:])  # a Alexa escreve tudo em minúsculas
+        if where == "app":
+            text = B.get(p["b"], ("",))[0]
+            if verb_word == "por":
+                side.by(v[:1].upper() + v[1:])  # a Alexa escreve tudo em minúsculas
                 if p["b"]:
                     return False
-                pares.append(p)
+                pairs.append(p)
                 return True
-            if verbo == "apagar":
-                lado.apagar(p["b"], texto)
-                pares.remove(p)
-            elif verbo == "renomear":
-                lado.renomear(p["b"], texto, v)
+            if verb_word == "apagar":
+                side.delete(p["b"], text)
+                pairs.remove(p)
+            elif verb_word == "renomear":
+                side.rename(p["b"], text, v)
                 p["na"] = p["nb"] = _k(v)
-                if lado.app == "economia":  # lá o id é o nome
+                if side.app == "economia":  # lá o id é o nome
                     p["b"] = _k(v)
             else:
-                lado.marcar(p["b"], texto, v)
+                side.mark(p["b"], text, v)
                 p["fa"] = p["fb"] = v
             return False
-        if verbo == "por":
-            r = self.conta.por(lado.da_alexa, v)
+        if verb_word == "por":
+            r = self.account.by(side.from_alexa, v)
             if r:
-                pares.append(dict(p, a=r["id"], na=_k(r["texto"] or v)))
-        elif verbo == "apagar":
-            self.conta.apagar(lado.da_alexa, p["a"])
-            pares.remove(p)
-        elif verbo == "renomear":
-            self.conta.renomear(lado.da_alexa, p["a"], v)
+                pairs.append(dict(p, a=r["id"], na=_k(r["texto"] or v)))
+        elif verb_word == "apagar":
+            self.account.delete(side.from_alexa, p["a"])
+            pairs.remove(p)
+        elif verb_word == "renomear":
+            self.account.rename(side.from_alexa, p["a"], v)
             p["na"] = p["nb"] = _k(v)
         else:
-            self.conta.marcar(lado.da_alexa, p["a"], v)
+            self.account.mark(side.from_alexa, p["a"], v)
             p["fa"] = p["fb"] = v
         return False
 
-    def _achar(self, lado, novos, ja):
+    def _find(self, side, new_ones, already):
         """O id que o app deu ao que acabou de entrar, pelo nome."""
-        por_nome = {_k(t): i for i, (t, feito) in lado.itens().items() if i not in ja and not feito}
-        for p in novos:
-            p["b"] = por_nome.pop(p["na"], "")
+        per_name = {_k(t): i for i, (t, done) in side.items().items() if i not in already and not done}
+        for p in new_ones:
+            p["b"] = per_name.pop(p["na"], "")
 
-    def laco(self):
+    def loop(self):
         while True:
             try:
-                self.conferir(self.acorda.is_set())
+                self.check(self.wakes.is_set())
             except Exception as e:  # noqa: BLE001
                 self.log("Alexa: a volta das listas falhou:", type(e).__name__)
-            self.acorda.clear()
-            self.acorda.wait(VOLTA)
+            self.wakes.clear()
+            self.wakes.wait(RETURN)
 
 
-def junta(nomes):
-    return nomes[0] if len(nomes) == 1 else ", ".join(nomes[:-1]) + " e " + nomes[-1] if nomes else ""
+def merge(names):
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " e " + names[-1] if names else ""
 
 
-def quando(a):
+def when(a):
     """«07:00 · segunda e quarta», «amanhã às 07:00» fica com a tela; aqui, a hora e os dias."""
     d = a["repete"]
-    dias = "" if d == [] else "repete" if d is None else "todos os dias" if len(d) == 7 else "dias úteis" if d == [0, 1, 2, 3, 4] else "fim de semana" if d == [5, 6] else junta([DIAS[x] for x in d])
-    dia = f"{a['quando'][8:10]}/{a['quando'][5:7]}" if a["quando"] and not dias else ""
-    return " · ".join(x for x in (a["hora"], dias or dia) if x)
+    days = "" if d == [] else "repete" if d is None else "todos os dias" if len(d) == 7 else "dias úteis" if d == [0, 1, 2, 3, 4] else "fim de semana" if d == [5, 6] else merge([DAYS[x] for x in d])
+    day = f"{a['quando'][8:10]}/{a['quando'][5:7]}" if a["quando"] and not days else ""
+    return " · ".join(x for x in (a["hora"], days or day) if x)
 
 
-def hora_de(texto):
-    """«7:30», «7h», «07h30» → (7, 30); ErroAlexa no que não é hora."""
-    m = HORA.fullmatch(str(texto or "").strip().lower())
+def time_of(text):
+    """«7:30», «7h», «07h30» → (7, 30); AlexaError no que não é hora."""
+    m = HOUR.fullmatch(str(text or "").strip().lower())
     if not m:
-        raise ErroAlexa(alexa.HORA_RUIM)
+        raise AlexaError(alexa.BAD_HOUR)
     return int(m.group(1)), int(m.group(2) or 0)

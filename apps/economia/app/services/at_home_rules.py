@@ -1,80 +1,80 @@
-"""O que a lista pede e a casa já tem, pelos itens do InventarIA; e o que a escola não pode pedir. acha(pedido, itens, consumiveis, hoje):
+"""O que a lista pede e a casa já tem, pelos itens do InventarIA; e o que a escola não pode pedir. finds(pedido, itens, consumiveis, hoje):
 {"txt", "quais"} ou None; escola(produto): material de uso coletivo, que a Lei 12.886/2013 deixa por conta da escola."""
 import re
 import unicodedata
 
-VAZIAS = {"x", "n", "de", "da", "do", "das", "dos", "com", "para", "pra", "e", "em", "a", "o", "as", "os", "um", "uma", "no", "na"}
-MEDIDA = re.compile(r"\b\d+(?: \d+)?(?: ?(?:kg|g|mg|ml|l|lts?|litros?|cm|mm|m|metros?|un|unidades?|folhas?|pacotes?|caixas?|pares|par|w|v|x))?\b")
-FOLGA = 7  # o consumível que acaba em uma semana já é para comprar
+BLANKS = {"x", "n", "de", "da", "do", "das", "dos", "com", "para", "pra", "e", "em", "a", "o", "as", "os", "um", "uma", "no", "na"}
+MEASUREMENT = re.compile(r"\b\d+(?: \d+)?(?: ?(?:kg|g|mg|ml|l|lts?|litros?|cm|mm|m|metros?|un|unidades?|folhas?|pacotes?|caixas?|pares|par|w|v|x))?\b")
+SLACK = 7  # o consumível que acaba em uma semana já é para comprar
 # as palavras dos cômodos que enganam: terminam sem «a», mas são «a garagem», «a suíte»
-FEMININAS = {"garagem", "suite", "area", "torre", "parede", "estante", "lavanderia"}
-ESCOLA = re.compile(
+FEMININE = {"garagem", "suite", "area", "torre", "parede", "estante", "lavanderia"}
+SCHOOL = re.compile(
     r"\balcool\b|\balgodao\b|\bpape(?:l|is) (?:higienico|toalha)|\bguardanapos?\b|\bdescartave(?:l|is)\b"
     r"|\b(?:detergente|desinfetante|agua sanitaria|sabao|limpador|multiuso|saco(?:s)? (?:de|para) lixo|materia(?:l|is) de limpeza)\b"
     r"|\b(?:caneta|canetao|pincel|pinceis|marcador)\w* .*\b(?:lousa|quadro)\b|\bgiz (?:de|para) (?:lousa|quadro)\b|\b(?:cartucho|tonn?er)s?\b"
     r"|^fitas?$|\bfitas? (?:adesiva|crepe|dupla|durex|larga|transparente)|\bdurex\b")
-LISTA_ESCOLAR = re.compile(r"\bmateria(?:l|is) escolar|\blista (?:escolar|da escola|de materia(?:l|is))")
+SCHOOL_LIST = re.compile(r"\bmateria(?:l|is) escolar|\blista (?:escolar|da escola|de materia(?:l|is))")
 
 
-def simples(s):
+def simple(s):
     s = unicodedata.normalize("NFD", str(s or "").lower())
     return " ".join(re.sub(r"[^a-z0-9]+", " ", "".join(c for c in s if unicodedata.category(c) != "Mn")).split())
 
 
-def _um(p):
+def _one(p):
     """A palavra no singular, o bastante para comparar: «pincéis» e «pincel», «botões» e «botão», «tesouras» e «tesoura»."""
-    for fim, troca in (("oes", "ao"), ("aes", "ao"), ("eis", "el"), ("ais", "al"), ("ns", "m"), ("res", "r"), ("zes", "z")):
-        if len(p) > len(fim) + 1 and p.endswith(fim):
-            return p[:-len(fim)] + troca
+    for end, swap in (("oes", "ao"), ("aes", "ao"), ("eis", "el"), ("ais", "al"), ("ns", "m"), ("res", "r"), ("zes", "z")):
+        if len(p) > len(end) + 1 and p.endswith(end):
+            return p[:-len(end)] + swap
     return p[:-1] if len(p) > 3 and p.endswith("s") else p
 
 
-def palavras(nome):
+def words(name):
     """As palavras que dizem o que é, sem a medida nem a quantidade: «Fita crepe 18 mm × 50 m» é [fita, crepe]."""
-    return [_um(p) for p in MEDIDA.sub(" ", simples(nome)).split() if p not in VAZIAS]
+    return [_one(p) for p in MEASUREMENT.sub(" ", simple(name)).split() if p not in BLANKS]
 
 
-def bate(pedido, nome):
+def matches(request, name):
     """O nome começa pela mesma palavra (o que a coisa é), e um dos dois diz tudo o que o outro diz: «Fita crepe» e «Fita crepe Lume».
     O da casa com uma palavra só não serve para um pedido mais certo («Caneta» não é a «Caneta para lousa»)."""
-    a, b = palavras(pedido), palavras(nome)
+    a, b = words(request), words(name)
     if not a or not b or a[0] != b[0]:
         return False
     return set(a) <= set(b) or (len(set(b)) > 1 and set(b) <= set(a))
 
 
-def no(comodo):
+def no(room):
     """«no Escritório», «na Sala», «em Bens»."""
-    p = (simples(comodo).split() or [""])[0]
-    return ("em " if p == "bens" else "na " if p.endswith("a") or p in FEMININAS else "no ") + comodo
+    p = (simple(room).split() or [""])[0]
+    return ("em " if p == "bens" else "na " if p.endswith("a") or p in FEMININE else "no ") + room
 
 
-def _lugares(comodos):
-    cs = list(dict.fromkeys(c for c in comodos if c))
+def _places(rooms):
+    cs = list(dict.fromkeys(c for c in rooms if c))
     return "" if not cs else no(cs[0]) if len(cs) == 1 else f"{no(cs[0])} e {no(cs[1])}" if len(cs) == 2 else f"{no(cs[0])} e em mais {len(cs) - 1} cômodos"
 
 
-def acha(pedido, itens, consumiveis=(), daqui=""):
+def finds(request, items, consumables=(), from_here=""):
     """itens: [{nome, onde, q?}] (q: quantos, desde o InventarIA); consumiveis: os da Reposição, com o dura_ate; daqui: o dia
      (AAAA-MM-DD) até onde o consumível tem de durar para contar. {"txt": «Tem 2, no Escritório», "quais": os nomes, se dizem mais}."""
-    cs = [c for c in consumiveis if str(c.get("dura_ate") or "") >= (daqui or "9") and bate(pedido, c.get("nome"))]
+    cs = [c for c in consumables if str(c.get("dura_ate") or "") >= (from_here or "9") and matches(request, c.get("nome"))]
     if cs:
         c = max(cs, key=lambda x: x["dura_ate"])
-        onde, ate = _lugares([c.get("comodo")]), c["dura_ate"]
-        achou, txt = [c], f"Tem em casa{', ' + onde + ',' if onde else ''} e dura até {ate[8:10]}/{ate[5:7]}"
+        where, until = _places([c.get("comodo")]), c["dura_ate"]
+        did_find, txt = [c], f"Tem em casa{', ' + where + ',' if where else ''} e dura até {until[8:10]}/{until[5:7]}"
     else:
-        achou = [x for x in itens if bate(pedido, x["nome"])]
-        if not achou:
+        did_find = [x for x in items if matches(request, x["nome"])]
+        if not did_find:
             return None
-        onde = _lugares([x.get("onde") for x in achou])
-        txt = (f"Tem {sum(x['q'] for x in achou)}" if all(x.get("q") for x in achou) else "Tem em casa") + (f", {onde}" if onde else "")
-    nomes = list(dict.fromkeys(x["nome"] for x in achou if simples(x["nome"]) != simples(pedido)))
-    return {"txt": txt, "quais": nomes[0] if len(nomes) == 1 else f"{nomes[0]} e {nomes[1]}" if len(nomes) == 2 else f"{nomes[0]}, {nomes[1]} e mais {len(nomes) - 2}" if nomes else ""}
+        where = _places([x.get("onde") for x in did_find])
+        txt = (f"Tem {sum(x['q'] for x in did_find)}" if all(x.get("q") for x in did_find) else "Tem em casa") + (f", {where}" if where else "")
+    names = list(dict.fromkeys(x["nome"] for x in did_find if simple(x["nome"]) != simple(request)))
+    return {"txt": txt, "quais": names[0] if len(names) == 1 else f"{names[0]} e {names[1]}" if len(names) == 2 else f"{names[0]}, {names[1]} e mais {len(names) - 2}" if names else ""}
 
 
-def escola(produto):
-    return bool(ESCOLA.search(simples(produto)))
+def school(product):
+    return bool(SCHOOL.search(simple(product)))
 
 
-def lista_escolar(texto):
-    return bool(LISTA_ESCOLAR.search(simples(texto)))
+def school_list(text):
+    return bool(SCHOOL_LIST.search(simple(text)))

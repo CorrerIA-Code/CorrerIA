@@ -10,19 +10,19 @@ import { ChatMixin } from "../frontend/src/screens/chat-panel.js";
 import { F } from "../frontend/src/helpers/util.js";
 const { nothing } = await import("../frontend/vendor/lit-all.min.js");
 
-const CASA = { id: "todo.casa", name: "Casa", features: F.CREATE | F.DUE_DATE, items: [
+const HOME = { id: "todo.casa", name: "Casa", features: F.CREATE | F.DUE_DATE, items: [
   { uid: "1", summary: "Pagar a luz", status: "needs_action", due: "2020-01-05" },
   { uid: "2", summary: "Trocar o filtro", status: "needs_action" },
   { uid: "3", summary: "Lavar a louça", status: "completed" },
 ] };
-const MERCADO = { id: "todo.mercado", name: "Mercado", features: F.CREATE, items: [{ uid: "4", summary: "Leite", status: "needs_action" }] };
-const OCULTA = { id: "todo.oculta", name: "Oculta", features: F.CREATE, hidden: true, items: [{ uid: "5", summary: "Segredo", status: "needs_action" }] };
+const GROCERY = { id: "todo.mercado", name: "Mercado", features: F.CREATE, items: [{ uid: "4", summary: "Leite", status: "needs_action" }] };
+const HIDDEN_ONE = { id: "todo.oculta", name: "Oculta", features: F.CREATE, hidden: true, items: [{ uid: "5", summary: "Segredo", status: "needs_action" }] };
 
 const Panel = hostOf(ChatMixin);
 const panel = ({ view = { name: "home" }, app = {}, on = {}, noDue = false } = {}) => {
   const p = new Panel(fakeHass());
   Object.assign(p._app_, app);
-  const all = [noDue ? { ...CASA, noDue: true } : CASA, MERCADO, OCULTA];
+  const all = [noDue ? { ...HOME, noDue: true } : HOME, GROCERY, HIDDEN_ONE];
   p._view = () => view;
   p._visible = () => all.filter((l) => !l.hidden);
   p._list = (id) => all.find((l) => l.id === id) || null;
@@ -40,9 +40,9 @@ describe("chat context: the same as the screen", () => {
   it("the visible lists, the pending items only, with the count", () => {
     const c = panel()._chatContext();
     assert.deepEqual(c.listas.map((l) => l.nome), ["Casa", "Mercado"], "no hidden list");
-    const casa = c.listas[0];
-    assert.equal(casa.pendentes, 2);
-    assert.deepEqual(casa.itens.map((i) => i.texto), ["Pagar a luz", "Trocar o filtro"], "no done item");
+    const home = c.listas[0];
+    assert.equal(home.pendentes, 2);
+    assert.deepEqual(home.itens.map((i) => i.texto), ["Pagar a luz", "Trocar o filtro"], "no done item");
   });
   it("the open list first, also a hidden one", () => {
     const c = panel({ view: { name: "list", id: "todo.oculta" } })._chatContext();
@@ -76,21 +76,21 @@ describe("chat: who uses and whose (2.75.0)", () => {
     p.hass.user = { name: "Beto Exemplo" };
     p._pts = { placar: { eu: "Beto" } };
     p._ruleFor = (listId, item) => (item.summary === "Trocar o filtro" ? { days: 30 } : null);
-    CASA.owner = "Ana";
-    CASA.items[1].description = "o do\n  ar da sala";
+    HOME.owner = "Ana";
+    HOME.items[1].description = "o do\n  ar da sala";
     try {
       const c = p._chatContext();
       assert.equal(c.eu, "Beto");
-      const casa = c.listas[0];
-      assert.equal(casa.de, "Ana");
-      assert.equal(casa.concluidas, 1);
-      assert.deepEqual(casa.concluidas_itens, ["Lavar a louça"]);
-      assert.deepEqual(casa.itens.map((i) => [i.texto, i.notas, i.repete]), [["Pagar a luz", "", ""], ["Trocar o filtro", "o do ar da sala", "volta 30 dias depois de concluída"]]);
+      const home = c.listas[0];
+      assert.equal(home.de, "Ana");
+      assert.equal(home.concluidas, 1);
+      assert.deepEqual(home.concluidas_itens, ["Lavar a louça"]);
+      assert.deepEqual(home.itens.map((i) => [i.texto, i.notas, i.repete]), [["Pagar a luz", "", ""], ["Trocar o filtro", "o do ar da sala", "volta 30 dias depois de concluída"]]);
       p._pts = null;
       assert.equal(p._chatContext().eu, "Beto Exemplo", "without the placar: the name of the login");
     } finally {
-      delete CASA.owner;
-      delete CASA.items[1].description;
+      delete HOME.owner;
+      delete HOME.items[1].description;
     }
   });
 });
@@ -317,24 +317,24 @@ describe("chat: what is kept, the window and the clip", () => {
     p.renderRoot = { querySelector: () => null };
     const added = [];
     p._chatAddFiles = (l) => added.push(l.map((f) => f.name));
-    const ouvidos = [];
+    const heard = [];
     const add = globalThis.document.addEventListener;
-    globalThis.document.addEventListener = (tipo, fn) => ouvidos.push([tipo, fn]);
+    globalThis.document.addEventListener = (kind, fn) => heard.push([kind, fn]);
     try {
       p._openChat();
       p._openChat();
     } finally {
       globalThis.document.addEventListener = add;
     }
-    assert.deepEqual(ouvidos.map((o) => o[0]), ["paste", "keydown"], "one of each, once");
+    assert.deepEqual(heard.map((o) => o[0]), ["paste", "keydown"], "one of each, once");
     // o F3 de novo fecha a Conversa, pelo mesmo _closeSheet do X
-    let fechou = 0;
-    const fechar = p._closeSheet;
-    p._closeSheet = () => fechou++;
+    let didClose = 0;
+    const close = p._closeSheet;
+    p._closeSheet = () => didClose++;
     const f3 = (o = {}) => { const e = { key: "F3", n: 0, preventDefault() { this.n++; }, stopPropagation() { this.n++; }, ...o }; p._f3(e); return e.n; };
     assert.deepEqual([{ key: "F2" }, { shiftKey: true }, { ctrlKey: true }, { altKey: true }, { metaKey: true }, { repeat: true }, { defaultPrevented: true }].map(f3), [0, 0, 0, 0, 0, 0, 0]);
-    assert.deepEqual([f3(), fechou], [2, 1], "open: closes, like its X");
-    p._closeSheet = fechar;
+    assert.deepEqual([f3(), didClose], [2, 1], "open: closes, like its X");
+    p._closeSheet = close;
     const ev = () => ({ clipboardData: { files: [{ name: "image.png", type: "image/png" }] }, preventDefault() {} });
     p._colar(ev());
     assert.deepEqual(added, [["image.png"]]);
@@ -346,7 +346,7 @@ describe("chat: what is kept, the window and the clip", () => {
     p._colar({ clipboardData: { files: [] }, preventDefault() {} });
     p._sheet = null;
     p._colar(ev());
-    assert.deepEqual([f3(), fechou], [0, 1], "closed: the F3 is the keyboard-keys.js's (it opens the Conversa)");
+    assert.deepEqual([f3(), didClose], [0, 1], "closed: the F3 is the keyboard-keys.js's (it opens the Conversa)");
     assert.equal(added.length, 1, "busy, listening, only a text or the Conversa closed: nothing");
   });
 

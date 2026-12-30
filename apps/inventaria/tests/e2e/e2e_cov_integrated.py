@@ -1,11 +1,11 @@
 """Cobertura da tela: as Integrações das Configurações (Google Cloud Vision, SerpApi e
-SI5 Global) e o cartão Cotas das integrações dos Gráficos: a chave salva, testada e apagada, a chave guardada que não aparece,
+SI5 Global) e o cartão Limites das integrações dos Gráficos: a chave salva, testada e apagada, a chave guardada que não aparece,
 o teste que falha, a cota perto do limite e a conta que veio pela metade. O servidor é trocado por dentro (o window.F):
 nenhuma chave de verdade e nada sai para a internet."""
 from e2e_lib import INV_FAKE, main
 
-CHAVE = "chave-inventada"
-OCULTA = "••••••••••••••••"
+KEY = "chave-inventada"
+HIDDEN_ONE = "••••••••••••••••"
 # (o serviço no servidor, o começo dos ids, o nome na tela, o que falta)
 SERV = [("vision", "vis", "Google Cloud Vision", "Cole a chave do Google Cloud Vision."),
         ("serpapi", "serp", "SerpApi", "Cole a chave do SerpApi."),
@@ -15,8 +15,8 @@ SERV = [("vision", "vis", "Google Cloud Vision", "Cole a chave do Google Cloud V
 async def body(r, p):
     r.start(search=False)
     b = await r.browser(p)
-    ctx, pg = await r.page(b, "pc", "dark", sem_csp=True)
-    await r.por_dentro(pg, "#/", "#view")
+    ctx, pg = await r.page(b, "pc", "dark", without_csp=True)
+    await r.on_the_inside(pg, "#/", "#view")
     r.check(await pg.evaluate(INV_FAKE), "a API trocada por dentro")
 
     async def js(expr, arg=None):
@@ -34,9 +34,9 @@ async def body(r, p):
     r.eq(await js("return ['vis', 'serp', 'si5'].map(st)"), [["", "Desligado."]] * 3, "sem chave: as três desligadas")
     r.eq(await js("return document.querySelectorAll('#view [data-api-act$=\"-del\"], #view .api-cota').length"), 0, "sem chave não há o Apagar nem a cota")
 
-    for serv, ini, nome, falta in SERV:
+    for serv, ini, name, missing in SERV:
         # Salvar sem digitar: diz o que falta e não chama o servidor
-        r.eq(await js("Flimpa(); await act(arg + '-save'); return [st(arg), __H.length]", ini), [["bad", falta], 0], f"{nome}: Salvar sem a chave diz o que falta")
+        r.eq(await js("Flimpa(); await act(arg + '-save'); return [st(arg), __H.length]", ini), [["bad", missing], 0], f"{name}: Salvar sem a chave diz o que falta")
         # Salvar e testar: a chave vai sem os espaços; a cota que o teste trouxe aparece
         r.eq(await js("""const [serv, ini, chave] = arg; const res = []; let foi = null, testou = null;
             const cota = serv === 'serpapi' ? { mes: 250, usadas: 180, restam: 70 } : { limite: 200, usadas: 190, restam: 10 };
@@ -47,9 +47,9 @@ async def body(r, p):
             res.push(foi[serv].key, testou.servico, st(ini));
             const c = document.querySelector('#' + ini + '-st').parentElement.querySelector('.api-cota');
             res.push(c.className, c.querySelector('.api-cota-v').textContent, c.querySelector('.api-cota-r').textContent);
-            return res""", [serv, ini, CHAVE]),
-             [CHAVE, serv, ["ok", "Funcionou."], *(["api-cota aviso", "180 de 250 buscas", "restam 70"] if serv == "serpapi"
-              else ["api-cota erro", f"190 de 200 {'fotos' if serv == 'vision' else 'consultas'}", "restam 10"])], f"{nome}: salva, testa e mostra a cota")
+            return res""", [serv, ini, KEY]),
+             [KEY, serv, ["ok", "Funcionou."], *(["api-cota aviso", "180 de 250 buscas", "restam 70"] if serv == "serpapi"
+              else ["api-cota erro", f"190 de 200 {'fotos' if serv == 'vision' else 'consultas'}", "restam 10"])], f"{name}: salva, testa e mostra a cota")
         # a chave guardada não aparece: some ao focar, volta ao sair sem digitar; Salvar com ela só testa
         r.eq(await js("""const [ini, oculta] = arg; const k = document.querySelector('#' + ini + '-key'), res = [k.value === oculta];
             k.focus(); res.push(k.value); k.blur(); res.push(k.value === oculta);
@@ -60,16 +60,16 @@ async def body(r, p):
             const cota = serv => serv === 'serp' ? { mes: 250, usadas: 10 } : { limite: 100, usadas: 5 };
             F('POST', '^api/integracoes/testar$', { ok: true, msg: 'Certo.', cota: cota(ini) }); await act(ini + '-test');
             res.push(st(ini), document.querySelector('#' + ini + '-st').parentElement.querySelector('.api-cota-r').textContent);
-            return res""", [ini, OCULTA]),
+            return res""", [ini, HIDDEN_ONE]),
              [True, "", True, "x", "x", ["POST api/integracoes/testar"], ["bad", "Sem resposta."], ["POST api/integracoes/testar"], ["bad", "Sem resposta."],
               ["bad", "Sem internet."], ["bad", "Sem internet."], ["ok", "Certo."], "restam 240" if ini == "serp" else "restam 95"],
-             f"{nome}: a chave guardada fica escondida, e o Testar diz o que veio")
+             f"{name}: a chave guardada fica escondida, e o Testar diz o que veio")
         # Apagar: o servidor que recusa não apaga; depois apaga e a tela volta ao desligado
         r.eq(await js("""const [serv, ini] = arg; const res = [];
             F('PUT', '^api/integracoes$', { __erro: 'O disco está cheio.' }); await act(ini + '-del'); res.push(ultimo(), !!document.querySelector('[data-api-act="' + ini + '-del"]'));
             let foi = null; F('PUT', '^api/integracoes$', (b) => { foi = b; return vazio; }); await act(ini + '-del');
             res.push(foi[serv], ultimo(), !!document.querySelector('[data-api-act="' + ini + '-del"]'), st(ini)); return res""", [serv, ini]),
-             ["O disco está cheio.", True, None, f"Chave d{'a' if serv == 'si5' else 'o'} {nome} apagada.", False, ["", "Desligado."]], f"{nome}: apagar a chave")
+             ["O disco está cheio.", True, None, f"Chave d{'a' if serv == 'si5' else 'o'} {name} apagada.", False, ["", "Desligado."]], f"{name}: apagar a chave")
 
     # -- o SerpApi: onde ele é usado, uma chave de cada vez
     r.eq(await js("""const res = []; let foi;
@@ -90,17 +90,17 @@ async def body(r, p):
         const v = document.querySelector('[data-slot="vision-panel"]'); return [v.textContent.includes('Fora do ar.') || /não/i.test(v.textContent), /Carregando/.test(v.textContent)]"""),
          [True, False], "as integrações que não carregaram não ficam no Carregando…")
 
-    # -- Gráficos › Cotas das integrações
-    linhas = """const linhas = () => [...document.querySelectorAll('#g-cotas .vis-bar li')].map((l) => [l.className, l.querySelector('.vis-b-l span').textContent, l.querySelector('b').textContent, l.querySelector('small').textContent]);
+    # -- Gráficos › Limites das integrações
+    rows = """const linhas = () => [...document.querySelectorAll('#g-cotas .vis-bar li')].map((l) => [l.className, l.querySelector('.vis-b-l span').textContent, l.querySelector('b').textContent, l.querySelector('small').textContent]);
         const lead = () => { const s = document.querySelector('#g-cotas .lead'); return s && s.textContent.trim(); };"""
-    r.eq(await js(linhas + """window.INTEG = vazio; F('GET', '^api/integracoes$', () => INTEG); window.mostra = (j) => { INTEG = j; T.renderExtApis(j); }; mostra(vazio); location.hash = '#/graficos'; await ate(() => T.base.name === 'charts'); await dorme(150); const res = [!!document.querySelector('#g-cotas')];
+    r.eq(await js(rows + """window.INTEG = vazio; F('GET', '^api/integracoes$', () => INTEG); window.mostra = (j) => { INTEG = j; T.renderExtApis(j); }; mostra(vazio); location.hash = '#/graficos'; await ate(() => T.base.name === 'charts'); await dorme(150); const res = [!!document.querySelector('#g-cotas')];
         // a primeira chave: o cartão aparece; as cotas padrão de cada serviço
         mostra({ vision: { tem_chave: true }, serpapi: { tem_chave: true }, si5: { tem_chave: true } }); res.push(lead(), linhas());
         return res"""),
          [False, "3 integrações configuradas.", [["", "Google Cloud Vision", "0/1.000", "restam 1.000 fotos no mês"],
           ["", "SerpApi (Google Shopping e Imagens)", "Ligado", "Toque em Testar em Configurações › Integrações para ver o limite."], ["", "SI5 Global (códigos de barras)", "Ligado", "Toque em Testar em Configurações › Integrações para ver o limite."]]],
          "Gráficos: as cotas aparecem com a primeira chave, no limite de cada serviço")
-    r.eq(await js(linhas + """const res = []; const sec = document.querySelector('#g-cotas'); sec.classList.add('fechada');
+    r.eq(await js(rows + """const res = []; const sec = document.querySelector('#g-cotas'); sec.classList.add('fechada');
         // a conta que veio pela metade (sem o que resta) sai da conta; a perto do limite vem primeiro; o cartão fechado continua fechado
         mostra({ vision: { tem_chave: true, cota: { usadas: 100, limite: 1000 } }, serpapi: { tem_chave: true, cota: { mes: 250, usadas: 225 } }, si5: { tem_chave: true, cota: { usadas: 3, limite: 30 } } });
         res.push(lead(), linhas(), document.querySelector('#g-cotas').classList.contains('fechada'));
@@ -119,9 +119,9 @@ async def body(r, p):
     await ctx.close()
 
     # -- a prévia da tela (sem Home Assistant): nada é salvo
-    ctx, pg = await r.page(b, "pc", "dark", sem_csp=True, init="""window.INV_PREVIEW = true; window.INV_BACKEND = async (m, p, b) => {
+    ctx, pg = await r.page(b, "pc", "dark", without_csp=True, init="""window.INV_PREVIEW = true; window.INV_BACKEND = async (m, p, b) => {
         const x = await fetch(p, { method: m, headers: b ? { 'Content-Type': 'application/json' } : {}, body: b ? JSON.stringify(b) : undefined }); return x.json(); };""")
-    await r.por_dentro(pg, "#/config/integracoes", "#si5-st")
+    await r.on_the_inside(pg, "#/config/integracoes", "#si5-st")
     r.check(await pg.evaluate(INV_FAKE), "a prévia, com a API trocada por dentro")
     r.eq(await js("""const st = (x) => document.querySelector('#' + x + '-st').textContent; const res = [['vis', 'serp', 'si5'].map(st)];
         __H.length = 0; document.querySelector('#view [data-api-act="vis-save"]').click(); await dorme(60); res.push(ultimo());

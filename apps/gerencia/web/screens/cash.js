@@ -1,181 +1,181 @@
 /* O Caixa: o mês, os filtros, o Selecionar e as linhas. */
-import { nadaAchado } from "../api/server.js";
+import { nothingFound } from "../api/server.js";
 import { ic } from "../components/date-field.js";
-import { cabecalho } from "../components/header.js";
-import { linhaCodigo } from "../components/payment-code.js";
-import { dobraTxt, temTudo } from "../components/search.js";
-import { abrirFolha, confirmar, fecharFolha } from "../components/sheet.js";
+import { header } from "../components/header.js";
+import { codeRow } from "../components/payment-code.js";
+import { foldTxt, hasAll } from "../components/search.js";
+import { openSheet, confirm, closeSheet } from "../components/sheet.js";
 import { render } from "../core/render.js";
-import { persistir } from "../core/save.js";
+import { persist } from "../core/save.js";
 import { S } from "../core/state.js";
-import { DIAS_SEMANA, acharLanc, addYm, baixaVinculados, catDe, compDe, compHoje, compOn, contaDe, corCat, diaMes, ehAporte, ehEntrada, ehEstorno, ehRec, faixaComp, faturasDe, fimComp, igualarCompra, juntarCompra, lancamentosEntre, maiuscula, materializar, nomeConta, nomeMes, nomeVinculo, resumoMes, saldoCaixa, saldoPrevisto, sinal, temCaixa, temDescontos, textoParte, totalDescontos, ymHoje } from "../helpers/cash-math.js";
-import { MESES, brl, corOk, fData, fDataC, hoje, iso, junta, pData, plural, sobrou, store } from "../helpers/format.js";
-import { bancoDe } from "../helpers/investments-math.js";
-import { attrs, html, juntar, pedacos, valorVivo } from "../shared/lit.js";
+import { WEEKDAYS, findEntry, addYm, writeOffLinked, catOf, compOf, compToday, compOn, accountOf, catColor, monthDay, isContribution, isInflow, isReversal, isRec, rangeComp, statementsOf, endComp, matchPurchase, mergePurchase, entriesBetween, capitalize, materialize, accountName, monthName, linkName, monthSummary, cashBalance, expectedBalance, signal, hasBox, hasDiscounts, partText, totalDiscounts, ymToday } from "../helpers/cash-math.js";
+import { MONTHS, brl, colorOk, fData, fDataC, today, iso, merge, pData, plural, wasLeft, store } from "../helpers/format.js";
+import { bankOf } from "../helpers/investments-math.js";
+import { attrs, html, doMerge, chunks, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
-import { caixaCategorias } from "./cash-categories.js";
-import { caixaFluxo, cardCofrinhos } from "./cash-flow.js";
-import { ateMesmoDia, mesLongo } from "./charts.js";
-import { blocoDescontos } from "./income-deductions.js";
-import { abasHtml } from "./report.js";
+import { cashCategories } from "./cash-categories.js";
+import { cashFlow, piggyBanksCard } from "./cash-flow.js";
+import { untilSameDay, longMonth } from "./charts.js";
+import { discountsBlock } from "./income-deductions.js";
+import { tabsHtml } from "./report.js";
 
 /* ------------------------------------------------------------------ Caixa (telas) */
-export function mesCaixa() { return S.ui.cxMes || compHoje(); }
-function navMes(ym) {
+export function cashMonth() { return S.ui.cxMes || compToday(); }
+function navMonth(ym) {
   // Com O mês fecha, embaixo do nome, de que dia a que dia ele vai
-  const sub = [compOn() ? faixaComp(ym) : '', ym === compHoje() ? '' : 'voltar para hoje'].filter(Boolean).join(' · ');
+  const sub = [compOn() ? rangeComp(ym) : '', ym === compToday() ? '' : 'voltar para hoje'].filter(Boolean).join(' · ');
   return html`<div class="mes-nav"><button class="icbtn" data-a="cx-mes" data-v="-1" aria-label="Mês anterior">${ic('chevL')}</button>
-    <button class="mes-nome" data-a="cx-mes" data-v="0">${ic('calendar', 'ic-s')}${maiuscula(nomeMes(ym))}${sub ? html`<small>${sub}</small>` : ''}</button>
+    <button class="mes-nome" data-a="cx-mes" data-v="0">${ic('calendar', 'ic-s')}${capitalize(monthName(ym))}${sub ? html`<small>${sub}</small>` : ''}</button>
     <button class="icbtn" data-a="cx-mes" data-v="1" aria-label="Próximo mês">${ic('chev')}</button></div>`;
 }
 
-const CX_ABAS = [['lista', 'Lançamentos', 'list-checks'], ['fluxo', 'Fluxo', 'fluxo'], ['categorias', 'Categorias', 'tag']];
-export function telaCaixa() {
+const CF_TABS = [['lista', 'Lançamentos', 'list-checks'], ['fluxo', 'Fluxo', 'fluxo'], ['categorias', 'Categorias', 'tag']];
+export function cashScreen() {
   const u = S.ui;
-  let page = juntar(cabecalho('Caixa', html`<button class="icbtn" data-a="olho" aria-label="${S.oculto ? 'Mostrar' : 'Esconder'} valores">${ic(S.oculto ? 'eyeOff' : 'eye')}</button>`));
-  page = juntar(page, abasHtml(CX_ABAS, CX_ABAS.some(([k]) => k === u.cxModo) ? u.cxModo : 'lista', 'cx-modo', 'Partes do Caixa', 'cx-abas'));
-  if (!temCaixa()) {
-    return juntar(page, html`<div class="vazio"><b>Comece pelo que entra e sai todo mês.</b><br><br>
+  let page = doMerge(header('Caixa', html`<button class="icbtn" data-a="olho" aria-label="${S.oculto ? 'Mostrar' : 'Esconder'} valores">${ic(S.oculto ? 'eyeOff' : 'eye')}</button>`));
+  page = doMerge(page, tabsHtml(CF_TABS, CF_TABS.some(([k]) => k === u.cxModo) ? u.cxModo : 'lista', 'cx-modo', 'Partes do Caixa', 'cx-abas'));
+  if (!hasBox()) {
+    return doMerge(page, html`<div class="vazio"><b>Comece pelo que entra e sai todo mês.</b><br><br>
       <div class="btns"><button class="btn nova" data-a="lanc-novo" data-v="despesa">${ic('minus')}Despesa</button>
       <button class="btn out" data-a="lanc-novo" data-v="receita">${ic('plus')}Recebimento</button>
-      <button class="btn out" data-a="ia" data-v="caixa">${ic('ia')}Ler com IA</button></div></div>`, u.cxModo === 'fluxo' ? cardCofrinhos() : '');
+      <button class="btn out" data-a="ia" data-v="caixa">${ic('ia')}Ler com IA</button></div></div>`, u.cxModo === 'fluxo' ? piggyBanksCard() : '');
   }
-  if (u.cxModo === 'fluxo') return juntar(page, caixaFluxo());
-  if (u.cxModo === 'categorias') return juntar(page, caixaCategorias());
-  return juntar(page, caixaLista());
+  if (u.cxModo === 'fluxo') return doMerge(page, cashFlow());
+  if (u.cxModo === 'categorias') return doMerge(page, cashCategories());
+  return doMerge(page, cashList());
 }
 
-function resumoCaixaHTML(ym) {
-  const r = resumoMes(ym), [nome, valor] = sobrou(r.sobra);
+function cashSummaryHTML(ym) {
+  const r = monthSummary(ym), [name, value] = wasLeft(r.sobra);
   return html`<div class="cx-resumo">
     <div><span>Entrou</span><b class="ent">${brl(r.entrou, 0)}</b>${r.aEntrar ? html`<small>+ ${brl(r.aEntrar, 0)} a receber</small>` : ''}</div>
     <div><span>Saiu</span><b class="sai">${brl(r.saiu, 0)}</b>${r.aSair ? html`<small>+ ${brl(r.aSair, 0)} a pagar</small>` : ''}</div>
-    <div><span>${nome}</span><b>${valor}</b><small>previsto ${brl(r.previsto, 0)}</small></div>${linhaMesmoDia(ym)}</div>`;
+    <div><span>${name}</span><b>${value}</b><small>previsto ${brl(r.previsto, 0)}</small></div>${sameDayRow(ym)}</div>`;
 }
-// No mês de hoje, os gastos contra os do mês passado até o mesmo dia (o ateMesmoDia), no pé do Entrou, Saiu e Sobrou. Com O mês fecha noutro dia, só
+// No mês de hoje, os gastos contra os do mês passado até o mesmo dia (o untilSameDay), no pé do Entrou, Saiu e Sobrou. Com O mês fecha noutro dia, só
 // enquanto o mês do Caixa é o do calendário: a conta é a dos dias 1 até hoje
-function linhaMesmoDia(ym) {
-  const c = ym === compHoje() && ym === ymHoje() ? ateMesmoDia() : null;
+function sameDayRow(ym) {
+  const c = ym === compToday() && ym === ymToday() ? untilSameDay() : null;
   if (!c) return '';
-  const como = c.dif ? html`<b class="${c.dif > 0 ? 'sai' : 'ent'}">${brl(Math.abs(c.dif), 0)} a ${c.dif > 0 ? 'mais' : 'menos'}</b> que` : 'o mesmo que';
-  return html`<p class="cx-mesmo">Até o dia ${c.dia}: ${como} em ${mesLongo(c.antes)}</p>`;
+  const how = c.dif ? html`<b class="${c.dif > 0 ? 'sai' : 'ent'}">${brl(Math.abs(c.dif), 0)} a ${c.dif > 0 ? 'mais' : 'menos'}</b> que` : 'o mesmo que';
+  return html`<p class="cx-mesmo">Até o dia ${c.dia}: ${how} em ${longMonth(c.antes)}</p>`;
 }
 
-function caixaLista() {
-  const u = S.ui, ym = mesCaixa(), atual = ym === compHoje(), hj = iso(hoje());
+function cashList() {
+  const u = S.ui, ym = cashMonth(), current = ym === compToday(), hj = iso(today());
   // o Procurar e o cartão do Filtros e Agrupar por no alto, na largura toda; logo abaixo, o mês, o Entrou/Saiu/Sobrou e o saldo (no
   // computador, em uma linha só quando há espaço) e embaixo a lista na largura toda
-  const saldoTxt = atual ? 'Saldo em caixa hoje' : ym < compHoje() ? 'Saldo no fim do mês' : 'Saldo previsto no fim do mês';
-  const saldoV = atual ? saldoCaixa() : ym < compHoje() ? saldoCaixa(fimComp(ym)) : saldoPrevisto(ym);
-  const twoColumns = list => html`<div class="cx-duas"><div class="cx-lado">${navMes(ym)}${resumoCaixaHTML(ym)}<div class="cx-saldo"><div><span>${saldoTxt}</span><b>${brl(saldoV)}</b>${atual ? html`<small>${compOn() ? 'Em ' + diaMes(fimComp(ym)) : 'No fim do mês'}: ${brl(saldoPrevisto(ym), 0)}</small>` : ''}</div>
-    ${atual ? html`<button class="btn peq" data-a="cx-ajuste">${ic('sliders', 'ic-s')}Ajustar saldo</button>` : ''}</div></div><div class="cx-lista" data-resultados>${list}</div></div>`;
-  const CX_F = [['tudo', 'Tudo'], ['entradas', 'Entradas'], ['saidas', 'Saídas'], ['pendentes', 'A pagar e receber']];
+  const balanceTxt = current ? 'Saldo em caixa hoje' : ym < compToday() ? 'Saldo no fim do mês' : 'Saldo previsto no fim do mês';
+  const balanceV = current ? cashBalance() : ym < compToday() ? cashBalance(endComp(ym)) : expectedBalance(ym);
+  const twoColumns = list => html`<div class="cx-duas"><div class="cx-lado">${navMonth(ym)}${cashSummaryHTML(ym)}<div class="cx-saldo"><div><span>${balanceTxt}</span><b>${brl(balanceV)}</b>${current ? html`<small>${compOn() ? 'Em ' + monthDay(endComp(ym)) : 'No fim do mês'}: ${brl(expectedBalance(ym), 0)}</small>` : ''}</div>
+    ${current ? html`<button class="btn peq" data-a="cx-ajuste">${ic('sliders', 'ic-s')}Ajustar saldo</button>` : ''}</div></div><div class="cx-lista" data-resultados>${list}</div></div>`;
+  const CF_F = [['tudo', 'Tudo'], ['entradas', 'Entradas'], ['saidas', 'Saídas'], ['pendentes', 'A pagar e receber']];
   // O Filtros e o Agrupar por num cartão só (.card.alto-lista)
-  const filHtml = filtrosHtml('caixa', (CX_F.find(([k]) => k === u.cxFiltro) || CX_F[0])[1], html`<div class="chips c4">${CX_F.map(([k, n]) =>
+  const filHtml = filtersHtml('caixa', (CF_F.find(([k]) => k === u.cxFiltro) || CF_F[0])[1], html`<div class="chips c4">${CF_F.map(([k, n]) =>
     html`<button class="chip${u.cxFiltro === k ? ' on' : ''}" data-a="cx-filtro" data-v="${k}">${ic({ tudo: 'layers', entradas: 'plus', saidas: 'minus', pendentes: 'clock' }[k], 'ic-s')}${n}</button>`)}</div>`);
-  let lista = lancamentosEntre(ym, ym);
-  const q = dobraTxt(u.cxBusca);
-  if (u.cxFiltro === 'entradas') lista = lista.filter(ehEntrada);
-  if (u.cxFiltro === 'saidas') lista = lista.filter(l => !ehEntrada(l));
+  let itemList = entriesBetween(ym, ym);
+  const q = foldTxt(u.cxBusca);
+  if (u.cxFiltro === 'entradas') itemList = itemList.filter(isInflow);
+  if (u.cxFiltro === 'saidas') itemList = itemList.filter(l => !isInflow(l));
   if (u.cxFiltro === 'pendentes') {
-    lista = lista.filter(l => !l.pago);
+    itemList = itemList.filter(l => !l.pago);
     // no mês de hoje, o que ficou para trás sem pagar (os 2 meses que o aviso de atrasadas conta) aparece primeiro
-    if (atual) lista = [...lancamentosEntre(addYm(ym, -2), addYm(ym, -1)).filter(l => !l.pago && !l.ajuste && !l.vinculo && !l.desconto && l.dc < hj), ...lista];
+    if (current) itemList = [...entriesBetween(addYm(ym, -2), addYm(ym, -1)).filter(l => !l.pago && !l.ajuste && !l.vinculo && !l.desconto && l.dc < hj), ...itemList];
   }
   // O que se escreve no Procurar, na descrição, na categoria, na conta, no valor ou na obs
-  if (q) lista = lista.filter(l => achaLanc(l, q));
-  const faturas = faturasDe(lista);
-  const naFatura = new Set(faturas.flatMap(f => f.itens.map(l => l.id)));
+  if (q) itemList = itemList.filter(l => entryById(l, q));
+  const statements = statementsOf(itemList);
+  const inStatement = new Set(statements.flatMap(f => f.itens.map(l => l.id)));
   // impostos na fonte e despesas ligadas (plano de saúde) ficam dentro do recebimento; no filtro Saídas aparecem soltos
-  const aninha = u.cxFiltro !== 'saidas';
-  const ligadosDe = new Map();
-  if (aninha) {
-    const recs = new Map(lista.filter(l => ehRec(l) && l.recorrencia).map(l => [l.recorrencia + '|' + compDe(l), l.id]));
-    for (const x of lista) if (!ehRec(x) && x.vinculo) { const pid = recs.get(x.vinculo + '|' + compDe(x)); if (pid) { if (!ligadosDe.has(pid)) ligadosDe.set(pid, []); ligadosDe.get(pid).push(x); } }
+  const nests = u.cxFiltro !== 'saidas';
+  const linkedOf = new Map();
+  if (nests) {
+    const recs = new Map(itemList.filter(l => isRec(l) && l.recorrencia).map(l => [l.recorrencia + '|' + compOf(l), l.id]));
+    for (const x of itemList) if (!isRec(x) && x.vinculo) { const pid = recs.get(x.vinculo + '|' + compOf(x)); if (pid) { if (!linkedOf.has(pid)) linkedOf.set(pid, []); linkedOf.get(pid).push(x); } }
   }
-  const dentro = new Set([...ligadosDe.values()].flat().map(x => x.id));
-  const pais = new Set(lista.filter(l => temDescontos(l)).map(l => l.id));
-  const soltos = lista.filter(l => !naFatura.has(l.id) && !dentro.has(l.id) && !(aninha && l.desconto && pais.has(l.pai)));
-  const como = cxAgrupar(), porCat = como === 'categoria', op = { data: como !== 'data', semCat: porCat };
-  const sel = selLanc(lista, [...soltos, ...faturas.filter(f => porCat || S.ui.faturaAberta === f.k).flatMap(f => f.itens)]);
-  const entradas = [
-    ...soltos.map(l => {
-      const lig = ligadosDe.get(l.id) || [], ds = aninha && (pais.has(l.id) || lig.length);
-      const menos = ds ? totalDescontos(l) + lig.reduce((s2, x) => s2 + (+x.valor || 0), 0) : 0;
-      return { dc: l.dc, html: pedacos([linhaLanc(l, false, op), ds ? blocoDescontos(l, lig) : '']), net: sinal(l) * (+l.valor || 0) - menos, ord: ehRec(l) ? 0 : 1, l };
+  const inside = new Set([...linkedOf.values()].flat().map(x => x.id));
+  const country = new Set(itemList.filter(l => hasDiscounts(l)).map(l => l.id));
+  const loose = itemList.filter(l => !inStatement.has(l.id) && !inside.has(l.id) && !(nests && l.desconto && country.has(l.pai)));
+  const how = cashGroupBy(), byCat = how === 'categoria', op = { data: how !== 'data', semCat: byCat };
+  const sel = selEntry(itemList, [...loose, ...statements.filter(f => byCat || S.ui.faturaAberta === f.k).flatMap(f => f.itens)]);
+  const inputs = [
+    ...loose.map(l => {
+      const lig = linkedOf.get(l.id) || [], ds = nests && (country.has(l.id) || lig.length);
+      const less = ds ? totalDiscounts(l) + lig.reduce((s2, x) => s2 + (+x.valor || 0), 0) : 0;
+      return { dc: l.dc, html: chunks([entryRow(l, false, op), ds ? discountsBlock(l, lig) : '']), net: signal(l) * (+l.valor || 0) - less, ord: isRec(l) ? 0 : 1, l };
     }),
     // por Categoria, cada compra do cartão vai para a categoria dela; nos outros, a fatura é uma linha só
-    ...(porCat ? faturas.flatMap(f => f.itens.map(l => ({ dc: l.data || l.dc, html: linhaLanc(l, 'cartao', op), net: sinal(l) * (+l.valor || 0), ord: 1, l })))
-      : faturas.map(f => ({ dc: f.dc, html: linhaFatura(f), net: -f.total, ord: 2, f }))),
+    ...(byCat ? statements.flatMap(f => f.itens.map(l => ({ dc: l.data || l.dc, html: entryRow(l, 'cartao', op), net: signal(l) * (+l.valor || 0), ord: 1, l })))
+      : statements.map(f => ({ dc: f.dc, html: statementRow(f), net: -f.total, ord: 2, f }))),
   ].sort((a, b) => a.dc < b.dc ? -1 : a.dc > b.dc ? 1 : a.ord - b.ord);
   // o Procurar no alto da lista, com o Abrir tudo e o Fechar tudo ao lado; também no Nenhum
-  const dobrar = html`<button type="button" class="dobrar-tudo" data-cabecas=".cx-grupo > .cx-grupo-h" data-escopo="#app" data-min="1" hidden></button>`;
-  const busca = html`<div class="busca-linha cx-busca-linha"><div class="busca cx-busca">${ic('search', 'ic-s')}<input id="cx-q" type="search" data-ui="cx-busca" .value=${valorVivo(u.cxBusca || '')} placeholder="Procurar" autocomplete="off" enterkeyhint="search" aria-label="Procurar nos lançamentos"><kbd aria-hidden="true">/</kbd>
-    ${u.cxBusca ? html`<button class="icbtn mini" data-a="cx-busca-limpar" aria-label="Limpar a busca">${ic('x', 'ic-s')}</button>` : ''}</div>${dobrar}</div>`;
-  const mes = nomeMes(ym).split(' ')[0];
-  const list = entradas.length ? pedacos([sel.cab, gruposCaixa(entradas, como, hj), sel.pe])
-    : html`<div class="vazio">${q ? nadaAchado({ 'data-a': 'cx-busca-limpar' }, ` em ${mes}`) : html`Nada ${u.cxFiltro === 'tudo' ? 'lançado' : 'com esse filtro'} em ${mes}.<br><br>
+  const fold = html`<button type="button" class="dobrar-tudo" data-cabecas=".cx-grupo > .cx-grupo-h" data-escopo="#app" data-min="1" hidden></button>`;
+  const search = html`<div class="busca-linha cx-busca-linha"><div class="busca cx-busca">${ic('search', 'ic-s')}<input id="cx-q" type="search" data-ui="cx-busca" .value=${valorVivo(u.cxBusca || '')} placeholder="Procurar" autocomplete="off" enterkeyhint="search" aria-label="Procurar nos lançamentos"><kbd aria-hidden="true">/</kbd>
+    ${u.cxBusca ? html`<button class="icbtn mini" data-a="cx-busca-limpar" aria-label="Limpar a busca">${ic('x', 'ic-s')}</button>` : ''}</div>${fold}</div>`;
+  const month = monthName(ym).split(' ')[0];
+  const list = inputs.length ? chunks([sel.cab, cashGroups(inputs, how, hj), sel.pe])
+    : html`<div class="vazio">${q ? nothingFound({ 'data-a': 'cx-busca-limpar' }, ` em ${month}`) : html`Nada ${u.cxFiltro === 'tudo' ? 'lançado' : 'com esse filtro'} em ${month}.<br><br>
       <button class="btn nova" data-a="lanc-novo" data-v="despesa">${ic('plus')}Lançar</button>`}</div>`;
-  return html`${busca}<div class="card alto-lista">${filHtml}${entradas.length ? cxAgruparHtml() : ''}</div>${twoColumns(list)}`;
+  return html`${search}<div class="card alto-lista">${filHtml}${inputs.length ? cashGroupByHtml() : ''}</div>${twoColumns(list)}`;
 }
 
 /* --------- Agrupar por: o título pequeno que fecha o bloco (fechado, o escolhido ao lado), as escolhas numa barra só, do mesmo tamanho; cada grupo
    com o ícone, o nome, quantos e a soma, que fecha pelo título. O aparelho lembra (gerencia.agrupar, gerencia.agrupar-fechado e gerencia.cx-grupos). */
 // O Nenhum por último, a lista sem os dias em cima, cada linha com a data. A lista toda num grupo só, Lançamentos, que fecha como os outros (com o
 // Abrir tudo ao lado do Procurar)
-const CX_AGRUPAR = [['data', 'Data', 'calendar'], ['categoria', 'Categoria', 'tag'], ['conta', 'Conta', 'bank'], ['situacao', 'Situação', 'clock'], ['nenhum', 'Nenhum', 'x']];
-const cxAgrupar = () => { const v = store.get('agrupar', {}).caixa; return CX_AGRUPAR.some(o => o[0] === v) ? v : 'data'; };
+const CF_GROUP_BY = [['data', 'Data', 'calendar'], ['categoria', 'Categoria', 'tag'], ['conta', 'Conta', 'bank'], ['situacao', 'Situação', 'clock'], ['nenhum', 'Nenhum', 'x']];
+const cashGroupBy = () => { const v = store.get('agrupar', {}).caixa; return CF_GROUP_BY.some(o => o[0] === v) ? v : 'data'; };
 // na primeira vez, sem a barra lateral, o Filtros e o Agrupar por do alto de uma lista começam fechados, com o escolhido ao lado do nome;
 // no computador, abertos. Depois do primeiro toque, vale o que o aparelho guardou. O Horizonte, o Agrupar por da Divisão e o do Uso da IA
 // ficam dentro do cartão deles, sem lista atrás: abertos
-const comLado = () => matchMedia('(min-width: 1000px)').matches;
-const NO_CARTAO = ['horizonte', 'divisao', 'uso'];
-const altoFechado = (onde, chave) => { const v = store.get(onde, {})[chave]; return v == null ? !comLado() && !NO_CARTAO.includes(chave) : v === true; };
-export const alternarAlto = (onde, chave) => { const f = store.get(onde, {}); f[chave] = !altoFechado(onde, chave); store.set(onde, f); };
-export function agruparHtml(chave, opcoes, atual, attributes) {
-  if (opcoes.length < 2) return '';  // só com duas escolhas ou mais (com uma só, os grupos dela ficam)
-  const shut = altoFechado('agrupar-fechado', chave);
-  const nome = (opcoes.find(o => o[0] === atual) || opcoes[0])[1];
-  return html`<div class="agrupar${shut ? ' fechado' : ''}"><button class="agrupar-l" id="agrupar-${chave}" tabindex="-1" data-a="agrupar-dobra" data-v="${chave}" aria-expanded="${!shut}">${ic('layers', 'ic-s')}<span>Agrupar por</span>${shut ? html`<span class="agrupar-val">· ${nome}</span>` : ''}</button>
-    ${shut ? '' : html`<div class="seg agrupar-seg" role="radiogroup" aria-labelledby="agrupar-${chave}" style="--n:${opcoes.length}">${opcoes.map(([k, n, i]) =>
-      html`<button class="${k === atual ? 'on' : ''}" role="radio" aria-checked="${k === atual}" ${attrs(attributes(k))}>${ic(i, 'ic-s')}<span>${n}</span></button>`)}</div>`}</div>`;
+const withSide = () => matchMedia('(min-width: 1000px)').matches;
+const ON_CARD = ['horizonte', 'divisao', 'uso'];
+const closedTop = (where, key) => { const v = store.get(where, {})[key]; return v == null ? !withSide() && !ON_CARD.includes(key) : v === true; };
+export const toggleTop = (where, key) => { const f = store.get(where, {}); f[key] = !closedTop(where, key); store.set(where, f); };
+export function groupByHtml(key, options, current, attributes) {
+  if (options.length < 2) return '';  // só com duas escolhas ou mais (com uma só, os grupos dela ficam)
+  const shut = closedTop('agrupar-fechado', key);
+  const name = (options.find(o => o[0] === current) || options[0])[1];
+  return html`<div class="agrupar${shut ? ' fechado' : ''}"><button class="agrupar-l" id="agrupar-${key}" tabindex="-1" data-a="agrupar-dobra" data-v="${key}" aria-expanded="${!shut}">${ic('layers', 'ic-s')}<span>Agrupar por</span>${shut ? html`<span class="agrupar-val">· ${name}</span>` : ''}</button>
+    ${shut ? '' : html`<div class="seg agrupar-seg" role="radiogroup" aria-labelledby="agrupar-${key}" style="--n:${options.length}">${options.map(([k, n, i]) =>
+      html`<button class="${k === current ? 'on' : ''}" role="radio" aria-checked="${k === current}" ${attrs(attributes(k))}>${ic(i, 'ic-s')}<span>${n}</span></button>`)}</div>`}</div>`;
 }
 // o bloco dos filtros, com o escolhido ao lado do nome quando fechado (o aparelho lembra) (o mesmo bloco, com outro nome e ícone, para o
 // Horizonte da Evolução)
-export function filtrosHtml(chave, val, corpo, titulo = 'Filtros', icone = 'sliders-horizontal') {
-  const shut = altoFechado('filtros-fechado', chave);
-  return html`<div class="agrupar filtros${shut ? ' fechado' : ''}"><button class="agrupar-l" id="filtros-${chave}" tabindex="-1" data-a="filtros-dobra" data-v="${chave}" aria-expanded="${!shut}">${ic(icone, 'ic-s')}<span>${titulo}</span>${shut ? html`<span class="agrupar-val">· ${val}</span>` : ''}</button>
-    ${shut ? '' : html`<div class="filtros-corpo">${corpo}</div>`}</div>`;
+export function filtersHtml(key, val, body, title = 'Filtros', iconName = 'sliders-horizontal') {
+  const shut = closedTop('filtros-fechado', key);
+  return html`<div class="agrupar filtros${shut ? ' fechado' : ''}"><button class="agrupar-l" id="filtros-${key}" tabindex="-1" data-a="filtros-dobra" data-v="${key}" aria-expanded="${!shut}">${ic(iconName, 'ic-s')}<span>${title}</span>${shut ? html`<span class="agrupar-val">· ${val}</span>` : ''}</button>
+    ${shut ? '' : html`<div class="filtros-corpo">${body}</div>`}</div>`;
 }
-const cxAgruparHtml = () => S.lsel ? '' : agruparHtml('caixa', CX_AGRUPAR, cxAgrupar(), k => ({ 'data-a': 'cx-agrupar', 'data-v': k }));
+const cashGroupByHtml = () => S.lsel ? '' : groupByHtml('caixa', CF_GROUP_BY, cashGroupBy(), k => ({ 'data-a': 'cx-agrupar', 'data-v': k }));
 // As linhas de cada grupo numa .cx-itens, cada uma (com os descontos ou as compras da fatura aberta) numa .cx-it; no computador, em duas colunas; no
 // celular, como antes
-function gruposCaixa(entradas, como, hj) {
-  const fechados = new Set(store.get('cx-grupos', []));
-  const chave = {
-    categoria: e => e.l.ajuste ? '_ajuste' : catDe(e.l.categoria) ? e.l.categoria : '',
-    conta: e => ((e.f ? e.f.conta : e.l.conta) && contaDe(e.f ? e.f.conta : e.l.conta) ? (e.f ? e.f.conta : e.l.conta) : ''),
+function cashGroups(inputs, how, hj) {
+  const closed = new Set(store.get('cx-grupos', []));
+  const key = {
+    categoria: e => e.l.ajuste ? '_ajuste' : catOf(e.l.categoria) ? e.l.categoria : '',
+    conta: e => ((e.f ? e.f.conta : e.l.conta) && accountOf(e.f ? e.f.conta : e.l.conta) ? (e.f ? e.f.conta : e.l.conta) : ''),
     situacao: e => (e.f ? e.f.pago : e.l.pago) ? 'pago' : e.dc < hj ? 'atras' : 'pend',
     data: e => e.dc,
     nenhum: () => 'todos',
-  }[como];
+  }[how];
   const info = k => {
     // Cada dia é um grupo que fecha, como os outros, na ordem dos dias
-    if (como === 'data') { const d = pData(k); return [`${k === hj ? 'Hoje' : DIAS_SEMANA[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}`, 'calendar', k === hj ? 'var(--accent)' : '#B5B9C2']; }
-    if (como === 'categoria') return k === '_ajuste' ? ['Ajuste de saldo', 'sliders', '#B5B9C2'] : k ? [catDe(k).nome, 'tag', corCat({ categoria: k })] : ['Sem categoria', 'tag', '#B5B9C2'];
-    if (como === 'conta') { const c = contaDe(k); return c ? [nomeConta(c), c.cartao ? 'card' : 'bank', corOk(bancoDe(c.banco)?.cor) || '#B5B9C2'] : ['Sem conta', 'wallet', '#B5B9C2']; }
-    if (como === 'nenhum') return ['Lançamentos', 'list-checks', 'var(--accent)'];
+    if (how === 'data') { const d = pData(k); return [`${k === hj ? 'Hoje' : WEEKDAYS[d.getDay()]}, ${d.getDate()} de ${MONTHS[d.getMonth()]}`, 'calendar', k === hj ? 'var(--accent)' : '#B5B9C2']; }
+    if (how === 'categoria') return k === '_ajuste' ? ['Ajuste de saldo', 'sliders', '#B5B9C2'] : k ? [catOf(k).nome, 'tag', catColor({ categoria: k })] : ['Sem categoria', 'tag', '#B5B9C2'];
+    if (how === 'conta') { const c = accountOf(k); return c ? [accountName(c), c.cartao ? 'card' : 'bank', colorOk(bankOf(c.banco)?.cor) || '#B5B9C2'] : ['Sem conta', 'wallet', '#B5B9C2']; }
+    if (how === 'nenhum') return ['Lançamentos', 'list-checks', 'var(--accent)'];
     return { atras: ['Atrasados', 'alert', 'var(--danger)'], pend: ['A pagar e receber', 'clock', 'var(--terc)'], pago: ['Pagos e recebidos', 'check', 'var(--good)'] }[k];
   };
   const m = new Map();
-  for (const e of entradas) { const k = chave(e); if (!m.has(k)) m.set(k, []); m.get(k).push(e); }
-  const soma = es => es.reduce((s2, e) => s2 + e.net, 0);
-  const ordem = como === 'data' ? [...m.keys()] : como === 'situacao' ? ['atras', 'pend', 'pago'].filter(k => m.has(k))
-    : [...m.keys()].sort((a, b) => (a === '') - (b === '') || (como === 'categoria' ? Math.abs(soma(m.get(b))) - Math.abs(soma(m.get(a))) : info(a)[0].localeCompare(info(b)[0], 'pt-BR')));
-  return pedacos(ordem.map(k => {
-    const es = m.get(k), [nome, icone, cor] = info(k), net = soma(es), id = como + ':' + (k || '-'), off = fechados.has(id);
-    return html`<section class="cx-grupo${como === 'data' ? ' dia' : ''}${off ? ' fechado' : ''}"><button class="cx-grupo-h" tabindex="-1" data-a="cx-grupo" data-v="${id}" aria-expanded="${!off}">
-      <span class="ini" style="--c:${cor}">${ic(icone)}</span><span class="cx-grupo-t"><b>${nome}</b><span>${plural(es.length, 'lançamento', 'lançamentos')}</span></span>
+  for (const e of inputs) { const k = key(e); if (!m.has(k)) m.set(k, []); m.get(k).push(e); }
+  const total = es => es.reduce((s2, e) => s2 + e.net, 0);
+  const order = how === 'data' ? [...m.keys()] : how === 'situacao' ? ['atras', 'pend', 'pago'].filter(k => m.has(k))
+    : [...m.keys()].sort((a, b) => (a === '') - (b === '') || (how === 'categoria' ? Math.abs(total(m.get(b))) - Math.abs(total(m.get(a))) : info(a)[0].localeCompare(info(b)[0], 'pt-BR')));
+  return chunks(order.map(k => {
+    const es = m.get(k), [name, iconName, color] = info(k), net = total(es), id = how + ':' + (k || '-'), off = closed.has(id);
+    return html`<section class="cx-grupo${how === 'data' ? ' dia' : ''}${off ? ' fechado' : ''}"><button class="cx-grupo-h" tabindex="-1" data-a="cx-grupo" data-v="${id}" aria-expanded="${!off}">
+      <span class="ini" style="--c:${color}">${ic(iconName)}</span><span class="cx-grupo-t"><b>${name}</b><span>${plural(es.length, 'lançamento', 'lançamentos')}</span></span>
       <span class="cx-grupo-v ${net >= 0 ? 'ent' : 'sai'}">${net >= 0 ? '+' : '−'} ${brl(Math.abs(net), 0)}</span></button>${off ? '' : html`<div class="cx-itens">${es.map(e => html`<div class="cx-it">${e.html}</div>`)}</div>`}</section>`;
   }));
 }
@@ -185,109 +185,109 @@ function gruposCaixa(entradas, como, hj) {
    ajustes e os aportes ficam de fora (têm regras próprias). Um fixo do mês ainda não lançado é lançado com a mudança; apagar um fixo tira só o deste
    mês, e uma parcela, só ela. Vale só para o que está na lista (mudou o mês ou o filtro, sai o que sumiu); o Voltar do celular sai. */
 // O lançamento casa com o Procurar (sem acento nem maiúscula): a descrição, a categoria, a conta, a obs ou o valor
-export function achaLanc(l, q) {
-  const cat = l.ajuste ? 'Ajuste de saldo' : (catDe(l.categoria)?.nome || 'Sem categoria');
-  const c = contaDe(l.conta), v = +l.valor || 0;
-  const txt = [l.descricao, cat, c ? nomeConta(c) : '', l.obs, textoParte(l).replace(/\u00a0/g, ' '), brl(v), brl(v, 0), String(v).replace('.', ',')].join(' ');
-  return temTudo(dobraTxt(txt), q);
+export function entryById(l, q) {
+  const cat = l.ajuste ? 'Ajuste de saldo' : (catOf(l.categoria)?.nome || 'Sem categoria');
+  const c = accountOf(l.conta), v = +l.valor || 0;
+  const txt = [l.descricao, cat, c ? accountName(c) : '', l.obs, partText(l).replace(/\u00a0/g, ' '), brl(v), brl(v, 0), String(v).replace('.', ',')].join(' ');
+  return hasAll(foldTxt(txt), q);
 }
-const podeSel = l => !String(l.id).startsWith('d:') && !l.desconto && !(l.vinculo && !ehRec(l)) && !l.ajuste && !ehAporte(l);
-let LSEL_TIPO = '';
-const SEM_MARCA = html`<span class="lmarca-vaga" aria-hidden="true"></span>`;  // A coluna da marca, na linha que não se marca
-function selLanc(lista, visiveis) {
+const canSelect = l => !String(l.id).startsWith('d:') && !l.desconto && !(l.vinculo && !isRec(l)) && !l.ajuste && !isContribution(l);
+let LSEL_KIND = '';
+const NO_BRAND = html`<span class="lmarca-vaga" aria-hidden="true"></span>`;  // A coluna da marca, na linha que não se marca
+function selEntry(itemList, visible) {
   const LS = S.lsel;
   if (!LS) {
-    LSEL_TIPO = '';
-    const n = lista.filter(l => !l.desconto).length;
+    LSEL_KIND = '';
+    const n = itemList.filter(l => !l.desconto).length;
     // O Abrir tudo e o Fechar tudo dos grupos foram para o lado do Procurar
-    const selBt = lista.some(podeSel) ? html`<button class="btn peq" data-a="lsel-comecar">${ic('list-checks', 'ic-s')}Selecionar</button>` : '';
+    const selBt = itemList.some(canSelect) ? html`<button class="btn peq" data-a="lsel-comecar">${ic('list-checks', 'ic-s')}Selecionar</button>` : '';
     return { cab: selBt ? html`<div class="lsum"><span>${plural(n, 'lançamento', 'lançamentos')}</span>${selBt}</div>` : '', pe: '' };
   }
-  const daLista = new Map(lista.filter(podeSel).map(l => [l.id, l]));
-  for (const id of [...LS]) if (!daLista.has(id)) LS.delete(id);
-  const marcados = [...LS].map(id => daLista.get(id));
-  const vis = visiveis.filter(podeSel);
+  const ofList = new Map(itemList.filter(canSelect).map(l => [l.id, l]));
+  for (const id of [...LS]) if (!ofList.has(id)) LS.delete(id);
+  const markedItems = [...LS].map(id => ofList.get(id));
+  const vis = visible.filter(canSelect);
   // nada marcado: qualquer um pode ser o primeiro (e o Todos marca os do tipo do primeiro da lista)
-  LSEL_TIPO = marcados.length ? marcados[0].tipo : '';
-  const podem = vis.filter(l => l.tipo === (LSEL_TIPO || (vis[0] || {}).tipo));
-  S.lselPodem = podem.map(l => l.id);
-  const n = LS.size, todos = n > 0 && podem.every(l => LS.has(l.id)), soma = marcados.reduce((s, l) => s + (+l.valor || 0), 0);
-  const nome = plural(n, 'lançamento', 'lançamentos');
+  LSEL_KIND = markedItems.length ? markedItems[0].tipo : '';
+  const theyCan = vis.filter(l => l.tipo === (LSEL_KIND || (vis[0] || {}).tipo));
+  S.lselPodem = theyCan.map(l => l.id);
+  const n = LS.size, allItems = n > 0 && theyCan.every(l => LS.has(l.id)), total = markedItems.reduce((s, l) => s + (+l.valor || 0), 0);
+  const name = plural(n, 'lançamento', 'lançamentos');
   return {
-    cab: html`<div class="lsum sel"><button class="icbtn" data-a="lsel-fim" aria-label="Cancelar seleção">${ic('x')}</button><span class="sel-n">${n ? plural(n, 'selecionado', 'selecionados') : 'Selecionar'}</span>${n ? html`<b>${brl(soma)}</b>` : ''}
-      <button class="btn peq" data-a="lsel-todos" ?disabled=${!podem.length}>${ic('list-checks', 'ic-s')}${todos ? 'Nenhum' : 'Todos'}</button></div>`,
-    pe: html`<div class="selbar"><button class="btn perigo" data-a="lsel-apagar" ?disabled=${!n}>${ic('trash', 'ic-s')}Apagar</button><button class="btn pri" data-a="lsel-alterar" ?disabled=${!n}>${ic('edit', 'ic-s')}${n ? 'Alterar ' + nome : 'Alterar'}</button></div>`,
+    cab: html`<div class="lsum sel"><button class="icbtn" data-a="lsel-fim" aria-label="Cancelar seleção">${ic('x')}</button><span class="sel-n">${n ? plural(n, 'selecionado', 'selecionados') : 'Selecionar'}</span>${n ? html`<b>${brl(total)}</b>` : ''}
+      <button class="btn peq" data-a="lsel-todos" ?disabled=${!theyCan.length}>${ic('list-checks', 'ic-s')}${allItems ? 'Nenhum' : 'Todos'}</button></div>`,
+    pe: html`<div class="selbar"><button class="btn perigo" data-a="lsel-apagar" ?disabled=${!n}>${ic('trash', 'ic-s')}Apagar</button><button class="btn pri" data-a="lsel-alterar" ?disabled=${!n}>${ic('edit', 'ic-s')}${n ? 'Alterar ' + name : 'Alterar'}</button></div>`,
   };
 }
-const lselMarcados = () => {
+const lselMarked = () => {
   if (!S.lsel) return [];
-  return [...S.lsel].map(id => acharLanc(id)).filter(Boolean);
+  return [...S.lsel].map(id => findEntry(id)).filter(Boolean);
 };
-export function lselComecar(id) {
+export function lselStart(id) {
   S.lsel = new Set(id ? [id] : []);
   try { history.pushState({ lsel: 1 }, ''); } catch { /* sem histórico */ }
   render();
 }
-export function lselFim() {
+export function lselEnd() {
   if (history.state && history.state.lsel) { try { history.back(); return; } catch { /* ok */ } }
   S.lsel = null;
   render();
 }
 export let LT = null;
-const LT_MANTER = '__manter__';
-export function lselAlterar() {
-  const ls = lselMarcados();
+const LT_KEEP = '__manter__';
+export function lselEdit() {
+  const ls = lselMarked();
   if (!ls.length) return;
-  LT = { ids: ls.map(l => l.id), tipo: ls[0].tipo, cat: LT_MANTER, sit: LT_MANTER, cartao: ls.some(l => l.cartao) };
-  abrirFolha(() => {
+  LT = { ids: ls.map(l => l.id), tipo: ls[0].tipo, cat: LT_KEEP, sit: LT_KEEP, cartao: ls.some(l => l.cartao) };
+  openSheet(() => {
     const rec = LT.tipo === 'receita', n = plural(LT.ids.length, 'lançamento', 'lançamentos');
-    const chip = (k, val, rot, extra = null) => html`<button class="chip${LT[k] === val ? ' on' : ''}" data-a="lt-set" data-k="${k}" data-v="${val}" ${attrs(extra)}>${rot}</button>`;
+    const chip = (k, val, labelText, extra = null) => html`<button class="chip${LT[k] === val ? ' on' : ''}" data-a="lt-set" data-k="${k}" data-v="${val}" ${attrs(extra)}>${labelText}</button>`;
     const cats = S.d.categorias.filter(c => c.tipo === LT.tipo && c.id !== 'c-investimentos');
-    let c = juntar(html`<div class="campo"><div class="lbl">Categoria</div><div class="chips" style="margin:0">${chip('cat', LT_MANTER, html`${ic('check', 'ic-s')}Manter`)}${cats.map(k =>
-      chip('cat', k.id, html`<span class="bol"></span>${k.nome}`, { style: `--c:${corOk(k.cor) || '#B5B9C2'}` }))}</div></div>`);
+    let c = doMerge(html`<div class="campo"><div class="lbl">Categoria</div><div class="chips" style="margin:0">${chip('cat', LT_KEEP, html`${ic('check', 'ic-s')}Manter`)}${cats.map(k =>
+      chip('cat', k.id, html`<span class="bol"></span>${k.nome}`, { style: `--c:${colorOk(k.cor) || '#B5B9C2'}` }))}</div></div>`);
     // no cartão, quem paga é a fatura
-    c = juntar(c, (!LT.cartao) ? html`<div class="campo"><div class="lbl">Situação</div><div class="chips c3" style="margin:0">${chip('sit', LT_MANTER, html`${ic('check', 'ic-s')}Manter`)}${chip('sit', 'pago', pedacos([ic('wallet', 'ic-s'), rec ? 'Recebido' : 'Pago']))}${chip('sit', 'aberto', pedacos([ic('clock', 'ic-s'), rec ? 'A receber' : 'A pagar']))}</div></div>` : '');
+    c = doMerge(c, (!LT.cartao) ? html`<div class="campo"><div class="lbl">Situação</div><div class="chips c3" style="margin:0">${chip('sit', LT_KEEP, html`${ic('check', 'ic-s')}Manter`)}${chip('sit', 'pago', chunks([ic('wallet', 'ic-s'), rec ? 'Recebido' : 'Pago']))}${chip('sit', 'aberto', chunks([ic('clock', 'ic-s'), rec ? 'A receber' : 'A pagar']))}</div></div>` : '');
     return { titulo: `Alterar ${n}`, icone: 'edit', corpo: c,
       pe: html`<button class="btn pri" data-a="lt-ok">${ic('check')}Salvar</button>` };
   });
 }
-export function lselSalvar() {
+export function lselSave() {
   const f = LT;
   if (!f) return;
-  if (f.cat === LT_MANTER && f.sit === LT_MANTER) { fecharFolha(); return; }
-  const ls = f.ids.map(id => acharLanc(id)).filter(Boolean);
-  // Como no confirmarPagar (entravam pagos com R$ 0,00)
-  const sem = f.sit === 'pago' && !f.cartao ? ls.filter(l => !l.pago && !(+l.valor > 0)) : [];
-  if (sem.length) { toast(sem.length > 1 ? `${sem.length} lançamentos estão sem valor. Coloque o valor de cada um antes.` : `${sem[0].descricao} está sem valor. Coloque o valor antes.`); return; }
-  persistir(d => mutLote(d, ls, { categoria: f.cat === LT_MANTER ? null : f.cat, pago: f.sit === LT_MANTER || f.cartao ? null : f.sit === 'pago' }),
-    `${plural(ls.length, 'lançamento alterado', 'lançamentos alterados')}`, true).then(ok => { if (!ok) return; fecharFolha(); S.lsel = null; render(); });
+  if (f.cat === LT_KEEP && f.sit === LT_KEEP) { closeSheet(); return; }
+  const ls = f.ids.map(id => findEntry(id)).filter(Boolean);
+  // Como no confirmPay (entravam pagos com R$ 0,00)
+  const without = f.sit === 'pago' && !f.cartao ? ls.filter(l => !l.pago && !(+l.valor > 0)) : [];
+  if (without.length) { toast(without.length > 1 ? `${without.length} lançamentos estão sem valor. Coloque o valor de cada um antes.` : `${without[0].descricao} está sem valor. Coloque o valor antes.`); return; }
+  persist(d => mutBatch(d, ls, { categoria: f.cat === LT_KEEP ? null : f.cat, pago: f.sit === LT_KEEP || f.cartao ? null : f.sit === 'pago' }),
+    `${plural(ls.length, 'lançamento alterado', 'lançamentos alterados')}`, true).then(ok => { if (!ok) return; closeSheet(); S.lsel = null; render(); });
 }
 // a mudança de vários de uma vez: a categoria e a situação; um fixo do mês ainda não lançado é lançado com ela
-function mutLote(d, ls, { categoria = null, pago = null }) {
+function mutBatch(d, ls, { categoria: category = null, pago: paid = null }) {
   for (const l of ls) {
-    const muda = {};
-    if (categoria !== null && (l.categoria || '') !== categoria) muda.categoria = categoria;
-    if (pago !== null && !l.cartao && !!l.pago !== pago) muda.pago = pago;
-    if (!Object.keys(muda).length) continue;
+    const change = {};
+    if (category !== null && (l.categoria || '') !== category) change.categoria = category;
+    if (paid !== null && !l.cartao && !!l.pago !== paid) change.pago = paid;
+    if (!Object.keys(change).length) continue;
     let x;
-    if (l.virtual) d.lancamentos.push(x = materializar(l, muda));
-    else { x = d.lancamentos.find(y => y.id === l.id); if (x) Object.assign(x, muda); }
-    if (x && 'pago' in muda) { baixaVinculados(d, x); igualarCompra(d, x); }
+    if (l.virtual) d.lancamentos.push(x = materialize(l, change));
+    else { x = d.lancamentos.find(y => y.id === l.id); if (x) Object.assign(x, change); }
+    if (x && 'pago' in change) { writeOffLinked(d, x); matchPurchase(d, x); }
   }
 }
-export function lselApagar() {
-  const ls = lselMarcados();
+export function lselDelete() {
+  const ls = lselMarked();
   if (!ls.length) return;
-  const fixos = ls.filter(l => l.recorrencia).length, parcelas = ls.filter(l => l.grupo).length, soma = ls.reduce((s, l) => s + (+l.valor || 0), 0);
-  const nota = [fixos ? (fixos === 1 ? 'O fixo sai só deste mês' : 'Os fixos saem só deste mês') : '', parcelas ? (parcelas === 1 ? 'a parcela, só ela' : 'as parcelas, só elas') : ''].filter(Boolean).join('; ');
-  confirmar({ titulo: `Apagar ${plural(ls.length, 'lançamento', 'lançamentos')}?`, botao: 'Apagar', perigo: true,
-    texto: html`<b>${plural(ls.length, 'lançamento', 'lançamentos')}</b>, ${brl(soma)}.${nota ? ' ' + nota.charAt(0).toUpperCase() + nota.slice(1) + '.' : ''} Uma cópia fica em Versões anteriores.`,
-    acao: () => persistir(d => apagarLote(d, ls), `${plural(ls.length, 'lançamento apagado', 'lançamentos apagados')}`, true).then(ok => { if (ok) { S.lsel = null; render(); } }) });
+  const recurrings = ls.filter(l => l.recorrencia).length, installments = ls.filter(l => l.grupo).length, total = ls.reduce((s, l) => s + (+l.valor || 0), 0);
+  const note = [recurrings ? (recurrings === 1 ? 'O fixo sai só deste mês' : 'Os fixos saem só deste mês') : '', installments ? (installments === 1 ? 'a parcela, só ela' : 'as parcelas, só elas') : ''].filter(Boolean).join('; ');
+  confirm({ titulo: `Apagar ${plural(ls.length, 'lançamento', 'lançamentos')}?`, botao: 'Apagar', perigo: true,
+    texto: html`<b>${plural(ls.length, 'lançamento', 'lançamentos')}</b>, ${brl(total)}.${note ? ' ' + note.charAt(0).toUpperCase() + note.slice(1) + '.' : ''} Uma cópia fica em Versões anteriores.`,
+    acao: () => persist(d => deleteBatch(d, ls), `${plural(ls.length, 'lançamento apagado', 'lançamentos apagados')}`, true).then(ok => { if (ok) { S.lsel = null; render(); } }) });
 }
-function apagarLote(d, ls) {
+function deleteBatch(d, ls) {
   for (const l of ls) {
     if (l.recorrencia) {
-      if (l.virtual) d.lancamentos.push(materializar(l, { pulado: true }));
+      if (l.virtual) d.lancamentos.push(materialize(l, { pulado: true }));
       else { const x = d.lancamentos.find(y => y.id === l.id); if (x) x.pulado = true; }
     } else d.lancamentos = d.lancamentos.filter(x => x.id !== l.id);
   }
@@ -296,61 +296,61 @@ function apagarLote(d, ls) {
 document.addEventListener('contextmenu', ev => {
   const row = ev.target.closest && ev.target.closest('.cx-lista .lanc[data-id]');
   if (!row || S.lsel) return;
-  const l = acharLanc(row.dataset.id);
-  if (!l || !podeSel(l)) return;
+  const l = findEntry(row.dataset.id);
+  if (!l || !canSelect(l)) return;
   ev.preventDefault();
   try { navigator.vibrate && navigator.vibrate(12); } catch { /* sem vibração */ }
-  lselComecar(l.id);
+  lselStart(l.id);
 });
 
 // dentroFatura: true (a linha dentro da fatura aberta) ou 'cartao' (a compra do cartão solta, no Agrupar por Categoria: com a conta e a data da
 // compra, sem a baixa, que é a da fatura); op.data põe a data na frente (nos outros agrupamentos) e op.semCat tira a categoria (no Agrupar por
 // Categoria, o grupo já diz)
-export function linhaLanc(l, dentroFatura, op = {}) {
-  const cat = catDe(l.categoria);
-  const nomeCat = l.ajuste ? 'Ajuste de saldo' : (cat?.nome || 'Sem categoria');
-  const atras = !l.pago && (l.dc || l.data) < iso(hoje());
-  const rec = ehRec(l);
-  const conta = dentroFatura !== true && l.conta ? nomeConta(contaDe(l.conta)) + (l.cartao ? ' · cartão' : '') : '';
+export function entryRow(l, insideStatement, op = {}) {
+  const cat = catOf(l.categoria);
+  const catName = l.ajuste ? 'Ajuste de saldo' : (cat?.nome || 'Sem categoria');
+  const behind = !l.pago && (l.dc || l.data) < iso(today());
+  const rec = isRec(l);
+  const account = insideStatement !== true && l.conta ? accountName(accountOf(l.conta)) + (l.cartao ? ' · cartão' : '') : '';
   // Nos achados do Procurar do Agora (op.ano), a data de outro ano com o ano
-  const quando = op.data && !dentroFatura && l.dc ? (op.ano && l.dc.slice(0, 4) !== String(hoje().getFullYear()) ? fData(pData(l.dc)) : fDataC(pData(l.dc)))
-    : dentroFatura === 'cartao' ? fDataC(pData(l.data)) : '';
-  const extras = [l.parcela ? 'parcela\u00a0' + l.parcela : '', l.recorrencia ? 'fixo' : '', dentroFatura === true ? fDataC(pData(l.data)) : '',
-    l.desconto ? 'descontado de ' + (l.paiDesc || 'recebimento') : '', l.vinculo && !ehRec(l) ? 'baixa com ' + nomeVinculo(l) : ''].filter(Boolean);
-  const apo = ehAporte(l);
-  const estado = op.tag ? html`<span class="tag alerta">${op.tag}</span>` : l.pago || dentroFatura || l.desconto || l.vinculo ? '' : html`<span class="tag ${atras ? 'alerta' : 'pend'}">${atras ? (rec || apo ? 'Atrasado' : 'Atrasada') : (ehEstorno(l) ? 'A descontar' : rec ? 'A receber' : apo ? 'A aplicar' : 'A pagar')}</span>`;
+  const when = op.data && !insideStatement && l.dc ? (op.ano && l.dc.slice(0, 4) !== String(today().getFullYear()) ? fData(pData(l.dc)) : fDataC(pData(l.dc)))
+    : insideStatement === 'cartao' ? fDataC(pData(l.data)) : '';
+  const extras = [l.parcela ? 'parcela\u00a0' + l.parcela : '', l.recorrencia ? 'fixo' : '', insideStatement === true ? fDataC(pData(l.data)) : '',
+    l.desconto ? 'descontado de ' + (l.paiDesc || 'recebimento') : '', l.vinculo && !isRec(l) ? 'baixa com ' + linkName(l) : ''].filter(Boolean);
+  const apo = isContribution(l);
+  const state = op.tag ? html`<span class="tag alerta">${op.tag}</span>` : l.pago || insideStatement || l.desconto || l.vinculo ? '' : html`<span class="tag ${behind ? 'alerta' : 'pend'}">${behind ? (rec || apo ? 'Atrasado' : 'Atrasada') : (isReversal(l) ? 'A descontar' : rec ? 'A receber' : apo ? 'A aplicar' : 'A pagar')}</span>`;
   // como no CronologIA: o que já foi pago fica verde, com o visto; o que falta tem o círculo do lado para dar baixa
-  const baixa = !dentroFatura && !l.desconto && !l.vinculo && !l.ajuste;
-  const verbo = rec ? 'Recebi' : apo ? 'Apliquei' : 'Paguei', feito = rec ? 'Recebido' : apo ? 'Aplicado' : 'Pago';
-  const LS = S.lsel, pode = LS && podeSel(l) && (!LSEL_TIPO || l.tipo === LSEL_TIPO), on = pode && LS.has(l.id);
+  const lowers = !insideStatement && !l.desconto && !l.vinculo && !l.ajuste;
+  const verbWord = rec ? 'Recebi' : apo ? 'Apliquei' : 'Paguei', done = rec ? 'Recebido' : apo ? 'Aplicado' : 'Pago';
+  const LS = S.lsel, can = LS && canSelect(l) && (!LSEL_KIND || l.tipo === LSEL_KIND), on = can && LS.has(l.id);
   // A marca do Selecionar é o primeiro da linha, antes da inicial; fora da seleção, o visto da baixa continua no fim
-  const selMarca = !LS ? '' : pode ? html`<span class="lmarca${on ? ' on' : ''}" aria-hidden="true">${ic('check')}</span>` : SEM_MARCA;
-  const marca = LS ? ''
-    : !baixa ? '' : l.pago ? html`<span class="visto on" role="img" aria-label="${feito}" title="${feito}">${ic('check')}</span>`
-    : html`<button class="visto${atras ? ' atras' : ''}" data-a="lanc-pagar" data-id="${l.id}" aria-label="${verbo}: ${l.descricao}" title="${verbo}">${ic('check')}</button>`;
-  const acao = !LS ? { 'data-a': 'lanc' } : pode ? { 'data-a': 'lsel-marcar', 'aria-pressed': on } : { 'aria-disabled': 'true' };
-  return html`<div class="lanc${dentroFatura === true ? ' sub' : ''}${baixa && l.pago ? ' feito' : ''}${LS && !pode ? ' fora' : ''}${on ? ' marcado' : ''}" data-resultado ${attrs(acao)} data-id="${l.id}" role="button" tabindex="0">${selMarca}
-    <span class="ini${apo ? ' apo' : ''}" style="--c:${corCat(l)}">${apo ? ic('wallet') : (l.descricao || '?').slice(0, 1).toUpperCase()}</span>
-    <span class="lanc-m"><span class="lanc-t"><b>${l.descricao}</b><span>${junta([quando, op.semCat ? '' : nomeCat, textoParte(l), conta, ...extras])}</span></span>
-    <span class="lanc-d"><b class="${rec ? 'ent' : 'sai'}">${rec ? '+' : '−'} ${brl(+l.valor || 0)}</b>${estado}</span></span>${marca}
-  </div>${LS || dentroFatura ? '' : linhaCodigo(l)}`;
+  const selBrand = !LS ? '' : can ? html`<span class="lmarca${on ? ' on' : ''}" aria-hidden="true">${ic('check')}</span>` : NO_BRAND;
+  const brand = LS ? ''
+    : !lowers ? '' : l.pago ? html`<span class="visto on" role="img" aria-label="${done}" title="${done}">${ic('check')}</span>`
+    : html`<button class="visto${behind ? ' atras' : ''}" data-a="lanc-pagar" data-id="${l.id}" aria-label="${verbWord}: ${l.descricao}" title="${verbWord}">${ic('check')}</button>`;
+  const action = !LS ? { 'data-a': 'lanc' } : can ? { 'data-a': 'lsel-marcar', 'aria-pressed': on } : { 'aria-disabled': 'true' };
+  return html`<div class="lanc${insideStatement === true ? ' sub' : ''}${lowers && l.pago ? ' feito' : ''}${LS && !can ? ' fora' : ''}${on ? ' marcado' : ''}" data-resultado ${attrs(action)} data-id="${l.id}" role="button" tabindex="0">${selBrand}
+    <span class="ini${apo ? ' apo' : ''}" style="--c:${catColor(l)}">${apo ? ic('wallet') : (l.descricao || '?').slice(0, 1).toUpperCase()}</span>
+    <span class="lanc-m"><span class="lanc-t"><b>${l.descricao}</b><span>${merge([when, op.semCat ? '' : catName, partText(l), account, ...extras])}</span></span>
+    <span class="lanc-d"><b class="${rec ? 'ent' : 'sai'}">${rec ? '+' : '−'} ${brl(+l.valor || 0)}</b>${state}</span></span>${brand}
+  </div>${LS || insideStatement ? '' : codeRow(l)}`;
 }
 
 // «Fatura Banco Lua» e embaixo, com a seta de tudo o que abre, «Ana · vence 02/12 · 3 compras» (a 390 px, o nome e a data ficavam atrás do «…» e o
 // que sobrava era «toque para ver»); as compras com os estornos, «3 compras e 1 estorno»
-export function itensFatura(f) {
-  const e = f.itens.filter(ehEstorno).length, n = juntarCompra(f.itens).length - e;
+export function statementItems(f) {
+  const e = f.itens.filter(isReversal).length, n = mergePurchase(f.itens).length - e;
   return [n ? plural(n, 'compra', 'compras') : '', e ? plural(e, 'estorno', 'estornos') : ''].filter(Boolean).join(' e ');
 }
-function linhaFatura(f) {
-  const c = contaDe(f.conta);
-  const aberta = S.ui.faturaAberta === f.k;
-  const atras = !f.pago && f.dc < iso(hoje());
-  const itens = f.itens.toSorted((a, b) => a.data < b.data ? -1 : 1);
-  return html`<div class="lanc fatura${aberta ? ' aberta' : ''}${f.pago ? ' feito' : ''}" data-resultado data-a="fatura-abrir" data-v="${f.k}" role="button" tabindex="0" aria-expanded="${aberta}">${S.lsel ? SEM_MARCA : ''}
-    <span class="ini" style="--c:${corOk(bancoDe(c?.banco)?.cor) || '#B5B9C2'}">${ic('card', 'ic-s')}</span>
-    <span class="lanc-m"><span class="lanc-t"><b>Fatura ${c ? c.bancoNome : nomeConta(c)}</b><span class="fat-abre">${ic('chev', 'ic-s')}${junta([c?.pessoa, 'vence\u00a0' + fDataC(pData(f.dc)), itensFatura(f).replace(/(\d) /g, '$1\u00a0')])}</span></span>
-    <span class="lanc-d"><b class="${f.total < 0 ? 'ent' : 'sai'}">${f.total < 0 ? '+' : '−'} ${brl(Math.abs(f.total))}</b>${f.pago ? '' : html`<span class="tag ${atras ? 'alerta' : 'pend'}">${atras ? 'Atrasada' : 'Aberta'}</span>`}</span></span>
-    ${S.lsel ? '' : f.pago ? html`<span class="visto on" role="img" aria-label="Paga" title="Paga">${ic('check')}</span>` : html`<button class="visto${atras ? ' atras' : ''}" data-a="fatura-pagar" data-v="${f.k}" aria-label="Paguei a fatura ${nomeConta(c)}" title="Paguei">${ic('check')}</button>`}
-  </div>${aberta ? html`<div class="fatura-itens">${itens.map(l => linhaLanc(l, true))}</div>` : ''}`;
+function statementRow(f) {
+  const c = accountOf(f.conta);
+  const opened = S.ui.faturaAberta === f.k;
+  const behind = !f.pago && f.dc < iso(today());
+  const items = f.itens.toSorted((a, b) => a.data < b.data ? -1 : 1);
+  return html`<div class="lanc fatura${opened ? ' aberta' : ''}${f.pago ? ' feito' : ''}" data-resultado data-a="fatura-abrir" data-v="${f.k}" role="button" tabindex="0" aria-expanded="${opened}">${S.lsel ? NO_BRAND : ''}
+    <span class="ini" style="--c:${colorOk(bankOf(c?.banco)?.cor) || '#B5B9C2'}">${ic('card', 'ic-s')}</span>
+    <span class="lanc-m"><span class="lanc-t"><b>Fatura ${c ? c.bancoNome : accountName(c)}</b><span class="fat-abre">${ic('chev', 'ic-s')}${merge([c?.pessoa, 'vence\u00a0' + fDataC(pData(f.dc)), statementItems(f).replace(/(\d) /g, '$1\u00a0')])}</span></span>
+    <span class="lanc-d"><b class="${f.total < 0 ? 'ent' : 'sai'}">${f.total < 0 ? '+' : '−'} ${brl(Math.abs(f.total))}</b>${f.pago ? '' : html`<span class="tag ${behind ? 'alerta' : 'pend'}">${behind ? 'Atrasada' : 'Aberta'}</span>`}</span></span>
+    ${S.lsel ? '' : f.pago ? html`<span class="visto on" role="img" aria-label="Paga" title="Paga">${ic('check')}</span>` : html`<button class="visto${behind ? ' atras' : ''}" data-a="fatura-pagar" data-v="${f.k}" aria-label="Paguei a fatura ${accountName(c)}" title="Paguei">${ic('check')}</button>`}
+  </div>${opened ? html`<div class="fatura-itens">${items.map(l => entryRow(l, true))}</div>` : ''}`;
 }

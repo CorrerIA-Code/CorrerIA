@@ -33,6 +33,7 @@ def sheets(app):
 
 
 def declared(css, name):
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
     return {value.strip().lower() for value in re.findall(rf"(?<![\w-])--{name}: ?([^;}}]+)", css)}
 
 

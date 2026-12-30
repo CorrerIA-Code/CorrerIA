@@ -12,10 +12,10 @@ except ImportError:  # pragma: no cover
 
 
 @unittest.skipIf(sync_playwright is None, "sem o playwright")
-class TestLerComIA(unittest.TestCase):
+class TestReadWithAI(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.base = support.Servidor.subir()
+        cls.base = support.Server.do_upload()
         cls.pw = sync_playwright().start()
         cls.nav = cls.pw.chromium.launch()
 
@@ -25,32 +25,32 @@ class TestLerComIA(unittest.TestCase):
         cls.pw.stop()
 
     def setUp(self):
-        support.limpar()
-        support.fixar_hoje(self)
-        S.guardar_chave(support.CHAVE)
-        self.erros = []
+        support.clear()
+        support.pin_today(self)
+        S.store_key(support.KEY)
+        self.errors = []
 
-    def abrir(self, largura=390):
-        pg = self.nav.new_page(viewport={"width": largura, "height": 800}, color_scheme="dark")
+    def open_(self, width=390):
+        pg = self.nav.new_page(viewport={"width": width, "height": 800}, color_scheme="dark")
         pg.set_default_timeout(8000)
-        pg.on("pageerror", lambda e: self.erros.append(str(e)))
+        pg.on("pageerror", lambda e: self.errors.append(str(e)))
         pg.goto(self.base + "/")
         pg.wait_for_selector("#app .card")
         self.addCleanup(pg.close)
         return pg
 
-    def caixas(self, pg):
+    def speakers(self, pg):
         return pg.evaluate("""[...document.querySelectorAll('.add-ia .btn')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.width), Math.round(r.height), b.textContent.trim()]; })""")
 
     def test_colar_mensagem(self):
-        for largura in (390, 1280):
-            with self.subTest(largura=largura):
-                pg = self.abrir(largura)
+        for width in (390, 1280):
+            with self.subTest(largura=width):
+                pg = self.open_(width)
                 pg.keyboard.press("F2")
                 pg.wait_for_selector(".folha .add-ia")
-                cx = self.caixas(pg)
+                cx = self.speakers(pg)
                 self.assertEqual([c[3] for c in cx], ["Colar mensagem", "Ler com IA", "Escrever à mão"])
-                if largura > 700:
+                if width > 700:
                     self.assertEqual(cx[2][:3], cx[0][:3], "0.78.0: os três na mesma linha")
                 else:
                     self.assertGreater(cx[2][0], cx[0][0])
@@ -58,7 +58,7 @@ class TestLerComIA(unittest.TestCase):
                 self.assertEqual(cx[0][0], cx[1][0], "lado a lado")
                 self.assertEqual((cx[0][1], cx[0][2]), (cx[1][1], cx[1][2]), "do mesmo tamanho")
                 self.assertGreaterEqual(cx[0][2], 50)
-                self.assertLessEqual(pg.evaluate("document.documentElement.scrollWidth"), largura)
+                self.assertLessEqual(pg.evaluate("document.documentElement.scrollWidth"), width)
                 pg.click('[data-a="add-colar"]')
                 pg.wait_for_selector("#add-colar-txt")
                 pg.go_back()
@@ -75,33 +75,33 @@ class TestLerComIA(unittest.TestCase):
                 self.assertEqual(pg.locator(".folha .cz-nome").all_inner_texts(), ["Farol Distante"])
                 pg.click('.folha [data-a="cz-quero"]')
                 pg.wait_for_selector('.folha [data-a="cz-quero"][aria-pressed="true"]')
-                self.assertEqual([t["nome"] for t in S.ler()["titulos"]], ["Farol Distante"])
-                vao = pg.evaluate("document.querySelector('[data-a=add-lidos-x]').getBoundingClientRect().top - document.querySelector('.folha .cartazes').getBoundingClientRect().bottom")
-                self.assertGreaterEqual(vao, 16)
+                self.assertEqual([t["nome"] for t in S.read()["titulos"]], ["Farol Distante"])
+                gap = pg.evaluate("document.querySelector('[data-a=add-lidos-x]').getBoundingClientRect().top - document.querySelector('.folha .cartazes').getBoundingClientRect().bottom")
+                self.assertGreaterEqual(gap, 16)
                 pg.click('[data-a="add-lidos-x"]')
                 pg.wait_for_selector(".listas-prontas")
                 pg.go_back()
                 pg.wait_for_function("!document.querySelector('.folha')")
                 self.assertTrue(pg.url.startswith(self.base), "o Voltar fecha o Adicionar e fica no app")
-                self.assertEqual(self.erros, [])
-                support.limpar()
-                S.guardar_chave(support.CHAVE)
+                self.assertEqual(self.errors, [])
+                support.clear()
+                S.store_key(support.KEY)
 
     def test_ler_foto_e_ia_desligada(self):
-        pg = self.abrir()
+        pg = self.open_()
         pg.click("#nav .add")
         pg.wait_for_selector(".folha .add-ia")
         # A tela desenhada de novo com o seletor aberto (a lista que acabou de abrir) não perde a foto escolhida
-        with pg.expect_file_chooser() as escolha:
+        with pg.expect_file_chooser() as choice:
             pg.click('[data-a="add-ler"]')
         pg.evaluate("document.querySelector('#add-ler-foto').replaceWith(document.querySelector('#add-ler-foto').cloneNode())")
-        escolha.value.set_files(files=[{"name": "capa.jpg", "mimeType": "image/jpeg", "buffer": support.CAPAS["/viagem.jpg"]}])
+        choice.value.set_files(files=[{"name": "capa.jpg", "mimeType": "image/jpeg", "buffer": support.COVERS["/viagem.jpg"]}])
         pg.wait_for_selector(".add-lidos")
         self.assertIn("na foto", pg.inner_text(".add-lidos"))
-        self.assertEqual(self.erros, [])
+        self.assertEqual(self.errors, [])
         pg.close()
-        S.mudar_ajustes({"ia": False})
-        pg = self.abrir()
+        S.change_settings({"ia": False})
+        pg = self.open_()
         pg.click("#nav .add")
         pg.wait_for_selector(".listas-prontas")
         self.assertEqual([x.strip() for x in pg.locator(".add-ia .btn").all_inner_texts()], ["Escrever à mão"], "sem a IA, sem os dois botões dela")

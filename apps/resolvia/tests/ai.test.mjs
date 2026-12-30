@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import fs from "./_source.mjs";
 import path from "node:path";
-import { AI, matchExact, matchList, cleanItems, cleanItemsWithLists, cleanSuggestItems, suggestInstructions, parseSuggestions, semNumeros, sugestoesDoAnexo } from "../rootfs/app/ai/ai.js";
+import { AI, matchExact, matchList, cleanItems, cleanItemsWithLists, cleanSuggestItems, suggestInstructions, parseSuggestions, stripNumbers, attachmentSuggestions } from "../rootfs/app/ai/ai.js";
 import { tmpDir, fakeLog, local, flushPromises } from "./_helpers.mjs";
 
 const LISTS = [
@@ -200,7 +200,7 @@ describe("cleanSuggestItems", () => {
   });
 
   it("2.90.0: prazo is the days until the due date (0 today, negative late), null without one", () => {
-    assert.deepEqual([0, -3, 12, undefined, null, "2", 1.5, 99999].map((prazo) => cleanSuggestItems([{ ...ok, prazo }])[0].prazo), [0, -3, 12, null, null, null, null, null]);
+    assert.deepEqual([0, -3, 12, undefined, null, "2", 1.5, 99999].map((dueDate) => cleanSuggestItems([{ ...ok, prazo: dueDate }])[0].prazo), [0, -3, 12, null, null, null, null, null]);
   });
 
   it("2.90.0: an outside service with no due date is not for now: at most one of them, the last; with a date it stays where the AI put it", async () => {
@@ -439,15 +439,15 @@ describe("AI: which AI reads", () => {
 
   it("status() explains a disconnected or failing Home Assistant, and a missing media folder", async () => {
     assert.match((await newAI({ ready: false }).ai.status()).reason, /Sem conexão/);
-    const quebrada = newAI({ states: new Error("boom") }).ai;
-    assert.equal((await quebrada.status()).reason, "O Home Assistant não respondeu. Espere um pouco e tente de novo.");
-    assert.match(quebrada.log.of("warn").join(), /boom/, "the text of the program goes to the log");
+    const broken = newAI({ states: new Error("boom") }).ai;
+    assert.equal((await broken.status()).reason, "O Home Assistant não respondeu. Espere um pouco e tente de novo.");
+    assert.match(broken.log.of("warn").join(), /boom/, "the text of the program goes to the log");
     const blocked = path.join(tmpDir(), "media-is-a-file");
     fs.writeFileSync(blocked, "x");
     const st = await newAI({ mediaDir: blocked }).ai.status();
     assert.equal(st.ready, true);
     assert.equal(st.images, false);
-    assert.match(st.reason, /pasta de mídia do Home Assistant.+reinicie o ResolvIA em Configurações › Aplicativos/);
+    assert.match(st.reason, /Não consegui preparar o arquivo para a IA.+reinicie o ResolvIA em Configurações › Aplicativos/);
     const none = await newAI({ states: [] }).ai.status();
     assert.deepEqual([none.ready, none.sem_ia, none.reason], [false, true, "Sem IA configurada."], "the card of the AI tells the steps; the other screens have Ver IA");
   });
@@ -701,7 +701,7 @@ describe("AI.suggest", () => {
 describe("2.161.0: Ler com a IA um anexo", () => {
   const PDF = Buffer.from("%PDF-1.4\n% Conta de luz inventada do Banco Sol\n%%EOF\n");
   it("the long numbers and their labels go; dates, amounts and short references stay", () => {
-    const t = (s) => semNumeros(s);
+    const t = (s) => stripNumbers(s);
     assert.equal(t("Pagar a conta de luz do Banco Sol IMEI 356938035643809"), "Pagar a conta de luz do Banco Sol");
     assert.equal(t("CPF 123.456.789-09 Pagar o IPTU (parcela 3)"), "Pagar o IPTU (parcela 3)");
     assert.equal(t("Ligar (11) 99999-1234 amanhã"), "Ligar amanhã");
@@ -713,12 +713,12 @@ describe("2.161.0: Ler com a IA um anexo", () => {
     assert.equal(t(null), "");
   });
   it("only the name and the prazo, checked; every other key is left behind", () => {
-    assert.deepEqual(sugestoesDoAnexo({ titulo: "pagar a luz IMEI 356938035643809", vencimento: "10/01/2027", imei: "356938035643809", linha_digitavel: "2379" }), { titulo: "Pagar a luz", prazo: "2027-01-10" });
-    assert.deepEqual(sugestoesDoAnexo({ titulo: "Pagar o IPTU", vencimento: "2027-02-28T00:00:00" }), { titulo: "Pagar o IPTU", prazo: "2027-02-28" });
-    assert.deepEqual(sugestoesDoAnexo({ titulo: "x", vencimento: "2027-02-30" }), {}, "a date that does not exist, a name too short");
-    assert.deepEqual(sugestoesDoAnexo({ titulo: 5, vencimento: "1999-01-01" }), {});
-    assert.deepEqual(sugestoesDoAnexo({ vencimento: "amanhã" }), {});
-    assert.deepEqual([sugestoesDoAnexo(null), sugestoesDoAnexo(["x"])], [{}, {}]);
+    assert.deepEqual(attachmentSuggestions({ titulo: "pagar a luz IMEI 356938035643809", vencimento: "10/01/2027", imei: "356938035643809", linha_digitavel: "2379" }), { titulo: "Pagar a luz", prazo: "2027-01-10" });
+    assert.deepEqual(attachmentSuggestions({ titulo: "Pagar o IPTU", vencimento: "2027-02-28T00:00:00" }), { titulo: "Pagar o IPTU", prazo: "2027-02-28" });
+    assert.deepEqual(attachmentSuggestions({ titulo: "x", vencimento: "2027-02-30" }), {}, "a date that does not exist, a name too short");
+    assert.deepEqual(attachmentSuggestions({ titulo: 5, vencimento: "1999-01-01" }), {});
+    assert.deepEqual(attachmentSuggestions({ vencimento: "amanhã" }), {});
+    assert.deepEqual([attachmentSuggestions(null), attachmentSuggestions(["x"])], [{}, {}]);
   });
   it("the PDF goes as an attachment to the AI that reads files, with the rules of privacy; the file leaves after; it counts as anexo (2.165.10: Ler anexo da tarefa, apart from the photos)", async () => {
     const rec = [];
@@ -732,7 +732,7 @@ describe("2.161.0: Ler com a IA um anexo", () => {
         return { titulo: "Pagar a conta de luz CPF 123.456.789-09", vencimento: "2027-01-10", serie: "AB12345678" };
       },
     });
-    const out = await ai.lerAnexo({ mime: "application/pdf", data: PDF });
+    const out = await ai.readAttachment({ mime: "application/pdf", data: PDF });
     assert.deepEqual(out, { sugestoes: { titulo: "Pagar a conta de luz", prazo: "2027-01-10" }, provider: "Google AI" });
     assert.equal(seen.task_name, "ResolvIA: Ler anexo da tarefa");
     assert.equal(seen.entity_id, "ai_task.google");
@@ -745,15 +745,15 @@ describe("2.161.0: Ler com a IA um anexo", () => {
   });
   it("refused: not a photo nor a PDF; no Home Assistant; the AI fails (counted)", async () => {
     const { ai } = newAI();
-    await assert.rejects(ai.lerAnexo({ mime: "text/plain", data: PDF }), { code: "invalid_format" });
-    await assert.rejects(ai.lerAnexo({ mime: "application/pdf", data: "x" }), { code: "invalid_format" });
-    await assert.rejects(newAI({ ready: false }).ai.lerAnexo({ mime: "application/pdf", data: PDF }), { code: "no_ai" });
+    await assert.rejects(ai.readAttachment({ mime: "text/plain", data: PDF }), { code: "invalid_format" });
+    await assert.rejects(ai.readAttachment({ mime: "application/pdf", data: "x" }), { code: "invalid_format" });
+    await assert.rejects(newAI({ ready: false }).ai.readAttachment({ mime: "application/pdf", data: PDF }), { code: "no_ai" });
     const rec = [];
-    const falha = newAI({ usage: { record: (r) => rec.push(r) }, answer: () => { throw new Error("caiu"); } });
-    await assert.rejects(falha.ai.lerAnexo({ mime: "image/png", data: PDF }), { code: "ha_error", message: "A IA não respondeu. Tente de novo." });
+    const failure = newAI({ usage: { record: (r) => rec.push(r) }, answer: () => { throw new Error("caiu"); } });
+    await assert.rejects(failure.ai.readAttachment({ mime: "image/png", data: PDF }), { code: "ha_error", message: "A IA recusou o pedido. Resposta dela: «caiu»." });
     assert.equal(rec[0].output, 0);
-    const semMidia = newAI({ mediaDir: path.join(tmpDir(), "arquivo.txt") });
-    fs.writeFileSync(semMidia.mediaDir, "x");
-    await assert.rejects(semMidia.ai.lerAnexo({ mime: "image/jpeg", data: PDF }), { code: "no_media" });
+    const noMedia = newAI({ mediaDir: path.join(tmpDir(), "arquivo.txt") });
+    fs.writeFileSync(noMedia.mediaDir, "x");
+    await assert.rejects(noMedia.ai.readAttachment({ mime: "image/jpeg", data: PDF }), { code: "no_media" });
   });
 });

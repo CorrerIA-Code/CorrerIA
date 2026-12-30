@@ -31,7 +31,7 @@ O que uma lista não aceita fica como estava: prazo numa lista sem datas, mover 
 Ligue **Dividir as tarefas** em **Mais › Configurações › Opções › Quem faz**. Em **Tarefas** ou numa lista, toque em **Selecionar**, marque duas tarefas ou mais e toque em **Dividir**. A janela já abre com a parte de cada pessoa:
 
 - **Quem está em casa**: vem marcado quem o Home Assistant diz que está em casa. Tire ou ponha pessoas, e a divisão se refaz.
-- **Dividir por**: **Quantidade** dá o mesmo número de tarefas para todos. **Pontos** (com os pontos ligados) e **Tempo** (com o **Tenho um tempinho** ligado) igualam a soma. Uma tarefa sem o tempo dito conta 15 minutos; sem pontos, conta 1.
+- **Dividir por**: **Quantidade** dá o mesmo número de tarefas para todos. **Pontos** (com os pontos ligados) e **Tempo** (com o **Tenho um tempinho** ligado) igualam a soma. Uma tarefa sem tempo conta 15 minutos; sem pontos, conta 1.
 - **Toque numa tarefa** para passar para outra pessoa ou para dizer que alguém não faz aquilo, como o vidro para uma criança pequena. O ResolvIA lembra e não dá mais essa tarefa para ela. O mesmo botão tira.
 - **Avisar no celular**: cada pessoa recebe a sua parte, no celular ligado a ela no Home Assistant (**Configurações > Pessoas**).
 

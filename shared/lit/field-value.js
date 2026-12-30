@@ -8,7 +8,7 @@
  *                            botões de horário, senão o data-vazio do campo ("Sem prazo"). Um botão com data-valor diz
  *                            isso, e não o texto dele (o Outro: «A cada 10 dias»); a linha que ele abre (data-do-outro)
  *                            não conta
- * vazioDe(titulo) sem nada escolhido nem escrito: «Sem categoria», «Ninguém» (Quem…), «Nenhuma» (uma palavra
+ * emptyOf(titulo) sem nada escolhido nem escrito: «Sem categoria», «Ninguém» (Quem…), «Nenhuma» (uma palavra
  *                            feminina: Notas, Lista, Cor…) ou «Nenhum»
  *   paintFieldVals(root)     põe esse texto no data-val do título de cada campo que fecha (.sheet .field.dobravel);
  *                            um campo com a sua própria .fl-val (o título já diz) fica sem
@@ -29,8 +29,8 @@ const textOf = (el) =>
 export function fieldValOf(field) {
   // só o que é deste campo: nem o título, nem um campo dentro dele
   const own = (el) => el.closest(".field") === field && !el.closest(".flabel, .flabel-row, [data-do-outro]");
-  const eqs = [...field.querySelectorAll(".eq-sel .eq-tx > b")].filter(own).map(textOf).filter(Boolean);
-  if (eqs.length) return eqs.length === 1 ? eqs[0] : field.getAttribute("data-varios") || "Vários equipamentos";
+  const equips = [...field.querySelectorAll(".eq-sel .eq-tx > b")].filter(own).map(textOf).filter(Boolean);
+  if (equips.length) return equips.length === 1 ? equips[0] : field.getAttribute("data-varios") || "Vários equipamentos";
   // as chaves ligadas: o nome de cada uma
   const sws = [...field.querySelectorAll("input[type='checkbox']")]
     .filter((c) => own(c) && c.checked)
@@ -57,8 +57,8 @@ export function fieldValOf(field) {
 }
 
 const FEM = /^(notas?|observaç|lista|cor\b|fotos?|descriç|data|hora|dose|frequência|zona|duraç|pessoa|repetiç|categoria|opç)/i;
-export function vazioDe(titulo) {
-  const t = tidy(titulo);
+export function emptyOf(title) {
+  const t = tidy(title);
   if (/^categoria/i.test(t)) return "Sem categoria";
   if (/^quem\b/i.test(t)) return "Ninguém";
   return FEM.test(t) ? "Nenhuma" : "Nenhum";
@@ -69,7 +69,7 @@ export function paintFieldVals(root) {
   for (const field of root.querySelectorAll(".sheet .field.dobravel")) {
     const lab = field.querySelector(LABEL);
     if (!lab) continue;
-    const v = lab.querySelector(".fl-val") ? "" : fieldValOf(field) || vazioDe(lab.textContent);
+    const v = lab.querySelector(".fl-val") ? "" : fieldValOf(field) || emptyOf(lab.textContent);
     const shown = v.length > MAX ? v.slice(0, MAX - 1) + "…" : v;
     if (shown) {
       if (lab.getAttribute("data-val") !== shown) lab.setAttribute("data-val", shown);

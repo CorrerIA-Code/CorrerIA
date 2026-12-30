@@ -1,19 +1,19 @@
 /* A rádio: o cartão em Configurações › Integrações, a tela Rádio (Mais e Tela cheia), as favoritas, a busca e onde tocar. */
 import { RADIO, playHere, setVolumeHere, stopHere, wakeSound } from "../api/radio-player.js";
-import { acao, api, pedir } from "../api/server.js";
-import { guardada, guardar, ic } from "../components/icons.js";
-import { FALTOU, cardDeNovo, veio } from "../components/news-badge.js";
-import { abrirTela } from "../core/navigation.js";
-import { contarAoPainel } from "../core/panel-messages.js";
+import { action, api, askFor } from "../api/server.js";
+import { stored, stash, ic } from "../components/icons.js";
+import { WAS_MISSING, cardAgain, came } from "../components/news-badge.js";
+import { openScreen } from "../core/navigation.js";
+import { reportToPanel } from "../core/panel-messages.js";
 import { render } from "../core/render.js";
 import { S } from "../core/state.js";
-import { cab, tituloLinha } from "../core/theme.js";
+import { hdr, rowTitle } from "../core/theme.js";
 import { site } from "../shared/ai-usage.js";
-import { html, nothing, pedacos, travar, valorVivo } from "../shared/lit.js";
+import { html, nothing, chunks, travar, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
-import { abrirConversa, armarRecolher, recolher } from "./full-screen.js";
-import { topoTela } from "./more.js";
-import { digitado } from "./settings-messages.js";
+import { openConversation, armCollapse, collectBack } from "./full-screen.js";
+import { screenTop } from "./more.js";
+import { typed } from "./settings-messages.js";
 
 const PLACE = 'correria-radio-onde', QUERY = 'radio-query', STEP = 10, REFRESH = 10000, ASK_EVERY = 3000;
 /* button: o CronologIA desenha o botão no alto do painel (o pronto dele diz); sem isso, ele fica no alto da Conversa */
@@ -23,8 +23,8 @@ export const isRadioOpen = () => !!(S.cheia && S.aberta && S.tela === 'radio');
 
 export function radioCard(e) {
   const on = hasRadio(e), name = 'Usar a rádio';
-  return html`<section class="card" id="radio">${cab('radio', 'Rádio')}
-      <div class="linha-sw"><div>${tituloLinha('radio', name)}<span>Estações do mundo todo em Mais › Rádio, na Tela cheia e nas caixas de som.</span></div>
+  return html`<section class="card" id="radio">${hdr('radio', 'Rádio')}
+      <div class="linha-sw"><div>${rowTitle('radio', name)}<span>Estações do mundo todo em Mais › Rádio, na Tela cheia e nas caixas de som.</span></div>
         <button class="sw${on ? ' on' : ''}" data-a="radio-toggle" role="switch" aria-checked="${on}" aria-label="${name}"></button></div>
       ${on ? html`<p class="dica">A lista é do ${site(e.radio.site, 'Radio Browser')}, feita por voluntários.</p>` : ''}</section>`;
 }
@@ -33,14 +33,14 @@ export function radioCard(e) {
 const boxes = () => (S.radio || {}).boxes || [];
 const favorites = () => (S.radio || {}).favorites || [];
 /* Onde tocar, guardado no aparelho; a caixa que saiu da casa volta para esta tela */
-const place = () => { const id = guardada(PLACE) || ''; return boxes().some(b => b.id === id && !b.off) ? id : ''; };
+const place = () => { const id = stored(PLACE) || ''; return boxes().some(b => b.id === id && !b.off) ? id : ''; };
 const nameOf = id => (boxes().find(b => b.id === id) || { name: 'Nesta tela' }).name;
 const playingAt = id => (id ? (boxes().find(b => b.id === id) || {}).station : RADIO.state && RADIO.station) || null;
 const country = code => { try { return code && code !== 'BR' ? new Intl.DisplayNames(['pt-BR'], { type: 'region' }).of(code) : ''; } catch { return ''; } };
 const about = s => [[s.state, country(s.country)].filter(Boolean).join(', '), s.tags.join(', '), s.bitrate ? `${s.bitrate} kbps` : ''].filter(Boolean).join(' · ');
-const keep = r => { S.radio = r; veio('radio'); render(); };
-export const loadRadio = () => pedir('radio').then(keep).catch(err => { FALTOU.radio = err; render(); });
-setInterval(() => { if (S.tela === 'radio' && S.radio && !document.hidden) pedir('radio').then(keep).catch(() => {}); }, REFRESH);  // a caixa parada ou mudada por outra pessoa; sem resposta, fica o que estava
+const keep = r => { S.radio = r; came('radio'); render(); };
+export const loadRadio = () => askFor('radio').then(keep).catch(err => { WAS_MISSING.radio = err; render(); });
+setInterval(() => { if (S.tela === 'radio' && S.radio && !document.hidden) askFor('radio').then(keep).catch(() => {}); }, REFRESH);  // a caixa parada ou mudada por outra pessoa; sem resposta, fica o que estava
 
 /* ---------- a tela */
 const roundButton = (action, icon, label, value, extra = '', pressed = nothing) => html`<button class="bt-icone${extra}" data-a="${action}" data-v="${value}" aria-label="${label}" aria-pressed=${pressed} title="${label}">${ic(icon, 'ic-s')}</button>`;
@@ -62,26 +62,26 @@ function playingRow(id) {
 function placeCard() {
   const at = place(), chip = (id, icon, name, off) => html`<button class="chip${at === id ? ' on' : ''}" data-a="radio-place" data-v="${id}" role="radio" aria-checked="${at === id}" ?disabled=${off}>${ic(icon, 'ic-s')}${name}</button>`;
   const playing = [...(RADIO.station ? [''] : []), ...boxes().filter(b => b.station).map(b => b.id)], off = boxes().filter(b => b.off).map(b => b.name), problem = (S.radio || {}).problem;
-  return html`<section class="card" id="radio-place">${cab('speaker', 'Onde tocar')}
+  return html`<section class="card" id="radio-place">${hdr('speaker', 'Onde tocar')}
       <div class="chips-tempo" role="radiogroup" aria-label="Onde tocar">${chip('', 'monitor', 'Nesta tela', false)}${boxes().map(b => chip(b.id, 'speaker', b.name, b.off))}</div>
       ${off.length ? html`<p class="dica">Sem rede agora: ${off.join(', ')}.</p>` : ''}${problem ? html`<div class="status manual"><span>As caixas não apareceram. ${problem}</span></div>` : ''}
       ${playing.length ? html`<ul class="zips">${playing.map(playingRow)}</ul>` : ''}</section>`;
 }
 function searchCard() {
-  const F = S.radioFound || {}, text = digitado(QUERY, '');
+  const F = S.radioFound || {}, text = typed(QUERY, '');
   const list = F.busy ? html`<p class="vazio">Procurando…</p>` : F.error ? html`<div class="status erro"><span>${F.error}</span></div>` : !F.list ? '' : F.list.length ? html`<ul class="zips">${F.list.map(stationRow)}</ul>` : html`<p class="vazio">Nenhuma rádio com «${F.text}». Tente outro nome, a cidade ou o gênero.</p>`;
-  return html`<section class="card" id="radio-search">${cab('busca', 'Procurar')}
+  return html`<section class="card" id="radio-search">${hdr('busca', 'Procurar')}
       <div class="ch-ed-nova ronda-outro"><input id="${QUERY}" class="inp" type="text" data-escrito autocomplete="off" spellcheck="false" enterkeyhint="search" maxlength="60" placeholder="Nome, cidade ou gênero" aria-label="Procurar uma rádio" .value=${valorVivo(text)}
           @keydown=${ev => { if (ev.key === 'Enter' && !ev.isComposing) search(); }}>
         <button class="btn pri" data-a="radio-search" ?disabled=${!!F.busy}>${ic('busca', 'ic-s')}Procurar</button></div>
       ${list}</section>`;
 }
 export function radioScreen() {
-  const top = topoTela('Rádio', 'Mais');
-  if (!S.radio) return pedacos([top, FALTOU.radio ? cardDeNovo('radio') : html`<p class="vazio">Abrindo…</p>`]);
+  const top = screenTop('Rádio', 'Mais');
+  if (!S.radio) return chunks([top, WAS_MISSING.radio ? cardAgain('radio') : html`<p class="vazio">Abrindo…</p>`]);
   const saved = favorites();
   return html`${top}${placeCard()}
-      <section class="card" id="radio-favorites">${cab('heart', 'Favoritas')}${saved.length ? html`<ul class="zips">${saved.map(stationRow)}</ul>` : html`<p class="vazio">Nenhuma favorita. Procure uma rádio e toque no coração.</p>`}</section>
+      <section class="card" id="radio-favorites">${hdr('heart', 'Favoritas')}${saved.length ? html`<ul class="zips">${saved.map(stationRow)}</ul>` : html`<p class="vazio">Nenhuma favorita. Procure uma rádio e toque no coração.</p>`}</section>
       ${searchCard()}`;
 }
 /* A rádio tocando aqui, no alto da Conversa: por ele se chega ao Parar */
@@ -93,7 +93,7 @@ async function search() {
   if (!text) { toast('Escreva o nome, a cidade ou o gênero.'); return; }
   const mine = S.radioFound = { text, busy: true };
   render();
-  try { mine.list = (await pedir(`radio/search?q=${encodeURIComponent(text)}`)).stations; } catch (err) { mine.error = err.message; }
+  try { mine.list = (await askFor(`radio/search?q=${encodeURIComponent(text)}`)).stations; } catch (err) { mine.error = err.message; }
   mine.busy = false;
   if (S.radioFound === mine) render();
 }
@@ -103,7 +103,7 @@ async function play(id, el) {
   travar(el);
   try {
     const r = await api.post('radio/play', { id, box });
-    if (box) { toast(`Tocando em ${nameOf(box)}`); await pedir('radio').then(keep); } else playHere(r.station, r.browser);
+    if (box) { toast(`Tocando em ${nameOf(box)}`); await askFor('radio').then(keep); } else playHere(r.station, r.browser);
   } catch (err) { toast(err.message); }
   el.disabled = false;
   render();
@@ -120,13 +120,13 @@ async function changeVolume(id, by) {
 }
 export function openRadio() {
   if (!hasRadio(S.e)) return;
-  if (S.cheia && !S.aberta) abrirConversa();
+  if (S.cheia && !S.aberta) openConversation();
   if (S.tela !== 'radio') S.radioFound = null;  // o campo da busca nasce vazio
-  abrirTela('radio');
+  openScreen('radio');
   loadRadio();
-  if (S.cheia) { armarRecolher(); contarAoPainel(); }
+  if (S.cheia) { armCollapse(); reportToPanel(); }
 }
-export function toggleRadio() { if (isRadioOpen()) recolher(); else openRadio(); }
+export function toggleRadio() { if (isRadioOpen()) collectBack(); else openRadio(); }
 
 /* ---------- o que a IA pede para a Tela cheia («toca a rádio tal na tela»): ela pergunta de poucos em poucos segundos */
 let asking = null, seen = null;
@@ -138,7 +138,7 @@ export function watchRadio(on) {
 async function askedRadio() {
   if (!S.cheia || !hasRadio(S.e) || document.hidden) return;
   let r;
-  try { r = await pedir('radio/asked'); } catch { return; }
+  try { r = await askFor('radio/asked'); } catch { return; }
   const isNew = seen !== null && r.n !== seen;  // o pedido de antes de abrir a Tela cheia já passou
   seen = r.n;
   if (!isNew || !S.cheia) return;
@@ -148,23 +148,23 @@ async function askedRadio() {
 }
 
 /** O toque num botão da rádio; false: não é daqui. */
-export async function clickRadio(action, el) {
+export async function clickRadio(actionName, el) {
   const value = el.dataset.v;
-  if (action === 'tela-radio') openRadio();
-  else if (action === 'radio-panel') toggleRadio();
-  else if (action === 'radio-toggle') {
+  if (actionName === 'tela-radio') openRadio();
+  else if (actionName === 'radio-panel') toggleRadio();
+  else if (actionName === 'radio-toggle') {
     const on = el.classList.contains('on');
-    if (await acao('config', { radio_on: !on }, `Rádio ${on ? 'desligada' : 'ligada'}`) && on) stopHere();
+    if (await action('config', { radio_on: !on }, `Rádio ${on ? 'desligada' : 'ligada'}`) && on) stopHere();
     watchRadio(S.cheia && !on);
-  } else if (action === 'radio-place') { guardar(PLACE, value); render(); }
-  else if (action === 'radio-search') await search();
-  else if (action === 'radio-play') await play(value, el);
-  else if (action === 'radio-volume') await changeVolume(value, Number(el.dataset.by));
-  else if (action === 'radio-favorite') {
+  } else if (actionName === 'radio-place') { stash(PLACE, value); render(); }
+  else if (actionName === 'radio-search') await search();
+  else if (actionName === 'radio-play') await play(value, el);
+  else if (actionName === 'radio-volume') await changeVolume(value, Number(el.dataset.by));
+  else if (actionName === 'radio-favorite') {
     if (!el.classList.contains('on')) await change('favorite', { id: value, on: true }, 'Nas favoritas da casa');
     else if (await change('favorite', { id: value, on: false })) toast('Saiu das favoritas', { rotulo: 'Desfazer', fazer: () => change('favorite', { id: value, on: true }) });
   }
-  else if (action !== 'radio-stop') return false;
+  else if (actionName !== 'radio-stop') return false;
   else if (value) await change('stop', { box: value });
   else stopHere();
   return true;

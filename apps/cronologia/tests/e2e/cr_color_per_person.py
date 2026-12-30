@@ -1,7 +1,7 @@
 # CronologIA 1.16.3: each person's color in Recompensas is the color of their calendar.
 import os as _os
 from pathlib import Path
-from database_lib import guardado
+from database_lib import kept
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -25,8 +25,8 @@ Path(f"{data}/cronologia.json").write_text(json.dumps({"app": {"score": {"enable
 procs = [subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)]
 time.sleep(0.6)
 env = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-with open(f"{data}/app.log", "w") as saida:
-    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=saida, stderr=subprocess.STDOUT))
+with open(f"{data}/app.log", "w") as exit_:
+    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=exit_, stderr=subprocess.STDOUT))
 time.sleep(1.2)
 async def main():
     async with async_playwright() as p:
@@ -37,7 +37,7 @@ async def main():
         pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto("http://127.0.0.1:8099/"); await pg.wait_for_timeout(1500)
         a = pg.locator("cronologia-app")
-        check(guardado(data)["calendars"]["calendar.pessoal"]["name"] == "Pessoal (Aurora)", "Pessoal is named after Aurora")
+        check(kept(data)["calendars"]["calendar.pessoal"]["name"] == "Pessoal (Aurora)", "Pessoal is named after Aurora")
         await a.locator(".tab", has_text="Recompensas").click(); await pg.wait_for_timeout(800)
         sty = lambda n: a.locator(".duel-side", has_text=n).get_attribute("style")
         sa, sd = (await sty("Aurora")).lower(), (await sty("Davi")).lower()

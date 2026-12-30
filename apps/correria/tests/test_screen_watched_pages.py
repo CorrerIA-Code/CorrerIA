@@ -3,7 +3,7 @@ conectada pediu e o Apagar com o Desfazer. Com um site de mentira que muda; CORR
 import unittest
 import unittest.mock as mock
 
-from tests.test_screen_last_backup import TELAS
+from tests.test_screen_last_backup import SCREEN_LIST
 from tests.test_screen_states import S
 from tests.test_screen_tracking import ScreenBase
 from integrations.page_reader import Refused
@@ -13,11 +13,11 @@ SHOP, NOTICE = "https://loja.exemplo.com/cafeteira", "https://prefeitura.exemplo
 LONG = "https://loja.exemplo.com/produto-com-um-nome-bem-comprido-para-caber-no-celular?cor=azul&tamanho=grande"
 
 
-class DaTela(ScreenBase):
+class FromScreen(ScreenBase):
     def setUp(self):
         super().setUp()
         self.site = {SHOP: "<title>Cafeteira Sol</title><main><p>R$ 199,90</p></main>", NOTICE: "<title>Concurso</title><main><p>Inscrições encerradas</p></main>", LONG: "<title>Produto</title><p>R$ 5,00</p>"}
-        self.addCleanup(S._tirar_dado, S.PAGES_FILE)
+        self.addCleanup(S._remove_datum, S.PAGES_FILE)
         for name, value in (("simple", self.read), ("has_browser", lambda: False), ("explain", lambda *_: "")):
             p = mock.patch.object(S.WATCHED, name, value)
             p.start()
@@ -30,12 +30,12 @@ class DaTela(ScreenBase):
         return {"url": link, "html": got}
 
     def on(self):
-        S._tirar_dado(S.PAGES_FILE)
+        S._remove_datum(S.PAGES_FILE)
         S.WATCHED.change(True, ["person.ana"])
 
-    def list(self, larg=390, alt=844, tema="dark"):
-        self.abrir(largura=larg, altura=alt)
-        self.pg.emulate_media(color_scheme=tema)
+    def list(self, wid=390, alt=844, theme_name="dark"):
+        self.open_(width=wid, height=alt)
+        self.pg.emulate_media(color_scheme=theme_name)
         self.touch("pw-open")
         self.pg.wait_for_function("() => CORRERIA_TESTE.S.pages && CORRERIA_TESTE.S.tela === 'paginas'")
 
@@ -44,13 +44,13 @@ class DaTela(ScreenBase):
         S.WATCHED.check(page["id"])
 
 
-class TheCard(DaTela):
+class TheCard(FromScreen):
     def test_from_off_to_on(self):
-        for larg, alt, tema in TELAS:
-            with self.subTest(largura=larg):
-                S._tirar_dado(S.PAGES_FILE)
-                self.abrir(largura=larg, altura=alt)
-                self.pg.emulate_media(color_scheme=tema)
+        for wid, alt, theme_name in SCREEN_LIST:
+            with self.subTest(largura=wid):
+                S._remove_datum(S.PAGES_FILE)
+                self.open_(width=wid, height=alt)
+                self.pg.emulate_media(color_scheme=theme_name)
                 self.pg.evaluate("CORRERIA_TESTE.S.tela = 'mais'; CORRERIA_TESTE.render()")
                 self.assertEqual(self.pg.locator('[data-a="pw-open"]').count(), 0, "desligado, some do Mais")
                 self.pg.evaluate("() => { const C = CORRERIA_TESTE; C.S.tela = 'opcoes'; C.S.aba = 'apps'; C.render(); }")
@@ -59,8 +59,8 @@ class TheCard(DaTela):
                 self.pg.click('[data-a="pw-on"]')
                 self.toast("Vigiar páginas ligado")
                 self.says("#watch-pages", "Quem recebe", "A lista fica em Mais › Páginas vigiadas.", "ligue também o Leitor de página")
-                self.cabe()
-                self.shot("#watch-pages", f"watch-card-{larg}")
+                self.fits()
+                self.shot("#watch-pages", f"watch-card-{wid}")
                 self.touch("pw-test")
                 self.pg.wait_for_function("document.querySelector('#toast').innerText.length > 5 && !document.querySelector('#toast').innerText.includes('ligado')")
                 self.pg.evaluate("v => { const b = document.createElement('button'); b.dataset.a = 'pw-person'; b.dataset.v = v; document.body.appendChild(b); b.click(); b.remove(); }", "person.beto")
@@ -74,17 +74,17 @@ class TheCard(DaTela):
                 self.toast("Vigiar páginas desligado")
 
 
-class TheWindow(DaTela):
+class TheWindow(FromScreen):
     def test_add_one_and_another(self):
-        for larg, alt, tema in TELAS:
-            with self.subTest(largura=larg):
+        for wid, alt, theme_name in SCREEN_LIST:
+            with self.subTest(largura=wid):
                 self.on()
-                self.list(larg, alt, tema)
+                self.list(wid, alt, theme_name)
                 self.pg.click('[data-a="pw-new"]')
                 self.pg.wait_for_selector("#pw-link")
                 self.heights("#pw-link", "#pw-name", "#pw-look", '[data-a="pw-every"]', '[data-a="pw-add"]', '[data-a="pw-add-more"]')
-                self.cabe()
-                self.foto(f"watch-window-{larg}")
+                self.fits()
+                self.photo(f"watch-window-{wid}")
                 self.pg.click('[data-a="pw-add"]')
                 self.toast("Cole o link da página.")
                 self.assertEqual(self.pg.get_attribute("#pw-link", "aria-invalid"), "true")
@@ -128,7 +128,7 @@ class TheWindow(DaTela):
         self.says("#pw-igual", "Cafeteira Sol")
 
 
-class TheList(DaTela):
+class TheList(FromScreen):
     def test_every_group(self):
         self.on()
         shop = S.WATCHED.add(SHOP, "Cafeteira", "o preço")
@@ -140,19 +140,19 @@ class TheList(DaTela):
         self.check(shop)
         self.check(notice)
         S.WATCHED.mark(notice["id"], parou=True)
-        for larg, alt, tema in TELAS:
-            with self.subTest(largura=larg):
-                self.list(larg, alt, tema)
+        for wid, alt, theme_name in SCREEN_LIST:
+            with self.subTest(largura=wid):
+                self.list(wid, alt, theme_name)
                 self.says("#pw-mudou", "Mudaram", "Cafeteira", "O preço baixou de R$ 199,90 para R$ 179,90.", "Mudou hoje às", "Olha: o preço")
                 self.says("#pw-erro", "Não abriram", "Concurso da prefeitura", "O site não deixa programas lerem essa página. O CorrerIA parou de tentar.")
                 self.says("#pw-igual", "Prateleira de madeira para o quarto do Davi", "R$ 5,00, sem mudança desde")
                 self.says("#pw-espera", "Para conferir", "Pedida pelo Claude. Confira o link antes de vigiar.", LONG)
                 self.assertEqual((self.pg.get_attribute("#pw-mudou a.btn", "href"), self.pg.get_attribute("#pw-mudou a.btn", "rel"), self.pg.locator("#pw-espera a").count()), (SHOP, "noopener noreferrer", 0))
-                self.cabe()
+                self.fits()
                 self.pg.click("#pw-mudou summary")
                 self.says("#pw-mudou details", "Antes: R$ 199,90", "Agora: R$ 179,90")
-                self.contraste("#pw-mudou small", "#pw-erro small.erro", "#pw-mudou details .t")
-                self.foto(f"watch-list-{larg}")
+                self.contrast("#pw-mudou small", "#pw-erro small.erro", "#pw-mudou details .t")
+                self.photo(f"watch-list-{wid}")
 
     def test_check_now_approve_and_delete(self):
         self.on()
@@ -184,7 +184,7 @@ class TheList(DaTela):
 
     def test_the_list_that_did_not_come(self):
         self.on()
-        self.abrir(largura=390, altura=844)
+        self.open_(width=390, height=844)
         self.pg.route("**/api/paginas", lambda r: r.fulfill(status=500, json={"erro": "Deu erro."}))
         self.touch("pw-open")
         self.pg.wait_for_selector('[data-a="de-novo"][data-v="paginas"]')

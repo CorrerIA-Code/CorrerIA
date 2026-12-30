@@ -1,6 +1,6 @@
 // A janela da tarefa: o prazo, as repetições, os campos e os botões.
 import { css, unsafeCSS } from "../../vendor/lit-all.min.js";
-import { ESCOLHAS_CSS } from "../helpers/util.js";
+import { CHOICES_CSS } from "../helpers/util.js";
 
 export const editItemStyles = css`
   /* Opções › Prazos › Avisar o que vence hoje, the piece of every app of the family (the model is the GerencIA):
@@ -109,7 +109,7 @@ export const editItemStyles = css`
   .chip-row.grid.pts-row {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.6em), 1fr));
   }
-  ${unsafeCSS(ESCOLHAS_CSS)}
+  ${unsafeCSS(CHOICES_CSS)}
   /* no computador, a fileira que o no-clipping.js pôs numa linha só */
   .chip-row.grid.sc-linha > .pick {
     grid-column: auto !important;

@@ -8,54 +8,54 @@ APP = os.path.join(os.path.dirname(__file__), "..", "app")
 if APP not in sys.path:
     sys.path.insert(0, APP)
 
-from tests.base import QUADRO as quadro  # noqa: E402
+from tests.base import BOARD as board  # noqa: E402
 from services import rounds  # noqa: E402
 
 
-class TestRondas146(unittest.TestCase):
+class TestRounds146(unittest.TestCase):
     def test_quatro_etapas_novas_no_catalogo_e_nas_rondas(self):
-        por_id = {e["id"]: e for e in rounds.MAIS["mais"]["etapas"]}
+        by_id = {e["id"]: e for e in rounds.MORE["mais"]["etapas"]}
         for eid in ("voos", "preco_mercado", "cotas", "gostos"):
-            self.assertIn(eid, por_id)
-            self.assertIn(por_id[eid]["grupo"], rounds.VAZIO)
-        self.assertEqual(rounds.precisa_todas(por_id["voos"]), ("cronologia_voos",))
-        self.assertEqual(rounds.precisa_todas(por_id["preco_mercado"]), ("inventario_preco_mercado", "inventario_vendas", "inventario_buscar_itens"))
-        self.assertEqual(rounds.precisa_todas(por_id["cotas"]), ("correria_cotas",))
-        self.assertEqual(rounds.precisa_todas(por_id["gostos"]), ("inventario_gosto_consumivel", "inventario_amados_e_odiados"))
+            self.assertIn(eid, by_id)
+            self.assertIn(by_id[eid]["grupo"], rounds.EMPTY)
+        self.assertEqual(rounds.needs_all(by_id["voos"]), ("cronologia_voos",))
+        self.assertEqual(rounds.needs_all(by_id["preco_mercado"]), ("inventario_preco_mercado", "inventario_vendas", "inventario_buscar_itens"))
+        self.assertEqual(rounds.needs_all(by_id["cotas"]), ("correria_cotas",))
+        self.assertEqual(rounds.needs_all(by_id["gostos"]), ("inventario_gosto_consumivel", "inventario_amados_e_odiados"))
 
-        p = {rid: [e["id"] for e in r["etapas"]] for rid, r in rounds.PADRAO.items()}
-        self.assertEqual(p["viagem"][p["viagem"].index("ferias") + 1], "voos")
+        p = {rid: [e["id"] for e in r["etapas"]] for rid, r in rounds.DEFAULT.items()}
+        self.assertEqual(p["viagem"][p["viagem"].index("ferias") + 1:][:2], ["documentos", "voos"])
         self.assertEqual(p["patrimonio"][p["patrimonio"].index("a_venda") + 1], "preco_mercado")
         self.assertEqual(p["revisao"][-1], "cotas")
         self.assertEqual(p["chegada"][p["chegada"].index("consumivel") + 1], "gostos")
 
-        self.assertEqual(rounds.vazio("revisao", "cotas", 0), "Todos os limites estão folgados.")
-        self.assertEqual(rounds.vazio("viagem", "voos", 0), "Nenhum voo acompanhado.")
-        self.assertEqual(rounds.vazio("chegada", "gostos", 0), "Nenhum item amado ou odiado ainda.")
-        self.assertEqual(rounds.vazio("patrimonio", "preco_mercado", 0), "Nenhum item para pesquisar preço de mercado.")
+        self.assertEqual(rounds.empty("revisao", "cotas", 0), "Todos os limites estão folgados.")
+        self.assertEqual(rounds.empty("viagem", "voos", 0), "Nenhum voo acompanhado.")
+        self.assertEqual(rounds.empty("chegada", "gostos", 0), "Nenhum item amado ou odiado ainda.")
+        self.assertEqual(rounds.empty("patrimonio", "preco_mercado", 0), "Nenhum item para pesquisar preço de mercado.")
 
 
-class TestQuadros146(unittest.TestCase):
+class TestBoards146(unittest.TestCase):
     def test_catalogo_vis_ic_e_so_com(self):
-        self.assertIn("atencao", quadro.MODELO)
-        self.assertIn("amados", quadro.MODELO)
-        self.assertEqual(quadro.VIS["atencao"], "lista")
-        self.assertEqual(quadro.VIS["amados"], "estado")
-        self.assertEqual(quadro.IC_PAGINA["atencao"], "aviso")
-        self.assertEqual(quadro.IC_PAGINA["amados"], "consumivel")
-        self.assertEqual(quadro.SO_COM["amados"], "inventario.consumiveis")
-        self.assertEqual(quadro.EXTRAS["amados"], (("inventario", "amados_e_odiados", {}),))
-        self.assertLessEqual(len(quadro.MODELOS_DO_QUADRO) + len(quadro.PRONTAS), quadro.MAX_LISTAS)
+        self.assertIn("atencao", board.MODEL)
+        self.assertIn("amados", board.MODEL)
+        self.assertEqual(board.VIS["atencao"], "lista")
+        self.assertEqual(board.VIS["amados"], "estado")
+        self.assertEqual(board.IC_PAGE["atencao"], "aviso")
+        self.assertEqual(board.IC_PAGE["amados"], "consumivel")
+        self.assertEqual(board.ONLY_WITH["amados"], "inventario.consumiveis")
+        self.assertEqual(board.EXTRAS["amados"], (("inventario", "amados_e_odiados", {}),))
+        self.assertLessEqual(len(board.BOARD_MODELS) + len(board.READY_LIST), board.MAX_LIST_COUNT)
 
     def test_atencao_agrega_atrasados_dos_apps(self):
-        self.assertEqual(quadro._atencao({}), [])
+        self.assertEqual(board._attention({}), [])
         apps_ok = {
             "cronologia": {"linhas": [{"texto": "Vitamina D", "detalhe": "20:00", "tom": "hoje", "tipo": "remedio"}], "total": 1},
             "resolvia": {"linhas": [], "total": 0},
         }
-        self.assertEqual(quadro._atencao(apps_ok), [quadro._nada("Tudo em dia agora")])
+        self.assertEqual(board._attention(apps_ok), [board._nothing("Tudo em dia agora")])
 
-        apps_atras = {
+        apps_behind = {
             "cronologia": {"linhas": [
                 {"texto": "Lecitina", "detalhe": "08:00", "tom": "atrasado", "tipo": "remedio"},
                 {"texto": "Regar plantas", "detalhe": "ontem", "tom": "atrasado", "tipo": "rotina"},
@@ -64,7 +64,7 @@ class TestQuadros146(unittest.TestCase):
             "gerencia": {"linhas": [{"texto": "Conta de água", "detalhe": "venceu há 2 dias", "tom": "atrasado", "tipo": "conta"}], "total": 1},
             "resolvia": {"linhas": [{"texto": "Trocar filtro", "detalhe": "há 3 dias", "tom": "atrasado", "tipo": "tarefa"}], "total": 1},
         }
-        ls = quadro._atencao(apps_atras)
+        ls = board._attention(apps_behind)
         self.assertTrue(ls[0]["destaque"])
         self.assertEqual(ls[0]["valor"], "4 atrasados")
         self.assertEqual(ls[0]["tom"], "atrasado")
@@ -73,9 +73,9 @@ class TestQuadros146(unittest.TestCase):
         self.assertIn("CronologIA", ls[1]["valor"])
 
     def test_amados_e_odiados(self):
-        self.assertEqual(quadro._amados(None), [])
-        self.assertEqual(quadro._amados(json.dumps({"amados": [], "odiados": []})), [quadro._nada("Nenhum item amado ou odiado ainda")])
-        bruto = json.dumps({
+        self.assertEqual(board._loved(None), [])
+        self.assertEqual(board._loved(json.dumps({"amados": [], "odiados": []})), [board._nothing("Nenhum item amado ou odiado ainda")])
+        raw = json.dumps({
             "amados": [
                 {"nome": "Café Especial", "por_que": "aroma forte"},
                 {"nome": "Sabão Antigo", "arquivado": True},
@@ -84,10 +84,10 @@ class TestQuadros146(unittest.TestCase):
             "marcas_e_produtos_amados": [{"tipo": "marca", "nome": "Marca Boa"}],
             "marcas_e_produtos_odiados": [{"tipo": "marca", "nome": "Marca Ruim"}],
         })
-        ls = quadro._amados(bruto)
+        ls = board._loved(raw)
         self.assertEqual(ls[0], {"nome": "Gostos da casa", "valor": "2 amados · 2 odiados", "destaque": True})
-        nomes = [x["nome"] for x in ls[1:]]
-        self.assertEqual(nomes, ["Café Especial", "Marca Boa", "Detergente X", "Marca Ruim"])
+        names = [x["nome"] for x in ls[1:]]
+        self.assertEqual(names, ["Café Especial", "Marca Boa", "Detergente X", "Marca Ruim"])
         self.assertEqual(ls[1]["tom"], "hoje")
         self.assertEqual(ls[3]["tom"], "atrasado")
 
@@ -100,12 +100,12 @@ class TestQuadros146(unittest.TestCase):
             "cronologia": {"linhas": [{"texto": "Lecitina", "detalhe": "08:00", "tom": "atrasado", "tipo": "remedio"}], "total": 1},
             "inventario:amados_e_odiados": json.dumps({"amados": [{"nome": "Café"}], "odiados": [{"nome": "Sabão"}]}),
         }
-        pags = {p["id"]: p for p in quadro.paginas(q, [], apps=apps)}
-        self.assertEqual((pags["atencao"]["vis"], pags["atencao"]["ic"]), ("lista", "aviso"))
-        self.assertEqual((pags["amados"]["vis"], pags["amados"]["ic"]), ("estado", "consumivel"))
+        pgs = {p["id"]: p for p in board.board_pages(q, [], apps=apps)}
+        self.assertEqual((pgs["atencao"]["vis"], pgs["atencao"]["ic"]), ("lista", "aviso"))
+        self.assertEqual((pgs["amados"]["vis"], pgs["amados"]["ic"]), ("estado", "consumivel"))
 
     def test_cotas_notebook_periodo_total(self):
-        ls = quadro._cotas([{"app": "CorrerIA", "apis": [
+        ls = board._quotas([{"app": "CorrerIA", "apis": [
             {"nome": "Gemini Notebook", "periodo": "total", "usadas": 42, "limite": 50, "restam": 8, "real": False},
             {"nome": "Chaves · Pesquisas (EconomIA)", "periodo": "dia", "usadas": 12, "limite": 30, "restam": 18, "real": True},
         ]}])

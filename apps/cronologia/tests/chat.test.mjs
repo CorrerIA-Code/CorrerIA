@@ -1,7 +1,7 @@
 // Conversa (the chat beside the microphone): what the screen sends, the instructions and the actions.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { cleanChat, chatInstructions, parseChatActions, replyOf, CHAT_STRUCTURE, MAX_ACTIONS, FAMILIA } from "../rootfs/app/ai/chat.js";
+import { cleanChat, chatInstructions, parseChatActions, replyOf, CHAT_STRUCTURE, MAX_ACTIONS, FAMILY } from "../rootfs/app/ai/chat.js";
 
 const NOW = new Date(2026, 10, 3, 8, 30);
 const ctx = () =>
@@ -112,9 +112,9 @@ describe("chatInstructions", () => {
     assert.match(chatInstructions(cleanChat({ messages: [{ role: "user", text: "x" }] }), NOW), /\(nada na agenda\)/);
     // The context of the family (the same sentence in every app): the other apps and that it only sees this one
     const fam = chatInstructions(cleanChat({ messages: [{ role: "user", text: "x" }] }), NOW);
-    assert.ok(fam.includes(FAMILIA) && fam.indexOf(FAMILIA) < fam.indexOf("(nada na agenda)"), "right after what the app is");
-    for (const app of ["ResolvIA (listas de tarefas)", "CronologIA (agenda", "GerencIA (finanças", "InventarIA (inventário", "MemorIA (blocos", "EconomIA (lista de compras", "CorrerIA (os módulos no WhatsApp"]) assert.ok(FAMILIA.includes(app), app);
-    assert.match(FAMILIA, /Você só vê os dados deste módulo: se a pessoa perguntar algo que é de outro, diga em qual módulo está, sem inventar\.$/);
+    assert.ok(fam.includes(FAMILY) && fam.indexOf(FAMILY) < fam.indexOf("(nada na agenda)"), "right after what the app is");
+    for (const app of ["ResolvIA (listas de tarefas)", "CronologIA (agenda", "GerencIA (finanças", "InventarIA (inventário", "MemorIA (blocos", "EconomIA (lista de compras", "CorrerIA (os módulos no WhatsApp"]) assert.ok(FAMILY.includes(app), app);
+    assert.match(FAMILY, /Você só vê os dados deste módulo: se a pessoa perguntar algo que é de outro, diga em qual módulo está, sem inventar\.$/);
   });
   it("1.101.0: the tasks are the pending ones, also without a deadline (not only com prazo)", () => {
     assert.match(ins, /Tarefas pendentes \(ResolvIA\):/);
@@ -142,14 +142,14 @@ describe("chatInstructions", () => {
     assert.doesNotMatch(chatInstructions(cleanChat({ messages: [{ role: "user", text: "x" }] }), NOW), /Quem está usando/, "no person: nothing said");
   });
   it("1.101.0: a list the screen cut says how many there are (the AI does not answer as if it saw all)", () => {
-    const agenda = Array.from({ length: 80 }, (_, i) => ({ titulo: `Compromisso ${i}`, data: "2026-11-05" }));
-    const c = cleanChat({ messages: [{ role: "user", text: "x" }], context: { agenda, agenda_total: 95, tarefas: [{ nome: "Pagar IPVA" }], tarefas_total: 61 } });
+    const calendar = Array.from({ length: 80 }, (_, i) => ({ titulo: `Compromisso ${i}`, data: "2026-11-05" }));
+    const c = cleanChat({ messages: [{ role: "user", text: "x" }], context: { agenda: calendar, agenda_total: 95, tarefas: [{ nome: "Pagar IPVA" }], tarefas_total: 61 } });
     const t = chatInstructions(c, NOW);
     assert.match(t, /… e mais 15 que não couberam aqui \(são 95 ao todo\)\./);
     assert.match(t, /… e mais 60 que não couberam aqui \(são 61 ao todo\)\./);
-    const whole = chatInstructions(cleanChat({ messages: [{ role: "user", text: "x" }], context: { agenda: agenda.slice(0, 3), agenda_total: 3 } }), NOW);
+    const whole = chatInstructions(cleanChat({ messages: [{ role: "user", text: "x" }], context: { agenda: calendar.slice(0, 3), agenda_total: 3 } }), NOW);
     assert.doesNotMatch(whole, /e mais/, "nothing cut: nothing said");
-    assert.doesNotMatch(chatInstructions(cleanChat({ messages: [{ role: "user", text: "x" }], context: { agenda: agenda.slice(0, 3), agenda_total: "muitos" } }), NOW), /e mais/);
+    assert.doesNotMatch(chatInstructions(cleanChat({ messages: [{ role: "user", text: "x" }], context: { agenda: calendar.slice(0, 3), agenda_total: "muitos" } }), NOW), /e mais/);
   });
 });
 
@@ -225,7 +225,7 @@ describe("chat: each line of what the AI reads", () => {
       },
     });
     const t = chatInstructions(context, new Date(2026, 10, 2, 14, 0));
-    for (const linha of [
+    for (const row of [
       "2026-11-02 15:00–16:00: Dentista [Pessoal], de Ana, em Clínica (observações: levar o cartão)",
       "2026-11-02 18:00: Pilates, da casa",
       "2026-11-03 (dia todo): Feriado, da casa",
@@ -253,7 +253,7 @@ describe("chat: each line of what the AI reads", () => {
       "Comprar pão [Mercado], prazo 2026-11-02 (atrasada)",
       "Ligar para o banco, sem prazo",
     ])
-      assert.ok(t.includes(linha), linha);
+      assert.ok(t.includes(row), row);
     const so = chatInstructions(cleanChat({ messages: [{ role: "user", text: "oi" }], context: { recompensas: { premio: "Pizza" } } }), new Date(2026, 10, 2));
     assert.match(so, /Recompensas: prêmio: Pizza\./, "only the prize");
   });

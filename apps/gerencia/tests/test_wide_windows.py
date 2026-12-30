@@ -5,14 +5,14 @@ from pathlib import Path
 
 from tests.base import screen_source
 
-RAIZ = Path(__file__).resolve().parent.parent
-CSS = re.sub(r"\s+", " ", (RAIZ / "app/www/styles.css").read_text(encoding="utf-8"))
+ROOT = Path(__file__).resolve().parent.parent
+CSS = re.sub(r"\s+", " ", (ROOT / "app/www/styles.css").read_text(encoding="utf-8"))
 JS = re.sub(r"\s+", " ", screen_source())
 
 
-class TestJanelasLargas(unittest.TestCase):
+class TestWideDialogs(unittest.TestCase):
     def test_a_janela_com_campos_fica_larga(self):
-        self.assertIn("el.classList.toggle('larga', FOLHA.montar !== montarChat && !!el.querySelector('.folha-corpo .campo'));", JS)
+        self.assertIn("el.classList.toggle('larga', TOP_SHEET.montar !== buildChat && !!el.querySelector('.folha-corpo .campo'));", JS)
 
     def test_no_computador_ate_1280_e_no_celular_como_antes(self):
         desk = CSS[CSS.index("/* as janelas viram uma janela no meio da tela */"):]

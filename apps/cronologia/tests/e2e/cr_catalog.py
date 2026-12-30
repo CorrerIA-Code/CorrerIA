@@ -19,8 +19,8 @@ data = f"{SP}/crc-data"; shutil.rmtree(data, ignore_errors=True); os.makedirs(f"
 procs = [subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)]
 time.sleep(0.6)
 env = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-with open(f"{data}/app.log", "w") as saida:
-    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=saida, stderr=subprocess.STDOUT)); time.sleep(1.3)
+with open(f"{data}/app.log", "w") as exit_:
+    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=exit_, stderr=subprocess.STDOUT)); time.sleep(1.3)
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
@@ -41,15 +41,15 @@ async def main():
         SECS = ".cat-sec:not(.esq-card)"
         heads = [h.split("\n")[0].strip().upper() for h in await a.locator(f"{SECS} .chores-head .overline").all_inner_texts()]
         check(heads == ["ROTINA DA CASA", "REMÉDIOS", "MANUTENÇÃO DA CASA", "CONTAS A PAGAR"], f"sections by kind ({heads})")
-        esq = [h.split("\n")[0].strip().upper() for h in await a.locator(".cat-sec.esq-card .chores-head .overline").all_inner_texts()]
-        check(esq == ["ESQUECIDAS"], f"then the Esquecidas, at the end ({esq})")
+        left = [h.split("\n")[0].strip().upper() for h in await a.locator(".cat-sec.esq-card .chores-head .overline").all_inner_texts()]
+        check(left == ["ESQUECIDAS"], f"then the Esquecidas, at the end ({left})")
         n_cards = await a.locator(".cat-sec").count()
         check(await a.locator(f"{SECS} .chores-head .sec-ic").count() == 4 and await a.locator(".cat-sec .chores-head .sec-ic").count() == n_cards, "each section has its icon (the Esquecidas too)")
-        rot = [r.split("\n")[0] for r in await a.locator("#cat-rotina .cat-row .label").all_inner_texts()]
-        check({"Regar as plantas", "Tirar o lixo", "Lavar a louça"} <= set(rot), f"routines registered ({rot})")
-        check(len(rot) == len(set(rot)), "each routine once (not one line per day)")
-        lixo = await a.locator("#cat-rotina .cat-row", has_text="Tirar o lixo").inner_text()
-        check("toda semana" in lixo and "Aurora" in lixo and "19:00" in lixo, f"how often, who and the time ({lixo.splitlines()[-1]})")
+        label_text = [r.split("\n")[0] for r in await a.locator("#cat-rotina .cat-row .label").all_inner_texts()]
+        check({"Regar as plantas", "Tirar o lixo", "Lavar a louça"} <= set(label_text), f"routines registered ({label_text})")
+        check(len(label_text) == len(set(label_text)), "each routine once (not one line per day)")
+        garbage = await a.locator("#cat-rotina .cat-row", has_text="Tirar o lixo").inner_text()
+        check("toda semana" in garbage and "Aurora" in garbage and "19:00" in garbage, f"how often, who and the time ({garbage.splitlines()[-1]})")
         meds = [r for r in await a.locator("#cat-remedio .cat-row .label").all_inner_texts()]
         check({"Cálcio", "Suplemento de exemplo", "Xarope de exemplo"} <= set(meds) and len(meds) == len(set(meds)), f"medicines, one line each ({meds})")
         mj = await a.locator("#cat-remedio .cat-row", has_text="Xarope").inner_text()
@@ -60,8 +60,8 @@ async def main():
         bat = await a.locator("#cat-manutencao .cat-row", has_text="bateria").inner_text()
         # o ano só aparece quando não é o de hoje
         check("próxima" in bat and ("de jul" in bat if time.strftime("%Y") == "2027" else "2027" in bat), f"a far one says when ({bat.splitlines()[-1]})")
-        luz = await a.locator("#cat-conta .cat-row", has_text="Conta de luz").inner_text()
-        check("R$" in luz and "todo mês" in luz and "vence" in luz, f"bills: value, how often, due ({luz.splitlines()[-1]})")
+        light_power = await a.locator("#cat-conta .cat-row", has_text="Conta de luz").inner_text()
+        check("R$" in light_power and "todo mês" in light_power and "vence" in light_power, f"bills: value, how often, due ({light_power.splitlines()[-1]})")
         # The count is in the line above the list (.res-head), not under the title
         status = await a.locator(".res-head .res-n").first.inner_text()
         check("cadastros" in status, f"the line above the list counts them ({status.strip()})")
@@ -113,24 +113,24 @@ async def main():
         await A.set_viewport_size({"width": 1280, "height": 860}); await A.wait_for_timeout(600)
         await A.screenshot(path=f"{SP}/shots/crc-desk.png")
         # No computador, os cadastros achados pelo teclado
-        onde = lambda: A.evaluate("""() => { let x = document.activeElement;
+        where = lambda: A.evaluate("""() => { let x = document.activeElement;
           while (x && x.shadowRoot && x.shadowRoot.activeElement) x = x.shadowRoot.activeElement;
           const l = x.closest('.cat-linha');
           return [x.matches('.cat-search input') ? 'busca' : x.classList.contains('cat-edit') ? 'lápis' : x.classList.contains('cat-row') ? 'nome' : x.localName, l ? l.querySelector('.label').textContent.trim() : '']; }""")
-        async def aperta(*teclas):
-            for t in teclas: await A.keyboard.press(t); await A.wait_for_timeout(60)
-            return await onde()
+        async def squeeze(*key_names):
+            for t in key_names: await A.keyboard.press(t); await A.wait_for_timeout(60)
+            return await where()
         await box.click(); await box.fill("aurora"); await A.wait_for_timeout(300)
-        nomes = [t.strip() for t in await a.locator(f"{SECS} .cat-row .label").all_inner_texts()]
-        passou = [await aperta("ArrowDown") for _ in nomes]
-        check(len(nomes) > 2 and passou == [["nome", n] for n in nomes], f"da busca, a seta para baixo passa por todos os cadastros, de um cartão para o outro ({nomes})")
+        names = [t.strip() for t in await a.locator(f"{SECS} .cat-row .label").all_inner_texts()]
+        passed = [await squeeze("ArrowDown") for _ in names]
+        check(len(names) > 2 and passed == [["nome", n] for n in names], f"da busca, a seta para baixo passa por todos os cadastros, de um cartão para o outro ({names})")
         await A.screenshot(path=f"{SP}/shots/crc-setas.png")
-        check(await aperta("Home") == ["nome", nomes[0]] and await aperta("ArrowRight") == ["lápis", nomes[0]] and await aperta("ArrowDown") == ["nome", nomes[1]], "para o lado, o lápis da mesma linha; dele, a seta para baixo vai para o cadastro seguinte")
-        check(await aperta("ArrowUp", "ArrowUp") == ["busca", ""], "para cima no primeiro, a busca")
-        depois = await aperta("Tab")
-        check(depois[1] == "" and depois[0] != "busca", f"o Tab pula os cadastros ({depois})")
-        await box.focus(); await aperta("ArrowDown", "Enter"); await A.wait_for_timeout(600)
-        check(await sheet.count() == 1 and nomes[0] in await sheet.inner_text(), "o Enter abre o cadastro")
+        check(await squeeze("Home") == ["nome", names[0]] and await squeeze("ArrowRight") == ["lápis", names[0]] and await squeeze("ArrowDown") == ["nome", names[1]], "para o lado, o lápis da mesma linha; dele, a seta para baixo vai para o cadastro seguinte")
+        check(await squeeze("ArrowUp", "ArrowUp") == ["busca", ""], "para cima no primeiro, a busca")
+        after = await squeeze("Tab")
+        check(after[1] == "" and after[0] != "busca", f"o Tab pula os cadastros ({after})")
+        await box.focus(); await squeeze("ArrowDown", "Enter"); await A.wait_for_timeout(600)
+        check(await sheet.count() == 1 and names[0] in await sheet.inner_text(), "o Enter abre o cadastro")
         await A.keyboard.press("Escape"); await A.wait_for_timeout(400)
         check(not errs, f"no page errors {errs[:2]}")
         await b.close()

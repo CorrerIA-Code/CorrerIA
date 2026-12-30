@@ -10,13 +10,13 @@ from tests.support import S
 L, LJ, G, T = S.L, S.LJ, S.G, S.T
 
 
-class Corta(BaseHTTPRequestHandler):
+class Cuts(BaseHTTPRequestHandler):
     """Diz que manda 5000 bytes, manda 10 (numa capa, 403) e fecha."""
 
     def log_message(self, *a):
         pass
 
-    def _corta(self):
+    def _cuts(self):
         self.rfile.read(int(self.headers.get("Content-Length") or 0))
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
@@ -24,13 +24,13 @@ class Corta(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(b"\xff\xd8\xff" + b"0" * 400 if self.path.endswith(".jpg") else b'{"data": [')
 
-    do_GET = do_POST = do_DELETE = _corta
+    do_GET = do_POST = do_DELETE = _cuts
 
 
-class RespostaCortada(unittest.TestCase):
+class CutResponse(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.srv = ThreadingHTTPServer(("127.0.0.1", 0), Corta)
+        cls.srv = ThreadingHTTPServer(("127.0.0.1", 0), Cuts)
         cls.url = f"http://127.0.0.1:{cls.srv.server_address[1]}"
         threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
 
@@ -40,31 +40,31 @@ class RespostaCortada(unittest.TestCase):
         cls.srv.server_close()
 
     def test_os_livros(self):
-        for quem, frase in ((L.Livros(api=self.url, intervalo=0), "Sem resposta da Open Library: confira a internet."),
+        for who, sentence in ((L.Books(api=self.url, interval=0), "Sem resposta da Open Library: confira a internet."),
                             (L.GoogleBooks(api=self.url), "Sem resposta do Google Books: confira a internet.")):
-            with self.assertRaises(L.ErroLivros) as e:
-                quem.buscar("As Aventuras da Ana")
-            self.assertEqual(str(e.exception), frase)
+            with self.assertRaises(L.BooksError) as e:
+                who.fetch("As Aventuras da Ana")
+            self.assertEqual(str(e.exception), sentence)
 
     def test_a_capa_pela_metade(self):
         """Com um limite, o read devolve o que veio e não reclama: a metade de cima da capa ficava guardada para sempre."""
         self.assertIsNone(L._jpeg(self.url + "/capa.jpg", 5))
-        self.assertIsNone(G.IGDB("id", "segredo", img=self.url).imagem("co1torre"))
-        self.assertIsNone(T.TMDB("chave", img=self.url).imagem("/viagem.jpg"))
+        self.assertIsNone(G.IGDB("id", "segredo", img=self.url).image("co1torre"))
+        self.assertIsNone(T.TMDB("chave", img=self.url).image("/viagem.jpg"))
 
     def test_as_lojas(self):
-        with self.assertRaises(LJ.ErroLoja) as e:
-            LJ.pedir("steam", "GET", self.url)
+        with self.assertRaises(LJ.StoreError) as e:
+            LJ.ask_for("steam", "GET", self.url)
         self.assertTrue(str(e.exception).endswith("não respondeu. Tente mais tarde."), str(e.exception))
 
     def test_o_home_assistant(self):
         with mock.patch.object(S, "HA_API", self.url), mock.patch.object(S, "TOKEN", "t"), \
-                mock.patch.dict(S._pessoas, {"v": None, "t": 0, "falhou": 0}):
-            with self.assertRaises(S.ErroDoHA) as e:
+                mock.patch.dict(S._people, {"v": None, "t": 0, "falhou": 0}):
+            with self.assertRaises(S.HAError) as e:
                 S.ha_post("/services/ai_task/generate_data", {})
             self.assertEqual(str(e.exception), "O Home Assistant não respondeu. Espere um pouco e tente de novo.")
-            self.assertEqual(S.pessoas(), [])
-            S._apagar_estado("sensor.odisseia_teste")  # só segue
+            self.assertEqual(S.people_list(), [])
+            S._delete_state("sensor.odisseia_teste")  # só segue
 
 
 if __name__ == "__main__":

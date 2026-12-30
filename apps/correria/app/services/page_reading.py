@@ -81,7 +81,7 @@ class PageReading:
             return known[1:]
         kept, rules, refusal = ROBOTS_DAY, [], crawl4ai.ROBOTS
         try:
-            with internet.abrir(urllib.request.Request(origin + "/robots.txt", headers=AGENT), timeout=12) as r:
+            with internet.open_(urllib.request.Request(origin + "/robots.txt", headers=AGENT), timeout=12) as r:
                 text = _read_all(r, robots.MAX_SIZE).decode("utf-8", "replace")
             rules = [("disallow", "/")] if robots.refuses_ai(text) else robots.parse_rules(text)
         except urllib.error.HTTPError as e:
@@ -106,7 +106,7 @@ class PageReading:
         self._check_robots(address)
         plain, _, piece = address.partition("#")
         try:
-            with internet.abrir(urllib.request.Request(plain, headers=AGENT), timeout=20) as r:
+            with internet.open_(urllib.request.Request(plain, headers=AGENT), timeout=20) as r:
                 final, kind, headers, raw = r.geturl(), r.headers.get_content_type(), r.headers, _read_all(r, size)
         except urllib.error.HTTPError as e:
             with e:

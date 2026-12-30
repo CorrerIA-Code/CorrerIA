@@ -4,8 +4,8 @@
 // Mixed into <resolvia-panel>.
 import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
-import { plural, clip, taskKey, soNumero, colorById, colorVars, naoSalvou, naoDeu, comPorque } from "../helpers/util.js";
-import { corDaPessoa } from "../../../rootfs/app/shared/people-colors.js";
+import { plural, clip, taskKey, numberOnly, colorById, colorVars, didNotSave, failedMsg, withWhy } from "../helpers/util.js";
+import { colorOfPerson } from "../../../rootfs/app/shared/people-colors.js";
 
 const icon = (name, cls = "") =>
   html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS["list-checks"])}</svg>`;
@@ -35,10 +35,10 @@ export const PointsMixin = (Base) =>
      * A cor de uma pessoa, a da CronologIA (Mais › Família; o pessoas do integracao.json de lá, no placar daqui), como as variáveis de uma lista
      * (--c, --ci, --cs); sem a CronologIA ou sem a pessoa lá, "" (o botão neutro).
      */
-    _pessoaCor(nome) {
+    _personColor(name) {
       const pl = this._pts && this._pts.placar;
-      const cor = colorById(corDaPessoa((pl && pl.pessoas) || [], nome));
-      return cor ? colorVars(cor, this._dark) : "";
+      const color = colorById(colorOfPerson((pl && pl.pessoas) || [], name));
+      return color ? colorVars(color, this._dark) : "";
     }
 
     /** Points on and the scoreboard reachable: tasks show and give points. */
@@ -48,7 +48,7 @@ export const PointsMixin = (Base) =>
     }
 
     /** O placar do CronologIA recebe os pontos daqui (achado, a integração ligada lá e o placar ativo). */
-    _ptsPode() {
+    _ptsCan() {
       const pl = this._pts && this._pts.placar;
       return !!(pl && pl.ativo && !pl.desligado);
     }
@@ -77,7 +77,7 @@ export const PointsMixin = (Base) =>
         this._pts = await this.hass.callWS({ type: "resolvia/points/set", entity_id: listId, summary, points: points || 0, ...(previous != null ? { previous_summary: previous } : {}) });
         this.requestUpdate();
       } catch (err) {
-        naoSalvou(this, err, "os pontos", naoDeu("Não consegui salvar os pontos.", err));
+        didNotSave(this, err, "os pontos", failedMsg("Não consegui salvar os pontos.", err));
       }
     }
 
@@ -91,12 +91,12 @@ export const PointsMixin = (Base) =>
      * After completing a task: its points go to whoever did it. `text` is the
      * usual "Resolvido: …" line and `undo` its Desfazer.
      */
-    async _givePoints(list, item, text, undo, quem = null) {
+    async _givePoints(list, item, text, undo, who = null) {
       let r;
       try {
-        r = await this.hass.callWS({ type: "resolvia/points/done", entity_id: list.id, uid: item.uid, summary: item.summary, done: true, ...(quem ? { quem } : {}) });
+        r = await this.hass.callWS({ type: "resolvia/points/done", entity_id: list.id, uid: item.uid, summary: item.summary, done: true, ...(who ? { quem: who } : {}) });
       } catch (err) {
-        this._showToast(`${text}. ${comPorque("Os pontos não foram.", err)}`, undo);
+        this._showToast(`${text}. ${withWhy("Os pontos não foram.", err)}`, undo);
         return;
       }
       if (r && r.ask) {
@@ -126,7 +126,7 @@ export const PointsMixin = (Base) =>
             this.hass
               .callWS({ type: "resolvia/points/reassign", key: r.key, quem: other })
               .then(() => this._showToast(`Pontos para ${other}`))
-              .catch((err) => this._showToast(naoDeu("Os pontos não mudaram.", err))),
+              .catch((err) => this._showToast(failedMsg("Os pontos não mudaram.", err))),
         });
       } else this._showToast(msg, undo);
     }
@@ -165,7 +165,7 @@ export const PointsMixin = (Base) =>
         </div>
         ${custom
           ? html`<div class="time-row">
-              <input type="text" inputmode="numeric" maxlength="4" class="num" .value=${String(n || "")} @input=${(e) => this._setForm({ points: Math.max(0, Math.min(1000, parseInt(soNumero(e), 10) || 0)) })} />
+              <input type="text" inputmode="numeric" maxlength="4" class="num" .value=${String(n || "")} @input=${(e) => this._setForm({ points: Math.max(0, Math.min(1000, parseInt(numberOnly(e), 10) || 0)) })} />
               <span class="tl">pontos</span>
             </div>`
           : nothing}
@@ -183,7 +183,7 @@ export const PointsMixin = (Base) =>
         </div>
         <p class="sheet-note top">${clip(f.title || "", 40)} · <b>+${f.points} pontos</b></p>
         <div class="who-grid">
-          ${(f.participantes || []).map((p) => html`<button class="who-btn" style=${this._pessoaCor(p)} @click=${() => f.run(p)}><span class="who-av">${(p || "?").trim().charAt(0).toUpperCase()}</span><b>${p}</b></button>`)}
+          ${(f.participantes || []).map((p) => html`<button class="who-btn" style=${this._personColor(p)} @click=${() => f.run(p)}><span class="who-av">${(p || "?").trim().charAt(0).toUpperCase()}</span><b>${p}</b></button>`)}
         </div>
         <button class="btn outline" @click=${() => f.run("")}>${icon("x")}Ninguém do placar (sem pontos)</button>
       `;
@@ -203,7 +203,7 @@ export const PointsMixin = (Base) =>
               ? n
                 ? `${plural(n, "item vale", "itens valem")} pontos.`
                 : "Abra um item e escolha “Pontos para quem concluir”."
-              : !this._ptsPode()
+              : !this._ptsCan()
                 ? !pl
                   ? "Precisa do CronologIA no mesmo Home Assistant, com o placar das Recompensas."
                   : pl.desligado
@@ -211,7 +211,7 @@ export const PointsMixin = (Base) =>
                     : "Ligue antes o placar em CronologIA › Recompensas."
                 : "Cada item pode valer pontos para quem concluir."}</div>
           </div>
-          <label class="switch"><input type="checkbox" switch role="switch" .checked=${on} ?disabled=${!on && !this._ptsPode()} @change=${(e) => this._setPointsOn(e.target.checked)} aria-label="Usar recompensas" /><span class="track"></span></label>
+          <label class="switch"><input type="checkbox" switch role="switch" .checked=${on} ?disabled=${!on && !this._ptsCan()} @change=${(e) => this._setPointsOn(e.target.checked)} aria-label="Usar recompensas" /><span class="track"></span></label>
         </div>`;
       if (!on) {
         return html`<div class="panel" id="recompensas">

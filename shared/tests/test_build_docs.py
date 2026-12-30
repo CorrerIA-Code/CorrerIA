@@ -57,8 +57,8 @@ class Index(unittest.TestCase):
     def test_the_answers_of_how_to_do_it_skip_the_index(self):
         plain = "# App\n\nPara quê.\n\n## Caixa\n\nEm **Mais › Caixa**, toque em Adicionar."
         self.assertIn("<table>", B.with_index(plain))
-        self.assertEqual(manual.separar(B.with_index(plain)), manual.separar(plain))
-        self.assertEqual(manual.separar(B.with_index(plain, "gerencia")), manual.separar(plain), "nem o ícone da seção")
+        self.assertEqual(manual.separate(B.with_index(plain)), manual.separate(plain))
+        self.assertEqual(manual.separate(B.with_index(plain, "gerencia")), manual.separate(plain), "nem o ícone da seção")
 
     def test_the_icon_keeps_the_address_of_the_section(self):
         text = B.with_index("# App\n\n## Caixa\n\nx\n\n## Dados\n\ny", "gerencia")

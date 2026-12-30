@@ -1,7 +1,7 @@
 # CronologIA 1.25.0: Sensores no Home Assistant only when turned on (off by default); off removes them.
 import contextlib
 import os as _os
-from database_lib import guardado
+from database_lib import kept
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -23,16 +23,16 @@ def req(method, entity, body=None):
     except urllib.error.HTTPError as e: return e.code
 def has(entity): return isinstance(req("GET", entity), dict)
 data = f"{SP}/crs-data"; shutil.rmtree(data, ignore_errors=True); os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share")
-with open(f"{data}/fake.log", "w") as saida:
-    procs = [subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=saida, stderr=subprocess.STDOUT)]
+with open(f"{data}/fake.log", "w") as exit_:
+    procs = [subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=exit_, stderr=subprocess.STDOUT)]
 time.sleep(0.6)
 # what an older version left in Home Assistant
 req("POST", "sensor.cronologia_remedios_hoje", {"state": "3", "attributes": {}})
 req("POST", "sensor.cronologia_ia_hoje", {"state": "1", "attributes": {}})
 check(has("sensor.cronologia_remedios_hoje"), "an old sensor is there before the app starts")
 env = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_SENSORES_MS="1500", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-with open(f"{data}/app.log", "w") as saida:
-    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=saida, stderr=subprocess.STDOUT)); time.sleep(1.3)
+with open(f"{data}/app.log", "w") as exit_:
+    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=exit_, stderr=subprocess.STDOUT)); time.sleep(1.3)
 SENS = ["sensor.cronologia_remedios_hoje", "binary_sensor.cronologia_remedio_atrasado", "sensor.cronologia_manutencoes_vencidas", "sensor.cronologia_ia_hoje",
         "sensor.cronologia_rotinas_pendentes", "binary_sensor.cronologia_ferias", "sensor.cronologia_proximo",
         "sensor.cronologia_proximo_remedio", "sensor.cronologia_rotinas_atrasadas", "sensor.cronologia_proxima_manutencao"]
@@ -66,7 +66,7 @@ async def main():
         # without Recompensas: no demérito, no points, no sensor of the placar
         check("cronologia_feito" in ev and "cronologia_demerito" not in ev and "Se valer pontos" not in ev, "the events for automations are here, sensors on or off; no demérito without Recompensas")
         await sw.check()
-        await wait_for(lambda: guardado(data)["app"].get("sensors_on") is True, "on: saved")
+        await wait_for(lambda: kept(data)["app"].get("sensors_on") is True, "on: saved")
         await wait_for(lambda: all(has(e) for e in SENS), "on: the sensors are created")
         check(req("GET", "sensor.cronologia_remedios_hoje")["attributes"].get("total") == 5, "with the doses of today")
         rows = [t.split("\n")[0] for t in await panel.locator(":scope > .sub-op > .sensor-list .sensor-row > code").all_inner_texts()]
@@ -84,8 +84,8 @@ async def main():
         check(pr.get("device_class") == "timestamp" and "remedio" in pr and ra.get("state_class") == "measurement" and isinstance(ra.get("itens"), list) and pm.get("device_class") == "date" and "dias" in pm,
               f"1.198.0: próximo remédio (timestamp), rotinas atrasadas (measurement, itens), próxima manutenção (date) ({pr.get('remedio')}, {len(ra.get('itens') or [])}, {pm.get('titulo')})")
         check(all(req("GET", e)["attributes"].get("state_class") == "measurement" for e in ("sensor.cronologia_remedios_hoje", "sensor.cronologia_manutencoes_vencidas", "sensor.cronologia_rotinas_pendentes")), "1.198.0: the counts with state_class measurement")
-        nomes = [req("GET", e)["attributes"].get("friendly_name", "") for e in SENS if e != "sensor.cronologia_ia_hoje"]
-        check(all(n.startswith("CronologIA: ") for n in nomes), f"1.198.0: every name as «CronologIA: …» ({nomes})")
+        names = [req("GET", e)["attributes"].get("friendly_name", "") for e in SENS if e != "sensor.cronologia_ia_hoje"]
+        check(all(n.startswith("CronologIA: ") for n in names), f"1.198.0: every name as «CronologIA: …» ({names})")
         # SE-VA2: o Home Assistant reiniciou e esqueceu os sensores; o app confere (aqui a cada 1,5 s) e manda todos de novo
         for e in SENS: req("DELETE", e)
         check(not has("sensor.cronologia_remedios_hoje"), "Home Assistant restarted: the sensors are gone")

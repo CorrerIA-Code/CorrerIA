@@ -9,13 +9,13 @@ import path from "node:path";
 
 const coded = (code, message) => Object.assign(new Error(message), { code });
 const str = (v, max) => (typeof v === "string" ? v : "").slice(0, max);
-const TIPOS = new Set(["trecho", "periodo", "horario"]);
-const PAPEIS = new Set(["pautado", "quadriculado", "pontilhado", "liso"]);
+const KINDS = new Set(["trecho", "periodo", "horario"]);
+const PAPER_ROLES = new Set(["pautado", "quadriculado", "pontilhado", "liso"]);
 const HM = /^([01]\d|2[0-3]):[0-5]\d$/;
-const DIA = /^\d{4}-\d{2}-\d{2}$/;
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** One trecho of the answer, only the known fields, with sizes and types checked (it is another app's data). */
-export function cleanTrecho(t) {
+export function cleanSnippet(t) {
   if (!t || typeof t !== "object" || !HM.test(t.inicio || "")) return null;
   const out = {
     inicio: t.inicio,
@@ -28,9 +28,9 @@ export function cleanTrecho(t) {
     folha_id: typeof t.folha_id === "string" ? t.folha_id.slice(0, 64) : null,
     titulo: str(t.titulo, 160).trim(),
     texto: str(t.texto, 1500),
-    tipo: TIPOS.has(t.tipo) ? t.tipo : "trecho",
+    tipo: KINDS.has(t.tipo) ? t.tipo : "trecho",
     // MemorIA 1.15.1: the paper of the block and Letra de mão, to draw the sheet the same way
-    papel: PAPEIS.has(t.papel) ? t.papel : "pautado",
+    papel: PAPER_ROLES.has(t.papel) ? t.papel : "pautado",
     letra: t.letra === "normal" ? "normal" : "mao",
     outros: Number.isInteger(t.outros) && t.outros > 0 ? Math.min(t.outros, 99) : 0,
   };
@@ -44,7 +44,7 @@ export function cleanTrecho(t) {
 }
 
 /** Um bloco do MemorIA para o seletor da Tela cheia (mesmo sem horário marcado). */
-export function cleanBloco(b) {
+export function cleanBlock(b) {
   if (!b || typeof b !== "object" || !str(b.bloco_id, 64)) return null;
   const out = {
     bloco_id: str(b.bloco_id, 64),
@@ -53,7 +53,7 @@ export function cleanBloco(b) {
     folha_id: typeof b.folha_id === "string" ? b.folha_id.slice(0, 64) : null,
     titulo: str(b.titulo, 160).trim(),
     texto: str(b.texto, 1500),
-    papel: PAPEIS.has(b.papel) ? b.papel : "pautado",
+    papel: PAPER_ROLES.has(b.papel) ? b.papel : "pautado",
     letra: b.letra === "normal" ? "normal" : "mao",
   };
   if (typeof b.texto_formatado === "string" && b.texto_formatado.trim() && b.texto_formatado.length <= 4000) out.texto_formatado = b.texto_formatado;
@@ -61,23 +61,23 @@ export function cleanBloco(b) {
 }
 
 /** The MemorIA app in Home Assistant (/app/<slug>): anything else is not a link we open. */
-const cleanPainel = (p) => (typeof p === "string" && /^\/app\/[a-z0-9_]{1,64}$/.test(p) ? p : null);
+const cleanPanel = (p) => (typeof p === "string" && /^\/app\/[a-z0-9_]{1,64}$/.test(p) ? p : null);
 
 /** When the trecho of now changes: the start of the next one (today or tomorrow) or, sooner, the end of the one of now. */
-export function nextChange(trechos, now = new Date()) {
+export function nextChange(excerpts, now = new Date()) {
   const when = (hhmm, tomorrow) => {
     const [h, m] = hhmm.split(":").map(Number);
     const at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m);
     if (tomorrow || at.getTime() <= now.getTime()) at.setDate(at.getDate() + 1);
     return at.getTime();
   };
-  const next = trechos.find((t) => !t.agora);
-  const cur = trechos.find((t) => t.agora);
+  const next = excerpts.find((t) => !t.agora);
+  const cur = excerpts.find((t) => t.agora);
   const times = [...(next ? [when(next.inicio, next.amanha)] : []), ...(cur && cur.fim ? [when(cur.fim, false)] : [])];
   return times.length ? Math.min(...times) : Infinity;
 }
 
-export class Memoria {
+export class MemoriaLink {
   /** enabled(): Mais › Configurações › Integrações › MemorIA › Trechos no Agora (off by default). ttl: the cache per person. */
   constructor({ shareDir, log, enabled = () => false, ttl = 55000 }) {
     this.file = path.join(shareDir, "memoria", "integracao.json");
@@ -101,7 +101,7 @@ export class Memoria {
 
   async request(info, route) {
     const urls = [info.url, info.ip_url].filter(Boolean);
-    let motivo = ""; // o erro do programa: só no registro
+    let reason = ""; // o erro do programa: só no registro
     for (const base of urls) {
       try {
         const res = await fetch(`${String(base).replace(/\/+$/, "")}${route}`, {
@@ -113,17 +113,17 @@ export class Memoria {
         return out;
       } catch (err) {
         if (err.http) throw err; // it answered: no point trying the other address
-        motivo = (err.cause && err.cause.code) || err.message;
+        reason = (err.cause && err.cause.code) || err.message;
       }
     }
-    throw Object.assign(coded("memoria_error", "O MemorIA não respondeu. Confira se ele está ligado."), { motivo });
+    throw Object.assign(coded("memoria_error", "O MemorIA não respondeu. Confira se ele está ligado."), { motivo: reason });
   }
 
   /**
    * The trechos of now for the person of a screen: {ligado, encontrado, erro, versao, painel, pessoa, trechos}.
    * Off or not installed: nothing is asked. A person's answer is kept until the next start time (at most ttl).
    */
-  async agora({ usuario = "", pessoa = "", hora = "", dia = "", proximos = 0 } = {}, { fresh = false } = {}) {
+  async agora({ usuario: user = "", pessoa: person = "", hora: time = "", dia: day = "", proximos: upcoming = 0 } = {}, { fresh = false } = {}) {
     if (!this.enabled()) return { ligado: false, encontrado: !!this.info(), erro: null, trechos: [] };
     const info = this.info();
     if (!info) {
@@ -131,26 +131,26 @@ export class Memoria {
       return { ligado: true, encontrado: false, erro: null, trechos: [] };
     }
     // the clock of the phone (hora, dia): one answer per minute of it; without it, the server's (until the next change)
-    const clock = HM.test(hora) && DIA.test(dia) ? `${dia} ${hora}` : "";
+    const clock = HM.test(time) && DAY.test(day) ? `${day} ${time}` : "";
     // The Tela cheia asks for more times ahead (it steps through them; a MemorIA before 1.33.0 sends 2)
-    const more = Number.isInteger(proximos) && proximos > 2 ? Math.min(proximos, 12) : 0;
-    const key = `${usuario}|${pessoa}|${clock}|${more}`;
+    const more = Number.isInteger(upcoming) && upcoming > 2 ? Math.min(upcoming, 12) : 0;
+    const key = `${user}|${person}|${clock}|${more}`;
     const hit = this.cache.get(key);
     if (!fresh && hit && Date.now() < hit.until) return hit.out;
     if (this.busy.has(key)) return this.busy.get(key);
     const run = (async () => {
       const q = new URLSearchParams();
-      if (usuario) q.set("usuario", usuario);
-      if (pessoa) q.set("pessoa", pessoa);
-      if (clock) (q.set("hora", hora), q.set("dia", dia));
+      if (user) q.set("usuario", user);
+      if (person) q.set("pessoa", person);
+      if (clock) (q.set("hora", time), q.set("dia", day));
       if (more) (q.set("proximos", String(more)), q.set("blocos", "1"));
       const route = /^\/api\/integracao\/[a-z]+$/.test(info.agora || "") ? info.agora : "/api/integracao/agora";
       let out;
       try {
         const res = await this.request(info, `${route}${q.toString() ? `?${q}` : ""}`);
-        const trechos = (Array.isArray(res.trechos) ? res.trechos : []).map(cleanTrecho).filter(Boolean).slice(0, 1 + (more || 2));
-        const blocos = (Array.isArray(res.blocos) ? res.blocos : []).map(cleanBloco).filter(Boolean).slice(0, 60);
-        out = { ligado: true, encontrado: true, erro: null, versao: str(res.versao, 20) || null, painel: cleanPainel(info.painel), pessoa: str(res.pessoa, 80), trechos, ...(blocos.length ? { blocos } : {}) };
+        const excerpts = (Array.isArray(res.trechos) ? res.trechos : []).map(cleanSnippet).filter(Boolean).slice(0, 1 + (more || 2));
+        const blocks = (Array.isArray(res.blocos) ? res.blocos : []).map(cleanBlock).filter(Boolean).slice(0, 60);
+        out = { ligado: true, encontrado: true, erro: null, versao: str(res.versao, 20) || null, painel: cleanPanel(info.painel), pessoa: str(res.pessoa, 80), trechos: excerpts, ...(blocks.length ? { blocos: blocks } : {}) };
         if (this.lastLog !== "ok") this.log.info(`MemorIA ${out.versao || ""} conectado`);
         this.lastLog = "ok";
       } catch (err) {

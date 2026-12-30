@@ -5,9 +5,9 @@ import asyncio
 
 from playwright.async_api import async_playwright
 
-from base_e2e import App, check, pagina, resumo
+from base_e2e import App, check, page, summary
 
-QUADRO_TECLADO = """async (alvo) => {
+KEYBOARD_BOARD = """async (alvo) => {
   const f = document.createElement('iframe');
   f.src = location.href; f.style.cssText = 'display:block;width:320px;height:320px';
   const alto = document.createElement('div'); alto.style.height = '3000px';
@@ -30,17 +30,17 @@ QUADRO_TECLADO = """async (alvo) => {
 
 async def main():
     async with async_playwright() as p:
-        with App({}, buscar=False) as app:
-            b, pg = await pagina(p)
+        with App({}, fetch=False) as app:
+            b, pg = await page(p)
             await pg.goto(app.url)
             await pg.wait_for_timeout(1200)
             check(await pg.evaluate("window.__tecladoCalmo === true"), "o app liga a guarda do teclado")
-            r = await pg.evaluate(QUADRO_TECLADO, "button")
+            r = await pg.evaluate(KEYBOARD_BOARD, "button")
             check(r == [80, 80], f"um botão não mexe na página de fora ({r})")
-            r = await pg.evaluate(QUADRO_TECLADO, "textarea")
+            r = await pg.evaluate(KEYBOARD_BOARD, "textarea")
             check(r == [80, 0], f"um campo de texto põe a página de fora no começo ({r})")
             await b.close()
 
 
 asyncio.run(main())
-resumo()
+summary()

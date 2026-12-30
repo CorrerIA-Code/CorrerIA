@@ -1,5 +1,27 @@
 # Mudanças
 
+## 1.282.0
+
+- **Avisos de perigo no CorrerIA**: os avisos do INMET e da Defesa Civil que você ligou aparecem primeiro no **Hoje nos módulos** e na **Ronda do dia**. Precisa do CorrerIA 1.238.0. «Tem algum aviso de tempestade?» também funciona pela Conversa.
+
+## 1.281.5
+
+- **Avisos de tempestade, cidades e feriados**: se o INMET, o IBGE ou a BrasilAPI mudarem de endereço, o CronologIA segue sem esperar uma versão nova.
+- **IA que demora**: quando ela passa do tempo, a tela diz «A IA não respondeu. Tente de novo.» Antes, dizia que a IA tinha recusado o pedido.
+- **Sensores do sono e das medidas**: a sugestão lista os sensores na mesma ordem dos campos.
+
+## 1.281.4
+
+- **Erros da IA e o passo a passo do Outlook**: o CronologIA busca todo dia as frases e o endereço de agora, mesmo sem nenhuma opção ligada.
+
+## 1.281.3
+
+- **Textos**: muitas frases ficaram mais curtas e dizem o que fazer. O cartão **Cotas das integrações** agora se chama **Limites das integrações**, e **Baixar banco** virou **Baixar banco de dados**.
+
+## 1.281.2
+
+- **Por dentro**: os nomes do código passaram para o inglês. Nada muda na tela nem no que está guardado.
+
 ## 1.281.1
 
 - **Telas**: os cartões que aparecem em mais de um módulo, como **IA**, **Falar** e **Exportar**, ficaram com a mesma letra, os mesmos campos e a mesma cor de fundo nos oito.

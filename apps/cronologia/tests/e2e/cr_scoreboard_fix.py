@@ -54,13 +54,13 @@ async def main():
         await open_more(a, "Rotinas"); await pg.wait_for_timeout(600)
         pts = a.locator("#cat-rotina .cat-row .pts-inline")
         n = await pts.count()
-        agora_col = None
+        now_col = None
         check(n >= 1, f"Rotinas: the points as in the other places ({n})")
         col = await pts.first.evaluate("e => getComputedStyle(e).color") if n else ""
         await a.locator(".tab", has_text="Agora").click(); await pg.wait_for_timeout(700)
         other = a.locator(".pts-inline").first
-        agora_col = await other.evaluate("e => getComputedStyle(e).color") if await other.count() else col
-        check(col == agora_col, f"same color as on Agora ({col} / {agora_col})")
+        now_col = await other.evaluate("e => getComputedStyle(e).color") if await other.count() else col
+        check(col == now_col, f"same color as on Agora ({col} / {now_col})")
         check(not errs, f"no page errors {errs[:2]}")
         await b.close()
 try: asyncio.run(main())

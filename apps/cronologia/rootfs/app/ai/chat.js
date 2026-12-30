@@ -107,10 +107,10 @@ const section = (title, list, line, total = 0) =>
 
 /** The instructions for one turn: who the AI is, today, the screen, what the app shows and the conversation so far. */
 // The context of the family, the same in every app: the AI only sees the data of this app and says in which app the rest is
-export const FAMILIA =
+export const FAMILY =
   "O CronologIA é um dos módulos do CorrerIA, cada um com o seu assunto: ResolvIA (listas de tarefas), CronologIA (agenda, rotinas, remédios e recompensas), GerencIA (finanças: caixa, contas, cartões, investimentos, metas e benefícios), InventarIA (inventário da casa: itens, garantias, notas, manuais, consumíveis e bens), MemorIA (blocos de anotações), EconomIA (lista de compras e preços) e CorrerIA (os módulos no WhatsApp e em outras IAs). Você só vê os dados deste módulo: se a pessoa perguntar algo que é de outro, diga em qual módulo está, sem inventar.";
 
-export function chatInstructions({ messages, context: c, arquivos = 0, manual = "" }, now = new Date()) {
+export function chatInstructions({ messages, context: c, arquivos: files = 0, manual = "" }, now = new Date()) {
   const parts = [
     // De quem é cada compromisso (a pessoa do calendário), o local e as observações
     section("Agenda (o próximo mês):", c.agenda, (e) => `${e.data}${e.inicio ? ` ${e.inicio}${e.fim ? `–${e.fim}` : ""}` : " (dia todo)"}: ${e.titulo}${e.calendario ? ` [${e.calendario}]` : ""}${e.de ? `, de ${e.de}` : ", da casa"}${e.local ? `, em ${e.local}` : ""}${e.notas ? ` (observações: ${e.notas})` : ""}`, c.agenda_total),
@@ -132,14 +132,14 @@ export function chatInstructions({ messages, context: c, arquivos = 0, manual = 
   return [
     "Você é a IA do CronologIA, a agenda da família no Home Assistant (compromissos, rotinas da casa, remédios, contas, manutenção e recompensas). Converse em português do Brasil, com todos os acentos e o ç (você, às, não, alimentação), de forma curta e direta, sem palavras em inglês e sem markdown.",
     "A pessoa pode perguntar sobre a agenda e a tela em que está, ou sobre qualquer outro assunto: responda das duas formas. Sobre a agenda, use só os dados abaixo; não invente compromissos.",
-    FAMILIA,
+    FAMILY,
     `Hoje é ${whenText(now)} (${ymd(now)}).`,
     // Quem usa e de quem é cada coisa: "você" é só o que é dessa pessoa ou da casa
     c.eu ? `Quem está usando o CronologIA agora: ${c.eu}. "Você" é essa pessoa: o compromisso, a rotina ou o remédio de outra pessoa é dela (diga de quem é), não de quem pergunta.` : "",
     c.tela ? `A pessoa está na tela: ${c.tela}.` : "",
     parts.length ? parts.join("\n") : "(nada na agenda)",
     `Quando a pessoa pedir para ${c.criar ? "marcar um compromisso, " : ""}marcar uma rotina como feita ou um remédio como tomado, escreva em "acoes" uma linha por ação e, na resposta, diga o que vai fazer: ela confirma na tela antes. Datas relativas ("amanhã", "sexta") contam a partir de hoje. Sem pedido, deixe "acoes" vazio.`,
-    filesNote(arquivos),
+    filesNote(files),
     manual, // «Como faço para…?», com o que o manual diz (shared/manual.js)
     "Conversa até agora (responda à última fala da pessoa):",
     talk,
@@ -169,25 +169,25 @@ export function parseChatActions(raw, context) {
   for (const line of lines) {
     if (out.length >= MAX_ACTIONS) break;
     const parts = String(line || "").split("|").map((p) => p.trim());
-    const tipo = fold(parts[0]);
+    const kind = fold(parts[0]);
     if (parts.length < 2) continue;
-    if (tipo.startsWith("evento") || tipo.startsWith("compromisso")) {
+    if (kind.startsWith("evento") || kind.startsWith("compromisso")) {
       if (!context.criar) continue;
-      const titulo = oneLine(parts[1], 255);
+      const title = oneLine(parts[1], 255);
       const data = parts[2];
-      if (!titulo || !isDate(data)) continue;
-      const inicio = isTime(parts[3]) ? parts[3] : null;
-      const fim = inicio && isTime(parts[4]) && parts[4] > inicio ? parts[4] : null;
-      if (!once(`e|${fold(titulo)}|${data}|${inicio || ""}`)) continue;
-      out.push({ tipo: "evento", titulo: titulo.charAt(0).toUpperCase() + titulo.slice(1), data, inicio, fim });
-    } else if (tipo.startsWith("feito") || tipo.startsWith("feita") || tipo.startsWith("rotina")) {
+      if (!title || !isDate(data)) continue;
+      const start = isTime(parts[3]) ? parts[3] : null;
+      const end = start && isTime(parts[4]) && parts[4] > start ? parts[4] : null;
+      if (!once(`e|${fold(title)}|${data}|${start || ""}`)) continue;
+      out.push({ tipo: "evento", titulo: title.charAt(0).toUpperCase() + title.slice(1), data, inicio: start, fim: end });
+    } else if (kind.startsWith("feito") || kind.startsWith("feita") || kind.startsWith("rotina")) {
       const r = findRow(context.rotinas, parts[1], (x) => !x.feito);
       if (!r || !once(`f|${r.id}`)) continue;
       out.push({ tipo: "feito", id: r.id, nome: r.nome });
-    } else if (tipo.startsWith("tomei") || tipo.startsWith("remedio") || tipo.startsWith("tomado")) {
-      const hora = isTime(parts[2]) ? parts[2] : null;
+    } else if (kind.startsWith("tomei") || kind.startsWith("remedio") || kind.startsWith("tomado")) {
+      const time = isTime(parts[2]) ? parts[2] : null;
       const open = (x) => x.estado !== "tomado" && x.estado !== "pulado";
-      const m = (hora && findRow(context.remedios, parts[1], (x) => open(x) && x.hora === hora)) || findRow(context.remedios, parts[1], open);
+      const m = (time && findRow(context.remedios, parts[1], (x) => open(x) && x.hora === time)) || findRow(context.remedios, parts[1], open);
       if (!m || !once(`t|${m.id}`)) continue;
       out.push({ tipo: "tomei", id: m.id, nome: m.nome, hora: m.hora });
     }

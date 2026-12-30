@@ -17,10 +17,10 @@ def check_table(data):
 
 
 def use_table(data):
-    settings.INDICES_PADRAO.update({k: data[k] for k in ("mes", *LIMITS)})
+    settings.DEFAULT_INDICES.update({k: data[k] for k in ("mes", *LIMITS)})
 
 
 def renew(indices):
     """A casa que nunca falou com o Banco Central fica com os de partida de agora, e não com os do dia em que abriu."""
     if indices.get("fonte") == "padrao":
-        indices.update({k: settings.INDICES_PADRAO[k] for k in ("mes", *LIMITS)})
+        indices.update({k: settings.DEFAULT_INDICES[k] for k in ("mes", *LIMITS)})

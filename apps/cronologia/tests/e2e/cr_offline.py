@@ -48,15 +48,15 @@ async def main():
         check(await a.locator(".panel.agenda").count() >= 1, "keeps showing the agenda")
         await pg.screenshot(path=f"{SP}/shots/cro-offline.png")
         # The Gráficos and the Relatório opened without the server: the reason and Tentar de novo; back, they open by themselves
-        falta = a.locator(".nao-veio")
-        for tela in ("graficos", "relatorio"):
-            await a.evaluate("(el, t) => el._go('/' + t)", tela); await pg.wait_for_timeout(400); await falta.wait_for()
-            check((await falta.locator("p").inner_text()) == "Sem conexão com o Home Assistant." and await falta.locator(".btn", has_text="Tentar de novo").count() == 1, f"{tela}: the reason and the button ({await falta.inner_text()!r})")
-            await pg.screenshot(path=f"{SP}/shots/cro-offline-{tela}.png")
-        pedidos = []
-        pg.on("request", lambda r: pedidos.append(r.url) if "relatorio" in r.url else None)
+        missing = a.locator(".nao-veio")
+        for screen in ("graficos", "relatorio"):
+            await a.evaluate("(el, t) => el._go('/' + t)", screen); await pg.wait_for_timeout(400); await missing.wait_for()
+            check((await missing.locator("p").inner_text()) == "Sem conexão com o Home Assistant." and await missing.locator(".btn", has_text="Tentar de novo").count() == 1, f"{screen}: the reason and the button ({await missing.inner_text()!r})")
+            await pg.screenshot(path=f"{SP}/shots/cro-offline-{screen}.png")
+        requests = []
+        pg.on("request", lambda r: requests.append(r.url) if "relatorio" in r.url else None)
         await pg.wait_for_timeout(1200)
-        check(len(pedidos) <= 1, f"it does not ask again and again ({len(pedidos)})")
+        check(len(requests) <= 1, f"it does not ask again and again ({len(requests)})")
 
         app = start_app()
         for _ in range(60):
@@ -64,9 +64,9 @@ async def main():
             if await off.count() == 0: break
         check(await off.count() == 0, "back: the warning goes away by itself")
         for _ in range(40):
-            if await falta.count() == 0 and await a.evaluate("(el) => !!el._relData"): break
+            if await missing.count() == 0 and await a.evaluate("(el) => !!el._relData"): break
             await pg.wait_for_timeout(250)
-        check(await falta.count() == 0 and await a.evaluate("(el) => !!el._relData"), "and the Relatório opens by itself")
+        check(await missing.count() == 0 and await a.evaluate("(el) => !!el._relData"), "and the Relatório opens by itself")
         await pg.screenshot(path=f"{SP}/shots/cro-back-relatorio.png")
         await a.evaluate("(el) => el._go('/')")
         await pg.wait_for_timeout(800)

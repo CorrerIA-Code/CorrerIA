@@ -20,10 +20,10 @@ from integrations import notebook
 from services import known_networks
 import settings
 
-APPS_DO_HA = ipaddress.ip_network("172.30.32.0/23")  # a rede dos apps do Home Assistant: é de lá que o Cloudflared chama
-DIAS = 7
-REPETE = 7 * 86400  # o mesmo lugar não avisa de novo antes disso
-PAUSA = 3600  # entre um aviso e outro da mesma conexão, também de outro lugar
+HA_APPS = ipaddress.ip_network("172.30.32.0/23")  # a rede dos apps do Home Assistant: é de lá que o Cloudflared chama
+DAYS = 7
+REPEATS = 7 * 86400  # o mesmo lugar não avisa de novo antes disso
+PAUSE = 3600  # entre um aviso e outro da mesma conexão, também de outro lugar
 CLOUDFLARE = known_networks.CloudflareList(os.path.join(settings.DATA_DIR, "redes_cloudflare.json"), lambda: tables.address("cloudflare_ips"), lambda: tables.networks(known_networks.CLOUDFLARE), settings.log)
 
 
@@ -35,140 +35,140 @@ def _ip(t):
     return getattr(ip, "ipv4_mapped", None) or ip
 
 
-def _em(ip, redes):
-    return any(ip in r for r in redes)
+def _at(ip, networks):
+    return any(ip in r for r in networks)
 
 
-def de_onde(par, cabecalho=None, ip_da_casa=lambda: ""):
+def from_where(pair, header=None, home_ip=lambda: ""):
     """O endereço de quem chamou, ou None quando não dá para saber. par: o outro lado da conexão. cabecalho: o CF-Connecting-IP, só na
     porta do túnel; ele vale quando quem o entrega é o túnel (um app do Home Assistant, ou o próprio computador dele): na rede de casa,
     qualquer um escreveria nele o que quisesse."""
-    ip = _ip(par)
-    if cabecalho is not None:
-        ip = _ip(cabecalho) if ip and (ip in APPS_DO_HA or str(ip) == ip_da_casa()) else None
-    return None if not ip or _em(ip, known_networks.INSIDE) or _em(ip, CLOUDFLARE.networks()) else ip
+    ip = _ip(pair)
+    if header is not None:
+        ip = _ip(header) if ip and (ip in HA_APPS or str(ip) == home_ip()) else None
+    return None if not ip or _at(ip, known_networks.INSIDE) or _at(ip, CLOUDFLARE.networks()) else ip
 
 
-def do_claude(ip):
-    return _em(ip, known_networks.read(tables.networks(known_networks.CLAUDE), known_networks.CLAUDE))
+def from_claude(ip):
+    return _at(ip, known_networks.read(tables.networks(known_networks.CLAUDE), known_networks.CLAUDE))
 
 
-def lugar(ip):
+def place(ip):
     """A rede do endereço: quem está nela com outro número é o mesmo lugar."""
     return str(ipaddress.ip_network(f"{ip}/{24 if ip.version == 4 else 48}", strict=False))
 
 
-class Acessos:
-    def __init__(self, arq, log=print, agora=time.time):
-        self.arq, self.log, self.agora = arq, log, agora
-        self.trava, self.d, self.sujo = threading.RLock(), None, False
+class AccessLog:
+    def __init__(self, file, log=print, now=time.time):
+        self.file, self.log, self.now = file, log, now
+        self.lock, self.d, self.dirty = threading.RLock(), None, False
 
     # ---- o arquivo: {comecou: dia, nomes: {ferramenta: [app, título]}, ias: {conexão: {dias: {dia: {ferramenta: vezes}}, avisos: {lugar: quando}, celulares: []}}}
-    def dados(self):
+    def data(self):
         """Com a trava."""
         if self.d is None:
-            d = C._ler_json(self.arq)
+            d = C._read_json(self.file)
             dic = lambda v: v if isinstance(v, dict) else {}  # noqa: E731
             num = lambda v: {k: n for k, n in dic(v).items() if isinstance(n, (int, float)) and not isinstance(n, bool)}  # noqa: E731
-            self.d = {"comecou": d["comecou"] if isinstance(d.get("comecou"), str) and _dia(d["comecou"]) else self._hoje().isoformat(),
+            self.d = {"comecou": d["comecou"] if isinstance(d.get("comecou"), str) and _day(d["comecou"]) else self._today().isoformat(),
                       "nomes": {k: v for k, v in dic(d.get("nomes")).items() if isinstance(v, list) and len(v) == 2 and all(isinstance(x, str) for x in v)},
-                      "ias": {c: {"dias": {k: num(v) for k, v in dic(i.get("dias")).items() if _dia(k)}, "avisos": num(i.get("avisos")),
+                      "ias": {c: {"dias": {k: num(v) for k, v in dic(i.get("dias")).items() if _day(k)}, "avisos": num(i.get("avisos")),
                                   "celulares": [x for x in i.get("celulares") or [] if isinstance(x, str)] if isinstance(i.get("celulares"), list) else []}
                               for c, i in dic(d.get("ias")).items() if isinstance(i, dict)}}
         return self.d
 
-    def _hoje(self):
-        return datetime.fromtimestamp(self.agora()).date()
+    def _today(self):
+        return datetime.fromtimestamp(self.now()).date()
 
     def _ia(self, con):
-        return self.dados()["ias"].setdefault(con, {"dias": {}, "avisos": {}, "celulares": []})
+        return self.data()["ias"].setdefault(con, {"dias": {}, "avisos": {}, "celulares": []})
 
-    def guardar(self, vivas=None):
+    def stash(self, alive=None):
         """De minuto em minuto, se algo mudou: fora o que passou de 7 dias e as conexões que não existem mais."""
-        with self.trava:
-            d, corte = self.dados(), (self._hoje() - timedelta(days=DIAS - 1)).isoformat()
-            for c in [c for c in d["ias"] if vivas is not None and c not in vivas]:
+        with self.lock:
+            d, cutoff = self.data(), (self._today() - timedelta(days=DAYS - 1)).isoformat()
+            for c in [c for c in d["ias"] if alive is not None and c not in alive]:
                 del d["ias"][c]
-                self.sujo = True
-            if not self.sujo:
+                self.dirty = True
+            if not self.dirty:
                 return
             for i in d["ias"].values():
-                i["dias"] = {k: v for k, v in i["dias"].items() if k >= corte}
-                i["avisos"] = {k: v for k, v in i["avisos"].items() if self.agora() - v < REPETE}
-            usadas = {f for i in d["ias"].values() for v in i["dias"].values() for f in v}
-            d["nomes"] = {k: v for k, v in d["nomes"].items() if k in usadas}
+                i["dias"] = {k: v for k, v in i["dias"].items() if k >= cutoff}
+                i["avisos"] = {k: v for k, v in i["avisos"].items() if self.now() - v < REPEATS}
+            used = {f for i in d["ias"].values() for v in i["dias"].values() for f in v}
+            d["nomes"] = {k: v for k, v in d["nomes"].items() if k in used}
             try:
-                notebook.gravar_so_dono(self.arq, json.dumps(d, ensure_ascii=False))
-                self.sujo = False
+                notebook.write_owner_only(self.file, json.dumps(d, ensure_ascii=False))
+                self.dirty = False
             except OSError as e:
                 self.log("Conector MCP: não consegui guardar o que as IAs leram:", e)
 
-    def esquecer(self):
+    def forget(self):
         """O Começar do zero."""
-        with self.trava:
-            self.d, self.sujo = {"comecou": self._hoje().isoformat(), "nomes": {}, "ias": {}}, True
-            self.guardar()
+        with self.lock:
+            self.d, self.dirty = {"comecou": self._today().isoformat(), "nomes": {}, "ias": {}}, True
+            self.stash()
 
     # ---- o que leu
-    def leu(self, con, f):
+    def has_read(self, con, f):
         """Mais uma leitura desta conexão: só o nome da ferramenta."""
-        with self.trava:
-            nome, hoje = f["id"], self._hoje().isoformat()
-            self.dados()["nomes"][nome] = [str(f["app"]["nome"]), str(f["titulo"])]
-            dia = self._ia(con)["dias"].setdefault(hoje, {})
-            dia[nome] = dia.get(nome, 0) + 1
-            self.sujo = True
+        with self.lock:
+            name, today = f["id"], self._today().isoformat()
+            self.data()["nomes"][name] = [str(f["app"]["nome"]), str(f["titulo"])]
+            day = self._ia(con)["dias"].setdefault(today, {})
+            day[name] = day.get(name, 0) + 1
+            self.dirty = True
 
-    def publico(self, con, criado=""):
+    def public_item(self, con, created=""):
         """{desde: o dia, quando ainda não faz 7 dias; apps: [{nome, itens: [[o título, quantas vezes]]}]}, do mais lido para o menos."""
-        with self.trava:
-            d, hoje = self.dados(), self._hoje()
-            corte, soma = (hoje - timedelta(days=DIAS - 1)).isoformat(), {}
-            for dia, v in (d["ias"].get(con) or {"dias": {}})["dias"].items():
-                for f, n in v.items() if dia >= corte else ():
+        with self.lock:
+            d, today = self.data(), self._today()
+            cutoff, total = (today - timedelta(days=DAYS - 1)).isoformat(), {}
+            for day, v in (d["ias"].get(con) or {"dias": {}})["dias"].items():
+                for f, n in v.items() if day >= cutoff else ():
                     if f in d["nomes"]:
-                        app, titulo = d["nomes"][f]
-                        soma.setdefault(app, {}).setdefault(titulo, 0)
-                        soma[app][titulo] += n
-        desde = max(d["comecou"], str(criado or "")[:10])
-        apps = [{"nome": a, "itens": sorted(([t, n] for t, n in x.items()), key=lambda i: (-i[1], i[0]))} for a, x in soma.items()]
-        return {"desde": desde if desde > corte else "", "apps": sorted(apps, key=lambda a: (-sum(n for _, n in a["itens"]), a["nome"]))}
+                        app, title = d["nomes"][f]
+                        total.setdefault(app, {}).setdefault(title, 0)
+                        total[app][title] += n
+        since = max(d["comecou"], str(created or "")[:10])
+        apps = [{"nome": a, "itens": sorted(([t, n] for t, n in x.items()), key=lambda i: (-i[1], i[0]))} for a, x in total.items()]
+        return {"desde": since if since > cutoff else "", "apps": sorted(apps, key=lambda a: (-sum(n for _, n in a["itens"]), a["nome"]))}
 
     # ---- de onde entrou
-    def estranho(self, con, ip):
+    def strange(self, con, ip):
         """Este acesso pede um aviso? Só o de fora das faixas do Claude, uma vez por lugar e com uma hora entre um e outro. Já conta como
-        avisado: dois pedidos juntos não avisam duas vezes (o que não saiu volta pelo nao_foi)."""
-        if ip is None or do_claude(ip):
+        avisado: dois pedidos juntos não avisam duas vezes (o que não saiu volta pelo did_not_go)."""
+        if ip is None or from_claude(ip):
             return False
-        with self.trava:
-            avisos, agora, onde = self._ia(con)["avisos"], self.agora(), lugar(ip)
-            if agora - avisos.get(onde, float("-inf")) < REPETE or any(agora - t < PAUSA for t in avisos.values()):
+        with self.lock:
+            notices, now, where = self._ia(con)["avisos"], self.now(), place(ip)
+            if now - notices.get(where, float("-inf")) < REPEATS or any(now - t < PAUSE for t in notices.values()):
                 return False
-            avisos[onde] = agora
-            self.sujo = True
+            notices[where] = now
+            self.dirty = True
             return True
 
-    def nao_foi(self, con, ip):
+    def did_not_go(self, con, ip):
         """O aviso não chegou a ninguém: daqui a 10 minutos, tenta de novo."""
-        with self.trava:
-            avisos = self._ia(con)["avisos"]
-            avisos.pop(lugar(ip), None)
-            avisos["tentou"] = self.agora() - PAUSA + 600
+        with self.lock:
+            notices = self._ia(con)["avisos"]
+            notices.pop(place(ip), None)
+            notices["tentou"] = self.now() - PAUSE + 600
 
-    def avisados(self, con, celulares):
-        with self.trava:
-            self._ia(con)["celulares"] = list(celulares)
-            self.sujo = True
+    def notified_items(self, con, phones):
+        with self.lock:
+            self._ia(con)["celulares"] = list(phones)
+            self.dirty = True
 
-    def tirar(self, con):
+    def remove(self, con):
         """A conexão acabou. Devolve os celulares que têm um aviso dela."""
-        with self.trava:
-            i = self.dados()["ias"].pop(con, None)
-            self.sujo = self.sujo or i is not None
+        with self.lock:
+            i = self.data()["ias"].pop(con, None)
+            self.dirty = self.dirty or i is not None
             return (i or {}).get("celulares") or []
 
 
-def _dia(t):
+def _day(t):
     try:
         return bool(date.fromisoformat(t))
     except ValueError:

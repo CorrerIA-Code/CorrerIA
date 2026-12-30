@@ -1,5 +1,5 @@
 """A API WebSocket do Home Assistant, falada à mão: uma pergunta (perguntar), um evento ouvido (ouvir) ou a conexão aberta
-(ConexaoWS). O resto usa a API REST. Só a biblioteca padrão."""
+(WsConnection). O resto usa a API REST. Só a biblioteca padrão."""
 import base64
 import json
 import os
@@ -10,145 +10,145 @@ import struct
 from urllib.parse import urlparse
 
 
-class ErroWS(Exception):
-    recusou = False  # o Home Assistant respondeu que não (um pedido que ele não conhece): não é falta de resposta
+class WsError(Exception):
+    refused = False  # o Home Assistant respondeu que não (um pedido que ele não conhece): não é falta de resposta
 
 
-class ConexaoWS:
+class WsConnection:
     """Uma conexão com a API WebSocket do Home Assistant, falada à mão: aperto de mão, autenticação, mandar e ler
     mensagens JSON (o ping do Home Assistant é respondido sozinho)."""
 
     def __init__(self, url, token, timeout=10):
         u = urlparse(url)
-        seguro = u.scheme == "wss"
-        porta = u.port or (443 if seguro else 80)
-        self.s = socket.create_connection((u.hostname, porta), timeout=timeout)
+        safe = u.scheme == "wss"
+        port = u.port or (443 if safe else 80)
+        self.s = socket.create_connection((u.hostname, port), timeout=timeout)
         self.buf = bytearray()
         try:
-            if seguro:
-                contexto = ssl.create_default_context()
-                contexto.minimum_version = ssl.TLSVersion.TLSv1_2
-                self.s = contexto.wrap_socket(self.s, server_hostname=u.hostname)
-            chave = base64.b64encode(os.urandom(16)).decode()
-            caminho = (u.path or "/") + (f"?{u.query}" if u.query else "")
-            self.s.sendall((f"GET {caminho} HTTP/1.1\r\nHost: {u.netloc.rpartition('@')[2]}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
-                            f"Sec-WebSocket-Key: {chave}\r\nSec-WebSocket-Version: 13\r\n\r\n").encode())
+            if safe:
+                context = ssl.create_default_context()
+                context.minimum_version = ssl.TLSVersion.TLSv1_2
+                self.s = context.wrap_socket(self.s, server_hostname=u.hostname)
+            key = base64.b64encode(os.urandom(16)).decode()
+            full_path = (u.path or "/") + (f"?{u.query}" if u.query else "")
+            self.s.sendall((f"GET {full_path} HTTP/1.1\r\nHost: {u.netloc.rpartition('@')[2]}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
+                            f"Sec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\n\r\n").encode())
             resp = b""
             while b"\r\n\r\n" not in resp:
-                pedaco = self.s.recv(4096)
-                if not pedaco:
-                    raise ErroWS("O Home Assistant não aceitou a conexão.")
-                resp += pedaco
-            cab, resto = resp.split(b"\r\n\r\n", 1)
-            if b" 101" not in cab.split(b"\r\n", 1)[0]:
-                raise ErroWS("O Home Assistant não aceitou a conexão.")
-            self.buf.extend(resto)
-            m = self.ler()
+                chunk = self.s.recv(4096)
+                if not chunk:
+                    raise WsError("O Home Assistant não aceitou a conexão.")
+                resp += chunk
+            hdr, rest = resp.split(b"\r\n\r\n", 1)
+            if b" 101" not in hdr.split(b"\r\n", 1)[0]:
+                raise WsError("O Home Assistant não aceitou a conexão.")
+            self.buf.extend(rest)
+            m = self.read()
             if m.get("type") == "auth_required":
-                self.enviar({"type": "auth", "access_token": token})
-                m = self.ler()
+                self.submit({"type": "auth", "access_token": token})
+                m = self.read()
             if m.get("type") != "auth_ok":
-                raise ErroWS("O Home Assistant recusou o acesso do módulo.")
+                raise WsError("O Home Assistant recusou o acesso do módulo.")
         except BaseException:
-            self.fechar()
+            self.close()
             raise
 
     def __enter__(self):
         return self
 
     def __exit__(self, *_):
-        self.fechar()
+        self.close()
 
-    def _receber(self, n):
+    def _receive(self, n):
         while len(self.buf) < n:
-            pedaco = self.s.recv(65536)
-            if not pedaco:
-                raise ErroWS("O Home Assistant fechou a conexão.")
-            self.buf.extend(pedaco)
+            chunk = self.s.recv(65536)
+            if not chunk:
+                raise WsError("O Home Assistant fechou a conexão.")
+            self.buf.extend(chunk)
         out = bytes(self.buf[:n])
         del self.buf[:n]
         return out
 
-    def enviar(self, dados, op=1):
-        if isinstance(dados, (dict, list)):
-            dados = json.dumps(dados).encode()
-        mascara = os.urandom(4)
-        n = len(dados)
-        cab = bytes([0x80 | op])
+    def submit(self, data, op=1):
+        if isinstance(data, (dict, list)):
+            data = json.dumps(data).encode()
+        mask = os.urandom(4)
+        n = len(data)
+        hdr = bytes([0x80 | op])
         if n < 126:
-            cab += bytes([0x80 | n])
+            hdr += bytes([0x80 | n])
         elif n < 65536:
-            cab += bytes([0x80 | 126]) + struct.pack(">H", n)
+            hdr += bytes([0x80 | 126]) + struct.pack(">H", n)
         else:
-            cab += bytes([0x80 | 127]) + struct.pack(">Q", n)
-        self.s.sendall(cab + mascara + bytes(c ^ mascara[i % 4] for i, c in enumerate(dados)))
+            hdr += bytes([0x80 | 127]) + struct.pack(">Q", n)
+        self.s.sendall(hdr + mask + bytes(c ^ mask[i % 4] for i, c in enumerate(data)))
 
-    def ler(self, espera=None):
+    def read(self, waits=None):
         """A próxima mensagem (dict). Com espera (segundos), devolve None se nenhuma começar a chegar nesse tempo."""
-        texto = b""
+        text = b""
         while True:
-            if espera is not None and not texto and not self.buf and not (hasattr(self.s, "pending") and self.s.pending()):
-                if not select.select([self.s], [], [], espera)[0]:
+            if waits is not None and not text and not self.buf and not (hasattr(self.s, "pending") and self.s.pending()):
+                if not select.select([self.s], [], [], waits)[0]:
                     return None
-            b1, b2 = self._receber(2)
+            b1, b2 = self._receive(2)
             op, n = b1 & 0x0F, b2 & 0x7F
             if n == 126:
-                n = struct.unpack(">H", self._receber(2))[0]
+                n = struct.unpack(">H", self._receive(2))[0]
             elif n == 127:
-                n = struct.unpack(">Q", self._receber(8))[0]
-            mascara = self._receber(4) if b2 & 0x80 else None
-            dados = self._receber(n)
-            if mascara:
-                dados = bytes(c ^ mascara[i % 4] for i, c in enumerate(dados))
+                n = struct.unpack(">Q", self._receive(8))[0]
+            mask = self._receive(4) if b2 & 0x80 else None
+            data = self._receive(n)
+            if mask:
+                data = bytes(c ^ mask[i % 4] for i, c in enumerate(data))
             if op == 8:
-                raise ErroWS("O Home Assistant fechou a conexão.")
+                raise WsError("O Home Assistant fechou a conexão.")
             if op == 9:
-                self.enviar(dados, 10)  # ping: responde pong
-                if espera is not None and not texto:
+                self.submit(data, 10)  # ping: responde pong
+                if waits is not None and not text:
                     return None
                 continue
             if op in (0, 1):
-                texto += dados
+                text += data
                 if b1 & 0x80:
-                    return json.loads(texto.decode("utf-8"))
+                    return json.loads(text.decode("utf-8"))
 
-    def fechar(self):
-        for f in (lambda: self.enviar(b"", 8), self.s.close):
+    def close(self):
+        for f in (lambda: self.submit(b"", 8), self.s.close):
             try:
                 f()
             except Exception:  # noqa: BLE001
                 pass
 
 
-def _aceito(m):
+def _accepted(m):
     if not m.get("success"):
-        e = ErroWS((m.get("error") or {}).get("message") or "O Home Assistant recusou o pedido.")
-        e.recusou = True
+        e = WsError((m.get("error") or {}).get("message") or "O Home Assistant recusou o pedido.")
+        e.refused = True
         raise e
     return m.get("result")
 
 
-def perguntar(url, token, comando, timeout=10):
+def ask(url, token, command, timeout=10):
     """Uma pergunta à API WebSocket do Home Assistant: conecta, autentica, manda o comando e devolve o resultado."""
-    with ConexaoWS(url, token, timeout) as c:
-        c.enviar({"id": 1, **comando})
+    with WsConnection(url, token, timeout) as c:
+        c.submit({"id": 1, **command})
         while True:
-            m = c.ler()
+            m = c.read()
             if m.get("id") == 1 and m.get("type") == "result":
-                return _aceito(m)
+                return _accepted(m)
 
 
-def ouvir(url, token, evento, pronto, chegou, segue, timeout=10):
+def listen(url, token, event, is_ready, arrived, follows, timeout=10):
     """Ouve um tipo de evento. pronto: o Home Assistant aceitou, e daqui em diante nada se perde; chegou(o evento) a cada um; segue de segundo em
-    segundo, e quando ele diz False, acaba. ErroWS ou OSError quando a conexão cai."""
-    with ConexaoWS(url, token, timeout) as c:
-        c.enviar({"id": 1, "type": "subscribe_events", "event_type": evento})
-        while segue():
-            m = c.ler(1.0)
+    segundo, e quando ele diz False, acaba. WsError ou OSError quando a conexão cai."""
+    with WsConnection(url, token, timeout) as c:
+        c.submit({"id": 1, "type": "subscribe_events", "event_type": event})
+        while follows():
+            m = c.read(1.0)
             if not isinstance(m, dict) or m.get("id") != 1:
                 continue
             if m.get("type") == "result":
-                _aceito(m)
-                pronto()
+                _accepted(m)
+                is_ready()
             elif m.get("type") == "event" and isinstance(m.get("event"), dict):
-                chegou(m["event"])
+                arrived(m["event"])

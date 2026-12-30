@@ -8,7 +8,7 @@ from integrations import air_quality as A
 from integrations import house_assist
 from board import house
 from tests import test_server as TS
-from tests.base import ServidorFalso
+from tests.base import FakeServer
 
 S = TS.S
 HOME = {"entity_id": "zone.home", "state": "1", "attributes": {"latitude": -23.55123, "longitude": -46.63987}}
@@ -24,15 +24,15 @@ def answer(index):
 class AirQuality(unittest.TestCase):
     def setUp(self):
         self.reply, self.logs, self.on = (200, answer(61)), [], True
-        self.server = ServidorFalso({"/v1/air-quality": lambda h, body: self.reply})
-        self.addCleanup(self.server.fechar)
+        self.server = FakeServer({"/v1/air-quality": lambda h, body: self.reply})
+        self.addCleanup(self.server.close)
         p = mock.patch.object(A, "API", self.server.url)
         p.start()
         self.addCleanup(p.stop)
 
     @property
     def asked(self):
-        return [path for _, path, _, _ in self.server.pedidos]
+        return [path for _, path, _, _ in self.server.requests]
 
     def make(self, home=HOME):
         def get(path):
@@ -83,31 +83,31 @@ class AirQuality(unittest.TestCase):
 
     def test_in_the_board(self):
         bad = A.describe(180)
-        self.assertEqual(house.tempo_info([WEATHER], ar=bad)["ar"], bad)
-        self.assertNotIn("ar", house.tempo_info([WEATHER]))
-        self.assertIn({"nome": "Qualidade do ar", "valor": "Ruim (índice 180). Evite exercício ao ar livre e deixe as janelas fechadas."}, house.linhas_tempo([WEATHER], ar=bad))
+        self.assertEqual(house.weather_info([WEATHER], air=bad)["ar"], bad)
+        self.assertNotIn("ar", house.weather_info([WEATHER]))
+        self.assertIn({"nome": "Qualidade do ar", "valor": "Ruim (índice 180). Evite exercício ao ar livre e deixe as janelas fechadas."}, house.time_rows([WEATHER], air=bad))
 
     def test_in_the_tool(self):
         def tool(states, air):
-            return house_assist.Casa(lambda p: states, lambda p, b: {}, lambda *a: None, ar=lambda: air).usar("tempo", {})
+            return house_assist.Home(lambda p: states, lambda p, b: {}, lambda *a: None, air=lambda: air).use("tempo", {})
         self.assertIn("Qualidade do ar: Moderada (índice 61).", tool([WEATHER], A.describe(61)))
         self.assertNotIn("Qualidade do ar", tool([WEATHER], None))
         self.assertEqual(tool([], A.describe(20)), "Qualidade do ar: Boa (índice 20).", "sem a previsão, só o ar")
-        with self.assertRaises(house_assist.ErroCasa):
+        with self.assertRaises(house_assist.HomeError):
             tool([], None)
 
 
 class AirQualityOption(TS.Base):
     def test_starts_off_and_turns_on(self):
-        self.assertFalse(S.ler_config()["air_on"], "desligada de início")
-        with mock.patch.object(S, "AIR", A.AirQuality(lambda p: HOME, lambda: S.ler_config()["air_on"], lambda *a: None, simulated=True)):
-            self.assertEqual(S.estado()["air"], {"on": False, "agora": None, "erro": ""})
-            S.salvar_config({"air_on": True})
-            self.assertEqual(S.estado()["air"]["agora"]["palavra"], "Moderada", "o cartão já abre com o resultado")
+        self.assertFalse(S.load_config()["air_on"], "desligada de início")
+        with mock.patch.object(S, "AIR", A.AirQuality(lambda p: HOME, lambda: S.load_config()["air_on"], lambda *a: None, simulated=True)):
+            self.assertEqual(S.app_state()["air"], {"on": False, "agora": None, "erro": ""})
+            S.save_config({"air_on": True})
+            self.assertEqual(S.app_state()["air"]["agora"]["palavra"], "Moderada", "o cartão já abre com o resultado")
             with self.assertRaises(ValueError):
-                S.salvar_config({"air_on": "sim"})
-            S.salvar_config({"air_on": False})
-            self.assertEqual(S.estado()["air"], {"on": False, "agora": None, "erro": ""})
+                S.save_config({"air_on": "sim"})
+            S.save_config({"air_on": False})
+            self.assertEqual(S.app_state()["air"], {"on": False, "agora": None, "erro": ""})
 
 
 del TS  # os testes dela rodam lá

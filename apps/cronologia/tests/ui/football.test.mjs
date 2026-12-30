@@ -30,7 +30,7 @@ async function newApp(api = {}) {
   return app;
 }
 const day = (n) => new Date(new Date().setHours(0, 0, 0, 0) + n * DAY);
-const setGames = (app, ...jogos) => (app._home = { ...app._home, football: { on: true, time: "Time Azul", jogos } });
+const setGames = (app, ...games) => (app._home = { ...app._home, football: { on: true, time: "Time Azul", jogos: games } });
 const game = (over) => ({ id: 1, quando: day(0).getTime() + 16 * 3600000, hora: true, campeonato: "Brasileirão", casa: "Time Azul", fora: "Time Verde", situacao: "vai", placar: null, ...over });
 const games = (app, from = 0, to = 1) => app._events(day(from), day(to)).filter((e) => e.football);
 

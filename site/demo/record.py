@@ -12,8 +12,8 @@ import time
 import urllib.request
 from urllib.parse import urlsplit
 
-AQUI = os.path.dirname(os.path.abspath(__file__))
-CAB = {"X-Remote-User-Id": "u-ana", "X-Remote-User-Display-Name": "Ana Exemplo"}
+HERE = os.path.dirname(os.path.abspath(__file__))
+HDR = {"X-Remote-User-Id": "u-ana", "X-Remote-User-Display-Name": "Ana Exemplo"}
 # o que cada tela pede ao servidor sem a pessoa tocar em nada; o resto vem do passeio
 APPS = {
     "odisseia": {
@@ -22,116 +22,116 @@ APPS = {
                   "conversa", "acesso", "memoria-ia"],
     },
     "correria": {
-        "liga": [os.path.join(AQUI, "correria_house.py")], "porta": "PORTA",
+        "liga": [os.path.join(HERE, "correria_house.py")], "porta": "PORTA",
         "rotas": ["estado", "conversa", "conversas", "dados", "rondas", "rondas/editor", "quadro", "agora", "novidades", "relatorio", "casa/graficos", "acesso", "encomendas", "paginas", "assuntos",
                   "lembrancas", "alexa", "caixas", "mcps", "programar"],
     },
 }
 
 
-def porta_livre():
+def free_port():
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         return s.getsockname()[1]
 
 
-def pedir(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=CAB), timeout=20) as r:
+def ask_for(url):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=HDR), timeout=20) as r:
         return r.status, r.headers.get("Content-Type", ""), r.read()
 
 
-def passear(pg, roteiro):
+def stroll(pg, itinerary):
     """Cada passo é um seletor a tocar (o primeiro à vista), uma tecla («=Escape») ou «/», que abre o app de novo; o que não existe na tela é pulado."""
-    for passo in roteiro:
-        if passo == "/":
+    for step in itinerary:
+        if step == "/":
             pg.reload()
             pg.wait_for_timeout(700)
-        elif passo.startswith("="):
-            pg.keyboard.press(passo[1:])
+        elif step.startswith("="):
+            pg.keyboard.press(step[1:])
         else:
-            alvo = pg.locator(passo).locator("visible=true").first
-            if not alvo.count():
-                print("  não achei", passo)
+            target = pg.locator(step).locator("visible=true").first
+            if not target.count():
+                print("  não achei", step)
                 continue
-            alvo.click(timeout=4000)
+            target.click(timeout=4000)
         pg.wait_for_timeout(350)
 
 
-def gravar(app, repo, saida):
+def write(app, repo, exit_):
     from playwright.sync_api import sync_playwright
-    a, porta = APPS[app], porta_livre()
-    base = f"http://127.0.0.1:{porta}/"
-    registro = tempfile.TemporaryFile()  # noqa: SIM115  num arquivo: um cano cheio pararia o servidor
-    p = subprocess.Popen([sys.executable, "-B", "-X", "utf8", *a["liga"]], cwd=repo, env={**os.environ, a["porta"]: str(porta)}, stdout=registro, stderr=subprocess.STDOUT)
-    respostas, arquivos = {}, {}
+    a, port = APPS[app], free_port()
+    base = f"http://127.0.0.1:{port}/"
+    log = tempfile.TemporaryFile()  # noqa: SIM115  num arquivo: um cano cheio pararia o servidor
+    p = subprocess.Popen([sys.executable, "-B", "-X", "utf8", *a["liga"]], cwd=repo, env={**os.environ, a["porta"]: str(port)}, stdout=log, stderr=subprocess.STDOUT)
+    responses, files = {}, {}
     try:
         for _ in range(240):
             try:
-                pedir(base + "api/estado")
+                ask_for(base + "api/estado")
                 break
             except OSError:
                 if p.poll() is not None:
-                    registro.seek(0)
-                    raise SystemExit(f"{app} não ligou:\n{registro.read().decode('utf-8', 'replace')[-1500:]}") from None
+                    log.seek(0)
+                    raise SystemExit(f"{app} não ligou:\n{log.read().decode('utf-8', 'replace')[-1500:]}") from None
                 time.sleep(0.25)
 
-        def guardar(url, status, tipo, corpo):
+        def stash(url, status, kind, body):
             u = urlsplit(url)
-            rota = u.path[1:] + (f"?{u.query}" if u.query else "")
-            if rota.startswith("api/") and "json" in tipo:
-                respostas[rota] = {"status": status, "corpo": json.loads(corpo)}
+            route = u.path[1:] + (f"?{u.query}" if u.query else "")
+            if route.startswith("api/") and "json" in kind:
+                responses[route] = {"status": status, "corpo": json.loads(body)}
             elif status == 200:
-                arquivos[u.path[1:] or "index.html"] = corpo
+                files[u.path[1:] or "index.html"] = body
 
         for r in a["rotas"]:
             try:
-                guardar(f"{base}api/{r}", *pedir(f"{base}api/{r}"))
+                stash(f"{base}api/{r}", *ask_for(f"{base}api/{r}"))
             except OSError as e:
                 print(f"  api/{r}: {e}")
 
         with sync_playwright() as pw:
             nav = pw.chromium.launch()
-            for largura in (390, 1280):
-                pg = nav.new_page(viewport={"width": largura, "height": 900}, extra_http_headers=CAB, locale="pt-BR", timezone_id="America/Sao_Paulo")
+            for width in (390, 1280):
+                pg = nav.new_page(viewport={"width": width, "height": 900}, extra_http_headers=HDR, locale="pt-BR", timezone_id="America/Sao_Paulo")
 
-                vistos = set()
-                pg.on("response", lambda r, v=vistos: v.add(r.url) if r.request.method == "GET" and r.url.startswith(base) and r.status < 300 else None)
+                seen_items = set()
+                pg.on("response", lambda r, v=seen_items: v.add(r.url) if r.request.method == "GET" and r.url.startswith(base) and r.status < 300 else None)
                 pg.goto(base, timeout=20000)
                 pg.wait_for_timeout(1500)
-                with open(os.path.join(AQUI, f"tour_{app}.json"), encoding="utf-8") as f:
-                    passear(pg, json.load(f))
+                with open(os.path.join(HERE, f"tour_{app}.json"), encoding="utf-8") as f:
+                    stroll(pg, json.load(f))
                 pg.close()
-                for u in sorted(vistos):  # o corpo, pedido de novo: ler o da página no meio do passeio trava o playwright
-                    rota = u[len(base):]
-                    if rota not in respostas and (rota or "index.html") not in arquivos:
+                for u in sorted(seen_items):  # o corpo, pedido de novo: ler o da página no meio do passeio trava o playwright
+                    route = u[len(base):]
+                    if route not in responses and (route or "index.html") not in files:
                         try:
-                            guardar(u, *pedir(u))
+                            stash(u, *ask_for(u))
                         except OSError as e:
-                            print(f"  {rota}: {e}")
+                            print(f"  {route}: {e}")
             nav.close()
     finally:
         p.kill()
         p.wait()
-        registro.close()
-    for caminho, corpo in arquivos.items():
-        destino = os.path.join(saida, *caminho.split("/"))
-        os.makedirs(os.path.dirname(destino), exist_ok=True)
-        with open(destino, "wb") as f:
-            f.write(corpo)
-    with open(os.path.join(saida, "gravado.js"), "w", encoding="utf-8", newline="\n") as f:
-        f.write("window.GRAVADO = " + json.dumps({"em": int(time.time() * 1000), "respostas": respostas}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";\n")
-    for nome in ("mock-server.js", f"{app}.js"):
-        with open(os.path.join(AQUI, nome), encoding="utf-8") as de, open(os.path.join(saida, nome if nome == "mock-server.js" else "house.js"), "w", encoding="utf-8", newline="\n") as f:
-            f.write(de.read())
-    indice = os.path.join(saida, "index.html")
-    with open(indice, encoding="utf-8") as f:
+        log.close()
+    for full_path, body in files.items():
+        destination = os.path.join(exit_, *full_path.split("/"))
+        os.makedirs(os.path.dirname(destination), exist_ok=True)
+        with open(destination, "wb") as f:
+            f.write(body)
+    with open(os.path.join(exit_, "gravado.js"), "w", encoding="utf-8", newline="\n") as f:
+        f.write("window.GRAVADO = " + json.dumps({"em": int(time.time() * 1000), "respostas": responses}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";\n")
+    for name in ("mock-server.js", f"{app}.js"):
+        with open(os.path.join(HERE, name), encoding="utf-8") as src, open(os.path.join(exit_, name if name == "mock-server.js" else "house.js"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(src.read())
+    index = os.path.join(exit_, "index.html")
+    with open(index, encoding="utf-8") as f:
         t = f.read()
-    onde = t.index("<script")
-    with open(indice, "w", encoding="utf-8", newline="\n") as f:
-        f.write(t[:onde] + '<script src="gravado.js"></script><script src="mock-server.js"></script><script src="house.js"></script>\n' + t[onde:])
-    print(f"{app}: {len(respostas)} respostas, {len(arquivos)} arquivos")
+    where = t.index("<script")
+    with open(index, "w", encoding="utf-8", newline="\n") as f:
+        f.write(t[:where] + '<script src="gravado.js"></script><script src="mock-server.js"></script><script src="house.js"></script>\n' + t[where:])
+    print(f"{app}: {len(responses)} respostas, {len(files)} arquivos")
 
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    gravar(sys.argv[1], os.path.abspath(sys.argv[2]), os.path.abspath(sys.argv[3]))
+    write(sys.argv[1], os.path.abspath(sys.argv[2]), os.path.abspath(sys.argv[3]))

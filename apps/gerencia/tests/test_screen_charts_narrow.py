@@ -2,9 +2,9 @@
 import unittest
 
 from tests.screen_base import sync_playwright
-from tests.test_screen_charts import _Graficos
+from tests.test_screen_charts import _Charts
 
-FORA = """() => { const out = [];
+OUT_MARK = """() => { const out = [];
   for (const c of document.querySelectorAll('#app section.card.g-sec')) {
     const r = c.getBoundingClientRect();
     for (const e of c.querySelectorAll('*')) {
@@ -18,13 +18,13 @@ FORA = """() => { const out = [];
 
 
 @unittest.skipUnless(sync_playwright, "precisa do playwright")
-class TestGraficos320(_Graficos):
-    LARGURA, ALTURA = 320, 800
+class TestCharts320(_Charts):
+    WIDTH, HEIGHT = 320, 800
 
     def test_nada_passa_do_cartao(self):
-        self.graficos()
-        self.esperar()
-        self.assertEqual(self.pg.evaluate(FORA), [])
+        self.charts()
+        self.wait()
+        self.assertEqual(self.pg.evaluate(OUT_MARK), [])
         self.assertFalse(self.js("document.documentElement.scrollWidth > innerWidth"), "nada passa da largura da tela")
 
 

@@ -6,84 +6,84 @@ import asyncio
 
 from playwright.async_api import async_playwright
 
-from base_e2e import CEP, App, check, espera, novo_item, pagina, resumo, shot
+from base_e2e import CEP, App, check, waits, new_entry, page, summary, shot
 
-MARCAS = ["Pratinho", "Brilhux", "Tio Zeca"]
-NOMES = ([f"Arroz Branco {m} Tipo 1 5kg" for m in MARCAS] + [f"Arroz Integral {m} 1kg" for m in MARCAS[:2]]
+BRANDS = ["Pratinho", "Brilhux", "Tio Zeca"]
+NAMES = ([f"Arroz Branco {m} Tipo 1 5kg" for m in BRANDS] + [f"Arroz Integral {m} 1kg" for m in BRANDS[:2]]
          + ["Arroz Parboilizado Pratinho 5kg", "Arroz Parboilizado Brilhux 1kg", "Arroz Tio Zeca Tipo 1 5kg", "Arroz Tio Zeca Agulhinha 2kg"]
          + ["Sabão em Pó Brilhux 1,6kg", "Sabão em Pó Pratinho 800g"])
 
 
 def vocab(S):
-    S.aprende_nomes(NOMES, MARCAS)
-    S.grava_vocab()
+    S.learn_names(NAMES, BRANDS)
+    S.write_vocab()
 
 
-async def opcoes(pg):
+async def options(pg):
     return await pg.locator(".sug-box .sug-op").all_inner_texts()
 
 
-async def digita(pg, texto):
+async def types(pg, text):
     await pg.fill("#novoItem", "")
-    await pg.locator("#novoItem").press_sequentially(texto, delay=30)
+    await pg.locator("#novoItem").press_sequentially(text, delay=30)
 
 
 async def main():
     cfg = {"cep": CEP, "categorias": ["mercados"], "lista": [{"produto": "Arroz integral", "compras": []}],
            "historico": [{"produto": "Arroz cateto", "compras": ["2026-10-01", "2026-10-20"], "saiu": "2026-10-25"},
                          {"produto": "Feijão preto", "compras": ["2026-10-02"], "saiu": "2026-10-25"}]}
-    with App(cfg, buscar=False, antes=vocab) as app:
+    with App(cfg, fetch=False, before=vocab) as app:
         async with async_playwright() as p:
-            for largura in (390, 320):
-                b, pg = await pagina(p, largura, 844 if largura == 390 else 700)
+            for width in (390, 320):
+                b, pg = await page(p, width, 844 if width == 390 else 700)
                 await pg.goto(app.url)
                 await pg.wait_for_timeout(1200)
                 await pg.click('.tabbar [data-view="lista"]')
                 await pg.wait_for_timeout(300)
-                await novo_item(pg)  # A janela Novo item
+                await new_entry(pg)  # A janela Novo item
                 await pg.click("#novoItem")
-                check(await pg.locator(".sug-box").count() == 0, f"[{largura}] sem nada digitado, nenhuma sugestão")
-                await digita(pg, "a")
+                check(await pg.locator(".sug-box").count() == 0, f"[{width}] sem nada digitado, nenhuma sugestão")
+                await types(pg, "a")
                 await pg.wait_for_timeout(400)
-                check(await pg.locator(".sug-box").count() == 0, f"[{largura}] com uma letra, nenhuma")
-                await digita(pg, "arroz")
-                await espera(pg, "() => document.querySelectorAll('.sug-box .sug-op').length >= 3")
-                ops = await opcoes(pg)
+                check(await pg.locator(".sug-box").count() == 0, f"[{width}] com uma letra, nenhuma")
+                await types(pg, "arroz")
+                await waits(pg, "() => document.querySelectorAll('.sug-box .sug-op').length >= 3")
+                ops = await options(pg)
                 check(ops[:3] == ["Arroz cateto", "Arroz branco", "Arroz parboilizado"] and "Arroz integral" not in ops and "Arroz agulhinha" in ops,
-                      f"[{largura}] o do histórico primeiro, depois os das lojas, sem marca, e os da lista pronta (1.33.0); o Arroz integral já está na lista ({ops})")
-                caixa = await pg.evaluate("""() => { const f = document.getElementById('novoItem').getBoundingClientRect(), s = document.querySelector('.sug-box');
+                      f"[{width}] o do histórico primeiro, depois os das lojas, sem marca, e os da lista pronta (1.33.0); o Arroz integral já está na lista ({ops})")
+                box = await pg.evaluate("""() => { const f = document.getElementById('novoItem').getBoundingClientRect(), s = document.querySelector('.sug-box');
                   return { abaixo: s.getBoundingClientRect().top >= f.bottom - 6, depois: s.previousElementSibling.id, largura: Math.round(s.getBoundingClientRect().width),
                            cabe: document.documentElement.scrollWidth <= innerWidth }; }""")
-                check(caixa["abaixo"] and caixa["depois"] == "novoItem" and caixa["cabe"], f"[{largura}] a lista logo abaixo do campo, sem passar da tela ({caixa})")
+                check(box["abaixo"] and box["depois"] == "novoItem" and box["cabe"], f"[{width}] a lista logo abaixo do campo, sem passar da tela ({box})")
                 await pg.wait_for_timeout(600)  # a rolagem até a lista
                 vis = await pg.evaluate("() => { const s = document.querySelector('.sug-box').getBoundingClientRect(), t = document.getElementById('jnCorpo').getBoundingClientRect(); return [Math.round(s.bottom), Math.round(t.bottom)]; }")
-                check(vis[0] <= vis[1], f"[{largura}] a lista aparece inteira, dentro da janela (o corpo dela rola) ({vis})")
-                await shot(pg, f"sugestoes-{largura}")
+                check(vis[0] <= vis[1], f"[{width}] a lista aparece inteira, dentro da janela (o corpo dela rola) ({vis})")
+                await shot(pg, f"sugestoes-{width}")
                 # tocar numa preenche o campo e fecha
                 await pg.locator(".sug-op", has_text="Arroz parboilizado").click()
                 await pg.wait_for_timeout(500)
                 check(await pg.input_value("#novoItem") == "Arroz parboilizado" and await pg.locator(".sug-box").count() == 0,
-                      f"[{largura}] tocar preenche o campo e fecha a lista")
+                      f"[{width}] tocar preenche o campo e fecha a lista")
                 # a palavra que está sendo digitada completa, com o acento das lojas
-                await digita(pg, "sab")
-                await espera(pg, "() => document.querySelectorAll('.sug-box .sug-op').length >= 2")
-                check((await opcoes(pg))[:2] == ["Sabão", "Sabão em pó"], f"[{largura}] sab → Sabão, Sabão em pó, depois a lista pronta ({await opcoes(pg)})")
+                await types(pg, "sab")
+                await waits(pg, "() => document.querySelectorAll('.sug-box .sug-op').length >= 2")
+                check((await options(pg))[:2] == ["Sabão", "Sabão em pó"], f"[{width}] sab → Sabão, Sabão em pó, depois a lista pronta ({await options(pg)})")
                 await pg.locator(".sug-op", has_text="Sabão em pó").click()
-                item = f"Sabão em pó {1 if largura == 390 else 2} kg"  # o tamanho a pessoa escreve depois
+                item = f"Sabão em pó {1 if width == 390 else 2} kg"  # o tamanho a pessoa escreve depois
                 await pg.locator("#novoItem").press_sequentially(item[len("Sabão em pó"):], delay=30)
                 await pg.wait_for_timeout(500)
                 await pg.click("#addOk")
                 await pg.wait_for_timeout(500)
-                check(await pg.locator(".sug-box").count() == 0, f"[{largura}] Adicionar fecha a lista")
-                await novo_item(pg)
-                lista = [i["produto"] for i in app.config_salva()["lista"]]
-                check(item in lista, f"[{largura}] e o item entra ({lista})")
+                check(await pg.locator(".sug-box").count() == 0, f"[{width}] Adicionar fecha a lista")
+                await new_entry(pg)
+                item_list = [i["produto"] for i in app.saved_config()["lista"]]
+                check(item in item_list, f"[{width}] e o item entra ({item_list})")
                 # o que entrou na lista sai das sugestões; o que saiu da lista (o histórico) aparece
-                await digita(pg, "sabão em")
-                await espera(pg, "() => document.querySelectorAll('.sug-box .sug-op').length >= 1")
-                check(item not in await opcoes(pg), f"[{largura}] o que já está na lista não é sugerido ({await opcoes(pg)})")
+                await types(pg, "sabão em")
+                await waits(pg, "() => document.querySelectorAll('.sug-box .sug-op').length >= 1")
+                check(item not in await options(pg), f"[{width}] o que já está na lista não é sugerido ({await options(pg)})")
                 await b.close()
-    resumo()
+    summary()
 
 
 asyncio.run(main())

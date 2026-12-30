@@ -7,15 +7,15 @@ from integrations import web
 import settings
 
 # ---------- API do Home Assistant ----------
-def token_ha():
+def ha_token():
     """Chave do Supervisor. O s6-overlay da imagem base limpa o ambiente, então também lê o arquivo dele."""
     for k in ("SUPERVISOR_TOKEN", "HASSIO_TOKEN"):
         if os.environ.get(k):
             return os.environ[k]
-    for pasta in ("/run/s6/container_environment", "/var/run/s6/container_environment"):
+    for folder in ("/run/s6/container_environment", "/var/run/s6/container_environment"):
         for k in ("SUPERVISOR_TOKEN", "HASSIO_TOKEN"):
             try:
-                with open(os.path.join(pasta, k), encoding="utf-8") as f:
+                with open(os.path.join(folder, k), encoding="utf-8") as f:
                     t = f.read().strip()
             except OSError:
                 continue
@@ -24,44 +24,44 @@ def token_ha():
     return None
 
 
-_HA_FALHOU = {"motivo": None}
+_HA_FAILED = {"motivo": None}
 
 
-def _ha_falhou(frase, motivo):
+def _ha_failed(sentence, reason):
     """O erro do ha_api: a frase da tela, e o motivo no Registro uma vez enquanto for o mesmo (a lista do Home Assistant tenta a
     cada minuto)."""
-    if _HA_FALHOU["motivo"] != motivo:
-        _HA_FALHOU["motivo"] = motivo
-        settings.log(f"Home Assistant: {motivo}")
-    return settings.ErroBusca(frase)
+    if _HA_FAILED["motivo"] != reason:
+        _HA_FAILED["motivo"] = reason
+        settings.log(f"Home Assistant: {reason}")
+    return settings.SearchError(sentence)
 
 
-def ha_api(metodo, caminho, corpo=None, timeout=30):
-    token = token_ha()
+def ha_api(method, full_path, body=None, timeout=30):
+    token = ha_token()
     if not token:
-        raise settings.ErroBusca(settings.SEM_ACESSO_HA)
-    req = urllib.request.Request(settings.HA_API + caminho, method=metodo,
-                                 data=json.dumps(corpo).encode("utf-8") if corpo is not None else None,
+        raise settings.SearchError(settings.NO_HA_ACCESS)
+    req = urllib.request.Request(settings.HA_API + full_path, method=method,
+                                 data=json.dumps(body).encode("utf-8") if body is not None else None,
                                  headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            texto = web._le(r).decode("utf-8")
-        _HA_FALHOU["motivo"] = None
-        return json.loads(texto) if texto else None
+            text = web._read_it(r).decode("utf-8")
+        _HA_FAILED["motivo"] = None
+        return json.loads(text) if text else None
     except urllib.error.HTTPError as e:
-        raise _ha_falhou(settings.HA_RECUSOU, f"{metodo} {caminho}: erro {e.code}") from e
+        raise _ha_failed(settings.HA_REFUSED, f"{method} {full_path}: erro {e.code}") from e
     except OSError as e:  # sem conexão, ou ele demorou demais
-        raise _ha_falhou(settings.HA_MUDO, f"{metodo} {caminho}: {e}") from e
+        raise _ha_failed(settings.HA_MUTE, f"{method} {full_path}: {e}") from e
 
 
-def listas_ha():
-    estados = ha_api("GET", "/states") or []
+def ha_lists():
+    states = ha_api("GET", "/states") or []
     return sorted(({"id": e["entity_id"], "nome": (e.get("attributes") or {}).get("friendly_name") or e["entity_id"]}
-                   for e in estados if isinstance(e, dict) and str(e.get("entity_id", "")).startswith("todo.")),
+                   for e in states if isinstance(e, dict) and str(e.get("entity_id", "")).startswith("todo.")),
                   key=lambda x: x["nome"].lower())
 
 
-def itens_ha(entidade):
+def items_ha(entity):
     r = ha_api("POST", "/services/todo/get_items?return_response=true",
-               {"entity_id": entidade, "status": ["needs_action", "completed"]}) or {}
-    return ((r.get("service_response") or {}).get(entidade) or {}).get("items") or []
+               {"entity_id": entity, "status": ["needs_action", "completed"]}) or {}
+    return ((r.get("service_response") or {}).get(entity) or {}).get("items") or []

@@ -4,80 +4,80 @@ import "../_lit.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "../_source.mjs";
-import { PainelMixin } from "../../frontend/src/screens/now/wall-panel.js";
+import { PanelMixin } from "../../frontend/src/screens/now/wall-panel.js";
 
 // um elemento de mentira: a altura, os atributos e a coluna em volta
-function el(alto, estilo = {}, { id = "", classe = "" } = {}) {
+function el(topEdge, style = {}, { id = "", classe: className = "" } = {}) {
   const at = new Set();
   return {
     id,
-    offsetHeight: alto,
-    estilo: { display: "block", overflowY: "visible", minHeight: "0px", flexShrink: "0", marginBottom: "0px", ...estilo },
-    classList: { contains: (c) => classe.split(" ").includes(c) },
+    offsetHeight: topEdge,
+    estilo: { display: "block", overflowY: "visible", minHeight: "0px", flexShrink: "0", marginBottom: "0px", ...style },
+    classList: { contains: (c) => className.split(" ").includes(c) },
     querySelector: () => null,
     hasAttribute: (n) => at.has(n),
     toggleAttribute: (n, v) => (v ? at.add(n) : at.delete(n)),
   };
 }
 /** O placar completo: 322 px grande, 204 px mais baixo. */
-function placar() {
+function scoreboard() {
   const p = el(0, {}, { id: "placar-agora", classe: "panel board now-board" });
   for (const k of ["offsetHeight", "clientHeight", "scrollHeight"]) Object.defineProperty(p, k, { get: () => (p.hasAttribute("data-apertado") ? 204 : 322) });
   return p;
 }
-function coluna(alto, filhos) {
-  return Object.assign(el(alto, { overflowY: "hidden" }, { classe: "pn-col pn-time" }), { clientHeight: alto, children: filhos });
+function column(topEdge, children) {
+  return Object.assign(el(topEdge, { overflowY: "hidden" }, { classe: "pn-col pn-time" }), { clientHeight: topEdge, children: children });
 }
-const estilo = (c) => c.estilo;
-/** O _placarCabe do app com esta coluna na tela: o placar ficou grande? */
-function grande(col, pl) {
-  const App = PainelMixin(class {});
+const style = (c) => c.estilo;
+/** O _scoreboardFits do app com esta coluna na tela: o placar ficou grande? */
+function big(col, pl) {
+  const App = PanelMixin(class {});
   const app = new App();
   app.renderRoot = { querySelectorAll: (s) => (s === ".painel .pn-col" ? [col] : []) };
-  const antes = globalThis.getComputedStyle;
-  globalThis.getComputedStyle = estilo;
+  const before = globalThis.getComputedStyle;
+  globalThis.getComputedStyle = style;
   try {
-    app._placarCabe();
+    app._scoreboardFits();
   } finally {
-    globalThis.getComputedStyle = antes;
+    globalThis.getComputedStyle = before;
   }
   return !pl.hasAttribute("data-apertado");
 }
-const FOLGA = 2; // as alturas quebradas
+const SLACK = 2; // as alturas quebradas
 
 describe("1.183.3: o placar completo da Tela cheia", () => {
   it("cabe grande: as listas que encolhem contam com a altura mínima, as margens de baixo contam", () => {
-    const agora = el(300, { flexShrink: "1", minHeight: "120px", marginBottom: "16px" });
-    const seguir = el(240, { marginBottom: "16px" });
-    const depois = el(200, { flexShrink: "1", minHeight: "64px" });
-    const sumido = el(500, { display: "none" });
-    const pl = placar();
-    assert.equal(grande(coluna(120 + 16 + 240 + 16 + 64 + 322 + FOLGA, [agora, seguir, depois, sumido, pl]), pl), true);
+    const now = el(300, { flexShrink: "1", minHeight: "120px", marginBottom: "16px" });
+    const follow = el(240, { marginBottom: "16px" });
+    const after = el(200, { flexShrink: "1", minHeight: "64px" });
+    const missingOne = el(500, { display: "none" });
+    const pl = scoreboard();
+    assert.equal(big(column(120 + 16 + 240 + 16 + 64 + 322 + SLACK, [now, follow, after, missingOne, pl]), pl), true);
   });
 
   it("não cabe: um pixel a menos e o placar fica mais baixo; a coluna cresce, e o grande volta", () => {
-    const seguir = el(240);
-    const pl = placar();
-    const col = coluna(240 + 322 + FOLGA - 1, [seguir, pl]);
-    assert.equal(grande(col, pl), false);
-    assert.equal(grande(col, pl), false, "medido de novo com ele baixo: vale a altura do grande, e ele não fica trocando");
-    col.clientHeight = 240 + 322 + FOLGA;
-    assert.equal(grande(col, pl), true, "a coluna cresceu: volta o grande");
+    const follow = el(240);
+    const pl = scoreboard();
+    const col = column(240 + 322 + SLACK - 1, [follow, pl]);
+    assert.equal(big(col, pl), false);
+    assert.equal(big(col, pl), false, "medido de novo com ele baixo: vale a altura do grande, e ele não fica trocando");
+    col.clientHeight = 240 + 322 + SLACK;
+    assert.equal(big(col, pl), true, "a coluna cresceu: volta o grande");
   });
 
-  it("_placarCabe põe e tira o data-apertado no placar da coluna da esquerda", () => {
-    const App = PainelMixin(class {});
+  it("_scoreboardFits põe e tira o data-apertado no placar da coluna da esquerda", () => {
+    const App = PanelMixin(class {});
     const app = new App();
-    app._placarCabe(); // antes do primeiro desenho, nada
+    app._scoreboardFits(); // antes do primeiro desenho, nada
     app.renderRoot = { querySelectorAll: () => [] };
-    app._placarCabe(); // sem a Tela cheia, nada
-    const seguir = el(500);
-    const pl = placar();
-    const col = coluna(700, [seguir, pl]);
-    assert.equal(grande(col, pl), false, "500 + 322 passa de 700");
-    assert.equal(grande(col, pl), false, "continua: o grande não cabe");
+    app._scoreboardFits(); // sem a Tela cheia, nada
+    const follow = el(500);
+    const pl = scoreboard();
+    const col = column(700, [follow, pl]);
+    assert.equal(big(col, pl), false, "500 + 322 passa de 700");
+    assert.equal(big(col, pl), false, "continua: o grande não cabe");
     col.clientHeight = 900;
-    assert.equal(grande(col, pl), true, "com lugar, o grande de novo");
+    assert.equal(big(col, pl), true, "com lugar, o grande de novo");
   });
 
   it("o duelo mais baixo: o avatar ao lado do nome e dos pontos, a barra e a linha de baixo ficam", () => {
@@ -88,6 +88,6 @@ describe("1.183.3: o placar completo da Tela cheia", () => {
     assert.match(p, /\.painel #placar-agora\[data-apertado\] \.duel-side > small, \.painel #placar-agora\[data-apertado\] \.duel-side\.right > small \{ grid-column: 1 \/ -1; grid-row: 3; font-size: 13px; \}/);
     assert.match(p, /\.painel #placar-agora\[data-apertado\] \.duel-pts \{ grid-row: 2; font-size: 36px; \}/);
     const a = readFileSync(new URL("../../frontend/src/core/cronologia-app.js", import.meta.url), "utf8");
-    assert.match(a, /this\._setas\(\);\s*this\._placarCabe\(\);/, "medido depois de desenhar e na largura nova");
+    assert.match(a, /this\._arrows\(\);\s*this\._scoreboardFits\(\);/, "medido depois de desenhar e na largura nova");
   });
 });

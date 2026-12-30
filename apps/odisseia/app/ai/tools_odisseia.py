@@ -15,7 +15,7 @@ from services import sagas as SG
 from integrations import streaming_services as ST
 from integrations import tmdb as T
 
-INSTRUCOES = ("OdisseIA: os filmes, as séries, os jogos e os livros da casa: o que cada pessoa quer ver ou já viu (as duas situações, "
+INSTRUCTIONS = ("OdisseIA: os filmes, as séries, os jogos e os livros da casa: o que cada pessoa quer ver ou já viu (as duas situações, "
               "quero e visto; num jogo, quero é Quero jogar e visto é Jogado; num livro, Quero ler e Lido), o episódio em que parou numa série (em "
               "andamento: em Quero ver, com algum episódio visto), a categoria (as da casa, uma lista para cada tipo), "
               "onde assistir no Brasil (dados da JustWatch) e as plataformas de um jogo. Os ids dos títulos "
@@ -27,19 +27,19 @@ INSTRUCOES = ("OdisseIA: os filmes, as séries, os jogos e os livros da casa: o 
               "de jogos): adicionar_colecao. Num livro, Lendo é Quero ler com a página em que parou: marcar com pagina "
               "(0 volta para Quero ler); o que a casa está lendo, lendo. Num jogo, Jogando é Quero jogar marcado como jogando: "
               "marcar com jogando true (false volta para Quero jogar).")
-SIT = list(R.SITUACOES)
+STATUS = list(R.STATUSES)
 # Com Opções › Guardar o que foi concluído desligado, o que vale também (no GET das ferramentas e na Conversa)
-SEM_HISTORICO = (" O Guardar o que foi concluído está desligado na casa: o OdisseIA serve só para o que está acontecendo agora, e o "
+NO_HISTORY = (" O Guardar o que foi concluído está desligado na casa: o OdisseIA serve só para o que está acontecendo agora, e o "
                  "título só está na lista (sem situação: nada de Visto, Jogado ou Lido). Terminou um título: apagar tira da lista "
                  "(o desfazer_apagar traz de volta). O que foi concluído antes não aparece nas ferramentas.")
 # Sem guardar o que foi concluído, os textos não falam das situações e as ferramentas não têm a situacao (o livro continua com a página: Lendo)
-SEM_HISTORICO_TROCA = [
+NO_HISTORY_SWAP = [
     ("o que cada pessoa quer ver ou já viu (as duas situações, quero e visto; num jogo, quero é Quero jogar e visto é Jogado; num "
      "livro, Quero ler e Lido)", "o que a casa quer ver, jogar e ler (o que está na lista agora)"),
     ("; uma série inteira já vista é adicionar com situacao visto (marca até o último episódio que saiu)", ""),
 ]
-SEM_SITUACAO = ("buscar", "adicionar", "adicionar_colecao", "marcar", "marcar_varios")
-SEM_HISTORICO_DESC = {
+NO_STATUS = ("buscar", "adicionar", "adicionar_colecao", "marcar", "marcar_varios")
+NO_HISTORY_DESC = {
     "resumo": ("Quantos títulos há em cada situação", "Quantos títulos de cada tipo há na lista"),
     "adicionar_colecao": (" Com situacao visto, só os que já saíram, e os que já estavam na lista viram Visto (num jogo, Jogado).", ""),
     "marcar": ("Muda a situação (quero ou visto), a categoria,", "Muda a categoria,"),
@@ -51,30 +51,30 @@ SEM_HISTORICO_DESC = {
 }
 
 
-def instrucoes(d):
-    if R.guarda_concluidos(d):
-        return INSTRUCOES
-    txt = INSTRUCOES
-    for a, b in SEM_HISTORICO_TROCA:
+def instructions(d):
+    if R.store_completed(d):
+        return INSTRUCTIONS
+    txt = INSTRUCTIONS
+    for a, b in NO_HISTORY_SWAP:
         txt = txt.replace(a, b)
-    return txt + SEM_HISTORICO
-TIPOS = list(R.TIPOS)
+    return txt + NO_HISTORY
+KINDS = list(R.KINDS)
 MANUAL = manual.Manual("OdisseIA")
 
 
-def _f(nome, titulo, descricao, props=None, obrig=(), grava=False, apaga=False):
-    return {"nome": nome, "titulo": titulo, "descricao": descricao, "grava": grava, "apaga": apaga,
-            "entrada": {"type": "object", "properties": props or {}, "required": list(obrig), "additionalProperties": False}}
+def _f(name, title, description, props=None, required=(), writes=False, deletes=False):
+    return {"nome": name, "titulo": title, "descricao": description, "grava": writes, "apaga": deletes,
+            "entrada": {"type": "object", "properties": props or {}, "required": list(required), "additionalProperties": False}}
 
 
 _TIT = {"type": "string", "description": "O id do título (t…) ou o nome."}
-_QUEM = {"type": "array", "items": {"type": "string"}, "description": "Os nomes das pessoas da casa (troca a lista); «todos» põe a casa toda."}
-_DE_QUEM = {"type": "string", "description": "Numa série com o Cada um no seu: o nome de quem viu o episódio («todos» vale para a casa toda). Sem ele, quem pede."}
+_WHO = {"type": "array", "items": {"type": "string"}, "description": "Os nomes das pessoas da casa (troca a lista); «todos» põe a casa toda."}
+_WHOSE = {"type": "string", "description": "Numa série com o Cada um no seu: o nome de quem viu o episódio («todos» vale para a casa toda). Sem ele, quem pede."}
 _CAT = {"type": "string", "description": "O nome de uma categoria da casa (as do tipo do título); vazio tira."}
 _DATA = {"type": "string", "description": "O dia em que viu, jogou ou leu (AAAA-MM-DD, até hoje). Sem a data, ao concluir, vale hoje."}
-_SIT = {"type": "string", "enum": SIT, "description": "quero (Quero ver; num jogo, Quero jogar; num livro, Quero ler) ou visto (num jogo, Jogado; num livro, Lido)."}
-_IDADE = {"type": "string", "pattern": f"^(?:{age_rating.AGE.pattern})$", "description": "Só os filmes e as séries com a idade indicada no Brasil até essa, em anos, como 12 (L: só os livres). Quem não tem a idade fica de fora."}
-FERRAMENTAS = [
+_STATUS = {"type": "string", "enum": STATUS, "description": "quero (Quero ver; num jogo, Quero jogar; num livro, Quero ler) ou visto (num jogo, Jogado; num livro, Lido)."}
+_AGE = {"type": "string", "pattern": f"^(?:{age_rating.AGE.pattern})$", "description": "Só os filmes e as séries com a idade indicada no Brasil até essa, em anos, como 12 (L: só os livres). Quem não tem a idade fica de fora."}
+TOOLS = [
     _f("resumo", "Resumo", "Quantos títulos há em cada situação, as séries em andamento (com o episódio e quantos faltam), "
        "os episódios que vão sair nos próximos 14 dias, os filmes e os jogos da lista que saem nos próximos 30 dias e as categorias da casa."),
     _f("agora", "O que vale agora", "Em poucas linhas, o que vale agora: os episódios, os filmes e os jogos que saem hoje, as séries com episódio "
@@ -82,13 +82,13 @@ FERRAMENTAS = [
     _f("buscar", "Buscar na lista", "Os títulos da lista da casa, com filtros. Sem filtro, os mais recentes. Com onde, só os que estão "
        "num serviço (Netflix, HBO Max, Prime Video…) por assinatura ou de graça, pelo que a JustWatch sabe; com por_servico, em vez da "
        "lista, quantos títulos de cada assinatura (dos filtrados): para saber que serviço a casa usa e qual sobra.",
-       {"texto": {"type": "string", "description": "Parte do nome."}, "tipo": {"type": "string", "enum": TIPOS},
-        "situacao": _SIT, "pessoa": {"type": "string", "description": "O nome de quem vê ou viu."},
+       {"texto": {"type": "string", "description": "Parte do nome."}, "tipo": {"type": "string", "enum": KINDS},
+        "situacao": _STATUS, "pessoa": {"type": "string", "description": "O nome de quem vê ou viu."},
         "categoria": {"type": "string", "description": "O nome de uma categoria da casa."},
         "onde": {"type": "string", "description": "O nome de um serviço (parte do nome vale: netflix, prime)."},
         "da_para_ver_agora": {"type": "boolean", "description": "true: só os filmes e as séries que estão num dos streamings que a casa assina (os marcados nas Opções)."},
         "por_servico": {"type": "boolean", "description": "true: quantos títulos de cada assinatura, no lugar da lista."},
-        "idade_ate": _IDADE,
+        "idade_ate": _AGE,
         "limite": {"type": "integer", "minimum": 1, "maximum": 50}}),
     _f("ver", "Ver um título", "Tudo de um título: a sinopse, os gêneros, a idade indicada, as temporadas, o episódio, a categoria, as notas, "
        "onde assistir no Brasil, o trailer no YouTube, as notas do público e da crítica (IMDb, Rotten Tomatoes e Metacritic, com a OMDb ligada), em quantos dias "
@@ -96,45 +96,45 @@ FERRAMENTAS = [
     _f("lista_pronta", "Lista pronta", "Uma lista pronta (filmes e séries do TMDB, jogos do IGDB): em alta, mais populares "
        "(num jogo, os mais jogados), mais bem avaliados, coleções ou estreias (os filmes nos cinemas do Brasil, as séries "
        "no ar, os jogos lançados nos últimos 90 dias), com o que já está na lista da casa. Para sugerir o que ver ou jogar.",
-       {"lista": {"type": "string", "enum": list(T.LISTAS)}, "tipo": {"type": "string", "enum": TIPOS}}, ["lista"]),
+       {"lista": {"type": "string", "enum": list(T.ALL_LISTS)}, "tipo": {"type": "string", "enum": KINDS}}, ["lista"]),
     _f("adicionar", "Adicionar", "Procura o filme, a série (no TMDB), o jogo (no IGDB) ou o livro (no Google Books; com tipo livro, o nome pode ser o "
        "título, o autor ou o ISBN, o número do código de barras, que vai na BrasilAPI) e põe na lista da casa (o que combina com o tipo e o ano). "
        "Se já está na lista, diz.",
-       {"nome": {"type": "string"}, "tipo": {"type": "string", "enum": TIPOS},
-        "ano": {"type": "integer", "minimum": 1880, "maximum": 2100}, "situacao": _SIT, "quem": _QUEM, "categoria": _CAT},
-       ["nome"], grava=True),
+       {"nome": {"type": "string"}, "tipo": {"type": "string", "enum": KINDS},
+        "ano": {"type": "integer", "minimum": 1880, "maximum": 2100}, "situacao": _STATUS, "quem": _WHO, "categoria": _CAT},
+       ["nome"], writes=True),
     _f("adicionar_colecao", "Adicionar uma coleção", "Procura uma coleção pelo nome (uma saga de filmes no TMDB ou uma série "
        "de jogos no IGDB) e põe tudo dela na lista. Com situacao visto, só os que já saíram, e os que já estavam na lista "
        "viram Visto (num jogo, Jogado).",
        {"nome": {"type": "string"}, "tipo": {"type": "string", "enum": ["filme", "jogo"], "description": "filme (de início) ou jogo."},
-        "situacao": _SIT, "categoria": {"type": "string", "description": "O nome de uma categoria da casa (as do tipo): vale para todos; vazio tira."}}, ["nome"], grava=True),
+        "situacao": _STATUS, "categoria": {"type": "string", "description": "O nome de uma categoria da casa (as do tipo): vale para todos; vazio tira."}}, ["nome"], writes=True),
     # O que ver ou jogar hoje
     _f("sugerir", "O que ver hoje", "Sugere o que ver ou jogar da lista da casa, sem pesquisar nada: primeiro as séries em andamento "
        "com episódio para ver, depois o que está em Quero ver numa assinatura ou de graça e combina com os gêneros que a casa "
        "mais viu. Com os streamings da casa marcados nas Opções, os filmes e as séries são só os que estão neles. Dá para filtrar pelo tipo, por "
        "quem, por um serviço, pelo tempo que há e pela idade indicada (com criança na sala).",
-       {"tipo": {"type": "string", "enum": TIPOS}, "quem": _QUEM,
+       {"tipo": {"type": "string", "enum": KINDS}, "quem": _WHO,
         "servico": {"type": "string", "description": "Só o que está nesse serviço (o nome ou parte dele)."},
         "minutos": {"type": "integer", "minimum": 10, "maximum": 600, "description": "Só o que cabe nesse tempo: o filme inteiro ou um episódio da série."},
-        "idade_ate": _IDADE,
+        "idade_ate": _AGE,
         "quantos": {"type": "integer", "minimum": 1, "maximum": 10, "description": "Padrão: 5."}}),
     _f("marcar", "Marcar", "Muda a situação (quero ou visto), a categoria, o episódio (temporada e episodio, numa série), "
        "a página (num livro: põe em Lendo), o jogando (num jogo: põe em Jogando), onde a casa joga ou assiste (plataforma), quem "
        "vê e as notas de um título.",
-       {"titulo": _TIT, "situacao": _SIT, "data": _DATA, "categoria": _CAT,
-        "temporada": {"type": "integer", "minimum": 0}, "episodio": {"type": "integer", "minimum": 0}, "de_quem": _DE_QUEM,
+       {"titulo": _TIT, "situacao": _STATUS, "data": _DATA, "categoria": _CAT,
+        "temporada": {"type": "integer", "minimum": 0}, "episodio": {"type": "integer", "minimum": 0}, "de_quem": _WHOSE,
         "cada_um": {"type": "boolean", "description": "Numa série com duas pessoas ou mais em quem: true liga o Cada um no seu (cada pessoa marca onde parou); false desliga."},
         "pagina": {"type": "integer", "minimum": 0, "description": "Num livro, a página em que parou (Lendo); 0 volta para Quero ler."},
         "jogando": {"type": "boolean", "description": "Num jogo, true põe em Jogando; false volta para Quero jogar."},
         "acompanhando": {"type": "boolean", "description": "Num jogo, true põe em Acompanhando (zerado, aguardando atualizações/expansões); false tira."},
         "plataforma": {"type": "string", "description": "Num jogo, a plataforma onde a casa joga; num filme ou série, o serviço onde assiste (uma das do título; vazio tira)."},
         "terminar_ate": {"type": "string", "description": "Num livro ou numa série, o dia em que a casa quer terminar (AAAA-MM-DD): o OdisseIA diz quanto por dia; vazio tira."},
-        "quem": _QUEM,
-        "notas": {"type": "string"}}, ["titulo"], grava=True),
+        "quem": _WHO,
+        "notas": {"type": "string"}}, ["titulo"], writes=True),
     _f("marcar_varios", "Marcar vários", "Muda de uma vez a categoria, quem vê e a situação de vários títulos (os ids ou os "
        "nomes). A categoria vale para os títulos do tipo dela.",
-       {"titulos": {"type": "array", "items": {"type": "string"}, "description": "Os ids (t…) ou os nomes."}, "situacao": _SIT, "data": _DATA,
-        "categoria": _CAT, "quem": _QUEM}, ["titulos"], grava=True),
+       {"titulos": {"type": "array", "items": {"type": "string"}, "description": "Os ids (t…) ou os nomes."}, "situacao": _STATUS, "data": _DATA,
+        "categoria": _CAT, "quem": _WHO}, ["titulos"], writes=True),
     _f("lendo", "O que estou lendo", "Os livros que a casa está lendo (Lendo: em Quero ler, com a página), com a página em que "
        "parou, de quantas, quem lê e em quantos dias acaba no ritmo da casa."),
     _f("buscar_livro", "Buscar um livro", "Procura um livro pelo nome ou pelo autor (no Google Books, os em português primeiro) "
@@ -142,20 +142,20 @@ FERRAMENTAS = [
        "está na lista. Para pôr, adicionar com tipo livro.",
        {"nome": {"type": "string", "description": "O título, o autor ou o ISBN."}}, ["nome"]),
     _f("proximo_episodio", "Próximo episódio", "Marca como visto o episódio seguinte ao último visto de uma série.",
-       {"titulo": _TIT, "de_quem": _DE_QUEM}, ["titulo"], grava=True),
+       {"titulo": _TIT, "de_quem": _WHOSE}, ["titulo"], writes=True),
     # As categorias, como em Mais › Categorias
     _f("categoria", "Criar, renomear ou apagar categoria", "As categorias da casa (as de agora estão no resumo): de cada tipo "
        "(diga o tipo) ou, com as Categorias únicas ligadas na casa, uma lista só para todos (sem o tipo): "
        "nova (com o nome e, se quiser, a cor), renomear ou mudar (o nome e o novo_nome e/ou a cor) ou apagar (os títulos dela ficam "
        "sem categoria). Sem a cor, a nova vem com a menos usada.",
-       {"acao": {"type": "string", "enum": ["nova", "renomear", "mudar", "apagar"]}, "tipo": {"type": "string", "enum": TIPOS},
-        "nome": {"type": "string"}, "novo_nome": {"type": "string"}, "cor": {"type": "string", "enum": R.CORES}}, ["acao", "nome"], grava=True),
+       {"acao": {"type": "string", "enum": ["nova", "renomear", "mudar", "apagar"]}, "tipo": {"type": "string", "enum": KINDS},
+        "nome": {"type": "string"}, "novo_nome": {"type": "string"}, "cor": {"type": "string", "enum": R.COLORS}}, ["acao", "nome"], writes=True),
     # O Apagar do Selecionar
     _f("apagar_varios", "Apagar vários", "Tira de uma vez vários títulos da lista da casa (os ids ou os nomes). Se um deles não "
        "é achado, nenhum sai.",
        {"titulos": {"type": "array", "items": {"type": "string"}, "description": "Os ids (t…) ou os nomes."}}, ["titulos"],
-       grava=True, apaga=True),
-    _f("apagar", "Apagar", "Tira um título da lista da casa.", {"titulo": _TIT}, ["titulo"], grava=True, apaga=True),
+       writes=True, deletes=True),
+    _f("apagar", "Apagar", "Tira um título da lista da casa.", {"titulo": _TIT}, ["titulo"], writes=True, deletes=True),
     _f("opcoes", "Opções do OdisseIA", "As opções de agora do OdisseIA: o que a casa controla (filmes, séries, jogos e livros), as "
        "Categorias únicas, o Marcar quem vê, os sensores, o Guardar o que foi concluído, as Novidades dos jogos e se o TMDB e o "
        "IGDB estão ligados, as lojas das bibliotecas de jogos (ligada e conectada), o Menor preço e o Grátis na Epic; "
@@ -182,8 +182,8 @@ FERRAMENTAS = [
          "lojas_dos_gratis": {"type": "array", "items": {"type": "string"}, "description": f"{', '.join(gamerpower.STORES)} ou outra loja que a tela mostra, com o nome de lá."},
          **{k: {"type": "string", "description": "O nome da coleção, como em odisseia_continuacoes."} for k in ("parar_saga", "voltar_saga")},
          **{k: {"type": "array", "items": {"type": "string"}, "description": "Os nomes: Netflix, Prime Video, Max…"} for k in ("marcar_streamings", "desmarcar_streamings")},
-         **{k: {"type": "integer", "minimum": 0, "maximum": R.CADA_MAX} for k in ("novidades_a_cada", "menor_preco_a_cada")},
-        "cor": {"type": "string", "enum": list(R.CORES), "description": "A cor do módulo (Aparência), da paleta; desliga a Cor do dia."}}, grava=True),
+         **{k: {"type": "integer", "minimum": 0, "maximum": R.EVERY_LIMIT} for k in ("novidades_a_cada", "menor_preco_a_cada")},
+        "cor": {"type": "string", "enum": list(R.COLORS), "description": "A cor do módulo (Aparência), da paleta; desliga a Cor do dia."}}, writes=True),
     # O que a tela Gráficos mostra
     _f("graficos", "Gráficos", "Os números e os gráficos da tela Gráficos e do Relatório, em texto: quantos na lista, "
        "em Quero ver, concluídos e em andamento; quantos entraram e quantos foram concluídos por mês, o que está parado e há quanto tempo a lista espera (cada um "
@@ -194,7 +194,7 @@ FERRAMENTAS = [
                     "description": "mes: este mês; 90d: os últimos 3 meses; 12m: o último ano; outro: as datas de de e ate. Sem ele, tudo."},
         "de": {"type": "string", "description": "No outro: o primeiro dia (AAAA-MM-DD)."},
         "ate": {"type": "string", "description": "No outro: o último dia (AAAA-MM-DD); sem ele, até hoje."},
-        "tipo": {"type": "string", "enum": TIPOS}}),
+        "tipo": {"type": "string", "enum": KINDS}}),
     # O CorrerIA monta os gráficos da casa com os dos apps e, a pedido, a Conversa analisa
     _f("indicadores", "Indicadores e gráficos", "A fonte para os pedidos de análise, «como estamos», «o que piorou» e «o que "
        "melhorou» no que a casa vê, joga e lê, sem IA, em JSON: os números que importam agora, cada um com o sinal (ruim, bom ou "
@@ -204,7 +204,7 @@ FERRAMENTAS = [
        "graficos: true, também os números de cada gráfico da tela Gráficos, para escrever a análise.",
        {"graficos": {"type": "boolean", "description": "true: junta os números de cada gráfico (para uma análise)."},
         "ano": {"type": "integer", "description": "Só o resumo daquele ano, como 2026."}}),
-    _f("cotas", "Cotas das integrações", "Quanto da cota gratuita das APIs configuradas no OdisseIA já foi usado (Google Books e OMDb)."),
+    _f("cotas", "Limites das integrações", "Quanto da cota gratuita das APIs configuradas no OdisseIA já foi usado (Google Books e OMDb)."),
     # Só lê (e, pedindo, busca um jogo)
     _f("novidades", "Novidades dos jogos", "As novidades dos jogos acompanhados que a IA achou na internet (atualizações, "
        "temporadas, expansões, eventos, fim dos servidores, anúncios), com a data, a fonte e as novas desde a última olhada, e as "
@@ -219,7 +219,7 @@ FERRAMENTAS = [
        "Jogando, Jogado). A Biblioteca não é a lista: para pôr um jogo nela, adicionar; para Jogando, marcar com jogando. Com "
        "busca, os que têm o texto no nome; com loja, os de uma loja.",
        {"busca": {"type": "string", "description": "Um pedaço do nome do jogo."},
-        "loja": {"type": "string", "enum": list(R.LOJAS), "description": "Só os jogos desta loja."}}),
+        "loja": {"type": "string", "enum": list(R.STORES), "description": "Só os jogos desta loja."}}),
     _f("precos", "Menor preço e grátis", "O menor preço de agora e o menor de todos dos jogos em Quero jogar e na lista de "
        "desejos da Steam (pelo IsThereAnyDeal, no Brasil, ou pela CheapShark, em dólar), os em promoção primeiro (com desconto "
        "e até 10% acima do menor de todos), e os jogos grátis agora na Epic e nas lojas marcadas em Jogos grátis, com a data de fim e o link. Com jogo, só os com o nome.",
@@ -227,312 +227,312 @@ FERRAMENTAS = [
     _f("continuacoes", "Continuações", "A parte nova das sagas de filmes e das séries de jogos que a casa já viu e que não está na lista: o que vai sair, com a data, "
        "e o que saiu há até um ano. Para pôr na lista, odisseia_adicionar. Para não acompanhar mais uma saga, odisseia_mudar_opcoes com parar_saga."),
     _f("atualizar_titulo", "Atualizar os dados de um título", "Busca de novo no TMDB, no IGDB ou na Open Library os dados de um "
-       "título (o próximo episódio, onde assistir, as plataformas, a capa), como o Atualizar da ficha.", {"titulo": _TIT}, ["titulo"], grava=True),
+       "título (o próximo episódio, onde assistir, as plataformas, a capa), como o Atualizar da ficha.", {"titulo": _TIT}, ["titulo"], writes=True),
     _f("desfazer_apagar", "Desfazer o apagar", "Traz de volta, como estavam (com o episódio, quem viu e a categoria), os títulos "
-       "apagados agora há pouco pela conversa (até 30 minutos depois).", grava=True),
+       "apagados agora há pouco pela conversa (até 30 minutos depois).", writes=True),
     _f("fazer_backup", "Fazer backup", "Salva um backup do OdisseIA (os títulos, as categorias e as capas) na pasta share do Home "
-       "Assistant (o Backup de Mais › Configurações › Dados). Restaurar, importar e começar do zero, só pela tela.", grava=True),
+       "Assistant (o Backup de Mais › Configurações › Dados). Restaurar, importar e começar do zero, só pela tela.", writes=True),
     # O que o manual (o DOCS.md) diz, sem IA
-    _f("como_usar", "Como usar o OdisseIA", MANUAL.descricao(), {"pergunta": {"type": "string", "description": "O que a pessoa quer fazer, nas palavras dela."}}, ["pergunta"]),
+    _f("como_usar", "Como usar o OdisseIA", MANUAL.description(), {"pergunta": {"type": "string", "description": "O que a pessoa quer fazer, nas palavras dela."}}, ["pergunta"]),
 ]
-SO_DO_SERVIDOR = ("opcoes", "mudar_opcoes", "atualizar_titulo", "desfazer_apagar", "fazer_backup", "graficos", "buscar_livro", "novidades", "indicadores",
+SERVER_ONLY = ("opcoes", "mudar_opcoes", "atualizar_titulo", "desfazer_apagar", "fazer_backup", "graficos", "buscar_livro", "novidades", "indicadores",
                   "biblioteca", "precos", "continuacoes", "cotas", "como_usar")  # Rodam no server.py
-POR_NOME = {f["nome"]: f for f in FERRAMENTAS}
+BY_NAME_MAP = {f["nome"]: f for f in TOOLS}
 
 
-class ErroFerramenta(ValueError):
+class ToolError(ValueError):
     pass
 
 
 # As ferramentas que só valem com um dos tipos ligados
-SO_COM_TIPO = {"lendo": ("livro",), "buscar_livro": ("livro",), "proximo_episodio": ("serie",),
+ONLY_WITH_KIND = {"lendo": ("livro",), "buscar_livro": ("livro",), "proximo_episodio": ("serie",),
                "lista_pronta": ("filme", "serie", "jogo"), "adicionar_colecao": ("filme", "jogo")}
 
 
-def ligada(nome, d):
+def is_enabled(name, d):
     """A ferramenta vale com o que está ligado (Opções › O que controlar)."""
-    if nome == "novidades":  # Com a chave delas, o Usar IA e os jogos
-        return R.novidades_ligadas(d)
-    if nome == "biblioteca":  # Com uma loja ligada
-        return bool(R.lojas_ligadas(d))
-    if nome == "precos":  # Com o Menor preço ou o Grátis na Epic ligado
-        return R.precos_ligados(d) or R.gratis_ligado(d) or gamerpower.is_on(d["ajustes"])
-    if nome == "continuacoes":
-        return d["ajustes"]["sagas"] and R.guarda_concluidos(d) and any(t in R.tipos_ligados(d) for t in ("filme", "jogo"))
-    so = SO_COM_TIPO.get(nome)
-    return not so or any(t in R.tipos_ligados(d) for t in so)
+    if name == "novidades":  # Com a chave delas, o Usar IA e os jogos
+        return R.is_news_enabled(d)
+    if name == "biblioteca":  # Com uma loja ligada
+        return bool(R.enabled_stores(d))
+    if name == "precos":  # Com o Menor preço ou o Grátis na Epic ligado
+        return R.prices_enabled(d) or R.free_enabled(d) or gamerpower.is_on(d["ajustes"])
+    if name == "continuacoes":
+        return d["ajustes"]["sagas"] and R.store_completed(d) and any(t in R.enabled_kinds(d) for t in ("filme", "jogo"))
+    so = ONLY_WITH_KIND.get(name)
+    return not so or any(t in R.enabled_kinds(d) for t in so)
 
 
-def desligada(nome):
-    if nome == "novidades":
+def disabled(name):
+    if name == "novidades":
         return ("As Novidades dos jogos estão desligadas no OdisseIA (Opções › Novidades dos jogos; precisam do Usar IA e dos "
                 "jogos ligados; ligue com odisseia_mudar_opcoes).")
-    if nome == "biblioteca":
+    if name == "biblioteca":
         return "Nenhuma loja ligada no OdisseIA (Configurações › Integrações: Steam e as outras; conecta-se pela tela)."
-    if nome == "precos":
+    if name == "precos":
         return "O Menor preço, o Grátis na Epic e os Jogos grátis estão desligados no OdisseIA (ligue com odisseia_mudar_opcoes)."
-    if nome == "continuacoes":
+    if name == "continuacoes":
         return "As Continuações estão desligadas no OdisseIA (Opções › O que sai; ligue com odisseia_mudar_opcoes, continuacao_das_sagas)."
-    tipos = " ou ".join(R.PLURAIS[t] for t in SO_COM_TIPO[nome])
-    return f"Os {tipos} estão desligados no OdisseIA (Opções › O que controlar; ligue com odisseia_mudar_opcoes)."
+    kinds = " ou ".join(R.PLURALS[t] for t in ONLY_WITH_KIND[name])
+    return f"Os {kinds} estão desligados no OdisseIA (Opções › O que controlar; ligue com odisseia_mudar_opcoes)."
 
 
-def lista(d=None):
+def item_list(d=None):
     """A lista segue o que está ligado, como o toolList(on) do
     ResolvIA: sem o tipo, a ferramenta só dele sai e o tipo sai dos enums; sem o Guardar o que foi concluído, o buscar não
     filtra por visto (nada concluído fica). A recusa na hora continua (o ligada e o R.conferir_tipo). Sem d, todas."""
     if d is None:
-        return [dict(f) for f in FERRAMENTAS]
-    lig, guarda = R.tipos_ligados(d), R.guarda_concluidos(d)
+        return [dict(f) for f in TOOLS]
+    lig, stashes = R.enabled_kinds(d), R.store_completed(d)
     out = []
-    for f in FERRAMENTAS:
-        if not ligada(f["nome"], d):
+    for f in TOOLS:
+        if not is_enabled(f["nome"], d):
             continue
         props = {}
         for k, p in f["entrada"]["properties"].items():
             if k == "tipo" and "enum" in p:
                 p = dict(p, enum=[t for t in p["enum"] if t in lig])
-            elif k in ("situacao", "data") and f["nome"] in SEM_SITUACAO and not guarda:
+            elif k in ("situacao", "data") and f["nome"] in NO_STATUS and not stashes:
                 continue  # Sem guardar o que foi concluído, sem a situacao (só sobraria o quero)
             props[k] = p
         g = dict(f, entrada=dict(f["entrada"], properties=props))
-        if not guarda and f["nome"] in SEM_HISTORICO_DESC:
-            g["descricao"] = f["descricao"].replace(*SEM_HISTORICO_DESC[f["nome"]])
+        if not stashes and f["nome"] in NO_HISTORY_DESC:
+            g["descricao"] = f["descricao"].replace(*NO_HISTORY_DESC[f["nome"]])
         out.append(g)
     return out
 
 
-def conferir(nome, args):
+def check(name, args):
     """Os argumentos valem pelo esquema da ferramenta (os que não existem, os obrigatórios e os tipos)."""
-    f = POR_NOME[nome]
+    f = BY_NAME_MAP[name]
     args = args if isinstance(args, dict) else {}
     props = f["entrada"]["properties"]
-    sobra = [k for k in args if k not in props]
-    if sobra:
-        raise ErroFerramenta(f"Argumento desconhecido: {', '.join(sobra)}. Valem: {', '.join(props) or 'nenhum'}.")
-    falta = [k for k in f["entrada"]["required"] if args.get(k) in (None, "")]
-    if falta:
-        raise ErroFerramenta("Falta: " + ", ".join(falta) + ".")
+    leftover = [k for k in args if k not in props]
+    if leftover:
+        raise ToolError(f"Argumento desconhecido: {', '.join(leftover)}. Valem: {', '.join(props) or 'nenhum'}.")
+    missing = [k for k in f["entrada"]["required"] if args.get(k) in (None, "")]
+    if missing:
+        raise ToolError("Falta: " + ", ".join(missing) + ".")
     for k, v in args.items():
         p = props[k]
         if p["type"] == "integer" and (not isinstance(v, int) or isinstance(v, bool)):
-            raise ErroFerramenta(f"{k} é um número inteiro.")
+            raise ToolError(f"{k} é um número inteiro.")
         if p["type"] == "string" and not isinstance(v, str):
-            raise ErroFerramenta(f"{k} é um texto.")
+            raise ToolError(f"{k} é um texto.")
         if p["type"] == "array" and (not isinstance(v, list) or any(not isinstance(x, str) for x in v)):
-            raise ErroFerramenta(f"{k} é uma lista de nomes.")
+            raise ToolError(f"{k} é uma lista de nomes.")
         if "enum" in p and v not in p["enum"]:
-            raise ErroFerramenta(f"{k} vale: {', '.join(p['enum'])}.")
+            raise ToolError(f"{k} vale: {', '.join(p['enum'])}.")
         if k == "idade_ate" and not age_rating.is_age(v):
-            raise ErroFerramenta("idade_ate: L (só os livres) ou a idade em anos, como 12.")
+            raise ToolError("idade_ate: L (só os livres) ou a idade em anos, como 12.")
         if p["type"] == "integer" and ("minimum" in p and v < p["minimum"] or "maximum" in p and v > p["maximum"]):
-            raise ErroFerramenta(f"{k} vai de {p['minimum']} a {p['maximum']}." if "maximum" in p else f"{k} é {p['minimum']} ou mais.")
+            raise ToolError(f"{k} vai de {p['minimum']} a {p['maximum']}." if "maximum" in p else f"{k} é {p['minimum']} ou mais.")
     return args
 
 
-def ids_de(nomes, pessoas):
+def ids_of(names, people_list):
     """Os ids das pessoas pelos nomes (o primeiro nome basta, sem acento nem maiúsculas); «todos» é a casa toda."""
-    if any(R.sem_acento(n) in ("todos", "todas", "a casa toda") for n in nomes):
-        return [p["id"] for p in pessoas]
+    if any(R.strip_accent(n) in ("todos", "todas", "a casa toda") for n in names):
+        return [p["id"] for p in people_list]
     out = []
-    for n in nomes:
-        alvo = R.sem_acento(n)
-        p = next((p for p in pessoas if alvo in (R.sem_acento(p["nome"]), R.sem_acento(p["nome"]).split(" ")[0], p["id"])), None)
+    for n in names:
+        target = R.strip_accent(n)
+        p = next((p for p in people_list if target in (R.strip_accent(p["nome"]), R.strip_accent(p["nome"]).split(" ")[0], p["id"])), None)
         if not p:
-            raise ErroFerramenta(f"«{n}» não é uma pessoa da casa. Valem: {', '.join(x['nome'] for x in pessoas) or 'nenhuma'}.")
+            raise ToolError(f"«{n}» não é uma pessoa da casa. Valem: {', '.join(x['nome'] for x in people_list) or 'nenhuma'}.")
         out.append(p["id"])
     return out
 
 
-def nomes_de(ids, pessoas):
-    m = {p["id"]: p["nome"] for p in pessoas}
+def names_of(ids, people_list):
+    m = {p["id"]: p["nome"] for p in people_list}
     return [m.get(i, i.split(".", 1)[-1].replace("_", " ").title()) for i in ids]
 
 
-def _de_quem(t, a, d, pessoas, pessoa):
+def _whose_is(t, a, d, people_list, person):
     """De quem é o episódio, com o «Cada um no seu»: o dito em de_quem ou quem pede; sem saber, pergunta. Sem ele, None."""
-    cada = [] if a.get("cada_um") is False else R.cada_um(t, d) or (t["quem"] if a.get("cada_um") and len(t["quem"]) > 1 else [])
-    ditos = ids_de([a["de_quem"]], pessoas) if a.get("de_quem") else []
-    if len(ditos) > 1:
+    each = [] if a.get("cada_um") is False else R.each_one(t, d) or (t["quem"] if a.get("cada_um") and len(t["quem"]) > 1 else [])
+    spoken_list = ids_of([a["de_quem"]], people_list) if a.get("de_quem") else []
+    if len(spoken_list) > 1:
         return None  # todos: o episódio da casa
-    dito = ditos[0] if ditos else pessoa if pessoa in cada else None
-    if dito and dito not in cada:
-        raise ErroFerramenta(f"{nomes_de([dito], pessoas)[0]} não está em Quem de «{t['nome']}», ou o Cada um no seu está desligado.")
-    if cada and not dito:
-        raise ErroFerramenta("Diga de quem é o episódio (de_quem): " + " ou ".join(nomes_de(cada, pessoas)) + ".")
-    return dito
+    spoken = spoken_list[0] if spoken_list else person if person in each else None
+    if spoken and spoken not in each:
+        raise ToolError(f"{names_of([spoken], people_list)[0]} não está em Quem de «{t['nome']}», ou o Cada um no seu está desligado.")
+    if each and not spoken:
+        raise ToolError("Diga de quem é o episódio (de_quem): " + " ou ".join(names_of(each, people_list)) + ".")
+    return spoken
 
 
-def _parou(t, pessoa, nome=""):
-    v = R.vista(t, pessoa)
-    falta = R.faltam(v)
-    return (nome + " " if nome else "") + (f"parou em {R.ep_txt(v['temp'], v['ep'])}" if v["temp"] else "não começou") + (f" (faltam {falta})" if nome and falta else f" · faltam {falta}" if falta else "")
+def _stopped(t, person, name=""):
+    v = R.sight(t, person)
+    missing = R.still_missing(v)
+    return (name + " " if name else "") + (f"parou em {R.ep_txt(v['temp'], v['ep'])}" if v["temp"] else "não começou") + (f" (faltam {missing})" if name and missing else f" · faltam {missing}" if missing else "")
 
 
-def linha(t, pessoas, d=None):
-    sem = d is not None and not R.guarda_concluidos(d)  # Sem guardar o que foi concluído, só está na lista
-    sit = "lendo" if R.lendo(t) else "jogando" if R.jogando(t) else "acompanhando" if R.acompanhando(t) else "" if sem else R.nome_sit(t['tipo'], t['situacao']).lower()
-    s = f"{t['id']} | {t['nome']}" + (f" ({t['ano']})" if t["ano"] else "") + f" · {R.TIPOS[t['tipo']].lower()}" + (f" · {sit}" if sit else "")
-    if t["situacao"] == "visto" and t.get("visto_em") and not sem:  # A data em que viu
-        s += " em " + R.data_br(t["visto_em"])
+def row(t, people_list, d=None):
+    without = d is not None and not R.store_completed(d)  # Sem guardar o que foi concluído, só está na lista
+    status = "lendo" if R.is_reading(t) else "jogando" if R.playing(t) else "acompanhando" if R.followed(t) else "" if without else R.status_name(t['tipo'], t['situacao']).lower()
+    s = f"{t['id']} | {t['nome']}" + (f" ({t['ano']})" if t["ano"] else "") + f" · {R.KINDS[t['tipo']].lower()}" + (f" · {status}" if status else "")
+    if t["situacao"] == "visto" and t.get("visto_em") and not without:  # A data em que viu
+        s += " em " + R.br_date(t["visto_em"])
     if t["tipo"] == "livro" and t.get("autores"):
         s += " · " + t["autores"][0]
-    if R.lendo(t):
-        s += " · " + R.pagina_txt(t)
+    if R.is_reading(t):
+        s += " · " + R.page_txt(t)
     if t["tipo"] == "serie" and t["temp"]:
-        cada = R.cada_um(t, d)
-        s += " · " + (", ".join(_parou(t, p, n) for p, n in zip(cada, nomes_de(cada, pessoas))) if cada else _parou(t, None))
-    cat = R.nome_categoria(d, t) if d else ""
+        each = R.each_one(t, d)
+        s += " · " + (", ".join(_stopped(t, p, n) for p, n in zip(each, names_of(each, people_list))) if each else _stopped(t, None))
+    cat = R.category_name(d, t) if d else ""
     if cat:
         s += f" · {cat}"
     if t["quem"]:
-        s += " · " + ", ".join(nomes_de(t["quem"], pessoas))
+        s += " · " + ", ".join(names_of(t["quem"], people_list))
     return s
 
 
-def _onde(t):
+def _where(t):
     o = t.get("onde") or {}
-    partes = [f"{n}: {', '.join(o[k])}" for k, n in (("assinatura", "assinatura"), ("gratis", "grátis"), ("alugar", "alugar"), ("comprar", "comprar")) if o.get(k)]
-    return ("Onde assistir no Brasil (JustWatch): " + "; ".join(partes) + ".") if partes else "Onde assistir: nada no Brasil, pelo que a JustWatch sabe."
+    parts = [f"{n}: {', '.join(o[k])}" for k, n in (("assinatura", "assinatura"), ("gratis", "grátis"), ("alugar", "alugar"), ("comprar", "comprar")) if o.get(k)]
+    return ("Onde assistir no Brasil (JustWatch): " + "; ".join(parts) + ".") if parts else "Onde assistir: nada no Brasil, pelo que a JustWatch sabe."
 
 
-def streaming_de(d, nome):
+def streaming_of(d, name):
     """O streaming de um nome dito («prime», «hbo max»), entre os que dá para marcar nas Opções."""
-    todos = ST.todos(d["ajustes"], d["titulos"])
-    alvo = ST.palavras(R.nome_plataforma(nome))
-    achou = [n for n in todos if ST.palavras(n) == alvo] or ST.de_assinaturas([nome], todos)
-    if len(achou) != 1:
-        raise ErroFerramenta(f"Não conheço o streaming «{nome}». Os que dá para marcar: " + ", ".join(todos) + ".")
-    return achou[0]
+    all_items = ST.all_items(d["ajustes"], d["titulos"])
+    target = ST.words(R.platform_name(name))
+    did_find = [n for n in all_items if ST.words(n) == target] or ST.from_subscriptions([name], all_items)
+    if len(did_find) != 1:
+        raise ToolError(f"Não conheço o streaming «{name}». Os que dá para marcar: " + ", ".join(all_items) + ".")
+    return did_find[0]
 
 
-def casa_de(d):
-    return ST.da_casa(d.get("ajustes") or {})
+def home_of(d):
+    return ST.of_home(d.get("ajustes") or {})
 
 
-def texto_sugestoes(d, a, pessoas, agora, saem=None):
+def suggestions_text(d, a, people_list, now, they_leave=None):
     """O que ver ou jogar hoje, da lista: as séries em andamento com episódio para ver, depois o Quero ver, o que está
     numa assinatura ou de graça na frente e, entre eles, o que combina com os gêneros que a casa mais viu."""
-    quantos = max(1, min(10, int(a.get("quantos") or 5)))
-    hoje = agora[:10]
+    how_many = max(1, min(10, int(a.get("quantos") or 5)))
+    today = now[:10]
     ts = [t for t in d["titulos"] if t["situacao"] == "quero" and (not a.get("tipo") or t["tipo"] == a["tipo"])]
-    ts = [t for t in ts if t["tipo"] == "serie" or R.sai_em(t, hoje) <= hoje]  # o jogo e o filme que ainda não saíram
+    ts = [t for t in ts if t["tipo"] == "serie" or R.leaves_on(t, today) <= today]  # o jogo e o filme que ainda não saíram
     if a.get("minutos"):  # Só filme e série têm quanto dura
-        ts = [t for t in ts if t["tipo"] in ("filme", "serie") and R.cabe(t, int(a["minutos"]))]
+        ts = [t for t in ts if t["tipo"] in ("filme", "serie") and R.fits(t, int(a["minutos"]))]
     if a.get("idade_ate"):
-        ts = [t for t in ts if R.cabe_na_idade(t, a["idade_ate"])]
+        ts = [t for t in ts if R.fits_age(t, a["idade_ate"])]
     if a.get("quem"):
-        quem = set(ids_de(a["quem"], pessoas))
-        ts = [t for t in ts if not t["quem"] or quem & set(t["quem"])]
-    serv = R.sem_acento(a.get("servico") or "")
+        who = set(ids_of(a["quem"], people_list))
+        ts = [t for t in ts if not t["quem"] or who & set(t["quem"])]
+    serv = R.strip_accent(a.get("servico") or "")
 
-    def onde(t):
+    def where(t):
         o = t.get("onde") or {}
-        return [n for n in list(o.get("assinatura") or []) + list(o.get("gratis") or []) if not serv or serv in R.sem_acento(n)]
-    casa = [] if serv else casa_de(d)
+        return [n for n in list(o.get("assinatura") or []) + list(o.get("gratis") or []) if not serv or serv in R.strip_accent(n)]
+    home = [] if serv else home_of(d)
     if serv:
-        ts = [t for t in ts if onde(t)]
-    elif casa:  # Como o Sortear da tela; o jogo e o livro não têm streaming e continuam
-        ts = [t for t in ts if t["tipo"] in ("jogo", "livro") or R.nos_da_casa(t, casa)]
-    gosto = {}
+        ts = [t for t in ts if where(t)]
+    elif home:  # Como o Sortear da tela; o jogo e o livro não têm streaming e continuam
+        ts = [t for t in ts if t["tipo"] in ("jogo", "livro") or R.us_at_home(t, home)]
+    taste = {}
     for t in d["titulos"]:
         if t["situacao"] == "visto":
             for g in t.get("generos") or []:
-                gosto[g] = gosto.get(g, 0) + 1
+                taste[g] = taste.get(g, 0) + 1
 
-    so = next(iter(quem)) if a.get("quem") and len(quem) == 1 and (d.get("ajustes") or {}).get("quem") else None  # O Cada um no seu, para uma pessoa só
+    so = next(iter(who)) if a.get("quem") and len(who) == 1 and (d.get("ajustes") or {}).get("quem") else None  # O Cada um no seu, para uma pessoa só
 
-    def vendo_ja(t):
-        v = R.vista(t, so) if t["tipo"] == "serie" else t
-        return R.em_andamento(v) and bool(R.faltam(v))
+    def already_seeing(t):
+        v = R.sight(t, so) if t["tipo"] == "serie" else t
+        return R.in_progress(v) and bool(R.still_missing(v))
 
-    logo = {t["id"]: s for t, s in SD.da_semana(ts, saem or {}, hoje)}  # O que sai do streaming nesta semana vem antes
+    logo = {t["id"]: s for t, s in SD.of_week(ts, they_leave or {}, today)}  # O que sai do streaming nesta semana vem antes
 
-    def nota(t):
-        vendo = vendo_ja(t) or R.lendo(t)
-        return (0 if vendo else 1, logo[t["id"]]["dia"] if t["id"] in logo else "9", 0 if (onde(t) or t["tipo"] in ("jogo", "livro")) else 1, -sum(gosto.get(g, 0) for g in t.get("generos") or []), R.sem_acento(t["nome"]))
-    ts.sort(key=nota)
+    def note(t):
+        seeing = already_seeing(t) or R.is_reading(t)
+        return (0 if seeing else 1, logo[t["id"]]["dia"] if t["id"] in logo else "9", 0 if (where(t) or t["tipo"] in ("jogo", "livro")) else 1, -sum(taste.get(g, 0) for g in t.get("generos") or []), R.strip_accent(t["nome"]))
+    ts.sort(key=note)
     if not ts:
-        return "Nada na lista para sugerir com esses filtros" + (f", só nos streamings da casa ({', '.join(casa)})." if casa else ".")
-    linhas = [f"{min(quantos, len(ts))} de {len(ts)} {'título' if len(ts) == 1 else 'títulos'} para hoje:"]
-    for t in ts[:quantos]:
-        porque = []
-        if vendo_ja(t):
-            porque.append(f"em andamento, parou em {R.ep_txt(*R.onde_parou(t, so))}")
-        if R.lendo(t):
-            porque.append("lendo, " + R.pagina_txt(t))
+        return "Nada na lista para sugerir com esses filtros" + (f", só nos streamings da casa ({', '.join(home)})." if home else ".")
+    rows = [f"{min(how_many, len(ts))} de {len(ts)} {'título' if len(ts) == 1 else 'títulos'} para hoje:"]
+    for t in ts[:how_many]:
+        why = []
+        if already_seeing(t):
+            why.append(f"em andamento, parou em {R.ep_txt(*R.where_stopped(t, so))}")
+        if R.is_reading(t):
+            why.append("lendo, " + R.page_txt(t))
         if t["id"] in logo:
-            porque.append(SD.frase(logo[t["id"]], hoje))
-        if onde(t):
-            porque.append("em " + ", ".join(dict.fromkeys(onde(t))))
+            why.append(SD.sentence(logo[t["id"]], today))
+        if where(t):
+            why.append("em " + ", ".join(dict.fromkeys(where(t))))
         elif t["tipo"] in ("filme", "serie"):
-            porque.append("em nenhuma assinatura")
-        comuns = [g for g in t.get("generos") or [] if gosto.get(g)]
-        if comuns:
-            porque.append("a casa já viu bastante " + ", ".join(comuns[:2]).lower())
-        linhas.append(f"- {t['id']} | {t['nome']}" + (f" ({t['ano']})" if t["ano"] else "") + f" · {R.TIPOS[t['tipo']].lower()}" + (" · " + R.idade_txt(t["idade"]).lower() if t.get("idade") else "") + (": " + "; ".join(porque) if porque else ""))
-    return "\n".join(linhas)
+            why.append("em nenhuma assinatura")
+        common = [g for g in t.get("generos") or [] if taste.get(g)]
+        if common:
+            why.append("a casa já viu bastante " + ", ".join(common[:2]).lower())
+        rows.append(f"- {t['id']} | {t['nome']}" + (f" ({t['ano']})" if t["ano"] else "") + f" · {R.KINDS[t['tipo']].lower()}" + (" · " + R.age_txt(t["idade"]).lower() if t.get("idade") else "") + (": " + "; ".join(why) if why else ""))
+    return "\n".join(rows)
 
 
-def texto_servicos(ts, a, casa=()):
+def services_text(ts, a, home=()):
     """Quantos títulos de cada assinatura (por_servico do buscar), o que mais tem primeiro, e os que não estão em nenhuma. Casa: os que a casa
     assina, também o que não tem nada da lista."""
-    conta, exemplos = {}, {}
-    fora = 0
+    account, samples = {}, {}
+    outside = 0
     for t in ts:
-        nomes = list(dict.fromkeys((t.get("onde") or {}).get("assinatura") or []))
-        if not nomes:
-            fora += 1
-        for n in nomes:
-            conta[n] = conta.get(n, 0) + 1
-            exemplos.setdefault(n, []).append(t["nome"])
+        names = list(dict.fromkeys((t.get("onde") or {}).get("assinatura") or []))
+        if not names:
+            outside += 1
+        for n in names:
+            account[n] = account.get(n, 0) + 1
+            samples.setdefault(n, []).append(t["nome"])
     if not ts:
         return "Nenhum título com esses filtros."
-    filtro = R.nome_sit(a["tipo"], a["situacao"]).lower() if a.get("tipo") and a.get("situacao") else ""
-    out = [f"{len(ts)} títulos" + (f" ({filtro})" if filtro else "") + ", por assinatura (pelo que a JustWatch sabe):"]
-    for n in casa:
-        conta.setdefault(n, 0)
-    for n, k in sorted(conta.items(), key=lambda x: (-x[1], R.sem_acento(x[0]))):
-        out.append(f"- {n}{' (a casa assina)' if n in casa else ''}: " + (f"{k} " + ("título" if k == 1 else "títulos") + " (" + ", ".join(exemplos[n][:4]) + (", …" if k > 4 else "") + ")" if k else "nada da lista"))
-    if fora:
-        out.append(f"- Em nenhuma assinatura: {fora}")
+    filter_sel = R.status_name(a["tipo"], a["situacao"]).lower() if a.get("tipo") and a.get("situacao") else ""
+    out = [f"{len(ts)} títulos" + (f" ({filter_sel})" if filter_sel else "") + ", por assinatura (pelo que a JustWatch sabe):"]
+    for n in home:
+        account.setdefault(n, 0)
+    for n, k in sorted(account.items(), key=lambda x: (-x[1], R.strip_accent(x[0]))):
+        out.append(f"- {n}{' (a casa assina)' if n in home else ''}: " + (f"{k} " + ("título" if k == 1 else "títulos") + " (" + ", ".join(samples[n][:4]) + (", …" if k > 4 else "") + ")" if k else "nada da lista"))
+    if outside:
+        out.append(f"- Em nenhuma assinatura: {outside}")
     return "\n".join(out)
 
 
-def resumo(d, pessoas, hoje=None):
-    hoje = hoje or date.today()
+def summary(d, people_list, today=None):
+    today = today or date.today()
     ts = d["titulos"]
     if not ts:
         return "A lista da casa está vazia."
-    if R.guarda_concluidos(d):
-        cont = "; ".join(f"{R.PLURAIS[tp]}: " + ", ".join(f"{sum(1 for t in ts if t['tipo'] == tp and t['situacao'] == k)} {R.nome_sit(tp, k).lower()}" for k in R.SITUACOES)
-                         for tp in R.TIPOS if any(t["tipo"] == tp for t in ts))
+    if R.store_completed(d):
+        cont = "; ".join(f"{R.PLURALS[tp]}: " + ", ".join(f"{sum(1 for t in ts if t['tipo'] == tp and t['situacao'] == k)} {R.status_name(tp, k).lower()}" for k in R.STATUSES)
+                         for tp in R.KINDS if any(t["tipo"] == tp for t in ts))
     else:  # Sem guardar o que foi concluído, só o que está na lista (sem o nome da situação)
-        cont = "; ".join(f"{R.PLURAIS[tp]}: {sum(1 for t in ts if t['tipo'] == tp)}" for tp in R.TIPOS if any(t["tipo"] == tp for t in ts))
+        cont = "; ".join(f"{R.PLURALS[tp]}: {sum(1 for t in ts if t['tipo'] == tp)}" for tp in R.KINDS if any(t["tipo"] == tp for t in ts))
     out = [f"{len(ts)} títulos ({cont})."]
-    vendo = [t for t in ts if R.em_andamento(t)]
-    if vendo:
+    seeing = [t for t in ts if R.in_progress(t)]
+    if seeing:
         out.append("Séries em andamento:")
-        out += ["- " + linha(t, pessoas, d) for t in vendo[:12]]
-    lendo = [t for t in ts if R.lendo(t)]
-    if lendo:
+        out += ["- " + row(t, people_list, d) for t in seeing[:12]]
+    is_reading = [t for t in ts if R.is_reading(t)]
+    if is_reading:
         out.append("Livros que a casa está lendo:")
-        out += ["- " + linha(t, pessoas, d) for t in lendo[:12]]
-    ate = (hoje + timedelta(days=14)).isoformat()
-    prox = [R.episodio_de(t, hoje.isoformat()) | {"serie": t["nome"]} for _, t in R.saem(d, hoje.isoformat(), ate, ("serie",))]
-    if prox:
+        out += ["- " + row(t, people_list, d) for t in is_reading[:12]]
+    until = (today + timedelta(days=14)).isoformat()
+    nxt = [R.episode_of(t, today.isoformat()) | {"serie": t["nome"]} for _, t in R.they_leave(d, today.isoformat(), until, ("serie",))]
+    if nxt:
         out.append("Episódios que saem nos próximos 14 dias:")
-        out += [f"- {R.data_br(p['data'])}: {p['serie']} {R.ep_txt(p['temp'], p['ep'])}" for p in prox[:12]]
+        out += [f"- {R.br_date(p['data'])}: {p['serie']} {R.ep_txt(p['temp'], p['ep'])}" for p in nxt[:12]]
     # Os jogos em Quero jogar que saem nos próximos 30 dias (a etapa Vão sair das rondas do CorrerIA)
-    ate_j = (hoje + timedelta(days=30)).isoformat()
-    filmes, jogos = ([t for _, t in R.saem(d, hoje.isoformat(), ate_j, (k,))] for k in ("filme", "jogo"))
-    if filmes:
+    until_j = (today + timedelta(days=30)).isoformat()
+    movies, games = ([t for _, t in R.they_leave(d, today.isoformat(), until_j, (k,))] for k in ("filme", "jogo"))
+    if movies:
         out.append("Filmes que estreiam nos próximos 30 dias:")
-        out += [f"- {R.data_br(t['data'])}: {t['nome']}" for t in filmes[:12]]
-    if jogos:
+        out += [f"- {R.br_date(t['data'])}: {t['nome']}" for t in movies[:12]]
+    if games:
         out.append("Jogos que saem nos próximos 30 dias:")
-        out += [f"- {R.data_br(t['data'])}: {t['nome']}" + (f" ({', '.join(t['plataformas'][:3])})" if t.get("plataformas") else "") for t in jogos[:12]]
-    cats = [f"{R.PLURAIS[k]}: {', '.join(c['nome'] for c in d['categorias'][k])}" for k in R.TIPOS if d.get("categorias", {}).get(k)]
+        out += [f"- {R.br_date(t['data'])}: {t['nome']}" + (f" ({', '.join(t['plataformas'][:3])})" if t.get("plataformas") else "") for t in games[:12]]
+    cats = [f"{R.PLURALS[k]}: {', '.join(c['nome'] for c in d['categorias'][k])}" for k in R.KINDS if d.get("categorias", {}).get(k)]
     if d.get("ajustes", {}).get("cat_unicas") is True and cats:  # uma lista só, de todos os tipos
         cats = ["de todos os tipos: " + cats[0].split(": ", 1)[1]]
     if cats:
@@ -540,106 +540,106 @@ def resumo(d, pessoas, hoje=None):
     return "\n".join(out)
 
 
-AGORA_MAX = 40  # as linhas do agora: cada quadro do CorrerIA mostra só um tipo, e poucas esconderiam as dele
-AGORA_DIAS = 7
+NOW_MAX = 40  # as linhas do agora: cada quadro do CorrerIA mostra só um tipo, e poucas esconderiam as dele
+NOW_DAYS = 7
 
 
-def texto_agora(d, hoje, novas=None, saem=None, sagas=None):
+def now_text(d, today, new_list=None, they_leave=None, sagas=None):
     """O que vale agora, para o Agora do CorrerIA: {linhas: [{texto, detalhe?, tom?: hoje}], total}. Primeiro o que sai hoje, depois as
     séries com episódio para ver, as novidades dos jogos que ninguém leu (novas: {id: quantas}) e, por último, os episódios dos próximos
     dias."""
-    h, ate = hoje.isoformat(), (hoje + timedelta(days=AGORA_DIAS)).isoformat()
-    itens = []
+    h, until = today.isoformat(), (today + timedelta(days=NOW_DAYS)).isoformat()
+    items = []
     for t in d["titulos"]:
-        p = R.episodio_de(t, h) if t["tipo"] == "serie" else None
+        p = R.episode_of(t, h) if t["tipo"] == "serie" else None
         if p and p.get("data") == h:
-            itens.append((0, h, {"texto": t["nome"], "detalhe": f"sai hoje: {R.ep_txt(p['temp'], p['ep'])}", "tom": "hoje", "tipo": "serie"}))
-        elif p and h < str(p.get("data")) <= ate:
-            itens.append((3, p["data"], {"texto": t["nome"], "detalhe": f"sai {R.data_br(p['data'])[:5]}: {R.ep_txt(p['temp'], p['ep'])}", "tipo": "serie"}))
-        if t["tipo"] != "serie" and R.sai_em(t, h) == h:  # O filme que estreia hoje também
-            itens.append((0, h, {"texto": t["nome"], "detalhe": "sai hoje", "tom": "hoje", "tipo": t["tipo"]}))
-        s = (saem or {}).get(t["id"])
-        if s and s["dia"] <= ate:  # Sai do streaming nesta semana
-            itens.append((2, s["dia"], {"texto": t["nome"], "detalhe": SD.frase(s, h), "tipo": t["tipo"]}))
-        n = R.faltam(t) if R.em_andamento(t) else None
+            items.append((0, h, {"texto": t["nome"], "detalhe": f"sai hoje: {R.ep_txt(p['temp'], p['ep'])}", "tom": "hoje", "tipo": "serie"}))
+        elif p and h < str(p.get("data")) <= until:
+            items.append((3, p["data"], {"texto": t["nome"], "detalhe": f"sai {R.br_date(p['data'])[:5]}: {R.ep_txt(p['temp'], p['ep'])}", "tipo": "serie"}))
+        if t["tipo"] != "serie" and R.leaves_on(t, h) == h:  # O filme que estreia hoje também
+            items.append((0, h, {"texto": t["nome"], "detalhe": "sai hoje", "tom": "hoje", "tipo": t["tipo"]}))
+        s = (they_leave or {}).get(t["id"])
+        if s and s["dia"] <= until:  # Sai do streaming nesta semana
+            items.append((2, s["dia"], {"texto": t["nome"], "detalhe": SD.sentence(s, h), "tipo": t["tipo"]}))
+        n = R.still_missing(t) if R.in_progress(t) else None
         if n:
-            itens.append((1, t.get("visto_em") or "", {"texto": t["nome"], "detalhe": f"{n} {'episódio' if n == 1 else 'episódios'} para ver", "tipo": "serie"}))
-        if R.lendo(t):  # O Continuar lendo
-            itens.append((1, "", {"texto": t["nome"], "detalhe": "lendo: " + R.pagina_txt(t), "tipo": "livro"}))
-        ler = (novas or {}).get(t["id"])
-        if ler:
-            itens.append((2, "", {"texto": t["nome"], "detalhe": f"{ler} {'novidade' if ler == 1 else 'novidades'} para ler", "tipo": "jogo"}))
+            items.append((1, t.get("visto_em") or "", {"texto": t["nome"], "detalhe": f"{n} {'episódio' if n == 1 else 'episódios'} para ver", "tipo": "serie"}))
+        if R.is_reading(t):  # O Continuar lendo
+            items.append((1, "", {"texto": t["nome"], "detalhe": "lendo: " + R.page_txt(t), "tipo": "livro"}))
+        read = (new_list or {}).get(t["id"])
+        if read:
+            items.append((2, "", {"texto": t["nome"], "detalhe": f"{read} {'novidade' if read == 1 else 'novidades'} para ler", "tipo": "jogo"}))
     for x in sagas or []:  # A continuação que sai hoje ou saiu nesta semana
-        if (hoje - timedelta(days=AGORA_DIAS)).isoformat() <= x["data"] <= h:
-            itens.append((2, x["data"], {"texto": x["nome"], "detalhe": f"{SG.linha(x, h)}: continuação de {x['saga']}", "tipo": x["tipo"]}))
-    itens.sort(key=lambda x: (x[0], x[1]))
-    return json.dumps({"linhas": [x[2] for x in itens[:AGORA_MAX]], "total": len(itens)}, ensure_ascii=False)
+        if (today - timedelta(days=NOW_DAYS)).isoformat() <= x["data"] <= h:
+            items.append((2, x["data"], {"texto": x["nome"], "detalhe": f"{SG.row(x, h)}: continuação de {x['saga']}", "tipo": x["tipo"]}))
+    items.sort(key=lambda x: (x[0], x[1]))
+    return json.dumps({"linhas": [x[2] for x in items[:NOW_MAX]], "total": len(items)}, ensure_ascii=False)
 
 
-def chamar(nome, args, d, pessoas, pessoa=None, det=None, agora=None, novas=None, ritmo=None, saem=None, sagas=None):
+def call_fn(name, args, d, people_list, person=None, det=None, now=None, new_list=None, pace=None, they_leave=None, sagas=None):
     """(texto, mudou). det: os detalhes do TMDB já procurados (só no adicionar); novas: as novidades por ler de cada jogo (só no agora);
     ritmo: quanto cada título anda por dia (só no ver e no lendo); saem: {id: {"dia", "onde"}} do que vai sair dos streamings da casa (só
     no ver, no sugerir e no agora); sagas: as continuações (só no agora)."""
-    if nome not in POR_NOME:
-        raise KeyError(nome)
-    a = conferir(nome, args)
-    agora = agora or datetime.now().isoformat(timespec="seconds")
+    if name not in BY_NAME_MAP:
+        raise KeyError(name)
+    a = check(name, args)
+    now = now or datetime.now().isoformat(timespec="seconds")
     try:
-        if nome == "resumo":
-            return resumo(d, pessoas, date.fromisoformat(agora[:10])), False
-        if nome == "agora":
-            return texto_agora(d, date.fromisoformat(agora[:10]), novas, saem, sagas), False
-        if nome == "sugerir":
-            return texto_sugestoes(d, a, pessoas, agora, saem), False
-        if nome == "buscar":
+        if name == "resumo":
+            return summary(d, people_list, date.fromisoformat(now[:10])), False
+        if name == "agora":
+            return now_text(d, date.fromisoformat(now[:10]), new_list, they_leave, sagas), False
+        if name == "sugerir":
+            return suggestions_text(d, a, people_list, now, they_leave), False
+        if name == "buscar":
             ts = d["titulos"]
             if a.get("texto"):
-                alvo = R.sem_acento(a["texto"])
-                ts = [t for t in ts if alvo in R.sem_acento(t["nome"]) or alvo in R.sem_acento(t["original"])]
+                target = R.strip_accent(a["texto"])
+                ts = [t for t in ts if target in R.strip_accent(t["nome"]) or target in R.strip_accent(t["original"])]
             if a.get("tipo"):
                 ts = [t for t in ts if t["tipo"] == a["tipo"]]
             if a.get("situacao"):
                 ts = [t for t in ts if t["situacao"] == a["situacao"]]
             if a.get("pessoa"):
-                pid = ids_de([a["pessoa"]], pessoas)[0]
+                pid = ids_of([a["pessoa"]], people_list)[0]
                 ts = [t for t in ts if pid in t["quem"]]
             if a.get("categoria"):
-                alvo = R.sem_acento(a["categoria"])
-                ts = [t for t in ts if R.sem_acento(R.nome_categoria(d, t)) == alvo]
+                target = R.strip_accent(a["categoria"])
+                ts = [t for t in ts if R.strip_accent(R.category_name(d, t)) == target]
             if a.get("onde"):  # Por assinatura ou de graça, num serviço
-                alvo = R.sem_acento(a["onde"])
-                ts = [t for t in ts if any(alvo in R.sem_acento(n) for k in ("assinatura", "gratis") for n in (t.get("onde") or {}).get(k) or [])]
+                target = R.strip_accent(a["onde"])
+                ts = [t for t in ts if any(target in R.strip_accent(n) for k in ("assinatura", "gratis") for n in (t.get("onde") or {}).get(k) or [])]
             if a.get("da_para_ver_agora") is True:
-                if not casa_de(d):
-                    raise ErroFerramenta("Nenhum streaming da casa marcado: marque em Configurações › Opções ou com odisseia_mudar_opcoes (marcar_streamings).")
-                ts = [t for t in ts if R.nos_da_casa(t, casa_de(d))]
+                if not home_of(d):
+                    raise ToolError("Nenhum streaming da casa marcado: marque em Configurações › Opções ou com odisseia_mudar_opcoes (marcar_streamings).")
+                ts = [t for t in ts if R.us_at_home(t, home_of(d))]
             if a.get("idade_ate"):
-                ts = [t for t in ts if R.cabe_na_idade(t, a["idade_ate"])]
+                ts = [t for t in ts if R.fits_age(t, a["idade_ate"])]
             if a.get("por_servico") is True:
-                return texto_servicos(ts, a, casa_de(d)), False
+                return services_text(ts, a, home_of(d)), False
             ts = sorted(ts, key=lambda t: t["atualizado"], reverse=True)
             lim = a.get("limite") or 20
             if not ts:
                 return "Nenhum título com esses filtros.", False
-            com_onde = bool(a.get("onde") or a.get("da_para_ver_agora"))
+            with_where = bool(a.get("onde") or a.get("da_para_ver_agora"))
             return "\n".join([f"{len(ts)} títulos" + (f" (os {lim} mais recentes)" if len(ts) > lim else "") + ":"]
-                              + ["- " + linha(t, pessoas, d) + (" · " + R.idade_txt(t["idade"]).lower() if a.get("idade_ate") else "") + (" · " + _onde(t) if com_onde else "") for t in ts[:lim]]), False
-        t = R.achar(d, a.get("titulo")) if "titulo" in a else None
-        if nome == "ver":
-            out = [linha(t, pessoas, d)]
+                              + ["- " + row(t, people_list, d) + (" · " + R.age_txt(t["idade"]).lower() if a.get("idade_ate") else "") + (" · " + _where(t) if with_where else "") for t in ts[:lim]]), False
+        t = R.find(d, a.get("titulo")) if "titulo" in a else None
+        if name == "ver":
+            out = [row(t, people_list, d)]
             if t["generos"]:
                 out.append("Gêneros: " + ", ".join(t["generos"]) + ".")
             if t["tipo"] == "filme" and t.get("duracao"):
                 out.append(f"Duração: {t['duracao']} min.")
             if t["tipo"] in ("filme", "serie") and t.get("idade") is not None:
-                out.append("Idade indicada no Brasil: " + (R.idade_txt(t["idade"]).lower() or "sem") + ".")
+                out.append("Idade indicada no Brasil: " + (R.age_txt(t["idade"]).lower() or "sem") + ".")
             if t["tipo"] == "livro":
                 if t.get("autores"):
                     out.append(("Autores: " if len(t["autores"]) > 1 else "Autor: ") + ", ".join(t["autores"]) + ".")
                 if t.get("paginas"):
                     out.append(f"Páginas: {t['paginas']}.")
-                if R.lendo(t):
-                    out.append("Lendo: " + R.pagina_txt(t) + ".")
+                if R.is_reading(t):
+                    out.append("Lendo: " + R.page_txt(t) + ".")
                 if t.get("editora"):
                     out.append(f"Editora: {t['editora']}.")
                 if t.get("isbn"):
@@ -648,13 +648,13 @@ def chamar(nome, args, d, pessoas, pessoa=None, det=None, agora=None, novas=None
                 if t.get("plataformas"):
                     out.append("Plataformas: " + ", ".join(t["plataformas"]) + ".")
                 if t.get("tempo"):
-                    out.append("Tempo para terminar: " + ", ".join(f"cerca de {R.horas_txt(t['tempo'][k])} {n}" for k, n in
+                    out.append("Tempo para terminar: " + ", ".join(f"cerca de {R.hours_txt(t['tempo'][k])} {n}" for k, n in
                                                                    (("h", "só com a história"), ("n", "com extras"), ("c", "com tudo")) if t["tempo"].get(k)) + ".")
             if t["tipo"] in ("filme", "jogo") and t.get("data"):  # A estreia do filme também
-                out.append(("Sai em " if t["data"] > agora[:10] else "Saiu em ") + R.data_br(t["data"]) + ".")
-            out += [x[0].upper() + x[1:] + "." for x in RT.frases(t, ritmo, agora[:10])]
-            if (saem or {}).get(t["id"]):
-                out.append(SD.frase(saem[t["id"]], agora[:10]) + ".")
+                out.append(("Sai em " if t["data"] > now[:10] else "Saiu em ") + R.br_date(t["data"]) + ".")
+            out += [x[0].upper() + x[1:] + "." for x in RT.sentences(t, pace, now[:10])]
+            if (they_leave or {}).get(t["id"]):
+                out.append(SD.sentence(they_leave[t["id"]], now[:10]) + ".")
             if t.get("trailer"):
                 out.append("Trailer: https://www.youtube.com/watch?v=" + t["trailer"])
             if t.get("plataforma"):  # Onde a casa joga ou assiste
@@ -665,191 +665,191 @@ def chamar(nome, args, d, pessoas, pessoa=None, det=None, agora=None, novas=None
                 if t["temporadas"]:
                     out.append("Temporadas: " + ", ".join(f"T{s['n']} ({s['episodios']} ep.)" for s in t["temporadas"]) + (" · terminou" if t["fim"] else "") + ".")
                 if t.get("ultimo"):
-                    out.append(f"Último que saiu: {R.ep_txt(t['ultimo']['temp'], t['ultimo']['ep'])}" + (f" em {R.data_br(t['ultimo']['data'])}" if t["ultimo"]["data"] else "") + ".")
+                    out.append(f"Último que saiu: {R.ep_txt(t['ultimo']['temp'], t['ultimo']['ep'])}" + (f" em {R.br_date(t['ultimo']['data'])}" if t["ultimo"]["data"] else "") + ".")
                 if t.get("proximo"):
-                    out.append(f"Próximo: {R.ep_txt(t['proximo']['temp'], t['proximo']['ep'])} em {R.data_br(t['proximo']['data'])}.")
+                    out.append(f"Próximo: {R.ep_txt(t['proximo']['temp'], t['proximo']['ep'])} em {R.br_date(t['proximo']['data'])}.")
             if t["tipo"] in ("filme", "serie"):
-                out.append(_onde(t))
-                if casa_de(d):
-                    nos = R.nos_da_casa(t, casa_de(d))
+                out.append(_where(t))
+                if home_of(d):
+                    nos = R.us_at_home(t, home_of(d))
                     out.append("Nos streamings da casa: " + (", ".join(nos) if nos else "em nenhum") + ".")
             if t["sinopse"]:
                 out.append("Sinopse: " + t["sinopse"])
             if t["notas"]:
                 out.append("Notas da casa: " + t["notas"])
             return "\n".join(out), False
-        if nome == "adicionar":
+        if name == "adicionar":
             if not det:
-                onde = "IGDB" if a.get("tipo") == "jogo" else "Google Books nem na BrasilAPI" if a.get("tipo") == "livro" else "TMDB" if a.get("tipo") or "jogo" not in R.tipos_ligados(d) else "TMDB nem no IGDB"
-                link = " Mande o link da página do jogo no IGDB (igdb.com/games/…)." if onde.endswith("IGDB") else ""
-                raise ErroFerramenta(f"Não achei «{a['nome']}» no {onde}.{link}")
-            quem = ids_de(a["quem"], pessoas) if "quem" in a else ([pessoa] if pessoa and pessoa in {p["id"] for p in pessoas} else [])
-            cat = R.achar_categoria(d, det["tipo"], a["categoria"]) if a.get("categoria") else ""
-            if a.get("situacao") == "visto" and not R.guarda_concluidos(d) and not R.ja_na_lista(d, det):
-                raise ErroFerramenta("O Guardar o que foi concluído está desligado: o que já foi visto não entra na lista.")
-            novo, criou = R.criar(d, det, a.get("situacao") or "quero", quem, agora)
-            if not criou:
-                return f"Já está na lista: {linha(novo, pessoas, d)}", False
+                where = "IGDB" if a.get("tipo") == "jogo" else "Google Books nem na BrasilAPI" if a.get("tipo") == "livro" else "TMDB" if a.get("tipo") or "jogo" not in R.enabled_kinds(d) else "TMDB nem no IGDB"
+                link = " Mande o link da página do jogo no IGDB (igdb.com/games/…)." if where.endswith("IGDB") else ""
+                raise ToolError(f"Não achei «{a['nome']}» no {where}.{link}")
+            who = ids_of(a["quem"], people_list) if "quem" in a else ([person] if person and person in {p["id"] for p in people_list} else [])
+            cat = R.find_category(d, det["tipo"], a["categoria"]) if a.get("categoria") else ""
+            if a.get("situacao") == "visto" and not R.store_completed(d) and not R.already_in_list(d, det):
+                raise ToolError("O Guardar o que foi concluído está desligado: o que já foi visto não entra na lista.")
+            new_item, did_create = R.create(d, det, a.get("situacao") or "quero", who, now)
+            if not did_create:
+                return f"Já está na lista: {row(new_item, people_list, d)}", False
             if cat:
-                novo["categoria"] = cat
-            return f"Adicionado: {linha(novo, pessoas, d)}", True
-        if nome == "marcar":
-            campos = {k: a[k] for k in ("situacao", "notas", "pagina", "plataforma", "jogando", "acompanhando") if k in a}
+                new_item["categoria"] = cat
+            return f"Adicionado: {row(new_item, people_list, d)}", True
+        if name == "marcar":
+            fields = {k: a[k] for k in ("situacao", "notas", "pagina", "plataforma", "jogando", "acompanhando") if k in a}
             if "terminar_ate" in a:
-                campos["terminar"] = a["terminar_ate"]
+                fields["terminar"] = a["terminar_ate"]
             if "data" in a:
-                campos["visto_em"] = a["data"]
+                fields["visto_em"] = a["data"]
             if "categoria" in a:
-                campos["categoria"] = R.achar_categoria(d, t["tipo"], a["categoria"])
+                fields["categoria"] = R.find_category(d, t["tipo"], a["categoria"])
             if "temporada" in a or "episodio" in a:
                 # outra temporada sem o episódio não herda o episódio da anterior (T3 E7 de quem viu T2 E7)
-                de = _de_quem(t, a, d, pessoas, pessoa)
-                era = R.onde_parou(t, de)
-                if t["tipo"] == "serie" and "episodio" not in a and a["temporada"] and a["temporada"] != era[0]:
-                    raise ErroFerramenta(f"Diga também o episódio da temporada {a['temporada']} (o último visto).")
-                campos.update(temp=a.get("temporada", era[0]), ep=a.get("episodio", era[1]), pessoa=de)
+                src = _whose_is(t, a, d, people_list, person)
+                was = R.where_stopped(t, src)
+                if t["tipo"] == "serie" and "episodio" not in a and a["temporada"] and a["temporada"] != was[0]:
+                    raise ToolError(f"Diga também o episódio da temporada {a['temporada']} (o último visto).")
+                fields.update(temp=a.get("temporada", was[0]), ep=a.get("episodio", was[1]), pessoa=src)
             if "cada_um" in a:
                 if not d["ajustes"]["quem"]:
-                    raise ErroFerramenta("O Marcar quem vê está desligado no OdisseIA (Mais › Configurações › Opções).")
-                campos["cada"] = a["cada_um"]
+                    raise ToolError("O Marcar quem vê está desligado no OdisseIA (Mais › Configurações › Opções).")
+                fields["cada"] = a["cada_um"]
             if "quem" in a:
-                campos["quem"] = ids_de(a["quem"], pessoas)
-            if not campos:
-                raise ErroFerramenta("Diga o que mudar: situacao, data, categoria, temporada e episodio, pagina, jogando, quem ou notas.")
-            R.mudar(t, campos, {p["id"] for p in pessoas}, agora)
-            return f"Feito: {linha(t, pessoas, d)}", True
-        if nome == "marcar_varios":
-            ts = list({id(t): t for t in (R.achar(d, x) for x in a["titulos"])}.values())
+                fields["quem"] = ids_of(a["quem"], people_list)
+            if not fields:
+                raise ToolError("Diga o que mudar: situacao, data, categoria, temporada e episodio, pagina, jogando, quem ou notas.")
+            R.do_change(t, fields, {p["id"] for p in people_list}, now)
+            return f"Feito: {row(t, people_list, d)}", True
+        if name == "marcar_varios":
+            ts = list({id(t): t for t in (R.find(d, x) for x in a["titulos"])}.values())
             if not ts:
-                raise ErroFerramenta("Diga quais títulos.")
+                raise ToolError("Diga quais títulos.")
             base = {c: a[k] for k, c in (("situacao", "situacao"), ("data", "visto_em")) if k in a}
             if "quem" in a:
-                base["quem"] = ids_de(a["quem"], pessoas)
+                base["quem"] = ids_of(a["quem"], people_list)
             if not base and "categoria" not in a:
-                raise ErroFerramenta("Diga o que mudar: situacao, data, categoria ou quem.")
-            itens = []
+                raise ToolError("Diga o que mudar: situacao, data, categoria ou quem.")
+            items = []
             for t in ts:
                 c = dict(base)
                 if "categoria" in a:
-                    c["categoria"] = R.achar_categoria(d, t["tipo"], a["categoria"])
-                itens.append({"id": t["id"], "campos": c})
-            R.lote(d, itens, {p["id"] for p in pessoas}, agora)
-            return "\n".join([f"Feito em {len(ts)} {'título' if len(ts) == 1 else 'títulos'}:"] + ["- " + linha(t, pessoas, d) for t in ts]), True
-        if nome == "lendo":
-            return texto_lendo(d, pessoas, ritmo, agora[:10]), False
-        if nome == "proximo_episodio":
-            de = _de_quem(t, a, d, pessoas, pessoa)
-            R.proximo_ep(t, agora, de)
-            fim = " A série acabou: ficou como Visto." if R.guarda_concluidos(d) else " A série acabou e sai da lista."
-            por = f" por {nomes_de([de], pessoas)[0]}" if de else ""
-            return f"Feito: {t['nome']} {R.ep_txt(*R.onde_parou(t, de))} visto{por}." + (fim if t["situacao"] == "visto" else ""), True
-        if nome == "categoria":
-            unicas = d["ajustes"].get("cat_unicas") is True
-            tipo, acao = a.get("tipo") or (R.tipos_ligados(d)[0] if unicas else None), a["acao"]
-            if not tipo:
-                raise ErroFerramenta("Falta: tipo (filme, serie, jogo ou livro).")
-            if tipo not in R.tipos_ligados(d):
-                raise ErroFerramenta(f"Os {R.PLURAIS[tipo]} estão desligados (Mais › Configurações › Opções › O que controlar).")
-            if acao == "nova":
-                c = R.mudar_categorias(d, {"acao": "nova", "tipo": tipo, "nome": a["nome"], **({"cor": a["cor"]} if a.get("cor") else {})})
-                return (f"Categoria criada: {c['nome']}." if unicas else f"Categoria criada nos {R.PLURAIS[tipo]}: {c['nome']}."), True
-            cid = R.achar_categoria(d, tipo, a["nome"])
-            velho = R.nome_categoria(d, {"tipo": tipo, "categoria": cid})
-            if acao in ("renomear", "mudar"):  # Também a cor (a janela da categoria tem o nome e a cor)
+                    c["categoria"] = R.find_category(d, t["tipo"], a["categoria"])
+                items.append({"id": t["id"], "campos": c})
+            R.batch(d, items, {p["id"] for p in people_list}, now)
+            return "\n".join([f"Feito em {len(ts)} {'título' if len(ts) == 1 else 'títulos'}:"] + ["- " + row(t, people_list, d) for t in ts]), True
+        if name == "lendo":
+            return reading_text(d, people_list, pace, now[:10]), False
+        if name == "proximo_episodio":
+            src = _whose_is(t, a, d, people_list, person)
+            R.next_ep(t, now, src)
+            end = " A série acabou: ficou como Visto." if R.store_completed(d) else " A série acabou e sai da lista."
+            by = f" por {names_of([src], people_list)[0]}" if src else ""
+            return f"Feito: {t['nome']} {R.ep_txt(*R.where_stopped(t, src))} visto{by}." + (end if t["situacao"] == "visto" else ""), True
+        if name == "categoria":
+            unique_ones = d["ajustes"].get("cat_unicas") is True
+            kind, action = a.get("tipo") or (R.enabled_kinds(d)[0] if unique_ones else None), a["acao"]
+            if not kind:
+                raise ToolError("Falta: tipo (filme, serie, jogo ou livro).")
+            if kind not in R.enabled_kinds(d):
+                raise ToolError(f"Os {R.PLURALS[kind]} estão desligados (Mais › Configurações › Opções › O que controlar).")
+            if action == "nova":
+                c = R.change_categories(d, {"acao": "nova", "tipo": kind, "nome": a["nome"], **({"cor": a["cor"]} if a.get("cor") else {})})
+                return (f"Categoria criada: {c['nome']}." if unique_ones else f"Categoria criada nos {R.PLURALS[kind]}: {c['nome']}."), True
+            cid = R.find_category(d, kind, a["nome"])
+            stale = R.category_name(d, {"tipo": kind, "categoria": cid})
+            if action in ("renomear", "mudar"):  # Também a cor (a janela da categoria tem o nome e a cor)
                 if not str(a.get("novo_nome") or "").strip() and not a.get("cor"):
-                    raise ErroFerramenta("Falta: novo_nome ou cor.")
-                c = R.mudar_categorias(d, {"acao": "editar", "id": cid, **({"nome": a["novo_nome"]} if str(a.get("novo_nome") or "").strip() else {}),
+                    raise ToolError("Falta: novo_nome ou cor.")
+                c = R.change_categories(d, {"acao": "editar", "id": cid, **({"nome": a["novo_nome"]} if str(a.get("novo_nome") or "").strip() else {}),
                                            **({"cor": a["cor"]} if a.get("cor") else {})})
-                return (f"Categoria renomeada: {velho} → {c['nome']}." if c["nome"] != velho else f"Categoria {c['nome']}:") + (f" cor {c['cor']}." if a.get("cor") else ""), True
+                return (f"Categoria renomeada: {stale} → {c['nome']}." if c["nome"] != stale else f"Categoria {c['nome']}:") + (f" cor {c['cor']}." if a.get("cor") else ""), True
             n = sum(1 for t in d["titulos"] if t.get("categoria") == cid)
-            R.mudar_categorias(d, {"acao": "apagar", "id": cid})
-            return f"Categoria apagada: {velho}." + (f" {n} {'título ficou' if n == 1 else 'títulos ficaram'} sem categoria." if n else ""), True
-        if nome == "apagar_varios":
-            ts = list({id(t): t for t in (R.achar(d, x) for x in a["titulos"])}.values())
+            R.change_categories(d, {"acao": "apagar", "id": cid})
+            return f"Categoria apagada: {stale}." + (f" {n} {'título ficou' if n == 1 else 'títulos ficaram'} sem categoria." if n else ""), True
+        if name == "apagar_varios":
+            ts = list({id(t): t for t in (R.find(d, x) for x in a["titulos"])}.values())
             if not ts:
-                raise ErroFerramenta("Diga quais títulos.")
-            fora = {t["id"] for t in ts}
-            d["titulos"] = [x for x in d["titulos"] if x["id"] not in fora]
+                raise ToolError("Diga quais títulos.")
+            outside = {t["id"] for t in ts}
+            d["titulos"] = [x for x in d["titulos"] if x["id"] not in outside]
             return "\n".join([f"{'Apagado' if len(ts) == 1 else 'Apagados'} {len(ts)} {'título' if len(ts) == 1 else 'títulos'}:"] + ["- " + t["nome"] for t in ts]), True
-        if nome == "apagar":  # a última: o nome já foi conferido
+        if name == "apagar":  # a última: o nome já foi conferido
             d["titulos"] = [x for x in d["titulos"] if x["id"] != t["id"]]
             return f"Apagado: {t['nome']}.", True
-    except R.ErroRegra as e:
-        raise ErroFerramenta(str(e)) from None
+    except R.RuleError as e:
+        raise ToolError(str(e)) from None
     return None
 
 
-def texto_lendo(d, pessoas, ritmo=None, hoje=""):
+def reading_text(d, people_list, pace=None, today=""):
     """Os livros em Lendo, o que andou por último primeiro."""
-    ts = sorted((t for t in d["titulos"] if R.lendo(t)), key=lambda t: t.get("atualizado") or "", reverse=True)
+    ts = sorted((t for t in d["titulos"] if R.is_reading(t)), key=lambda t: t.get("atualizado") or "", reverse=True)
     if not ts:
         n = sum(1 for t in d["titulos"] if t["tipo"] == "livro" and t["situacao"] == "quero")
         return "Nenhum livro em leitura agora" + (f" ({n} em Quero ler; marque a página com marcar e pagina)." if n else ".")
     out = [f"{len(ts)} {'livro' if len(ts) == 1 else 'livros'} em leitura:"]
     for t in ts:
         pct = f" ({round(100 * t['pagina'] / t['paginas'])}%)" if t.get("paginas") else ""
-        out.append(f"- {t['id']} | {t['nome']}" + (" · " + t["autores"][0] if t.get("autores") else "") + " · " + R.pagina_txt(t) + pct
-                   + (" · " + ", ".join(nomes_de(t["quem"], pessoas)) if t["quem"] else "") + "".join(" · " + x for x in RT.frases(t, ritmo, hoje)))
+        out.append(f"- {t['id']} | {t['nome']}" + (" · " + t["autores"][0] if t.get("autores") else "") + " · " + R.page_txt(t) + pct
+                   + (" · " + ", ".join(names_of(t["quem"], people_list)) if t["quem"] else "") + "".join(" · " + x for x in RT.sentences(t, pace, today)))
     return "\n".join(out)
 
 
-def texto_livros(rs):
+def books_text(rs):
     """O que a busca de livros achou (o buscar_livro), com o que já está na lista."""
     if not rs:
         return "Nenhum livro com esse nome ou ISBN."
     out = [f"{len(rs)} {'livro' if len(rs) == 1 else 'livros'}:"]
     for r in rs[:10]:
-        partes = [r["nome"] + (f" ({r['ano']})" if r.get("ano") else "")]
-        partes += [", ".join(r["autores"][:2])] if r.get("autores") else []
-        partes += [f"{r['paginas']} páginas"] if r.get("paginas") else []
-        partes += [r["editora"]] if r.get("editora") else []
-        partes += [f"ISBN {r['isbn']}"] if r.get("isbn") else []
-        partes += [f"já na lista ({r['ja']}, {R.nome_sit('livro', r['situacao']).lower()})"] if r.get("ja") else []
-        out.append("- " + " · ".join(partes))
+        parts = [r["nome"] + (f" ({r['ano']})" if r.get("ano") else "")]
+        parts += [", ".join(r["autores"][:2])] if r.get("autores") else []
+        parts += [f"{r['paginas']} páginas"] if r.get("paginas") else []
+        parts += [r["editora"]] if r.get("editora") else []
+        parts += [f"ISBN {r['isbn']}"] if r.get("isbn") else []
+        parts += [f"já na lista ({r['ja']}, {R.status_name('livro', r['situacao']).lower()})"] if r.get("ja") else []
+        out.append("- " + " · ".join(parts))
     return "\n".join([*out, "Para pôr na lista: adicionar com tipo livro e o nome ou o ISBN."])
 
 
-def melhor(resultados, nome, tipo=None, ano=None):
+def best(results, name, kind=None, year=None):
     """O resultado da busca do TMDB que combina com o pedido: o tipo e o ano mandam; depois o nome igual; senão o primeiro."""
-    rs = [r for r in resultados if not tipo or r["tipo"] == tipo]
-    if ano:
-        rs = [r for r in rs if r.get("ano") in (ano, ano - 1, ano + 1)] or rs
-    alvo = R.sem_acento(nome)
-    iguais = [r for r in rs if alvo in (R.sem_acento(r["nome"]), R.sem_acento(r["original"]))]
-    return (iguais or rs or [None])[0]
+    rs = [r for r in results if not kind or r["tipo"] == kind]
+    if year:
+        rs = [r for r in rs if r.get("ano") in (year, year - 1, year + 1)] or rs
+    target = R.strip_accent(name)
+    equal = [r for r in rs if target in (R.strip_accent(r["nome"]), R.strip_accent(r["original"]))]
+    return (equal or rs or [None])[0]
 
 
-def texto_colecao(res, situacao):
+def collection_text(res, situation):
     """O que adicionar uma coleção fez, numa frase."""
-    jogo = res.get("tipo") == "jogo"
-    sit, visto = R.nome_sit(res.get("tipo") or "filme", situacao), R.nome_sit(res.get("tipo") or "filme", "visto")
-    partes = []
+    game = res.get("tipo") == "jogo"
+    status, seen = R.status_name(res.get("tipo") or "filme", situation), R.status_name(res.get("tipo") or "filme", "visto")
+    parts = []
     if res["novos"]:
-        um, varios = ("jogo posto", "jogos postos") if jogo else ("filme posto", "filmes postos")
-        partes.append(f"{res['novos']} {um if res['novos'] == 1 else varios} na lista como {sit}")
+        one, several = ("jogo posto", "jogos postos") if game else ("filme posto", "filmes postos")
+        parts.append(f"{res['novos']} {one if res['novos'] == 1 else several} na lista como {status}")
     if res["marcados"]:
-        partes.append(f"{res['marcados']} {'marcado' if res['marcados'] == 1 else 'marcados'} como {visto}")
+        parts.append(f"{res['marcados']} {'marcado' if res['marcados'] == 1 else 'marcados'} como {seen}")
     if res["ja"]:
-        partes.append(f"{res['ja']} já {'estava' if res['ja'] == 1 else 'estavam'} na lista")
+        parts.append(f"{res['ja']} já {'estava' if res['ja'] == 1 else 'estavam'} na lista")
     if res["fora"]:
-        partes.append(f"{res['fora']} ainda não {'saiu' if res['fora'] == 1 else 'saíram'}")
+        parts.append(f"{res['fora']} ainda não {'saiu' if res['fora'] == 1 else 'saíram'}")
     cat = f" Categoria de todos: {res['categoria'] or 'nenhuma'}." if "categoria" in res else ""
-    return f"{res['nome']}: " + (", ".join(partes) if partes else "nada a mudar") + "." + cat
+    return f"{res['nome']}: " + (", ".join(parts) if parts else "nada a mudar") + "." + cat
 
 
-COLECOES = {"colecao": "coleção de filmes", "colecao_jogos": "coleção de jogos"}
+COLLECTIONS = {"colecao": "coleção de filmes", "colecao_jogos": "coleção de jogos"}
 
 
-def texto_lista(nome, rs, tipo=""):
+def list_text(name, rs, kind=""):
     """Uma lista pronta em linhas, dizendo o que a casa já tem."""
-    titulo = (G.LISTAS if tipo == "jogo" else T.LISTAS)[nome]
+    title = (G.ALL_LISTS if kind == "jogo" else T.ALL_LISTS)[name]
     if not rs:
-        return f"{titulo}: nada agora."
-    fontes = sorted({"IGDB" if r["tipo"] in ("jogo", "colecao_jogos") else "TMDB" for r in rs}, reverse=True)
-    out = [f"{titulo} ({' e '.join(fontes)}):"]
+        return f"{title}: nada agora."
+    sources = sorted({"IGDB" if r["tipo"] in ("jogo", "colecao_jogos") else "TMDB" for r in rs}, reverse=True)
+    out = [f"{title} ({' e '.join(sources)}):"]
     for r in rs:
-        s = f"- {r['nome']}" + (f" ({r['ano']})" if r["ano"] else "") + f" · {COLECOES.get(r['tipo']) or R.TIPOS[r['tipo']].lower()}"
+        s = f"- {r['nome']}" + (f" ({r['ano']})" if r["ano"] else "") + f" · {COLLECTIONS.get(r['tipo']) or R.KINDS[r['tipo']].lower()}"
         if r.get("situacao"):
-            s += f" · na lista: {R.nome_sit(r['tipo'], r['situacao']).lower()}"
+            s += f" · na lista: {R.status_name(r['tipo'], r['situacao']).lower()}"
         out.append(s)
     return "\n".join(out)

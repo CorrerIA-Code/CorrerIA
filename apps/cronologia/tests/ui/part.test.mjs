@@ -7,22 +7,22 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { text, render, click, fakeApi, hostOf } from "../_lit.mjs";
 import { html } from "../../frontend/vendor/lit-all.min.js";
-import { CarroMixin } from "../../frontend/src/screens/family/car-ui.js";
-import { ComoMixin } from "../../frontend/src/screens/routines/how-to-ui.js";
+import { CarMixin } from "../../frontend/src/screens/family/car-ui.js";
+import { HowMixin } from "../../frontend/src/screens/routines/how-to-ui.js";
 import { ModelsMixin } from "../../frontend/src/screens/routines/models.js";
 import { routineSub, partLeft, donePoints } from "../../frontend/src/screens/routines/labels.js";
-import { TituloDataMixin } from "../../frontend/src/screens/calendar/title-date.js";
-import { LembrarMixin } from "../../frontend/src/screens/routines/remind.js";
-import { EtiquetaMixin } from "../../frontend/src/screens/routines/touch-tag-ui.js";
-import { AparelhoMixin } from "../../frontend/src/screens/routines/device-ui.js";
-import { FolhaMixin } from "../../frontend/src/screens/routines/doctor-sheet-ui.js";
+import { TitleDateMixin } from "../../frontend/src/screens/calendar/title-date.js";
+import { RememberMixin } from "../../frontend/src/screens/routines/remind.js";
+import { TagMixin } from "../../frontend/src/screens/routines/touch-tag-ui.js";
+import { DeviceMixin } from "../../frontend/src/screens/routines/device-ui.js";
+import { SheetMixin } from "../../frontend/src/screens/routines/doctor-sheet-ui.js";
 import { TasksMixin } from "../../frontend/src/screens/routines/tasks.js";
 import { RewardsMixin } from "../../frontend/src/screens/score/rewards.js";
 
 const NOW = at(2026, 11, 16, 19);
 const SCORE = { enabled: true, period: "semana", participants: ["Ana", "Davi"], leader: null, current: { label: "16 a 22/11" }, rows: [], entries: [{ key: "k-pano|parte|1", who: "Ana", points: 10 }] };
 
-class App extends hostOf(ModelsMixin, TasksMixin, RewardsMixin, TituloDataMixin, LembrarMixin, EtiquetaMixin, AparelhoMixin, FolhaMixin, CarroMixin, ComoMixin) {
+class App extends hostOf(ModelsMixin, TasksMixin, RewardsMixin, TitleDateMixin, RememberMixin, TagMixin, DeviceMixin, SheetMixin, CarMixin, HowMixin) {
   constructor(routines, api = fakeApi({ checkPart: { done: 0.5, points: 10 }, setCheck: null })) {
     super(api);
     this._home = { meds: [], routines, bills: [], maint: [], checks: {}, people: [], caregivers: [], gerencia: { ligado: false, contas: [] }, score: SCORE };
@@ -45,28 +45,28 @@ class App extends hostOf(ModelsMixin, TasksMixin, RewardsMixin, TituloDataMixin,
   }
 }
 
-const pano = (over = {}) => ({ key: "k-pano", kind: "rotina", summary: "Passar pano", points: 20, period: "", time: "", after: { n: 5, unit: "dias" }, history: [], next: "2026-11-16", late: 0, yesterday: false, done: null, part: null, who: "", ...over });
+const cloth = (over = {}) => ({ key: "k-pano", kind: "rotina", summary: "Passar pano", points: 20, period: "", time: "", after: { n: 5, unit: "dias" }, history: [], next: "2026-11-16", late: 0, yesterday: false, done: null, part: null, who: "", ...over });
 
 describe("Feito em parte: the strip and the marking", () => {
   it("25% · 50% · 75% · Tudo above the routines to do, Tudo chosen", () => {
-    const h = render(new App([pano()])._renderHomePanel()).html;
+    const h = render(new App([cloth()])._renderHomePanel()).html;
     assert.match(h, /part-pick/);
-    const t = text(new App([pano()])._renderHomePanel());
+    const t = text(new App([cloth()])._renderHomePanel());
     for (const x of ["25%", "50%", "75%", "Tudo"]) assert.match(t, new RegExp(x));
     assert.match(h, /part-opt on[^>]*aria-pressed="true"[^]*?Tudo/);
-    assert.doesNotMatch(render(new App([pano({ done: { by: "Ana", at: NOW.toISOString() } })])._renderHomePanel()).html, /part-pick/, "nothing to do: no strip");
+    assert.doesNotMatch(render(new App([cloth({ done: { by: "Ana", at: NOW.toISOString() } })])._renderHomePanel()).html, /part-pick/, "nothing to do: no strip");
   });
   it("Tudo (as always): the letter marks it all done", async () => {
-    const app = new App([pano()]);
+    const app = new App([cloth()]);
     app.api = fakeApi({ setCheck: null, checkPart: null });
-    await app._markDone(pano(), "rotina", "Ana");
+    await app._markDone(cloth(), "rotina", "Ana");
     assert.deepEqual(app.api.calls[0], ["setCheck", "k-pano", true, "rotina", "Ana"]);
   });
   it("50% then the letter: 1.96.0 asks first; O resto amanhã: that part to Ana, the message with Desfazer, and back to Tudo", async () => {
-    const app = new App([pano()]);
+    const app = new App([cloth()]);
     await click(app._renderHomePanel(), "50%");
     assert.equal(app._partFrac(), 0.5);
-    await app._markDone(pano(), "rotina", "Ana");
+    await app._markDone(cloth(), "rotina", "Ana");
     assert.equal(app._sheet, "parte");
     assert.deepEqual(app.api.calls, [], "nothing marked before the answer");
     const sheet = app._renderPartSheet();
@@ -81,31 +81,31 @@ describe("Feito em parte: the strip and the marking", () => {
     assert.deepEqual(app.api.calls.at(-1), ["setCheck", "k-pano", false, "rotina"]);
   });
   it("more than what is left: the rest, all done", async () => {
-    const app = new App([pano()]);
+    const app = new App([cloth()]);
     app.api = fakeApi({ setCheck: null, checkPart: null });
     app._part = 0.75;
-    await app._markDone(pano({ part: { done: 0.5, points: 10, by: ["Ana"] } }), "rotina", "Davi");
+    await app._markDone(cloth({ part: { done: 0.5, points: 10, by: ["Ana"] } }), "rotina", "Davi");
     assert.deepEqual(app.api.calls[0], ["setCheck", "k-pano", true, "rotina", "Davi"]);
   });
   it("1.96.0: Concluir com 50%: done now with half the points, nothing for tomorrow", async () => {
-    const app = new App([pano()]);
+    const app = new App([cloth()]);
     app._part = 0.5;
-    await app._markDone(pano(), "rotina", "Ana");
+    await app._markDone(cloth(), "rotina", "Ana");
     await click(app._renderPartSheet(), "Concluir com 50%");
     await new Promise((r) => setImmediate(r));
     assert.deepEqual(app.api.calls[0], ["setCheck", "k-pano", true, "rotina", "Ana", 0.5]);
     assert.equal(app.toasts.at(-1), "Feito por Ana · +10");
     assert.equal(app._partFrac(), 1, "back to Tudo");
     // how it shows: done 50%, with half the points
-    const r = pano({ done: { by: "Ana", frac: 0.5 } });
+    const r = cloth({ done: { by: "Ana", frac: 0.5 } });
     assert.equal(donePoints(r), 10);
     assert.match(routineSub(r, NOW), /^feito 50% por Ana · volta/);
-    assert.equal(routineSub(pano({ after: null, done: { by: "Ana", frac: 0.5 } }), NOW), "feito 50% por Ana");
+    assert.equal(routineSub(cloth({ after: null, done: { by: "Ana", frac: 0.5 } }), NOW), "feito 50% por Ana");
   });
   it("a refusal says so", async () => {
-    const app = new App([pano()], fakeApi({ checkPart: new Error("Esse calendário não deixa mudar eventos") }));
+    const app = new App([cloth()], fakeApi({ checkPart: new Error("Esse calendário não deixa mudar eventos") }));
     app._part = 0.25;
-    await app._markPart(pano(), 0.25, "Ana");
+    await app._markPart(cloth(), 0.25, "Ana");
     assert.equal(app.toasts.at(-1), "Não consegui marcar: Esse calendário não deixa mudar eventos");
   });
 });
@@ -113,7 +113,7 @@ describe("Feito em parte: the strip and the marking", () => {
 describe("Feito em parte: how a routine shows", () => {
   const now = NOW;
   it("to do with a part done: the circle half full, falta 50%, the points left", () => {
-    const r = pano({ part: { done: 0.5, points: 10, by: ["Ana"] } });
+    const r = cloth({ part: { done: 0.5, points: 10, by: ["Ana"] } });
     const h = render(new App([r])._renderHomePanel()).html;
     assert.match(h, /class="chk  part"[^>]*style="--f:50%"/);
     assert.match(routineSub(r, now), /falta 50%/);
@@ -121,7 +121,7 @@ describe("Feito em parte: how a routine shows", () => {
     assert.match(text(new App([r])._renderHomePanel()), /\+10/);
   });
   it("done in part today: 50% feito por Ana · o resto amanhã, Ana +10, no ✓", () => {
-    const r = pano({ done: { by: "Ana", at: NOW.toISOString(), part: { frac: 0.5, entry: "k-pano|parte|1" } }, part: { done: 0.5, points: 10, by: ["Ana"] } });
+    const r = cloth({ done: { by: "Ana", at: NOW.toISOString(), part: { frac: 0.5, entry: "k-pano|parte|1" } }, part: { done: 0.5, points: 10, by: ["Ana"] } });
     assert.equal(routineSub(r, now), "50% feito por Ana · o resto amanhã");
     assert.equal(donePoints(r), 10);
     const app = new App([r]);
@@ -132,26 +132,26 @@ describe("Feito em parte: how a routine shows", () => {
     assert.doesNotMatch(h, /class="chk on/);
   });
   it("of fixed days, the rest of yesterday: ficou de ontem · falta 25%", () => {
-    const r = pano({ after: null, yesterday: true, part: { done: 0.75, points: 15, by: ["Davi"] } });
+    const r = cloth({ after: null, yesterday: true, part: { done: 0.75, points: 15, by: ["Davi"] } });
     assert.equal(routineSub(r, now), "ficou de ontem · falta 25%");
   });
   it("the rest done: the points that were left", () => {
-    const r = pano({ done: { by: "Davi", at: NOW.toISOString(), parts: { done: 0.5, list: [{ frac: 0.5, points: 10 }] } } });
+    const r = cloth({ done: { by: "Davi", at: NOW.toISOString(), parts: { done: 0.5, list: [{ frac: 0.5, points: 10 }] } } });
     assert.equal(donePoints(r), 10);
-    assert.equal(donePoints(pano({ done: { by: "Davi" } })), 20);
+    assert.equal(donePoints(cloth({ done: { by: "Davi" } })), 20);
   });
   it("Recompensas › Para pontuar hoje: the strip too", () => {
-    const app = new App([pano()]);
+    const app = new App([cloth()]);
     assert.match(render(app._renderToScore()).html, /part-pick/);
   });
 });
 
 // Recompensas › Para pontuar hoje › Concluídas (n), as on Agora; and the calendar finds what was done of a routine
 describe("Recompensas › Para pontuar hoje › Concluídas (n)", () => {
-  const done = pano({ key: "k-cama", summary: "Arrumar a cama", points: 5, done: { by: "Ana", at: NOW.toISOString() } });
-  const half = pano({ done: { by: "Ana", at: NOW.toISOString(), part: { frac: 0.5, entry: "k-pano|parte|1" } }, part: { done: 0.5, points: 10, by: ["Ana"] } });
+  const done = cloth({ key: "k-cama", summary: "Arrumar a cama", points: 5, done: { by: "Ana", at: NOW.toISOString() } });
+  const half = cloth({ done: { by: "Ana", at: NOW.toISOString(), part: { frac: 0.5, entry: "k-pano|parte|1" } }, part: { done: 0.5, points: 10, by: ["Ana"] } });
   it("closed: the count only; open: the same lines as Agora (who got the points, the circle half full)", async () => {
-    const app = new App([pano({ key: "k-lixo", summary: "Levar o lixo" }), done, half]);
+    const app = new App([cloth({ key: "k-lixo", summary: "Levar o lixo" }), done, half]);
     let t = text(app._renderToScore());
     assert.match(t, /Concluídas hoje \(2\)/);
     assert.doesNotMatch(t, /Arrumar a cama/, "closed until tapped");
@@ -166,7 +166,7 @@ describe("Recompensas › Para pontuar hoje › Concluídas (n)", () => {
     assert.match(h, /class="chk on /, "the done one: the green circle with the ✓");
   });
   it("nothing done today: no Concluídas", () => {
-    assert.doesNotMatch(text(new App([pano()])._renderToScore()), /Concluídas/);
+    assert.doesNotMatch(text(new App([cloth()])._renderToScore()), /Concluídas/);
   });
 });
 
@@ -194,7 +194,7 @@ describe("Calendário: what was done of a routine (_partOfEvent)", () => {
 describe("the sheet of a routine done in part", () => {
   const ev = (over = {}) => ({ key: "k-pano", cal: "calendar.casa", uid: "u-pano", rrule: "FREQ=DAILY", summary: "Passar pano", start: at(2026, 11, 16), end: at(2026, 11, 17), allDay: true, kind: { kind: "rotina", points: 20 }, ...over });
   const withCheck = (chk, part) => {
-    const app = new App([pano({ key: "k-pano", cal: "calendar.casa", uid: "u-pano", after: null, part })]);
+    const app = new App([cloth({ key: "k-pano", cal: "calendar.casa", uid: "u-pano", after: null, part })]);
     app._home.checks = { "k-pano": chk };
     return app;
   };
@@ -217,7 +217,7 @@ describe("the sheet of a routine done in part", () => {
     assert.match(render(v).html, /qw-btn|who-btn|\+10/);
   });
   it("the rest still to do (no check on this event): the line of what was done and the points left", () => {
-    const app = new App([pano({ key: "k-novo", cal: "calendar.casa", uid: "u-pano", part: { done: 0.5, points: 10, by: ["Ana"] } })]);
+    const app = new App([cloth({ key: "k-novo", cal: "calendar.casa", uid: "u-pano", part: { done: 0.5, points: 10, by: ["Ana"] } })]);
     const v = app._renderKindFacts(ev({ key: "k-novo", rrule: null, kind: { kind: "rotina", points: 20, after: { n: 1, unit: "dias" } } }));
     assert.match(text(v), /50% feito por Ana · falta 50%/);
     assert.match(text(v), /\+10/);

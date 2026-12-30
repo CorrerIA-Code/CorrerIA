@@ -7,8 +7,8 @@ from e2e_lib import main
 async def body(r, p):
     r.start(search=False)
     b = await r.browser(p)
-    ctx, pg = await r.page(b, "cel", "dark", sem_csp=True)
-    await r.por_dentro(pg, "#/", ".tag, .welcome, #view .empty, .sec")
+    ctx, pg = await r.page(b, "cel", "dark", without_csp=True)
+    await r.on_the_inside(pg, "#/", ".tag, .welcome, #view .empty, .sec")
 
     async def js(expr, arg=None):
         return await pg.evaluate(f"async (arg) => {{ const T = window.INV_T; {expr} }}", arg)
@@ -16,22 +16,22 @@ async def body(r, p):
     # a duração
     r.eq(await js("return [T.durText(0), T.durText(7), T.durText(14), T.durText(60), T.durText(730)]"),
          ["", "1 semana", "2 semanas", "2 meses", "2 anos"], "durText: nada, pronta e as unidades")
-    r.eq(await js("return [T.durFim({}), T.durFim({ dur: 1, durAt: '2020-01-01' })]"), [False, True], "durFim: sem duração e acabada")
-    r.eq(await js("return [T.durData(null), T.durAte({ dur: 3, createdAt: '2026-01-01' })]"), [None, "04/01/2026"],
+    r.eq(await js("return [T.durEnd({}), T.durEnd({ dur: 1, durAt: '2020-01-01' })]"), [False, True], "durFim: sem duração e acabada")
+    r.eq(await js("return [T.durDate(null), T.durUntil({ dur: 3, createdAt: '2026-01-01' })]"), [None, "04/01/2026"],
          "durData sem item; o Dura até pelo cadastro")
-    r.eq(await js("return [T.durPartes(0), T.durPartes(730)]"), [["", 30], [2, 365]], "durPartes")
+    r.eq(await js("return [T.durParts(0), T.durParts(730)]"), [["", 30], [2, 365]], "durParts")
     r.eq(await js("const h = new Date(2026, 10, 4); return ['2026-11-01', '2026-11-05', '2026-11-12', '2026-11-20', '2026-12-10', '2027-03-01']"
-                  ".map((d) => T.venceGrupo({ dur: 1, durAt: d }, h)).concat(T.venceGrupo({}, h))"),
+                  ".map((d) => T.dueGroup({ dur: 1, durAt: d }, h)).concat(T.dueGroup({}, h))"),
          ["acabou", "semana", "semana-vem", "mes", "proximo", "depois", "sem"], "venceGrupo: todos os grupos")
 
     # as categorias e as cores
     r.eq(await js("T.applyCats(null, null); const c = [T.CATS.length > 5, T.CCATS.length > 5]; T.applyCats(null, []); await T.loadData(); return c"),
          [True, True], "applyCats sem lista: as padrão")
-    r.eq(await js("return [T.corCat('nao-existe'), typeof T.corLivre(true), typeof T.corLivre(false)]"), ["grafite", "string", "string"],
+    r.eq(await js("return [T.catColor('nao-existe'), typeof T.freeColor(true), typeof T.freeColor(false)]"), ["grafite", "string", "string"],
          "corCat de uma que não existe; corLivre dos dois lados")
-    r.eq(await js("const r = T.coresDe([['a'], ['b'], ['outros']], [{ id: 'a', cor: 'azul' }, { id: 'b', cor: 'naoexiste' }]); return [r.a, r.outros]"),
+    r.eq(await js("const r = T.colorsOf([['a'], ['b'], ['outros']], [{ id: 'a', cor: 'azul' }, { id: 'b', cor: 'naoexiste' }]); return [r.a, r.outros]"),
          ["azul", "grafite"], "coresDe: a dada e a de Outros")
-    r.eq(await js("const muitos = Array.from({ length: 14 }, (_, i) => ['k' + i]); return Object.keys(T.coresDe(muitos, [])).length"), 14,
+    r.eq(await js("const muitos = Array.from({ length: 14 }, (_, i) => ['k' + i]); return Object.keys(T.colorsOf(muitos, [])).length"), 14,
          "coresDe: acabadas as livres, a paleta recomeça")
 
     # o campo recusado
@@ -39,7 +39,7 @@ async def body(r, p):
         const fora = document.createElement('input'); fora.style.cssText = 'position:absolute;top:3000px'; document.body.append(fora);
         const perto = document.createElement('input'); perto.style.cssText = 'position:fixed;top:10px;left:0'; document.body.append(perto);
         const cel = { matchMedia: () => ({ matches: false }), innerHeight: 800 };
-        const res = [T.recusar(null), T.recusar(fora, cel), T.recusar(perto, cel), T.recusar(perto, { innerHeight: 800 })];
+        const res = [T.refuse(null), T.refuse(fora, cel), T.refuse(perto, cel), T.refuse(perto, { innerHeight: 800 })];
         fora.remove(); perto.remove(); return res"""), ["", "rolou", "", ""], "recusar: sem campo, rolou, à vista, sem matchMedia")
 
     # textos, datas e valores
@@ -65,12 +65,12 @@ async def body(r, p):
     # o Valor de hoje e o resto do estado
     r.eq(await js("""
         const g = T.S.gerencia, st = Object.assign({}, T.S.settings);
-        T.S.gerencia = null; const a = T.taxaDe({});
-        T.S.gerencia = { taxas: { moveis: 5 } }; const b = [T.taxaDe({ cat: 'moveis' }), T.taxaDe({ cat: 'x' })];
+        T.S.gerencia = null; const a = T.rateOf({});
+        T.S.gerencia = { taxas: { moveis: 5 } }; const b = [T.rateOf({ cat: 'moveis' }), T.rateOf({ cat: 'x' })];
         T.S.settings.deprec = true;
-        const v = [T.valorHoje({ value: 100, valueAt: '2026-01-01', cat: 'moveis' }, new Date(2027, 0, 1)) < 100, T.valorHoje({ value: 0 }), T.valorHoje({ value: 50 })];
+        const v = [T.todayValue({ value: 100, valueAt: '2026-01-01', cat: 'moveis' }, new Date(2027, 0, 1)) < 100, T.todayValue({ value: 0 }), T.todayValue({ value: 50 })];
         T.S.gerencia = g; T.S.settings = st;
-        return [a, b, v, T.taxaTxt(-5), T.taxaTxt(0), T.taxaTxt(2.5), T.dataCurta(''), T.dataCurta('2026-03-04'), T.vl({ id: 'zz', value: 10 })]"""),
+        return [a, b, v, T.rateTxt(-5), T.rateTxt(0), T.rateTxt(2.5), T.shortDate(''), T.shortDate('2026-03-04'), T.vl({ id: 'zz', value: 10 })]"""),
          [10, [5, 10], [True, 0, 50], "+5%", "0%", "−2,5%", "", "04/03/2026", 10], "taxaDe, valorHoje, taxaTxt, dataCurta e vl")
     r.eq(await js("""
         const st = Object.assign({}, T.S.settings);
@@ -87,7 +87,7 @@ async def body(r, p):
           { id: 'x4', name: 'Outro', room: 'r-sem', seq: 2, cat: 'nao-existe' }, { id: 'x5', name: 'Primeiro', room: 'r-sem' });
         T.derive();
         const res = [T.D.byRoom.has('nao-existe'), T.D.catTotals.has('c-outros'), T.D.bensTotal, T.D.consItems.length, T.D.byRoom.get('r-sem')[0].id,
-          T.tagOf({ room: 'nada' }), T.zonesOf('nada').length, T.isBens('bens'), T.isCons('cons'), T.bensId(), T.consId()];
+          T.tagOf({ room: 'nada' }), T.zonesOf('nada').length, T.isAssets('bens'), T.isCons('cons'), T.assetsId(), T.consId()];
         T.upsertRoom({ id: 'r-sem', name: 'Sem ordem 2' }); T.upsertRoom({ id: 'r-nova', name: 'Nova' });
         T.S.settings = st; await T.loadData(); return res"""),
          [True, True, 9, 1, "x5", "ITM-000", 0, True, True, "bens", "cons"], "derive com dados estranhos, tagOf, zonesOf e as áreas")
@@ -135,26 +135,26 @@ async def body(r, p):
           <div class="field dobravel" id="c7"><span class="lbl">Muito</span><input value="${'x'.repeat(80)}"></div>
           <div class="field dobravel" id="c8"></div>
           <div class="field dobravel" id="c9"><span class="lbl">Outra</span><label><input type="radio" checked value="outra"> Outra coisa</label><div class="sub-box"><select></select></div></div>`;
-        document.body.append(d); T.valoresCampos(d);
+        document.body.append(d); T.fieldValues(d);
         const v = [...d.querySelectorAll('.lbl')].map((l) => l.getAttribute('data-val')); d.remove(); return v"""),
          ["Azul escuro", "3 semanas", "Nenhum", "Nenhum", "linha 1", "2 fotos", "x" * 47 + "…", "Outra coisa"],
          "valorCampo: o title, a Outra, o rádio solto, a caixa vazia, a primeira linha, as fotos, o longo e a Outra vazia")
-    r.eq(await js("return [T.garIso('x'), T.garIso('31/02/2026'), T.garIso(''), T.garIso('10/02/2026'), T.garBr(null)]"),
+    r.eq(await js("return [T.warIso('x'), T.warIso('31/02/2026'), T.warIso(''), T.warIso('10/02/2026'), T.warBr(null)]"),
          [None, None, "", "2026-02-10", ""], "garIso e garBr")
     r.eq(await js("""
         const st = Object.assign({}, T.S.settings); T.S.settings.garantia = true;
         // a data do aparelho (o toISOString é em UTC: perto da meia-noite, o mês de um e o dia do outro davam 51 dias)
         const p2 = (v) => String(v).padStart(2, '0');
         const dia = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; };
-        const res = [-3, 0, 1, 20, 200].map((n) => T.garTxt({ warranty: dia(n) }).replace(/^[\\d\\/]+/, ''));
-        res.push(T.garDias({}));
-        T.S.settings.garantia = false; res.push(T.garDias({ warranty: dia(3) }));
+        const res = [-3, 0, 1, 20, 200].map((n) => T.warTxt({ warranty: dia(n) }).replace(/^[\\d\\/]+/, ''));
+        res.push(T.warDays({}));
+        T.S.settings.garantia = false; res.push(T.warDays({ warranty: dia(3) }));
         T.S.settings = st; return res"""),
          [" · acabou", " · acaba hoje", " · falta 1 dia", " · faltam 20 dias", "", None, None], "garTxt: acabou, hoje, 1 dia, faltam e longe")
     r.eq(await js("""
         const d = document.createElement('div'); d.innerHTML = '<div class="field dobravel"><label>Zona</label><input></div>'; document.body.append(d);
-        const l = d.querySelector('label'); l.classList.add('lbl'); T.alternarCampo(l); const a = T.camposFechados().has('Zona');
-        T.alternarCampo(l); const b = T.camposFechados().has('Zona'); d.remove(); return [a, b]"""), [True, False], "alternarCampo fora de uma janela")
+        const l = d.querySelector('label'); l.classList.add('lbl'); T.toggleField(l); const a = T.closedFields().has('Zona');
+        T.toggleField(l); const b = T.closedFields().has('Zona'); d.remove(); return [a, b]"""), [True, False], "alternarCampo fora de uma janela")
 
     await ctx.close()
     await b.close()

@@ -10,330 +10,330 @@ import state
 from stores import direct as stores_direct, names
 
 
-def normalizar(cat_id, bruto, cfg):
-    if not isinstance(bruto, dict):
-        raise settings.ErroBusca("A IA respondeu fora do formato esperado.")
-    if bruto.get("erro") == "sem_busca":
-        raise settings.ErroBusca(requests.sem_busca())
+def normalize(cat_id, raw, cfg):
+    if not isinstance(raw, dict):
+        raise settings.SearchError("Não deu para ler a resposta da IA. Tente de novo.")
+    if raw.get("erro") == "sem_busca":
+        raise settings.SearchError(requests.without_search())
     pre = cat_id[:4] + "-"
-    redes = {}
+    networks = {}
     # As lojas que a casa já conhece (o mapa, as mantidas e as indicadas) entram mesmo sem endereço na resposta
-    lojas_cfg = cfg.get("lojas") or {}
-    conhecidas = [text.norm(x.get("nome") if isinstance(x, dict) else x) for x in ((cfg.get("_mapa") or {}).get(cat_id) or [])]
-    conhecidas += [text.norm(x) for x in lojas_cfg.get("manter") or [] if isinstance(x, str)]
-    conhecidas += [text.norm(a.get("nome")) for a in lojas_cfg.get("adicionar") or [] if isinstance(a, dict) and a.get("nome")]
-    conhecidas += [text.norm(x.get("nome")) for x in stores_direct.todas_diretas().values() if isinstance(x, dict) and x.get("nome")]
-    conhecidas = [c for c in conhecidas if len(c) >= 3]
+    stores_cfg = cfg.get("lojas") or {}
+    known_ones = [text.norm(x.get("nome") if isinstance(x, dict) else x) for x in ((cfg.get("_mapa") or {}).get(cat_id) or [])]
+    known_ones += [text.norm(x) for x in stores_cfg.get("manter") or [] if isinstance(x, str)]
+    known_ones += [text.norm(a.get("nome")) for a in stores_cfg.get("adicionar") or [] if isinstance(a, dict) and a.get("nome")]
+    known_ones += [text.norm(x.get("nome")) for x in stores_direct.all_direct().values() if isinstance(x, dict) and x.get("nome")]
+    known_ones = [c for c in known_ones if len(c) >= 3]
 
-    def conhecida(nome):
-        n = text.norm(nome)
-        return any(c in n or n in c for c in conhecidas)
+    def known(name):
+        n = text.norm(name)
+        return any(c in n or n in c for c in known_ones)
     try:
-        raio_limite = max(float(cfg.get("raio_km") or 2), 1.0) * 2 + 1
+        radius_limit = max(float(cfg.get("raio_km") or 2), 1.0) * 2 + 1
     except (TypeError, ValueError):
-        raio_limite = 5.0
-    visto = {"em": dates.agora(), "via": bruto.get("_via") if bruto.get("_via") in ("site", "api", "encarte") else "web"}
+        radius_limit = 5.0
+    seen = {"em": dates.now(), "via": raw.get("_via") if raw.get("_via") in ("site", "api", "encarte") else "web"}
 
-    def rede_id(nome):
-        nome = text.texto(nome, 60)
-        if not nome:
+    def network_id(name):
+        name = text.clipped_text(name, 60)
+        if not name:
             return None
-        nome = names.nome_da_loja(nome)  # «Amazon (outro vendedor)» é a Amazon
-        nome = stores_direct.nome_direta(nome)
-        rid = pre + text.slug(nome, 30)
-        redes.setdefault(rid, nome)
+        name = names.store_name(name)  # «Amazon (outro vendedor)» é a Amazon
+        name = stores_direct.direct_name(name)
+        rid = pre + text.slug(name, 30)
+        networks.setdefault(rid, name)
         return rid
 
-    lojas, barradas = {}, set()
-    for l in bruto.get("lojas") or []:
+    stores, blocked = {}, set()
+    for l in raw.get("lojas") or []:
         if not isinstance(l, dict):
             continue
-        rid = rede_id(l.get("rede"))
+        rid = network_id(l.get("rede"))
         if not rid:
             continue
-        d = money.numero(l.get("distancia_km"))
+        d = money.number(l.get("distancia_km"))
         # A loja do bairro sem endereço nem distância, ou longe demais, não entra; o site que não é dela sai
-        if cat_id != "online" and visto["via"] == "web" and not conhecida(redes[rid]):  # o que veio do site da loja vale
-            if not names.endereco_de_verdade(l.get("endereco")) and d is None:
-                barradas.add(rid)
+        if cat_id != "online" and seen["via"] == "web" and not known(networks[rid]):  # o que veio do site da loja vale
+            if not names.real_address(l.get("endereco")) and d is None:
+                blocked.add(rid)
                 continue
-            if d is not None and d > raio_limite:
-                barradas.add(rid)
+            if d is not None and d > radius_limit:
+                blocked.add(rid)
                 continue
-        if text.url_ok(l.get("site")) and not names.site_da_loja(redes[rid], l["site"]):
+        if text.url_ok(l.get("site")) and not names.store_site(networks[rid], l["site"]):
             l = dict(l, site=None)
-        atual = lojas.get(rid)
-        if atual and atual.get("distancia_km") is not None and (d is None or d >= atual["distancia_km"]):
+        current = stores.get(rid)
+        if current and current.get("distancia_km") is not None and (d is None or d >= current["distancia_km"]):
             continue
-        lojas[rid] = {"rede": rid, "distancia_km": d, "horario": text.texto(l.get("horario"), 60) or "",
-                      "endereco": text.texto(l.get("endereco"), 90),
-                      "fontes": [f for f in (l.get("fontes") or []) if f in settings.FONTES][:5] or ["Site"]}
+        stores[rid] = {"rede": rid, "distancia_km": d, "horario": text.clipped_text(l.get("horario"), 60) or "",
+                      "endereco": text.clipped_text(l.get("endereco"), 90),
+                      "fontes": [f for f in (l.get("fontes") or []) if f in settings.SOURCES][:5] or ["Site"]}
         if text.url_ok(l.get("site")):
-            lojas[rid]["site"] = l["site"][:300]
+            stores[rid]["site"] = l["site"][:300]
 
-    descartes = {}
+    discarded = {}
 
-    def descarta(motivo):
-        descartes[motivo] = descartes.get(motivo, 0) + 1
+    def discards(reason):
+        discarded[reason] = discarded.get(reason, 0) + 1
 
-    cupons = []
-    for c in bruto.get("cupons") or []:
+    coupons = []
+    for c in raw.get("cupons") or []:
         if isinstance(c, dict):
-            c = dict(c, fonte=text.fonte_ok(c.get("fonte")))
-        if not isinstance(c, dict) or not c["fonte"] or not text.texto(c.get("codigo"), 40):
-            descarta("cupom sem link ou sem código")
+            c = dict(c, fonte=text.source_ok(c.get("fonte")))
+        if not isinstance(c, dict) or not c["fonte"] or not text.clipped_text(c.get("codigo"), 40):
+            discards("cupom sem link ou sem código")
             continue
-        rid = rede_id(c.get("rede"))
+        rid = network_id(c.get("rede"))
         if not rid:
             continue
-        cupons.append({"rede": rid, "codigo": text.texto(c.get("codigo"), 40), "valor": money.numero(c.get("valor")),
-                       "beneficio": text.texto(c.get("beneficio"), 60) or "Cupom de desconto",
-                       "condicao": text.texto(c.get("condicao"), 120) or "", "valido_ate": dates.data_ok(c.get("valido_ate")),
+        coupons.append({"rede": rid, "codigo": text.clipped_text(c.get("codigo"), 40), "valor": money.number(c.get("valor")),
+                       "beneficio": text.clipped_text(c.get("beneficio"), 60) or "Cupom de desconto",
+                       "condicao": text.clipped_text(c.get("condicao"), 120) or "", "valido_ate": dates.data_ok(c.get("valido_ate")),
                        "status": "confirmado" if c.get("oficial") is True else "testar", "fonte": c["fonte"]})
 
-    ofertas, ids = [], set()
-    for o in bruto.get("ofertas") or []:
+    offers, ids = [], set()
+    for o in raw.get("ofertas") or []:
         if not isinstance(o, dict):
             continue
-        rid, prod = rede_id(o.get("rede")), text.texto(o.get("produto"), 100)
-        normal, oferta = money.numero(o.get("preco_normal")), money.numero(o.get("preco_oferta") or o.get("preco"))
-        encarte = o.get("encarte") is True
-        if not (rid and prod and oferta):
-            descarta("oferta sem loja, produto ou preço")
+        rid, prod = network_id(o.get("rede")), text.clipped_text(o.get("produto"), 100)
+        normal, offer = money.number(o.get("preco_normal")), money.number(o.get("preco_oferta") or o.get("preco"))
+        circular = o.get("encarte") is True
+        if not (rid and prod and offer):
+            discards("oferta sem loja, produto ou preço")
             continue
-        if not (normal and oferta < normal):
+        if not (normal and offer < normal):
             normal = None  # encarte e site costumam mostrar só o preço da oferta
         oid = rid + "-" + text.slug(prod)
         if oid in ids:
             continue
         ids.add(oid)
-        item = {"id": oid, "rede": rid, "produto": prod, "preco_normal": normal, "preco_oferta": oferta,
+        item = {"id": oid, "rede": rid, "produto": prod, "preco_normal": normal, "preco_oferta": offer,
                 "tipo": o.get("tipo") if o.get("tipo") in ("promo", "clube", "atacado") else "promo",
-                "tags": [t for t in (o.get("tags") or []) if t in settings.TAGS], "fonte": text.fonte_ok(o.get("fonte"))}
+                "tags": [t for t in (o.get("tags") or []) if t in settings.TAGS], "fonte": text.source_ok(o.get("fonte"))}
         if normal is None:
-            item["tipo"] = "encarte" if encarte else "preco"
-        if encarte:
+            item["tipo"] = "encarte" if circular else "preco"
+        if circular:
             item["encarte"] = True
         if dates.data_ok(o.get("valido_ate")):
             item["valido_ate"] = dates.data_ok(o.get("valido_ate"))
-        for campo, lim in (("unidade", 12), ("condicao", 80)):
-            if text.texto(o.get(campo), lim):
-                item[campo] = text.texto(o.get(campo), lim)
+        for field, lim in (("unidade", 12), ("condicao", 80)):
+            if text.clipped_text(o.get(field), lim):
+                item[field] = text.clipped_text(o.get(field), lim)
         if o.get("receita") in ("tarja", "mip"):
             item["receita"] = o["receita"]
-        tam = o.get("tamanho") if isinstance(o.get("tamanho"), dict) else {}
-        m = money.medida(tam.get("quantidade"), tam.get("unidade"))
+        size = o.get("tamanho") if isinstance(o.get("tamanho"), dict) else {}
+        m = money.measurement(size.get("quantidade"), size.get("unidade"))
         if m and not item.get("unidade"):
             item["tamanho"] = {"quantidade": m[0], "unidade": m[1]}
         if cat_id == "online":
-            frete = money.frete_item(o.get("frete"))
-            if frete is None or item.get("receita") == "tarja":
+            shipping = money.item_shipping(o.get("frete"))
+            if shipping is None or item.get("receita") == "tarja":
                 ids.discard(oid)
                 continue
-            item["frete"] = None if frete == "carrinho" else frete
-            if frete == "carrinho":
+            item["frete"] = None if shipping == "carrinho" else shipping
+            if shipping == "carrinho":
                 item["frete_carrinho"] = True
-            for campo in ("prazo_dias", "unidades"):
-                n = money.inteiro(o.get(campo))
-                if n is not None and (campo == "prazo_dias" or n > 1):
-                    item[campo] = n
-            if text.texto(o.get("vendedor"), 60):
-                item["vendedor"] = text.texto(o.get("vendedor"), 60)
+            for field in ("prazo_dias", "unidades"):
+                n = money.integer(o.get(field))
+                if n is not None and (field == "prazo_dias" or n > 1):
+                    item[field] = n
+            if text.clipped_text(o.get("vendedor"), 60):
+                item["vendedor"] = text.clipped_text(o.get("vendedor"), 60)
             item["oficial"] = o.get("oficial") is True
             if o.get("importado") is True:
                 item["importado"] = True
-        ofertas.append(item)
+        offers.append(item)
 
-    def valor_lista(p):
+    def list_value(p):
         """(rede, valor) de um preço da lista; online precisa de frete."""
         if not isinstance(p, dict):
             return None, None
-        rid, preco = rede_id(p.get("rede")), money.numero(p.get("preco"))
-        if not (rid and preco and preco >= money.PRECO_MINIMO):
-            descarta("preço da lista sem loja ou valor")
+        rid, price = network_id(p.get("rede")), money.number(p.get("preco"))
+        if not (rid and price and price >= money.MIN_PRICE):
+            discards("preço da lista sem loja ou valor")
             return None, None
         if cat_id != "online":
-            clube, obs = money.numero(p.get("preco_clube")), text.texto(p.get("obs"), 60)
-            if not (clube and clube < preco) and not obs:
-                return rid, preco
-            valor = {"preco": preco}
-            if clube and clube < preco:
-                valor["clube"] = clube
+            club, obs = money.number(p.get("preco_clube")), text.clipped_text(p.get("obs"), 60)
+            if not (club and club < price) and not obs:
+                return rid, price
+            value = {"preco": price}
+            if club and club < price:
+                value["clube"] = club
             if obs:
-                valor["obs"] = obs
-            return rid, valor
-        frete = money.frete_item(p.get("frete"))
-        if frete is None:
-            descarta("preço online sem frete")
+                value["obs"] = obs
+            return rid, value
+        shipping = money.item_shipping(p.get("frete"))
+        if shipping is None:
+            discards("preço online sem frete")
             return None, None
-        valor = {"preco": preco, "frete": None, "carrinho": True} if frete == "carrinho" else {"preco": preco, "frete": frete}
-        if money.inteiro(p.get("prazo_dias")) is not None:
-            valor["prazo_dias"] = money.inteiro(p.get("prazo_dias"))
-        if text.texto(p.get("obs"), 60):
-            valor["obs"] = text.texto(p.get("obs"), 60)
-        return rid, valor
+        value = {"preco": price, "frete": None, "carrinho": True} if shipping == "carrinho" else {"preco": price, "frete": shipping}
+        if money.integer(p.get("prazo_dias")) is not None:
+            value["prazo_dias"] = money.integer(p.get("prazo_dias"))
+        if text.clipped_text(p.get("obs"), 60):
+            value["obs"] = text.clipped_text(p.get("obs"), 60)
+        return rid, value
 
-    nomes = [config.nome_item(i) for i in (cfg.get("lista") or []) if config.nome_item(i)]
-    lista = {}
-    for it in bruto.get("lista") or []:
+    name_list = [config.name_of_item(i) for i in (cfg.get("lista") or []) if config.name_of_item(i)]
+    item_list = {}
+    for it in raw.get("lista") or []:
         if not isinstance(it, dict):
             continue
-        original = shopping_list.casar_item(it, nomes)
+        original = shopping_list.match_item(it, name_list)
         if not original:
-            descarta("item que não está na lista")
+            discards("item que não está na lista")
             continue
-        ent = lista.setdefault(original, {"precos": {}, "base": None, "tamanhos": [], "links": {}, "vistos": {}})
+        ent = item_list.setdefault(original, {"precos": {}, "base": None, "tamanhos": [], "links": {}, "vistos": {}})
         for p in it.get("precos") or []:
             if isinstance(p, dict) and not p.get("rede") and it.get("rede"):
                 p = dict(p, rede=it["rede"])
-            rid, valor = valor_lista(p)
+            rid, value = list_value(p)
             if rid:
-                ent["precos"][rid] = valor
-                ent["vistos"][rid] = visto
-                if text.fonte_ok(p.get("fonte")):
-                    ent["links"][rid] = text.fonte_ok(p.get("fonte"))
+                ent["precos"][rid] = value
+                ent["vistos"][rid] = seen
+                if text.source_ok(p.get("fonte")):
+                    ent["links"][rid] = text.source_ok(p.get("fonte"))
         for x in it.get("similares") or []:  # mais em conta na mesma seção da loja (busca direta)
-            m, preco, nome_s = (money.medida(x.get("quantidade"), x.get("unidade")), money.numero(x.get("preco")), text.texto(x.get("nome"), 80)) if isinstance(x, dict) else (None, None, None)
-            rid = rede_id(x.get("rede")) if m and preco and nome_s else None
+            m, price, name_s = (money.measurement(x.get("quantidade"), x.get("unidade")), money.number(x.get("preco")), text.clipped_text(x.get("nome"), 80)) if isinstance(x, dict) else (None, None, None)
+            rid = network_id(x.get("rede")) if m and price and name_s else None
             if rid:
-                ent.setdefault("similares", []).append(dict({"rede": rid, "nome": nome_s, "preco": preco, "quantidade": m[0], "unidade": m[1]},
-                                                            **({"fonte": text.fonte_ok(x.get("fonte"))} if text.fonte_ok(x.get("fonte")) else {})))
+                ent.setdefault("similares", []).append(dict({"rede": rid, "nome": name_s, "preco": price, "quantidade": m[0], "unidade": m[1]},
+                                                            **({"fonte": text.source_ok(x.get("fonte"))} if text.source_ok(x.get("fonte")) else {})))
         b = it.get("base") if isinstance(it.get("base"), dict) else {}
-        base = money.medida(b.get("quantidade"), b.get("unidade"))
+        base = money.measurement(b.get("quantidade"), b.get("unidade"))
         if not base:
             continue
         if not ent["base"]:
             ent["base"] = {"quantidade": base[0], "unidade": base[1]}
-            if base[1] == "un" and text.texto(b.get("rotulo"), 14):
-                ent["base"]["rotulo"] = text.texto(b.get("rotulo"), 14).lower()
+            if base[1] == "un" and text.clipped_text(b.get("rotulo"), 14):
+                ent["base"]["rotulo"] = text.clipped_text(b.get("rotulo"), 14).lower()
         bq, bu = ent["base"]["quantidade"], ent["base"]["unidade"]
-        vistos = {(t["rede"], t["quantidade"]) for t in ent["tamanhos"]}
+        seen_items = {(t["rede"], t["quantidade"]) for t in ent["tamanhos"]}
         for t in it.get("tamanhos") or []:
             if not isinstance(t, dict):
                 continue
-            m = money.medida(t.get("quantidade"), t.get("unidade") or bu)
+            m = money.measurement(t.get("quantidade"), t.get("unidade") or bu)
             if not m or m[1] != bu:
                 continue
-            rid, valor = valor_lista(t)
+            rid, value = list_value(t)
             if not rid:
                 continue
-            if money.mesmo_tamanho(m[0], bq):  # é o tamanho da base: vale como preço da loja
-                ent["precos"].setdefault(rid, valor)
-                ent["vistos"].setdefault(rid, visto)
-                if text.fonte_ok(t.get("fonte")):
-                    ent["links"].setdefault(rid, text.fonte_ok(t.get("fonte")))
+            if money.same_size(m[0], bq):  # é o tamanho da base: vale como preço da loja
+                ent["precos"].setdefault(rid, value)
+                ent["vistos"].setdefault(rid, seen)
+                if text.source_ok(t.get("fonte")):
+                    ent["links"].setdefault(rid, text.source_ok(t.get("fonte")))
                 continue
-            ent["vistos"].setdefault(rid, visto)  # Também a que só tem outros tamanhos
-            if (rid, m[0]) in vistos:
+            ent["vistos"].setdefault(rid, seen)  # Também a que só tem outros tamanhos
+            if (rid, m[0]) in seen_items:
                 continue
-            vistos.add((rid, m[0]))
-            tam = {"rede": rid, "quantidade": m[0]}
-            if text.texto(t.get("embalagem"), 40):
-                tam["embalagem"] = text.texto(t.get("embalagem"), 40)
-            if isinstance(valor, dict):
-                tam.update({k: valor[k] for k in ("preco", "frete", "prazo_dias", "carrinho") if k in valor})
+            seen_items.add((rid, m[0]))
+            size = {"rede": rid, "quantidade": m[0]}
+            if text.clipped_text(t.get("embalagem"), 40):
+                size["embalagem"] = text.clipped_text(t.get("embalagem"), 40)
+            if isinstance(value, dict):
+                size.update({k: value[k] for k in ("preco", "frete", "prazo_dias", "carrinho") if k in value})
             else:
-                tam["preco"] = valor
-            if text.fonte_ok(t.get("fonte")):
-                tam["fonte"] = text.fonte_ok(t.get("fonte"))
-            ent["tamanhos"].append(tam)
+                size["preco"] = value
+            if text.source_ok(t.get("fonte")):
+                size["fonte"] = text.source_ok(t.get("fonte"))
+            ent["tamanhos"].append(size)
     # A loja do bairro que a resposta não localiza (sem endereço, longe, ou fora do mapa da casa) sai com as ofertas e os preços dela; as do mapa, as
     # mantidas, as indicadas e as de busca direta ficam
-    if cat_id != "online" and visto["via"] == "web":
-        com_mapa = bool((cfg.get("_mapa") or {}).get(cat_id))
-        fora = {rid for rid, nome in redes.items() if rid not in lojas and not conhecida(nome) and (rid in barradas or com_mapa)}
-        if fora:
-            descartes["loja que não é do raio"] = len(fora)
-            cupons[:] = [c for c in cupons if c["rede"] not in fora]
-            ofertas[:] = [o for o in ofertas if o["rede"] not in fora]
-            for v in lista.values():
-                v["precos"] = {r: x for r, x in v["precos"].items() if r not in fora}
-                v["tamanhos"] = [t for t in v["tamanhos"] if t["rede"] not in fora]
+    if cat_id != "online" and seen["via"] == "web":
+        with_map = bool((cfg.get("_mapa") or {}).get(cat_id))
+        outside = {rid for rid, name in networks.items() if rid not in stores and not known(name) and (rid in blocked or with_map)}
+        if outside:
+            discarded["loja que não é do raio"] = len(outside)
+            coupons[:] = [c for c in coupons if c["rede"] not in outside]
+            offers[:] = [o for o in offers if o["rede"] not in outside]
+            for v in item_list.values():
+                v["precos"] = {r: x for r, x in v["precos"].items() if r not in outside}
+                v["tamanhos"] = [t for t in v["tamanhos"] if t["rede"] not in outside]
                 if v.get("similares"):
-                    v["similares"] = [x for x in v["similares"] if x["rede"] not in fora]
-            for rid in fora:
-                redes.pop(rid, None)
-    lista = {k: v for k, v in lista.items() if v["precos"] or v["tamanhos"]}
+                    v["similares"] = [x for x in v["similares"] if x["rede"] not in outside]
+            for rid in outside:
+                networks.pop(rid, None)
+    item_list = {k: v for k, v in item_list.items() if v["precos"] or v["tamanhos"]}
 
     # só as redes que ficaram com loja, cupom, oferta ou preço; cada uma precisa de uma loja
-    usadas = set(lojas) | {c["rede"] for c in cupons} | {o["rede"] for o in ofertas}
-    usadas |= {r for v in lista.values() for r in list(v["precos"]) + [t["rede"] for t in v["tamanhos"]] + [x["rede"] for x in v.get("similares") or []]}
-    redes = {k: v for k, v in redes.items() if k in usadas}
+    used = set(stores) | {c["rede"] for c in coupons} | {o["rede"] for o in offers}
+    used |= {r for v in item_list.values() for r in list(v["precos"]) + [t["rede"] for t in v["tamanhos"]] + [x["rede"] for x in v.get("similares") or []]}
+    networks = {k: v for k, v in networks.items() if k in used}
     online = cat_id == "online"
-    for rid in redes:
-        lojas.setdefault(rid, {"rede": rid, "distancia_km": None, "horario": "Entrega no seu CEP" if online else "",
+    for rid in networks:
+        stores.setdefault(rid, {"rede": rid, "distancia_km": None, "horario": "Entrega no seu CEP" if online else "",
                                "endereco": None, "fontes": ["Site", "App"] if online else ["Site"]})
-        if online and not names.e_marketplace(redes[rid]):
-            lojas[rid]["regional"] = True  # mercado da região que entrega, separado dos marketplaces
+        if online and not names.is_marketplace(networks[rid]):
+            stores[rid]["regional"] = True  # mercado da região que entrega, separado dos marketplaces
 
-    n_precos = sum(len(v["precos"]) + len(v["tamanhos"]) for v in lista.values())
-    settings.log(f"{cat_id}: {len(lojas)} loja(s), {len(ofertas)} oferta(s), {len(cupons)} cupom(ns), {n_precos} preço(s) da lista"
-        + (" | descartados: " + ", ".join(f"{n} {m}" for m, n in descartes.items()) if descartes else ""))
-    cat = settings.CATEGORIAS[cat_id]
+    n_prices = sum(len(v["precos"]) + len(v["tamanhos"]) for v in item_list.values())
+    settings.log(f"{cat_id}: {len(stores)} loja(s), {len(offers)} oferta(s), {len(coupons)} cupom(ns), {n_prices} preço(s) da lista"
+        + (" | descartados: " + ", ".join(f"{n} {m}" for m, n in discarded.items()) if discarded else ""))
+    cat = settings.CATEGORIES[cat_id]
     return {
         "id": cat_id, "nome": cat["nome"], "singular": cat["singular"],
-        "redes": [{"id": rid, "nome": nome, "curto": nome[:16]} for rid, nome in redes.items()],
-        "lojas": sorted(lojas.values(), key=lambda l: l["distancia_km"] if l["distancia_km"] is not None else 99),
-        "cupons": cupons,
-        "ofertas": ofertas,
+        "redes": [{"id": rid, "nome": name, "curto": name[:16]} for rid, name in networks.items()],
+        "lojas": sorted(stores.values(), key=lambda l: l["distancia_km"] if l["distancia_km"] is not None else 99),
+        "cupons": coupons,
+        "ofertas": offers,
         "contas": [{"rede": l["rede"], "libera": "Preços e cupons do clube da loja", "status": "pendente"}
-                   for l in lojas.values() if "Clube" in l["fontes"]],
+                   for l in stores.values() if "Clube" in l["fontes"]],
         # busca pelo site: o que foi procurado em quais lojas (o preço antigo dessas lojas para esses itens é trocado pelo novo)
-        **({"_buscados": [text.norm(config.nome_item(i)) for i in (cfg.get("lista") or []) if config.nome_item(i)], "_redes_buscadas": sorted(redes)}
-           if bruto.get("_via") == "site" else {}),
-    }, lista
+        **({"_buscados": [text.norm(config.name_of_item(i)) for i in (cfg.get("lista") or []) if config.name_of_item(i)], "_redes_buscadas": sorted(networks)}
+           if raw.get("_via") == "site" else {}),
+    }, item_list
 
 
 # ---------- similares guardados: o que a busca achou de parecido para cada item fica em /data/similares.json,
 # para o item que volta à lista (ou os similares ligados de novo) já mostrar sem outra busca ----------
-MAX_SIMILARES_SALVOS = 300
+MAX_SAVED_SIMILAR = 300
 
 
-def guardar_similares(itens):
-    """Guarda os similares de cada item do ofertas.json gravado agora (item_ofertas), com a data da busca."""
-    achados = {text.norm(i["produto"]): i for i in itens if isinstance(i, dict) and i.get("produto") and i.get("similares")}
-    if not achados:
+def save_similar_items(items):
+    """Guarda os similares de cada item do ofertas.json gravado agora (item_offers), com a data da busca."""
+    findings = {text.norm(i["produto"]): i for i in items if isinstance(i, dict) and i.get("produto") and i.get("similares")}
+    if not findings:
         return
-    with state.similares_trava:
-        reg = data_files.ler_json(state.SIMILARES_FILE, {}) or {}
-        for k, i in achados.items():
+    with state.similar_lock:
+        reg = data_files.read_json(state.SIMILAR_FILE, {}) or {}
+        for k, i in findings.items():
             if (reg.get(k) or {}).get("itens") != i["similares"][:6]:  # os mesmos de antes (o que a busca manteve): fica a data deles
-                reg[k] = {"produto": i["produto"], "em": dates.hoje_br(), "itens": i["similares"][:6]}
-        if len(reg) > MAX_SIMILARES_SALVOS:  # ficam os mais recentes
-            reg = dict(sorted(reg.items(), key=lambda kv: str(kv[1].get("em") or ""))[-MAX_SIMILARES_SALVOS:])
-        data_files.gravar_json(state.SIMILARES_FILE, reg)
+                reg[k] = {"produto": i["produto"], "em": dates.today_br(), "itens": i["similares"][:6]}
+        if len(reg) > MAX_SAVED_SIMILAR:  # ficam os mais recentes
+            reg = dict(sorted(reg.items(), key=lambda kv: str(kv[1].get("em") or ""))[-MAX_SAVED_SIMILAR:])
+        data_files.write_json(state.SIMILAR_FILE, reg)
 
 
-def similares_salvos(cfg):
+def saved_similar(cfg):
     """{nome do item: {em, itens}} dos itens da lista e do histórico (o que volta à lista já vem com eles) que têm similares guardados (vai para a
     página)."""
-    reg = data_files.ler_json(state.SIMILARES_FILE, {}) or {}
+    reg = data_files.read_json(state.SIMILAR_FILE, {}) or {}
     out = {}
     for i in (cfg.get("lista") or []) + (cfg.get("historico") or []):
-        nome = config.nome_item(i)
-        g = reg.get(text.norm(nome)) if nome else None
+        name = config.name_of_item(i)
+        g = reg.get(text.norm(name)) if name else None
         if isinstance(g, dict) and isinstance(g.get("itens"), list) and g["itens"] and dates.data_ok(str(g.get("em") or "")):
-            out[nome] = {"em": g["em"], "itens": g["itens"]}
+            out[name] = {"em": g["em"], "itens": g["itens"]}
     return out
 
 
-def juntar_item(dest, ent):
+def merge_item(dest, ent):
     """Junta o que uma categoria achou para um item da lista ao que as outras já acharam."""
     if ent.get("similares"):
         dest.setdefault("similares", []).extend(ent["similares"])
     b, nb = dest.get("base"), ent.get("base")
     links, dlinks = ent.get("links") or {}, dest.setdefault("links", {})
     # o dia de cada loja é o do preço no tamanho de sempre; A que só tem outros tamanhos, o deles
-    vistos = {r: v for r, v in (ent.get("vistos") or {}).items() if r in ent["precos"] or r not in dest["precos"]}
-    dvistos = dest.setdefault("vistos", {})
+    seen_items = {r: v for r, v in (ent.get("vistos") or {}).items() if r in ent["precos"] or r not in dest["precos"]}
+    d_watched = dest.setdefault("vistos", {})
     if not b and nb:
         dest["base"] = b = nb
     # O preço que veio sem tamanho, com o item tendo um, fica à parte ("tamanho"): fora do mais barato, da economia e do por litro
     ap, eap = dest.setdefault("a_parte", {}), ent.get("a_parte") or {}
-    if not (b and nb) or (nb["unidade"] == b["unidade"] and money.mesmo_tamanho(nb["quantidade"], b["quantidade"])):
+    if not (b and nb) or (nb["unidade"] == b["unidade"] and money.same_size(nb["quantidade"], b["quantidade"])):
         dest["precos"].update(ent["precos"])
         dlinks.update(links)
-        dvistos.update(vistos)
+        d_watched.update(seen_items)
         for rid in ent["precos"]:
             if (b and not nb) or eap.get(rid) == "tamanho":
                 ap[rid] = "tamanho"
@@ -347,11 +347,11 @@ def juntar_item(dest, ent):
             return
         dest["precos"].update(ent["precos"])  # em unidades: o título não disse o tamanho, não dá para comparar
         dlinks.update(links)
-        dvistos.update(vistos)
+        d_watched.update(seen_items)
         ap.update({rid: "tamanho" for rid in ent["precos"]})
         return
     # esta categoria usou outro tamanho como base: os preços dela viram tamanhos
-    dvistos.update({r: v for r, v in vistos.items() if r not in dest["precos"]})
+    d_watched.update({r: v for r, v in seen_items.items() if r not in dest["precos"]})
     for rid, v in ent["precos"].items():
         t = {"rede": rid, "quantidade": nb["quantidade"]}
         if isinstance(v, dict):
@@ -362,7 +362,7 @@ def juntar_item(dest, ent):
             t["fonte"] = links[rid]
         dest["tamanhos"].append(t)
     for t in ent["tamanhos"]:
-        if money.mesmo_tamanho(t["quantidade"], b["quantidade"]):
+        if money.same_size(t["quantidade"], b["quantidade"]):
             v = {k: t[k] for k in ("preco", "frete", "prazo_dias", "carrinho") if k in t}
             dest["precos"].setdefault(t["rede"], v if "frete" in v else v["preco"])
             if t.get("fonte"):
@@ -373,23 +373,23 @@ def juntar_item(dest, ent):
 
 # Onde comprar cada item. Com um setor escolhido na lista, só as lojas dele (e as online) contam para o item: nada se compara entre setores (o álcool
 # de 30 ml da farmácia não é o galão de 5 L do atacado)
-SETORES = ("mercados", "farmacias", "petshops")
+DEPARTMENTS = ("mercados", "farmacias", "petshops")
 
 
-def setores_da_lista(cfg):
+def list_departments(cfg):
     """{nome do item (normalizado): setor} dos itens da lista com um setor escolhido."""
-    return {text.norm(config.nome_item(i)): i["setor"] for i in (cfg or {}).get("lista") or []
-            if isinstance(i, dict) and i.get("setor") in SETORES and config.nome_item(i)}
+    return {text.norm(config.name_of_item(i)): i["setor"] for i in (cfg or {}).get("lista") or []
+            if isinstance(i, dict) and i.get("setor") in DEPARTMENTS and config.name_of_item(i)}
 
 
-def cat_da_rede(rid):
+def network_cat(rid):
     """A categoria de uma loja pelo começo do id (merc-, farm-, pets-, onli-)."""
-    return next((c for c in settings.CATEGORIAS if str(rid or "").startswith(c[:4] + "-")), None)
+    return next((c for c in settings.CATEGORIES if str(rid or "").startswith(c[:4] + "-")), None)
 
 
-def so_do_setor(ent, setor):
+def department_only(ent, department):
     """O que uma categoria achou para o item, só com as lojas do setor e as online (None se não sobra nada)."""
-    ok = lambda rid: cat_da_rede(rid) in (setor, "online")  # noqa: E731
+    ok = lambda rid: network_cat(rid) in (department, "online")  # noqa: E731
     out = dict(ent, precos={r: v for r, v in (ent.get("precos") or {}).items() if ok(r)},
                tamanhos=[t for t in ent.get("tamanhos") or [] if isinstance(t, dict) and ok(t.get("rede"))],
                links={r: v for r, v in (ent.get("links") or {}).items() if ok(r)},
@@ -399,128 +399,128 @@ def so_do_setor(ent, setor):
     return out if out["precos"] or out["tamanhos"] or out.get("similares") else None
 
 
-def juntar_categorias(parciais, setores=None):
+def merge_categories(partials, departments=None):
     """Junta os itens da lista de todas as categorias usando, para cada um, a base com mais preços. setores: os
-    setores escolhidos na lista (setores_da_lista): o item fica só com as lojas do setor dele e as online."""
-    lista = {}
-    for prod in dict.fromkeys(p for parcial in parciais for p in parcial):
-        ents = [parcial[prod] for parcial in parciais if prod in parcial]
-        setor = (setores or {}).get(text.norm(prod))
-        if setor:
-            ents = [e for e in (so_do_setor(e, setor) for e in ents) if e]
+    setores escolhidos na lista (list_departments): o item fica só com as lojas do setor dele e as online."""
+    item_list = {}
+    for prod in dict.fromkeys(p for partial in partials for p in partial):
+        ents = [partial[prod] for partial in partials if prod in partial]
+        department = (departments or {}).get(text.norm(prod))
+        if department:
+            ents = [e for e in (department_only(e, department) for e in ents) if e]
             if not ents:
                 continue
-        votos = {}
+        vote_list = {}
         for e in ents:
             if e.get("base"):
                 k = (e["base"]["unidade"], e["base"]["quantidade"])
-                votos[k] = votos.get(k, 0) + len(e["precos"]) + 0.5
+                vote_list[k] = vote_list.get(k, 0) + len(e["precos"]) + 0.5
         dest = {"precos": {}, "base": None, "tamanhos": [], "links": {}, "vistos": {}}
-        if votos:
-            un, q = max(votos, key=votos.get)
-            dest["base"] = next(e["base"] for e in ents if e.get("base") and (e["base"]["unidade"], e["base"]["quantidade"]) == (un, q))
+        if vote_list:
+            unit, q = max(vote_list, key=vote_list.get)
+            dest["base"] = next(e["base"] for e in ents if e.get("base") and (e["base"]["unidade"], e["base"]["quantidade"]) == (unit, q))
         for e in ents:
-            juntar_item(dest, e)
-        lista[prod] = dest
-    return lista
+            merge_item(dest, e)
+        item_list[prod] = dest
+    return item_list
 
 
-def sem_repetir_tamanhos(tams):
+def dedupe_sizes(size_list):
     """O mesmo produto da mesma loja pode vir uma vez por busca: fica o mais recente (o último)."""
-    unicos = {}
-    for t in tams:
-        if isinstance(t, dict) and money.numero(t.get("preco")) and money.qtd_ok(t.get("quantidade")):
+    uniques = {}
+    for t in size_list:
+        if isinstance(t, dict) and money.number(t.get("preco")) and money.qty_ok(t.get("quantidade")):
             k = (t.get("rede"), round(float(t["quantidade"]), 4), text.norm(t.get("obs") or t.get("nome") or ""))
-            unicos.pop(k, None)
-            unicos[k] = t
-    return list(unicos.values())
+            uniques.pop(k, None)
+            uniques[k] = t
+    return list(uniques.values())
 
 
-def precos_de_costume():
+def usual_prices():
     """{produto sem acento: o preço de costume} do histórico de preços: a mediana do mais barato de cada dia, nos últimos 60
     dias, de quem tem 3 dias ou mais (sem o de hoje, que é o que se confere)."""
-    hist, out, hoje = data_files.ler_json(price_history.PRECOS_DIA, {}) or {}, {}, dates.hoje_br()
-    de = (datetime.strptime(hoje, "%Y-%m-%d") - timedelta(days=60)).strftime("%Y-%m-%d")
+    hist, out, today = data_files.read_json(price_history.DAY_PRICES, {}) or {}, {}, dates.today_br()
+    src = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=60)).strftime("%Y-%m-%d")
     for k, h in hist.items() if isinstance(hist, dict) else []:
-        dias = (h.get("dias") if isinstance(h, dict) else None) or {}
-        ps = sorted(money.numero(v[0]) for d, v in dias.items() if de <= d < hoje and isinstance(v, list) and v and money.numero(v[0]))
+        days = (h.get("dias") if isinstance(h, dict) else None) or {}
+        ps = sorted(money.number(v[0]) for d, v in days.items() if src <= d < today and isinstance(v, list) and v and money.number(v[0]))
         if len(ps) > 2:
             out[k] = ps[len(ps) // 2]
     return out
 
 
-def fora_do_comum(ent, ja=(), costume=None):
+def unusual(ent, already=(), usual=None):
     """{rede: "kit" ou "baixo"}: o preço que deve estar errado e fica fora do mais barato e da economia. "kit": o por quilo ou litro mais de
     3 vezes a mediana dos outros do item, um kit ou uma caixa que a busca não entendeu. "baixo": o que não chega a um terço de todos os
     outros e também foge do de costume do item (do histórico); sem histórico, o que foge de duas lojas de rua que concordam entre si, ou
     o 30 vezes menor (nenhum kit tem tanto). Entre duas lojas de rua sem histórico não dá para saber qual está errado: "confira"."""
-    q = money.qtd_ok((ent.get("base") or {}).get("quantidade"))
+    q = money.qty_ok((ent.get("base") or {}).get("quantidade"))
     if not q:
         return {}
     pus = {}
     for rid, v in ent["precos"].items():
-        p = money.numero(v.get("preco") if isinstance(v, dict) else v)
-        if p and rid not in ja:
+        p = money.number(v.get("preco") if isinstance(v, dict) else v)
+        if p and rid not in already:
             pus[rid] = p / q
-    tams = [(t.get("rede"), money.numero(t.get("preco")) / money.qtd_ok(t.get("quantidade"))) for t in ent.get("tamanhos") or []
-            if isinstance(t, dict) and money.numero(t.get("preco")) and money.qtd_ok(t.get("quantidade"))]
-    out, rua = {}, lambda r: cat_da_rede(r) != "online"
+    size_list = [(t.get("rede"), money.number(t.get("preco")) / money.qty_ok(t.get("quantidade"))) for t in ent.get("tamanhos") or []
+            if isinstance(t, dict) and money.number(t.get("preco")) and money.qty_ok(t.get("quantidade"))]
+    out, street = {}, lambda r: network_cat(r) != "online"
     for rid, pu in sorted(pus.items(), key=lambda x: x[1]):  # do mais baixo para cima
-        outros = [(r, x) for r, x in list(pus.items()) + tams if r != rid and r not in out]
-        if not outros or min(x for _, x in outros) <= 3 * pu:
+        other_items = [(r, x) for r, x in list(pus.items()) + size_list if r != rid and r not in out]
+        if not other_items or min(x for _, x in other_items) <= 3 * pu:
             break
-        de_rua = [x for r, x in outros if rua(r)]
-        if costume:
-            baixo = pu < costume / q / 3
+        street_ones = [x for r, x in other_items if street(r)]
+        if usual:
+            low = pu < usual / q / 3
         else:
-            baixo = min(x for _, x in outros) > 30 * pu or (len(de_rua) > 1 and max(de_rua) <= 3 * min(de_rua))
-        if not baixo:
+            low = min(x for _, x in other_items) > 30 * pu or (len(street_ones) > 1 and max(street_ones) <= 3 * min(street_ones))
+        if not low:
             break
         out[rid] = "baixo"
     pus = {r: x for r, x in pus.items() if r not in out}
     for rid, pu in pus.items():
-        outros = sorted([(x, r) for r, x in pus.items() if r != rid] + [(x, r) for r, x in tams])
-        if outros:
-            n = len(outros)
-            med = outros[n // 2][0] if n % 2 else (outros[n // 2 - 1][0] + outros[n // 2][0]) / 2
+        other_items = sorted([(x, r) for r, x in pus.items() if r != rid] + [(x, r) for r, x in size_list])
+        if other_items:
+            n = len(other_items)
+            med = other_items[n // 2][0] if n % 2 else (other_items[n // 2 - 1][0] + other_items[n // 2][0]) / 2
             if pu > 3 * med:
-                out[rid] = "confira" if n == 1 and not costume and rua(rid) and rua(outros[0][1]) and outros[0][1] != rid else "kit"
+                out[rid] = "confira" if n == 1 and not usual and street(rid) and street(other_items[0][1]) and other_items[0][1] != rid else "kit"
     return out
 
 
-def item_ofertas(prod, ent, costume=None):
+def item_offers(prod, ent, usual=None):
     out = {"produto": prod, "precos": ent["precos"]}
     links = {r: u for r, u in (ent.get("links") or {}).items() if r in ent["precos"]}
     if links:
         out["links"] = links
-    com = set(ent["precos"]) | ({t.get("rede") for t in ent["tamanhos"] if isinstance(t, dict)} if ent.get("base") else set())
-    vistos = {r: v for r, v in (ent.get("vistos") or {}).items() if r in com}
-    if vistos:
-        out["vistos"] = vistos
+    with_ = set(ent["precos"]) | ({t.get("rede") for t in ent["tamanhos"] if isinstance(t, dict)} if ent.get("base") else set())
+    seen_items = {r: v for r, v in (ent.get("vistos") or {}).items() if r in with_}
+    if seen_items:
+        out["vistos"] = seen_items
     if ent.get("base"):
         out["base"] = ent["base"]
         ap = {r: v for r, v in (ent.get("a_parte") or {}).items() if r in ent["precos"] and v == "tamanho"}
-        ap.update(fora_do_comum(ent, ap, (costume or {}).get(text.norm(prod))))
+        ap.update(unusual(ent, ap, (usual or {}).get(text.norm(prod))))
         if ap and len(ap) < len(ent["precos"]):  # todos à parte: nenhum dá para comparar, ficam como estão
             out["a_parte"] = ap
         if ent["tamanhos"]:
-            por_un = lambda t: (t["preco"] + (t.get("frete") or 0)) / t["quantidade"]  # noqa: E731
-            out["tamanhos"] = sorted(sem_repetir_tamanhos(ent["tamanhos"]), key=por_un)[:12]
+            per_unit = lambda t: (t["preco"] + (t.get("frete") or 0)) / t["quantidade"]  # noqa: E731
+            out["tamanhos"] = sorted(dedupe_sizes(ent["tamanhos"]), key=per_unit)[:12]
     if ent.get("similares"):
-        unicos_s = {}
+        uniques_s = {}
         for x in ent["similares"]:  # o mesmo produto da mesma loja: fica o mais recente
-            if isinstance(x, dict) and money.numero(x.get("preco")) and money.qtd_ok(x.get("quantidade")):
-                unicos_s.pop((x.get("rede"), text.norm(x.get("nome") or "")), None)
-                unicos_s[(x.get("rede"), text.norm(x.get("nome") or ""))] = x
-        out["similares"] = sorted(unicos_s.values(), key=lambda x: x["preco"] / x["quantidade"])[:6]
+            if isinstance(x, dict) and money.number(x.get("preco")) and money.qty_ok(x.get("quantidade")):
+                uniques_s.pop((x.get("rede"), text.norm(x.get("nome") or "")), None)
+                uniques_s[(x.get("rede"), text.norm(x.get("nome") or ""))] = x
+        out["similares"] = sorted(uniques_s.values(), key=lambda x: x["preco"] / x["quantidade"])[:6]
     return out
 
 
-def unicos(cands):
+def uniques(cands):
     """Os mesmos produtos de duas buscas (um lado e o outro do "ou"): cada link uma vez."""
-    vistos, out = set(), []
+    seen_items, out = set(), []
     for c in cands:
-        if c.get("link") not in vistos:
-            vistos.add(c.get("link"))
+        if c.get("link") not in seen_items:
+            seen_items.add(c.get("link"))
             out.append(c)
     return out

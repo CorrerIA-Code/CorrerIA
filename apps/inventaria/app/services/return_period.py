@@ -5,24 +5,24 @@ from datetime import date, timedelta
 
 from data import tables
 
-AVISA = 2  # quantos dias antes a mensagem vai para o celular
+NOTIFIES = 2  # quantos dias antes a mensagem vai para o celular
 
 
-def _dia(v):
+def _day(v):
     try:
         return date.fromisoformat(str(v or "")[:10])
     except ValueError:
         return None
 
 
-def prazo(chegou, garantia, hoje):
+def due_date(arrived, warranty, today):
     """(tipo, até quando, quantos dias faltam) do prazo que está valendo: "devolver" e, depois dele, "defeito". None sem o dia em
     que chegou ou com os dois prazos passados. O dia da chegada não conta: chegou em 26/12, dá para devolver até 02/01."""
-    c = _dia(chegou)
+    c = _day(arrived)
     if not c:
         return None
-    g, law = _dia(garantia), tables.law()
-    for tipo, ate in (("devolver", c + timedelta(days=law["desistir"])), ("defeito", max(c, g or c) + timedelta(days=law["reclamar_duravel"]))):
-        if ate >= hoje:
-            return tipo, ate.isoformat(), (ate - hoje).days
+    g, law = _day(warranty), tables.law()
+    for kind, until in (("devolver", c + timedelta(days=law["desistir"])), ("defeito", max(c, g or c) + timedelta(days=law["reclamar_duravel"]))):
+        if until >= today:
+            return kind, until.isoformat(), (until - today).days
     return None

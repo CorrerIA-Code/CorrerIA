@@ -4,26 +4,27 @@ import { default as path } from "node:path";
 import { fileURLToPath } from "node:url";
 import { HomeAssistant } from "../integrations/error-phrase.js";
 import { Store } from "../data/store.js";
-import { FeriadosApi } from "../shared/holidays-api.js";
+import { HolidaysApi } from "../shared/holidays-api.js";
 import { checkHolidays, holidayRules, useHolidays } from "../shared/holidays.js";
 import { checkConsumerLaw, useConsumerLaw } from "./consumer-law.js";
 import { LiveTables } from "../shared/live-tables.js";
+import { checkAddresses } from "../shared/table-addresses.js";
 import { TABLE as AI_ERRORS, checkTable as checkAiErrors, useTable as useAiErrors } from "../shared/ai-errors.js";
 import { AI } from "../ai/ai.js";
 import { AiUsage } from "../shared/usage.js";
 import { Ages } from "../data/ages.js";
-import { Historico } from "../data/history.js";
-import { Guardados } from "../data/deleted.js";
-import { Folhas } from "../shared/how-to-pages.js";
-import { UmaVez } from "./only-once.js";
-import { Placar } from "../integrations/scoreboard.js";
+import { History } from "../data/history.js";
+import { Stored } from "../data/deleted.js";
+import { Sheets } from "../shared/how-to-pages.js";
+import { Once } from "./only-once.js";
+import { Scoreboard } from "../integrations/scoreboard.js";
 import { Gerencia } from "../integrations/gerencia.js";
 import { Voice } from "../shared/voice.js";
 import { Backups } from "../data/data.js";
-import { recusa } from "../shared/admin-only.js";
-import { Acesso } from "../shared/access.js";
+import { refusal } from "../shared/admin-only.js";
+import { Access } from "../shared/access.js";
 import { Notebook } from "../integrations/notebook.js";
-import { Correria, telaGuardada } from "../shared/correria.js";
+import { Correria, storedScreen } from "../shared/correria.js";
 import { VERSION } from "../helpers/version.js";
 import { log } from "../shared/http.js";
 
@@ -39,21 +40,21 @@ export const store = new Store(DATA_DIR, log);
 // The photos of the tasks (taken or chosen in the item sheet), one JPEG each: also a PNG or a PDF, up to 15 MB each, in the same folder and on the
 // same map (data.photos); the name the file had and when it came, in data.anexos
 export const PHOTO_DIR = path.join(DATA_DIR, "fotos");
-export const ANEXO_TIPO = { jpg: "image/jpeg", png: "image/png", pdf: "application/pdf" };
+export const ATTACHMENT_KIND = { jpg: "image/jpeg", png: "image/png", pdf: "application/pdf" };
 // Mandar ao Gemini Notebook (integrations/notebook.js): a cópia do anexo na pasta de entrada do share, para o CorrerIA
 export const notebook = new Notebook({ shareRoot: SHARE_DIR, appDir: path.join(SHARE_DIR, "resolvia"), dataDir: DATA_DIR, log });
-export const guardados = new Guardados(store.banco, log); // Dados › Apagados
-export const pedidos = new UmaVez(); // Um item mandado de novo pela fila de quem estava sem conexão
+export const stored = new Stored(store.banco, log); // Dados › Apagados
+export const requests = new Once(); // Um item mandado de novo pela fila de quem estava sem conexão
 export const ha = new HomeAssistant(HA_URL, TOKEN, log);
 export const todoStates = new Map();
 export const appDueIds = new Set();
 export const appDescIds = new Set();
-export const apagadas = new Map(); // entity_id -> Map(uid -> task key): the tasks the app deleted, until limparApagadas sees them gone
+export const deletedRows = new Map(); // entity_id -> Map(uid -> task key): the tasks the app deleted, until clearDeleted sees them gone
 export const rawStates = new Map(); // entity_id -> the state of Home Assistant
 export const rawItems = new Map(); // entity_id -> the items of Home Assistant (without the deadlines of the app)
 export const itemWatchers = new Set(); // {session, id, entity}: the screens following the items of a list
 /** The open screens read again what the app keeps (the settings, points, rooms, who does it, photos). */
-export function avisarDados(ev) {
+export function notifyData(ev) {
   for (const w of dataWatchers) w.session.event(w.id, ev);
 }
 /** Mais > Configurações > Opções > Repetição: the automatic repetition is on (unset: on when there are rules, so nothing stops after an update). */
@@ -62,14 +63,15 @@ export const repeatOn = () => {
   return v === undefined ? Object.keys(store.rules || {}).length > 0 : v === true;
 };
 // Os feriados nacionais da BrasilAPI, um pedido por ano, em /data/feriados.json; sem ela, a conta do shared/holidays.js
-export const feriadosApi = new FeriadosApi({ dir: DATA_DIR, log, app: "ResolvIA" });
+export const holidaysApi = new HolidaysApi({ dir: DATA_DIR, log, app: "ResolvIA", address: () => process.env.BRASILAPI_URL || tables.data(ADDRESSES).brasilapi });
 // A BrasilAPI só com o Controlar prazos, a repetição ligada e alguma repetição em Somente dias úteis; sem isso, nenhum pedido (a tela e o prazo usam
 // a conta do shared/holidays.js)
-const precisaFeriados = () => store.prefs.app.due_off !== true && repeatOn() && Object.values(store.rules || {}).some((r) => r && r.uteis === true);
-export const buscarFeriados = () => (precisaFeriados() ? feriadosApi.atualizar().catch((err) => log.warn(`Feriados: ${err.message}`)) : Promise.resolve());
+const needsHolidays = () => store.prefs.app.due_off !== true && repeatOn() && Object.values(store.rules || {}).some((r) => r && r.uteis === true);
+export const fetchHolidays = () => (needsHolidays() ? holidaysApi.atualizar().catch((err) => log.warn(`Feriados: ${err.message}`)) : Promise.resolve());
 // As datas de quando a BrasilAPI não responde e o prazo da lei para reclamar de um serviço (shared/live-tables.js): a que veio com o módulo ou a mais nova do GitHub, uma vez por dia
+const ADDRESSES = "service-addresses";
 export const tables = new LiveTables({
-  valid: { holidays: checkHolidays, "consumer-law": checkConsumerLaw, [AI_ERRORS]: checkAiErrors },
+  valid: { holidays: checkHolidays, "consumer-law": checkConsumerLaw, [AI_ERRORS]: checkAiErrors, [ADDRESSES]: (data) => checkAddresses(data, { brasilapi: "brasilapi.com.br" }) },
   bundled: fileURLToPath(new URL("../tables/", import.meta.url)),
   saved: path.join(DATA_DIR, "tabelas"),
   log,
@@ -82,39 +84,40 @@ function useTables() {
 }
 useTables();
 export const TABLE_TITLES = { holidays: "Feriados nacionais", "consumer-law": "Prazos do Código do Consumidor" };
-const IN_USE = { holidays: () => precisaFeriados(), "consumer-law": () => consertosOn() };
+const IN_USE = { holidays: () => needsHolidays(), "consumer-law": () => repairsAreOn() };
 const tablesInUse = () => Object.fromEntries(Object.entries(TABLE_TITLES).filter(([name]) => IN_USE[name]()));
-export const refreshTables = () => (Object.keys(tablesInUse()).length ? tables.refresh() : Promise.resolve());
+/** Uma vez por dia, com alguma em uso ou com Usar IA ligado: as palavras dos erros da IA não têm linha no cartão. */
+export const refreshTables = () => (Object.keys(tablesInUse()).length || store.prefs.app.ai_off !== true ? tables.refresh() : Promise.resolve());
 /** O que a tela recebe: o cartão Tabelas, só com o que usa alguma ligado, e as datas e o prazo com que ela faz a mesma conta. */
 export const tablesForScreen = () => ({ tables: tables.list(tablesInUse()), holidayRules: holidayRules(), consumerLaw: tables.data("consumer-law") });
 // O retrato de cada dia e cada conclusão (quando, quem, no prazo), no banco (data/history.js), para os gráficos de tendência
-export const historico = new Historico({ banco: store.banco, log });
-const LIVRE = DEV && process.env.RESOLVIA_LIVRE; // nos testes: os bytes livres na pasta share
-export const backups = new Backups({ dir: path.join(SHARE_DIR, "resolvia"), ...(LIVRE ? { livre: () => Number(LIVRE) } : {}) });
-export const placar = new Placar({ shareDir: SHARE_DIR });
+export const historyLog = new History({ banco: store.banco, log });
+const FREE = DEV && process.env.RESOLVIA_LIVRE; // nos testes: os bytes livres na pasta share
+export const backups = new Backups({ dir: path.join(SHARE_DIR, "resolvia"), ...(FREE ? { livre: () => Number(FREE) } : {}) });
+export const scoreboard = new Scoreboard({ shareDir: SHARE_DIR });
 // Cômodos do InventarIA (Mais › Configurações › Integrações; off by default): a room for each task
 export const roomsOn = () => store.prefs.app.rooms_on === true;
 // … and the equipment (Mais › Configurações › Integrações › InventarIA › Usar equipamentos; off by default): an item for each task
 export const equipsOn = () => store.prefs.app.equips_on === true;
 // InventarIA › Usar bens (on unless turned off): the area Bens of the InventarIA, when it has one 2.80.0: desligado de início; quem liga é a chave
 // Usar bens
-export const bensOn = () => store.prefs.app.bens_on === true;
+export const assetsOn = () => store.prefs.app.bens_on === true;
 // O Usar bens vale sozinho, sem o Usar equipamentos: um bem é um item da área Bens, ligado à tarefa como um equipamento (itemsOn: os itens de uma
 // tarefa valem; só com o Usar bens, os itens são só os bens)
-export const itemsOn = () => equipsOn() || bensOn();
+export const itemsOn = () => equipsOn() || assetsOn();
 // Opções › Exibição › De quem é (off unless turned on): off, every list is everyone's (what was chosen is kept)
 export const ownersOn = () => store.prefs.app.owners_on === true;
 export const ownerOf = (prefs) => (ownersOn() && prefs && prefs.owner) || "";
 // Quem consertou. O gasto vai para o GerencIA só quando a pessoa pede na janela
 export const gerencia = new Gerencia({ shareDir: SHARE_DIR, log });
-export const tempoOn = () => store.prefs.app.tempo_on === true;
-export const dividirOn = () => store.prefs.app.dividir_on === true;
-export const folhasOn = () => store.prefs.app.folhas_on === true; // Integrações › MemorIA › Como se faz
-export const folhas = new Folhas({ shareRoot: SHARE_DIR, app: "ResolvIA", log });
+export const isTimeOn = () => store.prefs.app.tempo_on === true;
+export const splitOnMark = () => store.prefs.app.dividir_on === true;
+export const sheetsOn = () => store.prefs.app.folhas_on === true; // Integrações › MemorIA › Como se faz
+export const sheets = new Sheets({ shareRoot: SHARE_DIR, app: "ResolvIA", log });
 // Quem abre o ResolvIA, conferido em cada pedido da tela e na ligação /ws. Nasce para a casa toda
-export const acesso = new Acesso({ nome: "ResolvIA", dados: DATA_DIR, share: SHARE_DIR, app: "resolvia", dev: DEV, ws: (msg) => ha.sendNow(msg, 8000), maquina: process.env.RESOLVIA_HOST || undefined });
-export const consertosOn = () => store.prefs.app.consertos_on === true && store.prefs.app.ext_off !== true;
-export const consertosTela = () => ({ consertos: store.consertos, gerencia: !!gerencia.info() });
+export const access = new Access({ nome: "ResolvIA", dados: DATA_DIR, share: SHARE_DIR, app: "resolvia", dev: DEV, ws: (msg) => ha.sendNow(msg, 8000), maquina: process.env.RESOLVIA_HOST || undefined });
+export const repairsAreOn = () => store.prefs.app.consertos_on === true && store.prefs.app.ext_off !== true;
+export const repairsScreen = () => ({ consertos: store.consertos, gerencia: !!gerencia.info() });
 export const HA_REST = process.env.HA_REST_URL || "http://supervisor/core/api";
 // Falar: the speech-to-text of Home Assistant (Assist)
 export const voice = new Voice({ ha, rest: HA_REST, token: TOKEN, log, pick: () => store.prefs.app.voice_engine || "" });
@@ -126,31 +129,31 @@ export const ai = new AI({ ha, log, mediaDir: MEDIA_DIR, selected: () => store.p
 export const correriaOn = () => store.prefs.app.correria_on === true;
 /** O recursos do correria.json: cada recurso do app e se está ligado. */
 // Anexos (sem opção para desligar: sempre)
-const recursosLigados = () => ({ prazos: store.prefs.app.due_off !== true, pontos: store.prefs.app.points_on === true, responsaveis: store.prefs.app.owners_on === true, ia: store.prefs.app.ai_off !== true, anexos: true });
+const enabledFeatures = () => ({ prazos: store.prefs.app.due_off !== true, pontos: store.prefs.app.points_on === true, responsaveis: store.prefs.app.owners_on === true, externos: store.prefs.app.ext_off !== true, ia: store.prefs.app.ai_off !== true, anexos: true });
 // as lembranças da casa (do CorrerIA) vão para a IA daqui, só com a opção CorrerIA ligada
 // 1 memória só, da casa, de todos os apps da família: na pasta share do Home Assistant, fora da pasta de cada app
-export const MEMORIA_ARQ = process.env.MEMORIA_IA_ARQ || path.join(SHARE_DIR, "familia", "memoria_ia.json");
+export const MEMORY_FILE = process.env.MEMORIA_IA_ARQ || path.join(SHARE_DIR, "familia", "memoria_ia.json");
 // O Adicionar do CorrerIA: o correria.json diz a tela do app no navegador (tela: o X-Ingress-Path, guardado em /data/tela.txt; sem ela ainda, o app
 // nunca foi aberto, fica de fora) e o que o + daqui cria pela janela de cadastro (novos, na ordem do +): o Item, que não depende de opção nenhuma. O
 // CorrerIA abre <tela>/?novo=item&janela=1 (window-only.js).
-export const TELA_ARQ = path.join(DATA_DIR, "tela.txt");
+export const SCREEN_PATH = path.join(DATA_DIR, "tela.txt");
 // A Lista (a janela Nova lista), só com o acesso ao Home Assistant que a cria.
-const NOVOS = [{ tipo: "item", nome: "Item", ic: "list-checks" }, ...(TOKEN ? [{ tipo: "lista", nome: "Lista", ic: "list-plus" }] : [])];
+const NEW_ONES = [{ tipo: "item", nome: "Item", ic: "list-checks" }, ...(TOKEN ? [{ tipo: "lista", nome: "Lista", ic: "list-plus" }] : [])];
 export const correria = new Correria({
   about: { app: "resolvia", nome: "ResolvIA", assunto: "listas de tarefas da casa: o que fazer, prazos, compras, repetição e pontos" },
   dir: path.join(SHARE_DIR, "resolvia"), dataDir: DATA_DIR, port: PORT, version: VERSION, log, enabled: correriaOn,
   url: process.env.RESOLVIA_URL_INTERNA || "",
   // O que está ligado (config/recursos.md, o contrato da família): prazos = Controlar prazos, pontos = Usar recompensas, responsaveis = De quem é,
-  // ia = Usar IA
-  extra: () => ({ tela: telaGuardada(TELA_ARQ) || undefined, novos: NOVOS, recursos: recursosLigados() }),
+  // externos = Serviços externos, ia = Usar IA
+  extra: () => ({ tela: storedScreen(SCREEN_PATH) || undefined, novos: NEW_ONES, recursos: enabledFeatures() }),
 });
 /** The user of Home Assistant of a request: the header the ingress puts (RESOLVIA_DEV_USER_ID: test hook, dev mode only). */
-export const usuarioDe = (headers) => headers["x-remote-user-id"] || (DEV && process.env.RESOLVIA_DEV_USER_ID) || null;
+export const accountOf = (headers) => headers["x-remote-user-id"] || (DEV && process.env.RESOLVIA_DEV_USER_ID) || null;
 /** null when they may; else what to answer: {code, status, message}. */
-export const soQuemAdministra = (userId, acao) => recusa(ha, userId, acao, DEV);
+export const adminsOnly = (userId, action) => refusal(ha, userId, action, DEV);
 /** The user of Home Assistant of a person ({id: "person.ana"}), for who is who in the scoreboard. */
-export async function userOf(pessoa) {
-  const id = String((pessoa && pessoa.id) || "");
+export async function userOf(person) {
+  const id = String((person && person.id) || "");
   if (!/^person\.[a-z0-9_]+$/.test(id)) return null;
   const st = (await ha.send({ type: "get_states" })).find((s) => s.entity_id === id);
   return (st && st.attributes.user_id) || null;

@@ -8,7 +8,7 @@ RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 import asyncio, json, os, subprocess, time, tempfile
 from playwright.async_api import async_playwright
-from database_lib import guardado
+from database_lib import kept
 SP = _os.environ["E2E_TMP"]; REPO = RESOLVIA; INV = INVENTARIA
 T = tempfile.mkdtemp(prefix="rvb-", dir=SP)
 DATA, SHARE, INVDATA = f"{T}/data", f"{T}/share", f"{T}/invdata"
@@ -27,15 +27,15 @@ def check(c, label):
     if c: n_ok += 1
     else: failed.append(label)
 procs = []
-with open(f"{T}/inv.log", "w") as saida:
-    procs.append(subprocess.Popen(["python3", f"{INV}/app/server.py"], env=dict(os.environ, INV_DATA=INVDATA, INV_SHARE=f"{SHARE}/inventario", INV_SEED=f"{INV}/seed", INV_WEB=f"{INV}/app/web", INV_PORT="8097", INV_ALLOW="10.9.9.9,127.0.0.1", INV_URL_INTERNA="http://127.0.0.1:8097"), stdout=saida, stderr=subprocess.STDOUT))
-with open(f"{T}/fake.log", "w") as saida:
-    procs.append(subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo"), stdout=saida, stderr=subprocess.STDOUT))
+with open(f"{T}/inv.log", "w") as exit_:
+    procs.append(subprocess.Popen(["python3", f"{INV}/app/server.py"], env=dict(os.environ, INV_DATA=INVDATA, INV_SHARE=f"{SHARE}/inventario", INV_SEED=f"{INV}/seed", INV_WEB=f"{INV}/app/web", INV_PORT="8097", INV_ALLOW="10.9.9.9,127.0.0.1", INV_URL_INTERNA="http://127.0.0.1:8097"), stdout=exit_, stderr=subprocess.STDOUT))
+with open(f"{T}/fake.log", "w") as exit_:
+    procs.append(subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo"), stdout=exit_, stderr=subprocess.STDOUT))
 time.sleep(1)
-with open(f"{T}/app.log", "w") as saida:
-    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=saida, stderr=subprocess.STDOUT))
+with open(f"{T}/app.log", "w") as exit_:
+    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=exit_, stderr=subprocess.STDOUT))
 time.sleep(1.5)
-def stored(): return guardado(DATA)
+def stored(): return kept(DATA)
 def presence(): return json.loads(Path(f"{SHARE}/resolvia/integracao.json").read_text())
 PICKS = "(el) => [...el.shadowRoot.querySelectorAll('.sheet .pick.room')].map((b) => b.textContent.trim())"
 
@@ -58,38 +58,38 @@ async def main():
         check([c.get("tipo") for c in presence()["comodos"]["lista"]] == [None, None, "bens"], f"the CronologIA gets the area Bens with its tipo ({presence()['comodos']['lista']})")
         # Casa: the rooms of the house, no Bens chip
         await a.evaluate("(el) => el._openAdd('todo.casa')"); await pg.wait_for_timeout(500)
-        seg = sheet.locator(".chip-row.where button")
+        sec = sheet.locator(".chip-row.where button")
         # Nenhum first, and where a new item starts: no rooms and no equipment until Casa or Bens
-        check([t.strip() for t in await seg.all_inner_texts()] == ["Nenhum", "Casa", "Bens"], "Nenhum | Casa | Bens before the rooms")
-        check("on" in (await seg.first.get_attribute("class") or "") and await seg.first.get_attribute("aria-pressed") == "true", "a new item starts in Nenhum")
+        check([t.strip() for t in await sec.all_inner_texts()] == ["Nenhum", "Casa", "Bens"], "Nenhum | Casa | Bens before the rooms")
+        check("on" in (await sec.first.get_attribute("class") or "") and await sec.first.get_attribute("aria-pressed") == "true", "a new item starts in Nenhum")
         labels = [t.strip() for t in await sheet.locator(".flabel").all_inner_texts()]
         check(await a.evaluate(PICKS) == [] and "Cômodo" not in labels and "Equipamento" not in labels, f"Nenhum: no Cômodo and no Equipamento ({labels})")
-        w = await seg.evaluate_all("(bs) => bs.map((b) => [Math.round(b.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().top), b.scrollWidth > b.clientWidth + 1, !!b.querySelector('svg')])")
+        w = await sec.evaluate_all("(bs) => bs.map((b) => [Math.round(b.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().top), b.scrollWidth > b.clientWidth + 1, !!b.querySelector('svg')])")
         check(len(w) == 3 and max(x[0] for x in w) - min(x[0] for x in w) <= 1 and len({x[1] for x in w}) == 1 and not any(x[2] for x in w) and all(x[3] for x in w), f"the three of the same size, side by side, with the icon, nothing cut ({w})")
         await sheet.locator(".chip-row.where").scroll_into_view_if_needed()
         await pg.screenshot(path=f"{SP}/shots/rvb-nenhum.png")
         # Nenhum | Casa | Bens has its title (Onde) and folds like the other fields; closed, Onde · Nenhum
-        onde = sheet.locator(".field.where-field")
-        check(await onde.locator(":scope > .flabel").inner_text() == "Onde" and "dobravel" in (await onde.get_attribute("class") or ""), "Onde: a title that folds")
-        await onde.locator(":scope > .flabel").click(); await pg.wait_for_timeout(250)
-        check(not await sheet.locator(".chip-row.where").is_visible() and await onde.locator(":scope > .flabel").get_attribute("data-val") == "Nenhum", "Onde closed: · Nenhum after the title")
+        where = sheet.locator(".field.where-field")
+        check(await where.locator(":scope > .flabel").inner_text() == "Onde" and "dobravel" in (await where.get_attribute("class") or ""), "Onde: a title that folds")
+        await where.locator(":scope > .flabel").click(); await pg.wait_for_timeout(250)
+        check(not await sheet.locator(".chip-row.where").is_visible() and await where.locator(":scope > .flabel").get_attribute("data-val") == "Nenhum", "Onde closed: · Nenhum after the title")
         await pg.screenshot(path=f"{SP}/shots/rvb-onde-fechado.png")
-        await onde.locator(":scope > .flabel").click(); await pg.wait_for_timeout(250)
+        await where.locator(":scope > .flabel").click(); await pg.wait_for_timeout(250)
         check(await sheet.locator(".chip-row.where").is_visible(), "and it opens again")
-        await seg.nth(1).click(); await pg.wait_for_timeout(250)
+        await sec.nth(1).click(); await pg.wait_for_timeout(250)
         labels = [t.strip() for t in await sheet.locator(".flabel").all_inner_texts()]
         picks = await a.evaluate(PICKS)
         check(picks == ["Todos", "Cozinha", "Sala"] and "Equipamento" in labels, f"Casa: the rooms of the house, no Bens, and the equipment ({picks})")
         # 320 px: the three still side by side, whole
         await pg.set_viewport_size({"width": 320, "height": 700}); await pg.wait_for_timeout(300)
-        w = await seg.evaluate_all("(bs) => bs.map((b) => [Math.round(b.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().top), b.scrollWidth > b.clientWidth + 1])")
+        w = await sec.evaluate_all("(bs) => bs.map((b) => [Math.round(b.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().top), b.scrollWidth > b.clientWidth + 1])")
         check(max(x[0] for x in w) - min(x[0] for x in w) <= 1 and len({x[1] for x in w}) == 1 and not any(x[2] for x in w) and await pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"320 px: the three side by side, nothing cut ({w})")
         await pg.set_viewport_size({"width": 390, "height": 844}); await pg.wait_for_timeout(300)
         await sheet.locator(".chip-row.where").scroll_into_view_if_needed()
         await pg.screenshot(path=f"{SP}/shots/rvb-casa.png")
         # Bens: no rooms, the bens; saved in the area Bens
         await sheet.locator("textarea").first.fill("Revisar o carro")
-        await seg.nth(2).click(); await pg.wait_for_timeout(250)
+        await sec.nth(2).click(); await pg.wait_for_timeout(250)
         check(await a.evaluate(PICKS) == [] and await sheet.locator(".flabel", has_text="Cômodo").count() == 0, "Bens: no rooms")
         check(await sheet.locator(".flabel", has_text="Bem").count() == 1, "Bens: the field is Bem")
         await sheet.locator(".eq-row", has_text="Carro").click(); await pg.wait_for_timeout(250)
@@ -131,17 +131,17 @@ async def main():
         await a.evaluate("(el) => el._go('/buscar')"); await pg.wait_for_timeout(700)
         await a.evaluate("(el) => { for (const l of el._visible()) for (const i of l.items || []) if (i.status !== 'completed' && i.summary === 'Revisar o carro') el._startBulk(l, i); }"); await pg.wait_for_timeout(300)
         await a.evaluate("(el) => el._openBulk()"); await pg.wait_for_timeout(500)
-        segb = sheet.locator(".field[data-f='onde'] .chip-row.where button")
-        check([t.strip() for t in await segb.all_inner_texts()] == ["Manter", "Nenhum", "Casa", "Bens"] and "on" in (await segb.first.get_attribute("class") or ""), "Alterar: Onde with Manter first, chosen")
-        wb = await segb.evaluate_all("(bs) => bs.map((b) => [Math.round(b.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().top), b.scrollWidth > b.clientWidth + 1])")
+        secb = sheet.locator(".field[data-f='onde'] .chip-row.where button")
+        check([t.strip() for t in await secb.all_inner_texts()] == ["Manter", "Nenhum", "Casa", "Bens"] and "on" in (await secb.first.get_attribute("class") or ""), "Alterar: Onde with Manter first, chosen")
+        wb = await secb.evaluate_all("(bs) => bs.map((b) => [Math.round(b.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().top), b.scrollWidth > b.clientWidth + 1])")
         check(max(x[0] for x in wb) - min(x[0] for x in wb) <= 1 and len({x[1] for x in wb}) == 2 and not any(x[2] for x in wb), f"Alterar: the four of the same size, two by two on the phone (2.109.0), nothing cut ({wb})")
         check(await sheet.locator(".field[data-f='comodo'], .field[data-f='equipamento']").count() == 0 and await sheet.locator(".sheet-actions .btn.primary").is_disabled(), "Manter: no Cômodo, no Equipamento, nothing to apply")
         await sheet.screenshot(path=f"{SP}/shots/rvb-lote-onde.png")
-        await segb.nth(2).click(); await pg.wait_for_timeout(300)
+        await secb.nth(2).click(); await pg.wait_for_timeout(300)
         check(await sheet.locator(".field[data-f='comodo']").count() == 1 and await sheet.locator(".field[data-f='equipamento']").count() == 1 and "Bens" not in await a.evaluate(PICKS), "Casa: the rooms of the house and the equipment")
-        await segb.nth(3).click(); await pg.wait_for_timeout(300)
+        await secb.nth(3).click(); await pg.wait_for_timeout(300)
         check(await sheet.locator(".field[data-f='comodo']").count() == 0 and await sheet.locator(".field[data-f='equipamento']").count() == 1, "Bens: only the equipment (the bens)")
-        await segb.nth(1).click(); await pg.wait_for_timeout(300)
+        await secb.nth(1).click(); await pg.wait_for_timeout(300)
         check(await sheet.locator(".field[data-f='comodo'], .field[data-f='equipamento']").count() == 0 and await sheet.locator(".sheet-actions .btn.primary").is_enabled(), "Nenhum: no fields, and it can be applied")
         await sheet.locator(".sheet-actions .btn.primary").click(); await pg.wait_for_timeout(1500)
         st = stored()

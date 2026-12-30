@@ -115,7 +115,7 @@ class CloudflareList:
             return False
         self._kept = (now, fresh)
         try:
-            safe_files.gravar(self.path, json.dumps({"em": now, "redes": [str(n) for n in fresh]}), 0o600)
+            safe_files.write(self.path, json.dumps({"em": now, "redes": [str(n) for n in fresh]}), 0o600)
         except OSError as e:
             self.log("Redes da Cloudflare: não guardei a lista:", e)
         if set(fresh) != set(current):

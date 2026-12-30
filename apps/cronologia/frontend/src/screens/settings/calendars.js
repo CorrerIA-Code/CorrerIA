@@ -3,7 +3,7 @@ import { html, nothing, repeat, live } from "../../../vendor/lit-all.min.js";
 import { colorPicker } from "../../shared/look.js";
 import { foldText } from "../../../../rootfs/app/services/kinds.js";
 import { offFold } from "../../components/off-fold.js";
-import { corPessoa } from "../family/calendar-owners.js";
+import { personColor } from "../family/calendar-owners.js";
 import { PALETTE, colorById, colorVars } from "../../helpers/util.js";
 import { icon } from "../../core/keys.js";
 
@@ -11,10 +11,10 @@ export const CalendarsScreen = (Base) => class extends Base {
   // ---------- Agendas
 
   /** Mais › Calendários: every calendar (name, color, show/hide), where new events go, adding calendars. */
-  _renderCalendarsTab(lado = nothing) {
-    const todos = this._cals();
-    // O Procurar (o BuscaMixin), pelo nome, o nome de antes, o dono, a integração e o id
-    const cals = todos.filter((c) => this._casa("cals", c.name, c.origName || "", this._donosCal().get(c.id) || "", c.group || "", c.id));
+  _renderCalendarsTab(side = nothing) {
+    const allItems = this._cals();
+    // O Procurar (o SearchMixin), pelo nome, o nome de antes, o dono, a integração e o id
+    const cals = allItems.filter((c) => this._matches("cals", c.name, c.origName || "", this._calOwners().get(c.id) || "", c.group || "", c.id));
     // each group of calendars (an integration, like Google Agenda) in its card; its hidden ones last in it, folded under Ocultos (inside the card of
     // their group, no longer a card of their own)
     const groups = [];
@@ -30,12 +30,12 @@ export const CalendarsScreen = (Base) => class extends Base {
       <button class="tile" @click=${() => this._openCalSheet(c)} aria-label="Personalizar ${c.name}">${icon(c.icon)}</button>
       <button class="grow" data-abre style="text-align:left" @click=${() => this._openCalSheet(c)}>
         <div class="label">${c.name}</div>
-        <div class="hint">${[this._donosCal().get(c.id) ? `de ${this._donosCal().get(c.id)}` : "", c.device, errors.get(c.id) ? "não carregou" : c.unavailable ? "indisponível" : c.canCreate ? (c.canUpdate ? "cria e edita" : "cria eventos") : "só leitura"].filter(Boolean).join(" · ")}</div>
+        <div class="hint">${[this._calOwners().get(c.id) ? `de ${this._calOwners().get(c.id)}` : "", c.device, errors.get(c.id) ? "não carregou" : c.unavailable ? "indisponível" : c.canCreate ? (c.canUpdate ? "cria e edita" : "cria eventos") : "só leitura"].filter(Boolean).join(" · ")}</div>
       </button>
       <span class="abre-sep" aria-hidden="true"></span><label class="switch"><input type="checkbox" switch role="switch" .checked=${live(!c.hidden)} @change=${(e) => this._saveCalPrefs(c.id, { hidden: e.target.checked ? null : true })} aria-label="Mostrar ${c.name}" /><span class="track"></span></label>
     </div>`;
     return html`
-      ${todos.length ? this._buscaCampo("cals", "Procurar nos calendários", !cals.length, lado) : nothing}
+      ${allItems.length ? this._searchField("cals", "Procurar nos calendários", !cals.length, side) : nothing}
       ${groups.map(
         (g) => html`<div class="panel" data-resultados>
           ${this._secHead("calendar-days", g.label)}
@@ -77,7 +77,7 @@ export const CalendarsScreen = (Base) => class extends Base {
   }
 
   _openCalSheet(c) {
-    this._openSheet("calendar", { id: c.id, name: c.colorId || c.name !== c.origName ? c.name : "", color: c.colorId, hidden: c.hidden, avisa: c.avisa, dono: this._donosCal().get(c.id) || "" });
+    this._openSheet("calendar", { id: c.id, name: c.colorId || c.name !== c.origName ? c.name : "", color: c.colorId, hidden: c.hidden, avisa: c.avisa, dono: this._calOwners().get(c.id) || "" });
   }
 
   async _saveCalSheet() {
@@ -88,12 +88,12 @@ export const CalendarsScreen = (Base) => class extends Base {
     if ((await this._saveCalPrefs(f.id, { name: name && name !== c.origName ? name : null, color: f.color || null, hidden: f.hidden ? true : null, ...(f.avisa !== c.avisa ? { avisa: f.avisa } : {}) })) === false) return;
     // De quem é o calendário: o `cal` da pessoa (o mesmo de Mais › Avisos › Pessoas e pets); quem era o dono fica sem calendário (`cal: false`),
     // senão continuaria dono pelo nome
-    const antes = this._donosCal().get(f.id) || "";
-    if (c.canCreate && foldText(f.dono || "") !== foldText(antes)) {
+    const before = this._calOwners().get(f.id) || "";
+    if (c.canCreate && foldText(f.dono || "") !== foldText(before)) {
       const people = { ...(this._app("people", null) || {}) };
-      const chave = (n) => Object.keys(people).find((k) => foldText(k) === foldText(n)) || n;
-      if (antes) people[chave(antes)] = { ...(people[chave(antes)] || {}), cal: false };
-      if (f.dono) people[chave(f.dono)] = { ...(people[chave(f.dono)] || {}), cal: f.id };
+      const key = (n) => Object.keys(people).find((k) => foldText(k) === foldText(n)) || n;
+      if (before) people[key(before)] = { ...(people[key(before)] || {}), cal: false };
+      if (f.dono) people[key(f.dono)] = { ...(people[key(f.dono)] || {}), cal: f.id };
       if ((await this._saveAppPrefs({ people })) === false) return;
     }
     this._closeSheet();
@@ -115,7 +115,7 @@ export const CalendarsScreen = (Base) => class extends Base {
         <span class="flabel">Nome no CronologIA</span>
         <input type="text" maxlength="60" .value=${f.name} placeholder=${c.origName} @input=${(e) => this._setForm({ name: e.target.value })} />
       </label>
-      ${this._renderCalDono(c)}
+      ${this._renderCalOwner(c)}
       <div class="field">
         <span class="flabel">Cor</span>
         ${colorPicker({ palette: PALETTE, value: color.id, rotulo: "Cor", onPick: (id) => this._setForm({ color: id }) })}
@@ -143,14 +143,14 @@ export const CalendarsScreen = (Base) => class extends Base {
   }
 
   /** De quem é o calendário (só nos que aceitam eventos novos): as pessoas, sem os pets, e Ninguém. */
-  _renderCalDono(c) {
-    const pessoas = ((this._ix && this._ix().people) || []).filter((p) => !p.pet);
-    if (!c.canCreate || !pessoas.length) return nothing;
+  _renderCalOwner(c) {
+    const peopleList = ((this._ix && this._ix().people) || []).filter((p) => !p.pet);
+    if (!c.canCreate || !peopleList.length) return nothing;
     const f = this._form;
-    const bt = (nome, label, av) => html`<button class="pick person ${nome ? "list" : ""} ${foldText(f.dono || "") === foldText(nome) ? "on" : ""}" style=${corPessoa(this, nome)} @click=${() => this._setForm({ dono: nome })}><span class="avatar sm">${av}</span><span>${label}</span></button>`;
+    const bt = (name, label, av) => html`<button class="pick person ${name ? "list" : ""} ${foldText(f.dono || "") === foldText(name) ? "on" : ""}" style=${personColor(this, name)} @click=${() => this._setForm({ dono: name })}><span class="avatar sm">${av}</span><span>${label}</span></button>`;
     return html`<div class="field cal-dono">
       <span class="flabel">De quem</span>
-      <div class="chip-row">${pessoas.map((p) => bt(p.name, p.name, p.name.trim().charAt(0).toUpperCase()))}${bt("", "Ninguém", icon("users"))}</div>
+      <div class="chip-row">${peopleList.map((p) => bt(p.name, p.name, p.name.trim().charAt(0).toUpperCase()))}${bt("", "Ninguém", icon("users"))}</div>
     </div>`;
   }
 };

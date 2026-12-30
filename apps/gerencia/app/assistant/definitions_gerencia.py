@@ -11,9 +11,9 @@ from services import emergency_fund
 from services import due_notices
 
 
-MAX_PERIODO = 400   # dias de uma busca de lançamentos
-MAX_LISTA = 1000
-TIPOS_INV = {  # tipo: (nome, indexador, taxa, liquidez) — os padrões do app (TIPOS na tela), menos os bens
+MAX_PERIOD = 400   # dias de uma busca de lançamentos
+MAX_LIST = 1000
+INV_KINDS = {  # tipo: (nome, indexador, taxa, liquidez) — os padrões do app (TIPOS na tela), menos os bens
     "cdb": ("CDB", "cdi_pct", 100, "vencimento"), "lci": ("LCI/LCA", "cdi_pct", 90, "vencimento"),
     "tesouro": ("Tesouro", "selic_mais", 0, "diaria"), "poupanca": ("Poupança", "poupanca", 0, "diaria"),
     "caixinha": ("Caixinha", "cdi_pct", 100, "diaria"), "fundo": ("Fundo", "cdi_pct", 100, "diaria"),
@@ -21,22 +21,22 @@ TIPOS_INV = {  # tipo: (nome, indexador, taxa, liquidez) — os padrões do app 
     "dinheiro": ("Dinheiro", "parado", 0, "diaria"), "previdencia": ("Previdência", "cdi_pct", 95, "vencimento"),
     "outro": ("Outro", "pre", 12, "vencimento"),
 }
-INDEXADORES = {"cdi_pct": "% do CDI", "cdi_mais": "CDI + taxa ao ano", "pre": "prefixado (taxa ao ano)", "ipca_mais": "IPCA + taxa ao ano",
+INDEXERS = {"cdi_pct": "% do CDI", "cdi_mais": "CDI + taxa ao ano", "pre": "prefixado (taxa ao ano)", "ipca_mais": "IPCA + taxa ao ano",
                "selic_mais": "Selic + taxa ao ano", "poupanca": "poupança", "estimado": "estimado (taxa ao ano)", "parado": "sem rendimento"}
-CORES_BANCO = ["#62B5FF", "#B99BFF", "#4ED3A6", "#FFA23E", "#FF77A9", "#F2C14E", "#FF8A65", "#3CCBDA", "#FF5A4F", "#8F9BFF", "#8BD45F", "#B5B9C2"]  # A paleta da família
-INSTRUCOES = ("GerencIA: as finanças da casa (caixa, contas a pagar, cartões e faturas, investimentos e patrimônio). Valores em "
+BANK_COLORS = ["#62B5FF", "#B99BFF", "#4ED3A6", "#FFA23E", "#FF77A9", "#F2C14E", "#FF8A65", "#3CCBDA", "#FF5A4F", "#8F9BFF", "#8BD45F", "#B5B9C2"]  # A paleta da família
+INSTRUCTIONS = ("GerencIA: as finanças da casa (caixa, contas a pagar, cartões e faturas, investimentos e patrimônio). Valores em "
               "reais e datas no formato AAAA-MM-DD. Comece por gerencia_resumo; os ids que ele mostra servem nas outras "
               "ferramentas. Uma conta que já está em contas a pagar (fixo ou fatura) se paga com gerencia_marcar_pago, não se "
               "lança de novo. As faturas e contas que chegaram por e-mail (e as fotos e PDFs mandados pelo WhatsApp) e esperam a "
               "conferência estão em gerencia_faturas_do_email. Antes de gravar, diga à pessoa o que vai ser feito.")
 
 
-class ErroFerramenta(ValueError):
+class ToolError(ValueError):
     pass
 
 
-def _obj(props, obrig=()):
-    return {"type": "object", "properties": props, "required": list(obrig), "additionalProperties": False}
+def _obj(props, required=()):
+    return {"type": "object", "properties": props, "required": list(required), "additionalProperties": False}
 
 
 _DATA = {"type": "string", "description": "AAAA-MM-DD"}
@@ -45,34 +45,34 @@ _TAX = {"aplicado_em": {"type": "string", "description": "AAAA-MM-DD: o dia da a
         "aliquota": {"type": "number", "minimum": 0, "maximum": investment_tax.MAX_RATE, "description": "Só se a pessoa disser outra: a alíquota do imposto de renda, em %. Sem ela, vale a da tabela."}}
 # O O que é e o Site do formulário, também pela IA. De qual cartão da conta o benefício vem (a sala VIP do crédito), como o Quais cartões da
 # tela
-_CARTOES_BEN = {"type": "array", "items": {"type": "string", "enum": ["debito", "credito"]},
+_BEN_CARDS = {"type": "array", "items": {"type": "string", "enum": ["debito", "credito"]},
                 "description": "Só com a origem num banco: de quais cartões da conta vem (debito, credito); vazio, nenhum."}
-_GARANTIA_BEN = {"type": "integer", "minimum": 1, "maximum": 120,
+_ASSET_WARRANTY = {"type": "integer", "minimum": 1, "maximum": 120,
                  "description": "Só numa garantia estendida de um cartão: até quantos meses ela soma à do fabricante (padrão 12). O InventarIA usa."}
-_DESC_BEN = {"type": "string", "description": "O que é, para que serve e como usar, em uma ou duas frases (até 200 letras), como "
+_ASSET_DESC = {"type": "string", "description": "O que é, para que serve e como usar, em uma ou duas frases (até 200 letras), como "
                                               "«Saldo da carteira do Google Play para comprar apps, jogos e assinaturas na loja»."}
 _SITE_BEN = {"type": "string", "description": "O site oficial (https://…), se souber; vazio tira."}
 _ID = {"type": "string", "description": "O id do lançamento (de gerencia_lancamentos, gerencia_resumo ou gerencia_contas_a_pagar)."}
 # O Abate no imposto, no lançamento e no fixo
-_ACOES_REEMB = ("marcar", "pedi", "caiu", "nao_volta", "reabrir", "tirar")
+_REFUND_ACTIONS = ("marcar", "pedi", "caiu", "nao_volta", "reabrir", "tirar")
 _DIVIDE = {"dividir_com": {"type": "string", "description": "Só numa despesa, com o Dividir gastos ligado: o nome de quem divide; vazio tira a divisão."},
            "parte_de_quem_divide": {"type": "string", "description": "Com o dividir_com: metade (padrão), tudo ou o valor em reais."},
            "quem_pagou": {"type": "string", "description": "Com o dividir_com: só se não foi a pessoa da conta."}}
-_ABATE = {"abate_no_imposto": {"type": "boolean", "description": "Só numa despesa de Saúde ou de Educação: entra no relatório do Imposto de renda. O CPF ou CNPJ de quem recebeu, só na tela."},
+_WRITE_OFF = {"abate_no_imposto": {"type": "boolean", "description": "Só numa despesa de Saúde ou de Educação: entra no relatório do Imposto de renda. O CPF ou CNPJ de quem recebeu, só na tela."},
           "gasto_de": {"type": "string", "description": "Com o abate_no_imposto: de quem é o gasto (quem se tratou ou estudou)."}}
-_GRATIS = {"teste_gratis": {"type": "boolean", "description": "Só num gasto: a pessoa está no teste grátis, e a data é o dia em que ele acaba e a primeira cobrança. "
+_FREE = {"teste_gratis": {"type": "boolean", "description": "Só num gasto: a pessoa está no teste grátis, e a data é o dia em que ele acaba e a primeira cobrança. "
                                                              "O GerencIA avisa 3 dias antes e na véspera. false: a pessoa vai ficar com a assinatura."},
            "link_para_cancelar": {"type": "string", "description": "Com o teste_gratis: o endereço da página para cancelar."}}
 _FDS = {"type": "string", "enum": ["mantem", "seguinte", "anterior"],
         "description": "Se o dia cai num sábado, domingo ou feriado nacional: mantem (o dia mesmo, o padrão), seguinte (o dia útil "
                        "seguinte) ou anterior (o dia útil anterior)."}
-_LIMITE_CAT = {"type": "number", "minimum": 0, "description": "O Limite por mês da categoria de gasto, em reais: o Agora avisa quando os gastos chegam a 90%."}
+_CAT_LIMIT = {"type": "number", "minimum": 0, "description": "O Limite por mês da categoria de gasto, em reais: o Agora avisa quando os gastos chegam a 90%."}
 # Em que gasto a categoria conta nos indicadores do CorrerIA (o orçamento × realizado com o EconomIA)
-_INDICADOR = {"type": "string", "enum": ["automatico", "mercado", "farmacia", "combustivel", "nenhum"],
+_INDICATOR = {"type": "string", "enum": ["automatico", "mercado", "farmacia", "combustivel", "nenhum"],
               "description": "Em que gasto a categoria conta nos indicadores do CorrerIA: automatico (pelo nome da categoria e, senão, "
                              "pela descrição do gasto), mercado, farmacia, combustivel ou nenhum."}
-_FIXO = {"type": "string", "description": "O id do fixo (r-...; em gerencia_cadastros) ou o de um mês dele (v:r-...:AAAA-MM)."}
-FERRAMENTAS = [
+_RECURRING = {"type": "string", "description": "O id do fixo (r-...; em gerencia_cadastros) ou o de um mês dele (v:r-...:AAAA-MM)."}
+TOOLS = [
     {"nome": "resumo", "titulo": "Resumo das finanças", "grava": False,
      "descricao": "Visão geral de hoje: contas no banco e cartões, saldo do caixa e o movimento do mês, contas a pagar (atrasadas "
                   "e dos próximos 45 dias), lançamentos dos últimos 45 dias, fixos, investimentos, patrimônio e as categorias. "
@@ -93,7 +93,7 @@ FERRAMENTAS = [
                       "categoria": {"type": "string", "description": "Id ou nome da categoria."},
                       "tipo": {"type": "string", "enum": ["despesa", "receita"]},
                       "conta": {"type": "string", "description": "Id ou nome do banco/conta."},
-                      "limite": {"type": "integer", "minimum": 1, "maximum": MAX_LISTA, "description": "Padrão: 200."}})},
+                      "limite": {"type": "integer", "minimum": 1, "maximum": MAX_LIST, "description": "Padrão: 200."}})},
     {"nome": "comparar_meses", "titulo": "Comparar meses", "grava": False,
      "descricao": "Os gastos por categoria de um mês contra outro (sem mês, o atual contra o anterior), com o que mais subiu "
                   "primeiro. No mês atual, os dois vão só até o dia de hoje, para a comparação ser justa.",
@@ -120,7 +120,7 @@ FERRAMENTAS = [
      "entrada": _obj({"graficos": {"type": "boolean", "description": "true: junta os números de cada gráfico (para uma análise)."},
                       "ano": {"type": "integer", "description": "Só o resumo daquele ano, como 2026."},
                       "dinheiro": {"type": "boolean", "description": "Com o ano: true traz também os valores em reais."}})},
-    {"nome": "cotas", "titulo": "Cotas das integrações", "grava": False,
+    {"nome": "cotas", "titulo": "Limites das integrações", "grava": False,
      "descricao": "Quanto da cota gratuita das APIs configuradas no GerencIA já foi usado (brapi.dev).",
      "entrada": _obj({})},
     {"nome": "conta_de_luz", "titulo": "Conta de luz pelo consumo", "grava": False,
@@ -220,7 +220,7 @@ FERRAMENTAS = [
     {"nome": "avista_ou_parcelado", "titulo": "À vista ou parcelado", "grava": False,
      "descricao": "Diz se uma compra sai melhor à vista ou parcelada, com o que o dinheiro da casa renderia até pagar as parcelas, e se à vista o mês "
                   "fecha no vermelho. Não lança nada. Use para \"1.850 à vista ou 10 de 200?\".",
-     "entrada": _obj({"preco_a_vista": {"type": "number"}, "parcelas": {"type": "integer", "minimum": cash_or_installments.VEZES[0], "maximum": cash_or_installments.VEZES[1]},
+     "entrada": _obj({"preco_a_vista": {"type": "number"}, "parcelas": {"type": "integer", "minimum": cash_or_installments.TIMES[0], "maximum": cash_or_installments.TIMES[1]},
                       "valor_da_parcela": {"type": "number"}, "total_parcelado": {"type": "number", "description": "Quando a pessoa disser o total, no lugar do valor da parcela."}},
                      ["preco_a_vista", "parcelas"])},
     {"nome": "acerto", "titulo": "Quem deve a quem", "grava": False,
@@ -266,7 +266,7 @@ FERRAMENTAS = [
      "entrada": _obj({"mes": {"type": "string", "description": "AAAA-MM. Padrão: o mês de agora."}})},
     # O que o manual (o DOCS.md) diz, sem IA
     {"nome": "como_usar", "titulo": "Como usar o GerencIA", "grava": False,
-     "descricao": chat.MANUAL.descricao(),
+     "descricao": chat.MANUAL.description(),
      "entrada": _obj({"pergunta": {"type": "string", "description": "O que a pessoa quer fazer, nas palavras dela."}}, ["pergunta"])},
     {"nome": "conferir_agora", "titulo": "Conferir agora", "grava": True,
      "descricao": "Manda o GerencIA conferir de novo, agora, em segundo plano (os botões Conferir e Atualizar da tela): o_que dicas (os preços "
@@ -311,14 +311,14 @@ FERRAMENTAS = [
                       "parcelas": {"type": "integer", "minimum": 2, "maximum": 120},
                       "parcela_atual": {"type": "integer", "minimum": 1, "maximum": 120},
                       "pago": {"type": "boolean"},
-                      **_ABATE, **_DIVIDE, "obs": {"type": "string"}}, ["tipo", "descricao", "valor"])},
+                      **_WRITE_OFF, **_DIVIDE, "obs": {"type": "string"}}, ["tipo", "descricao", "valor"])},
     {"nome": "editar_lancamento", "titulo": "Editar lançamento", "grava": True,
      "descricao": "Muda um lançamento (só o que vier). Num fixo, muda só o daquele mês. O valor deste mês da conta de luz, "
                   "com a Conta de luz ligada, vem do consumo: só muda junto com o pago.",
      "entrada": _obj({"id": _ID, "descricao": {"type": "string"}, "valor": {"type": "number", "exclusiveMinimum": 0}, "data": _DATA,
                       "categoria": {"type": "string"}, "conta": {"type": "string", "description": "Id ou nome; vazio tira a conta."},
                       "cartao": {"type": "boolean"}, "pago": {"type": "boolean"},
-                      **_ABATE, **_DIVIDE, "obs": {"type": "string"}}, ["id"])},
+                      **_WRITE_OFF, **_DIVIDE, "obs": {"type": "string"}}, ["id"])},
     # O Alterar do Caixa › Selecionar
     {"nome": "alterar_lancamentos", "titulo": "Alterar vários lançamentos", "grava": True,
      "descricao": "Muda de uma vez a categoria e/ou a situação (pago ou a pagar; numa receita, recebido ou a receber) de vários "
@@ -350,7 +350,7 @@ FERRAMENTAS = [
                       "resgate": {"type": "number", "exclusiveMinimum": 0},
                       "quantidade": {"type": "number", "exclusiveMinimum": 0, "description": "Num papel da bolsa (com código) ou num fundo (com cnpj): quantas ações ou cotas a "
                                                                                            "pessoa tem agora. O valor é a quantidade vezes a cotação."},
-                      "tipo": {"type": "string", "enum": [k for k in TIPOS_INV if k != "dinheiro"]}, **_TAX,
+                      "tipo": {"type": "string", "enum": [k for k in INV_KINDS if k != "dinheiro"]}, **_TAX,
                       "aliquota_da_tabela": {"type": "boolean", "description": "true: volta a valer a alíquota da tabela."}}, ["id"])},
     # O Transferir e o Apagar da ficha
     {"nome": "transferir_investimento", "titulo": "Transferir entre investimentos", "grava": True, "apaga": True,
@@ -368,8 +368,8 @@ FERRAMENTAS = [
      "descricao": "Cadastra um investimento. Sem rendimento, o padrão do tipo (CDB: 100% do CDI). de_quem vazio: da própria "
                   "pessoa; com um nome, de outra pessoa (fica fora do patrimônio dela).",
      "entrada": _obj({"nome": {"type": "string"}, "valor": {"type": "number", "minimum": 0, "description": "O valor de hoje."},
-                      "tipo": {"type": "string", "enum": list(TIPOS_INV)}, "banco": {"type": "string", "description": "O nome do banco ou corretora."},
-                      "indexador": {"type": "string", "enum": list(INDEXADORES)},
+                      "tipo": {"type": "string", "enum": list(INV_KINDS)}, "banco": {"type": "string", "description": "O nome do banco ou corretora."},
+                      "indexador": {"type": "string", "enum": list(INDEXERS)},
                       "taxa": {"type": "number", "description": "Pelo indexador: 110 (% do CDI), 6.5 (IPCA + 6,5% a.a.), 13 (prefixado)."},
                       "vencimento": _DATA, "liquidez": {"type": "string", "enum": ["diaria", "vencimento"]},
                       "de_quem": {"type": "string"}, **_TAX,
@@ -399,20 +399,20 @@ FERRAMENTAS = [
     {"nome": "editar_fixo", "titulo": "Mudar um fixo", "grava": True,
      "descricao": "Muda um fixo de agora em diante (o valor, a descrição, o dia, o fim de semana, a categoria, a conta): os meses que ainda não foram "
                   "lançados seguem o novo; os já lançados ficam como foram. O abate_no_imposto vale para todos os meses do fixo. Para mudar só um mês, use gerencia_editar_lancamento.",
-     "entrada": _obj({"id": _FIXO, "descricao": {"type": "string"}, "valor": {"type": "number", "exclusiveMinimum": 0},
+     "entrada": _obj({"id": _RECURRING, "descricao": {"type": "string"}, "valor": {"type": "number", "exclusiveMinimum": 0},
                       "dia": {"type": "integer", "minimum": 1, "maximum": 31}, "fim_de_semana": _FDS,
                       "categoria": {"type": "string"},
-                      "conta": {"type": "string", "description": "Id ou nome; vazio tira a conta."}, "cartao": {"type": "boolean"}, **_ABATE, **_DIVIDE, **_GRATIS}, ["id"])},
+                      "conta": {"type": "string", "description": "Id ou nome; vazio tira a conta."}, "cartao": {"type": "boolean"}, **_WRITE_OFF, **_DIVIDE, **_FREE}, ["id"])},
     {"nome": "encerrar_fixo", "titulo": "Encerrar ou apagar um fixo", "grava": True, "apaga": True,
      "descricao": "Para um fixo a partir de um mês: o que foi lançado antes continua, e os meses dali em diante que não foram pagos "
                   "saem. Com apagar_tudo, apaga o fixo e tudo o que ele já lançou (como o Apagar fixo da tela). É também o «cancelei» de um teste grátis. "
                   "A resposta diz como desfazer.",
-     "entrada": _obj({"id": _FIXO, "a_partir": {"type": "string", "description": "AAAA-MM; sem ele, o mês de hoje."},
+     "entrada": _obj({"id": _RECURRING, "a_partir": {"type": "string", "description": "AAAA-MM; sem ele, o mês de hoje."},
                       "apagar_tudo": {"type": "boolean"}}, ["id"])},
     {"nome": "reabrir_fixo", "titulo": "Voltar um fixo encerrado", "grava": True,
      "descricao": "Um fixo encerrado volta a valer todo mês, com o valor de antes: desfaz o gerencia_encerrar_fixo. Só o encerrado; o apagado com "
                   "apagar_tudo não volta.",
-     "entrada": _obj({"id": _FIXO}, ["id"])},
+     "entrada": _obj({"id": _RECURRING}, ["id"])},
     {"nome": "usar_beneficio", "titulo": "Usar um benefício ou resgatar milhas", "grava": True,
      "descricao": "Anota o uso de um benefício de Mais › Benefícios (sala VIP, crédito, cupom...: os de gerencia_resumo): numa "
                   "contagem desconta 1 (ou a quantidade), num saldo desconta o valor; num programa de milhas, as milhas resgatadas.",
@@ -434,8 +434,8 @@ FERRAMENTAS = [
                       "cada": {"type": "integer", "minimum": 1, "maximum": 365, "description": "Com renova dias ou meses: de quantos em quantos (até 365 dias ou 120 meses; 24 meses = a cada 2 anos)."},
                       "validade": {"type": "string", "description": "AAAA-MM-DD: até quando vale (se tiver)."},
                       "origem": {"type": "string", "description": "De onde vem, se vier de um banco ou de um fixo cadastrado: o nome dele."},
-                      "cartoes": _CARTOES_BEN, "garantia_meses": _GARANTIA_BEN,
-                      "observacao": {"type": "string"}, "descricao": _DESC_BEN, "site": _SITE_BEN}, ["nome", "tipo", "descricao"])},
+                      "cartoes": _BEN_CARDS, "garantia_meses": _ASSET_WARRANTY,
+                      "observacao": {"type": "string"}, "descricao": _ASSET_DESC, "site": _SITE_BEN}, ["nome", "tipo", "descricao"])},
     {"nome": "editar_beneficio", "titulo": "Mudar ou apagar um benefício", "grava": True, "apaga": True,
      "descricao": "Muda um benefício de Mais › Benefícios (o nome, o total, a moeda, quando renova, a validade, a observação, o que é "
                   "e o site, os cartões da conta) ou apaga (apagar true). Para anotar um uso, é o gerencia_usar_beneficio.",
@@ -443,7 +443,7 @@ FERRAMENTAS = [
                       "total": {"type": "number", "exclusiveMinimum": 0}, "moeda": {"type": "string", "enum": ["BRL", "USD"]},
                       "renova": {"type": "string", "enum": ["mes", "ano", "dias", "meses", "nunca"]}, "cada": {"type": "integer", "minimum": 1, "maximum": 365, "description": "Com renova dias ou meses: de quantos em quantos (até 365 dias ou 120 meses; 24 meses = a cada 2 anos)."},
                       "validade": {"type": "string", "description": "AAAA-MM-DD; vazio tira."}, "observacao": {"type": "string"},
-                      "cartoes": _CARTOES_BEN, "garantia_meses": _GARANTIA_BEN, "descricao": _DESC_BEN, "site": _SITE_BEN, "apagar": {"type": "boolean"}}, ["beneficio"])},
+                      "cartoes": _BEN_CARDS, "garantia_meses": _ASSET_WARRANTY, "descricao": _ASSET_DESC, "site": _SITE_BEN, "apagar": {"type": "boolean"}}, ["beneficio"])},
     {"nome": "nova_meta", "titulo": "Nova oportunidade de benefício", "grava": True,
      "descricao": "Cadastra uma oportunidade em Mais › Benefícios: o que a pessoa ganha se chegar a um valor. tipo investido (ter "
                   "tanto investido numa conta), gasto (gastar tanto pela conta por mês, por ano ou em tantos meses: todo gasto da conta, ou só no débito, "
@@ -480,21 +480,21 @@ FERRAMENTAS = [
                       "saldo": {"type": "integer", "minimum": 0}}, ["beneficio", "saldo"])},
     {"nome": "nova_categoria", "titulo": "Nova categoria", "grava": True,
      "descricao": "Cria uma categoria de gasto (despesa) ou de recebimento (receita), com uma cor da paleta.",
-     "entrada": _obj({"nome": {"type": "string"}, "tipo": {"type": "string", "enum": ["despesa", "receita"]}, "limite": _LIMITE_CAT}, ["nome", "tipo"])},
+     "entrada": _obj({"nome": {"type": "string"}, "tipo": {"type": "string", "enum": ["despesa", "receita"]}, "limite": _CAT_LIMIT}, ["nome", "tipo"])},
     {"nome": "editar_categoria", "titulo": "Mudar ou apagar categoria", "grava": True, "apaga": True,
      "descricao": "Muda o nome, a cor, o Limite por mês ou o «No CorrerIA» (indicador) de uma categoria, ou apaga (os lançamentos dela ficam sem categoria). As categorias de "
                   "agora estão em gerencia_cadastros.",
      "entrada": _obj({"categoria": {"type": "string", "description": "O id ou o nome."}, "tipo": {"type": "string", "enum": ["despesa", "receita"], "description": "Só se há duas com o mesmo nome."},
-                      "nome": {"type": "string", "description": "O nome novo."}, "cor": {"type": "string", "enum": [c[0] for c in calc.CORES_APP]},
-                      "limite": dict(_LIMITE_CAT, description=_LIMITE_CAT["description"] + " 0 tira o limite."),
-                      "indicador": _INDICADOR, "apagar": {"type": "boolean"}}, ["categoria"])},
+                      "nome": {"type": "string", "description": "O nome novo."}, "cor": {"type": "string", "enum": [c[0] for c in calc.APP_COLORS]},
+                      "limite": dict(_CAT_LIMIT, description=_CAT_LIMIT["description"] + " 0 tira o limite."),
+                      "indicador": _INDICATOR, "apagar": {"type": "boolean"}}, ["categoria"])},
     {"nome": "editar_banco", "titulo": "Mudar banco ou conta", "grava": True,
      "descricao": "Muda o nome, a cor ou a observação de um banco e, numa conta dele, de quem é, os dias da fatura do cartão, o "
                   "limite, os cartões adicionais (a lista inteira de agora; vazia tira todos) e o cartão global de débito ou de "
                   "crédito (a moeda, ou nenhum; e para quem é o adicional dele). Apagar um banco ou uma conta, só pela tela (Mais › Bancos).",
      "entrada": _obj({"banco": {"type": "string", "description": "O id ou o nome do banco."}, "nome": {"type": "string", "description": "O nome novo do banco."},
                       "codigo": {"type": "string", "description": "O código oficial do banco (260, 001; vazio tira)."},
-                      "cor": {"type": "string", "enum": [c[0] for c in calc.CORES_APP]}, "obs": {"type": "string"},
+                      "cor": {"type": "string", "enum": [c[0] for c in calc.APP_COLORS]}, "obs": {"type": "string"},
                       "conta": {"type": "string", "description": "O id da conta ou de quem é (só para mudar a conta; com uma conta só, não precisa)."},
                       "pessoa": {"type": "string", "description": "De quem a conta passa a ser."},
                       "cartao_de_credito": {"type": "boolean"}, "fecha_dia": {"type": "integer", "minimum": 1, "maximum": 31},
@@ -557,16 +557,16 @@ FERRAMENTAS = [
                   "fim) ou os investimentos (7 dias antes e no dia). Quem recebe é escolhido na tela. Só com o assunto, ou sem nada, diz como está.",
      "entrada": _obj({"assunto": {"type": "string", "enum": ["contas", "investimentos"]}, "ligado": {"type": "boolean"},
                       "horario": {"type": "string", "description": "Só nas contas: HH:MM (09:00)."},
-                      "dias_antes": {"type": "integer", "minimum": 0, "maximum": due_notices.DIAS_ATE, "description": "Só nas contas: quantos dias antes de vencer (0: no dia)."}})},
+                      "dias_antes": {"type": "integer", "minimum": 0, "maximum": due_notices.DAYS_UNTIL, "description": "Só nas contas: quantos dias antes de vencer (0: no dia)."}})},
     {"nome": "guardar_contas_do_ano", "titulo": "Ajustar as contas do ano", "grava": True,
      "descricao": "Diz em qual investimento fica o dinheiro guardado para as contas do ano e quais entradas de uma vez por ano, como o 13º, "
                   "ajudam a pagar. Os ids estão em gerencia_contas_do_ano e gerencia_investimentos.",
      "entrada": _obj({"investimento": {"type": "string", "description": "Id do investimento, ou nenhum."},
-                      "entradas": {"type": "array", "items": {"type": "string"}, "maxItems": yearly_bills.ENTRADAS_MAX,
+                      "entradas": {"type": "array", "items": {"type": "string"}, "maxItems": yearly_bills.INPUTS_MAX,
                                    "description": "A lista completa dos fixos de recebimento que contam (id ou nome); vazia, nenhum."}})},
     {"nome": "meta_da_reserva", "titulo": "Mudar a meta da reserva", "grava": True,
      "descricao": "Diz quantos meses de gasto a casa quer ter guardados na reserva.",
-     "entrada": _obj({"meses": {"type": "integer", "minimum": 1, "maximum": emergency_fund.META_ATE}}, ["meses"])},
+     "entrada": _obj({"meses": {"type": "integer", "minimum": 1, "maximum": emergency_fund.GOAL_UNTIL}}, ["meses"])},
     {"nome": "acertar", "titulo": "Marcar como acertado", "grava": True,
      "descricao": "Marca como acertado tudo o que está aberto entre duas pessoas no Acerto: use quando o dinheiro já foi passado. Veja antes em gerencia_acerto.",
      "entrada": _obj({"quem_deve": {"type": "string"}, "quem_recebe": {"type": "string"}}, ["quem_deve", "quem_recebe"])},
@@ -582,11 +582,11 @@ FERRAMENTAS = [
                   "(antecipacao: o id que gerencia_financiamentos mostra); apagar tira o financiamento. Não paga nada nem mexe no Caixa.",
      "entrada": _obj({"acao": {"type": "string", "enum": ["novo", "editar", "antecipei", "banco", "tirar_antecipacao", "apagar"]},
                       "financiamento": {"type": "string", "description": "O nome ou o id (menos no novo)."}, "nome": {"type": "string"},
-                      "tipo": {"type": "string", "enum": list(financing.TIPOS)},
+                      "tipo": {"type": "string", "enum": list(financing.KINDS)},
                       "valor": {"type": "number", "exclusiveMinimum": 0, "description": "O valor financiado; no antecipei, o valor pago; no banco, quanto falta."},
-                      "juros": {"type": "number", "minimum": 0, "maximum": financing.JUROS_MAX, "description": "A taxa efetiva do contrato, em %."},
+                      "juros": {"type": "number", "minimum": 0, "maximum": financing.INTEREST_MAX, "description": "A taxa efetiva do contrato, em %."},
                       "juros_em": {"type": "string", "enum": ["mes", "ano"], "description": "A taxa é por mês ou por ano (padrão)."},
-                      "parcelas": {"type": "integer", "minimum": 1, "maximum": financing.VEZES_MAX},
+                      "parcelas": {"type": "integer", "minimum": 1, "maximum": financing.TIMES_MAX},
                       "primeira_parcela": {"type": "string", "description": "AAAA-MM-DD."},
                       "diminuem": {"type": "boolean", "description": "true: as parcelas vão diminuindo (SAC, comum na casa). false: todas iguais (Price, comum no carro)."},
                       "corta": {"type": "string", "enum": ["parcelas", "valor"], "description": "No antecipei: cortou parcelas (padrão) ou baixou o valor da parcela."},
@@ -596,12 +596,12 @@ FERRAMENTAS = [
                   "caiu fecha com a entrada do dinheiro (entrada: o id que gerencia_reembolsos mostra) ou, sem ela, lança a entrada (valor, data e conta); "
                   "nao_volta fecha sem dinheiro; reabrir volta atrás; tirar deixa de pedir. O valor quase nunca é igual ao do gasto: antes do caiu, "
                   "confirme com a pessoa qual entrada é.",
-     "entrada": _obj({"acao": {"type": "string", "enum": list(_ACOES_REEMB)},
+     "entrada": _obj({"acao": {"type": "string", "enum": list(_REFUND_ACTIONS)},
                       "id": {"type": "string", "description": "O id do gasto (gerencia_reembolsos ou gerencia_lancamentos)."},
-                      "a_quem": {"type": "string", "enum": list(refund.A_QUEM), "description": "No marcar: quem devolve."},
+                      "a_quem": {"type": "string", "enum": list(refund.TO_WHOM), "description": "No marcar: quem devolve."},
                       "nome": {"type": "string", "description": "No marcar, com pessoa ou outro: o nome de quem devolve."},
                       "espera": {"type": "number", "exclusiveMinimum": 0, "description": "No marcar: quanto deve voltar; sem ele, tudo."},
-                      "prazo_dias": {"type": "integer", "minimum": 0, "maximum": refund.PRAZO_MAX,
+                      "prazo_dias": {"type": "integer", "minimum": 0, "maximum": refund.DUE_DATE_MAX,
                                      "description": "No marcar: em quantos dias depois do pedido o GerencIA avisa (0: não avisa). Sem ele, no plano de saúde vale o prazo da ANS: mande só se o contrato da pessoa diz outro. Nos outros, 30."},
                       "data": {"type": "string", "description": "No pedi, o dia do pedido; no caiu sem entrada, o dia em que entrou. AAAA-MM-DD; vazio: hoje."},
                       "entrada": {"type": "string", "description": "No caiu: o id do recebimento."},
@@ -626,50 +626,50 @@ FERRAMENTAS = [
                       "repete": {"type": "string", "enum": ["mensal", "anual", "meses"], "description": "Padrão: mensal. meses: de tantos em tantos meses, com o cada."},
                       "cada": {"type": "integer", "minimum": 2, "maximum": 120, "description": "Com repete meses: de quantos em quantos meses (24 = a cada 2 anos)."},
                       "fim_de_semana": _FDS,
-                      "categoria": {"type": "string"}, "conta": {"type": "string"}, "cartao": {"type": "boolean"}, **_ABATE, **_DIVIDE, **_GRATIS},
+                      "categoria": {"type": "string"}, "conta": {"type": "string"}, "cartao": {"type": "boolean"}, **_WRITE_OFF, **_DIVIDE, **_FREE},
                      ["tipo", "descricao", "valor", "data"])},
 ]
-POR_NOME = {f["nome"]: f for f in FERRAMENTAS}
+BY_NAME_MAP = {f["nome"]: f for f in TOOLS}
 # A lista segue as chaves, como o toolList do ResolvIA. A ferramenta de um recurso desligado (o recursos do correria.json, server.recursos) sai da
 # lista; o pedido dela continua recusado no servidor. Sem os recursos, todas.
-DO_RECURSO = {"horas": "horas", "lancar_horas": "horas", "apagar_horas": "horas", "nao_trabalhei": "horas", "dicas": "dicas", "dispensar_dica": "dicas",
+OF_FEATURE = {"horas": "horas", "lancar_horas": "horas", "apagar_horas": "horas", "nao_trabalhei": "horas", "dicas": "dicas", "dispensar_dica": "dicas",
               "oportunidades": "oportunidades", "regra_remetente": "email", "sensores_do_aviso_do_banco": "compras", "faturas_do_email": "ia",
               "lancar_fatura_do_email": "ia", "ignorar_fatura_do_email": "ia", "ler_arquivo": "ia",
               "identificar_beneficios": "ia", "procurar_beneficios": "ia", "financiamentos": "financiamentos", "mudar_financiamento": "financiamentos",
               "reembolsos": "reembolsos", "mudar_reembolso": "reembolsos", "procurar_fundo": "fundos"}
 # o que o conferir_agora confere e o que cada um precisa ligado
-CONFERIR = {"dicas": ("os preços das assinaturas", ("ia", "dicas")),
+CHECK = {"dicas": ("os preços das assinaturas", ("ia", "dicas")),
             "oportunidades": ("as taxas e as ofertas de investimento", ("ia", "oportunidades")),
             "promocoes": ("as assinaturas em promoção", ("promocoes",)), "cotacoes": ("os papéis da bolsa", ()),
             "fundos": ("a cota dos fundos de investimento, pela CVM", ("fundos",)),
             "bancos": ("o extrato dos bancos, pelo Open Finance", ("openfinance",)),
             "faturas": ("procurar faturas no e-mail", ("email",))}
-_INSTR_FATURAS = ("As faturas e contas que chegaram por e-mail (e as fotos e PDFs mandados pelo WhatsApp) e esperam a "
+_INSTR_STATEMENTS = ("As faturas e contas que chegaram por e-mail (e as fotos e PDFs mandados pelo WhatsApp) e esperam a "
                   "conferência estão em gerencia_faturas_do_email. ")
 
 
-def _desc_conferir(ops):
-    itens = [f"{o} ({CONFERIR[o][0]})" for o in ops]
+def _check_desc(ops):
+    items = [f"{o} ({CHECK[o][0]})" for o in ops]
     return ("Manda o GerencIA conferir de novo, agora, em segundo plano (os botões Conferir e Atualizar da tela): o_que "
-            + (", ".join(itens[:-1]) + " ou " if len(itens) > 1 else "") + itens[-1]
+            + (", ".join(items[:-1]) + " ou " if len(items) > 1 else "") + items[-1]
             + ". O resultado aparece depois, na ferramenta de leitura de cada um.")
 
 
-def lista(rec=None):
+def item_list(rec=None):
     rec = rec or {}
-    saida = []
-    for f in FERRAMENTAS:
-        if rec.get(DO_RECURSO.get(f["nome"], "")) is False:
+    exit_ = []
+    for f in TOOLS:
+        if rec.get(OF_FEATURE.get(f["nome"], "")) is False:
             continue
         f = dict(f, apaga=bool(f.get("apaga")))
         if f["nome"] == "conferir_agora":
-            ops = [o for o, (_t, precisa) in CONFERIR.items() if all(rec.get(p) is not False for p in precisa)]
-            f["descricao"] = _desc_conferir(ops)
+            ops = [o for o, (_t, needs) in CHECK.items() if all(rec.get(p) is not False for p in needs)]
+            f["descricao"] = _check_desc(ops)
             f["entrada"] = _obj({"o_que": {"type": "string", "enum": ops}}, ["o_que"])
-        saida.append(f)
-    return saida
+        exit_.append(f)
+    return exit_
 
 
-def instrucoes(rec=None):
+def instructions(rec=None):
     """As instruções para o CorrerIA: sem a IA, nada de faturas para conferir."""
-    return INSTRUCOES.replace(_INSTR_FATURAS, "") if (rec or {}).get("ia") is False else INSTRUCOES
+    return INSTRUCTIONS.replace(_INSTR_STATEMENTS, "") if (rec or {}).get("ia") is False else INSTRUCTIONS

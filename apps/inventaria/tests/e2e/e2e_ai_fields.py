@@ -24,14 +24,14 @@ async def body(r, p):
         await pg.wait_for_selector('#p-ai [data-input="ai-search"]', timeout=10000)
         await pg.wait_for_selector('#p-voice [data-input="voice-stt"]', timeout=10000)
         k = f"{size} {scheme}"
-        campos = [await pg.evaluate(GEO, f'[data-input="{x}"]') for x in ("ai-chat", "ai-entity", "ai-search", "voice-stt")]
-        r.eq([c["nome"] for c in campos], ["Para conversar", "Para ler fotos e PDFs", "Para pesquisar na internet", "Fala para texto"], f"{k}: os nomes, na ordem da família")
-        for c in campos:
+        fields = [await pg.evaluate(GEO, f'[data-input="{x}"]') for x in ("ai-chat", "ai-entity", "ai-search", "voice-stt")]
+        r.eq([c["nome"] for c in fields], ["Para conversar", "Para ler fotos e PDFs", "Para pesquisar na internet", "Fala para texto"], f"{k}: os nomes, na ordem da família")
+        for c in fields:
             r.check(c["acima"] and c["alinhado"] and c["ic"] and 0 <= c["perto"] <= 10, f"{k}: {c['nome']}: o nome com o ícone em cima, a caixa embaixo ({c})")
             r.check(c["esq"] and c["larg"] and c["h"] == 50, f"{k}: {c['nome']}: a caixa na largura do conteúdo ({c['w']} de {c['cw']} px), com 50 px")
         r.eq(await pg.locator("#p-ai .sub-box .ot > span").count(), 1, f"{k}: só o estado tem frase embaixo (as dicas de cada IA saíram)")
-        notas = await pg.evaluate("[...document.querySelectorAll('#p-ai .field .help')].map(p => p.textContent.trim())")
-        r.eq(notas, ["Para pesquisar, a IA precisa da busca na web ligada no Home Assistant."], f"{k}: embaixo da de pesquisar, uma linha só")
+        notes_list = await pg.evaluate("[...document.querySelectorAll('#p-ai .field .help')].map(p => p.textContent.trim())")
+        r.eq(notes_list, ["Para pesquisar, a IA precisa da busca na web ligada no Home Assistant."], f"{k}: embaixo da de pesquisar, uma linha só")
         r.check("Enable" not in await pg.text_content("#p-ai"), f"{k}: sem os nomes em inglês das opções da busca na web (foram para a Documentação)")
         for sel in ('[data-act="ai-refresh"]', '[data-act="voice-refresh"]'):
             w, cw = await pg.evaluate(BTN, sel)

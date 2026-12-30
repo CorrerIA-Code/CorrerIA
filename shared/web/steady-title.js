@@ -1,4 +1,4 @@
-/* O título do cartão que fecha ou abre fica no mesmo lugar da tela. O modelo é o _semPular da CronologIA 1.209.5.
+/* O título do cartão que fecha ou abre fica no mesmo lugar da tela. O modelo é o _noSkip da CronologIA 1.209.5.
 
    Arquivo igual no ResolvIA, no MemorIA e no EconomIA. Sem exportar nada: num app com módulos, `import "./steady-title.js"`; numa página comum, <script
    src="steady-title.js">. Os dois põem window.semPular, e o app chama no toque do título:
@@ -13,86 +13,86 @@
    tudo, que tocam em todos os títulos de uma vez, vale o primeiro: o botão fica no lugar. */
 (() => {
   if (window.semPular) return;
-  const PRESO_MS = 1000;
+  const STUCK_MS = 1000;
   let s = null; // o título preso: {el, y0, ate, p}
-  let folga = null; // {p, c, alvo, base, px}: a caixa que rola, quem leva o padding, quem avisa a rolagem
-  let lote = false;
-  let soltaT = 0;
+  let leeway = null; // {p, c, alvo, base, px}: a caixa que rola, quem leva o padding, quem avisa a rolagem
+  let batch = false;
+  let releaseT = 0;
 
-  const ehPagina = (p) => p === document.scrollingElement || p === document.documentElement || p === document.body;
+  const isPage = (p) => p === document.scrollingElement || p === document.documentElement || p === document.body;
   /** A caixa que rola em volta do título, atravessando o Shadow DOM dos apps em Lit; sem nenhuma, a página. */
-  function caixaDe(el) {
-    const acima = (n) => n.parentElement || (n.parentNode && n.parentNode.host) || null;
-    for (let n = acima(el); n && !ehPagina(n); n = acima(n)) {
+  function boxOf(el) {
+    const above = (n) => n.parentElement || (n.parentNode && n.parentNode.host) || null;
+    for (let n = above(el); n && !isPage(n); n = above(n)) {
       const o = getComputedStyle(n).overflowY;
       if ((o === "auto" || o === "scroll") && n.scrollHeight > n.clientHeight) return n;
     }
     return document.scrollingElement || document.documentElement;
   }
-  const alvoDe = (p) => (ehPagina(p) ? window : p);
-  const preso = () => !!s && s.el.isConnected && performance.now() <= s.ate;
+  const targetOf = (p) => (isPage(p) ? window : p);
+  const stuck = () => !!s && s.el.isConnected && performance.now() <= s.ate;
 
-  function poeFolga(p, px) {
-    if (folga && folga.p !== p) tiraFolga();
-    if (!folga) {
-      const c = ehPagina(p) ? document.body : p;
-      folga = { p, c, alvo: alvoDe(p), base: parseFloat(getComputedStyle(c).paddingBottom) || 0, px: 0 };
-      folga.alvo.addEventListener("scroll", aoRolar, { passive: true });
+  function putSlack(p, px) {
+    if (leeway && leeway.p !== p) removeSlack();
+    if (!leeway) {
+      const c = isPage(p) ? document.body : p;
+      leeway = { p, c, alvo: targetOf(p), base: parseFloat(getComputedStyle(c).paddingBottom) || 0, px: 0 };
+      leeway.alvo.addEventListener("scroll", onScroll, { passive: true });
     }
-    folga.px = Math.max(0, Math.round(px));
-    if (folga.px) folga.c.style.paddingBottom = `${folga.base + folga.px}px`;
-    else tiraFolga();
+    leeway.px = Math.max(0, Math.round(px));
+    if (leeway.px) leeway.c.style.paddingBottom = `${leeway.base + leeway.px}px`;
+    else removeSlack();
   }
-  function tiraFolga() {
-    if (!folga) return;
-    folga.c.style.removeProperty("padding-bottom");
-    if (!(s && s.alvo === folga.alvo)) folga.alvo.removeEventListener("scroll", aoRolar);
-    folga = null;
+  function removeSlack() {
+    if (!leeway) return;
+    leeway.c.style.removeProperty("padding-bottom");
+    if (!(s && s.alvo === leeway.alvo)) leeway.alvo.removeEventListener("scroll", onScroll);
+    leeway = null;
   }
   /** A parte da folga que ficou abaixo da tela sai (o que está à vista não se mexe); com o título preso, fica. */
-  function apara() {
-    if (!folga || preso()) return;
-    const p = folga.p;
-    const abaixo = Math.floor(p.scrollHeight - p.clientHeight - p.scrollTop);
-    if (abaixo > 0) poeFolga(p, folga.px - abaixo);
+  function trim() {
+    if (!leeway || stuck()) return;
+    const p = leeway.p;
+    const below = Math.floor(p.scrollHeight - p.clientHeight - p.scrollTop);
+    if (below > 0) putSlack(p, leeway.px - below);
   }
-  function solta() {
+  function release() {
     if (!s) return;
-    if (s.alvo !== (folga && folga.alvo)) s.alvo.removeEventListener("scroll", aoRolar);
+    if (s.alvo !== (leeway && leeway.alvo)) s.alvo.removeEventListener("scroll", onScroll);
     s = null;
-    clearTimeout(soltaT);
-    apara();
+    clearTimeout(releaseT);
+    trim();
   }
   /** Rola a caixa para o título voltar ao lugar de quando foi tocado; no fim da página, com a folga que falta. */
-  function acertar() {
+  function fixUp() {
     if (!s) return;
-    if (!preso()) return solta();
+    if (!stuck()) return release();
     const d = Math.round(s.el.getBoundingClientRect().top - s.y0);
     if (Math.abs(d) < 2) return;
     const p = s.p;
-    const falta = p.scrollTop + d - (p.scrollHeight - p.clientHeight);
-    if (falta > 0) poeFolga(p, (folga && folga.p === p ? folga.px : 0) + falta);
+    const missing = p.scrollTop + d - (p.scrollHeight - p.clientHeight);
+    if (missing > 0) putSlack(p, (leeway && leeway.p === p ? leeway.px : 0) + missing);
     p.scrollTop += d;
   }
-  function aoRolar() {
-    acertar();
-    apara();
+  function onScroll() {
+    fixUp();
+    trim();
   }
-  function segurar(el) {
-    if (!el || !el.getBoundingClientRect || lote) return;
-    lote = true;
-    queueMicrotask(() => (lote = false));
-    if (s) solta();
-    const p = caixaDe(el);
-    s = { el, y0: el.getBoundingClientRect().top, ate: performance.now() + PRESO_MS, p, alvo: alvoDe(p) };
-    s.alvo.addEventListener("scroll", aoRolar, { passive: true });
-    clearTimeout(soltaT);
-    soltaT = setTimeout(solta, PRESO_MS + 50);
+  function hold(el) {
+    if (!el || !el.getBoundingClientRect || batch) return;
+    batch = true;
+    queueMicrotask(() => (batch = false));
+    if (s) release();
+    const p = boxOf(el);
+    s = { el, y0: el.getBoundingClientRect().top, ate: performance.now() + STUCK_MS, p, alvo: targetOf(p) };
+    s.alvo.addEventListener("scroll", onScroll, { passive: true });
+    clearTimeout(releaseT);
+    releaseT = setTimeout(release, STUCK_MS + 50);
     requestAnimationFrame(() => {
-      acertar();
-      requestAnimationFrame(acertar);
+      fixUp();
+      requestAnimationFrame(fixUp);
     });
   }
-  for (const ev of ["wheel", "touchmove", "pointerdown"]) window.addEventListener(ev, () => s && solta(), { capture: true, passive: true });
-  window.semPular = { segurar, acertar, solta, _estado: () => ({ s, folga }) };
+  for (const ev of ["wheel", "touchmove", "pointerdown"]) window.addEventListener(ev, () => s && release(), { capture: true, passive: true });
+  window.semPular = { segurar: hold, acertar: fixUp, solta: release, _state: () => ({ s, folga: leeway }) };
 })();

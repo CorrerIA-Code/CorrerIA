@@ -41,8 +41,8 @@ async def body(r, p):
     # O Enter no Preço pedido salva (o formulário tem dois campos de texto e o botão fora dele)
     await pg.press("#vp-preco", "Enter")
     await pg.wait_for_selector("#vp-preco", state="detached")
-    venda = next(i for i in r.data()["items"] if i["id"] == "sal-003").get("sale")
-    r.check(venda and "price" not in venda, f"apagado, fica à venda sem preço: o preço é opcional ({venda})")
+    sale = next(i for i in r.data()["items"] if i["id"] == "sal-003").get("sale")
+    r.check(sale and "price" not in sale, f"apagado, fica à venda sem preço: o preço é opcional ({sale})")
 
     # À venda (o Mudar): o gravado, sem a sugestão
     await pg.wait_for_selector('dialog.sheet [data-act="venda-tirar"]')

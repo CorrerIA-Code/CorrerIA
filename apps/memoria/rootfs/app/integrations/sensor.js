@@ -1,31 +1,31 @@
 // Publishes sensor.memoria_agora in Home Assistant: the notebook (and page) that is "on" right now, so dashboards and automations can use it. The
-// name «MemorIA: agora» (SE-VA3); two more (SensoresMais): sensor.memoria_proximo, when the next block or sheet with a time opens (SE-ME1), and
+// name «MemorIA: agora» (SE-VA3); two more (ExtraSensors): sensor.memoria_proximo, when the next block or sheet with a time opens (SE-ME1), and
 // sensor.memoria_dias_sem_escrever, the days since the last sheet (SE-ME2); every 5 minutes, check sees whether Home Assistant forgot them (a
 // restart) and sends them all again (SE-VA2).
 import { buildSchedule, currentAt, nextAfter, minutesOf, fmtMin, periodAt, periodTimes, PERIODS } from "../services/schedule.js";
 import { linksToText } from "../helpers/links.js";
-import { ultimoDiaEscrito, diaDe, diasEntre } from "../services/chart-data.js";
+import { lastWrittenDay, dayOf, daysBetween } from "../services/chart-data.js";
 
 const ENTITY = "sensor.memoria_agora";
-const PROXIMO = "sensor.memoria_proximo";
-const DIAS = "sensor.memoria_dias_sem_escrever";
+const NEXT_ITEM = "sensor.memoria_proximo";
+const DAYS = "sensor.memoria_dias_sem_escrever";
 
 /** The sheet of an entry of the schedule: its own, or the block's changed last. */
-function folhaDe(store, data, main, block) {
+function sheetOf(store, data, main, block) {
   let page = main && main.page ? store.page(main.page) : null;
   if (!page && block) page = data.pages.filter((p) => p.block === block.id).sort((a, b) => b.updated - a.updated)[0] || null;
   return page;
 }
 
 export class Sensor {
-  /** outros: the SensoresMais, sent and removed with this one. */
-  constructor({ store, log, restUrl, token, enabled, outros = null }) {
+  /** outros: the ExtraSensors, sent and removed with this one. */
+  constructor({ store, log, restUrl, token, enabled, outros: otherItems = null }) {
     this.store = store;
     this.log = log;
     this.restUrl = restUrl;
     this.token = token;
     this.enabled = enabled;
-    this.outros = outros;
+    this.outros = otherItems;
     this.last = "";
     this.lastAt = 0;
     this.failures = 0;
@@ -133,7 +133,7 @@ export class Sensor {
  * Sensor.memoria_proximo (SE-ME1) e sensor.memoria_dias_sem_escrever (SE-ME2), com a mesma chave Criar sensores. Cada um vai quando muda e de novo a
  * cada 10 minutos, como o sensor.memoria_agora. hist: o histórico das edições (historico.estado), para o último dia escrito.
  */
-export class SensoresMais {
+export class ExtraSensors {
   constructor({ store, log, restUrl, token, enabled, hist = () => null }) {
     Object.assign(this, { store, log, restUrl, token, enabled, hist });
     this.last = {};
@@ -149,17 +149,17 @@ export class SensoresMais {
     let nxt = nextAfter(entries, min);
     if (!nxt && entries.length) nxt = { min: entries[0].min, main: entries[0], tomorrow: true };
     const block = nxt ? this.store.block(nxt.main.block) : null;
-    const page = folhaDe(this.store, data, nxt && nxt.main, block);
-    let quando = null;
+    const page = sheetOf(this.store, data, nxt && nxt.main, block);
+    let when = null;
     if (nxt) {
       const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (nxt.tomorrow || nxt.min <= min ? 1 : 0), Math.floor(nxt.min / 60), nxt.min % 60);
-      quando = d.toISOString();
+      when = d.toISOString();
     }
-    const ultima = ultimoDiaEscrito(data, this.hist());
-    const dias = ultima ? Math.max(0, diasEntre(ultima, diaDe(now.getTime()))) : null;
+    const last = lastWrittenDay(data, this.hist());
+    const days = last ? Math.max(0, daysBetween(last, dayOf(now.getTime()))) : null;
     return {
-      [PROXIMO]: {
-        state: quando || "unknown",
+      [NEXT_ITEM]: {
+        state: when || "unknown",
         attributes: {
           friendly_name: "MemorIA: próximo",
           icon: "mdi:notebook-clock-outline",
@@ -169,9 +169,9 @@ export class SensoresMais {
           periodo: nxt ? (PERIODS.find((p) => p.id === periodAt(nxt.min, periodTimes(data))) || {}).label || null : null,
         },
       },
-      [DIAS]: {
-        state: dias == null ? "unknown" : dias,
-        attributes: { friendly_name: "MemorIA: dias sem escrever", icon: "mdi:pencil-off-outline", unit_of_measurement: "d", device_class: "duration", state_class: "measurement", ultima: ultima || null },
+      [DAYS]: {
+        state: days == null ? "unknown" : days,
+        attributes: { friendly_name: "MemorIA: dias sem escrever", icon: "mdi:pencil-off-outline", unit_of_measurement: "d", device_class: "duration", state_class: "measurement", ultima: last || null },
       },
     };
   }
@@ -202,7 +202,7 @@ export class SensoresMais {
     this.last = {};
     this.lastAt = {};
     if (!this.token) return;
-    for (const id of [PROXIMO, DIAS]) {
+    for (const id of [NEXT_ITEM, DAYS]) {
       try {
         await fetch(`${this.restUrl}/states/${id}`, { method: "DELETE", headers: { authorization: `Bearer ${this.token}` }, signal: AbortSignal.timeout(10000) });
       } catch {

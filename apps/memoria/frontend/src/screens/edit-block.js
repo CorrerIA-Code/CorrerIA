@@ -1,10 +1,10 @@
 // A janela do bloco e a da categoria: criar, mudar, arquivar e apagar. Mixed into <memoria-app>.
 import { html, nothing, repeat } from "../../vendor/lit-all.min.js";
-import { SENHA_SAI } from "./wifi.js";
+import { PASSWORD_GOES } from "./wifi.js";
 import { colorPicker } from "../shared/look.js";
 import { renderEquipPicker } from "../shared/equip-picker.js";
-import { ondeDe, ondeVai } from "../core/where.js";
-import { PALETTE, colorById, colorVars, local, plural, clip, enterKey, naoDeu } from "../helpers/util.js";
+import { whereOf, whereGoes } from "../core/where.js";
+import { PALETTE, colorById, colorVars, local, plural, clip, enterKey, failedMsg } from "../helpers/util.js";
 import { freeColor } from "../../../rootfs/app/helpers/writing.js";
 import { PERIODS, PAPERS, periodTimes, normTime, sameName, ownerName } from "../../../rootfs/app/services/schedule.js";
 import { SHELF_KEY, icon } from "../core/keys.js";
@@ -31,7 +31,7 @@ export const EditBlock = (Base) => class extends Base {
       // a new block from Blocos filtered by a category goes into it
       category: b ? b.category || "" : cat && !cat.inactive ? cat.id : "",
       // De quem é: "" = Todos. De Blocos com uma pessoa escolhida no Filtros, dela
-      owner: b ? b.owner || "" : this._novoDono(),
+      owner: b ? b.owner || "" : this._newOwner(),
       so: !!(b && b.so), // A chave Só eu vejo
       archived: !!(b && b.archived), // A chave Arquivar das Opções
       cardapio: !!(b && b.cardapio), // A chave Cardápio da semana das Opções
@@ -51,11 +51,11 @@ export const EditBlock = (Base) => class extends Base {
    * The cursor in a field, once the window is drawn. Who is already in another field of that window stays there: on a slow machine this can come
    * late, and what the person typed went to the wrong field.
    */
-  _cursorNo(seletor) {
+  _cursorNo(selector) {
     this.updateComplete.then(() => {
-      const campo = this.renderRoot.querySelector(seletor), em = this.renderRoot.activeElement;
-      if (!campo || (em && em !== campo && em.matches("input, textarea, select") && em.closest(".sheet") === campo.closest(".sheet"))) return;
-      campo.focus();
+      const field = this.renderRoot.querySelector(selector), at = this.renderRoot.activeElement;
+      if (!field || (at && at !== field && at.matches("input, textarea, select") && at.closest(".sheet") === field.closest(".sheet"))) return;
+      field.focus();
     });
   }
 
@@ -63,21 +63,21 @@ export const EditBlock = (Base) => class extends Base {
    * extra: {archived: true|false}; the Arquivar of Opções goes in it when it changed. outro: o bloco novo é criado e a janela fica aberta, limpa,
    * com a mesma categoria, de quem é e o papel (sem fechar: nenhuma entrada nova no histórico; a folha do bloco não abre).
    */
-  async _saveBlockSheet(extra = {}, outro = false) {
+  async _saveBlockSheet(extra = {}, other = false) {
     const f = this._form;
     // salvando: o Enter de novo, o F4 ou outro toque no botão não criam o bloco (e a categoria nova) em dobro
     if (f.busy) return;
-    const janela = this._guarda; // A resposta que demora e acha outra janela aberta não fecha nem muda essa outra
+    const dialog = this._stores; // A resposta que demora e acha outra janela aberta não fecha nem muda essa outra
     // O que mudou é contado desde que a janela abriu: o que outra pessoa mudou no meio, nos ajustes do mesmo bloco, fica
-    const de = f.de || this._block(f.id) || {};
-    if (f.id && !("archived" in extra) && !!f.archived !== !!de.archived) extra = { ...extra, archived: !!f.archived };
+    const src = f.de || this._block(f.id) || {};
+    if (f.id && !("archived" in extra) && !!f.archived !== !!src.archived) extra = { ...extra, archived: !!f.archived };
     // A opção Gemini Notebook (desligada, sai também o Mandar de novo quando mudar); ligada agora, manda depois de salvar
-    if (!!f.so !== !!de.so) extra = { ...extra, so: !!f.so };
-    if (f.id && !!f.cardapio !== !!de.cardapio) extra = { ...extra, cardapio: !!f.cardapio };
-    const nbAntes = !!f.id && (de.nb === true || de.nb_auto === true);
-    const nbLigou = !!f.id && !!f.nb && !nbAntes;
-    if (f.id && !!f.nb !== nbAntes) extra = { ...extra, nb: !!f.nb };
-    if (f.id && f.nb && !!f.nbAuto !== !!de.nb_auto) extra = { ...extra, nb_auto: !!f.nbAuto };
+    if (!!f.so !== !!src.so) extra = { ...extra, so: !!f.so };
+    if (f.id && !!f.cardapio !== !!src.cardapio) extra = { ...extra, cardapio: !!f.cardapio };
+    const nbBefore = !!f.id && (src.nb === true || src.nb_auto === true);
+    const nbTurnedOn = !!f.id && !!f.nb && !nbBefore;
+    if (f.id && !!f.nb !== nbBefore) extra = { ...extra, nb: !!f.nb };
+    if (f.id && f.nb && !!f.nbAuto !== !!src.nb_auto) extra = { ...extra, nb_auto: !!f.nbAuto };
     const block = {
       name: (f.name || "").trim() || "Novo bloco",
       color: f.color,
@@ -95,37 +95,37 @@ export const EditBlock = (Base) => class extends Base {
     if (f.id) block.id = f.id;
     this._setForm({ busy: true });
     try {
-      const nada = (v) => !v || v.length === 0;
-      if (f.id && f.de) for (const k of Object.keys(block)) if (k !== "id" && (JSON.stringify(block[k]) === JSON.stringify(de[k]) || (nada(block[k]) && nada(de[k])))) delete block[k];
+      const nothingVal = (v) => !v || v.length === 0;
+      if (f.id && f.de) for (const k of Object.keys(block)) if (k !== "id" && (JSON.stringify(block[k]) === JSON.stringify(src[k]) || (nothingVal(block[k]) && nothingVal(src[k])))) delete block[k];
       const saved = await this.api.saveBlock(block);
-      if (this._guarda !== janela) return this._onEvent({ kind: "block", block: saved });
-      if (outro && !f.id) {
+      if (this._stores !== dialog) return this._onEvent({ kind: "block", block: saved });
+      if (other && !f.id) {
         this._onEvent({ kind: "block", block: saved });
         this._openBlockSheet(null);
         this._form = { ...this._form, category: block.category, owner: f.owner || "", paper: f.paper };
-        this._abriuOutro(saved.name);
+        this._openedOther(saved.name);
         return;
       }
       // O bloco novo da Nova folha de um equipamento segue para a folha (o aviso salvo vem depois, da folha)
-      const j = this._janelaEst, seguir = !f.id && !!this.janela && !!j && j.depois === "folha";
-      if (seguir) j.trocando = true;
-      else this._janelaSalvou(saved.name); // No modo janela, o aviso salvo antes de fechar
+      const j = this._janelaEst, follow = !f.id && !!this.janela && !!j && j.depois === "folha";
+      if (follow) j.trocando = true;
+      else this._dialogSaved(saved.name); // No modo janela, o aviso salvo antes de fechar
       await this._closeSheet();
       this._onEvent({ kind: "block", block: saved });
       this._haptic("success");
       if ("archived" in extra) this._afterArchive(saved, !!extra.archived);
       else if (!f.id) {
-        if (seguir) {
+        if (follow) {
           j.depois = null;
           await this._openNew("pick", saved.id);
           j.trocando = false;
         } else if (!this.janela) this._openPage(saved.id, "new");
       } else this._showToast("Bloco salvo");
-      if (nbLigou) await this._nbMandar(saved.id);
+      if (nbTurnedOn) await this._nbSend(saved.id);
     } catch (err) {
       if (err.code === "largado") return;
-      if (this._sheet === "block" && this._guarda === janela) this._setForm({ busy: false });
-      this._showToast(naoDeu("Não consegui salvar o bloco", err));
+      if (this._sheet === "block" && this._stores === dialog) this._setForm({ busy: false });
+      this._showToast(failedMsg("Não consegui salvar o bloco", err));
     }
   }
 
@@ -157,10 +157,10 @@ export const EditBlock = (Base) => class extends Base {
     const b = this._block(f.id);
     if (!b) return;
     const n = this._pagesOf(b.id).length;
-    const wifi = Object.fromEntries(this._pagesOf(b.id).filter((p) => this._wifiDa(p.id)).map((p) => [p.id, this._wifiDa(p.id)]));
+    const wifi = Object.fromEntries(this._pagesOf(b.id).filter((p) => this._wifiOf(p.id)).map((p) => [p.id, this._wifiOf(p.id)]));
     this._openConfirm({
       title: `Apagar “${clip(b.name, 24)}”?`,
-      text: `${n > 1 ? `As ${n} folhas deste bloco também serão apagadas.` : n ? "A folha deste bloco também será apagada." : "Este bloco está vazio."}${Object.keys(wifi).length ? ` ${SENHA_SAI}` : ""}`,
+      text: `${n > 1 ? `As ${n} folhas deste bloco também serão apagadas.` : n ? "A folha deste bloco também será apagada." : "Este bloco está vazio."}${Object.keys(wifi).length ? ` ${PASSWORD_GOES}` : ""}`,
       label: "Apagar bloco",
       danger: true,
       run: async () => {
@@ -168,8 +168,8 @@ export const EditBlock = (Base) => class extends Base {
         try {
           await Promise.all(this._pagesOf(b.id).map((p) => this._flushSave(p.id))); // o Desfazer traz também o que acabou de ser escrito
           await this.api.deleteBlock(b.id);
-          this._tiraBloco(b.id, true);
-          this._showToast("Bloco apagado", { label: "Desfazer", run: () => this._desfazApagarBloco(b.id, wifi) }); // Como o da folha
+          this._removeBlock(b.id, true);
+          this._showToast("Bloco apagado", { label: "Desfazer", run: () => this._undoDeleteBlock(b.id, wifi) }); // Como o da folha
         } catch (err) {
           this._showToast(`Não consegui apagar: ${err.message}`);
         }
@@ -177,14 +177,14 @@ export const EditBlock = (Base) => class extends Base {
     });
   }
 
-  async _desfazApagarBloco(id, wifi = {}) {
+  async _undoDeleteBlock(id, wifi = {}) {
     try {
       this._onEvent({ kind: "block_restored", ...(await this.api.restoreBlock(id)) });
-      this._voltaWifi(wifi);
+      this._restoreWifi(wifi);
       this._haptic("success");
       this._showToast("Bloco de volta aos blocos");
     } catch (err) {
-      this._showToast(naoDeu("Não consegui desfazer", err));
+      this._showToast(failedMsg("Não consegui desfazer", err));
     }
   }
 
@@ -204,30 +204,30 @@ export const EditBlock = (Base) => class extends Base {
     this._onEvent({ kind: "category", category: c });
   }
 
-  async _saveCategorySheet(outro = false) {
+  async _saveCategorySheet(other = false) {
     const f = this._form;
     const name = (f.name || "").trim();
     if (f.busy) return;
-    if (!name) return this._recusar("name");
-    const janela = this._guarda;
+    if (!name) return this._refuse("name");
+    const dialog = this._stores;
     this._setForm({ busy: true });
     try {
       const saved = await this.api.saveCategory({ ...(f.id ? { id: f.id, inactive: !!f.inactive } : {}), name, color: f.color });
       this._putCategory(saved);
-      if (this._guarda !== janela) return;
-      if (outro && !f.id) {
+      if (this._stores !== dialog) return;
+      if (other && !f.id) {
         // A categoria nova gravada e a janela limpa, com a próxima cor livre
         this._openCategorySheet(null);
-        this._abriuOutro(saved.name);
+        this._openedOther(saved.name);
         return;
       }
-      this._janelaSalvou(saved.name);
+      this._dialogSaved(saved.name);
       this._closeSheet();
       this._haptic("success");
       this._showToast(f.id ? "Categoria salva" : "Categoria criada");
     } catch (err) {
       if (err.code === "largado") return;
-      if (this._sheet === "category" && this._guarda === janela) this._setForm({ busy: false });
+      if (this._sheet === "category" && this._stores === dialog) this._setForm({ busy: false });
       this._showToast(err.message);
     }
   }
@@ -271,12 +271,12 @@ export const EditBlock = (Base) => class extends Base {
   _renderCategories() {
     const cats = this._cats();
     const blocks = this._blocks();
-    const ativas = cats.filter((c) => !c.inactive && this._casa("cats", c.name));
-    const inativas = cats.filter((c) => c.inactive && this._casa("cats", c.name));
-    const buscando = this._buscando("cats");
-    const cab = (ic, titulo, n) => html`<div class="mais-head"><span class="mais-ic" aria-hidden="true">${icon(ic)}</span><h2>${titulo}</h2><small class="mh-count">${plural(n, "categoria", "categorias")}</small></div>`;
-    const dobrar = html`<button type="button" class="dobrar-tudo" data-cabecas=".cats-panel > .mais-head" data-escopo=".page" data-min="1" hidden></button>`;
-    const linha = (c) => {
+    const active = cats.filter((c) => !c.inactive && this._matches("cats", c.name));
+    const inactiveList = cats.filter((c) => c.inactive && this._matches("cats", c.name));
+    const searching = this._searching("cats");
+    const hdr = (ic, title, n) => html`<div class="mais-head"><span class="mais-ic" aria-hidden="true">${icon(ic)}</span><h2>${title}</h2><small class="mh-count">${plural(n, "categoria", "categorias")}</small></div>`;
+    const fold = html`<button type="button" class="dobrar-tudo" data-cabecas=".cats-panel > .mais-head" data-escopo=".page" data-min="1" hidden></button>`;
+    const row = (c) => {
       const mine = blocks.filter((b) => b.category === c.id);
       const arch = this._data.blocks.filter((b) => b.archived && b.category === c.id).length;
       const hint = [mine.length ? `${plural(mine.length, "bloco", "blocos")}: ${mine.map((b) => b.name).join(", ")}` : arch ? "" : "Nenhum bloco", arch ? plural(arch, "arquivado", "arquivados") : ""].filter(Boolean).join(" · ");
@@ -288,20 +288,20 @@ export const EditBlock = (Base) => class extends Base {
     };
     return html`<section class="page">
       ${this._renderHead("Categorias", null, true)}
-      ${cats.length > 1 ? this._buscaCampo("cats", "Procurar categoria", !ativas.length && !inativas.length, dobrar) : cats.length ? html`<div class="dobrar-linha">${dobrar}</div>` : nothing}
-      ${ativas.length || !buscando
+      ${cats.length > 1 ? this._searchField("cats", "Procurar categoria", !active.length && !inactiveList.length, fold) : cats.length ? html`<div class="dobrar-linha">${fold}</div>` : nothing}
+      ${active.length || !searching
         ? html`<section class="panel cats-panel" id="cats-ativas" data-resultados>
-            ${cats.length ? cab("tag", "Ativas", ativas.length) : nothing}
+            ${cats.length ? hdr("tag", "Ativas", active.length) : nothing}
             ${cats.length
-              ? ativas.length
-                ? repeat(ativas, (c) => c.id, linha)
+              ? active.length
+                ? repeat(active, (c) => c.id, row)
                 : html`<div class="row"><div class="hint">Nenhuma categoria ativa.</div></div>`
               : html`<div class="empty"><div class="em-icon">${icon("tag")}</div><h3>Agrupe os blocos</h3><p>Por exemplo Trabalho, Casa e Estudos. Em Blocos, filtre por categoria.</p></div>`}
             ${cats.length ? nothing : html`<div class="btn-row nova-fim"><button class="btn nova nova-cat" @click=${() => this._openCategorySheet(null)}>${icon("plus")}Nova categoria</button></div>`}
           </section>`
         : nothing}
-      ${inativas.length
-        ? html`<section class="panel cats-panel inativas ${buscando ? "buscando" : ""}" id="cats-inativas" data-inicio-fechado data-resultados>${cab("eye-off", "Inativas", inativas.length)}${repeat(inativas, (c) => c.id, linha)}</section>`
+      ${inactiveList.length
+        ? html`<section class="panel cats-panel inativas ${searching ? "buscando" : ""}" id="cats-inativas" data-inicio-fechado data-resultados>${hdr("eye-off", "Inativas", inactiveList.length)}${repeat(inactiveList, (c) => c.id, row)}</section>`
         : nothing}
     </section>`;
   }
@@ -477,13 +477,13 @@ export const EditBlock = (Base) => class extends Base {
     const all = roomsOn || this._equipsOn() ? this._invRooms() : [];
     const allItems = this._equipsOn() ? this._invItems() : [];
     if (!(roomsOn && all.length) && !allItems.length) return nothing;
-    const eqs = f.equips || [];
-    const o = ondeDe({ rooms: all, items: allItems, sel: f.rooms || [], eqs, where: f.where || "" });
+    const equips = f.equips || [];
+    const o = whereOf({ rooms: all, items: allItems, sel: f.rooms || [], eqs: equips, where: f.where || "" });
     const rooms = roomsOn ? o.rooms : [];
     const items = o.items;
     const sel = (f.rooms || []).filter((id) => id !== o.bensId);
     const opt = (id, ic, label) =>
-      html`<button class=${o.now === id ? "on" : ""} aria-pressed=${o.now === id ? "true" : "false"} @click=${() => o.now !== id && this._setForm(ondeVai(id, { bensId: o.bensId, items: allItems, eqs }))}>${icon(ic)}<span>${label}</span></button>`;
+      html`<button class=${o.now === id ? "on" : ""} aria-pressed=${o.now === id ? "true" : "false"} @click=${() => o.now !== id && this._setForm(whereGoes(id, { bensId: o.bensId, items: allItems, eqs: equips }))}>${icon(ic)}<span>${label}</span></button>`;
     const whereField = o.bensId
       ? html`<div class="field where-field" data-chave="Onde">
           <span class="flabel">${icon("map-pin", "lbl-ic")}Onde</span>
@@ -493,17 +493,17 @@ export const EditBlock = (Base) => class extends Base {
     let roomField = nothing;
     if (rooms.length) {
       const toggle = (id) => this._setForm({ rooms: sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id] });
-      const todos = rooms.length > 1 && rooms.every((c) => sel.includes(c.id));
+      const allItems = rooms.length > 1 && rooms.every((c) => sel.includes(c.id));
       roomField = html`<div class="field" data-chave="Cômodo">
         <span class="flabel">${icon("door-open", "lbl-ic")}${sel.length > 1 ? "Cômodos" : "Cômodo"}</span>
         <div class="chip-row grid room-pick">
           <button class="pick ${!sel.length ? "on" : ""}" aria-pressed=${!sel.length ? "true" : "false"} @click=${() => this._setForm({ rooms: [] })}>${icon("x")}<span>Nenhum</span></button>
           ${rooms.length > 1
-            ? html`<button class="pick all-rooms ${todos ? "on" : ""}" aria-pressed=${todos ? "true" : "false"} @click=${() => this._setForm({ rooms: todos ? [] : rooms.map((c) => c.id) })}>${icon("house")}<span>Todos</span></button>`
+            ? html`<button class="pick all-rooms ${allItems ? "on" : ""}" aria-pressed=${allItems ? "true" : "false"} @click=${() => this._setForm({ rooms: allItems ? [] : rooms.map((c) => c.id) })}>${icon("house")}<span>Todos</span></button>`
             : nothing}
           ${rooms.map((c) => {
-            const cor = this._comodoCor(c.id); // O cômodo na cor dele (a do InventarIA), com o pontinho
-            return html`<button class="pick ${cor ? "list" : ""} ${sel.includes(c.id) ? "on" : ""}" style=${cor} aria-pressed=${sel.includes(c.id) ? "true" : "false"} @click=${() => toggle(c.id)}>${cor ? html`<span class="dot"></span>` : icon("door-open")}<span>${c.nome}</span></button>`;
+            const color = this._roomColor(c.id); // O cômodo na cor dele (a do InventarIA), com o pontinho
+            return html`<button class="pick ${color ? "list" : ""} ${sel.includes(c.id) ? "on" : ""}" style=${color} aria-pressed=${sel.includes(c.id) ? "true" : "false"} @click=${() => toggle(c.id)}>${color ? html`<span class="dot"></span>` : icon("door-open")}<span>${c.nome}</span></button>`;
           })}
         </div>
       </div>`;
@@ -512,7 +512,7 @@ export const EditBlock = (Base) => class extends Base {
     if (items.length) {
       const room = o.bens ? o.bensId : sel.find((id) => rooms.some((c) => c.id === id)) || null;
       equipField = html`<div class="field" data-chave="Equipamento" data-varios=${o.bens ? "Vários bens" : "Vários equipamentos"}>
-        <span class="flabel">${icon(o.bens ? "car" : "package", "lbl-ic")}${o.bens ? (eqs.length > 1 ? "Bens" : "Bem") : eqs.length > 1 ? "Equipamentos" : "Equipamento"}</span>
+        <span class="flabel">${icon(o.bens ? "car" : "package", "lbl-ic")}${o.bens ? (equips.length > 1 ? "Bens" : "Bem") : equips.length > 1 ? "Equipamentos" : "Equipamento"}</span>
         ${renderEquipPicker({
           lit: { html, nothing },
           icon: (n) => icon(n),
@@ -520,14 +520,14 @@ export const EditBlock = (Base) => class extends Base {
           bens: o.bens,
           room,
           roomName: room ? (all.find((c) => c.id === room) || {}).nome || "" : "",
-          value: eqs,
+          value: equips,
           query: f.eqQ || "",
           more: !!f.eqMore,
           adding: !!f.eqAdding,
           onQuery: (q) => this._setForm({ eqQ: q, eqMore: false }),
           onMore: () => this._setForm({ eqMore: true }),
-          onPick: (id) => this._setForm({ equips: [...new Set([...eqs, id])].slice(0, 10), eqQ: "", eqMore: false, eqAdding: false }),
-          onRemove: (id) => this._setForm({ equips: eqs.filter((x) => x !== id) }),
+          onPick: (id) => this._setForm({ equips: [...new Set([...equips, id])].slice(0, 10), eqQ: "", eqMore: false, eqAdding: false }),
+          onRemove: (id) => this._setForm({ equips: equips.filter((x) => x !== id) }),
           onAdd: () => this._setForm({ eqAdding: true, eqQ: "", eqMore: false }),
         })}
       </div>`;
@@ -547,7 +547,7 @@ export const EditBlock = (Base) => class extends Base {
       return html`<div class="field so-campo">
         <span class="flabel">${icon("user-round", "lbl-ic")}De quem é</span>
         ${this._ownersOn() ? html`<input type="text" maxlength="80" .value=${f.owner || ""} placeholder="Todos" aria-label="De quem é" @input=${(e) => this._setForm({ owner: e.target.value, so: false })} />` : nothing}
-        ${this._renderSoEu(f)}
+        ${this._renderOnlyMe(f)}
       </div>`;
     }
     const names = owner && !people.some((n) => sameName(n, owner)) ? [...people, owner] : people;
@@ -556,16 +556,16 @@ export const EditBlock = (Base) => class extends Base {
       <div class="chip-row grid owner-pick" role="radiogroup" aria-label="De quem é">
         ${["", ...names].map((n) => {
           const on = n ? sameName(owner, n) : !owner;
-          const cor = n ? this._pessoaCor(n) : ""; // A pessoa na cor dela (a da CronologIA), com o pontinho
-          return html`<button class="pick ${cor ? "list" : ""} ${on ? "on" : ""}" style=${cor} role="radio" aria-checked=${on ? "true" : "false"} @click=${() => this._setForm({ owner: n, ...(sameName(n, this._me()) ? {} : { so: false }) })}>${cor ? html`<span class="dot"></span>` : icon(n ? "user-round" : "users")}<span>${n || "Todos"}</span></button>`;
+          const color = n ? this._personColor(n) : ""; // A pessoa na cor dela (a da CronologIA), com o pontinho
+          return html`<button class="pick ${color ? "list" : ""} ${on ? "on" : ""}" style=${color} role="radio" aria-checked=${on ? "true" : "false"} @click=${() => this._setForm({ owner: n, ...(sameName(n, this._me()) ? {} : { so: false }) })}>${color ? html`<span class="dot"></span>` : icon(n ? "user-round" : "users")}<span>${n || "Todos"}</span></button>`;
         })}
       </div>
-      ${this._renderSoEu(f)}
+      ${this._renderOnlyMe(f)}
     </div>`;
   }
 
   /** A chave Só eu vejo, embaixo do De quem é. Ligar escolhe a pessoa deste login; escolher outra desliga. */
-  _renderSoEu(f) {
+  _renderOnlyMe(f) {
     if (!this._user.login) return nothing; // sem o login do Home Assistant, ninguém saberia de quem é
     return html`<div class="opt-rows so-eu">
       <div class="row">
@@ -585,8 +585,8 @@ export const EditBlock = (Base) => class extends Base {
       ${this._sheetHead(f.id ? "Categoria" : "Nova categoria")}
       <label class="field">
         <span class="flabel">${icon("pencil", "lbl-ic")}Nome</span>
-        <input type="text" maxlength="40" data-obrigatorio="name" aria-required="true" aria-invalid=${this._falta === "name" ? "true" : "false"} .value=${f.name} placeholder="Ex.: Trabalho, Casa, Estudos" @input=${(e) => this._setForm({ name: e.target.value })} @keydown=${(e) => enterKey(e) && this._saveCategorySheet()} />
-        ${this._falta === "name" ? html`<span class="field-error" role="alert">Escreva o nome.</span>` : nothing}
+        <input type="text" maxlength="40" data-obrigatorio="name" aria-required="true" aria-invalid=${this._missing === "name" ? "true" : "false"} .value=${f.name} placeholder="Ex.: Trabalho, Casa, Estudos" @input=${(e) => this._setForm({ name: e.target.value })} @keydown=${(e) => enterKey(e) && this._saveCategorySheet()} />
+        ${this._missing === "name" ? html`<span class="field-error" role="alert">Escreva o nome.</span>` : nothing}
       </label>
       <div class="field">
         <span class="flabel">${icon("palette", "lbl-ic")}Cor</span>

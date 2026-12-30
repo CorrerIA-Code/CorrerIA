@@ -1,12 +1,12 @@
 // O que mais de uma tela do CronologIA usa: os ícones, a janela embutida em outro app e o que o aparelho guarda.
 import { html, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
-import { feriado as feriadoNacional } from "../../../rootfs/app/shared/holidays.js";
+import { holiday as feriadoNacional } from "../../../rootfs/app/shared/holidays.js";
 
-// Opções › Feriados desligado, nenhum feriado na tela nem rotina pulada por ele (o feriadosOn vem das opções a cada pintura)
-let feriadosOn = true;
-export const feriado = (d) => (feriadosOn ? feriadoNacional(d) : null);
-export const ligarFeriados = (sim) => (feriadosOn = sim);
+// Opções › Feriados desligado, nenhum feriado na tela nem rotina pulada por ele (o holidaysOn vem das opções a cada pintura)
+let holidaysOn = true;
+export const holiday = (d) => (holidaysOn ? feriadoNacional(d) : null);
+export const enableHolidays = (yes) => (holidaysOn = yes);
 
 export const THEME_KEY = "cronologia.theme";
 export const MODE_KEY = "cronologia.mode";
@@ -33,7 +33,7 @@ export const EMBED_CHAT = (() => {
 
 export const icon = (name, cls = "") =>
   html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS.calendar)}</svg>`;
-export const LADO_CURTO = "cronologia-lado-curto"; // A barra lateral recolhida, em cada aparelho
+export const SHORT_SIDE = "cronologia-lado-curto"; // A barra lateral recolhida, em cada aparelho
 /** The heading of a card (Mais and the cards of the Agora): its first child, one of these. */
 export const HEAD = ".mais-head, .meds-head, .bills-head, .chores-head, .prize-head, .sec-head";
 

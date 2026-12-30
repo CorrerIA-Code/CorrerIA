@@ -1,7 +1,7 @@
 """Cadastro de item, campo a campo: nome obrigatório, valor ("1.234,50", "R$ 2.000", inválido), quantidade ("2", "1 par", "~3")
 e o valor por unidade, detalhes longos, observação, categoria (Outros quando não escolhe, e a criada em Opções), cômodo
 (o último usado) e Esc/Cancelar com e sem alteração."""
-from e2e_lib import OVERFLOW, adicionar, main
+from e2e_lib import OVERFLOW, add, main
 
 # o corpo da janela não rola para o lado (uma palavra comprida, como um endereço, quebra a linha)
 NO_SIDE_SCROLL = "[...document.querySelectorAll('dialog[open] .dlg-b')].every(b => b.scrollWidth <= b.clientWidth + 1)"
@@ -13,7 +13,7 @@ def txt(s):
 
 async def open_new(r, pg, where="#/"):
     await r.open(pg, where, ".tag, .rhead, .more-tabs")
-    await adicionar(pg)  # O Adicionar item do alto no computador; no celular, o + da barra
+    await add(pg)  # O Adicionar item do alto no computador; no celular, o + da barra
     await pg.wait_for_selector("#f-name")
     if not await pg.evaluate("matchMedia('(pointer: coarse)').matches"):  # no computador, o cursor vai sozinho para o nome: espera, para não digitar antes
         await pg.wait_for_function("() => document.activeElement && document.activeElement.id === 'f-name'", timeout=3000)
@@ -137,10 +137,10 @@ async def body(r, p):
 
     # -- detalhes longos e observação
     url = "https://exemplo.com/manual?arquivo=" + "furadeiradeimpactocommaleta" * 6
-    longo = url + "\n" + "Furadeira com maleta, duas baterias e jogo de brocas para madeira, metal e concreto. " * 60
+    long_text = url + "\n" + "Furadeira com maleta, duas baterias e jogo de brocas para madeira, metal e concreto. " * 60
     await open_new(r, pg)
     await pg.fill("#f-name", "Furadeira com maleta")
-    await pg.fill("#f-details", longo)
+    await pg.fill("#f-details", long_text)
     r.eq(len(await pg.input_value("#f-details")), 4000, "detalhes aceitam até 4000 letras (o resto fica de fora)")
     r.check(not await pg.is_visible("#f-flag"), "Observação começa recolhida")
     r.eq(await pg.evaluate("getComputedStyle(document.querySelector('#f-flag-l')).fontSize"), await pg.evaluate("getComputedStyle(document.querySelector('#f-cat-l')).fontSize"),

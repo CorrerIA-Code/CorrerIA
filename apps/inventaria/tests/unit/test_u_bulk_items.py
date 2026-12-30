@@ -5,17 +5,17 @@ import unittest
 from _boot import UnitBase
 
 
-class EmLote(UnitBase):
+class InBatch(UnitBase):
     def item(self, iid):
         return self.store.item(iid)
 
     def test_categoria_de_varios(self):
-        antes = {i: (self.item(i)["value"], self.item(i).get("valueAt")) for i in ("sal-001", "sal-002")}
+        before = {i: (self.item(i)["value"], self.item(i).get("valueAt")) for i in ("sal-001", "sal-002")}
         out = self.store.update_items([{"id": "sal-001", "cat": "moveis"}, {"id": "sal-002", "cat": "moveis"}], "Ana")
         self.assertEqual([i["id"] for i in out], ["sal-001", "sal-002"])
         for i in ("sal-001", "sal-002"):
             self.assertEqual((self.item(i)["cat"], self.item(i)["updatedBy"]), ("moveis", "Ana"))
-            self.assertEqual((self.item(i)["value"], self.item(i).get("valueAt")), antes[i], "o valor é do dono: não muda")
+            self.assertEqual((self.item(i)["value"], self.item(i).get("valueAt")), before[i], "o valor é do dono: não muda")
 
     def test_zona_de_varios_e_sem_zona(self):
         self.store.update_items([{"id": "coz-001", "zone": "  Bancada  "}, {"id": "coz-002", "zone": "Bancada"}], None)
@@ -37,19 +37,19 @@ class EmLote(UnitBase):
                          "Desfazer: de volta, com o número de antes")
 
     def test_tudo_ou_nada(self):
-        antes = self.item("sal-001")["cat"]
-        for ruim, status in (([{"id": "sal-001", "cat": "moveis"}, {"id": "nao-existe", "cat": "moveis"}], 404),
+        before = self.item("sal-001")["cat"]
+        for bad, status in (([{"id": "sal-001", "cat": "moveis"}, {"id": "nao-existe", "cat": "moveis"}], 404),
                              ([{"id": "sal-001", "cat": "moveis"}, {"id": "sal-002", "cat": "inventada"}], 400),
                              ([{"id": "sal-001", "cat": "moveis"}, {"id": "sal-002", "room": "garagem"}], 400),
                              ([{"id": "sal-001", "cat": "moveis"}, "sal-002"], 400)):
-            with self.subTest(ruim=ruim):
-                self.assertApiError(status, self.store.update_items, ruim, None)
-                self.assertEqual(self.item("sal-001")["cat"], antes, "um item ruim desfaz o lote inteiro")
+            with self.subTest(ruim=bad):
+                self.assertApiError(status, self.store.update_items, bad, None)
+                self.assertEqual(self.item("sal-001")["cat"], before, "um item ruim desfaz o lote inteiro")
 
     def test_pedido_vazio_ou_grande_demais(self):
-        for ruim in (None, [], {}, "sal-001"):
-            with self.subTest(ruim=ruim):
-                self.assertApiError(400, self.store.update_items, ruim, None, msg_part="Escolha os itens")
+        for bad in (None, [], {}, "sal-001"):
+            with self.subTest(ruim=bad):
+                self.assertApiError(400, self.store.update_items, bad, None, msg_part="Escolha os itens")
         self.assertApiError(400, self.store.update_items, [{"id": "sal-001"}] * 2001, None, msg_part="2000")
 
     def test_o_mesmo_item_duas_vezes_vale_uma(self):

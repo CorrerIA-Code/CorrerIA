@@ -20,12 +20,12 @@ def news_overview() -> dict:
     tri = {k: v for k, v in d["triagem"].items() if k in ids and isinstance(v, dict) and v.get("sig") == news.item_sig(ids[k])}
     job = next((dict(id=j, stage=v["stage"], msg=v["msg"], progress=v.get("progress"), summary=v.get("summary"))
                 for j, v in web_pages.web_jobs() if v.get("kind") == "lote" and v["stage"] == "busy"), None)
-    grupos = {i["id"]: news.news_group_key(i) for i in store.STORE.data["items"] if i.get("cat") in cats or i["id"] in d["itens"]}
-    return {"cats": cats, "triagem": {k: bool(v.get("conferir")) for k, v in tri.items()}, "grupos": grupos,
+    groups = {i["id"]: news.news_group_key(i) for i in store.STORE.data["items"] if i.get("cat") in cats or i["id"] in d["itens"]}
+    return {"cats": cats, "triagem": {k: bool(v.get("conferir")) for k, v in tri.items()}, "grupos": groups,
             "pendentes": sum(1 for i in store.STORE.data["items"] if i.get("cat") in cats and i["id"] not in tri),
             "itens": {k: {"at": v.get("at"), "news": v.get("news")} for k, v in d["itens"].items() if k in ids and isinstance(v, dict)},
             "ultima": d.get("ultima"), "job": job, "apps": phone_apps.apps_overview() if phone_apps.apps_enabled() else None,
-            "pc": computer_apps.pc_overview() if computer_apps.pc_enabled() else None, "novas": news.novas_por_ler()}
+            "pc": computer_apps.pc_overview() if computer_apps.pc_enabled() else None, "novas": news.unread_news()}
 
 
 def triage_prompt(items: list[dict]) -> str:
@@ -54,8 +54,8 @@ def ai_triage(items: list[dict]) -> set[str]:
     for k in range(0, len(items), news.TRIAGE_CHUNK):
         part = items[k:k + news.TRIAGE_CHUNK]
         prompt = triage_prompt(part)
-        with usage.AiCall("triagem", "ai_task.simulado" if requests.simulado(entity) else entity, prompt) as call:
-            if requests.simulado(entity):
+        with usage.AiCall("triagem", "ai_task.simulado" if requests.mocked(entity) else entity, prompt) as call:
+            if requests.mocked(entity):
                 data = {"conferir": [i["id"] for i in part if news.MOCK_TRIAGE.search(text.fold(i["name"]))]}
                 call.answer(data)
             else:
@@ -78,7 +78,7 @@ def ai_triage(items: list[dict]) -> set[str]:
 def _news_batch_run(jid: str):
     job = web_pages.WEB_JOBS[jid]
     done = found = errors = 0
-    novos = []  # equipamentos com alguma novidade que não estava guardada (para o aviso): (nome, ids, só recall, com recall)
+    new_ones = []  # equipamentos com alguma novidade que não estava guardada (para o aviso): (nome, ids, só recall, com recall)
     so = job.get("so") or ""  # "itens" (Só equipamentos), "apps" (Só apps) ou "" (Todas as novidades)
     # "recursos" (Só eletrônicos): os recursos dos eletrônicos que ainda não têm; Todas as novidades (não a sozinha) busca os recursos também, depois
     # das novidades
@@ -100,7 +100,7 @@ def _news_batch_run(jid: str):
                     d["triagem"][i["id"]] = {"sig": news.item_sig(i), "conferir": i["id"] in chosen}
                 files.write_json_atomic(settings.NEWS_FILE, d)
         # sozinho, de tempos em tempos: confere de novo o que tem mais tempo que o intervalo (menos um dia de folga)
-        fresh = time.time() - (news_settings.folga_dias(news_settings.news_every()) if job.get("auto") else news.NEWS_FRESH_DAYS) * 86400
+        fresh = time.time() - (news_settings.leeway_days(news_settings.news_every()) if job.get("auto") else news.NEWS_FRESH_DAYS) * 86400
         if job.get("todos"):  # O Todos confere de novo também os de há pouco
             fresh = time.time() + 1
         # os que a IA escolheu e os que a pessoa conferiu (um deixado de fora conferido pela ficha passa a ser conferido também)
@@ -151,74 +151,74 @@ def _news_batch_run(jid: str):
             apps_todo = sorted((p for p in sel_apps if app_at(p) < fresh), key=app_at)
         # Os apps do computador (com a opção ligada), depois dos do celular, com o mesmo intervalo; no Escolher quais (so "pc" com os ids), os
         # escolhidos, também os conferidos há pouco
-        sel_pc, pc_todo, pcs = [], [], {}
+        sel_pc, pc_all, pcs = [], [], {}
         if computer_apps.pc_enabled() and so in ("", "apps", "pc"):
             pcs, dp = computer_apps.pc_read()["apps"], news.news_read()
             esc_pc = job.get("itens") if so == "pc" else None
             sel_pc = [p for p in pcs if esc_pc is None or p in esc_pc]
             pc_at = lambda p: phone_apps._ts((dp["apps"].get(p) or {}).get("at"))  # noqa: E731
-            pc_todo = sorted((p for p in sel_pc if esc_pc is not None or pc_at(p) < fresh), key=pc_at)
-        escolhidos = job.get("itens")
-        rec_todo = (features.rec_escolhidos(escolhidos) if escolhidos is not None else features.rec_pending()) if so == "recursos" \
+            pc_all = sorted((p for p in sel_pc if esc_pc is not None or pc_at(p) < fresh), key=pc_at)
+        chosen_ones = job.get("itens")
+        rec_all = (features.rec_chosen(chosen_ones) if chosen_ones is not None else features.rec_pending()) if so == "recursos" \
             else features.rec_pending() if so == "" and not job.get("auto") else []
-        total = len(todo) + len(apps_todo) + len(pc_todo) + len(rec_todo)
+        total = len(todo) + len(apps_todo) + len(pc_all) + len(rec_all)
         job["progress"] = {"feitos": 0, "total": total, "atual": ""}
         entity = web_photos.search_entity()
-        novos_apps = []
-        fila = [("item", ms) for ms in todo] + [("app", p) for p in apps_todo] + [("pc", p) for p in pc_todo] + [("rec", ms) for ms in rec_todo]
-        for n, (tipo, alvo) in enumerate(fila):
+        new_apps = []
+        queue = [("item", ms) for ms in todo] + [("app", p) for p in apps_todo] + [("pc", p) for p in pc_all] + [("rec", ms) for ms in rec_all]
+        for n, (kind, target) in enumerate(queue):
             if job.get("cancelled"):
                 break
             requests.need_ai_on()
-            if tipo in ("item", "rec"):
-                it = min(alvo, key=lambda m: (len(m["name"]), m["name"]))  # o nome mais curto: "Lâmpada", não "Lâmpadas"
-                nome = it["name"]
-            elif tipo == "app":
-                nome = phone_apps.app_name(alvo, apps, tri_a, d["apps_nomes"])
+            if kind in ("item", "rec"):
+                it = min(target, key=lambda m: (len(m["name"]), m["name"]))  # o nome mais curto: "Lâmpada", não "Lâmpadas"
+                name = it["name"]
+            elif kind == "app":
+                name = phone_apps.app_name(target, apps, tri_a, d["apps_nomes"])
             else:
-                nome = pcs[alvo]["nome"]
-            job["progress"] = {"feitos": n, "total": total, "atual": nome}
-            job["msg"] = f"Conferindo {n + 1} de {total}: {nome}"
+                name = pcs[target]["nome"]
+            job["progress"] = {"feitos": n, "total": total, "atual": name}
+            job["msg"] = f"Conferindo {n + 1} de {total}: {name}"
             try:
-                if tipo == "item":
+                if kind == "item":
                     res = news.ai_find_news(it["name"], " ".join(str(it.get("details") or "").split())[:300], entity)
-                elif tipo == "rec":
+                elif kind == "rec":
                     res = features.ai_find_rec(it["name"], " ".join(str(it.get("details") or "").split())[:300], entity)
                 else:
-                    res = phone_apps.ai_find_app_news(nome, alvo, entity)
+                    res = phone_apps.ai_find_app_news(name, target, entity)
             except settings.ApiError as e:
-                if usage.ia_parou(e):
+                if usage.ai_stopped(e):
                     raise  # a cota acabou, a IA não busca na web ou a IA foi desligada: as próximas também não vão
                 errors += 1
                 continue
             if job.get("cleared"):  # Limpar novidades no meio: nada mais é gravado
                 return
-            if tipo == "rec":
+            if kind == "rec":
                 if job.get("cancelled"):
                     break
-                for m in alvo:
-                    if escolhidos is not None or not features.rec_of(m["id"]):  # os escolhidos: de novo, também os que já tinham
+                for m in target:
+                    if chosen_ones is not None or not features.rec_of(m["id"]):  # os escolhidos: de novo, também os que já tinham
                         features.rec_save(m["id"], res)
                 rec_done += 1
                 continue
-            if tipo == "item":
-                ids = [m["id"] for m in alvo]
-                res = news.news_mark(news.news_before(ids), res, fora=news.news_fora(ids))
+            if kind == "item":
+                ids = [m["id"] for m in target]
+                res = news.news_mark(news.news_before(ids), res, outside=news.news_excluded(ids))
                 if res.get("novas_agora"):
-                    novos.append((nome, ids, res.get("novas_recall") == res["novas_agora"], bool(res.get("novas_recall"))))
-                for m in alvo:
+                    new_ones.append((name, ids, res.get("novas_recall") == res["novas_agora"], bool(res.get("novas_recall"))))
+                for m in target:
                     news.news_save_result(m["id"], res, gen["itens"])
             else:
-                res = news.news_mark((news.news_read()["apps"].get(alvo) or {}).get("news"), res, fora=news.app_news_fora(alvo))
+                res = news.news_mark((news.news_read()["apps"].get(target) or {}).get("news"), res, outside=news.app_news_excluded(target))
                 if res.get("novas_agora"):
-                    novos_apps.append(nome)
-                phone_apps.app_news_save(alvo, res, gen["apps"])
+                    new_apps.append(name)
+                phone_apps.app_news_save(target, res, gen["apps"])
             done += 1
             found += 1 if res["novidades"] else 0
         summary = {"selecionados": len(groups) + len(sel_apps) + len(sel_pc), "conferidos": done, "com_novidades": found,
-                   "em_dia": len(groups) - len(todo) + len(sel_apps) - len(apps_todo) + len(sel_pc) - len(pc_todo), "erros": errors,
-                   "novos": len(novos) + len(novos_apps),
-                   "recursos": rec_done, "recursos_total": len(rec_todo)}
+                   "em_dia": len(groups) - len(todo) + len(sel_apps) - len(apps_todo) + len(sel_pc) - len(pc_all), "erros": errors,
+                   "novos": len(new_ones) + len(new_apps),
+                   "recursos": rec_done, "recursos_total": len(rec_all)}
         if job.get("cleared"):
             return
         if so != "recursos":  # Só eletrônicos não é uma conferência das novidades: o Conferido de antes fica
@@ -227,14 +227,14 @@ def _news_batch_run(jid: str):
                 d["ultima"] = {"at": dates.now_iso(), **summary}
                 files.write_json_atomic(settings.NEWS_FILE, d)
         job.update(stage="done", msg="", summary=summary, progress={"feitos": done, "total": total, "atual": ""})
-        if job.get("auto") and (novos or novos_apps) and news_settings.news_aviso() and news_settings.news_para():
+        if job.get("auto") and (new_ones or new_apps) and news_settings.news_notice_text() and news_settings.news_for():
             # O item que só tem recall novo e cujo recall a conferência de recall já avisou não conta de novo
-            ja = recall_alerts.recall_avisados("recall")
-            avisar = [x for x in novos if not (x[2] and all(i in ja for i in x[1]))]
+            already = recall_alerts.recall_notified("recall")
+            alert = [x for x in new_ones if not (x[2] and all(i in already for i in x[1]))]
             try:
-                if avisar or novos_apps:
-                    notify.send_news_notice(len(avisar), apps=len(novos_apps))
-                    recall_alerts.recall_marcar_avisados([i for x in avisar if x[3] for i in x[1]], "novidades")
+                if alert or new_apps:
+                    notify.send_news_notice(len(alert), apps=len(new_apps))
+                    recall_alerts.recall_mark_notified([i for x in alert if x[3] for i in x[1]], "novidades")
             except settings.ApiError as e:
                 settings.log.warning("aviso das novidades: %s", e.msg)
     except settings.ApiError as e:
@@ -252,7 +252,7 @@ def news_auto_due(now: float) -> bool:
     conferência que terminou, a partir do horário; nunca conferido, hoje a partir do horário. Depois de uma tentativa
     que deu erro, espera 6 horas para não gastar a IA à toa."""
     every = news_settings.news_every()
-    if not every or not news_settings.news_enabled() or not requests.ai_enabled() or store.STORE.ruim:  # Sem os dados, ficaria como feita sem ver nada
+    if not every or not news_settings.news_enabled() or not requests.ai_enabled() or store.STORE.bad:  # Sem os dados, ficaria como feita sem ver nada
         return False
     d = news.news_read()
 
@@ -263,11 +263,11 @@ def news_auto_due(now: float) -> bool:
             return 0.0
     if now - ts(d.get("auto_tentativa")) < 6 * 3600:
         return False
-    h, m = (int(x) for x in news_settings.news_hora().split(":"))
-    agora = datetime.fromtimestamp(now)
+    h, m = (int(x) for x in news_settings.news_hour().split(":"))
+    current = datetime.fromtimestamp(now)
     last = ts((d.get("ultima") or {}).get("at") or d.get("ultima_at"))  # Limpar novidades guarda o ultima_at
-    dia = (datetime.fromtimestamp(last).date() + timedelta(days=every)) if last else agora.date()
-    return agora >= datetime(dia.year, dia.month, dia.day, h, m)
+    day = (datetime.fromtimestamp(last).date() + timedelta(days=every)) if last else current.date()
+    return current >= datetime(day.year, day.month, day.day, h, m)
 
 
 def news_auto_loop():
@@ -286,7 +286,7 @@ def news_auto_loop():
             settings.log.exception("novidades sozinho")
 
 
-def news_batch_start(auto: bool = False, so: str = "", itens=None, todos: bool = False) -> dict:
+def news_batch_start(auto: bool = False, so: str = "", items=None, all_items: bool = False) -> dict:
     """A conferência de todos (so ""), só dos equipamentos ("itens") ou só dos apps ("apps", os do celular e os do computador); em Recursos
     ("recursos"), os que faltam ou, com `itens` (ids), os escolhidos. Só dos apps do computador ("pc"), todos ou, com `itens`, os escolhidos."""
     if so == "recursos":  # Pesquisas da IA › Recursos, também com as Novidades desligadas
@@ -299,28 +299,28 @@ def news_batch_start(auto: bool = False, so: str = "", itens=None, todos: bool =
         raise settings.ApiError(409, "Ligue Apps do celular ou Apps do computador em Mais › Configurações › Opções.")
     if so == "pc" and not computer_apps.pc_enabled():
         raise settings.ApiError(409, "Ligue Apps do computador em Mais › Configurações › Opções.")
-    if itens is not None:
+    if items is not None:
         rec = so == "recursos"
         if not rec and so != "pc":
             raise settings.ApiError(400, "Escolher quais vale só para os recursos e os apps do computador.")
-        if not isinstance(itens, list) or not all(isinstance(i, str) for i in itens) or len(itens) > 2000:
+        if not isinstance(items, list) or not all(isinstance(i, str) for i in items) or len(items) > 2000:
             raise settings.ApiError(400, "Mande os ids dos eletrônicos numa lista." if rec else "Mande os ids dos apps numa lista.")
-        validos = {it["id"] for it in store.STORE.data["items"] if it.get("cat") == features.REC_LOTE_CAT} if rec else set(computer_apps.pc_read()["apps"])
-        itens = [i for i in dict.fromkeys(itens) if i in validos]
-        if not itens:
+        valid_items = {it["id"] for it in store.STORE.data["items"] if it.get("cat") == features.REC_BATCH_CAT} if rec else set(computer_apps.pc_read()["apps"])
+        items = [i for i in dict.fromkeys(items) if i in valid_items]
+        if not items:
             raise settings.ApiError(400, "Escolha pelo menos um eletrônico." if rec else "Escolha pelo menos um app.")
     if not settings.SUPERVISOR_TOKEN and not settings.AI_MOCK:
         raise settings.ApiError(503, restore.NO_API)
     with web_pages.WEB_LOCK:
-        if web_pages.lote_andando("lote"):
-            return {"id": web_pages.lote_andando("lote")}  # já tem uma conferência andando: acompanha a mesma
+        if web_pages.running_batch("lote"):
+            return {"id": web_pages.running_batch("lote")}  # já tem uma conferência andando: acompanha a mesma
     web_pages.web_jobs_cleanup()
     jid = secrets.token_hex(8)
     with web_pages.WEB_LOCK:
-        if web_pages.lote_andando("lote"):
-            return {"id": web_pages.lote_andando("lote")}
+        if web_pages.running_batch("lote"):
+            return {"id": web_pages.running_batch("lote")}
         web_pages.WEB_JOBS[jid] = {"stage": "busy", "msg": "Começando…", "results": [], "at": time.time(), "kind": "lote", "auto": auto, "so": so,
-                         "progress": {"feitos": 0, "total": 0, "atual": ""}, **({"itens": itens} if itens is not None else {}),
-                         **({"todos": True} if todos and not auto else {})}
+                         "progress": {"feitos": 0, "total": 0, "atual": ""}, **({"itens": items} if items is not None else {}),
+                         **({"todos": True} if all_items and not auto else {})}
     threading.Thread(target=_news_batch_run, args=(jid,), daemon=True).start()
     return {"id": jid}

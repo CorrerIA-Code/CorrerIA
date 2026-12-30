@@ -50,8 +50,8 @@ def web_product(data: dict, cons: bool = False) -> dict | None:
     p = data.get("produto") or data.get("product")
     if not isinstance(p, dict):
         return None
-    name = text.sem_ids(" ".join(str(p.get("nome") or p.get("name") or "").split()))[:200]
-    details = text.sem_ids(p.get("detalhes") or p.get("details") or "").strip()[:1000]
+    name = text.without_ids(" ".join(str(p.get("nome") or p.get("name") or "").split()))[:200]
+    details = text.without_ids(p.get("detalhes") or p.get("details") or "").strip()[:1000]
     cat = p.get("categoria") or p.get("cat") or ""
     try:
         value = text.parse_value(p.get("valor", p.get("value")))
@@ -66,20 +66,20 @@ def web_product(data: dict, cons: bool = False) -> dict | None:
 
 def ai_find_pages(name: str, details: str, entity: str, qty: str = "1", cons: bool = False) -> dict:
     prompt = web_prompt(name, details, qty, cons)
-    with usage.AiCall("busca", "ai_task.simulado" if requests.simulado(entity) else entity, prompt) as call:
-        if requests.simulado(entity):  # O Claude e o Gemini do CorrerIA vão de verdade à central (com o pesquisar)
+    with usage.AiCall("busca", "ai_task.simulado" if requests.mocked(entity) else entity, prompt) as call:
+        if requests.mocked(entity):  # O Claude e o Gemini do CorrerIA vão de verdade à central (com o pesquisar)
             time.sleep(0.4)
             data = files.read_json(os.environ.get("INV_MOCK_SEARCH") or "", {}) or {}
             call.answer(data)
         else:
-            raw = requests.ai_call_text("InventarIA: buscar foto", prompt, entity, pesquisar=True)
+            raw = requests.ai_call_text("InventarIA: buscar foto", prompt, entity, do_research=True)
             call.answer(str(raw or ""))
             try:
                 data = requests.extract_json(raw)
             except settings.ApiError:
                 call.result = "sem_busca"
                 settings.log.info("busca de fotos: resposta da IA fora do formato: %s", " ".join(str(raw or "").split())[:400])
-                raise settings.ApiError(502, "A IA respondeu sem usar a busca na web. " + web_pages.como_buscar(entity)) from None
+                raise settings.ApiError(502, "A IA respondeu sem usar a busca na web. " + web_pages.how_to_search(entity)) from None
         if not isinstance(data, dict):
             data = {}
         pages, images = [], []
@@ -93,18 +93,18 @@ def ai_find_pages(name: str, details: str, entity: str, qty: str = "1", cons: bo
                 images.append(u)
         if data.get("erro") or not (pages or images):
             call.result = "sem_busca"
-            raise settings.ApiError(502, "A IA não usou a busca na web. " + web_pages.como_buscar(entity))
+            raise settings.ApiError(502, "A IA não usou a busca na web. " + web_pages.how_to_search(entity))
     return {"pages": pages[:8], "images": images[:6], "product": web_product(data, cons)}
 
 
 def search_entity() -> str:
-    """A IA Para pesquisar na internet; vazia, a de conversar. A escolhida pelo CorrerIA sempre vai: se ela saiu do central.json, o ia_gerar
+    """A IA Para pesquisar na internet; vazia, a de conversar. A escolhida pelo CorrerIA sempre vai: se ela saiu do central.json, o ai_generate
     responde 409. A de conversar pelo CorrerIA só pesquisa quando ele oferece a busca; senão, o pedido para, dizendo para escolher a de
     pesquisar (nunca outra no lugar)."""
-    escolhida = store.STORE.settings.get("ai_search") or ""
-    e = escolhida or requests.chat_entity()
-    if central_ai.eh_central(e) and not escolhida and not any(c["id"] == e and c.get("pesquisar") for c in requests.ai_centrais()):
-        raise settings.ApiError(409, requests.SEM_BUSCA_CENTRAL.format(nome=central_ai.IAS[e]))
+    chosen = store.STORE.settings.get("ai_search") or ""
+    e = chosen or requests.chat_entity()
+    if central_ai.is_central(e) and not chosen and not any(c["id"] == e and c.get("pesquisar") for c in requests.ai_hubs()):
+        raise settings.ApiError(409, requests.NO_CENTRAL_SEARCH.format(nome=central_ai.AIS[e]))
     return e
 
 
@@ -117,7 +117,7 @@ def _web_job_run(jid: str, name: str, details: str, entity: str, qty: str = "1",
             return
         job["msg"] = "Conferindo as fotos das páginas…"
         cands: list[tuple[str, str]] = list(found.get("pairs") or [])
-        resto: list[tuple[str, str]] = []  # As outras fotos de cada página, depois das primeiras de todas
+        rest: list[tuple[str, str]] = []  # As outras fotos de cada página, depois das primeiras de todas
         advice = ""  # onde ligar o Leitor de página, quando uma página só aparece num navegador
         with ThreadPoolExecutor(max_workers=6) as ex:
             futs = [(p, ex.submit(web_pages.page_images, p, page_browser.try_read)) for p in found["pages"]]
@@ -125,11 +125,11 @@ def _web_job_run(jid: str, name: str, details: str, entity: str, qty: str = "1",
                 try:
                     final, imgs = f.result()
                     cands += [(u, final) for u in imgs[:2]]
-                    resto += [(u, final) for u in imgs[2:]]
+                    rest += [(u, final) for u in imgs[2:]]
                 except web_pages.WebError as e:
                     advice = f" {e}" if isinstance(e, page_browser.NeedsBrowser) else advice
                     settings.log.info("busca de fotos: página %s: %s", web_pages.site_of(p), e)
-        cands += [(u, "") for u in found["images"]] + resto
+        cands += [(u, "") for u in found["images"]] + rest
         seen, uniq = set(), []
         for u, page in cands:
             if u not in seen:
@@ -172,19 +172,19 @@ def _web_job_run(jid: str, name: str, details: str, entity: str, qty: str = "1",
 
 
 def web_job_start(body: dict) -> dict:
-    usar_serp = image_search.serpapi_fotos_on()
-    if not usar_serp:
+    use_serp = image_search.serpapi_photos_on()
+    if not use_serp:
         requests.need_ai_on()
     name = clean.text(body.get("name"), 200, "nome", required=True)
     details = " ".join(clean.text(body.get("details"), 4000, "detalhes").split())[:300]
     qty = " ".join(str(body.get("qty") or "1").split())[:30] or "1"
-    if not usar_serp and not settings.SUPERVISOR_TOKEN and not settings.AI_MOCK:
+    if not use_serp and not settings.SUPERVISOR_TOKEN and not settings.AI_MOCK:
         raise settings.ApiError(503, restore.NO_API)
     web_pages.web_jobs_cleanup()
     jid = secrets.token_hex(8)
     with web_pages.WEB_LOCK:
-        web_pages.WEB_JOBS[jid] = {"stage": "busy", "msg": "Procurando o produto na internet…", "results": [], "at": time.time(), "serpapi": usar_serp}
-    ent = "_serpapi" if usar_serp else search_entity()
+        web_pages.WEB_JOBS[jid] = {"stage": "busy", "msg": "Procurando o produto na internet…", "results": [], "at": time.time(), "serpapi": use_serp}
+    ent = "_serpapi" if use_serp else search_entity()
     threading.Thread(target=_web_job_run, args=(jid, name, details, ent, qty, body.get("consumivel") is True), daemon=True).start()
     return {"id": jid}
 

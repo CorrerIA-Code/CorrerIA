@@ -14,15 +14,15 @@ por IA, fotos da internet, novidades dos produtos, Conversar e Falar.
 - **A tela** é em Lit, no DOM comum (`` html`…` `` e `desenhar`; o jeito e as armadilhas: `docs/technical/screens-lit.md`, na raiz), em partes por assunto na `web/`
   (`core`, `api`, `helpers`, `components`, `screens`, `styles`). O `tools/build.py` junta tudo em `app/web/`, a partir do `web/main.js` e, no CSS, do `web/order.json`: não
   edite os gerados. A prévia usa a mesma tela: se a mudança depende do servidor, imite em `preview/preview.js`.
-- **Os dados** ficam no banco `/data/inventaria.db` (`shared/python/database.py`) e as fotos em JPG. Um arquivo novo de dados da casa entra no `DOCS` e no `DO_BANCO`.
+- **Os dados** ficam no banco `/data/inventaria.db` (`shared/python/database.py`) e as fotos em JPG. Um arquivo novo de dados da casa entra no `DOCS` e no `OF_BANK`.
 - **Quem abre**: nasce só para quem administra, porque o inventário tem os valores da casa. É conferido a cada pedido (`liberado()`, chamado no
-  `dispatch`). O caminho para outro app passa pelo `de_quem_abre`.
+  `dispatch`). O caminho para outro app passa pelo `whose_opener`.
 
 ## Os dados da casa nunca saem dela
 
 - O inventário de verdade (itens, valores, fotos, cômodos) nunca entra no repositório: nem em teste, exemplo, captura ou commit. Use a casa inventada
   (`tests/fixtures/home`, `tools/demo.py`), e a pasta `seed/` fica vazia.
-- **Nunca guarde IMEI, número de série ou telefone.** Quem tira é o `tirar_ids` (`helpers/text_inventaria.py`), no `build_item` e no `update_item`; uma entrada nova de
+- **Nunca guarde IMEI, número de série ou telefone.** Quem tira é o `remove_ids` (`helpers/text_inventaria.py`), no `build_item` e no `update_item`; uma entrada nova de
   texto (rota, ferramenta, resposta da IA) passa por ele, com um teste no `test_u_no_serial_numbers`.
 - **O valor que a pessoa informou é dela**: nada (script, migração, IA) muda um valor gravado sem ela pedir.
 - Antes de cada push, o diff conferido: nomes, valores e números que não sejam da casa de teste.
@@ -55,11 +55,11 @@ A prévia: `tools/build_preview.py`. As capturas do README: `tools/readme_shots.
   IA (`inventario_buscar_itens`), o `inventario.json`. Quem liga um ao outro é o `tools/modules.py` e, no site, o `addresses.js`.
 - **São três tipos, cada um com a sua chave**: itens da casa, bens e consumíveis. O que é de um tipo desligado some de tudo.
 - **O número de um item (SAL-003) nunca volta**, nem depois de apagado. O endereço da etiqueta (`/comodo/<id>`) está impresso e colado: não muda nunca.
-- **Toda chamada que gera texto por IA passa pelo `ia_gerar`**, o único `ai_task.generate_data` do servidor.
-- **As chaves da casa**: gravar, trocar ou apagar é só de quem administra (`mexe_em_chave`).
+- **Toda chamada que gera texto por IA passa pelo `ai_generate`**, o único `ai_task.generate_data` do servidor.
+- **As chaves da casa**: gravar, trocar ou apagar é só de quem administra (`touches_key`).
 - **O que depende de outro app diz por quê** quando ele não compartilha; nunca some calado.
 - Mudou as rotas `/api/integracao/*`? O GerencIA, o ResolvIA, o CronologIA e o EconomIA leem daqui: rode os testes deles (a skill `testing`).
-- Tela ou janela nova entra em `tests/e2e/e2e_screens.py`; janela nova, também no `JANELAS` do `e2e_window_footer.py`.
+- Tela ou janela nova entra em `tests/e2e/e2e_screens.py`; janela nova, também no `DIALOGS` do `e2e_window_footer.py`.
 
 ## Vai mexer em quê → leia isto
 

@@ -9,9 +9,9 @@ describe("Selecionar: a marca de cada linha à esquerda (1.77.0)", () => {
   it("a .sel-mark vem antes do .tile na linha do Selecionar", () => {
     const i = src.indexOf('<button class="row block-row selr');
     assert.ok(i > 0, "a linha do Selecionar");
-    const linha = src.slice(i, src.indexOf("</button>", i));
-    const marca = linha.indexOf('class="sel-mark ');
-    const tile = linha.indexOf('class="tile"');
-    assert.ok(marca > 0 && tile > 0 && marca < tile, "a marca antes do ícone");
+    const row = src.slice(i, src.indexOf("</button>", i));
+    const brand = row.indexOf('class="sel-mark ');
+    const tile = row.indexOf('class="tile"');
+    assert.ok(brand > 0 && tile > 0 && brand < tile, "a marca antes do ícone");
   });
 });

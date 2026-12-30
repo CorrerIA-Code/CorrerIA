@@ -7,14 +7,14 @@ from datetime import datetime, timezone
 
 from playwright.async_api import async_playwright
 
-from base_e2e import CEP, SHOTS, App, abrir_fontes, abrir_mais, categoria, check, espera, pagina, resumo
+from base_e2e import CEP, SHOTS, App, open_sources, open_more, category, check, waits, page, summary
 
-LUGAR = {(-23.509, -46.65): (1400, 300), (-23.5, -46.664): (2100, 420), (-23.518, -46.65): (3000, 600)}
-OFERTAS = {"versao": 2, "gerado_em": "2026-11-02T10:00:00-03:00", "categorias": [
-    categoria("mercados", [("aurora", "Mercado Aurora", 1.0, {"lat": -23.509, "lon": -46.65}),
+PLACE = {(-23.509, -46.65): (1400, 300), (-23.5, -46.664): (2100, 420), (-23.518, -46.65): (3000, 600)}
+OFFERS = {"versao": 2, "gerado_em": "2026-11-02T10:00:00-03:00", "categorias": [
+    category("mercados", [("aurora", "Mercado Aurora", 1.0, {"lat": -23.509, "lon": -46.65}),
                            ("brisa", "Mercado Brisa", 1.5, {"lat": -23.5, "lon": -46.664}),
                            ("cedro", "Mercado Cedro", 2.0, {"lat": -23.518, "lon": -46.65})],
-              ofertas=[{"id": "of1", "rede": "aurora", "produto": "Café Vale 500 g", "preco_normal": 24.9, "preco_oferta": 19.9}])],
+              offers=[{"id": "of1", "rede": "aurora", "produto": "Café Vale 500 g", "preco_normal": 24.9, "preco_oferta": 19.9}])],
     "lista": [{"produto": "Café Vale 500 g", "precos": {"aurora": 10.0, "brisa": 20.0, "cedro": 20.0}},  # cada loja com o seu mais barato:
               {"produto": "Arroz Campo 5 kg", "precos": {"aurora": 30.0, "brisa": 20.0, "cedro": 30.0}},  # o Roteiro recomenda as três
               {"produto": "Feijão Serra 1 kg", "precos": {"aurora": 30.0, "brisa": 30.0, "cedro": 20.0}}]}
@@ -22,32 +22,32 @@ CFG = {"cep": CEP, "raio_km": 5, "categorias": ["mercados"], "roteiro": {"parada
        "lista": [{"produto": "Café Vale 500 g"}, {"produto": "Arroz Campo 5 kg"}, {"produto": "Feijão Serra 1 kg"}]}
 
 
-def routes(recusa):
-    def matriz(p):
-        if recusa:
+def routes(refusal):
+    def matrix(p):
+        if refusal:
             return 403, {"error": {"code": 403, "message": "Routes API has not been used in project 1 before or it is disabled."}}
         out = []
         for i, d in enumerate(p.json()["destinations"]):
             ll = d["waypoint"]["location"]["latLng"]
-            m, s = LUGAR[(round(ll["latitude"], 3), round(ll["longitude"], 3))]
+            m, s = PLACE[(round(ll["latitude"], 3), round(ll["longitude"], 3))]
             out.append({"originIndex": 0, "destinationIndex": i, "distanceMeters": m, "duration": f"{s}s", "condition": "ROUTE_EXISTS"})
         return out
 
-    def rota(p):
-        if recusa:
+    def route(p):
+        if refusal:
             return 403, {"error": {"code": 403}}
         n = len(p.json()["intermediates"])
         return {"routes": [{"distanceMeters": 7400, "duration": "1500s", "optimizedIntermediateWaypointIndex": list(range(n))[::-1]}]}
 
-    def prepara(lojas):
-        lojas.rotas["/rotas/matriz"], lojas.rotas["/rotas/rota"] = matriz, rota
-    return prepara
+    def prepares(stores):
+        stores.route_list["/rotas/matriz"], stores.route_list["/rotas/rota"] = matrix, route
+    return prepares
 
 
-def antes(S):
-    S.gravar_json(S.OFERTAS, OFERTAS)
-    S.grava_segredos({"google": {"key": "chave-google"}})
-    S.gravar_json(S.COMPARACOES, {"of1": {"precos": [{"loja": "Mercado Cedro", "preco": 15.9, "equivale": 15.9}],
+def before(S):
+    S.write_json(S.OFFERS, OFFERS)
+    S.write_secrets({"google": {"key": "chave-google"}})
+    S.write_json(S.COMPARISONS, {"of1": {"precos": [{"loja": "Mercado Cedro", "preco": 15.9, "equivale": 15.9}],
                                           "em": datetime.now(timezone.utc).isoformat(timespec="seconds")}})
 
 
@@ -55,87 +55,87 @@ def t(s):
     return (s or "").replace("\xa0", " ")
 
 
-async def paradas(pg):
+async def stops(pg):
     return [t(await li.locator(".parada-h").inner_text()) for li in await pg.locator("#rotRes .parada").all()]
 
 
-async def roteiro(pg):
+async def itinerary(pg):
     await pg.click('.tabbar [data-view="roteiro"]')
     await pg.wait_for_timeout(400)
 
 
 async def main():
-    with App(CFG, buscar=False, preparar=routes(False), antes=antes, servicos=True) as app:
+    with App(CFG, fetch=False, prepare=routes(False), before=before, service_list=True) as app:
         async with async_playwright() as p:
-            b, pg = await pagina(p)
+            b, pg = await page(p)
             await pg.goto(app.url)
             await pg.wait_for_timeout(1200)
-            await roteiro(pg)
-            await espera(pg, "() => /Ordem pelo Google/.test(document.getElementById('rotRes').textContent)", 10000)
-            ps = await paradas(pg)
+            await itinerary(pg)
+            await waits(pg, "() => /Ordem pelo Google/.test(document.getElementById('rotRes').textContent)", 10000)
+            ps = await stops(pg)
             check([x.split("\n")[0].strip() for x in ps] == ["1", "2", "3"] and len(ps) == 3, f"três paradas ({ps})")
-            nomes = [await li.locator(".parada-h b").inner_text() for li in await pg.locator("#rotRes .parada").all()]
-            check(nomes == ["Mercado Cedro", "Mercado Brisa", "Mercado Aurora"], f"na ordem do Google ({nomes})")
+            names = [await li.locator(".parada-h b").inner_text() for li in await pg.locator("#rotRes .parada").all()]
+            check(names == ["Mercado Cedro", "Mercado Brisa", "Mercado Aurora"], f"na ordem do Google ({names})")
             ced = t(await pg.locator("#rotRes .parada", has_text="Mercado Cedro").locator(".sub").inner_text())
             check(ced.startswith("3,0 km · 10 min de carro · "), f"os km e o tempo de carro da parada ({ced})")
-            dica = t(await pg.text_content("#rotRes"))
-            check("Ordem pelo Google, de carro: 7,4 km e 25 min, ida e volta." in dica, "a ordem do Google, com o total de ida e volta")
-            check("Routes API" not in dica, "sem a linha da recusa")
+            hint = t(await pg.text_content("#rotRes"))
+            check("Ordem pelo Google, de carro: 7,4 km e 25 min, ida e volta." in hint, "a ordem do Google, com o total de ida e volta")
+            check("Routes API" not in hint, "sem a linha da recusa")
             await pg.locator("#roteiro").screenshot(path=SHOTS + "/ecs-rotas-roteiro.png")
             await pg.click('.tabbar [data-view="ofertas"]')
             await pg.wait_for_timeout(600)
             cmp = t(await pg.text_content('[data-cmpdet="of1"]'))
             check("Mercado Cedro: economiza R$ 4,00, mas são 3,2 km a mais (ida e volta)." in cmp, f"na oferta, o que economiza e os km a mais ({cmp})")
-            await abrir_mais(pg, "integracoes")
-            await abrir_fontes(pg, "google")
-            passos = [t(x) for x in await pg.locator("#gComo ol.passos li").all_text_contents()]
-            check(len(passos) == 5 and "só avisa por e-mail: ele não trava nada" in passos[4] and any("Ative também a Routes API e inclua na restrição da chave" in x for x in passos), f"o passo da Routes API ({passos})")
+            await open_more(pg, "integracoes")
+            await open_sources(pg, "google")
+            steps = [t(x) for x in await pg.locator("#gComo ol.passos li").all_text_contents()]
+            check(len(steps) == 5 and "só avisa por e-mail: ele não trava nada" in steps[4] and any("Ative também a Routes API e inclua na restrição da chave" in x for x in steps), f"o passo da Routes API ({steps})")
             check(not await pg.evaluate("document.getElementById('gComo').open"), "com a chave, os passos fechados")
             check(await pg.locator("#gRotasSt").is_hidden(), "o Routes respondeu: sem a linha da recusa")
             # A Hora de sair do CronologIA, com a mesma chave: desligada de início; ligada, as consultas do mês
             check(await pg.locator("#gSair").is_visible() and not await pg.is_checked("#opSair") and "Achar endereços" not in await pg.text_content("#gLimits"),
                   "Hora de sair do CronologIA: à vista com a chave, desligada, sem as consultas")
             await pg.click("#opSair")
-            await espera(pg, "() => document.getElementById('gLimits').textContent.includes('Achar endereços')")
+            await waits(pg, "() => document.getElementById('gLimits').textContent.includes('Achar endereços')")
             ct = [t(x) for x in await pg.locator("#gLimits .api-cota-top").all_text_contents()]
             check(len(ct) == 4 and "de 900" in ct[0] and "de 4.500" in ct[1] and "de 9.000" in ct[3], f"ligada, as consultas do mês, por tipo ({ct})")
             await pg.wait_for_timeout(700)
-            check(app.config_salva()["repor"]["sair"] is True, "guardada")
+            check(app.saved_config()["repor"]["sair"] is True, "guardada")
             # o limite da pessoa, no lugar do da tabela
             await pg.click("#gLimits summary")
             check(await pg.get_attribute("#gLim-lojas", "placeholder") == "900" and round((await pg.locator("#gLim-lojas").bounding_box())["height"]) == 50, "vazio, o da tabela, num campo de 50 px")
             await pg.fill("#gLim-lojas", "3.000")
             await pg.press("#gLim-lojas", "Tab")
-            await espera(pg, "() => document.querySelector('#gLimits .api-cota-v').textContent.includes('de 3.000')")
+            await waits(pg, "() => document.querySelector('#gLimits .api-cota-v').textContent.includes('de 3.000')")
             check("Depois de 1.000 no mês, o Google cobra." in await pg.text_content("#gLimits"), "acima do grátis, diz que o Google cobra")
-            for larg, tema in ((390, "light"), (320, "light"), (1280, "dark")):
-                await pg.set_viewport_size({"width": larg, "height": 900})
-                await pg.emulate_media(color_scheme=tema)
+            for wid, theme_name in ((390, "light"), (320, "light"), (1280, "dark")):
+                await pg.set_viewport_size({"width": wid, "height": 900})
+                await pg.emulate_media(color_scheme=theme_name)
                 await pg.wait_for_timeout(300)
-                check(await pg.evaluate("document.documentElement.scrollWidth - innerWidth") <= 0, f"{larg} px: nada passa da largura")
-                await pg.locator('#fontes [data-fonte="google"]').screenshot(path=f"{SHOTS}/ec-sair-{larg}.png")
-            check(not pg.erros, f"sem erros na página {pg.erros}")
+                check(await pg.evaluate("document.documentElement.scrollWidth - innerWidth") <= 0, f"{wid} px: nada passa da largura")
+                await pg.locator('#fontes [data-fonte="google"]').screenshot(path=f"{SHOTS}/ec-sair-{wid}.png")
+            check(not pg.errors, f"sem erros na página {pg.errors}")
             await b.close()
-    with App(CFG, buscar=False, preparar=routes(True), antes=antes, servicos=True) as app:
+    with App(CFG, fetch=False, prepare=routes(True), before=before, service_list=True) as app:
         async with async_playwright() as p:
-            b, pg = await pagina(p)
+            b, pg = await page(p)
             await pg.goto(app.url)
             await pg.wait_for_timeout(1500)
-            await roteiro(pg)
-            await espera(pg, "() => /Routes API/.test(document.getElementById('rotRes').textContent)", 10000)
-            dica = t(await pg.text_content("#rotRes"))
-            check("O Google recusou o Routes: ative também a Routes API e inclua na restrição da chave do Google Places. As distâncias ficam em linha reta." in dica,
+            await itinerary(pg)
+            await waits(pg, "() => /Routes API/.test(document.getElementById('rotRes').textContent)", 10000)
+            hint = t(await pg.text_content("#rotRes"))
+            check("O Google recusou o Routes: ative também a Routes API e inclua na restrição da chave do Google Places. As distâncias ficam em linha reta." in hint,
                   "a recusa explicada no Roteiro")
-            check("Ordem sugerida:" not in dica, "sem a legenda de ordem sugerida")
+            check("Ordem sugerida:" not in hint, "sem a legenda de ordem sugerida")
             ced = t(await pg.locator("#rotRes .parada", has_text="Mercado Cedro").locator(".sub").inner_text())
             check(ced.startswith("2,0 km · "), f"a distância em linha reta ({ced})")
-            await abrir_mais(pg, "integracoes")
-            await abrir_fontes(pg, "google")
+            await open_more(pg, "integracoes")
+            await open_sources(pg, "google")
             st = await pg.text_content("#gRotasSt")
             check(await pg.locator("#gRotasSt").is_visible() and "Routes API" in st, f"a recusa no cartão do Google Places ({st})")
-            check(not pg.erros, f"sem erros na página {pg.erros}")
+            check(not pg.errors, f"sem erros na página {pg.errors}")
             await b.close()
 
 
 asyncio.run(main())
-resumo()
+summary()

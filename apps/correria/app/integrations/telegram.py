@@ -135,7 +135,7 @@ class Bot:
         self._send(to, text, {"inline_keyboard": [[{"text": title, "callback_data": key} for key, title in buttons]]}, silent)
 
     def _send(self, to, text, keyboard=None, silent=False):
-        pending = telegram_text.cut(*telegram_text.parse(whatsapp.para_whatsapp(text)), self.max_text) or [("…", [])]
+        pending = telegram_text.cut(*telegram_text.parse(whatsapp.to_whatsapp(text)), self.max_text) or [("…", [])]
         while pending:
             part, spans = pending.pop(0)
             body = {"chat_id": messengers.telegram_account(to), "text": part, "entities": telegram_text.entities(part, spans), "link_preview_options": {"is_disabled": True},

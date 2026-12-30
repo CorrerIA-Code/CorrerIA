@@ -15,189 +15,189 @@ import settings
 
 # ---------------------------------------------------------------- o menor preço (IsThereAnyDeal; sem a chave, CheapShark)
 
-def salvar_itad(corpo):
-    chave = "".join(str(corpo.get("chave") or "").split())
-    with stores.LOJAS_TRAVA:
-        ss = stores.lojas_sessoes()
-        if not chave:
+def save_itad(body):
+    key = "".join(str(body.get("chave") or "").split())
+    with stores.STORES_LOCK:
+        ss = stores.store_sessions()
+        if not key:
             ss.pop("itad", None)
         else:
-            if not PR.ITAD_CHAVE_RE.match(chave):
+            if not PR.ITAD_KEY_RE.match(key):
                 raise ValueError("A chave do IsThereAnyDeal tem só letras e números. Copie de novo.")
-            ss["itad"] = {"chave": chave}
-        stores._gravar_json(stores.LOJAS_ARQ, ss)
-        p = stores.precos_ler()
+            ss["itad"] = {"chave": key}
+        stores._write_json(stores.STORES_FILE, ss)
+        p = stores.prices_read()
         p.update(erro="", tipo="")
-        stores._gravar_json(stores.PRECOS_ARQ, p)
-    return stores.estado_lojas()["itad"]
+        stores._write_json(stores.PRICES_FILE, p)
+    return stores.stores_state()["itad"]
 
 
-def precos_alvos(d, b=None):
+def target_prices(d, b=None):
     """Os jogos dos preços: os de Quero jogar (sem os que a casa já tem numa loja nem os Jogando) e a lista de desejos da
     Steam. O número da Steam, quando a biblioteca ou a lista de desejos dizem."""
-    b = b or stores.bib_ler()
-    lig = R.lojas_ligadas(d)
-    tem, appid = set(), {}
-    for loja in lig:
-        x = b["lojas"].get(loja) or {}
+    b = b or stores.library_read()
+    lig = R.enabled_stores(d)
+    has, appid = set(), {}
+    for shop in lig:
+        x = b["lojas"].get(shop) or {}
         for j in x.get("jogos") or []:
-            tem.add(PR.norm(j["nome"]))
+            has.add(PR.norm(j["nome"]))
             if j.get("appid"):
                 appid[PR.norm(j["nome"])] = j["appid"]
         for w in x.get("desejos") or []:
             if w.get("appid"):
                 appid[PR.norm(w["nome"])] = w["appid"]
-    out, vistos = [], set()
-    for t in R.visiveis(d):
+    out, seen_items = [], set()
+    for t in R.visible(d):
         n = PR.norm(t["nome"])
-        if t["tipo"] == "jogo" and t["situacao"] == "quero" and not t.get("jogando") and n not in tem and n not in vistos:
-            vistos.add(n)
+        if t["tipo"] == "jogo" and t["situacao"] == "quero" and not t.get("jogando") and n not in has and n not in seen_items:
+            seen_items.add(n)
             out.append({"k": t["id"], "nome": t["nome"], "appid": appid.get(n) or appid.get(PR.norm(t.get("original")))})
     if "steam" in lig:
         for w in (b["lojas"].get("steam") or {}).get("desejos") or []:
             n = PR.norm(w["nome"])
-            if n not in vistos and n not in tem and not w.get("gratis"):  # O desejo que a casa já tem em outra loja fica de fora
-                vistos.add(n)
+            if n not in seen_items and n not in has and not w.get("gratis"):  # O desejo que a casa já tem em outra loja fica de fora
+                seen_items.add(n)
                 out.append({"k": "d:" + n, "nome": w["nome"], "appid": w.get("appid")})
-    return out[:stores.PRECOS_MAX]
+    return out[:stores.PRICES_MAX]
 
 
-def precos_estado(d=None):
-    d = d or store.ler()
-    p = stores.precos_ler()
-    pre, gra = R.precos_ligados(d), R.gratis_ligado(d)
-    nomes = {a["k"]: a["nome"] for a in precos_alvos(d)} if pre else {}
-    jogos = {k: dict(v, promo=PR.em_promocao(v), nome=nomes[k]) for k, v in p["jogos"].items() if k in nomes}
+def prices_state(d=None):
+    d = d or store.read()
+    p = stores.prices_read()
+    pre, gra = R.prices_enabled(d), R.free_enabled(d)
+    names = {a["k"]: a["nome"] for a in target_prices(d)} if pre else {}
+    games = {k: dict(v, promo=PR.on_promotion(v), nome=names[k]) for k, v in p["jogos"].items() if k in names}
     g = p["gratis"]
-    return {"precos": pre, "gratis_ligado": gra, "jogos": jogos, "alvos": list(nomes), "ultima": p["ultima"] if pre else {}, "erro": str(p.get("erro") or "") if pre else "",
-            "ativo": stores.PRECOS_JOB["ativo"], "fonte": "itad" if stores.itad_chave() else "cheapshark",
+    return {"precos": pre, "gratis_ligado": gra, "jogos": games, "alvos": list(names), "ultima": p["ultima"] if pre else {}, "erro": str(p.get("erro") or "") if pre else "",
+            "ativo": stores.PRICES_JOB["ativo"], "fonte": "itad" if stores.itad_key() else "cheapshark",
             "gratis": {"itens": g.get("itens") or [], "em": g.get("em", ""), "erro": g.get("erro", "")} if gra else {"itens": []}}
 
 
-def precos_conferir(auto=False):
+def prices_check(auto=False):
     """Os preços de agora e o menor de todos dos jogos que a casa quer; os que entraram em promoção (com desconto e até 10%
     acima do menor de todos) vão no aviso da conferência sozinha, uma vez por queda."""
-    d = store.ler()
-    if not R.precos_ligados(d):
+    d = store.read()
+    if not R.prices_enabled(d):
         return []
-    with stores.LOJAS_TRAVA:
-        p = stores.precos_ler()
-    alvos = precos_alvos(d)
-    agora, chave = settings.agora_iso(), stores.itad_chave()
+    with stores.STORES_LOCK:
+        p = stores.prices_read()
+    targets = target_prices(d)
+    now, key = settings.now_iso(), stores.itad_key()
     try:
-        if chave:
-            novos = PR.itad_precos(chave, PR.itad_ids(chave, alvos, p["itad"]), agora)
+        if key:
+            new_ones = PR.itad_prices(key, PR.itad_ids(key, targets, p["itad"]), now)
         else:
-            if not p.get("cs_lojas") or not str(p.get("cs_lojas_em") or "").startswith(agora[:7]):
-                p["cs_lojas"], p["cs_lojas_em"] = PR.cs_lojas(), agora
-            novos = PR.cs_precos(PR.cs_ids(alvos, p["cs"]), p["cs_lojas"], agora)
-    except LJ.ErroLoja as e:
-        msg = "A chave do IsThereAnyDeal não vale mais. Ponha de novo." if e.tipo == "sessao" else str(e)
-        with stores.LOJAS_TRAVA:
-            p2 = stores.precos_ler()
-            p2.update(erro=msg, tipo=e.tipo, itad=p["itad"], cs=p["cs"])
-            stores._gravar_json(stores.PRECOS_ARQ, p2)
+            if not p.get("cs_lojas") or not str(p.get("cs_lojas_em") or "").startswith(now[:7]):
+                p["cs_lojas"], p["cs_lojas_em"] = PR.cs_stores(), now
+            new_ones = PR.cs_prices(PR.cs_ids(targets, p["cs"]), p["cs_lojas"], now)
+    except LJ.StoreError as e:
+        msg = "A chave do IsThereAnyDeal não vale mais. Ponha de novo." if e.kind == "sessao" else str(e)
+        with stores.STORES_LOCK:
+            p2 = stores.prices_read()
+            p2.update(erro=msg, tipo=e.kind, itad=p["itad"], cs=p["cs"])
+            stores._write_json(stores.PRICES_FILE, p2)
         settings.log("Preços:", msg)
         return []
-    validos = {a["k"]: a["nome"] for a in alvos}
-    entraram = []
-    with stores.LOJAS_TRAVA:
-        p2 = stores.precos_ler()
-        jogos = {k: v for k, v in {**p2["jogos"], **novos}.items() if k in validos}
-        for k, pr in jogos.items():
-            if PR.em_promocao(pr):
+    valid_items = {a["k"]: a["nome"] for a in targets}
+    entered = []
+    with stores.STORES_LOCK:
+        p2 = stores.prices_read()
+        games = {k: v for k, v in {**p2["jogos"], **new_ones}.items() if k in valid_items}
+        for k, pr in games.items():
+            if PR.on_promotion(pr):
                 v = pr["atual"]["valor"]
                 if k not in p2["avisados"] or v < p2["avisados"][k] - 0.005:
-                    entraram.append((validos[k], pr))
+                    entered.append((valid_items[k], pr))
                     p2["avisados"][k] = v
             else:
                 p2["avisados"].pop(k, None)
-        p2.update(jogos=jogos, itad=dict(list(p["itad"].items())[-2000:]), cs=dict(list(p["cs"].items())[-2000:]), erro="", tipo="",
+        p2.update(jogos=games, itad=dict(list(p["itad"].items())[-2000:]), cs=dict(list(p["cs"].items())[-2000:]), erro="", tipo="",
                   cs_lojas=p.get("cs_lojas") or {}, cs_lojas_em=p.get("cs_lojas_em", ""),
-                  ultima={"at": agora, "jogos": len(alvos), "promo": sum(1 for v in jogos.values() if PR.em_promocao(v))})
-        stores._gravar_json(stores.PRECOS_ARQ, p2)
-    if auto and entraram:
-        avisar_para("pre_para", "pre_aviso", PR.aviso_promocao(entraram), "odisseia-promocao", "/biblioteca", "Promoções dos jogos")
-    return entraram
+                  ultima={"at": now, "jogos": len(targets), "promo": sum(1 for v in games.values() if PR.on_promotion(v))})
+        stores._write_json(stores.PRICES_FILE, p2)
+    if auto and entered:
+        notify_to("pre_para", "pre_aviso", PR.promotion_notice(entered), "odisseia-promocao", "/biblioteca", "Promoções dos jogos")
+    return entered
 
 
-def precos_comecar():
-    with stores.LOJAS_TRAVA:
-        if stores.PRECOS_JOB["ativo"]:
-            return precos_estado()
-        stores.PRECOS_JOB["ativo"] = True
-    threading.Thread(target=precos_seguro, daemon=True).start()
-    return precos_estado()
+def prices_start():
+    with stores.STORES_LOCK:
+        if stores.PRICES_JOB["ativo"]:
+            return prices_state()
+        stores.PRICES_JOB["ativo"] = True
+    threading.Thread(target=safe_prices, daemon=True).start()
+    return prices_state()
 
 
-def precos_seguro(auto=False):
+def safe_prices(auto=False):
     try:
-        precos_conferir(auto)
+        prices_check(auto)
     except Exception as e:  # noqa: BLE001
         settings.log("Preços:", e)
     finally:
-        stores.PRECOS_JOB["ativo"] = False
+        stores.PRICES_JOB["ativo"] = False
 
 
-def gratis_atualizar():
+def free_refresh():
     """Os grátis de agora na Epic; os que apareceram depois da primeira olhada vão no aviso (com o Avisar ligado)."""
-    if not R.gratis_ligado(store.ler()):
+    if not R.free_enabled(store.read()):
         return []
     try:
-        itens = PR.epic_gratis(datetime.fromisoformat(settings.agora_iso()).astimezone())
-    except LJ.ErroLoja as e:
-        with stores.LOJAS_TRAVA:
-            p = stores.precos_ler()
-            p["gratis"].update(erro=str(e), tipo=e.tipo, tentativa=settings.agora_iso())
-            stores._gravar_json(stores.PRECOS_ARQ, p)
+        items = PR.epic_free(datetime.fromisoformat(settings.now_iso()).astimezone())
+    except LJ.StoreError as e:
+        with stores.STORES_LOCK:
+            p = stores.prices_read()
+            p["gratis"].update(erro=str(e), tipo=e.kind, tentativa=settings.now_iso())
+            stores._write_json(stores.PRICES_FILE, p)
         settings.log("Grátis na Epic:", e)
         return []
-    with stores.LOJAS_TRAVA:
-        p = stores.precos_ler()
+    with stores.STORES_LOCK:
+        p = stores.prices_read()
         g = p["gratis"]
-        primeira = not isinstance(g.get("vistos"), list)
-        vistos = set(g.get("vistos") or [])
-        novos = [x for x in itens if x["id"] not in vistos]
-        g.update(itens=itens, em=settings.agora_iso(), erro="", tipo="", vistos=list(dict.fromkeys([*(g.get("vistos") or []), *(x["id"] for x in itens)]))[-200:])
-        stores._gravar_json(stores.PRECOS_ARQ, p)
-    if novos and not primeira:
-        avisar_para("gra_para", "gra_aviso", PR.aviso_gratis(novos), "odisseia-gratis", "/", "Grátis na Epic")
-    return novos
+        first = not isinstance(g.get("vistos"), list)
+        seen_items = set(g.get("vistos") or [])
+        new_ones = [x for x in items if x["id"] not in seen_items]
+        g.update(itens=items, em=settings.now_iso(), erro="", tipo="", vistos=list(dict.fromkeys([*(g.get("vistos") or []), *(x["id"] for x in items)]))[-200:])
+        stores._write_json(stores.PRICES_FILE, p)
+    if new_ones and not first:
+        notify_to("gra_para", "gra_aviso", PR.free_notice(new_ones), "odisseia-gratis", "/", "Grátis na Epic")
+    return new_ones
 
 
-def avisar_para(chave_para, chave_aviso, texto, tag, caminho, canal, para=None, teste=False):
+def notify_to(key_for, notice_key, text, tag, full_path, channel, to=None, teste=False):
     """O aviso no celular de quem recebe (Quem recebe do Menor preço ou do Grátis na Epic); devolve quantos celulares."""
-    a = store.ler()["ajustes"]
-    if not teste and not a.get(chave_aviso):
+    a = store.read()["ajustes"]
+    if not teste and not a.get(notice_key):
         return 0
-    para = para if para is not None else a.get(chave_para) or []
-    if not texto or not para:
+    to = to if to is not None else a.get(key_for) or []
+    if not text or not to:
         return 0
     try:
-        ps = {p["id"]: p for p in news.AVISOS.pessoas()}
-    except (*covers.ERROS, IA.ErroIA, ValueError, TypeError) as e:
+        ps = {p["id"]: p for p in news.NOTICES.people_list()}
+    except (*covers.ERRORS, IA.AiError, ValueError, TypeError) as e:
         settings.log("Avisos: sem as pessoas do Home Assistant:", e)
         return 0
-    alvos = list(dict.fromkeys(c for pid in para for c in (ps.get(pid) or {}).get("celulares", [])))
-    return news.AVISOS.enviar(alvos, texto, tag, caminho=caminho, canal=canal) if alvos else 0
+    targets = list(dict.fromkeys(c for pid in to for c in (ps.get(pid) or {}).get("celulares", [])))
+    return news.NOTICES.submit(targets, text, tag, full_path=full_path, channel=channel) if targets else 0
 
 
-def avisos_precisa(d):
+def notices_needed(d):
     """Quem recebe: com as Novidades dos jogos, o Menor preço, o Grátis na Epic, o aviso do que sai ou o dos streamings ligados."""
-    if R.precos_ligados(d) or R.gratis_ligado(d) or d["ajustes"]["sai_aviso"] or d["ajustes"]["ser_aviso"] or d["ajustes"]["ser_saida"]:
+    if R.prices_enabled(d) or R.free_enabled(d) or d["ajustes"]["sai_aviso"] or d["ajustes"]["ser_aviso"] or d["ajustes"]["ser_saida"]:
         return
-    news.nov_precisa(d)
+    news.news_needs(d)
 
 
-def precos_testar(qual, usuario):
+def prices_test(which, user_id):
     """Testar no meu celular: o aviso de exemplo do Menor preço (pre) ou do Grátis na Epic (gra)."""
-    d = store.ler()
-    if not (R.precos_ligados(d) if qual == "pre" else R.gratis_ligado(d)):
+    d = store.read()
+    if not (R.prices_enabled(d) if which == "pre" else R.free_enabled(d)):
         raise ValueError("Ligue primeiro em Configurações › Integrações.")
-    eu_ = releases.eu_com_celular(usuario)
-    texto = (PR.aviso_promocao([("Jogo de exemplo", {"atual": {"valor": 9.9, "moeda": "BRL", "loja": "Loja de exemplo", "corte": 80}, "menor": {"valor": 9.9, "moeda": "BRL"}})])
-             if qual == "pre" else PR.aviso_gratis([{"nome": "Jogo de exemplo", "ate": settings.agora_iso()[:16]}]))
-    n = avisar_para(qual + "_para", qual + "_aviso", texto, "odisseia-teste", "/", "Promoções dos jogos" if qual == "pre" else "Grátis na Epic", [eu_["id"]], teste=True)
+    me_ = releases.me_with_phone(user_id)
+    text = (PR.promotion_notice([("Jogo de exemplo", {"atual": {"valor": 9.9, "moeda": "BRL", "loja": "Loja de exemplo", "corte": 80}, "menor": {"valor": 9.9, "moeda": "BRL"}})])
+             if which == "pre" else PR.free_notice([{"nome": "Jogo de exemplo", "ate": settings.now_iso()[:16]}]))
+    n = notify_to(which + "_para", which + "_aviso", text, "odisseia-teste", "/", "Promoções dos jogos" if which == "pre" else "Grátis na Epic", [me_["id"]], teste=True)
     if not n:
         raise ValueError("O Home Assistant não aceitou o aviso.")
     return {"celulares": n}

@@ -1,7 +1,7 @@
 // Conversa (the chat beside the microphone): what the screen sends, the instructions and the actions.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { cleanChat, chatInstructions, parseChatActions, replyOf, CHAT_STRUCTURE, MAX_ACTIONS, FAMILIA } from "../rootfs/app/ai/chat.js";
+import { cleanChat, chatInstructions, parseChatActions, replyOf, CHAT_STRUCTURE, MAX_ACTIONS, FAMILY } from "../rootfs/app/ai/chat.js";
 
 const ctx = () => ({
   tela: 'a lista "Casa"',
@@ -28,8 +28,8 @@ describe("cleanChat", () => {
     assert.deepEqual(c.context.listas[0].itens, [{ texto: "a b c", prazo: null, atrasado: false, pontos: 0, comodo: "", equipamento: "", externo: "", notas: "", repete: "" }]);
   });
   it("at most 250 items in all", () => {
-    const listas = Array.from({ length: 5 }, (_, n) => ({ id: `todo.l${n}`, nome: `L${n}`, itens: Array.from({ length: 80 }, (_, i) => ({ texto: `i${i}` })) }));
-    const c = cleanChat({ messages: [], context: { listas } });
+    const allLists = Array.from({ length: 5 }, (_, n) => ({ id: `todo.l${n}`, nome: `L${n}`, itens: Array.from({ length: 80 }, (_, i) => ({ texto: `i${i}` })) }));
+    const c = cleanChat({ messages: [], context: { listas: allLists } });
     assert.equal(c.context.listas.reduce((s, l) => s + l.itens.length, 0), 250);
   });
   it("tolerates nothing at all", () => {
@@ -64,9 +64,9 @@ describe("chatInstructions", () => {
     assert.doesNotMatch(chatInstructions(cleanChat({ messages: [{ role: "user", text: "x" }], context: ctx() }), NOW), /Quem está usando/);
     // The context of the family (the same sentence in every app): the other apps and that it only sees this one
     const fam = chatInstructions(cleanChat({ messages: [{ role: "user", text: "x" }], context: ctx() }), NOW);
-    assert.ok(fam.includes(FAMILIA) && fam.indexOf(FAMILIA) < fam.indexOf("Hoje é"), "right after what the app is");
-    for (const app of ["ResolvIA (listas de tarefas)", "CronologIA (agenda", "GerencIA (finanças", "InventarIA (inventário", "MemorIA (blocos", "EconomIA (lista de compras", "CorrerIA (os módulos no WhatsApp"]) assert.ok(FAMILIA.includes(app), app);
-    assert.match(FAMILIA, /Você só vê os dados deste módulo: se a pessoa perguntar algo que é de outro, diga em qual módulo está, sem inventar\.$/);
+    assert.ok(fam.includes(FAMILY) && fam.indexOf(FAMILY) < fam.indexOf("Hoje é"), "right after what the app is");
+    for (const app of ["ResolvIA (listas de tarefas)", "CronologIA (agenda", "GerencIA (finanças", "InventarIA (inventário", "MemorIA (blocos", "EconomIA (lista de compras", "CorrerIA (os módulos no WhatsApp"]) assert.ok(FAMILY.includes(app), app);
+    assert.match(FAMILY, /Você só vê os dados deste módulo: se a pessoa perguntar algo que é de outro, diga em qual módulo está, sem inventar\.$/);
   });
   it("the conversation, ending with the person's last words", () => {
     assert.match(p, /Pessoa: O que está atrasado\?\nVocê: A conta de luz\.\nPessoa: E hoje\?$/);

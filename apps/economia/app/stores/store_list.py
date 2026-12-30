@@ -7,8 +7,10 @@ import re
 from shared.live_tables import is_page
 from stores import names
 
-MARKETPLACES, MKT_SITES, ASSINATURAS = {}, {}, {}  # {id da loja: o nome}, {id da loja: o site} e {id da assinatura: o nome}
+MARKETPLACES, MKT_SITES, SUBSCRIPTIONS = {}, {}, {}  # {id da loja: o nome}, {id da loja: o site} e {id da assinatura: o nome}
+CHAIN_KINDS = {}  # {a rede de rua: o tipo de loja, como "farmacias"}
 CHAINS = {}  # {a rede de rua, como o names.chave_loja a escreve: (o site, o nome vem com o da filial)}
+KINDS = ("farmacias", "mercados", "petshops")
 IN_CODE = {"mercadolivre", "amazon", "shopee", "aliexpress", "magalu"}  # as que o código cita: a API de cada uma, o SerpApi e o nome da Magazine Luiza
 IDENTIFIER, NICKNAME, BLANK = re.compile(r"[a-z0-9]{2,30}"), re.compile(r"[a-z0-9]+(?: [a-z0-9]+)*"), re.compile(r"\{q-?\}")
 MAX_ROWS, MAX_CHAINS, MAX_NAME = 60, 500, 40
@@ -43,10 +45,10 @@ def _check_chains(rows):
     seen = set()
     for row in rows:
         name, nicknames = (row.get("nome"), row.get("apelidos", [])) if isinstance(row, dict) else (None, None)
-        if not isinstance(name, str) or not 1 <= len(name.strip()) == len(name) <= MAX_NAME or not is_page(row.get("site")) or type(row.get("com_filial", False)) is not bool \
+        if not isinstance(name, str) or not 1 <= len(name.strip()) == len(name) <= MAX_NAME or not is_page(row.get("site")) or type(row.get("com_filial", False)) is not bool or row.get("tipo", KINDS[0]) not in KINDS \
                 or not isinstance(nicknames, list) or not all(isinstance(n, str) and len(n) <= MAX_NAME and NICKNAME.fullmatch(n) for n in nicknames):
             raise ValueError(f"as redes: {str(name)[:MAX_NAME]}")
-        keys = {names.chave_loja(name), *nicknames}
+        keys = {names.store_key(name), *nicknames}
         if keys & seen:
             raise ValueError(f"as redes: {name} repetida")
         seen |= keys
@@ -58,12 +60,22 @@ def _bundled_chains():
 
 
 def _chains(rows):
-    return {key: (row["site"], row.get("com_filial") is True) for row in rows for key in (names.chave_loja(row["nome"]), *row.get("apelidos", []))}
+    return {key: (row["site"], row.get("com_filial") is True) for row in rows for key in (names.store_key(row["nome"]), *row.get("apelidos", []))}
+
+
+def _kinds(rows):
+    return {key: row["tipo"] for row in rows if row.get("tipo") for key in (names.store_key(row["nome"]), *row.get("apelidos", []))}
+
+
+def chain_kind(name):
+    """O tipo de uma rede conhecida («Raia Centro» → "farmacias"), ou None."""
+    key = names.store_key(name)
+    return next((kind for chain, kind in CHAIN_KINDS.items() if f"{key} ".startswith(f"{chain} ")), None)
 
 
 def use_table(data):
-    for current, new in ((MARKETPLACES, {s["id"]: s["nome"] for s in data["lojas"]}), (MKT_SITES, {s["id"]: s["site"] for s in data["lojas"]}), (ASSINATURAS, {c["id"]: c["nome"] for c in data["clubes"]}),
-                         (CHAINS, _chains(data["redes"] if "redes" in data else _bundled_chains()))):
+    for current, new in ((MARKETPLACES, {s["id"]: s["nome"] for s in data["lojas"]}), (MKT_SITES, {s["id"]: s["site"] for s in data["lojas"]}), (SUBSCRIPTIONS, {c["id"]: c["nome"] for c in data["clubes"]}),
+                         (CHAINS, _chains(data["redes"] if "redes" in data else _bundled_chains())), (CHAIN_KINDS, {**_kinds(_bundled_chains()), **_kinds(data.get("redes", []))})):
         current.update(new)
         for gone in current.keys() - new.keys():
             del current[gone]

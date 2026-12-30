@@ -4,7 +4,7 @@ import { icon } from "../core/keys.js";
 import { AiPanels } from "../shared/ai-panels.js";
 
 export const SettingsAi = (Base) => class extends AiPanels(Base) {
-  _ligaIa(on) {
+  _enableAi(on) {
     return this._setAiOn(on);
   }
 
@@ -13,7 +13,7 @@ export const SettingsAi = (Base) => class extends AiPanels(Base) {
   }
 
   _renderVoicePanel() {
-    return super._renderVoicePanel("Quem transforma a sua fala em texto.", this._renderChaveGravar());
+    return super._renderVoicePanel("Quem transforma a sua fala em texto.", this._renderRecordToggle());
   }
 
   /** Falar, at the top right of the screens: say a sheet; the AI organizes it and you review. */

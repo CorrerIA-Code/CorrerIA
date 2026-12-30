@@ -9,19 +9,20 @@ TABLE = "ai-errors"
 LIMIT, CREDIT, SPEND, SIZE, ANSWER, DOWN = "limite", "credito", "gasto", "tamanho", "resposta", "fora"
 KINDS = (CREDIT, SPEND, ANSWER, SIZE, LIMIT, DOWN)  # nesta ordem: o crédito que acabou também vem com um 429
 _CODES = {
-    CREDIT: {"insufficient_quota", "billing_error", "billing_not_active", "billing_hard_limit_reached", "insufficient_credits", "payment_required", "402"},
+    CREDIT: {"insufficient_quota", "payment_required", "402"},
     SIZE: {"context_length_exceeded", "request_too_large", "string_above_max_length", "413"},
     LIMIT: {"resource_exhausted", "rate_limit_error", "rate_limit_exceeded", "too_many_requests", "slow_down", "429"},
     DOWN: {"unavailable", "deadline_exceeded", "internal", "overloaded_error", "overloaded", "api_error", "server_error", "server_is_overloaded", "service_unavailable", "timeout_error"}}
 _SPEND_CODE = re.compile(r"(?:spend|usage)_limit")
+_CREDIT_CODE = re.compile(r"^(?:credit_balance|insufficient_credit|billing_)")  # cada empresa tem o seu: credit_balance_exhausted, billing_not_active…
 # O código dentro do texto do erro: o JSON da empresa ou o jeito do Python («Error code: 429 - {'error': …}»)
 _IN_TEXT = re.compile(r"""["'](?:code|type|status|reason)["']\s*:\s*["']?([A-Za-z][A-Za-z0-9_.-]{2,60}|\d{3})\b""", re.I)
 _BARE = re.compile(r"\b(?:RESOURCE_EXHAUSTED|UNAVAILABLE|DEADLINE_EXCEEDED)\b|^\s*[45]\d\d(?=\s+[A-Z][A-Z_]{3,}\b)")
-_SPOKEN = re.compile(r"\b(?:error code:?|http(?: status)?|status code:?)\s*([45]\d\d)\b", re.I)  # só num erro: uma resposta pode falar de «500»
+_SPOKEN = re.compile(r"\b(?:(?<!http )error(?: code)?:?|http(?: status)?|status code:?)\s*([45]\d\d)\b", re.I)  # só num erro: uma resposta pode falar de «500»; o «HTTP Error 500» do Python é do Home Assistant, e não diz da IA
 _SAID = re.compile(r"""["']message["']\s*:\s*(?:"((?:[^"\\]|\\.){1,600})"|'((?:[^'\\]|\\.){1,600})')""")
 _SECRET = re.compile(r"\b(?:sk|pk|rk|gsk|xai|key)[-_][A-Za-z0-9_-]{6,}|\bAIza[A-Za-z0-9_-]{10,}|\bBearer\s+\S+|(?<=[?&]key=)[^\s&]+", re.I)
 # O que o programa ou o Home Assistant diz quando a IA não disse nada: não é frase para a pessoa
-_TECHNICAL = re.compile(r"^(?:error|erro)\W*$|^\W*(?:http error|<urlopen|\[(?:errno|winerror|ssl)|timed out|(?:\d{3}\W+)?internal server error|o home assistant respondeu)|got itself in trouble|\b\w+(?:Error|Exception)\(", re.I)
+_TECHNICAL = re.compile(r"^(?:error|erro)\W*$|^\W*(?:http error|<urlopen|\[(?:errno|winerror|ssl)|timed out|(?:\d{3}\W+)?internal server error|o home assistant (?:não )?respondeu|request failed$|\d{3}\W+(?:bad request|unauthorized|forbidden|not found|method not allowed)\W*$)|got itself in trouble|\b\w+(?:Error|Exception)\(", re.I)
 MAX_SAID = 160
 
 PHRASES = {
@@ -47,6 +48,8 @@ def _code_kind(codes):
     codes = {str(c or "").strip().lower() for c in codes} - {""}
     if any(_SPEND_CODE.search(c) for c in codes):
         return SPEND
+    if any(_CREDIT_CODE.match(c) for c in codes):
+        return CREDIT
     known = next((kind for kind in KINDS if codes & _CODES.get(kind, set())), "")
     return known or (DOWN if any(re.fullmatch(r"5\d\d", c) for c in codes) else "")
 

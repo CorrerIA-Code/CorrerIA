@@ -4,27 +4,27 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "./_source.mjs";
 
-const raiz = new URL("../", import.meta.url);
-const ler = (p) => readFileSync(new URL(p, raiz), "utf8");
+const root = new URL("../", import.meta.url);
+const read = (p) => readFileSync(new URL(p, root), "utf8");
 const SUPPORTS = /@supports not selector\(::-webkit-scrollbar\)\s*\{\s*\*\s*\{[^}]*\}\s*\}/;
 
 test("1.70.2: a rolagem fina no app e nas páginas", () => {
-  for (const arq of ["frontend/src/styles/styles.js", "rootfs/app/www/index.html", "frontend/preview/preview.template.html", "rootfs/app/reports/report.js"]) {
-    const css = ler(arq);
-    assert.match(css, /@media \(hover: ?hover\) and \(pointer: ?fine\)/, arq);
-    assert.match(css, /\*::-webkit-scrollbar\s*\{\s*width:\s*10px;\s*height:\s*10px/, arq);
-    assert.match(css, /\*::-webkit-scrollbar-thumb\s*\{[^}]*color-mix\(in srgb,\s*currentColor 22%/, arq);
-    assert.match(css, /\*::-webkit-scrollbar-button\s*\{\s*display:\s*none/, arq);
-    assert.match(css, SUPPORTS, arq);
-    assert.doesNotMatch(css, /::-webkit-scrollbar-thumb:hover/, arq);
+  for (const file of ["frontend/src/styles/styles.js", "rootfs/app/www/index.html", "frontend/preview/preview.template.html", "rootfs/app/reports/report.js"]) {
+    const css = read(file);
+    assert.match(css, /@media \(hover: ?hover\) and \(pointer: ?fine\)/, file);
+    assert.match(css, /\*::-webkit-scrollbar\s*\{\s*width:\s*10px;\s*height:\s*10px/, file);
+    assert.match(css, /\*::-webkit-scrollbar-thumb\s*\{[^}]*color-mix\(in srgb,\s*currentColor 22%/, file);
+    assert.match(css, /\*::-webkit-scrollbar-button\s*\{\s*display:\s*none/, file);
+    assert.match(css, SUPPORTS, file);
+    assert.doesNotMatch(css, /::-webkit-scrollbar-thumb:hover/, file);
   }
 });
 
 test("1.70.2: nenhum scrollbar-width fino fora do @supports (o que rola sem barra de propósito fica com o none)", () => {
-  const src = readdirSync(new URL("frontend/src/", raiz)).filter((f) => f.endsWith(".js")).map((f) => `frontend/src/${f}`);
-  for (const arq of [...src, ...["frontend/src/styles/styles.js", "rootfs/app/www/index.html", "frontend/preview/preview.template.html", "rootfs/app/reports/report.js"]]) {
-    const fora = ler(arq).replace(new RegExp(SUPPORTS.source, "g"), "");
-    assert.doesNotMatch(fora, /scrollbar-width:\s*(thin|auto)/, arq);
-    assert.doesNotMatch(fora, /scrollbar-color:/, arq);
+  const src = readdirSync(new URL("frontend/src/", root)).filter((f) => f.endsWith(".js")).map((f) => `frontend/src/${f}`);
+  for (const file of [...src, ...["frontend/src/styles/styles.js", "rootfs/app/www/index.html", "frontend/preview/preview.template.html", "rootfs/app/reports/report.js"]]) {
+    const outside = read(file).replace(new RegExp(SUPPORTS.source, "g"), "");
+    assert.doesNotMatch(outside, /scrollbar-width:\s*(thin|auto)/, file);
+    assert.doesNotMatch(outside, /scrollbar-color:/, file);
   }
 });

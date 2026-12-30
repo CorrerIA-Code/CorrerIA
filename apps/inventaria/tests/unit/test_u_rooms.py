@@ -17,20 +17,20 @@ def ids(store):
     return [r["id"] for r in store.data["rooms"]]
 
 
-def linhas_csv():
+def csv_rows():
     return list(csv.reader(io.StringIO(S.export_csv_bytes().decode("utf-8-sig")), delimiter=";"))
 
 
-class CriarComodo(UnitBase):
+class CreateRoom(UnitBase):
     def test_nome_sem_espacos_nas_pontas(self):
         r = self.store.create_room({"name": "   Garagem  "})
         self.assertEqual((r["name"], r["id"]), ("Garagem", "garagem"))
 
     def test_nome_com_60_caracteres_entra_e_id_fica_com_40(self):
-        nome = "Depósito " + "x" * 51
-        self.assertEqual(len(nome), 60)
-        r = self.store.create_room({"name": nome})
-        self.assertEqual(r["name"], nome)
+        name = "Depósito " + "x" * 51
+        self.assertEqual(len(name), 60)
+        r = self.store.create_room({"name": name})
+        self.assertEqual(r["name"], name)
         self.assertEqual(len(r["id"]), 40, "o id é cortado em 40 caracteres")
         self.assertTrue(r["id"].startswith("deposito-"), "o id não tem acento")
 
@@ -66,12 +66,12 @@ class CriarComodo(UnitBase):
         self.assertEqual(disco["rev"], rev + 1)
 
     def test_codigo_sugerido_nunca_passa_de_4(self):
-        codigos = [self.store.create_room({"name": f"Quarto {n}", "code": "QUA"})["code"] for n in range(2, 12)]
-        self.assertTrue(all(1 <= len(c) <= 4 for c in codigos), codigos)
-        self.assertEqual(len(set(codigos + ["QUA"])), 11, "todos diferentes")
+        codes = [self.store.create_room({"name": f"Quarto {n}", "code": "QUA"})["code"] for n in range(2, 12)]
+        self.assertTrue(all(1 <= len(c) <= 4 for c in codes), codes)
+        self.assertEqual(len(set(codes + ["QUA"])), 11, "todos diferentes")
 
 
-class CodigoUnico(UnitBase):
+class UniqueCode(UnitBase):
     def test_numero_pula_os_codigos_ja_usados(self):
         self.store.update_room("cozinha", {"code": "SAL2"})
         self.assertEqual(self.store._unique_code("SAL"), "SAL3")
@@ -85,16 +85,16 @@ class CodigoUnico(UnitBase):
         self.assertEqual(self.store._unique_code("—★—"), "CMD2")
 
 
-class EditarComodo(UnitBase):
+class EditRoom(UnitBase):
     def test_renomear_nao_muda_id_codigo_nem_fotos(self):
-        fotos = copy.deepcopy(self.store.room("sala")["photos"])
+        photos = copy.deepcopy(self.store.room("sala")["photos"])
         r = self.store.update_room("sala", {"name": "  Sala de TV "})
-        self.assertEqual((r["id"], r["name"], r["code"], r["photos"]), ("sala", "Sala de TV", "SAL", fotos))
+        self.assertEqual((r["id"], r["name"], r["code"], r["photos"]), ("sala", "Sala de TV", "SAL", photos))
 
     def test_nome_vazio_ou_longo_recusado(self):
-        for nome in ("", "   ", "x" * 61, None):
-            with self.subTest(nome=nome):
-                self.assertApiError(400, self.store.update_room, "sala", {"name": nome})
+        for name in ("", "   ", "x" * 61, None):
+            with self.subTest(nome=name):
+                self.assertApiError(400, self.store.update_room, "sala", {"name": name})
                 self.assertEqual(self.store.room("sala")["name"], "Sala de estar")
 
     def test_codigo_com_mais_de_4_e_cortado(self):
@@ -115,30 +115,30 @@ class EditarComodo(UnitBase):
     def test_pedido_recusado_nao_muda_nada(self):
         for body in ({"name": "Sala grande", "code": "COZ"}, {"name": "Sala grande", "code": "XYZ", "photos": [{"file": "sumiu.jpg"}]}):
             with self.subTest(body=body):
-                antes = copy.deepcopy(self.store.room("sala"))
+                before = copy.deepcopy(self.store.room("sala"))
                 self.assertApiError(400, self.store.update_room, "sala", body)
-                self.assertEqual(self.store.room("sala"), antes, "nada vale pela metade")
+                self.assertEqual(self.store.room("sala"), before, "nada vale pela metade")
                 self.store.save()
                 self.assertEqual(S.read_json(S.DATA_FILE)["rooms"][0]["name"], "Sala de estar", "nem na gravação seguinte")
 
     def test_pedido_vazio_so_muda_a_data(self):
-        antes = copy.deepcopy(self.store.room("sala"))
+        before = copy.deepcopy(self.store.room("sala"))
         rev = self.store.data["rev"]
         r = self.store.update_room("sala", {})
-        self.assertEqual({k: r[k] for k in ("name", "code", "photos", "cover")}, {k: antes[k] for k in ("name", "code", "photos", "cover")})
-        self.assertNotEqual(r["updatedAt"], antes["updatedAt"])
+        self.assertEqual({k: r[k] for k in ("name", "code", "photos", "cover")}, {k: before[k] for k in ("name", "code", "photos", "cover")})
+        self.assertNotEqual(r["updatedAt"], before["updatedAt"])
         self.assertEqual(self.store.data["rev"], rev + 1)
 
 
-class FotosAoEditar(UnitBase):
+class PhotosOnEdit(UnitBase):
     def test_legenda_sem_espacos_e_com_limite_de_160(self):
         r = self.store.update_room("sala", {"photos": [{"file": "sala-1.jpg", "label": "  Sofá  "}, {"file": "sala-2.jpg", "label": "x" * 160}]})
         self.assertEqual([p["label"] for p in r["photos"]], ["Sofá", "x" * 160])
         self.assertApiError(400, self.store.update_room, "sala", {"photos": [{"file": "sala-1.jpg", "label": "x" * 161}]}, msg_part="160")
 
     def test_mudar_a_ordem_das_fotos(self):
-        fotos = self.store.room("sala")["photos"]
-        r = self.store.update_room("sala", {"photos": list(reversed(fotos))})
+        photos = self.store.room("sala")["photos"]
+        r = self.store.update_room("sala", {"photos": list(reversed(photos))})
         self.assertEqual([p["file"] for p in r["photos"]], ["sala-3.jpg", "sala-2.jpg", "sala-1.jpg"])
         self.assertEqual(r["photos"][0]["label"], "Estante de livros", "a legenda vai junto com a foto")
 
@@ -150,8 +150,8 @@ class FotosAoEditar(UnitBase):
 
     def test_capa_continua_se_a_foto_ainda_existe(self):
         self.store.update_room("sala", {"cover": 1})
-        fotos = self.store.room("sala")["photos"][:2]
-        self.assertEqual(self.store.update_room("sala", {"photos": fotos})["cover"], 1)
+        photos = self.store.room("sala")["photos"][:2]
+        self.assertEqual(self.store.update_room("sala", {"photos": photos})["cover"], 1)
 
     def test_capa_invalida_vira_zero(self):
         for capa in ("1", -1, 1.5, None):
@@ -160,10 +160,10 @@ class FotosAoEditar(UnitBase):
                 self.assertEqual(self.store.update_room("sala", {"cover": capa})["cover"], 0)
 
     def test_fotos_nulas_ou_vazias_tiram_todas(self):
-        for vazio in (None, []):
-            with self.subTest(vazio=vazio):
+        for empty in (None, []):
+            with self.subTest(vazio=empty):
                 self.store.update_room("sala", {"photos": [{"file": "sala-1.jpg"}, {"file": "sala-2.jpg"}], "cover": 1})
-                r = self.store.update_room("sala", {"photos": vazio})
+                r = self.store.update_room("sala", {"photos": empty})
                 self.assertEqual((r["photos"], r["cover"]), ([], 0))
 
     def test_so_guarda_arquivo_e_legenda(self):
@@ -171,44 +171,44 @@ class FotosAoEditar(UnitBase):
         self.assertEqual(r["photos"], [{"file": "sala-1.jpg", "label": ""}])
 
     def test_caminho_perigoso_na_foto_recusado(self):
-        for nome in ("../photos/sala-1.jpg", "photos/sala-1.jpg", "/etc/passwd", "../inventario.json"):
-            with self.subTest(nome=nome):
-                self.assertApiError(400, self.store.update_room, "sala", {"photos": [{"file": nome}]})
+        for name in ("../photos/sala-1.jpg", "photos/sala-1.jpg", "/etc/passwd", "../inventario.json"):
+            with self.subTest(nome=name):
+                self.assertApiError(400, self.store.update_room, "sala", {"photos": [{"file": name}]})
                 self.assertEqual(len(self.store.room("sala")["photos"]), 3, "as fotos do cômodo não mudam")
 
     def test_lista_de_fotos_que_nao_e_lista_recusada(self):
-        for fotos in ({"file": "sala-1.jpg"}, "sala-1.jpg"):
-            with self.subTest(fotos=fotos):
-                self.assertApiError(400, self.store.update_room, "sala", {"photos": fotos})
+        for photos in ({"file": "sala-1.jpg"}, "sala-1.jpg"):
+            with self.subTest(fotos=photos):
+                self.assertApiError(400, self.store.update_room, "sala", {"photos": photos})
 
     def test_fotos_que_saem_do_comodo_continuam_no_disco(self):
         self.store.update_room("sala", {"photos": []})
-        for nome in ("sala-1.jpg", "sala-2.jpg", "sala-3.jpg"):
-            self.assertTrue(S.photo_exists(nome), "os itens continuam usando a foto")
+        for name in ("sala-1.jpg", "sala-2.jpg", "sala-3.jpg"):
+            self.assertTrue(S.photo_exists(name), "os itens continuam usando a foto")
         self.assertEqual(self.item("sal-001")["photos"], ["sala-1.jpg"])
 
 
-class FotoDoComodo(UnitBase):
+class RoomPhoto(UnitBase):
     def test_interna_ignora_comodo_ou_foto_que_nao_existe(self):
-        antes = copy.deepcopy(self.store.data["rooms"])
+        before = copy.deepcopy(self.store.data["rooms"])
         self.store._add_room_photo("nao-existe", "sala-1.jpg", "x")
         self.store._add_room_photo("quarto", "sumiu.jpg", "x")
         self.store._add_room_photo("quarto", None, "x")
         self.store._add_room_photo("quarto", "../photos/sala-1.jpg", "x")
-        self.assertEqual(self.store.data["rooms"], antes, "sem erro e sem mudança")
+        self.assertEqual(self.store.data["rooms"], before, "sem erro e sem mudança")
 
     def test_interna_sem_legenda_fica_vazia(self):
         self.store._add_room_photo("quarto", "sala-1.jpg", None)
         self.assertEqual(self.store.room("quarto")["photos"][-1], {"file": "sala-1.jpg", "label": ""})
 
     def test_interna_muda_a_data_so_quando_a_foto_entra(self):
-        quarto = self.store.room("quarto")
-        antes = quarto["updatedAt"]
+        bedroom = self.store.room("quarto")
+        before = bedroom["updatedAt"]
         self.store._add_room_photo("quarto", "sala-1.jpg", "Cama")
-        self.assertNotEqual(quarto["updatedAt"], antes)
-        quarto["updatedAt"] = "marca"
+        self.assertNotEqual(bedroom["updatedAt"], before)
+        bedroom["updatedAt"] = "marca"
         self.store._add_room_photo("quarto", "sala-1.jpg", "De novo")
-        self.assertEqual(quarto["updatedAt"], "marca", "a foto repetida não conta como mudança")
+        self.assertEqual(bedroom["updatedAt"], "marca", "a foto repetida não conta como mudança")
 
     def test_adicionar_vai_para_o_fim_grava_e_mantem_a_capa(self):
         self.store.update_room("sala", {"cover": 1})
@@ -229,7 +229,7 @@ class FotoDoComodo(UnitBase):
         self.assertEqual([p["file"] for p in self.store.room("quarto")["photos"]], ["quarto-1.jpg"])
 
 
-class OrdemDosComodos(UnitBase):
+class RoomsOrder(UnitBase):
     def test_ids_desconhecidos_sao_ignorados(self):
         self.store.reorder_rooms(["fantasma", "varanda", "../x"])
         self.assertEqual(ids(self.store), ["varanda", "sala", "cozinha", "quarto", "escritorio", "lavanderia"])
@@ -241,32 +241,32 @@ class OrdemDosComodos(UnitBase):
         self.assertEqual([r["id"] for r in S.read_json(S.DATA_FILE)["rooms"]], ids(self.store))
 
     def test_lista_vazia_ou_nula_mantem_a_ordem(self):
-        antes = ids(self.store)
-        for vazio in ([], None):
-            with self.subTest(vazio=vazio):
-                self.store.reorder_rooms(vazio)
-                self.assertEqual(ids(self.store), antes)
+        before = ids(self.store)
+        for empty in ([], None):
+            with self.subTest(vazio=empty):
+                self.store.reorder_rooms(empty)
+                self.assertEqual(ids(self.store), before)
 
     def test_nova_ordem_fica_gravada_e_volta_na_resposta(self):
         rev = self.store.data["rev"]
-        nova = ["lavanderia", "sala", "varanda", "cozinha", "quarto", "escritorio"]
-        out = self.store.reorder_rooms(nova)
-        self.assertEqual([r["id"] for r in out], nova)
+        new_one = ["lavanderia", "sala", "varanda", "cozinha", "quarto", "escritorio"]
+        out = self.store.reorder_rooms(new_one)
+        self.assertEqual([r["id"] for r in out], new_one)
         disco = S.read_json(S.DATA_FILE)
-        self.assertEqual([r["id"] for r in disco["rooms"]], nova)
+        self.assertEqual([r["id"] for r in disco["rooms"]], new_one)
         self.assertEqual([r["order"] for r in disco["rooms"]], list(range(6)))
         self.assertEqual(disco["rev"], rev + 1)
 
     def test_itens_e_planilha_seguem_a_nova_ordem(self):
         self.store.reorder_rooms(["varanda"])
         self.assertEqual(self.store.tag(self.store.sorted_items()[0]), "VAR-001")
-        self.assertEqual(linhas_csv()[1][0], "VAR-001", "a planilha (e o relatório) começa pelo primeiro cômodo")
+        self.assertEqual(csv_rows()[1][0], "VAR-001", "a planilha (e o relatório) começa pelo primeiro cômodo")
 
     def test_ordem_quebrada_vira_sequencia(self):
-        quebrada = {"sala": 5, "cozinha": 2.5, "escritorio": 2.5, "lavanderia": 10, "varanda": 1}
+        broken = {"sala": 5, "cozinha": 2.5, "escritorio": 2.5, "lavanderia": 10, "varanda": 1}
         for r in self.store.data["rooms"]:
-            if r["id"] in quebrada:
-                r["order"] = quebrada[r["id"]]
+            if r["id"] in broken:
+                r["order"] = broken[r["id"]]
             else:
                 r.pop("order")  # quarto sem ordem conta como 0
         self.store._normalize_order()
@@ -274,7 +274,7 @@ class OrdemDosComodos(UnitBase):
         self.assertEqual([r["order"] for r in self.store.data["rooms"]], list(range(6)))
 
 
-class ExcluirComodo(UnitBase):
+class DeleteRoom(UnitBase):
     def test_excluir_renumera_a_ordem(self):
         self.store.create_room({"name": "A"})
         self.store.create_room({"name": "B"})
@@ -299,24 +299,24 @@ class ExcluirComodo(UnitBase):
         self.assertIn("sala-1.jpg", [p["file"] for p in self.store.room("sala")["photos"]])
 
     def test_depois_de_mover_os_itens_pode_excluir(self):
-        movidos = [i["id"] for i in self.items_in("varanda")]
-        for iid in movidos:
+        moved_items = [i["id"] for i in self.items_in("varanda")]
+        for iid in moved_items:
             self.store.update_item(iid, {"room": "sala"}, None)
         self.store.delete_room("varanda")
         self.assertIsNone(self.store.room("varanda"))
-        self.assertTrue(all(self.item(iid)["room"] == "sala" for iid in movidos))
+        self.assertTrue(all(self.item(iid)["room"] == "sala" for iid in moved_items))
 
 
-class CodigosDosItens(UnitBase):
+class ItemCodes(UnitBase):
     def test_todos_os_itens_do_comodo_mudam_de_codigo(self):
         self.store.update_room("cozinha", {"code": "CZ"})
         tags = sorted(self.store.tag(i) for i in self.items_in("cozinha"))
         self.assertEqual(tags, [f"CZ-{n:03d}" for n in range(1, 8)], "o número de cada item continua o mesmo")
 
     def test_ids_dos_itens_nao_mudam(self):
-        antes = sorted(i["id"] for i in self.items_in("cozinha"))
+        before = sorted(i["id"] for i in self.items_in("cozinha"))
         self.store.update_room("cozinha", {"code": "CZ"})
-        self.assertEqual(sorted(i["id"] for i in self.items_in("cozinha")), antes, "links e fotos dos itens continuam")
+        self.assertEqual(sorted(i["id"] for i in self.items_in("cozinha")), before, "links e fotos dos itens continuam")
 
     def test_item_novo_usa_o_codigo_novo_e_continua_o_numero(self):
         self.store.update_room("cozinha", {"code": "CZ"})
@@ -324,69 +324,69 @@ class CodigosDosItens(UnitBase):
         self.assertEqual((it["id"], it["seq"], self.store.tag(it)), ("cz-008", 8, "CZ-008"))
 
     def test_itens_de_outros_comodos_nao_mudam(self):
-        outros = {i["id"]: self.store.tag(i) for i in self.store.data["items"] if i["room"] != "cozinha"}
+        other_items = {i["id"]: self.store.tag(i) for i in self.store.data["items"] if i["room"] != "cozinha"}
         self.store.update_room("cozinha", {"code": "CZ"})
-        self.assertEqual({iid: self.store.tag(self.item(iid)) for iid in outros}, outros)
+        self.assertEqual({iid: self.store.tag(self.item(iid)) for iid in other_items}, other_items)
 
     def test_codigo_novo_vai_para_a_planilha(self):
         self.store.update_room("cozinha", {"code": "CZ"})
-        cozinha = [r[0] for r in linhas_csv()[1:] if r[1] == "Cozinha"]
-        self.assertEqual(len(cozinha), 7)
-        self.assertTrue(all(c.startswith("CZ-") for c in cozinha), cozinha)
+        kitchen = [r[0] for r in csv_rows()[1:] if r[1] == "Cozinha"]
+        self.assertEqual(len(kitchen), 7)
+        self.assertTrue(all(c.startswith("CZ-") for c in kitchen), kitchen)
 
 
 class CheckInventory(UnitBase):
-    def conferir(self, rooms, items=()):
+    def check(self, rooms, items=()):
         return S.Store.check_inventory({"rooms": list(rooms), "items": list(items)})
 
     def test_comodo_sem_codigo_ganha_o_comeco_do_id(self):
-        d = self.conferir([{"id": "garagem", "name": "Garagem"}, {"id": "sala", "name": "Sala", "code": "XY"}])
+        d = self.check([{"id": "garagem", "name": "Garagem"}, {"id": "sala", "name": "Sala", "code": "XY"}])
         self.assertEqual([r["code"] for r in d["rooms"]], ["GAR", "XY"], "o código que veio no arquivo fica")
 
     def test_comodo_sem_fotos_e_capa_ganha_o_padrao(self):
-        r = self.conferir([{"id": "garagem", "name": "Garagem"}])["rooms"][0]
+        r = self.check([{"id": "garagem", "name": "Garagem"}])["rooms"][0]
         self.assertEqual((r["photos"], r["cover"]), ([], 0))
 
     def test_fotos_do_comodo_em_texto_viram_objetos(self):
-        r = self.conferir([{"id": "g", "name": "G", "photos": ["a.jpg", {"file": "b.jpg", "label": "B"}]}])["rooms"][0]
+        r = self.check([{"id": "g", "name": "G", "photos": ["a.jpg", {"file": "b.jpg", "label": "B"}]}])["rooms"][0]
         self.assertEqual(r["photos"], [{"file": "a.jpg", "label": ""}, {"file": "b.jpg", "label": "B"}])
 
     def test_comodo_sem_nome_ou_que_nao_e_objeto_recusado(self):
         for room in ({"id": "a"}, {"id": "a", "name": ""}, "sala", None):
             with self.subTest(room=room):
-                self.assertApiError(400, self.conferir, [room], msg_part="danificado")
+                self.assertApiError(400, self.check, [room], msg_part="danificado")
 
     def test_item_sem_id_ou_que_nao_e_objeto_recusado(self):
         for item in ({"room": "g"}, {"id": "", "room": "g"}, "texto", None):
             with self.subTest(item=item):
-                self.assertApiError(400, self.conferir, [{"id": "g", "name": "G"}], [item], msg_part="danificado")
+                self.assertApiError(400, self.check, [{"id": "g", "name": "G"}], [item], msg_part="danificado")
 
     def test_item_com_photo_e_photos_fica_com_photos(self):
-        it = self.conferir([{"id": "g", "name": "G"}], [{"id": "i", "room": "g", "photo": "a.jpg", "photos": ["b.jpg"]}])["items"][0]
+        it = self.check([{"id": "g", "name": "G"}], [{"id": "i", "room": "g", "photo": "a.jpg", "photos": ["b.jpg"]}])["items"][0]
         self.assertEqual(it["photos"], ["b.jpg"])
         self.assertNotIn("photo", it)
 
     def test_foto_que_nao_existe_continua_no_item(self):
-        it = self.conferir([{"id": "g", "name": "G"}], [{"id": "i", "room": "g", "photos": ["vem-depois.jpg"]}])["items"][0]
+        it = self.check([{"id": "g", "name": "G"}], [{"id": "i", "room": "g", "photos": ["vem-depois.jpg"]}])["items"][0]
         self.assertEqual(it["photos"], ["vem-depois.jpg"], "a foto pode chegar depois, numa parte só de fotos do backup")
 
     def test_categoria_desconhecida_nao_recusa_e_sai_como_outros_na_planilha(self):
-        d = self.conferir([{"id": "g", "name": "Garagem", "code": "GAR"}], [{"id": "i", "room": "g", "name": "Serrote", "cat": "ferramentas-velhas"}])
+        d = self.check([{"id": "g", "name": "Garagem", "code": "GAR"}], [{"id": "i", "room": "g", "name": "Serrote", "cat": "ferramentas-velhas"}])
         self.assertEqual(d["items"][0]["cat"], "ferramentas-velhas", "o arquivo é aceito como veio")
         self.store.replace_all(d)
-        self.assertEqual(linhas_csv()[1][7], "Outros")
+        self.assertEqual(csv_rows()[1][7], "Outros")
 
     def test_item_minimo_entra_e_nao_quebra_a_planilha(self):
-        d = self.conferir([{"id": "r", "name": "Depósito"}], [{"id": "i1", "room": "r"}])
+        d = self.check([{"id": "r", "name": "Depósito"}], [{"id": "i1", "room": "r"}])
         self.assertEqual(d["items"][0]["photos"], [])
         self.store.replace_all(d)
-        linha = linhas_csv()[1]
-        self.assertEqual((linha[0], linha[1], linha[3], linha[9]), ("R-000", "Depósito", "", "0,00"))
+        row = csv_rows()[1]
+        self.assertEqual((row[0], row[1], row[3], row[9]), ("R-000", "Depósito", "", "0,00"))
 
     def test_codigos_gerados_nao_se_repetem(self):
-        d = self.conferir([{"id": "quarto", "name": "Quarto"}, {"id": "quarto-2", "name": "Quarto de hóspedes"}])
-        codigos = [r["code"] for r in d["rooms"]]
-        self.assertEqual(len(set(codigos)), 2, codigos)
+        d = self.check([{"id": "quarto", "name": "Quarto"}, {"id": "quarto-2", "name": "Quarto de hóspedes"}])
+        codes = [r["code"] for r in d["rooms"]]
+        self.assertEqual(len(set(codes)), 2, codes)
 
 
 if __name__ == "__main__":

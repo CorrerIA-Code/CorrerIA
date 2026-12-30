@@ -4,16 +4,16 @@ import re
 import unittest
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parents[2]
-ARQUIVOS = ['app/web/style.css']
+ROOT = Path(__file__).resolve().parents[2]
+FILES = ['app/web/style.css']
 SUPPORTS = re.compile(r"@supports not selector\(::-webkit-scrollbar\)\s*\{\s*\*\s*\{[^}]*\}\s*\}")
 
 
-class TestRolagem(unittest.TestCase):
+class TestScrolling(unittest.TestCase):
     def test_a_rolagem_fina(self):
-        for arq in ARQUIVOS:
-            css = (RAIZ / arq).read_text(encoding="utf-8")
-            with self.subTest(arq=arq):
+        for file in FILES:
+            css = (ROOT / file).read_text(encoding="utf-8")
+            with self.subTest(arq=file):
                 self.assertRegex(css, r"@media \(hover: ?hover\) and \(pointer: ?fine\)")
                 self.assertRegex(css, r"\*::-webkit-scrollbar\s*\{\s*width:\s*10px;\s*height:\s*10px")
                 self.assertRegex(css, r"\*::-webkit-scrollbar-thumb\s*\{[^}]*color-mix\(in srgb,\s*currentColor 22%")
@@ -22,11 +22,11 @@ class TestRolagem(unittest.TestCase):
                 self.assertNotRegex(css, r"::-webkit-scrollbar-thumb:hover")
 
     def test_nenhum_scrollbar_width_fino_fora_do_supports(self):
-        for arq in ARQUIVOS:
-            fora = SUPPORTS.sub("", (RAIZ / arq).read_text(encoding="utf-8"))
-            with self.subTest(arq=arq):
-                self.assertNotRegex(fora, r"scrollbar-width:\s*(thin|auto)")
-                self.assertNotRegex(fora, r"scrollbar-color:")
+        for file in FILES:
+            outside = SUPPORTS.sub("", (ROOT / file).read_text(encoding="utf-8"))
+            with self.subTest(arq=file):
+                self.assertNotRegex(outside, r"scrollbar-width:\s*(thin|auto)")
+                self.assertNotRegex(outside, r"scrollbar-color:")
 
 
 if __name__ == "__main__":

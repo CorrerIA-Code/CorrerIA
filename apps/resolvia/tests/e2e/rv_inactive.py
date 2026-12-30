@@ -19,8 +19,8 @@ def check(c, label):
     else: failed.append(label)
 fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo"), stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-with open(f"{SP}/rvi_app.log", "w") as saida:
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rvi_app.log", "w") as exit_:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 async def main():
     async with async_playwright() as p:
@@ -33,53 +33,53 @@ async def main():
         await a.locator(".tab", has_text="Mais").click(); await pg.wait_for_timeout(300)
         await a.locator(".more-row", has_text="Listas").click(); await pg.wait_for_timeout(500)
         # O cartão Ativas e, embaixo, o Inativas, fechado de início; o Abrir tudo ao lado do Procurar vale para os dois
-        ativas, inativas = a.locator("#listas-ativas"), a.locator("#listas-inativas")
+        active, inactive_list = a.locator("#listas-ativas"), a.locator("#listas-inativas")
         async def labels(card):
             return [t.strip() for t in await card.locator(".row .label").all_inner_texts()]
         async def state(card):
             return await card.locator(".row").evaluate_all("(els) => els.filter((e) => e.querySelector('input')).map((e) => [e.querySelector('.label').textContent.trim(), e.querySelector('input').checked])")
-        st = await state(ativas); print("START:", st)
-        check(await inativas.count() == 0, "with every list on, no Inativas card")
+        st = await state(active); print("START:", st)
+        check(await inactive_list.count() == 0, "with every list on, no Inativas card")
         # turn Casa off: it leaves Ativas, the Inativas card appears below, closed
-        await ativas.locator("input[aria-label='Mostrar Casa']").click(); await pg.wait_for_timeout(800)
-        st = await state(ativas); print("AFTER:", st)
+        await active.locator("input[aria-label='Mostrar Casa']").click(); await pg.wait_for_timeout(800)
+        st = await state(active); print("AFTER:", st)
         check(all(on for _, on in st) and "Casa" not in [n for n, _ in st], f"only the active ones in Ativas ({st})")
-        check(await inativas.count() == 1, "the Inativas card appears")
+        check(await inactive_list.count() == 1, "the Inativas card appears")
         heads = [t.strip() for t in await a.locator(".lists-panel > .mais-head h2").all_inner_texts()]
         check(heads == ["Ativas", "Inativas"], f"two cards, Ativas then Inativas ({heads})")
-        check(await inativas.locator(".mh-count").inner_text() == "1", "with how many")
+        check(await inactive_list.locator(".mh-count").inner_text() == "1", "with how many")
         below = await a.evaluate("(el) => { const r = el.shadowRoot; const x = r.querySelector('#listas-ativas').getBoundingClientRect(), y = r.querySelector('#listas-inativas').getBoundingClientRect(); return y.top >= x.bottom; }")
         check(below, "Inativas below Ativas")
-        head = inativas.locator(":scope > .mais-head")
-        check(await head.get_attribute("aria-expanded") == "false" and not await inativas.locator(".row").first.is_visible(), "Inativas closed at first")
+        head = inactive_list.locator(":scope > .mais-head")
+        check(await head.get_attribute("aria-expanded") == "false" and not await inactive_list.locator(".row").first.is_visible(), "Inativas closed at first")
         await pg.screenshot(path=f"{SP}/shots/rvi-closed.png")
         # the Fechar tudo next to the search (Ativas open) closes both; then Abrir tudo opens both
-        dobrar = a.locator(".busca-linha > .dobrar-tudo")
-        check(await dobrar.is_visible() and "Fechar tudo" in await dobrar.inner_text(), f"Fechar tudo next to Procurar, with Ativas open ({await dobrar.inner_text()})")
-        await dobrar.click(); await pg.wait_for_timeout(300)
+        fold = a.locator(".busca-linha > .dobrar-tudo")
+        check(await fold.is_visible() and "Fechar tudo" in await fold.inner_text(), f"Fechar tudo next to Procurar, with Ativas open ({await fold.inner_text()})")
+        await fold.click(); await pg.wait_for_timeout(300)
         check(await a.locator(".lists-panel > .mais-head[aria-expanded='true']").count() == 0, "Fechar tudo closes both")
-        check("Abrir tudo" in await dobrar.inner_text(), "now Abrir tudo")
-        await dobrar.click(); await pg.wait_for_timeout(300)
-        check(await head.get_attribute("aria-expanded") == "true" and await inativas.locator("input[aria-label='Mostrar Casa']").is_visible(), "Abrir tudo: Inativas open, with Casa")
+        check("Abrir tudo" in await fold.inner_text(), "now Abrir tudo")
+        await fold.click(); await pg.wait_for_timeout(300)
+        check(await head.get_attribute("aria-expanded") == "true" and await inactive_list.locator("input[aria-label='Mostrar Casa']").is_visible(), "Abrir tudo: Inativas open, with Casa")
         await pg.screenshot(path=f"{SP}/shots/rvi-open.png")
         # closed, searching opens the Inativas with the match
         await head.click(); await pg.wait_for_timeout(200)
         await a.locator("#busca-listas").fill("casa"); await pg.wait_for_timeout(300)
-        check(await inativas.locator("input[aria-label='Mostrar Casa']").is_visible(), "searching: the Inativas card open with the match")
+        check(await inactive_list.locator("input[aria-label='Mostrar Casa']").is_visible(), "searching: the Inativas card open with the match")
         await a.locator(".busca-x").click(); await pg.wait_for_timeout(300)
         # turn it back on: it goes back to Ativas and the Inativas card leaves
         await head.click(); await pg.wait_for_timeout(200)
         await a.locator("input[aria-label='Mostrar Casa']").click(); await pg.wait_for_timeout(800)
-        check("Casa" in await labels(ativas) and await inativas.count() == 0, "on again: back in Ativas")
+        check("Casa" in await labels(active) and await inactive_list.count() == 0, "on again: back in Ativas")
         # Dados: the buttons of the same size, lined up (‹ Mais › Configurações › Dados)
         await a.locator(".uplink", has_text="Mais").click(); await pg.wait_for_timeout(400)
         await a.locator(".more-row", has_text="Configurações").click(); await pg.wait_for_timeout(400)
         await pg.get_by_role("tab", name="Dados", exact=True).click(); await pg.wait_for_timeout(600)
         boxes = []
         # Criar backup and Ver backups side by side, of the same size (a grid of two columns)
-        dois = [await a.locator("#dados .sec-actions.two .btn").nth(i).bounding_box() for i in range(2)]
-        check(abs(dois[0]["width"] - dois[1]["width"]) <= 1 and abs(dois[0]["y"] - dois[1]["y"]) <= 1 and dois[1]["x"] > dois[0]["x"] + dois[0]["width"],
-              f"Criar backup and Ver backups side by side, the same width ({[(round(x['x']), round(x['width'])) for x in dois]})")
+        two = [await a.locator("#dados .sec-actions.two .btn").nth(i).bounding_box() for i in range(2)]
+        check(abs(two[0]["width"] - two[1]["width"]) <= 1 and abs(two[0]["y"] - two[1]["y"]) <= 1 and two[1]["x"] > two[0]["x"] + two[0]["width"],
+              f"Criar backup and Ver backups side by side, the same width ({[(round(x['x']), round(x['width'])) for x in two]})")
         for sel in ["#dados .opts .btn", "#dados .sec-actions:not(.two) .btn"]:
             loc = a.locator(sel)
             for i in range(await loc.count()):

@@ -25,10 +25,10 @@ KINDS = [{"catalogo": 3}, {}, {"fala": 2, "foto": 3}, {"busca": 1}, {}, {"foto":
 OPENAI = {"entity_id": "ai_task.openai_ai_task", "state": "unknown", "attributes": {"friendly_name": "OpenAI AI Task", "supported_features": 3}}
 CLAUDE = {"entity_id": "ai_task.claude_ai_task", "state": "unknown", "attributes": {"friendly_name": "Claude AI Task", "supported_features": 3}}
 # O resumo dos Últimos pedidos (como o do CorrerIA) e a seta girada 90° com ele aberto
-RESUMO = """(() => { const s = document.querySelector('#p-usage .uso-ult summary'), c = getComputedStyle(s), i = s.querySelectorAll('svg');
+SUMMARY = """(() => { const s = document.querySelector('#p-usage .uso-ult summary'), c = getComputedStyle(s), i = s.querySelectorAll('svg');
   return [c.display, c.listStyleType, c.fontWeight, i.length, i[0].innerHTML.includes('m9 18 6-6-6-6'), i[1].innerHTML.includes('M12 7v5l3 2'),
           getComputedStyle(i[0]).transform]; })()"""
-GIROU = """() => { const m = getComputedStyle(document.querySelector('#p-usage .uso-ult summary svg')).transform.match(/matrix\\(([^,]+), ([^,]+), ([^,]+)/);
+ROTATED = """() => { const m = getComputedStyle(document.querySelector('#p-usage .uso-ult summary svg')).transform.match(/matrix\\(([^,]+), ([^,]+), ([^,]+)/);
   return !!m && Math.abs(+m[1]) < 1e-6 && Math.abs(+m[2] - 1) < 1e-6 && Math.abs(+m[3] + 1) < 1e-6; }"""
 
 
@@ -47,16 +47,16 @@ def label(d):
 
 
 def usd(n):
-    """Como a tela escreve um custo (o usdCurto do app.js)."""
+    """Como a tela escreve um custo (o short_usd do app.js)."""
     return "menos de US$\xa00,01" if 0 < n < 0.01 else "US$\xa0" + f"{round(n * 100) / 100:.2f}".replace(".", ",")
 
 
 # Pedidos pelo CorrerIA com custo (hoje, menos de um centavo; ontem e há 4 dias, mais), por tipo
-CUSTOS = {0: {"foto": (0.004, 3100)}, 1: {"busca": (0.3, 2600)}, 4: {"chat": (1.0, 120000), "foto": (0.25, 9000)}}
-NOMES = {"foto": "Digitalizar com IA", "busca": "Buscar foto na internet", "chat": "Conversa por chat"}
+COSTS = {0: {"foto": (0.004, 3100)}, 1: {"busca": (0.3, 2600)}, 4: {"chat": (1.0, 120000), "foto": (0.25, 9000)}}
+NAMES = {"foto": "Digitalizar com IA", "busca": "Buscar foto na internet", "chat": "Conversa por chat"}
 # as partes do cartão, na ordem, e os vãos: o título de cada parte, a lista de tipos (nada encosta nela), as notas, os quadros
 # e as linhas do custo
-PARTES = """(() => { const s = document.querySelector('#p-usage [data-slot="usage"]'), cs = (e) => getComputedStyle(e);
+PARTS = """(() => { const s = document.querySelector('#p-usage [data-slot="usage"]'), cs = (e) => getComputedStyle(e);
   const notas = [...s.querySelectorAll('.uso-nota')];
   return { ordem: [...s.querySelectorAll('.uso-hist > *, .uso-cons > *')].map((e) => e.className), secs: [...s.querySelectorAll('.uso-sec')].map((e) => [e.textContent.trim(), cs(e).marginTop, cs(e).marginBottom, cs(e).fontWeight, !!e.querySelector('svg')]),
     notas: notas.map((n, i) => [cs(n).marginTop, cs(n).fontSize]),
@@ -90,26 +90,26 @@ def usage_file(entity):
     return {"days": days, "recent": recent}, now
 
 
-def com_custo(data, now):
+def with_cost(data, now):
     """O custo de cada dia e de cada tipo (o custo_tipos do record_usage) e o que a tela deve mostrar."""
-    hoje = day(0, now)
+    today = day(0, now)
     v = [0.0, 0.0, 0.0]
-    tipos = {}
-    for i, ts in CUSTOS.items():
+    kinds = {}
+    for i, ts in COSTS.items():
         d = data["days"][day(i, now)]
         d["entities"] = {"correria.claude": d["calls"]}
         d["custo_usd"] = round(sum(u for u, _ in ts.values()), 6)
         d["custo_tipos"] = {k: {"usd": u, "tokens": n} for k, (u, n) in ts.items()}
         v[0] += d["custo_usd"] if i == 0 else 0
         v[1] += d["custo_usd"]
-        if day(i, now)[:7] == hoje[:7]:
+        if day(i, now)[:7] == today[:7]:
             v[2] += d["custo_usd"]
             for k, (u, n) in ts.items():
-                y = tipos.setdefault(k, [0.0, 0])
+                y = kinds.setdefault(k, [0.0, 0])
                 y[0], y[1] = y[0] + u, y[1] + n
     # Os dias só com o Claude do CorrerIA (sem o ias de cada tipo, como antes da 1.206.0) contam como Claude
-    linhas = [[f"InventarIA: {NOMES[k]} (Claude)", usd(u), f"{round(n / 1000)} mil tokens"] for k, (u, n) in sorted(tipos.items(), key=lambda x: -x[1][0])]
-    return v, linhas
+    rows = [[f"InventarIA: {NAMES[k]} (Claude)", usd(u), f"{round(n / 1000)} mil tokens"] for k, (u, n) in sorted(kinds.items(), key=lambda x: -x[1][0])]
+    return v, rows
 
 
 async def body(r, p):
@@ -119,7 +119,7 @@ async def body(r, p):
 
     def write(entity):
         data, now = usage_file(entity)
-        r.app.guardar("uso_ia", data)
+        r.app.stash("uso_ia", data)
         return now
 
     b = await r.browser(p)
@@ -171,14 +171,14 @@ async def body(r, p):
     r.eq(await pg.evaluate("(d => [d.open, d.querySelector('summary').textContent.trim()])(document.querySelector('#p-usage .uso-onde'))"),
          [False, "Onde ver o consumo e o saldo"], "as notas na dobra Onde ver, fechada de início")
     r.eq(txt(await pg.text_content(".uso-ult summary")), "Últimos pedidos (5)", "com o número entre parênteses")
-    r.eq(await pg.evaluate(RESUMO), ["inline-flex", "none", "600", 2, True, True, "none"], "a seta e o relógio do CorrerIA, sem o triângulo")
+    r.eq(await pg.evaluate(SUMMARY), ["inline-flex", "none", "600", 2, True, True, "none"], "a seta e o relógio do CorrerIA, sem o triângulo")
     await pg.click(".uso-ult summary")
-    await pg.wait_for_function(GIROU)
+    await pg.wait_for_function(ROTATED)
     await pg.locator(".uso-bar").nth(2).click()
     r.eq(await pg.evaluate("document.querySelector('.uso-ult').open"), True, "tocar num dia redesenha o cartão: os Últimos pedidos continuam abertos")
     rows = await pg.evaluate("[...document.querySelectorAll('.uso-ult li')].map(li => [li.querySelector('b').textContent, li.querySelector('span').textContent, (li.querySelector('.r-erro') || {}).textContent || '', li.querySelector('.t').textContent])")
     r.eq([x[:3] for x in rows], [["Digitalizar com IA", "OpenAI AI Task", ""], ["Catalogar itens", "OpenAI AI Task", "recusado pelo limite"],
-                                ["Buscar foto na internet", "OpenAI AI Task", "sem busca na web"], ["Falar os itens", "OpenAI AI Task", "fora do formato"],
+                                ["Buscar foto na internet", "OpenAI AI Task", "sem busca na web"], ["Falar os itens", "OpenAI AI Task", "resposta que não deu para ler"],
                                 ["Digitalizar com IA", "OpenAI AI Task", "erro"]], "últimas chamadas: o tipo, a IA pelo nome e o que deu errado")
     hm = lambda t: time.strftime("%H:%M", local(t))  # noqa: E731
     r.eq(rows[0][3], f"5,1 s · ≈ 1 mil tokens · 1 imagem · hoje {hm(now - 60)}", "tempo, tokens, imagem e hora de hoje")
@@ -198,28 +198,28 @@ async def body(r, p):
 
     # -- 1.186.0: os pedidos pelo CorrerIA com custo: o Custo pelo CorrerIA em quadros e a lista do mês por tipo
     data, now = usage_file("correria.claude")
-    valores, linhas = com_custo(data, now)
-    r.app.guardar("uso_ia", data)
+    values, lines = with_cost(data, now)
+    r.app.stash("uso_ia", data)
     await panel()
-    p = await pg.evaluate(PARTES)
+    p = await pg.evaluate(PARTS)
     nn = len(p["notas"])
     r.eq(p["ordem"], ["uso-tiles", "uso-chart", "uso-dias", "uso-cap", "uso-sec", "uso-tiles", "alto-lista uso-agrupar", "uso-custo", "uso-onde", "uso-ult"],
          "a ordem do CorrerIA: os números, as barras, os dias, a linha do dia, o custo (1.206.0: com o Agrupar por), as notas e os Últimos pedidos")
     r.eq(p["secs"], [["Custo pelo CorrerIA", "16px", "8px", "600", True]], "a parte com o título, o ícone e o vão (16 em cima, 8 embaixo)")
-    r.eq(p["quadros"], [["Hoje", "US$\xa00", "menos de 1 centavo", "20px", "nowrap"], ["7 dias", usd(valores[1]), "", "20px", "nowrap"], ["Este mês", *(["US$\xa00", "menos de 1 centavo"] if valores[2] < 0.01 else [usd(valores[2]), ""]), "20px", "nowrap"]],  # no dia 1º, o mês é só hoje
+    r.eq(p["quadros"], [["Hoje", "US$\xa00", "menos de 1 centavo", "20px", "nowrap"], ["7 dias", usd(values[1]), "", "20px", "nowrap"], ["Este mês", *(["US$\xa00", "menos de 1 centavo"] if values[2] < 0.01 else [usd(values[2]), ""]), "20px", "nowrap"]],  # no dia 1º, o mês é só hoje
          "os três quadros do custo, como os de cima (20 px, sem quebrar); abaixo de um centavo, US$ 0 e menos de 1 centavo")
-    r.eq(p["linhas"], linhas, "a lista do mês por tipo: o nome, o custo e os tokens, do mais caro ao mais barato")
+    r.eq(p["linhas"], lines, "a lista do mês por tipo: o nome, o custo e os tokens, do mais caro ao mais barato")
     r.eq(p["jeito"], ["grid", "8px", "8px", "1px", "14px", "nowrap", "right", True, True], "cada linha: o nome à esquerda, o valor à direita sem quebrar, os tokens na largura toda")
-    notas = (await help_text()).split(" | ")
+    notes_list = (await help_text()).split(" | ")
     # Só a do CorrerIA
-    r.eq(notas[:1], ["Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada módulo, em Chaves para os módulos."],
+    r.eq(notes_list[:1], ["Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada módulo, em Chaves para os módulos."],
          "sem a nota da lista; a do CorrerIA")
-    r.check(not any("deste mês" in n or "estima o custo" in n for n in notas), f"1.205.0: nenhuma nota do custo estimado ({notas})")
+    r.check(not any("deste mês" in n or "estima o custo" in n for n in notes_list), f"1.205.0: nenhuma nota do custo estimado ({notes_list})")
     r.eq(p["notas"], [["4px", "13px"]] * nn, "as notas no mesmo jeito: 4 px em cima (dentro da dobra), 13 px")
     r.eq(p["ult"], "10px", "os Últimos pedidos com 10 px em cima")
     # Com o precos_de do CorrerIA no dia, a nota diz o mês da tabela de preços
     data["days"][max(k for k in data["days"] if k[:7] == day(0, now)[:7])]["precos_de"] = "2026-11"
-    r.app.guardar("uso_ia", data)
+    r.app.stash("uso_ia", data)
     await panel()
     r.check("preços de" not in await help_text(), "1.205.0: nem com o mês dos preços a nota volta")
     # Tipo e IA, Tipo e IA, com quantos pedidos
@@ -227,25 +227,25 @@ async def body(r, p):
     if k4[:7] == day(0, now)[:7]:
         data["days"][k4]["custo_tipos"]["chat"] = {"usd": 1.0, "tokens": 120000, "chamadas": 3, "ias": {"claude": {"usd": 0.7, "tokens": 80000, "chamadas": 2},
                                                                                                       "gemini": {"usd": 0.3, "tokens": 40000, "chamadas": 1}}}
-        r.app.guardar("uso_ia", data)
+        r.app.stash("uso_ia", data)
         await panel()
-        nomes = lambda: pg.evaluate("[...document.querySelectorAll('#p-usage .uso-custo li b')].map(b => b.textContent)")  # noqa: E731
+        names = lambda: pg.evaluate("[...document.querySelectorAll('#p-usage .uso-custo li b')].map(b => b.textContent)")  # noqa: E731
         r.eq(await pg.evaluate("[...document.querySelectorAll('#p-usage .uso-agrupar .agrupar-seg button')].map(b => b.textContent.trim())"), ["Tipo e IA", "Tipo", "IA"],
              "1.206.0: o Agrupar por sem o App")
-        r.check("InventarIA: Conversa por chat (Claude)" in await nomes() and "InventarIA: Conversa por chat (Gemini)" in await nomes(), f"Tipo e IA: cada tipo com a IA ({await nomes()})")
+        r.check("InventarIA: Conversa por chat (Claude)" in await names() and "InventarIA: Conversa por chat (Gemini)" in await names(), f"Tipo e IA: cada tipo com a IA ({await names()})")
         r.check(any("· 2 pedidos" in t for t in await pg.evaluate("[...document.querySelectorAll('#p-usage .uso-custo li .t')].map(t => t.textContent)")), "com quantos pedidos")
         await pg.evaluate("document.querySelector('#p-usage .uso-agrupar').scrollIntoView({ block: 'center' })")  # à vista, como quem toca
         y0 = await pg.evaluate("document.querySelector('#p-usage .uso-agrupar').getBoundingClientRect().top")
         await pg.click('#p-usage [data-uso-por="ia"]')
         await pg.wait_for_selector('#p-usage [data-uso-por="ia"][aria-pressed="true"]')
-        ns = await nomes()
+        ns = await names()
         r.check("Claude pelo CorrerIA" in ns and "Gemini pelo CorrerIA" in ns and ns.index("Claude pelo CorrerIA") < ns.index("Gemini pelo CorrerIA"),
                 f"IA: o Claude e o Gemini, do maior custo para o menor ({ns})")
         y1 = await pg.evaluate("document.querySelector('#p-usage .uso-agrupar').getBoundingClientRect().top")
         r.check(abs(y1 - y0) < 2, f"trocar não mexe na rolagem ({y0} → {y1})")
         await pg.click('#p-usage [data-uso-por="tipo"]')
         await pg.wait_for_selector('#p-usage [data-uso-por="tipo"][aria-pressed="true"]')
-        r.check("InventarIA: Conversa por chat" in await nomes() and not any("(Claude)" in n for n in await nomes()), f"Tipo: sem a IA ({await nomes()})")
+        r.check("InventarIA: Conversa por chat" in await names() and not any("(Claude)" in n for n in await names()), f"Tipo: sem a IA ({await names()})")
         r.check("tipo" in await pg.evaluate("Object.keys(localStorage).filter(k => k.includes('inv-uso-por') && !k.includes('fechado')).map(k => localStorage.getItem(k)).join()"), "o aparelho lembra o Tipo")
         await pg.click("#p-usage .uso-agrupar .agrupar-l")
         await pg.wait_for_selector("#p-usage .uso-agrupar .agrupar.fechado")
@@ -260,7 +260,7 @@ async def body(r, p):
     await pg.locator("#p-usage").screenshot(path=r.shot_path("uso-390"))
     await pg.set_viewport_size({"width": 384, "height": 854})
     data, now = usage_file("ai_task.openai_ai_task")
-    r.app.guardar("uso_ia", data)
+    r.app.stash("uso_ia", data)
 
     # -- Anthropic e Google, pela IA que foi usada
     ha.states = ha.states + [CLAUDE]
@@ -280,9 +280,9 @@ async def body(r, p):
     r.api("PUT", "api/settings", {"ai_chat": "ai_task.google_ai_task"})
     await pg.reload()
     await panel()
-    linhas = (await help_text()).split(" | ")
-    r.check(len(linhas) == 2 and linhas[0].startswith("Gemini: veja o consumo e o limite no Google AI Studio") and linhas[1].startswith("Claude: veja o consumo e o custo no Claude Console"),
-            f"duas IAs em uso: o consumo de cada uma, cada uma no seu parágrafo ({linhas})")
+    lines = (await help_text()).split(" | ")
+    r.check(len(lines) == 2 and lines[0].startswith("Gemini: veja o consumo e o limite no Google AI Studio") and lines[1].startswith("Claude: veja o consumo e o custo no Claude Console"),
+            f"duas IAs em uso: o consumo de cada uma, cada uma no seu parágrafo ({lines})")
     r.eq(await pg.evaluate("[...document.querySelectorAll('#p-usage .uso-nota')].map(n => getComputedStyle(n).marginTop)"), ["4px", "4px"], "1.206.0: as notas no Onde ver, 4 px entre elas")
     r.eq(await pg.locator("#p-usage .uso-nota a").count(), 3, "com os links das duas")
     r.check(await pg.evaluate(OVERFLOW), "sem rolagem para o lado")
@@ -316,8 +316,8 @@ async def body(r, p):
     await panel()
     tile = await pg.evaluate("(t => [t.querySelector('.v').textContent, t.querySelector('.s').textContent])(document.querySelector('.uso-tile'))")
     r.eq(tile, ["6", "1 recusado pelo limite"], "e uma recusada pelo limite: aparece no lugar do erro")
-    motivos = await pg.evaluate("[...document.querySelectorAll('.uso-ult li')].slice(0, 3).map(l => l.querySelector('.uso-motivo')?.textContent || '')")
-    r.eq(motivos, ["500: 429 RESOURCE_EXHAUSTED", "500: Erro inesperado no modelo", ""], "1.216.0: o texto técnico da falha fica aqui, só nos pedidos que falharam")
+    reasons = await pg.evaluate("[...document.querySelectorAll('.uso-ult li')].slice(0, 3).map(l => l.querySelector('.uso-motivo')?.textContent || '')")
+    r.eq(reasons, ["500: 429 RESOURCE_EXHAUSTED", "500: Erro inesperado no modelo", ""], "1.216.0: o texto técnico da falha fica aqui, só nos pedidos que falharam")
     # No computador, o cartão na largura toda das Configurações, o histórico à esquerda e os Últimos pedidos à direita, abertos de início, com o vão
     # de 18 px
     lay = await pg.evaluate("""() => { const c = document.querySelector('#p-usage'), g = c.parentElement.getBoundingClientRect(), b = c.getBoundingClientRect();

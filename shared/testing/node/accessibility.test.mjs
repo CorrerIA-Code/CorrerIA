@@ -2,9 +2,9 @@
 // o app dentro de um Shadow DOM, como nos apps em Lit. O leitor de tela de verdade e o navegador: o screen_reader.py.
 import { afterEach, describe, it, mock } from "node:test";
 import assert from "node:assert/strict";
-import { Evento, novaPagina } from "./_page.mjs";
+import { Event, newPage } from "./_page.mjs";
 
-novaPagina();
+newPage();
 globalThis.CSS ||= { escape: (s) => s };
 await import("../frontend/src/shared/accessibility.js");
 const { accessibility } = window;
@@ -14,7 +14,7 @@ let stop = () => {};
 
 /** O app: um host com Shadow DOM na página e o HTML dentro. */
 function open(html, options = OPTIONS, device = {}) {
-  const page = novaPagina(device);
+  const page = newPage(device);
   window.accessibility = accessibility;
   document.documentElement.setAttribute("data-foco", "teclado");
   const host = page.html("<app-teste></app-teste>");
@@ -317,7 +317,7 @@ describe("accessibility: a tela que chega já com o cursor no Procurar, no compu
     await settle(700);
     assert.equal(focus(), "tasks", "o Enter numa linha da barra lateral: as setas e o Tab seguem dali");
     page.ativo().blur();
-    page.win.dispatchEvent(new Evento("popstate"));
+    page.win.dispatchEvent(new Event("popstate"));
     goTo(app, "Agora", SEARCH_FIELD);
     await settle();
     assert.equal(focus(), "search");
@@ -368,7 +368,7 @@ describe("accessibility: a tela que chega já com o cursor no Procurar, no compu
     const tab = (id, on) => `<button role="tab" id="${id}" aria-selected="${on}">${id}</button>`;
     const app = await openAt(`<main><h1>Configurações</h1><nav class="seg">${tab("data", true)}${tab("about", false)}${tab("new", false)}</nav>${SEARCH_FIELD}</main>`), { $, add, page, focus, settle, touch } = app;
     page.ativo().blur();
-    page.win.dispatchEvent(new Evento("popstate"));
+    page.win.dispatchEvent(new Event("popstate"));
     $("#data").setAttribute("aria-selected", "false");
     $("#about").setAttribute("aria-selected", "true");
     await settle();
@@ -594,7 +594,7 @@ describe("accessibility: o resto", () => {
     assert.ok($(".sheet [data-say]"));
   });
   it("sem a tela ainda (o app abrindo), nada quebra", () => {
-    const page = novaPagina();
+    const page = newPage();
     stop = accessibility.start({ raiz: () => null });
     accessibility.refresh();
     page.quadros();

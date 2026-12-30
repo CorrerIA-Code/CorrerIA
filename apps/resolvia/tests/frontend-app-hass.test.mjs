@@ -33,7 +33,7 @@ class FakeWS {
 globalThis.window = globalThis;
 globalThis.location = { href: "https://casa.example/api/hassio_ingress/abc/", protocol: "https:" };
 globalThis.WebSocket = FakeWS;
-const { createAppHass, appEnv, textoDaEspera } = await import("../frontend/src/api/app-hass.js");
+const { createAppHass, appEnv, waitText } = await import("../frontend/src/api/app-hass.js");
 
 const BOOT = { version: "2.30.2", states: { "todo.casa": { state: "2" } }, entities: { e: 1 }, devices: { d: 1 }, user: { name: "Ana" }, ai: { ready: true, images: true, entities: [] } };
 async function start(boot = BOOT) {
@@ -85,45 +85,45 @@ describe("app-hass: connecting", () => {
   });
   it("2.176.0 (RE-T36): a abertura que falha tenta de novo sozinha, e a tela diz o que houve", async (t) => {
     t.mock.method(console, "warn", () => {});
-    const vez = async (ms = 0) => {
+    const occasion = async (ms = 0) => {
       for (let i = 0; i < 8; i++) await Promise.resolve();
       mock.timers.tick(ms);
       for (let i = 0; i < 8; i++) await Promise.resolve();
     };
-    const ditos = [];
-    const pr = createAppHass(() => {}, (up, err) => ditos.push(textoDaEspera(up, err)));
+    const spokenList = [];
+    const pr = createAppHass(() => {}, (up, err) => spokenList.push(waitText(up, err)));
     FakeWS.all.at(-1).drop(); // o app parado: a primeira conexão nem abre
-    await vez();
-    assert.deepEqual(ditos, ["Sem conexão com o Home Assistant. Reconectando…"]);
-    await vez(3000); // outra vez: a conexão volta e o app responde com um erro
+    await occasion();
+    assert.deepEqual(spokenList, ["Sem conexão com o Home Assistant. Reconectando…"]);
+    await occasion(3000); // outra vez: a conexão volta e o app responde com um erro
     const ws = FakeWS.all.at(-1);
     assert.equal(FakeWS.all.length, 2);
     ws.open();
     ws.reply({ type: "result", id: ws.last("resolvia/bootstrap").id, success: false, error: { code: "failed", message: "Não deu certo. Tente de novo." } });
-    await vez();
-    assert.equal(ditos.at(-1), "Não consegui abrir o ResolvIA. Tentando de novo…");
-    await vez(3000);
+    await occasion();
+    assert.equal(spokenList.at(-1), "Não consegui abrir o ResolvIA. Tentando de novo…");
+    await occasion(3000);
     ws.ok(ws.last("resolvia/bootstrap").id, BOOT);
     assert.equal((await pr).version, BOOT.version);
-    assert.equal(textoDaEspera(true), "", "a logo da abertura, sem frase");
+    assert.equal(waitText(true), "", "a logo da abertura, sem frase");
   });
 });
 
 describe("2.196.0: quem perde o acesso", () => {
   it("com a tela aberta, ou na ligação que nem abre: a página recarrega e traz só o aviso", async () => {
-    let vezes = 0;
-    globalThis.location.reload = () => vezes++;
+    let times = 0;
+    globalThis.location.reload = () => times++;
     const { ws } = await start();
     ws.reply({ type: "sem_acesso" });
-    assert.equal(vezes, 1);
-    const pedidos = [];
-    globalThis.fetch = async (url) => (pedidos.push(String(url)), { ok: false, status: 403, json: async () => ({ error: "x", codigo: "sem_acesso" }) });
+    assert.equal(times, 1);
+    const requests = [];
+    globalThis.fetch = async (url) => (requests.push(String(url)), { ok: false, status: 403, json: async () => ({ error: "x", codigo: "sem_acesso" }) });
     ws.drop();
-    assert.deepEqual(pedidos, [], "estava aberta: a volta dela é que diz");
+    assert.deepEqual(requests, [], "estava aberta: a volta dela é que diz");
     mock.timers.tick(1000);
     FakeWS.all.at(-1).drop();
     await new Promise((r) => setImmediate(r));
-    assert.deepEqual([pedidos, vezes], [["https://casa.example/api/hassio_ingress/abc/api/acesso"], 2]);
+    assert.deepEqual([requests, times], [["https://casa.example/api/hassio_ingress/abc/api/acesso"], 2]);
   });
 });
 
@@ -250,14 +250,14 @@ describe("app-hass: reconnecting", () => {
     const { hass, ws } = await start();
     ws.drop();
     // Ana conclui sem rede: a tela ouve a falha e desfaz a marca e os pontos
-    const concluir = hass.callWS({ type: "call_service", domain: "todo", service: "update_item", service_data: { item: "u1", status: "completed" } });
-    const novo = hass.callWS({ type: "call_service", domain: "todo", service: "add_item", service_data: { item: "Comprar pão" } });
+    const complete = hass.callWS({ type: "call_service", domain: "todo", service: "update_item", service_data: { item: "u1", status: "completed" } });
+    const newItem = hass.callWS({ type: "call_service", domain: "todo", service: "add_item", service_data: { item: "Comprar pão" } });
     hass.connection._send({ type: "solta", id: 999 }); // ninguém espera (nada a recusar): continua na fila
     assert.equal(hass.connection.queue.length, 3);
     mock.timers.tick(1000);
     FakeWS.all.at(-1).drop(); // não abriu: cai
-    await assert.rejects(concluir, { code: "disconnected", message: "Sem conexão com o Home Assistant. Tente de novo." });
-    await assert.rejects(novo, { code: "disconnected" });
+    await assert.rejects(complete, { code: "disconnected", message: "Sem conexão com o Home Assistant. Tente de novo." });
+    await assert.rejects(newItem, { code: "disconnected" });
     assert.deepEqual(hass.connection.queue.map((q) => q.id), [999]);
     mock.timers.tick(2000);
     const ws3 = FakeWS.all.at(-1);
@@ -278,20 +278,20 @@ describe("app-hass: reconnecting", () => {
 });
 
 describe("2.175.0: nenhum pedido espera sem fim (RE-T01 e RE-F06)", () => {
-  const SEM = "Sem conexão com o Home Assistant. Tente de novo.";
-  const adiciona = (hass) => hass.callService("todo", "add_item", { item: "Comprar gás" }, { entity_id: "todo.casa" });
+  const WITHOUT = "Sem conexão com o Home Assistant. Tente de novo.";
+  const adds = (hass) => hass.callService("todo", "add_item", { item: "Comprar gás" }, { entity_id: "todo.casa" });
   it("sem a conexão, o pedido espera a volta por 5 s; depois a tela ouve que não foi, e ele não vai mais", async () => {
     const { hass, ws } = await start();
     ws.drop();
-    let ouviu = null;
-    adiciona(hass).catch((e) => (ouviu = e));
+    let heard = null;
+    adds(hass).catch((e) => (heard = e));
     mock.timers.tick(1000); // abre outra vez, e a rede engole: nem abre, nem cai
     mock.timers.tick(3999);
     await new Promise((r) => setImmediate(r));
-    assert.equal(ouviu, null);
+    assert.equal(heard, null);
     mock.timers.tick(1);
     await new Promise((r) => setImmediate(r));
-    assert.deepEqual([ouviu.code, ouviu.message], ["disconnected", SEM]);
+    assert.deepEqual([heard.code, heard.message], ["disconnected", WITHOUT]);
     const ws2 = FakeWS.all.at(-1);
     ws2.open();
     assert.deepEqual(ws2.sent.map((m) => m.type), ["resolvia/subscribe_lists", "resolvia/bootstrap"], "nada vai depois");
@@ -304,7 +304,7 @@ describe("2.175.0: nenhum pedido espera sem fim (RE-T01 e RE-F06)", () => {
       FakeWS.all.at(-1).drop();
     }
     const n = FakeWS.all.length;
-    const foi = adiciona(hass);
+    const wasDone = adds(hass);
     mock.timers.tick(600);
     hass.callWS({ type: "resolvia/points/get" }).catch(() => {});
     assert.equal(FakeWS.all.length, n);
@@ -313,32 +313,32 @@ describe("2.175.0: nenhum pedido espera sem fim (RE-T01 e RE-F06)", () => {
     const ws2 = FakeWS.all.at(-1);
     ws2.open();
     ws2.ok(ws2.last("call_service").id, null);
-    await foi;
+    await wasDone;
   });
   it("mandado e sem resposta (a rede do celular morreu sem avisar): em 15 s a tela ouve; a resposta que chega depois não muda nada", async () => {
     const { hass, ws } = await start();
-    const p = adiciona(hass);
+    const p = adds(hass);
     mock.timers.tick(14999);
-    const ler = hass.callWS({ type: "resolvia/ai/extract" }); // a leitura da IA demora mesmo: sem este limite
+    const read = hass.callWS({ type: "resolvia/ai/extract" }); // a leitura da IA demora mesmo: sem este limite
     mock.timers.tick(1);
     await assert.rejects(p, { code: "timeout", message: "O Home Assistant não respondeu. Espere um pouco e tente de novo." });
     ws.ok(ws.last("call_service").id, null);
     mock.timers.tick(60000);
     ws.ok(ws.last("resolvia/ai/extract").id, { items: [] });
-    assert.deepEqual(await ler, { items: [] });
+    assert.deepEqual(await read, { items: [] });
   });
   it("o que esperou na fila tem o limite da resposta contado de quando foi mandado", async () => {
     const { hass, ws } = await start();
     ws.drop();
-    const p = adiciona(hass);
+    const p = adds(hass);
     mock.timers.tick(1000);
     const ws2 = FakeWS.all.at(-1);
     ws2.open();
     mock.timers.tick(14000);
     ws2.ok(ws2.last("call_service").id, "foi");
     assert.equal(await p, "foi");
-    hass.connection._limite(12345); // já respondido: nada
-    hass.connection._desiste(12345, new Error("x"));
+    hass.connection._limit(12345); // já respondido: nada
+    hass.connection._givesUp(12345, new Error("x"));
   });
   it("antes da primeira conexão, o bootstrap espera o quanto for: a tela diz que está abrindo", async () => {
     const pr = createAppHass(() => {});
@@ -353,8 +353,8 @@ describe("2.175.0: nenhum pedido espera sem fim (RE-T01 e RE-F06)", () => {
     globalThis.fetch = async () => {
       throw new TypeError("Failed to fetch");
     };
-    for (const vai of [() => hass.resolvia.uploadPhoto({}), () => hass.resolvia.chat({}), () => hass.resolvia.extract({}), () => hass.resolvia.voiceText(new Uint8Array(2)), () => hass.resolvia.data.import({ name: "a.zip" })])
-      await assert.rejects(vai(), { code: "disconnected", message: SEM });
+    for (const goes of [() => hass.resolvia.uploadPhoto({}), () => hass.resolvia.chat({}), () => hass.resolvia.extract({}), () => hass.resolvia.voiceText(new Uint8Array(2)), () => hass.resolvia.data.import({ name: "a.zip" })])
+      await assert.rejects(goes(), { code: "disconnected", message: WITHOUT });
   });
 });
 
@@ -381,17 +381,17 @@ describe("app-hass: the app without Home Assistant", () => {
   it("what happened to the data file (it did not open, a full disk): the panel hears it, and each connection starts clean", async () => {
     const { hass, ws, changes, last } = await start();
     assert.equal(hass.dados, null);
-    const recado = { voltou: "", nao_abriu: false, falha: "cheio" };
-    ws.reply({ type: "dados", ...recado });
-    assert.deepEqual(last().dados, recado);
-    const semResposta = assert.rejects(hass.resolvia.data.entendi()); // the connection drops before the answer
+    const messageLeft = { voltou: "", nao_abriu: false, falha: "cheio" };
+    ws.reply({ type: "dados", ...messageLeft });
+    assert.deepEqual(last().dados, messageLeft);
+    const noResponse = assert.rejects(hass.resolvia.data.entendi()); // the connection drops before the answer
     assert.ok(ws.last("resolvia/dados/entendi"));
     ws.drop();
     mock.timers.tick(1000);
     const ws2 = FakeWS.all.at(-1);
     ws2.open();
     assert.equal(last().dados, null, "the server says it again, if it still is so");
-    await semResposta;
+    await noResponse;
     const n = changes.length;
     ws2.drop();
     mock.timers.tick(1000);
@@ -401,31 +401,31 @@ describe("app-hass: the app without Home Assistant", () => {
     const pr = createAppHass(() => {});
     const ws3 = FakeWS.all.at(-1);
     ws3.open();
-    ws3.reply({ type: "dados", ...recado });
+    ws3.reply({ type: "dados", ...messageLeft });
     ws3.ok(ws3.last("resolvia/bootstrap").id, BOOT);
-    assert.deepEqual((await pr).dados, recado);
+    assert.deepEqual((await pr).dados, messageLeft);
   });
   it("opening while it is away: the loading screen says what it waits for, and opens when it is back", async () => {
-    const espera = [];
-    const pr = createAppHass(() => {}, (up) => espera.push(up));
+    const waits = [];
+    const pr = createAppHass(() => {}, (up) => waits.push(up));
     const ws = FakeWS.all.at(-1);
     ws.open();
     ws.reply({ type: "ha", up: false });
     mock.timers.tick(3000);
-    assert.deepEqual(espera, [false]);
+    assert.deepEqual(waits, [false]);
     ws.reply({ type: "ha", up: true });
-    assert.deepEqual(espera, [false, true]);
+    assert.deepEqual(waits, [false, true]);
     ws.ok(ws.last("resolvia/bootstrap").id, BOOT);
     assert.equal((await pr).ha, true);
     // no one to tell (the preview): nothing breaks
-    const outro = createAppHass(() => {});
+    const other = createAppHass(() => {});
     const ws2 = FakeWS.all.at(-1);
     ws2.open();
     ws2.reply({ type: "ha", up: false });
     mock.timers.tick(3000);
     ws2.reply({ type: "ha", up: true });
     ws2.ok(ws2.last("resolvia/bootstrap").id, BOOT);
-    await outro;
+    await other;
   });
   it("the app came back too: still away, the warning stays; with Home Assistant, it goes away after a second", async () => {
     const { ws, last } = await start();
@@ -555,9 +555,9 @@ describe("app-hass: inside the Home Assistant", () => {
     const { hass } = await start();
     assert.deepEqual([hass.user.name, hass.user.is_admin, hass.themes.darkMode], ["Beto", false, true]);
     // sem nenhum Home Assistant até a última janela: quem o servidor diz
-    const topo = { document: { querySelector: () => null } };
-    topo.parent = topo;
-    window.parent = topo;
+    const top = { document: { querySelector: () => null } };
+    top.parent = top;
+    window.parent = top;
     assert.deepEqual([(await start()).hass.user.name, (await start()).hass.user.is_admin], ["Ana", true]);
   });
   it("appEnv: no top bar inside the Home Assistant; haptics and navigation go to it", () => {

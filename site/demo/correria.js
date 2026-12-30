@@ -1,13 +1,13 @@
 /* O CorrerIA da demonstração: a Conversa responde a uns exemplos (sem IA nenhuma), e as opções simples mudam na memória. */
 (function () {
-  const D = window.DEMONSTRACAO, E = D.guardado("api/estado"), NAO = "Na demonstração, isto não é guardado.";
-  const agora = () => {
+  const D = window.DEMONSTRACAO, E = D.guardado("api/estado"), NO = "Na demonstração, isto não é guardado.";
+  const now = () => {
     const d = new Date();
     return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 19);
   };
-  const semAcento = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const noAccent = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
-  const EXEMPLOS = [
+  const SAMPLES = [
     ["quanto gastei|mercado|gast", "GerencIA", "Neste mês foram *R$ 612,30* em Mercado, em 7 compras. A maior foi de R$ 184,90 no dia 03."],
     ["comprar|compras|falta", "EconomIA", "Na lista de compras:\n- Café\n- Detergente\n\nO Café está mais barato no Mercado Sol, a *R$ 14,90*."],
     ["agenda|amanha|compromisso|dentista", "CronologIA", "Amanhã:\n- *Dentista* às 15:00 (Ana)\n- Remédio do Beto às 20:00"],
@@ -17,71 +17,71 @@
     ["anot|receita|bloco|bolo", "MemorIA", "Achei no bloco *Receitas*:\n- Bolo de cenoura: 3 cenouras, 4 ovos, 1 xícara de óleo, 2 de açúcar e 2 de farinha. 40 minutos no forno."],
     ["conta|vence|luz|pagar", "GerencIA", "Vence hoje a *Conta de luz*, de R$ 182,40. Depois vem a Internet, dia 10, de R$ 99,90."],
   ];
-  const AJUDA = "Esta é a demonstração, com uma casa inventada. Aqui eu respondo só a alguns exemplos:\n- Quanto gastei com mercado este mês?\n- O que falta comprar?\n- O que tem na agenda amanhã?\n" +
+  const HELP = "Esta é a demonstração, com uma casa inventada. Aqui eu respondo só a alguns exemplos:\n- Quanto gastei com mercado este mês?\n- O que falta comprar?\n- O que tem na agenda amanhã?\n" +
     "- Que tarefas tenho hoje?\n- Onde está a nota da televisão?\n- lança 45,90 de padaria";
 
-  const TUDO = { c1: D.guardado("api/conversa").mensagens };
-  const LISTA = D.guardado("api/conversas").conversas || [];
-  let atual = "c1", mudanca = null;
-  const conversa = () => ({ ...D.guardado("api/conversa"), mensagens: D.copia(TUDO[atual] || []), conversa: TUDO[atual] ? atual : null });
-  D.le["api/conversa"] = conversa;
+  const EVERYTHING = { c1: D.guardado("api/conversa").mensagens };
+  const ITEM_LIST = D.guardado("api/conversas").conversas || [];
+  let current = "c1", changeInfo = null;
+  const conversation = () => ({ ...D.guardado("api/conversa"), mensagens: D.copia(EVERYTHING[current] || []), conversa: EVERYTHING[current] ? current : null });
+  D.le["api/conversa"] = conversation;
   D.le["api/conversa/passo"] = () => ({ passo: "Consultando os módulos…" });
-  D.le["api/conversas"] = (rota) => {
-    const q = semAcento(new URLSearchParams(rota.split("?")[1] || "").get("q"));
-    return { ...D.guardado("api/conversas"), conversas: LISTA.filter((c) => !q || semAcento(c.titulo).includes(q) || (TUDO[c.id] || []).some((m) => semAcento(m.texto).includes(q))) };
+  D.le["api/conversas"] = (route) => {
+    const q = noAccent(new URLSearchParams(route.split("?")[1] || "").get("q"));
+    return { ...D.guardado("api/conversas"), conversas: ITEM_LIST.filter((c) => !q || noAccent(c.titulo).includes(q) || (EVERYTHING[c.id] || []).some((m) => noAccent(m.texto).includes(q))) };
   };
-  const dizer = (papel, texto, mais = {}) => TUDO[atual].push({ papel, texto, em: agora(), ...mais });
+  const say = (role, text, more = {}) => EVERYTHING[current].push({ papel: role, texto: text, em: now(), ...more });
   D.grava["api/conversa"] = async (c) => {
-    const texto = String(c.texto || "").trim(), t = semAcento(texto);
-    if (!TUDO[atual]) {
-      atual = `c${Date.now()}`;
-      TUDO[atual] = [];
-      LISTA.unshift({ id: atual, titulo: texto.slice(0, 60) || "Uma foto", criada: agora(), atualizada: agora() });
+    const text = String(c.texto || "").trim(), t = noAccent(text);
+    if (!EVERYTHING[current]) {
+      current = `c${Date.now()}`;
+      EVERYTHING[current] = [];
+      ITEM_LIST.unshift({ id: current, titulo: text.slice(0, 60) || "Uma foto", criada: now(), atualizada: now() });
     }
-    for (const m of TUDO[atual]) delete m.confirmar;
-    dizer("eu", texto || "Uma foto");
+    for (const m of EVERYTHING[current]) delete m.confirmar;
+    say("eu", text || "Uma foto");
     await new Promise((ok) => setTimeout(ok, 700));
-    const valor = /(\d+(?:[.,]\d{1,2})?)/.exec(t);
-    if (/^(sim|pode|confirmo)\b/.test(t) && mudanca) {
-      dizer("ia", `Feito!\n- ${mudanca}`, { app: "GerencIA" });
-      mudanca = null;
+    const value = /(\d+(?:[.,]\d{1,2})?)/.exec(t);
+    if (/^(sim|pode|confirmo)\b/.test(t) && changeInfo) {
+      say("ia", `Feito!\n- ${changeInfo}`, { app: "GerencIA" });
+      changeInfo = null;
     } else if (/^nao\b/.test(t)) {
-      mudanca = null;
-      dizer("ia", "Tudo bem, não fiz nada.");
-    } else if (/^(lanca|lancar|gastei|paguei)\b/.test(t) && valor) {
-      const de = (/\b(?:de|na|no|com)\s+([a-z].*)$/i.exec(texto) || [])[1] || "Compra";
-      const reais = Number(valor[1].replace(",", ".")).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }).replace(/\s/g, " ");
-      mudanca = `Lançado: ${de.charAt(0).toUpperCase() + de.slice(1)} · ${reais} · hoje · Ana`;
-      dizer("ia", `Vou fazer isto:\n- Lançar ${reais} de ${de} hoje\n\nToque em *Sim* para confirmar.`, { app: "GerencIA", confirmar: true, mudanca: `m${Date.now()}` });
+      changeInfo = null;
+      say("ia", "Tudo bem, não fiz nada.");
+    } else if (/^(lanca|lancar|gastei|paguei)\b/.test(t) && value) {
+      const src = (/\b(?:de|na|no|com)\s+([a-z].*)$/i.exec(text) || [])[1] || "Compra";
+      const brl = Number(value[1].replace(",", ".")).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }).replace(/\s/g, " ");
+      changeInfo = `Lançado: ${src.charAt(0).toUpperCase() + src.slice(1)} · ${brl} · hoje · Ana`;
+      say("ia", `Vou fazer isto:\n- Lançar ${brl} de ${src} hoje\n\nToque em *Sim* para confirmar.`, { app: "GerencIA", confirmar: true, mudanca: `m${Date.now()}` });
     } else {
-      const x = EXEMPLOS.find(([re]) => new RegExp(re).test(t));
-      dizer("ia", x ? x[2] : AJUDA, x ? { app: x[1] } : {});
+      const x = SAMPLES.find(([re]) => new RegExp(re).test(t));
+      say("ia", x ? x[2] : HELP, x ? { app: x[1] } : {});
     }
-    return conversa();
+    return conversation();
   };
   D.grava["api/conversa/nova"] = () => {
-    atual = "";
-    mudanca = null;
-    return conversa();
+    current = "";
+    changeInfo = null;
+    return conversation();
   };
   D.grava["api/conversa/abrir"] = (c) => {
-    if (TUDO[c.id]) atual = c.id;
-    return conversa();
+    if (EVERYTHING[c.id]) current = c.id;
+    return conversation();
   };
   D.grava["api/conversa/limpar"] = () => {
-    delete TUDO[atual];
-    return conversa();
+    delete EVERYTHING[current];
+    return conversation();
   };
   D.grava["api/conversa/lida"] = () => ({ nao_lidas: {} });
   D.grava["api/conversa/apagar"] = (c) => {
-    LISTA.splice(0, LISTA.length, ...LISTA.filter((x) => x.id !== c.id));
-    delete TUDO[c.id];
-    if (atual === c.id) atual = "";
-    return { ...conversa(), conversas: LISTA };
+    ITEM_LIST.splice(0, ITEM_LIST.length, ...ITEM_LIST.filter((x) => x.id !== c.id));
+    delete EVERYTHING[c.id];
+    if (current === c.id) current = "";
+    return { ...conversation(), conversas: ITEM_LIST };
   };
 
   // as opções: só as que mudam a tela sozinhas; as outras dizem que aqui não se guarda
-  const OPCOES = {
+  const OPTIONS = {
     ia_on: (v) => (E.ia_on = v),
     cor: (v) => (E.aparencia.cor = v),
     cor_dia: (v) => (E.aparencia.cor_dia = v),
@@ -111,8 +111,8 @@
   const topics = D.guardado("api/assuntos"), gone = {}, topic = (id) => topics.itens.find((t) => t.id === id);
   const onTopics = (change) => (c) => (change(c, topic(c.id)), topics);
   Object.assign(D.grava, {
-    "api/assuntos/mudar": ({ ligado }) => ((E.assuntos.ligado = ligado), E),
-    "api/assuntos/site": ({ nome }) => ({ nome, endereco: /^[\w-]+(\.[\w-]+)+$/.test(nome) ? nome : { moddb: "moddb.com", nexus: "nexusmods.com", steam: "steampowered.com" }[nome.toLowerCase()] || "" }),
+    "api/assuntos/mudar": ({ ligado: isEnabled }) => ((E.assuntos.ligado = isEnabled), E),
+    "api/assuntos/site": ({ nome: name }) => ({ nome: name, endereco: /^[\w-]+(\.[\w-]+)+$/.test(name) ? name : { moddb: "moddb.com", nexus: "nexusmods.com", steam: "steampowered.com" }[name.toLowerCase()] || "" }),
     "api/assuntos/pausar": onTopics((c, t) => (t.grupo = "pausado")),
     "api/assuntos/voltar": onTopics((c, t) => (t.grupo = t.trouxe ? "novas" : "nada")),
     "api/assuntos/gosto": onTopics((c) => topics.itens.forEach((t) => t.novidades.filter((n) => n.id === c.id).forEach((n) => (n.gosto = c.gosto)))),
@@ -129,9 +129,9 @@
   });
   D.grava["api/fotos/pasta"] = () => ({ n: 38, fora: { formato: 2, tamanho: 0, estragadas: 0 } });
   D.grava["api/config"] = (c) => {
-    const nomes = Object.keys(c);
-    if (!nomes.length || nomes.some((k) => !OPCOES[k])) throw new Error(NAO);
-    for (const k of nomes) OPCOES[k](c[k]);
+    const names = Object.keys(c);
+    if (!names.length || names.some((k) => !OPTIONS[k])) throw new Error(NO);
+    for (const k of names) OPTIONS[k](c[k]);
     return E;
   };
 
@@ -140,10 +140,10 @@
   const SPOTIFY = "https://open.spotify.com/";
   const cover = (back, front, shape) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><rect width="300" height="300" fill="${back}"/><g fill="${front}">${shape}</g></svg>`)}`;
   const VARANDA = cover("#1f4e5f", "#f4b942", '<circle cx="150" cy="120" r="62"/><path d="M0 220q75-40 150 0t150 0v80H0z"/>'), QUINTAL = cover("#7a3b2e", "#f7e3c5", '<path d="M150 50 250 230H50z"/><circle cx="150" cy="175" r="26" fill="#7a3b2e"/>'),
-    MARES = cover("#23395b", "#8ecae6", '<path d="M0 90q50-34 100 0t100 0 100 0v40q-50 34-100 0t-100 0-100 0zM0 190q50-34 100 0t100 0 100 0v40q-50 34-100 0t-100 0-100 0z"/>'), FESTA = cover("#5b2a86", "#ffd166", '<circle cx="90" cy="100" r="34"/><circle cx="200" cy="80" r="22"/><circle cx="220" cy="190" r="44"/><circle cx="110" cy="210" r="26"/>');
+    MARES = cover("#23395b", "#8ecae6", '<path d="M0 90q50-34 100 0t100 0 100 0v40q-50 34-100 0t-100 0-100 0zM0 190q50-34 100 0t100 0 100 0v40q-50 34-100 0t-100 0-100 0z"/>'), PARTY = cover("#5b2a86", "#ffd166", '<circle cx="90" cy="100" r="34"/><circle cx="200" cy="80" r="22"/><circle cx="220" cy="190" r="44"/><circle cx="110" cy="210" r="26"/>');
   const song = (n, name, by, art, seconds) => ({ uri: `spotify:track:exemplo0000${n}`, kind: "track", name, by: by.map((x) => ({ name: x, link: SPOTIFY })), cover: art, link: SPOTIFY, duration: seconds * 1000, context: "" });
-  const SONGS = [song(1, "Café na Janela", ["Banda do Quintal", "Dona Inventada"], VARANDA, 208), song(2, "Domingo de Chuva", ["Os Vizinhos de Cima"], QUINTAL, 187), song(3, "Barco de Papel", ["Marés de Março"], MARES, 241), song(4, "Dança da Cozinha", ["Trio Fogão a Lenha"], FESTA, 196)];
-  const LISTS = [["Faxina de sábado", "Ana", FESTA], ["Jantar com calma", "Ana", VARANDA], ["Viagem de carro", "Beto", MARES], ["Para acordar", "Ana", QUINTAL]]
+  const SONGS = [song(1, "Café na Janela", ["Banda do Quintal", "Dona Inventada"], VARANDA, 208), song(2, "Domingo de Chuva", ["Os Vizinhos de Cima"], QUINTAL, 187), song(3, "Barco de Papel", ["Marés de Março"], MARES, 241), song(4, "Dança da Cozinha", ["Trio Fogão a Lenha"], PARTY, 196)];
+  const LISTS = [["Faxina de sábado", "Ana", PARTY], ["Jantar com calma", "Ana", VARANDA], ["Viagem de carro", "Beto", MARES], ["Para acordar", "Ana", QUINTAL]]
     .map(([name, by, art], n) => ({ uri: `spotify:playlist:exemplo0000${n}`, kind: "playlist", name, by: [{ name: by, link: SPOTIFY }], cover: art, link: SPOTIFY, duration: 0, context: "" }));
   const DEVICES = [{ id: "exemplo-tv", name: "TV da sala", kind: "tv", volume: 45 }, { id: "exemplo-caixa", name: "Caixa da cozinha", kind: "speaker", volume: 60 }, { id: "exemplo-celular", name: "Celular da Ana", kind: "smartphone", volume: 80 }];
   const music = { at: 0, device: DEVICES[0], playing: true, progress: 74000, since: Date.now() };
@@ -156,8 +156,8 @@
     "api/spotify/playback": () => ({ playing: music.playing, progress: position(), track: SONGS[music.at], device: { ...music.device, active: true }, blocked: { next: false, previous: false, seek: false } }),
     "api/spotify/devices": () => ({ devices: DEVICES.map((d) => ({ ...d, active: d === music.device })) }),
     "api/spotify/playlists": () => ({ items: LISTS, more: SPOTIFY }),
-    "api/spotify/search": (rota) => {
-      const q = semAcento(new URLSearchParams(rota.split("?")[1] || "").get("q")), has = (x) => semAcento(`${x.name} ${x.by.map((b) => b.name)}`).includes(q);
+    "api/spotify/search": (route) => {
+      const q = noAccent(new URLSearchParams(route.split("?")[1] || "").get("q")), has = (x) => noAccent(`${x.name} ${x.by.map((b) => b.name)}`).includes(q);
       return { groups: [{ kind: "track", items: SONGS.filter(has) }, { kind: "playlist", items: LISTS.filter(has) }].filter((g) => g.items.length), more: SPOTIFY };
     },
   });
@@ -181,9 +181,9 @@
   Object.assign(D.le, {
     "api/radio": () => radio,
     "api/radio/asked": () => ({ n: 0 }),
-    "api/radio/search": (rota) => {
-      const q = semAcento(new URLSearchParams(rota.split("?")[1] || "").get("q"));
-      return { stations: RADIOS.filter((s) => semAcento(`${s.name} ${s.state} ${s.tags}`).includes(q)) };
+    "api/radio/search": (route) => {
+      const q = noAccent(new URLSearchParams(route.split("?")[1] || "").get("q"));
+      return { stations: RADIOS.filter((s) => noAccent(`${s.name} ${s.state} ${s.tags}`).includes(q)) };
     },
   });
   Object.assign(D.grava, {

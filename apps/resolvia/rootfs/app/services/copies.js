@@ -2,13 +2,13 @@
 import { default as fs } from "node:fs";
 import { default as path } from "node:path";
 import { PHOTO_RE } from "../data/store.js";
-import { backupFiles, erroDoDisco } from "../data/data.js";
+import { backupFiles, diskError } from "../data/data.js";
 import { zipStream } from "../shared/zip.js";
 import { VERSION } from "../helpers/version.js";
 import { log } from "../shared/http.js";
 import { DATA_DIR, store, PHOTO_DIR, notebook, ha, todoStates, backups } from "./context.js";
 import { restore } from "./wiring.js";
-import { retratoDaCasa } from "./house.js";
+import { homeSnapshot } from "./house.js";
 
 /** The files that no task has any more: out. Ao iniciar, só os parados há 30 dias (uma versão anterior restaurada pode
  * querer a foto de volta); os que a pessoa tirou da tarefa, na hora. */
@@ -22,16 +22,16 @@ export function sweepPhotos(files = null) {
       const full = path.join(PHOTO_DIR, f);
       if (!files && Date.now() - fs.statSync(full).mtimeMs < 30 * 86400000) continue;
       fs.rmSync(full, { force: true });
-      notebook.esquecer([f]);
+      notebook.forget([f]);
     }
   } catch (err) {
     log.warn(`Fotos: ${err.message}`);
   }
 }
 /** What an import cut in the middle (the power went) left on the disk goes, at the start. */
-export function limparImportar() {
-  for (const [dir, sobra] of [[DATA_DIR, /^importar-[a-f0-9]{12}\.tmp$/], [PHOTO_DIR, /^[a-f0-9]{16}\.(?:jpg|png|pdf)\.tmp$/]]) {
-    for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) if (sobra.test(f)) fs.rmSync(path.join(dir, f), { force: true });
+export function clearImport() {
+  for (const [dir, leftover] of [[DATA_DIR, /^importar-[a-f0-9]{12}\.tmp$/], [PHOTO_DIR, /^[a-f0-9]{16}\.(?:jpg|png|pdf)\.tmp$/]]) {
+    for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) if (leftover.test(f)) fs.rmSync(path.join(dir, f), { force: true });
   }
 }
 /** The photos in use, for the .zip: [{name, path, size}], read one at a time when their turn comes. */
@@ -54,27 +54,27 @@ export const zipDoBackup = (snap) => zipStream(backupFiles(snap, VERSION, photoF
  * With the disk full (or a broken one), the ones put now go, and nothing else changes in the house.
  */
 export async function putPhotos(raw) {
-  const postas = [];
+  const piecesOfFish = [];
   try {
     for (const p of (raw && raw.fotos_do_zip) || []) {
       const full = path.join(PHOTO_DIR, p.name);
       if (fs.existsSync(full)) continue;
       fs.mkdirSync(PHOTO_DIR, { recursive: true });
-      postas.push(`${full}.tmp`);
+      piecesOfFish.push(`${full}.tmp`);
       await fs.promises.writeFile(`${full}.tmp`, p.data, { mode: 0o600 });
       fs.renameSync(`${full}.tmp`, full);
-      postas.push(full);
+      piecesOfFish.push(full);
     }
   } catch (err) {
-    for (const f of postas) fs.rmSync(f, { force: true });
-    throw erroDoDisco(err);
+    for (const f of piecesOfFish) fs.rmSync(f, { force: true });
+    throw diskError(err);
   }
 }
 
 export async function makeBackup(lists = null) {
   store.arquivo.conferir(); // never an empty house in the place of the one that did not open
   await ha.whenReady();
-  const snap = retratoDaCasa(lists || (await restore.lists()));
+  const snap = homeSnapshot(lists || (await restore.lists()));
   const out = await backups.save(zipDoBackup(snap));
   log.info(`Backup criado em ${out.folder}/${out.name} (${snap.lists.length} listas)`);
   return out;
@@ -84,20 +84,20 @@ export async function makeBackup(lists = null) {
  * Dados › Criar backup sozinho: the same ZIP, when there is none of the last 7 days. On unless turned off; a house without any item (a new one) has
  * nothing to keep, and a copy of it would take the place of a good one.
  */
-let fazendoBackup = false;
-export async function backupSozinho() {
-  if (fazendoBackup || store.prefs.app.backup_auto === false || store.arquivo.naoAbriu || !ha.ready || !todoStates.size) return;
-  fazendoBackup = true;
+let doingBackup = false;
+export async function autoBackup() {
+  if (doingBackup || store.prefs.app.backup_auto === false || store.arquivo.naoAbriu || !ha.ready || !todoStates.size) return;
+  doingBackup = true;
   try {
     if (backups.falta()) {
       // ele nunca enche o disco: espera, e Dados diz que está parado (o sem_espaco da lista); o Criar backup do botão vale
-      if (backups.semEspaco()) return log.warn("Backup sozinho: há menos de 2 GB livres na pasta share");
+      if (backups.noSpace()) return log.warn("Backup sozinho: há menos de 2 GB livres na pasta share");
       const lists = await restore.lists();
       if (lists.some((l) => l.items.length)) await makeBackup(lists);
     }
   } catch (err) {
     log.warn(`Backup sozinho: ${err.message}`);
   } finally {
-    fazendoBackup = false;
+    doingBackup = false;
   }
 }

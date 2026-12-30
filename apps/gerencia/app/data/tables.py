@@ -13,7 +13,8 @@ from shared.outside_pages import check_pages
 TAX, INCOME_TAX, NOTICES, HOLIDAYS, PEAK_HOURS, HEALTH_PLAN, BANKS, SUBSCRIPTIONS = "investment-tax", "income-tax", "bank-notices", "holidays", "peak-hours", "health-plan", "banks", "subscriptions"
 ADDRESSES, DOMAINS = "service-addresses", {"treasury_today": "tesourodireto.com.br", "treasury_dataset": "tesourotransparente.gov.br",
                                              "cvm_daily": "cvm.gov.br", "cvm_registry": "cvm.gov.br", "cvm_fund_page": "gov.br",
-                                             "aneel_rates": "aneel.gov.br", "aneel_flags": "aneel.gov.br"}
+                                             "aneel_rates": "aneel.gov.br", "aneel_flags": "aneel.gov.br",
+                                             "brasilapi": "brasilapi.com.br", "bcb_series": "bcb.gov.br", "bcb_ptax": "bcb.gov.br"}
 TITLES = {TAX: "Imposto dos investimentos", INCOME_TAX: "Limite da educação no Imposto de renda", NOTICES: "Avisos dos bancos", HOLIDAYS: "Feriados nacionais", PEAK_HOURS: "Hora mais cara da luz",
           HEALTH_PLAN: "Reembolso do plano de saúde", card_iof.TABLE: "IOF da compra no exterior",
           savings_rule.TABLE: "Regra da poupança", BANKS: "Bancos mais comuns", SUBSCRIPTIONS: "Assinaturas", starting_rates.TABLE: "Índices de partida",

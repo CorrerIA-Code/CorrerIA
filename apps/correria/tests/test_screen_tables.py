@@ -16,8 +16,8 @@ BUTTON = """() => { const b = document.querySelector('#tabelas .btn'), r = b.get
 
 class TestTables(Base):
     def card(self):
-        self.abrir(largura=390, altura=844)
-        self.aba("dados")
+        self.open_(width=390, height=844)
+        self.tab("dados")
         self.pg.wait_for_selector("#tabelas .exp-linha")
 
     def test_what_it_shows(self):
@@ -38,7 +38,7 @@ class TestTables(Base):
                              ({"changed": ["Preços das IAs"], "failed": 0}, "Tabela nova: Preços das IAs")):
             with self.subTest(said), mock.patch.object(tables, "refresh_now", lambda answer=answer: {**answer, "tables": [dict(t, conferida="2027-01-02") for t in tables.for_screen()]}):
                 self.pg.click('[data-a="tables-refresh"]')
-                self.viu(said)
+                self.saw(said)
                 self.pg.wait_for_function("() => document.querySelector('[data-a=tables-refresh]').textContent.trim() === 'Atualizar agora' && !document.querySelector('[data-a=tables-refresh]').disabled")
         self.assertIn("Conferida em 02/01/2027.", self.pg.inner_text("#tabelas"))
 
@@ -47,9 +47,9 @@ class TestTables(Base):
         before = tables.OTHERS.data("ai-models")
         self.addCleanup(model_lifecycle.use_table, before)
         model_lifecycle.use_table({**before, "saem": {"claude-opus-5-6": {"empresa": "claude", "dia": day.isoformat(), "trocas": []}}})
-        config.salvar_config({"claude_chave": "sk-ant-" + "x" * 40, "claude_modelo": "claude-opus-5-6"})
-        self.addCleanup(config.salvar_config, {"claude_chave": ""})
-        self.abrir(largura=390, altura=844)
+        config.save_config({"claude_chave": "sk-ant-" + "x" * 40, "claude_modelo": "claude-opus-5-6"})
+        self.addCleanup(config.save_config, {"claude_chave": ""})
+        self.open_(width=390, height=844)
         said = f"O Claude Opus 5.6 sai do ar em {day:%d/%m/%Y}."
         self.pg.wait_for_selector(".aviso-topo.novo")
         self.assertIn(said, self.pg.inner_text(".aviso-topo.novo"))
@@ -59,21 +59,21 @@ class TestTables(Base):
         self.assertEqual(self.pg.evaluate("document.documentElement.scrollWidth - innerWidth"), 0)
 
     def test_the_youtube_limit(self):
-        config.salvar_config({"cheia": True, "youtube_on": True, "youtube_chave": "AIza" + "x" * 35})
-        self.addCleanup(config.salvar_config, {"youtube_chave": "", "youtube_limite": None})
-        self.abrir(largura=390, altura=844)
-        self.aba("apps")
+        config.save_config({"cheia": True, "youtube_on": True, "youtube_chave": "AIza" + "x" * 35})
+        self.addCleanup(config.save_config, {"youtube_chave": "", "youtube_limite": None})
+        self.open_(width=390, height=844)
+        self.tab("apps")
         field = self.pg.wait_for_selector("#f-yt-limit")
         self.assertEqual((field.get_attribute("placeholder"), round(field.bounding_box()["height"])), ("100", 50))
         self.pg.fill("#f-yt-limit", "500")
         self.pg.press("#f-yt-limit", "Tab")
-        self.viu("Até 500 buscas por dia")
+        self.saw("Até 500 buscas por dia")
         self.assertIn("0 de 500 buscas", " ".join(self.pg.inner_text("#youtube .yt-cota").split()))
         self.assertEqual(self.pg.evaluate("document.documentElement.scrollWidth - innerWidth"), 0)
         self.pg.fill("#f-yt-limit", "")
         self.pg.press("#f-yt-limit", "Tab")
-        self.viu("Voltou ao limite da tabela")
-        self.assertIsNone(config.ler_config()["youtube_limite"])
+        self.saw("Voltou ao limite da tabela")
+        self.assertIsNone(config.load_config()["youtube_limite"])
 
 
 if __name__ == "__main__":

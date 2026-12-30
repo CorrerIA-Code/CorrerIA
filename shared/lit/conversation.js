@@ -4,7 +4,7 @@ import { html, nothing } from "../../vendor/lit-all.min.js";
 import { APP } from "../core/app.js";
 import { icon } from "../core/keys.js";
 import { ServerCalls } from "../core/server-calls.js";
-import { CHAT_MAX_FILES, chatCaminhos, chatColados, chatFiles, chatFresh, renderChat } from "./chat.js";
+import { CHAT_MAX_FILES, chatPaths, pastedChat, chatFiles, chatFresh, renderChat } from "./chat.js";
 import { Recorder, VOICE_MAX_S, VOICE_RATE, micError } from "./voice.js";
 
 const SAVE_KEY = `${APP.chave}-conversa`;
@@ -12,31 +12,31 @@ const SAVE_KEY = `${APP.chave}-conversa`;
 export const ConversationBase = (Base) =>
   class extends ServerCalls(Base) {
     /** Um turno da conversa, com os arquivos do clipe ou sem -> {reply, actions, caminhos}. */
-    _chatPede(messages, context, files) {
+    _chatAsks(messages, context, files) {
       // with files, by POST (a photo is too big for the WebSocket)
       return files.length ? this.api.chat({ messages, context, files }) : this.api.call(`${APP.chave}/ai/chat`, { messages, context });
     }
     /** As mensagens como aparecem (a conversa guardada não muda). */
-    _chatMostra(messages) {
+    _chatShows(messages) {
       return messages;
     }
 
     /** O cursor na caixa, quando ela aparecer. */
-    _cursorNaConversa(caixa) {
+    _cursorInConversation(box) {
       this.updateComplete.then(() => {
-        const ta = this.renderRoot.querySelector(caixa);
+        const ta = this.renderRoot.querySelector(box);
         if (ta) ta.focus();
       });
     }
 
     _openChat() {
       chatFresh();
-      // o Ctrl+V com uma foto ou um PDF na área de transferência anexa como o clipe (o chatColados, do chat.js)
+      // o Ctrl+V com uma foto ou um PDF na área de transferência anexa como o clipe (o pastedChat, do chat.js)
       if (!this._colar) {
         this._colar = (ev) => {
           const c = this._chatState();
           if (this._sheet !== "chat" || c.busy || c.rec) return;
-          const l = chatColados(ev);
+          const l = pastedChat(ev);
           if (l) this._chatAddFiles(l);
         };
         document.addEventListener?.("paste", this._colar);
@@ -54,7 +54,7 @@ export const ConversationBase = (Base) =>
       }
       this._openSheet("chat", {});
       this._chatScroll = true;
-      if (window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) this._cursorNaConversa(".chat-input textarea");
+      if (window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) this._cursorInConversation(".chat-input textarea");
     }
 
     _renderChatSheet() {
@@ -65,7 +65,7 @@ export const ConversationBase = (Base) =>
         icon,
         app: APP.chave, // as perguntas prontas, guardadas no aparelho
         onRedraw: () => this.requestUpdate(),
-        messages: this._chatMostra(c.messages),
+        messages: this._chatShows(c.messages),
         draft: c.draft,
         busy: c.busy,
         error: c.error,
@@ -97,18 +97,18 @@ export const ConversationBase = (Base) =>
       this._chatScroll = true;
       try {
         // the names of the files stay in the conversation; the files go only with this message
-        const out = await this._chatPede(
+        const out = await this._chatAsks(
           messages.map((m) => ({ role: m.role, text: m.text || (m.actions || []).map((a) => a.label).join("; "), ...(m.anexos ? { anexos: m.anexos } : {}) })),
           this._chatContext(),
           files.map((f) => ({ data: f.data, mime: f.mime, nome: f.nome })),
         );
         for (const f of files) if (f.url) URL.revokeObjectURL(f.url);
-        const actions = (out.actions || []).map((a) => ({ ...a, label: this._chatLabel(a), icon: this._chatIcone(a.tipo), state: "todo" }));
-        if (out.caminhos) actions.push(...chatCaminhos(out.caminhos, this._mapaTelas())); // «Como faço para…?»
+        const actions = (out.actions || []).map((a) => ({ ...a, label: this._chatLabel(a), icon: this._chatIcon(a.tipo), state: "todo" }));
+        if (out.caminhos) actions.push(...chatPaths(out.caminhos, this._screenMap())); // «Como faço para…?»
         this._setChat({ messages: [...this._chatState().messages, { role: "ia", text: out.reply || "", actions }], busy: false });
       } catch (err) {
         // the files come back, to send again
-        this._setChat({ busy: false, error: this._diz(err, "A IA não respondeu. Tente de novo."), ...(files.length ? { files, messages: this._chatState().messages.filter((m) => m !== mine) } : {}) });
+        this._setChat({ busy: false, error: this._says(err, "A IA não respondeu. Tente de novo."), ...(files.length ? { files, messages: this._chatState().messages.filter((m) => m !== mine) } : {}) });
       }
       this._chatScroll = true;
     }
@@ -126,11 +126,11 @@ export const ConversationBase = (Base) =>
         if (pcm.length < VOICE_RATE * 0.4) return this._setChat({ error: "Não ouvi nada. Toque no microfone e fale." });
         this._setChat({ busy: true, error: "" });
         try {
-          const r = await this._pede("voiceText", pcm);
+          const r = await this._asks("voiceText", pcm);
           this._setChat({ busy: false });
           if (r && r.text) this._chatSend(r.text);
         } catch (err) {
-          this._setChat({ busy: false, error: this._diz(err, APP.naoTranscreveu) });
+          this._setChat({ busy: false, error: this._says(err, APP.naoTranscreveu) });
         }
         return;
       }
@@ -197,8 +197,8 @@ export const ConversationBase = (Base) =>
     /** The photos of the camera (Pronto): already JPG, ready for the AI. */
     _chatAddShots(shots) {
       const cur = this._chatState().files || [];
-      const todas = [...cur, ...shots.map((s, i) => ({ nome: `Foto ${cur.length + i + 1}.jpg`, pdf: false, mime: s.mime || "image/jpeg", data: s.data, url: s.url }))];
-      this._setChat({ files: todas.slice(0, CHAT_MAX_FILES), error: todas.length > CHAT_MAX_FILES ? `Até ${CHAT_MAX_FILES} arquivos por mensagem.` : "" });
+      const everyOne = [...cur, ...shots.map((s, i) => ({ nome: `Foto ${cur.length + i + 1}.jpg`, pdf: false, mime: s.mime || "image/jpeg", data: s.data, url: s.url }))];
+      this._setChat({ files: everyOne.slice(0, CHAT_MAX_FILES), error: everyOne.length > CHAT_MAX_FILES ? `Até ${CHAT_MAX_FILES} arquivos por mensagem.` : "" });
       if (this._sheet !== "chat") this._openChat();
     }
 
@@ -249,7 +249,7 @@ export const ConversationBase = (Base) =>
 
     /** Beside the microphone (with Usar IA on, and what each app asks for). */
     _renderChatBtn() {
-      if (!this._aiOn() || !this._temConversa()) return nothing;
+      if (!this._aiOn() || !this._hasConversation()) return nothing;
       return html`<button class="mic-top chat-top" aria-label="Conversar com a IA" title="Conversar com a IA" @click=${() => this._openChat()}>${icon("message-circle")}<span class="top-lbl">Conversar</span></button>`;
     }
 

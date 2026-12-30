@@ -5,8 +5,8 @@ import unittest
 import unittest.mock as mock
 
 from tests import support
-from tests.support import S, pedir
-from tests.fakes import ServidorFalso, porta_fechada
+from tests.support import S, ask_for
+from tests.fakes import FakeServer, closed_port
 
 from integrations import gamerpower as G  # noqa: E402
 from services import free_games as F  # noqa: E402
@@ -20,24 +20,24 @@ def game(i, title, platforms="PC, Steam", end="2026-11-30 23:59:00", **more):
                  "published_date": "2026-11-20 10:00:00", "type": "Game", "platforms": platforms, "end_date": end, "users": 10, "status": "Active", "gamerpower_url": page.replace("/open", ""), "open_giveaway": page}, **more)
 
 
-class FakeGamerPower(ServidorFalso):
+class FakeGamerPower(FakeServer):
     def __init__(self):
         self.reply = (200, [game(1, "Rio Lua (Steam) Key Giveaway"), game(2, "Casa Sol (Epic Games) Giveaway", "PC, Epic Games Store", "2026-11-26 23:59:00"), game(3, "Vento (GOG) Giveaway", "PC, GOG, DRM-Free", "N/A")])
         super().__init__({"/giveaways": lambda h, body: self.reply})
 
     @property
     def asked(self):
-        return [path for _, path, _, _ in self.pedidos]
+        return [path for _, path, _, _ in self.requests]
 
 
 class Base(unittest.TestCase):
     def setUp(self):
-        support.limpar()
-        support.fixar_hoje(self)  # 2026-11-24, 10:00
+        support.clear()
+        support.pin_today(self)  # 2026-11-24, 10:00
         self.api = FakeGamerPower()
-        self.addCleanup(self.api.fechar)
+        self.addCleanup(self.api.close)
         self.put(S, "GAMERPOWER_API", self.api.url)
-        stores._gravar_json(F.STATE_FILE, {})
+        stores._write_json(F.STATE_FILE, {})
 
     def put(self, target, name, value):
         p = mock.patch.object(target, name, value)
@@ -45,15 +45,15 @@ class Base(unittest.TestCase):
         self.addCleanup(p.stop)
 
     def options(self, **o):
-        d = S.ler()
+        d = S.read()
         d["ajustes"].update(o)
-        S.salvar_titulos(d)
+        S.save_titles(d)
 
     def on(self, *chosen, **o):
         self.options(free_games=True, free_stores=list(chosen), **o)
 
     def names(self):
-        return [(g["nome"], g["onde"]) for g in F.state(S.ler())["itens"]]
+        return [(g["nome"], g["onde"]) for g in F.state(S.read())["itens"]]
 
 
 class TestRead(Base):
@@ -83,7 +83,7 @@ class TestRead(Base):
             with self.assertRaisesRegex(G.GamerPowerError, "não respondeu"):
                 G.fetch(["gog"], self.api.url)
         with self.assertRaises(G.GamerPowerError):
-            G.fetch(["gog"], f"http://127.0.0.1:{porta_fechada()}", timeout=2)
+            G.fetch(["gog"], f"http://127.0.0.1:{closed_port()}", timeout=2)
 
 
 class TestService(Base):
@@ -91,41 +91,41 @@ class TestService(Base):
         for o in ({}, {"free_games": True}, {"free_stores": ["steam"]}, {"free_games": True, "free_stores": ["steam"], "tipos": {"filme": True, "serie": True, "jogo": False, "livro": True}}):
             self.options(**{"free_games": False, "free_stores": [], **o})
             F.refresh()
-            self.assertFalse(F.is_due(datetime(2026, 11, 24, 10), S.ler()))
-        self.assertEqual((self.api.asked, F.state(S.ler())), ([], {"itens": [], "erro": "", "outras": []}))
+            self.assertFalse(F.is_due(datetime(2026, 11, 24, 10), S.read()))
+        self.assertEqual((self.api.asked, F.state(S.read())), ([], {"itens": [], "erro": "", "outras": []}))
 
     def test_every_six_hours_and_after_an_error(self):
         self.on("steam", "gog")
-        self.assertTrue(F.is_due(datetime(2026, 11, 24, 10), S.ler()))
+        self.assertTrue(F.is_due(datetime(2026, 11, 24, 10), S.read()))
         F.refresh()
         self.assertEqual(self.names(), [("Rio Lua", "Steam, até 30/11"), ("Vento", "GOG")])
-        self.assertEqual([F.is_due(datetime(2026, 11, 24, h), S.ler()) for h in (15, 16)], [False, True])
+        self.assertEqual([F.is_due(datetime(2026, 11, 24, h), S.read()) for h in (15, 16)], [False, True])
         self.options(free_stores=["steam"])
         self.assertEqual(self.names(), [("Rio Lua", "Steam, até 30/11")], "a loja desmarcada some já")
-        self.assertTrue(F.is_due(datetime(2026, 11, 24, 10), S.ler()), "outra escolha: olha já")
+        self.assertTrue(F.is_due(datetime(2026, 11, 24, 10), S.read()), "outra escolha: olha já")
         self.api.reply = (500, {})
         F.refresh()
-        st = F.state(S.ler())
+        st = F.state(S.read())
         self.assertEqual((len(st["itens"]), st["erro"]), (1, G.SILENT), "ficam os de antes")
-        self.assertEqual([F.is_due(datetime(2026, 11, 24, 10, m), S.ler()) for m in (30, 59)] + [F.is_due(datetime(2026, 11, 24, 11), S.ler())], [False, False, True])
-        self.put(S, "agora_iso", lambda: "2026-12-01T10:00:00")
+        self.assertEqual([F.is_due(datetime(2026, 11, 24, 10, m), S.read()) for m in (30, 59)] + [F.is_due(datetime(2026, 11, 24, 11), S.read())], [False, False, True])
+        self.put(S, "now_iso", lambda: "2026-12-01T10:00:00")
         self.assertEqual(self.names(), [], "o prazo passou")
 
     def test_not_twice_with_the_epic_list(self):
         self.on("epic", "steam")
         F.refresh()
         self.assertEqual([n for n, _ in self.names()], ["Casa Sol", "Rio Lua"])
-        p = stores.precos_ler()
+        p = stores.prices_read()
         p["gratis"] = {"itens": [{"id": "1", "nome": "Casa Sol", "ate": "2026-11-26T16:00", "link": "https://store.epicgames.com/x"}]}
-        stores._gravar_json(stores.PRECOS_ARQ, p)
-        self.addCleanup(lambda: stores._gravar_json(stores.PRECOS_ARQ, {}))
+        stores._write_json(stores.PRICES_FILE, p)
+        self.addCleanup(lambda: stores._write_json(stores.PRICES_FILE, {}))
         self.assertEqual(len(self.names()), 2, "com o Grátis na Epic desligado, aparece aqui")
         self.options(gratis=True)
         self.assertEqual([n for n, _ in self.names()], ["Rio Lua"])
 
     def test_the_notice_follows_the_news_one(self):
         self.on("steam", novidades=True, nov_aviso=True, nov_para=["person.ana"])
-        with mock.patch.object(prices, "avisar_para") as send:
+        with mock.patch.object(prices, "notify_to") as send:
             F.refresh()
             send.assert_not_called()  # a primeira olhada não avisa de tudo
             self.api.reply = (200, [*self.api.reply[1], game(9, "Mar (Steam) Giveaway")])
@@ -146,11 +146,11 @@ class TestService(Base):
         self.api.reply = (200, [game(1, "Rio Lua", "PC, Feira dos Jogos"), game(2, "Vento", "PC, GOG")])
         self.on("gog")
         F.refresh()
-        self.assertEqual((F.state(S.ler())["outras"], self.names()), (["Feira dos Jogos"], [("Vento", "GOG, até 30/11")]))
+        self.assertEqual((F.state(S.read())["outras"], self.names()), (["Feira dos Jogos"], [("Vento", "GOG, até 30/11")]))
         self.on("gog", "Feira dos Jogos")
         self.api.reply = (200, [game(2, "Vento", "PC, GOG")])
         F.refresh()
-        self.assertEqual(F.state(S.ler())["outras"], ["Feira dos Jogos"], "a marcada não some da tela num dia sem jogos")
+        self.assertEqual(F.state(S.read())["outras"], ["Feira dos Jogos"], "a marcada não some da tela num dia sem jogos")
 
     def test_the_address_comes_from_the_table_and_only_from_its_site(self):
         self.put(S, "GAMERPOWER_API", None)
@@ -170,22 +170,22 @@ class TestService(Base):
     def test_the_loop_looks(self):
         self.on("steam")
         with mock.patch.object(F, "refresh") as refresh:
-            stores.lojas_volta(datetime(2026, 11, 24, 10))
+            stores.stores_round(datetime(2026, 11, 24, 10))
         refresh.assert_called_once()
 
 
 class TestScreenAndTool(Base):
     def test_the_options(self):
-        base = support.Servidor.subir()
+        base = support.Server.do_upload()
         with mock.patch.object(F, "refresh"):
-            self.assertEqual(pedir(base, "POST", "/api/ajustes", {"free_games": True, "free_stores": ["steam", "gog"]})[0], 200)
+            self.assertEqual(ask_for(base, "POST", "/api/ajustes", {"free_games": True, "free_stores": ["steam", "gog"]})[0], 200)
             for bad in (["gog", "steam"], ["<x>"], "steam"):
-                self.assertEqual(pedir(base, "POST", "/api/ajustes", {"free_stores": bad})[0], 400)
+                self.assertEqual(ask_for(base, "POST", "/api/ajustes", {"free_stores": bad})[0], 400)
         F.refresh()
-        self.assertEqual([g["nome"] for g in pedir(base, "GET", "/api/estado")[1]["free"]["itens"]], ["Rio Lua", "Vento"])
+        self.assertEqual([g["nome"] for g in ask_for(base, "GET", "/api/estado")[1]["free"]["itens"]], ["Rio Lua", "Vento"])
 
     def tool(self, name, **args):
-        return S.usar_ferramenta({"nome": name, "argumentos": args, "cliente": "Claude"})["texto"]
+        return S.use_tool({"nome": name, "argumentos": args, "cliente": "Claude"})["texto"]
 
     def test_the_tool(self):
         with mock.patch.object(F, "refresh"):

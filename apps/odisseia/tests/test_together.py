@@ -7,159 +7,159 @@ from tests.support import S
 
 J = S.choose_together
 ANA, BETO, CARLA = "person.ana", "person.beto", "person.carla"
-PODEM = [ANA, BETO, CARLA]
+THEY_CAN = [ANA, BETO, CARLA]
 A, B, C = "t0000f001", "t0000f002", "t0000f003"
 
 
-class Escolha(unittest.TestCase):
+class Choice(unittest.TestCase):
     def setUp(self):
         self.t = 1000
-        self.j, self.valem = J.Juntos(lambda: self.t), {A, B, C}
+        self.j, self.are_valid = J.TogetherSession(lambda: self.t), {A, B, C}
 
-    def comeca(self, quem=(BETO,), ids=(A, B, C)):
-        return self.j.comecar(ANA, list(quem), list(ids), PODEM, self.valem)
+    def starts(self, who=(BETO,), ids=(A, B, C)):
+        return self.j.start(ANA, list(who), list(ids), THEY_CAN, self.are_valid)
 
-    def vota(self, quem, *votos):
-        for t, sim in votos:
-            self.j.votar(quem, t, sim, self.valem)
+    def votes(self, who, *vote_list):
+        for t, yes in vote_list:
+            self.j.vote(who, t, yes, self.are_valid)
 
-    def ve(self, quem=ANA):
-        return self.j.ver(quem, self.valem)
+    def sees(self, who=ANA):
+        return self.j.view(who, self.are_valid)
 
     def test_o_primeiro_que_todos_querem(self):
-        self.assertIsNone(self.ve())
-        self.assertEqual(self.comeca((BETO, CARLA)), [BETO, CARLA])
-        self.vota(ANA, (A, True), (B, True), (C, True))
-        self.vota(BETO, (A, False), (B, True))
-        self.assertIsNone(self.ve()["achou"], "falta a Carla")
-        self.assertEqual(self.ve(BETO)["meus"], {A: False, B: True})
-        self.assertEqual(self.ve()["quem"], [{"id": ANA, "n": 3}, {"id": BETO, "n": 2}, {"id": CARLA, "n": 0}])
-        self.vota(CARLA, (A, True), (B, True))
-        self.assertEqual(self.ve(CARLA)["achou"], {"id": B, "todos": True, "sims": 3})
-        self.vota(CARLA, (C, True))
-        self.assertNotIn(C, self.ve(CARLA)["meus"], "o resultado já saiu")
+        self.assertIsNone(self.sees())
+        self.assertEqual(self.starts((BETO, CARLA)), [BETO, CARLA])
+        self.votes(ANA, (A, True), (B, True), (C, True))
+        self.votes(BETO, (A, False), (B, True))
+        self.assertIsNone(self.sees()["achou"], "falta a Carla")
+        self.assertEqual(self.sees(BETO)["meus"], {A: False, B: True})
+        self.assertEqual(self.sees()["quem"], [{"id": ANA, "n": 3}, {"id": BETO, "n": 2}, {"id": CARLA, "n": 0}])
+        self.votes(CARLA, (A, True), (B, True))
+        self.assertEqual(self.sees(CARLA)["achou"], {"id": B, "todos": True, "sims": 3})
+        self.votes(CARLA, (C, True))
+        self.assertNotIn(C, self.sees(CARLA)["meus"], "o resultado já saiu")
 
     def test_continuar_tira_o_que_ja_saiu(self):
-        self.comeca()
-        self.vota(ANA, (A, True), (B, True), (C, False))
-        self.vota(BETO, (A, True))
-        self.assertEqual(self.ve()["achou"]["id"], A)
-        self.j.seguir(BETO, self.valem)
-        self.assertEqual((self.ve()["ids"], self.ve()["achou"]), ([B, C], None))
-        self.vota(BETO, (B, False), (C, False))
-        self.assertEqual(self.ve()["achou"], {"id": B, "todos": False, "sims": 1}, "sem acordo, o mais votado")
+        self.starts()
+        self.votes(ANA, (A, True), (B, True), (C, False))
+        self.votes(BETO, (A, True))
+        self.assertEqual(self.sees()["achou"]["id"], A)
+        self.j.follow(BETO, self.are_valid)
+        self.assertEqual((self.sees()["ids"], self.sees()["achou"]), ([B, C], None))
+        self.votes(BETO, (B, False), (C, False))
+        self.assertEqual(self.sees()["achou"], {"id": B, "todos": False, "sims": 1}, "sem acordo, o mais votado")
 
     def test_ninguem_quis_e_ver_o_mais_votado_antes(self):
-        self.comeca(ids=(A, B))
-        self.j.fechar(ANA, self.valem)
-        self.assertEqual(self.ve()["achou"], {"id": "", "todos": False, "sims": 0})
-        self.j.seguir(ANA, self.valem)
-        self.assertEqual((self.ve()["ids"], self.ve()["achou"]), ([A, B], None), "nada saiu: segue com os mesmos")
-        self.vota(ANA, (A, False), (B, True))
-        self.j.fechar(BETO, self.valem)
-        self.assertEqual(self.ve(BETO)["achou"], {"id": B, "todos": False, "sims": 1})
+        self.starts(ids=(A, B))
+        self.j.close(ANA, self.are_valid)
+        self.assertEqual(self.sees()["achou"], {"id": "", "todos": False, "sims": 0})
+        self.j.follow(ANA, self.are_valid)
+        self.assertEqual((self.sees()["ids"], self.sees()["achou"]), ([A, B], None), "nada saiu: segue com os mesmos")
+        self.votes(ANA, (A, False), (B, True))
+        self.j.close(BETO, self.are_valid)
+        self.assertEqual(self.sees(BETO)["achou"], {"id": B, "todos": False, "sims": 1})
 
     def test_mudar_a_resposta(self):
-        self.comeca()
-        self.vota(ANA, (A, False), (A, None))
-        self.assertEqual(self.ve()["meus"], {})
-        self.vota(ANA, (B, None), ("t9", True))
-        self.assertEqual(self.ve()["meus"], {})
+        self.starts()
+        self.votes(ANA, (A, False), (A, None))
+        self.assertEqual(self.sees()["meus"], {})
+        self.votes(ANA, (B, None), ("t9", True))
+        self.assertEqual(self.sees()["meus"], {})
         with self.assertRaises(ValueError):
-            self.j.votar(ANA, A, "sim", self.valem)
+            self.j.vote(ANA, A, "sim", self.are_valid)
 
     def test_sair_e_o_ja_vi(self):
-        self.comeca((BETO, CARLA))
-        self.vota(ANA, (A, True))
-        self.vota(BETO, (A, True))
-        self.j.sair(CARLA, self.valem)
-        self.assertEqual(self.ve()["achou"]["id"], A, "sem a Carla, os dois já concordam")
-        self.assertIsNone(self.ve(CARLA))
-        self.j.sair(ANA, self.valem)
-        self.assertIsNone(self.ve(), "já viu")
-        self.assertIsNotNone(self.ve(BETO))
-        self.j.sair(BETO, self.valem)
+        self.starts((BETO, CARLA))
+        self.votes(ANA, (A, True))
+        self.votes(BETO, (A, True))
+        self.j.leave(CARLA, self.are_valid)
+        self.assertEqual(self.sees()["achou"]["id"], A, "sem a Carla, os dois já concordam")
+        self.assertIsNone(self.sees(CARLA))
+        self.j.leave(ANA, self.are_valid)
+        self.assertIsNone(self.sees(), "já viu")
+        self.assertIsNotNone(self.sees(BETO))
+        self.j.leave(BETO, self.are_valid)
         self.assertIsNone(self.j.s, "todos viram: acabou")
-        self.j.sair(BETO, self.valem)
-        self.comeca()
-        self.j.sair(BETO, self.valem)
+        self.j.leave(BETO, self.are_valid)
+        self.starts()
+        self.j.leave(BETO, self.are_valid)
         self.assertIsNone(self.j.s, "com um só, não há o que escolher")
         with self.assertRaisesRegex(ValueError, "terminou"):
-            self.vota(ANA, (A, True))
+            self.votes(ANA, (A, True))
 
     def test_o_titulo_que_saiu_da_lista_e_o_fim_depois_de_3_horas(self):
-        self.comeca()
-        self.vota(ANA, (B, True), (C, False))
-        self.vota(BETO, (B, False), (C, True))
-        self.valem = {B, C}
-        self.assertEqual((self.ve()["ids"], self.ve()["achou"]), ([B, C], {"id": B, "todos": False, "sims": 1}), "só faltava o que saiu")
-        self.t += J.VALE_S + 1
-        self.assertIsNone(self.ve())
+        self.starts()
+        self.votes(ANA, (B, True), (C, False))
+        self.votes(BETO, (B, False), (C, True))
+        self.are_valid = {B, C}
+        self.assertEqual((self.sees()["ids"], self.sees()["achou"]), ([B, C], {"id": B, "todos": False, "sims": 1}), "só faltava o que saiu")
+        self.t += J.VALID_S + 1
+        self.assertIsNone(self.sees())
 
     def test_comecar_recusa(self):
-        for eu, quem, ids, frase in (("", [BETO], [A, B], "login"), (ANA, [], [A, B], "com quem"), (ANA, "x", [A, B], "com quem"), (ANA, ["person.eva"], [A, B], "com quem"), (ANA, [BETO], [A], "mudaram"),
+        for me, who, ids, sentence in (("", [BETO], [A, B], "login"), (ANA, [], [A, B], "com quem"), (ANA, "x", [A, B], "com quem"), (ANA, ["person.eva"], [A, B], "com quem"), (ANA, [BETO], [A], "mudaram"),
                                      (ANA, [BETO], [A, "t9"], "mudaram"), (ANA, [BETO], [[], A], "mudaram"), (ANA, [BETO], None, "mudaram")):
-            with self.assertRaisesRegex(ValueError, frase):
-                self.j.comecar(eu, quem, ids, PODEM, self.valem)
-        self.comeca()
-        self.assertEqual(self.j.comecar(BETO, [ANA], [A, B], PODEM, self.valem), [], "o Beto entra na escolha da Ana")
-        self.assertEqual(self.ve(BETO)["de"], ANA)
+            with self.assertRaisesRegex(ValueError, sentence):
+                self.j.start(me, who, ids, THEY_CAN, self.are_valid)
+        self.starts()
+        self.assertEqual(self.j.start(BETO, [ANA], [A, B], THEY_CAN, self.are_valid), [], "o Beto entra na escolha da Ana")
+        self.assertEqual(self.sees(BETO)["de"], ANA)
         with self.assertRaisesRegex(ValueError, "Espere"):
-            self.j.comecar(CARLA, [ANA], [A, B], PODEM, self.valem)
-        self.j.fechar(ANA, self.valem)
-        self.assertEqual(self.j.comecar(CARLA, [ANA], [A, B], PODEM, self.valem), [ANA], "com o resultado na tela, começa outra")
+            self.j.start(CARLA, [ANA], [A, B], THEY_CAN, self.are_valid)
+        self.j.close(ANA, self.are_valid)
+        self.assertEqual(self.j.start(CARLA, [ANA], [A, B], THEY_CAN, self.are_valid), [ANA], "com o resultado na tela, começa outra")
 
 
-class Rota(unittest.TestCase):
+class Route(unittest.TestCase):
     """POST /api/juntos, com o login de cada um (o X-Remote-User-Id do Home Assistant), e o aviso no celular."""
-    setUp = TS.TestServidor.setUp
+    setUp = TS.TestServer.setUp
 
-    def casa(self):
-        S.JUNTOS.s = None
-        self.addCleanup(setattr, S.JUNTOS, "s", None)
-        d = S.ler()
+    def home(self):
+        S.TOGETHER.s = None
+        self.addCleanup(setattr, S.TOGETHER, "s", None)
+        d = S.read()
         d["titulos"] = [{"id": A, "tipo": "filme", "nome": "Rio Lua", "situacao": "quero"}, {"id": B, "tipo": "serie", "nome": "Mar Alto", "situacao": "quero"},
                         {"id": C, "tipo": "filme", "nome": "Já visto", "situacao": "visto"}, {"id": "t0000b001", "tipo": "jogo", "nome": "Ilha", "situacao": "quero"}]
-        S.salvar_titulos(d)
+        S.save_titles(d)
 
-    def pede(self, login="", /, **corpo):
-        return TS.pedir(self.base, "POST", "/api/juntos", corpo, {"X-Remote-User-Id": login} if login else None)
+    def asks(self, login="", /, **body):
+        return TS.ask_for(self.base, "POST", "/api/juntos", body, {"X-Remote-User-Id": login} if login else None)
 
-    def ve(self, quem=None, rota="juntos"):
-        r = TS.pedir(self.base, "GET", "/api/" + rota, cab={"X-Remote-User-Id": quem} if quem else None)[1]
-        return r if rota == "juntos" else r["juntos"]
+    def sees(self, who=None, route="juntos"):
+        r = TS.ask_for(self.base, "GET", "/api/" + route, hdr={"X-Remote-User-Id": who} if who else None)[1]
+        return r if route == "juntos" else r["juntos"]
 
     def test_ana_chama_e_beto_responde(self):
-        self.casa()
-        self.assertEqual(self.ve(), {"pode": [ANA, BETO], "agora": None})
+        self.home()
+        self.assertEqual(self.sees(), {"pode": [ANA, BETO], "agora": None})
         for ids in ([A, C], [A, "t0000b001"]):
-            self.assertEqual(self.pede(acao="comecar", quem=[BETO], ids=ids)[0], 400, "só filme e série do Quero ver")
-        with mock.patch.object(S, "juntos_chamar") as chamar:
-            st, r = self.pede(acao="comecar", quem=[BETO], ids=[B, A])
+            self.assertEqual(self.asks(acao="comecar", quem=[BETO], ids=ids)[0], 400, "só filme e série do Quero ver")
+        with mock.patch.object(S, "together_call") as call_fn:
+            st, r = self.asks(acao="comecar", quem=[BETO], ids=[B, A])
             self.assertEqual((st, r["agora"]["ids"], r["agora"]["de"]), (200, [B, A], ANA))
-            self.pede("u-beto", acao="comecar", quem=[ANA], ids=[A, B])
-        chamar.assert_called_once_with(ANA, [BETO])
-        self.pede(acao="votar", id=B, sim=True)
-        for rota in ("juntos", "estado", "rev"):
-            self.assertEqual(self.ve("u-beto", rota)["agora"]["quem"], [{"id": ANA, "n": 1}, {"id": BETO, "n": 0}], rota)
-        self.assertIsNone(self.ve("u-visita")["agora"], "quem não foi chamado não vê")
-        self.assertEqual(self.pede("u-beto", acao="votar", id=B, sim=True)[1]["agora"]["achou"], {"id": B, "todos": True, "sims": 2})
-        self.assertEqual(self.pede(acao="seguir")[1]["agora"]["ids"], [A])
-        self.assertEqual(self.pede(acao="fechar")[1]["agora"]["achou"]["id"], "")
-        self.assertIsNone(self.pede(acao="sair")[1]["agora"])
-        self.assertEqual(self.pede(acao="dançar")[0], 400)
-        self.assertEqual(self.pede("u-visita", acao="comecar", quem=[ANA], ids=[A, B])[0], 400)
+            self.asks("u-beto", acao="comecar", quem=[ANA], ids=[A, B])
+        call_fn.assert_called_once_with(ANA, [BETO])
+        self.asks(acao="votar", id=B, sim=True)
+        for route in ("juntos", "estado", "rev"):
+            self.assertEqual(self.sees("u-beto", route)["agora"]["quem"], [{"id": ANA, "n": 1}, {"id": BETO, "n": 0}], route)
+        self.assertIsNone(self.sees("u-visita")["agora"], "quem não foi chamado não vê")
+        self.assertEqual(self.asks("u-beto", acao="votar", id=B, sim=True)[1]["agora"]["achou"], {"id": B, "todos": True, "sims": 2})
+        self.assertEqual(self.asks(acao="seguir")[1]["agora"]["ids"], [A])
+        self.assertEqual(self.asks(acao="fechar")[1]["agora"]["achou"]["id"], "")
+        self.assertIsNone(self.asks(acao="sair")[1]["agora"])
+        self.assertEqual(self.asks(acao="dançar")[0], 400)
+        self.assertEqual(self.asks("u-visita", acao="comecar", quem=[ANA], ids=[A, B])[0], 400)
 
     def test_o_aviso_no_celular(self):
-        self.casa()
-        with mock.patch.object(S.AVISOS, "simulado", S.avisos.EXEMPLO), mock.patch.object(S.AVISOS, "enviados", []), mock.patch.dict("os.environ", {"ODISSEIA_HOST": "a1b2c3d4-odisseia"}):
-            self.assertEqual(S.juntos_chamar(BETO, [ANA]), 1)
-            (alvo, titulo, texto, dados), = S.AVISOS.enviados
-            self.assertEqual((alvo, titulo, texto), ("mobile_app_celular_da_ana", "OdisseIA · Escolher juntos", "Beto chamou você para escolher o que ver."))
-            self.assertEqual((dados["url"], dados["channel"]), ("/app/a1b2c3d4_odisseia/juntos", "Escolher juntos"))
-            self.assertEqual(S.juntos_chamar(ANA, [BETO]), 0, "o Beto não tem celular")
-        with mock.patch.object(S.AVISOS, "pessoas", side_effect=S.IA.ErroIA("fora")):
-            self.assertEqual(S.juntos_chamar(ANA, [BETO]), 0)
+        self.home()
+        with mock.patch.object(S.NOTICES, "mocked", S.notices.SAMPLE), mock.patch.object(S.NOTICES, "sent", []), mock.patch.dict("os.environ", {"ODISSEIA_HOST": "a1b2c3d4-odisseia"}):
+            self.assertEqual(S.together_call(BETO, [ANA]), 1)
+            (target, title, text, data), = S.NOTICES.sent
+            self.assertEqual((target, title, text), ("mobile_app_celular_da_ana", "OdisseIA · Escolher juntos", "Beto chamou você para escolher o que ver."))
+            self.assertEqual((data["url"], data["channel"]), ("/app/a1b2c3d4_odisseia/juntos", "Escolher juntos"))
+            self.assertEqual(S.together_call(ANA, [BETO]), 0, "o Beto não tem celular")
+        with mock.patch.object(S.NOTICES, "people_list", side_effect=S.IA.AiError("fora")):
+            self.assertEqual(S.together_call(ANA, [BETO]), 0)
 
 
 if __name__ == "__main__":

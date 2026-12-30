@@ -119,7 +119,7 @@ Em **⋯ › Wi-Fi da visita**, escreva o **Nome da rede** e a **Senha**, como e
 - Para mudar ou tirar, abra a mesma opção. A lixeira tira o Wi-Fi da folha, com **Desfazer**.
 - **Quem vê o desenho entra na rede.** Prefira a rede de visitas do roteador: ela dá internet sem abrir o resto da casa.
 - A rede e a senha ficam fora do texto da folha. Não vão para a Conversa, o CorrerIA, a IA, o Gemini Notebook, a busca, o Relatório nem os outros módulos. Num bloco **Só eu vejo**, só você vê.
-- Elas vão no **Exportar** em ZIP e em JSON, no backup e nas versões anteriores: quem tem esses arquivos tem a senha. No **Baixar banco**, não vão.
+- Elas vão no **Exportar** em ZIP e em JSON, no backup e nas versões anteriores: quem tem esses arquivos tem a senha. No **Baixar banco de dados**, não vão.
 - Ao apagar a folha ou o bloco, a senha sai junto. O **Desfazer** do aviso traz tudo; o **Trazer de volta** dos **Apagados** traz a folha sem o Wi-Fi.
 
 ### Caderno aberto na tela grande
@@ -639,7 +639,7 @@ actions:
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/database.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Dados
 
-Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup são de todos. **Baixar banco**, **Importar**, **Ver backups**, **Versões anteriores** e **Começar do zero** aparecem só para quem administra o Home Assistant.
+Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup são de todos. **Baixar banco de dados**, **Importar**, **Ver backups**, **Versões anteriores** e **Começar do zero** aparecem só para quem administra o Home Assistant.
 
 ### Exportar
 
@@ -649,7 +649,7 @@ Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup sã
 - **Planilha (CSV)**: abre no Excel, com a categoria, de quem é e quando foi arquivado cada bloco.
 - **Dados completos (JSON)**.
 
-**Baixar banco**: uma cópia do banco de dados (SQLite), para consultar. O Importar não lê esse arquivo. Veja **O banco de dados**, abaixo.
+**Baixar banco de dados**: uma cópia do banco de dados (SQLite), para consultar. O Importar não lê esse arquivo. Veja **O banco de dados**, abaixo.
 
 ### Backup na pasta share
 
@@ -695,14 +695,14 @@ Um cartão onde o MemorIA começa diz **Os dados não abriram** e de quando é a
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/banco.webp" width="260" alt="Onde ficam os dados"></p>
 
-Os blocos, as folhas, os ajustes, os apagados, as versões de cada folha, o histórico dos Gráficos e o Uso da IA ficam num banco SQLite, o `/data/memoria.db`, que entra no backup do Home Assistant. As fotos (`/data/fotos`), as versões anteriores (`/data/versoes`) e as chaves ficam em arquivos à parte, que também entram.
+Os blocos, as folhas, as configurações, os apagados, as versões de cada folha, o histórico dos Gráficos e o Uso da IA ficam num banco SQLite, o `/data/memoria.db`, que entra no backup do Home Assistant. As fotos (`/data/fotos`), as versões anteriores (`/data/versoes`) e as chaves ficam em arquivos à parte, que também entram.
 
 - **Limites**: até 200 blocos (contando os arquivados), 50 categorias e 20 mil folhas. No limite, o aviso diz o que apagar para criar outro.
 - **Vários aparelhos**: tudo aparece na hora em todos. Duas pessoas podem escrever na mesma folha: o que cada uma mudou em linhas diferentes se junta. Na mesma linha, ficam as duas versões: a sua vira uma folha nova. Se alguém apagar a folha em que você está escrevendo, o que você escreveu vira uma folha nova.
 - **Sem conexão**: o que você escreve fica guardado no aparelho e vai sozinho quando a conexão volta, mesmo se você fechar o MemorIA. As outras mudanças, como criar um bloco ou apagar uma folha, precisam da conexão: sem ela, o aviso aparece em até 5 segundos.
 
 - **A cópia do dia**: uma vez por dia, o MemorIA guarda uma cópia do banco ao lado (`/data/memoria-copia.db`). Se o banco estragar, o que não abrir volta dela.
-- **Baixar banco**, em **Exportar**: uma cópia para abrir num programa como o DB Browser for SQLite, que é grátis. O Excel e o Power BI abrem com o driver ODBC do SQLite. Use as visões, que já têm as colunas com nome. Mudar esse arquivo não muda nada no MemorIA.
+- **Baixar banco de dados**, em **Exportar**: uma cópia para abrir num programa como o DB Browser for SQLite, que é grátis. O Excel e o Power BI abrem com o driver ODBC do SQLite. Use as visões, que já têm as colunas com nome. Mudar esse arquivo não muda nada no MemorIA.
   - As visões: `v_blocos`, `v_folhas`, `v_categorias`, `v_marcas_do_agora`, `v_apagados`, `v_folhas_apagadas`, `v_folhas_antes`, `v_escritas`, `v_usados_no_agora`, `v_itens_de_marcar`, `v_uso_ia` e `v_uso_ia_pedidos`. Os blocos **Só eu vejo** das outras pessoas e a senha do **Wi-Fi da visita** não vão.
 - **Os arquivos de antes do banco**: em quem já usava o MemorIA sem o banco de dados, a primeira abertura passa tudo para ele. Os arquivos de antes ficam em `/data/antes-do-sqlite`, e o MemorIA nunca os apaga. Se algo não bater (falta de espaço, por exemplo), o MemorIA continua com os arquivos de antes, avisa na aba **Dados** e tenta de novo quando reiniciar.
 - **Voltar a uma versão do MemorIA sem o banco**: antes, toque em **Criar backup**. Na versão antiga, abra **Ver backups** e toque em **Restaurar**. Ao atualizar de novo, vale o que foi usado por último, e o outro fica em **Versões anteriores**.
@@ -715,7 +715,7 @@ Os blocos, as folhas, os ajustes, os apagados, as versões de cada folha, o hist
 
 **Apagar tudo**, depois de confirmar, apaga tudo, menos as configurações. Antes, uma cópia vai para **Versões anteriores**.
 
-- **Saem** os blocos e as folhas. **Ficam** as categorias, os horários e os ajustes.
+- **Saem** os blocos e as folhas. **Ficam** as categorias, os horários e as configurações.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/users.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Quem abre este módulo
 

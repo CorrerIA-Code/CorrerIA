@@ -4,7 +4,7 @@ import asyncio
 import os
 import shutil
 
-from e2e_lib import TMP, adicionar, helpers, main
+from e2e_lib import TMP, add, helpers, main
 
 PHOTOS = sorted(os.listdir(os.path.join(helpers.FIXTURE, "photos")))
 SRCS = "[...document.querySelectorAll('[data-slot=photos] .ph img')].map(i => decodeURIComponent(i.getAttribute('src').split('/').pop()))"
@@ -57,14 +57,14 @@ async def body(r, p):
         dst = os.path.join(folder, f"foto-{k + 1:02d}.jpg")
         shutil.copyfile(os.path.join(helpers.FIXTURE, "photos", PHOTOS[k % len(PHOTOS)]), dst)
         thirteen.append(dst)
-    texto = helpers.write_file(os.path.join(folder, "lista.txt"), "sofá, mesa, cadeira")
+    text = helpers.write_file(os.path.join(folder, "lista.txt"), "sofá, mesa, cadeira")
     r.api("POST", "api/rooms", {"name": "Garagem", "code": "GAR"})
     b = await r.browser(p, camera=True)
     ctx, pg = await r.page(b, "pc", "light", accent="coral")
 
     # -- enviar várias de uma vez; capa; remover
     await r.open(pg, "#/c/garagem", ".rhead")
-    await adicionar(pg)
+    await add(pg)
     await pg.wait_for_selector("#f-name")
     r.eq(await pg.locator('[data-ed="roomphotos"]').count(), 0, "cômodo sem fotos: sem o botão Fotos do cômodo")
     async with pg.expect_file_chooser() as fc:
@@ -117,7 +117,7 @@ async def body(r, p):
 
     # -- o que não é imagem
     await r.open(pg, "#/c/garagem", ".rhead")
-    await adicionar(pg)
+    await add(pg)
     await pg.wait_for_selector("#f-name")
     await pg.evaluate(DROP, ["form[data-ed-form]", [["manual.pdf", "application/pdf", None, "%PDF-1.4"]]])
     await pg.wait_for_timeout(400)
@@ -126,7 +126,7 @@ async def body(r, p):
     r.check("Escolha uma foto em JPG ou PNG." in t, f"soltar um PDF avisa que precisa ser uma foto ({t})")
     async with pg.expect_file_chooser() as fc:
         await pg.click('[data-ed="upload"]')
-    await (await fc.value).set_files(texto)
+    await (await fc.value).set_files(text)
     await pg.wait_for_timeout(400)
     await r.shot(pg, "nao-imagem")
     r.eq(len(await pg.evaluate(SRCS)), 0, "escolher um .txt não vira foto")
@@ -179,7 +179,7 @@ async def body(r, p):
     # -- celular: fotos do cômodo e Tirar foto
     ctx, pg = await r.page(b, "cel", "dark", accent="coral")
     await r.open(pg, "#/c/sala", ".rhead")
-    await adicionar(pg)
+    await add(pg)
     await pg.wait_for_selector('[data-ed="roomphotos"]')
     await pg.click('[data-ed="roomphotos"]')
     await pg.wait_for_selector("dialog .pick")

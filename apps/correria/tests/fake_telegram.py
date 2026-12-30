@@ -26,17 +26,17 @@ def tap(data, sender=ANA, message_id=50, **more):
                                                       "message": {"message_id": message_id, "chat": {"id": sender["id"], "type": "private"}}, **more}}
 
 
-class FakeTelegram(base.ServidorFalso):
+class FakeTelegram(base.FakeServer):
     """waiting: o que ainda não foi confirmado. calls: [(método, corpo)], sem o getUpdates. fail[método]: (status, resposta) no lugar da resposta boa."""
-    NADA = {"ok": False, "error_code": 404, "description": "Not Found"}
+    NOTHING = {"ok": False, "error_code": 404, "description": "Not Found"}
 
     def __init__(self):
         super().__init__()
         self.waiting, self.calls, self.offsets, self.fail, self.files, self.webhook = [], [], [], {}, {}, ""
         self.arrived = threading.Condition()
         for method in ("getMe", "getWebhookInfo", "getUpdates", "sendMessage", "sendChatAction", "answerCallbackQuery", "editMessageReplyMarkup", "getFile"):
-            self.rotas[f"/bot{TOKEN}/{method}"] = lambda h, body, method=method: self._answer(method, body or {})
-        self.rotas[f"/bot{TOKEN[:-1]}y/getMe"] = (401, {"ok": False, "error_code": 401, "description": "Unauthorized"})
+            self.route_list[f"/bot{TOKEN}/{method}"] = lambda h, body, method=method: self._answer(method, body or {})
+        self.route_list[f"/bot{TOKEN[:-1]}y/getMe"] = (401, {"ok": False, "error_code": 401, "description": "Unauthorized"})
 
     def _answer(self, method, body):
         if method != "getUpdates":
@@ -67,7 +67,7 @@ class FakeTelegram(base.ServidorFalso):
             self.arrived.notify_all()
 
     def file(self, name, data):
-        self.rotas[f"/file/bot{TOKEN}/photos/{name}.jpg"] = (200, data)
+        self.route_list[f"/file/bot{TOKEN}/photos/{name}.jpg"] = (200, data)
 
     def sent(self):
         """[(para quem, o texto)] do que o bot mandou."""

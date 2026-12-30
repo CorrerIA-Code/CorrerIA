@@ -7,11 +7,11 @@ import fs from "node:fs";
 import { Home } from "../rootfs/app/services/home.js";
 import { Store } from "../rootfs/app/data/store.js";
 import { asActor } from "../rootfs/app/helpers/actor.js";
-import { limpaAvisar, quandoE, contaDe } from "../rootfs/app/services/calendar-notices.js";
-import { antesDe, antesMin, antesTexto, antesNoDia, antesPedido, cleanAntes, jaAvisa } from "../rootfs/app/services/notify-before.js";
+import { cleanNotify, whenIs, accountOf } from "../rootfs/app/services/calendar-notices.js";
+import { beforeOf, beforeMin, beforeText, beforeOnDay, requestedBefore, cleanBefore, jaAvisa } from "../rootfs/app/services/notify-before.js";
 
 const NOW = at(2026, 11, 2, 14, 0).getTime(); // segunda
-const [ANA, BETO, CASA, GOOGLE] = ["calendar.ana", "calendar.beto", "calendar.casa", "calendar.google_ana"];
+const [ANA, BETO, HOME, GOOGLE] = ["calendar.ana", "calendar.beto", "calendar.casa", "calendar.google_ana"];
 let dir;
 beforeEach(() => {
   mock.timers.enable({ apis: ["setTimeout", "setInterval", "Date"], now: NOW });
@@ -23,180 +23,180 @@ afterEach(() => {
 });
 
 const as = (d, h, m = 0) => `2026-11-${String(d).padStart(2, "0")}T${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:00-03:00`;
-const dentista = (extra = {}) => ({ uid: "dent", summary: "Dentista", start: as(2, 15), end: as(2, 16), location: "Clínica Boa Vista", ...extra });
-const pessoas = [["ana", "Ana"], ["beto", "Beto"]].map(([id, name]) => ({ id: `person.${id}`, name, trackers: [`device_tracker.cel_${id}`] }));
+const dentist = (extra = {}) => ({ uid: "dent", summary: "Dentista", start: as(2, 15), end: as(2, 16), location: "Clínica Boa Vista", ...extra });
+const peopleList = [["ana", "Ana"], ["beto", "Beto"]].map(([id, name]) => ({ id: `person.${id}`, name, trackers: [`device_tracker.cel_${id}`] }));
 
-function casa({ events = {}, app = {}, semCelular = [] } = {}) {
+function home({ events = {}, app = {}, semCelular: noPhone = [] } = {}) {
   const store = new Store(dir, makeLog());
   store.setApp(app);
   store.setCalendar(GOOGLE, { avisa: true });
   const sent = [];
   const ha = { ready: true, sent, falha: null, subscribe: () => ({ unsubscribe() {} }), on() {} };
   ha.send = async (msg) => (sent.push(msg), ha.falha && ha.falha(msg) ? Promise.reject(new Error("sem rede")) : null);
-  const nomes = { [ANA]: "Ana", [BETO]: "Beto", [CASA]: "Casa", [GOOGLE]: "Trabalho" };
-  const estados = new Map(Object.keys(nomes).map((id) => [id, { state: "off", attributes: { friendly_name: nomes[id], supported_features: 7 } }]));
+  const names = { [ANA]: "Ana", [BETO]: "Beto", [HOME]: "Casa", [GOOGLE]: "Trabalho" };
+  const states = new Map(Object.keys(names).map((id) => [id, { state: "off", attributes: { friendly_name: names[id], supported_features: 7 } }]));
   const log = makeLog();
-  const home = new Home({ ha, store, log, rest: "http://ha/api", token: "", calState: () => estados, calReg: () => ({ [GOOGLE]: { platform: "google" }, [ANA]: { platform: "local_calendar" } }), gerencia: { state: { ligado: false } }, todos: null, onChange: () => {} });
-  for (const id of Object.keys(nomes)) home.tracked.set(id, { sub: null, poll: null, events: events[id] || [], day: "2026-11-02", lido: true });
-  for (const p of pessoas) home.persons.set(p.id, p);
-  home.targets = new Set(["ana", "beto"].filter((x) => !semCelular.includes(x)).map((x) => `mobile_app_cel_${x}`));
+  const home = new Home({ ha, store, log, rest: "http://ha/api", token: "", calState: () => states, calReg: () => ({ [GOOGLE]: { platform: "google" }, [ANA]: { platform: "local_calendar" } }), gerencia: { state: { ligado: false } }, todos: null, onChange: () => {} });
+  for (const id of Object.keys(names)) home.tracked.set(id, { sub: null, poll: null, events: events[id] || [], day: "2026-11-02", lido: true });
+  for (const p of peopleList) home.persons.set(p.id, p);
+  home.targets = new Set(["ana", "beto"].filter((x) => !noPhone.includes(x)).map((x) => `mobile_app_cel_${x}`));
   home.rebuild();
-  const avisos = () => sent.filter((m) => m.domain === "notify").map((m) => [m.service.replace("mobile_app_cel_", ""), m.service_data.title.replace("CronologIA · ", ""), m.service_data.message]);
-  return { store, home, ha, log, avisos, agenda: home.agenda };
+  const notices = () => sent.filter((m) => m.domain === "notify").map((m) => [m.service.replace("mobile_app_cel_", ""), m.service_data.title.replace("CronologIA · ", ""), m.service_data.message]);
+  return { store, home, ha, log, avisos: notices, agenda: home.agenda };
 }
 
 describe("services/notify-before.js", () => {
   it("os minutos em palavras, e de volta", () => {
-    assert.deepEqual([10, 60, 90, 120, 1440, 4320, 0].map(antesTexto), ["10 minutos antes", "1 hora antes", "90 minutos antes", "2 horas antes", "1 dia antes", "3 dias antes", "No dia, às 9h"]);
-    for (const min of [10, 60, 90, 1440]) assert.equal(antesMin(antesDe(min)), min);
-    for (const [n, unit] of [["", "horas"], ["0", "minutos"], ["601", "minutos"], ["31", "dias"], ["2", "meses"]]) assert.equal(antesMin({ n, unit }), null, `${n} ${unit}`);
-    assert.deepEqual([0, 15, 43200, 43201, -1, 1.5, "10", null].map(cleanAntes), [0, 15, 43200, null, null, null, null, null]);
+    assert.deepEqual([10, 60, 90, 120, 1440, 4320, 0].map(beforeText), ["10 minutos antes", "1 hora antes", "90 minutos antes", "2 horas antes", "1 dia antes", "3 dias antes", "No dia, às 9h"]);
+    for (const min of [10, 60, 90, 1440]) assert.equal(beforeMin(beforeOf(min)), min);
+    for (const [n, unit] of [["", "horas"], ["0", "minutos"], ["601", "minutos"], ["31", "dias"], ["2", "meses"]]) assert.equal(beforeMin({ n, unit }), null, `${n} ${unit}`);
+    assert.deepEqual([0, 15, 43200, 43201, -1, 1.5, "10", null].map(cleanBefore), [0, 15, 43200, null, null, null, null, null]);
   });
   it("o Dia todo troca o aviso em minutos pelo do dia, e de volta", () => {
-    assert.deepEqual([antesNoDia(10, true), antesNoDia(1440, true), antesNoDia(0, false), antesNoDia(10, false), antesNoDia(null, true)], [0, 1440, 60, 10, null]);
+    assert.deepEqual([beforeOnDay(10, true), beforeOnDay(1440, true), beforeOnDay(0, false), beforeOnDay(10, false), beforeOnDay(null, true)], [0, 1440, 60, 10, null]);
   });
   it("o pedido do CorrerIA, e quem já avisa sozinho", () => {
-    assert.deepEqual(["10 minutos", "1 hora antes", "2 dias", "No dia", "não", "30 min", "2h"].map(antesPedido), [10, 60, 2880, 0, null, 30, 120]);
-    for (const v of ["", "amanhã", "99 dias", "0 minutos"]) assert.equal(antesPedido(v), undefined, v);
+    assert.deepEqual(["10 minutos", "1 hora antes", "2 dias", "No dia", "não", "30 min", "2h"].map(requestedBefore), [10, 60, 2880, 0, null, 30, 120]);
+    for (const v of ["", "amanhã", "99 dias", "0 minutos"]) assert.equal(requestedBefore(v), undefined, v);
     assert.deepEqual([{ x: { avisa: true } }, { x: { avisa: false } }, { x: { color: "verde" } }, {}, undefined].map((prefs) => jaAvisa(prefs, "x")), [true, false, undefined, undefined, undefined]);
   });
 });
 
 describe("o que o CronologIA guarda", () => {
   it("só o que serve; e segue o evento que troca de uid", () => {
-    const em = "2026-11-01T10:00:00.000Z";
-    assert.deepEqual(limpaAvisar({ [`${ANA}|dent`]: { min: 60, em }, [`${ANA}|x|20261103`]: { min: -1, em: "?" }, [`${ANA}|y`]: { min: 99999 }, "sem calendário": { min: 10 }, [`${ANA}|z`]: 10 }), { [`${ANA}|dent`]: { min: 60, em }, [`${ANA}|x|20261103`]: { min: -1, em: "1970-01-01T00:00:00.000Z" } });
-    assert.deepEqual(limpaAvisar(null), {});
-    const { store, agenda } = casa();
-    agenda.guarda(ANA, "dent", 60);
+    const at = "2026-11-01T10:00:00.000Z";
+    assert.deepEqual(cleanNotify({ [`${ANA}|dent`]: { min: 60, em: at }, [`${ANA}|x|20261103`]: { min: -1, em: "?" }, [`${ANA}|y`]: { min: 99999 }, "sem calendário": { min: 10 }, [`${ANA}|z`]: 10 }), { [`${ANA}|dent`]: { min: 60, em: at }, [`${ANA}|x|20261103`]: { min: -1, em: "1970-01-01T00:00:00.000Z" } });
+    assert.deepEqual(cleanNotify(null), {});
+    const { store, agenda: calendar } = home();
+    calendar.guarda(ANA, "dent", 60);
     store.seguir(new Map([[`${ANA}|dent`, { para: `${BETO}|novo`, vezes: new Map() }]]));
-    assert.deepEqual(agenda.indice(), { [`${BETO}|novo`]: 60 });
+    assert.deepEqual(calendar.indice(), { [`${BETO}|novo`]: 60 });
     store.flush();
     assert.deepEqual(Object.keys(new Store(dir, makeLog()).data.avisar), [`${BETO}|novo`], "gravado");
   });
   it("só este dia da série: outro aviso, ou nenhum; mudar a série toda vale para todos os dias", () => {
-    const { home, agenda } = casa();
-    const dia = (n) => ({ uid: "aula", start: as(n, 9), recurrence_id: `202611${String(n).padStart(2, "0")}T090000`, rrule: "FREQ=DAILY" });
-    agenda.guarda(ANA, "aula", 60);
-    agenda.guarda(ANA, "aula", null, dia(4).recurrence_id);
-    agenda.guarda(ANA, "aula", 10, dia(5).recurrence_id);
-    assert.deepEqual([3, 4, 5].map((n) => (agenda.doEvento(ANA, dia(n)) || { min: null }).min), [60, null, 10]);
-    home.rebuild();
-    assert.equal(home.index.avisar[`${ANA}|aula|${dia(4).recurrence_id}`], -1, "a tela sabe");
-    agenda.guarda(ANA, "aula", 1440);
-    assert.deepEqual(agenda.indice(), { [`${ANA}|aula`]: 1440 });
-    agenda.guarda(ANA, "aula", null, dia(3).recurrence_id);
-    agenda.guarda(ANA, "aula", null);
-    assert.deepEqual(agenda.indice(), {});
-    agenda.guarda(ANA, "aula", null, dia(3).recurrence_id);
-    assert.deepEqual(agenda.indice(), {}, "sem o da série, nada a guardar");
+    const { home: house, agenda: calendar } = home();
+    const day = (n) => ({ uid: "aula", start: as(n, 9), recurrence_id: `202611${String(n).padStart(2, "0")}T090000`, rrule: "FREQ=DAILY" });
+    calendar.guarda(ANA, "aula", 60);
+    calendar.guarda(ANA, "aula", null, day(4).recurrence_id);
+    calendar.guarda(ANA, "aula", 10, day(5).recurrence_id);
+    assert.deepEqual([3, 4, 5].map((n) => (calendar.ofEvent(ANA, day(n)) || { min: null }).min), [60, null, 10]);
+    house.rebuild();
+    assert.equal(house.index.avisar[`${ANA}|aula|${day(4).recurrence_id}`], -1, "a tela sabe");
+    calendar.guarda(ANA, "aula", 1440);
+    assert.deepEqual(calendar.indice(), { [`${ANA}|aula`]: 1440 });
+    calendar.guarda(ANA, "aula", null, day(3).recurrence_id);
+    calendar.guarda(ANA, "aula", null);
+    assert.deepEqual(calendar.indice(), {});
+    calendar.guarda(ANA, "aula", null, day(3).recurrence_id);
+    assert.deepEqual(calendar.indice(), {}, "sem o da série, nada a guardar");
   });
 });
 
 describe("o Avisar antes", () => {
   it("chega uma vez, na hora, no celular da pessoa do calendário, com a hora e o local", async () => {
-    const { home, agenda, avisos, ha } = casa({ events: { [ANA]: [dentista()] } });
-    agenda.guarda(ANA, "dent", 30);
-    await agenda.tick();
-    assert.deepEqual(avisos(), [], "ainda não");
+    const { home: house, agenda: calendar, avisos: notices, ha } = home({ events: { [ANA]: [dentist()] } });
+    calendar.guarda(ANA, "dent", 30);
+    await calendar.tick();
+    assert.deepEqual(notices(), [], "ainda não");
     mock.timers.tick(30 * 60000);
-    home.tick();
-    await agenda.tick();
-    await agenda.tick();
-    assert.deepEqual(avisos(), [["ana", "📅 Dentista", "Hoje às 15:00 · Clínica Boa Vista"]]);
+    house.tick();
+    await calendar.tick();
+    await calendar.tick();
+    assert.deepEqual(notices(), [["ana", "📅 Dentista", "Hoje às 15:00 · Clínica Boa Vista"]]);
     const { data } = ha.sent.find((m) => m.domain === "notify").service_data;
     assert.deepEqual([data.channel, data.push["interruption-level"], /^cronologia-agenda-/.test(data.tag)], ["Agenda", "time-sensitive", true]);
   });
   it("no calendário de ninguém, todos da casa; sem celular, ninguém; a falha de um não para o outro", async () => {
-    const { agenda, avisos, ha, log } = casa({ events: { [CASA]: [dentista({ uid: "churrasco", summary: "Churrasco", location: "" })] } });
-    agenda.guarda(CASA, "churrasco", 30);
+    const { agenda: calendar, avisos: notices, ha, log } = home({ events: { [HOME]: [dentist({ uid: "churrasco", summary: "Churrasco", location: "" })] } });
+    calendar.guarda(HOME, "churrasco", 30);
     mock.timers.tick(30 * 60000);
     ha.falha = (m) => m.service === "mobile_app_cel_ana";
-    await agenda.tick();
-    assert.deepEqual(avisos().map(([q]) => q), ["ana", "beto"]);
+    await calendar.tick();
+    assert.deepEqual(notices().map(([q]) => q), ["ana", "beto"]);
     assert.ok(log.lines ? true : true);
-    const b = casa({ events: { [ANA]: [dentista()] }, semCelular: ["ana"] });
+    const b = home({ events: { [ANA]: [dentist()] }, semCelular: ["ana"] });
     b.agenda.guarda(ANA, "dent", 10);
     mock.timers.tick(20 * 60000);
     await b.agenda.tick();
     assert.deepEqual(b.avisos(), []);
   });
   it("posto depois da hora dele, não toca ao salvar; já feito ou já começado, também não", async () => {
-    const { store, agenda, avisos } = casa({ events: { [ANA]: [dentista(), dentista({ uid: "feito", summary: "Feito" }), dentista({ uid: "foi", summary: "Foi", start: as(2, 13), end: as(2, 14, 30) })] } });
-    agenda.guarda(ANA, "dent", 120);
-    agenda.guarda(ANA, "feito", 30);
-    agenda.guarda(ANA, "foi", 10);
+    const { store, agenda: calendar, avisos: notices } = home({ events: { [ANA]: [dentist(), dentist({ uid: "feito", summary: "Feito" }), dentist({ uid: "foi", summary: "Foi", start: as(2, 13), end: as(2, 14, 30) })] } });
+    calendar.guarda(ANA, "dent", 120);
+    calendar.guarda(ANA, "feito", 30);
+    calendar.guarda(ANA, "foi", 10);
     store.setCheck(`${ANA}|feito|${as(2, 15)}`, { at: new Date().toISOString(), by: "Ana", title: "Feito" });
     mock.timers.tick(40 * 60000);
-    await agenda.tick();
-    assert.deepEqual(avisos(), []);
+    await calendar.tick();
+    assert.deepEqual(notices(), []);
   });
   it("o de dia todo conta das 9h: no dia, até o meio-dia; e um dia antes", async () => {
-    const feira = { uid: "feira", summary: "Feira de ciências", start: "2026-11-04", end: "2026-11-05" };
-    assert.equal(contaDe(feira), at(2026, 11, 4, 9, 0).getTime());
-    const { agenda, avisos } = casa({ events: { [BETO]: [feira, { ...feira, uid: "prova", summary: "Prova" }] } });
-    agenda.guarda(BETO, "feira", 0);
-    agenda.guarda(BETO, "prova", 1440);
+    const fair = { uid: "feira", summary: "Feira de ciências", start: "2026-11-04", end: "2026-11-05" };
+    assert.equal(accountOf(fair), at(2026, 11, 4, 9, 0).getTime());
+    const { agenda: calendar, avisos: notices } = home({ events: { [BETO]: [fair, { ...fair, uid: "prova", summary: "Prova" }] } });
+    calendar.guarda(BETO, "feira", 0);
+    calendar.guarda(BETO, "prova", 1440);
     mock.timers.tick(19 * 3600000); // terça, 9h
-    await agenda.tick();
-    assert.deepEqual(avisos(), [["beto", "📅 Prova", "Amanhã, o dia todo"]]);
+    await calendar.tick();
+    assert.deepEqual(notices(), [["beto", "📅 Prova", "Amanhã, o dia todo"]]);
     mock.timers.tick(26 * 3600000); // quarta, 11h
-    await agenda.tick();
-    assert.deepEqual(avisos().slice(1), [["beto", "📅 Feira de ciências", "Hoje, o dia todo"]]);
+    await calendar.tick();
+    assert.deepEqual(notices().slice(1), [["beto", "📅 Feira de ciências", "Hoje, o dia todo"]]);
   });
   it("quem diz se o calendário já avisa é a pessoa, não a integração", async () => {
-    const { store, agenda, avisos } = casa({ events: { [GOOGLE]: [dentista()] } });
+    const { store, agenda: calendar, avisos: notices } = home({ events: { [GOOGLE]: [dentist()] } });
     store.setCalendar(GOOGLE, { avisa: false });
-    agenda.guarda(GOOGLE, "dent", 30);
+    calendar.guarda(GOOGLE, "dent", 30);
     mock.timers.tick(30 * 60000);
-    await agenda.tick();
-    assert.deepEqual(avisos().map(([who]) => who), ["ana", "beto"], "sem dono, vai para a casa");
+    await calendar.tick();
+    assert.deepEqual(notices().map(([who]) => who), ["ana", "beto"], "sem dono, vai para a casa");
   });
   it("o calendário que já avisa por outro aplicativo: nada sai daqui; e o remédio tem o aviso dele", async () => {
-    const { agenda, avisos } = casa({ events: { [GOOGLE]: [dentista()], [ANA]: [dentista({ uid: "rem", description: "#remédio\nDose: 1" })] } });
-    agenda.guarda(GOOGLE, "dent", 30);
-    agenda.guarda(ANA, "rem", 30);
+    const { agenda: calendar, avisos: notices } = home({ events: { [GOOGLE]: [dentist()], [ANA]: [dentist({ uid: "rem", description: "#remédio\nDose: 1" })] } });
+    calendar.guarda(GOOGLE, "dent", 30);
+    calendar.guarda(ANA, "rem", 30);
     mock.timers.tick(30 * 60000);
-    await agenda.tick();
-    assert.deepEqual(avisos(), []);
-    let achou = 0;
-    agenda.achar = async () => (achou++, `${GOOGLE}|x`);
-    await agenda.guardaNovo(GOOGLE, dentista(), 30);
-    await agenda.guardaNovo(ANA, dentista(), null);
-    assert.equal(achou, 0);
+    await calendar.tick();
+    assert.deepEqual(notices(), []);
+    let didFind = 0;
+    calendar.achar = async () => (didFind++, `${GOOGLE}|x`);
+    await calendar.storeNew(GOOGLE, dentist(), 30);
+    await calendar.storeNew(ANA, dentist(), null);
+    assert.equal(didFind, 0);
   });
   it("o que acabou de ser criado: o aviso entra quando ele aparece no calendário; se não aparece, o registro diz", async () => {
-    const { home, agenda } = casa();
-    home.tracked.delete(ANA);
-    const seguiu = [];
-    home.track = (cal) => seguiu.push(cal);
-    agenda.achar = async (cal, titulo, inicio) => (assert.deepEqual([titulo, inicio], ["Dentista", as(2, 15)]), `${cal}|uid|com|barra`);
-    await agenda.guardaNovo(ANA, dentista(), 60);
-    assert.deepEqual([agenda.indice(), seguiu], [{ [`${ANA}|uid|com|barra`]: 60 }, [ANA]]);
-    agenda.achar = async () => Promise.reject(new Error("não achei"));
-    await agenda.guardaNovo(ANA, dentista(), 60);
-    await casa().agenda.guardaNovo(ANA, dentista(), 60);
+    const { home: house, agenda: calendar } = home();
+    house.tracked.delete(ANA);
+    const didFollow = [];
+    house.track = (cal) => didFollow.push(cal);
+    calendar.achar = async (cal, title, start) => (assert.deepEqual([title, start], ["Dentista", as(2, 15)]), `${cal}|uid|com|barra`);
+    await calendar.storeNew(ANA, dentist(), 60);
+    assert.deepEqual([calendar.indice(), didFollow], [{ [`${ANA}|uid|com|barra`]: 60 }, [ANA]]);
+    calendar.achar = async () => Promise.reject(new Error("não achei"));
+    await calendar.storeNew(ANA, dentist(), 60);
+    await home().agenda.storeNew(ANA, dentist(), 60);
   });
 });
 
 describe("outra pessoa mudou", () => {
-  const LIGADO = { app: { agenda_mudou: true } };
+  const IS_ENABLED = { app: { agenda_mudou: true } };
   const beto = (fn) => asActor({ by: "Beto" }, fn);
-  const sai = async (agenda) => (mock.timers.tick(20000), await agenda.manda());
+  const leaves = async (calendar) => (mock.timers.tick(20000), await calendar.manda());
   it("quem é do calendário recebe o que era e o que é; quem mudou o próprio, não", async () => {
-    const { agenda, avisos } = casa(LIGADO);
-    beto(() => agenda.mudou({ cal: ANA, antes: dentista(), depois: dentista({ start: as(6, 10), end: as(6, 11) }) }));
-    beto(() => agenda.mudou({ cal: BETO, antes: dentista(), depois: null }));
-    await sai(agenda);
-    assert.deepEqual(avisos(), [["ana", "📅 Beto mudou Dentista", "Era hoje às 15:00. Agora é sexta, 06/11 às 10:00."]]);
+    const { agenda: calendar, avisos: notices } = home(IS_ENABLED);
+    beto(() => calendar.mudou({ cal: ANA, antes: dentist(), depois: dentist({ start: as(6, 10), end: as(6, 11) }) }));
+    beto(() => calendar.mudou({ cal: BETO, antes: dentist(), depois: null }));
+    await leaves(calendar);
+    assert.deepEqual(notices(), [["ana", "📅 Beto mudou Dentista", "Era hoje às 15:00. Agora é sexta, 06/11 às 10:00."]]);
   });
   it("adicionou, apagou, só o local, e levou para outro calendário", async () => {
-    const { agenda, avisos } = casa(LIGADO);
-    for (const o of [{ antes: null, depois: dentista() }, { antes: dentista(), depois: null }, { antes: dentista(), depois: dentista({ location: "Clínica Nova" }) }, { para: BETO, antes: dentista(), depois: dentista() }]) {
-      beto(() => agenda.mudou({ cal: ANA, ...o }));
-      await sai(agenda);
+    const { agenda: calendar, avisos: notices } = home(IS_ENABLED);
+    for (const o of [{ antes: null, depois: dentist() }, { antes: dentist(), depois: null }, { antes: dentist(), depois: dentist({ location: "Clínica Nova" }) }, { para: BETO, antes: dentist(), depois: dentist() }]) {
+      beto(() => calendar.mudou({ cal: ANA, ...o }));
+      await leaves(calendar);
     }
-    assert.deepEqual(avisos().map(([, t, m]) => [t, m]), [
+    assert.deepEqual(notices().map(([, t, m]) => [t, m]), [
       ["📅 Beto adicionou Dentista", "Hoje às 15:00 · Clínica Boa Vista"],
       ["📅 Beto apagou Dentista", "Hoje às 15:00 · Clínica Boa Vista"],
       ["📅 Beto mudou Dentista", "Hoje às 15:00 · Clínica Nova"],
@@ -204,44 +204,44 @@ describe("outra pessoa mudou", () => {
     ]);
   });
   it("várias de uma vez chegam juntas", async () => {
-    const { agenda, avisos } = casa(LIGADO);
-    beto(() => ["Dentista", "Natação", "Violão", "Futebol"].forEach((summary, i) => agenda.mudou({ cal: ANA, depois: dentista({ uid: `n${i}`, summary }) })));
-    await sai(agenda);
-    assert.deepEqual(avisos(), [["ana", "📅 Beto mudou a sua agenda", "4 mudanças: Dentista, Natação, Violão e mais 1"]]);
+    const { agenda: calendar, avisos: notices } = home(IS_ENABLED);
+    beto(() => ["Dentista", "Natação", "Violão", "Futebol"].forEach((summary, i) => calendar.mudou({ cal: ANA, depois: dentist({ uid: `n${i}`, summary }) })));
+    await leaves(calendar);
+    assert.deepEqual(notices(), [["ana", "📅 Beto mudou a sua agenda", "4 mudanças: Dentista, Natação, Violão e mais 1"]]);
   });
   it("nada sai com a opção desligada, sem saber quem foi, no que já passou, no que ficou igual, num remédio nem no Google", async () => {
-    const { agenda, avisos } = casa();
-    beto(() => agenda.mudou({ cal: ANA, depois: dentista() }));
-    const b = casa(LIGADO);
-    b.agenda.mudou({ cal: ANA, depois: dentista() });
+    const { agenda: calendar, avisos: notices } = home();
+    beto(() => calendar.mudou({ cal: ANA, depois: dentist() }));
+    const b = home(IS_ENABLED);
+    b.agenda.mudou({ cal: ANA, depois: dentist() });
     beto(() => {
-      b.agenda.mudou({ cal: ANA, depois: dentista({ start: as(1, 9), end: as(1, 10) }) });
-      b.agenda.mudou({ cal: ANA, antes: dentista({ rrule: "RRULE:FREQ=DAILY" }), depois: dentista({ rrule: "FREQ=DAILY" }) });
-      b.agenda.mudou({ cal: ANA, depois: dentista({ description: "#remédio\nDose: 1" }) });
-      b.agenda.mudou({ cal: GOOGLE, depois: dentista() });
-      b.agenda.mudou({ cal: CASA, depois: dentista() });
+      b.agenda.mudou({ cal: ANA, depois: dentist({ start: as(1, 9), end: as(1, 10) }) });
+      b.agenda.mudou({ cal: ANA, antes: dentist({ rrule: "RRULE:FREQ=DAILY" }), depois: dentist({ rrule: "FREQ=DAILY" }) });
+      b.agenda.mudou({ cal: ANA, depois: dentist({ description: "#remédio\nDose: 1" }) });
+      b.agenda.mudou({ cal: GOOGLE, depois: dentist() });
+      b.agenda.mudou({ cal: HOME, depois: dentist() });
     });
-    await sai(b.agenda);
-    const c = casa({ ...LIGADO, semCelular: ["ana"] });
-    beto(() => c.agenda.mudou({ cal: ANA, depois: dentista() }));
-    await sai(c.agenda);
-    assert.deepEqual([avisos(), b.avisos(), c.avisos()], [[], [], []]);
+    await leaves(b.agenda);
+    const c = home({ ...IS_ENABLED, semCelular: ["ana"] });
+    beto(() => c.agenda.mudou({ cal: ANA, depois: dentist() }));
+    await leaves(c.agenda);
+    assert.deepEqual([notices(), b.avisos(), c.avisos()], [[], [], []]);
   });
   it("com a opção ligada, os calendários das pessoas são acompanhados", async () => {
-    const { home, agenda } = casa(LIGADO);
-    home.tracked.clear();
-    const seguiu = [];
-    home.track = (cal) => seguiu.push(cal);
-    await agenda.tick();
-    assert.deepEqual(seguiu, [ANA, BETO]);
+    const { home: house, agenda: calendar } = home(IS_ENABLED);
+    house.tracked.clear();
+    const didFollow = [];
+    house.track = (cal) => didFollow.push(cal);
+    await calendar.tick();
+    assert.deepEqual(didFollow, [ANA, BETO]);
   });
   it("vezDe: o dia da série, ou o evento", () => {
-    const { home } = casa({ events: { [ANA]: [dentista({ recurrence_id: "20261102T150000", rrule: "FREQ=DAILY" }), dentista({ recurrence_id: "20261103T150000", rrule: "FREQ=DAILY", start: as(3, 15) })] } });
-    assert.equal(home.vezDe(ANA, "dent", "20261103T150000").start, as(3, 15));
-    assert.equal(home.vezDe(ANA, "dent").start, as(2, 15));
-    assert.equal(home.vezDe(ANA, "dent", "20261109T150000"), undefined);
+    const { home: house } = home({ events: { [ANA]: [dentist({ recurrence_id: "20261102T150000", rrule: "FREQ=DAILY" }), dentist({ recurrence_id: "20261103T150000", rrule: "FREQ=DAILY", start: as(3, 15) })] } });
+    assert.equal(house.insteadOf(ANA, "dent", "20261103T150000").start, as(3, 15));
+    assert.equal(house.insteadOf(ANA, "dent").start, as(2, 15));
+    assert.equal(house.insteadOf(ANA, "dent", "20261109T150000"), undefined);
   });
   it("quandoE: ontem, hoje, amanhã e a data", () => {
-    assert.deepEqual([1, 2, 3, 6].map((n) => quandoE({ start: as(n, 8) })), ["ontem às 08:00", "hoje às 08:00", "amanhã às 08:00", "sexta, 06/11 às 08:00"]);
+    assert.deepEqual([1, 2, 3, 6].map((n) => whenIs({ start: as(n, 8) })), ["ontem às 08:00", "hoje às 08:00", "amanhã às 08:00", "sexta, 06/11 às 08:00"]);
   });
 });

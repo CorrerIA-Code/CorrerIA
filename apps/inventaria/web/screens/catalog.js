@@ -2,7 +2,7 @@
 import { API } from "../api/server.js";
 import { needAi } from "../components/ai-card.js";
 import { confirmBox, openDialog, ovSync, requestClose } from "../components/dialog.js";
-import { campoOpcoes, dobrarCampos, iconesCampos } from "../components/fields.js";
+import { optionsField, foldFields, fieldIcons } from "../components/fields.js";
 import { dlgT } from "../components/item-row.js";
 import { nav } from "../components/nav.js";
 import { camera, imageFiles, pickFiles, roomPhotoPicker, uploadPhoto, wireDrop } from "../components/photos.js";
@@ -12,10 +12,10 @@ import { refreshAll } from "../core/render.js";
 import { D, S, aiOn, derive, setRev, upsertItem, zonesOf, zonesOn } from "../core/state.js";
 import { roomPk } from "../helpers/colors.js";
 import { $, CAMERA, PREVIEW, ic, moneyInput, parseMoney, plural, src } from "../helpers/format.js";
-import { attrs, desenhar, html, live, markBusy, nothing, pedacos, valorVivo } from "../shared/lit.js";
-import { Gravador, VOZ_MAX_S, VOZ_TAXA, erroMicrofone } from "../shared/voice-recorder.js";
+import { attrs, draw, html, live, markBusy, nothing, chunks, valorVivo } from "../shared/lit.js";
+import { VoiceRecorder, SPEECH_MAX_S, VOICE_RATE_PT, microphoneError } from "../shared/voice-recorder.js";
 import { openRoomNew } from "./room-forms.js";
-import { catsCasa } from "./search.js";
+import { homeCats } from "./search.js";
 import { aiStatus } from "./settings.js";
 
 // ------------------------------------------------------------------ catalogar foto com IA (vários itens); também a revisão do Falar
@@ -44,7 +44,7 @@ export async function openCatalog({ room = null, zone = "", file = null, voice =
   const dlg = entry.dlg;
   const body = $('[data-slot="body"]', dlg), foot = $('[data-slot="foot"]', dlg);
   const roomName = (rid = C.room) => D.roomById.get(rid)?.name || "";
-  const roomOpts = (sel, first) => pedacos([first ? html`<option value="${first[0]}" .selected=${live(sel === first[0])}>${first[1]}</option>` : "", D.rooms.map((r) => html`<option value="${r.id}" .selected=${live(r.id === sel)}>${r.name}</option>`)]);
+  const roomOpts = (sel, first) => chunks([first ? html`<option value="${first[0]}" .selected=${live(sel === first[0])}>${first[1]}</option>` : "", D.rooms.map((r) => html`<option value="${r.id}" .selected=${live(r.id === sel)}>${r.name}</option>`)]);
   // Um botão por cômodo, como no Novo item; a caixa de seleção fica no formulário, fora da vista, e é quem guarda o valor (o botão muda e avisa,
   // como se ela tivesse mudado)
   const roomField = (sel, first, need = false) => html`<div class="field"><span class="lbl" id="c-room-l">Cômodo</span>
@@ -66,7 +66,7 @@ export async function openCatalog({ room = null, zone = "", file = null, voice =
     dlg.classList.toggle("falar", C.voice && (C.step === "voice" || C.step === "transcribing"));
     if (C.step === "voice") {
       const on = C.rec === "on";
-      desenhar(html`<div class="voice${on ? " on" : ""}">
+      draw(html`<div class="voice${on ? " on" : ""}">
             <button type="button" class="voice-mic" data-ct="mic" style="--lvl:${on ? C.level.toFixed(2) : 0}" aria-label="${on ? "Pronto: enviar o que falei" : "Começar a falar"}"><span class="voice-ring"></span>${ic(on ? "check" : "mic")}</button>
             <div class="voice-state" aria-live="polite">${on ? html`<b>Ouvindo…</b> <span class="voice-time" .textContent=${live(clock(C.secs))}></span>` : C.rec === "starting" ? "Abrindo o microfone…" : "Toque no microfone e fale"}</div>
             <p class="voice-hint">${on ? "Toque de novo quando terminar." : "Ex.: “Sofá cinza, dois mil reais. TV preta de 55 polegadas, três mil.”"}</p>
@@ -74,13 +74,13 @@ export async function openCatalog({ room = null, zone = "", file = null, voice =
           ${C.error ? html`<div class="formerr cat-err">${C.error}</div>` : ""}
           <p class="voice-note">${useAi ? "" : "Sem IA, o InventarIA separa pelas vírgulas. "}Até 2 minutos.${PREVIEW ? " Na prévia, o microfone não grava: entra um exemplo." : ""}</p>`, body);
       // Só o Pronto; o X e o Voltar fecham
-      desenhar(html`<button type="button" class="btn primary" data-ct="done" ?disabled=${!on}>${ic("check")}Pronto</button>`, foot);
+      draw(html`<button type="button" class="btn primary" data-ct="done" ?disabled=${!on}>${ic("check")}Pronto</button>`, foot);
     } else if (C.step === "transcribing") {
-      desenhar(html`<div class="ai-wait voice-wait"><span class="spin lg"></span><b>Transcrevendo…</b></div>`, body);
-      desenhar(html`<button type="button" class="btn" data-ct="stop">${ic("close")}Cancelar</button>`, foot);
+      draw(html`<div class="ai-wait voice-wait"><span class="spin lg"></span><b>Transcrevendo…</b></div>`, body);
+      draw(html`<button type="button" class="btn" data-ct="stop">${ic("close")}Cancelar</button>`, foot);
     } else if (C.step === "photo" || C.step === "ready") {
       const hasRoomPhotos = (D.roomById.get(C.room)?.photos || []).length > 0;
-      desenhar(html`<div class="form">
+      draw(html`<div class="form">
           <p class="muted" style="margin:0">A IA lista os objetos da foto.</p>
           ${C.file ? html`<div class="cat-photo"><img src="${src(C.file, "photos")}" alt="Foto escolhida" decoding="async" fetchpriority="high"></div>
               <div class="ct-acoes"><button type="button" class="btn sm" data-ct="change">${ic("image", "sm")}Trocar foto</button></div>`
@@ -90,28 +90,28 @@ export async function openCatalog({ room = null, zone = "", file = null, voice =
                 <button type="button" class="add" style="aspect-ratio:4/3" data-ct="upload">${ic("image", "lg")}Escolher fotos</button>
                 ${hasRoomPhotos ? html`<button type="button" class="add" style="aspect-ratio:4/3" data-ct="roomphoto">${ic("images", "lg")}Foto do cômodo</button>` : ""}`}
               </div>`}
-          ${/* Um campo embaixo do outro; a Zona, filho do .form, fecha pelo título como os outros (o iconesCampos) */ ""}
+          ${/* Um campo embaixo do outro; a Zona, filho do .form, fecha pelo título como os outros (o fieldIcons) */ ""}
           ${roomField(C.room, ["", "A IA escolhe"])}
           ${zonesUse ? html`<div class="field"><label for="c-zone">Zona</label><input id="c-zone" class="input" data-ct-in="zone" data-sug="c-zones" .value=${valorVivo(C.zone)} placeholder="Deixe vazio para a IA sugerir" autocomplete="off">
             <datalist id="c-zones">${zonesOf(C.room).map((z) => html`<option value="${z}">`)}</datalist></div>` : ""}
           <div class="field"><label for="c-hint">Dica para a IA</label><textarea id="c-hint" class="input grow" rows="1" data-ct-in="hint" maxlength="300" placeholder="Ex.: são taças de cristal; o vaso é de cerâmica" autocomplete="off" .value=${valorVivo(C.hint)}></textarea></div>
         </div>`, body);
-      desenhar(html`<button type="button" class="btn primary" data-ct="read" ?disabled=${!C.file}>${ic("scan")}Catalogar</button>`, foot);
+      draw(html`<button type="button" class="btn primary" data-ct="read" ?disabled=${!C.file}>${ic("scan")}Catalogar</button>`, foot);
     } else if (C.step === "reading") {
-      desenhar(C.voice ? html`${heardBox()}<div class="ai-wait voice-wait"><span class="spin lg"></span><b>Separando os itens…</b></div>`
+      draw(C.voice ? html`${heardBox()}<div class="ai-wait voice-wait"><span class="spin lg"></span><b>Separando os itens…</b></div>`
         : html`<div class="cat-photo"><img src="${src(C.file, "photos")}" alt="" decoding="async" fetchpriority="high"><div class="scan"></div></div>
           <div class="ai-wait"><b>Lendo a foto…</b><span>Pode levar até um minuto.</span></div>`, body);
-      desenhar(html`<button type="button" class="btn" data-ct="stop">${ic("close")}${C.voice ? "Cancelar" : "Cancelar leitura"}</button>`, foot);
+      draw(html`<button type="button" class="btn" data-ct="stop">${ic("close")}${C.voice ? "Cancelar" : "Cancelar leitura"}</button>`, foot);
     } else if (C.step === "error") {
-      desenhar(html`${C.voice ? heardBox() : html`<div class="cat-photo"><img src="${src(C.file, "thumbs")}" alt="" class="cat-prev" loading="lazy" decoding="async"></div>`}
+      draw(html`${C.voice ? heardBox() : html`<div class="cat-photo"><img src="${src(C.file, "thumbs")}" alt="" class="cat-prev" loading="lazy" decoding="async"></div>`}
           <div class="formerr cat-err">${C.error}</div>
           ${C.raw ? html`<details class="ia-cru"><summary class="muted">Ver resposta da IA</summary><pre>${C.raw}</pre></details>` : ""}`, body);
-      desenhar(html`<button type="button" class="btn" data-ct="back">${ic(C.voice ? "mic" : "back", "sm")}${C.voice ? "Falar de novo" : "Voltar"}</button><button type="button" class="btn primary" data-ct="read">${ic("refresh")}Tentar de novo</button>`, foot);
+      draw(html`<button type="button" class="btn" data-ct="back">${ic(C.voice ? "mic" : "back", "sm")}${C.voice ? "Falar de novo" : "Voltar"}</button><button type="button" class="btn primary" data-ct="read">${ic("refresh")}Tentar de novo</button>`, foot);
     } else if (C.step === "review") {
       const on = C.results.filter((r) => r.on).length;
       const all = shared(), each = perItem();
       const zl = [...new Set(C.results.map((r) => r.room).filter(Boolean))]; // uma lista de zonas para cada cômodo
-      desenhar(html`${C.voice ? heardBox() : ""}<div class="cat-topo">
+      draw(html`${C.voice ? heardBox() : ""}<div class="cat-topo">
             ${C.file ? html`<img src="${src(C.file)}" alt="" width="72" height="72" loading="lazy" decoding="async">` : ""}
             <b>${C.results.length ? plural(C.results.length, "item encontrado", "itens encontrados") : "Nenhum item encontrado"}</b></div>
           ${C.results.length ? html`<div class="form cat-form">${reviewRoom()}</div>` : ""}
@@ -124,23 +124,23 @@ export async function openCatalog({ room = null, zone = "", file = null, voice =
                 <input class="input" data-ri="${i}" data-rf="qty" .value=${valorVivo(r.qty)} aria-label="Quantidade">
                 <div class="money"><input class="input" data-ri="${i}" data-rf="value" .value=${valorVivo(moneyInput(r.value))} inputmode="decimal" aria-label="Valor total"></div></div>
               <div class="frow2">${each ? html`<select class="select${r.room ? "" : " need"}" data-ri="${i}" data-rf="room" aria-label="Cômodo">${roomOpts(r.room || "", r.room ? null : ["", "Qual cômodo?"])}</select>` : ""}
-                <select class="select" data-ri="${i}" data-rf="cat" aria-label="Categoria">${catsCasa(r.cat).map(([k, v]) => html`<option value="${k}" .selected=${live(k === r.cat)}>${v}</option>`)}</select>
+                <select class="select" data-ri="${i}" data-rf="cat" aria-label="Categoria">${homeCats(r.cat).map(([k, v]) => html`<option value="${k}" .selected=${live(k === r.cat)}>${v}</option>`)}</select>
                 ${zonesUse ? html`<input class="input" data-ri="${i}" data-rf="zone" .value=${valorVivo(r.zone)} data-sug=${r.room ? `cr-zones-${zl.indexOf(r.room)}` : nothing} placeholder="Zona" aria-label="Zona" autocomplete="off">` : ""}</div>
               ${r.details ? html`<p class="fdet">${r.details}</p>` : ""}
               ${r.existing || r.confidence === "baixa" ? html`<div class="fflag">${r.existing ? html`<span class="pill warn">Parece já cadastrado: ${r.existing}</span>` : ""}${r.confidence === "baixa" ? html`<span class="pill">IA pouco segura, confira</span>` : ""}</div>` : ""}
             </div></li>`)}</ul>
-          ${!C.file || !house(all) || (D.roomById.get(all)?.photos || []).some((p) => p.file === C.file) ? "" : html`<div class="form cat-opcoes">${campoOpcoes(html`<label class="id-opt"><span><b>Guardar esta foto</b><small>Nas fotos de ${roomName(all)}.</small></span><span class="switch"><input type="checkbox" role="switch" switch data-ct-in="keep" .checked=${live(!!C.keep)}><span class="track" aria-hidden="true"></span></span></label>`)}</div>`}`
+          ${!C.file || !house(all) || (D.roomById.get(all)?.photos || []).some((p) => p.file === C.file) ? "" : html`<div class="form cat-opcoes">${optionsField(html`<label class="id-opt"><span><b>Guardar esta foto</b><small>Nas fotos de ${roomName(all)}.</small></span><span class="switch"><input type="checkbox" role="switch" switch data-ct-in="keep" .checked=${live(!!C.keep)}><span class="track" aria-hidden="true"></span></span></label>`)}</div>`}`
         : html`<p class="muted">${C.voice ? "Não achei itens no que você falou." : "Nenhum objeto encontrado. Tente uma foto mais próxima ou uma dica."}</p>`}`, body);
       // Na revisão do Catalogar com itens, só Adicionar e abrir outro e Adicionar. Sem nada para adicionar, só o que resolve: falar de novo
       // ou escolher outra foto
-      desenhar(!C.results.length ? html`<button type="button" class="btn primary" data-ct="back">${C.voice ? html`${ic("mic")}Falar de novo` : html`${ic("image")}Outra foto`}</button>`
+      draw(!C.results.length ? html`<button type="button" class="btn primary" data-ct="back">${C.voice ? html`${ic("mic")}Falar de novo` : html`${ic("image")}Outra foto`}</button>`
         : html`${C.voice ? html`<button type="button" class="btn so-ic" data-ct="back" aria-label="Falar de novo" title="Falar de novo">${ic("mic", "sm")}</button>` : ""}
           <button type="button" class="btn outro" data-ct="outro" ?disabled=${!on}>${ic("plus")}Adicionar e abrir outro</button>
           <button type="button" class="btn primary" data-ct="add" ?disabled=${!on}>${ic("plus")}${on > 1 ? `Adicionar ${on} itens` : on === 1 ? "Adicionar 1 item" : "Adicionar"}</button>`, foot);
     }
     // O corpo é desenhado depois de a janela abrir, então os campos ganham aqui o ícone e o fecha-e-abre (e, com dois ou mais, o Abrir tudo)
-    iconesCampos(body);
-    dobrarCampos(dlg);
+    fieldIcons(body);
+    foldFields(dlg);
     ovSync();
   }
   const setFile = async (files) => {
@@ -154,10 +154,10 @@ export async function openCatalog({ room = null, zone = "", file = null, voice =
   async function startRec() {
     if (rec) return;
     C.error = null; C.rec = "starting"; C.secs = 0; C.level = 0; render();
-    const r = new (window.INV_RECORDER || Gravador)((lvl) => { C.level = lvl; });
+    const r = new (window.INV_RECORDER || VoiceRecorder)((lvl) => { C.level = lvl; });
     rec = r;
     try { await r.start(); }
-    catch (err) { r.cancel(); if (rec === r) rec = null; C.rec = "off"; C.error = erroMicrofone(err); if (document.contains(dlg)) render(); return; }
+    catch (err) { r.cancel(); if (rec === r) rec = null; C.rec = "off"; C.error = microphoneError(err); if (document.contains(dlg)) render(); return; }
     if (rec !== r || !document.contains(dlg) || C.step !== "voice") { r.cancel(); return; }
     C.rec = "on"; render();
     clearInterval(recTimer);
@@ -167,7 +167,7 @@ export async function openCatalog({ room = null, zone = "", file = null, voice =
       $(".voice-mic", dlg)?.style.setProperty("--lvl", C.level.toFixed(2));
       const t = $(".voice-time", dlg);
       if (t) t.textContent = clock(C.secs);
-      if (C.secs >= VOZ_MAX_S) finishRec();
+      if (C.secs >= SPEECH_MAX_S) finishRec();
     }, 120);
   }
   async function finishRec() {
@@ -176,7 +176,7 @@ export async function openCatalog({ room = null, zone = "", file = null, voice =
     clearInterval(recTimer); rec = null;
     const pcm = r.stop();
     C.rec = "off";
-    if (pcm.length < VOZ_TAXA * 0.4) { C.error = "Não ouvi nada. Toque no microfone e fale."; render(); return; }
+    if (pcm.length < VOICE_RATE_PT * 0.4) { C.error = "Não ouvi nada. Toque no microfone e fale."; render(); return; }
     const my = ++C.token;
     C.step = "transcribing"; C.error = null; render();
     try {
@@ -192,11 +192,11 @@ export async function openCatalog({ room = null, zone = "", file = null, voice =
   }
   const pickRoom = (r, res) => [r.room, res.room, C.room].find((x) => x && house(x)) || "";
   // A zona da tela de onde o Falar abriu é só do item que fica no cômodo dela
-  const falado = (r, room) => ({ ...r, room, zone: zonesUse ? r.zone || (room && room === C.room ? C.zone : "") : "" });
+  const voiced = (r, room) => ({ ...r, room, zone: zonesUse ? r.zone || (room && room === C.room ? C.zone : "") : "" });
   async function readSpoken(my = ++C.token) {
     C.note = "";
     if (!useAi) {
-      C.results = splitSpoken(C.heard).map((r) => falado(r, C.room));
+      C.results = splitSpoken(C.heard).map((r) => voiced(r, C.room));
       C.note = "Sem IA: separado pelas vírgulas. Confira nomes e valores.";
       C.step = "review"; render();
       return;
@@ -205,7 +205,7 @@ export async function openCatalog({ room = null, zone = "", file = null, voice =
     try {
       const res = await API.post("api/ai/text", { text: C.heard, room: C.room });
       if (my !== C.token) return;
-      C.results = (res.items || []).map((r) => ({ ...falado(r, pickRoom(r, res)), on: !r.existing }));
+      C.results = (res.items || []).map((r) => ({ ...voiced(r, pickRoom(r, res)), on: !r.existing }));
       C.step = "review";
     } catch (e) {
       if (my !== C.token) return;
@@ -231,7 +231,7 @@ export async function openCatalog({ room = null, zone = "", file = null, voice =
     }
     if (document.contains(dlg)) render();
   }
-  async function add(outro = false) {
+  async function add(other = false) {
     const chosen = C.results.filter((r) => r.on);
     if (!chosen.length || C.busy) return;
     const bad = chosen.find((r) => !String(r.name).trim() || Number.isNaN(parseMoney(r.value)));
@@ -244,7 +244,7 @@ export async function openCatalog({ room = null, zone = "", file = null, voice =
     }
     const one = new Set(chosen.map((r) => r.room)).size === 1 ? chosen[0].room : "";
     C.busy = true;
-    const btn = $(outro ? '[data-ct="outro"]' : '[data-ct="add"]', dlg);
+    const btn = $(other ? '[data-ct="outro"]' : '[data-ct="add"]', dlg);
     markBusy(btn, html`<span class="spin"></span>Adicionando`);
     try {
       const res = await API.post("api/items/batch", {
@@ -256,7 +256,7 @@ export async function openCatalog({ room = null, zone = "", file = null, voice =
       if (res.rooms) S.rooms = res.rooms;
       derive();
       C.results = [];
-      if (outro) {
+      if (other) {
         // a janela fica, de novo na foto (ou no Falar), com o mesmo cômodo e a mesma zona
         C.busy = false; C.file = null; C.hint = ""; C.heard = ""; C.raw = ""; C.error = null; C.note = ""; C.keep = true;
         C.step = C.voice ? "voice" : "photo"; C.rec = "off";

@@ -77,20 +77,20 @@ export function markRuns(s, inherit = {}) {
  * Escrevendo, os códigos quase somem; os da parte em que o cursor está (a seleção vai de s a e; a borda conta) ficam à vista, para apagar ou trocar.
  * Devolve o lugar deles no markRuns; numa parte dentro de outra, os das duas.
  */
-export function codigosDoCursor(text, s, e = s) {
-  const perto = new Set();
-  const abertos = [];
+export function cursorCodes(text, s, e = s) {
+  const near = new Set();
+  const openItems = [];
   let at = 0;
   markRuns(text).forEach((r, i) => {
-    const de = at;
+    const src = at;
     at += r.text.length;
     if (!r.mark) return;
-    const abriu = abertos[abertos.length - 1];
-    if (!abriu || (r.text !== "}" && r.text !== abriu.text)) return void abertos.push({ i, de, text: r.text });
-    abertos.pop();
-    if (abriu.de <= e && at >= s) perto.add(abriu.i).add(i);
+    const didOpen = openItems[openItems.length - 1];
+    if (!didOpen || (r.text !== "}" && r.text !== didOpen.text)) return void openItems.push({ i, de: src, text: r.text });
+    openItems.pop();
+    if (didOpen.de <= e && at >= s) near.add(didOpen.i).add(i);
   });
-  return perto;
+  return near;
 }
 
 /** The text without the marks (how it reads in the report, the titles and the other apps). */

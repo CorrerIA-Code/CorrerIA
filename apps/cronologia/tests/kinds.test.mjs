@@ -14,11 +14,11 @@ import {
   occurrenceKey,
   parseMoney,
   formatMoney,
-  milhar,
+  thousands,
   parseEvery,
   everyLabel,
   addEvery,
-  mesmoDiaDepois,
+  sameDayAfter,
   PERIODS,
   periodInfo,
   periodOfHour,
@@ -32,11 +32,11 @@ import {
   maintSkip,
   toTomorrow,
   isoWithOffset,
-  CADA_MAX,
-  cadaVale,
-  rruleDe,
-  cadaDaRegra,
-  vezSeguinte,
+  EVERY_LIMIT,
+  eachValid,
+  rruleOf,
+  ruleEach,
+  nextTurn,
 } from "../rootfs/app/services/kinds.js";
 
 describe("foldText", () => {
@@ -109,24 +109,24 @@ describe("formatMoney", () => {
   });
   // No Home Assistant o Node do app só tem o inglês, e o toLocaleString de pt-BR sai «R$1,234.56»
   it("the same with a Node that only speaks English: the bill keeps its value", () => {
-    const de = Number.prototype.toLocaleString;
+    const src = Number.prototype.toLocaleString;
     Number.prototype.toLocaleString = function (_, o) {
-      return de.call(this, "en-US", o);
+      return src.call(this, "en-US", o);
     };
     try {
       assert.equal((1234.56).toLocaleString("pt-BR"), "1,234.56");
       assert.equal(formatMoney(1234.56), "R$\u00a01.234,56");
       assert.equal(parseKind(buildDescription({ kind: "conta", value: 1234.56 })).value, 1234.56);
-      assert.deepEqual([milhar(0), milhar(999), milhar(1000), milhar(-1234567), formatMoney(-5.5)], ["0", "999", "1.000", "-1.234.567", "-R$\u00a05,50"]);
+      assert.deepEqual([thousands(0), thousands(999), thousands(1000), thousands(-1234567), formatMoney(-5.5)], ["0", "999", "1.000", "-1.234.567", "-R$\u00a05,50"]);
     } finally {
-      Number.prototype.toLocaleString = de;
+      Number.prototype.toLocaleString = src;
     }
   });
   it("nothing on the server asks the language of Node", () => {
     const app = new URL("../rootfs/app/", import.meta.url);
-    const arqs = fs.readdirSync(app);
-    assert.ok(arqs.length > 20);
-    for (const f of arqs) assert.doesNotMatch(fs.readFileSync(new URL(f, app), "utf8"), /\.toLocale\w*\(|\bIntl\./, f);
+    const fileList = fs.readdirSync(app);
+    assert.ok(fileList.length > 20);
+    for (const f of fileList) assert.doesNotMatch(fs.readFileSync(new URL(f, app), "utf8"), /\.toLocale\w*\(|\bIntl\./, f);
   });
 });
 
@@ -172,37 +172,37 @@ describe("parseEvery / everyLabel", () => {
 
 describe("1.219.0: o «a cada N» de uma repetição da agenda (o Outro)", () => {
   it("cadaVale: até 365 dias, 52 semanas, 120 meses ou 10 anos", () => {
-    for (const [unit, max] of Object.entries(CADA_MAX)) {
-      assert.deepEqual(cadaVale({ n: String(max), unit }), { n: max, unit });
-      assert.equal(cadaVale({ n: max + 1, unit }), null, unit);
+    for (const [unit, max] of Object.entries(EVERY_LIMIT)) {
+      assert.deepEqual(eachValid({ n: String(max), unit }), { n: max, unit });
+      assert.equal(eachValid({ n: max + 1, unit }), null, unit);
     }
-    for (const e of [null, {}, { n: 0, unit: "dias" }, { n: "", unit: "dias" }, { n: 1.5, unit: "dias" }, { n: 2, unit: "horas" }]) assert.equal(cadaVale(e), null, JSON.stringify(e));
+    for (const e of [null, {}, { n: 0, unit: "dias" }, { n: "", unit: "dias" }, { n: 1.5, unit: "dias" }, { n: 2, unit: "horas" }]) assert.equal(eachValid(e), null, JSON.stringify(e));
   });
   it("a regra e o {n, unit} dela, na ida e na volta", () => {
-    for (const [e, regra] of [[{ n: 1, unit: "dias" }, "FREQ=DAILY"], [{ n: 2, unit: "semanas" }, "FREQ=WEEKLY;INTERVAL=2"], [{ n: 3, unit: "meses" }, "FREQ=MONTHLY;INTERVAL=3"], [{ n: 1, unit: "anos" }, "FREQ=YEARLY"]]) {
-      assert.equal(rruleDe(e), regra);
-      assert.deepEqual(cadaDaRegra(regra), e);
+    for (const [e, ruleDef] of [[{ n: 1, unit: "dias" }, "FREQ=DAILY"], [{ n: 2, unit: "semanas" }, "FREQ=WEEKLY;INTERVAL=2"], [{ n: 3, unit: "meses" }, "FREQ=MONTHLY;INTERVAL=3"], [{ n: 1, unit: "anos" }, "FREQ=YEARLY"]]) {
+      assert.equal(rruleOf(e), ruleDef);
+      assert.deepEqual(ruleEach(ruleDef), e);
     }
-    assert.deepEqual(cadaDaRegra("RRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=MO;UNTIL=20261231"), { n: 2, unit: "semanas" });
-    assert.deepEqual(cadaDaRegra("FREQ=DAILY;INTERVAL=x"), { n: 1, unit: "dias" });
-    for (const r of ["", null, "FREQ=HOURLY", "BYDAY=MO"]) assert.equal(cadaDaRegra(r), null, String(r));
+    assert.deepEqual(ruleEach("RRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=MO;UNTIL=20261231"), { n: 2, unit: "semanas" });
+    assert.deepEqual(ruleEach("FREQ=DAILY;INTERVAL=x"), { n: 1, unit: "dias" });
+    for (const r of ["", null, "FREQ=HOURLY", "BYDAY=MO"]) assert.equal(ruleEach(r), null, String(r));
   });
   it("a vez seguinte, na mesma hora; no mês sem o dia, o último, como a regra que o app grava", () => {
-    assert.deepEqual(vezSeguinte(at(2026, 11, 2, 8, 30), { n: 10, unit: "dias" }), at(2026, 11, 12, 8, 30));
-    assert.deepEqual(vezSeguinte(at(2026, 11, 2, 8, 30), { n: 2, unit: "semanas" }), at(2026, 11, 16, 8, 30));
-    assert.deepEqual(vezSeguinte(at(2026, 11, 2, 8, 30), { n: 3, unit: "meses" }), at(2027, 2, 2, 8, 30));
-    assert.deepEqual(vezSeguinte(at(2026, 11, 2, 8, 30), { n: 2, unit: "anos" }), at(2028, 11, 2, 8, 30));
-    assert.deepEqual(vezSeguinte(at(2026, 12, 31, 8, 0), { n: 2, unit: "meses" }), at(2027, 2, 28, 8, 0), "1.221.0: fevereiro não tem 31");
+    assert.deepEqual(nextTurn(at(2026, 11, 2, 8, 30), { n: 10, unit: "dias" }), at(2026, 11, 12, 8, 30));
+    assert.deepEqual(nextTurn(at(2026, 11, 2, 8, 30), { n: 2, unit: "semanas" }), at(2026, 11, 16, 8, 30));
+    assert.deepEqual(nextTurn(at(2026, 11, 2, 8, 30), { n: 3, unit: "meses" }), at(2027, 2, 2, 8, 30));
+    assert.deepEqual(nextTurn(at(2026, 11, 2, 8, 30), { n: 2, unit: "anos" }), at(2028, 11, 2, 8, 30));
+    assert.deepEqual(nextTurn(at(2026, 12, 31, 8, 0), { n: 2, unit: "meses" }), at(2027, 2, 28, 8, 0), "1.221.0: fevereiro não tem 31");
   });
 });
 
 describe("mesmoDiaDepois (a revisão)", () => {
   it("keeps the day and the time; 1.221.0: in a month without that day, the last one of it", () => {
-    assert.deepEqual(mesmoDiaDepois(at(2026, 11, 2, 8, 0), 1), at(2026, 12, 2, 8, 0));
-    assert.deepEqual(mesmoDiaDepois(at(2027, 1, 31, 7, 30), 1), at(2027, 2, 28, 7, 30));
-    assert.deepEqual(mesmoDiaDepois(at(2026, 8, 31), 1), at(2026, 9, 30));
-    assert.deepEqual(mesmoDiaDepois(at(2028, 2, 29, 9, 0), 12), at(2029, 2, 28, 9, 0));
-    assert.deepEqual(mesmoDiaDepois(at(2026, 12, 15), 12), at(2027, 12, 15));
+    assert.deepEqual(sameDayAfter(at(2026, 11, 2, 8, 0), 1), at(2026, 12, 2, 8, 0));
+    assert.deepEqual(sameDayAfter(at(2027, 1, 31, 7, 30), 1), at(2027, 2, 28, 7, 30));
+    assert.deepEqual(sameDayAfter(at(2026, 8, 31), 1), at(2026, 9, 30));
+    assert.deepEqual(sameDayAfter(at(2028, 2, 29, 9, 0), 12), at(2029, 2, 28, 9, 0));
+    assert.deepEqual(sameDayAfter(at(2026, 12, 15), 12), at(2027, 12, 15));
   });
 });
 

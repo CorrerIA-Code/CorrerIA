@@ -19,10 +19,10 @@ class TestAccount(unittest.TestCase):
 
     def test_the_refusal_with_the_words_of_the_company(self):
         self.assertEqual((E.refused("A OpenAI", "Unknown parameter: x."), E.refused("A OpenAI", "")), ("A OpenAI não aceitou o pedido. Resposta dela: «Unknown parameter: x.»", "A OpenAI não aceitou o pedido."))
-        e = P.erro_openai(429, b'{"error": {"code": "insufficient_quota", "message": "You exceeded your current quota"}}', 1, "/v1/responses")
+        e = P.openai_error(429, b'{"error": {"code": "insufficient_quota", "message": "You exceeded your current quota"}}', 1, "/v1/responses")
         self.assertEqual((e.status, str(e)[:16]), (503, "Acabou o crédito"), "não espera nem tenta de novo")
-        self.assertEqual(P.erro_openai(429, b'{"error": {"code": "rate_limit_exceeded", "message": "Rate limit"}}', 7, "/v1/responses").status, 429)
-        self.assertIn("Unsupported file", str(P.erro_google(400, b'{"error": {"status": "INVALID_ARGUMENT", "message": "Unsupported file"}}')))
+        self.assertEqual(P.openai_error(429, b'{"error": {"code": "rate_limit_exceeded", "message": "Rate limit"}}', 7, "/v1/responses").status, 429)
+        self.assertIn("Unsupported file", str(P.google_error(400, b'{"error": {"status": "INVALID_ARGUMENT", "message": "Unsupported file"}}')))
 
 
 if __name__ == "__main__":

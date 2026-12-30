@@ -7,34 +7,34 @@ import { taskKey } from "../data/store.js";
 import { TaskSensors } from "../integrations/sensors.js";
 import { Restore } from "../data/restore.js";
 import { Inventaria } from "../integrations/inventaria.js";
-import { Ferramentas } from "../ai/tools.js";
+import { Tools } from "../ai/tools.js";
 import { log } from "../shared/http.js";
 import { sweepPhotos, makeBackup } from "./copies.js";
-import { nomesNaLista, appSend, haApp, recurring, dueLists, dueAlert, toolLists, createList } from "./lists.js";
-import { guardaConserto, roomsFromEquips, applyApp, pessoasDaDivisao, gravaDivisao } from "./house.js";
+import { namesInList, appSend, haApp, recurring, dueLists, dueAlert, toolLists, createList } from "./lists.js";
+import { storeRepair, roomsFromEquips, applyApp, splitPeople, writeSplit } from "./house.js";
 import { pointsPlan, pointsDone } from "./points.js";
 import { runSuggest, suggestion } from "./suggest-run.js";
-import { chegar, lembrarDe } from "./alerts.js";
-import { pessoaDoUsuario, sinaisAgora, indicadoresAgora } from "./snapshots.js";
-import { anexoInfo } from "../routes/photos.js";
+import { arrive, rememberFor } from "./alerts.js";
+import { userPerson, signalsNow, indicatorsNow } from "./snapshots.js";
+import { attachmentInfo } from "../routes/photos.js";
 import { publishPresence } from "../integrations/presence.js";
 import {
-  TOKEN, SHARE_DIR, store, PHOTO_DIR, guardados, todoStates, avisarDados, repeatOn, historico, placar, roomsOn, equipsOn, bensOn, itemsOn,
-  ownersOn, tempoOn, dividirOn, folhasOn, folhas, consertosOn, HA_REST, ai, userOf, ages,
+  TOKEN, SHARE_DIR, store, PHOTO_DIR, stored, todoStates, notifyData, repeatOn, historyLog, scoreboard, roomsOn, equipsOn, assetsOn, itemsOn,
+  ownersOn, isTimeOn, splitOnMark, sheetsOn, sheets, repairsAreOn, HA_REST, ai, userOf, ages,
 } from "./context.js";
 
-export const restore = new Restore({ ha: haApp, store, recurring, states: todoStates, log, historico });
-export const inventaria = new Inventaria({ shareDir: SHARE_DIR, log, enabled: roomsOn, items: itemsOn, bens: bensOn, soBens: () => bensOn() && !equipsOn(), onChange: () => {
+export const restore = new Restore({ ha: haApp, store, recurring, states: todoStates, log, historico: historyLog });
+export const inventaria = new Inventaria({ shareDir: SHARE_DIR, log, enabled: roomsOn, items: itemsOn, bens: assetsOn, soBens: () => assetsOn() && !equipsOn(), onChange: () => {
     // An item that changed rooms there takes its tasks along: they stayed in the room of before
-    for (const [lista, tarefas] of Object.entries(itemsOn() ? store.equips : {})) for (const chave of Object.keys(tarefas)) roomsFromEquips(lista, chave);
+    for (const [itemList, tasks] of Object.entries(itemsOn() ? store.equips : {})) for (const key of Object.keys(tasks)) roomsFromEquips(itemList, key);
     publishPresence();
     // The open screens read the rooms again (the InventarIA answered after them)
-    avisarDados({ comodos: true });
+    notifyData({ comodos: true });
   } });
 // Sensores no Home Assistant: atrasados, vence hoje e compras, with the same switch of sensor.resolvia_ia_hoje
 export const taskSensors = new TaskSensors({ rest: HA_REST, token: TOKEN, log, enabled: () => store.prefs.app.sensors_on === true, lists: dueLists, items: recurring.items, dueOn: () => store.prefs.app.due_off !== true, ownersOn: () => store.prefs.app.owners_on === true, idades: () => ages.all() });
 
-export const ferramentas = new Ferramentas({
+export const tools = new Tools({
   // The reading of a photo or a PDF by the AI of this app (the same of Fotos e mensagens), for resolvia_ler_arquivo
   ler: async ({ text, images, lists }) => {
     if (store.prefs.app.ai_off) throw new Error("a IA está desligada no ResolvIA (Mais › Configurações › Integrações › Usar IA).");
@@ -49,15 +49,15 @@ export const ferramentas = new Ferramentas({
     return file;
   },
   lists: toolLists,
-  anexoInfo: (f) => anexoInfo(f), // The name, type, size and date of an attachment, for resolvia_anexos
+  anexoInfo: (f) => attachmentInfo(f), // The name, type, size and date of an attachment, for resolvia_anexos
   items: async (id) => (await appSend({ type: "todo/item/list", entity_id: id })).items,
-  call: (service, data, entityId, mais = {}) => appSend({ type: "call_service", domain: "todo", service, service_data: data, target: { entity_id: [entityId] }, ...mais }),
+  call: (service, data, entityId, more = {}) => appSend({ type: "call_service", domain: "todo", service, service_data: data, target: { entity_id: [entityId] }, ...more }),
   store,
   recurring,
-  placar,
+  placar: scoreboard,
   inventaria,
-  guardaConserto: (c) => guardaConserto(c, false),
-  on: () => ({ due: store.prefs.app.due_off !== true, repeat: repeatOn(), points: !!store.prefs.app.points_on, rooms: roomsOn(), equips: itemsOn(), consertos: consertosOn(), tempo: tempoOn(), dividir: dividirOn(), folha: folhasOn(), ext: store.prefs.app.ext_off !== true, owners: ownersOn() }),
+  storeRepair: (c) => storeRepair(c, false),
+  on: () => ({ due: store.prefs.app.due_off !== true, repeat: repeatOn(), points: !!store.prefs.app.points_on, rooms: roomsOn(), equips: itemsOn(), consertos: repairsAreOn(), tempo: isTimeOn(), dividir: splitOnMark(), folha: sheetsOn(), ext: store.prefs.app.ext_off !== true, owners: ownersOn() }),
   // O Comece por aqui (a última escolha da IA) e uma lista nova no Home Assistant, para as ferramentas do CorrerIA
   suggest: () => suggestion.last,
   // O que só a tela fazia: o Comece por aqui de novo, as opções, tirar fotos, as repetições e o backup
@@ -68,12 +68,12 @@ export const ferramentas = new Ferramentas({
   setApp: (p) => applyApp(p),
   prefs: () => store.prefs.app,
   recipients: () => dueAlert.recipients(),
-  lembrar: (chave, person, de) => lembrarDe(chave, person, de),
-  lugares: () => chegar.lista(), // Os do mapa do Home Assistant
-  folha: (v) => folhas.acha(v), // A folha do MemorIA pelo título ou pelo id
-  apagados: () => guardados.fora(nomesNaLista), // Dados › Apagados pelo CorrerIA
-  guardado: (id, summary) => guardados.itens.find((x) => x.lista === id && taskKey(x.item.summary) === taskKey(summary)) || null,
-  divisao: { pessoas: () => pessoasDaDivisao(), grava: (itens, avisar) => gravaDivisao(itens, avisar) },
+  lembrar: (key, person, src) => rememberFor(key, person, src),
+  lugares: () => arrive.lista(), // Os do mapa do Home Assistant
+  folha: (v) => sheets.acha(v), // A folha do MemorIA pelo título ou pelo id
+  apagados: () => stored.fora(namesInList), // Dados › Apagados pelo CorrerIA
+  guardado: (id, summary) => stored.itens.find((x) => x.lista === id && taskKey(x.item.summary) === taskKey(summary)) || null,
+  divisao: { pessoas: () => splitPeople(), grava: (items, notify) => writeSplit(items, notify) },
   setPhotos: (listId, summary, files) => {
     sweepPhotos(store.setPhotos(listId, summary, files, null));
     publishPresence();
@@ -87,12 +87,12 @@ export const ferramentas = new Ferramentas({
   backup: () => makeBackup(),
   ages: () => ages.all(), // Há quanto tempo cada pendente está na lista (na_lista_ha_dias)
   // Os gráficos de tendência (indicadores), os sinais ruins (o agora e as rondas) e quem concluiu
-  indicadores: (a) => indicadoresAgora(a),
-  sinais: () => sinaisAgora(),
+  indicadores: (a) => indicatorsNow(a),
+  sinais: () => signalsNow(),
   // quem pediu pelo CorrerIA: o nome dele no placar ou no Home Assistant (o mesmo da tela), senão o que o CorrerIA diz
-  quemFez: async (lista, uid, nome, pessoa = null) => {
-    const u = pessoa ? await userOf(pessoa).catch(() => null) : null;
-    historico.quem(lista, uid, (u && pessoaDoUsuario(u)) || nome);
+  quemFez: async (itemList, uid, name, person = null) => {
+    const u = person ? await userOf(person).catch(() => null) : null;
+    historyLog.quem(itemList, uid, (u && userPerson(u)) || name);
   },
   createList,
   userOf,

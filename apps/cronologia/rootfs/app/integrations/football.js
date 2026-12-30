@@ -41,8 +41,8 @@ const goals = (v) => (Number.isInteger(v) && v >= 0 && v < 100 ? v : null);
 
 /** Um time da lista ou de um jogo: {id, nome}. */
 export function cleanTeam(t) {
-  const nome = t && (text(t.shortName, 40) || text(t.name, 60));
-  return nome && Number.isInteger(t.id) ? { id: t.id, nome } : null;
+  const name = t && (text(t.shortName, 40) || text(t.name, 60));
+  return name && Number.isInteger(t.id) ? { id: t.id, nome: name } : null;
 }
 
 /** O time que a pessoa escolheu ({id, nome, liga}), ou null. */
@@ -68,14 +68,14 @@ export const cleanShowOnly = (raw) => ({
 
 /** Um jogo da resposta: {id, quando, hora: tem horário certo, campeonato, casa, fora, situacao, placar}; null no cancelado e no que veio pela metade. */
 export function cleanMatch(m) {
-  const quando = Date.parse((m || {}).utcDate);
-  const [casa, fora] = [cleanTeam(m && m.homeTeam), cleanTeam(m && m.awayTeam)];
-  if (!Number.isInteger((m || {}).id) || !Number.isFinite(quando) || !casa || !fora || m.status === "CANCELLED") return null;
+  const when = Date.parse((m || {}).utcDate);
+  const [home, outside] = [cleanTeam(m && m.homeTeam), cleanTeam(m && m.awayTeam)];
+  if (!Number.isInteger((m || {}).id) || !Number.isFinite(when) || !home || !outside || m.status === "CANCELLED") return null;
   const total = (m.score || {}).fullTime || {};
-  const placar = goals(total.home) == null || goals(total.away) == null ? null : [total.home, total.away];
-  const situacao = OVER.has(m.status) ? "acabou" : LIVE.has(m.status) ? "agora" : m.status === "POSTPONED" ? "adiado" : "vai";
+  const scoreboard = goals(total.home) == null || goals(total.away) == null ? null : [total.home, total.away];
+  const situation = OVER.has(m.status) ? "acabou" : LIVE.has(m.status) ? "agora" : m.status === "POSTPONED" ? "adiado" : "vai";
   const league = m.competition || {};
-  return { id: m.id, quando, hora: m.status !== "SCHEDULED" && situacao !== "adiado", campeonato: NAMES[league.code] || text(league.name, 60), casa: casa.nome, fora: fora.nome, situacao, placar: situacao === "vai" || situacao === "adiado" ? null : placar };
+  return { id: m.id, quando: when, hora: m.status !== "SCHEDULED" && situation !== "adiado", campeonato: NAMES[league.code] || text(league.name, 60), casa: home.nome, fora: outside.nome, situacao: situation, placar: situation === "vai" || situation === "adiado" ? null : scoreboard };
 }
 
 const wrongKey = () => Object.assign(new Error("A football-data.org não aceitou a chave. Confira se ela foi copiada inteira."), { wait: HOUR });

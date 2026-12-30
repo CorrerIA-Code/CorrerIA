@@ -8,6 +8,6 @@ export const icon = (name, cls = "") =>
 export const oneLine = (e) => e.key === "Enter" && !e.shiftKey && e.preventDefault();
 export const initial = (name) => (name || "?").trim().charAt(0).toUpperCase();
 // Quem fez Todos, cada pessoa do placar com os pontos inteiros (o servidor: o TODOS do services/home.js)
-export const TODOS = "*";
+export const ALL = "*";
 export const THIS = { semana: "desta semana", quinzena: "desta quinzena", mes: "deste mês", outro: "deste período" };
 export const IN = { semana: "nesta semana", quinzena: "nesta quinzena", mes: "neste mês", outro: "neste período" };

@@ -11,136 +11,136 @@ from ai import tools_inventaria as F
 from assistant import values_inventaria as values  # noqa: E402
 
 
-class Vendidos(Base):
+class SoldItems(Base):
     def test_receber_e_apagar(self):
-        self.chamar("marcar_vendido", {"id": self.it["id"], "valor": 300})
-        self.erro("receber_venda", {"id": self.it["id"]}, "O GerencIA não está compartilhando")
+        self.call_fn("marcar_vendido", {"id": self.it["id"], "valor": 300})
+        self.error("receber_venda", {"id": self.it["id"]}, "O GerencIA não está compartilhando")
         self.gerencia()
-        self.assertEqual(self.chamar("receber_venda", {"id": self.it["name"]}), f"Recebimento lançado no GerencIA: {self.it['name']} (R$ 300).")
-        self.assertEqual(Gerencia.pedidos[-1][2]["valor"], 300)
-        self.erro("receber_venda", {"id": self.it["id"]}, "já foi lançado")
-        self.assertIn("continua lá", self.chamar("apagar_vendido", {"id": self.it["id"]}))
+        self.assertEqual(self.call_fn("receber_venda", {"id": self.it["name"]}), f"Recebimento lançado no GerencIA: {self.it['name']} (R$ 300).")
+        self.assertEqual(Gerencia.requests[-1][2]["valor"], 300)
+        self.error("receber_venda", {"id": self.it["id"]}, "já foi lançado")
+        self.assertIn("continua lá", self.call_fn("apagar_vendido", {"id": self.it["id"]}))
         self.assertEqual(self.store.sold(), [])
-        self.erro("apagar_vendido", {"id": self.it["id"]}, "não está nos vendidos")
+        self.error("apagar_vendido", {"id": self.it["id"]}, "não está nos vendidos")
 
 
-class Itens(Base):
+class Items(Base):
     def test_duplicar(self):
         it = self.store.item("sal-001")
-        antes = len(self.store.data["items"])
-        t = self.chamar("duplicar_item", {"id": "SAL-001", "vezes": 2})
+        before = len(self.store.data["items"])
+        t = self.call_fn("duplicar_item", {"id": "SAL-001", "vezes": 2})
         self.assertTrue(t.startswith(f"2 cópias criadas de {it['name']}: "), t)
-        novos = self.store.data["items"][antes:]
-        self.assertEqual([(n["name"], n["room"], n.get("zone"), n["cat"], n["value"], n["photos"]) for n in novos], [(it["name"], it["room"], it.get("zone"), it["cat"], it["value"], it["photos"])] * 2)
-        self.assertEqual(novos[0]["createdBy"], "Ana")
-        self.chamar("duplicar_item", {"id": "sal-001", "nome": "Abajur da Ana", "comodo": "Quarto"})
+        new_ones = self.store.data["items"][before:]
+        self.assertEqual([(n["name"], n["room"], n.get("zone"), n["cat"], n["value"], n["photos"]) for n in new_ones], [(it["name"], it["room"], it.get("zone"), it["cat"], it["value"], it["photos"])] * 2)
+        self.assertEqual(new_ones[0]["createdBy"], "Ana")
+        self.call_fn("duplicar_item", {"id": "sal-001", "nome": "Abajur da Ana", "comodo": "Quarto"})
         n = self.store.data["items"][-1]
         self.assertEqual((n["name"], n["room"], n.get("zone", "")), ("Abajur da Ana", "quarto", ""), "noutro cômodo, sem a zona de lá")
-        self.erro("duplicar_item", {"id": "sal-001", "vezes": 11}, "de 1 a 10")
+        self.error("duplicar_item", {"id": "sal-001", "vezes": 11}, "de 1 a 10")
         self.store.settings["consumiveis"] = True
         self.store.create_room({"kind": "consumiveis"})
-        self.erro("duplicar_item", {"id": "sal-001", "comodo": "Consumíveis"}, "Um consumível se duplica")
+        self.error("duplicar_item", {"id": "sal-001", "comodo": "Consumíveis"}, "Um consumível se duplica")
 
     def test_tirar_fotos(self):
         it = self.store.item("sal-001")
-        fotos = ["sala-1.jpg", "cozinha-1.jpg", "quarto-1.jpg"]
-        self.store.update_item(it["id"], {"photos": fotos}, "Ana")
-        self.assertEqual(self.chamar("tirar_fotos", {"id": "sal-001", "quais": [1, 3]}), f"2 fotos tiradas de {it['name']} (SAL-001); fica 1.")
+        photos = ["sala-1.jpg", "cozinha-1.jpg", "quarto-1.jpg"]
+        self.store.update_item(it["id"], {"photos": photos}, "Ana")
+        self.assertEqual(self.call_fn("tirar_fotos", {"id": "sal-001", "quais": [1, 3]}), f"2 fotos tiradas de {it['name']} (SAL-001); fica 1.")
         self.assertEqual(self.store.item("sal-001")["photos"], ["cozinha-1.jpg"])
-        self.erro("tirar_fotos", {"id": "sal-001", "quais": [2]}, "a 2 não existe")
-        self.erro("tirar_fotos", {"id": "sal-001"}, "Diga quais")
-        self.assertIn("1 foto tirada", self.chamar("tirar_fotos", {"id": "sal-001", "todas": True}))
-        self.erro("tirar_fotos", {"id": "sal-001", "todas": True}, "não tem fotos")
+        self.error("tirar_fotos", {"id": "sal-001", "quais": [2]}, "a 2 não existe")
+        self.error("tirar_fotos", {"id": "sal-001"}, "Diga quais")
+        self.assertIn("1 foto tirada", self.call_fn("tirar_fotos", {"id": "sal-001", "todas": True}))
+        self.error("tirar_fotos", {"id": "sal-001", "todas": True}, "não tem fotos")
 
 
-class Comodos(Base):
+class Rooms(Base):
     def test_ordenar(self):
-        casa = lambda: [r["id"] for r in sorted(self.store.data["rooms"], key=lambda r: r["order"]) if not r.get("kind")]  # noqa: E731
-        self.assertEqual(casa()[:3], ["sala", "cozinha", "quarto"])
-        t = self.chamar("ordenar_comodos", {"comodo": "Quarto", "posicao": 1})
+        home = lambda: [r["id"] for r in sorted(self.store.data["rooms"], key=lambda r: r["order"]) if not r.get("kind")]  # noqa: E731
+        self.assertEqual(home()[:3], ["sala", "cozinha", "quarto"])
+        t = self.call_fn("ordenar_comodos", {"comodo": "Quarto", "posicao": 1})
         self.assertTrue(t.startswith("Quarto agora é o 1º. A ordem: Quarto, Sala de estar, Cozinha"), t)
-        self.assertEqual(casa()[:3], ["quarto", "sala", "cozinha"])
-        self.assertIn("agora é o 6º", self.chamar("ordenar_comodos", {"comodo": "quarto", "posicao": 99}))
-        self.assertEqual(casa()[-1], "quarto")
-        self.erro("ordenar_comodos", {"comodo": "Sala", "posicao": 0}, "1 é o primeiro")
+        self.assertEqual(home()[:3], ["quarto", "sala", "cozinha"])
+        self.assertIn("agora é o 6º", self.call_fn("ordenar_comodos", {"comodo": "quarto", "posicao": 99}))
+        self.assertEqual(home()[-1], "quarto")
+        self.error("ordenar_comodos", {"comodo": "Sala", "posicao": 0}, "1 é o primeiro")
         self.store.settings["consumiveis"] = True
         self.store.create_room({"kind": "consumiveis"})
-        self.erro("ordenar_comodos", {"comodo": "Consumíveis", "posicao": 1}, "ficam sempre no fim")
+        self.error("ordenar_comodos", {"comodo": "Consumíveis", "posicao": 1}, "ficam sempre no fim")
 
     def test_foto_do_comodo(self):
         with open(S.os.path.join(S.PHOTOS_DIR, "sala-1.jpg"), "rb") as f:
-            anexo = {"tipo": "image/jpeg", "nome": "f.jpg", "b64": base64.b64encode(f.read()).decode()}
-        antes = len(self.store.room("cozinha")["photos"])
-        t = F.chamar("anexar_foto", {"comodo": "Cozinha"}, {"nome": "Ana"}, "WhatsApp", anexo=anexo)
-        self.assertEqual(t, f"Foto guardada no cômodo Cozinha: agora tem {antes + 1} fotos." if antes else "Foto guardada no cômodo Cozinha: agora tem 1 foto.")
-        with self.assertRaises(values.ErroFerramenta) as cm:
-            F.chamar("anexar_foto", {}, {"nome": "Ana"}, "WhatsApp", anexo=anexo)
+            attachment = {"tipo": "image/jpeg", "nome": "f.jpg", "b64": base64.b64encode(f.read()).decode()}
+        before = len(self.store.room("cozinha")["photos"])
+        t = F.call_fn("anexar_foto", {"comodo": "Cozinha"}, {"nome": "Ana"}, "WhatsApp", attachment=attachment)
+        self.assertEqual(t, f"Foto guardada no cômodo Cozinha: agora tem {before + 1} fotos." if before else "Foto guardada no cômodo Cozinha: agora tem 1 foto.")
+        with self.assertRaises(values.ToolError) as cm:
+            F.call_fn("anexar_foto", {}, {"nome": "Ana"}, "WhatsApp", attachment=attachment)
         self.assertIn("Diga o item (id) ou o cômodo", str(cm.exception))
         self.store.settings["consumiveis"] = True
         self.store.create_room({"kind": "consumiveis"})
-        with self.assertRaises(values.ErroFerramenta) as cm:
-            F.chamar("anexar_foto", {"comodo": "Consumíveis"}, {"nome": "Ana"}, "WhatsApp", anexo=anexo)
+        with self.assertRaises(values.ToolError) as cm:
+            F.call_fn("anexar_foto", {"comodo": "Consumíveis"}, {"nome": "Ana"}, "WhatsApp", attachment=attachment)
         self.assertIn("não para uma área", str(cm.exception))
 
 
-class Opcoes(Base):
-    PESSOAS = [{"id": "person.ana", "name": "Ana Souza", "phones": []}, {"id": "person.beto", "name": "Beto", "phones": []}]
+class Options(Base):
+    PEOPLE_LIST = [{"id": "person.ana", "name": "Ana Souza", "phones": []}, {"id": "person.beto", "name": "Beto", "phones": []}]
 
     def test_ler_e_mudar_pelo_caminho_da_tela(self):
-        with mock.patch.object(S, "news_people", return_value=self.PESSOAS):
-            o = json.loads(self.chamar("opcoes"))
+        with mock.patch.object(S, "news_people", return_value=self.PEOPLE_LIST):
+            o = json.loads(self.call_fn("opcoes"))
             self.assertEqual((o["itens_da_casa"], o["zonas"], o["conferir_a_cada"], o["aviso_para"]), (True, S.zones_enabled(), 0, "todas as pessoas"))
             self.assertEqual((o["novidades"], o["horario"], o["avisar_no_celular"]), (True, "10:00", False), "o que vale sem ninguém ter mudado, como na tela")
-            with mock.patch.object(S, "aplicar_ajustes", wraps=S.aplicar_ajustes) as ap:
-                t = self.chamar("mudar_opcoes", {"zonas": True, "conferir_a_cada": 15, "horario": "07:30", "aviso_para": ["ana", "Beto"], "avisar_no_celular": True})
+            with mock.patch.object(S, "apply_settings", wraps=S.apply_settings) as ap:
+                t = self.call_fn("mudar_opcoes", {"zonas": True, "conferir_a_cada": 15, "horario": "07:30", "aviso_para": ["ana", "Beto"], "avisar_no_celular": True})
             self.assertEqual(t, "Opções mudadas: zonas ligado; avisar no celular ligado; conferir as novidades a cada 15 dias; às 07:30; o aviso vai para Ana Souza, Beto.")
             ap.assert_called_once_with({"zones": True, "news_aviso": True, "news_every": 15, "news_hora": "07:30", "news_para": ["person.ana", "person.beto"]})
-            o = json.loads(self.chamar("opcoes"))
+            o = json.loads(self.call_fn("opcoes"))
             self.assertEqual((o["zonas"], o["conferir_a_cada"], o["horario"], o["aviso_para"]), (True, 15, "07:30", ["Ana Souza", "Beto"]))
-            self.assertIn("conferir as novidades só quando pedir", self.chamar("mudar_opcoes", {"conferir_a_cada": 0}))
+            self.assertIn("conferir as novidades só quando pedir", self.call_fn("mudar_opcoes", {"conferir_a_cada": 0}))
             # O Outro da tela: qualquer número de 1 a 365
-            self.assertIn("conferir as novidades a cada 10 dias", self.chamar("mudar_opcoes", {"conferir_a_cada": 10}))
-            self.assertIn("conferir as novidades todo dia", self.chamar("mudar_opcoes", {"conferir_a_cada": 1}))
-            self.assertEqual(json.loads(self.chamar("opcoes"))["conferir_a_cada"], 1)
-            for ruim in (366, -1, 2.5, "10", True):
-                self.erro("mudar_opcoes", {"conferir_a_cada": ruim}, "conferir_a_cada: de 1 a 365 dias (0: só quando pedir).")
-            self.erro("mudar_opcoes", {}, "Nada a mudar")
-            self.erro("mudar_opcoes", {"zonas": "sim"}, "true ou false")
-            self.erro("mudar_opcoes", {"horario": "07:15"}, "de meia em meia hora")
-            self.erro("mudar_opcoes", {"aviso_para": ["Caio"]}, "Caio não é uma pessoa da casa. As pessoas: Ana Souza, Beto")
-            self.erro("mudar_opcoes", {"aviso_para": "Ana"}, "a lista das pessoas")
-            self.erro("mudar_opcoes", {"itens_da_casa": False, "bens": False, "consumiveis": False}, "Pelo menos um fica ligado")
+            self.assertIn("conferir as novidades a cada 10 dias", self.call_fn("mudar_opcoes", {"conferir_a_cada": 10}))
+            self.assertIn("conferir as novidades todo dia", self.call_fn("mudar_opcoes", {"conferir_a_cada": 1}))
+            self.assertEqual(json.loads(self.call_fn("opcoes"))["conferir_a_cada"], 1)
+            for bad in (366, -1, 2.5, "10", True):
+                self.error("mudar_opcoes", {"conferir_a_cada": bad}, "conferir_a_cada: de 1 a 365 dias (0: só quando pedir).")
+            self.error("mudar_opcoes", {}, "Nada a mudar")
+            self.error("mudar_opcoes", {"zonas": "sim"}, "true ou false")
+            self.error("mudar_opcoes", {"horario": "07:15"}, "de meia em meia hora")
+            self.error("mudar_opcoes", {"aviso_para": ["Caio"]}, "Caio não é uma pessoa da casa. As pessoas: Ana Souza, Beto")
+            self.error("mudar_opcoes", {"aviso_para": "Ana"}, "a lista das pessoas")
+            self.error("mudar_opcoes", {"itens_da_casa": False, "bens": False, "consumiveis": False}, "Pelo menos um fica ligado")
         with mock.patch.object(S, "news_people", side_effect=OSError("fora do ar")):
-            self.assertIn('"aviso_para"', self.chamar("opcoes"))
+            self.assertIn('"aviso_para"', self.call_fn("opcoes"))
 
     def test_o_backup_sozinho(self):
         """A chave da aba Dados também pelo CorrerIA."""
-        self.assertIs(json.loads(self.chamar("opcoes"))["backup_sozinho"], True, "ligado de início")
-        self.assertIn("backup sozinho desligado", self.chamar("mudar_opcoes", {"backup_sozinho": False}))
-        self.assertIs(json.loads(self.chamar("opcoes"))["backup_sozinho"], False)
+        self.assertIs(json.loads(self.call_fn("opcoes"))["backup_sozinho"], True, "ligado de início")
+        self.assertIn("backup sozinho desligado", self.call_fn("mudar_opcoes", {"backup_sozinho": False}))
+        self.assertIs(json.loads(self.call_fn("opcoes"))["backup_sozinho"], False)
         self.assertFalse(S.backup_auto())
-        with mock.patch.object(S, "backup_olhar"):
-            self.assertIn("backup sozinho ligado", self.chamar("mudar_opcoes", {"backup_sozinho": True}))
+        with mock.patch.object(S, "backup_look"):
+            self.assertIn("backup sozinho ligado", self.call_fn("mudar_opcoes", {"backup_sozinho": True}))
         self.assertTrue(S.backup_auto())
 
     def test_backup(self):
         with mock.patch.object(S, "create_backup", return_value={"name": "inventario-2026.zip"}):
-            self.assertEqual(self.chamar("fazer_backup"), "Backup salvo em share/inventario/inventario-2026.zip.")
+            self.assertEqual(self.call_fn("fazer_backup"), "Backup salvo em share/inventario/inventario-2026.zip.")
 
 
-class AppsNovidades(Base):
+class AppsNews(Base):
     def test_listar_renomear_apagar(self):
-        self.erro("apps_novidades", {"acao": "listar"}, "")
+        self.error("apps_novidades", {"acao": "listar"}, "")
         apps = {"apps": {"com.exemplo.banco": {"nome": "Banco Exemplo"}, "com.exemplo.mapa": {"nome": "Mapa"}}, "lido": {}, "apagados": {}}
         with mock.patch.object(S, "need_apps_on"), mock.patch.object(S, "apps_enabled", return_value=True), mock.patch.object(S, "apps_read", return_value=apps), \
                 mock.patch.object(S, "app_rename") as ren, mock.patch.object(S, "app_remove") as rem:
-            self.assertEqual(self.chamar("apps_novidades", {"acao": "listar"}), "Apps acompanhados: Banco Exemplo (com.exemplo.banco); Mapa (com.exemplo.mapa)")
-            self.assertEqual(self.chamar("apps_novidades", {"acao": "renomear", "app": "mapa", "novo_nome": "Mapas"}), "Mapa agora se chama Mapas.")
+            self.assertEqual(self.call_fn("apps_novidades", {"acao": "listar"}), "Apps acompanhados: Banco Exemplo (com.exemplo.banco); Mapa (com.exemplo.mapa)")
+            self.assertEqual(self.call_fn("apps_novidades", {"acao": "renomear", "app": "mapa", "novo_nome": "Mapas"}), "Mapa agora se chama Mapas.")
             ren.assert_called_once_with({"pacote": "com.exemplo.mapa", "nome": "Mapas"})
-            self.assertEqual(self.chamar("apps_novidades", {"acao": "renomear", "app": "com.exemplo.mapa"}), "Mapa volta ao nome de antes.")
-            self.assertIn("App tirado das novidades: Banco Exemplo", self.chamar("apps_novidades", {"acao": "apagar", "app": "Banco exemplo"}))
+            self.assertEqual(self.call_fn("apps_novidades", {"acao": "renomear", "app": "com.exemplo.mapa"}), "Mapa volta ao nome de antes.")
+            self.assertIn("App tirado das novidades: Banco Exemplo", self.call_fn("apps_novidades", {"acao": "apagar", "app": "Banco exemplo"}))
             rem.assert_called_once_with("com.exemplo.banco")
-            self.erro("apps_novidades", {"acao": "apagar", "app": "Nada"}, "App não encontrado: Nada")
-            self.erro("apps_novidades", {"acao": "trocar", "app": "Mapa"}, "listar, renomear ou apagar")
+            self.error("apps_novidades", {"acao": "apagar", "app": "Nada"}, "App não encontrado: Nada")
+            self.error("apps_novidades", {"acao": "trocar", "app": "Mapa"}, "listar, renomear, apagar, sensores, usar_sensor ou tirar_sensor")
         with mock.patch.object(S, "need_apps_on"), mock.patch.object(S, "apps_enabled", return_value=True), mock.patch.object(S, "apps_read", return_value={"apps": {}, "lido": {}, "apagados": {}}):
-            self.assertEqual(self.chamar("apps_novidades", {"acao": "listar"}), "Nenhum app acompanhado ainda.")
+            self.assertEqual(self.call_fn("apps_novidades", {"acao": "listar"}), "Nenhum app acompanhado ainda.")

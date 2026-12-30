@@ -3,10 +3,10 @@ import "../src/shared/ha-theme.js";
 import "../src/shared/text-areas.js";
 import "../src/core/resolvia-panel.js";
 import { opening } from "../src/shared/opening.js";
-import { tecladoCalmo } from "../src/shared/phone-keyboard.js";
+import { calmKeyboard } from "../src/shared/phone-keyboard.js";
 import { createMockHass } from "./mock-hass.js";
 
-tecladoCalmo(); // no celular, nada abre o teclado sozinho, como no módulo
+calmKeyboard(); // no celular, nada abre o teclado sozinho, como no módulo
 
 const el = document.createElement("resolvia-panel");
 el.panel = { url_path: "resolvia", title: "ResolvIA" };

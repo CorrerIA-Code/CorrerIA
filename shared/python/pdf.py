@@ -34,99 +34,99 @@ _EXTRA = {"·": 278, "…": 1000, "—": 1000, "–": 556, "º": 365, "ª": 370,
 _SYMBOL = {"→": (174, 987), "←": (172, 987), "↑": (173, 603), "↓": (175, 603), "↔": (171, 1042), "≥": (179, 549), "≤": (163, 549),
            "≠": (185, 549), "∞": (165, 713)}
 # o que nenhuma das duas tem, trocado por um parecido (o sinal de menos e o "aproximadamente" dos rótulos do app)
-_TROCAS = str.maketrans({**{i: " " for i in range(32)}, "−": "–", "≈": "~", "‐": "-", "‑": "-", "⁄": "/", "′": "'", "″": '"',
+_SWAPS = str.maketrans({**{i: " " for i in range(32)}, "−": "–", "≈": "~", "‐": "-", "‑": "-", "⁄": "/", "′": "'", "″": '"',
                          "⋯": "…", "‣": "•", "◦": "•", "▪": "•", "●": "•", "\xad": None})
-_TEM = frozenset(bytes([*range(32, 127), *range(128, 256)]).decode("cp1252", "ignore")) | set(_SYMBOL)
-_SEM_LETRA = {"So", "Sk", "Mn", "Me", "Cf", "Cc", "Cs", "Co", "Cn"}  # o emoji, os desenhos e as marcas que não aparecem
+_HAS = frozenset(bytes([*range(32, 127), *range(128, 256)]).decode("cp1252", "ignore")) | set(_SYMBOL)
+_NO_LETTER = {"So", "Sk", "Mn", "Me", "Cf", "Cc", "Cs", "Co", "Cn"}  # o emoji, os desenhos e as marcas que não aparecem
 
 
-def legivel(texto):
+def readable(text):
     """O texto como o PDF consegue escrever: o sinal sem letra vira um parecido, a letra de fora perde o enfeite («ș» vira
     «s») e o emoji sai com o espaço dele. O "?" fica só para a letra que não tem parecido (a de outro alfabeto)."""
-    t = unicodedata.normalize("NFC", str(texto)).translate(_TROCAS)
-    if _TEM.issuperset(t):
+    t = unicodedata.normalize("NFC", str(text)).translate(_SWAPS)
+    if _HAS.issuperset(t):
         return t
-    letras = []
+    letters = []
     for c in t:
-        if c not in _TEM:
-            b = "".join(x for x in unicodedata.normalize("NFKD", c).translate(_TROCAS) if not unicodedata.combining(x))
-            if b and _TEM.issuperset(b):
+        if c not in _HAS:
+            b = "".join(x for x in unicodedata.normalize("NFKD", c).translate(_SWAPS) if not unicodedata.combining(x))
+            if b and _HAS.issuperset(b):
                 c = b
             else:
-                c = "\0" if unicodedata.category(c) in _SEM_LETRA else "?"  # "\0": o lugar do que sai
-        letras.append(c)
+                c = "\0" if unicodedata.category(c) in _NO_LETTER else "?"  # "\0": o lugar do que sai
+        letters.append(c)
 
-    def espaco(m):  # entre duas palavras fica um espaço; no começo e no fim do texto, nenhum
-        meio = 0 < m.start() and m.end() < len(m.string)
-        return " " if m[1] and m[2] or meio and (m[1] or m[2]) else ""
-    return re.sub(r"( ?)\0(?:[\0 ]*\0)?( ?)", espaco, "".join(letras))
+    def space(m):  # entre duas palavras fica um espaço; no começo e no fim do texto, nenhum
+        middle = 0 < m.start() and m.end() < len(m.string)
+        return " " if m[1] and m[2] or middle and (m[1] or m[2]) else ""
+    return re.sub(r"( ?)\0(?:[\0 ]*\0)?( ?)", space, "".join(letters))
 
 
-def largura(texto, tam, negrito=False):
+def width(text, size, bold=False):
     """Largura do texto em pontos."""
     t = 0
-    for c in legivel(texto):
+    for c in readable(text):
         o = ord(c)
         if 32 <= o <= 126:
-            t += _W[negrito][o - 32]
+            t += _W[bold][o - 32]
         elif c in _EXTRA:
             t += _EXTRA[c]
         elif c in _SYMBOL:
             t += _SYMBOL[c][1]
         else:  # letra acentuada: a largura da letra sem acento
             b = unicodedata.normalize("NFD", c)[:1]
-            t += _W[negrito][ord(b) - 32] if b and 32 <= ord(b) <= 126 else 556
-    return t * tam / 1000
+            t += _W[bold][ord(b) - 32] if b and 32 <= ord(b) <= 126 else 556
+    return t * size / 1000
 
 
-def cortar(texto, larg, tam, negrito=False):
+def cut(text, wid, size, bold=False):
     """O texto inteiro se couber; senão, cortado com "…"."""
-    texto = str(texto)
-    if largura(texto, tam, negrito) <= larg:
-        return texto
-    while texto and largura(texto + "…", tam, negrito) > larg:
-        texto = texto[:-1]
-    return texto.rstrip() + "…"
+    text = str(text)
+    if width(text, size, bold) <= wid:
+        return text
+    while text and width(text + "…", size, bold) > wid:
+        text = text[:-1]
+    return text.rstrip() + "…"
 
 
-def quebrar(texto, larg, tam, negrito=False):
+def break_text(text, wid, size, bold=False):
     """O texto em linhas que cabem na largura (quebra nos espaços)."""
-    linhas = []
-    for par in str(texto).split("\n"):
-        atual = ""
-        for p in par.split(" "):
-            tenta = (atual + " " + p).strip()
-            if atual and largura(tenta, tam, negrito) > larg:
-                linhas.append(atual)
-                atual = p
+    rows = []
+    for pair in str(text).split("\n"):
+        current = ""
+        for p in pair.split(" "):
+            tries_to = (current + " " + p).strip()
+            if current and width(tries_to, size, bold) > wid:
+                rows.append(current)
+                current = p
             else:
-                atual = tenta
-        linhas.append(atual)
-    return linhas
+                current = tries_to
+        rows.append(current)
+    return rows
 
 
-def jpeg_info(dados):
+def jpeg_info(data):
     """(largura, altura, componentes) de um JPG, ou None se não for um."""
-    if not dados or dados[:2] != b"\xff\xd8":
+    if not data or data[:2] != b"\xff\xd8":
         return None
-    i, n = 2, len(dados)
+    i, n = 2, len(data)
     while i + 9 < n:
-        if dados[i] != 0xFF:
+        if data[i] != 0xFF:
             i += 1
             continue
-        m = dados[i + 1]
+        m = data[i + 1]
         if m in (0xD8, 0x01) or 0xD0 <= m <= 0xD7 or m == 0xFF:
             i += 1 if m == 0xFF else 2
             continue
-        tam = int.from_bytes(dados[i + 2:i + 4], "big")
+        size = int.from_bytes(data[i + 2:i + 4], "big")
         if 0xC0 <= m <= 0xCF and m not in (0xC4, 0xC8, 0xCC):
-            alt, larg, comp = int.from_bytes(dados[i + 5:i + 7], "big"), int.from_bytes(dados[i + 7:i + 9], "big"), dados[i + 9]
-            return (larg, alt, comp) if larg and alt and comp in (1, 3, 4) else None
-        i += 2 + tam
+            alt, wid, comp = int.from_bytes(data[i + 5:i + 7], "big"), int.from_bytes(data[i + 7:i + 9], "big"), data[i + 9]
+            return (wid, alt, comp) if wid and alt and comp in (1, 3, 4) else None
+        i += 2 + size
     return None
 
 
-def cor_rgb(hexa):
+def rgb_color(hexa):
     h = str(hexa or "").lstrip("#")
     if len(h) != 6:
         return (0, 0, 0)
@@ -136,8 +136,8 @@ def cor_rgb(hexa):
         return (0, 0, 0)
 
 
-def _texto_pdf(s):
-    b = legivel(s).encode("cp1252", "replace")
+def _text_of_pdf(s):
+    b = readable(s).encode("cp1252", "replace")
     return b.replace(b"\\", b"\\\\").replace(b"(", b"\\(").replace(b")", b"\\)")
 
 
@@ -145,18 +145,18 @@ def _texto_pdf(s):
 # rect (com os cantos), line, polyline e polygon; a forma com fill fica cheia, com stroke="none" sem o traço.
 _SVG_NUM = re.compile(r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")
 _SVG_CMD = re.compile(r"([MmLlHhVvCcSsQqTtAaZz])([^MmLlHhVvCcSsQqTtAaZz]*)")
-_SVG_ATR = re.compile(r'([a-zA-Z][\w-]*)\s*=\s*"([^"]*)"')
+_SVG_ATTR = re.compile(r'([a-zA-Z][\w-]*)\s*=\s*"([^"]*)"')
 _SVG_TAG = re.compile(r"<(path|circle|rect|line|polyline|polygon|ellipse)\b([^>]*)/?>")
 
 
-def _arco_svg(x1, y1, rx, ry, rot, grande, horario, x2, y2):
+def _arc_svg(x1, y1, rx, ry, label_text, big, schedule, x2, y2):
     """Um arco elíptico do SVG em curvas de Bézier cúbicas: [(c1x, c1y, c2x, c2y, x, y)]."""
     if (x1, y1) == (x2, y2):
         return []
     if rx == 0 or ry == 0:
         return [(x1, y1, x2, y2, x2, y2)]
     rx, ry = abs(rx), abs(ry)
-    fi = math.radians(rot % 360)
+    fi = math.radians(label_text % 360)
     cf, sf = math.cos(fi), math.sin(fi)
     dx, dy = (x1 - x2) / 2, (y1 - y2) / 2
     x1p, y1p = cf * dx + sf * dy, -sf * dx + cf * dy
@@ -167,7 +167,7 @@ def _arco_svg(x1, y1, rx, ry, rot, grande, horario, x2, y2):
     num = rx * rx * ry * ry - rx * rx * y1p * y1p - ry * ry * x1p * x1p
     den = rx * rx * y1p * y1p + ry * ry * x1p * x1p
     co = math.sqrt(max(0.0, num / den)) if den else 0.0
-    if grande == horario:
+    if big == schedule:
         co = -co
     cxp, cyp = co * rx * y1p / ry, -co * ry * x1p / rx
     cx, cy = cf * cxp - sf * cyp + (x1 + x2) / 2, sf * cxp + cf * cyp + (y1 + y2) / 2
@@ -178,44 +178,44 @@ def _arco_svg(x1, y1, rx, ry, rot, grande, horario, x2, y2):
 
     t1 = ang(1, 0, (x1p - cxp) / rx, (y1p - cyp) / ry)
     dt = ang((x1p - cxp) / rx, (y1p - cyp) / ry, (-x1p - cxp) / rx, (-y1p - cyp) / ry)
-    if not horario and dt > 0:
+    if not schedule and dt > 0:
         dt -= 2 * math.pi
-    elif horario and dt < 0:
+    elif schedule and dt < 0:
         dt += 2 * math.pi
     n = max(1, math.ceil(abs(dt) / (math.pi / 2) - 1e-9))
-    passo = dt / n
-    k = 4 / 3 * math.tan(passo / 4)
+    step = dt / n
+    k = 4 / 3 * math.tan(step / 4)
     out = []
     t = t1
     for _ in range(n):
         c1, s1 = math.cos(t), math.sin(t)
-        c2, s2 = math.cos(t + passo), math.sin(t + passo)
+        c2, s2 = math.cos(t + step), math.sin(t + step)
         p = [(c1 - k * s1, s1 + k * c1), (c2 + k * s2, s2 - k * c2), (c2, s2)]
         pts = []
         for ex, ey in p:
             ex, ey = ex * rx, ey * ry
             pts += [cf * ex - sf * ey + cx, sf * ex + cf * ey + cy]
         out.append(tuple(pts))
-        t += passo
+        t += step
     return out
 
 
-def caminho_svg(d):
+def svg_path(d):
     """O d de um path do SVG em [('m'|'l'|'c'|'h', números)], tudo absoluto (Q, T, S, H, V e A viram C e L)."""
     ops, x, y, sx, sy = [], 0.0, 0.0, 0.0, 0.0
     lc = None  # o último ponto de controle (para o S e o T) e de que tipo
-    for cmd, resto in _SVG_CMD.findall(d):
-        nums = [float(n) for n in _SVG_NUM.findall(resto)]
+    for cmd, rest in _SVG_CMD.findall(d):
+        nums = [float(n) for n in _SVG_NUM.findall(rest)]
         rel = cmd.islower()
         C = cmd.upper()
         if C == "Z":
             ops.append(("h", ()))
             x, y, lc = sx, sy, None
             continue
-        tam = {"M": 2, "L": 2, "H": 1, "V": 1, "C": 6, "S": 4, "Q": 4, "T": 2, "A": 7}[C]
+        size = {"M": 2, "L": 2, "H": 1, "V": 1, "C": 6, "S": 4, "Q": 4, "T": 2, "A": 7}[C]
         prim = True
-        while len(nums) >= tam:
-            a, nums = nums[:tam], nums[tam:]
+        while len(nums) >= size:
+            a, nums = nums[:size], nums[size:]
             if C == "M":
                 nx, ny = (x + a[0], y + a[1]) if rel else (a[0], a[1])
                 if prim:
@@ -245,47 +245,47 @@ def caminho_svg(d):
             elif C in ("Q", "T"):
                 if C == "Q":
                     q = [a[i] + (x if i % 2 == 0 else y) if rel else a[i] for i in range(4)]
-                    qc, fim = (q[0], q[1]), (q[2], q[3])
+                    qc, end = (q[0], q[1]), (q[2], q[3])
                 else:
-                    fim = (x + a[0], y + a[1]) if rel else (a[0], a[1])
+                    end = (x + a[0], y + a[1]) if rel else (a[0], a[1])
                     qc = (2 * x - lc[1][0], 2 * y - lc[1][1]) if lc and lc[0] == "q" else (x, y)
                 c1 = (x + 2 / 3 * (qc[0] - x), y + 2 / 3 * (qc[1] - y))
-                c2 = (fim[0] + 2 / 3 * (qc[0] - fim[0]), fim[1] + 2 / 3 * (qc[1] - fim[1]))
-                ops.append(("c", (c1[0], c1[1], c2[0], c2[1], fim[0], fim[1])))
+                c2 = (end[0] + 2 / 3 * (qc[0] - end[0]), end[1] + 2 / 3 * (qc[1] - end[1]))
+                ops.append(("c", (c1[0], c1[1], c2[0], c2[1], end[0], end[1])))
                 lc = ("q", qc)
-                x, y = fim
+                x, y = end
             else:  # A
                 fx, fy = (x + a[5], y + a[6]) if rel else (a[5], a[6])
-                for seg in _arco_svg(x, y, a[0], a[1], a[2], bool(a[3]), bool(a[4]), fx, fy):
-                    ops.append(("c", seg))
+                for sec in _arc_svg(x, y, a[0], a[1], a[2], bool(a[3]), bool(a[4]), fx, fy):
+                    ops.append(("c", sec))
                 x, y, lc = fx, fy, None
             prim = False
             if C == "M":
                 C = "L"  # os pares depois do primeiro de um M são linhas
-                tam = 2
+                size = 2
     return ops
 
 
-def _circulo_svg(cx, cy, rx, ry):
+def _circle_svg(cx, cy, rx, ry):
     k = 0.5523
     return [("m", (cx + rx, cy)), ("c", (cx + rx, cy + k * ry, cx + k * rx, cy + ry, cx, cy + ry)),
             ("c", (cx - k * rx, cy + ry, cx - rx, cy + k * ry, cx - rx, cy)), ("c", (cx - rx, cy - k * ry, cx - k * rx, cy - ry, cx, cy - ry)),
             ("c", (cx + k * rx, cy - ry, cx + rx, cy - k * ry, cx + rx, cy)), ("h", ())]
 
 
-def formas_svg(svg):
+def svg_shapes(svg):
     """As formas de dentro de um ícone (o miolo do <svg>, ou o <svg> inteiro), na ordem: [(operações, cheia, com traço)]."""
-    lista = []
-    for tag, atrs in _SVG_TAG.findall(svg):
-        a = {k: v for k, v in _SVG_ATR.findall(atrs)}
+    item_list = []
+    for tag, attrs in _SVG_TAG.findall(svg):
+        a = {k: v for k, v in _SVG_ATTR.findall(attrs)}
         f = lambda k, p=0.0: float(a.get(k, p))
         out = []
         if tag == "path":
-            out += caminho_svg(a.get("d", ""))
+            out += svg_path(a.get("d", ""))
         elif tag == "circle":
-            out += _circulo_svg(f("cx"), f("cy"), f("r"), f("r"))
+            out += _circle_svg(f("cx"), f("cy"), f("r"), f("r"))
         elif tag == "ellipse":
-            out += _circulo_svg(f("cx"), f("cy"), f("rx"), f("ry"))
+            out += _circle_svg(f("cx"), f("cy"), f("rx"), f("ry"))
         elif tag == "line":
             out += [("m", (f("x1"), f("y1"))), ("l", (f("x2"), f("y2")))]
         elif tag in ("polyline", "polygon"):
@@ -299,87 +299,87 @@ def formas_svg(svg):
             if r:
                 d = (f"M{x + r} {y}H{x + w - r}A{r} {r} 0 0 1 {x + w} {y + r}V{y + h - r}A{r} {r} 0 0 1 {x + w - r} {y + h}"
                      f"H{x + r}A{r} {r} 0 0 1 {x} {y + h - r}V{y + r}A{r} {r} 0 0 1 {x + r} {y}Z")
-                out += caminho_svg(d)
+                out += svg_path(d)
             else:
                 out += [("m", (x, y)), ("l", (x + w, y)), ("l", (x + w, y + h)), ("l", (x, y + h)), ("h", ())]
-        cheia = a.get("fill", "none") not in ("none", "")
-        lista.append((out, cheia, a.get("stroke", "") != "none"))
-    return lista
+        full_screen = a.get("fill", "none") not in ("none", "")
+        item_list.append((out, full_screen, a.get("stroke", "") != "none"))
+    return item_list
 
 
-class Documento:
+class Document:
     """Páginas A4 (em pé ou deitadas). As posições são em pontos, com y contado de cima para baixo (como numa tela)."""
 
-    def __init__(self, titulo="", autor="GerencIA", deitada=False):
-        self.titulo, self.autor = titulo, autor
-        self.tamanho = (A4[1], A4[0]) if deitada else A4
-        self.paginas = []
-        self.imagens = []  # (bytes do JPG, (largura, altura, componentes)), na ordem: /Im1, /Im2...
+    def __init__(self, title="", author="GerencIA", horizontal=False):
+        self.title, self.author = title, author
+        self.dimension = (A4[1], A4[0]) if horizontal else A4
+        self.pages = []
+        self.image_list = []  # (bytes do JPG, (largura, altura, componentes)), na ordem: /Im1, /Im2...
         self._img_k = {}
-        self.atual = 0  # a página em que se desenha
+        self.current = 0  # a página em que se desenha
         self.tags = Tags()  # o que o leitor de tela lê
         self.tag, self.artifact, self.begin, self.end = self.tags.tag, self.tags.artifact, self.tags.begin, self.tags.end
-        self.nova_pagina()
+        self.add_new_page()
 
     @property
-    def largura_pagina(self):
-        return self.tamanho[0]
+    def page_width(self):
+        return self.dimension[0]
 
     @property
-    def altura_pagina(self):
-        return self.tamanho[1]
+    def page_height(self):
+        return self.dimension[1]
 
-    def nova_pagina(self):
-        self.paginas.append([])
+    def add_new_page(self):
+        self.pages.append([])
         self.tags.new_page()
-        self.atual = len(self.paginas) - 1
+        self.current = len(self.pages) - 1
 
-    def ir_para(self, k):
+    def go_to_pos(self, k):
         """Volta a desenhar numa página já criada (k a partir de 0), para o rodapé com "Página k de n"."""
-        self.atual = k
+        self.current = k
 
     def _op(self, s, is_text=False, tag=None):
-        self.paginas[self.atual].append(s if isinstance(s, bytes) else s.encode("ascii"))
-        self.tags.put(self.atual, is_text, tag)
+        self.pages[self.current].append(s if isinstance(s, bytes) else s.encode("ascii"))
+        self.tags.put(self.current, is_text, tag)
 
-    def texto(self, x, y, s, tam=10, negrito=False, cor=(0, 0, 0), alinhar="esquerda", espaco=0, tag=None):
+    def text(self, x, y, s, size=10, bold=False, color=(0, 0, 0), align="esquerda", space=0, tag=None):
         """y é a linha de base do texto. alinhar: esquerda, direita (x é a ponta direita) ou centro. espaco: pontos entre
         as letras (como o letter-spacing). tag: o que ele é para o leitor de tela (H1, H2, TH…); sem ela, um parágrafo."""
-        s = "" if s is None else legivel(s)
+        s = "" if s is None else readable(s)
         if not s:
             self.tags.blank_cell()
             return
-        w = largura(s, tam, negrito) + espaco * max(0, len(s) - 1)
-        if alinhar == "direita":
+        w = width(s, size, bold) + space * max(0, len(s) - 1)
+        if align == "direita":
             x -= w
-        elif alinhar == "centro":
+        elif align == "centro":
             x -= w / 2
-        r, g, b = cor
-        tc = f"{espaco:.2f} Tc " if espaco else ""
-        letra = f"/{'F2' if negrito else 'F1'} {tam:.2f} Tf"
-        partes = []
-        for sinal, cs in itertools.groupby(s, _SYMBOL.__contains__):
-            if sinal:  # a letra troca para a Symbol e volta
-                partes.append(f"/F3 {tam:.2f} Tf (".encode("ascii") + bytes(_SYMBOL[c][0] for c in cs) + f") Tj {letra}".encode("ascii"))
+        r, g, b = color
+        tc = f"{space:.2f} Tc " if space else ""
+        letter = f"/{'F2' if bold else 'F1'} {size:.2f} Tf"
+        parts = []
+        for signal, cs in itertools.groupby(s, _SYMBOL.__contains__):
+            if signal:  # a letra troca para a Symbol e volta
+                parts.append(f"/F3 {size:.2f} Tf (".encode("ascii") + bytes(_SYMBOL[c][0] for c in cs) + f") Tj {letter}".encode("ascii"))
             else:
-                partes.append(b"(" + _texto_pdf("".join(cs)) + b") Tj")
-        op = (f"BT {letra} {tc}{r:.3f} {g:.3f} {b:.3f} rg {x:.2f} {self.tamanho[1] - y:.2f} Td ".encode("ascii") + b" ".join(partes) + b" ET")
+                parts.append(b"(" + _text_of_pdf("".join(cs)) + b") Tj")
+        op = (f"BT {letter} {tc}{r:.3f} {g:.3f} {b:.3f} rg {x:.2f} {self.dimension[1] - y:.2f} Td ".encode("ascii") + b" ".join(parts) + b" ET")
         # o espaço entre as letras fica no estado gráfico: q … Q o devolve para os próximos textos
-        self._op(b"q " + op + b" Q" if espaco else op, True, tag)
+        self._op(b"q " + op + b" Q" if space else op, True, tag)
 
-    def linha(self, x1, y1, x2, y2, cor=(0, 0, 0), esp=0.5):
-        r, g, b = cor
-        self._op(f"{r:.3f} {g:.3f} {b:.3f} RG {esp:.2f} w {x1:.2f} {self.tamanho[1] - y1:.2f} m {x2:.2f} {self.tamanho[1] - y2:.2f} l S")
+    def row(self, x1, y1, x2, y2, color=(0, 0, 0), esp=0.5):
+        r, g, b = color
+        self._op(f"{r:.3f} {g:.3f} {b:.3f} RG {esp:.2f} w {x1:.2f} {self.dimension[1] - y1:.2f} m {x2:.2f} {self.dimension[1] - y2:.2f} l S")
 
-    def retangulo(self, x, y, w, h, borda=None, fundo=None, esp=0.6, raio=0):
+    def rectangle(self, x, y, w, h, border=None, background=None, esp=0.6, radius=0):
         """Retângulo com o canto de cima à esquerda em (x, y); raio arredonda os cantos."""
         ops = []
-        if fundo:
-            ops.append("{:.3f} {:.3f} {:.3f} rg".format(*fundo))
-        if borda:
-            ops.append("{:.3f} {:.3f} {:.3f} RG {:.2f} w".format(*borda, esp))
-        b = self.tamanho[1] - y - h  # a base, contada de baixo (como o PDF conta)
-        r = max(0, min(raio, w / 2, h / 2))
+        if background:
+            ops.append("{:.3f} {:.3f} {:.3f} rg".format(*background))
+        if border:
+            ops.append("{:.3f} {:.3f} {:.3f} RG {:.2f} w".format(*border, esp))
+        b = self.dimension[1] - y - h  # a base, contada de baixo (como o PDF conta)
+        r = max(0, min(radius, w / 2, h / 2))
         if r:
             k = r * 0.5523  # o arco de um quarto de círculo em curva de Bézier
             ops.append(" ".join([
@@ -390,12 +390,12 @@ class Documento:
                 f"{x:.2f} {b + r - k:.2f} {x + r - k:.2f} {b:.2f} {x + r:.2f} {b:.2f} c", "h"]))
         else:
             ops.append(f"{x:.2f} {b:.2f} {w:.2f} {h:.2f} re")
-        ops.append("B" if fundo and borda else "f" if fundo else "S")
+        ops.append("B" if background and border else "f" if background else "S")
         self._op(" ".join(ops))
 
-    def _caminho_ret(self, x, y, w, h, raio):
-        b = self.tamanho[1] - y - h
-        r = max(0, min(raio, w / 2, h / 2))
+    def _rect_path(self, x, y, w, h, radius):
+        b = self.dimension[1] - y - h
+        r = max(0, min(radius, w / 2, h / 2))
         if not r:
             return f"{x:.2f} {b:.2f} {w:.2f} {h:.2f} re"
         k = r * 0.5523
@@ -406,55 +406,55 @@ class Documento:
             f"{x + r - k:.2f} {b + h:.2f} {x:.2f} {b + h - r + k:.2f} {x:.2f} {b + h - r:.2f} c", f"{x:.2f} {b + r:.2f} l",
             f"{x:.2f} {b + r - k:.2f} {x + r - k:.2f} {b:.2f} {x + r:.2f} {b:.2f} c", "h"])
 
-    def imagem(self, x, y, w, h, jpg, raio=0):
+    def image(self, x, y, w, h, jpg, radius=0):
         """Uma foto JPG na caixa (x, y, w, h), cobrindo a caixa toda (cortada no meio, como object-fit: cover), com os
         cantos arredondados por raio. Devolve False se não for um JPG."""
         info = jpeg_info(jpg)
         if not info:
             return False
-        chave = hashlib.sha1(jpg).hexdigest()
-        if chave not in self._img_k:
-            self.imagens.append((jpg, info))
-            self._img_k[chave] = len(self.imagens)
-        k = self._img_k[chave]
+        key = hashlib.sha1(jpg).hexdigest()
+        if key not in self._img_k:
+            self.image_list.append((jpg, info))
+            self._img_k[key] = len(self.image_list)
+        k = self._img_k[key]
         iw, ih = info[0], info[1]
         esc = max(w / iw, h / ih)
         dw, dh = iw * esc, ih * esc
         dx, dy = x + (w - dw) / 2, y + (h - dh) / 2
-        self._op(f"q {self._caminho_ret(x, y, w, h, raio)} W n {dw:.2f} 0 0 {dh:.2f} {dx:.2f} {self.tamanho[1] - dy - dh:.2f} cm /Im{k} Do Q")
+        self._op(f"q {self._rect_path(x, y, w, h, radius)} W n {dw:.2f} 0 0 {dh:.2f} {dx:.2f} {self.dimension[1] - dy - dh:.2f} cm /Im{k} Do Q")
         return True
 
-    def poligono(self, pontos, fundo=(0, 0, 0)):
+    def polygon(self, point_list, background=(0, 0, 0)):
         """Uma figura cheia pelos pontos [(x, y),...] (y de cima para baixo), como o raio do CorrerIA."""
-        if len(pontos) < 3:
+        if len(point_list) < 3:
             return
-        alt = self.tamanho[1]
-        caminho = " ".join(f"{x:.2f} {alt - y:.2f} {'m' if k == 0 else 'l'}" for k, (x, y) in enumerate(pontos))
-        self._op("{:.3f} {:.3f} {:.3f} rg ".format(*fundo) + caminho + " h f")
+        alt = self.dimension[1]
+        full_path = " ".join(f"{x:.2f} {alt - y:.2f} {'m' if k == 0 else 'l'}" for k, (x, y) in enumerate(point_list))
+        self._op("{:.3f} {:.3f} {:.3f} rg ".format(*background) + full_path + " h f")
 
-    def icone(self, x, y, tam, svg, cor=(0, 0, 0), esp=2.0):
+    def icon_name(self, x, y, size, svg, color=(0, 0, 0), esp=2.0):
         """Um ícone de 24 x 24 (o miolo do <svg>, como o da tela) na caixa (x, y, tam, tam), com o traço de esp (na escala
         do ícone, como o stroke-width), as pontas e as juntas redondas."""
-        s, (r, g, b) = tam / 24, cor
-        partes = [f"q {s:.4f} 0 0 {-s:.4f} {x:.2f} {self.tamanho[1] - y:.2f} cm {r:.3f} {g:.3f} {b:.3f} RG {r:.3f} {g:.3f} {b:.3f} rg {esp:.2f} w 1 J 1 j"]
-        for ops, cheia, traco in formas_svg(svg):
-            if not ops or not (cheia or traco):
+        s, (r, g, b) = size / 24, color
+        parts = [f"q {s:.4f} 0 0 {-s:.4f} {x:.2f} {self.dimension[1] - y:.2f} cm {r:.3f} {g:.3f} {b:.3f} RG {r:.3f} {g:.3f} {b:.3f} rg {esp:.2f} w 1 J 1 j"]
+        for ops, full_screen, dash in svg_shapes(svg):
+            if not ops or not (full_screen or dash):
                 continue
             for op, v in ops:
-                partes.append("h" if op == "h" else " ".join(f"{n:.3f}".rstrip("0").rstrip(".") for n in v) + " " + op)
-            partes.append("B" if cheia and traco else "f" if cheia else "S")
-        self._op(" ".join([*partes, "Q"]))
+                parts.append("h" if op == "h" else " ".join(f"{n:.3f}".rstrip("0").rstrip(".") for n in v) + " " + op)
+            parts.append("B" if full_screen and dash else "f" if full_screen else "S")
+        self._op(" ".join([*parts, "Q"]))
 
-    def icone_quadro(self, x, y, lado, svg, cor, fundo):
+    def board_icon(self, x, y, side, svg, color, background):
         """O ícone num quadrado de cantos redondos (o dos cartões e das seções da tela): o fundo claro e o ícone na cor."""
-        self.retangulo(x, y, lado, lado, fundo=fundo, raio=lado * 0.27)
-        self.icone(x + lado * 0.2, y + lado * 0.2, lado * 0.6, svg, cor, 2.2)
+        self.rectangle(x, y, side, side, background=background, radius=side * 0.27)
+        self.icon_name(x + side * 0.2, y + side * 0.2, side * 0.6, svg, color, 2.2)
 
     def bytes(self):
         objs = []  # objetos na ordem: 1 catálogo, 2 páginas, 3 a 5 fontes, depois (página, conteúdo) de cada página
 
-        def obj(conteudo):
-            objs.append(conteudo)
+        def obj(content):
+            objs.append(content)
             return len(objs)
 
         obj(b"")  # o catálogo, preenchido depois
@@ -463,24 +463,24 @@ class Documento:
         f2 = obj(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>")
         f3 = obj(b"<< /Type /Font /Subtype /Type1 /BaseFont /Symbol >>")
         imgs = []
-        for jpg, (iw, ih, comp) in self.imagens:
+        for jpg, (iw, ih, comp) in self.image_list:
             cs = {1: "/DeviceGray", 3: "/DeviceRGB", 4: "/DeviceCMYK /Decode [1 0 1 0 1 0 1 0]"}[comp]
             imgs.append(obj(("<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace %s /BitsPerComponent 8 /Filter /DCTDecode /Length %d >>\nstream\n"
                              % (iw, ih, cs, len(jpg))).encode("ascii") + jpg + b"\nendstream"))
         xobj = (" /XObject << " + " ".join(f"/Im{k + 1} {n} 0 R" for k, n in enumerate(imgs)) + " >>") if imgs else ""
         kids = []
-        for k, ops in enumerate(self.paginas):
-            dados = zlib.compress(self.tags.content(k, ops))
-            c = obj(b"<< /Length %d /Filter /FlateDecode >>\nstream\n" % len(dados) + dados + b"\nendstream")
+        for k, ops in enumerate(self.pages):
+            data = zlib.compress(self.tags.content(k, ops))
+            c = obj(b"<< /Length %d /Filter /FlateDecode >>\nstream\n" % len(data) + data + b"\nendstream")
             p = obj(("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %.2f %.2f] /Resources << /Font << /F1 %d 0 R /F2 %d 0 R /F3 %d 0 R >>%s >> /Contents %d 0 R /StructParents %d /Tabs /S >>"
-                     % (self.tamanho[0], self.tamanho[1], f1, f2, f3, xobj, c, k)).encode("ascii"))
+                     % (self.dimension[0], self.dimension[1], f1, f2, f3, xobj, c, k)).encode("ascii"))
             kids.append(p)
         objs[1] = ("<< /Type /Pages /Kids [%s] /Count %d >>" % (" ".join(f"{k} 0 R" for k in kids), len(kids))).encode("ascii")
 
-        def fill(number, conteudo):
-            objs[number - 1] = conteudo
+        def fill(number, content):
+            objs[number - 1] = content
         fill(1, catalog(self.tags.write(lambda: obj(b""), fill, kids)))
-        info = obj(b"<< /Title (" + _texto_pdf(self.titulo) + b") /Producer (" + _texto_pdf(self.autor) + b") >>")
+        info = obj(b"<< /Title (" + _text_of_pdf(self.title) + b") /Producer (" + _text_of_pdf(self.author) + b") >>")
 
         out = bytearray(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
         pos = []

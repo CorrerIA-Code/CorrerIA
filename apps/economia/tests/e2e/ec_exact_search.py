@@ -5,44 +5,44 @@ import asyncio
 
 from playwright.async_api import async_playwright
 
-from fake_api import URL, ApiFalsa
-from base_e2e import check, espera, pagina, resumo, shot
+from fake_api import URL, FakeApi
+from base_e2e import check, waits, page, summary, shot
 
-DESINF, SABAO, LEITE = "Desinfetante Serra Azul 360 ml", "Sabao em po Brilhex 1 kg", "Leite Vaca Feliz 1 L"
-AZEITE, CHA = "Azeite Serra Azul 500 ml", "Cha Flor 100 g"
+DISINFECTANT, SOAP, MILK = "Desinfetante Serra Azul 360 ml", "Sabao em po Brilhex 1 kg", "Leite Vaca Feliz 1 L"
+OLIVE_OIL, TEA = "Azeite Serra Azul 500 ml", "Cha Flor 100 g"
 
 
-def item(nome):
-    return "#wish li.item[data-k=\"" + nome.lower() + "\"]"
+def item(name):
+    return "#wish li.item[data-k=\"" + name.lower() + "\"]"
 
 
 async def main():
     async with async_playwright() as p:
-        api = ApiFalsa("vazio")
-        api.estado["config"]["lista"] += [{"produto": n, "compras": []} for n in (DESINF, SABAO, LEITE, AZEITE, CHA)]
-        api.estado["ofertas"]["lista"] += [
-            {"produto": DESINF, "base": {"quantidade": 0.36, "unidade": "L"}, "a_parte": {"shopee": "tamanho"},
+        api = FakeApi("vazio")
+        api.state["config"]["lista"] += [{"produto": n, "compras": []} for n in (DISINFECTANT, SOAP, MILK, OLIVE_OIL, TEA)]
+        api.state["ofertas"]["lista"] += [
+            {"produto": DISINFECTANT, "base": {"quantidade": 0.36, "unidade": "L"}, "a_parte": {"shopee": "tamanho"},
              "precos": {"sol": 9.9, "lua": 10.5, "shopee": {"preco": 38.99, "frete": None, "carrinho": True}}},
-            {"produto": SABAO, "base": {"quantidade": 1, "unidade": "kg"}, "precos": {"serra": 39.9}},
-            {"produto": LEITE, "base": {"quantidade": 1, "unidade": "L"}, "a_parte": {"mercadolivre": "kit"},
+            {"produto": SOAP, "base": {"quantidade": 1, "unidade": "kg"}, "precos": {"serra": 39.9}},
+            {"produto": MILK, "base": {"quantidade": 1, "unidade": "L"}, "a_parte": {"mercadolivre": "kit"},
              "precos": {"sol": 4.49, "lua": 4.59, "mercadolivre": {"preco": 30.31, "frete": 0}}},
-            {"produto": AZEITE, "base": {"quantidade": 0.5, "unidade": "L"}, "a_parte": {"lua": "baixo"}, "precos": {"sol": 39.9, "lua": 3.99}},
-            {"produto": CHA, "base": {"quantidade": 0.1, "unidade": "kg"}, "a_parte": {"sol": "confira"}, "precos": {"sol": 39.9, "lua": 7.9}}]
-        api.estado["parecidos"] = {SABAO.lower(): ["Mercado Serra"]}
-        api.estado["procurados"] = {
-            DESINF.lower(): {"achou": ["Mercado Sol", "Mercado Lua"], "nada": ["Shopee"], "falhou": ["Mercado Serra"], "ia": {"mkts": ["Mercado Livre", "Amazon"], "estado": "ok"}},
-            SABAO.lower(): {"achou": ["Mercado Serra"], "nada": ["Mercado Sol"], "falhou": [], "ia": {"mkts": [], "estado": "sem_online"}},
-            LEITE.lower(): {"achou": ["Mercado Sol", "Mercado Lua"], "nada": [], "falhou": [], "ia": {"mkts": ["Mercado Livre"], "estado": "falhou"}},
-            AZEITE.lower(): {"achou": ["Mercado Sol", "Mercado Livre"], "nada": ["Amazon"], "falhou": [], "ia": {"mkts": [], "estado": "pela_api"}},
-            CHA.lower(): {"achou": ["Mercado Lua"], "nada": [], "falhou": [], "ia": {"mkts": [], "estado": "nenhuma"}}}
-        b, pg = await pagina(p, escuro=False, abertos=True)
-        erros = []
-        pg.on("pageerror", lambda e: erros.append(str(e)))
-        await pg.context.route(URL + "**", api.servir)
+            {"produto": OLIVE_OIL, "base": {"quantidade": 0.5, "unidade": "L"}, "a_parte": {"lua": "baixo"}, "precos": {"sol": 39.9, "lua": 3.99}},
+            {"produto": TEA, "base": {"quantidade": 0.1, "unidade": "kg"}, "a_parte": {"sol": "confira"}, "precos": {"sol": 39.9, "lua": 7.9}}]
+        api.state["parecidos"] = {SOAP.lower(): ["Mercado Serra"]}
+        api.state["procurados"] = {
+            DISINFECTANT.lower(): {"achou": ["Mercado Sol", "Mercado Lua"], "nada": ["Shopee"], "falhou": ["Mercado Serra"], "ia": {"mkts": ["Mercado Livre", "Amazon"], "estado": "ok"}},
+            SOAP.lower(): {"achou": ["Mercado Serra"], "nada": ["Mercado Sol"], "falhou": [], "ia": {"mkts": [], "estado": "sem_online"}},
+            MILK.lower(): {"achou": ["Mercado Sol", "Mercado Lua"], "nada": [], "falhou": [], "ia": {"mkts": ["Mercado Livre"], "estado": "falhou"}},
+            OLIVE_OIL.lower(): {"achou": ["Mercado Sol", "Mercado Livre"], "nada": ["Amazon"], "falhou": [], "ia": {"mkts": [], "estado": "pela_api"}},
+            TEA.lower(): {"achou": ["Mercado Lua"], "nada": [], "falhou": [], "ia": {"mkts": [], "estado": "nenhuma"}}}
+        b, pg = await page(p, dark_tone=False, open_items=True)
+        errors = []
+        pg.on("pageerror", lambda e: errors.append(str(e)))
+        await pg.context.route(URL + "**", api.serve)
         await pg.goto(URL)
-        await espera(pg, "() => document.querySelectorAll('#wish li.item').length > 0")
+        await waits(pg, "() => document.querySelectorAll('#wish li.item').length > 0")
 
-        d = pg.locator(item(DESINF))
+        d = pg.locator(item(DISINFECTANT))
         best = await d.locator(".i-best").first.text_content()
         check("Mais barato" in best and "9,90" in best, f"o mais barato é o do tamanho certo ({best.strip()[:60]})")
         ap = await d.locator(".i-aparte").text_content()
@@ -61,45 +61,45 @@ async def main():
         await d.scroll_into_view_if_needed()
         await shot(pg, "busca-certa-aparte")
 
-        s = pg.locator(item(SABAO))
+        s = pg.locator(item(SOAP))
         best = await s.locator(".i-best").first.text_content()
         check("Parecido" in best and "Mais barato" not in best, f"só o parecido: sem o «Mais barato» ({best.strip()[:50]})")
         proc = await s.locator(".i-procurado").text_content()
         check(proc.endswith("Mercado Serra, Mercado Sol (nada) · online pela IA: desligado (Mais › Lojas)"), f"o procurado sem o online ({proc})")
 
-        l = pg.locator(item(LEITE))
+        l = pg.locator(item(MILK))
         ap = await l.locator(".i-aparte").text_content()
         check("Mercado Livre" in ap and "pode ser um kit" in ap, f"o kit à parte ({ap.strip()})")
         check((await l.locator(".i-procurado").text_content()).endswith("· a IA não respondeu"), "a IA não respondeu")
         # As lojas online todas pela API não são «a IA desligada», e nenhuma marcada diz isso
-        procs = [await pg.locator(item(n)).locator(".i-procurado").text_content() for n in (AZEITE, CHA)]
+        procs = [await pg.locator(item(n)).locator(".i-procurado").text_content() for n in (OLIVE_OIL, TEA)]
         check(procs == ["Mercado Sol, Mercado Livre, Amazon (nada)", "Mercado Lua · nenhuma loja online marcada (Mais › Lojas)"], f"o procurado das lojas pela API e sem nenhuma marcada ({procs})")
         # O preço baixo demais também fica à parte, com o porquê; o muito diferente do único outro pede para conferir
-        a = pg.locator(item(AZEITE))
+        a = pg.locator(item(OLIVE_OIL))
         best, ap = await a.locator(".i-best").first.text_content(), await a.locator(".i-aparte").text_content()
         check("39,90" in best and "Mercado Lua" in ap and "3,99" in ap and ap.endswith("preço baixo demais: confira na loja"), f"o preço errado não ganha ({best.strip()[:40]} | {ap.strip()})")
         await a.scroll_into_view_if_needed()
         await shot(pg, "busca-certa-baixo")
-        ap = await pg.locator(item(CHA)).locator(".i-aparte").text_content()
+        ap = await pg.locator(item(TEA)).locator(".i-aparte").text_content()
         check("Mercado Sol" in ap and ap.endswith("os preços estão muito diferentes: confira"), f"dois preços muito diferentes ({ap.strip()})")
 
         # o Buscar de novo (o data-buscapreco): os sites acharam e a IA procura no online («Buscando online…»), com os preços dos sites já na tela
-        api.respostas["POST api/marcas"] = (200, {"item": DESINF, "generico": False})
-        api.respostas["POST api/buscar-itens"] = (202, {"ok": True, "itens": {DESINF: {"estado": "buscando", "msg": ""}}})
-        api.respostas["GET api/busca"] = (200, {"rodando": True, "tipo": "itens", "fila": 0, "itens": {DESINF: {"estado": "buscando", "msg": ""}}})
-        antes = sum(1 for m, c in api.pedidos if c.startswith("api/estado"))
+        api.responses["POST api/marcas"] = (200, {"item": DISINFECTANT, "generico": False})
+        api.responses["POST api/buscar-itens"] = (202, {"ok": True, "itens": {DISINFECTANT: {"estado": "buscando", "msg": ""}}})
+        api.responses["GET api/busca"] = (200, {"rodando": True, "tipo": "itens", "fila": 0, "itens": {DISINFECTANT: {"estado": "buscando", "msg": ""}}})
+        before = sum(1 for m, c in api.requests if c.startswith("api/estado"))
         await d.locator("[data-buscapreco]").first.click()
-        await espera(pg, "() => /Buscando…/.test(document.querySelector('" + item(DESINF).replace('"', '\\"') + " [data-buscapreco]').textContent)", 6000)
-        api.respostas["GET api/busca"] = (200, {"rodando": True, "tipo": "itens", "fila": 0, "itens": {DESINF: {"estado": "buscando", "msg": "online"}}})
-        await espera(pg, "() => /Buscando online…/.test(document.querySelector('" + item(DESINF).replace('"', '\\"') + " [data-buscapreco]').textContent)", 8000)
+        await waits(pg, "() => /Buscando…/.test(document.querySelector('" + item(DISINFECTANT).replace('"', '\\"') + " [data-buscapreco]').textContent)", 6000)
+        api.responses["GET api/busca"] = (200, {"rodando": True, "tipo": "itens", "fila": 0, "itens": {DISINFECTANT: {"estado": "buscando", "msg": "online"}}})
+        await waits(pg, "() => /Buscando online…/.test(document.querySelector('" + item(DISINFECTANT).replace('"', '\\"') + " [data-buscapreco]').textContent)", 8000)
         await pg.wait_for_timeout(300)
-        depois = sum(1 for m, c in api.pedidos if c.startswith("api/estado"))
-        check(depois > antes, f"os sites acharam: a página recarrega já ({antes} → {depois})")
-        api.respostas["GET api/busca"] = (200, {"rodando": False, "tipo": "itens", "fila": 0, "itens": {DESINF: {"estado": "pronto", "msg": ""}}})
-        await espera(pg, "() => !/Buscando/.test(document.querySelector('" + item(DESINF).replace('"', '\\"') + " [data-buscapreco]').textContent)", 8000)
-        check(not erros, f"sem erro na página ({erros[:1]})")
+        after = sum(1 for m, c in api.requests if c.startswith("api/estado"))
+        check(after > before, f"os sites acharam: a página recarrega já ({before} → {after})")
+        api.responses["GET api/busca"] = (200, {"rodando": False, "tipo": "itens", "fila": 0, "itens": {DISINFECTANT: {"estado": "pronto", "msg": ""}}})
+        await waits(pg, "() => !/Buscando/.test(document.querySelector('" + item(DISINFECTANT).replace('"', '\\"') + " [data-buscapreco]').textContent)", 8000)
+        check(not errors, f"sem erro na página ({errors[:1]})")
         await b.close()
-    resumo()
+    summary()
 
 
 asyncio.run(main())

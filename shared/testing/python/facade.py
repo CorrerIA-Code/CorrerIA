@@ -13,10 +13,18 @@ class Facade(types.ModuleType):
     """Um nome igual pode ser outra coisa em outro módulo (o datetime é a classe num e o módulo no outro): vale o do primeiro que o tem, e a troca vai só
     para os que têm esse mesmo objeto. Só a função text() de um passa na frente do módulo do servidor que outro importou «as text»."""
 
+    def __getattribute__(self, name):
+        value = super().__getattribute__(name)
+        # o server.py importou o services/at_home.py: quem pede S.at_home quer a função at_home() que mora nele (o time.time() do Python, não)
+        if isinstance(value, types.ModuleType) and value in self.__dict__["_facade_modules"]:
+            return value.__dict__.get(name, value)
+        return value
+
     def _homes(self, name):
         modules = self.__dict__["_facade_modules"]
         found = [m for m in modules if name in m.__dict__]
-        if found and any(found[0].__dict__[name] is m for m in modules):
+        own = os.path.dirname(os.path.abspath(getattr(modules[0], "__file__", "") or "."))
+        if found and os.path.abspath(str(getattr(found[0].__dict__[name], "__file__", "") or os.sep)).startswith(own):  # um módulo do próprio app (import state): a coisa state() passa na frente
             found = [m for m in found if not isinstance(m.__dict__[name], types.ModuleType)] or found
         return [m for m in found if m.__dict__[name] is found[0].__dict__[name]]
 

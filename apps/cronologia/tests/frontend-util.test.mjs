@@ -47,10 +47,10 @@ describe("util: colors", () => {
 describe("util: text", () => {
   it("1.221.0 naoDeu: o quê e o porquê; sem a conexão, só a frase da família", () => {
     const e = (message, code) => Object.assign(new Error(message), { code });
-    const SEM = "Sem conexão com o Home Assistant. Tente de novo.";
-    assert.equal(U.naoDeu("Não consegui salvar", e("Esse calendário não deixa mudar eventos")), "Não consegui salvar: Esse calendário não deixa mudar eventos");
-    for (const err of [e("O Home Assistant não respondeu.", "ha_fora"), e("caiu", "disconnected"), new TypeError("Failed to fetch")]) assert.equal(U.naoDeu("Não consegui salvar", err), SEM);
-    assert.equal(U.naoDeu("Não li", e("A IA não respondeu. Tente de novo.")), "A IA não respondeu. Tente de novo.");
+    const WITHOUT = "Sem conexão com o Home Assistant. Tente de novo.";
+    assert.equal(U.failedMsg("Não consegui salvar", e("Esse calendário não deixa mudar eventos")), "Não consegui salvar: Esse calendário não deixa mudar eventos");
+    for (const err of [e("O Home Assistant não respondeu.", "ha_fora"), e("caiu", "disconnected"), new TypeError("Failed to fetch")]) assert.equal(U.failedMsg("Não consegui salvar", err), WITHOUT);
+    assert.equal(U.failedMsg("Não li", e("A IA não respondeu. Tente de novo.")), "A IA não respondeu. Tente de novo.");
   });
   it("fold drops accents and case (keeps spaces)", () => {
     assert.equal(U.fold("Ação Já "), "acao ja ");
@@ -171,7 +171,7 @@ describe("util: recurrence", () => {
       ["", "DAILY", "WEEKLY", "MONTHLY", "YEARLY"],
     );
     // No botão, as palavras da rotina, do remédio e da conta; o Não, curto; uma que não existe, o Não
-    assert.deepEqual([...U.REPEATS.map((r) => r.id), "HOURLY"].map(U.repeteNome), ["Não", "Todo dia", "Toda semana", "Todo mês", "Todo ano", "Não"]);
+    assert.deepEqual([...U.REPEATS.map((r) => r.id), "HOURLY"].map(U.repeatsName), ["Não", "Todo dia", "Toda semana", "Todo mês", "Todo ano", "Não"]);
   });
 });
 
@@ -274,11 +274,11 @@ describe("util: prepareImage (a photo shrunk before it goes to the AI)", () => {
 
 describe("util: comCada (1.219.0, o Outro do Repete)", () => {
   it("troca o «a cada»; os dias da semana ficam na mesma unidade, e o fim da repetição sempre", () => {
-    assert.equal(U.comCada("", { n: 2, unit: "semanas" }), "FREQ=WEEKLY;INTERVAL=2");
-    assert.equal(U.comCada("RRULE:FREQ=WEEKLY;INTERVAL=3;BYDAY=MO,WE;UNTIL=20261231", { n: 2, unit: "semanas" }), "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,WE;UNTIL=20261231");
-    assert.equal(U.comCada("FREQ=WEEKLY;INTERVAL=2;BYDAY=MO;COUNT=8", { n: 1, unit: "semanas" }), "FREQ=WEEKLY;BYDAY=MO;COUNT=8");
-    assert.equal(U.comCada("FREQ=WEEKLY;BYDAY=MO;UNTIL=20261231", { n: 45, unit: "dias" }), "FREQ=DAILY;INTERVAL=45;UNTIL=20261231");
-    assert.equal(U.comCada(null, { n: 1, unit: "anos" }), "FREQ=YEARLY");
+    assert.equal(U.withEach("", { n: 2, unit: "semanas" }), "FREQ=WEEKLY;INTERVAL=2");
+    assert.equal(U.withEach("RRULE:FREQ=WEEKLY;INTERVAL=3;BYDAY=MO,WE;UNTIL=20261231", { n: 2, unit: "semanas" }), "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,WE;UNTIL=20261231");
+    assert.equal(U.withEach("FREQ=WEEKLY;INTERVAL=2;BYDAY=MO;COUNT=8", { n: 1, unit: "semanas" }), "FREQ=WEEKLY;BYDAY=MO;COUNT=8");
+    assert.equal(U.withEach("FREQ=WEEKLY;BYDAY=MO;UNTIL=20261231", { n: 45, unit: "dias" }), "FREQ=DAILY;INTERVAL=45;UNTIL=20261231");
+    assert.equal(U.withEach(null, { n: 1, unit: "anos" }), "FREQ=YEARLY");
   });
 });
 
@@ -313,23 +313,23 @@ describe("util.js: os caminhos que faltavam", () => {
     assert.equal(U.firstWeekDay(undefined, [1]), undefined);
     assert.equal(U.firstWeekDay("2026-12-15", []), "2026-12-15");
     assert.equal(U.rruleLabel("FREQ=WEEKLY;BYDAY=MO,XX"), "Toda semana (seg, XX)");
-    const curtos = U.shortNames([{ id: "a" }, { id: "b", name: "Compras" }]);
-    assert.equal(curtos.size, 2);
+    const shorts = U.shortNames([{ id: "a" }, { id: "b", name: "Compras" }]);
+    assert.equal(shorts.size, 2);
   });
 });
 
 describe("util: soNumero (o campo de número é texto com inputmode=\"numeric\", sem as setas do navegador)", () => {
   it("o que não é número sai ao digitar, e o campo mostra o que ficou", () => {
     const e = { target: { value: "1a2b" } };
-    assert.equal(U.soNumero(e), "12");
+    assert.equal(U.numberOnly(e), "12");
     assert.equal(e.target.value, "12");
     const ok = { target: { value: "30" } };
-    assert.equal(U.soNumero(ok), "30");
+    assert.equal(U.numberOnly(ok), "30");
     assert.equal(ok.target.value, "30");
   });
   it("negativo: o menos na frente fica (o Outro valor do prêmio)", () => {
     const e = { target: { value: " -1a2" } };
-    assert.equal(U.soNumero(e, true), "-12");
-    assert.equal(U.soNumero({ target: { value: "-5" } }), "5", "sem o negativo, o menos sai");
+    assert.equal(U.numberOnly(e, true), "-12");
+    assert.equal(U.numberOnly({ target: { value: "-5" } }), "5", "sem o negativo, o menos sai");
   });
 });

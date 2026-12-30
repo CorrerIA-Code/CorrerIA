@@ -1,9 +1,9 @@
 // Marcar o que foi feito, e o que acompanha uma rotina.
-import { pagarCom } from "../integrations/gerencia.js";
-import { gerencia, home, ferramentas } from "../services/wiring.js";
+import { payWith } from "../integrations/gerencia.js";
+import { gerencia, home, tools } from "../services/wiring.js";
 import { isCal } from "../services/calendars.js";
 
-const GERENCIA_FECHADO = "O GerencIA não está liberado para você."; // As contas de lá
+const GERENCIA_CLOSED = "O GerencIA não está liberado para você."; // As contas de lá
 
 /** Marcar o que foi feito: as rotinas, os remédios, as contas e as manutenções. */
 export const checkRoutes = {
@@ -19,8 +19,8 @@ export const checkRoutes = {
 
   // O Ler agora da Etiqueta de encostar: a próxima que a pessoa encostar; {} quando ninguém encostou em 1 minuto
   ...Object.fromEntries(
-    ["cronologia/etiqueta/ler", "cronologia/etiqueta/parar"].map((tipo) => [
-      tipo,
+    ["cronologia/etiqueta/ler", "cronologia/etiqueta/parar"].map((kind) => [
+      kind,
       async function (id, type, msg) {
         if (typeof msg.pedido !== "string" || !/^[a-z0-9]{6,40}$/.test(msg.pedido)) return this.error(id, "invalid_format", "Pedido inválido");
         if (type === "cronologia/etiqueta/parar") return this.result(id, home.etiquetas.para(msg.pedido) || {});
@@ -62,8 +62,8 @@ export const checkRoutes = {
 
   // Mais › Rotinas › Selecionar: Alterar (quem, pontos, cômodos) ou Apagar vários de uma vez
   async "cronologia/catalog/bulk"(id, type, msg) {
-    const nome = home.personOfUser(this.user.id, this.user.name) || this.user.name || "";
-    return this.result(id, await ferramentas.lote(String(msg.acao || ""), msg.itens, { nome }));
+    const name = home.personOfUser(this.user.id, this.user.name) || this.user.name || "";
+    return this.result(id, await tools.lote(String(msg.acao || ""), msg.itens, { nome: name }));
   },
 
   async "cronologia/maint/done"(id, type, msg) {
@@ -91,19 +91,19 @@ export const checkRoutes = {
   },
 
   ...Object.fromEntries(
-    ["cronologia/contas/pagar", "cronologia/contas/desfazer"].map((tipo) => [
-      tipo,
+    ["cronologia/contas/pagar", "cronologia/contas/desfazer"].map((kind) => [
+      kind,
       async function (id, type, msg) {
-        if (!this.abre("gerencia")) return this.error(id, "gerencia_off", GERENCIA_FECHADO);
+        if (!this.abre("gerencia")) return this.error(id, "gerencia_off", GERENCIA_CLOSED);
         if (typeof msg.conta !== "string" || !msg.conta) return this.error(id, "invalid_format", "Conta inválida");
         if (type.endsWith("desfazer")) return this.result(id, await gerencia.act("desfazer", { id: msg.conta }));
-        return this.result(id, await gerencia.act("pagar", pagarCom(gerencia.state, { id: msg.conta, valor: msg.valor, data: msg.data })));
+        return this.result(id, await gerencia.act("pagar", payWith(gerencia.state, { id: msg.conta, valor: msg.valor, data: msg.data })));
       },
     ]),
   ),
 
   async "cronologia/contas/nova"(id, type, msg) {
-    if (!this.abre("gerencia")) return this.error(id, "gerencia_off", GERENCIA_FECHADO);
+    if (!this.abre("gerencia")) return this.error(id, "gerencia_off", GERENCIA_CLOSED);
     const c = msg.conta || {};
     const body = { descricao: String(c.descricao || "").slice(0, 120), valor: Number(c.valor), vencimento: String(c.vencimento || ""), repete: ["nao", "mensal", "anual", "meses"].includes(c.repete) ? c.repete : "nao" };
     // O Outro do Repete: de N em N meses (1 ano são 12), que o GerencIA guarda assim

@@ -80,6 +80,7 @@ blocks: icons.BLOCKS,
   'external-link': icons.EXTERNAL_LINK,
   'calendar-days': icons.CALENDAR_DAYS,
   'list-checks': icons.LIST_CHECKS,
+  utensils: icons.UTENSILS,
   'list-plus': icons.LIST_PLUS,  // A Lista do ResolvIA
   wallet: icons.WALLET,
   package: icons.PACKAGE,
@@ -174,8 +175,8 @@ export const ic = (n, cls = 'ic') => html`<svg class="${cls}" viewBox="0 0 24 24
 
 // tela: '' (a conversa, onde o app abre), 'mais' (o menu, como nos outros apps), 'opcoes' (Configurações) ou 'sobre'; aba: a de Configurações (fica
 // guardada neste aparelho) Opções: o Atalho no celular, como nos outros apps; só dentro do Home Assistant (fora dele, a aba some)
-export const ABAS = [['apps', 'Integrações', 'blocks'], ['whatsapp', 'WhatsApp', 'chat'], ['mcp', 'MCP', 'plug'], ['dados', 'Dados', 'archive'], ['aparencia', 'Aparência', 'palette'], ['opcoes', 'Opções', 'toggle']];
+export const TABS = [['apps', 'Integrações', 'blocks'], ['whatsapp', 'WhatsApp', 'chat'], ['mcp', 'MCP', 'plug'], ['dados', 'Dados', 'archive'], ['aparencia', 'Aparência', 'palette'], ['opcoes', 'Opções', 'toggle']];
 // Opções sempre (as conversas velhas valem em qualquer lugar)
-export const abasDe = () => ABAS;
-export const guardada = k => { try { return localStorage.getItem(k); } catch { return null; } };
-export const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch { /* sem armazenamento: só nesta vez */ } };
+export const tabsOf = () => TABS;
+export const stored = k => { try { return localStorage.getItem(k); } catch { return null; } };
+export const stash = (k, v) => { try { localStorage.setItem(k, v); } catch { /* sem armazenamento: só nesta vez */ } };

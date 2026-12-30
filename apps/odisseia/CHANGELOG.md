@@ -1,5 +1,25 @@
 # Mudanças
 
+## 0.120.10
+
+- **Livros e jogos da Amazon**: se o Google Books mudar a versão, a BrasilAPI o endereço ou a Amazon pedir outra versão do Windows, o OdisseIA segue sem esperar uma versão nova.
+- **Sensores**: ao ligar, eles voltam a aparecer no Home Assistant na hora. Desde a 0.120.7, demoravam.
+- **IA**: quando ela recusa um pedido, a tela mostra o que ela disse, sem misturar com o texto do Home Assistant.
+- **Livros**: quando o limite do Google Books acaba, a busca vai direto à Open Library por meia hora, sem perguntar ao Google a cada vez.
+- **Como configurar**: os links do quadro se leem melhor no tema claro com as cores Verde e Menta.
+
+## 0.120.9
+
+- **Streamings**: um serviço que muda de nome aparece com o novo sem esperar uma versão. O outro nome dele vem da tabela dos streamings.
+
+## 0.120.8
+
+- **Textos**: muitas frases ficaram mais curtas e dizem o que fazer. O cartão **Cotas das integrações** agora se chama **Limites das integrações**, e **Baixar banco** virou **Baixar banco de dados**.
+
+## 0.120.7
+
+- **Por dentro**: os nomes do código passaram para o inglês. Nada muda na tela nem no que está guardado.
+
 ## 0.120.6
 
 - **Telas**: os cartões que aparecem em mais de um módulo, como **IA**, **Falar** e **Exportar**, ficaram com a mesma letra, os mesmos campos e a mesma cor de fundo nos oito.

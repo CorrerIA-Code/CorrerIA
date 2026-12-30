@@ -60,11 +60,11 @@ def arrows_ok(a, tag):
     cards = [x for x in line if x["k"] == "card"]
     want = ["card", "seta"] * (len(cards) - 1) + ["card"]
     check(kinds == want, f"{tag}: an arrow between each card and the next, none at the end ({kinds})")
-    setas = [(i, x) for i, x in enumerate(line) if x["k"] == "seta"]
-    between = all(line[i - 1]["r"] <= x["l"] + 0.5 and x["r"] <= line[i + 1]["l"] + 0.5 for i, x in setas)
-    middle = all(abs(x["m"] - line[i - 1]["m"]) <= 1.5 for i, x in setas)
-    plain = all(not x["caixa"] and x["aria"] == "true" and x["w"] <= 18 for _, x in setas)
-    check(len(setas) == len(cards) - 1 and between and middle and plain, f"{tag}: the arrows between the cards, in the middle, no box ({[(round(x['l']), round(x['m'])) for _, x in setas]})")
+    arrows = [(i, x) for i, x in enumerate(line) if x["k"] == "seta"]
+    between = all(line[i - 1]["r"] <= x["l"] + 0.5 and x["r"] <= line[i + 1]["l"] + 0.5 for i, x in arrows)
+    middle = all(abs(x["m"] - line[i - 1]["m"]) <= 1.5 for i, x in arrows)
+    plain = all(not x["caixa"] and x["aria"] == "true" and x["w"] <= 18 for _, x in arrows)
+    check(len(arrows) == len(cards) - 1 and between and middle and plain, f"{tag}: the arrows between the cards, in the middle, no box ({[(round(x['l']), round(x['m'])) for _, x in arrows]})")
     check(all(x["bw"] for x in cards), f"{tag}: the time of each card is whole, never squeezed")
 
 

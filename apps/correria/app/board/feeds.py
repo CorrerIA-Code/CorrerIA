@@ -18,68 +18,68 @@ from board import screen
 
 
 # O que a ferramenta agora de cada app diz, para os quadros prontos dos apps ({app: {linhas, total}}), guardado 60 s; velho, vale o de antes enquanto
-# um fio busca de novo (o painel não espera os apps). O agora_dados (os Gráficos) também guarda aqui.
-QUADRO_APPS_SEG = 60
+# um fio busca de novo (o painel não espera os apps). O now_data (os Gráficos) também guarda aqui.
+APPS_BOARD_SEC = 60
 _apps_cache = {"t": 0.0, "v": None, "indo": False}
-QUADRO_APPS_EXEMPLO = {
+APPS_BOARD_SAMPLE = {
     "resolvia": {"linhas": [{"texto": "Trocar o filtro da água", "detalhe": "atrasada há 2 dias", "tom": "atrasado"}, {"texto": "Regar as plantas", "detalhe": "hoje"}], "total": 2},
     "gerencia": {"linhas": [{"texto": "Conta de luz", "detalhe": "R$ 182,40 · vence amanhã"}], "total": 1},
 }
 
 
-def _guardar_apps(lista, mudos):
+def _store_apps(item_list, muted_list):
     # Também o outros (sem ele, o «E mais» do Consumíveis e garantias contaria as notas e as novidades), o por_fazer, o nome e os que não
     # responderam (correria:mudos), para o Atenção agora não dizer que está tudo em dia sem eles
-    _apps_cache.update(t=time.time(), v={**{a["app"]: {k: a[k] for k in ("nome", "linhas", "total", "outros", "por_fazer") if k in a} for a in lista},
-                                         **({"correria:mudos": mudos} if mudos else {})})
+    _apps_cache.update(t=time.time(), v={**{a["app"]: {k: a[k] for k in ("nome", "linhas", "total", "outros", "por_fazer") if k in a} for a in item_list},
+                                         **({"correria:mudos": muted_list} if muted_list else {})})
 
 
-def _buscar_apps():
-    mudos = {}
+def _fetch_apps():
+    muted_list = {}
     try:
-        with apps.da_casa():
-            _guardar_apps(now.agora_apps(None, mudos=mudos)[0], mudos)
+        with apps.of_home():
+            _store_apps(now.now_apps(None, muted_list=muted_list)[0], muted_list)
     except Exception as e:  # noqa: BLE001
         settings.log(f"Quadro: o agora dos módulos não veio ({e})")
     finally:
         _apps_cache["indo"] = False
 
 
-def _so_os_que_abre(v):
+def _only_openable(v):
     """Do que ficou guardado ({app: …, correria:mudos: {app: nome}}), só os apps que quem pede abre."""
-    nao = apps.fora()
-    if not nao or not v:
+    no = apps.outside()
+    if not no or not v:
         return v
-    v = {k: x for k, x in v.items() if k not in nao}
-    mudos = {a: n for a, n in (v.pop("correria:mudos", None) or {}).items() if a not in nao}
-    return {**v, **({"correria:mudos": mudos} if mudos else {})}
+    v = {k: x for k, x in v.items() if k not in no}
+    muted_list = {a: n for a, n in (v.pop("correria:mudos", None) or {}).items() if a not in no}
+    return {**v, **({"correria:mudos": muted_list} if muted_list else {})}
 
 
-def quadro_apps():
-    return _so_os_que_abre(_quadro_apps())
+def apps_board():
+    return _only_openable(_apps_board())
 
 
-def _quadro_apps():
+def _apps_board():
     if not settings.TOKEN and settings.DEV:
-        return QUADRO_APPS_EXEMPLO
+        return APPS_BOARD_SAMPLE
     v = _apps_cache["v"]
-    if v is not None and time.time() - _apps_cache["t"] < QUADRO_APPS_SEG:
+    if v is not None and time.time() - _apps_cache["t"] < APPS_BOARD_SEC:
         return v
     if v is None:
-        _buscar_apps()
+        _fetch_apps()
         return _apps_cache["v"] or {}
     if not _apps_cache["indo"]:
         _apps_cache["indo"] = True
-        threading.Thread(target=_buscar_apps, daemon=True).start()
+        threading.Thread(target=_fetch_apps, daemon=True).start()
     return v
 
 
 # O texto das ferramentas que o Combustível (economia_combustivel) e o Saldo e mês (gerencia_resumo e gerencia_previsao_mes) leem, guardado
-# QUADRO_EXTRAS_SEG; velho, vale o de antes enquanto um fio busca de novo. Só quando o quadro está ligado; o app sem a ferramenta ou fora do ar fica
+# EXTRAS_BOARD_SEC; velho, vale o de antes enquanto um fio busca de novo. Só quando o quadro está ligado; o app sem a ferramenta ou fora do ar fica
 # sem a página.
-QUADRO_EXTRAS_SEG = 600
+EXTRAS_BOARD_SEC = 600
 _extras_cache = {}
-QUADRO_EXTRAS_EXEMPLO = {
+EXTRAS_BOARD_SAMPLE = {
     "cronologia:rotinas_esquecidas": json.dumps({"janela_dias": 120, "mais_puladas": [{"nome": "Regar as plantas", "quem": "Ana", "frequencia": "a cada 3 dias",
                                                                                        "puladas": 18, "vezes": 20, "taxa": "90%"}],
                                                  "esquecidas": [{"nome": "Limpar o filtro do ar", "frequencia": "a cada 30 dias", "atraso": "4 vezes sem fazer"}]},
@@ -107,7 +107,11 @@ QUADRO_EXTRAS_EXEMPLO = {
                            "  · Atualização, 01/12/2026: Ajustes de equilíbrio (fonte: https://example.com/b)"),
     "economia:combustivel": "Preços dos postos em Cidade Exemplo pela pesquisa semanal da ANP (nem todo posto entra toda semana):\n"
                             "Gasolina: média R$ 6,190 em 12 postos (coleta de 20/11). Os mais baratos:\n- R$ 5,990: Posto Exemplo (Rua A)\n"
-                            "Etanol: média R$ 4,390 em 9 postos (coleta de 20/11). Os mais baratos:\n- R$ 4,190: Posto Exemplo (Rua A)",
+                            "Etanol: média R$ 4,190 em 9 postos (coleta de 20/11). Os mais baratos:\n- R$ 3,990: Posto Exemplo (Rua A)\n"
+                            "Na média, o etanol custa 68% da gasolina. No carro desta casa, compensa até 70%: abasteça com etanol.",
+    "memoria:cardapio": json.dumps({"blocos": [{"bloco": "Receitas", "dias": [
+        {"dia": (datetime.now() + timedelta(days=k)).strftime("%Y-%m-%d"), "nome": ("Hoje", "Amanhã")[k] if k < 2 else catalog.DAYS[(datetime.now() + timedelta(days=k)).weekday()], "escolha": x}
+        for k, x in enumerate(("Lasanha", "Frango com legumes", "Pizza", "", "Sopa de abóbora", "Panqueca", "Feijoada"))]}]}, ensure_ascii=False),
     "gerencia:resumo": "Caixa: saldo de hoje R$ 3.240,50. Neste mês: entrou R$ 8.000,00, saiu R$ 4.759,50, a receber R$ 0,00, "
                        "a pagar R$ 1.200,00. Atrasado: R$ 0,00.",
     "gerencia:previsao_mes": "Previsão de gastos de novembro de 2026: R$ 6.300,00.",
@@ -147,33 +151,33 @@ QUADRO_EXTRAS_EXEMPLO = {
 }
 
 
-def _buscar_extra(c, a, nome, args):
-    vale = QUADRO_EXTRAS_SEG
+def _fetch_extra(c, a, name, args):
+    is_valid = EXTRAS_BOARD_SEC
     try:
         # Inteira (maximo=None): os 500 da agenda passam das 60 mil letras, e o JSON cortado no meio não se lê
-        c["v"] = str(context.APPS.usar(a, nome, args, None, "CorrerIA", timeout=15, maximo=None) or "")
+        c["v"] = str(context.APPS.use(a, name, args, None, "CorrerIA", timeout=15, maximum=None) or "")
     except Exception as e:  # noqa: BLE001 (o app fora do ar, ou sem a ferramenta)
-        settings.log(f"Quadro: {a['nome']} não respondeu ao {nome} ({e})")
+        settings.log(f"Quadro: {a['nome']} não respondeu ao {name} ({e})")
         c["v"] = c["v"] if c["v"] is not None else ""
-        vale = QUADRO_MUDO_SEG  # curto, para o quadro voltar logo que o app volte
+        is_valid = MUTED_BOARD_SEC  # curto, para o quadro voltar logo que o app volte
     finally:
-        c["t"], c["indo"] = time.time() - QUADRO_EXTRAS_SEG + vale, False
+        c["t"], c["indo"] = time.time() - EXTRAS_BOARD_SEC + is_valid, False
 
 
-# Rondas para fazer: as atrasadas que o conferir_rondas guarda (de hora em hora e quando uma ronda acaba; sem a IA); com as Rondas desligadas, nada
-QUADRO_RONDAS_EXEMPLO = [{"ronda": "casa", "nome": "Ronda da casa", "onde": "Cozinha", "dias": 34, "prazo": 30},
+# Rondas para fazer: as atrasadas que o check_rounds guarda (de hora em hora e quando uma ronda acaba; sem a IA); com as Rondas desligadas, nada
+ROUNDS_BOARD_SAMPLE = [{"ronda": "casa", "nome": "Ronda da casa", "onde": "Cozinha", "dias": 34, "prazo": 30},
                          {"ronda": "semana", "nome": "Ronda da semana", "onde": "", "dias": None, "prazo": 7}]
 
 
-def quadro_rondas():
-    if not settings.TOKEN and settings.DEV and not settings.ESTADO.get("rondas_atrasadas"):
-        return QUADRO_RONDAS_EXEMPLO
-    return list(settings.ESTADO.get("rondas_atrasadas") or []) if config.rondas_ligadas() else None
+def rounds_board():
+    if not settings.TOKEN and settings.DEV and not settings.STATE.get("rondas_atrasadas"):
+        return ROUNDS_BOARD_SAMPLE
+    return list(settings.STATE.get("rondas_atrasadas") or []) if config.enabled_rounds() else None
 
 
-# Chama a ferramenta `cotas` de cada app conectado que a publica, guardado QUADRO_EXTRAS_SEG
-_cotas_cache = {"t": 0.0, "v": None, "indo": False}
-QUADRO_COTAS_EXEMPLO = [
+# Chama a ferramenta `cotas` de cada app conectado que a publica, guardado EXTRAS_BOARD_SEC
+_quotas_cache = {"t": 0.0, "v": None, "indo": False}
+QUOTAS_BOARD_SAMPLE = [
     {"app": "EconomIA", "apis": [
         {"nome": "SerpApi", "periodo": "mes", "usadas": 48, "limite": 250, "restam": 202, "real": True},
         {"nome": "Brave Search", "periodo": "mes", "usadas": 180, "limite": 2000, "restam": 1820, "real": True},
@@ -183,95 +187,95 @@ QUADRO_COTAS_EXEMPLO = [
 ]
 
 
-def _buscar_cotas(forcar=False):
+def _fetch_quotas(force=False):
     try:
-        with apps.da_casa():
-            d = json.loads(app_tools.texto_cotas(forcar=forcar))
-        _cotas_cache["v"] = d.get("apps") if isinstance(d, dict) and isinstance(d.get("apps"), list) else []
+        with apps.of_home():
+            d = json.loads(app_tools.quotas_text(force=force))
+        _quotas_cache["v"] = d.get("apps") if isinstance(d, dict) and isinstance(d.get("apps"), list) else []
     except Exception as e:  # noqa: BLE001
         settings.log(f"Quadro: as cotas não vieram ({e})")
-        _cotas_cache["v"] = _cotas_cache["v"] if _cotas_cache["v"] is not None else []
+        _quotas_cache["v"] = _quotas_cache["v"] if _quotas_cache["v"] is not None else []
     finally:
-        _cotas_cache.update(t=time.time(), indo=False)
+        _quotas_cache.update(t=time.time(), indo=False)
 
 
-COTAS_VAZIO_SEG = 60  # Sem nenhuma cota (os apps ainda subindo junto com o CorrerIA), lê de novo em 1 minuto, não em 10
+QUOTAS_EMPTY_SEC = 60  # Sem nenhuma cota (os apps ainda subindo junto com o CorrerIA), lê de novo em 1 minuto, não em 10
 
 
-def quadro_cotas(forcar=False):
-    nao = {n for k, n, _ in apps.FAMILIA if k in apps.fora()}
-    return [g for g in _quadro_cotas(forcar) if not (isinstance(g, dict) and g.get("app") in nao)] if nao else _quadro_cotas(forcar)
+def quotas_board(force=False):
+    no = {n for k, n, _ in apps.FAMILY if k in apps.outside()}
+    return [g for g in _quotas_board(force) if not (isinstance(g, dict) and g.get("app") in no)] if no else _quotas_board(force)
 
 
-def _quadro_cotas(forcar=False):
+def _quotas_board(force=False):
     if not settings.TOKEN and settings.DEV:
-        return QUADRO_COTAS_EXEMPLO
-    c = _cotas_cache
-    if (forcar or c["v"] is None) and not c["indo"]:
+        return QUOTAS_BOARD_SAMPLE
+    c = _quotas_cache
+    if (force or c["v"] is None) and not c["indo"]:
         c["indo"] = True
-        _buscar_cotas(forcar=forcar)
-    elif time.time() - c["t"] >= (QUADRO_EXTRAS_SEG if c["v"] else COTAS_VAZIO_SEG) and not c["indo"]:
+        _fetch_quotas(force=force)
+    elif time.time() - c["t"] >= (EXTRAS_BOARD_SEC if c["v"] else QUOTAS_EMPTY_SEC) and not c["indo"]:
         c["indo"] = True
-        threading.Thread(target=_buscar_cotas, daemon=True).start()
+        threading.Thread(target=_fetch_quotas, daemon=True).start()
     return c["v"] or []
 
 
-INVENTARIA_CONTA = (1, 215, 0)  # a versão do InventarIA a partir da qual o agora manda as notas por lançar e as novidades para ler
+INVENTARIA_ACCOUNT = (1, 215, 0)  # a versão do InventarIA a partir da qual o agora manda as notas por lançar e as novidades para ler
 
 
-def sem_por_fazer(lista):
+def nothing_to_do(item_list):
     """Por que o InventarIA daqui não manda nenhum dos dois números do quadro InventarIA: por fazer; "" quando
     manda. As notas são dos itens da casa e dos consumíveis; as novidades, da IA dele (o recursos do correria.json). Sem o app
     na lista, quem chama já diz que ele está desligado."""
-    a = next((x for x in lista if x["app"] == "inventario"), None)
+    a = next((x for x in item_list if x["app"] == "inventario"), None)
     if not a:
         return ""
-    if public_door.versao_tupla(a.get("versao")) < INVENTARIA_CONTA:
+    if public_door.version_tuple(a.get("versao")) < INVENTARIA_ACCOUNT:
         return "Atualize o InventarIA."
-    return "" if any(apps.recurso_ligado(lista, f"inventario.{r}") for r in ("areas", "consumiveis", "novidades")) else "Desligado no InventarIA."
+    return "" if any(apps.feature_enabled(item_list, f"inventario.{r}") for r in ("areas", "consumiveis", "novidades")) else "Desligado no InventarIA."
 
 
-def _tem_ferramenta(a, nome):
+def _has_tool(a, name):
     """O app publica essa ferramenta agora (a versão dele a tem, e a opção dela está ligada lá)."""
     try:
-        return any(f["nome"] == nome for f in context.APPS.ferramentas(a)["ferramentas"])
+        return any(f["nome"] == name for f in context.APPS.tools(a)["ferramentas"])
     except Exception:  # noqa: BLE001  o app fora do ar
         return False
 
 
-def quadro_extras(tipos):
+def extras_board(kinds):
     """{"<app>:<ferramenta>": texto} das ferramentas dos quadros prontos de tipos (quadro.EXTRAS), dos apps ligados aqui."""
     if not settings.TOKEN and settings.DEV:
-        return QUADRO_EXTRAS_EXEMPLO
-    lista = context.APPS.lista()
-    por_app, out = {a["app"]: a for a in lista}, {}
-    for t in tipos:
-        if screen.quadro_desligado(t, lista):  # Nada pergunta ao app sobre o que está desligado lá
+        return EXTRAS_BOARD_SAMPLE
+    item_list = context.APPS.item_list()
+    by_app, out = {a["app"]: a for a in item_list}, {}
+    for t in kinds:
+        if screen.board_disabled(t, item_list):  # Nada pergunta ao app sobre o que está desligado lá
             continue
         for e in catalog.EXTRAS.get(t, ()):
             # O quarto item é o nome do guardado (a mesma ferramenta com outros argumentos, como a agenda de amanhã)
-            app, nome, args = e[:3]
-            a, chave = por_app.get(app), e[3] if len(e) > 3 else f"{app}:{nome}"
-            if not a or t == "baterias" and not _tem_ferramenta(a, nome):  # As Baterias fracas valem sem o InventarIA
+            app, name, args = e[:3]
+            a, key = by_app.get(app), e[3] if len(e) > 3 else f"{app}:{name}"
+            if not a or t == "baterias" and not _has_tool(a, name):  # As Baterias fracas valem sem o InventarIA
                 continue
-            c = _extras_cache.setdefault(chave, {"t": 0.0, "v": None, "indo": False})
-            if c["v"] is None and not c["indo"]:  # a primeira vez espera (como o quadro_apps)
+            c = _extras_cache.setdefault(key, {"t": 0.0, "v": None, "indo": False})
+            if c["v"] is None and not c["indo"]:  # a primeira vez espera (como o apps_board)
                 c["indo"] = True
-                _buscar_extra(c, a, nome, args)
-            elif time.time() - c["t"] >= QUADRO_EXTRAS_SEG and not c["indo"]:
+                _fetch_extra(c, a, name, args)
+            elif time.time() - c["t"] >= EXTRAS_BOARD_SEC and not c["indo"]:
                 c["indo"] = True
-                threading.Thread(target=_buscar_extra, args=(c, a, nome, args), daemon=True).start()
+                threading.Thread(target=_fetch_extra, args=(c, a, name, args), daemon=True).start()
             if c["v"]:
-                out[chave] = c["v"]
+                out[key] = c["v"]
     return out
 
 
 # O quadro Saúde da casa (o painel não espera os apps): a nota guardada por 10 minutos; velha, um fio busca de novo
-_casa_quadro = {"t": 0.0, "v": None, "indo": False}
-QUADRO_SAUDE_EXEMPLO = {"nota": 67, "linhas": [{"titulo": "Contas atrasadas", "nome": "GerencIA", "valor": "2"},
+_board_home = {"t": 0.0, "v": None, "indo": False}
+HEALTH_BOARD_SAMPLE = {"nota": 67, "linhas": [{"titulo": "Contas atrasadas", "nome": "GerencIA", "valor": "2"},
                                                {"titulo": "Rotinas atrasadas", "nome": "CronologIA", "valor": "3"}]}
 # E a casa inventada dos outros quadros dos números (o Diário e blocos parados, as Pendências, o Orçamento…)
-QUADRO_CASA_EXEMPLO = {"apps": [
+HOME_BOARD_SAMPLE = {"apps": [
     {"app": "gerencia", "nome": "GerencIA", "itens": [{"id": "renda_comprometida_pct", "titulo": "Renda comprometida", "valor": 74, "unidade": "%", "sinal": "ruim", "detalhe": ""}],
      "mensal": [{"mes": m, "mercado": v, "farmacia": f} for m, v, f in (("2026-08", 900, 150), ("2026-09", 950, 140), ("2026-10", 1000, 160),
                                                                         ("2026-11", 1300, 150))],
@@ -285,33 +289,33 @@ QUADRO_CASA_EXEMPLO = {"apps": [
      "mensal": []},
     {"app": "inventario", "nome": "InventarIA", "itens": [{"id": "acabam_14_dias", "titulo": "Acabam em 14 dias", "valor": 3, "unidade": "", "sinal": "ruim",
                                                          "detalhe": "Café, Detergente e Sabão"}], "mensal": []}]}
-QUADRO_MUDO_SEG = 60  # A leitura com um app sem responder vale 1 minuto (com 10, continuava sem ele depois de ele voltar)
+MUTED_BOARD_SEC = 60  # A leitura com um app sem responder vale 1 minuto (com 10, continuava sem ele depois de ele voltar)
 
 
-def quadro_casa(esperar=False):
-    t, nao = _quadro_casa(esperar), apps.fora()
-    return {**t, **{k: [a for a in t[k] if a["app"] not in nao] for k in ("apps", "faltam")}} if t and nao else t
+def home_board(wait=False):
+    t, no = _home_board(wait), apps.outside()
+    return {**t, **{k: [a for a in t[k] if a["app"] not in no] for k in ("apps", "faltam")}} if t and no else t
 
 
-def _quadro_casa(esperar=False):
+def _home_board(wait=False):
     """Os números de todos os apps (IND.todos) para os quadros da casa, guardados 10 minutos; velhos, um fio busca de
     novo e o quadro fica com o de antes (o painel não espera os apps)."""
-    c = _casa_quadro
-    if time.time() - c["t"] < (QUADRO_MUDO_SEG if indicators.mudos(c["v"]) else indicators.CACHE) or (c["indo"] and not esperar):
+    c = _board_home
+    if time.time() - c["t"] < (MUTED_BOARD_SEC if indicators.muted_list(c["v"]) else indicators.CACHE) or (c["indo"] and not wait):
         return c["v"]
 
-    def buscar():
+    def fetch():
         try:
-            with apps.da_casa():
-                c["v"] = context.IND.todos()
+            with apps.of_home():
+                c["v"] = context.IND.all_items()
             c["t"] = time.time()
         except Exception as e:  # noqa: BLE001 (o quadro fica com o de antes)
             settings.log(f"Quadros da casa: {e}")
         finally:
             c["indo"] = False
     c["indo"], v = True, c["v"]
-    if esperar:
-        buscar()
+    if wait:
+        fetch()
         return c["v"]
-    threading.Thread(target=buscar, daemon=True).start()
+    threading.Thread(target=fetch, daemon=True).start()
     return v

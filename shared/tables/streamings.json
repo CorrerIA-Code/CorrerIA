@@ -1,8 +1,8 @@
 {
  "name": "streamings",
- "updated": "2026-12-29",
+ "updated": "2026-12-30",
  "source": "https://github.com/CorrerIA-Code/.github/blob/main/tables/streamings.json",
- "about": "Os streamings do Brasil por assinatura, na ordem da tela. Com a chave do TMDB, o OdisseIA lê de lá quais existem e acrescenta os novos; sem ela, vale esta lista. palavras: o que denuncia cada um no nome de uma assinatura ou no de lá, em minúsculas, sem acento e com o + escrito plus (com * no fim, basta o começo da palavra); exatas: só quando o nome é esse, sem o plano; saida: o nome dele no Movie of the Night, que diz o que vai sair. iguais: o mesmo serviço com outro nome na JustWatch.",
+ "about": "Os streamings do Brasil por assinatura, na ordem da tela. Com a chave do TMDB, o OdisseIA lê de lá quais existem e acrescenta os novos; sem ela, vale esta lista. palavras: o que denuncia cada um no nome de uma assinatura ou no de lá, em minúsculas, sem acento e com o + escrito plus (com * no fim, basta o começo da palavra); exatas: só quando o nome é esse, sem o plano; saida: o nome dele no Movie of the Night, que diz o que vai sair. iguais: o mesmo serviço com outro nome na JustWatch. lojas: os nomes de iguais que também são de uma loja que aluga e vende: ali, e em onde a casa assiste, o nome fica como veio.",
  "data": {
   "servicos": [
    {"nome": "Netflix", "palavras": ["netflix"], "saida": "netflix"},
@@ -18,6 +18,9 @@
    {"nome": "Looke", "palavras": ["looke"]},
    {"nome": "Claro tv+", "palavras": ["claro tv", "clarotv", "claro video", "clarovideo"]}
   ],
-  "iguais": {"max": "HBO Max", "apple tv": "Apple TV+", "claro video": "Claro tv+", "netflix kids": "Netflix", "paramount plus premium": "Paramount+", "telecine play": "Telecine"}
+  "iguais": {"max": "HBO Max", "apple tv": "Apple TV+", "claro video": "Claro tv+", "netflix kids": "Netflix", "paramount plus premium": "Paramount+", "telecine play": "Telecine",
+   "amazon prime video": "Prime Video", "amazon prime video with ads": "Prime Video", "disney plus": "Disney+", "star plus": "Disney+", "apple tv plus": "Apple TV+",
+   "paramount plus": "Paramount+", "netflix basic with ads": "Netflix", "netflix standard with ads": "Netflix"},
+  "lojas": ["apple tv", "claro video"]
  }
 }

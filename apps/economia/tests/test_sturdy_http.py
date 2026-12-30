@@ -6,38 +6,38 @@ import json
 import socket
 from unittest import mock
 
-from test_api_routes import Rotas
+from test_api_routes import RouteList
 
 
-def bruto(porta, pedido):
+def raw(port, request):
     """O pedido escrito à mão: o urllib não deixa mandar um byte nulo nem um Content-Length que não é número."""
-    with socket.create_connection(("127.0.0.1", porta), timeout=10) as s:
-        s.sendall(pedido)
-        dados = b""
+    with socket.create_connection(("127.0.0.1", port), timeout=10) as s:
+        s.sendall(request)
+        data = b""
         while True:
-            parte = s.recv(65536)
-            if not parte:
-                return dados
-            dados += parte
+            part = s.recv(65536)
+            if not part:
+                return data
+            data += part
 
 
-class TestHttpRobusto(Rotas):
-    def cru(self, metodo, caminho, cab=None):
+class TestRobustHttp(RouteList):
+    def uncooked(self, method, full_path, hdr=None):
         """O pedido sem ler o JSON: o HEAD não tem corpo e o gzip chega comprimido."""
-        c = http.client.HTTPConnection("127.0.0.1", self.porta, timeout=20)
-        c.request(metodo, caminho, headers=cab or {})
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=20)
+        c.request(method, full_path, headers=hdr or {})
         r = c.getresponse()
-        self.cab, d = r.headers, r.read()
+        self.hdr, d = r.headers, r.read()
         c.close()
         return r.status, d
 
     def test_o_tamanho_do_pedido(self):
-        self.assertEqual(self.pede("PUT", "/api/config", bruto=b""), (400, {"erro": "O pedido veio vazio."}))
-        r = bruto(self.porta, b"PUT /api/config HTTP/1.0\r\nContent-Length: -3\r\nConnection: close\r\n\r\n")
+        self.assertEqual(self.asks("PUT", "/api/config", raw=b""), (400, {"erro": "O pedido veio vazio."}))
+        r = raw(self.port, b"PUT /api/config HTTP/1.0\r\nContent-Length: -3\r\nConnection: close\r\n\r\n")
         self.assertTrue(r.startswith(b"HTTP/1.0 400"), r[:60])
         self.assertIn("Tamanho do pedido inválido.".encode(), r)
         # o corpo grande de verdade é lido e jogado fora: quem mandou recebe o 413
-        c = http.client.HTTPConnection("127.0.0.1", self.porta, timeout=20)
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=20)
         c.request("PUT", "/api/config", body=b"x" * (self.S.MAX_BODY + 10), headers={"Content-Type": "application/json"})
         r = c.getresponse()
         self.assertEqual((r.status, json.loads(r.read())), (413, {"erro": "O pedido é grande demais."}))

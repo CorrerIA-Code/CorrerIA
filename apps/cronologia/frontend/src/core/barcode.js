@@ -6,23 +6,23 @@ const NFCE_KEY = /\d{6}[0-9A-Z]{12}\d{26}/;
 
 export const BarcodeMixin = (Base) => class extends Base {
   /** Na Tela cheia do CorrerIA (?painel=1), captura bip de leitor QR/código de barras NF-e/NFC-e mesmo sem campo focado. */
-  _bipLimpar() {
+  _beepClear() {
     this._bipBuf = "";
     this._bipUlt = 0;
     clearTimeout(this._bipTimer);
     this._bipTimer = 0;
   }
 
-  _ehCupomNfce(texto) {
-    const t = String(texto || "").trim();
+  _isNfceCoupon(text) {
+    const t = String(text || "").trim();
     if (!t || /\n/.test(t)) return false;
     const chOk = (ch) => {
       if (ch.length !== 44 || !NFCE_KEY.test(ch)) return false;
-      const uf = Number(ch.slice(0, 2)), mes = Number(ch.slice(4, 6)), mod = ch.slice(20, 22);
-      if (uf < 11 || uf > 53 || mes < 1 || mes > 12 || (mod !== "55" && mod !== "65")) return false;
-      let soma = 0, peso = 2;
-      for (let i = 42; i >= 0; i--) { soma += (ch.charCodeAt(i) - 48) * peso; peso = peso === 9 ? 2 : peso + 1; }
-      const r = soma % 11;
+      const uf = Number(ch.slice(0, 2)), month = Number(ch.slice(4, 6)), mod = ch.slice(20, 22);
+      if (uf < 11 || uf > 53 || month < 1 || month > 12 || (mod !== "55" && mod !== "65")) return false;
+      let total = 0, weight = 2;
+      for (let i = 42; i >= 0; i--) { total += (ch.charCodeAt(i) - 48) * weight; weight = weight === 9 ? 2 : weight + 1; }
+      const r = total % 11;
       return (r < 2 ? 0 : 11 - r) === Number(ch[43]);
     };
     if (/^https?:\/\/\S+$/i.test(t)) {
@@ -34,39 +34,39 @@ export const BarcodeMixin = (Base) => class extends Base {
   }
 
   _onBipNfce = (e) => {
-    if (!EMBED_CHAT || this._sheet || this._cam) { if (this._bipBuf) this._bipLimpar(); return; }
+    if (!EMBED_CHAT || this._sheet || this._cam) { if (this._bipBuf) this._beepClear(); return; }
     const el = (e.composedPath && e.composedPath()[0]) || e.target;
-    if (el && el.closest && el.closest("input, textarea, select, [contenteditable]")) { if (this._bipBuf) this._bipLimpar(); return; }
+    if (el && el.closest && el.closest("input, textarea, select, [contenteditable]")) { if (this._bipBuf) this._beepClear(); return; }
     if (e.key === "Shift" || e.key === "AltGraph" || e.key === "CapsLock" || e.key === "Dead") return;
-    if (e.ctrlKey || e.altKey || e.metaKey) { if (this._bipBuf) this._bipLimpar(); return; }
-    const agora = Date.now();
-    if (this._bipBuf && agora - (this._bipUlt || 0) > 180) this._bipLimpar();
-    const enviar = () => {
+    if (e.ctrlKey || e.altKey || e.metaKey) { if (this._bipBuf) this._beepClear(); return; }
+    const now = Date.now();
+    if (this._bipBuf && now - (this._bipUlt || 0) > 180) this._beepClear();
+    const submit = () => {
       const v = String(this._bipBuf || "").trim();
-      this._bipLimpar();
-      if (this._ehCupomNfce(v)) this._tellParent("nfce", { texto: v });
+      this._beepClear();
+      if (this._isNfceCoupon(v)) this._tellParent("nfce", { texto: v });
     };
     if (e.key === "Enter" || e.key === "Tab") {
-      if ((this._bipBuf || "").length >= 10 && this._ehCupomNfce(this._bipBuf)) {
+      if ((this._bipBuf || "").length >= 10 && this._isNfceCoupon(this._bipBuf)) {
         e.preventDefault();
         e.stopPropagation();
-        enviar();
+        submit();
         return;
       }
-      this._bipLimpar();
+      this._beepClear();
       return;
     }
     if (e.key.length === 1) {
       this._bipBuf = (this._bipBuf || "") + e.key;
-      this._bipUlt = agora;
-      if (this._bipBuf.length > 500) { this._bipLimpar(); return; }
+      this._bipUlt = now;
+      if (this._bipBuf.length > 500) { this._beepClear(); return; }
       if (this._bipBuf.length >= 8 && (/^https?:/i.test(this._bipBuf) || /^\d{8,}$/.test(this._bipBuf))) {
         if (e.key === " " || e.key === "/") e.preventDefault();
       }
       clearTimeout(this._bipTimer);
-      if (this._bipBuf.length >= 44) this._bipTimer = setTimeout(enviar, 260);
+      if (this._bipBuf.length >= 44) this._bipTimer = setTimeout(submit, 260);
     } else {
-      this._bipLimpar();
+      this._beepClear();
     }
   };
 
@@ -94,9 +94,9 @@ export const BarcodeMixin = (Base) => class extends Base {
     if (t && t.closest && t.closest("input, textarea, select, [contenteditable]")) return;
     e.preventDefault();
     // O Procurar da tela em que a pessoa está (o do Agora abre a busca na primeira letra); sem ele, a busca de sempre
-    const raiz = this.renderRoot;
-    const aqui = raiz && raiz.querySelectorAll ? [...raiz.querySelectorAll(".page .search-box input, .page .busca-rapida input")].find((i) => i.offsetWidth) : null;
-    if (aqui) aqui.focus();
+    const root = this.renderRoot;
+    const here = root && root.querySelectorAll ? [...root.querySelectorAll(".page .search-box input, .page .busca-rapida input")].find((i) => i.offsetWidth) : null;
+    if (here) here.focus();
     else this._toSearch();
   };
 

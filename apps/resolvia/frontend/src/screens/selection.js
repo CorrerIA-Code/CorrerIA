@@ -2,7 +2,7 @@
 import { html, nothing } from "../../vendor/lit-all.min.js";
 import { renderEquipPicker } from "../shared/equip-picker.js";
 import { POINT_PICKS } from "./points.js";
-import { F, has, colorVars, clip, quickDates, shortDate, soNumero, keyOf, isDone } from "../helpers/util.js";
+import { F, has, colorVars, clip, quickDates, shortDate, numberOnly, keyOf, isDone } from "../helpers/util.js";
 import { icon, quickIc, DEFAULT_TIME } from "../core/keys.js";
 
 export const SelectionMixin = (Base) => class extends Base {
@@ -59,40 +59,40 @@ export const SelectionMixin = (Base) => class extends Base {
    * Em Tarefas e na tela de uma lista, em cima, o X, quantos e o Todos. tem: as chaves marcadas; daqui: as das linhas à vista que dá para marcar
    * (sem as que vêm do CronologIA).
    */
-  _renderSelHead(tem, daqui, marca, sai) {
+  _renderSelHead(has, fromHere, brand, leaves) {
     const n = this._bulkRows().length;
-    const all = daqui.length > 0 && daqui.every((k) => tem.has(k));
+    const all = fromHere.length > 0 && fromHere.every((k) => has.has(k));
     return html`<div class="res-head sel-head">
-      <button class="icon-btn" @click=${sai} aria-label="Cancelar seleção">${icon("x")}</button>
+      <button class="icon-btn" @click=${leaves} aria-label="Cancelar seleção">${icon("x")}</button>
       <b class="res-n">${n ? `${n} ${n === 1 ? "selecionado" : "selecionados"}` : "Selecionar"}</b>
-      <button class="text-btn" ?disabled=${!daqui.length} @click=${() => marca(all ? new Set() : new Set([...tem, ...daqui]))}>${icon(all ? "x" : "list-checks")}${all ? "Nenhum" : "Todos"}</button>
+      <button class="text-btn" ?disabled=${!fromHere.length} @click=${() => brand(all ? new Set() : new Set([...has, ...fromHere]))}>${icon(all ? "x" : "list-checks")}${all ? "Nenhum" : "Todos"}</button>
     </div>`;
   }
 
   /** Os botões de baixo do Selecionar (quantos já está em cima). */
-  _renderSelApagar() {
-    return html`<button class="btn outline danger sel-apagar" ?disabled=${!this._apagaveis().length} @click=${() => this._confirmApagarSel()}>${icon("trash")}Apagar</button>`;
+  _renderSelDelete() {
+    return html`<button class="btn outline danger sel-apagar" ?disabled=${!this._deletables().length} @click=${() => this._confirmDeleteSel()}>${icon("trash")}Apagar</button>`;
   }
-  _renderSelAlterar() {
+  _renderSelUpdate() {
     return html`<button class="btn primary" ?disabled=${!this._bulkRows().length} @click=${() => this._openBulk()}>${icon("pencil")}Alterar</button>`;
   }
 
   /** Mover N itens para: the other lists that take new items. */
   /** 2.183.0 (a ideia «Adiar em um toque»): Agora › Atrasados › Adiar: o novo prazo vale no toque, com o Desfazer. */
-  _renderAdiarSheet() {
+  _renderSnoozeSheet() {
     const f = this._form;
     return html`
       <div class="sheet-head">
         <h3 class="display">${icon("calendar-clock", "sh-ic")}Adiar para</h3>
-        <button class="icon-btn" tabindex="-1" @click=${() => this._fechar()} aria-label="Fechar">${icon("x")}</button>
+        <button class="icon-btn" tabindex="-1" @click=${() => this._requestClose()} aria-label="Fechar">${icon("x")}</button>
       </div>
       <p class="confirm-text">${f.nome}</p>
       <div class="field">
         <div class="chip-row grid">
-          ${quickDates().filter((q) => q.label !== "Hoje").map((q) => html`<button class="pick" @click=${() => this._adia(q.date)}>${icon(quickIc(q.label))}<span>${q.label}</span></button>`)}
+          ${quickDates().filter((q) => q.label !== "Hoje").map((q) => html`<button class="pick" @click=${() => this._postpone(q.date)}>${icon(quickIc(q.label))}<span>${q.label}</span></button>`)}
           <button class="pick" aria-expanded=${f.cal ? "true" : "false"} @click=${() => this._toggleCal()}>${icon("calendar")}<span>Outra data</span></button>
         </div>
-        ${f.cal ? this._renderCal(null, (d) => this._adia(d)) : nothing}
+        ${f.cal ? this._renderCal(null, (d) => this._postpone(d)) : nothing}
       </div>
     `;
   }
@@ -105,7 +105,7 @@ export const SelectionMixin = (Base) => class extends Base {
     return html`
       <div class="sheet-head">
         <h3 class="display">${icon("arrow-right-left", "sh-ic")}Mover ${n} ${n === 1 ? "item" : "itens"} para</h3>
-        <button class="icon-btn" tabindex="-1" @click=${() => this._fechar()} aria-label="Fechar">${icon("x")}</button>
+        <button class="icon-btn" tabindex="-1" @click=${() => this._requestClose()} aria-label="Fechar">${icon("x")}</button>
       </div>
       ${targets.length
         ? html`<div class="field"><div class="chip-row grid">${targets.map((t) => html`<button class="pick list" style=${colorVars(t.color, this._dark)} @click=${() => this._moveSelected(t.id)}><span class="dot"></span><span>${t.name}</span></button>`)}</div></div>`
@@ -163,21 +163,21 @@ export const SelectionMixin = (Base) => class extends Base {
   }
 
   /** The selected items that can be deleted (their list deletes; not the ones of the CronologIA): [{l, i}]. */
-  _apagaveis() {
+  _deletables() {
     return this._bulkRows().filter(({ l }) => has(l.features, F.DELETE));
   }
 
   /** Apagar, with the question first (the only red one) and the Desfazer after, as the Apagar of one item. */
-  _confirmApagarSel() {
-    const rows = this._apagaveis();
+  _confirmDeleteSel() {
+    const rows = this._deletables();
     const n = rows.length;
     if (!n) return;
-    const listas = new Set(rows.map(({ l }) => l.id)).size;
+    const allLists = new Set(rows.map(({ l }) => l.id)).size;
     this._openSheet("confirm", {
       title: n === 1 ? `Apagar “${clip(rows[0].i.summary, 28)}”?` : `Apagar ${n} itens?`,
-      text: `${n === 1 ? "Sai" : "Saem"} da${listas > 1 ? "s listas" : " lista"}, com a repetição. Depois, o Desfazer põe de volta.`,
+      text: `${n === 1 ? "Sai" : "Saem"} da${allLists > 1 ? "s listas" : " lista"}, com a repetição. Depois, o Desfazer põe de volta.`,
       label: "Apagar",
-      run: () => this._apagarSel(rows),
+      run: () => this._deleteSel(rows),
     });
   }
 
@@ -214,22 +214,22 @@ export const SelectionMixin = (Base) => class extends Base {
     const targets = this._L.filter((t) => has(t.features, F.CREATE) && !t.unavailable && !t.hidden);
     const changed = f.setDue || f.setRooms || f.setEquips || f.setExt || !!f.target || !!f.setPts;
     // With the area Bens, Manter | Nenhum | Casa | Bens first, as in the item (the rooms and the items only after Casa or Bens)
-    const bensId = (this._roomsOn() || eqOn) ? this._bensId() : null;
-    const where = bensId ? f.where || null : "casa";
+    const assetsId = (this._roomsOn() || eqOn) ? this._assetsId() : null;
+    const where = assetsId ? f.where || null : "casa";
     const goWhere = (to) => {
       if (to === (f.where || null)) return;
       const base = { where: to, equipQ: "", equipMore: false, equipAdding: false };
       if (!to) this._setForm({ ...base, setRooms: false, rooms: [], setEquips: false, equips: [] });
       else if (to === "nenhum") this._setForm({ ...base, setRooms: true, rooms: [], setEquips: true, equips: [] });
-      else if (to === "bens") this._setForm({ ...base, setRooms: true, rooms: [bensId], setEquips: true, equips: [] });
+      else if (to === "bens") this._setForm({ ...base, setRooms: true, rooms: [assetsId], setEquips: true, equips: [] });
       else this._setForm({ ...base, setRooms: false, rooms: [], setEquips: false, equips: [] });
     };
     const wOpt = (id, ic, label) => html`<button class="pick ${(f.where || null) === id ? "on" : ""}" aria-pressed=${(f.where || null) === id ? "true" : "false"} @click=${() => goWhere(id)}>${icon(ic)}<span>${label}</span></button>`;
-    const eqItems = bensId ? this._equipItems().filter((i) => (i.roomId === bensId) === (where === "bens")) : this._equipItems();
+    const eqItems = assetsId ? this._equipItems().filter((i) => (i.roomId === assetsId) === (where === "bens")) : this._equipItems();
     return html`
       <div class="sheet-head">
         <h3 class="display">${icon("pencil", "sh-ic")}Alterar ${n} ${n === 1 ? "item" : "itens"}</h3>
-        <button class="icon-btn" tabindex="-1" @click=${() => this._fechar()} aria-label="Fechar">${icon("x")}</button>
+        <button class="icon-btn" tabindex="-1" @click=${() => this._requestClose()} aria-label="Fechar">${icon("x")}</button>
       </div>
       ${canDate
         ? html`<div class="field" data-f="prazo">
@@ -258,7 +258,7 @@ export const SelectionMixin = (Base) => class extends Base {
             ${this._timeBox("rv-bulk-time", f.time)}
           </div>`
         : nothing}
-      ${bensId
+      ${assetsId
         ? html`<div class="field where-field" data-f="onde">
             <span class="flabel">${icon("map-pin", "lbl-ic")}Onde</span>
             <div class="chip-row where four" role="group" aria-label="Manter, Nenhum, Casa ou Bens">${wOpt(null, "lock", "Manter")}${wOpt("nenhum", "x", "Nenhum")}${wOpt("casa", "house", "Casa")}${wOpt("bens", "car", "Bens")}</div>
@@ -338,15 +338,15 @@ export const SelectionMixin = (Base) => class extends Base {
             </div>
             ${f.setPts && f.ptsCustom
               ? html`<div class="time-row">
-                  <input type="text" inputmode="numeric" maxlength="4" class="num" aria-label="Pontos" .value=${String(f.pts || "")} @input=${(e) => this._setForm({ pts: Math.max(0, Math.min(1000, parseInt(soNumero(e), 10) || 0)) })} />
+                  <input type="text" inputmode="numeric" maxlength="4" class="num" aria-label="Pontos" .value=${String(f.pts || "")} @input=${(e) => this._setForm({ pts: Math.max(0, Math.min(1000, parseInt(numberOnly(e), 10) || 0)) })} />
                   <span class="tl">pontos</span>
                 </div>`
               : nothing}
           </div>`
         : nothing}
-      ${this._avisoSalvar(f)}
+      ${this._noticeSave(f)}
       <div class="sheet-actions">
-        <button class="btn primary" ?disabled=${!changed || !!f.busy} @click=${() => this._applyBulk()}>${this._icSalva(f, "salvar", "check")}Aplicar</button>
+        <button class="btn primary" ?disabled=${!changed || !!f.busy} @click=${() => this._applyBulk()}>${this._icSave(f, "salvar", "check")}Aplicar</button>
       </div>
     `;
   }

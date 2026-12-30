@@ -1,21 +1,21 @@
 // As linhas de um dia: o cabeçalho, os feriados e cada compromisso, em todas as telas que as mostram. Mixed into <cronologia-app>.
 import { html, nothing } from "../../../vendor/lit-all.min.js";
-import { partLeft, saiNome, footballInfo } from "../routines/labels.js";
-import { everyLabel, cadaLabel, periodInfo } from "../../../../rootfs/app/services/kinds.js";
+import { partLeft, leaveName, footballInfo } from "../routines/labels.js";
+import { everyLabel, eachLabel, periodInfo } from "../../../../rootfs/app/services/kinds.js";
 import { colorVars, plural, WEEKDAYS_SHORT, hm, startOfDay, sameDay, dayDiff, dayLabel, rruleLabel } from "../../helpers/util.js";
-import { feriado, icon } from "../../core/keys.js";
+import { holiday, icon } from "../../core/keys.js";
 
 export const DayRows = (Base) => class extends Base {
   /** The header of a day in a list: a little calendar leaf (weekday and day), the date and how many. */
   /** O feriado nacional do dia, com o nome; sem feriado, nada. */
-  _feriadoLinha(d) {
-    const fer = feriado(d);
-    return fer ? html`<div class="fer-linha">${icon("party-popper")}<span>Feriado · ${fer}</span></div>` : nothing;
+  _holidayRow(d) {
+    const hol = holiday(d);
+    return hol ? html`<div class="fer-linha">${icon("party-popper")}<span>Feriado · ${hol}</span></div>` : nothing;
   }
 
   /** Os feriados de uma semana (ou dos 3 dias), numa linha: «Feriado · ter 21 Tiradentes». */
-  _feriadosLinha(days) {
-    const l = days.map((d) => [d, feriado(d)]).filter(([, f]) => f);
+  _holidaysRow(days) {
+    const l = days.map((d) => [d, holiday(d)]).filter(([, f]) => f);
     return l.length ? html`<div class="fer-linha">${icon("party-popper")}<span>Feriado · ${l.map(([d, f]) => `${WEEKDAYS_SHORT[d.getDay()].slice(0, 3)} ${d.getDate()} ${f}`).join(" · ")}</span></div>` : nothing;
   }
 
@@ -24,7 +24,7 @@ export const DayRows = (Base) => class extends Base {
     const now = new Date(this._now);
     return html`<button tabindex="-1" class="day-head ${sameDay(d, now) ? "today" : ""}" @click=${open}>
       <span class="dh-cal" aria-hidden="true"><small>${WEEKDAYS_SHORT[d.getDay()].slice(0, 3)}</small><b>${d.getDate()}</b></span>
-      <span class="dh-label">${dayLabel(d, now)}${feriado(d) ? html`<small class="dh-fer">${icon("party-popper")}${feriado(d)}</small>` : nothing}</span>
+      <span class="dh-label">${dayLabel(d, now)}${holiday(d) ? html`<small class="dh-fer">${icon("party-popper")}${holiday(d)}</small>` : nothing}</span>
       <span class="dh-count">${count}</span>
     </button>`;
   }
@@ -35,7 +35,7 @@ export const DayRows = (Base) => class extends Base {
    * routines, tasks, maintenance and bills, the pending ones first (done or skipped at the end).
    */
   /** grupos (o Mês): os compromissos e o resto, cada parte num .dia-grupo, que vai em duas colunas no computador. */
-  _renderDayRows(list, day, { grupos = false } = {}) {
+  _renderDayRows(list, day, { grupos: groups = false } = {}) {
     const isEvent = (e) => (!e.kind || e.kind.kind === "remedio") && !e.todo && !e.gerencia;
     const order = (a, b) => Number(a.allDay) - Number(b.allDay) || a.start - b.start;
     const events = list.filter(isEvent).sort(order);
@@ -43,12 +43,12 @@ export const DayRows = (Base) => class extends Base {
     const todo = rest.filter((e) => !this._rowDone(e));
     rest.splice(0, rest.length, ...this._byPeriod(todo, day), ...rest.filter((e) => this._rowDone(e)));
     const away = this._awayDay(day) ? html`<div class="away-day">${icon("plane")}<span>${(this._away() || {}).ferias ? "Férias" : "Ninguém em casa"}: rotinas, tarefas e manutenção pausadas</span></div>` : nothing;
-    const parte = (l) => {
+    const part = (l) => {
       const rows = l.map((e) => this._renderRow(e, day));
-      return grupos ? html`<div class="dia-grupo">${rows}</div>` : rows;
+      return groups ? html`<div class="dia-grupo">${rows}</div>` : rows;
     };
-    return html`${away}${events.length ? parte(events) : nothing}${rest.length
-      ? html`<div class="day-sep ${events.length ? "" : "first"}">Rotinas, tarefas e lembretes</div>${this._partPickFor(rest, day)}${parte(rest)}`
+    return html`${away}${events.length ? part(events) : nothing}${rest.length
+      ? html`<div class="day-sep ${events.length ? "" : "first"}">Rotinas, tarefas e lembretes</div>${this._partPickFor(rest, day)}${part(rest)}`
       : nothing}`;
   }
 
@@ -79,9 +79,9 @@ export const DayRows = (Base) => class extends Base {
     const live = !done && e.start.getTime() <= now && e.end.getTime() > now && !e.allDay;
     // a dose of a day that is over, not taken: an X where the check would be
     const missed = !done && k && k.kind === "remedio" && startOfDay(e.start) < startOfDay(new Date(now));
-    const extra = e.odisseia ? [saiNome(e.odisseia), e.odisseia.quem.join(", ")] : e.football ? [footballInfo(e.football)] : k ? (k.kind === "remedio" ? [k.dose, k.who] : k.kind === "conta" && k.value != null ? [this._money(k.value)] : [this._quemDe(e)]) : [];
+    const extra = e.odisseia ? [leaveName(e.odisseia), e.odisseia.quem.join(", ")] : e.football ? [footballInfo(e.football)] : k ? (k.kind === "remedio" ? [k.dose, k.who] : k.kind === "conta" && k.value != null ? [this._money(k.value)] : [this._whoOf(e)]) : [];
     const sub = [...extra, e.location].filter(Boolean).join(" · ");
-    const tempo = this._renderTempo(e);
+    const duration = this._renderTime(e);
     // the calendar: smaller and in italics, apart from the rest of the line
     const calName = showCal ? (cal ? this._calLabel(cal) : e.gerencia ? "GerencIA" : e.odisseia ? "OdisseIA" : e.football ? "Futebol" : e.todo ? `${e.todo.listName} · ResolvIA` : "") : "";
     // Marcar por outras pessoas: the initials on the right, one tap marks it done by that person
@@ -94,15 +94,15 @@ export const DayRows = (Base) => class extends Base {
     const left = !done && part ? `falta ${Math.round((1 - part.done) * 100)}%` : "";
     // it repeats: by the calendar (rrule), or a routine that comes back N days after done / maintenance every N
     // (one event that moves forward when done: no rrule, but it repeats all the same)
-    const rep = e.rrule ? rruleLabel(e.rrule) : k && k.kind === "rotina" && k.after ? `Volta ${everyLabel(k.after)} depois de feita` : k && k.kind === "manutencao" && k.every ? `A cada ${cadaLabel(k)}` : "";
-    const iniciais = !!(mk && mk.quick);
-    const row = html`<button ?data-resultado=${!iniciais} class="ev-row ${past ? "past" : ""} ${live ? "live" : ""} ${done ? "done" : ""}" style=${colorVars(this._colorOfEvent(e), this._dark)} @click=${() => this._openEvent(e)}>
+    const rep = e.rrule ? rruleLabel(e.rrule) : k && k.kind === "rotina" && k.after ? `Volta ${everyLabel(k.after)} depois de feita` : k && k.kind === "manutencao" && k.every ? `A cada ${eachLabel(k)}` : "";
+    const initials = !!(mk && mk.quick);
+    const row = html`<button ?data-resultado=${!initials} class="ev-row ${past ? "past" : ""} ${live ? "live" : ""} ${done ? "done" : ""}" style=${colorVars(this._colorOfEvent(e), this._dark)} @click=${() => this._openEvent(e)}>
       <span class="ev-time">${time}${this._evMark(e, done, part, missed)}</span>
       <span class="ev-bar"></span>
-      <span class="ev-main"><span class="ev-title">${e.todo ? html`<span class="kind-ic">${icon("list-checks")}</span>` : this._kindIcon(e)}${e.summary}</span>${sub || pts || calName || left || tempo ? html`<span class="ev-sub">${[tempo, pts ? html`<span class="pts-inline">+${pts}</span>` : "", left, sub, calName ? html`<span class="ev-cal">${calName}</span>` : ""].filter((x) => x !== "").map((x, i) => (i ? html` · ${x}` : x))}</span>` : nothing}</span>
-      ${rep && !iniciais ? html`<span class="ev-rep" title=${rep}>${icon("repeat")}</span>` : nothing}
+      <span class="ev-main"><span class="ev-title">${e.todo ? html`<span class="kind-ic">${icon("list-checks")}</span>` : this._kindIcon(e)}${e.summary}</span>${sub || pts || calName || left || duration ? html`<span class="ev-sub">${[duration, pts ? html`<span class="pts-inline">+${pts}</span>` : "", left, sub, calName ? html`<span class="ev-cal">${calName}</span>` : ""].filter((x) => x !== "").map((x, i) => (i ? html` · ${x}` : x))}</span>` : nothing}</span>
+      ${rep && !initials ? html`<span class="ev-rep" title=${rep}>${icon("repeat")}</span>` : nothing}
     </button>`;
-    return iniciais ? html`<div class="ev-line" data-resultado>${row}${this._renderQuickWho(e.summary, mk.pts, (p) => mk.mark(p))}</div>` : row;
+    return initials ? html`<div class="ev-line" data-resultado>${row}${this._renderQuickWho(e.summary, mk.pts, (p) => mk.mark(p))}</div>` : row;
   }
 
   /**
@@ -161,7 +161,7 @@ export const DayRows = (Base) => class extends Base {
         ${list.map((e) => {
           const cal = this._cal(e.cal);
           return html`<button class="tk-row" style=${colorVars(this._colorOfEvent(e), this._dark)} @click=${() => this._openEvent(e)}>
-            ${this._kindIcon(e)}<span class="tk-row-tx"><b>${e.summary}</b><small>${[`até ${hm(e.end)}`, this._tempoTexto(e), cal && this._calLabel(cal), e.location].filter(Boolean).join(" · ")}</small></span>${icon("chevron-right")}
+            ${this._kindIcon(e)}<span class="tk-row-tx"><b>${e.summary}</b><small>${[`até ${hm(e.end)}`, this._timeText(e), cal && this._calLabel(cal), e.location].filter(Boolean).join(" · ")}</small></span>${icon("chevron-right")}
           </button>`;
         })}
       </span>

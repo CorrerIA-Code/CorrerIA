@@ -7,15 +7,15 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { html, nothing } from "../../frontend/vendor/lit-all.min.js";
 import { text, render, fire, fakeApi, hostOf } from "../_lit.mjs";
-import { CarroMixin } from "../../frontend/src/screens/family/car-ui.js";
-import { ComoMixin } from "../../frontend/src/screens/routines/how-to-ui.js";
+import { CarMixin } from "../../frontend/src/screens/family/car-ui.js";
+import { HowMixin } from "../../frontend/src/screens/routines/how-to-ui.js";
 import { ModelsMixin } from "../../frontend/src/screens/routines/models.js";
-import { TituloDataMixin } from "../../frontend/src/screens/calendar/title-date.js";
-import { LembrarMixin } from "../../frontend/src/screens/routines/remind.js";
-import { EtiquetaMixin } from "../../frontend/src/screens/routines/touch-tag-ui.js";
-import { AparelhoMixin } from "../../frontend/src/screens/routines/device-ui.js";
-import { FolhaMixin } from "../../frontend/src/screens/routines/doctor-sheet-ui.js";
-import { EstoqueMixin } from "../../frontend/src/screens/routines/stock-ui.js";
+import { TitleDateMixin } from "../../frontend/src/screens/calendar/title-date.js";
+import { RememberMixin } from "../../frontend/src/screens/routines/remind.js";
+import { TagMixin } from "../../frontend/src/screens/routines/touch-tag-ui.js";
+import { DeviceMixin } from "../../frontend/src/screens/routines/device-ui.js";
+import { SheetMixin } from "../../frontend/src/screens/routines/doctor-sheet-ui.js";
+import { StockMixin } from "../../frontend/src/screens/routines/stock-ui.js";
 import { TasksMixin } from "../../frontend/src/screens/routines/tasks.js";
 import { RewardsMixin } from "../../frontend/src/screens/score/rewards.js";
 
@@ -23,8 +23,8 @@ const NOW = at(2026, 11, 16, 12);
 const DAVI = { name: "Davi", person: "person.davi", pet: false, phone: false, care: null, reach: false };
 const ANA = { name: "Ana", person: "person.ana", pet: false, phone: true, care: null, reach: true };
 
-class App extends hostOf(ModelsMixin, TasksMixin, RewardsMixin, EstoqueMixin, TituloDataMixin, LembrarMixin, EtiquetaMixin, AparelhoMixin, FolhaMixin, CarroMixin, ComoMixin) {
-  constructor({ meds = [], full = true, todos = [], score = null, app = {} } = {}) {
+class App extends hostOf(ModelsMixin, TasksMixin, RewardsMixin, StockMixin, TitleDateMixin, RememberMixin, TagMixin, DeviceMixin, SheetMixin, CarMixin, HowMixin) {
+  constructor({ meds = [], full = true, todos: allItems = [], score = null, app = {} } = {}) {
     super(fakeApi());
     this._home = { meds, routines: [], bills: [], maint: [], checks: {}, people: [ANA, DAVI], caregivers: [], gerencia: { ligado: false, contas: [] }, score };
     this._app_ = { ...app };
@@ -32,12 +32,12 @@ class App extends hostOf(ModelsMixin, TasksMixin, RewardsMixin, EstoqueMixin, Ti
     this._now = NOW.getTime();
     this._dark = false;
     this._full = full;
-    this._todosList = todos;
+    this._todosList = allItems;
   }
   _fullOn() {
     return this._full;
   }
-  _todos() {
+  _all() {
     return { items: this._todosList };
   }
   _cals() {
@@ -102,7 +102,7 @@ const SCORE = {
 };
 describe("Tela cheia › Placar", () => {
   it("the points of the week and who is ahead", () => {
-    const t = text(new App({ score: SCORE })._renderPlacarNow());
+    const t = text(new App({ score: SCORE })._renderScoreboardNow());
     assert.match(t, /Placar/);
     assert.match(t, /16 a 22\/11/);
     assert.match(t, /Ana/);
@@ -113,14 +113,14 @@ describe("Tela cheia › Placar", () => {
   });
   it("three or more: the ranking; a tie and nobody yet", () => {
     const three = { ...SCORE, participants: ["Ana", "Davi", "Bia"], rows: [...SCORE.rows, { name: "Bia", points: 10, count: 1, demerits: 0 }] };
-    assert.match(render(new App({ score: three })._renderPlacarNow()).html, /rank-row/);
-    assert.match(text(new App({ score: { ...SCORE, leader: null, rows: [{ name: "Ana", points: 0, count: 0, demerits: 0 }, { name: "Davi", points: 0, count: 0, demerits: 0 }] } })._renderPlacarNow()), /Ninguém pontuou/);
+    assert.match(render(new App({ score: three })._renderScoreboardNow()).html, /rank-row/);
+    assert.match(text(new App({ score: { ...SCORE, leader: null, rows: [{ name: "Ana", points: 0, count: 0, demerits: 0 }, { name: "Davi", points: 0, count: 0, demerits: 0 }] } })._renderScoreboardNow()), /Ninguém pontuou/);
   });
   it("not out of the Tela cheia, not with the placar off, not turned off in Mais › Recompensas", () => {
-    assert.equal(new App({ score: SCORE, full: false })._renderPlacarNow(), nothing);
-    assert.equal(new App({ score: { ...SCORE, enabled: false } })._renderPlacarNow(), nothing);
-    assert.equal(new App({ score: null })._renderPlacarNow(), nothing);
-    assert.equal(new App({ score: SCORE, app: { placar_cheia: false } })._renderPlacarNow(), nothing);
+    assert.equal(new App({ score: SCORE, full: false })._renderScoreboardNow(), nothing);
+    assert.equal(new App({ score: { ...SCORE, enabled: false } })._renderScoreboardNow(), nothing);
+    assert.equal(new App({ score: null })._renderScoreboardNow(), nothing);
+    assert.equal(new App({ score: SCORE, app: { placar_cheia: false } })._renderScoreboardNow(), nothing);
   });
   it("the switch in Mais › Recompensas: on to begin with; off saves false, on removes it", async () => {
     const app = new App({ score: SCORE });

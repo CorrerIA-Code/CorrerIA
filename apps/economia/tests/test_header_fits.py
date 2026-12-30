@@ -5,20 +5,20 @@ import re
 import unittest
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parent.parent
-ARQUIVOS = ['page/painel.html', 'app/www/index.html']
+ROOT = Path(__file__).resolve().parent.parent
+FILES = ['page/painel.html', 'app/www/index.html']
 
 
-class TestCabecalhoAjusta(unittest.TestCase):
+class TestHeaderAdjusts(unittest.TestCase):
     def test_o_alto_se_ajusta(self):
-        for arq in ARQUIVOS:
-            html = re.sub(r"\s+", " ", (RAIZ / arq).read_text(encoding="utf-8"))
-            with self.subTest(arq=arq):
+        for file in FILES:
+            html = re.sub(r"\s+", " ", (ROOT / file).read_text(encoding="utf-8"))
+            with self.subTest(arq=file):
                 self.assertIn("header.cab{display:grid;grid-template-columns:minmax(0,max-content) minmax(330px,1fr);", html)
                 self.assertRegex(html, r"\.top-acts\{display:flex;grid-column:2;[^}]*flex-wrap:wrap;justify-content:flex-end;[^}]*min-width:0;container-type:inline-size\}")
-                for larg, quais in ((499, r"\.mic-top:not\(\.busca-top\)"), (389, r"\.busca-top")):
-                    self.assertRegex(html, r"@container \(max-width:%dpx\)\{ ?\.top-acts %s\{width:44px;padding:0;" % (larg, quais))
-                    self.assertRegex(html, r"@container \(max-width:%dpx\)\{[^}]*\}\s?\.top-acts %s \.top-lbl\{display:none\}" % (larg, quais))
+                for wid, which_ones in ((499, r"\.mic-top:not\(\.busca-top\)"), (389, r"\.busca-top")):
+                    self.assertRegex(html, r"@container \(max-width:%dpx\)\{ ?\.top-acts %s\{width:44px;padding:0;" % (wid, which_ones))
+                    self.assertRegex(html, r"@container \(max-width:%dpx\)\{[^}]*\}\s?\.top-acts %s \.top-lbl\{display:none\}" % (wid, which_ones))
                 # O alto sem o Ler com IA
                 self.assertNotIn('data-acao="ler"', html)
 

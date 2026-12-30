@@ -9,15 +9,15 @@ import unittest.mock as mock
 
 from _boot import UnitBase, server
 
-TV, SOFA, GELADEIRA, FRUTEIRA = "sal-007", "sal-001", "coz-004", "coz-003"
-AR, NOTEBOOK, CAIXA = "qua-005", "esc-001", "sal-010"  # eletrônicos: a IA simulada deixa a caixa de som de estante de fora
+TV, SOFA, REFRIGERATOR, FRUIT_BOWL = "sal-007", "sal-001", "coz-004", "coz-003"
+AIR, NOTEBOOK, CASH = "qua-005", "esc-001", "sal-010"  # eletrônicos: a IA simulada deixa a caixa de som de estante de fora
 
 
-def novidade(titulo="Firmware novo", tipo="atualizacao"):
-    return {"produto": "x", "novidades": [{"tipo": tipo, "titulo": titulo, "data": "2026-09", "fonte": "https://fab.exemplo/n"}]}
+def news(title="Firmware novo", kind="atualizacao"):
+    return {"produto": "x", "novidades": [{"tipo": kind, "titulo": title, "data": "2026-09", "fonte": "https://fab.exemplo/n"}]}
 
 
-class Categorias(UnitBase):
+class Categories(UnitBase):
     def test_so_eletronicos(self):
         self.assertEqual(server.news_cats(), ["eletronicos"])
 
@@ -38,7 +38,7 @@ class Categorias(UnitBase):
         self.assertEqual(server.news_cats(), ["eletronicos"])
 
 
-class Triagem(UnitBase):
+class Triage(UnitBase):
     def test_instrucoes_listam_id_nome_detalhes_e_categoria(self):
         it = self.store.item(TV)
         p = server.triage_prompt([it])
@@ -55,8 +55,8 @@ class Triagem(UnitBase):
 
     def test_simulada_escolhe_eletronicos_e_aparelhos(self):
         with mock.patch.object(server, "AI_MOCK", True):
-            got = server.ai_triage([self.store.item(i) for i in (TV, SOFA, GELADEIRA)])
-        self.assertEqual(got, {TV, GELADEIRA})
+            got = server.ai_triage([self.store.item(i) for i in (TV, SOFA, REFRIGERATOR)])
+        self.assertEqual(got, {TV, REFRIGERATOR})
 
     def test_com_o_home_assistant_usa_a_resposta_da_ia(self):
         ha = self.fake_ha()
@@ -87,7 +87,7 @@ class Triagem(UnitBase):
         self.assertEqual(server.usage_summary()["today"]["kinds"].get("triagem"), 1)
 
 
-class Lote(UnitBase):
+class Batch(UnitBase):
     def run_batch(self, timeout=30):
         jid = server.news_batch_start()["id"]
         t0 = time.time()
@@ -113,8 +113,8 @@ class Lote(UnitBase):
         saved = server.news_read()["itens"]
         self.assertIn(TV, saved)
         self.assertIn(NOTEBOOK, saved)
-        self.assertIn(AR, saved)
-        self.assertNotIn(CAIXA, saved, "a IA deixou de fora")
+        self.assertIn(AIR, saved)
+        self.assertNotIn(CASH, saved, "a IA deixou de fora")
         self.assertNotIn(SOFA, saved)
         self.assertEqual(job["summary"]["conferidos"], len(saved))
 
@@ -122,16 +122,16 @@ class Lote(UnitBase):
         self.run_batch()
         tri = server.news_read()["triagem"]
         self.assertTrue(tri[TV]["conferir"])
-        self.assertFalse(tri[CAIXA]["conferir"], "a caixa de som de estante fica de fora")
+        self.assertFalse(tri[CASH]["conferir"], "a caixa de som de estante fica de fora")
         self.assertNotIn(SOFA, tri, "sofá nem vai para a IA: não é eletrônico")
-        self.assertNotIn(GELADEIRA, tri, "nem a geladeira (Cozinha e bar)")
+        self.assertNotIn(REFRIGERATOR, tri, "nem a geladeira (Cozinha e bar)")
 
     def test_escolha_antiga_de_categorias_nao_vale(self):
         self.store.settings["news_cats"] = ["cozinha"]
         self.run_batch()
         saved = server.news_read()["itens"]
         self.assertIn(TV, saved)
-        self.assertNotIn(GELADEIRA, saved)
+        self.assertNotIn(REFRIGERATOR, saved)
 
     def test_ia_desligada_recusa(self):
         self.store.settings["ai"] = False
@@ -155,10 +155,10 @@ class Lote(UnitBase):
 
     def test_item_mudado_volta_para_a_ia_escolher(self):
         self.run_batch()
-        self.assertFalse(server.news_read()["triagem"][CAIXA]["conferir"])
-        self.store.update_item(CAIXA, {"name": "Smart TV 32 polegadas"}, "Davi")
+        self.assertFalse(server.news_read()["triagem"][CASH]["conferir"])
+        self.store.update_item(CASH, {"name": "Smart TV 32 polegadas"}, "Davi")
         self.run_batch()
-        self.assertTrue(server.news_read()["triagem"][CAIXA]["conferir"])
+        self.assertTrue(server.news_read()["triagem"][CASH]["conferir"])
 
     def test_conferido_ha_mais_de_uma_semana_entra_de_novo(self):
         self.run_batch()
@@ -177,7 +177,7 @@ class Lote(UnitBase):
         server.write_json_atomic(server.NEWS_FILE, d)
         seen = []
         real = server.ai_find_news
-        with mock.patch.object(server, "ai_find_news", lambda n, de, e: seen.append(n) or real(n, de, e)):
+        with mock.patch.object(server, "ai_find_news", lambda n, src, e: seen.append(n) or real(n, src, e)):
             self.run_batch()
         self.assertEqual(seen[0], self.store.item(NOTEBOOK)["name"])
 
@@ -188,7 +188,7 @@ class Lote(UnitBase):
             calls.append(name)
             if len(calls) == 3:
                 raise server.ApiError(502, "Erro 429: quota excedida")
-            return novidade()
+            return news()
         with mock.patch.object(server, "ai_find_news", fake):
             job = self.run_batch()
         self.assertEqual(job["stage"], "error")
@@ -209,7 +209,7 @@ class Lote(UnitBase):
             calls.append(name)
             if len(calls) == 1:
                 raise server.ApiError(500, "falhou")
-            return novidade()
+            return news()
         with mock.patch.object(server, "ai_find_news", fake):
             job = self.run_batch()
         self.assertEqual(job["stage"], "done")
@@ -219,7 +219,7 @@ class Lote(UnitBase):
     def test_desligar_a_ia_no_meio_para(self):
         def fake(name, details, entity):
             self.store.settings["ai"] = False
-            return novidade()
+            return news()
         with mock.patch.object(server, "ai_find_news", fake):
             job = self.run_batch()
         self.assertEqual(job["stage"], "error")
@@ -229,7 +229,7 @@ class Lote(UnitBase):
         def fake(name, details, entity):
             for j in server.WEB_JOBS.values():
                 j["cancelled"] = True
-            return novidade()
+            return news()
         with mock.patch.object(server, "ai_find_news", fake):
             job = self.run_batch()
         self.assertEqual(job["summary"]["conferidos"], 1)
@@ -240,7 +240,7 @@ class Lote(UnitBase):
         def slow(name, details, entity):
             while not gate:
                 time.sleep(0.01)
-            return novidade()
+            return news()
         with mock.patch.object(server, "ai_find_news", slow):
             a = server.news_batch_start()["id"]
             b = server.news_batch_start()["id"]
@@ -255,7 +255,7 @@ class Lote(UnitBase):
         def fake(name, details, entity):
             job = next(j for j in server.WEB_JOBS.values() if j.get("kind") == "lote")
             seen.append(dict(job["progress"]))
-            return novidade()
+            return news()
         with mock.patch.object(server, "ai_find_news", fake), mock.patch.object(server, "rec_pending", lambda: []):  # (só as novidades)
             self.run_batch()
         self.assertEqual(seen[0]["feitos"], 0)
@@ -270,7 +270,7 @@ class Lote(UnitBase):
         self.assertEqual(u["com_novidades"], u["conferidos"])
 
 
-class Todos(UnitBase):
+class TodoLists(UnitBase):
     """O Todos das Novidades manda {todos: true}; o job guarda e a conferência pega de novo também os conferidos há pouco. Sem ele, os da semana
     ficam; no Conferir sozinho, não vale."""
     def setUp(self):
@@ -279,7 +279,7 @@ class Todos(UnitBase):
             p.start()
             self.addCleanup(p.stop)
 
-    def esperar(self, jid, timeout=30):
+    def wait(self, jid, timeout=30):
         t0 = time.time()
         while server.WEB_JOBS[jid]["stage"] == "busy":
             if time.time() - t0 > timeout:
@@ -288,9 +288,9 @@ class Todos(UnitBase):
         return server.WEB_JOBS[jid]
 
     def run_batch(self, **kw):
-        return self.esperar(server.news_batch_start(**kw)["id"])
+        return self.wait(server.news_batch_start(**kw)["id"])
 
-    def tv_ha_pouco(self):
+    def tv_recently(self):
         """A TV conferida há uma hora: dentro da semana, fica para a próxima (sem o Todos)."""
         d = server.news_read()
         d["itens"][TV]["at"] = (datetime.now().astimezone().replace(microsecond=0) - timedelta(hours=1)).isoformat()
@@ -298,40 +298,40 @@ class Todos(UnitBase):
         return d["itens"][TV]["at"]
 
     def test_o_job_guarda_todos(self):
-        jid = server.news_batch_start(todos=True)["id"]
+        jid = server.news_batch_start(all_items=True)["id"]
         self.assertIs(server.WEB_JOBS[jid].get("todos"), True)
-        self.esperar(jid)
+        self.wait(jid)
         jid = server.news_batch_start()["id"]
         self.assertNotIn("todos", server.WEB_JOBS[jid], "sem o Todos, o job não guarda nada")
-        self.esperar(jid)
+        self.wait(jid)
 
     def test_com_todos_o_conferido_ha_pouco_e_conferido_de_novo(self):
-        primeira = self.run_batch()["summary"]["conferidos"]
-        self.assertGreater(primeira, 0)
-        antes = self.tv_ha_pouco()
-        job = self.run_batch(todos=True)
-        self.assertEqual((job["summary"]["conferidos"], job["summary"]["em_dia"]), (primeira, 0), "todos de novo, nenhum em dia")
-        self.assertNotEqual(server.news_read()["itens"][TV]["at"], antes, "a TV, conferida há uma hora, conferida de novo")
+        first = self.run_batch()["summary"]["conferidos"]
+        self.assertGreater(first, 0)
+        before = self.tv_recently()
+        job = self.run_batch(all_items=True)
+        self.assertEqual((job["summary"]["conferidos"], job["summary"]["em_dia"]), (first, 0), "todos de novo, nenhum em dia")
+        self.assertNotEqual(server.news_read()["itens"][TV]["at"], before, "a TV, conferida há uma hora, conferida de novo")
 
     def test_sem_todos_o_conferido_ha_pouco_fica(self):
         self.run_batch()
-        antes = self.tv_ha_pouco()
+        before = self.tv_recently()
         job = self.run_batch()
         self.assertEqual(job["summary"]["conferidos"], 0)
         self.assertGreater(job["summary"]["em_dia"], 0)
-        self.assertEqual(server.news_read()["itens"][TV]["at"], antes, "a TV fica como estava")
+        self.assertEqual(server.news_read()["itens"][TV]["at"], before, "a TV fica como estava")
 
     def test_no_automatico_todos_nao_vale(self):
         self.run_batch()
-        antes = self.tv_ha_pouco()
-        jid = server.news_batch_start(auto=True, todos=True)["id"]
+        before = self.tv_recently()
+        jid = server.news_batch_start(auto=True, all_items=True)["id"]
         self.assertNotIn("todos", server.WEB_JOBS[jid], "o Conferir sozinho não guarda o todos")
-        job = self.esperar(jid)
+        job = self.wait(jid)
         self.assertEqual(job["summary"]["conferidos"], 0, "nem confere de novo os de há pouco")
-        self.assertEqual(server.news_read()["itens"][TV]["at"], antes)
+        self.assertEqual(server.news_read()["itens"][TV]["at"], before)
 
     def test_a_rota_le_o_todos_do_corpo(self):
-        class Pedido:
+        class Request:
             def __init__(self, body):
                 self.body, self.sent = body, None
 
@@ -341,20 +341,20 @@ class Todos(UnitBase):
             def send_json(self, obj, status=200):
                 self.sent = (status, obj)
 
-        for body, quer in (({"so": "", "todos": True}, True), ({"so": ""}, False), ({"so": "", "todos": "sim"}, False), ({"todos": 1}, False)):
-            h = Pedido(body)
+        for body, wants in (({"so": "", "todos": True}, True), ({"so": ""}, False), ({"so": "", "todos": "sim"}, False), ({"todos": 1}, False)):
+            h = Request(body)
             with mock.patch.object(server, "news_batch_start", return_value={"id": "x"}) as m:
                 server.r_news_all(h, {})
             self.assertEqual(h.sent, (202, {"id": "x"}))
-            self.assertIs(m.call_args.kwargs["todos"], quer, f"{body}: só o true de verdade vale")
+            self.assertIs(m.call_args.kwargs["all_items"], wants, f"{body}: só o true de verdade vale")
             self.assertEqual(m.call_args.kwargs["so"], "")
 
 
-class Limite(UnitBase):
+class Limit(UnitBase):
     def test_guardadas_antes_do_limite_mostram_so_as_3_mais_recentes(self):
-        velhas = {"produto": "TV", "novidades": [{"tipo": "outro", "titulo": f"n{i}", "data": f"2026-{12 - i:02d}", "fonte": f"https://s.exemplo/{i}"}
+        stale_items = {"produto": "TV", "novidades": [{"tipo": "outro", "titulo": f"n{i}", "data": f"2026-{12 - i:02d}", "fonte": f"https://s.exemplo/{i}"}
                                                for i in range(10)]}
-        server.write_json_atomic(server.NEWS_FILE, {"itens": {TV: {"at": "2026-11-01T10:00:00-03:00", "news": velhas}}, "triagem": {}})
+        server.write_json_atomic(server.NEWS_FILE, {"itens": {TV: {"at": "2026-11-01T10:00:00-03:00", "news": stale_items}}, "triagem": {}})
         got = server.news_overview()["itens"][TV]["news"]["novidades"]
         self.assertEqual([n["titulo"] for n in got], ["n0", "n1", "n2"])
 
@@ -363,25 +363,25 @@ class Limite(UnitBase):
         self.assertIn(TV, server.news_overview()["itens"])
 
 
-class Limpar(UnitBase):
-    def guardar(self):
-        server.news_save_result(TV, server.news_clean(novidade()))
+class Clear(UnitBase):
+    def stash(self):
+        server.news_save_result(TV, server.news_clean(news()))
         d = server.news_read()
         d["triagem"][TV] = {"sig": server.item_sig(self.store.item(TV)), "conferir": True}
         d["ultima"] = {"at": "2026-11-01T10:00:00-03:00", "conferidos": 1, "com_novidades": 1}
         server.write_json_atomic(server.NEWS_FILE, d)
 
     def test_apaga_novidades_escolhas_e_a_ultima(self):
-        self.guardar()
+        self.stash()
         ov = server.news_clear()
         self.assertEqual((ov["itens"], ov["triagem"], ov["ultima"]), ({}, {}, None))
         self.assertEqual(server.news_overview()["itens"], {})
 
     def test_nao_muda_o_inventario(self):
-        self.guardar()
-        antes = json.dumps(self.store.public(), sort_keys=True)
+        self.stash()
+        before = json.dumps(self.store.public(), sort_keys=True)
         server.news_clear()
-        self.assertEqual(json.dumps(self.store.public(), sort_keys=True), antes)
+        self.assertEqual(json.dumps(self.store.public(), sort_keys=True), before)
 
     def test_continua_so_eletronicos(self):
         server.news_clear()
@@ -408,7 +408,7 @@ class Limpar(UnitBase):
                 calls.append(name)
                 if len(calls) == 2:
                     server.news_clear()
-                return novidade()
+                return news()
             with mock.patch.object(server, "ai_find_news", fake):
                 jid = server.news_batch_start()["id"]
                 job = server.WEB_JOBS[jid]
@@ -423,21 +423,21 @@ class Limpar(UnitBase):
         ov = server.news_clear()
         self.assertEqual(ov["itens"], {})
 
-    def guardar_app(self, pkg="com.exemplo.casa"):
-        server.app_news_save(pkg, server.news_clean(novidade()))
+    def store_app(self, pkg="com.exemplo.casa"):
+        server.app_news_save(pkg, server.news_clean(news()))
         d = server.news_read()
         d["apps_triagem"] = {pkg: {"conferir": True, "manual": True}, "com.exemplo.ia": {"conferir": True}}
         server.write_json_atomic(server.NEWS_FILE, d)
 
     def test_tudo_limpa_tambem_os_apps(self):
         """Limpar novidades apaga as dos apps; o Acompanhar e o Deixar de fora da pessoa ficam."""
-        self.guardar(); self.guardar_app()
+        self.stash(); self.store_app()
         server.news_clear()
         d = server.news_read()
         self.assertEqual((d["itens"], d["apps"], d["apps_triagem"]), ({}, {}, {"com.exemplo.casa": {"conferir": True, "manual": True}}))
 
     def test_so_equipamentos(self):
-        self.guardar(); self.guardar_app()
+        self.stash(); self.store_app()
         d0 = server.news_read()
         d0["apagadas"] = {TV: ["x"]}
         server.write_json_atomic(server.NEWS_FILE, d0)
@@ -449,7 +449,7 @@ class Limpar(UnitBase):
         self.assertEqual(d["ultima"]["at"], "2026-11-01T10:00:00-03:00", "a última conferência fica")
 
     def test_so_apps(self):
-        self.guardar(); self.guardar_app()
+        self.stash(); self.store_app()
         server.news_clear("apps")
         d = server.news_read()
         self.assertEqual((d["apps"], list(d["apps_triagem"])), ({}, ["com.exemplo.casa"]), "dos apps, só a escolha da pessoa fica")
@@ -473,30 +473,30 @@ class Limpar(UnitBase):
         """A busca de um item ou de um app que estava andando quando a pessoa limpou não grava o que achou."""
         g_it, g_ap = server.NEWS_GEN["itens"], server.NEWS_GEN["apps"]
         server.news_clear("apps")
-        server.app_news_save("com.exemplo.casa", server.news_clean(novidade()), g_ap)
-        server.news_save_result(TV, server.news_clean(novidade()), g_it)
+        server.app_news_save("com.exemplo.casa", server.news_clean(news()), g_ap)
+        server.news_save_result(TV, server.news_clean(news()), g_it)
         d = server.news_read()
         self.assertEqual((d["apps"], list(d["itens"])), ({}, [TV]), "o app não grava; o item (outro lado) grava")
         server.news_clear("itens")
-        server.news_save_result(TV, server.news_clean(novidade()), g_it)
+        server.news_save_result(TV, server.news_clean(news()), g_it)
         self.assertEqual(server.news_read()["itens"], {})
 
     def test_o_conferir_sozinho_conta_da_ultima_conferencia(self):
         """Depois de limpar, o Conferir sozinho não busca tudo de novo na hora: conta da última conferência."""
-        self.guardar()
+        self.stash()
         server.news_clear()
         d = server.news_read()
         self.assertEqual((d.get("ultima"), d["ultima_at"]), (None, "2026-11-01T10:00:00-03:00"))
-        with mock.patch.object(server, "news_every", lambda: 7), mock.patch.object(server, "news_hora", lambda: "09:00"), \
+        with mock.patch.object(server, "news_every", lambda: 7), mock.patch.object(server, "news_hour", lambda: "09:00"), \
                 mock.patch.object(server, "news_enabled", lambda: True), mock.patch.object(server, "ai_enabled", lambda: True):
-            antes = datetime(2026, 11, 8, 8, 0).timestamp()
-            depois = datetime(2026, 11, 8, 9, 30).timestamp()
-            self.assertEqual((server.news_auto_due(antes), server.news_auto_due(depois)), (False, True), "7 dias depois de 1/11, às 9:00")
+            before = datetime(2026, 11, 8, 8, 0).timestamp()
+            after = datetime(2026, 11, 8, 9, 30).timestamp()
+            self.assertEqual((server.news_auto_due(before), server.news_auto_due(after)), (False, True), "7 dias depois de 1/11, às 9:00")
         server.news_clear()
         self.assertEqual(server.news_read()["ultima_at"], "2026-11-01T10:00:00-03:00", "limpar de novo não perde a data")
 
 
-class Grupo(UnitBase):
+class Group(UnitBase):
     """O mesmo equipamento em vários cômodos (ou escrito no plural) é uma linha só e uma busca só."""
     def key(self, name):
         return server.news_group_key({"name": name})
@@ -556,7 +556,7 @@ class Grupo(UnitBase):
                                             ("cozinha", "Lâmpada inteligente Lumi LX20"))]
         seen = []
         with mock.patch.object(server, "AI_MOCK", True), mock.patch.object(server.time, "sleep", lambda s: None), \
-                mock.patch.object(server, "ai_find_news", lambda n, de, e: seen.append(n) or novidade()):
+                mock.patch.object(server, "ai_find_news", lambda n, src, e: seen.append(n) or news()):
             jid = server.news_batch_start()["id"]
             while server.WEB_JOBS[jid]["stage"] == "busy":
                 time.sleep(0.02)
@@ -570,11 +570,11 @@ class Grupo(UnitBase):
 
     def test_um_ja_conferido_na_semana_passa_para_os_outros(self):
         a = self.add("sala", "Lâmpada inteligente Lumi LX20")
-        server.news_save_result(a, server.news_clean(novidade("Firmware do grupo")))
+        server.news_save_result(a, server.news_clean(news("Firmware do grupo")))
         b = self.add("quarto", "Lâmpadas inteligentes Lumi LX20")
         seen = []
         with mock.patch.object(server, "AI_MOCK", True), mock.patch.object(server.time, "sleep", lambda s: None), \
-                mock.patch.object(server, "ai_find_news", lambda n, de, e: seen.append(n) or novidade()):
+                mock.patch.object(server, "ai_find_news", lambda n, src, e: seen.append(n) or news()):
             jid = server.news_batch_start()["id"]
             while server.WEB_JOBS[jid]["stage"] == "busy":
                 time.sleep(0.02)
@@ -586,12 +586,12 @@ class Grupo(UnitBase):
         with server.NEWS_LOCK:
             d = server.news_read()
             d["triagem"][a] = {"sig": server.item_sig(server.STORE.item(a)), "conferir": False}  # a IA deixou de fora
-            d["itens"][a] = {"at": "2026-01-01T10:00:00", "sig": "", "news": server.news_clean(novidade("Antiga"))}  # e a pessoa conferiu
+            d["itens"][a] = {"at": "2026-01-01T10:00:00", "sig": "", "news": server.news_clean(news("Antiga"))}  # e a pessoa conferiu
             server.write_json_atomic(server.NEWS_FILE, d)
         seen = []
         with mock.patch.object(server, "AI_MOCK", True), mock.patch.object(server.time, "sleep", lambda s: None), \
                 mock.patch.object(server, "ai_triage", lambda its: set()), \
-                mock.patch.object(server, "ai_find_news", lambda n, de, e: seen.append(n) or novidade()):
+                mock.patch.object(server, "ai_find_news", lambda n, src, e: seen.append(n) or news()):
             jid = server.news_batch_start()["id"]
             while server.WEB_JOBS[jid]["stage"] == "busy":
                 time.sleep(0.02)
@@ -616,48 +616,48 @@ class Grupo(UnitBase):
         a = self.add("sala", "Lâmpada inteligente Lumi LX20")
         b = self.add("quarto", "Lâmpadas inteligentes Lumi LX20")
         for i in (a, b):
-            server.news_save_result(i, server.news_clean(novidade("Firmware novo")))
+            server.news_save_result(i, server.news_clean(news("Firmware novo")))
         c = server.chat_context({"view": "news"})
         self.assertEqual(c.count("Firmware novo"), 1, c)
 
 
-class DeUmItem(UnitBase):
+class OfOneItem(UnitBase):
     """O que a ficha do item mostra: o que já foi conferido dele."""
     def test_nunca_conferido_vem_vazio(self):
         self.assertEqual(server.news_of(TV), {})
 
     def test_conferido_vem_com_data_e_novidades(self):
-        server.news_save_result(TV, server.news_clean(novidade()))
+        server.news_save_result(TV, server.news_clean(news()))
         r = server.news_of(TV)
         self.assertTrue(r["at"])
         self.assertEqual(r["news"]["novidades"][0]["titulo"], "Firmware novo")
 
     def test_so_as_3_mais_recentes(self):
-        velhas = {"produto": "TV", "novidades": [{"tipo": "outro", "titulo": f"n{i}", "data": f"2026-{12 - i:02d}", "fonte": f"https://s.exemplo/{i}"}
+        stale_items = {"produto": "TV", "novidades": [{"tipo": "outro", "titulo": f"n{i}", "data": f"2026-{12 - i:02d}", "fonte": f"https://s.exemplo/{i}"}
                                                for i in range(6)]}
-        server.write_json_atomic(server.NEWS_FILE, {"itens": {TV: {"at": "2026-11-01T10:00:00-03:00", "news": velhas}}, "triagem": {}})
+        server.write_json_atomic(server.NEWS_FILE, {"itens": {TV: {"at": "2026-11-01T10:00:00-03:00", "news": stale_items}}, "triagem": {}})
         self.assertEqual(len(server.news_of(TV)["news"]["novidades"]), 3)
 
     def test_item_excluido_vem_vazio(self):
-        server.news_save_result(TV, server.news_clean(novidade()))
+        server.news_save_result(TV, server.news_clean(news()))
         self.store.delete_item(TV)
         self.assertEqual(server.news_of(TV), {})
 
     def test_item_de_outra_categoria_tambem(self):
-        server.news_save_result(GELADEIRA, server.news_clean(novidade()))
-        self.assertIn("news", server.news_of(GELADEIRA), "a ficha mostra mesmo fora de Eletrônicos")
+        server.news_save_result(REFRIGERATOR, server.news_clean(news()))
+        self.assertIn("news", server.news_of(REFRIGERATOR), "a ficha mostra mesmo fora de Eletrônicos")
 
     def test_guardado_estranho_vem_vazio(self):
         server.write_json_atomic(server.NEWS_FILE, {"itens": {TV: {"at": "x", "news": "lixo"}}, "triagem": {}})
         self.assertEqual(server.news_of(TV), {})
 
     def test_depois_de_limpar_vem_vazio(self):
-        server.news_save_result(TV, server.news_clean(novidade()))
+        server.news_save_result(TV, server.news_clean(news()))
         server.news_clear()
         self.assertEqual(server.news_of(TV), {})
 
 
-class Visao(UnitBase):
+class Overview(UnitBase):
     def test_vazia_no_comeco(self):
         ov = server.news_overview()
         self.assertEqual((ov["triagem"], ov["itens"], ov["ultima"], ov["job"]), ({}, {}, None, None))
@@ -669,13 +669,13 @@ class Visao(UnitBase):
         self.assertEqual(server.news_overview()["pendentes"], n)
 
     def test_resultado_de_um_item_aparece(self):
-        server.news_save_result(TV, novidade()["novidades"] and server.news_clean(novidade()))
+        server.news_save_result(TV, news()["novidades"] and server.news_clean(news()))
         ov = server.news_overview()
         self.assertEqual(ov["itens"][TV]["news"]["novidades"][0]["titulo"], "Firmware novo")
         self.assertTrue(ov["itens"][TV]["at"])
 
     def test_item_excluido_sai(self):
-        server.news_save_result(TV, server.news_clean(novidade()))
+        server.news_save_result(TV, server.news_clean(news()))
         self.store.delete_item(TV)
         self.assertNotIn(TV, server.news_overview()["itens"])
 
@@ -704,12 +704,12 @@ class Visao(UnitBase):
         self.assertEqual((job["id"], job["progress"]["total"]), ("0123456789abcdef", 3))
 
     def test_novidades_nao_entram_no_inventario(self):
-        server.news_save_result(TV, server.news_clean(novidade()))
+        server.news_save_result(TV, server.news_clean(news()))
         self.assertNotIn("novidades", json.dumps(self.store.public()))
 
 
-class Configuracao(UnitBase):
-    class Pedido:
+class Configuration(UnitBase):
+    class Request:
         def __init__(self, body):
             self.body, self.sent = body, None
 
@@ -720,7 +720,7 @@ class Configuracao(UnitBase):
             self.sent = (status, obj)
 
     def put(self, body):
-        h = self.Pedido(body)
+        h = self.Request(body)
         server.r_settings_put(h, {})
         return h.sent
 

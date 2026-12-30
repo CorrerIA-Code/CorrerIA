@@ -8,8 +8,8 @@ const src = readFileSync(new URL("../frontend/src/core/resolvia-panel.js", impor
 
 describe("2.165.10: a cor da lista só no botão, a janela com a cor do app", () => {
   it("a janela (.sheet) sem a cor da lista escolhida", () => {
-    const janela = /<div class="sheet [^\n]*role="dialog"[^\n]*>/.exec(src)[0];
-    assert.doesNotMatch(janela, /_sheetStyle|--rv-accent|colorVars/, janela);
+    const dialog = /<div class="sheet [^\n]*role="dialog"[^\n]*>/.exec(src)[0];
+    assert.doesNotMatch(dialog, /_sheetStyle|--rv-accent|colorVars/, dialog);
     assert.ok(!src.includes("_sheetStyle()"), "o _sheetStyle saiu");
   });
   it("o que mostra a lista continua na cor dela, com o seu style", () => {

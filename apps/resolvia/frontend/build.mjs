@@ -6,7 +6,7 @@ import { build } from "esbuild";
 import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ler } from "../rootfs/app/shared/release-notes.js";
+import { read } from "../rootfs/app/shared/release-notes.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..");
@@ -51,7 +51,7 @@ copyFileSync(resolve(here, "src/shared/select-sheet.js"), resolve(root, "rootfs/
 copyFileSync(resolve(here, "src/shared/ha-theme.js"), resolve(root, "rootfs/app/www/ha-theme.js"));
 
 // The preview is a single file, so fonts are inlined there (and what is new in the version, that the server reads).
-const out = await build({ ...common, define: { ...common.define, __NOVIDADES__: JSON.stringify(ler()) }, entryPoints: [resolve(here, "preview/preview.js")], write: false });
+const out = await build({ ...common, define: { ...common.define, __NOVIDADES__: JSON.stringify(read()) }, entryPoints: [resolve(here, "preview/preview.js")], write: false });
 const js = out.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
 const shell = readFileSync(resolve(here, "preview/preview.template.html"), "utf8");
 // the logo of the opening, as in the page of the app (tools/join_web.py)

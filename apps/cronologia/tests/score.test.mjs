@@ -110,30 +110,30 @@ describe("1.219.0: O placar fecha, com o Outro (a cada N dias, semanas, meses ou
     return [start, end];
   };
   it("em dias: blocos contados do começo do período em que o Outro foi escolhido, também para trás", () => {
-    const dez = { n: 10, unit: "dias" };
-    assert.deepEqual(p(at(2026, 10, 26), dez), ["2026-10-26", "2026-11-05"]);
-    assert.deepEqual(p(at(2026, 11, 4, 23, 59), dez), ["2026-10-26", "2026-11-05"], "o último minuto");
-    assert.deepEqual(p(at(2026, 11, 5), dez), ["2026-11-05", "2026-11-15"]);
-    assert.deepEqual(p(at(2026, 10, 25), dez), ["2026-10-16", "2026-10-26"]);
-    assert.deepEqual(p(at(2027, 1, 3), dez), ["2026-12-25", "2027-01-04"], "de um ano para o outro");
+    const ten = { n: 10, unit: "dias" };
+    assert.deepEqual(p(at(2026, 10, 26), ten), ["2026-10-26", "2026-11-05"]);
+    assert.deepEqual(p(at(2026, 11, 4, 23, 59), ten), ["2026-10-26", "2026-11-05"], "o último minuto");
+    assert.deepEqual(p(at(2026, 11, 5), ten), ["2026-11-05", "2026-11-15"]);
+    assert.deepEqual(p(at(2026, 10, 25), ten), ["2026-10-16", "2026-10-26"]);
+    assert.deepEqual(p(at(2027, 1, 3), ten), ["2026-12-25", "2027-01-04"], "de um ano para o outro");
     assert.deepEqual(p(at(2026, 11, 2), { n: 1, unit: "dias" }), ["2026-11-02", "2026-11-03"]);
   });
   it("em semanas: do começo da semana (segunda ou domingo, como na agenda)", () => {
-    const tres = { n: 3, unit: "semanas" };
-    assert.deepEqual(p(at(2026, 11, 2), tres, { anchor: "2026-10-28" }), ["2026-10-26", "2026-11-16"]);
-    assert.deepEqual(p(at(2026, 11, 2), tres, { anchor: "2026-10-28", weekStart: 0 }), ["2026-10-25", "2026-11-15"]);
+    const threeItems = { n: 3, unit: "semanas" };
+    assert.deepEqual(p(at(2026, 11, 2), threeItems, { anchor: "2026-10-28" }), ["2026-10-26", "2026-11-16"]);
+    assert.deepEqual(p(at(2026, 11, 2), threeItems, { anchor: "2026-10-28", weekStart: 0 }), ["2026-10-25", "2026-11-15"]);
   });
   it("em meses: meses inteiros, contados do mês em que o Outro foi escolhido", () => {
-    const dois = { n: 2, unit: "meses" };
-    assert.deepEqual(p(at(2026, 11, 30), dois), ["2026-10-01", "2026-12-01"]);
-    assert.deepEqual(p(at(2026, 12, 1), dois), ["2026-12-01", "2027-02-01"]);
-    assert.deepEqual(p(at(2026, 9, 30), dois), ["2026-08-01", "2026-10-01"]);
+    const two = { n: 2, unit: "meses" };
+    assert.deepEqual(p(at(2026, 11, 30), two), ["2026-10-01", "2026-12-01"]);
+    assert.deepEqual(p(at(2026, 12, 1), two), ["2026-12-01", "2027-02-01"]);
+    assert.deepEqual(p(at(2026, 9, 30), two), ["2026-08-01", "2026-10-01"]);
   });
   it("em anos: 12 meses inteiros cada, contados do mesmo jeito", () => {
-    const um = { n: 1, unit: "anos" };
-    assert.deepEqual(p(at(2027, 9, 30, 23), um), ["2026-10-01", "2027-10-01"]);
-    assert.deepEqual(p(at(2027, 10, 1), um), ["2027-10-01", "2028-10-01"]);
-    assert.deepEqual(p(at(2026, 9, 30), um), ["2025-10-01", "2026-10-01"]);
+    const one = { n: 1, unit: "anos" };
+    assert.deepEqual(p(at(2027, 9, 30, 23), one), ["2026-10-01", "2027-10-01"]);
+    assert.deepEqual(p(at(2027, 10, 1), one), ["2027-10-01", "2028-10-01"]);
+    assert.deepEqual(p(at(2026, 9, 30), one), ["2025-10-01", "2026-10-01"]);
     assert.deepEqual(p(at(2028, 1, 15), { n: 2, unit: "anos" }), ["2026-10-01", "2028-10-01"]);
   });
   it("sem a data de começo, de 1 de janeiro de 2024", () => {

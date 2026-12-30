@@ -5,22 +5,22 @@ import re
 
 from shared import phone_notice
 
-RASTREADOR_RE = re.compile(r"^device_tracker\.[a-z0-9_]+$")
-APP_AVISO, ICONE_AVISO = "CorrerIA", "mdi:lightning-bolt"
+TRACKER_RE = re.compile(r"^device_tracker\.[a-z0-9_]+$")
+APP_NOTICE, NOTICE_ICON = "CorrerIA", "mdi:lightning-bolt"
 # o nome do aparelho de cada rastreador e se ele é do app Home Assistant (o identificador mobile_app)
-MODELO = ("{% set o = namespace(l=[]) %}{% for t in T %}{% set d = device_id(t) %}"
+MODEL = ("{% set o = namespace(l=[]) %}{% for t in T %}{% set d = device_id(t) %}"
           "{% set o.l = o.l + [[t, (device_attr(d, 'name_by_user') or device_attr(d, 'name')) if d else none, "
           "(device_attr(d, 'identifiers') | map('first') | list) if d else []]] %}{% endfor %}{{ o.l | tojson }}")
 
 
-def modelo(rastreadores):
-    return "{% set T = " + json.dumps(sorted(t for t in rastreadores if RASTREADOR_RE.match(t))) + " %}" + MODELO
+def model(trackers):
+    return "{% set T = " + json.dumps(sorted(t for t in trackers if TRACKER_RE.match(t))) + " %}" + MODEL
 
 
-def aparelhos(resposta):
+def devices(response):
     """{rastreador: {"nome", "app"} ou None (sem aparelho)} a partir da resposta do modelo; None se ela não serve."""
     try:
-        v = json.loads(resposta) if isinstance(resposta, str) else resposta
+        v = json.loads(response) if isinstance(response, str) else response
     except ValueError:
         return None
     if not isinstance(v, list):
@@ -32,22 +32,22 @@ def aparelhos(resposta):
     return out
 
 
-def pessoas(estados, servicos_ha, render):
+def people_list(states, ha_services, render):
     """[{"id": "person.ana", "nome", "usuario", "celulares": [...]}], pelo nome. render(modelo) devolve o texto do POST /api/template (ou
     lança: aí vale o id do rastreador)."""
-    gente = [s for s in estados or [] if isinstance(s, dict) and str(s.get("entity_id", "")).startswith("person.")]
-    todos, ap = {str(t) for s in gente for t in ((s.get("attributes") or {}).get("device_trackers") or [])}, None
-    if todos:
+    folks = [s for s in states or [] if isinstance(s, dict) and str(s.get("entity_id", "")).startswith("person.")]
+    all_items, ap = {str(t) for s in folks for t in ((s.get("attributes") or {}).get("device_trackers") or [])}, None
+    if all_items:
         try:
-            ap = aparelhos(render(modelo(todos)))
+            ap = devices(render(model(all_items)))
         except Exception:  # noqa: BLE001  (sem o modelo: pelo id do rastreador)
             ap = None
-    return [{"id": p["id"], "nome": p["nome"], "usuario": p["user_id"], "celulares": p["celulares"]} for p in phone_notice.dos_estados(gente, servicos_ha, ap)]
+    return [{"id": p["id"], "nome": p["nome"], "usuario": p["user_id"], "celulares": p["celulares"]} for p in phone_notice.of_states(folks, ha_services, ap)]
 
 
-def titulo_do_app(titulo):
-    return phone_notice.titulo_do_app(APP_AVISO, titulo)
+def app_title(title):
+    return phone_notice.app_title(APP_NOTICE, title)
 
 
-def corpo(titulo, mensagem, tag, url=None, grupo="correria-rondas", canal="Rondas"):
-    return phone_notice.corpo(APP_AVISO, ICONE_AVISO, titulo, mensagem, tag, url, grupo, canal)
+def body(title, message, tag, url=None, group="correria-rondas", channel="Rondas"):
+    return phone_notice.body(APP_NOTICE, NOTICE_ICON, title, message, tag, url, group, channel)

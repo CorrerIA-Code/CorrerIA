@@ -13,12 +13,16 @@ let brasilapi;
 let github;
 const LAW = JSON.parse(fs.readFileSync(new URL("../../rootfs/app/tables/consumer-law.json", import.meta.url), "utf8"));
 const HOLIDAYS = JSON.parse(fs.readFileSync(new URL("../../rootfs/app/tables/holidays.json", import.meta.url), "utf8"));
-const ano = new Date().getFullYear();
+const AI_ERRORS = JSON.parse(fs.readFileSync(new URL("../../rootfs/app/tables/ai-errors.json", import.meta.url), "utf8"));
+const ADDRESSES = JSON.parse(fs.readFileSync(new URL("../../rootfs/app/tables/service-addresses.json", import.meta.url), "utf8"));
+const year = new Date().getFullYear();
 
 before(async () => {
-  brasilapi = await httpServer((req, res) => res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify([{ date: `${ano}-12-25`, name: "Natal", type: "national" }])));
+  brasilapi = await httpServer((req, res) => res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify([{ date: `${year}-12-25`, name: "Natal", type: "national" }])));
   github = await httpServer((req, res) => {
     const { data } = HOLIDAYS;
+    if (req.url.endsWith("/ai-errors.json")) return res.writeHead(200).end(JSON.stringify(AI_ERRORS));
+    if (req.url.endsWith("/service-addresses.json")) return res.writeHead(200).end(JSON.stringify(ADDRESSES));
     if (req.url.endsWith("/consumer-law.json")) return res.writeHead(200).end(JSON.stringify({ ...LAW, updated: "2026-12-31", data: { ...LAW.data, reclamar_duravel: 120 } }));
     res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ ...HOLIDAYS, updated: "2026-12-31", data: { ...data, fixos: [...data.fixos, { dia: "07-02", nome: "Feriado novo", desde: 2027 }] } }));
   });
@@ -43,8 +47,8 @@ describe("the holidays of the BrasilAPI (2.160.0)", () => {
 
   it("Controlar prazos off: a repetition in dias úteis asks nothing either", async () => {
     await set({ due_off: true });
-    const pano = (await items(c, "todo.casa")).find((i) => i.summary === "Passar pano na casa");
-    await c.call("resolvia/recurring/set", { entity_id: "todo.casa", uid: pano.uid, summary: pano.summary, days: 7, uteis: true });
+    const cloth = (await items(c, "todo.casa")).find((i) => i.summary === "Passar pano na casa");
+    await c.call("resolvia/recurring/set", { entity_id: "todo.casa", uid: cloth.uid, summary: cloth.summary, days: 7, uteis: true });
     await pause(500);
     assert.equal(brasilapi.requests.length, 0);
   });
@@ -52,7 +56,7 @@ describe("the holidays of the BrasilAPI (2.160.0)", () => {
   it("Controlar prazos back on, with that repetition: the holidays come", async () => {
     await set({ due_off: null });
     await waitFor(() => brasilapi.requests.length > 0, { what: "the BrasilAPI request" });
-    assert.match(brasilapi.requests[0].url, new RegExp(`^/api/feriados/v1/${ano}$`));
+    assert.match(brasilapi.requests[0].url, new RegExp(`^/api/feriados/v1/${year}$`));
   });
 });
 
@@ -65,7 +69,7 @@ describe("Dados › Tabelas: the dates for when the BrasilAPI does not answer", 
     assert.deepEqual([got.changed, got.failed, got.tables[0].conferida], [["Feriados nacionais", "Prazos do Código do Consumidor"], 0, "2026-12-31"]);
     assert.deepEqual([boot.consumerLaw, got.consumerLaw.reclamar_duravel], [LAW.data, 120]);
     assert.equal(got.holidayRules.fixos.at(-1).nome, "Feriado novo");
-    assert.deepEqual(github.requests.map((r) => r.url), ["/tables/holidays.json", "/tables/consumer-law.json"]);
+    assert.deepEqual(github.requests.map((r) => r.url), ["/tables/holidays.json", "/tables/consumer-law.json", "/tables/ai-errors.json", "/tables/service-addresses.json"]);
   });
   it("without a repetition in Somente dias úteis, no card", async () => {
     await set({ due_off: true });
@@ -90,14 +94,16 @@ describe("Falar with Usar IA off (2.160.0)", () => {
 
 describe("the recursos in correria.json (2.160.0)", () => {
   const file = () => path.join(stack.dirs.share, "resolvia", "correria.json");
-  const recursos = () => JSON.parse(fs.readFileSync(file(), "utf8")).recursos;
+  const features = () => JSON.parse(fs.readFileSync(file(), "utf8")).recursos;
   it("what is on, written again when a switch changes", async () => {
     await set({ correria_on: true });
-    assert.deepEqual(recursos(), { prazos: true, pontos: false, responsaveis: false, ia: true, anexos: true });
+    assert.deepEqual(features(), { prazos: true, pontos: false, responsaveis: false, externos: true, ia: true, anexos: true });
     await set({ points_on: true, owners_on: true });
-    assert.deepEqual(recursos(), { prazos: true, pontos: true, responsaveis: true, ia: true, anexos: true });
+    assert.deepEqual(features(), { prazos: true, pontos: true, responsaveis: true, externos: true, ia: true, anexos: true });
     await set({ due_off: true, ai_off: true });
-    assert.deepEqual(recursos(), { prazos: false, pontos: true, responsaveis: true, ia: false, anexos: true });
+    assert.deepEqual(features(), { prazos: false, pontos: true, responsaveis: true, externos: true, ia: false, anexos: true });
+    await set({ ext_off: true });
+    assert.equal(features().externos, false, "only Serviços externos changed");
     await set({ correria_on: null });
     assert.equal(fs.existsSync(file()), false, "off: no file");
   });

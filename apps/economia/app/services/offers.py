@@ -13,152 +13,152 @@ from stores import direct as stores_direct, site_age
 from assistant import schema
 
 
-def vistos_antes(ent, gerado=None):
+def watched_before(ent, generated=None):
     """{rede: dia} dos preços do item que não vieram na última busca (a de todos, `gerado`, ou a só dele, a do preço
-    mais novo), como o vistoEm da página. A busca que passa da meia-noite é uma só: 1 hora de folga."""
-    dia = lambda t: (datetime.fromtimestamp(t, timezone.utc) - timedelta(hours=3)).date().isoformat()  # noqa: E731
-    em = {r: dates._quando(v.get("em")) for r, v in (ent.get("vistos") or {}).items() if isinstance(v, dict)}
-    ult = max([t for t in [*em.values(), dates._quando(gerado)] if t], default=0)
-    return {r: dia(t) for r, t in em.items() if t and ult - t > 3600 and dia(t) < dia(ult)}
+    mais novo), como o watched_at da página. A busca que passa da meia-noite é uma só: 1 hora de folga."""
+    day = lambda t: (datetime.fromtimestamp(t, timezone.utc) - timedelta(hours=3)).date().isoformat()  # noqa: E731
+    at = {r: dates._when(v.get("em")) for r, v in (ent.get("vistos") or {}).items() if isinstance(v, dict)}
+    last = max([t for t in [*at.values(), dates._when(generated)] if t], default=0)
+    return {r: day(t) for r, t in at.items() if t and last - t > 3600 and day(t) < day(last)}
 
 
-def precos_da_lista(cfg, of):
+def prices_of_list(cfg, of):
     """{nome normalizado: preços} dos itens da última busca, como a tela mostra: o item que entrou na lista (desde: a hora dos dados de então, novo
     ou de volta do Histórico) só fica com o preço visto depois disso."""
-    desde = {text.norm(config.nome_item(i)): dates._quando(i.get("desde")) for i in (cfg or {}).get("lista") or [] if isinstance(i, dict) and i.get("desde")}
+    since = {text.norm(config.name_of_item(i)): dates._when(i.get("desde")) for i in (cfg or {}).get("lista") or [] if isinstance(i, dict) and i.get("desde")}
     out = {}
     for i in (of or {}).get("lista") or []:
         if not isinstance(i, dict):
             continue
-        k, ps, d = text.norm(i.get("produto")), i.get("precos") or {}, desde.get(text.norm(i.get("produto")))
+        k, ps, d = text.norm(i.get("produto")), i.get("precos") or {}, since.get(text.norm(i.get("produto")))
         if d:
-            vistos = i.get("vistos") or {}
-            ps = {r: v for r, v in ps.items() if (dates._quando((vistos.get(r) or {}).get("em")) or 0) > d}
+            seen_items = i.get("vistos") or {}
+            ps = {r: v for r, v in ps.items() if (dates._when((seen_items.get(r) or {}).get("em")) or 0) > d}
         out[k] = ps
     return out
 
 
-def totais_por_loja(cfg, of, so_falta=False):
+def totals_by_store(cfg, of, only_missing=False):
     """A conta da melhor loja (a do sensor e do Roteiro): [(rede, {itens, total, economia})], para cada loja física acompanhada, quantos
     itens da lista têm preço nela, quanto dá (com a quantidade; o clube só onde a pessoa é sócia) e a economia contra a média. Da que tem
-    mais itens e, entre elas, a de menor total. so_falta: só o que falta comprar, como no Roteiro; o sensor segue com a lista toda."""
-    info, acompanha = export.redes_acompanhadas(cfg, of)
-    socios = set(cfg.get("clubes") or [])
-    precos = precos_da_lista(cfg, of)
-    itens = [(config.nome_item(it), config.qtd_item(it)) for it in cfg.get("lista") or [] if config.nome_item(it)]
-    if so_falta:
-        falta = restock.falta_comprar(cfg)
-        itens = [x for x in itens if text.norm(x[0]) in falta]
-    por_loja = {}
-    for prod, q in itens:
-        ps = {r: money.valor_loja(cfg, r, v, r in socios, info[r]["nome"]) for r, v in precos.get(text.norm(prod), {}).items() if acompanha(r) and info[r]["cat"] != "online"}
+    mais itens e, entre elas, a de menor total. only_missing: só o que falta comprar, como no Roteiro; o sensor segue com a lista toda."""
+    info, is_tracking = export.followed_networks(cfg, of)
+    partners = set(cfg.get("clubes") or [])
+    price_values = prices_of_list(cfg, of)
+    items = [(config.name_of_item(it), config.item_qty(it)) for it in cfg.get("lista") or [] if config.name_of_item(it)]
+    if only_missing:
+        missing = restock.left_to_buy(cfg)
+        items = [x for x in items if text.norm(x[0]) in missing]
+    by_store = {}
+    for prod, q in items:
+        ps = {r: money.store_value(cfg, r, v, r in partners, info[r]["nome"]) for r, v in price_values.get(text.norm(prod), {}).items() if is_tracking(r) and info[r]["cat"] != "online"}
         ps = {r: v for r, v in ps.items() if v}
         media = sum(ps.values()) / len(ps) if ps else 0
         for r, v in ps.items():
-            t = por_loja.setdefault(r, {"itens": 0, "total": 0.0, "economia": 0.0})
+            t = by_store.setdefault(r, {"itens": 0, "total": 0.0, "economia": 0.0})
             t["itens"] += 1
             t["total"] += v * q
             t["economia"] += (media - v) * q
-    return sorted(por_loja.items(), key=lambda kv: (-kv[1]["itens"], kv[1]["total"], text.norm(info[kv[0]]["nome"]))), len(itens), info
+    return sorted(by_store.items(), key=lambda kv: (-kv[1]["itens"], kv[1]["total"], text.norm(info[kv[0]]["nome"]))), len(items), info
 
 
-def ofertas_da_lista(cfg, of):
-    """As ofertas vivas (as lojas acompanhadas, sem as escondidas e as vencidas) que são um item da lista (ofertas_do_item): ([{item,
+def list_offers(cfg, of):
+    """As ofertas vivas (as lojas acompanhadas, sem as escondidas e as vencidas) que são um item da lista (offers_for_item): ([{item,
     produto, loja, preco, preco_normal, desconto, valido_ate}], {itens com oferta}), o maior desconto primeiro. Para o
     binary_sensor.economia_oferta e o economia_promocoes. Sem as de um site novo, que ali ficariam sem a etiqueta."""
-    achadas, com = [], set()
-    for prod, o in _pares_da_lista(cfg, [o for o in _ofertas_vivas(cfg, of)[0] if not o.get("site_novo")], shopping_list.nomes_da_lista(cfg)):
-        com.add(prod)
-        achadas.append({"item": prod, "produto": o["produto"], "loja": o["_loja"], "preco": money.numero(o["preco_oferta"]),
-                        "preco_normal": money.numero(o.get("preco_normal")) or None, "desconto": money._pct(o) or None,
+    found, with_ = [], set()
+    for prod, o in _list_pairs(cfg, [o for o in _live_offers(cfg, of)[0] if not o.get("site_novo")], shopping_list.list_names(cfg)):
+        with_.add(prod)
+        found.append({"item": prod, "produto": o["produto"], "loja": o["_loja"], "preco": money.number(o["preco_oferta"]),
+                        "preco_normal": money.number(o.get("preco_normal")) or None, "desconto": money._pct(o) or None,
                         "valido_ate": o["valido_ate"] if dates.data_ok(o.get("valido_ate")) else None})
-    achadas.sort(key=lambda x: (-(x["desconto"] or 0), x["preco"]))
-    return achadas, com
+    found.sort(key=lambda x: (-(x["desconto"] or 0), x["preco"]))
+    return found, with_
 
 
-def _pares_da_lista(cfg, ofertas, nomes):
-    """[(item da lista, oferta)]: cada oferta que é um item da lista, pela regra do Buscar item (ofertas_do_item)."""
-    return [(prod, o) for prod in nomes for o in ofertas_do_item(prod, ofertas, meaning._sentido_de(cfg), nomes)[0]]
+def _list_pairs(cfg, offers, names):
+    """[(item da lista, oferta)]: cada oferta que é um item da lista, pela regra do Buscar item (offers_for_item)."""
+    return [(prod, o) for prod in names for o in offers_for_item(prod, offers, meaning._meaning_of(cfg), names)[0]]
 
 
-def id_oferta(o):
+def offer_id(o):
     """O id de uma oferta, o mesmo da página (idOf)."""
     return str(o.get("id") or f'{o.get("rede")}|{o.get("produto")}')
 
 
-_NA_LISTA = {"de": None, "itens": {}}  # {item: os ids das ofertas}: 60 itens e 900 ofertas levam uns 2 s; um item novo, só o dele
-_na_lista_trava = threading.Lock()
+_IN_LIST = {"de": None, "itens": {}}  # {item: os ids das ofertas}: 60 itens e 900 ofertas levam uns 2 s; um item novo, só o dele
+_in_list_lock = threading.Lock()
 
 
-def ofertas_na_lista(cfg, of, nomes):
+def offers_on_list(cfg, of, names):
     """{o id da oferta: [os itens da lista que ela é]}, das ofertas vivas, para o «Está na sua lista» da página, com a mesma regra do
     ofertas_da_lista. nomes: os itens da página, que podem não ter chegado aqui."""
-    nomes = list(dict.fromkeys(x for x in (" ".join(str(n).split())[:120] for n in nomes) if x))
-    vivas = _ofertas_vivas(cfg, of)[0]
-    modo = meaning.sentido_modo(cfg)  # pelo sentido, os itens disputam a mesma oferta: a conta é da lista toda
-    de = ([(id_oferta(o), o["produto"], o.get("tamanho"), o.get("unidade")) for o in vivas], modo, nomes if modo else None)
+    names = list(dict.fromkeys(x for x in (" ".join(str(n).split())[:120] for n in names) if x))
+    alive = _live_offers(cfg, of)[0]
+    mode = meaning.semantic_mode(cfg)  # pelo sentido, os itens disputam a mesma oferta: a conta é da lista toda
+    src = ([(offer_id(o), o["produto"], o.get("tamanho"), o.get("unidade")) for o in alive], mode, names if mode else None)
     r = {}
-    with _na_lista_trava:  # duas páginas ao mesmo tempo: a segunda espera a conta da primeira
-        if _NA_LISTA["de"] != de or len(_NA_LISTA["itens"]) > 1000:
-            _NA_LISTA.update(de=de, itens={})
-        itens = _NA_LISTA["itens"]
-        for prod in nomes:
-            if prod not in itens:
-                itens[prod] = [id_oferta(o) for o in ofertas_do_item(prod, vivas, meaning._sentido_de(cfg), nomes)[0]]
-            for i in itens[prod]:
+    with _in_list_lock:  # duas páginas ao mesmo tempo: a segunda espera a conta da primeira
+        if _IN_LIST["de"] != src or len(_IN_LIST["itens"]) > 1000:
+            _IN_LIST.update(de=src, itens={})
+        items = _IN_LIST["itens"]
+        for prod in names:
+            if prod not in items:
+                items[prod] = [offer_id(o) for o in offers_for_item(prod, alive, meaning._meaning_of(cfg), names)[0]]
+            for i in items[prod]:
                 r.setdefault(i, []).append(prod)
     return r
 
 
-def _ofertas_vivas(cfg, of):
+def _live_offers(cfg, of):
     """As ofertas e os cupons das lojas acompanhadas, sem as escondidas, com o nome da loja e o tipo. Sem as ofertas vencidas (o valido_ate antes de
     hoje), como os cupons."""
-    info, acompanha = export.redes_acompanhadas(cfg, of)
-    hoje = dates.hoje_br()
-    ofertas, cupons = [], []
+    info, is_tracking = export.followed_networks(cfg, of)
+    today = dates.today_br()
+    offers, coupons = [], []
     for c in of.get("categorias") or []:
         if not isinstance(c, dict):
             continue
         for o in c.get("ofertas") or []:
-            if isinstance(o, dict) and o.get("produto") and money.numero(o.get("preco_oferta")) and acompanha(o.get("rede")) \
-                    and not compare.oferta_escondida(cfg, o) and (not dates.data_ok(o.get("valido_ate")) or o["valido_ate"] >= hoje):
-                ofertas.append(dict(o, _loja=info[o["rede"]]["nome"], _cat=c.get("id")))
+            if isinstance(o, dict) and o.get("produto") and money.number(o.get("preco_oferta")) and is_tracking(o.get("rede")) \
+                    and not compare.hidden_offer(cfg, o) and (not dates.data_ok(o.get("valido_ate")) or o["valido_ate"] >= today):
+                offers.append(dict(o, _loja=info[o["rede"]]["nome"], _cat=c.get("id")))
         for k in c.get("cupons") or []:
-            if isinstance(k, dict) and acompanha(k.get("rede")) and k.get("status") == "confirmado" and k.get("beneficio") \
-                    and (not dates.data_ok(k.get("valido_ate")) or k["valido_ate"] >= hoje):
-                cupons.append(dict(k, _loja=info[k["rede"]]["nome"]))
+            if isinstance(k, dict) and is_tracking(k.get("rede")) and k.get("status") == "confirmado" and k.get("beneficio") \
+                    and (not dates.data_ok(k.get("valido_ate")) or k["valido_ate"] >= today):
+                coupons.append(dict(k, _loja=info[k["rede"]]["nome"]))
     for k in cfg.get("cupons_meus") or []:
-        if isinstance(k, dict) and k.get("beneficio") and (not dates.data_ok(k.get("valido_ate")) or k["valido_ate"] >= hoje):
-            cupons.append(dict(k, _loja=(info.get(k.get("rede")) or {}).get("nome") or k.get("rede") or "", _meu=True))
-    ofertas.sort(key=lambda o: (-money._pct(o), money.numero(o["preco_oferta"])))
-    return ofertas, cupons
+        if isinstance(k, dict) and k.get("beneficio") and (not dates.data_ok(k.get("valido_ate")) or k["valido_ate"] >= today):
+            coupons.append(dict(k, _loja=(info.get(k.get("rede")) or {}).get("nome") or k.get("rede") or "", _meu=True))
+    offers.sort(key=lambda o: (-money._pct(o), money.number(o["preco_oferta"])))
+    return offers, coupons
 
 
-def _linha_oferta(o):
-    de, preco = money.numero(o.get("preco_normal")), money.numero(o["preco_oferta"])
-    por = money.medida(1, o.get("unidade")) if o.get("unidade") else None  # o preço por quilo ou por litro
-    t = f'- {o["produto"]}, no {o["_loja"]}: {money.br_preco(preco)}' + (f" por {UN_TXT.get(por[1], por[1])}" if por else "") \
-        + (f" (era {money.br_preco(de)}, {money._pct(o)}% menos)" if money._pct(o) else "")
-    tam = None if por else compare.tamanho_da_oferta(o)  # O tamanho e o preço por quilo, litro ou unidade, para comparar
-    if tam:
-        t += f", {tam_txt(tam)}" + (f" ({por_medida_txt(preco, tam)})" if por_medida_txt(preco, tam) else "")
+def _offer_row(o):
+    src, price = money.number(o.get("preco_normal")), money.number(o["preco_oferta"])
+    by = money.measurement(1, o.get("unidade")) if o.get("unidade") else None  # o preço por quilo ou por litro
+    t = f'- {o["produto"]}, no {o["_loja"]}: {money.br_price(price)}' + (f" por {UNIT_TXT.get(by[1], by[1])}" if by else "") \
+        + (f" (era {money.br_price(src)}, {money._pct(o)}% menos)" if money._pct(o) else "")
+    extent = None if by else compare.offer_size(o)  # O tamanho e o preço por quilo, litro ou unidade, para comparar
+    if extent:
+        t += f", {size_txt(extent)}" + (f" ({by_measure_txt(price, extent)})" if by_measure_txt(price, extent) else "")
     if o.get("tipo") == "clube":
         t += ", com o clube da loja"
     if isinstance(o.get("frete"), (int, float)):
-        t += f', frete {money.br_preco(o["frete"])}' if o["frete"] else ", frete grátis"
+        t += f', frete {money.br_price(o["frete"])}' if o["frete"] else ", frete grátis"
     if dates.data_ok(o.get("valido_ate")):
-        t += f', até {dates.br_data(o["valido_ate"])}'
-    g = popular_pharmacy.de_graca_txt(farmacia_popular.confere(o["produto"][:200]) if o["_cat"] != "petshops" else None)
-    return t + site_age.site_novo_txt(o) + (f", {g}" if g else "") + f' [{schema.CATS_CORRERIA.get(o["_cat"], o["_cat"])}]'
+        t += f', até {dates.br_date(o["valido_ate"])}'
+    g = popular_pharmacy.free_txt(farmacia_popular.checks(o["produto"][:200]) if o["_cat"] != "petshops" else None)
+    return t + site_age.new_site_txt(o) + (f", {g}" if g else "") + f' [{schema.CORRERIA_CATS.get(o["_cat"], o["_cat"])}]'
 
 
-# A oferta é o item? A regra é a do Buscar item (casa_lista: o tipo na frente, a palavra inteira, os COMPOSTOS e o «<x> de <item>»), com o
+# A oferta é o item? A regra é a do Buscar item (home_list: o tipo na frente, a palavra inteira, os COMPOSTOS e o «<x> de <item>»), com o
 # plural das palavras curtas («ovo» e «Ovos») e o tamanho. Só as letras não bastam: «ovo» está em «Ovomaltine», e «leite», em «Leite
 # condensado».
-UN_TXT = {"L": "litro", "kg": "kg", "un": "unidade", "m": "metro"}
+UNIT_TXT = {"L": "litro", "kg": "kg", "un": "unidade", "m": "metro"}
 
 
-def tam_txt(t):
+def size_txt(t):
     """("kg") → «500 g»; ("kg") → «1,6 kg»; ("L") → «200 ml»; ("un") → «12 un»."""
     q, u = t
     if u in ("kg", "L") and q < 1:
@@ -166,101 +166,101 @@ def tam_txt(t):
     return f"{round(q, 3):g} {u}".replace(".", ",")
 
 
-def por_medida_txt(preco, t):
+def by_measure_txt(price, t):
     """«R$ 4,98 por kg» (litro, unidade, metro); None sem tamanho, ou com 1 da medida (o preço já é esse)."""
-    if not t or not preco or t[0] <= 0 or abs(t[0] - 1) < 1e-9:
+    if not t or not price or t[0] <= 0 or abs(t[0] - 1) < 1e-9:
         return None
-    return f"{money.br_preco(preco / t[0])} por {UN_TXT.get(t[1], t[1])}"
+    return f"{money.br_price(price / t[0])} por {UNIT_TXT.get(t[1], t[1])}"
 
 
-def _no_numero_do_item(item, texto):
+def _in_item_number(item, message):
     """O nome da oferta com as palavras do item no número do item («Ovos brancos», no item «ovo», → «ovo brancos»; «Pães de
     queijo», no «pão», → «pao de queijo»): a palavra inteira não junta o plural das curtas (de 4 letras para cima, o começo
     da palavra já junta «biscoito» e «biscoitos»)."""
-    raiz = {shopping_list._singular(w): w for w in text.norm(item).split() if w not in stores_direct.VAZIAS_BUSCA and not any(ch.isdigit() for ch in w)}
+    root = {shopping_list._singularize(w): w for w in text.norm(item).split() if w not in stores_direct.EMPTY_SEARCHES and not any(ch.isdigit() for ch in w)}
     out = []
-    for w in str(texto or "").split():  # a palavra com hífen fica inteira («Couve-flor» não é «couve flor»)
+    for w in str(message or "").split():  # a palavra com hífen fica inteira («Couve-flor» não é «couve flor»)
         n = text.norm(w)
-        out.append(raiz[shopping_list._singular(n)] if " " not in n and shopping_list._singular(n) in raiz and raiz[shopping_list._singular(n)] != n else w)
+        out.append(root[shopping_list._singularize(n)] if " " not in n and shopping_list._singularize(n) in root and root[shopping_list._singularize(n)] != n else w)
     return " ".join(out)
 
 
-def _tamanho_de_cada(ti, o):
+def _each_size(ti, o):
     """O tamanho do item é o de cada unidade da oferta («Copo descartável 200 ml» na «Copo 200ml 100 Unidades», «Saco de lixo
     50 L» no «Saco 50 Litros 30 Unidades»): a oferta conta as unidades e o tamanho do item está no nome dela."""
-    to = compare.tamanho_da_oferta(o)
+    to = compare.offer_size(o)
     if not ti or ti[1] == "un" or not to or to[1] != "un":
         return False
-    for m in stores_direct.UNIDADE_NOME.finditer(str(o.get("produto") or "")):
-        x = money.medida(m.group(1).replace(",", "."), size._un_nome(m.group(2)))
-        if x and x[1] == ti[1] and money.mesmo_tamanho(x[0], ti[0]):
+    for m in stores_direct.UNIT_NAME.finditer(str(o.get("produto") or "")):
+        x = money.measurement(m.group(1).replace(",", "."), size._unit_name(m.group(2)))
+        if x and x[1] == ti[1] and money.same_size(x[0], ti[0]):
             return True
     return False
 
 
-def ofertas_do_item(item, ofertas, vetores_de=None, outros=()):
+def offers_for_item(item, offers, vectors_of=None, other_items=()):
     """(mesmas, outras): as ofertas que são o item, pela regra do Buscar item. Com tamanho no nome do item («Arroz 5 kg»), a de outro
     tamanho ou de outra medida vai para outras, para comparar pelo preço por quilo, litro ou unidade; a sem tamanho e a vendida por quilo
-    contam. Com Comparar pelo sentido (vetores_de), o sentido decide quando tem certeza; outros: os outros itens da lista, que disputam a
+    contam. Com Comparar pelo sentido (vectors_of), o sentido decide quando tem certeza; outros: os outros itens da lista, que disputam a
     mesma oferta."""
-    if not ofertas or not vocabulary.palavras_busca(item):
+    if not offers or not vocabulary.search_words(item):
         return [], []
-    termos = [_no_numero_do_item(item, compare.termo_da_oferta(o.get("produto"))) for o in ofertas]
-    bate = match.casa_lista(item, termos, traduzir=False)
-    if vetores_de:
-        bate = meaning._pelo_sentido(item, termos, bate, vetores_de, outros)
-    ti = size.tamanho_nome(item)
-    mesmas, outras = [], []
-    for o, b in zip(ofertas, bate):
+    term_list = [_in_item_number(item, compare.offer_term(o.get("produto"))) for o in offers]
+    matches = match.home_list(item, term_list, translate=False)
+    if vectors_of:
+        matches = meaning._by_meaning(item, term_list, matches, vectors_of, other_items)
+    ti = size.name_size(item)
+    identical_list, other_ones = [], []
+    for o, b in zip(offers, matches):
         if b is not True:
             continue
-        to = None if o.get("unidade") else compare.tamanho_da_oferta(o)
-        outro = ti and to and (to[1] != ti[1] or not money.mesmo_tamanho(to[0], ti[0])) and not _tamanho_de_cada(ti, o)
-        (outras if outro else mesmas).append(o)
-    return mesmas, outras
+        to = None if o.get("unidade") else compare.offer_size(o)
+        other = ti and to and (to[1] != ti[1] or not money.same_size(to[0], ti[0])) and not _each_size(ti, o)
+        (other_ones if other else identical_list).append(o)
+    return identical_list, other_ones
 
 
-def _bases_da_lista(of):
+def _list_bases(of):
     """{item: (quantidade, unidade)}: o tamanho de sempre de cada item da lista nas lojas, da última busca."""
     out = {}
     for i in (of or {}).get("lista") or []:
         b = i.get("base") if isinstance(i, dict) and isinstance(i.get("base"), dict) else {}
-        m = money.medida(b.get("quantidade"), b.get("unidade"))
+        m = money.measurement(b.get("quantidade"), b.get("unidade"))
         if m:
             out[text.norm(i.get("produto"))] = m
     return out
 
 
-A_PARTE_TXT = {"tamanho": "sem tamanho no nome, à parte", "kit": "parece caixa ou kit, à parte", "baixo": "baixo demais, à parte",
+SEPARATE_TXT = {"tamanho": "sem tamanho no nome, à parte", "kit": "parece caixa ou kit, à parte", "baixo": "baixo demais, à parte",
                "confira": "muito diferente do outro preço, à parte", "novo": "site novo, fora do mais barato"}
 
 
-def _linha_precos(dados, of):
+def _prices_row(data, of):
     """«Arroz 5 kg (na lista, 5 kg), da busca de 12/12/2026: Solaris R$ 24,90 (R$ 4,98 por kg); Lume R$ 26,00 (R$ 5,20 por kg,
     de 10/12)»: cada loja com o preço por medida, o dia em que foi vista quando não é o da busca e o porquê do à parte."""
-    tam = _bases_da_lista(of).get(text.norm(dados["produto"]))
-    ent = next((i for i in (of or {}).get("lista") or [] if isinstance(i, dict) and text.norm(i.get("produto")) == text.norm(dados["produto"])), {})
-    info = export.redes_acompanhadas({}, of)[0] if ent.get("vistos") else {}
-    dia = {text.norm(info[r]["nome"]): str(v.get("em") or "")[:10] for r, v in (ent.get("vistos") or {}).items() if r in info and isinstance(v, dict)}
-    geral = str((of or {}).get("gerado_em") or "")[:10]
-    partes = []
-    for p in dados["precos"][:8]:
-        d = dia.get(text.norm(p["loja"])) or ""
-        extra = [A_PARTE_TXT.get(p["a_parte"], "à parte") if p.get("a_parte") else por_medida_txt(p["preco"], tam),
-                 f"de {dates.br_data(d)[:5]}" if dates.data_ok(d) and d != geral else None]
+    extent = _list_bases(of).get(text.norm(data["produto"]))
+    ent = next((i for i in (of or {}).get("lista") or [] if isinstance(i, dict) and text.norm(i.get("produto")) == text.norm(data["produto"])), {})
+    info = export.followed_networks({}, of)[0] if ent.get("vistos") else {}
+    day = {text.norm(info[r]["nome"]): str(v.get("em") or "")[:10] for r, v in (ent.get("vistos") or {}).items() if r in info and isinstance(v, dict)}
+    general = str((of or {}).get("gerado_em") or "")[:10]
+    parts = []
+    for p in data["precos"][:8]:
+        d = day.get(text.norm(p["loja"])) or ""
+        extra = [SEPARATE_TXT.get(p["a_parte"], "à parte") if p.get("a_parte") else by_measure_txt(p["preco"], extent),
+                 f"de {dates.br_date(d)[:5]}" if dates.data_ok(d) and d != general else None]
         extra = [x for x in extra if x]
-        partes.append(f'{p["loja"]} {money.br_preco(p["preco"])}' + (f" ({', '.join(extra)})" if extra else ""))
-    quando = dates._quando_busca(of) or "da última busca"
-    return f'{dados["produto"]} (na lista' + (f", {tam_txt(tam)}" if tam else "") + f"), {quando}: " + "; ".join(partes) + "."
+        parts.append(f'{p["loja"]} {money.br_price(p["preco"])}' + (f" ({', '.join(extra)})" if extra else ""))
+    when = dates._when_search(of) or "da última busca"
+    return f'{data["produto"]} (na lista' + (f", {size_txt(extent)}" if extent else "") + f"), {when}: " + "; ".join(parts) + "."
 
 
-def _para_voce(cfg, ofertas, na_lista):
+def _for_you(cfg, offers, in_list):
     """A ordem Para você da tela (a nota da página): as da lista, as de um interesse da casa e, entre elas, o maior desconto; a de
     um clube de que a casa não é vai para trás."""
-    quer = set((cfg.get("perfil") if isinstance(cfg.get("perfil"), dict) else {}).get("interesses") or [])
-    clubes = set(cfg.get("clubes") or [])
+    wants = set((cfg.get("perfil") if isinstance(cfg.get("perfil"), dict) else {}).get("interesses") or [])
+    clubs = set(cfg.get("clubes") or [])
 
-    def nota(o):
-        return ((1000 if id_oferta(o) in na_lista else 0) + (500 if quer & {t for t in o.get("tags") or [] if isinstance(t, str)} else 0)
-                + money._pct(o) - (300 if o.get("tipo") == "clube" and o.get("rede") not in clubes else 0))
-    return sorted(ofertas, key=nota, reverse=True)
+    def note(o):
+        return ((1000 if offer_id(o) in in_list else 0) + (500 if wants & {t for t in o.get("tags") or [] if isinstance(t, str)} else 0)
+                + money._pct(o) - (300 if o.get("tipo") == "clube" and o.get("rede") not in clubs else 0))
+    return sorted(offers, key=note, reverse=True)

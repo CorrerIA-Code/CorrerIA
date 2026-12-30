@@ -13,10 +13,10 @@ import json
 import os
 import unittest
 
-from tests.base import Servidor, iniciar_playwright
+from tests.base import Server, start_playwright
 from tests.screen_base import sync_playwright
 
-MOLDURA = """<!doctype html><html><head><meta charset="utf-8"><title>Moldura</title></head><body style="margin:0">
+FRAME = """<!doctype html><html><head><meta charset="utf-8"><title>Moldura</title></head><body style="margin:0">
 <script>
 window.avisos = [];
 window.origens = [];  // a origem que o quadro pede em cada aviso (o postMessage desta página, chamado de lá)
@@ -36,330 +36,330 @@ window.abrir = (q) => {
 window.ordem = (m, origem) => document.getElementById('q').contentWindow.postMessage(m, origem || location.origin);
 </script></body></html>"""
 
-TITULOS = {"despesa": "Nova despesa", "receita": "Novo recebimento", "aporte": "Novo aporte", "investimento": "Novo investimento",
+TITLES = {"despesa": "Nova despesa", "receita": "Novo recebimento", "aporte": "Novo aporte", "investimento": "Novo investimento",
            "fixo": "Nova despesa", "banco": "Novo banco", "beneficio": "Novo benefício", "oportunidade": "Nova oportunidade",
            "categoria": "Nova categoria"}
 
 
 @unittest.skipUnless(sync_playwright, "precisa do playwright")
-class TestJanelaDoCorreria(unittest.TestCase):
+class TestCorreriaDialog(unittest.TestCase):
     maxDiff = None
 
     @classmethod
     def setUpClass(cls):
-        cls.s = Servidor()
-        cls.pw = iniciar_playwright()
+        cls.s = Server()
+        cls.pw = start_playwright()
         cls.b = cls.pw.chromium.launch()
         cls.ctx = cls.b.new_context(timezone_id="America/Sao_Paulo", locale="pt-BR", viewport={"width": 390, "height": 700})
         cls.ctx.set_default_timeout(8000)
-        cls.moldura = cls.s.url + "/moldura.html"
-        cls.ctx.route(cls.moldura, lambda r: r.fulfill(status=200, content_type="text/html; charset=utf-8", body=MOLDURA))
+        cls.frame = cls.s.url + "/moldura.html"
+        cls.ctx.route(cls.frame, lambda r: r.fulfill(status=200, content_type="text/html; charset=utf-8", body=FRAME))
         cls.pg = cls.ctx.new_page()
-        cls.erros = []
-        cls.pg.on("pageerror", lambda e: cls.erros.append(str(e)))
-        cls.pg.goto(cls.moldura)
+        cls.errors = []
+        cls.pg.on("pageerror", lambda e: cls.errors.append(str(e)))
+        cls.pg.goto(cls.frame)
 
     @classmethod
     def tearDownClass(cls):
         cls.b.close()
         cls.pw.stop()
-        cls.s.parar()
+        cls.s.stop()
 
     def setUp(self):
-        self.gravar(lancamentos=[], recorrencias=[], bancos=[], investimentos=[], beneficios=[], metas=[])
+        self.write(lancamentos=[], recorrencias=[], bancos=[], investimentos=[], beneficios=[], metas=[])
 
     def tearDown(self):
-        erros, self.erros[:] = list(self.erros), []
-        self.assertEqual(erros, [], "nenhum erro na página")
+        errors, self.errors[:] = list(self.errors), []
+        self.assertEqual(errors, [], "nenhum erro na página")
 
     # ---- ajudantes
-    def gravar(self, **campos):
+    def write(self, **fields):
         _, _, d = self.s.get("/api/state")
-        d.update(campos)
+        d.update(fields)
         self.assertEqual(self.s.put("/api/state", d)[0], 200)
 
-    def dados(self):
+    def data(self):
         return self.s.get("/api/state")[2]
 
-    def abrir(self, q, espera="pronto"):
+    def open_(self, q, waits="pronto"):
         self.pg.evaluate("q => abrir(q)", q)
-        if espera:
-            self.esperar_aviso(espera)
+        if waits:
+            self.wait_for_notice(waits)
 
-    def avisos(self):
+    def notices(self):
         return self.pg.evaluate("() => JSON.parse(JSON.stringify(avisos))")
 
-    def esperar_aviso(self, novo, n=1):
-        self.pg.wait_for_function("([novo, n]) => avisos.filter(a => a.novo === novo).length >= n", arg=[novo, n])
+    def wait_for_notice(self, new_item, n=1):
+        self.pg.wait_for_function("([novo, n]) => avisos.filter(a => a.novo === novo).length >= n", arg=[new_item, n])
 
     @property
     def fr(self):
         """O quadro (o app) de agora: cada abrir põe um novo."""
         return self.pg.wait_for_selector("#q", state="attached").content_frame()
 
-    def ordem(self, m=None):
+    def order(self, m=None):
         self.pg.evaluate("m => ordem(m)", m or {"novo": "fechar"})
         self.pg.wait_for_timeout(80)
 
-    def titulo(self):
+    def title(self):
         """O título da janela do quadro, ou None (sem janela)."""
         return self.fr.evaluate("() => { const f = document.querySelector('#folhas .folha.on'); return f ? f.querySelector('.folha-cab h2').innerText.trim() : null; }")
 
-    def historico(self):
+    def history_log(self):
         return self.pg.evaluate("() => history.length")
 
-    def visivel(self, sel):
+    def visible(self, sel):
         return self.fr.evaluate("s => { const e = document.querySelector(s); return !!e && getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0; }", sel)
 
     # ---- a janela só do cadastro
     def test_so_a_janela_na_pagina_toda_e_salva_de_verdade(self):
-        h0 = self.historico()
-        self.abrir("?novo=despesa&janela=1")
-        self.assertEqual(self.avisos(), [{"novo": "pronto", "tipo": "despesa"}])
-        self.assertEqual(self.titulo(), "Nova despesa")
+        h0 = self.history_log()
+        self.open_("?novo=despesa&janela=1")
+        self.assertEqual(self.notices(), [{"novo": "pronto", "tipo": "despesa"}])
+        self.assertEqual(self.title(), "Nova despesa")
         for sel in ("#app", "#nav", "#folhas .veu"):
-            self.assertFalse(self.visivel(sel), f"{sel}: sem o app atrás, sem a barra de baixo, sem a sombra escura")
-        caixa = self.fr.evaluate("() => { const r = document.querySelector('#folhas .folha').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }")
-        self.assertEqual(caixa, [0, 0, 390, 700], "a página é a janela")
-        fundo = self.fr.evaluate("() => [getComputedStyle(document.body).backgroundColor, getComputedStyle(document.querySelector('#folhas .folha')).backgroundColor, getComputedStyle(document.querySelector('#folhas .folha')).borderRadius]")
-        self.assertEqual(fundo[0], fundo[1], "o fundo da página é o do cartão")
-        self.assertEqual(fundo[2], "0px")
+            self.assertFalse(self.visible(sel), f"{sel}: sem o app atrás, sem a barra de baixo, sem a sombra escura")
+        box = self.fr.evaluate("() => { const r = document.querySelector('#folhas .folha').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }")
+        self.assertEqual(box, [0, 0, 390, 700], "a página é a janela")
+        background = self.fr.evaluate("() => [getComputedStyle(document.body).backgroundColor, getComputedStyle(document.querySelector('#folhas .folha')).backgroundColor, getComputedStyle(document.querySelector('#folhas .folha')).borderRadius]")
+        self.assertEqual(background[0], background[1], "o fundo da página é o do cartão")
+        self.assertEqual(background[2], "0px")
         self.fr.locator("#lf-valor").click()
         self.fr.locator("#lf-valor").press_sequentially("3250")
         self.fr.locator("#lf-desc").fill("Feira da Ana")
         self.fr.locator('.folha-pe .btn.pri[data-a="lf-salvar"]').click()
-        self.esperar_aviso("salvo")
-        self.assertEqual(self.avisos(), [{"novo": "pronto", "tipo": "despesa"}, {"novo": "salvo", "tipo": "despesa", "nome": "Feira da Ana"}])
-        l = [x for x in self.dados()["lancamentos"] if x["descricao"] == "Feira da Ana"]
+        self.wait_for_notice("salvo")
+        self.assertEqual(self.notices(), [{"novo": "pronto", "tipo": "despesa"}, {"novo": "salvo", "tipo": "despesa", "nome": "Feira da Ana"}])
+        l = [x for x in self.data()["lancamentos"] if x["descricao"] == "Feira da Ana"]
         self.assertEqual([(x["tipo"], x["valor"]) for x in l], [("despesa", 32.5)], "gravado no servidor")
-        self.assertIsNone(self.titulo(), "a janela fechou")
-        self.assertEqual(self.historico(), h0, "nenhuma entrada no histórico")
+        self.assertIsNone(self.title(), "a janela fechou")
+        self.assertEqual(self.history_log(), h0, "nenhuma entrada no histórico")
 
     def test_fechar_sem_mudanca(self):
-        self.abrir("?novo=receita&janela=1")
-        self.assertEqual(self.titulo(), "Novo recebimento")
-        self.ordem()
-        self.esperar_aviso("fechou")
-        self.assertEqual(self.avisos(), [{"novo": "pronto", "tipo": "receita"}, {"novo": "fechou", "tipo": "receita"}])
-        self.assertIsNone(self.titulo())
+        self.open_("?novo=receita&janela=1")
+        self.assertEqual(self.title(), "Novo recebimento")
+        self.order()
+        self.wait_for_notice("fechou")
+        self.assertEqual(self.notices(), [{"novo": "pronto", "tipo": "receita"}, {"novo": "fechou", "tipo": "receita"}])
+        self.assertIsNone(self.title())
 
     def test_fechar_com_mudanca_pergunta_e_a_segunda_fecha_sem_salvar(self):
-        self.abrir("?novo=despesa&janela=1")
+        self.open_("?novo=despesa&janela=1")
         self.fr.locator("#lf-desc").fill("Padaria do Beto")
-        self.ordem()
-        self.assertTrue(self.visivel(".sair-caixa"), "a pergunta «Salvar as mudanças?»")
+        self.order()
+        self.assertTrue(self.visible(".sair-caixa"), "a pergunta «Salvar as mudanças?»")
         self.assertIn("Salvar as mudanças?", self.fr.locator(".sair-caixa").inner_text())
-        self.assertEqual(self.titulo(), "Nova despesa", "a janela continua atrás da pergunta")
-        self.assertEqual([a["novo"] for a in self.avisos()], ["pronto"], "ainda não fechou")
-        self.ordem()
-        self.esperar_aviso("fechou")
-        self.assertEqual(self.avisos()[-1], {"novo": "fechou", "tipo": "despesa"})
-        self.assertFalse(any(x["descricao"] == "Padaria do Beto" for x in self.dados()["lancamentos"]), "nada salvo")
+        self.assertEqual(self.title(), "Nova despesa", "a janela continua atrás da pergunta")
+        self.assertEqual([a["novo"] for a in self.notices()], ["pronto"], "ainda não fechou")
+        self.order()
+        self.wait_for_notice("fechou")
+        self.assertEqual(self.notices()[-1], {"novo": "fechou", "tipo": "despesa"})
+        self.assertFalse(any(x["descricao"] == "Padaria do Beto" for x in self.data()["lancamentos"]), "nada salvo")
 
     def test_1_182_o_voltar_do_alto_volta_ao_adicionar(self):
         """A janela do CorrerIA com o ‹ Voltar antes do título, fora do Tab; sem mudança, avisa fechou (o CorrerIA volta ao menu); com mudança, a
         pergunta antes; a sub-janela não tem o ‹."""
-        self.abrir("?novo=despesa&janela=1")
-        cab = self.fr.evaluate("""() => [...document.querySelector('#folhas .folha-cab').children].map((e) => e.tagName === 'H2' ? 'h2'
+        self.open_("?novo=despesa&janela=1")
+        hdr = self.fr.evaluate("""() => [...document.querySelector('#folhas .folha-cab').children].map((e) => e.tagName === 'H2' ? 'h2'
             : (e.getAttribute('aria-label') || e.className))""")
-        self.assertEqual(cab[0], "Voltar", "o ‹ primeiro, antes do título")
-        self.assertEqual(cab[1], "h2")
-        self.assertEqual(cab[-1], "Fechar")
+        self.assertEqual(hdr[0], "Voltar", "o ‹ primeiro, antes do título")
+        self.assertEqual(hdr[1], "h2")
+        self.assertEqual(hdr[-1], "Fechar")
         b = self.fr.locator('.folha-cab [data-a="folha-voltar"]')
         self.assertEqual(b.get_attribute("tabindex"), "-1", "fora do Tab")
-        caixa = self.fr.evaluate("() => { const r = document.querySelector('.folha-volta').getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), r.left >= 0]; }")
-        self.assertEqual(caixa, [44, 44, True], "44 px, dentro da tela")
+        box = self.fr.evaluate("() => { const r = document.querySelector('.folha-volta').getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), r.left >= 0]; }")
+        self.assertEqual(box, [44, 44, True], "44 px, dentro da tela")
         self.fr.locator(".imp-tile").first.click()
-        self.assertNotEqual(self.titulo(), "Nova despesa", "a sub-janela abre por cima")
+        self.assertNotEqual(self.title(), "Nova despesa", "a sub-janela abre por cima")
         self.assertEqual(self.fr.locator('.folha-cab [data-a="folha-voltar"]').count(), 0, "a sub-janela sem o ‹: o X volta para a de baixo")
-        self.ordem()
-        self.assertEqual(self.titulo(), "Nova despesa")
+        self.order()
+        self.assertEqual(self.title(), "Nova despesa")
         b.click()
-        self.esperar_aviso("fechou")
-        self.assertEqual(self.avisos(), [{"novo": "pronto", "tipo": "despesa"}, {"novo": "fechou", "tipo": "despesa"}])
-        self.assertIsNone(self.titulo())
+        self.wait_for_notice("fechou")
+        self.assertEqual(self.notices(), [{"novo": "pronto", "tipo": "despesa"}, {"novo": "fechou", "tipo": "despesa"}])
+        self.assertIsNone(self.title())
         # com mudança: a pergunta «Salvar as mudanças?»; o Descartar fecha sem salvar
-        self.abrir("?novo=despesa&janela=1")
+        self.open_("?novo=despesa&janela=1")
         self.fr.locator("#lf-desc").fill("Mercado da Ana")
         self.fr.locator('.folha-cab [data-a="folha-voltar"]').click()
-        self.assertTrue(self.visivel(".sair-caixa"), "a pergunta antes de voltar")
-        self.assertEqual([a["novo"] for a in self.avisos()], ["pronto"])
+        self.assertTrue(self.visible(".sair-caixa"), "a pergunta antes de voltar")
+        self.assertEqual([a["novo"] for a in self.notices()], ["pronto"])
         self.fr.locator('.sair-caixa [data-a="sair-descartar"]').click()
-        self.esperar_aviso("fechou")
-        self.assertFalse(any(x["descricao"] == "Mercado da Ana" for x in self.dados()["lancamentos"]), "nada salvo")
+        self.wait_for_notice("fechou")
+        self.assertFalse(any(x["descricao"] == "Mercado da Ana" for x in self.data()["lancamentos"]), "nada salvo")
 
     def test_o_x_e_o_descartar_avisam_fechou(self):
-        self.abrir("?novo=banco&janela=1")
+        self.open_("?novo=banco&janela=1")
         self.fr.locator('.folha-cab [data-a="fechar"]').click()
-        self.esperar_aviso("fechou")
-        self.assertEqual(self.avisos()[-1], {"novo": "fechou", "tipo": "banco"})
-        self.abrir("?novo=banco&janela=1")
+        self.wait_for_notice("fechou")
+        self.assertEqual(self.notices()[-1], {"novo": "fechou", "tipo": "banco"})
+        self.open_("?novo=banco&janela=1")
         self.fr.locator("#b-nome").fill("Banco Azul")
         self.fr.locator('.folha-cab [data-a="fechar"]').click()
         self.fr.locator('.sair-caixa [data-a="sair-descartar"]').click()
-        self.esperar_aviso("fechou")
-        self.assertEqual(self.avisos(), [{"novo": "pronto", "tipo": "banco"}, {"novo": "fechou", "tipo": "banco"}])
-        self.assertEqual(self.dados()["bancos"], [])
+        self.wait_for_notice("fechou")
+        self.assertEqual(self.notices(), [{"novo": "pronto", "tipo": "banco"}, {"novo": "fechou", "tipo": "banco"}])
+        self.assertEqual(self.data()["bancos"], [])
 
     def test_a_pergunta_salvar_avisa_salvo(self):
-        self.abrir("?novo=banco&janela=1")
+        self.open_("?novo=banco&janela=1")
         self.fr.locator("#b-nome").fill("Banco Verde")
-        self.ordem()
+        self.order()
         self.fr.locator('.sair-caixa [data-a="sair-salvar"]').click()
-        self.esperar_aviso("salvo")
-        self.assertEqual(self.avisos()[-1], {"novo": "salvo", "tipo": "banco", "nome": "Banco Verde"})
-        self.assertEqual([b["nome"] for b in self.dados()["bancos"]], ["Banco Verde"])
+        self.wait_for_notice("salvo")
+        self.assertEqual(self.notices()[-1], {"novo": "salvo", "tipo": "banco", "nome": "Banco Verde"})
+        self.assertEqual([b["nome"] for b in self.data()["bancos"]], ["Banco Verde"])
 
     def test_ordem_so_da_pagina_em_volta_e_da_mesma_origem(self):
-        self.abrir("?novo=despesa&janela=1")
-        self.ordem({"novo": "abrir"})
-        self.ordem({"tipo": "despesa"})
+        self.open_("?novo=despesa&janela=1")
+        self.order({"novo": "abrir"})
+        self.order({"tipo": "despesa"})
         self.fr.evaluate("() => window.postMessage({novo: 'fechar'}, location.origin)")  # do próprio quadro, não da página em volta
         # da página em volta, mas dizendo outra origem (como chegaria de outro site)
         self.pg.evaluate("() => document.getElementById('q').contentWindow.dispatchEvent(new MessageEvent('message', {data: {novo: 'fechar'}, origin: 'https://outro.exemplo', source: window}))")
         self.pg.wait_for_timeout(100)
-        self.assertEqual(self.titulo(), "Nova despesa", "só a ordem fechar, só da página em volta e da mesma origem")
-        self.assertEqual([a["novo"] for a in self.avisos()], ["pronto"])
+        self.assertEqual(self.title(), "Nova despesa", "só a ordem fechar, só da página em volta e da mesma origem")
+        self.assertEqual([a["novo"] for a in self.notices()], ["pronto"])
         self.pg.evaluate("() => document.getElementById('q').contentWindow.dispatchEvent(new MessageEvent('message', {data: {novo: 'fechar'}, origin: location.origin, source: window}))")
-        self.esperar_aviso("fechou")
+        self.wait_for_notice("fechou")
         self.assertEqual(self.pg.evaluate("() => [...new Set(origens)]"), [self.s.url], "os avisos só para a mesma origem")
 
     def test_sub_janela_e_caixa_de_selecao_sem_historico(self):
         # um recebimento fixo faz aparecer a caixa «Descontado de» na Nova despesa
-        self.gravar(recorrencias=[{"id": "r-sal", "tipo": "receita", "descricao": "Salário da Ana", "valor": 5000, "dia": 5, "inicio": "2026-01", "fim": None}])
-        h0 = self.historico()
-        self.abrir("?novo=despesa&janela=1")
+        self.write(recorrencias=[{"id": "r-sal", "tipo": "receita", "descricao": "Salário da Ana", "valor": 5000, "dia": 5, "inicio": "2026-01", "fim": None}])
+        h0 = self.history_log()
+        self.open_("?novo=despesa&janela=1")
         self.fr.locator('.imp-tile[data-ini="texto"]').click()
-        self.assertEqual(self.titulo(), "Colar mensagem", "a sub-janela abre por cima")
-        self.assertEqual(self.historico(), h0)
-        self.ordem()
-        self.assertEqual(self.titulo(), "Nova despesa", "o fechar fecha só a de cima, como o X")
-        self.assertEqual([a["novo"] for a in self.avisos()], ["pronto"])
+        self.assertEqual(self.title(), "Colar mensagem", "a sub-janela abre por cima")
+        self.assertEqual(self.history_log(), h0)
+        self.order()
+        self.assertEqual(self.title(), "Nova despesa", "o fechar fecha só a de cima, como o X")
+        self.assertEqual([a["novo"] for a in self.notices()], ["pronto"])
         # o select-sheet.js deixa a caixa sem pointer-events: o toque cai no que está embaixo, e ele acha a caixa pela posição
         self.fr.locator("#lf-vinc").click(force=True)
         self.fr.wait_for_selector(".ss-wrap .ss-opt")
-        self.assertEqual(self.historico(), h0, "a caixa de seleção também sem entrada")
+        self.assertEqual(self.history_log(), h0, "a caixa de seleção também sem entrada")
         self.fr.locator(".ss-wrap .ss-opt", has_text="Salário da Ana").click()
         self.fr.wait_for_function("() => document.getElementById('lf-vinc') && document.getElementById('lf-vinc').value === 'r-sal'")
         self.fr.wait_for_selector(".ss-wrap", state="detached")
-        self.assertEqual(self.titulo(), "Nova despesa", "escolher fecha só a caixa")
+        self.assertEqual(self.title(), "Nova despesa", "escolher fecha só a caixa")
         self.fr.locator("#lf-vinc").click(force=True)
         self.fr.wait_for_selector(".ss-wrap .ss-opt")
-        self.ordem()
+        self.order()
         self.fr.wait_for_selector(".ss-wrap", state="detached")
-        self.assertEqual(self.titulo(), "Nova despesa", "com a caixa aberta, o fechar fecha só a caixa")
-        self.assertEqual(self.historico(), h0)
+        self.assertEqual(self.title(), "Nova despesa", "com a caixa aberta, o fechar fecha só a caixa")
+        self.assertEqual(self.history_log(), h0)
         self.fr.locator('.folha-cab [data-a="fechar"]').click()
         self.fr.locator('.sair-caixa [data-a="sair-descartar"]').click()
-        self.esperar_aviso("fechou")
-        self.assertEqual(self.historico(), h0, "nenhuma entrada do começo ao fim")
+        self.wait_for_notice("fechou")
+        self.assertEqual(self.history_log(), h0, "nenhuma entrada do começo ao fim")
 
     def test_tipo_que_nao_ha(self):
-        self.abrir("?novo=nave&janela=1", espera="fechou")
-        self.assertEqual(self.avisos(), [{"novo": "fechou", "tipo": "nave", "erro": "tipo"}])
-        self.assertIsNone(self.titulo())
-        self.abrir("?janela=1", espera="fechou")
-        self.assertEqual(self.avisos(), [{"novo": "fechou", "tipo": "", "erro": "tipo"}])
+        self.open_("?novo=nave&janela=1", waits="fechou")
+        self.assertEqual(self.notices(), [{"novo": "fechou", "tipo": "nave", "erro": "tipo"}])
+        self.assertIsNone(self.title())
+        self.open_("?janela=1", waits="fechou")
+        self.assertEqual(self.notices(), [{"novo": "fechou", "tipo": "", "erro": "tipo"}])
 
     def test_cada_novo_do_correria_json_abre_a_sua_janela(self):
         _, _, d = self.s.get("/api/state")
         d["ajustes"]["correria"] = True
         self.assertEqual(self.s.put("/api/state", d)[0], 200)
         with open(os.path.join(self.s.dirs["share"], "correria.json"), encoding="utf-8") as f:
-            novos = json.load(f)["novos"]
-        self.assertEqual([n["tipo"] for n in novos], list(TITULOS))
-        for n in novos:
-            self.abrir(f"?novo={n['tipo']}&janela=1")
-            self.assertEqual((n["tipo"], self.titulo()), (n["tipo"], TITULOS[n["tipo"]]))
-            self.assertEqual(self.avisos(), [{"novo": "pronto", "tipo": n["tipo"]}])
-            self.ordem()
-            self.esperar_aviso("fechou")
+            new_ones = json.load(f)["novos"]
+        self.assertEqual([n["tipo"] for n in new_ones], list(TITLES))
+        for n in new_ones:
+            self.open_(f"?novo={n['tipo']}&janela=1")
+            self.assertEqual((n["tipo"], self.title()), (n["tipo"], TITLES[n["tipo"]]))
+            self.assertEqual(self.notices(), [{"novo": "pronto", "tipo": n["tipo"]}])
+            self.order()
+            self.wait_for_notice("fechou")
 
     def test_salva_o_fixo_e_o_beneficio_com_o_nome(self):
-        self.abrir("?novo=fixo&janela=1")
+        self.open_("?novo=fixo&janela=1")
         self.assertEqual(self.fr.locator('.folha [data-a="lf-set"][data-k="repete"].on').get_attribute("data-v"), "mensal", "a Nova despesa já em Todo mês")
         self.fr.locator("#lf-valor").click()
         self.fr.locator("#lf-valor").press_sequentially("9990")
         self.fr.locator("#lf-desc").fill("Internet da casa")
         self.fr.locator('.folha-pe .btn.pri[data-a="lf-salvar"]').click()
-        self.esperar_aviso("salvo")
-        self.assertEqual(self.avisos()[-1], {"novo": "salvo", "tipo": "fixo", "nome": "Internet da casa"})
-        self.assertEqual([(r["descricao"], r["valor"]) for r in self.dados()["recorrencias"]], [("Internet da casa", 99.9)])
-        self.abrir("?novo=beneficio&janela=1")
+        self.wait_for_notice("salvo")
+        self.assertEqual(self.notices()[-1], {"novo": "salvo", "tipo": "fixo", "nome": "Internet da casa"})
+        self.assertEqual([(r["descricao"], r["valor"]) for r in self.data()["recorrencias"]], [("Internet da casa", 99.9)])
+        self.open_("?novo=beneficio&janela=1")
         self.fr.locator("#fben-nome").fill("Sala VIP da Ana")
         self.fr.locator("#fben-total").fill("4")
         self.fr.locator('.folha-pe [data-a="fben-salvar"]:not([data-mais])').click()
-        self.esperar_aviso("salvo")
-        self.assertEqual(self.avisos()[-1], {"novo": "salvo", "tipo": "beneficio", "nome": "Sala VIP da Ana"})
+        self.wait_for_notice("salvo")
+        self.assertEqual(self.notices()[-1], {"novo": "salvo", "tipo": "beneficio", "nome": "Sala VIP da Ana"})
 
     def test_1_163_o_adicionar_e_abrir_outro_avisa_cada_um(self):
         """Também na janela; cada um avisa adicionado (com o nome), a janela fica aberta e limpa, sem entrada no histórico; fechar depois só deles
         avisa fechou (a página em volta já soube de cada um)."""
-        h0 = self.historico()
-        self.abrir("?novo=despesa&janela=1")
-        outro = self.fr.locator('.folha-pe .btn.outro[data-a="lf-salvar"]')
-        self.assertEqual(outro.inner_text().strip(), "Adicionar e lançar outro")
-        for valor, nome in (("3250", "Feira da Ana"), ("1200", "Padaria do Beto")):
+        h0 = self.history_log()
+        self.open_("?novo=despesa&janela=1")
+        other = self.fr.locator('.folha-pe .btn.outro[data-a="lf-salvar"]')
+        self.assertEqual(other.inner_text().strip(), "Adicionar e abrir outro")
+        for value, name in (("3250", "Feira da Ana"), ("1200", "Padaria do Beto")):
             self.fr.locator("#lf-valor").click()
-            self.fr.locator("#lf-valor").press_sequentially(valor)
-            self.fr.locator("#lf-desc").fill(nome)
-            outro.click()
-            self.esperar_aviso("adicionado", 1 if nome == "Feira da Ana" else 2)
-            self.assertEqual(self.avisos()[-1], {"novo": "adicionado", "tipo": "despesa", "nome": nome})
-            self.assertEqual(self.titulo(), "Nova despesa", "a janela continua aberta")
+            self.fr.locator("#lf-valor").press_sequentially(value)
+            self.fr.locator("#lf-desc").fill(name)
+            other.click()
+            self.wait_for_notice("adicionado", 1 if name == "Feira da Ana" else 2)
+            self.assertEqual(self.notices()[-1], {"novo": "adicionado", "tipo": "despesa", "nome": name})
+            self.assertEqual(self.title(), "Nova despesa", "a janela continua aberta")
             self.assertEqual(self.fr.input_value("#lf-desc"), "", "limpa")
-        self.assertEqual(sorted(x["descricao"] for x in self.dados()["lancamentos"]), ["Feira da Ana", "Padaria do Beto"], "gravados no servidor")
-        self.assertEqual(self.historico(), h0, "nenhuma entrada no histórico")
-        self.ordem()
-        self.esperar_aviso("fechou")
-        self.assertEqual([a["novo"] for a in self.avisos()], ["pronto", "adicionado", "adicionado", "fechou"], "sem o salvo: já soube de cada um")
-        self.assertIsNone(self.titulo())
+        self.assertEqual(sorted(x["descricao"] for x in self.data()["lancamentos"]), ["Feira da Ana", "Padaria do Beto"], "gravados no servidor")
+        self.assertEqual(self.history_log(), h0, "nenhuma entrada no histórico")
+        self.order()
+        self.wait_for_notice("fechou")
+        self.assertEqual([a["novo"] for a in self.notices()], ["pronto", "adicionado", "adicionado", "fechou"], "sem o salvo: já soube de cada um")
+        self.assertIsNone(self.title())
         # depois de um outro, o Adicionar verde avisa salvo com o nome do último (não o do primeiro)
-        self.abrir("?novo=banco&janela=1")
+        self.open_("?novo=banco&janela=1")
         self.fr.locator("#b-nome").fill("Banco Azul")
         self.fr.locator('.folha-pe .btn.outro[data-a="b-salvar"]').click()
-        self.esperar_aviso("adicionado")
+        self.wait_for_notice("adicionado")
         self.fr.locator("#b-nome").fill("Banco Verde")
         self.fr.locator('.folha-pe .btn.pri[data-a="b-salvar"]').click()
-        self.esperar_aviso("salvo")
-        self.assertEqual(self.avisos(), [{"novo": "pronto", "tipo": "banco"}, {"novo": "adicionado", "tipo": "banco", "nome": "Banco Azul"},
+        self.wait_for_notice("salvo")
+        self.assertEqual(self.notices(), [{"novo": "pronto", "tipo": "banco"}, {"novo": "adicionado", "tipo": "banco", "nome": "Banco Azul"},
                                          {"novo": "salvo", "tipo": "banco", "nome": "Banco Verde"}])
-        self.assertIsNone(self.titulo(), "o verde fecha")
-        self.assertEqual(sorted(b["nome"] for b in self.dados()["bancos"]), ["Banco Azul", "Banco Verde"])
+        self.assertIsNone(self.title(), "o verde fecha")
+        self.assertEqual(sorted(b["nome"] for b in self.data()["bancos"]), ["Banco Azul", "Banco Verde"])
 
     # ---- /app/<slug>/novo/<tipo>
     def test_caminho_novo_abre_o_app_com_a_janela(self):
-        self.abrir("", espera=None)
+        self.open_("", waits=None)
         self.fr.wait_for_selector('#nav [data-a="novo"]')
-        h0 = self.historico()
+        h0 = self.history_log()
         self.pg.evaluate("() => ordem({type: 'home-assistant/properties', route: {prefix: '/app/teste', path: '/novo/receita'}}, '*')")
         self.fr.wait_for_function("() => !!document.querySelector('#folhas .folha.on')")
-        self.assertEqual(self.titulo(), "Novo recebimento")
-        self.assertTrue(self.visivel("#nav"), "o app de sempre, com a barra de baixo")
-        self.assertTrue(self.visivel("#app"))
-        self.assertEqual(self.historico(), h0 + 1, "a entrada no histórico de sempre")
-        self.assertEqual(self.avisos(), [], "fora da janela, nenhum aviso para a página em volta")
+        self.assertEqual(self.title(), "Novo recebimento")
+        self.assertTrue(self.visible("#nav"), "o app de sempre, com a barra de baixo")
+        self.assertTrue(self.visible("#app"))
+        self.assertEqual(self.history_log(), h0 + 1, "a entrada no histórico de sempre")
+        self.assertEqual(self.notices(), [], "fora da janela, nenhum aviso para a página em volta")
         self.pg.evaluate("() => history.back()")  # o Voltar (a entrada é do quadro, no histórico da página toda)
         self.fr.wait_for_function("() => !document.querySelector('#folhas .folha.on')")
-        self.assertIsNone(self.titulo(), "o Voltar fecha a janela")
+        self.assertIsNone(self.title(), "o Voltar fecha a janela")
         self.pg.evaluate("() => ordem({type: 'home-assistant/properties', route: {prefix: '/app/teste', path: '/novo/nave'}}, '*')")
         self.pg.wait_for_timeout(150)
-        self.assertIsNone(self.titulo(), "um tipo que não há só abre o app")
+        self.assertIsNone(self.title(), "um tipo que não há só abre o app")
 
     def test_um_lancamento_pelo_caminho(self):
         """O Procurar do CorrerIA abre o lançamento, e um fixo com o mês; o que não há, um aviso."""
-        d = self.dados()
+        d = self.data()
         d["lancamentos"].append({"id": "l-geladeira", "tipo": "despesa", "descricao": "Geladeira", "valor": 2500, "data": "2026-10-20", "pago": True})
         self.assertEqual(self.s.put("/api/state", d)[0], 200)
-        self.abrir("", espera=None)
+        self.open_("", waits=None)
         self.fr.wait_for_selector('#nav [data-a="novo"]')
-        vai = lambda p: self.pg.evaluate("p => ordem({type: 'home-assistant/properties', route: {prefix: '/app/teste', path: p}}, '*')", p)  # noqa: E731
-        vai("/lancamento/l-geladeira")
+        goes = lambda p: self.pg.evaluate("p => ordem({type: 'home-assistant/properties', route: {prefix: '/app/teste', path: p}}, '*')", p)  # noqa: E731
+        goes("/lancamento/l-geladeira")
         self.fr.wait_for_function("() => !!document.querySelector('#folhas .folha.on')")
         self.assertIn("Geladeira", self.fr.evaluate("() => [...document.querySelectorAll('#folhas input, #folhas textarea')].map(i => i.value)"))
         self.pg.evaluate("() => history.back()")
         self.fr.wait_for_function("() => !document.querySelector('#folhas .folha.on')")
-        vai("/lancamento/l-que-saiu")
+        goes("/lancamento/l-que-saiu")
         self.fr.wait_for_function("() => /não existe mais/.test(document.querySelector('#toast').textContent)")
 
 

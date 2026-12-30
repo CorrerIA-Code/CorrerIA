@@ -37,7 +37,7 @@ class Base(TC.Base):
         self.addCleanup(p.stop)
 
     def on(self, who, **more):
-        S.salvar_config({"ia_on": True, f"{who}_chave": KEYS[who], "conversa_ia": who, **more})
+        S.save_config({"ia_on": True, f"{who}_chave": KEYS[who], "conversa_ia": who, **more})
 
     def replies(self, name, *answers):
         """As respostas do provedor, uma por pedido; a última se repete."""
@@ -52,7 +52,7 @@ class Base(TC.Base):
         self.swap(P, name, reply)
 
     def uses(self):
-        return [(x["tipo"], x.get("erro") or "") for x in S.USO.ler().get("ultimas") or []]
+        return [(x["tipo"], x.get("erro") or "") for x in S.USAGE.read().get("ultimas") or []]
 
 
 def claude(text=TEXT, stop="end_turn", results=(ZERO, CITY), searches=1, content=None):
@@ -65,7 +65,7 @@ class Claude(Base):
     def test_sites_pages_and_the_cut_answer(self):
         self.on("claude")
         many = [f"https://jogos.exemplo.com/{i}" for i in range(60)]
-        self.replies("claude_pedir", claude(TEXT[:40], "max_tokens", many))
+        self.replies("claude_ask", claude(TEXT[:40], "max_tokens", many))
         got = R.research(ask, "mods", ["moddb.com"], SINCE)
         self.assertEqual((self.asked[0]["tools"][0]["allowed_domains"], self.asked[0]["messages"][0]["content"][0]["text"]), (["moddb.com"], "PEDIDO"))
         self.assertEqual((got["text"], got["pages"]), (TEXT[:40], many), "a cortada volta como veio, e com todas as páginas")
@@ -73,27 +73,27 @@ class Claude(Base):
 
     def test_a_list_of_sites_it_does_not_take(self):
         self.on("claude")
-        self.replies("claude_pedir", claude(content={"type": "web_search_tool_result_error", "error_code": "request_too_large"}), claude())
+        self.replies("claude_ask", claude(content={"type": "web_search_tool_result_error", "error_code": "request_too_large"}), claude())
         self.assertEqual(R.research(ask, "mods", ["moddb.com"], SINCE)["pages"], [ZERO, CITY])
         self.assertNotIn("allowed_domains", self.asked[1]["tools"][0], "vai de novo com os sites só no pedido")
 
     def test_the_search_never_leaves_the_request(self):
         self.on("claude")
-        self.replies("claude_pedir", P.ErroProvedor(502, "não aceitou", codigo=400))
-        with self.assertRaises(I.ErroIA):
+        self.replies("claude_ask", P.ProviderError(502, "não aceitou", code=400))
+        with self.assertRaises(I.AiError):
             R.research(ask, "mods", [], SINCE)
         self.assertTrue(all(b.get("tools") for b in self.asked), "sem a busca, a resposta seria de memória")
 
     def test_it_answered_from_memory(self):
         self.on("claude")
-        self.replies("claude_pedir", {**claude(searches=0), "content": [{"type": "text", "text": TEXT}]})
-        with self.assertRaisesRegex(I.ErroIA, "sem pesquisar"):
+        self.replies("claude_ask", {**claude(searches=0), "content": [{"type": "text", "text": TEXT}]})
+        with self.assertRaisesRegex(I.AiError, "sem pesquisar"):
             R.research(ask, "mods", [], SINCE)
 
     def test_the_search_is_down(self):
         self.on("claude")
-        self.replies("claude_pedir", claude(content={"error_code": "unavailable"}))
-        with self.assertRaises(I.ErroIA):
+        self.replies("claude_ask", claude(content={"error_code": "unavailable"}))
+        with self.assertRaises(I.AiError):
             R.research(ask, "mods", ["moddb.com"], SINCE)
         self.assertEqual((len(self.asked), bool(self.uses()[-1][1])), (1, True))
 
@@ -106,22 +106,22 @@ class ChatGPT(Base):
 
     def test_sites_and_every_source(self):
         self.on("chatgpt")
-        self.replies("openai_pedir", self.answer(ZERO, CITY))
+        self.replies("openai_request", self.answer(ZERO, CITY))
         self.assertEqual(R.research(ask, "mods", ["moddb.com"], SINCE)["pages"], [ZERO, CITY])
         self.assertEqual((self.asked[0]["tools"][0]["filters"], self.asked[0]["include"]), ({"allowed_domains": ["moddb.com"]}, ["web_search_call.action.sources"]))
 
     def test_more_sites_than_fit_in_one_request(self):
         self.on("chatgpt")
-        self.replies("openai_pedir", self.answer(ZERO), self.answer(CITY))
+        self.replies("openai_request", self.answer(ZERO), self.answer(CITY))
         got = R.research(ask, "mods", [f"s{i}.exemplo.com" for i in range(150)], SINCE)
         self.assertEqual([len(b["tools"][0]["filters"]["allowed_domains"]) for b in self.asked], [100, 50])
         self.assertEqual((got["pages"], len(W.read_answer(got["text"])[0])), ([ZERO, CITY], 2))
 
     def test_the_cut_one_and_the_refusal(self):
         self.on("chatgpt")
-        self.replies("openai_pedir", self.answer(ZERO, status="incomplete", incomplete_details={"reason": "max_output_tokens"}), self.answer(ZERO, status="incomplete", incomplete_details={"reason": "content_filter"}))
+        self.replies("openai_request", self.answer(ZERO, status="incomplete", incomplete_details={"reason": "max_output_tokens"}), self.answer(ZERO, status="incomplete", incomplete_details={"reason": "content_filter"}))
         self.assertEqual(R.research(ask, "mods", [], SINCE)["text"], TEXT)
-        with self.assertRaises(I.ErroIA):
+        with self.assertRaises(I.AiError):
             R.research(ask, "mods", [], SINCE)
 
 
@@ -129,7 +129,7 @@ class Gemini(Base):
     def test_the_real_address_behind_the_google_link(self):
         self.on("gemini")
         hidden = "https://vertexaisearch.cloud.google.com/grounding-api-redirect/abc"
-        self.replies("gemini_pedir", {"candidates": [{"content": {"parts": [{"text": TEXT}]}, "finishReason": "MAX_TOKENS", "groundingMetadata": {
+        self.replies("gemini_request", {"candidates": [{"content": {"parts": [{"text": TEXT}]}, "finishReason": "MAX_TOKENS", "groundingMetadata": {
             "webSearchQueries": ["mods"], "groundingChunks": [{"web": {"uri": hidden, "title": "moddb.com"}}, {"web": {"uri": CITY}}, {}],
             "groundingSupports": [{"segment": {"text": '"nome": "Entropy: Zero 3"'}, "groundingChunkIndices": [0, 9]}, {"segment": {"text": "x"}}]}}]})
         self.swap(R, "_real_link", lambda link: ZERO if link == hidden else link)
@@ -151,7 +151,7 @@ class Tavily(Base):
     def setUp(self):
         super().setUp()
         self.on("claude", tavily_key="tvly-" + "a" * 30)
-        self.replies("claude_pedir", {**claude(), "content": [{"type": "text", "text": TEXT}]})
+        self.replies("claude_ask", {**claude(), "content": [{"type": "text", "text": TEXT}]})
         self.found, self.searches = [{"title": "Entropy", "url": ZERO, "content": "Saiu.", "published_date": "2026-12-26"}, {"url": "ftp://x"}, 5], []
         self.swap(tavily, "_ask", self.tavily)
 
@@ -179,7 +179,7 @@ class Tavily(Base):
 
     def test_without_credit_the_usual_ai_searches(self):
         self.found = tavily.TavilyError(tavily.SPENT, spent=True)
-        self.replies("claude_pedir", claude())
+        self.replies("claude_ask", claude())
         self.assertEqual(R.research(ask, "mods", [], SINCE)["pages"], [ZERO, CITY])
         self.assertTrue(self.asked[0]["tools"])
 
@@ -190,55 +190,55 @@ class TheRest(Base):
         self.assertEqual(R.who_searches(), "claude")
         self.on("claude", ia_pesquisa="gemini", gemini_chave=KEYS["gemini"])
         self.assertEqual(R.who_searches(), "gemini")
-        S.salvar_config({"openrouter_chave": "sk-or-" + "a" * 40, "ia_pesquisa": "", "conversa_ia": "openrouter"})
+        S.save_config({"openrouter_chave": "sk-or-" + "a" * 40, "ia_pesquisa": "", "conversa_ia": "openrouter"})
         self.assertEqual(R.who_searches(), "")
-        with self.assertRaisesRegex(I.ErroIA, "Nenhuma IA daqui pesquisa"):
+        with self.assertRaisesRegex(I.AiError, "Nenhuma IA daqui pesquisa"):
             R.research(ask, "mods", [], SINCE)
-        S.salvar_config({"ia_on": False})
+        S.save_config({"ia_on": False})
         self.assertEqual(R.who_searches(), "")
 
     def test_the_limit_of_the_day(self):
         self.on("claude")
-        self.replies("claude_pedir", claude())
-        limit = central.LIMITES_PADRAO["buscar"]
+        self.replies("claude_ask", claude())
+        limit = central.DEFAULT_LIMITS["buscar"]
         for _ in range(limit):
             R.research(ask, "mods", [], SINCE)
         with self.assertRaises(R.DayIsOver):
             R.research(ask, "mods", [], SINCE)
-        self.assertEqual((len(self.asked), [(u["nome"], u["hoje"]) for u in S.CENTRAL.usado() if u["servico"] == "buscar"]), (limit, [("CorrerIA", limit)]))
+        self.assertEqual((len(self.asked), [(u["nome"], u["hoje"]) for u in S.CENTRAL.used() if u["servico"] == "buscar"]), (limit, [("CorrerIA", limit)]))
 
     def test_items_without_any_source(self):
         self.on("claude")
-        self.replies("claude_pedir", claude(results=()))
-        with self.assertRaisesRegex(I.ErroIA, "não disse de que páginas"):
+        self.replies("claude_ask", claude(results=()))
+        with self.assertRaisesRegex(I.AiError, "não disse de que páginas"):
             R.research(ask, "mods", [], SINCE)
 
     def home(self, data):
         self.swap(R.settings, "TOKEN", "x")
-        self.swap(R.home_assistant, "ias_ha", lambda: [{"id": "ai_task.casa", "nome": "IA da casa"}])
+        self.swap(R.home_assistant, "ha_ais", lambda: [{"id": "ai_task.casa", "nome": "IA da casa"}])
         self.swap(R.home_assistant, "ha_post", mock.Mock(side_effect=data if isinstance(data, Exception) else None, return_value={"service_response": {"data": data}}))
-        S.salvar_config({"ia_on": True, "conversa_ia": "ha"})
+        S.save_config({"ia_on": True, "conversa_ia": "ha"})
 
     def test_the_home_assistant_ai(self):
         self.home('{"paginas": ["' + ZERO + '"], ' + TEXT[1:])
         got = R.research(ask, "mods", [], SINCE)
         self.assertEqual((got["pages"], R.home_assistant.ha_post.call_args[0][1]["instructions"]), ([ZERO], "PEDIDO lista"))
         self.home('{"sem_pesquisa": true}')
-        with self.assertRaisesRegex(I.ErroIA, "não pesquisa na internet"):
+        with self.assertRaisesRegex(I.AiError, "não pesquisa na internet"):
             R.research(ask, "mods", [], SINCE)
         self.home(None)
-        with self.assertRaises(I.ErroIA):
+        with self.assertRaises(I.AiError):
             R.research(ask, "mods", [], SINCE)
 
     def test_the_address_of_a_site(self):
         self.on("claude")
-        self.replies("claude_pedir", {**claude(), "content": [{"type": "text", "text": '{"endereco": "https://nexusmods.com/"}'}]})
+        self.replies("claude_ask", {**claude(), "content": [{"type": "text", "text": '{"endereco": "https://nexusmods.com/"}'}]})
         self.assertEqual((R.site_address("moddb.com", "mods"), self.asked), ("moddb.com", []))
         self.assertEqual(R.site_address("nexus", "mods"), "nexusmods.com")
         self.assertNotIn("tools", self.asked[0])
 
     def test_the_example_answer_outside_the_house(self):
-        S.salvar_config({"ia_on": True, "conversa_ia": "ha"})
+        S.save_config({"ia_on": True, "conversa_ia": "ha"})
         asked = lambda **how: W.ask_ai({**W.new_topic("a"), "assunto": "mods"}, SINCE, date(2026, 12, 29), sites=["moddb.com"], **how)  # noqa: E731
         got = R.research(asked, "mods", ["moddb.com"], SINCE)
         self.assertEqual((len(W.read_answer(got["text"])[0]), R.site_address("nexus", "mods")), (1, "nexusmods.com"))

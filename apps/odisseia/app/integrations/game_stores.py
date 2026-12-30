@@ -22,92 +22,92 @@ from data import tables
 from integrations import store_codes
 
 UA = "OdisseIA (Home Assistant)"
-TEMPO = 25
-NOMES = {"steam": "Steam", "epic": "Epic", "gog": "GOG", "xbox": "Xbox", "amazon": "Amazon Games", "ea": "EA", "ubisoft": "Ubisoft", "battlenet": "Battle.net", "psn": "PlayStation", "itad": "IsThereAnyDeal", "cheapshark": "CheapShark", "epic_gratis": "Epic Games"}
+TIME = 25
+NAMES = {"steam": "Steam", "epic": "Epic", "gog": "GOG", "xbox": "Xbox", "amazon": "Amazon Games", "ea": "EA", "ubisoft": "Ubisoft", "battlenet": "Battle.net", "psn": "PlayStation", "itad": "IsThereAnyDeal", "cheapshark": "CheapShark", "epic_gratis": "Epic Games"}
 # o artigo de cada uma («A Steam mudou o acesso»)
-ARTIGO = {"steam": "A Steam", "epic": "A Epic", "gog": "A GOG", "xbox": "O Xbox", "amazon": "A Amazon", "ea": "A EA", "ubisoft": "A Ubisoft", "battlenet": "A Battle.net", "psn": "A PlayStation", "itad": "O IsThereAnyDeal", "cheapshark": "A CheapShark", "epic_gratis": "A Epic"}
+ARTICLE = {"steam": "A Steam", "epic": "A Epic", "gog": "A GOG", "xbox": "O Xbox", "amazon": "A Amazon", "ea": "A EA", "ubisoft": "A Ubisoft", "battlenet": "A Battle.net", "psn": "A PlayStation", "itad": "O IsThereAnyDeal", "cheapshark": "A CheapShark", "epic_gratis": "A Epic"}
 
 
-class ErroLoja(Exception):
+class StoreError(Exception):
     """tipo: sessao (entrar de novo), mudou (a loja mudou o acesso), dados (o que foi posto não vale), privado (o perfil
     fechado), rede (a loja não respondeu; tenta de novo depois)."""
 
-    def __init__(self, msg, tipo="rede"):
+    def __init__(self, msg, kind="rede"):
         super().__init__(msg)
-        self.tipo = tipo
+        self.kind = kind
 
 
-def mudou(loja):
-    return ErroLoja(f"{ARTIGO.get(loja, 'A loja')} mudou o acesso. O resto continua funcionando.", "mudou")
+def changed(store):
+    return StoreError(f"{ARTICLE.get(store, 'A loja')} mudou o acesso. O resto continua funcionando.", "mudou")
 
 
-def sessao(loja):
-    if loja == "steam":
-        return ErroLoja("A chave da Steam não vale mais. Ponha de novo.", "sessao")
-    return ErroLoja(f"A sessão {'do' if ARTIGO.get(loja, 'A').startswith('O') else 'da'} {NOMES.get(loja, loja)} acabou. Entre de novo.", "sessao")
+def session(store):
+    if store == "steam":
+        return StoreError("A chave da Steam não vale mais. Ponha de novo.", "sessao")
+    return StoreError(f"A sessão {'do' if ARTICLE.get(store, 'A').startswith('O') else 'da'} {NAMES.get(store, store)} acabou. Entre de novo.", "sessao")
 
 
-def _urllib(metodo, url, cab, corpo, tempo):
-    req = urllib.request.Request(url, data=corpo, method=metodo, headers=cab)
+def _urllib(method, url, hdr, body, duration):
+    req = urllib.request.Request(url, data=body, method=method, headers=hdr)
     try:
-        with urllib.request.urlopen(req, timeout=tempo) as r:
+        with urllib.request.urlopen(req, timeout=duration) as r:
             return r.status, r.read()
     except urllib.error.HTTPError as e:
         return e.code, e.read()
 
 
-PEDIR = _urllib
+ASK_FOR = _urllib
 
 
-class _SemDesvio(urllib.request.HTTPRedirectHandler):
+class _NoRedirects(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *_a, **_k):
         return None
 
 
-def _urllib_desvio(url, cab, tempo):
+def _urllib_detour(url, hdr, duration):
     """(o status, o endereço para onde a página manda) de um GET, sem ir até lá."""
     try:
-        with urllib.request.build_opener(_SemDesvio).open(urllib.request.Request(url, headers=cab), timeout=tempo) as r:
+        with urllib.request.build_opener(_NoRedirects).open(urllib.request.Request(url, headers=hdr), timeout=duration) as r:
             return r.status, ""
     except urllib.error.HTTPError as e:
         return e.code, e.headers.get("Location") or ""
 
 
-DESVIO = _urllib_desvio  # A PlayStation (os testes trocam, como o PEDIR)
+REDIRECT = _urllib_detour  # A PlayStation (os testes trocam, como o PEDIR)
 
 
-def pedir(loja, metodo, url, cab=None, corpo=None, sessao_em=(401, 403), bruto=False):
-    """O JSON da resposta. sessao_em: os status que dizem que a sessão (ou a chave) não vale mais. Fora do esperado, a loja
+def ask_for(store, method, url, hdr=None, body=None, session_at=(401, 403), raw=False):
+    """O JSON da resposta. session_at: os status que dizem que a sessão (ou a chave) não vale mais. Fora do esperado, a loja
     mudou o acesso; sem resposta, 429 ou 5xx, tente depois."""
-    cab = dict({"User-Agent": UA, "Accept": "application/json"}, **(cab or {}))
-    if isinstance(corpo, (dict, list)):
-        corpo = json.dumps(corpo).encode("utf-8")
-        cab.setdefault("Content-Type", "application/json")
-    elif isinstance(corpo, str):
-        corpo = corpo.encode("utf-8")
+    hdr = dict({"User-Agent": UA, "Accept": "application/json"}, **(hdr or {}))
+    if isinstance(body, (dict, list)):
+        body = json.dumps(body).encode("utf-8")
+        hdr.setdefault("Content-Type", "application/json")
+    elif isinstance(body, str):
+        body = body.encode("utf-8")
     try:
-        st, b = PEDIR(metodo, url, cab, corpo, TEMPO)
+        st, b = ASK_FOR(method, url, hdr, body, TIME)
     except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError, ValueError):
-        raise ErroLoja(f"{ARTIGO.get(loja, 'A loja')} não respondeu. Tente mais tarde.", "rede") from None
-    if st in sessao_em:
-        raise sessao(loja)
+        raise StoreError(f"{ARTICLE.get(store, 'A loja')} não respondeu. Tente mais tarde.", "rede") from None
+    if st in session_at:
+        raise session(store)
     if st == 429:
-        raise ErroLoja(f"{ARTIGO.get(loja, 'A loja')} pediu para esperar. Tente mais tarde.", "rede")
+        raise StoreError(f"{ARTICLE.get(store, 'A loja')} pediu para esperar. Tente mais tarde.", "rede")
     if st >= 500:
-        raise ErroLoja(f"{ARTIGO.get(loja, 'A loja')} não respondeu. Tente mais tarde.", "rede")
+        raise StoreError(f"{ARTICLE.get(store, 'A loja')} não respondeu. Tente mais tarde.", "rede")
     if not 200 <= st < 300:
-        raise mudou(loja)
-    if bruto:
+        raise changed(store)
+    if raw:
         return b
     try:
         return json.loads(b.decode("utf-8")) if b else {}
     except ValueError:
-        raise mudou(loja) from None
+        raise changed(store) from None
 
 
-def dic(v, loja):
+def dic(v, store):
     if not isinstance(v, dict):
-        raise mudou(loja)
+        raise changed(store)
     return v
 
 
@@ -118,149 +118,149 @@ def _int(v):
         return None
 
 
-def dia_unix(v):
+def unix_day(v):
     """O dia (AAAA-MM-DD, UTC) de um tempo unix; "" sem ele."""
     n = _int(v)
     return datetime.fromtimestamp(n, timezone.utc).strftime("%Y-%m-%d") if n and n > 0 else ""
 
 
-def dia_iso(v):
+def iso_day(v):
     """O dia de uma data ISO (2026-12-03T21:10:00Z); "" se não for uma."""
     s = str(v or "")
     return s[:10] if re.match(r"^\d{4}-\d{2}-\d{2}", s) else ""
 
 
-def jogo(id_, nome, minutos=None, ult="", conq=None, appid=None):
-    nome = " ".join(re.sub("[\u2122\u00ae\u00a9]", " ", str(nome or "")).split())[:160]  # sem o ™, o ® e o ©
-    return {"id": str(id_)[:80], "nome": nome, "min": minutos if isinstance(minutos, int) and minutos >= 0 else None, "ult": ult or "",
+def game(id_, name, minutes_count=None, last="", conq=None, appid=None):
+    name = " ".join(re.sub("[\u2122\u00ae\u00a9]", " ", str(name or "")).split())[:160]  # sem o ™, o ® e o ©
+    return {"id": str(id_)[:80], "nome": name, "min": minutes_count if isinstance(minutes_count, int) and minutes_count >= 0 else None, "ult": last or "",
             "conq": conq if isinstance(conq, list) and len(conq) == 2 else None, "appid": appid}
 
 
-def fim(segredo):
+def end(secret):
     """O fim que a tela pode ver (••••1234); nunca o resto."""
-    s = str(segredo or "")
+    s = str(secret or "")
     return "••••" + s[-4:] if len(s) >= 8 else ("••••" if s else "")
 
 
-def com_sessao(s, ler, cache):
+def with_session(s, read, cache):
     """O resto da volta depois de renovar a sessão. Se falhar, a sessão renovada vai junto no erro: a loja que troca
     o refresh a cada volta (a Epic, a GOG) não perde a sessão por causa de um pedaço que não respondeu."""
     try:
-        return ler(s, cache)
-    except ErroLoja as e:
-        e.sessao_nova = s
+        return read(s, cache)
+    except StoreError as e:
+        e.new_session = s
         raise
 
 
-def codigo_da_url(texto, chave="code"):
+def url_code(text, key="code"):
     """O código colado sozinho ou o do endereço final (…?code=…)."""
-    t = str(texto or "").strip()
+    t = str(text or "").strip()
     if "=" in t or t.startswith("http"):
         q = urllib.parse.parse_qs(urllib.parse.urlparse(t).query)
-        return (q.get(chave) or [""])[0].strip()
+        return (q.get(key) or [""])[0].strip()
     return t
 
 
 # ---------------------------------------------------------------- Steam (a chave grátis da Steam Web API)
 
-STEAM_CHAVE_RE = re.compile(r"^[0-9A-Fa-f]{32}$")
+STEAM_KEY_RE = re.compile(r"^[0-9A-Fa-f]{32}$")
 STEAM_ID_RE = re.compile(r"^7656119\d{10}$")
 STEAM_URL_RE = re.compile(r"steamcommunity\.com/(profiles|id)/([^/?#\s]+)", re.I)
 VANITY_RE = re.compile(r"^[A-Za-z0-9_-]{2,32}$")
-CONQ_POR_VEZ = 20  # as conquistas: um pedido por jogo, só os jogados por último
+CONQ_PER_TIME = 20  # as conquistas: um pedido por jogo, só os jogados por último
 
 
-def steam_perfil(texto):
+def steam_profile(text):
     """("id", steamid) ou ("vanity", nome) pelo que foi colado: o número, o endereço do perfil ou o nome do endereço."""
-    t = str(texto or "").strip()
+    t = str(text or "").strip()
     m = STEAM_URL_RE.search(t)
     if m:
         t = urllib.parse.unquote(m.group(2))
         if m.group(1).lower() == "profiles":
             if STEAM_ID_RE.match(t):
                 return "id", t
-            raise ErroLoja("Esse endereço não é de um perfil da Steam.", "dados")
+            raise StoreError("Esse endereço não é de um perfil da Steam.", "dados")
     if STEAM_ID_RE.match(t):
         return "id", t
     if VANITY_RE.match(t):
         return "vanity", t
-    raise ErroLoja("Cole o endereço do seu perfil da Steam ou o número do perfil, que começa com 7656119.", "dados")
+    raise StoreError("Cole o endereço do seu perfil da Steam ou o número do perfil, que começa com 7656119.", "dados")
 
 
-def steam_resolver(chave, texto):
+def steam_resolve(key, text):
     """O SteamID de 17 números (o nome do endereço vira o número pela ResolveVanityURL)."""
-    tipo, v = steam_perfil(texto)
-    if tipo == "id":
+    kind, v = steam_profile(text)
+    if kind == "id":
         return v
-    r = dic(pedir("steam", "GET", f"{tables.address('steam')}/ISteamUser/ResolveVanityURL/v1/?" + urllib.parse.urlencode({"key": chave, "vanityurl": v})), "steam")
+    r = dic(ask_for("steam", "GET", f"{tables.address('steam')}/ISteamUser/ResolveVanityURL/v1/?" + urllib.parse.urlencode({"key": key, "vanityurl": v})), "steam")
     r = dic(r.get("response"), "steam")
     if r.get("success") == 1 and STEAM_ID_RE.match(str(r.get("steamid") or "")):
         return str(r["steamid"])
-    raise ErroLoja("Não achei esse perfil na Steam. Confira o endereço.", "dados")
+    raise StoreError("Não achei esse perfil na Steam. Confira o endereço.", "dados")
 
 
-def steam_jogos(chave, steamid):
+def steam_games(key, steamid):
     """A biblioteca: o nome, os minutos e o dia em que jogou por último (o perfil fechado não mostra)."""
-    q = urllib.parse.urlencode({"key": chave, "steamid": steamid, "include_appinfo": 1, "include_played_free_games": 1, "format": "json"})
-    r = dic(dic(pedir("steam", "GET", f"{tables.address('steam')}/IPlayerService/GetOwnedGames/v1/?{q}"), "steam").get("response"), "steam")
+    q = urllib.parse.urlencode({"key": key, "steamid": steamid, "include_appinfo": 1, "include_played_free_games": 1, "format": "json"})
+    r = dic(dic(ask_for("steam", "GET", f"{tables.address('steam')}/IPlayerService/GetOwnedGames/v1/?{q}"), "steam").get("response"), "steam")
     if "games" not in r:
         if r.get("game_count") == 0:
             return []
-        raise ErroLoja("O perfil da Steam está fechado: em Privacidade, deixe os Detalhes do jogo como Público.", "privado")
+        raise StoreError("O perfil da Steam está fechado: em Privacidade, deixe os Detalhes do jogo como Público.", "privado")
     if not isinstance(r["games"], list):
-        raise mudou("steam")
+        raise changed("steam")
     out = []
     for g in r["games"]:
         appid = _int((g or {}).get("appid")) if isinstance(g, dict) else None
         if appid and g.get("name"):
-            out.append(jogo(f"steam:{appid}", g["name"], _int(g.get("playtime_forever")), dia_unix(g.get("rtime_last_played")), None, appid))
+            out.append(game(f"steam:{appid}", g["name"], _int(g.get("playtime_forever")), unix_day(g.get("rtime_last_played")), None, appid))
     return out
 
 
-def steam_conquistas(chave, steamid, appid):
+def steam_achievements(key, steamid, appid):
     """[feitas, total] de um jogo; None sem conquistas (ou sem as estatísticas)."""
-    q = urllib.parse.urlencode({"key": chave, "steamid": steamid, "appid": appid})
+    q = urllib.parse.urlencode({"key": key, "steamid": steamid, "appid": appid})
     try:
-        r = pedir("steam", "GET", f"{tables.address('steam')}/ISteamUserStats/GetPlayerAchievements/v1/?{q}", sessao_em=(401,))
-    except ErroLoja as e:
-        if e.tipo == "mudou":  # o jogo sem estatísticas responde 400
+        r = ask_for("steam", "GET", f"{tables.address('steam')}/ISteamUserStats/GetPlayerAchievements/v1/?{q}", session_at=(401,))
+    except StoreError as e:
+        if e.kind == "mudou":  # o jogo sem estatísticas responde 400
             return None
         raise
     ps = dic(r, "steam").get("playerstats") or {}
-    lista = ps.get("achievements") if isinstance(ps, dict) else None
-    if not isinstance(lista, list) or not lista:
+    item_list = ps.get("achievements") if isinstance(ps, dict) else None
+    if not isinstance(item_list, list) or not item_list:
         return None
-    return [sum(1 for a in lista if isinstance(a, dict) and a.get("achieved") == 1), len(lista)]
+    return [sum(1 for a in item_list if isinstance(a, dict) and a.get("achieved") == 1), len(item_list)]
 
 
-def steam_itens(appids):
+def steam_items(appids):
     """Os nomes e o preço de agora na Steam (em reais), pela IStoreBrowseService (sem a chave)."""
     out = {}
     for i in range(0, len(appids), 50):
-        pedaco = appids[i:i + 50]
-        entrada = {"ids": [{"appid": a} for a in pedaco], "context": {"language": "brazilian", "country_code": "BR"},
+        chunk = appids[i:i + 50]
+        input_data = {"ids": [{"appid": a} for a in chunk], "context": {"language": "brazilian", "country_code": "BR"},
                    "data_request": {"include_basic_info": False}}
-        r = dic(pedir("steam", "GET", f"{tables.address('steam')}/IStoreBrowseService/GetItems/v1/?" + urllib.parse.urlencode({"input_json": json.dumps(entrada)})), "steam")
+        r = dic(ask_for("steam", "GET", f"{tables.address('steam')}/IStoreBrowseService/GetItems/v1/?" + urllib.parse.urlencode({"input_json": json.dumps(input_data)})), "steam")
         for it in (dic(r.get("response") or {}, "steam").get("store_items") or []):
             if not isinstance(it, dict) or not _int(it.get("appid")):
                 continue
             bp = it.get("best_purchase_option") if isinstance(it.get("best_purchase_option"), dict) else {}
             cent = _int(bp.get("final_price_in_cents"))
             orig = _int(bp.get("original_price_in_cents"))
-            preco = None
+            price = None
             if cent is not None:
-                corte = _int(bp.get("discount_pct")) or (round(100 - 100 * cent / orig) if orig and orig > cent else 0)
-                preco = {"valor": cent / 100, "moeda": "BRL", "corte": max(0, min(100, corte))}
-            out[int(it["appid"])] = {"nome": str(it.get("name") or ""), "preco": preco, "gratis": it.get("is_free") is True}
+                cutoff = _int(bp.get("discount_pct")) or (round(100 - 100 * cent / orig) if orig and orig > cent else 0)
+                price = {"valor": cent / 100, "moeda": "BRL", "corte": max(0, min(100, cutoff))}
+            out[int(it["appid"])] = {"nome": str(it.get("name") or ""), "preco": price, "gratis": it.get("is_free") is True}
     return out
 
 
-def steam_desejos(steamid):
+def steam_wishlist(steamid):
     """A lista de desejos (sem a chave; a fechada volta vazia), com o nome e o preço da Steam."""
-    r = dic(pedir("steam", "GET", f"{tables.address('steam')}/IWishlistService/GetWishlist/v1/?" + urllib.parse.urlencode({"steamid": steamid})), "steam")
-    itens = dic(r.get("response") or {}, "steam").get("items") or []
-    appids = [int(x["appid"]) for x in itens if isinstance(x, dict) and _int(x.get("appid"))][:300]
-    info = steam_itens(appids) if appids else {}
+    r = dic(ask_for("steam", "GET", f"{tables.address('steam')}/IWishlistService/GetWishlist/v1/?" + urllib.parse.urlencode({"steamid": steamid})), "steam")
+    items = dic(r.get("response") or {}, "steam").get("items") or []
+    appids = [int(x["appid"]) for x in items if isinstance(x, dict) and _int(x.get("appid"))][:300]
+    info = steam_items(appids) if appids else {}
     out = []
     for a in appids:
         i = info.get(a) or {}
@@ -269,33 +269,33 @@ def steam_desejos(steamid):
     return out
 
 
-def steam_sinc(sessao_, cache):
+def steam_sync(session_, cache):
     """A biblioteca, as conquistas (dos jogados por último que mudaram, até 20 por vez; as outras ficam do cache) e a lista
     de desejos. Devolve (jogos, desejos, sessao, cache)."""
-    chave, sid = sessao_["chave"], sessao_["steamid"]
-    jogos = steam_jogos(chave, sid)
+    key, sid = session_["chave"], session_["steamid"]
+    games = steam_games(key, sid)
     conq = cache.get("conq") if isinstance(cache.get("conq"), dict) else {}
-    falta = sorted((j for j in jogos if j["min"] and conq.get(j["id"], {}).get("ult") != j["ult"]), key=lambda j: j["ult"], reverse=True)
-    for j in falta[:CONQ_POR_VEZ]:
-        conq[j["id"]] = {"ult": j["ult"], "v": steam_conquistas(chave, sid, j["appid"])}
-    for j in jogos:
+    missing = sorted((j for j in games if j["min"] and conq.get(j["id"], {}).get("ult") != j["ult"]), key=lambda j: j["ult"], reverse=True)
+    for j in missing[:CONQ_PER_TIME]:
+        conq[j["id"]] = {"ult": j["ult"], "v": steam_achievements(key, sid, j["appid"])}
+    for j in games:
         j["conq"] = (conq.get(j["id"]) or {}).get("v")
-    desejos = steam_desejos(sid)
-    ids = {j["id"] for j in jogos}
-    return jogos, desejos, sessao_, {"conq": {k: v for k, v in conq.items() if k in ids}}
+    wishes = steam_wishlist(sid)
+    ids = {j["id"] for j in games}
+    return games, wishes, session_, {"conq": {k: v for k, v in conq.items() if k in ids}}
 
 
-def steam_conectar(campos):
+def steam_connect(fields):
     """A chave e o perfil: confere os dois (uma volta na biblioteca) e devolve a sessão."""
-    chave = "".join(str(campos.get("chave") or "").split())
-    if not STEAM_CHAVE_RE.match(chave):
-        raise ErroLoja("A chave da Steam Web API tem 32 letras e números. Copie de novo.", "dados")
-    sid = steam_resolver(chave, campos.get("perfil"))
-    steam_jogos(chave, sid)
-    r = pedir("steam", "GET", f"{tables.address('steam')}/ISteamUser/GetPlayerSummaries/v2/?" + urllib.parse.urlencode({"key": chave, "steamids": sid}))
+    key = "".join(str(fields.get("chave") or "").split())
+    if not STEAM_KEY_RE.match(key):
+        raise StoreError("A chave da Steam Web API tem 32 letras e números. Copie de novo.", "dados")
+    sid = steam_resolve(key, fields.get("perfil"))
+    steam_games(key, sid)
+    r = ask_for("steam", "GET", f"{tables.address('steam')}/ISteamUser/GetPlayerSummaries/v2/?" + urllib.parse.urlencode({"key": key, "steamids": sid}))
     ps = dic(dic(r, "steam").get("response") or {}, "steam").get("players") or [{}]
-    nome = str((ps[0] if isinstance(ps[0], dict) else {}).get("personaname") or "")[:60]
-    return {"chave": chave, "steamid": sid, "conta": nome or sid, "fim": fim(chave)}
+    name = str((ps[0] if isinstance(ps[0], dict) else {}).get("personaname") or "")[:60]
+    return {"chave": key, "steamid": sid, "conta": name or sid, "fim": end(key)}
 
 
 # ---------------------------------------------------------------- o registro das lojas
@@ -305,450 +305,450 @@ def steam_conectar(campos):
 
 # entra como o launcher da Epic, o cliente público que os launchers abertos usam; só a sessão da pessoa fica guardada
 EPIC_TOKEN = "https://account-public-service-prod03.ol.epicgames.com/account/api/oauth/token"
-EPIC_BIB = "https://library-service.live.use1a.on.epicgames.com/library/api/public"
+EPIC_LIBRARY = "https://library-service.live.use1a.on.epicgames.com/library/api/public"
 EPIC_CAT = "https://catalog-public-service-prod06.ol.epicgames.com/catalog/api/shared/namespace"
-EPIC_CODIGO_RE = re.compile(r'"authorizationCode"\s*:\s*"([0-9a-fA-F]{32})"')
-TITULOS_POR_VEZ = 60   # os nomes novos por volta (os outros na próxima)
-PAGINAS_MAX = 40       # as páginas da biblioteca da Epic (100 por página)
+EPIC_CODE_RE = re.compile(r'"authorizationCode"\s*:\s*"([0-9a-fA-F]{32})"')
+TITLES_PER_TIME = 60   # os nomes novos por volta (os outros na próxima)
+PAGES_MAX = 40       # as páginas da biblioteca da Epic (100 por página)
 
 
-def epic_entrar():
-    volta = "https://www.epicgames.com/id/api/redirect?" + urllib.parse.urlencode({"clientId": tables.store("epic")["cliente"], "responseType": "code"})
-    return "https://www.epicgames.com/id/login?" + urllib.parse.urlencode({"redirectUrl": volta}), None
+def epic_sign_in():
+    back = "https://www.epicgames.com/id/api/redirect?" + urllib.parse.urlencode({"clientId": tables.store("epic")["cliente"], "responseType": "code"})
+    return "https://www.epicgames.com/id/login?" + urllib.parse.urlencode({"redirectUrl": back}), None
 
 
-def epic_codigo(texto):
+def epic_code(text):
     """O código do que foi colado: o texto todo da página (com o authorizationCode) ou só o código."""
-    t = str(texto or "").strip()
-    m = EPIC_CODIGO_RE.search(t)
+    t = str(text or "").strip()
+    m = EPIC_CODE_RE.search(t)
     if m:
         return m.group(1)
     t = t.strip('"')
     if re.fullmatch(r"[0-9a-fA-F]{32}", t):
         return t
-    raise ErroLoja("Cole o texto que a página da Epic mostrou, com o authorizationCode.", "dados")
+    raise StoreError("Cole o texto inteiro que a página da Epic mostrou.", "dados")
 
 
 def epic_token(form):
     codes = tables.store("epic")
     basic = base64.b64encode(f"{codes['cliente']}:{codes['segredo']}".encode()).decode()
-    r = dic(pedir("epic", "POST", EPIC_TOKEN, {"Authorization": "basic " + basic, "Content-Type": "application/x-www-form-urlencoded"},
-                  urllib.parse.urlencode(dict(form, token_type="eg1")), sessao_em=(400, 401)), "epic")
+    r = dic(ask_for("epic", "POST", EPIC_TOKEN, {"Authorization": "basic " + basic, "Content-Type": "application/x-www-form-urlencoded"},
+                  urllib.parse.urlencode(dict(form, token_type="eg1")), session_at=(400, 401)), "epic")
     if not r.get("access_token") or not r.get("refresh_token") or not r.get("account_id"):
-        raise mudou("epic")
+        raise changed("epic")
     return {"acesso": str(r["access_token"]), "renovar": str(r["refresh_token"]), "conta_id": str(r["account_id"]),
-            "conta": str(r.get("displayName") or "")[:60], "fim": fim(str(r["refresh_token"]))}
+            "conta": str(r.get("displayName") or "")[:60], "fim": end(str(r["refresh_token"]))}
 
 
-def epic_conectar(campos):
-    codigo = epic_codigo(campos.get("codigo"))
+def epic_connect(fields):
+    code = epic_code(fields.get("codigo"))
     try:
-        s = epic_token({"grant_type": "authorization_code", "code": codigo})
-    except ErroLoja as e:
-        if e.tipo == "sessao":
-            raise ErroLoja("Esse código da Epic não vale mais: ele dura poucos minutos. Entre de novo e cole o texto novo.", "dados") from None
+        s = epic_token({"grant_type": "authorization_code", "code": code})
+    except StoreError as e:
+        if e.kind == "sessao":
+            raise StoreError("Esse código da Epic não vale mais: ele dura poucos minutos. Entre de novo e cole o texto novo.", "dados") from None
         raise
     s["conta"] = s["conta"] or "Epic"
     return s
 
 
-def _bearer(s, chave="acesso"):
-    return {"Authorization": "bearer " + s[chave]}
+def _bearer(s, key="acesso"):
+    return {"Authorization": "bearer " + s[key]}
 
 
-def epic_sinc(sessao_, cache):
+def epic_sync(session_, cache):
     """A biblioteca da Epic (sem os pacotes da Unreal e sem os DLCs) e as horas. A sessão é renovada a cada volta."""
-    s = dict(sessao_, **{k: v for k, v in epic_token({"grant_type": "refresh_token", "refresh_token": sessao_["renovar"]}).items() if v})
-    return com_sessao(s, _epic_ler, cache)
+    s = dict(session_, **{k: v for k, v in epic_token({"grant_type": "refresh_token", "refresh_token": session_["renovar"]}).items() if v})
+    return with_session(s, _epic_read, cache)
 
 
-def _epic_ler(s, cache):
-    itens, cursor = [], None
-    for _ in range(PAGINAS_MAX):
+def _epic_read(s, cache):
+    items, cursor = [], None
+    for _ in range(PAGES_MAX):
         q = {"includeMetadata": "true", **({"cursor": cursor} if cursor else {})}
-        r = dic(pedir("epic", "GET", f"{EPIC_BIB}/items?" + urllib.parse.urlencode(q), _bearer(s)), "epic")
+        r = dic(ask_for("epic", "GET", f"{EPIC_LIBRARY}/items?" + urllib.parse.urlencode(q), _bearer(s)), "epic")
         recs = r.get("records")
         if not isinstance(recs, list):
-            raise mudou("epic")
-        itens += [x for x in recs if isinstance(x, dict) and x.get("catalogItemId") and x.get("namespace") and x.get("namespace") != "ue"]
+            raise changed("epic")
+        items += [x for x in recs if isinstance(x, dict) and x.get("catalogItemId") and x.get("namespace") and x.get("namespace") != "ue"]
         cursor = (r.get("responseMetadata") or {}).get("nextCursor") if isinstance(r.get("responseMetadata"), dict) else None
         if not cursor:
             break
-    nomes = dict(cache.get("titulos") or {})
-    novos = 0
-    for x in itens:
+    names = dict(cache.get("titulos") or {})
+    new_ones = 0
+    for x in items:
         cid = str(x["catalogItemId"])
-        if cid in nomes or novos >= TITULOS_POR_VEZ:
+        if cid in names or new_ones >= TITLES_PER_TIME:
             continue
-        novos += 1
+        new_ones += 1
         q = urllib.parse.urlencode({"id": cid, "includeDLCDetails": "true", "includeMainGameDetails": "true", "country": "BR", "locale": "pt-BR"})
-        r = dic(pedir("epic", "GET", f"{EPIC_CAT}/{urllib.parse.quote(str(x['namespace']))}/bulk/items?{q}", _bearer(s)), "epic")
+        r = dic(ask_for("epic", "GET", f"{EPIC_CAT}/{urllib.parse.quote(str(x['namespace']))}/bulk/items?{q}", _bearer(s)), "epic")
         it = r.get(cid) if isinstance(r.get(cid), dict) else {}
         cats = {str((c or {}).get("path") or "") for c in it.get("categories") or [] if isinstance(c, dict)}
         dlc = bool(it.get("mainGameItem")) or "addons" in cats or any(c.startswith("addons/") for c in cats)
-        nomes[cid] = "" if dlc else str(it.get("title") or "")
-    horas = {}
-    r = pedir("epic", "GET", f"{EPIC_BIB}/playtime/account/{urllib.parse.quote(s['conta_id'])}/all", _bearer(s))
+        names[cid] = "" if dlc else str(it.get("title") or "")
+    hour_list = {}
+    r = ask_for("epic", "GET", f"{EPIC_LIBRARY}/playtime/account/{urllib.parse.quote(s['conta_id'])}/all", _bearer(s))
     for p in r if isinstance(r, list) else []:
         if isinstance(p, dict) and p.get("artifactId") and _int(p.get("totalTime")) is not None:
-            horas[str(p["artifactId"])] = horas.get(str(p["artifactId"]), 0) + _int(p["totalTime"]) // 60
-    jogos, vistos = [], set()
-    for x in itens:
+            hour_list[str(p["artifactId"])] = hour_list.get(str(p["artifactId"]), 0) + _int(p["totalTime"]) // 60
+    games, seen_items = [], set()
+    for x in items:
         cid = str(x["catalogItemId"])
-        if nomes.get(cid) and cid not in vistos:
-            vistos.add(cid)
-            jogos.append(jogo(f"epic:{cid}", nomes[cid], horas.get(str(x.get("appName") or "")), ""))
-    return jogos, [], s, {"titulos": nomes}
+        if names.get(cid) and cid not in seen_items:
+            seen_items.add(cid)
+            games.append(game(f"epic:{cid}", names[cid], hour_list.get(str(x.get("appName") or "")), ""))
+    return games, [], s, {"titulos": names}
 
 
 # ---------------------------------------------------------------- a GOG: entrar no site da GOG e colar o endereço final
 
-GOG_VOLTA = "https://embed.gog.com/on_login_success?origin=client"
+GOG_RETURN = "https://embed.gog.com/on_login_success?origin=client"
 GOG_EMBED = "https://embed.gog.com"
-HORAS_POR_VEZ = 20     # as horas de até 20 jogos da GOG por volta (os mais antigos primeiro)
+HOURS_PER_RUN = 20     # as horas de até 20 jogos da GOG por volta (os mais antigos primeiro)
 
 
-def gog_entrar():
-    return "https://auth.gog.com/auth?" + urllib.parse.urlencode({"client_id": tables.store("gog")["cliente"], "redirect_uri": GOG_VOLTA,
+def gog_sign_in():
+    return "https://auth.gog.com/auth?" + urllib.parse.urlencode({"client_id": tables.store("gog")["cliente"], "redirect_uri": GOG_RETURN,
                                                                   "response_type": "code", "layout": "galaxy"}), None
 
 
 def gog_token(q):
     codes = tables.store("gog")  # o do GOG Galaxy (público)
-    r = dic(pedir("gog", "GET", "https://auth.gog.com/token?" + urllib.parse.urlencode(dict(q, client_id=codes["cliente"], client_secret=codes["segredo"])),
-                  sessao_em=(400, 401)), "gog")
+    r = dic(ask_for("gog", "GET", "https://auth.gog.com/token?" + urllib.parse.urlencode(dict(q, client_id=codes["cliente"], client_secret=codes["segredo"])),
+                  session_at=(400, 401)), "gog")
     if not r.get("access_token") or not r.get("refresh_token"):
-        raise mudou("gog")
+        raise changed("gog")
     return {"acesso": str(r["access_token"]), "renovar": str(r["refresh_token"]), "conta_id": str(r.get("user_id") or ""),
-            "fim": fim(str(r["refresh_token"]))}
+            "fim": end(str(r["refresh_token"]))}
 
 
-def gog_conectar(campos):
-    t = str(campos.get("codigo") or "").strip()
+def gog_connect(fields):
+    t = str(fields.get("codigo") or "").strip()
     if "on_login_success" not in t and not re.fullmatch(r"[\w\-]{20,}", t):
-        raise ErroLoja("Cole o endereço da página em branco do fim, que começa com embed.gog.com/on_login_success.", "dados")
-    codigo = codigo_da_url(t)
-    if not codigo:
-        raise ErroLoja("Esse endereço não tem o código. Entre de novo e copie o endereço do fim.", "dados")
+        raise StoreError("Cole o endereço da página em branco do fim, que começa com embed.gog.com/on_login_success.", "dados")
+    code = url_code(t)
+    if not code:
+        raise StoreError("Esse endereço não tem o código. Entre de novo e copie o endereço do fim.", "dados")
     try:
-        s = gog_token({"grant_type": "authorization_code", "code": codigo, "redirect_uri": GOG_VOLTA})
-    except ErroLoja as e:
-        if e.tipo == "sessao":
-            raise ErroLoja("Esse código da GOG não vale mais. Entre de novo e cole o endereço novo.", "dados") from None
+        s = gog_token({"grant_type": "authorization_code", "code": code, "redirect_uri": GOG_RETURN})
+    except StoreError as e:
+        if e.kind == "sessao":
+            raise StoreError("Esse código da GOG não vale mais. Entre de novo e cole o endereço novo.", "dados") from None
         raise
-    u = dic(pedir("gog", "GET", f"{GOG_EMBED}/userData.json", _bearer(s)), "gog")
+    u = dic(ask_for("gog", "GET", f"{GOG_EMBED}/userData.json", _bearer(s)), "gog")
     s["conta"] = str(u.get("username") or "")[:60] or "GOG"
     s["conta_id"] = s["conta_id"] or str(u.get("galaxyUserId") or u.get("userId") or "")
     return s
 
 
-def gog_sinc(sessao_, cache):
+def gog_sync(session_, cache):
     """A biblioteca da GOG (só os jogos, sem DLC nem pacote) e as horas de até 20 por volta. A sessão renova a cada volta."""
-    s = dict(sessao_, **gog_token({"grant_type": "refresh_token", "refresh_token": sessao_["renovar"]}))
-    return com_sessao(s, _gog_ler, cache)
+    s = dict(session_, **gog_token({"grant_type": "refresh_token", "refresh_token": session_["renovar"]}))
+    return with_session(s, _gog_read, cache)
 
 
-def _gog_ler(s, cache):
-    r = dic(pedir("gog", "GET", f"{GOG_EMBED}/user/data/games", _bearer(s)), "gog")
+def _gog_read(s, cache):
+    r = dic(ask_for("gog", "GET", f"{GOG_EMBED}/user/data/games", _bearer(s)), "gog")
     if not isinstance(r.get("owned"), list):
-        raise mudou("gog")
+        raise changed("gog")
     ids = [str(i) for i in r["owned"] if _int(i)]
-    nomes, horas = dict(cache.get("titulos") or {}), dict(cache.get("horas") or {})
-    novos = 0
+    names, hour_list = dict(cache.get("titulos") or {}), dict(cache.get("horas") or {})
+    new_ones = 0
     for i in ids:
-        if i in nomes or novos >= TITULOS_POR_VEZ:
+        if i in names or new_ones >= TITLES_PER_TIME:
             continue
-        novos += 1
+        new_ones += 1
         try:
-            p = dic(pedir("gog", "GET", f"https://api.gog.com/products/{i}", sessao_em=()), "gog")
-        except ErroLoja as e:
-            if e.tipo != "mudou":
+            p = dic(ask_for("gog", "GET", f"https://api.gog.com/products/{i}", session_at=()), "gog")
+        except StoreError as e:
+            if e.kind != "mudou":
                 raise
             p = {}  # o produto que a GOG tirou do catálogo responde 404
-        nomes[i] = str(p.get("title") or "") if p.get("game_type") in (None, "game") else ""
-    quais = sorted((i for i in ids if nomes.get(i)), key=lambda i: (horas.get(i) or {}).get("em", ""))[:HORAS_POR_VEZ]
-    hoje = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    for i in quais:
+        names[i] = str(p.get("title") or "") if p.get("game_type") in (None, "game") else ""
+    which_ones = sorted((i for i in ids if names.get(i)), key=lambda i: (hour_list.get(i) or {}).get("em", ""))[:HOURS_PER_RUN]
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    for i in which_ones:
         try:
-            h = dic(pedir("gog", "GET", f"https://gameplay.gog.com/games/{i}/users/{urllib.parse.quote(s['conta_id'])}/sessions", _bearer(s), sessao_em=(401,)), "gog")
-        except ErroLoja as e:
-            if e.tipo != "mudou":
+            h = dic(ask_for("gog", "GET", f"https://gameplay.gog.com/games/{i}/users/{urllib.parse.quote(s['conta_id'])}/sessions", _bearer(s), session_at=(401,)), "gog")
+        except StoreError as e:
+            if e.kind != "mudou":
                 raise
             h = {}  # o jogo que nunca foi aberto pelo Galaxy não tem as sessões
-        horas[i] = {"min": _int(h.get("time_sum")), "ult": dia_iso(h.get("last_session_date")), "em": hoje}
-    jogos = [jogo(f"gog:{i}", nomes[i], (horas.get(i) or {}).get("min"), (horas.get(i) or {}).get("ult") or "") for i in ids if nomes.get(i)]
-    return jogos, [], s, {"titulos": nomes, "horas": {i: v for i, v in horas.items() if i in nomes}}
+        hour_list[i] = {"min": _int(h.get("time_sum")), "ult": iso_day(h.get("last_session_date")), "em": today}
+    games = [game(f"gog:{i}", names[i], (hour_list.get(i) or {}).get("min"), (hour_list.get(i) or {}).get("ult") or "") for i in ids if names.get(i)]
+    return games, [], s, {"titulos": names, "horas": {i: v for i, v in hour_list.items() if i in names}}
 
 
 # ---------------------------------------------------------------- o Xbox: entrar na conta da Microsoft e colar o endereço final
 
 # entra com o cliente público que o Playnite usa para o Xbox (só leitura do perfil); só a sessão da pessoa fica guardada
-XBOX_ESCOPO = "Xboxlive.signin Xboxlive.offline_access"
-XBOX_VOLTA = "https://login.live.com/oauth20_desktop.srf"
-XBOX_TITULOS_MAX = 1000  # os jogos do histórico (o titlehub dá até esse tanto de uma vez)
-XBOX_HORAS_POR_VEZ = 100  # os minutos de até 100 jogos por volta (os jogados por último)
+XBOX_SCOPE = "Xboxlive.signin Xboxlive.offline_access"
+XBOX_RETURN = "https://login.live.com/oauth20_desktop.srf"
+XBOX_TITLES_MAX = 1000  # os jogos do histórico (o titlehub dá até esse tanto de uma vez)
+XBOX_HOURS_PER_TIME = 100  # os minutos de até 100 jogos por volta (os jogados por último)
 
 
-def xbox_entrar():
+def xbox_sign_in():
     return "https://login.live.com/oauth20_authorize.srf?" + urllib.parse.urlencode(
-        {"client_id": tables.store("xbox")["cliente"], "response_type": "code", "approval_prompt": "auto", "scope": XBOX_ESCOPO, "redirect_uri": XBOX_VOLTA}), None
+        {"client_id": tables.store("xbox")["cliente"], "response_type": "code", "approval_prompt": "auto", "scope": XBOX_SCOPE, "redirect_uri": XBOX_RETURN}), None
 
 
 def xbox_ms(form):
     """O token da conta da Microsoft (o código colado ou o refresh guardado). 400 e 401: o código ou a sessão não vale mais."""
-    r = dic(pedir("xbox", "POST", "https://login.live.com/oauth20_token.srf", {"Content-Type": "application/x-www-form-urlencoded"},
-                  urllib.parse.urlencode(dict(form, client_id=tables.store("xbox")["cliente"], scope=XBOX_ESCOPO, redirect_uri=XBOX_VOLTA)),
-                  sessao_em=(400, 401)), "xbox")
+    r = dic(ask_for("xbox", "POST", "https://login.live.com/oauth20_token.srf", {"Content-Type": "application/x-www-form-urlencoded"},
+                  urllib.parse.urlencode(dict(form, client_id=tables.store("xbox")["cliente"], scope=XBOX_SCOPE, redirect_uri=XBOX_RETURN)),
+                  session_at=(400, 401)), "xbox")
     if not r.get("access_token") or not r.get("refresh_token"):
-        raise mudou("xbox")
+        raise changed("xbox")
     return str(r["access_token"]), str(r["refresh_token"])
 
 
-def xbox_xsts(acesso):
+def xbox_xsts(access):
     """O token do Xbox Live (o do usuário e depois o XSTS): (uhs, xsts, xuid, gamertag)."""
-    cab = {"x-xbl-contract-version": "1"}
-    u = dic(pedir("xbox", "POST", "https://user.auth.xboxlive.com/user/authenticate", cab,
+    hdr = {"x-xbl-contract-version": "1"}
+    u = dic(ask_for("xbox", "POST", "https://user.auth.xboxlive.com/user/authenticate", hdr,
                   {"RelyingParty": "http://auth.xboxlive.com", "TokenType": "JWT",
-                   "Properties": {"AuthMethod": "RPS", "SiteName": "user.auth.xboxlive.com", "RpsTicket": "d=" + acesso}}), "xbox")
+                   "Properties": {"AuthMethod": "RPS", "SiteName": "user.auth.xboxlive.com", "RpsTicket": "d=" + access}}), "xbox")
     if not u.get("Token"):
-        raise mudou("xbox")
+        raise changed("xbox")
     try:
-        x = dic(pedir("xbox", "POST", "https://xsts.auth.xboxlive.com/xsts/authorize", cab,
+        x = dic(ask_for("xbox", "POST", "https://xsts.auth.xboxlive.com/xsts/authorize", hdr,
                       {"RelyingParty": "http://xboxlive.com", "TokenType": "JWT", "Properties": {"UserTokens": [u["Token"]], "SandboxId": "RETAIL"}},
-                      sessao_em=(401, 403)), "xbox")
-    except ErroLoja as e:
-        if e.tipo == "sessao":  # o 401 do XSTS (o XErr): a conta sem perfil do Xbox (ou de criança, sem permissão)
-            raise ErroLoja("Essa conta da Microsoft não tem um perfil do Xbox que dê para ler.", "dados") from None
+                      session_at=(401, 403)), "xbox")
+    except StoreError as e:
+        if e.kind == "sessao":  # o 401 do XSTS (o XErr): a conta sem perfil do Xbox (ou de criança, sem permissão)
+            raise StoreError("Essa conta da Microsoft não tem um perfil do Xbox que dê para ler.", "dados") from None
         raise
     xui = ((x.get("DisplayClaims") or {}).get("xui") or [{}]) if isinstance(x.get("DisplayClaims"), dict) else [{}]
     c = xui[0] if xui and isinstance(xui[0], dict) else {}
     if not x.get("Token") or not c.get("uhs") or not c.get("xid"):
-        raise mudou("xbox")
+        raise changed("xbox")
     return str(c["uhs"]), str(x["Token"]), str(c["xid"]), str(c.get("gtg") or "")[:60]
 
 
-def xbox_conectar(campos):
-    t = str(campos.get("codigo") or "").strip()
+def xbox_connect(fields):
+    t = str(fields.get("codigo") or "").strip()
     if "oauth20_desktop.srf" not in t and not re.fullmatch(r"M\.[\w.\-!*$]{10,}", t):
-        raise ErroLoja("Cole o endereço da página do fim, que começa com login.live.com/oauth20_desktop.srf.", "dados")
-    codigo = codigo_da_url(t)
-    if not codigo:
-        raise ErroLoja("Esse endereço não tem o código. Entre de novo e copie o endereço do fim.", "dados")
+        raise StoreError("Cole o endereço da página do fim, que começa com login.live.com/oauth20_desktop.srf.", "dados")
+    code = url_code(t)
+    if not code:
+        raise StoreError("Esse endereço não tem o código. Entre de novo e copie o endereço do fim.", "dados")
     try:
-        acesso, renovar = xbox_ms({"grant_type": "authorization_code", "code": codigo})
-    except ErroLoja as e:
-        if e.tipo == "sessao":
-            raise ErroLoja("Esse código da Microsoft não vale mais: ele dura poucos minutos. Entre de novo e cole o endereço novo.", "dados") from None
+        access, renew = xbox_ms({"grant_type": "authorization_code", "code": code})
+    except StoreError as e:
+        if e.kind == "sessao":
+            raise StoreError("Esse código da Microsoft não vale mais: ele dura poucos minutos. Entre de novo e cole o endereço novo.", "dados") from None
         raise
-    _uhs, _x, xid, gtg = xbox_xsts(acesso)
-    return {"renovar": renovar, "conta_id": xid, "conta": gtg or "Xbox", "fim": fim(renovar)}
+    _uhs, _x, xid, gtg = xbox_xsts(access)
+    return {"renovar": renew, "conta_id": xid, "conta": gtg or "Xbox", "fim": end(renew)}
 
 
-def xbox_sinc(sessao_, cache):
+def xbox_sync(session_, cache):
     """Os jogos que a pessoa jogou no Xbox (o histórico do titlehub; sem os apps), quando jogou, as conquistas e os minutos."""
-    acesso, renovar = xbox_ms({"grant_type": "refresh_token", "refresh_token": sessao_["renovar"]})
-    return com_sessao(dict(sessao_, renovar=renovar, fim=fim(renovar)), lambda s, c: _xbox_ler(s, c, acesso), cache)
+    access, renew = xbox_ms({"grant_type": "refresh_token", "refresh_token": session_["renovar"]})
+    return with_session(dict(session_, renovar=renew, fim=end(renew)), lambda s, c: _xbox_read(s, c, access), cache)
 
 
-def _xbox_ler(s, cache, acesso):
-    uhs, xsts, xid, gtg = xbox_xsts(acesso)
+def _xbox_read(s, cache, access):
+    uhs, xsts, xid, gtg = xbox_xsts(access)
     s = dict(s, conta_id=xid, conta=gtg or s.get("conta") or "Xbox")
     auth = {"Authorization": f"XBL3.0 x={uhs};{xsts}", "x-xbl-contract-version": "2", "Accept-Language": "pt-BR"}
-    r = dic(pedir("xbox", "GET", f"https://titlehub.xboxlive.com/users/xuid({xid})/titles/titlehistory/decoration/achievement?maxItems={XBOX_TITULOS_MAX}", auth), "xbox")
+    r = dic(ask_for("xbox", "GET", f"https://titlehub.xboxlive.com/users/xuid({xid})/titles/titlehistory/decoration/achievement?maxItems={XBOX_TITLES_MAX}", auth), "xbox")
     if not isinstance(r.get("titles"), list):
-        raise mudou("xbox")
+        raise changed("xbox")
     ts = [x for x in r["titles"] if isinstance(x, dict) and x.get("titleId") and x.get("name") and x.get("type", "Game") == "Game"]
     ts.sort(key=lambda x: str((x.get("titleHistory") or {}).get("lastTimePlayed") or ""), reverse=True)
-    minutos = dict(cache.get("min") or {})
-    ids = [str(x["titleId"]) for x in ts[:XBOX_HORAS_POR_VEZ]]
+    minutes_count = dict(cache.get("min") or {})
+    ids = [str(x["titleId"]) for x in ts[:XBOX_HOURS_PER_TIME]]
     if ids:
         try:
-            st = dic(pedir("xbox", "POST", "https://userstats.xboxlive.com/batch", auth,
-                           {"arrangebyfield": "xuid", "stats": [{"name": "MinutesPlayed", "titleid": i} for i in ids], "xuids": [xid]}, sessao_em=()), "xbox")
+            st = dic(ask_for("xbox", "POST", "https://userstats.xboxlive.com/batch", auth,
+                           {"arrangebyfield": "xuid", "stats": [{"name": "MinutesPlayed", "titleid": i} for i in ids], "xuids": [xid]}, session_at=()), "xbox")
             for c in st.get("statlistscollection") or []:
                 vs = c.get("stats") if isinstance(c, dict) else None
                 for v in vs if isinstance(vs, list) else []:
                     if isinstance(v, dict) and str(v.get("titleid")) in ids and _int(v.get("value")) is not None:
-                        minutos[str(v["titleid"])] = _int(v["value"])
-        except ErroLoja as e:
-            if e.tipo != "mudou":  # os minutos que o Xbox não deu ficam sem (o resto vale)
+                        minutes_count[str(v["titleid"])] = _int(v["value"])
+        except StoreError as e:
+            if e.kind != "mudou":  # os minutos que o Xbox não deu ficam sem (o resto vale)
                 raise
-    jogos, ids_j = [], {str(x["titleId"]) for x in ts}
+    games, ids_j = [], {str(x["titleId"]) for x in ts}
     for x in ts:
         a = x.get("achievement") if isinstance(x.get("achievement"), dict) else {}
-        feitas, total = _int(a.get("currentAchievements")), _int(a.get("totalAchievements"))
-        jogos.append(jogo(f"xbox:{x['titleId']}", x["name"], minutos.get(str(x["titleId"])),
-                          dia_iso((x.get("titleHistory") or {}).get("lastTimePlayed")), [feitas, total] if total else None))
-    return jogos, [], s, {"min": {k: v for k, v in minutos.items() if k in ids_j}}
+        done_list, total = _int(a.get("currentAchievements")), _int(a.get("totalAchievements"))
+        games.append(game(f"xbox:{x['titleId']}", x["name"], minutes_count.get(str(x["titleId"])),
+                          iso_day((x.get("titleHistory") or {}).get("lastTimePlayed")), [done_list, total] if total else None))
+    return games, [], s, {"min": {k: v for k, v in minutes_count.items() if k in ids_j}}
 
 
 # ---------------------------------------------------------------- a Amazon Games: entrar na Amazon e colar o endereço final
 
 AMAZON_NOME = "AGSLauncher for Windows"  # entra como o Amazon Games para Windows, o mesmo do nile
-AMAZON_PAGINAS = 40
+AMAZON_PAGES = 40
 
 
 def _b64url(b):
     return base64.urlsafe_b64encode(b).decode().rstrip("=")
 
 
-def amazon_entrar():
+def amazon_enter():
     """A página da Amazon com um aparelho novo deste app (um número ao acaso) e o PKCE; os dois ficam guardados até colar."""
     serial = secrets.token_hex(16).upper()
     cid = (serial + "#" + tables.store("amazon")["aparelho"]).encode().hex()
-    verificador = _b64url(secrets.token_bytes(32))
-    desafio = _b64url(hashlib.sha256(verificador.encode()).digest())
+    verifier = _b64url(secrets.token_bytes(32))
+    challenge = _b64url(hashlib.sha256(verifier.encode()).digest())
     oid = "http://specs.openid.net/auth/2.0"
     q = {"openid.ns": oid, "openid.claimed_id": oid + "/identifier_select", "openid.identity": oid + "/identifier_select",
          "openid.mode": "checkid_setup", "openid.oa2.scope": "device_auth_access", "openid.ns.oa2": "http://www.amazon.com/ap/ext/oauth/2",
          "openid.oa2.response_type": "code", "openid.oa2.code_challenge_method": "S256", "openid.oa2.client_id": "device:" + cid,
          "language": "en_US", "marketPlaceId": "ATVPDKIKX0DER", "openid.return_to": "https://www.amazon.com", "openid.pape.max_auth_age": "0",
-         "openid.assoc_handle": "amzn_sonic_games_launcher", "pageId": "amzn_sonic_games_launcher", "openid.oa2.code_challenge": desafio}
-    return "https://www.amazon.com/ap/signin?" + urllib.parse.urlencode(q), {"serial": serial, "cid": cid, "verificador": verificador}
+         "openid.assoc_handle": "amzn_sonic_games_launcher", "pageId": "amzn_sonic_games_launcher", "openid.oa2.code_challenge": challenge}
+    return "https://www.amazon.com/ap/signin?" + urllib.parse.urlencode(q), {"serial": serial, "cid": cid, "verificador": verifier}
 
 
-def amazon_conectar(campos):
-    t = str(campos.get("codigo") or "").strip()
-    pend = campos.get("_pendente") or {}
+def amazon_connect(fields):
+    t = str(fields.get("codigo") or "").strip()
+    pend = fields.get("_pendente") or {}
     if not pend.get("serial") or not pend.get("verificador"):
-        raise ErroLoja("Toque em Entrar na Amazon, entre e depois cole o endereço do fim.", "dados")
+        raise StoreError("Toque em Entrar na Amazon, entre e depois cole o endereço do fim.", "dados")
     if "openid.oa2.authorization_code" not in t:
-        raise ErroLoja("Cole o endereço da página do fim, que tem openid.oa2.authorization_code.", "dados")
-    codigo, codes = codigo_da_url(t, "openid.oa2.authorization_code"), tables.store("amazon")
-    corpo = {"auth_data": {"authorization_code": codigo, "client_domain": "DeviceLegacy", "client_id": pend["cid"], "code_algorithm": "SHA-256",
+        raise StoreError("Cole o endereço da página do fim, que tem openid.oa2.authorization_code.", "dados")
+    code, codes = url_code(t, "openid.oa2.authorization_code"), tables.store("amazon")
+    body = {"auth_data": {"authorization_code": code, "client_domain": "DeviceLegacy", "client_id": pend["cid"], "code_algorithm": "SHA-256",
                            "code_verifier": pend["verificador"], "use_global_authentication": False},
              "registration_data": dict(app_name=AMAZON_NOME, app_version=codes["versao"], device_model="Windows", device_name=None, device_serial=pend["serial"], device_type=codes["aparelho"],
-                                       domain="Device", os_version="10.0.19044.0"),
+                                       domain="Device", os_version=codes["sistema"]),
              "requested_extensions": ["customer_info", "device_info"], "requested_token_type": ["bearer", "mac_dms"], "user_context_map": {}}
     try:
-        r = dic(pedir("amazon", "POST", "https://api.amazon.com/auth/register", None, corpo, sessao_em=(400, 401)), "amazon")
-    except ErroLoja as e:
-        if e.tipo == "sessao":
-            raise ErroLoja("Esse código da Amazon não vale mais. Toque em Entrar na Amazon de novo e cole o endereço novo.", "dados") from None
+        r = dic(ask_for("amazon", "POST", "https://api.amazon.com/auth/register", None, body, session_at=(400, 401)), "amazon")
+    except StoreError as e:
+        if e.kind == "sessao":
+            raise StoreError("Esse código da Amazon não vale mais. Toque em Entrar na Amazon de novo e cole o endereço novo.", "dados") from None
         raise
     ok = ((r.get("response") or {}).get("success") or {}) if isinstance(r.get("response"), dict) else {}
     b = ((ok.get("tokens") or {}).get("bearer") or {}) if isinstance(ok, dict) else {}
     if not isinstance(b, dict) or not b.get("refresh_token"):
-        raise mudou("amazon")
-    nome = ((ok.get("extensions") or {}).get("customer_info") or {}).get("given_name") if isinstance(ok.get("extensions"), dict) else ""
-    return {"renovar": str(b["refresh_token"]), "serial": pend["serial"], "conta": str(nome or "")[:60] or "Amazon", "fim": fim(str(b["refresh_token"]))}
+        raise changed("amazon")
+    name = ((ok.get("extensions") or {}).get("customer_info") or {}).get("given_name") if isinstance(ok.get("extensions"), dict) else ""
+    return {"renovar": str(b["refresh_token"]), "serial": pend["serial"], "conta": str(name or "")[:60] or "Amazon", "fim": end(str(b["refresh_token"]))}
 
 
-def amazon_sinc(sessao_, cache):
+def amazon_sync(session_, cache):
     """A biblioteca do Amazon Games (também os do Prime Gaming). A Amazon não dá as horas."""
     codes = tables.store("amazon")
-    r = dic(pedir("amazon", "POST", "https://api.amazon.com/auth/token", None,
-                  dict(app_name=AMAZON_NOME, app_version=codes["versao"], source_token=sessao_["renovar"], source_token_type="refresh_token", requested_token_type="access_token"),
-                  sessao_em=(400, 401)), "amazon")
+    r = dic(ask_for("amazon", "POST", "https://api.amazon.com/auth/token", None,
+                  dict(app_name=AMAZON_NOME, app_version=codes["versao"], source_token=session_["renovar"], source_token_type="refresh_token", requested_token_type="access_token"),
+                  session_at=(400, 401)), "amazon")
     if not r.get("access_token"):
-        raise mudou("amazon")
-    cab = {"X-Amz-Target": "com.amazon.animusdistributionservice.entitlement.AnimusEntitlementsService.GetEntitlements",
+        raise changed("amazon")
+    hdr = {"X-Amz-Target": "com.amazon.animusdistributionservice.entitlement.AnimusEntitlementsService.GetEntitlements",
            "x-amzn-token": str(r["access_token"]), "User-Agent": f"com.amazon.agslauncher.win/{codes['programa']}", "Content-Encoding": "amz-1.0"}
-    hw = hashlib.sha256(sessao_["serial"].encode()).hexdigest().upper()
-    nomes, prox = {}, None
-    for _ in range(AMAZON_PAGINAS):
-        e = dic(pedir("amazon", "POST", "https://gaming.amazon.com/api/distribution/entitlements", cab,
-                      {"Operation": "GetEntitlements", "clientId": "Sonic", "syncPoint": None, "nextToken": prox, "maxResults": 50,
+    hw = hashlib.sha256(session_["serial"].encode()).hexdigest().upper()
+    names, nxt = {}, None
+    for _ in range(AMAZON_PAGES):
+        e = dic(ask_for("amazon", "POST", "https://gaming.amazon.com/api/distribution/entitlements", hdr,
+                      {"Operation": "GetEntitlements", "clientId": "Sonic", "syncPoint": None, "nextToken": nxt, "maxResults": 50,
                        "productIdFilter": None, "keyId": codes["chave"], "hardwareHash": hw}), "amazon")
         if not isinstance(e.get("entitlements"), list):
-            raise mudou("amazon")
+            raise changed("amazon")
         for x in e["entitlements"]:
             p = x.get("product") if isinstance(x, dict) and isinstance(x.get("product"), dict) else {}
             if p.get("id") and p.get("title"):
-                nomes.setdefault(str(p["id"]), str(p["title"]))
-        prox = e.get("nextToken")
-        if not prox:
+                names.setdefault(str(p["id"]), str(p["title"]))
+        nxt = e.get("nextToken")
+        if not nxt:
             break
-    return [jogo(f"amazon:{i}", n) for i, n in nomes.items()], [], dict(sessao_), {}
+    return [game(f"amazon:{i}", n) for i, n in names.items()], [], dict(session_), {}
 
 
 # ---------------------------------------------------------------- a EA: entrar no site da EA e colar o texto do acesso
 
 # a página que dá o acesso de quem já entrou no site da EA (o cliente do site da EA); o acesso vale poucas horas e não renova
-EA_ENTRAR = "https://accounts.ea.com/connect/auth?client_id={}&response_type=token&redirect_uri=nucleus:rest&prompt=none"
+EA_SIGN_IN = "https://accounts.ea.com/connect/auth?client_id={}&response_type=token&redirect_uri=nucleus:rest&prompt=none"
 EA_GQL = "https://service-aggregation-layer.juno.ea.com/graphql"
 EA_TOKEN_RE = re.compile(r'"access_token"\s*:\s*"([^"\s]{20,})"')
-EA_VALE_H = 4
-EA_CONTA = "query { me { player { displayName } } }"
-EA_JOGOS = ("query($n: String) { me { ownedGameProducts(locale: \"DEFAULT\", entitlementEnabled: true, storefronts: [EA], "
+EA_VALID_H = 4
+EA_ACCOUNT = "query { me { player { displayName } } }"
+EA_GAMES = ("query($n: String) { me { ownedGameProducts(locale: \"DEFAULT\", entitlementEnabled: true, storefronts: [EA], "
             "type: [DIGITAL_FULL_GAME, PACKAGED_FULL_GAME], platforms: [PC], paging: {limit: 100, next: $n}) "
             "{ next items { originOfferId product { name gameSlug baseItem { title } } } } } }")
-EA_HORAS = "query($s: [String!]) { me { recentGames(gameSlugs: $s) { items { gameSlug lastSessionEndDate totalPlayTimeSeconds } } } }"
+EA_HOURS = "query($s: [String!]) { me { recentGames(gameSlugs: $s) { items { gameSlug lastSessionEndDate totalPlayTimeSeconds } } } }"
 
 
-def ea_entrar():
-    return EA_ENTRAR.format(tables.store("ea")["cliente"]), None
+def ea_sign_in():
+    return EA_SIGN_IN.format(tables.store("ea")["cliente"]), None
 
 
-def ea_token(texto):
+def ea_token(text):
     """O acesso do que foi colado: o texto todo da página (com o access_token) ou só ele."""
-    t = str(texto or "").strip()
+    t = str(text or "").strip()
     m = EA_TOKEN_RE.search(t)
     if m:
         return m.group(1)
     if "login_required" in t:
-        raise ErroLoja("Entre primeiro no site da EA, ea.com, neste navegador. Depois, toque em Pegar o acesso da EA de novo.", "dados")
+        raise StoreError("Entre primeiro no site da EA, ea.com, neste navegador. Depois, toque em Pegar o acesso da EA de novo.", "dados")
     if re.fullmatch(r"[\w\-.~+/=]{20,}", t):
         return t
-    raise ErroLoja("Cole o texto que a página da EA mostrou, com o access_token.", "dados")
+    raise StoreError("Cole o texto inteiro que a página da EA mostrou.", "dados")
 
 
-def _ea(acesso, query, variaveis=None):
-    r = dic(pedir("ea", "POST", EA_GQL, {"Authorization": "Bearer " + acesso, "x-client-id": tables.store("ea")["consulta"], "Referer": "https://pc.ea.com/"},
-                  {"query": query, "variables": variaveis or {}}), "ea")
+def _ea(access, query, variables=None):
+    r = dic(ask_for("ea", "POST", EA_GQL, {"Authorization": "Bearer " + access, "x-client-id": tables.store("ea")["consulta"], "Referer": "https://pc.ea.com/"},
+                  {"query": query, "variables": variables or {}}), "ea")
     d = r.get("data")
     if r.get("errors") and not d:
-        raise sessao("ea") if re.search(r"auth|token|login", json.dumps(r["errors"]), re.I) else mudou("ea")
+        raise session("ea") if re.search(r"auth|token|login", json.dumps(r["errors"]), re.I) else changed("ea")
     if not isinstance(d, dict) or not isinstance(d.get("me"), dict):
-        raise mudou("ea")
+        raise changed("ea")
     return d["me"]
 
 
-def ea_conectar(campos):
-    acesso = ea_token(campos.get("codigo"))
+def ea_connect(fields):
+    access = ea_token(fields.get("codigo"))
     try:
-        me = _ea(acesso, EA_CONTA)
-    except ErroLoja as e:
-        if e.tipo == "sessao":
-            raise ErroLoja("Esse acesso da EA não vale mais. Toque em Pegar o acesso da EA de novo e cole o texto novo.", "dados") from None
+        me = _ea(access, EA_ACCOUNT)
+    except StoreError as e:
+        if e.kind == "sessao":
+            raise StoreError("Esse acesso da EA não vale mais. Toque em Pegar o acesso da EA de novo e cole o texto novo.", "dados") from None
         raise
     p = me.get("player") if isinstance(me.get("player"), dict) else {}
-    vale = (datetime.now(timezone.utc) + timedelta(hours=EA_VALE_H)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    return {"acesso": acesso, "conta": str(p.get("displayName") or "")[:60] or "EA", "fim": fim(acesso), "vale_ate": vale}
+    is_valid = (datetime.now(timezone.utc) + timedelta(hours=EA_VALID_H)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return {"acesso": access, "conta": str(p.get("displayName") or "")[:60] or "EA", "fim": end(access), "vale_ate": is_valid}
 
 
-def ea_sinc(sessao_, cache):
+def ea_sync(session_, cache):
     """A biblioteca da EA (os jogos completos de PC) e as horas. O acesso da EA vale poucas horas e não renova: depois
     disso, entrar de novo (os jogos lidos ficam)."""
-    if str(sessao_.get("vale_ate") or "") < datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"):
-        raise ErroLoja("O acesso da EA vale poucas horas. Para ler de novo, toque em Pegar o acesso da EA. Os jogos lidos ficam.", "sessao")
-    por, prox = {}, None
-    for _ in range(PAGINAS_MAX):
-        o = _ea(sessao_["acesso"], EA_JOGOS, {"n": prox}).get("ownedGameProducts")
+    if str(session_.get("vale_ate") or "") < datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"):
+        raise StoreError("O acesso da EA vale poucas horas. Para ler de novo, toque em Pegar o acesso da EA. Os jogos lidos ficam.", "sessao")
+    by, nxt = {}, None
+    for _ in range(PAGES_MAX):
+        o = _ea(session_["acesso"], EA_GAMES, {"n": nxt}).get("ownedGameProducts")
         if not isinstance(o, dict) or not isinstance(o.get("items"), list):
-            raise mudou("ea")
+            raise changed("ea")
         for x in o["items"]:
             p = x.get("product") if isinstance(x, dict) and isinstance(x.get("product"), dict) else {}
             b = p.get("baseItem") if isinstance(p.get("baseItem"), dict) else {}
             if p.get("gameSlug") and (b.get("title") or p.get("name")):
-                por.setdefault(str(p["gameSlug"]), str(b.get("title") or p["name"]))
-        prox = o.get("next")
-        if not prox:
+                by.setdefault(str(p["gameSlug"]), str(b.get("title") or p["name"]))
+        nxt = o.get("next")
+        if not nxt:
             break
-    horas, slugs = {}, list(por)
+    hour_list, slugs = {}, list(by)
     for i in range(0, len(slugs), 50):
         try:
-            r = _ea(sessao_["acesso"], EA_HORAS, {"s": slugs[i:i + 50]}).get("recentGames")
-        except ErroLoja as e:
-            if e.tipo != "mudou":
+            r = _ea(session_["acesso"], EA_HOURS, {"s": slugs[i:i + 50]}).get("recentGames")
+        except StoreError as e:
+            if e.kind != "mudou":
                 raise
             break  # as horas que a EA não deu ficam sem (o resto vale)
         for h in (r.get("items") if isinstance(r, dict) else None) or []:
-            if isinstance(h, dict) and h.get("gameSlug") in por:
-                seg = _int(h.get("totalPlayTimeSeconds"))
-                horas[h["gameSlug"]] = (seg // 60 if seg is not None else None, dia_iso(h.get("lastSessionEndDate")))
-    jogos = [jogo(f"ea:{s}", n, *(horas.get(s) or (None, ""))) for s, n in por.items()]
-    return jogos, [], dict(sessao_), {}
+            if isinstance(h, dict) and h.get("gameSlug") in by:
+                sec = _int(h.get("totalPlayTimeSeconds"))
+                hour_list[h["gameSlug"]] = (sec // 60 if sec is not None else None, iso_day(h.get("lastSessionEndDate")))
+    games = [game(f"ea:{s}", n, *(hour_list.get(s) or (None, ""))) for s, n in by.items()]
+    return games, [], dict(session_), {}
 
 
 # ---------------------------------------------------------------- a Ubisoft: o e-mail e a senha só neste pedido
@@ -756,71 +756,71 @@ def ea_sinc(sessao_, cache):
 # a Ubisoft não tem página que devolva um código: o e-mail e a senha vão direto para a Ubisoft neste pedido e não ficam
 # em lugar nenhum; fica só o rememberMeTicket (o «lembrar de mim»), como no Ubisoft Connect
 UBI_API = "https://public-ubiservices.ubi.com"
-UBI_JOGOS = "query { viewer { id ownedGames: games(filterBy: {isOwned: true}) { totalCount nodes { id spaceId name } } } }"
+UBI_GAMES = "query { viewer { id ownedGames: games(filterBy: {isOwned: true}) { totalCount nodes { id spaceId name } } } }"
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
-def _ubi_sessao(autorizacao, extra=None, corpo=None):
-    cab = dict({"Authorization": autorizacao, "Ubi-AppId": tables.store("ubisoft")["aplicativo"]}, **(extra or {}))
-    r = dic(pedir("ubisoft", "POST", f"{UBI_API}/v3/profiles/sessions", cab, corpo or {"rememberMe": True}, sessao_em=(400, 401)), "ubisoft")
+def _ubi_session(authorization, extra=None, body=None):
+    hdr = dict({"Authorization": authorization, "Ubi-AppId": tables.store("ubisoft")["aplicativo"]}, **(extra or {}))
+    r = dic(ask_for("ubisoft", "POST", f"{UBI_API}/v3/profiles/sessions", hdr, body or {"rememberMe": True}, session_at=(400, 401)), "ubisoft")
     return r
 
 
-def _ubi_fim(r):
+def _ubi_end(r):
     if not r.get("ticket") or not r.get("rememberMeTicket"):
-        raise mudou("ubisoft")
+        raise changed("ubisoft")
     return {"renovar": str(r["rememberMeTicket"]), "conta": str(r.get("nameOnPlatform") or "")[:60] or "Ubisoft",
-            "conta_id": str(r.get("userId") or ""), "fim": fim(str(r["rememberMeTicket"]))}
+            "conta_id": str(r.get("userId") or ""), "fim": end(str(r["rememberMeTicket"]))}
 
 
-def ubisoft_conectar(campos):
+def ubisoft_connect(fields):
     """Primeiro o e-mail e a senha (só neste pedido); com a verificação em 2 etapas, a Ubisoft pede o código, e o segundo
     Conectar manda só o código (com o bilhete de 2 etapas guardado até lá)."""
-    pend = campos.get("_pendente") or {}
-    codigo = re.sub(r"\D", "", str(campos.get("codigo2") or ""))
-    if pend.get("t2fa") and codigo:
+    pend = fields.get("_pendente") or {}
+    code = re.sub(r"\D", "", str(fields.get("codigo2") or ""))
+    if pend.get("t2fa") and code:
         try:
-            r = _ubi_sessao("ubi_2fa_v1 t=" + str(pend["t2fa"]), {"Ubi-2FACode": codigo})
-        except ErroLoja as e:
-            if e.tipo == "sessao":
-                raise ErroLoja("O código não confere ou demorou demais. Confira o código e toque em Conectar de novo.", "dados") from None
+            r = _ubi_session("ubi_2fa_v1 t=" + str(pend["t2fa"]), {"Ubi-2FACode": code})
+        except StoreError as e:
+            if e.kind == "sessao":
+                raise StoreError("O código não confere ou demorou demais. Confira o código e toque em Conectar de novo.", "dados") from None
             raise
-        return _ubi_fim(r)
-    email, senha = str(campos.get("email") or "").strip(), str(campos.get("senha") or "")
-    if not EMAIL_RE.match(email) or not senha:
-        raise ErroLoja("Ponha o e-mail e a senha da conta Ubisoft.", "dados")
-    basic = base64.b64encode(f"{email}:{senha}".encode()).decode()
+        return _ubi_end(r)
+    email, password = str(fields.get("email") or "").strip(), str(fields.get("senha") or "")
+    if not EMAIL_RE.match(email) or not password:
+        raise StoreError("Ponha o e-mail e a senha da conta Ubisoft.", "dados")
+    basic = base64.b64encode(f"{email}:{password}".encode()).decode()
     try:
-        r = _ubi_sessao("Basic " + basic)
-    except ErroLoja as e:
-        if e.tipo == "sessao":
-            raise ErroLoja("A Ubisoft não aceitou o e-mail e a senha.", "dados") from None
+        r = _ubi_session("Basic " + basic)
+    except StoreError as e:
+        if e.kind == "sessao":
+            raise StoreError("A Ubisoft não aceitou o e-mail e a senha.", "dados") from None
         raise
     if not r.get("ticket") and r.get("twoFactorAuthenticationTicket"):
-        e = ErroLoja("A conta pede o código de 2 etapas. Ponha o código do app autenticador ou do e-mail e toque em Conectar.", "dois")
-        e.pendente = {"t2fa": str(r["twoFactorAuthenticationTicket"])}
+        e = StoreError("A conta pede o código de 2 etapas. Ponha o código do app autenticador ou do e-mail e toque em Conectar.", "dois")
+        e.pending = {"t2fa": str(r["twoFactorAuthenticationTicket"])}
         raise e
-    return _ubi_fim(r)
+    return _ubi_end(r)
 
 
-def ubisoft_sinc(sessao_, cache):
+def ubisoft_sync(session_, cache):
     """Os jogos da conta Ubisoft (os que ela tem). O «lembrar de mim» renova a sessão a cada volta. A Ubisoft não dá as horas."""
-    r = _ubi_sessao("rm_v1 t=" + sessao_["renovar"])
-    return com_sessao(dict(sessao_, **_ubi_fim(r)), lambda s, c: _ubi_ler(s, r), cache)
+    r = _ubi_session("rm_v1 t=" + session_["renovar"])
+    return with_session(dict(session_, **_ubi_end(r)), lambda s, c: _ubi_read(s, r), cache)
 
 
-def _ubi_ler(s, r):
-    cab = {"Authorization": "Ubi_v1 t=" + str(r["ticket"]), "Ubi-SessionId": str(r.get("sessionId") or ""), "Ubi-AppId": tables.store("ubisoft")["aplicativo"]}
-    g = dic(pedir("ubisoft", "POST", f"{UBI_API}/v1/profiles/me/uplay/graphql", cab, {"query": UBI_JOGOS}), "ubisoft")
+def _ubi_read(s, r):
+    hdr = {"Authorization": "Ubi_v1 t=" + str(r["ticket"]), "Ubi-SessionId": str(r.get("sessionId") or ""), "Ubi-AppId": tables.store("ubisoft")["aplicativo"]}
+    g = dic(ask_for("ubisoft", "POST", f"{UBI_API}/v1/profiles/me/uplay/graphql", hdr, {"query": UBI_GAMES}), "ubisoft")
     v = ((g.get("data") or {}).get("viewer") or {}) if isinstance(g.get("data"), dict) else {}
     o = v.get("ownedGames") if isinstance(v, dict) else None
     if not isinstance(o, dict) or not isinstance(o.get("nodes"), list):
-        raise mudou("ubisoft")
-    nomes = {}
+        raise changed("ubisoft")
+    names = {}
     for x in o["nodes"]:
         if isinstance(x, dict) and x.get("id") and x.get("name"):
-            nomes.setdefault(str(x["id"]), str(x["name"]))
-    return [jogo(f"ubisoft:{i}", n) for i, n in nomes.items()], [], s, {}
+            names.setdefault(str(x["id"]), str(x["name"]))
+    return [game(f"ubisoft:{i}", n) for i, n in names.items()], [], s, {}
 
 
 # ---------------------------------------------------------------- a Battle.net: a lista que a pessoa copia da conta dela
@@ -828,249 +828,249 @@ def _ubi_ler(s, r):
 # a API oficial da Blizzard só mostra os personagens de cada jogo, não os jogos da conta. A lista está numa página da própria
 # conta, que só abre para quem entrou no navegador: a pessoa copia o texto dela. Daqui não sai pedido nenhum para a Battle.net, e
 # só ficam o número e o nome de cada jogo
-BNET_ENTRAR = "https://account.battle.net/api/games-and-subs"
-BNET_NOME_RE = re.compile(r'localizedGameName"?\s*:?\s*("(?:[^"\\\n]|\\.)+")')  # a página enfeitada pelo navegador, sem o JSON inteiro
+BNET_ENTER = "https://account.battle.net/api/games-and-subs"
+BNET_NAME_RE = re.compile(r'localizedGameName"?\s*:?\s*("(?:[^"\\\n]|\\.)+")')  # a página enfeitada pelo navegador, sem o JSON inteiro
 BNET_MAX = 500
 
 
-def battlenet_entrar():
-    return BNET_ENTRAR, None
+def battlenet_enter():
+    return BNET_ENTER, None
 
 
-def battlenet_lista(texto):
+def battlenet_list(text):
     """Os jogos do texto colado: [[número, nome]], um de cada (duas contas do mesmo jogo são um só)."""
-    t = str(texto or "")
+    t = str(text or "")
     try:
         d = json.loads(t[t.index("{"):t.rindex("}") + 1])
     except ValueError:
-        d = {"gameAccounts": [{"localizedGameName": _texto_json(n)} for n in BNET_NOME_RE.findall(t)]}
-    contas = d.get("gameAccounts") if isinstance(d, dict) else None
-    por = {}
-    for x in contas if isinstance(contas, list) else []:
-        nome = jogo("", x.get("localizedGameName"))["nome"] if isinstance(x, dict) and isinstance(x.get("localizedGameName"), str) else ""
-        if nome:
-            por.setdefault(nome.lower(), [str(_int(x.get("titleId")) or nome.lower())[:60], nome])
-    return list(por.values())[:BNET_MAX]
+        d = {"gameAccounts": [{"localizedGameName": _json_text(n)} for n in BNET_NAME_RE.findall(t)]}
+    accounts = d.get("gameAccounts") if isinstance(d, dict) else None
+    by = {}
+    for x in accounts if isinstance(accounts, list) else []:
+        name = game("", x.get("localizedGameName"))["nome"] if isinstance(x, dict) and isinstance(x.get("localizedGameName"), str) else ""
+        if name:
+            by.setdefault(name.lower(), [str(_int(x.get("titleId")) or name.lower())[:60], name])
+    return list(by.values())[:BNET_MAX]
 
 
-def _texto_json(v):
+def _json_text(v):
     try:
         return json.loads(v)
     except ValueError:
         return ""
 
 
-def battlenet_conectar(campos):
-    lista = battlenet_lista(campos.get("codigo"))
-    if not lista:
-        raise ErroLoja("Não achei nenhum jogo nesse texto. Entre na sua conta da Battle.net, abra a lista de novo e copie a página inteira.", "dados")
-    return {"lista": lista, "conta": "Battle.net", "fim": ""}
+def battlenet_connect(fields):
+    item_list = battlenet_list(fields.get("codigo"))
+    if not item_list:
+        raise StoreError("Não achei nenhum jogo nesse texto. Entre na sua conta da Battle.net, abra a lista de novo e copie a página inteira.", "dados")
+    return {"lista": item_list, "conta": "Battle.net", "fim": ""}
 
 
-def battlenet_sinc(sessao_, cache):
+def battlenet_sync(session_, cache):
     """Os jogos da lista colada. A Battle.net não mostra as horas nem quando jogou."""
-    return [jogo(f"battlenet:{i}", n) for i, n in sessao_["lista"]], [], dict(sessao_), {}
+    return [game(f"battlenet:{i}", n) for i, n in session_["lista"]], [], dict(session_), {}
 
 
 
 # A Sony não tem acesso oficial para isto. É o caminho do app PlayStation do celular, o mesmo do psn-api, do psnawp e da integração do Home
 # Assistant: o texto que a pessoa copia (o npsso, que vale como a senha) vira a sessão na hora e não fica guardado. A sessão dura uns 2
 # meses; depois, a pessoa conecta de novo.
-PSN_ENTRAR = "https://ca.account.sony.com/api/v1/ssocookie"
-PSN_CONTA = "https://ca.account.sony.com/api/authz/v3/oauth"
+PSN_SIGN_IN = "https://ca.account.sony.com/api/v1/ssocookie"
+PSN_ACCOUNT = "https://ca.account.sony.com/api/authz/v3/oauth"
 PSN_API = "https://m.np.playstation.com/api"
-PSN_COMPRAS = "https://web.np.playstation.com/api/graphql/v1/op"
-PSN_VOLTA = "com.scee.psxandroid.scecompcall://redirect"
-PSN_ESCOPO = "psn:mobile.v2.core psn:clientapp"
+PSN_PURCHASES = "https://web.np.playstation.com/api/graphql/v1/op"
+PSN_RETURN = "com.scee.psxandroid.scecompcall://redirect"
+PSN_SCOPE = "psn:mobile.v2.core psn:clientapp"
 PSN_NPSSO_RE = re.compile(r'npsso"?\s*:?\s*"?([A-Za-z0-9_-]{64})(?![A-Za-z0-9_-])')
-PSN_TEMPO_RE = re.compile(r"^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:[\d.]+S)?)?$")
-PSN_NOME_FIM_RE = re.compile(r"[\s\-–(]*\bPS[45]\b(?:\s*(?:&|e|and|/|\|)\s*PS[45]\b)?\s*\)?$|\s+(?:Trophies|Trophy Set|Troféus)$", re.I)
-PSN_PAGINAS = 60          # cada lista: até 6.000 jogos jogados ou troféus, e 1.440 comprados
-PSN_TROFEUS_POR_VEZ = 60  # de quais jogos descobrir o conjunto de troféus por volta (5 por pedido)
+PSN_TIME_RE = re.compile(r"^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:[\d.]+S)?)?$")
+PSN_NAME_END_RE = re.compile(r"[\s\-–(]*\bPS[45]\b(?:\s*(?:&|e|and|/|\|)\s*PS[45]\b)?\s*\)?$|\s+(?:Trophies|Trophy Set|Troféus)$", re.I)
+PSN_PAGES = 60          # cada lista: até 6.000 jogos jogados ou troféus, e 1.440 comprados
+PSN_TROPHIES_PER_TIME = 60  # de quais jogos descobrir o conjunto de troféus por volta (5 por pedido)
 
 
-def psn_entrar():
-    return PSN_ENTRAR, None
+def psn_sign_in():
+    return PSN_SIGN_IN, None
 
 
 def psn_token(form):
-    r = dic(pedir("psn", "POST", f"{PSN_CONTA}/token", {"Authorization": "Basic " + tables.store("psn")["acesso"], "Content-Type": "application/x-www-form-urlencoded"},
-                  urllib.parse.urlencode(dict(form, token_format="jwt")), sessao_em=(400, 401)), "psn")
+    r = dic(ask_for("psn", "POST", f"{PSN_ACCOUNT}/token", {"Authorization": "Basic " + tables.store("psn")["acesso"], "Content-Type": "application/x-www-form-urlencoded"},
+                  urllib.parse.urlencode(dict(form, token_format="jwt")), session_at=(400, 401)), "psn")
     if not r.get("access_token") or not r.get("refresh_token"):
-        raise mudou("psn")
+        raise changed("psn")
     return str(r["access_token"]), str(r["refresh_token"])
 
 
-def _psn_codigo(npsso):
+def _psn_code(npsso):
     """O código de entrar, a partir do npsso: a Sony manda de volta para o app do celular, com o código no endereço."""
-    q = urllib.parse.urlencode({"access_type": "offline", "client_id": store_codes.psn_client(tables.store("psn")["acesso"]), "redirect_uri": PSN_VOLTA, "response_type": "code", "scope": PSN_ESCOPO})
+    q = urllib.parse.urlencode({"access_type": "offline", "client_id": store_codes.psn_client(tables.store("psn")["acesso"]), "redirect_uri": PSN_RETURN, "response_type": "code", "scope": PSN_SCOPE})
     try:
-        st, volta = DESVIO(f"{PSN_CONTA}/authorize?{q}", {"User-Agent": UA, "Cookie": f"npsso={npsso}"}, TEMPO)
+        st, back = REDIRECT(f"{PSN_ACCOUNT}/authorize?{q}", {"User-Agent": UA, "Cookie": f"npsso={npsso}"}, TIME)
     except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError, ValueError):
-        st, volta = 503, ""
+        st, back = 503, ""
     if st == 429 or st >= 500:
-        raise ErroLoja("A PlayStation não respondeu. Tente mais tarde.", "rede")
-    codigo = codigo_da_url(volta) if volta.startswith(PSN_VOLTA) else ""
-    if not codigo:
-        raise ErroLoja("Esse texto da PlayStation não vale mais. Entre na sua conta de novo e copie o texto novo.", "dados")
-    return codigo
+        raise StoreError("A PlayStation não respondeu. Tente mais tarde.", "rede")
+    code = url_code(back) if back.startswith(PSN_RETURN) else ""
+    if not code:
+        raise StoreError("Esse texto da PlayStation não vale mais. Entre na sua conta de novo e copie o texto novo.", "dados")
+    return code
 
 
-def psn_conectar(campos):
-    t = str(campos.get("codigo") or "").strip()
+def psn_connect(fields):
+    t = str(fields.get("codigo") or "").strip()
     m = PSN_NPSSO_RE.search(t) or re.fullmatch(r'"?([A-Za-z0-9_-]{64})"?', t)
     if not m:
-        raise ErroLoja("Não achei o acesso nesse texto. Entre na sua conta em playstation.com, abra a página de novo e copie tudo.", "dados")
+        raise StoreError("Não achei o acesso nesse texto. Entre na sua conta em playstation.com, abra a página de novo e copie tudo.", "dados")
     try:
-        acesso, renovar = psn_token({"grant_type": "authorization_code", "code": _psn_codigo(m[1]), "redirect_uri": PSN_VOLTA})
-    except ErroLoja as e:
-        if e.tipo == "sessao":
-            raise ErroLoja("Esse texto da PlayStation não vale mais. Entre na sua conta de novo e copie o texto novo.", "dados") from None
+        access, renew = psn_token({"grant_type": "authorization_code", "code": _psn_code(m[1]), "redirect_uri": PSN_RETURN})
+    except StoreError as e:
+        if e.kind == "sessao":
+            raise StoreError("Esse texto da PlayStation não vale mais. Entre na sua conta de novo e copie o texto novo.", "dados") from None
         raise
-    s = {"renovar": renovar, "fim": fim(renovar), "conta": "PlayStation"}
-    with contextlib.suppress(ErroLoja):  # o nome da conta, só para a tela
-        eu = dic(_psn_pedir(acesso, f"{PSN_API}/trophy/v1/users/me/trophySummary"), "psn")
-        p = dic(_psn_pedir(acesso, f"{PSN_API}/userProfile/v1/internal/users/{_int(eu.get('accountId')) or 'me'}/profiles"), "psn")
+    s = {"renovar": renew, "fim": end(renew), "conta": "PlayStation"}
+    with contextlib.suppress(StoreError):  # o nome da conta, só para a tela
+        me = dic(_psn_request(access, f"{PSN_API}/trophy/v1/users/me/trophySummary"), "psn")
+        p = dic(_psn_request(access, f"{PSN_API}/userProfile/v1/internal/users/{_int(me.get('accountId')) or 'me'}/profiles"), "psn")
         s["conta"] = str(p.get("onlineId") or "")[:60] or s["conta"]
     return s
 
 
-def _psn_pedir(acesso, url, cab=None, sessao_em=(401,)):
-    return pedir("psn", "GET", url, dict({"Authorization": f"Bearer {acesso}", "Accept-Language": "en-US"}, **(cab or {})), sessao_em=sessao_em)
+def _psn_request(access, url, hdr=None, session_at=(401,)):
+    return ask_for("psn", "GET", url, dict({"Authorization": f"Bearer {access}", "Accept-Language": "en-US"}, **(hdr or {})), session_at=session_at)
 
 
-def psn_sinc(sessao_, cache):
+def psn_sync(session_, cache):
     """Os jogos comprados e os jogados (PS4 e PS5, com as horas e quando jogou), os de PS3 e PS Vita que têm troféu, e os troféus."""
-    acesso, renovar = psn_token({"grant_type": "refresh_token", "refresh_token": sessao_["renovar"], "scope": PSN_ESCOPO})
-    return com_sessao(dict(sessao_, renovar=renovar, fim=fim(renovar)), lambda s, c: _psn_ler(s, c, acesso), cache)
+    access, renew = psn_token({"grant_type": "refresh_token", "refresh_token": session_["renovar"], "scope": PSN_SCOPE})
+    return with_session(dict(session_, renovar=renew, fim=end(renew)), lambda s, c: _psn_read(s, c, access), cache)
 
 
-def _psn_paginas(acesso, rota, campo):
-    juntos = []
-    for _ in range(PSN_PAGINAS):
-        r = dic(_psn_pedir(acesso, f"{PSN_API}/{rota}limit=100&offset={len(juntos)}"), "psn")
-        if not isinstance(r.get(campo), list):
-            raise mudou("psn")
-        juntos += r[campo]
-        if not r[campo] or len(juntos) >= (_int(r.get("totalItemCount")) or 0):
+def _psn_pages(access, route, field):
+    together_list = []
+    for _ in range(PSN_PAGES):
+        r = dic(_psn_request(access, f"{PSN_API}/{route}limit=100&offset={len(together_list)}"), "psn")
+        if not isinstance(r.get(field), list):
+            raise changed("psn")
+        together_list += r[field]
+        if not r[field] or len(together_list) >= (_int(r.get("totalItemCount")) or 0):
             break
-    return [x for x in juntos if isinstance(x, dict)]
+    return [x for x in together_list if isinstance(x, dict)]
 
 
-def _psn_comprados(acesso):
+def _psn_bought(access):
     """[[o conceito, o título, o nome]] do que a conta comprou ou resgatou (PS4 e PS5), pela página da biblioteca do site."""
-    juntos, inicio = [], 0
-    for _ in range(PSN_PAGINAS):
+    together_list, start = [], 0
+    for _ in range(PSN_PAGES):
         q = urllib.parse.urlencode({
             "operationName": "getPurchasedGameList",
-            "variables": json.dumps({"isActive": True, "platform": ["ps4", "ps5"], "size": 24, "start": inicio, "sortBy": "ACTIVE_DATE", "sortDirection": "desc"}, separators=(",", ":")),
+            "variables": json.dumps({"isActive": True, "platform": ["ps4", "ps5"], "size": 24, "start": start, "sortBy": "ACTIVE_DATE", "sortDirection": "desc"}, separators=(",", ":")),
             "extensions": json.dumps({"persistedQuery": {"version": 1, "sha256Hash": tables.store("psn")["compras"]}}, separators=(",", ":"))})
-        r = dic(_psn_pedir(acesso, f"{PSN_COMPRAS}?{q}", {"Content-Type": "application/json", "apollo-require-preflight": "true"}, sessao_em=()), "psn")
-        lista = r.get("data")
+        r = dic(_psn_request(access, f"{PSN_PURCHASES}?{q}", {"Content-Type": "application/json", "apollo-require-preflight": "true"}, session_at=()), "psn")
+        item_list = r.get("data")
         for k in ("purchasedTitlesRetrieve", "games"):
-            lista = lista.get(k) if isinstance(lista, dict) else None
-        if not isinstance(lista, list):
-            raise mudou("psn")
-        juntos += [[str(_int(x.get("conceptId")) or ""), str(x.get("titleId") or ""), str(x.get("name") or "")] for x in lista if isinstance(x, dict) and not x.get("isPreOrder")]
-        inicio += len(lista)
-        if len(lista) < 24:
+            item_list = item_list.get(k) if isinstance(item_list, dict) else None
+        if not isinstance(item_list, list):
+            raise changed("psn")
+        together_list += [[str(_int(x.get("conceptId")) or ""), str(x.get("titleId") or ""), str(x.get("name") or "")] for x in item_list if isinstance(x, dict) and not x.get("isPreOrder")]
+        start += len(item_list)
+        if len(item_list) < 24:
             break
-    return juntos
+    return together_list
 
 
-def _psn_minutos(v):
+def _psn_minutes(v):
     """Os minutos de PT228H56M33S; None se não for um tempo."""
-    m = PSN_TEMPO_RE.match(str(v or ""))
+    m = PSN_TIME_RE.match(str(v or ""))
     return sum(int(n or 0) * k for n, k in zip(m.groups(), (1440, 60, 1))) if m else None
 
 
-def _psn_nome(nome):
+def _psn_name(name):
     """O nome sem o «PS4 & PS5» nem o «Trophies» do fim."""
-    limpo = jogo("", nome)["nome"]
-    return PSN_NOME_FIM_RE.sub("", limpo).strip() or limpo
+    cleaned = game("", name)["nome"]
+    return PSN_NAME_END_RE.sub("", cleaned).strip() or cleaned
 
 
 def _psn_conq(x):
     """[os troféus ganhos, o total] de um conjunto."""
-    soma = lambda c: sum(_int(v) or 0 for v in c.values()) if isinstance(c, dict) else 0  # noqa: E731
-    total = soma(x.get("definedTrophies"))
-    return [soma(x.get("earnedTrophies")), total] if total else None
+    grand_total = lambda c: sum(_int(v) or 0 for v in c.values()) if isinstance(c, dict) else 0  # noqa: E731
+    total = grand_total(x.get("definedTrophies"))
+    return [grand_total(x.get("earnedTrophies")), total] if total else None
 
 
-def _psn_ler(s, cache, acesso):
-    jogados = _psn_paginas(acesso, "gamelist/v2/users/me/titles?categories=ps4_game,ps5_native_game&", "titles")
-    conjuntos = {str(x.get("npCommunicationId")): x for x in _psn_paginas(acesso, "trophy/v1/users/me/trophyTitles?", "trophyTitles")}
-    comprados = cache.get("comprados") or []
+def _psn_read(s, cache, access):
+    played_list = _psn_pages(access, "gamelist/v2/users/me/titles?categories=ps4_game,ps5_native_game&", "titles")
+    sets_of = {str(x.get("npCommunicationId")): x for x in _psn_pages(access, "trophy/v1/users/me/trophyTitles?", "trophyTitles")}
+    bought = cache.get("comprados") or []
     try:
-        comprados = _psn_comprados(acesso)
-    except ErroLoja:  # sem a página da biblioteca, ficam os comprados da última vez e os jogados
+        bought = _psn_bought(access)
+    except StoreError:  # sem a página da biblioteca, ficam os comprados da última vez e os jogados
         pass
-    por, de_titulo = {}, {}
-    for x in jogados:
-        titulo, conceito = str(x.get("titleId") or ""), x.get("concept") if isinstance(x.get("concept"), dict) else {}
-        nome = _psn_nome(x.get("name") or x.get("localizedName"))
-        if not titulo or not nome:
+    by, of_title = {}, {}
+    for x in played_list:
+        title, concept = str(x.get("titleId") or ""), x.get("concept") if isinstance(x.get("concept"), dict) else {}
+        name = _psn_name(x.get("name") or x.get("localizedName"))
+        if not title or not name:
             continue
-        k = de_titulo[titulo] = str(_int(conceito.get("id")) or titulo)
-        j = por.setdefault(k, {"nome": nome, "min": None, "ult": "", "titulos": []})  # a versão de PS4 e a de PS5 são um jogo só
-        minutos = _psn_minutos(x.get("playDuration"))
-        j["min"] = j["min"] if minutos is None else (j["min"] or 0) + minutos
-        j["ult"] = max(j["ult"], dia_iso(x.get("lastPlayedDateTime")))
-        j["titulos"].append(titulo)
-    for conceito, titulo, nome in comprados:
-        k = de_titulo.get(titulo) or conceito or titulo
-        if k and _psn_nome(nome):
-            por.setdefault(k, {"nome": _psn_nome(nome), "min": None, "ult": "", "titulos": []})
-    trofeus = _psn_trofeus(acesso, por, {t: v for t, v in (cache.get("trofeus") or {}).items() if t in de_titulo})
-    jogos = []
-    for k, j in por.items():
-        feitos = [c for c in (_psn_conq(conjuntos[n]) for t in j["titulos"] for n in (trofeus.get(t) or {}).get("np", []) if n in conjuntos) if c]
-        jogos.append(jogo(f"psn:{k}", j["nome"], j["min"], j["ult"], max(feitos, key=lambda c: c[0] / c[1]) if feitos else None))
-    for n, x in conjuntos.items():  # o PS3 e o PS Vita não têm a lista de jogos: vêm pelos troféus
-        onde = str(x.get("trophyTitlePlatform") or "")
-        if re.search(r"PS3|VITA", onde) and not re.search(r"PS[45]", onde) and _psn_nome(x.get("trophyTitleName")):
-            jogos.append(jogo(f"psn:{n}", _psn_nome(x["trophyTitleName"]), None, dia_iso(x.get("lastUpdatedDateTime")), _psn_conq(x)))
-    return jogos, [], s, {"comprados": comprados, "trofeus": trofeus}
+        k = of_title[title] = str(_int(concept.get("id")) or title)
+        j = by.setdefault(k, {"nome": name, "min": None, "ult": "", "titulos": []})  # a versão de PS4 e a de PS5 são um jogo só
+        minutes_count = _psn_minutes(x.get("playDuration"))
+        j["min"] = j["min"] if minutes_count is None else (j["min"] or 0) + minutes_count
+        j["ult"] = max(j["ult"], iso_day(x.get("lastPlayedDateTime")))
+        j["titulos"].append(title)
+    for concept, title, name in bought:
+        k = of_title.get(title) or concept or title
+        if k and _psn_name(name):
+            by.setdefault(k, {"nome": _psn_name(name), "min": None, "ult": "", "titulos": []})
+    trophies = _psn_trophies(access, by, {t: v for t, v in (cache.get("trofeus") or {}).items() if t in of_title})
+    games = []
+    for k, j in by.items():
+        done = [c for c in (_psn_conq(sets_of[n]) for t in j["titulos"] for n in (trophies.get(t) or {}).get("np", []) if n in sets_of) if c]
+        games.append(game(f"psn:{k}", j["nome"], j["min"], j["ult"], max(done, key=lambda c: c[0] / c[1]) if done else None))
+    for n, x in sets_of.items():  # o PS3 e o PS Vita não têm a lista de jogos: vêm pelos troféus
+        where = str(x.get("trophyTitlePlatform") or "")
+        if re.search(r"PS3|VITA", where) and not re.search(r"PS[45]", where) and _psn_name(x.get("trophyTitleName")):
+            games.append(game(f"psn:{n}", _psn_name(x["trophyTitleName"]), None, iso_day(x.get("lastUpdatedDateTime")), _psn_conq(x)))
+    return games, [], s, {"comprados": bought, "trofeus": trophies}
 
 
-def _psn_trofeus(acesso, por, sabidos):
+def _psn_trophies(access, by, known):
     """{título: {"np": [os conjuntos de troféus dele], "ult"}}: pergunta só dos jogos novos e dos que não tinham e foram jogados
     de novo, os jogados por último primeiro."""
-    faltam = [(j["ult"], t) for j in por.values() for t in j["titulos"] if t not in sabidos or (not sabidos[t]["np"] and sabidos[t]["ult"] != j["ult"])]
-    faltam.sort(reverse=True)
-    faltam = faltam[:PSN_TROFEUS_POR_VEZ]
-    for i in range(0, len(faltam), 5):
-        grupo = dict((t, ult) for ult, t in faltam[i:i + 5])
+    still_missing = [(j["ult"], t) for j in by.values() for t in j["titulos"] if t not in known or (not known[t]["np"] and known[t]["ult"] != j["ult"])]
+    still_missing.sort(reverse=True)
+    still_missing = still_missing[:PSN_TROPHIES_PER_TIME]
+    for i in range(0, len(still_missing), 5):
+        group = dict((t, last) for last, t in still_missing[i:i + 5])
         try:
-            r = dic(_psn_pedir(acesso, f"{PSN_API}/trophy/v1/users/me/titles/trophyTitles?npTitleIds={urllib.parse.quote(','.join(grupo))}", sessao_em=()), "psn")
-        except ErroLoja as e:
-            if e.tipo != "mudou":
+            r = dic(_psn_request(access, f"{PSN_API}/trophy/v1/users/me/titles/trophyTitles?npTitleIds={urllib.parse.quote(','.join(group))}", session_at=()), "psn")
+        except StoreError as e:
+            if e.kind != "mudou":
                 raise
             continue  # um título que a PlayStation não conhece derruba só o grupo dele
         for x in r.get("titles") if isinstance(r.get("titles"), list) else []:
             t = str(x.get("npTitleId") or "") if isinstance(x, dict) else ""
-            if t in grupo:
-                sabidos[t] = {"np": [str(c["npCommunicationId"]) for c in x.get("trophyTitles") or [] if isinstance(c, dict) and c.get("npCommunicationId")], "ult": grupo[t]}
-    return sabidos
+            if t in group:
+                known[t] = {"np": [str(c["npCommunicationId"]) for c in x.get("trophyTitles") or [] if isinstance(c, dict) and c.get("npCommunicationId")], "ult": group[t]}
+    return known
 
 
 # conectar(campos) -> sessao (com "conta" e "fim", para a tela); sinc(sessao, cache) -> (jogos, desejos, sessao, cache); entrar -> (o endereço da
 # página da loja, o que fica guardado até colar a volta)
-LOJAS = {
-    "steam": {"conectar": steam_conectar, "sinc": steam_sinc},
-    "epic": {"conectar": epic_conectar, "sinc": epic_sinc, "entrar": epic_entrar},
-    "gog": {"conectar": gog_conectar, "sinc": gog_sinc, "entrar": gog_entrar},
-    "xbox": {"conectar": xbox_conectar, "sinc": xbox_sinc, "entrar": xbox_entrar},
-    "amazon": {"conectar": amazon_conectar, "sinc": amazon_sinc, "entrar": amazon_entrar},
-    "ea": {"conectar": ea_conectar, "sinc": ea_sinc, "entrar": ea_entrar},
-    "ubisoft": {"conectar": ubisoft_conectar, "sinc": ubisoft_sinc},
-    "battlenet": {"conectar": battlenet_conectar, "sinc": battlenet_sinc, "entrar": battlenet_entrar, "colada": True},  # colada: só muda quando a pessoa cola de novo
-    "psn": {"conectar": psn_conectar, "sinc": psn_sinc, "entrar": psn_entrar},
+STORES = {
+    "steam": {"conectar": steam_connect, "sinc": steam_sync},
+    "epic": {"conectar": epic_connect, "sinc": epic_sync, "entrar": epic_sign_in},
+    "gog": {"conectar": gog_connect, "sinc": gog_sync, "entrar": gog_sign_in},
+    "xbox": {"conectar": xbox_connect, "sinc": xbox_sync, "entrar": xbox_sign_in},
+    "amazon": {"conectar": amazon_connect, "sinc": amazon_sync, "entrar": amazon_enter},
+    "ea": {"conectar": ea_connect, "sinc": ea_sync, "entrar": ea_sign_in},
+    "ubisoft": {"conectar": ubisoft_connect, "sinc": ubisoft_sync},
+    "battlenet": {"conectar": battlenet_connect, "sinc": battlenet_sync, "entrar": battlenet_enter, "colada": True},  # colada: só muda quando a pessoa cola de novo
+    "psn": {"conectar": psn_connect, "sinc": psn_sync, "entrar": psn_sign_in},
 }
 
 
-def url_entrar(loja):
-    f = LOJAS[loja].get("entrar")
+def login_url(store):
+    f = STORES[store].get("entrar")
     if not f:
-        raise ErroLoja("Essa loja não tem página para entrar: ponha a chave.", "dados")
+        raise StoreError("Essa loja não tem página para entrar: ponha a chave.", "dados")
     return f()

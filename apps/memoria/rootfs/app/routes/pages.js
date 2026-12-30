@@ -1,19 +1,19 @@
 // As folhas e os blocos.
-import { vencendoIn } from "../integrations/expiring.js";
+import { expiringIn } from "../integrations/expiring.js";
 import { store } from "../services/context.js";
 import { inventaria, broadcast } from "../services/wiring.js";
-import { paraTela, equipsDaTela } from "../integrations/inventory-screen.js";
+import { toScreen, screenEquips } from "../integrations/inventory-screen.js";
 
 /** As folhas: escrever, marcar, voltar uma versão, a foto e o Wi-Fi. */
 export const pageRoutes = {
   "memoria/page/save"(id, type, msg) {
-    return this.salvaFolha(id, (msg.page || {}).id, () => store.savePage(msg.page));
+    return this.saveSheet(id, (msg.page || {}).id, () => store.savePage(msg.page));
   },
 
   // Marcar uma caixa da folha, fora da escrita: só a linha
   "memoria/page/check"(id, type, msg) {
     const pageId = String(msg.page_id || "");
-    return this.salvaFolha(id, pageId, () => store.checkLine(pageId, msg.n, msg.text, msg.done !== false, String(msg.foi || "")));
+    return this.saveSheet(id, pageId, () => store.checkLine(pageId, msg.n, msg.text, msg.done !== false, String(msg.foi || "")));
   },
 
   "memoria/page/delete"(id, type, msg) {
@@ -29,7 +29,7 @@ export const pageRoutes = {
 
   "memoria/page/voltar"(id, type, msg) {
     const pageId = String(msg.page_id || "");
-    return this.salvaFolha(id, pageId, () => store.voltarFolha(pageId, msg.em));
+    return this.saveSheet(id, pageId, () => store.voltarFolha(pageId, msg.em));
   },
 
   "memoria/marks/save"(id, type, msg) {
@@ -51,31 +51,31 @@ export const pageRoutes = {
   // A foto da folha › Corrigir o que a IA escreveu sobre ela
   "memoria/page/foto"(id, type, msg) {
     const pageId = String(msg.page_id || "");
-    return this.salvaFolha(id, pageId, () => store.saveFoto(pageId, String(msg.foto || ""), msg.texto));
+    return this.saveSheet(id, pageId, () => store.saveFoto(pageId, String(msg.foto || ""), msg.texto));
   },
 };
 
 /** Os blocos, as categorias e o cardápio. */
 export const blockRoutes = {
   "memoria/block/save"(id, type, msg) {
-    const atual = msg.block && store.data.blocks.find((b) => b.id === msg.block.id);
-    if (atual && Array.isArray(msg.block.equips)) msg.block.equips = equipsDaTela(msg.block.equips, atual.equips);
-    const so = atual && atual.so;
-    const block = store.saveBlock(this.soMeu(msg.block, atual));
-    this.result(id, paraTela(block));
+    const current = msg.block && store.data.blocks.find((b) => b.id === msg.block.id);
+    if (current && Array.isArray(msg.block.equips)) msg.block.equips = screenEquips(msg.block.equips, current.equips);
+    const so = current && current.so;
+    const block = store.saveBlock(this.mineOnly(msg.block, current));
+    this.result(id, toScreen(block));
     return broadcast({ kind: "block", block }, { so });
   },
 
   // O Cardápio da semana: o que vai num dia (page, txt ou nada, que tira)
   "memoria/cardapio/dia"(id, type, msg) {
     const block = store.saveCardapio(String(msg.block_id || ""), String(msg.dia || ""), msg.escolha);
-    this.result(id, paraTela(block));
+    this.result(id, toScreen(block));
     return broadcast({ kind: "block", block });
   },
 
   // O Usar antes de vencer: o que vence nos próximos dias nos consumíveis do InventarIA
   async "memoria/cardapio/vencendo"(id) {
-    return this.result(id, { itens: vencendoIn(await inventaria.consumiveis(), new Date()) });
+    return this.result(id, { itens: expiringIn(await inventaria.consumiveis(), new Date()) });
   },
 
   "memoria/block/delete"(id, type, msg) {
@@ -87,9 +87,9 @@ export const blockRoutes = {
 
   // O Desfazer do Apagar bloco (o bloco, as folhas e as marcas do Agora)
   "memoria/block/restore"(id, type, msg) {
-    const volta = store.restaurar(String(msg.block_id || ""));
-    this.result(id, volta);
-    return broadcast({ kind: "block_restored", ...volta });
+    const back = store.restaurar(String(msg.block_id || ""));
+    this.result(id, back);
+    return broadcast({ kind: "block_restored", ...back });
   },
 
   "memoria/category/save"(id, type, msg) {

@@ -20,14 +20,14 @@ import settings
 
 def economia_info() -> dict | None:
     try:
-        with open(settings.ECONOMIA_ARQ, encoding="utf-8") as f:
+        with open(settings.ECONOMIA_FILE, encoding="utf-8") as f:
             info = json.load(f)
     except (OSError, ValueError):
         return None
     ok = isinstance(info, dict) and info.get("chave") and (info.get("url") or info.get("ip_url")) and str(info.get("compras") or "").startswith("/api/")
     # O EconomIA diz de quais apps aceita compras (compras_de); o que não diz só grava o arquivo com a chave dos consumíveis ligada
-    de = info.get("compras_de") if ok else None
-    if de is not None and not (isinstance(de, list) and "InventarIA" in de):
+    src = info.get("compras_de") if ok else None
+    if src is not None and not (isinstance(src, list) and "InventarIA" in src):
         return None
     return info if ok else None
 
@@ -36,44 +36,44 @@ def economia_on() -> bool:
     return store.STORE.settings.get("consumiveis") is True and economia_info() is not None
 
 
-def lista_on() -> bool:
+def list_on() -> bool:
     """A lista de compras do EconomIA recebe daqui. Para as peças dos itens, também com Usar consumíveis desligado."""
     return economia_info() is not None
 
 
-def economia_nota_on() -> bool:
-    """O EconomIA recebe a nota fiscal para marcar a lista de compras (r_nfce_lista)."""
+def economia_invoice_on() -> bool:
+    """O EconomIA recebe a nota fiscal para marcar a lista de compras (r_nfce_list)."""
     return economia_on() and (economia_info() or {}).get("nota") is True
 
 
 # O que depende de outro app que não está compartilhando diz por quê, em vez de sumir calado: no cartão GerencIA das Integrações, no Vendido
 # e na ficha de um consumível; as ferramentas e as rotas dizem o mesmo.
-GERENCIA_DESFAZER = "/api/integracao/desfazer"
-GERENCIA_SEM_DEPRECIACAO = "O GerencIA não está compartilhando a depreciação: ligue Somar os bens no GerencIA."
-ECONOMIA_NAO_COMPARTILHA = "O EconomIA não está compartilhando: ligue em EconomIA › Opções › Reposição › Consumíveis do InventarIA."
-MEMORIA_NAO_COMPARTILHA = "O MemorIA não está compartilhando: ligue em MemorIA › Integrações › InventarIA › Equipamentos do InventarIA."  # O cartão MemorIA diz por quê, como o do GerencIA
+GERENCIA_UNDO = "/api/integracao/desfazer"
+GERENCIA_WITHOUT_DEPRECIATION = "O GerencIA não está compartilhando a depreciação: ligue Somar os bens no GerencIA."
+ECONOMIA_NOT_SHARED = "O EconomIA não está compartilhando: ligue em EconomIA › Opções › Reposição › Consumíveis do InventarIA."
+MEMORIA_DOES_NOT_SHARE = "O MemorIA não está compartilhando: ligue em MemorIA › Integrações › InventarIA › Equipamentos do InventarIA."  # O cartão MemorIA diz por quê, como o do GerencIA
 
 
-def motivos() -> dict:
+def reasons() -> dict:
     """{valor_hoje, receber, compras, memoria}: só os que faltam, cada um com o porquê."""
     out = {}
-    if gerencia.gerencia_taxas() is None:
-        out["valor_hoje"] = GERENCIA_SEM_DEPRECIACAO if gerencia.gerencia_recebe() else settings.GERENCIA_NAO_COMPARTILHA
-    if gerencia.gerencia_recebe() is None:
-        out["receber"] = settings.GERENCIA_NAO_COMPARTILHA
-    if enabled.consumiveis_enabled() and economia_info() is None:
-        out["compras"] = ECONOMIA_NAO_COMPARTILHA
+    if gerencia.gerencia_rates() is None:
+        out["valor_hoje"] = GERENCIA_WITHOUT_DEPRECIATION if gerencia.gerencia_receives() else settings.GERENCIA_NOT_SHARED
+    if gerencia.gerencia_receives() is None:
+        out["receber"] = settings.GERENCIA_NOT_SHARED
+    if enabled.consumables_enabled() and economia_info() is None:
+        out["compras"] = ECONOMIA_NOT_SHARED
     if memoria.memoria_info() is None:
-        out["memoria"] = MEMORIA_NAO_COMPARTILHA
+        out["memoria"] = MEMORIA_DOES_NOT_SHARE
     return out
 
 
-def economia_pedir(method: str, query: str = "", body: dict | None = None, prazo: float = 8) -> dict:
+def economia_request(method: str, query: str = "", body: dict | None = None, due_date: float = 8) -> dict:
     info = economia_info()
     if not info:
-        raise settings.ApiError(409, ECONOMIA_NAO_COMPARTILHA)
-    sem_proxy = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    ultimo = "O EconomIA não respondeu."
+        raise settings.ApiError(409, ECONOMIA_NOT_SHARED)
+    no_proxy = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    last = "O EconomIA não respondeu."
     for base in (info.get("url"), info.get("ip_url")):
         if not base:
             continue
@@ -81,32 +81,32 @@ def economia_pedir(method: str, query: str = "", body: dict | None = None, prazo
                                      data=json.dumps(body).encode() if body is not None else None,
                                      headers={"Authorization": "Bearer " + str(info["chave"]), "Content-Type": "application/json", "X-App": "InventarIA"})
         try:
-            with sem_proxy.open(req, timeout=prazo) as r:
+            with no_proxy.open(req, timeout=due_date) as r:
                 out = json.loads(r.read(200_000))
             if isinstance(out, dict):
                 return out
         except urllib.error.HTTPError as e:
             try:
-                erro = str((json.loads(e.read(20_000)) or {}).get("erro") or "")
+                error = str((json.loads(e.read(20_000)) or {}).get("erro") or "")
             except (ValueError, AttributeError, OSError):
-                erro = ""
-            if e.code == 400 and erro:
-                raise settings.ApiError(400, erro[:300]) from None
+                error = ""
+            if e.code == 400 and error:
+                raise settings.ApiError(400, error[:300]) from None
             if e.code == 401:
                 raise settings.ApiError(409, "O EconomIA recusou. Lá, ligue Mais › Configurações › Opções › Reposição › Consumíveis do InventarIA.") from None
-            ultimo = "O EconomIA não aceitou o pedido. Atualize o EconomIA."
+            last = "O EconomIA não aceitou o pedido. Atualize o EconomIA."
         except (OSError, ValueError):
             continue
-    raise settings.ApiError(502, ultimo)
+    raise settings.ApiError(502, last)
 
 
-def economia_compras(out: dict) -> dict:
+def economia_purchases(out: dict) -> dict:
     """Só o que a tela usa, limpo (o que vem de outro app não vai direto para a página)."""
     rep = out.get("reposicao") if isinstance(out.get("reposicao"), dict) else None
-    dia = lambda v: v if isinstance(v, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", v) else ""  # noqa: E731
+    day = lambda v: v if isinstance(v, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", v) else ""  # noqa: E731
     return {"na_lista": out.get("na_lista") is True, "vezes": out.get("vezes") if isinstance(out.get("vezes"), int) and not isinstance(out.get("vezes"), bool) else 0,
-            "ultima": dia(out.get("ultima")), "compras": [dia(c) for c in (out.get("compras") or [])[:5] if dia(c)],
-            "reposicao": {"texto": str(rep.get("texto") or "")[:60], "proxima": dia(rep.get("proxima")), "na_hora": rep.get("na_hora") is True} if rep else None,
+            "ultima": day(out.get("ultima")), "compras": [day(c) for c in (out.get("compras") or [])[:5] if day(c)],
+            "reposicao": {"texto": str(rep.get("texto") or "")[:60], "proxima": day(rep.get("proxima")), "na_hora": rep.get("na_hora") is True} if rep else None,
             # o item de lá que casou pelo nome parecido, e as listas prontas, para o Pôr na lista perguntar
             "item": " ".join(str(out.get("item") or "").split())[:200],
             "listas": [" ".join(x.split())[:60] for x in (out.get("listas") if isinstance(out.get("listas"), list) else [])[:20] if isinstance(x, str) and x.strip()],
@@ -115,17 +115,17 @@ def economia_compras(out: dict) -> dict:
             "texto": str(out.get("texto") or "")[:300]}
 
 
-def economia_consumivel(iid: str) -> dict:
+def economia_consumable(iid: str) -> dict:
     """O que se põe na lista de compras: um consumível ou a pilha de um aparelho ({id: "pilha:cr2032", name: "Pilha CR2032"})
      ou uma peça de um item ({id: "peca:coz-001:1a2b3c4d", name: "Filtro de água F123"})."""
     if iid.startswith("peca:"):
-        peca = next((p for p in devices.pecas_de_comprar() if p["id"] == iid), None)
-        if not peca or not lista_on():
+        spare_part = next((p for p in devices.parts_to_buy() if p["id"] == iid), None)
+        if not spare_part or not list_on():
             raise settings.ApiError(404, "Esta peça não está mais no item. Atualize a página.")
-        return peca
-    pilha = next((p for p in devices.pilhas_de_comprar() if p["id"] == iid), None) if iid.startswith("pilha:") else None
-    if pilha and economia_on():
-        return pilha
+        return spare_part
+    battery = next((p for p in devices.batteries_to_buy() if p["id"] == iid), None) if iid.startswith("pilha:") else None
+    if battery and economia_on():
+        return battery
     it = store.STORE.item(iid)
     if not it or not store.STORE.is_cons(it.get("room")) or not economia_on():
         raise settings.ApiError(404, "Consumível não encontrado.")
@@ -133,195 +133,195 @@ def economia_consumivel(iid: str) -> dict:
 
 
 # Quem, dos que acabaram ou acabam logo, já está na lista de compras do EconomIA. A pergunta vai fora da trava do Store, com prazo curto, e
-# a resposta vale LISTA_VALE segundos; o Pôr na lista e o Tirar da lista daqui mudam na hora. Sem resposta, ninguém está na lista: a tela
+# a resposta vale LIST_VALID_FOR segundos; o Pôr na lista e o Tirar da lista daqui mudam na hora. Sem resposta, ninguém está na lista: a tela
 # mostra todos.
-LISTA_VALE = 180  # por quanto tempo vale a resposta de um nome, em segundos
-LISTA_PRAZO = 3  # o prazo de cada pergunta
-LISTA_PAUSA = 60  # sem resposta, quanto esperar para perguntar de novo
-_lista = {}  # id: (o nome perguntado, está na lista de compras, quando)
-_lista_calado = [None]  # quando o EconomIA deixou de responder; None: respondeu da última vez
-_LISTA_LOCK = threading.Lock()
-_LISTA_PEDINDO = threading.Lock()  # uma volta por vez: quem chega no meio espera e usa a resposta dela
+LIST_VALID_FOR = 180  # por quanto tempo vale a resposta de um nome, em segundos
+LIST_DUE = 3  # o prazo de cada pergunta
+LIST_PAUSE = 60  # sem resposta, quanto esperar para perguntar de novo
+_item_list = {}  # id: (o nome perguntado, está na lista de compras, quando)
+_is_list_silent = [None]  # quando o EconomIA deixou de responder; None: respondeu da última vez
+_LIST_LOCK = threading.Lock()
+_LIST_REQUESTING = threading.Lock()  # uma volta por vez: quem chega no meio espera e usa a resposta dela
 
 
-def consumiveis_acabando(dias: int, hoje=None) -> list:
-    """Os consumíveis em uso que já acabaram ou acabam em até `dias` dias (o Dura até ou a validade: o fim_de): [{id,
+def running_out_consumables(days: int, today=None) -> list:
+    """Os consumíveis em uso que já acabaram ou acabam em até `dias` dias (o Dura até ou a validade: o end_of): [{id,
      name, ate}], o que acabou há mais tempo primeiro. Os sem nenhuma das duas e os arquivados não entram."""
-    if not enabled.consumiveis_enabled():
+    if not enabled.consumables_enabled():
         return []
-    ate = ((hoje or news.news_today()) + timedelta(days=dias)).isoformat()
+    until = ((today or news.news_today()) + timedelta(days=days)).isoformat()
     with store.STORE.lock:
-        room = store.STORE.consumiveis_room()
-        com = [{"id": it["id"], "name": it.get("name") or "", "ate": f} for it in store.STORE.data.get("items") or []
-               if room and it.get("room") == room["id"] and not it.get("archived") for f in [dates.fim_de(it)] if f and f <= ate]
-    return sorted(com, key=lambda x: (x["ate"], text.fold(x["name"])))
+        room = store.STORE.consumables_room()
+        with_ = [{"id": it["id"], "name": it.get("name") or "", "ate": f} for it in store.STORE.data.get("items") or []
+               if room and it.get("room") == room["id"] and not it.get("archived") for f in [dates.end_of(it)] if f and f <= until]
+    return sorted(with_, key=lambda x: (x["ate"], text.fold(x["name"])))
 
 
-def consumiveis_em_uso() -> list:
+def consumables_in_use() -> list:
     """Os consumíveis que não estão arquivados: [{id, name}], para o carrinho de cada um. E as pilhas dos aparelhos
     associados, também com os consumíveis desligados."""
     with store.STORE.lock:
-        room = store.STORE.consumiveis_room() if enabled.consumiveis_enabled() else None
-        com = [{"id": it["id"], "name": it.get("name") or ""} for it in store.STORE.data.get("items") or [] if room and it.get("room") == room["id"] and not it.get("archived")]
-    return com + devices.pilhas_de_comprar() + devices.pecas_de_comprar()
+        room = store.STORE.consumables_room() if enabled.consumables_enabled() else None
+        with_ = [{"id": it["id"], "name": it.get("name") or ""} for it in store.STORE.data.get("items") or [] if room and it.get("room") == room["id"] and not it.get("archived")]
+    return with_ + devices.batteries_to_buy() + devices.parts_to_buy()
 
 
-def _da_lista(itens: list) -> list:
+def _of_list(items: list) -> list:
     """Os que a lista de compras aceita agora: as peças, com o EconomIA; os outros, também com Usar consumíveis."""
-    cons, tem = economia_on(), lista_on()
-    return [it for it in itens if (tem if it["id"].startswith("peca:") else cons)]
+    cons, has = economia_on(), list_on()
+    return [it for it in items if (has if it["id"].startswith("peca:") else cons)]
 
 
-def lista_lembrar(it: dict, na: bool, desde: float | None = None):
+def list_remember(it: dict, na: bool, since: float | None = None):
     """Guarda o que o EconomIA disse de um consumível. desde: quando a pergunta saiu; o Pôr ou o Tirar feito depois dela vale mais."""
-    with _LISTA_LOCK:
-        v = _lista.get(it["id"])
-        if desde is None or not v or v[2] <= desde:
-            _lista[it["id"]] = (it["name"], na is True, time.monotonic())
+    with _LIST_LOCK:
+        v = _item_list.get(it["id"])
+        if since is None or not v or v[2] <= since:
+            _item_list[it["id"]] = (it["name"], na is True, time.monotonic())
 
 
-def lista_sabida(itens: list) -> set:
+def known_list(items: list) -> set:
     """Os ids dos que estavam na lista de compras na última resposta (sem perguntar). Vazio com o EconomIA sem compartilhar."""
-    itens = _da_lista(itens)
-    with _LISTA_LOCK:
-        return {it["id"] for it in itens if _lista.get(it["id"], ("", False))[:2] == (it["name"], True)}
+    items = _of_list(items)
+    with _LIST_LOCK:
+        return {it["id"] for it in items if _item_list.get(it["id"], ("", False))[:2] == (it["name"], True)}
 
 
-def lista_de_todos() -> dict:
+def everyones_list() -> dict:
     """{na_lista: os ids que estão na lista de compras, na_lista_todos: se a última resposta vale para todos os consumíveis
      em uso (um EconomIA de antes só diz dos que estão acabando)}."""
-    todos = _da_lista(consumiveis_em_uso())
-    with _LISTA_LOCK:
-        sabe = all(_lista.get(it["id"], ("",))[0] == it["name"] for it in todos)
-    return {"na_lista": sorted(lista_sabida(todos)), "na_lista_todos": bool(todos) and sabe}
+    all_items = _of_list(consumables_in_use())
+    with _LIST_LOCK:
+        knows = all(_item_list.get(it["id"], ("",))[0] == it["name"] for it in all_items)
+    return {"na_lista": sorted(known_list(all_items)), "na_lista_todos": bool(all_items) and knows}
 
 
-def _lista_falta(itens: list) -> list:
+def _list_missing(items: list) -> list:
     """Os que ainda não têm uma resposta nova. Nenhum com o EconomIA sem compartilhar ou na pausa depois de não responder."""
-    itens = _da_lista(itens)
-    if not itens or (_lista_calado[0] is not None and time.monotonic() - _lista_calado[0] < LISTA_PAUSA):
+    items = _of_list(items)
+    if not items or (_is_list_silent[0] is not None and time.monotonic() - _is_list_silent[0] < LIST_PAUSE):
         return []
-    with _LISTA_LOCK:
-        return [it for it in itens if (v := _lista.get(it["id"])) is None or v[0] != it["name"] or time.monotonic() - v[2] > LISTA_VALE]
+    with _LIST_LOCK:
+        return [it for it in items if (v := _item_list.get(it["id"])) is None or v[0] != it["name"] or time.monotonic() - v[2] > LIST_VALID_FOR]
 
 
-def _lista_perguntar(it: dict):
+def _list_ask(it: dict):
     """Pergunta por um nome e lembra a resposta. ApiError se o EconomIA não respondeu; um nome que ele não aceita está fora da lista."""
-    desde = time.monotonic()
+    since = time.monotonic()
     try:
-        na = economia_pedir("GET", "?nome=" + urllib.parse.quote(it["name"]), prazo=LISTA_PRAZO).get("na_lista") is True
+        na = economia_request("GET", "?nome=" + urllib.parse.quote(it["name"]), due_date=LIST_DUE).get("na_lista") is True
     except settings.ApiError as e:
         if e.status != 400:
             raise
         na = False
-    lista_lembrar(it, na, desde)
+    list_remember(it, na, since)
 
 
-def _lista_perguntar_todos(itens: list) -> bool:
+def _list_ask_all(items: list) -> bool:
     """Pergunta por todos de uma vez. False no EconomIA que só responde por um nome."""
-    desde = time.monotonic()
+    since = time.monotonic()
     try:
-        na = economia_pedir("POST", body={"acao": "na_lista", "nomes": [it["name"] for it in itens[:500]]}, prazo=LISTA_PRAZO).get("na_lista")
+        na = economia_request("POST", body={"acao": "na_lista", "nomes": [it["name"] for it in items[:500]]}, due_date=LIST_DUE).get("na_lista")
     except settings.ApiError as e:
         if e.status != 400:
             raise
         return False
     if not isinstance(na, list):
         return False
-    for it in itens[:500]:
-        lista_lembrar(it, " ".join(it["name"].split())[:120] in na, desde)
+    for it in items[:500]:
+        list_remember(it, " ".join(it["name"].split())[:120] in na, since)
     return True
 
 
-def lista_conferir(itens: list, todos: list | None = None) -> set:
+def list_check(items: list, all_items: list | None = None) -> set:
     """Pergunta ao EconomIA pelos que faltam e devolve os ids dos que estão na lista de compras. O primeiro vai sozinho: sem resposta, para
-    ali, esquece as anteriores (ninguém some da tela) e só pergunta de novo depois de LISTA_PAUSA segundos. todos: os outros consumíveis
+    ali, esquece as anteriores (ninguém some da tela) e só pergunta de novo depois de LIST_PAUSE segundos. todos: os outros consumíveis
     em uso, que entram quando ele responde por todos de uma vez."""
-    with _LISTA_PEDINDO:
-        falta, mais = _lista_falta(itens), _lista_falta(todos or itens)
-        if falta or mais:
+    with _LIST_REQUESTING:
+        missing, more = _list_missing(items), _list_missing(all_items or items)
+        if missing or more:
             try:
-                if _lista_perguntar_todos(mais or falta):
-                    falta = []
-                elif falta:
-                    _lista_perguntar(falta[0])
+                if _list_ask_all(more or missing):
+                    missing = []
+                elif missing:
+                    _list_ask(missing[0])
             except settings.ApiError as e:
-                if _lista_calado[0] is None:
+                if _is_list_silent[0] is None:
                     settings.log.info("consumíveis acabando: sem saber quem está na lista de compras (%s)", e.msg)
-                _lista_calado[0] = time.monotonic()
-                with _LISTA_LOCK:
-                    _lista.clear()
+                _is_list_silent[0] = time.monotonic()
+                with _LIST_LOCK:
+                    _item_list.clear()
                 return set()
-            _lista_calado[0] = None
+            _is_list_silent[0] = None
 
-            def outro(it):
+            def other(it):
                 try:
-                    _lista_perguntar(it)
+                    _list_ask(it)
                 except settings.ApiError:
-                    with _LISTA_LOCK:
-                        _lista.pop(it["id"], None)  # sem resposta para este: fica na tela
+                    with _LIST_LOCK:
+                        _item_list.pop(it["id"], None)  # sem resposta para este: fica na tela
             with ThreadPoolExecutor(max_workers=4) as ex:
-                list(ex.map(outro, falta[1:]))
-    return lista_sabida(itens)
+                list(ex.map(other, missing[1:]))
+    return known_list(items)
 
 
-def lista_por_tras(itens: list, espera: float = 0):
+def list_behind(items: list, waits: float = 0):
     """A mesma volta em segundo plano, esperando até `espera` segundos por ela (a ferramenta agora, que o CorrerIA pede a cada
     minuto)."""
-    if _lista_falta(itens):
-        t = threading.Thread(target=lista_conferir, args=(itens,), daemon=True)
+    if _list_missing(items):
+        t = threading.Thread(target=list_check, args=(items,), daemon=True)
         t.start()
-        t.join(espera)
+        t.join(waits)
 
 
-def _compras_juntadas(it: dict, c: dict) -> dict:
+def _merged_purchases(it: dict, c: dict) -> dict:
     """Com um item que recebeu outros no Juntar, as compras que o EconomIA guarda pelos nomes de antes entram na conta (as de
     outro item de lá: o nome parecido já acha as dele). A lista de compras e a Reposição são as do nome de agora."""
-    achou = {text.fold(c["item"])}
+    did_find = {text.fold(c["item"])}
     for j in merge_rules.clean_joined(it.get("joined"))[-5:]:
         if text.fold(j["name"]) in {"", text.fold(it["name"])}:
             continue
         try:
-            o = economia_compras(economia_pedir("GET", "?nome=" + urllib.parse.quote(j["name"]), prazo=LISTA_PRAZO))
+            o = economia_purchases(economia_request("GET", "?nome=" + urllib.parse.quote(j["name"]), due_date=LIST_DUE))
         except settings.ApiError:
             break
-        if o["item"] and text.fold(o["item"]) not in achou:
-            achou.add(text.fold(o["item"]))
+        if o["item"] and text.fold(o["item"]) not in did_find:
+            did_find.add(text.fold(o["item"]))
             c.update(vezes=c["vezes"] + o["vezes"], ultima=max(c["ultima"], o["ultima"]), item=c["item"] or o["item"],
                      compras=sorted({*c["compras"], *o["compras"]}, reverse=True)[:5])
     return c
 
 
-def _consumivel_pelo_nome(nome) -> dict:
+def _consumable_by_name(name) -> dict:
     """O consumível que o EconomIA diz pelo nome, ou pelo de quem foi juntado com ele; o que está em uso primeiro. 404 sem nenhum ou com Usar
     consumíveis desligado."""
     with store.STORE.lock:
-        room = store.STORE.consumiveis_room() if enabled.consumiveis_enabled() else None
-        achados = clean.pelo_nome([i for i in store.STORE.data["items"] if room and i.get("room") == room["id"]], nome)
-    if not achados:
+        room = store.STORE.consumables_room() if enabled.consumables_enabled() else None
+        findings = clean.by_name([i for i in store.STORE.data["items"] if room and i.get("room") == room["id"]], name)
+    if not findings:
         raise settings.ApiError(404, "Consumível não encontrado.")
-    return next((i for i in achados if not i.get("archived")), achados[0])
-_COMPRAS_ECO_TRAVA = threading.Lock()
-DA_COMPRA = ("dur", "durAt", "validade", "lote", "valAt")
+    return next((i for i in findings if not i.get("archived")), findings[0])
+_ECO_SHOPPING_LOCK = threading.Lock()
+OF_PURCHASE = ("dur", "durAt", "validade", "lote", "valAt")
 
 
-def _compras_do_economia() -> dict:
-    d, corte = files.read_json_ok(integrations_apps.COMPRAS_ECO_ARQ, {}), (news.news_today() - timedelta(days=integrations_apps.COMPRAS_ECO_DIAS)).isoformat()
-    return {k: v for k, v in (d if isinstance(d, dict) else {}).items() if isinstance(v, dict) and str(v.get("dia") or "") >= corte
+def _economia_purchases() -> dict:
+    d, cutoff = files.read_json_ok(integrations_apps.ECO_SHOPPING_FILE, {}), (news.news_today() - timedelta(days=integrations_apps.ECO_SHOPPING_DAYS)).isoformat()
+    return {k: v for k, v in (d if isinstance(d, dict) else {}).items() if isinstance(v, dict) and str(v.get("dia") or "") >= cutoff
             and isinstance(v.get("antes"), dict) and isinstance(v.get("dela"), list)}
 
 
-def _guarda_compra(iid: str, compra: dict | None = None) -> None:
+def _store_purchase(iid: str, purchase: dict | None = None) -> None:
     """A última compra do EconomIA neste consumível; sem ela, já desfeita."""
-    with _COMPRAS_ECO_TRAVA:
-        d = {k: v for k, v in _compras_do_economia().items() if k != iid}
+    with _ECO_SHOPPING_LOCK:
+        d = {k: v for k, v in _economia_purchases().items() if k != iid}
         try:
-            files.write_json_atomic(integrations_apps.COMPRAS_ECO_ARQ, {**d, iid: compra} if compra else d)
+            files.write_json_atomic(integrations_apps.ECO_SHOPPING_FILE, {**d, iid: purchase} if purchase else d)
         except OSError as e:
             settings.log.info("A compra do EconomIA não ficou guardada para o Desfazer: %s", e)
 
 
-def _dia_do_aviso(body) -> str:
+def _notice_day(body) -> str:
     """O dia da compra que o EconomIA manda quando ela chega depois (este app estava fechado). Hoje ou sem data, vazio."""
-    em = clean.anexo_dia(body.get("em"))
-    return em if em and em < dates.now_iso()[:10] else ""
+    at = clean.attachment_day(body.get("em"))
+    return at if at and at < dates.now_iso()[:10] else ""

@@ -13,20 +13,20 @@ from shared import release_notes
 from services import leaving_soon as SD
 from integrations import tmdb as T
 
-AQUI = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, AQUI)
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 
 
-VERSAO = app_version.do_app(os.path.dirname(os.path.abspath(__file__)))
-DA_VERSAO = release_notes.ler()  # O Novidades da versão do Sobre, esta e as cinco de antes (o CHANGELOG.md)
+VERSION = app_version.do_app(os.path.dirname(os.path.abspath(__file__)))
+OF_VERSION = release_notes.read()  # O Novidades da versão do Sobre, esta e as cinco de antes (o CHANGELOG.md)
 DEV = os.environ.get("ODISSEIA_DEV") == "1"
 DATA_DIR = os.environ.get("ODISSEIA_DATA", "/data")
 SHARE_DIR = os.environ.get("ODISSEIA_SHARE", "/share/odisseia")
 # As cores das pessoas e dos pets moram na CronologIA (o `pessoas` do integracao.json de lá)
-CRONOLOGIA_ARQ = os.environ.get("ODISSEIA_CRONOLOGIA", "/share/cronologia/integracao.json")
-GERENCIA_ARQ = os.environ.get("ODISSEIA_GERENCIA", "/share/gerencia/integracao.json")  # As assinaturas da casa
-WWW = os.environ.get("ODISSEIA_WWW", os.path.join(AQUI, "www"))
-PORTA = int(os.environ.get("ODISSEIA_PORTA", "8099"))
+CRONOLOGIA_FILE = os.environ.get("ODISSEIA_CRONOLOGIA", "/share/cronologia/integracao.json")
+GERENCIA_FILE = os.environ.get("ODISSEIA_GERENCIA", "/share/gerencia/integracao.json")  # As assinaturas da casa
+WWW = os.environ.get("ODISSEIA_WWW", os.path.join(HERE, "www"))
+PORT = int(os.environ.get("ODISSEIA_PORTA", "8099"))
 TOKEN = os.environ.get("SUPERVISOR_TOKEN")
 HA_API = os.environ.get("ODISSEIA_HA_API", "http://supervisor/core/api")
 HA_WS = os.environ.get("ODISSEIA_HA_WS", "ws://supervisor/core/websocket")  # Os registros (o celular pelo aparelho)
@@ -38,43 +38,42 @@ IGDB_IMG = os.environ.get("ODISSEIA_IGDB_IMG", G.IMG)
 # Os livros, pela Open Library (sem conta); nos testes, uma de mentira e sem o intervalo entre os pedidos
 OL_API = os.environ.get("ODISSEIA_OL", L.API)
 OL_IMG = os.environ.get("ODISSEIA_OL_IMG", L.IMG)
-OL_INTERVALO = float(os.environ.get("ODISSEIA_OL_INTERVALO", L.INTERVALO))
+OL_INTERVAL = float(os.environ.get("ODISSEIA_OL_INTERVALO", L.INTERVAL))
 GB_API = os.environ.get("ODISSEIA_GB", L.GB_API)  # O Google Books e a BrasilAPI
 GB_IMG = os.environ.get("ODISSEIA_GB_IMG", L.GB_IMG)
-BRASILAPI = os.environ.get("ODISSEIA_BRASILAPI", L.BRASILAPI)
+BRASILAPI = os.environ.get("ODISSEIA_BRASILAPI", "")  # só para testes, no lugar do da tabela
 MOTN_API = os.environ.get("ODISSEIA_MOTN", SD.API)  # O que sai dos streamings
 OMDB_API = os.environ.get("ODISSEIA_OMDB", omdb.API)  # As notas do público e da crítica
 GAMERPOWER_API = os.environ.get("ODISSEIA_GAMERPOWER")  # Os jogos grátis das lojas, nos testes; sem ela, o endereço da tabela
-SEGREDOS_ARQ = os.path.join(DATA_DIR, "segredos.json")
-CAPAS = os.path.join(DATA_DIR, "capas")
-VERSOES = os.path.join(DATA_DIR, "versoes")
+SECRETS_PATH = os.path.join(DATA_DIR, "segredos.json")
+COVERS = os.path.join(DATA_DIR, "capas")
+VERSIONS = os.path.join(DATA_DIR, "versoes")
 BACKUPS = os.path.join(SHARE_DIR, "backups")
-PERMITIDOS = {"172.30.32.2", "127.0.0.1", "::1"}  # o ingress do Home Assistant chega sempre por este endereço
+ALLOWED = {"172.30.32.2", "127.0.0.1", "::1"}  # o ingress do Home Assistant chega sempre por este endereço
 # O endereço da tela no navegador, dentro do Home Assistant (/api/hassio_ingress/<token>), pelo cabeçalho X-Ingress-Path de cada pedido; vai
 # para o correria.json (tela), e o Adicionar do CorrerIA abre a janela de cadastro daqui num quadro. Fica no /data, para depois de reiniciar
 INGRESS_RE = re.compile(r"^/api/hassio_ingress/[A-Za-z0-9_-]{8,128}$")
-TELA_ARQ = os.path.join(DATA_DIR, "tela.txt")
-MAX_CORPO = 1024 * 1024
-MAX_IMPORTAR = 120 * 1024 * 1024
+SCREEN_PATH = os.path.join(DATA_DIR, "tela.txt")
+MAX_BODY = 1024 * 1024
+MAX_IMPORT = 120 * 1024 * 1024
 # Os erros do Importar e das pastas do Home Assistant, iguais nos 8 apps. O arquivo vem em base64 no pedido (4 letras a cada 3 bytes): o máximo do
-# arquivo é 3/4 do MAX_IMPORTAR
-GRANDE_IMPORTAR = f"O arquivo passa de {MAX_IMPORTAR * 3 // 4 // 1048576} MB, o máximo para importar."
-NAO_E_BACKUP = "Este arquivo não é um backup do OdisseIA. Escolha o arquivo de um Exportar ou de um backup."
-DANIFICADO = "O arquivo está danificado. Exporte de novo e tente outra vez."
-INCOMPLETO = "O arquivo está incompleto ou não é um backup. Baixe de novo e tente outra vez."
-COMPACTADO = "O arquivo foi compactado de um jeito que o OdisseIA não lê. Use o arquivo do Exportar como veio."
-COM_SENHA = "O .zip tem senha. Use um backup sem senha."
-SEM_MIDIA = ("O OdisseIA não consegue gravar na pasta de mídia do Home Assistant, por onde os arquivos vão à IA. Confira se há "
-             "espaço livre e reinicie o OdisseIA em Configurações › Aplicativos do Home Assistant.")
-SEM_SHARE = ("O OdisseIA não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há espaço livre e "
+# arquivo é 3/4 do MAX_IMPORT
+BIG_IMPORT = f"O arquivo passa de {MAX_IMPORT * 3 // 4 // 1048576} MB, o máximo para importar."
+NOT_A_BACKUP = "Este arquivo não é um backup do OdisseIA. Escolha o arquivo de um Exportar ou de um backup."
+DAMAGED = "O arquivo está danificado. Exporte de novo e tente outra vez."
+INCOMPLETE = "O arquivo está incompleto ou não é um backup. Baixe de novo e tente outra vez."
+COMPRESSED = "O arquivo foi compactado de um jeito que o OdisseIA não lê. Use o arquivo do Exportar como veio."
+WITH_PASSWORD = "O .zip tem senha. Use um backup sem senha."
+NO_MEDIA = "Não consegui preparar o arquivo para a IA. Confira se há espaço livre e reinicie o OdisseIA em Configurações › Aplicativos do Home Assistant."
+NO_SHARE = ("O OdisseIA não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há espaço livre e "
              "reinicie o OdisseIA em Configurações › Aplicativos do Home Assistant.")
-TRAVA = threading.RLock()
-ERRO_INTERNO = "O OdisseIA falhou ao fazer isso. Tente de novo; se repetir, veja o Registro do OdisseIA."
+LOCK = threading.RLock()
+INTERNAL_ERROR = "O OdisseIA falhou ao fazer isso. Tente de novo; se repetir, veja o Registro do OdisseIA."
 
 
-def log(*partes):
-    print(datetime.now().strftime("%Y-%m-%d %H:%M:%S"), *partes, flush=True)
+def log(*parts):
+    print(datetime.now().strftime("%Y-%m-%d %H:%M:%S"), *parts, flush=True)
 
 
-def agora_iso():
+def now_iso():
     return datetime.now().isoformat(timespec="seconds")

@@ -1,6 +1,6 @@
 // Os ícones que dois ou três dos apps em Lit usam, do Lucide (ISC License, https://lucide.dev). Os de um app só ficam no helpers/icons.js dele.
 import * as icons from "./icon-set.js";
-export const COMUNS = {
+export const COMMON_ONES = {
   activity: icons.ACTIVITY,
   "arrow-right-left": icons.ARROW_RIGHT_LEFT,
   baby: icons.BABY,

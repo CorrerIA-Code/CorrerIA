@@ -65,20 +65,20 @@ describe("api: connection", () => {
     assert.match(FakeWS.all.at(-1).url, /^ws:\/\//);
   });
   it("1.256.0: quem perde o acesso, com a tela aberta ou na ligação que não abre: a página recarrega e traz só o aviso", async () => {
-    let vezes = 0;
-    const pedidos = [];
-    globalThis.fetch = async (url) => (pedidos.push(String(url)), { ok: false, status: 403, json: async () => ({ error: "x", codigo: "sem_acesso" }) });
-    location.reload = () => vezes++;
+    let times = 0;
+    const requests = [];
+    globalThis.fetch = async (url) => (requests.push(String(url)), { ok: false, status: 403, json: async () => ({ error: "x", codigo: "sem_acesso" }) });
+    location.reload = () => times++;
     const { ws } = up();
     ws.reply({ type: "sem_acesso" });
-    assert.equal(vezes, 1);
+    assert.equal(times, 1);
     ws.drop();
-    assert.deepEqual(pedidos, [], "estava aberta: a volta dela é que diz");
+    assert.deepEqual(requests, [], "estava aberta: a volta dela é que diz");
     mock.timers.tick(1000);
     FakeWS.all.at(-1).drop();
     await new Promise((r) => setImmediate(r));
-    assert.ok(pedidos[0].endsWith("/api/acesso"));
-    assert.equal(vezes, 2);
+    assert.ok(requests[0].endsWith("/api/acesso"));
+    assert.equal(times, 2);
     delete location.reload;
   });
   it("results resolve; errors reject with the message, the code and the page", async () => {
@@ -92,7 +92,7 @@ describe("api: connection", () => {
     const c = api.call("y");
     ws.reply({ type: "result", id: ws.last("y").id, success: false });
     await assert.rejects(c, /Falhou/);
-    ws.reply("{ruim");
+    ws.reply("{bad");
     ws.reply({ type: "result", id: 999, success: true });
   });
   it("messages sent before opening wait, then go in order", () => {
@@ -134,14 +134,14 @@ describe("api: connection", () => {
   it("revisão: what was refused with «Sem conexão» while waiting in the queue never goes when the connection comes back", async () => {
     const { api, ws } = up();
     ws.drop();
-    const zerar = api.call("cronologia/data/erase");
-    const apagar = api.call("cronologia/events/delete");
+    const reset = api.call("cronologia/data/erase");
+    const delete_ = api.call("cronologia/events/delete");
     assert.equal(api.conn.queue.length, 2, "both wait, the screen does not know yet");
     mock.timers.tick(1000);
     const ws2 = FakeWS.all.at(-1);
     ws2.drop();
-    await assert.rejects(zerar, (e) => e.code === "disconnected");
-    await assert.rejects(apagar, (e) => e.code === "disconnected");
+    await assert.rejects(reset, (e) => e.code === "disconnected");
+    await assert.rejects(delete_, (e) => e.code === "disconnected");
     assert.equal(api.conn.queue.length, 0);
     mock.timers.tick(2000);
     const ws3 = FakeWS.all.at(-1);
@@ -179,19 +179,19 @@ describe("api: connection", () => {
 
   it("what happened to the data file (it did not open, a full disk): the screens hear it, and each connection starts clean", async () => {
     const api = new Api();
-    const ouviu = [];
-    api.onDados((d) => ouviu.push(d));
+    const heard = [];
+    api.onDados((d) => heard.push(d));
     const ws = FakeWS.all.at(-1);
     ws.open();
-    const recado = { voltou: "", nao_abriu: true, falha: "" };
-    ws.reply({ type: "dados", ...recado });
-    const semResposta = assert.rejects(api.dadosEntendi()); // the connection drops before the answer
+    const messageLeft = { voltou: "", nao_abriu: true, falha: "" };
+    ws.reply({ type: "dados", ...messageLeft });
+    const noResponse = assert.rejects(api.dadosEntendi()); // the connection drops before the answer
     assert.ok(ws.last("cronologia/dados/entendi"));
     ws.drop();
     mock.timers.tick(1000);
     FakeWS.all.at(-1).open();
-    assert.deepEqual(ouviu, [null, recado, null]);
-    await semResposta;
+    assert.deepEqual(heard, [null, messageLeft, null]);
+    await noResponse;
   });
 
   it("the wait between tries stops growing at 15 s", () => {
@@ -519,24 +519,24 @@ describe("api: a tela e o servidor falam dos mesmos pedidos (1.254.0)", () => {
   it("cada pedido da tela tem quem responda no servidor", async () => {
     const { api } = up();
     const routes = new URL("../rootfs/app/routes/", import.meta.url);
-    const servidor = [new URL("../rootfs/app/server.js", import.meta.url), ...fs.readdirSync(routes).map((name) => new URL(name, routes))].map((file) => fs.readFileSync(file, "utf8")).join("\n");
-    const feitos = new Set();
-    api.call = async (tipo) => {
-      feitos.add(tipo);
+    const server = [new URL("../rootfs/app/server.js", import.meta.url), ...fs.readdirSync(routes).map((name) => new URL(name, routes))].map((file) => fs.readFileSync(file, "utf8")).join("\n");
+    const done = new Set();
+    api.call = async (kind) => {
+      done.add(kind);
       return {};
     };
-    const nomes = Object.getOwnPropertyNames(Api.prototype).filter((n) => !["constructor", "memoriaNow"].includes(n) && /\bthis\.(?:call|meu)\("/.test(String(Api.prototype[n])));
-    for (const n of nomes) await api[n]("calendar.a", "x", {}, {}, {});
-    assert.ok(nomes.length > 80 && feitos.size > 80, `${nomes.length} funções, ${feitos.size} pedidos`);
-    assert.deepEqual([...feitos].filter((t) => !servidor.includes(`case "${t}"`) && !servidor.includes(`"${t}"`)), []);
+    const names = Object.getOwnPropertyNames(Api.prototype).filter((n) => !["constructor", "memoriaNow"].includes(n) && /\bthis\.(?:call|meu)\("/.test(String(Api.prototype[n])));
+    for (const n of names) await api[n]("calendar.a", "x", {}, {}, {});
+    assert.ok(names.length > 80 && done.size > 80, `${names.length} funções, ${done.size} pedidos`);
+    assert.deepEqual([...done].filter((t) => !server.includes(`case "${t}"`) && !server.includes(`"${t}"`)), []);
   });
   it("os Anexos: os caminhos, o nome do arquivo e o erro que o servidor manda", async () => {
     const { api } = up();
-    const pedidos = [];
-    let resposta = { ok: true, status: 200, json: async () => ({ feito: true }) };
+    const requests = [];
+    let response = { ok: true, status: 200, json: async () => ({ feito: true }) };
     globalThis.fetch = async (url, init = {}) => {
-      pedidos.push([init.method || "GET", String(url).split("/xyz/")[1], init.headers ? init.headers["x-file-name"] : undefined]);
-      return resposta;
+      requests.push([init.method || "GET", String(url).split("/xyz/")[1], init.headers ? init.headers["x-file-name"] : undefined]);
+      return response;
     };
     const a = { hash: "h1", id: "a1" };
     assert.deepEqual(await api.anexos("calendar.a|u1"), { feito: true });
@@ -545,19 +545,19 @@ describe("api: a tela e o servidor falam dos mesmos pedidos (1.254.0)", () => {
     await api.apagarAnexo(a);
     await api.lerAnexo(a);
     await api.anexoNotebook(a);
-    const lista = "api/anexos?chave=calendar.a%7Cu1";
-    assert.deepEqual(pedidos, [
-      ["GET", lista, undefined],
-      ["POST", lista, "nota%20fiscal.pdf"],
-      ["POST", lista, ""],
+    const itemList = "api/anexos?chave=calendar.a%7Cu1";
+    assert.deepEqual(requests, [
+      ["GET", itemList, undefined],
+      ["POST", itemList, "nota%20fiscal.pdf"],
+      ["POST", itemList, ""],
       ["DELETE", "api/anexos/h1/a1", undefined],
       ["POST", "api/anexos/h1/a1/ler", undefined],
       ["POST", "api/anexos/h1/a1/notebook", undefined],
     ]);
-    assert.equal(api.anexoUrl(a), "https://casa.example/api/hassio_ingress/xyz/api/anexos/h1/a1");
-    resposta = { ok: false, status: 409, json: async () => ({ error: "Cabem 20 arquivos.", code: "cheio" }) };
+    assert.equal(api.attachmentUrl(a), "https://casa.example/api/hassio_ingress/xyz/api/anexos/h1/a1");
+    response = { ok: false, status: 409, json: async () => ({ error: "Cabem 20 arquivos.", code: "cheio" }) };
     await assert.rejects(api.anexos("x"), { message: "Cabem 20 arquivos.", code: "cheio" });
-    resposta = { ok: false, status: 502, json: async () => JSON.parse("<html>") };
+    response = { ok: false, status: 502, json: async () => JSON.parse("<html>") };
     await assert.rejects(api.anexos("x"), /Erro 502/);
   });
 });

@@ -1,12 +1,12 @@
 // As telas, as abas, o Voltar do celular e as janelas que abrem e fecham. Mixed into <memoria-app>.
-import { campoRecusado } from "../shared/phone-keyboard.js";
+import { rejectedField } from "../shared/phone-keyboard.js";
 import { swipeStart, swipeEnd, slideIn } from "../shared/swipe.js";
 import { chatFresh } from "../shared/chat.js";
 import { IN_MORE } from "./keys.js";
 import { NavigationBase } from "../shared/navigation.js";
 
 // As linhas do Mais que são também uma linha da barra lateral (_renderSide); com ela à vista, ficam só lá
-const NA_LATERAL = ["/graficos", "/relatorio"];
+const IN_SIDEBAR = ["/graficos", "/relatorio"];
 
 export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
   // ------------------------------------------------------------ navigation
@@ -29,14 +29,14 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
   }
 
   /** As telas do Mais e as abas das Configurações pelo nome, para o open-path.js. */
-  _mapaTelas() {
+  _screenMap() {
     return {
       telas: [...(this._catsOn() ? [["/categorias", "Categorias"]] : []), ["/graficos", "Gráficos"], ["/relatorio", "Relatório"], ["/config", "Configurações"], ["/sobre", "Sobre"]],
       abas: this._configTabs(),
       config: "/config",
-      abre: async (tela, aba) => {
+      abre: async (screen, tab) => {
         if (this._fullOn()) await this._setFull(false);
-        await this._go(aba ? this._configPath(aba) : tela);
+        await this._go(tab ? this._configPath(tab) : screen);
         await this.updateComplete;
       },
       raiz: () => this.renderRoot,
@@ -47,7 +47,7 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
 
   async _go(path, replace = false, extra = null) {
     if (this._sheet) this._closeSheet();
-    this._buscaSaiu(); // A busca é da tela de onde se saiu
+    this._searchLeft(); // A busca é da tela de onde se saiu
     // Let the sheet's history entry go first, so Back never lands on a stale screen.
     if (this._popping) await this._popping;
     // Saindo do Agora espiando outro horário, a entrada do espiar vira a da tela nova (não sobra no caminho da volta)
@@ -102,7 +102,7 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
   }
 
   /** O cursor no Procurar da tela, se ela tem um. */
-  _focaBusca() {
+  _focusSearch() {
     const c = [...this.renderRoot.querySelectorAll("main input[type=search]")].find((i) => i.offsetWidth);
     if (c) {
       c.focus();
@@ -144,9 +144,9 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
   }
 
   _onPopState() {
-    if (this._outroPop()) return; // A janela de outro app fecha por ela
-    this._sobra = false; // A entrada que sobrou da câmera saiu (o Voltar na escolha da foto)
-    if (this._foto && !(history.state && history.state.rvFoto)) return this._fechaFoto(true); // o Voltar fecha só a foto
+    if (this._otherPop()) return; // A janela de outro app fecha por ela
+    this._leftover = false; // A entrada que sobrou da câmera saiu (o Voltar na escolha da foto)
+    if (this._foto && !(history.state && history.state.rvFoto)) return this._closesPhoto(true); // o Voltar fecha só a foto
     // o PADROES.md: a gravação e o menu do clipe (ou as perguntas prontas) da Conversa têm a entrada deles (_overSync); o Voltar que a tira só para
     // a gravação ou fecha o menu, e a janela continua aberta
     if (this._overPop) {
@@ -155,10 +155,10 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
       return;
     }
     // Saiu a entrada do passo da Nova folha (o Colar mensagem, o Falar, as fotos): volta para as opções
-    if (this._passo && !(history.state && history.state.rvStep)) {
-      this._passo = false;
+    if (this._step && !(history.state && history.state.rvStep)) {
+      this._step = false;
       if (this._sheet === "new" && history.state && history.state.rvSheet && !this._cam) {
-        if (this._sair) return this._sairDescartar(); // o Voltar com a pergunta aberta fecha sem salvar, como nas outras janelas
+        if (this._leaving) return this._leaveDiscard(); // o Voltar com a pergunta aberta fecha sem salvar, como nas outras janelas
         this._stopVoice();
         this._importToken = 0;
         this._setForm({ step: "pick", error: null, note: null, rec: "off" });
@@ -167,17 +167,17 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
       }
     }
     if (this._sheet && history.state && history.state.rvSheet && !history.state.rvOver && !this._cam && this._overWant()) {
-      const voz = !!this._rec;
-      if (voz) this._stopVoice();
+      const speechVoice = !!this._rec;
+      if (speechVoice) this._stopVoice();
       if (this._chatRec) this._chatMicCancel();
       chatFresh();
-      if (voz && this._form && this._form.step === "voice") this._setForm({ rec: "off" });
+      if (speechVoice && this._form && this._form.step === "voice") this._setForm({ rec: "off" });
       this.requestUpdate();
       for (const done of [...(this._popWaiters || [])]) done();
       return;
     }
     // O Voltar numa janela com mudança
-    if (this._sheet && !this._parentSheet && (this._guardaPula || !(history.state && history.state.rvSheet)) && !this._cam && this._guardaPop()) {
+    if (this._sheet && !this._parentSheet && (this._guardaPula || !(history.state && history.state.rvSheet)) && !this._cam && this._storesPop()) {
       for (const done of [...(this._popWaiters || [])]) done();
       return;
     }
@@ -208,7 +208,7 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
       // An old history entry can point to a block deleted since then.
       if (v.name === "block" && this._data && !this._block(v.id)) this._go("/blocos", true);
       else this._enterView();
-      if (v.name === "search") this._folhasNoLugar();
+      if (v.name === "search") this._sheetsInPlace();
     }
     for (const done of [...(this._popWaiters || [])]) done();
     // a tab of the bar tapped on a screen of Mais: once back on the menu, the tab in its place
@@ -223,14 +223,14 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
     this._stopVoice();
     if (this._sheet === "chat") this._chatStop();
     const sub = !!this._parentSheet;
-    const passo = !!(history.state && history.state.rvStep);
+    const step = !!(history.state && history.state.rvStep);
     this._parentSheet = null;
-    this._passo = false;
+    this._step = false;
     this._sheet = null;
     this._form = null;
-    const sobra = this._sobra && !passo;
-    this._sobra = false;
-    return this._popEntry("rvSheet", (sub ? 2 : 1) + (passo || sobra ? 1 : 0) + (history.state && history.state.rvOver ? 1 : 0)); // the entry of the microphone or the clip too
+    const leftover = this._leftover && !step;
+    this._leftover = false;
+    return this._popEntry("rvSheet", (sub ? 2 : 1) + (step || leftover ? 1 : 0) + (history.state && history.state.rvOver ? 1 : 0)); // the entry of the microphone or the clip too
   }
 
   /** A window opened from another one (a confirmation): Back, the X and Cancelar return to that one. */
@@ -249,29 +249,29 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
   /** The X, Cancelar, a tap outside and Esc: back to the window under this one, or closed. */
   _sheetBack() {
     if (this._parentSheet && history.state && history.state.rvSub) history.back();
-    else this._fechar(); // Com mudança, a pergunta
+    else this._requestClose(); // Com mudança, a pergunta
   }
 
-  /** As janelas com Salvar e o que salva cada uma (o GuardaMixin pergunta antes de fechar sem salvar). */
-  _guardaSalvar(sheet) {
-    return { block: "_saveBlockSheet", category: "_saveCategorySheet", bulk: "_applyBulk", pagemenu: "_savePageMenu", new: "_salvarNova", wifi: "_salvaWifi" }[sheet] || null;
+  /** As janelas com Salvar e o que salva cada uma (o StoreMixin pergunta antes de fechar sem salvar). */
+  _storeSave(sheet) {
+    return { block: "_saveBlockSheet", category: "_saveCategorySheet", bulk: "_applyBulk", pagemenu: "_savePageMenu", new: "_saveNew", wifi: "_saveWifiCfg" }[sheet] || null;
   }
 
   /** Na Nova folha, a mudança é o texto (o colado, o que a IA leu, o escrito); o bloco e as fotos, não. */
-  _mudou() {
-    return this._sheet === "new" ? !!this._guarda && !!this._textoDaNova().trim() : super._mudou();
+  _hasChanged() {
+    return this._sheet === "new" ? !!this._stores && !!this._newText().trim() : super._hasChanged();
   }
 
   /** O texto da Nova folha no passo em que ela está: o já lido pela IA e corrigido ou, sem ele, o colado. */
-  _textoDaNova() {
+  _newText() {
     const { result, text } = this._form || {};
     return result || text || "";
   }
 
   /** O Salvar da pergunta, ao fechar a Nova folha: a folha, no bloco escolhido. */
-  _salvarNova() {
+  _saveNew() {
     this._importToken = 0; // a leitura que ainda vinha não vale mais
-    return this._createFromText(this._textoDaNova());
+    return this._createFromText(this._newText());
   }
 
   _openConfirm(form) {
@@ -279,7 +279,7 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
   }
 
   _setForm(changes) {
-    if (this._falta && this._falta in changes) this._falta = ""; // escreveu: sai o vermelho
+    if (this._missing && this._missing in changes) this._missing = ""; // escreveu: sai o vermelho
     this._form = { ...this._form, ...changes };
   }
 
@@ -287,10 +287,10 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
    * O Salvar recusou o campo vazio (o data-obrigatorio dele); a borda vermelha (aria-invalid, até a pessoa escrever) e, no computador, o foco nele;
    * no celular, nunca o foco: só a rolagem até ele, quando está fora da tela.
    */
-  async _recusar(campo) {
-    this._falta = campo;
+  async _refuse(field) {
+    this._missing = field;
     await this.updateComplete;
-    campoRecusado(this.renderRoot && this.renderRoot.querySelector(`.sheet [data-obrigatorio="${campo}"]`));
+    rejectedField(this.renderRoot && this.renderRoot.querySelector(`.sheet [data-obrigatorio="${field}"]`));
   }
 
   _openAiSettings() {
@@ -322,7 +322,7 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
 
   /**
    * The rows of the menu Mais, in order: Categorias, Relatório, Configurações and, last, Sobre. With the sidebar on screen, without the ones that
-   * are a line of it (NA_LATERAL: the Relatório); on the phone, all of them.
+   * are a line of it (IN_SIDEBAR: the Relatório); on the phone, all of them.
    */
   _moreRows() {
     const words = this._configTabs().map((t) => t[3]);
@@ -336,7 +336,7 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
       ["/relatorio", "clipboard-list", "Relatório", "Os blocos e as folhas, para imprimir ou salvar em PDF."],
       ["/config", "settings-2", "Configurações", cfg[0].toUpperCase() + cfg.slice(1)],
       ["/sobre", "info", "Sobre", "CorrerIA Code, os módulos e o GitHub."],
-    ].filter(([path]) => !(side && NA_LATERAL.includes(path)));
+    ].filter(([path]) => !(side && IN_SIDEBAR.includes(path)));
   }
 
   /** A screen of Mais opened from its menu (Back returns to the menu). */

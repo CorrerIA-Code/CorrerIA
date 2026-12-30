@@ -9,11 +9,11 @@ if APP not in sys.path:
 from shared import release_notes  # noqa: E402
 
 
-class TestVersao(unittest.TestCase):
+class TestVersion(unittest.TestCase):
     def test_o_deste_app_comeca_pela_versao_que_esta_rodando(self):
         with open(os.path.join(os.path.dirname(APP), "config.yaml"), encoding="utf-8") as f:
-            versao = next(x.split(":", 1)[1].strip().strip('"') for x in f if x.startswith("version:"))
-        self.assertEqual(release_notes.ler()[0]["versao"], versao)
+            version = next(x.split(":", 1)[1].strip().strip('"') for x in f if x.startswith("version:"))
+        self.assertEqual(release_notes.read()[0]["versao"], version)
 
 
 if __name__ == "__main__":

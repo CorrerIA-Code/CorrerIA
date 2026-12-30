@@ -141,7 +141,7 @@ describe("rooms: on the screen", () => {
     assert.deepEqual([p._form.rooms, p._form.room, p._formRooms(p._form)], [[], null, []]);
   });
   // the class of the button Todos ("on" when lit), found in the template
-  const todosOn = (v) => {
+  const allOn = (v) => {
     const find = (x) => {
       if (!x || typeof x !== "object") return null;
       if (Array.isArray(x)) return x.map(find).find((y) => y != null) ?? null;
@@ -156,14 +156,14 @@ describe("rooms: on the screen", () => {
     click(p._renderRoomField(p._form), "Todos");
     assert.deepEqual([p._form.rooms, p._form.room], [["cozinha", "quarto"], "cozinha"]);
     assert.equal(p._allRooms(p._form.rooms), true);
-    assert.equal(todosOn(p._renderRoomField(p._form)), true, "Todos lit");
+    assert.equal(allOn(p._renderRoomField(p._form)), true, "Todos lit");
     assert.match(JSON.stringify(p._renderEquipField(p._form)), /Procurar equipamento/, "the equipment search is the whole house");
     click(p._renderRoomField(p._form), "Todos");
     assert.deepEqual([p._form.rooms, p._form.room], [[], null]);
     assert.equal(text(p._renderRoomTag("todo.casa", { summary: "A" })), "Todos os cômodos");
     assert.equal(text(p._renderRoomTag("todo.casa", { summary: "B" })), "Quarto de hóspedes com um nome bem comprido");
     p._form = { room: null, equips: ["geladeira", "ar"] };
-    assert.equal(todosOn(p._renderRoomField(p._form)), false, "locked by the equipments: Todos stays off");
+    assert.equal(allOn(p._renderRoomField(p._form)), false, "locked by the equipments: Todos stays off");
   });
   it("with equipment the room is locked: the rooms of the items, marked, and the chips do nothing", () => {
     const p = panel();
@@ -222,7 +222,7 @@ describe("rooms: on the screen", () => {
 
 describe("rooms: Casa ou Bens (2.62.0)", () => {
   // the area Bens of the InventarIA (house, car: outside the house) comes as a room with tipo "bens", the last one
-  const BENS = () => {
+  const ASSETS = () => {
     const r = ROOMS();
     r.comodos.push({ id: "bens", nome: "Bens", tipo: "bens" });
     r.itens.push({ id: "carro", nome: "Carro", zona: "", comodo: "bens" }, { id: "moto", nome: "Moto", zona: "", comodo: "bens" });
@@ -232,10 +232,10 @@ describe("rooms: Casa ou Bens (2.62.0)", () => {
   it("without the area Bens: no choice, as before", () => {
     const p = panel();
     assert.doesNotMatch(text(p._renderRoomField({})), /Casa.*Bens/);
-    assert.equal(p._bensId(), null);
+    assert.equal(p._assetsId(), null);
   });
   it("Casa first: the rooms of the house only (no Bens chip), Todos is the house; the equipment of the house", () => {
-    const p = panel(BENS());
+    const p = panel(ASSETS());
     p._form = { room: null, rooms: [], equips: [] };
     // Nenhum comes first and is where a new item starts: no rooms and no equipment until Casa or Bens
     let f = p._renderRoomField(p._form);
@@ -254,7 +254,7 @@ describe("rooms: Casa ou Bens (2.62.0)", () => {
     assert.deepEqual(p._equipItems(p._form).map((i) => i.id), ["geladeira", "ar", "escada"], "no bens among the equipment");
   });
   it("Bens: no rooms; the bens to pick (Bem), and the task goes to the area Bens", () => {
-    const p = panel(BENS());
+    const p = panel(ASSETS());
     p._form = { room: "cozinha", rooms: ["cozinha"], equips: ["geladeira"] };
     click(p._renderRoomField(p._form), "Bens");
     assert.deepEqual([p._form.where, p._form.rooms, p._form.equips], ["bens", ["bens"], []], "the equipment of the house goes");
@@ -275,9 +275,9 @@ describe("rooms: Casa ou Bens (2.62.0)", () => {
     assert.equal(text(p._renderRoomField(p._form)), "Onde Nenhum Casa Bens");
     assert.equal(text(p._renderEquipField(p._form)), "");
     assert.deepEqual(p._formRooms(p._form), [], "nothing saved");
-    const antes = { ...p._form };
+    const before = { ...p._form };
     click(p._renderWhere(p._form), "Nenhum");
-    assert.deepEqual(p._form, antes, "the one that is on does nothing");
+    assert.deepEqual(p._form, before, "the one that is on does nothing");
   });
   it("2.79.0: without the area Bens (or with Usar bens off) there is no Nenhum, Casa ou Bens: the fields as before", () => {
     const p = panel();
@@ -286,23 +286,23 @@ describe("rooms: Casa ou Bens (2.62.0)", () => {
     assert.equal(text(p._renderWhere(p._form)), "");
     assert.match(text(p._renderRoomField(p._form)), /^Cômodo Nenhum Todos Cozinha/);
     assert.match(text(p._renderEquipField(p._form)), /^Equipamento/);
-    const off = panel({ ...BENS(), on: false, equips_on: false });
+    const off = panel({ ...ASSETS(), on: false, equips_on: false });
     assert.equal(off._whereOf({}), "casa", "rooms and equipment off: nothing to choose");
     assert.equal(text(off._renderWhere({})), "");
   });
   it("a task already in Bens opens in Bens; its tag says Bens", () => {
-    const p = panel(BENS());
-    assert.equal(p._inBens({ rooms: ["bens"] }), true);
-    assert.equal(p._inBens({ equips: ["moto"] }), true);
-    assert.equal(p._inBens({ rooms: ["cozinha"] }), false);
+    const p = panel(ASSETS());
+    assert.equal(p._inAssets({ rooms: ["bens"] }), true);
+    assert.equal(p._inAssets({ equips: ["moto"] }), true);
+    assert.equal(p._inAssets({ rooms: ["cozinha"] }), false);
     assert.equal(text(p._renderRoomTag("todo.casa", { summary: "Revisar carro" })), "Bens");
   });
   it("2.102.0: only Usar bens (no rooms, no equipment): Nenhum or Bens, and the bens to pick", () => {
-    const r = { ...BENS(), on: false, equips_on: false, bens_on: true };
+    const r = { ...ASSETS(), on: false, equips_on: false, bens_on: true };
     r.itens = r.itens.filter((i) => i.comodo === "bens"); // the server sends only the bens
     const p = panel(r);
     p._form = { equips: [] };
-    assert.equal(p._soBens(), true);
+    assert.equal(p._assetsOnly(), true);
     assert.equal(text(p._renderRoomField(p._form)), "Onde Nenhum Bens");
     assert.equal(text(p._renderEquipField(p._form)), "", "Nenhum: no bem to pick");
     click(p._renderRoomField(p._form), "Bens");
@@ -321,7 +321,7 @@ describe("rooms: Casa ou Bens (2.62.0)", () => {
     assert.match(text(q._renderRoomsPanel()), /Usar bens O InventarIA não usa bens\./);
   });
   it("only equipment on (rooms off): the choice still splits the equipment", () => {
-    const p = panel({ ...BENS(), on: false });
+    const p = panel({ ...ASSETS(), on: false });
     p._form = { equips: [] };
     assert.equal(text(p._renderRoomField(p._form)), "Onde Nenhum Casa Bens");
     click(p._renderRoomField(p._form), "Bens");
@@ -348,7 +348,7 @@ describe("rooms: Mais › Configurações › Integrações › InventarIA", () 
     p0._app_ = { rooms_on: true, equips_on: true };
     assert.match(text(p0._renderRoomsPanel()), /Usar bens O InventarIA não usa bens\./, "the rooms of the test come without the area");
     const calls = [];
-    const com = (prefs, r) => {
+    const with_ = (prefs, r) => {
       const p = panel(r);
       p._app_ = prefs;
       p._saveAppPrefs = async (c) => calls.push(c);
@@ -357,12 +357,12 @@ describe("rooms: Mais › Configurações › Integrações › InventarIA", () 
     };
     const r = { ...ROOMS(), comodos: [...ROOMS().comodos, { id: "bens", nome: "Bens", tipo: "bens" }], bens: true };
     // Off at first
-    let p = com({ rooms_on: true, equips_on: true }, { ...ROOMS(), bens: true });
+    let p = with_({ rooms_on: true, equips_on: true }, { ...ROOMS(), bens: true });
     let f = p._renderRoomsPanel();
     assert.match(text(f), /Usar bens Cada item pode ser de um bem, como a casa ou o carro\./);
     await fire(f, "Usar bens", "change", { target: { checked: true } });
     assert.deepEqual(calls.splice(0), [{ bens_on: true }, "refresh"], "on: kept as true");
-    p = com({ rooms_on: true, equips_on: true, bens_on: true }, r);
+    p = with_({ rooms_on: true, equips_on: true, bens_on: true }, r);
     f = p._renderRoomsPanel();
     assert.match(text(f), /Usar equipamentos Cada item pode ser de um equipamento ou móvel[^.]*\. Usar bens Cada item pode ser de um bem, como a casa ou o carro\./);
     const st = (v) => {
@@ -373,19 +373,19 @@ describe("rooms: Mais › Configurações › Integrações › InventarIA", () 
     await fire(f, "Usar bens", "change", { target: { checked: false } });
     assert.deepEqual(calls.splice(0), [{ bens_on: null }, "refresh"], "off: the default again, and the InventarIA is read again");
     // off: the server leaves the area out (r.bens still says the InventarIA has it)
-    p = com({ rooms_on: true, bens_on: false }, { ...ROOMS(), bens: true });
+    p = with_({ rooms_on: true, bens_on: false }, { ...ROOMS(), bens: true });
     f = p._renderRoomsPanel();
     assert.match(text(f), /Usar bens Cada item pode ser de um bem, como a casa ou o carro\./);
     assert.deepEqual(st(f), [false, false]);
     await fire(f, "Usar bens", "change", { target: { checked: true } });
     assert.deepEqual(calls.splice(0), [{ bens_on: true }, "refresh"], "on again");
-    assert.equal(p._bensId(), null, "off: no area Bens here");
+    assert.equal(p._assetsId(), null, "off: no area Bens here");
     // the InventarIA with its Usar bens off sends no area: the switch is locked and says why
-    p = com({ equips_on: true }, ROOMS());
+    p = with_({ equips_on: true }, ROOMS());
     f = p._renderRoomsPanel();
     assert.match(text(f), /Usar bens O InventarIA não usa bens\./);
     assert.deepEqual(st(f), [false, true]);
-    assert.match(text(com({ rooms_on: true }, { ...ROOMS(), encontrado: false, comodos: [], itens: [] })._renderRoomsPanel()), /Usar bens Cada item pode ser de um bem, como a casa ou o carro\./, "no InventarIA: just off");
+    assert.match(text(with_({ rooms_on: true }, { ...ROOMS(), encontrado: false, comodos: [], itens: [] })._renderRoomsPanel()), /Usar bens Cada item pode ser de um bem, como a casa ou o carro\./, "no InventarIA: just off");
   });
   it("on: what came from the InventarIA, or why nothing came", () => {
     const p = panel();
@@ -398,9 +398,9 @@ describe("rooms: Mais › Configurações › Integrações › InventarIA", () 
     empty._app_ = { equips_on: true };
     assert.match(text(empty._renderRoomsPanel()), /Nada cadastrado Cadastre os cômodos e os itens no InventarIA\./);
     // Sem resposta e sem nada lido antes, dizia «Nada cadastrado» e o erro cru
-    const mudo = panel({ comodos: [], itens: [], encontrado: true, erro: "O InventarIA não respondeu. Espere um pouco e tente de novo." });
-    mudo._app_ = { rooms_on: true };
-    assert.match(text(mudo._renderRoomsPanel()), /Não consegui ler o InventarIA O InventarIA não respondeu\. Espere um pouco e tente de novo\. Verificar de novo/);
+    const isMuted = panel({ comodos: [], itens: [], encontrado: true, erro: "O InventarIA não respondeu. Espere um pouco e tente de novo." });
+    isMuted._app_ = { rooms_on: true };
+    assert.match(text(isMuted._renderRoomsPanel()), /Não consegui ler o InventarIA O InventarIA não respondeu\. Espere um pouco e tente de novo\. Verificar de novo/);
     const err = panel({ ...ROOMS(), erro: "O InventarIA não respondeu." });
     err._app_ = { rooms_on: true };
     assert.match(text(err._renderRoomsPanel()), /2 cômodos O InventarIA não respondeu\./);

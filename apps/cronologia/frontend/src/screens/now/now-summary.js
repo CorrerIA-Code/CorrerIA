@@ -1,78 +1,78 @@
 // Agora › a folhinha e o Resumo. A folhinha, o calendário de mesa da casa: a faixa do mês e do ano na cor do app, com as duas argolas; a folha do
 // dia (o número grande e o dia da semana) e, ao lado, o olá e o que ainda falta hoje; sem nada, o carimbo EM DIA; embaixo, as folhas dos próximos
 // dias. No computador, ao lado dela, o cartão Resumo (o _renderHomeFacts do ResolvIA): uma linha por assunto, que leva ao cartão dele; os dois ficam
-// no alto da grade dos cartões (filaDoAgora). Na Tela cheia, nada disso. Mixed into <cronologia-app>.
+// no alto da grade dos cartões (nowQueue). Na Tela cheia, nada disso. Mixed into <cronologia-app>.
 import { html, nothing, unsafeSVG, css } from "../../../vendor/lit-all.min.js";
 import { ICONS } from "../../helpers/icons.js";
 import { greeting, plural, ymd, hm, startOfDay, fromYmd, dayLabel, MONTHS, WEEKDAYS, cap } from "../../helpers/util.js";
 import { formatMoney } from "../../../../rootfs/app/services/kinds.js";
 import { routineLate } from "../routines/labels.js";
-import { proximos } from "../../../../rootfs/app/shared/holidays.js";
+import { upcoming } from "../../../../rootfs/app/shared/holidays.js";
 
 const icon = (name, cls = "") =>
   html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS.calendar)}</svg>`;
 
 /** Até 2 nomes, «e mais N» depois. */
-export const nomes = (lista) => (lista.length > 2 ? `${lista.slice(0, 2).join(", ")} e mais ${lista.length - 2}` : lista.join(", "));
+export const names = (itemList) => (itemList.length > 2 ? `${itemList.slice(0, 2).join(", ")} e mais ${itemList.length - 2}` : itemList.join(", "));
 
 /** Os cartões do Agora que ocupam a largura toda no computador (styles.js, .now-grade); os outros, meia largura. */
-const LARGOS = new Set(["gavisos", "home", "todos"]);
+const WIDE_CARDS = new Set(["gavisos", "home", "todos"]);
 
 /**
  * Os cartões do Agora no computador, na grade em que a folhinha e o Resumo são os dois primeiros. A ordem é a da pessoa, com o primeiro grupo de
  * meia largura antes dos largos que vinham na frente dele: ele começa embaixo da folhinha. solo: um só de meia largura fica na largura toda, e a
  * folhinha e o Resumo, com a mesma altura.
  */
-export function filaDoAgora(ids) {
-  const meia = (id) => !LARGOS.has(id);
-  if (ids.filter(meia).length < 2) return { fila: ids, solo: true };
-  const de = ids.findIndex(meia);
-  let ate = de;
-  while (ate < ids.length && meia(ids[ate])) ate++;
-  return { fila: [...ids.slice(de, ate), ...ids.slice(0, de), ...ids.slice(ate)], solo: false };
+export function nowQueue(ids) {
+  const halfHour = (id) => !WIDE_CARDS.has(id);
+  if (ids.filter(halfHour).length < 2) return { fila: ids, solo: true };
+  const src = ids.findIndex(halfHour);
+  let until = src;
+  while (until < ids.length && halfHour(ids[until])) until++;
+  return { fila: [...ids.slice(src, until), ...ids.slice(0, src), ...ids.slice(until)], solo: false };
 }
 
 /**
  * O que ainda falta hoje, de quem olha: as doses não tomadas (as puladas não contam), as rotinas não feitas e as tarefas
  * com prazo hoje ou atrasadas (nas férias, a casa e as tarefas descansam), e as contas que vencem hoje ou já venceram.
  */
-export function hojeFalta(c, now) {
+export function todayRemaining(c, now) {
   const ix = c._ix();
   const away = c._awayNow();
   const meds = (ix.meds || []).filter((m) => m.state !== "pulado");
-  const medsFalta = meds.filter((m) => !m.taken);
-  const rot = away ? [] : ix.routines || [];
-  const rotFalta = rot.filter((r) => !r.done);
-  const todos = away ? [] : c._todos().items.filter((t) => !t.done && !t.undated && (t.overdue || t.days === 0));
-  const hoje = ymd(startOfDay(now));
-  const abertas = c._billsList().filter((b) => !b.paid);
-  const contas = abertas.filter((b) => b.overdue || b.due <= hoje);
-  const atrasados = [
-    ...medsFalta.filter((m) => m.state === "atrasado").map((m) => ({ nome: m.summary, card: "remedios-hoje" })),
-    ...rotFalta.filter((r) => routineLate(r, now)).map((r) => ({ nome: r.summary, card: "casa" })),
-    ...todos.filter((t) => t.overdue).map((t) => ({ nome: t.summary, card: "tarefas" })),
-    ...contas.filter((b) => b.overdue).map((b) => ({ nome: b.title, card: "contas" })),
+  const medsMissing = meds.filter((m) => !m.taken);
+  const labelText = away ? [] : ix.routines || [];
+  const labelMissing = labelText.filter((r) => !r.done);
+  const allItems = away ? [] : c._all().items.filter((t) => !t.done && !t.undated && (t.overdue || t.days === 0));
+  const today = ymd(startOfDay(now));
+  const openOnes = c._billsList().filter((b) => !b.paid);
+  const accounts = openOnes.filter((b) => b.overdue || b.due <= today);
+  const overdue = [
+    ...medsMissing.filter((m) => m.state === "atrasado").map((m) => ({ nome: m.summary, card: "remedios-hoje" })),
+    ...labelMissing.filter((r) => routineLate(r, now)).map((r) => ({ nome: r.summary, card: "casa" })),
+    ...allItems.filter((t) => t.overdue).map((t) => ({ nome: t.summary, card: "tarefas" })),
+    ...accounts.filter((b) => b.overdue).map((b) => ({ nome: b.title, card: "contas" })),
   ];
-  const acabando = c._acabando().filter((e) => !e.na_lista); // Não é de hoje, mas pede uma compra
-  return { meds, medsFalta, rot, rotFalta, todos, abertas, contas, atrasados, acabando, total: medsFalta.length + rotFalta.length + todos.length + contas.length };
+  const runningOut = c._runningOut().filter((e) => !e.na_lista); // Não é de hoje, mas pede uma compra
+  return { meds, medsFalta: medsMissing, rot: labelText, rotFalta: labelMissing, todos: allItems, abertas: openOnes, contas: accounts, atrasados: overdue, acabando: runningOut, total: medsMissing.length + labelMissing.length + allItems.length + accounts.length };
 }
 
-export const AgoraResumoMixin = (Base) =>
+export const NowSummaryMixin = (Base) =>
   class extends Base {
     /** Na folhinha, o feriado de hoje ou o próximo, em até 7 dias, com o nome; sem nenhum, nada. */
-    _feriadoFolhinha(now) {
+    _holidayCalendar(now) {
       if (this._app("feriados", true) === false) return nothing; // Opções › Feriados desligado
-      const hoje = ymd(startOfDay(now));
-      const f = proximos(hoje, 1)[0];
+      const today = ymd(startOfDay(now));
+      const f = upcoming(today, 1)[0];
       if (!f || (fromYmd(f.data) - startOfDay(now)) / 86400000 > 7) return nothing;
-      const quando = f.data === hoje ? "Hoje é feriado" : `Feriado ${dayLabel(fromYmd(f.data), now, { long: false, cap: false })}`;
-      return html`<div class="fl-feriado">${icon("party-popper")}<span>${quando}: ${f.nome}</span></div>`;
+      const when = f.data === today ? "Hoje é feriado" : `Feriado ${dayLabel(fromYmd(f.data), now, { long: false, cap: false })}`;
+      return html`<div class="fl-feriado">${icon("party-popper")}<span>${when}: ${f.nome}</span></div>`;
     }
 
     /** A folhinha do alto do Agora; antes de o índice chegar, nada (senão diria «em dia» à toa). */
     _renderNowHero(now) {
       if (!this._home) return nothing;
-      const f = hojeFalta(this, now);
+      const f = todayRemaining(this, now);
       const bits = [
         f.medsFalta.length ? plural(f.medsFalta.length, "remédio", "remédios") : "",
         f.rotFalta.length ? plural(f.rotFalta.length, "rotina", "rotinas") : "",
@@ -80,7 +80,7 @@ export const AgoraResumoMixin = (Base) =>
         f.contas.length ? plural(f.contas.length, "conta", "contas") : "",
         f.acabando.length ? plural(f.acabando.length, "remédio acabando", "remédios acabando") : "",
       ].filter(Boolean);
-      const acaba = f.acabando.length;
+      const runsOut = f.acabando.length;
       return html`<div class="folhinha now-hero">
         <div class="fl-topo"><span class="fl-argola" aria-hidden="true"></span><span class="fl-argola" aria-hidden="true"></span><span class="fl-mes">${MONTHS[now.getMonth()]}</span><span class="fl-ano">${now.getFullYear()}</span></div>
         <div class="fl-folha">
@@ -90,13 +90,13 @@ export const AgoraResumoMixin = (Base) =>
             ${f.total
               ? html`<div class="fl-big">${f.total}<small>para hoje${f.atrasados.length ? `, ${plural(f.atrasados.length, "atrasado", "atrasados")}` : ""}</small></div>
                   <div class="fl-sub">${bits.join(" · ")}</div>`
-              : acaba
-              ? html`<div class="fl-big">${acaba}<small>${acaba === 1 ? "remédio acabando" : "remédios acabando"}</small></div>
-                  <div class="fl-sub">${nomes(f.acabando.map((e) => e.nome))}</div>`
+              : runsOut
+              ? html`<div class="fl-big">${runsOut}<small>${runsOut === 1 ? "remédio acabando" : "remédios acabando"}</small></div>
+                  <div class="fl-sub">${names(f.acabando.map((e) => e.nome))}</div>`
               : html`<div class="fl-big">Tudo<small>em dia</small></div>
                   <div class="fl-sub">Nada pendente hoje. Aproveita.</div>`}
-            ${this._feriadoFolhinha(now)}
-            ${f.total || acaba ? nothing : html`<div class="fl-carimbo">EM DIA</div>`}
+            ${this._holidayCalendar(now)}
+            ${f.total || runsOut ? nothing : html`<div class="fl-carimbo">EM DIA</div>`}
           </div>
         </div>
         <div class="fl-baixo" aria-hidden="true"></div>
@@ -105,7 +105,7 @@ export const AgoraResumoMixin = (Base) =>
     }
 
     /** Leva ao cartão do Agora (aberto, se estava fechado: o fechado sempre tem o título que fecha). */
-    _irCartao(id) {
+    _goToCard(id) {
       const el = this.renderRoot.querySelector(`#${id}`);
       if (!el) return;
       if (el.classList.contains("fechada")) this._toggleFold(el.querySelector(":scope > .fold-head"));
@@ -113,42 +113,42 @@ export const AgoraResumoMixin = (Base) =>
     }
 
     /** As linhas do Resumo: cada uma {ic, tom, nome, valor, lado, ir}. */
-    _resumoLinhas(now, { current = null, next = null } = {}) {
-      const f = hojeFalta(this, now);
-      const ir = (id) => () => this._irCartao(id);
+    _summaryRows(now, { current = null, next = null } = {}) {
+      const f = todayRemaining(this, now);
+      const goTo = (id) => () => this._goToCard(id);
       const out = [];
-      if (f.atrasados.length) out.push({ ic: "circle-alert", tom: "late", nome: "Atrasados", valor: nomes(f.atrasados.map((a) => a.nome)), lado: String(f.atrasados.length), ir: ir(f.atrasados[0].card) });
+      if (f.atrasados.length) out.push({ ic: "circle-alert", tom: "late", nome: "Atrasados", valor: names(f.atrasados.map((a) => a.nome)), lado: String(f.atrasados.length), ir: goTo(f.atrasados[0].card) });
       if (current) out.push({ ic: "clock-3", tom: "accent", nome: "Agora", valor: current.summary, lado: `até ${hm(current.end)}`, ir: () => this._openEvent(current) });
       if (next) out.push({ ic: "calendar-clock", tom: "accent", nome: "A seguir", valor: next.summary, lado: hm(next.start), ir: () => this._openEvent(next) });
       if (f.meds.length) {
-        const prox = f.medsFalta[0];
-        const tomados = f.meds.length - f.medsFalta.length;
-        out.push({ ic: "pill", tom: f.medsFalta.some((m) => m.state === "atrasado") ? "late" : "accent", nome: "Remédios", valor: prox ? `${prox.summary}${prox.who ? ` · ${prox.who}` : ""}` : "Todos tomados", lado: `${tomados}/${f.meds.length}`, ir: prox ? ir("remedios-hoje") : null });
+        const nxt = f.medsFalta[0];
+        const taken = f.meds.length - f.medsFalta.length;
+        out.push({ ic: "pill", tom: f.medsFalta.some((m) => m.state === "atrasado") ? "late" : "accent", nome: "Remédios", valor: nxt ? `${nxt.summary}${nxt.who ? ` · ${nxt.who}` : ""}` : "Todos tomados", lado: `${taken}/${f.meds.length}`, ir: nxt ? goTo("remedios-hoje") : null });
       }
-      if (f.acabando.length) out.push({ ic: "package", tom: f.acabando.some((e) => e.dias === 0) ? "late" : "gold", nome: "Acabando", valor: nomes(f.acabando.map((e) => e.nome)), lado: String(f.acabando.length), ir: ir("remedios-hoje") });
+      if (f.acabando.length) out.push({ ic: "package", tom: f.acabando.some((e) => e.dias === 0) ? "late" : "gold", nome: "Acabando", valor: names(f.acabando.map((e) => e.nome)), lado: String(f.acabando.length), ir: goTo("remedios-hoje") });
       if (f.rot.length) {
-        const prox = f.rotFalta[0];
-        out.push({ ic: "spray-can", tom: f.rotFalta.some((r) => routineLate(r, now)) ? "late" : "ok", nome: "Rotinas", valor: prox ? prox.summary : "Tudo feito hoje", lado: `${f.rot.length - f.rotFalta.length}/${f.rot.length}`, ir: prox ? ir("casa") : null });
+        const nxt = f.rotFalta[0];
+        out.push({ ic: "spray-can", tom: f.rotFalta.some((r) => routineLate(r, now)) ? "late" : "ok", nome: "Rotinas", valor: nxt ? nxt.summary : "Tudo feito hoje", lado: `${f.rot.length - f.rotFalta.length}/${f.rot.length}`, ir: nxt ? goTo("casa") : null });
       }
-      if (f.todos.length) out.push({ ic: "list-checks", tom: f.todos.some((t) => t.overdue) ? "late" : "violet", nome: "Tarefas", valor: nomes(f.todos.map((t) => t.summary)), lado: String(f.todos.length), ir: ir("tarefas") });
+      if (f.todos.length) out.push({ ic: "list-checks", tom: f.todos.some((t) => t.overdue) ? "late" : "violet", nome: "Tarefas", valor: names(f.todos.map((t) => t.summary)), lado: String(f.todos.length), ir: goTo("tarefas") });
       if (f.abertas.length) {
         const b = f.abertas[0];
-        const hoje = ymd(startOfDay(now));
-        const quando = b.overdue ? "atrasada" : b.due === hoje ? "vence hoje" : `vence ${dayLabel(fromYmd(b.due), now, { long: false, cap: false })}`;
-        out.push({ ic: "receipt", tom: b.overdue ? "late" : "gold", nome: "Contas", valor: `${b.title} · ${quando}`, lado: b.value != null ? formatMoney(b.value) : String(f.abertas.length), ir: ir("contas") });
+        const today = ymd(startOfDay(now));
+        const when = b.overdue ? "atrasada" : b.due === today ? "vence hoje" : `vence ${dayLabel(fromYmd(b.due), now, { long: false, cap: false })}`;
+        out.push({ ic: "receipt", tom: b.overdue ? "late" : "gold", nome: "Contas", valor: `${b.title} · ${when}`, lado: b.value != null ? formatMoney(b.value) : String(f.abertas.length), ir: goTo("contas") });
       }
       if (!out.length) out.push({ ic: "circle-check", tom: "ok", nome: "Hoje", valor: "Nada pendente", lado: "Em dia", ir: null });
       return out;
     }
 
     /** O cartão Resumo (só no computador, ao lado da folhinha). */
-    _renderNowResumo(now, quando = {}) {
+    _renderNowSummary(now, when = {}) {
       if (!this._home) return nothing;
-      const linhas = this._resumoLinhas(now, quando);
+      const rows = this._summaryRows(now, when);
       return html`<section class="panel home-resumo" id="agora-resumo">
         ${this._panelHead("clipboard-list", "accent", "Resumo")}
         <div class="facts">
-          ${linhas.map(
+          ${rows.map(
             (l) => html`<div class="fact-row ${l.ir ? "go" : ""}" role=${l.ir ? "link" : "group"} tabindex=${l.ir ? "0" : "-1"} @click=${l.ir || nothing} @keydown=${l.ir ? (e) => e.key === "Enter" && !e.isComposing && e.keyCode !== 229 && l.ir() : nothing}>
               <span class="fact-name"><span class="sec-ic ${l.tom}" aria-hidden="true">${icon(l.ic)}</span>${l.nome}</span>
               <span class="fact-value">${l.valor}</span>
@@ -161,7 +161,7 @@ export const AgoraResumoMixin = (Base) =>
   };
 
 // A folhinha (a assinatura da CronologIA no Agora), o lado dela e o Resumo (o do ResolvIA).
-export const agoraResumoStyles = css`
+export const nowSummaryStyles = css`
   .folhinha {
     position: relative;
     margin: 24px 4px 18px;

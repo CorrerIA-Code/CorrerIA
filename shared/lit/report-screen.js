@@ -6,8 +6,8 @@
 
 /** <rel-corpo .html=${"<style>…</style><main>…</main>"}>: a parte do relatório que o servidor fez. */
 // fora do navegador (os testes no Node), uma classe vazia no lugar do HTMLElement
-const Elemento = typeof HTMLElement === "undefined" ? class {} : HTMLElement;
-export class RelCorpo extends Elemento {
+const Element = typeof HTMLElement === "undefined" ? class {} : HTMLElement;
+export class ReportBody extends Element {
   set html(v) {
     const t = String(v == null ? "" : v);
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
@@ -20,7 +20,7 @@ export class RelCorpo extends Elemento {
     return this._html || "";
   }
 }
-if (typeof customElements !== "undefined" && !customElements.get("rel-corpo")) customElements.define("rel-corpo", RelCorpo);
+if (typeof customElements !== "undefined" && !customElements.get("rel-corpo")) customElements.define("rel-corpo", ReportBody);
 
 /**
  * Baixar PDF: o app fica no quadro do Home Assistant, e o app do Home Assistant no Android só baixa o que a página dele
@@ -28,7 +28,7 @@ if (typeof customElements !== "undefined" && !customElements.get("rel-corpo")) c
  * backups dele: um link lá, com download, clicado. Devolve true quando baixou assim; noutra origem (sem o quadro), false,
  * e o link baixa como sempre.
  */
-export function baixarNoTopo(ev) {
+export function downloadAtTop(ev) {
   const a = ev && ev.currentTarget;
   if (!a || !a.href) return false;
   try {
@@ -49,26 +49,26 @@ export function baixarNoTopo(ev) {
 }
 
 /** O nome do arquivo com o dia de hoje: pendencias-2026-12-01.pdf. */
-export function nomeDoDia(prefixo, d = new Date()) {
+export function nameOfDay(prefix, d = new Date()) {
   const p = (n) => String(n).padStart(2, "0");
-  return `${prefixo}-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.pdf`;
+  return `${prefix}-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.pdf`;
 }
 
 /** Os dados que a parte do relatório traz na .relatorio (data-escolhas: as escolhas do alto da tela; data-faltam: os emojis
  *  que o PDF ainda não tem), lidos do texto que o servidor mandou. */
-export function dadosDaParte(texto) {
-  const main = /<(?:main|div)\b[^>]*>/.exec(String(texto || ""));
-  const ler = (k, vazio) => {
+export function partData(text) {
+  const main = /<(?:main|div)\b[^>]*>/.exec(String(text || ""));
+  const read = (k, empty) => {
     const m = main && new RegExp(`\\sdata-${k}="([^"]*)"`).exec(main[0]);
-    if (!m) return vazio;
+    if (!m) return empty;
     const v = m[1].replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
     try {
       return JSON.parse(v);
     } catch {
-      return vazio;
+      return empty;
     }
   };
-  return { escolhas: ler("escolhas", null), faltam: ler("faltam", []) };
+  return { escolhas: read("escolhas", null), faltam: read("faltam", []) };
 }
 
 /**
@@ -76,14 +76,14 @@ export function dadosDaParte(texto) {
  * a transparência), como a página do relatório fazia, e devolve {emoji: os bytes em base64} para mandar a ele. Nada das
  * folhas vai: só como este aparelho desenha cada emoji.
  */
-export function desenharEmojis(faltam) {
+export function drawEmojis(stillMissing) {
   const S = 48;
   const g = {};
   try {
     const c = document.createElement("canvas");
     c.width = c.height = S;
     const x = c.getContext("2d", { willReadFrequently: true });
-    for (const e of faltam || []) {
+    for (const e of stillMissing || []) {
       x.clearRect(0, 0, S, S);
       x.font = '38px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji","Twemoji Mozilla",sans-serif';
       x.textAlign = "center";
@@ -91,9 +91,9 @@ export function desenharEmojis(faltam) {
       x.fillStyle = "#141a22";
       x.fillText(e, S / 2, S / 2 + 2);
       const d = x.getImageData(0, 0, S, S).data;
-      let tem = false;
-      for (let i = 3; i < d.length; i += 4) if (d[i] > 8) { tem = true; break; }
-      if (!tem) continue;
+      let has = false;
+      for (let i = 3; i < d.length; i += 4) if (d[i] > 8) { has = true; break; }
+      if (!has) continue;
       let s = "";
       for (let i = 0; i < d.length; i++) s += String.fromCharCode(d[i]);
       g[e] = btoa(s);

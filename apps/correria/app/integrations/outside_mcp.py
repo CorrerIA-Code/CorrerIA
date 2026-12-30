@@ -11,62 +11,62 @@ from services import config
 import settings
 
 # ---------- Os MCPs de fora (mcp_client.py) ----------
-MCPS = mcp_client.Mcps(lambda: config.ler_config()["mcps"], settings.log, settings.VERSAO)
-_admin_de = {}  # login -> (até quando vale, administra)
-_mcp_apagado = {}
+MCPS = mcp_client.Mcps(lambda: config.load_config()["mcps"], settings.log, settings.VERSION)
+_admin_of = {}  # login -> (até quando vale, administra)
+_mcp_deleted = {}
 
 
-def pedido_de_admin():
+def admin_request():
     """Quem fez este pedido administra a casa? A resposta do Home Assistant vale um minuto; sem ela, não."""
-    login = apps.quem_pede()
-    ate, sim = _admin_de.get(login, (0, False))
-    if time.monotonic() >= ate:
-        sim = bool(admin_only.administra(lambda cmd: ws_ha.perguntar(settings.HA_WS, settings.TOKEN, cmd), login, settings.DEV))
-        _admin_de[login] = (time.monotonic() + 60, sim)
-    return sim
+    login = apps.who_asks()
+    until, yes = _admin_of.get(login, (0, False))
+    if time.monotonic() >= until:
+        yes = bool(admin_only.manages(lambda cmd: ws_ha.ask(settings.HA_WS, settings.TOKEN, cmd), login, settings.DEV))
+        _admin_of[login] = (time.monotonic() + 60, yes)
+    return yes
 
 
 def screen():
     """O cartão Outros MCPs: os cadastrados e os extras ligados na casa que ainda não estão neles."""
-    return {"mcps": MCPS.tela(), "extras": mcp_extras.for_screen(settings.SHARE_DIR, config.ler_config()["mcps"])}
+    return {"mcps": MCPS.screen(), "extras": mcp_extras.for_screen(settings.SHARE_DIR, config.load_config()["mcps"])}
 
 
 def mcps_post(p, c):
-    """Salvar (confere no próprio MCP antes de guardar), ligar um extra, apagar, o Desfazer dele e ler de novo; só quem administra (SO_ADMIN_DAQUI)."""
-    novo = None
+    """Salvar (confere no próprio MCP antes de guardar), ligar um extra, apagar, o Desfazer dele e ler de novo; só quem administra (LOCAL_ADMIN_ONLY)."""
+    new_item = None
     if p == "/api/mcps/extra":
-        p, c = "/api/mcps/salvar", mcp_extras.registration(settings.SHARE_DIR, config.ler_config()["mcps"], c.get("app"))
+        p, c = "/api/mcps/salvar", mcp_extras.registration(settings.SHARE_DIR, config.load_config()["mcps"], c.get("app"))
     if p == "/api/mcps/salvar":
-        lista = config.ler_config()["mcps"]
-        novo = mcp_client.montar(c, lista)
-        antes = next((x for x in lista if x["id"] == novo["id"]), None)
-        if not antes or (antes["url"], antes["token"]) != (novo["url"], novo["token"]) or not (MCPS._estado(novo) or {}).get("ferramentas"):
+        item_list = config.load_config()["mcps"]
+        new_item = mcp_client.build(c, item_list)
+        before = next((x for x in item_list if x["id"] == new_item["id"]), None)
+        if not before or (before["url"], before["token"]) != (new_item["url"], new_item["token"]) or not (MCPS._state(new_item) or {}).get("ferramentas"):
             try:
-                if not MCPS.ler(novo):
+                if not MCPS.read(new_item):
                     raise ValueError("Esse MCP não tem nenhuma ferramenta.")
-            except mcp_client.ErroMcp as e:
+            except mcp_client.McpError as e:
                 raise ValueError(str(e)) from e
     elif p == "/api/mcps/ler":
-        x = next((x for x in config.ler_config()["mcps"] if x["id"] == c.get("id")), None)
+        x = next((x for x in config.load_config()["mcps"] if x["id"] == c.get("id")), None)
         if x:
-            with contextlib.suppress(mcp_client.ErroMcp):  # o erro vai na linha dele
-                MCPS.ler(x)
+            with contextlib.suppress(mcp_client.McpError):  # o erro vai na linha dele
+                MCPS.read(x)
         return screen()
     elif p == "/api/mcps/desfazer":
-        novo = _mcp_apagado.pop("x", None)
-        if not novo:
+        new_item = _mcp_deleted.pop("x", None)
+        if not new_item:
             raise ValueError("Não há o que desfazer.")
     elif p != "/api/mcps/apagar":
         return None
-    with settings.TRAVA:
-        cfg = config.ler_config()
+    with settings.LOCK:
+        cfg = config.load_config()
         xs = cfg["mcps"]
-        if novo:
-            i = next((n for n, y in enumerate(xs) if y["id"] == novo["id"]), None)
-            cfg["mcps"] = [*xs, novo] if i is None else [*xs[:i], novo, *xs[i + 1:]]
+        if new_item:
+            i = next((n for n, y in enumerate(xs) if y["id"] == new_item["id"]), None)
+            cfg["mcps"] = [*xs, new_item] if i is None else [*xs[:i], new_item, *xs[i + 1:]]
         else:
-            _mcp_apagado["x"] = next((x for x in xs if x["id"] == c.get("id")), None)
+            _mcp_deleted["x"] = next((x for x in xs if x["id"] == c.get("id")), None)
             cfg["mcps"] = [x for x in xs if x["id"] != c.get("id")]
-        config.gravar_config(cfg)
-    MCPS.acorda.set()
+        config.write_config(cfg)
+    MCPS.wakes.set()
     return screen()

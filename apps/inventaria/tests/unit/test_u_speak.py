@@ -15,78 +15,78 @@ import unittest.mock as mock
 from _boot import UnitBase, helpers, server as S
 
 PCM = b"\x01\x00" * 16000  # 1 segundo de "áudio"
-LISTA = {"type": "assist_pipeline/pipeline/list"}
+ITEM_LIST = {"type": "assist_pipeline/pipeline/list"}
 
 
-class Resposta:
+class Response:
     """Faz o papel do Handler nas funções r_*: guarda o que seria enviado."""
 
-    def __init__(self, corpo=None):
-        self.corpo = corpo
-        self.enviado = []
+    def __init__(self, body=None):
+        self.body = body
+        self.sent = []
 
     def read_body(self):
-        return self.corpo
+        return self.body
 
     def send_json(self, obj, status=200):
-        self.enviado.append((status, obj))
+        self.sent.append((status, obj))
 
 
-class RoteiroWS:
+class ScriptWS:
     """Um servidor de WebSocket de uma conexão só que segue um roteiro: o que o FakeHA não faz (ping, partes, fechar)."""
 
-    ACEITA = b"HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: x\r\n\r\n"
+    ACCEPTS = b"HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: x\r\n\r\n"
 
-    def __init__(self, roteiro):
-        self.roteiro = roteiro
-        self.pedido = b""
-        self.recebidos = []  # (fin, op, mascarado, dados) de cada quadro que o app mandou
-        self.cliente_fechou = False
-        self.erro = None
-        self.liberar = threading.Event()
+    def __init__(self, itinerary):
+        self.itinerary = itinerary
+        self.request = b""
+        self.received_items = []  # (fin, op, mascarado, dados) de cada quadro que o app mandou
+        self.client_closed = False
+        self.error = None
+        self.release_access = threading.Event()
         self.srv = socket.socket()
         self.srv.bind(("127.0.0.1", 0))
         self.srv.listen(1)
         self.srv.settimeout(5)
         self.url = f"ws://127.0.0.1:{self.srv.getsockname()[1]}/api/websocket"
-        self.thread = threading.Thread(target=self._rodar, daemon=True)
+        self.thread = threading.Thread(target=self._run, daemon=True)
         self.thread.start()
 
-    def _rodar(self):
+    def _run(self):
         try:
             conn, _ = self.srv.accept()
         except OSError as e:
-            self.erro = e
+            self.error = e
             return
         conn.settimeout(5)
         with conn, conn.makefile("rb") as f:
             try:
                 while True:
-                    linha = f.readline()
-                    self.pedido += linha
-                    if linha in (b"\r\n", b"\n", b""):
+                    row = f.readline()
+                    self.request += row
+                    if row in (b"\r\n", b"\n", b""):
                         break
-                conn.sendall(self.ACEITA)
-                self.roteiro(self, conn, f)
-                fim = f.read(2)  # o fechamento do protocolo (o quadro 8) e, depois dele, mais nada
-                self.cliente_fechou = fim[:1] == b"\x88" and len(f.read((fim[1] & 0x7F) + 4)) == 4 and f.read(1) == b""
+                conn.sendall(self.ACCEPTS)
+                self.itinerary(self, conn, f)
+                end = f.read(2)  # o fechamento do protocolo (o quadro 8) e, depois dele, mais nada
+                self.client_closed = end[:1] == b"\x88" and len(f.read((end[1] & 0x7F) + 4)) == 4 and f.read(1) == b""
             except Exception as e:  # noqa: BLE001  o teste confere
-                self.erro = e
+                self.error = e
 
     @staticmethod
-    def quadro(conn, op, dados, fin=True, mascara=None):
-        if isinstance(dados, (dict, list)):
-            dados = json.dumps(dados).encode()
-        n = len(dados)
+    def board(conn, op, data, fin=True, mask=None):
+        if isinstance(data, (dict, list)):
+            data = json.dumps(data).encode()
+        n = len(data)
         b0 = (0x80 if fin else 0) | op
-        m = 0x80 if mascara else 0
+        m = 0x80 if mask else 0
         head = bytes([b0, m | n]) if n < 126 else (bytes([b0, m | 126]) + struct.pack(">H", n) if n < 65536 else bytes([b0, m | 127]) + struct.pack(">Q", n))
-        if mascara:
-            head += mascara
-            dados = bytes(b ^ mascara[i % 4] for i, b in enumerate(dados))
-        conn.sendall(head + dados)
+        if mask:
+            head += mask
+            data = bytes(b ^ mask[i % 4] for i, b in enumerate(data))
+        conn.sendall(head + data)
 
-    def ler(self, f):
+    def read(self, f):
         h = f.read(2)
         if len(h) < 2:
             raise EOFError("o app fechou")
@@ -96,30 +96,30 @@ class RoteiroWS:
         elif n == 127:
             n = struct.unpack(">Q", f.read(8))[0]
         mask = f.read(4) if h[1] & 0x80 else b"\0\0\0\0"
-        dados = bytes(b ^ mask[i % 4] for i, b in enumerate(f.read(n)))
-        self.recebidos.append((bool(h[0] & 0x80), h[0] & 0x0F, bool(h[1] & 0x80), dados))
-        return dados
+        data = bytes(b ^ mask[i % 4] for i, b in enumerate(f.read(n)))
+        self.received_items.append((bool(h[0] & 0x80), h[0] & 0x0F, bool(h[1] & 0x80), data))
+        return data
 
-    def ler_json(self, f):
-        return json.loads(self.ler(f))
+    def read_json(self, f):
+        return json.loads(self.read(f))
 
-    def entrar(self, conn, f):
+    def enter(self, conn, f):
         """auth_required, auth, auth_ok; devolve o comando que o app mandou."""
-        self.quadro(conn, 1, {"type": "auth_required"})
-        self.ler_json(f)
-        self.quadro(conn, 1, {"type": "auth_ok"})
-        return self.ler_json(f)
+        self.board(conn, 1, {"type": "auth_required"})
+        self.read_json(f)
+        self.board(conn, 1, {"type": "auth_ok"})
+        return self.read_json(f)
 
-    def parar(self):
-        self.liberar.set()
+    def stop(self):
+        self.release_access.set()
         self.thread.join(6)
         self.srv.close()
 
 
-class SttFalso:
+class FakeStt:
     """Uma fala para texto que responde sempre o mesmo (status e corpo), para o que o FakeHA não faz."""
 
-    def __init__(self, status, corpo: bytes, tipo="text/plain"):
+    def __init__(self, status, body: bytes, kind="text/plain"):
         class H(BaseHTTPRequestHandler):
             def log_message(self, *a):
                 pass
@@ -127,10 +127,10 @@ class SttFalso:
             def do_POST(self):
                 self.rfile.read(int(self.headers.get("Content-Length") or 0))
                 self.send_response(status)
-                self.send_header("Content-Type", tipo)
-                self.send_header("Content-Length", str(len(corpo)))
+                self.send_header("Content-Type", kind)
+                self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
-                self.wfile.write(corpo)
+                self.wfile.write(body)
 
         self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), H)
         self.httpd.daemon_threads = True
@@ -142,7 +142,7 @@ class SttFalso:
         self.httpd.server_close()
 
 
-CAMPOS_DO_HA = ("token", "states", "pipelines", "stt_text", "stt_status", "stt_result", "ai_reply", "ai_error", "conversation_reply", "ws_fail")
+HA_FIELDS = ("token", "states", "pipelines", "stt_text", "stt_status", "stt_result", "ai_reply", "ai_error", "conversation_reply", "ws_fail")
 
 
 class Base(UnitBase):
@@ -159,10 +159,10 @@ class Base(UnitBase):
         cls = type(self)
         if cls.__dict__.get("_ha") is None:
             cls._ha = helpers.FakeHA(media_root=S.MEDIA_ROOT)
-            cls._padrao = {k: copy.deepcopy(getattr(cls._ha, k)) for k in CAMPOS_DO_HA}
+            cls._default = {k: copy.deepcopy(getattr(cls._ha, k)) for k in HA_FIELDS}
         ha = cls._ha
-        for k in CAMPOS_DO_HA:
-            setattr(ha, k, copy.deepcopy(cls._padrao[k]))
+        for k in HA_FIELDS:
+            setattr(ha, k, copy.deepcopy(cls._default[k]))
         with ha.lock:
             ha.requests.clear()
         for p in (mock.patch.object(S, "SUPERVISOR_TOKEN", ha.token), mock.patch.object(S, "HA_API", ha.api), mock.patch.object(S, "HA_WS", ha.ws)):
@@ -170,16 +170,16 @@ class Base(UnitBase):
             self.addCleanup(p.stop)
         return ha
 
-    def roteiro(self, fn) -> RoteiroWS:
-        ws = RoteiroWS(fn)
-        self.addCleanup(ws.parar)
+    def itinerary(self, fn) -> ScriptWS:
+        ws = ScriptWS(fn)
+        self.addCleanup(ws.stop)
         for p in (mock.patch.object(S, "HA_WS", ws.url), mock.patch.object(S, "SUPERVISOR_TOKEN", "token-do-roteiro")):
             p.start()
             self.addCleanup(p.stop)
         return ws
 
-    def stt_falso(self, status, corpo, **kw) -> SttFalso:
-        stt = SttFalso(status, corpo, **kw)
+    def fake_stt(self, status, body, **kw) -> FakeStt:
+        stt = FakeStt(status, body, **kw)
         self.addCleanup(stt.stop)
         S._voice_cache.update(at=time.time(), value={"engine": "stt.teste", "language": "pt-BR", "name": "Fala de teste", "assistant": ""})
         for p in (mock.patch.object(S, "HA_API", stt.api), mock.patch.object(S, "SUPERVISOR_TOKEN", "token-de-teste")):
@@ -190,29 +190,29 @@ class Base(UnitBase):
 
 # ---------------------------------------------------------------------------- ha_ws com o Home Assistant de mentira
 
-class WebSocketComOHomeAssistant(Base):
+class WebSocketWithHomeAssistant(Base):
     def test_devolve_o_resultado_do_comando(self):
         ha = self.fake_ha()
-        self.assertEqual(S.ha_ws(LISTA), ha.pipelines)
+        self.assertEqual(S.ha_ws(ITEM_LIST), ha.pipelines)
 
     def test_manda_o_comando_com_id_1(self):
         ha = self.fake_ha()
-        S.ha_ws(LISTA)
+        S.ha_ws(ITEM_LIST)
         cmd = [r for r in ha.calls("WS") if r["path"] == "command"][-1]["body"]
         self.assertEqual(cmd, {"id": 1, "type": "assist_pipeline/pipeline/list"})
 
     def test_chave_recusada(self):
         ha = self.fake_ha()
         ha.token = "outra-chave"
-        e = self.assertApiError(502, S.ha_ws, LISTA)
+        e = self.assertApiError(502, S.ha_ws, ITEM_LIST)
         self.assertEqual(e.msg, "O Home Assistant recusou o acesso do módulo.")
-        self.assertFalse(e.recusou)
+        self.assertFalse(e.refused)
         self.assertFalse([r for r in ha.calls("WS") if r["path"] == "command"], "não manda o comando sem entrar")
 
     def test_falha_do_comando_traz_a_mensagem(self):
         ha = self.fake_ha()
         ha.ws_fail = True
-        self.assertTrue(self.assertApiError(502, S.ha_ws, LISTA, msg_part="falhou").recusou, "ele respondeu que não")
+        self.assertTrue(self.assertApiError(502, S.ha_ws, ITEM_LIST, msg_part="falhou").refused, "ele respondeu que não")
 
     def test_comando_desconhecido_traz_a_mensagem_do_home_assistant(self):
         self.fake_ha()
@@ -223,155 +223,155 @@ class WebSocketComOHomeAssistant(Base):
         ha.pipelines = {"preferred_pipeline": None, "pipelines": [{"id": f"p{n}", "name": "Assistente de teste " * 4, "stt_engine": None}
                                                                   for n in range(1500)]}
         self.assertGreater(len(json.dumps(ha.pipelines)), 65536)
-        self.assertEqual(S.ha_ws(LISTA), ha.pipelines)
+        self.assertEqual(S.ha_ws(ITEM_LIST), ha.pipelines)
 
     def test_endereco_que_nao_e_websocket(self):
         ha = self.fake_ha()
         with mock.patch.object(S, "HA_WS", ha.api.replace("http://", "ws://") + "/states"):
-            self.assertApiError(502, S.ha_ws, LISTA, msg_part="não aceitou a conexão")
+            self.assertApiError(502, S.ha_ws, ITEM_LIST, msg_part="não aceitou a conexão")
 
     def test_sem_servidor_da_erro_de_conexao(self):
         with mock.patch.object(S, "HA_WS", f"ws://127.0.0.1:{helpers.free_port()}/api/websocket"), mock.patch.object(S, "SUPERVISOR_TOKEN", "x"):
             with self.assertRaises(OSError):
-                S.ha_ws(LISTA, timeout=2)
+                S.ha_ws(ITEM_LIST, timeout=2)
 
 
 # ---------------------------------------------------------------------------- ha_ws com um roteiro
 
-class WebSocketPeloRoteiro(Base):
+class ScriptedWebSocket(Base):
     @staticmethod
-    def resultado(conn, cmd, res, ws=RoteiroWS):
-        ws.quadro(conn, 1, {"id": cmd["id"], "type": "result", "success": True, "result": res})
+    def result(conn, cmd, res, ws=ScriptWS):
+        ws.board(conn, 1, {"id": cmd["id"], "type": "result", "success": True, "result": res})
 
     def test_pedido_de_conexao_como_o_protocolo_pede(self):
-        def roteiro(ws, conn, f):
-            self.resultado(conn, ws.entrar(conn, f), {})
-        ws = self.roteiro(roteiro)
-        S.ha_ws(LISTA)
-        ws.parar()
-        pedido = ws.pedido.decode()
+        def itinerary(ws, conn, f):
+            self.result(conn, ws.enter(conn, f), {})
+        ws = self.itinerary(itinerary)
+        S.ha_ws(ITEM_LIST)
+        ws.stop()
+        request = ws.request.decode()
         port = ws.url.split(":")[2].split("/")[0]
-        self.assertTrue(pedido.startswith("GET /api/websocket HTTP/1.1\r\n"), pedido)
-        for linha in (f"Host: 127.0.0.1:{port}", "Upgrade: websocket", "Connection: Upgrade", "Sec-WebSocket-Version: 13"):
-            self.assertIn(linha + "\r\n", pedido)
-        self.assertRegex(pedido, r"Sec-WebSocket-Key: [A-Za-z0-9+/]{22}==\r\n", "16 bytes ao acaso, em base64")
+        self.assertTrue(request.startswith("GET /api/websocket HTTP/1.1\r\n"), request)
+        for row in (f"Host: 127.0.0.1:{port}", "Upgrade: websocket", "Connection: Upgrade", "Sec-WebSocket-Version: 13"):
+            self.assertIn(row + "\r\n", request)
+        self.assertRegex(request, r"Sec-WebSocket-Key: [A-Za-z0-9+/]{22}==\r\n", "16 bytes ao acaso, em base64")
 
     def test_quadros_do_app_vao_mascarados_com_a_chave(self):
-        def roteiro(ws, conn, f):
-            self.resultado(conn, ws.entrar(conn, f), {})
-        ws = self.roteiro(roteiro)
-        S.ha_ws(LISTA)
-        ws.parar()
-        self.assertIsNone(ws.erro)
-        self.assertEqual([(fin, op, masc) for fin, op, masc, _ in ws.recebidos], [(True, 1, True), (True, 1, True)])
-        self.assertEqual(json.loads(ws.recebidos[0][3]), {"type": "auth", "access_token": "token-do-roteiro"})
+        def itinerary(ws, conn, f):
+            self.result(conn, ws.enter(conn, f), {})
+        ws = self.itinerary(itinerary)
+        S.ha_ws(ITEM_LIST)
+        ws.stop()
+        self.assertIsNone(ws.error)
+        self.assertEqual([(fin, op, masc) for fin, op, masc, _ in ws.received_items], [(True, 1, True), (True, 1, True)])
+        self.assertEqual(json.loads(ws.received_items[0][3]), {"type": "auth", "access_token": "token-do-roteiro"})
 
     def test_responde_ping_com_pong(self):
-        def roteiro(ws, conn, f):
-            ws.quadro(conn, 9, b"oi")
-            ws.ler(f)
-            self.resultado(conn, ws.entrar(conn, f), {"ok": 1})
-        ws = self.roteiro(roteiro)
-        self.assertEqual(S.ha_ws(LISTA), {"ok": 1})
-        ws.parar()
-        self.assertEqual(ws.recebidos[0][:2] + (ws.recebidos[0][3],), (True, 10, b"oi"), "o pong devolve os mesmos dados")
+        def itinerary(ws, conn, f):
+            ws.board(conn, 9, b"oi")
+            ws.read(f)
+            self.result(conn, ws.enter(conn, f), {"ok": 1})
+        ws = self.itinerary(itinerary)
+        self.assertEqual(S.ha_ws(ITEM_LIST), {"ok": 1})
+        ws.stop()
+        self.assertEqual(ws.received_items[0][:2] + (ws.received_items[0][3],), (True, 10, b"oi"), "o pong devolve os mesmos dados")
 
     def test_ignora_pong_eventos_e_respostas_de_outro_pedido(self):
-        def roteiro(ws, conn, f):
-            cmd = ws.entrar(conn, f)
-            ws.quadro(conn, 10, b"")
-            ws.quadro(conn, 1, {"id": 1, "type": "event", "event": {"x": 1}})
-            ws.quadro(conn, 1, {"id": 2, "type": "result", "success": True, "result": "de outro pedido"})
-            self.resultado(conn, cmd, {"certo": True})
-        self.roteiro(roteiro)
-        self.assertEqual(S.ha_ws(LISTA), {"certo": True})
+        def itinerary(ws, conn, f):
+            cmd = ws.enter(conn, f)
+            ws.board(conn, 10, b"")
+            ws.board(conn, 1, {"id": 1, "type": "event", "event": {"x": 1}})
+            ws.board(conn, 1, {"id": 2, "type": "result", "success": True, "result": "de outro pedido"})
+            self.result(conn, cmd, {"certo": True})
+        self.itinerary(itinerary)
+        self.assertEqual(S.ha_ws(ITEM_LIST), {"certo": True})
 
     def test_junta_mensagem_em_partes(self):
-        def roteiro(ws, conn, f):
-            ws.entrar(conn, f)
+        def itinerary(ws, conn, f):
+            ws.enter(conn, f)
             d = json.dumps({"id": 1, "type": "result", "success": True, "result": {"pipelines": ["a", "b"]}}).encode()
-            ws.quadro(conn, 1, d[:10], fin=False)
-            ws.quadro(conn, 0, d[10:30], fin=False)
-            ws.quadro(conn, 0, d[30:])
-        self.roteiro(roteiro)
-        self.assertEqual(S.ha_ws(LISTA), {"pipelines": ["a", "b"]})
+            ws.board(conn, 1, d[:10], fin=False)
+            ws.board(conn, 0, d[10:30], fin=False)
+            ws.board(conn, 0, d[30:])
+        self.itinerary(itinerary)
+        self.assertEqual(S.ha_ws(ITEM_LIST), {"pipelines": ["a", "b"]})
 
     def test_ping_no_meio_das_partes_nao_perde_o_comeco(self):
-        def roteiro(ws, conn, f):
-            ws.entrar(conn, f)
+        def itinerary(ws, conn, f):
+            ws.enter(conn, f)
             d = json.dumps({"id": 1, "type": "result", "success": True, "result": "inteiro"}).encode()
-            ws.quadro(conn, 1, d[:15], fin=False)
-            ws.quadro(conn, 9, b"p")
-            ws.quadro(conn, 0, d[15:])
-            ws.ler(f)  # o pong
-        ws = self.roteiro(roteiro)
-        self.assertEqual(S.ha_ws(LISTA), "inteiro")
-        ws.parar()
-        self.assertEqual(ws.recebidos[-1][1], 10)
+            ws.board(conn, 1, d[:15], fin=False)
+            ws.board(conn, 9, b"p")
+            ws.board(conn, 0, d[15:])
+            ws.read(f)  # o pong
+        ws = self.itinerary(itinerary)
+        self.assertEqual(S.ha_ws(ITEM_LIST), "inteiro")
+        ws.stop()
+        self.assertEqual(ws.received_items[-1][1], 10)
 
     def test_aceita_quadro_mascarado_do_servidor(self):
-        def roteiro(ws, conn, f):
-            cmd = ws.entrar(conn, f)
-            ws.quadro(conn, 1, {"id": cmd["id"], "type": "result", "success": True, "result": [1, 2]}, mascara=b"\x11\x22\x33\x44")
-        self.roteiro(roteiro)
-        self.assertEqual(S.ha_ws(LISTA), [1, 2])
+        def itinerary(ws, conn, f):
+            cmd = ws.enter(conn, f)
+            ws.board(conn, 1, {"id": cmd["id"], "type": "result", "success": True, "result": [1, 2]}, mask=b"\x11\x22\x33\x44")
+        self.itinerary(itinerary)
+        self.assertEqual(S.ha_ws(ITEM_LIST), [1, 2])
 
     def test_sem_pedido_de_autenticacao_vai_direto_ao_comando(self):
-        def roteiro(ws, conn, f):
-            ws.quadro(conn, 1, {"type": "auth_ok"})
-            self.resultado(conn, ws.ler_json(f), "ok")
-        ws = self.roteiro(roteiro)
-        self.assertEqual(S.ha_ws(LISTA), "ok")
-        ws.parar()
-        self.assertEqual(len(ws.recebidos), 1)
-        self.assertEqual(json.loads(ws.recebidos[0][3])["type"], "assist_pipeline/pipeline/list", "não manda a chave sem ser pedida")
+        def itinerary(ws, conn, f):
+            ws.board(conn, 1, {"type": "auth_ok"})
+            self.result(conn, ws.read_json(f), "ok")
+        ws = self.itinerary(itinerary)
+        self.assertEqual(S.ha_ws(ITEM_LIST), "ok")
+        ws.stop()
+        self.assertEqual(len(ws.received_items), 1)
+        self.assertEqual(json.loads(ws.received_items[0][3])["type"], "assist_pipeline/pipeline/list", "não manda a chave sem ser pedida")
 
     def test_home_assistant_fecha_a_conexao(self):
-        def roteiro(ws, conn, f):
-            ws.quadro(conn, 8, b"\x03\xe8")
-        self.roteiro(roteiro)
-        self.assertApiError(502, S.ha_ws, LISTA, msg_part="fechou a conexão")
+        def itinerary(ws, conn, f):
+            ws.board(conn, 8, b"\x03\xe8")
+        self.itinerary(itinerary)
+        self.assertApiError(502, S.ha_ws, ITEM_LIST, msg_part="fechou a conexão")
 
     def test_conexao_cortada_no_meio(self):
-        def roteiro(ws, conn, f):
-            ws.quadro(conn, 1, {"type": "auth_required"})
-            ws.ler(f)
+        def itinerary(ws, conn, f):
+            ws.board(conn, 1, {"type": "auth_required"})
+            ws.read(f)
             conn.sendall(b"\x81")  # metade de um quadro
             conn.shutdown(socket.SHUT_WR)
-        self.roteiro(roteiro)
-        self.assertApiError(502, S.ha_ws, LISTA, msg_part="fechou a conexão")
+        self.itinerary(itinerary)
+        self.assertApiError(502, S.ha_ws, ITEM_LIST, msg_part="fechou a conexão")
 
     def test_falha_sem_mensagem_usa_o_texto_padrao(self):
-        def roteiro(ws, conn, f):
-            ws.entrar(conn, f)
-            ws.quadro(conn, 1, {"id": 1, "type": "result", "success": False, "error": {}})
-        self.roteiro(roteiro)
-        e = self.assertApiError(502, S.ha_ws, LISTA)
+        def itinerary(ws, conn, f):
+            ws.enter(conn, f)
+            ws.board(conn, 1, {"id": 1, "type": "result", "success": False, "error": {}})
+        self.itinerary(itinerary)
+        e = self.assertApiError(502, S.ha_ws, ITEM_LIST)
         self.assertEqual(e.msg, "O Home Assistant recusou o pedido.")
 
     def test_sem_resposta_esgota_o_tempo(self):
-        def roteiro(ws, conn, f):
-            ws.entrar(conn, f)
-            ws.liberar.wait(5)
-        self.roteiro(roteiro)
+        def itinerary(ws, conn, f):
+            ws.enter(conn, f)
+            ws.release_access.wait(5)
+        self.itinerary(itinerary)
         t0 = time.time()
         with self.assertRaises(OSError):
-            S.ha_ws(LISTA, timeout=0.3)
+            S.ha_ws(ITEM_LIST, timeout=0.3)
         self.assertLess(time.time() - t0, 3)
 
     def test_fecha_a_conexao_depois_da_resposta(self):
-        def roteiro(ws, conn, f):
-            self.resultado(conn, ws.entrar(conn, f), {})
-        ws = self.roteiro(roteiro)
-        S.ha_ws(LISTA)
-        ws.parar()
-        self.assertIsNone(ws.erro)
-        self.assertTrue(ws.cliente_fechou)
+        def itinerary(ws, conn, f):
+            self.result(conn, ws.enter(conn, f), {})
+        ws = self.itinerary(itinerary)
+        S.ha_ws(ITEM_LIST)
+        ws.stop()
+        self.assertIsNone(ws.error)
+        self.assertTrue(ws.client_closed)
 
 
 # ---------------------------------------------------------------------------- falas para texto e idiomas
 
-class FalasParaTexto(Base):
+class SpeechesToText(Base):
     def test_so_entidades_stt_em_ordem_de_nome(self):
         ha = self.fake_ha()
         ha.states.append({"entity_id": "stt.alfa", "state": "unknown", "attributes": {"friendly_name": "alfa local"}})
@@ -399,26 +399,26 @@ class FalasParaTexto(Base):
         self.assertApiError(503, S.stt_entities)
 
 
-class IdiomaDaFala(Base):
-    def idioma(self, langs, reserva="reserva"):
+class SpeechLanguage(Base):
+    def language(self, langs, reserve="reserva"):
         with mock.patch.object(S, "ha_request", return_value=langs if not isinstance(langs, list) else {"languages": langs}):
-            return S.stt_language("stt.teste", reserva)
+            return S.stt_language("stt.teste", reserve)
 
     def test_pt_br_e_o_preferido(self):
-        self.assertEqual(self.idioma(["en-US", "pt-PT", "pt-BR"]), "pt-BR")
+        self.assertEqual(self.language(["en-US", "pt-PT", "pt-BR"]), "pt-BR")
 
     def test_pt_br_escrito_de_outros_jeitos(self):
-        for langs, esperado in ((["en", "pt_BR"], "pt_BR"), (["pt-br", "es"], "pt-br"), (["pt-PT", "pt_BR"], "pt_BR")):
+        for langs, awaited in ((["en", "pt_BR"], "pt_BR"), (["pt-br", "es"], "pt-br"), (["pt-PT", "pt_BR"], "pt_BR")):
             with self.subTest(langs=langs):
-                self.assertEqual(self.idioma(langs), esperado)
+                self.assertEqual(self.language(langs), awaited)
 
     def test_outro_portugues_quando_nao_tem_o_do_brasil(self):
-        for langs, esperado in ((["en", "pt-PT"], "pt-PT"), (["de", "PT"], "PT"), (["en", "pt"], "pt")):
+        for langs, awaited in ((["en", "pt-PT"], "pt-PT"), (["de", "PT"], "PT"), (["en", "pt"], "pt")):
             with self.subTest(langs=langs):
-                self.assertEqual(self.idioma(langs), esperado)
+                self.assertEqual(self.language(langs), awaited)
 
     def test_sem_portugues_usa_o_reserva(self):
-        self.assertEqual(self.idioma(["en-US", "es-ES"], "pt-BR"), "pt-BR")
+        self.assertEqual(self.language(["en-US", "es-ES"], "pt-BR"), "pt-BR")
 
     def test_resposta_sem_lista_de_idiomas_usa_o_reserva(self):
         for resp in (None, {}, {"languages": None}, ["en"], "texto"):
@@ -438,7 +438,7 @@ class IdiomaDaFala(Base):
 
 # ---------------------------------------------------------------------------- qual fala usar
 
-class QualFalaUsar(Base):
+class WhichSpeechToUse(Base):
     def test_preferido_sem_fala_usa_o_primeiro_assistente_com_fala(self):
         ha = self.fake_ha()
         ha.pipelines["preferred_pipeline"] = "sem-fala"
@@ -447,11 +447,11 @@ class QualFalaUsar(Base):
 
     def test_idioma_do_assistente(self):
         ha = self.fake_ha()
-        for pipe, esperado in (({"stt_engine": "stt.faster_whisper", "language": "pt"}, "pt"), ({"stt_engine": "stt.faster_whisper"}, "pt-BR")):
+        for pipe, awaited in (({"stt_engine": "stt.faster_whisper", "language": "pt"}, "pt"), ({"stt_engine": "stt.faster_whisper"}, "pt-BR")):
             with self.subTest(pipe=pipe):
                 ha.pipelines = {"preferred_pipeline": "a", "pipelines": [{"id": "a", "name": "A", **pipe}]}
                 S._voice_cache["at"] = 0
-                self.assertEqual(S.voice_engine()["language"], esperado)
+                self.assertEqual(S.voice_engine()["language"], awaited)
 
     def test_provedor_antigo_tem_nome_legivel(self):
         ha = self.fake_ha()
@@ -502,11 +502,11 @@ class QualFalaUsar(Base):
         """O Home Assistant reiniciando (o Supervisor responde 502): a tela dizia que faltava um assistente de voz."""
         self.fake_ha()
         with mock.patch.object(S, "HA_WS", f"ws://127.0.0.1:{helpers.free_port()}/core/websocket"), \
-                mock.patch.object(S, "stt_entities", side_effect=S.ApiError(502, S.HA_RECUSOU)) as leu:
+                mock.patch.object(S, "stt_entities", side_effect=S.ApiError(502, S.HA_REFUSED)) as has_read:
             st = S.voice_status()
-            self.assertEqual((st["ready"], st["fora"], st["reason"], st["engines"]), (False, True, S.HA_MUDO, []))
+            self.assertEqual((st["ready"], st["fora"], st["reason"], st["engines"]), (False, True, S.HA_MUTE, []))
             self.assertApiError(504, S.voice_text, PCM, msg_part="O Home Assistant não respondeu.")
-            self.assertEqual(leu.call_count, 1, "não espera de novo a cada toque")
+            self.assertEqual(has_read.call_count, 1, "não espera de novo a cada toque")
         self.assertTrue(20 < S._voice_cache["at"] + 60 - time.time() <= 30, "guardado por 30 segundos")
         S._voice_cache["at"] -= 30
         st = S.voice_status()
@@ -532,22 +532,22 @@ class QualFalaUsar(Base):
         ha = self.fake_ha()
         S.voice_status()
         n = len(ha.calls("WS"))
-        h = Resposta()
+        h = Response()
         S.r_voice_status(h, {})
         self.assertEqual(len(ha.calls("WS")), n, "sem ?fresh, usa o que guardou")
         S.r_voice_status(h, {"fresh": "1"})
         self.assertGreater(len(ha.calls("WS")), n)
-        self.assertEqual([(st, obj["ready"]) for st, obj in h.enviado], [(200, True), (200, True)])
+        self.assertEqual([(st, obj["ready"]) for st, obj in h.sent], [(200, True), (200, True)])
 
     def test_trocar_a_fala_escolhida_confere_de_novo(self):
         self.fake_ha()
         self.assertEqual(S.voice_status()["engine"], "stt.home_assistant_cloud")
-        S.r_settings_put(Resposta({"voice_stt": "stt.faster_whisper"}), {})
+        S.r_settings_put(Response({"voice_stt": "stt.faster_whisper"}), {})
         st = S.voice_status()
         self.assertEqual((st["engine"], st["selected"]), ("stt.faster_whisper", "stt.faster_whisper"))
 
 
-class SituacaoDaFala(Base):
+class SpeechStatus(Base):
     def test_pronto_tem_todos_os_campos(self):
         self.fake_ha()
         st = S.voice_status()
@@ -572,7 +572,7 @@ class SituacaoDaFala(Base):
 
 # ---------------------------------------------------------------------------- áudio para texto
 
-class AudioParaTexto(Base):
+class AudioToText(Base):
     def test_exatamente_o_minimo_passa(self):
         ha = self.fake_ha()
         self.assertEqual(S.voice_text(b"\0" * S.VOICE_MIN)["text"], ha.stt_text)
@@ -594,14 +594,14 @@ class AudioParaTexto(Base):
     def test_manda_a_chave_e_o_tipo_do_audio(self):
         ha = self.fake_ha()
         S.voice_text(PCM)
-        nomes = ha.calls("POST", "/core/api/stt/")[-1]["headers"]
-        for nome in ("Authorization", "Content-Type", "Content-Length", "X-Speech-Content"):
-            self.assertIn(nome, nomes)
+        names = ha.calls("POST", "/core/api/stt/")[-1]["headers"]
+        for name in ("Authorization", "Content-Type", "Content-Length", "X-Speech-Content"):
+            self.assertIn(name, names)
 
     def test_chave_recusada_pela_fala_para_texto(self):
-        self.stt_falso(401, b'{"message": "401: Unauthorized"}', tipo="application/json")
+        self.fake_stt(401, b'{"message": "401: Unauthorized"}', kind="application/json")
         e = self.assertApiError(502, S.voice_text, PCM, msg_part="A fala para texto do Home Assistant falhou. Tente de novo.")
-        self.assertIn("401: Unauthorized", e.tecnico)
+        self.assertIn("401: Unauthorized", e.technical)
         self.assertEqual(S._voice_cache["at"], 0.0, "confere de novo qual fala usar")
 
     def test_texto_so_com_espacos_e_nao_entendi(self):
@@ -615,26 +615,26 @@ class AudioParaTexto(Base):
         self.assertEqual(S.voice_text(PCM), {"text": "sofá cinza, dois mil", "engine": "stt.home_assistant_cloud", "name": "Home Assistant Cloud"})
 
     def test_resposta_que_nao_e_json_e_nao_entendi(self):
-        self.stt_falso(200, b"<html>ok</html>", tipo="text/html")
+        self.fake_stt(200, b"<html>ok</html>", kind="text/html")
         self.assertApiError(422, S.voice_text, PCM, msg_part="Não entendi")
 
     def test_sucesso_sem_texto_e_nao_entendi(self):
-        self.stt_falso(200, b'{"result": "success"}', tipo="application/json")
+        self.fake_stt(200, b'{"result": "success"}', kind="application/json")
         self.assertApiError(422, S.voice_text, PCM, msg_part="Não entendi")
 
     def test_detalhe_do_erro_so_no_registro_encurtado_e_em_uma_linha(self):
-        self.stt_falso(500, ("erro   muito\n\ncomprido " * 60).encode())
+        self.fake_stt(500, ("erro   muito\n\ncomprido " * 60).encode())
         with self.assertLogs("inventaria", "INFO") as reg:
             e = self.assertApiError(502, S.voice_text, PCM)
         self.assertEqual(e.msg, "A fala para texto do Home Assistant falhou. Tente de novo.")
-        detalhe = re.search(r"fala para texto \(.*?\): 500 (.*)", reg.output[-1]).group(1)
-        self.assertEqual(len(detalhe), 200)
-        self.assertNotIn("  ", detalhe)
+        detail = re.search(r"fala para texto \(.*?\): 500 (.*)", reg.output[-1]).group(1)
+        self.assertEqual(len(detail), 200)
+        self.assertNotIn("  ", detail)
 
     def test_audio_recusado(self):
         for status in (400, 415):
             with self.subTest(status=status):
-                self.stt_falso(status, b"Unsupported format")
+                self.fake_stt(status, b"Unsupported format")
                 e = self.assertApiError(502, S.voice_text, PCM)
                 self.assertEqual(e.msg, "A fala para texto não aceitou o áudio. Tente de novo.")
 
@@ -649,13 +649,13 @@ class AudioParaTexto(Base):
 
 # ---------------------------------------------------------------------------- itens do que foi dito
 
-class ItensFalados(Base):
+class SpokenItems(Base):
     def setUp(self):
         super().setUp()
         self.ha = self.fake_ha()
         self.ha.ai_reply = lambda kind, payload: '{"room": "", "items": [{"name": "Sofá", "value": 2000}]}'
 
-    def instrucoes(self):
+    def instructions(self):
         return self.ha.calls("POST", "/core/api/services/ai_task")[-1]["body"]["instructions"]
 
     def test_sem_texto_pede_para_preencher(self):
@@ -674,20 +674,20 @@ class ItensFalados(Base):
 
     def test_o_que_foi_dito_vai_nas_instrucoes(self):
         S.ai_from_speech({"text": "  sofá cinza de dois mil  "})
-        instr = self.instrucoes()
+        instr = self.instructions()
         self.assertTrue(instr.endswith("O que a pessoa falou:\nsofá cinza de dois mil"))
         self.assertIn("Cômodos da casa (id = nome):\n- sala = Sala de estar.", instr)
         self.assertEqual(self.ha.calls("POST", "/core/api/services/ai_task")[-1]["body"]["task_name"], "InventarIA: itens falados")
 
     def test_comodo_escolhido_vai_nas_instrucoes(self):
         S.ai_from_speech({"text": "uma batedeira", "room": "cozinha"})
-        instr = self.instrucoes()
+        instr = self.instructions()
         self.assertIn("Cômodo: Cozinha.", instr)
         self.assertIn("Itens já cadastrados neste cômodo: Geladeira frost free inox; Mesa de jantar com 4 cadeiras;", instr, "do mais caro para o mais barato")
 
     def test_comodo_que_nao_existe_e_ignorado(self):
         res = S.ai_from_speech({"text": "uma pá", "room": "garagem"})
-        self.assertNotIn("Cômodo:", self.instrucoes())
+        self.assertNotIn("Cômodo:", self.instructions())
         self.assertEqual(res["room"], "")
 
     def test_item_ja_cadastrado_no_comodo_que_a_ia_entendeu(self):

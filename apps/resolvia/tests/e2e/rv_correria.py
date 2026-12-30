@@ -32,8 +32,8 @@ def tools(method="GET", body=None, key=None):
         return e.code, json.loads(e.read() or b"{}")
 fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, TZ="America/Sao_Paulo"), stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-with open(f"{SP}/rvcr_app.log", "w") as saida:
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_REST_URL=f"http://127.0.0.1:{HA_PORT}/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT, RESOLVIA_URL_INTERNA=f"http://127.0.0.1:{APP_PORT}"), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rvcr_app.log", "w") as exit_:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_REST_URL=f"http://127.0.0.1:{HA_PORT}/api", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT, RESOLVIA_URL_INTERNA=f"http://127.0.0.1:{APP_PORT}"), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
@@ -42,7 +42,7 @@ async def wait_for(fn, label, tries=40):
         await asyncio.sleep(0.25)
     check(False, label)
     return None
-async def open_integracoes(pg):
+async def open_integrations(pg):
     await pg.locator(".tab", has_text="Mais").click(); await pg.wait_for_timeout(300)
     await pg.locator(".more-row", has_text="Configurações").click(); await pg.wait_for_timeout(400)
     await pg.get_by_role("tab", name="Integrações", exact=True).click(); await pg.wait_for_timeout(600)
@@ -56,7 +56,7 @@ async def main():
         pg.set_default_timeout(8000)
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto(f"http://127.0.0.1:{APP_PORT}/?aba=listas"); await pg.wait_for_timeout(2000)
-        await open_integracoes(pg)
+        await open_integrations(pg)
         panel = pg.locator("#correria")
         check(await panel.count() == 1, "Integrações: the CorrerIA card")
         heads = await pg.locator(".panel .mais-head h2").all_inner_texts()
@@ -83,7 +83,7 @@ async def main():
         check(tools(key="errada")[0] == 401, "a wrong key: 401")
         # the list on the screen shows it at once (Home Assistant tells the screen); the card, who used it
         await pg.goto(f"http://127.0.0.1:{APP_PORT}/?aba=listas"); await pg.wait_for_timeout(1500)
-        await open_integracoes(pg)
+        await open_integrations(pg)
         txt = " ".join((await panel.inner_text()).split())
         hm = time.strftime("%H:")
         check("Claude usou hoje às" in txt and hm in txt, f"the last use: {txt}")

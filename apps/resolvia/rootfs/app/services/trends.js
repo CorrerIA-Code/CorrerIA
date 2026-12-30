@@ -1,52 +1,52 @@
 // Os gráficos de tendência, do histórico (data/history.js) e das idades (data/ages.js), os mesmos nos Gráficos (resolvia/historico/get), no
 // Relatório (a página e o PDF) e na ferramenta indicadores do CorrerIA. Só conta: nada aqui lê arquivo nem relógio (o agora vem de fora).
-import { DIA, ymd } from "../data/history.js";
-import { CORES_PESSOAS, corDaPessoa } from "../shared/people-colors.js";
+import { DAY, ymd } from "../data/history.js";
+import { PEOPLE_COLORS, colorOfPerson } from "../shared/people-colors.js";
 
 /** O dia de "2026-12-13" ao meio-dia (sem pular nem repetir dia no horário de verão). */
-const meioDia = (dia) => {
-  const [y, m, d] = dia.split("-").map(Number);
+const noon = (day) => {
+  const [y, m, d] = day.split("-").map(Number);
   return new Date(y, m - 1, d, 12).getTime();
 };
-const somaDias = (dia, n) => ymd(meioDia(dia) + n * DIA);
-const mapa = (x) => (x && typeof x === "object" && !Array.isArray(x) ? x : null);
-const entre = (a, b) => Math.round((meioDia(b) - meioDia(a)) / DIA);
+const sumDays = (day, n) => ymd(noon(day) + n * DAY);
+const mapData = (x) => (x && typeof x === "object" && !Array.isArray(x) ? x : null);
+const between = (a, b) => Math.round((noon(b) - noon(a)) / DAY);
 /** "13/12". */
-export const curto = (dia) => `${Number(dia.slice(8, 10))}/${Number(dia.slice(5, 7))}`;
-const umDois = (n, um, muitos) => `${n} ${n === 1 ? um : muitos}`;
+export const short = (day) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
+const oneTwo = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 /** Os dias de pelo menos 7 dias de histórico para a linha, e 14 para as semanas. */
-export const MIN_LINHA = 7;
-export const MIN_SEMANAS = 14;
-export const SEMANAS = 8;
-export const PESSOAS_DIAS = 28;
-export const FEITAS_DIAS = 30; // O feitas_30_dias de cada pessoa (a Carga por pessoa do CorrerIA)
-export const REPETIDAS_DIAS = 90;
-export const FAIXAS = [
+export const MIN_ROW = 7;
+export const MIN_WEEKS = 14;
+export const WEEKS = 8;
+export const PEOPLE_DAYS = 28;
+export const DONE_DAYS = 30; // O feitas_30_dias de cada pessoa (a Carga por pessoa do CorrerIA)
+export const REPEATED_DAYS = 90;
+export const RANGES = [
   { key: "novas", nome: "Até 7 dias", ate: 7 },
   { key: "meio", nome: "De 8 a 30 dias", ate: 30 },
   { key: "late", nome: "Mais de 30 dias", ate: Infinity },
 ];
 
 /**
- * A cor de cada nome de Concluídas por pessoa, a da família no CronologIA (daCasa: [{nome, cor}]). Quem não tem uma fica com a primeira livre da
+ * A cor de cada nome de Concluídas por pessoa, a da família no CronologIA (ofHome: [{nome, cor}]). Quem não tem uma fica com a primeira livre da
  * paleta, pela ordem dos nomes (passar na frente no gráfico não troca a cor de ninguém). Map nome → id da paleta.
  */
-export function coresDosNomes(nomes, daCasa = []) {
-  const cores = new Map(nomes.map((n) => [n, corDaPessoa(daCasa, n)]));
-  const usadas = new Set([...daCasa.map((p) => p.cor), ...cores.values()]);
+export function nameColors(names, ofHome = []) {
+  const colors = new Map(names.map((n) => [n, colorOfPerson(ofHome, n)]));
+  const used = new Set([...ofHome.map((p) => p.cor), ...colors.values()]);
   let k = 0;
-  for (const n of [...nomes].sort((a, b) => a.localeCompare(b, "pt-BR"))) {
-    if (cores.get(n)) continue;
-    const cor = CORES_PESSOAS.find((c) => !usadas.has(c)) || CORES_PESSOAS[k++ % CORES_PESSOAS.length];
-    usadas.add(cor);
-    cores.set(n, cor);
+  for (const n of [...names].sort((a, b) => a.localeCompare(b, "pt-BR"))) {
+    if (colors.get(n)) continue;
+    const color = PEOPLE_COLORS.find((c) => !used.has(c)) || PEOPLE_COLORS[k++ % PEOPLE_COLORS.length];
+    used.add(color);
+    colors.set(n, color);
   }
-  return cores;
+  return colors;
 }
 
 /** As listas de ids num dia: {p, a, h, c, f, retrato (alguma tem o retrato)}. */
-function doDia(d, ids) {
+function ofDay(d, ids) {
   const out = { p: 0, a: 0, h: 0, c: 0, f: 0, retrato: false };
   if (!d) return out;
   for (const id of ids) {
@@ -69,146 +69,146 @@ function doDia(d, ids) {
  * e idadesInicio (ms: desde quando o app anota as idades); repete: a repetição ligada; pessoas: as da casa, com a cor
  * [{nome, cor}]. Devolve {hoje, inicio, historico (os dias de histórico), atrasadas, semanas, idades, pessoas, repetidas, listas, feitas7, criadas7}.
  */
-export function tendencias({ hist, idades = {}, idadesInicio = 0, ids = [], now = Date.now(), repete = true, pessoas: daCasa = [] }) {
-  const hoje = ymd(now);
-  const dias = (hist && hist.dias) || {};
-  const inicio = (hist && hist.inicio) || hoje;
-  const historico = Math.max(1, entre(inicio, hoje) + 1);
+export function trends({ hist, idades: ages = {}, idadesInicio: startAges = 0, ids = [], now = Date.now(), repete: repeats = true, pessoas: ofHome = [] }) {
+  const today = ymd(now);
+  const days = (hist && hist.dias) || {};
+  const start = (hist && hist.inicio) || today;
+  const historyLog = Math.max(1, between(start, today) + 1);
   const so = new Set(ids);
 
   // as atrasadas de cada dia com o retrato, dos últimos 60
-  const serie = [];
+  const series = [];
   for (let k = 59; k >= 0; k--) {
-    const dia = somaDias(hoje, -k);
-    const x = doDia(dias[dia], ids);
-    if (x.retrato) serie.push({ dia, n: x.a });
+    const day = sumDays(today, -k);
+    const x = ofDay(days[day], ids);
+    if (x.retrato) series.push({ dia: day, n: x.a });
   }
-  const agoraA = serie.length ? serie[serie.length - 1].n : 0;
-  const ha7 = somaDias(hoje, -7);
-  const antesPt = [...serie].reverse().find((p) => p.dia <= ha7);
-  const antes = antesPt ? antesPt.n : null;
-  const sinalA = antes === null ? "neutro" : agoraA > antes ? "ruim" : agoraA < antes || !agoraA ? "bom" : "neutro";
+  const nowA = series.length ? series[series.length - 1].n : 0;
+  const ha7 = sumDays(today, -7);
+  const beforePt = [...series].reverse().find((p) => p.dia <= ha7);
+  const before = beforePt ? beforePt.n : null;
+  const signalA = before === null ? "neutro" : nowA > before ? "ruim" : nowA < before || !nowA ? "bom" : "neutro";
   // a frase do alto do gráfico (a mesma na tela, no relatório e no PDF)
-  const fraseA =
-    antes === null
-      ? `${umDois(agoraA, "atrasado", "atrasados")} hoje`
-      : agoraA > antes
-        ? `Crescendo: ${agoraA} hoje, ${antes} há 7 dias`
-        : agoraA < antes
-          ? `Diminuindo: ${agoraA} hoje, ${antes} há 7 dias`
-          : agoraA
-            ? `Iguais: ${agoraA} hoje e há 7 dias`
+  const sentenceA =
+    before === null
+      ? `${oneTwo(nowA, "atrasado", "atrasados")} hoje`
+      : nowA > before
+        ? `Crescendo: ${nowA} hoje, ${before} há 7 dias`
+        : nowA < before
+          ? `Diminuindo: ${nowA} hoje, ${before} há 7 dias`
+          : nowA
+            ? `Iguais: ${nowA} hoje e há 7 dias`
             : "Nada atrasado";
-  const atrasadas = { serie, agora: agoraA, antes, sinal: sinalA, frase: fraseA, pronto: serie.length >= MIN_LINHA, falta: MIN_LINHA };
+  const late = { serie: series, agora: nowA, antes: before, sinal: signalA, frase: sentenceA, pronto: series.length >= MIN_ROW, falta: MIN_ROW };
 
   // criadas × concluídas, de 7 em 7 dias até hoje
-  const sem = [];
-  for (let k = SEMANAS - 1; k >= 0; k--) {
-    const ate = somaDias(hoje, -7 * k);
-    const de = somaDias(ate, -6);
-    if (ate < inicio) continue;
+  const without = [];
+  for (let k = WEEKS - 1; k >= 0; k--) {
+    const until = sumDays(today, -7 * k);
+    const src = sumDays(until, -6);
+    if (until < start) continue;
     let c = 0;
     let f = 0;
     for (let j = 0; j < 7; j++) {
-      const x = doDia(dias[somaDias(de, j)], ids);
+      const x = ofDay(days[sumDays(src, j)], ids);
       c += x.c;
       f += x.f;
     }
-    sem.push({ de, ate, criadas: c, feitas: f });
+    without.push({ de: src, ate: until, criadas: c, feitas: f });
   }
-  const ultimas = sem.slice(-4);
-  const saldo = ultimas.reduce((n, s) => n + s.feitas - s.criadas, 0);
-  const em = ultimas.length === 1 ? "na semana" : `em ${ultimas.length} semanas`;
-  const fraseS = saldo > 0 ? `A fila diminuiu: ${saldo} a menos ${em}` : saldo < 0 ? `A fila cresceu: ${-saldo} a mais ${em}` : `A fila ficou igual ${em}`;
-  const semanas = { serie: sem, saldo, sinal: saldo > 0 ? "bom" : saldo < 0 ? "ruim" : "neutro", frase: fraseS, pronto: historico >= MIN_SEMANAS, falta: MIN_SEMANAS };
+  const latest = without.slice(-4);
+  const balance = latest.reduce((n, s) => n + s.feitas - s.criadas, 0);
+  const at = latest.length === 1 ? "na semana" : `em ${latest.length} semanas`;
+  const sentenceS = balance > 0 ? `A fila diminuiu: ${balance} a menos ${at}` : balance < 0 ? `A fila cresceu: ${-balance} a mais ${at}` : `A fila ficou igual ${at}`;
+  const weekList = { serie: without, saldo: balance, sinal: balance > 0 ? "bom" : balance < 0 ? "ruim" : "neutro", frase: sentenceS, pronto: historyLog >= MIN_WEEKS, falta: MIN_WEEKS };
 
   // a idade de cada pendente; as que já estavam quando o app começou a anotar contam desde então
-  const faixas = FAIXAS.map((f) => ({ key: f.key, nome: f.nome, n: 0 }));
-  let desde = 0;
+  const bands = RANGES.map((f) => ({ key: f.key, nome: f.nome, n: 0 }));
+  let since = 0;
   for (const id of ids) {
-    for (const visto of Object.values(idades[id] || {})) {
-      if (!Number.isFinite(visto)) continue;
-      const d = Math.max(0, Math.floor((now - visto) / DIA));
-      faixas[FAIXAS.findIndex((f) => d <= f.ate)].n++;
-      if (idadesInicio && visto - idadesInicio < 3600000) desde++;
+    for (const seen of Object.values(ages[id] || {})) {
+      if (!Number.isFinite(seen)) continue;
+      const d = Math.max(0, Math.floor((now - seen) / DAY));
+      bands[RANGES.findIndex((f) => d <= f.ate)].n++;
+      if (startAges && seen - startAges < 3600000) since++;
     }
   }
-  const velhas = faixas[2].n;
+  const staleItems = bands[2].n;
   // Nada passou de 30 dias, mas alguns já estavam lá quando a contagem começou: ainda não dá para saber
-  const naoSei = !velhas && desde > 0;
-  const idadesOut = {
-    faixas,
-    total: faixas.reduce((n, f) => n + f.n, 0),
-    paradas: velhas,
-    desde: desde && idadesInicio ? { dia: ymd(idadesInicio), n: desde } : null,
-    sinal: velhas ? "ruim" : naoSei || !(faixas[0].n + faixas[1].n) ? "neutro" : "bom",
-    frase: velhas ? `${umDois(velhas, "parado", "parados")} há mais de 30 dias` : naoSei ? "" : "Nada parado há mais de 30 dias",
+  const dontKnow = !staleItems && since > 0;
+  const agesOut = {
+    faixas: bands,
+    total: bands.reduce((n, f) => n + f.n, 0),
+    paradas: staleItems,
+    desde: since && startAges ? { dia: ymd(startAges), n: since } : null,
+    sinal: staleItems ? "ruim" : dontKnow || !(bands[0].n + bands[1].n) ? "neutro" : "bom",
+    frase: staleItems ? `${oneTwo(staleItems, "parado", "parados")} há mais de 30 dias` : dontKnow ? "" : "Nada parado há mais de 30 dias",
   };
 
   // quem concluiu (4 semanas) e as repetidas (90 dias), das conclusões das listas
-  const feitas = ((hist && hist.feitas) || []).filter((e) => so.has(e.l));
-  const p28 = now - PESSOAS_DIAS * DIA;
-  const p30 = now - FEITAS_DIAS * DIA;
-  const p7 = ymd(now - 6 * DIA);
-  const quem = new Map();
-  const feitas30 = {};
-  let semQuem = 0;
-  for (const e of feitas) {
-    if (e.q && e.em >= p30) feitas30[e.q] = (feitas30[e.q] || 0) + 1;
+  const doneList = ((hist && hist.feitas) || []).filter((e) => so.has(e.l));
+  const p28 = now - PEOPLE_DAYS * DAY;
+  const p30 = now - DONE_DAYS * DAY;
+  const p7 = ymd(now - 6 * DAY);
+  const who = new Map();
+  const done30 = {};
+  let noWho = 0;
+  for (const e of doneList) {
+    if (e.q && e.em >= p30) done30[e.q] = (done30[e.q] || 0) + 1;
     if (e.em < p28) continue;
     if (!e.q) {
-      semQuem++;
+      noWho++;
       continue;
     }
-    const p = quem.get(e.q) || { nome: e.q, n: 0, semana: 0 };
+    const p = who.get(e.q) || { nome: e.q, n: 0, semana: 0 };
     p.n++;
     if (ymd(e.em) >= p7) p.semana++;
-    quem.set(e.q, p);
+    who.set(e.q, p);
   }
-  const cores = coresDosNomes([...quem.keys()], daCasa);
-  const pessoas = {
-    linhas: [...quem.values()].map((p) => ({ ...p, cor: cores.get(p.nome) })).sort((a, b) => b.n - a.n || a.nome.localeCompare(b.nome, "pt-BR")),
-    sem: semQuem,
-    dias: PESSOAS_DIAS,
-    feitas30,
+  const colors = nameColors([...who.keys()], ofHome);
+  const peopleList = {
+    linhas: [...who.values()].map((p) => ({ ...p, cor: colors.get(p.nome) })).sort((a, b) => b.n - a.n || a.nome.localeCompare(b.nome, "pt-BR")),
+    sem: noWho,
+    dias: PEOPLE_DAYS,
+    feitas30: done30,
   };
 
-  let repetidas = null;
-  if (repete) {
-    const r90 = now - REPETIDAS_DIAS * DIA;
-    const por = new Map();
-    for (const e of feitas) {
+  let repeated = null;
+  if (repeats) {
+    const r90 = now - REPEATED_DAYS * DAY;
+    const by = new Map();
+    for (const e of doneList) {
       if (!e.r || e.em < r90) continue;
-      const r = por.get(e.r) || { id: e.r, nome: e.n || "Item", ok: 0, late: 0, sem: 0 };
+      const r = by.get(e.r) || { id: e.r, nome: e.n || "Item", ok: 0, late: 0, sem: 0 };
       r.nome = e.n || r.nome;
       if (e.ok === true) r.ok++;
       else if (e.ok === false) r.late++;
       else r.sem++;
-      por.set(e.r, r);
+      by.set(e.r, r);
     }
-    const linhas = [...por.values()].sort((a, b) => b.late - a.late || b.ok + b.late + b.sem - (a.ok + a.late + a.sem) || a.nome.localeCompare(b.nome, "pt-BR"));
-    const late = linhas.reduce((n, r) => n + r.late, 0);
-    const ok = linhas.reduce((n, r) => n + r.ok, 0);
-    const frase = late ? `${umDois(late, "atrasado", "atrasados")} e ${ok} em dia` : ok ? `Todos em dia: ${ok}` : "Sem prazo para comparar";
-    repetidas = { linhas, ok, late, dias: REPETIDAS_DIAS, sinal: late ? "ruim" : ok ? "bom" : "neutro", frase };
+    const rows = [...by.values()].sort((a, b) => b.late - a.late || b.ok + b.late + b.sem - (a.ok + a.late + a.sem) || a.nome.localeCompare(b.nome, "pt-BR"));
+    const late = rows.reduce((n, r) => n + r.late, 0);
+    const ok = rows.reduce((n, r) => n + r.ok, 0);
+    const sentence = late ? `${oneTwo(late, "atrasado", "atrasados")} e ${ok} em dia` : ok ? `Todos em dia: ${ok}` : "Sem prazo para comparar";
+    repeated = { linhas: rows, ok, late, dias: REPEATED_DAYS, sinal: late ? "ruim" : ok ? "bom" : "neutro", frase: sentence };
   }
 
   // cada lista: quanto as pendentes mudaram em 7 dias (com o retrato de lá)
-  const listas = {};
-  const hojeD = dias[hoje];
-  const antesD = dias[ha7];
+  const allLists = {};
+  const todayD = days[today];
+  const beforeD = days[ha7];
   for (const id of ids) {
-    const a = hojeD && hojeD.l[id];
-    const b = antesD && antesD.l[id];
-    if (a && b && Number.isFinite(a.p) && Number.isFinite(b.p)) listas[id] = { d7: a.p - b.p };
+    const a = todayD && todayD.l[id];
+    const b = beforeD && beforeD.l[id];
+    if (a && b && Number.isFinite(a.p) && Number.isFinite(b.p)) allLists[id] = { d7: a.p - b.p };
   }
   // Cada cômodo (rc) e cada equipamento ou bem (ec): quanto as pendentes mudaram em 7 dias, das listas com o retrato dos lugares nos dois dias
   // ; sem ele, null (Por cômodo e Por bens ficam sem a tendência)
-  const lugar = (k) => {
+  const place = (k) => {
     let out = null;
     for (const id of ids) {
-      const a = hojeD && hojeD.l[id] && mapa(hojeD.l[id][k]);
-      const b = antesD && antesD.l[id] && mapa(antesD.l[id][k]);
+      const a = todayD && todayD.l[id] && mapData(todayD.l[id][k]);
+      const b = beforeD && beforeD.l[id] && mapData(beforeD.l[id][k]);
       if (!a || !b) continue;
       out = out || {};
       for (const [x, n] of Object.entries(a)) out[x] = (out[x] || 0) + (Number(n) || 0);
@@ -216,32 +216,32 @@ export function tendencias({ hist, idades = {}, idadesInicio = 0, ids = [], now 
     }
     return out;
   };
-  const lugares = { comodos: lugar("rc"), equipamentos: lugar("ec") };
+  const places = { comodos: place("rc"), equipamentos: place("ec") };
 
   // as concluídas e as criadas dos últimos 7 dias (hoje incluído) e dos 7 de antes
-  const conta = (de, n) => {
+  const account = (src, n) => {
     const out = { c: 0, f: 0 };
     for (let j = 0; j < n; j++) {
-      const x = doDia(dias[somaDias(de, j)], ids);
+      const x = ofDay(days[sumDays(src, j)], ids);
       out.c += x.c;
       out.f += x.f;
     }
     return out;
   };
-  const s7 = conta(p7, 7);
-  const s14 = conta(somaDias(p7, -7), 7);
-  const hj = doDia(hojeD, ids);
+  const s7 = account(p7, 7);
+  const s14 = account(sumDays(p7, -7), 7);
+  const hj = ofDay(todayD, ids);
   return {
-    hoje,
-    inicio,
-    historico,
-    atrasadas,
-    semanas,
-    idades: idadesOut,
-    pessoas,
-    repetidas,
-    listas,
-    lugares,
+    hoje: today,
+    inicio: start,
+    historico: historyLog,
+    atrasadas: late,
+    semanas: weekList,
+    idades: agesOut,
+    pessoas: peopleList,
+    repetidas: repeated,
+    listas: allLists,
+    lugares: places,
     feitas7: s7.f,
     criadas7: s7.c,
     feitasAntes: s14.f,
@@ -251,56 +251,56 @@ export function tendencias({ hist, idades = {}, idadesInicio = 0, ids = [], now 
 }
 
 /** Os meses do histórico (até 12): o último retrato de cada um e as criadas e concluídas por semana (a média do mês). */
-export function mensal(hist, ids, now = Date.now()) {
-  const dias = (hist && hist.dias) || {};
-  const meses = new Map();
-  for (const dia of Object.keys(dias).sort()) {
-    const x = doDia(dias[dia], ids);
-    const mes = dia.slice(0, 7);
-    const m = meses.get(mes) || { mes, dias: 0, c: 0, f: 0, ret: null };
+export function monthly(hist, ids, now = Date.now()) {
+  const days = (hist && hist.dias) || {};
+  const months = new Map();
+  for (const day of Object.keys(days).sort()) {
+    const x = ofDay(days[day], ids);
+    const month = day.slice(0, 7);
+    const m = months.get(month) || { mes: month, dias: 0, c: 0, f: 0, ret: null };
     m.dias++;
     m.c += x.c;
     m.f += x.f;
     if (x.retrato) m.ret = x;
-    meses.set(mes, m);
+    months.set(month, m);
   }
-  const hoje = ymd(now).slice(0, 7);
-  const por = (n, d) => Math.round(((n * 7) / d) * 10) / 10;
-  return [...meses.values()]
-    .filter((m) => m.mes <= hoje)
+  const today = ymd(now).slice(0, 7);
+  const by = (n, d) => Math.round(((n * 7) / d) * 10) / 10;
+  return [...months.values()]
+    .filter((m) => m.mes <= today)
     .slice(-12)
-    .map((m) => ({ mes: m.mes, ...(m.ret ? { atrasados: m.ret.a, pendentes: m.ret.p } : {}), criadas_semana: por(m.c, m.dias), concluidas_semana: por(m.f, m.dias) }));
+    .map((m) => ({ mes: m.mes, ...(m.ret ? { atrasados: m.ret.a, pendentes: m.ret.p } : {}), criadas_semana: by(m.c, m.dias), concluidas_semana: by(m.f, m.dias) }));
 }
 
 /**
  * Os nomes das paradas há mais de 30 dias (das listas ids), da mais velha para a mais nova: idades {todo.x: {uid: ms}} e nomes {todo.x: {uid: o nome
  * da tarefa pendente}}; sem o nome (a tarefa saiu ou foi concluída), fica de fora.
  */
-export function paradasDe({ idades = {}, ids = [], nomes = {}, now = Date.now() }) {
+export function stopsOf({ idades: ages = {}, ids = [], nomes: names = {}, now = Date.now() }) {
   const out = [];
   for (const id of ids) {
-    for (const [uid, visto] of Object.entries(idades[id] || {})) {
-      const nome = String(((nomes[id] || {})[uid]) || "").trim();
-      if (nome && Number.isFinite(visto) && Math.floor((now - visto) / DIA) > FAIXAS[1].ate) out.push([visto, nome]);
+    for (const [uid, seen] of Object.entries(ages[id] || {})) {
+      const name = String(((names[id] || {})[uid]) || "").trim();
+      if (name && Number.isFinite(seen) && Math.floor((now - seen) / DAY) > RANGES[1].ate) out.push([seen, name]);
     }
   }
-  return out.sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1], "pt-BR")).map(([, nome]) => nome);
+  return out.sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1], "pt-BR")).map(([, name]) => name);
 }
 
 /**
- * Os sinais ruins de agora, para o Agora do CorrerIA e as rondas: [{id, texto, detalhe}]. paradas: os nomes delas (o paradasDe): o detalhe diz até
+ * Os sinais ruins de agora, para o Agora do CorrerIA e as rondas: [{id, texto, detalhe}]. paradas: os nomes delas (o stopsOf): o detalhe diz até
  * 3, a mais velha primeiro, inteiras, e «e mais N», como o InventarIA e a CronologIA; sem os nomes, «N tarefas».
  */
-export function sinais(t, { due = true, paradas = [] } = {}) {
+export function signals(t, { due = true, paradas: stops = [] } = {}) {
   const out = [];
   // Sem o Controlar prazos, nada de atrasadas
   if (due && t.atrasadas.antes !== null && t.atrasadas.agora > t.atrasadas.antes)
     out.push({ id: "atrasadas_crescendo", texto: "Atrasadas crescendo", detalhe: `${t.atrasadas.agora} agora, ${t.atrasadas.antes} há 7 dias` });
   const n = t.idades.paradas;
   if (n) {
-    const ver = paradas.slice(0, 3);
-    const detalhe = ver.length ? `${ver.join(", ")}${n > ver.length ? ` e mais ${n - ver.length}` : ""}` : umDois(n, "tarefa", "tarefas");
-    out.push({ id: "paradas_30d", texto: "Paradas há mais de 30 dias", detalhe });
+    const view = stops.slice(0, 3);
+    const detail = view.length ? `${view.join(", ")}${n > view.length ? ` e mais ${n - view.length}` : ""}` : oneTwo(n, "tarefa", "tarefas");
+    out.push({ id: "paradas_30d", texto: "Paradas há mais de 30 dias", detalhe: detail });
   }
   return out;
 }
@@ -309,60 +309,60 @@ const max24 = (xs) => xs.slice(-24);
 const nm = (s) => String(s || "").slice(0, 40);
 
 /**
- * A ferramenta indicadores do CorrerIA: {app, em, itens, mensal, pessoas?, graficos?}. t: tendencias(); agora: {p, a, h}
+ * A ferramenta indicadores do CorrerIA: {app, em, itens, mensal, pessoas?, graficos?}. t: trends(); agora: {p, a, h}
  * (as de agora, das listas que aparecem); due: Controlar prazos; mensal: mensal(); retratoPessoas: {Ana: {p, a}} (pelo De
  * quem é); fotos: os gráficos de agora do relatório (graficos() do report.js) ou null; comGraficos: graficos: true.
  */
-export function indicadores({ t, agora, due = true, meses = [], retratoPessoas = {}, fotos = null, comGraficos = false }) {
-  const itens = [];
-  itens.push({ id: "pendentes", titulo: "Pendentes", valor: agora.p, unidade: "itens", sinal: "neutro" });
+export function indicators({ t, agora: now, due = true, meses: months = [], retratoPessoas: peopleSnapshot = {}, fotos: photos = null, comGraficos: withCharts = false }) {
+  const items = [];
+  items.push({ id: "pendentes", titulo: "Pendentes", valor: now.p, unidade: "itens", sinal: "neutro" });
   if (due) {
     const a = t.atrasadas;
     // nenhuma, ou menos que há 7 dias: bom; as outras, ruim
-    const menos = a.antes !== null && agora.a < a.antes;
-    itens.push({ id: "atrasados", titulo: "Atrasadas", valor: agora.a, unidade: "itens", sinal: !agora.a || menos ? "bom" : "ruim", detalhe: a.antes !== null ? `${a.antes} há 7 dias` : "" });
-    itens.push({ id: "vencem_hoje", titulo: "Vencem hoje", valor: agora.h, unidade: "itens", sinal: "neutro", detalhe: "" });
+    const less = a.antes !== null && now.a < a.antes;
+    items.push({ id: "atrasados", titulo: "Atrasadas", valor: now.a, unidade: "itens", sinal: !now.a || less ? "bom" : "ruim", detalhe: a.antes !== null ? `${a.antes} há 7 dias` : "" });
+    items.push({ id: "vencem_hoje", titulo: "Vencem hoje", valor: now.h, unidade: "itens", sinal: "neutro", detalhe: "" });
   }
-  itens.push({ id: "paradas_30d", titulo: "Paradas há mais de 30 dias", valor: t.idades.paradas, unidade: "itens", sinal: t.idades.paradas ? "ruim" : t.idades.desde ? "neutro" : "bom", detalhe: t.idades.desde ? `${t.idades.desde.n} contadas desde ${curto(t.idades.desde.dia)}` : "" });
-  itens.push({ id: "criadas_semana", titulo: "Criadas na semana", valor: t.criadas7, unidade: "itens", sinal: "neutro", detalhe: `${t.criadasAntes} na semana anterior` });
-  itens.push({ id: "concluidas_semana", titulo: "Concluídas na semana", valor: t.feitas7, unidade: "itens", sinal: t.feitas7 > t.criadas7 ? "bom" : t.feitas7 < t.criadas7 ? "ruim" : "neutro", detalhe: `${t.feitasAntes} na semana anterior` });
-  for (const i of itens) if (!i.detalhe) delete i.detalhe;
-  const out = { app: "resolvia", em: t.hoje, itens, mensal: meses };
+  items.push({ id: "paradas_30d", titulo: "Paradas há mais de 30 dias", valor: t.idades.paradas, unidade: "itens", sinal: t.idades.paradas ? "ruim" : t.idades.desde ? "neutro" : "bom", detalhe: t.idades.desde ? `${t.idades.desde.n} contadas desde ${short(t.idades.desde.dia)}` : "" });
+  items.push({ id: "criadas_semana", titulo: "Criadas na semana", valor: t.criadas7, unidade: "itens", sinal: "neutro", detalhe: `${t.criadasAntes} na semana anterior` });
+  items.push({ id: "concluidas_semana", titulo: "Concluídas na semana", valor: t.feitas7, unidade: "itens", sinal: t.feitas7 > t.criadas7 ? "bom" : t.feitas7 < t.criadas7 ? "ruim" : "neutro", detalhe: `${t.feitasAntes} na semana anterior` });
+  for (const i of items) if (!i.detalhe) delete i.detalhe;
+  const out = { app: "resolvia", em: t.hoje, itens: items, mensal: months };
   // As chaves da Carga por pessoa do CorrerIA: feitas_30_dias (quem concluiu), abertas e atrasadas (o De quem é)
-  const pessoas = {};
-  for (const [nome, n] of Object.entries(t.pessoas.feitas30 || {})) pessoas[nome] = { feitas_30_dias: n, concluidas_semana: 0 };
-  for (const p of t.pessoas.linhas) pessoas[p.nome] = { feitas_30_dias: 0, ...(pessoas[p.nome] || {}), concluidas_semana: p.semana };
-  for (const [nome, r] of Object.entries(retratoPessoas)) {
-    pessoas[nome] = { feitas_30_dias: 0, concluidas_semana: 0, ...(pessoas[nome] || {}), abertas: r.p, ...(due ? { atrasadas: r.a } : {}) };
+  const peopleList = {};
+  for (const [name, n] of Object.entries(t.pessoas.feitas30 || {})) peopleList[name] = { feitas_30_dias: n, concluidas_semana: 0 };
+  for (const p of t.pessoas.linhas) peopleList[p.nome] = { feitas_30_dias: 0, ...(peopleList[p.nome] || {}), concluidas_semana: p.semana };
+  for (const [name, r] of Object.entries(peopleSnapshot)) {
+    peopleList[name] = { feitas_30_dias: 0, concluidas_semana: 0, ...(peopleList[name] || {}), abertas: r.p, ...(due ? { atrasadas: r.a } : {}) };
   }
-  if (Object.keys(pessoas).length) out.pessoas = pessoas;
-  if (comGraficos) out.graficos = graficosCompactos(t, fotos, due);
+  if (Object.keys(peopleList).length) out.pessoas = peopleList;
+  if (withCharts) out.graficos = compactCharts(t, photos, due);
   return out;
 }
 
 /** As séries de cada gráfico, curtas (até 24 pontos), sem o texto das tarefas: só números, os nomes das pessoas, das listas e dos lugares. */
-export function graficosCompactos(t, fotos, due = true) {
+export function compactCharts(t, photos, due = true) {
   const g = [];
-  const pronto = (x, falta) => (x ? {} : { ainda: `juntando dados: aparece com ${falta} dias de histórico` });
+  const isReady = (x, missing) => (x ? {} : { ainda: `juntando dados: aparece com ${missing} dias de histórico` });
   if (due) {
-    g.push({ id: "atrasadas_tempo", titulo: "Atrasadas ao longo do tempo", pergunta: "As atrasadas estão crescendo?", sinal: t.atrasadas.sinal, serie: max24(t.atrasadas.serie), ...pronto(t.atrasadas.pronto, MIN_LINHA) });
+    g.push({ id: "atrasadas_tempo", titulo: "Atrasados ao longo do tempo", pergunta: "As atrasadas estão crescendo?", sinal: t.atrasadas.sinal, serie: max24(t.atrasadas.serie), ...isReady(t.atrasadas.pronto, MIN_ROW) });
   }
-  g.push({ id: "criadas_concluidas", titulo: "Criadas × concluídas por semana", pergunta: "A fila está diminuindo?", sinal: t.semanas.sinal, serie: t.semanas.serie.map((s) => ({ ate: s.ate, criadas: s.criadas, concluidas: s.feitas })), ...pronto(t.semanas.pronto, MIN_SEMANAS) });
-  g.push({ id: "idade_pendencias", titulo: "Idade das pendências", pergunta: "Tem coisa parada há muito tempo?", sinal: t.idades.sinal, serie: t.idades.faixas.map((f) => ({ faixa: f.nome, n: f.n })), ...(t.idades.desde ? { desde: t.idades.desde } : {}) });
-  g.push({ id: "concluidas_pessoa", titulo: "Concluídas por pessoa", pergunta: "Quem mais concluiu nas últimas 4 semanas?", sinal: "neutro", serie: max24(t.pessoas.linhas.map((p) => ({ nome: nm(p.nome), n: p.n }))), sem_quem: t.pessoas.sem });
+  g.push({ id: "criadas_concluidas", titulo: "Criados × concluídos por semana", pergunta: "A fila está diminuindo?", sinal: t.semanas.sinal, serie: t.semanas.serie.map((s) => ({ ate: s.ate, criadas: s.criadas, concluidas: s.feitas })), ...isReady(t.semanas.pronto, MIN_WEEKS) });
+  g.push({ id: "idade_pendencias", titulo: "Idade dos itens pendentes", pergunta: "Tem coisa parada há muito tempo?", sinal: t.idades.sinal, serie: t.idades.faixas.map((f) => ({ faixa: f.nome, n: f.n })), ...(t.idades.desde ? { desde: t.idades.desde } : {}) });
+  g.push({ id: "concluidas_pessoa", titulo: "Concluídos por pessoa", pergunta: "Quem mais concluiu nas últimas 4 semanas?", sinal: "neutro", serie: max24(t.pessoas.linhas.map((p) => ({ nome: nm(p.nome), n: p.n }))), sem_quem: t.pessoas.sem });
   if (t.repetidas) {
-    g.push({ id: "repetidas", titulo: "Repetidas: em dia × atrasadas", pergunta: "As tarefas que se repetem são feitas no prazo?", sinal: t.repetidas.sinal, serie: t.repetidas.linhas.slice(0, 24).map((r) => ({ em_dia: r.ok, atrasadas: r.late })), em_dia: t.repetidas.ok, atrasadas: t.repetidas.late });
+    g.push({ id: "repetidas", titulo: "Repetidos: em dia × atrasados", pergunta: "As tarefas que se repetem são feitas no prazo?", sinal: t.repetidas.sinal, serie: t.repetidas.linhas.slice(0, 24).map((r) => ({ em_dia: r.ok, atrasadas: r.late })), em_dia: t.repetidas.ok, atrasadas: t.repetidas.late });
   }
   // O sinal e a frase de cada um (services/chart-signal.js) e, nos lugares, as atrasadas e a mudança em 7 dias
-  const cada = (id, titulo, pergunta, c, fn) =>
-    c && g.push({ id, titulo, pergunta, sinal: c.sinal || "neutro", ...(c.frase ? { nota: c.frase } : {}), serie: c.rows.slice(0, 24).map(fn), ...(c.none ? { sem: c.none } : {}) });
-  const lugar = (r) => ({ nome: nm(r.name), n: r.n, ...(r.late ? { atrasadas: r.late } : {}), ...(r.d7 ? { d7: r.d7 } : {}) });
-  if (fotos) {
-    cada("por_lista", "Por lista", "Onde estão as pendências e as atrasadas?", fotos.lists, lugar);
-    cada("por_prazo", "Por prazo", "Quanto já passou do prazo?", fotos.due, (r) => ({ nome: r.name, n: r.n }));
-    cada("por_comodo", "Por cômodo", "Qual cômodo tem mais coisa para fazer?", fotos.rooms, lugar);
-    cada("por_equipamento", fotos.equips ? fotos.equips.title : "Por equipamento", "Qual equipamento tem mais coisa para fazer?", fotos.equips, lugar);
-    cada("quem_faz", "Quem faz", "Quanto é serviço externo?", fotos.who, (r) => ({ nome: nm(r.name), n: r.n }));
+  const each = (id, title, question, c, fn) =>
+    c && g.push({ id, titulo: title, pergunta: question, sinal: c.sinal || "neutro", ...(c.frase ? { nota: c.frase } : {}), serie: c.rows.slice(0, 24).map(fn), ...(c.none ? { sem: c.none } : {}) });
+  const place = (r) => ({ nome: nm(r.name), n: r.n, ...(r.late ? { atrasadas: r.late } : {}), ...(r.d7 ? { d7: r.d7 } : {}) });
+  if (photos) {
+    each("por_lista", "Por lista", "Onde estão as pendências e as atrasadas?", photos.lists, place);
+    each("por_prazo", "Por prazo", "Quanto já passou do prazo?", photos.due, (r) => ({ nome: r.name, n: r.n }));
+    each("por_comodo", "Por cômodo", "Qual cômodo tem mais coisa para fazer?", photos.rooms, place);
+    each("por_equipamento", photos.equips ? photos.equips.title : "Por equipamento", "Qual equipamento tem mais coisa para fazer?", photos.equips, place);
+    each("quem_faz", "Quem faz", "Quanto é serviço externo?", photos.who, (r) => ({ nome: nm(r.name), n: r.n }));
   }
   return g;
 }

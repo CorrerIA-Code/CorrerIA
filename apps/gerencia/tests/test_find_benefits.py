@@ -5,245 +5,245 @@ import time
 import unittest
 import unittest.mock as mock
 
-from tests.base import Servidor, importar_servidor
+from tests.base import Server, import_server
 
-S = importar_servidor()
+S = import_server()
 
-BANCOS = [{"id": "b-azul", "nome": "Banco Azul", "cor": "#2563EB", "contas": [
+BANKS = [{"id": "b-azul", "nome": "Banco Azul", "cor": "#2563EB", "contas": [
               {"id": "c-ana", "pessoa": "Ana", "cartao": True}, {"id": "c-beto", "pessoa": "Beto", "cartao": True}]},
           {"id": "b-verde", "nome": "Banco Verde", "contas": [{"id": "c-verde", "pessoa": "Ana", "cartao": False}]}]
-FIXO = {"id": "r-sol", "tipo": "despesa", "descricao": "Plano Sol", "valor": 110, "dia": 5, "freq": "mensal", "inicio": "2026-01"}
+RECURRING = {"id": "r-sol", "tipo": "despesa", "descricao": "Plano Sol", "valor": 110, "dia": 5, "freq": "mensal", "inicio": "2026-01"}
 VIP = {"id": "bn-vip", "nome": "Sala VIP", "origem": "conta:c-ana", "tipo": "contagem", "total": 6, "renova": "ano", "desde": "2026-03-15", "usos": []}
 
 
-def esperar_fim(t=20):
-    fim = time.time() + t
-    while time.time() < fim:
-        if not (S.lote_ben_estado()["lote"] or {}).get("andando"):
-            return S.lote_ben_estado()
+def wait_end(t=20):
+    end = time.time() + t
+    while time.time() < end:
+        if not (S.benefit_batch_state()["lote"] or {}).get("andando"):
+            return S.benefit_batch_state()
         time.sleep(0.05)
     raise AssertionError("o lote não terminou")
 
 
 class Base(unittest.TestCase):
     def setUp(self):
-        esperar_fim()
-        with S.TRAVA:
-            d = S.ler()
-            self.antes = {k: d.get(k) for k in ("bancos", "recorrencias", "beneficios", "ajustes")}
-            d.update(bancos=json.loads(json.dumps(BANCOS)), recorrencias=[dict(FIXO)], beneficios=[dict(VIP)])
+        wait_end()
+        with S.LOCK:
+            d = S.load()
+            self.before = {k: d.get(k) for k in ("bancos", "recorrencias", "beneficios", "ajustes")}
+            d.update(bancos=json.loads(json.dumps(BANKS)), recorrencias=[dict(RECURRING)], beneficios=[dict(VIP)])
             d["ajustes"]["ia"] = True
-            S.salvar(d, versao=False)
-        S.BANCO.apagar("achados")
-        with S._trava_lote_ben:
-            S.LOTE_BEN.clear()
-        self.addCleanup(self.voltar)
+            S.save(d, version=False)
+        S.DATABASE.delete("achados")
+        with S._benefit_batch_lock:
+            S.BENEFIT_BATCH.clear()
+        self.addCleanup(self.go_back)
 
-    def voltar(self):
-        esperar_fim()
-        with S.TRAVA:
-            d = S.ler()
-            d.update({k: v for k, v in self.antes.items() if v is not None})
-            S.salvar(d, versao=False)
-        S.BANCO.apagar("achados")
+    def go_back(self):
+        wait_end()
+        with S.LOCK:
+            d = S.load()
+            d.update({k: v for k, v in self.before.items() if v is not None})
+            S.save(d, version=False)
+        S.DATABASE.delete("achados")
 
 
-class TestLote(Base):
+class TestBatch(Base):
     def test_os_grupos(self):
-        d = S.ler()
-        self.assertEqual(S.origens_lote(d, "cartoes"), [("conta:c-ana", "Banco Azul · Ana"), ("conta:c-beto", "Banco Azul · Beto")])
-        self.assertEqual(S.origens_lote(d, "gerais"), [("conta:c-verde", "Banco Verde · Ana"), ("fixo:r-sol", "Plano Sol")])
-        self.assertEqual(S.contas_com_cartao(d), {"conta:c-ana", "conta:c-beto"})
+        d = S.load()
+        self.assertEqual(S.batch_sources(d, "cartoes"), [("conta:c-ana", "Banco Azul · Ana"), ("conta:c-beto", "Banco Azul · Beto")])
+        self.assertEqual(S.batch_sources(d, "gerais"), [("conta:c-verde", "Banco Verde · Ana"), ("fixo:r-sol", "Plano Sol")])
+        self.assertEqual(S.accounts_with_card(d), {"conta:c-ana", "conta:c-beto"})
 
     def test_os_que_faltam_e_o_que_achou(self):
-        r = S.lote_ben_comecar({"grupo": "cartoes"})
+        r = S.start_benefit_batch({"grupo": "cartoes"})
         self.assertEqual((r["lote"]["grupo"], r["lote"]["total"], r["lote"]["andando"]), ("cartoes", 1, True), "só o Beto não tem benefício")
         self.assertNotIn("parar", r["lote"], "o parar fica só no servidor")
-        self.assertEqual(S.lote_ben_comecar({"grupo": "gerais"})["lote"]["grupo"], "cartoes", "um lote por vez: o segundo acompanha o primeiro")
-        r = esperar_fim()
+        self.assertEqual(S.start_benefit_batch({"grupo": "gerais"})["lote"]["grupo"], "cartoes", "um lote por vez: o segundo acompanha o primeiro")
+        r = wait_end()
         self.assertEqual({k: r["lote"][k] for k in ("feitos", "achou", "sem", "falhou", "andando", "erro")},
                          {"feitos": 1, "achou": 1, "sem": 0, "falhou": 0, "andando": False, "erro": ""})
         a = r["achados"]["conta:c-beto"]
         self.assertEqual((a["nome"], a["origem"], a["memoria"]), ("Banco Azul · Beto", "conta:c-beto", True))
         self.assertTrue(a["beneficios"], "o que a IA sabe do cartão")
         with self.assertRaises(ValueError) as cm:
-            S.lote_ben_comecar({"grupo": "cartoes"})
+            S.start_benefit_batch({"grupo": "cartoes"})
         self.assertEqual(str(cm.exception), "Todos os cartões já têm benefícios.", "o achado para conferir também conta")
-        r = S.achado_tirar({"origem": "conta:c-beto"})
+        r = S.remove_find({"origem": "conta:c-beto"})
         self.assertEqual(r["achados"], {})
         with self.assertRaises(ValueError):
-            S.achado_tirar({"origem": "nada"})
+            S.remove_find({"origem": "nada"})
 
     def test_1_176_o_para_ganhar_mais(self):
         """O grupo metas, todas as contas e os fixos; os que faltam são os sem oportunidade (o benefício não conta) e sem achado."""
-        d = S.ler()
-        self.assertEqual([c for c, _ in S.origens_lote(d, "metas")], ["conta:c-ana", "conta:c-beto", "conta:c-verde", "fixo:r-sol"])
-        with S.TRAVA:
-            d = S.ler()
-            antes = d.get("metas")
+        d = S.load()
+        self.assertEqual([c for c, _ in S.batch_sources(d, "metas")], ["conta:c-ana", "conta:c-beto", "conta:c-verde", "fixo:r-sol"])
+        with S.LOCK:
+            d = S.load()
+            before = d.get("metas")
             d["metas"] = [{"id": "m-beto", "tipo": "investido", "origem": "conta:c-beto", "valor": 1000, "periodo": "mes", "ganha": "Sala VIP"}]
-            S.salvar(d, versao=False)
+            S.save(d, version=False)
 
-        def volta():
-            esperar_fim()
-            with S.TRAVA:
-                d = S.ler()
-                d["metas"] = antes or []
-                S.salvar(d, versao=False)
-        self.addCleanup(volta)
-        r = S.lote_ben_comecar({"grupo": "metas"})
+        def back():
+            wait_end()
+            with S.LOCK:
+                d = S.load()
+                d["metas"] = before or []
+                S.save(d, version=False)
+        self.addCleanup(back)
+        r = S.start_benefit_batch({"grupo": "metas"})
         self.assertEqual((r["lote"]["grupo"], r["lote"]["total"]), ("metas", 3), "o Beto já tem oportunidade; o benefício da Ana não conta aqui")
-        r = esperar_fim()
+        r = wait_end()
         self.assertEqual(sorted(r["achados"]), ["conta:c-ana", "conta:c-verde", "fixo:r-sol"])
         with self.assertRaises(ValueError) as cm:
-            S.lote_ben_comecar({"grupo": "metas"})
+            S.start_benefit_batch({"grupo": "metas"})
         self.assertEqual(str(cm.exception), "Todos já têm oportunidades.", "o achado para conferir também conta")
-        r = S.lote_ben_comecar({"grupo": "metas", "origens": ["conta:c-beto"]})
+        r = S.start_benefit_batch({"grupo": "metas", "origens": ["conta:c-beto"]})
         self.assertEqual(r["lote"]["total"], 1, "o Todos manda todas")
-        esperar_fim()
-        with S.TRAVA:
-            d = S.ler()
+        wait_end()
+        with S.LOCK:
+            d = S.load()
             d["bancos"], d["recorrencias"] = [], []
-            S.salvar(d, versao=False)
+            S.save(d, version=False)
         with self.assertRaises(ValueError) as cm:
-            S.lote_ben_comecar({"grupo": "metas"})
+            S.start_benefit_batch({"grupo": "metas"})
         self.assertEqual(str(cm.exception), "Nenhuma conta nem fixo.")
 
     def test_escolher_quais(self):
-        r = S.lote_ben_comecar({"grupo": "gerais", "origens": ["fixo:r-sol", "conta:c-ana", "fixo:outro"]})
+        r = S.start_benefit_batch({"grupo": "gerais", "origens": ["fixo:r-sol", "conta:c-ana", "fixo:outro"]})
         self.assertEqual(r["lote"]["total"], 1, "só o que é do grupo")
-        self.assertEqual(sorted(esperar_fim()["achados"]), ["fixo:r-sol"])
-        for corpo, erro in (({"grupo": "outro"}, "cartoes, gerais ou metas"), ({"grupo": "gerais", "origens": "fixo:r-sol"}, "numa lista"),
+        self.assertEqual(sorted(wait_end()["achados"]), ["fixo:r-sol"])
+        for body, error in (({"grupo": "outro"}, "cartoes, gerais ou metas"), ({"grupo": "gerais", "origens": "fixo:r-sol"}, "numa lista"),
                             ({"grupo": "gerais", "origens": ["conta:c-ana"]}, "pelo menos um"),
                             ({"grupo": "gerais"}, None)):
-            if erro is None:  # o Banco Verde ainda falta
-                self.assertEqual(S.lote_ben_comecar(corpo)["lote"]["total"], 1)
-                esperar_fim()
+            if error is None:  # o Banco Verde ainda falta
+                self.assertEqual(S.start_benefit_batch(body)["lote"]["total"], 1)
+                wait_end()
                 with self.assertRaises(ValueError) as cm:
-                    S.lote_ben_comecar(corpo)
+                    S.start_benefit_batch(body)
                 self.assertEqual(str(cm.exception), "Todos já têm benefícios.")
                 continue
             with self.assertRaises(ValueError) as cm:
-                S.lote_ben_comecar(corpo)
-            self.assertIn(erro, str(cm.exception))
+                S.start_benefit_batch(body)
+            self.assertIn(error, str(cm.exception))
 
     def test_sem_ia_e_sem_cartao(self):
-        with S.TRAVA:
-            d = S.ler()
+        with S.LOCK:
+            d = S.load()
             d["ajustes"]["ia"] = False
-            S.salvar(d, versao=False)
+            S.save(d, version=False)
         with self.assertRaises(ValueError) as cm:
-            S.lote_ben_comecar({"grupo": "cartoes"})
+            S.start_benefit_batch({"grupo": "cartoes"})
         self.assertIn("Usar IA", str(cm.exception))
-        with S.TRAVA:
-            d = S.ler()
+        with S.LOCK:
+            d = S.load()
             d["ajustes"]["ia"] = True
-            d["bancos"] = [BANCOS[1]]
+            d["bancos"] = [BANKS[1]]
             d["recorrencias"] = []
-            S.salvar(d, versao=False)
-        for g, erro in (("cartoes", "Nenhuma conta com cartão."), ):
+            S.save(d, version=False)
+        for g, error in (("cartoes", "Nenhuma conta com cartão."), ):
             with self.assertRaises(ValueError) as cm:
-                S.lote_ben_comecar({"grupo": g})
-            self.assertEqual(str(cm.exception), erro)
-        with S.TRAVA:
-            d = S.ler()
-            d["bancos"] = [BANCOS[0]]
-            S.salvar(d, versao=False)
+                S.start_benefit_batch({"grupo": g})
+            self.assertEqual(str(cm.exception), error)
+        with S.LOCK:
+            d = S.load()
+            d["bancos"] = [BANKS[0]]
+            S.save(d, version=False)
         with self.assertRaises(ValueError) as cm:
-            S.lote_ben_comecar({"grupo": "gerais"})
+            S.start_benefit_batch({"grupo": "gerais"})
         self.assertEqual(str(cm.exception), "Nenhum fixo nem conta sem cartão.")
 
     def test_parar(self):
-        lento = lambda corpo: (time.sleep(0.4), {"beneficios": [], "oportunidades": [], "origem": corpo["origem"]})[1]
-        with mock.patch.object(S, "beneficios_ler", side_effect=lento):
-            S.lote_ben_comecar({"grupo": "gerais", "origens": ["conta:c-verde", "fixo:r-sol"]})
+        slow = lambda body: (time.sleep(0.4), {"beneficios": [], "oportunidades": [], "origem": body["origem"]})[1]
+        with mock.patch.object(S, "benefits_read", side_effect=slow):
+            S.start_benefit_batch({"grupo": "gerais", "origens": ["conta:c-verde", "fixo:r-sol"]})
             time.sleep(0.1)
-            r = S.lote_ben_parar()
+            r = S.stop_benefit_batch()
             self.assertTrue(r["lote"]["andando"])
-            r = esperar_fim()
+            r = wait_end()
         self.assertEqual((r["lote"]["feitos"], r["lote"]["total"]), (1, 2), "o que já estava sendo procurado termina; o resto, não")
-        self.assertFalse(S.lote_ben_parar()["lote"]["andando"], "parado, o Parar não faz nada")
+        self.assertFalse(S.stop_benefit_batch()["lote"]["andando"], "parado, o Parar não faz nada")
 
     def test_a_ia_que_nao_sabe_e_a_que_falha(self):
-        respostas = iter([ValueError("A IA não sabe os benefícios de Plano Sol. Mande um print."), RuntimeError("caiu")])
+        responses = iter([ValueError("A IA não sabe os benefícios de Plano Sol. Mande um print."), RuntimeError("caiu")])
 
-        def ler(corpo):
-            raise next(respostas)
-        with mock.patch.object(S, "beneficios_ler", side_effect=ler), mock.patch.object(S, "log"):
-            S.lote_ben_comecar({"grupo": "gerais", "origens": ["fixo:r-sol", "conta:c-verde"]})
-            r = esperar_fim()
+        def read(body):
+            raise next(responses)
+        with mock.patch.object(S, "benefits_read", side_effect=read), mock.patch.object(S, "log"):
+            S.start_benefit_batch({"grupo": "gerais", "origens": ["fixo:r-sol", "conta:c-verde"]})
+            r = wait_end()
         self.assertEqual({k: r["lote"][k] for k in ("feitos", "achou", "sem", "falhou", "erro")},
                          {"feitos": 2, "achou": 0, "sem": 1, "falhou": 1, "erro": ""}, "uma falha só não para o lote")
-        with mock.patch.object(S, "beneficios_ler", side_effect=ValueError("A IA do Home Assistant não respondeu.")):
-            with S.TRAVA:
-                d = S.ler()
-                d["recorrencias"] = [dict(FIXO, id=f"r-{i}", descricao=f"Plano {i}") for i in range(5)]
-                S.salvar(d, versao=False)
-            S.lote_ben_comecar({"grupo": "gerais"})
-            r = esperar_fim()
+        with mock.patch.object(S, "benefits_read", side_effect=ValueError("A IA do Home Assistant não respondeu.")):
+            with S.LOCK:
+                d = S.load()
+                d["recorrencias"] = [dict(RECURRING, id=f"r-{i}", descricao=f"Plano {i}") for i in range(5)]
+                S.save(d, version=False)
+            S.start_benefit_batch({"grupo": "gerais"})
+            r = wait_end()
         self.assertEqual((r["lote"]["feitos"], r["lote"]["falhou"], r["lote"]["erro"]), (3, 3, "A IA do Home Assistant não respondeu."),
                          "três falhas seguidas param, com o porquê")
 
     def test_a_ia_desligada_no_meio(self):
-        def ler(corpo):
-            with S.TRAVA:
-                d = S.ler()
+        def read(body):
+            with S.LOCK:
+                d = S.load()
                 d["ajustes"]["ia"] = False
-                S.salvar(d, versao=False)
-            return {"beneficios": [{"nome": "X"}], "oportunidades": [], "origem": corpo["origem"]}
-        with mock.patch.object(S, "beneficios_ler", side_effect=ler):
-            S.lote_ben_comecar({"grupo": "gerais", "origens": ["conta:c-verde", "fixo:r-sol"]})
-            r = esperar_fim()
+                S.save(d, version=False)
+            return {"beneficios": [{"nome": "X"}], "oportunidades": [], "origem": body["origem"]}
+        with mock.patch.object(S, "benefits_read", side_effect=read):
+            S.start_benefit_batch({"grupo": "gerais", "origens": ["conta:c-verde", "fixo:r-sol"]})
+            r = wait_end()
         self.assertEqual((r["lote"]["feitos"], r["lote"]["erro"]), (1, "A IA foi desligada."))
 
     def test_o_arquivo_estragado_e_o_comecar_do_zero(self):
-        with mock.patch.object(S.BANCO, "ler", side_effect=ValueError("estragou")):
-            self.assertEqual(S.achados_ler(), {})
-        S.BANCO.gravar("achados", {"conta:c-ana": {"nome": "A"}, "outro": {}, "fixo:r-sol": 3})
-        self.assertEqual(S.achados_ler(), {"conta:c-ana": {"nome": "A"}})
-        S.zerar_extras()
-        self.assertFalse(S.BANCO.existe("achados"), "o Começar do zero apaga o que estava para conferir")
+        with mock.patch.object(S.DATABASE, "read", side_effect=ValueError("estragou")):
+            self.assertEqual(S.read_finds(), {})
+        S.DATABASE.write("achados", {"conta:c-ana": {"nome": "A"}, "outro": {}, "fixo:r-sol": 3})
+        self.assertEqual(S.read_finds(), {"conta:c-ana": {"nome": "A"}})
+        S.reset_extras()
+        self.assertFalse(S.DATABASE.exists("achados"), "o Começar do zero apaga o que estava para conferir")
 
 
-class TestFerramenta(Base):
-    def usar(self, **a):
-        return S.usar_ferramenta({"nome": "procurar_beneficios", "argumentos": a, "cliente": "CorrerIA"})["texto"]
+class TestTool(Base):
+    def use(self, **a):
+        return S.use_tool({"nome": "procurar_beneficios", "argumentos": a, "cliente": "CorrerIA"})["texto"]
 
     def test_pelo_correria(self):
-        f = next(x for x in S.FERRAMENTAS if x["nome"] == "procurar_beneficios")
+        f = next(x for x in S.TOOLS if x["nome"] == "procurar_beneficios")
         self.assertTrue(f["grava"])
         self.assertEqual(f["entrada"]["required"], ["grupo"])
-        t = self.usar(grupo="cartoes")
+        t = self.use(grupo="cartoes")
         self.assertEqual(t, "Procurando os benefícios de 1 em segundo plano. O que a IA achar fica em Mais › Benefícios para conferir e cadastrar.")
-        self.assertEqual(S.CORRERIA_USO["ultimo"]["nome"], "procurar_beneficios")
-        self.assertTrue(self.usar(grupo="gerais", quais=["plano sol"]).startswith("Já tem uma procura andando: "), "um por vez")
-        esperar_fim()
-        self.assertIn("Procurando os benefícios de 2", self.usar(grupo="gerais", quais=["Plano Sol", "Verde"]))
-        esperar_fim()
-        self.assertIn("Procurando os benefícios de 1", self.usar(grupo="gerais", quais="Plano Sol"))
-        esperar_fim()
+        self.assertEqual(S.CORRERIA_USAGE["ultimo"]["nome"], "procurar_beneficios")
+        self.assertTrue(self.use(grupo="gerais", quais=["plano sol"]).startswith("Já tem uma procura andando: "), "um por vez")
+        wait_end()
+        self.assertIn("Procurando os benefícios de 2", self.use(grupo="gerais", quais=["Plano Sol", "Verde"]))
+        wait_end()
+        self.assertIn("Procurando os benefícios de 1", self.use(grupo="gerais", quais="Plano Sol"))
+        wait_end()
 
     def test_os_erros(self):
-        for a, parte in (({"grupo": "outro"}, "cartoes ou gerais"), ({"grupo": "cartoes", "quais": ["Roxo"]}, "Não achei «Roxo». Os que valem: Banco Azul · Ana, Banco Azul · Beto."),
+        for a, part in (({"grupo": "outro"}, "cartoes ou gerais"), ({"grupo": "cartoes", "quais": ["Roxo"]}, "Não achei «Roxo». Os que valem: Banco Azul · Ana, Banco Azul · Beto."),
                          ({"grupo": "cartoes", "quais": ["Azul"]}, "Mais de um com «Azul»")):
             with self.assertRaises(ValueError) as cm:
-                self.usar(**a)
-            self.assertIn(parte, str(cm.exception))
-        with S.TRAVA:
-            d = S.ler()
+                self.use(**a)
+            self.assertIn(part, str(cm.exception))
+        with S.LOCK:
+            d = S.load()
             d["ajustes"]["ia"] = False
-            S.salvar(d, versao=False)
+            S.save(d, version=False)
         with self.assertRaises(ValueError) as cm:
-            self.usar(grupo="cartoes")
+            self.use(grupo="cartoes")
         self.assertIn("A IA está desligada", str(cm.exception))
 
 
-class TestRotas(unittest.TestCase):
+class TestRoutes(unittest.TestCase):
     def test_as_rotas(self):
-        sv = Servidor()
-        self.addCleanup(sv.parar)
+        sv = Server()
+        self.addCleanup(sv.stop)
         st, _, d = sv.get("/api/state")
-        d.update(bancos=BANCOS, recorrencias=[FIXO], beneficios=[VIP])
+        d.update(bancos=BANKS, recorrencias=[RECURRING], beneficios=[VIP])
         d["ajustes"]["ia"] = True
         self.assertEqual(sv.put("/api/state", d)[0], 200)
         st, _, r = sv.get("/api/beneficios/lote")

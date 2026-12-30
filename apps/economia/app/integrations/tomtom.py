@@ -28,12 +28,12 @@ NO_ROAD = "O TomTom não achou um caminho de carro até este lugar."
 _STATE = {"refused_at": 0.0, "error": None}
 
 
-class NotFound(settings.ErroBusca):
+class NotFound(settings.SearchError):
     """O lugar ou o caminho não existe para o TomTom: outro serviço pode achar."""
 
 
 def key():
-    return str((keys.segredos().get("tomtom") or {}).get("key") or "").strip() or None
+    return str((keys.secret_keys().get("tomtom") or {}).get("key") or "").strip() or None
 
 
 def keep_key(secrets, sent):
@@ -57,12 +57,12 @@ def error():
 
 def _ask(service, path, params):
     if time.time() - _STATE["refused_at"] < PAUSE:
-        raise settings.ErroBusca(REFUSED)
+        raise settings.SearchError(REFUSED)
     google_quota.check(service)
     url = f"{API}{path}?{urllib.parse.urlencode(dict(params, key=key()))}"
     try:
-        with internet.abridor().open(urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "EconomIA"}), timeout=20) as r:
-            answer = json.loads(web._le(r, 5_000_000).decode("utf-8"))
+        with internet.opener().open(urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "EconomIA"}), timeout=20) as r:
+            answer = json.loads(web._read_it(r, 5_000_000).decode("utf-8"))
     except urllib.error.HTTPError as e:
         e.close()
         if e.code == 400:  # um ponto longe de qualquer rua, ou sem caminho
@@ -70,10 +70,10 @@ def _ask(service, path, params):
             raise NotFound(NO_ROAD if service == ROUTE else NOT_FOUND) from None
         if e.code in (401, 403):
             _STATE.update(refused_at=time.time(), error=REFUSED)
-            raise settings.ErroBusca(REFUSED) from None
-        raise settings.ErroBusca(SLOW_DOWN if e.code == 429 else SILENT) from None
+            raise settings.SearchError(REFUSED) from None
+        raise settings.SearchError(SLOW_DOWN if e.code == 429 else SILENT) from None
     except (OSError, ValueError):
-        raise settings.ErroBusca(SILENT) from None
+        raise settings.SearchError(SILENT) from None
     google_quota.count(service)
     _STATE["error"] = None
     return answer if isinstance(answer, dict) else {}
@@ -115,7 +115,7 @@ def drive(points, leave_at=None, best_order=False):
 
 def status():
     """Para a linha das Integrações."""
-    return {"tem_chave": bool(key()), **({"cota": google_quota.state(ROUTE), "limites": google_quota.for_screen(google_quota.TOMTOM)} if key() else {}), **keys.recusa_da_chave("tomtom")}
+    return {"tem_chave": bool(key()), **({"cota": google_quota.state(ROUTE), "limites": google_quota.for_screen(google_quota.TOMTOM)} if key() else {}), **keys.key_refusal("tomtom")}
 
 
 def test_key(home):
@@ -127,6 +127,6 @@ def test_key(home):
         drive([home, (home[0] + 0.02, home[1])])
     except NotFound:
         pass  # a chave valeu: só não há rua ali
-    except settings.ErroBusca as e:
+    except settings.SearchError as e:
         return {"ok": False, "msg": str(e)}
     return {"ok": True, "msg": "Pronta: o tempo de carro vem do TomTom, com o trânsito.", "cota": google_quota.state(ROUTE), "limites": google_quota.for_screen(google_quota.TOMTOM)}

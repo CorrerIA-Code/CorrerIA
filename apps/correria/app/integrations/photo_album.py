@@ -18,280 +18,280 @@ import urllib.request
 from shared import browser_agent, internet
 import contextlib
 
-MAX_FOTOS = 1000                 # as cópias guardadas de um álbum
-NOVAS = 300                      # num álbum maior, as que chegaram por último entram sempre; o resto, um sorteio que não muda
-MAX_PASTA = 600 * 1024 * 1024
-LIVRE = 1024 * 1024 * 1024       # com menos que isso livre no disco, não copia mais
-MAX_FOTO = 12 * 1024 * 1024
-MAX_PAGINA = 12 * 1024 * 1024
-MAX_PAGINAS = 100                # 300 fotos em cada
-TAMANHO = "=w1600-h1600-rj-l80"  # cabe em 1600 px, sempre em JPEG
-DIA = 24 * 3600
-HORA = 3600
-LIDO_VALE = 10 * 60              # o que o Salvar acabou de ler serve para a cópia que vem logo depois
-SEGUIDAS = 8                     # tantas fotos sem resposta em seguida: o Google parou, tenta de novo depois
+MAX_PHOTO_COUNT = 1000                 # as cópias guardadas de um álbum
+NEW_LIST = 300                      # num álbum maior, as que chegaram por último entram sempre; o resto, um sorteio que não muda
+MAX_FOLDER = 600 * 1024 * 1024
+FREE = 1024 * 1024 * 1024       # com menos que isso livre no disco, não copia mais
+MAX_PHOTO = 12 * 1024 * 1024
+MAX_PAGE = 12 * 1024 * 1024
+MAX_PAGES = 100                # 300 fotos em cada
+DIMENSION = "=w1600-h1600-rj-l80"  # cabe em 1600 px, sempre em JPEG
+DAY = 24 * 3600
+HOUR = 3600
+READ_VALID_FOR = 10 * 60              # o que o Salvar acabou de ler serve para a cópia que vem logo depois
+FOLLOWED = 8                     # tantas fotos sem resposta em seguida: o Google parou, tenta de novo depois
 SITE = "https://photos.google.com"
 VIDEO = '"76647426":'            # a marca de um vídeo no item do álbum
-PEDIDO_RE = re.compile(r'snAcKc[^}]*?request:\s*\[\s*"([A-Za-z0-9_-]+)"\s*,\s*null\s*,\s*null\s*,\s*"([A-Za-z0-9_-]+)"', re.S)
-CURTO_RE = re.compile(r"^/([A-Za-z0-9_-]{6,60})/?$")
-LONGO_RE = re.compile(r"^(?:/u/\d+)?/share/([A-Za-z0-9_-]{20,300})/?$")
-CHAVE_RE = re.compile(r"^[A-Za-z0-9_-]{10,300}$")
+REQUEST_RE = re.compile(r'snAcKc[^}]*?request:\s*\[\s*"([A-Za-z0-9_-]+)"\s*,\s*null\s*,\s*null\s*,\s*"([A-Za-z0-9_-]+)"', re.S)
+SHORT_RE = re.compile(r"^/([A-Za-z0-9_-]{6,60})/?$")
+LONG_RE = re.compile(r"^(?:/u/\d+)?/share/([A-Za-z0-9_-]{20,300})/?$")
+KEY_RE = re.compile(r"^[A-Za-z0-9_-]{10,300}$")
 ID_RE = re.compile(r"^[0-9a-f]{16}$")
 
 LINK_TXT = "Cole o link de um álbum compartilhado do Google Fotos. Ele começa com https://photos.app.goo.gl/."
-NAO_ACHOU = "O Google Fotos não achou esse álbum. Confira se ele continua compartilhado pelo link."
-SEM_RESPOSTA = "O Google Fotos não respondeu. Tente de novo daqui a pouco."
-NAO_LEU = "Não consegui ler esse álbum do Google Fotos. Confira se o link abre o álbum no navegador."
-SEM_FOTOS = "Esse álbum não tem nenhuma foto."
-SEM_ESPACO = "Falta espaço no servidor para copiar todas as fotos do álbum."
+FOUND_NOTHING = "O Google Fotos não achou esse álbum. Confira se ele continua compartilhado pelo link."
+NO_ANSWER = "O Google Fotos não respondeu. Tente de novo daqui a pouco."
+DID_NOT_READ = "Não consegui ler esse álbum do Google Fotos. Confira se o link abre o álbum no navegador."
+NO_PHOTOS = "Esse álbum não tem nenhuma foto."
+NO_SPACE = "Falta espaço no servidor para copiar todas as fotos do álbum."
 
 
-class ErroAlbum(ValueError):
+class AlbumError(ValueError):
     pass
 
 
-def limpar_link(v):
+def clean_link(v):
     """O link do álbum como ele fica guardado (sem o que vem a mais), ou ValueError."""
     try:
         u = urllib.parse.urlsplit(str(v or "").strip())
-        host, chave = (u.hostname or "").lower(), (urllib.parse.parse_qs(u.query).get("key") or [""])[0]
+        host, key = (u.hostname or "").lower(), (urllib.parse.parse_qs(u.query).get("key") or [""])[0]
     except ValueError:
-        raise ErroAlbum(LINK_TXT) from None
+        raise AlbumError(LINK_TXT) from None
     if u.scheme in ("http", "https"):
-        m = CURTO_RE.match(u.path) if host == "photos.app.goo.gl" else None
+        m = SHORT_RE.match(u.path) if host == "photos.app.goo.gl" else None
         if m:
             return f"https://photos.app.goo.gl/{m.group(1)}"
-        m = LONGO_RE.match(u.path) if host == "photos.google.com" and CHAVE_RE.match(chave) else None
+        m = LONG_RE.match(u.path) if host == "photos.google.com" and KEY_RE.match(key) else None
         if m:
-            return f"{SITE}/share/{m.group(1)}?key={chave}"
-    raise ErroAlbum(LINK_TXT)
+            return f"{SITE}/share/{m.group(1)}?key={key}"
+    raise AlbumError(LINK_TXT)
 
 
-def _marca(link):
+def _brand(link):
     return hashlib.sha256(link.encode()).hexdigest()[:16]
 
 
-def _abrir(req, maximo):
-    """(o endereço final, o corpo) de um pedido ao Google; ErroAlbum diz o que houve."""
+def _open(req, maximum):
+    """(o endereço final, o corpo) de um pedido ao Google; AlbumError diz o que houve."""
     try:
-        with internet.abrir(req, timeout=20) as r:
-            corpo = r.read(maximo + 1)
+        with internet.open_(req, timeout=20) as r:
+            body = r.read(maximum + 1)
             final = r.geturl()
     except urllib.error.HTTPError as e:
-        raise ErroAlbum(NAO_ACHOU if e.code in (403, 404, 410) else SEM_RESPOSTA) from None
+        raise AlbumError(FOUND_NOTHING if e.code in (403, 404, 410) else NO_ANSWER) from None
     except (OSError, http.client.HTTPException):
-        raise ErroAlbum(SEM_RESPOSTA) from None
-    if len(corpo) > maximo:
-        raise ErroAlbum(NAO_LEU)
-    return final, corpo
+        raise AlbumError(NO_ANSWER) from None
+    if len(body) > maximum:
+        raise AlbumError(DID_NOT_READ)
+    return final, body
 
 
-def itens(texto):
+def items(text):
     """As fotos de uma resposta da rota do álbum e o código da próxima página ("" na última): ([{id, url, em}], próxima)."""
     try:
-        linha = next(x for x in texto.lstrip().removeprefix(")]}'").splitlines() if x.strip())
-        dados = json.loads(next(e[2] for e in json.loads(linha) if isinstance(e, list) and len(e) > 2 and e[0] == "wrb.fr"))
-        lista, prox = dados[1] or [], dados[2] if len(dados) > 2 else ""
+        row = next(x for x in text.lstrip().removeprefix(")]}'").splitlines() if x.strip())
+        data = json.loads(next(e[2] for e in json.loads(row) if isinstance(e, list) and len(e) > 2 and e[0] == "wrb.fr"))
+        item_list, nxt = data[1] or [], data[2] if len(data) > 2 else ""
     except (StopIteration, ValueError, TypeError, IndexError, KeyError):
-        raise ErroAlbum(NAO_LEU) from None
-    fotos = []
-    for i in lista if isinstance(lista, list) else []:
+        raise AlbumError(DID_NOT_READ) from None
+    photos = []
+    for i in item_list if isinstance(item_list, list) else []:
         try:
-            chave, url = i[0], i[1][0]
+            key, url = i[0], i[1][0]
             host = urllib.parse.urlsplit(url).hostname or ""
-            if not isinstance(chave, str) or not url.startswith("https://") or not host.endswith(".googleusercontent.com") or VIDEO in json.dumps(i, separators=(",", ":")):
+            if not isinstance(key, str) or not url.startswith("https://") or not host.endswith(".googleusercontent.com") or VIDEO in json.dumps(i, separators=(",", ":")):
                 continue
-            em = i[5] if len(i) > 5 and isinstance(i[5], (int, float)) else i[2] if isinstance(i[2], (int, float)) else 0
+            at = i[5] if len(i) > 5 and isinstance(i[5], (int, float)) else i[2] if isinstance(i[2], (int, float)) else 0
         except (TypeError, IndexError, AttributeError, ValueError):
             continue
-        fotos.append({"id": hashlib.sha256(chave.encode()).hexdigest()[:16], "url": url, "em": em})
-    return fotos, prox if isinstance(prox, str) else ""
+        photos.append({"id": hashlib.sha256(key.encode()).hexdigest()[:16], "url": url, "em": at})
+    return photos, nxt if isinstance(nxt, str) else ""
 
 
-def ler_album(link, abrir=_abrir):
+def read_album(link, open_=_open):
     """Todas as fotos do álbum: [{id, url, em (quando entrou)}]."""
-    final, pagina = abrir(urllib.request.Request(link, headers={"User-Agent": browser_agent.computer()}), MAX_PAGINA)
-    m = PEDIDO_RE.search(pagina.decode("utf-8", "replace"))
+    final, page = open_(urllib.request.Request(link, headers={"User-Agent": browser_agent.computer()}), MAX_PAGE)
+    m = REQUEST_RE.search(page.decode("utf-8", "replace"))
     if urllib.parse.urlsplit(final).hostname != "photos.google.com" or not m:
-        raise ErroAlbum(NAO_LEU)
-    album, chave = m.groups()
-    fotos, prox = {}, None
-    for _ in range(MAX_PAGINAS):
-        pedido = json.dumps([[["snAcKc", json.dumps([album, prox, None, chave]), None, "generic"]]])
-        _, corpo = abrir(urllib.request.Request(
-            f"{SITE}/u/0/_/PhotosUi/data/batchexecute?rpcids=snAcKc&source-path=/share/{album}", data=urllib.parse.urlencode({"f.req": pedido}).encode(),
-            headers={"User-Agent": browser_agent.computer(), "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8", "Origin": SITE, "Referer": f"{SITE}/share/{album}?key={chave}"}), MAX_PAGINA)
-        novas, seguinte = itens(corpo.decode("utf-8", "replace"))
-        fotos.update((f["id"], f) for f in novas)
-        if not seguinte or seguinte == prox:
+        raise AlbumError(DID_NOT_READ)
+    album, key = m.groups()
+    photos, nxt = {}, None
+    for _ in range(MAX_PAGES):
+        request = json.dumps([[["snAcKc", json.dumps([album, nxt, None, key]), None, "generic"]]])
+        _, body = open_(urllib.request.Request(
+            f"{SITE}/u/0/_/PhotosUi/data/batchexecute?rpcids=snAcKc&source-path=/share/{album}", data=urllib.parse.urlencode({"f.req": request}).encode(),
+            headers={"User-Agent": browser_agent.computer(), "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8", "Origin": SITE, "Referer": f"{SITE}/share/{album}?key={key}"}), MAX_PAGE)
+        new_list, following = items(body.decode("utf-8", "replace"))
+        photos.update((f["id"], f) for f in new_list)
+        if not following or following == nxt:
             break
-        prox = seguinte
-    return list(fotos.values())
+        nxt = following
+    return list(photos.values())
 
 
-def escolher(fotos, maximo=None, novas=None):
+def choose(photos, maximum=None, new_list=None):
     """As que ficam guardadas: todas ou, num álbum maior que o limite, as últimas que entraram e um sorteio do resto. O sorteio é
     pelo código da foto, sempre o mesmo: a leitura de cada dia não troca as cópias."""
-    maximo, novas = MAX_FOTOS if maximo is None else maximo, NOVAS if novas is None else novas
-    if len(fotos) <= maximo:
-        return fotos
-    ordem = sorted(fotos, key=lambda f: (-f["em"], f["id"]))
-    return ordem[:novas] + sorted(ordem[novas:], key=lambda f: f["id"])[:maximo - novas]
+    maximum, new_list = MAX_PHOTO_COUNT if maximum is None else maximum, NEW_LIST if new_list is None else new_list
+    if len(photos) <= maximum:
+        return photos
+    order = sorted(photos, key=lambda f: (-f["em"], f["id"]))
+    return order[:new_list] + sorted(order[new_list:], key=lambda f: f["id"])[:maximum - new_list]
 
 
-class Fotos:
+class Photos:
     """As cópias de um álbum. album: o link do quadro agora ("" sem o quadro). paused: o quadro mostra a pasta da casa; as cópias ficam, e o Google não é consultado."""
 
-    def __init__(self, pasta, album, log=print, abrir=_abrir, paused=lambda: False):
-        self.pasta, self.album, self.log, self.abrir, self.paused = pasta, album, log, abrir, paused
-        self.acorda = threading.Event()
-        self._uma = threading.Lock()   # uma cópia de cada vez
-        self._trava = threading.Lock()
-        self._ids, self._total, self._copiando, self._lido = None, 0, False, None
+    def __init__(self, folder, album, log=print, open_=_open, paused=lambda: False):
+        self.folder, self.album, self.log, self.open_, self.paused = folder, album, log, open_, paused
+        self.wakes = threading.Event()
+        self._a_single = threading.Lock()   # uma cópia de cada vez
+        self._lock = threading.Lock()
+        self._ids, self._total, self._copying, self._read_data = None, 0, False, None
 
     # ---------- o que está guardado
-    def _arq(self, i):
-        return os.path.join(self.pasta, i + ".jpg")
+    def _file(self, i):
+        return os.path.join(self.folder, i + ".jpg")
 
-    def _estado(self):
+    def _state(self):
         try:
-            with open(os.path.join(self.pasta, "album.json"), encoding="utf-8") as f:
+            with open(os.path.join(self.folder, "album.json"), encoding="utf-8") as f:
                 e = json.load(f)
             return e if isinstance(e, dict) else {}
         except (OSError, ValueError):
             return {}
 
-    def _gravar(self, caminho, dados):
-        os.makedirs(self.pasta, mode=0o700, exist_ok=True)
-        with open(caminho + ".tmp", "wb") as f:
-            f.write(dados)
-        os.replace(caminho + ".tmp", caminho)
+    def _write(self, full_path, data):
+        os.makedirs(self.folder, mode=0o700, exist_ok=True)
+        with open(full_path + ".tmp", "wb") as f:
+            f.write(data)
+        os.replace(full_path + ".tmp", full_path)
 
-    def _anotar(self, **m):
-        self._gravar(os.path.join(self.pasta, "album.json"), json.dumps({**self._estado(), **m}).encode())
+    def _note_down(self, **m):
+        self._write(os.path.join(self.folder, "album.json"), json.dumps({**self._state(), **m}).encode())
 
     def ids(self):
-        with self._trava:
+        with self._lock:
             if self._ids is None:
                 try:
-                    self._ids = {n[:-4] for n in os.listdir(self.pasta) if n.endswith(".jpg") and ID_RE.match(n[:-4])}
+                    self._ids = {n[:-4] for n in os.listdir(self.folder) if n.endswith(".jpg") and ID_RE.match(n[:-4])}
                 except OSError:
                     self._ids = set()
             return sorted(self._ids)
 
-    def estado(self):
+    def state(self):
         """Para a tela: quantas há, quantas serão, se está copiando, o último erro e se foi o Google que parou."""
-        e, n = self._estado(), len(self.ids())
-        return {"n": n, "total": max(n, self._total), "copiando": self._copiando, "erro": str(e.get("erro") or ""), "parou": e.get("erro") in (SEM_RESPOSTA, NAO_LEU)}
+        e, n = self._state(), len(self.ids())
+        return {"n": n, "total": max(n, self._total), "copiando": self._copying, "erro": str(e.get("erro") or ""), "parou": e.get("erro") in (NO_ANSWER, DID_NOT_READ)}
 
-    def ler(self, i):
+    def read(self, i):
         """Os bytes de uma cópia, ou None."""
         if not ID_RE.match(str(i or "")) or i not in self.ids():
             return None
         try:
-            with open(self._arq(i), "rb") as f:
+            with open(self._file(i), "rb") as f:
                 return f.read()
         except OSError:
             return None
 
     # ---------- a cópia
-    def conferir(self, link):
-        """Antes de salvar: o álbum abre e tem fotos? ErroAlbum diz o que não vale. O que foi lido serve para a cópia."""
-        fotos = ler_album(link, self.abrir)
-        if not fotos:
-            raise ErroAlbum(SEM_FOTOS)
-        self._lido = (link, fotos, time.time())
+    def check(self, link):
+        """Antes de salvar: o álbum abre e tem fotos? AlbumError diz o que não vale. O que foi lido serve para a cópia."""
+        photos = read_album(link, self.open_)
+        if not photos:
+            raise AlbumError(NO_PHOTOS)
+        self._read_data = (link, photos, time.time())
 
-    def _ler_uma_vez(self, link):
-        lido, self._lido = self._lido, None
-        if lido and lido[0] == link and time.time() - lido[2] < LIDO_VALE:
-            return lido[1]
-        return ler_album(link, self.abrir)
+    def _read_once(self, link):
+        read_data, self._read_data = self._read_data, None
+        if read_data and read_data[0] == link and time.time() - read_data[2] < READ_VALID_FOR:
+            return read_data[1]
+        return read_album(link, self.open_)
 
-    def _tirar(self, ids):
+    def _remove(self, ids):
         for i in ids:
             with contextlib.suppress(OSError):
-                os.remove(self._arq(i))
-        with self._trava:
+                os.remove(self._file(i))
+        with self._lock:
             self._ids = (self._ids or set()) - set(ids)
 
-    def esquecer(self):
+    def forget(self):
         """Sem o quadro: as cópias saem."""
         self.ids()
-        shutil.rmtree(self.pasta, ignore_errors=True)
-        with self._trava:
+        shutil.rmtree(self.folder, ignore_errors=True)
+        with self._lock:
             self._ids, self._total = None, 0
 
-    def rodada(self, agora=None):
+    def iteration(self, now=None):
         """Confere se há o que fazer: o quadro saiu, o álbum mudou, passou um dia ou ficou foto por copiar."""
-        agora = time.time() if agora is None else agora
-        with self._uma:
+        now = time.time() if now is None else now
+        with self._a_single:
             link = self.album()
             if not link:
-                if os.path.isdir(self.pasta):
-                    self.esquecer()
+                if os.path.isdir(self.folder):
+                    self.forget()
                 return
             if self.paused():
                 return
-            e = self._estado()
-            if e.get("album") == _marca(link) and 0 <= agora - (e.get("em") or 0) < (DIA if e.get("erro") in (None, "", SEM_ESPACO) else HORA - 60):
+            e = self._state()
+            if e.get("album") == _brand(link) and 0 <= now - (e.get("em") or 0) < (DAY if e.get("erro") in (None, "", NO_SPACE) else HOUR - 60):
                 return
-            self._copiando = True
+            self._copying = True
             try:
-                erro = self._copiar(link, e.get("album") == _marca(link))
-            except ErroAlbum as x:
-                erro = str(x)
+                error = self._copy(link, e.get("album") == _brand(link))
+            except AlbumError as x:
+                error = str(x)
             finally:
-                self._copiando = False
+                self._copying = False
             if self.album() == link:  # trocado no meio: a próxima volta copia o novo
-                self._anotar(album=_marca(link), em=agora, erro=erro)
+                self._note_down(album=_brand(link), em=now, erro=error)
             else:
-                self.acorda.set()
-            if erro:
-                self.log("Fotos:", erro)
+                self.wakes.set()
+            if error:
+                self.log("Fotos:", error)
 
-    def _copiar(self, link, mesmo):
+    def _copy(self, link, same):
         """Copia o que falta e tira o que saiu do álbum. Devolve o erro ("" com tudo copiado)."""
-        lidas = self._ler_uma_vez(link)
-        if not lidas:
-            raise ErroAlbum(SEM_FOTOS)
-        fotos = escolher(lidas)
-        if not mesmo:  # outro álbum: as fotos do de antes saem na hora
-            self._tirar([i for i in self.ids() if i not in {f["id"] for f in fotos}])
-        tem, self._total = set(self.ids()), len(fotos)
-        ocupa = sum(os.path.getsize(self._arq(i)) for i in tem if os.path.exists(self._arq(i)))
-        seguidas, faltou = 0, 0
-        for f in fotos:
-            if f["id"] in tem:
+        read_items = self._read_once(link)
+        if not read_items:
+            raise AlbumError(NO_PHOTOS)
+        photos = choose(read_items)
+        if not same:  # outro álbum: as fotos do de antes saem na hora
+            self._remove([i for i in self.ids() if i not in {f["id"] for f in photos}])
+        has, self._total = set(self.ids()), len(photos)
+        occupies = sum(os.path.getsize(self._file(i)) for i in has if os.path.exists(self._file(i)))
+        in_arow, was_missing = 0, 0
+        for f in photos:
+            if f["id"] in has:
                 continue
             if self.album() != link or self.paused():
                 return ""
-            os.makedirs(self.pasta, mode=0o700, exist_ok=True)
-            if ocupa > MAX_PASTA or shutil.disk_usage(self.pasta).free < LIVRE:
-                return SEM_ESPACO
+            os.makedirs(self.folder, mode=0o700, exist_ok=True)
+            if occupies > MAX_FOLDER or shutil.disk_usage(self.folder).free < FREE:
+                return NO_SPACE
             try:
-                dados = self.abrir(urllib.request.Request(f["url"] + TAMANHO, headers={"User-Agent": browser_agent.computer()}), MAX_FOTO)[1]
-                if not dados.startswith(b"\xff\xd8"):
-                    raise ErroAlbum(NAO_LEU)
-            except ErroAlbum:
-                seguidas, faltou = seguidas + 1, faltou + 1
-                if seguidas >= SEGUIDAS:
-                    return SEM_RESPOSTA
+                data = self.open_(urllib.request.Request(f["url"] + DIMENSION, headers={"User-Agent": browser_agent.computer()}), MAX_PHOTO)[1]
+                if not data.startswith(b"\xff\xd8"):
+                    raise AlbumError(DID_NOT_READ)
+            except AlbumError:
+                in_arow, was_missing = in_arow + 1, was_missing + 1
+                if in_arow >= FOLLOWED:
+                    return NO_ANSWER
                 continue
-            seguidas, ocupa = 0, ocupa + len(dados)
-            self._gravar(self._arq(f["id"]), dados)
-            with self._trava:
+            in_arow, occupies = 0, occupies + len(data)
+            self._write(self._file(f["id"]), data)
+            with self._lock:
                 self._ids.add(f["id"])
-        self._tirar([i for i in self.ids() if i not in {f["id"] for f in fotos}])
+        self._remove([i for i in self.ids() if i not in {f["id"] for f in photos}])
         self._total = len(self.ids())
-        self.log(f"Fotos: {self._total} guardadas" + (f", {faltou} sem resposta." if faltou else "."))
+        self.log(f"Fotos: {self._total} guardadas" + (f", {was_missing} sem resposta." if was_missing else "."))
         return ""
 
-    def laco(self):
+    def loop(self):
         while True:
             try:
-                self.rodada()
+                self.iteration()
             except Exception as e:  # noqa: BLE001
                 self.log("Fotos:", type(e).__name__)
-            self.acorda.wait(HORA)
-            self.acorda.clear()
+            self.wakes.wait(HOUR)
+            self.wakes.clear()

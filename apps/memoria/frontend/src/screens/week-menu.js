@@ -4,173 +4,173 @@
 import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
 import { enterKey, fold, ymd } from "../helpers/util.js";
-import { comCardapio, deHoje, itensDaSemana, MAX_TXT, nomeDaFolha, noDia, semana } from "../../../rootfs/app/services/week-menu.js";
-import { diaLivre, quando, usarAntes } from "../../../rootfs/app/integrations/expiring.js";
+import { withMealPlan, todays, weekItems, MAX_TXT, sheetName, onDay, week } from "../../../rootfs/app/services/week-menu.js";
+import { freeDay, when, useBefore } from "../../../rootfs/app/integrations/expiring.js";
 
 const icon = (name, cls = "") =>
   html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
 /** Com mais folhas que isto, a escolha do dia tem o Procurar. */
-const PROCURA = 12;
+const SEARCH = 12;
 
-export const CardapioMixin = (Base) =>
+export const MealPlanMixin = (Base) =>
   class extends Base {
-    _hoje() {
+    _today() {
       return new Date(this._now);
     }
 
     /** No Agora e na Tela cheia: o de hoje, de cada bloco com cardápio desta pessoa; o toque abre a receita. */
-    _renderHojeNoAgora() {
-      return this._linhasDeHoje(comCardapio(this._data).filter((b) => this._mine(b)));
+    _renderTodayInNow() {
+      return this._todayRows(withMealPlan(this._data).filter((b) => this._mine(b)));
     }
 
     /** No bloco com cardápio: o botão da semana, com o de hoje; na Tela cheia, só o de hoje. */
-    _renderCardapioDoBloco(b) {
+    _renderBlockMealPlan(b) {
       if (b.cardapio !== true || b.archived) return nothing;
-      if (this._fullOn()) return this._linhasDeHoje([b]);
-      const x = noDia(this._data, b, ymd(this._hoje()));
-      return html`<button class="btn outline cardapio-hoje" @click=${() => this._openCardapio(b.id)}>${icon("utensils")}<span>${x ? html`Hoje: <b>${x.nome}</b>` : "Cardápio da semana"}</span></button>`;
+      if (this._fullOn()) return this._todayRows([b]);
+      const x = onDay(this._data, b, ymd(this._today()));
+      return html`<button class="btn outline cardapio-hoje" @click=${() => this._openMealPlan(b.id)}>${icon("utensils")}<span>${x ? html`Hoje: <b>${x.nome}</b>` : "Cardápio da semana"}</span></button>`;
     }
 
-    _linhasDeHoje(blocos) {
-      const itens = deHoje(this._data, blocos, ymd(this._hoje()));
-      if (!itens.length) return nothing;
-      return html`<div class="cardapio-linhas">${itens.map(
-        (x) => html`<button class="btn outline cardapio-hoje" @click=${() => (x.page ? this._openPage(x.bloco.id, x.page) : this._fullOn() || this._openCardapio(x.bloco.id))}>${icon("utensils")}<span>${x.rotulo}: <b>${x.nome}</b></span></button>`,
+    _todayRows(blocks) {
+      const items = todays(this._data, blocks, ymd(this._today()));
+      if (!items.length) return nothing;
+      return html`<div class="cardapio-linhas">${items.map(
+        (x) => html`<button class="btn outline cardapio-hoje" @click=${() => (x.page ? this._openPage(x.bloco.id, x.page) : this._fullOn() || this._openMealPlan(x.bloco.id))}>${icon("utensils")}<span>${x.rotulo}: <b>${x.nome}</b></span></button>`,
       )}</div>`;
     }
 
-    _openCardapio(id) {
+    _openMealPlan(id) {
       this._haptic("light");
       this._openSheet("cardapio", { bloco: id });
-      return this._lerVencendo();
+      return this._readExpiring();
     }
 
     /** O que vence nos consumíveis do InventarIA; sem ele, ou sem resposta, a janela fica como sempre. */
-    async _lerVencendo() {
+    async _readExpiring() {
       try {
-        const { itens } = await this.api.cardapioVencendo();
-        this._vencendo = itens;
+        const { itens: items } = await this.api.cardapioVencendo();
+        this._vencendo = items;
       } catch {
         this._vencendo = [];
       }
     }
 
     /** O Usar antes de vencer: cada receita que leva algo que está para vencer; o toque põe no primeiro dia livre até lá. */
-    _renderUsarAntes(b) {
-      const itens = usarAntes(this._data, b, this._pagesOf(b.id), this._vencendo || [], this._hoje());
-      if (!itens.length) return nothing;
+    _renderUseBefore(b) {
+      const items = useBefore(this._data, b, this._pagesOf(b.id), this._vencendo || [], this._today());
+      if (!items.length) return nothing;
       return html`<div class="field usar-antes">
         <span class="flabel">${icon("hourglass", "lbl-ic")}Usar antes de vencer</span>
         <div class="cardapio-dias">
-          ${itens.map((r) => html`<button class="menu-row op-dica" ?disabled=${this._form.busy} @click=${() => this._usaAntes(b, r)}><span class="op-txt"><b>${r.nome}</b><small>${r.usa.map((x) => `${x.nome} vence ${this._venceQuando(x.vence)}`).join(" · ")}</small></span>${icon("plus", "seta")}</button>`)}
+          ${items.map((r) => html`<button class="menu-row op-dica" ?disabled=${this._form.busy} @click=${() => this._usesBefore(b, r)}><span class="op-txt"><b>${r.nome}</b><small>${r.usa.map((x) => `${x.nome} vence ${this._whenDue(x.vence)}`).join(" · ")}</small></span>${icon("plus", "seta")}</button>`)}
         </div>
       </div>`;
     }
 
-    _venceQuando(vence) {
-      const q = quando(vence, this._hoje());
+    _whenDue(due) {
+      const q = when(due, this._today());
       return /^\d/.test(q) ? `em ${q}` : q;
     }
 
-    async _usaAntes(b, r) {
-      const d = diaLivre(this._data, b, r.vence, this._hoje());
+    async _usesBefore(b, r) {
+      const d = freeDay(this._data, b, r.vence, this._today());
       if (!d) return this._showToast("Nenhum dia livre até vencer. Toque num dia para trocar.");
       this._setForm({ busy: true });
       try {
-        await this._guardaDia(b.id, d.dia, { page: r.page });
+        await this._storesDay(b.id, d.dia, { page: r.page });
         this._haptic("light");
-        this._showToast(`${d.nome}: ${r.nome}`, { label: "Desfazer", run: () => this._guardaDia(b.id, d.dia, null).catch((err) => this._showToast(this._porqueNaoVeio(err))) });
+        this._showToast(`${d.nome}: ${r.nome}`, { label: "Desfazer", run: () => this._storesDay(b.id, d.dia, null).catch((err) => this._showToast(this._whyNotCame(err))) });
       } catch (err) {
-        this._showToast(this._porqueNaoVeio(err));
+        this._showToast(this._whyNotCame(err));
       }
       if (this._sheet === "cardapio") this._setForm({ busy: false });
     }
 
-    _renderCardapio() {
+    _renderMealPlan() {
       const b = this._block(this._form.bloco);
       if (!b) return this._sheetHead("Cardápio da semana");
-      const dias = semana(this._hoje());
-      const compras = this._compras === true && itensDaSemana(this._data, b, this._hoje()).length > 0;
+      const days = week(this._today());
+      const purchases = this._compras === true && weekItems(this._data, b, this._today()).length > 0;
       return html`
         ${this._sheetHead("Cardápio da semana", null, "utensils")}
         <div class="cardapio-dias">
-          ${dias.map(({ dia, nome }) => {
-            const x = noDia(this._data, b, dia);
-            return html`<button class="menu-row op-dica" @click=${() => this._openCardapioDia(b.id, dia, nome)}><span class="op-txt"><b>${nome}</b><small>${x ? x.nome : "Nada escolhido"}</small></span>${icon("chevron-right", "seta")}</button>`;
+          ${days.map(({ dia: day, nome: name }) => {
+            const x = onDay(this._data, b, day);
+            return html`<button class="menu-row op-dica" @click=${() => this._openMealPlanDay(b.id, day, name)}><span class="op-txt"><b>${name}</b><small>${x ? x.nome : "Nada escolhido"}</small></span>${icon("chevron-right", "seta")}</button>`;
           })}
         </div>
-        ${this._renderUsarAntes(b)}
-        ${compras ? html`<div class="sheet-actions"><button class="btn primary" @click=${() => this._openComprasDaSemana(b)}>${icon("shopping-cart")}Pôr tudo na lista</button></div>` : nothing}
+        ${this._renderUseBefore(b)}
+        ${purchases ? html`<div class="sheet-actions"><button class="btn primary" @click=${() => this._openWeekShopping(b)}>${icon("shopping-cart")}Pôr tudo na lista</button></div>` : nothing}
       `;
     }
 
-    _openCardapioDia(bloco, dia, nome) {
-      const x = ((this._block(bloco) || {}).menu || {})[dia] || {};
-      this._openSubSheet("cardapiodia", { bloco, dia, nome, q: "", txt: x.txt || "" });
+    _openMealPlanDay(block, day, name) {
+      const x = ((this._block(block) || {}).menu || {})[day] || {};
+      this._openSubSheet("cardapiodia", { bloco: block, dia: day, nome: name, q: "", txt: x.txt || "" });
     }
 
     /** Guarda a escolha do dia (x: {page}, {txt} ou null, que tira) e volta para a semana; o Desfazer põe a de antes. */
-    async _poeNoDia(x) {
+    async _putOnDay(x) {
       const f = this._form;
       if (f.busy) return;
-      const antes = ((this._block(f.bloco) || {}).menu || {})[f.dia] || null;
+      const before = ((this._block(f.bloco) || {}).menu || {})[f.dia] || null;
       this._setForm({ busy: true });
       try {
-        await this._guardaDia(f.bloco, f.dia, x);
+        await this._storesDay(f.bloco, f.dia, x);
         this._haptic("light");
         if (this._sheet === "cardapiodia") this._sheetBack();
-        if (!x) this._showToast(`${f.nome}: nada escolhido`, { label: "Desfazer", run: () => this._guardaDia(f.bloco, f.dia, antes).catch((err) => this._showToast(this._porqueNaoVeio(err))) });
+        if (!x) this._showToast(`${f.nome}: nada escolhido`, { label: "Desfazer", run: () => this._storesDay(f.bloco, f.dia, before).catch((err) => this._showToast(this._whyNotCame(err))) });
       } catch (err) {
         if (this._sheet === "cardapiodia") this._setForm({ busy: false });
-        this._showToast(this._porqueNaoVeio(err));
+        this._showToast(this._whyNotCame(err));
       }
     }
 
-    async _guardaDia(bloco, dia, x) {
-      const block = await this.api.cardapioDia(bloco, dia, x);
+    async _storesDay(blockRow, day, x) {
+      const block = await this.api.cardapioDia(blockRow, day, x);
       this._onEvent({ kind: "block", block });
     }
 
-    _renderCardapioDia() {
+    _renderMealPlanDay() {
       const f = this._form;
       const b = this._block(f.bloco);
       if (!b) return this._sheetHead(f.nome);
       const x = (b.menu || {})[f.dia] || {};
-      const folhas = this._pagesOf(b.id).map((p) => ({ id: p.id, nome: nomeDaFolha(p) })).filter((p) => p.nome).sort((p, q) => p.nome.localeCompare(q.nome, "pt-BR"));
-      const busca = fold(f.q.trim());
-      const vistas = busca ? folhas.filter((p) => fold(p.nome).includes(busca)) : folhas;
-      const usa = () => {
+      const sheets = this._pagesOf(b.id).map((p) => ({ id: p.id, nome: sheetName(p) })).filter((p) => p.nome).sort((p, q) => p.nome.localeCompare(q.nome, "pt-BR"));
+      const search = fold(f.q.trim());
+      const sights = search ? sheets.filter((p) => fold(p.nome).includes(search)) : sheets;
+      const uses = () => {
         const txt = f.txt.trim();
-        if (txt) this._poeNoDia({ txt });
-        else if (x.txt) this._poeNoDia(null);
+        if (txt) this._putOnDay({ txt });
+        else if (x.txt) this._putOnDay(null);
         else if (x.page) this._sheetBack();
         else this._showToast("Escreva o que vai nesse dia.");
       };
       return html`
         ${this._sheetHead(f.nome, null, "utensils")}
-        ${folhas.length > PROCURA
+        ${sheets.length > SEARCH
           ? html`<label class="search-box">${icon("search")}<input type="search" placeholder="Procurar" .value=${f.q} @input=${(e) => this._setForm({ q: e.target.value })} enterkeyhint="search" aria-label="Procurar a folha" />${f.q ? html`<button class="icon-btn" @click=${() => this._setForm({ q: "" })} aria-label="Limpar">${icon("x")}</button>` : nothing}</label>`
           : nothing}
-        ${!folhas.length
+        ${!sheets.length
           ? html`<p class="sheet-note top">Nenhuma folha escrita neste bloco.</p>`
-          : !vistas.length
+          : !sights.length
             ? html`<p class="sheet-note top">Nenhuma folha com «${f.q.trim()}».</p>`
-            : html`<div class="chip-row grid cardapio-folhas" role="group" aria-label="Folhas do bloco">${vistas.map(
-                (p) => html`<button class="pick ${x.page === p.id ? "on" : ""}" aria-pressed=${x.page === p.id ? "true" : "false"} ?disabled=${f.busy} @click=${() => this._poeNoDia(x.page === p.id ? null : { page: p.id })}><span>${p.nome}</span></button>`,
+            : html`<div class="chip-row grid cardapio-folhas" role="group" aria-label="Folhas do bloco">${sights.map(
+                (p) => html`<button class="pick ${x.page === p.id ? "on" : ""}" aria-pressed=${x.page === p.id ? "true" : "false"} ?disabled=${f.busy} @click=${() => this._putOnDay(x.page === p.id ? null : { page: p.id })}><span>${p.nome}</span></button>`,
               )}</div>`}
         <label class="field cardapio-outro">
           <span class="flabel">${icon("pencil", "lbl-ic")}Outro</span>
-          <input type="text" maxlength=${MAX_TXT} .value=${f.txt} placeholder="Ex.: Pizza, sobras" @input=${(e) => this._setForm({ txt: e.target.value })} @keydown=${(e) => enterKey(e) && usa()} />
+          <input type="text" maxlength=${MAX_TXT} .value=${f.txt} placeholder="Ex.: Pizza, sobras" @input=${(e) => this._setForm({ txt: e.target.value })} @keydown=${(e) => enterKey(e) && uses()} />
         </label>
         <div class="sheet-actions">
           <button class="btn outline" @click=${() => this._sheetBack()}>${icon("x")}Cancelar</button>
-          <button class="btn primary" ?disabled=${f.busy} @click=${usa}>${icon("check")}Salvar</button>
+          <button class="btn primary" ?disabled=${f.busy} @click=${uses}>${icon("check")}Salvar</button>
         </div>
       `;
     }
   };
 
-export const cardapioStyles = `
+export const mealPlanStyles = `
   .cardapio-hoje { width: 100%; margin: 0 0 12px; }
   .cardapio-hoje > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cardapio-hoje b { font-weight: 600; }

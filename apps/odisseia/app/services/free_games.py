@@ -21,14 +21,14 @@ _lock = threading.Lock()
 
 def _shown(d, games):
     """Os das lojas marcadas que valem hoje; o que o Grátis na Epic mostra fica só lá."""
-    chosen, today = set(d["ajustes"]["free_stores"]), settings.agora_iso()[:10]
-    epic = {game_prices.norm(g["nome"]) for g in stores.precos_ler()["gratis"].get("itens") or []} if R.gratis_ligado(d) else set()
+    chosen, today = set(d["ajustes"]["free_stores"]), settings.now_iso()[:10]
+    epic = {game_prices.norm(g["nome"]) for g in stores.prices_read()["gratis"].get("itens") or []} if R.free_enabled(d) else set()
     return [g for g in games if chosen & set(g["lojas"]) and (not g["ate"] or g["ate"] >= today) and not ("epic" in g["lojas"] and game_prices.norm(g["nome"]) in epic)]
 
 
 def state(d):
     """Para a tela: os jogos de agora, com as lojas e o prazo, as lojas que a GamerPower trouxe além das de sempre e o erro da última olhada."""
-    s = stores._ler_json(STATE_FILE)
+    s = stores._read_json(STATE_FILE)
     others = gamerpower.chosen_stores([*(s.get("outras") or []), *(k for k in d["ajustes"]["free_stores"] if k not in gamerpower.STORES)])
     if not gamerpower.is_on(d["ajustes"]):
         return {"itens": [], "erro": "", "outras": others}
@@ -38,28 +38,28 @@ def state(d):
 def refresh():
     """Olha os grátis de agora; os que apareceram desde a última olhada, nas mesmas lojas, vão no aviso."""
     with _lock:
-        d = store.ler()
+        d = store.read()
         if not gamerpower.is_on(d["ajustes"]):
             return
-        chosen, s = d["ajustes"]["free_stores"], stores._ler_json(STATE_FILE)
-        s["tentou"] = settings.agora_iso()
+        chosen, s = d["ajustes"]["free_stores"], stores._read_json(STATE_FILE)
+        s["tentou"] = settings.now_iso()
         try:
             games, others = gamerpower.fetch(chosen, settings.GAMERPOWER_API or tables.address("gamerpower"))
         except gamerpower.GamerPowerError as e:
             s["erro"] = str(e)
-            stores._gravar_json(STATE_FILE, s)
+            stores._write_json(STATE_FILE, s)
             settings.log("Jogos grátis:", e)
             return
         seen, quiet = s.get("vistos") or [], s.get("lojas") != chosen  # outra escolha de lojas: tudo é novo, nada é novidade
         s.update(itens=games, outras=others, lojas=chosen, erro="", em=s["tentou"], vistos=list(dict.fromkeys([*seen, *(g["id"] for g in games)]))[-300:])
-        stores._gravar_json(STATE_FILE, s)
+        stores._write_json(STATE_FILE, s)
     if not quiet and d["ajustes"]["novidades"]:
         new = [g for g in _shown(d, games) if g["id"] not in seen]
-        prices.avisar_para("nov_para", "nov_aviso", gamerpower.notice(new, chosen), "odisseia-jogos-gratis", "/", "Novidades dos jogos")
+        prices.notify_to("nov_para", "nov_aviso", gamerpower.notice(new, chosen), "odisseia-jogos-gratis", "/", "Novidades dos jogos")
 
 
 def is_due(now, d):
-    s = stores._ler_json(STATE_FILE)
+    s = stores._read_json(STATE_FILE)
     try:
         tried = datetime.fromisoformat(str(s.get("tentou") or "")).replace(tzinfo=None)
     except ValueError:

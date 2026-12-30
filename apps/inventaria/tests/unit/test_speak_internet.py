@@ -11,7 +11,7 @@ from _boot import UnitBase, helpers, server as S
 PCM = b"\x01\x00" * 16000  # 1 segundo de "áudio"
 
 
-class FalaParaTexto(UnitBase):
+class SpeechToText(UnitBase):
     def test_padrao_e_a_do_assistente_preferido(self):
         ha = self.fake_ha()
         st = S.voice_status()
@@ -86,19 +86,19 @@ class FalaParaTexto(UnitBase):
             self.assertEqual(S.voice_text(PCM)["text"], S.MOCK_SPEECH)
 
 
-class PaginasDeProduto(UnitBase):
-    def ler(self, html):
+class ProductPages(UnitBase):
+    def read(self, html):
         p = S._PageImages()
         p.feed(html)
         p.close()
         return p
 
     def test_metas_json_ld_e_titulo(self):
-        p = self.ler('<html><head><title> Produto   X </title><meta property="og:image" content="/a.jpg"><meta name="twitter:image" content="b.jpg">'
+        p = self.read('<html><head><title> Produto   X </title><meta property="og:image" content="/a.jpg"><meta name="twitter:image" content="b.jpg">'
                      '<link rel="image_src" href="/c.jpg"><meta itemprop="image" content="/d.jpg">'
                      '<script type="application/ld+json">{"@graph": [{"@type": "Product", "image": ["/e.jpg", {"url": "/f.jpg"}]}]}</script></head></html>')
         self.assertEqual(p.title, "Produto X")
-        self.assertEqual(sorted(p.metas), [(1, "/a.jpg"), (2, "b.jpg"), (3, "/d.jpg"), (4, "/c.jpg")])
+        self.assertEqual(sorted(p.goals), [(1, "/a.jpg"), (2, "b.jpg"), (3, "/d.jpg"), (4, "/c.jpg")])
         self.assertEqual(S._ld_images(p.ld[0]), ["/e.jpg", "/f.jpg"])
 
     def test_json_ld_de_varios_jeitos(self):
@@ -106,28 +106,28 @@ class PaginasDeProduto(UnitBase):
         self.assertEqual(S._ld_images('{"@type": "ProductGroup", "hasVariant": [{"@type": "Product", "image": {"contentUrl": "/v.jpg"}}]}'), ["/v.jpg"])
         self.assertEqual(S._ld_images('{"@type": "WebPage", "image": "/logo.png"}'), [], "imagem da página não é foto do produto")
         self.assertEqual(S._ld_images("{quebrado"), [])
-        fundo = '{"@type": "Product", "image": "/x.jpg"}'
+        background = '{"@type": "Product", "image": "/x.jpg"}'
         for _ in range(12):
-            fundo = '{"mainEntity": ' + fundo + "}"
-        self.assertEqual(S._ld_images(fundo), [], "não desce para sempre")
+            background = '{"mainEntity": ' + background + "}"
+        self.assertEqual(S._ld_images(background), [], "não desce para sempre")
 
     def test_enderecos(self):
         self.assertEqual(S._fix_url("/a.jpg", "https://loja.exemplo/p/1"), "https://loja.exemplo/a.jpg")
         self.assertEqual(S._fix_url("//cdn.exemplo/a.jpg"), "https://cdn.exemplo/a.jpg")
         self.assertEqual(S._fix_url("img.jpg?x=1&amp;y=2", "https://l.exemplo/p/"), "https://l.exemplo/p/img.jpg?x=1&y=2")
-        for ruim in ("javascript:alert(1)", "data:image/png;base64,xx", "ftp://x/a.jpg", "a b.jpg", None, 5, "https://x/" + "a" * 1000):
-            with self.subTest(ruim=ruim):
-                self.assertIsNone(S._fix_url(ruim, "https://l.exemplo/"))
+        for bad in ("javascript:alert(1)", "data:image/png;base64,xx", "ftp://x/a.jpg", "a b.jpg", None, 5, "https://x/" + "a" * 1000):
+            with self.subTest(ruim=bad):
+                self.assertIsNone(S._fix_url(bad, "https://l.exemplo/"))
         self.assertEqual(S.site_of("https://www.loja.exemplo/x"), "loja.exemplo")
         self.assertEqual(S.site_of("http://m.loja.exemplo/x"), "loja.exemplo")
 
     def test_tipo_e_tamanho_das_fotos(self):
         d = os.path.join(helpers.SITE, "img")
-        for nome, tipo, tam in (("a1.jpg", "jpeg", (800, 800)), ("a2.png", "png", (600, 600)), ("b.webp", "webp", (700, 700)), ("c.jpg", "jpeg", (640, 800))):
-            with open(os.path.join(d, nome), "rb") as f:
+        for name, kind, size in (("a1.jpg", "jpeg", (800, 800)), ("a2.png", "png", (600, 600)), ("b.webp", "webp", (700, 700)), ("c.jpg", "jpeg", (640, 800))):
+            with open(os.path.join(d, name), "rb") as f:
                 b = f.read()
-            self.assertEqual(S.image_kind(b), tipo)
-            self.assertEqual(S.image_size(b, tipo), tam)
+            self.assertEqual(S.image_kind(b), kind)
+            self.assertEqual(S.image_size(b, kind), size)
         self.assertIsNone(S.image_kind(b"GIF89a....."))
         self.assertIsNone(S.image_size(b"\xff\xd8\xff", "jpeg"))
         avif = b"\0\0\0\x1cftypavif" + b"\0" * 20 + b"ispe" + b"\0\0\0\0" + (1200).to_bytes(4, "big") + (900).to_bytes(4, "big")
@@ -135,7 +135,7 @@ class PaginasDeProduto(UnitBase):
         self.assertEqual(S.image_size(avif, "avif"), (1200, 900))
 
 
-class SegurancaDosEnderecos(UnitBase):
+class AddressSecurity(UnitBase):
     def test_so_a_internet_publica(self):
         for host in ("127.0.0.1", "localhost", "10.0.0.5", "192.168.1.10", "172.30.32.2", "169.254.1.1", "::1", "homeassistant.local"):
             with self.subTest(host=host):
@@ -157,7 +157,7 @@ class SegurancaDosEnderecos(UnitBase):
                     S.web_get(url, 1000, "*/*")
 
 
-class BuscaNaInternet(UnitBase):
+class InternetSearch(UnitBase):
     def setUp(self):
         super().setUp()
         self.site = helpers.FakeSite()
@@ -192,9 +192,9 @@ class BuscaNaInternet(UnitBase):
             S.page_images(self.site.base + "nao-existe.html")
         final, kind, size, _body = S.fetch_image(self.site.base + "img/b.webp")
         self.assertEqual((kind, size), ("webp", (700, 700)))
-        for ruim in ("img/tiny.png", "img/not-image.txt"):
+        for bad in ("img/tiny.png", "img/not-image.txt"):
             with self.assertRaises(S.WebError):
-                S.fetch_image(self.site.base + ruim)
+                S.fetch_image(self.site.base + bad)
 
     def test_busca_completa_pela_ia(self):
         ha = self.fake_ha()
@@ -218,9 +218,9 @@ class BuscaNaInternet(UnitBase):
 
     def test_ia_sem_busca_na_web(self):
         ha = self.fake_ha()
-        for resposta in ('{"erro": "sem_busca"}', "Não tenho acesso à internet.", '{"paginas": []}'):
-            ha.ai_reply = lambda k, p, r=resposta: r
-            with self.subTest(resposta=resposta):
+        for response in ('{"erro": "sem_busca"}', "Não tenho acesso à internet.", '{"paginas": []}'):
+            ha.ai_reply = lambda k, p, r=response: r
+            with self.subTest(resposta=response):
                 e = self.assertApiError(502, S.ai_find_pages, "x", "", "")
                 self.assertIn("Enable web search", e.msg)
         self.assertEqual({r["result"] for r in S.usage_summary()["recent"]}, {"sem_busca"})

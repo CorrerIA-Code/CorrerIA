@@ -9,28 +9,28 @@
 // shows the block of the moment for the person who asks, like the Agora of the screen.
 //
 // Each tool: {nome, titulo, descricao, entrada (JSON Schema), grava, apaga}. callTool() returns {texto, events}.
-import { PERIODS, PAPERS, normTime, buildSchedule, lembretesDoDia, currentAt, nextAfter, minutesOf, fmtMin, periodAt, periodTimes, ownerName, occurrence } from "../services/schedule.js";
-import { ditoDasFotos, ditosDe, parseLinks, linksToText, normalizeUrl } from "../helpers/links.js";
-import { fold, firstLine, appendText, appendLink, freeColor, checkOf, achou, ondeAchou, poeFotos, trechoDaFoto } from "../helpers/writing.js";
-import { comOQueTem, itensDaFolha } from "../services/ingredients.js";
-import { comCardapio, itensDaSemana, MAX_TXT, nomeDaFolha, noDia, semana } from "../services/week-menu.js";
-import { usarAntes } from "../integrations/expiring.js";
+import { PERIODS, PAPERS, normTime, buildSchedule, dayReminders, currentAt, nextAfter, minutesOf, fmtMin, periodAt, periodTimes, ownerName, occurrence } from "../services/schedule.js";
+import { saidOfPhotos, spokenOf, parseLinks, linksToText, normalizeUrl } from "../helpers/links.js";
+import { fold, firstLine, appendText, appendLink, freeColor, checkOf, didFind, whereFound, putPhotos, photoExcerpt } from "../helpers/writing.js";
+import { withWhatHas, sheetItems } from "../services/ingredients.js";
+import { withMealPlan, weekItems, MAX_TXT, sheetName, onDay, week } from "../services/week-menu.js";
+import { useBefore } from "../integrations/expiring.js";
 import { sheetText } from "./chat.js";
 import { opensText } from "../reports/report.js";
 import { COLORS, MAX_TEXT } from "../data/store.js";
 import { MIMES, correriaFiles } from "../shared/ai-attachments.js";
-import { trechos } from "../integrations/shared-now.js";
+import { excerpts } from "../integrations/shared-now.js";
 import { Manual } from "../shared/manual.js";
-import { argumentoDesconhecido } from "../shared/correria.js";
-import { anoDaCasa } from "../services/year.js";
-import { indicadoresMemoria, ultimoDiaEscrito, diaDe, diasEntre, SEM_ESCREVER_RUIM } from "../services/chart-data.js";
+import { unknownArgument } from "../shared/correria.js";
+import { homeYear } from "../services/year.js";
+import { memoriaIndicators, lastWrittenDay, dayOf, daysBetween, NO_BAD_WRITING } from "../services/chart-data.js";
 
 const MAX_LIST = 200; // sheets in one answer
 const SUMMARY_PER_BLOCK = 15; // the last sheets of each block in the summary
 const READ_BUDGET = 40000; // characters of text in memoria_ler_bloco
 const PERIOD_IDS = PERIODS.map((p) => p.id);
 
-export const INSTRUCOES =
+export const INSTRUCTIONS =
   "MemorIA: as anotações da casa em blocos (cadernos), cada um com folhas de texto; a primeira linha da folha é o título. " +
   "Um bloco pode ter categoria e abrir sozinho de manhã, à tarde, à noite ou em horários (HH:MM). Comece por memoria_resumo " +
   "(os blocos, as últimas folhas e os ids) ou memoria_buscar; uma folha se acha pelo id ou pelo bloco e o número. Links ficam " +
@@ -70,7 +70,7 @@ const INV_FILTER = {
   equipamento: { type: "string", description: "Só os blocos desse equipamento do InventarIA (nome ou id)." },
 };
 
-export const FERRAMENTAS = [
+export const TOOLS = [
   {
     nome: "resumo",
     titulo: "Resumo das anotações",
@@ -387,31 +387,31 @@ export const FERRAMENTAS = [
     }),
   },
 ];
-const AGORA_PROXIMOS = 3; // The next ones in the agora
+const NOW_NEXT = 3; // The next ones in the agora
 export const MANUAL = new Manual("MemorIA"); // O DOCS.md, lido na primeira pergunta
 // O que o manual do app diz (shared/manual.js), sem IA
-FERRAMENTAS.push({ nome: "como_usar", titulo: "Como usar o MemorIA", grava: false, descricao: MANUAL.descricao(), entrada: obj({ pergunta: { type: "string", description: "A pergunta, com as palavras da pessoa." } }, ["pergunta"]) });
-const BY_NAME = new Map(FERRAMENTAS.map((f) => [f.nome, f]));
+TOOLS.push({ nome: "como_usar", titulo: "Como usar o MemorIA", grava: false, descricao: MANUAL.descricao(), entrada: obj({ pergunta: { type: "string", description: "A pergunta, com as palavras da pessoa." } }, ["pergunta"]) });
+const BY_NAME = new Map(TOOLS.map((f) => [f.nome, f]));
 
 /**
  * O que está ligado em Mais › Configurações, com os ids do recursos do correria.json (o contrato da família): categorias (Opções › Usar categorias),
  * comodos e equipamentos (Integrações › InventarIA), bens (Bens do InventarIA, que só vale com os cômodos ou os equipamentos) e ia (Integrações ›
  * Usar IA).
  */
-export function recursosDe(app, { notebook = false, compras = false, cardapio = false } = {}) {
+export function featuresOf(app, { notebook = false, compras: purchases = false, cardapio: mealPlan = false } = {}) {
   const a = app && typeof app === "object" ? app : {};
-  const comodos = a.rooms_on === true;
-  const equipamentos = a.equips_on === true;
+  const rooms = a.rooms_on === true;
+  const equipmentList = a.equips_on === true;
   // Notebook, o CorrerIA ligado aqui e conectado ao Gemini Notebook (o estado.json dele)
-  return { categorias: a.cats_off !== true, comodos, equipamentos, bens: a.bens_on === true && (comodos || equipamentos), ia: a.ai_off !== true, receita: a.receita_on === true, notebook: notebook === true, compras: compras === true, cardapio: cardapio === true };
+  return { categorias: a.cats_off !== true, comodos: rooms, equipamentos: equipmentList, bens: a.bens_on === true && (rooms || equipmentList), ia: a.ai_off !== true, receita: a.receita_on === true, notebook: notebook === true, compras: purchases === true, cardapio: mealPlan === true };
 }
-const TUDO = { categorias: true, comodos: true, equipamentos: true, bens: true, ia: true, receita: true, notebook: true, compras: true, cardapio: true };
+const EVERYTHING = { categorias: true, comodos: true, equipamentos: true, bens: true, ia: true, receita: true, notebook: true, compras: true, cardapio: true };
 // o que cada chave desligada tira da lista: as ferramentas, os campos das outras e as frases que falam dela
 // ("inventario": os cômodos e os equipamentos desligados)
-const SO_COM = { nova_categoria: "categorias", editar_categoria: "categorias", ler_arquivo: "ia", receita_do_link: "receita", mandar_ao_notebook: "notebook", por_na_lista: "compras", cardapio: "cardapio", mudar_cardapio: "cardapio" };
-const CAMPO_DE = { categoria: "categorias", comodos: "comodos", comodo: "comodos", equipamentos: "equipamentos", equipamento: "equipamentos" };
+const ONLY_WITH = { nova_categoria: "categorias", editar_categoria: "categorias", ler_arquivo: "ia", receita_do_link: "receita", mandar_ao_notebook: "notebook", por_na_lista: "compras", cardapio: "cardapio", mudar_cardapio: "cardapio" };
+const FIELD_OF = { categoria: "categorias", comodos: "comodos", comodo: "comodos", equipamentos: "equipamentos", equipamento: "equipamentos" };
 /** [o recurso, a ferramenta ("": as instruções), o trecho, o que fica no lugar] */
-export const FRASES = [
+export const SENTENCES = [
   ["categorias", "", "Um bloco pode ter categoria e abrir sozinho", "Um bloco pode abrir sozinho"],
   ["categorias", "resumo", "Visão geral: as categorias, os blocos (categoria, de quem é,", "Visão geral: os blocos (de quem é,"],
   ["categorias", "buscar", "limitar a um bloco ou a uma categoria", "limitar a um bloco"],
@@ -423,18 +423,18 @@ export const FRASES = [
 ];
 
 /**
- * What GET /api/integracao/ferramentas answers: only what is on (on: recursosDe(app); the ResolvIA's toolList). A tool
+ * What GET /api/integracao/ferramentas answers: only what is on (on: featuresOf(app); the ResolvIA's toolList). A tool
  * called anyway still says what is off (callTool).
  */
-export function listTools(on = TUDO) {
+export function listTools(on = EVERYTHING) {
   const off = (id) => (id === "inventario" ? !on.comodos && !on.equipamentos : on[id] === false);
-  const texto = (nome, s) => FRASES.reduce((t, [id, n, de, para]) => (n === nome && off(id) ? t.replace(de, para) : t), s);
-  const ferramentas = FERRAMENTAS.filter((f) => !(SO_COM[f.nome] && off(SO_COM[f.nome]))).map((f) => {
-    const properties = Object.fromEntries(Object.entries(f.entrada.properties).filter(([k]) => !(CAMPO_DE[k] && off(CAMPO_DE[k]))));
-    const entrada = { ...f.entrada, properties, required: f.entrada.required.filter((k) => k in properties) };
-    return { ...f, descricao: texto(f.nome, f.descricao), entrada, apaga: f.apaga === true };
+  const text = (name, s) => SENTENCES.reduce((t, [id, n, src, to]) => (n === name && off(id) ? t.replace(src, to) : t), s);
+  const tools = TOOLS.filter((f) => !(ONLY_WITH[f.nome] && off(ONLY_WITH[f.nome]))).map((f) => {
+    const properties = Object.fromEntries(Object.entries(f.entrada.properties).filter(([k]) => !(FIELD_OF[k] && off(FIELD_OF[k]))));
+    const inputData = { ...f.entrada, properties, required: f.entrada.required.filter((k) => k in properties) };
+    return { ...f, descricao: text(f.nome, f.descricao), entrada: inputData, apaga: f.apaga === true };
   });
-  return { instrucoes: texto("", INSTRUCOES), ferramentas };
+  return { instrucoes: text("", INSTRUCTIONS), ferramentas: tools };
 }
 const CATS_OFF = "Usar categorias está desligado no MemorIA (Mais › Configurações › Opções). Para ligar: memoria_mudar_opcoes com usar_categorias: true.";
 
@@ -543,11 +543,11 @@ function findCategory(store, value) {
  */
 const invNames = (list, ids) => (ids || []).map((id) => (list.find((x) => x.id === id) || {}).nome).filter(Boolean);
 /** Os equipamentos de um bloco; o que foi juntado a outro no InventarIA (inv.juntados) responde pelo que ficou. */
-const equipsDe = (inv, b) => [...new Set((b.equips || []).map((id) => (inv && inv.juntados && inv.juntados.get(id)) || id))];
+const equipListOf = (inv, b) => [...new Set((b.equips || []).map((id) => (inv && inv.juntados && inv.juntados.get(id)) || id))];
 function invOut(inv, b) {
   const out = {};
   if (inv && inv.rooms && invNames(inv.comodos, b.rooms).length) out.comodos = invNames(inv.comodos, b.rooms).join(", ");
-  const equips = inv && inv.equips ? invNames(inv.itens, equipsDe(inv, b)) : [];
+  const equips = inv && inv.equips ? invNames(inv.itens, equipListOf(inv, b)) : [];
   if (equips.length) out.equipamentos = equips.join(", ");
   return out;
 }
@@ -566,11 +566,11 @@ function findInv(inv, kind, value) {
   }
 }
 /** Os cômodos e os equipamentos pedidos estão na última leitura? (o cadastrado agora no InventarIA pode não estar) */
-export function conheceInv(inv, args) {
+export function knowsInv(inv, args) {
   const a = args && typeof args === "object" ? args : {};
-  const pedidos = { rooms: [a.comodo, a.comodos].flat(), equips: [a.equipamento, a.equipamentos].flat() };
+  const requests = { rooms: [a.comodo, a.comodos].flat(), equips: [a.equipamento, a.equipamentos].flat() };
   try {
-    for (const kind of ["rooms", "equips"]) if (inv && inv[kind]) for (const v of pedidos[kind]) if (oneLine(v, 200)) findInv(inv, kind, v);
+    for (const kind of ["rooms", "equips"]) if (inv && inv[kind]) for (const v of requests[kind]) if (oneLine(v, 200)) findInv(inv, kind, v);
     return true;
   } catch {
     return false;
@@ -695,35 +695,35 @@ function snippet(page, query) {
   const text = linksToText(page.text);
   const title = firstLine(text);
   const rest = text.slice(text.indexOf(title) + title.length).replace(/\s+/g, " ").trim();
-  const foto = trechoDaFoto(page, query);
-  if (foto) return clip(foto, 200);
+  const photo = photoExcerpt(page, query);
+  if (photo) return clip(photo, 200);
   if (!rest) return "";
-  const at = ondeAchou(rest, query, title);
+  const at = whereFound(rest, query, title);
   if (at <= 80) return clip(rest, 200);
   return clip(`…${rest.slice(at - 60)}`, 200);
 }
 
 // ------------------------------------------------------------------ reading
 
-function resumo(store, a, now, pessoa, ctx = {}) {
+function summary(store, a, now, person, ctx = {}) {
   const data = store.data;
   const inv = ctx.inv || null;
   const room = has(a, "comodo") && oneLine(a.comodo, 200) ? findInv(inv, "rooms", a.comodo) : null;
   const equip = has(a, "equipamento") && oneLine(a.equipamento, 200) ? findInv(inv, "equips", a.equipamento) : null;
   // um bloco de um equipamento é também do cômodo dele (como no Agrupar por Cômodo da tela)
-  const roomsOf = (b) => new Set([...(b.rooms || []), ...equipsDe(inv, b).map((id) => ((inv && inv.itens.find((i) => i.id === id)) || {}).comodo).filter(Boolean)]);
+  const roomsOf = (b) => new Set([...(b.rooms || []), ...equipListOf(inv, b).map((id) => ((inv && inv.itens.find((i) => i.id === id)) || {}).comodo).filter(Boolean)]);
   const withArchived = a.arquivados === true;
   // the block of the moment of the person who asks (theirs and everyone's), like the Agora of the screen
-  const entries = buildSchedule(data, { person: pessoa });
+  const entries = buildSchedule(data, { person: person });
   const min = minutesOf(now);
   const cur = currentAt(entries, min);
   const nxt = nextAfter(entries, min);
   const period = PERIODS.find((p) => p.id === periodAt(min, periodTimes(data)));
   const curBlock = cur ? store.block(cur.main.block) : null;
   const nextBlock = nxt ? store.block(nxt.main.block) : null;
-  const agora = { periodo: period ? period.label.toLowerCase() : "", ...(pessoa ? { pessoa } : {}) };
-  if (curBlock) Object.assign(agora, { bloco: curBlock.name, bloco_id: curBlock.id, desde: fmtMin(cur.min), ...(cur.main.page ? { folha_id: cur.main.page } : {}) });
-  if (nextBlock) agora.proximo = `${fmtMin(nxt.min)} ${nextBlock.name}`;
+  const current = { periodo: period ? period.label.toLowerCase() : "", ...(person ? { pessoa: person } : {}) };
+  if (curBlock) Object.assign(current, { bloco: curBlock.name, bloco_id: curBlock.id, desde: fmtMin(cur.min), ...(cur.main.page ? { folha_id: cur.main.page } : {}) });
+  if (nextBlock) current.proximo = `${fmtMin(nxt.min)} ${nextBlock.name}`;
   let budget = MAX_LIST;
   let shown = 0;
   // Só os blocos parados há N dias ou mais; o último movimento de um bloco é a folha mudada por último (sem folhas, quando o bloco foi criado ou
@@ -738,11 +738,11 @@ function resumo(store, a, now, pessoa, ctx = {}) {
     return last ? Math.max(0, Math.floor((now.getTime() - last) / 86400000)) : null;
   };
   const listed = blocksOf(store).filter(
-    (b) => (withArchived || !b.archived) && (idle == null || (idleDays(b) != null && idleDays(b) >= idle)) && (!room || roomsOf(b).has(room)) && (!equip || equipsDe(inv, b).includes(equip)),
+    (b) => (withArchived || !b.archived) && (idle == null || (idleDays(b) != null && idleDays(b) >= idle)) && (!room || roomsOf(b).has(room)) && (!equip || equipListOf(inv, b).includes(equip)),
   );
   // the archived ones after the others
   listed.sort((x, y) => Number(!!x.archived) - Number(!!y.archived));
-  const blocos = listed.map((b) => {
+  const blocks = listed.map((b) => {
     const list = pagesOf(store, b.id);
     const k = Math.min(SUMMARY_PER_BLOCK, Math.max(0, budget));
     const last = k ? list.slice(-k) : [];
@@ -759,13 +759,13 @@ function resumo(store, a, now, pessoa, ctx = {}) {
     out.ultimas = last.map((p) => ({ n: list.indexOf(p) + 1, id: p.id, titulo: clip(titleOf(p), 120), editada: ymd(p.updated), ...(p.times && p.times.length ? { horarios: p.times.join(", ") } : {}) }));
     return out;
   });
-  const categorias = catsOn(store) ? { categorias: catsOf(store).map((c) => ({ id: c.id, nome: c.name, blocos: listed.filter((b) => b.category === c.id).length, ...(c.inactive ? { inativa: true } : {}) })) } : {};
+  const categories = catsOn(store) ? { categorias: catsOf(store).map((c) => ({ id: c.id, nome: c.name, blocos: listed.filter((b) => b.category === c.id).length, ...(c.inactive ? { inativa: true } : {}) })) } : {};
   const ids = new Set(listed.map((b) => b.id));
   const hidden = data.blocks.filter((b) => b.archived && !ids.has(b.id)).length;
-  return json({ hoje: ymdhm(now.getTime()), agora, ...categorias, blocos, ...(hidden ? { blocos_arquivados: hidden } : {}), total_folhas: data.pages.filter((p) => ids.has(p.block)).length, mostrando_folhas: shown });
+  return json({ hoje: ymdhm(now.getTime()), agora: current, ...categories, blocos: blocks, ...(hidden ? { blocos_arquivados: hidden } : {}), total_folhas: data.pages.filter((p) => ids.has(p.block)).length, mostrando_folhas: shown });
 }
 
-function buscar(store, a, now) {
+function fetch(store, a, now) {
   const q = oneLine(a.texto, 200);
   const block = has(a, "bloco") && oneLine(a.bloco, 200) ? findBlock(store, a.bloco) : null;
   const cat = has(a, "categoria") && oneLine(a.categoria, 200) ? findCategory(store, a.categoria) : null;
@@ -775,7 +775,7 @@ function buscar(store, a, now) {
   if (to < from) throw new ToolError("O fim do período (ate) vem antes do começo (de).");
   const limit = has(a, "limite") ? toInt(a.limite) : 30;
   if (!Number.isInteger(limit) || limit < 1 || limit > MAX_LIST) throw new ToolError(`limite: de 1 a ${MAX_LIST}.`);
-  const nota = new Map(); // o que cada folha tem do texto pedido: a frase (2) ou todas as palavras (1)
+  const note = new Map(); // o que cada folha tem do texto pedido: a frase (2) ou todas as palavras (1)
   // the archived blocks only when asked, or when the block asked is one
   const withArchived = a.arquivados === true || !!(block && block.archived);
   const inTime = (p) => (p.created >= from && p.created <= to) || (p.updated >= from && p.updated <= to);
@@ -783,12 +783,12 @@ function buscar(store, a, now) {
     .filter((p) => {
       const b = store.block(p.block);
       if (!b || (b.archived && !withArchived) || (block && b.id !== block.id) || (cat && b.category !== cat.id)) return false;
-      if (q) nota.set(p.id, achou(p.text, q) || achou(`${p.text}\n${ditoDasFotos(p)}`, q)); // E o que há nas fotos
-      if (q ? !nota.get(p.id) : !String(p.text || "").trim()) return false;
+      if (q) note.set(p.id, didFind(p.text, q) || didFind(`${p.text}\n${saidOfPhotos(p)}`, q)); // E o que há nas fotos
+      if (q ? !note.get(p.id) : !String(p.text || "").trim()) return false;
       return inTime(p);
     })
-    .sort((x, y) => (nota.get(y.id) || 0) - (nota.get(x.id) || 0) || y.updated - x.updated);
-  const folhas = found.slice(0, limit).map((p) => {
+    .sort((x, y) => (note.get(y.id) || 0) - (note.get(x.id) || 0) || y.updated - x.updated);
+  const sheets = found.slice(0, limit).map((p) => {
     const { block: b, n } = where(store, p);
     const out = { id: p.id, bloco: b.name, bloco_id: b.id, ...(b.archived ? { arquivado: true } : {}), n, titulo: clip(titleOf(p), 120) };
     const s = snippet(p, q);
@@ -797,10 +797,10 @@ function buscar(store, a, now) {
     if (p.times && p.times.length) out.horarios = p.times.join(", ");
     return out;
   });
-  return json({ encontradas: found.length, mostrando: folhas.length, folhas });
+  return json({ encontradas: found.length, mostrando: sheets.length, folhas: sheets });
 }
 
-function lerBloco(store, a, now, pessoa, ctx = {}) {
+function readBlock(store, a, now, person, ctx = {}) {
   const b = findBlock(store, a.bloco);
   const all = pagesOf(store, b.id);
   const list = all.slice(-MAX_LIST);
@@ -813,7 +813,7 @@ function lerBloco(store, a, now, pessoa, ctx = {}) {
     budget -= len;
     full.add(list[i].id);
   }
-  const folhas = list.map((p) => {
+  const sheets = list.map((p) => {
     const out = { n: all.indexOf(p) + 1, id: p.id, titulo: clip(titleOf(p), 120), escrita: ymdhm(p.created), editada: ymdhm(p.updated) };
     if (p.times && p.times.length) out.horarios = p.times.join(", ");
     if (full.has(p.id)) out.texto = p.text.length > READ_BUDGET ? `${p.text.slice(0, READ_BUDGET)}… (continua: leia com memoria_ler_folha)` : p.text;
@@ -825,11 +825,11 @@ function lerBloco(store, a, now, pessoa, ctx = {}) {
   Object.assign(out, invOut(ctx.inv, b));
   if (b.archived) out.arquivado = archivedDay(b);
   else if (opens(store, b)) out.abre = opens(store, b);
-  Object.assign(out, { folhas_no_bloco: all.length, mostrando: folhas.length, com_texto: full.size, folhas });
+  Object.assign(out, { folhas_no_bloco: all.length, mostrando: sheets.length, com_texto: full.size, folhas: sheets });
   return json(out);
 }
 
-function lerFolha(store, a) {
+function readSheet(store, a) {
   const { page, block, n, total } = findSheet(store, a);
   const links = parseLinks(page.text)
     .filter((p) => p.type === "link")
@@ -846,14 +846,14 @@ function lerFolha(store, a) {
     editada: ymdhm(page.updated),
     horarios: page.times || [],
     links,
-    ...(page.fotos ? { fotos: Object.entries(ditosDe(page)).map(([foto, ha]) => ({ foto, o_que_ha: ha })) } : {}),
+    ...(page.fotos ? { fotos: Object.entries(spokenOf(page)).map(([photo, ha]) => ({ foto: photo, o_que_ha: ha })) } : {}),
     texto: page.text,
   });
 }
 
 // ------------------------------------------------------------------ writing
 
-function novaFolha(store, a) {
+function newSheet(store, a) {
   const b = writable(findBlock(store, a.bloco));
   const text = checkSize(sheetBody(a.texto));
   const page = store.savePage({ block: b.id, text, times: times(a.horarios) });
@@ -861,7 +861,7 @@ function novaFolha(store, a) {
   return { texto: `Folha criada: ${sheetRef(store, page)}.${extra} id: ${page.id}`, events: [{ kind: "page", page }] };
 }
 
-function acrescentar(store, a) {
+function append(store, a) {
   const add = sheetBody(a.texto);
   const { page, block } = findSheet(store, a);
   writable(block);
@@ -869,7 +869,7 @@ function acrescentar(store, a) {
   return { texto: `Acrescentado na ${sheetRef(store, saved)}. id: ${saved.id}`, events: [{ kind: "page", page: saved }] };
 }
 
-function editarFolha(store, a) {
+function editSheet(store, a) {
   const { page, block } = findSheet(store, a);
   writable(block);
   const change = {};
@@ -909,10 +909,10 @@ function editarFolha(store, a) {
     if (target.id !== page.block) change.block = writable(target).id;
   }
   // O que há numa foto
-  const foto = oneLine(a.foto, 40).replace(/^\[?foto |\]$/gi, "");
-  if (foto || has(a, "o_que_ha")) {
-    if (!foto || !has(a, "o_que_ha")) throw new ToolError("foto e o_que_ha vêm juntos.");
-    if (!page.text.includes(`[Foto ${foto}]`)) throw new ToolError("Essa foto não está na folha. Leia a folha com memoria_ler_folha e copie o id da foto.");
+  const photo = oneLine(a.foto, 40).replace(/^\[?foto |\]$/gi, "");
+  if (photo || has(a, "o_que_ha")) {
+    if (!photo || !has(a, "o_que_ha")) throw new ToolError("foto e o_que_ha vêm juntos.");
+    if (!page.text.includes(`[Foto ${photo}]`)) throw new ToolError("Essa foto não está na folha. Leia a folha com memoria_ler_folha e copie o id da foto.");
     said.push("o que há na foto");
   }
   if (!said.length && !Object.keys(change).length) {
@@ -920,13 +920,13 @@ function editarFolha(store, a) {
     throw new ToolError("Diga o que muda: texto, trocar e por, horarios, mover_para ou foto e o_que_ha.");
   }
   const before = store.block(page.block).name;
-  if (foto) store.saveFoto(page.id, foto, a.o_que_ha);
+  if (photo) store.saveFoto(page.id, photo, a.o_que_ha);
   const saved = Object.keys(change).length ? store.savePage({ id: page.id, ...change }) : page;
   if (change.block) said.push(`movida de ${before}`);
   return { texto: `Alterada (${said.join("; ")}): ${sheetRef(store, saved)}. id: ${saved.id}`, events: [{ kind: "page", page: saved }] };
 }
 
-function adicionarLink(store, a) {
+function addLink(store, a) {
   const url = normalizeUrl(a.url);
   if (!url) throw new ToolError(`Esse link não abre: ${oneLine(a.url, 120)}. Use um endereço como https://site.com.br`);
   const { page, block } = findSheet(store, a);
@@ -936,7 +936,7 @@ function adicionarLink(store, a) {
   return { texto: `Link adicionado na ${sheetRef(store, saved)}: ${name ? `${name} (${url})` : url}. id: ${saved.id}`, events: [{ kind: "page", page: saved }] };
 }
 
-function apagarFolha(store, a) {
+function deleteSheet(store, a) {
   const { page, block } = findSheet(store, a);
   writable(block);
   const ref = sheetRef(store, page);
@@ -983,7 +983,7 @@ function describeBlock(store, b, inv = null) {
     .join(" · ");
 }
 
-function novoBloco(store, a, now, people, ctx = {}) {
+function newBlock(store, a, now, people, ctx = {}) {
   if (!oneLine(a.nome, 60)) throw new ToolError("Falta o nome do bloco.");
   const fields = blockFields(store, a, null, people, ctx.inv);
   const same = store.data.blocks.filter((b) => key(b.name) === key(fields.name));
@@ -992,7 +992,7 @@ function novoBloco(store, a, now, people, ctx = {}) {
   return { texto: `Bloco criado: ${describeBlock(store, block, ctx.inv)}. id: ${block.id}${warn}`, events: [{ kind: "block", block }] };
 }
 
-function editarBloco(store, a, now, people, ctx = {}) {
+function editBlock(store, a, now, people, ctx = {}) {
   const b = findBlock(store, a.bloco);
   const fields = blockFields(store, a, b, people, ctx.inv);
   if (has(a, "arquivado")) {
@@ -1009,7 +1009,7 @@ function editarBloco(store, a, now, people, ctx = {}) {
   return { texto: `${what}: ${describeBlock(store, block, ctx.inv)}. Antes: ${before}. id: ${block.id}`, events: [{ kind: "block", block }] };
 }
 
-function novaCategoria(store, a) {
+function newCategory(store, a) {
   const name = oneLine(a.nome, 40);
   if (!name) throw new ToolError("Falta o nome da categoria.");
   const same = catsOf(store).find((c) => key(c.name) === key(name));
@@ -1023,14 +1023,14 @@ function novaCategoria(store, a) {
   return { texto: `Categoria criada: ${category.name} · ${category.color}. id: ${category.id}`, events: [{ kind: "category", category }] };
 }
 
-function apagarBloco(store, a) {
+function deleteBlock(store, a) {
   const b = findBlock(store, a.bloco);
   const before = describeBlock(store, b);
   const pages = store.deleteBlock(b.id);
   return { texto: `Bloco apagado, com ${pages.length === 1 ? "1 folha" : `${pages.length} folhas`}: ${before}.`, events: [{ kind: "block_deleted", id: b.id, pages }] };
 }
 
-function editarCategoria(store, a) {
+function editCategory(store, a) {
   const c = findCategory(store, a.categoria);
   if (a.apagar === true) {
     // Em algum bloco, ela fica inativa (fora da escolha dos blocos novos), como o Apagar da tela
@@ -1067,62 +1067,62 @@ function editarCategoria(store, a) {
 
 // ------------------------------------------------------------------ O que só a tela fazia
 
-function marcarNoAgora(store, a, now, people, ctx) {
-  const pessoa = (ctx && ctx.pessoa) || "";
-  const cur = currentAt(buildSchedule(store.data, { person: pessoa }), minutesOf(now));
+function markOnNow(store, a, now, people, ctx) {
+  const person = (ctx && ctx.pessoa) || "";
+  const cur = currentAt(buildSchedule(store.data, { person: person }), minutesOf(now));
   // a folha que o Agora mostra: a do horário próprio, senão a última do bloco (o _padEntryPad da tela)
-  const doBloco = cur ? pagesOf(store, cur.main.block) : [];
-  const page = !cur ? null : (cur.main.page && store.page(cur.main.page)) || doBloco[doBloco.length - 1] || null;
-  if (!page) throw new ToolError(`Nenhuma folha vale agora no Agora${pessoa ? ` de ${pessoa}` : ""}: dá para marcar só a folha de agora. Para marcar de vez no texto, use memoria_editar_folha.`);
-  const caixas = String(page.text || "").split("\n").map((l) => ({ l, c: checkOf(l) })).filter((x) => x.c).map((x) => x.l.slice(x.c.len).replace(/\s+/g, " ").trim()).filter(Boolean);
-  const titulo = titleOf(page);
-  if (!caixas.length) throw new ToolError(`A folha de agora (${titulo}) não tem linhas com caixa.`);
+  const ofBlock = cur ? pagesOf(store, cur.main.block) : [];
+  const page = !cur ? null : (cur.main.page && store.page(cur.main.page)) || ofBlock[ofBlock.length - 1] || null;
+  if (!page) throw new ToolError(`Nenhuma folha vale agora no Agora${person ? ` de ${person}` : ""}: dá para marcar só a folha de agora. Para marcar de vez no texto, use memoria_editar_folha.`);
+  const speakers = String(page.text || "").split("\n").map((l) => ({ l, c: checkOf(l) })).filter((x) => x.c).map((x) => x.l.slice(x.c.len).replace(/\s+/g, " ").trim()).filter(Boolean);
+  const title = titleOf(page);
+  if (!speakers.length) throw new ToolError(`A folha de agora (${title}) não tem linhas com caixa.`);
   const v = oneLine(a.linha, 200);
   const n = toInt(v);
-  let linha = Number.isInteger(n) && String(n) === v ? caixas[n - 1] : caixas.find((x) => key(x) === key(v)) || null;
-  if (!linha && !Number.isInteger(n)) {
-    const parecidas = caixas.filter((x) => key(v) && key(x).includes(key(v)));
-    if (parecidas.length === 1) linha = parecidas[0];
+  let row = Number.isInteger(n) && String(n) === v ? speakers[n - 1] : speakers.find((x) => key(x) === key(v)) || null;
+  if (!row && !Number.isInteger(n)) {
+    const similar = speakers.filter((x) => key(v) && key(x).includes(key(v)));
+    if (similar.length === 1) row = similar[0];
   }
-  if (!linha) throw new ToolError(`Linha não encontrada na folha de agora (${titulo}). As com caixa: ${caixas.map((x, i) => `${i + 1}. ${x}`).join("; ")}.`);
+  if (!row) throw new ToolError(`Linha não encontrada na folha de agora (${title}). As com caixa: ${speakers.map((x, i) => `${i + 1}. ${x}`).join("; ")}.`);
   const at = occurrence(cur.min, now, true);
   const m = (store.data.marks || {})[page.id];
   const set = new Set(m && m.at === at ? m.lines : []);
-  const marcar = a.marcada !== false;
-  if (marcar === set.has(linha)) return { texto: `${linha} já estava ${marcar ? "marcada" : "desmarcada"} na folha de agora (${titulo}).`, events: [] };
-  if (marcar) set.add(linha);
-  else set.delete(linha);
+  const mark = a.marcada !== false;
+  if (mark === set.has(row)) return { texto: `${row} já estava ${mark ? "marcada" : "desmarcada"} na folha de agora (${title}).`, events: [] };
+  if (mark) set.add(row);
+  else set.delete(row);
   const marks = store.saveMarks(page.id, at, [...set]);
-  return { texto: `${marcar ? "Marcada" : "Desmarcada"} no Agora: ${linha} (${titulo}, desta vez). ${set.size} de ${caixas.length} marcadas.`, events: [{ kind: "marks", id: page.id, marks }] };
+  return { texto: `${mark ? "Marcada" : "Desmarcada"} no Agora: ${row} (${title}, desta vez). ${set.size} de ${speakers.length} marcadas.`, events: [{ kind: "marks", id: page.id, marks }] };
 }
 
-function alterarBlocos(store, a, now, people) {
+function updateBlocks(store, a, now, people) {
   const ids = Array.isArray(a.blocos) ? a.blocos : [];
   if (!ids.length) throw new ToolError("blocos: a lista dos blocos (os ids ou os nomes).");
   const fields = {};
   if (has(a, "categoria")) fields.category = oneLine(a.categoria, 200) ? findCategory(store, a.categoria).id : "";
   if (has(a, "de")) fields.owner = ownerOf(a.de, people);
   if (!Object.keys(fields).length) throw new ToolError("Diga o que muda: categoria e/ou de.");
-  const blocos = [...new Map(ids.map((v) => findBlock(store, v)).map((b) => [b.id, b])).values()];
+  const blocks = [...new Map(ids.map((v) => findBlock(store, v)).map((b) => [b.id, b])).values()];
   const events = [];
-  for (const b of blocos) {
+  for (const b of blocks) {
     const ch = {};
     if ("category" in fields && (b.category || "") !== fields.category) ch.category = fields.category;
     if ("owner" in fields && key(b.owner || "") !== key(fields.owner)) ch.owner = fields.owner;
     if (Object.keys(ch).length) events.push({ kind: "block", block: store.saveBlock({ id: b.id, ...ch }) });
   }
   if (!events.length) return { texto: "Nada mudou: os blocos já estavam assim.", events };
-  const como = [("category" in fields ? (fields.category ? `categoria ${catName(store, fields.category)}` : "sem categoria") : ""), ("owner" in fields ? (fields.owner ? `de ${fields.owner}` : "de todos") : "")].filter(Boolean).join(", ");
-  return { texto: `${events.length === 1 ? "1 bloco alterado" : `${events.length} blocos alterados`} (${como}): ${events.map((e) => e.block.name).join(", ")}.`, events };
+  const how = [("category" in fields ? (fields.category ? `categoria ${catName(store, fields.category)}` : "sem categoria") : ""), ("owner" in fields ? (fields.owner ? `de ${fields.owner}` : "de todos") : "")].filter(Boolean).join(", ");
+  return { texto: `${events.length === 1 ? "1 bloco alterado" : `${events.length} blocos alterados`} (${how}): ${events.map((e) => e.block.name).join(", ")}.`, events };
 }
 
-function comoUsar(store, a) {
-  const pergunta = String(a.pergunta || "").trim().slice(0, 300);
-  if (!pergunta) throw new ToolError("pergunta: o que a pessoa quer saber fazer no MemorIA.");
-  return MANUAL.resposta(pergunta, opcoes(store));
+function howUse(store, a) {
+  const question = String(a.pergunta || "").trim().slice(0, 300);
+  if (!question) throw new ToolError("pergunta: o que a pessoa quer saber fazer no MemorIA.");
+  return MANUAL.resposta(question, options(store));
 }
 
-export function opcoes(store) {
+export function options(store) {
   const app = store.data.app || {};
   const pt = periodTimes(store.data);
   return JSON.stringify({
@@ -1144,7 +1144,7 @@ export function opcoes(store) {
   });
 }
 
-function mudarOpcoes(store, a, now, people, ctx) {
+function changeOptions(store, a, now, people, ctx) {
   const periods = {};
   const app = {};
   const mud = [];
@@ -1155,26 +1155,26 @@ function mudarOpcoes(store, a, now, people, ctx) {
     periods[id] = t;
     mud.push(`${PERIODS.find((p) => p.id === id).label.toLowerCase()} começa às ${t}`);
   }
-  const chave = (k, campo, sim, nao, val) => {
+  const key = (k, field, yes, no, val) => {
     if (!has(a, k)) return;
     if (typeof a[k] !== "boolean") throw new ToolError(`${k}: true ou false.`);
-    app[campo] = val(a[k]);
-    mud.push(a[k] ? sim : nao);
+    app[field] = val(a[k]);
+    mud.push(a[k] ? yes : no);
   };
-  chave("letra_de_mao", "hand", "letra de mão", "letra normal", (v) => v);
-  chave("usar_categorias", "cats_off", "categorias ligadas", "categorias desligadas", (v) => !v);
-  chave("controle_por_pessoa", "owners_off", "controle por pessoa ligado", "controle por pessoa desligado", (v) => !v);
-  chave("tela_cheia", "full_off", "Tela cheia ligada", "Tela cheia desligada", (v) => !v);
+  key("letra_de_mao", "hand", "letra de mão", "letra normal", (v) => v);
+  key("usar_categorias", "cats_off", "categorias ligadas", "categorias desligadas", (v) => !v);
+  key("controle_por_pessoa", "owners_off", "controle por pessoa ligado", "controle por pessoa desligado", (v) => !v);
+  key("tela_cheia", "full_off", "Tela cheia ligada", "Tela cheia desligada", (v) => !v);
   // uma chave só para os dois sensores (a folha de agora e as chamadas de IA), como na tela (o sensor_ia, que não mudava
   // nada, saiu na 1.105.0)
-  chave("sensor", "sensor", "sensores ligados", "sensores desligados", (v) => v);
-  chave("usar_comodos", "rooms_on", "cômodos do InventarIA ligados", "cômodos do InventarIA desligados", (v) => v || null);
-  chave("usar_equipamentos", "equips_on", "equipamentos do InventarIA ligados", "equipamentos do InventarIA desligados", (v) => v || null);
-  chave("usar_bens", "bens_on", "bens do InventarIA ligados", "bens do InventarIA desligados", (v) => v || null);
-  chave("backup_sozinho", "backup_auto", "backup sozinho ligado", "backup sozinho desligado", (v) => (v ? null : false));
-  chave("gravar_conversa", "gravar_on", "Gravar conversa ligado", "Gravar conversa desligado", (v) => v || null);
-  chave("receita_da_internet", "receita_on", "Receita da internet ligada", "Receita da internet desligada", (v) => v || null);
-  chave("procurar_nas_fotos", "fotos_ia", "Procurar nas fotos ligado", "Procurar nas fotos desligado", (v) => v || null);
+  key("sensor", "sensor", "sensores ligados", "sensores desligados", (v) => v);
+  key("usar_comodos", "rooms_on", "cômodos do InventarIA ligados", "cômodos do InventarIA desligados", (v) => v || null);
+  key("usar_equipamentos", "equips_on", "equipamentos do InventarIA ligados", "equipamentos do InventarIA desligados", (v) => v || null);
+  key("usar_bens", "bens_on", "bens do InventarIA ligados", "bens do InventarIA desligados", (v) => v || null);
+  key("backup_sozinho", "backup_auto", "backup sozinho ligado", "backup sozinho desligado", (v) => (v ? null : false));
+  key("gravar_conversa", "gravar_on", "Gravar conversa ligado", "Gravar conversa desligado", (v) => v || null);
+  key("receita_da_internet", "receita_on", "Receita da internet ligada", "Receita da internet desligada", (v) => v || null);
+  key("procurar_nas_fotos", "fotos_ia", "Procurar nas fotos ligado", "Procurar nas fotos desligado", (v) => v || null);
   if (has(a, "modo_de_ver")) {
     if (!["caderno", "rolar"].includes(a.modo_de_ver)) throw new ToolError("modo_de_ver: caderno ou rolar.");
     app.view = a.modo_de_ver === "rolar" ? "rolar" : "";
@@ -1186,103 +1186,103 @@ function mudarOpcoes(store, a, now, people, ctx) {
 }
 
 /** O bloco do Cardápio da semana: o dito ou, sem dizer, o único com a opção ligada. */
-function blocoDoCardapio(store, a) {
-  const tem = comCardapio(store.data);
-  if (!tem.length) throw new ToolError("Nenhum bloco com o Cardápio da semana. Para ligar: memoria_editar_bloco com cardapio: true.");
+function mealPlanBlock(store, a) {
+  const hasAny = withMealPlan(store.data);
+  if (!hasAny.length) throw new ToolError("Nenhum bloco com o Cardápio da semana. Para ligar: memoria_editar_bloco com cardapio: true.");
   if (!has(a, "bloco")) {
-    if (tem.length === 1) return tem[0];
-    throw new ToolError(`Diga o bloco do cardápio: ${listNames(tem)}.`);
+    if (hasAny.length === 1) return hasAny[0];
+    throw new ToolError(`Diga o bloco do cardápio: ${listNames(hasAny)}.`);
   }
   const b = findBlock(store, a.bloco);
-  if (!tem.includes(b)) throw new ToolError(`O bloco ${b.name} está sem o Cardápio da semana. Para ligar: memoria_editar_bloco com cardapio: true.`);
+  if (!hasAny.includes(b)) throw new ToolError(`O bloco ${b.name} está sem o Cardápio da semana. Para ligar: memoria_editar_bloco com cardapio: true.`);
   return b;
 }
 
-const comUsar = (itens) => (itens.length ? { usar_antes_de_vencer: itens.map((r) => ({ folha: r.page, nome: r.nome, usa: r.usa.map((x) => ({ produto: x.nome, vence: x.vence })) })) } : {});
+const withUse = (items) => (items.length ? { usar_antes_de_vencer: items.map((r) => ({ folha: r.page, nome: r.nome, usa: r.usa.map((x) => ({ produto: x.nome, vence: x.vence })) })) } : {});
 
-function cardapio(store, a, now, pessoa, { vencendo = [] } = {}) {
-  const blocos = has(a, "bloco") || !comCardapio(store.data).length ? [blocoDoCardapio(store, a)] : comCardapio(store.data);
+function mealPlan(store, a, now, person, { vencendo: expiring = [] } = {}) {
+  const blocks = has(a, "bloco") || !withMealPlan(store.data).length ? [mealPlanBlock(store, a)] : withMealPlan(store.data);
   return json({
-    blocos: blocos.map((b) => ({
+    blocos: blocks.map((b) => ({
       id: b.id, bloco: b.name,
-      dias: semana(now).map(({ dia, nome }) => {
-        const x = noDia(store.data, b, dia);
-        return { dia, nome, escolha: x ? x.nome : "", ...(x && x.page ? { folha: x.page } : {}) };
+      dias: week(now).map(({ dia: day, nome: name }) => {
+        const x = onDay(store.data, b, day);
+        return { dia: day, nome: name, escolha: x ? x.nome : "", ...(x && x.page ? { folha: x.page } : {}) };
       }),
-      ...comUsar(usarAntes(store.data, b, pagesOf(store, b.id), vencendo, now)),
+      ...withUse(useBefore(store.data, b, pagesOf(store, b.id), expiring, now)),
     })),
   });
 }
 
-function mudarCardapio(store, a, now) {
-  const b = blocoDoCardapio(store, a);
-  const quando = ymd(day(a.dia, now, "dia").getTime());
-  let escolha = null;
+function changeMealPlan(store, a, now) {
+  const b = mealPlanBlock(store, a);
+  const when = ymd(day(a.dia, now, "dia").getTime());
+  let choice = null;
   if (a.tirar !== true) {
     const v = oneLine(a.folha, 200);
     if (v) {
-      const folhas = pagesOf(store, b.id).map((p) => ({ id: p.id, name: nomeDaFolha(p) }));
-      const tem = folhas.filter((p) => p.name);
-      escolha = { page: findByName(tem, v, { none: "Folha não encontrada", many: "Mais de uma folha" }, `As folhas do bloco ${b.name}: ${listNames(tem) || "nenhuma escrita"}.`).id };
-    } else if (oneLine(a.texto, MAX_TXT)) escolha = { txt: oneLine(a.texto, MAX_TXT) };
+      const sheets = pagesOf(store, b.id).map((p) => ({ id: p.id, name: sheetName(p) }));
+      const has = sheets.filter((p) => p.name);
+      choice = { page: findByName(has, v, { none: "Folha não encontrada", many: "Mais de uma folha" }, `As folhas do bloco ${b.name}: ${listNames(has) || "nenhuma escrita"}.`).id };
+    } else if (oneLine(a.texto, MAX_TXT)) choice = { txt: oneLine(a.texto, MAX_TXT) };
     else throw new ToolError("Diga a folha ou o texto do dia, ou tirar: true.");
   }
-  const block = store.saveCardapio(b.id, quando, escolha, now);
-  const x = noDia(store.data, block, quando);
-  return { texto: `${dayLabel(quando)}: ${x ? x.nome : "nada escolhido"}.`, events: [{ kind: "block", block }] };
+  const block = store.saveCardapio(b.id, when, choice, now);
+  const x = onDay(store.data, block, when);
+  return { texto: `${dayLabel(when)}: ${x ? x.nome : "nada escolhido"}.`, events: [{ kind: "block", block }] };
 }
 const dayLabel = (d) => d.split("-").reverse().join("/");
 
-const SEM_ECONOMIA = "O EconomIA não está aceitando os itens do MemorIA. Lá, ligue Mais › Configurações › Opções › Lista de compras › Receitas do MemorIA.";
+const NO_ECONOMIA = "O EconomIA não está aceitando os itens do MemorIA. Lá, ligue Mais › Configurações › Opções › Lista de compras › Receitas do MemorIA.";
 /** Os ingredientes de uma folha na lista do EconomIA (compras: o integrations/shopping-list.js; null: ele não aceita). */
-export async function porNaLista(store, args, compras) {
+export async function putOnList(store, args, purchases) {
   const a = args && typeof args === "object" && !Array.isArray(args) ? args : {};
-  const sobra = argumentoDesconhecido(a, Object.keys(BY_NAME.get("por_na_lista").entrada.properties));
-  if (sobra) throw new ToolError(sobra);
-  if (!compras) throw new ToolError(SEM_ECONOMIA);
-  const daSemana = a.semana === true;
-  const { page } = daSemana ? {} : findSheet(store, a);
-  const ditos = (Array.isArray(a.itens) ? a.itens : has(a, "itens") ? [a.itens] : []).map((x) => oneLine(x, 120)).filter(Boolean);
-  let itens = daSemana ? itensDaSemana(store.data, blocoDoCardapio(store, a), new Date()) : itensDaFolha(page.text);
-  if (!itens.length && !ditos.length) throw new ToolError(daSemana ? "O Cardápio da semana não tem receita com ingredientes nos próximos dias." : "Não achei ingredientes nesta folha. Diga os nomes em itens, ou escreva cada um numa linha com caixa (☐).");
+  const leftover = unknownArgument(a, Object.keys(BY_NAME.get("por_na_lista").entrada.properties));
+  if (leftover) throw new ToolError(leftover);
+  if (!purchases) throw new ToolError(NO_ECONOMIA);
+  const ofWeek = a.semana === true;
+  const { page } = ofWeek ? {} : findSheet(store, a);
+  const spokenList = (Array.isArray(a.itens) ? a.itens : has(a, "itens") ? [a.itens] : []).map((x) => oneLine(x, 120)).filter(Boolean);
+  let items = ofWeek ? weekItems(store.data, mealPlanBlock(store, a), new Date()) : sheetItems(page.text);
+  if (!items.length && !spokenList.length) throw new ToolError(ofWeek ? "O Cardápio da semana não tem receita com ingredientes nos próximos dias." : "Não achei ingredientes nesta folha. Diga os nomes em itens, ou escreva cada um numa linha com caixa (☐).");
   try {
-    if (!ditos.length) itens = comOQueTem(itens, (await compras.saber(itens.map((i) => i.nome))).itens);
-    const vao = ditos.length ? ditos : itens.filter((i) => i.on).map((i) => i.nome);
-    const fora = ditos.length ? [] : itens.filter((i) => i.diz).map((i) => `${i.nome} (${i.diz})`);
-    const resto = fora.length ? ` Ficaram de fora: ${fora.join("; ")}.` : "";
-    if (!vao.length) return `Nada a pôr na lista de compras.${resto}`;
-    const { postos, lista } = await compras.por(vao);
-    if (!postos.length) return `Já estavam na lista de compras: ${vao.join(", ")}.${resto}`;
-    return `Na lista de compras${lista ? ` ${lista}` : ""} do EconomIA: ${postos.join(", ")}.${resto}`;
+    if (!spokenList.length) items = withWhatHas(items, (await purchases.saber(items.map((i) => i.nome))).itens);
+    const gap = spokenList.length ? spokenList : items.filter((i) => i.on).map((i) => i.nome);
+    const outside = spokenList.length ? [] : items.filter((i) => i.diz).map((i) => `${i.nome} (${i.diz})`);
+    const rest = outside.length ? ` Ficaram de fora: ${outside.join("; ")}.` : "";
+    if (!gap.length) return `Nada a pôr na lista de compras.${rest}`;
+    const { postos: gasStations, lista: itemList } = await purchases.por(gap);
+    if (!gasStations.length) return `Já estavam na lista de compras: ${gap.join(", ")}.${rest}`;
+    return `Na lista de compras${itemList ? ` ${itemList}` : ""} do EconomIA: ${gasStations.join(", ")}.${rest}`;
   } catch (err) {
     if (err instanceof ToolError || !String(err.code || "").startsWith("economia")) throw err;
     throw new ToolError(err.message);
   }
 }
 
-const SEM_RECEITA = "A Receita da internet está desligada no MemorIA (Mais › Configurações › Opções). Para ligar: memoria_mudar_opcoes com receita_da_internet: true.";
+const NO_INCOME = "A Receita da internet está desligada no MemorIA (Mais › Configurações › Opções). Para ligar: memoria_mudar_opcoes com receita_da_internet: true.";
 /** A folha com a receita de um link. como: {ler(url), foto(endereço) => id, autor(fn)} do server.js; null: a chave desligada. */
-export async function receitaDoLink(store, args, como) {
+export async function linkRecipe(store, args, how) {
   const a = args && typeof args === "object" && !Array.isArray(args) ? args : {};
-  const sobra = argumentoDesconhecido(a, Object.keys(BY_NAME.get("receita_do_link").entrada.properties));
-  if (sobra) throw new ToolError(sobra);
-  if (!como) throw new ToolError(SEM_RECEITA);
+  const leftover = unknownArgument(a, Object.keys(BY_NAME.get("receita_do_link").entrada.properties));
+  if (leftover) throw new ToolError(leftover);
+  if (!how) throw new ToolError(NO_INCOME);
   if (!oneLine(a.url, 2000)) throw new ToolError("Falta a url: o endereço da página da receita.");
   const b = writable(findBlock(store, a.bloco));
   let r;
   try {
-    r = await como.ler(String(a.url));
+    r = await how.ler(String(a.url));
   } catch (err) {
     if (!err.code) throw err;
     throw new ToolError(err.message);
   }
-  const id = await como.foto(r.foto);
-  const page = como.autor(() => store.savePage({ block: b.id, text: checkSize(id ? poeFotos(r.texto, 0, [id]) : r.texto), times: [] }));
+  const id = await how.foto(r.foto);
+  const page = how.autor(() => store.savePage({ block: b.id, text: checkSize(id ? putPhotos(r.texto, 0, [id]) : r.texto), times: [] }));
   return { texto: `Folha criada com a receita de ${r.site}: ${sheetRef(store, page)}.${id ? "" : " Sem a foto."}${r.passos ? "" : " O site não trouxe o modo de preparo."} id: ${page.id}`, events: [{ kind: "page", page }] };
 }
 
 /** O bloco para a pasta de entrada do share (ctx.notebook, do server.js; null: o Gemini Notebook não está conectado). */
-function mandarAoNotebook(store, a, now, people, ctx) {
+function sendToNotebook(store, a, now, people, ctx) {
   if (!ctx || !ctx.notebook) throw new ToolError("O Gemini Notebook não está conectado no CorrerIA: conecte em CorrerIA › Integrações › Gemini Notebook.");
   const b = findBlock(store, a.bloco);
   const r = ctx.notebook(b);
@@ -1290,7 +1290,7 @@ function mandarAoNotebook(store, a, now, people, ctx) {
 }
 
 /** A única ferramenta que devolve uma promessa: com as fotos, o arquivo é gravado aos pedaços. */
-function fazerBackup(store, a, now, people, ctx) {
+function makeBackup(store, a, now, people, ctx) {
   if (!ctx || !ctx.backup) throw new ToolError("O backup não está disponível agora.");
   return Promise.resolve(ctx.backup()).then((out) => ({ texto: `Backup salvo em ${out.folder}/${out.name}.`, events: [] }));
 }
@@ -1299,28 +1299,28 @@ function fazerBackup(store, a, now, people, ctx) {
  * What is open now and what opens next, in short lines for the Agora of the CorrerIA:
  * {linhas: [{texto, detalhe?, tom?: hoje}], total}. The blocks of the house (no person: as the Tela cheia of the CronologIA).
  */
-function agora(store, a, now, pessoa, ctx = {}) {
-  const linhas = trechos(store.data, { person: "", now, next: AGORA_PROXIMOS }).map((t) => {
+function now(store, a, now, person, ctx = {}) {
+  const rows = excerpts(store.data, { person: "", now, next: NOW_NEXT }).map((t) => {
     const tit = oneLine(t.titulo, 60);
-    const quando = t.agora ? `agora${t.fim ? `, até ${t.fim}` : ""}` : `${t.amanha ? "amanhã " : ""}às ${t.inicio}`;
-    return { texto: oneLine(t.bloco, 90) || "(sem nome)", detalhe: tit ? `${quando} · ${tit}` : quando, ...(t.agora ? { tom: "hoje" } : {}), tipo: "bloco" }; // O ícone no CorrerIA
+    const when = t.agora ? `agora${t.fim ? `, até ${t.fim}` : ""}` : `${t.amanha ? "amanhã " : ""}às ${t.inicio}`;
+    return { texto: oneLine(t.bloco, 90) || "(sem nome)", detalhe: tit ? `${when} · ${tit}` : when, ...(t.agora ? { tom: "hoje" } : {}), tipo: "bloco" }; // O ícone no CorrerIA
   });
   // O diário parado (nada escrito na casa há 14 dias ou mais), em vermelho no Hoje nos apps do CorrerIA
-  const ultimo = ultimoDiaEscrito(store.data, ctx.hist ? ctx.hist() : null);
-  const parado = ultimo ? diasEntre(ultimo, diaDe(now.getTime())) : 0;
-  if (parado >= SEM_ESCREVER_RUIM) linhas.unshift({ texto: "Diário parado", detalhe: `nada escrito há ${parado} dias`, tom: "atrasado", tipo: "bloco" });
-  return json({ linhas, total: linhas.length });
+  const last = lastWrittenDay(store.data, ctx.hist ? ctx.hist() : null);
+  const stopped = last ? daysBetween(last, dayOf(now.getTime())) : 0;
+  if (stopped >= NO_BAD_WRITING) rows.unshift({ texto: "Diário parado", detalhe: `nada escrito há ${stopped} dias`, tom: "atrasado", tipo: "bloco" });
+  return json({ linhas: rows, total: rows.length });
 }
 
-/** Os indicadores (services/chart-data.js indicadoresMemoria): os mesmos números dos Gráficos. */
-function indicadores(store, a, now, pessoa, ctx = {}) {
+/** Os indicadores (services/chart-data.js memoriaIndicators): os mesmos números dos Gráficos. */
+function indicators(store, a, now, person, ctx = {}) {
   if (has(a, "graficos") && typeof a.graficos !== "boolean") throw new ToolError("graficos é true ou false.");
   // O ano da casa do CorrerIA
   if (has(a, "ano")) {
     if (!(Number.isInteger(a.ano) && a.ano >= 2000 && a.ano <= 2100)) throw new ToolError("ano: use 4 números, como 2026.");
-    return json(anoDaCasa(store.data, ctx.hist ? ctx.hist() : null, { ano: a.ano, now: now.getTime() }));
+    return json(homeYear(store.data, ctx.hist ? ctx.hist() : null, { ano: a.ano, now: now.getTime() }));
   }
-  return json(indicadoresMemoria(store.data, ctx.hist ? ctx.hist() : null, { now: now.getTime(), graficos: a.graficos === true }));
+  return json(memoriaIndicators(store.data, ctx.hist ? ctx.hist() : null, { now: now.getTime(), graficos: a.graficos === true }));
 }
 
 /**
@@ -1330,24 +1330,24 @@ function indicadores(store, a, now, pessoa, ctx = {}) {
  * (its title); passou: the time already went today. At a minute when a sheet of the block has its time, the sheet is what
  * opens (the Agora puts the sheet before the block), so the block's own entry at that minute stays out.
  */
-function lembretesHoje(store, a, now) {
+function todayReminders(store, a, now) {
   const data = store.data;
   const blocks = new Map((data.blocks || []).map((b) => [b.id, b]));
   const pages = new Map((data.pages || []).map((p) => [p.id, p]));
   const min = minutesOf(now);
-  const hoje = [];
-  // A regra da folha antes do bloco fica no lembretesDoDia (services/schedule.js), a mesma do lembretes_7_dias
-  for (const e of lembretesDoDia(data)) {
+  const today = [];
+  // A regra da folha antes do bloco fica no dayReminders (services/schedule.js), a mesma do lembretes_7_dias
+  for (const e of dayReminders(data)) {
     const b = blocks.get(e.block);
     const page = e.page ? pages.get(e.page) : null;
-    const titulo = page ? oneLine(firstLine(linksToText(page.text || "")), 120) : "";
-    hoje.push({ bloco: oneLine(b.name, 90) || "(sem nome)", hora: fmtMin(e.min), ...(titulo ? { titulo } : {}), passou: e.min < min });
+    const title = page ? oneLine(firstLine(linksToText(page.text || "")), 120) : "";
+    today.push({ bloco: oneLine(b.name, 90) || "(sem nome)", hora: fmtMin(e.min), ...(title ? { titulo: title } : {}), passou: e.min < min });
   }
-  return json({ hoje });
+  return json({ hoje: today });
 }
 
-const READ = { resumo, buscar, ler_bloco: lerBloco, ler_folha: lerFolha, opcoes, agora, lembretes_hoje: lembretesHoje, indicadores, cardapio, como_usar: comoUsar };
-const WRITE = { nova_folha: novaFolha, acrescentar, editar_folha: editarFolha, adicionar_link: adicionarLink, apagar_folha: apagarFolha, novo_bloco: novoBloco, editar_bloco: editarBloco, nova_categoria: novaCategoria, apagar_bloco: apagarBloco, editar_categoria: editarCategoria, marcar_no_agora: marcarNoAgora, alterar_blocos: alterarBlocos, mudar_opcoes: mudarOpcoes, mudar_cardapio: mudarCardapio, fazer_backup: fazerBackup, mandar_ao_notebook: mandarAoNotebook };
+const READ = { resumo: summary, buscar: fetch, ler_bloco: readBlock, ler_folha: readSheet, opcoes: options, agora: now, lembretes_hoje: todayReminders, indicadores: indicators, cardapio: mealPlan, como_usar: howUse };
+const WRITE = { nova_folha: newSheet, acrescentar: append, editar_folha: editSheet, adicionar_link: addLink, apagar_folha: deleteSheet, novo_bloco: newBlock, editar_bloco: editBlock, nova_categoria: newCategory, apagar_bloco: deleteBlock, editar_categoria: editCategory, marcar_no_agora: markOnNow, alterar_blocos: updateBlocks, mudar_opcoes: changeOptions, mudar_cardapio: changeMealPlan, fazer_backup: makeBackup, mandar_ao_notebook: sendToNotebook };
 
 /**
  * Runs a tool on the store. Returns {texto, events}: texto for the AI, events for the screens (as the WebSocket of the
@@ -1358,42 +1358,42 @@ const WRITE = { nova_folha: novaFolha, acrescentar, editar_folha: editarFolha, a
  * Memoria_ler_arquivo: what the AI of this app reads in the file the person sent (`ler` is the reading of the screen, which respects Usar IA). The
  * text comes back; nothing is written.
  */
-export async function lerArquivo(args, anexo, ler, anexos = null) {
+export async function readFile(args, attachment, read, attachments = null) {
   const a = args && typeof args === "object" && !Array.isArray(args) ? args : {};
-  const sobra = argumentoDesconhecido(a, Object.keys(BY_NAME.get("ler_arquivo").entrada.properties));
-  if (sobra) throw new ToolError(sobra);
+  const leftover = unknownArgument(a, Object.keys(BY_NAME.get("ler_arquivo").entrada.properties));
+  if (leftover) throw new ToolError(leftover);
   // All the photos and PDFs of the message (anexos), read together
-  const { files, total } = correriaFiles(anexo, anexos);
+  const { files, total } = correriaFiles(attachment, attachments);
   if (!total) throw new ToolError("Falta o arquivo: peça para a pessoa mandar a foto ou o PDF na conversa e tente de novo.");
   if (!files.length) throw new ToolError("O MemorIA lê foto (JPG, PNG ou WebP) ou PDF. Diga isso à pessoa.");
-  if (!ler) throw new ToolError("A leitura por IA não está disponível no MemorIA.");
+  if (!read) throw new ToolError("A leitura por IA não está disponível no MemorIA.");
   let out;
   try {
-    out = await ler({ text: typeof a.dica === "string" ? a.dica.slice(0, 500) : "", images: files });
+    out = await read({ text: typeof a.dica === "string" ? a.dica.slice(0, 500) : "", images: files });
   } catch (err) {
     throw new ToolError(`O MemorIA não conseguiu ler o arquivo: ${err.message} Diga isso à pessoa, sem inventar o que há nele.`);
   }
-  const inteiro = String((out && out.text) || "").trim();
-  const text = inteiro.slice(0, MAX_TEXT);
+  const integer = String((out && out.text) || "").trim();
+  const text = integer.slice(0, MAX_TEXT);
   if (!text) return "A IA do MemorIA leu o arquivo e não achou texto nele. Diga isso à pessoa e pergunte o que ela quer fazer.";
-  return `O texto ${files.length > 1 ? `dos ${files.length} arquivos` : "do arquivo"} (lido pela IA do MemorIA${out.provider ? `, ${out.provider}` : ""}):\n${text}\n${inteiro.length > MAX_TEXT ? "O arquivo tem mais texto: veio só o que cabe numa folha. Diga isso à pessoa.\n" : ""}Nada foi escrito. Mostre à pessoa e guarde com memoria_nova_folha ou memoria_acrescentar no bloco que ela disser.`;
+  return `O texto ${files.length > 1 ? `dos ${files.length} arquivos` : "do arquivo"} (lido pela IA do MemorIA${out.provider ? `, ${out.provider}` : ""}):\n${text}\n${integer.length > MAX_TEXT ? "O arquivo tem mais texto: veio só o que cabe numa folha. Diga isso à pessoa.\n" : ""}Nada foi escrito. Mostre à pessoa e guarde com memoria_nova_folha ou memoria_acrescentar no bloco que ela disser.`;
 }
 
-export function callTool(name, args, { store, now = new Date(), pessoa = "", people = null, aplicar = null, backup = null, inv = null, hist = null, notebook = null, vencendo = [] }) {
+export function callTool(name, args, { store, now = new Date(), pessoa: person = "", people = null, aplicar: apply = null, backup = null, inv = null, hist = null, notebook = null, vencendo: expiring = [] }) {
   const n = String(name || "");
   if (!BY_NAME.has(n)) throw new UnknownTool(`Ferramenta desconhecida: ${oneLine(name, 60) || "(sem nome)"}.`);
   const a = args && typeof args === "object" && !Array.isArray(args) ? args : {};
-  const campos = (l) => Object.keys((l.find((f) => f.nome === n) || BY_NAME.get(n)).entrada.properties);
-  const sobra = argumentoDesconhecido(a, campos(FERRAMENTAS), campos(listTools(recursosDe(store.data.app, { notebook: true, compras: true })).ferramentas));
-  if (sobra) throw new ToolError(sobra);
-  if (n === "ler_arquivo") throw new ToolError("Falta o arquivo: peça para a pessoa mandar a foto ou o PDF na conversa e tente de novo."); // it runs by lerArquivo, with the file
-  if (n === "por_na_lista") throw new ToolError(SEM_ECONOMIA); // ela pergunta ao EconomIA: o porNaLista
-  if (n === "receita_do_link") throw new ToolError(SEM_RECEITA); // ela abre o site: o receitaDoLink
+  const fields = (l) => Object.keys((l.find((f) => f.nome === n) || BY_NAME.get(n)).entrada.properties);
+  const leftover = unknownArgument(a, fields(TOOLS), fields(listTools(featuresOf(store.data.app, { notebook: true, compras: true })).ferramentas));
+  if (leftover) throw new ToolError(leftover);
+  if (n === "ler_arquivo") throw new ToolError("Falta o arquivo: peça para a pessoa mandar a foto ou o PDF na conversa e tente de novo."); // it runs by readFile, with the file
+  if (n === "por_na_lista") throw new ToolError(NO_ECONOMIA); // ela pergunta ao EconomIA: o putOnList
+  if (n === "receita_do_link") throw new ToolError(NO_INCOME); // ela abre o site: o linkRecipe
   // Fora da lista com Usar categorias desligado; chamada assim mesmo, diz o que está desligado
-  if (!catsOn(store) && (SO_COM[n] === "categorias" || (has(a, "categoria") && oneLine(a.categoria, 200)))) throw new ToolError(CATS_OFF);
+  if (!catsOn(store) && (ONLY_WITH[n] === "categorias" || (has(a, "categoria") && oneLine(a.categoria, 200)))) throw new ToolError(CATS_OFF);
   try {
-    if (READ[n]) return { texto: READ[n](store, a, now, pessoa, { inv, hist, vencendo }), events: [] };
-    return WRITE[n](store, a, now, people, { pessoa, aplicar, backup, inv, notebook });
+    if (READ[n]) return { texto: READ[n](store, a, now, person, { inv, hist, vencendo: expiring }), events: [] };
+    return WRITE[n](store, a, now, people, { pessoa: person, aplicar: apply, backup, inv, notebook });
   } catch (err) {
     // the Store says what is wrong in lower case ("bloco não existe", "categoria não existe") or, at a limit, in a whole sentence
     if (["invalid_format", "limite"].includes(err.code)) throw new ToolError(`${err.message[0].toUpperCase()}${err.message.slice(1)}.`.replace(/\.\.$/, "."));

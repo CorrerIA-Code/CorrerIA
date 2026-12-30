@@ -2,7 +2,7 @@
 Mover (que ainda não oferece), e os avisos empilhados: no máximo três, cada Desfazer volta o seu item, e o aviso com uma janela aberta."""
 import time
 
-from e2e_lib import adicionar, main
+from e2e_lib import add, main
 
 KEEP = ("id", "seq", "room", "zone", "name", "details", "cat", "qty", "value", "photos", "createdAt")
 # o botão do aviso está por cima de tudo (dá para tocar), ou atrás de uma janela aberta?
@@ -113,21 +113,21 @@ async def body(r, p):
             "Desfazer tira a foto e o site de origem, e o resto fica")
 
     # -- dados do produto na ficha: outro aparelho mudou o item antes do Desfazer
-    vazio = r.api("POST", "api/items", {"name": "Cafeteira", "room": "cozinha", "value": 0})["item"]
-    await r.open(pg, f"#/i/{vazio['id']}", 'dialog.sheet [data-act="web-photo"]')
+    empty = r.api("POST", "api/items", {"name": "Cafeteira", "room": "cozinha", "value": 0})["item"]
+    await r.open(pg, f"#/i/{empty['id']}", 'dialog.sheet [data-act="web-photo"]')
     await pg.click('dialog.sheet [data-act="web-photo"]')
     await pg.wait_for_selector(".wprod [data-only]", timeout=20000)
     await pg.click(".wprod [data-only]")
     t = pg.locator(".toast", has_text="Dados do produto preenchidos")
     await t.wait_for(timeout=5000)
-    filled = item(r, vazio["id"])
+    filled = item(r, empty["id"])
     r.check(filled["value"] == 450 and filled["cat"] == "cozinha", "Usar só os dados preenche valor e categoria")
     time.sleep(1.05)
-    r.api("PUT", f"api/items/{vazio['id']}", {"flag": "Mudado no outro celular"})
+    r.api("PUT", f"api/items/{empty['id']}", {"flag": "Mudado no outro celular"})
     await t.locator("button").click()
     err = pg.locator(".toast.err")
     await err.wait_for(timeout=5000)
-    now = item(r, vazio["id"])
+    now = item(r, empty["id"])
     r.check(now["value"] == 450 and now["flag"] == "Mudado no outro celular" and "outro aparelho" in await err.text_content(),
             "Desfazer depois de outro aparelho mudar o item: avisa e não passa por cima")
     await r.shot(pg, "desfazer-conflito")
@@ -136,7 +136,7 @@ async def body(r, p):
     # -- Preencher com IA no cadastro (celular)
     ctx, pg = await r.page(b, "cel", "dark", accent="rosa")
     await r.open(pg, "#/c/escritorio", ".rhead")
-    await adicionar(pg)
+    await add(pg)
     await pg.wait_for_selector('[data-ed="roomphotos"]')
     await pg.click('[data-ed="roomphotos"]')
     await pg.locator("dialog .pick label").first.click()

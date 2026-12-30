@@ -37,7 +37,7 @@ body.com-janela { overflow: hidden; }
 @media (min-width: 1000px) {
   .jn-fundo { align-items: center; }
   .janela { border-radius: 22px; max-height: 86vh; box-shadow: 0 20px 60px rgba(0, 0, 0, .4); }
-  /* As de editar a ronda e o quadro (o .larga do pintarJanela) até 1280 px, sem passar da tela ao lado da barra lateral; os Backups e as Versões
+  /* As de editar a ronda e o quadro (o .larga do renderDialogWindow) até 1280 px, sem passar da tela ao lado da barra lateral; os Backups e as Versões
      ficam com os 640 */
   .janela.larga { max-width: min(1280px, calc(100vw - var(--side-w, 0px) - 48px)); }
 }
@@ -83,7 +83,7 @@ body.com-novo { overflow: hidden; }
 .nv-abrindo .ic { width: 22px; height: 22px; color: var(--accent-text); }
 .nv-jn.pronto .nv-abrindo { display: none; }
 @media (min-width: 1000px) {
-  /* A largura das janelas largas e a altura do que há dentro (o medirNovo), até a da tela */
+  /* A largura das janelas largas e a altura do que há dentro (o measureNew), até a da tela */
   .nv-quadro { width: min(1280px, calc(100% - 64px)); height: min(900px, calc(100% - 64px)); max-height: calc(100% - 64px); border-radius: 22px; box-shadow: 0 20px 60px rgba(0, 0, 0, .4); }
 }
 /* A Prévia da janela do quadro, o cartão como nos Gráficos. No celular, o primeiro campo da janela; no computador, a janela mais larga e a Prévia na

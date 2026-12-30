@@ -11,19 +11,19 @@ describe("1.222.0: a conferência", () => {
     const store = new Store(tmpDir(), makeLog());
     store.data.app.score = { enabled: true, participants: ["Davi", "Ana"], period: "semana", notify: true };
     store.data.score.current = { key: "2020-01-06", start: "2020-01-06", end: "2020-01-13" };
-    const avisos = [];
-    const home = new Home({ ha: { send: async (m) => (avisos.push(m), null), subscribe: () => ({ unsubscribe() {} }), on() {} }, store, log: makeLog(), calState: () => new Map(), calReg: () => null, gerencia: { state: { ligado: false } }, onChange() {} });
+    const notices = [];
+    const home = new Home({ ha: { send: async (m) => (notices.push(m), null), subscribe: () => ({ unsubscribe() {} }), on() {} }, store, log: makeLog(), calState: () => new Map(), calReg: () => null, gerencia: { state: { ligado: false } }, onChange() {} });
     await home.rollover(true);
     assert.equal(store.data.score.history[0].start, "2020-01-06");
     assert.notEqual(store.data.score.current.key, "2020-01-06");
-    assert.deepEqual(avisos, []);
+    assert.deepEqual(notices, []);
   });
   it("a resposta que é código fica vazia (e a IA diz que não respondeu); o PDF tem o nome nas outras páginas", () => {
-    const fonte = fs.readFileSync(new URL("../rootfs/app/ai/ai.js", import.meta.url), "utf8");
-    const re = /replyOf\(out\)\.replace\((\/.*\/), ""\);/.exec(fonte);
-    const corta = new RegExp(re[1].slice(1, -1));
-    for (const t of ['{"a":1', "[1, 2]", "```json\n{}\n```"]) assert.equal(t.replace(corta, ""), "");
-    assert.equal("Feito, marquei.".replace(corta, ""), "Feito, marquei.");
+    const source = fs.readFileSync(new URL("../rootfs/app/ai/ai.js", import.meta.url), "utf8");
+    const re = /replyOf\(out\)\.replace\((\/.*\/), ""\);/.exec(source);
+    const cuts = new RegExp(re[1].slice(1, -1));
+    for (const t of ['{"a":1', "[1, 2]", "```json\n{}\n```"]) assert.equal(t.replace(cuts, ""), "");
+    assert.equal("Feito, marquei.".replace(cuts, ""), "Feito, marquei.");
     assert.match(fs.readFileSync(new URL("../rootfs/app/reports/report.js", import.meta.url), "utf8"), /"Relatório · CronologIA", \{ size: 9/);
   });
 });

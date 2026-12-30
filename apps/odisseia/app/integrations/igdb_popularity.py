@@ -67,7 +67,7 @@ class PopularityTypes:
                 types, self._read = fresh, (now, fresh)
                 if self.path:
                     try:
-                        safe_files.gravar(self.path, json.dumps({"em": now.isoformat(timespec="seconds"), "tipos": fresh}, ensure_ascii=False), 0o600)
+                        safe_files.write(self.path, json.dumps({"em": now.isoformat(timespec="seconds"), "tipos": fresh}, ensure_ascii=False), 0o600)
                     except OSError as e:
                         self.log("IGDB: não guardei os tipos de popularidade:", e)
             return types.get(name)

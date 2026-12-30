@@ -3,9 +3,9 @@
 // › MemorIA (Trechos no Agora, off by default). Mixed into <cronologia-app>.
 import { html, nothing, unsafeSVG, css, unsafeCSS } from "../../../vendor/lit-all.min.js";
 import { ICONS } from "../../helpers/icons.js";
-import { BUSCA_NADA, temTudo } from "../../shared/search.js";
+import { SEARCH_NOTHING, hasAll } from "../../shared/search.js";
 import { colorById, colorVars } from "../../helpers/util.js";
-import { outroNaHora, outroFecha } from "./other-number.js";
+import { otherRightThen, otherCloses } from "./other-number.js";
 // the handwriting of the MemorIA (Caveat; the file is loaded by fonts.js, which the tests outside the browser can't import)
 const FONT_HAND = `"CR Caveat", "Segoe Print", "Bradley Hand", cursive`;
 
@@ -26,16 +26,16 @@ const MEMO_BACK_MAX = { minutos: 120 };
  * O Recolher a Conversa sozinha que o CorrerIA manda ({conversa: {recolher_ms}}), em ms: de 1 a 120 minutos, como ele deixa escolher (aqui, mais de
  * 1 hora valia por nada); fora disso, 0.
  */
-export function recolherMs(v) {
+export function collapseDelayMs(v) {
   const n = Number(v);
   return n >= 60000 && n <= MEMO_BACK_MAX.minutos * 60000 ? n : 0;
 }
 /** A time of the MemorIA, the same across the answers of the minute (to keep the one shown). */
 export const memoKey = (t) => `${t.bloco_id}|${t.inicio}|${t.amanha ? 1 : 0}`;
 // No aparelho, a folha aberta por último ({folha_id, bloco_id}) e o Fixar
-export const MEMO_ULTIMA_KEY = "cronologia-memo-ultima";
-export const MEMO_FIXA_KEY = "cronologia-memo-fixa";
-const guardado = {
+export const MEMO_LAST_KEY = "cronologia-memo-ultima";
+export const MEMO_PIN_KEY = "cronologia-memo-fixa";
+const kept = {
   get(k) {
     try {
       return globalThis.localStorage ? globalThis.localStorage.getItem(k) : null;
@@ -54,10 +54,10 @@ const guardado = {
   },
 };
 /** The time to open with the button: the one of now; else the last one opened here (its sheet or its block); else the next. */
-export function memoAbrirEm(trechos, ultima) {
-  const list = trechos || [];
+export function memoOpenAt(excerpts, last) {
+  const list = excerpts || [];
   if (!list.length || list[0].agora) return 0;
-  const u = ultima && typeof ultima === "object" ? ultima : {};
+  const u = last && typeof last === "object" ? last : {};
   const i = u.folha_id ? list.findIndex((t) => t.folha_id === u.folha_id) : -1;
   const j = i < 0 && u.bloco_id ? list.findIndex((t) => t.bloco_id === u.bloco_id) : i;
   return Math.max(0, j);
@@ -97,14 +97,14 @@ export const memoLong = (text) => String(text || "").split("\n").reduce((n, l) =
  * When the trecho of now changes: the start of the next one (today or tomorrow) or, sooner, the end of the one of now
  * (fim: its Fica no Agora in the MemorIA 1.14.0), as ms (Infinity: none).
  */
-export function memoNextChange(trechos, now = new Date()) {
+export function memoNextChange(excerpts, now = new Date()) {
   const when = (hhmm, tomorrow) => {
     const [h, m] = hhmm.split(":").map(Number);
     const at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m);
     if (tomorrow || at.getTime() <= now.getTime()) at.setDate(at.getDate() + 1);
     return at.getTime();
   };
-  const list = trechos || [];
+  const list = excerpts || [];
   const next = list.find((t) => !t.agora);
   const cur = list.find((t) => t.agora);
   const times = [...(next ? [when(next.inicio, next.amanha)] : []), ...(cur && cur.fim ? [when(cur.fim, false)] : [])];
@@ -129,10 +129,10 @@ export const MemoriaMixin = (Base) =>
       if (!this.api || !this.api.memoriaNow) return;
       this._memoBusy = true;
       this._memoAt = Date.now();
-      const casa = !!this._full;
+      const home = !!this._full;
       try {
-        this._memo = await this.api.memoriaNow(fresh, new Date(), casa);
-        this._memoCasa = casa;
+        this._memo = await this.api.memoriaNow(fresh, new Date(), home);
+        this._memoCasa = home;
       } catch (err) {
         this._memo = { ligado: true, encontrado: true, erro: err.message || String(err), trechos: [] };
       }
@@ -146,42 +146,42 @@ export const MemoriaMixin = (Base) =>
      * (Configurações › Opções › Tela cheia), that it tells in {conversa: {recolher_ms}}.
      */
     _memoBackMs() {
-      const rec = this._embedChat && this._conv ? recolherMs(this._conv.recolher_ms) : 0;
+      const rec = this._embedChat && this._conv ? collapseDelayMs(this._conv.recolher_ms) : 0;
       if (rec) return rec;
       const mins = Number(this._app ? this._app("memo_back", null) : null);
       return Number.isInteger(mins) && mins >= 1 && mins <= MEMO_BACK_MAX.minutos ? mins * 60000 : MEMO_BACK_MS;
     }
 
     /** The integration on and answering (also with no sheet at any time). */
-    _memoResponde() {
+    _memoAnswers() {
       const m = this._memo;
       return !!(this._memoriaOn() && m && m.ligado && m.encontrado !== false && !m.erro && !m.fechado);
     }
 
     /** The Fixar of the sheet opened by the button (on this device): it doesn't leave by itself. */
-    _memoFixa() {
-      return guardado.get(MEMO_FIXA_KEY) === "1";
+    _memoPinned() {
+      return kept.get(MEMO_PIN_KEY) === "1";
     }
 
-    _memoFixar(on = !this._memoFixa()) {
-      guardado.set(MEMO_FIXA_KEY, on ? "1" : null);
-      this._memoArmar();
+    _memoPin(on = !this._memoPinned()) {
+      kept.set(MEMO_PIN_KEY, on ? "1" : null);
+      this._memoArm();
       this.requestUpdate();
     }
 
     /** Inside the CorrerIA, the sheet opened by the button goes where its Conversa goes. */
-    _memoNaConversa() {
+    _memoInConversation() {
       return !!(this._embedChat && this._memoForce);
     }
 
     /** The sheet on the screen, opened by the button, is the last one opened on this device. */
-    _memoGuardar(t) {
-      if (t && this._memoForce) guardado.set(MEMO_ULTIMA_KEY, JSON.stringify({ folha_id: t.folha_id || null, bloco_id: t.bloco_id || "" }));
+    _memoStore(t) {
+      if (t && this._memoForce) kept.set(MEMO_LAST_KEY, JSON.stringify({ folha_id: t.folha_id || null, bloco_id: t.bloco_id || "" }));
     }
 
-    _memoUltima() {
+    _memoLast() {
       try {
-        return JSON.parse(guardado.get(MEMO_ULTIMA_KEY) || "null");
+        return JSON.parse(kept.get(MEMO_LAST_KEY) || "null");
       } catch {
         return null;
       }
@@ -192,29 +192,29 @@ export const MemoriaMixin = (Base) =>
      * Conversa (the .pn-junto of the wall-panel.js). The YouTube of the CorrerIA opening (youtube_aberto) takes the sheet away too, the same as the
      * Conversa, and so do its Spotify and its radio (spotify_aberto, radio_aberto); the sheet fixed stays, under it.
      */
-    _memoConversa(antes, agora) {
-      const abriu = (k) => !!(agora && agora[k]) && !(antes && antes[k]);
-      if ((abriu("aberta") || abriu("youtube_aberto") || abriu("spotify_aberto") || abriu("radio_aberto")) && this._memoForce && !this._memoFixa()) this._memoAbrir(false);
-      else if (this._memoForce && (antes && antes.recolher_ms) !== (agora && agora.recolher_ms)) this._memoArmar();
+    _memoConversation(before, now) {
+      const didOpen = (k) => !!(now && now[k]) && !(before && before[k]);
+      if ((didOpen("aberta") || didOpen("youtube_aberto") || didOpen("spotify_aberto") || didOpen("radio_aberto")) && this._memoForce && !this._memoPinned()) this._memoDoOpen(false);
+      else if (this._memoForce && (before && before.recolher_ms) !== (now && now.recolher_ms)) this._memoArm();
     }
 
     /** Blocos disponíveis para escolher no título da folha na Tela cheia (todos do MemorIA, ou os dos trechos). */
-    _memoBlocos() {
+    _memoBlocks() {
       const m = this._memo;
-      const trechos = (m && m.trechos) || [];
-      const porId = new Map();
-      for (const t of trechos) if (t.bloco_id && !porId.has(t.bloco_id)) porId.set(t.bloco_id, t);
-      const base = (m && Array.isArray(m.blocos) && m.blocos.length) ? m.blocos : [...porId.values()];
+      const excerpts = (m && m.trechos) || [];
+      const byId = new Map();
+      for (const t of excerpts) if (t.bloco_id && !byId.has(t.bloco_id)) byId.set(t.bloco_id, t);
+      const base = (m && Array.isArray(m.blocos) && m.blocos.length) ? m.blocos : [...byId.values()];
       return base.map((b) => {
-        const t = porId.get(b.bloco_id);
+        const t = byId.get(b.bloco_id);
         return t ? { ...b, inicio: t.inicio, agora: t.agora, amanha: t.amanha } : b;
       });
     }
 
     /** Reinicia o tempo de volta automática para a folha do horário atual/próximo (respeitando _memoBackMs e Fixar). */
-    _memoArmarVolta() {
+    _memoArmReturn() {
       clearTimeout(this._memoBack);
-      if (this._memoForce && this._memoFixa()) return;
+      if (this._memoForce && this._memoPinned()) return;
       if (!this._memoPick && !this._memoBloco && !this._memoPicker) return;
       this._memoBack = setTimeout(() => {
         this._memoPick = null;
@@ -225,22 +225,22 @@ export const MemoriaMixin = (Base) =>
       }, this._memoBackMs());
     }
 
-    _memoToggleBlocos() {
+    _memoToggleBlocks() {
       this._memoPicker = !this._memoPicker;
       this._memoPickerQ = "";
-      this._memoArmarVolta();
-      this._memoArmar();
+      this._memoArmReturn();
+      this._memoArm();
       this.requestUpdate();
     }
 
-    _memoEscolherBloco(b) {
+    _memoChooseBlock(b) {
       this._memoBloco = b && b.bloco_id ? b.bloco_id : null;
       this._memoPick = null;
       this._memoPicker = false;
       this._memoPickerQ = "";
-      if (b) this._memoGuardar(b);
-      this._memoArmarVolta();
-      this._memoArmar();
+      if (b) this._memoStore(b);
+      this._memoArmReturn();
+      this._memoArm();
       this._memoTop();
     }
 
@@ -255,19 +255,19 @@ export const MemoriaMixin = (Base) =>
       const to = Math.max(0, Math.min(list.length - 1, at + d));
       if (to === at) return false;
       this._memoPick = to ? memoKey(list[to]) : null;
-      this._memoArmarVolta();
-      this._memoGuardar(list[to]);
-      this._memoArmar();
+      this._memoArmReturn();
+      this._memoStore(list[to]);
+      this._memoArm();
       this._memoTop();
       return true;
     }
 
     /**
      * The button of the top of the Tela cheia opens the sheet also outside its time (the next one, with ‹ and › to the others); opened like this, it
-     * leaves by itself after the Voltar para a folha de agora without a touch (3 minutes by default; _memoArmar on every touch, wheel or key on it),
+     * leaves by itself after the Voltar para a folha de agora without a touch (3 minutes by default; _memoArm on every touch, wheel or key on it),
      * or on the button again.
      */
-    _memoAbrir(on = !this._memoForce) {
+    _memoDoOpen(on = !this._memoForce) {
       clearTimeout(this._memoForceT);
       clearTimeout(this._memoBack);
       this._memoForce = !!on;
@@ -275,21 +275,21 @@ export const MemoriaMixin = (Base) =>
       this._memoBloco = null;
       this._memoPicker = false;
       this._memoPickerQ = "";
-      // No sheet now: the last one opened here (memoAbrirEm), else the next
+      // No sheet now: the last one opened here (memoOpenAt), else the next
       const list = (this._memo && this._memo.trechos) || [];
       if (on && list.length) {
-        const at = memoAbrirEm(list, this._memoUltima());
+        const at = memoOpenAt(list, this._memoLast());
         if (at) this._memoPick = memoKey(list[at]);
-        this._memoGuardar(list[at]);
+        this._memoStore(list[at]);
       }
-      this._memoArmar();
+      this._memoArm();
       this._memoTop();
     }
 
     /** The sheet opened by the button: counts again from now (any use of it); Fixed, never. */
-    _memoArmar() {
+    _memoArm() {
       clearTimeout(this._memoForceT);
-      if (!this._memoForce || this._memoFixa()) return;
+      if (!this._memoForce || this._memoPinned()) return;
       this._memoForceT = setTimeout(() => {
         this._memoForce = false;
         this._memoPick = null;
@@ -301,33 +301,33 @@ export const MemoriaMixin = (Base) =>
     }
 
     /** The trechos to show in the Tela cheia: some holds now, or the button opened the next ones. */
-    _memoTem() {
+    _memoHas() {
       const m = this._memo;
       return !!(this._memoriaOn() && m && m.ligado && !m.erro && (m.trechos || []).length);
     }
 
     /** The button of the top of the Tela cheia (next to the Conversar): on while the sheet is on the screen. */
-    _renderMemoBtn(chatAberta = false, fecharChat = null) {
+    _renderMemoBtn(chatOpened = false, closeChat = null) {
       // Inside the CorrerIA, always with the integration answering; it opens the sheet in the place of the Conversa (one or the other)
       if (this._embedChat) {
-        if (!this._memoResponde()) return nothing;
+        if (!this._memoAnswers()) return nothing;
         // With the Conversa fixed (the pin of the CorrerIA), the sheet opens under it, and the Conversa stays
-        const aberta = !!this._memoForce;
-        const toque = () => {
-          if (aberta) return this._memoAbrir(false);
-          if (chatAberta && fecharChat && !(this._conv && this._conv.fixa)) fecharChat();
-          this._memoAbrir(true);
+        const opened = !!this._memoForce;
+        const tap = () => {
+          if (opened) return this._memoDoOpen(false);
+          if (chatOpened && closeChat && !(this._conv && this._conv.fixa)) closeChat();
+          this._memoDoOpen(true);
         };
-        return html`<button class="full-btn memo-btn ${aberta ? "on" : ""}" aria-pressed=${aberta ? "true" : "false"} @click=${toque} aria-label="Anotações do MemorIA" title="Anotações do MemorIA">${icon("notebook-pen")}<span class="top-lbl">Anotações</span></button>`;
+        return html`<button class="full-btn memo-btn ${opened ? "on" : ""}" aria-pressed=${opened ? "true" : "false"} @click=${tap} aria-label="Anotações do MemorIA" title="Anotações do MemorIA">${icon("notebook-pen")}<span class="top-lbl">Anotações</span></button>`;
       }
-      if (!this._memoTem()) return nothing;
-      const agora = !!this._memo.trechos[0].agora;
-      const vis = (agora || !!this._memoForce) && !chatAberta;
+      if (!this._memoHas()) return nothing;
+      const now = !!this._memo.trechos[0].agora;
+      const vis = (now || !!this._memoForce) && !chatOpened;
       const tap = () => {
-        if (chatAberta && fecharChat) { fecharChat(); if (!agora) this._memoAbrir(true); return; }
-        if (vis && this._memoForce) this._memoAbrir(false);
+        if (chatOpened && closeChat) { closeChat(); if (!now) this._memoDoOpen(true); return; }
+        if (vis && this._memoForce) this._memoDoOpen(false);
         else if (vis) { clearTimeout(this._memoBack); this._memoPick = null; this._memoTop(); } // the one of now again
-        else this._memoAbrir(true);
+        else this._memoDoOpen(true);
       };
       return html`<button class="full-btn memo-btn ${vis ? "on" : ""}" aria-pressed=${vis ? "true" : "false"} @click=${tap} aria-label="Anotações do MemorIA" title="Anotações do MemorIA">${icon("notebook-pen")}<span class="top-lbl">Anotações</span></button>`;
     }
@@ -352,13 +352,13 @@ export const MemoriaMixin = (Base) =>
     }
 
     /** full: the Tela cheia of Agora: the whole text, no Ver mais. */
-    _renderMemoriaPanel(full = false) {
+    _renderMemoryPanel(full = false) {
       const m = this._memo;
-      const blocos = full ? this._memoBlocos() : [];
+      const blocks = full ? this._memoBlocks() : [];
       // Opened by the button inside the CorrerIA, with no block that opens by itself: says so in the place of the sheet
-      if (full && this._memoNaConversa() && this._memoResponde() && !(m.trechos || []).length && !blocos.length)
+      if (full && this._memoInConversation() && this._memoAnswers() && !(m.trechos || []).length && !blocks.length)
         return html`<div class="panel memo memo-full memo-vazia" id="memoria"><span class="sec-ic memo-ic">${icon("book-open")}</span><span>Nenhum bloco do MemorIA abre sozinho.</span></div>`;
-      if (!this._memoriaOn() || !m || !m.ligado || m.erro || (!(m.trechos || []).length && !(full && this._memoForce && blocos.length))) return nothing;
+      if (!this._memoriaOn() || !m || !m.ligado || m.erro || (!(m.trechos || []).length && !(full && this._memoForce && blocks.length))) return nothing;
       // only the sheet that holds now (the MemorIA 1.14.0 may have none: the time of the one before is over); the next
       // ones only say when to ask again (memoNextChange)
       const now = (m.trechos || [])[0] && m.trechos[0].agora ? m.trechos[0] : null;
@@ -369,8 +369,8 @@ export const MemoriaMixin = (Base) =>
       // lista para escolher outro bloco (com volta automática após X min sem uso)
       const list = full ? (m.trechos || []) : [now];
       const at = full && this._memoPick ? Math.max(0, list.findIndex((t) => memoKey(t) === this._memoPick)) : 0;
-      const custom = full && this._memoBloco ? blocos.find((b) => b.bloco_id === this._memoBloco) || null : null;
-      const cur = custom || list[at] || blocos[0];
+      const custom = full && this._memoBloco ? blocks.find((b) => b.bloco_id === this._memoBloco) || null : null;
+      const cur = custom || list[at] || blocks[0];
       if (!cur) return nothing;
       const ahead = !!custom || at > 0 || !cur.agora; // a sheet of another time or manually chosen block
       const text = cur.texto || "";
@@ -380,50 +380,50 @@ export const MemoriaMixin = (Base) =>
       const open = full || (!!this._memoOpen && long);
       const lines = ink.split("\n");
       const since = cur.inicio ? `desde ${cur.ontem ? "ontem às " : ""}${cur.inicio}${cur.fim ? ` até ${cur.fim}` : ""}` : "";
-      const podeEscolher = full && blocos.length > 1;
-      const pickerOpen = podeEscolher && !!this._memoPicker;
+      const canChoose = full && blocks.length > 1;
+      const pickerOpen = canChoose && !!this._memoPicker;
       const normQ = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
       const q = normQ(this._memoPickerQ);
-      const filtrados = pickerOpen ? blocos.filter((b) => temTudo(`${b.bloco || ""} ${b.titulo || ""}`, q)) : [];
+      const filtered = pickerOpen ? blocks.filter((b) => hasAll(`${b.bloco || ""} ${b.titulo || ""}`, q)) : [];
       const picker = pickerOpen
         ? html`<div class="memo-picker" role="listbox" aria-label="Escolher bloco">
-            ${blocos.length >= 6
-              ? html`<div class="memo-pick-search"><input class="memo-pick-inp" type="search" placeholder="Procurar" aria-label="Procurar bloco" .value=${this._memoPickerQ || ""} @input=${(e) => { this._memoPickerQ = e.target.value; this._memoArmarVolta(); this.requestUpdate(); }}></div>`
+            ${blocks.length >= 6
+              ? html`<div class="memo-pick-search"><input class="memo-pick-inp" type="search" placeholder="Procurar" aria-label="Procurar bloco" .value=${this._memoPickerQ || ""} @input=${(e) => { this._memoPickerQ = e.target.value; this._memoArmReturn(); this.requestUpdate(); }}></div>`
               : nothing}
             <div class="memo-pick-lista" role="presentation" data-resultados>
             ${custom && list.length
-              ? html`<button type="button" class="memo-pick-it memo-pick-back" data-resultado @click=${() => this._memoEscolherBloco(null)}>${icon("clock")}<span class="memo-pick-txt"><b>Voltar para o horário</b><small>${list[0].bloco} · ${list[0].amanha ? "amanhã " : ""}${list[0].inicio}</small></span></button>`
+              ? html`<button type="button" class="memo-pick-it memo-pick-back" data-resultado @click=${() => this._memoChooseBlock(null)}>${icon("clock")}<span class="memo-pick-txt"><b>Voltar para o horário</b><small>${list[0].bloco} · ${list[0].amanha ? "amanhã " : ""}${list[0].inicio}</small></span></button>`
               : nothing}
-            ${filtrados.length
-              ? filtrados.map((b) => {
-                  const ativo = b.bloco_id === cur.bloco_id;
+            ${filtered.length
+              ? filtered.map((b) => {
+                  const active = b.bloco_id === cur.bloco_id;
                   const c = this._memoColor(b.cor);
-                  return html`<button type="button" class="memo-pick-it ${ativo ? "on" : ""}" role="option" aria-selected=${ativo ? "true" : "false"} @click=${() => this._memoEscolherBloco(b)}>
+                  return html`<button type="button" class="memo-pick-it ${active ? "on" : ""}" role="option" aria-selected=${active ? "true" : "false"} @click=${() => this._memoChooseBlock(b)}>
                     <span class="memo-pick-dot" style=${`background:${c.fill}`}></span>
                     <span class="memo-pick-txt"><b>${b.bloco}</b>${b.inicio ? html`<small>${b.agora ? "agora" : `${b.amanha ? "amanhã " : ""}${b.inicio}`}</small>` : b.titulo ? html`<small>${b.titulo}</small>` : nothing}</span>
-                    ${ativo ? icon("check", "memo-pick-ok") : nothing}
+                    ${active ? icon("check", "memo-pick-ok") : nothing}
                   </button>`;
                 })
-              : html`<p class="memo-pick-empty">${BUSCA_NADA}</p>`}
+              : html`<p class="memo-pick-empty">${SEARCH_NOTHING}</p>`}
             </div>
           </div>`
         : nothing;
       // like the sheet of the Agora of the MemorIA: the cover in the color of the block, the spiral, its paper and letters
-      const titleEl = podeEscolher
-        ? html`<button type="button" class="memo-name memo-name-btn" aria-haspopup="listbox" aria-expanded=${pickerOpen ? "true" : "false"} aria-label="Escolher outro bloco" title="Escolher outro bloco" @click=${() => this._memoToggleBlocos()}><span>${cur.bloco}${!custom && cur.outros ? html` <small>+${cur.outros}</small>` : nothing}</span>${icon("chevron-down", `memo-chev${pickerOpen ? " open" : ""}`)}</button>`
+      const titleEl = canChoose
+        ? html`<button type="button" class="memo-name memo-name-btn" aria-haspopup="listbox" aria-expanded=${pickerOpen ? "true" : "false"} aria-label="Escolher outro bloco" title="Escolher outro bloco" @click=${() => this._memoToggleBlocks()}><span>${cur.bloco}${!custom && cur.outros ? html` <small>+${cur.outros}</small>` : nothing}</span>${icon("chevron-down", `memo-chev${pickerOpen ? " open" : ""}`)}</button>`
         : html`<span class="memo-name">${cur.bloco}${!custom && cur.outros ? html` <small>+${cur.outros}</small>` : nothing}</span>`;
       const sheet = html`<span class="memo-cover"></span><span class="memo-stack"></span>
         <span class="memo-leaf ${cur.papel || "pautado"}">
           <span class="memo-top">${titleEl}${full
             ? html`<span class="memo-nav">
                 ${custom && list.length
-                  ? html`<button type="button" class="memo-back-btn" @click=${() => this._memoEscolherBloco(null)} aria-label="Voltar para o horário" title="Voltar para o horário">${icon("clock")}<span>${list[0].inicio}</span></button>`
+                  ? html`<button type="button" class="memo-back-btn" @click=${() => this._memoChooseBlock(null)} aria-label="Voltar para o horário" title="Voltar para o horário">${icon("clock")}<span>${list[0].inicio}</span></button>`
                   : list.length
                     ? html`<button class="memo-step" ?hidden=${at === 0} aria-label="Horário anterior" title="Horário anterior" @click=${() => this._memoStep(-1)}>${icon("chevron-left")}</button>
                         <span class="memo-pin ${ahead ? "next" : ""}">${icon("clock")}${cur.amanha ? "amanhã " : ""}${cur.inicio}</span>
                         <button class="memo-step" ?hidden=${at >= list.length - 1} aria-label="Próximo horário" title="Próximo horário" @click=${() => this._memoStep(1)}>${icon("chevron-right")}</button>`
                     : nothing}
-              </span>${forced ? this._renderMemoFixar() : nothing}`
+              </span>${forced ? this._renderMemoPin() : nothing}`
             : html`<span class="memo-pin">${icon("clock")}${cur.inicio}</span>`}</span>
           ${picker}
           ${!pickerOpen
@@ -449,10 +449,10 @@ export const MemoriaMixin = (Base) =>
           : html`<div class="memo-pad" role="group" aria-label=${label}>${sheet}</div>`;
       const style = colorVars(this._memoColor(cur.cor), this._dark);
       // Tela cheia: only the sheet, no heading (the sheet says the block and the time), the height of the screen; what doesn't fit scrolls inside
-      // the sheet (another time starts at the top: _memoTop) 1.140.0 / 1.175.0: qualquer uso reinicia a contagem de volta automática (_memoArmar e
-      // _memoArmarVolta)
-      const uso = () => { this._memoArmar(); this._memoArmarVolta(); };
-      if (full) return html`<div class="panel memo memo-full${ahead ? " memo-ahead" : ""}${forced && !now ? " memo-aberta" : ""}" id="memoria" style=${style} @pointerdown=${uso} @wheel=${uso} @touchmove=${uso} @keydown=${uso}>${pad}</div>`;
+      // the sheet (another time starts at the top: _memoTop) 1.140.0 / 1.175.0: qualquer uso reinicia a contagem de volta automática (_memoArm e
+      // _memoArmReturn)
+      const usage = () => { this._memoArm(); this._memoArmReturn(); };
+      if (full) return html`<div class="panel memo memo-full${ahead ? " memo-ahead" : ""}${forced && !now ? " memo-aberta" : ""}" id="memoria" style=${style} @pointerdown=${usage} @wheel=${usage} @touchmove=${usage} @keydown=${usage}>${pad}</div>`;
       return html`<div class="panel memo" id="memoria" style=${style}>
         <div class="chores-head sec-head"><span class="sec-ic memo-ic">${icon("book-open")}</span><span class="sec-tx"><span class="overline">MemorIA</span><small>${since}</small></span></div>
         ${pad}
@@ -461,39 +461,39 @@ export const MemoriaMixin = (Base) =>
     }
 
     /**
-     * No mosaico do Agora, o _mosaico chama com `medir` false antes de medir (as 6 linhas de sempre) e true depois de esticar: a folha mostra as
+     * No mosaico do Agora, o _mosaic chama com `medir` false antes de medir (as 6 linhas de sempre) e true depois de esticar: a folha mostra as
      * linhas que cabem no cartão (--memo-linhas) e, com o texto inteiro à vista, o Ver mais some (data-cabe).
      */
-    _memoEncher(medir) {
+    _memoFill(measure) {
       const p = this.renderRoot && this.renderRoot.querySelector(".now-grade .panel.memo");
       if (!p) return;
       p.removeAttribute("data-cabe");
       const ink = p.querySelector(".memo-ink:not(.open):not(.empty)");
       if (!ink) return;
       ink.style.removeProperty("--memo-linhas");
-      if (!medir) return;
+      if (!measure) return;
       ink.style.setProperty("--memo-linhas", "none"); // o texto inteiro, para saber a altura dele
-      const tudo = ink.scrollHeight;
-      const cabe = ink.clientHeight;
-      if (tudo <= cabe + 1) return p.setAttribute("data-cabe", "");
-      const linha = parseFloat(getComputedStyle(ink).lineHeight) || 28;
-      ink.style.setProperty("--memo-linhas", Math.max(1, Math.floor((cabe + 1) / linha)));
+      const everything = ink.scrollHeight;
+      const fits = ink.clientHeight;
+      if (everything <= fits + 1) return p.setAttribute("data-cabe", "");
+      const row = parseFloat(getComputedStyle(ink).lineHeight) || 28;
+      ink.style.setProperty("--memo-linhas", Math.max(1, Math.floor((fits + 1) / row)));
     }
 
     /** The Fixar at the top of the sheet opened by the button, like the Fixar of the Conversa of the CorrerIA. */
-    _renderMemoFixar() {
-      const f = this._memoFixa();
+    _renderMemoPin() {
+      const f = this._memoPinned();
       const label = f ? "Soltar a folha" : "Fixar a folha aberta";
-      return html`<button class="memo-fixar ${f ? "on" : ""}" aria-pressed=${f ? "true" : "false"} aria-label=${label} title=${label} @click=${() => this._memoFixar(!f)}>${icon("pin")}</button>`;
+      return html`<button class="memo-fixar ${f ? "on" : ""}" aria-pressed=${f ? "true" : "false"} aria-label=${label} title=${label} @click=${() => this._memoPin(!f)}>${icon("pin")}</button>`;
     }
 
     /** Mais › Configurações › Integrações › MemorIA: Trechos no Agora (off by default), then whether it answers. */
-    _renderMemoriaSettings() {
+    _renderMemorySettings() {
       const on = this._memoriaOn();
       const m = this._memo;
       const toggle = html`<div class="row switch-row integ-switch">
         <div class="grow"><div class="label">Trechos no Agora</div><div class="hint" style="white-space:normal">A folha de agora do MemorIA, de cada pessoa.</div></div>
-        <label class="switch"><input type="checkbox" switch role="switch" .checked=${on} @change=${(e) => this._saveMemoria(e.target.checked)} aria-label="Trechos do MemorIA no Agora" /><span class="track"></span></label>
+        <label class="switch"><input type="checkbox" switch role="switch" .checked=${on} @change=${(e) => this._saveMemoryEntry(e.target.checked)} aria-label="Trechos do MemorIA no Agora" /><span class="track"></span></label>
       </div>`;
       let state = nothing;
       if (on && m && m.ligado) {
@@ -506,17 +506,17 @@ export const MemoriaMixin = (Base) =>
       }
       // On, in the Tela cheia: how long a next sheet stays before the one of now comes back
       const back = Number(this._app("memo_back", null)) || 3;
-      const volta = (n) => this._saveAppPrefs({ memo_back: n === 3 ? null : n });
-      const outro = outroNaHora(this, "memo_back", { pronta: MEMO_BACK.includes(back), atual: { n: back, unit: "minutos" }, max: MEMO_BACK_MAX, antes: "Depois de", rotulo: "Minutos até voltar", grava: (e) => volta(e.n) });
-      const pronta = (n) => {
-        outroFecha(this, "memo_back");
-        volta(n);
+      const goBack = (n) => this._saveAppPrefs({ memo_back: n === 3 ? null : n });
+      const other = otherRightThen(this, "memo_back", { pronta: MEMO_BACK.includes(back), atual: { n: back, unit: "minutos" }, max: MEMO_BACK_MAX, antes: "Depois de", rotulo: "Minutos até voltar", grava: (e) => goBack(e.n) });
+      const ready = (n) => {
+        otherCloses(this, "memo_back");
+        goBack(n);
       };
       const backRow = on
         ? html`<div class="sub-op"><div class="sub-box"><div class="field" id="memoria-volta">
             <span class="flabel">Voltar para a folha de agora</span>
-            <div class="chip-row">${MEMO_BACK.map((n) => { const on = !outro.on && back === n; return html`<button type="button" class="pick ${on ? "on" : ""}" aria-pressed=${on ? "true" : "false"} @click=${() => pronta(n)}>${icon("hourglass")}<span>${n} min</span></button>`; })}${outro.botao}</div>
-            ${outro.linha}
+            <div class="chip-row">${MEMO_BACK.map((n) => { const on = !other.on && back === n; return html`<button type="button" class="pick ${on ? "on" : ""}" aria-pressed=${on ? "true" : "false"} @click=${() => ready(n)}>${icon("hourglass")}<span>${n} min</span></button>`; })}${other.botao}</div>
+            ${other.linha}
             <span class="field-hint">${icon("info")}<span>Na tela cheia, depois de ver os próximos horários.</span></span>
           </div></div></div>`
         : nothing;
@@ -526,11 +526,11 @@ export const MemoriaMixin = (Base) =>
         ${state}
         ${backRow}
         ${/* Com o Trechos no Agora ligado ou não */ ""}
-        ${this._renderFolhasSwitch("Na rotina, na manutenção e no remédio, escolha a folha que explica o passo a passo. Um toque abre a folha na hora de fazer.")}
+        ${this._renderSheetsSwitch("Na rotina, na manutenção e no remédio, escolha a folha que explica o passo a passo. Um toque abre a folha na hora de fazer.")}
       </div>`;
     }
 
-    async _saveMemoria(on) {
+    async _saveMemoryEntry(on) {
       if ((await this._saveAppPrefs({ memoria_on: on ? true : null })) === false) return;
       this._memo = null;
       this._memoAt = 0;

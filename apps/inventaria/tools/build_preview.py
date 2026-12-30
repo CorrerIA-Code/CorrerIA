@@ -23,29 +23,33 @@ html = Path(f"{WEB}/index.html").read_text(encoding="utf-8")
 css = Path(f"{WEB}/style.css").read_text(encoding="utf-8")
 app = Path(f"{WEB}/app.js").read_text(encoding="utf-8")
 # as caixas de seleção no visual do app (o mesmo arquivo dos outros apps), antes do app: o Voltar dela vem primeiro
-caixas = Path(f"{WEB}/select-sheet.js").read_text(encoding="utf-8")
+speakers = Path(f"{WEB}/select-sheet.js").read_text(encoding="utf-8")
 # os campos de texto que a pessoa aumenta (o mesmo arquivo dos outros apps)
-campos = Path(f"{WEB}/text-areas.js").read_text(encoding="utf-8")
+fields = Path(f"{WEB}/text-areas.js").read_text(encoding="utf-8")
 # o que a tela diz ao leitor de tela e as teclas (os mesmos arquivos dos outros apps), nesta ordem
 accessibility, keys = (Path(f"{WEB}/{name}").read_text(encoding="utf-8") for name in ("accessibility.js", "keyboard-keys.js"))
 # o Abrir tudo e o Fechar tudo (o mesmo arquivo dos outros apps)
-dobrar = Path(f"{WEB}/fold-all.js").read_text(encoding="utf-8")
+fold = Path(f"{WEB}/fold-all.js").read_text(encoding="utf-8")
 # a tela numa aba nova pelo botão do meio (o mesmo arquivo dos outros apps)
-abanova = Path(f"{WEB}/new-tab.js").read_text(encoding="utf-8")
+newtab = Path(f"{WEB}/new-tab.js").read_text(encoding="utf-8")
 # o que a casa tem, com ou sem o Home Assistant (o mesmo arquivo dos outros apps)
 appsdosite = Path(f"{WEB}/site-apps.js").read_text(encoding="utf-8")
 # o Abrir do «Como faço para…?» (o mesmo arquivo dos outros apps)
-abrecaminho = Path(f"{WEB}/open-path.js").read_text(encoding="utf-8")
+openpath = Path(f"{WEB}/open-path.js").read_text(encoding="utf-8")
 # o texto dos botões que nunca corta (o mesmo arquivo dos outros apps)
-semcorte = Path(f"{WEB}/no-clipping.js").read_text(encoding="utf-8")
+nocut = Path(f"{WEB}/no-clipping.js").read_text(encoding="utf-8")
 # o código de barras de um produto, com a validade e o lote (o mesmo arquivo do EconomIA)
 gs1 = Path(f"{WEB}/gs1.js").read_text(encoding="utf-8")
 tag_reader = Path(f"{WEB}/tag-reader.js").read_text(encoding="utf-8")
 # o fundo e os cartões do tema do Home Assistant (o mesmo arquivo dos outros apps)
-tema = Path(f"{WEB}/ha-theme.js").read_text(encoding="utf-8")
+theme_name = Path(f"{WEB}/ha-theme.js").read_text(encoding="utf-8")
 law = json.dumps(json.loads(Path(f"{ROOT}/app/tables/consumer-law.json").read_text(encoding="utf-8")), ensure_ascii=False)
-life = ast.literal_eval(re.search(r"^VIDA = (\{.*\})$", Path(f"{ROOT}/app/services/repair_or_replace.py").read_text(encoding="utf-8"), re.M)[1])
-prev = f"const LAW = {law};\nconst LIFE = {json.dumps(life)};\n" + Path(f"{ROOT}/preview/preview.js").read_text(encoding="utf-8")
+life = ast.literal_eval(re.search(r"^LIFE = (\{.*\})$", Path(f"{ROOT}/app/services/repair_or_replace.py").read_text(encoding="utf-8"), re.M)[1])
+# o dia e a fonte de cada tabela do cartão Tabelas; o do limite do Google é o da leitura das fotos
+tables = {name: json.loads(Path(f"{ROOT}/app/tables/{name}.json").read_text(encoding="utf-8")) for name in ("receipt-portals", "payment-codes", "product-codes", "google-limits")}
+days = {name: {"conferida": x["updated"], "fonte": x["source"]} for name, x in tables.items()}
+days["google-limits"] = {"conferida": tables["google-limits"]["data"]["servicos"]["fotos"]["lido"], "fonte": tables["google-limits"]["data"]["servicos"]["fotos"]["fonte"]}
+prev = f"const LAW = {law};\nconst TABLE_DAYS = {json.dumps(days)};\nconst LIFE = {json.dumps(life)};\n" + Path(f"{ROOT}/preview/preview.js").read_text(encoding="utf-8")
 version = re.search(r'^version:\s*"?([^"\s]+)"?\s*$', Path(f"{ROOT}/config.yaml").read_text(encoding="utf-8"), re.M).group(1)  # a versão fica só no config.yaml
 
 # fontes: na prévia vêm do Google Fonts (mesma família Barlow)
@@ -77,13 +81,13 @@ page = f"""<meta charset="utf-8">
 </style>
 {body}
 <script>
-{caixas}
+{speakers}
 </script>
 <script>
-{tema}
+{theme_name}
 </script>
 <script>
-{campos}
+{fields}
 </script>
 <script>
 {accessibility}
@@ -92,19 +96,19 @@ page = f"""<meta charset="utf-8">
 {keys}
 </script>
 <script>
-{abanova}
+{newtab}
 </script>
 <script>
 {appsdosite}
 </script>
 <script>
-{abrecaminho}
+{openpath}
 </script>
 <script>
-{dobrar}
+{fold}
 </script>
 <script>
-{semcorte}
+{nocut}
 </script>
 <script>
 {gs1}
@@ -122,7 +126,7 @@ page = f"""<meta charset="utf-8">
 page = page.replace("%%V%%", version)
 sys.path.insert(0, f"{ROOT}/app")
 from shared import release_notes  # noqa: E402  (Sobre › Novidades da versão, do CHANGELOG.md, como o servidor)
-page = page.replace('"%%NOVIDADES%%"', json.dumps(release_notes.ler(), ensure_ascii=False).replace("</", "<\\/"))
+page = page.replace('"%%NOVIDADES%%"', json.dumps(release_notes.read(), ensure_ascii=False).replace("</", "<\\/"))
 os.makedirs(OUT, exist_ok=True)
 with open(f"{OUT}/index.html", "w", encoding="utf-8") as f:
     f.write(page)

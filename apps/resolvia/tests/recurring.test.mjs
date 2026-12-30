@@ -289,14 +289,14 @@ describe("tick: bringing tasks back", () => {
   });
 
   it("2.188.0: avisa que a tarefa voltou (os passos dela, por fazer); a que alguém já tinha desmarcado, não", async () => {
-    for (const [status, vezes] of [["completed", 1], ["needs_action", 0]]) {
+    for (const [status, times] of [["completed", 1], ["needs_action", 0]]) {
       const { rec } = setup({ rules: { r1: completed() }, now: new Date(due + MIN), features: F.UPDATE });
-      const voltou = [];
-      rec.on("voltou", (...x) => voltou.push(x));
+      const cameBack = [];
+      rec.on("voltou", (...x) => cameBack.push(x));
       rec.items.set("todo.casa", [item({ status, summary: "Regar as plantas todas" })]);
       rec.tick();
       await flushPromises();
-      assert.deepEqual(voltou, Array(vezes).fill(["todo.casa", "Regar as plantas todas"]), status);
+      assert.deepEqual(cameBack, Array(times).fill(["todo.casa", "Regar as plantas todas"]), status);
     }
   });
 
@@ -465,10 +465,10 @@ describe("tick: bringing tasks back", () => {
     // not created after all: the retry creates it, once
     const r2 = completed();
     const t = setup({ rules: { r1: r2 }, now: new Date(due), features: F.CREATE | F.DELETE });
-    let falha = true;
+    let failure = true;
     t.ha.send = async (msg) => {
       t.calls.push(msg);
-      if (msg.service === "add_item" && falha) throw new Error("HA busy");
+      if (msg.service === "add_item" && failure) throw new Error("HA busy");
     };
     t.rec.items.set("todo.casa", [item({ status: "completed" })]);
     t.rec.tick();
@@ -476,7 +476,7 @@ describe("tick: bringing tasks back", () => {
     await flushPromises();
     t.rec.process("todo.casa", []); // the completed one went, nothing new
     assert.deepEqual([r2.uid, r2.match, r2.reopen_at], [null, "Regar as plantas", due], "still waiting, by the name");
-    falha = false;
+    failure = false;
     t.clock.t = due + 5 * MIN;
     t.rec.tick();
     await flushPromises();

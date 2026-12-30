@@ -1,7 +1,7 @@
 import contextlib
 import os as _os
 from pathlib import Path
-from database_lib import guardado
+from database_lib import kept
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -26,16 +26,16 @@ def start():
     data = f"{SP}/crr-data"; shutil.rmtree(data, ignore_errors=True)
     os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share")
     env = dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media")
-    with open(f"{data}/fake.log", "w") as saida:
-        procs.append(subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=saida, stderr=subprocess.STDOUT))
+    with open(f"{data}/fake.log", "w") as exit_:
+        procs.append(subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=exit_, stderr=subprocess.STDOUT))
     time.sleep(0.6)
     aenv = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-    with open(f"{data}/app.log", "w") as saida:
-        procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT))
+    with open(f"{data}/app.log", "w") as exit_:
+        procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=exit_, stderr=subprocess.STDOUT))
     time.sleep(1.0)
     return data
 def fake_log(data): return Path(f"{data}/fake.log").read_text()
-def stored(data): return guardado(data)
+def stored(data): return kept(data)
 def state(entity):
     req = urllib.request.Request(f"http://127.0.0.1:8123/api/states/{entity}", headers={"authorization": "Bearer dev"})
     return json.loads(urllib.request.urlopen(req).read())
@@ -196,8 +196,8 @@ async def main():
         await a.locator(".sheet .pick.list", has_text="Casa").click()
         await a.locator(".sheet .btn.primary", has_text="Adicionar").click()
         await wait_for(lambda: "Limpar o fog" in fake_log(data) and "Pontos: 20" in fake_log(data), "chore created with \"Pontos: 20\" in the description")
-        async def fogao(): return await a.locator(".score-today .chore", has_text="Limpar o fogão").count() == 1
-        await wait_for(fogao, "new chore listed to score today")
+        async def stove(): return await a.locator(".score-today .chore", has_text="Limpar o fogão").count() == 1
+        await wait_for(stove, "new chore listed to score today")
         # event sheet
         await a.locator(".score-today .chore", has_text="Limpar o fogão").locator(".chore-tx").click(); await A.wait_for_timeout(300)
         sheet = await a.locator(".sheet").inner_text()

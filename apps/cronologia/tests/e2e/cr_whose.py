@@ -23,18 +23,18 @@ async def main():
         chips = [t.strip() for t in await field.locator(".pick").all_inner_texts()]
         check(label.startswith("De quem") and chips[0] == "Davi" and "Pessoal" not in chips and "Casa" in chips, f"Adicionar: De quem, Davi first (his calendar), then the calendars of no one ({label}: {chips})")
         # Escolher De quem não muda a cor da tela nem da janela; a cor do calendário fica no botão da pessoa
-        COR = """(el) => { const r = el.shadowRoot, sh = r.querySelector('.sheet'), b = sh.querySelector('.btn.primary'),
+        COLOR = """(el) => { const r = el.shadowRoot, sh = r.querySelector('.sheet'), b = sh.querySelector('.btn.primary'),
           v = (x, k) => getComputedStyle(x).getPropertyValue(k).trim();
           return [v(r.querySelector('.root'), '--rv-accent'), v(sh, '--rv-accent'), getComputedStyle(b).backgroundColor, sh.getAttribute('style') || '',
                   document.querySelector('meta[name=theme-color]') ? document.querySelector('meta[name=theme-color]').content : ''] }"""
-        antes = await a.evaluate(COR)
+        before = await a.evaluate(COLOR)
         await field.locator(".pick", has_text="Davi").click(); await A.wait_for_timeout(200)
-        com_davi = await a.evaluate(COR)
+        with_davi = await a.evaluate(COLOR)
         await field.locator(".pick", has_text="Casa").click(); await A.wait_for_timeout(200)
-        com_casa = await a.evaluate(COR)
-        cores_chip = await field.evaluate("(f) => [...f.querySelectorAll('.pick')].map((b) => getComputedStyle(b).getPropertyValue('--c').trim())")
-        check(antes == com_davi == com_casa and "--rv-accent" not in antes[3], f"De quem não muda a cor da tela, da janela nem do Adicionar ({antes} {com_davi} {com_casa})")
-        check(len(set(c for c in cores_chip if c)) >= 2, f"cada botão do De quem com a cor do seu calendário ({cores_chip})")
+        with_home = await a.evaluate(COLOR)
+        chip_colors = await field.evaluate("(f) => [...f.querySelectorAll('.pick')].map((b) => getComputedStyle(b).getPropertyValue('--c').trim())")
+        check(before == with_davi == with_home and "--rv-accent" not in before[3], f"De quem não muda a cor da tela, da janela nem do Adicionar ({before} {with_davi} {with_home})")
+        check(len(set(c for c in chip_colors if c)) >= 2, f"cada botão do De quem com a cor do seu calendário ({chip_colors})")
         await field.locator(".pick", has_text="Davi").click(); await A.wait_for_timeout(200)
         on = await field.locator(".pick.on").inner_text()
         fl = await field.locator(".flabel .fl-val").text_content()
@@ -46,9 +46,9 @@ async def main():
         await A.screenshot(path=f"{SP}/shots/crdequem-form.png")
         # Mais › Família › Pessoas e pets: the calendar of each person
         await open_more(a, "Família"); await A.wait_for_timeout(600)
-        linha = lambda n: a.locator("#pessoas .person-row", has_text=n)
-        check("Calendário Pessoal" in await linha("Davi").inner_text() and "Calendário" not in await linha("Aurora").inner_text(), f"Davi: Pessoal; Aurora: none yet ({await linha('Davi').inner_text()!r} {await linha('Aurora').inner_text()!r})")
-        await linha("Aurora").click(); await A.wait_for_timeout(400)
+        row = lambda n: a.locator("#pessoas .person-row", has_text=n)
+        check("Calendário Pessoal" in await row("Davi").inner_text() and "Calendário" not in await row("Aurora").inner_text(), f"Davi: Pessoal; Aurora: none yet ({await row('Davi').inner_text()!r} {await row('Aurora').inner_text()!r})")
+        await row("Aurora").click(); await A.wait_for_timeout(400)
         cal = sheet.locator(".field:has(> .flabel:text-is('Calendário'))")
         check((await cal.locator(".pick.on").inner_text()).strip() == "Nenhum" and await cal.locator(".pick .dot").count() >= 2, "in the window, the calendars in buttons, Nenhum on (1.221.0)")
         await cal.locator(".pick", has_text="Família").click()

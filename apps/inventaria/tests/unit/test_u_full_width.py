@@ -3,12 +3,12 @@ import re
 import unittest
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parent.parent
-RAIZ = RAIZ.parent
-CSS = re.sub(r"\s+", " ", (RAIZ / "app/web/style.css").read_text(encoding="utf-8"))
+ROOT = Path(__file__).resolve().parent.parent
+ROOT = ROOT.parent
+CSS = re.sub(r"\s+", " ", (ROOT / "app/web/style.css").read_text(encoding="utf-8"))
 
 
-class LarguraToda(unittest.TestCase):
+class FullWidth(unittest.TestCase):
     def test_a_tela_na_largura_toda(self):
         self.assertIn("@media (min-width: 1000px) { .view, .topbar { max-width: none; } }", CSS)
 

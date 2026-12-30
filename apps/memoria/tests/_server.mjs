@@ -7,8 +7,8 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { ROOT, tmpDir } from "./_helpers.mjs";
 
-const abertos = [];
-const porta = () =>
+const openItems = [];
+const port = () =>
   new Promise((ok) => {
     const s = net.createServer();
     s.listen(0, "127.0.0.1", () => {
@@ -17,93 +17,93 @@ const porta = () =>
     });
   });
 
-function abrir(arquivo, env, pronto) {
-  const limpo = { ...process.env };
-  for (const k of ["SUPERVISOR_TOKEN", "NODE_TEST_CONTEXT", "NODE_OPTIONS"]) delete limpo[k];
+function open(file, env, isReady) {
+  const cleaned = { ...process.env };
+  for (const k of ["SUPERVISOR_TOKEN", "NODE_TEST_CONTEXT", "NODE_OPTIONS"]) delete cleaned[k];
   // no Windows, o kill encerra na hora: o app recebe o SIGTERM pelo canal de mensagens (_windows-signal.mjs)
-  const canal = process.platform === "win32" && arquivo.endsWith("server.js");
-  const p = spawn(process.execPath, [...(canal ? ["--import", pathToFileURL(path.join(ROOT, "tests/_windows-signal.mjs")).href] : []), path.join(ROOT, arquivo)], { cwd: ROOT, env: { ...limpo, ...env }, stdio: ["ignore", "pipe", "pipe", ...(canal ? ["ipc"] : [])] });
-  abertos.push(p);
-  return new Promise((ok, falhou) => {
-    let saida = "";
-    const fim = setTimeout(() => falhou(new Error(`${arquivo} não abriu:\n${saida}`)), 15000);
-    const ler = (d) => {
-      saida += d;
-      if (!pronto.test(saida)) return;
-      clearTimeout(fim);
+  const channel = process.platform === "win32" && file.endsWith("server.js");
+  const p = spawn(process.execPath, [...(channel ? ["--import", pathToFileURL(path.join(ROOT, "tests/_windows-signal.mjs")).href] : []), path.join(ROOT, file)], { cwd: ROOT, env: { ...cleaned, ...env }, stdio: ["ignore", "pipe", "pipe", ...(channel ? ["ipc"] : [])] });
+  openItems.push(p);
+  return new Promise((ok, failed) => {
+    let exit = "";
+    const end = setTimeout(() => failed(new Error(`${file} não abriu:\n${exit}`)), 15000);
+    const read = (d) => {
+      exit += d;
+      if (!isReady.test(exit)) return;
+      clearTimeout(end);
       ok(p);
     };
-    p.stdout.on("data", ler);
-    p.stderr.on("data", ler);
+    p.stdout.on("data", read);
+    p.stderr.on("data", read);
   });
 }
 
 /** Os dados (um objeto) numa pasta nova, ou a pasta de antes (dir): {dir, share, url, tela, para}. */
-export async function ligar(dados, { dir = tmpDir("memoria-serv-"), env = {} } = {}) {
+export async function enable(data, { dir = tmpDir("memoria-serv-"), env = {} } = {}) {
   fs.mkdirSync(path.join(dir, "media"), { recursive: true });
-  if (dados) fs.writeFileSync(path.join(dir, "memoria.json"), JSON.stringify(dados));
-  const [ha, port] = [await porta(), await porta()];
+  if (data) fs.writeFileSync(path.join(dir, "memoria.json"), JSON.stringify(data));
+  const [ha, portNumber] = [await port(), await port()];
   const share = path.join(dir, "share", "memoria");
-  const casaHa = await abrir("dev/fake-ha.mjs", { FAKE_HA_PORT: String(ha), FAKE_HA_TOKEN: "dev", FAKE_MEDIA_DIR: path.join(dir, "media") }, /fake Home Assistant on/);
-  const app = await abrir(
+  const homeHa = await open("dev/fake-ha.mjs", { FAKE_HA_PORT: String(ha), FAKE_HA_TOKEN: "dev", FAKE_MEDIA_DIR: path.join(dir, "media") }, /fake Home Assistant on/);
+  const app = await open(
     "rootfs/app/server.js",
-    { MEMORIA_DEV: "1", PORT: String(port), HA_WS_URL: `ws://127.0.0.1:${ha}/api/websocket`, HA_REST_URL: `http://127.0.0.1:${ha}/api`, HA_TOKEN: "dev", DATA_DIR: dir, SHARE_DIR: share, MEDIA_DIR: path.join(dir, "media"), ...env },
+    { MEMORIA_DEV: "1", PORT: String(portNumber), HA_WS_URL: `ws://127.0.0.1:${ha}/api/websocket`, HA_REST_URL: `http://127.0.0.1:${ha}/api`, HA_TOKEN: "dev", DATA_DIR: dir, SHARE_DIR: share, MEDIA_DIR: path.join(dir, "media"), TABELAS_URL: "http://127.0.0.1:9/tables", ...env },
     /ouvindo na porta/,
   );
-  const tela = async (usuario = "") => {
-    const ws = new WebSocket(`ws://127.0.0.1:${port}/ws`, usuario ? { headers: { "x-remote-user-id": usuario } } : undefined);
-    await new Promise((ok, falhou) => ((ws.onopen = ok), (ws.onerror = falhou)));
-    const espera = new Map();
+  const screen = async (user = "") => {
+    const ws = new WebSocket(`ws://127.0.0.1:${portNumber}/ws`, user ? { headers: { "x-remote-user-id": user } } : undefined);
+    await new Promise((ok, failed) => ((ws.onopen = ok), (ws.onerror = failed)));
+    const waits = new Map();
     let n = 0;
-    const pede = (tipo, resto = {}) =>
-      new Promise((ok, falhou) => {
-        espera.set(++n, { ok, falhou });
-        ws.send(JSON.stringify({ id: n, type: `memoria/${tipo}`, ...resto }));
+    const asks = (kind, rest = {}) =>
+      new Promise((ok, failed) => {
+        waits.set(++n, { ok, falhou: failed });
+        ws.send(JSON.stringify({ id: n, type: `memoria/${kind}`, ...rest }));
       });
-    pede.avisos = [];
-    pede.ws = ws;
+    asks.avisos = [];
+    asks.ws = ws;
     ws.onmessage = (m) => {
       const msg = JSON.parse(m.data);
-      if (msg.type === "event") pede.avisos.push(msg.event);
-      const p = espera.get(msg.id);
+      if (msg.type === "event") asks.avisos.push(msg.event);
+      const p = waits.get(msg.id);
       if (msg.type !== "result" || !p) return;
       if (msg.success) p.ok(msg.result);
       else p.falhou(Object.assign(new Error(msg.error.message), { code: msg.error.code }));
     };
-    await pede("subscribe");
+    await asks("subscribe");
     // o nome da pessoa só chega com o Home Assistant conectado, que com o computador cheio demora: espera, para o teste não depender da pressa
-    for (const fim = Date.now() + 8000; usuario && Date.now() < fim && !(await pede("people")).person; ) await new Promise((r) => setTimeout(r, 25));
-    return pede;
+    for (const end = Date.now() + 8000; user && Date.now() < end && !(await asks("people")).person; ) await new Promise((r) => setTimeout(r, 25));
+    return asks;
   };
   /** Fecha só este servidor (o app grava ao sair) e espera ele acabar. */
-  const para = () =>
+  const to = () =>
     new Promise((ok) => {
-      casaHa.kill("SIGKILL");
+      homeHa.kill("SIGKILL");
       app.once("exit", ok);
       app.kill("SIGKILL");
     });
   /** O Home Assistant cai, e o app fica. */
-  const semHa = () => new Promise((ok) => (casaHa.once("exit", ok), casaHa.kill("SIGKILL")));
-  return { dir, share, url: `http://127.0.0.1:${port}`, tela, para, semHa };
+  const noHa = () => new Promise((ok) => (homeHa.once("exit", ok), homeHa.kill("SIGKILL")));
+  return { dir, share, url: `http://127.0.0.1:${portNumber}`, tela: screen, para: to, semHa: noHa };
 }
 
 /** Fecha tudo. O app sai pelo SIGTERM, como no Home Assistant: grava o que tem e deixa a medida da cobertura; o que não sai em 3 s é morto. */
-export const fechar = () =>
-  Promise.all(abertos.splice(0).map((p) => new Promise((ok) => {
+export const close = () =>
+  Promise.all(openItems.splice(0).map((p) => new Promise((ok) => {
     if (p.exitCode !== null || p.signalCode) return ok();
-    const fim = setTimeout(() => p.kill("SIGKILL"), 3000);
-    p.once("exit", () => (clearTimeout(fim), ok()));
+    const end = setTimeout(() => p.kill("SIGKILL"), 3000);
+    p.once("exit", () => (clearTimeout(end), ok()));
     if (p.connected) p.send("SIGTERM");
     else p.kill(p.spawnfile && /server\.js$/.test(p.spawnargs.at(-1)) ? "SIGTERM" : "SIGKILL");
   })));
 
 /** Espera fn() dar algo (os avisos e as gravações chegam logo depois da resposta). */
-export async function ate(fn, ms = 5000) {
-  const fim = Date.now() + ms;
+export async function until(fn, ms = 5000) {
+  const end = Date.now() + ms;
   for (;;) {
     const v = fn();
     if (v) return v;
-    if (Date.now() > fim) throw new Error("não chegou a tempo");
+    if (Date.now() > end) throw new Error("não chegou a tempo");
     await new Promise((ok) => setTimeout(ok, 25));
   }
 }

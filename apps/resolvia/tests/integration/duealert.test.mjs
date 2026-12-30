@@ -6,7 +6,7 @@ import { Stack, waitFor } from "./_harness.mjs";
 
 let stack;
 let ana;
-let visita;
+let visit;
 const notes = async () => (await fetch(`${stack.haUrl}/dev/notifications`)).json();
 before(async () => {
   stack = new Stack({ appEnv: { RESOLVIA_ALERT_MS: "200" } });
@@ -21,7 +21,7 @@ before(async () => {
   });
   await stack.start();
   ana = await stack.client({ "x-remote-user-id": "u-ana" });
-  visita = await stack.client({ "x-remote-user-id": "u-visita" });
+  visit = await stack.client({ "x-remote-user-id": "u-visita" });
 });
 after(() => stack && stack.stop());
 
@@ -47,7 +47,7 @@ describe("Avisar o que vence hoje", () => {
     assert.equal(n.title, "ResolvIA · 📅 Vence hoje");
     assert.match(n.message, /^• Trocar filtro do ar\nE 1 atrasado\.$/);
     assert.equal(n.data.tag, "resolvia-prazos-teste");
-    await assert.rejects(visita.call("resolvia/due_alert/test"), /não está ligada a uma pessoa/);
+    await assert.rejects(visit.call("resolvia/due_alert/test"), /não está ligada a uma pessoa/);
   });
 
   it("on, at the time: once, to each person on their phone (not to a phone chosen in the CronologIA)", async () => {

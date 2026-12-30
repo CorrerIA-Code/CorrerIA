@@ -1,19 +1,19 @@
 // Telas Gráficos e Relatório (com Baixar PDF) do CronologIA — padronizadas com ResolvIA, MemorIA e InventarIA.
 import { html, nothing } from "../../../vendor/lit-all.min.js";
-import { contaDe, restoDe, umMuitos, cartoesDoRelatorio } from "../../../../rootfs/app/reports/report-texts.js";
-import { deNovo } from "../../shared/search.js";
+import { accountOf, restOf, oneMany, reportCards } from "../../../../rootfs/app/reports/report-texts.js";
+import { again } from "../../shared/search.js";
 import { appIcon } from "../../components/app-icon.js";
 import {
-  gResumo, gVistos, gNenhum, gCartoes, nomePeriodo, periodoField, grafFiltrosFechado, grafFiltrosFechar, gQuemCartao, gDosesCartao,
-  gMensalCartao, gPontosCartao, gAtrasadas,
+  gSummary, gSeen, gNone, gCards, periodName, dateRangeField, graphFiltersClosed, closeGraphFilters, gWhoCard, gDosesCard,
+  gMonthlyCard, gPointsCard, gOverdue,
 } from "./charts.js";
 
 /** O relatório leva sempre tudo; fica o período, só na hora. É sempre da casa toda. */
-export function relFiltroInicial() {
+export function reportInitialFilter() {
   return { periodo: "mes", inicio: "", fim: "" };
 }
-// o aparelho (o Filtros dos Gráficos fechado, grafFiltrosFechado)
-export function aparelho() {
+// o aparelho (o Filtros dos Gráficos fechado, graphFiltersClosed)
+export function device() {
   try {
     return globalThis.localStorage || null;
   } catch {
@@ -22,26 +22,26 @@ export function aparelho() {
 }
 
 const pad2 = (n) => String(n).padStart(2, "0");
-const quandoAgora = (d) => `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()} às ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+const whenNow = (d) => `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()} às ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
 
-export function renderCronologiaRelatorio(host, icon) {
-  const f = host._relFiltro || relFiltroInicial();
+export function renderCronologiaReport(host, icon) {
+  const f = host._relFiltro || reportInitialFilter();
   const st = host._relData;
   const busy = !!host._relBusy;
   const err = host._relErr || "";
 
   const upd = (patch) => {
     host._relFiltro = { ...f, ...patch };
-    host._loadGrafRel("rel", true);
+    host._loadReportChart("rel", true);
     host.requestUpdate();
   };
 
   const pdfUrl = host.api && host.api.reportPdfUrl ? host.api.reportPdfUrl(host._relQuery ? host._relQuery() : "") : "#";
 
   let body;
-  let semPdf = false; // Com todos os cartões escondidos não há o que baixar (como no ResolvIA)
+  let noPdf = false; // Com todos os cartões escondidos não há o que baixar (como no ResolvIA)
   if (err) {
-    body = deNovo(err, () => host._loadGrafRel("rel", true));
+    body = again(err, () => host._loadReportChart("rel", true));
   } else if (!st) {
     // Como nos Gráficos, o esqueleto só na primeira vez; ao filtrar, o relatório de antes fica (.lendo)
     body = html`<p class="sr-only">Montando relatório…</p>
@@ -52,49 +52,49 @@ export function renderCronologiaRelatorio(host, icon) {
         <div class="skel-bar" style="width:68%"></div>
       </div>`;
   } else {
-    const { ate, listas } = st.periodo;
-    const meta = [st.periodoLabel || `${st.periodo.startBr} a ${st.periodo.endBr}`, umMuitos(st.resumo.total, "registro", "registros"), quandoAgora(new Date(host._now || Date.now()))];
-    const lendo = busy ? " lendo" : "";
+    const { ate: until, listas: allLists } = st.periodo;
+    const meta = [st.periodoLabel || `${st.periodo.startBr} a ${st.periodo.endBr}`, oneMany(st.resumo.total, "registro", "registros"), whenNow(new Date(host._now || Date.now()))];
+    const isReading = busy ? " lendo" : "";
     // uma linha das três listas: o nome e a conta (até agora; o que falta do período vai embaixo, com os detalhes)
-    const linhaDe = (nome, detalhes, conta) => html`<li>
-      <span class="rep-main"><b>${nome}</b><small>${detalhes.filter(Boolean).join(" · ")}</small></span>
-      <span class="rep-right">${conta}</span>
+    const rowOf = (name, details, account) => html`<li>
+      <span class="rep-main"><b>${name}</b><small>${details.filter(Boolean).join(" · ")}</small></span>
+      <span class="rep-right">${account}</span>
     </li>`;
-    const quantos = (n, um, muitos) => `${umMuitos(n, um, muitos)}${listas ? `, desde ${listas}` : ""}.`;
-    const lista = (id, ic, titulo, sub, linhas) =>
-      linhas.length
+    const howMany = (n, one, many) => `${oneMany(n, one, many)}${allLists ? `, desde ${allLists}` : ""}.`;
+    const itemList = (id, ic, title, sub, rows) =>
+      rows.length
         ? html`<div class="panel" id="cr-${id}">
-            ${host._secHead(ic, titulo, sub)}
+            ${host._secHead(ic, title, sub)}
             <ul class="rep-list">
-              ${linhas}
+              ${rows}
             </ul>
           </div>`
         : nothing;
     // Na ordem e sem os escondidos da Ordem dos cartões, como o PDF (reports/report.js)
-    const cartao = {
+    const card = {
       resumo: () => html`<div class="panel g-panel g-full" id="cr-resumo">
         ${host._secHead("chart-column", "Resumo", (st.notas || []).join(" "))}
-        ${gResumo(icon, st)}
+        ${gSummary(icon, st)}
       </div>`,
-      quem: () => gQuemCartao(host, icon, st, "cr"),
-      doses: () => gDosesCartao(host, icon, st, "cr"),
-      mensal: () => gMensalCartao(host, icon, st, "cr"),
-      pontos: () => gPontosCartao(host, icon, st, "cr"),
-      atrasadas: () => gAtrasadas(host, icon, st, "cr"),
+      quem: () => gWhoCard(host, icon, st, "cr"),
+      doses: () => gDosesCard(host, icon, st, "cr"),
+      mensal: () => gMonthlyCard(host, icon, st, "cr"),
+      pontos: () => gPointsCard(host, icon, st, "cr"),
+      atrasadas: () => gOverdue(host, icon, st, "cr"),
       eventos: () =>
-        lista("eventos", "calendar-days", "Compromissos", `${umMuitos(st.compromissosTotal, "compromisso", "compromissos")}.`, st.compromissos.map((c) => linhaDe(c.nome, [c.calendario, c.quando, c.local, restoDe(c.realizados, c.porVir, ate)], contaDe(c.realizados, c.realizados, c.pct, c.porVir, "realizados")))),
+        itemList("eventos", "calendar-days", "Compromissos", `${oneMany(st.compromissosTotal, "compromisso", "compromissos")}.`, st.compromissos.map((c) => rowOf(c.nome, [c.calendario, c.quando, c.local, restOf(c.realizados, c.porVir, until)], accountOf(c.realizados, c.realizados, c.pct, c.porVir, "realizados")))),
       rotinas: () =>
-        lista("rotinas", "repeat", "Rotinas e manutenções", quantos(st.rotinas.length, "item", "itens"), st.rotinas.map((rt) => linhaDe(rt.nome, [rt.tipo === "manutencao" ? "Manutenção" : "Rotina", rt.quem, rt.comodos.join(", "), restoDe(rt.previstas, rt.porVir, ate)], contaDe(rt.feitas, rt.previstas, rt.pct, rt.porVir)))),
+        itemList("rotinas", "repeat", "Rotinas e manutenções", howMany(st.rotinas.length, "item", "itens"), st.rotinas.map((rt) => rowOf(rt.nome, [rt.tipo === "manutencao" ? "Manutenção" : "Rotina", rt.quem, rt.comodos.join(", "), restOf(rt.previstas, rt.porVir, until)], accountOf(rt.feitas, rt.previstas, rt.pct, rt.porVir)))),
       remedios: () =>
-        lista("remedios", "pill", "Remédios", quantos(st.remedios.length, "remédio", "remédios"), st.remedios.map((m) => linhaDe(m.nome, [m.quem, m.dose, m.horarios.join(", "), restoDe(m.previstas, m.porVir, ate)], contaDe(m.tomadas, m.previstas, m.pct, m.porVir, "tomadas")))),
+        itemList("remedios", "pill", "Remédios", howMany(st.remedios.length, "remédio", "remédios"), st.remedios.map((m) => rowOf(m.nome, [m.quem, m.dose, m.horarios.join(", "), restOf(m.previstas, m.porVir, until)], accountOf(m.tomadas, m.previstas, m.pct, m.porVir, "tomadas")))),
     };
-    const ajuste = (k) => (host._app ? host._app(k, null) : null);
-    const ids = cartoesDoRelatorio(ajuste("relatorio_ordem"), ajuste("relatorio_ocultos"));
-    const vistos = gVistos(ids, cartao);
-    semPdf = gNenhum(st, vistos);
+    const setting = (k) => (host._app ? host._app(k, null) : null);
+    const ids = reportCards(setting("relatorio_ordem"), setting("relatorio_ocultos"));
+    const seenItems = gSeen(ids, card);
+    noPdf = gNone(st, seenItems);
 
     body = html`
-      <header class="rep-cab${lendo}">
+      <header class="rep-cab${isReading}">
         ${appIcon()}
         <div class="rep-cab-t">
           <p class="rep-app"><span class="rep-wm">Cronolog<b>IA</b></span> · agenda da família</p>
@@ -103,9 +103,9 @@ export function renderCronologiaRelatorio(host, icon) {
         </div>
       </header>
 
-      ${gCartoes(st, ids, vistos, (v) => html`<div class="rep-grade${lendo}">${v}</div>`)}
+      ${gCards(st, ids, seenItems, (v) => html`<div class="rep-grade${isReading}">${v}</div>`)}
 
-      <footer class="rep-marca${lendo}">
+      <footer class="rep-marca${isReading}">
         <span class="rep-raio" aria-hidden="true">${icon("zap")}</span>
         <span><b class="rep-marca-nome">Correr<i>IA</i> Code</b><small>desenvolvimento de softwares</small></span>
       </footer>
@@ -113,17 +113,17 @@ export function renderCronologiaRelatorio(host, icon) {
   }
 
   // Sem a .dobrar-linha
-  const shut = grafFiltrosFechado();
+  const shut = graphFiltersClosed();
   return html`<section class="page relatorio-tela" aria-busy=${st && busy ? "true" : "false"}>
     ${host._renderHead("Relatório", null, nothing, !host._desk)}
     ${/* O Período no Filtros (o dos Gráficos), e só o Baixar PDF fora */ ""}
     <div class="rep-tools">
       <div class="panel alto-lista g-filtros"><div class="agrupar ${shut ? "fechado" : ""}">
-      <button type="button" class="agrupar-l filtros-l" id="cr-filtros-l" tabindex="-1" aria-expanded=${shut ? "false" : "true"} @click=${() => grafFiltrosFechar(!shut, host)}>${icon("sliders-horizontal", "lbl-ic")}<span>Filtros</span>${shut ? html`<span class="agrupar-val">· ${nomePeriodo(f, new Date(host._now || Date.now()))}</span>` : nothing}${icon("chevron-down", "seta")}</button>
+      <button type="button" class="agrupar-l filtros-l" id="cr-filtros-l" tabindex="-1" aria-expanded=${shut ? "false" : "true"} @click=${() => closeGraphFilters(!shut, host)}>${icon("sliders-horizontal", "lbl-ic")}<span>Filtros</span>${shut ? html`<span class="agrupar-val">· ${periodName(f, new Date(host._now || Date.now()))}</span>` : nothing}${icon("chevron-down", "seta")}</button>
       ${/* O Período em botões, no lugar da caixa de seleção */ ""}
-      ${shut ? nothing : periodoField(host, icon, f, st, upd)}
+      ${shut ? nothing : dateRangeField(host, icon, f, st, upd)}
       </div></div>
-      ${semPdf
+      ${noPdf
         ? html`<button type="button" class="btn primary rep-pdf" disabled>${icon("download")}Baixar PDF</button>`
         : html`<a class="btn primary rep-pdf" href=${pdfUrl} download=${`cronologia-relatorio-${(st && st.periodo && st.periodo.startYmd) || "periodo"}.pdf`}>${icon("download")}Baixar PDF</a>`}
     </div>

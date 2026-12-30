@@ -2,106 +2,106 @@
 // no Agora e na Tela cheia, até três contagens, e no dia o cartão faz festa. As contas e quem acompanha o compromisso: services/countdown.js.
 import { html, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
 import { ICONS } from "../../helpers/icons.js";
-import { FIGURAS, chaveDe, faltaTexto, figura, sugereFigura } from "../../../../rootfs/app/services/countdown.js";
-import { entreDias } from "../../../../rootfs/app/services/preparation-rules.js";
-import { addDays, clip, dayLabel, fromYmd, naoDeu, ymd } from "../../helpers/util.js";
+import { FIGURES, keyOf, missingText, figure, suggestsFigure } from "../../../../rootfs/app/services/countdown.js";
+import { betweenDays } from "../../../../rootfs/app/services/preparation-rules.js";
+import { addDays, clip, dayLabel, fromYmd, failedMsg, ymd } from "../../helpers/util.js";
 
 const icon = (name, cls = "") =>
   html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
 
-export const ContagemMixin = (Base) =>
+export const CountdownMixin = (Base) =>
   class extends Base {
-    _contaOn() {
+    _countdownOn() {
       return this._app("contagem_on", false) === true;
     }
 
-    _contaHoje() {
+    _countdownToday() {
       return ymd(new Date(this._now));
     }
 
     /** As contagens que esta pessoa vê: as dos calendários à vista, da mais perto para a mais longe. */
-    _contagens() {
-      if (!this._contaOn()) return [];
-      const hoje = this._contaHoje();
-      return (this._ix().contagens || []).filter((c) => c.data >= hoje && this._visible().some((cal) => cal.id === c.cal));
+    _countdowns() {
+      if (!this._countdownOn()) return [];
+      const today = this._countdownToday();
+      return (this._ix().contagens || []).filter((c) => c.data >= today && this._visible().some((cal) => cal.id === c.cal));
     }
 
-    _contaDe(e) {
-      return (this._contaOn() && e.uid && (this._ix().contagens || []).find((c) => c.chave === chaveDe(e.cal, e.uid, e.rid))) || null;
+    _countOf(e) {
+      return (this._countdownOn() && e.uid && (this._ix().contagens || []).find((c) => c.chave === keyOf(e.cal, e.uid, e.rid))) || null;
     }
 
     // ---------------------------------------------------------------- na ficha
 
     /** O botão: num compromisso que não passou, para contar ou, contando, para mudar a figura e parar. */
-    _renderContaBotao(e) {
-      const c = this._contaDe(e);
-      if (!this._contaOn() || !e.uid || ymd(e.start) < this._contaHoje()) return nothing;
-      return html`<button type="button" class="btn outline kind-act" id="contar" @click=${() => this._openSubSheet("contar", { ev: e, chave: c ? c.chave : "", figura: c ? c.figura : sugereFigura(e.summary) })}>${icon("hourglass")}${c ? "Mudar a contagem" : "Contar os dias"}</button>`;
+    _renderCountButton(e) {
+      const c = this._countOf(e);
+      if (!this._countdownOn() || !e.uid || ymd(e.start) < this._countdownToday()) return nothing;
+      return html`<button type="button" class="btn outline kind-act" id="contar" @click=${() => this._openSubSheet("contar", { ev: e, chave: c ? c.chave : "", figura: c ? c.figura : suggestsFigure(e.summary) })}>${icon("hourglass")}${c ? "Mudar a contagem" : "Contar os dias"}</button>`;
     }
 
-    _renderContarSheet() {
-      const { ev, chave, figura: fig } = this._form;
-      const agora = new Date(this._now);
-      return html`${this._sheetHead("Contar os dias", () => this._fechar(), "hourglass")}
-        <p class="sheet-note top">${clip(ev.summary, 60)} · ${dayLabel(ev.start, agora, { cap: false })}</p>
+    _renderCountSheet() {
+      const { ev, chave: key, figura: fig } = this._form;
+      const now = new Date(this._now);
+      return html`${this._sheetHead("Contar os dias", () => this._requestClose(), "hourglass")}
+        <p class="sheet-note top">${clip(ev.summary, 60)} · ${dayLabel(ev.start, now, { cap: false })}</p>
         <div class="field"><span class="flabel">Figura</span>
           <div class="chip-row grid" role="radiogroup" aria-label="Figura">
-            ${FIGURAS.map((f) => html`<button type="button" class="pick ${f.id === fig ? "on" : ""}" role="radio" aria-checked=${f.id === fig ? "true" : "false"} @click=${() => this._setForm({ figura: f.id })}>${icon(f.ic)}<span>${f.nome}</span></button>`)}
+            ${FIGURES.map((f) => html`<button type="button" class="pick ${f.id === fig ? "on" : ""}" role="radio" aria-checked=${f.id === fig ? "true" : "false"} @click=${() => this._setForm({ figura: f.id })}>${icon(f.ic)}<span>${f.nome}</span></button>`)}
           </div>
         </div>
         <div class="sheet-actions">
-          ${chave ? html`<button type="button" class="btn danger lixeira" @click=${() => this._paraContagem()} aria-label="Parar de contar">${icon("trash")}</button>` : nothing}
-          <button type="button" class="btn primary" @click=${() => this._poeContagem(ev, fig)}>${icon("check")}${chave ? "Salvar" : "Contar os dias"}</button>
+          ${key ? html`<button type="button" class="btn danger lixeira" @click=${() => this._forCount()} aria-label="Parar de contar">${icon("trash")}</button>` : nothing}
+          <button type="button" class="btn primary" @click=${() => this._putCount(ev, fig)}>${icon("check")}${key ? "Salvar" : "Contar os dias"}</button>
         </div>`;
     }
 
-    async _poeContagem(ev, fig, volta = true) {
+    async _putCount(ev, fig, back = true) {
       try {
-        await this.api.contagemPor(ev.cal, ev.uid, ev.rid, fig, { summary: ev.summary, start: ev.allDay ? ymd(ev.start) : ev.start.toISOString(), description: ev.description || "" });
+        await this.api.putCountdown(ev.cal, ev.uid, ev.rid, fig, { summary: ev.summary, start: ev.allDay ? ymd(ev.start) : ev.start.toISOString(), description: ev.description || "" });
       } catch (err) {
-        return this._showToast(naoDeu("Não consegui contar", err));
+        return this._showToast(failedMsg("Não consegui contar", err));
       }
       this._haptic("light");
-      this._showToast(faltaTexto(ymd(ev.start), this._contaHoje()));
-      if (volta && this._sheet === "contar") this._voltarAoPai();
+      this._showToast(missingText(ymd(ev.start), this._countdownToday()));
+      if (back && this._sheet === "contar") this._backToParent();
     }
 
-    async _paraContagem() {
-      const { ev, chave } = this._form;
-      const era = this._contaDe(ev);
+    async _forCount() {
+      const { ev, chave: key } = this._form;
+      const was = this._countOf(ev);
       try {
-        await this.api.contagemTirar(chave);
+        await this.api.removeCountdown(key);
       } catch (err) {
-        return this._showToast(naoDeu("Não consegui parar", err));
+        return this._showToast(failedMsg("Não consegui parar", err));
       }
       this._haptic("light");
-      this._showToast("Parou de contar", { label: "Desfazer", run: () => this._poeContagem(ev, era ? era.figura : "", false) });
-      if (this._sheet === "contar") this._voltarAoPai();
+      this._showToast("Parou de contar", { label: "Desfazer", run: () => this._putCount(ev, was ? was.figura : "", false) });
+      if (this._sheet === "contar") this._backToParent();
     }
 
     // ---------------------------------------------------------------- no Agora e na Tela cheia
 
-    async _abreContagem(c) {
-      const de = fromYmd(c.data);
-      const ate = addDays(de, 1);
-      const acha = () => this._store.query(de, ate).find((e) => chaveDe(e.cal, e.uid, e.rid) === c.chave);
-      for (let i = 0; i < 50 && !acha() && !this._store.ensure(de, ate); i++) await new Promise((r) => setTimeout(r, 100));
-      const e = acha();
+    async _openCount(c) {
+      const src = fromYmd(c.data);
+      const until = addDays(src, 1);
+      const finds = () => this._store.query(src, until).find((e) => keyOf(e.cal, e.uid, e.rid) === c.chave);
+      for (let i = 0; i < 50 && !finds() && !this._store.ensure(src, until); i++) await new Promise((r) => setTimeout(r, 100));
+      const e = finds();
       if (e) this._openEvent(e);
       else this._showToast("Não achei na agenda. Tente de novo daqui a pouco.");
     }
 
-    _renderContagemAgora() {
-      const l = this._contagens();
+    _renderCountNow() {
+      const l = this._countdowns();
       if (!l.length) return nothing;
-      const [hoje, agora] = [this._contaHoje(), new Date(this._now)];
+      const [today, now] = [this._countdownToday(), new Date(this._now)];
       return html`<div class="panel contagem" id="contagem-agora">
         ${this._panelHead("hourglass", "accent", "Contando os dias")}
         ${l.map((c) => {
-          const n = entreDias(hoje, c.data);
-          return html`<button type="button" class="bill gav conta-linha ${n ? "" : "hoje"}" aria-label="${c.nome}: ${faltaTexto(c.data, hoje)}" @click=${() => this._abreContagem(c)}>
-            <span class="conta-fig">${icon(figura(c.figura).ic)}</span>
-            <span class="bill-tx"><b>${c.nome}</b><small>${dayLabel(fromYmd(c.data), agora)}</small></span>
+          const n = betweenDays(today, c.data);
+          return html`<button type="button" class="bill gav conta-linha ${n ? "" : "hoje"}" aria-label="${c.nome}: ${missingText(c.data, today)}" @click=${() => this._openCount(c)}>
+            <span class="conta-fig">${icon(figure(c.figura).ic)}</span>
+            <span class="bill-tx"><b>${c.nome}</b><small>${dayLabel(fromYmd(c.data), now)}</small></span>
             ${n ? html`<span class="gav-n conta-n">${n}<small>${n === 1 ? "dia" : "dias"}</small></span>` : html`<span class="gav-n conta-n">É hoje!</span>`}
           </button>`;
         })}
@@ -109,14 +109,14 @@ export const ContagemMixin = (Base) =>
     }
 
     /** No alto do painel da casa, lado a lado. */
-    _renderContagemPainel() {
-      const l = this._contagens();
+    _renderCountPanel() {
+      const l = this._countdowns();
       if (!l.length) return nothing;
-      const hoje = this._contaHoje();
+      const today = this._countdownToday();
       return html`<div class="pn-contas" id="contagem-painel">
-        ${l.map((c) => html`<button type="button" class="pn-conta ${c.data === hoje ? "hoje" : ""}" @click=${() => this._abreContagem(c)}>
-          <span class="conta-fig">${icon(figura(c.figura).ic)}</span>
-          <span class="pn-conta-tx"><b>${faltaTexto(c.data, hoje)}</b><small>${c.nome}</small></span>
+        ${l.map((c) => html`<button type="button" class="pn-conta ${c.data === today ? "hoje" : ""}" @click=${() => this._openCount(c)}>
+          <span class="conta-fig">${icon(figure(c.figura).ic)}</span>
+          <span class="pn-conta-tx"><b>${missingText(c.data, today)}</b><small>${c.nome}</small></span>
         </button>`)}
       </div>`;
     }

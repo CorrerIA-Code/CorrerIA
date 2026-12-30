@@ -21,8 +21,8 @@ describe("CorrerIA: the switch, the file and the key", () => {
   const file = () => path.join(stack.dirs.share, "cronologia", "correria.json");
   const get = (k = key) => fetch(stack.url + ROUTE, { headers: { authorization: `Bearer ${k}`, "x-app": "CorrerIA" } });
   const post = (body, k = key) => fetch(stack.url + ROUTE, { method: "POST", headers: { authorization: `Bearer ${k}`, "x-app": "CorrerIA", "content-type": "application/json" }, body: typeof body === "string" ? body : JSON.stringify(body) });
-  const tool = async (nome, argumentos = {}, cliente = "Claude") => {
-    const res = await post({ nome, argumentos, pessoa: ANA, cliente });
+  const tool = async (name, arguments_ = {}, client = "Claude") => {
+    const res = await post({ nome: name, argumentos: arguments_, pessoa: ANA, cliente: client });
     return { status: res.status, body: await res.json() };
   };
 
@@ -118,11 +118,11 @@ describe("CorrerIA: the switch, the file and the key", () => {
   });
 
   it("marcar_feito: the chore is done on the screen, with the points of who did it; the screen gets the last use", async () => {
-    const lixo = h.latest.routines.find((x) => x.summary === "Tirar o lixo" && !x.yesterday);
-    const r = await tool("marcar_feito", { id: lixo.key, quem: "Beto" }, "WhatsApp");
+    const garbage = h.latest.routines.find((x) => x.summary === "Tirar o lixo" && !x.yesterday);
+    const r = await tool("marcar_feito", { id: garbage.key, quem: "Beto" }, "WhatsApp");
     assert.equal(r.status, 200, JSON.stringify(r.body));
     assert.equal(r.body.texto, "Feita por Beto: Tirar o lixo; +10 pontos para Beto.");
-    const ix = await h.wait((x) => x.checks[lixo.key] && x.correria.ultimo && x.correria.ultimo.cliente === "WhatsApp", "the chore done and the last use");
+    const ix = await h.wait((x) => x.checks[garbage.key] && x.correria.ultimo && x.correria.ultimo.cliente === "WhatsApp", "the chore done and the last use");
     assert.equal(ix.score.rows.find((x) => x.name === "Beto").points, 10);
     assert.equal(ix.score.log[0].via, "WhatsApp");
     assert.equal(ix.score.log[0].by, "Ana");
@@ -146,10 +146,10 @@ describe("CorrerIA: the switch, the file and the key", () => {
     evs = await stack.events("calendar.pessoal", 0, 5);
     assert.ok(!evs.some((e) => e.summary === "Reunião da escola"));
     // O apagar diz como desfazer; os Apagados, na tela e aqui, são os mesmos
-    const apagado = /Para desfazer: cronologia_trazer_de_volta, id (\S+)\.$/.exec(r.body.texto)[1];
-    assert.deepEqual((await c.call("cronologia/apagados/list")).map((x) => x.id), [apagado]);
-    assert.equal(JSON.parse((await tool("apagados")).body.texto).apagados[0].id, apagado);
-    r = await tool("trazer_de_volta", { id: apagado });
+    const deleted = /Para desfazer: cronologia_trazer_de_volta, id (\S+)\.$/.exec(r.body.texto)[1];
+    assert.deepEqual((await c.call("cronologia/apagados/list")).map((x) => x.id), [deleted]);
+    assert.equal(JSON.parse((await tool("apagados")).body.texto).apagados[0].id, deleted);
+    r = await tool("trazer_de_volta", { id: deleted });
     assert.equal(r.status, 200, JSON.stringify(r.body));
     evs = (await stack.events("calendar.pessoal", 0, 5)).filter((e) => e.summary === "Reunião da escola");
     assert.deepEqual([evs.length, evs[0].location, evs[0].start.slice(0, 16)], [1, "Escola", `${day(2)}T19:00`]);

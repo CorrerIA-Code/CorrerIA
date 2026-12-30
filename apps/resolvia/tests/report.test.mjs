@@ -2,10 +2,10 @@
 // app, the report, when, which lists).
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { pendencias, reportHtml, dueText, reportPdf, pdfName, graficos, listLooks, BAIXAR } from "../rootfs/app/reports/report.js";
+import { pendingIssues, reportHtml, dueText, reportPdf, pdfName, charts, listLooks, DOWNLOAD } from "../rootfs/app/reports/report.js";
 import { Pdf, winAnsi, textWidth, wrap, rgb, glyphChar, isGlyph } from "../rootfs/app/shared/pdf.js";
-import { tendencias, curto } from "../rootfs/app/services/trends.js";
-import { ymd, DIA } from "../rootfs/app/data/history.js";
+import { trends, short } from "../rootfs/app/services/trends.js";
+import { ymd, DAY } from "../rootfs/app/data/history.js";
 import { drawing, problems, readTags } from "./_pdf.mjs";
 import { colorById } from "../frontend/src/helpers/util.js";
 
@@ -39,7 +39,7 @@ describe("Relatório", () => {
     assert.deepEqual(["2026-11-04", "2026-11-06", "2026-11-07T09:00:00", "2026-11-08"].map((x) => dueText(x, NOW, true).text), ["Atrasada há 3 dias", "Atrasada desde ontem", "Atrasada (hoje às 09:00)", "Amanhã"]);
   });
   it("all the marked lists: open tasks, late first, without a deadline last; the counts", () => {
-    const rep = pendencias({ lists: LISTS, items: ITEMS, now: NOW });
+    const rep = pendingIssues({ lists: LISTS, items: ITEMS, now: NOW });
     assert.deepEqual(rep.sections.map((s) => s.name), ["Casa", "Mercado"], "not the hidden one");
     assert.deepEqual(rep.sections[0].rows.map((r) => r.title), ["Trocar filtro", "Pagar <luz>", "Dentista", "Lavar carro"]);
     assert.equal(rep.sections[1].rows[0].due, null, "a list whose dates are not deadlines: none");
@@ -47,24 +47,24 @@ describe("Relatório", () => {
     assert.equal(rep.sections[0].late, 1);
   });
   it("the chosen list; a hidden or unknown one: all the marked", () => {
-    assert.deepEqual(pendencias({ lists: LISTS, items: ITEMS, pick: "todo.casa", now: NOW }).sections.map((s) => s.name), ["Casa"]);
+    assert.deepEqual(pendingIssues({ lists: LISTS, items: ITEMS, pick: "todo.casa", now: NOW }).sections.map((s) => s.name), ["Casa"]);
     for (const pick of ["todo.velha", "todo.nada"]) {
-      const rep = pendencias({ lists: LISTS, items: ITEMS, pick, now: NOW });
+      const rep = pendingIssues({ lists: LISTS, items: ITEMS, pick, now: NOW });
       assert.deepEqual([rep.pick, rep.sections.length], ["", 2], pick);
     }
   });
   it("what is on: repeat, points, rooms, equipment, serviço externo", () => {
     const extra = (l, i) => (i.uid === "a" ? { repeat: 30, points: 10, rooms: ["Cozinha"], equips: ["Geladeira"], external: "Encanador" } : {});
-    const r = pendencias({ lists: LISTS, items: ITEMS, now: NOW, extra }).sections[0].rows[0];
+    const r = pendingIssues({ lists: LISTS, items: ITEMS, now: NOW, extra }).sections[0].rows[0];
     assert.deepEqual([r.tags, r.points], [["repete todo mês", "serviço externo: Encanador", "Cozinha", "Geladeira"], 10]);
   });
   it("revisão: a fixed repetition comes in words (it has no days): «repete toda segunda»", () => {
     const extra = (l, i) => (i.uid === "a" ? { repeat: "toda segunda" } : i.uid === "b" ? { repeat: "todo dia 5" } : {});
-    const rows = pendencias({ lists: LISTS, items: ITEMS, now: NOW, extra }).sections[0].rows;
+    const rows = pendingIssues({ lists: LISTS, items: ITEMS, now: NOW, extra }).sections[0].rows;
     assert.deepEqual(rows.filter((r) => r.tags.length).map((r) => [r.title, r.tags]), [["Trocar filtro", ["repete toda segunda"]], ["Pagar <luz>", ["repete todo dia 5"]]]);
   });
   it("the page: a header with the app, the report, when and which lists; the choice of list; escaped", () => {
-    const html = reportHtml(pendencias({ lists: LISTS, items: ITEMS, now: NOW }), { tema: "escuro", cor: "#ff5a4f" });
+    const html = reportHtml(pendingIssues({ lists: LISTS, items: ITEMS, now: NOW }), { tema: "escuro", cor: "#ff5a4f" });
     assert.match(html, /<html lang="pt-BR" data-theme="dark">/);
     assert.match(html, /<span class="wm">Resolv<b>IA<\/b><\/span> · listas de tarefas<\/div>/, "the app and what it is, nothing repeated (2.47: no name of the house)");
     assert.match(html, /<h1>Relatório<\/h1><p>O que falta fazer nas 2 listas marcadas · 07\/11\/2026 às 17:00<\/p>/);
@@ -74,7 +74,7 @@ describe("Relatório", () => {
     assert.match(html, /de Ana · 4 pendentes · 1 atrasado/);
     assert.match(html, /<a class="pdf" href="relatorio.pdf\?cor=%23ff5a4f" download="pendencias-2026-11-07.pdf" onclick="[^"]+"><svg class="i"[^>]*>.*?<\/svg><span>Baixar PDF<\/span><\/a>/, "a PDF to download: the app Home Assistant doesn't print a page");
     // The download goes through the top page (the app Home Assistant on Android only downloads from there)
-    assert.ok(html.includes(`onclick="${BAIXAR}"`) && BAIXAR.startsWith("try{var d=window.top.document") && !BAIXAR.includes('"'));
+    assert.ok(html.includes(`onclick="${DOWNLOAD}"`) && DOWNLOAD.startsWith("try{var d=window.top.document") && !DOWNLOAD.includes('"'));
     assert.doesNotMatch(html, /window\.print/);
     assert.match(html, /@media print\{[^}]*\} \.barra\{display:none\}/, "on paper: no buttons, always light");
     // only the box of choice in the look of the app and the background of the Home Assistant theme
@@ -87,34 +87,34 @@ describe("Relatório", () => {
     // Every section with its icon (the lists in their color), and Voltar and Baixar PDF with theirs
     assert.match(html, /<section><h2><span><span class="hic"><svg class="i"[^>]*>.*?<\/svg><\/span>Casa<\/span>/i);
     assert.match(html, /return false\}"><svg class="i"[^>]*><path d="m15 18-6-6 6-6"\/><\/svg><span>Voltar<\/span><\/a>/);
-    assert.ok(BAIXAR.includes("this.querySelector('span')||this"), "Baixando… in the place of the words, the icon stays");
+    assert.ok(DOWNLOAD.includes("this.querySelector('span')||this"), "Baixando… in the place of the words, the icon stays");
     assert.match(html, /<footer class="marca"><span class="raio" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2L3 14L12 14L11 22L21 10L12 10Z"\/><\/svg><\/span><span><b class="nome">Correr<i>IA<\/i> Code<\/b><small>desenvolvimento de softwares<\/small><\/span><\/footer>/);
     assert.doesNotMatch(html, /relatório gerado em/, "the time only in the header");
     assert.ok(html.trimEnd().endsWith("</footer>\n</main></body></html>"), "the mark is the last thing");
   });
   it("one list chosen: says which; a bad color: the default", () => {
-    const html = reportHtml(pendencias({ lists: LISTS, items: ITEMS, pick: "todo.mercado", now: NOW }), { cor: "red;}" });
+    const html = reportHtml(pendingIssues({ lists: LISTS, items: ITEMS, pick: "todo.mercado", now: NOW }), { cor: "red;}" });
     assert.match(html, /O que falta fazer na lista Mercado/);
     assert.match(html, /--a:#ff8a65/);
     assert.match(html, /<option value="todo.mercado" selected>/);
     assert.match(html, /href="relatorio.pdf\?lista=todo.mercado&amp;cor=%23ff8a65" download="pendencias-mercado-2026-11-07.pdf"/);
   });
   it("2.149.0: itens: false: the header, the counts and the charts, without the part of each list; the PDF the same", () => {
-    const rep = pendencias({ lists: LISTS, items: ITEMS, now: NOW });
-    const sem = reportHtml(rep, { cor: "#ff5a4f", itens: false });
-    assert.match(sem, /<h1>Relatório<\/h1>/);
-    assert.match(sem, /<div class="resumo">/);
-    assert.match(sem, /<div class="graficos">/);
-    assert.doesNotMatch(sem, /<section><h2>|Trocar filtro|Pagar &lt;luz&gt;/, "no list and no task");
-    assert.doesNotMatch(sem, /Nenhuma lista marcada/, "there are lists: only not shown");
-    assert.match(sem, /href="relatorio.pdf\?cor=%23ff5a4f&amp;itens=0"/, "the PDF of what is on screen");
-    assert.match(sem, /<footer class="marca">/);
-    const parte = reportHtml(rep, { parte: true, itens: false });
-    assert.doesNotMatch(parte, /<section><h2>/);
+    const rep = pendingIssues({ lists: LISTS, items: ITEMS, now: NOW });
+    const without = reportHtml(rep, { cor: "#ff5a4f", itens: false });
+    assert.match(without, /<h1>Relatório<\/h1>/);
+    assert.match(without, /<div class="resumo">/);
+    assert.match(without, /<div class="graficos">/);
+    assert.doesNotMatch(without, /<section><h2>|Trocar filtro|Pagar &lt;luz&gt;/, "no list and no task");
+    assert.doesNotMatch(without, /Nenhuma lista marcada/, "there are lists: only not shown");
+    assert.match(without, /href="relatorio.pdf\?cor=%23ff5a4f&amp;itens=0"/, "the PDF of what is on screen");
+    assert.match(without, /<footer class="marca">/);
+    const part = reportHtml(rep, { parte: true, itens: false });
+    assert.doesNotMatch(part, /<section><h2>/);
     assert.match(reportHtml(rep, {}), /<section><h2>/, "by default (an old link): with the items");
     assert.doesNotMatch(reportHtml(rep, {}), /itens=0/);
-    const vazio = reportHtml(pendencias({ lists: [], items: new Map(), now: NOW }), { itens: false });
-    assert.match(vazio, /Nenhuma lista marcada/, "no list marked: says so, with or without the items");
+    const empty = reportHtml(pendingIssues({ lists: [], items: new Map(), now: NOW }), { itens: false });
+    assert.match(empty, /Nenhuma lista marcada/, "no list marked: says so, with or without the items");
     const pdf = reportPdf(rep, { itens: false }).toString("latin1");
     // para o leitor de tela: o título, as listas e cada item, na ordem
     assert.deepEqual([problems(reportPdf(rep)), problems(reportPdf(rep, { itens: false }))], [[], []]);
@@ -126,21 +126,21 @@ describe("Relatório", () => {
     assert.ok(reportPdf(rep).toString("latin1").includes("(Pagar <luz>) Tj"), "by default: with the items");
   });
   it("2.172.1: inside the app, the letters and the colors of the app, in the light and in the dark; a page of its own keeps its own", () => {
-    const rep = pendencias({ lists: LISTS, items: ITEMS, now: NOW });
-    const estilo = (o) => reportHtml(rep, { parte: true, ...o }).match(/<style>([\s\S]*?)<\/style>/)[1];
-    for (const tema of [null, "claro", "escuro"]) {
-      const css = estilo({ tema });
-      assert.match(css, /--card:var\(--rv-surface\);--fg:var\(--rv-text\)/, String(tema));
+    const rep = pendingIssues({ lists: LISTS, items: ITEMS, now: NOW });
+    const style = (o) => reportHtml(rep, { parte: true, ...o }).match(/<style>([\s\S]*?)<\/style>/)[1];
+    for (const themeName of [null, "claro", "escuro"]) {
+      const css = style({ tema: themeName });
+      assert.match(css, /--card:var\(--rv-surface\);--fg:var\(--rv-text\)/, String(themeName));
       assert.doesNotMatch(css.replaceAll('"RV Barlow Condensed"', "").replaceAll('"RV Barlow"', ""), /Barlow/, "the page that shows it has only these letters");
       assert.ok(css.indexOf("--card:var(--rv-surface)") > css.lastIndexOf("--card:#"), "the colors of the app come last");
     }
     assert.doesNotMatch(reportHtml(rep, {}), /RV Barlow|--rv-/, "the page of the server has no app around it");
   });
   it("2.151.0: each count of the summary with its icon, the name above and the number below", () => {
-    const rep = pendencias({ lists: LISTS, items: ITEMS, now: NOW });
+    const rep = pendingIssues({ lists: LISTS, items: ITEMS, now: NOW });
     const html = reportHtml(rep, { itens: false });
-    const resumo = html.match(/<div class="resumo">([\s\S]*?)<\/div><\/div>/)[0];
-    const tiles = [...resumo.matchAll(/<div class="[^"]*"><span class="hic"><svg class="i"[\s\S]*?<\/svg><\/span><span class="rt">([^<]+)<\/span><b>\d+<\/b>/g)].map((m) => m[1]);
+    const summary = html.match(/<div class="resumo">([\s\S]*?)<\/div><\/div>/)[0];
+    const tiles = [...summary.matchAll(/<div class="[^"]*"><span class="hic"><svg class="i"[\s\S]*?<\/svg><\/span><span class="rt">([^<]+)<\/span><b>\d+<\/b>/g)].map((m) => m[1]);
     assert.ok(tiles.length >= 2 && tiles[0] === "Pendentes" && tiles.at(-1) === "Sem prazo", tiles.join());
     assert.match(html, /\.resumo div\{display:grid;grid-template-columns:30px minmax\(0,1fr\)/);
     assert.match(html, /\.resumo b\{grid-column:1\/-1/);
@@ -169,7 +169,7 @@ describe("the PDF (2.45.1)", () => {
     assert.ok(s.includes("(Ol\\341 \\(1\\) \\\\ fim) Tj"), "escaped, the accents in octal");
   });
   it("the report: the header, the counts, the lists; a page after another, numbered", () => {
-    const rep = pendencias({ lists: LISTS, items: ITEMS, now: NOW });
+    const rep = pendingIssues({ lists: LISTS, items: ITEMS, now: NOW });
     const s = reportPdf(rep, { cor: "#ff5a4f" }).toString("latin1");
     const has = (t) => assert.ok(s.includes(t), t);
     has("(Relat\\363rio) Tj");
@@ -189,15 +189,15 @@ describe("the PDF (2.45.1)", () => {
     has("(Pagar <luz>) Tj");
     has("/Count 1 >>");
     const many = new Map([["todo.casa", Array.from({ length: 80 }, (_, i) => ({ uid: `t${i}`, summary: `Tarefa ${i}`, status: "needs_action" }))]]);
-    const big = reportPdf(pendencias({ lists: LISTS.slice(0, 1), items: many, now: NOW })).toString("latin1");
+    const big = reportPdf(pendingIssues({ lists: LISTS.slice(0, 1), items: many, now: NOW })).toString("latin1");
     const pages = +/\/Count (\d+) >>/.exec(big)[1];
     assert.ok(pages >= 3, `pages: ${pages}`);
     assert.ok(big.includes(`p\\341gina ${pages} de ${pages}`));
     assert.ok(big.includes("(Casa \\(continua\\347\\343o\\)) Tj"), "the list goes on, saying so");
   });
   it("the name of the file", () => {
-    assert.equal(pdfName(pendencias({ lists: LISTS, items: ITEMS, now: NOW })), "pendencias-2026-11-07.pdf");
-    assert.equal(pdfName(pendencias({ lists: LISTS, items: ITEMS, now: NOW, pick: "todo.casa" })), "pendencias-casa-2026-11-07.pdf");
+    assert.equal(pdfName(pendingIssues({ lists: LISTS, items: ITEMS, now: NOW })), "pendencias-2026-11-07.pdf");
+    assert.equal(pdfName(pendingIssues({ lists: LISTS, items: ITEMS, now: NOW, pick: "todo.casa" })), "pendencias-casa-2026-11-07.pdf");
   });
 });
 
@@ -209,41 +209,41 @@ describe("Gráficos no relatório (2.47.0)", () => {
       e: { external: "Dentista" },
     })[i.uid] || {};
   it("by list, by deadline (only the lists with deadlines), the shares", () => {
-    const g = graficos(pendencias({ lists: LISTS, items: ITEMS, now: NOW }));
+    const g = charts(pendingIssues({ lists: LISTS, items: ITEMS, now: NOW }));
     assert.deepEqual(g.lists.rows.map((x) => [x.name, x.n]), [["Casa", 4], ["Mercado", 1]]);
     assert.deepEqual(g.due.rows.map((x) => [x.key, x.name, x.n]), [["late", "Atrasados", 1], ["today", "Hoje", 1], ["week", "Próximos 7 dias", 1], ["none", "Sem prazo", 2]], "Leite (Mercado: dates are no deadlines) is sem prazo, as in the counts");
     assert.equal(g.due.pct, true);
     assert.equal(g.due.total, 5);
     const off = LISTS.map((l) => ({ ...l, due: false }));
-    assert.equal(graficos(pendencias({ lists: off, items: ITEMS, now: NOW })).due, null, "Controlar prazos off: no Por prazo");
+    assert.equal(charts(pendingIssues({ lists: off, items: ITEMS, now: NOW })).due, null, "Controlar prazos off: no Por prazo");
     assert.deepEqual([g.rooms, g.equips, g.who], [null, null, null], "nothing with rooms, equipment or Serviço externo: no chart");
   });
   it("one list: no Por lista; nothing pending: no charts", () => {
-    assert.equal(graficos(pendencias({ lists: LISTS, items: ITEMS, now: NOW, pick: "todo.casa" })).lists, null);
-    assert.deepEqual(Object.values(graficos(pendencias({ lists: LISTS, items: new Map(), now: NOW }))), [null, null, null, null, null, null, null, null, null, null], "without the history (rep.tend) either");
+    assert.equal(charts(pendingIssues({ lists: LISTS, items: ITEMS, now: NOW, pick: "todo.casa" })).lists, null);
+    assert.deepEqual(Object.values(charts(pendingIssues({ lists: LISTS, items: new Map(), now: NOW }))), [null, null, null, null, null, null, null, null, null, null], "without the history (rep.tend) either");
   });
   it("by room and equipment (a task in two counts in both; the ones without), who does it", () => {
-    const g = graficos(pendencias({ lists: LISTS, items: ITEMS, now: NOW, extra: EXTRA }));
+    const g = charts(pendingIssues({ lists: LISTS, items: ITEMS, now: NOW, extra: EXTRA }));
     assert.deepEqual(g.rooms.rows.map((x) => [x.name, x.n]), [["Cozinha", 2], ["Área", 1]]);
     assert.deepEqual([g.rooms.none, g.rooms.noneLabel], [3, "Sem cômodo"]);
     assert.deepEqual(g.equips.rows.map((x) => [x.name, x.n]), [["Geladeira", 1]]);
     assert.equal(g.equips.title, "Por equipamento");
     assert.deepEqual(g.who.rows.map((x) => [x.key, x.n, x.sub || ""]), [["house", 2, ""], ["ext", 3, "Encanador +1"]]);
     // Só com o Usar bens, os itens são bens
-    const rep = pendencias({ lists: LISTS, items: ITEMS, now: NOW, extra: EXTRA });
+    const rep = pendingIssues({ lists: LISTS, items: ITEMS, now: NOW, extra: EXTRA });
     rep.soBens = true;
-    const b = graficos(rep).equips;
+    const b = charts(rep).equips;
     assert.deepEqual([b.title, b.noneLabel, b.unit], ["Por bens", "Sem bem", ["bem", "bens"]]);
     // Por prazo e Quem faz com o sinal; sem o histórico, os lugares sem frase
     assert.deepEqual([g.due.sinal, g.due.frase], ["ruim", "1 atrasado: 33% dos que têm prazo"]);
     assert.deepEqual([g.who.sinal, g.who.frase], ["ruim", "1 serviço externo atrasado"], "the plumber of the filter is late");
     assert.deepEqual([g.rooms.sinal, g.rooms.frase, g.rooms.rows.map((x) => x.sub)], ["neutro", undefined, ["1 atrasado", "1 atrasado"]]);
-    const emDia = graficos(pendencias({ lists: LISTS, items: ITEMS, now: NOW, extra: (l, i) => (i.uid === "e" ? { external: "Dentista" } : {}) }));
-    assert.deepEqual([emDia.who.sinal, emDia.who.frase], ["bom", "Nenhum serviço externo atrasado"]);
-    const semPrazo = graficos(pendencias({ lists: LISTS, items: ITEMS, now: NOW, pick: "todo.mercado", extra: () => ({ external: true }) }));
-    assert.deepEqual([semPrazo.who.sinal, semPrazo.who.frase], ["neutro", undefined], "no list with deadlines: nothing late to say");
-    const nada = graficos(pendencias({ lists: LISTS, items: new Map([["todo.casa", [{ uid: "b", summary: "Pagar", status: "needs_action", due: "2026-11-07" }, { uid: "c", summary: "Lavar", status: "needs_action" }]]]), now: NOW }));
-    assert.deepEqual([nada.due.sinal, nada.due.frase], ["bom", "Nada atrasado; 1 vence nos próximos 7 dias"]);
+    const upToDate = charts(pendingIssues({ lists: LISTS, items: ITEMS, now: NOW, extra: (l, i) => (i.uid === "e" ? { external: "Dentista" } : {}) }));
+    assert.deepEqual([upToDate.who.sinal, upToDate.who.frase], ["bom", "Nenhum serviço externo atrasado"]);
+    const noDueDate = charts(pendingIssues({ lists: LISTS, items: ITEMS, now: NOW, pick: "todo.mercado", extra: () => ({ external: true }) }));
+    assert.deepEqual([noDueDate.who.sinal, noDueDate.who.frase], ["neutro", undefined], "no list with deadlines: nothing late to say");
+    const nothingVal = charts(pendingIssues({ lists: LISTS, items: new Map([["todo.casa", [{ uid: "b", summary: "Pagar", status: "needs_action", due: "2026-11-07" }, { uid: "c", summary: "Lavar", status: "needs_action" }]]]), now: NOW }));
+    assert.deepEqual([nothingVal.due.sinal, nothingVal.due.frase], ["bom", "Nada atrasado; 1 vence nos próximos 7 dias"]);
   });
   it("2.162.0: Por cômodo e Por bens with the change in 7 days (by the ids, from the history) and the signal", () => {
     const extra = (l, i) =>
@@ -252,33 +252,33 @@ describe("Gráficos no relatório (2.47.0)", () => {
         b: { rooms: ["Cozinha"], roomIds: ["coz"] },
         c: { rooms: ["Cozinha"], roomIds: ["coz2"] }, // two rooms with the same name: one row, the change of both
       })[i.uid] || {};
-    const rep = pendencias({ lists: LISTS, items: ITEMS, now: NOW, extra });
-    rep.tend = { ...tendencias({ hist: null, ids: ["todo.casa"], now: NOW }), listas: { "todo.casa": { d7: 3 }, "todo.mercado": { d7: -2 } }, lugares: { comodos: { coz: 1, coz2: 1, area: -1, sala: -4 }, equipamentos: { gel: 1 } } };
-    const g = graficos(rep);
+    const rep = pendingIssues({ lists: LISTS, items: ITEMS, now: NOW, extra });
+    rep.tend = { ...trends({ hist: null, ids: ["todo.casa"], now: NOW }), listas: { "todo.casa": { d7: 3 }, "todo.mercado": { d7: -2 } }, lugares: { comodos: { coz: 1, coz2: 1, area: -1, sala: -4 }, equipamentos: { gel: 1 } } };
+    const g = charts(rep);
     assert.deepEqual(g.rooms.rows.map((x) => [x.name, x.n, x.d7, x.sub]), [["Cozinha", 3, 2, "1 atrasado · 2 a mais em 7 dias"], ["Área", 1, -1, "1 atrasado · 1 a menos em 7 dias"]]);
     assert.deepEqual([g.rooms.sinal, g.rooms.frase], ["bom", "Diminuindo em 7 dias: Área −1"], "the whole went down (the room now empty too)");
     assert.deepEqual([g.equips.sinal, g.equips.frase], ["ruim", "Crescendo em 7 dias: Geladeira +1"]);
     assert.deepEqual([g.lists.sinal, g.lists.frase], ["ruim", "Crescendo em 7 dias: Casa +3"]);
     rep.tend.lugares = { comodos: { coz: 0 }, equipamentos: null };
-    const igual = graficos(rep);
-    assert.deepEqual([igual.rooms.sinal, igual.rooms.frase, igual.equips.frase, igual.equips.rows[0].sub], ["neutro", "Igual a 7 dias atrás", undefined, "1 atrasado"]);
+    const isEqual = charts(rep);
+    assert.deepEqual([isEqual.rooms.sinal, isEqual.rooms.frase, isEqual.equips.frase, isEqual.equips.rows[0].sub], ["neutro", "Igual a 7 dias atrás", undefined, "1 atrasado"]);
     const html = reportHtml(rep, {});
     assert.match(html, /<h3><span class="hic">[^]*?<\/span>Por cômodo<\/h3><p class="sinal neutro">Igual a 7 dias atrás<\/p>/);
     assert.ok(reportPdf(rep, { itens: false }).toString("latin1").includes("(Igual a 7 dias atr\\341s) Tj"), "the PDF the same");
   });
   it("2.177.0 (RE-T37): Por cômodo com a cor de cada um, a mesma dos Gráficos; o sem cor, na do app; e as partes somam 100%", () => {
     const extra = (l, i) => ({ a: { rooms: ["Cozinha", "Área"], roomIds: ["coz", "area"], external: "Dentista" }, b: { rooms: ["Cozinha"], roomIds: ["coz"] }, c: { rooms: ["Copa"], roomIds: ["copa"] } })[i.uid] || {};
-    const rep = pendencias({ lists: LISTS, items: ITEMS, now: NOW, extra });
-    assert.deepEqual(graficos(rep).rooms.rows.map((x) => x.color), ["", "", ""], "sem o InventarIA lido");
+    const rep = pendingIssues({ lists: LISTS, items: ITEMS, now: NOW, extra });
+    assert.deepEqual(charts(rep).rooms.rows.map((x) => x.color), ["", "", ""], "sem o InventarIA lido");
     rep.coresComodos = { coz: "menta", area: "vermelho", copa: "outra" };
-    const cor = (id) => colorById(id).fill;
-    assert.deepEqual(Object.fromEntries(graficos(rep).rooms.rows.map((x) => [x.name, x.color])), { Cozinha: cor("menta"), Área: cor("vermelho"), Copa: "" });
+    const color = (id) => colorById(id).fill;
+    assert.deepEqual(Object.fromEntries(charts(rep).rooms.rows.map((x) => [x.name, x.color])), { Cozinha: color("menta"), Área: color("vermelho"), Copa: "" });
     const html = reportHtml(rep, {});
-    assert.match(html, new RegExp(`<b>Cozinha</b>[^]*?<i style="width:\\d+%;background:${cor("menta")}`), "na barra dele");
+    assert.match(html, new RegExp(`<b>Cozinha</b>[^]*?<i style="width:\\d+%;background:${color("menta")}`), "na barra dele");
     // Por prazo e Quem faz: as partes de um todo
-    const partes = (titulo) => [...new RegExp(`${titulo}</h3>([^]*?)</section>|${titulo}</h3>([^]*)`).exec(html)[0].split("<h3>")[0].matchAll(/<span class="p">(\d+)%<\/span>/g)].map((m) => +m[1]);
+    const parts = (title) => [...new RegExp(`${title}</h3>([^]*?)</section>|${title}</h3>([^]*)`).exec(html)[0].split("<h3>")[0].matchAll(/<span class="p">(\d+)%<\/span>/g)].map((m) => +m[1]);
     for (const t of ["Por prazo", "Quem faz"]) {
-      const p = partes(t);
+      const p = parts(t);
       assert.ok(p.length > 1, `${t}: ${p}`);
       assert.equal(p.reduce((s, x) => s + x, 0), 100, `${t}: ${p}`);
     }
@@ -286,7 +286,7 @@ describe("Gráficos no relatório (2.47.0)", () => {
   it("many lists: the first six and +N", () => {
     const lists = Array.from({ length: 9 }, (_, k) => ({ id: `todo.l${k}`, name: `L${k}`, hidden: false, due: false, color: "#62B5FF" }));
     const items = new Map(lists.map((l, k) => [l.id, Array.from({ length: 9 - k }, (_, j) => ({ uid: `${k}-${j}`, summary: `T${j}`, status: "needs_action" }))]));
-    const rep = pendencias({ lists, items, now: NOW });
+    const rep = pendingIssues({ lists, items, now: NOW });
     const html = reportHtml(rep, {});
     assert.equal((html.match(/<div class="gl">/g) || []).length, 6);
     assert.match(html, /<p class="gpe">\+3 listas: <b>6<\/b><\/p>/);
@@ -328,45 +328,45 @@ describe("Gráficos no relatório (2.47.0)", () => {
 // The PDF writer is the same file of the MemorIA, which draws a small picture in the place of a character (its emojis): here nothing uses it, but
 // the file is tested the same: the charts of the history, the same as in Mais › Gráficos, on the page and in the PDF
 describe("Gráficos do histórico no relatório (2.159.0)", () => {
-  const dia = (n) => ymd(NOW + n * DIA);
+  const day = (n) => ymd(NOW + n * DAY);
   const IDS = ["todo.casa", "todo.mercado"];
   const HIST = (n) => {
-    const dias = {};
-    for (let k = n - 1; k >= 0; k--) dias[dia(-k)] = { l: { "todo.casa": { p: 4, a: k < 7 ? 3 : 1, c: 2, f: 1 }, "todo.mercado": { p: 1, a: 0 } }, q: {} };
-    const feitas = [
-      { em: NOW - DIA, l: "todo.casa", u: "1", q: "Ana" },
-      { em: NOW - 2 * DIA, l: "todo.casa", u: "2", q: "Beto" },
-      { em: NOW - 3 * DIA, l: "todo.casa", u: "3", q: "Ana" },
-      { em: NOW - 3 * DIA, l: "todo.casa", u: "4" },
-      { em: NOW - 5 * DIA, l: "todo.casa", u: "r", r: "rg1", n: "Regar as plantas", ok: true },
-      { em: NOW - 2 * DIA, l: "todo.casa", u: "r", r: "rg1", n: "Regar as plantas", ok: false },
-      { em: NOW - 2 * DIA, l: "todo.casa", u: "s", r: "rg2", n: "Tirar o lixo" },
+    const days = {};
+    for (let k = n - 1; k >= 0; k--) days[day(-k)] = { l: { "todo.casa": { p: 4, a: k < 7 ? 3 : 1, c: 2, f: 1 }, "todo.mercado": { p: 1, a: 0 } }, q: {} };
+    const doneList = [
+      { em: NOW - DAY, l: "todo.casa", u: "1", q: "Ana" },
+      { em: NOW - 2 * DAY, l: "todo.casa", u: "2", q: "Beto" },
+      { em: NOW - 3 * DAY, l: "todo.casa", u: "3", q: "Ana" },
+      { em: NOW - 3 * DAY, l: "todo.casa", u: "4" },
+      { em: NOW - 5 * DAY, l: "todo.casa", u: "r", r: "rg1", n: "Regar as plantas", ok: true },
+      { em: NOW - 2 * DAY, l: "todo.casa", u: "r", r: "rg1", n: "Regar as plantas", ok: false },
+      { em: NOW - 2 * DAY, l: "todo.casa", u: "s", r: "rg2", n: "Tirar o lixo" },
     ];
-    return { inicio: dia(-(n - 1)), dias, feitas };
+    return { inicio: day(-(n - 1)), dias: days, feitas: doneList };
   };
-  const IDADES = { "todo.casa": { a: NOW - DIA, b: NOW - 10 * DIA, c: NOW - 40 * DIA, e: NOW - 40 * DIA }, "todo.mercado": { m: NOW - 2 * DIA } };
+  const AGES = { "todo.casa": { a: NOW - DAY, b: NOW - 10 * DAY, c: NOW - 40 * DAY, e: NOW - 40 * DAY }, "todo.mercado": { m: NOW - 2 * DAY } };
   const rep = (n, extra = {}) => {
-    const r = pendencias({ lists: LISTS, items: ITEMS, now: NOW });
-    r.tend = tendencias({ hist: HIST(n), idades: IDADES, idadesInicio: NOW - 40 * DIA, ids: IDS, now: NOW, ...extra });
+    const r = pendingIssues({ lists: LISTS, items: ITEMS, now: NOW });
+    r.tend = trends({ hist: HIST(n), idades: AGES, idadesInicio: NOW - 40 * DAY, ids: IDS, now: NOW, ...extra });
     return r;
   };
 
   it("the history first; each with its signal; Por lista with the late ones and the change in 7 days", () => {
-    const g = graficos(rep(30));
+    const g = charts(rep(30));
     assert.deepEqual([g.atrasadas.kind, g.atrasadas.sinal, g.atrasadas.frase, g.atrasadas.ainda], ["linha", "ruim", "Crescendo: 3 hoje, 1 há 7 dias", ""]);
     assert.deepEqual([g.semanas.kind, g.semanas.serie.length, g.semanas.sinal], ["colunas", 5, "ruim"]);
     assert.deepEqual(g.idades.rows.map((x) => [x.key, x.n]), [["novas", 2], ["meio", 1], ["late", 2]]);
-    assert.equal(g.idades.foot, `Desde ${curto(dia(-40))}: 2 já estavam nas listas quando o ResolvIA começou a contar.`);
+    assert.equal(g.idades.foot, `Desde ${short(day(-40))}: 2 já estavam nas listas quando o ResolvIA começou a contar.`);
     assert.deepEqual(g.pessoas.rows, [{ name: "Ana", n: 2, color: "#FF5A4F" }, { name: "Beto", n: 1, color: "#FF8A65" }]); // As cores das pessoas
     assert.deepEqual([g.pessoas.none, g.pessoas.lead], [4, "Nas últimas 4 semanas."]);
     assert.deepEqual(g.repetidas.rows.map((x) => [x.name, x.ok, x.late, x.sub]), [["Regar as plantas", 1, 1, "1 em dia · 1 atrasado"], ["Tirar o lixo", 0, 0, "1 sem prazo"]]);
     assert.deepEqual(g.lists.rows.map((x) => [x.name, x.late, x.sub]), [["Casa", 1, "1 atrasado"], ["Mercado", 0, ""]], "Mercado: its dates are no deadlines");
-    const off = pendencias({ lists: LISTS.map((l) => ({ ...l, due: false })), items: ITEMS, now: NOW });
+    const off = pendingIssues({ lists: LISTS.map((l) => ({ ...l, due: false })), items: ITEMS, now: NOW });
     off.tend = rep(30).tend;
-    assert.equal(graficos(off).atrasadas, null, "Controlar prazos off: no line of the late ones");
-    const sem = pendencias({ lists: LISTS, items: new Map(), now: NOW });
-    sem.tend = tendencias({ hist: HIST(30), ids: IDS, now: NOW, repete: false });
-    const gs = graficos(sem);
+    assert.equal(charts(off).atrasadas, null, "Controlar prazos off: no line of the late ones");
+    const without = pendingIssues({ lists: LISTS, items: new Map(), now: NOW });
+    without.tend = trends({ hist: HIST(30), ids: IDS, now: NOW, repete: false });
+    const gs = charts(without);
     assert.deepEqual([gs.lists, gs.idades, gs.repetidas, !!gs.semanas, !!gs.pessoas], [null, null, null, true, true], "nothing pending: the history still shows");
   });
 
@@ -384,26 +384,26 @@ describe("Gráficos do histórico no relatório (2.159.0)", () => {
   it("the change in 7 days beside each list", () => {
     const r = rep(30);
     r.tend.listas = { "todo.casa": { d7: 3 }, "todo.mercado": { d7: -2 } };
-    assert.deepEqual(graficos(r).lists.rows.map((x) => x.sub), ["1 atrasado · 3 a mais em 7 dias", "2 a menos em 7 dias"]);
+    assert.deepEqual(charts(r).lists.rows.map((x) => x.sub), ["1 atrasado · 3 a mais em 7 dias", "2 a menos em 7 dias"]);
   });
 
   it("few days: the phrase of when it comes, never an empty or flat chart", () => {
-    const g = graficos(rep(3, { hist: { inicio: dia(-2), dias: {}, feitas: [] } }));
+    const g = charts(rep(3, { hist: { inicio: day(-2), dias: {}, feitas: [] } }));
     assert.equal(g.atrasadas.ainda, "O gráfico aparece com 1 semana de histórico.");
     assert.equal(g.semanas.ainda, "O gráfico aparece com 2 semanas de histórico.");
     assert.equal(g.pessoas.ainda, "O gráfico aparece quando o ResolvIA souber quem concluiu um item.");
     assert.equal(g.repetidas.ainda, "O gráfico aparece quando um item que se repete for concluído.");
-    const h = reportHtml(rep(3, { hist: { inicio: dia(-2), dias: {}, feitas: [] } }), { itens: false });
+    const h = reportHtml(rep(3, { hist: { inicio: day(-2), dias: {}, feitas: [] } }), { itens: false });
     assert.match(h, /<h3><span class="hic"><svg[^>]*>.*?<\/svg><\/span>Atrasados ao longo do tempo<\/h3><p class="ainda">O gráfico aparece com 1 semana de histórico\.<\/p>/);
     assert.doesNotMatch(h, /<polyline/);
-    const pdf = reportPdf(rep(3, { hist: { inicio: dia(-2), dias: {}, feitas: [] } }), { itens: false }).toString("latin1");
+    const pdf = reportPdf(rep(3, { hist: { inicio: day(-2), dias: {}, feitas: [] } }), { itens: false }).toString("latin1");
     assert.ok(pdf.includes("(O gr\\341fico aparece com 1 semana") && !pdf.includes("juntando"), "the phrase");
   });
 
   it("the page: the line, the columns with their legend, the two bars, the order of Mais › Gráficos", () => {
     const h = reportHtml(rep(30), { itens: false });
-    const titulos = [...h.matchAll(/<\/span>([^<]+)<\/h3>/g)].map((m) => m[1]);
-    assert.deepEqual(titulos, ["Atrasados ao longo do tempo", "Criados × concluídos por semana", "Idade dos itens pendentes", "Por lista", "Por prazo", "Concluídos por pessoa", "Repetidos: em dia × atrasados"]);
+    const titleList = [...h.matchAll(/<\/span>([^<]+)<\/h3>/g)].map((m) => m[1]);
+    assert.deepEqual(titleList, ["Atrasados ao longo do tempo", "Criados × concluídos por semana", "Idade dos itens pendentes", "Por lista", "Por prazo", "Concluídos por pessoa", "Repetidos: em dia × atrasados"]);
     assert.match(h, /<p class="sinal ruim">Crescendo: 3 hoje, 1 há 7 dias<\/p><div class="linha ruim" role="img" aria-label="Atrasados por dia: [^"]+"><span class="max">3<\/span><svg viewBox="0 0 300 90"/);
     assert.match(h, /<polyline class="traco" points="0\.0,[\d.]+ /);
     assert.match(h, /<div class="eixo"><span>\d+\/\d+<\/span><span>Hoje<\/span><\/div>/);
@@ -436,7 +436,7 @@ describe("Gráficos do histórico no relatório (2.159.0)", () => {
     const one = reportPdf((() => {
       const r = rep(30);
       r.tend.atrasadas.serie = r.tend.atrasadas.serie.slice(-1);
-      r.tend.semanas.serie = [{ de: dia(-6), ate: dia(0), criadas: 0, feitas: 0 }];
+      r.tend.semanas.serie = [{ de: day(-6), ate: day(0), criadas: 0, feitas: 0 }];
       return r;
     })(), { itens: false }).toString("latin1");
     assert.ok(one.includes("(Atrasados ao longo do tempo) Tj"), "one point and an empty week: still drawn, no division by zero");
@@ -446,24 +446,24 @@ describe("Gráficos do histórico no relatório (2.159.0)", () => {
 });
 
 describe("2.177.0: o nome principal sai inteiro no Relatório", () => {
-  const nome = "Churrasqueira coberta, garagem dos fundos, varanda gourmet e quintal da casa da praia";
-  const rep = pendencias({
-    lists: [{ id: "todo.l", name: nome, owner: "", hidden: false, due: true }, { id: "todo.m", name: "Mercado", owner: "", hidden: false, due: true }],
+  const name = "Churrasqueira coberta, garagem dos fundos, varanda gourmet e quintal da casa da praia";
+  const rep = pendingIssues({
+    lists: [{ id: "todo.l", name: name, owner: "", hidden: false, due: true }, { id: "todo.m", name: "Mercado", owner: "", hidden: false, due: true }],
     items: new Map([["todo.l", [{ uid: "a", summary: "Lavar o piso", status: "needs_action" }, { uid: "b", summary: "Podar", status: "needs_action" }]], ["todo.m", [{ uid: "m", summary: "Leite", status: "needs_action" }]]]),
     now: NOW,
   });
   it("no PDF: em mais linhas, sem cobrir a contagem, e o que vem depois desce", () => {
     const s = reportPdf(rep).toString("latin1");
-    const textos = (fonte, letra) => [...s.matchAll(new RegExp(`/${fonte} ${letra} Tf [\\d. ]+ rg ([\\d.]+) ([\\d.]+) Td \\(([^()]*)\\) Tj`, "g"))].map((m) => ({ x: +m[1], y: +m[2], t: m[3] }));
-    const titulo = textos("F2", 14).filter((x) => nome.includes(x.t));
-    assert.equal(titulo.map((x) => x.t).join(" "), nome, "o nome da lista, em cima dos itens dela");
-    assert.ok(titulo.length > 1 && titulo[1].y < titulo[0].y);
-    const conta = textos("F1", 9).find((x) => x.t === "2 pendentes");
-    assert.ok(titulo[0].x + textWidth(titulo[0].t, 14, true) < conta.x, "a contagem ao lado, livre");
-    const linha = textos("F1", 10);
-    const barra = linha.filter((x) => x.t.length > 5 && nome.includes(x.t));
-    assert.equal(barra.map((x) => x.t).join(" "), nome, "e no gráfico Por lista");
-    assert.ok(linha.find((x) => x.t === "Mercado").y < barra.at(-1).y - 12, "a linha seguinte embaixo dele");
+    const texts = (source, letter) => [...s.matchAll(new RegExp(`/${source} ${letter} Tf [\\d. ]+ rg ([\\d.]+) ([\\d.]+) Td \\(([^()]*)\\) Tj`, "g"))].map((m) => ({ x: +m[1], y: +m[2], t: m[3] }));
+    const title = texts("F2", 14).filter((x) => name.includes(x.t));
+    assert.equal(title.map((x) => x.t).join(" "), name, "o nome da lista, em cima dos itens dela");
+    assert.ok(title.length > 1 && title[1].y < title[0].y);
+    const account = texts("F1", 9).find((x) => x.t === "2 pendentes");
+    assert.ok(title[0].x + textWidth(title[0].t, 14, true) < account.x, "a contagem ao lado, livre");
+    const row = texts("F1", 10);
+    const bar = row.filter((x) => x.t.length > 5 && name.includes(x.t));
+    assert.equal(bar.map((x) => x.t).join(" "), name, "e no gráfico Por lista");
+    assert.ok(row.find((x) => x.t === "Mercado").y < bar.at(-1).y - 12, "a linha seguinte embaixo dele");
   });
   it("na página: sem «…», e no celular o prazo desce quando não cabe ao lado do nome", () => {
     const h = reportHtml(rep);

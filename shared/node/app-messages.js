@@ -9,55 +9,55 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
-const DIA = 86400000;
-export const VALE_MS = 7 * DIA;
-export const MAX_RECADOS = 300;
-const MAX_LETRAS = 500000; // o que o arquivo guarda, em letras; ele nunca passa muito disso, e o maior não é lido
-const MAX_VISTOS = 2000;
+const DAY = 86400000;
+export const VALID_MS = 7 * DAY;
+export const MAX_VOICE_NOTES = 300;
+const MAX_LETTERS = 500000; // o que o arquivo guarda, em letras; ele nunca passa muito disso, e o maior não é lido
+const MAX_SEEN = 2000;
 const ID = /^[a-z0-9]{6,12}-[a-f0-9]{8}$/;
 
 /** O JSON de um arquivo; null se não há, se não abre (falhou(erro)) ou se é grande demais. */
-function ler(arquivo, falhou = () => {}) {
+function read(file, failed = () => {}) {
   try {
-    return fs.statSync(arquivo).size > 8 * MAX_LETRAS ? null : JSON.parse(fs.readFileSync(arquivo, "utf8"));
+    return fs.statSync(file).size > 8 * MAX_LETTERS ? null : JSON.parse(fs.readFileSync(file, "utf8"));
   } catch (err) {
-    if (err.code !== "ENOENT") falhou(err);
+    if (err.code !== "ENOENT") failed(err);
     return null;
   }
 }
 
-const vale = (r) => !!r && ID.test(r.id) && Math.abs(Date.now() - r.em) < VALE_MS && typeof r.evento === "string" && !!r.dados && typeof r.dados === "object" && !Array.isArray(r.dados);
-const lista = (j) => (j && Array.isArray(j.recados) ? j.recados : []).filter(vale);
+const isValid = (r) => !!r && ID.test(r.id) && Math.abs(Date.now() - r.em) < VALID_MS && typeof r.evento === "string" && !!r.dados && typeof r.dados === "object" && !Array.isArray(r.dados);
+const itemList = (j) => (j && Array.isArray(j.recados) ? j.recados : []).filter(isValid);
 
-export class Recados {
+export class AppMessages {
   /**
    * app e outro: as pastas dos dois em share; eventos: os que este app recebe; pode(evento, dados, em): se já dá para fazer (a lista ou o
    * calendário chegou); fazer(evento, dados, em): faz (em: quando foi mandado).
    */
-  constructor({ app, outro, shareDir, dataDir, log, eventos, fazer, pode = () => true }) {
-    Object.assign(this, { app, log, eventos, fazer, pode, ocupado: false, denovo: false, avisou: false, naoLi: false });
+  constructor({ app, outro: other, shareDir, dataDir, log, eventos: events, fazer: make, pode: can = () => true }) {
+    Object.assign(this, { app, log, eventos: events, fazer: make, pode: can, ocupado: false, denovo: false, avisou: false, naoLi: false });
     this.meus = path.join(shareDir, app, "recados.json");
-    this.deles = path.join(shareDir, outro, "recados.json");
+    this.deles = path.join(shareDir, other, "recados.json");
     this.feitos = path.join(dataDir, "recados.json");
-    this.fila = lista(ler(this.meus));
-    const f = ler(this.feitos);
-    const lido = !!f && Number.isFinite(f.desde) && !!f.vistos && typeof f.vistos === "object";
-    this.vistos = new Map(lido ? Object.entries(f.vistos) : []);
+    this.fila = itemList(read(this.meus));
+    const f = read(this.feitos);
+    const readData = !!f && Number.isFinite(f.desde) && !!f.vistos && typeof f.vistos === "object";
+    this.vistos = new Map(readData ? Object.entries(f.vistos) : []);
     // na primeira vez, só o que for mandado daqui em diante: o de antes já chegou pelo evento
-    this.desde = lido ? f.desde : Date.now();
-    this.anotou = lido || this.anotar();
+    this.desde = readData ? f.desde : Date.now();
+    this.anotou = readData || this.noteDown();
     this.esperando(); // já ao ligar: o registro diz se o arquivo do outro não abre (o apparmor.txt deste app tem de deixar)
   }
 
-  gravar(arquivo, conteudo) {
+  gravar(file, content) {
     try {
-      fs.mkdirSync(path.dirname(arquivo), { recursive: true });
-      fs.writeFileSync(`${arquivo}.tmp`, JSON.stringify(conteudo));
-      fs.renameSync(`${arquivo}.tmp`, arquivo);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(`${file}.tmp`, JSON.stringify(content));
+      fs.renameSync(`${file}.tmp`, file);
       this.avisou = false;
       return true;
     } catch (err) {
-      if (!this.avisou) this.log.warn(`Não consegui gravar ${arquivo}: ${err.message}`);
+      if (!this.avisou) this.log.warn(`Não consegui gravar ${file}: ${err.message}`);
       this.avisou = true;
       return false;
     }
@@ -66,36 +66,36 @@ export class Recados {
   // ---------------------------------------------------------------- quem manda
 
   /** Guarda o que vai ser mandado e devolve os dados do evento, com o id do recado. */
-  guardar(evento, dados) {
-    const em = Date.now();
-    const id = `${em.toString(36)}-${crypto.randomBytes(4).toString("hex")}`;
-    const fila = [...this.fila, { id, em, evento, dados }].filter(vale).slice(-MAX_RECADOS);
-    let letras = 0;
-    const de = fila.findLastIndex((r) => (letras += JSON.stringify(r).length) > MAX_LETRAS); // os mais velhos saem
-    this.fila = fila.slice(de + 1);
+  guardar(event, data) {
+    const at = Date.now();
+    const id = `${at.toString(36)}-${crypto.randomBytes(4).toString("hex")}`;
+    const queue = [...this.fila, { id, em: at, evento: event, dados: data }].filter(isValid).slice(-MAX_VOICE_NOTES);
+    let letters = 0;
+    const src = queue.findLastIndex((r) => (letters += JSON.stringify(r).length) > MAX_LETTERS); // os mais velhos saem
+    this.fila = queue.slice(src + 1);
     this.gravar(this.meus, { app: this.app, recados: this.fila });
-    return { ...dados, recado: id };
+    return { ...data, recado: id };
   }
 
   // ---------------------------------------------------------------- quem recebe
 
   /** Os recados do outro app que este não fez, na ordem. */
   esperando() {
-    const falhou = (err) => {
+    const failed = (err) => {
       if (!this.naoLi) this.log.warn(`Não consegui ler ${this.deles}: ${err.message}`);
       this.naoLi = true;
     };
-    return lista(ler(this.deles, falhou)).filter((r) => r.em >= this.desde && this.eventos.includes(r.evento) && !this.vistos.has(r.id));
+    return itemList(read(this.deles, failed)).filter((r) => r.em >= this.desde && this.eventos.includes(r.evento) && !this.vistos.has(r.id));
   }
 
   /** O evento chegou. O recado dele é feito na vez dele, depois dos que faltavam; o de um app de antes (sem id), na hora. */
-  async chegou(evento, dados) {
-    const id = String((dados && dados.recado) || "");
-    if (!ID.test(id)) return this.faz({ evento, dados, em: Date.now() });
+  async chegou(event, data) {
+    const id = String((data && data.recado) || "");
+    if (!ID.test(id)) return this.faz({ evento: event, dados: data, em: Date.now() });
     await this.conferir();
     if (this.vistos.has(id) || (this.anotou && this.esperando().some((r) => r.id === id))) return;
-    this.anotar(id); // quem mandou não conseguiu guardar (ou este app, anotar): só o evento
-    await this.faz({ evento, dados, em: Date.now() });
+    this.noteDown(id); // quem mandou não conseguiu guardar (ou este app, anotar): só o evento
+    await this.faz({ evento: event, dados: data, em: Date.now() });
   }
 
   /** Faz o que o outro mandou com este app fechado. */
@@ -108,7 +108,7 @@ export class Recados {
         this.denovo = false;
         for (const r of this.esperando()) {
           if (r.em < this.desde || !this.pode(r.evento, r.dados, r.em)) continue; // (o Começar do zero no meio)
-          if (!this.anotar(r.id)) return void this.vistos.delete(r.id); // sem anotar, seria feito de novo ao reabrir o app
+          if (!this.noteDown(r.id)) return void this.vistos.delete(r.id); // sem anotar, seria feito de novo ao reabrir o app
           await this.faz(r);
         }
       }
@@ -117,19 +117,19 @@ export class Recados {
     }
   }
 
-  async faz({ evento, dados, em }) {
+  async faz({ evento: event, dados: data, em: at }) {
     try {
-      await this.fazer(evento, dados, em);
+      await this.fazer(event, data, at);
     } catch (err) {
-      this.log.warn(`${evento}: ${err.message}`);
+      this.log.warn(`${event}: ${err.message}`);
     }
   }
 
-  anotar(id) {
+  noteDown(id) {
     if (id) this.vistos.set(id, Date.now());
-    const vistos = [...this.vistos].filter(([, em]) => Math.abs(Date.now() - em) < 2 * VALE_MS).slice(-MAX_VISTOS);
-    this.vistos = new Map(vistos);
-    this.anotou = this.gravar(this.feitos, { desde: this.desde, vistos: Object.fromEntries(vistos) });
+    const seenItems = [...this.vistos].filter(([, at]) => Math.abs(Date.now() - at) < 2 * VALID_MS).slice(-MAX_SEEN);
+    this.vistos = new Map(seenItems);
+    this.anotou = this.gravar(this.feitos, { desde: this.desde, vistos: Object.fromEntries(seenItems) });
     return this.anotou;
   }
 
@@ -139,6 +139,6 @@ export class Recados {
     this.gravar(this.meus, { app: this.app, recados: [] });
     this.vistos.clear();
     this.desde = Date.now();
-    this.anotar();
+    this.noteDown();
   }
 }

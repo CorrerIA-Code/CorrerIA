@@ -2,35 +2,35 @@
 import { html, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
 import { ICONS } from "../../helpers/icons.js";
 import { foldText } from "../../../../rootfs/app/services/kinds.js";
-import { hm, dateShort, rruleLabel, naoDeu } from "../../helpers/util.js";
-import { quanto } from "../now/other-number.js";
+import { hm, dateShort, rruleLabel, failedMsg } from "../../helpers/util.js";
+import { howMuch } from "../now/other-number.js";
 
-export const PERFIL_PESSOA = [
+export const PERSON_PROFILE = [
   ["mulher", "Mulher", "user-round"],
   ["homem", "Homem", "user-round"],
   ["crianca", "Criança", "baby"],
 ];
-export const PERFIL_PET = [
+export const PET_PROFILE = [
   ["cachorro", "Cachorro", "dog"],
   ["gato", "Gato", "paw-print"],
   ["outro", "Outro pet", "paw-print"],
 ];
-const PERFIS_PET = ["cachorro", "gato", "outro"];
-export const PERFIL_LABEL = Object.fromEntries([...PERFIL_PESSOA, ...PERFIL_PET].map(([k, l]) => [k, l]));
-export const perfilOpts = (pet) => (pet ? PERFIL_PET : PERFIL_PESSOA);
-export const medInfoKey = (nome, quem = "") => `${foldText(nome).slice(0, 120)}|${foldText(quem).slice(0, 40)}`;
+const PET_PROFILES = ["cachorro", "gato", "outro"];
+export const PROFILE_LABEL = Object.fromEntries([...PERSON_PROFILE, ...PET_PROFILE].map(([k, l]) => [k, l]));
+export const profileOpts = (pet) => (pet ? PET_PROFILE : PERSON_PROFILE);
+export const medInfoKey = (name, who = "") => `${foldText(name).slice(0, 120)}|${foldText(who).slice(0, 40)}`;
 
 const icon = (name, cls = "") =>
   html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS.info)}</svg>`;
 
-const FREQ_TEXTO = { diario: "Todo dia", alternado: "Dia sim, dia não", semana: "Dias da semana", intervalo: "A cada alguns dias", uma: "Só uma vez" };
+const FREQ_TEXT = { diario: "Todo dia", alternado: "Dia sim, dia não", semana: "Dias da semana", intervalo: "A cada alguns dias", uma: "Só uma vez" };
 
 export const MedInfoMixin = (Base) =>
   class extends Base {
-    _medInfoOf(nome, quem = "") {
+    _medInfoOf(name, who = "") {
       const map = this._medInfo || {};
-      const k = medInfoKey(nome, quem);
-      return map[k] || (quem ? map[medInfoKey(nome, "")] : null) || null;
+      const k = medInfoKey(name, who);
+      return map[k] || (who ? map[medInfoKey(name, "")] : null) || null;
     }
 
     /** Metadados de quem toma (pet e perfil salvo em Família). */
@@ -41,12 +41,12 @@ export const MedInfoMixin = (Base) =>
       const mk = Object.keys(manual).find((n) => foldText(n) === foldText(who));
       const m = mk ? manual[mk] : null;
       const pet = !!(p ? p.pet : m && m.pet);
-      const perfil = (p && p.perfil) || (m && m.perfil) || "";
-      return { pet, perfil };
+      const profile = (p && p.perfil) || (m && m.perfil) || "";
+      return { pet, perfil: profile };
     }
 
     /** Todos os horários diários cadastrados para o mesmo remédio e pessoa. */
-    _medHorariosDe(e) {
+    _medSchedulesOf(e) {
       const k = e.kind || {};
       const cat = (this._ix().catalog || []).filter(
         (c) => c.kind === "remedio" && foldText(c.summary) === foldText(e.summary) && foldText(c.who || "") === foldText(k.who || ""),
@@ -56,14 +56,14 @@ export const MedInfoMixin = (Base) =>
       return [...new Set(hs)].sort().slice(0, 8);
     }
 
-    async _savePersonPerfil(who, perfil) {
+    async _savePersonProfile(who, profile) {
       if (!who) return;
       const manual = this._app("people", null) || {};
       const mk = Object.keys(manual).find((n) => foldText(n) === foldText(who)) || who;
       const prev = manual[mk] || {};
-      if ((prev.perfil || "") === (perfil || "")) return;
+      if ((prev.perfil || "") === (profile || "")) return;
       const next = { ...prev };
-      if (perfil) next.perfil = perfil;
+      if (profile) next.perfil = profile;
       else delete next.perfil;
       await this._saveAppPrefs({ people: { ...manual, [mk]: next } });
     }
@@ -72,8 +72,8 @@ export const MedInfoMixin = (Base) =>
       const k = e.kind || {};
       const who = k.who || "";
       const meta = this._personMeta(who);
-      const perfil = (this._form && this._form.medPerfil) || meta.perfil || "";
-      const pet = perfil ? PERFIS_PET.includes(perfil) : meta.pet;
+      const profile = (this._form && this._form.medPerfil) || meta.perfil || "";
+      const pet = profile ? PET_PROFILES.includes(profile) : meta.pet;
       this._medBusy = true;
       this._medErr = "";
       this.requestUpdate();
@@ -82,15 +82,15 @@ export const MedInfoMixin = (Base) =>
           nome: e.summary,
           quem: who,
           dose: k.dose || "",
-          horarios: this._medHorariosDe(e),
+          horarios: this._medSchedulesOf(e),
           frequencia: e.rrule ? rruleLabel(e.rrule) : "",
-          perfil,
+          perfil: profile,
           pet,
           observacoes: k.notes || "",
           salvar: true,
         });
         this._medInfo = { ...(this._medInfo || {}), [res.key]: res.info };
-        if (who && perfil && perfil !== meta.perfil) this._savePersonPerfil(who, perfil).catch(() => {});
+        if (who && profile && profile !== meta.perfil) this._savePersonProfile(who, profile).catch(() => {});
         this._haptic("success");
       } catch (err) {
         this._medErr = err.message || "Não consegui buscar as informações.";
@@ -101,19 +101,19 @@ export const MedInfoMixin = (Base) =>
       }
     }
 
-    async _deleteMedInfo(nome, quem = "") {
-      const key = medInfoKey(nome, quem);
+    async _deleteMedInfo(name, who = "") {
+      const key = medInfoKey(name, who);
       this._medBusy = true;
       this.requestUpdate();
       try {
-        await this.api.medInfoDelete({ key, nome, quem });
+        await this.api.medInfoDelete({ key, nome: name, quem: who });
         const next = { ...(this._medInfo || {}) };
         delete next[key];
         this._medInfo = next;
         this._haptic("light");
         this._showToast("Informações médicas apagadas");
       } catch (err) {
-        this._showToast(naoDeu("Não consegui apagar", err));
+        this._showToast(failedMsg("Não consegui apagar", err));
       } finally {
         this._medBusy = false;
         this.requestUpdate();
@@ -123,24 +123,24 @@ export const MedInfoMixin = (Base) =>
     async _fetchMedInfoForForm() {
       const f = this._form;
       if (!f) return;
-      const nome = (f.title || "").trim();
-      if (!nome) {
+      const name = (f.title || "").trim();
+      if (!name) {
         this._showToast("Escreva o nome do remédio primeiro");
-        return this._recusar("title");
+        return this._refuse("title");
       }
       const meta = this._personMeta(f.who);
-      const perfil = f.perfil || meta.perfil || "";
-      const pet = perfil ? PERFIS_PET.includes(perfil) : meta.pet;
-      const freq = f.freq === "intervalo" ? `A cada ${quanto({ n: f.interval || 2, unit: f.intervalU || "dias" })}` : FREQ_TEXTO[f.freq] || "";
+      const profile = f.perfil || meta.perfil || "";
+      const pet = profile ? PET_PROFILES.includes(profile) : meta.pet;
+      const freq = f.freq === "intervalo" ? `A cada ${howMuch({ n: f.interval || 2, unit: f.intervalU || "dias" })}` : FREQ_TEXT[f.freq] || "";
       this._setForm({ medBusy: true, medErr: "" });
       try {
         const res = await this.api.medInfoFetch({
-          nome,
+          nome: name,
           quem: f.who || "",
           dose: (f.dose || "").trim(),
           horarios: Array.isArray(f.times) ? f.times : [],
           frequencia: freq,
-          perfil,
+          perfil: profile,
           pet,
           observacoes: (f.notes || "").trim(),
           salvar: f.mode === "edit",
@@ -157,15 +157,15 @@ export const MedInfoMixin = (Base) =>
 
     async _saveMedInfoFromForm(f) {
       if (!f || f.kind !== "remedio") return;
-      const nome = (f.title || "").trim();
+      const name = (f.title || "").trim();
       const who = (f.who || "").trim();
       if (who && f.perfil) {
         const meta = this._personMeta(who);
-        if (f.perfil !== meta.perfil) await this._savePersonPerfil(who, f.perfil).catch(() => {});
+        if (f.perfil !== meta.perfil) await this._savePersonProfile(who, f.perfil).catch(() => {});
       }
-      if (f.medInfo && nome) {
+      if (f.medInfo && name) {
         try {
-          const res = await this.api.medInfoSave({ nome, quem: who, info: { ...f.medInfo, perfil: f.perfil || f.medInfo.perfil || "" } });
+          const res = await this.api.medInfoSave({ nome: name, quem: who, info: { ...f.medInfo, perfil: f.perfil || f.medInfo.perfil || "" } });
           this._medInfo = { ...(this._medInfo || {}), [res.key]: res.info };
         } catch {
           /* o remédio já foi salvo */
@@ -173,8 +173,8 @@ export const MedInfoMixin = (Base) =>
       }
     }
 
-    _renderPerfilChips(cur, { who = "", pet = false, onPick }) {
-      const opts = who ? perfilOpts(pet) : [...PERFIL_PESSOA, ...PERFIL_PET];
+    _renderProfileChips(cur, { who = "", pet = false, onPick }) {
+      const opts = who ? profileOpts(pet) : [...PERSON_PROFILE, ...PET_PROFILE];
       return html`<div class="med-perfil">
         <span class="med-sub">Perfil de quem toma</span>
         <div class="chip-row">${opts.map(
@@ -184,7 +184,7 @@ export const MedInfoMixin = (Base) =>
     }
 
     _renderMedInfoBody(info, { pet = false, busy = false, onFetch = null, onDelete = null }) {
-      const em = info.em && Number.isFinite(Date.parse(info.em)) ? ` em ${dateShort(new Date(info.em), new Date(this._now || Date.now()))}` : "";
+      const at = info.em && Number.isFinite(Date.parse(info.em)) ? ` em ${dateShort(new Date(info.em), new Date(this._now || Date.now()))}` : "";
       const list = (title, items) =>
         items && items.length
           ? html`<div class="med-block"><b>${title}</b><ul class="med-list">${items.map((x) => html`<li>${x}</li>`)}</ul></div>`
@@ -198,7 +198,7 @@ export const MedInfoMixin = (Base) =>
         ${list("Efeitos colaterais", info.efeitos_colaterais)}
         ${list("Cuidados", info.cuidados)}
         ${list("Não misturar com", info.interacoes)}
-        <p class="med-note">${icon("info")}<span>Gerado pela IA${em}. Não substitui o ${pet ? "veterinário" : "médico"}.</span></p>
+        <p class="med-note">${icon("info")}<span>Gerado pela IA${at}. Não substitui o ${pet ? "veterinário" : "médico"}.</span></p>
         ${onFetch || onDelete
           ? html`<div class="med-acts">
               ${onDelete ? html`<button type="button" class="btn danger lixeira" ?disabled=${busy} aria-label="Apagar informações médicas" @click=${onDelete}>${icon("trash")}</button>` : nothing}
@@ -215,8 +215,8 @@ export const MedInfoMixin = (Base) =>
       const info = this._medInfoOf(e.summary, who);
       if (!info) return nothing;
       const meta = this._personMeta(who);
-      const perfil = (info && info.perfil) || meta.perfil || "";
-      const pet = perfil ? PERFIS_PET.includes(perfil) : meta.pet;
+      const profile = (info && info.perfil) || meta.perfil || "";
+      const pet = profile ? PET_PROFILES.includes(profile) : meta.pet;
       return html`<div class="field ev-info med-info">
         <span class="flabel">Informações médicas<span class="fl-val" hidden></span></span>
         <div class="med-info-body">
@@ -230,10 +230,10 @@ export const MedInfoMixin = (Base) =>
       const aiOn = this._aiOn && this._aiOn();
       if (!aiOn && !f.medInfo) return nothing;
       const meta = this._personMeta(f.who);
-      const perfil = meta.perfil || f.perfil || "";
-      const pet = perfil ? PERFIS_PET.includes(perfil) : meta.pet;
+      const profile = meta.perfil || f.perfil || "";
+      const pet = profile ? PET_PROFILES.includes(profile) : meta.pet;
       const busy = !!f.medBusy;
-      const semNome = !(f.title || "").trim();
+      const noName = !(f.title || "").trim();
       return html`<div class="field med-info med-info-form">
         <span class="flabel">Informações médicas<span class="fl-val" hidden></span></span>
         <div class="med-info-body">
@@ -249,7 +249,7 @@ export const MedInfoMixin = (Base) =>
               })
             : html`
                 ${f.medErr ? html`<div class="imp-error">${icon("circle-alert")}<span>${f.medErr}</span></div>` : nothing}
-                <button type="button" class="btn outline med-fetch-btn" ?disabled=${busy || semNome} @click=${() => this._fetchMedInfoForForm()}>
+                <button type="button" class="btn outline med-fetch-btn" ?disabled=${busy || noName} @click=${() => this._fetchMedInfoForForm()}>
                   ${icon(busy ? "loader-circle" : "sparkles", busy ? "spin" : "")}${busy ? "Buscando informações médicas…" : "Buscar com a IA"}
                 </button>
               `}

@@ -19,12 +19,12 @@ data = f"{SP}/crcheia-data"; shutil.rmtree(data, ignore_errors=True)
 os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share"); os.makedirs(f"{SP}/shots", exist_ok=True)
 Path(f"{data}/cronologia.json").write_text(json.dumps({"app": {"score": {"enabled": True, "participants": ["Davi", "Aurora"], "period": "semana"}}}))
 env = dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media")
-with open(f"{data}/fake.log", "w") as saida:
-    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{data}/fake.log", "w") as exit_:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(0.6)
 aenv = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-with open(f"{data}/app.log", "w") as saida:
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{data}/app.log", "w") as exit_:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.3)
 
 FULL = "() => document.querySelector('cronologia-app').hasAttribute('full')"
@@ -67,8 +67,8 @@ async def main():
             for name, sel in hidden.items():
                 check(not await shown(a.locator(sel)), f"{w} px: sem {name}")
             check(await shown(a.locator(".full-clock")), f"{w} px: fica o relógio (a linha da data saiu na 1.133.0; o título fica na tela de sempre)")
-            sair = a.locator(".full-btn")
-            check(await shown(sair) and await sair.get_attribute("aria-label") == "Sair da tela cheia", f"{w} px: o mesmo botão vira o Sair da tela cheia")
+            leave = a.locator(".full-btn")
+            check(await shown(leave) and await leave.get_attribute("aria-label") == "Sair da tela cheia", f"{w} px: o mesmo botão vira o Sair da tela cheia")
             pad = await A.evaluate("() => getComputedStyle(document.querySelector('cronologia-app').shadowRoot.querySelector('.app')).paddingLeft")
             check(pad == "0px", f"{w} px: a página ocupa o lugar da barra do lado ({pad})")
             await A.screenshot(path=f"{SP}/shots/crcheia-{w}.png")
@@ -108,7 +108,7 @@ async def main():
             await A.wait_for_timeout(600)
             check(await A.evaluate(FULL), "arrastar para o lado não sai da Agora")
             # o Sair
-            await sair.click(); await A.wait_for_timeout(500)
+            await leave.click(); await A.wait_for_timeout(500)
             check(not await A.evaluate(FULL) and not await A.evaluate(STATE), "o Sair da tela cheia sai")
             # só na Agora
             await A.evaluate("() => document.querySelector('cronologia-app')._go('/calendario')"); await A.wait_for_timeout(900)

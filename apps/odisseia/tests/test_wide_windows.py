@@ -5,25 +5,25 @@ from pathlib import Path
 
 from tests.support import fonte_da_tela
 
-RAIZ = Path(__file__).resolve().parent.parent
-CSS = re.sub(r"\s+", " ", (RAIZ / "app/www/styles.css").read_text(encoding="utf-8"))
+ROOT = Path(__file__).resolve().parent.parent
+CSS = re.sub(r"\s+", " ", (ROOT / "app/www/styles.css").read_text(encoding="utf-8"))
 JS = fonte_da_tela()
 
 
-class TestJanelasLargas(unittest.TestCase):
+class TestWideDialogs(unittest.TestCase):
     def test_so_as_de_adicionar_e_editar(self):
-        self.assertIn("const FOLHAS_LARGAS = ['adicionar', 'titulo', 'sit-titulo', 'mao', 'cat-titulo', 'categoria', 'lote'];", JS)
-        pinta = JS[JS.index("function pintarJanela()"):JS.index("function pintarJanela()") + 3000]
-        self.assertIn("const larga = FOLHAS_LARGAS.includes(f.tipo);", pinta)
-        self.assertIn("${larga ? ' larga' : ''}", pinta)
-        for tipo in ("conversa", "backups", "versoes", "colecao"):
-            self.assertNotIn(f"'{tipo}'", JS[JS.index("const FOLHAS_LARGAS"):JS.index("function pintarJanela()")])
+        self.assertIn("const WIDE_SHEETS = ['adicionar', 'titulo', 'sit-titulo', 'mao', 'cat-titulo', 'categoria', 'lote'];", JS)
+        paint = JS[JS.index("function renderDialogWindow()"):JS.index("function renderDialogWindow()") + 3000]
+        self.assertIn("const broad = WIDE_SHEETS.includes(f.tipo);", paint)
+        self.assertIn("${broad ? ' larga' : ''}", paint)
+        for kind in ("conversa", "backups", "versoes", "colecao"):
+            self.assertNotIn(f"'{kind}'", JS[JS.index("const WIDE_SHEETS"):JS.index("function renderDialogWindow()")])
 
     def test_ate_1280_so_no_computador(self):
-        regra = "@media (min-width: 1000px) { .folha.larga { width: min(1280px, calc(100vw - var(--side-w) - 48px)); max-width: none; } }"
-        self.assertIn(regra, CSS)
+        rule_def = "@media (min-width: 1000px) { .folha.larga { width: min(1280px, calc(100vw - var(--side-w) - 48px)); max-width: none; } }"
+        self.assertIn(rule_def, CSS)
         # depois da regra dos 600 px, para valer por cima dela
-        self.assertLess(CSS.index("width: 600px;"), CSS.index(regra))
+        self.assertLess(CSS.index("width: 600px;"), CSS.index(rule_def))
         # dentro do CorrerIA (a janela sozinha), a folha continua na tela toda
         self.assertIn("html.janela #janela .folha { inset: 0; width: auto;", CSS)
 

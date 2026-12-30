@@ -16,25 +16,25 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = sys.argv[1] if len(sys.argv) > 1 else ROOT
 FONT = os.path.join(ROOT, "app", "web", "fonts", "barlowc-700.woff")
 
-AMARELO, BORDA, SOMBRA, ANEL, TINTA, FIO = "#f5c400", "#d4a800", "#c29700", "#fbe27a", "#1d2125", "#8b939c"
-OURO = "#e5a100"
+YELLOW, BORDER, SHADOW, RING, INK, THREAD = "#f5c400", "#d4a800", "#c29700", "#fbe27a", "#1d2125", "#8b939c"
+GOLD = "#e5a100"
 
 # etiqueta de preço desenhada em 256x256: corpo com ponta, espessura embaixo, picote, ilhós vazado, R$ e fio
-CORPO = "M78 70H222a16 16 0 0 1 16 16V196a16 16 0 0 1-16 16H78L30 168V114Z"
-FURO = "M66.5 141a8.5 8.5 0 1 0-17 0a8.5 8.5 0 1 0 17 0Z"
-ANEL_D = "M75 141a17 17 0 1 0-34 0a17 17 0 1 0 34 0Z" + FURO
+BODY = "M78 70H222a16 16 0 0 1 16 16V196a16 16 0 0 1-16 16H78L30 168V114Z"
+HOLE = "M66.5 141a8.5 8.5 0 1 0-17 0a8.5 8.5 0 1 0 17 0Z"
+RING_D = "M75 141a17 17 0 1 0-34 0a17 17 0 1 0 34 0Z" + HOLE
 
 
 def icon_svg(px):
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{px}" height="{px}" viewBox="0 0 256 256">
   <g transform="rotate(-12 134 141)">
-    <path d="{CORPO}{FURO}" transform="translate(0 8)" fill="{SOMBRA}" fill-rule="evenodd"/>
-    <path d="{CORPO}{FURO}" fill="{AMARELO}" fill-rule="evenodd"/>
-    <path d="{CORPO}" fill="none" stroke="{BORDA}" stroke-width="3" stroke-linejoin="round"/>
-    <line x1="98" y1="88" x2="98" y2="194" stroke="{TINTA}" stroke-opacity=".3" stroke-width="4" stroke-dasharray="9 8" stroke-linecap="round"/>
-    <path d="{ANEL_D}" fill="{ANEL}" fill-rule="evenodd" stroke="{BORDA}" stroke-width="2"/>
-    <text x="168" y="174" text-anchor="middle" font-family="BC" font-weight="700" font-size="104" fill="{TINTA}">R$</text>
-    <path d="M58 141C56 112 44 74 52 8" fill="none" stroke="{FIO}" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="{BODY}{HOLE}" transform="translate(0 8)" fill="{SHADOW}" fill-rule="evenodd"/>
+    <path d="{BODY}{HOLE}" fill="{YELLOW}" fill-rule="evenodd"/>
+    <path d="{BODY}" fill="none" stroke="{BORDER}" stroke-width="3" stroke-linejoin="round"/>
+    <line x1="98" y1="88" x2="98" y2="194" stroke="{INK}" stroke-opacity=".3" stroke-width="4" stroke-dasharray="9 8" stroke-linecap="round"/>
+    <path d="{RING_D}" fill="{RING}" fill-rule="evenodd" stroke="{BORDER}" stroke-width="2"/>
+    <text x="168" y="174" text-anchor="middle" font-family="BC" font-weight="700" font-size="104" fill="{INK}">R$</text>
+    <path d="M58 141C56 112 44 74 52 8" fill="none" stroke="{THREAD}" stroke-width="6.5" stroke-linecap="round"/>
   </g>
 </svg>"""
 
@@ -55,7 +55,7 @@ html, body {{ margin: 0; background: transparent; }}
 
 
 async def main():
-    html = PAGE.format(font=FONT, ouro=OURO, amarelo=AMARELO, icon256=icon_svg(256), icon430=icon_svg(430))
+    html = PAGE.format(font=FONT, ouro=GOLD, amarelo=YELLOW, icon256=icon_svg(256), icon430=icon_svg(430))
     os.path.join(os.path.dirname(os.path.abspath(OUT + "/x")), ".logo.html")
     tmp = "/tmp/inventaria-logo.html"
     with open(tmp, "w", encoding="utf-8") as f:

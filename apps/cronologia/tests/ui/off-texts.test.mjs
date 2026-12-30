@@ -9,15 +9,15 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { html } from "../../frontend/vendor/lit-all.min.js";
 import { text, render, click, fakeApi, hostOf, noSite } from "../_lit.mjs";
-import { CarroMixin } from "../../frontend/src/screens/family/car-ui.js";
-import { ComoMixin } from "../../frontend/src/screens/routines/how-to-ui.js";
+import { CarMixin } from "../../frontend/src/screens/family/car-ui.js";
+import { HowMixin } from "../../frontend/src/screens/routines/how-to-ui.js";
 import { ModelsMixin } from "../../frontend/src/screens/routines/models.js";
-import { TituloDataMixin } from "../../frontend/src/screens/calendar/title-date.js";
-import { LembrarMixin } from "../../frontend/src/screens/routines/remind.js";
-import { EtiquetaMixin } from "../../frontend/src/screens/routines/touch-tag-ui.js";
-import { AparelhoMixin } from "../../frontend/src/screens/routines/device-ui.js";
-import { FolhaMixin } from "../../frontend/src/screens/routines/doctor-sheet-ui.js";
-import { EstoqueMixin } from "../../frontend/src/screens/routines/stock-ui.js";
+import { TitleDateMixin } from "../../frontend/src/screens/calendar/title-date.js";
+import { RememberMixin } from "../../frontend/src/screens/routines/remind.js";
+import { TagMixin } from "../../frontend/src/screens/routines/touch-tag-ui.js";
+import { DeviceMixin } from "../../frontend/src/screens/routines/device-ui.js";
+import { SheetMixin } from "../../frontend/src/screens/routines/doctor-sheet-ui.js";
+import { StockMixin } from "../../frontend/src/screens/routines/stock-ui.js";
 import { RewardsMixin } from "../../frontend/src/screens/score/rewards.js";
 import { TasksMixin } from "../../frontend/src/screens/routines/tasks.js";
 
@@ -27,7 +27,7 @@ const DAVI = { name: "Davi", person: "person.davi", pet: false, phone: true, car
 const ANA = { name: "Ana", person: "person.ana", pet: false, phone: true, care: null, reach: true };
 const SCORE = { enabled: true, participants: ["Davi", "Ana"], entries: [], rows: [] };
 
-class App extends hostOf(ModelsMixin, RewardsMixin, TasksMixin, EstoqueMixin, TituloDataMixin, LembrarMixin, EtiquetaMixin, AparelhoMixin, FolhaMixin, CarroMixin, ComoMixin) {
+class App extends hostOf(ModelsMixin, RewardsMixin, TasksMixin, StockMixin, TitleDateMixin, RememberMixin, TagMixin, DeviceMixin, SheetMixin, CarMixin, HowMixin) {
   constructor({ home = {}, app = {} } = {}) {
     super(fakeApi());
     this._home = { meds: [], routines: [], bills: [], maint: [], checks: {}, people: [ANA, DAVI], caregivers: [], gerencia: { ligado: false, contas: [] }, score: null, ...home };
@@ -104,7 +104,7 @@ describe("Novo › Remédio: Aviso no celular", () => {
     return text(app._renderKindForm());
   };
   it("1.117.2: no switch here, whatever Mais › Avisos says (the alert follows Mais › Avisos)", () => {
-    for (const alerts of [undefined, { late: 60 }, { late: 0 }]) assert.doesNotMatch(formText(new App(alerts ? { app: { alerts } } : {})), /Aviso no celular|Na hora/);
+    for (const alertList of [undefined, { late: 60 }, { late: 0 }]) assert.doesNotMatch(formText(new App(alertList ? { app: { alerts: alertList } } : {})), /Aviso no celular|Na hora/);
   });
   it("Avisar no celular off in Mais › Avisos: no alert to turn on here", () => {
     const t = formText(new App({ app: { alerts: { meds: false } } }));
@@ -164,14 +164,14 @@ describe("Placar › Lembrete diário: who gets it (the people, never a device)"
     assert.equal(app._app_.score.remind_to, null, "everyone again: saved as everyone (a new player gets it too)");
   });
   it("no site, quem não recebe os avisos liga em A sua conta: nada manda ao Home Assistant", (t) => {
-    const ninguem = { home: { people: [ANA, { ...DAVI, phone: false, reach: false }] } };
+    const nobody = { home: { people: [ANA, { ...DAVI, phone: false, reach: false }] } };
     t.after(noSite({ base: "site" }));
-    const ditos = [new App()._renderScoreRemind(s), new App({ home: { people: [] } })._renderScoreRemind(s), new App(ninguem)._renderAlertsPanel("aviso")].map(text);
-    assert.match(ditos[0], /Sem celular para Beto: cada um liga os avisos no próprio aparelho, em A sua conta\./);
-    assert.match(ditos[1], /Nenhum aparelho seu recebe avisos\. Na lista de módulos, toque em A sua conta e ligue\.$/);
-    assert.match(ditos[2], /Nenhum aparelho seu recebe avisos\./);
+    const spokenList = [new App()._renderScoreRemind(s), new App({ home: { people: [] } })._renderScoreRemind(s), new App(nobody)._renderAlertsPanel("aviso")].map(text);
+    assert.match(spokenList[0], /Sem celular para Beto: cada um liga os avisos no próprio aparelho, em A sua conta\./);
+    assert.match(spokenList[1], /Nenhum aparelho seu recebe avisos\. Na lista de módulos, toque em A sua conta e ligue\.$/);
+    assert.match(spokenList[2], /Nenhum aparelho seu recebe avisos\./);
     assert.match(text(new App({ home: { people: [{ ...DAVI, phone: false, reach: false }] } })._renderAlertsPanel()), /Ninguém da casa ligou os avisos\./);
-    assert.doesNotMatch(ditos.join(" "), /Home Assistant/);
+    assert.doesNotMatch(spokenList.join(" "), /Home Assistant/);
   });
   it("Testar off without my phone says why: Home Assistant", () => {
     assert.match(render(new App({ home: { people: [] } })._renderScoreRemind(s)).html, /remind-test" disabled[\s\S]*test-why[\s\S]*Nenhum celular ligado a você no Home Assistant\./);
@@ -182,21 +182,21 @@ describe("Placar › Lembrete diário: who gets it (the people, never a device)"
 describe("Mais › Avisos: the people, never a device (1.54.0)", () => {
   const MIMI = { name: "Mimi", person: null, pet: true, phone: false, care: "Ana", reach: true };
   const LIA = { name: "Lia", person: "person.lia", pet: false, phone: false, care: null, reach: false };
-  const panel = (home = {}, app = {}, parte) => new App({ home: { people: [ANA, DAVI, LIA, MIMI], ...home }, app })._renderAlertsPanel(parte);
+  const panel = (home = {}, app = {}, part) => new App({ home: { people: [ANA, DAVI, LIA, MIMI], ...home }, app })._renderAlertsPanel(part);
   it("each person by name; one without a phone: who gets theirs (Quem cuida or a person with a phone)", () => {
     const view = panel();
     const t = text(view);
     assert.doesNotMatch(t, /Celular d[ao]|mobile_app|Automático/);
     // O resumo diz para onde vai (Quem cuida está vazio: ninguém recebe os da Lia); as escolhas, na janela dela
     assert.match(t, /Ana Avisa no próprio celular .*Lia Sem celular para avisar .*Mimi Pet · Avisa no celular de Ana$/);
-    const janela = (nome) => {
+    const dialog = (name) => {
       const app = new App({ home: { people: [ANA, DAVI, LIA, MIMI] } });
-      app._openPessoaEdit(app._home.people.find((p) => p.name === nome));
-      return text(app._renderPessoaSheet());
+      app._openPersonEdit(app._home.people.find((p) => p.name === name));
+      return text(app._renderPersonSheet());
     };
-    assert.match(janela("Lia"), /Avisos no celular Quem cuida A Ana D Davi Quem cuida está vazio\. Escolha uma pessoa aqui ou em Configurações › Opções\. Cor/, "no phone gets hers yet: no test");
-    assert.match(janela("Mimi"), /Avisos no celular Quem cuida A Ana D Davi Testar no celular de Ana Cor/, "the pet: tested on the phone of Ana");
-    assert.match(janela("Davi"), /Avisos no celular Testar no celular de Davi Cor/, "a person with a phone: nothing to choose");
+    assert.match(dialog("Lia"), /Avisos no celular Quem cuida A Ana D Davi Quem cuida está vazio\. Escolha uma pessoa aqui ou em Configurações › Opções\. Cor/, "no phone gets hers yet: no test");
+    assert.match(dialog("Mimi"), /Avisos no celular Quem cuida A Ana D Davi Testar no celular de Ana Cor/, "the pet: tested on the phone of Ana");
+    assert.match(dialog("Davi"), /Avisos no celular Testar no celular de Davi Cor/, "a person with a phone: nothing to choose");
   });
   it("Quem cuida: the people with a phone", () => {
     const t = text(panel({}, { alerts: { caregivers: ["Ana"] } }, "aviso"));

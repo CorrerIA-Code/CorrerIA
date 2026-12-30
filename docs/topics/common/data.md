@@ -2,7 +2,7 @@
 
 ## Dados
 
-Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup são de todos. **Baixar banco**, **Importar**, **Ver backups**, **Versões anteriores** e **Começar do zero** aparecem só para quem administra o Home Assistant.
+Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup são de todos. **Baixar banco de dados**, **Importar**, **Ver backups**, **Versões anteriores** e **Começar do zero** aparecem só para quem administra o Home Assistant.
 
 ### Exportar
 
@@ -15,7 +15,7 @@ Não vão a Memória da IA, que é de todos os módulos, nem a ronda que está n
 ###### Só: ResolvIA
 - **Planilha (CSV)**: uma linha por item, com lista, situação, prazo, notas, repetição e pontos. Abre direto no Excel.
 - **Dados completos (JSON)**: o mesmo conteúdo do `resolvia.json` do ZIP.
-- **Tudo (ZIP)**: `resolvia.json`, com todas as listas e itens (prazo, notas, concluídos), os ajustes, desde quando cada item está na lista e o histórico dos **Gráficos**; `resolvia.csv`; uma pasta `listas`, com um arquivo de texto por lista (marcado `[x]` quando concluído); e um `README.txt`.
+- **Tudo (ZIP)**: `resolvia.json`, com todas as listas e itens (prazo, notas, concluídos), as configurações, desde quando cada item está na lista e o histórico dos **Gráficos**; `resolvia.csv`; uma pasta `listas`, com um arquivo de texto por lista (marcado `[x]` quando concluído); e um `README.txt`.
 ###### Só: CronologIA
 - **Tudo (ZIP)**: os dados do {{nome}} (`cronologia.json`), os eventos de cada calendário em .ics (do último ano aos próximos 13 meses) e, para o Excel, `eventos.csv` e `pontos.csv`.
 - **Eventos (CSV)** e **Dados completos (JSON)**.
@@ -52,7 +52,7 @@ As chaves das Integrações não vão junto.
 As chaves do TMDB e do IGDB, as sessões das lojas, a Biblioteca e os preços não vão junto.
 ###### Em todos
 
-**Baixar banco**: uma cópia do banco de dados (SQLite), para consultar. O Importar não lê esse arquivo. Veja **O banco de dados**, abaixo.
+**Baixar banco de dados**: uma cópia do banco de dados (SQLite), para consultar. O Importar não lê esse arquivo. Veja **O banco de dados**, abaixo.
 
 ### Backup na pasta share
 
@@ -78,7 +78,7 @@ As chaves do TMDB e do IGDB, as sessões das lojas, a Biblioteca e os preços n�
 As cópias de antes de importar ou restaurar e os `.zip` que você pôs na pasta não são apagados.
 ###### Só: EconomIA
 
-O backup leva a lista, o perfil, os ajustes e a última busca. As chaves das integrações ficam de fora.
+O backup leva a lista, o perfil, as configurações e a última busca. As chaves das integrações ficam de fora.
 ###### Só: CorrerIA, OdisseIA, MemorIA, EconomIA
 
 Quem não preencheu nada não ganha backup sozinho.
@@ -118,7 +118,7 @@ Em **Mais › Configurações › Dados › Apagados**: os itens, os bens, os co
 ###### Só: ResolvIA
 Escolha um `.zip` ou `.json` exportado pelo ResolvIA, até 500 MB. O arquivo de outro programa é recusado, sem mudar nada.
 
-- Os ajustes do {{nome}} (nomes, cores, ícones, listas ocultas, repetições, pontos, cômodos, equipamentos e quem faz) passam a ser os do arquivo. O histórico dos **Gráficos** também, até o dia do arquivo; dali em diante, vale o que já estava aqui.
+- As configurações do {{nome}} (nomes, cores, ícones, listas ocultas, repetições, pontos, cômodos, equipamentos e quem faz) passam a ser as do arquivo. O histórico dos **Gráficos** também, até o dia do arquivo; dali em diante, vale o que já estava aqui.
 - Os itens **pendentes** que não estiverem nas listas voltam, com prazo, observações e o tempo que já estavam na lista. O {{nome}} compara o nome e o prazo e conta quantos há de cada, para não duplicar. Os concluídos ficam só no arquivo.
 - As listas são encontradas pelo nome. A que não existir aparece no aviso («Lista não encontrada»): crie a lista e importe de novo.
 - A lista que não aceita itens novos, ou só aceita prazo sem horário, recebe o que for possível.
@@ -140,7 +140,7 @@ Traz de volta um `.zip` ou `.json` exportado pelo GerencIA.
 ###### Só: InventarIA
 Traz de volta um `.zip` de backup ou um `.json`, do computador ou do celular. O que veio no arquivo e estava desligado aqui, como os consumíveis ou os anexos, o {{nome}} liga e avisa.
 ###### Só: EconomIA
-Escolha o `.json` ou a planilha (Excel) do Exportar. O `.json` traz tudo de volta: itens repetidos não duplicam, as datas de compra novas entram, e o perfil só entra para quem ainda não tem um. Para levar também os ajustes e os preços, use o **Backup**.
+Escolha o `.json` ou a planilha (Excel) do Exportar. O `.json` traz tudo de volta: itens repetidos não duplicam, as datas de compra novas entram, e o perfil só entra para quem ainda não tem um. Para levar também as configurações e os preços, use o **Backup**.
 ###### Só: OdisseIA
 Escolha o arquivo de um Exportar ou de um backup, até 90 MB. Ele troca tudo o que há agora. Se o arquivo não serve, o erro diz o porquê e o próximo passo.
 
@@ -156,7 +156,7 @@ O {{nome}} guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de i
 Antes de limpar a lista, o {{nome}} também guarda uma cópia.
 ###### Só: ResolvIA
 
-Restaurar volta os ajustes e as repetições; os itens das listas não mudam.
+Restaurar volta as configurações e as repetições; os itens das listas não mudam.
 ###### Só: CronologIA
 
 A cópia de antes guarda também os anexos. Sem espaço no disco para ela, o {{nome}} avisa e não muda nada.
@@ -196,7 +196,7 @@ O Começar do zero funciona também com o arquivo estragado: o antigo fica numa 
 ###### Só: CorrerIA
 As conversas, as rondas e o Uso da IA ficam num banco SQLite, o `/data/correria.db`. As configurações ficam em `/data/config.json`. Tudo entra no backup do Home Assistant.
 ###### Só: ResolvIA
-As tarefas continuam nas listas do Home Assistant. O que o {{nome}} guarda fica num banco SQLite, o `/data/resolvia.db`, que entra no backup do Home Assistant: o nome, a cor e o ícone de cada lista, os ajustes, as repetições, o que o {{nome}} guarda de cada tarefa (os pontos, os cômodos, os equipamentos, quem faz e desde quando ela está na lista), os Apagados, o histórico dos Gráficos e o Uso da IA. Os anexos (`/data/fotos`), as versões anteriores (`/data/versoes`) e as chaves ficam em arquivos à parte, que também entram.
+As tarefas continuam nas listas do Home Assistant. O que o {{nome}} guarda fica num banco SQLite, o `/data/resolvia.db`, que entra no backup do Home Assistant: o nome, a cor e o ícone de cada lista, as configurações, as repetições, o que o {{nome}} guarda de cada tarefa (os pontos, os cômodos, os equipamentos, quem faz e desde quando ela está na lista), os Apagados, o histórico dos Gráficos e o Uso da IA. Os anexos (`/data/fotos`), as versões anteriores (`/data/versoes`) e as chaves ficam em arquivos à parte, que também entram.
 ###### Só: CronologIA
 Os eventos ficam nos próprios calendários (no Home Assistant, no Google, no Outlook…). O que o {{nome}} guarda fica num banco SQLite, o `/data/cronologia.db`, que entra no backup do Home Assistant:
 
@@ -206,7 +206,7 @@ Os eventos ficam nos próprios calendários (no Home Assistant, no Google, no Ou
 
 O histórico das manutenções fica no próprio evento. O modo do calendário (mês, semana…) é de cada aparelho. Os anexos (`/data/anexos` e, os dos Apagados, `/data/apagados`), as versões anteriores (`/data/versoes`) e as chaves ficam em arquivos à parte, que também entram no backup.
 ###### Só: MemorIA
-Os blocos, as folhas, os ajustes, os apagados, as versões de cada folha, o histórico dos Gráficos e o Uso da IA ficam num banco SQLite, o `/data/memoria.db`, que entra no backup do Home Assistant. As fotos (`/data/fotos`), as versões anteriores (`/data/versoes`) e as chaves ficam em arquivos à parte, que também entram.
+Os blocos, as folhas, as configurações, os apagados, as versões de cada folha, o histórico dos Gráficos e o Uso da IA ficam num banco SQLite, o `/data/memoria.db`, que entra no backup do Home Assistant. As fotos (`/data/fotos`), as versões anteriores (`/data/versoes`) e as chaves ficam em arquivos à parte, que também entram.
 
 - **Limites**: até 200 blocos (contando os arquivados), 50 categorias e 20 mil folhas. No limite, o aviso diz o que apagar para criar outro.
 - **Vários aparelhos**: tudo aparece na hora em todos. Duas pessoas podem escrever na mesma folha: o que cada uma mudou em linhas diferentes se junta. Na mesma linha, ficam as duas versões: a sua vira uma folha nova. Se alguém apagar a folha em que você está escrevendo, o que você escreveu vira uma folha nova.
@@ -229,7 +229,7 @@ Tudo fica num banco SQLite, o `/data/odisseia.db`, que entra no backup do Home A
 ###### Em todos
 
 - **A cópia do dia**: uma vez por dia, o {{nome}} guarda uma cópia do banco ao lado (`/data/{{banco}}-copia.db`). Se o banco estragar, o que não abrir volta dela.
-- **Baixar banco**, em **Exportar**: uma cópia para abrir num programa como o DB Browser for SQLite, que é grátis. O Excel e o Power BI abrem com o driver ODBC do SQLite. Use as visões, que já têm as colunas com nome. Mudar esse arquivo não muda nada no {{nome}}.
+- **Baixar banco de dados**, em **Exportar**: uma cópia para abrir num programa como o DB Browser for SQLite, que é grátis. O Excel e o Power BI abrem com o driver ODBC do SQLite. Use as visões, que já têm as colunas com nome. Mudar esse arquivo não muda nada no {{nome}}.
 ###### Só: CorrerIA
   - As visões: `v_conversas`, `v_mensagens`, `v_mensagens_do_whatsapp`, `v_mensagens_do_telegram`, `v_registro`, `v_rondas`, `v_paginas`, `v_radios`, `v_uso_ia` e `v_custo_ia`. O arquivo leva as conversas de todos; as configurações e as chaves não vão.
 ###### Só: ResolvIA
@@ -281,7 +281,7 @@ Tudo fica num banco SQLite, o `/data/odisseia.db`, que entra no backup do Home A
 - **Ficam** os compromissos que você criou fora do {{nome}}, mesmo nesses calendários, os calendários escondidos e os que não deixam o {{nome}} apagar, as pessoas, os deméritos e as preferências.
 - Restaurar a cópia cria esses eventos de novo; os que já estão lá não se repetem. Se um calendário não deixar apagar algum, a tela diz qual ficou.
 ###### Só: MemorIA
-- **Saem** os blocos e as folhas. **Ficam** as categorias, os horários e os ajustes.
+- **Saem** os blocos e as folhas. **Ficam** as categorias, os horários e as configurações.
 ###### Só: GerencIA
 - **Saem** os lançamentos, os fixos, os investimentos, os bancos, os benefícios (com as oportunidades deles), a conversa com a IA e as faturas do e-mail que esperavam conferência.
 - **Ficam** os índices, as categorias e as preferências.

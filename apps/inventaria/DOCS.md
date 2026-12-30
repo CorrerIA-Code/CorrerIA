@@ -66,7 +66,7 @@ A etiqueta do patrimônio, o **Procurar** e o **Resumo**: o mais valioso, o maio
 Estes só informam ou lembram:
 
 - **Pilhas fracas**: os itens ligados a um aparelho com a bateria em 20% ou menos, com o tipo da pilha. O carrinho põe a pilha na lista do EconomIA. Um item sem o tipo da pilha, ou de bateria recarregável, não aparece.
-- **Garantias vencendo**: as que acabam nos próximos 30 dias. **Dá para devolver**: o que veio pela internet e está nos 7 dias. **Bilhetes para emitir**: o que foi comprado num cartão com garantia a mais e está sem o bilhete.
+- **Garantias vencendo**: as que acabam nos próximos 30 dias. **Dá para devolver**: o que veio pela internet e está no prazo de desistir da compra. **Bilhetes para emitir**: o que foi comprado num cartão com garantia a mais e está sem o bilhete.
 - **Cômodos**, **Bens** e **Últimos cadastros**.
 
 Se um cartão não carregou, ele traz o **Tentar de novo**. Quando a conexão volta, carrega sozinho.
@@ -289,12 +289,12 @@ Ligue **Controlar garantia** em **Mais › Configurações › Opções › Gara
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/devolver.webp" width="260" alt="Comprei pela internet"></p>
 
-O que foi comprado pela internet ou pelo telefone pode ser devolvido sem motivo em **7 dias**, contados do dia em que chegou, com o dinheiro de volta (Código de Defesa do Consumidor, art. 49). O dia da chegada não conta: chegou em 26/12, dá para devolver até 02/01.
+O que foi comprado pela internet ou pelo telefone pode ser devolvido sem motivo, com o dinheiro de volta (Código de Defesa do Consumidor, art. 49). O prazo conta do dia em que chegou, sem esse dia, e a ficha mostra até quando vai.
 
 1. No item, abra **Comprei pela internet** e diga o dia em que chegou.
 2. A ficha mostra **Devolver até**, e o Agora ganha o cartão **Dá para devolver**.
 
-- Passados os 7 dias, a ficha mostra **Reclamar de defeito até**: 90 dias para um produto durável (art. 26). Com a **Garantia até** preenchida, os 90 dias contam depois dela, porque a garantia da loja soma com a da lei (art. 50). Se o termo diz que os 90 dias já estão dentro dela, vale a data do termo.
+- Passado o prazo de devolver, a ficha mostra **Reclamar de defeito até**: o prazo da lei para um produto durável (art. 26). Com a **Garantia até** preenchida, ele conta depois dela, porque a garantia da loja soma com a da lei (art. 50). Se o termo diz que o prazo da lei já está dentro dela, vale a data do termo.
 - **Avisar o prazo de devolver** (desligado de início) manda uma mensagem quando faltam 2 dias, no mesmo **Horário** e para as mesmas pessoas do aviso da garantia.
 - Na loja física, a troca de um produto sem defeito depende da regra da loja.
 - Os prazos vêm da tabela **Prazos do Código do Consumidor**, que o InventarIA busca todo dia. O dia e a fonte ficam em **Mais › Configurações › Dados › Tabelas**, com o **Atualizar agora**.
@@ -896,7 +896,7 @@ actions:
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/icons/database.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Dados
 
-Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup são de todos. **Baixar banco**, **Importar**, **Ver backups**, **Versões anteriores** e **Começar do zero** aparecem só para quem administra o Home Assistant.
+Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup são de todos. **Baixar banco de dados**, **Importar**, **Ver backups**, **Versões anteriores** e **Começar do zero** aparecem só para quem administra o Home Assistant.
 
 ### Exportar
 
@@ -908,7 +908,7 @@ Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup sã
 
 As chaves das Integrações não vão junto: em outro Home Assistant, cole cada uma de novo.
 
-**Baixar banco**: uma cópia do banco de dados (SQLite), para consultar. O Importar não lê esse arquivo. Veja **O banco de dados**, abaixo.
+**Baixar banco de dados**: uma cópia do banco de dados (SQLite), para consultar. O Importar não lê esse arquivo. Veja **O banco de dados**, abaixo.
 
 ### Backup na pasta share
 
@@ -963,7 +963,7 @@ Tudo fica na pasta de dados do InventarIA, que entra no backup do Home Assistant
 **O IMEI, o número de série e o telefone não ficam guardados.** O InventarIA tira esses números do nome, dos detalhes, da zona e da observação ao salvar e avisa: «Tirei o IMEI do nome.» Vale para o que você digita, para a nota fiscal, para a IA e para o CorrerIA. O que já estava gravado fica como está até você mexer naquele campo, mas não vai para os outros módulos.
 
 - **A cópia do dia**: uma vez por dia, o InventarIA guarda uma cópia do banco ao lado (`/data/inventaria-copia.db`). Se o banco estragar, o que não abrir volta dela.
-- **Baixar banco**, em **Exportar**: uma cópia para abrir num programa como o DB Browser for SQLite, que é grátis. O Excel e o Power BI abrem com o driver ODBC do SQLite. Use as visões, que já têm as colunas com nome. Mudar esse arquivo não muda nada no InventarIA.
+- **Baixar banco de dados**, em **Exportar**: uma cópia para abrir num programa como o DB Browser for SQLite, que é grátis. O Excel e o Power BI abrem com o driver ODBC do SQLite. Use as visões, que já têm as colunas com nome. Mudar esse arquivo não muda nada no InventarIA.
   - As visões: `v_itens`, `v_bens`, `v_consumiveis`, `v_vendidos`, `v_comodos`, `v_novidades`, `v_precos_de_usados` e `v_uso_ia`.
 - **Os arquivos de antes do banco**: em quem já usava o InventarIA sem o banco de dados, a primeira abertura passa tudo para ele. Os arquivos de antes ficam em `/data/antes-do-sqlite`, e o InventarIA nunca os apaga. Se algo não bater (falta de espaço, por exemplo), o InventarIA continua com os arquivos de antes, avisa na aba **Dados** e tenta de novo quando reiniciar.
 - **Voltar a uma versão do InventarIA sem o banco**: antes, toque em **Baixar ZIP**. Na versão antiga, use o **Importar** com esse arquivo. Ao atualizar de novo, vale o que foi usado por último, e o outro fica em **Versões anteriores**.

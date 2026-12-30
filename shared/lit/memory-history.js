@@ -1,6 +1,6 @@
 // O histórico na memória: a janela de um app aberta dentro de outro não põe entradas no Voltar do celular.
 
-const copia = (s) => {
+const backup = (s) => {
   if (s == null) return null;
   try {
     return structuredClone(s);
@@ -15,43 +15,43 @@ const copia = (s) => {
  * como estava. Para a página que é só a janela: o app continua voltando da janela de dentro para a de baixo, fechando a
  * caixa de seleção e a câmera, sem pôr nenhuma entrada no histórico do navegador. Devolve {pos, tamanho}.
  */
-export function historicoNaMemoria(win = window) {
+export function historyInMemory(win = window) {
   const h = win.history;
   if (h.__naMemoria) return h.__naMemoria;
-  const pilha = [copia(h.state)];
+  const battery = [backup(h.state)];
   let i = 0;
-  const avisa = () => {
-    const state = copia(pilha[i]);
+  const notifies = () => {
+    const state = backup(battery[i]);
     setTimeout(() => {
       const Ev = win.PopStateEvent;
       win.dispatchEvent(typeof Ev === "function" ? new Ev("popstate", { state }) : Object.assign(new win.Event("popstate"), { state }));
     }, 0);
   };
-  const ir = (n) => {
+  const goTo = (n) => {
     const j = i + n;
-    if (!n || j < 0 || j >= pilha.length) return; // como o navegador: fora da pilha, nada
+    if (!n || j < 0 || j >= battery.length) return; // como o navegador: fora da pilha, nada
     i = j;
-    avisa();
+    notifies();
   };
   const api = {
     get pos() {
       return i;
     },
     get tamanho() {
-      return pilha.length;
+      return battery.length;
     },
   };
-  Object.defineProperty(h, "state", { configurable: true, get: () => copia(pilha[i]) });
+  Object.defineProperty(h, "state", { configurable: true, get: () => backup(battery[i]) });
   h.pushState = (state) => {
-    pilha.splice(i + 1, pilha.length, copia(state));
-    i = pilha.length - 1;
+    battery.splice(i + 1, battery.length, backup(state));
+    i = battery.length - 1;
   };
   h.replaceState = (state) => {
-    pilha[i] = copia(state);
+    battery[i] = backup(state);
   };
-  h.back = () => ir(-1);
-  h.forward = () => ir(1);
-  h.go = (n = 0) => ir(Number(n) || 0);
+  h.back = () => goTo(-1);
+  h.forward = () => goTo(1);
+  h.go = (n = 0) => goTo(Number(n) || 0);
   h.__naMemoria = api;
   return api;
 }

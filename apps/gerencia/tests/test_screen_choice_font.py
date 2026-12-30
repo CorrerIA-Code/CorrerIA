@@ -5,61 +5,61 @@ import os
 import unittest
 
 from tests import test_screen_heights as A
-from tests.screen_base import Tela, base, BANCOS
-from tests.test_screen_cash import NET, PADARIA
+from tests.screen_base import Screen, base, BANKS
+from tests.test_screen_cash import NET, BAKERY
 from tests.test_screen_invest import INVS
 
-LETRA = "14px"
-ESCOLHAS = ":is(.seg:not(.bc-abas) > button, .chips:not(.rola) > .chip)"  # Também as grades de botões (.chips)
-MEDIR = """(sel) => [...document.querySelectorAll(sel)].filter(e => e.offsetParent && e.textContent.trim())
+FONT = "14px"
+CHOICES = ":is(.seg:not(.bc-abas) > button, .chips:not(.rola) > .chip)"  # Também as grades de botões (.chips)
+MEASURE_IT = """(sel) => [...document.querySelectorAll(sel)].filter(e => e.offsetParent && e.textContent.trim())
   .map(e => { const s = getComputedStyle(e); return [s.fontSize, e.scrollWidth > e.clientWidth + 1, e.closest('.seg, .chips').className + ' ' + e.textContent.replace(/\\s+/g, ' ').trim().slice(0, 24), e.classList.contains('sc-sem-ic') || [...e.querySelectorAll('svg')].some(i => !i.getClientRects().length)]; })"""
-LINHAS = """(sel) => [...document.querySelectorAll(sel)].filter(g => g.offsetParent)
+ROWS = """(sel) => [...document.querySelectorAll(sel)].filter(g => g.offsetParent)
   .map(g => new Set([...g.children].filter(b => b.offsetParent).map(b => Math.round(b.getBoundingClientRect().top))).size)"""
 
 
-class TestLetraDasEscolhas(A.TestAlturas):
-    """As telas do TestAlturas (as quatro abas de Configurações, as de Mais, as três abas e os formulários), conferidas pela
+class TestChoiceLetters(A.TestHeights):
+    """As telas do TestHeights (as quatro abas de Configurações, as de Mais, as três abas e os formulários), conferidas pela
     letra das escolhas: 14 px em todas, nada passando da borda do botão."""
 
-    def fora(self, onde, dentro="body", vazio=False):
+    def outside(self, where, inside="body", empty=False):
         self.pg.evaluate("() => window.semCorte && window.semCorte.conferir(document)")  # depois de o no-clipping.js resolver o que não cabe
-        ms = self.pg.evaluate(MEDIR, f"{dentro} {ESCOLHAS}")
-        return [x for x in ms if x[0] != LETRA or x[1] or x[3]]  # Nem sem o ícone
+        ms = self.pg.evaluate(MEASURE_IT, f"{inside} {CHOICES}")
+        return [x for x in ms if x[0] != FONT or x[1] or x[3]]  # Nem sem o ícone
 
-    def conferir(self, onde, dentro="body", vazio=False):
-        self.__dict__.setdefault("ruins", []).extend([onde, *x] for x in self.fora(onde, dentro, vazio))
+    def check(self, where, inside="body", empty=False):
+        self.__dict__.setdefault("ruins", []).extend([where, *x] for x in self.outside(where, inside, empty))
 
-    def todas(self):
+    def every_one(self):
         """Todas as telas e, no fim, a lista das escolhas fora (de uma vez, para ver tudo o que falta)."""
-        super().todas()
-        self.assertEqual(self.__dict__.get("ruins", []), [], f"as escolhas em {LETRA}, sem passar da borda")
+        super().every_one()
+        self.assertEqual(self.__dict__.get("ruins", []), [], f"as escolhas em {FONT}, sem passar da borda")
 
 
-class TestAgruparPor(Tela):
+class TestGroupBy(Screen):
     """O Agrupar por do Investimentos (Banco, De quem, Vencimento, Nenhum) e o do Caixa (Data, Categoria, Conta, Situação,
     Nenhum): no celular em duas linhas e cada botão em 14 px; no computador, numa linha só."""
 
-    def medir(self, largura, ui):
-        self.pg.set_viewport_size({"width": largura, "height": 860})
-        self.addCleanup(lambda: self.pg.set_viewport_size({"width": self.LARGURA, "height": self.ALTURA}))
-        self.abrir(base(bancos=BANCOS, investimentos=INVS, lancamentos=[PADARIA, NET]), ui=ui)
+    def measure(self, width, ui):
+        self.pg.set_viewport_size({"width": width, "height": 860})
+        self.addCleanup(lambda: self.pg.set_viewport_size({"width": self.WIDTH, "height": self.HEIGHT}))
+        self.open_(base(bancos=BANKS, investimentos=INVS, lancamentos=[BAKERY, NET]), ui=ui)
         self.pg.evaluate("() => window.semCorte && window.semCorte.conferir(document)")
-        letras = self.pg.evaluate(MEDIR, "#app .agrupar-seg > button")
+        letters = self.pg.evaluate(MEASURE_IT, "#app .agrupar-seg > button")
         if os.environ.get("GERENCIA_SHOTS"):  # os prints para conferir a olho
             self.pg.locator("#app .agrupar-seg").first.scroll_into_view_if_needed()
-            self.pg.screenshot(path=os.path.join(os.environ["GERENCIA_SHOTS"], f"agrupar-{ui['tab']}-{largura}.png"))
-        return letras, self.pg.evaluate(LINHAS, "#app .agrupar-seg")
+            self.pg.screenshot(path=os.path.join(os.environ["GERENCIA_SHOTS"], f"agrupar-{ui['tab']}-{width}.png"))
+        return letters, self.pg.evaluate(ROWS, "#app .agrupar-seg")
 
     def test_investimentos_e_caixa(self):
         # no Investimentos, dois: o dos investimentos (Banco, De quem, Vencimento, Nenhum) e o dos bancos (Banco, De quem, Tipo, Liquidez)
         for ui, n in (({"tab": "investimentos"}, 8), ({"tab": "caixa"}, 5)):
-            for largura, linhas in ((390, 2), (320, None), (1280, 1)):
-                with self.subTest(aba=ui["tab"], largura=largura):
-                    letras, ls = self.medir(largura, ui)
-                    self.assertEqual(len(letras), n, "as opções à vista")
-                    self.assertEqual([x for x in letras if x[0] != LETRA or x[1]], [], "todas em 14 px, sem passar da borda")
-                    if linhas:
-                        self.assertEqual(set(ls), {linhas}, "duas linhas no celular, uma no computador")
+            for width, rows in ((390, 2), (320, None), (1280, 1)):
+                with self.subTest(aba=ui["tab"], largura=width):
+                    letters, ls = self.measure(width, ui)
+                    self.assertEqual(len(letters), n, "as opções à vista")
+                    self.assertEqual([x for x in letters if x[0] != FONT or x[1]], [], "todas em 14 px, sem passar da borda")
+                    if rows:
+                        self.assertEqual(set(ls), {rows}, "duas linhas no celular, uma no computador")
                     else:
                         self.assertGreaterEqual(min(ls), 2)
 

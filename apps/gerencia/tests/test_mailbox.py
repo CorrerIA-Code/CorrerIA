@@ -11,226 +11,226 @@ import unittest
 import unittest.mock as mock
 
 from tests import test_emails as T
-from tests.fake_imap import ImapFalso, mensagem
+from tests.fake_imap import FakeImap, message
 
 S = T.S
 from integrations import mailbox as C  # noqa: E402
 
-SENHA = "abcd efgh ijkl mnop"
+PASSWORD = "abcd efgh ijkl mnop"
 
 
-class Falso(unittest.TestCase):
+class Fake(unittest.TestCase):
     def setUp(self):
-        self.imap = ImapFalso()
-        self.addCleanup(self.imap.fechar)
-        self.registro = []
+        self.imap = FakeImap()
+        self.addCleanup(self.imap.close)
+        self.log = []
 
-    def conectar(self, servidor):
-        self.servidor = servidor
-        return imaplib.IMAP4("127.0.0.1", self.imap.porta, timeout=5)
+    def connect(self, server):
+        self.server = server
+        return imaplib.IMAP4("127.0.0.1", self.imap.port, timeout=5)
 
-    def caixas(self, arq):
-        def gravar(t):
-            with open(arq, "w", encoding="utf-8") as f:
+    def speakers(self, file):
+        def write(t):
+            with open(file, "w", encoding="utf-8") as f:
                 f.write(t)
-        return C.Caixas(arq, gravar, lambda *a: self.registro.append(" ".join(map(str, a))), self.conectar)
+        return C.Mailboxes(file, write, lambda *a: self.log.append(" ".join(map(str, a))), self.connect)
 
 
-class TestCaixas(Falso):
+class TestBoxes(Fake):
     def setUp(self):
         super().setUp()
         d = tempfile.TemporaryDirectory()
         self.addCleanup(d.cleanup)
-        self.arq = os.path.join(d.name, "caixa_email.json")
-        self.x = self.caixas(self.arq)
+        self.file = os.path.join(d.name, "caixa_email.json")
+        self.x = self.speakers(self.file)
 
-    def ligar(self, **k):
-        return self.x.ligar(dict({"email": "Ana@Exemplo.com", "senha": SENHA, "servidor": "imap.exemplo.com"}, **k))
+    def enable(self, **k):
+        return self.x.enable(dict({"email": "Ana@Exemplo.com", "senha": PASSWORD, "servidor": "imap.exemplo.com"}, **k))
 
     def test_liga_e_a_tela_nao_ve_a_senha(self):
-        self.imap.caixa = {3: mensagem(), 9: mensagem()}
-        cid = self.ligar()
-        self.assertEqual(self.x.publico(), [{"id": cid, "nome": "ana@exemplo.com", "ok": True, "recusada": False, "servidor": "imap.exemplo.com", "erro": ""}])
-        c = self.x.conta(cid)
+        self.imap.box = {3: message(), 9: message()}
+        cid = self.enable()
+        self.assertEqual(self.x.public_item(), [{"id": cid, "nome": "ana@exemplo.com", "ok": True, "recusada": False, "servidor": "imap.exemplo.com", "erro": ""}])
+        c = self.x.account(cid)
         self.assertEqual((c["senha"], c["servidor"], c["ultimo"], c["validade"]), ("abcdefghijklmnop", "imap.exemplo.com", 9, 7), "a senha do Google sem os espaços; começa do mais novo")
-        self.assertTrue(self.x.tem(cid) and not self.x.tem("imap-ana") and not self.x.tem(None))
-        self.imap.senha = "outra senha"
-        self.assertEqual(self.ligar(senha="outra senha", servidor=""), cid, "o mesmo e-mail troca a senha, no servidor de antes")
-        self.assertEqual(len(self.x.contas()), 1)
-        self.x.tirar(cid)
-        self.assertEqual(self.x.publico(), [])
-        with self.assertRaisesRegex(C.Erro, "não está mais aqui"):
-            self.x.tirar(cid)
+        self.assertTrue(self.x.has(cid) and not self.x.has("imap-ana") and not self.x.has(None))
+        self.imap.password = "outra senha"
+        self.assertEqual(self.enable(senha="outra senha", servidor=""), cid, "o mesmo e-mail troca a senha, no servidor de antes")
+        self.assertEqual(len(self.x.accounts()), 1)
+        self.x.remove(cid)
+        self.assertEqual(self.x.public_item(), [])
+        with self.assertRaisesRegex(C.Err, "não está mais aqui"):
+            self.x.remove(cid)
 
     def test_o_servidor_dos_conhecidos(self):
         self.imap.email = "ana@gmail.com"
-        self.ligar(email="ana@gmail.com", servidor="")
-        self.assertEqual(self.servidor, "imap.gmail.com")
+        self.enable(email="ana@gmail.com", servidor="")
+        self.assertEqual(self.server, "imap.gmail.com")
 
     def test_o_que_nao_vale(self):
-        for k, frase in (({"email": "ana"}, "Escreva o e-mail inteiro"), ({"email": "ana@hotmail.com", "servidor": ""}, "O Outlook não aceita senha"), ({"email": "ana@outlook.com.br", "servidor": "outlook.office365.com"}, "como o Gmail, e ligue"),
+        for k, sentence in (({"email": "ana"}, "Escreva o e-mail inteiro"), ({"email": "ana@hotmail.com", "servidor": ""}, "O Outlook não deixa o GerencIA entrar com senha"), ({"email": "ana@outlook.com.br", "servidor": "outlook.office365.com"}, "como o Gmail, e ligue"),
                          ({"senha": " "}, "Cole a senha de app"), ({"email": "ana@terra.com.br", "servidor": "", "senha": ""}, "Escreva a senha do e-mail"), ({"servidor": ""}, "Escreva o servidor IMAP"), ({"servidor": "http://x"}, "Escreva o servidor IMAP"),
                          ({"senha": "errada"}, "não foi aceito"), ({"senha": "não"}, "não foi aceito")):
-            with self.assertRaisesRegex(C.Erro, frase):
-                self.ligar(**k)
-        self.imap.sem_caixa = True
-        with self.assertRaisesRegex(C.Erro, "não deixou abrir a caixa"):
-            self.ligar()
-        self.imap.sem_caixa, self.imap.cair_em = False, "LOGIN"
-        with self.assertRaisesRegex(C.Erro, "parou de responder"):
-            self.ligar()
-        self.assertEqual(self.x.contas(), [], "nada disso se guarda")
-        self.imap.cair_em = ""
-        with mock.patch.object(C, "MAX_CONTAS", 0), self.assertRaisesRegex(C.Erro, "São até 0 contas"):
-            self.ligar()
-        with self.assertRaisesRegex(C.Erro, "Não consegui abrir o servidor imap.exemplo.invalid"), mock.patch.object(C.imaplib, "IMAP4_SSL", side_effect=OSError):
-            C.Pasta({"servidor": "imap.exemplo.invalid", "email": "a", "senha": "b"}, C._conectar)
+            with self.assertRaisesRegex(C.Err, sentence):
+                self.enable(**k)
+        self.imap.no_box = True
+        with self.assertRaisesRegex(C.Err, "não deixou abrir a caixa"):
+            self.enable()
+        self.imap.no_box, self.imap.fall_in = False, "LOGIN"
+        with self.assertRaisesRegex(C.Err, "parou de responder"):
+            self.enable()
+        self.assertEqual(self.x.accounts(), [], "nada disso se guarda")
+        self.imap.fall_in = ""
+        with mock.patch.object(C, "MAX_ACCOUNTS", 0), self.assertRaisesRegex(C.Err, "São até 0 contas"):
+            self.enable()
+        with self.assertRaisesRegex(C.Err, "Não consegui abrir o servidor imap.exemplo.invalid"), mock.patch.object(C.imaplib, "IMAP4_SSL", side_effect=OSError):
+            C.Folder({"servidor": "imap.exemplo.invalid", "email": "a", "senha": "b"}, C._connect)
 
     def test_so_o_que_chegou_e_so_com_pdf(self):
-        self.imap.caixa = {1: mensagem(pdf=b"%PDF-1")}
-        cid, veio = self.ligar(), []
-        self.assertEqual(self.x.olhar(cid, veio.append), 0, "o de antes de ligar não conta")
-        self.imap.caixa.update({4: mensagem(), 6: mensagem(de="=?UTF-8?Q?L=C3=BAcia?= <lucia@exemplo.com>", assunto="=?UTF-8?B?Q29icmFuw6dh?=", pdf=b"%PDF-6", data="", tipo="octet-stream"),
-                                8: mensagem(pdf=b"%PDF-8", arquivo="fatura de março.pdf")})
-        self.assertEqual(self.x.olhar(cid, veio.append), 2)
-        self.assertEqual([(e["uid"], e["sender"], e["subject"], e["date"]) for e in veio],
+        self.imap.box = {1: message(pdf=b"%PDF-1")}
+        cid, came = self.enable(), []
+        self.assertEqual(self.x.look_at(cid, came.append), 0, "o de antes de ligar não conta")
+        self.imap.box.update({4: message(), 6: message(src="=?UTF-8?Q?L=C3=BAcia?= <lucia@exemplo.com>", subject="=?UTF-8?B?Q29icmFuw6dh?=", pdf=b"%PDF-6", data="", kind="octet-stream"),
+                                8: message(pdf=b"%PDF-8", file="fatura de março.pdf")})
+        self.assertEqual(self.x.look_at(cid, came.append), 2)
+        self.assertEqual([(e["uid"], e["sender"], e["subject"], e["date"]) for e in came],
                          [("6", "Lúcia <lucia@exemplo.com>", "Cobrança", ""), ("8", "Banco Azul <fatura@bancoazul.com.br>", "Sua fatura de novembro", "2026-11-07T08:30:00-03:00")])
-        self.assertEqual(T.E.anexo_pdf(veio[1]["parts"]), ("2", "fatura de março.pdf"))
-        self.assertEqual(self.x.parte(cid, "8", "2"), b"%PDF-8")
-        self.assertEqual(self.x.olhar(cid, veio.append), 0)
-        self.assertFalse([p for p in self.imap.pedidos if p.startswith(("SELECT", "UID STORE", "STORE")) or "BODY[" in p], "nada muda na caixa")
-        self.assertEqual([p for p in self.imap.pedidos if p.startswith("UID FETCH 4")], ["UID FETCH 4 (RFC822.SIZE BODYSTRUCTURE)"], "o sem PDF nem é baixado")
+        self.assertEqual(T.E.pdf_attachment(came[1]["parts"]), ("2", "fatura de março.pdf"))
+        self.assertEqual(self.x.part(cid, "8", "2"), b"%PDF-8")
+        self.assertEqual(self.x.look_at(cid, came.append), 0)
+        self.assertFalse([p for p in self.imap.requests if p.startswith(("SELECT", "UID STORE", "STORE")) or "BODY[" in p], "nada muda na caixa")
+        self.assertEqual([p for p in self.imap.requests if p.startswith("UID FETCH 4")], ["UID FETCH 4 (RFC822.SIZE BODYSTRUCTURE)"], "o sem PDF nem é baixado")
         with mock.patch.object(C, "MAX_BYTES", 10):
-            self.imap.caixa[9] = mensagem(pdf=b"%PDF-9")
-            self.assertEqual(self.x.olhar(cid, veio.append), 0, "grande demais")
-        for parte, uid in (("9", "8"), ("1", "77")):
-            with self.assertRaisesRegex(C.Erro, "não está mais na caixa"):
-                self.x.parte(cid, uid, parte)
-        self.assertTrue(self.x.publico()[0]["ok"], "o e-mail que saiu não é problema da conta")
-        with self.assertRaisesRegex(C.Erro, "não está mais ligada"):
-            self.x.parte("caixa-0", "8", "2")
+            self.imap.box[9] = message(pdf=b"%PDF-9")
+            self.assertEqual(self.x.look_at(cid, came.append), 0, "grande demais")
+        for part, uid in (("9", "8"), ("1", "77")):
+            with self.assertRaisesRegex(C.Err, "não está mais na caixa"):
+                self.x.part(cid, uid, part)
+        self.assertTrue(self.x.public_item()[0]["ok"], "o e-mail que saiu não é problema da conta")
+        with self.assertRaisesRegex(C.Err, "não está mais ligada"):
+            self.x.part("caixa-0", "8", "2")
 
     def test_uma_fatura_com_problema_nao_segura_as_outras(self):
-        cid = self.ligar()
-        self.imap.caixa = {1: mensagem(pdf=b"%PDF-1", assunto="segredo"), 2: mensagem(pdf=b"%PDF-2")}
-        veio = []
+        cid = self.enable()
+        self.imap.box = {1: message(pdf=b"%PDF-1", subject="segredo"), 2: message(pdf=b"%PDF-2")}
+        came = []
 
-        def chegou(ev):
-            veio.append(ev["uid"])
-            if len(veio) == 1:
+        def arrived(ev):
+            came.append(ev["uid"])
+            if len(came) == 1:
                 raise RuntimeError("segredo")
-        self.assertEqual(self.x.olhar(cid, chegou), 2)
-        self.assertEqual((veio, self.x.conta(cid)["ultimo"]), (["1", "2"], 2))
-        self.assertEqual(self.registro, ["E-mail: a fatura que chegou: RuntimeError"], "o registro não leva o assunto")
+        self.assertEqual(self.x.look_at(cid, arrived), 2)
+        self.assertEqual((came, self.x.account(cid)["ultimo"]), (["1", "2"], 2))
+        self.assertEqual(self.log, ["E-mail: a fatura que chegou: RuntimeError"], "o registro não leva o assunto")
 
     def test_a_pasta_que_o_provedor_refez(self):
-        self.imap.caixa = {50: mensagem()}
-        cid, veio = self.ligar(), []
-        self.imap.validade, self.imap.caixa = 8, {1: mensagem(pdf=b"%PDF-1"), 2: mensagem()}
-        self.assertEqual(self.x.olhar(cid, veio.append), 1, "os números recomeçaram: olha os mais novos")
-        self.imap.validade, self.imap.caixa = 9, {}
-        self.assertEqual(self.x.olhar(cid, veio.append), 0)
-        self.assertEqual((self.x.conta(cid)["ultimo"], self.x.conta(cid)["validade"]), (0, 9))
+        self.imap.box = {50: message()}
+        cid, came = self.enable(), []
+        self.imap.validity, self.imap.box = 8, {1: message(pdf=b"%PDF-1"), 2: message()}
+        self.assertEqual(self.x.look_at(cid, came.append), 1, "os números recomeçaram: olha os mais novos")
+        self.imap.validity, self.imap.box = 9, {}
+        self.assertEqual(self.x.look_at(cid, came.append), 0)
+        self.assertEqual((self.x.account(cid)["ultimo"], self.x.account(cid)["validade"]), (0, 9))
 
     def test_senha_que_deixou_de_valer_para_de_tentar(self):
-        cid = self.ligar()
-        self.imap.senha = "trocada"
-        self.x.uma_volta(lambda: True, None)
-        p = self.x.publico()[0]
-        self.assertEqual((p["ok"], p["recusada"], p["erro"]), (False, True, "O e-mail ou a senha não foi aceito. Se o provedor cria senha de app, use essa senha."))
-        n = len(self.imap.pedidos)
-        self.x.uma_volta(lambda: True, None)
-        with self.assertRaisesRegex(C.Erro, "não foi aceito"):
-            self.x.mais_novos(cid, 30)
-        self.assertEqual(len(self.imap.pedidos), n, "não insiste com a senha errada")
-        self.imap.caixa = {5: mensagem(pdf=b"%PDF-5")}
-        self.ligar(senha="trocada")
-        veio = []
-        self.x.uma_volta(lambda: True, veio.append)
-        self.assertEqual(([e["uid"] for e in veio], self.x.publico()[0]["ok"]), (["5"], True), "o que chegou enquanto isso vem")
-        self.assertNotIn("trocada", " ".join(self.registro))
+        cid = self.enable()
+        self.imap.password = "trocada"
+        self.x.one_lap(lambda: True, None)
+        p = self.x.public_item()[0]
+        self.assertEqual((p["ok"], p["recusada"], p["erro"]), (False, True, "O e-mail ou a senha não foi aceito. Se o provedor tiver senha de app, crie uma e use aqui. Se não, use a senha do e-mail."))
+        n = len(self.imap.requests)
+        self.x.one_lap(lambda: True, None)
+        with self.assertRaisesRegex(C.Err, "não foi aceito"):
+            self.x.newest_items(cid, 30)
+        self.assertEqual(len(self.imap.requests), n, "não insiste com a senha errada")
+        self.imap.box = {5: message(pdf=b"%PDF-5")}
+        self.enable(senha="trocada")
+        came = []
+        self.x.one_lap(lambda: True, came.append)
+        self.assertEqual(([e["uid"] for e in came], self.x.public_item()[0]["ok"]), (["5"], True), "o que chegou enquanto isso vem")
+        self.assertNotIn("trocada", " ".join(self.log))
 
     def test_fora_do_ar_volta_sozinho(self):
-        cid = self.ligar()
-        self.imap.cair_em = "UID SEARCH"
-        self.x.uma_volta(lambda: True, None)
-        self.assertIn("parou de responder", self.x.publico()[0]["erro"])
-        self.imap.cair_em = ""
-        self.x.uma_volta(lambda: True, None)
-        self.assertEqual(self.x.publico()[0]["erro"], "")
-        n = len(self.imap.pedidos)
-        self.x.uma_volta(lambda: False, None)
-        self.x.uma_volta(lambda: 1 / 0, None)
-        self.assertEqual(len(self.imap.pedidos), n, "desligada, nem abre")
-        with mock.patch.object(self.x, "olhar", side_effect=RuntimeError("x")):
-            self.x.uma_volta(lambda: True, None)
-        self.assertEqual(self.registro[-1], "E-mail: a caixa de entrada: RuntimeError")
-        self.assertIsNone(self.x._mudar("caixa-0", ultimo=1), cid)
+        cid = self.enable()
+        self.imap.fall_in = "UID SEARCH"
+        self.x.one_lap(lambda: True, None)
+        self.assertIn("parou de responder", self.x.public_item()[0]["erro"])
+        self.imap.fall_in = ""
+        self.x.one_lap(lambda: True, None)
+        self.assertEqual(self.x.public_item()[0]["erro"], "")
+        n = len(self.imap.requests)
+        self.x.one_lap(lambda: False, None)
+        self.x.one_lap(lambda: 1 / 0, None)
+        self.assertEqual(len(self.imap.requests), n, "desligada, nem abre")
+        with mock.patch.object(self.x, "look_at", side_effect=RuntimeError("x")):
+            self.x.one_lap(lambda: True, None)
+        self.assertEqual(self.log[-1], "E-mail: a caixa de entrada: RuntimeError")
+        self.assertIsNone(self.x._do_change("caixa-0", ultimo=1), cid)
 
     def test_a_volta_e_o_acordar(self):
-        self.ligar()
-        voltas, ev = [], threading.Event()
+        self.enable()
+        laps, ev = [], threading.Event()
 
-        def ligada():
-            voltas.append(1)
+        def is_enabled():
+            laps.append(1)
             ev.set()
             return False
-        self.x.iniciar(ligada, None, espera=60)
+        self.x.begin(is_enabled, None, waits=60)
         self.assertTrue(ev.wait(5))
-        self.x.iniciar(ligada, None)
+        self.x.begin(is_enabled, None)
         ev.clear()
-        self.x.acordar()
+        self.x.wake_up()
         self.assertTrue(ev.wait(5), "acorda sem esperar")
 
     def test_arquivo_estragado_e_cabecalho_estranho(self):
         for t in ("{", "[]", '{"contas": [1, {"id": "caixa-1"}]}'):
-            with open(self.arq, "w", encoding="utf-8") as f:
+            with open(self.file, "w", encoding="utf-8") as f:
                 f.write(t)
-            self.assertEqual(self.x.contas(), [])
-        self.assertEqual(C._texto("=?nao-existe?Q?x?="), "=?nao-existe?Q?x?=")
-        self.assertEqual(C._texto(None), "")
+            self.assertEqual(self.x.accounts(), [])
+        self.assertEqual(C._text("=?nao-existe?Q?x?="), "=?nao-existe?Q?x?=")
+        self.assertEqual(C._text(None), "")
 
 
-class NoServidor(Falso, T.ComServidor):
+class InServer(Fake, T.WithServer):
     def setUp(self):
-        Falso.setUp(self)
-        T.ComServidor.setUp(self)
-        if os.path.exists(S.CAIXAS.arq):
-            os.remove(S.CAIXAS.arq)
-        S.CAIXAS.erros.clear()
-        p = mock.patch.object(S.CAIXAS, "conectar", self.conectar)
+        Fake.setUp(self)
+        T.WithServer.setUp(self)
+        if os.path.exists(S.MAILBOXES.file):
+            os.remove(S.MAILBOXES.file)
+        S.MAILBOXES.errors.clear()
+        p = mock.patch.object(S.MAILBOXES, "connect", self.connect)
         p.start()
         self.addCleanup(p.stop)
-        self.addCleanup(lambda: os.path.exists(S.CAIXAS.arq) and os.remove(S.CAIXAS.arq))
+        self.addCleanup(lambda: os.path.exists(S.MAILBOXES.file) and os.remove(S.MAILBOXES.file))
 
     def test_da_caixa_ate_a_conferencia(self):
-        pdf = T.arq("fatura-azul.pdf")
-        r = S.caixa_mudar({"email": "ana@exemplo.com", "senha": SENHA, "servidor": "imap.exemplo.com"})
+        pdf = T.file("fatura-azul.pdf")
+        r = S.box_change({"email": "ana@exemplo.com", "senha": PASSWORD, "servidor": "imap.exemplo.com"})
         cid = r["caixas"][0]["id"]
         self.assertNotIn("abcdefgh", json.dumps(r))
         if sys.platform != "win32":
-            self.assertEqual(stat.S_IMODE(os.stat(S.CAIXAS.arq).st_mode), 0o600)
-        self.imap.caixa = {2: mensagem(pdf=pdf), 3: mensagem(de="Loja <oi@loja.com>", assunto="Catálogo", pdf=pdf)}
-        S.CAIXAS.uma_volta(S._email_ligado, S.email_chegou)
-        self.assertEqual({x["uid"]: x["estado"] for x in self.itens()}, {"2": "conferir", "3": "fora"})
-        self.assertEqual(self.pedidos, [], "nada passa pelo Home Assistant")
-        outro = next(x["id"] for x in self.itens() if x["uid"] == "3")
-        self.assertEqual(S.email_ler(outro)["estado"], "conferir", "o Ler do que não parecia fatura")
-        S.caixa_mudar({"tirar": cid})
-        self.assertEqual(S.emails_estado()["caixas"], [])
-        self.ajustar(email=False)
-        self.assertEqual(S.emails_estado()["caixas"], [])
+            self.assertEqual(stat.S_IMODE(os.stat(S.MAILBOXES.file).st_mode), 0o600)
+        self.imap.box = {2: message(pdf=pdf), 3: message(src="Loja <oi@loja.com>", subject="Catálogo", pdf=pdf)}
+        S.MAILBOXES.one_lap(S._email_enabled, S.email_arrived)
+        self.assertEqual({x["uid"]: x["estado"] for x in self.items()}, {"2": "conferir", "3": "fora"})
+        self.assertEqual(self.requests, [], "nada passa pelo Home Assistant")
+        other = next(x["id"] for x in self.items() if x["uid"] == "3")
+        self.assertEqual(S.email_read(other)["estado"], "conferir", "o Ler do que não parecia fatura")
+        S.box_change({"tirar": cid})
+        self.assertEqual(S.emails_state()["caixas"], [])
+        self.adjust(email=False)
+        self.assertEqual(S.emails_state()["caixas"], [])
 
     def test_procurar_faturas_agora(self):
-        S.caixa_mudar({"email": "ana@exemplo.com", "senha": SENHA, "servidor": "imap.exemplo.com"})
-        self.imap.caixa = {1: mensagem(pdf=T.arq("fatura-azul.pdf")), 2: mensagem(), 3: mensagem(de="Loja <oi@loja.com>", assunto="Catálogo", pdf=b"%PDF-3")}
-        with mock.patch.object(S, "contas_imap", lambda forcar=False: None):
-            S.email_procurar()
-            self.assertTrue(T.esperar(lambda: not S.PROCURA["rodando"]))
-        self.assertEqual({k: S.PROCURA[k] for k in ("vistos", "pdfs", "achados", "erro")}, {"vistos": 3, "pdfs": 2, "achados": 1, "erro": ""})
-        S.caixa_mudar({"tirar": S.CAIXAS.contas()[0]["id"]})
-        with mock.patch.object(S, "contas_imap", lambda forcar=False: None), self.assertRaisesRegex(ValueError, "Nenhuma conta de e-mail funcionando"):
-            S.email_procurar()
+        S.box_change({"email": "ana@exemplo.com", "senha": PASSWORD, "servidor": "imap.exemplo.com"})
+        self.imap.box = {1: message(pdf=T.file("fatura-azul.pdf")), 2: message(), 3: message(src="Loja <oi@loja.com>", subject="Catálogo", pdf=b"%PDF-3")}
+        with mock.patch.object(S, "imap_accounts", lambda force=False: None):
+            S.email_search()
+            self.assertTrue(T.wait(lambda: not S.SEARCH["rodando"], s=60))
+        self.assertEqual({k: S.SEARCH[k] for k in ("vistos", "pdfs", "achados", "erro")}, {"vistos": 3, "pdfs": 2, "achados": 1, "erro": ""})
+        S.box_change({"tirar": S.MAILBOXES.accounts()[0]["id"]})
+        with mock.patch.object(S, "imap_accounts", lambda force=False: None), self.assertRaisesRegex(ValueError, "Nenhuma conta de e-mail funcionando"):
+            S.email_search()
 
 
 class OsDoisArquivos(unittest.TestCase):

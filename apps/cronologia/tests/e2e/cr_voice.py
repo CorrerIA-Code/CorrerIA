@@ -19,12 +19,12 @@ def check(c, label):
     else: failed.append(label)
 data = f"{SP}/crv-data"; shutil.rmtree(data, ignore_errors=True); os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share"); os.makedirs(f"{SP}/shots", exist_ok=True)
 def start(extra=None):
-    with open(f"{data}/fake.log", "w") as saida:
-        f = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media", FAKE_STT_TEXT="Dentista quinta às 15 horas na Clínica Sorriso", **(extra or {})), stdout=saida, stderr=subprocess.STDOUT)
+    with open(f"{data}/fake.log", "w") as exit_:
+        f = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media", FAKE_STT_TEXT="Dentista quinta às 15 horas na Clínica Sorriso", **(extra or {})), stdout=exit_, stderr=subprocess.STDOUT)
     time.sleep(0.6)
     env = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-    with open(f"{data}/app.log", "w") as saida:
-        a = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=saida, stderr=subprocess.STDOUT)
+    with open(f"{data}/app.log", "w") as exit_:
+        a = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=exit_, stderr=subprocess.STDOUT)
     time.sleep(1.3)
     return [f, a]
 def fake_log(): return Path(f"{data}/fake.log").read_text()
@@ -113,11 +113,11 @@ async def main():
         check(await D.evaluate(FOCUSED) == "buscar", "/ opens the search from a screen without a Procurar")
         # Com um Procurar na tela, o cursor vai para ele; a dica «/» some com o cursor nele
         await d.locator(".side-link", has_text="Rotinas").click(); await D.wait_for_timeout(500)
-        ONDE = """() => { const r = document.querySelector('cronologia-app').renderRoot, i = r.activeElement, k = [...r.querySelectorAll('.page .search-box kbd, .page .busca-rapida kbd')].find((x) => x.getClientRects().length);
+        WHERE = """() => { const r = document.querySelector('cronologia-app').renderRoot, i = r.activeElement, k = [...r.querySelectorAll('.page .search-box kbd, .page .busca-rapida kbd')].find((x) => x.getClientRects().length);
             return [i && i.type, (i && i.dataset.q) || '', !!(i && i.closest('.page')), !!k]; }"""
         await d.locator(".page-title").first.click(); await D.evaluate("() => document.querySelector('cronologia-app').renderRoot.activeElement?.blur()"); await D.wait_for_timeout(150)
-        antes = await D.evaluate(ONDE); await D.keyboard.press("/"); await D.wait_for_timeout(300)
-        check(antes[3] and (await D.evaluate(ONDE)) == ["search", "", True, False], f"nas Rotinas, a tecla / põe o cursor no Procurar de lá ({antes} {await D.evaluate(ONDE)})")
+        before = await D.evaluate(WHERE); await D.keyboard.press("/"); await D.wait_for_timeout(300)
+        check(before[3] and (await D.evaluate(WHERE)) == ["search", "", True, False], f"nas Rotinas, a tecla / põe o cursor no Procurar de lá ({before} {await D.evaluate(WHERE)})")
         # No computador, até 440 px, no meio
         await d.locator(".mic-top:not(.chat-top):visible").click(); await D.wait_for_timeout(1500)
         m = await d.locator(".sheet").evaluate("""(s) => { const r = s.getBoundingClientRect(); const m = s.getRootNode().querySelector('main'); const p = m ? m.getBoundingClientRect() : { left: 0, right: innerWidth }; return { w: Math.round(r.width), esq: Math.round(r.left - p.left), dir: Math.round(p.right - r.right), corta: s.scrollWidth > s.clientWidth + 1, falar: s.classList.contains('falar'), larga: s.classList.contains('larga') }; }""")

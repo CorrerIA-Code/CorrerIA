@@ -1,23 +1,23 @@
 // O ano da casa: o que as listas fizeram num ano (services/year.js) e a ferramenta indicadores com o ano. Nomes inventados.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { anoDaCasa } from "../rootfs/app/services/year.js";
+import { homeYear } from "../rootfs/app/services/year.js";
 
-const AGORA = new Date(2026, 11, 26, 20, 0).getTime();
-const em = (mes, dia, ano = 2026) => new Date(ano, mes - 1, dia, 10).getTime();
-const feita = (mes, dia, l, mais = {}) => ({ em: em(mes, dia, mais.ano), l, u: `u${mes}-${dia}`, ...mais });
-const NOMES = { "todo.casa": "Casa", "todo.jardim": "Jardim", "todo.oculta": "Oculta" };
-const conta = (feitas, mais = {}) => anoDaCasa({ hist: { inicio: "2026-03-10", feitas }, ids: ["todo.casa", "todo.jardim"], nomes: NOMES, ano: 2026, now: AGORA, ...mais });
+const NOW = new Date(2026, 11, 26, 20, 0).getTime();
+const at = (month, day, year = 2026) => new Date(year, month - 1, day, 10).getTime();
+const done = (month, day, l, more = {}) => ({ em: at(month, day, more.ano), l, u: `u${month}-${day}`, ...more });
+const NAMES = { "todo.casa": "Casa", "todo.jardim": "Jardim", "todo.oculta": "Oculta" };
+const account = (doneList, more = {}) => homeYear({ hist: { inicio: "2026-03-10", feitas: doneList }, ids: ["todo.casa", "todo.jardim"], nomes: NAMES, ano: 2026, now: NOW, ...more });
 
 describe("2.190.0: o ano da casa", () => {
   it("as feitas do ano, por mês e por pessoa, só das listas que aparecem", () => {
-    const r = conta([
-      feita(3, 12, "todo.casa", { q: "Ana" }),
-      feita(7, 1, "todo.casa", { q: "Ana", r: "r1", n: "Regar as plantas" }),
-      feita(7, 8, "todo.casa", { q: "Beto", r: "r1", n: "Regar as plantas" }),
-      feita(7, 9, "todo.jardim"),
-      feita(7, 9, "todo.oculta", { q: "Beto" }),
-      feita(12, 30, "todo.casa", { ano: 2025, q: "Ana" }),
+    const r = account([
+      done(3, 12, "todo.casa", { q: "Ana" }),
+      done(7, 1, "todo.casa", { q: "Ana", r: "r1", n: "Regar as plantas" }),
+      done(7, 8, "todo.casa", { q: "Beto", r: "r1", n: "Regar as plantas" }),
+      done(7, 9, "todo.jardim"),
+      done(7, 9, "todo.oculta", { q: "Beto" }),
+      done(12, 30, "todo.casa", { ano: 2025, q: "Ana" }),
     ]);
     assert.deepEqual(r, {
       app: "resolvia",
@@ -31,9 +31,9 @@ describe("2.190.0: o ano da casa", () => {
     });
   });
   it("uma lista só e nada que volta: sem frase; o ano que passou vai até o fim dele", () => {
-    const r = conta([feita(5, 2, "todo.casa", { ano: 2025 })], { ano: 2025, hist: { inicio: "2025-01-01", feitas: [feita(5, 2, "todo.casa", { ano: 2025 })] } });
+    const r = account([done(5, 2, "todo.casa", { ano: 2025 })], { ano: 2025, hist: { inicio: "2025-01-01", feitas: [done(5, 2, "todo.casa", { ano: 2025 })] } });
     assert.deepEqual([r.feito.n, r.desde, r.ate, r.mais, r.pessoas], [1, "2025-01-01", "2025-12-31", [], {}]);
-    const vazio = conta([], { hist: null });
-    assert.deepEqual([vazio.feito.n, vazio.desde, vazio.meses], [0, "2026-12-26", {}]);
+    const empty = account([], { hist: null });
+    assert.deepEqual([empty.feito.n, empty.desde, empty.meses], [0, "2026-12-26", {}]);
   });
 });

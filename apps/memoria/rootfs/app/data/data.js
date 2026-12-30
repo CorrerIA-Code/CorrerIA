@@ -1,12 +1,12 @@
 // Exports, backups in the share folder, imports and the list of versions,
 // the same set the other apps (InventarIA, GerencIA) offer in "Dados".
 import path from "node:path";
-import { zipStream, openZip, fonte } from "../shared/zip.js";
-import { linksToText, FOTO_ID } from "../helpers/links.js";
-import { BackupFolder, csvCell, dateTime, fileStamp, listVersions as versoes, MAX_ABERTO, MAX_DADOS, naoEBackup, readVersion as versao, safeName, versionRe } from "../shared/backup-files.js";
+import { zipStream, openZip, source } from "../shared/zip.js";
+import { linksToText, PHOTO_ID } from "../helpers/links.js";
+import { BackupFolder, csvCell, dateTime, fileStamp, listVersions as versions, MAX_OPEN, MAX_DATA, notABackup, readVersion as version, safeName, versionRe } from "../shared/backup-files.js";
 
 export { fileStamp };
-export { MAX_BACKUPS, receberArquivo } from "../shared/backup-files.js";
+export { MAX_BACKUPS, receiveFile } from "../shared/backup-files.js";
 
 export const APP = { nome: "MemorIA", chave: "memoria" };
 const VERSION_RE = versionRe(APP.chave);
@@ -46,14 +46,14 @@ export function toMarkdown(data, block, periods) {
     `${block.archived ? `Arquivado em ${dateTime(block.archived).slice(0, 10)}\n\n` : when.length ? `Abre sozinho: ${when.join(", ")}\n\n` : ""}`;
   const pages = pagesOf(data, block.id).map((p, i) => {
     const extra = (p.times || []).length ? ` · às ${p.times.join(", ")}` : "";
-    const texto = p.text.trim().replace(/\[Foto ([a-z0-9]{8})\](?!\()/g, "![Foto](../fotos/$1.jpg)"); // A foto do .zip
-    return `## Folha ${i + 1} · ${dateTime(p.created)}${extra}\n\n${texto}`;
+    const text = p.text.trim().replace(/\[Foto ([a-z0-9]{8})\](?!\()/g, "![Foto](../fotos/$1.jpg)"); // A foto do .zip
+    return `## Folha ${i + 1} · ${dateTime(p.created)}${extra}\n\n${text}`;
   });
   return `${head}${pages.join("\n\n---\n\n")}\n`;
 }
 
 /** O .zip do Exportar e dos backups: {size, write} (shared/zip.js). fotos: as das folhas, [{name, path, size}]. */
-export function backupZip(data, version, fotos = []) {
+export function backupZip(data, version, photos = []) {
   const files = [
     { name: "memoria.json", data: JSON.stringify(data, null, 1) },
     { name: "memoria.csv", data: toCSV(data) },
@@ -65,7 +65,7 @@ export function backupZip(data, version, fotos = []) {
     used.add(base.toLowerCase());
     files.push({ name: `blocos/${base}.md`, data: toMarkdown(data, b, data.periods) });
   }
-  files.push(...fotos);
+  files.push(...photos);
   files.push({
     name: "README.txt",
     data:
@@ -76,7 +76,7 @@ export function backupZip(data, version, fotos = []) {
   });
   return zipStream(files);
 }
-const FOTO_DO_ZIP = /^fotos\/([a-z0-9]{8})\.jpg$/;
+const ZIP_PHOTO = /^fotos\/([a-z0-9]{8})\.jpg$/;
 
 /**
  * A .zip backup or a .json file, in the memory or on the disk (its path) -> the raw data object (validated later by the store). As fotos do .zip vêm
@@ -84,49 +84,49 @@ const FOTO_DO_ZIP = /^fotos\/([a-z0-9]{8})\.jpg$/;
  */
 export function parseImport(x, fileName = "") {
   try {
-    return abrirCopia(x, fileName);
+    return openBackup(x, fileName);
   } catch (err) {
     // o que o shared/zip.js diz do arquivo (com senha, incompleto) é para a pessoa
     throw err.code || err.name !== "Error" ? err : Object.assign(err, { code: "invalid_format" });
   }
 }
-function abrirCopia(x, fileName) {
+function openBackup(x, fileName) {
   let text;
-  let fotos = [];
-  const f = fonte(x);
+  let photos = [];
+  const f = source(x);
   const isZip = f.size > 3 && f.ler(0, 2).toString("latin1") === "PK";
   if (isZip || /\.zip$/i.test(fileName)) {
-    const entries = openZip(x, { maxTotal: MAX_ABERTO }).filter((e) => !e.name.startsWith("__MACOSX/") && !path.basename(e.name).startsWith("._"));
+    const entries = openZip(x, { maxTotal: MAX_OPEN }).filter((e) => !e.name.startsWith("__MACOSX/") && !path.basename(e.name).startsWith("._"));
     const entry = entries.find((e) => path.basename(e.name) === "memoria.json") || entries.find((e) => /\.json$/i.test(e.name));
-    if (!entry || entry.size > MAX_DADOS) throw naoEBackup(APP.nome);
+    if (!entry || entry.size > MAX_DATA) throw notABackup(APP.nome);
     text = entry.data().toString("utf8");
-    fotos = entries.flatMap((e) => {
-      const m = FOTO_DO_ZIP.exec(e.name);
-      return m && FOTO_ID.test(m[1]) && e.size <= MAX_DADOS ? [{ id: m[1], ler: () => e.data() }] : [];
+    photos = entries.flatMap((e) => {
+      const m = ZIP_PHOTO.exec(e.name);
+      return m && PHOTO_ID.test(m[1]) && e.size <= MAX_DATA ? [{ id: m[1], ler: () => e.data() }] : [];
     });
   } else {
-    if (f.size > MAX_DADOS) throw naoEBackup(APP.nome);
+    if (f.size > MAX_DATA) throw notABackup(APP.nome);
     text = f.ler(0, f.size).toString("utf8");
   }
   let raw;
   try {
     raw = JSON.parse(text.replace(/^\uFEFF/, ""));
   } catch {
-    throw naoEBackup(APP.nome);
+    throw notABackup(APP.nome);
   }
-  if (fotos.length && raw && typeof raw === "object") Object.defineProperty(raw, "fotos_do_zip", { value: fotos, enumerable: false });
+  if (photos.length && raw && typeof raw === "object") Object.defineProperty(raw, "fotos_do_zip", { value: photos, enumerable: false });
   return raw;
 }
 
 export class Backups extends BackupFolder {
-  constructor(opcoes) {
-    super({ app: APP, ler: parseImport, ...opcoes });
+  constructor(options) {
+    super({ app: APP, ler: parseImport, ...options });
   }
 
-  create(data, version, fotos = []) {
-    return this.save(backupZip(data, version, fotos));
+  create(data, version, photos = []) {
+    return this.save(backupZip(data, version, photos));
   }
 }
 
-export const listVersions = (dir) => versoes(dir, VERSION_RE, (d) => ({ blocks: (d.blocks || []).length, pages: (d.pages || []).length }));
-export const readVersion = (dir, name) => versao(dir, name, VERSION_RE);
+export const listVersions = (dir) => versions(dir, VERSION_RE, (d) => ({ blocks: (d.blocks || []).length, pages: (d.pages || []).length }));
+export const readVersion = (dir, name) => version(dir, name, VERSION_RE);

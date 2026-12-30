@@ -7,14 +7,14 @@ from e2e_lib import OVERFLOW, FakeHA, main
 
 PHONE = "mobile_app_celular_da_ana"  # o celular ligado à Ana no Home Assistant de mentira
 ANA = "person.ana"
-PESSOAS = "[...document.querySelectorAll('.quem-p')].map(b => [b.querySelector('b').textContent, b.getAttribute('aria-pressed') === 'true', (b.querySelector('span') || {}).textContent || ''])"
+PEOPLE_LIST = "[...document.querySelectorAll('.quem-p')].map(b => [b.querySelector('b').textContent, b.getAttribute('aria-pressed') === 'true', (b.querySelector('span') || {}).textContent || ''])"
 GEO = """(() => { const r = (e) => { const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), b.width, Math.round(b.height)]; };
   const li = document.querySelector('.aviso-quem');
   return { quando: [...document.querySelectorAll('.aviso-quando select')].map(r), quem: [...document.querySelectorAll('.quem-p')].map(r),
            testar: r(document.querySelector('[data-act=news-notify-test]')), largura: li.clientWidth - parseFloat(getComputedStyle(li).paddingLeft) - parseFloat(getComputedStyle(li).paddingRight) }; })()"""
 # Os botões de um campo (k: news-every, recall-every, recall-max): os nomes, quantas larguras e alturas, quanto falta para as duas pontas do campo e
 # o alto dele
-GRADE = """(k) => { const r = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round); };
+GRID = """(k) => { const r = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round); };
   const f = document.getElementById(k + '-l').closest('.field'), bt = [...f.querySelector('.chips').children], q = bt.map(r), c = r(f);
   return { nomes: bt.map((b) => b.textContent.trim()), marcado: bt.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.textContent.trim()),
     larguras: new Set(q.map((b) => b[2] - b[0])).size, alturas: [...new Set(q.map((b) => b[3] - b[1]))],
@@ -57,14 +57,14 @@ async def body(r, p):
         if size == "cel":
             r.eq((await pg.evaluate("[...document.querySelectorAll('#news-hora option')].map(o => o.textContent)"))[:3], ["00:00", "00:30", "01:00"], "o horário de meia em meia hora, sem AM/PM")
             r.eq(await pg.input_value("#news-hora"), "10:00", "às 10:00, de início")
-            r.eq(await pg.evaluate(PESSOAS), [["Ana", True, ""], ["Beto", False, "sem celular"], ["Carla", False, ""]], "Quem recebe: um botão por pessoa da casa (nenhum aparelho), a Ana marcada")
+            r.eq(await pg.evaluate(PEOPLE_LIST), [["Ana", True, ""], ["Beto", False, "sem celular"], ["Carla", False, ""]], "Quem recebe: um botão por pessoa da casa (nenhum aparelho), a Ana marcada")
         geo = await pg.evaluate(GEO)
         # O Horário na largura toda e, embaixo, o A cada em botões, com o Outro no fim
-        cada = await pg.evaluate(GRADE, "news-every")
-        r.eq((cada["nomes"], cada["marcado"]), (["7 dias", "15 dias", "30 dias", "Outro"], ["7 dias"]), f"{size} {scheme}: A cada: 7, 15 ou 30 dias, ou outro")
-        r.check(len(geo["quando"]) == 1 and geo["quando"][0][3] == 50 and geo["quando"][0][1] + 50 < cada["alto"], f"{size} {scheme}: o Horário em cima, com 50 px ({geo['quando']}, {cada['alto']})")
-        r.check(cada["larguras"] == 1 and all(h >= 50 for h in cada["alturas"]) and all(abs(x) <= 1 for x in cada["pontas"]),
-                f"{size} {scheme}: os botões do A cada do mesmo tamanho, até o fim do campo ({cada})")
+        each = await pg.evaluate(GRID, "news-every")
+        r.eq((each["nomes"], each["marcado"]), (["7 dias", "15 dias", "30 dias", "Outro"], ["7 dias"]), f"{size} {scheme}: A cada: 7, 15 ou 30 dias, ou outro")
+        r.check(len(geo["quando"]) == 1 and geo["quando"][0][3] == 50 and geo["quando"][0][1] + 50 < each["alto"], f"{size} {scheme}: o Horário em cima, com 50 px ({geo['quando']}, {each['alto']})")
+        r.check(each["larguras"] == 1 and all(h >= 50 for h in each["alturas"]) and all(abs(x) <= 1 for x in each["pontas"]),
+                f"{size} {scheme}: os botões do A cada do mesmo tamanho, até o fim do campo ({each})")
         # Duas por linha, do mesmo tamanho; a terceira, sozinha na linha, até a borda
         q = geo["quem"]
         r.check(len(q) == 3 and abs(q[0][2] - q[1][2]) <= 1 and q[0][1] == q[1][1] and q[2][1] > q[0][1] and abs(q[2][2] - (q[1][0] + q[1][2] - q[0][0])) <= 1 and {round(x[3]) for x in q} == {50},
@@ -94,7 +94,7 @@ async def body(r, p):
     r.eq((st["news_hora"], st["news_every"]), ("21:30", 15), "o horário e a cada quantos dias ficam gravados")
     # o Outro: abre o número no mesmo campo e só grava com ele; fora da faixa, diz qual é e nada muda
     await pg.click("#news-every-outro")
-    r.eq([await pg.input_value("#news-every"), (await pg.evaluate(GRADE, "news-every"))["marcado"], r.data()["settings"]["news_every"]], ["15", ["Outro"], 15],
+    r.eq([await pg.input_value("#news-every"), (await pg.evaluate(GRID, "news-every"))["marcado"], r.data()["settings"]["news_every"]], ["15", ["Outro"], 15],
          "o Outro abre com o número de agora, e nada muda ainda")
     await pg.fill("#news-every", "400")
     await pg.press("#news-every", "Enter")
@@ -107,7 +107,7 @@ async def body(r, p):
     await r.shot(pg, "outro")
     await pg.reload()
     await pg.wait_for_selector("#news-every")
-    r.eq([await pg.input_value("#news-every"), (await pg.evaluate(GRADE, "news-every"))["marcado"]], ["10", ["Outro"]], "ao abrir de novo, o Outro marcado, com o 10")
+    r.eq([await pg.input_value("#news-every"), (await pg.evaluate(GRID, "news-every"))["marcado"]], ["10", ["Outro"]], "ao abrir de novo, o Outro marcado, com o 10")
     await pg.fill("#news-every", "1")
     await pg.press("#news-every", "Tab")
     await pg.locator(".toast", has_text="Conferir todo dia").wait_for(timeout=5000)
@@ -143,7 +143,7 @@ async def body(r, p):
     await r.shot(pg, "escolhido", full_page=True)
     await pg.reload()
     await pg.wait_for_selector(".quem-p", timeout=8000)
-    r.eq([await pg.input_value("#news-hora"), (await pg.evaluate(GRADE, "news-every"))["marcado"]], ["21:30", ["15 dias"]], "ao abrir de novo, o mesmo horário e intervalo")
+    r.eq([await pg.input_value("#news-hora"), (await pg.evaluate(GRID, "news-every"))["marcado"]], ["21:30", ["15 dias"]], "ao abrir de novo, o mesmo horário e intervalo")
 
     # Conferir sozinho desligado: o horário e o aviso somem, e o que foi escolhido fica guardado
     await pg.click('label.switch:has([data-input="news-auto"])')
@@ -188,7 +188,7 @@ async def body(r, p):
     ctx, pg = await r.page(b, "estreito", "light", accent="verde", user="Ana", user_id="u-ana")
     await r.open(pg, "#/config/opcoes", "#p-news-opts")
     await pg.wait_for_selector(".quem-p", timeout=8000)
-    r.eq(await pg.evaluate(PESSOAS), [["Ana", True, "sem celular"], ["Beto", False, "sem celular"]], "ninguém com celular: cada pessoa diz")
+    r.eq(await pg.evaluate(PEOPLE_LIST), [["Ana", True, "sem celular"], ["Beto", False, "sem celular"]], "ninguém com celular: cada pessoa diz")
     r.check("Sem celular para Ana" in await pg.text_content(".aviso-quem") and await pg.is_disabled('[data-act="news-notify-test"]'), "o aviso diz onde ligar, e o Testar fica inativo")
     r.check(await pg.evaluate(OVERFLOW), "320 px: sem rolagem para o lado")
     await r.shot(pg, "sem-celular", full_page=True)

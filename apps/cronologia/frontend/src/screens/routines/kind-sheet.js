@@ -1,13 +1,13 @@
 // A ficha de um remédio, conta, rotina ou manutenção. Mixed into <cronologia-app>.
 import { html, nothing } from "../../../vendor/lit-all.min.js";
-import { VERBO } from "../../../../rootfs/app/services/device-rules.js";
-import { formatMoney, everyLabel, cadaLabel, namesOf, periodInfo } from "../../../../rootfs/app/services/kinds.js";
-import { idDaVez } from "../../../../rootfs/app/services/take-turns.js";
+import { VERB } from "../../../../rootfs/app/services/device-rules.js";
+import { formatMoney, everyLabel, eachLabel, namesOf, periodInfo } from "../../../../rootfs/app/services/kinds.js";
+import { currentId } from "../../../../rootfs/app/services/take-turns.js";
 import { roomsShown } from "../../components/place-tags.js";
 import { otherLabel } from "../../components/date-picker.js";
 import { renderCalendar, monthOf } from "../../shared/calendar.js";
 import { plural, cap, ymd, hm, fromYmd, startOfDay, addDays, dayDiff, dayLabel, dateShort } from "../../helpers/util.js";
-import { icon, KIND_UI, SAI_UI, saiNome, partLeft } from "./labels.js";
+import { icon, KIND_UI, EXIT_UI, leaveName, partLeft } from "./labels.js";
 
 export const KindSheet = (Base) =>
   class extends Base {
@@ -15,7 +15,7 @@ export const KindSheet = (Base) =>
 
     /** Facts and the Tomei/Paguei/Feito button of a model event. */
     /** E é a próxima vez de uma rotina (o next do catálogo), a que as Próximas rotinas deixam marcar antes do dia. */
-    _proximaVez(e, k) {
+    _nextTime(e, k) {
       return k.kind === "rotina" && (this._ix().catalog || []).some((c) => c.kind === "rotina" && c.cal === e.cal && c.uid === e.uid && c.next === ymd(e.start));
     }
 
@@ -23,7 +23,7 @@ export const KindSheet = (Base) =>
      * As linhas de informação e os botões de um remédio, rotina, conta ou manutenção; `parte` "info" só as linhas (a seção Detalhes da janela),
      * "acoes" só os botões; sem ela, os dois.
      */
-    _renderKindFacts(e, parte = "") {
+    _renderKindFacts(e, piece = "") {
       const k = e.kind;
       const now = new Date(this._now);
       let chk = this._checkOf(e);
@@ -47,8 +47,8 @@ export const KindSheet = (Base) =>
       if (k.kind === "remedio") {
         if (k.dose) facts.push(["pill", `Dose: ${k.dose}`]);
         if (k.who) facts.push(["user-round", `Quem toma: ${k.who}`]);
-        const emCasa = this._estoqueFato(e);
-        if (emCasa) facts.push(emCasa);
+        const atHome = this._stockFact(e);
+        if (atHome) facts.push(atHome);
         const owner = this._phoneOwner(k.who);
         const alertsOn = (this._app("alerts", null) || {}).meds !== false;
         facts.push(["bell-ring", !k.alert ? "Sem aviso no celular" : !alertsOn ? "Avisos no celular desligados" : owner ? `Aviso no celular de ${owner}` : this._careOn() ? "Aviso no celular de quem cuida" : "Sem celular: escolha quem cuida em Configurações › Opções"]);
@@ -57,25 +57,25 @@ export const KindSheet = (Base) =>
         if (k.value != null) facts.push(["receipt", formatMoney(k.value)]);
       } else if (k.kind === "rotina") {
         if (k.reveza) {
-          const vez = this._quemDe(e);
-          const t = (this._ix().vezes || {})[idDaVez(e.cal, e)];
-          if (vez) facts.push(["user-round", !chk || chk.skipped || chk.part ? cap(vez) : `Foi a ${vez}${t ? `. Agora é a vez de ${t.vez}` : ""}`]);
+          const occasion = this._whoOf(e);
+          const t = (this._ix().vezes || {})[currentId(e.cal, e)];
+          if (occasion) facts.push(["user-round", !chk || chk.skipped || chk.part ? cap(occasion) : `Foi a ${occasion}${t ? `. Agora é a vez de ${t.vez}` : ""}`]);
           facts.push(["users", `Revezam: ${(t ? t.ordem : k.reveza).join(", ")}`]);
         } else if (k.who) facts.push(["user-round", `Quem faz: ${k.who}`]);
         if (namesOf(k.rooms, k.room).length) facts.push(["door-open", roomsShown(namesOf(k.rooms, k.room), this._roomNamesAll()).join(", ")]);
         if (k.points > 0 && this._scoreOn()) facts.push(["award", `${k.points} pontos para quem fizer`]);
         if (periodInfo(k.period)) facts.push([periodInfo(k.period).icon, cap(periodInfo(k.period).when)]);
         if (k.skipHolidays && this._app("feriados", true) !== false) facts.push(["party-popper", "Pula os feriados"]);
-        const apa = this._aparelhoDo(e);
-        if (apa) facts.push(["plug", `${apa.modo === "marca" ? "Marca sozinha quando" : "Aparece quando"} ${apa.aparelho} ${VERBO[apa.faz]}`]);
+        const dev = this._deviceOfThe(e);
+        if (dev) facts.push(["plug", `${dev.modo === "marca" ? "Marca sozinha quando" : "Aparece quando"} ${dev.aparelho} ${VERB[dev.faz]}`]);
         if (k.after && !e.rrule) {
           facts.push(["repeat", `Volta ${everyLabel(k.after)} depois de feita (na agenda, só a próxima vez)`]);
           if (k.history && k.history.length) facts.push(["check", `Feito em ${k.history.slice(0, 4).map((d) => dateShort(fromYmd(d), now)).join(", ")}`]);
         }
       } else if (k.kind === "manutencao") {
         if (k.points > 0 && this._scoreOn()) facts.push(["award", `${k.points} pontos para quem fizer`]);
-        facts.push(["repeat", `A cada ${cadaLabel(k)}, contando da última vez`]);
-        if (k.km) facts.push(...this._kmFatos((this._ix().maint || []).find((x) => x.cal === e.cal && x.uid === e.uid)));
+        facts.push(["repeat", `A cada ${eachLabel(k)}, contando da última vez`]);
+        if (k.km) facts.push(...this._kmFacts((this._ix().maint || []).find((x) => x.cal === e.cal && x.uid === e.uid)));
         if (k.who) facts.push(["user-round", `Quem faz: ${k.who}`]);
         // the rooms on one line, then one line per equipment
         const rooms = namesOf(k.rooms, k.room);
@@ -96,18 +96,18 @@ export const KindSheet = (Base) =>
       // Amanhã, ao lado do Pular: esta vez fica para amanhã (não para a próxima), sem pontos. Numa rotina ou manutenção de hoje ou atrasada que a
       // agenda não repete (a que se repete já tem a próxima na agenda). Também numa que a agenda repete, só esta vez (o rid, ainda não feita),
       // quando a série não tem outra vez no dia de destino
-      const hoje0 = startOfDay(now);
-      const livre = (d) => (!e.rrule && !e.rid) || (!!e.rid && !chk && !this._serieNoDia(e, d));
-      const tomorrow = (k.kind === "rotina" || k.kind === "manutencao") && livre(addDays(hoje0, 1)) && e.start < addDays(hoje0, 1)
+      const today0 = startOfDay(now);
+      const free = (d) => (!e.rrule && !e.rid) || (!!e.rid && !chk && !this._seriesOnDay(e, d));
+      const tomorrow = (k.kind === "rotina" || k.kind === "manutencao") && free(addDays(today0, 1)) && e.start < addDays(today0, 1)
         ? html`<button class="btn outline kind-tomorrow" @click=${() => this._toTomorrow(e)}>${icon("sunrise")}Amanhã</button>`
         : nothing;
       // Hoje, só no atrasado
       const mLate = k.kind === "manutencao" ? (this._ix().maint || []).find((x) => x.cal === e.cal && x.uid === e.uid) : null;
       // Fazer hoje, numa rotina ou manutenção de outro dia ainda não feita; na que a agenda repete, só esta vez (o rid)
-      const futura = (k.kind === "rotina" || k.kind === "manutencao") && !chk && livre(hoje0) && (mLate ? mLate.days > 0 : e.start >= addDays(startOfDay(now), 1));
-      const today = tomorrow !== nothing && livre(hoje0) && (mLate ? mLate.days < 0 : e.start < startOfDay(now))
+      const future = (k.kind === "rotina" || k.kind === "manutencao") && !chk && free(today0) && (mLate ? mLate.days > 0 : e.start >= addDays(startOfDay(now), 1));
+      const today = tomorrow !== nothing && free(today0) && (mLate ? mLate.days < 0 : e.start < startOfDay(now))
         ? html`<button class="btn outline kind-today" @click=${() => this._toTomorrow(e, true)}>${icon("calendar-check")}Hoje</button>`
-        : futura
+        : future
           ? html`<button class="btn outline kind-today" @click=${() => this._toTomorrow(e, true)}>${icon("calendar-check")}Fazer hoje</button>`
           : nothing;
       const later = (skip) => {
@@ -120,7 +120,7 @@ export const KindSheet = (Base) =>
         // Pular, como numa rotina: não feita desta vez, vai para a próxima, sem pontos
         const skip = later(html`<button class="btn outline kind-skip" @click=${() => this._maintSkip(m)}>${icon("skip-forward")}Pular</button>`);
         if (m && m.canMove) action = this._pickWho() ? html`${this._renderWhoButtons(this._scoreOn() ? m.points || 0 : 0, (p) => this._maintDone(m, p))}${skip}` : html`<button class="btn primary kind-act" @click=${() => this._maintDone(m)}>${icon("check")}Feito hoje</button>${skip}`;
-      } else if (e.start < addDays(startOfDay(now), 2) || (k.kind === "rotina" && k.after && !e.rrule) || this._proximaVez(e, k)) {
+      } else if (e.start < addDays(startOfDay(now), 2) || (k.kind === "rotina" && k.after && !e.rrule) || this._nextTime(e, k)) {
         // (a routine that comes back N days after done: also earlier, any day; it then counts from today): a próxima vez de uma rotina que a agenda
         // repete também, como nas Próximas rotinas (Fez antes do dia?)
         const it = { key: doneKey || e.key, summary: e.summary };
@@ -142,44 +142,44 @@ export const KindSheet = (Base) =>
       }
       const info = html`${facts.map(([ic, t, mark]) => html`<div class="fact">${mark || icon(ic)}<span>${t}</span></div>`)}
         ${k.notes ? html`<div class="fact notes">${icon("file-text")}<span>${k.notes}</span></div>` : nothing}`;
-      if (parte === "info") return info;
+      if (piece === "info") return info;
       // O Comprei mais e o Pôr na lista do remédio que a pessoa conta 1.234.0: e o Lembrar alguém, na rotina e na manutenção que faltam
-      const falta = action !== nothing && ["rotina", "manutencao"].includes(k.kind) && (!chk || (chk.part && !restToday));
-      const acoes = k.kind === "remedio" ? html`${action}${this._renderEstoqueAcoes(e)}` : falta ? html`${action}${this._botaoLembrar({ key: e.key, summary: e.summary })}` : action;
-      if (parte === "acoes") return acoes;
-      return html`${info}${acoes}`;
+      const missing = action !== nothing && ["rotina", "manutencao"].includes(k.kind) && (!chk || (chk.part && !restToday));
+      const actions = k.kind === "remedio" ? html`${action}${this._renderStockActions(e)}` : missing ? html`${action}${this._rememberButton({ key: e.key, summary: e.summary })}` : action;
+      if (piece === "acoes") return actions;
+      return html`${info}${actions}`;
     }
 
     /** 1.239.0 (GerencIA 1.204.0): o código do boleto ou do Pix da conta que falta pagar, para colar no app do banco, e o que conferir antes. */
-    _renderCodigo(c, cls) {
+    _renderCode(c, cls) {
       if (!c || c.pago || !c.codigo) return nothing;
       return html`<div class=${cls}>
         ${c.codigo_aviso ? html`<p class="cod-aviso">${c.codigo_aviso}</p>` : nothing}
-        <button class="btn outline" @click=${() => this._copiaCodigo(c.codigo)}>${icon("copy")}Copiar código</button>
+        <button class="btn outline" @click=${() => this._copyCode(c.codigo)}>${icon("copy")}Copiar código</button>
       </div>`;
     }
 
     /** Em http o navegador não tem a área de transferência: o texto vai por um campo escondido. */
-    async _copiaTexto(texto, foi, erro = "Não consegui copiar.") {
+    async _copyTextOf(text, wasDone, error = "Não consegui copiar.") {
       try {
-        if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(texto);
+        if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
         else {
-          const campo = Object.assign(document.createElement("textarea"), { value: texto, readOnly: true });
-          campo.style.cssText = "position:fixed;top:0;left:0;opacity:0";
-          document.body.append(campo);
-          campo.select();
-          const copiou = document.execCommand("copy");
-          campo.remove();
-          if (!copiou) throw new Error("não copiou");
+          const field = Object.assign(document.createElement("textarea"), { value: text, readOnly: true });
+          field.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+          document.body.append(field);
+          field.select();
+          const didCopy = document.execCommand("copy");
+          field.remove();
+          if (!didCopy) throw new Error("não copiou");
         }
-        this._showToast(foi);
+        this._showToast(wasDone);
       } catch {
-        this._showToast(erro);
+        this._showToast(error);
       }
     }
 
-    _copiaCodigo(codigo) {
-      return this._copiaTexto(codigo, "Código copiado. Cole no app do banco.", "Não consegui copiar. Copie o código na conta, no GerencIA.");
+    _copyCode(code) {
+      return this._copyTextOf(code, "Código copiado. Cole no app do banco.", "Não consegui copiar. Copie o código na conta, no GerencIA.");
     }
 
     _renderBillSheet() {
@@ -188,15 +188,15 @@ export const KindSheet = (Base) =>
       const now = new Date(this._now);
       const due = fromYmd(c.vencimento);
       return html`
-        ${this._fichaHead("receipt", c.descricao, html`GerencIA · <b>${c.pago ? `paga, vencimento ${dayLabel(due, now, { cap: false })}` : `${dayDiff(due, now) < 0 ? "Venceu" : "Vence"} ${dayLabel(due, now, { cap: false })}`}</b>`, !c.pago && dayDiff(due, now) < 0 ? "--ci:var(--rv-late)" : "")}
+        ${this._profileHead("receipt", c.descricao, html`GerencIA · <b>${c.pago ? `paga, vencimento ${dayLabel(due, now, { cap: false })}` : `${dayDiff(due, now) < 0 ? "Venceu" : "Vence"} ${dayLabel(due, now, { cap: false })}`}</b>`, !c.pago && dayDiff(due, now) < 0 ? "--ci:var(--rv-late)" : "")}
         <div class="ev-facts">
           <div class="fact">${icon("receipt")}<span><b>${formatMoney(c.valor)}</b>${c.tipo === "fatura" ? ` · ${plural(c.itens || 0, "compra", "compras")} na fatura` : c.tipo === "fixo" ? " · fixo do mês" : ""}</span></div>
           ${c.categoria ? html`<div class="fact">${icon("layers")}<span>${c.categoria}</span></div>` : nothing}
           ${c.conta ? html`<div class="fact">${icon("wallet")}<span>${c.conta}</span></div>` : nothing}
         </div>
         ${c.pago ? html`<p class="sheet-note">${icon("info")} Já está paga no GerencIA.</p>` : nothing}
-        ${this._renderCodigo(c, "ficha-cod")}
-        ${c.pago ? nothing : this._renderPagarQuando({ ...b, id: c.id, title: c.descricao }, now)}
+        ${this._renderCode(c, "ficha-cod")}
+        ${c.pago ? nothing : this._renderPayWhen({ ...b, id: c.id, title: c.descricao }, now)}
         <div class="sheet-actions">
           ${c.pago
             ? html`<button class="btn outline" @click=${() => this._unpay({ ...b, id: c.id, title: c.descricao, source: "gerencia" }).then(() => this._closeSheet())}>${icon("undo-2")}Desfazer pagamento</button>`
@@ -205,17 +205,17 @@ export const KindSheet = (Base) =>
     }
 
     /** A ficha do que sai no OdisseIA (só para ler): o dia, de quem é e o botão que abre lá. */
-    _renderEstreiaSheet() {
+    _renderReleaseSheet() {
       const { x } = this._form;
       const o = this._ix().odisseia || {};
-      const dia = fromYmd(x.dia);
+      const day = fromYmd(x.dia);
       return html`
-        ${this._fichaHead(SAI_UI[x.tipo][0], x.titulo, html`OdisseIA · <b>${saiNome(x)}</b>`)}
+        ${this._profileHead(EXIT_UI[x.tipo][0], x.titulo, html`OdisseIA · <b>${leaveName(x)}</b>`)}
         <div class="ev-facts">
-          <div class="fact">${icon("calendar")}<span><b>${cap(dayLabel(dia, new Date(this._now)))}</b></span></div>
+          <div class="fact">${icon("calendar")}<span><b>${cap(dayLabel(day, new Date(this._now)))}</b></span></div>
           ${x.quem.length ? html`<div class="fact">${icon("users")}<span>${x.quem.join(", ")}</span></div>` : nothing}
         </div>
-        ${o.painel ? html`<div class="sheet-actions"><a class="btn outline" href=${o.painel} target="_top">${icon(SAI_UI[x.tipo][0])}Abrir o OdisseIA</a></div>` : nothing}`;
+        ${o.painel ? html`<div class="sheet-actions"><a class="btn outline" href=${o.painel} target="_top">${icon(EXIT_UI[x.tipo][0])}Abrir o OdisseIA</a></div>` : nothing}`;
     }
 
     /**
@@ -223,41 +223,41 @@ export const KindSheet = (Base) =>
      * que vem marca o dia de pagar; um que já passou dá baixa nele (só com o GerencIA que guarda o dia do pagamento; com um de antes, eles nem dá
      * para escolher).
      */
-    _renderPagarQuando(b, now) {
+    _renderPayWhen(b, now) {
       const f = this._form;
-      const em = (n) => ymd(addDays(startOfDay(now), n));
-      const [hoje, amanha] = [em(0), em(1)];
-      const plan = this._pagarEm(b.id, hoje);
-      const outro = !!plan && plan !== hoje && plan !== amanha;
-      const passado = (this._ix().gerencia || {}).paga_com_data === true;
-      const bt = (on, ic, nome, run, mais = {}) => html`<button type="button" class="btn outline pagar-quando ${on ? "on" : ""}" aria-pressed=${on ? "true" : "false"} aria-expanded=${mais.aberto == null ? nothing : String(mais.aberto)} @click=${run}>${icon(ic)}${nome}</button>`;
-      const dia = (d) => () => (this._setForm({ mes: null }), this._pagarQuando(b, d));
+      const at = (n) => ymd(addDays(startOfDay(now), n));
+      const [today, tomorrow] = [at(0), at(1)];
+      const plan = this._payOn(b.id, today);
+      const other = !!plan && plan !== today && plan !== tomorrow;
+      const past = (this._ix().gerencia || {}).paga_com_data === true;
+      const bt = (on, ic, name, run, more = {}) => html`<button type="button" class="btn outline pagar-quando ${on ? "on" : ""}" aria-pressed=${on ? "true" : "false"} aria-expanded=${more.aberto == null ? nothing : String(more.aberto)} @click=${run}>${icon(ic)}${name}</button>`;
+      const day = (d) => () => (this._setForm({ mes: null }), this._payWhen(b, d));
       return html`<div class="kind-later pagar-em">
-          ${bt(plan === hoje, "calendar-check", "Pagar hoje", dia(hoje))}
-          ${bt(plan === amanha, "sunrise", "Pagar amanhã", dia(amanha))}
+          ${bt(plan === today, "calendar-check", "Pagar hoje", day(today))}
+          ${bt(plan === tomorrow, "sunrise", "Pagar amanhã", day(tomorrow))}
           ${/* até um ano na frente: sem o ano, o dia cabe numa linha */ ""}
-          ${bt(outro, "calendar", outro ? otherLabel(plan, now).replace(/ de \d{4}$/, "") : "Outro dia", () => this._pagarAbreMes(outro ? plan : hoje), { aberto: !!f.mes })}
+          ${bt(other, "calendar", other ? otherLabel(plan, now).replace(/ de \d{4}$/, "") : "Outro dia", () => this._payOpensMonth(other ? plan : today), { aberto: !!f.mes })}
         </div>
         ${f.mes
           ? html`<div class="pagar-mes">${renderCalendar({
               icon,
               month: f.mes,
               value: plan,
-              today: hoje,
-              min: passado ? em(-60) : hoje,
-              max: em(364),
+              today: today,
+              min: past ? at(-60) : today,
+              max: at(364),
               weekStart: this._app("week_start", 1),
               months: f.meses || false,
-              onMonth: (mes) => this._setForm({ mes }),
-              onMonths: (meses) => this._setForm({ meses }),
-              onPick: (d) => (d < hoje ? this._pay(b, d).then(() => this._closeSheet()) : dia(d)()),
-            })}${passado ? html`<p class="field-hint">Se a conta já foi paga, toque no dia do pagamento.</p>` : nothing}</div>`
+              onMonth: (month) => this._setForm({ mes: month }),
+              onMonths: (months) => this._setForm({ meses: months }),
+              onPick: (d) => (d < today ? this._pay(b, d).then(() => this._closeSheet()) : day(d)()),
+            })}${past ? html`<p class="field-hint">Se a conta já foi paga, toque no dia do pagamento.</p>` : nothing}</div>`
           : nothing}`;
     }
 
     /** O Outro dia: abre o mês (o do dia marcado) embaixo dos botões, à vista; de novo, fecha. */
-    _pagarAbreMes(dia) {
-      this._setForm({ mes: this._form.mes ? null : monthOf(dia), meses: false });
+    _payOpensMonth(day) {
+      this._setForm({ mes: this._form.mes ? null : monthOf(day), meses: false });
       if (this._form.mes) this.updateComplete.then(() => {
         const c = this.renderRoot.querySelector(".pagar-mes");
         if (c && c.scrollIntoView) c.scrollIntoView({ block: "nearest", behavior: "smooth" });

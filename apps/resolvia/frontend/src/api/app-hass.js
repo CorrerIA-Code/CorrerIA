@@ -1,54 +1,54 @@
 // Builds a `hass`-like object on top of the app's own websocket (/ws),
 // so the same panel component runs inside the Home Assistant app (ingress).
 import { useConsumerLaw } from "../../../rootfs/app/services/consumer-law.js";
-import { definir as definirFeriados, useHolidays } from "../../../rootfs/app/shared/holidays.js";
-import { pedirAcesso } from "../shared/access.js";
-import { AppConnection, appEnv, corpoArquivo, corpoJson, corpoVoz, detectDark, enderecoWs, mql, parentHass, pedir } from "../shared/connection.js";
-import { semConexao } from "../helpers/util.js";
+import { assign as setHolidays, useHolidays } from "../../../rootfs/app/shared/holidays.js";
+import { requestAccess } from "../shared/access.js";
+import { AppConnection, appEnv, fileBody, jsonBody, voiceBody, detectDark, wsAddress, mql, parentHass, askFor } from "../shared/connection.js";
+import { noConnection } from "../helpers/util.js";
 
 export { appEnv };
 
 /** O que grava, ou lê os dados da tela, mandado e sem resposta (a rede do celular que morreu sem avisar). */
-const COM_LIMITE = /^(call_service|todo\/item\/list|resolvia\/(lists\/create|place\/move|points\/done|[a-z]+\/(get|set(_app|_list)?)))$/;
+const WITH_LIMIT = /^(call_service|todo\/item\/list|resolvia\/(lists\/create|place\/move|points\/done|[a-z]+\/(get|set(_app|_list)?)))$/;
 
 /**
  * O que a tela diz antes de abrir: nada enquanto carrega (é a logo da abertura), sem o Home Assistant ou o que não foi, que tenta de novo sozinho;
  * antes, a mensagem crua do erro e uma página parada.
  */
-export const textoDaEspera = (up, err = null) =>
-  up ? "" : err && !semConexao(err) ? "Não consegui abrir o ResolvIA. Tentando de novo…" : `Sem conexão com o ${globalThis.appsDoSite?.casa().onde || "Home Assistant"}. Reconectando…`;
-const ABRE_MS = 3000;
+export const waitText = (up, err = null) =>
+  up ? "" : err && !noConnection(err) ? "Não consegui abrir o ResolvIA. Tentando de novo…" : `Sem conexão com o ${globalThis.appsDoSite?.casa().onde || "Home Assistant"}. Reconectando…`;
+const OPEN_MS = 3000;
 
 /** onEspera(up, err): before the screen is there, the app without Home Assistant (false) and with it again (true); err: why
  *  it did not open. */
-export async function createAppHass(onChange, onEspera) {
+export async function createAppHass(onChange, onWait) {
   let hass = null;
-  let dados = null;
+  let data = null;
   const update = (patch) => {
     hass = { ...hass, ...patch };
     onChange(hass);
   };
-  const conn = new AppConnection(enderecoWs(), {
+  const conn = new AppConnection(wsAddress(), {
     onStatus: (up) => hass && update({ connected: up }),
-    onHa: (up) => (hass ? update({ ha: up }) : onEspera && onEspera(up)),
+    onHa: (up) => (hass ? update({ ha: up }) : onWait && onWait(up)),
     onDados: (d) => {
-      const mudou = d !== dados;
-      dados = d;
-      if (hass && mudou) update({ dados });
+      const changed = d !== data;
+      data = d;
+      if (hass && changed) update({ dados: data });
     },
-    comLimite: COM_LIMITE,
+    comLimite: WITH_LIMIT,
   });
   let boot = null;
   while (!boot) {
     boot = await conn.sendMessagePromise({ type: "resolvia/bootstrap" }).catch((err) => {
       console.warn(err);
-      if (onEspera) onEspera(false, err);
-      return new Promise((r) => setTimeout(() => r(null), ABRE_MS));
+      if (onWait) onWait(false, err);
+      return new Promise((r) => setTimeout(() => r(null), OPEN_MS));
     });
   }
   useHolidays(boot.holidayRules);
   useConsumerLaw(boot.consumerLaw);
-  definirFeriados(boot.feriados); // Os da BrasilAPI (o ano que falta, a conta)
+  setHolidays(boot.feriados); // Os da BrasilAPI (o ano que falta, a conta)
   const p = parentHass();
   hass = {
     states: boot.states || {},
@@ -62,25 +62,25 @@ export async function createAppHass(onChange, onEspera) {
     language: "pt-BR",
     connected: true,
     ha: true,
-    dados,
+    dados: data,
     version: boot.version,
     resolvia: {
       ai: boot.ai || { ready: false, images: false, entities: [] },
       atalho: boot.atalho || null,
-      acesso: pedirAcesso, // Opções › Quem abre este app (access.js)
+      acesso: requestAccess, // Opções › Quem abre este app (access.js)
       aiStatus: () => conn.sendMessagePromise({ type: "resolvia/ai/status" }),
       // Falar: the speech-to-text of Home Assistant
       voiceStatus: (fresh = false) => conn.sendMessagePromise({ type: "resolvia/voice/status", ...(fresh ? { fresh: true } : {}) }),
-      voiceText: (pcm) => pedir("api/voice", corpoVoz(pcm)),
+      voiceText: (pcm) => askFor("api/voice", voiceBody(pcm)),
       // Conversa with the clip: the files go by POST
-      chat: (payload) => pedir("api/chat", corpoJson(payload)),
-      extract: (payload) => pedir("api/extract", corpoJson(payload)),
+      chat: (payload) => askFor("api/chat", jsonBody(payload)),
+      extract: (payload) => askFor("api/extract", jsonBody(payload)),
       // The photos of a task: the file goes by POST (a JPEG already made small); the address to show one 2.161.0 (Anexos): or a PDF, as it is; the
       // name it had goes in X-Nome (only for the screen and for Baixar)
-      async uploadPhoto(blob, nome = "") {
+      async uploadPhoto(blob, name = "") {
         const headers = { "content-type": (blob && blob.type) || "image/jpeg" };
-        if (nome) headers["x-nome"] = encodeURIComponent(String(nome).slice(0, 120));
-        const { file } = await pedir("api/photo", { headers, body: blob });
+        if (name) headers["x-nome"] = encodeURIComponent(String(name).slice(0, 120));
+        const { file } = await askFor("api/photo", { headers, body: blob });
         if (!file) throw new Error("Não consegui guardar o arquivo. Tente de novo.");
         return file;
       },
@@ -91,7 +91,7 @@ export async function createAppHass(onChange, onEspera) {
       data: {
         url: (fmt) => new URL(`api/export/${fmt}`, location.href).href,
         entendi: () => conn.sendMessagePromise({ type: "resolvia/dados/entendi" }), // the card «Os dados não abriram», read
-        import: (file) => pedir("api/import", corpoArquivo(file)),
+        import: (file) => askFor("api/import", fileBody(file)),
         versions: () => conn.sendMessagePromise({ type: "resolvia/versions/list" }),
         restoreVersion: (name) => conn.sendMessagePromise({ type: "resolvia/versions/restore", name }),
         backups: () => conn.sendMessagePromise({ type: "resolvia/backups/list" }),
@@ -112,8 +112,8 @@ export async function createAppHass(onChange, onEspera) {
     connection: conn,
     callWS: (msg) => conn.sendMessagePromise(msg),
     // mais ({fica: true}, 2.183.0): o item só muda de lista, e não vai para os Apagados
-    callService: (domain, service, data, target, mais = {}) =>
-      conn.sendMessagePromise({ type: "call_service", domain, service, service_data: data || {}, target, ...mais }),
+    callService: (domain, service, data, target, more = {}) =>
+      conn.sendMessagePromise({ type: "call_service", domain, service, service_data: data || {}, target, ...more }),
   };
 
   conn.subscribeMessage(
@@ -130,7 +130,7 @@ export async function createAppHass(onChange, onEspera) {
       const b = await conn.sendMessagePromise({ type: "resolvia/bootstrap" });
       useHolidays(b.holidayRules);
       useConsumerLaw(b.consumerLaw);
-      definirFeriados(b.feriados);
+      setHolidays(b.feriados);
       update({ states: b.states || {}, entities: b.entities || {}, devices: b.devices || {} });
     } catch {
       /* next reconnect */

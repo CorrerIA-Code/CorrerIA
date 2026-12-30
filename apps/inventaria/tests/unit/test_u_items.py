@@ -7,18 +7,18 @@ import unittest
 from _boot import UnitBase, server as S
 
 ISO = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$")
-LOJA = "https://loja.exemplo/produto"
+STORE = "https://loja.exemplo/produto"
 
 
 class Base(UnitBase):
-    def novo(self, user=None, **kw):
+    def new_item(self, user=None, **kw):
         return self.store.create_items([{"room": "sala", "name": "Poltrona", **kw}], user)[0]
 
     def build(self, user=None, restore=False, **kw):
         return self.store.build_item({"room": "sala", "name": "Poltrona", **kw}, user, restore=restore)
 
 
-class MontarItem(Base):
+class BuildItem(Base):
     def test_montar_nao_poe_na_lista_nem_grava(self):
         n, rev = len(self.store.data["items"]), self.store.data["rev"]
         self.build()
@@ -78,7 +78,7 @@ class MontarItem(Base):
         self.assertNotIn("photoSrc", self.build(photos=["sala-1.jpg"], photoSrc={}))
 
     def test_origem_de_foto_que_o_item_nao_tem_e_descartada(self):
-        self.assertNotIn("photoSrc", self.build(photos=["sala-1.jpg"], photoSrc={"sala-2.jpg": LOJA}))
+        self.assertNotIn("photoSrc", self.build(photos=["sala-1.jpg"], photoSrc={"sala-2.jpg": STORE}))
 
     def test_observacao_so_com_espacos_vira_nula(self):
         self.assertIsNone(self.build(flag="   ")["flag"])
@@ -127,7 +127,7 @@ class MontarItem(Base):
         self.assertEqual((it["id"], it["seq"]), ("gara-001", 1))
 
 
-class Restaurar(Base):
+class Restore(Base):
     def test_restaurar_mantem_aproximado_falso(self):
         self.assertIs(self.build(restore=True, approx=False)["approx"], False)
 
@@ -150,21 +150,21 @@ class Restaurar(Base):
         self.assertEqual(it.get("valueAt"), "2025-05-01T10:00:00-03:00")
 
     def test_excluir_e_desfazer_nao_muda_a_data_do_valor_para_os_outros_apps(self):
-        antes = self._valor_em("sal-001")
-        apagado = dict(self.store.delete_item("sal-001"))
-        self.store.create_items([apagado], None, restore=True)
-        self.assertEqual(self._valor_em("sal-001"), antes)
+        before = self._value_at("sal-001")
+        deleted = dict(self.store.delete_item("sal-001"))
+        self.store.create_items([deleted], None, restore=True)
+        self.assertEqual(self._value_at("sal-001"), before)
 
-    def _valor_em(self, iid):
+    def _value_at(self, iid):
         class H:
             def send_json(self, obj, status=200):
                 self.out = obj
         h = H()
-        S.r_integracao_itens(h, {})
+        S.r_integration_items(h, {})
         return next(i["valor_em"] for i in h.out["itens"] if i["id"] == iid)
 
 
-class CriarLote(Base):
+class CreateBatch(Base):
     def test_lote_em_comodos_diferentes_numera_cada_um(self):
         its = self.store.create_items([{"room": "sala", "name": "A"}, {"room": "cozinha", "name": "B"}, {"room": "sala", "name": "C"}], None)
         self.assertEqual([self.store.tag(i) for i in its], ["SAL-013", "COZ-008", "SAL-014"])
@@ -179,11 +179,11 @@ class CriarLote(Base):
         self.assertEqual(len(self.store.data["items"]), 38)
 
     def test_itens_devolvidos_sao_os_da_lista(self):
-        it = self.novo()
+        it = self.new_item()
         self.assertIs(self.store.item(it["id"]), it)
 
     def test_item_gravado_igual_ao_devolvido(self):
-        it = self.novo(details="Couro", value="350", zone="Janela")
+        it = self.new_item(details="Couro", value="350", zone="Janela")
         self.assertEqual(next(i for i in S.read_json(S.DATA_FILE)["items"] if i["id"] == it["id"]), it)
 
     def test_lote_que_falha_nao_muda_a_revisao(self):
@@ -197,16 +197,16 @@ class CriarLote(Base):
 
     def test_lote_que_falha_nao_gasta_numero(self):
         self.assertApiError(400, self.store.create_items, [{"room": "sala", "name": "A"}, {"room": "sala", "name": ""}], None)
-        self.assertEqual(self.store.tag(self.novo()), "SAL-013")
+        self.assertEqual(self.store.tag(self.new_item()), "SAL-013")
 
     def test_quem_cadastrou_vale_para_todo_o_lote(self):
         its = self.store.create_items([{"room": "sala", "name": "A"}, {"room": "quarto", "name": "B"}], "Ana")
         self.assertEqual([i["createdBy"] for i in its], ["Ana", "Ana"])
 
     def test_foto_do_comodo_que_nao_existe_e_ignorada(self):
-        antes = list(self.store.room("cozinha")["photos"])
+        before = list(self.store.room("cozinha")["photos"])
         its = self.store.create_items([{"room": "cozinha", "name": "A"}], None, room_photo={"room": "cozinha", "file": "sumiu.jpg"})
-        self.assertEqual((len(its), self.store.room("cozinha")["photos"]), (1, antes))
+        self.assertEqual((len(its), self.store.room("cozinha")["photos"]), (1, before))
 
     def test_foto_para_comodo_que_nao_existe_e_ignorada(self):
         its = self.store.create_items([{"room": "cozinha", "name": "A"}], None, room_photo={"room": "nao-existe", "file": "sala-2.jpg"})
@@ -226,7 +226,7 @@ class CriarLote(Base):
         self.assertEqual(len(self.store.data["items"]), 38)
 
 
-class Editar(Base):
+class Edit(Base):
     def edit(self, iid="sal-001", user=None, **kw):
         return self.store.update_item(iid, kw, user)
 
@@ -246,9 +246,9 @@ class Editar(Base):
         self.assertApiError(400, self.edit, name="n" * 201, msg_part="nome")
 
     def test_valor_invalido_nao_muda_os_outros_campos(self):
-        antes = dict(self.item("sal-001"))
+        before = dict(self.item("sal-001"))
         self.assertApiError(400, self.edit, name="Outro nome", value="caro")
-        self.assertEqual(self.item("sal-001"), antes)
+        self.assertEqual(self.item("sal-001"), before)
 
     def test_erro_na_edicao_nao_muda_a_revisao(self):
         rev = self.store.data["rev"]
@@ -277,15 +277,15 @@ class Editar(Base):
         self.assertEqual(self.edit(name="Sofá retrátil", _base="")["name"], "Sofá retrátil")
 
     def test_conflito_nao_muda_o_item_nem_a_revisao(self):
-        antes, rev = dict(self.item("sal-001")), self.store.data["rev"]
+        before, rev = dict(self.item("sal-001")), self.store.data["rev"]
         self.assertApiError(409, self.edit, name="Outro", room="quarto", _base="2026-10-01T00:00:00-03:00")
-        self.assertEqual((self.item("sal-001"), self.store.data["rev"]), (antes, rev))
+        self.assertEqual((self.item("sal-001"), self.store.data["rev"]), (before, rev))
 
     def test_corpo_vazio_so_muda_a_data_de_alteracao(self):
-        antes = dict(self.item("sal-001"))
-        depois = dict(self.edit())
-        self.assertNotEqual(depois.pop("updatedAt"), antes.pop("updatedAt"))
-        self.assertEqual(depois, antes)
+        before = dict(self.item("sal-001"))
+        after = dict(self.edit())
+        self.assertNotEqual(after.pop("updatedAt"), before.pop("updatedAt"))
+        self.assertEqual(after, before)
 
     def test_sem_usuario_mantem_quem_editou_antes(self):
         self.edit(user="Ana", name="Sofá A")
@@ -307,21 +307,21 @@ class Editar(Base):
         self.assertEqual(next(i for i in S.read_json(S.DATA_FILE)["items"] if i["id"] == "sal-001")["name"], "Sofá de canto")
 
     def test_tirar_todas_as_fotos_tira_a_origem(self):
-        self.edit(photos=["sala-1.jpg"], photoSrc={"sala-1.jpg": LOJA})
+        self.edit(photos=["sala-1.jpg"], photoSrc={"sala-1.jpg": STORE})
         it = self.edit(photos=[])
         self.assertEqual(it["photos"], [])
         self.assertNotIn("photoSrc", it)
 
     def test_so_a_origem_vale_para_as_fotos_atuais(self):
-        it = self.edit(photoSrc={"sala-1.jpg": LOJA, "sala-2.jpg": LOJA})
-        self.assertEqual(it["photoSrc"], {"sala-1.jpg": LOJA}, "o sofá só tem a sala-1.jpg")
+        it = self.edit(photoSrc={"sala-1.jpg": STORE, "sala-2.jpg": STORE})
+        self.assertEqual(it["photoSrc"], {"sala-1.jpg": STORE}, "o sofá só tem a sala-1.jpg")
 
     def test_origem_vazia_tira_a_origem(self):
-        self.edit(photoSrc={"sala-1.jpg": LOJA})
+        self.edit(photoSrc={"sala-1.jpg": STORE})
         self.assertNotIn("photoSrc", self.edit(photoSrc={}))
 
 
-class Mover(Base):
+class Move(Base):
     def test_mover_nao_renumera_os_que_ficaram(self):
         self.store.update_item("sal-005", {"room": "quarto"}, None)
         self.assertEqual(self.store.tag(self.item("sal-006")), "SAL-006")
@@ -337,22 +337,22 @@ class Mover(Base):
         self.assertEqual(self.store.tag(it), "GARA-001")
 
 
-class Excluir(Base):
+class Exclude(Base):
     def test_excluir_tira_do_arquivo(self):
         self.store.delete_item("coz-003")
         self.assertNotIn("coz-003", [i["id"] for i in S.read_json(S.DATA_FILE)["items"]])
 
     def test_excluir_nao_mexe_nos_outros(self):
-        antes = [dict(i) for i in self.store.data["items"] if i["id"] != "sal-005"]
+        before = [dict(i) for i in self.store.data["items"] if i["id"] != "sal-005"]
         self.store.delete_item("sal-005")
-        self.assertEqual(self.store.data["items"], antes)
+        self.assertEqual(self.store.data["items"], before)
 
     def test_numero_do_meio_excluido_nao_e_reaproveitado(self):
         self.store.delete_item("sal-005")
         self.assertEqual(self.store.next_seq("sala"), 13)
 
 
-class Numeros(Base):
+class Numbers(Base):
     def test_proximo_numero_de_cada_comodo(self):
         self.assertEqual((self.store.next_seq("sala"), self.store.next_seq("varanda")), (13, 4))
 
@@ -377,7 +377,7 @@ class Numeros(Base):
         self.assertEqual(self.store.tag({"room": "cozinha", "seq": None}), "COZ-000")
 
 
-class Ordem(Base):
+class Order(Base):
     def test_segue_a_nova_ordem_dos_comodos(self):
         ids = [r["id"] for r in self.store.data["rooms"]]
         self.store.reorder_rooms(["varanda"] + [i for i in ids if i != "varanda"])
@@ -389,17 +389,17 @@ class Ordem(Base):
 
     def test_dentro_do_comodo_pelo_numero(self):
         self.store.data["items"].insert(0, {"id": "sal-099", "room": "sala", "seq": 99, "name": "x"})
-        sala = [i["seq"] for i in self.store.sorted_items() if i["room"] == "sala"]
-        self.assertEqual(sala, list(range(1, 13)) + [99])
+        living_room = [i["seq"] for i in self.store.sorted_items() if i["room"] == "sala"]
+        self.assertEqual(living_room, list(range(1, 13)) + [99])
 
     def test_ordenar_nao_muda_a_lista_gravada(self):
         self.store.data["items"].reverse()
-        antes = [i["id"] for i in self.store.data["items"]]
+        before = [i["id"] for i in self.store.data["items"]]
         self.store.sorted_items()
-        self.assertEqual([i["id"] for i in self.store.data["items"]], antes)
+        self.assertEqual([i["id"] for i in self.store.data["items"]], before)
 
 
-class Buscar(Base):
+class Fetch(Base):
     def test_devolve_o_objeto_da_lista(self):
         self.assertIs(self.store.item("coz-001"), next(i for i in self.store.data["items"] if i["id"] == "coz-001"))
 

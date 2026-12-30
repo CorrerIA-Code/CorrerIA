@@ -16,444 +16,444 @@ from stores import benefits, catalog, direct as stores_direct, names, offers_pag
 import contextlib
 
 # ---------- teste de preço de cada loja (no Encontrar lojas): o que funciona sem IA e o que não ----------
-SONDA_FILE = os.path.join(settings.DATA, "fontes_preco.json")
-SONDA = {"rodando": False, "atual": 0, "total": 0, "loja": None, "terminou_em": None, "resumo": None}
-TERMO_TESTE = {"farmacias": "dipirona", "mercados": "leite", "petshops": "ração"}
+PROBE_FILE = os.path.join(settings.DATA, "fontes_preco.json")
+PROBE = {"rodando": False, "atual": 0, "total": 0, "loja": None, "terminou_em": None, "resumo": None}
+TEST_TERM = {"farmacias": "dipirona", "mercados": "leite", "petshops": "ração"}
 
 
-def chave_direta(origem):
-    for k, v in stores_direct.todas_diretas().items():
-        if stores_direct.origem_de(v.get("site") or "") == origem:
+def direct_key(origin):
+    for k, v in stores_direct.all_direct().items():
+        if stores_direct.source_of(v.get("site") or "") == origin:
             return k
     return None
 
 
-def lojas_acompanhadas(cfg, categorias):
-    lojas_cfg = cfg.get("lojas") or {}
-    ignorar, manter = set(lojas_cfg.get("ignorar") or []), set(lojas_cfg.get("manter") or [])
+def tracked_stores(cfg, categories):
+    stores_cfg = cfg.get("lojas") or {}
+    ignore, keep = set(stores_cfg.get("ignorar") or []), set(stores_cfg.get("manter") or [])
     try:
-        raio = float(cfg.get("raio_km") or 2)
+        radius = float(cfg.get("raio_km") or 2)
     except (TypeError, ValueError):
-        raio = 2.0
+        radius = 2.0
     out = []
-    for c in categorias:
-        if not isinstance(c, dict) or c.get("id") not in TERMO_TESTE:
+    for c in categories:
+        if not isinstance(c, dict) or c.get("id") not in TEST_TERM:
             continue
-        nomes = {r.get("id"): r.get("nome") for r in c.get("redes") or [] if isinstance(r, dict)}
+        name_list = {r.get("id"): r.get("nome") for r in c.get("redes") or [] if isinstance(r, dict)}
         for l in c.get("lojas") or []:
             rid, d = l.get("rede"), l.get("distancia_km")
-            if not nomes.get(rid) or rid in ignorar or (isinstance(d, (int, float)) and d > raio and rid not in manter):
+            if not name_list.get(rid) or rid in ignore or (isinstance(d, (int, float)) and d > radius and rid not in keep):
                 continue
-            out.append((c["id"], rid, nomes[rid], l))
+            out.append((c["id"], rid, name_list[rid], l))
     return out
 
 
-def passo_ia(cfg, barrado, de="desta loja"):
+def ai_step(cfg, blocked, src="desta loja"):
     """O último passo do teste, quando o preço só pode vir da busca na web da IA. Se o site barra programas (proteção ou
     robots.txt), diz que a IA pesquisa em seu nome, como o Google e o Claude fazem, sem forçar a entrada no site."""
-    if options.ia_ligada(cfg):
-        return f"✓ O preço {de} vem da busca na web da IA, que pesquisa em seu nome." if barrado else "Preço só pela busca na web com IA."
-    return f"✗ Sem IA, não há de onde tirar o preço {de}. Ligue em Mais › Configurações › Integrações › Usar IA."
+    if options.is_ai_enabled(cfg):
+        return f"✓ O preço {src} vem da busca na web da IA, que pesquisa em seu nome." if blocked else "Preço só pela busca na web com IA."
+    return f"✗ Sem IA, não há de onde tirar o preço {src}. Ligue em Mais › Configurações › Integrações › Usar IA."
 
 
-def quem_le(cfg, o_que):
+def who_reads(cfg, the_what):
     """Fim do passo de um folheto ou post achado: quem lê, e só se a busca vai mesmo ler (IA e Folhetos ligados;
     o Instagram também segue a opção Folhetos)."""
-    if not options.ia_ligada(cfg):
-        return f"; ler {o_que} precisa da IA."
-    return "; a IA lê na próxima busca." if options.opcao("folhetos", cfg) else "; Folhetos desligados em Mais › Configurações › Opções."
+    if not options.is_ai_enabled(cfg):
+        return f"; ler {the_what} precisa da IA."
+    return "; a IA lê na próxima busca." if options.option("folhetos", cfg) else "; Folhetos desligados em Mais › Configurações › Opções."
 
 
-def testa_preco_loja(cat_id, nome, l, memo, cidade, cache_f, cfg, buscas_folheto, forcar=False):
+def testa_preco_loja(cat_id, name, l, memo, city, cache_f, cfg, flyer_searches, force=False):
     """Tenta um preço de exemplo sem IA e diz, passo a passo, o que funcionou e o que não."""
-    termo = TERMO_TESTE.get(cat_id, "leite")
-    st = {"como": None, "exemplo": None, "site": None, "passos": [], "em": dates.agora(), "nome": nome}
+    search_term = TEST_TERM.get(cat_id, "leite")
+    st = {"como": None, "exemplo": None, "site": None, "passos": [], "em": dates.now(), "nome": name}
     if l.get("_site_ia"):
         st["site_url"] = l["_site_ia"]
     manual = next((a["site"] for a in ((cfg.get("lojas") or {}).get("adicionar") or [])
-                   if isinstance(a, dict) and text.url_ok(a.get("site")) and text.texto(a.get("nome"), 60)
-                   and names.mesma_loja(text.texto(a["nome"], 60).split(",")[0], nome)), None)
-    social_manual = manual if manual and names.rede_social(manual) else None
+                   if isinstance(a, dict) and text.url_ok(a.get("site")) and text.clipped_text(a.get("nome"), 60)
+                   and names.same_store(text.clipped_text(a["nome"], 60).split(",")[0], name)), None)
+    social_manual = manual if manual and names.social_network(manual) else None
     if social_manual:
         manual = None
-    site = manual or names.site_loja(l.get("site")) or stores_direct.site_da_rede(nome, cidade) or l.get("_site_ia")
-    barrado = False
+    site = manual or names.site_store(l.get("site")) or stores_direct.network_site(name, city) or l.get("_site_ia")
+    blocked = False
     if site:
-        o = stores_direct.origem_de(site)
+        o = stores_direct.source_of(site)
         st["site"] = o.split("://", 1)[-1].replace("www.", "")
-        m = {} if forcar else memo.get(o) or {}
+        m = {} if force else memo.get(o) or {}
         if not m or m.get("sem_resposta"):  # no Encontrar lojas, site que falhou é testado de novo na hora
-            m = stores_direct.test_again(memo, o, cfg.get("cep"), nome, cat_id)
-        barrado = bool(m.get("bloqueio")) or (not m.get("sem_resposta") and not (m.get("vtex") and m.get("permite")) and not m.get("paginas"))
+            m = stores_direct.test_again(memo, o, cfg.get("cep"), name, cat_id)
+        blocked = bool(m.get("bloqueio")) or (not m.get("sem_resposta") and not (m.get("vtex") and m.get("permite")) and not m.get("paginas"))
         if m.get("sem_resposta"):  # tenta de novo amanhã; a proteção contra programas não costuma mudar, então nem promete
             st["passos"].append(f"✗ O site {st['site']} {m.get('erro') or 'não respondeu'}" + ("." if m.get("bloqueio") else ". Tento de novo amanhã."))
         elif m.get("vtex") and m.get("permite"):
-            k = chave_direta(o)
+            k = direct_key(o)
             if not k:
-                stores_direct.VTEX_ACHADAS[text.slug(nome, 30)] = {"nome": nome, "site": o, "categoria": cat_id}
-                k = text.slug(nome, 30)
+                stores_direct.VTEX_FOUND[text.slug(name, 30)] = {"nome": name, "site": o, "categoria": cat_id}
+                k = text.slug(name, 30)
             try:
-                reg, unidade = stores_direct.regiao_direta(k, cfg.get("cep"))
+                reg, measure_unit = stores_direct.direct_region(k, cfg.get("cep"))
             except Exception as e:  # noqa: BLE001
-                reg, unidade = None, None
-                st["passos"].append(settings.com_motivo(f"✗ O site {st['site']} não disse qual loja atende o seu CEP.", e))
+                reg, measure_unit = None, None
+                st["passos"].append(settings.with_reason(f"✗ O site {st['site']} não disse qual loja atende o seu CEP.", e))
             if reg:
-                st["passos"].append(f"✓ Site com busca direta, loja {unidade or 'do seu CEP'}.")
+                st["passos"].append(f"✓ Site com busca direta, loja {measure_unit or 'do seu CEP'}.")
                 try:
-                    cands = [c for c in stores_direct.busca_vtex(k, termo, reg) if item_name.combina(termo, c["busca_em"])]
+                    cands = [c for c in stores_direct.search_vtex(k, search_term, reg) if item_name.combines(search_term, c["busca_em"])]
                 except Exception:  # noqa: BLE001
                     cands = []
                 if cands:
                     c = min(cands, key=lambda x: x["preco"])
-                    st.update(como="site", exemplo=f"{c['nome'][:45]} por {money.br_preco(c['preco'])}")
-                    st["passos"].append(f"✓ Achei \"{termo}\" no site: {st['exemplo']}.")
+                    st.update(como="site", exemplo=f"{c['nome'][:45]} por {money.br_price(c['preco'])}")
+                    st["passos"].append(f"✓ Achei \"{search_term}\" no site: {st['exemplo']}.")
                 else:
-                    st["passos"].append(f"✗ A busca do site não trouxe \"{termo}\" com estoque.")
+                    st["passos"].append(f"✗ A busca do site não trouxe \"{search_term}\" com estoque.")
             elif reg is None and not st["passos"]:
                 st["passos"].append(f"✗ O site {st['site']} não entrega no seu CEP.")
         elif not m.get("paginas"):
             st["passos"].append(f"✗ O site {st['site']} pede para programas não consultarem os preços.")
         else:
             try:
-                ofs_b = offers_page.busca_do_site(o, m, termo, forcar)
+                ofs_b = offers_page.site_search(o, m, search_term, force)
             except Exception:  # noqa: BLE001
                 ofs_b = []
             if ofs_b:
                 ex = min(ofs_b, key=lambda x: x["preco"])
-                st.update(como="busca_site", exemplo=f"{ex['produto'][:45]} por {money.br_preco(ex['preco'])}")
-                st["passos"].append(f"✓ A busca do site traz os preços (sem IA): \"{termo}\", {st['exemplo']}.")
+                st.update(como="busca_site", exemplo=f"{ex['produto'][:45]} por {money.br_price(ex['preco'])}")
+                st["passos"].append(f"✓ A busca do site traz os preços (sem IA): \"{search_term}\", {st['exemplo']}.")
             else:
                 st["passos"].append("✗ Não achei uma busca do site que mostre os preços para programas.")
         if not st["como"] and m and not m.get("sem_resposta") and not (m.get("vtex") and m.get("permite")) and m.get("paginas"):
             try:
-                cat = catalog.baixa_catalogo(o, m)
+                cat = catalog.download_catalog(o, m)
             except Exception:  # noqa: BLE001
                 cat = {"urls": []}
             if not cat.get("urls"):
-                st["passos"].append(f"✗ O site {st['site']} não publica a lista de produtos (sitemap).")
+                st["passos"].append(f"✗ O site {st['site']} não publica a lista de produtos.")
             else:
                 st["passos"].append(f"✓ Lista de produtos do site: {len(cat['urls'])} páginas.")
-                achou = None
-                for u in catalog.procura_catalogo(cat["urls"], termo, 3):
-                    r = catalog.preco_produto(o, cat, u)
+                did_find = None
+                for u in catalog.search_catalog(cat["urls"], search_term, 3):
+                    r = catalog.product_price(o, cat, u)
                     if r and r.get("preco") and r.get("disponivel"):
-                        achou = r
+                        did_find = r
                         break
                 with contextlib.suppress(OSError):
-                    data_files.gravar_json(catalog.arquivo_catalogo(o), cat)
-                if not achou:  # a loja pode não vender o item de exemplo (cama, roupa de pet): tenta outros produtos
-                    tentadas = set(catalog.procura_catalogo(cat["urls"], termo, 3))
-                    resto = [x for x in cat["urls"] if x not in tentadas]
+                    data_files.write_json(catalog.catalog_file(o), cat)
+                if not did_find:  # a loja pode não vender o item de exemplo (cama, roupa de pet): tenta outros produtos
+                    tried = set(catalog.search_catalog(cat["urls"], search_term, 3))
+                    rest = [x for x in cat["urls"] if x not in tried]
                     # o sitemap pode começar pelas categorias: vão primeiro os endereços com cara de produto
-                    for u in sorted(resto[:5000], key=catalog.parece_produto, reverse=True)[:4]:
-                        r = catalog.preco_produto(o, cat, u)
+                    for u in sorted(rest[:5000], key=catalog.looks_like_product, reverse=True)[:4]:
+                        r = catalog.product_price(o, cat, u)
                         if r and r.get("preco") and r.get("disponivel"):
-                            achou = r
-                            st["passos"].append(f"Não achei \"{termo}\" no site; testei outro produto.")
+                            did_find = r
+                            st["passos"].append(f"Não achei \"{search_term}\" no site; testei outro produto.")
                             break
                     with contextlib.suppress(OSError):
-                        data_files.gravar_json(catalog.arquivo_catalogo(o), cat)
-                if achou:
-                    st.update(como="paginas", exemplo=f"{(achou.get('nome') or termo)[:40]} por {money.br_preco(achou['preco'])}")
+                        data_files.write_json(catalog.catalog_file(o), cat)
+                if did_find:
+                    st.update(como="paginas", exemplo=f"{(did_find.get('nome') or search_term)[:40]} por {money.br_price(did_find['preco'])}")
                     st["passos"].append(f"✓ Preço lido na página do produto: {st['exemplo']}.")
                 else:
                     st["passos"].append("✗ Não consegui ler o preço nas páginas de produto do site.")
             if not st["como"]:  # sem lista de produtos: os preços que a própria página do site mostra
-                pag = manual or site
+                page_no = manual or site
                 try:
-                    ofs, lidas = offers_page.ofertas_do_site(pag if urllib.parse.urlsplit(pag).path not in ("", "/") else o + "/", m, forcar)
+                    ofs, read_items = offers_page.site_offers(page_no if urllib.parse.urlsplit(page_no).path not in ("", "/") else o + "/", m, force)
                 except Exception as e:  # noqa: BLE001
-                    ofs, lidas = [], []
-                    st["passos"].append(settings.com_motivo("✗ Não consegui abrir a página do site.", f"{o}: {e}"))
+                    ofs, read_items = [], []
+                    st["passos"].append(settings.with_reason("✗ Não consegui abrir a página do site.", f"{o}: {e}"))
                 if ofs is None:
                     st["passos"].append("✗ O site pede para programas não lerem essa página.")
                 elif ofs:
-                    alvo = next((x for x in ofs if item_name.combina(termo, x["produto"])), None)
-                    ex = alvo or ofs[0]
-                    st.update(como="ofertas_site", url=lidas[0], exemplo=f"{ex['produto'][:45]} por {money.br_preco(ex['preco'])}")
-                    st["passos"].append(f"✓ A página do site mostra {len(ofs)} produto(s) com preço, lidos sem IA" + (f" ({len(lidas)} páginas)" if len(lidas) > 1 else "") + ".")
-                    st["passos"].append(f"✓ Achei \"{termo}\": {st['exemplo']}." if alvo else
-                                        f"Não tem \"{termo}\" nas ofertas de hoje. A cada busca, os itens da sua lista são procurados nelas.")
-                elif lidas:
-                    st["passos"].append(f"✗ Não achei preços no texto da página {lidas[0].split('://', 1)[-1][:50]} (o site monta os preços no navegador).{page_browser.advice()}")
-    elif names.rede_social(social_manual or l.get("social") or l.get("site")):
+                    target = next((x for x in ofs if item_name.combines(search_term, x["produto"])), None)
+                    ex = target or ofs[0]
+                    st.update(como="ofertas_site", url=read_items[0], exemplo=f"{ex['produto'][:45]} por {money.br_price(ex['preco'])}")
+                    st["passos"].append(f"✓ A página do site mostra {len(ofs)} produto(s) com preço, lidos sem IA" + (f" ({len(read_items)} páginas)" if len(read_items) > 1 else "") + ".")
+                    st["passos"].append(f"✓ Achei \"{search_term}\": {st['exemplo']}." if target else
+                                        f"Não tem \"{search_term}\" nas ofertas de hoje. A cada busca, os itens da sua lista são procurados nelas.")
+                elif read_items:
+                    st["passos"].append(f"✗ Não achei preços no texto da página {read_items[0].split('://', 1)[-1][:50]} (o site monta os preços no navegador).{page_browser.advice()}")
+    elif names.social_network(social_manual or l.get("social") or l.get("site")):
         u = social_manual or l.get("social") or l.get("site")
         if not instagram.insta_handle(u):
-            st["passos"].append(f"✗ O site desta loja no mapa é {names.rede_social(u)} ({u.split('://', 1)[-1][:40]}), sem preços para ler.")
+            st["passos"].append(f"✗ O site desta loja no mapa é {names.social_network(u)} ({u.split('://', 1)[-1][:40]}), sem preços para ler.")
     else:
-        st["passos"].append("✗ O mapa não traz o site desta loja." + ("" if options.ia_ligada(cfg) or sites.brave_chave() else
+        st["passos"].append("✗ O mapa não traz o site desta loja." + ("" if options.is_ai_enabled(cfg) or sites.brave_key() else
                                                                         " Com a chave do Brave em Mais fontes de preço, ou com a IA ligada, o EconomIA procura o site."))
     h = instagram.insta_handle(social_manual) or instagram.insta_handle(l.get("social"))
     if h and not st["como"]:
         st["instagram"] = h
-        if instagram.insta_pronto():
-            cache_i = data_files.ler_json(instagram.INSTAGRAM, {}) or {}
-            posts, erro = instagram.insta_posts(h, cache_i, forcar)
-            data_files.gravar_json(instagram.INSTAGRAM, cache_i)
-            lido = [v for v in (cache_i.get("lidos") or {}).values()
-                    if v.get("handle") == h and v.get("r") and (v.get("ate") or "9999") >= dates.hoje_br()]
-            if lido:
+        if instagram.insta_ready():
+            cache_i = data_files.read_json(instagram.INSTAGRAM, {}) or {}
+            posts, error = instagram.insta_posts(h, cache_i, force)
+            data_files.write_json(instagram.INSTAGRAM, cache_i)
+            read_data = [v for v in (cache_i.get("lidos") or {}).values()
+                    if v.get("handle") == h and v.get("r") and (v.get("ate") or "9999") >= dates.today_br()]
+            if read_data:
                 st["como"] = "instagram"
-                st["passos"].append(f"✓ Encarte do Instagram (@{h}) já lido, guardado até {datetime.fromisoformat(max(v['ate'] for v in lido)).strftime('%d/%m')}.")
-            elif erro:
-                st["passos"].append(f"✗ Instagram @{h}: {erro}.")
+                st["passos"].append(f"✓ Encarte do Instagram (@{h}) já lido, guardado até {datetime.fromisoformat(max(v['ate'] for v in read_data)).strftime('%d/%m')}.")
+            elif error:
+                st["passos"].append(f"✗ Instagram @{h}: {error}.")
             else:
-                enc = instagram.posts_encarte(posts)
+                enc = instagram.flyer_posts(posts)
                 if enc:
                     st["como"] = "instagram_novo"
-                    st["passos"].append(f"✓ Instagram @{h}: post de oferta de {datetime.fromisoformat(enc[0]['de']).strftime('%d/%m')}" + quem_le(cfg, "o post"))
+                    st["passos"].append(f"✓ Instagram @{h}: post de oferta de {datetime.fromisoformat(enc[0]['de']).strftime('%d/%m')}" + who_reads(cfg, "o post"))
                 else:
-                    st["passos"].append(f"✗ Instagram @{h}: nenhum post de oferta nos últimos {instagram.INSTA_DIAS} dias.")
+                    st["passos"].append(f"✗ Instagram @{h}: nenhum post de oferta nos últimos {instagram.INSTA_DAYS} dias.")
         else:
             st["passos"].append(f"Tem Instagram (@{h}): ligue o Instagram em Mais › Configurações › Integrações › Mais fontes de preço para ler os encartes.")
     if not st["como"]:
-        guardados = [v for v in (cache_f.get("itens") or {}).values() if text.norm(v.get("loja", "")) == text.norm(nome) and v.get("r")]
-        if guardados:
+        stored = [v for v in (cache_f.get("itens") or {}).values() if text.norm(v.get("loja", "")) == text.norm(name) and v.get("r")]
+        if stored:
             st["como"] = "folheto"
             st["passos"].append("✓ Folheto da semana já lido, guardado até vencer.")
-        elif buscas_folheto[0] < 8:
-            buscas_folheto[0] += 1
-            if forcar:  # procura a loja de novo nos sites de encartes, sem a memória de "não tem"
-                for k in [k for k in (cache_f.get("_lojas") or {}) if k.endswith(":" + text.slug(nome, 40))]:
+        elif flyer_searches[0] < 8:
+            flyer_searches[0] += 1
+            if force:  # procura a loja de novo nos sites de encartes, sem a memória de "não tem"
+                for k in [k for k in (cache_f.get("_lojas") or {}) if k.endswith(":" + text.slug(name, 40))]:
                     cache_f["_lojas"].pop(k, None)
-            alvo_f = {"nome": nome, "categoria": cat_id}
+            target_f = {"nome": name, "categoria": cat_id}
             try:
-                a, _, cands = weekly.achar_folhetos(alvo_f, cache_f)
+                a, _, cands = weekly.find_flyers(target_f, cache_f)
             except Exception:  # noqa: BLE001
                 a, cands = None, []
-            diag_f = alvo_f.get("_diag") or {}
+            diag_f = target_f.get("_diag") or {}
             if cands:
                 st["como"] = "folheto_novo"
-                st["passos"].append(f"✓ Tem folheto da semana no {a['nome']}" + quem_le(cfg, "o folheto"))
+                st["passos"].append(f"✓ Tem folheto da semana no {a['nome']}" + who_reads(cfg, "o folheto"))
             else:
-                sem = [x["nome"] for x in flyer_sites.AGREGADORES if x["nome"] not in diag_f]
-                txt = ("✗ Sem folheto no " + ", ".join(sem[:-1]) + (" e " if len(sem) > 1 else "") + sem[-1]) if sem else "✗ Sem folheto"
+                without = [x["nome"] for x in flyer_sites.AGGREGATORS if x["nome"] not in diag_f]
+                txt = ("✗ Sem folheto no " + ", ".join(without[:-1]) + (" e " if len(without) > 1 else "") + without[-1]) if without else "✗ Sem folheto"
                 txt += "".join(f"; {k}: {v}" for k, v in diag_f.items())
                 st["passos"].append(txt + ".")
     if not st["como"]:
-        st["como"] = "ia" if options.ia_ligada(cfg) else "nenhum"
-        st["passos"].append(passo_ia(cfg, barrado))
+        st["como"] = "ia" if options.is_ai_enabled(cfg) else "nenhum"
+        st["passos"].append(ai_step(cfg, blocked))
     return st
 
 
-MAX_CLUBES_SONDA = 12  # redes por Encontrar lojas (uma pergunta à IA, com a busca na web, cada)
-DIAS_CLUBE = 60  # os benefícios guardados valem por esse tempo
+MAX_CLUBS_PROBE = 12  # redes por Encontrar lojas (uma pergunta à IA, com a busca na web, cada)
+CLUB_DAYS = 60  # os benefícios guardados valem por esse tempo
 
 
-def clubes_das_lojas(cfg, alvos, maximo=MAX_CLUBES_SONDA):
+def store_clubs(cfg, targets, maximum=MAX_CLUBS_PROBE):
     """No Encontrar lojas, os benefícios do clube de cada rede acompanhada (farmácias, mercados e pet shops),
-    com a IA ligada: uma pergunta por rede ainda não procurada ou procurada há mais de DIAS_CLUBE dias. Devolve quantas."""
-    if not options.ia_ligada(cfg):
+    com a IA ligada: uma pergunta por rede ainda não procurada ou procurada há mais de CLUB_DAYS dias. Devolve quantas."""
+    if not options.is_ai_enabled(cfg):
         return 0
-    todos = data_files.ler_json(benefits.CLUBES_FILE, {}) or {}
-    limite = time.time() - DIAS_CLUBE * 86400
-    feitos, vistos = 0, set()
-    for cat_id, _, nome, _ in alvos:
-        k = names.chave_loja(nome)
-        if cat_id not in ("mercados", "farmacias", "petshops") or not k or k in vistos:
+    all_items = data_files.read_json(benefits.CLUBS_FILE, {}) or {}
+    limit = time.time() - CLUB_DAYS * 86400
+    done, seen_items = 0, set()
+    for cat_id, _, name, _ in targets:
+        k = names.store_key(name)
+        if cat_id not in ("mercados", "farmacias", "petshops") or not k or k in seen_items:
             continue
-        vistos.add(k)
-        r = todos.get(k)
-        if isinstance(r, dict) and (dates._quando(r.get("em")) or 0) >= limite:
+        seen_items.add(k)
+        r = all_items.get(k)
+        if isinstance(r, dict) and (dates._when(r.get("em")) or 0) >= limit:
             continue
-        if feitos >= maximo:
+        if done >= maximum:
             break
-        SONDA.update({"etapa": "clubes", "loja": nome})
+        PROBE.update({"etapa": "clubes", "loja": name})
         try:
-            benefits.beneficios_clube({"nome": nome})
-            feitos += 1
-        except settings.ErroCota:
+            benefits.club_benefits({"nome": name})
+            done += 1
+        except settings.QuotaError:
             break
-        except settings.ErroBusca as e:
-            settings.log(f"benefícios do clube de {nome}: {e}")
-    return feitos
+        except settings.SearchError as e:
+            settings.log(f"benefícios do clube de {name}: {e}")
+    return done
 
 
-def sonda_lojas(cfg):
-    SONDA.update({"rodando": True, "atual": 0, "total": 0, "loja": None, "resumo": None, "etapa": None})
+def probe_stores(cfg):
+    PROBE.update({"rodando": True, "atual": 0, "total": 0, "loja": None, "resumo": None, "etapa": None})
     try:
-        stores_direct.atualiza_diretas(cfg, max_novas=30)
-        of = data_files.ler_json(settings.OFERTAS, {}) or {}
-        alvos = lojas_acompanhadas(cfg, of.get("categorias") or [])
-        SONDA["total"] = len(alvos)
-        memo = data_files.ler_json(stores_direct.LOJAS_SITE, {}) or {}
-        cache_f = data_files.ler_json(settings.FOLHETOS, {}) or {}
-        cidade, _ = postal_code.cidade_do_cep(cfg.get("cep"), cache_f)
-        faltam = [{"nome": nome, "endereco": l.get("endereco")} for _, _, nome, l in alvos if sites.sem_site(l, nome, cidade or "", cfg)]
-        if faltam:
-            SONDA["loja"] = "procurando o site das lojas"
-            achados = sites.sites_por_ia(cfg, faltam)
-            alvos = [(c, r, n, dict(l, _site_ia=achados[text.norm(n)]) if text.norm(n) in achados and sites.sem_site(l, n, cidade or "", cfg) else l)
-                     for c, r, n, l in alvos]
-        fontes = data_files.ler_json(SONDA_FILE, {}) or {}
-        buscas_folheto = [0]
-        conta, testes = {}, {}
-        for i, (cat_id, _rid, nome, l) in enumerate(alvos, 1):
-            SONDA.update({"atual": i, "loja": nome})
+        stores_direct.refreshes_direct(cfg, max_novas=30)
+        of = data_files.read_json(settings.OFFERS, {}) or {}
+        targets = tracked_stores(cfg, of.get("categorias") or [])
+        PROBE["total"] = len(targets)
+        memo = data_files.read_json(stores_direct.SITE_STORES, {}) or {}
+        cache_f = data_files.read_json(settings.FLYERS, {}) or {}
+        city, _ = postal_code.cep_city(cfg.get("cep"), cache_f)
+        still_missing = [{"nome": name, "endereco": l.get("endereco")} for _, _, name, l in targets if sites.without_site(l, name, city or "", cfg)]
+        if still_missing:
+            PROBE["loja"] = "procurando o site das lojas"
+            findings = sites.sites_by_ai(cfg, still_missing)
+            targets = [(c, r, n, dict(l, _site_ia=findings[text.norm(n)]) if text.norm(n) in findings and sites.without_site(l, n, city or "", cfg) else l)
+                     for c, r, n, l in targets]
+        sources = data_files.read_json(PROBE_FILE, {}) or {}
+        flyer_searches = [0]
+        account, testes = {}, {}
+        for i, (cat_id, _rid, name, l) in enumerate(targets, 1):
+            PROBE.update({"atual": i, "loja": name})
             try:
-                st = testa_preco_loja(cat_id, nome, l, memo, cidade or "", cache_f, cfg, buscas_folheto)
+                st = testa_preco_loja(cat_id, name, l, memo, city or "", cache_f, cfg, flyer_searches)
             except Exception as e:  # noqa: BLE001
-                st = {"como": "nenhum", "exemplo": None, "passos": [settings.com_motivo("✗ Não consegui testar esta loja.", f"{nome}: {e}")], "em": dates.agora()}
-            fontes.setdefault(cat_id, {})[text.norm(nome)] = testes[nome] = st
-            conta[st["como"]] = conta.get(st["como"], 0) + 1
-            settings.log(f"teste de preço {nome}: {st['como']}" + (f" ({st['exemplo']})" if st.get("exemplo") else ""))
-        data_files.gravar_json(stores_direct.LOJAS_SITE, memo)
-        data_files.gravar_json(settings.FOLHETOS, cache_f)
-        data_files.gravar_json(SONDA_FILE, fontes)
-        silent_stores.voltou_a_responder(testes)
-        with merge._mescla_trava:
-            of = data_files.ler_json(settings.OFERTAS, {}) or {}
-            sites.marca_fontes(of.get("categorias") or [])
-            data_files.gravar_json(settings.OFERTAS, of)
-        n_clubes = clubes_das_lojas(cfg, alvos)
-        sem_ia = sum(conta.get(k, 0) for k in ("site", "paginas", "ofertas_site", "busca_site"))
-        partes = [f"{sem_ia} com preço direto do site"] if sem_ia else []
-        enc = sum(conta.get(k, 0) for k in ("folheto", "folheto_novo", "instagram", "instagram_novo"))
+                st = {"como": "nenhum", "exemplo": None, "passos": [settings.with_reason("✗ Não consegui testar esta loja.", f"{name}: {e}")], "em": dates.now()}
+            sources.setdefault(cat_id, {})[text.norm(name)] = testes[name] = st
+            account[st["como"]] = account.get(st["como"], 0) + 1
+            settings.log(f"teste de preço {name}: {st['como']}" + (f" ({st['exemplo']})" if st.get("exemplo") else ""))
+        data_files.write_json(stores_direct.SITE_STORES, memo)
+        data_files.write_json(settings.FLYERS, cache_f)
+        data_files.write_json(PROBE_FILE, sources)
+        silent_stores.responds_again(testes)
+        with merge._blend_lock:
+            of = data_files.read_json(settings.OFFERS, {}) or {}
+            sites.mark_sources(of.get("categorias") or [])
+            data_files.write_json(settings.OFFERS, of)
+        n_clubs = store_clubs(cfg, targets)
+        without_ai = sum(account.get(k, 0) for k in ("site", "paginas", "ofertas_site", "busca_site"))
+        parts = [f"{without_ai} com preço direto do site"] if without_ai else []
+        enc = sum(account.get(k, 0) for k in ("folheto", "folheto_novo", "instagram", "instagram_novo"))
         if enc:
-            partes.append(f"{enc} com folheto ou encarte no Instagram")
-        if conta.get("ia"):
-            partes.append(f"{conta['ia']} só pela busca com IA")
-        if conta.get("nenhum"):
-            partes.append(f"{conta['nenhum']} sem fonte de preço sem IA")
-        SONDA["resumo"] = (("Testei " + str(len(alvos)) + (" loja: " if len(alvos) == 1 else " lojas: ") + ", ".join(partes) + ".") if alvos else "Nenhuma loja para testar.") \
-            + (f" Benefícios do clube de {n_clubes} rede{'s' if n_clubes != 1 else ''}." if n_clubes else "")
+            parts.append(f"{enc} com folheto ou encarte no Instagram")
+        if account.get("ia"):
+            parts.append(f"{account['ia']} só pela busca com IA")
+        if account.get("nenhum"):
+            parts.append(f"{account['nenhum']} sem fonte de preço sem IA")
+        PROBE["resumo"] = (("Testei " + str(len(targets)) + (" loja: " if len(targets) == 1 else " lojas: ") + ", ".join(parts) + ".") if targets else "Nenhuma loja para testar.") \
+            + (f" Benefícios do clube de {n_clubs} rede{'s' if n_clubs != 1 else ''}." if n_clubs else "")
     except Exception as e:  # noqa: BLE001
-        SONDA["resumo"] = settings.com_motivo("O teste parou. Tente de novo.", e)
+        PROBE["resumo"] = settings.with_reason("O teste parou. Tente de novo.", e)
     finally:
-        SONDA.update({"rodando": False, "loja": None, "terminou_em": dates.agora()})
+        PROBE.update({"rodando": False, "loja": None, "terminou_em": dates.now()})
         with contextlib.suppress(OSError):
-            vocabulary.grava_vocab()
+            vocabulary.write_vocab()
 
 
-TERMO_ONLINE = "café"
+ONLINE_TERM = "café"
 
 
-def testa_marketplace(cfg, mid, nome, memo):
+def testa_marketplace(cfg, mid, name, memo):
     """Teste de preço de um marketplace (botão Testar agora em Online): API de afiliados, busca do site, senão só IA.
     A lista de produtos (sitemap) fica de fora: num marketplace ela tem milhões de páginas."""
-    termo = TERMO_ONLINE
-    st = {"como": None, "exemplo": None, "site": None, "passos": [], "em": dates.agora(), "nome": nome}
+    search_term = ONLINE_TERM
+    st = {"como": None, "exemplo": None, "site": None, "passos": [], "em": dates.now(), "nome": name}
     if mid == "shopee":
-        if shopee.shopee_pronta():
+        if shopee.shopee_ready():
             try:
-                nodes = shopee.shopee_produtos(termo + " 500 g", 5)
-            except shopee.ErroShopee as e:
+                nodes = shopee.shopee_products(search_term + " 500 g", 5)
+            except shopee.ShopeeError as e:
                 nodes = None
                 st["passos"].append(f"✗ API de afiliados da Shopee: {e}")
-            x = next((n for n in nodes or [] if money.numero(n.get("priceMin"))), None)
+            x = next((n for n in nodes or [] if money.number(n.get("priceMin"))), None)
             if x:
-                st.update(como="api", exemplo=f"{text.texto(x.get('productName'), 45)} por {money.br_preco(money.numero(x['priceMin']))}")
-                st["passos"].append(f"✓ API de afiliados da Shopee: \"{termo}\", {st['exemplo']}.")
+                st.update(como="api", exemplo=f"{text.clipped_text(x.get('productName'), 45)} por {money.br_price(money.number(x['priceMin']))}")
+                st["passos"].append(f"✓ API de afiliados da Shopee: \"{search_term}\", {st['exemplo']}.")
                 return st
             if nodes is not None:
                 st["passos"].append("✗ A API de afiliados da Shopee não trouxe produtos no teste.")
         else:
             st["passos"].append("A Shopee tem API de afiliados, que dá preço sem IA: ligue em Mais › Configurações › Integrações › Mais fontes de preço.")
     if mid == "aliexpress":
-        if aliexpress.aliexpress_pronta():
+        if aliexpress.aliexpress_ready():
             ta = "garrafa térmica"  # café quase não tem lá
             try:
-                ps = aliexpress.aliexpress_produtos(ta, 5)
-            except aliexpress.ErroAliExpress as e:
+                ps = aliexpress.aliexpress_products(ta, 5)
+            except aliexpress.AliExpressError as e:
                 ps = None
                 st["passos"].append(f"✗ API de afiliados do AliExpress: {e}")
-            x = next((p for p in ps or [] if aliexpress.aliexpress_preco(p)), None)
+            x = next((p for p in ps or [] if aliexpress.aliexpress_price(p)), None)
             if x:
-                st.update(como="api", exemplo=f"{text.texto(x.get('product_title'), 45)} por {money.br_preco(aliexpress.aliexpress_preco(x))}")
+                st.update(como="api", exemplo=f"{text.clipped_text(x.get('product_title'), 45)} por {money.br_price(aliexpress.aliexpress_price(x))}")
                 st["passos"].append(f"✓ API de afiliados do AliExpress: \"{ta}\", {st['exemplo']}.")
                 return st
             if ps is not None:
                 st["passos"].append("✗ A API de afiliados do AliExpress não trouxe produtos no teste.")
         else:
             st["passos"].append("O AliExpress tem API de afiliados, que dá preço sem IA: ligue em Mais › Configurações › Integrações › Mais fontes de preço.")
-    if mid in serpapi.SERPAPI_LOJAS:  # com a chave do SerpApi, os preços vêm por ele
-        de, ligada, achados = serpapi.SERPAPI_LOJAS[mid]
-        if ligada(cfg):
+    if mid in serpapi.SERPAPI_STORES:  # com a chave do SerpApi, os preços vêm por ele
+        src, is_enabled, findings = serpapi.SERPAPI_STORES[mid]
+        if is_enabled(cfg):
             try:
-                xs = list(achados(cfg, termo))
-            except serpapi.ErroSerpApi as e:
+                xs = list(findings(cfg, search_term))
+            except serpapi.SerpApiError as e:
                 xs = None
                 st["passos"].append(f"✗ SerpApi: {e}")
-            x = next((x for x in xs or [] if x["preco"] and item_name.combina(termo, str(x["nome"] or ""))), None)
+            x = next((x for x in xs or [] if x["preco"] and item_name.combines(search_term, str(x["nome"] or ""))), None)
             if x:
-                st.update(como="api", exemplo=f"{text.texto(x['nome'], 45)} por {money.br_preco(x['preco'])}")
-                st["passos"].append(f"✓ SerpApi: \"{termo}\", {st['exemplo']}.")
+                st.update(como="api", exemplo=f"{text.clipped_text(x['nome'], 45)} por {money.br_price(x['preco'])}")
+                st["passos"].append(f"✓ SerpApi: \"{search_term}\", {st['exemplo']}.")
                 return st
             if xs is not None:
                 st["passos"].append("✗ O SerpApi não trouxe produtos no teste.")
-        elif not serpapi.serpapi_chave():
-            st["passos"].append(f"O SerpApi traz os preços {de} sem IA: ligue em Mais › Configurações › Integrações › Mais fontes de preço.")
-    o, barrado = store_list.MKT_SITES.get(mid), False
+        elif not serpapi.serpapi_key():
+            st["passos"].append(f"O SerpApi traz os preços {src} sem IA: ligue em Mais › Configurações › Integrações › Mais fontes de preço.")
+    o, blocked = store_list.MKT_SITES.get(mid), False
     if o:
         st["site"] = o.split("://", 1)[-1].replace("www.", "")
-        m = dict(stores_direct.testa_site(o, cfg.get("cep")), nome=nome, categoria="online", marketplace=True)
-        barrado = bool(m.get("bloqueio")) or (not m.get("sem_resposta") and not m.get("paginas"))
+        m = dict(stores_direct.testa_site(o, cfg.get("cep")), nome=name, categoria="online", marketplace=True)
+        blocked = bool(m.get("bloqueio")) or (not m.get("sem_resposta") and not m.get("paginas"))
         if m.get("sem_resposta"):
             st["passos"].append(f"✗ O site {st['site']} {m.get('erro') or 'não respondeu'}.")
         elif not m.get("paginas"):
             st["passos"].append(f"✗ O site {st['site']} pede para programas não consultarem os preços.")
         else:
             try:
-                ofs = offers_page.busca_do_site(o, m, termo, True)
+                ofs = offers_page.site_search(o, m, search_term, True)
             except Exception:  # noqa: BLE001
                 ofs = []
             if ofs:
                 ex = min(ofs, key=lambda x: x["preco"])
-                st.update(como="busca_site", exemplo=f"{ex['produto'][:45]} por {money.br_preco(ex['preco'])}")
-                st["passos"].append(f"✓ A busca do site traz os preços (sem IA): \"{termo}\", {st['exemplo']}.")
+                st.update(como="busca_site", exemplo=f"{ex['produto'][:45]} por {money.br_price(ex['preco'])}")
+                st["passos"].append(f"✓ A busca do site traz os preços (sem IA): \"{search_term}\", {st['exemplo']}.")
                 memo[o] = m  # a busca do site entra nas próximas buscas (só ela; a lista de produtos não)
             else:
-                st["passos"].append(f"✗ A busca do site {st['site']} não mostra os preços para programas (ou o robots.txt não deixa).")
+                st["passos"].append(f"✗ O site {st['site']} não deixa o EconomIA ler os preços.")
     if not st["como"]:
-        st["como"] = "ia" if options.ia_ligada(cfg) else "nenhum"
-        st["passos"].append(passo_ia(cfg, barrado, "deste marketplace"))
+        st["como"] = "ia" if options.is_ai_enabled(cfg) else "nenhum"
+        st["passos"].append(ai_step(cfg, blocked, "deste marketplace"))
     return st
 
 
-def sonda_loja(cfg, cat_id, rid):
+def probe_store(cfg, cat_id, rid):
     """O teste de preço de uma loja só, de novo e sem o que ficou guardado (botão Testar agora)."""
-    SONDA.update({"rodando": True, "atual": 1, "total": 1, "loja": None, "resumo": None})
+    PROBE.update({"rodando": True, "atual": 1, "total": 1, "loja": None, "resumo": None})
     try:
-        of = data_files.ler_json(settings.OFERTAS, {}) or {}
+        of = data_files.read_json(settings.OFFERS, {}) or {}
         cat = next((c for c in of.get("categorias") or [] if isinstance(c, dict) and c.get("id") == cat_id), None)
-        nomes = {r.get("id"): r.get("nome") for r in (cat or {}).get("redes") or [] if isinstance(r, dict)}
+        name_list = {r.get("id"): r.get("nome") for r in (cat or {}).get("redes") or [] if isinstance(r, dict)}
         l = next((x for x in (cat or {}).get("lojas") or [] if isinstance(x, dict) and x.get("rede") == rid), None)
-        mid = rid[4:] if rid.startswith("mkt:") else (names.mkt_id(nomes.get(rid) or "") if cat_id == "online" else None)
+        mid = rid[4:] if rid.startswith("mkt:") else (names.mkt_id(name_list.get(rid) or "") if cat_id == "online" else None)
         if mid and mid not in store_list.MARKETPLACES:
             mid = None
-        if not mid and (not l or not nomes.get(rid)):
-            SONDA["resumo"] = "Não achei essa loja."
+        if not mid and (not l or not name_list.get(rid)):
+            PROBE["resumo"] = "Não achei essa loja."
             return
-        nome = nomes.get(rid) or store_list.MARKETPLACES[mid]
-        SONDA["loja"] = nome
-        memo = data_files.ler_json(stores_direct.LOJAS_SITE, {}) or {}
-        cache_f = data_files.ler_json(settings.FOLHETOS, {}) or {}
-        cidade, _ = postal_code.cidade_do_cep(cfg.get("cep"), cache_f)
-        if not mid and sites.sem_site(l, nome, cidade or "", cfg):
-            achados = sites.sites_por_ia(cfg, [{"nome": nome, "endereco": l.get("endereco")}], forcar=True)
-            if achados.get(text.norm(nome)):
-                l = dict(l, _site_ia=achados[text.norm(nome)])
+        name = name_list.get(rid) or store_list.MARKETPLACES[mid]
+        PROBE["loja"] = name
+        memo = data_files.read_json(stores_direct.SITE_STORES, {}) or {}
+        cache_f = data_files.read_json(settings.FLYERS, {}) or {}
+        city, _ = postal_code.cep_city(cfg.get("cep"), cache_f)
+        if not mid and sites.without_site(l, name, city or "", cfg):
+            findings = sites.sites_by_ai(cfg, [{"nome": name, "endereco": l.get("endereco")}], force=True)
+            if findings.get(text.norm(name)):
+                l = dict(l, _site_ia=findings[text.norm(name)])
         try:
-            st = testa_marketplace(cfg, mid, nome, memo) if mid else testa_preco_loja(cat_id, nome, l, memo, cidade or "", cache_f, cfg, [0], forcar=True)
+            st = testa_marketplace(cfg, mid, name, memo) if mid else testa_preco_loja(cat_id, name, l, memo, city or "", cache_f, cfg, [0], force=True)
         except Exception as e:  # noqa: BLE001
-            st = {"como": "nenhum", "exemplo": None, "passos": [settings.com_motivo("✗ Não consegui testar esta loja.", f"{nome}: {e}")], "em": dates.agora(), "nome": nome}
-        data_files.gravar_json(stores_direct.LOJAS_SITE, memo)
-        data_files.gravar_json(settings.FOLHETOS, cache_f)
-        fontes = data_files.ler_json(SONDA_FILE, {}) or {}
-        fontes.setdefault(cat_id, {})[text.norm(nome)] = st
+            st = {"como": "nenhum", "exemplo": None, "passos": [settings.with_reason("✗ Não consegui testar esta loja.", f"{name}: {e}")], "em": dates.now(), "nome": name}
+        data_files.write_json(stores_direct.SITE_STORES, memo)
+        data_files.write_json(settings.FLYERS, cache_f)
+        sources = data_files.read_json(PROBE_FILE, {}) or {}
+        sources.setdefault(cat_id, {})[text.norm(name)] = st
         if mid:
-            fontes[cat_id]["mkt:" + mid] = st  # para o marketplace que ainda não tem loja na última busca
-        data_files.gravar_json(SONDA_FILE, fontes)
-        silent_stores.voltou_a_responder({nome: st})
-        with merge._mescla_trava:
-            of = data_files.ler_json(settings.OFERTAS, {}) or {}
-            sites.marca_fontes(of.get("categorias") or [])
-            data_files.gravar_json(settings.OFERTAS, of)
-        settings.log(f"teste de preço {nome} (só ela): {st['como']}" + (f" ({st['exemplo']})" if st.get("exemplo") else ""))
-        SONDA["resumo"] = f"{nome}: " + (st["exemplo"] and f"achei {st['exemplo']}." or "veja em Como foi testado.")
+            sources[cat_id]["mkt:" + mid] = st  # para o marketplace que ainda não tem loja na última busca
+        data_files.write_json(PROBE_FILE, sources)
+        silent_stores.responds_again({name: st})
+        with merge._blend_lock:
+            of = data_files.read_json(settings.OFFERS, {}) or {}
+            sites.mark_sources(of.get("categorias") or [])
+            data_files.write_json(settings.OFFERS, of)
+        settings.log(f"teste de preço {name} (só ela): {st['como']}" + (f" ({st['exemplo']})" if st.get("exemplo") else ""))
+        PROBE["resumo"] = f"{name}: " + (st["exemplo"] and f"achei {st['exemplo']}." or "veja em Como foi testado.")
     except Exception as e:  # noqa: BLE001
-        SONDA["resumo"] = settings.com_motivo("O teste parou. Tente de novo.", e)
+        PROBE["resumo"] = settings.with_reason("O teste parou. Tente de novo.", e)
     finally:
-        SONDA.update({"rodando": False, "loja": None, "terminou_em": dates.agora()})
+        PROBE.update({"rodando": False, "loja": None, "terminou_em": dates.now()})
         with contextlib.suppress(OSError):
-            vocabulary.grava_vocab()
+            vocabulary.write_vocab()

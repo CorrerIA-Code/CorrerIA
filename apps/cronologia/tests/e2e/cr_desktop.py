@@ -2,7 +2,7 @@
 import contextlib
 import os as _os
 from pathlib import Path
-from database_lib import guardado
+from database_lib import kept
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -23,9 +23,9 @@ Path(f"{data}/cronologia.json").write_text(json.dumps({"app": {"score": {"enable
 procs = [subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)]
 time.sleep(0.6)
 env = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", CRONOLOGIA_DEV_USER_ID="u-davi", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-with open(f"{data}/app.log", "w") as saida:
-    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=saida, stderr=subprocess.STDOUT)); time.sleep(1.3)
-def stored(): return guardado(data)
+with open(f"{data}/app.log", "w") as exit_:
+    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=exit_, stderr=subprocess.STDOUT)); time.sleep(1.3)
+def stored(): return kept(data)
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
         with contextlib.suppress(Exception):
@@ -80,15 +80,15 @@ async def main():
         xs = await a.locator(".now-grade > *").evaluate_all("es => es.filter(e => e.getBoundingClientRect().width < e.parentElement.getBoundingClientRect().width * 0.75).map(e => Math.round(e.getBoundingClientRect().left))")
         check(len(set(xs)) == 2, f"two columns side by side ({sorted(set(xs))})")
         # por trecho (um cartão na largura toda separa os trechos): o último aberto de cada coluna termina com o mais comprido
-        fundo = await a.locator(".now-grade").evaluate("""g => {
+        background = await a.locator(".now-grade").evaluate("""g => {
             const larg = g.getBoundingClientRect().width, es = [...g.children], largos = es.filter(e => e.getBoundingClientRect().width > larg * 0.75).map(e => e.getBoundingClientRect().top), trechos = [];
             // 1.160.3: os trechos pela posição (o dense leva um cartão de depois para o vão de antes do largo)
             es.forEach(e => { const r = e.getBoundingClientRect(); if (r.width > larg * 0.75) return; const t = largos.filter(y => y <= r.top).length; (trechos[t] = trechos[t] || []).push(e); });
             return trechos.filter(t => t.length).map(t => { const b = {}; t.forEach(e => { const r = e.getBoundingClientRect(), x = Math.round(r.left);
               if (!b[x] || r.bottom > b[x].b) b[x] = { b: r.bottom, f: e.classList.contains('fechada'), c: e.className }; }); return Object.values(b); });
         }""")
-        ruins = [t for t in fundo if len(t) == 2 and not any(c["f"] for c in t) and abs(t[0]["b"] - t[1]["b"]) > 3]
-        check(any(len(t) == 2 for t in fundo) and not ruins, f"the last of each column ends with the longest ({fundo})")
+        bad = [t for t in background if len(t) == 2 and not any(c["f"] for c in t) and abs(t[0]["b"] - t[1]["b"]) > 3]
+        check(any(len(t) == 2 for t in background) and not bad, f"the last of each column ends with the longest ({background})")
         check(await a.locator(".top-acts .full-top").is_visible() and await a.locator(".full-btn").count() == 0, "Tela cheia at the top, with the actions")
         bg = await a.locator(".panel.meds").evaluate("e => getComputedStyle(e).backgroundColor")
         # the family (PADROES, «Tela grande»; ResolvIA 2.109.0): on the computer the sections are cards, with the card background
@@ -97,7 +97,7 @@ async def main():
         check(acts[-1] == "Adicionar" and await a.locator(".top-acts .mic-top:not(.chat-top):not(.full-top)").count() == 1, f"top right: Falar and the actions ({acts})")
         await pg.screenshot(path=f"{SP}/shots/crdk-agora.png")
         # Os cartões de cada aba das Configurações em linhas de dois, os dois de uma linha terminando juntos
-        mede = """() => { const g = document.querySelector('cronologia-app').renderRoot.querySelector('.config-page .cfg-pares'); if (!g) return null;
+        measures = """() => { const g = document.querySelector('cronologia-app').renderRoot.querySelector('.config-page .cfg-pares'); if (!g) return null;
           const kids = [...g.children].flatMap(c => c.classList.contains('cfg-junto') ? [...c.children] : [c]).filter(c => c.getClientRects().length && !c.classList.contains('sr'));
           const cs = kids.map(c => ({r: c.getBoundingClientRect(), f: c.classList.contains('fechada')})), linhas = {};
           cs.forEach(c => (linhas[Math.round(c.r.top)] ||= []).push(c));
@@ -109,11 +109,11 @@ async def main():
           // duas colunas, no máximo dois por linha, os dois abertos de uma linha terminando juntos e alguma linha com dois
           return [xs, ls.every(l => l.length <= 2), ls.every(l => l.length < 2 || l.some(c => c.f) || Math.abs(l[0].r.bottom - l[1].r.bottom) <= 1),
             ls.some(l => l.length === 2), fora]; }"""
-        for aba in ("Dados", "Integrações"):
-            await open_more(a, aba, 1200)
-            r = await pg.evaluate(mede)
-            check(r == [2, True, True, True, []], f"Configurações › {aba}: duas colunas, os dois de cada linha terminando juntos e os botões dentro do cartão ({r})")
-            await pg.screenshot(path=f"{SP}/shots/crdk-config-{aba[:5].lower()}.png", full_page=True)
+        for tab in ("Dados", "Integrações"):
+            await open_more(a, tab, 1200)
+            r = await pg.evaluate(measures)
+            check(r == [2, True, True, True, []], f"Configurações › {tab}: duas colunas, os dois de cada linha terminando juntos e os botões dentro do cartão ({r})")
+            await pg.screenshot(path=f"{SP}/shots/crdk-config-{tab[:5].lower()}.png", full_page=True)
         await side.locator(".side-link", has_text="Agora").click(); await pg.wait_for_timeout(700)
         # the phone stays the same
         await pg.set_viewport_size({"width": 390, "height": 844}); await pg.wait_for_timeout(700)

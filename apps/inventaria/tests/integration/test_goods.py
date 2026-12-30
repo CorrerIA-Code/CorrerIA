@@ -6,8 +6,8 @@ import unittest
 from _boot import ServerCase
 
 
-class Bens(ServerCase):
-    def chave(self):
+class Assets(ServerCase):
+    def key(self):
         with open(self.app.path("share", "integracao.json"), encoding="utf-8") as f:
             return {"Authorization": f"Bearer {json.load(f)['chave']}"}
 
@@ -24,14 +24,14 @@ class Bens(ServerCase):
         it = self.app.ok("POST", "api/items", {"room": "bens", "name": "Terreno na serra", "cat": "imoveis", "value": "120.000"})["item"]
         self.assertEqual((it["room"], it["value"]), ("bens", 120000))
 
-        st, _, out = self.app.get("api/integracao/comodos", headers=self.chave())
+        st, _, out = self.app.get("api/integracao/comodos", headers=self.key())
         self.assertEqual(st, 200)
         self.assertEqual(out["comodos"][-1], {"id": "bens", "nome": "Bens", "codigo": "BEN", "itens": 1, "tipo": "bens", "cor": "grafite"},
                          "os outros apps veem Bens ao lado dos cômodos")
         self.assertNotIn("tipo", out["comodos"][0], "os cômodos continuam como antes")
-        st, _, out = self.app.get("api/integracao/itens", headers=self.chave())
-        terreno = next(i for i in out["itens"] if i["id"] == it["id"])
-        self.assertEqual((terreno["comodo"], terreno["categoria"], terreno["valor"]), ("bens", "imoveis", 120000.0))
+        st, _, out = self.app.get("api/integracao/itens", headers=self.key())
+        land = next(i for i in out["itens"] if i["id"] == it["id"])
+        self.assertEqual((land["comodo"], land["categoria"], land["valor"]), ("bens", "imoveis", 120000.0))
         self.assertEqual(out["categorias"]["imoveis"], "Imóveis", "o GerencIA recebe o nome da categoria")
         self.assertEqual(out["itens"][-1]["id"], it["id"], "os bens vêm depois dos itens da casa")
 
@@ -44,16 +44,16 @@ class Bens(ServerCase):
         self.assertEqual(self.app.ok("PUT", "api/settings", {"bens": False})["bens"], False)
         self.assertIs(self.app.data()["settings"]["bens"], False)
         try:
-            com = self.app.get("api/integracao/comodos", headers=self.chave())[2]["comodos"]
-            self.assertNotIn("bens", [c["id"] for c in com], "o ResolvIA e a CronologIA ficam sem a área Bens")
-            its = self.app.get("api/integracao/itens", headers=self.chave())[2]["itens"]
+            with_ = self.app.get("api/integracao/comodos", headers=self.key())[2]["comodos"]
+            self.assertNotIn("bens", [c["id"] for c in with_], "o ResolvIA e a CronologIA ficam sem a área Bens")
+            its = self.app.get("api/integracao/itens", headers=self.key())[2]["itens"]
             self.assertNotIn(it["id"], [i["id"] for i in its], "o GerencIA fica sem os bens no patrimônio")
             self.assertIn(it["id"], [i["id"] for i in self.app.data()["items"]], "e o bem continua guardado")
             self.assertEqual(self.app.post("api/rooms", {"kind": "bens"})[0], 409)
             self.assertEqual(self.app.request("PUT", "api/settings", {"bens": "não"})[0], 400)
         finally:
             self.app.ok("PUT", "api/settings", {"bens": True})
-        its = self.app.get("api/integracao/itens", headers=self.chave())[2]["itens"]
+        its = self.app.get("api/integracao/itens", headers=self.key())[2]["itens"]
         self.assertIn(it["id"], [i["id"] for i in its], "ligado de novo: volta")
 
 

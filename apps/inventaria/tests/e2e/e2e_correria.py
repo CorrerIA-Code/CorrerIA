@@ -16,14 +16,14 @@ async def body(r, p):
     r.start(search=False)
     share = r.app.path("share", "correria.json")
 
-    def chave():
+    def key():
         with open(share, encoding="utf-8") as f:
             return {"Authorization": "Bearer " + json.load(f)["chave"], "X-App": "CorrerIA"}
 
-    def usar(nome, args=None, cliente="Claude"):
-        return r.app.ok("POST", "api/integracao/ferramentas", {"nome": nome, "argumentos": args or {}, "pessoa": ANA, "cliente": cliente}, headers=chave())
+    def use(name, args=None, client="Claude"):
+        return r.app.ok("POST", "api/integracao/ferramentas", {"nome": name, "argumentos": args or {}, "pessoa": ANA, "cliente": client}, headers=key())
 
-    async def acordar(pg):  # a tela confere o /api/rev ao voltar para ela (e a cada 30 s)
+    async def wake_up(pg):  # a tela confere o /api/rev ao voltar para ela (e a cada 30 s)
         await pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
         await pg.wait_for_timeout(600)
 
@@ -56,8 +56,8 @@ async def body(r, p):
     r.eq((info["app"], info["ferramentas"]), ("inventario", "/api/integracao/ferramentas"), "o arquivo do contrato do CorrerIA")
     r.eq(" ".join((await card.locator("li:has(#correria-h) .ot > span").text_content()).split()), "Veja e mude o inventário pela Conversa do CorrerIA, pelo WhatsApp ou por outra IA.",
          "ligado: a mesma frase, sem «Ligado»")
-    uso = card.locator('[data-slot="correria-uso"]')
-    r.eq((await uso.text_content()).strip(), "Nenhum pedido. Faça um pedido na Conversa do CorrerIA.", "antes do primeiro uso, diz onde pedir")
+    usage = card.locator('[data-slot="correria-uso"]')
+    r.eq((await usage.text_content()).strip(), "Nenhum pedido. Faça um pedido na Conversa do CorrerIA.", "antes do primeiro uso, diz onde pedir")
     await pg.click('label.switch:has([data-input="ai-on"])')
     await pg.locator(".toast", has_text="IA ligada").wait_for(timeout=8000)
     r.check(await sw.is_checked(), "religar a IA não mexe no CorrerIA")
@@ -71,9 +71,9 @@ async def body(r, p):
 
     # o Claude leu (sem mudar nada): a linha muda sozinha
     rev = r.data()["rev"]
-    usar("resumo")
-    await acordar(pg)
-    txt = (await uso.text_content()).strip()
+    use("resumo")
+    await wake_up(pg)
+    txt = (await usage.text_content()).strip()
     r.check(re.fullmatch(r"Claude usou hoje às \d{1,2}:\d{2}\.", txt) is not None, f"a linha diz quem usou e quando ({txt})")
     r.eq(r.data()["rev"], rev, "uma leitura não muda o inventário")
     await pg.wait_for_timeout(3500)  # os avisos de baixo somem
@@ -81,10 +81,10 @@ async def body(r, p):
     await r.shot(pg, "ligado-claro")
 
     # uma gravação pelo CorrerIA aparece na tela sem recarregar
-    out = usar("cadastrar_itens", {"comodo": "Varanda", "itens": [{"nome": "Rede de descanso", "valor": 150, "categoria": "Utilidades"}]}, cliente="Gemini")
+    out = use("cadastrar_itens", {"comodo": "Varanda", "itens": [{"nome": "Rede de descanso", "valor": 150, "categoria": "Utilidades"}]}, client="Gemini")
     iid = re.search(r"id (var-\d+)", out["texto"]).group(1)
-    await acordar(pg)
-    r.eq((await uso.text_content()).strip()[:12], "Gemini usou ", "a linha passa para quem usou por último")
+    await wake_up(pg)
+    r.eq((await usage.text_content()).strip()[:12], "Gemini usou ", "a linha passa para quem usou por último")
     await pg.evaluate("location.hash = '#/buscar?q=rede'")
     await pg.wait_for_selector("#results")
     await pg.wait_for_timeout(400)
@@ -112,7 +112,7 @@ async def body(r, p):
         if (size, scheme) != ("pc", "light"):
             await ctx.close()
     # desligar apaga o arquivo e fecha a rota
-    h = chave()
+    h = key()
     await pg.click('label.switch:has([data-input="correria-on"])')
     await pg.locator(".toast", has_text="CorrerIA desligado").wait_for(timeout=8000)
     r.check(not os.path.exists(share), "desligar apaga share/inventario/correria.json")

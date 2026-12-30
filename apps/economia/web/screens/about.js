@@ -1,15 +1,15 @@
 /* O Sobre e as Novidades da versão. */
-import { aplicaDobras } from "../components/folds.js";
+import { appliesFolds } from "../components/folds.js";
 import { $, arr } from "../core/boot.js";
-import { VERSAO } from "../core/navigation.js";
-import { MODO } from "../core/state.js";
-import { GITHUB, SOBRE_PORQUE, problemUrl, sobreApps, versoesHtml } from "../shared/about.js";
+import { VERSION } from "../core/navigation.js";
+import { MODE } from "../core/state.js";
+import { GITHUB, ABOUT_WHY, problemUrl, aboutApps, versionsHtml } from "../shared/about.js";
 import * as icons from "../shared/icon-set.js";
-import { desenhar, desenhoSvg, html, nothing } from "../shared/lit.js";
-import { precoJunto } from "./stores.js";
+import { draw, desenhoSvg, html, nothing } from "../shared/lit.js";
+import { priceTogether } from "./stores.js";
 
-$('versaoTxt').textContent = VERSAO ? 'v' + VERSAO : 'exemplo';
-var IC_SOBRE = {
+$('versaoTxt').textContent = VERSION ? 'v' + VERSION : 'exemplo';
+var IC_ABOUT = {
   zap:desenhoSvg(icons.ZAP),
   hourglass:desenhoSvg(icons.HOURGLASS),
   layers:desenhoSvg(icons.LAYERS),
@@ -25,36 +25,36 @@ var IC_SOBRE = {
   megafone:desenhoSvg(icons.MEGAPHONE),
   antes:desenhoSvg(icons.ARCHIVE_RESTORE)
 };
-export var SOBRE = {este:'economia', versao:function(){ return VERSAO; }, icones:{'calendar-days':'calendario', 'list-checks':'tarefas', wallet:'carteira', package:'pacote', receipt:'recibo', 'book-open':'livro', clapperboard:'filme', chat:'conversa'},
-  ic:function(k){ return html`<span class="h-ic" aria-hidden="true">${svgSobre(k)}</span>`; }, fora:svgSobre('fora', 'sb-ext')};
-export function svgSobre(k, cls){ return html`<svg class=${cls || nothing} viewBox="0 0 24 24" aria-hidden="true">${IC_SOBRE[k]}</svg>`; }
-function linkFora(href, corpo, cls){ return html`<a class="${cls}" href="${href}" target="_blank" rel="noopener">${corpo}</a>`; }
-function cabSobre(id, ic, t){ return html`<div class="sec-head"><h2 id="${id}"><span class="h-ic" aria-hidden="true">${svgSobre(ic)}</span>${t}</h2></div>`; }
-var NOVIDADES = null;
+export var ABOUT = {este:'economia', versao:function(){ return VERSION; }, icones:{'calendar-days':'calendario', 'list-checks':'tarefas', wallet:'carteira', package:'pacote', receipt:'recibo', 'book-open':'livro', clapperboard:'filme', chat:'conversa'},
+  ic:function(k){ return html`<span class="h-ic" aria-hidden="true">${svgOver(k)}</span>`; }, fora:svgOver('fora', 'sb-ext')};
+export function svgOver(k, cls){ return html`<svg class=${cls || nothing} viewBox="0 0 24 24" aria-hidden="true">${IC_ABOUT[k]}</svg>`; }
+function externalLink(href, body, cls){ return html`<a class="${cls}" href="${href}" target="_blank" rel="noopener">${body}</a>`; }
+function aboutHdr(id, ic, t){ return html`<div class="sec-head"><h2 id="${id}"><span class="h-ic" aria-hidden="true">${svgOver(ic)}</span>${t}</h2></div>`; }
+var NEWS_ITEMS = null;
 function renderAbout(){
-  desenhar(html`<div class="dobrar-linha"><button type="button" class="dobrar-tudo" data-cabecas=".panel.dobra > .sec-head .fold-btn" data-escopo="#mp-sobre" data-min="1" hidden></button></div><div
-    class="sobre-topo"><span class="sb-raio" aria-hidden="true">${svgSobre('zap')}</span><h2
+  draw(html`<div class="dobrar-linha"><button type="button" class="dobrar-tudo" data-cabecas=".panel.dobra > .sec-head .fold-btn" data-escopo="#mp-sobre" data-min="1" hidden></button></div><div
+    class="sobre-topo"><span class="sb-raio" aria-hidden="true">${svgOver('zap')}</span><h2
     class="sb-nome">Correr<span>IA</span> Code</h2><p class="sb-oque">desenvolvimento de softwares</p><p class="sb-lema">Feito na correria, rodado pela IA.</p></div>${
-    NOVIDADES && NOVIDADES.length ? html`<section class="panel" id="novidades" aria-labelledby="h-novidades">${cabSobre('h-novidades', 'megafone', 'Novidades da versão')}<div
-      >${versoesHtml(NOVIDADES, {todas:true, botao:{id:'novAntes'}, icone:svgSobre('antes')})}</div></section>` : ''}<section
-    class="panel" id="por-que" aria-labelledby="h-porque">${cabSobre('h-porque', 'hourglass', 'Por que CorrerIA?')}<p
-    class="sb-txt">${SOBRE_PORQUE}</p></section><section
-    class="panel" id="os-apps" aria-labelledby="h-apps">${cabSobre('h-apps', 'layers', 'Os módulos')}${
-    sobreApps()}</section>${
-    linkFora(problemUrl(), html`${svgSobre('fora')}Relatar problema`, 'ghost big sb-report')}${
-    linkFora(GITHUB, html`${svgSobre('fora')}Meu GitHub`, 'btn sb-github')}`, $('mp-sobre'));
+    NEWS_ITEMS && NEWS_ITEMS.length ? html`<section class="panel" id="novidades" aria-labelledby="h-novidades">${aboutHdr('h-novidades', 'megafone', 'Novidades da versão')}<div
+      >${versionsHtml(NEWS_ITEMS, {todas:true, botao:{id:'novAntes'}, icone:svgOver('antes')})}</div></section>` : ''}<section
+    class="panel" id="por-que" aria-labelledby="h-porque">${aboutHdr('h-porque', 'hourglass', 'Por que CorrerIA?')}<p
+    class="sb-txt">${ABOUT_WHY}</p></section><section
+    class="panel" id="os-apps" aria-labelledby="h-apps">${aboutHdr('h-apps', 'layers', 'Os módulos')}${
+    aboutApps()}</section>${
+    externalLink(problemUrl(), html`${svgOver('fora')}Relatar problema`, 'ghost big sb-report')}${
+    externalLink(GITHUB, html`${svgOver('fora')}Meu GitHub`, 'btn sb-github')}`, $('mp-sobre'));
 }
 renderAbout();
 /* Embaixo do cartão CorrerIA Code, o que o CHANGELOG.md diz da versão que está rodando (GET /api/novidades, o release_notes.py) e, em Versões
    anteriores, as cinco de antes. Pedido uma vez, ao abrir o Sobre; sem versões (o exemplo, sem conexão), o cartão não aparece. */
-export function carregaNovidades(){
-  if (NOVIDADES || MODO !== 'addon') return;
-  NOVIDADES = [];
+export function loadsNews(){
+  if (NEWS_ITEMS || MODE !== 'addon') return;
+  NEWS_ITEMS = [];
   fetch('api/novidades', {cache:'no-store'}).then(function(r){ if (!r.ok) throw new Error(); return r.json(); }).then(function(j){
-    NOVIDADES = arr(j.versoes).map(function(v){ return {versao:v.versao, itens:arr(v.itens).map(precoJunto)}; });
-    if (!NOVIDADES.length) return;
-    renderAbout(); aplicaDobras();
-  }).catch(function(){ NOVIDADES = null; });  // sem resposta: pede de novo na próxima vez
+    NEWS_ITEMS = arr(j.versoes).map(function(v){ return {versao:v.versao, itens:arr(v.itens).map(priceTogether)}; });
+    if (!NEWS_ITEMS.length) return;
+    renderAbout(); appliesFolds();
+  }).catch(function(){ NEWS_ITEMS = null; });  // sem resposta: pede de novo na próxima vez
 }
 $('mp-sobre').addEventListener('click', function(e){
   var b = e.target.closest('#novAntes'); if (!b) return;

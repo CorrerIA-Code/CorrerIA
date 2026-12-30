@@ -4,7 +4,7 @@
         <div class="set-head"><h2 id="h-dadosNao"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon triangle-alert}}</svg></span>Os dados não abriram</h2><p class="sec-meta">Não consegui abrir os dados guardados. Nada foi apagado. <span id="dadosComo">Restaure um backup ou importe um arquivo.</span> Até lá, o Exportar e o Criar backup ficam desligados, para não guardar uma cópia vazia.</p></div>
       </section>
       <section class="panel settings" id="semBanco" aria-labelledby="h-semBanco" hidden>
-        <div class="set-head"><h2 id="h-semBanco"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon triangle-alert}}</svg></span>Os dados não mudaram de lugar</h2><p class="sec-meta">Não consegui passar os dados para o banco. Nada se perdeu: o EconomIA continua com os arquivos de antes. Confira o espaço livre e reinicie o EconomIA.</p></div>
+        <div class="set-head"><h2 id="h-semBanco"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon triangle-alert}}</svg></span>Os dados não mudaram de lugar</h2><p class="sec-meta">Não consegui atualizar onde os dados ficam guardados. Nada se perdeu. Confira o espaço livre e reinicie o EconomIA.</p></div>
       </section>
       <section class="panel settings" aria-labelledby="h-exp">
       <div class="set-head"><h2 id="h-exp"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon download}}</svg></span>Exportar</h2></div>
@@ -12,23 +12,23 @@
         <li><div class="ot"><b><svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon sheet}}</svg>Planilha (Excel)</b><span>A lista com o preço em cada loja.</span></div><a class="ghost big" id="expXlsx" href="api/exportar/lista.xlsx" download><svg viewBox="0 0 24 24" aria-hidden="true">{{icon download}}</svg>Baixar Excel</a></li>
         <li><div class="ot"><b><svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon braces}}</svg>Lista e perfil (JSON)</b><span>Vai com a Reposição, os cupons e o Histórico.<span id="expVolta"> O Importar traz tudo de volta.</span> As chaves das Integrações não vão junto.</span></div><a class="ghost big" id="expJson" href="api/exportar/lista.json" download><svg viewBox="0 0 24 24" aria-hidden="true">{{icon download}}</svg>Baixar JSON</a></li>
         <li><div class="ot"><b><svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon tag}}</svg>Ofertas da última busca (JSON)</b><span>Lojas, ofertas e preços.</span></div><a class="ghost big" id="expOf" href="api/exportar/ofertas.json" download><svg viewBox="0 0 24 24" aria-hidden="true">{{icon download}}</svg>Baixar JSON</a></li>
-        <li id="expBancoLi"><div class="ot"><b><svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon database}}</svg>Banco de dados (SQLite)</b><span>Para consultar num programa de banco de dados, como o DB Browser. O Importar não lê este arquivo.</span></div><a class="ghost big" id="expBanco" href="api/dados/banco" download><svg viewBox="0 0 24 24" aria-hidden="true">{{icon download}}</svg>Baixar banco</a></li>
+        <li id="expBancoLi"><div class="ot"><b><svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon database}}</svg>Banco de dados (SQLite)</b><span>Para consultar num programa de banco de dados, como o DB Browser. O Importar não lê este arquivo.</span></div><a class="ghost big" id="expBanco" href="api/dados/banco" download><svg viewBox="0 0 24 24" aria-hidden="true">{{icon download}}</svg>Baixar banco de dados</a></li>
       </ul>
     </section>
     <section class="panel settings" aria-labelledby="h-bk">
-      <div class="set-head"><h2 id="h-bk"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon archive}}</svg></span>Backup na pasta share</h2><p class="sec-meta">Cópia da lista, do perfil, dos ajustes e da última busca em <code>share/economia</code>. As chaves das Integrações não vão junto. <span id="bkOnde">Os backups do Home Assistant também incluem o EconomIA.</span></p></div>
+      <div class="set-head"><h2 id="h-bk"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon archive}}</svg></span>Backup na pasta share</h2><p class="sec-meta">Cópia da lista, do perfil, das configurações e da última busca em <code>share/economia</code>. As chaves das Integrações não vão junto. <span id="bkOnde">Os backups do Home Assistant também incluem o EconomIA.</span></p></div>
       <div class="row-form dois"><button type="button" class="btn" id="bkCriar"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon archive}}</svg>Criar backup</button><button type="button" class="ghost big" id="bkVer"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon archive-restore}}</svg>Ver backups</button></div>
       <p class="hint" id="bkMsg" aria-live="polite"></p>
-      <!-- Ligado de início; o servidor cria (o laco_backup) -->
+      <!-- Ligado de início; o servidor cria (o backup_loop) -->
       <div class="set-row"><div><h3 class="set-t"><svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon calendar-clock}}</svg><label for="bkAuto">Criar backup sozinho</label></h3><p class="sec-meta">Um por semana. Ficam os 10 últimos.</p></div><input type="checkbox" class="switch" role="switch" id="bkAuto"></div>
     </section>
     <section class="panel settings" id="cfgTabelas" aria-labelledby="h-tables">
-      <div class="set-head"><h2 id="h-tables"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon sheet}}</svg></span>Tabelas</h2><p class="sec-meta">O que muda por decisão de fora. O EconomIA busca a versão nova todo dia.</p></div>
+      <div class="set-head"><h2 id="h-tables"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon sheet}}</svg></span>Tabelas</h2><p class="sec-meta">Preços e outros valores que mudam de fora. O EconomIA atualiza sozinho.</p></div>
       <ul class="opts" id="tablesList"></ul>
       <div class="row-form"><button type="button" class="ghost big" id="tablesRefresh"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon rotate-cw}}</svg>Atualizar agora</button></div>
     </section>
     <section class="panel settings" id="cfgImportar" aria-labelledby="h-imp">
-      <div class="set-head"><h2 id="h-imp"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon upload}}</svg></span>Importar</h2><p class="sec-meta">Um .json ou a planilha do Excel exportados pelo EconomIA, sem repetir o que já está na lista. Para levar também os ajustes e os preços, use o Backup.</p></div>
+      <div class="set-head"><h2 id="h-imp"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon upload}}</svg></span>Importar</h2><p class="sec-meta">Um .json ou a planilha do Excel exportados pelo EconomIA, sem repetir o que já está na lista. Para levar também as configurações e os preços, use o Backup.</p></div>
       <div class="row-form">
         <label class="ghost big" for="impArq"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon upload}}</svg>Escolher arquivo</label>
         <input type="file" id="impArq" accept=".json,.xlsx,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>

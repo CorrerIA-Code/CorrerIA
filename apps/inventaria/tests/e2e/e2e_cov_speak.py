@@ -9,8 +9,8 @@ async def body(r, p):
     r.start(search=False)
     r.api("PUT", "api/settings", {"consumiveis": True, "ai": True})
     b = await r.browser(p)
-    ctx, pg = await r.page(b, "pc", "dark", sem_csp=True)
-    await r.por_dentro(pg, "#/", "#view")
+    ctx, pg = await r.page(b, "pc", "dark", without_csp=True)
+    await r.on_the_inside(pg, "#/", "#view")
     r.check(await pg.evaluate(INV_FAKE), "a API trocada por dentro")
 
     async def js(expr, arg=None):
@@ -46,7 +46,7 @@ async def body(r, p):
          "o Catalogar: a foto que não sobe, a leitura parada, a janela fechada e a casa sem cômodos")
     # -- a Conversa: a busca com o nome dela, o máximo de arquivos, o F3, o microfone sem rede e as perguntas iguais às da tela
     r.eq(await js("""const res = []; Flimpa(); F('POST', '^api/ai/chat', { text: 'Certo.' }); F('GET', '^api/chat', { msgs: [] }); location.hash = '#/buscar?q=tv'; await dorme(120); T.openChat(); await dorme(120); const d = () => topo(); res.push(/a busca “tv”/.test(d().textContent), T.chatAbout({ item: 'nao-ha' }), T.chatAbout({ room: 'nao-ha' }));
-        const pr = T.stack[T.stack.length - 1]; limpaAviso(); pr.onFiles([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => foto(n + '.png'))); await aviso('Até'); res.push(ultimo(), d().querySelectorAll('.chat-prev').length === T.CHAT_MAX_ARQ, !d().querySelector('[data-mais]')); limpaAviso(); while (d().querySelector('[data-file-rm]')) await clica('[data-file-rm]', 10);
+        const pr = T.stack[T.stack.length - 1]; limpaAviso(); pr.onFiles([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => foto(n + '.png'))); await aviso('Até'); res.push(ultimo(), d().querySelectorAll('.chat-prev').length === T.CHAT_MAX_FILE, !d().querySelector('[data-mais]')); limpaAviso(); while (d().querySelector('[data-file-rm]')) await clica('[data-file-rm]', 10);
         pr.onFiles([new File([new Blob(['%PDF'])], '', { type: 'application/pdf' }), new File([await foto('a').arrayBuffer()], '', { type: 'image/png' })]); await ate(() => d().querySelectorAll('.chat-prev').length === 2); res.push(d().querySelectorAll('.chat-pdf').length); while (d().querySelector('[data-file-rm]')) await clica('[data-file-rm]', 10);
         window.voz = Promise.resolve({ erro: 'Sem rede.' }); await clica('[data-mic]', 80); await clica('[data-mic]', 0); await aviso('Sem rede'); res.push(ultimo(), d().querySelector('[data-mic]').disabled); limpaAviso();
         await clica('[data-ed-open]'); await clica('[data-ed-def]'); await clica('[data-ed-ok]'); res.push(T.LS.get('chatQuestions', null)); const f3 = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'F3', bubbles: true, cancelable: true })); f3(); await dorme(250); res.push(!!topo()); return res"""),

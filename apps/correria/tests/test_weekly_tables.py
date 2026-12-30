@@ -6,7 +6,7 @@ import unittest
 from datetime import date, datetime, timedelta
 import unittest.mock as mock
 
-from tests.base import QUADRO as Q, ServidorFalso, remover
+from tests.base import BOARD as Q, FakeServer, remove
 from tests.test_rounds import Base, S
 from tests.test_screen_report_filters_and_order import Base as ScreenBase
 from board import catalog, flights
@@ -25,7 +25,7 @@ def board(kind, **more):
 
 
 def rows(q, states):
-    return [(r["nome"], r["valor"]) for p in Q.paginas(q, states) for r in p.get("linhas", [])]
+    return [(r["nome"], r["valor"]) for p in Q.board_pages(q, states) for r in p.get("linhas", [])]
 
 
 class TestWeeklyTables(Base):
@@ -35,7 +35,7 @@ class TestWeeklyTables(Base):
         self.addresses = {"nasa_photo": "https://novo.nasa.gov/fotos"}
         answer = lambda name, data: lambda h, c: (200, {"name": name, "updated": self.updated, "source": "https://exemplo.test/", "data": data()})  # noqa: E731
         others = {name: copy.deepcopy(tables.OTHERS.table(name)) for name in tables.OTHERS.valid}  # as outras chegam como estão
-        self.site = ServidorFalso({**{f"/{name}.json": lambda h, c, table=table: (200, table) for name, table in others.items()}, "/airports.json": answer("airports", lambda: self.airports), "/home-limits.json": answer("home-limits", lambda: self.limits),
+        self.site = FakeServer({**{f"/{name}.json": lambda h, c, table=table: (200, table) for name, table in others.items()}, "/airports.json": answer("airports", lambda: self.airports), "/home-limits.json": answer("home-limits", lambda: self.limits),
                                    "/service-addresses.json": answer("service-addresses", lambda: self.addresses),
                                    "/scam-signs.json": answer("scam-signs", lambda: self.scam), "/whatsapp-price.json": answer("whatsapp-price", lambda: self.price),
                                    "/amazon-app.json": answer("amazon-app", lambda: self.amazon), "/google-limits.json": lambda h, c: (200, self.google),
@@ -47,8 +47,8 @@ class TestWeeklyTables(Base):
         self.scam, self.price, self.amazon = copy.deepcopy(tables.OTHERS.data("scam-signs")), {"gratis_por_mes": 500, "dolar_por_resposta": 0.01}, {**tables.amazon(), "versao": "9.9.9.0"}
         self.scam["encurtadores"].append("curtinho.ly")
         self.google = copy.deepcopy(tables.OTHERS.table("google-limits"))
-        self.addCleanup(self.site.fechar)
-        for target, name, value in ((tables.OTHERS, "base", self.site.url), (internet, "REDE_LOCAL_TESTE", True)):
+        self.addCleanup(self.site.close)
+        for target, name, value in ((tables.OTHERS, "base", self.site.url), (internet, "LOCAL_TEST_NETWORK", True)):
             patch = mock.patch.object(target, name, value)
             patch.start()
             self.addCleanup(patch.stop)
@@ -57,14 +57,14 @@ class TestWeeklyTables(Base):
     @staticmethod
     def forget():
         for name in tables.OTHERS.valid:
-            remover(os.path.join(tables.OTHERS.saved, f"{name}.json"))
+            remove(os.path.join(tables.OTHERS.saved, f"{name}.json"))
         tables.OTHERS._tables.clear()
         tables.OTHERS._tried.clear()
         scam_signs.use_table(tables.OTHERS.data("scam-signs"))
 
     def flight(self, origin, target):
         at = datetime(2026, 12, 29, 12, 0).astimezone()
-        return flights._voo(json.dumps({"tem_chave": True, "voos": [{"codigo": "LA0001", "ativo": True, "data": "2026-12-30", "status": {"situacao": "scheduled", "origem": origin, "destino": target}}]}), agora=at)
+        return flights._flight(json.dumps({"tem_chave": True, "voos": [{"codigo": "LA0001", "ativo": True, "data": "2026-12-30", "status": {"situacao": "scheduled", "origem": origin, "destino": target}}]}), now=at)
 
     def test_the_city_of_any_airport(self):
         for code, city in (("GRU", "São Paulo"), ("LHR", "Londres"), ("YXU", "London"), ("PMW", "Palmas"), ("DPS", "Bali"), ("QQQ", "")):
@@ -80,7 +80,7 @@ class TestWeeklyTables(Base):
         self.assertEqual(r["changed"], ["Cidades dos aeroportos", "Limites do ar e da terra", "Sites oficiais, para o É golpe?", "Preço do WhatsApp", "Entrada na Amazon, para a Alexa", "Consulta da nota em cada estado"])
         self.assertEqual(receipt_portals.of_state("42"), "https://nota.sef.sc.gov.br/nova")
         self.assertEqual((tables.airport_city("XYZ"), rows(board("plantas"), SOIL)[0]), ("Cidade Nova", ("Pedem água", "nenhuma")))
-        self.assertIn("curtinho.ly", scam_signs.ENCURTADORES)
+        self.assertIn("curtinho.ly", scam_signs.SHORTENERS)
         self.assertEqual((self.j("/api/estado")[1]["preco_whatsapp"], tables.amazon()["versao"]), ({"gratis": 500, "dolar": 0.01}, "9.9.9.0"))
         self.assertEqual(tables.address("nasa_photo"), "https://novo.nasa.gov/fotos")
         self.assertEqual(tables.address("telegram"), "https://api.telegram.org", "o que a tabela não tem é o que veio com o módulo")
@@ -131,28 +131,28 @@ class TestWeeklyTables(Base):
         self.assertEqual(rows(board("plantas", limites={"terra_seca": 10}), SOIL), [("Pedem água", "nenhuma"), ("Cacto", "20%")])
 
     def test_what_is_kept_and_what_is_refused(self):
-        kept = lambda kind, limits: Q.limpar(board(kind, limites=limits))["listas"][0].get("limites")  # noqa: E731
+        kept = lambda kind, limits: Q.clear(board(kind, limites=limits))["listas"][0].get("limites")  # noqa: E731
         self.assertEqual(kept("plantas", {"terra_seca": 30, "co2_bom": 700}), {"terra_seca": 30})
         for wrong in ({"terra_seca": 0}, {"terra_seca": True}, {"terra_seca": "30"}, [], None):
             with self.subTest(wrong=wrong):
                 self.assertIsNone(kept("plantas", wrong))
         for wrong, said in (({"terra_seca": 100}, "de 1 a 99"), ({"co2_bom": 1200}, "precisa ser menor"), ({"outro": 1}, "não existe"), ("30", "não existe")):
             with self.subTest(wrong=wrong), self.assertRaisesRegex(ValueError, said):
-                Q.conferir(board("ar_casa", limites=wrong))
+                Q.check(board("ar_casa", limites=wrong))
 
     def test_the_ai_changes_it_too(self):
-        q, said = Q.mudar(board("plantas"), {"lista": "Plantas", "limites": {"terra_seca": 30}}, [])
+        q, said = Q.do_change(board("plantas"), {"lista": "Plantas", "limites": {"terra_seca": 30}}, [])
         self.assertEqual((q["listas"][0]["limites"], said), ({"terra_seca": 30}, "Quadro: «Plantas»: Pede água abaixo de (%) 30."))
-        q, said = Q.mudar(q, {"lista": "Plantas", "limites": {"terra_seca": None}}, [])
+        q, said = Q.do_change(q, {"lista": "Plantas", "limites": {"terra_seca": None}}, [])
         self.assertEqual((q["listas"][0].get("limites"), said), (None, "Quadro: «Plantas»: Pede água abaixo de (%) 25."))
         for name, limits in (("Plantas", {"co2_bom": 900}), ("Placar", {"terra_seca": 20}), ("Plantas", {"terra_seca": 0})):
             with self.subTest(name=name, limits=limits), self.assertRaises(ValueError):
-                Q.mudar(board("plantas"), {"lista": name, "limites": limits}, [])
+                Q.do_change(board("plantas"), {"lista": name, "limites": limits}, [])
 
     def test_the_screen_gets_the_numbers_of_the_table(self):
         fields = self.j("/api/estado")[1]["quadro"]["limites"]
         self.assertEqual(fields["plantas"], [{"k": "terra_seca", "nome": "Pede água abaixo de (%)", "valor": 25}])
-        self.assertEqual({k: [f["k"] for f in v] for k, v in fields.items()}, {k: list(v) for k, v in catalog.LIMITES.items()})
+        self.assertEqual({k: [f["k"] for f in v] for k, v in fields.items()}, {k: list(v) for k, v in catalog.LIMITS.items()})
 
 
 class TestBoardWindow(ScreenBase):
@@ -165,14 +165,14 @@ class TestBoardWindow(ScreenBase):
         self.pg.click('[data-a="qd-salvar"]')
 
     def kept(self, kind):
-        return next(b for b in S.ler_config()["quadro"]["listas"] if b.get("pronta") == kind).get("limites")
+        return next(b for b in S.load_config()["quadro"]["listas"] if b.get("pronta") == kind).get("limites")
 
     def test_the_numbers_of_a_board(self):
-        self.abrir(largura=390, altura=844)
+        self.open_(width=390, height=844)
         for kind in ("plantas", "ar_casa"):
-            S.salvar_config({"quadro_mudar": {"lista": {"id": kind, "pronta": kind, "ligada": True, "sensores": []}}})
+            S.save_config({"quadro_mudar": {"lista": {"id": kind, "pronta": kind, "ligada": True, "sensores": []}}})
         self.pg.evaluate("CORRERIA_TESTE.carregar()")
-        self.ir("quadros")
+        self.go_to("quadros")
         self.open_board("plantas")
         fields = lambda: self.pg.evaluate("() => [...document.querySelectorAll('[data-qd-limit]')].map((i) => [i.dataset.qdLimit, i.placeholder, i.value])")  # noqa: E731
         self.assertEqual(fields(), [["terra_seca", "25", ""]])
@@ -190,7 +190,7 @@ class TestBoardWindow(ScreenBase):
         self.assertEqual([f[:2] for f in fields()], [["co2_bom", "800"], ["co2_medio", "1200"], ["pm25_bom", "9"], ["pm25_medio", "35"]])
         self.pg.fill("#qd-lim-co2_bom", "1300")
         self.save()
-        self.viu("«CO₂ bom até (ppm)» precisa ser menor que «CO₂ médio até (ppm)».")
+        self.saw("«CO₂ bom até (ppm)» precisa ser menor que «CO₂ médio até (ppm)».")
         self.pg.fill("#qd-lim-co2_medio", "1600")
         self.save()
         self.pg.wait_for_selector("#qd-editor", state="detached")

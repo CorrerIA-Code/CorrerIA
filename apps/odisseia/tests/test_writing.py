@@ -2,54 +2,54 @@
 import unittest
 
 from tests import support
-from tests.support import S, pedir
+from tests.support import S, ask_for
 
 
-class Escrever(unittest.TestCase):
+class WriteOut(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.base = support.Servidor.subir()
+        cls.base = support.Server.do_upload()
 
     def setUp(self):
-        support.limpar()
-        d = S.ler()
+        support.clear()
+        d = S.read()
         d["ajustes"]["tipos"] = {"filme": True, "serie": True, "jogo": True, "livro": True}
-        S.salvar_titulos(d)
+        S.save_titles(d)
 
-    def escrever(self, **c):
-        return pedir(self.base, "POST", "/api/titulo", dict({"acao": "escrever"}, **c))
+    def write_out(self, **c):
+        return ask_for(self.base, "POST", "/api/titulo", dict({"acao": "escrever"}, **c))
 
     def test_cada_tipo(self):
-        casos = {"filme": ({"duracao": "95"}, {"duracao": 95}), "serie": ({"temporadas": "2", "episodios": "8"}, {"temporadas": [{"n": 1, "episodios": 8}, {"n": 2, "episodios": 8}]}),
+        cases = {"filme": ({"duracao": "95"}, {"duracao": 95}), "serie": ({"temporadas": "2", "episodios": "8"}, {"temporadas": [{"n": 1, "episodios": 8}, {"n": 2, "episodios": 8}]}),
                  "jogo": ({"plataformas": "PC, Switch"}, {"plataformas": ["PC", "Switch"]}), "livro": ({"autores": "Ana Autora, Beto Escritor", "paginas": "210"}, {"autores": ["Ana Autora", "Beto Escritor"], "paginas": 210})}
-        for tipo, (vai, vem) in casos.items():
-            with self.subTest(tipo=tipo):
-                st, r = self.escrever(tipo=tipo, nome="  Rio Lua ", ano="1998", generos="Drama, Comédia, Drama", sinopse="Uma casa na beira do rio.", **vai)
+        for kind, (goes, comes) in cases.items():
+            with self.subTest(tipo=kind):
+                st, r = self.write_out(tipo=kind, nome="  Rio Lua ", ano="1998", generos="Drama, Comédia, Drama", sinopse="Uma casa na beira do rio.", **goes)
                 self.assertEqual((st, r["novo"]), (200, True))
-                t = next(x for x in S.ler()["titulos"] if x["tipo"] == tipo)
+                t = next(x for x in S.read()["titulos"] if x["tipo"] == kind)
                 self.assertEqual((t["nome"], t["ano"], t["generos"], t["sinopse"], t["situacao"]), ("Rio Lua", 1998, ["Drama", "Comédia"], "Uma casa na beira do rio.", "quero"))
-                self.assertEqual({k: t[k] for k in vem}, vem)
+                self.assertEqual({k: t[k] for k in comes}, comes)
                 self.assertFalse(S.R.ref(t), "sem o número de uma fonte: a conferência de cada dia não o toca")
         # a série anda como as outras
-        serie = next(x for x in S.ler()["titulos"] if x["tipo"] == "serie")
-        self.assertEqual(S.R.seguinte(serie), (1, 1))
+        series = next(x for x in S.read()["titulos"] if x["tipo"] == "serie")
+        self.assertEqual(S.R.following(series), (1, 1))
 
     def test_repetido_mudado_e_recusado(self):
-        self.assertEqual(self.escrever(tipo="filme", nome="Rio Lua")[0], 200)
-        self.assertEqual(self.escrever(tipo="filme", nome="rio  lúa"), (400, {"erro": "rio lúa já está na lista."}))
-        self.assertEqual(self.escrever(tipo="filme", nome="Rio Lua", ano="2001")[0], 200, "de outro ano, é outro")
-        self.assertEqual(self.escrever(tipo="filme", nome=" ")[1], {"erro": "Escreva o nome."})
-        self.assertEqual(self.escrever(tipo="disco", nome="Rio Sol")[1], {"erro": "Escolha o tipo."})
-        self.assertEqual(self.escrever(id="t99999999", nome="Rio Sol")[1], {"erro": "Esse título não está mais na lista."})
+        self.assertEqual(self.write_out(tipo="filme", nome="Rio Lua")[0], 200)
+        self.assertEqual(self.write_out(tipo="filme", nome="rio  lúa"), (400, {"erro": "rio lúa já está na lista."}))
+        self.assertEqual(self.write_out(tipo="filme", nome="Rio Lua", ano="2001")[0], 200, "de outro ano, é outro")
+        self.assertEqual(self.write_out(tipo="filme", nome=" ")[1], {"erro": "Escreva o nome."})
+        self.assertEqual(self.write_out(tipo="disco", nome="Rio Sol")[1], {"erro": "Escolha o tipo."})
+        self.assertEqual(self.write_out(id="t99999999", nome="Rio Sol")[1], {"erro": "Esse título não está mais na lista."})
         # mudar: a série com menos episódios do que a casa já viu começa de novo
-        serie = self.escrever(tipo="serie", nome="Mar Alto", temporadas="2", episodios="8")[1]["titulo"]
-        d = S.ler()
-        next(x for x in d["titulos"] if x["id"] == serie["id"]).update(temp=2, ep=3)
-        S.salvar_titulos(d)
-        st, r = self.escrever(id=serie["id"], nome="Mar Alto e Fundo", temporadas="1", episodios="6")
+        series = self.write_out(tipo="serie", nome="Mar Alto", temporadas="2", episodios="8")[1]["titulo"]
+        d = S.read()
+        next(x for x in d["titulos"] if x["id"] == series["id"]).update(temp=2, ep=3)
+        S.save_titles(d)
+        st, r = self.write_out(id=series["id"], nome="Mar Alto e Fundo", temporadas="1", episodios="6")
         self.assertEqual((st, r["novo"], r["titulo"]["nome"], r["titulo"]["temp"], r["titulo"]["ep"]), (200, False, "Mar Alto e Fundo", 0, 0))
         # o que veio de uma busca não se escreve por cima
-        S.guardar_chave(support.CHAVE)
-        S.adicionar({"tipo": "filme", "tmdb": 101, "situacao": "quero"}, "")
-        tmdb = next(x for x in S.ler()["titulos"] if x.get("tmdb") == 101)
-        self.assertEqual(self.escrever(id=tmdb["id"], nome="Outro")[1], {"erro": "Os dados desse título vêm de uma busca."})
+        S.store_key(support.KEY)
+        S.add({"tipo": "filme", "tmdb": 101, "situacao": "quero"}, "")
+        tmdb = next(x for x in S.read()["titulos"] if x.get("tmdb") == 101)
+        self.assertEqual(self.write_out(id=tmdb["id"], nome="Outro")[1], {"erro": "Os dados desse título vêm de uma busca."})

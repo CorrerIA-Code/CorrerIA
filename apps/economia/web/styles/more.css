@@ -117,7 +117,7 @@
 .field[aria-required="true"]{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
 .field[aria-invalid="true"],.field[aria-invalid="true"]:focus{border-color:var(--deal)}
 .field[aria-invalid="true"]:focus-visible{outline-color:var(--deal)}
-/* A busca que não acha nada diz o mesmo em toda tela (a nadaAchado), com o Limpar embaixo */
+/* A busca que não acha nada diz o mesmo em toda tela (a nothingFound), com o Limpar embaixo */
 .busca-nada{margin:0 0 14px;color:var(--muted);font-size:15px;line-height:1.45}
 .busca-nada > p{margin:0 0 12px}
 .busca-nada > .ghost.big{width:100%}

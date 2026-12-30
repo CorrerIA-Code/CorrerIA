@@ -1,6 +1,6 @@
 // Configurações › Integrações: Usar IA, Falar, Uso da IA, Memória da IA e os sensores. Mixed into <cronologia-app>.
 import { html, nothing } from "../../../vendor/lit-all.min.js";
-import { temHA } from "../../shared/basics.js";
+import { hasHA } from "../../shared/basics.js";
 import { icon } from "../../core/keys.js";
 import { AiPanels } from "../../shared/ai-panels.js";
 import { aiLabel } from "../../shared/usage-panel.js";
@@ -11,23 +11,23 @@ export const SettingsAi = (Base) => class extends AiPanels(Base) {
     const ents = ai.entities || [];
     const agents = ai.agents || [];
     const sel = this._app("ai_entity", "");
-    const busca = this._app("ai_search", "");
-    const paraPesquisar = ents.filter((e) => !e.central || e.pesquisar);
-    const nota = temHA() && !ents.some((e) => e.central && e.pesquisar) && sel && /^correria\.(claude|gemini|chatgpt)$/.test(sel) && !busca
+    const search = this._app("ai_search", "");
+    const toResearch = ents.filter((e) => !e.central || e.pesquisar);
+    const note = hasHA() && !ents.some((e) => e.central && e.pesquisar) && sel && /^correria\.(claude|gemini|chatgpt)$/.test(sel) && !search
       ? `Para o ${aiLabel(sel)} pesquisar na internet, atualize o CorrerIA. Ou escolha aqui uma IA do Home Assistant com busca na web.`
-      : `Pesquisa a bula dos remédios.${temHA() ? " No Home Assistant, a busca na web precisa estar ligada na IA." : ""}`;
+      : `Pesquisa a bula dos remédios.${hasHA() ? " No Home Assistant, a busca na web precisa estar ligada na IA." : ""}`;
     return this._renderAiCard("A IA lê fotos e PDFs e conversa com você, por escrito ou falando.", {
       detalhe: ai.search ? `Para pesquisar, ${ai.search.name}.` : "",
-      tem: agents.length > 0 || !!busca,
+      tem: agents.length > 0 || !!search,
       campo: html`<label class="field">
         <span class="flabel">Para pesquisar na internet</span>
         <select class="select" aria-label="IA para pesquisar na internet" @change=${(e) => this._chooseAi(e.target.value, "ai_search")}>
-          <option value="" ?selected=${!busca}>Igual à de conversar</option>
-          ${paraPesquisar.length ? html`<optgroup label="Tarefas de IA">${this._opcoesIa(paraPesquisar, busca, [...paraPesquisar, ...agents, { id: busca }])}</optgroup>` : nothing}
-          ${agents.length ? html`<optgroup label="Assistentes de conversa">${this._opcoesIa(agents, busca, [...agents, { id: busca }])}</optgroup>` : nothing}
-          ${this._opcoesIa([], busca, [...paraPesquisar, ...agents])}
+          <option value="" ?selected=${!search}>Igual à de conversar</option>
+          ${toResearch.length ? html`<optgroup label="Tarefas de IA">${this._aiOptions(toResearch, search, [...toResearch, ...agents, { id: search }])}</optgroup>` : nothing}
+          ${agents.length ? html`<optgroup label="Assistentes de conversa">${this._aiOptions(agents, search, [...agents, { id: search }])}</optgroup>` : nothing}
+          ${this._aiOptions([], search, [...toResearch, ...agents])}
         </select>
-        <span class="field-hint">${nota}</span>
+        <span class="field-hint">${note}</span>
       </label>`,
     });
   }
@@ -41,7 +41,7 @@ export const SettingsAi = (Base) => class extends AiPanels(Base) {
 
   /** Mais › Configurações › Integrações › Sensores no Home Assistant: off unless turned on; off removes them. */
   _renderSensorsPanel() {
-    if (!temHA()) return nothing;
+    if (!hasHA()) return nothing;
     const on = this._app("sensors_on", false) === true;
     // without Usar recompensas: no sensor of the placar, no demérito, no points
     const sc = this._score && this._score();

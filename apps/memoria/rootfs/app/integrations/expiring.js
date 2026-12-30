@@ -1,40 +1,40 @@
 // O que está para vencer nos consumíveis do InventarIA e as receitas do bloco que levam aquilo, para o Cardápio da semana. Sem IA: os nomes dos
 // ingredientes da folha (ingredients.js) contra os nomes de lá. Serve ao servidor e à tela.
-import { diaOk, noDia, nomeDaFolha, semana, ymdDe } from "../services/week-menu.js";
-import { dobra, itensDaFolha } from "../services/ingredients.js";
+import { dayOk, onDay, sheetName, week, ymdFrom } from "../services/week-menu.js";
+import { fold, sheetItems } from "../services/ingredients.js";
 
 /** Até quantos dias daqui a validade conta. */
-export const VENCE_DIAS = 14;
-const MAX_RECEITAS = 8;
-const MAX_USA = 4;
+export const DUE_DAYS = 14;
+const MAX_RECIPES = 8;
+const MAX_USES = 4;
 
 // a embalagem ou o corte no começo do nome: «Peito de frango» é frango, e «Lata de milho», milho
-const CORTE = /^(?:lata|caixa|caixinha|pacote|pote|saco|bandeja|garrafa|vidro|peito|file|coxa|sobrecoxa|asa|polpa)s?\s+d[eoa]s?\s+/;
-const LIGA = new Set(["de", "do", "da", "dos", "das", "e", "com", "em", "para", "a", "o", "ao"]);
+const CUTOFF = /^(?:lata|caixa|caixinha|pacote|pote|saco|bandeja|garrafa|vidro|peito|file|coxa|sobrecoxa|asa|polpa)s?\s+d[eoa]s?\s+/;
+const ENABLE = new Set(["de", "do", "da", "dos", "das", "e", "com", "em", "para", "a", "o", "ao"]);
 // a palavra que faz do produto outro: leite condensado não é o leite da receita
-const MUDA = new Set(["condensado", "fermentado", "po", "palha", "essencial", "corporal", "capilar", "vegetal", "desidratado"]);
+const CHANGES = new Set(["condensado", "fermentado", "po", "palha", "essencial", "corporal", "capilar", "vegetal", "desidratado"]);
 
 const singular = (p) => (p.length < 4 ? p : p.replace(/(?:oes|aes|aos)$/, "ao").replace(/ns$/, "m").replace(/([rz])es$/, "$1").replace(/([aeiou])s$/, "$1"));
-const palavras = (nome) => dobra(nome).replace(CORTE, "").replace(/[^a-z0-9 ]+/g, " ").split(" ").filter(Boolean);
+const words = (name) => fold(name).replace(CUTOFF, "").replace(/[^a-z0-9 ]+/g, " ").split(" ").filter(Boolean);
 
 /** O ingrediente da receita é este produto? («Creme de leite» e «Creme de leite Lume 200 g», sim; «Leite» e «Leite de coco», não.) */
-export function eEste(ingrediente, produto) {
-  const i = palavras(ingrediente).map(singular);
-  const p = palavras(produto).map(singular);
-  const quer = i.filter((x) => !LIGA.has(x));
-  if (!quer.length || quer[0] !== p[0]) return false;
-  if (!quer.every((x) => p.includes(x))) return false;
-  if (p.some((x) => MUDA.has(x) && !quer.includes(x))) return false;
+export function isThisOne(ingredient, product) {
+  const i = words(ingredient).map(singular);
+  const p = words(product).map(singular);
+  const wants = i.filter((x) => !ENABLE.has(x));
+  if (!wants.length || wants[0] !== p[0]) return false;
+  if (!wants.every((x) => p.includes(x))) return false;
+  if (p.some((x) => CHANGES.has(x) && !wants.includes(x))) return false;
   // com uma palavra só, «de alguma coisa» depois dela é outro produto: leite de coco, óleo de banho, pão de queijo
-  return quer.length > 1 || !["de", "do", "da"].includes(p[1]);
+  return wants.length > 1 || !["de", "do", "da"].includes(p[1]);
 }
 
 /** O que o InventarIA contou, só com o que vence de hoje a 14 dias: [{nome, tambem, vence}], o que vence antes primeiro. */
-export function vencendoIn(consumiveis, hoje) {
-  const de = ymdDe(hoje);
-  const ate = ymdDe(new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + VENCE_DIAS, 12));
-  return (Array.isArray(consumiveis) ? consumiveis : [])
-    .filter((x) => x && typeof x.nome === "string" && x.nome.trim() && diaOk(x.validade) && x.validade >= de && x.validade <= ate)
+export function expiringIn(consumables, today) {
+  const src = ymdFrom(today);
+  const until = ymdFrom(new Date(today.getFullYear(), today.getMonth(), today.getDate() + DUE_DAYS, 12));
+  return (Array.isArray(consumables) ? consumables : [])
+    .filter((x) => x && typeof x.nome === "string" && x.nome.trim() && dayOk(x.validade) && x.validade >= src && x.validade <= until)
     .map((x) => ({ nome: x.nome.trim().slice(0, 120), tambem: (Array.isArray(x.tambem) ? x.tambem : []).filter((n) => typeof n === "string").slice(0, 20), vence: x.validade }))
     .sort((a, b) => (a.vence < b.vence ? -1 : a.vence > b.vence ? 1 : a.nome.localeCompare(b.nome, "pt-BR")));
 }
@@ -43,27 +43,27 @@ export function vencendoIn(consumiveis, hoje) {
  * O Usar antes de vencer de um bloco, por receita: [{page, nome, vence (o que vence antes), usa: [{nome, vence}]}]. O que já vai numa
  * receita da semana, até o dia em que vence, não conta.
  */
-export function usarAntes(data, bloco, folhas, vencendo, hoje) {
-  const receitas = folhas.map((p) => ({ page: p.id, nome: nomeDaFolha(p), itens: itensDaFolha(p.text), usa: [] })).filter((r) => r.nome && r.itens.length);
-  for (const x of vencendo.filter((v) => v.vence >= ymdDe(hoje))) {
-    const nomes = [x.nome, ...x.tambem];
-    const servem = receitas.filter((r) => r.itens.some((i) => nomes.some((n) => eEste(i.nome, n))));
-    const dias = semana(hoje).filter(({ dia }) => dia <= x.vence);
-    if (dias.some(({ dia }) => servem.some((r) => r.page === (noDia(data, bloco, dia) || {}).page))) continue;
-    for (const r of servem) r.usa.push({ nome: x.nome, vence: x.vence });
+export function useBefore(data, block, sheets, expiring, today) {
+  const recipes = sheets.map((p) => ({ page: p.id, nome: sheetName(p), itens: sheetItems(p.text), usa: [] })).filter((r) => r.nome && r.itens.length);
+  for (const x of expiring.filter((v) => v.vence >= ymdFrom(today))) {
+    const names = [x.nome, ...x.tambem];
+    const fit = recipes.filter((r) => r.itens.some((i) => names.some((n) => isThisOne(i.nome, n))));
+    const days = week(today).filter(({ dia: day }) => day <= x.vence);
+    if (days.some(({ dia: day }) => fit.some((r) => r.page === (onDay(data, block, day) || {}).page))) continue;
+    for (const r of fit) r.usa.push({ nome: x.nome, vence: x.vence });
   }
-  return receitas
+  return recipes
     .filter((r) => r.usa.length)
-    .map(({ page, nome, usa }) => ({ page, nome, vence: usa[0].vence, usa: usa.slice(0, MAX_USA) }))
+    .map(({ page, nome: name, usa: uses }) => ({ page, nome: name, vence: uses[0].vence, usa: uses.slice(0, MAX_USES) }))
     .sort((a, b) => (a.vence < b.vence ? -1 : a.vence > b.vence ? 1 : b.usa.length - a.usa.length || a.nome.localeCompare(b.nome, "pt-BR")))
-    .slice(0, MAX_RECEITAS);
+    .slice(0, MAX_RECIPES);
 }
 
 /** O primeiro dia sem nada, de hoje até o dia em que vence: {dia, nome}; null com todos ocupados. */
-export const diaLivre = (data, bloco, vence, hoje) => semana(hoje).find(({ dia }) => dia <= vence && !noDia(data, bloco, dia)) || null;
+export const freeDay = (data, block, due, today) => week(today).find(({ dia: day }) => day <= due && !onDay(data, block, day)) || null;
 
 /** «hoje», «amanhã» ou «quinta, 31/12» (na semana), senão «05/01». */
-export function quando(vence, hoje) {
-  const d = semana(hoje).find((x) => x.dia === vence);
-  return d ? d.nome.toLowerCase() : vence.slice(5).split("-").reverse().join("/");
+export function when(due, today) {
+  const d = week(today).find((x) => x.dia === due);
+  return d ? d.nome.toLowerCase() : due.slice(5).split("-").reverse().join("/");
 }

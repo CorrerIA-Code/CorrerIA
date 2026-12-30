@@ -5,8 +5,8 @@ import { D, aiOn, derive, setRev, upsertRoom, vl } from "../core/state.js";
 import { $, PREVIEW, ic, money, plural, src } from "../helpers/format.js";
 import { openCatalog } from "../screens/catalog.js";
 import { openEditor } from "../screens/item-editor.js";
-import { desenhar, html, keyed, valorVivo } from "../shared/lit.js";
-import { confirmBox, finalize, herdar, ignorePops, openDialog, requestClose, setHerdar, setIgnorePops } from "./dialog.js";
+import { draw, html, keyed, valorVivo } from "../shared/lit.js";
+import { confirmBox, finalize, inheritEntry, ignorePops, openDialog, requestClose, setInherit, setIgnorePops } from "./dialog.js";
 import { stack } from "./fields.js";
 import { nav } from "./nav.js";
 import { fail, toast } from "./toast.js";
@@ -22,7 +22,7 @@ export function openViewer({ photos, index = 0, roomId = null }) {
     const room = roomId ? D.roomById.get(roomId) : null;
     const isCover = room && (room.cover || 0) === i;
     // o cursor fora da legenda (data-no-cursor): as setas passam as fotos assim que elas abrem
-    desenhar(html`
+    draw(html`
         <div class="vtop"><span class="cap">${p.label || (room ? room.name : "Foto")}</span>${photos.length > 1 ? html`<span class="pos">${i + 1} de ${photos.length}</span>` : ""}
           ${PREVIEW ? "" : html`<a class="btn icon" href="${src(p.file, "photos")}" target="_blank" rel="noopener" aria-label="Abrir em tamanho original">${ic("download")}</a>`}
           <button type="button" class="btn icon" data-v="close" tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
@@ -42,13 +42,13 @@ export function openViewer({ photos, index = 0, roomId = null }) {
   const step = (d) => { if (photos.length > 1) { i = (i + d + photos.length) % photos.length; render(); } };
   // Base, o updatedAt das fotos que estão na tela: se o cômodo mudou em outro aparelho, o servidor recusa e aparecem as de agora
   let base = (D.roomById.get(roomId) || {}).updatedAt || "";
-  const usar = (room) => { upsertRoom(room); derive(); refreshAll(); base = room.updatedAt || ""; return room; };
+  const use = (room) => { upsertRoom(room); derive(); refreshAll(); base = room.updatedAt || ""; return room; };
   const saveRoomPhotos = async (patch) => {
-    try { const res = await API.put(`api/rooms/${encodeURIComponent(roomId)}`, { ...patch, _base: base }); setRev(res.rev); return usar(res.room); }
+    try { const res = await API.put(`api/rooms/${encodeURIComponent(roomId)}`, { ...patch, _base: base }); setRev(res.rev); return use(res.room); }
     catch (e) {
-      const atual = e.status === 409 && e.data && e.data.room;
-      if (atual) { photos = usar(atual).photos || []; i = Math.max(0, Math.min(i, photos.length - 1)); if (photos.length) render(); else requestClose(entry, { force: true }); }
-      fail(atual ? "Este cômodo foi alterado em outro aparelho. Confira as fotos e tente de novo." : e);
+      const current = e.status === 409 && e.data && e.data.room;
+      if (current) { photos = use(current).photos || []; i = Math.max(0, Math.min(i, photos.length - 1)); if (photos.length) render(); else requestClose(entry, { force: true }); }
+      fail(current ? "Este cômodo foi alterado em outro aparelho. Confira as fotos e tente de novo." : e);
       return null;
     }
   };
@@ -94,14 +94,14 @@ export function openViewer({ photos, index = 0, roomId = null }) {
 /* A janela que o Adicionar abre ficava com uma entrada nova no histórico, posta depois do voltar do Adicionar, sem um toque; o Chrome pula essa
    entrada, e o Voltar saía do app. Aqui a janela de baixo sai sem voltar no histórico, e a nova herda a entrada dela (o openDialog troca em vez de
    pôr). Se fn não abrir uma janela, a entrada que sobrou sai. */
-export function finalizeTroca(entry, fn) {
+export function finalizeSwap(entry, fn) {
   if (!(entry.pushed && !entry.jaSaiu && stack[stack.length - 1] === entry && history.state && history.state.invModal === stack.length)) { finalizeThen(entry, fn); return; }
   entry.closing = true;
   entry.pushed = false;
   finalize(entry);
-  setHerdar(true);
+  setInherit(true);
   try { fn(); } finally {
-    if (herdar) { setHerdar(false); setIgnorePops(ignorePops + 1); history.back(); }
+    if (inheritEntry) { setInherit(false); setIgnorePops(ignorePops + 1); history.back(); }
   }
 }
 export function finalizeThen(entry, fn) {

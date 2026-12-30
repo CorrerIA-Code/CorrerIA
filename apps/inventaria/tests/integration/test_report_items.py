@@ -8,7 +8,7 @@ from _boot import ServerCase
 import contextlib
 
 
-def textos(raw):
+def texts(raw):
     out = []
     for m in re.finditer(rb"stream\n(.*?)\nendstream", raw, re.S):
         with contextlib.suppress(zlib.error):
@@ -16,11 +16,11 @@ def textos(raw):
     return "\n".join(out)
 
 
-class RelatorioSemItens(ServerCase):
+class ReportWithoutItems(ServerCase):
     def test_itens_0_sai_sem_as_tabelas(self):
         st, h, raw = self.app.get("api/relatorio.pdf?fotos=1&itens=0")
         self.assertEqual((st, h["Content-Type"]), (200, "application/pdf"))
-        t = textos(raw)
+        t = texts(raw)
         self.assertIn("(Itens mais valiosos) Tj", t, "os gráficos ficam")
         self.assertIn("(38 itens em 6 c\xf4modos", t, "a contagem fica")
         self.assertFalse("(SAL-001) Tj" in t or "(Subtotal) Tj" in t, "sem as tabelas dos cômodos")
@@ -32,7 +32,7 @@ class RelatorioSemItens(ServerCase):
         for q in ("fotos=1", "fotos=1&itens=1"):
             st, _, raw = self.app.get(f"api/relatorio.pdf?{q}")
             self.assertEqual(st, 200)
-            t = textos(raw)
+            t = texts(raw)
             self.assertIn("(SAL-001) Tj", t, q)
             self.assertIn("(Subtotal) Tj", t, q)
             self.assertIn(b"/Subtype /Image", raw, q)

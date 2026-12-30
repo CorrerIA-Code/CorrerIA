@@ -11,8 +11,8 @@ import os from "node:os";
 import path from "node:path";
 import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
-import { casa } from "./fixtures/home.mjs";
-import { guardado, tmpDir } from "./_helpers.mjs";
+import { home } from "./fixtures/home.mjs";
+import { kept, tmpDir } from "./_helpers.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const procs = [];
@@ -50,7 +50,7 @@ function start(file, env, ready) {
 before(async () => {
   dir = tmpDir("memoria-srv-");
   fs.mkdirSync(path.join(dir, "media"));
-  fs.writeFileSync(path.join(dir, "memoria.json"), JSON.stringify(casa(Date.now())));
+  fs.writeFileSync(path.join(dir, "memoria.json"), JSON.stringify(home(Date.now())));
   // A CronologIA ao lado (a pasta da casa é a de cima do SHARE_DIR), com as pessoas e os pets e a cor de cada um
   fs.mkdirSync(path.join(dir, "cronologia"));
   fs.writeFileSync(path.join(dir, "cronologia", "integracao.json"), JSON.stringify({ app: "cronologia", versao: "1.213.0", pessoas: [{ nome: "Ana", pet: false, cor: "rosa" }, { nome: "Rex", pet: true, cor: "ouro" }] }));
@@ -175,21 +175,21 @@ test("Mais › Relatório: the page and the PDF", async () => {
   assert.equal(res.status, 404);
   // The emojis in the PDF: the page asks for the pictures it lacks, the screen sends them, the PDF has them
   const ws = await screen();
-  const nova = await ws.call("memoria/page/save", { page: { block: "mercado0001", text: "Compras ☕\n👉 pão" } });
+  const newOne = await ws.call("memoria/page/save", { page: { block: "mercado0001", text: "Compras ☕\n👉 pão" } });
   let pg2 = await (await fetch(`${base}/relatorio?bloco=mercado0001`)).text();
   assert.match(pg2, /<script>\(function\(\)\{var f=\[[^\]]*"☕"[^\]]*\]/, "the page draws the ones the server has not");
-  let semFig = Buffer.from(await (await fetch(`${base}/relatorio.pdf?bloco=mercado0001`)).arrayBuffer()).toString("latin1");
-  assert.doesNotMatch(semFig, /XObject/);
+  let noFigure = Buffer.from(await (await fetch(`${base}/relatorio.pdf?bloco=mercado0001`)).arrayBuffer()).toString("latin1");
+  assert.doesNotMatch(noFigure, /XObject/);
   const fig = Buffer.alloc(48 * 48 * 4, 150).toString("base64");
   res = await fetch(`${base}/relatorio/emojis`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ glifos: { "☕": fig, "👉": fig, "x": fig } }) });
   assert.deepEqual([res.status, await res.json()], [200, { guardados: 2 }]);
   res = await fetch(`${base}/relatorio/emojis`, { method: "POST", body: "{torto" });
   assert.equal(res.status, 400);
-  const comFig = Buffer.from(await (await fetch(`${base}/relatorio.pdf?bloco=mercado0001`)).arrayBuffer()).toString("latin1");
-  assert.match(comFig, /\/XObject << \/Im1 \d+ 0 R \/Im2 \d+ 0 R >>/, "the PDF with the pictures");
+  const withFig = Buffer.from(await (await fetch(`${base}/relatorio.pdf?bloco=mercado0001`)).arrayBuffer()).toString("latin1");
+  assert.match(withFig, /\/XObject << \/Im1 \d+ 0 R \/Im2 \d+ 0 R >>/, "the PDF with the pictures");
   pg2 = await (await fetch(`${base}/relatorio?bloco=mercado0001`)).text();
   assert.doesNotMatch(pg2, /relatorio\/emojis/, "nothing left to draw");
-  await ws.call("memoria/page/delete", { page_id: nova.id });
+  await ws.call("memoria/page/delete", { page_id: newOne.id });
   ws.ws.close();
 });
 
@@ -259,11 +259,11 @@ test("1.26.0: the clip of the Conversa: photos or a PDF with the last message (P
   assert.equal(res.status, 200);
   // revisão: no Ler com IA, um arquivo que não é foto nem PDF é 400 (o que diz o que vale), como na Conversa, e não 502;
   // nem conta no Uso da IA
-  const antes = (await a.call("memoria/usage")).hoje.chamadas;
-  const errado = await fetch(`${base}/api/extract`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ images: [{ data: "eA==", mime: "text/plain" }] }) });
-  assert.equal(errado.status, 400);
-  assert.deepEqual(await errado.json(), { error: "Um dos arquivos não abriu. Use uma foto (JPG ou PNG) ou um PDF, até 15 MB.", code: "invalid_format" });
-  assert.equal((await a.call("memoria/usage")).hoje.chamadas, antes);
+  const earlier = (await a.call("memoria/usage")).hoje.chamadas;
+  const wrong = await fetch(`${base}/api/extract`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ images: [{ data: "eA==", mime: "text/plain" }] }) });
+  assert.equal(wrong.status, 400);
+  assert.deepEqual(await wrong.json(), { error: "Um dos arquivos não abriu. Use uma foto (JPG ou PNG) ou um PDF, até 15 MB.", code: "invalid_format" });
+  assert.equal((await a.call("memoria/usage")).hoje.chamadas, earlier);
   a.ws.close();
 });
 
@@ -275,8 +275,8 @@ test("1.17.0: Uso da IA counts the calls to the AI (the conversation and the rea
   const res = await fetch(`${base}/api/extract`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: "Reunião sexta 10h" }) });
   assert.equal(res.status, 200);
   // A mensagem grande demais nem vai: a tela fica com ela como veio, e não conta como uso
-  const grande = await fetch(`${base}/api/extract`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: "Reunião sexta 10h\n".repeat(2000) }) });
-  assert.deepEqual([grande.status, await grande.json()], [413, { error: "Mensagem grande demais para a IA. Ela fica como veio.", code: "grande" }]);
+  const big = await fetch(`${base}/api/extract`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: "Reunião sexta 10h\n".repeat(2000) }) });
+  assert.deepEqual([big.status, await big.json()], [413, { error: "Mensagem grande demais para a IA. Ela fica como veio.", code: "grande" }]);
   const u = await a.call("memoria/usage");
   assert.equal(u.hoje.chamadas, before.hoje.chamadas + 2);
   assert.equal(u.hoje.tipos.conversa, (before.hoje.tipos.conversa || 0) + 1);
@@ -287,35 +287,35 @@ test("1.17.0: Uso da IA counts the calls to the AI (the conversation and the rea
   // One switch, Criar sensores (on from the start), for MemorIA agora and Chamadas de IA hoje
   assert.equal(u.sensor_on, true);
   // revisão: desligado, os dois sensores saem do Home Assistant (antes, o sensor.memoria_agora ficava lá); ligado, voltam
-  const estado = async (id) => (await fetch(`${haBase}/api/states/${id}`, { headers: { authorization: "Bearer dev" } })).status;
-  const espera = async (id, status) => {
+  const state = async (id) => (await fetch(`${haBase}/api/states/${id}`, { headers: { authorization: "Bearer dev" } })).status;
+  const waits = async (id, status) => {
     for (let i = 0; i < 150; i++) {
-      if ((await estado(id)) === status) return true;
+      if ((await state(id)) === status) return true;
       await new Promise((r) => setTimeout(r, 20));
     }
     return false;
   };
-  assert.ok(await espera("sensor.memoria_agora", 200), "publicado ao ligar");
-  assert.ok(await espera("sensor.memoria_ia_hoje", 200));
+  assert.ok(await waits("sensor.memoria_agora", 200), "publicado ao ligar");
+  assert.ok(await waits("sensor.memoria_ia_hoje", 200));
   // O próximo e os dias sem escrever vão junto
-  assert.ok(await espera("sensor.memoria_proximo", 200), "sensor.memoria_proximo");
-  assert.ok(await espera("sensor.memoria_dias_sem_escrever", 200), "sensor.memoria_dias_sem_escrever");
+  assert.ok(await waits("sensor.memoria_proximo", 200), "sensor.memoria_proximo");
+  assert.ok(await waits("sensor.memoria_dias_sem_escrever", 200), "sensor.memoria_dias_sem_escrever");
   // SE-VA2: o Home Assistant reiniciou e esqueceu todos; a volta seguinte manda todos de novo
   for (const id of ["sensor.memoria_agora", "sensor.memoria_proximo", "sensor.memoria_dias_sem_escrever", "sensor.memoria_ia_hoje"]) {
     await fetch(`${haBase}/api/states/${id}`, { method: "DELETE", headers: { authorization: "Bearer dev" } });
   }
-  assert.equal(await estado("sensor.memoria_agora"), 404, "apagados no Home Assistant");
-  for (const id of ["sensor.memoria_agora", "sensor.memoria_proximo", "sensor.memoria_dias_sem_escrever", "sensor.memoria_ia_hoje"]) assert.ok(await espera(id, 200), `${id} de volta sozinho`);
+  assert.equal(await state("sensor.memoria_agora"), 404, "apagados no Home Assistant");
+  for (const id of ["sensor.memoria_agora", "sensor.memoria_proximo", "sensor.memoria_dias_sem_escrever", "sensor.memoria_ia_hoje"]) assert.ok(await waits(id, 200), `${id} de volta sozinho`);
   await a.call("memoria/settings/save", { app: { sensor: false } });
   assert.equal((await a.call("memoria/usage")).sensor_on, false);
-  assert.ok(await espera("sensor.memoria_agora", 404), "sensor.memoria_agora saiu");
-  assert.ok(await espera("sensor.memoria_ia_hoje", 404), "sensor.memoria_ia_hoje saiu");
-  assert.ok(await espera("sensor.memoria_proximo", 404), "sensor.memoria_proximo saiu");
-  assert.ok(await espera("sensor.memoria_dias_sem_escrever", 404), "sensor.memoria_dias_sem_escrever saiu");
+  assert.ok(await waits("sensor.memoria_agora", 404), "sensor.memoria_agora saiu");
+  assert.ok(await waits("sensor.memoria_ia_hoje", 404), "sensor.memoria_ia_hoje saiu");
+  assert.ok(await waits("sensor.memoria_proximo", 404), "sensor.memoria_proximo saiu");
+  assert.ok(await waits("sensor.memoria_dias_sem_escrever", 404), "sensor.memoria_dias_sem_escrever saiu");
   await a.call("memoria/settings/save", { app: { sensor: true } });
   assert.equal((await a.call("memoria/usage")).sensor_on, true);
-  assert.ok(await espera("sensor.memoria_agora", 200), "de volta, sem esperar os 10 minutos");
-  assert.ok(await espera("sensor.memoria_ia_hoje", 200));
+  assert.ok(await waits("sensor.memoria_agora", 200), "de volta, sem esperar os 10 minutos");
+  assert.ok(await waits("sensor.memoria_ia_hoje", 200));
   a.ws.close();
 });
 
@@ -340,8 +340,8 @@ test("1.119.0: marcar uma caixa manda só a linha, duas pessoas na mesma folha s
   const a = await screen();
   const b = await screen();
   await b.call("memoria/subscribe");
-  const bloco = await a.call("memoria/block/save", { block: { name: "Festa da Ana" } });
-  const p = await a.call("memoria/page/save", { page: { block: bloco.id, text: "Festa\n☐ Bolo\n☐ Velas" } });
+  const block = await a.call("memoria/block/save", { block: { name: "Festa da Ana" } });
+  const p = await a.call("memoria/page/save", { page: { block: block.id, text: "Festa\n☐ Bolo\n☐ Velas" } });
   const [x, y] = await Promise.all([
     a.call("memoria/page/check", { page_id: p.id, n: 1, text: "Bolo", done: true }),
     b.call("memoria/page/check", { page_id: p.id, n: 2, text: "Velas" }),
@@ -350,14 +350,14 @@ test("1.119.0: marcar uma caixa manda só a linha, duas pessoas na mesma folha s
   assert.ok(await waitFor(() => b.events.some((e) => e.kind === "page" && e.page.id === p.id && e.page.text === "Festa\n☑ Bolo\n☑ Velas")));
   await assert.rejects(a.call("memoria/page/check", { page_id: p.id, n: 1, text: "Torta", done: true }), (e) => /Esta linha mudou em outro aparelho/.test(e.message));
   // o Beto parte do texto de antes das caixas
-  const junto = await b.call("memoria/page/save", { page: { id: p.id, text: "Festa\n☐ Bolo\n☐ Velas\n☐ Balões", base: p.updated, antes: p.text } });
-  assert.equal(junto.text, "Festa\n☑ Bolo\n☑ Velas\n☐ Balões");
-  assert.deepEqual((await a.call("memoria/block/delete", { block_id: bloco.id })).pages, [p.id]);
-  const volta = await a.call("memoria/block/restore", { block_id: bloco.id });
-  assert.deepEqual([volta.block.name, volta.pages.map((q) => q.text)], ["Festa da Ana", [junto.text]]);
-  assert.ok(await waitFor(() => b.events.some((e) => e.kind === "block_restored" && e.block.id === bloco.id && e.pages.length === 1)));
-  await assert.rejects(a.call("memoria/block/restore", { block_id: bloco.id }), /Não dá mais para trazer de volta/);
-  await a.call("memoria/block/delete", { block_id: bloco.id });
+  const together = await b.call("memoria/page/save", { page: { id: p.id, text: "Festa\n☐ Bolo\n☐ Velas\n☐ Balões", base: p.updated, antes: p.text } });
+  assert.equal(together.text, "Festa\n☑ Bolo\n☑ Velas\n☐ Balões");
+  assert.deepEqual((await a.call("memoria/block/delete", { block_id: block.id })).pages, [p.id]);
+  const back = await a.call("memoria/block/restore", { block_id: block.id });
+  assert.deepEqual([back.block.name, back.pages.map((q) => q.text)], ["Festa da Ana", [together.text]]);
+  assert.ok(await waitFor(() => b.events.some((e) => e.kind === "block_restored" && e.block.id === block.id && e.pages.length === 1)));
+  await assert.rejects(a.call("memoria/block/restore", { block_id: block.id }), /Não dá mais para trazer de volta/);
+  await a.call("memoria/block/delete", { block_id: block.id });
   a.ws.close();
   b.ws.close();
 });
@@ -383,7 +383,7 @@ test("Usar IA off: no reading, no Falar, no Conversa", async () => {
 test("CorrerIA: the key turns the file and the tools on and off; every screen hears what they change", async () => {
   const shareFile = path.join(dir, "share", "correria.json");
   const tools = (key, init = {}) => fetch(`${base}/api/integracao/ferramentas`, { ...init, headers: { authorization: `Bearer ${key}`, "x-app": "CorrerIA", "content-type": "application/json", ...(init.headers || {}) } });
-  const call = (key, nome, argumentos = {}) => tools(key, { method: "POST", body: JSON.stringify({ nome, argumentos, pessoa: { id: "person.ana", nome: "Ana" }, cliente: "Claude" }) });
+  const call = (key, name, arguments_ = {}) => tools(key, { method: "POST", body: JSON.stringify({ nome: name, argumentos: arguments_, pessoa: { id: "person.ana", nome: "Ana" }, cliente: "Claude" }) });
   // off (the default): no file, 401
   assert.equal(fs.existsSync(shareFile), false);
   let res = await tools("qualquer");
@@ -467,7 +467,7 @@ test("CorrerIA: the key turns the file and the tools on and off; every screen he
   res = await call(info.chave, "voar");
   assert.equal(res.status, 404);
   assert.equal((await res.json()).erro, "Ferramenta desconhecida: voar.");
-  res = await tools(info.chave, { method: "POST", body: "{nada" });
+  res = await tools(info.chave, { method: "POST", body: "{nothingVal" });
   assert.equal(res.status, 400);
   assert.equal((await tools(info.chave, { method: "PUT", body: "{}" })).status, 405);
   // it doesn't depend on Usar IA (the AI is the CorrerIA's, the Claude's or the Gemini's)
@@ -479,12 +479,12 @@ test("CorrerIA: the key turns the file and the tools on and off; every screen he
   assert.equal(JSON.parse(fs.readFileSync(shareFile, "utf8")).recursos.ia, false);
   assert.ok(!(await (await tools(info.chave)).json()).ferramentas.some((f) => f.nome === "ler_arquivo"), "sem o Usar IA, sem ler_arquivo");
   await a.call("memoria/settings/save", { app: { ai_off: null, cats_off: true } });
-  const semCats = JSON.parse(fs.readFileSync(shareFile, "utf8"));
-  assert.deepEqual([semCats.recursos.categorias, semCats.recursos.ia, semCats.novos.map((n) => n.tipo)], [false, true, ["folha", "bloco"]]);
-  const lista = await (await tools(info.chave)).json();
-  assert.deepEqual(lista.ferramentas.filter((f) => /categoria/.test(f.nome)).map((f) => f.nome), []);
-  assert.equal(lista.ferramentas.length, 22);
-  assert.ok(lista.ferramentas.some((f) => f.nome === "ler_arquivo"));
+  const noCats = JSON.parse(fs.readFileSync(shareFile, "utf8"));
+  assert.deepEqual([noCats.recursos.categorias, noCats.recursos.ia, noCats.novos.map((n) => n.tipo)], [false, true, ["folha", "bloco"]]);
+  const itemList = await (await tools(info.chave)).json();
+  assert.deepEqual(itemList.ferramentas.filter((f) => /categoria/.test(f.nome)).map((f) => f.nome), []);
+  assert.equal(itemList.ferramentas.length, 22);
+  assert.ok(itemList.ferramentas.some((f) => f.nome === "ler_arquivo"));
   assert.equal("categorias" in JSON.parse((await (await call(info.chave, "resumo")).json()).texto), false);
   res = await call(info.chave, "nova_categoria", { nome: "Viagens" });
   assert.deepEqual([res.status, (await res.json()).erro], [400, "Usar categorias está desligado no MemorIA (Mais › Configurações › Opções). Para ligar: memoria_mudar_opcoes com usar_categorias: true."]);
@@ -510,14 +510,14 @@ test("De quem é: the people of the house and the person of each login; a block'
   let boot = await a.call("memoria/bootstrap");
   assert.deepEqual(boot.people, ["Ana", "Beto"]);
   // As pessoas e os pets da CronologIA com a cor de cada um, para os botões de pessoa
-  const pessoas = [{ nome: "Ana", pet: false, cor: "rosa" }, { nome: "Rex", pet: true, cor: "ouro" }];
-  assert.deepEqual(boot.pessoas, pessoas);
+  const peopleList = [{ nome: "Ana", pet: false, cor: "rosa" }, { nome: "Rex", pet: true, cor: "ouro" }];
+  assert.deepEqual(boot.pessoas, peopleList);
   assert.equal(boot.user.person, "Ana");
   boot = await b.call("memoria/bootstrap");
   assert.equal(boot.user.person, "Beto");
   assert.equal(boot.user.name, "Beto");
   // a login that is not a person of the house (a shared tablet): no person, it sees every block
-  assert.deepEqual(await other.call("memoria/people"), { people: ["Ana", "Beto"], person: "", pessoas });
+  assert.deepEqual(await other.call("memoria/people"), { people: ["Ana", "Beto"], person: "", pessoas: peopleList });
   await b.call("memoria/subscribe");
   let block = await a.call("memoria/block/save", { block: { id: "ingles00001", owner: "Beto" } });
   assert.equal(block.owner, "Beto");
@@ -541,8 +541,8 @@ test("CorrerIA: the summary's block of the moment is the one of the person who a
   const a = await screen();
   await a.call("memoria/settings/save", { app: { correria: true } });
   const key = JSON.parse(fs.readFileSync(path.join(dir, "share", "correria.json"), "utf8")).chave;
-  const call = (nome, argumentos, pessoa) =>
-    fetch(`${base}/api/integracao/ferramentas`, { method: "POST", headers: { authorization: `Bearer ${key}`, "content-type": "application/json" }, body: JSON.stringify({ nome, argumentos, pessoa, cliente: "WhatsApp" }) }).then(async (r) => ({ status: r.status, body: await r.json() }));
+  const call = (name, arguments_, person) =>
+    fetch(`${base}/api/integracao/ferramentas`, { method: "POST", headers: { authorization: `Bearer ${key}`, "content-type": "application/json" }, body: JSON.stringify({ nome: name, argumentos: arguments_, pessoa: person, cliente: "WhatsApp" }) }).then(async (r) => ({ status: r.status, body: await r.json() }));
   // the person by the id (person.beto), whatever the name says
   let r = await call("resumo", {}, { id: "person.beto", nome: "Beto Silva" });
   assert.equal(r.status, 200);
@@ -589,10 +589,10 @@ test("1.13.0: the trechos of now for the CronologIA, with the key of share/memor
   assert.equal((await get("?proximos=8")).body.trechos.length, 3);
   // At the clock of the phone (hora, dia): at 06:00 the Mercado of 05:00 holds, whatever the clock of the server
   const today = new Date();
-  const dia = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-  r = await get(`?hora=06:00&dia=${dia}`);
+  const day = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  r = await get(`?hora=06:00&dia=${day}`);
   assert.deepEqual([r.body.trechos[0].inicio, r.body.trechos[0].agora, r.body.trechos[0].papel, r.body.trechos[0].letra], ["05:00", true, "pautado", "mao"]);
-  r = await get(`?hora=20:00&dia=${dia}`);
+  r = await get(`?hora=20:00&dia=${day}`);
   assert.deepEqual([r.body.trechos[0].inicio, r.body.trechos[0].agora], ["19:30", true]);
   // Inglês becomes Beto's: Beto (by his login or his person) sees it, Ana doesn't; someone else: every block
   const a = await screen();
@@ -705,8 +705,8 @@ test("the edges of the server: what is too big, what is not JSON, a page already
   assert.ok(await waitFor(() => b.events.some((e) => e.kind === "block_deleted" && e.id === block.id)));
   await b.call("unsubscribe_events", { subscription: sub });
   const heard = b.events.length;
-  const outro = await a.call("memoria/block/save", { block: { name: "Outro" } });
-  await a.call("memoria/block/delete", { block_id: outro.id });
+  const another = await a.call("memoria/block/save", { block: { name: "Outro" } });
+  await a.call("memoria/block/delete", { block_id: another.id });
   await new Promise((r) => setTimeout(r, 150));
   assert.equal(b.events.length, heard, "no more events for it");
   // a body that is not JSON; one larger than 30 MB (the Importar: 500 MB) is refused (the connection may close before the answer is read)
@@ -715,17 +715,17 @@ test("the edges of the server: what is too big, what is not JSON, a page already
     assert.deepEqual([res.status, res.headers.get("vary"), (await res.json()).error], [400, "Accept-Encoding", "JSON inválido"], route);
   }
   // um endereço que o URL não lê (//, uma porta que não existe): 400 em texto, sem derrubar o servidor
-  for (const alvo of ["//", "//x:99999/a"]) {
-    const cru = await new Promise((resolve) => {
-      const sock = net.connect(Number(new URL(base).port), "127.0.0.1", () => sock.write(`GET ${alvo} HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n`));
+  for (const target of ["//", "//x:99999/a"]) {
+    const uncooked = await new Promise((resolve) => {
+      const sock = net.connect(Number(new URL(base).port), "127.0.0.1", () => sock.write(`GET ${target} HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n`));
       const parts = [];
       sock.on("data", (d) => parts.push(d));
       sock.on("end", () => resolve(Buffer.concat(parts).toString("utf8")));
       sock.on("error", () => resolve(Buffer.concat(parts).toString("utf8")));
     });
-    assert.match(cru, /^HTTP\/1\.1 400 /, alvo);
-    assert.match(cru, /content-type: text\/plain; charset=utf-8/i, alvo);
-    assert.match(cru, /\r\n\r\n(?:[0-9a-f]+\r\n)?Endereço inválido\./, alvo);
+    assert.match(uncooked, /^HTTP\/1\.1 400 /, target);
+    assert.match(uncooked, /content-type: text\/plain; charset=utf-8/i, target);
+    assert.match(uncooked, /\r\n\r\n(?:[0-9a-f]+\r\n)?Endereço inválido\./, target);
   }
   const big = (route) =>
     new Promise((resolve) => {
@@ -784,13 +784,13 @@ test("Memória da IA: a tela lê, guarda e apaga; fica na pasta share da casa, p
     assert.deepEqual(await c.call("memoria/memoria_ia/get"), { lista: [], max: 60 });
   const r = await c.call("memoria/memoria_ia/add", { texto: "  O café é   sempre o da marca azul " });
   assert.deepEqual(r.lista.map((x) => [x.texto, x.app]), [["O café é sempre o da marca azul", "MemorIA"]]);
-  const arq = path.join(SHARE, "familia", "memoria_ia.json");
-  assert.equal(JSON.parse(fs.readFileSync(arq, "utf8")).lista[0].texto, "O café é sempre o da marca azul");
+  const file = path.join(SHARE, "familia", "memoria_ia.json");
+  assert.equal(JSON.parse(fs.readFileSync(file, "utf8")).lista[0].texto, "O café é sempre o da marca azul");
   await assert.rejects(c.call("memoria/memoria_ia/add", { texto: " a " }), (e) => e.code === "invalid_format" && e.message === "Escreva o que é para lembrar.");
   // outro app da casa escreve no mesmo arquivo: aparece aqui
-  const v = JSON.parse(fs.readFileSync(arq, "utf8"));
+  const v = JSON.parse(fs.readFileSync(file, "utf8"));
   v.lista.push({ id: "i1", texto: "A feira é no sábado", em: "2026-11-02T09:30:00-0300", app: "InventarIA" });
-  fs.writeFileSync(arq, JSON.stringify(v));
+  fs.writeFileSync(file, JSON.stringify(v));
   assert.deepEqual((await c.call("memoria/memoria_ia/get")).lista.map((x) => x.app), ["MemorIA", "InventarIA"]);
   assert.deepEqual((await c.call("memoria/memoria_ia/del", { frase: r.lista[0].id })).lista.map((x) => x.texto), ["A feira é no sábado"]);
   c.ws.close();
@@ -805,20 +805,20 @@ test("1.104.0: o histórico: quem escreveu cada folha, as marcas do Agora, as ca
   await beto.call("memoria/page/save", { page: { id: page.id, text: "Feira\n☑ Banana\n☐ Alface" } });
   await beto.call("memoria/marks/save", { page_id: page.id, at: "2026-11-09T08:00", lines: ["Alface"] });
   const h = await beto.call("memoria/historico");
-  const hoje = new Date();
-  const dia = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, "0")}-${String(hoje.getDate()).padStart(2, "0")}`;
-  assert.deepEqual(h.edicoes.filter((e) => e[1] === block.id), [[dia, block.id, "Beto", 1]], "a mesma folha conta uma vez no dia");
-  assert.deepEqual(h.marcas.filter((m) => m[1] === block.id), [[dia, block.id]]);
-  const meus = Object.entries(h.checks).filter(([k]) => k.startsWith(`${page.id}:`));
-  assert.deepEqual(meus.map(([, v]) => v).sort(), [[dia], [dia, dia]]);
-  const jaGravou = (doc, chave) => { // o histórico grava meio segundo depois: até lá, o banco ainda não o tem
+  const today = new Date();
+  const day = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  assert.deepEqual(h.edicoes.filter((e) => e[1] === block.id), [[day, block.id, "Beto", 1]], "a mesma folha conta uma vez no dia");
+  assert.deepEqual(h.marcas.filter((m) => m[1] === block.id), [[day, block.id]]);
+  const mineList = Object.entries(h.checks).filter(([k]) => k.startsWith(`${page.id}:`));
+  assert.deepEqual(mineList.map(([, v]) => v).sort(), [[day], [day, day]]);
+  const alreadyWrote = (doc, key) => { // o histórico grava meio segundo depois: até lá, o banco ainda não o tem
     try {
-      return guardado(dir, doc)[chave] || {};
+      return kept(dir, doc)[key] || {};
     } catch {
       return {};
     }
   };
-  assert.ok(await waitFor(() => jaGravou("historico_edicoes", "marcas")[dia]?.includes(block.id) && Object.keys(jaGravou("historico_checks", "itens")).some((k) => k.startsWith(`${page.id}:`))), "gravados no banco");
+  assert.ok(await waitFor(() => alreadyWrote("historico_edicoes", "marcas")[day]?.includes(block.id) && Object.keys(alreadyWrote("historico_checks", "itens")).some((k) => k.startsWith(`${page.id}:`))), "gravados no banco");
   // o Relatório tem os números e os gráficos dos Gráficos
   const rel = await (await fetch(`${base}/relatorio?parte=1`)).text();
   assert.match(rel, /<div class="resumo">/);
@@ -834,13 +834,13 @@ test("1.104.0: o histórico: quem escreveu cada folha, as marcas do Agora, as ca
 
 // «Mandar ao Gemini Notebook» pelo servidor de verdade, com um estado.json do CorrerIA inventado na pasta share
 test("1.106.0: Gemini Notebook: só conectado; o bloco vai para a pasta de entrada; o status chega a todas as telas", async () => {
-  const estadoDir = path.join(dir, "correria", "notebook");
-  const estado = (v) => {
-    fs.mkdirSync(estadoDir, { recursive: true });
-    fs.writeFileSync(path.join(estadoDir, "estado.json"), JSON.stringify(v));
+  const dirState = path.join(dir, "correria", "notebook");
+  const state = (v) => {
+    fs.mkdirSync(dirState, { recursive: true });
+    fs.writeFileSync(path.join(dirState, "estado.json"), JSON.stringify(v));
   };
   const shareFile = path.join(dir, "share", "correria.json");
-  const entrada = path.join(dir, "share", "notebook", "entrada");
+  const inputData = path.join(dir, "share", "notebook", "entrada");
   const a = await screen();
   const b = await screen();
   await b.call("memoria/subscribe");
@@ -850,7 +850,7 @@ test("1.106.0: Gemini Notebook: só conectado; o bloco vai para a pasta de entra
   await a.call("memoria/page/save", { page: { block: block.id, text: "Bolo de fubá\n☐ Fubá\n☑ Ovos" } });
   // desconectado (sem o estado.json, ou sem o CorrerIA ligado aqui): não manda
   await assert.rejects(a.call("memoria/notebook/mandar", { block_id: block.id }), /não está conectado/);
-  estado({ conectado: true, ultimo: {} });
+  state({ conectado: true, ultimo: {} });
   await new Promise((r) => setTimeout(r, 300));
   assert.equal((await a.call("memoria/notebook")).conectado, false, "o CorrerIA desligado aqui");
   await a.call("memoria/settings/save", { app: { correria: true } });
@@ -862,17 +862,17 @@ test("1.106.0: Gemini Notebook: só conectado; o bloco vai para a pasta de entra
   await assert.rejects(a.call("memoria/notebook/mandar", { block_id: "naoexiste01" }), /bloco não existe/);
   const st = await a.call("memoria/notebook/mandar", { block_id: block.id });
   assert.deepEqual(st.blocos[block.id], { estado: "fila", texto: "Na fila do CorrerIA" });
-  const arqs = fs.readdirSync(entrada).filter((f) => f.startsWith(block.id));
-  assert.equal(arqs.length, 2);
-  const slug = arqs[0].replace(/\.(md|json)$/, "");
+  const fileList = fs.readdirSync(inputData).filter((f) => f.startsWith(block.id));
+  assert.equal(fileList.length, 2);
+  const slug = fileList[0].replace(/\.(md|json)$/, "");
   assert.match(slug, new RegExp(`^${block.id}-\\d{8}$`));
-  assert.equal(fs.readFileSync(path.join(entrada, `${slug}.md`), "utf8"), "# Receitas da Carla\n\n## Bolo de fubá\n\n- [ ] Fubá\n- [x] Ovos\n");
-  const meta = JSON.parse(fs.readFileSync(path.join(entrada, `${slug}.json`), "utf8"));
+  assert.equal(fs.readFileSync(path.join(inputData, `${slug}.md`), "utf8"), "# Receitas da Carla\n\n## Bolo de fubá\n\n- [ ] Fubá\n- [x] Ovos\n");
+  const meta = JSON.parse(fs.readFileSync(path.join(inputData, `${slug}.json`), "utf8"));
   assert.match(meta.titulo, /^Receitas da Carla — \d\d\/\d\d\/\d{4}$/);
   assert.equal(meta.app, "memoria");
   assert.ok(await waitFor(() => b.events.some((e) => e.kind === "notebook" && (e.notebook.blocos[block.id] || {}).estado === "fila")));
   // o CorrerIA mandou: a tela ouve «Enviado ao Gemini Notebook em dd/mm»
-  estado({ conectado: true, ultimo: { [`memoria/${slug}`]: { estado: "enviado", em: new Date().toISOString(), fonte_id: "f1" } } });
+  state({ conectado: true, ultimo: { [`memoria/${slug}`]: { estado: "enviado", em: new Date().toISOString(), fonte_id: "f1" } } });
   assert.ok(await waitFor(() => b.events.some((e) => e.kind === "notebook" && /^Enviado ao Gemini Notebook em \d\d\/\d\d$/.test((e.notebook.blocos[block.id] || {}).texto || ""))));
   // pela ferramenta do CorrerIA («manda o bloco X para o notebook»)
   let res = await tools({ method: "POST", body: JSON.stringify({ nome: "mandar_ao_notebook", argumentos: { bloco: "Receitas da Carla" }, pessoa: { id: "person.ana", nome: "Ana" }, cliente: "CorrerIA" }) });
@@ -882,7 +882,7 @@ test("1.106.0: Gemini Notebook: só conectado; o bloco vai para a pasta de entra
   // a chave do bloco
   assert.equal((await a.call("memoria/block/save", { block: { id: block.id, nb_auto: true } })).nb_auto, true);
   // desconectado no CorrerIA: some da lista e o correria.json diz
-  estado({ conectado: false });
+  state({ conectado: false });
   assert.ok(await waitFor(() => JSON.parse(fs.readFileSync(shareFile, "utf8")).recursos.notebook === false));
   assert.equal((await a.call("memoria/notebook")).conectado, false);
   assert.ok(!(await (await tools()).json()).ferramentas.some((f) => f.nome === "mandar_ao_notebook"));
@@ -895,12 +895,12 @@ test("1.106.0: Gemini Notebook: só conectado; o bloco vai para a pasta de entra
 });
 
 test("1.108.0: com o CorrerIA ligado, o Claude de lá na caixa da IA, a Conversa por ele e o Uso da IA (um CorrerIA de mentira)", async () => {
-  const pedidos = [];
+  const requests = [];
   const correria = http.createServer((req, res) => {
-    const partes = [];
-    req.on("data", (p) => partes.push(p));
+    const parts = [];
+    req.on("data", (p) => parts.push(p));
     req.on("end", () => {
-      pedidos.push({ url: req.url, headers: req.headers, corpo: JSON.parse(Buffer.concat(partes).toString("utf8")) });
+      requests.push({ url: req.url, headers: req.headers, corpo: JSON.parse(Buffer.concat(parts).toString("utf8")) });
       res.writeHead(200, { "content-type": "application/json" });
       if (req.url === "/api/central/transcrever") return res.end(JSON.stringify({ texto: "Regar as plantas", uso: { entrada: 40, saida: 4, custo_usd: 0.0001 } }));
       res.end(JSON.stringify({ data: { resposta: "Oi, pelo CorrerIA.", acoes: [] }, ia: "correria.claude", modelo: "claude-de-mentira", uso: { entrada: 900, saida: 100, custo_usd: 0.003 } }));
@@ -919,21 +919,21 @@ test("1.108.0: com o CorrerIA ligado, o Claude de lá na caixa da IA, a Conversa
     assert.deepEqual(st.using, { id: "correria.claude", name: "Claude (pelo CorrerIA)" });
     const out = await a.call("memoria/ai/chat", { messages: [{ role: "user", text: "Oi" }], context: { blocos: [] } });
     assert.equal(out.reply, "Oi, pelo CorrerIA.");
-    const chave = JSON.parse(fs.readFileSync(path.join(dir, "share", "correria.json"), "utf8")).chave;
-    assert.deepEqual([pedidos.length, pedidos[0].url, pedidos[0].headers.authorization, pedidos[0].headers["x-app"], pedidos[0].corpo.task_name], [1, "/api/central/gerar", `Bearer ${chave}`, "memoria", "MemorIA: Conversa por chat"]);
-    const uso = await a.call("memoria/usage");
-    assert.deepEqual([uso.ultimas[0].ia, uso.ultimas[0].tokens, uso.ultimas[0].custo_usd], ["correria.claude", 1000, 0.003]);
+    const key = JSON.parse(fs.readFileSync(path.join(dir, "share", "correria.json"), "utf8")).chave;
+    assert.deepEqual([requests.length, requests[0].url, requests[0].headers.authorization, requests[0].headers["x-app"], requests[0].corpo.task_name], [1, "/api/central/gerar", `Bearer ${key}`, "memoria", "MemorIA: Conversa por chat"]);
+    const usage = await a.call("memoria/usage");
+    assert.deepEqual([usage.ultimas[0].ia, usage.ultimas[0].tokens, usage.ultimas[0].custo_usd], ["correria.claude", 1000, 0.003]);
     // O Falar com o Gemini do CorrerIA: a escolha fica guardada, o áudio vai por lá e entra no Uso da IA
     await a.call("memoria/settings/save", { app: { voice_engine: "correria.gemini" } });
-    const fala = await a.call("memoria/voice/status");
-    assert.deepEqual([fala.ready, fala.selected, fala.name, fala.missing], [true, "correria.gemini", "Gemini (pelo CorrerIA)", false]);
+    const speech = await a.call("memoria/voice/status");
+    assert.deepEqual([speech.ready, speech.selected, speech.name, speech.missing], [true, "correria.gemini", "Gemini (pelo CorrerIA)", false]);
     const pcm = Buffer.alloc(32000, 3);
     const r = await fetch(`${base}/api/voice`, { method: "POST", body: pcm });
     assert.deepEqual([r.status, (await r.json()).text], [200, "Regar as plantas"]);
-    const p = pedidos.pop();
+    const p = requests.pop();
     assert.deepEqual([p.url, p.headers["x-app"], p.corpo.audio], ["/api/central/transcrever", "memoria", pcm.toString("base64")]);
-    const voz = (await a.call("memoria/usage")).ultimas[0];
-    assert.deepEqual([voz.tipo, voz.ia, voz.tokens, voz.custo_usd], ["voz", "correria.gemini", 44, 0.0001]);
+    const speechVoice = (await a.call("memoria/usage")).ultimas[0];
+    assert.deepEqual([speechVoice.tipo, speechVoice.ia, speechVoice.tokens, speechVoice.custo_usd], ["voz", "correria.gemini", 44, 0.0001]);
     // O ChatGPT (CorrerIA 1.195.0), nas caixas da IA e no Falar: as escolhas ficam guardadas e o pedido diz qual
     const central = JSON.parse(fs.readFileSync(path.join(dir, "correria", "central.json"), "utf8"));
     const chatgpt = { id: "correria.chatgpt", nome: "ChatGPT (pelo CorrerIA)" };
@@ -942,16 +942,16 @@ test("1.108.0: com o CorrerIA ligado, o Claude de lá na caixa da IA, a Conversa
     assert.deepEqual((await a.call("memoria/ai/status")).using, { id: "correria.chatgpt", name: "ChatGPT (pelo CorrerIA)" });
     assert.equal((await a.call("memoria/voice/status")).name, "ChatGPT (pelo CorrerIA)");
     assert.equal((await fetch(`${base}/api/voice`, { method: "POST", body: pcm })).status, 200);
-    assert.equal(pedidos.pop().corpo.ia, "correria.chatgpt");
+    assert.equal(requests.pop().corpo.ia, "correria.chatgpt");
     assert.equal((await a.call("memoria/usage")).ultimas[0].ia, "correria.chatgpt");
     await a.call("memoria/settings/save", { app: { ai_entity: "correria.claude", voice_engine: null } });
     // desligada de novo: a escolhida sai, o cartão diz, e nada vai para outra IA
     await a.call("memoria/settings/save", { app: { correria: null } });
-    const fora = await a.call("memoria/ai/status");
-    assert.equal(fora.ready, false);
-    assert.match(fora.reason, /^O Claude pelo CorrerIA não está mais disponível/);
+    const outside = await a.call("memoria/ai/status");
+    assert.equal(outside.ready, false);
+    assert.match(outside.reason, /^O Claude pelo CorrerIA não está mais disponível/);
     await assert.rejects(a.call("memoria/ai/chat", { messages: [{ role: "user", text: "Oi" }], context: { blocos: [] } }), /não está mais disponível/);
-    assert.equal(pedidos.length, 1);
+    assert.equal(requests.length, 1);
   } finally {
     await a.call("memoria/settings/save", { app: { correria: null, ai_entity: null } });
     a.ws.close();

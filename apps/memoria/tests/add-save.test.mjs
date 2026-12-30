@@ -16,8 +16,8 @@ describe("1.89.1: Adicionar when creating, Salvar when changing", () => {
     assert.equal(app.split('this._createFromText(f.result)}>${icon("plus")}Adicionar</button>').length - 1, 2);
   });
   it("no green button that creates says Criar …, Cadastrar or Salvar …", () => {
-    const botoes = [...app.matchAll(/<button class="btn primary[^"]*"[^>]*>([^<]*)<\/button>/g)].map((m) => m[1]);
-    assert.ok(botoes.length > 5);
-    for (const b of botoes) assert.doesNotMatch(b, /Criar (?!backup)|"Criar(?! backup)|Cadastrar|Salvar (bloco|folha|categoria)/, b);
+    const buttons = [...app.matchAll(/<button class="btn primary[^"]*"[^>]*>([^<]*)<\/button>/g)].map((m) => m[1]);
+    assert.ok(buttons.length > 5);
+    for (const b of buttons) assert.doesNotMatch(b, /Criar (?!backup)|"Criar(?! backup)|Cadastrar|Salvar (bloco|folha|categoria)/, b);
   });
 });

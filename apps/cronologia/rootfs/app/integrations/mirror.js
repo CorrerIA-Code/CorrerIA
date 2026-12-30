@@ -7,17 +7,17 @@
 // {list, uid, tag, type, cal, evUid, written, lastDone, gone}}. Each task carries a marker "[cr:<tag>]" in its notes, so it is found again after a
 // restart.
 import crypto from "node:crypto";
-import { foldText, mirrorLists, partIdOf, partsRest, umaVezPassadas, esperaAparelho, ymdOf } from "../services/kinds.js";
+import { foldText, mirrorLists, partIdOf, partsRest, oncePast, waitDevice, ymdOf } from "../services/kinds.js";
 
 /** Quando foi feito, só do que esperou este app abrir (mais de um minuto entre o aviso e a chegada dele); senão, 0. */
-const esperou = (em, chegou = Date.now()) => (chegou - em > 60000 ? em : 0);
+const waited = (at, arrived = Date.now()) => (arrived - at > 60000 ? at : 0);
 /** Today as YYYY-MM-DD in the local time (the key of a maintenance done today, as in home.js). */
 const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 const TF = { CREATE: 1, DELETE: 2, UPDATE: 4, DUE_DATE: 16, DUE_DATETIME: 32, DESCRIPTION: 64 };
 const DAY = 86400000;
 const WAIT_WHO_MS = 3000; // after a completion is seen, wait this long for the ResolvIA to say who
-const SAIU_MS = 30 * 60000; // e por quanto tempo o que o ResolvIA diz de uma feita que já saiu da lista ainda vale
+const LEFT_MS = 30 * 60000; // e por quanto tempo o que o ResolvIA diz de uma feita que já saiu da lista ainda vale
 const AHEAD_DAYS = 60;
 const pad = (n) => String(n).padStart(2, "0");
 const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -40,12 +40,12 @@ function dueKeyOfItem(due) {
 export class Mirror {
   /** enabled(): Mais › Configurações › Integrações › Tarefas do ResolvIA › Usar a integração (off: the tasks leave the list). */
   /** scored(): the placar is on (off: the tasks go without "+N pontos", since nobody gets them). */
-  constructor({ ha, store, todos, home, log, onChange = () => {}, enabled = () => true, scored = () => true }) {
+  constructor({ ha, store, todos: allItems, home, log, onChange = () => {}, enabled = () => true, scored = () => true }) {
     this.enabled = enabled;
     this.scored = scored;
     this.ha = ha;
     this.store = store;
-    this.todos = todos;
+    this.todos = allItems;
     this.home = home;
     this.log = log;
     this.onChange = onChange;
@@ -60,11 +60,11 @@ export class Mirror {
   }
 
   /** Algo feito antes desse dia, com este app fechado, ainda a caminho? O placar espera por ele para fechar o período. */
-  chegando(fim) {
-    const antes = (em) => localDay(new Date(em)) < fim;
-    return [...this.atrasados.values()].some(antes) || [...this.hints.keys()].some((key) => {
+  chegando(end) {
+    const before = (at) => localDay(new Date(at)) < end;
+    return [...this.atrasados.values()].some(before) || [...this.hints.keys()].some((key) => {
       const h = this.hint(key);
-      return !!h && !!esperou(h.em, h.at) && antes(h.em);
+      return !!h && !!waited(h.em, h.at) && before(h.em);
     });
   }
 
@@ -137,17 +137,17 @@ export class Mirror {
     }
     if (st.routine_list) {
       const t0 = new Date(new Date(now).getFullYear(), new Date(now).getMonth(), new Date(now).getDate()).getTime();
-      const { checks, parts, app, uma_vez: desde } = this.store.data;
+      const { checks, parts, app, uma_vez: since } = this.store.data;
       const best = new Map(); // series -> earliest occurrence not done, from today on
       const occs = [...this.home.occurrences()];
-      const passadas = umaVezPassadas({ occurrences: occs, checks, parts, feriados: app.feriados !== false, now, emCurso: true, desde });
+      const past = oncePast({ occurrences: occs, checks, parts, feriados: app.feriados !== false, now, emCurso: true, desde: since });
       for (const o of occs) {
         if (o.k.kind !== "rotina" || !o.raw.uid) continue;
         // A que espera um aparelho só vai para a lista quando ele termina
-        if (esperaAparelho(o.k, ymdOf(new Date(o.start)), (!!o.k.after && !o.raw.rrule) || passadas.has(o.raw))) continue;
+        if (waitDevice(o.k, ymdOf(new Date(o.start)), (!!o.k.after && !o.raw.rrule) || past.has(o.raw))) continue;
         // a routine that comes back N days after done is a single event: its date is the next one, even when late (and one of one time that was left
         // to do: it stays in the list, late, until it is done)
-        if ((o.k.after && !o.raw.rrule) || passadas.get(o.raw)) {
+        if ((o.k.after && !o.raw.rrule) || past.get(o.raw)) {
           best.set(`rotina|${o.cal}|${o.raw.uid}`, o);
           continue;
         }
@@ -243,7 +243,7 @@ export class Mirror {
         if (this.pending.has(src)) continue;
         if (!d && r.cal && !this.home.leu(r.cal)) continue; // O app acabou de abrir, e o calendário dela não chegou
         await this.remove(r);
-        this.lembrarSaida(r);
+        this.rememberExit(r);
         delete recs[src];
         changed = true;
       }
@@ -319,9 +319,9 @@ export class Mirror {
         if (item.status === "completed") {
           // concluded in the list: counts as done here (unless we already did it and only need to bring it back)
           const done = r.lastDone && r.lastDone.occKey === (r.written && r.written.occKey);
-          const vez = !done && r.written ? this.vezFeita(r, d) : null;
-          if (vez) {
-            r.written.occKey = vez;
+          const occasion = !done && r.written ? this.timeDone(r, d) : null;
+          if (occasion) {
+            r.written.occKey = occasion;
             this.completionSeen(src, r);
             continue;
           }
@@ -386,23 +386,23 @@ export class Mirror {
    * outra (d). Aí é a do dia da conclusão, se o ResolvIA disse quando foi (a última até aquele dia), senão a que a tarefa mostrava. null: essa já
    * foi feita ou pulada na agenda, ou mudou de dia, e a tarefa só volta com a data nova.
    */
-  vezFeita(r, d) {
+  timeDone(r, d) {
     if (r.written.occKey === d.occKey) return d.occKey;
     if (r.type !== "rotina") return null;
-    const vezes = [...this.home.occurrences()].filter((o) => o.cal === r.cal && o.raw.uid === r.evUid);
-    const mostrava = vezes.find((o) => o.key === r.written.occKey);
-    if (!mostrava) return null;
+    const times = [...this.home.occurrences()].filter((o) => o.cal === r.cal && o.raw.uid === r.evUid);
+    const wasShowing = times.find((o) => o.key === r.written.occKey);
+    if (!wasShowing) return null;
     // (a tarefa muda de dia até 2 minutos depois da meia-noite)
-    const { em = 0 } = this.hint(`${r.list}|${r.uid}`) || {};
-    const ate = Math.max(mostrava.start + 1, new Date(em - 2 * 60000).setHours(24, 0, 0, 0));
-    const abertas = vezes.filter((o) => o.start >= mostrava.start && o.start < ate && !this.store.data.checks[o.key]);
-    return abertas.length ? abertas.reduce((a, b) => (b.start > a.start ? b : a)).key : null;
+    const { em: at = 0 } = this.hint(`${r.list}|${r.uid}`) || {};
+    const until = Math.max(wasShowing.start + 1, new Date(at - 2 * 60000).setHours(24, 0, 0, 0));
+    const openOnes = times.filter((o) => o.start >= wasShowing.start && o.start < until && !this.store.data.checks[o.key]);
+    return openOnes.length ? openOnes.reduce((a, b) => (b.start > a.start ? b : a)).key : null;
   }
 
   /** Quem fez, dito antes de a conclusão aparecer na lista: vale um minuto, e 10 o que esperou este app abrir. */
   hint(key) {
     const h = this.hints.get(key);
-    return h && Date.now() - h.at < (esperou(h.em, h.at) ? 10 : 1) * 60000 ? h : null;
+    return h && Date.now() - h.at < (waited(h.em, h.at) ? 10 : 1) * 60000 ? h : null;
   }
 
   /** A completion seen in the list: wait a moment for the ResolvIA to say who. */
@@ -411,14 +411,14 @@ export class Mirror {
     const hint = this.hint(`${r.list}|${r.uid}`);
     if (hint) {
       this.hints.delete(`${r.list}|${r.uid}`);
-      this.process(src, hint.who, esperou(hint.em, hint.at));
+      this.process(src, hint.who, waited(hint.em, hint.at));
       return;
     }
     this.pending.set(src, { timer: setTimeout(() => this.process(src, ""), WAIT_WHO_MS) });
   }
 
   /** em: quando foi feito, do que esperou este app abrir; sem ele, agora. */
-  async process(src, who, em = 0) {
+  async process(src, who, at = 0) {
     const p = this.pending.get(src);
     if (p) clearTimeout(p.timer);
     this.pending.delete(src);
@@ -429,15 +429,15 @@ export class Mirror {
     const item = items.find((i) => i.uid === r.uid);
     if (!item || item.status !== "completed") return this.schedule(0);
     const occKey = r.written.occKey;
-    if (em) this.atrasados.set(src, em);
+    if (at) this.atrasados.set(src, at);
     try {
       let pointsKey = null;
       if (r.type === "rotina") {
-        await this.home.check(occKey, true, "ResolvIA", "rotina", who || "", 0, em);
+        await this.home.check(occKey, true, "ResolvIA", "rotina", who || "", 0, at);
         pointsKey = occKey;
       } else {
-        const out = await this.home.maintDone(r.cal, r.evUid, "ResolvIA", who || "", em);
-        pointsKey = out.moved ? `maint|${r.cal}|${r.evUid}|${localDay(em ? new Date(em) : new Date())}` : out.key;
+        const out = await this.home.maintDone(r.cal, r.evUid, "ResolvIA", who || "", at);
+        pointsKey = out.moved ? `maint|${r.cal}|${r.evUid}|${localDay(at ? new Date(at) : new Date())}` : out.key;
       }
       r.lastDone = { occKey, at: Date.now(), pointsKey, who: who || null };
       this.log.info(`Feito pelo ResolvIA: ${r.written.summary}${who ? ` (${who})` : ""}`);
@@ -460,18 +460,18 @@ export class Mirror {
    * A de só uma vez, feita, sai da lista em meio segundo, e o «Quem fez?», o «Foi Beto» e o Desfazer do ResolvIA chegam depois. Sem isto, os pontos
    * ficavam com a primeira pessoa (ou com ninguém) aqui, e com a certa lá.
    */
-  lembrarSaida(r) {
-    for (const [key, x] of this.saiu) if (!x.lastDone || Date.now() - x.lastDone.at > SAIU_MS) this.saiu.delete(key);
+  rememberExit(r) {
+    for (const [key, x] of this.saiu) if (!x.lastDone || Date.now() - x.lastDone.at > LEFT_MS) this.saiu.delete(key);
     if (r.uid && r.lastDone) this.saiu.set(`${r.list}|${r.uid}`, r);
   }
 
   /** Concluída na lista com este app fechado, e em que hora (0: ele estava aberto). O nome, se vier, chega depois (somar). */
-  doneWhileClosed(list, uid, em) {
+  doneWhileClosed(list, uid, at) {
     const key = `${list}|${uid}`;
     const [src, r] = this.find(list, uid);
-    if (!em || this.hint(key) || (r && r.lastDone && r.lastDone.at > em)) return;
-    if (this.pending.has(src)) return this.process(src, "", em);
-    this.hints.set(key, { who: "", at: Date.now(), em });
+    if (!at || this.hint(key) || (r && r.lastDone && r.lastDone.at > at)) return;
+    if (this.pending.has(src)) return this.process(src, "", at);
+    this.hints.set(key, { who: "", at: Date.now(), em: at });
   }
 
   /**
@@ -479,45 +479,45 @@ export class Mirror {
    * somar = concluded by `who`; desfazer = the completion was undone; trocar = it was someone else; feita = concluída, sem dizer quem (só importa a
    * hora, e só com este app fechado). em: when it was sent.
    */
-  async onPoints(acao, list, uid, who, em = Date.now()) {
+  async onPoints(action, list, uid, who, at = Date.now()) {
     const key = `${list}|${uid}`;
-    if (acao === "feita") return this.doneWhileClosed(list, uid, esperou(em));
+    if (action === "feita") return this.doneWhileClosed(list, uid, waited(at));
     const hint = this.hint(key);
-    if (hint && acao !== "somar") {
+    if (hint && action !== "somar") {
       // A conclusão que não tinha sido vista foi desfeita, ou era de outra pessoa
-      if (acao === "desfazer") this.hints.delete(key);
+      if (action === "desfazer") this.hints.delete(key);
       else hint.who = who;
       return;
     }
-    const [src, naLista] = this.find(list, uid);
-    const saiu = naLista ? null : this.saiu.get(key);
-    const r = naLista || (saiu && saiu.lastDone && em - saiu.lastDone.at < SAIU_MS ? saiu : null);
+    const [src, inList] = this.find(list, uid);
+    const hasLeft = inList ? null : this.saiu.get(key);
+    const r = inList || (hasLeft && hasLeft.lastDone && at - hasLeft.lastDone.at < LEFT_MS ? hasLeft : null);
     if (!r) {
-      if (acao === "somar" && who) this.hints.set(key, { who, at: Date.now(), em });
+      if (action === "somar" && who) this.hints.set(key, { who, at: Date.now(), em: at });
       return;
     }
-    if (acao === "somar") {
-      if (this.pending.has(src)) return this.process(src, who, esperou(em));
+    if (action === "somar") {
+      if (this.pending.has(src)) return this.process(src, who, waited(at));
       const ld = r.lastDone;
-      if (ld && em - ld.at < 10 * 60000 && !ld.who && !ld.failed) {
+      if (ld && at - ld.at < 10 * 60000 && !ld.who && !ld.failed) {
         // processed before the name arrived (Quem fez? took a while): give the points now
-        if (r.type === "rotina") await Promise.resolve(this.home.check(ld.occKey, true, "ResolvIA", "rotina", who, 0, esperou(em))).catch((err) => this.log.warn(`Quem fez (ResolvIA): ${err.message}`));
+        if (r.type === "rotina") await Promise.resolve(this.home.check(ld.occKey, true, "ResolvIA", "rotina", who, 0, waited(at))).catch((err) => this.log.warn(`Quem fez (ResolvIA): ${err.message}`));
         else this.home.lateMaintPoints(ld.pointsKey, r.cal, r.evUid, r.written && r.written.summary, who);
         ld.who = who;
         this.store.save();
         return;
       }
-      this.hints.set(key, { who, at: Date.now(), em });
+      this.hints.set(key, { who, at: Date.now(), em: at });
       return;
     }
-    if (acao === "desfazer") {
+    if (action === "desfazer") {
       if (this.pending.has(src)) {
         clearTimeout(this.pending.get(src).timer);
         this.pending.delete(src);
         return;
       }
       const ld = r.lastDone;
-      if (!ld || ld.failed || em - ld.at > 30 * 60000) return;
+      if (!ld || ld.failed || at - ld.at > 30 * 60000) return;
       try {
         if (r.type === "rotina") await this.home.check(ld.occKey, false, "ResolvIA", "rotina", "");
         else await this.home.maintUndo(r.cal, r.evUid);
@@ -529,7 +529,7 @@ export class Mirror {
       this.schedule(500);
       return;
     }
-    if (acao === "trocar") {
+    if (action === "trocar") {
       const ld = r.lastDone;
       if (ld && ld.pointsKey && this.store.pointsByKey(ld.pointsKey)) {
         this.home.reassign(ld.pointsKey, who);

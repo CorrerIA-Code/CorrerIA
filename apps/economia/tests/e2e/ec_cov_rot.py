@@ -6,13 +6,13 @@ import asyncio
 
 from playwright.async_api import async_playwright
 
-from base_e2e import CEP, App, categoria, check, pagina, resumo
-from inside import por_dentro
+from base_e2e import CEP, App, category, check, page, summary
+from inside import on_the_inside
 
-OFERTAS = {"versao": 2, "gerado_em": "2026-11-02T10:00:00-03:00", "categorias": [
-    categoria("mercados", [("merc-azul", "Mercado Azul", 0.8, {"endereco": "Rua A, 10", "lat": -23.50, "lon": -46.64}),
+OFFERS = {"versao": 2, "gerado_em": "2026-11-02T10:00:00-03:00", "categorias": [
+    category("mercados", [("merc-azul", "Mercado Azul", 0.8, {"endereco": "Rua A, 10", "lat": -23.50, "lon": -46.64}),
                            ("merc-verde", "Mercado Verde", 2.5, {"lat": -23.52, "lon": -46.66}), ("merc-sem", "Mercado Sem Distância", None)]),
-    categoria("online", [("onl-exemplo", "Loja Online Exemplo", None)])],
+    category("online", [("onl-exemplo", "Loja Online Exemplo", None)])],
     "lista": [{"produto": "Arroz de Exemplo", "precos": {"merc-azul": 20, "merc-verde": 22}},
               {"produto": "Feijão de Exemplo", "precos": {"merc-sem": 5}},
               {"produto": "Sabão de Exemplo", "precos": {"onl-exemplo": {"preco": 3, "frete": 1, "prazo_dias": 1}, "merc-azul": 12}},
@@ -28,41 +28,41 @@ MOCK = """() => { const f0 = window.fetch; window.R = {};
 
 
 async def main():
-    with App(CFG, buscar=False, antes=lambda S: S.gravar_json(S.OFERTAS, OFERTAS)) as app:
+    with App(CFG, fetch=False, before=lambda S: S.write_json(S.OFFERS, OFFERS)) as app:
         async with async_playwright() as p:
-            b, pg = await pagina(p, sem_csp=True)
-            erros = []
-            pg.on("pageerror", lambda e: erros.append(str(e)))
+            b, pg = await page(p, without_csp=True)
+            errors = []
+            pg.on("pageerror", lambda e: errors.append(str(e)))
             pg.on("popup", lambda pp: asyncio.ensure_future(pp.close()))
-            await por_dentro(pg, app.url)
+            await on_the_inside(pg, app.url)
             await pg.evaluate(MOCK)
 
             # -- a distância e o link da rota
             # O kmRota (os km do combustível) saiu com o carro do Roteiro
             r = await pg.evaluate("""() => { const T = ECO_T, r = [0, 0, 0];
-              const c0 = T.estado.cep; T.estado.cep = '';
-              r.push(T.linkRota(['merc-azul']), T.linkRota(['merc-azul', 'merc-verde'])); T.estado.cep = c0; return r; }""")
+              const c0 = T.state.cep; T.state.cep = '';
+              r.push(T.routeLink(['merc-azul']), T.routeLink(['merc-azul', 'merc-verde'])); T.state.cep = c0; return r; }""")
             check("destination=Mercado%20Azul%2C%20Rua%20A%2C%2010" in r[3] and "waypoints" not in r[3], f"a rota de uma loja sem o CEP ({r[3]})")
             check("destination=Mercado%20Verde&waypoints=Mercado%20Azul%2C%20Rua%20A%2C%2010" in r[4], f"a rota de duas lojas sem o CEP ({r[4]})")
 
             # -- o Roteiro com o online: chega em 1 dia, com frete e com o frete no carrinho; a loja sem distância
             await pg.click('.tabbar [data-view="roteiro"]')
             await pg.wait_for_timeout(300)
-            r = await pg.evaluate("""async () => { const T = ECO_T; T.estado.roteiro.paradas = 4; T.estado.roteiro.online = true; T.rotVer = null; T.pintaRoteiro();
+            r = await pg.evaluate("""async () => { const T = ECO_T; T.state.roteiro.paradas = 4; T.state.roteiro.online = true; T.routeView = null; T.renderItinerary();
               const on = [...document.querySelectorAll('#rotRes .parada')].map((li) => li.textContent);
               ['rotParadas', 'rotEscopo', 'rotRes', 'rotListas'].forEach((id) => document.getElementById(id).dispatchEvent(new MouseEvent('click', {bubbles: true})));
               return on; }""")
             txt = " | ".join(r).replace("\xa0", " ")
             check("chega em 1 dia" in txt and "c/ frete" in txt, f"o pedido online ({txt})")
             check(any("Mercado Sem Distância" in x and " km · " not in x for x in r), f"a loja sem distância ({txt})")
-            r = await pg.evaluate("""() => { const T = ECO_T; T.estado.roteiro.escopo = 'acabando'; T.pintaRoteiro(); const a = document.getElementById('rotRes').textContent;
-              T.estado.roteiro.escopo = 'tudo'; T.pintaRoteiro(); return a; }""")
+            r = await pg.evaluate("""() => { const T = ECO_T; T.state.roteiro.escopo = 'acabando'; T.renderItinerary(); const a = document.getElementById('rotRes').textContent;
+              T.state.roteiro.escopo = 'tudo'; T.renderItinerary(); return a; }""")
             check(r.startswith("Nada acaba nos próximos 7 dias."), f"o Acabando sem nada acabando ({r})")
 
             # -- as lojas com busca direta
             r = await pg.evaluate("""async () => { const T = ECO_T, r = [], st = () => document.getElementById('opDiretasSt').textContent, ul = () => document.querySelector('#opDiretasLojas ul').textContent;
-              const vai = async (lojas) => { R['api/lojas-diretas'] = lojas === 'cai' ? 'cai' : {lojas}; T.carregaDiretas(); await dorme(120); return st(); };
-              const c0 = T.estado.cep; T.estado.cep = ''; T.carregaDiretas(); r.push(st()); T.estado.cep = c0;
+              const vai = async (lojas) => { R['api/lojas-diretas'] = lojas === 'cai' ? 'cai' : {lojas}; T.loadsDirect(); await dorme(120); return st(); };
+              const c0 = T.state.cep; T.state.cep = ''; T.loadsDirect(); r.push(st()); T.state.cep = c0;
               r.push(await vai([]), document.getElementById('opDiretasLojas').hidden);
               r.push(await vai([{nome: 'Mercado Azul', atende: true}]));
               r.push(await vai([{nome: 'Mercado Azul', atende: true, loja: 'Centro'}, {nome: 'Mercado Verde', paginas: true}]), ul());
@@ -75,9 +75,9 @@ async def main():
             check(r[6] == "1 de 3 lojas com preço direto." and "não atende o seu CEP" in r[7] and "sem resposta agora" in r[7] and "atende o seu CEP" in r[7], f"parte ({r[6:8]})")
             check(r[8:] == ["Sem conexão com o Home Assistant.", 1, "Nenhuma loja com busca direta.", 0], f"a verificação cai, o Tentar de novo lê outra vez e sai ({r[8:]})")
 
-            check(not erros, f"nenhum erro na tela ({erros})")
+            check(not errors, f"nenhum erro na tela ({errors})")
             await b.close()
 
 
 asyncio.run(main())
-resumo()
+summary()

@@ -6,22 +6,22 @@ import unittest
 from _boot import UnitBase, helpers, server as S
 
 
-class Valores(UnitBase):
+class Values(UnitBase):
     def test_numeros_e_formatos_brasileiros(self):
-        casos = {None: 0, "": 0, 0: 0, 12: 12, 12.5: 12.5, "1200": 1200, "1.200": 1200, "1.200,50": 1200.5, "R$ 1.200,50": 1200.5,
+        cases = {None: 0, "": 0, 0: 0, 12: 12, 12.5: 12.5, "1200": 1200, "1.200": 1200, "1.200,50": 1200.5, "R$ 1.200,50": 1200.5,
                  "R$2.000": 2000, " 300 ": 300, "0,99": 0.99, "1.234.567,89": 1234567.89, "12,345": 12.35, 99.999: 100, "3.5": 3.5}
-        for entrada, esperado in casos.items():
-            with self.subTest(entrada=entrada):
-                self.assertEqual(S.parse_value(entrada), esperado)
+        for input_data, awaited in cases.items():
+            with self.subTest(entrada=input_data):
+                self.assertEqual(S.parse_value(input_data), awaited)
 
     def test_inteiro_quando_nao_tem_centavos(self):
         self.assertIsInstance(S.parse_value("1.200,00"), int)
         self.assertIsInstance(S.parse_value(10.0), int)
 
     def test_recusa_o_que_nao_e_valor(self):
-        for ruim in ("abc", "1,2,3", True, False, "-5", -1, float("nan"), "1e10", 2e9, [1], {"v": 1}):
-            with self.subTest(ruim=ruim):
-                self.assertApiError(400, S.parse_value, ruim)
+        for bad in ("abc", "1,2,3", True, False, "-5", -1, float("nan"), "1e10", 2e9, [1], {"v": 1}):
+            with self.subTest(ruim=bad):
+                self.assertApiError(400, S.parse_value, bad)
 
     def test_texto_com_limite_e_obrigatorio(self):
         self.assertEqual(S.text("  oi  ", 10, "nome"), "oi")
@@ -51,7 +51,7 @@ class Valores(UnitBase):
         self.assertEqual(S.read_json(os.path.join(S.DATA_DIR, "nao-existe.json"), {"padrao": 1}), {"padrao": 1})
 
 
-class Versao(UnitBase):
+class Version(UnitBase):
     """A versão fica num lugar só (o config.yaml); o servidor lê de lá, ao lado dele (na imagem) ou uma pasta acima."""
 
     def test_a_do_config_yaml(self):
@@ -59,7 +59,7 @@ class Versao(UnitBase):
             self.assertIn(f'version: "{S.VERSION}"', f.read())
 
 
-class Categorias(UnitBase):
+class Categories(UnitBase):
     def test_lista_padrao(self):
         cats = S.default_cats()
         self.assertEqual(len(cats), 15)
@@ -99,11 +99,11 @@ class Categorias(UnitBase):
 
     def test_excluir_leva_os_itens_para_outros(self):
         self.store.create_cat({"name": "Oficina"})
-        alvo = self.store.data["items"][:3]
-        for it in alvo:
+        target = self.store.data["items"][:3]
+        for it in target:
             self.store.update_item(it["id"], {"cat": "oficina"}, None)
         self.assertEqual(self.store.delete_cat("oficina"), 3)
-        self.assertTrue(all(self.item(it["id"])["cat"] == "outros" for it in alvo))
+        self.assertTrue(all(self.item(it["id"])["cat"] == "outros" for it in target))
         self.assertNotIn("oficina", self.store.cat_map())
         self.assertApiError(400, self.store.delete_cat, "outros", msg_part="Outros")
         self.assertApiError(404, self.store.delete_cat, "oficina")
@@ -118,16 +118,16 @@ class Categorias(UnitBase):
 
     def test_categorias_vao_junto_no_inventario(self):
         self.store.create_cat({"name": "Oficina"})
-        salvo = S.read_json(S.DATA_FILE)
-        self.assertIn({"id": "oficina", "name": "Oficina", "cor": "vermelho"}, salvo["cats"])
+        was_saved = S.read_json(S.DATA_FILE)
+        self.assertIn({"id": "oficina", "name": "Oficina", "cor": "vermelho"}, was_saved["cats"])
         self.assertIn("cats", self.store.public())
-        sem = S.Store.check_inventory({"rooms": [], "items": [], "cats": "ruim"})
-        self.assertNotIn("cats", sem)
-        com = S.Store.check_inventory({"rooms": [], "items": [], "cats": [{"id": "x", "name": "X"}]})
-        self.assertEqual([c["id"] for c in com["cats"]], ["x", "outros"])
+        without = S.Store.check_inventory({"rooms": [], "items": [], "cats": "ruim"})
+        self.assertNotIn("cats", without)
+        with_ = S.Store.check_inventory({"rooms": [], "items": [], "cats": [{"id": "x", "name": "X"}]})
+        self.assertEqual([c["id"] for c in with_["cats"]], ["x", "outros"])
 
 
-class Fotos(UnitBase):
+class Photos(UnitBase):
     def _b64(self, b):
         return base64.b64encode(b).decode()
 
@@ -152,9 +152,9 @@ class Fotos(UnitBase):
 
     def test_nomes_de_foto_seguros(self):
         self.assertTrue(S.photo_exists("sala-1.jpg"))
-        for ruim in ("../inventario.json", "/etc/passwd", "sala-1.jpg/..", ".oculta.jpg", "a b.jpg", "x.gif", "", None):
-            with self.subTest(ruim=ruim):
-                self.assertFalse(S.photo_exists(ruim))
+        for bad in ("../inventario.json", "/etc/passwd", "sala-1.jpg/..", ".oculta.jpg", "a b.jpg", "x.gif", "", None):
+            with self.subTest(ruim=bad):
+                self.assertFalse(S.photo_exists(bad))
 
     def test_lista_de_fotos_do_item(self):
         self.assertEqual(S.clean_photos(None), [])
@@ -163,8 +163,8 @@ class Fotos(UnitBase):
         self.assertApiError(400, S.clean_photos, ["nao-existe.jpg"], msg_part="não foi encontrada")
         self.assertApiError(400, S.clean_photos, [1])
         jpg = self._b64(helpers.jpeg())
-        muitas = [S.save_photo({"full": jpg})["file"] for _ in range(13)]
-        self.assertApiError(400, S.clean_photos, muitas, msg_part="12 fotos")
+        many_list = [S.save_photo({"full": jpg})["file"] for _ in range(13)]
+        self.assertApiError(400, S.clean_photos, many_list, msg_part="12 fotos")
 
     def test_origem_das_fotos_da_internet(self):
         src = S.clean_photo_src({"a.jpg": "https://loja.exemplo/p", "b.jpg": "ftp://x", "c.jpg": "https://x", "d.jpg": 5,
@@ -173,7 +173,7 @@ class Fotos(UnitBase):
         self.assertEqual(S.clean_photo_src("nada", ["a.jpg"]), {})
 
 
-class Carga(UnitBase):
+class Workload(UnitBase):
     def test_primeira_vez_copia_a_casa_inicial(self):
         d = self.store.data
         self.assertEqual((len(d["rooms"]), len(d["items"])), (6, 38))
@@ -203,7 +203,7 @@ class Carga(UnitBase):
         st = S.Store()
         st.load()
         self.assertTrue(st.settings["zones"])
-        self.assertEqual(S.BANCO.ler("opcoes")["zones"], True)
+        self.assertEqual(S.DATABASE.read("opcoes")["zones"], True)
 
 
 if __name__ == "__main__":

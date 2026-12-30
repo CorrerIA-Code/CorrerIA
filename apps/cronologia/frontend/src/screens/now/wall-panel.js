@@ -6,39 +6,39 @@
 // right. Out of the Tela cheia, the Agora stays as it is. Mixed into <cronologia-app>.
 import { html, nothing, repeat } from "../../../vendor/lit-all.min.js";
 import { foldText } from "../../../../rootfs/app/services/kinds.js";
-import { dizQuem } from "../../../../rootfs/app/services/take-turns.js";
+import { saysWho } from "../../../../rootfs/app/services/take-turns.js";
 import { colorById, colorVars, hm, fromYmd, addDays, dayDiff, untilLabel, durationLabel, dateShort } from "../../helpers/util.js";
-import { doseName, routineSub, partLeft, placeText, pagarTxt } from "../routines/labels.js";
+import { doseName, routineSub, partLeft, placeText, payTxt } from "../routines/labels.js";
 import { TODO_COLOR } from "../routines/tasks.js";
 import { calLabel } from "../family/calendar-owners.js";
-import { arrumaColuna } from "./time-column.js";
-import { icon, CHAT_SLOT, KIND_IC, pnTamanhos, painelPlan, periodsAhead, whatAt } from "./panel-rules.js";
+import { tidyColumn } from "./time-column.js";
+import { icon, CHAT_SLOT, KIND_IC, pnSizes, panelPlan, periodsAhead, whatAt } from "./panel-rules.js";
 import { PanelBlocks } from "./panel-blocks.js";
 import { PanelSearch } from "./panel-search.js";
 const initial = (name) => (name || "?").trim().charAt(0).toUpperCase();
-// O respiro entre uma janela e a Conversa ao lado dela (_chatLado)
-export const CHAT_FOLGA = 16;
+// O respiro entre uma janela e a Conversa ao lado dela (_chatSide)
+export const CHAT_SLACK = 16;
 
-export const PainelMixin = (Base) =>
+export const PanelMixin = (Base) =>
   class extends PanelBlocks(PanelSearch(Base)) {
     /** Há visita em casa (o botão do alto, do CorrerIA 1.181.0): o painel fica sem os remédios e as contas. */
-    _comVisita() {
+    _withVisit() {
       return !!(this._embedChat && this._conv && this._conv.visita);
     }
 
     /** The plan of the panel from what the Agora has (the events of yesterday to tomorrow, the index, the bills). */
-    _painelPlan(events) {
+    _planPanel(events) {
       const ix = this._ix();
       const away = this._awayNow && this._awayNow();
-      const visita = this._comVisita();
-      return painelPlan({
+      const visit = this._withVisit();
+      return panelPlan({
         events,
-        meds: visita ? [] : ix.meds || [],
+        meds: visit ? [] : ix.meds || [],
         // Modo férias: the house and the tasks rest (the banner says so)
         routines: away ? [] : ix.routines || [],
         maint: away ? [] : ix.maint || [],
-        todos: away ? [] : this._todos().items || [],
-        bills: visita ? [] : this._billsList(),
+        todos: away ? [] : this._all().items || [],
+        bills: visit ? [] : this._billsList(),
         now: new Date(this._now),
         isDone: (e) => !!this._checkOf(e),
       });
@@ -48,32 +48,32 @@ export const PainelMixin = (Base) =>
      * The Tela cheia as the panel: head (the Hoje of always, with the clock), then the columns. memo: the sheet of the
      * MemorIA now (or nothing); top: what goes above A seguir (the banner of the Férias); placar: as it was.
      */
-    _renderPainel({ head, events, memo, top = nothing, placar = nothing }) {
+    _renderPanel({ head, events, memo, top = nothing, placar: scoreboard = nothing }) {
       const now = new Date(this._now);
-      const p = this._painelPlan(events);
-      // Whether the Acontecendo agora has something to show (the _fixosTem of rewards.js, for the CorrerIA)
+      const p = this._planPanel(events);
+      // Whether the Acontecendo agora has something to show (the _recurringsHave of rewards.js, for the CorrerIA)
       this._pnAgoraTem = p.current.length > 0;
       // Inside the CorrerIA, its Conversa open takes the place of the sheet (the rest stays where it was): an empty column here, where the page
       // around puts it (_tellChatSlot)
       const chat = !!(this._embedChat && this._conv && (this._conv.aberta || this._conv.youtube_aberto || this._conv.spotify_aberto || this._conv.radio_aberto)); // O YouTube, o Spotify ou a rádio no lugar da Conversa
       const has = memo !== nothing || chat;
-      // As divisórias entre as colunas e, em cada coluna, entre a lista e o bloco de baixo; o tamanho fica no aparelho (PN_TAM_KEY), e dois toques
+      // As divisórias entre as colunas e, em cada coluna, entre a lista e o bloco de baixo; o tamanho fica no aparelho (PN_SIZE_KEY), e dois toques
       // na divisória voltam ao de sempre
-      const modo = has ? "three" : "two";
-      const tam = pnTamanhos();
-      const cols = Array.isArray(tam[modo]) && tam[modo].length === (has ? 3 : 2) ? tam[modo] : null;
-      const alto = (col) => (tam[col] > 0 ? `--pn-alto:${Math.round(tam[col])}px` : "");
-      const tem = (b) => b !== nothing && b !== "" && b != null;
-      if (this._embedChat && this._blocos && this._blocos.nove) return this._renderPainel9({ head, p, now, memo, top, chat, tam, alto, tem });
-      const blocoE = this._pnBloco("esquerda", placar);
-      const blocoM = this._pnBloco("meio", placar);
+      const mode = has ? "three" : "two";
+      const size = pnSizes();
+      const cols = Array.isArray(size[mode]) && size[mode].length === (has ? 3 : 2) ? size[mode] : null;
+      const topEdge = (col) => (size[col] > 0 ? `--pn-alto:${Math.round(size[col])}px` : "");
+      const hasAny = (b) => b !== nothing && b !== "" && b != null;
+      if (this._embedChat && this._blocos && this._blocos.nove) return this._renderPanel9({ head, p, now, memo, top, chat, tam: size, alto: topEdge, tem: hasAny });
+      const blockE = this._pnBlock("esquerda", scoreboard);
+      const blockM = this._pnBlock("meio", scoreboard);
       return html`<section class="page now-page full-page painel">
         ${head}
-        <div class="full-cols pn-cols ${modo}" style=${cols ? cols.map((v, i) => `--pn-c${i + 1}:${v}fr`).join(";") : ""}>
-          <div class="pn-col pn-time ${tam.esquerda > 0 ? "alto" : ""}" data-col="esquerda" style=${alto("esquerda")}>${top}${this._pnNow(p, now)}${this._pnHero(p, now)}${this._pnLater(p, now)}${tem(blocoE) ? this._pnSplitH("esquerda") : nothing}${blocoE}</div>
-          ${this._pnSplitV(0, modo)}
-          <div class="pn-col pn-day ${tam.meio > 0 ? "alto" : ""}" data-col="meio" style=${alto("meio")}>${this._pnTasks(p, now)}${tem(blocoM) ? this._pnSplitH("meio") : nothing}${blocoM}</div>
-          ${has ? this._pnSplitV(1, modo) : nothing}
+        <div class="full-cols pn-cols ${mode}" style=${cols ? cols.map((v, i) => `--pn-c${i + 1}:${v}fr`).join(";") : ""}>
+          <div class="pn-col pn-time ${size.esquerda > 0 ? "alto" : ""}" data-col="esquerda" style=${topEdge("esquerda")}>${top}${this._pnNow(p, now)}${this._pnHero(p, now)}${this._pnLater(p, now)}${hasAny(blockE) ? this._pnSplitH("esquerda") : nothing}${blockE}</div>
+          ${this._pnSplitV(0, mode)}
+          <div class="pn-col pn-day ${size.meio > 0 ? "alto" : ""}" data-col="meio" style=${topEdge("meio")}>${this._pnTasks(p, now)}${hasAny(blockM) ? this._pnSplitH("meio") : nothing}${blockM}</div>
+          ${has ? this._pnSplitV(1, mode) : nothing}
           ${chat && this._memoForce && memo !== nothing
             ? html`<div class="pn-col pn-junto">${CHAT_SLOT}<div class="full-memo">${memo}</div></div>`
             : chat
@@ -89,10 +89,10 @@ export const PainelMixin = (Base) =>
      * Cada coluna da Tela cheia em linhas inteiras (time-column.js): o que acontece agora inteiro, três linhas do Depois e só então o placar
      * grande; sem lugar, o mesmo duelo mais baixo (data-apertado). Nos nove blocos do CorrerIA, o mesmo com o que cada coluna tiver.
      */
-    _placarCabe() {
+    _scoreboardFits() {
       const r = this.renderRoot;
       if (!r || !r.querySelectorAll || typeof getComputedStyle !== "function") return;
-      for (const col of r.querySelectorAll(".painel .pn-col")) arrumaColuna(col, (x) => getComputedStyle(x));
+      for (const col of r.querySelectorAll(".painel .pn-col")) tidyColumn(col, (x) => getComputedStyle(x));
     }
 
     /**
@@ -103,7 +103,7 @@ export const PainelMixin = (Base) =>
       if (!this._embedChat) return;
       const el = this.renderRoot && this.renderRoot.querySelector("#lugar-conversa");
       const r = el ? el.getBoundingClientRect() : null;
-      this._chatLado(r);
+      this._chatSide(r);
       const box = r ? { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) } : null;
       const key = JSON.stringify(box);
       if (key === this._slotSent) return;
@@ -117,15 +117,15 @@ export const PainelMixin = (Base) =>
 
     /**
      * Com a Conversa aberta no lugar dela (fixada ou não), toda janela fica no meio do lugar livre à esquerda dela e da folha das Anotações embaixo
-     * dela. Aqui, o atributo chat-lado e o --chat-livre do app (da borda esquerda da Conversa até a borda direita da página, mais o CHAT_FOLGA), que
+     * dela. Aqui, o atributo chat-lado e o --chat-livre do app (da borda esquerda da Conversa até a borda direita da página, mais o CHAT_SLACK), que
      * o CSS da .sheet usa; sem a Conversa, nada (as janelas como sempre). r: o lugar da Conversa, ou null.
      */
-    _chatLado(r, largura = (document.documentElement || {}).clientWidth || window.innerWidth) {
-      const aberta = !!r && r.width > 0;
-      const memos = aberta ? [...this.renderRoot.querySelectorAll("#lugar-conversa ~ .full-memo")].map((m) => m.getBoundingClientRect().left) : [];
-      const livre = aberta ? Math.max(0, Math.round(largura - Math.min(r.left, ...memos) + CHAT_FOLGA)) : 0;
-      this.toggleAttribute("chat-lado", livre > 0);
-      if (livre > 0) this.style.setProperty("--chat-livre", `${livre}px`);
+    _chatSide(r, width = (document.documentElement || {}).clientWidth || window.innerWidth) {
+      const opened = !!r && r.width > 0;
+      const memos = opened ? [...this.renderRoot.querySelectorAll("#lugar-conversa ~ .full-memo")].map((m) => m.getBoundingClientRect().left) : [];
+      const free = opened ? Math.max(0, Math.round(width - Math.min(r.left, ...memos) + CHAT_SLACK)) : 0;
+      this.toggleAttribute("chat-lado", free > 0);
+      if (free > 0) this.style.setProperty("--chat-livre", `${free}px`);
       else this.style.removeProperty("--chat-livre");
     }
 
@@ -221,7 +221,7 @@ export const PainelMixin = (Base) =>
       const routine = [p.late, p.groups.manha, p.groups.tarde, p.groups.noite, p.groups.dia].some((l) => l.some((x) => x.kind === "rotina"));
       const grp = (ic, label, right = "", cls = "") => html`<div class="pn-grp ${cls}">${icon(ic)}<span>${label}</span>${right ? html`<small>${right}</small>` : nothing}</div>`;
       const rows = (list, late = false) => repeat(list, (x) => this._pnKey(x), (x) => this._pnLine(x, now, { late }));
-      // O Procurar saiu daqui e foi para o alto do painel, ao lado do Pedir algo (_pnBuscaCampo)
+      // O Procurar saiu daqui e foi para o alto do painel, ao lado do Pedir algo (_pnSearchField)
       return html`<div class="panel pn-tasks ${p.late.length ? "alert" : ""}" id="tarefas-do-dia">
         ${this._panelHead("list-checks", "ok", "Tarefas do dia", open ? `${open} para fazer` : "tudo feito")}
         ${this._pnTasksBody(p, now, parts, open, routine, grp, rows)}
@@ -270,7 +270,7 @@ export const PainelMixin = (Base) =>
       const quick = (n, go) => this._pickWho() ? this._renderQuickWho(it.summary, n, go) : null;
       if (x.kind === "evento") {
         const cal = this._cal(it.cal);
-        meta = [time || hero ? `${hero ? `${hm(it.start)} – ` : "até "}${hm(it.end)}` : `até ${hm(it.end)}`, this._tempoTexto(it), cal && calLabel(this, cal), it.location];
+        meta = [time || hero ? `${hero ? `${hm(it.start)} – ` : "até "}${hm(it.end)}` : `até ${hm(it.end)}`, this._timeText(it), cal && calLabel(this, cal), it.location];
         open = () => this._openEvent(it);
       } else if (x.kind === "remedio") {
         who = it.who;
@@ -278,7 +278,7 @@ export const PainelMixin = (Base) =>
         if (!soon) act = html`<button class="dose-btn ${it.state}" aria-label=${doseName(this._doseVerb(it.who), it)} @click=${() => this._check(it, "remedio")}>${icon("check")}${this._doseVerb(it.who)}</button>`;
       } else if (x.kind === "rotina") {
         const n = partLeft(it);
-        meta = [late || !x.at ? routineSub(it, now) : dizQuem(it)];
+        meta = [late || !x.at ? routineSub(it, now) : saysWho(it)];
         const q = quick(n, (p) => this._markDone(it, "rotina", p));
         act = q ? html`${points(n)}${q}` : html`${points(n)}${this._renderChk(it)}`;
         if (!q) who = it.who;
@@ -286,7 +286,7 @@ export const PainelMixin = (Base) =>
         const people = this._scoreOn() ? (this._score() || {}).participants || [] : [];
         const due = it.allDay ? "" : hm(new Date(it.due));
         meta = [it.overdue ? (it.days < 0 ? (it.days === -1 ? "venceu ontem" : `venceu há ${-it.days} dias`) : `venceu${due ? ` às ${due}` : " hoje"}`) : soon ? "" : due && !time ? `até ${due}` : "", it.listName, "ResolvIA"];
-        open = () => this._abrirTarefa(it.key);
+        open = () => this._openTask(it.key);
         if (!soon)
           act =
             it.points > 0 && people.length && people.length <= 3
@@ -298,7 +298,7 @@ export const PainelMixin = (Base) =>
         act = it.canMove ? (q ? html`${points(it.points)}${q}` : html`${points(it.points)}<button class="dose-btn ${it.days < 0 ? "atrasado" : "agora"}" @click=${() => this._maintDone(it)}>${icon("check")}Feito</button>`) : nothing;
         if (!q) who = it.who;
       }
-      const como = soon || x.kind === "evento" || x.kind === "tarefa" ? nothing : this._renderComoLinha(it);
+      const how = soon || x.kind === "evento" || x.kind === "tarefa" ? nothing : this._renderAsRow(it);
       const sub = meta.filter(Boolean).join(" · ");
       // going on now: how much of it went by (an appointment)
       const span = live && x.kind === "evento" ? it.end - it.start : 0;
@@ -306,7 +306,7 @@ export const PainelMixin = (Base) =>
       return html`<div class="pn-line ${x.kind} ${late ? "late" : ""} ${soon ? "soon" : ""} ${hero || live ? "big" : ""}" style=${colorVars(this._pnColor(x), this._dark)}>
         ${time ? html`<span class="pn-t">${hm(x.at)}</span><span class="pn-dot" aria-hidden="true"></span>` : nothing}
         <span class="pn-ic" aria-hidden="true">${icon(KIND_IC[x.kind])}</span>
-        <span class="pn-main"><button class="pn-tx" @click=${open}><b>${title}</b>${sub ? html`<small>${sub}</small>` : nothing}${went >= 0 ? html`<span class="pn-went" aria-hidden="true"><i style="width:${went}%"></i></span>` : nothing}</button>${who || act !== nothing ? html`<span class="pn-act">${who ? this._pnWho(who) : nothing}${act}</span>` : nothing}${como}</span>
+        <span class="pn-main"><button class="pn-tx" @click=${open}><b>${title}</b>${sub ? html`<small>${sub}</small>` : nothing}${went >= 0 ? html`<span class="pn-went" aria-hidden="true"><i style="width:${went}%"></i></span>` : nothing}</button>${who || act !== nothing ? html`<span class="pn-act">${who ? this._pnWho(who) : nothing}${act}</span>` : nothing}${how}</span>
       </div>`;
     }
 
@@ -318,7 +318,7 @@ export const PainelMixin = (Base) =>
       const money = b.value != null ? new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(b.value) : "";
       return html`<div class="pn-line conta ${b.overdue ? "late" : ""}" style=${colorVars(colorById("ouro"), this._dark)}>
         <span class="pn-ic pn-due ${days <= 0 ? "today" : ""}" aria-hidden="true"><b>${d.getDate()}</b></span>
-        <button class="pn-tx" @click=${() => (b.source === "gerencia" ? this._openSheet("bill", { b }) : this._openIndexItem(b.item))}><b>${b.title}${money ? ` · ${money}` : ""}</b><small>${[when, pagarTxt(b.plan, now), b.source === "gerencia" ? "GerencIA" : b.sub].filter(Boolean).join(" · ")}</small></button>
+        <button class="pn-tx" @click=${() => (b.source === "gerencia" ? this._openSheet("bill", { b }) : this._openIndexItem(b.item))}><b>${b.title}${money ? ` · ${money}` : ""}</b><small>${[when, payTxt(b.plan, now), b.source === "gerencia" ? "GerencIA" : b.sub].filter(Boolean).join(" · ")}</small></button>
         <button class="dose-btn ${b.overdue ? "atrasado" : days === 0 ? "agora" : ""}" ?disabled=${b.busy} @click=${() => this._pay(b)}>${icon("check")}Paguei</button>
       </div>`;
     }

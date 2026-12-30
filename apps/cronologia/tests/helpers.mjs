@@ -8,7 +8,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { bancoDoApp } from "../rootfs/app/data/tables.js";
+import { appDatabase } from "../rootfs/app/data/tables.js";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -58,9 +58,9 @@ process.on("exit", () => {
 });
 
 /** What the app of this folder keeps (in the banco; a cronologia.json put there is taken into it): the banco, a document, and one put there. */
-export const bancoDe = (dir, log = makeLog()) => bancoDoApp(dir, log);
-export const guardado = (dir, doc = "dados") => bancoDe(dir).ler(doc);
-export const guarda = (dir, doc, dados) => bancoDe(dir).gravar(doc, dados);
+export const bankOf = (dir, log = makeLog()) => appDatabase(dir, log);
+export const kept = (dir, doc = "dados") => bankOf(dir).ler(doc);
+export const stashes = (dir, doc, data) => bankOf(dir).gravar(doc, data);
 
 /** Waits for pending promise callbacks (not timers). */
 export const flushPromises = async (n = 5) => {

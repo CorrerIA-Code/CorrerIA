@@ -7,8 +7,8 @@ import unittest
 import unittest.mock as mock
 from datetime import date
 
-from tests.base import INDICES, RAIZ, Servidor, ServidorFalso, importar_servidor
-S = importar_servidor()
+from tests.base import INDICES, ROOT, Server, FakeServer, import_server
+S = import_server()
 from ai import chat  # noqa: E402
 from ai import tools_gerencia as F  # noqa: E402
 from ai import prompts  # noqa: E402
@@ -21,7 +21,7 @@ from services import investment_tax as tax  # noqa: E402
 from services import emergency_fund  # noqa: E402
 
 BEFORE, AFTER = date(2026, 12, 29), date(2027, 1, 4)
-with open(os.path.join(RAIZ, "app", "tables", "investment-tax.json"), encoding="utf-8") as f:
+with open(os.path.join(ROOT, "app", "tables", "investment-tax.json"), encoding="utf-8") as f:
     BUNDLED = json.load(f)
 
 
@@ -118,46 +118,46 @@ class TestMath(unittest.TestCase):
 
     def test_where_the_money_would_yield(self):
         cdb = {"id": "c", "nome": "CDB", "tipo": "cdb", "indexador": "cdi_pct", "taxa": 120, "valor": 1000, "liquidez": "diaria"}
-        old, new = (calc.renda_reserva(self.house(self.lci(aplicado_em=d), cdb), AFTER) for d in ("2026-05-01", "2027-01-02"))
+        old, new = (calc.income_reserve(self.house(self.lci(aplicado_em=d), cdb), AFTER) for d in ("2026-05-01", "2027-01-02"))
         self.assertEqual((old["tax"], old["r"]), ([[None, 0]], 0.1365), "a isenta de 100% ganha do CDB de 120% com 20% de imposto")
         self.assertAlmostEqual(new["r"], 0.1365 * 1.2, msg="com 5%, o CDB passa na frente")
-        self.assertEqual(calc.renda_reserva(self.house(), AFTER)["tax"][0], [180, 22.5])
-        self.assertGreater(calc.economia_real(50, 500, new)["real"], 0)
+        self.assertEqual(calc.income_reserve(self.house(), AFTER)["tax"][0], [180, 22.5])
+        self.assertGreater(calc.actual_economia(50, 500, new)["real"], 0)
 
     def test_cash_or_installments_and_prepaying(self):
         d = {**self.house(self.lci(aplicado_em="2027-01-02")), "lancamentos": [], "recorrencias": [], "categorias": [], "bancos": []}
         exempt = {**d, "investimentos": [self.lci(aplicado_em="2026-01-02")]}
-        self.assertGreater(cash_or_installments.comparar(d, 1000, 12, 90, AFTER)["dif"], cash_or_installments.comparar(exempt, 1000, 12, 90, AFTER)["dif"], "rendendo menos, parcelar vale menos")
-        loan = financing.limpar([{"id": "f", "nome": "Carro", "tipo": "carro", "valor": 30000, "juros": 1.2, "juros_em": "mes", "vezes": 36, "primeira": "2027-02-01"}])[0]
-        self.assertLess(financing.simular(d, loan, 5000, hoje=AFTER)["renderia"], financing.simular(exempt, loan, 5000, hoje=AFTER)["renderia"])
+        self.assertGreater(cash_or_installments.compare(d, 1000, 12, 90, AFTER)["dif"], cash_or_installments.compare(exempt, 1000, 12, 90, AFTER)["dif"], "rendendo menos, parcelar vale menos")
+        loan = financing.clear([{"id": "f", "nome": "Carro", "tipo": "carro", "valor": 30000, "juros": 1.2, "juros_em": "mes", "vezes": 36, "primeira": "2027-02-01"}])[0]
+        self.assertLess(financing.simulate(d, loan, 5000, today=AFTER)["renderia"], financing.simulate(exempt, loan, 5000, today=AFTER)["renderia"])
 
     def test_as_a_cdb(self):
-        value = lambda inv, today=AFTER: calc.equivalente(inv, INDICES, today)["valor"]  # noqa: E731
+        value = lambda inv, today=AFTER: calc.equivalent(inv, INDICES, today)["valor"]  # noqa: E731
         self.assertEqual([value(self.lci(aplicado_em=d)) for d in ("2026-05-01", "2027-01-02")], [round(100 / 0.85, 2), round(95 / 0.85, 2)])
         self.assertEqual(value({**self.lci(), "tipo": "previdencia"}), 100, "sem saber o imposto, a taxa fica como é")
         self.assertEqual(value({**self.lci(), "tipo": "cdb", "aliquota": 0}), round(100 / 0.85, 2), "a alíquota da pessoa vale")
 
     def test_reits_stay_out_of_the_emergency_fund(self):
-        self.assertEqual(emergency_fund.investimentos({"investimentos": [self.lci(), {**self.lci(), "tipo": "fii"}, {**self.lci(), "tipo": "acoes"}]}), [self.lci()])
+        self.assertEqual(emergency_fund.investments({"investimentos": [self.lci(), {**self.lci(), "tipo": "fii"}, {**self.lci(), "tipo": "acoes"}]}), [self.lci()])
 
     def test_the_first_day_survives_a_balance_update(self):
         inv = self.lci(data_valor="2026-06-01")
-        calc.definir_valor(inv, 1100, AFTER, INDICES, True, AFTER)
+        calc.set_value(inv, 1100, AFTER, INDICES, True, AFTER)
         self.assertEqual((inv["data_valor"], inv["aplicado_em"]), ("2027-01-04", "2026-06-01"))
         known = self.lci(data_valor="2026-06-01", criado_em="2026-05-01T10:00:00")
-        calc.definir_valor(known, 1100, AFTER, INDICES, True, AFTER)
+        calc.set_value(known, 1100, AFTER, INDICES, True, AFTER)
         self.assertNotIn("aplicado_em", known, "o dia do cadastro já diz")
 
 
 class TestAssistant(unittest.TestCase):
     def house(self):
-        d = S.vazio()
+        d = S.empty()
         d["investimentos"] = [{"id": "i1", "nome": "LCI Sol", "tipo": "lci", "valor": 1000, "data_valor": "2026-11-01", "indexador": "cdi_pct", "taxa": 90},
                               {"id": "i2", "nome": "Papel CASA11", "tipo": "acoes", "valor": 500, "data_valor": "2026-11-01", "indexador": "estimado", "taxa": 10, "ticker": "CASA11", "qtd": 5}]
         return d
 
     def call(self, name, args, d):
-        return F.chamar(name, args, d, AFTER)[0]
+        return F.call_fn(name, args, d, AFTER)[0]
 
     def test_the_list_says_the_tax(self):
         d = self.house()
@@ -180,8 +180,8 @@ class TestAssistant(unittest.TestCase):
         self.assertEqual(self.call("atualizar_investimento", {"id": "i2", "tipo": "fii"}, d), "Atualizado: Papel CASA11: Fundo imobiliário, imposto de renda: 20%.")
         self.assertEqual((paper["tipo"], paper["ticker"]), ("fii", "CASA11"), "o código continua")
         self.assertEqual(self.call("atualizar_investimento", {"id": "i1", "aplicado_em": "2027-01-02", "saldo": 1500}, d),
-                         f"Atualizado: LCI Sol: {calc.fmt_brl(calc.valor_hoje({**self.house()['investimentos'][0]}, d['indices'], True, AFTER))} → R$ 1.500,00 "
-                         f"(aporte de {calc.fmt_brl(1500 - round(calc.valor_hoje({**self.house()['investimentos'][0]}, d['indices'], True, AFTER), 2))}). LCI/LCA, imposto de renda: 5%.")
+                         f"Atualizado: LCI Sol: {calc.fmt_brl(calc.today_value({**self.house()['investimentos'][0]}, d['indices'], True, AFTER))} → R$ 1.500,00 "
+                         f"(aporte de {calc.fmt_brl(1500 - round(calc.today_value({**self.house()['investimentos'][0]}, d['indices'], True, AFTER), 2))}). LCI/LCA, imposto de renda: 5%.")
         self.call("atualizar_investimento", {"id": "i1", "aliquota": 10}, d)
         self.assertEqual(lci["aliquota"], 10)
         self.assertIn("5%", self.call("atualizar_investimento", {"id": "i1", "aliquota_da_tabela": True}, d))
@@ -189,38 +189,39 @@ class TestAssistant(unittest.TestCase):
         self.call("atualizar_investimento", {"id": "i2", "tipo": "cdb"}, d)
         self.assertNotIn("ticker", paper, "um CDB não tem código na bolsa")
         for args, why in (({"aliquota": 80}, "de 0 a 50"), ({"aplicado_em": "2027-05-01"}, "até hoje"), ({"tipo": "dinheiro"}, "não dá para trocar"), ({}, "Mande um só")):
-            with self.subTest(why), self.assertRaisesRegex(definitions.ErroFerramenta, why):
+            with self.subTest(why), self.assertRaisesRegex(definitions.ToolError, why):
                 self.call("atualizar_investimento", {"id": "i1", **args}, d)
 
     def test_the_chat_knows_the_table(self):
-        text = chat.resumo(self.house(), AFTER)
+        text = chat.summary(self.house(), AFTER)
         self.assertIn("| isento", text)
         self.assertIn("LCI, LCA, CRI e CRA: isento; aplicado a partir de 01/01/2027, 5%", text)
 
     def test_the_reading_keeps_the_kind_and_the_day(self):
-        got = prompts.ia_limpar({"itens": [{"nome": "Fundo Sol", "tipo": "fii", "valor": 10, "aplicado_em": "2027-01-05"}, {"nome": "LCA", "tipo": "lci", "valor": 10, "aplicado_em": "ontem"}]},
+        got = prompts.ai_clean({"itens": [{"nome": "Fundo Sol", "tipo": "fii", "valor": 10, "aplicado_em": "2027-01-05"}, {"nome": "LCA", "tipo": "lci", "valor": 10, "aplicado_em": "ontem"}]},
                                 self.house())
         self.assertEqual([(i["tipo"], i["aplicado_em"]) for i in got], [("fii", "2027-01-05"), ("lci", "")])
 
 
 class TestRoutes(unittest.TestCase):
     def test_the_screen_gets_the_table_and_updates_it(self):
-        s = Servidor()
-        self.addCleanup(s.parar)
+        s = Server()
+        self.addCleanup(s.stop)
         state = s.get("/api/state")[2]
         self.assertEqual(state["investment_tax"], table())
         self.assertIn({"nome": "Imposto dos investimentos", "conferida": BUNDLED["updated"], "fonte": BUNDLED["source"]}, state["tables"])
         self.assertEqual([t["nome"] for t in state["tables"]], list(tables.TITLES.values()))
-        self.assertEqual({k: s.post("/api/tables/refresh", {})[2][k] for k in ("changed", "failed")}, {"changed": [], "failed": len(tables.TABLES.valid)}, "sem internet, fica a que estava")
+        got = s.post("/api/tables/refresh", {}, timeout=120)[2]  # no Windows, cada endereço que não responde leva 2 segundos
+        self.assertEqual({k: got[k] for k in ("changed", "failed")}, {"changed": [], "failed": len(tables.TABLES.valid)}, "sem internet, fica a que estava")
 
     def test_a_newer_one_is_used_at_once(self):
         old = tables.TABLES.table(tables.TAX)
         new = {**BUNDLED, "updated": "2027-06-01", "data": {**table(), "fixa": {**table()["fixa"], "fii": [{"desde": "2005-01-01", "aliquota": 17}]}}}
         others = [name for name in tables.TABLES.valid if name != tables.TAX]  # as outras chegam como estão
-        site = ServidorFalso({"/investment-tax.json": (200, new), **{f"/{name}.json": (200, tables.TABLES.table(name)) for name in others}})
+        site = FakeServer({"/investment-tax.json": (200, new), **{f"/{name}.json": (200, tables.TABLES.table(name)) for name in others}})
 
         def restore():
-            site.fechar()
+            site.close()
             tables.TABLES._tables[tables.TAX] = old
             tax.use_table(old["data"])
             for name in tables.TABLES.valid:

@@ -4,30 +4,30 @@ import os
 import re
 import unittest
 
-from tests.base import importar_servidor
-S = importar_servidor()
+from tests.base import import_server
+S = import_server()
 
-RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-def ler(*p):
-    with open(os.path.join(RAIZ, *p), encoding="utf-8") as f:
+def read(*p):
+    with open(os.path.join(ROOT, *p), encoding="utf-8") as f:
         return f.read()
 
 
-class Versao(unittest.TestCase):
+class Version(unittest.TestCase):
     def test_um_lugar_so(self):
-        v = re.search(r'^version:\s*"?([\d.]+)', ler("config.yaml"), re.M).group(1)
-        self.assertEqual(S.VERSAO, v)
-        self.assertIn(f"## {v}\n", ler("CHANGELOG.md"))
-        self.assertIsNone(re.search(r"VERSAO = ['\"]\d", ler("app", "www", "app.js")), "a tela não tem a versão escrita")
-        self.assertIn("COPY config.yaml /app/config.yaml", ler("Dockerfile"))
+        v = re.search(r'^version:\s*"?([\d.]+)', read("config.yaml"), re.M).group(1)
+        self.assertEqual(S.VERSION, v)
+        self.assertIn(f"## {v}\n", read("CHANGELOG.md"))
+        self.assertIsNone(re.search(r"VERSION = ['\"]\d", read("app", "www", "app.js")), "a tela não tem a versão escrita")
+        self.assertIn("COPY config.yaml /app/config.yaml", read("Dockerfile"))
 
 
-class PaginaDoGitHub(unittest.TestCase):
+class GitHubPage(unittest.TestCase):
     def test_o_link_do_app(self):
-        self.assertIn('\nurl: "https://github.com/CorrerIA-Code/CorrerIA/tree/main/apps/correria"\n', ler("config.yaml"))
-        self.assertIn("[LICENSE]", ler("..", "..", "README.md"))
+        self.assertIn('\nurl: "https://github.com/CorrerIA-Code/CorrerIA/tree/main/apps/correria"\n', read("config.yaml"))
+        self.assertIn("[LICENSE]", read("..", "..", "README.md"))
 
 
 if __name__ == "__main__":

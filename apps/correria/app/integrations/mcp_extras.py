@@ -21,7 +21,7 @@ def _inside(url):
         fine = p.scheme == "http" and p.hostname and p.port and p.path in ("", "/") and not (p.query or p.fragment or p.username or p.password)
     except ValueError:
         return ""
-    return f"http://{p.netloc}" if fine and mcp_client.na_rede_de_casa(p.hostname) else ""
+    return f"http://{p.netloc}" if fine and mcp_client.on_home_network(p.hostname) else ""
 
 
 def read_card(share, app):
@@ -39,7 +39,7 @@ def read_card(share, app):
 def answers(url, app):
     """É mesmo o extra que atende ali?"""
     try:
-        with mcp_client._abrir(urllib.request.Request(url + "/health", headers={"User-Agent": "CorrerIA"}), timeout=WAIT) as r:
+        with mcp_client._open(urllib.request.Request(url + "/health", headers={"User-Agent": "CorrerIA"}), timeout=WAIT) as r:
             reply = json.loads(r.read(1000))
     except (OSError, ValueError, http.client.HTTPException):
         return False
@@ -48,9 +48,9 @@ def answers(url, app):
 
 def available(share, registered):
     """Os extras ligados na casa que ainda não estão entre os MCPs (registered: os cadastrados), com o endereço que respondeu."""
-    known, found = {mcp_client.origem(x["url"]) for x in registered}, []
+    known, found = {mcp_client.origin(x["url"]) for x in registered}, []
     for card in filter(None, (read_card(share, app) for app in EXTRAS)):
-        if not known & {mcp_client.origem(u) for u in card["urls"]}:
+        if not known & {mcp_client.origin(u) for u in card["urls"]}:
             url = next((u for u in card["urls"] if answers(u, card["app"])), None)
             if url:
                 found.append({**card, "url": url + "/mcp"})

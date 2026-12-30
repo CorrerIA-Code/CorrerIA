@@ -19,114 +19,114 @@ INVENTARIA_NAO_COMPARTILHA = "O InventarIA não está compartilhando: ligue em I
 
 
 # ---------- Reposição: o que os outros apps da casa têm para comprar de novo ----------
-_SEM_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # os outros apps ficam dentro do Home Assistant
+_NO_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # os outros apps ficam dentro do Home Assistant
 
 
-def _integracao_de(app):
-    j = data_files.ler_json(os.path.join(settings.SHARE_CASA, app, "integracao.json"))
+def _integration_of(app):
+    j = data_files.read_json(os.path.join(settings.SHARE_HOME, app, "integracao.json"))
     return j if isinstance(j, dict) else None
 
 
 # Com o InventarIA fechado (uma atualização, o Home Assistant subindo), vale o que ele disse por último. A compra e o Desfazer dessa hora
-# esperam na INV_FILA e vão, na ordem, quando ele voltar: sem isso, ele seguiria dizendo que acabou o que a casa comprou
-INV_LIDO, INV_FILA = os.path.join(settings.DATA, "inventario-lido.json"), os.path.join(settings.DATA, "inventario-fila.json")
-# Os avisos da página já atendidos, com o que ela ouviu: {k: a resposta}. Sem conexão, a página guarda o aviso e o manda depois (mandaInv); o que
+# esperam na INV_QUEUE e vão, na ordem, quando ele voltar: sem isso, ele seguiria dizendo que acabou o que a casa comprou
+INV_READ, INV_QUEUE = os.path.join(settings.DATA, "inventario-lido.json"), os.path.join(settings.DATA, "inventario-fila.json")
+# Os avisos da página já atendidos, com o que ela ouviu: {k: a resposta}. Sem conexão, a página guarda o aviso e o manda depois (send_inv); o que
 # chegou e ficou sem resposta vem de novo, com o mesmo k, e não vai duas vezes ao InventarIA
-INV_FEITOS, INV_FEITOS_MAX = os.path.join(settings.DATA, "inventario-feitos.json"), 200
-INV_DIAS, INV_FILA_MAX, INV_PAUSA = 7, 100, 20  # os dias que valem o lido e a fila; os segundos sem insistir depois de um silêncio
-INV_FORA = "O InventarIA não respondeu."
-INV_DEPOIS = "O InventarIA não respondeu: a compra fica guardada e vai para lá depois."
-_INV_TRAVA = threading.Lock()  # a fila; nunca dentro da cfg_trava
-_INV_MUDO = {"t": None}
+INV_DONE, INV_DONE_MAX = os.path.join(settings.DATA, "inventario-feitos.json"), 200
+INV_DAYS, INV_QUEUE_MAX, INV_PAUSE = 7, 100, 20  # os dias que valem o lido e a fila; os segundos sem insistir depois de um silêncio
+INV_OUTSIDE = "O InventarIA não respondeu."
+INV_AFTER = "O InventarIA não respondeu: a compra fica guardada e vai para lá depois."
+_INV_LOCK = threading.Lock()  # a fila; nunca dentro da cfg_lock
+_INV_MUTE = {"t": None}
 _INV_MEM = {"m": None, "lido": None}
 
 
-def _inv_vale(dia):
-    return str(dia or "") >= (datetime.strptime(dates.hoje_br(), "%Y-%m-%d") - timedelta(days=INV_DIAS)).date().isoformat()
+def _inv_is_valid(day):
+    return str(day or "") >= (datetime.strptime(dates.today_br(), "%Y-%m-%d") - timedelta(days=INV_DAYS)).date().isoformat()
 
 
-def _inv_hora():
+def _inv_time():
     """A hora e o tamanho do arquivo: duas gravações no mesmo instante têm a mesma hora."""
-    st = os.stat(INV_LIDO)
+    st = os.stat(INV_READ)
     return st.st_mtime_ns, st.st_size
 
 
-def _inv_lido():
-    """A última resposta do InventarIA, sem perguntar de novo; None sem ela ou passados INV_DIAS dias."""
+def _inv_read():
+    """A última resposta do InventarIA, sem perguntar de novo; None sem ela ou passados INV_DAYS dias."""
     try:
-        m = _inv_hora()
+        m = _inv_time()
     except OSError:
         _INV_MEM.update(m=None, lido=None)
         return None
     if _INV_MEM["m"] != m:
-        d = data_files.ler_json(INV_LIDO, None)
+        d = data_files.read_json(INV_READ, None)
         _INV_MEM.update(m=m, lido=d if isinstance(d, dict) and isinstance(d.get("lido"), dict) and isinstance(d["lido"].get("itens"), list) else None)
     d = _INV_MEM["lido"]
-    return d["lido"] if d and _inv_vale(d.get("dia")) else None
+    return d["lido"] if d and _inv_is_valid(d.get("dia")) else None
 
 
 def consumiveis_inventaria():
     """Os consumíveis do InventarIA: {itens, aviso, gostos?}. Sem resposta, os da última vez, com o aviso; com ele de volta, primeiro vai o que
     esperava por ele."""
-    d = _consumiveis_de_la()
-    if d["aviso"] == INV_FORA:
-        antes = _inv_lido() if _integracao_de("inventario") is not None else None
-        return dict(antes, aviso=INV_FORA) if antes else d
-    if _inv_fila():
-        with _INV_TRAVA:
-            sobrou = _inv_manda_fila()
-        if not sobrou:
-            d = _consumiveis_de_la()  # o Dura até já com a compra que esperava
-            if d["aviso"] == INV_FORA:
-                return dict(_inv_lido() or d, aviso=INV_FORA)
-    if _inv_lido() != d or _INV_MEM["lido"]["dia"] != dates.hoje_br():
-        _inv_guarda(d)
+    d = _consumables_from_there()
+    if d["aviso"] == INV_OUTSIDE:
+        before = _inv_read() if _integration_of("inventario") is not None else None
+        return dict(before, aviso=INV_OUTSIDE) if before else d
+    if _inv_queue():
+        with _INV_LOCK:
+            was_left = _inv_send_queue()
+        if not was_left:
+            d = _consumables_from_there()  # o Dura até já com a compra que esperava
+            if d["aviso"] == INV_OUTSIDE:
+                return dict(_inv_read() or d, aviso=INV_OUTSIDE)
+    if _inv_read() != d or _INV_MEM["lido"]["dia"] != dates.today_br():
+        _inv_store(d)
     return d
 
 
-def _inv_esquece():
+def _inv_forget():
     """Desligado em Opções › Reposição, nada do InventarIA vale aqui, nem o que esperava por ele."""
-    for arq in (INV_LIDO, INV_FILA, INV_FEITOS):
+    for file in (INV_READ, INV_QUEUE, INV_DONE):
         with contextlib.suppress(OSError):
-            os.remove(arq)
+            os.remove(file)
 
 
-def _inv_guarda(lido):
-    d = {"dia": dates.hoje_br(), "lido": lido}
+def _inv_store(read_data):
+    d = {"dia": dates.today_br(), "lido": read_data}
     try:
-        data_files.gravar_json(INV_LIDO, d)
-        _INV_MEM.update(m=_inv_hora(), lido=d)
+        data_files.write_json(INV_READ, d)
+        _INV_MEM.update(m=_inv_time(), lido=d)
     except OSError as e:
         settings.log(f"o que o InventarIA disse não ficou guardado: {e}")
 
 
-def _inv_anota(corpo, ate=None):
+def _inv_note_down(body, until=None):
     """A compra ou o Desfazer no que está guardado, até a próxima leitura: ate, o Dura até que ele disse; sem ele (a compra que
     espera), a conta daqui. Devolve o Dura até de antes e o de agora."""
-    lido = _inv_lido() or {"itens": []}
-    c = next((c for c in lido["itens"] if text.norm(c["nome"]) == text.norm(corpo["nome"])), None)
+    read_data = _inv_read() or {"itens": []}
+    c = next((c for c in read_data["itens"] if text.norm(c["nome"]) == text.norm(body["nome"])), None)
     if c is None:
-        return "", ate or ""
-    antes, dias = c.get("dura_ate") or "", corpo.get("dias") or c.get("dias")
-    if ate is None:
-        ate = (datetime.strptime(corpo["em"], "%Y-%m-%d") + timedelta(days=dias)).date().isoformat() if dias else antes
-    novo = dict({k: v for k, v in c.items() if k != "dura_ate"}, **({"dias": dias} if dias else {}), **({"dura_ate": ate} if ate else {}))
-    if novo != c:
-        _inv_guarda(dict(lido, itens=[novo if x is c else x for x in lido["itens"]]))
-    return antes, ate
+        return "", until or ""
+    before, days = c.get("dura_ate") or "", body.get("dias") or c.get("dias")
+    if until is None:
+        until = (datetime.strptime(body["em"], "%Y-%m-%d") + timedelta(days=days)).date().isoformat() if days else before
+    new_item = dict({k: v for k, v in c.items() if k != "dura_ate"}, **({"dias": days} if days else {}), **({"dura_ate": until} if until else {}))
+    if new_item != c:
+        _inv_store(dict(read_data, itens=[new_item if x is c else x for x in read_data["itens"]]))
+    return before, until
 
 
-def _consumiveis_de_la():
+def _consumables_from_there():
     """GET /api/integracao/consumiveis do InventarIA, com a chave do integracao.json dele."""
-    j = _integracao_de("inventario") or {}
+    j = _integration_of("inventario") or {}
     for base in (j.get("url"), j.get("ip_url")):
         if not j.get("chave") or not re.match(r"https?://[^\s/]+", str(base or "")):
             continue
         req = urllib.request.Request(str(base).rstrip("/") + "/api/integracao/consumiveis",
                                      headers={"Authorization": "Bearer " + str(j["chave"]), "X-App": "EconomIA", "Accept": "application/json"})
         try:
-            with _SEM_PROXY.open(req, timeout=6) as r:
-                d = json.loads(web._le(r, 1_000_000).decode("utf-8") or "null")
+            with _NO_PROXY.open(req, timeout=6) as r:
+                d = json.loads(web._read_it(r, 1_000_000).decode("utf-8") or "null")
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 return {"itens": [], "aviso": "Atualize o InventarIA (1.81.0 ou mais novo)."}
@@ -135,239 +135,239 @@ def _consumiveis_de_la():
             continue
         if not isinstance(d, dict) or not isinstance(d.get("consumiveis"), list):
             continue
-        _INV_MUDO["t"] = None  # Respondeu: a próxima compra vai na hora, sem esperar a INV_PAUSA
+        _INV_MUTE["t"] = None  # Respondeu: a próxima compra vai na hora, sem esperar a INV_PAUSE
         if d.get("ligado") is False:
             return {"itens": [], "aviso": "Ligue Usar consumíveis no InventarIA."}
-        def dias(c):  # A duração estimada do InventarIA (em dias; sem ela, 0), para o A cada
+        def days(c):  # A duração estimada do InventarIA (em dias; sem ela, 0), para o A cada
             v = c.get("duracao_dias")
             return int(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and 0 < v <= 3650 else 0
-        def outros(c):
+        def other_items(c):
             return [n for n in (" ".join(str(x).split())[:120] for x in (c["tambem"][:20] if isinstance(c.get("tambem"), list) else [])) if n]
-        itens = [{"nome": " ".join(str(c.get("nome") or "").split())[:120], "detalhe": " ".join(str(c.get("categoria") or "").split())[:60],
-                  **({"dias": dias(c)} if dias(c) else {}),
+        items = [{"nome": " ".join(str(c.get("nome") or "").split())[:120], "detalhe": " ".join(str(c.get("categoria") or "").split())[:60],
+                  **({"dias": days(c)} if days(c) else {}),
                   # A data de vencimento do consumível (dura_ate <= hoje = Acabou no InventarIA), para o Roteiro › Acabando
                   **({"dura_ate": c["dura_ate"]} if isinstance(c.get("dura_ate"), str) and dates.data_ok(c["dura_ate"]) else {}),
                   # Os outros nomes dele no InventarIA: o de antes de mudar e o dos juntados
-                  **({"tambem": outros(c)} if outros(c) else {}),
+                  **({"tambem": other_items(c)} if other_items(c) else {}),
                   # O InventarIA diz `foto: true`; a página pede a miniatura por /api/reposicao/foto?id=
-                  **({"foto": c["id"]} if c.get("foto") is True and FOTO_REP_ID.fullmatch(str(c.get("id") or "")) else {}),
+                  **({"foto": c["id"]} if c.get("foto") is True and RESTOCK_PHOTO_ID.fullmatch(str(c.get("id") or "")) else {}),
                   # O id, para o toque no Acabando no InventarIA abrir a ficha dele lá (/app/<slug>/i/<id>, o painel_inventaria)
-                  **({"id": c["id"]} if FOTO_REP_ID.fullmatch(str(c.get("id") or "")) else {})}
+                  **({"id": c["id"]} if RESTOCK_PHOTO_ID.fullmatch(str(c.get("id") or "")) else {})}
                  for c in d["consumiveis"][:500] if isinstance(c, dict) and str(c.get("nome") or "").strip()]
-        return {"itens": itens, "aviso": "", "gostos": tastes._gostos_limpos(d)}
-    return {"itens": [], "aviso": INV_FORA}
+        return {"itens": items, "aviso": "", "gostos": tastes._clean_tastes(d)}
+    return {"itens": [], "aviso": INV_OUTSIDE}
 
 
-def inventaria_comprado(nome, dias=None, em="", k=""):
+def inventaria_comprado(name, days=None, at="", k=""):
     """O Comprei hoje de um item que é um consumível do InventarIA: lá, o Dura até volta a contar de hoje e, se a pessoa disse por quanto
     tempo vai ter, a Duração estimada muda. Só com a chave de Opções › Reposição ligada. Devolve {ok, dura_ate?, aviso?}. Com ele
-    fechado, espera na fila. em: o dia da compra, no aviso da página que chega depois; k: o nome do aviso dela (INV_FEITOS)."""
-    corpo = {"nome": " ".join(str(nome or "").split())[:120]}
-    if dias is not None:
-        corpo["dias"] = dias
-    return _inventaria_compra("comprado", corpo, em, k)
+    fechado, espera na fila. em: o dia da compra, no aviso da página que chega depois; k: o nome do aviso dela (INV_DONE)."""
+    body = {"nome": " ".join(str(name or "").split())[:120]}
+    if days is not None:
+        body["dias"] = days
+    return _inventaria_compra("comprado", body, at, k)
 
 
-def inventaria_desfazer(nome, dura_ate, em="", k=""):
+def inventaria_desfazer(name, lasts_until, at="", k=""):
     """A compra desfeita no mesmo dia (o Desfazer da tela ou o item reaberto na lista do Home Assistant): POST
     /api/integracao/consumiveis/desfazer {nome, dura_ate}, o Dura até de antes da compra (vazio, se não tinha). Um InventarIA sem essa
     rota responde 404, e lá o Dura até segue contando de hoje."""
-    return _inventaria_compra("desfazer", {"nome": nome, "dura_ate": dura_ate}, em, k)
+    return _inventaria_compra("desfazer", {"nome": name, "dura_ate": lasts_until}, at, k)
 
 
-def _aviso_da_pagina(dado):
+def _page_notice(datum):
     """O dia da compra (em) e o nome do aviso (k) que a página manda; vazios numa página de antes."""
-    k = dado.get("k")
-    return dates.data_ok(dado.get("em")) or "", k if isinstance(k, str) and re.fullmatch(r"[a-z0-9]{8,40}", k) else ""
+    k = datum.get("k")
+    return dates.data_ok(datum.get("em")) or "", k if isinstance(k, str) and re.fullmatch(r"[a-z0-9]{8,40}", k) else ""
 
 
-def _inv_fila():
+def _inv_queue():
     """O que espera o InventarIA voltar: [{acao, corpo: {nome, em, …}, antes, saiu?}], na ordem. saiu: foi, e a resposta não veio: o InventarIA pode
     ter recebido."""
-    return [x for x in data_files.ler_json(INV_FILA, []) or [] if isinstance(x, dict) and x.get("acao") in ("comprado", "desfazer")
-            and isinstance(x.get("corpo"), dict) and x["corpo"].get("nome") and _inv_vale(x["corpo"].get("em"))]
+    return [x for x in data_files.read_json(INV_QUEUE, []) or [] if isinstance(x, dict) and x.get("acao") in ("comprado", "desfazer")
+            and isinstance(x.get("corpo"), dict) and x["corpo"].get("nome") and _inv_is_valid(x["corpo"].get("em"))]
 
 
-def _inv_calado():
-    return _INV_MUDO["t"] is not None and time.monotonic() - _INV_MUDO["t"] < INV_PAUSA
+def _is_inv_silent():
+    return _INV_MUTE["t"] is not None and time.monotonic() - _INV_MUTE["t"] < INV_PAUSE
 
 
-def _inv_manda_fila():
-    """Com a _INV_TRAVA: manda o que espera até o InventarIA não responder. Devolve o que sobrou."""
-    fila = _inv_fila()
-    while fila:
-        r = _inventaria_pede(fila[0]["acao"], fila[0]["corpo"])
-        if r["aviso"] and (not r.get("saiu") or fila[0].get("saiu")):
+def _inv_send_queue():
+    """Com a _INV_LOCK: manda o que espera até o InventarIA não responder. Devolve o que sobrou."""
+    queue = _inv_queue()
+    while queue:
+        r = _inventaria_pede(queue[0]["acao"], queue[0]["corpo"])
+        if r["aviso"] and (not r.get("saiu") or queue[0].get("saiu")):
             break
-        fila = [dict(fila[0], saiu=True), *fila[1:]] if r["aviso"] else fila[1:]
-        data_files.gravar_json(INV_FILA, fila)
+        queue = [dict(queue[0], saiu=True), *queue[1:]] if r["aviso"] else queue[1:]
+        data_files.write_json(INV_QUEUE, queue)
         if r["aviso"]:
             break
-    return fila
+    return queue
 
 
-def _inventaria_compra(acao, corpo, em="", k=""):
-    if not restock.repor_ligado(config.ler_config(), "inventario") or _integracao_de("inventario") is None:
+def _inventaria_compra(action, body, at="", k=""):
+    if not restock.restock_enabled(config.load_config(), "inventario") or _integration_of("inventario") is None:
         return {"ok": False, "aviso": ""}
-    corpo = dict(corpo, em=min(em or dates.hoje_br(), dates.hoje_br()))  # o relógio adiantado do aparelho não põe a compra no futuro
-    restock._CONS_GUARDADOS["itens"] = None  # o agora pergunta de novo
+    body = dict(body, em=min(at or dates.today_br(), dates.today_br()))  # o relógio adiantado do aparelho não põe a compra no futuro
+    restock._STORED_CONS["itens"] = None  # o agora pergunta de novo
     try:
-        with _INV_TRAVA:
-            feitos = (data_files.ler_json(INV_FEITOS, {}) or {}) if k else {}
-            if k in feitos:
-                return feitos[k]
-            r = _inventaria_vai(acao, corpo)
+        with _INV_LOCK:
+            done = (data_files.read_json(INV_DONE, {}) or {}) if k else {}
+            if k in done:
+                return done[k]
+            r = _inventaria_vai(action, body)
             if k:
-                data_files.gravar_json(INV_FEITOS, {**dict([*feitos.items()][1 - INV_FEITOS_MAX:]), k: r})
+                data_files.write_json(INV_DONE, {**dict([*done.items()][1 - INV_DONE_MAX:]), k: r})
             return r
     except OSError as e:
         settings.log(f"a compra não ficou guardada para o InventarIA: {e}")
-        return {"ok": False, "aviso": INV_FORA}
+        return {"ok": False, "aviso": INV_OUTSIDE}
 
 
-def _inventaria_vai(acao, corpo):
-    """Com a _INV_TRAVA: vai agora ou, com o InventarIA sem responder, fica na fila."""
-    fila = _inv_fila()
-    if acao == "desfazer":
-        dela = [n for n, x in enumerate(fila) if (x["acao"], text.norm(x["corpo"]["nome"]), x["corpo"]["em"]) == ("comprado", text.norm(corpo["nome"]), corpo["em"])]
-        if dela:  # a compra nem chegou lá: sai ela, com a duração dita depois; outra anterior do mesmo dia fica
-            ini = max((n for n in dela if fila[n].get("antes") == corpo["dura_ate"]), default=dela[0])
+def _inventaria_vai(action, body):
+    """Com a _INV_LOCK: vai agora ou, com o InventarIA sem responder, fica na fila."""
+    queue = _inv_queue()
+    if action == "desfazer":
+        its = [n for n, x in enumerate(queue) if (x["acao"], text.norm(x["corpo"]["nome"]), x["corpo"]["em"]) == ("comprado", text.norm(body["nome"]), body["em"])]
+        if its:  # a compra nem chegou lá: sai ela, com a duração dita depois; outra anterior do mesmo dia fica
+            ini = max((n for n in its if queue[n].get("antes") == body["dura_ate"]), default=its[0])
             # A que talvez chegou (o InventarIA parou de responder no meio) leva o Desfazer atrás, que só vale com ela lá
-            talvez = [{"acao": acao, "corpo": dict(corpo, se_chegou=True)}] if any(fila[n].get("saiu") for n in dela if n >= ini) else []
-            data_files.gravar_json(INV_FILA, [x for n, x in enumerate(fila) if n not in dela or n < ini] + talvez)
-            _inv_anota(corpo, corpo["dura_ate"])
-            return {"ok": True, "dura_ate": corpo["dura_ate"], "aviso": ""}
-    if fila and not _inv_calado():
-        fila = _inv_manda_fila()
-    r = _inventaria_pede(acao, corpo) if not fila and not _inv_calado() else {"ok": False, "aviso": INV_FORA}
+            maybe = [{"acao": action, "corpo": dict(body, se_chegou=True)}] if any(queue[n].get("saiu") for n in its if n >= ini) else []
+            data_files.write_json(INV_QUEUE, [x for n, x in enumerate(queue) if n not in its or n < ini] + maybe)
+            _inv_note_down(body, body["dura_ate"])
+            return {"ok": True, "dura_ate": body["dura_ate"], "aviso": ""}
+    if queue and not _is_inv_silent():
+        queue = _inv_send_queue()
+    r = _inventaria_pede(action, body) if not queue and not _is_inv_silent() else {"ok": False, "aviso": INV_OUTSIDE}
     if r["ok"]:
-        _inv_anota(corpo, r["dura_ate"])
+        _inv_note_down(body, r["dura_ate"])
     elif r["aviso"]:
-        antes, ate = _inv_anota(corpo, corpo.get("dura_ate"))
-        data_files.gravar_json(INV_FILA, ([*fila, {"acao": acao, "corpo": corpo, "antes": antes, **({"saiu": True} if r.get("saiu") else {})}])[-INV_FILA_MAX:])
-        r = {"ok": False, "dura_ate": ate, "aviso": INV_DEPOIS}
+        before, until = _inv_note_down(body, body.get("dura_ate"))
+        data_files.write_json(INV_QUEUE, ([*queue, {"acao": action, "corpo": body, "antes": before, **({"saiu": True} if r.get("saiu") else {})}])[-INV_QUEUE_MAX:])
+        r = {"ok": False, "dura_ate": until, "aviso": INV_AFTER}
     return r
 
 
-def _inventaria_pede(acao, corpo):
+def _inventaria_pede(action, body):
     """POST /api/integracao/consumiveis/<acao>: {ok, dura_ate?, aviso, saiu?}; o aviso só vem quando ele não respondeu, e o saiu, quando
      ele pode ter recebido. Vai o em, o dia da compra, na que chega noutro dia: o InventarIA conta dele."""
-    j, saiu = _integracao_de("inventario") or {}, False
-    corpo = {k: v for k, v in corpo.items() if k != "em" or v != dates.hoje_br()}
+    j, has_left = _integration_of("inventario") or {}, False
+    body = {k: v for k, v in body.items() if k != "em" or v != dates.today_br()}
     for base in (j.get("url"), j.get("ip_url")):
         if not j.get("chave") or not re.match(r"https?://[^\s/]+", str(base or "")):
             continue
-        req = urllib.request.Request(str(base).rstrip("/") + f"/api/integracao/consumiveis/{acao}", method="POST", data=json.dumps(corpo).encode("utf-8"),
+        req = urllib.request.Request(str(base).rstrip("/") + f"/api/integracao/consumiveis/{action}", method="POST", data=json.dumps(body).encode("utf-8"),
                                      headers={"Authorization": "Bearer " + str(j["chave"]), "X-App": "EconomIA", "Content-Type": "application/json"})
         try:
-            with _SEM_PROXY.open(req, timeout=6) as r:
-                d = json.loads(web._le(r, 100_000).decode("utf-8") or "null")
+            with _NO_PROXY.open(req, timeout=6) as r:
+                d = json.loads(web._read_it(r, 100_000).decode("utf-8") or "null")
         except urllib.error.HTTPError as e:
             if e.code in (400, 404, 409):
                 return {"ok": False, "aviso": ""}  # respondeu: não é um consumível de lá, ou o InventarIA é de uma versão de antes
             continue
         except (OSError, ValueError) as e:
-            saiu = saiu or not isinstance(e, urllib.error.URLError)  # URLError: o pedido nem saiu daqui
+            has_left = has_left or not isinstance(e, urllib.error.URLError)  # URLError: o pedido nem saiu daqui
             continue
         if isinstance(d, dict) and d.get("ok") is False:  # O desfazer sem nada para devolver
             return {"ok": False, "aviso": ""}
-        ate = d.get("dura_ate") if isinstance(d, dict) else ""
-        return {"ok": True, "dura_ate": ate if isinstance(ate, str) and dates.data_ok(ate) else "", "aviso": ""}
-    _INV_MUDO["t"] = time.monotonic()
-    return {"ok": False, "aviso": INV_FORA, **({"saiu": True} if saiu else {})}
+        until = d.get("dura_ate") if isinstance(d, dict) else ""
+        return {"ok": True, "dura_ate": until if isinstance(until, str) and dates.data_ok(until) else "", "aviso": ""}
+    _INV_MUTE["t"] = time.monotonic()
+    return {"ok": False, "aviso": INV_OUTSIDE, **({"saiu": True} if has_left else {})}
 
 
 # A miniatura da capa de um consumível do InventarIA (`foto: true` na lista e GET /api/integracao/consumiveis/<id>/foto, com a chave). O
 # EconomIA pede, guarda em /data/fotos-rep/<id>.jpg por um dia e mostra pela rota dele: o navegador nunca fala com o InventarIA. Sem
 # resposta, a guardada (mesmo velha); o 404 (a foto saiu) apaga a guardada.
-FOTOS_REP = os.path.join(settings.DATA, "fotos-rep")
-FOTO_REP_ID = re.compile(r"[A-Za-z0-9_-]{1,64}")
-FOTO_REP_HORAS, FOTO_REP_DIAS_FORA, FOTO_REP_MAX = 24, 30, 600_000
+RESTOCK_PHOTOS = os.path.join(settings.DATA, "fotos-rep")
+RESTOCK_PHOTO_ID = re.compile(r"[A-Za-z0-9_-]{1,64}")
+RESTOCK_PHOTO_HOURS, RESTOCK_PHOTO_DAYS_OUT, RESTOCK_PHOTO_MAX = 24, 30, 600_000
 
 
 def foto_inventaria(iid):
     """Os bytes JPEG da miniatura do consumível `iid` do InventarIA, ou None."""
-    if not FOTO_REP_ID.fullmatch(str(iid or "")):
+    if not RESTOCK_PHOTO_ID.fullmatch(str(iid or "")):
         return None
-    arq = os.path.join(FOTOS_REP, iid + ".jpg")
+    file = os.path.join(RESTOCK_PHOTOS, iid + ".jpg")
     try:
-        with open(arq, "rb") as f:
-            guardada, idade = f.read(), time.time() - os.path.getmtime(arq)
+        with open(file, "rb") as f:
+            stored, age = f.read(), time.time() - os.path.getmtime(file)
     except OSError:
-        guardada, idade = None, None
-    if guardada and idade < FOTO_REP_HORAS * 3600:
-        return guardada
-    j = _integracao_de("inventario") or {}
+        stored, age = None, None
+    if stored and age < RESTOCK_PHOTO_HOURS * 3600:
+        return stored
+    j = _integration_of("inventario") or {}
     for base in (j.get("url"), j.get("ip_url")):
         if not j.get("chave") or not re.match(r"https?://[^\s/]+", str(base or "")):
             continue
         req = urllib.request.Request(str(base).rstrip("/") + "/api/integracao/consumiveis/" + iid + "/foto",
                                      headers={"Authorization": "Bearer " + str(j["chave"]), "X-App": "EconomIA", "Accept": "image/jpeg"})
         try:
-            with _SEM_PROXY.open(req, timeout=6) as r:
-                d = web._le(r, FOTO_REP_MAX + 1)
+            with _NO_PROXY.open(req, timeout=6) as r:
+                d = web._read_it(r, RESTOCK_PHOTO_MAX + 1)
         except urllib.error.HTTPError as e:
             e.close()
             if e.code == 404:  # o consumível ficou sem foto (ou saiu)
-                _apaga_foto_rep(arq)
+                _delete_repair_photo(file)
                 return None
             continue
         except OSError:
             continue
-        if d[:2] != b"\xff\xd8" or len(d) > FOTO_REP_MAX:
+        if d[:2] != b"\xff\xd8" or len(d) > RESTOCK_PHOTO_MAX:
             continue
-        os.makedirs(FOTOS_REP, exist_ok=True)
-        tmp = f"{arq}.{threading.get_ident()}.tmp"
+        os.makedirs(RESTOCK_PHOTOS, exist_ok=True)
+        tmp = f"{file}.{threading.get_ident()}.tmp"
         with open(tmp, "wb") as f:
             f.write(d)
-        os.replace(tmp, arq)
-        for velha in os.listdir(FOTOS_REP):  # as de consumíveis que saíram da casa não ficam para sempre
-            _apaga_foto_rep(os.path.join(FOTOS_REP, velha), FOTO_REP_DIAS_FORA * 86400)
+        os.replace(tmp, file)
+        for stale in os.listdir(RESTOCK_PHOTOS):  # as de consumíveis que saíram da casa não ficam para sempre
+            _delete_repair_photo(os.path.join(RESTOCK_PHOTOS, stale), RESTOCK_PHOTO_DAYS_OUT * 86400)
         return d
-    return guardada
+    return stored
 
 
-def _apaga_foto_rep(arq, idade=0):
+def _delete_repair_photo(file, age=0):
     """Apaga a foto guardada (com idade, só se for mais velha que isso, em segundos)."""
     with contextlib.suppress(OSError):
-        if time.time() - os.path.getmtime(arq) >= idade:
-            os.remove(arq)
+        if time.time() - os.path.getmtime(file) >= age:
+            os.remove(file)
 
 
-def reposicao_fontes(cfg=None):
+def restock_sources(cfg=None):
     """O que a página mostra para escolher em Mais › Reposição: de cada app, se ele está na casa (`tem`), se a chave
     está ligada e, só com ela ligada, os itens. Nada fica guardado aqui: a página grava só o nome escolhido."""
-    cfg = cfg if cfg is not None else config.ler_config()
+    cfg = cfg if cfg is not None else config.load_config()
     out = {}
-    for app, ler in (("cronologia", cronologia.remedios_cronologia), ("inventario", consumiveis_inventaria)):
-        tem, ligado = _integracao_de(app) is not None, restock.repor_ligado(cfg, app)
-        f = ler() if tem and ligado else {"itens": [], "aviso": ""}
-        out[app] = {"tem": tem, "ligado": ligado, "itens": f["itens"], "aviso": f["aviso"]}
+    for app, read in (("cronologia", cronologia.cronologia_medicines), ("inventario", consumiveis_inventaria)):
+        has, is_enabled = _integration_of(app) is not None, restock.restock_enabled(cfg, app)
+        f = read() if has and is_enabled else {"itens": [], "aviso": ""}
+        out[app] = {"tem": has, "ligado": is_enabled, "itens": f["itens"], "aviso": f["aviso"]}
     if out["inventario"]["itens"] and (p := painel_inventaria()):
         out["inventario"]["painel"] = p
     return out
 
 
 # ---------- No Comprar agora e na lista ----------
-def fotos_da_lista(nomes=(), cfg=None):
+def list_photos(names=(), cfg=None):
     """A foto (a do consumível do InventarIA) e o último preço pago de cada item: {tem, ligado, aviso, total, itens: {nome: {foto?, nome?,
     preco?, loja?, dia?}}}. A que a pessoa pôs no item, a página já sabe. Desligado, nada é pedido ao InventarIA."""
-    cfg = cfg if cfg is not None else config.ler_config()
-    out = {"tem": _integracao_de("inventario") is not None, "ligado": restock.repor_ligado(cfg, "fotos"), "aviso": "", "total": 0, "itens": {}}
+    cfg = cfg if cfg is not None else config.load_config()
+    out = {"tem": _integration_of("inventario") is not None, "ligado": restock.restock_enabled(cfg, "fotos"), "aviso": "", "total": 0, "itens": {}}
     if not out["ligado"]:
         return out
-    cons = restock._consumiveis_guardados() if out["tem"] else []
-    for n in nomes:
-        c = purchase_photos.acha(n, cons)
-        x = {**({"foto": c["foto"], "nome": c["nome"]} if c else {}), **purchase_photos.ultimo([spending.pagos_de(n), spending.pagos_de(c["nome"]) if c else []])}
+    cons = restock._stored_consumables() if out["tem"] else []
+    for n in names:
+        c = purchase_photos.finds(n, cons)
+        x = {**({"foto": c["foto"], "nome": c["nome"]} if c else {}), **purchase_photos.last([spending.paid_for(n), spending.paid_for(c["nome"]) if c else []])}
         if x:
             out["itens"][n] = x
-    return dict(out, total=sum(1 for c in cons if c.get("foto")), aviso=restock._CONS_GUARDADOS.get("aviso") or "" if out["tem"] else "")
+    return dict(out, total=sum(1 for c in cons if c.get("foto")), aviso=restock._STORED_CONS.get("aviso") or "" if out["tem"] else "")
 
 
 def painel_inventaria():
     """O painel do InventarIA no Home Assistant (/app/<slug>), pelo nome do contêiner no `url` do integracao.json dele
     (http://a1b2c3d4-inventario:8099 -> /app/a1b2c3d4_inventario). A página abre a ficha de um consumível em <painel>/i/<id>. Fora do
     Home Assistant (um IP, localhost), None: o Acabando no InventarIA fica sem o toque."""
-    m = re.fullmatch(r"https?://([a-z0-9]+-inventario)(:\d+)?/?", str((_integracao_de("inventario") or {}).get("url") or ""))
+    m = re.fullmatch(r"https?://([a-z0-9]+-inventario)(:\d+)?/?", str((_integration_of("inventario") or {}).get("url") or ""))
     return "/app/" + m.group(1).replace("-", "_") if m else None

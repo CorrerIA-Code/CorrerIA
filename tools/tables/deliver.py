@@ -12,7 +12,7 @@ import re
 import shutil
 import sys
 
-import page_links
+import collect_links
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TABLES, ROBOT = os.path.join(ROOT, "shared", "tables"), os.path.join(ROOT, "tools", "tables", "robot")
@@ -47,7 +47,7 @@ def main(args):
         print(f"{name}: {'mudou' if os.path.exists(place) else 'novo'}{', copiado' if copy else ''}")
         if copy:
             shutil.copyfile(source, place)
-    place, fresh = os.path.join(target, "robot", "page-links.json"), page_links.dump()  # os links das telas e do manual, tirados do código e dos textos de agora
+    place, fresh = os.path.join(target, "robot", "page-links.json"), collect_links.dump()  # os links das telas e do manual, tirados do código e dos textos de agora
     old = ""
     if os.path.exists(place):
         with open(place, encoding="utf-8", newline="") as f:

@@ -12,7 +12,7 @@ import zlib
 
 import fetch
 
-RECEITA = "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas"
+RECIPE = "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas"
 CMED = "https://www.gov.br/anvisa/pt-br/assuntos/medicamentos/cmed/precos"
 CODE = "https://raw.githubusercontent.com"  # o código aberto, no GitHub
 SHEET_BYTES = 12 * 1024 * 1024  # do começo de cada parte da planilha: o cabeçalho está nas primeiras linhas
@@ -197,9 +197,9 @@ PAGES = [
     ("vaccines-instruction", ("vaccines",), "Instrução Normativa do Calendário Nacional de Vacinação", None, read_pdf),
     ("vaccines-list", ("vaccines",), "Publicações de vacinação do Ministério da Saúde (a instrução do ano que vem)", "https://www.gov.br/saude/pt-br/vacinacao/publicacoes",
      read_links(r"instrucao-normativa[^/]*calendario")),
-    ("tax-investments", ("investment-tax",), "Receita Federal: imposto sobre os rendimentos de capital em 2026", f"{RECEITA}/2026", read_section("Rendimentos de Capital", "Participação nos Lucros")),
-    ("tax-education", ("income-tax",), "Receita Federal: os limites anuais do imposto de renda de 2026", f"{RECEITA}/2026", read_section("Dedução anual por dependente", "Tabela de Redução Anual")),
-    ("tax-years", ("investment-tax", "income-tax"), "Receita Federal: as tabelas de cada ano (a do ano que vem)", RECEITA, read_links(r"/tabelas/20\d\d$")),
+    ("tax-investments", ("investment-tax",), "Receita Federal: imposto sobre os rendimentos de capital em 2026", f"{RECIPE}/2026", read_section("Rendimentos de Capital", "Participação nos Lucros")),
+    ("tax-education", ("income-tax",), "Receita Federal: os limites anuais do imposto de renda de 2026", f"{RECIPE}/2026", read_section("Dedução anual por dependente", "Tabela de Redução Anual")),
+    ("tax-years", ("investment-tax", "income-tax"), "Receita Federal: as tabelas de cada ano (a do ano que vem)", RECIPE, read_links(r"/tabelas/20\d\d$")),
     # a página do Planalto derruba a conexão do robô
     ("consumer-law", ("consumer-law",), "Código de Defesa do Consumidor, na Câmara dos Deputados: os artigos 26, 49 e 50", None,
      read_phrases(*(rf"Art\. {n}\. .{{40,4000}}?(?= Art\. {n + 1}\b)" for n in (26, 49, 50)))),
@@ -220,6 +220,10 @@ PAGES = [
      read_phrases(r"CreateSource \d[\d,]* requests per minute \(RPM\) per user", r"Maximum inline text_content payload size .{1,40}?\)", r"Maximum uploaded file size .{1,60}?bytes\)")),
     ("telegram-limits", ("service-limits",), "Telegram: o tamanho de uma mensagem e o do arquivo que um bot baixa", "https://core.telegram.org/bots/api",
      read_phrases(r"Text of the message to be sent, 1-\d+ characters", r"bots can download files of up to \d+ ?MB")),
+    ("tavily-sites", ("service-limits",), "Tavily: quantos sites cabem numa pesquisa (`tavily.sites`). Quem divide é o `apps/correria/app/ai/web_research.py`", "https://docs.tavily.com/documentation/api-reference/endpoint/search.md",
+     read_matches(r"Maximum \d+ domains")),
+    ("openai-sites", ("service-limits",), "OpenAI: quantos sites cabem no filtro da pesquisa (`chatgpt.sites`). Quem divide é o `apps/correria/app/ai/web_research.py`", "https://developers.openai.com/api/docs/guides/tools-web-search.md",
+     read_matches(r"up to \d+ `?(?:allowed|blocked)_domains")),
     ("tavily-usage", (), "Tavily: a rota que diz os créditos da conta. Quem lê é o `apps/correria/app/integrations/tavily.py`", "https://docs.tavily.com/documentation/api-reference/endpoint/usage.md",
      read_matches(r"\b[a-z]+_(?:usage|limit)\b")),
     ("microsoft-errors", ("service-errors",), "Microsoft: o que quer dizer cada código do login que o CorrerIA explica", None,

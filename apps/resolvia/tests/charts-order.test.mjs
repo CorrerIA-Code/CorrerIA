@@ -32,14 +32,14 @@ class Panel extends hostOf(RoomsMixin, ExternalMixin, ChartsMixin) {
   _visible() {
     return this.lists;
   }
-  _semLista() {
+  _noList() {
     return null; // Só fala na casa sem nenhuma lista
   }
   _go() {}
   _renderPageHead(title) {
     return html`<header><h1>${title}</h1></header>`;
   }
-  _dobrarTudo() {
+  _foldAll() {
     return "";
   }
   _openSheet(name) {
@@ -145,7 +145,7 @@ describe("2.165.2 Gráficos › Ordem dos cartões (o botão no fim da aba, a ja
     const p = new Panel(LISTS());
     p._rooms = { on: true, equips_on: true, comodos: [{ id: "garagem", nome: "Garagem", tipo: "bens" }], itens: [{ id: "carro", nome: "Carro", comodo: "garagem" }] };
     assert.ok(rows(p).includes("rooms") && rows(p).includes("equips"));
-    p._soBens = () => true;
+    p._assetsOnly = () => true;
     assert.match(sheet(p), /aria-label="Arrastar Por bens"/);
   });
   it("o escondido aparece apagado (.off), com a chave desligada", () => {

@@ -1,16 +1,16 @@
 // Agora: qual folha vale agora, virar a folha, a linha do tempo e o caderno aberto. Mixed into <memoria-app>.
 import { html, nothing, live } from "../../vendor/lit-all.min.js";
-import { temTelefone } from "../../../rootfs/app/helpers/phone-numbers.js";
-import { comeco } from "../shared/first-steps.js";
+import { hasPhone } from "../../../rootfs/app/helpers/phone-numbers.js";
+import { beginning } from "../shared/first-steps.js";
 import { colorVars, plural, clip, enterKey } from "../helpers/util.js";
 import { hasLinks } from "../../../rootfs/app/helpers/links.js";
 import { hasFormat } from "../../../rootfs/app/helpers/format.js";
 import { hasChecks } from "../../../rootfs/app/helpers/writing.js";
-import { currentAt, abertasAgora, nextAfter, ahead, minutesOf, fmtMin, periodAt, periodTimes } from "../../../rootfs/app/services/schedule.js";
-import { LINHAS_ESQ, icon, COMECE_TXT, COMECE, periodOf } from "../core/keys.js";
+import { currentAt, openNow, nextAfter, ahead, minutesOf, fmtMin, periodAt, periodTimes } from "../../../rootfs/app/services/schedule.js";
+import { LEFT_ROWS, icon, BEGIN_TXT, BEGIN, periodOf } from "../core/keys.js";
 
 const TURN_MS = 600;
-const AGORA_CARTOES = 4; // Os cartões da linha do alto do Agora (o de agora e os três seguintes; eram três)
+const NOW_CARDS = 4; // Os cartões da linha do alto do Agora (o de agora e os três seguintes; eram três)
 const RINGS = Array.from({ length: 14 }, () => html`<i></i>`);
 const reduceMotion = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
@@ -57,14 +57,14 @@ export const NotebookPaper = (Base) => class extends Base {
    * wait for the person.
    */
   _openNow() {
-    return abertasAgora(this._schedule(), minutesOf(new Date(this._now))) + this._gravacoesPendentes();
+    return openNow(this._schedule(), minutesOf(new Date(this._now))) + this._pendingRecordings();
   }
 
   /** «Agora: 2 anotações abertas» for the reader of the screen; only «Agora» with nothing open. */
   _nowLabel(n) {
-    const g = this._gravacoesPendentes();
-    const diz = [n > g ? plural(n - g, "anotação aberta", "anotações abertas") : "", g ? plural(g, "conversa gravada", "conversas gravadas") : ""].filter(Boolean);
-    return n ? `Agora: ${diz.join(" e ")}` : "Agora";
+    const g = this._pendingRecordings();
+    const says = [n > g ? plural(n - g, "anotação aberta", "anotações abertas") : "", g ? plural(g, "conversa gravada", "conversas gravadas") : ""].filter(Boolean);
+    return n ? `Agora: ${says.join(" e ")}` : "Agora";
   }
 
   _keyOf(e) {
@@ -199,7 +199,7 @@ export const NotebookPaper = (Base) => class extends Base {
     else if (dir > 0) {
       if (isNew) return this._haptic("light");
       if (cur >= list.length - 1) {
-        if (!list[cur].text.trim() && !this._wifiDa(list[cur].id)) return this._showToast("Escreva nesta folha antes de abrir outra.");
+        if (!list[cur].text.trim() && !this._wifiOf(list[cur].id)) return this._showToast("Escreva nesta folha antes de abrir outra.");
         target = "new";
       } else target = list[cur + 1].id;
     } else {
@@ -286,8 +286,8 @@ export const NotebookPaper = (Base) => class extends Base {
   _renderNowEmpty(status, h3, text, first = false) {
     return html`<section class="page">
       ${this._renderHead("Agora", status, false, false, "", true)}
-      ${first ? nothing : this._renderHojeNoAgora()}
-      ${this._vazia(first ? "notebook-pen" : "calendar-clock", h3, text, first)}
+      ${first ? nothing : this._renderTodayInNow()}
+      ${this._blank(first ? "notebook-pen" : "calendar-clock", h3, text, first)}
     </section>`;
   }
 
@@ -296,16 +296,16 @@ export const NotebookPaper = (Base) => class extends Base {
    * Importar backup; senão, o Ver blocos). folha: nos Gráficos e no Relatório falta a primeira folha, e o botão é o Adicionar do alto. Com os dados
    * que não abriram, a casa não está vazia, e o cartão diz o que houve.
    */
-  _vazia(ic, h3, text, first = false, folha = false) {
-    if (this._dadosNaoAbriu()) return this._dadosCard();
+  _blank(ic, h3, text, first = false, sheet = false) {
+    if (this._dataFailedToOpen()) return this._cardData();
     return html`<div class="panel now-empty"><div class="empty"><div class="em-icon">${icon(ic)}</div><h3>${h3}</h3>${text}</div></div>
       <div class="sheet-actions">
         ${first
-          ? this._administra()
+          ? this._manages()
             ? html`<button class="btn outline" @click=${() => this._pickImport()}>${icon("upload")}Importar backup</button>`
             : nothing
           : html`<button class="btn outline" @click=${() => this._goTab("/blocos")}>${icon("library")}Ver blocos</button>`}
-        ${folha && !first
+        ${sheet && !first
           ? html`<button class="btn nova" @click=${() => this._openNew()}>${icon("plus")}Adicionar</button>`
           : html`<button class="btn nova" @click=${() => this._openBlockSheet(null)}>${icon("plus")}Novo bloco</button>`}
       </div>`;
@@ -324,10 +324,10 @@ export const NotebookPaper = (Base) => class extends Base {
     if (!b) {
       if (!this._data.blocks.length) {
         // A casa nova
-        if (this._dadosNaoAbriu()) return this._renderNowEmpty(null, "Comece um bloco", COMECE, true);
-        return html`<section class="page">${this._renderHead("Agora", null, false, false, "", true)}${comeco(COMECE_TXT, [
+        if (this._dataFailedToOpen()) return this._renderNowEmpty(null, "Comece um bloco", BEGIN, true);
+        return html`<section class="page">${this._renderHead("Agora", null, false, false, "", true)}${beginning(BEGIN_TXT, [
           ["plus", "Novo bloco", () => this._openBlockSheet(null), "nova"],
-          ...(this._administra() ? [["upload", "Importar backup", () => this._pickImport()]] : []),
+          ...(this._manages() ? [["upload", "Importar backup", () => this._pickImport()]] : []),
         ])}</section>`;
       }
       // there are blocks, but none for this Agora: archived, or someone else's (De quem é)
@@ -339,8 +339,8 @@ export const NotebookPaper = (Base) => class extends Base {
         // The times are in the line of the day; no text above it saying them again
         return html`<section class="page">
           ${this._renderHead("Agora", null, false, false, "", true)}
-          ${this._renderTline(ahead(entries, min, AGORA_CARTOES), null)}
-          ${this._renderHojeNoAgora()}
+          ${this._renderTline(ahead(entries, min, NOW_CARDS), null)}
+          ${this._renderTodayInNow()}
           <div class="panel now-empty now-idle"><div class="empty"><div class="em-icon">${icon("calendar-clock")}</div><h3>Nada agora</h3><p>Toque num horário para espiar.</p></div></div>
         </section>`;
       }
@@ -361,7 +361,7 @@ export const NotebookPaper = (Base) => class extends Base {
     }
     const period = periodOf(periodAt(min, periodTimes(this._data)));
     // what holds now first, then the next three times (past midnight too); the whole day is in Blocos › Seu dia
-    const groups = ahead(entries, min, AGORA_CARTOES);
+    const groups = ahead(entries, min, NOW_CARDS);
     const active = this._peek || cur;
     let status;
     if (this._peek) {
@@ -380,7 +380,7 @@ export const NotebookPaper = (Base) => class extends Base {
       <section class="page">
         ${this._renderHead(b.name, status, false, true, "Agora", true)}
         ${this._renderTline(groups, cur)}
-        ${this._renderHojeNoAgora()}
+        ${this._renderTodayInNow()}
         ${active && active.entries.length > 1
           ? html`<div class="switcher">
               ${active.entries.map((e) => {
@@ -397,7 +397,7 @@ export const NotebookPaper = (Base) => class extends Base {
   }
 
   /**
-   * The line at the top of Agora: what holds now (on), then the next times; the one peeked at, marked. Quatro cartões (AGORA_CARTOES; era três) e,
+   * The line at the top of Agora: what holds now (on), then the next times; the one peeked at, marked. Quatro cartões (NOW_CARDS; era três) e,
    * entre um e o seguinte, a seta fina (.tseta, sem caixa, cinza, no meio da altura), nunca depois do último; a linha rola para o lado com as setas.
    */
   _renderTline(groups, cur) {
@@ -428,12 +428,12 @@ export const NotebookPaper = (Base) => class extends Base {
     const total = list.length + (page ? 0 : 1);
     const hand = this._app("hand", true);
     const last = page && idx === list.length - 1;
-    const canNext = page && !(last && !page.text.trim() && !this._wifiDa(page.id));
+    const canNext = page && !(last && !page.text.trim() && !this._wifiOf(page.id));
     // a sheet with links or boxes, not being written: the links as short chips and the boxes to tick (tap the text to write)
     // Also with a part in bold or in a color (the marks show only while writing)
     // Tela cheia is for reading (the TV of the house): a tap never starts writing; the boxes and the links still work
     const readOnly = this._fullOn();
-    const viewing = !!page && (readOnly || (this._editing !== page.id && (hasLinks(page.text) || hasChecks(page.text) || hasFormat(page.text) || temTelefone(page.text) || !!this._wifiDa(page.id))));
+    const viewing = !!page && (readOnly || (this._editing !== page.id && (hasLinks(page.text) || hasChecks(page.text) || hasFormat(page.text) || hasPhone(page.text) || !!this._wifiOf(page.id))));
     const writing = !readOnly && !!page && this._editing === page.id;
     const label = `Folha ${idx + 1} de ${total} do bloco ${b.name}`;
     // On a wide screen, the notebook open: the left page doesn't scroll, what doesn't fit on it goes on on the right page (which scrolls); each page
@@ -504,7 +504,7 @@ export const NotebookPaper = (Base) => class extends Base {
         ${this._renderLeafTop({ created: p.created, times: p.times, num: i + 1, total: list.length + (page ? 0 : 1) }, true, false, false, p.id)}
         <div class="ink ink-view still ${hand ? "" : "normal"}" role="button" tabindex="0" aria-label=${`Folha ${i + 1} de ${list.length} do bloco ${b.name}`}
           @click=${(e) => !e.target.closest("a") && this._rollOpen(b.id, p.id)}
-          @keydown=${(e) => (enterKey(e) || e.key === " ") && (e.preventDefault(), this._rollOpen(b.id, p.id))}>${this._cartaoWifi(p.id, false)}${this._inkParts(p.text)}</div>
+          @keydown=${(e) => (enterKey(e) || e.key === " ") && (e.preventDefault(), this._rollOpen(b.id, p.id))}>${this._wifiCard(p.id, false)}${this._inkParts(p.text)}</div>
       </div>`;
       return html`<div class="pad roll ${opts.tall ? "tall" : ""}" style=${this._cv(b)}>
         ${all.map((p, i) => (page && p.id === page.id ? leaves[0] : still(p, opts.tall ? i : idx)))}
@@ -524,7 +524,7 @@ export const NotebookPaper = (Base) => class extends Base {
           ? html`<div class="turn ${this._turn.dir}" aria-hidden="true">
               <div class="face front leaf ${this._turn.snap.paper}">
                 ${this._renderLeafTop(this._turn.snap, false)}
-                <div class="ink ${hand ? "" : "normal"}">${this._cartaoWifi(this._turn.snap.id, false)}${this._inkParts(this._turn.snap.text)}</div>
+                <div class="ink ${hand ? "" : "normal"}">${this._wifiCard(this._turn.snap.id, false)}${this._inkParts(this._turn.snap.text)}</div>
               </div>
               <div class="face back"></div>
               <div class="shade"></div>
@@ -543,7 +543,7 @@ export const NotebookPaper = (Base) => class extends Base {
     const key = `${page ? page.id : "new"}|${viewing ? "v" : "e"}`;
     // the same sheet shown the other way (starting to write, or done): the split of before until it is measured again
     const same = this._split && this._split.key.split("|")[0] === key.split("|")[0];
-    const L = Math.min(lines.length, same ? Math.max(1, this._split.L) : LINHAS_ESQ);
+    const L = Math.min(lines.length, same ? Math.max(1, this._split.L) : LEFT_ROWS);
     return { key, L, left: lines.slice(0, L).join("\n"), right: L < lines.length ? lines.slice(L).join("\n") : null };
   }
 
@@ -559,15 +559,15 @@ export const NotebookPaper = (Base) => class extends Base {
    * dos botões, como o título das outras. Em cima do nome, só o que a tela não diz em outro lugar: a categoria e de quem é. Sem os ajustes, sem a
    * linha do Abre sozinho e sem a Tela cheia, que só aparece no Agora.
    */
-  _renderBlockHead(nome, over = "", cor = nothing) {
+  _renderBlockHead(name, over = "", color = nothing) {
     return html`<div class="detail-head">
-      <div class="head-row dh-brand"><p class="eyebrow">${this._marca("brand")}${this._userName() ? html`<span class="sep"> · </span>Olá, ${this._userName()}` : ""}</p><div class="top-acts">${this._renderChatBtn()}${this._renderMicBtn()}${this._renderAddTop()}</div></div>
+      <div class="head-row dh-brand"><p class="eyebrow">${this._brand("brand")}${this._userName() ? html`<span class="sep"> · </span>Olá, ${this._userName()}` : ""}</p><div class="top-acts">${this._renderChatBtn()}${this._renderMicBtn()}${this._renderAddTop()}</div></div>
       <div class="dh-row dh-title-row">
         <button class="icon-btn" @click=${() => this._back()} aria-label="Voltar">${icon("chevron-left")}</button>
-        <span class="tile dh-ic" style=${cor} aria-hidden="true">${icon("notebook")}</span>
+        <span class="tile dh-ic" style=${color} aria-hidden="true">${icon("notebook")}</span>
         <div class="dh-text">
           ${over ? html`<div class="overline">${over}</div>` : nothing}
-          <h1 class="display fit-title">${nome}</h1>
+          <h1 class="display fit-title">${name}</h1>
         </div>
       </div>
     </div>`;
@@ -584,11 +584,11 @@ export const NotebookPaper = (Base) => class extends Base {
     }
     return html`
       <section class="page">
-        ${this._renderBlockHead(b.name, [this._catNome(b), this._deQuem(b)].filter(Boolean).join(" · "), this._cv(b))}
+        ${this._renderBlockHead(b.name, [this._catTitle(b), this._whose(b)].filter(Boolean).join(" · "), this._cv(b))}
         ${b.archived
           ? html`<div class="hint-card arch-card"><button type="button" class="arch-txt" title="Ajustes do bloco" @click=${() => this._openBlockSheet(b)}>${icon("archive")}<span>Arquivado ${this._day(b.archived)}. Não abre sozinho.</span></button><button class="text-btn" @click=${() => this._setArchived(b, false)}>${icon("archive-restore")}Desarquivar</button></div>`
           : nothing}
-        ${this._renderCardapioDoBloco(b)}
+        ${this._renderBlockMealPlan(b)}
         ${this._renderPad({ tall: true })}
       </section>
     `;

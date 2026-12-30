@@ -58,14 +58,14 @@ async def body(r, p):
     await r.open(pg, "#/config/dados", ".more-tabs")
     await pg.wait_for_selector('[data-act="backups"]', timeout=10000)
     # Criar backup (o único na cor do app) e Ver backups lado a lado, do mesmo tamanho; sem a lista no cartão
-    dois = await pg.evaluate("[...document.querySelectorAll('#p-backup .sec-acao.dois > .btn')].map(b => { const r = b.getBoundingClientRect(); return [b.textContent.trim(), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; })")
-    r.check([x[0] for x in dois] == ["Criar backup", "Ver backups"] and dois[0][1:] == dois[1][1:] and dois[0][3] == 50, f"Criar backup e Ver backups lado a lado ({dois})")
+    two = await pg.evaluate("[...document.querySelectorAll('#p-backup .sec-acao.dois > .btn')].map(b => { const r = b.getBoundingClientRect(); return [b.textContent.trim(), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; })")
+    r.check([x[0] for x in two] == ["Criar backup", "Ver backups"] and two[0][1:] == two[1][1:] and two[0][3] == 50, f"Criar backup e Ver backups lado a lado ({two})")
     r.eq(await pg.locator("#p-backup .bk-lista li").count(), 0, "a lista não fica no cartão")
 
-    async def ver(pagina):
-        await pagina.click('[data-act="backups"]')
-        await pagina.wait_for_selector('dialog[aria-label="Backups"] [data-bk]', timeout=10000)
-    await ver(pg)
+    async def view(page):
+        await page.click('[data-act="backups"]')
+        await page.wait_for_selector('dialog[aria-label="Backups"] [data-bk]', timeout=10000)
+    await view(pg)
     rows = await pg.evaluate(ROWS)
     r.eq(len(rows), 10, "mostra os 10 backups mais novos (eram 13)")
     r.eq([x[0] for x in rows], [n for n, _ in made[:10]], "do mais novo ao mais antigo, sem os outros arquivos da pasta")
@@ -80,39 +80,39 @@ async def body(r, p):
     await pg.keyboard.press("Escape")
     await pg.wait_for_timeout(300)
     # Os botões de Dados no padrão da família (o do GerencIA): na largura do cartão no celular, da mesma altura
-    acoes = await pg.evaluate("[...document.querySelectorAll('#mp .sec-acao:not(.dois) > .btn, #p-export .oa > .btn')].map(b => { const r = b.getBoundingClientRect(), c = b.closest('section').getBoundingClientRect(); return [Math.round(r.height), Math.round(r.width), Math.round(c.width - r.width), innerWidth]; })")
+    actions = await pg.evaluate("[...document.querySelectorAll('#mp .sec-acao:not(.dois) > .btn, #p-export .oa > .btn')].map(b => { const r = b.getBoundingClientRect(), c = b.closest('section').getBoundingClientRect(); return [Math.round(r.height), Math.round(r.width), Math.round(c.width - r.width), innerWidth]; })")
     # o PADROES.md: os botões de ação com 280 px no computador
-    r.check(len(acoes) >= 6 and all(h == 50 and (w == 280 if tela >= 1000 else sobra <= 60) for h, w, sobra, tela in acoes),
-            f"Dados: 280 px no computador (na largura do cartão no celular), todos com 50 px de altura ({acoes[:2]})")
+    r.check(len(actions) >= 6 and all(h == 50 and (w == 280 if screen >= 1000 else leftover <= 60) for h, w, leftover, screen in actions),
+            f"Dados: 280 px no computador (na largura do cartão no celular), todos com 50 px de altura ({actions[:2]})")
     # O Restaurar ao lado do texto, como no ResolvIA (antes ficava embaixo, com 280 px): do tamanho do texto, com 50 px de altura, alinhado pela
     # direita com o Criar backup, no computador e no celular; o nome comprido cortado com …
-    MEDE = """() => { const m = (e) => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), Math.round(r.width), Math.round(r.height), Math.round(r.top)]; };
+    MEASURE_JS = """() => { const m = (e) => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), Math.round(r.width), Math.round(r.height), Math.round(r.top)]; };
       const d = document.querySelector('dialog[aria-label="Backups"]');
       return { lista: m(d.querySelector('.bk-lista')), linhas: [...d.querySelectorAll('.bk-lista li')].map(li => ({ ot: m(li.querySelector('.ot')), bt: m(li.querySelector('.btn')),
         corta: (s => s.scrollWidth > s.clientWidth)(li.querySelector('.ot span')) })) }; }"""
-    for tam in ("pc", "cel", "estreito"):
-        c2, p2 = (None, pg) if tam == "pc" else await r.page(b, tam, "dark")
+    for size in ("pc", "cel", "estreito"):
+        c2, p2 = (None, pg) if size == "pc" else await r.page(b, size, "dark")
         if c2:
             await r.open(p2, "#/config/dados", ".more-tabs")
-        await ver(p2)
-        t = await p2.evaluate(MEDE)
+        await view(p2)
+        t = await p2.evaluate(MEASURE_JS)
         bts = [x["bt"] for x in t["linhas"]]
         r.check(len({(x[1], x[2], x[3]) for x in bts}) == 1 and bts[0][1] == t["lista"][1] and bts[0][2] < 160,
-                f"[{tam}] os Restaurar do tamanho do texto, alinhados pela direita ({t['lista']}, {bts[0]})")
-        r.check(all(x["bt"][0] > x["ot"][1] and abs(x["bt"][4] - x["ot"][4]) < 20 for x in t["linhas"]), f"[{tam}] ao lado do texto, não embaixo")
-        if tam == "pc":
+                f"[{size}] os Restaurar do tamanho do texto, alinhados pela direita ({t['lista']}, {bts[0]})")
+        r.check(all(x["bt"][0] > x["ot"][1] and abs(x["bt"][4] - x["ot"][4]) < 20 for x in t["linhas"]), f"[{size}] ao lado do texto, não embaixo")
+        if size == "pc":
             await p2.keyboard.press("Escape")
             await p2.wait_for_timeout(300)
         else:
-            r.check(any(x["corta"] for x in t["linhas"]), f"[{tam}] o nome comprido cortado com … (inteiro no title)")
-            if tam == "cel":
+            r.check(any(x["corta"] for x in t["linhas"]), f"[{size}] o nome comprido cortado com … (inteiro no title)")
+            if size == "cel":
                 await r.shot(p2, "lista-celular")
             await c2.close()
 
     # -- restaurar um antigo: pergunta; Cancelar não muda nada
     rev = r.data()["rev"]
     btn = f'dialog[aria-label="Backups"] [data-bk="{[n for n, _ in made[:10]].index(old_name)}"]'
-    await ver(pg)
+    await view(pg)
     await pg.click(btn)
     ask = pg.locator('dialog[aria-label="Restaurar este backup?"]')
     await ask.wait_for(timeout=4000)
@@ -138,7 +138,7 @@ async def body(r, p):
     await pg.go_back()
     await pg.wait_for_selector('[data-act="backups"]')
     await pg.wait_for_timeout(400)
-    await ver(pg)
+    await view(pg)
     await pg.wait_for_function("() => (e => e && e.title.startsWith('antes-de-restaurar-'))(document.querySelector('dialog[aria-label=\"Backups\"] .bk-lista li:nth-child(1) .ot span'))", timeout=8000)
     r.check(True, "a cópia de antes de restaurar aparece em primeiro na lista")
     hist = r.api("GET", "api/history")["history"]
@@ -151,7 +151,7 @@ async def body(r, p):
     t = pg.locator(".toast", has_text="Backup salvo: inventario-")
     await t.wait_for(timeout=15000)
     created = (await t.text_content()).split("Backup salvo: ", 1)[1].strip()
-    await ver(pg)
+    await view(pg)
     await pg.wait_for_function(f"() => (e => e && e.title === {json.dumps(created)})(document.querySelector('dialog[aria-label=\"Backups\"] .bk-lista li:nth-child(1) .ot span'))", timeout=8000)
     r.check(True, f"Criar backup: o novo aparece em primeiro ({created})")
     with zipfile.ZipFile(os.path.join(share, created)) as z:
@@ -159,54 +159,54 @@ async def body(r, p):
         inside = json.loads(z.read("inventario.json"))
     r.check(len(inside["items"]) == len(old["items"]) and {"inventario.csv", "README.txt"} <= set(names), "com o inventário de agora, a planilha e o README")
     # Ficam os 10 últimos feitos pelo app (eram 13); o posto à mão e a cópia de antes de restaurar continuam
-    pasta = os.listdir(share)
-    dele = sorted(n for n in pasta if re.fullmatch(r"inventario-\d{4}-\d{2}-\d{2}-\d{4}(-\d+)?\.zip", n))
+    folder = os.listdir(share)
+    dele = sorted(n for n in folder if re.fullmatch(r"inventario-\d{4}-\d{2}-\d{2}-\d{4}(-\d+)?\.zip", n))
     r.eq(dele, sorted([created] + [n for n, _ in made if n != LONG][:9]), "ficam os 10 últimos que o app criou")
-    r.check(LONG in pasta and any(n.startswith("antes-de-restaurar-") for n in pasta), "o .zip posto à mão e a cópia de antes de restaurar ficam")
+    r.check(LONG in folder and any(n.startswith("antes-de-restaurar-") for n in folder), "o .zip posto à mão e a cópia de antes de restaurar ficam")
     await ctx.close()
 
     # -- 1.223.0, Criar backup sozinho: a chave ligada de início, embaixo dos botões; vale para a casa toda
     ctx, pg = await r.page(b, "cel", "light", accent="azul")
     await pg.set_viewport_size({"width": 390, "height": 844})
-    sem = {"sem_espaco": False}
+    without = {"sem_espaco": False}
 
     async def disco(route):
-        veio = await route.fetch()
-        await route.fulfill(json={**await veio.json(), **({"sem_espaco": True} if sem["sem_espaco"] else {})})
+        came = await route.fetch()
+        await route.fulfill(json={**await came.json(), **({"sem_espaco": True} if without["sem_espaco"] else {})})
     await pg.route("**/api/backups", disco)
 
-    async def frase():
+    async def sentence():
         await pg.wait_for_selector('#p-backup [data-act="backup-create"]')
         await pg.wait_for_timeout(200)
         return [" ".join(t.split()) for t in await pg.locator("#p-backup .help").all_text_contents()]
     await r.open(pg, "#/config/dados", ".more-tabs")
-    linha = "document.querySelector('#p-backup .opts li')"
-    r.eq(await frase(), [], "com espaço, nada a dizer")
-    r.eq(await pg.evaluate(f"(l => [l.querySelector('b').textContent.trim(), l.querySelector('.ot > span').textContent.trim(), l.querySelector('input').checked, l.querySelector('input').getAttribute('role')])({linha})"),
+    row = "document.querySelector('#p-backup .opts li')"
+    r.eq(await sentence(), [], "com espaço, nada a dizer")
+    r.eq(await pg.evaluate(f"(l => [l.querySelector('b').textContent.trim(), l.querySelector('.ot > span').textContent.trim(), l.querySelector('input').checked, l.querySelector('input').getAttribute('role')])({row})"),
          ["Criar backup sozinho", "Um por semana. Ficam os 10 últimos.", True, "switch"], "a chave Criar backup sozinho, ligada de início, com a frase")
-    r.check(await pg.evaluate(f"(() => {{ const b = document.querySelector('#p-backup .sec-acao').getBoundingClientRect(), l = {linha}.getBoundingClientRect(), d = document.querySelector('#p-backup .opts li b').getBoundingClientRect().top - b.bottom; return d >= 16 && d <= 40 && Math.abs(b.width - l.width) < 2; }})()"),
+    r.check(await pg.evaluate(f"(() => {{ const b = document.querySelector('#p-backup .sec-acao').getBoundingClientRect(), l = {row}.getBoundingClientRect(), d = document.querySelector('#p-backup .opts li b').getBoundingClientRect().top - b.bottom; return d >= 16 && d <= 40 && Math.abs(b.width - l.width) < 2; }})()"),
             "embaixo dos botões, com o espaço de sempre e na mesma largura")
-    sem["sem_espaco"] = True
+    without["sem_espaco"] = True
     await r.open(pg, "#/config", ".more-tabs")
     await r.open(pg, "#/config/dados", ".more-tabs")
-    SEM_ESPACO = "O backup sozinho está parado: há menos de 2 GB livres no Home Assistant. Libere espaço."
-    r.eq(await frase(), [SEM_ESPACO], "com menos de 2 GB livres, a frase embaixo dos botões")
+    NO_SPACE = "O backup sozinho está parado: há menos de 2 GB livres no Home Assistant. Libere espaço."
+    r.eq(await sentence(), [NO_SPACE], "com menos de 2 GB livres, a frase embaixo dos botões")
     r.check(await pg.is_enabled('[data-act="backup-create"]'), "e o Criar backup continua valendo")
     r.check(await pg.evaluate(OVERFLOW), "nada passa da largura")
     await r.shot(pg, "sem-espaco")
     await pg.uncheck('[data-input="bk-auto"]')
     await pg.wait_for_function("() => !document.querySelector('#p-backup .help')", timeout=8000)
-    r.eq((await frase(), r.data()["settings"]["backup_auto"]), ([], False), "com a chave desligada, nada a dizer; e o servidor guarda")
+    r.eq((await sentence(), r.data()["settings"]["backup_auto"]), ([], False), "com a chave desligada, nada a dizer; e o servidor guarda")
     await pg.check('[data-input="bk-auto"]')
     await pg.wait_for_selector("#p-backup .help", timeout=8000)
-    r.eq((await frase(), r.data()["settings"]["backup_auto"]), ([SEM_ESPACO], True), "ligada de novo, a frase volta")
+    r.eq((await sentence(), r.data()["settings"]["backup_auto"]), ([NO_SPACE], True), "ligada de novo, a frase volta")
     await ctx.close()
 
     # -- celular estreito: o nome comprido quebra sem passar da tela
     ctx, pg = await r.page(b, "estreito", "dark", accent="verde")
     await r.open(pg, "#/config/dados", ".more-tabs")
     r.check(await pg.evaluate(OVERFLOW), "celular de 320 px: Criar backup e Ver backups sem rolagem para o lado")
-    await ver(pg)
+    await view(pg)
     await pg.wait_for_selector(f'dialog[aria-label="Backups"] [title="{LONG}"]', timeout=10000)
     r.check(await pg.evaluate(OVERFLOW), "celular de 320 px: nome comprido sem rolagem para o lado")
     await r.shot(pg, "estreito-nome-comprido")
@@ -220,13 +220,13 @@ async def body(r, p):
         ctx, pg = await r.page(b, "cel", "light", accent="azul")
         await pg.goto(app.base + "#/config/dados")
         await pg.wait_for_selector('[data-act="backup-create"]', timeout=10000)
-        sem_share = ("O InventarIA não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há espaço livre e "
+        no_share = ("O InventarIA não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há espaço livre e "
                      "reinicie o InventarIA em Configurações › Aplicativos do Home Assistant.")  # O texto da família
-        r.eq(" ".join((await pg.text_content("#p-backup .help")).split()), sem_share, "sem a pasta share: diz o que fazer")
+        r.eq(" ".join((await pg.text_content("#p-backup .help")).split()), no_share, "sem a pasta share: diz o que fazer")
         r.check(await pg.is_disabled('[data-act="backup-create"]'), "e Criar backup fica desligado")
         r.eq(await pg.locator('[data-bk]').count(), 0, "sem backups na lista")
         st, _, out = app.post("api/backups")
-        r.eq((st, out.get("error")), (500, sem_share), "o servidor também recusa criar backup")
+        r.eq((st, out.get("error")), (500, no_share), "o servidor também recusa criar backup")
         await r.shot(pg, "sem-share")
         # importar continua: a cópia de antes fica nas versões
         js = os.path.join(tmp, "inventario.json")
@@ -252,7 +252,7 @@ async def body(r, p):
         await pg.wait_for_function("() => (e => e && !e.textContent.includes('Carregando'))(document.querySelector('[data-slot=backups]'))", timeout=10000)
         txt = " ".join((await pg.text_content('[data-slot="backups"]')).split())
         await r.shot(pg, "share-arquivo")
-        r.check("Erro interno" not in txt, f"share/inventario sendo um arquivo: um aviso, sem Erro interno ({txt[:60]})")
+        r.check("Não consegui fazer isso" not in txt, f"share/inventario sendo um arquivo: o aviso dele, não o de um erro qualquer ({txt[:60]})")
         await ctx.close()
     finally:
         app.stop()

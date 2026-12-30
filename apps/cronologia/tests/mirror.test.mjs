@@ -30,7 +30,7 @@ function setup({ mirror = { list: LIST, maint: true, routine: true }, features =
     },
     pointsByKey: (k) => points[k] || null,
   };
-  const todos = {
+  const allItems = {
     states: new Map(features == null ? [] : [[LIST, { attributes: { supported_features: features } }]]),
     items: new Map(items == null ? [] : [[LIST, items]]),
     app: () => app,
@@ -71,10 +71,10 @@ function setup({ mirror = { list: LIST, maint: true, routine: true }, features =
     },
   };
   let changes = 0;
-  const m = new Mirror({ ha, store, todos, home, log: makeLog(), onChange: () => changes++, enabled: () => enabled, scored: () => scored });
+  const m = new Mirror({ ha, store, todos: allItems, home, log: makeLog(), onChange: () => changes++, enabled: () => enabled, scored: () => scored });
   m.scheduled = [];
   m.schedule = (ms) => m.scheduled.push(ms); // no timers: the tests call sync themselves
-  return { m, ha, store, todos, home, changes: () => changes };
+  return { m, ha, store, todos: allItems, home, changes: () => changes };
 }
 const services = (ha) => ha.sent.filter((s) => s.type === "call_service").map((s) => [s.service, s.service_data]);
 
@@ -115,14 +115,14 @@ describe("Mirror: settings and what should be in the list", () => {
     assert.equal(want.get("rotina|calendar.casa|cama").dueKey, "2026-10-28");
   });
   it("1.232.4: a rotina de uma vez que ficou para trás continua na lista até ser feita; a feita, a pulada e a de uma série, não", () => {
-    const uma = (nome, dia, extra = {}) => occ(nome, dia, {}, { uid: nome, raw: { end: dia.replace(/\d+$/, (d) => String(+d + 1).padStart(2, "0")), ...extra } });
+    const single = (name, day, extra = {}) => occ(name, day, {}, { uid: name, raw: { end: day.replace(/\d+$/, (d) => String(+d + 1).padStart(2, "0")), ...extra } });
     const { m } = setup({
       occurrences: [
-        uma("Documento", "2026-10-29"),
-        uma("Feita", "2026-10-30"),
-        uma("Longe", "2026-08-20"),
-        uma("Regar", "2026-10-30", { rrule: "FREQ=DAILY;UNTIL=20261030", recurrence_id: "20261030" }),
-        uma("Pintar", "2026-10-31", { end: "2026-11-05" }), // de vários dias, no meio
+        single("Documento", "2026-10-29"),
+        single("Feita", "2026-10-30"),
+        single("Longe", "2026-08-20"),
+        single("Regar", "2026-10-30", { rrule: "FREQ=DAILY;UNTIL=20261030", recurrence_id: "20261030" }),
+        single("Pintar", "2026-10-31", { end: "2026-11-05" }), // de vários dias, no meio
       ],
       checks: { "calendar.casa|Feita|2026-10-30": { at: at(2026, 10, 30, 9).toISOString(), skipped: true } },
     });
@@ -130,11 +130,11 @@ describe("Mirror: settings and what should be in the list", () => {
     assert.deepEqual([...want.values()].map((d) => [d.summary, d.dueKey]), [["Documento", "2026-10-29"], ["Pintar", "2026-10-31"]]);
   });
   it("1.232.4: a rotina feita em parte vai para a lista com os pontos que faltam, os que o resto dá no placar", () => {
-    const depois = occ("Janelas", "2026-11-03", { after: 3, points: 10 }, { uid: "jan" });
-    const opts = { occurrences: [depois, occ("Lixo", "2026-11-03", { points: 10 }, { uid: "lixo" })] };
-    const pontos = (parts) => Object.fromEntries([...setup({ ...opts, parts }).m.desired(NOW).values()].map((d) => [d.summary, d.points]));
-    assert.deepEqual(pontos({}), { Janelas: 10, Lixo: 10 });
-    assert.deepEqual(pontos({ "calendar.casa|name:Janelas": { done: 0.75, list: [{ frac: 0.5, points: 5, by: "Ana" }, { frac: 0.25, points: 3, by: "Beto" }] } }), { Janelas: 2, Lixo: 10 });
+    const after = occ("Janelas", "2026-11-03", { after: 3, points: 10 }, { uid: "jan" });
+    const opts = { occurrences: [after, occ("Lixo", "2026-11-03", { points: 10 }, { uid: "lixo" })] };
+    const pointList = (parts) => Object.fromEntries([...setup({ ...opts, parts }).m.desired(NOW).values()].map((d) => [d.summary, d.points]));
+    assert.deepEqual(pointList({}), { Janelas: 10, Lixo: 10 });
+    assert.deepEqual(pointList({ "calendar.casa|name:Janelas": { done: 0.75, list: [{ frac: 0.5, points: 5, by: "Ana" }, { frac: 0.25, points: 3, by: "Beto" }] } }), { Janelas: 2, Lixo: 10 });
   });
   it("desired: only what was chosen (maint / routine) and only with a list", () => {
     const opts = { maint: [maintItem()], occurrences: [occ("Lixo", "2026-11-03", {}, { uid: "lixo" })] };
@@ -468,24 +468,24 @@ describe("Mirror: concluded in the list", () => {
     s.home.index.maint = [maintItem()];
     s.todos.items.set(LIST, [{ uid: "t1", summary: "Arrumar a cama", status: "needs_action", due: "2026-11-02" }, { uid: "t2", summary: "Trocar o filtro", status: "needs_action", due: "2026-11-07" }]);
     await s.m.sync();
-    const em = NOW - 86400000;
-    const dia = (ms) => new Date(ms).toISOString().slice(0, 10);
-    await s.m.onPoints("somar", LIST, "t1", "Davi", em);
-    await s.m.onPoints("somar", LIST, "t2", "Aurora", em);
-    assert.deepEqual([s.m.chegando(dia(NOW)), s.m.chegando(dia(em))], [true, false]);
-    let naHora = null;
-    s.home.check = (...a) => ((naHora = s.m.chegando(dia(NOW))), s.home.calls.push(["check", ...a]));
+    const at = NOW - 86400000;
+    const day = (ms) => new Date(ms).toISOString().slice(0, 10);
+    await s.m.onPoints("somar", LIST, "t1", "Davi", at);
+    await s.m.onPoints("somar", LIST, "t2", "Aurora", at);
+    assert.deepEqual([s.m.chegando(day(NOW)), s.m.chegando(day(at))], [true, false]);
+    let onTheSpot = null;
+    s.home.check = (...a) => ((onTheSpot = s.m.chegando(day(NOW))), s.home.calls.push(["check", ...a]));
     s.todos.items.set(LIST, [{ uid: "t1", summary: "Arrumar a cama", status: "completed", due: "2026-11-02" }, { uid: "t2", summary: "Trocar o filtro", status: "completed", due: "2026-11-07" }]);
     await s.m.sync();
     await flushPromises();
-    assert.deepEqual(s.home.calls.sort(), [["check", o.key, true, "ResolvIA", "rotina", "Davi", 0, em], ["maintDone", "calendar.casa", "filtro", "ResolvIA", "Aurora", em]]);
-    assert.equal(s.store.data.mirror[src].lastDone.pointsKey, `maint|calendar.casa|filtro|${dia(em)}`);
-    assert.deepEqual([naHora, s.m.chegando(dia(NOW))], [true, false], "enquanto marca, ainda a caminho");
+    assert.deepEqual(s.home.calls.sort(), [["check", o.key, true, "ResolvIA", "rotina", "Davi", 0, at], ["maintDone", "calendar.casa", "filtro", "ResolvIA", "Aurora", at]]);
+    assert.equal(s.store.data.mirror[src].lastDone.pointsKey, `maint|calendar.casa|filtro|${day(at)}`);
+    assert.deepEqual([onTheSpot, s.m.chegando(day(NOW))], [true, false], "enquanto marca, ainda a caminho");
   });
   it("feita sem dizer quem (uma manutenção sem pontos) com este app fechado: vai com a hora em que foi feita; o nome que chega depois ainda vale", async () => {
-    const em = NOW - 86400000;
-    const feita = [{ uid: "t1", summary: "Arrumar a cama", status: "completed", due: "2026-11-02" }];
-    const abre = async (items) => {
+    const at = NOW - 86400000;
+    const done = [{ uid: "t1", summary: "Arrumar a cama", status: "completed", due: "2026-11-02" }];
+    const opens = async (items) => {
       mock.timers.enable({ apis: ["setTimeout", "Date"], now: NOW });
       const o = routine();
       const s = setup({ mirror: { list: LIST, maint: false, routine: true }, occurrences: [o] });
@@ -495,22 +495,22 @@ describe("Mirror: concluded in the list", () => {
       return { o, s };
     };
     // o recado antes de a lista ser vista; e, com a lista já vista, à espera do nome
-    const a = await abre([{ ...feita[0], status: "needs_action" }]);
-    await a.s.m.onPoints("feita", LIST, "t1", "", em);
-    a.s.todos.items.set(LIST, feita);
+    const a = await opens([{ ...done[0], status: "needs_action" }]);
+    await a.s.m.onPoints("feita", LIST, "t1", "", at);
+    a.s.todos.items.set(LIST, done);
     await a.s.m.sync();
     await flushPromises();
-    assert.deepEqual(a.s.home.calls, [["check", a.o.key, true, "ResolvIA", "rotina", "", 0, em]]);
+    assert.deepEqual(a.s.home.calls, [["check", a.o.key, true, "ResolvIA", "rotina", "", 0, at]]);
     mock.timers.reset();
-    const b = await abre(feita);
-    await b.s.m.onPoints("feita", LIST, "t1", "", em);
-    await b.s.m.onPoints("somar", LIST, "t1", "Ana", em + 9000);
-    assert.deepEqual(b.s.home.calls, [["check", b.o.key, true, "ResolvIA", "rotina", "", 0, em], ["check", b.o.key, true, "ResolvIA", "rotina", "Ana", 0, em + 9000]]);
-    await b.s.m.onPoints("feita", LIST, "t1", "", em); // já marcada: o recado de antes não fica para a próxima
+    const b = await opens(done);
+    await b.s.m.onPoints("feita", LIST, "t1", "", at);
+    await b.s.m.onPoints("somar", LIST, "t1", "Ana", at + 9000);
+    assert.deepEqual(b.s.home.calls, [["check", b.o.key, true, "ResolvIA", "rotina", "", 0, at], ["check", b.o.key, true, "ResolvIA", "rotina", "Ana", 0, at + 9000]]);
+    await b.s.m.onPoints("feita", LIST, "t1", "", at); // já marcada: o recado de antes não fica para a próxima
     assert.equal(b.s.m.hints.size, 0);
     mock.timers.reset();
     // com este app aberto, nada muda: espera o nome, como sempre
-    const c = await abre(feita);
+    const c = await opens(done);
     await c.s.m.onPoints("feita", LIST, "t1", "", NOW);
     assert.deepEqual([c.s.home.calls, c.s.m.pending.size, c.s.m.hints.size], [[], 1, 0]);
   });
@@ -647,29 +647,29 @@ describe("Mirror: concluded in the list", () => {
     mock.timers.enable({ apis: ["setTimeout", "Date"], now: NOW });
     const msrc = "maint|calendar.casa|filtro";
     const na = (s, status) => s.todos.items.set(LIST, [{ uid: "t1", summary: "Arrumar a cama", status, due: "2026-11-02" }, { uid: "t2", summary: "Trocar o filtro", status, due: "2026-11-07" }]);
-    for (const falha of [false, true]) {
+    for (const failure of [false, true]) {
       const o = routine();
       const s = setup({ mirror: { list: LIST, maint: true, routine: true }, occurrences: [o], maint: [maintItem()] });
       linked(s, o);
       s.store.data.mirror[msrc] = { list: LIST, uid: "t2", tag: tagOf(msrc), type: "manutencao", cal: "calendar.casa", evUid: "filtro", written: { occKey: maintItem().key, summary: "Trocar o filtro", points: 30 } };
       const { check, maintDone } = s.home;
-      if (falha) s.home.check = s.home.maintDone = async () => Promise.reject(new Error("calendário fora"));
-      const concluir = async () => {
+      if (failure) s.home.check = s.home.maintDone = async () => Promise.reject(new Error("calendário fora"));
+      const complete = async () => {
         na(s, "completed");
         await s.m.sync();
         mock.timers.tick(3000);
         await flushPromises();
       };
-      await concluir();
-      assert.equal(!!s.store.data.mirror[rsrc].lastDone.failed, falha);
+      await complete();
+      assert.equal(!!s.store.data.mirror[rsrc].lastDone.failed, failure);
       Object.assign(s.home, { check, maintDone });
-      const antes = s.home.calls.length;
+      const before = s.home.calls.length;
       // desfeita aqui: a ocorrência volta a ser a mesma, e a lista a mostra por fazer
       na(s, "needs_action");
       await s.m.sync();
       assert.equal(s.store.data.mirror[rsrc].lastDone, null);
-      await concluir();
-      assert.deepEqual(s.home.calls.slice(antes).map((c) => c[0]).sort(), ["check", "maintDone"], falha ? "depois da falha" : "depois do Desfazer");
+      await complete();
+      assert.deepEqual(s.home.calls.slice(before).map((c) => c[0]).sort(), ["check", "maintDone"], failure ? "depois da falha" : "depois do Desfazer");
     }
   });
   it("1.232.4: feita há pouco, com a data nova sem chegar do calendário: a tarefa reaberta na lista não apaga o que já contou", async () => {
@@ -699,29 +699,29 @@ describe("Mirror: concluded in the list", () => {
 
 describe("Mirror 1.232.4: o que foi concluído na lista com este app fechado, ou na virada do dia", () => {
   const src = "rotina|calendar.casa|louca";
-  const diaria = (dia, extra = {}) => occ("Lavar a louça", dia, { points: 10 }, { uid: "louca", raw: { rrule: "FREQ=DAILY", recurrence_id: dia.replace(/-/g, "") }, ...extra });
-  const DIAS = ["2026-10-31", "2026-11-01", "2026-11-02", "2026-11-03"].map((d) => diaria(d));
-  const [sab, dom, seg] = DIAS;
+  const daily = (day, extra = {}) => occ("Lavar a louça", day, { points: 10 }, { uid: "louca", raw: { rrule: "FREQ=DAILY", recurrence_id: day.replace(/-/g, "") }, ...extra });
+  const DAYS = ["2026-10-31", "2026-11-01", "2026-11-02", "2026-11-03"].map((d) => daily(d));
+  const [sab, dom, sec] = DAYS;
   /** A tarefa mostrava a vez `o`, e está concluída na lista. */
-  const casa = ({ o = dom, checks = {}, occurrences = DIAS, agora = NOW, recados = null } = {}) => {
-    mock.timers.enable({ apis: ["setTimeout", "Date"], now: agora });
+  const home = ({ o = dom, checks = {}, occurrences = DAYS, agora: now = NOW, recados: messagesLeft = null } = {}) => {
+    mock.timers.enable({ apis: ["setTimeout", "Date"], now: now });
     const s = setup({ mirror: { list: LIST, maint: false, routine: true }, occurrences, checks });
     s.store.data.mirror[src] = { list: LIST, uid: "t1", tag: tagOf(src), type: "rotina", cal: "calendar.casa", evUid: "louca", written: { occKey: o.key, summary: "Lavar a louça", points: 10 } };
     s.todos.items.set(LIST, [{ uid: "t1", summary: "Lavar a louça", status: "completed", due: "2026-11-01" }]);
-    s.home.recados = recados && { conferir: () => recados(s) };
+    s.home.recados = messagesLeft && { conferir: () => messagesLeft(s) };
     return s;
   };
-  const feitas = async (s) => {
+  const doneList = async (s) => {
     await s.m.sync();
     mock.timers.tick(3000);
     await flushPromises();
-    return s.home.calls.map(([oque, key, , , , quem]) => [oque, key, quem]);
+    return s.home.calls.map(([what, key, , , , who]) => [what, key, who]);
   };
 
   it("concluída às 23h59 e vista depois da meia-noite: é a de ontem, em vez de voltar por fazer sem contar", async () => {
-    const s = casa({ agora: at(2026, 11, 2, 0, 0, 1).getTime() });
+    const s = home({ agora: at(2026, 11, 2, 0, 0, 1).getTime() });
     await s.m.onPoints("somar", LIST, "t1", "Ana", at(2026, 11, 1, 23, 59, 58).getTime());
-    assert.deepEqual(await feitas(s), [["check", dom.key, "Ana"]]);
+    assert.deepEqual(await doneList(s), [["check", dom.key, "Ana"]]);
     assert.equal(s.store.data.mirror[src].lastDone.occKey, dom.key);
     // feita, a próxima volta para a lista
     s.store.data.checks[dom.key] = { at: new Date().toISOString() };
@@ -729,29 +729,29 @@ describe("Mirror 1.232.4: o que foi concluído na lista com este app fechado, ou
     assert.deepEqual(services(s.ha), [["update_item", { item: "t1", status: "needs_action", due_date: "2026-11-02", description: `Rotina da casa do CronologIA · +10 pontos [cr:${tagOf(src)}]` }]]);
   });
   it("sem o nome (concluída na Alexa ou na tela do Home Assistant), é a que a tarefa mostrava", async () => {
-    assert.deepEqual(await feitas(casa({ o: sab })), [["check", sab.key, ""]]);
+    assert.deepEqual(await doneList(home({ o: sab })), [["check", sab.key, ""]]);
   });
   it("o ResolvIA disse quem e quando, com este app fechado: a do dia em que foi concluída, como com ele aberto", async () => {
     // fechado desde sábado; concluída hoje de manhã: é a de hoje. O recado chega antes de a lista ser vista
-    const hoje = casa({ o: sab, recados: (s) => s.home.calls.length || s.m.onPoints("somar", LIST, "t1", "Ana", at(2026, 11, 2, 9).getTime()) });
-    assert.deepEqual(await feitas(hoje), [["check", seg.key, "Ana"]]);
+    const today = home({ o: sab, recados: (s) => s.home.calls.length || s.m.onPoints("somar", LIST, "t1", "Ana", at(2026, 11, 2, 9).getTime()) });
+    assert.deepEqual(await doneList(today), [["check", sec.key, "Ana"]]);
     mock.timers.reset();
     // concluída no domingo, e aberto na segunda: a de domingo
-    const ontem = casa({ o: sab });
-    await ontem.m.onPoints("somar", LIST, "t1", "Ana", at(2026, 11, 1, 9).getTime());
-    assert.deepEqual(await feitas(ontem), [["check", dom.key, "Ana"]]);
+    const yesterday = home({ o: sab });
+    await yesterday.m.onPoints("somar", LIST, "t1", "Ana", at(2026, 11, 1, 9).getTime());
+    assert.deepEqual(await doneList(yesterday), [["check", dom.key, "Ana"]]);
     mock.timers.reset();
     // adiantada no sábado (a tarefa já mostrava a de domingo)
-    const antes = casa();
-    await antes.m.onPoints("somar", LIST, "t1", "Ana", at(2026, 10, 31, 22).getTime());
-    assert.deepEqual(await feitas(antes), [["check", dom.key, "Ana"]]);
+    const before = home();
+    await before.m.onPoints("somar", LIST, "t1", "Ana", at(2026, 10, 31, 22).getTime());
+    assert.deepEqual(await doneList(before), [["check", dom.key, "Ana"]]);
   });
   it("já feita ou pulada na agenda, mudada de dia ou tirada: a tarefa só volta com a data nova", async () => {
-    const marcada = casa({ checks: { [dom.key]: { at: "x", skipped: true } } });
-    assert.deepEqual(await feitas(marcada), []);
-    assert.equal(services(marcada.ha)[0][1].due_date, "2026-11-02");
+    const isMarked = home({ checks: { [dom.key]: { at: "x", skipped: true } } });
+    assert.deepEqual(await doneList(isMarked), []);
+    assert.equal(services(isMarked.ha)[0][1].due_date, "2026-11-02");
     mock.timers.reset();
-    assert.deepEqual(await feitas(casa({ occurrences: [seg] })), []);
+    assert.deepEqual(await doneList(home({ occurrences: [sec] })), []);
     mock.timers.reset();
     // a manutenção que mudou de dia na agenda
     const msrc = "maint|calendar.casa|filtro";
@@ -761,60 +761,60 @@ describe("Mirror 1.232.4: o que foi concluído na lista com este app fechado, ou
     assert.deepEqual([s.home.calls, s.m.pending.size], [[], 0]);
   });
   it("quem fez, dito com este app fechado, vale por 10 minutos depois de ele abrir: a lista pode demorar", async () => {
-    for (const [min, quem] of [[9, "Ana"], [11, ""]]) {
-      const s = casa({ o: seg });
+    for (const [min, who] of [[9, "Ana"], [11, ""]]) {
+      const s = home({ o: sec });
       await s.m.onPoints("somar", LIST, "t1", "Ana", NOW - 3600000);
       mock.timers.tick(min * 60000);
-      assert.deepEqual(await feitas(s), [["check", seg.key, quem]]);
+      assert.deepEqual(await doneList(s), [["check", sec.key, who]]);
       mock.timers.reset();
     }
   });
   it("concluída, trocada de pessoa ou desfeita antes de a lista chegar: vale o último, e a conclusão de antes fica", async () => {
-    const s = casa({ o: seg });
-    const antes = { occKey: dom.key, at: NOW - 60000, pointsKey: dom.key, who: "Beto" };
-    s.store.data.mirror[src].lastDone = antes;
+    const s = home({ o: sec });
+    const before = { occKey: dom.key, at: NOW - 60000, pointsKey: dom.key, who: "Beto" };
+    s.store.data.mirror[src].lastDone = before;
     await s.m.onPoints("somar", LIST, "t1", "Ana");
     await s.m.onPoints("trocar", LIST, "t1", "Davi");
     assert.deepEqual([...s.m.hints.values()].map((h) => h.who), ["Davi"]);
     await s.m.onPoints("desfazer", LIST, "t1", "");
-    assert.deepEqual([s.m.hints.size, s.home.calls, s.store.data.mirror[src].lastDone], [0, [], antes]);
+    assert.deepEqual([s.m.hints.size, s.home.calls, s.store.data.mirror[src].lastDone], [0, [], before]);
     await s.m.onPoints("somar", LIST, "t1", "Carla");
-    assert.deepEqual(await feitas(s), [["check", seg.key, "Carla"]]);
+    assert.deepEqual(await doneList(s), [["check", sec.key, "Carla"]]);
   });
   it("a de só uma vez sai da lista ao ser feita: o Quem fez?, o Foi outra pessoa e o Desfazer do ResolvIA ainda valem, por meia hora", async () => {
-    const s = casa({ o: seg, occurrences: [] });
-    const saiu = async (quem) => {
-      s.store.data.mirror[src] = { ...s.store.data.mirror[src], list: LIST, uid: "t1", type: "rotina", lastDone: { occKey: seg.key, at: Date.now(), pointsKey: seg.key, who: quem } };
+    const s = home({ o: sec, occurrences: [] });
+    const hasLeft = async (who) => {
+      s.store.data.mirror[src] = { ...s.store.data.mirror[src], list: LIST, uid: "t1", type: "rotina", lastDone: { occKey: sec.key, at: Date.now(), pointsKey: sec.key, who: who } };
       await s.m.sync();
       assert.equal(src in s.store.data.mirror, false, "saiu da lista");
       s.home.calls.length = 0;
     };
-    s.store.pointsByKey = () => ({ key: seg.key });
-    await saiu("Ana");
+    s.store.pointsByKey = () => ({ key: sec.key });
+    await hasLeft("Ana");
     await s.m.onPoints("trocar", LIST, "t1", "Beto");
-    assert.deepEqual(s.home.calls, [["reassign", seg.key, "Beto"]]);
+    assert.deepEqual(s.home.calls, [["reassign", sec.key, "Beto"]]);
     await s.m.onPoints("desfazer", LIST, "t1", "");
-    assert.deepEqual(s.home.calls.at(-1), ["check", seg.key, false, "ResolvIA", "rotina", ""]);
+    assert.deepEqual(s.home.calls.at(-1), ["check", sec.key, false, "ResolvIA", "rotina", ""]);
     // desfeita uma vez: nada mais a trocar
     await s.m.onPoints("trocar", LIST, "t1", "Ana");
     assert.equal(s.home.calls.length, 2);
     // feita sem dizer quem, e o nome depois
-    await saiu(null);
+    await hasLeft(null);
     await s.m.onPoints("somar", LIST, "t1", "Davi");
-    assert.deepEqual(s.home.calls, [["check", seg.key, true, "ResolvIA", "rotina", "Davi", 0, 0]]);
+    assert.deepEqual(s.home.calls, [["check", sec.key, true, "ResolvIA", "rotina", "Davi", 0, 0]]);
     // meia hora depois, não; e a próxima que sai tira da memória a velha
     mock.timers.tick(31 * 60000);
     await s.m.onPoints("trocar", LIST, "t1", "Ana");
     assert.equal(s.home.calls.length, 1);
-    s.m.lembrarSaida({ list: LIST, uid: "t2" });
+    s.m.rememberExit({ list: LIST, uid: "t2" });
     assert.equal(s.m.saiu.size, 0);
   });
   it("o Desfazer mandado até meia hora depois vale, mesmo que este app só abra de manhã; o de mais tarde, não", async () => {
-    for (const [min, feito] of [[20, [["check", dom.key, ""]]], [40, []]]) {
-      const s = casa({ o: seg });
+    for (const [min, done] of [[20, [["check", dom.key, ""]]], [40, []]]) {
+      const s = home({ o: sec });
       s.store.data.mirror[src].lastDone = { occKey: dom.key, at: NOW - 12 * 3600000, pointsKey: dom.key, who: "Ana" };
       await s.m.onPoints("desfazer", LIST, "t1", "", NOW - 12 * 3600000 + min * 60000);
-      assert.deepEqual(s.home.calls.map(([oque, key, , , , quem]) => [oque, key, quem]), feito);
+      assert.deepEqual(s.home.calls.map(([what, key, , , , who]) => [what, key, who]), done);
       mock.timers.reset();
     }
   });

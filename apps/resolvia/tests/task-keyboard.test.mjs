@@ -9,107 +9,107 @@ const { html, nothing } = await import("../frontend/vendor/lit-all.min.js");
 const { F, has, dueInfo, colorVars, splitLinks, fold } = await import("../frontend/src/helpers/util.js");
 const { stripMark } = await import("../frontend/src/screens/points.js");
 
-const ler = (f) => readFileSync(new URL(`../frontend/src/${f}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
-const src = ler("resolvia-panel.js");
-const css = ler("styles.js");
+const read = (f) => readFileSync(new URL(`../frontend/src/${f}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
+const src = read("resolvia-panel.js");
+const css = read("styles.js");
 /** Um método da classe do app, para rodar com um this de mentira. */
-const metodo = (nome, usa = {}) => {
-  const i = src.indexOf(`\n  ${nome}(`);
-  assert.ok(i > 0, nome);
-  return new Function(...Object.keys(usa), `return function ${src.slice(i + 3, src.indexOf("\n  }\n", i) + 4)}`)(...Object.values(usa));
+const method = (name, uses = {}) => {
+  const i = src.indexOf(`\n  ${name}(`);
+  assert.ok(i > 0, name);
+  return new Function(...Object.keys(uses), `return function ${src.slice(i + 3, src.indexOf("\n  }\n", i) + 4)}`)(...Object.values(uses));
 };
-const usa = {
+const uses = {
   html, nothing, F, has, dueInfo, colorVars, splitLinks, stripMark,
   icon: () => "",
-  rotulo: () => "",
+  label: () => "",
   isDone: (i) => i.status === "completed",
   keyOf: (i) => i.uid || i.summary,
 };
-const CASA = { id: "todo.casa", name: "Casa", features: F.UPDATE };
+const HOME = { id: "todo.casa", name: "Casa", features: F.UPDATE };
 
 /** A tela com uma tarefa, guardando o que cada gesto fez. */
-function tela() {
-  const nada = () => "";
+function screen() {
+  const nothingVal = () => "";
   return {
     feito: [],
     _dueOn: () => true,
     _ruleFor: () => null,
-    _roomIdOf: nada, _equipIdOf: nada, _externalOf: nada, _photosOf: () => [], _passosOf: () => [], _chegarOf: () => [],
-    _dividirOn: () => false, _folhasOn: () => false, _guardado: () => null, _renderComo: nada, _renderDonoTag: nada, _renderExternalTag: nada, _renderRoomTag: nada, _renderEquipTag: nada, _renderPhotoTag: nada, _renderPassosTag: nada, _renderChegarTag: nada, _renderPointsTag: nada,
+    _roomIdOf: nothingVal, _equipIdOf: nothingVal, _externalOf: nothingVal, _photosOf: () => [], _stepsOf: () => [], _arriveOf: () => [],
+    _splitOn: () => false, _sheetsOn: () => false, _stored: () => null, _renderHow: nothingVal, _renderOwnerTag: nothingVal, _renderExternalTag: nothingVal, _renderRoomTag: nothingVal, _renderEquipTag: nothingVal, _renderPhotoTag: nothingVal, _renderStepsTag: nothingVal, _renderArriveTag: nothingVal, _renderPointsTag: nothingVal,
     _renderText: (s) => s,
-    _abreTarefa(l, i) { this.feito.push(`abre ${i.summary}`); },
+    _openTask(l, i) { this.feito.push(`abre ${i.summary}`); },
     _toggle(l, i) { this.feito.push(`resolve ${i.summary}`); },
     _toggleSel(i) { this.feito.push(`marca ${i.summary}`); },
     _showToast(t) { this.feito.push(t); },
-    _tecla: metodo("_tecla"),
-    _renderItem: metodo("_renderItem", usa),
+    _key: method("_key"),
+    _renderItem: method("_renderItem", uses),
   };
 }
 /** Uma tecla no próprio elemento (ou num filho dele, com o alvo dado). */
-function tecla(c, key, alvo) {
+function keyName(c, key, target) {
   const ev = { key, parou: 0, preventDefault() { ev.parou++; }, stopPropagation() {} };
   ev.currentTarget = ev.target = {};
-  if (alvo) ev.target = alvo;
+  if (target) ev.target = target;
   c.on.keydown(ev);
   return ev.parou > 0;
 }
-const doNome = (view) => controls(view).find((c) => /class="it-text"/.test(c.attrs));
+const ofName = (view) => controls(view).find((c) => /class="it-text"/.test(c.attrs));
 
 describe("a tarefa abre pelo teclado", () => {
   it("o nome é um botão: o Enter e o Espaço abrem; as outras teclas, não; o toque na linha abre uma vez só", () => {
-    const t = tela();
-    const view = t._renderItem(CASA, { summary: "Trocar o filtro" });
-    const nome = doNome(view);
-    assert.match(nome.attrs, /data-abre/);
-    assert.match(nome.attrs, /role="button"/);
-    assert.match(nome.attrs, /tabindex="0"/);
-    assert.match(nome.attrs, /aria-label=""/, "o nome do botão é o texto dele");
-    assert.equal(tecla(nome, "Enter"), true);
-    assert.equal(tecla(nome, " "), true);
-    assert.equal(tecla(nome, "a"), false);
+    const t = screen();
+    const view = t._renderItem(HOME, { summary: "Trocar o filtro" });
+    const name = ofName(view);
+    assert.match(name.attrs, /data-abre/);
+    assert.match(name.attrs, /role="button"/);
+    assert.match(name.attrs, /tabindex="0"/);
+    assert.match(name.attrs, /aria-label=""/, "o nome do botão é o texto dele");
+    assert.equal(keyName(name, "Enter"), true);
+    assert.equal(keyName(name, " "), true);
+    assert.equal(keyName(name, "a"), false);
     assert.deepEqual(t.feito, ["abre Trocar o filtro", "abre Trocar o filtro"]);
-    assert.equal(nome.on.click, undefined, "o clique no nome sobe para a linha");
+    assert.equal(name.on.click, undefined, "o clique no nome sobe para a linha");
     controls(view).find((c) => /class="it-body"/.test(c.attrs)).on.click();
     assert.equal(t.feito.length, 3);
     assert.match(render(view).html, /class="item "[^>]*data-resultado/, "uma linha da lista, para as setas");
   });
 
   it("com um link no nome, um grupo que diz «Abrir…»; o Enter em cima do link é do link", () => {
-    const t = tela();
-    const nome = doNome(t._renderItem(CASA, { summary: "Ver https://exemplo.com/filtro" }));
-    assert.match(nome.attrs, /role="group"/);
-    assert.match(nome.attrs, /aria-label="Abrir Ver https:\/\/exemplo\.com\/filtro"/);
-    assert.equal(tecla(nome, "Enter", { localName: "a" }), false);
+    const t = screen();
+    const name = ofName(t._renderItem(HOME, { summary: "Ver https://exemplo.com/filtro" }));
+    assert.match(name.attrs, /role="group"/);
+    assert.match(name.attrs, /aria-label="Abrir Ver https:\/\/exemplo\.com\/filtro"/);
+    assert.equal(keyName(name, "Enter", { localName: "a" }), false);
     assert.deepEqual(t.feito, []);
-    tecla(nome, "Enter");
+    keyName(name, "Enter");
     assert.equal(t.feito.length, 1);
   });
 
   it("numa lista que não deixa mudar, o nome é só o nome", () => {
-    const t = tela();
-    const view = t._renderItem({ ...CASA, features: 0 }, { summary: "Só para ver" });
-    const nome = doNome(view);
-    assert.doesNotMatch(nome.attrs, /data-abre|role="button"|tabindex="0"/);
-    assert.equal(tecla(nome, "Enter"), false);
+    const t = screen();
+    const view = t._renderItem({ ...HOME, features: 0 }, { summary: "Só para ver" });
+    const name = ofName(view);
+    assert.doesNotMatch(name.attrs, /data-abre|role="button"|tabindex="0"/);
+    assert.equal(keyName(name, "Enter"), false);
     controls(view).find((c) => /class="it-body"/.test(c.attrs)).on.click();
     assert.deepEqual(t.feito, []);
   });
 
   it("no Selecionar, a linha inteira é a marca: o toque, o Enter e o Espaço; a presa diz o porquê", () => {
-    const t = tela();
-    const linha = (opts) => controls(t._renderItem(CASA, { summary: "Pão" }, { selecting: true, ...opts })).find((c) => /class="item selecting/.test(c.attrs));
-    const solta = linha({ selected: false });
-    assert.match(solta.attrs, /role="checkbox" tabindex="0" aria-checked="false" aria-disabled="false" aria-label="Selecionar Pão"/);
-    solta.on.click();
-    assert.equal(tecla(solta, " "), true);
-    assert.match(linha({ selected: true }).attrs, /aria-checked="true"/);
-    const presa = linha({ locked: "Esta lista não deixa mudar." });
-    assert.match(presa.attrs, /aria-disabled="true"/);
-    tecla(presa, "Enter");
+    const t = screen();
+    const row = (opts) => controls(t._renderItem(HOME, { summary: "Pão" }, { selecting: true, ...opts })).find((c) => /class="item selecting/.test(c.attrs));
+    const release = row({ selected: false });
+    assert.match(release.attrs, /role="checkbox" tabindex="0" aria-checked="false" aria-disabled="false" aria-label="Selecionar Pão"/);
+    release.on.click();
+    assert.equal(keyName(release, " "), true);
+    assert.match(row({ selected: true }).attrs, /aria-checked="true"/);
+    const stuck = row({ locked: "Esta lista não deixa mudar." });
+    assert.match(stuck.attrs, /aria-disabled="true"/);
+    keyName(stuck, "Enter");
     assert.deepEqual(t.feito, ["marca Pão", "marca Pão", "Esta lista não deixa mudar."]);
-    let outra = 0;
-    linha({ onToggle: () => outra++ }).on.click();
-    assert.equal(outra, 1);
+    let another = 0;
+    row({ onToggle: () => another++ }).on.click();
+    assert.equal(another, 1);
   });
 
   it("o contorno do foco: por dentro na linha do Selecionar, solto em volta do nome", () => {
@@ -127,24 +127,24 @@ describe("as listas que as setas percorrem a partir da busca (data-resultados)",
 });
 
 describe("o Filtros fechado", () => {
-  const com = (extra = {}) => ({
+  const with_ = (extra = {}) => ({
     hass: { user: { name: "Beto Souza" } },
     _searchPeople: () => ["Ana", "Beto"],
-    _searchWhoNow: metodo("_searchWhoNow", { fold }),
-    _filtrosVal: metodo("_filtrosVal"),
+    _searchWhoNow: method("_searchWhoNow", { fold }),
+    _filtersVal: method("_filtersVal"),
     _extOn: () => true, _roomsOn: () => true, _equipsOn: () => true,
     ...extra,
   });
   it("diz de quem são as tarefas, antes do resto; com Todos, só o resto", () => {
-    assert.equal(com()._filtrosVal(false), "Beto", "sem escolher, quem usa o app");
-    assert.equal(com({ _searchDone: true, _searchExt: true })._filtrosVal(false), "Beto, Concluídos, Serviços externos");
-    assert.equal(com({ _searchWho: "Ana", _searchDone: true })._filtrosVal(true), "Ana", "no Selecionar, os concluídos não entram");
-    assert.equal(com({ _searchWho: "" })._filtrosVal(false), "");
-    assert.equal(com({ _searchWho: "", _rooms: { encontrado: true }, _searchRooms: true, _searchEquips: true })._filtrosVal(false), "Cômodos, Equipamentos");
+    assert.equal(with_()._filtersVal(false), "Beto", "sem escolher, quem usa o app");
+    assert.equal(with_({ _searchDone: true, _searchExt: true })._filtersVal(false), "Beto, Concluídos, Serviços externos");
+    assert.equal(with_({ _searchWho: "Ana", _searchDone: true })._filtersVal(true), "Ana", "no Selecionar, os concluídos não entram");
+    assert.equal(with_({ _searchWho: "" })._filtersVal(false), "");
+    assert.equal(with_({ _searchWho: "", _rooms: { encontrado: true }, _searchRooms: true, _searchEquips: true })._filtersVal(false), "Cômodos, Equipamentos");
   });
 
   it("o cartão tem o respiro dos outros (o do .panel), sem um só dele", () => {
-    for (const [, regra] of css.matchAll(/\.panel\.alto-lista \{([^}]*)\}/g)) assert.doesNotMatch(regra, /padding|margin-top|margin:/);
+    for (const [, ruleDef] of css.matchAll(/\.panel\.alto-lista \{([^}]*)\}/g)) assert.doesNotMatch(ruleDef, /padding|margin-top|margin:/);
     assert.match(css, /\.panel\.alto-lista > \.incluir > :last-child \{[^}]*margin-bottom: 0;/);
   });
 });

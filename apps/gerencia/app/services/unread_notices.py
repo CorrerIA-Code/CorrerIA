@@ -4,7 +4,7 @@ import re
 from datetime import date
 
 from services import notice_table, purchase_notices
-from services.purchase_notices import DINHEIRO, VALOR, chato
+from services.purchase_notices import MONEY, VALUE, annoying
 
 MASK = "••••"
 GAP = "…"  # na forma aprendida, o lugar de um nome ou de um número
@@ -12,8 +12,8 @@ MAX_KEPT = 300
 CARD_END = re.compile(r"\bfinal[:*x•. ]{0,12}\d{4}|[*•x]{2,}[ .]?\d{4}\b")
 DAY_OR_HOUR = r"\b\d{1,2}/\d{1,2}(?:/(?:\d{4}|\d{2}))?\b(?![\d/-])|\b\d{1,2}(?::|h)\d{2}(?::\d{2})?h?\b"
 PRIVATE = r"[^\s@]+@[^\s@]+|\b\d{3}[ .]\d{3}[ .]\d{3}[ .-]?\d{2}\b|\(\d{2}\)\s?\d[\d -]{6,}\d"  # o e-mail, o CPF e o telefone, também com espaços
-KEEP_OR_HIDE = re.compile(rf"(?P<keep>R\$?S?\s*{VALOR}|{DAY_OR_HOUR})|(?P<hide>{PRIVATE})|(?P<word>[\w*•#][\w*•#./-]*)", re.I)
-SHAPE_PIECE = re.compile(rf"R\$?S?\s*(?:{VALOR}|•+)|[\w•]+", re.I)
+KEEP_OR_HIDE = re.compile(rf"(?P<keep>R\$?S?\s*{VALUE}|{DAY_OR_HOUR})|(?P<hide>{PRIVATE})|(?P<word>[\w*•#][\w*•#./-]*)", re.I)
+SHAPE_PIECE = re.compile(rf"R\$?S?\s*(?:{VALUE}|•+)|[\w•]+", re.I)
 LINKS = {"de", "da", "do", "das", "dos", "e", "as", "a", "o"}  # entre dois nomes ou números, fazem parte deles: «Posto da Ana», «01/02 às 14:20»
 LOOSE = {"para", "em", "no", "na", "com"}  # sobram nas pontas do nome da loja
 SAME_DAYS = 2  # a fatura e o extrato às vezes trazem o dia seguinte
@@ -21,18 +21,18 @@ SAME_DAYS = 2  # a fatura e o extrato às vezes trazem o dia seguinte
 
 def _is_known_bank(package, bank, text, rules):
     """O aplicativo é de um banco conhecido? O de mensagens só vale quando o texto diz um banco da casa; outro qualquer, quando traz o final do cartão."""
-    return bool(bank) or (not any(x in chato(package) for x in rules.messaging) and bool(CARD_END.search(text)))
+    return bool(bank) or (not any(x in annoying(package) for x in rules.messaging) and bool(CARD_END.search(text)))
 
 
 def read(title, text, package="", bank="", rules=None):
     """{loja, valor, total, vezes, cartao} do aviso que parece dinheiro que saiu, ou None: propaganda, dinheiro que entrou, boleto, código, conta que vence."""
     rules = rules or purchase_notices.rules()
     whole = purchase_notices.texto_inteiro(title, text)
-    flat = chato(whole)
-    amounts = [m for m in purchase_notices.valores(whole, rules) if not rules.not_the_spending.search(chato(whole[:m.start()]))]
+    flat = annoying(whole)
+    amounts = [m for m in purchase_notices.values(whole, rules) if not rules.not_the_spending.search(annoying(whole[:m.start()]))]
     if not amounts or rules.says("nao_e", flat) or not _is_known_bank(package, bank, flat, rules):
         return None
-    marked = re.sub(r"\s+", " ", DINHEIRO.sub(" § ", flat))
+    marked = re.sub(r"\s+", " ", MONEY.sub(" § ", flat))
     if rules.says("nao_saiu", marked) or not (rules.says("saiu", marked) or (re.search(DAY_OR_HOUR, flat) and rules.says("saiu_com_dia", marked))):
         return None
     got = purchase_notices.ler_compra(whole, rules, amounts)
@@ -44,12 +44,12 @@ def _store(whole, rules):
     clean = re.sub(r"(?<!final )0000", " ", readable(without_numbers("", whole)))  # o número da conta não é loja; o final do cartão ajuda a achar
     for found in purchase_notices.lojas_do_aviso(clean, rules):
         words = found.rpartition(": ")[2].strip("|/ ").split(" ")
-        while words and chato(words[0]) in LINKS | LOOSE:
+        while words and annoying(words[0]) in LINKS | LOOSE:
             words.pop(0)
-        while words and chato(words[-1]) in LINKS | LOOSE:
+        while words and annoying(words[-1]) in LINKS | LOOSE:
             words.pop()
         if any(not rules.words.fullmatch(w) for w in _words(" ".join(words))):
-            return purchase_notices.nome_loja(" ".join(words))
+            return purchase_notices.name_of_store(" ".join(words))
     return ""
 
 
@@ -65,8 +65,8 @@ def _hide(found):
 def without_numbers(title, text):
     """O texto como fica guardado: sem número de cartão, de conta, CPF, telefone nem e-mail, e sem quanto sobrou de limite ou de saldo."""
     whole = purchase_notices.texto_inteiro(title, text).strip("· ")
-    spent = {m.start() for m in purchase_notices.valores(whole)}
-    whole = DINHEIRO.sub(lambda m: m.group() if m.start() in spent else "R$ " + MASK, whole)
+    spent = {m.start() for m in purchase_notices.values(whole)}
+    whole = MONEY.sub(lambda m: m.group() if m.start() in spent else "R$ " + MASK, whole)
     return re.sub(rf"{MASK}(?:[ -]{MASK})+", MASK, KEEP_OR_HIDE.sub(_hide, whole))[:MAX_KEPT]
 
 
@@ -76,7 +76,7 @@ def readable(kept):
 
 
 def _words(text):
-    return re.findall(r"[a-z0-9]+", chato(text))
+    return re.findall(r"[a-z0-9]+", annoying(text))
 
 
 def shape(kept, names=()):
@@ -86,8 +86,8 @@ def shape(kept, names=()):
     rules = purchase_notices.rules()
     text = re.sub(rf"\b(?:em\s+)?\d{{1,2}}\s?(?:{rules.times_words})\b(?:\s+de\b)?", " ", kept, flags=re.I)
     pieces = SHAPE_PIECE.findall(text)
-    has_capitals = any(p[0].isupper() for p in pieces[1:] if not DINHEIRO.match(p))
-    flats, out = [chato(p) for p in pieces], []
+    has_capitals = any(p[0].isupper() for p in pieces[1:] if not MONEY.match(p))
+    flats, out = [annoying(p) for p in pieces], []
     for piece, flat in zip(pieces, flats):
         if re.match(r"r\$?s?\s*[\d•]", flat):
             out.append("R$")
@@ -167,7 +167,7 @@ def check_table(data):
     if rules.slowest() > notice_table.MAX_SECONDS:
         raise ValueError("avisos: a tabela é lenta demais")
     for x in rules.examples:
-        got = purchase_notices.ler(x["titulo"], x["texto"], rules)
+        got = purchase_notices.read(x["titulo"], x["texto"], rules)
         found = [got["loja"], got["valor"]] if got else bool(read(x["titulo"], x["texto"], bank=rules.banks[0][1], rules=rules))
         if found != ([x["loja"], x.get("valor")] if "loja" in x else x.get("decide")):
             raise ValueError(f"avisos: o exemplo {x['texto'][:60]!r}")

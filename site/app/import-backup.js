@@ -9,55 +9,55 @@ import { pipeline } from "node:stream/promises";
 import { pathToFileURL } from "node:url";
 import { createGunzip } from "node:zlib";
 import { APPS } from "./lib/addresses.js";
-import { lerTar } from "./lib/tar.js";
-import { arrumar } from "./folders.js";
+import { readTar } from "./lib/tar.js";
+import { tidy } from "./folders.js";
 
-const COMUNS = [...APPS.map((a) => a.id), "familia", "notebook"];
+const COMMON_ONES = [...APPS.map((a) => a.id), "familia", "notebook"];
 
 /** O que a pessoa precisa saber para tentar de novo: a mensagem vai para a tela sem o resto do erro. */
-export class Parou extends Error {}
+export class Interrupted extends Error {}
 
 /** O .tar escolhido, ou o mais novo da pasta. */
-export function achar(pasta, nome) {
-  if (nome) {
-    const arq = path.resolve(pasta, nome);
-    if (!fs.existsSync(arq)) throw new Parou(`Não achei o arquivo ${nome} na pasta backup.`);
-    return arq;
+export function find(folder, name) {
+  if (name) {
+    const file = path.resolve(folder, name);
+    if (!fs.existsSync(file)) throw new Interrupted(`Não achei o arquivo ${name} na pasta backup.`);
+    return file;
   }
-  const l = fs.existsSync(pasta) ? fs.readdirSync(pasta).filter((x) => x.toLowerCase().endsWith(".tar")).map((x) => path.join(pasta, x)) : [];
-  if (!l.length) throw new Parou("Não achei nenhum arquivo .tar na pasta backup. Baixe o backup no Home Assistant e ponha o arquivo nela.");
+  const l = fs.existsSync(folder) ? fs.readdirSync(folder).filter((x) => x.toLowerCase().endsWith(".tar")).map((x) => path.join(folder, x)) : [];
+  if (!l.length) throw new Interrupted("Não achei nenhum arquivo .tar na pasta backup. Baixe o backup no Home Assistant e ponha o arquivo nela.");
   return l.sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0];
 }
 
 /** O tar de dentro (um app ou a pasta share), já sem a compressão. */
-async function* deDentro(e) {
-  const it = e.corpo()[Symbol.asyncIterator](), { value: um } = await it.next();
-  if (!um) return;
-  const tudo = (async function* () {
-    yield um;
+async function* fromInside(e) {
+  const it = e.corpo()[Symbol.asyncIterator](), { value: one } = await it.next();
+  if (!one) return;
+  const everything = (async function* () {
+    yield one;
     yield* it;
   })();
-  if (um[0] === 0x1f && um[1] === 0x8b) {
+  if (one[0] === 0x1f && one[1] === 0x8b) {
     const z = createGunzip();
-    const erro = pipeline(Readable.from(tudo), z).catch(() => {}); // o erro chega por quem lê o z
+    const error = pipeline(Readable.from(everything), z).catch(() => {}); // o erro chega por quem lê o z
     yield* z;
-    await erro;
-  } else if (um.toString("latin1", 257, 262) === "ustar") yield* tudo;
-  else throw new Parou("Este backup está protegido por senha. No Home Assistant, abra o backup e toque em Baixar: o arquivo que ele entrega vem sem a senha.");
+    await error;
+  } else if (one.toString("latin1", 257, 262) === "ustar") yield* everything;
+  else throw new Interrupted("Este backup está protegido por senha. No Home Assistant, abra o backup e toque em Baixar: o arquivo que ele entrega vem sem a senha.");
 }
 
 /** Põe na pasta para o que `onde` disser de cada nome (null: fica de fora). Devolve {arquivos, bytes, atalhos}. */
-async function soltar(e, onde) {
+async function drop(e, where) {
   const r = { arquivos: 0, bytes: 0, atalhos: 0 };
-  for await (const x of lerTar(deDentro(e))) {
-    const partes = x.nome.split("/").filter((p) => p && p !== "."), para = partes.length ? onde(partes) : null;
-    if (!para) continue;
-    if (partes.includes("..") || x.nome.startsWith("/")) throw new Parou(`O backup tem um nome de arquivo estranho: ${x.nome}`);
-    if (x.tipo === "pasta") fs.mkdirSync(para, { recursive: true });
+  for await (const x of readTar(fromInside(e))) {
+    const parts = x.nome.split("/").filter((p) => p && p !== "."), to = parts.length ? where(parts) : null;
+    if (!to) continue;
+    if (parts.includes("..") || x.nome.startsWith("/")) throw new Interrupted(`O backup tem um nome de arquivo estranho: ${x.nome}`);
+    if (x.tipo === "pasta") fs.mkdirSync(to, { recursive: true });
     else if (x.tipo === "arquivo") {
-      fs.mkdirSync(path.dirname(para), { recursive: true });
-      await pipeline(Readable.from(x.corpo()), fs.createWriteStream(para, { mode: (x.modo || 0o600) | 0o600 }));
-      if (x.quando > 0) fs.utimesSync(para, x.quando, x.quando);
+      fs.mkdirSync(path.dirname(to), { recursive: true });
+      await pipeline(Readable.from(x.corpo()), fs.createWriteStream(to, { mode: (x.modo || 0o600) | 0o600 }));
+      if (x.quando > 0) fs.utimesSync(to, x.quando, x.quando);
       r.arquivos++;
       r.bytes += x.tamanho;
     } else r.atalhos++; // os atalhos (o Chrome virtual deixa alguns) não fazem falta e poderiam apontar para fora
@@ -65,65 +65,65 @@ async function soltar(e, onde) {
   return r;
 }
 
-const temDados = (p) => fs.existsSync(p) && fs.readdirSync(p).some((x) => x !== "options.json");
+const hasData = (p) => fs.existsSync(p) && fs.readdirSync(p).some((x) => x !== "options.json");
 
 /** Devolve {arquivo, veio: [{id, nome, versao, arquivos, bytes}], faltou: [nome], antes: a pasta com os dados de antes ou ""}. */
-export async function trazer({ raiz, arquivo, deNovo = false, agora = new Date() }) {
-  const ocupados = [...APPS.map((a) => a.id), "share"].filter((id) => temDados(path.join(raiz, id)));
-  if (ocupados.length && !deNovo) throw new Parou("Este site já tem dados. Para trazer tudo de novo do backup, repita com --de-novo no fim: os dados de agora ficam guardados numa pasta à parte.");
-  const nova = path.join(raiz, ".trazendo"), veio = new Map();
-  fs.rmSync(nova, { recursive: true, force: true });
-  fs.mkdirSync(nova, { recursive: true });
+export async function bring({ raiz: root, arquivo: file, deNovo: again = false, agora: now = new Date() }) {
+  const busy = [...APPS.map((a) => a.id), "share"].filter((id) => hasData(path.join(root, id)));
+  if (busy.length && !again) throw new Interrupted("Este site já tem dados. Para trazer tudo de novo do backup, repita com --de-novo no fim: os dados de agora ficam guardados numa pasta à parte.");
+  const newOne = path.join(root, ".trazendo"), came = new Map();
+  fs.rmSync(newOne, { recursive: true, force: true });
+  fs.mkdirSync(newOne, { recursive: true });
   let info = null;
   try {
-    for await (const e of lerTar(fs.createReadStream(arquivo))) {
-      const nome = e.nome.replace(/^\.\//, ""), m = /^([a-z0-9]+)_([a-z0-9_]+)\.tar(?:\.gz)?$/.exec(nome), app = m && APPS.find((a) => a.slug === m[2]);
-      if (nome === "backup.json") info = JSON.parse(Buffer.concat(await Array.fromAsync(e.corpo())).toString("utf8"));
+    for await (const e of readTar(fs.createReadStream(file))) {
+      const name = e.nome.replace(/^\.\//, ""), m = /^([a-z0-9]+)_([a-z0-9_]+)\.tar(?:\.gz)?$/.exec(name), app = m && APPS.find((a) => a.slug === m[2]);
+      if (name === "backup.json") info = JSON.parse(Buffer.concat(await Array.fromAsync(e.corpo())).toString("utf8"));
       else if (app) {
-        if (veio.has(app.id)) throw new Parou(`O backup tem dois ${app.nome}. Faça outro só com o que a casa usa.`);
-        const base = path.join(nova, app.id);
-        veio.set(app.id, { id: app.id, nome: app.nome, slug: `${m[1]}_${m[2]}`, ...(await soltar(e, (p) => (p[0] === "data" ? path.join(base, ...p.slice(1)) : null))) });
-      } else if (/^share\.tar(\.gz)?$/.test(nome)) await soltar(e, (p) => (COMUNS.includes(p[0]) ? path.join(nova, "share", ...p) : null));
+        if (came.has(app.id)) throw new Interrupted(`O backup tem dois ${app.nome}. Faça outro só com o que a casa usa.`);
+        const base = path.join(newOne, app.id);
+        came.set(app.id, { id: app.id, nome: app.nome, slug: `${m[1]}_${m[2]}`, ...(await drop(e, (p) => (p[0] === "data" ? path.join(base, ...p.slice(1)) : null))) });
+      } else if (/^share\.tar(\.gz)?$/.test(name)) await drop(e, (p) => (COMMON_ONES.includes(p[0]) ? path.join(newOne, "share", ...p) : null));
     }
-    if (!veio.size) throw new Parou("Este backup não tem nenhum dos 8 módulos. No Home Assistant, faça um backup com os módulos marcados.");
+    if (!came.size) throw new Interrupted("Este backup não tem nenhum dos 8 módulos. No Home Assistant, faça um backup com os módulos marcados.");
   } catch (e) {
-    fs.rmSync(nova, { recursive: true, force: true });
-    throw e instanceof Parou ? e : new Parou(`Não consegui ler o backup: ${e.message}. Baixe o arquivo de novo.`);
+    fs.rmSync(newOne, { recursive: true, force: true });
+    throw e instanceof Interrupted ? e : new Interrupted(`Não consegui ler o backup: ${e.message}. Baixe o arquivo de novo.`);
   }
-  let antes = "";
-  if (ocupados.length) {
-    antes = path.join(raiz, `antes-${agora.toLocaleString("sv-SE").replace(" ", "-").replaceAll(":", "")}`);
-    fs.mkdirSync(antes);
+  let before = "";
+  if (busy.length) {
+    before = path.join(root, `antes-${now.toLocaleString("sv-SE").replace(" ", "-").replaceAll(":", "")}`);
+    fs.mkdirSync(before);
   }
-  for (const id of fs.readdirSync(nova)) {
-    const casa = path.join(raiz, id);
-    if (ocupados.includes(id)) fs.renameSync(casa, path.join(antes, id));
-    else fs.rmSync(casa, { recursive: true, force: true }); // só o options.json vazio
-    fs.renameSync(path.join(nova, id), casa);
+  for (const id of fs.readdirSync(newOne)) {
+    const home = path.join(root, id);
+    if (busy.includes(id)) fs.renameSync(home, path.join(before, id));
+    else fs.rmSync(home, { recursive: true, force: true }); // só o options.json vazio
+    fs.renameSync(path.join(newOne, id), home);
   }
-  fs.rmSync(nova, { recursive: true, force: true });
-  arrumar(raiz);
-  const versoes = new Map(((info && (info.addons || info.apps)) || []).map((a) => [a.slug, a.version]));
-  return { arquivo: path.basename(arquivo), veio: APPS.filter((a) => veio.has(a.id)).map((a) => ({ ...veio.get(a.id), versao: versoes.get(veio.get(a.id).slug) || "" })), faltou: APPS.filter((a) => !veio.has(a.id)).map((a) => a.nome), antes: antes && path.basename(antes) };
+  fs.rmSync(newOne, { recursive: true, force: true });
+  tidy(root);
+  const versions = new Map(((info && (info.addons || info.apps)) || []).map((a) => [a.slug, a.version]));
+  return { arquivo: path.basename(file), veio: APPS.filter((a) => came.has(a.id)).map((a) => ({ ...came.get(a.id), versao: versions.get(came.get(a.id).slug) || "" })), faltou: APPS.filter((a) => !came.has(a.id)).map((a) => a.nome), antes: before && path.basename(before) };
 }
 
-const tamanho = (n) => (n < 1048576 ? `${Math.ceil(n / 1024)} KB` : `${(n / 1048576).toFixed(1).replace(".", ",")} MB`);
+const dimension = (n) => (n < 1048576 ? `${Math.ceil(n / 1024)} KB` : `${(n / 1048576).toFixed(1).replace(".", ",")} MB`);
 
 /** O programa: o que veio, o que não veio e o próximo passo. Devolve o código de saída. */
-export async function programa(args, env = process.env, diz = console.log) {
+export async function program(args, env = process.env, says = console.log) {
   try {
-    const arquivo = achar(env.SITE_BACKUP || "/backup", args.find((a) => !a.startsWith("--")));
-    diz(`Lendo ${path.basename(arquivo)}…`);
-    const r = await trazer({ raiz: env.SITE_PASTA || "/dados", arquivo, deNovo: args.includes("--de-novo") });
-    for (const a of r.veio) diz(`  ${a.nome}${a.versao ? ` ${a.versao}` : ""}: ${a.arquivos} ${a.arquivos === 1 ? "arquivo" : "arquivos"}, ${tamanho(a.bytes)}`);
-    if (r.faltou.length) diz(`Não estavam no backup e começam vazios: ${r.faltou.join(", ")}.`);
-    if (r.antes) diz(`Os dados de antes estão em dados/${r.antes}.`);
-    diz("Pronto. Antes de abrir o site, pare os 8 módulos no Home Assistant: dois iguais ligados repetem os avisos e as tarefas.");
+    const file = find(env.SITE_BACKUP || "/backup", args.find((a) => !a.startsWith("--")));
+    says(`Lendo ${path.basename(file)}…`);
+    const r = await bring({ raiz: env.SITE_PASTA || "/dados", arquivo: file, deNovo: args.includes("--de-novo") });
+    for (const a of r.veio) says(`  ${a.nome}${a.versao ? ` ${a.versao}` : ""}: ${a.arquivos} ${a.arquivos === 1 ? "arquivo" : "arquivos"}, ${dimension(a.bytes)}`);
+    if (r.faltou.length) says(`Não estavam no backup e começam vazios: ${r.faltou.join(", ")}.`);
+    if (r.antes) says(`Os dados de antes estão em dados/${r.antes}.`);
+    says("Pronto. Antes de abrir o site, pare os 8 módulos no Home Assistant: dois iguais ligados repetem os avisos e as tarefas.");
     return 0;
   } catch (e) {
-    diz(e instanceof Parou ? e.message : `Não deu: ${e.stack}`);
+    says(e instanceof Interrupted ? e.message : `Não deu: ${e.stack}`);
     return 1;
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) process.exitCode = await programa(process.argv.slice(2));
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) process.exitCode = await program(process.argv.slice(2));

@@ -42,8 +42,8 @@ async def main():
         check(all(n.isdigit() or n == "" for n in nums), f"each with what is left ({nums})")
         # Um nome comprido aparece inteiro, em mais linhas, e o número continua na barra
         await a.evaluate("el => { const v = el._visible.bind(el); el._visible = () => v().map((l, i) => i ? l : { ...l, name: 'Compras da casa de praia da família para o verão inteiro', pending: 12 }); el.requestUpdate(); }"); await pg.wait_for_timeout(300)
-        fim = await side.evaluate("s => { const l = s.querySelector('.side-list'), n = l.querySelector('.sl-num'), t = l.querySelector('.sl-name'); return [l.getBoundingClientRect().right, n.getBoundingClientRect().right, s.getBoundingClientRect().right, t.scrollWidth <= t.clientWidth && t.scrollHeight <= t.clientHeight && t.clientHeight > 1.5 * parseFloat(getComputedStyle(t).lineHeight), n.textContent.trim()]; }")
-        check(fim[0] <= fim[2] and fim[1] <= fim[2] - 8 and fim[3] and fim[4] == "12", f"a long name is whole, in more lines, and the number stays on the bar ({fim})")
+        end = await side.evaluate("s => { const l = s.querySelector('.side-list'), n = l.querySelector('.sl-num'), t = l.querySelector('.sl-name'); return [l.getBoundingClientRect().right, n.getBoundingClientRect().right, s.getBoundingClientRect().right, t.scrollWidth <= t.clientWidth && t.scrollHeight <= t.clientHeight && t.clientHeight > 1.5 * parseFloat(getComputedStyle(t).lineHeight), n.textContent.trim()]; }")
+        check(end[0] <= end[2] and end[1] <= end[2] - 8 and end[3] and end[4] == "12", f"a long name is whole, in more lines, and the number stays on the bar ({end})")
         await a.evaluate("el => { delete el._visible; el.requestUpdate(); }"); await pg.wait_for_timeout(300)
         # O Procurar à vista, também quando só uma lista aparece
         check(await side.locator(".side-busca input").is_visible(), "the Procurar of the lists")
@@ -92,13 +92,13 @@ async def main():
         check("Nova lista" in await a.locator(".sheet h3").first.inner_text(), "Mais › Listas: Adicionar opens the Nova lista")
         await a.locator(".sheet .icon-btn[aria-label='Fechar']").first.click(); await pg.wait_for_timeout(400)
         # Em toda tela com o botão do alto, o texto é só Adicionar; o nome começa por ele
-        nomes = {}
+        name_list = {}
         for path in ("/", "/buscar", "/minhas-listas", "/lista/todo.casa", "/listas", "/mais", "/graficos", "/relatorio", "/config", "/config/opcoes", "/sobre"):
             await a.evaluate(f"(el) => el._go({path!r})"); await pg.wait_for_timeout(450)
             bt = a.locator(".top-acts .btn.nova")
-            if await bt.count(): nomes[path] = [(await bt.inner_text()).strip(), await bt.get_attribute("aria-label")]
-        check(len(nomes) >= 8 and all(n[0] == "Adicionar" and n[1].startswith("Adicionar: ") for n in nomes.values()) and nomes.get("/listas", [0, 0])[1] == "Adicionar: nova lista",
-              f"1280 px: o botão do alto sempre Adicionar, em toda tela ({nomes})")
+            if await bt.count(): name_list[path] = [(await bt.inner_text()).strip(), await bt.get_attribute("aria-label")]
+        check(len(name_list) >= 8 and all(n[0] == "Adicionar" and n[1].startswith("Adicionar: ") for n in name_list.values()) and name_list.get("/listas", [0, 0])[1] == "Adicionar: nova lista",
+              f"1280 px: o botão do alto sempre Adicionar, em toda tela ({name_list})")
         await side.locator(".side-link", has_text="Catálogo").click(); await pg.wait_for_timeout(600)
         await pg.screenshot(path=f"{SP}/shots/rvdk-home.png")
         # Agora, like the Início of the InventarIA: the notebook page and, beside it, the summary in one column (a fact a row). 2.177.0 (the final
@@ -108,12 +108,12 @@ async def main():
         hero = await a.locator(".home-top > .hero").bounding_box()
         facts = await a.locator(".home-top > .home-resumo > .facts").bounding_box()  # No cartão Resumo
         check(hero and facts and facts["x"] >= hero["x"] + hero["width"] + 18, f"Agora: the summary beside the notebook page ({hero}, {facts})")
-        ALTO = """(e) => { const b = (s) => { const x = e.renderRoot.querySelector(s); if (!x || !x.getClientRects().length) return null; const r = x.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map((v) => Math.round(v * 10) / 10); };
+        TOP_EDGE = """(e) => { const b = (s) => { const x = e.renderRoot.querySelector(s); if (!x || !x.getClientRects().length) return null; const r = x.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map((v) => Math.round(v * 10) / 10); };
           const aneis = [...e.renderRoot.querySelectorAll('.home-top .ring')].map((x) => x.getBoundingClientRect().top), c = [...e.renderRoot.querySelectorAll('.now-cards > .panel')].map((x) => x.getBoundingClientRect());
           return { busca: b('.home-top > .agora-linha'), folha: b('.home-top .hero-card'), aneis: Math.min(...aneis), resumo: b('.home-top > .home-resumo'), grade: b('.now-cards'), dois: [c[0].right, c[1].left] }; }"""
         for w in (1280, 1000):
             await pg.set_viewport_size({"width": w, "height": 900}); await pg.wait_for_timeout(500)
-            m = await a.evaluate(ALTO); bu, fo, re_, gr = m["busca"], m["folha"], m["resumo"], m["grade"]
+            m = await a.evaluate(TOP_EDGE); bu, fo, re_, gr = m["busca"], m["folha"], m["resumo"], m["grade"]
             check(abs(bu[0] - gr[0]) <= 1 and abs(bu[2] - gr[2]) <= 1 and bu[3] < min(m["aneis"], re_[1]), f"Agora {w} px: the Procurar alone on top, as wide as the cards ({m})")
             check(abs(m["aneis"] - re_[1]) <= 4 and abs(fo[3] - re_[3]) <= 4, f"Agora {w} px: the page and the Resumo start and end together ({m})")
             check(abs(re_[0] - m["dois"][1]) <= 1 and abs(re_[2] - gr[2]) <= 1 and fo[2] <= m["dois"][0] + 1, f"Agora {w} px: in the two columns of the cards ({m})")
@@ -143,14 +143,14 @@ async def main():
         check(before > 300 and abs(after) <= 2, f"and scrolls to it ({before:.0f} → {after:.0f})")
         check("Agora" in await side.locator(".side-link[aria-current='page']").inner_text(), "still on Agora")
         # back to the top (the page scrolls inside the app, not the window)
-        topo = "e => e.scrollIntoView({ block: 'end' })"
-        await a.locator(".home-top").evaluate(topo); await pg.wait_for_timeout(400)
+        top = "e => e.scrollIntoView({ block: 'end' })"
+        await a.locator(".home-top").evaluate(top); await pg.wait_for_timeout(400)
         today = a.locator(".now-cards > .due-group[data-card='today']")
         before = (await today.bounding_box())["y"]
         await rows.filter(has_text="Para hoje").press("Enter"); await pg.wait_for_timeout(1000)
         after = (await today.bounding_box())["y"]
         check(before > 300 and abs(after) <= 2 and "Trocar filtro do ar" in await rows.filter(has_text="Para hoje").inner_text(), f"Para hoje by the keyboard: its card in view ({before:.0f} → {after:.0f})")
-        await a.locator(".home-top").evaluate(topo); await pg.wait_for_timeout(400)
+        await a.locator(".home-top").evaluate(top); await pg.wait_for_timeout(400)
         # the dark theme: the same, in the colors of the theme
         await pg.emulate_media(color_scheme="dark"); await pg.wait_for_timeout(500)
         ink = await rows.first.locator(".fact-value").first.evaluate("e => getComputedStyle(e).color")
@@ -164,7 +164,7 @@ async def main():
         check("Mais" in await side.locator(".side-link[aria-current='page']").inner_text(), "Mais")
         check((await side.locator(".side-foot").inner_text()).startswith("ResolvIA 2."), "the version at the bottom")
         # Os cartões de cada aba das Configurações em linhas de dois, os dois de uma linha terminando juntos
-        mede = """(t) => { const g = document.querySelector('resolvia-panel').shadowRoot.querySelector('.config-page .cfg-pares'); if (!g) return null;
+        measures = """(t) => { const g = document.querySelector('resolvia-panel').shadowRoot.querySelector('.config-page .cfg-pares'); if (!g) return null;
           const kids = [...g.children].flatMap(c => c.classList.contains('cfg-junto') ? [...c.children] : [c]).filter(c => c.getClientRects().length && !c.classList.contains('sr'));
           const cs = kids.map(c => ({r: c.getBoundingClientRect(), f: c.classList.contains('fechada')})), linhas = {};
           cs.forEach(c => (linhas[Math.round(c.r.top)] ||= []).push(c));
@@ -177,11 +177,11 @@ async def main():
           return [xs, ls.every(l => l.length <= 2), ls.every(l => l.length < 2 || l.some(c => c.f) || Math.abs(l[0].r.bottom - l[1].r.bottom) <= 1),
             ls.some(l => l.length === 2), fora]; }"""
         await a.locator(".more-row", has_text="Configurações").click(); await pg.wait_for_timeout(600)
-        for aba, nome in (("dados", "Dados"), ("integracoes", "Integrações")):
-            await a.locator(".more-tabs button", has_text=nome).click(); await pg.wait_for_timeout(1200)
-            r = await pg.evaluate(mede, aba)
-            check(r == [2, True, True, True, []], f"Configurações › {aba}: duas colunas, os dois de cada linha terminando juntos e os botões dentro do cartão ({r})")
-            await pg.screenshot(path=f"{SP}/shots/rvdk-config-{aba}.png", full_page=True)
+        for tab, name in (("dados", "Dados"), ("integracoes", "Integrações")):
+            await a.locator(".more-tabs button", has_text=name).click(); await pg.wait_for_timeout(1200)
+            r = await pg.evaluate(measures, tab)
+            check(r == [2, True, True, True, []], f"Configurações › {tab}: duas colunas, os dois de cada linha terminando juntos e os botões dentro do cartão ({r})")
+            await pg.screenshot(path=f"{SP}/shots/rvdk-config-{tab}.png", full_page=True)
         await side.locator(".side-link", has_text="Mais").click(); await pg.wait_for_timeout(500)
         # the phone stays the same
         await pg.set_viewport_size({"width": 390, "height": 844}); await pg.wait_for_timeout(500)

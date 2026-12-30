@@ -73,7 +73,7 @@ class PhotoFolder:
             found.append({"id": code, "em": info.st_mtime})
         self._bad &= set(paths)
         found = [f for f in found if f["id"] not in self._bad]
-        self._files = {f["id"]: paths[f["id"]] for f in photo_album.escolher(found)}
+        self._files = {f["id"]: paths[f["id"]] for f in photo_album.choose(found)}
         self._total, self._left_out, self._read_at = len(found), left_out, now
 
     def _fresh(self, force=False):

@@ -5,7 +5,7 @@ from e2e_lib import OVERFLOW, main
 
 ROWS = "(sel) => [...document.querySelectorAll(sel + ' .hbar')].map(a => [a.querySelector('.hb-t b').textContent, a.querySelector('.hb-v b').textContent.replace(/\\u00a0/g, ' '), a.querySelector('.hb-v span').textContent])"
 # Fora o título, que fecha o cartão, nada para clicar
-SOLTOS = "[...document.querySelectorAll('.charts section.panel')].flatMap((s) => [...s.querySelectorAll('a, button, summary, input, [data-act], [role=button]')].filter((e) => !e.closest('h2, h3')).map((e) => s.id + ': ' + e.outerHTML.slice(0, 80)))"
+LOOSE_ONES = "[...document.querySelectorAll('.charts section.panel')].flatMap((s) => [...s.querySelectorAll('a, button, summary, input, [data-act], [role=button]')].filter((e) => !e.closest('h2, h3')).map((e) => s.id + ': ' + e.outerHTML.slice(0, 80)))"
 
 
 def brl(v):
@@ -33,8 +33,8 @@ async def body(r, p):
     kpis = await pg.evaluate("[...document.querySelectorAll('.kpi')].map(k => [k.querySelector('.kpi-t').textContent, k.querySelector('b').textContent.replace(/\\u00a0/g, ' ')])")
     r.eq(kpis[0], ["Patrimônio", brl(total)], "o patrimônio no alto")
     r.eq(kpis[1], ["Itens", str(len(items))], "quantos itens")
-    com_foto = sum(1 for i in items if i.get("photos"))
-    r.eq(kpis[3], ["Com foto", f"{round(com_foto / len(items) * 100)}%"], "quantos têm foto")
+    with_photo = sum(1 for i in items if i.get("photos"))
+    r.eq(kpis[3], ["Com foto", f"{round(with_photo / len(items) * 100)}%"], "quantos têm foto")
 
     # «Onde está o valor» no fim, fechado de início; as Faixas de valor saíram
     ids = await pg.evaluate("[...document.querySelectorAll('.mscreen.charts > section.panel')].map(s => s.id)")
@@ -83,7 +83,7 @@ async def body(r, p):
     r.check(await pg.evaluate(OVERFLOW), "sem rolagem para o lado")
     await r.shot(pg, "cel-escuro", full_page=True)
 
-    r.eq(await pg.evaluate(SOLTOS), [], "nada para clicar dentro dos gráficos")
+    r.eq(await pg.evaluate(LOOSE_ONES), [], "nada para clicar dentro dos gráficos")
     await ctx.close()
 
     # um item cadastrado agora: dois meses, aparece o patrimônio mês a mês

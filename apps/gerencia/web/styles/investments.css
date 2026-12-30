@@ -50,7 +50,7 @@
   max-width: 640px; margin: 0 auto;
 }
 .folha.on { transform: none; }
-/* O Falar, passo da janela Ler com IA (o .falar do pintarFolha), até 440 px, no meio; no celular, como antes. O microfone, os textos, o erro e o
+/* O Falar, passo da janela Ler com IA (o .falar do renderSheet), até 440 px, no meio; no celular, como antes. O microfone, os textos, o erro e o
    Pronto cabem; o texto quebra */
 .folha.falar { max-width: 440px; }
 .folha-cab {

@@ -11,17 +11,17 @@ globalThis.__APP_VERSION__ = "0.0.0";
 const defs = {};
 globalThis.customElements = { define: (n, c) => (defs[n] = c), get: (n) => defs[n] };
 globalThis.location = new URL("http://localhost:8099/");
-const guardado = {};
-globalThis.localStorage = { getItem: (k) => (k in guardado ? guardado[k] : null), setItem: (k, v) => (guardado[k] = String(v)), removeItem: (k) => delete guardado[k] };
+const kept = {};
+globalThis.localStorage = { getItem: (k) => (k in kept ? kept[k] : null), setItem: (k, v) => (kept[k] = String(v)), removeItem: (k) => delete kept[k] };
 const { installDom } = await import("../_dom.mjs");
 installDom();
-for (const [nome, fn] of Object.entries({ pushState: (s) => (history.state = s), replaceState: (s) => (history.state = s), back() {}, forward() {}, go() {} }))
-  if (typeof history[nome] !== "function") history[nome] = fn;
+for (const [name, fn] of Object.entries({ pushState: (s) => (history.state = s), replaceState: (s) => (history.state = s), back() {}, forward() {}, go() {} }))
+  if (typeof history[name] !== "function") history[name] = fn;
 const { text, controls } = await import("../_lit.mjs");
 await import("../../frontend/src/core/cronologia-app.js");
 const { MockApi } = await import("../../frontend/preview/mock-api.js");
 
-async function abrir() {
+async function open() {
   const app = new defs["cronologia-app"]();
   if (!app.renderRoot) Object.defineProperty(app, "renderRoot", { value: { querySelector: () => null, querySelectorAll: () => [] }, configurable: true });
   app.api = new MockApi();
@@ -31,66 +31,66 @@ async function abrir() {
   app._path = "";
   return app;
 }
-const tocar = (app, re) => {
+const play = (app, re) => {
   const c = controls(app.render()).find((x) => re.test(x.text) || re.test(x.aria));
   assert.ok(c, `the button ${re}`);
   return c.on.click({ preventDefault() {}, stopPropagation() {}, target: {}, currentTarget: {} });
 };
-const ate = async (cond, ms = 4000) => {
+const until = async (cond, ms = 4000) => {
   for (let t = 0; t < ms && !cond(); t += 20) await new Promise((r) => setTimeout(r, 20));
   assert.ok(cond(), "in time");
 };
 
 describe("Ler com IA › Colar mensagem", () => {
   it("the message pasted, the events found, one left out and one renamed, and only the chosen ones added", async () => {
-    const app = await abrir();
+    const app = await open();
     app._ai = { ...app._ai, ready: true };
     app._openImport("text");
     assert.equal(app._sheet, "import");
     assert.equal(app._form.step, "text");
     app._setForm({ text: "Dentista sexta às 15h e a reunião da escola segunda às 19h" });
-    tocar(app, /^Encontrar eventos$/);
+    play(app, /^Encontrar eventos$/);
     assert.equal(app._form.step, "loading");
     assert.match(text(app.render()), /Procurando eventos com IA/);
-    await ate(() => app._form.step === "review");
-    const itens = app._form.items;
-    assert.ok(itens.length >= 2, `events found (${itens.length})`);
-    assert.ok(itens.every((i) => i.on), "all chosen at first");
+    await until(() => app._form.step === "review");
+    const items = app._form.items;
+    assert.ok(items.length >= 2, `events found (${items.length})`);
+    assert.ok(items.every((i) => i.on), "all chosen at first");
     // the first one left out, the second renamed
     controls(app.render()).filter((c) => c.aria === "Incluir")[0].on.click();
     assert.equal(app._form.items[0].on, false);
     controls(app.render()).filter((c) => c.aria === "Título" && c.on.input)[1].on.input({ target: { value: "Reunião na escola" } });
     assert.equal(app._form.items[1].title, "Reunião na escola");
-    const criados = [];
-    const criar = app.api.createEvent.bind(app.api);
-    app.api.createEvent = async (cal, ev) => (criados.push([cal, ev.summary]), criar(cal, ev));
+    const createdList = [];
+    const create = app.api.createEvent.bind(app.api);
+    app.api.createEvent = async (cal, ev) => (createdList.push([cal, ev.summary]), create(cal, ev));
     await app._importAdd();
-    const esperados = app._form ? app._form.items.filter((i) => i.on).length : itens.length - 1;
-    assert.equal(criados.length, esperados, "only the chosen ones");
-    assert.ok(criados.some(([, s]) => s === "Reunião na escola"), "with the title changed");
-    assert.ok(!criados.some(([, s]) => s === itens[0].title && itens[0].title !== "Reunião na escola"), "not the one left out");
+    const expected = app._form ? app._form.items.filter((i) => i.on).length : items.length - 1;
+    assert.equal(createdList.length, expected, "only the chosen ones");
+    assert.ok(createdList.some(([, s]) => s === "Reunião na escola"), "with the title changed");
+    assert.ok(!createdList.some(([, s]) => s === items[0].title && items[0].title !== "Reunião na escola"), "not the one left out");
     assert.match(app.toasts ? app.toasts.join(" ") : text(app.render()), /adicionad/);
   });
 
   it("o Adicionar e abrir outro adiciona e volta para as opções, limpo, no mesmo calendário; a janela fica", async () => {
-    const app = await abrir();
+    const app = await open();
     app._ai = { ...app._ai, ready: true };
     app._openImport("text");
     app._setForm({ text: "Dentista sexta às 15h e a reunião da escola segunda às 19h" });
-    tocar(app, /^Encontrar eventos$/);
-    await ate(() => app._form.step === "review");
+    play(app, /^Encontrar eventos$/);
+    await until(() => app._form.step === "review");
     const cal = app._form.target;
     const n = app._form.items.length;
     const toasts = [];
     app._showToast = (t) => toasts.push(t);
-    const botoes = controls(app.render()).map((c) => c.text.replace(/\s+/g, " ").trim());
-    const k = botoes.indexOf("Adicionar e abrir outro");
-    assert.ok(k >= 0 && /^Adicionar \d+ eventos?/.test(botoes[k + 1]), `o outro logo antes do Adicionar (${botoes})`);
-    const criados = [];
-    const criar = app.api.createEvent.bind(app.api);
-    app.api.createEvent = async (c, ev) => (criados.push(ev.summary), criar(c, ev));
+    const buttons = controls(app.render()).map((c) => c.text.replace(/\s+/g, " ").trim());
+    const k = buttons.indexOf("Adicionar e abrir outro");
+    assert.ok(k >= 0 && /^Adicionar \d+ eventos?/.test(buttons[k + 1]), `o outro logo antes do Adicionar (${buttons})`);
+    const createdList = [];
+    const create = app.api.createEvent.bind(app.api);
+    app.api.createEvent = async (c, ev) => (createdList.push(ev.summary), create(c, ev));
     await app._importAdd(true);
-    assert.equal(criados.length, n);
+    assert.equal(createdList.length, n);
     assert.equal(app._sheet, "import", "a janela fica");
     assert.equal(app._form.step, "pick");
     assert.equal(app._form.text, "");
@@ -100,43 +100,43 @@ describe("Ler com IA › Colar mensagem", () => {
   });
 
   it("without text, the button waits; without an AI, it says how; nothing found or the AI failing, it says so and keeps the text", async () => {
-    const app = await abrir();
+    const app = await open();
     app._ai = { ...app._ai, ready: false };
     app._openImport("text");
     app._readText();
     assert.equal(app._form.step, "text", "nothing written: nothing to read");
     app._setForm({ text: "amanhã às 10h" });
     app._readText();
-    assert.match(app._form.error, /configure uma IA no Home Assistant/);
+    assert.match(app._form.error, /escolha uma IA em Mais › Configurações › Integrações/);
     app._ai = { ...app._ai, ready: true };
     app.api.extract = async () => ({ events: [] });
     app._readText();
-    await ate(() => app._form.step === "text" && !!app._form.error);
+    await until(() => app._form.step === "text" && !!app._form.error);
     assert.match(app._form.error, /Não encontrei eventos com data nessa mensagem/);
     assert.equal(app._form.text, "amanhã às 10h", "the text stays");
     app.api.extract = async () => {
       throw new Error("A IA não respondeu");
     };
     app._readText();
-    await ate(() => app._form.error === "A IA não respondeu");
+    await until(() => app._form.error === "A IA não respondeu");
     assert.equal(app._form.step, "text");
     app.api.extract = async () => {
       throw new Error("");
     };
     app._readText();
-    await ate(() => app._form.error === "Algo deu errado");
+    await until(() => app._form.error === "Algo deu errado");
   });
 
   it("closed in the middle of the reading: what comes back later is not shown", async () => {
-    const app = await abrir();
+    const app = await open();
     app._ai = { ...app._ai, ready: true };
-    let solta;
-    app.api.extract = () => new Promise((r) => (solta = r));
+    let release;
+    app.api.extract = () => new Promise((r) => (release = r));
     app._openImport("text");
     app._setForm({ text: "sexta às 15h" });
     app._readText();
     app._closeSheet();
-    solta({ events: [{ title: "Tarde demais", start: "2026-12-04T15:00:00" }] });
+    release({ events: [{ title: "Tarde demais", start: "2026-12-04T15:00:00" }] });
     await new Promise((r) => setTimeout(r, 20));
     assert.notEqual(app._sheet, "import");
   });

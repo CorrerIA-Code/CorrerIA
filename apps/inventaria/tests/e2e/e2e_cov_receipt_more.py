@@ -4,9 +4,9 @@ foto do produto que vai junto; o Quando repor com o número e a unidade; e a jan
 trocado por dentro (o window.F). Loja, produtos, códigos e valores inventados (a chave da nota é só o número 1)."""
 from e2e_lib import INV_FAKE, main
 
-CHAVE = "1" * 44
+KEY = "1" * 44
 EAN = "7890000000017"
-FOTO = '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"><path d="M0 0h9v9z"/></svg>'
+PHOTO = '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"><path d="M0 0h9v9z"/></svg>'
 
 
 async def body(r, p):
@@ -16,18 +16,18 @@ async def body(r, p):
     r.api("POST", "api/items", {"room": cons, "name": "Café Exemplo", "dur": 45})
     b = await r.browser(p)
 
-    async def abre_pagina(onde="#/"):
-        ctx, pg = await r.page(b, "pc", "dark", sem_csp=True)
-        await ctx.route("**/api/nfce/foto*", lambda rota: rota.fulfill(body=FOTO, content_type="image/svg+xml"))
-        await r.por_dentro(pg, onde, "#view" if onde == "#/" else "dialog[open]")
+    async def open_page(where="#/"):
+        ctx, pg = await r.page(b, "pc", "dark", without_csp=True)
+        await ctx.route("**/api/nfce/foto*", lambda route: route.fulfill(body=PHOTO, content_type="image/svg+xml"))
+        await r.on_the_inside(pg, where, "#view" if where == "#/" else "dialog[open]")
         await pg.evaluate(INV_FAKE)
 
         async def js(expr, arg=None):
             return await pg.evaluate(f"async (arg) => {{ const T = window.INV_T; {expr} }}", arg)
-        await prepara(js)
+        await prepares(js)
         return ctx, js
 
-    async def prepara(js):
+    async def prepares(js):
         await js("""window.K = arg[0]; window.EAN = arg[1]; window.aviso = (t) => ate(() => ultimo().startsWith(t)); window.limpaAviso = () => { const t = document.querySelector('#toasts'); if (t) t.textContent = ''; };
           window.tx = (s) => { const e = topo() && topo().querySelector(s); return e ? e.textContent.trim().replace(/\\s+/g, ' ') : null; };
           window.txs2 = (s) => [...topo().querySelectorAll(s)].map((x) => (x.value || x.textContent).trim().replace(/\\s+/g, ' '));
@@ -41,10 +41,10 @@ async def body(r, p):
             { nome: 'Vaso Exemplo', nome_original: 'VASO EX', qtd: 1, un: 'UN', preco_total: 4, destino: 'item' }], ...o });
           window.zera = () => { Flimpa(); F('GET', '^api/nfce/estado$', () => ESTADO); F('POST', 'nfce/restaurar$', {}); F('POST', 'nfce/tela$', {}); F('POST', 'nfce/dispensar$', { pendentes: [] }); };
           // abre a janela já na nota
-          window.abre = async (nota, est = {}) => { await fecha(); zera(); window.ESTADO_AGORA = { ...ESTADO, ...est }; F('GET', '^api/nfce/estado$', () => ESTADO_AGORA); F('POST', 'nfce/abrir$', { em_cache: true, nota, chave: K }); T.openCupomFiscal(); await dorme(60); await poe('#nfce-url', K); await nf('ir-chrome'); await dorme(60); };
-          return true""", [CHAVE, EAN])
+          window.abre = async (nota, est = {}) => { await fecha(); zera(); window.ESTADO_AGORA = { ...ESTADO, ...est }; F('GET', '^api/nfce/estado$', () => ESTADO_AGORA); F('POST', 'nfce/abrir$', { em_cache: true, nota, chave: K }); T.openFiscalReceipt(); await dorme(60); await poe('#nfce-url', K); await nf('ir-chrome'); await dorme(60); };
+          return true""", [KEY, EAN])
 
-    ctx, js = await abre_pagina()
+    ctx, js = await open_page()
     # -- só os consumíveis, só os itens da casa, e sem cômodo
     r.eq(await js("""const res = [], so = async (o, f) => { const s = { ...T.S.settings }; Object.assign(T.S.settings, o); T.derive(); await f(); await fecha(); T.S.settings = s; T.derive(); }; const barra = () => [...topo().querySelectorAll('.nfce-barra .btn')].map((x) => x.textContent.trim()), dest = () => [...topo().querySelectorAll('[data-nfce-li="2"] .nfce-dest')].map((x) => x.textContent.trim() + (x.getAttribute('aria-pressed') === 'true' ? ' *' : ''));
         const nota = () => NOTA({ ean_achados: 1 }), nomes = { itens: [{ ean_achado: true }, { ia_achado: true, destino: 'item' }] };
@@ -56,7 +56,7 @@ async def body(r, p):
           "Escolha o cômodo para os itens da casa."],
          "só os consumíveis, só os itens da casa, e sem cômodo")
     # -- as Pendentes de lançamento dentro da janela, o Voltar e o link sem a chave
-    r.eq(await js("""const res = [], P = [{ chave: K, emitente: 'Mercado Exemplo', data: '2026-03-02', total: 30, itens: 3 }]; let viu = []; await fecha(); zera(); F('GET', '^api/nfce/estado$', () => ({ ...ESTADO, pendentes: P })); T.openCupomFiscal(); await dorme(80); F('POST', 'nfce/abrir$', (b) => { viu.push(b.url === K); return { em_cache: true, nota: NOTA(), chave: K }; }); await nf('abrir-pend'); res.push(viu, tx('.nfce-resumo b'), oks());
+    r.eq(await js("""const res = [], P = [{ chave: K, emitente: 'Mercado Exemplo', data: '2026-03-02', total: 30, itens: 3 }]; let viu = []; await fecha(); zera(); F('GET', '^api/nfce/estado$', () => ({ ...ESTADO, pendentes: P })); T.openFiscalReceipt(); await dorme(80); F('POST', 'nfce/abrir$', (b) => { viu.push(b.url === K); return { em_cache: true, nota: NOTA(), chave: K }; }); await nf('abrir-pend'); res.push(viu, tx('.nfce-resumo b'), oks());
         history.back(); await dorme(200); res.push(!!topo().querySelector('#nfce-url')); F('POST', 'nfce/dispensar$', (b) => { viu = b; return { pendentes: [] }; }); await nf('disp-pend'); await aviso('Nota dispensada'); res.push(viu.dispensada, viu.chave === K, !!topo().querySelector('.nfce-pend')); limpaAviso();
         // o link que não traz a chave: o Chrome virtual abre, sem o Copiar chave; a página que fecha antes não quebra nada
         let tela = 0; F('POST', 'nfce/abrir$', { chrome: { pronto: true }, tela: '/tela-inventada' }); F('POST', 'nfce/tela$', () => { tela++; return { __erro: 'Sem rede.' }; }); await poe('#nfce-url', 'https://nota.exemplo/qr'); await nf('ir-chrome'); res.push(!!topo().querySelector('[data-nfce="ler-chrome"]'), !!topo().querySelector('[data-nfce="copiar-chave"]')); F('POST', 'nfce/ler$', { nota: NOTA({ chave: '', emitente: '' }) }); await nf('ler-chrome'); res.push(txs2('.nfce-nome')); await fecha(); return res"""),
@@ -78,9 +78,9 @@ async def body(r, p):
     await ctx.close()
 
     # -- a janela que o Adicionar do CorrerIA abre: conta o que entrou
-    FORA = """const q = document.createElement('iframe'); q.hidden = true; document.body.append(q); const w = q.contentWindow; window.MSGS = []; w.postMessage = (m) => { MSGS.push(m); }; window.parent = w; window.fecha = async (o = location.origin, d = { novo: 'fechar' }) => { window.dispatchEvent(new MessageEvent('message', { source: w, origin: o, data: d })); await dorme(300); };"""
-    ctx, js = await abre_pagina("?novo=cupom&janela=1")
-    r.eq(await js(FORA + """const res = []; await fecha(); zera(); await T.abrirJanelaNovo(); await dorme(80); F('POST', 'nfce/abrir$', { em_cache: true, nota: NOTA(), chave: K }); await poe('#nfce-url', K); await nf('ir-chrome'); await dorme(60); const base = T.S.items.find((x) => x.name === 'Café Exemplo'); F('POST', 'nfce/salvar$', { rev: T.S.rev, consumiveis: 1, itens: 0, renovados: 1, items: [{ ...base, id: 'novo1', name: 'Pano Exemplo' }], mudados: [{ ...base }] }); MSGS.length = 0; await nf('salvar'); await dorme(80); res.push(MSGS.filter((m) => m.novo === 'adicionado').map((m) => [m.tipo, m.nome])); return res"""),
+    OUT_MARK = """const q = document.createElement('iframe'); q.hidden = true; document.body.append(q); const w = q.contentWindow; window.MSGS = []; w.postMessage = (m) => { MSGS.push(m); }; window.parent = w; window.fecha = async (o = location.origin, d = { novo: 'fechar' }) => { window.dispatchEvent(new MessageEvent('message', { source: w, origin: o, data: d })); await dorme(300); };"""
+    ctx, js = await open_page("?novo=cupom&janela=1")
+    r.eq(await js(OUT_MARK + """const res = []; await fecha(); zera(); await T.openNewDialog(); await dorme(80); F('POST', 'nfce/abrir$', { em_cache: true, nota: NOTA(), chave: K }); await poe('#nfce-url', K); await nf('ir-chrome'); await dorme(60); const base = T.S.items.find((x) => x.name === 'Café Exemplo'); F('POST', 'nfce/salvar$', { rev: T.S.rev, consumiveis: 1, itens: 0, renovados: 1, items: [{ ...base, id: 'novo1', name: 'Pano Exemplo' }], mudados: [{ ...base }] }); MSGS.length = 0; await nf('salvar'); await dorme(80); res.push(MSGS.filter((m) => m.novo === 'adicionado').map((m) => [m.tipo, m.nome])); return res"""),
          [[["cupom", "Pano Exemplo"], ["cupom", "Café Exemplo"]]],
          "a janela do CorrerIA conta o que entrou")
     await ctx.close()

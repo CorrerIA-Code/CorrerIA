@@ -1,41 +1,41 @@
 /* As janelas: abrir, fechar, confirmar e perguntar se salva. */
 import { $, ic } from "../helpers/format.js";
-import { desenhar, emTexto, html } from "../shared/lit.js";
-import { JANELA } from "../shared/window-mode.js";
-import { alternarCampo, dobrarCampos, iconesCampos, stack, valoresCampos } from "./fields.js";
+import { draw, asText, html } from "../shared/lit.js";
+import { DIALOG } from "../shared/window-mode.js";
+import { toggleField, foldFields, fieldIcons, stack, fieldValues } from "./fields.js";
 import { dlgT } from "./item-row.js";
 import { SUG, sugClose, sugPick } from "./suggestions.js";
 import { showToasts } from "./toast.js";
 
 /** Uma janela «modal» com dois campos ou mais (fora a Conversa, o quadro do ResolvIA e a pergunta de sair). */
-function janelaLarga(dlg) {
+function wideDialog(dlg) {
   return dlg.classList.contains("modal") && !/\b(chat|rv-quadro|sair|curta)\b/.test(dlg.className) && dlg.querySelectorAll(".field").length >= 2;
 }
 
-export function openDialog({ cls = "modal", html: marca, routed = false, guard = null, onClose = null, label = "", over = null, backOver = null }) {
+export function openDialog({ cls = "modal", html: brand, routed = false, guard = null, onClose = null, label = "", over = null, backOver = null }) {
   const dlg = document.createElement("dialog");
   dlg.className = cls;
   dlg.setAttribute("closedby", "any");
   if (label) dlg.setAttribute("aria-label", label);
-  desenhar(marca, dlg);
-  iconesCampos(dlg);
-  dobrarCampos(dlg);
+  draw(brand, dlg);
+  fieldIcons(dlg);
+  foldFields(dlg);
   // A janela de adicionar ou de editar (dois campos ou mais) vai até 1280 px no computador; as confirmações, as escolhas curtas, a Conversa e o
   // quadro do ResolvIA ficam com a largura delas
-  dlg.classList.toggle("larga", /\blarga\b/.test(cls) || janelaLarga(dlg));  // Ou a janela que já pede (a Nota fiscal)
-  dlg.addEventListener("click", (e) => { const l = e.target.closest(".field.dobravel > .lbl"); if (l) { if (l.tagName === "LABEL") e.preventDefault(); alternarCampo(l); } });
-  dlg.addEventListener("keydown", (e) => { const l = (e.key === "Enter" || e.key === " ") && e.target.closest(".field.dobravel > .lbl"); if (l) { e.preventDefault(); alternarCampo(l); } });
+  dlg.classList.toggle("larga", /\blarga\b/.test(cls) || wideDialog(dlg));  // Ou a janela que já pede (a Nota fiscal)
+  dlg.addEventListener("click", (e) => { const l = e.target.closest(".field.dobravel > .lbl"); if (l) { if (l.tagName === "LABEL") e.preventDefault(); toggleField(l); } });
+  dlg.addEventListener("keydown", (e) => { const l = (e.key === "Enter" || e.key === " ") && e.target.closest(".field.dobravel > .lbl"); if (l) { e.preventDefault(); toggleField(l); } });
   // what a closed field shows follows what is chosen or written (also by the AI filling the form)
-  let vez = 0;
-  const seguir = () => { if (!vez) vez = requestAnimationFrame(() => { vez = 0; valoresCampos(dlg); }); };
-  for (const ev of ["click", "input"]) dlg.addEventListener(ev, seguir);
-  dlg.addEventListener("change", seguir);
+  let occasion = 0;
+  const follow = () => { if (!occasion) occasion = requestAnimationFrame(() => { occasion = 0; fieldValues(dlg); }); };
+  for (const ev of ["click", "input"]) dlg.addEventListener(ev, follow);
+  dlg.addEventListener("change", follow);
   document.body.append(dlg);
   const entry = { dlg, routed, guard, onClose, over, backOver, closing: false, awaitingPop: false };
   stack.push(entry);
-  if (!routed && herdar && history.state && history.state.invModal === stack.length) {
-    // A janela que abre no lugar de outra (finalizeTroca) fica com a entrada dela, posta num toque
-    herdar = false;
+  if (!routed && inheritEntry && history.state && history.state.invModal === stack.length) {
+    // A janela que abre no lugar de outra (finalizeSwap) fica com a entrada dela, posta num toque
+    inheritEntry = false;
     try { history.replaceState({ invModal: stack.length }, ""); entry.pushed = true; } catch { entry.pushed = false; }
   } else if (!routed) { try { history.pushState({ invModal: stack.length }, ""); entry.pushed = true; } catch { entry.pushed = false; } }
   dlg.addEventListener("cancel", (e) => { if (e.target !== dlg) return; e.preventDefault(); requestClose(entry); });
@@ -108,17 +108,17 @@ export function finalize(entry) {
 }
 export let ignorePops = 0;
 export function setIgnorePops(v) { return (ignorePops = v); }
-export let herdar = false;
-export function setHerdar(v) { return (herdar = v); } // A próxima janela herda a entrada do histórico (finalizeTroca)
+export let inheritEntry = false;
+export function setInherit(v) { return (inheritEntry = v); } // A próxima janela herda a entrada do histórico (finalizeSwap)
 window.addEventListener("popstate", () => {
-  if (JANELA) return; // O popstate de mentira é só da caixa de seleção
+  if (DIALOG) return; // O popstate de mentira é só da caixa de seleção
   if (ignorePops > 0) { ignorePops--; return; }
   const top = stack[stack.length - 1];
   // Com a pergunta de salvar aberta (ela não tem entrada), o Voltar fecha a janela sem salvar; a entrada dela já saiu
   if (top && top.pergunta) {
-    const baixo = stack[stack.length - 2];
-    if (baixo) baixo.jaSaiu = true;
-    top.responder("descartar");
+    const low = stack[stack.length - 2];
+    if (low) low.jaSaiu = true;
+    top.answer("descartar");
     return;
   }
   if (!top || top.routed) return;
@@ -136,11 +136,11 @@ window.addEventListener("popstate", () => {
   // (o Voltar seguinte não fazia nada)
   if (top.guard) {
     ignorePops++;
-    let feito = false;
-    const depois = () => { if (feito) return; feito = true; window.removeEventListener("popstate", depois); requestClose(top); };
-    window.addEventListener("popstate", depois);
+    let done = false;
+    const after = () => { if (done) return; done = true; window.removeEventListener("popstate", after); requestClose(top); };
+    window.addEventListener("popstate", after);
     history.forward();
-    setTimeout(depois, 400); // sem o popstate do forward, segue assim mesmo
+    setTimeout(after, 400); // sem o popstate do forward, segue assim mesmo
     return;
   }
   finalize(top);
@@ -152,10 +152,10 @@ export const topEntry = () => stack[stack.length - 1];
 export function ovSync() {
   const top = stack[stack.length - 1];
   if (!top || top.routed || !top.over || !top.pushed || top.closing || top.awaitingPop) return;
-  const quer = !!top.over();
-  if (quer && !top.ov && history.state && history.state.invModal === stack.length && !history.state.invOv) {
+  const wants = !!top.over();
+  if (wants && !top.ov && history.state && history.state.invModal === stack.length && !history.state.invOv) {
     try { history.pushState({ invModal: stack.length, invOv: stack.length }, ""); top.ov = true; } catch { /* ok */ }
-  } else if (!quer && top.ov) {
+  } else if (!wants && top.ov) {
     top.ov = false;
     if (history.state && history.state.invOv === stack.length) { ignorePops++; history.back(); }
   }
@@ -177,9 +177,9 @@ document.addEventListener("keydown", (e) => {
 
 // o formulário de uma janela: o Enter e o Salvar gravam (go), o Adicionar e abrir outro grava e limpa (go(true)) e o X pergunta «Salvar as
 // mudanças?»
-export function ligaForm(entry, form, go) {
+export function enableForm(entry, form, go) {
   form.addEventListener("submit", (e) => { e.preventDefault(); go(); });
-  guardaCampos(entry);
+  storeFields(entry);
   entry.dlg.addEventListener("click", (e) => {
     if (e.target.closest("[data-x]")) requestClose(entry);
     if (e.target.closest("[data-ok]")) go();
@@ -187,15 +187,15 @@ export function ligaForm(entry, form, go) {
   });
 }
 // o pé da janela de uma pesquisa da IA: perguntar outra vez, apagar o que foi achado e abrir a ficha (os dois primeiros, com resposta)
-export const pePesq = (ultimo = html`<button type="button" class="btn primary" data-item>${ic("external")}Ver item</button>`) =>
+export const footResearch = (last = html`<button type="button" class="btn primary" data-item>${ic("external")}Ver item</button>`) =>
   html`<div class="dlg-f news-f"><button type="button" class="btn" data-again hidden>${ic("refresh")}Buscar de novo</button>
-          <button type="button" class="btn danger" data-apagar hidden>${ic("trash")}Apagar</button>${ultimo}</div>`;
+          <button type="button" class="btn danger" data-apagar hidden>${ic("trash")}Apagar</button>${last}</div>`;
 export function confirmBox({ title, body = "", ok = "Confirmar", cancel = "Cancelar", danger = false }) {
   return new Promise((resolve) => {
     let answer = false;
     const entry = openDialog({
       cls: "modal narrow", label: title,
-      html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT(danger ? "trash" : "info", `${emTexto(title)}`)}</h2></div>
+      html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT(danger ? "trash" : "info", `${asText(title)}`)}</h2></div>
           ${body ? html`<div class="dlg-b"><p style="margin:0">${body}</p></div>` : ""}
           <div class="dlg-f"><button type="button" class="btn" data-r="0">${ic("close")}${cancel}</button>
           <button type="button" class="btn ${danger ? "danger" : "primary"}" data-r="1">${ic(danger ? "trash" : "check")}${ok}</button></div></div>`,
@@ -214,7 +214,7 @@ export function confirmBox({ title, body = "", ok = "Confirmar", cancel = "Cance
 /* Numa janela com Salvar, mudou algo e tocou no X, no Cancelar, fora da janela, no Esc ou no Voltar, a pergunta «Salvar as mudanças?», com Descartar
    (vermelho) e Salvar. A pergunta não ocupa uma entrada no histórico: tocar fora dela continua editando; o Voltar de novo fecha sem salvar. Devolve
    "descartar", "salvar" ou "ficar". */
-function perguntaSalvar() {
+function askSave() {
   return new Promise((resolve) => {
     let answer = "ficar";
     const entry = openDialog({
@@ -226,7 +226,7 @@ function perguntaSalvar() {
       onClose: () => resolve(answer),
     });
     entry.pergunta = true;
-    entry.responder = (r) => { answer = r; finalize(entry); };
+    entry.answer = (r) => { answer = r; finalize(entry); };
     entry.onRouteClose = () => finalize(entry);
     entry.dlg.addEventListener("click", (e) => {
       const b = e.target.closest("[data-r]");
@@ -237,19 +237,19 @@ function perguntaSalvar() {
   });
 }
 /** O guard de uma janela com Salvar: sem mudança, fecha; com, a pergunta (Salvar chama salvar, que fecha a janela). */
-export function guardaPor(mudou, salvar) {
+export function storeBy(changed, save) {
   return async () => {
-    if (!mudou()) return true;
-    const r = await perguntaSalvar();
+    if (!changed()) return true;
+    const r = await askSave();
     if (r === "descartar") return true;
-    if (r === "salvar") salvar();
+    if (r === "salvar") save();
     return false;
   };
 }
 /** Uma janela de campos simples: mudou é o que está nos campos agora contra o que estava ao abrir; Salvar toca no OK. */
-export function guardaCampos(entry, ok = "[data-ok]") {
-  const foto = () => JSON.stringify([...entry.dlg.querySelectorAll("input, textarea, select, [aria-pressed], [aria-checked]")].filter((x) => x.type !== "file" && !x.matches('[data-ficou][aria-pressed="false"]')) // A lista que chega depois não é uma mudança
+export function storeFields(entry, ok = "[data-ok]") {
+  const photo = () => JSON.stringify([...entry.dlg.querySelectorAll("input, textarea, select, [aria-pressed], [aria-checked]")].filter((x) => x.type !== "file" && !x.matches('[data-ficou][aria-pressed="false"]')) // A lista que chega depois não é uma mudança
     .map((x) => (x.matches("input, textarea, select") ? (x.type === "checkbox" || x.type === "radio" ? x.checked : x.value) : x.getAttribute("aria-pressed") || x.getAttribute("aria-checked"))));
-  const antes = foto();
-  entry.guard = guardaPor(() => foto() !== antes, () => { const b = $(ok, entry.dlg); if (b && !b.disabled) b.click(); });
+  const before = photo();
+  entry.guard = storeBy(() => photo() !== before, () => { const b = $(ok, entry.dlg); if (b && !b.disabled) b.click(); });
 }

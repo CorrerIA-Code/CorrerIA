@@ -10,15 +10,15 @@ from _boot import helpers
 WEB = os.path.join(os.path.dirname(__file__), "..", "..", "app", "web")
 
 
-def ler(nome):
-    with open(os.path.join(WEB, nome), encoding="utf-8") as f:
+def read(name):
+    with open(os.path.join(WEB, name), encoding="utf-8") as f:
         return f.read().replace("\r\n", "\n")
 
 
-class Tela11572(unittest.TestCase):
+class Screen11572(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.js, cls.css = helpers.screen_source(), ler("style.css")
+        cls.js, cls.css = helpers.screen_source(), read("style.css")
 
     def test_o_relatorio_com_um_h1_so(self):
         self.assertIn('<h2 class="rtit">Relatório</h2>', self.js)
@@ -33,8 +33,8 @@ class Tela11572(unittest.TestCase):
         self.assertIn(".home-resumo { container: resumo / inline-size; }", self.css)
         m = re.search(r"@container resumo \(max-width: 400px\) \{ a\.tipo \{[^}]*\} a\.tipo b \{ ([^}]*) \} \}", self.css)
         self.assertTrue(m, "a regra dos quadros no Resumo estreito")
-        for parte in ("white-space: normal", "overflow-wrap: anywhere"):
-            self.assertIn(parte, m.group(1))
+        for part in ("white-space: normal", "overflow-wrap: anywhere"):
+            self.assertIn(part, m.group(1))
         self.assertRegex(self.css, r"a\.tipo \{[^}]*grid-template-rows: subgrid; grid-row: span 5;")
 
 

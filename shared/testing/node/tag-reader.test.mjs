@@ -1,9 +1,9 @@
 // Os passos do Ler agora de uma etiqueta de encostar (frontend/src/shared/tag-reader.js), com o aplicativo do Android de mentira.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { novaPagina } from "./_page.mjs";
+import { newPage } from "./_page.mjs";
 
-novaPagina();
+newPage();
 await import("../frontend/src/shared/tag-reader.js");
 const { tagReader } = window;
 const CODE = "etiqueta-de-teste-000a";

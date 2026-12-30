@@ -14,12 +14,12 @@ from assistant import values_inventaria as values  # noqa: E402
 ANA = {"id": "person.ana", "nome": "Ana"}
 
 
-def ent(eid, dev, plataforma="zha", **k):
-    return {"entity_id": eid, "device_id": dev, "platform": plataforma, "unique_id": eid, **k}
+def ent(eid, dev, platform="zha", **k):
+    return {"entity_id": eid, "device_id": dev, "platform": platform, "unique_id": eid, **k}
 
 
-def bat(eid, valor, **k):
-    return {"entity_id": eid, "state": str(valor), "attributes": {"device_class": "battery", "unit_of_measurement": "%", **k}}
+def bat(eid, value, **k):
+    return {"entity_id": eid, "state": str(value), "attributes": {"device_class": "battery", "unit_of_measurement": "%", **k}}
 
 
 AREAS = [{"area_id": "a-sala", "name": "Sala de estar"}, {"area_id": "a-var", "name": "Garagem"}]
@@ -42,70 +42,70 @@ ENTS = [
     ent("sensor.anon", "d-anon"), ent("sensor.estranho", "x y"),
     ent("sensor.cel_battery_level", "d-cel", "mobile_app"), ent("binary_sensor.cel_fraca", "d-cel", "mobile_app"),
 ]
-ESTADOS = [
+STATES = [
     bat("sensor.porta_bateria", 12), {"entity_id": "sensor.porta_battery_type", "state": "2x CR2032", "attributes": {"battery_type": "CR2032", "battery_quantity": 2}},
     {"entity_id": "media_player.tv", "state": "on", "attributes": {}}, bat("sensor.cel_battery_level", 80),
     {"entity_id": "binary_sensor.cel_fraca", "state": "on", "attributes": {"device_class": "battery"}},
 ]
 
 
-class AsContas(UnitBase):
+class TheAccounts(UnitBase):
     def test_a_pilha_escrita_ou_dita(self):
-        for de, vira in (("cr2032", ("CR2032", 1)), ("2 aa", ("AA", 2)), ("3x AAA", ("AAA", 3)), ({"tipo": " Pilha  chata ", "n": "2"}, ("Pilha chata", 2)),
+        for src, becomes in (("cr2032", ("CR2032", 1)), ("2 aa", ("AA", 2)), ("3x AAA", ("AAA", 3)), ({"tipo": " Pilha  chata ", "n": "2"}, ("Pilha chata", 2)),
                          ({"tipo": "9v"}, ("9V", 1)), ("recarregavel", ("Recarregável", 1)), ({"tipo": "Recarregável", "n": 4}, ("Recarregável", 1)),
                          ({"tipo": "AA", "n": 99}, ("AA", 20)), ({"tipo": "AA", "n": "x"}, ("AA", 1)), ({"tipo": "AA", "n": -3}, ("AA", 1))):
-            p = A.clean_pilha(de)
-            self.assertEqual((p["tipo"], p["n"]), vira, de)
-        for nada in (None, "", "  ", {}, {"tipo": ""}, 5, []):
-            self.assertIsNone(A.clean_pilha(nada), nada)
-        self.assertEqual([A.pilha_txt(A.clean_pilha(x)) for x in ("AA", "2 AA", "")], ["AA", "2 AA", ""])
+            p = A.clean_battery(src)
+            self.assertEqual((p["tipo"], p["n"]), becomes, src)
+        for nothing_val in (None, "", "  ", {}, {"tipo": ""}, 5, []):
+            self.assertIsNone(A.clean_battery(nothing_val), nothing_val)
+        self.assertEqual([A.battery_txt(A.clean_battery(x)) for x in ("AA", "2 AA", "")], ["AA", "2 AA", ""])
 
     def test_o_que_se_compra(self):
-        self.assertEqual(A.compra_de(A.clean_pilha("2 AA")), {"id": "pilha:aa", "name": "Pilha AA"})
-        self.assertEqual(A.compra_de({"tipo": "Pilha chata (média)", "n": 1})["id"], "pilha:pilha-chata-media")
-        self.assertIsNone(A.compra_de(A.clean_pilha("Recarregável")), "não há o que comprar")
-        self.assertIsNone(A.compra_de(None))
+        self.assertEqual(A.purchase_of(A.clean_battery("2 AA")), {"id": "pilha:aa", "name": "Pilha AA"})
+        self.assertEqual(A.purchase_of({"tipo": "Pilha chata (média)", "n": 1})["id"], "pilha:pilha-chata-media")
+        self.assertIsNone(A.purchase_of(A.clean_battery("Recarregável")), "não há o que comprar")
+        self.assertIsNone(A.purchase_of(None))
 
     def test_quem_diz_a_pilha_pelo_que_o_sensor_traz(self):
         says = lambda **a: A._diz_a_pilha({"state": "CR2032", "attributes": a})  # noqa: E731
         self.assertEqual((says(battery_type="CR2032"), says(battery_type="CR2032", device_class="battery"), says(), A._diz_a_pilha({})), (True, False, False, False), "o da carga também traz o tipo, e continua sendo a carga")
 
     def test_o_battery_notes(self):
-        notas = lambda st, **a: A._das_notas({"state": st, "attributes": a})  # noqa: E731
-        self.assertEqual(notas("CR2032"), {"tipo": "CR2032", "n": 1})
-        self.assertEqual(notas("2x AA"), {"tipo": "AA", "n": 2})
-        self.assertEqual(notas("x", battery_type="AAA", battery_quantity=3), {"tipo": "AAA", "n": 3})
-        self.assertEqual(notas("Rechargeable"), {"tipo": "Recarregável", "n": 1})
-        for nada in ("unknown", "unavailable", "", "MANUAL"):
-            self.assertIsNone(notas(nada), nada)
+        notes_list = lambda st, **a: A._of_notes({"state": st, "attributes": a})  # noqa: E731
+        self.assertEqual(notes_list("CR2032"), {"tipo": "CR2032", "n": 1})
+        self.assertEqual(notes_list("2x AA"), {"tipo": "AA", "n": 2})
+        self.assertEqual(notes_list("x", battery_type="AAA", battery_quantity=3), {"tipo": "AAA", "n": 3})
+        self.assertEqual(notes_list("Rechargeable"), {"tipo": "Recarregável", "n": 1})
+        for nothing_val in ("unknown", "unavailable", "", "MANUAL"):
+            self.assertIsNone(notes_list(nothing_val), nothing_val)
 
     def test_quanto_a_bateria_tem(self):
-        self.assertEqual(A._bateria("sensor.x", bat("sensor.x", 12.4)), 12)
-        self.assertEqual(A._bateria("sensor.x", bat("sensor.x", 140)), 100)
-        self.assertIsNone(A._bateria("sensor.x", bat("sensor.x", "unavailable")))
-        self.assertIsNone(A._bateria("sensor.x", bat("sensor.x", "boa")))
-        self.assertIsNone(A._bateria("sensor.x", bat("sensor.x", 3, unit_of_measurement="V")), "a tensão não é a carga")
-        self.assertIsNone(A._bateria("switch.x", bat("switch.x", 3)))
-        bi = lambda st: A._bateria("binary_sensor.x", {"state": st, "attributes": {"device_class": "battery"}})  # noqa: E731
+        self.assertEqual(A._battery("sensor.x", bat("sensor.x", 12.4)), 12)
+        self.assertEqual(A._battery("sensor.x", bat("sensor.x", 140)), 100)
+        self.assertIsNone(A._battery("sensor.x", bat("sensor.x", "unavailable")))
+        self.assertIsNone(A._battery("sensor.x", bat("sensor.x", "boa")))
+        self.assertIsNone(A._battery("sensor.x", bat("sensor.x", 3, unit_of_measurement="V")), "a tensão não é a carga")
+        self.assertIsNone(A._battery("switch.x", bat("switch.x", 3)))
+        bi = lambda st: A._battery("binary_sensor.x", {"state": st, "attributes": {"device_class": "battery"}})  # noqa: E731
         self.assertEqual((bi("on"), bi("off")), (-1, 100))
-        self.assertEqual([A.bateria_txt(n) for n in (None, -1, 12)], ["", "fraca", "12%"])
+        self.assertEqual([A.battery_label(n) for n in (None, -1, 12)], ["", "fraca", "12%"])
 
     def test_a_lista_dos_aparelhos(self):
-        v = A.montar(DEVS, ENTS, AREAS, ESTADOS, lambda t: t.replace("Lâmpada", "Lâmpada do teto"))
+        v = A.build(DEVS, ENTS, AREAS, STATES, lambda t: t.replace("Lâmpada", "Lâmpada do teto"))
         self.assertEqual([(a["nome"], a["area"]) for a in v], [("Lâmpada do teto", "Garagem"), ("Sensor da porta", "Sala de estar"), ("TV grande", "Sala de estar"), ("Celular da Ana", "")],
                          "pelo cômodo e pelo nome; sem o serviço, o desligado, o sem nome e o sem entidade; os sem cômodo, no fim")
-        luz, porta, tv, cel = v
-        self.assertEqual((porta["marca"], porta["modelo"], porta["bateria"], porta["pilha"], porta["sensores"]), ("Marca X", "PX1", 12, {"tipo": "CR2032", "n": 2}, ["sensor.porta_bateria"]))
+        light_power, port, tv, cel = v
+        self.assertEqual((port["marca"], port["modelo"], port["bateria"], port["pilha"], port["sensores"]), ("Marca X", "PX1", 12, {"tipo": "CR2032", "n": 2}, ["sensor.porta_bateria"]))
         self.assertEqual((tv["ids"], tv["marca"], tv["modelo"]), (["d-tv1", "d-tv2"], "Marca Y", "TV55"), "a mesma TV de duas integrações é uma só")
-        self.assertEqual((luz["marca"], luz["modelo"]), ("", "L9"), "o cômodo também vem da entidade")
+        self.assertEqual((light_power["marca"], light_power["modelo"]), ("", "L9"), "o cômodo também vem da entidade")
         self.assertEqual(cel["bateria"], -1, "vale a pior")
         self.assertNotIn("SN123", json.dumps(v), "o número de série nunca sai")
-        self.assertEqual(A.montar(None, "x", [1], {}), [])
+        self.assertEqual(A.build(None, "x", [1], {}), [])
 
     def test_os_ids_de_um_item(self):
         self.assertEqual(A.clean_ha(["a", "a", 3, "", "b c", "b"]), ["a", "b"])
         self.assertEqual(A.clean_ha("a"), [])
-        self.assertEqual(len(A.clean_ha([f"d{i}" for i in range(30)])), A.POR_ITEM)
+        self.assertEqual(len(A.clean_ha([f"d{i}" for i in range(30)])), A.BY_ITEM)
 
 
 class Base(UnitBase):
@@ -113,154 +113,154 @@ class Base(UnitBase):
         super().setUp()
         self.ha = self.fake_ha()
         self.ha.areas, self.ha.devices, self.ha.registry = AREAS, json.loads(json.dumps(DEVS)), ENTS
-        self.ha.states = [*self.ha.states, *json.loads(json.dumps(ESTADOS))]
-        S._aparelhos.update(em=None, v=[])
-        self.addCleanup(S._aparelhos.update, em=None, v=[])
+        self.ha.states = [*self.ha.states, *json.loads(json.dumps(STATES))]
+        S._devices.update(em=None, v=[])
+        self.addCleanup(S._devices.update, em=None, v=[])
         self.store.settings["aparelhos"] = True
-        self.it, self.outro = self.items_in("sala")[:2]
+        self.it, self.other = self.items_in("sala")[:2]
 
-    def poe(self, muda, it=None):
-        return self.store.update_item((it or self.it)["id"], muda, "Ana")
+    def put(self, change, it=None):
+        return self.store.update_item((it or self.it)["id"], change, "Ana")
 
-    def rota(self, fn):
+    def route(self, fn):
         h = mock.Mock()
         fn(h, {})
         return h.send_json.call_args[0][0]
 
-    def bateria(self, valor, eid="sensor.porta_bateria"):
-        next(s for s in self.ha.states if s["entity_id"] == eid)["state"] = str(valor)
-        S._aparelhos["em"] = None
+    def battery(self, value, eid="sensor.porta_bateria"):
+        next(s for s in self.ha.states if s["entity_id"] == eid)["state"] = str(value)
+        S._devices["em"] = None
 
 
 class NoItem(Base):
     def test_a_pilha_e_o_aparelho_gravam_e_saem(self):
-        self.poe({"pilha": "2 aa", "ha": ["d-porta", "d-porta"]})
+        self.put({"pilha": "2 aa", "ha": ["d-porta", "d-porta"]})
         i = self.item(self.it["id"])
         self.assertEqual((i["pilha"], i["ha"]), ({"tipo": "AA", "n": 2}, ["d-porta"]))
-        self.poe({"name": "Outro nome"})
+        self.put({"name": "Outro nome"})
         self.assertEqual(self.item(self.it["id"])["pilha"], {"tipo": "AA", "n": 2}, "mudar outra coisa não mexe nela")
-        self.poe({"pilha": None, "ha": []})
+        self.put({"pilha": None, "ha": []})
         self.assertFalse({"pilha", "ha"} & set(self.item(self.it["id"])))
 
     def test_um_aparelho_de_um_item_so(self):
-        self.poe({"ha": ["d-porta"]})
-        self.assertApiError(409, self.poe, {"ha": ["d-porta"]}, self.outro, msg_part=self.item(self.it["id"])["name"])
+        self.put({"ha": ["d-porta"]})
+        self.assertApiError(409, self.put, {"ha": ["d-porta"]}, self.other, msg_part=self.item(self.it["id"])["name"])
         self.assertApiError(409, self.store.create_items, [{"room": "sala", "name": "Sensor", "ha": ["d-porta"]}], "Ana")
-        self.poe({"ha": ["d-porta", "d-luz"]})
+        self.put({"ha": ["d-porta", "d-luz"]})
         self.assertEqual(self.item(self.it["id"])["ha"], ["d-porta", "d-luz"], "o próprio item não conta")
 
     def test_trazer_com_a_marca_o_modelo_e_a_pilha(self):
-        novo = self.store.create_items([{"room": "sala", "name": "Sensor da porta", "brand": "Marca X", "model": "PX1", "cat": "eletronicos",
+        new_item = self.store.create_items([{"room": "sala", "name": "Sensor da porta", "brand": "Marca X", "model": "PX1", "cat": "eletronicos",
                                          "ha": ["d-porta"], "pilha": {"tipo": "CR2032", "n": 1}, "source": "aparelhos"}], "Ana")[0]
-        self.assertEqual((novo["ha"], novo["pilha"], novo["source"]), (["d-porta"], {"tipo": "CR2032", "n": 1}, "aparelhos"))
-        self.assertEqual((novo["brand"], novo["model"]), ("Marca X", "PX1"))
+        self.assertEqual((new_item["ha"], new_item["pilha"], new_item["source"]), (["d-porta"], {"tipo": "CR2032", "n": 1}, "aparelhos"))
+        self.assertEqual((new_item["brand"], new_item["model"]), ("Marca X", "PX1"))
 
     def test_um_consumivel_nao_tem(self):
         self.store.settings["consumiveis"] = True
         area = self.store.create_room({"kind": "consumiveis"})
         c = self.store.create_items([{"room": area["id"], "name": "Pilhas", "pilha": "AA", "ha": ["d-luz"]}], "Ana")[0]
         self.assertFalse({"pilha", "ha"} & set(c))
-        self.poe({"pilha": "AA", "ha": ["d-luz"]}, c)
+        self.put({"pilha": "AA", "ha": ["d-luz"]}, c)
         self.assertFalse({"pilha", "ha"} & set(self.item(c["id"])))
-        self.poe({"pilha": "AA", "ha": ["d-luz"]})
-        self.poe({"room": area["id"]})
+        self.put({"pilha": "AA", "ha": ["d-luz"]})
+        self.put({"room": area["id"]})
         self.assertFalse({"pilha", "ha"} & set(self.item(self.it["id"])), "o item que vira consumível perde os dois")
 
     def test_do_arquivo(self):
-        ligados = set()
+        enabled = set()
         a, b = {"ha": ["d1", 3], "pilha": {"tipo": "aa", "n": 2}}, {"ha": ["d1"], "pilha": 7}
-        S._aparelho_do_arquivo(a, ligados), S._aparelho_do_arquivo(b, ligados)
+        S._file_device(a, enabled), S._file_device(b, enabled)
         self.assertEqual((a, b), ({"ha": ["d1"], "pilha": {"tipo": "AA", "n": 2}}, {}))
 
     def test_juntar_leva_os_dois(self):
-        self.poe({"ha": ["d-tv1"]})
-        self.poe({"ha": ["d-luz"], "pilha": "AA"}, self.outro)
-        novo, campos = merge_rules.junta(self.item(self.it["id"]), [self.item(self.outro["id"])])[:2]
-        self.assertEqual((novo.get("ha"), novo.get("pilha")), (["d-tv1", "d-luz"], {"tipo": "AA", "n": 1}))
-        self.assertTrue({"a pilha", "o aparelho do Home Assistant"} <= set(campos["campos"]), campos)
+        self.put({"ha": ["d-tv1"]})
+        self.put({"ha": ["d-luz"], "pilha": "AA"}, self.other)
+        new_item, fields = merge_rules.merge(self.item(self.it["id"]), [self.item(self.other["id"])])[:2]
+        self.assertEqual((new_item.get("ha"), new_item.get("pilha")), (["d-tv1", "d-luz"], {"tipo": "AA", "n": 1}))
+        self.assertTrue({"a pilha", "o aparelho do Home Assistant"} <= set(fields["campos"]), fields)
 
 
-class AsRotas(Base):
+class TheRoutes(Base):
     def test_a_janela(self):
-        self.poe({"ha": ["d-porta"]})
-        v = {a["nome"]: a for a in self.rota(S.r_aparelhos)["aparelhos"]}
+        self.put({"ha": ["d-porta"]})
+        v = {a["nome"]: a for a in self.route(S.r_devices)["aparelhos"]}
         self.assertEqual((v["Sensor da porta"]["item"], v["Sensor da porta"]["comodo"]), (self.it["id"], "sala"))
         self.assertEqual((v["Lâmpada"]["item"], v["Lâmpada"]["comodo"], v["Lâmpada"]["area"]), ("", "", "Garagem"))
         self.assertFalse({"sensores", "bateria"} & set(v["Lâmpada"]))
 
     def test_desligada_ou_sem_o_home_assistant(self):
         self.store.settings["aparelhos"] = False
-        self.assertApiError(409, S.r_aparelhos, mock.Mock(), {}, msg_part="Integrações")
-        self.assertEqual((self.rota(S.r_pilhas), S.pilhas_de_comprar()), ({"pilhas": []}, []))
+        self.assertApiError(409, S.r_devices, mock.Mock(), {}, msg_part="Integrações")
+        self.assertEqual((self.route(S.r_batteries), S.batteries_to_buy()), ({"pilhas": []}, []))
         self.store.settings["aparelhos"] = True
-        self.poe({"ha": ["d-porta"]})
+        self.put({"ha": ["d-porta"]})
         with mock.patch.object(S, "ha_ws", side_effect=S.ApiError(502, "caiu")):
-            self.assertApiError(502, S.r_aparelhos, mock.Mock(), {}, msg_part="Tente de novo")
-            self.assertEqual(self.rota(S.r_pilhas), {"pilhas": []}, "o Agora fica sem o cartão, sem erro")
+            self.assertApiError(502, S.r_devices, mock.Mock(), {}, msg_part="Tente de novo")
+            self.assertEqual(self.route(S.r_batteries), {"pilhas": []}, "o Agora fica sem o cartão, sem erro")
         with mock.patch.object(S, "SUPERVISOR_TOKEN", ""):
-            self.assertApiError(503, S.r_aparelhos, mock.Mock(), {})
+            self.assertApiError(503, S.r_devices, mock.Mock(), {})
 
     def test_as_fracas(self):
-        self.assertEqual(self.rota(S.r_pilhas), {"pilhas": []}, "sem item associado, nada")
-        self.poe({"ha": ["d-porta"]})
-        self.assertEqual(self.rota(S.r_pilhas)["pilhas"], [{"id": self.it["id"], "valor": "12%", "pilha": "2 CR2032", "compra": {"id": "pilha:cr2032", "name": "Pilha CR2032"}}],
+        self.assertEqual(self.route(S.r_batteries), {"pilhas": []}, "sem item associado, nada")
+        self.put({"ha": ["d-porta"]})
+        self.assertEqual(self.route(S.r_batteries)["pilhas"], [{"id": self.it["id"], "valor": "12%", "pilha": "2 CR2032", "compra": {"id": "pilha:cr2032", "name": "Pilha CR2032"}}],
                          "sem a pilha no item, a do Battery Notes")
-        self.poe({"pilha": "CR2450"})
-        self.assertEqual(self.rota(S.r_pilhas)["pilhas"][0]["pilha"], "CR2450", "a do item manda")
-        self.poe({"pilha": "Recarregável"})
-        self.assertEqual(self.rota(S.r_pilhas)["pilhas"], [], "não há o que comprar")
-        self.poe({"pilha": None})
-        self.bateria(21)
-        self.assertEqual(self.rota(S.r_pilhas)["pilhas"], [], "acima de 20% não é fraca")
-        self.poe({"ha": ["d-cel"], "pilha": "AA"}, self.outro)
-        self.bateria(20)
-        self.assertEqual([(p["id"], p["valor"]) for p in self.rota(S.r_pilhas)["pilhas"]], [(self.outro["id"], "fraca"), (self.it["id"], "20%")], "a mais fraca antes")
+        self.put({"pilha": "CR2450"})
+        self.assertEqual(self.route(S.r_batteries)["pilhas"][0]["pilha"], "CR2450", "a do item manda")
+        self.put({"pilha": "Recarregável"})
+        self.assertEqual(self.route(S.r_batteries)["pilhas"], [], "não há o que comprar")
+        self.put({"pilha": None})
+        self.battery(21)
+        self.assertEqual(self.route(S.r_batteries)["pilhas"], [], "acima de 20% não é fraca")
+        self.put({"ha": ["d-cel"], "pilha": "AA"}, self.other)
+        self.battery(20)
+        self.assertEqual([(p["id"], p["valor"]) for p in self.route(S.r_batteries)["pilhas"]], [(self.other["id"], "fraca"), (self.it["id"], "20%")], "a mais fraca antes")
 
     def test_le_uma_vez_por_vez(self):
-        self.poe({"ha": ["d-porta"]})
+        self.put({"ha": ["d-porta"]})
         with mock.patch.object(S, "ha_ws", wraps=S.ha_ws) as ws:
-            S.aparelhos_ler(), S.aparelhos_ler()
+            S.read_devices(), S.read_devices()
             self.assertEqual(ws.call_count, 3, "a segunda vem da memória")
-            S.aparelhos_ler(novo=True)
+            S.read_devices(new_item=True)
             self.assertEqual(ws.call_count, 6, "a janela lê de novo")
 
     def test_a_lista_de_compras(self):
-        self.poe({"ha": ["d-porta"], "pilha": "CR2032"})
+        self.put({"ha": ["d-porta"], "pilha": "CR2032"})
         with mock.patch.object(S, "economia_on", return_value=True):
-            self.assertEqual(S.economia_consumivel("pilha:cr2032"), {"id": "pilha:cr2032", "name": "Pilha CR2032"})
-            self.assertApiError(404, S.economia_consumivel, "pilha:aa")
+            self.assertEqual(S.economia_consumable("pilha:cr2032"), {"id": "pilha:cr2032", "name": "Pilha CR2032"})
+            self.assertApiError(404, S.economia_consumable, "pilha:aa")
         with mock.patch.object(S, "economia_on", return_value=False):
-            self.assertApiError(404, S.economia_consumivel, "pilha:cr2032")
-        self.assertIn({"id": "pilha:cr2032", "name": "Pilha CR2032"}, S.consumiveis_em_uso())
+            self.assertApiError(404, S.economia_consumable, "pilha:cr2032")
+        self.assertIn({"id": "pilha:cr2032", "name": "Pilha CR2032"}, S.consumables_in_use())
 
 
-class AsFerramentas(Base):
-    def chama(self, nome, args=None, quem=ANA):
-        return F.chamar(nome, args or {}, quem)
+class TheTools(Base):
+    def calls(self, name, args=None, who=ANA):
+        return F.call_fn(name, args or {}, who)
 
     def test_pilhas(self):
-        self.poe({"ha": ["d-luz"], "pilha": "AA"}, self.outro)
-        v = json.loads(self.chama("pilhas"))["aparelhos"]
+        self.put({"ha": ["d-luz"], "pilha": "AA"}, self.other)
+        v = json.loads(self.calls("pilhas"))["aparelhos"]
         self.assertEqual(v[0], {"nome": "Sensor da porta", "comodo": "Sala de estar", "pilha": "2 CR2032", "bateria": "12%", "fraca": True, "sensores": ["sensor.porta_bateria"]},
                          "um aparelho sem item, com a do Battery Notes")
-        self.assertEqual((v[1]["id"], v[1]["pilha"], "bateria" in v[1]), (self.outro["id"], "AA", False))
+        self.assertEqual((v[1]["id"], v[1]["pilha"], "bateria" in v[1]), (self.other["id"], "AA", False))
 
     def test_editar_e_ver(self):
-        self.chama("editar_item", {"id": self.it["id"], "pilha": "2 AAA"})
+        self.calls("editar_item", {"id": self.it["id"], "pilha": "2 AAA"})
         self.assertEqual(self.item(self.it["id"])["pilha"], {"tipo": "AAA", "n": 2})
-        self.assertEqual(json.loads(self.chama("ver_item", {"id": self.it["id"]}))["pilha"], "2 AAA")
-        self.chama("editar_item", {"id": self.it["id"], "pilha": ""})
+        self.assertEqual(json.loads(self.calls("ver_item", {"id": self.it["id"]}))["pilha"], "2 AAA")
+        self.calls("editar_item", {"id": self.it["id"], "pilha": ""})
         self.assertNotIn("pilha", self.item(self.it["id"]))
 
     def test_desligada_some_da_lista(self):
-        nomes = lambda: {f["nome"] for f in definitions.lista(so_ligadas=True)}  # noqa: E731
-        self.assertIn("pilhas", nomes())
+        names = lambda: {f["nome"] for f in definitions.item_list(only_enabled=True)}  # noqa: E731
+        self.assertIn("pilhas", names())
         self.store.settings["aparelhos"] = False
-        self.assertNotIn("pilhas", nomes())
-        self.assertRaises(values.ErroFerramenta, self.chama, "pilhas")
+        self.assertNotIn("pilhas", names())
+        self.assertRaises(values.ToolError, self.calls, "pilhas")
 
     def test_ligar_pelo_correria(self):
-        self.chama("mudar_opcoes", {"aparelhos_do_home_assistant": False})
+        self.calls("mudar_opcoes", {"aparelhos_do_home_assistant": False})
         self.assertIs(self.store.settings["aparelhos"], False)
 
 

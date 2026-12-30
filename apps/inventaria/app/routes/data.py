@@ -22,16 +22,16 @@ def r_tables_refresh(h, query):
 
 
 def r_export(h, kind, query):
-    backup.exigir_dados()
+    backup.require_data()
     day = datetime.now().strftime("%Y-%m-%d")
     if kind == "csv":
         body = backup.export_csv_bytes()
         return h.send_bytes(200, body, "text/csv; charset=utf-8",
                             {"Content-Disposition": f'attachment; filename="inventario-{day}.csv"', "Cache-Control": "no-store"})
     if kind == "db":  # Uma cópia do banco, para consultar em outro programa
-        h.so_quem_administra("/api/export.db")
+        h.admins_only("/api/export.db")
         try:
-            return h.send_bytes(200, store.BANCO.baixar(), "application/vnd.sqlite3",
+            return h.send_bytes(200, store.DATABASE.download(), "application/vnd.sqlite3",
                                 {"Content-Disposition": f'attachment; filename="inventaria-{day}.db"', "Cache-Control": "no-store"})
         except ValueError as e:
             raise settings.ApiError(409, str(e)) from None
@@ -50,13 +50,13 @@ def r_export(h, kind, query):
     return None
 
 
-def r_novidades(h, query):
+def r_news(h, query):
     """Sobre › Novidades da versão: a que está rodando e as cinco de antes."""
-    h.send_json({"versoes": settings.NOVIDADES_VERSAO})
+    h.send_json({"versoes": settings.NEWS_ITEMS_VERSION})
 
 
 def r_backups(h, query):
-    h.send_json({"backups": backup.backups_list(avisa=True), "dir": "share/inventario", "available": backup.share_available(), **({"sem_espaco": True} if backup.sem_espaco() else {})})
+    h.send_json({"backups": backup.backups_list(notifies=True), "dir": "share/inventario", "available": backup.share_available(), **({"sem_espaco": True} if backup.without_space() else {})})
 
 
 def r_backup_create(h, query):
@@ -66,9 +66,9 @@ def r_backup_create(h, query):
 
 def r_backup_restore(h, query):
     body = h.read_body()
-    antes = backup.partes_de(store.STORE.data)
+    before = backup.parts_of(store.STORE.data)
     safety = restore.restore_backup(body.get("name"))
-    h.send_json(backup.com_ligou({"ok": True, "safety": safety, "rev": store.STORE.data["rev"]}, antes))
+    h.send_json(backup.with_enabled({"ok": True, "safety": safety, "rev": store.STORE.data["rev"]}, before))
 
 
 def r_import(h, query):
@@ -76,7 +76,7 @@ def r_import(h, query):
     data = store.STORE.check_inventory(body.get("data"))
     backup.safety_backup("antes-de-importar")
     store.STORE.replace_all(data, "import")
-    h.send_json(backup.com_ligou({"ok": True, "rev": store.STORE.data["rev"]}))
+    h.send_json(backup.with_enabled({"ok": True, "rev": store.STORE.data["rev"]}))
 
 
 def r_upload_start(h, query):
@@ -86,9 +86,9 @@ def r_upload_start(h, query):
     except (TypeError, ValueError):
         size = 0
     if size > restore.UPLOAD_MAX:
-        raise settings.ApiError(400, restore.GRANDE_IMPORTAR)
+        raise settings.ApiError(400, restore.BIG_IMPORT)
     if size <= 0:  # Um arquivo vazio
-        raise settings.ApiError(400, restore.INCOMPLETO)
+        raise settings.ApiError(400, restore.INCOMPLETE)
     restore.cleanup_uploads()
     uid = secrets.token_hex(8)
     part, meta = restore.upload_paths(uid)
@@ -134,7 +134,7 @@ def r_upload_restore(h, uid, query):
     with store.STORE.lock:
         out = {"ok": True, "rev": store.STORE.data["rev"], "items": len(store.STORE.data["items"]), "rooms": len(store.STORE.data["rooms"]),
                "safety": safety, "photosAdded": added, "replaced": replaced}
-    h.send_json(backup.com_ligou(out) if replaced else out)
+    h.send_json(backup.with_enabled(out) if replaced else out)
 
 
 def r_upload_info(h, uid, query):
@@ -164,32 +164,32 @@ def r_erase(h, query):
         raise settings.ApiError(400, "Confirme para apagar tudo.")
     with store.STORE.lock:
         store.STORE.snapshot_if_due(force=True, reason="erase")
-        uso = store.STORE.anexos_em_uso()
-        store.STORE._marca_tudo()  # os números de agora não voltam (o ResolvIA e as novidades ligam pelo id do item)
+        usage = store.STORE.attachments_in_use()
+        store.STORE._mark_all()  # os números de agora não voltam (o ResolvIA e as novidades ligam pelo id do item)
         store.STORE.data["rooms"] = []
         store.STORE.data["items"] = []
         store.STORE.data.pop("sold", None)
         store.STORE.data.pop("odiados", None)
         store.STORE.data.pop("amados", None)
         store.STORE.data.pop("lentNames", None)
-        store.STORE.save(novo=True)
-        store.STORE.apagados.zerar()
-        with economia._COMPRAS_ECO_TRAVA:
-            files.write_json_atomic(integrations_apps.COMPRAS_ECO_ARQ, {})
-        with resolvia._LIGAR_TRAVA:  # A ligação que esperava o ResolvIA era com um item que não existe mais
-            files.write_json_atomic(resolvia.LIGAR_ARQ, [])
-        services_attachments.anexos_soltos(None, uso)  # Contam 30 dias de hoje: a versão de antes pode voltar
+        store.STORE.save(new_item=True)
+        store.STORE.deleted.reset()
+        with economia._ECO_SHOPPING_LOCK:
+            files.write_json_atomic(integrations_apps.ECO_SHOPPING_FILE, {})
+        with resolvia._LINK_LOCK:  # A ligação que esperava o ResolvIA era com um item que não existe mais
+            files.write_json_atomic(resolvia.LINK_FILE, [])
+        services_attachments.loose_attachments(None, usage)  # Contam 30 dias de hoje: a versão de antes pode voltar
         rev = store.STORE.data["rev"]
     settings.log.info("Começar do zero: cômodos e itens apagados (a versão de antes ficou em Versões anteriores)")
     h.send_json({"ok": True, "rev": rev})
 
 
-def r_apagados(h, query):
-    h.send_json({"apagados": deleted.apagados_lista()})
+def r_deleted(h, query):
+    h.send_json({"apagados": deleted.deleted_list()})
 
 
-def r_apagados_volta(h, query):
-    h.send_json(deleted.trazer_de_volta(h.read_body().get("id")))
+def r_deleted_restore(h, query):
+    h.send_json(deleted.bring_back(h.read_body().get("id")))
 
 
 def r_history_restore(h, query):
@@ -202,6 +202,6 @@ def r_history_restore(h, query):
         raise settings.ApiError(400, "Esta versão está corrompida. Escolha outra.") from None
     if data is None:
         raise settings.ApiError(404, "Versão não encontrada.")
-    antes = backup.partes_de(store.STORE.data)
+    before = backup.parts_of(store.STORE.data)
     store.STORE.replace_all(data)
-    h.send_json(backup.com_ligou({"ok": True, "rev": store.STORE.data["rev"]}, antes))
+    h.send_json(backup.with_enabled({"ok": True, "rev": store.STORE.data["rev"]}, before))

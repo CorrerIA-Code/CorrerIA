@@ -1,20 +1,20 @@
 // Pure helpers shared by the CronologIA screens.
 import { CAL_AUTO } from "../../../rootfs/app/helpers/colors.js";
-import { rruleDe } from "../../../rootfs/app/services/kinds.js";
-import { noDiaCerto, diaDoFim, fimDoMesTexto } from "../../../rootfs/app/helpers/recurrence.js";
-import { SEM_CONEXAO } from "../shared/phrases.js";
+import { rruleOf } from "../../../rootfs/app/services/kinds.js";
+import { onRightDay, endDay, monthEndText } from "../../../rootfs/app/helpers/recurrence.js";
+import { NO_CONNECTION } from "../shared/phrases.js";
 import { PALETTE, hexToRgba, pad, ymd, hm, fromYmd } from "../shared/basics.js";
-export { tempoDoAviso, daquiA, PALETTE, hexToRgba, fold, foldKeepLength, alturaDentro, clip, ymd, hm, fromYmd, greeting, prepareImage } from "../shared/basics.js";
-export { SEM_CONEXAO } from "../shared/phrases.js";
+export { noticeTime, inTime, PALETTE, hexToRgba, fold, foldKeepLength, visibleHeight, clip, ymd, hm, fromYmd, greeting, prepareImage } from "../shared/basics.js";
+export { NO_CONNECTION } from "../shared/phrases.js";
 /** Ninguém respondeu (a conexão, a demora): não foi uma recusa, e pode ter entrado. */
-export const semResposta = (err) => err instanceof TypeError || ["ha_fora", "disconnected", "timeout", "ha_error"].includes(err.code);
+export const noResponse = (err) => err instanceof TypeError || ["ha_fora", "disconnected", "timeout", "ha_error"].includes(err.code);
 /**
  * O aviso do que não deu certo: o quê e o porquê («Não consegui salvar: esse calendário não deixa mudar eventos»). Sem a conexão, só a frase da
  * família; o porquê que já diz para tentar de novo também vai sozinho, e o da mudança que o app ainda vai terminar também: não é «não consegui».
  */
-export function naoDeu(oQue, err) {
-  const porque = err instanceof TypeError || ["ha_fora", "disconnected"].includes(err.code) ? SEM_CONEXAO : err.message;
-  return err.code === "termina" || /tente de novo\.$/i.test(porque) ? porque : `${oQue}: ${porque}`;
+export function failedMsg(whatItIs, err) {
+  const why = err instanceof TypeError || ["ha_fora", "disconnected"].includes(err.code) ? NO_CONNECTION : err.message;
+  return err.code === "termina" || /tente de novo\.$/i.test(why) ? why : `${whatItIs}: ${why}`;
 }
 // Calendars without a chosen color get these, in order (from helpers/colors.js, the same order on the server, which gives a person the color of their
 // calendar)
@@ -60,14 +60,14 @@ export const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
  * O campo de número: um campo de texto com inputmode="numeric"; o que não é número sai ao digitar (negativo: aceita o menos na frente). Devolve o
  * que ficou.
  */
-export const soNumero = (e, negativo = false) => {
+export const numberOnly = (e, negative = false) => {
   const t = e.target.value;
-  const v = (negativo && t.trim().startsWith("-") ? "-" : "") + t.replace(/\D/g, "");
+  const v = (negative && t.trim().startsWith("-") ? "-" : "") + t.replace(/\D/g, "");
   if (v !== t) e.target.value = v;
   return v;
 };
 /** "o nome", "o nome e a data", "o nome, a data e o local". */
-export const comE = (l) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} e ${l.at(-1)}` : l[0] || "");
+export const withAnd = (l) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} e ${l.at(-1)}` : l[0] || "");
 export const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
 /** Splits text into plain parts and links (for descriptions). */
@@ -168,24 +168,24 @@ export const REPEATS = [
   { id: "YEARLY", label: "Todo ano" },
 ];
 /** O nome de uma delas no botão e ao lado do título fechado. */
-export const repeteNome = (id) => { const r = REPEATS.find((x) => x.id === id) || REPEATS[0]; return r.short || r.label; };
+export const repeatsName = (id) => { const r = REPEATS.find((x) => x.id === id) || REPEATS[0]; return r.short || r.label; };
 
 /** 1.219.0 (o Outro do Repete): a regra com o «a cada {n, unit}»; os dias da semana e o fim ficam quando a unidade é a mesma. */
-export function comCada(rrule, cada) {
-  const nova = rruleDe(cada);
-  const igual = freqOf(rrule) === freqOf(nova);
-  const resto = String(rrule || "").replace(/^RRULE:/, "").split(";").filter((x) => x && !/^(FREQ|INTERVAL)=/.test(x) && (igual || /^(UNTIL|COUNT)=/.test(x)));
-  return [nova, ...resto].join(";");
+export function withEach(rrule, each) {
+  const newOne = rruleOf(each);
+  const isEqual = freqOf(rrule) === freqOf(newOne);
+  const rest = String(rrule || "").replace(/^RRULE:/, "").split(";").filter((x) => x && !/^(FREQ|INTERVAL)=/.test(x) && (isEqual || /^(UNTIL|COUNT)=/.test(x)));
+  return [newOne, ...rest].join(";");
 }
 
 // A janela que abre uma vez de uma série guarda o dia do mês dela (diaMes) e a data em que abriu (abriuEm): sem trocar a data, a conta do dia 31
 // aberta em 28 de fevereiro continua do dia 31
-export const abriuNaVez = (rrule, date) => ({ diaMes: diaDoFim(rrule), abriuEm: date });
-export const diaDaSerie = (f) => (f.date === f.abriuEm && f.diaMes) || 0;
+export const openedInTurn = (rrule, date) => ({ diaMes: endDay(rrule), abriuEm: date });
+export const seriesDay = (f) => (f.date === f.abriuEm && f.diaMes) || 0;
 
 /** O que acontece nos meses (ou anos) sem o dia escolhido, para dizer embaixo do Repete; nos outros dias, "". */
-export function noMesCurto(freq, f) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(f.date || "") || !diaDoFim(noDiaCerto(`FREQ=${freq}`, f.date, diaDaSerie(f)))) return "";
+export function inShortMonth(freq, f) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(f.date || "") || !endDay(onRightDay(`FREQ=${freq}`, f.date, seriesDay(f)))) return "";
   return freq === "YEARLY" ? "Nos anos sem 29 de fevereiro, no dia 28." : "Nos meses curtos, no último dia.";
 }
 
@@ -206,12 +206,12 @@ export function rruleLabel(rrule) {
     const map = { SU: "dom", MO: "seg", TU: "ter", WE: "qua", TH: "qui", FR: "sex", SA: "sáb" };
     s += ` (${p.BYDAY.split(",").map((d) => map[d] || d).join(", ")})`;
   }
-  const fim = fimDoMesTexto(rrule); // «Todo mês, no último dia útil»
-  if (fim) s += `, ${fim}`;
+  const end = monthEndText(rrule); // «Todo mês, no último dia útil»
+  if (end) s += `, ${end}`;
   if (p.COUNT) s += `, ${plural(Number(p.COUNT), "vez", "vezes")}`;
   else if (p.UNTIL) {
     const m = /^(\d{4})(\d{2})(\d{2})/.exec(p.UNTIL);
-    if (m) s += `${fim ? "," : ""} até ${Number(m[3])}/${Number(m[2])}/${m[1]}`;
+    if (m) s += `${end ? "," : ""} até ${Number(m[3])}/${Number(m[2])}/${m[1]}`;
   }
   return s;
 }

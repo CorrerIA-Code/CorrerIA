@@ -3,79 +3,79 @@
 // inteira, e não de um dia (integrations/how-to.js): quando só ela muda, a agenda fica como está, e a janela não pergunta «só este dia?». Mixed into
 // <cronologia-app>.
 import { html, nothing } from "../../../vendor/lit-all.min.js";
-import { ComoSeFazMixin } from "../../shared/how-to.js";
-import { naoDeu } from "../../helpers/util.js";
-import { temComo } from "../../../../rootfs/app/services/kinds.js";
+import { HowToMixin } from "../../shared/how-to.js";
+import { failedMsg } from "../../helpers/util.js";
+import { isPossible } from "../../../../rootfs/app/services/kinds.js";
 
-const idDa = (f) => (f ? f.id : "");
+const comoId = (f) => (f ? f.id : "");
 
-export const ComoMixin = (Base) =>
-  class extends ComoSeFazMixin(Base) {
+export const HowMixin = (Base) =>
+  class extends HowToMixin(Base) {
     // o que o how-to.js espera de quem usa
     get hass() {
-      return { callWS: ({ lista }) => this.api.folhas(lista) };
+      return { callWS: ({ lista: itemList }) => this.api.folhas(itemList) };
     }
 
-    get _folhasTipo() {
+    get _sheetsKind() {
       return "cronologia/folhas/get";
     }
 
-    _abreNoHA(path) {
+    _openHAPath(path) {
       this._openInHA(path);
     }
 
     /** Uma vez, com a chave ligada (e ao voltar para o app): onde o MemorIA abre as folhas. */
-    _folhasVe(deNovo = false) {
-      if (!this._ready || !this._folhasOn() || (this._folhasViu && !deNovo)) return;
+    _sheetsSee(again = false) {
+      if (!this._ready || !this._sheetsOn() || (this._folhasViu && !again)) return;
       this._folhasViu = true;
-      this._loadFolhas();
+      this._loadSheets();
     }
 
     /** A folha de um item da agenda ({cal, uid}): {id, titulo}, ou null. */
-    _folhaDe(x) {
+    _sheetFor(x) {
       return (x.uid && (this._ix().folhas || {})[`${x.cal}|${x.uid}`]) || null;
     }
 
     /** O botão numa linha do Agora, embaixo do nome. */
-    _renderComoLinha(x) {
-      const b = this._renderComo(this._folhaDe(x));
+    _renderAsRow(x) {
+      const b = this._renderHow(this._sheetFor(x));
       return b === nothing ? nothing : html`<span class="como-linha">${b}</span>`;
     }
 
     /** O campo da janela, na rotina, na manutenção e no remédio. */
-    _renderFolhaForm(f) {
-      return temComo(f.kind) && (f.mode === "add" || f.uid) ? this._renderFolhaField(f) : nothing;
+    _renderSheetForm(f) {
+      return isPossible(f.kind) && (f.mode === "add" || f.uid) ? this._renderSheetField(f) : nothing;
     }
 
     /** O campo ao abrir a janela; ao Editar, a de antes também, para saber se mudou. */
-    _folhaForm(ev = null) {
-      const folha = ev ? this._folhaDe(ev) : null;
+    _sheetForm(ev = null) {
+      const sheet = ev ? this._sheetFor(ev) : null;
       // a lista de novo a cada janela: a folha pode ter acabado de ser escrita no MemorIA
-      if (!folha && this._folhasOn() && this._folhas && this._folhas.folhas) this._loadFolhas(true);
-      return { folha, folhaEra: folha };
+      if (!sheet && this._sheetsOn() && this._folhas && this._folhas.folhas) this._loadSheets(true);
+      return { folha: sheet, folhaEra: sheet };
     }
 
     /** O que o Salvar manda: {folha} (null tira), ou {} quando ela não mudou. */
-    _folhaDoForm(f) {
-      return idDa(f.folha) === idDa(f.folhaEra) ? {} : { folha: f.folha || null };
+    _formSheet(f) {
+      return comoId(f.folha) === comoId(f.folhaEra) ? {} : { folha: f.folha || null };
     }
 
     /** Na janela do Editar, só ela mudou (ou ela e o Tenho em casa do remédio). */
-    _soFolha(f) {
-      const g = this._guarda;
-      if (f.mode !== "edit" || !("folha" in this._folhaDoForm(f)) || !g || g.sheet !== "form") return false;
-      const era = JSON.parse(g.sinal);
-      const fora = ["folha", "tem", "sai"];
-      return g.chaves.every((k, i) => fora.includes(k) || JSON.stringify([f[k]]) === JSON.stringify([era[i]]));
+    _sheetOnly(f) {
+      const g = this._stores;
+      if (f.mode !== "edit" || !("folha" in this._formSheet(f)) || !g || g.sheet !== "form") return false;
+      const was = JSON.parse(g.sinal);
+      const outside = ["folha", "tem", "sai"];
+      return g.chaves.every((k, i) => outside.includes(k) || JSON.stringify([f[k]]) === JSON.stringify([was[i]]));
     }
 
     /** "" quando gravou, ou a frase do erro. */
-    async _saveFolhaFromForm(f) {
+    async _saveSheetFromForm(f) {
       try {
         await this.api.folhaGuarda(f.origCal, f.uid, f.folha);
         return "";
       } catch (err) {
-        return naoDeu("Não consegui salvar", err);
+        return failedMsg("Não consegui salvar", err);
       }
     }
   };

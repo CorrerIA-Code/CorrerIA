@@ -7,35 +7,35 @@ import settings
 from shared import safe_files
 
 
-def ler_json(path, padrao=None):
+def read_json(path, default_value=None):
     doc = documents._doc(path)
     if doc:
-        return documents._ler_do_banco(doc, path, padrao)
+        return documents._read_from_database(doc, path, default_value)
     try:
         with open(path, encoding="utf-8") as f:
             return json.load(f)
     except FileNotFoundError:
-        return padrao
+        return default_value
     except ValueError as e:
-        if path == settings.SEGREDOS:
-            config._guardar_ruim(path, f"não abriu ({e})")  # A gravação seguinte põe outro por cima; a cópia dele fica ao lado
-        return padrao
+        if path == settings.SECRETS:
+            config._store_bad(path, f"não abriu ({e})")  # A gravação seguinte põe outro por cima; a cópia dele fica ao lado
+        return default_value
 
 
-def json_bytes(dado, indent=None):
+def json_bytes(datum, indent=None):
     """O JSON em UTF-8. Sem as metades de emoji (um nome que a página cortou no meio de um): elas não têm UTF-8, e com uma na lista nada
     mais seria gravado."""
-    return json.dumps(dado, ensure_ascii=False, indent=indent).encode("utf-8", "ignore")
+    return json.dumps(datum, ensure_ascii=False, indent=indent).encode("utf-8", "ignore")
 
 
-def gravar_json(path, dado, modo=None):
+def write_json(path, datum, mode=None):
     doc = documents._doc(path)
     if doc:
-        documents._gravar_no_banco(doc, documents._limpo(dado))
+        documents._write_to_database(doc, documents._cleaned(datum))
     else:
-        safe_files.gravar(path, json_bytes(dado, 2), modo)
-    if path == settings.OFERTAS:  # O preço de hoje de cada item da lista entra no histórico de preços
+        safe_files.write(path, json_bytes(datum, 2), mode)
+    if path == settings.OFFERS:  # O preço de hoje de cada item da lista entra no histórico de preços
         try:
-            price_history.anotar_precos(of=dado)
+            price_history.note_prices(of=datum)
         except Exception as e:  # o histórico nunca atrapalha a busca
             settings.log(f"histórico de preços: {e}")

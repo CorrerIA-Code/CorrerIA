@@ -3,7 +3,7 @@ import { arr } from "../core/boot.js";
 import * as icons from "../shared/icon-set.js";
 import { desenhoSvg, html } from "../shared/lit.js";
 
-export function pessoasDe(v){ return arr(v).filter(function(x, i, a){ return /^person\.[a-z0-9_]+$/.test(x) && a.indexOf(x) === i; }); }
+export function peopleOf(v){ return arr(v).filter(function(x, i, a){ return /^person\.[a-z0-9_]+$/.test(x) && a.indexOf(x) === i; }); }
 // O desenho do ícone (o miolo do <svg>) de cada escolha em botões
 export var IC_PICK = {cal:desenhoSvg(icons.CALENDAR), nunca:desenhoSvg(icons.X),
   comb:desenhoSvg(icons.FUEL),
@@ -32,5 +32,5 @@ export var IC_TAG = {skincare:desenhoSvg(icons.DROPLET),
   geriatrico:desenhoSvg(icons.DIAPER)};
 // o desenho que a página já traz noutro lugar (o do título, o da linha do Mais)
 export function cloneIcon(el){ return el ? Array.from(el.children, function(x){ return x.cloneNode(true); }) : ''; }
-export function icPick(d){  // O emoji de uma lista entra no lugar do ícone (o icLista)
+export function icPick(d){  // O emoji de uma lista entra no lugar do ícone (o icList)
   return !d ? '' : typeof d !== 'string' ? html`<svg class="pick-ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>` : html`<span class="pick-em" aria-hidden="true">${d}</span>`; }

@@ -3,20 +3,20 @@ import { CameraBase } from "../shared/camera.js";
 
 export const CameraMixin = (Base) =>
   class extends CameraBase(Base) {
-    get _camTexto() {
+    get _camText() {
       return ["foto", "fotos", "Enquadre o convite ou o cartão e toque no botão"];
     }
 
-    _camDoNovo() {
-      return this._traz() && (this._janela || (history.state && history.state.rvCam));
+    _camAgain() {
+      return this._brings() && (this._dialog || (history.state && history.state.rvCam));
     }
 
-    _camDaqui() {
-      return this._traz() || (this._sheet === "import" && !this._parentSheet);
+    _camFromHere() {
+      return this._brings() || (this._sheet === "import" && !this._parentSheet);
     }
 
-    _abreIA(como) {
-      return como === "daqui" ? this._importDaqui() : this._openImport("pick");
+    _openIA(how) {
+      return how === "daqui" ? this._importFromHere() : this._openImport("pick");
     }
 
     /**
@@ -25,7 +25,7 @@ export const CameraMixin = (Base) =>
      * Conversa along (the photo was lost with it).
      */
     _camEntry(chat) {
-      if (this._janela) return; // The window of the CorrerIA puts no entries (the X of the camera closes it)
+      if (this._dialog) return; // The window of the CorrerIA puts no entries (the X of the camera closes it)
       try {
         const st = history.state || {};
         if (chat && st.rvOver) {

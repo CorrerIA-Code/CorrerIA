@@ -1,7 +1,7 @@
 // Exportar os eventos (.ics) e as janelas de quem não acha o calendário. Mixed into <cronologia-app>.
 import { html, nothing } from "../../../vendor/lit-all.min.js";
-import { outroBotao, datasLinha, datasTexto } from "../now/other-number.js";
-import { corCal } from "../family/calendar-owners.js";
+import { otherButton, datesLine, datesText } from "../now/other-number.js";
+import { calColor } from "../family/calendar-owners.js";
 import { ymd, fromYmd, startOfDay, addDays, addMonths, isoLocal } from "../../helpers/util.js";
 import { icon } from "../../core/keys.js";
 
@@ -10,8 +10,8 @@ export const ExportScreen = (Base) => class extends Base {
     this._openSheet("export", { cals: this._visible().map((c) => c.id), range: "12m" });
   }
 
-  _exportRange(range, { de, ate } = {}) {
-    if (range === "outro") return [fromYmd(de), addDays(fromYmd(ate), 1)];
+  _exportRange(range, { de: src, ate: until } = {}) {
+    if (range === "outro") return [fromYmd(src), addDays(fromYmd(until), 1)];
     const t = startOfDay(new Date());
     if (range === "3m") return [t, addMonths(t, 3)];
     if (range === "year") return [addMonths(t, -12), addMonths(t, 12)];
@@ -21,7 +21,7 @@ export const ExportScreen = (Base) => class extends Base {
   _renderExportSheet() {
     const f = this._form;
     const cals = this._cals();
-    const outro = f.range === "outro";
+    const other = f.range === "outro";
     const [a, b] = this._exportRange(f.range, f);
     const url = f.cals.length ? this.api.exportUrl({ calendars: f.cals, start: isoLocal(a), end: isoLocal(b) }) : null;
     const toggle = (id) => this._setForm({ cals: f.cals.includes(id) ? f.cals.filter((x) => x !== id) : [...f.cals, id] });
@@ -29,7 +29,7 @@ export const ExportScreen = (Base) => class extends Base {
       ${this._sheetHead("Exportar agenda")}
       <div class="field">
         <span class="flabel">Calendários</span>
-        <div class="chip-row">${cals.map((c) => html`<button class="pick list ${f.cals.includes(c.id) ? "on" : ""}" style=${corCal(this, c)} @click=${() => toggle(c.id)}><span class="dot"></span><span>${this._calLabel(c)}</span></button>`)}</div>
+        <div class="chip-row">${cals.map((c) => html`<button class="pick list ${f.cals.includes(c.id) ? "on" : ""}" style=${calColor(this, c)} @click=${() => toggle(c.id)}><span class="dot"></span><span>${this._calLabel(c)}</span></button>`)}</div>
       </div>
       <div class="field">
         <span class="flabel">Período</span>
@@ -40,9 +40,9 @@ export const ExportScreen = (Base) => class extends Base {
             ["year", "Do ano passado ao ano que vem"],
           ].map(([k, label]) => html`<button class="pick ${f.range === k ? "on" : ""}" @click=${() => this._setForm({ range: k })}>${icon("calendar-range")}<span>${label}</span></button>`)}
           ${/* O Outro abre com as datas do que estava marcado */ ""}
-          ${outroBotao({ on: outro, dito: outro ? datasTexto(f.de, f.ate) : "", abre: () => !outro && this._setForm({ range: "outro", de: ymd(a), ate: ymd(addDays(b, -1)) }) })}
+          ${otherButton({ on: other, dito: other ? datesText(f.de, f.ate) : "", abre: () => !other && this._setForm({ range: "outro", de: ymd(a), ate: ymd(addDays(b, -1)) }) })}
         </div>
-        ${outro ? datasLinha({ de: f.de, ate: f.ate, max: 730, limite: "Até 2 anos por vez.", semana: this._app("week_start", 1), bid: "exp", muda: (d) => this._setForm(d) }) : nothing}
+        ${other ? datesLine({ de: f.de, ate: f.ate, max: 730, limite: "Até 2 anos por vez.", semana: this._app("week_start", 1), bid: "exp", muda: (d) => this._setForm(d) }) : nothing}
       </div>
       <p class="sheet-note">O que se repete vai uma vez só, com a repetição. Abre no Google Agenda, no Outlook e no iPhone.</p>
       <div class="sheet-actions">

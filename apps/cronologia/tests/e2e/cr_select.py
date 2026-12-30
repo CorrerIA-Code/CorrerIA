@@ -18,10 +18,10 @@ data = f"{SP}/crsel-data"; shutil.rmtree(data, ignore_errors=True); os.makedirs(
 procs = [subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)]
 time.sleep(0.6)
 env = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-with open(f"{data}/app.log", "w") as saida:
-    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=saida, stderr=subprocess.STDOUT)); time.sleep(1.3)
+with open(f"{data}/app.log", "w") as exit_:
+    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=exit_, stderr=subprocess.STDOUT)); time.sleep(1.3)
 
-FORA = """(root) => { const W = innerWidth, ruins = [];
+OUT_MARK = """(root) => { const W = innerWidth, ruins = [];
   for (const e of root.shadowRoot.querySelectorAll('.sel-bar *, .res-head *, .cat-row')) { const r = e.getBoundingClientRect();
     if (r.width && (r.right > W + 1 || r.left < -1)) ruins.push(e.className || e.tagName); }
   return ruins.slice(0, 4); }"""
@@ -37,7 +37,7 @@ async def main():
         a = A.locator("cronologia-app")
         await a.locator(".tab", has_text="Mais").click(); await A.wait_for_timeout(300)
         await open_more(a, "Rotinas"); await A.wait_for_timeout(800)
-        rot = a.locator("#cat-rotina .cat-row")
+        label_text = a.locator("#cat-rotina .cat-row")
         check(await a.locator(".sel-start").is_visible(), "o Selecionar acima das seções")
         await a.locator(".sel-start").click(); await A.wait_for_timeout(300)
         check(await a.locator(".sel-head").count() == 1 and "Toque nos cadastros" in await a.locator(".sel-head").inner_text(), "selecionando: nada marcado ainda")
@@ -49,17 +49,17 @@ async def main():
               && r.querySelector('.sel-mark').getBoundingClientRect().left < r.querySelector('.tile').getBoundingClientRect().left)"""),
             "a marca na ponta esquerda, antes do ícone")
         check(await a.locator(".add-line", has_text="Nova rotina").count() == 0, "sem os Novo… enquanto seleciona")
-        await rot.filter(has_text="Regar as plantas").click(); await A.wait_for_timeout(200)
-        check(await rot.filter(has_text="Regar as plantas").get_attribute("aria-pressed") == "true", "o toque marca")
+        await label_text.filter(has_text="Regar as plantas").click(); await A.wait_for_timeout(200)
+        check(await label_text.filter(has_text="Regar as plantas").get_attribute("aria-pressed") == "true", "o toque marca")
         rem = a.locator("#cat-remedio .cat-row").first
         check(await rem.is_disabled(), "um tipo só: os remédios ficam de fora")
         await a.locator(".sel-head .text-btn", has_text="Todos").click(); await A.wait_for_timeout(200)
-        n_rot = await rot.count()
-        check(f"{n_rot} selecionados" in await a.locator(".sel-head").inner_text(), f"Todos marca as {n_rot} rotinas")
+        n_labels = await label_text.count()
+        check(f"{n_labels} selecionados" in await a.locator(".sel-head").inner_text(), f"Todos marca as {n_labels} rotinas")
         await a.locator(".sel-head .text-btn", has_text="Nenhum").click(); await A.wait_for_timeout(200)
         check(await a.locator(".cat-row.sel-on").count() == 0 and not await rem.is_disabled(), "Nenhum desmarca e solta o tipo")
         # Alterar duas rotinas: Quem faz e Pontos
-        await rot.filter(has_text="Regar as plantas").click(); await rot.filter(has_text="Lavar a louça").click(); await A.wait_for_timeout(200)
+        await label_text.filter(has_text="Regar as plantas").click(); await label_text.filter(has_text="Lavar a louça").click(); await A.wait_for_timeout(200)
         alt = a.locator(".sel-bar .sel-alterar")
         check((await alt.inner_text()).strip() == "Alterar 2", "Alterar diz quantos")
         await A.screenshot(path=f"{SP}/shots/crsel-marcados.png")
@@ -78,11 +78,11 @@ async def main():
         check(await A.evaluate("() => !(history.state && (history.state.rvSel || history.state.rvSheet))"), "sem as entradas da seleção e da janela no histórico")
         toast = a.locator(".toast")
         check("2 cadastros alterados" in await toast.inner_text() and await toast.locator("button", has_text="Desfazer").count() == 1, "o aviso com o Desfazer")
-        regar = await rot.filter(has_text="Regar as plantas").inner_text()
-        check("Aurora" in regar and "Davi" not in regar, f"a rotina com quem faz novo ({regar.splitlines()[-1]})")
+        water_plants = await label_text.filter(has_text="Regar as plantas").inner_text()
+        check("Aurora" in water_plants and "Davi" not in water_plants, f"a rotina com quem faz novo ({water_plants.splitlines()[-1]})")
         await toast.locator("button", has_text="Desfazer").click(); await A.wait_for_timeout(2500)
-        regar2 = await rot.filter(has_text="Regar as plantas").inner_text()
-        check("Davi" in regar2 and "Aurora" not in regar2, f"o Desfazer volta como era ({regar2.splitlines()[-1]})")
+        water2 = await label_text.filter(has_text="Regar as plantas").inner_text()
+        check("Davi" in water2 and "Aurora" not in water2, f"o Desfazer volta como era ({water2.splitlines()[-1]})")
         # segurar o dedo num remédio começa com ele marcado; o Voltar do celular sai
         await a.locator("#cat-remedio .cat-row").first.dispatch_event("contextmenu"); await A.wait_for_timeout(300)
         check("1 selecionado" in await a.locator(".sel-head").inner_text(), "segurar o dedo marca o remédio")
@@ -97,22 +97,22 @@ async def main():
         await a.locator(".sel-head .icon-btn").click(); await A.wait_for_timeout(500)
         check(await a.locator(".sel-head").count() == 0 and await A.evaluate("() => !(history.state && history.state.rvSel)"), "o X sai e tira a entrada")
         # Apagar, com a confirmação
-        nome = (await rot.last.locator(".label").inner_text()).strip()
-        antes = await rot.count()
-        await a.locator(".sel-start").click(); await rot.last.click(); await A.wait_for_timeout(200)
+        name = (await label_text.last.locator(".label").inner_text()).strip()
+        before = await label_text.count()
+        await a.locator(".sel-start").click(); await label_text.last.click(); await A.wait_for_timeout(200)
         await a.locator(".sel-bar .sel-apagar").click(); await A.wait_for_timeout(500)
-        check(f"Apagar “{nome[:20]}" in await sheet.inner_text(), f"pede a confirmação ({nome})")
+        check(f"Apagar “{name[:20]}" in await sheet.inner_text(), f"pede a confirmação ({name})")
         await sheet.locator(".btn", has_text="Apagar").last.click(); await A.wait_for_timeout(2500)
-        check(await rot.count() == antes - 1 and await rot.filter(has_text=nome).count() == 0, "apagada")
+        check(await label_text.count() == before - 1 and await label_text.filter(has_text=name).count() == 0, "apagada")
         check("1 cadastro apagado" in await a.locator(".toast").inner_text(), "o aviso")
         # O Desfazer do Apagar
         await a.locator(".toast button", has_text="Desfazer").click(); await A.wait_for_timeout(2500)
-        check(await rot.count() == antes and await rot.filter(has_text=nome).count() == 1, "o Desfazer a traz de volta")
+        check(await label_text.count() == before and await label_text.filter(has_text=name).count() == 1, "o Desfazer a traz de volta")
         # 320 px: a barra cabe
         await A.set_viewport_size({"width": 320, "height": 700}); await A.wait_for_timeout(300)
-        await a.locator(".sel-start").click(); await rot.first.click(); await A.wait_for_timeout(300)
-        ruins = await a.evaluate(FORA)
-        check(not ruins, f"320 px: nada para fora {ruins}")
+        await a.locator(".sel-start").click(); await label_text.first.click(); await A.wait_for_timeout(300)
+        bad = await a.evaluate(OUT_MARK)
+        check(not bad, f"320 px: nada para fora {bad}")
         await A.screenshot(path=f"{SP}/shots/crsel-320.png")
         # sair de Rotinas acaba com a seleção
         await a.locator(".tab", has_text="Agora").click(); await A.wait_for_timeout(500)

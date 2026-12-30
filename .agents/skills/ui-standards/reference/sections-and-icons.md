@@ -55,7 +55,7 @@ O cartão, o cabeçalho, os espaços, os ícones, as abas e os números do resum
   | O cartão ou a linha de um módulo: CorrerIA, CronologIA, EconomIA, GerencIA, InventarIA, MemorIA, OdisseIA, ResolvIA | `message-circle` (a ligação com ele, `zap`), `calendar-days`, `receipt`, `wallet`, `package`, `book-open`, `clapperboard`, `list-checks` |
   | Uma pessoa · Quem recebe, Todos da casa · Cômodo · Bens · Onde | a pessoa (`user`) · as duas (`users`) · a porta aberta (`door-open`) · o carro (`car`) · o alfinete (`map-pin`) |
   | Tipo · Client ID, Client Secret, Senha, uma chave de acesso · Como configurar | as camadas (`layers`) · a chave (`key`) · o «i» no círculo (`info`) |
-  | Sensores no Home Assistant · Cotas das integrações | a linha do batimento (`activity`) · o mostrador (`gauge`) |
+  | Sensores no Home Assistant · Limites das integrações | a linha do batimento (`activity`) · o mostrador (`gauge`) |
   | Categorias · Apagar, Começar do zero · Procurar | a etiqueta (`tag`; no InventarIA, os quadrados: a etiqueta lá é o À venda) · a lixeira (`trash`) · a lupa (`search`) |
 - **O título de um grupo dentro do cartão**: todo título de um grupo de botões ou de um campo dentro de um cartão (o
   «Período do caixa», o «Vários de uma vez», o título de um campo da janela) é o ícone de 18 px na cor do app e o nome em

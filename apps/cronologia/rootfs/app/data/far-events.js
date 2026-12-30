@@ -3,31 +3,31 @@
 // (e os anexos delas saíam 30 dias depois). Aqui ficam anotados os dias delas (store.data.longe: {calendário: {dias, varrido}}), lidos um a um, e a
 // procura das que já estavam longe, uma vez só.
 import { ymdOf } from "../services/kinds.js";
-import { diaDe, esperaFeito, msDe } from "./series.js";
+import { dayOf, waitDone, msFrom } from "./series.js";
 
-const PEDACO = 200; // dias de cada leitura da procura: um calendário cheio não vem inteiro de uma vez
-const [ATRAS, A_FRENTE] = [3, 10]; // até onde ela vai, em anos (o «A cada» chega a 10: CADA_MAX)
-const DE_NOVO = 5 * 60000; // entre duas leituras dos mesmos dias (o calendário avisa a cada mudança)
-const HORA = 3600000;
+const CHUNK = 200; // dias de cada leitura da procura: um calendário cheio não vem inteiro de uma vez
+const [BEHIND, AHEAD_OF] = [3, 10]; // até onde ela vai, em anos (o «A cada» chega a 10: EVERY_LIMIT)
+const AGAIN = 5 * 60000; // entre duas leituras dos mesmos dias (o calendário avisa a cada mudança)
+const HOUR = 3600000;
 
-const somaDias = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-const comecoDe = (dia) => new Date(msDe(dia));
-const fora = (c, dia) => dia < c.de || dia >= c.ate;
-const longeDe = (c, eventos) => eventos.filter((e) => esperaFeito(e) && fora(c, diaDe(e.start)));
+const sumDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const beginningOf = (day) => new Date(msFrom(day));
+const outside = (c, day) => day < c.de || day >= c.ate;
+const farFrom = (c, events) => events.filter((e) => waitDone(e) && outside(c, dayOf(e.start)));
 /** Um relógio que não segura o app aberto. */
-const daquiA = (ms, fn) => {
+const inTime = (ms, fn) => {
   const t = setTimeout(fn, ms);
   if (t.unref) t.unref();
   return t;
 };
 
-export class Longe {
+export class FarEvents {
   /**
    * ler(cal, de, ate): os eventos do calendário entre duas datas; mudou(): a lista mudou; pausa: ms entre as leituras da
    * procura (o Raspberry Pi tem mais o que fazer).
    */
-  constructor({ store, ler, mudou, log, pausa = 1000 }) {
-    Object.assign(this, { store, ler, mudou, log, pausa });
+  constructor({ store, ler: read, mudou: changed, log, pausa: pause = 1000 }) {
+    Object.assign(this, { store, ler: read, mudou: changed, log, pausa: pause });
     this.cals = new Map(); // calendário -> {de, ate: a janela, eventos: os de fora dela, lido, em: a última leitura, vez}
     this.fila = Promise.resolve();
     this.procuras = Promise.resolve();
@@ -41,10 +41,10 @@ export class Longe {
     return data.longe[cal] || { dias: [], varrido: "" };
   }
 
-  _anota(cal, dias, varrido = this.guardado(cal).varrido) {
-    const novo = { dias: [...new Set(dias)].sort(), varrido };
-    if (JSON.stringify(novo) === JSON.stringify(this.guardado(cal))) return;
-    this.store.data.longe[cal] = novo;
+  _notesDown(cal, days, scanned = this.guardado(cal).varrido) {
+    const newItem = { dias: [...new Set(days)].sort(), varrido: scanned };
+    if (JSON.stringify(newItem) === JSON.stringify(this.guardado(cal))) return;
+    this.store.data.longe[cal] = newItem;
     this.store.save();
   }
 
@@ -62,97 +62,97 @@ export class Longe {
    * Os eventos da janela (a cada mudança do calendário, e com a janela nova de cada dia): os dias das que esperam o Feito ficam
    * anotados. antes: os que estavam nela. A promessa termina com as de fora lidas.
    */
-  chegou(cal, { de, ate, antes = [], eventos }) {
+  chegou(cal, { de: src, ate: until, antes: before = [], eventos: events }) {
     const c = this.cals.get(cal) || { eventos: [], lido: false, em: 0, vez: 0 };
     this.cals.set(cal, c);
-    const outroDia = c.de !== de;
-    Object.assign(c, { de, ate, vez: c.vez + 1 });
-    const naJanela = new Set(eventos.map((e) => e.uid));
-    const jaTem = new Set(c.eventos.map((e) => e.uid));
+    const anotherDay = c.de !== src;
+    Object.assign(c, { de: src, ate: until, vez: c.vez + 1 });
+    const inDialog = new Set(events.map((e) => e.uid));
+    const alreadyHas = new Set(c.eventos.map((e) => e.uid));
     // a vencida que completou 200 dias acabou de sair da janela: segue na lista enquanto o dia dela é lido
-    c.eventos = longeDe(c, [...c.eventos, ...antes.filter((e) => !jaTem.has(e.uid))]).filter((e) => !naJanela.has(e.uid));
-    const { dias, varrido } = this.guardado(cal);
-    const longe = dias.filter((d) => fora(c, d));
-    this._anota(cal, [...longe, ...eventos.filter((e) => esperaFeito(e)).map((e) => diaDe(e.start))]);
-    if (!varrido) this._procuraLogo(cal, c);
-    if (!longe.length) c.lido = true;
-    const falta = c.em + DE_NOVO - Date.now();
-    if (longe.length && (outroDia || !c.lido || falta <= 0)) return this.reler(cal);
+    c.eventos = farFrom(c, [...c.eventos, ...before.filter((e) => !alreadyHas.has(e.uid))]).filter((e) => !inDialog.has(e.uid));
+    const { dias: days, varrido: scanned } = this.guardado(cal);
+    const far = days.filter((d) => outside(c, d));
+    this._notesDown(cal, [...far, ...events.filter((e) => waitDone(e)).map((e) => dayOf(e.start))]);
+    if (!scanned) this._searchSoon(cal, c);
+    if (!far.length) c.lido = true;
+    const missing = c.em + AGAIN - Date.now();
+    if (far.length && (anotherDay || !c.lido || missing <= 0)) return this.reread(cal);
     clearTimeout(c.relogio);
-    if (longe.length) c.relogio = daquiA(falta, () => this.reler(cal));
+    if (far.length) c.relogio = inTime(missing, () => this.reread(cal));
     return Promise.resolve();
   }
 
   /** Lê de novo os dias de fora da janela, um calendário por vez. */
-  reler(cal) {
+  reread(cal) {
     clearTimeout(this.cals.get(cal).relogio);
-    return this._naFila(() => this._reler(cal));
+    return this._inQueue(() => this._reread(cal));
   }
 
-  _naFila(fn) {
+  _inQueue(fn) {
     this.fila = this.fila.then(fn).catch((err) => this.log.warn(`Manutenções de longe: ${err.message}`));
     return this.fila;
   }
 
   /** Uma linha no registro por queda do calendário (era uma por dia anotado, a cada 5 minutos). */
-  _avisa(c, texto) {
-    if (!c.avisou) this.log.warn(texto);
+  _notifies(c, text) {
+    if (!c.avisou) this.log.warn(text);
     c.avisou = true;
   }
 
-  async _reler(cal, daProcura = false) {
+  async _reread(cal, fromSearch = false) {
     const c = this.cals.get(cal);
-    const { vez } = c;
-    const achadas = [];
-    const vazios = new Set();
-    let falhou = false;
-    for (const dia of this.guardado(cal).dias.filter((d) => fora(c, d))) {
+    const { vez: occasion } = c;
+    const found = [];
+    const empties = new Set();
+    let failed = false;
+    for (const day of this.guardado(cal).dias.filter((d) => outside(c, d))) {
       try {
-        const daqui = longeDe(c, await this.ler(cal, comecoDe(dia), somaDias(comecoDe(dia), 1))).filter((e) => diaDe(e.start) === dia);
-        if (!daqui.length) vazios.add(dia);
-        achadas.push(...daqui);
+        const fromHere = farFrom(c, await this.ler(cal, beginningOf(day), sumDays(beginningOf(day), 1))).filter((e) => dayOf(e.start) === day);
+        if (!fromHere.length) empties.add(day);
+        found.push(...fromHere);
       } catch (err) {
         // sem resposta, nada sai da lista: ficam as deste dia, e ele é lido de novo
-        falhou = true;
-        achadas.push(...c.eventos.filter((e) => diaDe(e.start) === dia));
-        this._avisa(c, `Manutenções de longe: ${cal} não respondeu (${err.message})`);
+        failed = true;
+        found.push(...c.eventos.filter((e) => dayOf(e.start) === day));
+        this._notifies(c, `Manutenções de longe: ${cal} não respondeu (${err.message})`);
       }
     }
-    if (c.vez !== vez) return this._reler(cal, daProcura); // mudou enquanto lia
-    const mudou = JSON.stringify(achadas) !== JSON.stringify(c.eventos);
-    Object.assign(c, { eventos: achadas, lido: !falhou, em: Date.now() });
-    if (!falhou) c.avisou = false;
-    if (falhou) c.relogio = daquiA(DE_NOVO, () => this.reler(cal));
-    if (vazios.size) {
+    if (c.vez !== occasion) return this._reread(cal, fromSearch); // mudou enquanto lia
+    const changed = JSON.stringify(found) !== JSON.stringify(c.eventos);
+    Object.assign(c, { eventos: found, lido: !failed, em: Date.now() });
+    if (!failed) c.avisou = false;
+    if (failed) c.relogio = inTime(AGAIN, () => this.reread(cal));
+    if (empties.size) {
       // saiu do dia dela sem ser por aqui (outro app a mudou ou apagou): procura uma vez para onde foi
-      this._anota(cal, this.guardado(cal).dias.filter((d) => !vazios.has(d)), daProcura ? undefined : "");
-      if (!daProcura) this._procuraLogo(cal, c);
+      this._notesDown(cal, this.guardado(cal).dias.filter((d) => !empties.has(d)), fromSearch ? undefined : "");
+      if (!fromSearch) this._searchSoon(cal, c);
     }
-    if (mudou) this.mudou();
+    if (changed) this.mudou();
   }
 
   /** O app gravou num calendário (criou, mudou ou apagou): a que foi para longe já entra na lista, a que saiu de lá deixa a dela. */
-  mandou({ type, entity_id: cal, uid, recurrence_id, event }) {
-    if (recurrence_id || !/^calendar\/event\/(create|update|delete)$/.test(type)) return;
+  mandou({ type, entity_id: cal, uid, recurrence_id: recurrenceId, event }) {
+    if (recurrenceId || !/^calendar\/event\/(create|update|delete)$/.test(type)) return;
     const c = this.cals.get(cal);
-    const velha = c && uid && c.eventos.find((e) => e.uid === uid);
-    if (velha) c.eventos = c.eventos.filter((e) => e !== velha);
-    const { dtstart, dtend, ...resto } = event || {};
-    const nova = event ? { uid, ...resto, start: dtstart, end: dtend } : null;
-    const dia = nova && esperaFeito(nova) ? diaDe(dtstart) : "";
-    const vago = velha && !c.eventos.some((e) => diaDe(e.start) === diaDe(velha.start)) ? diaDe(velha.start) : "";
-    this._anota(cal, [...this.guardado(cal).dias.filter((d) => d !== vago), ...(dia ? [dia] : [])]);
+    const stale = c && uid && c.eventos.find((e) => e.uid === uid);
+    if (stale) c.eventos = c.eventos.filter((e) => e !== stale);
+    const { dtstart, dtend, ...rest } = event || {};
+    const newOne = event ? { uid, ...rest, start: dtstart, end: dtend } : null;
+    const day = newOne && waitDone(newOne) ? dayOf(dtstart) : "";
+    const vacant = stale && !c.eventos.some((e) => dayOf(e.start) === dayOf(stale.start)) ? dayOf(stale.start) : "";
+    this._notesDown(cal, [...this.guardado(cal).dias.filter((d) => d !== vacant), ...(day ? [day] : [])]);
     if (!c) return;
     c.vez++;
-    const foi = dia && fora(c, dia);
-    if (foi && uid) c.eventos = [...c.eventos, nova];
-    if (foi && !uid) this.reler(cal); // o uid de um evento novo só o calendário sabe
-    if (velha || foi) this.mudou();
+    const wasDone = day && outside(c, day);
+    if (wasDone && uid) c.eventos = [...c.eventos, newOne];
+    if (wasDone && !uid) this.reread(cal); // o uid de um evento novo só o calendário sabe
+    if (stale || wasDone) this.mudou();
   }
 
-  _procuraLogo(cal, c) {
+  _searchSoon(cal, c) {
     if (c.procura || c.espera) return;
-    c.espera = daquiA(c.falhou ? HORA : 60 * this.pausa, () => {
+    c.espera = inTime(c.falhou ? HOUR : 60 * this.pausa, () => {
       c.espera = null;
       this.procuras = this.procuras.then(() => this.procura(cal));
     });
@@ -162,34 +162,34 @@ export class Longe {
   procura(cal) {
     const c = this.cals.get(cal);
     if (!c) return Promise.resolve();
-    if (!c.procura) c.procura = this._procura(cal, c).finally(() => (c.procura = null));
+    if (!c.procura) c.procura = this._search(cal, c).finally(() => (c.procura = null));
     return c.procura;
   }
 
-  async _procura(cal, c) {
-    const hoje = new Date();
-    const daqui = (anos, dias = 0) => new Date(hoje.getFullYear() + anos, hoje.getMonth(), hoje.getDate() + dias);
-    const dias = [];
+  async _search(cal, c) {
+    const today = new Date();
+    const fromHere = (years, days = 0) => new Date(today.getFullYear() + years, today.getMonth(), today.getDate() + days);
+    const days = [];
     try {
-      for (const [de, ate] of [[daqui(-ATRAS), comecoDe(c.de)], [comecoDe(c.ate), daqui(A_FRENTE, 60)]]) {
-        for (let d = de; d < ate; d = somaDias(d, PEDACO)) {
+      for (const [src, until] of [[fromHere(-BEHIND), beginningOf(c.de)], [beginningOf(c.ate), fromHere(AHEAD_OF, 60)]]) {
+        for (let d = src; d < until; d = sumDays(d, CHUNK)) {
           if (!this.pressa) await new Promise((r) => setTimeout(r, this.pausa));
-          const fim = somaDias(d, PEDACO);
-          dias.push(...longeDe(c, await this.ler(cal, d, fim < ate ? fim : ate)).map((e) => diaDe(e.start)));
+          const end = sumDays(d, CHUNK);
+          days.push(...farFrom(c, await this.ler(cal, d, end < until ? end : until)).map((e) => dayOf(e.start)));
         }
       }
     } catch (err) {
       c.falhou = true;
-      this._avisa(c, `Manutenções de longe: não consegui procurar em ${cal} (${err.message})`);
+      this._notifies(c, `Manutenções de longe: não consegui procurar em ${cal} (${err.message})`);
       return;
     }
     c.falhou = false;
-    this._anota(cal, [...this.guardado(cal).dias, ...dias], ymdOf(hoje));
-    await this._naFila(() => this._reler(cal, true));
+    this._notesDown(cal, [...this.guardado(cal).dias, ...days], ymdOf(today));
+    await this._inQueue(() => this._reread(cal, true));
   }
 
   /** Para o backup, o Restaurar e o Começar do zero: a procura agora, sem as pausas, se não foi feita. false: alguma ficou sem ler. */
-  async garante(cal) {
+  async ensures(cal) {
     const c = this.cals.get(cal);
     if (!c) return true;
     if (!this.guardado(cal).varrido) {
@@ -197,7 +197,7 @@ export class Longe {
       await this.procura(cal);
       this.pressa = false;
     }
-    if (!c.lido) await this.reler(cal);
+    if (!c.lido) await this.reread(cal);
     return this.sabe(cal);
   }
 }

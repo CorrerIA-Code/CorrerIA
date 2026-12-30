@@ -1,24 +1,24 @@
 /* O som da rádio nesta tela: um <audio> só, que continua quando a pessoa muda de tela. Quem toca é o navegador, direto da estação; o CorrerIA dá o endereço, já conferido. */
-import { contarAoPainel } from "../core/panel-messages.js";
+import { reportToPanel } from "../core/panel-messages.js";
 import { render } from "../core/render.js";
-import { guardada, guardar } from "../components/icons.js";
+import { stored, stash } from "../components/icons.js";
 import { YT } from "../screens/full-screen.js";
 import { closeSpotify } from "../screens/spotify-place.js";
-import { ytFechar } from "../screens/youtube.js";
+import { ytClose } from "../screens/youtube.js";
 
 const ONLY_BOX = 'O navegador não abre essa rádio nesta página. Ela toca nas caixas de som.', SILENT = 'Essa rádio parou de responder. Tente de novo ou escolha outra.',
   NEEDS_TAP = 'O navegador pede um toque: aperte Tocar.', RELOAD = 'Recarregue a página para a rádio tocar aqui.';
 const VOLUME = 'correria-radio-volume', HLS = 'application/vnd.apple.mpegurl';
 
 /* state: '' (parada), 'loading' ou 'playing'. station fica com o erro à vista, para o Tocar de novo */
-export const RADIO = { station: null, state: '', error: '', volume: Number(guardada(VOLUME) || 100) };
+export const RADIO = { station: null, state: '', error: '', volume: Number(stored(VOLUME) || 100) };
 let sound = null;
 
 function show(state, error = '') {
   Object.assign(RADIO, { state, error });
   if (navigator.mediaSession) navigator.mediaSession.playbackState = state ? 'playing' : 'none';
   render();
-  contarAoPainel();
+  reportToPanel();
 }
 /* Solta a conexão: pausada, a transmissão continuaria a chegar */
 function hush() {
@@ -49,7 +49,7 @@ function speaker() {
 export function wakeSound() { if (!RADIO.state) speaker().load(); }
 /* Um som de cada vez: o YouTube fecha e o Spotify para. browser: o servidor viu que um navegador entende a estação */
 export function playHere(station, browser = true) {
-  if (YT.aberto) ytFechar();
+  if (YT.aberto) ytClose();
   closeSpotify(true);
   speaker();
   hush();
@@ -69,7 +69,7 @@ export function stopHere() {
 }
 export function setVolumeHere(value) {
   RADIO.volume = Math.min(100, Math.max(0, Math.round(value)));
-  guardar(VOLUME, String(RADIO.volume));
+  stash(VOLUME, String(RADIO.volume));
   if (sound) sound.volume = RADIO.volume / 100;
   render();
 }

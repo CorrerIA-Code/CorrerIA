@@ -1,6 +1,7 @@
 // A small fake of the parts of `hass` the panel uses, for the preview page.
 // Mirrors Home Assistant's validation so feature checks behave the same.
 import LAW from "../../../../shared/tables/consumer-law.json" with { type: "json" };
+import HOLIDAYS from "../../../../shared/tables/holidays.json" with { type: "json" };
 import { useConsumerLaw } from "../../rootfs/app/services/consumer-law.js";
 import { F, has, ymd, addDays, parseListText, taskKey } from "../src/helpers/util.js";
 
@@ -217,9 +218,9 @@ export function createMockHass(onChange) {
     resolvia: {
       ai: aiStatus(),
       // Quem abre este app: na prévia, a Ana administra
-      async acesso(corpo) {
-        const q = (window.__quemAbre = { todos: true, quem: [], ...window.__quemAbre, ...corpo });
-        return { administra: true, todos: q.todos, logins: [["u-ana", "Ana", true], ["u-beto", "Beto", false], ["u-tablet", "Tablet da sala", false]].map(([id, nome, admin]) => ({ id, nome, admin, pode: admin || q.quem.includes(id) })) };
+      async acesso(body) {
+        const q = (window.__quemAbre = { todos: true, quem: [], ...window.__quemAbre, ...body });
+        return { administra: true, todos: q.todos, logins: [["u-ana", "Ana", true], ["u-beto", "Beto", false], ["u-tablet", "Tablet da sala", false]].map(([id, name, admin]) => ({ id, nome: name, admin, pode: admin || q.quem.includes(id) })) };
       },
       async aiStatus() {
         await new Promise((r) => setTimeout(r, 300));
@@ -239,7 +240,7 @@ export function createMockHass(onChange) {
       data: {
         url: () => null,
         tables: [
-          { nome: "Feriados nacionais", conferida: "2026-12-29", fonte: "https://brasilapi.com.br/docs#tag/Feriados-Nacionais" },
+          { nome: "Feriados nacionais", conferida: HOLIDAYS.updated, fonte: HOLIDAYS.source },
           { nome: "Prazos do Código do Consumidor", conferida: LAW.updated, fonte: LAW.source },
         ],
         async refreshTables() {
@@ -386,16 +387,16 @@ export function createMockHass(onChange) {
       if (msg.type === "resolvia/correria/get") {
         const t = new Date(Date.now() - 1800000);
         const pad = (n) => String(n).padStart(2, "0");
-        const em = `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}T${pad(t.getHours())}:${pad(t.getMinutes())}:00`;
-        return { on: !!prefs.app.correria_on, ultimo: prefs.app.correria_on ? { cliente: "Claude", em, nome: "resumo" } : null };
+        const at = `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}T${pad(t.getHours())}:${pad(t.getMinutes())}:00`;
+        return { on: !!prefs.app.correria_on, ultimo: prefs.app.correria_on ? { cliente: "Claude", em: at, nome: "resumo" } : null };
       }
       // Memória da IA: an invented list that lives only in this page
       if (/^resolvia\/memoria_ia\//.test(msg.type)) {
         const m = (window.__memIa = window.__memIa || [{ id: "m1", texto: "O café é sempre o da marca azul", em: "2026-11-02T09:30:00-0300", app: "ResolvIA", quem: "Ana" }]);
         if (msg.type.endsWith("/add")) {
-          const texto = String(msg.texto || "").replace(/\s+/g, " ").trim().slice(0, 240);
-          if (texto.length < 3) throw new Error("Escreva o que é para lembrar.");
-          m.push({ id: `m${m.length + 1}${Date.now()}`, texto, em: "2026-11-04T10:00:00-0300", app: "ResolvIA", quem: "Ana" });
+          const text = String(msg.texto || "").replace(/\s+/g, " ").trim().slice(0, 240);
+          if (text.length < 3) throw new Error("Escreva o que é para lembrar.");
+          m.push({ id: `m${m.length + 1}${Date.now()}`, texto: text, em: "2026-11-04T10:00:00-0300", app: "ResolvIA", quem: "Ana" });
         } else if (msg.type.endsWith("/del")) window.__memIa = m.filter((x) => x.id !== msg.frase);
         return { lista: window.__memIa.map((x) => ({ ...x })), max: 60 };
       }

@@ -2,325 +2,325 @@
 // dias tirados e os mudados, quem faz, os pontos, as notas, os anexos e o que já estava marcado. A casa é a inventada (tests/live-house.mjs).
 import fs from "./_source.mjs";
 import path from "node:path";
-import { bancoDe, guarda, guardado, ymd, addDaysYmd, makeLog, tmpDir } from "./helpers.mjs";
+import { bankOf, stashes, kept, ymd, addDaysYmd, makeLog, tmpDir } from "./helpers.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { casaViva } from "./live-house.mjs";
-import { Apagados, GUARDA, MAX_ITENS } from "../rootfs/app/data/deleted.js";
+import { liveHome } from "./live-house.mjs";
+import { Deleted, STORES, MAX_ITEMS } from "../rootfs/app/data/deleted.js";
 
-const CASA = "calendar.casa";
-const hoje = ymd(new Date());
-const dia = (n) => addDaysYmd(hoje, n);
+const HOME = "calendar.casa";
+const today = ymd(new Date());
+const day = (n) => addDaysYmd(today, n);
 const as = (d, h, m = 0) => new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10), h, m).toISOString();
 const PDF = Buffer.concat([Buffer.from("%PDF-1.4\n"), Buffer.alloc(64)]);
-const lixo = (extra = {}) => ({ summary: "Tirar o lixo", start: as(dia(-10), 20), end: as(dia(-10), 20, 15), rrule: "FREQ=DAILY", description: "#rotina\nQuem faz: Ana\nPontos: 5\nLevar para a rua", location: "Garagem", ...extra });
+const garbage = (extra = {}) => ({ summary: "Tirar o lixo", start: as(day(-10), 20), end: as(day(-10), 20, 15), rrule: "FREQ=DAILY", description: "#rotina\nQuem faz: Ana\nPontos: 5\nLevar para a rua", location: "Garagem", ...extra });
 
 /** A casa com os Apagados ligados, como o server.js faz. */
-function casaDos(opcoes = {}) {
-  const casa = casaViva(opcoes);
-  const abre = casa.abre;
-  casa.relogio = 0;
-  casa.abre = () => {
-    abre();
-    casa.apagados = casa.home.trocas.apagados = new Apagados({ dir: casa.dir, banco: casa.store.banco, log: casa.log, home: casa.home, arquivos: casa.arquivos, nome: (id) => casa.modelo.calendars[id].name, agora: () => Date.now() + casa.relogio, espera: 200 });
+function homeOfThe(options = {}) {
+  const home = liveHome(options);
+  const opens = home.abre;
+  home.relogio = 0;
+  home.abre = () => {
+    opens();
+    home.apagados = home.home.trocas.apagados = new Deleted({ dir: home.dir, banco: home.store.banco, log: home.log, home: home.home, arquivos: home.arquivos, nome: (id) => home.modelo.calendars[id].name, agora: () => Date.now() + home.relogio, espera: 200 });
   };
-  casa.abre();
-  casa.apagar = (nome, { quando = "", ...mais } = {}) => {
-    const raw = casa.vez(nome, quando) || casa.vez(nome);
-    return casa.home.trocas.mudar({ cal: CASA, uid: raw.uid, raw, ...(mais.rid ? { rid: raw.recurrence_id } : {}), ...(mais.proximos ? { proximos: true } : {}) });
+  home.abre();
+  home.apagar = (name, { quando: when = "", ...more } = {}) => {
+    const raw = home.vez(name, when) || home.vez(name);
+    return home.home.trocas.mudar({ cal: HOME, uid: raw.uid, raw, ...(more.rid ? { rid: raw.recurrence_id } : {}), ...(more.proximos ? { proximos: true } : {}) });
   };
   /** O que o calendário mostra, sem os uids: o Home Assistant dá outros aos eventos criados. */
-  casa.mostra = (id = CASA) => {
-    casa.sincroniza();
-    return casa.home.tracked.get(id).events.map((e) => [e.start, e.end, e.summary, e.rrule || "", e.description || "", e.location || ""].join(" · ")).sort();
+  home.mostra = (id = HOME) => {
+    home.sincroniza();
+    return home.home.tracked.get(id).events.map((e) => [e.start, e.end, e.summary, e.rrule || "", e.description || "", e.location || ""].join(" · ")).sort();
   };
-  casa.anexar = (e) => casa.arquivos.adicionar(`${CASA}|${e.uid}`, { tipo: "manutencao", nome: "nota.pdf", titulo: e.summary, buf: PDF }).id;
-  return casa;
+  home.anexar = (e) => home.arquivos.adicionar(`${HOME}|${e.uid}`, { tipo: "manutencao", nome: "nota.pdf", titulo: e.summary, buf: PDF }).id;
+  return home;
 }
-const pontos = (casa) => casa.store.data.score.entries.map((e) => [e.key, e.who, e.points]);
+const pointList = (home) => home.store.data.score.entries.map((e) => [e.key, e.who, e.points]);
 
 for (const google of [true, false]) {
   describe(`apagar e trazer de volta${google ? ", no calendário do Google" : ""}`, () => {
     it("a série inteira: os dias tirados, o mudado, os anexos, o Feito e os pontos", async () => {
-      const casa = casaDos({ google });
-      casa.criar(lixo());
-      casa.modelo.remove(CASA, { uid: casa.eventos()[0].uid, recurrence_id: casa.vez("Tirar o lixo", as(dia(2), 20).slice(0, 10)).recurrence_id });
-      casa.modelo.calendars[CASA].features = 7;
-      const outro = casa.vez("Tirar o lixo", as(dia(3), 20).slice(0, 10));
-      casa.modelo.update(CASA, { uid: outro.uid, recurrence_id: outro.recurrence_id, event: { ...lixo(), rrule: undefined, start: as(dia(3), 21), end: as(dia(3), 21, 15) } });
-      casa.modelo.calendars[CASA].features = google ? 3 : 7;
-      casa.sincroniza();
-      const era = casa.eventos()[0].uid;
-      const nota = casa.anexar({ uid: era, summary: "Tirar o lixo" });
-      const vez = casa.vez("Tirar o lixo", as(hoje, 20).slice(0, 10));
-      await casa.home.check(casa.chave(vez), true, "App", "rotina", "Ana");
-      const antes = casa.mostra();
-      const foi = await casa.apagar("Tirar o lixo");
-      assert.match(foi.apagado, /^[a-f0-9]{12}$/);
-      assert.deepEqual([casa.mostra(), casa.arquivos.contagens()], [[], {}], "saiu do calendário, e os anexos com ele");
-      const [x] = casa.apagados.lista();
-      assert.deepEqual([x.id, x.summary, x.tipo, x.calendario, x.rrule, x.escopo, x.sem], [foi.apagado, "Tirar o lixo", "rotina", casa.modelo.calendars[CASA].name, "FREQ=DAILY", undefined, undefined]);
-      casa.abre(); // o app reinicia: está no disco
-      const r = await casa.apagados.voltar([foi.apagado]);
-      assert.deepEqual([r.voltaram, r.haviam, r.falhas, r.faltou, r.calendario], [1, 0, [], [], casa.modelo.calendars[CASA].name]);
-      assert.deepEqual(casa.mostra(), antes);
-      const la = casa.eventos().find((e) => e.rrule);
-      assert.notEqual(la.uid, era);
-      const chave = casa.chave(casa.vez("Tirar o lixo", as(hoje, 20).slice(0, 10)));
-      assert.ok(chave.startsWith(`${CASA}|${la.uid}|`));
-      assert.deepEqual([Object.keys(casa.store.data.checks), pontos(casa)], [[chave], [[chave, "Ana", 5]]]);
-      assert.deepEqual(casa.arquivos.lista(`${CASA}|${la.uid}`).map((a) => a.id), [nota]);
-      assert.deepEqual([casa.apagados.lista(), fs.readdirSync(path.join(casa.dir, "apagados"))], [[], []], "saiu dos Apagados");
+      const home = homeOfThe({ google });
+      home.criar(garbage());
+      home.modelo.remove(HOME, { uid: home.eventos()[0].uid, recurrence_id: home.vez("Tirar o lixo", as(day(2), 20).slice(0, 10)).recurrence_id });
+      home.modelo.calendars[HOME].features = 7;
+      const other = home.vez("Tirar o lixo", as(day(3), 20).slice(0, 10));
+      home.modelo.update(HOME, { uid: other.uid, recurrence_id: other.recurrence_id, event: { ...garbage(), rrule: undefined, start: as(day(3), 21), end: as(day(3), 21, 15) } });
+      home.modelo.calendars[HOME].features = google ? 3 : 7;
+      home.sincroniza();
+      const was = home.eventos()[0].uid;
+      const note = home.anexar({ uid: was, summary: "Tirar o lixo" });
+      const occasion = home.vez("Tirar o lixo", as(today, 20).slice(0, 10));
+      await home.home.check(home.chave(occasion), true, "App", "rotina", "Ana");
+      const before = home.mostra();
+      const wasDone = await home.apagar("Tirar o lixo");
+      assert.match(wasDone.apagado, /^[a-f0-9]{12}$/);
+      assert.deepEqual([home.mostra(), home.arquivos.contagens()], [[], {}], "saiu do calendário, e os anexos com ele");
+      const [x] = home.apagados.lista();
+      assert.deepEqual([x.id, x.summary, x.tipo, x.calendario, x.rrule, x.escopo, x.sem], [wasDone.apagado, "Tirar o lixo", "rotina", home.modelo.calendars[HOME].name, "FREQ=DAILY", undefined, undefined]);
+      home.abre(); // o app reinicia: está no disco
+      const r = await home.apagados.goBack([wasDone.apagado]);
+      assert.deepEqual([r.voltaram, r.haviam, r.falhas, r.faltou, r.calendario], [1, 0, [], [], home.modelo.calendars[HOME].name]);
+      assert.deepEqual(home.mostra(), before);
+      const la = home.eventos().find((e) => e.rrule);
+      assert.notEqual(la.uid, was);
+      const key = home.chave(home.vez("Tirar o lixo", as(today, 20).slice(0, 10)));
+      assert.ok(key.startsWith(`${HOME}|${la.uid}|`));
+      assert.deepEqual([Object.keys(home.store.data.checks), pointList(home)], [[key], [[key, "Ana", 5]]]);
+      assert.deepEqual(home.arquivos.lista(`${HOME}|${la.uid}`).map((a) => a.id), [note]);
+      assert.deepEqual([home.apagados.lista(), fs.readdirSync(path.join(home.dir, "apagados"))], [[], []], "saiu dos Apagados");
       // o botão de um aviso que já está no celular tem a chave de antes
-      assert.equal(casa.home.trocas.chave(casa.chave(vez)), chave);
-      await assert.rejects(casa.apagados.voltar([foi.apagado]), { code: "not_found", message: "Já voltou, ou passou dos 30 dias." });
+      assert.equal(home.home.trocas.chave(home.chave(occasion)), key);
+      await assert.rejects(home.apagados.goBack([wasDone.apagado]), { code: "not_found", message: "Já voltou, ou passou dos 30 dias." });
     });
 
     it("só um dia da série: volta como um evento só daquele dia, com o Feito dele e uma cópia dos anexos", async () => {
-      const casa = casaDos({ google });
-      casa.criar(lixo());
-      casa.anexar({ uid: casa.eventos()[0].uid, summary: "Tirar o lixo" });
-      const vez = casa.vez("Tirar o lixo", as(hoje, 20).slice(0, 10));
-      await casa.home.check(casa.chave(vez), true, "App", "rotina", "Beto");
-      const quantos = casa.mostra().length;
-      const { apagado } = await casa.apagar("Tirar o lixo", { quando: as(hoje, 20).slice(0, 10), rid: true });
-      assert.equal(casa.mostra().length, quantos - 1);
-      const [x] = casa.apagados.lista();
-      assert.deepEqual([x.escopo, x.rrule, x.start], ["vez", undefined, vez.start]);
-      assert.equal(casa.arquivos.contagens()[`${CASA}|${vez.uid}`], 1, "os anexos continuam com a série");
-      assert.equal((await casa.apagados.voltar(apagado)).voltaram, 1);
-      assert.equal(casa.mostra().length, quantos);
-      const solto = casa.eventos().find((e) => e.uid !== vez.uid);
-      assert.deepEqual([solto.rrule || "", solto.summary, casa.arquivos.contagens()[`${CASA}|${solto.uid}`]], ["", "Tirar o lixo", 1]);
-      const chave = casa.chave(casa.vez("Tirar o lixo", as(hoje, 20).slice(0, 10)));
-      assert.deepEqual([Object.keys(casa.store.data.checks), pontos(casa)], [[chave], [[chave, "Beto", 5]]]);
-      assert.ok(chave.startsWith(`${CASA}|${solto.uid}|`), chave);
-      assert.equal(casa.arquivos.contagens()[`${CASA}|${vez.uid}`], 1);
+      const home = homeOfThe({ google });
+      home.criar(garbage());
+      home.anexar({ uid: home.eventos()[0].uid, summary: "Tirar o lixo" });
+      const occasion = home.vez("Tirar o lixo", as(today, 20).slice(0, 10));
+      await home.home.check(home.chave(occasion), true, "App", "rotina", "Beto");
+      const howMany = home.mostra().length;
+      const { apagado: deleted } = await home.apagar("Tirar o lixo", { quando: as(today, 20).slice(0, 10), rid: true });
+      assert.equal(home.mostra().length, howMany - 1);
+      const [x] = home.apagados.lista();
+      assert.deepEqual([x.escopo, x.rrule, x.start], ["vez", undefined, occasion.start]);
+      assert.equal(home.arquivos.contagens()[`${HOME}|${occasion.uid}`], 1, "os anexos continuam com a série");
+      assert.equal((await home.apagados.goBack(deleted)).voltaram, 1);
+      assert.equal(home.mostra().length, howMany);
+      const loose = home.eventos().find((e) => e.uid !== occasion.uid);
+      assert.deepEqual([loose.rrule || "", loose.summary, home.arquivos.contagens()[`${HOME}|${loose.uid}`]], ["", "Tirar o lixo", 1]);
+      const key = home.chave(home.vez("Tirar o lixo", as(today, 20).slice(0, 10)));
+      assert.deepEqual([Object.keys(home.store.data.checks), pointList(home)], [[key], [[key, "Beto", 5]]]);
+      assert.ok(key.startsWith(`${HOME}|${loose.uid}|`), key);
+      assert.equal(home.arquivos.contagens()[`${HOME}|${occasion.uid}`], 1);
     });
 
     it("este e os próximos (o do Selecionar): volta de lá em diante, com o fim da série", async () => {
-      const casa = casaDos({ google });
-      casa.criar(lixo({ rrule: "FREQ=DAILY;COUNT=20" }));
-      const antes = casa.mostra().map((l) => l.replace(/ · FREQ[^·]*/, ""));
-      const lidas = [];
-      const perto = casa.home.trocas.casa().perto;
-      const deles = casa.home.trocas.casa;
-      casa.home.trocas.casa = () => ({ ...deles(), perto: (...a) => (lidas.push(a), perto(...a)) });
-      const { apagado } = await casa.apagar("Tirar o lixo", { quando: as(dia(4), 20).slice(0, 10), rid: true, proximos: true });
-      assert.deepEqual(lidas, [], "o que o app já tem lido basta");
-      assert.equal(casa.mostra().length, 14);
-      const [x] = casa.apagados.lista();
-      assert.deepEqual([x.escopo, new Date(x.start).toISOString(), /UNTIL=/.test(x.rrule)], ["proximos", as(dia(4), 20), true]);
-      await casa.apagados.voltar([apagado]);
-      assert.deepEqual(casa.mostra().map((l) => l.replace(/ · FREQ[^·]*/, "")), antes);
-      assert.equal(casa.eventos().length, 2, "a parte de antes e a que voltou");
+      const home = homeOfThe({ google });
+      home.criar(garbage({ rrule: "FREQ=DAILY;COUNT=20" }));
+      const before = home.mostra().map((l) => l.replace(/ · FREQ[^·]*/, ""));
+      const readItems = [];
+      const near = home.home.trocas.casa().perto;
+      const theirs = home.home.trocas.casa;
+      home.home.trocas.casa = () => ({ ...theirs(), perto: (...a) => (readItems.push(a), near(...a)) });
+      const { apagado: deleted } = await home.apagar("Tirar o lixo", { quando: as(day(4), 20).slice(0, 10), rid: true, proximos: true });
+      assert.deepEqual(readItems, [], "o que o app já tem lido basta");
+      assert.equal(home.mostra().length, 14);
+      const [x] = home.apagados.lista();
+      assert.deepEqual([x.escopo, new Date(x.start).toISOString(), /UNTIL=/.test(x.rrule)], ["proximos", as(day(4), 20), true]);
+      await home.apagados.goBack([deleted]);
+      assert.deepEqual(home.mostra().map((l) => l.replace(/ · FREQ[^·]*/, "")), before);
+      assert.equal(home.eventos().length, 2, "a parte de antes e a que voltou");
     });
   });
 }
 
 describe("o que volta, quando nem tudo é como antes", () => {
   it("um evento comum, só com o que a tela sabe dele: o calendário não respondeu a tempo", async () => {
-    const casa = casaDos({ google: false });
-    casa.criar({ summary: "Festa da Carla", start: as(dia(500), 16), end: as(dia(500), 20), location: "Salão", description: "Levar o bolo" });
-    const [e] = casa.eventos();
-    const raw = { uid: e.uid, summary: "Festa da Carla", start: as(dia(500), 16), end: as(dia(500), 20), location: "Salão", description: "Levar o bolo" };
-    const deles = casa.home.trocas.casa;
-    casa.home.trocas.casa = () => ({ ...deles(), perto: () => new Promise(() => {}) });
-    await casa.home.trocas.mudar({ cal: CASA, uid: e.uid, raw });
-    casa.home.trocas.casa = () => ({ ...deles(), perto: () => Promise.reject(new Error("caiu")) });
-    const [x] = casa.apagados.lista();
+    const home = homeOfThe({ google: false });
+    home.criar({ summary: "Festa da Carla", start: as(day(500), 16), end: as(day(500), 20), location: "Salão", description: "Levar o bolo" });
+    const [e] = home.eventos();
+    const raw = { uid: e.uid, summary: "Festa da Carla", start: as(day(500), 16), end: as(day(500), 20), location: "Salão", description: "Levar o bolo" };
+    const theirs = home.home.trocas.casa;
+    home.home.trocas.casa = () => ({ ...theirs(), perto: () => new Promise(() => {}) });
+    await home.home.trocas.mudar({ cal: HOME, uid: e.uid, raw });
+    home.home.trocas.casa = () => ({ ...theirs(), perto: () => Promise.reject(new Error("caiu")) });
+    const [x] = home.apagados.lista();
     assert.deepEqual([x.tipo, x.summary, x.start], ["evento", "Festa da Carla", raw.start]);
-    casa.home.trocas.casa = deles;
-    await casa.apagados.voltar([x.id]);
-    assert.deepEqual(casa.eventos().map((v) => [v.summary, v.location, v.description]), [["Festa da Carla", "Salão", "Levar o bolo"]]);
+    home.home.trocas.casa = theirs;
+    await home.apagados.goBack([x.id]);
+    assert.deepEqual(home.eventos().map((v) => [v.summary, v.location, v.description]), [["Festa da Carla", "Salão", "Levar o bolo"]]);
   });
 
   it("ninguém sabe como ele era: sai do mesmo jeito, e os anexos com ele", async () => {
-    const casa = casaDos({ google: false });
-    casa.criar({ summary: "Sumido", start: as(dia(500), 16), end: as(dia(500), 17) });
-    const [e] = casa.eventos();
-    const deles = casa.home.trocas.casa;
-    casa.home.trocas.casa = () => ({ ...deles(), perto: async () => { throw new Error("caiu"); } });
-    casa.anexar(e);
-    assert.deepEqual(await casa.home.trocas.mudar({ cal: CASA, uid: e.uid }), { entity_id: CASA, uid: e.uid });
-    assert.deepEqual([casa.eventos(), casa.apagados.lista(), casa.arquivos.contagens()], [[], [], {}]);
+    const home = homeOfThe({ google: false });
+    home.criar({ summary: "Sumido", start: as(day(500), 16), end: as(day(500), 17) });
+    const [e] = home.eventos();
+    const theirs = home.home.trocas.casa;
+    home.home.trocas.casa = () => ({ ...theirs(), perto: async () => { throw new Error("caiu"); } });
+    home.anexar(e);
+    assert.deepEqual(await home.home.trocas.mudar({ cal: HOME, uid: e.uid }), { entity_id: HOME, uid: e.uid });
+    assert.deepEqual([home.eventos(), home.apagados.lista(), home.arquivos.contagens()], [[], [], {}]);
     // nem um erro daqui segura o pedido
-    casa.criar({ summary: "Outro", start: as(dia(1), 16), end: as(dia(1), 17) });
-    casa.home.trocas.casa = deles;
-    casa.home.eventosDe = () => { throw new Error("quebrou"); };
-    await casa.home.trocas.mudar({ cal: CASA, uid: casa.eventos()[0].uid });
-    assert.deepEqual([casa.eventos(), casa.apagados.lista(), casa.log.lines.at(-1)[0]], [[], [], "warn"]);
+    home.criar({ summary: "Outro", start: as(day(1), 16), end: as(day(1), 17) });
+    home.home.trocas.casa = theirs;
+    home.home.eventosDe = () => { throw new Error("quebrou"); };
+    await home.home.trocas.mudar({ cal: HOME, uid: home.eventos()[0].uid });
+    assert.deepEqual([home.eventos(), home.apagados.lista(), home.log.lines.at(-1)[0]], [[], [], "warn"]);
   });
 
   it("o calendário recusou, ou o Home Assistant caiu: continua nos Apagados, com o porquê; depois volta uma vez só", async () => {
-    const casa = casaDos();
-    casa.criar(lixo());
-    const { apagado } = await casa.apagar("Tirar o lixo");
-    for (const [como, porque] of [["recusa", "o Home Assistant: failed"], ["cai", "o Home Assistant: disconnected"]]) {
-      casa.falhar = () => como;
-      const r = await casa.apagados.voltar([apagado]);
-      assert.deepEqual([r.voltaram, r.falhas], [0, [{ nome: "Tirar o lixo", erro: porque }]]);
-      assert.equal(casa.apagados.lista().length, 1);
-      casa.falhar = () => {};
-      await casa.volta();
+    const home = homeOfThe();
+    home.criar(garbage());
+    const { apagado: deleted } = await home.apagar("Tirar o lixo");
+    for (const [how, why] of [["recusa", "o Home Assistant: failed"], ["cai", "o Home Assistant: disconnected"]]) {
+      home.falhar = () => how;
+      const r = await home.apagados.goBack([deleted]);
+      assert.deepEqual([r.voltaram, r.falhas], [0, [{ nome: "Tirar o lixo", erro: why }]]);
+      assert.equal(home.apagados.lista().length, 1);
+      home.falhar = () => {};
+      await home.volta();
     }
     // criou, e a resposta se perdeu: o toque de novo acha o que entrou
-    casa.falhar = () => "demora";
-    const r = await casa.apagados.voltar([apagado]);
-    assert.deepEqual([r.voltaram, r.falhas, casa.eventos().length, casa.apagados.lista().length], [1, [], 1, 0]);
+    home.falhar = () => "demora";
+    const r = await home.apagados.goBack([deleted]);
+    assert.deepEqual([r.voltaram, r.falhas, home.eventos().length, home.apagados.lista().length], [1, [], 1, 0]);
   });
 
   it("o calendário não existe mais: diz, e a pessoa escolhe outro", async () => {
-    const casa = casaDos();
-    casa.criar(lixo());
-    casa.anexar({ uid: casa.eventos()[0].uid, summary: "Tirar o lixo" });
-    const { apagado } = await casa.apagar("Tirar o lixo");
-    const nome = casa.modelo.calendars[CASA].name;
-    const estados = casa.home.calState;
-    casa.home.calState = () => new Map([...estados()].filter(([id]) => id !== CASA));
-    const [x] = casa.apagados.lista();
-    assert.deepEqual([x.sem, x.calendario], [true, nome]);
-    assert.deepEqual((await casa.apagados.voltar([apagado])).falhas, [{ nome: "Tirar o lixo", erro: `O calendário ${nome} não está mais aqui. Escolha outro.` }]);
-    const r = await casa.apagados.voltar([apagado], "calendar.remedios");
-    assert.deepEqual([r.voltaram, r.calendario, r.cals], [1, casa.modelo.calendars["calendar.remedios"].name, ["calendar.remedios"]]);
-    const [e] = casa.eventos("calendar.remedios");
-    assert.deepEqual([e.summary, casa.arquivos.contagens()], ["Tirar o lixo", { [`calendar.remedios|${e.uid}`]: 1 }]);
+    const home = homeOfThe();
+    home.criar(garbage());
+    home.anexar({ uid: home.eventos()[0].uid, summary: "Tirar o lixo" });
+    const { apagado: deleted } = await home.apagar("Tirar o lixo");
+    const name = home.modelo.calendars[HOME].name;
+    const states = home.home.calState;
+    home.home.calState = () => new Map([...states()].filter(([id]) => id !== HOME));
+    const [x] = home.apagados.lista();
+    assert.deepEqual([x.sem, x.calendario], [true, name]);
+    assert.deepEqual((await home.apagados.goBack([deleted])).falhas, [{ nome: "Tirar o lixo", erro: `O calendário ${name} não está mais aqui. Escolha outro.` }]);
+    const r = await home.apagados.goBack([deleted], "calendar.remedios");
+    assert.deepEqual([r.voltaram, r.calendario, r.cals], [1, home.modelo.calendars["calendar.remedios"].name, ["calendar.remedios"]]);
+    const [e] = home.eventos("calendar.remedios");
+    assert.deepEqual([e.summary, home.arquivos.contagens()], ["Tirar o lixo", { [`calendar.remedios|${e.uid}`]: 1 }]);
     // o que só deixa ler também: não há onde criar
-    casa.home.calState = () => new Map([[CASA, { state: "off", attributes: { supported_features: 0 } }]]);
-    assert.equal(casa.apagados.aceita(CASA), false);
-    casa.home.calState = () => new Map();
-    assert.equal(casa.apagados.aceita(CASA), true, "o Home Assistant acabou de abrir: ainda não se sabe");
+    home.home.calState = () => new Map([[HOME, { state: "off", attributes: { supported_features: 0 } }]]);
+    assert.equal(home.apagados.isAccepted(HOME), false);
+    home.home.calState = () => new Map();
+    assert.equal(home.apagados.isAccepted(HOME), true, "o Home Assistant acabou de abrir: ainda não se sabe");
   });
 
   it("criou, e o calendário demora a mostrar: o Feito, os pontos e os anexos seguem quando ele mostrar", async () => {
-    const casa = casaDos();
-    casa.criar(lixo());
-    const nota = casa.anexar({ uid: casa.eventos()[0].uid, summary: "Tirar o lixo" });
-    await casa.home.check(casa.chave(casa.vez("Tirar o lixo", as(hoje, 20).slice(0, 10))), true, "App", "rotina", "Ana");
-    const { apagado } = await casa.apagar("Tirar o lixo");
-    casa.quieto = true;
-    assert.equal((await casa.apagados.voltar([apagado])).voltaram, 1);
-    assert.deepEqual([casa.apagados.lista(), casa.store.data.trocas.map((t) => t.passo)], [[], ["seguir"]]);
-    casa.quieto = false;
-    await casa.volta();
-    const [e] = casa.eventos();
-    const chave = casa.chave(casa.vez("Tirar o lixo", as(hoje, 20).slice(0, 10)));
-    assert.deepEqual([casa.store.data.trocas, Object.keys(casa.store.data.checks), pontos(casa)], [[], [chave], [[chave, "Ana", 5]]]);
-    assert.deepEqual(casa.arquivos.lista(`${CASA}|${e.uid}`).map((a) => a.id), [nota]);
+    const home = homeOfThe();
+    home.criar(garbage());
+    const note = home.anexar({ uid: home.eventos()[0].uid, summary: "Tirar o lixo" });
+    await home.home.check(home.chave(home.vez("Tirar o lixo", as(today, 20).slice(0, 10))), true, "App", "rotina", "Ana");
+    const { apagado: deleted } = await home.apagar("Tirar o lixo");
+    home.quieto = true;
+    assert.equal((await home.apagados.goBack([deleted])).voltaram, 1);
+    assert.deepEqual([home.apagados.lista(), home.store.data.trocas.map((t) => t.passo)], [[], ["seguir"]]);
+    home.quieto = false;
+    await home.volta();
+    const [e] = home.eventos();
+    const key = home.chave(home.vez("Tirar o lixo", as(today, 20).slice(0, 10)));
+    assert.deepEqual([home.store.data.trocas, Object.keys(home.store.data.checks), pointList(home)], [[], [key], [[key, "Ana", 5]]]);
+    assert.deepEqual(home.arquivos.lista(`${HOME}|${e.uid}`).map((a) => a.id), [note]);
   });
 
   it("já está no calendário (um backup o trouxe, ou alguém o criou de novo): não entra em dobro", async () => {
-    const casa = casaDos();
-    casa.criar(lixo());
-    const nota = casa.anexar({ uid: casa.eventos()[0].uid, summary: "Tirar o lixo" });
-    const { apagado } = await casa.apagar("Tirar o lixo");
-    casa.criar(lixo());
-    const r = await casa.apagados.voltar([apagado]);
-    assert.deepEqual([r.voltaram, r.haviam, casa.eventos().length, casa.arquivos.lista(`${CASA}|${casa.eventos()[0].uid}`).map((a) => a.id)], [1, 1, 1, [nota]]);
+    const home = homeOfThe();
+    home.criar(garbage());
+    const note = home.anexar({ uid: home.eventos()[0].uid, summary: "Tirar o lixo" });
+    const { apagado: deleted } = await home.apagar("Tirar o lixo");
+    home.criar(garbage());
+    const r = await home.apagados.goBack([deleted]);
+    assert.deepEqual([r.voltaram, r.haviam, home.eventos().length, home.arquivos.lista(`${HOME}|${home.eventos()[0].uid}`).map((a) => a.id)], [1, 1, 1, [note]]);
     // os anexos que não voltam (o disco) não seguram a série
-    const sem = await casa.apagar("Tirar o lixo");
-    casa.apagados.arquivos = { porDe() { throw new Error("sem espaço"); } };
-    assert.deepEqual([(await casa.apagados.voltar([sem.apagado])).voltaram, casa.log.lines.some(([, l]) => /não voltaram: sem espaço/.test(l))], [1, true]);
-    casa.apagados.arquivos = casa.arquivos;
-    casa.anexar({ uid: casa.eventos()[0].uid, summary: "Tirar o lixo" });
+    const without = await home.apagar("Tirar o lixo");
+    home.apagados.arquivos = { porDe() { throw new Error("sem espaço"); } };
+    assert.deepEqual([(await home.apagados.goBack([without.apagado])).voltaram, home.log.lines.some(([, l]) => /não voltaram: sem espaço/.test(l))], [1, true]);
+    home.apagados.arquivos = home.arquivos;
+    home.anexar({ uid: home.eventos()[0].uid, summary: "Tirar o lixo" });
     // um dia só
-    const vez = as(dia(1), 20).slice(0, 10);
-    const um = await casa.apagar("Tirar o lixo", { quando: vez, rid: true });
-    casa.criar(lixo({ rrule: undefined, start: as(dia(1), 20), end: as(dia(1), 20, 15) }));
-    assert.deepEqual([(await casa.apagados.voltar([um.apagado])).haviam, casa.eventos().length], [1, 2]);
+    const occasion = as(day(1), 20).slice(0, 10);
+    const one = await home.apagar("Tirar o lixo", { quando: occasion, rid: true });
+    home.criar(garbage({ rrule: undefined, start: as(day(1), 20), end: as(day(1), 20, 15) }));
+    assert.deepEqual([(await home.apagados.goBack([one.apagado])).haviam, home.eventos().length], [1, 2]);
     // o mesmo, trazido por fora daqui (a lixeira do Google): o uid não mudou
-    const era = casa.eventos()[0];
-    const { apagado: outra } = await casa.apagar("Tirar o lixo", { quando: as(dia(5), 20).slice(0, 10) });
-    casa.modelo.calendars[CASA].events.push(era);
-    casa.sincroniza();
-    assert.deepEqual([(await casa.apagados.voltar([outra])).haviam, casa.arquivos.contagens()[`${CASA}|${era.uid}`]], [1, 1]);
+    const was = home.eventos()[0];
+    const { apagado: another } = await home.apagar("Tirar o lixo", { quando: as(day(5), 20).slice(0, 10) });
+    home.modelo.calendars[HOME].events.push(was);
+    home.sincroniza();
+    assert.deepEqual([(await home.apagados.goBack([another])).haviam, home.arquivos.contagens()[`${HOME}|${was.uid}`]], [1, 1]);
   });
 
   it("um dia que saiu de uma série que depois trocou de uid: o Feito dele segue assim mesmo", async () => {
-    const casa = casaDos();
-    casa.criar(lixo());
-    const vez = casa.vez("Tirar o lixo", as(hoje, 20).slice(0, 10));
-    await casa.home.check(casa.chave(vez), true, "App", "rotina", "Ana");
-    const { apagado } = await casa.apagar("Tirar o lixo", { quando: as(hoje, 20).slice(0, 10), rid: true });
+    const home = homeOfThe();
+    home.criar(garbage());
+    const occasion = home.vez("Tirar o lixo", as(today, 20).slice(0, 10));
+    await home.home.check(home.chave(occasion), true, "App", "rotina", "Ana");
+    const { apagado: deleted } = await home.apagar("Tirar o lixo", { quando: as(today, 20).slice(0, 10), rid: true });
     // no Google, mudar a série é criar outra
-    const la = casa.vez("Tirar o lixo", as(dia(1), 20).slice(0, 10));
-    await casa.home.trocas.mudar({ cal: CASA, uid: la.uid, raw: la, event: lixo({ start: la.start, end: la.end, location: "Quintal" }) });
-    await casa.apagados.voltar([apagado]);
-    const chave = casa.chave(casa.vez("Tirar o lixo", as(hoje, 20).slice(0, 10)));
-    assert.deepEqual([Object.keys(casa.store.data.checks), pontos(casa)], [[chave], [[chave, "Ana", 5]]]);
+    const la = home.vez("Tirar o lixo", as(day(1), 20).slice(0, 10));
+    await home.home.trocas.mudar({ cal: HOME, uid: la.uid, raw: la, event: garbage({ start: la.start, end: la.end, location: "Quintal" }) });
+    await home.apagados.goBack([deleted]);
+    const key = home.chave(home.vez("Tirar o lixo", as(today, 20).slice(0, 10)));
+    assert.deepEqual([Object.keys(home.store.data.checks), pointList(home)], [[key], [[key, "Ana", 5]]]);
   });
 
   it("vários de uma vez (o Desfazer do Selecionar): uma leitura por calendário, e o que falhou fica", async () => {
-    const casa = casaDos({ google: false });
-    const nomes = ["Regar as plantas", "Varrer a varanda", "Dar comida ao Rex"];
-    for (const summary of nomes) casa.criar(lixo({ summary }));
+    const home = homeOfThe({ google: false });
+    const names = ["Regar as plantas", "Varrer a varanda", "Dar comida ao Rex"];
+    for (const summary of names) home.criar(garbage({ summary }));
     const ids = [];
-    for (const n of nomes) ids.push((await casa.apagar(n)).apagado);
-    assert.deepEqual(casa.apagados.lista().map((x) => x.summary), [...nomes].reverse(), "o mais novo primeiro");
-    casa.falhar = (msg) => msg.type.endsWith("create") && msg.event.summary === "Varrer a varanda" && "recusa";
-    const r = await casa.apagados.voltar(ids);
-    assert.deepEqual([r.voltaram, r.falhas.map((f) => f.nome), casa.apagados.lista().map((x) => x.summary)], [2, ["Varrer a varanda"], ["Varrer a varanda"]]);
-    assert.deepEqual(casa.eventos().map((e) => e.summary).sort(), ["Dar comida ao Rex", "Regar as plantas"]);
+    for (const n of names) ids.push((await home.apagar(n)).apagado);
+    assert.deepEqual(home.apagados.lista().map((x) => x.summary), [...names].reverse(), "o mais novo primeiro");
+    home.falhar = (msg) => msg.type.endsWith("create") && msg.event.summary === "Varrer a varanda" && "recusa";
+    const r = await home.apagados.goBack(ids);
+    assert.deepEqual([r.voltaram, r.falhas.map((f) => f.nome), home.apagados.lista().map((x) => x.summary)], [2, ["Varrer a varanda"], ["Varrer a varanda"]]);
+    assert.deepEqual(home.eventos().map((e) => e.summary).sort(), ["Dar comida ao Rex", "Regar as plantas"]);
   });
 
   it("um dia da série que não sai do calendário escolhido: é dito", async () => {
-    const casa = casaDos({ google: false });
-    casa.criar(lixo());
-    casa.modelo.remove(CASA, { uid: casa.eventos()[0].uid, recurrence_id: casa.vez("Tirar o lixo", as(dia(2), 20).slice(0, 10)).recurrence_id });
-    casa.sincroniza();
-    const { apagado } = await casa.apagar("Tirar o lixo");
-    casa.modelo.calendars["calendar.remedios"].features = 1; // só cria
-    const r = await casa.apagados.voltar([apagado], "calendar.remedios");
-    assert.deepEqual([r.voltaram, r.faltou.map((f) => [f.motivo, f.eventos, f.quais])], [1, [["dia_a_mais", 1, [`Tirar o lixo em ${dia(2).split("-").reverse().join("/")}`]]]]);
+    const home = homeOfThe({ google: false });
+    home.criar(garbage());
+    home.modelo.remove(HOME, { uid: home.eventos()[0].uid, recurrence_id: home.vez("Tirar o lixo", as(day(2), 20).slice(0, 10)).recurrence_id });
+    home.sincroniza();
+    const { apagado: deleted } = await home.apagar("Tirar o lixo");
+    home.modelo.calendars["calendar.remedios"].features = 1; // só cria
+    const r = await home.apagados.goBack([deleted], "calendar.remedios");
+    assert.deepEqual([r.voltaram, r.faltou.map((f) => [f.motivo, f.eventos, f.quais])], [1, [["dia_a_mais", 1, [`Tirar o lixo em ${day(2).split("-").reverse().join("/")}`]]]]);
   });
 });
 
 describe("o que entra e o que sai dos Apagados", () => {
   it("o que o app apaga por conta própria não entra: a troca do Feito e a do Salvar, no Google", async () => {
-    const casa = casaDos();
-    casa.criar({ summary: "Arrumar a cama", start: hoje, end: dia(1), description: `#rotina\nQuem faz: Ana\nVolta: 2 dias depois de feita` });
-    await casa.home.check(casa.chave(casa.vez("Arrumar a cama")), true, "App", "rotina", "Ana");
-    const e = casa.vez("Arrumar a cama");
-    await casa.home.trocas.mudar({ cal: CASA, uid: e.uid, raw: e, event: { ...e, summary: "Arrumar as camas" } });
-    assert.equal(casa.mandadas.filter((m) => m.type.endsWith("delete")).length, 2);
-    assert.deepEqual([casa.apagados.lista(), casa.store.banco.lerSe("apagados")], [[], {}]);
+    const home = homeOfThe();
+    home.criar({ summary: "Arrumar a cama", start: today, end: day(1), description: `#rotina\nQuem faz: Ana\nVolta: 2 dias depois de feita` });
+    await home.home.check(home.chave(home.vez("Arrumar a cama")), true, "App", "rotina", "Ana");
+    const e = home.vez("Arrumar a cama");
+    await home.home.trocas.mudar({ cal: HOME, uid: e.uid, raw: e, event: { ...e, summary: "Arrumar as camas" } });
+    assert.equal(home.mandadas.filter((m) => m.type.endsWith("delete")).length, 2);
+    assert.deepEqual([home.apagados.lista(), home.store.banco.lerSe("apagados")], [[], {}]);
   });
 
   it("o calendário não deixou apagar: não entra", async () => {
-    const casa = casaDos();
-    casa.criar(lixo());
-    casa.falhar = () => "recusa";
-    await assert.rejects(casa.apagar("Tirar o lixo"));
-    assert.deepEqual([casa.apagados.lista(), casa.eventos().length], [[], 1]);
+    const home = homeOfThe();
+    home.criar(garbage());
+    home.falhar = () => "recusa";
+    await assert.rejects(home.apagar("Tirar o lixo"));
+    assert.deepEqual([home.apagados.lista(), home.eventos().length], [[], 1]);
   });
 
   it("30 dias, os 300 mais novos, o Restaurar e o Começar do zero", async () => {
-    const casa = casaDos();
-    casa.criar(lixo());
-    casa.anexar({ uid: casa.eventos()[0].uid, summary: "Tirar o lixo" });
-    const era = casa.eventos()[0].uid;
-    const { apagado } = await casa.apagar("Tirar o lixo");
-    const pasta = path.join(casa.dir, "apagados");
-    fs.mkdirSync(path.join(pasta, "de-ninguem"));
-    casa.apagados.limpa();
-    assert.deepEqual([casa.apagados.lista().length, fs.readdirSync(pasta).sort()], [1, [apagado, "de-ninguem"].sort()], "a pasta sem dono espera os mesmos 30 dias");
-    casa.relogio = GUARDA + 1000;
-    assert.deepEqual(casa.apagados.lista(), []);
-    await assert.rejects(casa.apagados.voltar([apagado]), { code: "not_found" });
-    casa.apagados.limpa();
-    assert.deepEqual([casa.apagados.itens, fs.readdirSync(pasta)], [[], []]);
-    casa.relogio = 0;
+    const home = homeOfThe();
+    home.criar(garbage());
+    home.anexar({ uid: home.eventos()[0].uid, summary: "Tirar o lixo" });
+    const was = home.eventos()[0].uid;
+    const { apagado: deleted } = await home.apagar("Tirar o lixo");
+    const folder = path.join(home.dir, "apagados");
+    fs.mkdirSync(path.join(folder, "de-ninguem"));
+    home.apagados.limpa();
+    assert.deepEqual([home.apagados.lista().length, fs.readdirSync(folder).sort()], [1, [deleted, "de-ninguem"].sort()], "a pasta sem dono espera os mesmos 30 dias");
+    home.relogio = STORES + 1000;
+    assert.deepEqual(home.apagados.lista(), []);
+    await assert.rejects(home.apagados.goBack([deleted]), { code: "not_found" });
+    home.apagados.limpa();
+    assert.deepEqual([home.apagados.itens, fs.readdirSync(folder)], [[], []]);
+    home.relogio = 0;
     // o Restaurar trouxe a série: ela sai daqui; o dia que saiu dela, não
-    casa.apagados.saiu({ cal: CASA, uid: era, series: [lixo()] });
-    casa.apagados.saiu({ cal: CASA, uid: era, rid: "20261225", escopo: "vez", series: [lixo({ rrule: undefined })] });
-    casa.apagados.voltou(new Map([[`${CASA}|${era}`, {}]]));
-    assert.deepEqual(casa.apagados.lista().map((x) => x.escopo), ["vez"]);
-    fs.mkdirSync(path.join(pasta, "de-ninguem"));
-    casa.apagados.zerar();
-    assert.deepEqual([guardado(casa.dir, "apagados"), fs.readdirSync(pasta)], [{ versao: 1, itens: [] }, []]);
-    for (let i = 0; i < MAX_ITENS + 5; i++) casa.apagados.itens.push({ id: `x${i}`, em: Date.now(), cal: CASA, uid: "u", series: [lixo()] });
-    casa.apagados.saiu({ cal: CASA, uid: era, series: [lixo({ summary: "O mais novo" })] });
-    assert.deepEqual([casa.apagados.lista().length, casa.apagados.lista()[0].summary], [MAX_ITENS, "O mais novo"]);
+    home.apagados.saiu({ cal: HOME, uid: was, series: [garbage()] });
+    home.apagados.saiu({ cal: HOME, uid: was, rid: "20261225", escopo: "vez", series: [garbage({ rrule: undefined })] });
+    home.apagados.voltou(new Map([[`${HOME}|${was}`, {}]]));
+    assert.deepEqual(home.apagados.lista().map((x) => x.escopo), ["vez"]);
+    fs.mkdirSync(path.join(folder, "de-ninguem"));
+    home.apagados.zerar();
+    assert.deepEqual([kept(home.dir, "apagados"), fs.readdirSync(folder)], [{ versao: 1, itens: [] }, []]);
+    for (let i = 0; i < MAX_ITEMS + 5; i++) home.apagados.itens.push({ id: `x${i}`, em: Date.now(), cal: HOME, uid: "u", series: [garbage()] });
+    home.apagados.saiu({ cal: HOME, uid: was, series: [garbage({ summary: "O mais novo" })] });
+    assert.deepEqual([home.apagados.lista().length, home.apagados.lista()[0].summary], [MAX_ITEMS, "O mais novo"]);
   });
 
   it("o arquivo estragado e o que não parece um item: só no log, e os anexos ficam", () => {
@@ -329,62 +329,62 @@ describe("o que entra e o que sai dos Apagados", () => {
     const home = { calState: () => new Map(), features: () => 7 };
     fs.mkdirSync(path.join(dir, "apagados", "abc"), { recursive: true });
     fs.writeFileSync(path.join(dir, "apagados.json"), "{estragado");
-    const a = new Apagados({ dir, banco: bancoDe(dir, log), log, home });
+    const a = new Deleted({ dir, banco: bankOf(dir, log), log, home });
     assert.deepEqual(a.lista(), []);
     a.limpa();
     assert.ok(fs.existsSync(path.join(dir, "apagados", "abc")));
-    assert.match(log.lines.filter(([como]) => como === "warn")[0][1], /apagados\.json não abriu/);
-    const item = { id: "c", em: Date.now(), cal: CASA, uid: "u", series: [{ summary: "X", start: hoje, end: dia(1) }] };
-    guarda(dir, "apagados", { itens: [null, { id: "a" }, { id: "b", em: Date.now(), cal: CASA, uid: "u", series: [] }, item] });
-    const b = new Apagados({ dir, banco: bancoDe(dir), log, home });
-    assert.deepEqual(b.lista().map((x) => [x.id, x.calendario, x.tipo]), [["c", CASA, "evento"]]);
+    assert.match(log.lines.filter(([how]) => how === "warn")[0][1], /apagados\.json não abriu/);
+    const item = { id: "c", em: Date.now(), cal: HOME, uid: "u", series: [{ summary: "X", start: today, end: day(1) }] };
+    stashes(dir, "apagados", { itens: [null, { id: "a" }, { id: "b", em: Date.now(), cal: HOME, uid: "u", series: [] }, item] });
+    const b = new Deleted({ dir, banco: bankOf(dir), log, home });
+    assert.deepEqual(b.lista().map((x) => [x.id, x.calendario, x.tipo]), [["c", HOME, "evento"]]);
   });
 
   it("o banco não respondeu ou não gravou: só no log; o que havia nele fica, e as pastas também", () => {
     const dir = tmpDir();
     const log = makeLog();
     const home = { calState: () => new Map(), features: () => 7 };
-    const serie = { summary: "X", start: hoje, end: dia(1) };
-    guarda(dir, "apagados", { itens: [{ id: "antes", em: Date.now(), cal: CASA, uid: "u", series: [serie] }] });
+    const series = { summary: "X", start: today, end: day(1) };
+    stashes(dir, "apagados", { itens: [{ id: "antes", em: Date.now(), cal: HOME, uid: "u", series: [series] }] });
     for (const d of ["antes", "outra"]) fs.mkdirSync(path.join(dir, "apagados", d), { recursive: true });
-    const banco = bancoDe(dir);
-    const { lerSe, gravar } = banco;
-    banco.lerSe = () => {
+    const bank = bankOf(dir);
+    const { lerSe: readIf, gravar: write } = bank;
+    bank.lerSe = () => {
       throw new Error("EIO: de mentira");
     };
-    const a = new Apagados({ dir, banco, log, home, agora: () => Date.now() + 1000 });
-    const novo = a.saiu({ cal: CASA, uid: "v", series: [serie] });
+    const a = new Deleted({ dir, banco: bank, log, home, agora: () => Date.now() + 1000 });
+    const newItem = a.saiu({ cal: HOME, uid: "v", series: [series] });
     a.limpa();
-    assert.deepEqual([a.lista().map((x) => x.id), fs.readdirSync(path.join(dir, "apagados")).sort(), log.lines.length], [[novo], ["antes", "outra"], 2]);
-    banco.lerSe = lerSe;
+    assert.deepEqual([a.lista().map((x) => x.id), fs.readdirSync(path.join(dir, "apagados")).sort(), log.lines.length], [[newItem], ["antes", "outra"], 2]);
+    bank.lerSe = readIf;
     a.gravar();
-    assert.deepEqual([a.lista().map((x) => x.id), guardado(dir, "apagados").itens.map((x) => x.id)], [[novo, "antes"], [novo, "antes"]]);
+    assert.deepEqual([a.lista().map((x) => x.id), kept(dir, "apagados").itens.map((x) => x.id)], [[newItem, "antes"], [newItem, "antes"]]);
     // o disco cheio: a lista de antes está no banco, e a pasta do que saiu espera
-    banco.gravar = () => {
+    bank.gravar = () => {
       throw new Error("ENOSPC: de mentira");
     };
     a.itens = a.itens.filter((x) => x.id === "antes");
-    a.agora = () => Date.now() + GUARDA + 5000;
+    a.agora = () => Date.now() + STORES + 5000;
     a.limpa();
     assert.deepEqual([a.lista(), fs.readdirSync(path.join(dir, "apagados")).sort()], [[], ["antes", "outra"]]);
-    banco.gravar = gravar;
+    bank.gravar = write;
     a.limpa();
     assert.deepEqual(fs.readdirSync(path.join(dir, "apagados")), []);
     // o Começar do zero apaga até o que não deu para ler
-    guarda(dir, "apagados", { itens: [{ id: "antes", em: Date.now(), cal: CASA, uid: "u", series: [serie] }] });
-    banco.lerSe = () => {
+    stashes(dir, "apagados", { itens: [{ id: "antes", em: Date.now(), cal: HOME, uid: "u", series: [series] }] });
+    bank.lerSe = () => {
       throw new Error("EIO: de mentira");
     };
-    new Apagados({ dir, banco, log, home }).zerar();
-    assert.deepEqual(guardado(dir, "apagados").itens, []);
+    new Deleted({ dir, banco: bank, log, home }).zerar();
+    assert.deepEqual(kept(dir, "apagados").itens, []);
     // a pasta dos anexos que não é uma pasta, e os anexos que não vêm
-    banco.lerSe = lerSe;
-    const b = new Apagados({ dir, banco, log, home });
+    bank.lerSe = readIf;
+    const b = new Deleted({ dir, banco: bank, log, home });
     b.pastas = path.join(dir, "cronologia.db");
     log.lines.length = 0;
     b.limpa();
     b.arquivos = { tirarPara() { throw new Error("sem espaço"); }, porDe() { throw new Error("sem espaço"); } };
-    assert.ok(b.saiu({ cal: CASA, uid: "u", series: [serie] }));
-    assert.equal(log.lines.filter(([como]) => como === "warn").length, 2, JSON.stringify(log.lines));
+    assert.ok(b.saiu({ cal: HOME, uid: "u", series: [series] }));
+    assert.equal(log.lines.filter(([how]) => how === "warn").length, 2, JSON.stringify(log.lines));
   });
 });

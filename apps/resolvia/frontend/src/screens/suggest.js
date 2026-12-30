@@ -6,19 +6,19 @@
 // again or Voltar ao automático). Ordem dos cartões (like the CronologIA): each person puts the cards in their order. Mixed into <resolvia-panel>.
 import { html, nothing, repeat, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
-import { comeco } from "../shared/first-steps.js"; // o «Vamos começar» da casa nova
-import { F, has, plural, parseDue, dayDiff, dueInfo, porque } from "../helpers/util.js";
-import { intervalo } from "../../../rootfs/app/services/repeat-types.js";
+import { beginning } from "../shared/first-steps.js"; // o «Vamos começar» da casa nova
+import { F, has, plural, parseDue, dayDiff, dueInfo, why } from "../helpers/util.js";
+import { interval } from "../../../rootfs/app/services/repeat-types.js";
 import { NowOrderBase } from "../shared/now-order.js";
 
 const icon = (name, cls = "") =>
   html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS["list-checks"])}</svg>`;
 
 /** Com todos os cartões escondidos na Ordem dos cartões, a frase dos outros apps (no Relatório, a do reports/report.js). */
-export const semCartoes = () => html`<div class="panel"><div class="empty"><p>Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.</p></div></div>`;
+export const noCards = () => html`<div class="panel"><div class="empty"><p>Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.</p></div></div>`;
 
 const DAY = 86400000;
-const FALTAM_2 = "Faltam 2 para zerar a lista";
+const STILL_MISSING_2 = "Faltam 2 para zerar a lista";
 const TOP = 5;
 const PER_LIST = 2; // a long list doesn't take the whole top (while other lists have something to show)
 
@@ -67,11 +67,11 @@ const CARD_INFO = {
 
 export const SuggestMixin = (Base) =>
   class extends NowOrderBase(Base) {
-    _cartoesDoAgora() {
+    _nowCards() {
       return NOW_CARDS;
     }
-    _ordemDoAgora(guardada) {
-      return nowOrder(guardada);
+    _applyNowOrder(stored) {
+      return nowOrder(stored);
     }
 
     /** Ages of the items (the server notes when it first saw each one) and the last AI pick. */
@@ -134,7 +134,7 @@ export const SuggestMixin = (Base) =>
             why.push("É o último da lista");
           } else if (pend.length === 2) {
             score += 4;
-            why.push(FALTAM_2);
+            why.push(STILL_MISSING_2);
           }
           const pts = this._pointsOf(l.id, i.summary, i.uid);
           if (pts) score += 3 + Math.min(pts, 50) / 10;
@@ -178,8 +178,8 @@ export const SuggestMixin = (Base) =>
         if (!top.includes(r)) top.push(r);
       }
       // O «Faltam 2 para zerar a lista» só na primeira; repetido em todas, não dizia nada
-      const disse = top.find((r) => r.why.includes(FALTAM_2));
-      return { top: top.map(({ resto, ...r }) => ({ ...r, why: r.why.filter((x) => x !== FALTAM_2 || r.i === disse.i).join(" · ") || resto })), pending, lists };
+      const said = top.find((r) => r.why.includes(STILL_MISSING_2));
+      return { top: top.map(({ resto: rest, ...r }) => ({ ...r, why: r.why.filter((x) => x !== STILL_MISSING_2 || r.i === said.i).join(" · ") || rest })), pending, lists };
     }
 
     /** Sugestões › Pedir à IA: the pending items (of the lists on the start screen) go to the AI. */
@@ -197,7 +197,7 @@ export const SuggestMixin = (Base) =>
             texto: i.summary || "",
             dias: this._ageOf(l, i, now),
             pontos: this._pointsOf(l.id, i.summary, i.uid) || 0,
-            repete: rule ? intervalo(rule) : 0,
+            repete: rule ? interval(rule) : 0,
             comodo: this._roomIdsOf(l.id, i.summary).map((id) => this._roomName(id)).filter(Boolean).join(", "),
             equipamento: this._equipIdsOf(l.id, i.summary).map((id) => (this._equipOf(id) || {}).nome).filter(Boolean).join(", "),
             externo: ((e) => (e === true ? "sim" : e || ""))(this._externalOf(l.id, i.summary)),
@@ -215,7 +215,7 @@ export const SuggestMixin = (Base) =>
         this._aiPick = await this.hass.callWS({ type: "resolvia/ai/suggest", items: items.slice(0, 150) });
         this._haptic("light");
       } catch (err) {
-        this._aiErr = porque(err, "Não consegui falar com a IA. Tente de novo.");
+        this._aiErr = why(err, "Não consegui falar com a IA. Tente de novo.");
       }
       this._aiAsking = false;
       this._aiBusy = false;
@@ -257,12 +257,12 @@ export const SuggestMixin = (Base) =>
      * O número em vermelho ao lado do Agora, na barra lateral e na de baixo: os atrasados e os de hoje. Sem nenhum deles, os pendentes do Comece por
      * aqui. O cartão que a pessoa escondeu na Ordem dos cartões não conta. Mais o que foi recusado da fila (offline-queue.js).
      */
-    _agoraAtencao() {
-      const fora = this._nowHidden();
+    _nowAttention() {
+      const outside = this._nowHidden();
       const lists = this._visible();
       const due = this._dueOn();
-      const n = this._filaParados() + (due ? lists.reduce((k, l) => k + (fora.has("late") ? 0 : l.late || 0) + (fora.has("today") ? 0 : l.today || 0), 0) : 0);
-      if (n || fora.has("start")) return n;
+      const n = this._stuckQueue() + (due ? lists.reduce((k, l) => k + (outside.has("late") ? 0 : l.late || 0) + (outside.has("today") ? 0 : l.today || 0), 0) : 0);
+      if (n || outside.has("start")) return n;
       const s = this._suggestions(new Set(due ? this._dueRows(lists).map((r) => r.i) : []));
       return this._startRows(s).rows.filter((r) => r.i.status !== "completed").length;
     }
@@ -311,7 +311,7 @@ export const SuggestMixin = (Base) =>
       return html`
         <div class="sheet-head">
           <h3 class="display">${icon("sliders-horizontal", "sh-ic")}Ordem dos cartões</h3>
-          <button class="icon-btn" tabindex="-1" @click=${() => this._fechar()} aria-label="Fechar">${icon("x")}</button>
+          <button class="icon-btn" tabindex="-1" @click=${() => this._requestClose()} aria-label="Fechar">${icon("x")}</button>
         </div>
         <p class="sheet-note top">${note}</p>
         <ol class="now-cards">
@@ -333,7 +333,7 @@ export const SuggestMixin = (Base) =>
       const shown = this._nowShown || {};
       const dueOff = !this._dueOn();
       // With Controlar prazos (or the repetition) off, its cards are not in the list; the order of each stays saved for when it is on again
-      const off = (id) => (dueOff && (id === "coming" || DUE_GROUPS.some((g) => g.id === id))) || (id === "coming" && this._repeatOn && !this._repeatOn()) || (id === "tempo" && !this._tempoOn()) || (id === "rever" && !this._reverOn());
+      const off = (id) => (dueOff && (id === "coming" || DUE_GROUPS.some((g) => g.id === id))) || (id === "coming" && this._repeatOn && !this._repeatOn()) || (id === "tempo" && !this._timeOn()) || (id === "rever" && !this._reviewOn());
       const custom = ids.join() !== NOW_CARDS.join();
       // A chave Mostrar; o escondido fica apagado, sem o «Sem nada agora» (que é só dos ligados e vazios). O Voltar à ordem de sempre volta só a
       // ordem: o escondido segue escondido até a chave o trazer
@@ -401,29 +401,29 @@ export const SuggestMixin = (Base) =>
      * o Nova lista; nos Gráficos e no Relatório (numeros: o ícone deles), quando os números aparecem. Com todas desligadas, onde se ligam. Com
      * alguma lista à vista: null.
      */
-    _semLista(numeros = "") {
+    _noList(numbers = "") {
       if (this._visible().length) return null;
-      const vazio = (ic, titulo, texto, botao = nothing) => html`<div class="panel sem-lista">
-        <div class="empty"><div class="em-icon">${icon(ic)}</div><h3>${titulo}</h3>${texto ? html`<p>${texto}</p>` : nothing}</div>${botao}
+      const empty = (ic, title, text, button = nothing) => html`<div class="panel sem-lista">
+        <div class="empty"><div class="em-icon">${icon(ic)}</div><h3>${title}</h3>${text ? html`<p>${text}</p>` : nothing}</div>${button}
       </div>`;
-      if (this._L.length) return vazio("eye-off", "Nenhuma lista ativa", "Ligue as que você usa em Mais › Listas.", html`<div class="btn-row sec-actions"><button class="btn outline" @click=${() => this._go("/listas")}>${icon("list-checks")}Listas</button></div>`);
+      if (this._L.length) return empty("eye-off", "Nenhuma lista ativa", "Ligue as que você usa em Mais › Listas.", html`<div class="btn-row sec-actions"><button class="btn outline" @click=${() => this._go("/listas")}>${icon("list-checks")}Listas</button></div>`);
       if (this.hass.connected === false || this.hass.ha === false) return nothing; // as listas ainda não vieram: a faixa do alto já diz
-      if (numeros) return vazio(numeros, "Nenhuma lista ainda", "Os números aparecem com a primeira lista.", this._renderNewList());
-      return vazio("list-plus", "Crie a primeira lista", this._canNewList() ? "" : "Quem administra pode criar.", this._renderNewList());
+      if (numbers) return empty(numbers, "Nenhuma lista ainda", "Os números aparecem com a primeira lista.", this._renderNewList());
+      return empty("list-plus", "Crie a primeira lista", this._canNewList() ? "" : "Quem administra pode criar.", this._renderNewList());
     }
 
     /** 2.179.0 (o começo igual nos 8 apps): a casa nova, no Agora. Sem lista, a primeira; com lista, a primeira tarefa. */
-    _comecar() {
-      if (this._L.length && !this._nuncaTeve()) return null;
-      if (this.hass.connected === false || this.hass.ha === false || this._dadosNaoAbriu()) return null;
-      const lista = (classe) => ["plus", "Nova lista", () => this._newList(), classe];
-      const importar = this._administra() ? [["upload", "Importar backup", () => this._go("/config/dados")]] : [];
-      if (!this._L.length) return this._canNewList() ? comeco("Crie a primeira lista da casa.", [lista("nova"), ...importar]) : null;
-      return comeco("Escreva a primeira tarefa da casa.", [["plus", "Nova tarefa", () => this._openAdd(null), "nova"], ...(this._canNewList() ? [lista()] : []), ...importar]);
+    _start() {
+      if (this._L.length && !this._neverHad()) return null;
+      if (this.hass.connected === false || this.hass.ha === false || this._dataFailedToOpen()) return null;
+      const itemList = (className) => ["plus", "Nova lista", () => this._newList(), className];
+      const doImport = this._manages() ? [["upload", "Importar backup", () => this._go("/config/dados")]] : [];
+      if (!this._L.length) return this._canNewList() ? beginning("Crie a primeira lista da casa.", [itemList("nova"), ...doImport]) : null;
+      return beginning("Escreva a primeira tarefa da casa.", [["plus", "Nova tarefa", () => this._openAdd(null), "nova"], ...(this._canNewList() ? [itemList()] : []), ...doImport]);
     }
 
     /** As listas sem item nenhum, nem no histórico: com tudo feito e limpo, a casa não é nova. */
-    _nuncaTeve() {
+    _neverHad() {
       const ls = this._visible();
       if (!ls.length || !ls.every((l) => l.items && !l.items.length)) return false;
       this._histLoad();
@@ -432,8 +432,8 @@ export const SuggestMixin = (Base) =>
     }
 
     _renderSuggest() {
-      const sem = this._comecar() || this._semLista();
-      if (sem) return html`<section class="page">${this._renderPageHead("Agora", null)}${sem}</section>`;
+      const without = this._start() || this._noList();
+      if (without) return html`<section class="page">${this._renderPageHead("Agora", null)}${without}</section>`;
       const due = this._dueSections();
       const s = this._suggestions(new Set(due.rows.map((r) => r.i)));
       const any = s.pending || due.comingN;
@@ -444,25 +444,25 @@ export const SuggestMixin = (Base) =>
         ...cards,
         start: s.pending ? this._renderStart(s) : nothing,
         coming: due.coming || nothing,
-        tempo: this._renderTempinho(),
-        rever: this._renderRever(),
+        tempo: this._renderLittleWhile(),
+        rever: this._renderReview(),
       };
       // for Ordem dos cartões: which have something now
       this._nowShown = Object.fromEntries(NOW_CARDS.map((id) => [id, !!parts[id] && parts[id] !== nothing]));
       const hidden = this._nowHidden(); // Os que a pessoa escondeu na Ordem dos cartões
-      const vistos = this._nowOrder().filter((id) => !hidden.has(id)).map((id) => parts[id] || nothing);
-      const escondidos = vistos.every((c) => c === nothing) && [...hidden].some((id) => this._nowShown[id]);
-      const fila = this._renderFila(); // O que espera a conexão, também sem mais nada na tela
+      const seenItems = this._nowOrder().filter((id) => !hidden.has(id)).map((id) => parts[id] || nothing);
+      const concealedOnes = seenItems.every((c) => c === nothing) && [...hidden].some((id) => this._nowShown[id]);
+      const queue = this._renderQueue(); // O que espera a conexão, também sem mais nada na tela
       return html`
         <section class="page">
           ${this._renderPageHead("Agora", null, false, false)}
           ${/* O Procurar (o _renderHomeSearch das Listas, que leva ao Buscar) em cima do resumo, como o .homesearch do Início do InventarIA */ ""}
           ${/* O Abrir tudo e o Fechar tudo dos cartões à direita do Procurar; sem o Procurar, no fim da linha fina */ ""}
           ${/* No computador, essa linha é a primeira, na largura toda; embaixo, a folha e o Resumo lado a lado */ ""}
-          <div class="home-top">${this._renderHero()}${any || fila !== nothing ? html`<div class="busca-linha agora-linha">${this._renderHomeSearch()}${this._dobrarTudo(".home-resumo > .mais-head, .fila > .mais-head, .now-cards .panel > .mais-head", false, 1)}</div>` : this._renderHomeSearch()}${this._renderHomeFacts(this._visible())}</div>
-          ${fila}
+          <div class="home-top">${this._renderHero()}${any || queue !== nothing ? html`<div class="busca-linha agora-linha">${this._renderHomeSearch()}${this._foldAll(".home-resumo > .mais-head, .fila > .mais-head, .now-cards .panel > .mais-head", false, 1)}</div>` : this._renderHomeSearch()}${this._renderHomeFacts(this._visible())}</div>
+          ${queue}
           ${any
-            ? html`${/* Já com um cartão */ ""}${escondidos ? semCartoes() : html`<div class="now-cards">${vistos}</div>`}
+            ? html`${/* Já com um cartão */ ""}${concealedOnes ? noCards() : html`<div class="now-cards">${seenItems}</div>`}
                 <button class="add-line now-order" @click=${() => this._openSheet("cards")}>${icon("sliders-horizontal")}Ordem dos cartões</button>`
             : nothing}
         </section>

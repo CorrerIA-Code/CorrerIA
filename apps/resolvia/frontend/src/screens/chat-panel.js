@@ -2,21 +2,21 @@
 // (the screen and the lists) and what its cards do (add or complete items, after a tap).
 // Mixed into <resolvia-panel>.
 import { F, has, fold, parseDue, dueInfo, clip } from "../helpers/util.js";
-import { rotulo } from "../../../rootfs/app/services/repeat-types.js";
+import { label } from "../../../rootfs/app/services/repeat-types.js";
 import { ConversationBase } from "../shared/conversation.js";
 
 const isDone = (item) => item.status === "completed";
 
 export const ChatMixin = (Base) =>
   class extends ConversationBase(Base) {
-    _temConversa() {
+    _hasConversation() {
       return !!this.hass.resolvia;
     }
-    _chatPede(messages, context, files) {
+    _chatAsks(messages, context, files) {
       return files.length ? this.hass.resolvia.chat({ messages, context, files }) : this.hass.callWS({ type: "resolvia/ai/chat", messages, context });
     }
-    _chatIcone(tipo) {
-      return tipo === "concluir" ? "check" : "plus";
+    _chatIcon(kind) {
+      return kind === "concluir" ? "check" : "plus";
     }
     /** The 20 models of Editar perguntas: the others of the app, beyond the 6 at hand. */
     _chatModels() {
@@ -122,10 +122,10 @@ export const ChatMixin = (Base) =>
       const now = new Date();
       // Quem usa o app (a pessoa do placar ligada ao login, ou o nome do login)
       const pts = this._pts && this._pts.placar;
-      const eu = (pts && pts.eu) || ((this.hass && this.hass.user && this.hass.user.name) || "").trim();
+      const me = (pts && pts.eu) || ((this.hass && this.hass.user && this.hass.user.name) || "").trim();
       return {
         tela: this._chatScreen(),
-        eu,
+        eu: me,
         listas: lists.map((l) => {
           const pending = (l.items || []).filter((i) => !isDone(i));
           const done = (l.items || []).filter((i) => isDone(i));
@@ -142,10 +142,10 @@ export const ChatMixin = (Base) =>
             itens: pending.slice(0, l === open ? 120 : 40).map((i) => {
               const p = parseDue(i.due);
               const d = p ? dueInfo(i.due, now) : null;
-              const dono = this._dividirOn && this._dividirOn() ? this._donoTarefa(l.id, i.summary) : "";
+              const owner = this._splitOn && this._splitOn() ? this._taskOwner(l.id, i.summary) : "";
               return {
                 texto: i.summary || "",
-                ...(dono ? { de: dono } : {}),
+                ...(owner ? { de: owner } : {}),
                 prazo: p && !l.noDue ? p.date : null,
                 atrasado: !!(d && d.tone === "late" && !l.noDue),
                 pontos: this._pointsOf ? this._pointsOf(l.id, i.summary, i.uid) || 0 : 0,
@@ -154,7 +154,7 @@ export const ChatMixin = (Base) =>
                 externo: ((e) => (e === true ? "sim" : e || ""))(this._externalOf(l.id, i.summary)),
                 // As notas do item e a repetição (volta N dias depois de concluída)
                 notas: clip(String(i.description || "").replace(/\s+/g, " ").trim(), 200),
-                repete: ((r) => (r && r.tipo ? `repete ${rotulo(r)}` : r && r.days ? `volta ${r.days} ${r.days === 1 ? "dia" : "dias"} depois de concluída` : ""))(this._ruleFor ? this._ruleFor(l.id, i) : null),
+                repete: ((r) => (r && r.tipo ? `repete ${label(r)}` : r && r.days ? `volta ${r.days} ${r.days === 1 ? "dia" : "dias"} depois de concluída` : ""))(this._ruleFor ? this._ruleFor(l.id, i) : null),
               };
             }),
           };
@@ -171,7 +171,7 @@ export const ChatMixin = (Base) =>
     async _chatDo(k, j) {
       const a = ((this._chatState().messages[k] || {}).actions || [])[j];
       if (!a || a.state === "done" || a.state === "doing") return;
-      if (a.tipo === "abrir") return void window.abreCaminho.ir(a.caminho, this._mapaTelas()); // a Conversa fecha e a tela aparece
+      if (a.tipo === "abrir") return void window.abreCaminho.ir(a.caminho, this._screenMap()); // a Conversa fecha e a tela aparece
       this._setAction(k, j, { state: "doing", note: "" });
       const l = this._list(a.lista);
       let ok = false;

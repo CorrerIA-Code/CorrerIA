@@ -1,7 +1,7 @@
 // An invented house for the tests (Ana and Beto): categories, blocks and sheets. Never real data.
 const DAY = 86400000;
 
-export function casa(now = Date.UTC(2026, 10, 8, 13, 30)) {
+export function home(now = Date.UTC(2026, 10, 8, 13, 30)) {
   const categories = [
     { id: "catcasa0001", name: "Casa", color: "menta", order: 0, created: now - 40 * DAY, updated: now - 40 * DAY },
     { id: "catestudo01", name: "Estudos", color: "azul", order: 1, created: now - 40 * DAY, updated: now - 40 * DAY },

@@ -56,7 +56,7 @@ class RegistryTest(unittest.TestCase):
     def setUp(self):
         self.fake = Fake()
         self.addCleanup(self.fake.close)
-        local = unittest.mock.patch.object(internet, "REDE_LOCAL_TESTE", True)
+        local = unittest.mock.patch.object(internet, "LOCAL_TEST_NETWORK", True)
         local.start()
         self.addCleanup(local.stop)
         folder = tempfile.TemporaryDirectory()
@@ -121,7 +121,7 @@ class RegistryTest(unittest.TestCase):
 
     def test_a_server_inside_the_house_is_not_asked(self):
         self.registry.servers, self.registry.read_at = {"br": "https://127.0.0.1"}, self.now
-        with unittest.mock.patch.object(internet, "REDE_LOCAL_TESTE", False), self.assertRaises(site_registry.Silent):
+        with unittest.mock.patch.object(internet, "LOCAL_TEST_NETWORK", False), self.assertRaises(site_registry.Silent):
             self.created("a.com.br")
 
 

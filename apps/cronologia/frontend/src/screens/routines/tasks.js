@@ -3,15 +3,15 @@
 // the settings in Mais. Mixed into <cronologia-app>.
 import { html, nothing, unsafeSVG, repeat, live } from "../../../vendor/lit-all.min.js";
 import { ICONS } from "../../helpers/icons.js";
-import { colorById, colorVars, nearestColor, plural, clip, cap, hm, ymd, fromYmd, startOfDay, addDays, dayDiff, dayLabel, splitLinks, shortNames, alturaDentro, naoDeu } from "../../helpers/util.js";
+import { colorById, colorVars, nearestColor, plural, clip, cap, hm, ymd, fromYmd, startOfDay, addDays, dayDiff, dayLabel, splitLinks, shortNames, visibleHeight, failedMsg } from "../../helpers/util.js";
 import { foldText, mirrorLists } from "../../../../rootfs/app/services/kinds.js";
 import { renderEquipPicker } from "../../shared/equip-picker.js";
 import { placeTags, roomsShown } from "../../components/place-tags.js";
 import { timeField } from "../../components/when-picker.js";
 import { offFold } from "../../components/off-fold.js";
-import { diaSemFrase } from "../calendar/title-date.js";
+import { dayNoSentence } from "../calendar/title-date.js";
 
-import { emCal, calOpcoes, corCal, corPessoa } from "../family/calendar-owners.js";
+import { onCal, calOptions, calColor, personColor } from "../family/calendar-owners.js";
 
 const TF = { CREATE: 1, UPDATE: 4, DUE_DATE: 16, DUE_DATETIME: 32, DESCRIPTION: 64 };
 export const LAST_LIST = "cronologia.todo_list";
@@ -61,7 +61,7 @@ export const TasksMixin = (Base) =>
      * Tarefas do ResolvIA › De quem é) only shows to them. A device whose user isn't a
      * person of the house (a shared tablet) sees everything.
      */
-    _todos() {
+    _all() {
       const t = this._todosAll();
       const owners = this._listOwners();
       const me = this._me();
@@ -101,7 +101,7 @@ export const TasksMixin = (Base) =>
     /** Tasks as events for the calendar screens. */
     _todoEvents(start, end) {
       if (this._app("todo_off_calendar", false)) return [];
-      const t = this._todos();
+      const t = this._all();
       if (!this._tEvCache || this._tEvCache.t !== t) {
         this._tEvCache = {
           t,
@@ -121,56 +121,56 @@ export const TasksMixin = (Base) =>
      * fechar a ela (com uma mudança, ela pergunta se salva). Sem a tela (um ResolvIA de antes, ou nunca aberto), ou sem o pronto em 10 s, a janela
      * Tarefa daqui.
      */
-    _abrirTarefa(key, alvo = null) {
-      const dentro = !!this._sheet; // De dentro do compromisso (os Preparativos), volta para ele
-      const t = this._todosAll().items.find((x) => x.key === key) || alvo;
+    _openTask(key, target = null) {
+      const inside = !!this._sheet; // De dentro do compromisso (os Preparativos), volta para ele
+      const t = this._todosAll().items.find((x) => x.key === key) || target;
       const app = this._todosAll().app;
-      const tela = app && app.tela;
-      if (!t || !t.uid || !tela || this._janela) return this._openSheet("todo", { key });
-      const url = `${tela}/?novo=item&janela=1&editar=${encodeURIComponent(t.uid)}&lista=${encodeURIComponent(t.list)}`;
+      const screen = app && app.tela;
+      if (!t || !t.uid || !screen || this._dialog) return this._openSheet("todo", { key });
+      const url = `${screen}/?novo=item&janela=1&editar=${encodeURIComponent(t.uid)}&lista=${encodeURIComponent(t.list)}`;
       const q = { key, url, nome: t.summary, pronto: false, fim: false };
       this._rvq = q;
       if (this._rvOuvir) window.removeEventListener("message", this._rvOuvir);
       this._rvOuvir = (e) => {
-        const quadro = this.renderRoot && this.renderRoot.querySelector(".sheet-rv iframe");
-        if (this._rvq !== q || !quadro || e.source !== quadro.contentWindow || e.origin !== location.origin || !e.data || typeof e.data.novo !== "string") return;
+        const board = this.renderRoot && this.renderRoot.querySelector(".sheet-rv iframe");
+        if (this._rvq !== q || !board || e.source !== board.contentWindow || e.origin !== location.origin || !e.data || typeof e.data.novo !== "string") return;
         if (e.data.novo === "pronto") {
           q.pronto = true;
           this.requestUpdate();
           clearInterval(q.mede);
-          q.mede = setInterval(() => this._rvMedir(q), 250);
-          this._rvMedir(q);
-        } else if (e.data.novo === "salvo") this._rvFim(q, typeof e.data.nome === "string" ? e.data.nome.slice(0, 120) || t.summary : t.summary);
-        else if (e.data.novo === "fechou") this._rvFim(q, null);
+          q.mede = setInterval(() => this._rvMeasure(q), 250);
+          this._rvMeasure(q);
+        } else if (e.data.novo === "salvo") this._rvEnd(q, typeof e.data.nome === "string" ? e.data.nome.slice(0, 120) || t.summary : t.summary);
+        else if (e.data.novo === "fechou") this._rvEnd(q, null);
       };
       window.addEventListener("message", this._rvOuvir);
       q.tempo = setTimeout(() => {
         if (q.pronto || q.fim) return;
         // fechada antes (o Voltar), não abre outra
-        if (this._sheet !== "rvtodo" || this._rvq !== q) return void this._rvFim(q, null);
+        if (this._sheet !== "rvtodo" || this._rvq !== q) return void this._rvEnd(q, null);
         this._showToast("O ResolvIA não abriu.");
-        this._rvFim(q, null).then(() => (dentro ? null : this._openSheet("todo", { key })));
+        this._rvEnd(q, null).then(() => (inside ? null : this._openSheet("todo", { key })));
       }, 10000);
-      return dentro ? this._openSubSheet("rvtodo", null) : this._openSheet("rvtodo", null);
+      return inside ? this._openSubSheet("rvtodo", null) : this._openSheet("rvtodo", null);
     }
 
     /** O fim da janela do ResolvIA: fecha aqui; salvo (o nome), o aviso. */
-    _rvFim(q, salvo) {
+    _rvEnd(q, wasSaved) {
       if (q.fim) return Promise.resolve();
       q.fim = true;
       clearTimeout(q.tempo);
       clearInterval(q.mede);
       if (this._rvOuvir) window.removeEventListener("message", this._rvOuvir);
       this._rvOuvir = null;
-      if (salvo) this._showToast(`Tarefa salva no ResolvIA: ${clip(salvo, 40)}`);
-      if (this._sheet === "rvtodo" && this._parentSheet) this._voltarAoPai();
+      if (wasSaved) this._showToast(`Tarefa salva no ResolvIA: ${clip(wasSaved, 40)}`);
+      if (this._sheet === "rvtodo" && this._parentSheet) this._backToParent();
       return this._sheet === "rvtodo" ? this._closeSheet() : Promise.resolve();
     }
 
-    /** A altura de dentro da janela do ResolvIA (o alturaDentro), a cada 250 ms depois do pronto. */
-    _rvMedir(q) {
-      const quadro = this.renderRoot && this.renderRoot.querySelector(".sheet-rv iframe");
-      const h = alturaDentro(quadro);
+    /** A altura de dentro da janela do ResolvIA (o visibleHeight), a cada 250 ms depois do pronto. */
+    _rvMeasure(q) {
+      const board = this.renderRoot && this.renderRoot.querySelector(".sheet-rv iframe");
+      const h = visibleHeight(board);
       if (h && h !== q.alt) {
         q.alt = h;
         this.requestUpdate();
@@ -178,16 +178,16 @@ export const TasksMixin = (Base) =>
     }
 
     /** O X, o toque fora, o Esc e o Voltar: pede à janela do ResolvIA (ela fecha e avisa); antes do pronto, fecha direto. */
-    _rvFechar() {
+    _rvClose() {
       const q = this._rvq;
-      if (!q || q.fim || !q.pronto) return this._rvFim(q || { fim: false }, null);
-      const quadro = this.renderRoot && this.renderRoot.querySelector(".sheet-rv iframe");
-      if (quadro && quadro.contentWindow) quadro.contentWindow.postMessage({ novo: "fechar" }, location.origin);
-      else return this._rvFim(q, null);
+      if (!q || q.fim || !q.pronto) return this._rvEnd(q || { fim: false }, null);
+      const board = this.renderRoot && this.renderRoot.querySelector(".sheet-rv iframe");
+      if (board && board.contentWindow) board.contentWindow.postMessage({ novo: "fechar" }, location.origin);
+      else return this._rvEnd(q, null);
       return Promise.resolve();
     }
 
-    _renderRvTarefa() {
+    _renderRvTask() {
       const q = this._rvq;
       if (!q) return nothing;
       return html`<div class="rv-espera" aria-hidden="true">${icon("hourglass")}<span>Abrindo o ResolvIA…</span></div><iframe title="Tarefa no ResolvIA" src=${q.url}></iframe>`;
@@ -203,7 +203,7 @@ export const TasksMixin = (Base) =>
           if (done && r && r.points) this._doneToast(t, r.who, r.points, { reassignKey: r.key });
           else this._showToast(`${clip(t.summary, 28)}: ${done ? "concluída" : "reaberta"}`, { label: "Desfazer", run: () => this.api.setTodo(t.list, t.uid, !done).catch((err) => this._showToast(err.message)) });
         } catch (err) {
-          this._showToast(naoDeu("Não consegui", err));
+          this._showToast(failedMsg("Não consegui", err));
         }
       };
       if (done && t.points > 0) return by ? run(by) : this._withWho(t.points, t.summary, run);
@@ -214,7 +214,7 @@ export const TasksMixin = (Base) =>
       // Modo férias: the tasks rest too (the banner on top says so)
       if (this._awayNow && this._awayNow()) return nothing;
       const now = new Date(this._now);
-      const all = this._todos().items;
+      const all = this._all().items;
       // Tela cheia: only the ones with a due date, all of them (no Mais N, no line about the lists)
       const full = !!(this._fullOn && this._fullOn());
       // late, today and tomorrow (done ones of today stay with ✓), then the ones without a due date (option)
@@ -227,7 +227,7 @@ export const TasksMixin = (Base) =>
       const people = this._scoreOn() ? (this._score() || {}).participants || [] : [];
       const row = (t) => {
         const quick = t.points > 0 && !t.done && people.length && people.length <= 3;
-        const eqs = t.equips && t.equips.length ? t.equips : t.equip ? [t.equip] : [];
+        const equips = t.equips && t.equips.length ? t.equips : t.equip ? [t.equip] : [];
         const rms = t.rooms && t.rooms.length ? t.rooms : t.room ? [t.room] : [];
         // What is late or due today in a tag, in the colors of the ResolvIA
         const tone = dueTone(t, now);
@@ -237,7 +237,7 @@ export const TasksMixin = (Base) =>
           : [t.undated ? "" : dueText(t, now), rest].filter(Boolean).join(" · ");
         return html`<div class="chore todo ${t.done ? "done" : ""} ${t.overdue ? "late" : ""} ${t.undated ? "sem" : ""}" data-resultado>
           <button class="chk sq ${t.done ? "on" : ""}" @click=${() => this._todoDone(t, !t.done)} aria-label="${t.done ? "Reabrir" : "Concluir"} ${t.summary}">${t.done ? icon("check") : nothing}</button>
-          <button class="chore-tx" data-abre @click=${() => this._abrirTarefa(t.key)}><b>${t.summary}</b><small>${quick ? html`<span class="pts-inline">+${t.points}</span> · ${sub}` : sub}</small>${placeTags(rms.map((r) => r.nome), eqs.map((e) => e.nome), this._roomNamesAll(), (n) => this._comodoCor(n))}</button>
+          <button class="chore-tx" data-abre @click=${() => this._openTask(t.key)}><b>${t.summary}</b><small>${quick ? html`<span class="pts-inline">+${t.points}</span> · ${sub}` : sub}</small>${placeTags(rms.map((r) => r.nome), equips.map((e) => e.nome), this._roomNamesAll(), (n) => this._roomColor(n))}</button>
           ${quick
             ? // Os botões das rotinas, com o Todos
               this._renderQuickWho(t.summary, t.points, (p) => this._todoDone(t, true, p))
@@ -267,11 +267,11 @@ export const TasksMixin = (Base) =>
 
     _renderTodoSheet() {
       const now = new Date(this._now);
-      const t = this._todos().items.find((x) => x.key === this._form.key);
+      const t = this._all().items.find((x) => x.key === this._form.key);
       if (!t) return html`${this._sheetHead("Tarefa")}<p class="sheet-note top">Essa tarefa não está mais na lista.</p>`;
       const d = t.undated ? null : dueDate(t);
       return html`
-        ${this._fichaHead("list-checks", t.summary, html`${t.listName} (ResolvIA) · <b>${d ? `${t.overdue ? "Venceu" : "Prazo:"} ${t.overdue ? dayLabel(d, now, { cap: false }) : cap(dayLabel(d, now))}${t.allDay ? "" : ` às ${hm(d)}`}` : "Sem prazo"}</b>`, t.overdue ? "--ci:var(--rv-late)" : "")}
+        ${this._profileHead("list-checks", t.summary, html`${t.listName} (ResolvIA) · <b>${d ? `${t.overdue ? "Venceu" : "Prazo:"} ${t.overdue ? dayLabel(d, now, { cap: false }) : cap(dayLabel(d, now))}${t.allDay ? "" : ` às ${hm(d)}`}` : "Sem prazo"}</b>`, t.overdue ? "--ci:var(--rv-late)" : "")}
         <div class="ev-facts">
           ${(t.rooms && t.rooms.length ? t.rooms : t.room ? [t.room] : []).length ? html`<div class="fact">${icon("door-open")}<span>${roomsShown((t.rooms && t.rooms.length ? t.rooms : [t.room]).map((r) => r.nome), this._roomNamesAll()).join(", ")}</span></div>` : nothing}
           ${(t.equips && t.equips.length ? t.equips : t.equip ? [t.equip] : []).map((e) => html`<div class="fact">${icon("package")}<span>${e.nome}${e.comodo && !t.room ? ` (${e.comodo})` : ""}</span></div>`)}
@@ -291,7 +291,7 @@ export const TasksMixin = (Base) =>
 
     /** Lists Novo › Tarefa offers: this person's and everyone's, plus the other people's with Criar tarefas nas listas dos outros. */
     _todoLists() {
-      const src = this._app("todo_create_any", false) === true ? this._todosAll() : this._todos();
+      const src = this._app("todo_create_any", false) === true ? this._todosAll() : this._all();
       return src.lists.filter((l) => !l.unavailable && l.features & TF.CREATE);
     }
 
@@ -319,7 +319,7 @@ export const TasksMixin = (Base) =>
         /* private mode */
       }
       const pick = lists.find((l) => l.id === last) || lists.find((l) => !l.hidden && l.features & TF.DUE_DATE && !this._otherOwner(l.id)) || lists.find((l) => !this._otherOwner(l.id)) || lists[0];
-      this._openSheet("form", this._comInicio({ mode: "add", kind: "tarefa", title: "", list: pick ? pick.id : "", date: ymd(date ? startOfDay(date) : startOfDay(new Date())), noDue: false, timed: false, time: "09:00", notes: "", ...ini }));
+      this._openSheet("form", this._withStart({ mode: "add", kind: "tarefa", title: "", list: pick ? pick.id : "", date: ymd(date ? startOfDay(date) : startOfDay(new Date())), noDue: false, timed: false, time: "09:00", notes: "", ...ini }));
       this.updateComplete.then(() => {
         const ta = this.renderRoot.querySelector(".sheet .ev-title-input");
         if (ta) ta.focus();
@@ -354,11 +354,11 @@ export const TasksMixin = (Base) =>
      * A cor de um cômodo, a do InventarIA (que o ResolvIA passa), pelo id ou pelo nome, como as variáveis de uma lista (--c, --ci, --cs); sem ela,
      * "" (o botão neutro, com a porta).
      */
-    _comodoCor(idOuNome) {
-      const k = foldText(idOuNome || "");
-      const c = k ? this._invLists().rooms.find((x) => x.id === idOuNome || foldText(x.nome) === k) : null;
-      const cor = c && colorById(c.cor);
-      return cor ? colorVars(cor, this._dark) : "";
+    _roomColor(idOrName) {
+      const k = foldText(idOrName || "");
+      const c = k ? this._invLists().rooms.find((x) => x.id === idOrName || foldText(x.nome) === k) : null;
+      const color = c && colorById(c.cor);
+      return color ? colorVars(color, this._dark) : "";
     }
 
     /**
@@ -382,24 +382,24 @@ export const TasksMixin = (Base) =>
       const ids = f.equips || [];
       const locked = ids.length > 0;
       const roomsOf = (list) => [...new Set(list.map((id) => (allItems.find((x) => x.id === id) || {}).roomId).filter((r) => r && allRooms.some((c) => c.id === r)))];
-      const bensId = (allRooms.find((c) => c.tipo === "bens") || {}).id || null;
+      const assetsId = (allRooms.find((c) => c.tipo === "bens") || {}).id || null;
       const pickedAll = multiRoom ? (f.rooms || (f.room ? [f.room] : [])).filter((r) => allRooms.some((c) => c.id === r)) : f.room ? [f.room] : [];
       // Nenhum | Casa | Bens. Nenhum comes first and is where a new one starts: no
       // rooms and no equipment until Casa or Bens. Without the area Bens there is nothing to choose ("casa").
       const dele = locked ? roomsOf(ids) : pickedAll;
-      const now = !bensId ? "casa" : f.where || (dele.includes(bensId) ? "bens" : dele.length || locked ? "casa" : "nenhum");
-      const bens = now === "bens";
-      const rooms = now === "casa" ? allRooms.filter((c) => c.id !== bensId) : [];
-      const items = now === "nenhum" ? [] : bensId ? allItems.filter((i) => (i.roomId === bensId) === bens) : allItems;
-      const picked = pickedAll.filter((r) => r !== bensId);
+      const now = !assetsId ? "casa" : f.where || (dele.includes(assetsId) ? "bens" : dele.length || locked ? "casa" : "nenhum");
+      const assets = now === "bens";
+      const rooms = now === "casa" ? allRooms.filter((c) => c.id !== assetsId) : [];
+      const items = now === "nenhum" ? [] : assetsId ? allItems.filter((i) => (i.roomId === assetsId) === assets) : allItems;
+      const picked = pickedAll.filter((r) => r !== assetsId);
       const marked = locked ? roomsOf(ids) : picked;
       const go = (to) => {
         if (to === now) return;
-        const keep = to === "nenhum" ? [] : ids.filter((id) => ((allItems.find((x) => x.id === id) || {}).roomId === bensId) === (to === "bens"));
-        this._setForm({ where: to, equips: keep, equipQ: "", equipMore: false, equipAdding: false, ...(to === "bens" ? { room: bensId, rooms: [bensId] } : { room: null, rooms: [] }) });
+        const keep = to === "nenhum" ? [] : ids.filter((id) => ((allItems.find((x) => x.id === id) || {}).roomId === assetsId) === (to === "bens"));
+        this._setForm({ where: to, equips: keep, equipQ: "", equipMore: false, equipAdding: false, ...(to === "bens" ? { room: assetsId, rooms: [assetsId] } : { room: null, rooms: [] }) });
       };
       const opt = (id, ic, label) => html`<button class=${now === id ? "on" : ""} aria-pressed=${now === id ? "true" : "false"} @click=${() => go(id)}>${icon(ic)}<span>${label}</span></button>`;
-      const where = bensId
+      const where = assetsId
         ? html`<div class="field where-field">
             <span class="flabel">Onde</span>
             <div class="seg where" role="group" aria-label="Nenhum, Casa ou Bens">${opt("nenhum", "x", "Nenhum")}${opt("casa", "house", "Casa")}${opt("bens", "car", "Bens")}</div>
@@ -413,7 +413,7 @@ export const TasksMixin = (Base) =>
       // Todos: every room of the house (a task of the whole house); tapped again, none
       const allIds = rooms.map((c) => c.id);
       const all = multiRoom && !locked && rooms.length > 1 && allIds.every((id) => marked.includes(id));
-      const searchRoom = bens ? bensId : locked ? marked[0] || null : all ? null : f.room || null;
+      const searchRoom = assets ? assetsId : locked ? marked[0] || null : all ? null : f.room || null;
       return html`${where}${rooms.length
           ? html`<div class="field">
               <span class="flabel">${marked.length > 1 ? "Cômodos" : "Cômodo"}</span>
@@ -423,21 +423,21 @@ export const TasksMixin = (Base) =>
                   ? html`<button class="pick all-rooms ${all ? "on" : ""}" aria-pressed=${all ? "true" : "false"} ?disabled=${locked} @click=${() => this._setForm(all ? { room: null, rooms: [] } : { rooms: allIds, room: allIds[0] })}>${icon("house")}<span>Todos</span></button>`
                   : nothing}
                 ${rooms.map((c) => {
-                  const cor = this._comodoCor(c.id); // O cômodo na cor dele, com o pontinho; marcado, tingido
-                  return html`<button class="pick ${cor ? "list" : ""} ${marked.includes(c.id) ? "on" : ""}" style=${cor} aria-pressed=${marked.includes(c.id) ? "true" : "false"} ?disabled=${locked} @click=${() => toggle(c.id)}>${cor ? html`<span class="dot"></span>` : icon("door-open")}<span>${c.nome}</span></button>`;
+                  const color = this._roomColor(c.id); // O cômodo na cor dele, com o pontinho; marcado, tingido
+                  return html`<button class="pick ${color ? "list" : ""} ${marked.includes(c.id) ? "on" : ""}" style=${color} aria-pressed=${marked.includes(c.id) ? "true" : "false"} ?disabled=${locked} @click=${() => toggle(c.id)}>${color ? html`<span class="dot"></span>` : icon("door-open")}<span>${c.nome}</span></button>`;
                 })}
               </div>
               ${locked ? html`<span class="field-hint">${icon("lock")}<span>Vem ${ids.length > 1 ? "dos equipamentos" : "do equipamento"}.</span></span>` : nothing}
             </div>`
           : nothing}
         ${items.length
-          ? html`<div class="field" data-varios=${bens ? "Vários bens" : "Vários equipamentos"}>
-              <span class="flabel">${bens ? (ids.length > 1 ? "Bens" : "Bem") : ids.length > 1 ? "Equipamentos" : "Equipamento"}</span>
+          ? html`<div class="field" data-varios=${assets ? "Vários bens" : "Vários equipamentos"}>
+              <span class="flabel">${assets ? (ids.length > 1 ? "Bens" : "Bem") : ids.length > 1 ? "Equipamentos" : "Equipamento"}</span>
               ${renderEquipPicker({
                 lit: { html, nothing },
                 icon,
                 items,
-                bens,
+                bens: assets,
                 room: searchRoom,
                 roomName: searchRoom ? (allRooms.find((c) => c.id === searchRoom) || {}).nome || "" : "",
                 value: ids,
@@ -452,7 +452,7 @@ export const TasksMixin = (Base) =>
                 onRemove: (id) => {
                   const next = ids.filter((x) => x !== id);
                   // the last one out: the room is free again, starting from the one it had
-                  this._setForm({ equips: next, ...(bens ? { where: "bens" } : {}), ...(!next.length ? { room: roomsOf(ids)[0] || f.room || null, ...(multiRoom ? { rooms: roomsOf(ids) } : {}) } : {}) });
+                  this._setForm({ equips: next, ...(assets ? { where: "bens" } : {}), ...(!next.length ? { room: roomsOf(ids)[0] || f.room || null, ...(multiRoom ? { rooms: roomsOf(ids) } : {}) } : {}) });
                 },
               })}
             </div>`
@@ -472,7 +472,7 @@ export const TasksMixin = (Base) =>
       return html`
         ${this._sheetHead("Adicionar")}
         ${this._renderModelChips("tarefa")}
-        ${this._campoTitulo("Tarefa", "Ex.: Levar o carro na revisão", () => this._saveTodoForm())}
+        ${this._titleField("Tarefa", "Ex.: Levar o carro na revisão", () => this._saveTodoForm())}
         ${/* O Trazer de mensagem ou foto vem depois do nome */ ""}
         ${this._aiOn && this._aiOn() ? this._renderImportTiles() : nothing}
         <div class="field">
@@ -504,18 +504,18 @@ export const TasksMixin = (Base) =>
     }
 
     /** O que a lista guarda do prazo de uma tarefa nova: {hora}, ou null (sem prazo). */
-    _prazoDaLista(id) {
+    _listDueDate(id) {
       const feats = (this._todoLists().find((x) => x.id === id) || {}).features;
       return this._todoDueOk() && feats & (TF.DUE_DATE | TF.DUE_DATETIME) ? { hora: !!(feats & TF.DUE_DATETIME) } : null;
     }
 
-    async _saveTodoForm(outro = false) {
+    async _saveTodoForm(other = false) {
       // a revisão: o Enter de novo (ou a tecla repetida) enquanto grava não salva duas vezes
       if (this._form.saving) return;
-      const f = this._tiraFrase(); // O nome sem a data que ele disse
+      const f = this._stripSentence(); // O nome sem a data que ele disse
       const l = this._todoLists().find((x) => x.id === f.list);
       if (!l) return this._showToast("Escolha a lista");
-      if (!(f.title || "").trim()) { this._showToast("Dê um nome à tarefa"); return this._recusar("title"); }
+      if (!(f.title || "").trim()) { this._showToast("Dê um nome à tarefa"); return this._refuse("title"); }
       const withDue = this._todoDueOk() && !f.noDue && l.features & (TF.DUE_DATE | TF.DUE_DATETIME);
       const timed = withDue && f.timed && l.features & TF.DUE_DATETIME;
       const task = { summary: f.title.trim(), date: withDue ? f.date : "", time: timed ? f.time : "", description: f.notes || "", ...((f.equips || []).length ? { equips: f.equips } : (f.rooms || []).length > 1 ? { rooms: f.rooms } : f.room ? { room: f.room } : {}) };
@@ -523,9 +523,9 @@ export const TasksMixin = (Base) =>
       this._setForm({ saving: true });
       try {
         await this.api.addTodo(l.id, task);
-        const other = this._otherOwner(l.id);
+        const another = this._otherOwner(l.id);
         // another person's list isn't remembered: the next task starts on one's own
-        if (!other) {
+        if (!another) {
           try {
             localStorage.setItem(LAST_LIST, JSON.stringify(l.id));
           } catch {
@@ -533,13 +533,13 @@ export const TasksMixin = (Base) =>
           }
         }
         // O Adicionar e abrir outro: a lista é a última (o LAST_LIST), o mesmo dia
-        if (outro) return this._abrirOutro(() => this._openTodoForm({ date: diaSemFrase(f) ? fromYmd(diaSemFrase(f)) : null }));
+        if (other) return this._openOther(() => this._openTodoForm({ date: dayNoSentence(f) ? fromYmd(dayNoSentence(f)) : null }));
         this._haptic("success");
         await this._closeSheet();
-        this._showToast(`Tarefa criada em ${clip(l.name, 24)}${other ? ` (lista de ${other})` : l.hidden ? " (lista oculta aqui)" : ""}`);
+        this._showToast(`Tarefa criada em ${clip(l.name, 24)}${another ? ` (lista de ${another})` : l.hidden ? " (lista oculta aqui)" : ""}`);
       } catch (err) {
         if (this._sheet === "form") this._setForm({ saving: false });
-        this._showToast(naoDeu("Não consegui criar", err));
+        this._showToast(failedMsg("Não consegui criar", err));
       }
     }
 
@@ -611,7 +611,7 @@ export const TasksMixin = (Base) =>
         ? `${plural(lists.length, "lista", "listas")} · ${plural(due, "tarefa com prazo", "tarefas com prazo")}${late ? `, ${plural(late, "atrasada", "atrasadas")}` : ""}.`
         : `${plural(lists.length, "lista", "listas")} · prazos desligados no ResolvIA.`;
       const state = !lists.length
-        ? { tone: "off", title: "Nenhuma lista de tarefas encontrada", text: "Com o ResolvIA (ou qualquer lista de tarefas do Home Assistant), as tarefas com prazo aparecem aqui sozinhas. Nada a configurar." }
+        ? { tone: "off", title: "Nenhuma lista de tarefas encontrada", text: "Com o ResolvIA (ou qualquer lista de tarefas do Home Assistant), as tarefas com prazo aparecem aqui sozinhas." }
         : app
           ? { tone: "ok", title: `Conectado ao ResolvIA ${app.versao || ""}`.trim(), text: `${counts} Concluir aqui conclui lá, e a repetição do ResolvIA continua valendo.` }
           : { tone: "ok", title: "Lendo as listas de tarefas do Home Assistant", text: `${counts} Concluir aqui conclui lá.` };
@@ -628,7 +628,7 @@ export const TasksMixin = (Base) =>
                   <span class="op-l">De quem é</span>
                   <div class="chip-row">${["", ...people].map((p) => {
                     const on = p ? foldText(owners[l.id] || "") === foldText(p) : !owners[l.id];
-                    return html`<button type="button" class="pick person ${p ? "list" : ""} ${on ? "on" : ""}" style=${corPessoa(this, p)} role="radio" aria-checked=${on ? "true" : "false"} @click=${() => setOwner(l.id, p)}><span class="avatar sm">${p ? initial(p) : icon("users")}</span><span>${p || "Todos"}</span></button>`;
+                    return html`<button type="button" class="pick person ${p ? "list" : ""} ${on ? "on" : ""}" style=${personColor(this, p)} role="radio" aria-checked=${on ? "true" : "false"} @click=${() => setOwner(l.id, p)}><span class="avatar sm">${p ? initial(p) : icon("users")}</span><span>${p || "Todos"}</span></button>`;
                   })}</div>
                 </div>`
               : nothing}
@@ -655,7 +655,7 @@ export const TasksMixin = (Base) =>
                     <label class="switch"><input type="checkbox" switch role="switch" .checked=${this._app("todo_create_any", false) === true} @change=${(e) => this._saveAppPrefs({ todo_create_any: e.target.checked ? true : null })} aria-label="Criar tarefas nas listas dos outros" /><span class="track"></span></label>
                   </div>`
                 : nothing}
-              ${dueOk && this._renderPrepOpcao ? this._renderPrepOpcao() : nothing}
+              ${dueOk && this._renderPrepOption ? this._renderPrepOption() : nothing}
               <div class="sub-overline">Listas</div>
               ${fromResolvia
                 ? html`<p class="sub-lead">Escolha quais listas entram. De quem é cada uma se escolhe no ResolvIA (⋯ › Personalizar): a lista de uma pessoa só aparece no CronologIA dela.</p>`
@@ -703,7 +703,7 @@ export const TasksMixin = (Base) =>
         const cal = this._cal(r.calendar);
         await this._closeSheet();
         this._haptic("success");
-        this._showToast(`${plural(r.created, "rotina criada", "rotinas criadas")}${cal ? ` ${emCal(this, cal, 18)}` : ""}${r.removed ? " · tiradas do ResolvIA" : ""}`);
+        this._showToast(`${plural(r.created, "rotina criada", "rotinas criadas")}${cal ? ` ${onCal(this, cal, 18)}` : ""}${r.removed ? " · tiradas do ResolvIA" : ""}`);
       } catch (err) {
         if (this._sheet === "bring") this._setForm({ busy: false, error: err.message });
       }
@@ -742,7 +742,7 @@ export const TasksMixin = (Base) =>
             : nothing}
           ${writable.length > 1
             ? html`<div class="field"><span class="flabel">Calendário das rotinas</span>
-                <div class="chip-row">${calOpcoes(this, writable).lista.map(({ c, label }) => html`<button class="pick list ${f.cal === c.id ? "on" : ""}" style=${corCal(this, c)} @click=${() => this._setForm({ cal: c.id })}><span class="dot"></span><span>${label}</span></button>`)}</div>
+                <div class="chip-row">${calOptions(this, writable).lista.map(({ c, label }) => html`<button class="pick list ${f.cal === c.id ? "on" : ""}" style=${calColor(this, c)} @click=${() => this._setForm({ cal: c.id })}><span class="dot"></span><span>${label}</span></button>`)}</div>
               </div>`
             : nothing}
           ${error}

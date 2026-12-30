@@ -9,19 +9,19 @@ from services import config
 import settings
 
 
-def fala_direta(prov):
+def direct_speech(prov):
     """A fala em texto pela chave do Gemini daqui (o microfone da Conversa e os áudios do WhatsApp), no Uso da IA;
     ou pela do ChatGPT."""
-    def texto(audio, formato):
-        comeco, uso, erro = time.time(), {}, None
+    def text(audio, fmt_kind):
+        beginning, usage, error = time.time(), {}, None
         try:
-            falar = provider_apis.transcrever_chatgpt if prov == "chatgpt" else provider_apis.transcrever
-            dito, uso = falar(config.ler_config()[f"{prov}_chave"], audio, formato)
-            return dito
-        except provider_apis.ErroProvedor as e:
-            uso, erro = e.uso, e.tecnico
-            settings.log(f"Falar pelo {central.NOME_IA[prov]}:", e.tecnico)
-            raise speech_text.ErroFala(str(e), de_novo=True) from None
+            speak = provider_apis.transcribe_chatgpt if prov == "chatgpt" else provider_apis.transcribe
+            spoken, usage = speak(config.load_config()[f"{prov}_chave"], audio, fmt_kind)
+            return spoken
+        except provider_apis.ProviderError as e:
+            usage, error = e.usage, e.technical
+            settings.log(f"Falar pelo {central.AI_NAME[prov]}:", e.technical)
+            raise speech_text.SpeechError(str(e), once_more=True) from None
         finally:
-            providers.registrar_direta(f"fala:correria:{prov}", provider_apis.speech_model("chatgpt" if prov == "chatgpt" else "gemini"), uso, time.time() - comeco, erro)
-    return lambda: settings.QUEM_RESPONDE[prov] if config.ler_config()[f"{prov}_chave"] else "", texto
+            providers.record_direct(f"fala:correria:{prov}", provider_apis.speech_model("chatgpt" if prov == "chatgpt" else "gemini"), usage, time.time() - beginning, error)
+    return lambda: settings.WHO_ANSWERS[prov] if config.load_config()[f"{prov}_chave"] else "", text

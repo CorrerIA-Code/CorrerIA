@@ -39,7 +39,7 @@ def _read():
 
 
 def _write(s):
-    safe_files.gravar(STATE_FILE, json.dumps(s, ensure_ascii=False))
+    safe_files.write(STATE_FILE, json.dumps(s, ensure_ascii=False))
 
 
 def is_on():
@@ -101,7 +101,7 @@ def _stopped(quotas, mine, today=None):
 def state(d=None):
     """Para a tela: se está ligado, quantos fundos têm cota, os que a CVM não tem, os que pararam (e onde ver um fundo), quando foi e o que deu errado."""
     s = _read()
-    mine = {_name(k): i.get("nome") or "" for i, k, _n in reversed(funds(d if d is not None else store.ler()))}
+    mine = {_name(k): i.get("nome") or "" for i, k, _n in reversed(funds(d if d is not None else store.load()))}
     quotas = s.get("cotas") or {}
     return {"ligado": s.get("ligado") is True, "fundos": len(mine), "sem_cota": [n for k, n in mine.items() if k in (s.get("faltam") or {}) and k not in quotas],
             "dia": max((quotas[k]["em"] for k in mine if k in quotas), default=""), "atualizado_em": s.get("em") or "", "erro": s.get("erro") or "",
@@ -138,21 +138,21 @@ def update(now=None):
         s = _read()
         if s.get("ligado") is not True:
             raise ValueError(OFF)
-        wanted = list(dict.fromkeys(k for _i, k, _n in funds(store.ler())))
+        wanted = list(dict.fromkeys(k for _i, k, _n in funds(store.load())))
         s["tentou"], s["erro"] = now.isoformat(timespec="seconds"), ""
         if wanted:
             try:
                 _fetch(s, wanted, now)
                 s["em"] = s["tentou"]
-            except cvm.Erro as e:
+            except cvm.Err as e:
                 s["erro"] = str(e)
                 settings.log("Cota dos fundos:", e)
         _write(s)
-        with store.TRAVA:
-            d = store.ler()
+        with store.LOCK:
+            d = store.load()
             if apply(d, s.get("cotas") or {}):
                 d["rev"] = d["rev"] + 1  # a tela aberta vê o valor novo pelo /api/rev
-                store.salvar(d, versao=False)
+                store.save(d, version=False)
         return state(d)
 
 
@@ -168,7 +168,7 @@ def is_due(now=None):
     now, s = now or datetime.now(), _read()
     if s.get("ligado") is not True:
         return False
-    mine = {_name(k) for _i, k, _n in funds(store.ler())}
+    mine = {_name(k) for _i, k, _n in funds(store.load())}
     if not mine:
         return False
     try:
@@ -191,10 +191,10 @@ def _fund_list():
             try:
                 file, _ = cvm.download(cvm.registry_url(cvm.list_files(cvm.REGISTRY)))
                 if not file:
-                    raise cvm.Erro(cvm.NO_ANSWER)
+                    raise cvm.Err(cvm.NO_ANSWER)
                 with file:
-                    safe_files.gravar(LIST_FILE, "".join(f"{c};{s};{n}\n" for c, s, n in cvm.read_registry(file)))
-            except cvm.Erro as e:
+                    safe_files.write(LIST_FILE, "".join(f"{c};{s};{n}\n" for c, s, n in cvm.read_registry(file)))
+            except cvm.Err as e:
                 if fresh is None:
                     raise
                 settings.log("Lista de fundos:", e)

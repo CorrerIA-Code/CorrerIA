@@ -106,8 +106,8 @@ describe("renderCalendar", () => {
   });
   it("2.190.1: a tap on the year shows 20 years, and a year goes back to its months", () => {
     const got = {};
-    const anos = (o = {}) => renderCalendar({ icon, month: "2026-11", value: "2026-11-20", today: "2025-11-09", onPick: () => {}, onMonth: (m) => (got.month = m), months: "anos", onMonths: (on) => (got.months = on), ...o });
-    const v = anos();
+    const years = (o = {}) => renderCalendar({ icon, month: "2026-11", value: "2026-11-20", today: "2025-11-09", onPick: () => {}, onMonth: (m) => (got.month = m), months: "anos", onMonths: (on) => (got.months = on), ...o });
+    const v = years();
     assert.match(text(v), /^2020 a 2039 2020 2021 .* 2039$/);
     assert.deepEqual(controls(v).filter((c) => /aria-pressed="true"/.test(c.attrs)).map((c) => c.text), ["2026"]);
     controls(v).find((c) => c.text === "2036").on.click({});
@@ -119,9 +119,9 @@ describe("renderCalendar", () => {
     got.months = null;
     click(v, "Voltar aos meses");
     assert.equal(got.months, true);
-    const perto = anos({ min: "2026-01-01", max: "2028-05-01" });
-    assert.deepEqual(controls(perto).filter((c) => /cal-month/.test(c.attrs) && !/ disabled/.test(c.attrs)).map((c) => c.text), ["2026", "2027", "2028"]);
-    assert.ok(["Anos anteriores", "Próximos anos"].every((n) => / disabled/.test(controls(perto).find((c) => c.aria === n).attrs)));
+    const near = years({ min: "2026-01-01", max: "2028-05-01" });
+    assert.deepEqual(controls(near).filter((c) => /cal-month/.test(c.attrs) && !/ disabled/.test(c.attrs)).map((c) => c.text), ["2026", "2027", "2028"]);
+    assert.ok(["Anos anteriores", "Próximos anos"].every((n) => / disabled/.test(controls(near).find((c) => c.aria === n).attrs)));
   });
   it("min and max: the days out of them can not be picked, nor the months beyond them", () => {
     const v = renderCalendar({ icon, month: "2026-11", value: null, today: "2026-11-09", onPick: () => {}, onMonth: () => {}, max: "2026-11-09" });

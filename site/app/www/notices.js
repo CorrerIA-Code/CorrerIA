@@ -1,13 +1,13 @@
 /* Os avisos do site neste navegador (Web Push): mostra o que chega, mesmo com o site fechado, e leva a resposta. Quem manda é o lib/notices.js. */
 const API = "/correria/-/api/avisos";
-const pedir = (rota, d) => fetch(`${API}${rota}`, d ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(d) } : {});
+const askFor = (route, d) => fetch(`${API}${route}`, d ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(d) } : {});
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 
-self.addEventListener("push", (e) => e.waitUntil(chegou(e.data ? e.data.json() : {})));
+self.addEventListener("push", (e) => e.waitUntil(arrived(e.data ? e.data.json() : {})));
 
-async function chegou(d) {
+async function arrived(d) {
   if (d.tira) {
     for (const n of await self.registration.getNotifications({ tag: d.tira })) n.close();
     return;
@@ -19,8 +19,8 @@ async function chegou(d) {
 }
 
 /** Abre um lugar: na janela do site que já está aberta ou numa nova. Uma página de fora, sempre numa nova. */
-async function abrir(lugar) {
-  const u = new URL(lugar || "/correria", location.origin);
+async function open(place) {
+  const u = new URL(place || "/correria", location.origin);
   if (u.origin !== location.origin) return self.clients.openWindow(u.href);
   const l = (await self.clients.matchAll({ type: "window", includeUncontrolled: true })).filter((c) => c.frameType !== "nested");
   const c = l.find((x) => x.focused) || l.find((x) => x.visibilityState === "visible") || l[0];
@@ -32,21 +32,21 @@ async function abrir(lugar) {
 self.addEventListener("notificationclick", (e) => {
   const d = e.notification.data || {}, a = e.action && (d.acoes || [])[Number(e.action)];
   e.notification.close();
-  e.waitUntil(a ? tocou(d, a) : abrir(d.abre));
+  e.waitUntil(a ? didPlay(d, a) : open(d.abre));
 });
 
-async function tocou(d, a) {
-  if (a.abre) return abrir(a.abre);
+async function didPlay(d, a) {
+  if (a.abre) return open(a.abre);
   // o que pede o aparelho desbloqueado é respondido dentro do site
-  if (a.confere) return abrir(`/correria/-/responder#${encodeURIComponent(JSON.stringify({ titulo: d.titulo, texto: d.texto, tag: d.tag, acao: a.acao, nome: a.nome, abre: d.abre }))}`);
-  const r = await pedir("/tocou", { acao: a.acao, tag: d.tag }).catch(() => null);
+  if (a.confere) return open(`/correria/-/responder#${encodeURIComponent(JSON.stringify({ titulo: d.titulo, texto: d.texto, tag: d.tag, acao: a.acao, nome: a.nome, abre: d.abre }))}`);
+  const r = await askFor("/tocou", { acao: a.acao, tag: d.tag }).catch(() => null);
   if (r && r.ok) return;
-  await chegou({ ...d, titulo: "A resposta não foi", texto: `${r && r.status === 401 ? "Entre de novo no site." : "Sem ligação com o site."} ${d.texto || ""}`.trim(), acoes: r && r.status === 401 ? [] : d.acoes });
+  await arrived({ ...d, titulo: "A resposta não foi", texto: `${r && r.status === 401 ? "Entre de novo no site." : "Sem ligação com o site."} ${d.texto || ""}`.trim(), acoes: r && r.status === 401 ? [] : d.acoes });
 }
 
 /** O navegador trocou o endereço dele: o site precisa do novo. */
 self.addEventListener("pushsubscriptionchange", (e) => e.waitUntil((async () => {
-  const { chave } = await (await pedir("")).json();
-  const s = e.newSubscription || (await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: chave }));
-  await pedir("/ligar", { assinatura: s.toJSON() });
+  const { chave: key } = await (await askFor("")).json();
+  const s = e.newSubscription || (await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }));
+  await askFor("/ligar", { assinatura: s.toJSON() });
 })()));

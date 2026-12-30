@@ -25,6 +25,7 @@ O CorrerIA usa, com `Authorization: Bearer <chave>`:
 | ResolvIA | `prazos` | **Controlar prazos** (Opções › Prazos) |
 | | `pontos` | **Usar recompensas** (Integrações › CronologIA) |
 | | `responsaveis` | **De quem é** (Opções › Exibição) |
+| | `externos` | **Serviços externos** (Opções › Quem faz) |
 | | `ia` | **Usar IA** |
 | | `anexos` | sempre ligado |
 | CronologIA | `recompensas` | **Usar recompensas** (Opções › Placar), com quem participa |

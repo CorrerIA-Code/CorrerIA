@@ -36,7 +36,7 @@ teclado, o Voltar, a régua das telas e o pé das janelas.
 
 - **As ferramentas**: `tools/build.py` (`STEPS`), `tools/ci_plan.py` (`NAMES`, `UNIT`, `VISUAL`), `tools/style.py` (`TELAS`).
 - **O CorrerIA**, em `apps/correria/app/`: `integrations/apps.py` (a descrição e as palavras), `services/search_apps.py`, `board/` (os quadros),
-  `services/rounds.py` e `integrations/mcp_client.py` (`RESERVADOS`). O `apparmor.txt` dele só muda se for ler um arquivo novo da pasta share.
+  `services/round_catalog.py` e `integrations/mcp_client.py` (`RESERVED`). O `apparmor.txt` dele só muda se for ler um arquivo novo da pasta share.
 - **O site**: `site/compose.yml`, `site/app/lib/addresses.js`, `site/app/www/icons.js` e a demonstração (`site/demo/`).
 - **A lista dos apps**: o `AGENTS.md` da raiz e o `README.md`.
 - Procure se faltou algum: `grep -rln odisseia apps/correria/app site shared tools .github`.

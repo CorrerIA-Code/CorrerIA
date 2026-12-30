@@ -2,15 +2,15 @@
 import { swipeStart, swipeEnd, slideIn } from "../shared/swipe.js";
 import { chatFresh } from "../shared/chat.js";
 import { MENU, CONFIG_TABS, viewOf, pathOf, canonPath, underMore } from "./routes.js";
-import { outroSai } from "../screens/now/other-number.js";
-import { TIPOS_LIDOS } from "../screens/calendar/read-items.js";
+import { otherExits } from "../screens/now/other-number.js";
+import { READ_KINDS } from "../screens/calendar/read-items.js";
 import { startOfDay } from "../helpers/util.js";
 import { NavigationBase } from "../shared/navigation.js";
 
 export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
   /** A janela do CorrerIA não põe entradas no histórico (o X e o Cancelar voltam). */
-  _semEntradas() {
-    return !!this._janela;
+  _noInputs() {
+    return !!this._dialog;
   }
 
   // ------------------------------------------------------------ navigation (same as the other apps)
@@ -21,14 +21,14 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
   }
 
   /** As telas do Mais e as abas das Configurações pelo nome, para o open-path.js. */
-  _mapaTelas() {
+  _screenMap() {
     return {
-      telas: [...MENU.map(([, path, nome]) => [path, nome]), ["/mais/avisos", "Férias"], ["/mais/avisos", "Dias fora"]],
+      telas: [...MENU.map(([, path, name]) => [path, name]), ["/mais/avisos", "Férias"], ["/mais/avisos", "Dias fora"]],
       abas: CONFIG_TABS,
       config: "/config",
-      abre: async (tela, aba) => {
+      abre: async (screen, tab) => {
         if (this._full && !this._embed) this._setFull(false);
-        await this._go(aba ? pathOf({ name: "more", tab: aba, config: true }) : tela);
+        await this._go(tab ? pathOf({ name: "more", tab: tab, config: true }) : screen);
         await this.updateComplete;
       },
       raiz: () => this.renderRoot,
@@ -43,9 +43,9 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
     this._part = 1;
     if (this._sheet) this._closeSheet();
     // The window of the CorrerIA has no screens (nor entries in the history)
-    if (this._janela) return void (this._path = path);
-    this._buscaSaiu(); // A busca é da tela de onde se saiu
-    outroSai(this); // O número do Outro que acabou de ser escrito grava
+    if (this._dialog) return void (this._path = path);
+    this._searchLeft(); // A busca é da tela de onde se saiu
+    otherExits(this); // O número do Outro que acabou de ser escrito grava
     if (this._popping) await this._popping;
     // only waits when the selection has its entry (a promise always waited would make _go never synchronous)
     if (history.state && history.state.rvSel) await this._leaveSel();
@@ -62,10 +62,10 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
     this._path = path;
     if (path === "/calendario") this._scrollWeek = true;
     if (path === "/graficos") {
-      this._loadGrafRel("graf");
-      this._loadVoos();
+      this._loadReportChart("graf");
+      this._loadFlights();
     }
-    if (path === "/relatorio") this._loadGrafRel("rel");
+    if (path === "/relatorio") this._loadReportChart("rel");
     const main = this.renderRoot && this.renderRoot.querySelector("main");
     if (main) main.scrollTo({ top: 0, behavior: "instant" });
   }
@@ -142,8 +142,8 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
 
   _onPopState() {
     // The window of the CorrerIA puts no entries: a Back is the CorrerIA's (it sends {novo: "fechar"})
-    if (this._janela) return;
-    this._sobra = false; // A entrada que sobrou da câmera saiu (o Voltar na escolha da foto)
+    if (this._dialog) return;
+    this._leftover = false; // A entrada que sobrou da câmera saiu (o Voltar na escolha da foto)
     // o PADROES.md: a gravação e o menu do clipe (ou as perguntas prontas) da Conversa têm a entrada deles (_overSync); o Voltar que a tira só para
     // a gravação ou fecha o menu, e a janela continua aberta
     if (this._overPop) {
@@ -152,8 +152,8 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
       return;
     }
     // Saiu a entrada do passo do Trazer eventos (o Colar mensagem, as fotos): volta para as opções
-    if (this._passo && !(history.state && history.state.rvStep)) {
-      this._passo = false;
+    if (this._step && !(history.state && history.state.rvStep)) {
+      this._step = false;
       if (this._sheet === "import" && history.state && history.state.rvSheet && !this._cam) {
         this._stopVoice();
         this._importToken = 0;
@@ -164,31 +164,31 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
     }
     // A janela aberta de dentro de outra (_openSubSheet) volta para ela
     if (this._parentSheet && !(history.state && history.state.rvSub) && !this._cam) {
-      const pai = this._parentSheet;
+      const parent = this._parentSheet;
       this._parentSheet = null;
       if (this._sheet && history.state && history.state.rvSheet) {
         this._releaseImages();
         this._stopVoice();
-        this._sheet = pai.sheet;
-        this._form = pai.form;
-        this._guarda = pai.guarda;
-        this._sair = false;
+        this._sheet = parent.sheet;
+        this._form = parent.form;
+        this._stores = parent.guarda;
+        this._leaving = false;
         for (const done of [...(this._popWaiters || [])]) done();
         return;
       }
     }
     if (this._sheet && history.state && history.state.rvSheet && !history.state.rvOver && !this._cam && this._overWant()) {
-      const voz = !!this._rec;
-      if (voz) this._stopVoice();
+      const speechVoice = !!this._rec;
+      if (speechVoice) this._stopVoice();
       if (this._chatRec) this._chatMicCancel();
       chatFresh();
-      if (voz && this._form && this._form.step === "voice") this._setForm({ rec: "off" });
+      if (speechVoice && this._form && this._form.step === "voice") this._setForm({ rec: "off" });
       this.requestUpdate();
       for (const done of [...(this._popWaiters || [])]) done();
       return;
     }
     // O Voltar numa janela com mudança
-    if (this._sheet && (this._guardaPula || !(history.state && history.state.rvSheet)) && !this._cam && this._guardaPop()) {
+    if (this._sheet && (this._guardaPula || !(history.state && history.state.rvSheet)) && !this._cam && this._storesPop()) {
       for (const done of [...(this._popWaiters || [])]) done();
       return;
     }
@@ -214,17 +214,17 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
   _closeSheet() {
     if (!this._sheet) return Promise.resolve();
     this._anxSt = null; // Os anexos são lidos de novo na próxima vez que a janela abrir
-    this._etiquetaPara(); // O Ler agora aberto
+    this._tagFor(); // O Ler agora aberto
     this._releaseImages();
     this._stopVoice();
     this._chatStop();
-    if (this._janela) return this._janelaFecha();
+    if (this._dialog) return this._dialogClose();
     const st = history.state || {};
     const sub = !!(this._parentSheet && st.rvSub);
-    const n = 1 + (sub ? 1 : 0) + (st.rvStep || (this._sobra && !sub) ? 1 : 0) + (st.rvOver ? 1 : 0);
-    this._sobra = false;
+    const n = 1 + (sub ? 1 : 0) + (st.rvStep || (this._leftover && !sub) ? 1 : 0) + (st.rvOver ? 1 : 0);
+    this._leftover = false;
     this._parentSheet = null;
-    this._passo = false;
+    this._step = false;
     this._sheet = null;
     this._form = null;
     return this._popEntry("rvSheet", n); // the entry of the microphone or the clip too
@@ -234,42 +234,42 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
    * As fotos e a câmera do Novo › Evento abrem dali; o Trazer eventos só abre por cima dele com a foto escolhida (desistiu: fica o evento, sem a
    * tela do meio).
    */
-  _importDaqui(troca = false) {
-    if (this._traz()) return this._openImport("pick", { tipo: this._importTipo() }, true, troca);
+  _importFromHere(swap = false) {
+    if (this._brings()) return this._openImport("pick", { tipo: this._importKind() }, true, swap);
     return this._openImport("pick");
   }
 
   /** A janela aberta recebe o que a IA lê: a de um Novo ou a das vacinas. */
-  _traz() {
+  _brings() {
     return this._sheet === "vacinas" || (this._sheet === "form" && !!this._form && this._form.mode === "add");
   }
 
   /** O tipo do Novo aberto (tarefa, remédio, conta, rotina, manutenção), ou null no evento: a IA lê um item dele. */
-  _importTipo() {
+  _importKind() {
     const f = this._form;
     if (this._sheet === "vacinas") return "caderneta";
-    return this._sheet === "form" && f && f.mode === "add" && TIPOS_LIDOS[f.kind] ? f.kind : null;
+    return this._sheet === "form" && f && f.mode === "add" && READ_KINDS[f.kind] ? f.kind : null;
   }
 
   /**
    * O item que a IA leu preenche o Novo de baixo (só o que veio; o resto fica como estava). fica: a entrada desta janela fica para a que abrir em
-   * seguida; não abrindo nenhuma, sai (_sobraSai).
+   * seguida; não abrindo nenhuma, sai (_leftoverGoes).
    */
-  _voltarAoPai(ch = {}, fica = false) {
-    const pai = this._parentSheet;
-    if (!pai) return;
-    const over = !this._janela && !!(history.state && history.state.rvOver);
+  _backToParent(ch = {}, stays = false) {
+    const parent = this._parentSheet;
+    if (!parent) return;
+    const over = !this._dialog && !!(history.state && history.state.rvOver);
     this._importToken = 0;
     this._releaseImages();
     this._stopVoice();
     this._parentSheet = null;
-    this._sheet = pai.sheet;
-    this._form = { ...pai.form, ...ch };
-    this._guarda = pai.guarda;
-    this._falta = null;
-    if (this._janela) return this.requestUpdate();
-    if (fica) {
-      this._sobra = true;
+    this._sheet = parent.sheet;
+    this._form = { ...parent.form, ...ch };
+    this._stores = parent.guarda;
+    this._missing = null;
+    if (this._dialog) return this.requestUpdate();
+    if (stays) {
+      this._leftover = true;
       return history.replaceState({ ...(history.state || {}), rvSub: false }, "");
     }
     if (over) this._overPop = true;
@@ -277,12 +277,12 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
   }
 
   /** O Voltar com a janela do ResolvIA pronta devolve a entrada dela e pede o fechar a ela (que pode perguntar). */
-  _guardaPop() {
+  _storesPop() {
     const q = this._rvq;
     if (this._sheet === "rvtodo" && q && q.pronto && !q.fim && !this._guardaPula) {
       this._guardaPula = true;
       history.forward();
-      this._rvFechar();
+      this._rvClose();
       setTimeout(() => {
         if (this._guardaPula) {
           this._guardaPula = false;
@@ -291,28 +291,28 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
       }, 800);
       return true;
     }
-    return super._guardaPop();
+    return super._storesPop();
   }
 
   /** O X, o Cancelar, o toque fora e o Esc: numa janela aberta de dentro de outra, volta para ela; senão, o de sempre. */
-  _fechar() {
-    if (this._sheet === "rvtodo") return this._rvFechar(); // A janela do ResolvIA fecha por ela
-    if (this._parentSheet && (this._janela || (history.state && history.state.rvSub)) && !this._mudou()) {
-      const pai = this._parentSheet;
-      const over = !this._janela && !!history.state.rvOver;
+  _requestClose() {
+    if (this._sheet === "rvtodo") return this._rvClose(); // A janela do ResolvIA fecha por ela
+    if (this._parentSheet && (this._dialog || (history.state && history.state.rvSub)) && !this._hasChanged()) {
+      const parent = this._parentSheet;
+      const over = !this._dialog && !!history.state.rvOver;
       this._releaseImages();
       this._stopVoice();
       this._chatStop();
       this._parentSheet = null;
-      this._sheet = pai.sheet;
-      this._form = pai.form;
-      this._guarda = pai.guarda;
-      if (this._janela) return this.requestUpdate(); // No entries to go back by
+      this._sheet = parent.sheet;
+      this._form = parent.form;
+      this._stores = parent.guarda;
+      if (this._dialog) return this.requestUpdate(); // No entries to go back by
       if (over) this._overPop = true;
       history.go(over ? -2 : -1);
       return;
     }
-    return super._fechar();
+    return super._requestClose();
   }
 
   _goAiSettings() {

@@ -1,5 +1,5 @@
 """Os dados no SQLite. O database.py tem os testes dele (test_database_module.py); aqui, o que é do InventarIA: a primeira abertura de uma casa da 1.244.0,
-as visões, os dados que estragam, a volta de uma versão antiga, as fotos em uso e o Baixar banco. Tudo inventado."""
+as visões, os dados que estragam, a volta de uma versão antiga, as fotos em uso e o Baixar banco de dados. Tudo inventado."""
 from __future__ import annotations
 
 import glob
@@ -10,9 +10,9 @@ import time
 import unittest
 import unittest.mock as mock
 
-from _boot import UnitBase, estragar, helpers, server as S
+from _boot import UnitBase, spoil, helpers, server as S
 
-OUTROS = {
+OTHERS = {
     "settings.json": {"zones": True, "ai": False},
     "apagados.json": {"versao": 1, "itens": [{"id": "ap1", "em": 1793700000, "tipo": "item", "comodo": "Sala", "dado": {"id": "sal-090", "name": "Vaso azul"}}]},
     "novidades.json": {"itens": {"sal-001": {"at": "2026-11-01", "news": {"novidades": [{"titulo": "Versão nova", "data": "2026-10-20", "resumo": "Saiu.", "fonte": "https://a.exemplo"}]}}},
@@ -28,7 +28,7 @@ OUTROS = {
 }
 
 
-def casa_cheia():
+def full_home():
     """A casa de teste com um bem, dois consumíveis, um vendido e um emprestado."""
     d = helpers.fixture_data()
     d["rooms"] += [{"id": "bens", "code": "BEN", "name": "Bens", "kind": "bens", "order": 90, "photos": [], "cor": "azul"},
@@ -45,82 +45,82 @@ def casa_cheia():
     return d
 
 
-class Banco(UnitBase):
-    def antiga(self, dados=None):
+class Database(UnitBase):
+    def old(self, data=None):
         """O /data de uma casa da 1.244.0, aberto por esta versão."""
-        os.remove(S.BANCO.arquivo)
-        S.BANCO.esquecer()
-        for nome, d in {"inventario.json": dados or casa_cheia(), **OUTROS}.items():
-            helpers.write_file(os.path.join(S.DATA_DIR, nome), json.dumps(d))
-        return self.abrir()
+        os.remove(S.DATABASE.file)
+        S.DATABASE.forget()
+        for name, d in {"inventario.json": data or full_home(), **OTHERS}.items():
+            helpers.write_file(os.path.join(S.DATA_DIR, name), json.dumps(d))
+        return self.open_()
 
-    def abrir(self):
-        S.BANCO.esquecer()
+    def open_(self):
+        S.DATABASE.forget()
         S.STORE = self.store = S.Store()
         self.store.load()
         return self.store
 
-    def ruins(self):
+    def bad(self):
         return [n for n in os.listdir(S.DATA_DIR) if n.startswith("inventaria.db.corrompido-")]
 
     def test_a_primeira_abertura(self):
-        casa = casa_cheia()
-        st = self.antiga(casa)
-        self.assertEqual((st.ruim, st.voltou, len(st.data["items"]), st.data["items"][0]["lentTo"]), (False, "", 41, "Beto"))
-        self.assertEqual({k: v for k, v in S.BANCO.ler("inventario").items() if k != "rooms"}, {k: v for k, v in casa.items() if k != "rooms"})
-        self.assertEqual((st.settings, [x["id"] for x in st.apagados.itens], S.usage_summary()["recent"][0]["kind"]), ({"zones": True, "ai": False}, ["ap1"], "foto"))
-        for arq, doc in S.DO_BANCO.items():
-            nome = os.path.basename(arq)
-            self.assertFalse(os.path.exists(arq), nome)
+        home = full_home()
+        st = self.old(home)
+        self.assertEqual((st.bad, st.came_back, len(st.data["items"]), st.data["items"][0]["lentTo"]), (False, "", 41, "Beto"))
+        self.assertEqual({k: v for k, v in S.DATABASE.read("inventario").items() if k != "rooms"}, {k: v for k, v in home.items() if k != "rooms"})
+        self.assertEqual((st.settings, [x["id"] for x in st.deleted.items], S.usage_summary()["recent"][0]["kind"]), ({"zones": True, "ai": False}, ["ap1"], "foto"))
+        for file, doc in S.OF_BANK.items():
+            name = os.path.basename(file)
+            self.assertFalse(os.path.exists(file), name)
             if doc != "inventario":
-                self.assertEqual(S.BANCO.ler(doc), OUTROS[nome], nome)
-        self.assertEqual(sorted(os.listdir(os.path.join(S.DATA_DIR, "antes-do-sqlite"))), sorted(["inventario.json", *(n for n in OUTROS if n != "segredos.json")]))
-        self.assertTrue(os.path.exists(S.SEGREDOS_FILE), "as chaves ficam onde estavam")
-        self.assertNotIn(b"segredo-inventado", S.BANCO.baixar())
+                self.assertEqual(S.DATABASE.read(doc), OTHERS[name], name)
+        self.assertEqual(sorted(os.listdir(os.path.join(S.DATA_DIR, "antes-do-sqlite"))), sorted(["inventario.json", *(n for n in OTHERS if n != "segredos.json")]))
+        self.assertTrue(os.path.exists(S.SECRETS_FILE), "as chaves ficam onde estavam")
+        self.assertNotIn(b"segredo-inventado", S.DATABASE.download())
 
     def test_as_visoes(self):
-        self.antiga()
-        with S.BANCO._abrir() as c:
-            nomes = [n for (n,) in c.execute("SELECT name FROM sqlite_master WHERE type = 'view' ORDER BY name")]
-            tudo = {}
-            for v in nomes:
+        self.old()
+        with S.DATABASE._open() as c:
+            names = [n for (n,) in c.execute("SELECT name FROM sqlite_master WHERE type = 'view' ORDER BY name")]
+            everything = {}
+            for v in names:
                 r = c.execute(f"SELECT * FROM {v}")
                 cols = [x[0] for x in r.description]
-                tudo[v] = [dict(zip(cols, linha)) for linha in r]
-        self.assertEqual(nomes, sorted(S._visoes()))
-        self.assertEqual({v for v, linhas in tudo.items() if not linhas}, set(), "nenhuma visão vazia")
-        um = tudo["v_itens"][0]
-        self.assertEqual((len(tudo["v_itens"]), um["nome"], um["comodo"], um["categoria"], um["valor"], um["emprestado_para"], um["garantia_ate"]),
+                everything[v] = [dict(zip(cols, row)) for row in r]
+        self.assertEqual(names, sorted(S._overviews()))
+        self.assertEqual({v for v, rows in everything.items() if not rows}, set(), "nenhuma visão vazia")
+        one = everything["v_itens"][0]
+        self.assertEqual((len(everything["v_itens"]), one["nome"], one["comodo"], one["categoria"], one["valor"], one["emprestado_para"], one["garantia_ate"]),
                          (38, "Sofá de 3 lugares cinza-azulado", "Sala de estar", "Móveis", 1800, "Beto", "2027-01-15"))
-        self.assertEqual([(x["nome"], x["categoria"], x["valor"]) for x in tudo["v_bens"]], [("Carro Exemplo", "Veículos", 50000)])
-        self.assertEqual([(x["nome"], x["categoria"], x["dura_dias"], x["validade"], x["usado_em"]) for x in tudo["v_consumiveis"]],
+        self.assertEqual([(x["nome"], x["categoria"], x["valor"]) for x in everything["v_bens"]], [("Carro Exemplo", "Veículos", 50000)])
+        self.assertEqual([(x["nome"], x["categoria"], x["dura_dias"], x["validade"], x["usado_em"]) for x in everything["v_consumiveis"]],
                          [("Detergente", "Limpeza", 30, "2027-05-01", "Cozinha, Sala de estar"), ("Ração", "Bichos", None, None, None)])
-        self.assertEqual([(x["nome"], x["comodo"], x["categoria"], x["vendido_por"], x["vendido_em"]) for x in tudo["v_vendidos"]],
+        self.assertEqual([(x["nome"], x["comodo"], x["categoria"], x["vendido_por"], x["vendido_em"]) for x in everything["v_vendidos"]],
                          [("Rádio antigo", "Sala de estar", "Eletrônicos", 80, "2026-10-01")])
-        sala = next(x for x in tudo["v_comodos"] if x["id"] == "sala")
-        da_sala = [i for i in casa_cheia()["items"] if i["room"] == "sala"]
-        self.assertEqual((sala["codigo"], sala["itens"], sala["valor"]), ("SAL", len(da_sala), sum(i["value"] or 0 for i in da_sala)))
-        self.assertEqual((tudo["v_novidades"][0]["nome"], tudo["v_novidades"][0]["titulo"]), ("Sofá de 3 lugares cinza-azulado", "Versão nova"))
-        self.assertEqual((tudo["v_precos_de_usados"][0]["preco_medio"], tudo["v_uso_ia"][0]["pedidos"]), (450.5, 3))
+        living_room = next(x for x in everything["v_comodos"] if x["id"] == "sala")
+        of_room = [i for i in full_home()["items"] if i["room"] == "sala"]
+        self.assertEqual((living_room["codigo"], living_room["itens"], living_room["valor"]), ("SAL", len(of_room), sum(i["value"] or 0 for i in of_room)))
+        self.assertEqual((everything["v_novidades"][0]["nome"], everything["v_novidades"][0]["titulo"]), ("Sofá de 3 lugares cinza-azulado", "Versão nova"))
+        self.assertEqual((everything["v_precos_de_usados"][0]["preco_medio"], everything["v_uso_ia"][0]["pedidos"]), (450.5, 3))
 
     def test_gravar_mexe_so_no_que_mudou(self):
-        st = self.antiga()
+        st = self.old()
         st.save()
         st.data["items"][3]["name"] = "Outro nome"
-        mexeu, real = [], S.BANCO._por
+        has_touched, real = [], S.DATABASE._by
 
-        def por(*a, **k):
-            mexeu.append(real(*a, **k))
-            return mexeu[-1]
-        with mock.patch.object(S.BANCO, "_por", por):
+        def by(*a, **k):
+            has_touched.append(real(*a, **k))
+            return has_touched[-1]
+        with mock.patch.object(S.DATABASE, "_by", by):
             st.save()
-        self.assertLessEqual(mexeu[0], 3, "o item, a revisão e a data")
-        self.assertEqual(S.BANCO.ler("inventario")["items"][3]["name"], "Outro nome")
+        self.assertLessEqual(has_touched[0], 3, "o item, a revisão e a data")
+        self.assertEqual(S.DATABASE.read("inventario")["items"][3]["name"], "Outro nome")
 
     def test_nao_passou_e_a_tela_avisa(self):
-        with mock.patch.object(S.BANCO, "_conferir_igual", side_effect=ValueError("diferente")):
-            st = self.antiga()
-        self.assertEqual((st.ruim, len(st.data["items"]), bool(S.BANCO.falhou)), (False, 41, True))
+        with mock.patch.object(S.DATABASE, "_check_same", side_effect=ValueError("diferente")):
+            st = self.old()
+        self.assertEqual((st.bad, len(st.data["items"]), bool(S.DATABASE.failed)), (False, 41, True))
         rev = st.data["rev"]
         st.create_room({"name": "Copa"})
         with open(S.DATA_FILE, encoding="utf-8") as f:
@@ -129,76 +129,76 @@ class Banco(UnitBase):
         S.r_data(h, {})
         self.assertIs(h.send_json.call_args[0][0]["sem_banco"], True)
         self.assertApiError(409, S.r_export, h, "db", {}, msg_part="depois da primeira gravação")
-        st = self.abrir()  # ao reiniciar, tenta de novo
-        self.assertEqual((st.data["rev"], os.path.exists(S.DATA_FILE), S.BANCO.falhou), (rev + 1, False, ""))
+        st = self.open_()  # ao reiniciar, tenta de novo
+        self.assertEqual((st.data["rev"], os.path.exists(S.DATA_FILE), S.DATABASE.failed), (rev + 1, False, ""))
         S.r_data(h, {})
         self.assertIs(h.send_json.call_args[0][0]["sem_banco"], False)
 
     def test_o_banco_estraga_e_so_ha_a_copia_do_dia(self):
-        self.antiga()
-        self.assertTrue(S.BANCO.copia_do_dia())
-        helpers.write_file(S.BANCO.arquivo, "o cartão com defeito")
-        st = self.abrir()
-        self.assertEqual((st.ruim, len(st.data["items"]), st.settings["zones"], [x["id"] for x in st.apagados.itens]), (False, 41, True, ["ap1"]))
-        self.assertEqual((st.voltou, len(self.ruins())), (S.BANCO.copia_boa(), 1))
+        self.old()
+        self.assertTrue(S.DATABASE.daily_backup())
+        helpers.write_file(S.DATABASE.file, "o cartão com defeito")
+        st = self.open_()
+        self.assertEqual((st.bad, len(st.data["items"]), st.settings["zones"], [x["id"] for x in st.deleted.items]), (False, 41, True, ["ap1"]))
+        self.assertEqual((st.came_back, len(self.bad())), (S.DATABASE.good_backup(), 1))
         st.create_room({"name": "Copa"})
 
     def test_a_copia_do_dia_que_nao_serve(self):
-        self.antiga()
-        S.BANCO.copia_do_dia()
-        helpers.write_file(S.BANCO.arquivo, "o cartão com defeito")
-        for nome, falha in (("refazer", {"side_effect": OSError("sem espaço")}), ("da_copia", {"return_value": {}}), ("da_copia", {"side_effect": OSError("não leu")})):
-            with self.subTest(nome=nome, falha=falha), mock.patch.object(S.BANCO, nome, **falha):
-                st = self.abrir()
-                self.assertEqual((st.ruim, st.voltou, os.path.exists(S.VOLTOU_FILE)), (True, "", False))
+        self.old()
+        S.DATABASE.daily_backup()
+        helpers.write_file(S.DATABASE.file, "o cartão com defeito")
+        for name, failure in (("redo", {"side_effect": OSError("sem espaço")}), ("from_backup", {"return_value": {}}), ("from_backup", {"side_effect": OSError("não leu")})):
+            with self.subTest(nome=name, falha=failure), mock.patch.object(S.DATABASE, name, **failure):
+                st = self.open_()
+                self.assertEqual((st.bad, st.came_back, os.path.exists(S.CAME_BACK_FILE)), (True, "", False))
 
     def test_ao_ligar_um_pedaco_estragado_e_refeito(self):
-        self.antiga()
-        real, vezes = S.BANCO.conferir, iter(["página 9 com defeito", "página 9 com defeito"])
-        with mock.patch.object(S.BANCO, "conferir", side_effect=lambda arq=None: next(vezes, None) or real(arq)):
-            st = self.abrir()
-        self.assertEqual((st.ruim, st.voltou, len(st.data["items"]), st.settings["zones"], len(self.ruins())), (False, "", 41, True, 1), "nada se perdeu")
-        with mock.patch.object(S.BANCO, "conferir", return_value="página 9 com defeito"), mock.patch.object(S.BANCO, "repor", side_effect=OSError("sem espaço")):
-            self.assertFalse(self.abrir().ruim, "sem conseguir refazer, o app abre do mesmo jeito")
-        with mock.patch.object(S.BANCO, "conferir", side_effect=OSError("ocupado")), mock.patch.object(S.BANCO, "repor") as repor:
-            self.assertEqual((self.abrir().ruim, repor.called), (False, False), "não deu para olhar: nada é refeito")
+        self.old()
+        real, times = S.DATABASE.check, iter(["página 9 com defeito", "página 9 com defeito"])
+        with mock.patch.object(S.DATABASE, "check", side_effect=lambda file=None: next(times, None) or real(file)):
+            st = self.open_()
+        self.assertEqual((st.bad, st.came_back, len(st.data["items"]), st.settings["zones"], len(self.bad())), (False, "", 41, True, 1), "nada se perdeu")
+        with mock.patch.object(S.DATABASE, "check", return_value="página 9 com defeito"), mock.patch.object(S.DATABASE, "restock", side_effect=OSError("sem espaço")):
+            self.assertFalse(self.open_().bad, "sem conseguir refazer, o app abre do mesmo jeito")
+        with mock.patch.object(S.DATABASE, "check", side_effect=OSError("ocupado")), mock.patch.object(S.DATABASE, "restock") as restock:
+            self.assertEqual((self.open_().bad, restock.called), (False, False), "não deu para olhar: nada é refeito")
 
     def test_volta_ao_mais_novo_entre_a_versao_e_a_copia_do_dia(self):
-        st = self.antiga()
+        st = self.old()
         st.create_room({"name": "Copa"})
-        S.BANCO.copia_do_dia()
+        S.DATABASE.daily_backup()
         for v in glob.glob(os.path.join(S.HISTORY_DIR, "inventario-*.json")):
             os.utime(v, (time.time() - 3600,) * 2)
-        S._ficou_de_fora(json.dumps({"rooms": [], "items": [{"id": "x", "name": "De uma versão antiga"}]}))
-        helpers.write_file(S.BANCO.arquivo, "o cartão com defeito")
-        st = self.abrir()
+        S._left_out(json.dumps({"rooms": [], "items": [{"id": "x", "name": "De uma versão antiga"}]}))
+        helpers.write_file(S.DATABASE.file, "o cartão com defeito")
+        st = self.open_()
         self.assertEqual((len(st.data["rooms"]), len(st.data["items"])), (9, 41), "a cópia do dia já tinha a Copa")
 
     def test_as_opcoes_que_nao_abrem_no_banco(self):
-        self.antiga()
-        estragar("opcoes")
-        st = self.abrir()
-        self.assertEqual((st.settings, len(st.data["items"]), len(self.ruins())), ({}, 41, 1))
+        self.old()
+        spoil("opcoes")
+        st = self.open_()
+        self.assertEqual((st.settings, len(st.data["items"]), len(self.bad())), ({}, 41, 1))
 
     def test_gravar_num_banco_que_estragou_agora(self):
-        st = self.antiga()
-        helpers.write_file(S.BANCO.arquivo, "o cartão com defeito")
+        st = self.old()
+        helpers.write_file(S.DATABASE.file, "o cartão com defeito")
         rev = st.data["rev"]
         self.assertApiError(409, st.create_room, {"name": "Copa"})
         self.assertEqual((st.data["rev"], len(st.data["rooms"])), (rev, 8), "o pedido que falhou não muda nada")
         with self.assertRaises(OSError):
             S.write_json_atomic(S.USAGE_FILE, {})
-        st.apagados.apagou("item", [{"id": "x", "name": "Vaso"}], lambda d: None)  # nunca derruba o pedido de apagar
-        self.assertEqual(S.fotos_varrer(), 0, "sem ler os dados, nenhuma foto sai")
+        st.deleted.did_delete("item", [{"id": "x", "name": "Vaso"}], lambda d: None)  # nunca derruba o pedido de apagar
+        self.assertEqual(S.sweep_photos(), 0, "sem ler os dados, nenhuma foto sai")
 
     def test_quem_usou_uma_versao_antiga(self):
-        self.antiga()
+        self.old()
         helpers.write_file(S.DATA_FILE, json.dumps({"rooms": [], "items": []}))
-        st = self.abrir()
+        st = self.open_()
         self.assertEqual((len(st.data["items"]), [(v["reason"], v["items"]) for v in st.history_list()]), (41, [("ficou-de-fora", 0)]))
 
     def test_um_texto_cortado_no_meio_do_emoji_nao_entra(self):
-        st = self.antiga()
+        st = self.old()
         rev = st.data["rev"]
         st.data["items"][0]["name"] = "Sofá \ud83d"
         with self.assertRaises(UnicodeEncodeError):
@@ -206,34 +206,34 @@ class Banco(UnitBase):
         self.assertEqual((st.data["rev"], st.data["items"][0]["name"]), (rev, "Sofá de 3 lugares cinza-azulado"))
 
     def test_as_fotos_que_so_o_banco_cita(self):
-        dados = casa_cheia()
-        dados["items"][0]["photos"] = ["so-no-banco.jpg"]
-        self.antiga(dados)
+        data = full_home()
+        data["items"][0]["photos"] = ["so-no-banco.jpg"]
+        self.old(data)
         for n in ("so-no-banco.jpg", "de-ninguem.jpg", "do-estragado.jpg"):
             helpers.write_file(os.path.join(S.PHOTOS_DIR, n), helpers.jpeg())
-        helpers.write_file(S.BANCO.arquivo + ".corrompido-20261101-100000", b'\0\x01{"photos":["do-estragado.jpg"]}\0\xff')
-        S.fotos_varrer(1000)
-        S.fotos_varrer(1000 + (S.ANEXO_SOLTO_DIAS + 1) * 86400)
-        fotos = os.listdir(S.PHOTOS_DIR)
-        self.assertEqual([n in fotos for n in ("so-no-banco.jpg", "de-ninguem.jpg", "do-estragado.jpg")], [True, False, True])
+        helpers.write_file(S.DATABASE.file + ".corrompido-20261101-100000", b'\0\x01{"photos":["do-estragado.jpg"]}\0\xff')
+        S.sweep_photos(1000)
+        S.sweep_photos(1000 + (S.LOOSE_ATTACHMENT_DAYS + 1) * 86400)
+        photos = os.listdir(S.PHOTOS_DIR)
+        self.assertEqual([n in photos for n in ("so-no-banco.jpg", "de-ninguem.jpg", "do-estragado.jpg")], [True, False, True])
 
     def test_baixar_e_a_copia_do_dia(self):
-        self.antiga()
+        self.old()
         h = mock.Mock()
         S.r_export(h, "db", {})
-        h.so_quem_administra.assert_called_once_with("/api/export.db")
-        st, corpo, tipo, cab = h.send_bytes.call_args[0]
-        self.assertEqual((st, corpo[:15], tipo), (200, b"SQLite format 3", "application/vnd.sqlite3"))
-        self.assertRegex(cab["Content-Disposition"], r'inventaria-\d{4}-\d{2}-\d{2}\.db"')
-        self.assertIn("banco", [a for rx, a in S.SO_ADM if re.fullmatch(rx, "/api/export.db")])
-        self.assertEqual(S.admin_only.recusa(lambda c: [{"id": "u-beto", "group_ids": []}], "u-beto", "banco", False)[1], "Só quem administra baixa o banco de dados.")
+        h.admins_only.assert_called_once_with("/api/export.db")
+        st, body, kind, hdr = h.send_bytes.call_args[0]
+        self.assertEqual((st, body[:15], kind), (200, b"SQLite format 3", "application/vnd.sqlite3"))
+        self.assertRegex(hdr["Content-Disposition"], r'inventaria-\d{4}-\d{2}-\d{2}\.db"')
+        self.assertIn("banco", [a for rx, a in S.ADM_ONLY if re.fullmatch(rx, "/api/export.db")])
+        self.assertEqual(S.admin_only.refusal(lambda c: [{"id": "u-beto", "group_ids": []}], "u-beto", "banco", False)[1], "Só quem administra baixa o banco de dados.")
 
-        class Fim(Exception):
+        class End(Exception):
             pass
-        for falha in (None, OSError("sem espaço")):
-            with mock.patch.object(S.time, "sleep", side_effect=Fim), mock.patch.object(S.BANCO, "copia_do_dia", side_effect=falha) as copia, self.assertRaises(Fim):
-                S.faxina_loop()
-            copia.assert_called_once_with()
+        for failure in (None, OSError("sem espaço")):
+            with mock.patch.object(S.time, "sleep", side_effect=End), mock.patch.object(S.DATABASE, "daily_backup", side_effect=failure) as backup, self.assertRaises(End):
+                S.cleanup_loop()
+            backup.assert_called_once_with()
 
 
 if __name__ == "__main__":

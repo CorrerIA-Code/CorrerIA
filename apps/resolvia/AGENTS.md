@@ -14,9 +14,9 @@ sugestões e leitura por IA.
 - **O que é de cada tarefa** (pontos, cômodo, equipamento) fica no app, pela chave `taskKey(...)`; o resto está na lista do Home Assistant.
 - **Os dados** ficam no banco `/data/resolvia.db`, só pelo `shared/node/database.js`.
 - **Quem abre**: a casa toda (`panel_admin: false`), porque cada pessoa vê as suas tarefas, conclui e ganha pontos. É conferido a cada
-  pedido da tela e na ligação `/ws` (`shared/node/access.js`; na tela, `shared/lit/access.js`). **Uma rota nova da tela entra no `daTela`, depois da barreira**
+  pedido da tela e na ligação `/ws` (`shared/node/access.js`; na tela, `shared/lit/access.js`). **Uma rota nova da tela entra no `fromScreen`, depois da barreira**
   (`acesso.entrar`). O caminho para outro app, e o que só aparece aqui de lá, vai só para quem abre esse app (`abre`).
-- **Só quem administra** cria lista no Home Assistant, importa, restaura e apaga tudo: o servidor recusa os outros (`SO_QUEM_ADMINISTRA`, com
+- **Só quem administra** cria lista no Home Assistant, importa, restaura e apaga tudo: o servidor recusa os outros (`ADMINS_ONLY`, com
   o `shared/node/admin-only.js`), e a tela esconde (`_administra()`).
 
 ## Rodar no computador
@@ -33,10 +33,10 @@ Sem servidor: a prévia que o build faz em `preview/`. As capturas do README: `t
 
 - **Salvar espera o sim do servidor**: toda gravação passa pelo `frontend/src/core/save.js`. Sem conexão, o item novo e a marca vão para a fila
   (`offline-queue.js`) e entram uma vez só.
-- **Apagado o item, sai tudo** o que o app guardava dele (`esquecerTarefa…`), e o apagado fica em **Apagados** (`data/deleted.js`).
+- **Apagado o item, sai tudo** o que o app guardava dele (`forgetTask…`), e o apagado fica em **Apagados** (`data/deleted.js`).
 - **O que a cópia guarda é o que o Restaurar devolve**: uma coisa nova por item ou por casa entra no `data/data.js`, no `data/restore.js` e no
   Começar do zero.
-- **Nenhuma mensagem crua na tela**: o erro do servidor passa pelo `paraTela` (`integrations/error-phrase.js`).
+- **Nenhuma mensagem crua na tela**: o erro do servidor passa pelo `toScreen` (`integrations/error-phrase.js`).
 - **Um nome para cada coisa**: é **item** na tela toda; só a aba continua **Tarefas**.
 - Os formatos com o CronologIA (`share/resolvia/integracao.json`, os eventos, os recados) mudam nos dois apps juntos.
 - Um unitário nunca depende do relógio de verdade: passe a data ou use `mock.timers`.

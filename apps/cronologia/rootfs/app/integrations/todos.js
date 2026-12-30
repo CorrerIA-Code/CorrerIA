@@ -4,7 +4,7 @@
 // does on completion (repeating tasks) keeps working.
 
 import { foldText } from "../services/kinds.js";
-import { CORES } from "../helpers/colors.js";
+import { COLORS } from "../helpers/colors.js";
 
 const DAY = 86400000;
 /** How the ResolvIA keys its points: the task name, folded. */
@@ -12,25 +12,25 @@ export const taskKey = (s) => foldText(s).replace(/\s+/g, " ");
 /** The rooms the ResolvIA shares (null when it does not use them). */
 /** {todo.x: "Ana"} from the ResolvIA, checked; null when it doesn't say (before 2.42.0). */
 export /** prazos_app of the ResolvIA: {todo.x: {task key: deadline}}, only well formed dates; volta: by the uid (chave). */
-function cleanDues(raw, chave = taskKey) {
+function cleanDues(raw, key = taskKey) {
   const out = {};
   if (!raw || typeof raw !== "object") return out;
   for (const [id, map] of Object.entries(raw)) {
     if (!isTodo(id) || !map || typeof map !== "object") continue;
     const m = {};
-    for (const [k, v] of Object.entries(map)) if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2})?$/.test(v)) m[chave(k)] = v;
+    for (const [k, v] of Object.entries(map)) if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2})?$/.test(v)) m[key(k)] = v;
     if (Object.keys(m).length) out[id] = m;
   }
   return out;
 }
 
 /** {lista: {taskKey: valor}} do que o ResolvIA guarda pelo nome da tarefa; vale(v) -> o valor certo, ou nada. */
-function porTarefa(raw, vale) {
+function byTask(raw, isValid) {
   const out = {};
   for (const [id, map] of Object.entries(raw && typeof raw === "object" ? raw : {})) {
     if (!isTodo(id) || !map || typeof map !== "object") continue;
-    const certos = Object.entries(map).map(([k, v]) => [taskKey(k), vale(v)]).filter(([, v]) => v);
-    if (certos.length) out[id] = Object.fromEntries(certos);
+    const correct = Object.entries(map).map(([k, v]) => [taskKey(k), isValid(v)]).filter(([, v]) => v);
+    if (correct.length) out[id] = Object.fromEntries(correct);
   }
   return out;
 }
@@ -44,24 +44,24 @@ function cleanOwners(raw) {
 
 function cleanRooms(raw) {
   if (!raw || typeof raw !== "object" || !Array.isArray(raw.lista)) return null;
-  const lista = raw.lista
+  const itemList = raw.lista
     .filter((c) => c && typeof c.id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(c.id))
     .slice(0, 2000)
     // tipo "bens" (ResolvIA 2.62.0): the area Bens of the InventarIA (house, car: outside the house), not a room of the house;
     // cor (ResolvIA 2.169.0, 1.214.0 here): the color of the room in the InventarIA (an id of the palette of 12)
-    .map((c) => ({ id: c.id, nome: String(c.nome || c.id).slice(0, 120), ...(typeof c.comodo === "string" ? { comodo: c.comodo.slice(0, 60) } : {}), ...(c.tipo === "bens" ? { tipo: "bens" } : {}), ...(CORES.includes(c.cor) ? { cor: c.cor } : {}) }));
-  if (!lista.length) return null;
-  const tarefas = {};
+    .map((c) => ({ id: c.id, nome: String(c.nome || c.id).slice(0, 120), ...(typeof c.comodo === "string" ? { comodo: c.comodo.slice(0, 60) } : {}), ...(c.tipo === "bens" ? { tipo: "bens" } : {}), ...(COLORS.includes(c.cor) ? { cor: c.cor } : {}) }));
+  if (!itemList.length) return null;
+  const tasks = {};
   for (const [list, map] of Object.entries(raw.tarefas && typeof raw.tarefas === "object" ? raw.tarefas : {})) {
     if (!isTodo(list) || !map || typeof map !== "object") continue;
-    tarefas[list] = {};
+    tasks[list] = {};
     // one id, or a list (ResolvIA 2.31: several items of a task, so several rooms)
     for (const [k, v] of Object.entries(map)) {
       const ids = (Array.isArray(v) ? v : [v]).filter((x) => typeof x === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(x));
-      if (ids.length) tarefas[list][k] = [...new Set(ids)].slice(0, 40);
+      if (ids.length) tasks[list][k] = [...new Set(ids)].slice(0, 40);
     }
   }
-  return { lista, tarefas };
+  return { lista: itemList, tarefas: tasks };
 }
 // TodoListEntityFeature
 export const TODO_F = { CREATE: 1, DELETE: 2, UPDATE: 4, MOVE: 8, DUE_DATE: 16, DUE_DATETIME: 32, DESCRIPTION: 64 };
@@ -76,14 +76,14 @@ const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate(
 const coded = (code, message) => Object.assign(new Error(message), { code });
 
 /** The listas of the ResolvIA ([{id, nome, cor}]) as {todo.x: {nome, cor}}; anything else is left out. */
-export function cleanListas(v) {
+export function cleanLists(v) {
   const out = {};
   if (!Array.isArray(v)) return out;
   for (const l of v) {
     if (!l || !isTodo(l.id) || out[l.id]) continue;
-    const nome = String(l.nome || "").trim().slice(0, 80);
-    const cor = /^#[0-9a-f]{6}$/i.test(String(l.cor || "")) ? String(l.cor) : "";
-    if (nome) out[l.id] = { nome, ...(cor ? { cor } : {}) };
+    const name = String(l.nome || "").trim().slice(0, 80);
+    const color = /^#[0-9a-f]{6}$/i.test(String(l.cor || "")) ? String(l.cor) : "";
+    if (name) out[l.id] = { nome: name, ...(color ? { cor: color } : {}) };
   }
   return out;
 }
@@ -97,7 +97,7 @@ function dueMs(due) {
   return Date.parse(due);
 }
 
-export class Todos {
+export class TodoLists {
   constructor({ ha, log, onChange, readApp = null }) {
     this.ha = ha;
     this.log = log;
@@ -192,12 +192,12 @@ export class Todos {
           prazosApp: cleanDues(j.prazos_app),
           // notas_app e anexos (ResolvIA 2.185.6+): as observações que ele guarda de uma lista que não as aceita, e quantos anexos
           // cada tarefa tem lá ({lista: {taskKey: texto ou quantos}}), para o Trazer uma lista
-          notasApp: porTarefa(j.notas_app, (v) => (typeof v === "string" ? v.trim().slice(0, 2000) : "")),
-          anexos: porTarefa(j.anexos, (v) => (Number.isInteger(v) && v > 0 ? Math.min(v, 99) : 0)),
+          notasApp: byTask(j.notas_app, (v) => (typeof v === "string" ? v.trim().slice(0, 2000) : "")),
+          anexos: byTask(j.anexos, (v) => (Number.isInteger(v) && v > 0 ? Math.min(v, 99) : 0)),
           // passos (ResolvIA 2.188.0+): os textos dos passos de cada tarefa, para o Trazer não os perder
-          passos: porTarefa(j.passos, (v) => {
-            const certos = (Array.isArray(v) ? v : []).filter((x) => typeof x === "string" && x.trim()).map((x) => x.trim().slice(0, 200));
-            return certos.length ? certos.slice(0, 60) : null;
+          passos: byTask(j.passos, (v) => {
+            const correct = (Array.isArray(v) ? v : []).filter((x) => typeof x === "string" && x.trim()).map((x) => x.trim().slice(0, 200));
+            return correct.length ? correct.slice(0, 60) : null;
           }),
           // com_prazo_app: the lists whose deadline the ResolvIA keeps (2.59.0+): Adicionar › Tarefa offers one there
           // and sends it in resolvia_comodo (Home Assistant takes no date in them)
@@ -214,7 +214,7 @@ export class Todos {
           // donos: whose each list is, chosen there (Personalizar › De quem é, 2.42.0+); null for an older ResolvIA
           donos: cleanOwners(j.donos),
           // listas: the lists as the ResolvIA shows them (its name and color, 2.103.0+), {list: {nome, cor}};
-          listas: cleanListas(j.listas),
+          listas: cleanLists(j.listas),
           // inativas: the lists unmarked there (Mais › Listas, ResolvIA 2.151.0+); left out here too
           inativas: Array.isArray(j.inativas) ? j.inativas.filter(isTodo) : [],
           // tela: o endereço da tela do ResolvIA no navegador (2.139.0+); a janela de lá, <tela>/?novo=item&janela=1&editar=…
@@ -240,12 +240,12 @@ export class Todos {
     const turnedOff = new Set((app && app.semPrazo) || []);
     // Controlar prazos off in the ResolvIA: no list has deadlines, the dates there are only information
     const allOff = !!app && app.prazos === false;
-    const inativas = new Set((app && app.inativas) || []);
+    const inactiveList = new Set((app && app.inativas) || []);
     const lists = [];
     const items = [];
     for (const [id, st] of this.states) {
       // a list unmarked in the ResolvIA: not its tasks, nor to add one there
-      if (inativas.has(id)) continue;
+      if (inactiveList.has(id)) continue;
       const look = app && app.listas[id];
       const name = (look && look.nome) || (st.attributes && st.attributes.friendly_name) || id;
       // the tasks kept by Levar para o ResolvIA are the maintenance and routines of this app: left out
@@ -389,14 +389,14 @@ export class Todos {
     }
     const notes = String(description || "").trim().slice(0, 4000);
     if (notes && f & TODO_F.DESCRIPTION) data.description = notes;
-    const prazo = appDue ? data.due_datetime || data.due_date || null : null;
+    const dueDate = appDue ? data.due_datetime || data.due_date || null : null;
     if (appDue) {
       delete data.due_date;
       delete data.due_datetime;
     }
     await this.ha.send({ type: "call_service", domain: "todo", service: "add_item", service_data: data, target: { entity_id: id } });
     this.refresh(id);
-    return prazo ? { prazo: prazo.replace(" ", "T") } : {};
+    return dueDate ? { prazo: dueDate.replace(" ", "T") } : {};
   }
 
   /** Marks an item done (or open again) in Home Assistant. */

@@ -13,22 +13,22 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 sys.dont_write_bytecode = True
 if not importlib.util.find_spec("playwright"):  # os testes de tela, de onde vem a casa, pedem o navegador; aqui nenhuma tela abre
     sys.modules.update({"playwright": mock.MagicMock(), "playwright.sync_api": mock.MagicMock()})
-from tests.test_watch_app import NoRelogio, S  # noqa: E402
+from tests.test_watch_app import OnWatch, S  # noqa: E402
 from integrations import apps as A  # noqa: E402
 
 
-class House(NoRelogio):
-    """A casa dos testes do relógio, com a Conversa de verdade e uma IA que só sabe três respostas. Os nomes dos métodos são os do NoRelogio e do servidor."""
+class House(OnWatch):
+    """A casa dos testes do relógio, com a Conversa de verdade e uma IA que só sabe três respostas. Os nomes dos métodos são os do OnWatch e do servidor."""
     said = ""
 
     def runTest(self):
         """O unittest pede um teste; aqui a casa só fica no ar."""
 
-    def conversa(self, corpo, pessoa, login):
-        self.said = str(corpo.get("texto") or "")
-        return S.conversar_uma_vez(corpo, pessoa, login)
+    def conversation(self, body, person, login):
+        self.said = str(body.get("texto") or "")
+        return S.talk_once(body, person, login)
 
-    def ia(self, _instrucoes):
+    def ia(self, _instructions):
         if "lâmpada" in self.said:
             return {"chamar": [{"ferramenta": "resolvia_concluir_tarefa", "argumentos": {"id": "todo.casa:t1", "concluida": True}, "resumo": "Marcar como feita a tarefa Trocar a lâmpada"}]}
         return {"resposta": "Você gastou R$ 300,00 no mercado." if "gastei" in self.said else "Você tem dentista às 15h. E o lixo é hoje."}
@@ -37,9 +37,9 @@ class House(NoRelogio):
 def start():
     house = House()
     house.setUp()
-    house.rel.apps = lambda: house.t.ferr.apps
-    for name, fake in (("RELOGIO", house.rel), ("SHARE_DIR", house.share), ("APPS", A.Apps(house.share, S.log, cache=0)), ("AGENTE", S.ia.Agente(S.FERR, house.ia, S.log)),
-                       ("ler_config", lambda read=S.ler_config: dict(read(), ia_on=True))):
+    house.rel.apps = lambda: house.t.tool_def.apps
+    for name, fake in (("WATCH", house.rel), ("SHARE_DIR", house.share), ("APPS", A.Apps(house.share, S.log, cache=0)), ("AGENT", S.ia.Agent(S.TOOL_DEF, house.ia, S.log)),
+                       ("load_config", lambda read=S.load_config: dict(read(), ia_on=True))):
         p = mock.patch.object(S, name, fake)
         p.start()
         house.addCleanup(p.stop)
@@ -55,8 +55,8 @@ class Control(BaseHTTPRequestHandler):
             Control.house.doCleanups()
             Control.house = start()
         elif self.path == "/refuse":
-            Control.house.recusa = str(d.get("app") or "")
-        r = json.dumps({"received": Control.house.feitos}, ensure_ascii=False).encode()
+            Control.house.refusal = str(d.get("app") or "")
+        r = json.dumps({"received": Control.house.done}, ensure_ascii=False).encode()
         self.send_response(200)
         self.send_header("Content-Length", str(len(r)))
         self.end_headers()
@@ -68,4 +68,4 @@ if __name__ == "__main__":
     print("READY", flush=True)
     control = ThreadingHTTPServer(("127.0.0.1", int(sys.argv[2])), Control)
     threading.Thread(target=control.serve_forever, daemon=True).start()
-    ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1])), S.Tela).serve_forever()
+    ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1])), S.Screen).serve_forever()

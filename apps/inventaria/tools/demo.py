@@ -263,23 +263,23 @@ def fridge(x, w=170):
             + f'<rect x="{x + w - 26}" y="256" width="8" height="90" rx="4" fill="#8d959c"/>')
 
 
-def counter(x, w, cab="#e9e5de", top="#4a4f55"):
+def counter(x, w, hdr="#e9e5de", top="#4a4f55"):
     s = [f'<rect x="{x}" y="196" width="{w}" height="126" fill="#f3f1ec"/>']
     for ty in range(196, 322, 21):
         s.append(f'<line x1="{x}" y1="{ty}" x2="{x + w}" y2="{ty}" stroke="#dedad2" stroke-width="2"/>')
     for tx in range(x, x + w, 42):
         s.append(f'<line x1="{tx}" y1="196" x2="{tx}" y2="322" stroke="#dedad2" stroke-width="2"/>')
-    s.append(f'<rect x="{x}" y="70" width="{w}" height="112" rx="4" fill="{cab}"/>')
+    s.append(f'<rect x="{x}" y="70" width="{w}" height="112" rx="4" fill="{hdr}"/>')
     n = max(2, round(w / 110))
     for i in range(1, n):
         xx = x + w * i / n
-        s.append(f'<line x1="{xx}" y1="74" x2="{xx}" y2="178" stroke="{dark(cab, .12)}" stroke-width="2"/>')
+        s.append(f'<line x1="{xx}" y1="74" x2="{xx}" y2="178" stroke="{dark(hdr, .12)}" stroke-width="2"/>')
     for i in range(n):
         s.append(f'<rect x="{x + w * (i + 1) / n - 16}" y="150" width="6" height="22" rx="3" fill="#9aa2a9"/>')
-    s.append(f'<rect x="{x}" y="334" width="{w}" height="{FLOOR - 334}" fill="{cab}"/>')
+    s.append(f'<rect x="{x}" y="334" width="{w}" height="{FLOOR - 334}" fill="{hdr}"/>')
     for i in range(1, n):
         xx = x + w * i / n
-        s.append(f'<line x1="{xx}" y1="340" x2="{xx}" y2="{FLOOR - 6}" stroke="{dark(cab, .12)}" stroke-width="2"/>')
+        s.append(f'<line x1="{xx}" y1="340" x2="{xx}" y2="{FLOOR - 6}" stroke="{dark(hdr, .12)}" stroke-width="2"/>')
     for i in range(n):
         s.append(f'<rect x="{x + w * i / n + 12}" y="350" width="22" height="6" rx="3" fill="#9aa2a9"/>')
     s.append(f'<rect x="{x - 6}" y="318" width="{w + 12}" height="18" rx="3" fill="{top}"/>')
@@ -460,18 +460,18 @@ def scene(*parts):
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">{DEFS}{"".join(parts)}</svg>'
 
 
-def sala_1():
+def living_room_1():
     return scene(base("#d9d3c8", "#b98a5e"), window(70, 70, 170, 230, "#efe6d6"), frame(420, 84, 180, 130),
                  rug(470, 520), plant(150, 1.0), sofa(300, 380, "#5f7383"), floor_lamp(735))
 
 
-def sala_2():
+def living_room_2():
     return scene(base("#d9d3c8", "#b98a5e"), frame(80, 70, 120, 160, ("#c96f4a", "#2f7f7a", "#e0b13a")),
                  rack(220, 400), tv(250, 150, 340), soundbar(315, FLOOR - 120), plant(705, .8, "#e8dcc4"),
                  speaker(560, FLOOR - 178, "#45494e"))
 
 
-def sala_3():
+def living_room_3():
     rnd = random.Random(3)
 
     def fill(i, x, top, w, bottom):
@@ -483,23 +483,23 @@ def sala_3():
     return scene(base("#d9d3c8", "#b98a5e"), bookshelf(230, 80, 340, FLOOR - 80, 3, fill), plant(130, .9, "#5b6f7c"))
 
 
-def cozinha_1():
+def kitchen_1():
     return scene(base("#cfdcd6", "#e6e1d8", "tile"), counter(40, 520), coffee_maker(110), kettle(240), fruit_bowl(360),
                  fridge(590))
 
 
-def quarto_1():
+def bedroom_1():
     return scene(base("#d8d0e0", "#b98a5e"), frame(330, 70, 150, 110, ("#e8dcc4", "#8a5a83", "#9aa66b")),
                  nightstand(110), bed(210, 390), nightstand(630))
 
 
-def escritorio_1():
+def office_1():
     return scene(base("#cfd8e0", "#b98a5e"), window(580, 70, 160, 220, "#e8dcc4"),
                  desk(100, 450), monitor(120, FLOOR - 124, 200), mug(338, FLOOR - 124), laptop(400, FLOOR - 124),
                  office_chair(300), plant(52, .66, "#e8dcc4"))
 
 
-def escritorio_2():
+def office_2():
     rnd = random.Random(11)
 
     def fill(i, x, top, w, bottom):
@@ -512,28 +512,28 @@ def escritorio_2():
     return scene(base("#cfd8e0", "#b98a5e"), shelf, plant(540, .62, "#e8dcc4", False, 60 + 10 + (FLOOR - 80) / 3 - 8, trailing=True))
 
 
-def lavanderia_1():
+def laundry_1():
     shelf_items = bottle(110, 150, 70, "#2f7f7a") + bottle(162, 150, 56, "#9fc7d9") + bottle(214, 150, 80, "#e0b13a") + towels(470, 150)
     return scene(base("#e2ddd2", "#e6e1d8", "tile"), wall_shelf(90, 150, 500, shelf_items),
                  washer(110), basket(330), plant(650, .8, "#c96f4a"))
 
 
-def varanda_1():
+def balcony_1():
     return scene(outdoor_bg(), railing(300), f'<rect y="{FLOOR}" width="800" height="160" fill="#c4b49c"/>',
                  '<rect y="440" width="800" height="160" fill="url(#fs)"/>',
                  bistro(80), bicycle(470), plant(760, .7, "#c96f4a"))
 
 
 SCENES = {
-    "sala-1.jpg": (sala_1, "Sofá, janela e luminária"),
-    "sala-2.jpg": (sala_2, "Rack com a TV"),
-    "sala-3.jpg": (sala_3, "Estante de livros"),
-    "cozinha-1.jpg": (cozinha_1, "Bancada e geladeira"),
-    "quarto-1.jpg": (quarto_1, "Cama e criados-mudos"),
-    "escritorio-1.jpg": (escritorio_1, "Mesa de trabalho"),
-    "escritorio-2.jpg": (escritorio_2, "Estante do escritório"),
-    "lavanderia-1.jpg": (lavanderia_1, "Máquina e prateleira"),
-    "varanda-1.jpg": (varanda_1, "Mesinha e bicicleta"),
+    "sala-1.jpg": (living_room_1, "Sofá, janela e luminária"),
+    "sala-2.jpg": (living_room_2, "Rack com a TV"),
+    "sala-3.jpg": (living_room_3, "Estante de livros"),
+    "cozinha-1.jpg": (kitchen_1, "Bancada e geladeira"),
+    "quarto-1.jpg": (bedroom_1, "Cama e criados-mudos"),
+    "escritorio-1.jpg": (office_1, "Mesa de trabalho"),
+    "escritorio-2.jpg": (office_2, "Estante do escritório"),
+    "lavanderia-1.jpg": (laundry_1, "Máquina e prateleira"),
+    "varanda-1.jpg": (balcony_1, "Mesinha e bicicleta"),
 }
 
 ROOMS = [

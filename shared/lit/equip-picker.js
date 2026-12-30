@@ -7,7 +7,7 @@
 // items: [{id, nome, zona, roomId, roomName}]
 
 /** How many show before the "Ver mais". */
-export const EQ_VISIVEIS = 10;
+export const EQ_VISIBLE = 10;
 
 const MARKS = /[̀-ͯ]/g;
 const foldChar = (c) => c.normalize("NFD").replace(MARKS, "").toLowerCase() || c.toLowerCase();
@@ -56,12 +56,12 @@ function marked(html, text, query) {
 
 /**
  * The picker. lit: {html, nothing}; icon(name); room/roomName: the room chosen in the form (or null);
- * query, more: the search and "Ver mais" (the first EQ_VISIVEIS, then all); onQuery, onMore (without it, all).
+ * query, more: the search and "Ver mais" (the first EQ_VISIBLE, then all); onQuery, onMore (without it, all).
  * One item: value is its id (or null); onPick(id|null).
  * Several: value is a list of ids; onPick(id) adds one, onRemove(id) takes it out; with some chosen,
  * the search opens with "Outro equipamento" (adding: open; onAdd() opens it). bens: the items are bens ("Outro bem").
  */
-export function renderEquipPicker({ lit, icon, items, room = null, roomName = "", value = null, query = "", more = false, onQuery, onPick, onMore, onRemove, onAdd, adding = false, autofocus = false, bens = false }) {
+export function renderEquipPicker({ lit, icon, items, room = null, roomName = "", value = null, query = "", more = false, onQuery, onPick, onMore, onRemove, onAdd, adding = false, autofocus = false, bens: assets = false }) {
   const { html, nothing } = lit;
   const card = (sel, remove) => html`<div class="eq-sel">
       <span class="eq-ic">${icon("package")}</span>
@@ -72,7 +72,7 @@ export function renderEquipPicker({ lit, icon, items, room = null, roomName = ""
     const chosen = value.map((id) => items.find((i) => i.id === id)).filter(Boolean);
     const cards = chosen.map((c) => card(c, () => onRemove(c.id)));
     if (chosen.length && !adding) {
-      return html`<div class="eq-pick">${cards}<button type="button" class="eq-more eq-add" @click=${() => onAdd()}>${icon("plus")}${bens ? "Outro bem" : "Outro equipamento"}</button></div>`;
+      return html`<div class="eq-pick">${cards}<button type="button" class="eq-more eq-add" @click=${() => onAdd()}>${icon("plus")}${assets ? "Outro bem" : "Outro equipamento"}</button></div>`;
     }
     const rest = items.filter((i) => !value.includes(i.id));
     return html`<div class="eq-pick">${cards}${search(rest, chosen.length > 0 || autofocus)}</div>`;
@@ -84,17 +84,17 @@ export function renderEquipPicker({ lit, icon, items, room = null, roomName = ""
   function search(items, autofocus) {
   const { inRoom, others } = searchEquips(items, { room, query });
   // (a exceção do Equipamento); sem o onMore, todos
-  const limit = more || !onMore ? Infinity : EQ_VISIVEIS;
+  const limit = more || !onMore ? Infinity : EQ_VISIBLE;
   const row = (i, showRoom) => html`<button type="button" class="eq-row" data-resultado @click=${() => onPick(i.id)}>
     <span class="eq-ic">${icon("package")}</span>
     <span class="eq-tx"><b>${marked(html, i.nome, query)}</b>${[i.zona, showRoom ? i.roomName : ""].filter(Boolean).length ? html`<small>${[i.zona, showRoom ? i.roomName : ""].filter(Boolean).join(" · ")}</small>` : nothing}</span>
   </button>`;
   const shownIn = inRoom.slice(0, limit);
   const shownOut = others.slice(0, Math.max(0, limit - shownIn.length));
-  const resto = inRoom.length + others.length - shownIn.length - shownOut.length;
+  const rest = inRoom.length + others.length - shownIn.length - shownOut.length;
   let hint = nothing;
   if (!query && !room) hint = html`<p class="eq-hint">Escolha o cômodo ou busque entre ${items.length} ${items.length === 1 ? "equipamento" : "equipamentos"}.</p>`;
-  else if (!query && room && !inRoom.length) hint = html`<p class="eq-hint">${bens ? "Nenhum bem no InventarIA." : `Nenhum equipamento em ${roomName}. Busque nos outros cômodos.`}</p>`;
+  else if (!query && room && !inRoom.length) hint = html`<p class="eq-hint">${assets ? "Nenhum bem no InventarIA." : `Nenhum equipamento em ${roomName}. Busque nos outros cômodos.`}</p>`;
   else if (query && !inRoom.length && !others.length) hint = html`<p class="eq-hint">Nada com esse nome. Tente outra palavra.</p>`;
   return html`<div class="eq-pick">
     <label class="eq-search">${icon("search")}<input type="search" .value=${query} placeholder="Procurar" aria-label=${room ? `Procurar em ${roomName}` : "Procurar equipamento"} ?autofocus=${autofocus} @input=${(e) => onQuery(e.target.value)} /></label>
@@ -102,7 +102,7 @@ export function renderEquipPicker({ lit, icon, items, room = null, roomName = ""
     ${shownIn.length ? html`<div class="eq-list">${shownIn.map((i) => row(i, false))}</div>` : nothing}
     ${shownOut.length ? html`${room ? html`<div class="eq-head">Em outros cômodos</div>` : nothing}<div class="eq-list">${shownOut.map((i) => row(i, true))}</div>` : nothing}
     </div>
-    ${resto > 0 ? html`<button type="button" class="eq-more eq-ver" @click=${() => onMore()}>${icon("chevron-down")}Ver mais (${resto})</button>` : nothing}
+    ${rest > 0 ? html`<button type="button" class="eq-more eq-ver" @click=${() => onMore()}>${icon("chevron-down")}Ver mais (${rest})</button>` : nothing}
     ${hint}
   </div>`;
   }

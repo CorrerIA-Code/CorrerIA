@@ -23,15 +23,15 @@ LOCK = threading.Lock()
 
 
 def _now():
-    return datetime.fromisoformat(settings.agora_iso())
+    return datetime.fromisoformat(settings.now_iso())
 
 
 def key():
-    return str(catalogs.segredos().get("omdb") or "")
+    return str(catalogs.secrets().get("omdb") or "")
 
 
 def _load():
-    d = stores._ler_json(CACHE)
+    d = stores._read_json(CACHE)
     d = d if isinstance(d, dict) else {}
     return dict(d, titles=d["titles"] if isinstance(d.get("titles"), dict) else {})
 
@@ -40,13 +40,13 @@ def _save(d):
     titles = d["titles"]
     for old in sorted(titles, key=lambda k: titles[k].get("at") or "")[:max(0, len(titles) - MAX_TITLES)]:
         del titles[old]
-    stores._gravar_json(CACHE, d)
+    stores._write_json(CACHE, d)
 
 
 def quota(d=None):
     d = _load() if d is None else d
-    used = d.get("used") if d.get("day") == settings.agora_iso()[:10] and isinstance(d.get("used"), int) else 0
-    return tables.LIMITS.quota(used, catalogs.segredos().get(OWN_LIMIT), "omdb")
+    used = d.get("used") if d.get("day") == settings.now_iso()[:10] and isinstance(d.get("used"), int) else 0
+    return tables.LIMITS.quota(used, catalogs.secrets().get(OWN_LIMIT), "omdb")
 
 
 def card():
@@ -70,14 +70,14 @@ def save_key(body):
             if not e.limit:  # a chave boa que já gastou o dia também vale
                 raise ValueError(str(e)) from None
     with LOCK:
-        secrets = catalogs.segredos()
+        secrets = catalogs.secrets()
         secrets.pop("omdb", None)
         if k:
             secrets["omdb"] = k
         else:
             secrets.pop(OWN_LIMIT, None)
-        safe_files.gravar(settings.SEGREDOS_ARQ, json.dumps(secrets), 0o600)
-        stores._gravar_json(CACHE, {"titles": _load()["titles"], "day": settings.agora_iso()[:10], "used": 1} if k else {})
+        safe_files.write(settings.SECRETS_PATH, json.dumps(secrets), 0o600)
+        stores._write_json(CACHE, {"titles": _load()["titles"], "day": settings.now_iso()[:10], "used": 1} if k else {})
     return card()
 
 
@@ -99,15 +99,15 @@ def _fetch(d, ref, title, k):
     """Lê as notas deste título e guarda em d."""
     entry = d["titles"].setdefault(ref, {})
     if "imdb" not in entry:
-        code = catalogs.tmdb_fez(catalogs.cliente().imdb_id, title["tipo"], title["tmdb"])
+        code = catalogs.tmdb_did(catalogs.client().imdb_id, title["tipo"], title["tmdb"])
         entry["imdb"] = code if omdb.IMDB_RE.match(code) else ""
     values = {}
     if entry["imdb"]:
-        d.update(day=settings.agora_iso()[:10], used=quota(d)["usadas"] + 1)
+        d.update(day=settings.now_iso()[:10], used=quota(d)["usadas"] + 1)
         values = omdb.ratings(omdb.ask(k, entry["imdb"], settings.OMDB_API))
     else:
         entry.pop("imdb")  # o TMDB pode ganhar o código depois
-    entry.update(values=values, at=settings.agora_iso())
+    entry.update(values=values, at=settings.now_iso())
     d.update(error="", retry_at="")
 
 
@@ -141,14 +141,14 @@ def read(title):
                 except omdb.OmdbError as e:
                     error, tomorrow = str(e), (_now() + timedelta(days=1)).replace(hour=0, minute=0, second=0)
                     d.update(error=error, retry_at=(tomorrow if e.limit else _now() + RETRY).isoformat())
-                except T.ErroTMDB as e:  # sem o código do IMDb, nada a perguntar
+                except T.TmdbError as e:  # sem o código do IMDb, nada a perguntar
                     error = str(e)
                 _save(d)
         return {"notas": _lines(d["titles"].get(ref) or {}, title), "erro": error}
 
 
 def for_screen(title_id):
-    title = next((t for t in R.visiveis(store.ler()) if t["id"] == title_id), None)
+    title = next((t for t in R.visible(store.read()) if t["id"] == title_id), None)
     if not title:
         raise ValueError("Esse título não está mais na lista.")
     return read(title) or {"notas": [], "erro": ""}

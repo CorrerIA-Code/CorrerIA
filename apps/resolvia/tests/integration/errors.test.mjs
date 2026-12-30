@@ -4,8 +4,8 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { Stack } from "./_harness.mjs";
 
-const RECUSOU = "O Home Assistant recusou o pedido. Tente de novo.";
-const NAO_DEU = "Não deu certo. Tente de novo.";
+const REFUSED = "O Home Assistant recusou o pedido. Tente de novo.";
+const FAILED_MSG = "Não deu certo. Tente de novo.";
 
 describe("as mensagens cruas não chegam à tela", () => {
   let s, c;
@@ -17,16 +17,16 @@ describe("as mensagens cruas não chegam à tela", () => {
   after(() => s && s.stop());
 
   it("o Home Assistant recusou: a frase, e a mensagem dele no registro", async () => {
-    await assert.rejects(c.call("call_service", { domain: "todo", service: "add_item", service_data: { item: "Varrer" }, target: { entity_id: "todo.casa" } }), { message: RECUSOU });
+    await assert.rejects(c.call("call_service", { domain: "todo", service: "add_item", service_data: { item: "Varrer" }, target: { entity_id: "todo.casa" } }), { message: REFUSED });
     await s.app.waitLine(/WARNING O Home Assistant recusou call_service: Falha simulada em call_service/);
   });
   it("uma lista que ele não conhece, também pela assinatura", async () => {
-    await assert.rejects(c.call("todo/item/subscribe", { entity_id: "todo.nao_existe" }), { code: "invalid_entity_id", message: RECUSOU });
+    await assert.rejects(c.call("todo/item/subscribe", { entity_id: "todo.nao_existe" }), { code: "invalid_entity_id", message: REFUSED });
   });
   it("um pedido errado: não deu certo, e o porquê no registro", async () => {
-    await assert.rejects(c.call("resolvia/prefs/set_app", { prefs: "x" }), { code: "failed", message: NAO_DEU });
+    await assert.rejects(c.call("resolvia/prefs/set_app", { prefs: "x" }), { code: "failed", message: FAILED_MSG });
     await s.app.waitLine(/WARNING Não deu certo: resolvia\/prefs\/set_app: prefs must be an object/);
-    await assert.rejects(c.call("todo/item/list", { entity_id: "light.sala" }), { code: "invalid_format", message: NAO_DEU });
+    await assert.rejects(c.call("todo/item/list", { entity_id: "light.sala" }), { code: "invalid_format", message: FAILED_MSG });
     await s.app.waitLine(/WARNING Pedido recusado: not a to-do entity/);
   });
   it("uma tela de outra versão: recarregar a página", async () => {

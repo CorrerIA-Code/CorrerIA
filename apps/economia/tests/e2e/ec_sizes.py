@@ -7,20 +7,20 @@ from datetime import datetime, timedelta, timezone
 
 from playwright.async_api import async_playwright
 
-from base_e2e import CEP, SHOTS, App, abrir_mais, categoria, check, pagina, resumo
+from base_e2e import CEP, SHOTS, App, open_more, category, check, page, summary
 
 # o Comparar tamanhos ou o Online ou na loja (as Outras opções, as Ações, os Similares, o Histórico e o Procurado em têm
 # a chave com «|»)
 DC = 'details.i-det:not([data-det*="|"])'
 
-HOJE = (datetime.now(timezone.utc) - timedelta(hours=3)).date()
-D = lambda n: (HOJE + timedelta(days=n)).isoformat()  # noqa: E731
-AMZ = lambda preco, frete=0, prazo=None: dict({"preco": preco, "frete": frete}, **({"prazo_dias": prazo} if prazo is not None else {}))  # noqa: E731
+TODAY = (datetime.now(timezone.utc) - timedelta(hours=3)).date()
+D = lambda n: (TODAY + timedelta(days=n)).isoformat()  # noqa: E731
+AMZ = lambda price, shipping=0, due_date=None: dict({"preco": price, "frete": shipping}, **({"prazo_dias": due_date} if due_date is not None else {}))  # noqa: E731
 
-OFERTAS = {"versao": 2, "gerado_em": "2026-11-02T10:00:00-03:00", "categorias": [
-    categoria("mercados", [("merc-mercado-sol", "Mercado Sol", 0.8), ("merc-atacado-norte", "Atacado Norte", 3.0)]),
-    categoria("farmacias", [("farm-farmacia-azul", "Farmácia Azul", 1.0), ("farm-farmacias-serra", "Farmácias Serra", 1.5)]),
-    categoria("online", [("onli-amazon", "Amazon", None), ("onli-mercado-livre", "Mercado Livre", None)])],
+OFFERS = {"versao": 2, "gerado_em": "2026-11-02T10:00:00-03:00", "categorias": [
+    category("mercados", [("merc-mercado-sol", "Mercado Sol", 0.8), ("merc-atacado-norte", "Atacado Norte", 3.0)]),
+    category("farmacias", [("farm-farmacia-azul", "Farmácia Azul", 1.0), ("farm-farmacias-serra", "Farmácias Serra", 1.5)]),
+    category("online", [("onli-amazon", "Amazon", None), ("onli-mercado-livre", "Mercado Livre", None)])],
     "lista": [
         {"produto": "Pinho Sol", "precos": {"merc-mercado-sol": 21.9, "merc-atacado-norte": 19.9}, "base": {"quantidade": 1, "unidade": "L"},
          "tamanhos": [{"rede": "merc-atacado-norte", "embalagem": "Galão 5 L", "quantidade": 5, "preco": 69.9}]},
@@ -32,16 +32,16 @@ OFERTAS = {"versao": 2, "gerado_em": "2026-11-02T10:00:00-03:00", "categorias": 
         {"produto": "Dipirona", "precos": {"farm-farmacia-azul": {"preco": 8.9, "clube": 6.9}, "farm-farmacias-serra": 7.9}}]}
 
 
-async def item(pg, nome):
-    return pg.locator("#wish li.item", has_text=nome).first
+async def item(pg, name):
+    return pg.locator("#wish li.item", has_text=name).first
 
 
 async def txt(loc):
     return (await loc.inner_text()).replace("\xa0", " ")
 
 
-async def abre(pg, nome):
-    it = await item(pg, nome)
+async def opens(pg, name):
+    it = await item(pg, name)
     await it.locator(DC).evaluate("d => { d.open = true; }")  # o aberto fica lembrado entre um desenho e outro
     await pg.wait_for_timeout(100)
     return it
@@ -52,9 +52,9 @@ async def main():
            "lista": [{"produto": "Pinho Sol", "compras": [D(-60), D(-30)]}, {"produto": "Café Pilão 500 g"}, {"produto": "Arroz 5 kg"},
                      {"produto": "Sabão em pó 1 kg"}, {"produto": "Ração Golden 10 kg"}, {"produto": "Leite em pó", "compras": [D(-20), D(-10)]},
                      {"produto": "Dipirona"}]}
-    with App(cfg, buscar=False, antes=lambda S: S.gravar_json(S.OFERTAS, OFERTAS)) as app:
+    with App(cfg, fetch=False, before=lambda S: S.write_json(S.OFFERS, OFFERS)) as app:
         async with async_playwright() as p:
-            b, pg = await pagina(p, abertos=True)
+            b, pg = await page(p, open_items=True)
             await pg.goto(app.url)
             await pg.wait_for_timeout(1200)
             await pg.click('.tabbar [data-view="lista"]')
@@ -67,12 +67,12 @@ async def main():
             check("O próximo mais barato: R$ 19,90 por litro · 1 L por R$ 19,90 (Atacado Norte)" in await txt(lys), "1.36.8: e o próximo mais barato, por litro")
             check(await lys.locator("details.i-outras .i-avulso", has_text="O próximo mais barato").count() == 1, "nas Outras opções")
             check("economia de" not in await txt(lys.locator(".i-head")), "1.130.0: sem o «economia de …» ao lado do nome")
-            lys = await abre(pg, "Pinho Sol")
+            lys = await opens(pg, "Pinho Sol")
             det = await txt(lys.locator(DC))
             check(det.startswith("Comparar tamanhos (3)"), f"Comparar tamanhos ({det[:40]})")
             check("COMPENSA O MAIOR" in det.upper() and "Sai R$ 13,98/L, contra R$ 19,90/L no próximo mais barato (1 L, Atacado Norte). No seu ritmo, dura uns 5 meses." in det, f"por que compensa ({det})")
-            linhas = [await txt(li) for li in await lys.locator(".tam-list li").all()]
-            check(len(linhas) == 3 and "Galão 5 L" in linhas[0] and "R$ 13,98/L" in linhas[0] and "R$ 21,90/L" in linhas[2], "do mais barato por litro para o mais caro")
+            rows = [await txt(li) for li in await lys.locator(".tam-list li").all()]
+            check(len(rows) == 3 and "Galão 5 L" in rows[0] and "R$ 13,98/L" in rows[0] and "R$ 21,90/L" in rows[2], "do mais barato por litro para o mais caro")
             await lys.screenshot(path=SHOTS + "/ect-pinho-sol.png")
             # No Roteiro, sem escolha sua, o que compensa mais já vale: o galão no Atacado Norte, pelo preço do galão
             await pg.click('.tabbar [data-view="roteiro"]')
@@ -81,61 +81,61 @@ async def main():
             check("Pinho Sol Galão 5 L, o que compensa mais R$ 69,90" in norte, f"o roteiro já leva o galão ({norte[:160]})")
             await pg.click('.tabbar [data-view="lista"]')
             await pg.wait_for_timeout(400)
-            lys = await abre(pg, "Pinho Sol")
+            lys = await opens(pg, "Pinho Sol")
             await lys.locator(".tam-list li").nth(0).locator(".esc-btn").click()
             await pg.wait_for_timeout(800)
-            e = next(i for i in app.config_salva()["lista"] if i["produto"] == "Pinho Sol").get("escolha")
+            e = next(i for i in app.saved_config()["lista"] if i["produto"] == "Pinho Sol").get("escolha")
             check(e == {"rede": "merc-atacado-norte", "q": 5, "obs": "Galão 5 L"}, f"escolher o galão fica salvo ({e})")
             check("SUA ESCOLHA" in (await txt((await item(pg, "Pinho Sol")).locator(".i-best"))).upper(), "e vira Sua escolha")
             await (await item(pg, "Pinho Sol")).locator("[data-desescolher]").click()
             await pg.wait_for_timeout(600)
             # pouco espaço para estoque: o galão dura demais
-            await abrir_mais(pg, "casa")
+            await open_more(pg, "casa")
             await pg.click('#estoque [data-v="pouco"]')
             await pg.wait_for_timeout(500)
-            check(app.config_salva()["cotidiano"]["estoque"] == "pouco", "estoque: pouco")
+            check(app.saved_config()["cotidiano"]["estoque"] == "pouco", "estoque: pouco")
             await pg.click('.tabbar [data-view="lista"]')
             lys = await item(pg, "Pinho Sol")
             check("MAIS BARATO" in (await txt(lys.locator(".i-best"))).upper(), "com pouco espaço, o de sempre volta a ser a compra")
-            lys = await abre(pg, "Pinho Sol")
+            lys = await opens(pg, "Pinho Sol")
             det = await txt(lys.locator(DC))
             check("COMPENSA, MAS DURA MUITO" in det.upper() and "mais do que você costuma guardar. Fique no de 1 L ou mude o espaço para estoque em Configurações › Casa." in det, f"avisa que dura demais ({det[-160:]})")
-            fora = lys.locator("details.i-fora")
-            check(await fora.count() == 1 and "Desconsiderados (1)" in await fora.locator("summary").inner_text()
-                  and "Galão 5 L" in await fora.locator(".tam-list").text_content() and "Galão 5 L" not in await lys.locator(DC + " .tam-list").text_content(),
+            outside = lys.locator("details.i-fora")
+            check(await outside.count() == 1 and "Desconsiderados (1)" in await outside.locator("summary").inner_text()
+                  and "Galão 5 L" in await outside.locator(".tam-list").text_content() and "Galão 5 L" not in await lys.locator(DC + " .tam-list").text_content(),
                   "1.36.11: o galão em Desconsiderados, fora do Comparar tamanhos")
             # ----- online ou na loja -----
-            casos = [("Café Pilão", "Online ou na loja", "COMPENSA PEDIR", "Economiza R$ 3,00 pedindo online."),
+            cases = [("Café Pilão", "Online ou na loja", "COMPENSA PEDIR", "Economiza R$ 3,00 pedindo online."),
                      ("Arroz 5 kg", "Online ou na loja", "CONFIRA O FRETE", "Online sai R$ 2,00 mais barato antes do frete, que só aparece no carrinho."),
                      ("Sabão em pó", "Online ou na loja", "COMPRA NA LOJA", "Com o frete de R$ 5,00, o online sai R$ 4,00 mais caro."),
                      ("Leite em pó", "Online ou na loja", "COMPRA NA LOJA AGORA", "Online sai R$ 5,00 mais barato, mas chega depois de acabar. Na próxima, peça até ")]
-            for nome, resumo_, chip, nota in casos:
-                it = await abre(pg, nome)
+            for name, summary_, chip, note in cases:
+                it = await opens(pg, name)
                 det = await txt(it.locator(DC))
-                check(det.startswith(resumo_) and chip in det.upper() and nota in det, f"{nome}: {chip.lower()} ({det[:200]})")
+                check(det.startswith(summary_) and chip in det.upper() and note in det, f"{name}: {chip.lower()} ({det[:200]})")
             await (await item(pg, "Arroz 5 kg")).screenshot(path=SHOTS + "/ect-arroz.png")
             rac = await txt(await item(pg, "Ração Golden"))
             check("Amazon" in rac and "R$ 129,90" in rac, "só online: o preço da Amazon")
-            it = await abre(pg, "Ração Golden")
+            it = await opens(pg, "Ração Golden")
             check("SÓ ONLINE" in (await txt(it.locator(DC))).upper(), "Só online")
             # ----- preço de clube -----
             dip = await item(pg, "Dipirona")
             check("Farmácia Azul tem preço de clube: R$ 6,90. Se você for do clube, marque em Mais › Lojas." in await txt(dip), "a dica do clube para quem não marcou")
             check("Farmácias Serra" in await txt(dip.locator(".i-best")), "sem o clube, a Drogaria Serra é a mais barata")
-            await abrir_mais(pg, "lojas")
+            await open_more(pg, "lojas")
             await pg.click('#lojasAbas [data-loja-aba="farmacias"]')
             await pg.click('#lojasCats [data-clube="farm-farmacia-azul"]')
             await pg.wait_for_timeout(700)
-            check(app.config_salva()["clubes"] == ["farm-farmacia-azul"], "sócio do Clube Azul")
+            check(app.saved_config()["clubes"] == ["farm-farmacia-azul"], "sócio do Clube Azul")
             await pg.click('.tabbar [data-view="lista"]')
             dip = await item(pg, "Dipirona")
             best = (await txt(dip.locator(".i-best"))).upper()
             check("R$ 6,90" in best and "FARMÁCIA AZUL" in best and "CLUBE" in best, f"sócio: o preço de clube vale ({best})")
             check("tem preço de clube" not in await txt(dip), "a dica some")
             await dip.screenshot(path=SHOTS + "/ect-clube.png")
-            check(not pg.erros, f"sem erros na página {pg.erros}")
+            check(not pg.errors, f"sem erros na página {pg.errors}")
             await b.close()
 
 
 asyncio.run(main())
-resumo()
+summary()

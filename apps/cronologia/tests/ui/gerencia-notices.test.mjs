@@ -6,19 +6,19 @@ import "../_lit.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { text, render, fakeApi, hostOf } from "../_lit.mjs";
-import { CarroMixin } from "../../frontend/src/screens/family/car-ui.js";
-import { ComoMixin } from "../../frontend/src/screens/routines/how-to-ui.js";
+import { CarMixin } from "../../frontend/src/screens/family/car-ui.js";
+import { HowMixin } from "../../frontend/src/screens/routines/how-to-ui.js";
 import { ModelsMixin } from "../../frontend/src/screens/routines/models.js";
 import { RewardsMixin } from "../../frontend/src/screens/score/rewards.js";
 
-const AVISOS = [
+const NOTICES = [
   { id: "email:a1", tipo: "email", titulo: "Fatura Banco Azul", texto: "Por e-mail · 3 lançamentos", valor: 312.4, caminho: "/agora" },
   { id: "inv:vence", tipo: "vence", titulo: "Vence amanhã", texto: "CDB Lilás · decida para onde vai o dinheiro", dias: 1, caminho: "/agora" },
   { id: "inv:vencidos", tipo: "venceu", titulo: "Um investimento venceu", texto: "LCI Verde", caminho: "/agora" },
   { id: "ben:usar", tipo: "beneficio", titulo: "Benefício para usar", texto: "Sala VIP (2) até 30/11", caminho: "/beneficios" },
 ];
 
-class App extends hostOf(ModelsMixin, RewardsMixin, CarroMixin, ComoMixin) {
+class App extends hostOf(ModelsMixin, RewardsMixin, CarMixin, HowMixin) {
   constructor(gerencia) {
     super(fakeApi());
     this._home = { meds: [], routines: [], bills: [], maint: [], checks: {}, people: [], caregivers: [], gerencia, score: null };
@@ -30,7 +30,7 @@ class App extends hostOf(ModelsMixin, RewardsMixin, CarroMixin, ComoMixin) {
 
 describe("Agora › Avisos do GerencIA", () => {
   it("each alert with its text and value; a touch opens the GerencIA where it is", () => {
-    const view = new App({ ligado: true, contas: [], avisos: AVISOS, painel: "/app/a1b2c3d4_gerencia" })._renderGerenciaAvisos();
+    const view = new App({ ligado: true, contas: [], avisos: NOTICES, painel: "/app/a1b2c3d4_gerencia" })._renderGerenciaNotices();
     const t = text(view);
     assert.match(t, /Avisos do GerencIA/);
     assert.match(t, /Fatura Banco Azul/);
@@ -47,29 +47,29 @@ describe("Agora › Avisos do GerencIA", () => {
     assert.doesNotMatch(h, /class="panel bills/, "a card of its own: .panel.bills is only the one of the bills (1.79.1)");
   });
   it("outside Home Assistant (no painel): the alerts, without links", () => {
-    const h = render(new App({ ligado: true, contas: [], avisos: AVISOS.slice(0, 1), painel: null })._renderGerenciaAvisos()).html;
+    const h = render(new App({ ligado: true, contas: [], avisos: NOTICES.slice(0, 1), painel: null })._renderGerenciaNotices()).html;
     assert.match(h, /Fatura Banco Azul/);
     assert.doesNotMatch(h, /href=|gav-chev/);
   });
   it("nothing when off, failing, of an older GerencIA (no avisos) or with nothing to say", () => {
-    for (const g of [{ ligado: false, contas: [] }, { ligado: true, erro: "sem resposta", contas: [], avisos: AVISOS }, { ligado: true, contas: [] }, { ligado: true, contas: [], avisos: [] }]) {
-      assert.equal(render(new App(g)._renderGerenciaAvisos()).html.trim(), "", JSON.stringify(g));
+    for (const g of [{ ligado: false, contas: [] }, { ligado: true, erro: "sem resposta", contas: [], avisos: NOTICES }, { ligado: true, contas: [] }, { ligado: true, contas: [], avisos: [] }]) {
+      assert.equal(render(new App(g)._renderGerenciaNotices()).html.trim(), "", JSON.stringify(g));
     }
   });
 });
 
 describe("Agora › Avisos do GerencIA: the other alerts", () => {
   it("days to go (one or more), a count, nothing on the right; a kind the app does not know; an alert without a place", () => {
-    const avisos = [
+    const notices = [
       { tipo: "vence", titulo: "Vencem", texto: "Dois CDBs", dias: 3 },
       { tipo: "valores", titulo: "Valores a atualizar", texto: "Ações", n: 4 },
       { tipo: "novo_tipo", titulo: "Novidade", texto: "Algo novo" },
     ];
-    const h = render(new App({ ligado: true, contas: [], avisos, painel: "/app/g" })._renderGerenciaAvisos()).html;
+    const h = render(new App({ ligado: true, contas: [], avisos: notices, painel: "/app/g" })._renderGerenciaNotices()).html;
     assert.match(h, /gav-n late">3<small>dias<\/small>/);
     assert.match(h, /<span class="gav-n">4<\/span>/);
     assert.equal((h.match(/href="\/app\/g"/g) || []).length, 3, "no place: the GerencIA where it opens");
-    const t = text(new App({ ligado: true, contas: [], avisos, painel: "/app/g" })._renderGerenciaAvisos()).replace(/\s+/g, " ");
+    const t = text(new App({ ligado: true, contas: [], avisos: notices, painel: "/app/g" })._renderGerenciaNotices()).replace(/\s+/g, " ");
     assert.match(t, /Novidade Algo novo/);
   });
 });

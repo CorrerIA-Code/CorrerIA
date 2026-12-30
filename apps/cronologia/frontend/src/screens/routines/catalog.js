@@ -1,17 +1,17 @@
 // Rotinas › Cadastros: tudo o que está cadastrado, com o Agrupar por, o Selecionar e as esquecidas. Mixed into <cronologia-app>.
 import { html, nothing } from "../../../vendor/lit-all.min.js";
-import { formatMoney, everyLabel, cadaLabel, UNITS, foldText, namesOf, periodInfo } from "../../../../rootfs/app/services/kinds.js";
-import { feitaTexto, puladaTexto, JANELA } from "../../../../rootfs/app/services/forgotten.js";
-import { dizQuem } from "../../../../rootfs/app/services/take-turns.js";
+import { formatMoney, everyLabel, eachLabel, UNITS, foldText, namesOf, periodInfo } from "../../../../rootfs/app/services/kinds.js";
+import { doneText, skippedText, DIALOG } from "../../../../rootfs/app/services/forgotten.js";
+import { saysWho } from "../../../../rootfs/app/services/take-turns.js";
 import { placeTags } from "../../components/place-tags.js";
 import { offFold } from "../../components/off-fold.js";
-import { altoFechado, temTudo } from "../../shared/search.js";
-import { colorVars, plural, clip, cap, ymd, fromYmd, startOfDay, dayDiff, dayLabel, rruleLabel, naoDeu } from "../../helpers/util.js";
-import { corPessoa } from "../family/calendar-owners.js";
-import { icon, KIND_UI, KIND_PLURAL, initial, anelDe, EXEMPLOS } from "./labels.js";
+import { closedTop, hasAll } from "../../shared/search.js";
+import { colorVars, plural, clip, cap, ymd, fromYmd, startOfDay, dayDiff, dayLabel, rruleLabel, failedMsg } from "../../helpers/util.js";
+import { personColor } from "../family/calendar-owners.js";
+import { icon, KIND_UI, KIND_PLURAL, initial, ringOf, SAMPLES } from "./labels.js";
 
-const CAT_AGRUPAR = "cronologia-rotinas-agrupar"; // Mais › Rotinas › Agrupar por (o aparelho lembra)
-const CAT_AGRUPAR_FECHADO = "cronologia-rotinas-agrupar-fechado";
+const CAT_GROUP = "cronologia-rotinas-agrupar"; // Mais › Rotinas › Agrupar por (o aparelho lembra)
+const CAT_GROUP_CLOSED = "cronologia-rotinas-agrupar-fechado";
 
 export const CatalogScreen = (Base) =>
   class extends Base {
@@ -34,10 +34,10 @@ export const CatalogScreen = (Base) =>
       const allRooms = this._roomNamesAll();
       const q = (this._catQ || "").trim();
       const needle = foldText(q);
-      const found = needle ? all.filter((c) => temTudo(`${c.summary} ${c.reveza ? c.reveza.join(" ") : c.who} ${c.dose} ${c.location} ${namesOf(c.rooms, c.room).join(" ")} ${namesOf(c.equips, c.equip).join(" ")}`, needle)) : all;
+      const found = needle ? all.filter((c) => hasAll(`${c.summary} ${c.reveza ? c.reveza.join(" ") : c.who} ${c.dose} ${c.location} ${namesOf(c.rooms, c.room).join(" ")} ${namesOf(c.equips, c.equip).join(" ")}`, needle)) : all;
       const low = (t) => (t ? t.charAt(0).toLowerCase() + t.slice(1) : "");
       const daily = (c) => /FREQ=DAILY/.test(c.rrule || "") && !/INTERVAL=([2-9]|\d\d)/.test(c.rrule || "");
-      const freq = (c) => (c.kind === "manutencao" ? `a cada ${cadaLabel(c)}` : c.after ? `volta ${everyLabel(c.after)} depois de feita` : c.rrule ? low(rruleLabel(c.rrule)) : "uma vez");
+      const freq = (c) => (c.kind === "manutencao" ? `a cada ${eachLabel(c)}` : c.after ? `volta ${everyLabel(c.after)} depois de feita` : c.rrule ? low(rruleLabel(c.rrule)) : "uma vez");
       // on vacation, routines and maintenance rest: not late, not due, until it ends; they go last, folded under Pausadas
       const away = this._awayNow() ? this._away() : null;
       const paused = (c) => !!away && (c.kind === "rotina" || c.kind === "manutencao") && (c.late || c.next <= away.to);
@@ -71,12 +71,12 @@ export const CatalogScreen = (Base) =>
       const row = (c, hint, w = null, tags = nothing, sid = c.key, keys = [c.key]) => {
         rowsSel.set(sid, { kind: c.kind, keys, c });
         const on = sel && this._csel.ids.has(sid);
-        const fora = sel && !!this._csel.kind && this._csel.kind !== c.kind;
+        const outside = sel && !!this._csel.kind && this._csel.kind !== c.kind;
         // Fora do Selecionar, o lápis no fim da linha abre o Editar direto (o mesmo da ficha); o toque no nome abre a ficha
-        const lapis = !sel && c.uid && this._canEdit(c.cal)
+        const pencil = !sel && c.uid && this._canEdit(c.cal)
           ? html`<button type="button" class="icon-btn cat-edit" aria-label="Editar ${c.summary}" title="Editar" @click=${() => this._openForm({ ev: this._eventOfItem(c) })}>${icon("pencil")}</button>`
           : nothing;
-        return html`<div class="cat-linha" data-resultado><button class="row cat-row ${sel ? "selr" : ""} ${on ? "on" : ""} ${fora ? "fora" : ""}" style=${colorVars(this._colorOfEvent(c), this._dark)} ?disabled=${fora} aria-pressed=${sel ? (on ? "true" : "false") : nothing}
+        return html`<div class="cat-linha" data-resultado><button class="row cat-row ${sel ? "selr" : ""} ${on ? "on" : ""} ${outside ? "fora" : ""}" style=${colorVars(this._colorOfEvent(c), this._dark)} ?disabled=${outside} aria-pressed=${sel ? (on ? "true" : "false") : nothing}
           @click=${() => (sel ? this._cselToggle(c.kind, sid) : this._openIndexItem(c))}
           @contextmenu=${(e) => {
             if (sel) return;
@@ -86,7 +86,7 @@ export const CatalogScreen = (Base) =>
         ${sel ? html`<span class="sel-mark ${on ? "on" : ""}" aria-hidden="true">${icon("check")}</span>` : nothing}
         <span class="tile" aria-hidden="true">${icon(KIND_UI[c.kind].icon)}</span>
         <span class="grow"><div class="label">${c.summary}</div><div class="hint">${hint}${w ? html`${hint ? " · " : ""}<span class=${w.late ? "late" : ""}>${w.text}</span>` : nothing}</div>${tags}</span>
-      </button>${lapis}</div>`;
+      </button>${pencil}</div>`;
       };
       const line = (c, parts, tags = nothing) => {
         const ps = parts.filter(Boolean);
@@ -104,9 +104,9 @@ export const CatalogScreen = (Base) =>
             const t = times.toSorted();
             return row(c, [c.dose, c.who, t.length ? t.join(", ") : "", freq(c), c.alert === false ? "sem aviso" : ""].filter(Boolean).join(" · "), null, nothing, id, keys);
           });
-        if (sec.kind === "rotina") return list.map((c) => line(c, [dizQuem(c), freq(c), c.time || (periodInfo(c.period) || {}).when, pts(c)], placeTags(namesOf(c.rooms, c.room), namesOf(c.equips, c.equip), allRooms, (n) => this._comodoCor(n))));
+        if (sec.kind === "rotina") return list.map((c) => line(c, [saysWho(c), freq(c), c.time || (periodInfo(c.period) || {}).when, pts(c)], placeTags(namesOf(c.rooms, c.room), namesOf(c.equips, c.equip), allRooms, (n) => this._roomColor(n))));
         // the rooms and the equipments as tags under the line, like the ResolvIA
-        if (sec.kind === "manutencao") return list.map((c) => line(c, [freq(c), c.who, pts(c)], placeTags(namesOf(c.rooms, c.room), namesOf(c.equips, c.equip), allRooms, (n) => this._comodoCor(n))));
+        if (sec.kind === "manutencao") return list.map((c) => line(c, [freq(c), c.who, pts(c)], placeTags(namesOf(c.rooms, c.room), namesOf(c.equips, c.equip), allRooms, (n) => this._roomColor(n))));
         return list.map((c) => line(c, [c.value != null ? formatMoney(c.value) : "", freq(c)]));
       };
       const secs = SECS.map((sec) => {
@@ -116,72 +116,72 @@ export const CatalogScreen = (Base) =>
       });
       // Agrupar por Tipo (como sempre), Quem faz, Cômodo ou Repete; cada grupo é um cartão com o ícone, o nome e quantos, que fecha pelo título; as
       // pausadas ficam no fim, recolhidas os cômodos do InventarIA, na ordem de lá, e depois os que algum cadastro usa e lá não há
-      const salas = [...new Set([...allRooms, ...all.flatMap((c) => namesOf(c.rooms, c.room))])];
-      const ags = [["tipo", "Tipo", "layers"], ["quem", "Quem faz", "user-round"], ...(salas.length ? [["comodo", "Cômodo", "door-open"]] : []), ["freq", "Repete", "repeat"]]; // O nome do campo da janela
-      const agKey = (() => { try { return JSON.parse(localStorage.getItem(CAT_AGRUPAR) || '"tipo"'); } catch { return "tipo"; } })();
-      const como = ags.some(([k]) => k === agKey) ? agKey : "tipo";
-      const agShut = altoFechado((() => { try { return JSON.parse(localStorage.getItem(CAT_AGRUPAR_FECHADO)); } catch { return null; } })());
-      const salva = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sem o aparelho */ } this.requestUpdate(); };
-      const dias = (c) => {
+      const livingRooms = [...new Set([...allRooms, ...all.flatMap((c) => namesOf(c.rooms, c.room))])];
+      const ags = [["tipo", "Tipo", "layers"], ["quem", "Quem faz", "user-round"], ...(livingRooms.length ? [["comodo", "Cômodo", "door-open"]] : []), ["freq", "Repete", "repeat"]]; // O nome do campo da janela
+      const agKey = (() => { try { return JSON.parse(localStorage.getItem(CAT_GROUP) || '"tipo"'); } catch { return "tipo"; } })();
+      const how = ags.some(([k]) => k === agKey) ? agKey : "tipo";
+      const agShut = closedTop((() => { try { return JSON.parse(localStorage.getItem(CAT_GROUP_CLOSED)); } catch { return null; } })());
+      const saves = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sem o aparelho */ } this.requestUpdate(); };
+      const days = (c) => {
         const r = /FREQ=(DAILY|WEEKLY|MONTHLY|YEARLY)/.exec(c.rrule || ""), i = +((/INTERVAL=(\d+)/.exec(c.rrule || "") || [])[1] || 1);
         if (r) return { DAILY: 1, WEEKLY: 7, MONTHLY: 30, YEARLY: 365 }[r[1]] * i;
         const e = c.kind === "manutencao" ? c.every : c.after;
         return e && UNITS[e.unit] ? UNITS[e.unit][0] * e.n : 0;
       };
       const FREQS = [["dia", "Todo dia", "sunrise"], ["semana", "Até uma semana", "calendar-days"], ["mes", "Até um mês", "calendar-range"], ["mais", "Mais de um mês", "calendar-clock"], ["uma", "Uma vez", "calendar-check"]];
-      const freqDe = (c) => { const d = dias(c); return !d ? "uma" : d <= 1 ? "dia" : d <= 7 ? "semana" : d <= 31 ? "mes" : "mais"; };
-      const grupos = () => {
-        const ativos = found.filter((c) => !paused(c));
-        let ordem, de;
-        if (como === "quem") {
-          de = (c) => c.reveza || [(c.who || "").trim()]; // A que reveza, no grupo de cada um
-          const nomes = [...new Set(ativos.flatMap(de).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
-          ordem = [...nomes.map((n) => [n, n, "user-round"]), ["", "Sem quem faz", "users"]];
-        } else if (como === "comodo") {
-          ordem = [...salas.map((n) => [n, n, "door-open"]), ["", "Sem cômodo", "door-open"]];
-          de = (c) => { const ns = namesOf(c.rooms, c.room); return ns.length ? ns : [""]; };
+      const freqOfIt = (c) => { const d = days(c); return !d ? "uma" : d <= 1 ? "dia" : d <= 7 ? "semana" : d <= 31 ? "mes" : "mais"; };
+      const groups = () => {
+        const actives = found.filter((c) => !paused(c));
+        let order, src;
+        if (how === "quem") {
+          src = (c) => c.reveza || [(c.who || "").trim()]; // A que reveza, no grupo de cada um
+          const names = [...new Set(actives.flatMap(src).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+          order = [...names.map((n) => [n, n, "user-round"]), ["", "Sem quem faz", "users"]];
+        } else if (how === "comodo") {
+          order = [...livingRooms.map((n) => [n, n, "door-open"]), ["", "Sem cômodo", "door-open"]];
+          src = (c) => { const ns = namesOf(c.rooms, c.room); return ns.length ? ns : [""]; };
         } else {
-          ordem = FREQS;
-          de = (c) => [freqDe(c)];
+          order = FREQS;
+          src = (c) => [freqOfIt(c)];
         }
-        const by = new Map(ordem.map(([k]) => [k, []]));
-        for (const c of ativos) for (const k of de(c)) if (by.has(k)) by.get(k).push(c);
-        return ordem.map(([k, nome, ic]) => {
+        const by = new Map(order.map(([k]) => [k, []]));
+        for (const c of actives) for (const k of src(c)) if (by.has(k)) by.get(k).push(c);
+        return order.map(([k, name, ic]) => {
           const list = by.get(k);
           // O grupo de um cômodo ou de uma pessoa com o ícone na cor dela (Sem cômodo, Sem quem faz: a do app)
-          const cor = !k ? "" : como === "comodo" ? this._comodoCor(k) : como === "quem" ? corPessoa(this, k) : "";
-          return { k, nome, ic, cor, rows: SECS.flatMap((sec) => body(sec, list.filter((c) => c.kind === sec.kind))) };
+          const color = !k ? "" : how === "comodo" ? this._roomColor(k) : how === "quem" ? personColor(this, k) : "";
+          return { k, nome: name, ic, cor: color, rows: SECS.flatMap((sec) => body(sec, list.filter((c) => c.kind === sec.kind))) };
         }).filter((g) => g.rows.length);
       };
       const offAll = found.filter(paused);
-      const nomeAg = (ags.find(([k]) => k === como) || ags[0])[1];
+      const nameAg = (ags.find(([k]) => k === how) || ags[0])[1];
       // O Agrupar por num cartão (.panel.alto-lista)
-      const agrupar = sel
+      const group = sel
         ? nothing
         : html`<div class="panel alto-lista"><div class="agrupar ${agShut ? "fechado" : ""}">
-            <button type="button" class="agrupar-l" id="cat-agrupar" tabindex="-1" aria-expanded=${agShut ? "false" : "true"} @click=${() => salva(CAT_AGRUPAR_FECHADO, !agShut)}>${icon("layers", "lbl-ic")}<span>Agrupar por</span>${agShut ? html`<span class="agrupar-val">· ${nomeAg}</span>` : nothing}${icon("chevron-down", "seta")}</button>
+            <button type="button" class="agrupar-l" id="cat-agrupar" tabindex="-1" aria-expanded=${agShut ? "false" : "true"} @click=${() => saves(CAT_GROUP_CLOSED, !agShut)}>${icon("layers", "lbl-ic")}<span>Agrupar por</span>${agShut ? html`<span class="agrupar-val">· ${nameAg}</span>` : nothing}${icon("chevron-down", "seta")}</button>
             ${agShut ? nothing : html`<div class="seg agrupar-seg" role="radiogroup" aria-labelledby="cat-agrupar" style="--n:${ags.length}">
-              ${ags.map(([k, nome, ic]) => html`<button type="button" class=${como === k ? "on" : ""} role="radio" aria-checked=${como === k ? "true" : "false"} @click=${() => salva(CAT_AGRUPAR, k)}>${icon(ic)}<span>${nome}</span></button>`)}
+              ${ags.map(([k, name, ic]) => html`<button type="button" class=${how === k ? "on" : ""} role="radio" aria-checked=${how === k ? "true" : "false"} @click=${() => saves(CAT_GROUP, k)}>${icon(ic)}<span>${name}</span></button>`)}
             </div>`}
           </div></div>`;
       this._cselRows = rowsSel;
       const total = this._catalogCount();
       const ids = sel ? [...this._csel.ids].filter((s) => rowsSel.has(s)) : [];
       const n = ids.length;
-      const mesmo = sel && this._csel.kind ? [...rowsSel].filter(([, r]) => r.kind === this._csel.kind).map(([s]) => s) : [];
-      const todos = mesmo.length > 0 && mesmo.every((s) => this._csel.ids.has(s));
+      const same = sel && this._csel.kind ? [...rowsSel].filter(([, r]) => r.kind === this._csel.kind).map(([s]) => s) : [];
+      const allItems = same.length > 0 && same.every((s) => this._csel.ids.has(s));
       const nShown = found.filter((c) => c.kind !== "remedio").length + meds.length;
       const head = sel
         ? html`<div class="res-head sel-head">
             <button class="icon-btn" @click=${() => this._cselEnd()} aria-label="Cancelar seleção">${icon("x")}</button>
             <b class="res-n">${n ? `${n} ${n === 1 ? "selecionado" : "selecionados"}` : "Toque nos cadastros"}</b>
-            ${this._csel.kind ? html`<button class="text-btn" @click=${() => this._cselAll(todos ? [] : mesmo)}>${icon(todos ? "x" : "list-checks")}${todos ? "Nenhum" : "Todos"}</button>` : nothing}
+            ${this._csel.kind ? html`<button class="text-btn" @click=${() => this._cselAll(allItems ? [] : same)}>${icon(allItems ? "x" : "list-checks")}${allItems ? "Nenhum" : "Todos"}</button>` : nothing}
           </div>`
         : total && found.length
           ? html`<div class="res-head"><span class="res-n">${plural(nShown, "cadastro", "cadastros")}</span><button class="text-btn sel-start" @click=${() => this._cselStart()}>${icon("list-checks")}Selecionar</button></div>`
           : nothing;
       const kindSel = sel ? this._csel.kind : "";
-      const exemplos = this._writable().length ? EXEMPLOS : []; // só para quem pode criar num calendário
+      const samples = this._writable().length ? SAMPLES : []; // só para quem pode criar num calendário
       // Quantos na lista (um remédio é uma linha só, com os horários dele)
       return html`
         ${/* O Abrir tudo e o Fechar tudo dos grupos à direita do Procurar (saíram da linha da contagem) */ ""}
@@ -193,28 +193,28 @@ export const CatalogScreen = (Base) =>
         </label>
         ${sel ? nothing : html`<button type="button" class="dobrar-tudo" data-cabecas=".panel.cat-sec > .fold-head" data-escopo=".page" data-min="1" hidden></button>`}
         </div>
-        ${needle && !found.length ? this._buscaNada("", "", () => ((this._catQ = ""), this.requestUpdate())) : nothing}
-        ${total && found.length ? agrupar : nothing}
+        ${needle && !found.length ? this._searchNothing("", "", () => ((this._catQ = ""), this.requestUpdate())) : nothing}
+        ${total && found.length ? group : nothing}
         ${head}
-        ${como !== "tipo"
-          ? html`${grupos().map((g) => html`<div class="panel cat-sec cat-grp" data-resultados data-card="agrupar-${como}-${g.k || "sem"}">
+        ${how !== "tipo"
+          ? html`${groups().map((g) => html`<div class="panel cat-sec cat-grp" data-resultados data-card="agrupar-${how}-${g.k || "sem"}">
                 ${this._panelHead(g.ic, "accent", g.nome, String(g.rows.length), { cor: g.cor })}
                 ${g.rows}
               </div>`)}
               ${offAll.length ? html`<div class="panel cat-sec cat-grp" data-resultados>${offFold(this, "cat-pausadas", "Pausadas", offAll.length, () => SECS.flatMap((sec) => body(sec, offAll.filter((c) => c.kind === sec.kind))))}</div>` : nothing}
 `
           : nothing}
-        ${como !== "tipo" && !sel && !needle && all.some((c) => c.kind === "remedio") ? this._renderFolhaBotao() : nothing}
+        ${how !== "tipo" && !sel && !needle && all.some((c) => c.kind === "remedio") ? this._renderSheetButton() : nothing}
         ${/* Sem nada cadastrado, um cartão só com o primeiro passo; E três exemplos */ ""}
         ${!all.length && !needle
           ? html`<div class="panel cat-primeira">
-              ${this._secHead("spray-can", "Cadastre a primeira rotina", exemplos.length ? "Os exemplos abrem já preenchidos." : null)}
+              ${this._secHead("spray-can", "Cadastre a primeira rotina", samples.length ? "Os exemplos abrem já preenchidos." : null)}
               <div class="comeco-acts">
                 <button type="button" class="btn primary" @click=${() => this._openKindForm({ kind: "rotina" })}>${icon("plus")}Adicionar</button>
-                ${exemplos.map((x) => html`<button type="button" class="btn outline" @click=${() => this._abreExemplo(x)}>${icon(KIND_UI[x.kind].icon)}${x.title}</button>`)}
+                ${samples.map((x) => html`<button type="button" class="btn outline" @click=${() => this._openSample(x)}>${icon(KIND_UI[x.kind].icon)}${x.title}</button>`)}
               </div>
             </div>`
-          : como !== "tipo" ? nothing : secs.map(({ sec, list, off, rows }) => {
+          : how !== "tipo" ? nothing : secs.map(({ sec, list, off, rows }) => {
           const n = rows.length + off.length;
           if (needle && !n) return nothing;
           return html`<div class="panel cat-sec" id="cat-${sec.kind}" data-resultados>
@@ -222,11 +222,11 @@ export const CatalogScreen = (Base) =>
             ${rows.length ? rows : off.length ? nothing : html`<p class="empty-line">${sec.none}</p>`}
             ${offFold(this, `cat-${sec.kind}`, "Pausadas", off.length, () => body(sec, off))}
             ${ ""}
-            ${sec.kind === "remedio" && n && !sel && !needle ? this._renderFolhaBotao() : nothing}
+            ${sec.kind === "remedio" && n && !sel && !needle ? this._renderSheetButton() : nothing}
             ${/* Sem o .cat-nova; o + daqui abre a Nova rotina, com o Tipo para trocar */ ""}
           </div>`;
         })}
-        ${sel ? nothing : this._renderEsquecidas(needle ? new Set(found) : null)}
+        ${sel ? nothing : this._renderForgotten(needle ? new Set(found) : null)}
         ${sel
           ? html`<div class="sel-bar ${kindSel && kindSel !== "conta" ? "dois" : ""}">
               <button class="btn outline danger sel-apagar" ?disabled=${!n} @click=${() => this._cselDelete()}>${icon("trash")}Apagar</button>
@@ -245,49 +245,49 @@ export const CatalogScreen = (Base) =>
      * (só as Férias, para todas). O Procurar também vale aqui: achados, as linhas de Mais › Rotinas que o Procurar achou (a mesma conta das seções,
      * o nome, quem faz, o lugar, os cômodos; antes, só o nome); sem o Procurar, null.
      */
-    _renderEsquecidas(achados = null) {
+    _renderForgotten(findings = null) {
       const e = this._ix().esquecidas || { puladas: [], esquecidas: [] };
       const now = new Date(this._now);
-      const hoje = ymd(now);
+      const today = ymd(now);
       const cat = this._ix().catalog || [];
       const away = this._awayNow();
       // cada uma com a linha dela em Mais › Rotinas (a próxima vez: o Fazer hoje e o Editar vão nela)
-      const de = (lista) => lista.map((x) => [x, cat.find((c) => c.kind === "rotina" && c.cal === x.cal && foldText(c.summary) === foldText(x.nome))]).filter(([, c]) => c && (!achados || achados.has(c)));
-      const linha = ([x, c], hint, anelX = nothing) => {
+      const src = (itemList) => itemList.map((x) => [x, cat.find((c) => c.kind === "rotina" && c.cal === x.cal && foldText(c.summary) === foldText(x.nome))]).filter(([, c]) => c && (!findings || findings.has(c)));
+      const row = ([x, c], hint, ringX = nothing) => {
         const ev = this._eventOfItem(c);
-        const pode = !!c.uid && this._canEdit(c.cal);
+        const can = !!c.uid && this._canEdit(c.cal);
         // Fazer hoje: a que não é de hoje; na que a agenda repete, só esta vez (sem outra vez da série hoje); nas férias, não
-        const fazer = pode && !away && c.next !== hoje && (!c.rrule || (!!c.rid && c.next === ymd(ev.start) && !this._serieNoDia(ev, startOfDay(now))));
+        const make = can && !away && c.next !== today && (!c.rrule || (!!c.rid && c.next === ymd(ev.start) && !this._seriesOnDay(ev, startOfDay(now))));
         return html`<div class="esq-linha" data-resultado>
           <button class="row esq-row" style=${colorVars(this._colorOfEvent(c), this._dark)} @click=${() => this._openIndexItem(c)}>
             <span class="tile" aria-hidden="true">${icon("spray-can")}</span>
             <span class="grow"><div class="label">${x.nome}</div><div class="hint">${hint}</div></span>
-            ${anelX}
+            ${ringX}
           </button>
-          ${pode
-            ? html`<div class="esq-acoes ${fazer ? "two" : ""}">
-                ${fazer ? html`<button type="button" class="btn outline esq-hoje" @click=${() => this._toTomorrow(ev, true)}>${icon("calendar-check")}Fazer hoje</button>` : nothing}
+          ${can
+            ? html`<div class="esq-acoes ${make ? "two" : ""}">
+                ${make ? html`<button type="button" class="btn outline esq-hoje" @click=${() => this._toTomorrow(ev, true)}>${icon("calendar-check")}Fazer hoje</button>` : nothing}
                 <button type="button" class="btn outline esq-freq" @click=${() => this._openForm({ ev })}>${icon("repeat")}Mudar a repetição</button>
               </div>`
             : nothing}
         </div>`;
       };
-      const pul = de(e.puladas);
-      const esq = de(e.esquecidas);
-      if (!pul.length && !esq.length) return nothing;
+      const pul = src(e.puladas);
+      const left = src(e.esquecidas);
+      if (!pul.length && !left.length) return nothing;
       // as feitas das que eram para ser nos últimos 90 dias, no anel da família (vermelho: está atrasada)
-      const roda = (x) => html`<span class="esq-anel" role="img" aria-label="Feita ${x.feitas} de ${x.esperadas} vezes em ${JANELA} dias">${anelDe(x.feitas, x.esperadas, true)}</span>`;
+      const runs = (x) => html`<span class="esq-anel" role="img" aria-label="Feita ${x.feitas} de ${x.esperadas} vezes em ${DIALOG} dias">${ringOf(x.feitas, x.esperadas, true)}</span>`;
       return html`<div class="esq-grade">
         ${pul.length
           ? html`<div class="panel cat-sec esq-card" id="cat-puladas" data-resultados>
               ${this._panelHead("skip-forward", "late", "Mais puladas", String(pul.length))}
-              ${pul.map((p) => linha(p, `${puladaTexto(p[0])} · ${feitaTexto(p[0])}`))}
+              ${pul.map((p) => row(p, `${skippedText(p[0])} · ${doneText(p[0])}`))}
             </div>`
           : nothing}
-        ${esq.length
+        ${left.length
           ? html`<div class="panel cat-sec esq-card" id="cat-esquecidas" data-resultados>
-              ${this._panelHead("hourglass", "late", "Esquecidas", String(esq.length))}
-              ${esq.map((p) => linha(p, html`${p[0].freq} · <span class="late">${feitaTexto(p[0])}</span>`, roda(p[0])))}
+              ${this._panelHead("hourglass", "late", "Esquecidas", String(left.length))}
+              ${left.map((p) => row(p, html`${p[0].freq} · <span class="late">${doneText(p[0])}</span>`, runs(p[0])))}
             </div>`
           : nothing}
       </div>`;
@@ -352,26 +352,26 @@ export const CatalogScreen = (Base) =>
       const n = picked.length;
       if (!f || !n) return nothing;
       const ui = KIND_UI[f.kind];
-      const casa = f.kind === "rotina" || f.kind === "manutencao";
+      const home = f.kind === "rotina" || f.kind === "manutencao";
       const all = this._ix().people || [];
       const people = all.filter((p) => f.kind === "remedio" || !p.pet);
       const keep = (on, run) => html`<button class="pick keep ${on ? "on" : ""}" aria-pressed=${on ? "true" : "false"} @click=${run}>${icon("lock")}<span>Manter</span></button>`;
       const rooms = this._roomNamesAll();
       const cs = f.comodos || [];
-      const todosCom = rooms.length > 1 && rooms.every((r) => cs.some((x) => foldText(x) === foldText(r)));
+      const allWith = rooms.length > 1 && rooms.every((r) => cs.some((x) => foldText(x) === foldText(r)));
       const toggleRoom = (r) => this._setForm({ comodos: cs.some((x) => foldText(x) === foldText(r)) ? cs.filter((x) => foldText(x) !== foldText(r)) : [...cs, r] });
-      const muda = f.quem !== undefined || f.pontos !== undefined || f.comodos !== undefined;
+      const change = f.quem !== undefined || f.pontos !== undefined || f.comodos !== undefined;
       const label = `${n} ${n === 1 ? ui.label.toLowerCase() : KIND_PLURAL[f.kind]}`;
       return html`${this._sheetHead(`Alterar ${label}`, null, "pencil")}
         <div class="field" data-f="quem">
           <span class="flabel">${icon("user-round", "lbl-ic")}${f.kind === "remedio" ? "Quem toma" : "Quem faz"}</span>
           <div class="chip-row">
             ${keep(f.quem === undefined, () => this._setForm({ quem: undefined }))}
-            ${casa ? html`<button class="pick ${f.quem === "" ? "on" : ""}" @click=${() => this._setForm({ quem: "" })}>${icon("x")}<span>Ninguém</span></button>` : nothing}
-            ${people.map((p) => html`<button class="pick person list ${f.quem === p.name ? "on" : ""}" style=${corPessoa(this, p.name)} @click=${() => this._setForm({ quem: p.name })}><span class="avatar sm">${p.pet ? icon("paw-print") : initial(p.name)}</span><span>${p.name}</span></button>`)}
+            ${home ? html`<button class="pick ${f.quem === "" ? "on" : ""}" @click=${() => this._setForm({ quem: "" })}>${icon("x")}<span>Ninguém</span></button>` : nothing}
+            ${people.map((p) => html`<button class="pick person list ${f.quem === p.name ? "on" : ""}" style=${personColor(this, p.name)} @click=${() => this._setForm({ quem: p.name })}><span class="avatar sm">${p.pet ? icon("paw-print") : initial(p.name)}</span><span>${p.name}</span></button>`)}
           </div>
         </div>
-        ${casa && this._scoreOn()
+        ${home && this._scoreOn()
           ? html`<div class="field" data-f="pontos">
               <span class="flabel">${icon("trophy", "lbl-ic")}Pontos para quem fizer</span>
               <div class="chip-row c4 pts-row">
@@ -380,38 +380,38 @@ export const CatalogScreen = (Base) =>
               </div>
             </div>`
           : nothing}
-        ${casa && rooms.length
+        ${home && rooms.length
           ? html`<div class="field" data-f="comodos">
               <span class="flabel">${icon("door-open", "lbl-ic")}Cômodos</span>
               <div class="chip-row">
                 ${keep(f.comodos === undefined, () => this._setForm({ comodos: undefined }))}
                 <button class="pick ${f.comodos !== undefined && !cs.length ? "on" : ""}" @click=${() => this._setForm({ comodos: [] })}>${icon("x")}<span>Nenhum</span></button>
-                ${rooms.length > 1 ? html`<button class="pick ${todosCom ? "on" : ""}" @click=${() => this._setForm({ comodos: todosCom ? [] : [...rooms] })}>${icon("house")}<span>Todos</span></button>` : nothing}
+                ${rooms.length > 1 ? html`<button class="pick ${allWith ? "on" : ""}" @click=${() => this._setForm({ comodos: allWith ? [] : [...rooms] })}>${icon("house")}<span>Todos</span></button>` : nothing}
                 ${rooms.map((r) => {
                   const on = f.comodos !== undefined && cs.some((x) => foldText(x) === foldText(r));
-                  const cor = this._comodoCor(r); // O cômodo na cor dele, com o pontinho
-                  return html`<button class="pick ${cor ? "list" : ""} ${on ? "on" : ""}" style=${cor} aria-pressed=${on ? "true" : "false"} @click=${() => toggleRoom(r)}>${cor ? html`<span class="dot"></span>` : icon("door-open")}<span>${r}</span></button>`;
+                  const color = this._roomColor(r); // O cômodo na cor dele, com o pontinho
+                  return html`<button class="pick ${color ? "list" : ""} ${on ? "on" : ""}" style=${color} aria-pressed=${on ? "true" : "false"} @click=${() => toggleRoom(r)}>${color ? html`<span class="dot"></span>` : icon("door-open")}<span>${r}</span></button>`;
                 })}
               </div>
             </div>`
           : nothing}
         <div class="sheet-actions two">
-          <button class="btn primary" ?disabled=${!muda || f.saving} @click=${() => this._cselSave()}>${icon("check")}${f.saving ? "Salvando…" : "Salvar"}</button>
+          <button class="btn primary" ?disabled=${!change || f.saving} @click=${() => this._cselSave()}>${icon("check")}${f.saving ? "Salvando…" : "Salvar"}</button>
         </div>`;
     }
 
     async _cselSave() {
       const f = this._form;
       const picked = this._cselPicked();
-      const campos = {};
-      if (f.quem !== undefined) campos.quem = f.quem;
-      if (f.pontos !== undefined) campos.pontos = f.pontos;
-      if (f.comodos !== undefined) campos.comodos = f.comodos;
-      const itens = picked.flatMap((r) => r.keys.map((id) => ({ id, campos })));
-      if (!itens.length || !Object.keys(campos).length) return;
+      const fields = {};
+      if (f.quem !== undefined) fields.quem = f.quem;
+      if (f.pontos !== undefined) fields.pontos = f.pontos;
+      if (f.comodos !== undefined) fields.comodos = f.comodos;
+      const items = picked.flatMap((r) => r.keys.map((id) => ({ id, campos: fields })));
+      if (!items.length || !Object.keys(fields).length) return;
       this._setForm({ saving: true });
       try {
-        const res = await this.api.catalogBulk("alterar", itens);
+        const res = await this.api.catalogBulk("alterar", items);
         await this._closeSheet();
         await this._cselEnd();
         this._haptic("success");
@@ -421,7 +421,7 @@ export const CatalogScreen = (Base) =>
           : null);
       } catch (err) {
         if (this._sheet === "catbulk") this._setForm({ saving: false });
-        this._showToast(naoDeu("Não consegui", err));
+        this._showToast(failedMsg("Não consegui", err));
       }
     }
 
@@ -442,9 +442,9 @@ export const CatalogScreen = (Base) =>
             await this._cselEnd();
             this._haptic("medium");
             for (const c of new Set(picked.map((r) => r.c.cal))) this._store.refresh(c);
-            this._cselToast(res, plural(n, "cadastro apagado", "cadastros apagados"), this._desfazApagar(res.apagados));
+            this._cselToast(res, plural(n, "cadastro apagado", "cadastros apagados"), this._undoDelete(res.apagados));
           } catch (err) {
-            this._showToast(naoDeu("Não consegui apagar", err));
+            this._showToast(failedMsg("Não consegui apagar", err));
           }
         },
       });
@@ -452,9 +452,9 @@ export const CatalogScreen = (Base) =>
 
     /** What was done, or what the calendar refused (the first reason). */
     _cselToast(res, ok, action = null) {
-      const falhas = (res && res.falhas) || [];
-      if (!falhas.length) return this._showToast(cap(ok), action);
-      const onde = falhas.length === 1 ? clip(falhas[0].nome, 28) : plural(falhas.length, "cadastro", "cadastros");
-      this._showToast(`${res.feitos ? `${cap(ok)}. ` : ""}Não deu em ${onde}: ${falhas[0].erro}`, res.feitos ? action : null);
+      const failures = (res && res.falhas) || [];
+      if (!failures.length) return this._showToast(cap(ok), action);
+      const where = failures.length === 1 ? clip(failures[0].nome, 28) : plural(failures.length, "cadastro", "cadastros");
+      this._showToast(`${res.feitos ? `${cap(ok)}. ` : ""}Não deu em ${where}: ${failures[0].erro}`, res.feitos ? action : null);
     }
   };

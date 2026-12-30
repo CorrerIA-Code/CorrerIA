@@ -139,8 +139,8 @@ async def body(r, p):
             f"Aparência: o tema é um grupo de botões marcáveis e a cor, um grupo de opções com nome ({look})")
     await r.open(pg, "#/i/sal-001", "dialog.sheet h1")
     # exact: o Fechar tudo das janelas também tem «Fechar» no nome
-    nomes = [await pg.get_by_role("button", name="Ampliar foto").count(), await pg.get_by_role("button", name="Fechar", exact=True).count()]
-    r.check(nomes == [1, 1], f"ficha: a foto se chama Ampliar foto e o X, Fechar ({nomes})")
+    name_list = [await pg.get_by_role("button", name="Ampliar foto").count(), await pg.get_by_role("button", name="Fechar", exact=True).count()]
+    r.check(name_list == [1, 1], f"ficha: a foto se chama Ampliar foto e o X, Fechar ({name_list})")
     await r.shot(pg, "ficha-pc")
     await ctx.close()
     await b.close()

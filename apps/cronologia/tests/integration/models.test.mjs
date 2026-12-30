@@ -12,7 +12,7 @@ import { parseKind } from "../../rootfs/app/services/kinds.js";
 let stack;
 let c;
 let h;
-const CASA = "calendar.casa";
+const HOME = "calendar.casa";
 before(async () => {
   stack = await startStack();
   c = await stack.client();
@@ -55,10 +55,10 @@ describe("the Agora index from the fake calendars", () => {
     assert.deepEqual(today.sort(), ["Lavar a louça", "Limpar o aquário", "Regar as plantas", "Tirar o lixo"]);
     assert.deepEqual(yesterday.sort(), ["Lavar a louça", "Regar as plantas"]);
     assert.ok(ix.routines[0].yesterday, "behind ones first");
-    const lixo = routine(ix, "Tirar o lixo");
-    assert.equal(lixo.time, "19:00");
-    assert.equal(lixo.points, 10);
-    assert.equal(lixo.notes, "O caminhão passa às 20h");
+    const garbage = routine(ix, "Tirar o lixo");
+    assert.equal(garbage.time, "19:00");
+    assert.equal(garbage.points, 10);
+    assert.equal(garbage.notes, "O caminhão passa às 20h");
   });
   it("bills around today and every maintenance item", () => {
     const ix = h.latest;
@@ -155,13 +155,13 @@ describe("routines of the calendar", () => {
     await assert.rejects(c.call("cronologia/check/set", { key: b.key, skip: true }), { code: "not_found" });
   });
   it("1.106.0: the medicines registered go to share/cronologia/integracao.json, for the Reposição of the EconomIA", async () => {
-    const nomes = [...new Set(h.latest.catalog.filter((x) => x.kind === "remedio").map((x) => x.summary))];
-    assert.ok(nomes.length, "a medicine in the house of the test");
+    const names = [...new Set(h.latest.catalog.filter((x) => x.kind === "remedio").map((x) => x.summary))];
+    assert.ok(names.length, "a medicine in the house of the test");
     const j = await waitFor(() => {
       const x = JSON.parse(fs.readFileSync(path.join(stack.dirs.share, "cronologia", "integracao.json"), "utf8"));
       return x.remedios && x.remedios.length && x;
     }, { what: "the medicines in the integration file" });
-    assert.deepEqual(j.remedios.map((r) => r.nome).sort(), nomes.sort());
+    assert.deepEqual(j.remedios.map((r) => r.nome).sort(), names.sort());
     assert.deepEqual(Object.keys(j.remedios[0]), ["nome", "dose", "vezes"], "without who takes it");
   });
   it("1.58.0: Pular a dose: pulado, out of the doses to take; Desfazer brings it back", async () => {
@@ -180,7 +180,7 @@ describe("routines of the calendar", () => {
 describe("a routine that comes back N days after done", () => {
   let uid;
   it("created with the form's description: it is today's, to do", async () => {
-    await c.call("calendar/event/create", { entity_id: CASA, event: { summary: "Trocar a toalha", start: day(0), end: day(1), description: "#rotina\nQuem faz: Aurora\nPontos: 7\nPeríodo: Manhã\nVolta: 2 dias depois de feita" } });
+    await c.call("calendar/event/create", { entity_id: HOME, event: { summary: "Trocar a toalha", start: day(0), end: day(1), description: "#rotina\nQuem faz: Aurora\nPontos: 7\nPeríodo: Manhã\nVolta: 2 dias depois de feita" } });
     const ix = await h.wait((x) => routine(x, "Trocar a toalha"), "the new routine");
     const r = routine(ix, "Trocar a toalha");
     uid = r.uid;
@@ -192,7 +192,7 @@ describe("a routine that comes back N days after done", () => {
     const before = points(h.latest, "Aurora");
     await c.call("cronologia/check/set", { key: r.key, done: true, kind: "rotina", who: "Aurora" });
     const raw = await waitFor(async () => {
-      const e = await rawOf(CASA, uid);
+      const e = await rawOf(HOME, uid);
       return e && e.start === day(2) && e;
     }, { what: "the event moved" });
     const k = parseKind(raw.description);
@@ -211,7 +211,7 @@ describe("a routine that comes back N days after done", () => {
     const before = points(h.latest, "Aurora");
     await c.call("cronologia/check/set", { key: r.key, done: false, kind: "rotina" });
     const raw = await waitFor(async () => {
-      const e = await rawOf(CASA, uid);
+      const e = await rawOf(HOME, uid);
       return e && e.start === day(0) && e;
     }, { what: "the event back" });
     assert.deepEqual(parseKind(raw.description).history, [], "no Feito em left");
@@ -220,7 +220,7 @@ describe("a routine that comes back N days after done", () => {
     assert.equal(points(ix, "Aurora"), before - 7);
   });
   it("Pular of yesterday's (1 day): it comes to today and stays to do", async () => {
-    await c.call("calendar/event/create", { entity_id: CASA, event: { summary: "Arrumar a cama", start: day(-1), end: day(0), description: "#rotina\nVolta: 1 dia depois de feita\nFeito em: " } });
+    await c.call("calendar/event/create", { entity_id: HOME, event: { summary: "Arrumar a cama", start: day(-1), end: day(0), description: "#rotina\nVolta: 1 dia depois de feita\nFeito em: " } });
     const r = routine(await h.wait((x) => routine(x, "Arrumar a cama"), "the late routine"), "Arrumar a cama");
     assert.equal(r.late, 1);
     const out = await c.call("cronologia/check/set", { key: r.key, skip: true });
@@ -237,11 +237,11 @@ describe("maintenance", () => {
   it("Feito moves it to today + interval with today in its history; points to who did it; Desfazer", async () => {
     const m = h.latest.maint.find((x) => x.summary === "Trocar o filtro de água");
     const before = points(h.latest, "Davi");
-    const out = await c.call("cronologia/maint/done", { entity_id: CASA, uid: m.uid });
+    const out = await c.call("cronologia/maint/done", { entity_id: HOME, uid: m.uid });
     assert.equal(out.moved, true);
     assert.equal(out.undo, true);
     const raw = await waitFor(async () => {
-      const e = await rawOf(CASA, m.uid);
+      const e = await rawOf(HOME, m.uid);
       return e && e.start === out.next && e;
     }, { what: "the maintenance moved" });
     const t = new Date();
@@ -251,34 +251,34 @@ describe("maintenance", () => {
     let ix = await h.wait((x) => x.maint.find((y) => y.uid === m.uid).due === out.next, "the new due date");
     assert.equal(ix.maint.find((y) => y.uid === m.uid).state, "ok");
     assert.equal(points(ix, "Davi"), before + 30);
-    await c.call("cronologia/maint/undo", { entity_id: CASA, uid: m.uid });
+    await c.call("cronologia/maint/undo", { entity_id: HOME, uid: m.uid });
     ix = await h.wait((x) => x.maint.find((y) => y.uid === m.uid).due === day(5), "back to its date");
     assert.equal(points(ix, "Davi"), before);
-    await assert.rejects(c.call("cronologia/maint/undo", { entity_id: CASA, uid: m.uid }), { code: "not_found" });
+    await assert.rejects(c.call("cronologia/maint/undo", { entity_id: HOME, uid: m.uid }), { code: "not_found" });
   });
   it("Pular (1.80.0): the next one an interval after its date, no points, nothing in its history; Desfazer", async () => {
     const m = h.latest.maint.find((x) => x.summary === "Trocar o filtro de água");
     const before = points(h.latest, "Davi");
-    const hist = (parseKind((await rawOf(CASA, m.uid)).description).history || []).slice();
-    const out = await c.call("cronologia/maint/skip", { entity_id: CASA, uid: m.uid });
+    const hist = (parseKind((await rawOf(HOME, m.uid)).description).history || []).slice();
+    const out = await c.call("cronologia/maint/skip", { entity_id: HOME, uid: m.uid });
     assert.equal(out.skipped, true);
     assert.equal(out.undo, true);
     const raw = await waitFor(async () => {
-      const e = await rawOf(CASA, m.uid);
+      const e = await rawOf(HOME, m.uid);
       return e && e.start === out.next && e;
     }, { what: "the maintenance skipped" });
     assert.deepEqual(parseKind(raw.description).history || [], hist, "nothing in its history");
     let ix = await h.wait((x) => x.maint.find((y) => y.uid === m.uid).due === out.next, "the next due date");
     assert.equal(points(ix, "Davi"), before, "no points");
-    await c.call("cronologia/maint/undo", { entity_id: CASA, uid: m.uid });
+    await c.call("cronologia/maint/undo", { entity_id: HOME, uid: m.uid });
     await h.wait((x) => x.maint.find((y) => y.uid === m.uid).due === day(5), "back to its date");
     await assert.rejects(c.call("cronologia/maint/skip", { entity_id: "x", uid: "y" }), { code: "invalid_format" });
   });
   it("errors: a bad id, a missing event, not a maintenance", async () => {
     await assert.rejects(c.call("cronologia/maint/done", { entity_id: "x", uid: "y" }), { code: "invalid_format" });
-    await assert.rejects(c.call("cronologia/maint/done", { entity_id: CASA, uid: "nada" }), { code: "not_found" });
+    await assert.rejects(c.call("cronologia/maint/done", { entity_id: HOME, uid: "nada" }), { code: "not_found" });
     const r = routine(h.latest, "Regar as plantas");
-    await assert.rejects(c.call("cronologia/maint/done", { entity_id: CASA, uid: r.uid }), { code: "invalid_format" });
+    await assert.rejects(c.call("cronologia/maint/done", { entity_id: HOME, uid: r.uid }), { code: "invalid_format" });
   });
   it("cronologia_feito from an automation (NFC tag): done, the points to quem", async () => {
     const m = h.latest.maint.find((x) => x.summary === "Limpar o ar-condicionado");
@@ -394,8 +394,8 @@ describe("sensors in Home Assistant", () => {
     assert.ok(["on", "off"].includes(late.state));
     const maint = await sensor("sensor.cronologia_manutencoes_vencidas");
     assert.equal(Number(maint.state), maint.attributes.vencidas.length);
-    const placar = await sensor("sensor.cronologia_placar");
-    assert.ok(placar.attributes.pontos && "Davi" in placar.attributes.pontos);
+    const scoreboard = await sensor("sensor.cronologia_placar");
+    assert.ok(scoreboard.attributes.pontos && "Davi" in scoreboard.attributes.pontos);
     const chores = await sensor("sensor.cronologia_rotinas_pendentes");
     assert.equal(Number(chores.state), chores.attributes.pendentes.length);
     assert.ok(["on", "off"].includes((await sensor("binary_sensor.cronologia_ferias")).state));

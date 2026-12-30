@@ -7,41 +7,41 @@
   win.__tecladoCalmo = true;
   // Nada abre o teclado sozinho: no celular, o foco num campo de texto só vem do toque da pessoa nele. O foco que o app põe (ao abrir uma janela, a
   // Conversa, um formulário) só vale se a pessoa já estava escrevendo: um campo com o foco agora ou há menos de 1 s.
-  const fino = win.matchMedia && win.matchMedia("(hover: none) and (pointer: coarse)");
+  const thin = win.matchMedia && win.matchMedia("(hover: none) and (pointer: coarse)");
   const P = win.HTMLElement && win.HTMLElement.prototype;
-  if (fino && fino.matches && P && P.focus) {
-    let escrevendo = null, saiu = 0, toque = null, toqueEm = 0;
-    const texto = (t) => {
+  if (thin && thin.matches && P && P.focus) {
+    let isWriting = null, hasLeft = 0, tap = null, tapOn = 0;
+    const text = (t) => {
       if (!t || !t.tagName || t.disabled || t.readOnly) return false;
       if (t.isContentEditable || t.tagName === "TEXTAREA") return true;
       return t.tagName === "INPUT" && /^(text|search|email|number|tel|url|password|)$/.test((t.getAttribute("type") || "").toLowerCase());
     };
-    const alvo = (e) => (e.composedPath && e.composedPath()[0]) || e.target;
-    const pode = () => !!escrevendo || Date.now() - saiu < 1000;
+    const target = (e) => (e.composedPath && e.composedPath()[0]) || e.target;
+    const can = () => !!isWriting || Date.now() - hasLeft < 1000;
     // o toque foi no campo, no rótulo dele ou numa área de escrever (data-escrever: a folha do MemorIA, que põe o cursor ali)
-    const tocou = (t) => {
-      if (!toque || Date.now() - toqueEm > 1500) return false;
-      if (toque === t || (t.contains && t.contains(toque))) return true;
-      const r = toque.closest && toque.closest("label");
-      return !!(r && (r.contains(t) || (r.htmlFor && r.htmlFor === t.id))) || !!(toque.closest && toque.closest("[data-escrever]"));
+    const didPlay = (t) => {
+      if (!tap || Date.now() - tapOn > 1500) return false;
+      if (tap === t || (t.contains && t.contains(tap))) return true;
+      const r = tap.closest && tap.closest("label");
+      return !!(r && (r.contains(t) || (r.htmlFor && r.htmlFor === t.id))) || !!(tap.closest && tap.closest("[data-escrever]"));
     };
-    win.addEventListener("pointerdown", (e) => { toque = alvo(e); toqueEm = Date.now(); }, true);
+    win.addEventListener("pointerdown", (e) => { tap = target(e); tapOn = Date.now(); }, true);
     win.addEventListener("focusin", (e) => {
-      const t = alvo(e);
-      if (!texto(t)) { escrevendo = null; return; }
+      const t = target(e);
+      if (!text(t)) { isWriting = null; return; }
       // o foco que o navegador põe sozinho (a primeira caixa de uma janela que abre) também sai
-      if (!pode() && !tocou(t)) { t.blur(); return; }
-      escrevendo = t;
+      if (!can() && !didPlay(t)) { t.blur(); return; }
+      isWriting = t;
     }, true);
     // só a saída do campo em que a pessoa escrevia abre o prazo de 1 s: o foco que o navegador pôs e saiu (acima) não abre
-    win.addEventListener("focusout", (e) => { const t = alvo(e); if (texto(t)) { if (t === escrevendo) saiu = Date.now(); escrevendo = null; } }, true);
-    const focar = P.focus;
+    win.addEventListener("focusout", (e) => { const t = target(e); if (text(t)) { if (t === isWriting) hasLeft = Date.now(); isWriting = null; } }, true);
+    const focusOn = P.focus;
     P.focus = function () {
-      if (texto(this) && !pode() && !tocou(this)) return;
-      return focar.apply(this, arguments);
+      if (text(this) && !can() && !didPlay(this)) return;
+      return focusOn.apply(this, arguments);
     };
   }
-  const voltar = () => {
+  const goBack = () => {
     for (const w of [win.parent, win.top]) {
       try {
         if (!w || w === win) continue;
@@ -50,14 +50,14 @@
       } catch { /* outra origem: não dá para mexer */ }
     }
   };
-  let ate = 0;
-  const ciclo = () => { voltar(); if (Date.now() < ate) win.setTimeout(ciclo, 60); };
+  let until = 0;
+  const cycle = () => { goBack(); if (Date.now() < until) win.setTimeout(cycle, 60); };
   win.addEventListener("focusin", (e) => {
     const t = (e.composedPath && e.composedPath()[0]) || e.target;
     if (!t || !/^(INPUT|TEXTAREA)$/.test(t.tagName || "")) return;
-    const parado = Date.now() >= ate;
-    ate = Date.now() + 900; // a janela sobe em 0,3 s e o teclado, logo depois
-    if (parado) ciclo();
+    const stopped = Date.now() >= until;
+    until = Date.now() + 900; // a janela sobe em 0,3 s e o teclado, logo depois
+    if (stopped) cycle();
   }, true);
-  if (win.visualViewport) win.visualViewport.addEventListener("resize", voltar);
+  if (win.visualViewport) win.visualViewport.addEventListener("resize", goBack);
 })(window);

@@ -9,12 +9,13 @@ import time
 import urllib.error
 import urllib.request
 
-API = os.environ.get("CORRERIA_TAVILY", "https://api.tavily.com")
+from data import tables
+
+API = os.environ.get("CORRERIA_TAVILY", "")  # só para testes, no lugar do da tabela
 KEY_RE = re.compile(r"^tvly-[A-Za-z0-9_-]{16,80}$")
 MAX_BYTES = 2 * 1024 * 1024
 MAX_RESULTS = 6
 MAX_PAGES = 20  # o máximo de uma busca deles
-MAX_SITES = 300  # os sites de uma busca, no include_domains
 MAX_TEXT = 6000
 SYNC = 6 * 3600  # de quanto em quanto pergunta a conta do mês (o /usage aceita 10 pedidos a cada 10 minutos)
 PAUSE = 300
@@ -33,7 +34,7 @@ class TavilyError(Exception):
 
 def _ask(key, path, body=None, timeout=25):
     headers = {"Authorization": f"Bearer {key}", "Accept": "application/json", "User-Agent": "CorrerIA", **({"Content-Type": "application/json"} if body else {})}
-    req = urllib.request.Request(API + path, data=json.dumps(body).encode() if body else None, headers=headers, method="POST" if body else "GET")
+    req = urllib.request.Request((API or tables.address("tavily")) + path, data=json.dumps(body).encode() if body else None, headers=headers, method="POST" if body else "GET")
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             answer = json.loads(r.read(MAX_BYTES))

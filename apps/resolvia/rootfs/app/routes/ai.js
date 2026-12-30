@@ -1,13 +1,13 @@
 // A IA pela tela: a leitura de mensagens e fotos, a Conversa, o Falar e os pedidos do WebSocket.
-import { paraTela, NAO_DEU } from "../integrations/error-phrase.js";
-import * as memoriaIa from "../shared/ai-memory.js";
+import { toScreen, FAILED_MSG } from "../integrations/error-phrase.js";
+import * as aiMemory from "../shared/ai-memory.js";
 import { readRaw, MAX_VOICE_BYTES } from "../shared/voice.js";
 import { log, sendJson } from "../shared/http.js";
-import { store, roomsOn, itemsOn, voice, usage, ai, correriaOn, MEMORIA_ARQ, correria, ages } from "../services/context.js";
+import { store, roomsOn, itemsOn, voice, usage, ai, correriaOn, MEMORY_FILE, correria, ages } from "../services/context.js";
 import { inventaria } from "../services/wiring.js";
 import { runSuggest, suggestion, saveSuggest, suggestRun } from "../services/suggest-run.js";
-import { retratoAgora, tendenciasDe } from "../services/snapshots.js";
-import { listasQueAparecem, isTodo } from "../services/lists.js";
+import { snapshotNow, trendsOf } from "../services/snapshots.js";
+import { visibleLists, isTodo } from "../services/lists.js";
 
 const MAX_UPLOAD = 30 * 1024 * 1024; // what goes to the AI (extract, chat)
 
@@ -28,9 +28,9 @@ export const aiRoutes = {
 
   // Mais › Gráficos, os de tendência (do histórico): {ids?: as listas da tela} -> tendencias
   "resolvia/historico/get"(id, type, msg) {
-    retratoAgora();
-    const ids = Array.isArray(msg.ids) ? msg.ids.filter(isTodo).slice(0, 200) : listasQueAparecem();
-    return this.result(id, tendenciasDe(ids));
+    snapshotNow();
+    const ids = Array.isArray(msg.ids) ? msg.ids.filter(isTodo).slice(0, 200) : visibleLists();
+    return this.result(id, trendsOf(ids));
   },
 
   // Sugestões (when Mais › Configurações › Opções › Controlar prazos is off)
@@ -58,10 +58,10 @@ export const aiRoutes = {
 
   // Mais › Configurações › Integrações › Memória da IA: uma memória só, da casa, de todos os apps (shared/ai-memory.js)
   ...Object.fromEntries(
-    ["resolvia/memoria_ia/get", "resolvia/memoria_ia/add", "resolvia/memoria_ia/del"].map((tipo) => [
-      tipo,
+    ["resolvia/memoria_ia/get", "resolvia/memoria_ia/add", "resolvia/memoria_ia/del"].map((kind) => [
+      kind,
       function (id, type, msg) {
-        return this.result(id, memoriaIa.comando(type.split("/")[2], msg, "ResolvIA", (this.user && this.user.name) || "", MEMORIA_ARQ));
+        return this.result(id, aiMemory.command(type.split("/")[2], msg, "ResolvIA", (this.user && this.user.name) || "", MEMORY_FILE));
       },
     ]),
   ),
@@ -72,7 +72,7 @@ export const aiRoutes = {
   },
 };
 
-const MUITO_GRANDE = "Os arquivos são grandes demais. Mande menos de cada vez.";
+const TOO_LARGE = "Os arquivos são grandes demais. Mande menos de cada vez.";
 /** POST /api/extract {text?, images?: [{data(base64), mime}], list_name?} -> {items, provider} */
 export function handleExtract(req, res) {
   const chunks = [];
@@ -94,12 +94,12 @@ export function handleExtract(req, res) {
     chunks.push(c);
   });
   req.on("end", async () => {
-    if (aborted) return sendJson(res, 413, { error: MUITO_GRANDE, code: "too_big" });
+    if (aborted) return sendJson(res, 413, { error: TOO_LARGE, code: "too_big" });
     let body;
     try {
       body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
     } catch {
-      return sendJson(res, 400, { error: NAO_DEU, code: "invalid_format" });
+      return sendJson(res, 400, { error: FAILED_MSG, code: "invalid_format" });
     }
     if (store.prefs.app.ai_off) return sendJson(res, 409, { error: "A IA está desligada. Ligue em Mais › Configurações › Integrações › Usar IA.", code: "ai_off" });
     const started = Date.now();
@@ -111,7 +111,7 @@ export function handleExtract(req, res) {
       sendJson(res, 200, out);
     } catch (err) {
       log.warn(`Importação falhou: ${err.message}`);
-      const { code, message } = paraTela(err);
+      const { code, message } = toScreen(err);
       const setup = ["no_ai", "no_vision", "gone", "unavailable", "no_media"].includes(code);
       sendJson(res, setup ? 409 : 502, { error: message, code });
     }
@@ -142,19 +142,19 @@ export function handleChat(req, res) {
     chunks.push(c);
   });
   req.on("end", async () => {
-    if (aborted) return sendJson(res, 413, { error: MUITO_GRANDE, code: "too_big" });
+    if (aborted) return sendJson(res, 413, { error: TOO_LARGE, code: "too_big" });
     let body;
     try {
       body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
     } catch {
-      return sendJson(res, 400, { error: NAO_DEU, code: "invalid_format" });
+      return sendJson(res, 400, { error: FAILED_MSG, code: "invalid_format" });
     }
     if (store.prefs.app.ai_off) return sendJson(res, 409, { error: "A IA está desligada. Ligue em Mais › Configurações › Integrações › Usar IA.", code: "ai_off" });
     try {
       sendJson(res, 200, await ai.chat({ messages: body.messages, context: body.context }, new Date(), body.files));
     } catch (err) {
       log.warn(`Conversa com arquivo falhou: ${err.message}`);
-      const { code, message } = paraTela(err);
+      const { code, message } = toScreen(err);
       sendJson(res, code === "invalid_format" ? 400 : ["no_ai", "no_vision", "gone", "unavailable", "no_media"].includes(code) ? 409 : 502, { error: message, code });
     }
   });
@@ -174,7 +174,7 @@ export async function handleVoice(req, res) {
     sendJson(res, 200, out);
   } catch (err) {
     log.warn(`Falar: ${err.message}`);
-    const { code, message } = paraTela(err);
+    const { code, message } = toScreen(err);
     sendJson(res, code === "too_big" ? 413 : code === "no_stt" ? 409 : code === "invalid_format" || code === "not_understood" ? 422 : 502, { error: message, code });
   }
 }

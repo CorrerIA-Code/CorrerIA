@@ -6,12 +6,12 @@ from tests.test_screen_states import Base  # noqa: F401 (o S é dos testes que g
 
 # depois do primeiro desenho, a leitura de poucos em poucos segundos traz o mesmo estado, e a dos Gráficos espera: o que o teste pôs na
 # tela fica até o caso seguinte
-PARADO = """const vai = window.fetch; window.fetch = (u, o) => { const r = String(u);
+STOPPED = """const vai = window.fetch; window.fetch = (u, o) => { const r = String(u);
   if (window.__base && r.endsWith('api/estado')) return Promise.resolve(new Response(JSON.stringify(window.CORRERIA_TESTE.S.e), { headers: { 'Content-Type': 'application/json' } }));
   if (window.__base && /api\\/(agora|casa\\/graficos)(\\?|$)/.test(r)) return new Promise(() => {});
   return vai(u, o); };"""
 # o caso: a base de novo, o que muda (o corpo de uma função com S, e, T e x), o desenho e o que se lê
-CASO = """([js, ler, x]) => {
+CASE_ONE = """([js, ler, x]) => {
   const T = window.CORRERIA_TESTE, S = T.S;
   window.__base = window.__base || JSON.stringify(S.e);
   if (window.__casa) window.appsDoSite.casa = window.__casa; else window.__casa = window.appsDoSite.casa;
@@ -26,53 +26,53 @@ CASO = """([js, ler, x]) => {
 }"""
 
 
-class Telas(Base):
+class Screens(Base):
     """A tela desenhada em cada estado da tabela; o teste que troca pedidos ou toca nos botões abre a página dele (abrir)."""
 
-    def abrir(self, *a, antes=None, **kw):
-        def tudo(pg):
-            pg.add_init_script(PARADO)
-            if antes:
-                antes(pg)
-        super().abrir(*a, antes=tudo, **kw)
+    def open_(self, *a, before=None, **kw):
+        def everything(pg):
+            pg.add_init_script(STOPPED)
+            if before:
+                before(pg)
+        super().open_(*a, before=everything, **kw)
 
-    def desenho(self, js, ler="#app", x=None):
+    def drawing(self, js, read="#app", x=None):
         """O que a pessoa lê em `ler` (um seletor), numa linha só, depois do que muda; com «=» na frente, o valor de uma expressão. Sem o elemento, None."""
-        return self.pg.evaluate(CASO, [js, ler, x])
+        return self.pg.evaluate(CASE_ONE, [js, read, x])
 
-    def tabela(self, ler, casos, antes=""):
+    def table(self, read, cases, before=""):
         """casos: [(o que muda, [os textos que aparecem], [os que não aparecem])]; antes: o que muda em todos."""
-        for js, tem, *nao in casos:
+        for js, has, *no in cases:
             with self.subTest(js):
-                t = self.desenho(antes + js, ler)
-                if tem is None:
+                t = self.drawing(before + js, read)
+                if has is None:
                     self.assertIsNone(t, "não aparece")
                     continue
-                self.assertIsNotNone(t, f"{ler} não está na tela")
-                for x in tem:
+                self.assertIsNotNone(t, f"{read} não está na tela")
+                for x in has:
                     self.assertIn(x, t)
-                for x in (nao[0] if nao else ()):
+                for x in (no[0] if no else ()):
                     self.assertNotIn(x, t)
 
-    def tocar(self, a, **ds):
+    def play(self, a, **ds):
         """O toque num botão com esta ação (data-a) e estes data-*, como se ele estivesse na tela."""
         self.pg.evaluate("""([a, ds]) => { const b = document.createElement('button'); b.dataset.a = a; Object.assign(b.dataset, ds);
             const d = document.createElement('div'); d.appendChild(b); document.body.appendChild(d); b.click(); d.remove(); }""", [a, ds])
 
-    def sem_a_casa(self, ha=False, aparelhos=False):
+    def without_home(self, ha=False, devices=False):
         """O corpo que põe a tela no site do CorrerIA, sem o Home Assistant (ou só com os aparelhos)."""
-        return f"window.appsDoSite.casa = () => ({{ ...window.__casa(), ha: {str(ha).lower()}, aparelhos: {str(aparelhos).lower()} }});"
+        return f"window.appsDoSite.casa = () => ({{ ...window.__casa(), ha: {str(ha).lower()}, aparelhos: {str(devices).lower()} }});"
 
-    def mandados(self, padrao, resposta=None):
+    def sent_items(self, default_value, response=None):
         """Os corpos dos POST desta rota, em ordem; resposta: o JSON (ou uma função do corpo; um texto é o erro). Sem ela, vai ao servidor."""
-        lista = []
+        item_list = []
 
         def post(r):
-            corpo = r.post_data_json
-            lista.append(corpo)
-            return resposta(corpo) if callable(resposta) else resposta
+            body = r.post_data_json
+            item_list.append(body)
+            return response(body) if callable(response) else response
 
-        def rota(route):
+        def route(route):
             if route.request.method != "POST":
                 return route.fallback()
             x = post(route.request)
@@ -82,59 +82,59 @@ class Telas(Base):
                 return route.fulfill(status=500, json={"erro": x})
             route.fulfill(json=x)
             return None
-        self.pg.route(padrao, rota)
-        return lista
+        self.pg.route(default_value, route)
+        return item_list
 
 
-class Desenhos(Telas):
+class Drawings(Screens):
     """Os testes que só desenham: a página abre uma vez e serve a classe inteira."""
-    pagina_so = None
+    page_alone = None
 
     def setUp(self):
         c = type(self)
-        if c.pagina_so is None:
+        if c.page_alone is None:
             super().setUp()
             pg = self.nav.new_page(viewport={"width": 390, "height": 844}, color_scheme="dark")
             c.addClassCleanup(pg.close)
-            c.addClassCleanup(setattr, c, "pagina_so", None)
-            c.erros_dela = []
-            pg.on("pageerror", lambda e: c.erros_dela.append(str(e)))
+            c.addClassCleanup(setattr, c, "page_alone", None)
+            c.its_errors = []
+            pg.on("pageerror", lambda e: c.its_errors.append(str(e)))
             pg.set_default_timeout(5000)
-            pg.add_init_script(PARADO)
+            pg.add_init_script(STOPPED)
             pg.goto(self.url)
             pg.wait_for_selector("#ch-txt")
-            c.pagina_so = pg
-        self.pg, self.erros = c.pagina_so, c.erros_dela
-        self.addCleanup(lambda: self.assertEqual(self.erros, [], "nenhum erro na página"))
+            c.page_alone = pg
+        self.pg, self.errors = c.page_alone, c.its_errors
+        self.addCleanup(lambda: self.assertEqual(self.errors, [], "nenhum erro na página"))
 
 
-class Toques(Telas):
+class Taps(Screens):
     """Uma tabela de toques: o estado, o botão, o que vai ao servidor e o aviso que a pessoa lê."""
 
-    def toques(self, casos):
+    def taps(self, cases):
         """casos: [(o que muda, a ação, os data-*, {rota: corpo} que o servidor recebe, o aviso)]; o aviso com «!» na frente é o erro da
         resposta. Sem o pedido ({}), nada foi mandado."""
-        vindos, erro = [], {}
+        coming_items, error = [], {}
 
-        def rota(r):
+        def route(r):
             if r.request.method != "POST":
                 return r.fallback()
-            vindos.append({r.request.url.split("/api/")[-1]: r.request.post_data_json})
-            if erro.get("x"):
-                return r.fulfill(status=500, json={"erro": erro["x"]})
-            r.fulfill(json=erro.get("ok") or {})
+            coming_items.append({r.request.url.split("/api/")[-1]: r.request.post_data_json})
+            if error.get("x"):
+                return r.fulfill(status=500, json={"erro": error["x"]})
+            r.fulfill(json=error.get("ok") or {})
             return None
-        self.pg.route("**/api/**", rota)
-        for js, a, ds, manda, aviso, *resposta in casos:
+        self.pg.route("**/api/**", route)
+        for js, a, ds, send, notice, *response in cases:
             with self.subTest(f"{a} {ds}"):
-                vindos.clear()
-                erro["x"] = aviso[1:] if aviso.startswith("!") else ""
-                erro["ok"] = resposta[0] if resposta else None
-                self.desenho(js)
+                coming_items.clear()
+                error["x"] = notice[1:] if notice.startswith("!") else ""
+                error["ok"] = response[0] if response else None
+                self.drawing(js)
                 self.pg.evaluate("window.__avisos = []")
-                self.tocar(a, **ds)
-                if aviso:
-                    self.viu(aviso.lstrip("!"))
+                self.play(a, **ds)
+                if notice:
+                    self.saw(notice.lstrip("!"))
                 else:
-                    self.quando(lambda: vindos or not manda, 5)
-                self.assertEqual(vindos, [{k: v} for k, v in manda.items()])
+                    self.when(lambda: coming_items or not send, 5)
+                self.assertEqual(coming_items, [{k: v} for k, v in send.items()])

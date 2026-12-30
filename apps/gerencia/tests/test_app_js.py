@@ -7,14 +7,14 @@ import unittest
 from tests.base import screen_source
 
 
-class TestNomes(unittest.TestCase):
+class TestNames(unittest.TestCase):
     def test_nenhuma_funcao_ou_constante_com_o_mesmo_nome(self):
-        texto = screen_source()
-        nomes = re.findall(r"^(?:async )?function\s+([A-Za-z_$][\w$]*)", texto, re.M)
-        nomes += re.findall(r"^(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=", texto, re.M)
-        repetidos = sorted(n for n, k in collections.Counter(nomes).items() if k > 1)
-        self.assertEqual(repetidos, [])
-        self.assertGreater(len(nomes), 500, "achou as funções do arquivo")
+        text = screen_source()
+        names = re.findall(r"^(?:async )?function\s+([A-Za-z_$][\w$]*)", text, re.M)
+        names += re.findall(r"^(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=", text, re.M)
+        repeated_items = sorted(n for n, k in collections.Counter(names).items() if k > 1)
+        self.assertEqual(repeated_items, [])
+        self.assertGreater(len(names), 500, "achou as funções do arquivo")
 
 
 if __name__ == "__main__":

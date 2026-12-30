@@ -26,9 +26,9 @@ Compara a lista de compras da casa nas farmácias, mercados e pet shops perto do
   (ou de ninguém) para serviço externo, cabeçalho ou URL.
 - **Chaves e senhas** (Shopee, AliExpress, SerpApi, Google, Brave, Instagram, Mercado Livre) ficam só em `/data/segredos.json` (modo 600) e
   **nunca voltam para a página** (a API devolve só "tem chave"). Ninguém pede chave pelo chat: o usuário cola no app.
-  Gravar, trocar, conectar e apagar é só de quem administra: um serviço novo entra no `COM_CHAVE` (`integrations/keys.py`) e no `pintaQuemMexe` da página.
-- **Toda resposta da rede é lida pelo `_le(r, limite)`** (`integrations/web.py`), nunca com o `r.read` direto: a que chega cortada no meio conta como a
-  conexão que caiu. Uma API que para no meio passa pelo `_api_parou`, para os preços de antes dos outros itens ficarem.
+  Gravar, trocar, conectar e apagar é só de quem administra: um serviço novo entra no `WITH_KEY` (`integrations/keys.py`) e no `renderWhoTouches` da página.
+- **Toda resposta da rede é lida pelo `_read_it(r, limite)`** (`integrations/web.py`), nunca com o `r.read` direto: a que chega cortada no meio conta como a
+  conexão que caiu. Uma API que para no meio passa pelo `_api_stopped`, para os preços de antes dos outros itens ficarem.
 - **Não contornar bloqueios**: nada de burlar verificação de robô (captcha, Cloudflare, "playwright-bot-bypass"),
   nada de fingir ser o usuário, nada de usar login ou chave que a loja não abriu para nós. Respeitar o `robots.txt`
   (`robots.is_allowed`) e o `Content-Signal: ai-input=no`. Site bloqueado fica de fora e o app diz por quê.
@@ -37,8 +37,8 @@ Compara a lista de compras da casa nas farmácias, mercados e pet shops perto do
   não serve para guardar preços.
 - **Primeiro o que não gasta IA** (busca direta VTEX, busca do site, páginas de produto, catálogos, Shopee, AliExpress, folhetos);
   a IA do Home Assistant (`ai_task.generate_data`) entra por último, só para o que faltou, e pode ser desligada.
-- **A Conversa (`POST /api/chat`, `conversar` no servidor) só usa tarefa de IA** (`ia_da_conversa`: `ai_task.*`, ou o
-  Claude, o Gemini e o ChatGPT do CorrerIA), nunca um assistente `conversation.*`, que pode mexer na casa. A IA só **sugere** ações (`acoes_validas` confere
+- **A Conversa (`POST /api/chat`, `conversar` no servidor) só usa tarefa de IA** (`conversation_ai`: `ai_task.*`, ou o
+  Claude, o Gemini e o ChatGPT do CorrerIA), nunca um assistente `conversation.*`, que pode mexer na casa. A IA só **sugere** ações (`valid_actions` confere
   cada uma com a lista); quem faz é a página, quando a pessoa toca no botão.
 - O casamento item × produto é **aprendido** (vocabulário das lojas, seção da loja, código de barras, previsor do
   Mercado Livre), não uma lista fixa de palavras. Veja "Casamento do item com o produto" em `docs/technical.md`.
@@ -54,7 +54,7 @@ python3 tools/readme_shots.py                # refaz as imagens do README, com o
 Só para testes: `OFERTAS_VTEX_TESTE` (lojas VTEX falsas), `OFERTAS_ML_API`/`OFERTAS_ML_AUTH` (Mercado Livre), `OFERTAS_OFF` (Open Food Facts, o endereço até a versão),
 `OFERTAS_SHOPEE_API`, `OFERTAS_ALIEXPRESS_API`, `OFERTAS_OVERPASS`, `OFERTAS_GOOGLE_PLACES`, `OFERTAS_BRAVE`, `OFERTAS_GRAPH`,
 `OFERTAS_RDAP_BR`/`OFERTAS_RDAP_COM` (desde quando existe um site), `OFERTAS_CMED` (a página da Anvisa), `OFERTAS_HA_API`/`OFERTAS_HA_WS`, `OFERTAS_CASA`,
-`OFERTAS_VOZ_SIMULADA`. As lojas falsas (`LojasFalsas`) e o servidor numa pasta passageira (`servidor()`) estão no `tests/support.py`; o Home Assistant falso, no
+`OFERTAS_VOZ_SIMULADA`. As lojas falsas (`FakeStores`) e o servidor numa pasta passageira (`server()`) estão no `tests/support.py`; o Home Assistant falso, no
 `tests/fake_ha.py`.
 
 ## O que mais escapa aqui
@@ -62,7 +62,7 @@ Só para testes: `OFERTAS_VTEX_TESTE` (lojas VTEX falsas), `OFERTAS_ML_API`/`OFE
 - **O CEP e o endereço da casa nunca saem** por uma ferramenta, pela pergunta à internet, pelo registro nem por um teste. Exemplos: cidade
   «Exemplópolis», CEPs 01001-000 e 01000-000.
 - **Lojas, páginas e APIs só abrem pelo `internet.abridor()`** (o `web.baixar` já usa).
-- **Comprar um item é sempre o `compraHoje(its, lista)`** da página, venha de onde vier.
+- **Comprar um item é sempre o `purchaseToday(its, lista)`** da página, venha de onde vier.
 - **O preço guardado só sai quando a loja dele respondeu**: loja fora do ar não apaga preço.
 - **Os odiados do InventarIA somem de tudo**; só o Escolher a marca os mostra, no fim, em cinza.
 - **A lista gerada não se edita à mão**: `app/matching/common_items.txt` (`tools/common_items.py` e, para as marcas, `tools/brand_items.py`).

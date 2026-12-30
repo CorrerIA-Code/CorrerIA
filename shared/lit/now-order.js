@@ -42,9 +42,9 @@ export const NowOrderBase = (Base) =>
         st.target = t;
         rows.forEach((r, i) => {
           if (i === index) return;
-          const vai = index < t && i > index && i <= t ? -1 : t < index && i >= t && i < index ? 1 : 0;
+          const goes = index < t && i > index && i <= t ? -1 : t < index && i >= t && i < index ? 1 : 0;
           // Pela altura da linha levada (era a do vizinho: um nome de duas linhas encostava no de baixo)
-          r.style.transform = vai ? `translateY(${vai * rects[index].height}px)` : "";
+          r.style.transform = goes ? `translateY(${goes * rects[index].height}px)` : "";
         });
       };
       const autoScroll = () => {
@@ -116,17 +116,17 @@ export const NowOrderBase = (Base) =>
     // chave Mostrar desligada.
     _nowHidden() {
       const ids = (this._app("now_hidden", null) || {})[this._nowKey()];
-      return new Set(Array.isArray(ids) ? ids.filter((id) => this._cartoesDoAgora().includes(id)) : []);
+      return new Set(Array.isArray(ids) ? ids.filter((id) => this._nowCards().includes(id)) : []);
     }
 
     _saveNowOrder(ids) {
       const all = { ...(this._app("now_order", null) || {}) };
-      if (ids && ids.join() !== this._cartoesDoAgora().join()) all[this._nowKey()] = ids;
+      if (ids && ids.join() !== this._nowCards().join()) all[this._nowKey()] = ids;
       else delete all[this._nowKey()];
       this._saveAppPrefs({ now_order: Object.keys(all).length ? all : null });
     }
 
     _nowOrder() {
-      return this._ordemDoAgora((this._app("now_order", null) || {})[this._nowKey()]);
+      return this._applyNowOrder((this._app("now_order", null) || {})[this._nowKey()]);
     }
   };

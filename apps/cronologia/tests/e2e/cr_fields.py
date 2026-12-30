@@ -16,12 +16,12 @@ def check(c, label):
     else: failed.append(label)
 data = f"{SP}/crcampos-data"; shutil.rmtree(data, ignore_errors=True)
 os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share"); os.makedirs(f"{SP}/shots", exist_ok=True)
-with open(f"{data}/fake.log", "w") as saida:
-    procs = [subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=saida, stderr=subprocess.STDOUT)]
+with open(f"{data}/fake.log", "w") as exit_:
+    procs = [subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=exit_, stderr=subprocess.STDOUT)]
 time.sleep(0.6)
 aenv = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-with open(f"{data}/app.log", "w") as saida:
-    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT))
+with open(f"{data}/app.log", "w") as exit_:
+    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=exit_, stderr=subprocess.STDOUT))
 time.sleep(1.2)
 def fake_log(): return Path(f"{data}/fake.log").read_text()
 
@@ -46,13 +46,13 @@ async def main():
             return sheet.locator(".field.dobravel").filter(has=A.locator(".flabel", has_text=title))
 
         # Tipo: a title above the choices (with its icon), closes by it; closed, the chosen one after the title
-        tipo = field("Tipo")
-        check(await tipo.count() == 1 and await tipo.locator(".model-strip").count() == 1, "Tipo: the choices have a title that folds")
-        check(await tipo.locator(":scope > .flabel > svg.lbl-ic").count() == 1, "Tipo: with its icon")
-        check(not await tipo.locator(".fl-val").is_visible(), "Tipo open: the chosen one is not repeated in the title")
-        await tipo.locator(":scope > .flabel").click(); await A.wait_for_timeout(250)
-        check(not await tipo.locator(".model-strip").is_visible(), "Tipo closed: the choices are hidden")
-        check((await tipo.locator(".fl-val").inner_text()).strip() == "· Evento", "Tipo closed: · Evento after the title")
+        kind = field("Tipo")
+        check(await kind.count() == 1 and await kind.locator(".model-strip").count() == 1, "Tipo: the choices have a title that folds")
+        check(await kind.locator(":scope > .flabel > svg.lbl-ic").count() == 1, "Tipo: with its icon")
+        check(not await kind.locator(".fl-val").is_visible(), "Tipo open: the chosen one is not repeated in the title")
+        await kind.locator(":scope > .flabel").click(); await A.wait_for_timeout(250)
+        check(not await kind.locator(".model-strip").is_visible(), "Tipo closed: the choices are hidden")
+        check((await kind.locator(".fl-val").inner_text()).strip() == "· Evento", "Tipo closed: · Evento after the title")
         await A.screenshot(path=f"{SP}/shots/crcampos-tipo.png")
 
         # Horário › Manhã, Tarde, Noite: the whole part of the day, in one group with the lengths
@@ -67,11 +67,11 @@ async def main():
         # Começa (Quando until 1.221.0) is the day; Horário (with Dia todo) the hours: the choices first, then from and until
         hrs = sheet.locator(".field.ev-hours")
         check(await hrs.locator(".flabel", has_text="Horário").count() == 1 and await hrs.locator("input[aria-label='Dia todo']").count() == 1, "Horário: its own title, with Dia todo")
-        quando = sheet.locator(".field").filter(has=A.locator(":scope > .flabel", has_text="Começa"))
-        check(await quando.locator("date-pick").count() >= 1 and await quando.locator(".time-row").count() == 0, "Começa: only the day")
+        when = sheet.locator(".field").filter(has=A.locator(":scope > .flabel", has_text="Começa"))
+        check(await when.locator("date-pick").count() >= 1 and await when.locator(".time-row").count() == 0, "Começa: only the day")
         chips_y = (await hrs.locator(".chip-row.dur").bounding_box())["y"]
         row_y = (await hrs.locator(".time-row").bounding_box())["y"]
-        check(chips_y < row_y and (await quando.bounding_box())["y"] < chips_y, "the parts and the lengths come before from and until, under Começa")
+        check(chips_y < row_y and (await when.bounding_box())["y"] < chips_y, "the parts and the lengths come before from and until, under Começa")
         times = sheet.locator(".time-row .pickf.t")
         async def hours():
             return [await times.nth(k).get_attribute("data-value") for k in range(2)]
@@ -123,14 +123,14 @@ async def main():
 
         # Local and Observações fold; closed, what was written
         loc = field("Local")
-        notas = field("Observações")
-        check(await loc.count() == 1 and await notas.count() == 1, "Local and Observações fold")
+        notes_list = field("Observações")
+        check(await loc.count() == 1 and await notes_list.count() == 1, "Local and Observações fold")
         await loc.locator("textarea").fill("Salão de festas")
-        await notas.locator("textarea").fill("Levar o bolo\nE as velas")
+        await notes_list.locator("textarea").fill("Levar o bolo\nE as velas")
         await loc.locator(":scope > .flabel").click(); await A.wait_for_timeout(250)
-        await notas.locator(":scope > .flabel").click(); await A.wait_for_timeout(250)
+        await notes_list.locator(":scope > .flabel").click(); await A.wait_for_timeout(250)
         check(not await loc.locator("textarea").is_visible() and (await loc.locator(".fl-val").inner_text()).strip() == "· Salão de festas", "Local closed: what was written")
-        check(not await notas.locator("textarea").is_visible() and (await notas.locator(".fl-val").inner_text()).strip() == "· Levar o bolo", "Observações closed: its first line")
+        check(not await notes_list.locator("textarea").is_visible() and (await notes_list.locator(".fl-val").inner_text()).strip() == "· Levar o bolo", "Observações closed: its first line")
         over = await A.evaluate("() => document.documentElement.scrollWidth > innerWidth")
         check(not over, "nothing past the width")
         await A.screenshot(path=f"{SP}/shots/crcampos-fechados.png", full_page=False)
@@ -158,11 +158,11 @@ async def main():
         # A Próxima fecha junto com o Feito pela última vez; o A cada fechado diz só «· 6 meses»; o O que fazer não fecha
         await sheet.locator(".model", has_text="Manuten").click(); await A.wait_for_timeout(500)
         check("dobravel" not in (await sheet.locator(".field", has=A.locator(".ev-title-input")).get_attribute("class") or ""), "Manutenção: O que fazer does not fold")
-        ult = field("Feito pela última vez")
+        last = field("Feito pela última vez")
         check(await sheet.locator(".next-line").is_visible(), "Próxima visible with the field open")
-        await ult.locator(":scope > .flabel").click(); await A.wait_for_timeout(250)
-        check(await shut(ult) and not await sheet.locator(".next-line").is_visible(), "Feito pela última vez closed: the Próxima goes with it")
-        await ult.locator(":scope > .flabel").click(); await A.wait_for_timeout(150)
+        await last.locator(":scope > .flabel").click(); await A.wait_for_timeout(250)
+        check(await shut(last) and not await sheet.locator(".next-line").is_visible(), "Feito pela última vez closed: the Próxima goes with it")
+        await last.locator(":scope > .flabel").click(); await A.wait_for_timeout(150)
         ac = field("A cada")
         await ac.locator(":scope > .flabel").click(); await A.wait_for_timeout(250)
         acv = " ".join((await ac.locator(":scope > .flabel").inner_text()).split())
@@ -173,13 +173,13 @@ async def main():
         await a.locator(".tab", has_text="Mais").click(); await A.wait_for_timeout(300)
         await open_more(a, "Calendários"); await A.wait_for_timeout(400)
         await a.locator('.tile[aria-label^="Personalizar"]').first.click(); await A.wait_for_timeout(400)
-        cor = field("Cor")
-        await cor.locator(":scope > .flabel").click(); await A.wait_for_timeout(200)
-        check("shut" in (await cor.get_attribute("class") or "") and not await cor.locator(".tag-swatches").is_visible(), "Personalizar: Cor closed, only the title")
-        cv = await cor.locator(":scope > .flabel").get_attribute("data-val")
+        color = field("Cor")
+        await color.locator(":scope > .flabel").click(); await A.wait_for_timeout(200)
+        check("shut" in (await color.get_attribute("class") or "") and not await color.locator(".tag-swatches").is_visible(), "Personalizar: Cor closed, only the title")
+        cv = await color.locator(":scope > .flabel").get_attribute("data-val")
         check(bool(cv), f"Cor closed: the chosen color after the title ({cv})")
-        await cor.locator(":scope > .flabel").click(); await A.wait_for_timeout(200)
-        check(await cor.locator(".tag-swatches").is_visible(), "and open again")
+        await color.locator(":scope > .flabel").click(); await A.wait_for_timeout(200)
+        check(await color.locator(".tag-swatches").is_visible(), "and open again")
         check(not errs, f"no page errors {errs[:3]}")
         await b.close()
 

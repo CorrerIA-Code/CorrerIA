@@ -10,9 +10,9 @@ import settings
 from shared import moved_app
 
 if __name__ == "__main__":  # antes de carregar o resto: há módulos que leem os dados ao abrir
-    moved_app.receber(settings.DATA_DIR, os.path.join(settings.SHARE_DIR, "correria"), "correria", settings.log)
+    moved_app.receive(settings.DATA_DIR, os.path.join(settings.SHARE_DIR, "correria"), "correria", settings.log)
 
-from shared.http_app import Pedido, Servidor
+from shared.http_app import Request, Server
 from shared import access_control
 import base64
 from shared import speech_text
@@ -23,14 +23,14 @@ import urllib.request
 from datetime import datetime
 
 import context  # primeiro: cria as peças do app depois de carregar todos os módulos
-from services import year_correria as ano
+from services import year_correria as year
 from integrations import apps
 from integrations import phone_share
 from ai import central
-from services import data_panel as copias
+from services import data_panel as backups
 from integrations import google_account
 from shared import nfce
-from reports import report_correria as relatorio
+from reports import report_correria as report
 from services import sold_item
 from ai import house_voice
 from integrations import whatsapp
@@ -55,166 +55,166 @@ from board import preview
 from board import screen
 
 
-class Tela(Pedido):
+class Screen(Request):
     APP = "CorrerIA"
 
     @property
-    def ACESSO(self):  # quem abre este app
-        return access.ACESSO
-    server_version = "CorrerIA/" + settings.VERSAO
+    def ACCESS(self):  # quem abre este app
+        return access.ACCESS
+    server_version = "CorrerIA/" + settings.VERSION
 
     def log_message(self, fmt, *args):
         if settings.DEV and settings.LOG_HTTP:
             settings.log(self.address_string(), fmt % args)
 
-    def caminho(self):
+    def full_path(self):
         return urllib.parse.urlparse(self.path).path  # com a barra do fim: /chrome e /chrome/ são diferentes
 
-    def csp(self, corpo):
-        return radio.page_csp(spotify_player.page_csp(corpo))
+    def csp(self, body):
+        return radio.page_csp(spotify_player.page_csp(body))
 
-    def permitido(self):
+    def is_allowed(self):
         # O navegador diz de onde partiu o pedido: o que vem da página de outro site não muda nada aqui, venha de onde vier (um nome em http não traz
         # este cabeçalho: quem fecha a porta ao Chrome virtual é o PERMITIDOS)
         if self.command == "POST" and (self.headers.get("Sec-Fetch-Site") or "").strip().lower() in ("cross-site", "same-site"):
-            self.descartar(self.tamanho())
-            self.enviar(403, {"erro": "Use o CorrerIA pelo painel do Home Assistant."})
+            self.discard(self.dimension())
+            self.submit(403, {"erro": "Use o CorrerIA pelo painel do Home Assistant."})
             return False
-        if settings.DEV or self.client_address[0].replace("::ffff:", "") in settings.PERMITIDOS:
-            browser_bridge.notar_tela(self.headers)
-            return self.liberado()
+        if settings.DEV or self.client_address[0].replace("::ffff:", "") in settings.ALLOWED:
+            browser_bridge.note_screen(self.headers)
+            return self.is_released()
         if self.command == "POST":
-            self.descartar(self.tamanho())
+            self.discard(self.dimension())
         self.send_error(403, "Use o CorrerIA pelo painel do Home Assistant.")
         return False
 
-    def liberado(self):
+    def is_released(self):
         """Quem abre o CorrerIA vê só os apps que abre (apps.fora)."""
-        if not super().liberado():
+        if not super().is_released():
             return False
-        login = self.usuario()
-        apps.quem_pede(login)
-        if login and self.caminho().startswith("/api/"):
-            apps.sem_abrir(k for k, _, _ in apps.FAMILIA if not access_control.abre(settings.SHARE_DIR, k, login))
+        login = self.user_id()
+        apps.who_asks(login)
+        if login and self.full_path().startswith("/api/"):
+            apps.without_opening(k for k, _, _ in apps.FAMILY if not access_control.opens(settings.SHARE_DIR, k, login))
         return True
 
     def handle_one_request(self):
-        apps.sem_abrir(())  # a mesma conexão traz pedidos de gente diferente
-        apps.quem_pede("")
+        apps.without_opening(())  # a mesma conexão traz pedidos de gente diferente
+        apps.who_asks("")
         super().handle_one_request()
 
-    def do_relogio(self, p, c):
+    def from_watch(self, p, c):
         """O aplicativo do relógio, pelo site: (status, resposta)."""
-        return context.RELOGIO.atender(p[len("/api/relogio/"):], self.command, c, screen_chat.pessoa_da_tela(self.headers)[0], str(self.headers.get("X-Remote-User-Id") or ""))
+        return context.WATCH.serve(p[len("/api/relogio/"):], self.command, c, screen_chat.screen_person(self.headers)[0], str(self.headers.get("X-Remote-User-Id") or ""))
 
     def chrome(self):
         """A tela do Chrome virtual (o neko, na própria máquina) pelo ingress do CorrerIA: só com a opção ligada e
         no amd64; o resto, o chrome.Chrome.encaminhar (também o WebSocket)."""
-        if not (config.ler_config()["chrome_on"] and context.CHROME.disponivel()):
-            return self.enviar(404, {"erro": "não encontrado"})
-        if self.caminho() == "/chrome":  # com a barra no fim, os arquivos do neko (relativos) ficam embaixo de /chrome/
-            return self.enviar(302, b"", "text/plain", {"Location": "chrome/"})
-        return context.CHROME.encaminhar(self)
+        if not (config.load_config()["chrome_on"] and context.CHROME.is_available()):
+            return self.submit(404, {"erro": "não encontrado"})
+        if self.full_path() == "/chrome":  # com a barra no fim, os arquivos do neko (relativos) ficam embaixo de /chrome/
+            return self.submit(302, b"", "text/plain", {"Location": "chrome/"})
+        return context.CHROME.forward(self)
 
     def central(self):
         """A central (embeddings, buscar, gerar e transcrever) para os outros apps: a chave e o X-App de cada um no lugar do painel."""
         try:
-            corpo = self.corpo_json()
+            body = self.json_body()
         except ValueError as e:
-            return self.enviar(400, {"erro": str(e)})
-        status, resp = context.CENTRAL.atender(self.caminho(), self.headers, corpo, config.ler_config())
+            return self.submit(400, {"erro": str(e)})
+        status, resp = context.CENTRAL.serve(self.full_path(), self.headers, body, config.load_config())
         extra = {"Retry-After": str(resp["espera"])} if status == 429 and resp.get("espera") else None
         if status >= 500:
-            settings.log("Central:", self.headers.get("X-App") or "?", self.caminho(), status, resp.get("erro"))
-        return self.enviar(status, resp, extra=extra)
+            settings.log("Central:", self.headers.get("X-App") or "?", self.full_path(), status, resp.get("erro"))
+        return self.submit(status, resp, extra=extra)
 
-    def voz(self):
+    def speech_voice(self):
         """A pergunta por voz que o Home Assistant traz (MCP, pela rede de dentro)."""
-        n, c = self.tamanho(), config.ler_config()
-        if not c["voz_on"] or not context.VOZ.confere(self.headers.get("Authorization")):
-            self.descartar(n)
-            return self.enviar(401 if c["voz_on"] else 404, {"erro": "Ligue Perguntar por voz no CorrerIA."})
+        n, c = self.dimension(), config.load_config()
+        if not c["voz_on"] or not context.VOICE_PT.checks(self.headers.get("Authorization")):
+            self.discard(n)
+            return self.submit(401 if c["voz_on"] else 404, {"erro": "Ligue Perguntar por voz no CorrerIA."})
         if not 0 < n <= settings.MAX_MCP:
-            self.descartar(n)
-            return self.enviar(413 if n > settings.MAX_MCP else 400, {"erro": "Pedido inválido."})
-        corpo = self.rfile.read(n)
-        perguntou, usuario = house_voice.pedido(corpo)
-        context.VOZ.viu(perguntou)
-        status, resp = context.VOZ_MCP.http(corpo, {"id": house_voice.CON, "pessoa": mcp_server.pessoa_da_voz(usuario), "cliente": house_voice.CLIENTE, "so_ver": not c["voz_muda"]})
-        return self.enviar(status, b"" if resp is None else resp)
+            self.discard(n)
+            return self.submit(413 if n > settings.MAX_MCP else 400, {"erro": "Pedido inválido."})
+        body = self.rfile.read(n)
+        asked_question, user_id = house_voice.request(body)
+        context.VOICE_PT.saw(asked_question)
+        status, resp = context.VOICE_MCP.http(body, {"id": house_voice.CON, "pessoa": mcp_server.voice_person(user_id), "cliente": house_voice.CLIENT, "so_ver": not c["voz_muda"]})
+        return self.submit(status, b"" if resp is None else resp)
 
     # o que passa de 1 MB, em MB: os anexos (em base64), o áudio e o .zip do backup
     MAX_MB = {"/api/dados/importar": 42, "/api/central/gerar": 30, "/api/conversa": 22, "/api/central/transcrever": 17, "/api/alexa/audio": 6, "/api/nfce/ler": 4}
 
-    def corpo_json(self):
-        return super().corpo_json(self.MAX_MB.get(self.caminho(), 1) * 1024 * 1024, "Pedido grande demais.")
+    def json_body(self):
+        return super().json_body(self.MAX_MB.get(self.full_path(), 1) * 1024 * 1024, "Pedido grande demais.")
 
     def central_chrome(self, p):
         """Ponte autenticada (X-App + Authorization) para o InventarIA usar o Chrome virtual no cupom fiscal."""
         try:
-            context.CENTRAL._quem(self.headers)
-        except central.Recusa as r:
-            return self.enviar(r.status, r.corpo)
+            context.CENTRAL._who(self.headers)
+        except central.Refusal as r:
+            return self.submit(r.status, r.body)
         try:
             if p == "/api/central/chrome/estado":
-                return self.enviar(200, {**context.CHROME.estado(), "tela": browser_bridge.tela_correria()})
-            c = self.corpo_json()
+                return self.submit(200, {**context.CHROME.state(), "tela": browser_bridge.correria_screen()})
+            c = self.json_body()
             if p == "/api/central/chrome/ligar":
-                return self.enviar(200, {**context.CHROME.ligar(), "tela": browser_bridge.tela_correria()})
+                return self.submit(200, {**context.CHROME.enable(), "tela": browser_bridge.correria_screen()})
             if p == "/api/central/chrome/tela":
-                return self.enviar(200, context.CHROME.tela(c.get("largura"), c.get("altura")))
+                return self.submit(200, context.CHROME.screen(c.get("largura"), c.get("altura")))
             if p == "/api/central/chrome/abrir":
-                return self.enviar(200, {**receipts.nfce_abrir(c, tela_cheia=True), "tela": browser_bridge.tela_correria()})
+                return self.submit(200, {**receipts.nfce_open(c, full_screen=True), "tela": browser_bridge.correria_screen()})
             if p == "/api/central/chrome/restaurar":
-                return self.enviar(200, context.CHROME.restaurar_janela(fechar_notas=nfce.eh_url_nota))
+                return self.submit(200, context.CHROME.restore_window(close_notes=nfce.is_invoice_url))
             if p == "/api/central/chrome/ler":
-                lido = context.CHROME.ler_html(url_preferida=str(c.get("url") or "").strip(), escolher=nfce.eh_url_nota)
-                return self.enviar(200, lido)
-            return self.enviar(404, {"erro": "Não achei."})
+                read_data = context.CHROME.read_html(preferred_url=str(c.get("url") or "").strip(), choose=nfce.is_invoice_url)
+                return self.submit(200, read_data)
+            return self.submit(404, {"erro": "Não achei."})
         except (ValueError, LookupError, OSError) as e:
-            return self.enviar(400, {"erro": str(e)})
+            return self.submit(400, {"erro": str(e)})
 
-    def central_gerencia(self, p):
+    def hub_gerencia(self, p):
         """Ponte autenticada (X-App + Authorization) para o InventarIA ler contas/categorias e lançar o gasto da nota no GerencIA."""
         try:
-            context.CENTRAL._quem(self.headers)
-        except central.Recusa as r:
-            return self.enviar(r.status, r.corpo)
-        ger = next((a for a in context.APPS.lista() if a.get("app") == "gerencia" and a.get("ferramentas")), None)
+            context.CENTRAL._who(self.headers)
+        except central.Refusal as r:
+            return self.submit(r.status, r.body)
+        ger = next((a for a in context.APPS.item_list() if a.get("app") == "gerencia" and a.get("ferramentas")), None)
         if p == "/api/central/gerencia/opcoes":
             if not ger:
-                return self.enviar(200, {"ligado": False, "contas": [], "categorias": []})
+                return self.submit(200, {"ligado": False, "contas": [], "categorias": []})
             try:
-                bruto = context.APPS.usar(ger, "cadastros", {}, None, "InventarIA", timeout=10)
-                d = json.loads(bruto or "{}")
-            except (apps.ErroApp, apps.ErroFerramenta, ValueError):
-                return self.enviar(200, {"ligado": False, "contas": [], "categorias": []})
-            contas = [
+                raw = context.APPS.use(ger, "cadastros", {}, None, "InventarIA", timeout=10)
+                d = json.loads(raw or "{}")
+            except (apps.AppError, apps.ToolError, ValueError):
+                return self.submit(200, {"ligado": False, "contas": [], "categorias": []})
+            accounts = [
                 {
                     "id": str(c.get("id") or ""),
                     "nome": str(c.get("nome") or ""),
                     "banco": str(c.get("banco") or ""),
                     "cartao": bool(c.get("cartao_de_credito")),
                     "debito": c.get("cartao_de_debito") is not False,
-                    **settings.cor_ok(c.get("cor")),
+                    **settings.color_ok(c.get("cor")),
                 }
                 for c in (d.get("contas") or []) if isinstance(c, dict) and c.get("id")
             ]
-            categorias = [
-                {"id": str(c.get("id") or ""), "nome": str(c.get("nome") or ""), **settings.cor_ok(c.get("cor"))}
+            categories = [
+                {"id": str(c.get("id") or ""), "nome": str(c.get("nome") or ""), **settings.color_ok(c.get("cor"))}
                 for c in (d.get("categorias") or []) if isinstance(c, dict) and c.get("id") and (c.get("tipo") or "despesa") == "despesa"
             ]
-            return self.enviar(200, {"ligado": True, "contas": contas, "categorias": categorias})
+            return self.submit(200, {"ligado": True, "contas": accounts, "categorias": categories})
         if p == "/api/central/gerencia/lancar":
             if not ger:
-                return self.enviar(400, {"erro": "O GerencIA não está conectado ao CorrerIA."})
+                return self.submit(400, {"erro": "O GerencIA não está conectado ao CorrerIA."})
             try:
-                c = self.corpo_json()
+                c = self.json_body()
                 desc = " ".join(str(c.get("descricao") or "").split())[:120]
-                valor = round(float(c.get("valor") or 0), 2)
-                if not desc or valor <= 0:
+                value = round(float(c.get("valor") or 0), 2)
+                if not desc or value <= 0:
                     raise ValueError("Informe a descrição e o valor da despesa.")
-                args = {"tipo": "despesa", "descricao": desc, "valor": valor}
+                args = {"tipo": "despesa", "descricao": desc, "valor": value}
                 data = str(c.get("data") or "").strip()
                 if re.match(r"^\d{4}-\d{2}-\d{2}$", data):
                     args["data"] = data
@@ -231,548 +231,548 @@ class Tela(Pedido):
                         # O total da nota, para as parcelas somarem o total (3 × R$ 33,33 perde um centavo). O GerencIA que não conhece o
                         # valor_total recusaria o lançamento: nele fica o valor de cada uma
                         total = round(float(c.get("valor_total") or 0), 2)
-                        if total > 0 and now.ferramenta_aceita(ger, "lancar", "valor_total"):
+                        if total > 0 and now.tool_accepted(ger, "lancar", "valor_total"):
                             args["valor_total"] = total
                 obs = " ".join(str(c.get("obs") or "").split())[:240]
                 if obs:
                     args["obs"] = obs
-                txt = context.APPS.usar(ger, "lancar", args, None, "InventarIA", timeout=15)
-                return self.enviar(200, {"ok": True, "texto": str(txt or "")})
-            except (ValueError, TypeError, apps.ErroApp, apps.ErroFerramenta) as e:
-                return self.enviar(400, {"erro": str(e)})
-        return self.enviar(404, {"erro": "Não achei."})
+                txt = context.APPS.use(ger, "lancar", args, None, "InventarIA", timeout=15)
+                return self.submit(200, {"ok": True, "texto": str(txt or "")})
+            except (ValueError, TypeError, apps.AppError, apps.ToolError) as e:
+                return self.submit(400, {"erro": str(e)})
+        return self.submit(404, {"erro": "Não achei."})
 
-    def central_venda(self, p):
+    def hub_sale(self, p):
         """O InventarIA vendeu um item: o que era dele nos outros apps, parar o que a pessoa escolheu e voltar (sold_item.py)."""
         try:
-            if context.CENTRAL._quem(self.headers) != "inventario":
-                return self.enviar(403, {"erro": "Só o InventarIA usa esta rota."})
-        except central.Recusa as r:
-            return self.enviar(r.status, r.corpo)
+            if context.CENTRAL._who(self.headers) != "inventario":
+                return self.submit(403, {"erro": "Só o InventarIA usa esta rota."})
+        except central.Refusal as r:
+            return self.submit(r.status, r.body)
         try:
-            return self.enviar(200, getattr(context.VENDA, sold_item.ROTAS[p])(self.corpo_json()))
+            return self.submit(200, {"ver": context.SALE.view, "encerrar": context.SALE.terminate, "voltar": context.SALE.go_back}[sold_item.ROUTE_LIST[p]](self.json_body()))
         except ValueError as e:
-            return self.enviar(400, {"erro": str(e)})
+            return self.submit(400, {"erro": str(e)})
 
-    def central_nota(self, p):
+    def hub_note(self, p):
         """O InventarIA procura no Gmail a nota de um item, quando a pessoa toca lá. Só o de quem está em Quem recebe."""
         try:
-            if context.CENTRAL._quem(self.headers) != "inventario":
-                return self.enviar(403, {"erro": "Só o InventarIA usa esta rota."})
-        except central.Recusa as r:
-            return self.enviar(r.status, r.corpo)
+            if context.CENTRAL._who(self.headers) != "inventario":
+                return self.submit(403, {"erro": "Só o InventarIA usa esta rota."})
+        except central.Refusal as r:
+            return self.submit(r.status, r.body)
         try:
-            c = self.corpo_json()
-            quem = browser_bridge.quem_procura_nota(c.get("quem"))
+            c = self.json_body()
+            who = browser_bridge.who_searches_invoice(c.get("quem"))
             if p == "/api/central/nota/procurar":
-                r = {"emails": context.EMAILS.procurar_nota(quem, str(c.get("nome") or "")[:200], str(c.get("loja") or "")[:80], c.get("dia"))}
+                r = {"emails": context.EMAILS.search_invoice(who, str(c.get("nome") or "")[:200], str(c.get("loja") or "")[:80], c.get("dia"))}
             else:
-                r = context.EMAILS.pegar_nota(quem, str(c.get("email") or ""))
-            return self.enviar(200, r)
-        except google_account.ErroGoogle as e:
+                r = context.EMAILS.grab_invoice(who, str(c.get("email") or ""))
+            return self.submit(200, r)
+        except google_account.GoogleError as e:
             settings.log("Nota no e-mail:", str(e))
-            return self.enviar(502, {"erro": str(e)})
+            return self.submit(502, {"erro": str(e)})
         except ValueError as e:
-            return self.enviar(400, {"erro": str(e)})
+            return self.submit(400, {"erro": str(e)})
 
     def do_GET(self):
-        p = self.caminho()
-        if p == house_voice.CAMINHO:  # Sem conversa aberta: cada pergunta é um POST
-            return self.enviar(405, {"erro": "Use POST."}, extra={"Allow": "POST"})
+        p = self.full_path()
+        if p == house_voice.PATH:  # Sem conversa aberta: cada pergunta é um POST
+            return self.submit(405, {"erro": "Use POST."}, extra={"Allow": "POST"})
         if not p.startswith("/api/"):
-            return self.ler(p)
+            return self.read(p)
         try:
-            return self.ler(p)
+            return self.read(p)
         except ConnectionError:  # quem pediu já foi embora
             raise
         except Exception as e:  # noqa: BLE001 - 1.158.0: sem resposta nenhuma, a tela achava que era a rede
             settings.log("Erro", p, repr(e))
-            return self.enviar(500, {"erro": settings.ERRO_TXT})
+            return self.submit(500, {"erro": settings.ERROR_TXT})
 
-    def ler(self, p):
+    def read(self, p):
         if p == "/api/central/chrome/estado":
             return self.central_chrome(p)
         if p == "/api/central/gerencia/opcoes":
-            return self.central_gerencia(p)
-        if not self.permitido():
+            return self.hub_gerencia(p)
+        if not self.is_allowed():
             return None
         if p == "/api/estado":
-            return self.enviar(200, state.estado(screen_chat.pessoa_da_tela(self.headers)[1]))
+            return self.submit(200, state.app_state(screen_chat.screen_person(self.headers)[1]))
         if p == "/api/acesso":
-            return self.sobre_acesso(lambda: access.ACESSO.estado(self.headers.get("X-Remote-User-Id")))
+            return self.about_access(lambda: access.ACCESS.state(self.headers.get("X-Remote-User-Id")))
         if p.startswith("/api/relogio/"):
             try:
-                return self.enviar(*self.do_relogio(p, {}))
+                return self.submit(*self.from_watch(p, {}))
             except ValueError as e:
-                return self.enviar(400, {"erro": str(e)})
+                return self.submit(400, {"erro": str(e)})
         if p == "/api/novidades":  # A versão que está rodando e as cinco de antes
-            return self.enviar(200, {"versoes": settings.NOVIDADES})
+            return self.submit(200, {"versoes": settings.NEWS_ITEMS})
         if p == "/api/conversa":
-            pessoa, chave = screen_chat.pessoa_da_tela(self.headers)
-            return self.enviar(200, {"mensagens": screen_chat.conversa_tela(chave), "pessoa": pessoa["nome"], "ola": screen_chat.ola_da_tela(self.headers),
-                                     "conversa": screen_chat.conversa_aberta(chave), "ronda": round_steps.rondas_estado(chave)})
+            person, key = screen_chat.screen_person(self.headers)
+            return self.submit(200, {"mensagens": screen_chat.conversation_screen(key), "pessoa": person["nome"], "ola": screen_chat.screen_hello(self.headers),
+                                     "conversa": screen_chat.opened_conversation(key), "ronda": round_steps.rounds_state(key)})
         if p == "/api/dados":  # Os backups da pasta share e as versões anteriores
-            return self.enviar(200, backup.dados_estado())
+            return self.submit(200, backup.data_state())
         if p == "/api/dados/exportar":  # o .zip com tudo, para baixar
             try:
-                z = backup.exportar_ou_erro()
-            except copias.ErroDados as e:
-                return self.enviar(400, {"erro": str(e)})
-            return self.enviar(200, z, "application/zip",
-                               {"Content-Disposition": f'attachment; filename="{copias.nome_do_arquivo()}"'})
+                z = backup.export_or_error()
+            except backups.DataError as e:
+                return self.submit(400, {"erro": str(e)})
+            return self.submit(200, z, "application/zip",
+                               {"Content-Disposition": f'attachment; filename="{backups.name_of_file()}"'})
         if p == "/api/dados/banco":  # O Banco de dados (SQLite)
-            nao = access.recusa_dados(p, str(self.headers.get("X-Remote-User-Id") or ""))
-            if nao:
-                return self.enviar(nao[0], {"erro": nao[1]})
+            no = access.refuse_data(p, str(self.headers.get("X-Remote-User-Id") or ""))
+            if no:
+                return self.submit(no[0], {"erro": no[1]})
             try:
-                b = store.baixar_banco()
+                b = store.download_database()
             except (OSError, ValueError) as e:
-                return self.enviar(400, {"erro": str(e)})
-            return self.enviar(200, b, "application/vnd.sqlite3", {"Content-Disposition": f'attachment; filename="correria-{settings.agora_iso()[:10]}.db"'})
+                return self.submit(400, {"erro": str(e)})
+            return self.submit(200, b, "application/vnd.sqlite3", {"Content-Disposition": f'attachment; filename="correria-{settings.now_iso()[:10]}.db"'})
         if p == "/api/conversa/passo":  # O que a IA está fazendo agora nesta conversa
-            return self.enviar(200, {"passo": answer.PASSOS.get("tela:" + screen_chat.pessoa_da_tela(self.headers)[1], "")})
+            return self.submit(200, {"passo": answer.STEPS.get("tela:" + screen_chat.screen_person(self.headers)[1], "")})
         if p == "/api/encomendas":
-            return self.enviar(200, parcels.encomendas_tela())
+            return self.submit(200, parcels.parcels_screen())
         if p == "/api/paginas":
-            return self.enviar(200, page_watch.on_screen())
+            return self.submit(200, page_watch.on_screen())
         if p == "/api/assuntos":
-            return self.enviar(200, topic_follow.on_screen())
+            return self.submit(200, topic_follow.on_screen())
         if p == "/api/celular":
-            return self.enviar(200, from_phone.celular_tela(str(self.headers.get("X-Remote-User-Id") or "")))
+            return self.submit(200, from_phone.phone_screen(str(self.headers.get("X-Remote-User-Id") or "")))
         if p == "/api/celular/blocos":
             try:
-                return self.enviar(200, {"blocos": from_phone.blocos_do_memoria()})
-            except (apps.ErroApp, apps.ErroFerramenta) as e:
-                settings.log(f"{phone_share.TITULO}: o MemorIA não mandou os blocos:", type(e).__name__)
-                return self.enviar(502, {"erro": "O MemorIA não respondeu. Tente de novo."})
+                return self.submit(200, {"blocos": from_phone.memoria_blocks()})
+            except (apps.AppError, apps.ToolError) as e:
+                settings.log(f"{phone_share.TITLE}: o MemorIA não mandou os blocos:", type(e).__name__)
+                return self.submit(502, {"erro": "O MemorIA não respondeu. Tente de novo."})
         if p == "/api/encomendas/comodos":
             try:
-                return self.enviar(200, {"comodos": parcels.comodos_do_inventaria(screen_chat.pessoa_da_tela(self.headers)[0])})
+                return self.submit(200, {"comodos": parcels.comodos_do_inventaria(screen_chat.screen_person(self.headers)[0])})
             except ValueError as e:
-                return self.enviar(502, {"erro": str(e)})
+                return self.submit(502, {"erro": str(e)})
         if p == "/api/programar":  # Só quem administra
-            nao = access.recusa_dados(p, str(self.headers.get("X-Remote-User-Id") or ""))
-            return self.enviar(nao[0], {"erro": nao[1]}) if nao else self.enviar(200, coding.programar_tela())
+            no = access.refuse_data(p, str(self.headers.get("X-Remote-User-Id") or ""))
+            return self.submit(no[0], {"erro": no[1]}) if no else self.submit(200, coding.schedule_screen())
         if p == "/api/alexa":
             try:
-                return self.enviar(200, alexa_devices.ALEXA.tela())
+                return self.submit(200, alexa_devices.ALEXA.screen())
             except ValueError as e:
-                return self.enviar(502, {"erro": str(e)})
+                return self.submit(502, {"erro": str(e)})
         if p == "/api/mcps":  # Só quem administra
-            nao = access.recusa_dados("/api/mcps/salvar", str(self.headers.get("X-Remote-User-Id") or ""))
-            return self.enviar(nao[0], {"erro": nao[1]}) if nao else self.enviar(200, outside_mcp.screen())
+            no = access.refuse_data("/api/mcps/salvar", str(self.headers.get("X-Remote-User-Id") or ""))
+            return self.submit(no[0], {"erro": no[1]}) if no else self.submit(200, outside_mcp.screen())
         if p == "/api/chegadas":
             try:
-                return self.enviar(200, arrivals.chegadas_tela())
+                return self.submit(200, arrivals.arrivals_screen())
             except ValueError as e:
-                return self.enviar(502, {"erro": str(e)})
+                return self.submit(502, {"erro": str(e)})
         if p == "/api/despertador":
             try:
-                return self.enviar(200, home_alerts.despertador_tela())
+                return self.submit(200, home_alerts.wake_alarm_screen())
             except ValueError as e:
-                return self.enviar(502, {"erro": str(e)})
+                return self.submit(502, {"erro": str(e)})
         if p == "/api/saiu":  # Saiu e esqueceu ligado: o que está ligado agora e quem está sem localização
             try:
-                return self.enviar(200, home_alerts.saiu_tela())
+                return self.submit(200, home_alerts.screen_left())
             except ValueError as e:
-                return self.enviar(502, {"erro": str(e)})
+                return self.submit(502, {"erro": str(e)})
         if p == "/api/caixas":  # As caixas da casa que dão recado
             try:
-                return self.enviar(200, home_alerts.caixas_tela())
+                return self.submit(200, home_alerts.speakers_screen())
             except ValueError as e:
-                return self.enviar(502, {"erro": str(e)})
+                return self.submit(502, {"erro": str(e)})
         if p == "/api/lembrancas":  # O que a casa pediu para a IA lembrar
-            return self.enviar(200, {"lembrancas": memory.lembrancas(), "max": memory.MAX_LEMBRANCAS})
+            return self.submit(200, {"lembrancas": memory.memories(), "max": memory.MAX_MEMORIES})
         if p == "/api/quadro":  # O que o Quadro da Tela cheia mostra agora
-            return self.enviar(200, screen.quadro_paginas())
+            return self.submit(200, screen.board_pages())
         if p == "/api/fotos":  # As fotos do quadro Fotos; a tela sorteia
-            return self.enviar(200, photos.listing())
+            return self.submit(200, photos.listing())
         if p.startswith("/api/fotos/"):  # o código é da própria foto: a cópia nunca muda, e o navegador guarda
-            foto, kind = photos.read(p[len("/api/fotos/"):]) or nasa.PHOTO.image(p[len("/api/fotos/"):]) or (None, "")
-            return self.enviar(200, foto, kind, {"Cache-Control": "private, max-age=31536000, immutable"}) if foto else self.enviar(404, {"erro": "não encontrado"})
+            photo, kind = photos.read(p[len("/api/fotos/"):]) or nasa.PHOTO.image(p[len("/api/fotos/"):]) or (None, "")
+            return self.submit(200, photo, kind, {"Cache-Control": "private, max-age=31536000, immutable"}) if photo else self.submit(404, {"erro": "não encontrado"})
         if p == "/api/agora":  # A tela Agora (?novo=1 lê de novo)
-            novo = "novo=1" in (urllib.parse.urlparse(self.path).query or "")
-            return self.enviar(200, now.agora_dados(screen_chat.pessoa_da_tela(self.headers)[0], forcar=novo))
+            new_item = "novo=1" in (urllib.parse.urlparse(self.path).query or "")
+            return self.submit(200, now.now_data(screen_chat.screen_person(self.headers)[0], force=new_item))
         if p == "/api/casa/graficos":  # Os gráficos da casa (?novo=1 pergunta de novo aos apps)
-            novo = "novo=1" in (urllib.parse.urlparse(self.path).query or "")
-            return self.enviar(200, now.casa_graficos(forcar=novo))
+            new_item = "novo=1" in (urllib.parse.urlparse(self.path).query or "")
+            return self.submit(200, now.home_charts(force=new_item))
         if p == "/api/quadro/sensores":  # os sensores do Home Assistant para escolher (?q= o nome, o id ou a área)
             q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
-            est, mapa = states.quadro_estados()
+            est, map_data = states.board_states()
             pot = (q.get("tipo") or [""])[0] == "potencia"  # As prontas da energia escolhem só entre os de potência
-            r = {"sensores": pages.sensores(est, (q.get("q") or [""])[0][:80], mapa, potencia=pot)}
+            r = {"sensores": pages.sensor_list(est, (q.get("q") or [""])[0][:80], map_data, power=pot)}
             if pot:  # e o que elas usam sem escolha: os aparelhos da Energia do Home Assistant (nenhum: todos os de potência)
-                por_id = {x.get("entity_id"): x for x in est}
-                r["automatico"] = [{"id": a["id"], "nome": a["nome"], "valor": house.valor(por_id[a["id"]]), "area": mapa.get(a["id"], "")}
-                                   for a in states.quadro_energia(est) if a["topo"]]
-            return self.enviar(200, r)
+                by_id = {x.get("entity_id"): x for x in est}
+                r["automatico"] = [{"id": a["id"], "nome": a["nome"], "valor": house.value(by_id[a["id"]]), "area": map_data.get(a["id"], "")}
+                                   for a in states.energy_board(est) if a["topo"]]
+            return self.submit(200, r)
         if p == "/api/rondas/editor":  # As rondas para editar, as etapas prontas e o modo avançado
-            return self.enviar(200, round_steps.editor_rondas())
+            return self.submit(200, round_steps.round_editor())
         if p == "/api/rondas":  # As rondas que dá para fazer agora (os cômodos vêm do InventarIA)
-            pessoa, chave = screen_chat.pessoa_da_tela(self.headers)
-            return self.enviar(200, dict(round_steps.rondas_estado(chave, pessoa, listar=True), aviso=home_alerts.pessoas_do_aviso(self.headers.get("X-Remote-User-Id") or "")))
+            person, key = screen_chat.screen_person(self.headers)
+            return self.submit(200, dict(round_steps.rounds_state(key, person, list_items=True), aviso=home_alerts.people_of_notice(self.headers.get("X-Remote-User-Id") or "")))
         if p in ("/api/relatorio", "/api/relatorio.pdf"):  # Relatório das rondas (JSON e PDF)
             qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
-            periodo = (qs.get("periodo") or ["30d"])[0]
-            ronda_id = (qs.get("ronda") or [""])[0]
-            pessoa = screen_chat.pessoa_da_tela(self.headers)[0]
+            date_range = (qs.get("periodo") or ["30d"])[0]
+            round_id = (qs.get("ronda") or [""])[0]
+            person = screen_chat.screen_person(self.headers)[0]
             try:
-                dados_r = round_steps.relatorio_rondas_dados(pessoa, periodo=periodo, ronda_id=ronda_id, de=(qs.get("de") or [""])[0], ate=(qs.get("ate") or [""])[0])
+                data_r = round_steps.report_rounds_data(person, date_range=date_range, round_id=round_id, src=(qs.get("de") or [""])[0], until=(qs.get("ate") or [""])[0])
             except ValueError as e:  # O Outro sem as duas datas, ou com o De depois do Até; Os dados sem abrir
-                return self.enviar(400, {"erro": str(e)})
+                return self.submit(400, {"erro": str(e)})
             # Com historico=0 (a chave Mostrar histórico desligada), sem o Histórico
             if (qs.get("historico") or ["1"])[0] == "0":
-                dados_r = dict(dados_r, historico=[])
+                data_r = dict(data_r, historico=[])
             if p == "/api/relatorio":
-                return self.enviar(200, dados_r)
-            cor = (qs.get("cor") or ["#FF5A4F"])[0]
-            # Os gráficos da casa, os mesmos da tela (o casa_graficos dos Gráficos, guardado 10 minutos). Na ordem da tela e sem os
+                return self.submit(200, data_r)
+            color = (qs.get("cor") or ["#FF5A4F"])[0]
+            # Os gráficos da casa, os mesmos da tela (o home_charts dos Gráficos, guardado 10 minutos). Na ordem da tela e sem os
             # escondidos (a Ordem dos cartões do Relatório)
-            cfg = config.ler_config()
-            corpo = relatorio.gerar_pdf(dict(dados_r, casa=now.casa_graficos()["graficos"] if context.APPS.lista() else []), cor=cor,
-                                        ordem=cfg["relatorio_ordem"], ocultos=cfg["relatorio_ocultos"])
-            hoje = datetime.now().strftime("%Y-%m-%d")
-            return self.enviar(200, corpo, "application/pdf",
-                               {"Content-Disposition": f'attachment; filename="correria-rondas-{hoje}.pdf"'})
+            cfg = config.load_config()
+            body = report.generate_pdf(dict(data_r, casa=now.home_charts()["graficos"] if context.APPS.item_list() else []), color=color,
+                                        order=cfg["relatorio_ordem"], hidden_items=cfg["relatorio_ocultos"])
+            today = datetime.now().strftime("%Y-%m-%d")
+            return self.submit(200, body, "application/pdf",
+                               {"Content-Disposition": f'attachment; filename="correria-rondas-{today}.pdf"'})
         if p in ("/api/ano", "/api/ano.pdf"):  # O ano da casa (JSON e PDF)
             qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
             try:
-                dados_a = round_steps.ano_da_casa((qs.get("ano") or [""])[0], (qs.get("dinheiro") or ["0"])[0] == "1")
+                data_a = round_steps.home_year((qs.get("ano") or [""])[0], (qs.get("dinheiro") or ["0"])[0] == "1")
             except ValueError as e:
-                return self.enviar(400, {"erro": str(e)})
+                return self.submit(400, {"erro": str(e)})
             if p == "/api/ano":
-                return self.enviar(200, dados_a)
-            return self.enviar(200, ano.gerar_pdf(dados_a, cor=(qs.get("cor") or ["#FF5A4F"])[0]), "application/pdf",
-                               {"Content-Disposition": f'attachment; filename="correria-ano-{dados_a["ano"]}.pdf"'})
+                return self.submit(200, data_a)
+            return self.submit(200, year.generate_pdf(data_a, color=(qs.get("cor") or ["#FF5A4F"])[0]), "application/pdf",
+                               {"Content-Disposition": f'attachment; filename="correria-ano-{data_a["ano"]}.pdf"'})
         if p.startswith("/api/notebook/"):  # Os notebooks da conta do Google
             try:
-                return self.enviar(200, notebooks.notebook_get(p))
+                return self.submit(200, notebooks.notebook_get(p))
             except (ValueError, LookupError) as e:
-                return self.enviar(400, {"erro": str(e)})
+                return self.submit(400, {"erro": str(e)})
         if p.startswith("/api/google/"):  # Os blocos do MemorIA que dão para virar documento
             try:
-                return self.enviar(200, calendars.google_get(p))
+                return self.submit(200, calendars.google_get(p))
             except (ValueError, LookupError) as e:
-                return self.enviar(400, {"erro": str(e)})
+                return self.submit(400, {"erro": str(e)})
         if p == "/chrome" or p.startswith("/chrome/"):  # A tela do Chrome virtual (o neko), pelo ingress daqui
             return self.chrome()
         if p == "/api/chrome":  # O Chrome virtual (a Tela cheia pergunta até ficar pronto)
-            st = context.CHROME.estado()
+            st = context.CHROME.state()
             if urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("tocando") == ["1"]:  # Antes de fechar por falta de uso, um vídeo tocando conta como uso
-                st["tocando"] = context.CHROME.tocando()
-            return self.enviar(200, st)
+                st["tocando"] = context.CHROME.playing()
+            return self.submit(200, st)
         if p == "/api/nfce/destinos":  # Cupom fiscal (estado do Chrome virtual e cômodos do InventarIA)
-            pessoa, _ = screen_chat.pessoa_da_tela(self.headers)
-            return self.enviar(200, receipts.nfce_destinos(pessoa))
+            person, _ = screen_chat.screen_person(self.headers)
+            return self.submit(200, receipts.nfce_destinations(person))
         if p.startswith("/api/youtube"):  # O YouTube da Tela cheia
             try:
-                return self.enviar(200, youtube_player.youtube_get(p, urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)))
-            except (ValueError, LookupError, youtube.ErroYouTube) as e:
-                return self.enviar(400, {"erro": str(e)})
+                return self.submit(200, youtube_player.youtube_get(p, urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)))
+            except (ValueError, LookupError, youtube.YouTubeError) as e:
+                return self.submit(400, {"erro": str(e)})
         if p.startswith("/api/spotify/"):  # O Spotify da Tela cheia
-            return self.enviar(*spotify_player.answer(self))
+            return self.submit(*spotify_player.answer(self))
         if p == "/api/radio" or p.startswith("/api/radio/"):
             try:
-                return self.enviar(200, radio.answer_get(p, urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)))
+                return self.submit(200, radio.answer_get(p, urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)))
             except (ValueError, LookupError) as e:
-                return self.enviar(400, {"erro": str(e)})
+                return self.submit(400, {"erro": str(e)})
         if p == "/api/conversas":  # ?q= procura no nome e nas mensagens
             q = (urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("q") or [""])[0]
-            return self.enviar(200, {"conversas": screen_chat.conversas_tela(screen_chat.pessoa_da_tela(self.headers)[1], q), "busca": q.strip()[:80]})
-        return self.arquivo(settings.WWW, p)
+            return self.submit(200, {"conversas": screen_chat.conversations_screen(screen_chat.screen_person(self.headers)[1], q), "busca": q.strip()[:80]})
+        return self.file(settings.WWW, p)
 
-    def fala(self):
+    def speech(self):
         """POST /api/fala: o microfone da conversa (PCM de 16 kHz, 16 bits, mono, como o Assist) -> {texto}."""
-        n = self.tamanho()
+        n = self.dimension()
         if n < 0:
-            return self.enviar(400, {"erro": "Pedido inválido."})
+            return self.submit(400, {"erro": "Pedido inválido."})
         if n > speech_text.PCM_MAX:
-            self.descartar(n)
-            return self.enviar(413, {"erro": "Fale até 2 minutos de cada vez."})
+            self.discard(n)
+            return self.submit(413, {"erro": "Fale até 2 minutos de cada vez."})
         audio = self.rfile.read(n) if n > 0 else b""
         try:
-            return self.enviar(200, {"texto": context.FALA.texto(audio, "wav", config.ler_config()["fala"])})
-        except speech_text.ErroFala as e:
-            return self.enviar(400, {"erro": str(e)})
+            return self.submit(200, {"texto": context.SPEECH.text(audio, "wav", config.load_config()["fala"])})
+        except speech_text.SpeechError as e:
+            return self.submit(400, {"erro": str(e)})
 
     def do_POST(self):
-        p = self.caminho()
-        if p in central.ROTAS:  # Os outros apps, pela rede interna, com a chave de cada um (não é o painel)
+        p = self.full_path()
+        if p in central.ROUTE_LIST:  # Os outros apps, pela rede interna, com a chave de cada um (não é o painel)
             return self.central()
         if p.startswith("/api/central/chrome/"):  # Chrome virtual para o InventarIA (cupom fiscal)
             return self.central_chrome(p)
         if p.startswith("/api/central/gerencia/"):  # Lançar gasto da nota no GerencIA pelo InventarIA
-            return self.central_gerencia(p)
-        if p in sold_item.ROTAS:
-            return self.central_venda(p)
+            return self.hub_gerencia(p)
+        if p in sold_item.ROUTE_LIST:
+            return self.hub_sale(p)
         if p in ("/api/central/nota/procurar", "/api/central/nota/pegar"):
-            return self.central_nota(p)
-        if p == house_voice.CAMINHO:  # O Home Assistant, com a chave que ele recebeu deste app
-            return self.voz()
-        if not self.permitido():
+            return self.hub_note(p)
+        if p == house_voice.PATH:  # O Home Assistant, com a chave que ele recebeu deste app
+            return self.speech_voice()
+        if not self.is_allowed():
             return None
         if p == "/api/fala":
-            return self.fala()
+            return self.speech()
         if p == "/chrome" or p.startswith("/chrome/"):  # O login e a API do neko
             return self.chrome()
-        nao = access.recusa_dados(p, str(self.headers.get("X-Remote-User-Id") or ""))
-        if nao:  # Antes de olhar o que veio
-            self.descartar(self.tamanho())
-            return self.enviar(nao[0], {"erro": nao[1]})
+        no = access.refuse_data(p, str(self.headers.get("X-Remote-User-Id") or ""))
+        if no:  # Antes de olhar o que veio
+            self.discard(self.dimension())
+            return self.submit(no[0], {"erro": no[1]})
         try:
-            c = self.corpo_json()
+            c = self.json_body()
             if p == "/api/acesso":
-                return self.sobre_acesso(lambda: access.ACESSO.mudar(self.headers.get("X-Remote-User-Id"), c))
+                return self.about_access(lambda: access.ACCESS.do_change(self.headers.get("X-Remote-User-Id"), c))
             if p == "/api/chegadas/testar":
-                return self.enviar(200, arrivals.testar_chegadas(self.headers.get("X-Remote-User-Id") or ""))
+                return self.submit(200, arrivals.testar_chegadas(self.headers.get("X-Remote-User-Id") or ""))
             if p.startswith("/api/programar/"):
-                r = coding.programar_post(p, c, *screen_chat.pessoa_da_tela(self.headers))
-                return self.enviar(200, r) if r else self.enviar(404, {"erro": "Não achei."})
+                r = coding.schedule_post(p, c, *screen_chat.screen_person(self.headers))
+                return self.submit(200, r) if r else self.submit(404, {"erro": "Não achei."})
             if p.startswith("/api/alexa/"):
                 r = alexa_devices.alexa_post(p, c)
-                return self.enviar(200, r) if r else self.enviar(404, {"erro": "Não achei."})
+                return self.submit(200, r) if r else self.submit(404, {"erro": "Não achei."})
             if p.startswith("/api/mcps/"):
                 r = outside_mcp.mcps_post(p, c)
-                return self.enviar(200, r) if r else self.enviar(404, {"erro": "Não achei."})
+                return self.submit(200, r) if r else self.submit(404, {"erro": "Não achei."})
             if p.startswith("/api/chegadas/"):
-                r = arrivals.chegadas_post(p, c)
-                return self.enviar(200, r) if r else self.enviar(404, {"erro": "Não encontrado."})
+                r = arrivals.arrivals_post(p, c)
+                return self.submit(200, r) if r else self.submit(404, {"erro": "Não encontrado."})
             if p.startswith("/api/celular/"):
-                r = from_phone.celular_post(p, c, str(self.headers.get("X-Remote-User-Id") or ""))
-                return self.enviar(200, r) if r else self.enviar(404, {"erro": "Não encontrado."})
+                r = from_phone.phone_post(p, c, str(self.headers.get("X-Remote-User-Id") or ""))
+                return self.submit(200, r) if r else self.submit(404, {"erro": "Não encontrado."})
             if p == "/api/procurar":
-                return self.enviar(200, house_search.procurar_na_casa(c, screen_chat.pessoa_da_tela(self.headers)[0]))
+                return self.submit(200, house_search.search_home(c, screen_chat.screen_person(self.headers)[0]))
             if p == "/api/config":
                 # Com uma chave no meio, o pedido inteiro é de quem administra: nada fica gravado pela metade
-                nao = access.recusa_dados("/api/central/chave", str(self.headers.get("X-Remote-User-Id") or "")) if access.mexe_em_chave(c) else None
-                if nao:
-                    return self.enviar(nao[0], {"erro": nao[1]})
+                no = access.refuse_data("/api/central/chave", str(self.headers.get("X-Remote-User-Id") or "")) if access.touches_key(c) else None
+                if no:
+                    return self.submit(no[0], {"erro": no[1]})
                 # Estas mudam só pelo /api/mcp/…, pelo /api/voz/mudar e pelo /api/leitor/casa, que conferem quem administra
                 for k in ("acesso_aviso", "mcp_telas", "voz_on", "voz_muda", "voz_fora", "crawl4ai_url", "crawl4ai_token"):
                     c.pop(k, None)
                 if isinstance(c.get("quadro_mudar"), dict):
                     photos.check_source(c["quadro_mudar"].get("lista"))
-                config.salvar_config(c)
-                return self.enviar(200, state.estado())
+                config.save_config(c)
+                return self.submit(200, state.app_state())
             if p == "/api/fotos/pasta":  # A pasta da casa, no quadro Fotos: onde pôr as fotos e quantas há
-                return self.enviar(200, photos.look_in_folder())
+                return self.submit(200, photos.look_in_folder())
             if p == "/api/services/key":  # A chave de um serviço grátis de fora: confere e guarda (vazia, apaga)
-                config.salvar_config(outside_keys.tested(c))
-                return self.enviar(200, state.estado())
+                config.save_config(outside_keys.tested(c))
+                return self.submit(200, state.app_state())
             if p == "/api/leitor/casa":  # O Crawl4AI num computador da casa: confere e guarda (sem endereço, apaga)
-                config.salvar_config(page_tool.tested_home(c))
-                return self.enviar(200, state.estado())
+                config.save_config(page_tool.tested_home(c))
+                return self.submit(200, state.app_state())
             if p == "/api/leitor/testar":  # O Testar do Leitor de página, com um link
-                return self.enviar(200, dict(page_tool.try_page(c.get("link")), estado=state.estado()))
+                return self.submit(200, dict(page_tool.try_page(c.get("link")), estado=state.app_state()))
             if p.startswith("/api/youtube/"):
-                return self.enviar(200, youtube_player.youtube_post(p, c))
+                return self.submit(200, youtube_player.youtube_post(p, c))
             if p.startswith("/api/spotify/"):
-                return self.enviar(*spotify_player.answer(self, c))
+                return self.submit(*spotify_player.answer(self, c))
             if p.startswith("/api/radio/"):
-                return self.enviar(200, radio.answer_post(p, c))
+                return self.submit(200, radio.answer_post(p, c))
             if p == "/api/chrome/ligar":  # Liga o Chrome virtual (só com a opção ligada, no amd64)
-                return self.enviar(200, context.CHROME.ligar())
+                return self.submit(200, context.CHROME.enable())
             if p == "/api/chrome/parar":  # A tela fechou o Chrome virtual por falta de uso; desliga na hora
-                return self.enviar(200, context.CHROME.sem_uso())
+                return self.submit(200, context.CHROME.no_usage())
             if p == "/api/chrome/tela":  # A tela virtual no formato do lugar dela na Tela cheia
-                return self.enviar(200, context.CHROME.tela(c.get("largura"), c.get("altura")))
+                return self.submit(200, context.CHROME.screen(c.get("largura"), c.get("altura")))
             if p == "/api/nfce/abrir":  # Abre a URL/chave da NFC-e no Chrome virtual
-                return self.enviar(200, receipts.nfce_abrir(c))
+                return self.submit(200, receipts.nfce_open(c))
             if p == "/api/nfce/ler":  # Extrai itens da aba aberta no Chrome virtual ou de XML/HTML importado
-                return self.enviar(200, receipts.nfce_ler(c))
+                return self.submit(200, receipts.nfce_read(c))
             if p == "/api/nfce/enviar":  # Cadastra os itens conferidos no InventarIA (Consumíveis ou Itens)
-                pessoa, _ = screen_chat.pessoa_da_tela(self.headers)
-                return self.enviar(200, receipts.nfce_enviar(c, pessoa))
+                person, _ = screen_chat.screen_person(self.headers)
+                return self.submit(200, receipts.nfce_send(c, person))
             if p == "/api/central/chave":  # O Salvar e testar das chaves do Gemini e do Claude
-                return self.enviar(200, providers.central_chave(c))
+                return self.submit(200, providers.hub_key(c))
             if p == "/api/central/modelo":  # O campo Modelo: testa o escolhido e, se ele responde, guarda
-                return self.enviar(200, providers.central_modelo(c))
+                return self.submit(200, providers.hub_model(c))
             if p == "/api/central/vistos":  # A lista de modelos foi aberta
-                return self.enviar(200, providers.central_vistos(c))
+                return self.submit(200, providers.hub_seen(c))
             if p == "/api/modelo/testar":  # O Testar no meu celular do aviso de modelo novo
-                return self.enviar(200, notices.testar_aviso_modelo(self.headers.get("X-Remote-User-Id") or ""))
+                return self.submit(200, notices.testar_aviso_modelo(self.headers.get("X-Remote-User-Id") or ""))
             if p == "/api/despertador/testar":
-                return self.enviar(200, home_alerts.testar_despertador(self.headers.get("X-Remote-User-Id") or ""))
+                return self.submit(200, home_alerts.testar_despertador(self.headers.get("X-Remote-User-Id") or ""))
             if p == "/api/saiu/testar":
-                return self.enviar(200, home_alerts.testar_saiu(self.headers.get("X-Remote-User-Id") or ""))
+                return self.submit(200, home_alerts.testar_saiu(self.headers.get("X-Remote-User-Id") or ""))
             if p == "/api/caixas/testar":
-                return self.enviar(200, {"ok": True, "caixas": home_alerts.CAIXAS.testar() if settings.TOKEN else round_tools._nomes_das_caixas(config.ler_config()["falar_onde"])})
+                return self.submit(200, {"ok": True, "caixas": home_alerts.SPEAKERS.testar() if settings.TOKEN else round_tools._speaker_names(config.load_config()["falar_onde"])})
             if p.startswith("/api/notebook/"):
-                return self.enviar(200, notebooks.notebook_post(p, c))
+                return self.submit(200, notebooks.notebook_post(p, c))
             if p.startswith("/api/google/"):
-                return self.enviar(200, calendars.google_post(p, c))
+                return self.submit(200, calendars.google_post(p, c))
             if p.startswith("/api/agendas/"):
-                return self.enviar(200, calendars.agendas_post(p, c))
+                return self.submit(200, calendars.calendars_post(p, c))
             if p.startswith("/api/outlook/"):
-                return self.enviar(200, calendars.outlook_post(p, c))
+                return self.submit(200, calendars.outlook_post(p, c))
             if p == "/api/pessoa":
-                whatsapp_account.salvar_pessoa(c.get("id"), c.get("numero"))
-                return self.enviar(200, state.estado())
+                whatsapp_account.save_person(c.get("id"), c.get("numero"))
+                return self.submit(200, state.app_state())
             if p.startswith("/api/telegram/"):
                 r = telegram_inbox.answer_screen(p, c)
-                return self.enviar(404, {"erro": "Não achei."}) if r is None else self.enviar(200, r or state.estado())
+                return self.submit(404, {"erro": "Não achei."}) if r is None else self.submit(200, r or state.app_state())
             if p == "/api/conferir":
-                whatsapp_account.conferir_conta()
-                return self.enviar(200, state.estado())
+                whatsapp_account.check_account()
+                return self.submit(200, state.app_state())
             if p.startswith("/api/relogio/"):
-                return self.enviar(*self.do_relogio(p, c))
+                return self.submit(*self.from_watch(p, c))
             if p == "/api/conversa":
-                pessoa, chave = screen_chat.pessoa_da_tela(self.headers)
-                return self.enviar(200, dict(screen_chat.conversar_uma_vez(c, pessoa, chave), ronda=round_steps.rondas_estado(chave)))
+                person, key = screen_chat.screen_person(self.headers)
+                return self.submit(200, dict(screen_chat.talk_once(c, person, key), ronda=round_steps.rounds_state(key)))
             if p == "/api/dados/entendi":  # O aviso de que os dados voltaram a uma versão sai, para a casa toda
-                store.esquecer_volta()
-                return self.enviar(200, state.estado())
+                store.forget_return()
+                return self.submit(200, state.app_state())
             if p == "/api/tables/refresh":  # Configurações › Dados › Tabelas › Atualizar agora
-                return self.enviar(200, tables.refresh_now())
+                return self.submit(200, tables.refresh_now())
             if p.startswith("/api/dados/"):  # Backup, restaurar, importar e começar do zero
                 if p == "/api/dados/backup":
-                    backup.fazer_backup()
+                    backup.make_backup()
                 elif p == "/api/dados/restaurar":
-                    backup.restaurar_dados(str(c.get("origem") or ""), str(c.get("nome") or ""))
+                    backup.restore_data(str(c.get("origem") or ""), str(c.get("nome") or ""))
                 elif p == "/api/dados/importar":
                     try:
-                        bruto = base64.b64decode(str(c.get("zip") or "").split(",")[-1], validate=True)
+                        raw = base64.b64decode(str(c.get("zip") or "").split(",")[-1], validate=True)
                     except ValueError:
-                        raise copias.ErroDados(copias.INCOMPLETO) from None
-                    backup.trocar_dados(bruto, "importar")
+                        raise backups.DataError(backups.INCOMPLETE) from None
+                    backup.replace_data(raw, "importar")
                 elif p == "/api/dados/zerar":
                     if c.get("confirmar") is not True:
                         raise ValueError("Confirme para começar do zero.")
-                    backup.comecar_do_zero()
+                    backup.start_from_scratch()
                 else:
-                    return self.enviar(404, {"erro": "Não achei."})
-                return self.enviar(200, backup.dados_estado())
+                    return self.submit(404, {"erro": "Não achei."})
+                return self.submit(200, backup.data_state())
             if p == "/api/lembrancas":  # {acao: nova, texto} ou {acao: apagar, id}
                 if c.get("acao") == "apagar":
-                    memory.esquecer(str(c.get("id") or ""))
+                    memory.forget_memory(str(c.get("id") or ""))
                 else:
-                    memory.lembrar(c.get("texto"), screen_chat.pessoa_da_tela(self.headers)[0])
-                return self.enviar(200, {"lembrancas": memory.lembrancas(), "max": memory.MAX_LEMBRANCAS})
+                    memory.remember(c.get("texto"), screen_chat.screen_person(self.headers)[0])
+                return self.submit(200, {"lembrancas": memory.memories(), "max": memory.MAX_MEMORIES})
             if p == "/api/rondas/editor":  # Salvar, apagar, voltar ao original, o modo avançado
-                return self.enviar(200, round_steps.editar_rondas(c))
+                return self.submit(200, round_steps.edit_rounds(c))
             if p == "/api/rondas/pular":  # A ronda que vence hoje, sem fazer
-                return self.enviar(200, round_steps.pular_ronda(c))
+                return self.submit(200, round_steps.skip_round(c))
             if p == "/api/quadro/previa":  # A Prévia da janela do quadro (uma lista só, sem gravar)
-                return self.enviar(200, preview.quadro_previa(c.get("lista"), screen_chat.pessoa_da_tela(self.headers)[0]))
+                return self.submit(200, preview.board_preview(c.get("lista"), screen_chat.screen_person(self.headers)[0]))
             if p == "/api/resumo/testar":  # O resumo de hoje, agora, só para quem está na tela
-                return self.enviar(200, notices.testar_resumo(self.headers.get("X-Remote-User-Id") or ""))
+                return self.submit(200, notices.testar_resumo(self.headers.get("X-Remote-User-Id") or ""))
             if p == "/api/ronda/testar":  # O Testar no meu celular
-                return self.enviar(200, notices.testar_aviso_ronda(self.headers.get("X-Remote-User-Id") or ""))
+                return self.submit(200, notices.testar_aviso_ronda(self.headers.get("X-Remote-User-Id") or ""))
             if p == "/api/ronda":  # Começar, próxima etapa, voltar ou sair
-                pessoa, chave = screen_chat.pessoa_da_tela(self.headers)
-                return self.enviar(200, screen_chat.ronda_uma_vez(c, pessoa, chave))
+                person, key = screen_chat.screen_person(self.headers)
+                return self.submit(200, screen_chat.round_one_time(c, person, key))
             if p in ("/api/conversa/limpar", "/api/conversa/nova", "/api/conversa/abrir", "/api/conversa/apagar-todas"):
-                round_steps.sair_da_ronda(screen_chat.pessoa_da_tela(self.headers)[1])  # A ronda é da conversa em que começou
+                round_steps.leave_round(screen_chat.screen_person(self.headers)[1])  # A ronda é da conversa em que começou
             if p == "/api/conversa/limpar":  # apaga a conversa aberta (o botão antigo; hoje a lista tem o Apagar de cada uma)
-                chave = screen_chat.pessoa_da_tela(self.headers)[1]
-                screen_chat._gravar_tela(chave, [])
-                answer.guardar_pendente("tela:" + chave, None)
-                return self.enviar(200, {"mensagens": []})
+                key = screen_chat.screen_person(self.headers)[1]
+                screen_chat._write_screen(key, [])
+                answer.store_pending("tela:" + key, None)
+                return self.submit(200, {"mensagens": []})
             if p == "/api/conversa/nova":
-                return self.enviar(200, screen_chat.nova_conversa(screen_chat.pessoa_da_tela(self.headers)[1]))
+                return self.submit(200, screen_chat.new_conversation(screen_chat.screen_person(self.headers)[1]))
             if p == "/api/conversa/abrir":
-                return self.enviar(200, screen_chat.abrir_conversa(screen_chat.pessoa_da_tela(self.headers)[1], str(c.get("id") or "")))
+                return self.submit(200, screen_chat.open_conversation(screen_chat.screen_person(self.headers)[1], str(c.get("id") or "")))
             if p == "/api/conversa/apagar":
-                return self.enviar(200, screen_chat.apagar_conversa(screen_chat.pessoa_da_tela(self.headers)[1], str(c.get("id") or "")))
+                return self.submit(200, screen_chat.delete_conversation(screen_chat.screen_person(self.headers)[1], str(c.get("id") or "")))
             if p == "/api/conversa/desfazer-apagar":
-                return self.enviar(200, screen_chat.desfazer_apagar(screen_chat.pessoa_da_tela(self.headers)[1], str(c.get("id") or "")))
+                return self.submit(200, screen_chat.undo_delete(screen_chat.screen_person(self.headers)[1], str(c.get("id") or "")))
             if p == "/api/conversa/apagar-todas":
-                return self.enviar(200, screen_chat.apagar_todas(screen_chat.pessoa_da_tela(self.headers)[1]))
+                return self.submit(200, screen_chat.delete_all(screen_chat.screen_person(self.headers)[1]))
             if p == "/api/conversa/lida":  # {conversa, lidas}: a tela mostrou estas mensagens
-                return self.enviar(200, screen_chat.conversa_lida(screen_chat.pessoa_da_tela(self.headers)[1], str(c.get("conversa") or ""), c.get("lidas")))
+                return self.submit(200, screen_chat.read_conversation(screen_chat.screen_person(self.headers)[1], str(c.get("conversa") or ""), c.get("lidas")))
             if p == "/api/mcp/decidir":  # So_ver: a conexão lê e não muda nada
-                pessoa, _ = screen_chat.pessoa_da_tela(self.headers)
-                mcp_server.AUT.decidir(c.get("id"), c.get("aprovar") is True, pessoa, so_ver=c.get("so_ver") is True)
-                mcp_server.tirar_aviso_pedido()
-                return self.enviar(200, state.estado())
+                person, _ = screen_chat.screen_person(self.headers)
+                mcp_server.AUT.decide(c.get("id"), c.get("aprovar") is True, person, view_only=c.get("so_ver") is True)
+                mcp_server.remove_order_notice()
+                return self.submit(200, state.app_state())
             if p == "/api/mcp/escolher":  # {id, so_ver}: Só ver ou Ver e mudar numa IA conectada
                 if not isinstance(c.get("so_ver"), bool):
                     raise ValueError("Escolha Ver e mudar ou Só ver.")
-                mcp_server.AUT.escolher(c.get("id"), c["so_ver"])
-                return self.enviar(200, state.estado())
-            if p == "/api/mcp/desconectar-todas":  # Só quem administra (recusa_dados)
-                mcp_server.desconectar_ia()
-                mcp_server.tirar_aviso_pedido()  # os pedidos em aberto saem junto
-                return self.enviar(200, state.estado())
+                mcp_server.AUT.choose(c.get("id"), c["so_ver"])
+                return self.submit(200, state.app_state())
+            if p == "/api/mcp/desconectar-todas":  # Só quem administra (refuse_data)
+                mcp_server.disconnect_ai()
+                mcp_server.remove_order_notice()  # os pedidos em aberto saem junto
+                return self.submit(200, state.app_state())
             if p == "/api/mcp/desconectar":
-                mcp_server.desconectar_ia(c.get("id"))
-                return self.enviar(200, state.estado())
-            if p == "/api/mcp/avisar":  # Só quem administra (recusa_dados)
-                config.salvar_config({"acesso_aviso": c.get("on")})
-                return self.enviar(200, state.estado())
+                mcp_server.disconnect_ai(c.get("id"))
+                return self.submit(200, state.app_state())
+            if p == "/api/mcp/avisar":  # Só quem administra (refuse_data)
+                config.save_config({"acesso_aviso": c.get("on")})
+                return self.submit(200, state.app_state())
             if p == "/api/mcp/telas":
-                config.salvar_config({"mcp_telas": c.get("on")})
-                return self.enviar(200, state.estado())
-            if p == "/api/voz/mudar":  # {on, muda, fora}: só quem administra (recusa_dados)
-                config.salvar_config({f"voz_{k}": c[k] for k in ("on", "muda", "fora") if k in c})
-                return self.enviar(200, state.estado())
+                config.save_config({"mcp_telas": c.get("on")})
+                return self.submit(200, state.app_state())
+            if p == "/api/voz/mudar":  # {on, muda, fora}: só quem administra (refuse_data)
+                config.save_config({f"voz_{k}": c[k] for k in ("on", "muda", "fora") if k in c})
+                return self.submit(200, state.app_state())
             if p == "/api/ia/verificar":  # As IAs do Home Assistant de novo; o erro da última chamada sai
-                home_assistant._ias_cache.update(t=0.0, v=None)
-                settings.ESTADO["ia"] = None
-                return self.enviar(200, state.estado())
+                home_assistant._ais_cache.update(t=0.0, v=None)
+                settings.STATE["ia"] = None
+                return self.submit(200, state.app_state())
             if p == "/api/fala/verificar":  # O Verificar de novo do Falar: os motores de fala para texto de novo
-                context.FALA.cache.clear()
-                return self.enviar(200, state.estado())
+                context.SPEECH.cache.clear()
+                return self.submit(200, state.app_state())
             if p == "/api/registro/limpar":  # Só o do lugar em que a pessoa está (WhatsApp, Telegram ou MCP)
-                canal = c["canal"] if c.get("canal") in ("mcp", "telegram") else "whatsapp"
-                with settings.TRAVA:
-                    cv = messages.ler_conversas()
-                    cv["registro"] = [r for r in cv["registro"] if messages.canal_de(r) != canal]
-                    messages._gravar_conversas(cv)
-                return self.enviar(200, state.estado())
+                channel = c["canal"] if c.get("canal") in ("mcp", "telegram") else "whatsapp"
+                with settings.LOCK:
+                    cv = messages.read_conversations()
+                    cv["registro"] = [r for r in cv["registro"] if messages.channel_for(r) != channel]
+                    messages._write_conversations(cv)
+                return self.submit(200, state.app_state())
             if p == "/api/aprovar/testar":  # O Testar no meu celular do Aprovar no celular
-                return self.enviar(200, mcp_server.testar_aprovar(self.headers.get("X-Remote-User-Id") or ""))
+                return self.submit(200, mcp_server.testar_aprovar(self.headers.get("X-Remote-User-Id") or ""))
             if p == "/api/emails/testar":  # O dos e-mails do governo
-                return self.enviar(200, government_emails.testar_emails(self.headers.get("X-Remote-User-Id") or ""))
+                return self.submit(200, government_emails.testar_emails(self.headers.get("X-Remote-User-Id") or ""))
             if p.startswith("/api/emails/"):
-                return self.enviar(200, government_emails.emails_post(p, c, *screen_chat.pessoa_da_tela(self.headers)))
+                return self.submit(200, government_emails.emails_post(p, c, *screen_chat.screen_person(self.headers)))
             if p.startswith("/api/rastreio/"):
-                return self.enviar(200, parcel_tracking.answer(p, c, screen_chat.pessoa_da_tela(self.headers)[0], str(self.headers.get("X-Remote-User-Id") or "")))
+                return self.submit(200, parcel_tracking.answer(p, c, screen_chat.screen_person(self.headers)[0], str(self.headers.get("X-Remote-User-Id") or "")))
             if p.startswith("/api/paginas/"):
-                return self.enviar(200, page_watch.answer(p, c, screen_chat.pessoa_da_tela(self.headers)[0], str(self.headers.get("X-Remote-User-Id") or "")))
+                return self.submit(200, page_watch.answer(p, c, screen_chat.screen_person(self.headers)[0], str(self.headers.get("X-Remote-User-Id") or "")))
             if p.startswith("/api/assuntos/"):
-                return self.enviar(200, topic_follow.answer(p, c, screen_chat.pessoa_da_tela(self.headers)[0], str(self.headers.get("X-Remote-User-Id") or "")))
+                return self.submit(200, topic_follow.answer(p, c, screen_chat.screen_person(self.headers)[0], str(self.headers.get("X-Remote-User-Id") or "")))
             if p.startswith("/api/encomendas/"):
-                return self.enviar(200, parcels.encomendas_post(p, c, screen_chat.pessoa_da_tela(self.headers)[0]))
-            return self.enviar(404, {"erro": "não encontrado"})
-        except (ValueError, LookupError, whatsapp.ErroWhatsApp) as e:
-            return self.enviar(400, {"erro": str(e)})
+                return self.submit(200, parcels.parcels_post(p, c, screen_chat.screen_person(self.headers)[0]))
+            return self.submit(404, {"erro": "não encontrado"})
+        except (ValueError, LookupError, whatsapp.WhatsAppError) as e:
+            return self.submit(400, {"erro": str(e)})
         except Exception as e:  # noqa: BLE001
             settings.log("Erro", p, repr(e))
-            return self.enviar(500, {"erro": settings.ERRO_TXT})
+            return self.submit(500, {"erro": settings.ERROR_TXT})
 
 
 def main():
     os.makedirs(settings.DATA_DIR, exist_ok=True)
-    store.abrir_dados()  # O arquivo que estragou volta antes de qualquer gravação
-    c = config.ler_config()  # cria o token de verificação na primeira vez
-    round_steps.voltar_rondas()  # A ronda que o app deixou no meio, antes de atender (a próxima mensagem do WhatsApp pode ser dela)
-    hook = public_door.ServidorWebhook(("0.0.0.0", settings.PORTA_WEBHOOK), public_door.Webhook)
+    store.open_datastore()  # O arquivo que estragou volta antes de qualquer gravação
+    c = config.load_config()  # cria o token de verificação na primeira vez
+    round_steps.back_rounds()  # A ronda que o app deixou no meio, antes de atender (a próxima mensagem do WhatsApp pode ser dela)
+    hook = public_door.WebhookServer(("0.0.0.0", settings.WEBHOOK_PORT), public_door.Webhook)
     threading.Thread(target=hook.serve_forever, daemon=True).start()
-    public_door.ligar_tunel(c["tunel"])
-    config.migrar_opcoes()  # Uma casa que já usava a Tela cheia ou as Rondas fica como estava
-    config.migrar_lembrancas()  # A memória é de todos os apps, na pasta share
-    providers.publicar_central(c)  # O central.json dos outros apps (o endereço pode ter mudado)
-    browser_bridge.publicar_chrome(c)  # O chrome.json para o InventarIA usar o Chrome virtual no cupom fiscal
-    threading.Thread(target=sensors.laco_sensores, daemon=True).start()
-    threading.Thread(target=notebooks.laco_notebook, daemon=True).start()
-    threading.Thread(target=calendars.laco_planilhas, daemon=True).start()
-    threading.Thread(target=government_emails.laco_emails, daemon=True).start()
+    public_door.start_tunnel(c["tunel"])
+    config.migrate_options()  # Uma casa que já usava a Tela cheia ou as Rondas fica como estava
+    config.migrate_memories()  # A memória é de todos os apps, na pasta share
+    providers.publish_central(c)  # O central.json dos outros apps (o endereço pode ter mudado)
+    browser_bridge.publish_chrome(c)  # O chrome.json para o InventarIA usar o Chrome virtual no cupom fiscal
+    threading.Thread(target=sensors.sensors_loop, daemon=True).start()
+    threading.Thread(target=notebooks.notebook_loop, daemon=True).start()
+    threading.Thread(target=calendars.spreadsheets_loop, daemon=True).start()
+    threading.Thread(target=government_emails.emails_loop, daemon=True).start()
     threading.Thread(target=parcel_tracking.loop, daemon=True).start()
     threading.Thread(target=page_watch.loop, daemon=True).start()
     threading.Thread(target=topic_follow.loop, daemon=True).start()
-    threading.Thread(target=calendars.laco_agendas, daemon=True).start()
-    threading.Thread(target=mcp_server.laco_voz, daemon=True).start()
-    threading.Thread(target=access.ACESSO.laco, daemon=True).start()
-    threading.Thread(target=photos.ALBUM_FOTOS.laco, daemon=True).start()
+    threading.Thread(target=calendars.calendars_loop, daemon=True).start()
+    threading.Thread(target=mcp_server.voice_loop, daemon=True).start()
+    threading.Thread(target=access.ACCESS.loop, daemon=True).start()
+    threading.Thread(target=photos.PHOTO_ALBUM.loop, daemon=True).start()
     threading.Thread(target=nasa.PHOTO.loop, daemon=True).start()
-    threading.Thread(target=outside_mcp.MCPS.laco, daemon=True).start()
-    threading.Thread(target=alexa_devices.ALEXA.laco, daemon=True).start()
+    threading.Thread(target=outside_mcp.MCPS.loop, daemon=True).start()
+    threading.Thread(target=alexa_devices.ALEXA.loop, daemon=True).start()
     telegram_inbox.INBOX.restart()
-    cc = public_door.certificado()
-    settings.log(f"CorrerIA {settings.VERSAO}: tela na porta {settings.PORTA}; webhook e MCP na porta {settings.PORTA_WEBHOOK} ({'https, ' + os.path.basename(cc[0]) if cc else 'http, sem certificado em ' + settings.SSL_DIR})")
-    tela = Servidor(("0.0.0.0", settings.PORTA), Tela)
-    tela.serve_forever()
+    cc = public_door.certificate()
+    settings.log(f"CorrerIA {settings.VERSION}: tela na porta {settings.PORT}; webhook e MCP na porta {settings.WEBHOOK_PORT} ({'https, ' + os.path.basename(cc[0]) if cc else 'http, sem certificado em ' + settings.SSL_DIR})")
+    view = Server(("0.0.0.0", settings.PORT), Screen)
+    view.serve_forever()
 
 
 if __name__ == "__main__":

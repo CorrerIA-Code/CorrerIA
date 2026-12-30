@@ -61,6 +61,7 @@ CODES = {
         "xbox.cliente": Code(UUID, ((XBOX, constant("ClientId")), (XBOX_PLUGIN, constant("client_id")))),
         "amazon.aparelho": Code(DEVICE, ((NILE, key("device_type")), (LUTRIS_AMAZON, key("device_type")))),
         "amazon.versao": Code(VERSION, ((NILE, key("app_version")), (LUTRIS_AMAZON, key("app_version")))),
+        "amazon.sistema": Code(VERSION, ((NILE, key("os_version")), (LUTRIS_AMAZON, key("os_version")))),
         "amazon.programa": Code(VERSION, ((NILE_LIBRARY, r"agslauncher\.win/([\d.]{1,40})\""), (LUTRIS_AMAZON, r"agslauncher\.win/([\d.]{1,40})\""))),
         "amazon.chave": Code(UUID, ((NILE_LIBRARY, key("keyId")), (LUTRIS_AMAZON, key("keyId")))),
         "ea.cliente": Code(r"[A-Z][A-Z0-9_]{3,40}", ((LUTRIS_EA, key("client_id")),)),

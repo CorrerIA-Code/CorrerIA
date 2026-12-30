@@ -32,7 +32,7 @@ async def body(r, p):
     await r.shot(pg, "selecionados")
 
     # Alterar: cada campo começa em Manter; a categoria e o cômodo juntos, e Desfazer volta os dois
-    antes = {i["id"]: (i["room"], i["seq"], i["cat"]) for i in r.data()["items"] if i["id"] in ids}
+    before = {i["id"]: (i["room"], i["seq"], i["cat"]) for i in r.data()["items"] if i["id"] in ids}
     await pg.click('.selbar [data-act="sel-change"]')
     await pg.wait_for_selector("dialog.modal [data-bk]")
     r.eq((await pg.text_content("dialog.modal h2")).strip(), "Alterar 2 itens", "a janela")
@@ -55,7 +55,7 @@ async def body(r, p):
     await t.locator("button").click()
     await pg.wait_for_timeout(700)
     d = {i["id"]: i for i in r.data()["items"]}
-    r.eq({i: (d[i]["room"], d[i]["seq"], d[i]["cat"]) for i in ids}, antes, "Desfazer: o cômodo, o número e a categoria de antes")
+    r.eq({i: (d[i]["room"], d[i]["seq"], d[i]["cat"]) for i in ids}, before, "Desfazer: o cômodo, o número e a categoria de antes")
     r.eq(await pg.locator(".irow.selr").count(), n, "e eles voltam para a lista")
 
     # Todos: a lista toda; de novo, Nenhum
@@ -69,7 +69,7 @@ async def body(r, p):
     await pg.click('[data-act="sel-all"]')
     await pg.wait_for_timeout(300)
     # só o cômodo de todos: Manter na categoria
-    antes = {i["id"]: (i["room"], i["seq"], i["cat"]) for i in r.data()["items"] if i["cat"] == "moveis"}
+    before = {i["id"]: (i["room"], i["seq"], i["cat"]) for i in r.data()["items"] if i["cat"] == "moveis"}
     await pg.click('.selbar [data-act="sel-change"]')
     await pg.wait_for_selector("dialog.modal [data-bk]")
     await pg.locator("dialog.modal .chip", has=pg.locator('input[name="bk-room"][value="varanda"]')).click()
@@ -77,11 +77,11 @@ async def body(r, p):
     t = pg.locator(".toast", has_text="itens alterados")
     await t.first.wait_for(timeout=6000)
     d = {i["id"]: i for i in r.data()["items"]}
-    r.check(all(d[i]["room"] == "varanda" and d[i]["cat"] == "moveis" for i in antes), "todos vão para a Varanda, na mesma categoria")
+    r.check(all(d[i]["room"] == "varanda" and d[i]["cat"] == "moveis" for i in before), "todos vão para a Varanda, na mesma categoria")
     await t.first.locator("button").click()
     await pg.wait_for_timeout(700)
     d = {i["id"]: i for i in r.data()["items"]}
-    r.eq({i: (d[i]["room"], d[i]["seq"], d[i]["cat"]) for i in antes}, antes, "Desfazer: cada um no seu cômodo, com o número de antes")
+    r.eq({i: (d[i]["room"], d[i]["seq"], d[i]["cat"]) for i in before}, before, "Desfazer: cada um no seu cômodo, com o número de antes")
 
     # mudar o filtro tira da seleção o que sumiu; o Voltar do celular sai do Selecionar
     r.eq(await pg.evaluate(PRESSED), [], "1.84.0: depois de alterar, nada marcado")
@@ -92,8 +92,8 @@ async def body(r, p):
     r.eq(len(await pg.evaluate(PRESSED)), n, "sem filtro, os marcados continuam")
     await pg.select_option('[data-input="search-room"]', "cozinha")
     await pg.wait_for_timeout(300)
-    marcados = await pg.evaluate(PRESSED)
-    r.check(all(d[i]["room"] == "cozinha" for i in marcados), "só fica marcado o que está na lista")
+    marked_items = await pg.evaluate(PRESSED)
+    r.check(all(d[i]["room"] == "cozinha" for i in marked_items), "só fica marcado o que está na lista")
     await pg.go_back()
     await pg.wait_for_timeout(400)
     r.check(await pg.locator(".selbar").count() == 0 and await pg.locator('[data-act="sel-start"]').count() == 1, "o Voltar sai do Selecionar")
@@ -101,10 +101,10 @@ async def body(r, p):
 
     # segurar o dedo num item (o contextmenu do celular) começa o Selecionar com ele marcado, sem abrir a ficha
     await r.open(pg, "#/buscar?cat=moveis", ".ssum")
-    primeiro = await pg.locator("#results a.irow").first.get_attribute("href")
+    first = await pg.locator("#results a.irow").first.get_attribute("href")
     await pg.locator("#results a.irow").first.click(button="right")
     await pg.wait_for_selector(".selbar")
-    r.eq(await pg.evaluate(PRESSED), [primeiro.split("/")[-1]], "segurar: começa o Selecionar com o item marcado")
+    r.eq(await pg.evaluate(PRESSED), [first.split("/")[-1]], "segurar: começa o Selecionar com o item marcado")
     r.check("#/i/" not in pg.url, "e não abre a ficha")
     await pg.locator(".irow.selr").nth(1).click(button="right")
     await pg.wait_for_timeout(300)
@@ -162,7 +162,7 @@ async def body(r, p):
 
     # os bens ficam de fora (não têm cômodo nem categoria)
     r.api("POST", "api/rooms", {"kind": "bens"})
-    bem = r.api("POST", "api/items", {"room": "bens", "name": "Carro hatch 2020", "cat": "veiculos", "value": 50000})["item"]
+    well = r.api("POST", "api/items", {"room": "bens", "name": "Carro hatch 2020", "cat": "veiculos", "value": 50000})["item"]
     ctx, pg = await r.page(b, "cel", "light")
     await r.open(pg, "#/buscar?q=carro", ".ssum")
     r.eq(await pg.locator('[data-act="sel-start"]').count(), 0, "só bens na lista: sem Selecionar")
@@ -174,7 +174,7 @@ async def body(r, p):
     await pg.wait_for_selector(".selbar")
     await pg.click('[data-act="sel-all"]')
     await pg.wait_for_timeout(300)
-    r.check(bem["id"] not in await pg.evaluate(PRESSED), "Todos deixa os bens de fora")
+    r.check(well["id"] not in await pg.evaluate(PRESSED), "Todos deixa os bens de fora")
     await ctx.close()
     await b.close()
 

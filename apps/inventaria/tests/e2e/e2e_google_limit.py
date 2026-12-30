@@ -27,15 +27,15 @@ async def body(r, p):
     r.base = app.base
     try:
         app.ok("PUT", "api/integracoes", {"vision": {"key": "chave-de-mentira"}})
-        for tam, tema in (("c390", "light"), ("estreito", "dark"), ("pc", "light")):
-            ctx, pg = await r.page(b, tam, tema)
+        for size, theme_name in (("c390", "light"), ("estreito", "dark"), ("pc", "light")):
+            ctx, pg = await r.page(b, size, theme_name)
             await pg.goto(app.base + "#/config/integracoes")
             await pg.wait_for_selector("#vis-limit")
             r.eq([" ".join((await pg.text_content("#p-vision .api-cota-top")).split()), await pg.get_attribute("#vis-limit", "placeholder")],
-                 ["Usado neste mês0 de 900 fotosrestam 900", "900"], f"[{tam}] o limite da tabela")
+                 ["Usado neste mês0 de 900 fotosrestam 900", "900"], f"[{size}] o limite da tabela")
             box = await pg.locator("#vis-limit").bounding_box()
-            r.eq([round(box["height"]), max(0, await pg.evaluate("document.documentElement.scrollWidth - innerWidth"))], [50, 0], f"[{tam}] o campo de 50 px, e nada passa da largura")
-            await pg.locator("#p-vision").screenshot(path=r.shot_path(f"limite-{tam}"))
+            r.eq([round(box["height"]), max(0, await pg.evaluate("document.documentElement.scrollWidth - innerWidth"))], [50, 0], f"[{size}] o campo de 50 px, e nada passa da largura")
+            await pg.locator("#p-vision").screenshot(path=r.shot_path(f"limite-{size}"))
             await ctx.close()
         ctx, pg = await r.page(b, "c390", "dark")
         await pg.goto(app.base + "#/config/integracoes")

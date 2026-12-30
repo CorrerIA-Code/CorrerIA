@@ -1,12 +1,12 @@
 /* Os Jogos grátis das lojas, pela GamerPower: o cartão do Agora e, em Opções › Novidades dos jogos, a chave e as lojas. */
 import { card, lbl } from "../components/header.js";
 import { ic } from "../components/icons.js";
-import { carregar } from "../core/changes.js";
+import { loadAll } from "../core/changes.js";
 import { render } from "../core/render.js";
 import { site } from "../shared/ai-usage.js";
 import { S } from "../core/state.js";
 import { html } from "../shared/lit.js";
-import { verMais } from "./home.js";
+import { seeMore } from "./home.js";
 
 const STORES = [['steam', 'Steam'], ['epic', 'Epic'], ['gog', 'GOG'], ['itchio', 'itch.io'], ['playstation', 'PlayStation'], ['xbox', 'Xbox'], ['switch', 'Switch'], ['android', 'Android'], ['ios', 'iPhone']];
 /* As de sempre e, depois, as que a GamerPower trouxe, com o nome de lá. */
@@ -18,7 +18,7 @@ export const freeOn = () => !!(S.e && S.e.ajustes.tipos.jogo && S.e.ajustes.free
 /* A lista de lojas com esta marcada ou desmarcada, na ordem da tela. */
 export const toggledStores = id => { const on = S.e.ajustes.free_stores || []; return allStores().map(([k]) => k).filter(k => (k === id) !== on.includes(k)); };
 /* Marcou ou desmarcou: os jogos chegam sem recarregar a tela. */
-export const lookFreeGames = () => { if (freeOn()) setTimeout(() => carregar().then(render).catch(() => {}), ANSWER); };
+export const lookFreeGames = () => { if (freeOn()) setTimeout(() => loadAll().then(render).catch(() => {}), ANSWER); };
 
 export function freeOptions(a) {
   return html`<div class="linha-sw"><div><b>${ic('gift', 'ic-s')}Jogos grátis</b><span>Os jogos completos de graça agora nas lojas que você marcar aparecem no Agora. Pela ${credit()}.</span></div>
@@ -30,5 +30,5 @@ export function freeOptions(a) {
 export function agoraFree() {
   const f = S.e.free || { itens: [] }, games = f.itens, shown = S.abertos.has('free') ? games : games.slice(0, FIRST);
   if (!games.length) return '';
-  return card('jogos-gratis', 'gift', html`Jogos grátis <span class="cont">${games.length}</span>`, html`<ul class="titulos">${shown.map(g => html`<li class="linha-tit"><a class="tit" href="${g.link}" target="_blank" rel="noopener noreferrer"><span class="t-txt"><span class="t-l1"><b>${g.nome}</b></span><small class="dest">${g.onde}</small></span>${ic('external-link', 'ic-s')}</a></li>`)}</ul>${verMais('free', games.length - shown.length)}<p class="nota">Pela ${credit()}</p>`, 'Jogos grátis');
+  return card('jogos-gratis', 'gift', html`Jogos grátis <span class="cont">${games.length}</span>`, html`<ul class="titulos">${shown.map(g => html`<li class="linha-tit"><a class="tit" href="${g.link}" target="_blank" rel="noopener noreferrer"><span class="t-txt"><span class="t-l1"><b>${g.nome}</b></span><small class="dest">${g.onde}</small></span>${ic('external-link', 'ic-s')}</a></li>`)}</ul>${seeMore('free', games.length - shown.length)}<p class="nota">Pela ${credit()}</p>`, 'Jogos grátis');
 }

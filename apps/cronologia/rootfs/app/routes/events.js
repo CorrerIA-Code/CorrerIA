@@ -1,7 +1,7 @@
 // Os calendários, os eventos e o que acompanha um compromisso.
-import { parseKind, temComo } from "../services/kinds.js";
-import { FOLHA_FECHADA } from "../services/per-person.js";
-import { store, memoriaOn, ha, memoria, folhas } from "../services/context.js";
+import { parseKind, isPossible } from "../services/kinds.js";
+import { CLOSED_SHEET } from "../services/per-person.js";
+import { store, memoriaOn, ha, memoria, sheets } from "../services/context.js";
 import { home } from "../services/wiring.js";
 import { isCal, fetchEvents, checkRange, createEvent, changeEvent } from "../services/calendars.js";
 import { applyApp, pushPrefs } from "../services/options.js";
@@ -12,10 +12,10 @@ export const eventRoutes = {
   async "cronologia/preparos/criar"(id, type, msg) {
     if (!isCal(msg.entity_id) || typeof msg.uid !== "string" || !msg.uid) return this.error(id, "invalid_format", "Compromisso inválido");
     const rid = typeof msg.recurrence_id === "string" ? msg.recurrence_id : "";
-    const onde = home.trocas.atual(msg.entity_id, msg.uid, rid);
-    const da = msg.antes && typeof msg.antes === "object" ? msg.antes : {};
-    const raw = home.vezDe(msg.entity_id, msg.uid, rid) || { uid: onde.uid, ...(rid ? { recurrence_id: rid } : {}), summary: String(da.summary || ""), start: String(da.start || ""), description: String(da.description || "") };
-    return this.result(id, await home.preparos.criar(raw, { cal: onde.cal, modelo: String(msg.modelo || ""), nome: String(msg.nome || ""), tarefas: msg.tarefas, lista: msg.lista, mais: msg.mais === true }));
+    const where = home.trocas.atual(msg.entity_id, msg.uid, rid);
+    const ofIt = msg.antes && typeof msg.antes === "object" ? msg.antes : {};
+    const raw = home.insteadOf(msg.entity_id, msg.uid, rid) || { uid: where.uid, ...(rid ? { recurrence_id: rid } : {}), summary: String(ofIt.summary || ""), start: String(ofIt.start || ""), description: String(ofIt.description || "") };
+    return this.result(id, await home.preparos.criar(raw, { cal: where.cal, modelo: String(msg.modelo || ""), nome: String(msg.nome || ""), tarefas: msg.tarefas, lista: msg.lista, mais: msg.mais === true }));
   },
 
   async "cronologia/preparos/apagar"(id, type, msg) {
@@ -23,25 +23,25 @@ export const eventRoutes = {
   },
 
   async "cronologia/preparos/voltar"(id, type, msg) {
-    return this.result(id, await home.preparos.voltar(String(msg.chave || "")));
+    return this.result(id, await home.preparos.goBack(String(msg.chave || "")));
   },
 
   "cronologia/preparos/deixar"(id, type, msg) {
-    return this.result(id, home.preparos.deixar(String(msg.chave || "")));
+    return this.result(id, home.preparos.leaveBe(String(msg.chave || "")));
   },
 
   "cronologia/preparos/modelo"(id, type, msg) {
-    return this.result(id, home.preparos.mudaModelo(String(msg.modelo || ""), msg.valor && typeof msg.valor === "object" ? msg.valor : null));
+    return this.result(id, home.preparos.changeModel(String(msg.modelo || ""), msg.valor && typeof msg.valor === "object" ? msg.valor : null));
   },
 
   // Os dias que faltam para um compromisso (services/countdown.js)
   "cronologia/contagem/por"(id, type, msg) {
     if (!isCal(msg.entity_id) || typeof msg.uid !== "string" || !msg.uid) return this.error(id, "invalid_format", "Compromisso inválido");
     const rid = typeof msg.recurrence_id === "string" ? msg.recurrence_id : "";
-    const onde = home.trocas.atual(msg.entity_id, msg.uid, rid);
-    const da = msg.antes && typeof msg.antes === "object" ? msg.antes : {};
-    const raw = home.vezDe(msg.entity_id, msg.uid, rid) || { uid: onde.uid, ...(rid ? { recurrence_id: rid } : {}), summary: String(da.summary || ""), start: String(da.start || ""), description: String(da.description || "") };
-    return this.result(id, { chave: home.contagem.poe(raw, { cal: onde.cal, fig: String(msg.figura || "") }) });
+    const where = home.trocas.atual(msg.entity_id, msg.uid, rid);
+    const ofIt = msg.antes && typeof msg.antes === "object" ? msg.antes : {};
+    const raw = home.insteadOf(msg.entity_id, msg.uid, rid) || { uid: where.uid, ...(rid ? { recurrence_id: rid } : {}), summary: String(ofIt.summary || ""), start: String(ofIt.start || ""), description: String(ofIt.description || "") };
+    return this.result(id, { chave: home.contagem.put(raw, { cal: where.cal, fig: String(msg.figura || "") }) });
   },
 
   "cronologia/contagem/tirar"(id, type, msg) {
@@ -51,21 +51,21 @@ export const eventRoutes = {
 
   // Os remédios da viagem (services/travel-medicine.js), de um compromisso ou dos Dias fora: a conta, e o que a pessoa muda na janela
   ...Object.fromEntries(
-    ["cronologia/mala/ver", "cronologia/mala/guarda"].map((tipo) => [
-      tipo,
+    ["cronologia/mala/ver", "cronologia/mala/guarda"].map((kind) => [
+      kind,
       function (id, type, msg) {
         let v = home.malas.fora();
         if (msg.fora !== true) {
           if (!isCal(msg.entity_id) || typeof msg.uid !== "string" || !msg.uid) return this.error(id, "invalid_format", "Compromisso inválido");
           const rid = typeof msg.recurrence_id === "string" ? msg.recurrence_id : "";
-          const onde = home.trocas.atual(msg.entity_id, msg.uid, rid);
-          const da = msg.antes && typeof msg.antes === "object" ? msg.antes : {};
-          const raw = home.vezDe(msg.entity_id, msg.uid, rid) || { uid: onde.uid, ...(rid ? { recurrence_id: rid } : {}), ...Object.fromEntries(["summary", "start", "end", "description"].map((k) => [k, String(da[k] || "")])) };
-          v = home.malas.doEvento(onde.cal, raw);
+          const where = home.trocas.atual(msg.entity_id, msg.uid, rid);
+          const ofIt = msg.antes && typeof msg.antes === "object" ? msg.antes : {};
+          const raw = home.insteadOf(msg.entity_id, msg.uid, rid) || { uid: where.uid, ...(rid ? { recurrence_id: rid } : {}), ...Object.fromEntries(["summary", "start", "end", "description"].map((k) => [k, String(ofIt[k] || "")])) };
+          v = home.malas.ofEvent(where.cal, raw);
         }
         if (type === "cronologia/mala/ver") return this.result(id, home.malas.ver(v));
-        const { quem, reserva, item, total } = msg;
-        return this.result(id, { mala: home.malas.guarda(v, { quem: Array.isArray(quem) ? quem : undefined, reserva, item: typeof item === "string" ? item : "", total: typeof total === "number" ? total : null }) });
+        const { quem: who, reserva: reserve, item, total } = msg;
+        return this.result(id, { mala: home.malas.guarda(v, { quem: Array.isArray(who) ? who : undefined, reserva: reserve, item: typeof item === "string" ? item : "", total: typeof total === "number" ? total : null }) });
       },
     ]),
   ),
@@ -73,11 +73,11 @@ export const eventRoutes = {
   // O Como se faz: {tem, abre} do MemorIA e, com lista, as folhas para escolher (ou o erro); e a de um item que já existe, quando só ela mudou na
   // janela: a agenda fica como está (null tira)
   async "cronologia/folhas/get"(id, type, msg) {
-    const out = { ...folhas.estado(), erro: "" };
+    const out = { ...sheets.estado(), erro: "" };
     if (!this.abre("memoria")) return this.result(id, { ...out, abre: null, fechado: true });
     if (msg.lista === true) {
       try {
-        out.folhas = await folhas.lista();
+        out.folhas = await sheets.lista();
       } catch (err) {
         out.erro = err.message;
       }
@@ -87,7 +87,7 @@ export const eventRoutes = {
 
   "cronologia/folhas/guarda"(id, type, msg) {
     const raw = isCal(msg.entity_id) && typeof msg.uid === "string" && home.findRaw(msg.entity_id, msg.uid);
-    if (!raw || !temComo((parseKind(raw.description) || {}).kind)) return this.error(id, "not_found", "Não achei na agenda. Feche e abra de novo.");
+    if (!raw || !isPossible((parseKind(raw.description) || {}).kind)) return this.error(id, "not_found", "Não achei na agenda. Feche e abra de novo.");
     home.como.guarda(home.trocas.atual(msg.entity_id, msg.uid).cal, raw.uid, msg.folha);
     return this.result(id, {});
   },
@@ -95,25 +95,25 @@ export const eventRoutes = {
   // Agora › MemorIA: the sheet of now (and the next times), of the person of this screen, at the clock of their
   // phone (hora, dia: like the Agora of the MemorIA, also in another time zone); Configurações: fresh
   async "cronologia/memoria/agora"(id, type, msg) {
-    if (memoriaOn() && !this.abre("memoria")) return this.result(id, FOLHA_FECHADA);
+    if (memoriaOn() && !this.abre("memoria")) return this.result(id, CLOSED_SHEET);
     // casa (the Tela cheia, the screen of the house): every block, like the Tela cheia of the MemorIA (no user, no person)
-    const casa = msg.casa === true;
-    const usuario = !casa && this.user.id && /^[A-Za-z0-9_-]{1,80}$/.test(this.user.id) ? this.user.id : "";
-    const hora = typeof msg.hora === "string" ? msg.hora : "";
-    const dia = typeof msg.dia === "string" ? msg.dia : "";
+    const house = msg.casa === true;
+    const user = !house && this.user.id && /^[A-Za-z0-9_-]{1,80}$/.test(this.user.id) ? this.user.id : "";
+    const time = typeof msg.hora === "string" ? msg.hora : "";
+    const day = typeof msg.dia === "string" ? msg.dia : "";
     // The Tela cheia steps through the next sheets: 8 times ahead
-    return this.result(id, await memoria.agora({ usuario, pessoa: casa ? "" : home.personOfUser(this.user.id, this.user.name) || "", hora, dia, proximos: casa ? 8 : 0 }, { fresh: !!msg.fresh }));
+    return this.result(id, await memoria.agora({ usuario: user, pessoa: house ? "" : home.personOfUser(this.user.id, this.user.name) || "", hora: time, dia: day, proximos: house ? 8 : 0 }, { fresh: !!msg.fresh }));
   },
 
   // O lugar que o TomTom ou o Google acha para o Local, para a pessoa conferir
   async "cronologia/sair/lugar"(id, type, msg) {
-    const { lugar, endereco, credito } = await home.sair.rotas.viagem(msg.local, { soLugar: true });
-    return this.result(id, { lugar, endereco, ...(credito ? { credito } : {}) });
+    const { lugar: place, endereco: address, credito: credit } = await home.sair.rotas.viagem(msg.local, { soLugar: true });
+    return this.result(id, { lugar: place, endereco: address, ...(credit ? { credito: credit } : {}) });
   },
 
   // As cidades da região escolhida, para os alertas da Defesa Civil
   async "cronologia/tempo/cidades"(id, type, msg) {
-    return this.result(id, await home.tempo.cidades(String(msg.regiao || "")));
+    return this.result(id, await home.tempo.cities(String(msg.regiao || "")));
   },
 
   // O uid de agora de um evento que a janela aberta ainda chama pelo de antes
@@ -162,8 +162,8 @@ export const calendarRoutes = {
   },
 
   ...Object.fromEntries(
-    ["calendar/event/update", "calendar/event/delete"].map((tipo) => [
-      tipo,
+    ["calendar/event/update", "calendar/event/delete"].map((kind) => [
+      kind,
       async function (id, type, msg) {
         return this.result(id, await changeEvent(type, msg.entity_id, msg.uid, msg.event, msg));
       },

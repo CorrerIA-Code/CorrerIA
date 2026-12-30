@@ -5,8 +5,8 @@
 // app Home Assistant on the phone doesn't print a page): the same parts, and the mark and the page at the foot of each page.
 import { parseFormat, FORMAT_INK, FORMAT_INK_DARK } from "../helpers/format.js";
 import { Pdf, wrap, textWidth, glyphChar } from "../shared/pdf.js";
-import { parseLinks, linksToText, domainOf, fotosDe, semFotos } from "../helpers/links.js";
-import { memoriaGraficosStats, cartoesMemoria, numerosMemoria, nivelDia, cartoesDoRelatorio, TUDO_ESCONDIDO } from "../services/chart-data.js";
+import { parseLinks, linksToText, domainOf, photosOf, noPhotos } from "../helpers/links.js";
+import { memoriaChartStats, memoryCards, memoryNumbers, dayLevel, reportCards, ALL_HIDDEN } from "../services/chart-data.js";
 
 // The colors of the app (frontend/src/helpers/util.js PALETTE)
 export const PALETTE = {
@@ -14,7 +14,7 @@ export const PALETTE = {
   turquesa: "#3CCBDA", azul: "#62B5FF", indigo: "#8F9BFF", lilas: "#B99BFF", rosa: "#FF77A9", grafite: "#B5B9C2",
 };
 // a tinta de cada uma, para letra no papel claro (o ink da mesma PALETTE da tela)
-const TINTA = {
+const INK = {
   vermelho: "#C42A1F", coral: "#B23909", laranja: "#A34A07", ouro: "#8A6100", verde: "#3F7A17", menta: "#0E7A57",
   turquesa: "#0B7285", azul: "#0B67A8", indigo: "#3D4BC2", lilas: "#6D3FD6", rosa: "#BE185D", grafite: "#4E5560",
 };
@@ -29,10 +29,10 @@ const okColor = (c, fallback = DEFAULT_COLOR) => (/^#[0-9a-f]{6}$/i.test(c || ""
  * 1.119.0 (como no ResolvIA): a cor do app como letra no papel claro, com 4,5:1 (a de encher, o lilás, tem 2,2): a tinta dela
  * na paleta; de uma cor de fora, a mesma mais escura.
  */
-export const tintaDe = (cor) => {
-  const c = okColor(cor).toUpperCase();
+export const inkOf = (color) => {
+  const c = okColor(color).toUpperCase();
   const id = Object.keys(PALETTE).find((k) => PALETTE[k] === c);
-  return id ? TINTA[id] : `#${[1, 3, 5].map((i) => Math.round(parseInt(c.slice(i, i + 2), 16) * 0.55).toString(16).padStart(2, "0")).join("")}`;
+  return id ? INK[id] : `#${[1, 3, 5].map((i) => Math.round(parseInt(c.slice(i, i + 2), 16) * 0.55).toString(16).padStart(2, "0")).join("")}`;
 };
 const day = (ms) => {
   const d = new Date(ms);
@@ -98,7 +98,7 @@ export function lineHtml(text) {
  */
 export function lineRuns(text, emo = null) {
   const runs = [];
-  for (const p of parseLinks(semFotos(text))) {
+  for (const p of parseLinks(noPhotos(text))) {
     if (p.type !== "text") runs.push({ text: p.name ? `${p.name} (${domainOf(p.url)})` : p.label, bold: false, big: false, color: "" });
     else for (const f of parseFormat(p.text)) runs.push({ text: f.text, bold: f.bold, big: f.big, color: f.color });
   }
@@ -157,15 +157,15 @@ export function wrapRuns(runs, width, size, baseBold = false) {
  */
 export function sheetParts(text) {
   const lines = String(text || "").replace(/\r\n?/g, "\n").split("\n");
-  const i = lines.findIndex((l) => semFotos(l).trim());
-  const antes = (i < 0 ? lines : lines.slice(0, i)).filter((l) => l.trim());
-  if (i < 0) return antes.length ? { title: "Foto", body: antes } : { title: "", body: [] };
+  const i = lines.findIndex((l) => noPhotos(l).trim());
+  const before = (i < 0 ? lines : lines.slice(0, i)).filter((l) => l.trim());
+  if (i < 0) return before.length ? { title: "Foto", body: before } : { title: "", body: [] };
   const body = lines.slice(i + 1);
   while (body.length && !body[0].trim()) body.shift();
   while (body.length && !body[body.length - 1].trim()) body.pop();
   // a foto na linha do título também desce
-  const noTitulo = fotosDe(lines[i]).map((id) => `[Foto ${id}]`).join(" ");
-  return { title: semFotos(lines[i]).trim(), body: [...antes, ...(noTitulo ? [noTitulo] : []), ...body] };
+  const inTitle = photosOf(lines[i]).map((id) => `[Foto ${id}]`).join(" ");
+  return { title: noPhotos(lines[i]).trim(), body: [...before, ...(inTitle ? [inTitle] : []), ...body] };
 }
 
 /** "abre de manhã (05:00), à noite (18:00) e às 07:00". */
@@ -184,7 +184,7 @@ export function opensText(b, periods) {
  * chosen (they come last among the choices). Returns {at, categories, blocks, cat, block, sections, total, pages}:
  * categories and blocks are the choices of the page (blocks: the ones of the category chosen).
  */
-export function anotacoes(data, { categoria = "", bloco = "", now = Date.now(), hist = null, ordem = null } = {}) {
+export function annotations(data, { categoria: category = "", bloco: blockRow = "", now = Date.now(), hist = null, ordem: order = null } = {}) {
   // Com Usar categorias desligado, nem a escolha, nem o gráfico, nem a categoria de cada bloco; com Controle por pessoa desligado, nem de quem é
   const app = data.app || {};
   const catsOn = app.cats_off !== true;
@@ -193,10 +193,10 @@ export function anotacoes(data, { categoria = "", bloco = "", now = Date.now(), 
   const catById = new Map(cats.map((c) => [c.id, c]));
   const all = [...(data.blocks || [])].sort((a, b) => Number(!!a.archived) - Number(!!b.archived) || a.order - b.order || a.created - b.created);
   const hasNone = all.some((b) => !catById.has(b.category));
-  const cat = categoria === "sem" ? (cats.length && hasNone ? "sem" : "") : catById.has(categoria) ? categoria : "";
+  const cat = category === "sem" ? (cats.length && hasNone ? "sem" : "") : catById.has(category) ? category : "";
   const inCat = (b) => !cat || (cat === "sem" ? !catById.has(b.category) : b.category === cat);
   const blocks = all.filter(inCat);
-  const block = blocks.some((b) => b.id === bloco) ? bloco : "";
+  const block = blocks.some((b) => b.id === blockRow) ? blockRow : "";
   const pagesOf = (id) => (data.pages || []).filter((p) => p.block === id && String(p.text || "").trim()).sort(byCreated);
   const sections = (block ? blocks.filter((b) => b.id === block) : blocks.filter((b) => !b.archived)).map((b) => {
     const c = catById.get(b.category);
@@ -216,8 +216,8 @@ export function anotacoes(data, { categoria = "", bloco = "", now = Date.now(), 
   });
   const total = sections.reduce((n, s) => n + s.pages.length, 0);
   // Os números e os gráficos de Mais › Gráficos, dos blocos escolhidos (sem escolha, como a tela os mostra: todos os ativos)
-  const escolha = cat || block ? new Set(sections.map((s) => s.id)) : null;
-  const st = memoriaGraficosStats(data, { now, ownersOn: whoOn, who: "*", includeArchived: !!escolha, hist, blocos: escolha });
+  const choice = cat || block ? new Set(sections.map((s) => s.id)) : null;
+  const st = memoriaChartStats(data, { now, ownersOn: whoOn, who: "*", includeArchived: !!choice, hist, blocos: choice });
   return {
     at: now,
     categories: cats.map((c) => ({ id: c.id, name: c.name, color: PALETTE[c.color] || PALETTE.grafite })),
@@ -228,9 +228,9 @@ export function anotacoes(data, { categoria = "", bloco = "", now = Date.now(), 
     block,
     sections,
     total,
-    numeros: sections.length ? numerosMemoria(st) : [],
-    cartoes: sections.length ? cartoesMemoria(st, { ownersOn: whoOn }) : [],
-    ordem: cartoesDoRelatorio(app, ordem),
+    numeros: sections.length ? memoryNumbers(st) : [],
+    cartoes: sections.length ? memoryCards(st, { ownersOn: whoOn }) : [],
+    ordem: reportCards(app, order),
   };
 }
 
@@ -238,19 +238,19 @@ export function anotacoes(data, { categoria = "", bloco = "", now = Date.now(), 
  * As partes do relatório, na Ordem dos cartões: os números, os gráficos que ficam seguidos (lado a lado) e as folhas dos blocos. Sem bloco nenhum,
  * ou com tudo escondido, só a frase que diz por quê.
  */
-export function partes(rep) {
+export function parts(rep) {
   if (!rep.sections.length) return [{ frase: emptyText(rep) }];
-  const dos = new Map(rep.cartoes.map((c) => [c.id, c]));
+  const ofThem = new Map(rep.cartoes.map((c) => [c.id, c]));
   const out = [];
   for (const id of rep.ordem) {
-    const antes = out.at(-1);
+    const before = out.at(-1);
     if (id === "resumo") out.push({ numeros: rep.numeros });
     else if (id === "blocos") out.push({ blocos: rep.sections });
-    else if (!dos.has(id)) continue; // o Quem escreve sem o Controle por pessoa
-    else if (antes && antes.graficos) antes.graficos.push(dos.get(id));
-    else out.push({ graficos: [dos.get(id)] });
+    else if (!ofThem.has(id)) continue; // o Quem escreve sem o Controle por pessoa
+    else if (before && before.graficos) before.graficos.push(ofThem.get(id));
+    else out.push({ graficos: [ofThem.get(id)] });
   }
-  return out.length ? out : [{ frase: TUDO_ESCONDIDO }];
+  return out.length ? out : [{ frase: ALL_HIDDEN }];
 }
 
 /** Nothing to show: no block at all, or only archived ones (each can still be chosen at the top). */
@@ -270,8 +270,8 @@ export function countText(rep) {
 
 const share = (n, of) => (n && of ? Math.max(1, Math.round((n / of) * 100)) : 0);
 
-/** The charts of the report: the same as Mais › Gráficos (services/chart-data.js cartoesMemoria), without the buttons. */
-export const graficos = (rep) => rep.cartoes || [];
+/** The charts of the report: the same as Mais › Gráficos (services/chart-data.js memoryCards), without the buttons. */
+export const charts = (rep) => rep.cartoes || [];
 
 /** The icons of the page (Lucide, the same as the app): each number, each chart, each block, Voltar and Baixar PDF. */
 const IC = {
@@ -292,17 +292,17 @@ export const mixWhite = (hex, k) => {
   const c = /^#[0-9a-f]{6}$/i.test(hex || "") ? hex : DEFAULT_COLOR;
   return `#${[1, 3, 5].map((i) => Math.round(255 - (255 - parseInt(c.slice(i, i + 2), 16)) * k).toString(16).padStart(2, "0")).join("")}`;
 };
-const corDe = (id) => PALETTE[id] || DEFAULT_COLOR;
+const colorOf = (id) => PALETTE[id] || DEFAULT_COLOR;
 
 /** The numbers at the top (each one a card of its own, the bad one in red), as in Mais › Gráficos. */
-const numerosHtml = (numeros) =>
-  `<div class="resumo">${numeros.map((n) => `<div class="${n.ruim ? "late" : ""}" data-n="${n.id}"><span class="hic">${svg(n.ic)}</span><span class="rt">${esc(n.titulo)}</span><b>${esc(n.valor)}</b><small>${esc(n.nota)}</small></div>`).join("")}</div>`;
+const numbersHtml = (numbers) =>
+  `<div class="resumo">${numbers.map((n) => `<div class="${n.ruim ? "late" : ""}" data-n="${n.id}"><span class="hic">${svg(n.ic)}</span><span class="rt">${esc(n.titulo)}</span><b>${esc(n.valor)}</b><small>${esc(n.nota)}</small></div>`).join("")}</div>`;
 
 /** The Hábito de escrita: 16 weeks, a column each (Sunday on top), the darker the more sheets written that day. */
 const calHtml = (c) =>
   `<div class="cal" role="img" aria-label="${esc(`${c.titulo}: ${c.sub}`)}">${c.semanas
     .flat()
-    .map((x) => (x ? `<i class="n${nivelDia(x.n)}" title="${esc(`${x.dia.slice(8, 10)}/${x.dia.slice(5, 7)}: ${x.n}`)}"></i>` : "<i></i>"))
+    .map((x) => (x ? `<i class="n${dayLevel(x.n)}" title="${esc(`${x.dia.slice(8, 10)}/${x.dia.slice(5, 7)}: ${x.n}`)}"></i>` : "<i></i>"))
     .join("")}</div>`;
 
 /** The Ritmo de escrita: a column for each month. */
@@ -324,7 +324,7 @@ function chartHtml(c) {
       c.linhas
         .map(
           (x) =>
-            `<div class="gl${x.ruim ? " ruim" : ""}"><span class="nm"><b>${esc(x.nome)}</b>${x.detalhe ? `<small>${esc(x.detalhe)}</small>` : ""}</span><span class="v">${esc(x.texto)}</span><span class="bar"><i style="width:${share(x.valor, max)}%;background:${x.ruim ? "var(--late)" : x.cor ? corDe(x.cor) : "var(--a)"}"></i></span></div>`,
+            `<div class="gl${x.ruim ? " ruim" : ""}"><span class="nm"><b>${esc(x.nome)}</b>${x.detalhe ? `<small>${esc(x.detalhe)}</small>` : ""}</span><span class="v">${esc(x.texto)}</span><span class="bar"><i style="width:${share(x.valor, max)}%;background:${x.ruim ? "var(--late)" : x.cor ? colorOf(x.cor) : "var(--a)"}"></i></span></div>`,
         )
         .join("") + (c.mais ? `<p class="gpe">e mais <b>${c.mais}</b></p>` : "");
   }
@@ -338,15 +338,15 @@ function chartHtml(c) {
 const ZAP = [[13, 2], [3, 14], [12, 14], [11, 22], [21, 10], [12, 10]];
 
 /** The icon of the app (the notebook sheet with the rings, the lines and the clock), in the color of the app. */
-const ICON = (cor) => `<svg class="ic" viewBox="0 0 32 32" aria-hidden="true">
-<path d="M10 3h15a4 4 0 0 1 4 4v16.5L22.5 30H10a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z" fill="${cor}"/>
+const ICON = (color) => `<svg class="ic" viewBox="0 0 32 32" aria-hidden="true">
+<path d="M10 3h15a4 4 0 0 1 4 4v16.5L22.5 30H10a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z" fill="${color}"/>
 <path d="M22.5 30v-4.6a1.9 1.9 0 0 1 1.9-1.9H29z" fill="#000" fill-opacity=".28"/>
 <path d="M12 10h11M12 14.5h8M12 19h4" stroke="#1a1210" stroke-width="2.2" stroke-linecap="round"/>
-<circle cx="21" cy="20" r="4.2" fill="#1a1210"/><path d="M21 17.9v2.3l1.5 1" fill="none" stroke="${cor}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="21" cy="20" r="4.2" fill="#1a1210"/><path d="M21 17.9v2.3l1.5 1" fill="none" stroke="${color}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M3.2 8H9M3.2 13H9M3.2 18H9M3.2 23H9" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>`;
 
 /** Baixar PDF from the frame of the app in Home Assistant (the same as the ResolvIA's): a link on the top page. */
-export const BAIXAR =
+export const DOWNLOAD =
   "try{var d=window.top.document,a=d.createElement('a');a.href=this.href;a.download=this.getAttribute('download')||'';a.target='_blank';a.style.display='none';" +
   "d.body.appendChild(a);a.dispatchEvent(new MouseEvent('click'));d.body.removeChild(a);var b=this.querySelector('span')||this;b.textContent='Baixando…';" +
   "setTimeout(function(){b.textContent='Baixar PDF'},4000);return false}catch(e){return true}";
@@ -355,8 +355,8 @@ export const BAIXAR =
  * The emojis of the PDF. The page draws each emoji the server has no picture of (48 × 48, with transparency) and sends them (relatorio/emojis);
  * Baixar PDF waits for that (at most 4 seconds). Nothing of the notes goes: only how this device draws each emoji.
  */
-export const emojiScript = (faltam) =>
-  `(function(){var f=${JSON.stringify(faltam.slice(0, 150)).replace(/</g, "\\u003c")},a=document.querySelector('a.pdf'),S=48;` +
+export const emojiScript = (stillMissing) =>
+  `(function(){var f=${JSON.stringify(stillMissing.slice(0, 150)).replace(/</g, "\\u003c")},a=document.querySelector('a.pdf'),S=48;` +
   "function fim(){if(a)a.style.pointerEvents=''}try{if(a)a.style.pointerEvents='none';setTimeout(fim,4000);" +
   "var c=document.createElement('canvas');c.width=c.height=S;var x=c.getContext('2d',{willReadFrequently:true}),g={},n=0;" +
   "f.forEach(function(e){x.clearRect(0,0,S,S);x.font='38px \"Noto Color Emoji\",\"Apple Color Emoji\",\"Segoe UI Emoji\",\"Twemoji Mozilla\",sans-serif';" +
@@ -366,7 +366,7 @@ export const emojiScript = (faltam) =>
   "}catch(e){fim()}})();";
 
 /** The mark of CorrerIA Code (as in Mais › Sobre). */
-const MARCA = `<footer class="marca"><span class="raio" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M${ZAP.map((p) => p.join(" ")).join("L")}Z"/></svg></span>` +
+const BRAND = `<footer class="marca"><span class="raio" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M${ZAP.map((p) => p.join(" ")).join("L")}Z"/></svg></span>` +
   `<span><b class="nome">Correr<i>IA</i> Code</b><small>desenvolvimento de softwares</small></span></footer>`;
 
 // The choice of the page is kept for the next time (the app opens the report with it): memoria.relatorio
@@ -403,10 +403,10 @@ const query = (rep, extra = {}) => {
  * Dentro do app, o Relatório tem a letra do app, pelo nome com que ele a carrega (o frontend/src/core/fonts.js: com o nome da página, os títulos e
  * os números saíam na letra larga do sistema), e o texto e os cinzas dele.
  */
-const letraDoApp = (css) => css.replaceAll('"Barlow Condensed",Barlow', '"MM Barlow Condensed","MM Barlow"').replaceAll(" Barlow,sans-serif", ' "MM Barlow",sans-serif');
+const appFont = (css) => css.replaceAll('"Barlow Condensed",Barlow', '"MM Barlow Condensed","MM Barlow"').replaceAll(" Barlow,sans-serif", ' "MM Barlow",sans-serif');
 const DO_APP = "--bg:var(--rv-bg);--card:var(--rv-surface);--fg:var(--rv-text);--mut:var(--rv-muted);--linha:var(--rv-line);--borda:var(--rv-line-strong);--late:var(--rv-late);--at:var(--rv-accent-ink)";
 /** O fundo das barras e dos dias sem escrita: o texto bem claro, como nos Gráficos do app (era um azulado). */
-const FUNDO = "--linha2:color-mix(in srgb,var(--fg) 8%,transparent)";
+const BACKGROUND = "--linha2:color-mix(in srgb,var(--fg) 8%,transparent)";
 
 /**
  * The look of the report (the header, the charts, the blocks and the mark), the same on the page and on the screen of the app (the report is a
@@ -484,9 +484,9 @@ h2 > span:first-child{display:inline-flex;align-items:center;gap:10px}
  * The page (HTML). tema: "claro" | "escuro" (the one of the app; none: the one of the device); cor: the color of the
  * app (#rrggbb). On paper it is always light.
  */
-export function reportHtml(rep, { tema = null, cor = DEFAULT_COLOR, faltam = [], parte = false } = {}) {
-  const accent = okColor(cor);
-  const attr = tema === "claro" ? ' data-theme="light"' : tema === "escuro" ? ' data-theme="dark"' : "";
+export function reportHtml(rep, { tema: themeName = null, cor: color = DEFAULT_COLOR, faltam: stillMissing = [], parte: part = false } = {}) {
+  const accent = okColor(color);
+  const attr = themeName === "claro" ? ' data-theme="light"' : themeName === "escuro" ? ' data-theme="dark"' : "";
   const pdfHref = `relatorio.pdf?${query(rep, { cor: accent })}`;
   const catSel = rep.categories.length
     ? `<select name="categoria" aria-label="Categoria" onchange="${CHOOSE}"><option value=""${rep.cat ? "" : " selected"}>Todas as categorias</option>` +
@@ -510,19 +510,19 @@ export function reportHtml(rep, { tema = null, cor = DEFAULT_COLOR, faltam = [],
     const sub = sectionMeta(s);
     return `<section class="bloco" style="--b:${s.color}"><h2><span><span class="hic">${svg("notebook")}</span>${esc(s.name)}</span><small>${esc(sub)}</small></h2>${s.pages.length ? s.pages.map(page).join("") : `<p class="vazio">Nenhuma folha escrita neste bloco.</p>`}</section>`;
   };
-  const claro = `--bg:var(--ha-bg-light,#fafafa);--card:var(--ha-card-light,#fff);--fg:#141a22;--mut:#5b6573;--linha:#e3e7ec;${FUNDO};--borda:#d6dbe2;--g2:#aab3bd;--late:#d92d20;--at:${tintaDe(accent)}`;
-  const escuro = `--bg:var(--ha-bg-dark,#111111);--card:var(--ha-card-dark,#1c1c1c);--fg:#e8edf3;--mut:#9aa6b4;--linha:#2a3340;${FUNDO};--borda:#334051;--g2:#66727f;--late:#ff6b5e;--at:var(--a)`;
+  const light = `--bg:var(--ha-bg-light,#fafafa);--card:var(--ha-card-light,#fff);--fg:#141a22;--mut:#5b6573;--linha:#e3e7ec;${BACKGROUND};--borda:#d6dbe2;--g2:#aab3bd;--late:#d92d20;--at:${inkOf(accent)}`;
+  const darkTone = `--bg:var(--ha-bg-dark,#111111);--card:var(--ha-card-dark,#1c1c1c);--fg:#e8edf3;--mut:#9aa6b4;--linha:#2a3340;${BACKGROUND};--borda:#334051;--g2:#66727f;--late:#ff6b5e;--at:var(--a)`;
   // Dentro do app, o título fica só no alto da tela (saía escrito duas vezes); na página e no PDF, no cabeçalho
-  const conteudo = `<header class="cab">${ICON(accent)}<div><div class="app"><span class="wm">Memor<b>IA</b></span> · anotações</div>${parte ? "" : "<h1>Relatório</h1>"}<p>${esc(countText(rep))} · ${whenGenerated(rep.at)}</p></div></header>
-${partes(rep)
-  .map((p) => (p.numeros ? numerosHtml(p.numeros) : p.graficos ? `<div class="graficos">${p.graficos.map(chartHtml).join("")}</div>` : p.blocos ? p.blocos.map(section).join("") : `<p class="vazio">${p.frase}</p>`))
+  const content = `<header class="cab">${ICON(accent)}<div><div class="app"><span class="wm">Memor<b>IA</b></span> · anotações</div>${part ? "" : "<h1>Relatório</h1>"}<p>${esc(countText(rep))} · ${whenGenerated(rep.at)}</p></div></header>
+${parts(rep)
+  .map((p) => (p.numeros ? numbersHtml(p.numeros) : p.graficos ? `<div class="graficos">${p.graficos.map(chartHtml).join("")}</div>` : p.blocos ? p.blocos.map(section).join("") : `<p class="vazio">${p.frase}</p>`))
   .join("\n")}
-${MARCA}`;
+${BRAND}`;
   // The part that goes inside the screen of the app (in a shadow root: its look stays its own), in the theme of the app; the app draws the top of
   // the screen, the choices (from data-escolhas) and Baixar PDF, and draws the emojis the PDF has not (data-faltam), as the page did
-  if (parte) {
-    const ink = tema === "escuro" ? { ...FORMAT_INK, ...FORMAT_INK_DARK } : FORMAT_INK;
-    const escolhas = {
+  if (part) {
+    const ink = themeName === "escuro" ? { ...FORMAT_INK, ...FORMAT_INK_DARK } : FORMAT_INK;
+    const choices = {
       categorias: rep.categories.map((c) => ({ id: c.id, nome: c.name })),
       sem: !!rep.hasNone,
       categoria: rep.cat || "",
@@ -530,12 +530,12 @@ ${MARCA}`;
       bloco: rep.block || "",
       pdf: pdfName(rep),
     };
-    return `<style>:host{display:block;--a:${accent};${tema === "escuro" ? escuro : claro};${DO_APP};color:var(--fg);font:15px/1.45 "MM Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    return `<style>:host{display:block;--a:${accent};${themeName === "escuro" ? darkTone : light};${DO_APP};color:var(--fg);font:15px/1.45 "MM Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box}
 main{display:block}
-${letraDoApp(CSS_A)}
+${appFont(CSS_A)}
 ${Object.keys(ink).map((c) => `.fc-${c}{color:${ink[c]}}`).join("")}
-${letraDoApp(CSS_B)}</style><div class="relatorio" data-escolhas="${esc(JSON.stringify(escolhas))}" data-faltam="${esc(JSON.stringify((faltam || []).slice(0, 150)))}">${conteudo}</div>`;
+${appFont(CSS_B)}</style><div class="relatorio" data-escolhas="${esc(JSON.stringify(choices))}" data-faltam="${esc(JSON.stringify((stillMissing || []).slice(0, 150)))}">${content}</div>`;
   }
   return `<!doctype html><html lang="pt-BR"${attr}><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -545,9 +545,9 @@ ${letraDoApp(CSS_B)}</style><div class="relatorio" data-escolhas="${esc(JSON.str
 @font-face{font-family:Barlow;font-weight:400;src:url(fonts/barlow-400.woff2) format("woff2")}
 @font-face{font-family:Barlow;font-weight:600;src:url(fonts/barlow-600.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-weight:700;src:url(fonts/barlow-condensed-700.woff2) format("woff2")}
-:root{--a:${accent};${claro};color-scheme:light}
-:root[data-theme="dark"]{${escuro};color-scheme:dark}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){${escuro};color-scheme:dark}}
+:root{--a:${accent};${light};color-scheme:light}
+:root[data-theme="dark"]{${darkTone};color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){${darkTone};color-scheme:dark}}
 *{box-sizing:border-box}
 /* 1.70.2 (o PADROES.md, «Rolagem fina»): no computador, a rolagem fina, sem as setas, na cor do texto bem clara; no celular, a do aparelho */
 @media (hover:hover) and (pointer:fine){*::-webkit-scrollbar{width:10px;height:10px}*::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:transparent}*::-webkit-scrollbar-thumb{background:color-mix(in srgb,currentColor 22%,transparent);border:3px solid transparent;border-radius:99px;background-clip:padding-box}*::-webkit-scrollbar-button{display:none}@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,currentColor 25%,transparent) transparent}}}
@@ -565,14 +565,14 @@ ${Object.keys(FORMAT_INK_DARK).map((c) => `:root[data-theme="dark"] .fc-${c}{col
 @media (prefers-color-scheme:dark){${Object.keys(FORMAT_INK_DARK).map((c) => `:root:not([data-theme="light"]) .fc-${c}{color:${FORMAT_INK_DARK[c]}}`).join("")}}
 @media print{${Object.keys(FORMAT_INK).map((c) => `:root .fc-${c},:root[data-theme] .fc-${c},:root:not([data-theme="light"]) .fc-${c}{color:${FORMAT_INK[c]}}`).join("")}}
 ${CSS_B}
-@media print{:root,:root[data-theme],:root:not([data-theme="light"]){${claro};--bg:#fff;color-scheme:light} .barra{display:none} body{padding:0} .folha,.marca{break-inside:avoid-page} .cab,section{border-color:#d6dbe2} .raio{box-shadow:none}}
+@media print{:root,:root[data-theme],:root:not([data-theme="light"]){${light};--bg:#fff;color-scheme:light} .barra{display:none} body{padding:0} .folha,.marca{break-inside:avoid-page} .cab,section{border-color:#d6dbe2} .raio{box-shadow:none}}
 </style><script src="select-sheet.js"></script><script src="ha-theme.js"></script></head><body><main>
 <div class="barra">
 ${catSel}${blockSel}
-<a href="./" onclick="if(history.length>1){history.back();return false}">${svg("chevron-left")}<span>Voltar</span></a><a class="pdf" href="${esc(pdfHref)}" download="${esc(pdfName(rep))}" onclick="${BAIXAR}">${svg("download")}<span>Baixar PDF</span></a>
+<a href="./" onclick="if(history.length>1){history.back();return false}">${svg("chevron-left")}<span>Voltar</span></a><a class="pdf" href="${esc(pdfHref)}" download="${esc(pdfName(rep))}" onclick="${DOWNLOAD}">${svg("download")}<span>Baixar PDF</span></a>
 </div>
-${conteudo}
-</main>${faltam && faltam.length ? `<script>${emojiScript(faltam)}</script>` : ""}</body></html>`;
+${content}
+</main>${stillMissing && stillMissing.length ? `<script>${emojiScript(stillMissing)}</script>` : ""}</body></html>`;
 }
 
 // ------------------------------------------------------------------ the PDF
@@ -595,9 +595,9 @@ function tiltedSquare(cx, cy, s, r, deg) {
 const circle = (cx, cy, r, k = 20) => Array.from({ length: k }, (_, i) => [cx + r * Math.cos((i * 2 * Math.PI) / k), cy + r * Math.sin((i * 2 * Math.PI) / k)]);
 
 /** The report as a PDF (A4, always light). cor: the color of the app; foto(id) -> {w, h, cores, data} (data/photos.js) or null. */
-export function reportPdf(rep, { cor = DEFAULT_COLOR, emojis = null, foto = () => null } = {}) {
-  const A = okColor(cor);
-  const AT = tintaDe(A);
+export function reportPdf(rep, { cor: color = DEFAULT_COLOR, emojis = null, foto: photo = () => null } = {}) {
+  const A = okColor(color);
+  const AT = inkOf(A);
   const C = { fg: "#141a22", mut: "#5b6573", line: "#e3e7ec", line2: mixWhite("#141a22", 0.08), card: "#f6f7f9", late: "#d92d20" };
   const pdf = new Pdf({ title: "Relatório · MemorIA", producer: "MemorIA" });
   // Emojis: Map(emoji -> {w, h, rgba}), the pictures the screen sent; each one used gets a character of its own
@@ -654,15 +654,15 @@ export function reportPdf(rep, { cor = DEFAULT_COLOR, emojis = null, foto = () =
   };
 
   // the numbers (the ones of Mais › Gráficos), each one with the icon in a square, the bad one in red
-  const drawNumeros = (numeros) => {
+  const drawNumbers = (numbers) => {
     if (y + 70 > BOTTOM) newPage();
     const gap = 10;
-    const tw = (W - gap * (numeros.length - 1)) / numeros.length;
-    numeros.forEach((n, i) => {
+    const tw = (W - gap * (numbers.length - 1)) / numbers.length;
+    numbers.forEach((n, i) => {
       const x = M + i * (tw + gap);
-      const cor = n.ruim ? C.late : A;
+      const color = n.ruim ? C.late : A;
       pdf.rect(x, y, tw, 70, { stroke: C.line, r: 8 });
-      pdf.iconBox(x + 10, y + 9, 17, IC[n.ic], { color: cor, fill: mixWhite(cor, 0.16) });
+      pdf.iconBox(x + 10, y + 9, 17, IC[n.ic], { color: color, fill: mixWhite(color, 0.16) });
       pdf.begin("P");
       pdf.text(x + 33, y + 21, n.titulo, { size: 9, color: C.mut });
       pdf.text(x + 12, y + 48, n.valor, { size: 18, bold: true, color: n.ruim ? C.late : C.fg });
@@ -677,13 +677,13 @@ export function reportPdf(rep, { cor = DEFAULT_COLOR, emojis = null, foto = () =
   const CEL = 9.5;
   const cw = (W - 12) / 2;
   // the line under the title and the empty text: whole, in up to 2 lines (nothing cut)
-  const subDe = (c) => (c.sub ? wrap(c.sub, cw - 24, 8.5, c.sinal === "ruim").slice(0, 2) : []);
-  const vazioDe = (c) => wrap(c.vazio, cw - 24, 9.5).slice(0, 2);
+  const subOf = (c) => (c.sub ? wrap(c.sub, cw - 24, 8.5, c.sinal === "ruim").slice(0, 2) : []);
+  const emptyOf = (c) => wrap(c.vazio, cw - 24, 9.5).slice(0, 2);
   const chartH = (c) => {
-    const top = 34 + (c.sub ? 3 + 11 * subDe(c).length : 0);
+    const top = 34 + (c.sub ? 3 + 11 * subOf(c).length : 0);
     if (c.tipo === "calendario") return top + 7 * (CEL + 2) + 8;
     if (c.tipo === "colunas") return top + 92;
-    return top + (c.linhas.length ? c.linhas.length * ROW + (c.mais ? 14 : 0) : 6 + 12 * vazioDe(c).length) + 4;
+    return top + (c.linhas.length ? c.linhas.length * ROW + (c.mais ? 14 : 0) : 6 + 12 * emptyOf(c).length) + 4;
   };
   const drawChart = (c, x, top, w, hh) => {
     pdf.rect(x, top, w, hh, { stroke: C.line, r: 8 });
@@ -695,7 +695,7 @@ export function reportPdf(rep, { cor = DEFAULT_COLOR, emojis = null, foto = () =
     let cy = top + 30;
     if (c.sub) {
       pdf.begin("P");
-      for (const s of subDe(c)) {
+      for (const s of subOf(c)) {
         pdf.text(ix, cy + 8, s, { size: 8.5, bold: c.sinal === "ruim", color: c.sinal === "ruim" ? C.late : C.mut });
         cy += 11;
       }
@@ -703,10 +703,10 @@ export function reportPdf(rep, { cor = DEFAULT_COLOR, emojis = null, foto = () =
       cy += 3;
     }
     if (c.tipo === "calendario") {
-      const tons = [C.line2, mixWhite(A, 0.3), mixWhite(A, 0.55), mixWhite(A, 0.8), A];
-      const dias = c.semanas.flat().filter(Boolean);
-      const alt = `Um quadrado por dia: ${dias.filter((d) => d.n).length} de ${dias.length} dias com folhas escritas, ${dias.reduce((n, d) => n + d.n, 0)} no total`;
-      pdf.tag("Figure", { alt }, () => c.semanas.forEach((col, wk) => col.forEach((d, k) => d && pdf.rect(ix + wk * (CEL + 2), cy + 4 + k * (CEL + 2), CEL, CEL, { fill: tons[nivelDia(d.n)], r: 2 }))));
+      const tones = [C.line2, mixWhite(A, 0.3), mixWhite(A, 0.55), mixWhite(A, 0.8), A];
+      const days = c.semanas.flat().filter(Boolean);
+      const alt = `Um quadrado por dia: ${days.filter((d) => d.n).length} de ${days.length} dias com folhas escritas, ${days.reduce((n, d) => n + d.n, 0)} no total`;
+      pdf.tag("Figure", { alt }, () => c.semanas.forEach((col, wk) => col.forEach((d, k) => d && pdf.rect(ix + wk * (CEL + 2), cy + 4 + k * (CEL + 2), CEL, CEL, { fill: tones[dayLevel(d.n)], r: 2 }))));
       return;
     }
     if (c.tipo === "colunas") {
@@ -725,7 +725,7 @@ export function reportPdf(rep, { cor = DEFAULT_COLOR, emojis = null, foto = () =
       return;
     }
     if (!c.linhas.length) {
-      pdf.tag("P", () => vazioDe(c).forEach((s, k) => pdf.text(ix, cy + 10 + 12 * k, s, { size: 9.5, color: C.mut })));
+      pdf.tag("P", () => emptyOf(c).forEach((s, k) => pdf.text(ix, cy + 10 + 12 * k, s, { size: 9.5, color: C.mut })));
       return;
     }
     const max = Math.max(1, ...c.linhas.map((l) => l.valor));
@@ -733,12 +733,12 @@ export function reportPdf(rep, { cor = DEFAULT_COLOR, emojis = null, foto = () =
     for (const l of c.linhas) {
       pdf.begin("LI").begin("LBody");
       const vw = textWidth(l.texto, 11, true) + 8;
-      const nome = wrap(l.nome, iw - vw, 10)[0] || "";
-      pdf.text(ix, cy + 10, nome, { size: 10, color: C.fg });
-      if (l.detalhe) pdf.text(ix + textWidth(nome, 10) + 6, cy + 10, wrap(l.detalhe, Math.max(20, iw - vw - textWidth(nome, 10) - 6), 8)[0] || "", { size: 8, color: C.mut });
+      const name = wrap(l.nome, iw - vw, 10)[0] || "";
+      pdf.text(ix, cy + 10, name, { size: 10, color: C.fg });
+      if (l.detalhe) pdf.text(ix + textWidth(name, 10) + 6, cy + 10, wrap(l.detalhe, Math.max(20, iw - vw - textWidth(name, 10) - 6), 8)[0] || "", { size: 8, color: C.mut });
       pdf.text(ix + iw, cy + 10, l.texto, { size: 11, bold: true, color: l.ruim ? C.late : C.fg, align: "right" });
       pdf.rect(ix, cy + 15, iw, 4, { fill: C.line2, r: 2 });
-      pdf.rect(ix, cy + 15, Math.max(2, (iw * share(l.valor, max)) / 100), 4, { fill: l.ruim ? C.late : l.cor ? corDe(l.cor) : A, r: 2 });
+      pdf.rect(ix, cy + 15, Math.max(2, (iw * share(l.valor, max)) / 100), 4, { fill: l.ruim ? C.late : l.cor ? colorOf(l.cor) : A, r: 2 });
       pdf.end().end();
       cy += ROW;
     }
@@ -759,8 +759,8 @@ export function reportPdf(rep, { cor = DEFAULT_COLOR, emojis = null, foto = () =
   const sectionHead = (s, cont = false) => {
     const meta = sectionMeta(s);
     const title = `${withEmoji(s.name, emo)}${cont ? " (continuação)" : ""}`;
-    const cor = okColor(s.color, A); // the notebook of the block in its color, as on the screen
-    pdf.iconBox(M, y + 1, 19, IC.notebook, { color: cor, fill: mixWhite(cor, 0.16) });
+    const color = okColor(s.color, A); // the notebook of the block in its color, as on the screen
+    pdf.iconBox(M, y + 1, 19, IC.notebook, { color: color, fill: mixWhite(color, 0.16) });
     pdf.text(M + 26, y + 14, title, { size: 14, bold: true, color: C.fg, tag: "H2" });
     const room = W - 26 - textWidth(title, 14, true) - 16;
     const metaLine = wrap(meta, Math.max(80, room), 9)[0] || "";
@@ -769,7 +769,7 @@ export function reportPdf(rep, { cor = DEFAULT_COLOR, emojis = null, foto = () =
     y += 30;
   };
 
-  const drawBloco = (s) => {
+  const drawBlock = (s) => {
     if (y + 70 > BOTTOM) newPage();
     sectionHead(s);
     if (!s.pages.length) {
@@ -783,14 +783,14 @@ export function reportPdf(rep, { cor = DEFAULT_COLOR, emojis = null, foto = () =
       const title = wrapRuns(lineRuns(p.title, emo), W, 11.5, true);
       const lineH = (ln, h) => (ln.some((r) => r.big) ? h + 3 : h);
       // a folha que continua na outra página: o título de novo é só para os olhos
-      const segue = () => {
+      const follows = () => {
         newPage();
         pdf.artifact(() => sectionHead(s, true));
       };
       const draw = (ln, base, h) => {
         for (const r of ln) pdf.text(M + r.x, y + base + (lineH(ln, h) - h), r.text, { size: r.size, bold: r.bold, color: FORMAT_INK[r.color] || C.fg });
       };
-      if (y + 16 + title.reduce((n, ln) => n + lineH(ln, 15), 0) + 14 > BOTTOM) segue();
+      if (y + 16 + title.reduce((n, ln) => n + lineH(ln, 15), 0) + 14 > BOTTOM) follows();
       pdf.text(M, y + 10, meta, { size: 8.5, color: C.mut });
       y += 14;
       pdf.begin("H3");
@@ -801,27 +801,27 @@ export function reportPdf(rep, { cor = DEFAULT_COLOR, emojis = null, foto = () =
       pdf.end();
       for (const raw of p.body) {
         const lines = raw.trim() ? wrapRuns(lineRuns(raw, emo), W, 10.5) : [];
-        const fts = fotosDe(raw).map((id) => [id, foto(id)]).filter(([, f]) => f);
+        const fts = photosOf(raw).map((id) => [id, photo(id)]).filter(([, f]) => f);
         if (!lines.length && !fts.length) y += 8; // a blank line of the sheet
         pdf.begin("P");
         for (const ln of lines) {
-          if (y + lineH(ln, 14) > BOTTOM) segue();
+          if (y + lineH(ln, 14) > BOTTOM) follows();
           draw(ln, 11, 14);
           y += lineH(ln, 14);
         }
         pdf.end();
         // As fotos da linha, até 3 lado a lado, inteiras e da mesma altura
         for (let k = 0; k < fts.length; k += 3) {
-          const fila = fts.slice(k, k + 3);
-          const alta = Math.min(230, (W - 8 * (fila.length - 1)) / fila.reduce((n, [, f]) => n + f.w / f.h, 0));
-          if (y + alta + 12 > BOTTOM) segue();
+          const queue = fts.slice(k, k + 3);
+          const high = Math.min(230, (W - 8 * (queue.length - 1)) / queue.reduce((n, [, f]) => n + f.w / f.h, 0));
+          if (y + high + 12 > BOTTOM) follows();
           let x = M;
-          for (const [id, f] of fila) {
-            const larg = (alta * f.w) / f.h;
-            pdf.tag("Figure", { alt: `Foto da folha ${p.n}` }, () => pdf.jpeg(x, y + 6, larg, alta, id, f));
-            x += larg + 8;
+          for (const [id, f] of queue) {
+            const wid = (high * f.w) / f.h;
+            pdf.tag("Figure", { alt: `Foto da folha ${p.n}` }, () => pdf.jpeg(x, y + 6, wid, high, id, f));
+            x += wid + 8;
           }
-          y += alta + 12;
+          y += high + 12;
         }
       }
       y += 8;
@@ -834,10 +834,10 @@ export function reportPdf(rep, { cor = DEFAULT_COLOR, emojis = null, foto = () =
   };
 
   // Na Ordem dos cartões, como na tela
-  for (const p of partes(rep)) {
-    if (p.numeros) drawNumeros(p.numeros);
+  for (const p of parts(rep)) {
+    if (p.numeros) drawNumbers(p.numeros);
     else if (p.graficos) drawCharts(p.graficos);
-    else if (p.blocos) p.blocos.forEach(drawBloco);
+    else if (p.blocos) p.blocos.forEach(drawBlock);
     else pdf.text(M, y + 10, p.frase, { size: 11, color: C.mut });
   }
 

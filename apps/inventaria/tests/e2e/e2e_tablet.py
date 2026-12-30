@@ -1,16 +1,16 @@
 """Todas as telas e janelas no tablet, em pé (820 × 1100) e deitado (1100 × 820): nada passa da largura, os botões do
 alto aparecem inteiros e alinhados, a barra de abas embaixo em pé e a barra lateral deitado, as abas de Mais com os
 ícones, e cada janela no lugar dela (centralizada, a ficha à direita, o visualizador com o painel ao lado ou embaixo)."""
-from e2e_lib import SIZES, adicionar, main
+from e2e_lib import SIZES, add, main
 
 SIZES.setdefault("tablet-deitado", (1100, 820, True))  # só neste teste; o e2e_lib já tem o tablet em pé ("tablet")
 
 PAGES = ["#/", "#/buscar", "#/comodos", "#/c/sala", "#/relatorio", "#/mais", "#/graficos", "#/pesquisas", "#/categorias", "#/config", "#/config/dados", "#/config/aparencia", "#/config/opcoes", "#/sobre"]
 # (nome, endereço, como abrir, o que aparece, tipo da janela)
 DIALOGS = [
-    ("item-novo", "#/c/escritorio", adicionar, "#f-name", "modal"),
+    ("item-novo", "#/c/escritorio", add, "#f-name", "modal"),
     ("ficha", "#/i/sal-001", None, "dialog.sheet h1", "sheet"),
-    ("catalogar", "#/c/quarto", lambda pg: adicionar(pg, "catalog"), '[data-ct="upload"]', "wide"),
+    ("catalogar", "#/c/quarto", lambda pg: add(pg, "catalog"), '[data-ct="upload"]', "wide"),
     ("falar", "#/", ".mic-top", ".voice", "falar"),  # O Falar até 440 px, no meio
     ("versoes", "#/config/dados", '[data-act="versions"]', "dialog .dlg-b", "narrow"),
     ("mover", "#/i/sal-002", 'dialog.sheet [data-act="item-move"]', "#mv-room", "narrow"),

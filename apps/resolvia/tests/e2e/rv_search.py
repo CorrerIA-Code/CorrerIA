@@ -14,15 +14,15 @@ APP_PORT = _os.environ.get("E2E_APP_PORT", "8099")
 TZ = "America/Sao_Paulo"
 DATA, SHARE = f"{SP}/rvs-data", f"{SP}/rvs-share"
 for d in (DATA, SHARE): shutil.rmtree(d, ignore_errors=True)
-with open(f"{SP}/rvs_fake.log", "w") as saida:
-    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, TZ=TZ), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rvs_fake.log", "w") as exit_:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, TZ=TZ), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-with open(f"{SP}/rvs_app.log", "w") as saida:
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, RESOLVIA_DEV="1", RESOLVIA_DEV_USER_NAME="Beto Teste", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rvs_app.log", "w") as exit_:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, RESOLVIA_DEV="1", RESOLVIA_DEV_USER_NAME="Beto Teste", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.0)
 URL = f"http://127.0.0.1:{APP_PORT}/"
-LISTAS = URL + "?aba=listas"  # The app opens on Sugestões; these checks start on Listas
-CASA, SHOP = "todo.casa", "todo.notas_da_assistente_shopping_list"
+ALL_LISTS = URL + "?aba=listas"  # The app opens on Sugestões; these checks start on Listas
+HOME, SHOP = "todo.casa", "todo.notas_da_assistente_shopping_list"
 passed, failed = 0, []
 def check(c, label):
     global passed
@@ -104,11 +104,11 @@ async def main():
         check(await pg.locator(".sheet h3").inner_text() == "Editar item" and await pg.locator(".sheet textarea").first.input_value() == "Trocar filtro do ar", "a result opens the item")
         await pg.locator(".sheet textarea").first.fill("Trocar filtro do ar-condicionado")
         await pg.locator(".sheet .btn.primary").click(); await pg.wait_for_timeout(700)
-        check(await item(CASA, "Trocar filtro do ar-condicionado"), "edited in Home Assistant")
+        check(await item(HOME, "Trocar filtro do ar-condicionado"), "edited in Home Assistant")
         check(await hits() == ["Trocar filtro do ar-condicionado"] and await box.input_value() == "filtro", "the result follows, the search stays")
         # complete from a result
         await pg.locator(".page .item", has_text="Trocar filtro").locator(".check").click(); await pg.wait_for_timeout(500)
-        check((await item(CASA, "Trocar filtro do ar-condicionado"))["status"] == "completed", "completed from the result")
+        check((await item(HOME, "Trocar filtro do ar-condicionado"))["status"] == "completed", "completed from the result")
         check((await pg.locator(".toast span").inner_text()).startswith("Concluído: Trocar filtro"), "with the toast")
         await pg.wait_for_timeout(1500)
         check("Nada com esse nome. Tente outra palavra." in await pg.locator(".page").inner_text(), "done: it leaves the results (Incluir concluídos is off)")
@@ -122,8 +122,8 @@ async def main():
         # everyone; the choice stays on the device
         await search("")
         check(await pg.locator(".who-filter").count() == 0, "no list with a person: no De quem é")
-        for eid, quem in ((CASA, "Ana"), (SHOP, "Beto")):
-            await ws({"type": "resolvia/prefs/set_list", "entity_id": eid, "prefs": {"owner": quem}})
+        for eid, person in ((HOME, "Ana"), (SHOP, "Beto")):
+            await ws({"type": "resolvia/prefs/set_list", "entity_id": eid, "prefs": {"owner": person}})
         await pg.goto(URL); await pg.wait_for_timeout(1300)
         await pg.locator(".tab", has_text="Tarefas").click(); await pg.wait_for_timeout(400)
         # De quem é is an option (Opções › Exibição, off until turned on): off, no filter, even with a list of a person
@@ -135,15 +135,15 @@ async def main():
         check([t.strip() for t in await who.all_inner_texts()] == ["Todos", "Ana", "Beto"] and (await pg.locator(".who-filter .pick.on").inner_text()).strip() == "Beto"
               and await pg.locator("#incluir-quem svg.lbl-ic").count() == 1, f"De quem é: Todos and each person, with its icon; 2.69.0: never chosen, it starts on who uses the app ({await who.all_inner_texts()})")
         # No celular, dois por linha e o ímpar do fim na linha toda; na tela larga, todos numa linha, do mesmo tamanho
-        lado = lambda loc: loc.evaluate_all("(bs) => bs.map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.width)]; })")
-        r = await lado(who)
+        side = lambda loc: loc.evaluate_all("(bs) => bs.map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.width)]; })")
+        r = await side(who)
         check(len(r) == 3 and r[0][0] == r[1][0] and r[2][0] > r[0][0] and abs(r[0][1] - r[1][1]) <= 1 and r[2][1] > 1.8 * r[0][1],
               f"De quem é a 412 px: dois na primeira linha, o terceiro na linha toda ({r})")
         await pg.set_viewport_size({"width": 1280, "height": 900}); await pg.wait_for_timeout(500)
-        r = await lado(who)
+        r = await side(who)
         check(len(r) == 3 and len({t for t, _ in r}) == 1 and max(w for _, w in r) - min(w for _, w in r) <= 1,
               f"De quem é a 1280 px: os três na mesma linha, da mesma largura ({r})")
-        r = await lado(pg.locator(".filters[aria-labelledby=incluir] .pick"))
+        r = await side(pg.locator(".filters[aria-labelledby=incluir] .pick"))
         check(len({t for t, _ in r}) == 1 and max(w for _, w in r) - min(w for _, w in r) <= 1, f"Filtros a 1280 px: numa linha só, da mesma largura ({r})")
         await pg.screenshot(path=f"{SP}/shots/rvs-quem-1280.png")
         await pg.set_viewport_size({"width": 412, "height": 892}); await pg.wait_for_timeout(500)
@@ -179,30 +179,30 @@ async def main():
         k = await pc.new_page()
         k.on("pageerror", lambda e: errs.append(str(e)))
         await k.goto(URL + "?aba=buscar"); await k.wait_for_timeout(1300)
-        onde = lambda: k.evaluate("""() => { let a = document.activeElement;
+        where = lambda: k.evaluate("""() => { let a = document.activeElement;
           while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement;
           const it = a.closest('.item');
           return [a.matches('input[data-q="buscar"]') ? 'busca' : a.classList[0] || a.localName, it ? it.querySelector('.it-text').innerText : '']; }""")
-        async def aperta(*teclas):
-            for t in teclas: await k.keyboard.press(t); await k.wait_for_timeout(60)
-            return await onde()
+        async def squeeze(*key_names):
+            for t in key_names: await k.keyboard.press(t); await k.wait_for_timeout(60)
+            return await where()
         await k.locator(".who-filter .pick", has_text="Todos").click(); await k.wait_for_timeout(200)
         await k.locator("input[data-q='buscar']").fill("luz"); await k.wait_for_timeout(300)
-        nomes = await k.locator(".page .panel.items .item .it-text").all_inner_texts()
-        check(await aperta("ArrowDown") == ["it-text", nomes[0]] and await aperta("ArrowDown") == ["it-text", nomes[1]], f"da busca, a seta para baixo passa pelos resultados, também de uma lista para a outra ({nomes})")
-        check((await aperta("ArrowLeft"))[0] == "check" and await aperta("ArrowRight") == ["it-text", nomes[1]], "para o lado, o círculo de resolver da mesma tarefa, e de volta")
+        names = await k.locator(".page .panel.items .item .it-text").all_inner_texts()
+        check(await squeeze("ArrowDown") == ["it-text", names[0]] and await squeeze("ArrowDown") == ["it-text", names[1]], f"da busca, a seta para baixo passa pelos resultados, também de uma lista para a outra ({names})")
+        check((await squeeze("ArrowLeft"))[0] == "check" and await squeeze("ArrowRight") == ["it-text", names[1]], "para o lado, o círculo de resolver da mesma tarefa, e de volta")
         await k.screenshot(path=f"{SP}/shots/rvs-setas.png")
-        check(await aperta("ArrowUp", "ArrowUp") == ["busca", ""], "para cima no primeiro, a busca")
-        depois = await aperta("Tab")
-        check(depois[1] == "" and depois[0] != "busca", f"o Tab pula os resultados ({depois})")
+        check(await squeeze("ArrowUp", "ArrowUp") == ["busca", ""], "para cima no primeiro, a busca")
+        after = await squeeze("Tab")
+        check(after[1] == "" and after[0] != "busca", f"o Tab pula os resultados ({after})")
         await k.locator("input[data-q='buscar']").focus()
-        await aperta("ArrowDown", "Enter"); await k.wait_for_timeout(500)
-        check(await k.locator(".sheet").count() == 1 and await k.locator(".sheet textarea").first.input_value() == nomes[0], "o Enter abre a tarefa")
+        await squeeze("ArrowDown", "Enter"); await k.wait_for_timeout(500)
+        check(await k.locator(".sheet").count() == 1 and await k.locator(".sheet textarea").first.input_value() == names[0], "o Enter abre a tarefa")
         await k.keyboard.press("Escape"); await k.wait_for_timeout(500)
         check(await k.locator(".sheet").count() == 0, "o Esc fecha")
         await k.locator(".res-head .text-btn", has_text="Selecionar").click(); await k.wait_for_timeout(300)
         await k.locator("input[data-q='buscar']").focus()
-        await aperta("ArrowDown", " ")
+        await squeeze("ArrowDown", " ")
         check(await k.locator(".item.selecting.picked").count() == 1 and (await k.locator(".res-head .res-n").inner_text()).strip() == "1 selecionado", "no Selecionar, a seta e o Espaço marcam a linha")
         check(not errs, f"no page errors {errs[:3]}")
         await b.close()

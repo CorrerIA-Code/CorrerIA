@@ -18,7 +18,7 @@ def room_code(wanted) -> str:
     return re.sub(r"[^A-Z0-9]", "", unicodedata.normalize("NFKD", str(wanted or "")).encode("ascii", "ignore").decode().upper())[:4]
 
 
-def cat_pedida(body) -> None:
+def requested_cat(body) -> None:
     """A categoria do pedido é um texto (o id): uma lista ou um objeto não vira chave."""
     if isinstance(body, dict) and isinstance(body.get("cat"), (list, dict)):  # um número continua virando Outros
         raise settings.ApiError(400, "Escolha uma categoria que exista.")
@@ -59,57 +59,57 @@ def parse_value(v) -> float | int:
     return int(x) if x.is_integer() else x
 
 
-CAMPOS_SEM_IDS = {"name": "do nome", "details": "dos detalhes", "zone": "da zona", "flag": "da observação", "lentTo": "do Emprestado para"}
+FIELDS_WITHOUT_IDS = {"name": "do nome", "details": "dos detalhes", "zone": "da zona", "flag": "da observação", "lentTo": "do Emprestado para"}
 
 
-def sem_ids(v) -> str:
+def without_ids(v) -> str:
     """O texto sem IMEI, número de série nem telefone (busca.sem_ids)."""
-    return sem_ids_mod.sem_ids(v)[0]
+    return sem_ids_mod.without_ids(v)[0]
 
 
-def lista_e(partes) -> str:
+def list_e(parts) -> str:
     """«o IMEI», «o IMEI e o telefone», «a, b e c», sem repetir."""
-    p = list(dict.fromkeys(partes))
+    p = list(dict.fromkeys(parts))
     return " e ".join(x for x in (", ".join(p[:-1]), p[-1] if p else "") if x)
 
 
-def frase_tirei(saiu, campos=()) -> str:
+def removed_sentence(has_left, fields=()) -> str:
     """«Tirei o IMEI do nome.»; nada saiu: ""."""
-    return f"Tirei {' '.join(x for x in (lista_e(saiu), lista_e(campos)) if x)}." if saiu else ""
+    return f"Tirei {' '.join(x for x in (list_e(has_left), list_e(fields)) if x)}." if has_left else ""
 
 
-def tirar_ids(corpos, antes=None) -> str:
+def remove_ids(bodies, before=None) -> str:
     """
     tira os três dos corpos de itens (no lugar), venham da nota fiscal, da IA, do CorrerIA ou de quem digitou, e devolve a
     frase para a tela. O que já estava gravado igual no item (antes) fica como está: só muda quando a pessoa mexe nele."""
-    saiu, campos = [], []
-    for c in corpos:
-        for k, onde in CAMPOS_SEM_IDS.items():
+    has_left, fields = [], []
+    for c in bodies:
+        for k, where in FIELDS_WITHOUT_IDS.items():
             v = c.get(k)
-            if not isinstance(v, str) or (antes and v.strip() == str(antes.get(k) or "").strip()):
+            if not isinstance(v, str) or (before and v.strip() == str(before.get(k) or "").strip()):
                 continue
-            limpo, tipos = sem_ids_mod.sem_ids(v)
-            if not tipos:
+            cleaned, kinds = sem_ids_mod.without_ids(v)
+            if not kinds:
                 continue
-            if k == "name" and not limpo:
-                raise settings.ApiError(400, f"O nome só tinha {lista_e(tipos)}. Escreva o que é o item.")
-            if k == "lentTo" and not limpo:
-                raise settings.ApiError(400, f"O Emprestado para só tinha {lista_e(tipos)}. Escreva o nome.")
-            c[k] = limpo
-            saiu += tipos
-            campos.append(onde)
-        venda = c.get("sale")  # a observação de uma venda (o contato de quem compra)
-        if isinstance(venda, dict) and not venda.get("at") and str(venda.get("note") or "").strip() != str(((antes or {}).get("sale") or {}).get("note") or "").strip():
-            limpo, tipos = sem_ids_mod.sem_ids(venda.get("note"))
-            if tipos:
-                c["sale"] = dict(venda, note=limpo)
-                saiu += tipos
-                campos.append("da observação")
-    return frase_tirei(saiu, campos)
+            if k == "name" and not cleaned:
+                raise settings.ApiError(400, f"O nome só tinha {list_e(kinds)}. Escreva o que é o item.")
+            if k == "lentTo" and not cleaned:
+                raise settings.ApiError(400, f"O Emprestado para só tinha {list_e(kinds)}. Escreva o nome.")
+            c[k] = cleaned
+            has_left += kinds
+            fields.append(where)
+        sale = c.get("sale")  # a observação de uma venda (o contato de quem compra)
+        if isinstance(sale, dict) and not sale.get("at") and str(sale.get("note") or "").strip() != str(((before or {}).get("sale") or {}).get("note") or "").strip():
+            cleaned, kinds = sem_ids_mod.without_ids(sale.get("note"))
+            if kinds:
+                c["sale"] = dict(sale, note=cleaned)
+                has_left += kinds
+                fields.append("da observação")
+    return removed_sentence(has_left, fields)
 
 
-def inteiro_de(v, menor: int, maior: int) -> int | None:
+def integer_of(v, smaller: int, larger: int) -> int | None:
     """O número inteiro v (7 ou 7.0), se está de menor a maior; None no resto (também em verdadeiro e falso)."""
-    if isinstance(v, bool) or not isinstance(v, (int, float)) or not (menor <= v <= maior) or v != int(v):
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not (smaller <= v <= larger) or v != int(v):
         return None
     return int(v)

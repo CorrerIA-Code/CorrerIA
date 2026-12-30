@@ -6,19 +6,19 @@ from data import store
 import settings
 
 # ---------------------------------------------------------------- O log do andamento (o O que está parado e os indicadores)
-PROG_DIAS = 400
+PROG_DAYS = 400
 
 
-def prog_ler():
+def progress_read():
     """O log do andamento: {versao, dias: {AAAA-MM-DD: {ep: {id: episódios}, pg: {id: páginas}}}}, dos últimos 400 dias."""
     try:
-        p = store.BANCO.ler("andamento")
+        p = store.DATABASE.read("andamento")
     except (OSError, ValueError):
         return {"versao": 1, "dias": {}}
     return p if isinstance(p.get("dias"), dict) else {"versao": 1, "dias": {}}
 
 
-def prog_posicoes(d):
+def progress_positions(d):
     """{id: (situação, posição)}: o episódio em que cada série parou ((temp, ep)) e a página de cada livro."""
     out = {}
     for t in d.get("titulos") or []:
@@ -29,19 +29,19 @@ def prog_posicoes(d):
     return out
 
 
-def prog_andou(antes, d):
-    """O que andou de antes (o prog_posicoes da lista no disco) para d: {ep: {id: episódios}, pg: {id: páginas}}. Conta o
+def progress_advanced(before, d):
+    """O que andou de antes (o progress_positions da lista no disco) para d: {ep: {id: episódios}, pg: {id: páginas}}. Conta o
     que continua em andamento e o último episódio de uma série que acabou (um só); o Já vi de uma série pela metade, o Lido
     e o título novo não contam."""
     out = {"ep": {}, "pg": {}}
     for t in d["titulos"]:
-        a = antes.get(t["id"])
+        a = before.get(t["id"])
         if not a:
             continue
         if t["tipo"] == "serie":
             if len(a) > 2 and a[2] != sorted(t["quem"]):
                 continue  # Com o Cada um no seu, quem entra ou sai de Quem muda o episódio da casa, e ninguém viu nada
-            n = R.eps_entre(t.get("temporadas"), a[1], (t["temp"], t["ep"]))
+            n = R.eps_between(t.get("temporadas"), a[1], (t["temp"], t["ep"]))
             if n and (t["situacao"] == "quero" or (a[0] == "quero" and n == 1)):
                 out["ep"][t["id"]] = n
         elif t["tipo"] == "livro" and t["situacao"] == "quero" and (t.get("pagina") or 0) > a[1]:
@@ -49,61 +49,61 @@ def prog_andou(antes, d):
     return out
 
 
-def prog_registrar(d):
+def progress_record(d):
     """O que andou desde a gravação de antes vai para o dia de hoje no andamento (o documento do banco, com 400
     dias). Nunca segura a gravação da lista."""
     try:
-        andou = prog_andou(prog_posicoes(store.BANCO.ler("dados")), d)
-        if not andou["ep"] and not andou["pg"]:
+        advanced = progress_advanced(progress_positions(store.DATABASE.read("dados")), d)
+        if not advanced["ep"] and not advanced["pg"]:
             return
-        p = prog_ler()
-        hoje = settings.agora_iso()[:10]
-        dia = p["dias"].setdefault(hoje, {})
-        for k, xs in ((k, xs) for k, xs in andou.items() if xs):
-            soma = dia.setdefault(k, {})
+        p = progress_read()
+        today = settings.now_iso()[:10]
+        day = p["dias"].setdefault(today, {})
+        for k, xs in ((k, xs) for k, xs in advanced.items() if xs):
+            total = day.setdefault(k, {})
             for tid, n in xs.items():
-                soma[tid] = soma.get(tid, 0) + n
-        corte = (datetime.fromisoformat(hoje) - timedelta(days=PROG_DIAS)).date().isoformat()
-        p.update(versao=1, dias={k: v for k, v in p["dias"].items() if k > corte})
-        store.BANCO.gravar("andamento", p)
+                total[tid] = total.get(tid, 0) + n
+        cutoff = (datetime.fromisoformat(today) - timedelta(days=PROG_DAYS)).date().isoformat()
+        p.update(versao=1, dias={k: v for k, v in p["dias"].items() if k > cutoff})
+        store.DATABASE.write("andamento", p)
     except FileNotFoundError:  # a primeira gravação de uma casa nova: não há lista de antes para comparar
         return
     except Exception as e:  # noqa: BLE001 (o arquivo de antes estragado, um título torto: a lista grava do mesmo jeito)
         settings.log("Andamento:", type(e).__name__, e)
 
 
-def prog_desfazer(era, t):
+def progress_undo(was, t):
     """O Desfazer de um episódio (ou de uma página): o que tinha andado de era até t sai do dia de hoje."""
     try:
-        andou = prog_andou(prog_posicoes({"titulos": [era]}), {"titulos": [t]})
-        p = prog_ler()
-        dia = p["dias"].get(settings.agora_iso()[:10]) or {}
-        for k, xs in andou.items():
+        advanced = progress_advanced(progress_positions({"titulos": [was]}), {"titulos": [t]})
+        p = progress_read()
+        day = p["dias"].get(settings.now_iso()[:10]) or {}
+        for k, xs in advanced.items():
             for tid, n in xs.items():
-                resta = (dia.get(k) or {}).get(tid, 0) - n
-                if resta > 0:
-                    dia[k][tid] = resta
-                elif tid in (dia.get(k) or {}):
-                    del dia[k][tid]
-        if andou["ep"] or andou["pg"]:
-            store.BANCO.gravar("andamento", p)
+                remains = (day.get(k) or {}).get(tid, 0) - n
+                if remains > 0:
+                    day[k][tid] = remains
+                elif tid in (day.get(k) or {}):
+                    del day[k][tid]
+        if advanced["ep"] or advanced["pg"]:
+            store.DATABASE.write("andamento", p)
     except Exception as e:  # noqa: BLE001 (o log do andamento nunca segura a lista)
         settings.log("Andamento:", type(e).__name__, e)
 
 
-def prog_somar(dias, sinal):
+def progress_add(days, signal):
     """Os episódios de uma importação ({dia: {id: quantos}}) entram no andamento (sinal 1), cada um no dia em que foi visto, ou saem
     dele, no Desfazer (sinal -1)."""
     try:
-        p, corte = prog_ler(), (datetime.fromisoformat(settings.agora_iso()[:10]) - timedelta(days=PROG_DIAS)).date().isoformat()
-        for dia, xs in dias.items():
-            if dia <= corte:
+        p, cutoff = progress_read(), (datetime.fromisoformat(settings.now_iso()[:10]) - timedelta(days=PROG_DAYS)).date().isoformat()
+        for day, xs in days.items():
+            if day <= cutoff:
                 continue
-            soma = p["dias"].setdefault(dia, {}).setdefault("ep", {})
+            total = p["dias"].setdefault(day, {}).setdefault("ep", {})
             for tid, n in xs.items():
-                soma[tid] = soma.get(tid, 0) + sinal * n
-                if soma[tid] <= 0:
-                    del soma[tid]
-        store.BANCO.gravar("andamento", p)
+                total[tid] = total.get(tid, 0) + signal * n
+                if total[tid] <= 0:
+                    del total[tid]
+        store.DATABASE.write("andamento", p)
     except Exception as e:  # noqa: BLE001 (o log do andamento nunca segura a lista)
         settings.log("Andamento:", type(e).__name__, e)

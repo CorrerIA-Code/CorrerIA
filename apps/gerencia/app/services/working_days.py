@@ -11,4 +11,4 @@ def since(day, today=None):
     start, today = calc.parse_data(str(day or "")), today or date.today()
     if not start:
         return 0
-    return sum(calc.dia_util(start + timedelta(days=n)) for n in range(1, min((today - start).days, MAX_DAYS)))
+    return sum(calc.business_day(start + timedelta(days=n)) for n in range(1, min((today - start).days, MAX_DAYS)))

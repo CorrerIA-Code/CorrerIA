@@ -5,24 +5,24 @@ import asyncio
 
 from playwright.async_api import async_playwright
 
-from base_e2e import CEP, App, categoria, check, pagina, resumo
-from inside import por_dentro
+from base_e2e import CEP, App, category, check, page, summary
+from inside import on_the_inside
 
-OFERTAS = {"versao": 2, "gerado_em": "2026-11-02T10:00:00-03:00", "categorias": [
-    categoria("mercados", [("merc-azul", "Mercado Azul", 0.8), ("merc-verde", "Mercado Verde", 1.5)])],
+OFFERS = {"versao": 2, "gerado_em": "2026-11-02T10:00:00-03:00", "categorias": [
+    category("mercados", [("merc-azul", "Mercado Azul", 0.8), ("merc-verde", "Mercado Verde", 1.5)])],
     "lista": [{"produto": "Café Sol 500 g", "precos": {"merc-azul": 20, "merc-verde": 22}}]}
 CFG = {"cep": CEP, "raio_km": 5, "categorias": ["mercados"], "lista": [{"produto": "Café Sol 500 g"}, {"produto": "Sabão Coral"}, {"produto": "Ração Rex"}]}
 
 
 async def main():
-    with App(CFG, buscar=False, antes=lambda S: S.gravar_json(S.OFERTAS, OFERTAS)) as app:
+    with App(CFG, fetch=False, before=lambda S: S.write_json(S.OFFERS, OFFERS)) as app:
         async with async_playwright() as p:
-            b, pg = await pagina(p, sem_csp=True)
-            erros = []
-            pg.on("pageerror", lambda e: erros.append(str(e)))
-            await por_dentro(pg, app.url)
+            b, pg = await page(p, without_csp=True)
+            errors = []
+            pg.on("pageerror", lambda e: errors.append(str(e)))
+            await on_the_inside(pg, app.url)
             r = await pg.evaluate("""async () => { const T = ECO_T, r = [], f0 = window.fetch, t = document.getElementById('toast');
-              T.MODO = 'addon'; T.irPara('lista'); T.ui.lista = 'completa';
+              T.MODE = 'addon'; T.goTo('lista'); T.ui.lista = 'completa';
               const card = (n) => document.querySelector('#wish li.item[data-k="' + T.norm(n) + '"]');
               const tx = (n) => (card(n) ? card(n).textContent.replace(/\\s+/g, ' ') : '');
               let pedidos = [], resp = {};
@@ -33,33 +33,33 @@ async def main():
               try {
                 // dois itens: o primeiro começa, o segundo entra na fila; nenhum para o outro
                 resp = {'Sabão Coral': {estado: 'buscando', msg: ''}, 'Ração Rex': {estado: 'fila', msg: ''}};
-                T.buscaPreco('Sabão Coral'); await dorme(50); T.buscaPreco('Ração Rex'); await dorme(50);
-                r.push(pedidos.slice(), T.itBusca('Sabão Coral'), T.itBusca('Ração Rex'), /Buscando…/.test(tx('Sabão Coral')), /Na fila/.test(tx('Ração Rex')));
-                t.hidden = true; T.buscaPreco('Ração Rex'); r.push(pedidos.length, t.textContent);
+                T.searchPrice('Sabão Coral'); await dorme(50); T.searchPrice('Ração Rex'); await dorme(50);
+                r.push(pedidos.slice(), T.itSearch('Sabão Coral'), T.itSearch('Ração Rex'), /Buscando…/.test(tx('Sabão Coral')), /Na fila/.test(tx('Ração Rex')));
+                t.hidden = true; T.searchPrice('Ração Rex'); r.push(pedidos.length, t.textContent);
                 // o /api/busca: o sabão terminou com preço, a ração começou; depois a ração terminou sem preço; o café, com erro
-                r.push(T.itensDaBusca({rodando: true, itens: {'Sabão Coral': {estado: 'pronto', msg: ''}, 'Ração Rex': {estado: 'buscando', msg: ''}}}));
-                r.push(T.itBusca('Sabão Coral'), /Buscando…/.test(tx('Ração Rex')));
-                r.push(T.itensDaBusca({rodando: false, itens: {'Ração Rex': {estado: 'pronto', msg: 'Não achei preço. Tente com marca e tamanho.'},
+                r.push(T.searchItems({rodando: true, itens: {'Sabão Coral': {estado: 'pronto', msg: ''}, 'Ração Rex': {estado: 'buscando', msg: ''}}}));
+                r.push(T.itSearch('Sabão Coral'), /Buscando…/.test(tx('Ração Rex')));
+                r.push(T.searchItems({rodando: false, itens: {'Ração Rex': {estado: 'pronto', msg: 'Não achei preço. Tente com marca e tamanho.'},
                   'Café Sol 500 g': {estado: 'erro', msg: 'As lojas não responderam. Tente de novo.'}}}));
                 r.push(/Não achei preço/.test(tx('Ração Rex')), /As lojas não responderam/.test(tx('Café Sol 500 g')),
                   /As lojas não responderam/.test(tx('Ração Rex')) || /As lojas não responderam/.test(tx('Sabão Coral')));
                 // o Comparar de cada oferta: duas, cada uma com o seu estado; a que sumiu do /api/busca terminou
-                T.COMPARANDO = {a: 'buscando', b: 'fila'};
-                r.push(T.comparacoesDaBusca({rodando: true, tipo: 'comparar', comparando: ['b']}), JSON.stringify(T.COMPARANDO));
-                T.COMPARANDO = {c: 'pede'}; r.push(T.comparacoesDaBusca({rodando: false, comparando: []}), JSON.stringify(T.COMPARANDO)); T.COMPARANDO = {};
+                T.COMPARING = {a: 'buscando', b: 'fila'};
+                r.push(T.searchComparisons({rodando: true, tipo: 'comparar', comparando: ['b']}), JSON.stringify(T.COMPARING));
+                T.COMPARING = {c: 'pede'}; r.push(T.searchComparisons({rodando: false, comparando: []}), JSON.stringify(T.COMPARING)); T.COMPARING = {};
                 // o parecido: a loja que escreve de outro jeito
                 // 1.126.0 («Tirar essa info parecido a loja xxxxx»): a frase do item saiu, com uma loja ou com todas
-                T.PARECIDOS = {[T.norm('Café Sol 500 g')]: ['Mercado Azul']}; T.pintaLista(); r.push(!/Parecido em|não tem com esse nome/.test(tx('Café Sol 500 g')));
-                T.PARECIDOS = {[T.norm('Café Sol 500 g')]: ['Mercado Azul', 'Mercado Verde']}; T.pintaLista(); r.push(!/Parecido:|não tem com esse nome/.test(tx('Café Sol 500 g')));
-                T.PARECIDOS = {}; T.pintaLista(); r.push(/Parecido/.test(tx('Café Sol 500 g')));
+                T.SIMILAR = {[T.norm('Café Sol 500 g')]: ['Mercado Azul']}; T.renderList(); r.push(!/Parecido em|não tem com esse nome/.test(tx('Café Sol 500 g')));
+                T.SIMILAR = {[T.norm('Café Sol 500 g')]: ['Mercado Azul', 'Mercado Verde']}; T.renderList(); r.push(!/Parecido:|não tem com esse nome/.test(tx('Café Sol 500 g')));
+                T.SIMILAR = {}; T.renderList(); r.push(/Parecido/.test(tx('Café Sol 500 g')));
                 // a resumida diz o estado de cada um
-                T.BUSCA_IT = {[T.norm('Ração Rex')]: {nome: 'Ração Rex', estado: 'fila', msg: ''}}; T.ui.lista = 'resumida'; T.pintaLista();
+                T.SEARCH_IT = {[T.norm('Ração Rex')]: {nome: 'Ração Rex', estado: 'fila', msg: ''}}; T.ui.lista = 'resumida'; T.renderList();
                 r.push(/Na fila/.test(tx('Ração Rex')));
                 // o Buscar ofertas gira só com a busca de tudo
-                T.mostraBusca({rodando: true, tipo: 'itens', tudo: '', etapa: 'ração rex', total: 1}); r.push(document.getElementById('buscar').disabled);
-                T.mostraBusca({rodando: true, tipo: 'itens', tudo: 'fila', total: 1}); r.push(document.getElementById('buscarTxt').textContent);
-                T.mostraBusca({rodando: false}, true);
-              } finally { window.fetch = f0; T.BUSCA_IT = {}; T.ui.lista = 'completa'; T.pintaLista(); }
+                T.showSearch({rodando: true, tipo: 'itens', tudo: '', etapa: 'ração rex', total: 1}); r.push(document.getElementById('buscar').disabled);
+                T.showSearch({rodando: true, tipo: 'itens', tudo: 'fila', total: 1}); r.push(document.getElementById('buscarTxt').textContent);
+                T.showSearch({rodando: false}, true);
+              } finally { window.fetch = f0; T.SEARCH_IT = {}; T.ui.lista = 'completa'; T.renderList(); }
               return r; }""")
             check(r[0] == ["Sabão Coral", "Ração Rex"] and r[1:5] == ["buscando", "fila", True, True], f"dois itens: um busca, o outro na fila, cada card com o seu ({r[:5]})")
             check(r[5] == 2 and r[6] == "Ração Rex está na fila: começa quando a busca de agora terminar.", f"o toque no que espera só diz o andamento ({r[5:7]})")
@@ -69,9 +69,9 @@ async def main():
             check(r[18:21] == [True, True, False], f"o «parecido» ({r[18:21]})")
             check(r[21] is True, "a resumida diz Na fila")
             check(r[22] is False and r[23] == "Na fila…", f"o Buscar ofertas só com a busca de tudo ({r[22:24]})")
-            check(not erros, f"sem erro na página ({erros[:2]})")
+            check(not errors, f"sem erro na página ({errors[:2]})")
             await b.close()
-    resumo()
+    summary()
 
 
 asyncio.run(main())

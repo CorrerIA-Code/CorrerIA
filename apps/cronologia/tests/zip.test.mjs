@@ -182,62 +182,62 @@ describe("readZip: broken or unsupported files", () => {
     const zip = makeZip([{ name: "a.bin", data: noise(400) }, { name: "b.txt", data: "b".repeat(300) }]);
     const { cdAt, eocd } = layout(zip);
     // the index points past the end of the file
-    const fora = Buffer.from(zip);
-    fora.writeUInt32LE(zip.length + 10, eocd + 16);
-    assert.throws(() => readZip(fora), /danificado/);
+    const outside = Buffer.from(zip);
+    outside.writeUInt32LE(zip.length + 10, eocd + 16);
+    assert.throws(() => readZip(outside), /danificado/);
     // the beginning of a file is past the end
-    const longe = Buffer.from(zip);
-    longe.writeUInt32LE(zip.length - 5, cdAt + 42);
-    assert.throws(() => readZip(longe), /danificado/);
+    const far = Buffer.from(zip);
+    far.writeUInt32LE(zip.length - 5, cdAt + 42);
+    assert.throws(() => readZip(far), /danificado/);
     // stored: more bytes than there are; packed: many times the size it opens to
-    const maior = Buffer.from(zip);
-    maior.writeUInt32LE(1_000_000, cdAt + 20);
-    maior.writeUInt32LE(1_000_000, cdAt + 24);
-    assert.throws(() => readZip(maior), /danificado/);
-    const inchado = Buffer.from(zip);
-    inchado.writeUInt32LE(5000, cdAt + 46 + 5 + 20);
-    assert.throws(() => readZip(inchado), /danificado/);
+    const larger = Buffer.from(zip);
+    larger.writeUInt32LE(1_000_000, cdAt + 20);
+    larger.writeUInt32LE(1_000_000, cdAt + 24);
+    assert.throws(() => readZip(larger), /danificado/);
+    const bloated = Buffer.from(zip);
+    bloated.writeUInt32LE(5000, cdAt + 46 + 5 + 20);
+    assert.throws(() => readZip(bloated), /danificado/);
   });
 });
 
 // O .zip com os anexos sai e entra aos poucos: um arquivo de cada vez na memória (um Raspberry Pi)
 describe("2.175.0: zipStream and openZip (a .zip of hundreds of MB, one file at a time)", () => {
-  const inteiro = async (z) => {
-    const partes = [];
-    await z.write((b) => void partes.push(Buffer.from(b)));
-    return Buffer.concat(partes);
+  const integer = async (z) => {
+    const parts = [];
+    await z.write((b) => void parts.push(Buffer.from(b)));
+    return Buffer.concat(parts);
   };
-  const quando = local(2026, 11, 2, 13, 45, 31);
-  const textos = [{ name: "resolvia.json", data: JSON.stringify({ a: "ção".repeat(50) }) }, { name: "bin.dat", data: noise(3000) }, { name: "vazio.txt", data: "" }];
+  const when = local(2026, 11, 2, 13, 45, 31);
+  const texts = [{ name: "resolvia.json", data: JSON.stringify({ a: "ção".repeat(50) }) }, { name: "bin.dat", data: noise(3000) }, { name: "vazio.txt", data: "" }];
 
   it("writes the same bytes as makeZip, and knows the size before writing", async () => {
-    const z = zipStream(textos, quando);
-    const buf = await inteiro(z);
-    assert.ok(buf.equals(makeZip(textos, quando)));
+    const z = zipStream(texts, when);
+    const buf = await integer(z);
+    assert.ok(buf.equals(makeZip(texts, when)));
     assert.equal(z.size, buf.length);
-    assert.ok((await inteiro(zipStream([], quando))).equals(makeZip([], quando)));
+    assert.ok((await integer(zipStream([], when))).equals(makeZip([], when)));
   });
 
   it("a file of the disk goes as it is, read when its turn comes, and the slow side is waited for", async () => {
     const dir = tmpDir("cronologia-zip-");
-    const foto = noise(200_000);
-    fs.writeFileSync(path.join(dir, "a.jpg"), foto);
-    const z = zipStream([textos[0], { name: "fotos/a.jpg", path: path.join(dir, "a.jpg"), size: foto.length }, { name: "fim.txt", data: "fim" }], quando);
-    let aberto = 0;
-    let juntos = 0;
-    const partes = [];
+    const photo = noise(200_000);
+    fs.writeFileSync(path.join(dir, "a.jpg"), photo);
+    const z = zipStream([texts[0], { name: "fotos/a.jpg", path: path.join(dir, "a.jpg"), size: photo.length }, { name: "fim.txt", data: "fim" }], when);
+    let isOpen = 0;
+    let togetherList = 0;
+    const parts = [];
     await z.write(async (b) => {
-      juntos = Math.max(juntos, ++aberto);
+      togetherList = Math.max(togetherList, ++isOpen);
       await new Promise((r) => setTimeout(r, 1));
-      partes.push(Buffer.from(b));
-      aberto--;
+      parts.push(Buffer.from(b));
+      isOpen--;
     });
-    const buf = Buffer.concat(partes);
-    assert.equal(juntos, 1, "one piece at a time");
+    const buf = Buffer.concat(parts);
+    assert.equal(togetherList, 1, "one piece at a time");
     assert.equal(buf.length, z.size);
     const out = readZip(buf);
     assert.deepEqual(out.map((f) => f.name), ["resolvia.json", "fotos/a.jpg", "fim.txt"]);
-    assert.ok(out[1].data.equals(foto));
+    assert.ok(out[1].data.equals(photo));
   });
 
   it("a file that changed or left meanwhile stops it (the size was already said), and so does the other side", async () => {
@@ -246,10 +246,10 @@ describe("2.175.0: zipStream and openZip (a .zip of hundreds of MB, one file at 
     fs.writeFileSync(f, noise(100));
     const z = zipStream([{ name: "a.jpg", path: f, size: 100 }]);
     fs.writeFileSync(f, noise(90));
-    await assert.rejects(inteiro(z), /mudou enquanto/);
+    await assert.rejects(integer(z), /mudou enquanto/);
     fs.rmSync(f);
-    await assert.rejects(inteiro(z), { code: "ENOENT" });
-    await assert.rejects(zipStream(textos).write(() => { throw new Error("a tela fechou"); }), /a tela fechou/);
+    await assert.rejects(integer(z), { code: "ENOENT" });
+    await assert.rejects(zipStream(texts).write(() => { throw new Error("a tela fechou"); }), /a tela fechou/);
   });
 
   it("more than a .zip holds (4 GB) is refused before anything is written", () => {
@@ -260,16 +260,16 @@ describe("2.175.0: zipStream and openZip (a .zip of hundreds of MB, one file at 
   it("openZip: the index of a file of the disk; each file is read only when asked, and its beginning without opening it all", () => {
     const dir = tmpDir("cronologia-zip-");
     const f = path.join(dir, "x.zip");
-    const texto = "linha de texto\n".repeat(5000);
-    fs.writeFileSync(f, makeZip([{ name: "pasta/", data: "" }, { name: "a.txt", data: texto }, { name: "b.bin", data: noise(3000) }, { name: "c.txt", data: "" }]));
+    const text = "linha de texto\n".repeat(5000);
+    fs.writeFileSync(f, makeZip([{ name: "pasta/", data: "" }, { name: "a.txt", data: text }, { name: "b.bin", data: noise(3000) }, { name: "c.txt", data: "" }]));
     const es = openZip(f);
-    assert.deepEqual(es.map((e) => [e.name, e.size]), [["a.txt", texto.length], ["b.bin", 3000], ["c.txt", 0]]);
-    assert.equal(es[0].data().toString(), texto);
-    assert.equal(es[0].comeco(20).toString(), texto.slice(0, 20));
+    assert.deepEqual(es.map((e) => [e.name, e.size]), [["a.txt", text.length], ["b.bin", 3000], ["c.txt", 0]]);
+    assert.equal(es[0].data().toString(), text);
+    assert.equal(es[0].comeco(20).toString(), text.slice(0, 20));
     assert.ok(es[1].comeco(16).equals(noise(3000).subarray(0, 16)));
     assert.deepEqual([es[2].comeco(16).length, es[2].data().length], [0, 0]);
     // in the memory too, with the same answers
-    assert.equal(openZip(makeZip([{ name: "a.txt", data: texto }]))[0].comeco(5).toString(), "linha");
+    assert.equal(openZip(makeZip([{ name: "a.txt", data: text }]))[0].comeco(5).toString(), "linha");
   });
 
   it("openZip: the beginning of a broken or unknown file is empty, without an error (the others still come)", () => {

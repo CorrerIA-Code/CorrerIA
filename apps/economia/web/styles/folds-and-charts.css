@@ -143,7 +143,7 @@ input[type="checkbox"][switch]:focus-visible{outline:3px solid var(--accent-text
 .g-frase::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none;transform:translateY(-1px)}
 .g-frase.s-ruim::before{background:var(--deal)}
 .g-frase.s-bom::before{background:var(--accent)}
-.g-desenho svg.graf{width:100%;height:auto;display:block;font-family:inherit;overflow:visible}  /* O servidor desenha nesta largura (o largGr), com a letra de 12 px */
+.g-desenho svg.graf{width:100%;height:auto;display:block;font-family:inherit;overflow:visible}  /* O servidor desenha nesta largura (o chartWidth), com a letra de 12 px */
 .g-vazio{margin:0;color:var(--muted);font-size:14px}
 .g-leg{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted)}
 .g-leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--accent)}

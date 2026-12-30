@@ -1,5 +1,5 @@
 /* A própria tela como um aparelho do Spotify: o som sai daqui, pelo Web Playback SDK (https://developer.spotify.com/documentation/web-playback-sdk). */
-import { guardada, guardar } from "../components/icons.js";
+import { stored, stash } from "../components/icons.js";
 import { askSpotify } from "./spotify.js";
 
 const SDK_ADDRESS = 'https://sdk.scdn.co/spotify-player.js', SDK_NAME = 'CorrerIA (Tela cheia)', SDK_WAIT = 20000, VOLUME_KEY = 'correria-spotify-volume';
@@ -55,7 +55,7 @@ export function readSdkState(sdk, device) {
 export class SpotifyBrowser {
   /* onState(o que toca aqui, ou null quando a música foi para outro aparelho); onReady(); onFail(uma chave de NO_SOUND ou o erro do servidor) */
   constructor({ onState, onReady, onFail }) {
-    Object.assign(this, { onState, onReady, onFail, id: '', volume: Number(guardada(VOLUME_KEY) || 50) });
+    Object.assign(this, { onState, onReady, onFail, id: '', volume: Number(stored(VOLUME_KEY) || 50) });
   }
 
   async start() {
@@ -92,7 +92,7 @@ export class SpotifyBrowser {
 
   setVolume(value) {
     this.volume = value;
-    guardar(VOLUME_KEY, String(value));
+    stash(VOLUME_KEY, String(value));
     return this.player.setVolume(value / 100);
   }
 

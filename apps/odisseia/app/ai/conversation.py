@@ -4,7 +4,7 @@ import json
 import re
 from datetime import datetime
 
-from ai import tools_odisseia as ferramentas
+from ai import tools_odisseia as tools
 from ai import ai_odisseia as IA
 from shared import ai_memory
 from services import title_rules as R
@@ -17,36 +17,36 @@ from services import search
 import settings
 
 
-def ler_conversa():
+def read_conversation():
     try:
-        c = store.BANCO.ler("conversa")
+        c = store.DATABASE.read("conversa")
     except (OSError, ValueError):
         c = {}
-    msgs = [m for m in c.get("mensagens") or [] if isinstance(m, dict) and m.get("papel") in ("eu", "ia")][-requests.MAX_MENSAGENS:]
+    msgs = [m for m in c.get("mensagens") or [] if isinstance(m, dict) and m.get("papel") in ("eu", "ia")][-requests.MAX_MESSAGES:]
     pend = c.get("pendente") if isinstance(c.get("pendente"), list) and c.get("pendente") else None
     return {"mensagens": msgs, "pendente": pend}
 
 
-def gravar_conversa(c):
-    c["mensagens"] = c["mensagens"][-requests.MAX_MENSAGENS:]
-    store.BANCO.gravar("conversa", c)
+def write_conversation(c):
+    c["mensagens"] = c["mensagens"][-requests.MAX_MESSAGES:]
+    store.DATABASE.write("conversa", c)
     return c
 
 
-def quem_conversa(usuario):
-    pid = home_assistant.eu(usuario)
-    return pid, next((p["nome"] for p in home_assistant.pessoas() if p["id"] == pid), "")
+def who_converses(user_id):
+    pid = home_assistant.me(user_id)
+    return pid, next((p["nome"] for p in home_assistant.people_list() if p["id"] == pid), "")
 
 
-def _foto_da_conversa(an):
+def _conversation_photo(an):
     """Uma foto mandada na Conversa: ((bytes, tipo), a miniatura ou None)."""
-    if not isinstance(an, dict) or an.get("tipo") not in requests.FOTO_TIPOS:
+    if not isinstance(an, dict) or an.get("tipo") not in requests.PHOTO_KINDS:
         raise ValueError("Mande uma foto (JPG, PNG ou WebP).")
     try:
         b = base64.b64decode(str(an.get("b64") or ""), validate=True)
     except ValueError as e:
         raise ValueError("Não consegui ler a foto.") from e
-    if not b or len(b) > requests.MAX_FOTO:
+    if not b or len(b) > requests.MAX_PHOTO:
         raise ValueError("A foto não veio ou é grande demais.")
     m = an.get("mini")
     return (b, an["tipo"]), (m if isinstance(m, str) and m.startswith("data:image/") and len(m) <= 16000 else None)
@@ -54,157 +54,157 @@ def _foto_da_conversa(an):
 
 # Com a resposta perdida no caminho (o celular bloqueou com a IA pensando, a rede trocou), a tela manda de novo com o mesmo número: a mensagem não
 # entra em dobro na conversa nem vai duas vezes à IA, e o Sim não diz que não há o que fazer
-CONVERSA_UMA_VEZ = only_once.UmaVez()
+CONVERSATION_ONCE = only_once.Once()
 
 
-def conversar_uma_vez(corpo, usuario):
-    return CONVERSA_UMA_VEZ.fazer("conversa", corpo.get("pedido"), lambda: conversar(corpo, usuario), ler_conversa)
+def talk_once(body, user_id):
+    return CONVERSATION_ONCE.make("conversa", body.get("pedido"), lambda: talk(body, user_id), read_conversation)
 
 
-def confirmar_uma_vez(corpo, usuario):
-    return CONVERSA_UMA_VEZ.fazer("sim", corpo.get("pedido"), lambda: confirmar(corpo.get("sim") is True, usuario), ler_conversa)
+def confirm_once(body, user_id):
+    return CONVERSATION_ONCE.make("sim", body.get("pedido"), lambda: confirm(body.get("sim") is True, user_id), read_conversation)
 
 
-def conversar(corpo, usuario):
+def talk(body, user_id):
     """Uma mensagem da Conversa (o texto e, se houver, as fotos) e a resposta da IA; uma mudança espera o Sim.
     As fotos em anexos (até 6); o anexo de uma foto só continua valendo."""
-    requests.precisa_ia()
-    texto = str(corpo.get("texto") or "").strip()[:2000]
-    lista = corpo.get("anexos")
-    if lista is None:
-        lista = [corpo["anexo"]] if isinstance(corpo.get("anexo"), dict) else []
-    if not isinstance(lista, list):
+    requests.needs_ai()
+    text = str(body.get("texto") or "").strip()[:2000]
+    item_list = body.get("anexos")
+    if item_list is None:
+        item_list = [body["anexo"]] if isinstance(body.get("anexo"), dict) else []
+    if not isinstance(item_list, list):
         raise ValueError("Mande as fotos numa lista.")
-    if len(lista) > requests.MAX_FOTOS_CONVERSA:
-        raise ValueError(f"No máximo {requests.MAX_FOTOS_CONVERSA} fotos por mensagem.")
-    lidas = [_foto_da_conversa(an) for an in lista]
-    fotos, minis = [f for f, _ in lidas], [m for _, m in lidas if m]
-    if not texto and not fotos:
+    if len(item_list) > requests.MAX_CONVERSATION_PHOTOS:
+        raise ValueError(f"No máximo {requests.MAX_CONVERSATION_PHOTOS} fotos por mensagem.")
+    read_items = [_conversation_photo(an) for an in item_list]
+    photos, minis = [f for f, _ in read_items], [m for _, m in read_items if m]
+    if not text and not photos:
         raise ValueError("Escreva o que quer perguntar.")
-    pid, nome = quem_conversa(usuario)
-    eu_msg = {"papel": "eu", "texto": texto, "em": settings.agora_iso(), **({"foto": True} if fotos else {}),
-              **({"fotos": len(fotos)} if len(fotos) > 1 else {}), **({"mini": minis[0]} if minis else {}),
+    pid, name = who_converses(user_id)
+    my_msg = {"papel": "eu", "texto": text, "em": settings.now_iso(), **({"foto": True} if photos else {}),
+              **({"fotos": len(photos)} if len(photos) > 1 else {}), **({"mini": minis[0]} if minis else {}),
               **({"minis": minis} if len(minis) > 1 else {})}
-    with requests.CONVERSA_TRAVA:
-        historico = ler_conversa()["mensagens"] + [eu_msg]
-        vez = requests.CONVERSA_VEZ["n"]
+    with requests.CONVERSATION_LOCK:
+        history_log = read_conversation()["mensagens"] + [my_msg]
+        occasion = requests.CONVERSATION_TURN["n"]
     # a IA responde fora da trava, porque leva minutos: a Nova conversa, o Sim e o Não e o Apagar tudo não esperam por ela
     try:
-        r = requests.agente(pid).responder(historico[-20:], {"id": pid, "nome": nome}, datetime.now(), fotos or None)
-        ia_msg, pend = {"papel": "ia", "texto": r["resposta"], "em": settings.agora_iso(), **({"sim": True} if r["pendente"] else {}),
+        r = requests.agent(pid).answer(history_log[-20:], {"id": pid, "nome": name}, datetime.now(), photos or None)
+        ia_msg, pend = {"papel": "ia", "texto": r["resposta"], "em": settings.now_iso(), **({"sim": True} if r["pendente"] else {}),
                         **({"caminhos": r["caminhos"]} if r.get("caminhos") else {})}, r["pendente"] or None
-    except IA.ErroIA as e:
-        ia_msg, pend = {"papel": "ia", "texto": str(e), "em": settings.agora_iso(), "erro": True}, None
-    with requests.CONVERSA_TRAVA:
-        c = ler_conversa()
-        if requests.CONVERSA_VEZ["n"] != vez:  # a Nova conversa (ou o Apagar tudo) no meio: a resposta não volta para a conversa nova
+    except IA.AiError as e:
+        ia_msg, pend = {"papel": "ia", "texto": str(e), "em": settings.now_iso(), "erro": True}, None
+    with requests.CONVERSATION_LOCK:
+        c = read_conversation()
+        if requests.CONVERSATION_TURN["n"] != occasion:  # a Nova conversa (ou o Apagar tudo) no meio: a resposta não volta para a conversa nova
             return c
         for m in c["mensagens"]:
             m.pop("sim", None)  # outra mensagem descarta a mudança que esperava o Sim
-        c["mensagens"] += [eu_msg, ia_msg]
+        c["mensagens"] += [my_msg, ia_msg]
         c["pendente"] = pend
-        return gravar_conversa(c)
+        return write_conversation(c)
 
 
-MAX_LIDOS = 12
+MAX_READ = 12
 
 
-def ler_titulos(corpo):
+def read_titles(body):
     """O Colar mensagem e o
     Ler com IA do Adicionar, como nos outros apps. A IA só diz os nomes (e o tipo e o ano, se der); cada um vai à busca de
     sempre (TMDB, IGDB, livros) e volta como um resultado dela, para a pessoa pôr na lista pelas capas. Nada grava aqui.
     -> {resultados, nao_achei}"""
-    requests.precisa_ia()
-    texto = str(corpo.get("texto") or "").strip()[:6000]
-    lista = corpo.get("anexos") or []
-    if not isinstance(lista, list):
+    requests.needs_ai()
+    text = str(body.get("texto") or "").strip()[:6000]
+    item_list = body.get("anexos") or []
+    if not isinstance(item_list, list):
         raise ValueError("Mande as fotos numa lista.")
-    if len(lista) > requests.MAX_FOTOS_CONVERSA:
-        raise ValueError(f"No máximo {requests.MAX_FOTOS_CONVERSA} fotos de uma vez.")
-    fotos = [_foto_da_conversa(an)[0] for an in lista]
-    if not texto and not fotos:
+    if len(item_list) > requests.MAX_CONVERSATION_PHOTOS:
+        raise ValueError(f"No máximo {requests.MAX_CONVERSATION_PHOTOS} fotos de uma vez.")
+    photos = [_conversation_photo(an)[0] for an in item_list]
+    if not text and not photos:
         raise ValueError("Cole a mensagem ou escolha uma foto.")
-    tipos = R.tipos_ligados(store.ler())
-    nomes = {"filme": "filmes", "serie": "séries", "jogo": "jogos", "livro": "livros"}
-    instr = (f"Ache os títulos de {', '.join(nomes[t] for t in tipos if t in nomes)} "
-             + ("citados na mensagem abaixo" if texto else "que aparecem na foto (capas, pôsteres, caixas, lombadas, telas)")
-             + ". Responda só com JSON: {\"titulos\": [{\"tipo\": \"" + "|".join(tipos) + "\", \"nome\": \"o nome do título\", "
-             f"\"ano\": o ano ou null}}]}}, no máximo {MAX_LIDOS}, sem repetir. Nada inventado: sem título, a lista vazia."
-             + (f"\n\nMensagem:\n{texto}" if texto else ""))
-    tarefa = "foto_titulos" if fotos else "mensagem"
-    if requests.simulada(bool(fotos)):  # a IA simulada: cada linha da mensagem é um nome; a foto, um jogo de exemplo
-        dados = {"titulos": [{"nome": x.strip(" -•*")} for x in texto.splitlines() if x.strip(" -•*")] if texto else [{"tipo": "jogo", "nome": "Ilha dos Ventos"}]}
-        requests.USO.registrar(tarefa, len(instr), len(json.dumps(dados)), 0.0, None, ia="ai_task.simulada")
+    kinds = R.enabled_kinds(store.read())
+    names = {"filme": "filmes", "serie": "séries", "jogo": "jogos", "livro": "livros"}
+    instr = (f"Ache os títulos de {', '.join(names[t] for t in kinds if t in names)} "
+             + ("citados na mensagem abaixo" if text else "que aparecem na foto (capas, pôsteres, caixas, lombadas, telas)")
+             + ". Responda só com JSON: {\"titulos\": [{\"tipo\": \"" + "|".join(kinds) + "\", \"nome\": \"o nome do título\", "
+             f"\"ano\": o ano ou null}}]}}, no máximo {MAX_READ}, sem repetir. Nada inventado: sem título, a lista vazia."
+             + (f"\n\nMensagem:\n{text}" if text else ""))
+    task = "foto_titulos" if photos else "mensagem"
+    if requests.simulated(bool(photos)):  # a IA simulada: cada linha da mensagem é um nome; a foto, um jogo de exemplo
+        data = {"titulos": [{"nome": x.strip(" -•*")} for x in text.splitlines() if x.strip(" -•*")] if text else [{"tipo": "jogo", "nome": "Ilha dos Ventos"}]}
+        requests.USAGE.record(task, len(instr), len(json.dumps(data)), 0.0, None, ia="ai_task.simulada")
     else:
-        dados = IA.extrair_json(requests.ia_chamar(tarefa, instr, "fotos" if fotos else "conversa", fotos or None))
-    pedidos, vistos = [], set()
-    for x in (dados.get("titulos") if isinstance(dados.get("titulos"), list) else [])[:MAX_LIDOS]:
-        nome = " ".join(str((x or {}).get("nome") or "").split())[:120] if isinstance(x, dict) else ""
-        if len(nome) < 2 or R.sem_acento(nome) in vistos:
+        data = IA.extract_json(requests.ai_call(task, instr, "fotos" if photos else "conversa", photos or None))
+    request_list, seen_items = [], set()
+    for x in (data.get("titulos") if isinstance(data.get("titulos"), list) else [])[:MAX_READ]:
+        name = " ".join(str((x or {}).get("nome") or "").split())[:120] if isinstance(x, dict) else ""
+        if len(name) < 2 or R.strip_accent(name) in seen_items:
             continue
-        vistos.add(R.sem_acento(nome))
-        tipo = x.get("tipo") if x.get("tipo") in tipos else ""
-        ano = x.get("ano") if isinstance(x.get("ano"), int) and not isinstance(x.get("ano"), bool) else None
-        pedidos.append((nome, tipo, ano))
-    resultados, nao, refs = [], [], set()
-    for nome, tipo, ano in pedidos:
+        seen_items.add(R.strip_accent(name))
+        kind = x.get("tipo") if x.get("tipo") in kinds else ""
+        year = x.get("ano") if isinstance(x.get("ano"), int) and not isinstance(x.get("ano"), bool) else None
+        request_list.append((name, kind, year))
+    results, no, refs = [], [], set()
+    for name, kind, year in request_list:
         try:
-            achou = ferramentas.melhor([r for r in search.buscar(nome, tipo) if r["tipo"] in R.TIPOS], nome, tipo or None, ano)
-        except covers.ERROS:
-            achou = None
-        chave = achou and (achou["tipo"], json.dumps(R.ref(achou), sort_keys=True))
-        if not achou:
-            nao.append(nome)
-        elif chave not in refs:
-            refs.add(chave)
-            resultados.append(achou)
-    return {"resultados": resultados, "nao_achei": nao}
+            did_find = tools.best([r for r in search.fetch(name, kind) if r["tipo"] in R.KINDS], name, kind or None, year)
+        except covers.ERRORS:
+            did_find = None
+        key = did_find and (did_find["tipo"], json.dumps(R.ref(did_find), sort_keys=True))
+        if not did_find:
+            no.append(name)
+        elif key not in refs:
+            refs.add(key)
+            results.append(did_find)
+    return {"resultados": results, "nao_achei": no}
 
 
-def confirmar(sim, usuario):
+def confirm(yes, user_id):
     """O Sim (faz as mudanças, pelas mesmas ferramentas) ou o Não da mudança que a IA propôs."""
-    pid, nome = quem_conversa(usuario)
-    with requests.CONVERSA_TRAVA:
-        c = ler_conversa()
+    pid, name = who_converses(user_id)
+    with requests.CONVERSATION_LOCK:
+        c = read_conversation()
         pend = c["pendente"]
         if not pend:
             raise ValueError("Nada esperando o Sim.")
         c["pendente"] = None
         for m in reversed(c["mensagens"]):
             if m.pop("sim", None):
-                m["decidido"] = "sim" if sim else "nao"
+                m["decidido"] = "sim" if yes else "nao"
                 break
-        if not sim:
-            c["mensagens"].append({"papel": "ia", "texto": "Tudo bem, não mudei nada.", "em": settings.agora_iso()})
-            return gravar_conversa(c)
-        feitos, falhas = [], []
+        if not yes:
+            c["mensagens"].append({"papel": "ia", "texto": "Tudo bem, não mudei nada.", "em": settings.now_iso()})
+            return write_conversation(c)
+        done, failures = [], []
         for p in pend:
             args = p.get("argumentos") if isinstance(p.get("argumentos"), dict) else {}
             if p.get("ferramenta") == "lembrar":
                 try:
-                    ai_memory.lembrar(args.get("fato"), "OdisseIA", nome, requests.MEMORIA_ARQ)
-                    feitos.append(f"Guardei na Memória da IA: {str(args.get('fato') or '').strip()}")
+                    ai_memory.remember(args.get("fato"), "OdisseIA", name, requests.MEMORY_FILE)
+                    done.append(f"Guardei na Memória da IA: {str(args.get('fato') or '').strip()}")
                 except ValueError as e:
-                    falhas.append(f"{p.get('resumo') or 'Lembrar'}: {e}")
+                    failures.append(f"{p.get('resumo') or 'Lembrar'}: {e}")
                 continue
-            t, erro = requests.usar_na_conversa(str(p.get("ferramenta") or ""), args, pid)
+            t, error = requests.use_in_conversation(str(p.get("ferramenta") or ""), args, pid)
             t = re.sub(r"\bt[0-9a-f]{8}\s*\|\s*", "", t)  # os ids são para a IA, não para a pessoa
-            (falhas if erro else feitos).append(f"{p.get('resumo')}: {t}" if erro else t.split("\n")[0][:300])
-        texto = ("Feito:\n" + "\n".join(f"- {x}" for x in feitos) if feitos else "") + \
-            (("\n\n" if feitos else "") + "Não deu:\n" + "\n".join(f"- {x}" for x in falhas) if falhas else "")
-        c["mensagens"].append({"papel": "ia", "texto": texto, "em": settings.agora_iso(), **({"erro": True} if falhas and not feitos else {})})
-        return gravar_conversa(c)
+            (failures if error else done).append(f"{p.get('resumo')}: {t}" if error else t.split("\n")[0][:300])
+        text = ("Feito:\n" + "\n".join(f"- {x}" for x in done) if done else "") + \
+            (("\n\n" if done else "") + "Não deu:\n" + "\n".join(f"- {x}" for x in failures) if failures else "")
+        c["mensagens"].append({"papel": "ia", "texto": text, "em": settings.now_iso(), **({"erro": True} if failures and not done else {})})
+        return write_conversation(c)
 
 
-def nova_conversa():
-    with requests.CONVERSA_TRAVA:
-        requests.CONVERSA_VEZ["n"] += 1
-        return gravar_conversa({"mensagens": [], "pendente": None})
+def new_conversation():
+    with requests.CONVERSATION_LOCK:
+        requests.CONVERSATION_TURN["n"] += 1
+        return write_conversation({"mensagens": [], "pendente": None})
 
 
-def memoria_mudar(corpo, usuario):
-    if corpo.get("acao") == "apagar":
-        ai_memory.esquecer(corpo.get("id"), requests.MEMORIA_ARQ)
+def memory_change(body, user_id):
+    if body.get("acao") == "apagar":
+        ai_memory.forget(body.get("id"), requests.MEMORY_FILE)
     else:
-        ai_memory.lembrar(corpo.get("texto"), "OdisseIA", quem_conversa(usuario)[1], requests.MEMORIA_ARQ)
-    return {"lista": ai_memory.ler(requests.MEMORIA_ARQ), "max": ai_memory.MAX_FRASES}
+        ai_memory.remember(body.get("texto"), "OdisseIA", who_converses(user_id)[1], requests.MEMORY_FILE)
+    return {"lista": ai_memory.read(requests.MEMORY_FILE), "max": ai_memory.MAX_SENTENCES}

@@ -18,8 +18,8 @@ import sys
 import tempfile
 import unittest
 
-RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ALVOS = [("app.js", r"/app\.js$", os.path.join(RAIZ, "app", "www", "app.js"))]
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TARGETS = [("app.js", r"/app\.js$", os.path.join(ROOT, "app", "www", "app.js"))]
 
 
 def main():
@@ -32,27 +32,27 @@ def main():
     ap.add_argument("--resumo", default="")
     a = ap.parse_args()
 
-    sys.path.insert(0, RAIZ)
-    falhou = False
-    pasta = a.juntar
-    if not pasta:
-        pasta = tempfile.mkdtemp(prefix="cobertura-tela-")
-        atexit.register(shutil.rmtree, pasta, True)  # sai no fim também quando algo quebra no meio (nada fica na Temp)
-        os.environ["COBERTURA_TELA"] = pasta
+    sys.path.insert(0, ROOT)
+    failed = False
+    folder = a.do_merge
+    if not folder:
+        folder = tempfile.mkdtemp(prefix="cobertura-tela-")
+        atexit.register(shutil.rmtree, folder, True)  # sai no fim também quando algo quebra no meio (nada fica na Temp)
+        os.environ["COBERTURA_TELA"] = folder
         from tests import screen_coverage
-        screen_coverage.ligar(pasta)
-        suite = unittest.defaultTestLoader.discover(os.path.join(RAIZ, "tests"), pattern=a.padrao, top_level_dir=RAIZ)
+        screen_coverage.enable(folder)
+        suite = unittest.defaultTestLoader.discover(os.path.join(ROOT, "tests"), pattern=a.default_value, top_level_dir=ROOT)
         r = unittest.TextTestRunner(stream=sys.stderr, verbosity=1).run(suite)
-        falhou = bool(r.failures or r.errors)
+        failed = bool(r.failures or r.errors)
         print(f"{r.testsRun} testes, {len(r.failures) + len(r.errors)} com falha")
     from tests import screen_coverage
-    menor = screen_coverage.imprimir(screen_coverage.juntar(pasta, ALVOS), a.linhas, a.funcoes, a.resumo)
-    if not a.juntar:
-        shutil.rmtree(pasta, ignore_errors=True)
-    if falhou:
+    smaller = screen_coverage.print_page(screen_coverage.do_merge(folder, TARGETS), a.rows, a.functions, a.summary)
+    if not a.do_merge:
+        shutil.rmtree(folder, ignore_errors=True)
+    if failed:
         sys.exit(1)
-    if menor < a.minimo:
-        print(f"Cobertura da tela {menor:.1f}% abaixo do mínimo de {a.minimo:g}%.")
+    if smaller < a.minimum:
+        print(f"Cobertura da tela {smaller:.1f}% abaixo do mínimo de {a.minimum:g}%.")
         sys.exit(1)
 
 

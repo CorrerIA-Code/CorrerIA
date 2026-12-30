@@ -18,15 +18,15 @@ for d in (DATA, SHARE):
 os.makedirs(f"{SP}/shots", exist_ok=True)
 
 env = dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo")
-with open(f"{SP}/rv_fake.log", "w") as saida:
-    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rv_fake.log", "w") as exit_:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(0.6)
 appenv = dict(os.environ, RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099", RESOLVIA_BACKUP_MS="3600000", RESOLVIA_LIVRE="1.9e9")  # Sem o backup sozinho, que começa ligado: aqui se contam os backups; e com pouco espaço no disco
-with open(f"{SP}/rv_app.log", "w") as saida:
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=appenv, stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rv_app.log", "w") as exit_:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=appenv, stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.0)
 URL = "http://127.0.0.1:8099/"
-LISTAS = URL + "?aba=listas"  # The app opens on Sugestões; these checks start on Listas
+ALL_LISTS = URL + "?aba=listas"  # The app opens on Sugestões; these checks start on Listas
 
 passed = 0
 failed = []
@@ -73,16 +73,16 @@ async def main():
         errs = []
         pg.on("console", lambda m: m.type == "error" and errs.append(m.text))
         pg.on("pageerror", lambda e: errs.append(f"pageerror: {e}"))
-        await pg.goto(LISTAS)
+        await pg.goto(ALL_LISTS)
         await pg.wait_for_timeout(1200)
         ws = lambda msg: pg.evaluate(WS, msg)
         items = lambda eid: pg.evaluate(WS, {"type": "todo/item/list", "entity_id": eid})
 
         # Some app data: a custom name/color and a repeating task.
         await ws({"type": "resolvia/prefs/set_list", "entity_id": "todo.casa", "prefs": {"name": "Casa da família", "color": "verde"}})
-        casa = (await items("todo.casa"))["items"]
-        pano = next(i for i in casa if i["summary"] == "Passar pano na casa")
-        await ws({"type": "resolvia/recurring/set", "entity_id": "todo.casa", "uid": pano["uid"], "summary": pano["summary"], "days": 3})
+        home = (await items("todo.casa"))["items"]
+        cloth = next(i for i in home if i["summary"] == "Passar pano na casa")
+        await ws({"type": "resolvia/recurring/set", "entity_id": "todo.casa", "uid": cloth["uid"], "summary": cloth["summary"], "days": 3})
         await ws({"type": "call_service", "domain": "todo", "service": "add_item", "service_data": {"item": "Consulta", "due_datetime": "2026-11-03 14:30:00", "description": "Levar exames"}, "target": {"entity_id": "todo.casa"}})
         await pg.wait_for_timeout(600)
 
@@ -138,12 +138,12 @@ async def main():
         d = await dl.value
         check(d.suggested_filename.startswith("resolvia-") and d.suggested_filename.endswith(".csv"), "CSV download from the button")
         # Less than 2 GB free: Criar backup sozinho waits, and the card says it while it is on; the button still works
-        nota, chave = panel.locator(".data-note"), panel.locator('input[aria-label="Criar backup sozinho"]')
-        check(await chave.is_checked() and (await nota.all_inner_texts()) == ["O backup sozinho está parado: há menos de 2 GB livres no Home Assistant. Libere espaço."], f"the card says that Criar backup sozinho stopped ({await nota.all_inner_texts()})")
-        await chave.evaluate("(e) => e.click()"); await pg.wait_for_timeout(500)
-        check(not await chave.is_checked() and await nota.count() == 0, "off, nothing to say")
-        await chave.evaluate("(e) => e.click()"); await pg.wait_for_timeout(500)
-        check(await nota.count() == 1 and not [f for f in os.listdir(f"{SHARE}/resolvia") if f.endswith(".zip")], "on again: it waits, and no backup goes out")
+        note, key = panel.locator(".data-note"), panel.locator('input[aria-label="Criar backup sozinho"]')
+        check(await key.is_checked() and (await note.all_inner_texts()) == ["O backup sozinho está parado: há menos de 2 GB livres no Home Assistant. Libere espaço."], f"the card says that Criar backup sozinho stopped ({await note.all_inner_texts()})")
+        await key.evaluate("(e) => e.click()"); await pg.wait_for_timeout(500)
+        check(not await key.is_checked() and await note.count() == 0, "off, nothing to say")
+        await key.evaluate("(e) => e.click()"); await pg.wait_for_timeout(500)
+        check(await note.count() == 1 and not [f for f in os.listdir(f"{SHARE}/resolvia") if f.endswith(".zip")], "on again: it waits, and no backup goes out")
         await panel.locator(".btn", has_text="Criar backup").click()
         await pg.wait_for_timeout(900)
         check(await pg.locator(".toast span").inner_text() == "Backup criado", "backup toast: Backup criado, without the path")
@@ -159,8 +159,8 @@ async def main():
         await pg.screenshot(path=f"{SP}/shots/rv-dados.png", full_page=False)
 
         # ---- lose things, then import the JSON back
-        casa = (await items("todo.casa"))["items"]
-        gone = [i["uid"] for i in casa if i["summary"] in ("Passar pano na casa", "Pagar conta de luz")]
+        home = (await items("todo.casa"))["items"]
+        gone = [i["uid"] for i in home if i["summary"] in ("Passar pano na casa", "Pagar conta de luz")]
         await ws({"type": "call_service", "domain": "todo", "service": "remove_item", "service_data": {"item": gone}, "target": {"entity_id": "todo.casa"}})
         await ws({"type": "resolvia/prefs/set_list", "entity_id": "todo.casa", "prefs": {"name": "Outro nome"}})
         await pg.wait_for_timeout(700)
@@ -174,14 +174,14 @@ async def main():
         await pg.wait_for_timeout(1500)
         toast = await pg.locator(".toast span").inner_text()
         check("2 itens voltaram para as listas" in toast and "1 repetição" in toast, f"import toast ({toast})")
-        casa = (await items("todo.casa"))["items"]
-        summ = [i["summary"] for i in casa]
+        home = (await items("todo.casa"))["items"]
+        summ = [i["summary"] for i in home]
         check(summ.count("Passar pano na casa") == 1 and summ.count("Pagar conta de luz") == 1, "missing items are back, once")
-        luz = next(i for i in casa if i["summary"] == "Pagar conta de luz")
-        check(luz.get("due") == next(i for i in lc["items"] if i["summary"] == "Pagar conta de luz")["due"], "due date restored")
+        light_power = next(i for i in home if i["summary"] == "Pagar conta de luz")
+        check(light_power.get("due") == next(i for i in lc["items"] if i["summary"] == "Pagar conta de luz")["due"], "due date restored")
         rules = await pg.evaluate(RULES)
-        pano2 = next(i for i in casa if i["summary"] == "Passar pano na casa")
-        check(len(rules) == 1 and rules[0]["uid"] == pano2["uid"] and rules[0]["days"] == 3, "repeat rule back and bound to the new item")
+        cloth2 = next(i for i in home if i["summary"] == "Passar pano na casa")
+        check(len(rules) == 1 and rules[0]["uid"] == cloth2["uid"] and rules[0]["days"] == 3, "repeat rule back and bound to the new item")
         prefs = await ws({"type": "resolvia/prefs/get"})
         check(prefs["lists"]["todo.casa"]["name"] == "Casa da família", "custom name restored")
         await pg.locator(".uplink", has_text="Mais").click(); await pg.wait_for_timeout(400)
@@ -236,16 +236,16 @@ async def main():
         }
         st, out = post("api/import", json.dumps(other).encode(), "outro.json")
         check(st == 200 and out["moved"] == 1 and out["added"] == 2 and out["missing"] == ["Mercado"], f"other HA: mapped by name ({out})")
-        casa = (await items("todo.casa"))["items"]
-        med = next((i for i in casa if i["summary"] == "Médico"), None)
+        home = (await items("todo.casa"))["items"]
+        med = next((i for i in home if i["summary"] == "Médico"), None)
         check(med and med.get("due", "").startswith("2026-11-05T12:00:00"), "datetime due restored as the same moment")
-        check(not any(i["summary"] == "Feito antes" for i in casa), "completed items are not re-added")
+        check(not any(i["summary"] == "Feito antes" for i in home), "completed items are not re-added")
         prefs = await ws({"type": "resolvia/prefs/get"})
         check(prefs["lists"].get("todo.casa", {}).get("name") == "Casa importada" and prefs["app"]["list_order"] == ["todo.casa"], "prefs moved to the local list")
         await pg.wait_for_timeout(500)
         rules = await pg.evaluate(RULES)
-        regar = next(i for i in casa if i["summary"] == "Regar plantas")
-        check(len(rules) == 1 and rules[0]["entity_id"] == "todo.casa" and rules[0]["uid"] == regar["uid"], "rule moved and bound")
+        water_plants = next(i for i in home if i["summary"] == "Regar plantas")
+        check(len(rules) == 1 and rules[0]["entity_id"] == "todo.casa" and rules[0]["uid"] == water_plants["uid"], "rule moved and bound")
 
         # ---- bad files
         st, out = post("api/import", b'{"foo": 1}', "x.json")
@@ -263,10 +263,10 @@ async def main():
         check(heads == ["Exportar", "Backup na pasta share", "Apagados", "Importar", "Versões anteriores", "Onde ficam os dados", "Começar do zero"], f"Dados in the order of every app ({heads})")
         await ws({"type": "resolvia/points/set", "entity_id": "todo.casa", "summary": "Regar plantas", "points": 5})
         n_items = len((await items("todo.casa"))["items"])
-        zerar = pg.locator("#zerar")
-        await zerar.scroll_into_view_if_needed()
+        reset = pg.locator("#zerar")
+        await reset.scroll_into_view_if_needed()
         await pg.screenshot(path=f"{SP}/shots/rv-zerar.png")
-        await zerar.locator(".btn.danger", has_text="Apagar tudo").click(); await pg.wait_for_timeout(300)
+        await reset.locator(".btn.danger", has_text="Apagar tudo").click(); await pg.wait_for_timeout(300)
         check((await pg.locator(".sheet h3").inner_text()).strip() == "Começar do zero?", "Começar do zero asks first")
         check(await pg.locator(".sheet .btn.danger", has_text="Apagar tudo").count() == 1, "2.107.0: the Apagar tudo of the confirmation in red")
         await pg.locator(".sheet .btn.danger", has_text="Apagar tudo").click(); await pg.wait_for_timeout(1500)

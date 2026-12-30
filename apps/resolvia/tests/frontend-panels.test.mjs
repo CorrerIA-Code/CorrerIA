@@ -6,14 +6,14 @@ import assert from "node:assert/strict";
 import { html } from "../frontend/vendor/lit-all.min.js";
 import { text, click, fire, labels, controls, render, fakeHass, hostOf } from "./_lit.mjs";
 import { usagePanel, kTokens, usageStyles } from "../frontend/src/shared/usage-panel.js";
-import { USO_NOMES } from "../frontend/src/helpers/usage-names.js";
+import { USAGE_NAMES } from "../frontend/src/helpers/usage-names.js";
 import { themePicker, colorPicker, lookStyles, colorOfDay } from "../frontend/src/shared/look.js";
 import { swipeStart, swipeEnd, slideIn } from "../frontend/src/shared/swipe.js";
 import { DataMixin } from "../frontend/src/screens/data-panel.js";
-import { DadosAvisoMixin } from "../frontend/src/shared/data-notice.js";
+import { NoticeDataMixin } from "../frontend/src/shared/data-notice.js";
 import { PALETTE } from "../frontend/src/helpers/util.js";
 import { local } from "./_helpers.mjs";
-import { doPainel } from "./_panel.mjs";
+import { ofPanel } from "./_panel.mjs";
 
 const NOW = local(2026, 11, 2, 15, 30); // a Monday
 const icon = (n) => html`<i data-icon=${n}></i>`;
@@ -78,7 +78,7 @@ describe("usage panel", () => {
     const t = text(usagePanel({ u: U(), head: "", names: { "ai_task.google_ai_task": "Google AI Task" } }));
     assert.match(t, /Fotos Google AI Task 3,3 s · ≈ 1,5 mil tokens · 2 imagens · hoje 14:05/);
     assert.match(t, /Mensagens Meu Ollama recusado pelo limite 0,4 s · ≈ 0 tokens · 30\/10 09:07/);
-    assert.match(t, /Sugestões padrão do Home Assistant resposta fora do formato 1 s · ≈ 800 tokens · 1 imagem ·/);
+    assert.match(t, /Sugestões padrão do Home Assistant resposta que não deu para ler 1 s · ≈ 800 tokens · 1 imagem ·/);
     assert.match(text(usagePanel({ u: U({ ultimas: [] }), head: "" })), /Nenhum pedido\./);
   });
   it("organized like the CorrerIA: the day, the cost, the notes folded and Últimos pedidos at the end", () => {
@@ -88,11 +88,11 @@ describe("usage panel", () => {
     assert.ok(at.every((x, i) => x >= 0 && (i === 0 || x > at[i - 1])), `in order (${at})`);
     assert.match(text(usagePanel({ u, head: "", using: "ai_task.google_ai_task" })), /Custo pelo CorrerIA Hoje US\$ 0 menos de 1 centavo 7 dias US\$ 0,09 Este mês US\$ 1,23 Onde ver o consumo e o saldo Gemini: /);
     assert.doesNotMatch(text(usagePanel({ u, head: "", using: "ai_task.google_ai_task" })), /estima o custo/, "");
-    const sem = render(usagePanel({ u: U(), head: "" })).html;
-    assert.ok(!sem.includes("Custo") && !sem.includes("Em 7 dias") && sem.includes('class="uso-ult"'), "no cost: no Custo");
+    const without = render(usagePanel({ u: U(), head: "" })).html;
+    assert.ok(!without.includes("Custo") && !without.includes("Em 7 dias") && without.includes('class="uso-ult"'), "no cost: no Custo");
   });
   it("where to see the exact use and the balance: a line for each provider of the AIs in use", () => {
-    const panel = (using, ias = {}, names = {}) => usagePanel({ u: U({ semana: { chamadas: 0, ias }, mes: { chamadas: 0 } }), head: "", using, names });
+    const panel = (using, ais = {}, names = {}) => usagePanel({ u: U({ semana: { chamadas: 0, ias: ais }, mes: { chamadas: 0 } }), head: "", using, names });
     // the notes come before the Últimos pedidos, the last thing in the card
     const note = (...a) => text(panel(...a)).split("Últimos pedidos")[0];
     assert.match(note("ai_task.google_generative_ai"), /Gemini: veja o consumo e o limite no Google AI Studio, em Dashboard › Usage\. O saldo fica em Billing\./);
@@ -101,50 +101,50 @@ describe("usage panel", () => {
     assert.match(note("ai_task.claude"), /Claude: veja o consumo e o custo no Claude Console\. O saldo fica em Billing\./);
     assert.doesNotMatch(render(panel("ai_task.ollama")).html, /class="uso-note"/, "T5: no note that does not say where");
     // one to chat and another to read photos: both, each with its link
-    const dois = render(panel(["ai_task.google_conversa", "ai_task.claude_leitura"])).html;
-    assert.equal((dois.match(/class="uso-note"/g) || []).length, 2);
-    for (const href of ["https://aistudio.google.com/", "https://platform.claude.com/usage", "https://platform.claude.com/settings/billing"]) assert.ok(dois.includes(`href="${href}"`), href);
+    const two = render(panel(["ai_task.google_conversa", "ai_task.claude_leitura"])).html;
+    assert.equal((two.match(/class="uso-note"/g) || []).length, 2);
+    for (const href of ["https://aistudio.google.com/", "https://platform.claude.com/usage", "https://platform.claude.com/settings/billing"]) assert.ok(two.includes(`href="${href}"`), href);
     assert.match(note(["ai_task.google_conversa", "ai_task.claude_leitura"]), /Gemini: .*Claude: /);
     // by the name of the entity too, and an empty one of the list does not count
     assert.match(note(["ai_task.minha", ""], {}, { "ai_task.minha": "Claude Leitura" }), /Claude Console/);
     assert.equal((render(panel(["ai_task.claude", "ai_task.claude_2"])).html.match(/class="uso-note"/g) || []).length, 1, "the same provider once");
     // the AIs in use all by the central of the CorrerIA (DIRETO): only its line, even with calls of before with the key of
     // the app
-    const direto = panel(["correria.claude", "correria.gemini"], { "ai_task.google_generative_ai": 3, "ai_task.claude": 2 });
-    assert.equal((render(direto).html.match(/class="uso-note"/g) || []).length, 1, "only the CorrerIA line");
+    const direct = panel(["correria.claude", "correria.gemini"], { "ai_task.google_generative_ai": 3, "ai_task.claude": 2 });
+    assert.equal((render(direct).html.match(/class="uso-note"/g) || []).length, 1, "only the CorrerIA line");
     assert.match(note(["correria.claude", "correria.gemini"], { "ai_task.google_generative_ai": 3 }), /Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada módulo, em Chaves para os módulos\./);
-    assert.doesNotMatch(text(direto), /Google AI Studio|Claude Console/);
+    assert.doesNotMatch(text(direct), /Google AI Studio|Claude Console/);
     assert.equal((render(panel("correria.gemini", { "ai_task.claude": 1 })).html.match(/class="uso-note"/g) || []).length, 1, "one, by the central");
     // one by the central and the other with the key of the app: its line and the CorrerIA's
     assert.match(note(["correria.claude", "ai_task.google_leitura"]), /Gemini: .*Claude, Gemini e ChatGPT pelo CorrerIA/);
   });
   it("as notas de onde ver numa dobra fechada de início", () => {
     const v = () => usagePanel({ u: U(), head: "", using: ["ai_task.google_conversa", "ai_task.claude_leitura"] });
-    const dobra = (h) => /<details class="uso-ult uso-onde"([^>]*)>([\s\S]*?)<\/details>/.exec(h);
-    let d = dobra(render(v()).html);
+    const fold = (h) => /<details class="uso-ult uso-onde"([^>]*)>([\s\S]*?)<\/details>/.exec(h);
+    let d = fold(render(v()).html);
     assert.ok(d, "a dobra");
     assert.doesNotMatch(d[1], /\bopen\b/, "fechada de início");
     assert.match(text(d[0]), /^Onde ver o consumo e o saldo Gemini: .*Claude: /);
-    const abre = (open) => controls(v()).find((c) => c.on.toggle).on.toggle({ target: { open } });
-    abre(true);
-    d = dobra(render(v()).html);
+    const opens = (open) => controls(v()).find((c) => c.on.toggle).on.toggle({ target: { open } });
+    opens(true);
+    d = fold(render(v()).html);
     assert.match(d[1], /\bopen\b/, "aberta, a sessão lembra");
     for (const href of ["https://aistudio.google.com/", "https://platform.claude.com/usage"]) assert.ok(d[2].includes(`href="${href}"`), href);
-    abre(false);
-    assert.doesNotMatch(dobra(render(v()).html)[1], /\bopen\b/, "fechada de novo");
+    opens(false);
+    assert.doesNotMatch(fold(render(v()).html)[1], /\bopen\b/, "fechada de novo");
     assert.doesNotMatch(render(usagePanel({ u: U({ semana: { chamadas: 0 }, mes: { chamadas: 0 } }), head: "", using: "ai_task.ollama" })).html, /uso-onde/, "sem nota, sem dobra");
   });
   it("o nome de cada tipo vem do app, o que é e de onde vem", () => {
     const u = U({ semana: { ...U().semana, tipos: { sugestao: 2, anexo: 1, arquivo: 1, fotos: 1 } }, ultimas: [{ tipo: "sugestao", ia: "", resultado: "ok", segundos: 1, tokens: 800, quando: "2026-11-02T14:05:00-03:00" }] });
-    const t = text(usagePanel({ u, head: "", kinds: USO_NOMES }));
+    const t = text(usagePanel({ u, head: "", kinds: USAGE_NAMES }));
     assert.doesNotMatch(t, /Em 7 dias/);
     assert.match(t, /Últimos pedidos \(1\) Sugestões de tarefas para começar padrão do Home Assistant/);
     assert.doesNotMatch(t, /(Sugestões|Mensagens|Fotos|Anexos|Arquivos pelo CorrerIA) (\d|padrão)|sugestao|\bmensagem \d|\bfotos \d/, "nem o nome genérico nem a chave crua");
     // cada tipo que o servidor deste app grava tem o seu nome
-    assert.deepEqual(Object.keys(USO_NOMES).sort(), ["anexo", "arquivo", "conversa", "fotos", "mensagem", "sugestao", "tempo", "voz"]);
+    assert.deepEqual(Object.keys(USAGE_NAMES).sort(), ["anexo", "arquivo", "conversa", "fotos", "mensagem", "sugestao", "tempo", "voz"]);
     // sem o mapa do app, o nome genérico (os testes de cima); com um tipo desconhecido, a chave
-    const novo = [{ tipo: "novo", ia: "", resultado: "ok", segundos: 1, tokens: 1, quando: "2026-11-02T14:05:00-03:00" }];
-    assert.match(text(usagePanel({ u: U({ ultimas: novo }), head: "", kinds: USO_NOMES })), /Últimos pedidos \(1\) novo /);
+    const newItem = [{ tipo: "novo", ia: "", resultado: "ok", segundos: 1, tokens: 1, quando: "2026-11-02T14:05:00-03:00" }];
+    assert.match(text(usagePanel({ u: U({ ultimas: newItem }), head: "", kinds: USAGE_NAMES })), /Últimos pedidos \(1\) novo /);
   });
   it("vira «pedido» e «cota» vira «limite» (só o texto)", () => {
     const v = usagePanel({ u: U(), day: "2026-10-29", head: "" });
@@ -316,7 +316,7 @@ describe("swipe", () => {
 // ------------------------------------------------------------------ data-panel.js
 
 describe("data panel: Mais › Configurações › Dados", () => {
-  class Base extends DadosAvisoMixin(hostOf(DataMixin)) {
+  class Base extends NoticeDataMixin(hostOf(DataMixin)) {
     constructor(api) {
       super(fakeHass());
       this.hass.resolvia = api === undefined ? {} : { data: api };
@@ -351,7 +351,7 @@ describe("data panel: Mais › Configurações › Dados", () => {
     const p = P();
     await p._loadBackups();
     const t = text(p._renderDataPanel());
-    assert.match(t, /Planilha \(CSV\).*Baixar CSV.*Baixar JSON.*Baixar ZIP.*Banco de dados \(SQLite\) .*Baixar banco/);
+    assert.match(t, /Planilha \(CSV\).*Baixar CSV.*Baixar JSON.*Baixar ZIP.*Banco de dados \(SQLite\) .*Baixar banco de dados/);
     // The backups in a window, Ver backups
     assert.match(t, /Criar backup Ver backups Criar backup sozinho Um por semana\. Ficam os 10 últimos\. Apagados Os itens apagados ficam aqui por 30 dias\. Ver apagados Importar/);
     assert.doesNotMatch(t, /pequeno\.zip/);
@@ -400,14 +400,14 @@ describe("data panel: Mais › Configurações › Dados", () => {
     const v = p._renderDataPanel();
     assert.match(text(v), /O ResolvIA não consegue gravar na pasta do Home Assistant onde ficam os backups\./);
     assert.match(controls(v).find((c) => /Criar backup/.test(c.text)).attrs, /disabled/);
-    let parado = true;
-    const q = P(api({ backups: async () => (parado ? Promise.reject(new Error("sem share")) : { backups: [] }) }));
+    let stopped = true;
+    const q = P(api({ backups: async () => (stopped ? Promise.reject(new Error("sem share")) : { backups: [] }) }));
     await q._loadBackups();
     // Sem a resposta do app, dizia que a pasta não deixa gravar
     assert.deepEqual(q._backups, { erro: "O ResolvIA não respondeu.", backups: [] });
     assert.doesNotMatch(text(q._renderDataPanel()), /não consegue gravar/);
     assert.equal(text(q._renderBackups()), "Backups O ResolvIA não respondeu. Tentar de novo");
-    parado = false;
+    stopped = false;
     const run = click(q._renderBackups(), /Tentar de novo/);
     assert.match(text(q._renderBackups()), /Carregando…/);
     await run;
@@ -435,10 +435,10 @@ describe("data panel: Mais › Configurações › Dados", () => {
   });
   it("2.185.0: less than 2 GB free: the card says that Criar backup sozinho stopped, while it is on; the button still works", async () => {
     const p = P(api({ backups: async () => ({ available: true, sem_espaco: true, backups: [] }) }));
-    const frase = /Ver backups O backup sozinho está parado: há menos de 2 GB livres no Home Assistant\. Libere espaço\. Criar backup sozinho/;
-    assert.doesNotMatch(text(p._renderDataPanel()), frase, "before the answer, nothing");
+    const sentence = /Ver backups O backup sozinho está parado: há menos de 2 GB livres no Home Assistant\. Libere espaço\. Criar backup sozinho/;
+    assert.doesNotMatch(text(p._renderDataPanel()), sentence, "before the answer, nothing");
     await p._loadBackups();
-    assert.match(text(p._renderDataPanel()), frase);
+    assert.match(text(p._renderDataPanel()), sentence);
     assert.doesNotMatch(controls(p._renderDataPanel()).find((c) => c.text === "Criar backup").attrs, /disabled/);
     fire(p._renderDataPanel(), "Criar backup sozinho", "change", { target: { checked: false } });
     assert.doesNotMatch(text(p._renderDataPanel()), /está parado/);
@@ -479,7 +479,7 @@ describe("data panel: Mais › Configurações › Dados", () => {
   it("restoring a backup asks first, then says what came back; an error shows", async () => {
     const p = P();
     p._confirmRestoreBackup({ name: "b.zip", date: local(2026, 11, 1, 9, 5).getTime() });
-    assert.match(p._form.text, /os do backup de 01\/11\/2026 às 09:05/);
+    assert.match(p._form.text, /as do backup de 01\/11\/2026 às 09:05/);
     await p._form.run();
     assert.deepEqual(p.toasts, ["Restaurando…", "Backup restaurado: nenhum item faltava nas listas, 3 repetições"]);
     const q = P(api({ restoreBackup: async () => Promise.reject(new Error("backup corrompido")) }));
@@ -494,9 +494,9 @@ describe("data panel: Mais › Configurações › Dados", () => {
     await loading;
     const v = p._renderVersions();
     assert.match(text(v), /02\/11\/2026 às 08:00 2 listas personalizadas · 1 repetição · antes de importar Restaurar 01\/11\/2026 às 08:00 1 lista personalizada · automática Restaurar/); // Sem o que é zero
-    assert.deepEqual([{}, { items: 0, lists: 0, rules: 0, reason: "antes-de-apagar" }, { items: 1, rules: 2 }].map((x) => p._oQueTem(x)), ["Automática", "Antes de começar do zero", "1 item · 2 repetições · automática"]);
+    assert.deepEqual([{}, { items: 0, lists: 0, rules: 0, reason: "antes-de-apagar" }, { items: 1, rules: 2 }].map((x) => p._whatItHas(x)), ["Automática", "Antes de começar do zero", "1 item · 2 repetições · automática"]);
     p._confirmRestoreVersion({ name: "v1", when: local(2026, 11, 2, 8, 0).getTime() });
-    assert.match(p._form.text, /voltam a ser os de 02\/11\/2026 às 08:00\. Os itens das listas não mudam\./);
+    assert.match(p._form.text, /voltam a ser as de 02\/11\/2026 às 08:00\. Os itens das listas não mudam\./);
     await p._form.run();
     assert.deepEqual([p.toasts.at(-1), p.loaded], ["Versão restaurada", 1]);
   });
@@ -520,7 +520,7 @@ describe("data panel: Mais › Configurações › Dados", () => {
     // The common sentences like the other apps
     assert.match(t, /Backup na pasta share Uma cópia completa do ResolvIA, para restaurar quando precisar\./);
     assert.match(t, /Versões anteriores O ResolvIA guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero\. Ver versões/);
-    assert.match(t, /Onde ficam os dados Os backups do Home Assistant guardam os itens e os ajustes\. Começar do zero/);
+    assert.match(t, /Onde ficam os dados Os backups do Home Assistant guardam os itens e as configurações\. Começar do zero/);
   });
   it("Começar do zero asks first, then erases and reloads; an error says it", async () => {
     let erased = 0;
@@ -540,34 +540,34 @@ describe("data panel: Mais › Configurações › Dados", () => {
     await q._form.run();
     assert.equal(q.toasts.at(-1), "Não consegui apagar. sem disco");
     // revisão: sem a cópia, nada foi apagado, e o aviso diz isso como veio
-    const semCopia = Object.assign(new Error("Não consegui guardar a cópia em Versões anteriores. Nada foi apagado."), { code: "no_copy" });
-    const r = P(api({ erase: async () => Promise.reject(semCopia) }));
+    const noCopy = Object.assign(new Error("Não consegui guardar a cópia em Versões anteriores. Nada foi apagado."), { code: "no_copy" });
+    const r = P(api({ erase: async () => Promise.reject(noCopy) }));
     r._confirmErase();
     await r._form.run();
     assert.deepEqual([r.loaded, r.toasts.at(-1)], [0, "Não consegui guardar a cópia em Versões anteriores. Nada foi apagado."]);
   });
   it("2.176.0 (RE-F14): Começar do zero diz de quais listas os itens ficam: as que não deixam apagar e devolver", () => {
     const L = (name, over = {}) => ({ name, features: 127, hidden: false, unavailable: false, items: [{ uid: "1", status: "needs_action" }], ...over });
-    const pergunta = (...listas) => {
+    const question = (...allLists) => {
       const p = P();
-      p._L = listas;
+      p._L = allLists;
       p._confirmErase();
       return p._form.text;
     };
-    assert.match(pergunta(L("Casa"), L("Chamados", { features: 6 })), /o histórico dos Gráficos\. Os itens de Chamados ficam: essa lista não deixa o ResolvIA apagar e devolver\. As configurações continuam\./);
-    assert.match(pergunta(L("Chamados", { features: 6 }), L("Avisos", { features: 0 })), / Os itens de Chamados e Avisos ficam: essas listas não deixam o ResolvIA apagar e devolver\. /);
-    assert.match(pergunta(...["A", "B", "C"].map((n) => L(n, { features: 1 }))), / Os itens de A, B e C ficam: /);
-    assert.match(pergunta(...["A", "B", "C", "D"].map((n) => L(n, { features: 1 }))), / Os itens de A, B e mais 2 listas ficam: /);
+    assert.match(question(L("Casa"), L("Chamados", { features: 6 })), /o histórico dos Gráficos\. Os itens de Chamados ficam: essa lista não deixa o ResolvIA apagar e devolver\. As configurações continuam\./);
+    assert.match(question(L("Chamados", { features: 6 }), L("Avisos", { features: 0 })), / Os itens de Chamados e Avisos ficam: essas listas não deixam o ResolvIA apagar e devolver\. /);
+    assert.match(question(...["A", "B", "C"].map((n) => L(n, { features: 1 }))), / Os itens de A, B e C ficam: /);
+    assert.match(question(...["A", "B", "C", "D"].map((n) => L(n, { features: 1 }))), / Os itens de A, B e mais 2 listas ficam: /);
     // fora da conta: a que não está ligada aqui, a que o Home Assistant perdeu e a que não tem nada
-    const nada = [L("Fora", { features: 0, hidden: true }), L("Sumida", { features: 0, unavailable: true }), L("Vazia", { features: 0, items: [] }), L("Ainda", { features: 0, items: null })];
-    assert.doesNotMatch(pergunta(L("Casa"), ...nada), /ficam?:/);
+    const nothingVal = [L("Fora", { features: 0, hidden: true }), L("Sumida", { features: 0, unavailable: true }), L("Vazia", { features: 0, items: [] }), L("Ainda", { features: 0, items: null })];
+    assert.doesNotMatch(question(L("Casa"), ...nothingVal), /ficam?:/);
   });
   it("quem não administra não vê o que importa, restaura ou apaga tudo", () => {
     const beto = P();
-    beto._administra = () => false;
+    beto._manages = () => false;
     const v = beto._renderDataPanel();
     const t = text(v);
-    for (const fora of ["Importar", "Escolher arquivo", "Versões anteriores", "Ver versões", "Ver backups", "Começar do zero", "Apagar tudo"]) assert.ok(!t.includes(fora), fora);
+    for (const outside of ["Importar", "Escolher arquivo", "Versões anteriores", "Ver versões", "Ver backups", "Começar do zero", "Apagar tudo"]) assert.ok(!t.includes(outside), outside);
     assert.match(t, /^Exportar .*Baixar CSV.*Baixar JSON.*Baixar ZIP Backup na pasta share .* Criar backup Criar backup sozinho .* Ver apagados Onde ficam os dados /);
     assert.doesNotMatch(render(v).html, /rv-data-import|sec-actions two/, "o Criar backup fica na largura do botão sozinho");
     beto._dados = { voltou: "", nao_abriu: true, falha: "" };
@@ -576,18 +576,18 @@ describe("data panel: Mais › Configurações › Dados", () => {
     assert.match(text(P()._renderDataPanel()), /Criar backup Ver backups .* Ver apagados Importar .* Versões anteriores .* Começar do zero /);
   });
   it("2.176.0: quem administra é o que o Home Assistant em volta diz; sem saber, sim", () => {
-    const administra = new Function(`return ({ ${doPainel("_administra")} })._administra`)();
-    const de = (hass) => administra.call({ hass });
-    assert.deepEqual([{ user: { is_admin: true } }, { user: { is_admin: false } }, { user: {} }, {}, null].map(de), [true, false, true, true, true]);
+    const manages = new Function(`return ({ ${ofPanel("_manages")} })._manages`)();
+    const src = (hass) => manages.call({ hass });
+    assert.deepEqual([{ user: { is_admin: true } }, { user: { is_admin: false } }, { user: {} }, {}, null].map(src), [true, false, true, true, true]);
   });
   it("2.176.0: a resposta que já diz tudo vai como veio, sem o «Não consegui…» na frente", async () => {
-    const nega = (code, message) => async () => Promise.reject(Object.assign(new Error(message), { code }));
-    const casos = [
+    const deny = (code, message) => async () => Promise.reject(Object.assign(new Error(message), { code }));
+    const cases = [
       ["unauthorized", "Só quem administra apaga tudo."],
       ["unavailable", "Não consegui conferir quem administra. Espere um pouco e tente de novo."],
     ];
-    for (const [code, frase] of casos) {
-      const p = P(api({ erase: nega(code, frase), import: nega(code, frase), restoreBackup: nega(code, frase), restoreVersion: nega(code, frase) }));
+    for (const [code, sentence] of cases) {
+      const p = P(api({ erase: deny(code, sentence), import: deny(code, sentence), restoreBackup: deny(code, sentence), restoreVersion: deny(code, sentence) }));
       p._confirmErase();
       await p._form.run();
       p._onDataImport({ target: { files: [{ name: "x.zip", size: 1 }] } });
@@ -596,13 +596,13 @@ describe("data panel: Mais › Configurações › Dados", () => {
       await p._form.run();
       p._confirmRestoreVersion({ name: "v", when: 0 });
       await p._form.run();
-      assert.deepEqual(p.toasts, [frase, "Importando…", frase, "Restaurando…", frase, frase]);
+      assert.deepEqual(p.toasts, [sentence, "Importando…", sentence, "Restaurando…", sentence, sentence]);
       assert.equal(p.loaded, 0);
     }
-    const semRede = P(api({ import: nega("disconnected", "Failed to fetch") }));
-    semRede._onDataImport({ target: { files: [{ name: "x.zip", size: 1 }] } });
-    await semRede._form.run();
-    assert.equal(semRede.toasts.at(-1), "Sem conexão com o Home Assistant. Tente de novo.");
+    const noNetwork = P(api({ import: deny("disconnected", "Failed to fetch") }));
+    noNetwork._onDataImport({ target: { files: [{ name: "x.zip", size: 1 }] } });
+    await noNetwork._form.run();
+    assert.equal(noNetwork.toasts.at(-1), "Sem conexão com o Home Assistant. Tente de novo.");
   });
   it("a version kept before erasing says so", async () => {
     const p = P(api({ versions: async () => [{ name: "v", when: local(2026, 11, 2, 8, 0).getTime(), lists: 1, rules: 0, items: 3, reason: "antes-de-apagar" }] }));

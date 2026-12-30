@@ -29,14 +29,14 @@ export function hexToRgba(hex, alpha) {
  * .sc-duas do no-clipping.js. As trilhas são o número que se divide certo por todas as sobras: 2 para duas colunas, 6 para três, 12 para quatro e 60
  * para cinco e para seis.
  */
-export function emColunas(sel, n) {
-  const trilhas = { 1: 1, 2: 2, 3: 6, 4: 12, 5: 60, 6: 60 }[n];
-  const regras = [`${sel} { grid-template-columns: repeat(${trilhas}, minmax(0, 1fr)); }`, `${sel} > .pick { grid-column: span ${trilhas / n}; }`];
+export function inColumns(sel, n) {
+  const trailList = { 1: 1, 2: 2, 3: 6, 4: 12, 5: 60, 6: 60 }[n];
+  const ruleList = [`${sel} { grid-template-columns: repeat(${trailList}, minmax(0, 1fr)); }`, `${sel} > .pick { grid-column: span ${trailList / n}; }`];
   for (let k = n - 1; k > 0; k--) {
-    const sobram = Array.from({ length: k }, (_, j) => `${sel} > .pick:nth-child(${n}n + ${j + 1}):nth-last-child(${k - j})`);
-    regras.push(`${sobram.join(", ")} { grid-column: span ${trilhas / k}; }`);
+    const remain = Array.from({ length: k }, (_, j) => `${sel} > .pick:nth-child(${n}n + ${j + 1}):nth-last-child(${k - j})`);
+    ruleList.push(`${remain.join(", ")} { grid-column: span ${trailList / k}; }`);
   }
-  return regras.join(" ");
+  return ruleList.join(" ");
 }
 
 export const pad = (n) => String(n).padStart(2, "0");
@@ -71,23 +71,23 @@ export const foldKeepLength = (s) =>
  * O que marcar no texto, [[de, até], …] em ordem: a frase procurada, onde ela está inteira; sem ela, cada palavra (uma de até
  * duas letras, só sozinha: «de» não marca «cidade»).
  */
-export function marcas(text, q) {
+export function brands(text, q) {
   const hay = foldKeepLength(text);
-  const frase = foldKeepLength(q).replace(/\s+/g, " ").trim();
-  const acha = (t) => {
+  const sentence = foldKeepLength(q).replace(/\s+/g, " ").trim();
+  const finds = (t) => {
     const out = [];
     for (let at = t ? hay.indexOf(t) : -1; at !== -1; at = hay.indexOf(t, at + t.length)) out.push([at, at + t.length]);
     return out;
   };
-  const inteira = acha(frase);
-  if (inteira.length) return inteira;
-  const letra = (c) => /[\p{L}\p{N}]/u.test(c || "");
+  const whole = finds(sentence);
+  if (whole.length) return whole;
+  const letter = (c) => /[\p{L}\p{N}]/u.test(c || "");
   const out = [];
-  for (const [de, ate] of frase.split(" ").flatMap(acha).sort((a, b) => a[0] - b[0])) {
-    if (ate - de < 3 && (letra(hay[de - 1]) || letra(hay[ate]))) continue;
-    const antes = out[out.length - 1];
-    if (antes && de < antes[1]) antes[1] = Math.max(antes[1], ate);
-    else out.push([de, ate]);
+  for (const [src, until] of sentence.split(" ").flatMap(finds).sort((a, b) => a[0] - b[0])) {
+    if (until - src < 3 && (letter(hay[src - 1]) || letter(hay[until]))) continue;
+    const before = out[out.length - 1];
+    if (before && src < before[1]) before[1] = Math.max(before[1], until);
+    else out.push([src, until]);
   }
   return out;
 }
@@ -102,17 +102,17 @@ export function greeting(name, now = new Date()) {
 }
 
 /** Quanto o aviso de baixo fica: o tempo de ler. */
-export const tempoDoAviso = (texto, botao = false) => Math.min(8000, Math.max(botao ? 5000 : 2600, String(texto).length * 55));
+export const noticeTime = (text, button = false) => Math.min(8000, Math.max(button ? 5000 : 2600, String(text).length * 55));
 
 /** 1.222.0 (como no MemorIA): chama `fn` daqui a `ms`, contando só o tempo em que a tela responde. Devolve como cancelar. */
-export function daquiA(ms, fn) {
+export function inTime(ms, fn) {
   let t = 0;
-  const passo = () => {
+  const step = () => {
     if (ms <= 0) return fn();
-    t = setTimeout(passo, Math.min(200, ms));
+    t = setTimeout(step, Math.min(200, ms));
     ms -= 200;
   };
-  passo();
+  step();
   return () => clearTimeout(t);
 }
 
@@ -147,28 +147,28 @@ export async function prepareImage(file, max = 1800) {
  * .sheet (ou .janela-vazia) à vista, no Shadow DOM do app; se ela rola, o scrollHeight; senão, o fim do último filho mais o
  * padding e a borda de baixo. 0 sem como medir (outra origem, nada desenhado).
  */
-export function alturaDentro(quadro) {
+export function visibleHeight(board) {
   let doc = null;
   try {
-    doc = quadro && quadro.contentDocument;
+    doc = board && board.contentDocument;
   } catch {
     /* outra origem */
   }
   if (!doc || !doc.body) return 0;
   const host = [...doc.body.children].find((x) => x.shadowRoot);
-  const folhas = [...(host ? host.shadowRoot : doc).querySelectorAll(".sheet, .janela-vazia")].filter((x) => x.getClientRects().length);
-  const s = folhas[folhas.length - 1];
+  const sheets = [...(host ? host.shadowRoot : doc).querySelectorAll(".sheet, .janela-vazia")].filter((x) => x.getClientRects().length);
+  const s = sheets[sheets.length - 1];
   if (!s) return 0;
   if (s.scrollHeight > s.clientHeight + 1) return s.scrollHeight;
   const r = s.getBoundingClientRect();
   const cs = getComputedStyle(s);
-  let fundo = r.top;
+  let background = r.top;
   for (const k of s.children) {
     const b = k.getBoundingClientRect();
-    if (b.height) fundo = Math.max(fundo, b.bottom);
+    if (b.height) background = Math.max(background, b.bottom);
   }
-  return Math.ceil(fundo - r.top + (parseFloat(cs.paddingBottom) || 0) + (parseFloat(cs.borderBottomWidth) || 0));
+  return Math.ceil(background - r.top + (parseFloat(cs.paddingBottom) || 0) + (parseFloat(cs.borderBottomWidth) || 0));
 }
 
 /** Sem o Home Assistant (no site, com tudo guardado nele), o que depende dele some das Configurações. */
-export const temHA = () => window.appsDoSite.casa().ha;
+export const hasHA = () => window.appsDoSite.casa().ha;

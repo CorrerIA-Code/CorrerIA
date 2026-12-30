@@ -1,7 +1,7 @@
 // store.js: what the banco keeps (/data/cronologia.db) — calendar and app settings (validated), checks,
 // alerts sent, the Recompensas points and Extrato, versions and imports.
 import { bringOldAnswers } from "../rootfs/app/data/calendar-prefs.js";
-import { at, guarda, guardado, makeLog, tmpDir } from "./helpers.mjs";
+import { at, stashes, kept, makeLog, tmpDir } from "./helpers.mjs";
 import { describe, it, beforeEach, afterEach, mock } from "node:test";
 import assert from "node:assert/strict";
 import fs from "./_source.mjs";
@@ -27,8 +27,8 @@ afterEach(() => {
 
 const fresh = () => new Store(dir, log);
 const file = () => path.join(dir, "cronologia.json");
-const banco = () => path.join(dir, "cronologia.db");
-const onDisk = () => guardado(dir);
+const bank = () => path.join(dir, "cronologia.db");
+const onDisk = () => kept(dir);
 const writeRaw = (obj) => fs.writeFileSync(file(), JSON.stringify(obj));
 const code = (fn) => {
   try {
@@ -62,9 +62,9 @@ describe("Store: loading and saving", () => {
     const s = fresh();
     assert.equal(s.data.app.accent, "verde");
     assert.equal(s.nova, undefined, "not a new install");
-    const ruins = fs.readdirSync(dir).filter((f) => f.startsWith("cronologia.json.ilegivel-"));
-    assert.deepEqual(ruins, ["cronologia.json.ilegivel-20261102-140000"]);
-    assert.equal(fs.readFileSync(path.join(dir, ruins[0]), "utf8"), "{not json");
+    const bad = fs.readdirSync(dir).filter((f) => f.startsWith("cronologia.json.ilegivel-"));
+    assert.deepEqual(bad, ["cronologia.json.ilegivel-20261102-140000"]);
+    assert.equal(fs.readFileSync(path.join(dir, bad[0]), "utf8"), "{not json");
     assert.ok(log.lines.some((l) => /cronologia-20261101-100000-auto\.json/.test(l[1])));
     assert.equal(onDisk().app.accent, "verde", "written at once in its place");
     s.setApp({ view: "semana" });
@@ -72,11 +72,11 @@ describe("Store: loading and saving", () => {
     assert.deepEqual(onDisk().app, { accent: "verde", view: "semana" }, "what is written is the house, not an empty one");
   });
   it("revisão: a broken file and no version that opens: the app starts empty and writes nothing over it until someone restores", () => {
-    for (const ruim of ["{not json", "null", "[]", null]) {
+    for (const bad of ["{not json", "null", "[]", null]) {
       fs.rmSync(dir, { recursive: true, force: true });
       fs.mkdirSync(dir);
-      if (ruim == null) fs.mkdirSync(file()); // a folder in its place: it can't even be copied
-      else fs.writeFileSync(file(), ruim);
+      if (bad == null) fs.mkdirSync(file()); // a folder in its place: it can't even be copied
+      else fs.writeFileSync(file(), bad);
       log.lines.length = 0;
       const s = fresh();
       assert.deepEqual(s.data.app, {});
@@ -86,7 +86,7 @@ describe("Store: loading and saving", () => {
       s.setApp({ view: "semana" });
       mock.timers.tick(60000);
       assert.deepEqual(fs.readdirSync(dir), ["cronologia.json"]);
-      if (ruim != null) assert.equal(fs.readFileSync(file(), "utf8"), ruim);
+      if (bad != null) assert.equal(fs.readFileSync(file(), "utf8"), bad);
       // the backup brings the alerts already sent and the tasks linked with the ResolvIA: this house has none
       s.replaceAll({ app: { accent: "verde" }, calendars: {}, sent: { dose: { targets: [], on: new Date(NOW).toISOString() } }, mirror: { "maint|calendar.casa|u1": { list: "todo.casa", uid: "t1" } } }, "antes-de-restaurar");
       assert.equal(onDisk().app.accent, "verde");
@@ -98,9 +98,9 @@ describe("Store: loading and saving", () => {
     const s = fresh();
     s.setApp({ accent: "azul" });
     s.setApp({ view: "semana" });
-    assert.equal(fs.existsSync(banco()), false, "not written yet");
+    assert.equal(fs.existsSync(bank()), false, "not written yet");
     mock.timers.tick(399);
-    assert.equal(fs.existsSync(banco()), false);
+    assert.equal(fs.existsSync(bank()), false);
     mock.timers.tick(1);
     assert.deepEqual(onDisk().app, { accent: "azul", view: "semana" });
     assert.deepEqual(fs.readdirSync(dir), ["cronologia.db"], "one file, and nothing left beside it");
@@ -147,9 +147,9 @@ describe("Store: calendar settings", () => {
     assert.deepEqual(Object.keys(reg).map((id) => s.data.calendars[id].avisa), [false, true, true, false]);
     assert.equal(bringOldAnswers(s, { "calendar.novo": { platform: "google" } }), false);
     assert.equal("calendar.novo" in s.data.calendars, false, "o calendário novo ninguém responde pela pessoa");
-    const nova = fresh();
-    nova.setApp({ cal_perguntado: true });
-    assert.equal(bringOldAnswers(nova, reg), false, "a casa nova já nasce sem a migração");
+    const newOne = fresh();
+    newOne.setApp({ cal_perguntado: true });
+    assert.equal(bringOldAnswers(newOne, reg), false, "a casa nova já nasce sem a migração");
   });
   it("fields not sent are kept", () => {
     const s = fresh();
@@ -649,17 +649,17 @@ describe("Store: pruning old data", () => {
 describe("Store: 1.232.4, a marca de quem fez antes do dia", () => {
   it("fica até 120 dias depois do dia dela: feita (ou paga) meses antes, não volta por fazer quando o dia chega", () => {
     const iso = (ms) => new Date(ms).toISOString();
-    const dia = (n) => iso(NOW + n * DAY).slice(0, 10);
-    const feita = { at: iso(NOW - 150 * DAY), by: "Ana" };
+    const day = (n) => iso(NOW + n * DAY).slice(0, 10);
+    const done = { at: iso(NOW - 150 * DAY), by: "Ana" };
     writeRaw({
       checks: {
-        [`calendar.casa|iptu|${dia(-2)}`]: feita,
-        [`calendar.casa|vistoria|${dia(-3)}T09:00:00-03:00`]: feita,
-        [`calendar.casa|velha|${dia(-121)}`]: feita,
-        [`calendar.casa|serie|${dia(0).replace(/-/g, "")}`]: feita, // a vez de uma que se repete: o Home Assistant escreve 20261105
-        [`calendar.casa|a-hora|${dia(4).replace(/-/g, "")}T110000Z`]: feita,
-        [`calendar.casa|serie|${dia(-122).replace(/-/g, "")}`]: feita,
-        "maint|calendar.casa|filtro|x": feita,
+        [`calendar.casa|iptu|${day(-2)}`]: done,
+        [`calendar.casa|vistoria|${day(-3)}T09:00:00-03:00`]: done,
+        [`calendar.casa|velha|${day(-121)}`]: done,
+        [`calendar.casa|serie|${day(0).replace(/-/g, "")}`]: done, // a vez de uma que se repete: o Home Assistant escreve 20261105
+        [`calendar.casa|a-hora|${day(4).replace(/-/g, "")}T110000Z`]: done,
+        [`calendar.casa|serie|${day(-122).replace(/-/g, "")}`]: done,
+        "maint|calendar.casa|filtro|x": done,
       },
     });
     assert.deepEqual(Object.keys(fresh().data.checks).map((k) => k.split("|")[1]), ["iptu", "vistoria", "serie", "a-hora"]);
@@ -885,36 +885,36 @@ describe("Store: versions and replaceAll (import, restore)", () => {
   });
   it("1.254.0: a folha do Como se faz e os carros que saíram: gravados, conferidos ao abrir e apagados no Começar do zero", () => {
     const s = fresh();
-    const saiu = new Date(Date.now() - 86400000).toISOString();
+    const hasLeft = new Date(Date.now() - 86400000).toISOString();
     const solaris = { id: "c2", nome: "Solaris", sensor: "", por_mes: 1000, leituras: [{ em: "2026-10-01", km: 9000 }] };
-    const folhas = { "calendar.casa|u1": { id: "f1", titulo: "Limpar o filtro" } };
+    const sheets = { "calendar.casa|u1": { id: "f1", titulo: "Limpar o filtro" } };
     s.setApp({ folhas_on: true, carros_on: true });
-    s.data.folhas = { ...folhas, torta: 1 };
+    s.data.folhas = { ...sheets, torta: 1 };
     s.data.carros = [{ ...solaris, id: "c1", nome: "Carro da Ana" }];
-    s.data.carros_saidos = [{ ...solaris, saiu, pos: 1 }, { ...solaris, id: "c3", saiu: "2020-01-01T00:00:00.000Z", pos: 0 }];
+    s.data.carros_saidos = [{ ...solaris, saiu: hasLeft, pos: 1 }, { ...solaris, id: "c3", saiu: "2020-01-01T00:00:00.000Z", pos: 0 }];
     s.save();
     s.flush();
-    const outra = new Store(dir, makeLog());
-    assert.deepEqual([outra.data.app.folhas_on, outra.data.folhas, outra.data.carros_saidos], [true, folhas, [{ ...solaris, saiu, pos: 1 }]]);
-    outra.resetAll();
-    assert.deepEqual([outra.data.folhas, outra.data.carros_saidos], [{}, []]);
-    assert.deepEqual([outra.data.app.folhas_on, outra.data.carros.length], [true, 1], "as configurações ficam");
-    assert.equal(outra.setApp({ folhas_on: "sim" }).folhas_on ?? null, null);
+    const another = new Store(dir, makeLog());
+    assert.deepEqual([another.data.app.folhas_on, another.data.folhas, another.data.carros_saidos], [true, sheets, [{ ...solaris, saiu: hasLeft, pos: 1 }]]);
+    another.resetAll();
+    assert.deepEqual([another.data.folhas, another.data.carros_saidos], [{}, []]);
+    assert.deepEqual([another.data.app.folhas_on, another.data.carros.length], [true, 1], "as configurações ficam");
+    assert.equal(another.setApp({ folhas_on: "sim" }).folhas_on ?? null, null);
   });
   it("1.255.0: os remédios da viagem: gravados, conferidos ao abrir, no arquivo trazido, e apagados no Começar do zero", () => {
     const s = fresh();
-    const malas = { fora: { de: "2027-01-22", ate: "2027-01-29", reserva: 3, na: { "calcio|ana": 10 } } };
+    const packings = { fora: { de: "2027-01-22", ate: "2027-01-29", reserva: 3, na: { "calcio|ana": 10 } } };
     s.setApp({ mala_on: true });
-    s.data.malas = { ...malas, torta: 1 };
+    s.data.malas = { ...packings, torta: 1 };
     s.save();
     s.flush();
-    const outra = new Store(dir, makeLog());
-    assert.deepEqual([outra.data.app.mala_on, outra.data.malas], [true, malas]);
-    outra.resetAll();
-    assert.deepEqual([outra.data.app.mala_on, outra.data.malas], [true, {}]);
-    outra.replaceAll({ version: 1, app: {}, malas }, "antes-de-importar");
-    assert.deepEqual(outra.data.malas, malas);
-    assert.equal(outra.setApp({ mala_on: "sim" }).mala_on ?? null, null);
+    const another = new Store(dir, makeLog());
+    assert.deepEqual([another.data.app.mala_on, another.data.malas], [true, packings]);
+    another.resetAll();
+    assert.deepEqual([another.data.app.mala_on, another.data.malas], [true, {}]);
+    another.replaceAll({ version: 1, app: {}, malas: packings }, "antes-de-importar");
+    assert.deepEqual(another.data.malas, packings);
+    assert.equal(another.setApp({ mala_on: "sim" }).mala_on ?? null, null);
   });
   it("resetAll (Começar do zero, 1.64.0): the marks and the placar go; calendars, settings, alerts sent and vacation stay; a copy first", () => {
     const s = fresh();
@@ -940,21 +940,21 @@ describe("Store: versions and replaceAll (import, restore)", () => {
     assert.deepEqual(onDisk().checks, {}, "written right away");
   });
   it("1.232.4: a rotina de uma vez por fazer volta a de 7 dias antes de atualizar em diante; sem as marcas, só a de hoje", () => {
-    const marca = { "calendar.casa|a|2026-10-30": { at: new Date(NOW - 3 * DAY).toISOString(), kind: "rotina" } };
+    const brand = { "calendar.casa|a|2026-10-30": { at: new Date(NOW - 3 * DAY).toISOString(), kind: "rotina" } };
     assert.equal(fresh().data.uma_vez, "2026-11-02", "uma instalação nova");
-    writeRaw({ version: 1, app: {}, calendars: {}, checks: marca });
+    writeRaw({ version: 1, app: {}, calendars: {}, checks: brand });
     const s = fresh();
     assert.equal(s.data.uma_vez, "2026-10-26");
     s.flush();
     mock.timers.setTime(NOW + 5 * DAY);
-    const depois = fresh();
-    assert.equal(depois.data.uma_vez, "2026-10-26", "o dia não anda");
-    depois.resetAll();
-    assert.deepEqual([depois.data.uma_vez, onDisk().uma_vez], ["2026-11-07", "2026-11-07"], "sem as marcas, as já feitas voltariam");
-    depois.replaceAll({ version: 1, app: {}, calendars: {}, checks: marca }, "antes-de-importar");
-    assert.equal(depois.data.uma_vez, "2026-10-31", "um arquivo de antes");
-    depois.replaceAll({ version: 1, app: {}, calendars: {}, checks: marca, uma_vez: "2026-09-30" }, "antes-de-importar");
-    assert.equal(depois.data.uma_vez, "2026-09-30", "o dia do arquivo");
+    const after = fresh();
+    assert.equal(after.data.uma_vez, "2026-10-26", "o dia não anda");
+    after.resetAll();
+    assert.deepEqual([after.data.uma_vez, onDisk().uma_vez], ["2026-11-07", "2026-11-07"], "sem as marcas, as já feitas voltariam");
+    after.replaceAll({ version: 1, app: {}, calendars: {}, checks: brand }, "antes-de-importar");
+    assert.equal(after.data.uma_vez, "2026-10-31", "um arquivo de antes");
+    after.replaceAll({ version: 1, app: {}, calendars: {}, checks: brand, uma_vez: "2026-09-30" }, "antes-de-importar");
+    assert.equal(after.data.uma_vez, "2026-09-30", "o dia do arquivo");
   });
 
   it("resetAll(extra) (1.128.0): the copy of before keeps the events taken out of the calendars", () => {
@@ -969,50 +969,50 @@ describe("Store: versions and replaceAll (import, restore)", () => {
     assert.equal("events" in s.data, false, "the events are not app data");
   });
   // Os eventos só saem dos calendários com a cópia deles guardada
-  const eventos = [{ entity_id: "calendar.casa", name: "Casa", events: [{ uid: "u1", summary: "Lixo", start: "2026-11-02", end: "2026-11-03", rrule: "FREQ=WEEKLY" }] }];
+  const events = [{ entity_id: "calendar.casa", name: "Casa", events: [{ uid: "u1", summary: "Lixo", start: "2026-11-02", end: "2026-11-03", rrule: "FREQ=WEEKLY" }] }];
   it("resetAll(extra) in an app just reinstalled (no file on the disk yet): the copy with the events is made too", () => {
     const s = fresh();
-    assert.equal(fs.existsSync(banco()), false);
-    s.resetAll({ events: eventos });
+    assert.equal(fs.existsSync(bank()), false);
+    s.resetAll({ events: events });
     const v = versions();
     assert.equal(v.length, 1);
-    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, "versoes", v[0]), "utf8")).events, eventos);
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, "versoes", v[0]), "utf8")).events, events);
   });
   it("without the copy of before (a full disk), nothing is swapped nor erased, and it says what to do (1.222.0: in Restaurar and Importar too)", () => {
     const s = fresh();
     s.setCheck("k", { by: "Ana" });
     s.flush();
     fs.writeFileSync(path.join(dir, "versoes"), "um arquivo no lugar da pasta");
-    const semCopia = { code: "no_copy", message: "Não consegui guardar a cópia de antes. Confira se há espaço livre e tente de novo." };
-    for (const troca of [() => s.resetAll({ events: eventos }), () => s.resetAll(), () => s.replaceAll({ app: {}, calendars: {} }, "antes-de-restaurar"), () => s.copiaDeAntes("antes-de-importar")]) assert.throws(troca, semCopia);
+    const noCopy = { code: "no_copy", message: "Não consegui guardar a cópia de antes. Confira se há espaço livre e tente de novo." };
+    for (const swap of [() => s.resetAll({ events: events }), () => s.resetAll(), () => s.replaceAll({ app: {}, calendars: {} }, "antes-de-restaurar"), () => s.previousBackup("antes-de-importar")]) assert.throws(swap, noCopy);
     assert.deepEqual([Object.keys(s.data.checks), Object.keys(onDisk().checks)], [["k"], ["k"]]);
   });
   it("1.222.0: the copy of before is made first, takes the attachments and what was marked until the swap, and they leave with it", () => {
     const s = fresh();
     s.setCheck("k", { by: "Ana" });
-    const pedidos = [];
-    s.anexos = { copiarPara: (pasta) => (pedidos.push(path.basename(pasta)), fs.mkdirSync(pasta, { recursive: true }), fs.writeFileSync(path.join(pasta, "indice.json"), "{}")) };
-    const nome = s.copiaDeAntes("antes-de-restaurar");
+    const requests = [];
+    s.anexos = { copiarPara: (folder) => (requests.push(path.basename(folder)), fs.mkdirSync(folder, { recursive: true }), fs.writeFileSync(path.join(folder, "indice.json"), "{}")) };
+    const name = s.previousBackup("antes-de-restaurar");
     s.setCheck("k2", { by: "Beto" }); // na hora em que os eventos voltavam
-    s.replaceAll({ app: {}, calendars: {} }, "antes-de-restaurar", null, null, nome);
-    const versoes = () => fs.readdirSync(path.join(dir, "versoes")).filter((f) => !/-auto\.json$/.test(f)).sort();
-    assert.deepEqual([versoes(), pedidos], [[nome.replace("json", "anexos"), nome], Array(2).fill(nome.replace("json", "anexos"))]);
-    assert.deepEqual([Object.keys(JSON.parse(fs.readFileSync(path.join(dir, "versoes", nome), "utf8")).checks), s.data.checks], [["k", "k2"], {}]);
+    s.replaceAll({ app: {}, calendars: {} }, "antes-de-restaurar", null, null, name);
+    const versions = () => fs.readdirSync(path.join(dir, "versoes")).filter((f) => !/-auto\.json$/.test(f)).sort();
+    assert.deepEqual([versions(), requests], [[name.replace("json", "anexos"), name], Array(2).fill(name.replace("json", "anexos"))]);
+    assert.deepEqual([Object.keys(JSON.parse(fs.readFileSync(path.join(dir, "versoes", name), "utf8")).checks), s.data.checks], [["k", "k2"], {}]);
     for (const n of [1, 2, 3]) fs.writeFileSync(path.join(dir, "versoes", `cronologia-2999010${n}-000000-antes-de-zerar.json`), "{}");
     s.trimVersions();
-    assert.equal(versoes().length, 3, "a mais antiga saiu, com os anexos dela");
+    assert.equal(versions().length, 3, "a mais antiga saiu, com os anexos dela");
     // a cópia que não coube não deixa os anexos para trás, e a troca já começada segue com a primeira
-    s.anexos.copiarPara = (pasta) => { fs.mkdirSync(pasta, { recursive: true }); throw new Error("ENOSPC"); };
-    assert.throws(() => s.copiaDeAntes("antes-de-importar"), { code: "no_copy" });
-    assert.equal(versoes().length, 3);
-    assert.equal(s.copiaDeAntes("antes-de-importar", null, "a-primeira.json"), "a-primeira.json");
+    s.anexos.copiarPara = (folder) => { fs.mkdirSync(folder, { recursive: true }); throw new Error("ENOSPC"); };
+    assert.throws(() => s.previousBackup("antes-de-importar"), { code: "no_copy" });
+    assert.equal(versions().length, 3);
+    assert.equal(s.previousBackup("antes-de-importar", null, "a-primeira.json"), "a-primeira.json");
   });
   it("replaceAll with the events that came back with another uid: the marks and the points follow them", () => {
     const s = fresh();
     const at = new Date(NOW).toISOString();
     const raw = { checks: { "calendar.casa|velho|20261102": { at, by: "Ana" }, "calendar.casa|outro|20261102": { at } }, score: { entries: [{ key: "calendar.casa|velho|20261102", at, who: "Ana", points: 3 }] } };
-    const trocas = new Map([["calendar.casa|velho", { para: "calendar.casa|novo", vezes: new Map([["2026-11-02", "calendar.casa|novo|20261102T000000"]]) }]]);
-    s.replaceAll(raw, "antes-de-restaurar", null, trocas);
+    const swaps = new Map([["calendar.casa|velho", { para: "calendar.casa|novo", vezes: new Map([["2026-11-02", "calendar.casa|novo|20261102T000000"]]) }]]);
+    s.replaceAll(raw, "antes-de-restaurar", null, swaps);
     assert.deepEqual(Object.keys(s.data.checks), ["calendar.casa|novo|20261102T000000", "calendar.casa|outro|20261102"]);
     assert.equal(s.data.score.entries[0].key, "calendar.casa|novo|20261102T000000");
     assert.deepEqual(Object.keys(onDisk().checks), Object.keys(s.data.checks), "written right away");
@@ -1045,8 +1045,8 @@ describe("Store: the to-do lists by their id", () => {
     assert.deepEqual([app.todo_hidden, app.todo_owner], [["todo.compras", "todo.rotinas"], { "todo.rotinas": "Ana", "todo.beto": "Beto" }]);
     assert.deepEqual([mirror.a, mirror.b], [{ list: "todo.rotinas", uid: "t1" }, { list: "todo.dia", uid: "t2" }]);
     assert.deepEqual(s.data.ids, { r1: "todo.rotinas", r2: "todo.compras" });
-    const chaves = ["resolvia|todo.rotinas|t9|2026-11-02", "calendar.casa|todo.casa|2026-11-02"];
-    assert.deepEqual([score.entries.map((e) => e.key), score.log.map((l) => l.key)], [chaves, chaves]);
+    const keys = ["resolvia|todo.rotinas|t9|2026-11-02", "calendar.casa|todo.casa|2026-11-02"];
+    assert.deepEqual([score.entries.map((e) => e.key), score.log.map((l) => l.key)], [keys, keys]);
     mock.timers.tick(500);
     assert.equal(onDisk().app.mirror.maint_list, "todo.rotinas", "saved");
     assert.equal(fresh().renameLists({ "todo.nada": "todo.x" }), false, "nothing of it here");
@@ -1060,7 +1060,7 @@ describe("Store: the to-do lists by their id", () => {
     assert.deepEqual(s.data.ids, { r2: "todo.compras", r3: "todo.casa" }, "one that is out for a moment stays");
     s.replaceAll({ ids: { r9: "todo.velha" }, app: {} }, "antes-de-restaurar");
     assert.deepEqual(onDisk().ids, { r2: "todo.compras", r3: "todo.casa" });
-    guarda(dir, "dados", { ids: { r1: "todo.casa", "id ruim": "todo.x", r2: "calendar.casa", r3: 5 } });
+    stashes(dir, "dados", { ids: { r1: "todo.casa", "id ruim": "todo.x", r2: "calendar.casa", r3: 5 } });
     assert.deepEqual(fresh().data.ids, { r1: "todo.casa" });
   });
 });

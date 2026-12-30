@@ -128,7 +128,7 @@ export function openTab(win = typeof window === "undefined" ? null : window) {
   return null;
 }
 
-const decodificado = (t) => {
+const decoded = (t) => {
   try {
     return decodeURIComponent(t);
   } catch {
@@ -142,13 +142,13 @@ const decodificado = (t) => {
  * encodeURIComponent.
  */
 export function haLink(p) {
-  const evento = /^\/evento\/(.+)$/.exec(p || "");
-  if (evento) return { evento: decodificado(evento[1]) };
+  const event = /^\/evento\/(.+)$/.exec(p || "");
+  if (event) return { evento: decoded(event[1]) };
   // /ir/<nome>/<nome>…, o caminho de uma tela pelos nomes (o «Como faço para…?» do CorrerIA), cada um com o encodeURIComponent
-  const ir = /^\/ir\/(.+)$/.exec(p || "");
-  if (ir) return { ir: ir[1].split("/").map(decodificado).filter(Boolean).slice(0, 8) };
+  const goTo = /^\/ir\/(.+)$/.exec(p || "");
+  if (goTo) return { ir: goTo[1].split("/").map(decoded).filter(Boolean).slice(0, 8) };
   const m = /^\/mais\/rotinas(?:\/comodo\/(.+))?$/.exec(p || "");
-  if (m) return { path: "/mais/rotinas", room: decodificado(m[1] || "").trim().slice(0, 80) };
+  if (m) return { path: "/mais/rotinas", room: decoded(m[1] || "").trim().slice(0, 80) };
   return ["/calendario", "/recompensas"].includes(p) ? { path: p, room: "" } : null;
 }
 
@@ -157,7 +157,7 @@ export function haLink(p) {
  * services/kinds.js), dentro de um quadro do CorrerIA: {tipo} (o tipo como veio, até 20 letras; um que o app não tem, o app diz),
  * ou null fora desse modo.
  */
-export function janelaDe(search) {
+export function dialogOf(search) {
   const q = new URLSearchParams(search || "");
   if (!q.has("janela")) return null;
   // ?editar=<calendário>|<uid>&janela=1, a janela Editar de uma rotina, manutenção, remédio ou conta
@@ -166,25 +166,25 @@ export function janelaDe(search) {
     const i = v.indexOf("|");
     return { tipo: "editar", cal: i > 0 ? v.slice(0, i) : "", uid: i > 0 ? v.slice(i + 1) : "" };
   }
-  return q.has("novo") ? { tipo: String(q.get("novo") || "").slice(0, 20), ...jaVem(q) } : null;
+  return q.has("novo") ? { tipo: String(q.get("novo") || "").slice(0, 20), ...prefilled(q) } : null;
 }
 
 /**
  * O que outro app já sabe da coisa nova (o O que fazer de uma conversa gravada no MemorIA): &nome=, &data=AAAA-MM-DD e &hora=HH:MM. Só o que vale; a
  * janela abre com isto escrito, e a pessoa confere e salva.
  */
-function jaVem(q) {
-  const nome = String(q.get("nome") || "").replace(/\s+/g, " ").trim().slice(0, 200);
+function prefilled(q) {
+  const name = String(q.get("nome") || "").replace(/\s+/g, " ").trim().slice(0, 200);
   const data = String(q.get("data") || "");
   const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(data);
-  const dia = d && new Date(+d[1], +d[2] - 1, +d[3], 12);
-  const vale = dia && dia.getMonth() === +d[2] - 1 && dia.getDate() === +d[3];
-  const hora = String(q.get("hora") || "");
-  return { ...(nome ? { nome } : {}), ...(vale ? { data } : {}), ...(/^([01]\d|2[0-3]):[0-5]\d$/.test(hora) ? { hora } : {}) };
+  const day = d && new Date(+d[1], +d[2] - 1, +d[3], 12);
+  const isValid = day && day.getMonth() === +d[2] - 1 && day.getDate() === +d[3];
+  const time = String(q.get("hora") || "");
+  return { ...(name ? { nome: name } : {}), ...(isValid ? { data } : {}), ...(/^([01]\d|2[0-3]):[0-5]\d$/.test(time) ? { hora: time } : {}) };
 }
 
 /** O caminho /novo/<tipo> que o painel do Home Assistant passa (/app/<slug>/novo/<tipo>, sem o tela): o tipo, ou "". */
-export function novoDoCaminho(p) {
+export function newFromPath(p) {
   const m = /^\/novo\/([a-z_]{1,20})$/.exec(String(p || "").replace(/\/+$/, ""));
   return m ? m[1] : "";
 }

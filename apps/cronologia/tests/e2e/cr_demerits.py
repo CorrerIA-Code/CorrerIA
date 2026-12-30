@@ -2,7 +2,7 @@
 import contextlib
 import os as _os
 from pathlib import Path
-from database_lib import guardado
+from database_lib import kept
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -23,16 +23,16 @@ data = f"{SP}/crdm-data"; shutil.rmtree(data, ignore_errors=True)
 os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share")
 Path(f"{data}/cronologia.json").write_text(json.dumps({"app": {"score": {"enabled": True, "participants": ["Davi", "Aurora"], "period": "semana"}}}))
 env = dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media")
-with open(f"{data}/fake.log", "w") as saida:
-    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{data}/fake.log", "w") as exit_:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(0.6)
 aenv = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-with open(f"{data}/app.log", "w") as saida:
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{data}/app.log", "w") as exit_:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 def fire(t, d):
     urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8123/dev/fire", data=json.dumps({"event_type": t, "data": d}).encode(), method="POST")).read()
-def stored(): return guardado(data)
+def stored(): return kept(data)
 def entries(): return stored()["score"]["entries"]
 def dms(): return stored()["app"].get("demerits") or []
 async def wait_for(fn, label, tries=40):
@@ -52,21 +52,21 @@ async def main():
         A.on("pageerror", lambda e: errs.append(str(e)))
         await A.goto("http://127.0.0.1:8099/"); await A.wait_for_timeout(1500)
         a = A.locator("cronologia-app")
-        async def placar():
+        async def scoreboard():
             await a.locator(".tab", has_text="Mais").click(); await A.wait_for_timeout(300)
             await open_more(a, "Pontuação"); await A.wait_for_timeout(400)
-        async def recompensas():
+        async def rewards():
             await a.locator(".tab", has_text="Recompensas").click(); await A.wait_for_timeout(500)
-        await recompensas()
+        await rewards()
         panel = a.locator("#demeritos")
         check(await panel.count() == 0 and await a.locator(".add-line", has_text="Ajustes do placar").count() == 0, "no deméritos panel while empty, no settings shortcut")
-        await placar()
+        await scoreboard()
         cfg = a.locator("#demeritos-ajustes")
         check(await cfg.count() == 1 and "toalha molhada na cama" in (await cfg.inner_text()).lower(), "Mais › Placar has the deméritos with ideas")
         check(await cfg.locator(".btn.nova", has_text="Novo demérito").count() == 1, "empty list: the Novo demérito at the end")
         await cfg.locator(".dm-ideas .pick", has_text="Toalha molhada na cama").click()
         await wait_for(lambda: [d["title"] for d in dms()] == ["Toalha molhada na cama"] and dms()[0]["points"] == 5, "an idea becomes a demérito")
-        await recompensas()
+        await rewards()
         row = panel.locator(".demerit", has_text="Toalha molhada na cama")
         check(await panel.locator(".btn", has_text="Novo demérito").count() == 0 and await panel.locator(".dm-ideas").count() == 0, "Recompensas only shows and marks")
         # The round buttons of Para pontuar hoje (one per person and Todos), the points on the line below
@@ -88,7 +88,7 @@ async def main():
         # edit: −10 (in Mais › Placar)
         await row.locator(".dm-tx").click(); await A.wait_for_timeout(300)
         check(await a.locator(".sheet").count() == 0, "tapping the name in Recompensas doesn't edit")
-        await placar()
+        await scoreboard()
         await cfg.locator(".dm-edit", has_text="Toalha molhada na cama").click(); await A.wait_for_timeout(300)
         await a.locator(".sheet .pick", has_text="−10").click()
         await a.locator(".sheet .btn.primary").click()
@@ -116,7 +116,7 @@ async def main():
         await A.wait_for_timeout(800)
         check(sum(1 for e in entries() if e["kind"] == "demerito") == 2, "unknown demérito or person is ignored")
         # feed: negative and removable
-        await recompensas()
+        await rewards()
         frow = a.locator(".ext-row", has_text="Roupa no chão").first
         check("−3" in await frow.locator(".pts.neg").inner_text() and "Demérito: Roupa no chão" in await frow.inner_text(), "Extrato shows it in red as a demérito")
         await frow.locator(".icon-btn").click()
@@ -126,7 +126,7 @@ async def main():
         check("Roupa no chão" in top and "Tirado do placar" in top and "+3" in top, f"the Extrato gets a new line ({top!r})")
         check(await a.locator(".ext-row", has_text="Roupa no chão").locator(".icon-btn").count() == 0, "no × left on it")
         # delete from the list
-        await placar()
+        await scoreboard()
         await cfg.locator(".dm-edit", has_text="Roupa no chão").click(); await A.wait_for_timeout(300)
         # O Apagar do Editar demérito é a lixeira sozinha (o nome no aria-label); depois, o da confirmação
         await a.locator(".sheet .btn.danger[aria-label='Apagar']").click(); await A.wait_for_timeout(300)

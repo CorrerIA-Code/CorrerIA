@@ -20,9 +20,9 @@ const UI = { quick: false, editing: null, menu: false, fonte: "" };
 // a Conversa abre sempre no chat: as perguntas prontas, o Editar perguntas e o menu do clipe que ficaram abertos fecham
 export const chatFresh = () => Object.assign(UI, { quick: false, editing: null, menu: false });
 /** Algo aberto por cima da Conversa (o menu do clipe, as perguntas prontas, o Editar perguntas): o Voltar do celular fecha isso primeiro. */
-export const chatAberto = () => !!(UI.quick || UI.editing || UI.menu);
+export const chatOpen = () => !!(UI.quick || UI.editing || UI.menu);
 /** O celular, com o teclado da tela (sem mouse nem teclado de verdade): ali o Enter da Conversa é uma linha nova. */
-export const noCelular = () => typeof matchMedia === "function" && matchMedia("(hover: none) and (pointer: coarse)").matches;
+export const onCellphone = () => typeof matchMedia === "function" && matchMedia("(hover: none) and (pointer: coarse)").matches;
 
 export const CHAT_MAX_FILES = 6;
 
@@ -30,7 +30,7 @@ export const CHAT_MAX_FILES = 6;
  * as fotos e os PDFs colados (Ctrl+V) vão como os do clipe (sem fonte antes, o Adicionar mais abre os arquivos). Devolve os arquivos, e o evento não
  * segue para a caixa; sem arquivo, null, e o texto colado vai para a caixa, como sempre.
  */
-export function chatColados(ev) {
+export function pastedChat(ev) {
   const l = Array.from((ev && ev.clipboardData && ev.clipboardData.files) || []).filter((f) => /^image\//.test(f.type) || f.type === "application/pdf");
   if (!l.length) return null;
   ev.preventDefault();
@@ -133,9 +133,9 @@ function edToggle(app, k) {
 }
 
 /** «Como faço para…?» (FA-V01): as telas de que a resposta fala, cada uma com o Abrir; a que o app não tem fica de fora (open-path.js). */
-export const chatCaminhos = (caminhos, mapa) =>
-  (Array.isArray(caminhos) ? caminhos : [])
-    .filter((c) => Array.isArray(c) && window.abreCaminho.sabe(c, mapa))
+export const chatPaths = (paths, mapData) =>
+  (Array.isArray(paths) ? paths : [])
+    .filter((c) => Array.isArray(c) && window.abreCaminho.sabe(c, mapData))
     .map((c) => ({ tipo: "abrir", caminho: c, label: c[c.length - 1], note: c.slice(0, -1).join(" › "), icon: "map-pin", state: "todo" }));
 
 /** The chat. lit: {html, nothing}; icon(name). */
@@ -202,9 +202,9 @@ export function renderChat({ lit, icon, app = "", messages = [], draft = "", bus
   </div>`;
   const bubble = (m, k) => {
     const todo = (m.actions || []).filter((a) => a.tipo !== "abrir" && a.state !== "done" && a.state !== "doing").length;
-    const arqs = m.role === "user" && Array.isArray(m.anexos) ? m.anexos : [];
+    const fileList = m.role === "user" && Array.isArray(m.anexos) ? m.anexos : [];
     return html`<div class="chat-msg ${m.role === "user" ? "me" : "ia"}">
-      ${m.text || arqs.length ? html`<div class="chat-bubble">${arqs.map((n) => html`<span class="chat-arq">${icon("paperclip")}${n}</span>`)}${m.text || ""}</div>` : nothing}
+      ${m.text || fileList.length ? html`<div class="chat-bubble">${fileList.map((n) => html`<span class="chat-arq">${icon("paperclip")}${n}</span>`)}${m.text || ""}</div>` : nothing}
       ${(m.actions || []).length
         ? html`<div class="chat-acts">
             ${m.actions.map((a, j) => actionRow(m, k, a, j))}
@@ -254,12 +254,12 @@ export function renderChat({ lit, icon, app = "", messages = [], draft = "", bus
       ${clip ? html`<button type="button" class="icon-btn chat-clip ${menu ? "on" : ""}" aria-label="Anexar" title="Anexar" aria-expanded=${menu ? "true" : "false"} ?disabled=${busy} @click=${() => redraw({ menu: !UI.menu, quick: false, editing: null })}>${icon("paperclip")}<span class="cb-n">Anexar</span></button>` : nothing}
       ${rec && onMicCancel ? html`<button type="button" class="icon-btn chat-cancel" aria-label="Cancelar: não enviar o que falei" title="Cancelar" @click=${() => onMicCancel()}>${icon("x")}<span class="cb-n">Cancelar</span></button>` : nothing}
       <textarea rows="1" data-size="off" .value=${draft} placeholder=${rec ? "Ouvindo…" : "Pergunte o que quiser"} aria-label="Mensagem para a IA" ?disabled=${rec}
-        enterkeyhint=${noCelular() ? "enter" : "send"}
+        enterkeyhint=${onCellphone() ? "enter" : "send"}
         @input=${(e) => onDraft(e.target.value)}
         @keydown=${(e) => {
           // no celular (o teclado da tela), o Enter vai para a próxima linha e quem envia é o botão; com teclado de verdade, envia
           // quem ainda compõe a palavra no teclado (isComposing, 229) não envia
-          if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229 && !noCelular()) {
+          if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229 && !onCellphone()) {
             e.preventDefault();
             send();
           }

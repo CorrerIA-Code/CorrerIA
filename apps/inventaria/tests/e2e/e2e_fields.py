@@ -5,7 +5,7 @@ Adicionar foto e Buscar na internet do mesmo tamanho. O Adicionar da barra de ba
 from e2e_lib import OVERFLOW, SIZES, main
 
 SIZES.setdefault("cel390", (390, 844, True))
-LARG = "(s) => [...document.querySelectorAll(s)].map(e => Math.round(e.getBoundingClientRect().width))"
+WID = "(s) => [...document.querySelectorAll(s)].map(e => Math.round(e.getBoundingClientRect().width))"
 
 
 async def body(r, p):
@@ -36,19 +36,19 @@ async def body(r, p):
     h = await pg.eval_on_selector("#f-details", "(e) => Math.round(parseFloat(e.style.height))")
     r.eq(h, 240, "aberto de novo, do tamanho que ficou")
     # O Nome mostra o texto todo (cresce com o texto) e o Enter salva, como antes
-    nome = "Cafeteira expresso automática com moedor de grãos, vaporizador de leite e reservatório de dois litros"
-    await pg.fill("#f-name", nome)
+    name = "Cafeteira expresso automática com moedor de grãos, vaporizador de leite e reservatório de dois litros"
+    await pg.fill("#f-name", name)
     grown = await pg.eval_on_selector("#f-name", "(e) => [e.tagName, e.scrollHeight <= e.clientHeight + 2, e.clientHeight > 50]")
     r.eq(grown, ["TEXTAREA", True, True], "o Nome longo à vista, inteiro")
     await pg.press("#f-name", "Enter")
     await pg.wait_for_timeout(800)
     saved = next((i for i in r.data()["items"] if i["id"] == it["id"]), {}).get("name")
-    r.eq(saved, nome, "o Enter salva o item, sem quebrar a linha")
+    r.eq(saved, name, "o Enter salva o item, sem quebrar a linha")
     # Digitalizar com IA na largura toda (com uma foto); sem foto, os dois botões do mesmo tamanho
     await pg.keyboard.press("Escape")
     await pg.wait_for_timeout(300)
     await r.open(pg, f"#/i/{it['id']}", ".ihead")
-    ws = await pg.evaluate(LARG, "dialog.sheet .gal-acts > .btn")
+    ws = await pg.evaluate(WID, "dialog.sheet .gal-acts > .btn")
     r.check(len(ws) == 2 and ws[0] == ws[1], f"sem foto: Adicionar foto e Buscar na internet do mesmo tamanho ({ws})")
     await r.shot(pg, "sem-foto")
     # Mais › Categorias e Novidades: os botões na largura do cartão; o Limpar no fim
@@ -62,9 +62,9 @@ async def body(r, p):
     r.eq(await pg.locator('#view [data-act="cat-new"]').count(), 0, "1.169.0: as duas listas sem a Nova categoria no fim")
     await pg.click(".tabbar .tab-add")
     await pg.wait_for_selector("dialog[open] [data-cn-tipo]")
-    tipos = await pg.evaluate("[...document.querySelectorAll('dialog[open] [data-cn-tipo]')].map(b => [b.textContent.trim(), b.getAttribute('aria-pressed')])")
-    r.eq(tipos, [["Itens", "true"], ["Consumíveis", "false"]], "1.169.0: a Nova categoria pergunta o Tipo, de início Itens")
-    ws = await pg.evaluate(LARG, "dialog[open] [data-cn-tipo]")
+    kinds = await pg.evaluate("[...document.querySelectorAll('dialog[open] [data-cn-tipo]')].map(b => [b.textContent.trim(), b.getAttribute('aria-pressed')])")
+    r.eq(kinds, [["Itens", "true"], ["Consumíveis", "false"]], "1.169.0: a Nova categoria pergunta o Tipo, de início Itens")
+    ws = await pg.evaluate(WID, "dialog[open] [data-cn-tipo]")
     r.check(len(ws) == 2 and abs(ws[0] - ws[1]) <= 1, f"Itens e Consumíveis do mesmo tamanho ({ws})")
     await pg.click('dialog[open] [data-cn-tipo="consumiveis"]')
     r.eq(await pg.get_attribute("dialog[open] #cn-name", "placeholder"), "Ex.: Piscina", "Consumíveis: o exemplo do nome muda")
@@ -72,13 +72,13 @@ async def body(r, p):
     await pg.fill("dialog[open] #cn-name", "Aquário Teste")
     await pg.click("dialog[open] [data-ok]")
     await pg.locator(".toast", has_text="Aquário Teste criada").wait_for(timeout=5000)
-    nomes = lambda k: [c["name"] if isinstance(c, dict) else c[1] for c in r.data().get(k) or []]
-    r.check("Aquário Teste" in nomes("consCats") and "Aquário Teste" not in nomes("cats"), "1.169.0: criada nas categorias dos consumíveis")
+    names = lambda k: [c["name"] if isinstance(c, dict) else c[1] for c in r.data().get(k) or []]
+    r.check("Aquário Teste" in names("consCats") and "Aquário Teste" not in names("cats"), "1.169.0: criada nas categorias dos consumíveis")
     await r.open(pg, "#/novidades", "#p-news")
     ids = await pg.evaluate("[...document.querySelectorAll('#view section.panel')].map(s => s.id)")
     r.eq(ids[-1], "p-news-clear", "Apagar pesquisas no fim da tela")
     r.eq(ids[-2], "p-news", "1.61.2: Conferir novidades logo acima do Limpar, depois do que foi achado")
-    conf = await pg.evaluate(LARG, '#p-news [data-act="news-all"]')
+    conf = await pg.evaluate(WID, '#p-news [data-act="news-all"]')
     r.check(len(conf) == 2 and abs(conf[0] - conf[1]) <= 1 and sum(conf) > 300, f"1.191.0: Todos e Os que faltam lado a lado, do mesmo tamanho, na largura do cartão ({conf})")
     r.check(await pg.evaluate(OVERFLOW), "nada passa da largura")
     await r.shot(pg, "novidades", full_page=True)
@@ -90,9 +90,9 @@ async def body(r, p):
     r.eq(await pg.locator('#topbar [data-act="cat-new"]').count(), 1, "1.169.0: a Nova categoria fica no alto")
     # No computador, o Todos e o Os que faltam do mesmo tamanho, e o Limpar da mesma aba na largura dos dois; 1.193.0:
     # os três na largura toda do cartão
-    vistas = set()
-    for aba in ("novidades", "recursos", "pareceres", "mercado", "manuais", "recalls"):  # as que estão ligadas nos dados de teste
-        await r.open(pg, "#/pesquisas/" + aba, ".oa.lote-dois")
+    sights = set()
+    for tab in ("novidades", "recursos", "pareceres", "mercado", "manuais", "recalls"):  # as que estão ligadas nos dados de teste
+        await r.open(pg, "#/pesquisas/" + tab, ".oa.lote-dois")
         m = await pg.evaluate("""(() => { const w = (e) => e ? Math.round(e.getBoundingClientRect().width) : 0;
           const par = [...document.querySelectorAll('#view .oa.lote-dois > .btn')].map(w);
           const limpar = w(document.querySelector('#view section[id$="-clear"] .oa > .btn'));
@@ -101,16 +101,16 @@ async def body(r, p):
           const dentro = Math.round(li.getBoundingClientRect().width - parseFloat(cl.paddingLeft) - parseFloat(cl.paddingRight));
           const fundos = [...document.querySelectorAll('#view .oa.lote-dois > .btn')].map((e) => getComputedStyle(e).backgroundColor + "|" + getComputedStyle(e).color);
           return [par, limpar, aberta ? aberta.textContent.trim() : "", w(lote), dentro, fundos]; })()""")
-        if m[2] in vistas:
+        if m[2] in sights:
             continue
-        vistas.add(m[2])
+        sights.add(m[2])
         r.check(len(m[0]) == 2 and abs(m[0][0] - m[0][1]) <= 1 and abs(m[3] - m[4]) <= 1 and m[3] > 600 and abs(m[1] - m[3]) <= 1,
                 f"{m[2]}: o Todos e o Os que faltam do mesmo tamanho, na largura toda do cartão, e o Limpar na mesma largura ({m})")
         # Os dois de contorno, iguais
         r.check(len(m[5]) == 2 and m[5][0] == m[5][1] and "26, 127, 55" not in m[5][1], f"{m[2]}: o Os que faltam de contorno, como o Todos ({m[5]})")
-        if aba == "recursos":
+        if tab == "recursos":
             await r.shot(pg, "pesquisas-recursos-pc")
-    r.check(len(vistas) >= 4, f"as abas conferidas ({sorted(vistas)})")
+    r.check(len(sights) >= 4, f"as abas conferidas ({sorted(sights)})")
     await ctx.close()
     await b.close()
 

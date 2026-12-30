@@ -82,7 +82,7 @@ class Read(unittest.TestCase):
         self.reply = (500, {})
         self.unread("nao_abriu", "O Leitor de página pelo CorrerIA não respondeu. Tente de novo.")
         self.reply = (200, {"html": ""})
-        self.unread("nao_abriu", "O Leitor de página não respondeu no formato esperado. Tente de novo.")
+        self.unread("nao_abriu", "Não deu para ler a resposta do Leitor de página. Tente de novo.")
 
 
 class Pace(unittest.TestCase):

@@ -13,298 +13,298 @@ globalThis.__APP_VERSION__ = "0.0.0";
 const defs = {};
 globalThis.customElements = { define: (n, c) => (defs[n] = c), get: (n) => defs[n] };
 globalThis.location = new URL("http://localhost:8099/?painel=1&conversa=1");
-const guardado = {};
-globalThis.localStorage = { getItem: (k) => (k in guardado ? guardado[k] : null), setItem: (k, v) => (guardado[k] = String(v)), removeItem: (k) => delete guardado[k] };
+const kept = {};
+globalThis.localStorage = { getItem: (k) => (k in kept ? kept[k] : null), setItem: (k, v) => (kept[k] = String(v)), removeItem: (k) => delete kept[k] };
 const { installDom } = await import("../_dom.mjs");
 installDom();
-for (const [nome, fn] of Object.entries({ pushState: (s) => (history.state = s), replaceState: (s) => (history.state = s), back() {}, forward() {}, go() {} }))
-  if (typeof history[nome] !== "function") history[nome] = fn;
+for (const [name, fn] of Object.entries({ pushState: (s) => (history.state = s), replaceState: (s) => (history.state = s), back() {}, forward() {}, go() {} }))
+  if (typeof history[name] !== "function") history[name] = fn;
 // a página em volta (o CorrerIA): o que o app manda para ela
-const ditos = [];
-const correria = { postMessage: (m, origem) => ditos.push([m, origem]) };
+const spokenList = [];
+const correria = { postMessage: (m, origin) => spokenList.push([m, origin]) };
 window.parent = correria;
 const { render, text, controls } = await import("../_lit.mjs");
 await import("../../frontend/src/core/cronologia-app.js");
 const { MockApi } = await import("../../frontend/preview/mock-api.js");
-const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+const waits = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function abrir() {
+async function open() {
   const app = new defs["cronologia-app"]();
   if (!app.renderRoot) Object.defineProperty(app, "renderRoot", { value: { querySelector: () => null, querySelectorAll: () => [] }, configurable: true });
   app.api = new MockApi();
   await app._start();
-  for (let i = 0; i < 100 && !app._ready; i++) await espera(10);
+  for (let i = 0; i < 100 && !app._ready; i++) await waits(10);
   assert.equal(app._ready, true, app._bootError || "the app opened");
   app._path = "";
-  ditos.length = 0;
+  spokenList.length = 0;
   return app;
 }
 /** Uma mensagem da página em volta (de cima e da mesma origem, salvo o que vier em `de`). */
-const manda = (app, data, de = {}) => app._onParentMsg({ origin: location.origin, source: correria, data, ...de });
-const ultimo = () => ditos.at(-1)[0];
+const send = (app, data, src = {}) => app._onParentMsg({ origin: location.origin, source: correria, data, ...src });
+const last = () => spokenList.at(-1)[0];
 
 describe("inside the CorrerIA: what the page around says and what the app tells it", () => {
   it("the Conversa of the CorrerIA open or closed, with something new: the button shows it; another origin or page is not heard", async () => {
-    const app = await abrir();
-    manda(app, { conversa: { aberta: true, novidade: true, pedir: true } });
+    const app = await open();
+    send(app, { conversa: { aberta: true, novidade: true, pedir: true } });
     assert.deepEqual([app._conv.aberta, app._conv.novidade, app._conv.pedir], [true, true, true]);
-    const antes = app._conv;
-    manda(app, { conversa: { aberta: true, novidade: true, pedir: true } });
-    assert.equal(app._conv, antes, "the same: nothing to draw again");
-    manda(app, { conversa: { aberta: false } }, { origin: "http://outro:8099" });
-    manda(app, { conversa: { aberta: false } }, { source: {} });
-    manda(app, { conversa: "sim" });
-    manda(app, null);
+    const before = app._conv;
+    send(app, { conversa: { aberta: true, novidade: true, pedir: true } });
+    assert.equal(app._conv, before, "the same: nothing to draw again");
+    send(app, { conversa: { aberta: false } }, { origin: "http://outro:8099" });
+    send(app, { conversa: { aberta: false } }, { source: {} });
+    send(app, { conversa: "sim" });
+    send(app, null);
     assert.equal(app._conv.aberta, true, "only the page on top, of the same origin, with an object");
     const conv = controls(app.render()).find((c) => c.aria === "Conversar");
     assert.ok(conv, "the Conversar of the CorrerIA at the top");
     assert.match(conv.attrs, /aria-pressed="true"/);
     assert.match(conv.attrs, /novo/);
     conv.on.click();
-    assert.deepEqual(ultimo(), { painel: "conversa" });
-    assert.equal(ditos.at(-1)[1], location.origin, "only to this origin");
+    assert.deepEqual(last(), { painel: "conversa" });
+    assert.equal(spokenList.at(-1)[1], location.origin, "only to this origin");
     controls(app.render()).find((c) => c.aria === "Sair da tela cheia").on.click();
-    assert.deepEqual(ultimo(), { painel: "sair" });
+    assert.deepEqual(last(), { painel: "sair" });
     // A Conversa fixada lá (o alfinete) chega como fixa; mudar só ela também desenha de novo
     assert.equal(app._conv.fixa, false);
-    manda(app, { conversa: { aberta: true, novidade: true, pedir: true, fixa: true } });
-    assert.notEqual(app._conv, antes);
+    send(app, { conversa: { aberta: true, novidade: true, pedir: true, fixa: true } });
+    assert.notEqual(app._conv, before);
     assert.equal(app._conv.fixa, true);
   });
 
   it("1.221.0: quantas mensagens da Conversa a pessoa não leu, no botão Conversar; zero, sem número; um CorrerIA de antes, o ponto", async () => {
-    const app = await abrir();
+    const app = await open();
     const conv = () => controls(app.render()).find((c) => /full-btn conv/.test(c.attrs));
-    manda(app, { conversa: { aberta: false, novidade: true, novas: 3 } });
+    send(app, { conversa: { aberta: false, novidade: true, novas: 3 } });
     assert.equal(app._conv.novas, 3);
     assert.equal(conv().aria, "Conversar: 3 mensagens não lidas");
     assert.match(render(app.render()).html, /<span class="top-lbl">Conversar<\/span><span class="side-badge" aria-hidden="true">3<\/span>/, "com o desenho do número do Agora");
     assert.doesNotMatch(conv().attrs, /novo/, "com o número, sem o ponto");
     // só o número mudou: desenha de novo; o mesmo, não
-    const antes = app._conv;
-    manda(app, { conversa: { aberta: false, novidade: true, novas: 3 } });
-    assert.equal(app._conv, antes);
-    manda(app, { conversa: { aberta: false, novidade: true, novas: 1 } });
-    assert.notEqual(app._conv, antes);
+    const before = app._conv;
+    send(app, { conversa: { aberta: false, novidade: true, novas: 3 } });
+    assert.equal(app._conv, before);
+    send(app, { conversa: { aberta: false, novidade: true, novas: 1 } });
+    assert.notEqual(app._conv, before);
     assert.equal(conv().aria, "Conversar: 1 mensagem não lida");
-    manda(app, { conversa: { aberta: false, novidade: true, novas: 120 } });
+    send(app, { conversa: { aberta: false, novidade: true, novas: 120 } });
     assert.match(render(app.render()).html, /class="side-badge" aria-hidden="true">99\+</);
-    for (const novas of [0, -2, "x", undefined]) {
-      manda(app, { conversa: { aberta: false, novidade: false, novas } });
-      assert.deepEqual([app._conv.novas, conv().aria], [0, "Conversar"], `novas ${novas}`);
+    for (const newList of [0, -2, "x", undefined]) {
+      send(app, { conversa: { aberta: false, novidade: false, novas: newList } });
+      assert.deepEqual([app._conv.novas, conv().aria], [0, "Conversar"], `novas ${newList}`);
       assert.doesNotMatch(conv().attrs, /novo/);
     }
     // um CorrerIA de antes da 1.158.0: só a novidade
-    manda(app, { conversa: { aberta: false, novidade: true } });
+    send(app, { conversa: { aberta: false, novidade: true } });
     assert.match(conv().attrs, /class="full-btn conv\s+novo"/);
     const css = readFileSync(new URL("../../frontend/src/screens/now/wall-panel.js", import.meta.url), "utf8").replace(/\s+/g, " ");
     assert.equal((css.match(/\.full-btn\.conv > \.side-badge \{ position: absolute; top: -6px; right: -6px;/g) || []).length, 3, "sem o nome no botão, no canto dele");
   });
 
   it("1.152.0: o Adicionar do CorrerIA no alto, depois do Sair, só quando ele diz que há o que criar; o toque manda o lugar dele", async () => {
-    const app = await abrir();
-    manda(app, { conversa: { aberta: false } });
-    const doAlto = () => controls(app.render()).find((c) => c.aria === "Adicionar" && /full-btn/.test(c.attrs));
-    assert.equal(doAlto(), undefined, "sem o adicionar: sem o botão");
-    manda(app, { conversa: { aberta: false, adicionar: true } });
+    const app = await open();
+    send(app, { conversa: { aberta: false } });
+    const ofTop = () => controls(app.render()).find((c) => c.aria === "Adicionar" && /full-btn/.test(c.attrs));
+    assert.equal(ofTop(), undefined, "sem o adicionar: sem o botão");
+    send(app, { conversa: { aberta: false, adicionar: true } });
     assert.equal(app._conv.adicionar, true);
     const bts = controls(app.render()).filter((c) => /full-btn/.test(c.attrs)).map((c) => c.aria);
     assert.ok(bts.indexOf("Adicionar") > bts.indexOf("Sair da tela cheia"), `depois do Sair (${bts})`);
-    const add = doAlto();
+    const add = ofTop();
     assert.match(add.attrs, /class="full-btn add"/);
     add.on.click({ currentTarget: { getBoundingClientRect: () => ({ left: 900.4, top: 12, width: 130.6, height: 44 }) } });
-    assert.deepEqual(ultimo(), { painel: "adicionar", x: 900, y: 12, w: 131, h: 44 });
-    assert.equal(ditos.at(-1)[1], location.origin);
+    assert.deepEqual(last(), { painel: "adicionar", x: 900, y: 12, w: 131, h: 44 });
+    assert.equal(spokenList.at(-1)[1], location.origin);
   });
 
   it("1.193.0: o YouTube do CorrerIA 1.120.0 entre as Anotações e o Conversar; o toque manda youtube; aberto, ocupa o lugar da Conversa", async () => {
-    const app = await abrir();
+    const app = await open();
     app._fullOn = () => true;
     app._app_ = undefined;
-    manda(app, { conversa: { aberta: false } });
+    send(app, { conversa: { aberta: false } });
     const yt = () => controls(app.render()).find((c) => c.aria === "YouTube");
     assert.equal(yt(), undefined, "sem o youtube do CorrerIA: sem o botão");
-    manda(app, { conversa: { aberta: false, youtube: true } });
+    send(app, { conversa: { aberta: false, youtube: true } });
     assert.equal(app._conv.youtube, true);
     const bts = controls(app.render()).filter((c) => /full-btn/.test(c.attrs)).map((c) => c.aria);
     assert.ok(bts.indexOf("YouTube") >= 0 && bts.indexOf("YouTube") < bts.indexOf("Conversar"), `antes do Conversar (${bts})`);
     if (bts.includes("Anotações")) assert.ok(bts.indexOf("Anotações") < bts.indexOf("YouTube"), "depois das Anotações");
     assert.match(yt().attrs, /aria-pressed="false"/);
     yt().on.click();
-    assert.deepEqual(ultimo(), { painel: "youtube" });
-    assert.equal(ditos.at(-1)[1], location.origin);
+    assert.deepEqual(last(), { painel: "youtube" });
+    assert.equal(spokenList.at(-1)[1], location.origin);
     // aberto lá: o botão marcado e o lugar da Conversa no painel (o YouTube ocupa o lugar dela)
-    const antes = app._conv;
-    manda(app, { conversa: { aberta: false, youtube: true, youtube_aberto: true } });
-    assert.notEqual(app._conv, antes, "só o youtube_aberto mudou: desenha de novo");
+    const before = app._conv;
+    send(app, { conversa: { aberta: false, youtube: true, youtube_aberto: true } });
+    assert.notEqual(app._conv, before, "só o youtube_aberto mudou: desenha de novo");
     assert.match(yt().attrs, /aria-pressed="true"/);
     // A classe do YouTube, aberto cheio na cor do app como as Anotações (o .memo-btn.on) e o Conversar
     assert.match(yt().attrs, /class="full-btn yt-btn on"/);
     const css = readFileSync(new URL("../../frontend/src/screens/now/wall-panel.js", import.meta.url), "utf8").replace(/\s+/g, " ");
-    const regra = (sel) => (css.match(new RegExp(`\\.painel > \\.brand-head \\.full-btn${sel} \\{([^}]*)\\}`, "g")) || []).map((r) => r.replace(/^[^{]*\{|\}$/g, "").trim());
-    assert.deepEqual(regra("\\.yt-btn\\.on"), regra("\\.memo-btn\\.on"), "aberto: o mesmo cheio das Anotações");
-    assert.deepEqual(regra("\\.yt-btn"), regra("\\.memo-btn"), "fechado: o mesmo claro das Anotações");
-    assert.match(regra("\\.yt-btn\\.on")[0], /background: var\(--rv-accent\); color: var\(--rv-on-accent\);/);
+    const ruleDef = (sel) => (css.match(new RegExp(`\\.painel > \\.brand-head \\.full-btn${sel} \\{([^}]*)\\}`, "g")) || []).map((r) => r.replace(/^[^{]*\{|\}$/g, "").trim());
+    assert.deepEqual(ruleDef("\\.yt-btn\\.on"), ruleDef("\\.memo-btn\\.on"), "aberto: o mesmo cheio das Anotações");
+    assert.deepEqual(ruleDef("\\.yt-btn"), ruleDef("\\.memo-btn"), "fechado: o mesmo claro das Anotações");
+    assert.match(ruleDef("\\.yt-btn\\.on")[0], /background: var\(--rv-accent\); color: var\(--rv-on-accent\);/);
     assert.match(render(app.render()).html, /id="lugar-conversa"/);
-    manda(app, { conversa: { aberta: false, youtube: true, youtube_aberto: false } });
+    send(app, { conversa: { aberta: false, youtube: true, youtube_aberto: false } });
     assert.doesNotMatch(render(app.render()).html, /id="lugar-conversa"/);
   });
 
   it("o Spotify do CorrerIA entre o YouTube e o Conversar; o toque manda spotify; aberto, ocupa o lugar da Conversa", async () => {
-    const app = await abrir();
+    const app = await open();
     const source = readFileSync(new URL("../../frontend/src/core/cronologia-app.js", import.meta.url), "utf8");
     assert.match(source, /_tellParent\("pronto", \{[^}]*spotify: true/, "o pronto diz que o painel desenha o botão");
     app._fullOn = () => true;
-    manda(app, { conversa: { aberta: false, youtube: true } });
+    send(app, { conversa: { aberta: false, youtube: true } });
     const button = () => controls(app.render()).find((c) => c.aria === "Spotify");
     assert.equal(button(), undefined, "desligado lá, ou um CorrerIA de antes: sem o botão");
-    manda(app, { conversa: { aberta: false, youtube: true, spotify: true } });
+    send(app, { conversa: { aberta: false, youtube: true, spotify: true } });
     const names = controls(app.render()).filter((c) => /full-btn/.test(c.attrs)).map((c) => c.aria);
     assert.ok(names.indexOf("YouTube") < names.indexOf("Spotify") && names.indexOf("Spotify") < names.indexOf("Conversar"), String(names));
     assert.match(button().attrs, /aria-pressed="false"/);
     button().on.click();
-    assert.deepEqual(ultimo(), { painel: "spotify" });
+    assert.deepEqual(last(), { painel: "spotify" });
     const before = app._conv;
-    manda(app, { conversa: { aberta: false, youtube: true, spotify: true, spotify_aberto: true } });
+    send(app, { conversa: { aberta: false, youtube: true, spotify: true, spotify_aberto: true } });
     assert.notEqual(app._conv, before, "só o spotify_aberto mudou: desenha de novo");
     assert.match(button().attrs, /class="full-btn spotify-btn on"/);
     assert.match(render(app.render()).html, /id="lugar-conversa"/);
     const notes = controls(app.render()).find((c) => c.aria === "Anotações");
     if (notes) {
       notes.on.click();
-      assert.deepEqual(ultimo(), { painel: "spotify" }, "as Anotações recolhem o Spotify, como fecham a Conversa");
+      assert.deepEqual(last(), { painel: "spotify" }, "as Anotações recolhem o Spotify, como fecham a Conversa");
     }
   });
 
   it("a rádio do CorrerIA depois do Spotify; o toque manda radio; aberta, ocupa o lugar da Conversa", async () => {
-    const app = await abrir();
+    const app = await open();
     const source = readFileSync(new URL("../../frontend/src/core/cronologia-app.js", import.meta.url), "utf8");
     assert.match(source, /_tellParent\("pronto", \{[^}]*radio: true/, "o pronto diz que o painel desenha o botão");
     app._fullOn = () => true;
-    manda(app, { conversa: { aberta: false, spotify: true } });
+    send(app, { conversa: { aberta: false, spotify: true } });
     const button = () => controls(app.render()).find((c) => c.aria === "Rádio");
     assert.equal(button(), undefined, "desligada lá, ou um CorrerIA de antes: sem o botão");
-    manda(app, { conversa: { aberta: false, spotify: true, radio: true } });
+    send(app, { conversa: { aberta: false, spotify: true, radio: true } });
     const names = controls(app.render()).filter((c) => /full-btn/.test(c.attrs)).map((c) => c.aria);
     assert.ok(names.indexOf("Spotify") < names.indexOf("Rádio") && names.indexOf("Rádio") < names.indexOf("Conversar"), String(names));
     button().on.click();
-    assert.deepEqual(ultimo(), { painel: "radio" });
+    assert.deepEqual(last(), { painel: "radio" });
     const before = app._conv;
-    manda(app, { conversa: { aberta: false, spotify: true, radio: true, radio_aberto: true } });
+    send(app, { conversa: { aberta: false, spotify: true, radio: true, radio_aberto: true } });
     assert.notEqual(app._conv, before, "só o radio_aberto mudou: desenha de novo");
     assert.match(button().attrs, /aria-pressed="true"/);
     assert.match(render(app.render()).html, /id="lugar-conversa"/);
   });
 
   it("1.252.0: a Visita em casa do CorrerIA 1.181.0: o botão antes do Conversar; com visita, o painel e o Procurar ficam sem os remédios e as contas", async () => {
-    const app = await abrir();
+    const app = await open();
     app._fullOn = () => true;
-    manda(app, { conversa: { aberta: false, youtube: true } });
+    send(app, { conversa: { aberta: false, youtube: true } });
     const bt = () => controls(app.render()).find((c) => /visita-btn/.test(c.attrs));
     assert.equal(bt(), undefined, "a opção desligada lá, ou um CorrerIA de antes: sem o botão");
-    assert.equal(app._comVisita(), false);
-    manda(app, { conversa: { aberta: false, youtube: true, visita: false } });
+    assert.equal(app._withVisit(), false);
+    send(app, { conversa: { aberta: false, youtube: true, visita: false } });
     const bts = controls(app.render()).filter((c) => /full-btn/.test(c.attrs)).map((c) => c.aria);
     const v = bts.indexOf("Visita em casa: esconder o dinheiro, os remédios e as contas");
     assert.ok(bts.indexOf("YouTube") < v && v < bts.indexOf("Conversar"), `entre o YouTube e o Conversar (${bts})`);
     assert.match(bt().attrs, /aria-pressed="false"/);
     bt().on.click();
-    assert.deepEqual(ultimo(), { painel: "visita" });
+    assert.deepEqual(last(), { painel: "visita" });
     // o painel de sempre
     const ix = app._ix();
     app._billsList = () => [{ id: 7, title: "Conta de luz", due: "2026-01-05", value: 120, paid: false, plan: null, overdue: true }];
-    const remedio = { kind: "remedio", key: "calendar.casa|r9|x", cal: "calendar.casa", uid: "r9", summary: "Remédio X", dose: "1 comprimido", who: "Davi", next: "2026-01-05", time: "08:00", late: true };
-    const rotina = { key: "calendar.casa|t9|x", cal: "calendar.casa", uid: "t9", summary: "Arrumar a cama", late: 1 };
-    app._ix = () => ({ ...ix, meds: [{ ...remedio, start: "2026-01-05T08:00:00", state: "atrasado" }], routines: [rotina], catalog: [remedio, { ...rotina, kind: "rotina" }], gerencia: { contas: [{ id: 7, descricao: "Conta de luz", vencimento: "2026-01-05", valor: 120, atrasada: true }] } });
-    const plano = () => app._painelPlan([]);
-    const tudo = (p) => [...p.current, ...p.next, ...p.later, ...p.late, ...Object.values(p.groups).flat()];
-    assert.deepEqual([tudo(plano()).filter((x) => x.kind !== "tarefa").map((x) => x.kind), plano().contas.length], [["remedio", "rotina"], 1]);
-    const acha = (q) => ((app._pnBusca = q), text(app._pnAchados(new Date(app._now))));
-    assert.match(acha("remédio x"), /Remédios.*Remédio X/s);
-    assert.match(acha("conta de"), /Contas.*Conta de luz/s);
+    const medicine = { kind: "remedio", key: "calendar.casa|r9|x", cal: "calendar.casa", uid: "r9", summary: "Remédio X", dose: "1 comprimido", who: "Davi", next: "2026-01-05", time: "08:00", late: true };
+    const routine = { key: "calendar.casa|t9|x", cal: "calendar.casa", uid: "t9", summary: "Arrumar a cama", late: 1 };
+    app._ix = () => ({ ...ix, meds: [{ ...medicine, start: "2026-01-05T08:00:00", state: "atrasado" }], routines: [routine], catalog: [medicine, { ...routine, kind: "rotina" }], gerencia: { contas: [{ id: 7, descricao: "Conta de luz", vencimento: "2026-01-05", valor: 120, atrasada: true }] } });
+    const planData = () => app._planPanel([]);
+    const everything = (p) => [...p.current, ...p.next, ...p.later, ...p.late, ...Object.values(p.groups).flat()];
+    assert.deepEqual([everything(planData()).filter((x) => x.kind !== "tarefa").map((x) => x.kind), planData().contas.length], [["remedio", "rotina"], 1]);
+    const finds = (q) => ((app._pnBusca = q), text(app._pnFound(new Date(app._now))));
+    assert.match(finds("remédio x"), /Remédios.*Remédio X/s);
+    assert.match(finds("conta de"), /Contas.*Conta de luz/s);
     // chegou a visita
-    manda(app, { conversa: { aberta: false, youtube: true, visita: true } });
-    assert.equal(app._comVisita(), true);
+    send(app, { conversa: { aberta: false, youtube: true, visita: true } });
+    assert.equal(app._withVisit(), true);
     assert.match(bt().attrs, /class="full-btn visita-btn on"/);
     assert.equal(bt().aria, "Visita em casa: mostrar tudo de novo");
-    const p = plano();
-    assert.deepEqual([tudo(p).filter((x) => x.kind === "remedio"), p.contas], [[], []]);
-    assert.ok(tudo(p).some((x) => x.kind === "rotina"), "as rotinas ficam");
-    for (const q of ["remédio x", "conta de"]) assert.doesNotMatch(acha(q), /Remédio X|Remédios|Conta de luz|Contas/, q);
-    assert.match(acha("arrumar"), /Arrumar a cama/);
+    const p = planData();
+    assert.deepEqual([everything(p).filter((x) => x.kind === "remedio"), p.contas], [[], []]);
+    assert.ok(everything(p).some((x) => x.kind === "rotina"), "as rotinas ficam");
+    for (const q of ["remédio x", "conta de"]) assert.doesNotMatch(finds(q), /Remédio X|Remédios|Conta de luz|Contas/, q);
+    assert.match(finds("arrumar"), /Arrumar a cama/);
     app._pnBusca = "";
     // foi embora
-    manda(app, { conversa: { aberta: false, youtube: true, visita: false } });
-    assert.ok(plano().contas.length);
+    send(app, { conversa: { aberta: false, youtube: true, visita: false } });
+    assert.ok(planData().contas.length);
   });
 
   it("the quadro and the blocos of the CorrerIA; its own message (with painel) is not read as blocos", async () => {
-    const app = await abrir();
-    manda(app, { quadro: { titulo: "Clima da casa", linhas: [{ nome: "Sala", valor: "24 °C" }], n: 1, de: 2 } });
-    assert.equal(app._quadro.titulo, "Clima da casa");
-    manda(app, { quadro: null });
-    assert.equal(app._quadro, null);
-    manda(app, { painel: "pronto", blocos: 9 });
+    const app = await open();
+    send(app, { quadro: { titulo: "Clima da casa", linhas: [{ nome: "Sala", valor: "24 °C" }], n: 1, de: 2 } });
+    assert.equal(app._board.titulo, "Clima da casa");
+    send(app, { quadro: null });
+    assert.equal(app._board, null);
+    send(app, { painel: "pronto", blocos: 9 });
     assert.equal(app._blocos, undefined);
-    manda(app, { blocos: null });
+    send(app, { blocos: null });
     assert.equal(app._blocos, null, "null: the panel of always");
   });
 
   it("Pedir algo: the text goes to the Conversa of the CorrerIA; the answer with Sim and Não; Abrir na Conversa; the X", async () => {
-    const app = await abrir();
-    manda(app, { conversa: { aberta: false, pedir: true } });
+    const app = await open();
+    send(app, { conversa: { aberta: false, pedir: true } });
     let v = render(app.render()).html;
     assert.match(v, /placeholder="Pedir algo…"/);
     const form = () => controls(app.render()).find((c) => c.on.submit && /pn-pedir/.test(c.attrs));
-    const campo = { value: "  Ligar as luzes da sala  " };
-    form().on.submit({ preventDefault() {}, currentTarget: { querySelector: () => campo } });
-    assert.deepEqual(ultimo(), { painel: "pedir", texto: "Ligar as luzes da sala" });
-    assert.equal(campo.value, "", "the line is clear for the next one");
+    const field = { value: "  Ligar as luzes da sala  " };
+    form().on.submit({ preventDefault() {}, currentTarget: { querySelector: () => field } });
+    assert.deepEqual(last(), { painel: "pedir", texto: "Ligar as luzes da sala" });
+    assert.equal(field.value, "", "the line is clear for the next one");
     assert.match(text(app.render()), /Pensando…/);
     form().on.submit({ preventDefault() {}, currentTarget: { querySelector: () => ({ value: "outra" }) } });
-    assert.equal(ditos.length, 1, "while thinking, nothing else goes");
-    manda(app, { pedido: { resposta: "Ligo as 3 luzes da sala?", confirmar: true } });
+    assert.equal(spokenList.length, 1, "while thinking, nothing else goes");
+    send(app, { pedido: { resposta: "Ligo as 3 luzes da sala?", confirmar: true } });
     assert.match(text(app.render()), /Ligo as 3 luzes da sala\?/);
     controls(app.render()).find((c) => c.text === "Sim").on.click();
-    assert.deepEqual(ultimo(), { painel: "pedir", texto: "Sim" });
-    manda(app, { pedido: { resposta: "Quer mesmo?", confirmar: true } });
+    assert.deepEqual(last(), { painel: "pedir", texto: "Sim" });
+    send(app, { pedido: { resposta: "Quer mesmo?", confirmar: true } });
     controls(app.render()).find((c) => c.text === "Não").on.click();
-    assert.deepEqual(ultimo(), { painel: "pedir", texto: "Não" });
-    manda(app, { pedido: { erro: "A IA do CorrerIA não respondeu" } });
+    assert.deepEqual(last(), { painel: "pedir", texto: "Não" });
+    send(app, { pedido: { erro: "A IA do CorrerIA não respondeu" } });
     assert.match(text(app.render()), /A IA do CorrerIA não respondeu/);
     controls(app.render()).find((c) => c.text === "Abrir na Conversa").on.click();
-    assert.equal(app._pedido, null);
-    assert.deepEqual(ultimo(), { painel: "conversa" });
-    manda(app, { pedido: { resposta: "Feito." } });
+    assert.equal(app._request, null);
+    assert.deepEqual(last(), { painel: "conversa" });
+    send(app, { pedido: { resposta: "Feito." } });
     controls(app.render()).find((c) => c.aria === "Fechar a resposta").on.click();
-    assert.equal(app._pedido, null);
+    assert.equal(app._request, null);
     form().on.submit({ preventDefault() {}, currentTarget: { querySelector: () => ({ value: "   " }) } });
-    assert.equal(app._pedido, null, "nothing written: nothing goes");
+    assert.equal(app._request, null, "nothing written: nothing goes");
   });
 
   it("an answer without the Sim goes away in 40 s; one waiting for the Sim stays", async () => {
-    const app = await abrir();
+    const app = await open();
     mock.timers.enable({ apis: ["setTimeout"] });
     try {
-      app._setPedido({ resposta: "Feito." });
+      app._setRequest({ resposta: "Feito." });
       mock.timers.tick(39999);
-      assert.ok(app._pedido);
+      assert.ok(app._request);
       mock.timers.tick(1);
-      assert.equal(app._pedido, null);
-      app._setPedido({ resposta: "Ligo?", confirmar: true });
+      assert.equal(app._request, null);
+      app._setRequest({ resposta: "Ligo?", confirmar: true });
       mock.timers.tick(60000);
-      assert.ok(app._pedido, "waits for the yes");
+      assert.ok(app._request, "waits for the yes");
     } finally {
       mock.timers.reset();
     }
   });
 
   it("Ctrl + Espaço inside the CorrerIA asks it to open or close its Conversa; nothing around: nothing breaks", async () => {
-    const app = await abrir();
-    let parou = 0;
-    app._onKey({ ctrlKey: true, code: "Space", key: " ", preventDefault: () => parou++ });
-    assert.deepEqual(ultimo(), { painel: "conversa" });
-    assert.equal(parou, 1);
+    const app = await open();
+    let hasStopped = 0;
+    app._onKey({ ctrlKey: true, code: "Space", key: " ", preventDefault: () => hasStopped++ });
+    assert.deepEqual(last(), { painel: "conversa" });
+    assert.equal(hasStopped, 1);
     window.parent = {};
     try {
       app._tellParent("sair");

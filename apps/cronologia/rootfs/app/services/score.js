@@ -71,10 +71,10 @@ export function periodOf(date, settings) {
       end = new Date(ref.getFullYear(), ref.getMonth() + (i + 1) * n, 1);
     } else {
       const base = unit === "semanas" ? startOfWeek(ref, settings.weekStart) : ref;
-      const passo = unit === "semanas" ? 7 * n : n;
-      const i = Math.floor(Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - base) / DAY) / passo);
-      start = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i * passo);
-      end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + passo);
+      const step = unit === "semanas" ? 7 * n : n;
+      const i = Math.floor(Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - base) / DAY) / step);
+      start = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i * step);
+      end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + step);
     }
   } else {
     const week = startOfWeek(d, settings.weekStart);
@@ -100,10 +100,10 @@ export function periodLabel(start, end) {
   const a = typeof start === "string" ? dateOf(start) : start;
   const e = typeof end === "string" ? dateOf(end) : end;
   const b = new Date(e.getFullYear(), e.getMonth(), e.getDate() - 1);
-  const meses = (e.getFullYear() - a.getFullYear()) * 12 + e.getMonth() - a.getMonth();
-  if (meses === 12 && ymdOf(a).endsWith("-01-01") && e.getDate() === 1) return String(a.getFullYear());
-  if (meses >= 12) return [a, b].map((d) => `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`).join(" a ");
-  if (a.getDate() === 1 && e.getDate() === 1 && meses === 1) return `${MONTHS_LONG[a.getMonth()].replace(/^./, (c) => c.toUpperCase())}${a.getFullYear() !== new Date().getFullYear() ? ` de ${a.getFullYear()}` : ""}`;
+  const months = (e.getFullYear() - a.getFullYear()) * 12 + e.getMonth() - a.getMonth();
+  if (months === 12 && ymdOf(a).endsWith("-01-01") && e.getDate() === 1) return String(a.getFullYear());
+  if (months >= 12) return [a, b].map((d) => `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`).join(" a ");
+  if (a.getDate() === 1 && e.getDate() === 1 && months === 1) return `${MONTHS_LONG[a.getMonth()].replace(/^./, (c) => c.toUpperCase())}${a.getFullYear() !== new Date().getFullYear() ? ` de ${a.getFullYear()}` : ""}`;
   if (ymdOf(a) === ymdOf(b)) return `${a.getDate()} de ${MONTHS[a.getMonth()]}`;
   if (a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear()) return `${a.getDate()} a ${b.getDate()} de ${MONTHS[b.getMonth()]}`;
   return `${a.getDate()} ${MONTHS[a.getMonth()]} a ${b.getDate()} ${MONTHS[b.getMonth()]}`;

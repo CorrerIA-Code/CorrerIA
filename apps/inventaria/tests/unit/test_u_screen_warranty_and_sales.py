@@ -7,38 +7,38 @@ from _boot import helpers
 WEB = os.path.join(os.path.dirname(__file__), "..", "..", "app", "web")
 
 
-def ler(nome):
-    with open(os.path.join(WEB, nome), encoding="utf-8") as f:
+def read(name):
+    with open(os.path.join(WEB, name), encoding="utf-8") as f:
         return f.read()
 
 
-class Tela1135(unittest.TestCase):
+class Screen1135(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.js, cls.css = helpers.screen_source(), ler("style.css")
+        cls.js, cls.css = helpers.screen_source(), read("style.css")
 
     def test_o_mes_num_lugar_so(self):
-        self.assertIn("function calendario(cal, { ate = \"\", aoEscolher = () => {} } = {})", self.js)
-        for quem in ('calendario($("[data-tn-cal]", entry.dlg)', 'calendario($("[data-vd-cal]", dlg), { ate: diaMais(1)', 'calendario($("[data-gar-cal]", garF)'):
-            self.assertIn(quem, self.js)
+        self.assertIn("function calendarCal(cal, { ate: until = \"\", aoEscolher: onChoose = () => {} } = {})", self.js)
+        for who in ('calendarCal($("[data-tn-cal]", entry.dlg)', 'calendarCal($("[data-vd-cal]", dlg), { ate: dayPlus(1)', 'calendarCal($("[data-gar-cal]", warF)'):
+            self.assertIn(who, self.js)
         self.assertNotIn("pintaCal", self.js)
 
     def test_o_nome_do_mes_mostra_os_meses_do_ano(self):
         self.assertIn('class="tcal-t" data-cal-meses', self.js)
         self.assertIn('data-cal="-12" aria-label="Ano anterior"', self.js)
-        self.assertIn('data-mes="${mes(k)}"', self.js)
+        self.assertIn('data-mes="${month(k)}"', self.js)
         self.assertIn(".tcal-m { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }", self.css)
 
     def test_a_garantia_em_botoes_sem_o_campo_de_texto(self):
-        self.assertIn('const GARANTIAS = [["", "Sem garantia", "close"], ["12", "Em 1 ano", "calendar"], ["24", "Em 2 anos", "calendar"], ["outra", "Outra data", "calendar"]];', self.js)
+        self.assertIn('const WARRANTIES = [["", "Sem garantia", "close"], ["12", "Em 1 ano", "calendar"], ["24", "Em 2 anos", "calendar"], ["outra", "Outra data", "calendar"]];', self.js)
         self.assertIn('<input type="hidden" id="f-gar" name="warranty" value="${F.warranty}">', self.js)
         self.assertNotIn('placeholder="DD/MM/AAAA"', self.js)
         self.assertNotIn("garMask", self.js)
-        self.assertIn("F.warranty = t.value ? garBr(emMeses(+t.value)) : \"\";", self.js)
+        self.assertIn("F.warranty = t.value ? warBr(inMonths(+t.value)) : \"\";", self.js)
 
     def test_buscar_com_o_abrir_tudo_dos_grupos(self):
-        self.assertRegex(self.js, r'<section class="sbar">\s*<div class="busca-linha">\s*<form data-form="search" role="search">\$\{procurar\(')
-        self.assertIn('${dobrarGrupos("#results")', self.js)
+        self.assertRegex(self.js, r'<section class="sbar">\s*<div class="busca-linha">\s*<form data-form="search" role="search">\$\{searchFor\(')
+        self.assertIn('${foldGroups("#results")', self.js)
         self.assertIn(".busca-linha > .busca-rapida, .busca-linha > form { flex: 1; min-width: 0; }", self.css)
 
 

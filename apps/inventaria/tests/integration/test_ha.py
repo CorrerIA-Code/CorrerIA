@@ -9,7 +9,7 @@ from _boot import AppServer, FakeHA, FakeSite, helpers
 PCM = b"\x01\x00" * 16000
 
 
-class ComHomeAssistant(unittest.TestCase):
+class WithHomeAssistant(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.ha = FakeHA()
@@ -70,8 +70,8 @@ class ComHomeAssistant(unittest.TestCase):
         st, _, out = self.app.post("api/ai/identify", {"file": "sala-1.jpg"})
         self.assertEqual(st, 502)
         self.assertIn("Desculpe", out["raw"], "a resposta da IA vai para a tela")
-        uso = self.app.ok("GET", "api/ai/usage")
-        self.assertEqual([r["result"] for r in uso["recent"][:2]], ["formato", "cota"])
+        usage = self.app.ok("GET", "api/ai/usage")
+        self.assertEqual([r["result"] for r in usage["recent"][:2]], ["formato", "cota"])
 
     def test_ia_desligada_recusa(self):
         self.app.ok("PUT", "api/settings", {"ai": False})
@@ -168,13 +168,13 @@ class ComHomeAssistant(unittest.TestCase):
         self.assertEqual(self.app.delete(f"api/web-photos/{jid}")[0], 200, "cancelar continua funcionando")
 
     def test_uso_da_ia_por_tipo(self):
-        uso = self.app.ok("GET", "api/ai/usage")
-        self.assertGreaterEqual(uso["today"]["calls"], 1)
-        self.assertEqual(set(uso["today"]["kinds"]) - {"foto", "catalogo", "busca", "fala"}, set())
-        self.assertEqual(len(uso["days"]), 7)
+        usage = self.app.ok("GET", "api/ai/usage")
+        self.assertGreaterEqual(usage["today"]["calls"], 1)
+        self.assertEqual(set(usage["today"]["kinds"]) - {"foto", "catalogo", "busca", "fala"}, set())
+        self.assertEqual(len(usage["days"]), 7)
 
 
-class SemHomeAssistant(unittest.TestCase):
+class NoHomeAssistant(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.app = AppServer()
@@ -191,7 +191,7 @@ class SemHomeAssistant(unittest.TestCase):
         self.assertEqual(self.app.post("api/web-photos", {"name": "x"})[0], 503)
 
 
-class Simulado(unittest.TestCase):
+class Simulated(unittest.TestCase):
     """O modo simulado (INV_AI_MOCK) que a prévia e os testes visuais usam."""
 
     @classmethod

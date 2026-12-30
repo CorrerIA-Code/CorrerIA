@@ -6,49 +6,49 @@ import crypto from "node:crypto";
 
 export { warrantyDays } from "./consumer-law.js";
 
-export const MAX_CONSERTOS = 500;
+export const MAX_REPAIRS = 500;
 
-const linha = (v, n) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) : "");
-const dia = (v) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v ? v : null);
+const row = (v, n) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) : "");
+const day = (v) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v ? v : null);
 
 /** Só os números, com o DDD: 10 ou 11 (o 55 do Brasil sai); o de outro país fica com o código dele. "" quando não é um telefone. */
-export function foneLimpo(v) {
+export function cleanPhone(v) {
   const s = String(v == null ? "" : v).replace(/\D/g, "").replace(/^0+/, "");
   const n = /^55\d{10,11}$/.test(s) ? s.slice(2) : s;
   return n.length >= 10 && n.length <= 15 ? n : "";
 }
 
 /** Reais com os centavos, ou null. */
-const reais = (v) => (typeof v === "number" && Number.isFinite(v) && v > 0 && v < 10_000_000 ? Math.round(v * 100) / 100 : null);
+const brl = (v) => (typeof v === "number" && Number.isFinite(v) && v > 0 && v < 10_000_000 ? Math.round(v * 100) / 100 : null);
 
 /** O que veio da tela, de um arquivo ou de uma ferramenta, conferido; null sem quem fez ou sem o dia. */
-export function consertoOk(raw) {
+export function repairOk(raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
-  const nome = linha(raw.nome, 60);
-  const data = dia(raw.data);
-  if (!nome || !data) return null;
-  const garantia = dia(raw.garantia);
-  const itens = [...new Set((Array.isArray(raw.itens) ? raw.itens : []).filter((x) => typeof x === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(x)))].slice(0, 20);
+  const name = row(raw.nome, 60);
+  const data = day(raw.data);
+  if (!name || !data) return null;
+  const warranty = day(raw.garantia);
+  const items = [...new Set((Array.isArray(raw.itens) ? raw.itens : []).filter((x) => typeof x === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(x)))].slice(0, 20);
   return {
     id: typeof raw.id === "string" && /^[a-f0-9]{8,20}$/.test(raw.id) ? raw.id : crypto.randomBytes(6).toString("hex"),
-    nome,
-    fone: foneLimpo(raw.fone),
-    valor: reais(raw.valor),
+    nome: name,
+    fone: cleanPhone(raw.fone),
+    valor: brl(raw.valor),
     data,
-    garantia: garantia && garantia >= data ? garantia : null,
-    oque: linha(raw.oque, 200),
-    itens,
-    gasto: linha(raw.gasto, 60),
+    garantia: warranty && warranty >= data ? warranty : null,
+    oque: row(raw.oque, 200),
+    itens: items,
+    gasto: row(raw.gasto, 60),
     em: Number.isFinite(raw.em) ? raw.em : Date.now(),
   };
 }
 
 /** A lista inteira, do mais novo para o mais antigo, sem ids repetidos. */
-export function consertosOk(raw) {
-  const vistos = new Set();
-  const out = (Array.isArray(raw) ? raw : []).map(consertoOk).filter((c) => c && !vistos.has(c.id) && vistos.add(c.id));
-  return out.sort((a, b) => b.data.localeCompare(a.data) || b.em - a.em).slice(0, MAX_CONSERTOS);
+export function repairsOk(raw) {
+  const seenItems = new Set();
+  const out = (Array.isArray(raw) ? raw : []).map(repairOk).filter((c) => c && !seenItems.has(c.id) && seenItems.add(c.id));
+  return out.sort((a, b) => b.data.localeCompare(a.data) || b.em - a.em).slice(0, MAX_REPAIRS);
 }
 
 /** O que os outros apps leem (o InventarIA, na ficha do item): só os de algum item. */
-export const paraOsApps = (lista) => lista.filter((c) => c.itens.length).map(({ id, nome, fone, valor, data, garantia, oque, itens }) => ({ id, nome, fone, valor, data, garantia, oque, itens }));
+export const toApps = (itemList) => itemList.filter((c) => c.itens.length).map(({ id, nome: name, fone: phoneNum, valor: value, data, garantia: warranty, oque: what, itens: items }) => ({ id, nome: name, fone: phoneNum, valor: value, data, garantia: warranty, oque: what, itens: items }));

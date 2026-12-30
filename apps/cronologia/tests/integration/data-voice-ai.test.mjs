@@ -43,9 +43,9 @@ describe("Mais › Dados: export", () => {
     assert.equal("sent" in j, false);
     assert.equal("mirror" in j, false);
     // The medicines, chores, bills and maintenance go too, one entry per series
-    const nomes = j.events.flatMap((x) => x.events.map((e) => e.summary));
-    assert.equal(new Set(j.events.flatMap((x) => x.events.map((e) => e.uid))).size, nomes.length);
-    assert.ok(nomes.includes("Lavar a louça") && nomes.includes("Trocar o filtro de água") && !nomes.includes("Dentista"), nomes.join(", "));
+    const names = j.events.flatMap((x) => x.events.map((e) => e.summary));
+    assert.equal(new Set(j.events.flatMap((x) => x.events.map((e) => e.uid))).size, names.length);
+    assert.ok(names.includes("Lavar a louça") && names.includes("Trocar o filtro de água") && !names.includes("Dentista"), names.join(", "));
   });
   it("CSV: every event of every calendar, for Excel", async () => {
     const res = await fetch(`${stack.url}/api/export/csv`);
@@ -86,7 +86,7 @@ describe("Mais › Dados: import, versions, backups", () => {
     const versions = await c.call("cronologia/versions/list");
     const v = versions.find((x) => x.reason === "antes-de-importar");
     assert.ok(v, JSON.stringify(versions));
-    assert.equal(v.calendars, 1);
+    assert.equal(v.calendars, 6, "os seis já dizem se avisam no celular");
     await c.call("cronologia/versions/restore", { name: v.name });
     const back = await c.call("cronologia/bootstrap");
     assert.equal(back.prefs.app.accent, "verde");
@@ -152,19 +152,19 @@ describe("Mais › Dados: import, versions, backups", () => {
     // Only what the app put there (with its mark) goes; what the person made outside the app stays, in the same calendars, and the copy of before
     // does not have it
     assert.deepEqual((await rest("calendar.remedios")).filter((e) => /#rem/.test(e.description || "")), [], "the app's doses go");
-    const pessoal = await rest("calendar.pessoal");
-    assert.ok(pessoal.some((e) => e.summary === "Dentista") && pessoal.some((e) => e.summary === "Pilates"), "the person's own events stay");
+    const personal = await rest("calendar.pessoal");
+    assert.ok(personal.some((e) => e.summary === "Dentista") && personal.some((e) => e.summary === "Pilates"), "the person's own events stay");
     assert.ok((await rest("calendar.trabalho")).some((e) => e.summary === "Entrega do relatório"));
-    const copia = JSON.parse(fs.readFileSync(path.join(stack.dirs.data, "versoes", v.name), "utf8"));
-    const levados = copia.events.flatMap((cal) => cal.events.map((e) => e.summary));
-    assert.equal(levados.length, counts.events);
-    assert.ok(levados.includes("Trocar o filtro de água") && !levados.includes("Dentista") && !levados.includes("Pilates"), levados.join(", "));
+    const backup = JSON.parse(fs.readFileSync(path.join(stack.dirs.data, "versoes", v.name), "utf8"));
+    const carriedItems = backup.events.flatMap((cal) => cal.events.map((e) => e.summary));
+    assert.equal(carriedItems.length, counts.events);
+    assert.ok(carriedItems.includes("Trocar o filtro de água") && !carriedItems.includes("Dentista") && !carriedItems.includes("Pilates"), carriedItems.join(", "));
     // restoring the copy brings the events back, none twice
     const back = await c.call("cronologia/versions/restore", { name: v.name });
     assert.equal(back.events, counts.events);
-    const casa = await rest("calendar.casa");
-    assert.ok(casa.some((e) => e.summary === "Trocar o filtro de água"), "the events are back");
-    assert.ok(casa.some((e) => e.rrule), "the series repeat again");
+    const home = await rest("calendar.casa");
+    assert.ok(home.some((e) => e.summary === "Trocar o filtro de água"), "the events are back");
+    assert.ok(home.some((e) => e.rrule), "the series repeat again");
     const again = await c.call("cronologia/versions/restore", { name: v.name });
     assert.equal(again.events, 0, "restoring twice makes no copies");
   });
@@ -260,7 +260,7 @@ describe("Contas do GerencIA (a fake GerencIA in the test process)", () => {
     await c.call("cronologia/contas/nova", { conta: { descricao: "IPTU", valor: 300, vencimento: "2026-12-01", repete: "semanal", categoria: "Moradia", extra: 1 } });
     // A cada N meses (o Outro da conta), de 2 a 120
     await c.call("cronologia/contas/nova", { conta: { descricao: "Seguro", valor: 900, vencimento: "2026-12-10", repete: "meses", cada: 3 } });
-    for (const cada of [1, 121, "x", undefined]) await assert.rejects(c.call("cronologia/contas/nova", { conta: { descricao: "Seguro", valor: 900, vencimento: "2026-12-10", repete: "meses", cada } }), { code: "invalid_format", message: "A conta se repete de 2 a 120 meses" });
+    for (const each of [1, 121, "x", undefined]) await assert.rejects(c.call("cronologia/contas/nova", { conta: { descricao: "Seguro", valor: 900, vencimento: "2026-12-10", repete: "meses", cada: each } }), { code: "invalid_format", message: "A conta se repete de 2 a 120 meses" });
     const posts = calls.filter((x) => x.method === "POST");
     assert.deepEqual(
       posts.map((x) => [x.url, x.body]),

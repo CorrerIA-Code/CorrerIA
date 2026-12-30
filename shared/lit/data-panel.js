@@ -1,45 +1,45 @@
 // Configurações › Dados: exportar, backup, apagados, importar, versões anteriores e começar do zero, e as janelas com a lista de
-// cada um. O que cada app diz e o que a mais ele tem vem do _dadosTextos dele; restaurar, importar e apagar tudo são de cada um.
+// cada um. O que cada app diz e o que a mais ele tem vem do _dataTexts dele; restaurar, importar e apagar tudo são de cada um.
 import { html, nothing } from "../../vendor/lit-all.min.js";
 import { APP } from "../core/app.js";
 import { icon } from "../core/keys.js";
 import { ServerCalls } from "../core/server-calls.js";
-import { deNovo, naoVeio } from "./search.js";
+import { again, didNotCome } from "./search.js";
 
 export const size = (n) => (n > 1048576 ? `${(n / 1048576).toFixed(1).replace(".", ",")} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 const dateBR = (ymd) => String(ymd).split("-").reverse().join("/");
-const semPasta = () => window.appsDoSite.casa().semPasta(APP.nome);
+const noFolder = () => window.appsDoSite.casa().noFolder(APP.nome);
 
 export const DataPanelBase = (Base) =>
   class extends ServerCalls(Base) {
     /** O que está andando na aba («backup»…). */
-    get _dadosIndo() {
+    get _dataGoing() {
       return this._busy;
     }
-    set _dadosIndo(o) {
+    set _dataGoing(o) {
       this._busy = o;
     }
 
     /** Por que a lista de uma janela não veio. */
-    _porqueNaoVeio(err) {
-      return naoVeio(err, APP.nome);
+    _whyNotCame(err) {
+      return didNotCome(err, APP.nome);
     }
 
     // ------------------------------------------------------------ as janelas com uma lista
 
     /** erro, com o Tentar de novo; null: ainda vindo; vazia: a frase; senão uma linha para cada um ({ic, nome, sub, dica, botao}). */
-    _janelaLista({ titulo, ic, erro, deNovoFn, lista, vazio, linha, cls = "" }) {
+    _dialogList({ titulo: title, ic, erro: error, deNovoFn: retryFn, lista: itemList, vazio: empty, linha: row, cls = "" }) {
       return html`
-        ${this._sheetHead(titulo, null, ic)}
-        ${erro
-          ? deNovo(erro, deNovoFn)
-          : lista == null
+        ${this._sheetHead(title, null, ic)}
+        ${error
+          ? again(error, retryFn)
+          : itemList == null
             ? html`<div class="imp-loading"><span class="spin">${icon("loader-circle")}</span><span>Carregando…</span></div>`
-            : !lista.length
-              ? typeof vazio === "string" ? html`<p class="sheet-note top">${vazio}</p>` : vazio
+            : !itemList.length
+              ? typeof empty === "string" ? html`<p class="sheet-note top">${empty}</p>` : empty
               : html`<div class="data-list ${cls}">
-                  ${lista.map((x) => {
-                    const l = linha(x);
+                  ${itemList.map((x) => {
+                    const l = row(x);
                     return html`<div class="data-item">
                       <div><b>${l.ic ? icon(l.ic, "lbl-ic") : nothing}${l.nome}</b><span title=${l.dica || nothing}>${l.sub}</span></div>
                       ${l.botao}
@@ -49,23 +49,23 @@ export const DataPanelBase = (Base) =>
       `;
     }
 
-    _botaoRestaurar(fn) {
+    _restoreButton(fn) {
       return html`<button class="btn outline sm" @click=${fn}>${icon("archive-restore")}Restaurar</button>`;
     }
 
     // ---------- Backups
 
     async _loadBackups() {
-      if (!this._sabe("backups")) return;
+      if (!this._knows("backups")) return;
       try {
-        this._backups = await this._pede("backups");
+        this._backups = await this._asks("backups");
       } catch (err) {
-        this._backups = { erro: this._porqueNaoVeio(err), backups: [] }; // dizia que a pasta não deixa gravar
+        this._backups = { erro: this._whyNotCame(err), backups: [] }; // dizia que a pasta não deixa gravar
       }
       this.requestUpdate();
     }
 
-    _backupsDeNovo() {
+    _backupsAgain() {
       this._backups = null;
       this.requestUpdate();
       return this._loadBackups();
@@ -78,38 +78,38 @@ export const DataPanelBase = (Base) =>
       if (this._sheet === "backups") this.requestUpdate();
     }
 
-    _backupCriado() {
+    _backupCreated() {
       return "Backup criado";
     }
 
     async _createBackup() {
-      this._dadosIndo = "backup";
+      this._dataGoing = "backup";
       this.requestUpdate();
       try {
-        this._showToast(this._backupCriado(await this._pede("createBackup")));
+        this._showToast(this._backupCreated(await this._asks("createBackup")));
         this._haptic("success");
         await this._loadBackups();
       } catch (err) {
-        this._showToast(this._naoDeu("Não consegui criar o backup.", err));
+        this._showToast(this._didNotWork("Não consegui criar o backup.", err));
       }
-      this._dadosIndo = null;
+      this._dataGoing = null;
       this.requestUpdate();
     }
 
-    _semBackups() {
+    _noBackups() {
       return "Nenhum backup. Toque em Criar backup.";
     }
 
     _renderBackups() {
       const b = this._backups;
-      return this._janelaLista({
+      return this._dialogList({
         titulo: "Backups",
         ic: "archive",
         erro: b && b.erro,
-        deNovoFn: () => this._backupsDeNovo(),
+        deNovoFn: () => this._backupsAgain(),
         lista: b && (b.available === false ? [] : (b.backups || []).slice(0, 10)),
-        vazio: b && b.available === false ? html`<div class="imp-error">${icon("circle-alert")}<span>${semPasta()}</span></div>` : this._semBackups(),
-        linha: (x) => ({ nome: this._dateTime(x.date), dica: x.name, sub: `${size(x.size)} · ${x.name}`, botao: this._botaoRestaurar(() => this._confirmRestoreBackup(x)) }),
+        vazio: b && b.available === false ? html`<div class="imp-error">${icon("circle-alert")}<span>${noFolder()}</span></div>` : this._noBackups(),
+        linha: (x) => ({ nome: this._dateTime(x.date), dica: x.name, sub: `${size(x.size)} · ${x.name}`, botao: this._restoreButton(() => this._confirmRestoreBackup(x)) }),
       });
     }
 
@@ -117,58 +117,58 @@ export const DataPanelBase = (Base) =>
 
     async _openVersions() {
       this._openSheet("versions", { list: null, error: null });
-      await this._lerVersoes();
+      await this._readVersions();
     }
 
-    async _lerVersoes() {
+    async _readVersions() {
       try {
-        const list = await this._pede("versions");
+        const list = await this._asks("versions");
         if (this._sheet === "versions") this._setForm({ list });
       } catch (err) {
-        if (this._sheet === "versions") this._setForm({ error: this._porqueNaoVeio(err) });
+        if (this._sheet === "versions") this._setForm({ error: this._whyNotCame(err) });
       }
     }
 
     _renderVersions() {
       const f = this._form;
-      return this._janelaLista({
+      return this._dialogList({
         titulo: "Versões anteriores",
         ic: "archive-restore",
         erro: f.error,
-        deNovoFn: () => (this._setForm({ list: null, error: null }), this._lerVersoes()),
+        deNovoFn: () => (this._setForm({ list: null, error: null }), this._readVersions()),
         lista: f.list,
         vazio: "Nenhuma versão anterior. A primeira aparece depois que você mudar alguma coisa.",
-        linha: (v) => ({ nome: this._dateTime(v.when), sub: this._oQueTem(v), botao: this._botaoRestaurar(() => this._confirmRestoreVersion(v)) }),
+        linha: (v) => ({ nome: this._dateTime(v.when), sub: this._whatItHas(v), botao: this._restoreButton(() => this._confirmRestoreVersion(v)) }),
       });
     }
 
     // ---------- Apagados
 
-    async _openApagados() {
+    async _openDeleted() {
       this._openSheet("apagados", { list: null, error: null });
-      await this._lerApagados();
+      await this._readDeleted();
     }
 
-    async _lerApagados() {
+    async _readDeleted() {
       try {
-        const list = await this._pede("apagados");
+        const list = await this._asks("apagados");
         if (this._sheet === "apagados") this._setForm({ list, error: null });
       } catch (err) {
-        if (this._sheet === "apagados") this._setForm({ error: this._porqueNaoVeio(err) });
+        if (this._sheet === "apagados") this._setForm({ error: this._whyNotCame(err) });
       }
     }
 
-    _renderApagados() {
+    _renderDeleted() {
       const f = this._form;
-      return this._janelaLista({
+      return this._dialogList({
         titulo: "Apagados",
         ic: "rotate-ccw",
         cls: "apagados",
         erro: f.error,
-        deNovoFn: () => (this._setForm({ list: null, error: null }), this._lerApagados()),
+        deNovoFn: () => (this._setForm({ list: null, error: null }), this._readDeleted()),
         lista: f.list,
         vazio: "Nada apagado nos últimos 30 dias.",
-        linha: (x) => this._linhaApagado(x, f),
+        linha: (x) => this._deletedRow(x, f),
       });
     }
 
@@ -179,23 +179,23 @@ export const DataPanelBase = (Base) =>
     _tablesCard() {
       const tables = this._tables();
       if (!tables.length) return nothing;
-      const busy = this._dadosIndo === "tables";
+      const busy = this._dataGoing === "tables";
       return html`<div class="panel" id="tabelas">
-        ${this._secHead("sheet", "Tabelas", `O que muda por decisão do governo. O ${APP.nome} busca a versão nova todo dia.`)}
+        ${this._secHead("sheet", "Tabelas", `Preços e outros valores que mudam de fora. O ${APP.nome} atualiza sozinho.`)}
         <ul class="opts">${tables.map((t) => html`<li><div class="ot"><b>${icon("sheet", "lbl-ic")}${t.nome}</b><span>Conferida em ${dateBR(t.conferida)}. <a class="site" href=${t.fonte} target="_blank" rel="noopener noreferrer">Ver a fonte</a></span></div></li>`)}</ul>
         <div class="btn-row sec-actions"><button class="btn outline sm" ?disabled=${busy} @click=${() => this._refreshTables()}>${icon("rotate-cw")}${busy ? "Buscando…" : "Atualizar agora"}</button></div>
       </div>`;
     }
 
     async _refreshTables() {
-      this._dadosIndo = "tables";
+      this._dataGoing = "tables";
       try {
         const { changed, failed } = await this._askTables();
         this._showToast(failed ? "Não consegui buscar agora. Continua valendo a tabela que está aqui." : changed.length ? `Tabela nova: ${changed.join(", ")}` : "As tabelas já estão em dia");
       } catch (err) {
         this._showToast(err.message);
       } finally {
-        this._dadosIndo = null;
+        this._dataGoing = null;
       }
     }
 
@@ -209,28 +209,28 @@ export const DataPanelBase = (Base) =>
     }
 
     /** Uma linha do Exportar: o ícone, o que é e o botão; sem os dados, o botão fica apagado. */
-    _linhaExportar([ic, title, text, botao]) {
-      const [fmt, label] = botao;
+    _exportRow([ic, title, text, button]) {
+      const [fmt, label] = button;
       return html`<li>
         <div class="ot"><b>${icon(ic, "lbl-ic")}${title}</b><span>${text}</span></div>
         ${!fmt
           ? label
-          : this._dadosNaoAbriu()
+          : this._dataFailedToOpen()
             ? html`<button class="btn outline sm" disabled>${icon("download")}${label}</button>`
-            : html`<a class="btn outline sm" href=${this._dadosUrl(fmt) || "#"} download @click=${(e) => this._exportData(fmt, e)}>${icon("download")}${label}</a>`}
+            : html`<a class="btn outline sm" href=${this._dataUrl(fmt) || "#"} download @click=${(e) => this._exportData(fmt, e)}>${icon("download")}${label}</a>`}
       </li>`;
     }
 
     /** Um cartão da aba com um botão ou dois. */
-    _cartaoDados({ id, ic, titulo, lead, botoes }) {
+    _dataCard({ id, ic, titulo: title, lead, botoes: buttons }) {
       return html`<div class="panel" id=${id || nothing}>
-        ${this._secHead(ic, titulo, lead)}
-        ${botoes ? html`<div class="btn-row sec-actions">${botoes}</div>` : nothing}
+        ${this._secHead(ic, title, lead)}
+        ${buttons ? html`<div class="btn-row sec-actions">${buttons}</div>` : nothing}
       </div>`;
     }
 
     _exportData(fmt, ev) {
-      if (this._dadosUrl(fmt)) return true;
+      if (this._dataUrl(fmt)) return true;
       ev.preventDefault();
       this._showToast("Na prévia os arquivos não são baixados.");
       return false;
@@ -239,38 +239,38 @@ export const DataPanelBase = (Base) =>
     /** Export, backup, import, versions and start over. For who does not administer Home Assistant, only the Exportar, the Criar
      *  backup and where the data is. */
     _renderDataPanel() {
-      const t = this._dadosTextos();
+      const t = this._dataTexts();
       const b = this._backups;
-      const pode = this._administra();
-      const banco = ["database", "Banco de dados (SQLite)", "Para consultar num programa de banco de dados, como o DB Browser. O Importar não lê este arquivo.", ["banco", "Baixar banco"]];
-      return html`<div id="dados" class="cfg-junto ${pode ? "" : "de-todos"}">
-        ${this._dadosCard(true)}
+      const can = this._manages();
+      const bank = ["database", "Banco de dados (SQLite)", "Para consultar num programa de banco de dados, como o DB Browser. O Importar não lê este arquivo.", ["banco", "Baixar banco de dados"]];
+      return html`<div id="dados" class="cfg-junto ${can ? "" : "de-todos"}">
+        ${this._cardData(true)}
         <div class="panel">
           ${this._secHead("download", "Exportar")}
-          <ul class="opts">${[...t.exportar, ...(pode ? [banco] : [])].map((l) => this._linhaExportar(l))}</ul>
+          <ul class="opts">${[...t.exportar, ...(can ? [bank] : [])].map((l) => this._exportRow(l))}</ul>
         </div>
         <div class="panel">
           ${this._secHead("archive", "Backup na pasta share", `Uma cópia completa do ${APP.nome}, para restaurar quando precisar.`)}
-          <div class="btn-row sec-actions ${pode ? "two" : ""}">
-            <button class="btn primary sm" ?disabled=${this._dadosNaoAbriu() || this._dadosIndo === "backup" || (b && b.available === false)} @click=${() => this._createBackup()}>${icon("archive")}${this._dadosIndo === "backup" ? "Criando…" : "Criar backup"}</button>
-            ${pode ? html`<button class="btn outline sm" @click=${() => this._openBackups()}>${icon("archive-restore")}Ver backups</button>` : nothing}
+          <div class="btn-row sec-actions ${can ? "two" : ""}">
+            <button class="btn primary sm" ?disabled=${this._dataFailedToOpen() || this._dataGoing === "backup" || (b && b.available === false)} @click=${() => this._createBackup()}>${icon("archive")}${this._dataGoing === "backup" ? "Criando…" : "Criar backup"}</button>
+            ${can ? html`<button class="btn outline sm" @click=${() => this._openBackups()}>${icon("archive-restore")}Ver backups</button>` : nothing}
           </div>
-          ${b && b.available === false ? html`<p class="data-note">${semPasta()}</p>` : nothing}
+          ${b && b.available === false ? html`<p class="data-note">${noFolder()}</p>` : nothing}
           ${b && b.sem_espaco && this._app("backup_auto", null) !== false ? html`<p class="data-note">O backup sozinho está parado: há menos de 2 GB livres no ${window.appsDoSite.casa().maquina}. Libere espaço.</p>` : nothing}
           <div class="row switch-row">
             <div class="grow"><div class="label">${icon("calendar-clock", "lbl-ic")}Criar backup sozinho</div><div class="hint" style="white-space:normal">Um por semana. Ficam os 10 últimos.</div></div>
-            ${this._switch(this._app("backup_auto", null) !== false, "Criar backup sozinho", (e) => this._guardaOpcoes({ backup_auto: e.target.checked ? null : false }))}
+            ${this._switch(this._app("backup_auto", null) !== false, "Criar backup sozinho", (e) => this._storesOptions({ backup_auto: e.target.checked ? null : false }))}
           </div>
         </div>
-        ${this._cartaoDados({ id: "apagados", ic: "rotate-ccw", titulo: "Apagados", lead: t.apagados, botoes: html`<button class="btn outline sm" @click=${() => this._openApagados()}>${icon("rotate-ccw")}Ver apagados</button>` })}
+        ${this._dataCard({ id: "apagados", ic: "rotate-ccw", titulo: "Apagados", lead: t.apagados, botoes: html`<button class="btn outline sm" @click=${() => this._openDeleted()}>${icon("rotate-ccw")}Ver apagados</button>` })}
         ${t.mais || nothing}
-        ${pode
-          ? html`${this._cartaoDados({ id: t.importar.id, ic: "upload", titulo: "Importar", lead: t.importar.lead, botoes: t.importar.botoes })}
-              ${this._cartaoDados({ ic: "archive-restore", titulo: "Versões anteriores", lead: `O ${APP.nome} guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero.`, botoes: html`<button class="btn outline sm" @click=${() => this._openVersions()}>${icon("archive-restore")}Ver versões</button>` })}`
+        ${can
+          ? html`${this._dataCard({ id: t.importar.id, ic: "upload", titulo: "Importar", lead: t.importar.lead, botoes: t.importar.botoes })}
+              ${this._dataCard({ ic: "archive-restore", titulo: "Versões anteriores", lead: `O ${APP.nome} guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero.`, botoes: html`<button class="btn outline sm" @click=${() => this._openVersions()}>${icon("archive-restore")}Ver versões</button>` })}`
           : nothing}
-        ${this._cartaoDados({ id: t.onde.id, ic: "database", titulo: "Onde ficam os dados", lead: window.appsDoSite.casa().dados(APP.chave, t.onde.lead) })}
-        ${pode
-          ? html`${this._cartaoDados({ id: "zerar", ic: "trash", titulo: "Começar do zero", lead: t.zerar, botoes: html`<button class="btn danger sm" @click=${() => this._confirmErase()}>${icon("trash")}Apagar tudo</button>` })}
+        ${this._dataCard({ id: t.onde.id, ic: "database", titulo: "Onde ficam os dados", lead: window.appsDoSite.casa().dados(APP.chave, t.onde.lead) })}
+        ${can
+          ? html`${this._dataCard({ id: "zerar", ic: "trash", titulo: "Começar do zero", lead: t.zerar, botoes: html`<button class="btn danger sm" @click=${() => this._confirmErase()}>${icon("trash")}Apagar tudo</button>` })}
               ${t.arquivo ? html`<input id="${APP.prefixo}-data-import" class="sr" type="file" accept=${t.arquivo} tabindex="-1" aria-hidden="true" @change=${(e) => this._onDataImport(e)} />` : nothing}`
           : nothing}
       </div>`;

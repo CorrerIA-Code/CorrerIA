@@ -1,10 +1,10 @@
 // Configurações: os avisos no celular e os cartões dos outros apps (CorrerIA, OdisseIA e GerencIA). Mixed into <cronologia-app>.
 import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { foldText } from "../../../../rootfs/app/services/kinds.js";
-import { outroNaHora, outroFecha } from "../now/other-number.js";
+import { otherRightThen, otherCloses } from "../now/other-number.js";
 import { plural, hm, dayDiff, dateShort } from "../../helpers/util.js";
-import { corPessoa } from "../family/calendar-owners.js";
-import { icon, initial, LATE_PRONTAS, LATE_MAX, emHoras } from "../routines/labels.js";
+import { personColor } from "../family/calendar-owners.js";
+import { icon, initial, LATE_READY, LATE_MAX, inHours } from "../routines/labels.js";
 
 export const IntegrationsPanels = (Base) =>
   class extends Base {
@@ -15,7 +15,7 @@ export const IntegrationsPanels = (Base) =>
      * tied to them in Home Assistant. One without a phone (a pet, a child) gets them on the phone of the person
      * chosen for it, or of Quem cuida. Quem cuida is people too.
      */
-    _renderAlertsPanel(parte = "pessoas") {
+    _renderAlertsPanel(part = "pessoas") {
       const ix = this._ix();
       const a = this._app("alerts", null) || {};
       const on = a.meds !== false;
@@ -25,9 +25,9 @@ export const IntegrationsPanels = (Base) =>
       // who can get alerts: the people with a phone tied to them in Home Assistant
       const phoned = people.filter((p) => p.phone);
       const setAlerts = (ch) => this._saveAppPrefs({ alerts: { meds: on, late, caregivers: care, ...ch } });
-      const denovo = outroNaHora(this, "late", {
-        pronta: LATE_PRONTAS.some(([n]) => n === late),
-        atual: late ? emHoras(late) : null,
+      const redo = otherRightThen(this, "late", {
+        pronta: LATE_READY.some(([n]) => n === late),
+        atual: late ? inHours(late) : null,
         inicio: { n: 45, unit: "minutos" },
         max: LATE_MAX,
         antes: "Depois de",
@@ -43,7 +43,7 @@ export const IntegrationsPanels = (Base) =>
       }`;
       // O aviso de remédio no celular fica em Configurações › Opções (parte "aviso"); as pessoas e os pets, com os dias fora, em Mais › Pessoas e
       // férias (parte "pessoas")
-      if (parte === "aviso") return html`<div class="panel" id="avisos">
+      if (part === "aviso") return html`<div class="panel" id="avisos">
         ${this._secHead("bell-ring", "Avisos de remédio no celular", html`Na hora da dose, com <b>Tomei</b> e <b>Adiar 15 min</b>.`)}
         <div class="row switch-row">
           <div class="grow"><div class="label">Avisar no celular</div><div class="hint">Dá para desligar em cada remédio.</div></div>
@@ -52,15 +52,15 @@ export const IntegrationsPanels = (Base) =>
         ${on
           ? html`<div class="sub-op"><div class="sub-box"><div class="field">
                 <span class="flabel">Avisar de novo se não tomar</span>
-                <div class="chip-row">${LATE_PRONTAS.map(([n, l]) => { const on = !denovo.on && late === n; return html`<button type="button" class="pick ${on ? "on" : ""}" aria-pressed=${on ? "true" : "false"} @click=${() => { outroFecha(this, "late"); setAlerts({ late: n }); }}>${icon(n ? "hourglass" : "x")}<span>${l}</span></button>`; })}${denovo.botao}</div>
-                ${denovo.linha}
+                <div class="chip-row">${LATE_READY.map(([n, l]) => { const on = !redo.on && late === n; return html`<button type="button" class="pick ${on ? "on" : ""}" aria-pressed=${on ? "true" : "false"} @click=${() => { otherCloses(this, "late"); setAlerts({ late: n }); }}>${icon(n ? "hourglass" : "x")}<span>${l}</span></button>`; })}${redo.botao}</div>
+                ${redo.linha}
               </div>
               ${phoned.length
                 ? html`<div class="field">
                     <span class="flabel">Quem cuida</span>
                     <div class="chip-row care-pick">${phoned.map((p) => {
                       const sel = care.some((n) => foldText(n) === foldText(p.name));
-                      return html`<button class="pick quem-p list ${sel ? "on" : ""}" style=${corPessoa(this, p.name)} aria-pressed=${sel ? "true" : "false"} @click=${() => setAlerts({ caregivers: sel ? care.filter((n) => foldText(n) !== foldText(p.name)) : [...care, p.name] })}>${icon("user-round", "dot-ic")}<b>${p.name}</b></button>`;
+                      return html`<button class="pick quem-p list ${sel ? "on" : ""}" style=${personColor(this, p.name)} aria-pressed=${sel ? "true" : "false"} @click=${() => setAlerts({ caregivers: sel ? care.filter((n) => foldText(n) !== foldText(p.name)) : [...care, p.name] })}>${icon("user-round", "dot-ic")}<b>${p.name}</b></button>`;
                     })}</div>
                   </div>`
                 : nothing}
@@ -72,16 +72,16 @@ export const IntegrationsPanels = (Base) =>
         <div class="field people-field">
           ${people.length
             ? people.map(
-                (p) => html`<button type="button" class="row person-row" title="Editar" @click=${() => this._openPessoaEdit(p)}>
-                  <span class="avatar pc" style=${corPessoa(this, p.name)} aria-hidden="true">${p.pet ? icon("paw-print") : initial(p.name)}</span>
-                  <span class="grow"><div class="label">${p.name}</div><div class="hint">${this._pessoaResumo(p)}</div></span>
+                (p) => html`<button type="button" class="row person-row" title="Editar" @click=${() => this._openPersonEdit(p)}>
+                  <span class="avatar pc" style=${personColor(this, p.name)} aria-hidden="true">${p.pet ? icon("paw-print") : initial(p.name)}</span>
+                  <span class="grow"><div class="label">${p.name}</div><div class="hint">${this._personSummary(p)}</div></span>
                   ${icon("pencil")}
                 </button>`,
               )
             : html`<p class="hint">As pessoas ${window.appsDoSite.casa().ha ? "do Home Assistant" : "cadastradas no site"} aparecem aqui.</p>`}
           ${people.length
             ? nothing
-            : html`<button class="btn nova" @click=${() => this._openPessoa()}>${icon("plus")}Adicionar pessoa ou pet</button>`}
+            : html`<button class="btn nova" @click=${() => this._openPerson()}>${icon("plus")}Adicionar pessoa ou pet</button>`}
           ${on && !phoned.length
             ? html`<span class="field-hint">${icon("info")}<span>${window.appsDoSite.casa().ha ? "Ninguém tem celular ligado no Home Assistant. Ligue por lá, em Configurações › Pessoas." : window.appsDoSite.casa().ninguemTem}</span></span>`
             : nothing}
@@ -159,7 +159,7 @@ export const IntegrationsPanels = (Base) =>
             ? g.erro || `${plural(open, "conta a pagar", "contas a pagar")} entre os últimos 2 meses e os próximos 4. O Paguei daqui dá baixa lá.`
             : g.fechado
               ? "As contas de lá só aparecem para quem abre o GerencIA."
-              : "Com o GerencIA (o módulo de finanças) instalado, as contas a pagar, os fixos e as faturas aparecem aqui sozinhos. Nada a configurar."}</span>
+              : "Com o GerencIA (o módulo de finanças) instalado, as contas a pagar, os fixos e as faturas aparecem aqui sozinhos."}</span>
         </div></div>
         ${g.ligado
           ? html`<div class="row switch-row">

@@ -90,7 +90,7 @@ class FakeHA:
         self.devices = json.loads(json.dumps(DEFAULT_DEVICES))  # config/device_registry/list
         self.trackers = json.loads(json.dumps(DEFAULT_TRACKERS))  # config/entity_registry/list_for_display (os rastreadores)
         self.users = json.loads(json.dumps(DEFAULT_USERS))  # config/auth/list
-        self.consumo = {}  # recorder/statistics_during_period: {medidor: [kWh por dia]}
+        self.consumption = {}  # recorder/statistics_during_period: {medidor: [kWh por dia]}
         self.areas = []  # config/area_registry/list (os cômodos do Home Assistant)
         self.registry = None  # config/entity_registry/list: None = os rastreadores (com device_id); uma lista troca tudo
         self.history = {}  # entidade -> [estados] do GET /history/period (só os depois do início, mais o de antes, como o HA)
@@ -99,7 +99,7 @@ class FakeHA:
         self.todo_items = {}  # todo.x -> [{summary, uid, status, due?}] (todo.add_item e todo.get_items)
         self.events = []  # [(tipo, dados)] dos eventos disparados (POST /api/events/<tipo>)
         self.events_status = 200
-        self.ao_evento = None  # quem recebe cada evento, como um app aberto: f(tipo, dados)
+        self.on_event = None  # quem recebe cada evento, como um app aberto: f(tipo, dados)
         self.pipelines = json.loads(json.dumps(DEFAULT_PIPELINES))
         self.stt_text = "Sofá cinza, dois mil reais. Televisão de 50 polegadas, mil e quinhentos reais."
         self.stt_status = 200
@@ -138,8 +138,8 @@ class FakeHA:
 
             def _log(self, method, path, body=None, raw_headers=None):
                 with fake.lock:
-                    self.pedido = {"method": method, "path": path, "body": body, "headers": raw_headers or []}
-                    fake.requests.append(self.pedido)
+                    self.asked = {"method": method, "path": path, "body": body, "headers": raw_headers or []}
+                    fake.requests.append(self.asked)
 
             def do_GET(self):
                 path = urlparse(self.path).path
@@ -224,7 +224,7 @@ class FakeHA:
                         root = os.path.normpath(fake.media_root) if fake.media_root else ""
                         photo = os.path.normpath(os.path.join(root, rel))
                         seen.append(bool(root) and photo.startswith(root + os.sep) and os.path.exists(photo))
-                    self.pedido["attachments_present"] = seen  # neste pedido, e não no último: outro pode ter chegado no meio
+                    self.asked["attachments_present"] = seen  # neste pedido, e não no último: outro pode ter chegado no meio
                     data = fake.ai_reply(kind, body)
                     return self._send(200, {"changed_states": [], "service_response": {"data": data}})
                 if path == "/core/api/services/todo/add_item":
@@ -241,14 +241,14 @@ class FakeHA:
                             return self._send(200, [])
                     return self._send(400, {"message": "Unable to find to-do list item"})
                 if path == "/core/api/services/todo/get_items":
-                    eid, quer = body.get("entity_id"), body.get("status") or ["needs_action", "completed"]
-                    return self._send(200, {"changed_states": [], "service_response": {eid: {"items": [t for t in fake.todo_items.get(eid, []) if t["status"] in quer]}}})
+                    eid, wants = body.get("entity_id"), body.get("status") or ["needs_action", "completed"]
+                    return self._send(200, {"changed_states": [], "service_response": {eid: {"items": [t for t in fake.todo_items.get(eid, []) if t["status"] in wants]}}})
                 if path.startswith("/core/api/events/"):
                     if fake.events_status != 200:
                         return self._send(fake.events_status, {"message": "falhou"})
                     fake.events.append((path.rsplit("/", 1)[1], body))
-                    if fake.ao_evento:
-                        fake.ao_evento(*fake.events[-1])
+                    if fake.on_event:
+                        fake.on_event(*fake.events[-1])
                     return self._send(200, {"message": "Event fired."})
                 if path.startswith("/core/api/services/notify/"):
                     return self._send(fake.notify_status, [] if fake.notify_status == 200 else {"message": "falhou"})
@@ -343,9 +343,9 @@ class FakeHA:
             elif cmd.get("type") == "config/device_registry/list":
                 send({"id": cmd.get("id"), "type": "result", "success": True, "result": self.devices})
             elif cmd.get("type") == "recorder/statistics_during_period":  # {medidor: [kWh de cada dia, o último é ontem]}
-                hoje = datetime.now().astimezone().replace(hour=0, minute=0, second=0, microsecond=0)
-                send({"id": cmd.get("id"), "type": "result", "success": True, "result": {m: [{"start": int((hoje - timedelta(days=len(ns) - i)).timestamp() * 1000), "change": n}
-                                                                                           for i, n in enumerate(ns)] for m, ns in self.consumo.items() if m in cmd["statistic_ids"]}})
+                today = datetime.now().astimezone().replace(hour=0, minute=0, second=0, microsecond=0)
+                send({"id": cmd.get("id"), "type": "result", "success": True, "result": {m: [{"start": int((today - timedelta(days=len(ns) - i)).timestamp() * 1000), "change": n}
+                                                                                           for i, n in enumerate(ns)] for m, ns in self.consumption.items() if m in cmd["statistic_ids"]}})
             else:
                 send({"id": cmd.get("id"), "type": "result", "success": False, "error": {"code": "unknown_command", "message": "Unknown command."}})
         except (OSError, ValueError, struct.error):

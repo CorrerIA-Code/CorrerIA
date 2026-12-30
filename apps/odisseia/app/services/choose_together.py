@@ -7,123 +7,123 @@ import secrets
 import threading
 import time
 
-VALE_S = 3 * 3600  # 3 horas sem ninguém responder: acabou
-MIN_TITULOS, MAX_TITULOS = 2, 30
+VALID_S = 3 * 3600  # 3 horas sem ninguém responder: acabou
+MIN_TITLES, MAX_TITLES = 2, 30
 
 
-def conferir(s):
+def check(s):
     """Põe o achou quando dá: o primeiro título (na ordem) que todos querem; com todos os votos dados, o que tem mais sim."""
     if s["achou"]:
         return
-    votos = [s["votos"].get(p, {}) for p in s["quem"]]
-    todos = next((t for t in s["ids"] if all(v.get(t) for v in votos)), None)
-    if todos:
-        s["achou"] = {"id": todos, "todos": True, "sims": len(votos)}
-    elif all(t in v for v in votos for t in s["ids"]):
-        s["achou"] = mais_votado(s)
+    vote_list = [s["votos"].get(p, {}) for p in s["quem"]]
+    all_items = next((t for t in s["ids"] if all(v.get(t) for v in vote_list)), None)
+    if all_items:
+        s["achou"] = {"id": all_items, "todos": True, "sims": len(vote_list)}
+    elif all(t in v for v in vote_list for t in s["ids"]):
+        s["achou"] = most_voted(s)
 
 
-def mais_votado(s):
+def most_voted(s):
     """O título com mais sim (o primeiro da ordem, no empate); sem nenhum sim, o id vazio."""
-    sims = {t: sum(1 for p in s["quem"] if s["votos"].get(p, {}).get(t)) for t in s["ids"]}
-    melhor = max(s["ids"], key=lambda t: sims[t], default="")
-    n = sims.get(melhor, 0)
-    return {"id": melhor if n else "", "todos": False, "sims": n}
+    yeses = {t: sum(1 for p in s["quem"] if s["votos"].get(p, {}).get(t)) for t in s["ids"]}
+    best = max(s["ids"], key=lambda t: yeses[t], default="")
+    n = yeses.get(best, 0)
+    return {"id": best if n else "", "todos": False, "sims": n}
 
 
-class Juntos:
-    def __init__(self, agora=time.time):
-        self.agora, self.trava, self.s = agora, threading.RLock(), None
+class TogetherSession:
+    def __init__(self, now=time.time):
+        self.now, self.lock, self.s = now, threading.RLock(), None
 
-    def _da_vez(self, valem):
+    def _of_turn(self, are_valid):
         """A escolha aberta (None sem nenhuma). valem: os títulos que ainda estão no Quero ver; os outros saem dela."""
         s = self.s
-        if s and self.agora() - s["em"] > VALE_S:
+        if s and self.now() - s["em"] > VALID_S:
             s = self.s = None
-        if s and not s["achou"] and any(t not in valem for t in s["ids"]):
-            s["ids"] = [t for t in s["ids"] if t in valem]
-            conferir(s)
+        if s and not s["achou"] and any(t not in are_valid for t in s["ids"]):
+            s["ids"] = [t for t in s["ids"] if t in are_valid]
+            check(s)
         return s
 
-    def _minha(self, eu, valem):
-        s = self._da_vez(valem)
-        if not s or eu not in s["quem"]:
+    def _my_item(self, me, are_valid):
+        s = self._of_turn(are_valid)
+        if not s or me not in s["quem"]:
             raise ValueError("Esta escolha terminou.")
         return s
 
-    def ver(self, eu, valem):
+    def view(self, me, are_valid):
         """A escolha como quem está na tela vê: os votos dele e quantos cada um já deu. None: não há nada para ele."""
-        with self.trava:
-            s = self._da_vez(valem)
-            if not s or eu not in s["quem"] or eu in s["viram"]:
+        with self.lock:
+            s = self._of_turn(are_valid)
+            if not s or me not in s["quem"] or me in s["viram"]:
                 return None
-            return {"id": s["id"], "de": s["de"], "ids": list(s["ids"]), "meus": dict(s["votos"].get(eu, {})), "achou": s["achou"],
+            return {"id": s["id"], "de": s["de"], "ids": list(s["ids"]), "meus": dict(s["votos"].get(me, {})), "achou": s["achou"],
                     "quem": [{"id": p, "n": sum(1 for t in s["ids"] if t in s["votos"].get(p, {}))} for p in s["quem"]]}
 
-    def comecar(self, eu, quem, ids, podem, valem):
+    def start(self, me, who, ids, they_can, are_valid):
         """Começa uma escolha; devolve quem chamar. podem: as pessoas com login."""
-        quem = list(dict.fromkeys([eu, *(quem if isinstance(quem, list) else [])]))
-        if eu not in podem:
+        who = list(dict.fromkeys([me, *(who if isinstance(who, list) else [])]))
+        if me not in they_can:
             raise ValueError("O seu login do Home Assistant não é de uma pessoa da casa.")
-        if len(quem) < 2 or any(p not in podem for p in quem):
+        if len(who) < 2 or any(p not in they_can for p in who):
             raise ValueError("Escolha com quem você vai escolher.")
         ids = list(dict.fromkeys(ids)) if isinstance(ids, list) and all(isinstance(t, str) for t in ids) else []
-        if not MIN_TITULOS <= len(ids) <= MAX_TITULOS or any(t not in valem for t in ids):
+        if not MIN_TITLES <= len(ids) <= MAX_TITLES or any(t not in are_valid for t in ids):
             raise ValueError("Os títulos do Quero ver mudaram. Abra O que ver hoje de novo.")
-        with self.trava:
-            s = self._da_vez(valem)
-            if s and not s["achou"] and eu in s["quem"]:
+        with self.lock:
+            s = self._of_turn(are_valid)
+            if s and not s["achou"] and me in s["quem"]:
                 return []  # alguém já chamou: entra na dele
             if s and not s["achou"]:
                 raise ValueError("Outras pessoas estão escolhendo agora. Espere elas terminarem.")
-            self.s = {"id": secrets.token_hex(4), "de": eu, "quem": quem, "ids": ids, "votos": {}, "em": self.agora(), "achou": None, "viram": set()}
-            return quem[1:]
+            self.s = {"id": secrets.token_hex(4), "de": me, "quem": who, "ids": ids, "votos": {}, "em": self.now(), "achou": None, "viram": set()}
+            return who[1:]
 
-    def votar(self, eu, titulo, sim, valem):
+    def vote(self, me, title, yes, are_valid):
         """sim: True, False ou None (tira o voto, para responder de novo)."""
-        if sim is not None and not isinstance(sim, bool):
+        if yes is not None and not isinstance(yes, bool):
             raise ValueError("sim: verdadeiro, falso ou nada.")
-        with self.trava:
-            s = self._minha(eu, valem)
-            if s["achou"] or titulo not in s["ids"]:
+        with self.lock:
+            s = self._my_item(me, are_valid)
+            if s["achou"] or title not in s["ids"]:
                 return  # o resultado saiu enquanto a pessoa tocava: a tela já vai mostrar
-            votos = s["votos"].setdefault(eu, {})
-            if sim is None:
-                votos.pop(titulo, None)
+            vote_list = s["votos"].setdefault(me, {})
+            if yes is None:
+                vote_list.pop(title, None)
             else:
-                votos[titulo] = sim
-            s["em"] = self.agora()
-            conferir(s)
+                vote_list[title] = yes
+            s["em"] = self.now()
+            check(s)
 
-    def seguir(self, eu, valem):
+    def follow(self, me, are_valid):
         """Depois do resultado: o título em que todos concordaram sai, e a escolha continua com os outros."""
-        with self.trava:
-            s = self._minha(eu, valem)
+        with self.lock:
+            s = self._my_item(me, are_valid)
             if s["achou"] and s["achou"]["todos"]:
                 s["ids"] = [t for t in s["ids"] if t != s["achou"]["id"]]
-            s.update(achou=None, em=self.agora(), viram=set())
-            conferir(s)
+            s.update(achou=None, em=self.now(), viram=set())
+            check(s)
 
-    def fechar(self, eu, valem):
+    def close(self, me, are_valid):
         """Ver o mais votado agora, sem esperar os outros."""
-        with self.trava:
-            s = self._minha(eu, valem)
-            s["achou"] = s["achou"] or mais_votado(s)
+        with self.lock:
+            s = self._my_item(me, are_valid)
+            s["achou"] = s["achou"] or most_voted(s)
 
-    def sair(self, eu, valem):
+    def leave(self, me, are_valid):
         """Com o resultado: já vi. Antes dele: sai da escolha (com menos de duas pessoas, ela acaba)."""
-        with self.trava:
-            s = self._da_vez(valem)
-            if not s or eu not in s["quem"]:
+        with self.lock:
+            s = self._of_turn(are_valid)
+            if not s or me not in s["quem"]:
                 return
             if s["achou"]:
-                s["viram"].add(eu)
-                acabou = s["viram"] >= set(s["quem"])
+                s["viram"].add(me)
+                ran_out = s["viram"] >= set(s["quem"])
             else:
-                s["quem"].remove(eu)
-                s["votos"].pop(eu, None)
-                acabou = len(s["quem"]) < 2
-                if not acabou:
-                    conferir(s)
-            if acabou:
+                s["quem"].remove(me)
+                s["votos"].pop(me, None)
+                ran_out = len(s["quem"]) < 2
+                if not ran_out:
+                    check(s)
+            if ran_out:
                 self.s = None

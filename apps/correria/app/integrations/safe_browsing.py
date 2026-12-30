@@ -78,7 +78,7 @@ def expressions(url):
     ends_open = path.endswith(("/", "/.", "/.."))
     path = re.sub(r"/+", "/", "/" + "/".join(pieces) + ("/" if ends_open and pieces and pieces[-1] else ""))
     path, host = _escape(path), _escape(host)
-    names, root, words = [host], scam_signs.raiz(host), host.split(".")
+    names, root, words = [host], scam_signs.root(host), host.split(".")
     if not is_ip:
         size = len(root.split("."))
         names += [name for name in (".".join(words[-n:]) for n in range(size, size + 4)) if name != host and len(name) < len(host)]

@@ -33,7 +33,7 @@ def read():
 
 def _is_due(saved, now):
     def older(key, span):
-        when = stores._quando_iso(saved[key])
+        when = stores._when_iso(saved[key])
         return not when or now - when >= span
     return older("em", EVERY) and older("tentou", AGAIN)
 
@@ -41,12 +41,12 @@ def _is_due(saved, now):
 def refresh(now=None):
     """Lê a lista do TMDB se passou uma semana. Devolve se os streamings oferecidos mudaram."""
     now, saved = now or datetime.now(), read()
-    if not catalogs.chave_tmdb():
+    if not catalogs.tmdb_key():
         ST.use_source([])
         return False
     if not _is_due(saved, now):
         return False
-    client, checked = catalogs.cliente(), {k: v for k, v in saved["conferidos"].items() if (stores._quando_iso(v[1]) or datetime.min) >= now - CHECK_LASTS}
+    client, checked = catalogs.client(), {k: v for k, v in saved["conferidos"].items() if (stores._when_iso(v[1]) or datetime.min) >= now - CHECK_LASTS}
     saved["tentou"] = now.isoformat(timespec="seconds")
     try:
         services, asked, unread = client.provedores(), 0, False
@@ -59,13 +59,13 @@ def refresh(now=None):
                 break
             asked += 1
             checked[key] = [client.por_assinatura(service["id"]), saved["tentou"]]
-    except T.ErroTMDB as e:
+    except T.TmdbError as e:
         settings.log("Streamings do Brasil: vale a lista de antes:", e)
-        stores._gravar_json(FILE, dict(saved, conferidos=checked))
+        stores._write_json(FILE, dict(saved, conferidos=checked))
         return False
     names = [ST.recognize(s["nome"]) or s["nome"] for s in services if not CHANNEL.search(s["nome"]) and (ST.recognize(s["nome"]) or checked.get(str(s["id"]), [False])[0])]
     before = ST.known()
-    stores._gravar_json(FILE, {"em": "" if unread else saved["tentou"], "tentou": saved["tentou"], "nomes": list(dict.fromkeys(names)), "conferidos": checked})
+    stores._write_json(FILE, {"em": "" if unread else saved["tentou"], "tentou": saved["tentou"], "nomes": list(dict.fromkeys(names)), "conferidos": checked})
     ST.use_source(names)
     return ST.known() != before
 

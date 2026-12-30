@@ -44,7 +44,7 @@ class TelegramAccount:
     def read(self):
         """{"token", "bot": {id, username, name}, "people": {person.x: {id, name, since}}}"""
         try:
-            data = safe_files.ler_json(self.path)
+            data = safe_files.read_json(self.path)
         except (OSError, ValueError):
             data = {}
         data = data if isinstance(data, dict) else {}
@@ -54,7 +54,7 @@ class TelegramAccount:
                 "people": {who: p for who, p in people.items() if isinstance(p, dict) and isinstance(p.get("id"), int)}}
 
     def _write(self, data):
-        safe_files.gravar(self.path, json.dumps(data, ensure_ascii=False), 0o600)
+        safe_files.write(self.path, json.dumps(data, ensure_ascii=False), 0o600)
 
     def bot(self):
         """O bot de agora, ou None sem o token."""

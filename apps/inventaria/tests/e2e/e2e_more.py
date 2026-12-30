@@ -55,9 +55,9 @@ async def body(r, p):
         await pg.go_back()
         await pg.wait_for_selector(".menu-list")
     r.check(True, "Voltar volta ao menu")
-    cores = await pg.evaluate("""() => { const c = s => getComputedStyle(document.querySelector(s)).color;
+    colors = await pg.evaluate("""() => { const c = s => getComputedStyle(document.querySelector(s)).color;
       return [document.querySelector('#view .foot b').textContent, c('#view .foot b .ia'), c('.brand-word span'), c('#view .foot b')]; }""")
-    r.check(cores[0] == "InventarIA" and cores[1] == cores[2] and cores[1] != cores[3], f"o «IA» do rodapé na cor da marca: {cores}")
+    r.check(colors[0] == "InventarIA" and colors[1] == colors[2] and colors[1] != colors[3], f"o «IA» do rodapé na cor da marca: {colors}")
     await pg.click('.menu-row[href="#/config"]')
     await pg.wait_for_selector(".more-tabs")
     await pg.click('.uplink[href="#/mais"]')
@@ -87,7 +87,7 @@ async def body(r, p):
             continue
         # No celular, na largura do cartão (o padrão da família); a partir de 1000 px, 280 px
         cel = await pg.evaluate("innerWidth < 1000")
-        r.check(sizes and all((abs(w - larg) <= 2 if cel else w == 280) and h == 50 for w, h, _, larg in sizes), f"[{k}] botões {'na largura do cartão' if cel else '280'}×50 ({sizes})")
+        r.check(sizes and all((abs(w - wid) <= 2 if cel else w == 280) and h == 50 for w, h, _, wid in sizes), f"[{k}] botões {'na largura do cartão' if cel else '280'}×50 ({sizes})")
         r.check(all(abs(x) <= 1 for _, _, x, _ in sizes), f"[{k}] alinhados pela direita ({sorted({x for _, _, x, _ in sizes})})")
         r.check(await pg.evaluate(OVERFLOW), f"[{k}] sem rolagem para o lado")
         await r.shot(pg, f"aba-{k}", full_page=True)
@@ -95,15 +95,15 @@ async def body(r, p):
     await tab(pg, "opcoes")
     secs = await pg.evaluate("[...document.querySelectorAll('.more-panel > section.panel')].map(s => [s.id, !!s.querySelector(':scope > h2 .fold-ic'), s.querySelector(':scope > h2 > .fold-btn').getAttribute('aria-expanded')])")
     r.check(secs and all(x[1] and x[2] == "true" for x in secs), f"cada seção com a seta, aberta de início ({secs})")
-    alvo = secs[0][0]
-    await pg.click(f"#{alvo} > h2")
-    fech = await pg.evaluate(f"(s => [s.classList.contains('fechada'), [...s.children].filter(c => c.tagName !== 'H2').every(c => !c.getClientRects().length), s.querySelector('h2 > .fold-btn').getAttribute('aria-expanded')])(document.getElementById('{alvo}'))")
-    r.eq(fech, [True, True, "false"], "um toque no cabeçalho fecha a seção (só o cabeçalho fica)")
+    target = secs[0][0]
+    await pg.click(f"#{target} > h2")
+    close_day = await pg.evaluate(f"(s => [s.classList.contains('fechada'), [...s.children].filter(c => c.tagName !== 'H2').every(c => !c.getClientRects().length), s.querySelector('h2 > .fold-btn').getAttribute('aria-expanded')])(document.getElementById('{target}'))")
+    r.eq(close_day, [True, True, "false"], "um toque no cabeçalho fecha a seção (só o cabeçalho fica)")
     await pg.reload()
-    await pg.wait_for_selector(f"#{alvo}")
-    r.check(await pg.evaluate(f"document.getElementById('{alvo}').classList.contains('fechada')"), "fechada continua fechada (o aparelho lembra)")
-    await pg.click(f"#{alvo} > h2")
-    r.check(not await pg.evaluate(f"document.getElementById('{alvo}').classList.contains('fechada')"), "outro toque abre")
+    await pg.wait_for_selector(f"#{target}")
+    r.check(await pg.evaluate(f"document.getElementById('{target}').classList.contains('fechada')"), "fechada continua fechada (o aparelho lembra)")
+    await pg.click(f"#{target} > h2")
+    r.check(not await pg.evaluate(f"document.getElementById('{target}').classList.contains('fechada')"), "outro toque abre")
     # teclado nas abas
     await pg.focus("#mt-integracoes")
     await pg.keyboard.press("ArrowRight")
@@ -118,7 +118,7 @@ async def body(r, p):
     for k in ("integracoes", "dados", "aparencia", "opcoes"):
         await tab(pg, k)
         sizes = await pg.evaluate(BUTTONS)
-        r.check(all(h == 50 and abs(w - larg) <= 2 for w, h, _, larg in sizes), f"[estreito {k}] botões na largura da linha ({sizes})")
+        r.check(all(h == 50 and abs(w - wid) <= 2 for w, h, _, wid in sizes), f"[estreito {k}] botões na largura da linha ({sizes})")
         r.check(await pg.evaluate(OVERFLOW), f"[estreito {k}] sem rolagem para o lado")
     await r.shot(pg, "estreito-dados", full_page=True)
     await ctx.close()
@@ -172,8 +172,8 @@ async def body(r, p):
     await pg.wait_for_selector("dialog .versions li", timeout=8000)
     rows = await pg.evaluate("[...document.querySelectorAll('dialog .versions li .ot span')].map(e => e.textContent)")
     r.check(any("antes de restaurar" in x for x in rows), f"a versão de antes de restaurar ({rows})")
-    datas = await pg.evaluate("[...document.querySelectorAll('dialog .versions li .ot b')].map(e => e.textContent)")
-    r.check(datas and all(re.fullmatch(r"\d\d/\d\d/\d{4} às \d\d:\d\d", x) for x in datas), f"1.216.0: a data como nos Backups ({datas[:2]})")
+    dates = await pg.evaluate("[...document.querySelectorAll('dialog .versions li .ot b')].map(e => e.textContent)")
+    r.check(dates and all(re.fullmatch(r"\d\d/\d\d/\d{4} às \d\d:\d\d", x) for x in dates), f"1.216.0: a data como nos Backups ({dates[:2]})")
     r.check(await pg.evaluate("[...document.querySelectorAll('dialog .versions li')].every((li) => li.querySelector('.btn').getBoundingClientRect().left >= li.querySelector('.ot').getBoundingClientRect().right - 1)"), "e o Restaurar ao lado dela")
     await r.shot(pg, "versoes")
     await pg.click('dialog .versions [data-ver="0"]')
@@ -193,9 +193,9 @@ async def body(r, p):
     await pg.click('[data-r="1"]')
     await pg.locator(".toast", has_text="Inventário importado: 38 itens em 6 cômodos").wait_for(timeout=20000)
     r.eq(len(r.data()["items"]), 38, "importado")
-    # o aviso aparece primeiro; a ida para o Início espera a janela sair do histórico (o finalizeThen, até 0,7 s)
-    foi = await pg.evaluate("async () => { for (let i = 0; i < 50 && location.hash !== '#/'; i++) await new Promise((ok) => setTimeout(ok, 100)); return location.hash; }")
-    r.eq(foi, "#/", "depois de importar, vai para o Início")
+    # o aviso aparece primeiro; a ida para o Início espera a janela sair do histórico (o finalize_then, até 0,7 s)
+    was_done = await pg.evaluate("async () => { for (let i = 0; i < 50 && location.hash !== '#/'; i++) await new Promise((ok) => setTimeout(ok, 100)); return location.hash; }")
+    r.eq(was_done, "#/", "depois de importar, vai para o Início")
 
     # arquivo errado
     bad = os.path.join(TMP, "lista.txt")

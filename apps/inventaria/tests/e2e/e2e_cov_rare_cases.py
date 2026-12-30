@@ -9,8 +9,8 @@ from e2e_lib import INV_FAKE, main
 async def body(r, p):
     r.start(search=False)
     b = await r.browser(p)
-    _ctx, pg = await r.page(b, "pc", "dark", sem_csp=True)
-    await r.por_dentro(pg, "#/", "#view")
+    _ctx, pg = await r.page(b, "pc", "dark", without_csp=True)
+    await r.on_the_inside(pg, "#/", "#view")
     r.check(await pg.evaluate(INV_FAKE), "a API trocada por dentro")
 
     async def js(expr, arg=None):
@@ -19,7 +19,7 @@ async def body(r, p):
     # -- o Falar e o microfone: o pedaço sem número, as observações que se juntam, sem a API
     r.eq(await js("""
         const a = T.splitSpoken('mesa, 300 reais, cadeira, mil reais, reais, real; estante, 2.499,90');
-        return [a.map((x) => [x.name, x.value || 0, x.details || ''].join('|')).join(' / '), T.valueOf('reais'), T.erroMicrofone({ name: 'NoApi' }).slice(0, 30), T.erroMicrofone(null)]"""),
+        return [a.map((x) => [x.name, x.value || 0, x.details || ''].join('|')).join(' / '), T.valueOf('reais'), T.microphoneError({ name: 'NoApi' }).slice(0, 30), T.microphoneError(null)]"""),
          ["Mesa|300| / Cadeira|1000|reais; real / Estante|2499.9|", 0, "Este navegador não deixa usar ", "Não consegui abrir o microfone. Tente de novo."], "o Falar: o pedaço sem número e as observações que se juntam; o microfone sem a API")
 
     # -- a Conversa com a ficha aberta, com o item e o cômodo que sumiram; as ideias de um item
@@ -37,7 +37,7 @@ async def body(r, p):
         res.push(T.reportPdfHref(true, false)); h.style.removeProperty('--a'); h.style.removeProperty('--a-text');
         res.push(toMarkup(T.galleryHtml({ id: 'sem-fotos' })).length > 0);
         res.push(T.matches({ name: 'Abajur Exemplo', details: '', room: 'nao-ha', cat: 'nao-ha' }, ['abajur']));
-        res.push(toMarkup(T.filtrosVal({ cat: 'nao-ha', room: 'sala' }, T.tipos(), 'casa', T.filtrosDe('casa'))));
+        res.push(toMarkup(T.filtersVal({ cat: 'nao-ha', room: 'sala' }, T.kinds(), 'casa', T.filtersOf('casa'))));
         return res"""), ["api/relatorio.pdf?fotos=1&itens=0", True, True, '<span class="filtros-val"> · Sala de estar</span>'], "o PDF com a cor que não é hexadecimal, a galeria sem fotos, a busca e o filtro do que sumiu")
 
     # -- o Mover sem mudar nada (sem zonas), fecha com o aviso
@@ -57,8 +57,8 @@ async def body(r, p):
         try { await T.toJpeg(c, 100, 0.8); res.push('ok'); } catch (e) { res.push('erro'); }
         try { await T.uploadPhoto(new File(['x'], 'foto-sem-tipo')); res.push('enviou'); } catch (e) { res.push(e.message.length > 0); }
         document.dispatchEvent(new Event('toggle'));
-        location.hash = '#/config'; await dorme(400); T.BUSCA.config = 'zona'; T.renderView(false); await dorme(500);
-        res.push(!!document.querySelector('#view .config-tudo')); delete T.BUSCA.config;
+        location.hash = '#/config'; await dorme(400); T.SEARCH.config = 'zona'; T.renderView(false); await dorme(500);
+        res.push(!!document.querySelector('#view .config-tudo')); delete T.SEARCH.config;
         const st = { news: T.S.settings.news, hora: T.S.settings.news_hora, every: T.S.settings.news_every };
         T.S.settings.news = true; T.S.settings.news_every = 7; delete T.S.settings.news_hora; location.hash = '#/config/opcoes'; await dorme(400); T.renderView(false); await dorme(400);
         res.push(document.querySelector('#view').textContent.includes('10:00'));

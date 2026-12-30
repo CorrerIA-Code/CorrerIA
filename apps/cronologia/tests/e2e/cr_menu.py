@@ -15,7 +15,7 @@ MARK = {"calendarios": ".cal-row", "rotinas": ".cat-sec", "avisos": "#pessoas", 
         "integracoes": "#leitura-ia", "recompensas": "#demeritos-ajustes", "dados": "#dados", "aparencia": ".seg.themes", "opcoes": ".week-seg"}
 
 # o Agrupar por e os Filtros começam fechados na primeira vez no celular (o cr_group_by confere): aqui, abertos
-ABERTOS = "try{for(const k of ['cronologia-rotinas-agrupar-fechado','cronologia-graficos-filtros-fechado'])if(localStorage.getItem(k)===null)localStorage.setItem(k,'false')}catch(e){}"
+OPEN_ITEMS = "try{for(const k of ['cronologia-rotinas-agrupar-fechado','cronologia-graficos-filtros-fechado'])if(localStorage.getItem(k)===null)localStorage.setItem(k,'false')}catch(e){}"
 
 async def main():
     # Recompensas on: the menu has all its rows (off, Rotinas goes to the bar: cr_rewards)
@@ -25,7 +25,7 @@ async def main():
             b = await p.chromium.launch()
             ctx = await b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, color_scheme="dark", has_touch=True)
             ctx.set_default_timeout(8000)
-            await ctx.add_init_script(ABERTOS)
+            await ctx.add_init_script(OPEN_ITEMS)
             pg = await ctx.new_page()
             errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
             await pg.goto(URL); await pg.wait_for_timeout(1500)
@@ -34,13 +34,13 @@ async def main():
             view = lambda: el("el._view()")
             state = lambda: pg.evaluate("() => history.state || {}")
             title = lambda: a.locator(".page-title").first.inner_text()
-            mais = a.locator(".tab", has_text="Mais")
-            lit = lambda: mais.get_attribute("class")
+            more = a.locator(".tab", has_text="Mais")
+            lit = lambda: more.get_attribute("class")
 
             # the bottom bar: Mais with the three dots
-            dots = await mais.locator("svg circle").count()
+            dots = await more.locator("svg circle").count()
             check(dots == 3, f"Mais in the bottom bar has the three dots ({dots} circles)")
-            await mais.click(); await pg.wait_for_timeout(500)
+            await more.click(); await pg.wait_for_timeout(500)
             check(await view() == {"name": "more", "tab": "menu"} and (await state()).get("rvPath") == "/mais", "Mais opens the menu (/mais)")
             rows = [t.strip() for t in await a.locator(".menu-row b").all_inner_texts()]
             check(rows == [t for _, t in ROWS], f"the rows, Configurações then Sobre last ({rows})")
@@ -49,9 +49,9 @@ async def main():
             check(await a.locator(".menu-row .mais-ic svg").count() == len(ROWS) and await a.locator(".menu-row > svg").count() == len(ROWS), "each row: the icon in the soft square and the chevron")
             check(await title() == "Mais" and await a.locator(".uplink").count() == 0 and await a.locator(".more-tabs").count() == 0, "the menu: title Mais, no ‹ Mais, no tabs")
             check("on" in (await lit()).split(), "Mais lit on the menu")
-            cor = await a.evaluate("""(el) => { const r = el.shadowRoot || el.renderRoot; const b = r.querySelector('.foot b'), ia = b && b.querySelector('.ia'), m = r.querySelector('.marca span');
+            color = await a.evaluate("""(el) => { const r = el.shadowRoot || el.renderRoot; const b = r.querySelector('.foot b'), ia = b && b.querySelector('.ia'), m = r.querySelector('.marca span');
   return ia ? { ia: getComputedStyle(ia).color, nome: getComputedStyle(b).color, marca: m ? getComputedStyle(m).color : '', texto: ia.textContent, todo: b.textContent } : null; }""")
-            check(cor and cor["todo"] == "CronologIA" and cor["texto"] == "IA" and cor["ia"] == cor["marca"] and cor["nome"] != cor["ia"], f"the «IA» of the name at the bottom in the color of the brand, the rest not ({cor})")
+            check(color and color["todo"] == "CronologIA" and color["texto"] == "IA" and color["ia"] == color["marca"] and color["nome"] != color["ia"], f"the «IA» of the name at the bottom in the color of the brand, the rest not ({color})")
             await pg.screenshot(path=f"{SP}/shots/crmenu-menu-dark.png")
 
             # each row opens its own screen: its title, "‹ Mais", Mais lit; ‹ Mais (or Back) to the menu
@@ -95,9 +95,9 @@ async def main():
             check((await view())["name"] == "now", "Back again: Agora")
 
             # Mais in the bottom bar on a screen of Mais: the menu; another tab from a screen of Mais: Back goes to Agora
-            await mais.click(); await pg.wait_for_timeout(400)
+            await more.click(); await pg.wait_for_timeout(400)
             await a.locator('.menu-row[data-k="avisos"]').click(); await pg.wait_for_timeout(500)
-            await mais.click(); await pg.wait_for_timeout(500)
+            await more.click(); await pg.wait_for_timeout(500)
             check(await view() == {"name": "more", "tab": "menu"} and (await state()).get("rvDepth") == 1, "Mais tapped on Família: the menu (Back's place)")
             await a.locator('.menu-row[data-k="avisos"]').click(); await pg.wait_for_timeout(500)
             await a.locator(".tab", has_text="Calendário").click(); await pg.wait_for_timeout(600)
@@ -166,17 +166,17 @@ async def main():
                 for w in (320, 390, 1280):
                     ctx = await b.new_context(viewport={"width": w, "height": 844 if w < 1000 else 900}, device_scale_factor=2 if w < 1000 else 1, color_scheme=scheme)
                     ctx.set_default_timeout(8000)
-                    await ctx.add_init_script(ABERTOS)
+                    await ctx.add_init_script(OPEN_ITEMS)
                     pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
                     await pg.goto(URL); await pg.wait_for_timeout(1300)
                     a = pg.locator("cronologia-app")
-                    wide, nomes = [], {}
+                    wide, names = [], {}
                     # No computador, as telas de baixo também
                     for path in (["/", "/calendario", "/rotinas"] if w == 1280 else []) + screens:
                         await pg.evaluate(f"() => document.querySelector('cronologia-app')._go({path!r})"); await pg.wait_for_timeout(450)
                         if w == 1280:
                             bt = a.locator(".top-acts .btn.nova")
-                            nomes[path] = [(await bt.inner_text()).strip(), await bt.get_attribute("aria-label")] if await bt.count() == 1 else None
+                            names[path] = [(await bt.inner_text()).strip(), await bt.get_attribute("aria-label")] if await bt.count() == 1 else None
                         m = await pg.evaluate("""() => { const r = document.querySelector('cronologia-app').renderRoot; const main = r.querySelector('main');
                             const tabs = r.querySelector('.more-tabs');
                             return { doc: document.documentElement.scrollWidth, win: innerWidth, main: main.scrollWidth, mainW: main.clientWidth, tabs: tabs ? tabs.scrollWidth - tabs.clientWidth : 0 }; }""")
@@ -185,8 +185,8 @@ async def main():
                             await pg.screenshot(path=f"{SP}/shots/crmenu-{w}-{scheme}-{path.strip('/').replace('/', '-')}.png")
                     check(not wide, f"{w} px {scheme}: nothing wider than the screen, the tabs fit {wide}")
                     if w == 1280:
-                        check(len(nomes) > 10 and all(n and n[0] == "Adicionar" and n[1].startswith("Adicionar") for n in nomes.values()),
-                              f"1280 px {scheme}: o botão do alto sempre Adicionar, em toda tela ({nomes})")
+                        check(len(names) > 10 and all(n and n[0] == "Adicionar" and n[1].startswith("Adicionar") for n in names.values()),
+                              f"1280 px {scheme}: o botão do alto sempre Adicionar, em toda tela ({names})")
                     check(not errs, f"{w} px {scheme}: no page errors {errs}")
                     await ctx.close()
             await b.close()

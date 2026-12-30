@@ -5,7 +5,7 @@ fica; sair do campo, Esc ou escolher fecha. No computador, as setas e o Enter. V
 lido, embaixo da linha dele). Claro e escuro, 384 e 320 px, nada passando da largura."""
 import os
 
-from e2e_lib import OVERFLOW, adicionar, helpers, main
+from e2e_lib import OVERFLOW, add, helpers, main
 
 HEX = "(h) => { h = h.trim().replace('#', ''); return `rgb(${parseInt(h.slice(0, 2), 16)}, ${parseInt(h.slice(2, 4), 16)}, ${parseInt(h.slice(4, 6), 16)})`; }"
 SUGS = "() => [...document.querySelectorAll('.sug-box .sug-op')].map(b => b.textContent.trim())"
@@ -44,7 +44,7 @@ async def body(r, p):
     b = await r.browser(p)
     for size, scheme in (("cel", "dark"), ("cel", "light"), ("estreito", "light")):
         tag = f"{size} {scheme}"
-        sala = zones_of(r, "sala")
+        living_room = zones_of(r, "sala")
         ctx, pg = await r.page(b, size, scheme, accent="lilas")
         # -- Editar item: a zona
         await r.open(pg, "#/i/sal-001", "dialog.sheet h1")
@@ -55,18 +55,18 @@ async def body(r, p):
         r.eq(await pg.locator(".sug-box").count(), 0, f"{tag}: fechada até tocar no campo")
         cur = await pg.input_value("#f-zone")
         await tap(pg, "#f-zone")
-        r.eq(await pg.evaluate(SUGS), [z for z in sala if z != cur][:6], f"{tag}: tocar mostra as outras zonas da sala ({cur} é a atual)")
+        r.eq(await pg.evaluate(SUGS), [z for z in living_room if z != cur][:6], f"{tag}: tocar mostra as outras zonas da sala ({cur} é a atual)")
         r.eq(await pg.evaluate(GEOM, "#f-zone"), "ok", f"{tag}: logo abaixo do campo, da mesma largura, linhas de 44 px")
-        cores = await pg.evaluate(f"""(() => {{ const hex = {HEX}, c = getComputedStyle(document.documentElement), box = document.querySelector('.sug-box'), o = box.querySelector('.sug-op');
+        colors = await pg.evaluate(f"""(() => {{ const hex = {HEX}, c = getComputedStyle(document.documentElement), box = document.querySelector('.sug-box'), o = box.querySelector('.sug-op');
           return [getComputedStyle(box).backgroundColor === hex(c.getPropertyValue('--surface')), getComputedStyle(o).color === hex(c.getPropertyValue('--ink')),
                   getComputedStyle(o).fontSize, getComputedStyle(box).borderRadius === getComputedStyle(document.querySelector('#f-zone')).borderRadius]; }})()""")
-        r.eq(cores, [True, True, "16px", True], f"{tag}: no visual do app (fundo, texto, 16 px, cantos do campo)")
+        r.eq(colors, [True, True, "16px", True], f"{tag}: no visual do app (fundo, texto, 16 px, cantos do campo)")
         r.check(await pg.evaluate(OVERFLOW), f"{tag}: nada passa da largura")
         await r.shot(pg, f"editar-{size}-{scheme}")
         # digitar filtra, sem acento e sem maiúscula
         await pg.fill("#f-zone", "ESTA")
         await pg.wait_for_timeout(150)
-        r.eq(await pg.evaluate(SUGS), [z for z in sala if "esta" in z.lower()], f"{tag}: digitar filtra (ESTA)")
+        r.eq(await pg.evaluate(SUGS), [z for z in living_room if "esta" in z.lower()], f"{tag}: digitar filtra (ESTA)")
         await pg.fill("#f-zone", "pare")
         await pg.wait_for_timeout(150)
         r.eq(await pg.evaluate(SUGS), ["Parede"], f"{tag}: pare")
@@ -130,8 +130,8 @@ async def body(r, p):
     # -- Catalogar: a zona da foto e a de cada item lido (embaixo da linha dele)
     ctx, pg = await r.page(b, "cel", "dark", accent="azul")
     await r.open(pg, "#/c/quarto", ".rhead")
-    antes = {i["id"] for i in r.data()["items"]}
-    await adicionar(pg, "catalog")
+    before = {i["id"] for i in r.data()["items"]}
+    await add(pg, "catalog")
     await pg.wait_for_selector('[data-ct="upload"]')
     r.eq(await pg.get_attribute("#c-zone", "data-sug"), "c-zones", "Catalogar: a zona da foto tem as sugestões do app")
     await tap(pg, "#c-zone")
@@ -162,8 +162,8 @@ async def body(r, p):
         await pg.uncheck(f'.fcheck[data-ri="{k}"]')
     await pg.click('[data-ct="add"]')
     await pg.locator(".toast", has_text="adicionado").wait_for(timeout=6000)
-    novo = [i for i in r.data()["items"] if i["id"] not in antes]
-    r.check(len(novo) == 1 and novo[0]["zone"] == first and novo[0]["room"] == "quarto", f"Adicionar grava a zona escolhida ({[(i['name'], i['zone']) for i in novo]})")
+    new_item = [i for i in r.data()["items"] if i["id"] not in before]
+    r.check(len(new_item) == 1 and new_item[0]["zone"] == first and new_item[0]["room"] == "quarto", f"Adicionar grava a zona escolhida ({[(i['name'], i['zone']) for i in new_item]})")
     await ctx.close()
 
     # -- computador: as setas e o Enter (o Enter escolhe, não salva); o Esc fecha só a lista

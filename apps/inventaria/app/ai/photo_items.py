@@ -34,7 +34,7 @@ MESSAGE_DATES = """- "arrived": o dia em que o item chegou ou foi entregue, AAAA
 def ai_house() -> list[tuple[dict, list[dict]]]:
     """Os cômodos da casa (sem a área Bens, que não é cômodo) e os itens de cada um, do mais caro para o mais barato."""
     with store.STORE.lock:
-        rooms = [r for r in store.STORE.data["rooms"] if not r.get("kind")] if enabled.itens_enabled() else []
+        rooms = [r for r in store.STORE.data["rooms"] if not r.get("kind")] if enabled.items_enabled() else []
         its = list(store.STORE.data["items"])
     return [(r, sorted((i for i in its if i["room"] == r["id"]), key=lambda i: -(i.get("value") or 0))) for r in rooms]
 
@@ -45,12 +45,12 @@ def ai_room_id(v) -> str:
     if not v:
         return ""
     with store.STORE.lock:
-        rooms = [r for r in store.STORE.data["rooms"] if not r.get("kind")] if enabled.itens_enabled() else []
+        rooms = [r for r in store.STORE.data["rooms"] if not r.get("kind")] if enabled.items_enabled() else []
     r = next((r for r in rooms if r["id"] == v), None) or next((r for r in rooms if r["name"].casefold() == v.casefold()), None)
     return r["id"] if r else ""
 
 
-def ai_prompt(mode: str, room: dict | None, hint: str, spoken: str = "", consumivel: bool = False) -> str:
+def ai_prompt(mode: str, room: dict | None, hint: str, spoken: str = "", consumable: bool = False) -> str:
     cats = ", ".join(f"{k} ({v})" for k, v in store.STORE.cat_map().items())
     parts = ["Você ajuda a catalogar o inventário de uma casa no Brasil, para controle de patrimônio e seguro."]
     if mode == "single":
@@ -60,7 +60,7 @@ def ai_prompt(mode: str, room: dict | None, hint: str, spoken: str = "", consumi
                      "WhatsApp, de um print da compra ou de uma nota fiscal) mostra o produto que ela comprou. Identifique esse "
                      "produto e devolva exatamente 1 item, com a marca, o nome e o tamanho que estiverem escritos. Se houver vários "
                      "produtos, o que mais aparece ou o primeiro da lista.")
-        if not consumivel:
+        if not consumable:
             parts.append(MESSAGE_VALUE)
     elif mode == "voice":
         parts.append("O texto no fim é o que a pessoa falou, transcrito automaticamente (pode ter palavras trocadas pelo reconhecimento de voz). "
@@ -68,7 +68,7 @@ def ai_prompt(mode: str, room: dict | None, hint: str, spoken: str = "", consumi
                      "Corrija nomes, marcas e modelos que a transcrição claramente trocou.")
         parts.append("Valor: se a pessoa disse quanto o item vale ou quanto pagou, use exatamente esse valor (somando as unidades). "
                      "Só estime, como explicado abaixo, quando ela não disse.")
-    elif consumivel:
+    elif consumable:
         parts.append("Liste só os consumíveis da foto, até 25: o que se gasta e se compra de novo (cremes, loções, sabonetes, xampus, "
                      "produtos de limpeza, remédios, pilhas, comida). Ignore os móveis, a louça, as toalhas, os aparelhos, a decoração e "
                      "tudo o que não se gasta. Junte embalagens iguais num item só. Use a marca e o nome que estiverem legíveis no rótulo; "
@@ -78,8 +78,8 @@ def ai_prompt(mode: str, room: dict | None, hint: str, spoken: str = "", consumi
                      "embalagens vazias, objetos cortados na borda que não dê para identificar e coisas sem valor de revenda. "
                      "Junte objetos iguais num item só, com a quantidade.")
     rules = AI_RULES.format(cats=cats)
-    use_zones = enabled.zones_enabled() and not consumivel
-    if consumivel:  # Um consumível: o que é e para que serve (é por aí que se acha depois)
+    use_zones = enabled.zones_enabled() and not consumable
+    if consumable:  # Um consumível: o que é e para que serve (é por aí que se acha depois)
         # As categorias dos consumíveis e quanto dura (estimado), no lugar da quantidade e do valor
         if mode in ("single", "lido"):
             parts.append("Este item é um consumível: algo que se gasta e se compra de novo (ex.: sabão em pó, filtro de café, pilhas).")
@@ -95,7 +95,7 @@ def ai_prompt(mode: str, room: dict | None, hint: str, spoken: str = "", consumi
         rules = "\n".join(ln for ln in rules.splitlines() if not ln.startswith('- "zone"')).replace('"zone":"",', "")
     # o cômodo: quem fala pode citar um cômodo para cada item; sem cômodo escolhido, a IA escolhe (a da foto, pelo que ela mostra);
     # se não der para saber, "" e a pessoa escolhe na revisão
-    house = ai_house() if mode != "single" and not consumivel and (room or mode != "lido") else []  # um consumível e um bem não têm cômodo
+    house = ai_house() if mode != "single" and not consumable and (room or mode != "lido") else []  # um consumível e um bem não têm cômodo
     if mode in ("voice", "lido") and house:
         guess = ('o cômodo onde esse objeto claramente fica (ex.: geladeira na cozinha); "" se não der para saber com segurança' if not room
                  else '""')
@@ -105,7 +105,7 @@ def ai_prompt(mode: str, room: dict | None, hint: str, spoken: str = "", consumi
         rules += ('\nResponda também "room", ao lado de "items": o id do cômodo que a foto mostra, da lista de cômodos abaixo, '
                   'se der para reconhecer com segurança pelos móveis e objetos; senão "".')
         rules = rules.replace('{"items":[', '{"room":"","items":[')
-    if mode == "lido" and not consumivel and warranty.garantia_enabled():
+    if mode == "lido" and not consumable and warranty.warranty_enabled():
         rules = rules.replace('- "existing"', MESSAGE_DATES + '\n- "existing"', 1).replace('"existing":""', '"arrived":"","warranty":"","existing":""')
         parts.append(f"Hoje é {news.news_today().isoformat()}.")
     parts.append(rules)
@@ -147,7 +147,7 @@ def _ai_date(value, clean_date) -> str:
         return ""
 
 
-def clean_ai_items(parsed, room: dict | None, per_item: bool = False, consumivel: bool = False, dates: bool = False) -> list[dict]:
+def clean_ai_items(parsed, room: dict | None, per_item: bool = False, consumable: bool = False, dates: bool = False) -> list[dict]:
     """Os itens que a IA devolveu, limpos. "room": o cômodo escolhido; sem ele, o que a IA disse (na fala, um para cada item; na foto, o da foto); ""
     se ninguém soube. dates: também o dia em que chegou e a garantia (a mensagem colada)."""
     items = parsed.get("items") if isinstance(parsed, dict) else parsed
@@ -159,16 +159,16 @@ def clean_ai_items(parsed, room: dict | None, per_item: bool = False, consumivel
     top = ai_room_id(parsed.get("room")) if isinstance(parsed, dict) else ""
     names: dict[str, set] = {}
     with store.STORE.lock:
-        bens = {r["id"] for r in store.STORE.data["rooms"] if r.get("kind")}  # as áreas (Bens, Consumíveis) não são cômodos
+        assets = {r["id"] for r in store.STORE.data["rooms"] if r.get("kind")}  # as áreas (Bens, Consumíveis) não são cômodos
         for i in store.STORE.data["items"]:
-            if i["room"] not in bens:
+            if i["room"] not in assets:
                 names.setdefault(i["room"], set()).add(i["name"])
     house = set().union(*names.values()) if names else set()
     out = []
     for raw in items[:25]:
         if not isinstance(raw, dict):
             continue
-        name = text.sem_ids(raw.get("name") or "").strip()[:200]  # O pedido já diz para não trazer; o que vier não passa
+        name = text.without_ids(raw.get("name") or "").strip()[:200]  # O pedido já diz para não trazer; o que vier não passa
         if not name:
             continue
         try:
@@ -179,15 +179,15 @@ def clean_ai_items(parsed, room: dict | None, per_item: bool = False, consumivel
         existing = str(raw.get("existing") or "").strip()
         rid = (ai_room_id(raw.get("room")) or top or fixed) if per_item else (fixed or top)
         out.append({
-            "name": name, "details": text.sem_ids(raw.get("details") or "").strip()[:1000],
+            "name": name, "details": text.without_ids(raw.get("details") or "").strip()[:1000],
             "cat": raw.get("cat") if isinstance(raw.get("cat"), str) and raw.get("cat") in store.STORE.cat_map() else "outros",
             "qty": str(raw.get("qty") or "1").strip()[:30] or "1", "value": value,
-            "zone": text.sem_ids(raw.get("zone") or "").strip()[:120], "room": rid,
+            "zone": text.without_ids(raw.get("zone") or "").strip()[:120], "room": rid,
             "existing": existing if existing in (names.get(rid, set()) if rid else house) else "",
             "confidence": conf if conf in ("alta", "media", "baixa") else "media",
         })
-        if consumivel:  # A categoria dos consumíveis e a duração; sem quantidade e sem valor
-            out[-1].update(cat=raw.get("cat") if isinstance(raw.get("cat"), str) and raw.get("cat") in store.STORE.cons_cat_map() else settings.CONS_OUTROS,
+        if consumable:  # A categoria dos consumíveis e a duração; sem quantidade e sem valor
+            out[-1].update(cat=raw.get("cat") if isinstance(raw.get("cat"), str) and raw.get("cat") in store.STORE.cons_cat_map() else settings.CONS_OTHERS,
                            qty="1", value=0, dur=clean.clean_dur(raw.get("dur")))
         elif dates:
             out[-1].update(arrived=_ai_date(raw.get("arrived"), clean.clean_arrived), warranty=_ai_date(raw.get("warranty"), clean.clean_warranty))
@@ -210,49 +210,49 @@ MOCK_RESULT = {"room": "escritorio", "items": [
 ]}
 
 
-MOCK_CONSUMIVEL = {"name": "Pasta de polir", "details": "Pasta para polir metais e panelas, com um pano. Pote de 100 g.",
+MOCK_CONSUMABLE = {"name": "Pasta de polir", "details": "Pasta para polir metais e panelas, com um pano. Pote de 100 g.",
                    "cat": "c-manutencao", "dur": 365, "zone": "", "existing": "", "confidence": "alta"}
 
 
 def ai_fixed_room(body: dict) -> dict | None:
     """O cômodo que a pessoa escolheu (ou de onde abriu), se for um cômodo da casa; sem ele, a IA escolhe."""
     r = store.STORE.room(body.get("room")) if isinstance(body.get("room"), str) and body.get("room") else None
-    return r if r and not r.get("kind") and enabled.itens_enabled() else None
+    return r if r and not r.get("kind") and enabled.items_enabled() else None
 
 
 def ai_identify(body: dict) -> dict:
     requests.need_ai_on()
     file = body.get("file") or ""
-    arq = body.get("_arquivo") if isinstance(body.get("_arquivo"), tuple) else None  # (bytes, tipo), o PNG ou o PDF do CorrerIA
-    if not arq and not clean.photo_exists(file):
+    document = body.get("_arquivo") if isinstance(body.get("_arquivo"), tuple) else None  # (bytes, tipo), o PNG ou o PDF do CorrerIA
+    if not document and not clean.photo_exists(file):
         raise settings.ApiError(400, "Envie uma foto antes de pedir a leitura por IA.")
     mode = "single" if body.get("mode") == "single" else "multi"
     room = ai_fixed_room(body)
     hint = clean.text(body.get("hint"), 300, "dica")
     # Várias coisas numa foto também podem ser consumíveis (a etapa dos consumíveis de uma ronda do CorrerIA)
-    consumivel = body.get("consumivel") is True and enabled.consumiveis_enabled()
-    room = None if consumivel and mode == "multi" else room
-    prompt = ai_prompt(mode, room, hint, consumivel=consumivel)
+    consumable = body.get("consumivel") is True and enabled.consumables_enabled()
+    room = None if consumable and mode == "multi" else room
+    prompt = ai_prompt(mode, room, hint, consumable=consumable)
     entity = requests.photo_entity()
     kind = "foto" if mode == "single" else "catalogo"
-    if requests.simulado(entity):
+    if requests.mocked(entity):
         with usage.AiCall(kind, "ai_task.simulado", prompt, images=1) as call:
             time.sleep(1.2)
             res = dict(MOCK_RESULT)
             if mode == "single":
-                res = {"items": [MOCK_CONSUMIVEL] if consumivel else MOCK_RESULT["items"][:1]}
-            elif consumivel:
-                res = {"items": [MOCK_CONSUMIVEL, dict(MOCK_CONSUMIVEL, name="Creme para as mãos", details="Creme hidratante para as mãos. Bisnaga de 60 g.", cat="c-outros", dur=90)]}
+                res = {"items": [MOCK_CONSUMABLE] if consumable else MOCK_RESULT["items"][:1]}
+            elif consumable:
+                res = {"items": [MOCK_CONSUMABLE, dict(MOCK_CONSUMABLE, name="Creme para as mãos", details="Creme hidratante para as mãos. Bisnaga de 60 g.", cat="c-outros", dur=90)]}
             call.answer(res)
-        items = clean_ai_items(res, room, consumivel=consumivel)
+        items = clean_ai_items(res, room, consumable=consumable)
         return {"items": items, "room": common_room(items), "entity": "ai_task.simulado"}
-    if not os.path.isdir(settings.MEDIA_ROOT) and not central_ai.eh_central(entity):
-        raise settings.ApiError(500, restore.SEM_MIDIA)
-    if not arq:
+    if not os.path.isdir(settings.MEDIA_ROOT) and not central_ai.is_central(entity):
+        raise settings.ApiError(500, restore.NO_MEDIA)
+    if not document:
         with open(os.path.join(settings.PHOTOS_DIR, file), "rb") as fh:
-            arq = (fh.read(), "image/jpeg")
+            document = (fh.read(), "image/jpeg")
     with usage.AiCall(kind, entity, prompt, images=1) as call:
-        data = requests.ia_gerar("InventarIA: ler foto", prompt, entity, [arq])
+        data = requests.ai_generate("InventarIA: ler foto", prompt, entity, [document])
         if data is None:
             call.result = "formato"
             raise settings.ApiError(502, "A IA não devolveu resposta. Tente de novo.")
@@ -262,20 +262,20 @@ def ai_identify(body: dict) -> dict:
         except settings.ApiError:
             call.result = "formato"
             raise
-    items = clean_ai_items(parsed, room, consumivel=consumivel)
+    items = clean_ai_items(parsed, room, consumable=consumable)
     return {"items": items, "room": common_room(items), "entity": entity or "padrão do Home Assistant"}
 
 
 def _ask_about_material(kind: str, task: str, prompt: str, files, mock: dict):
     """A resposta da IA sobre a mensagem colada, as fotos e os PDFs; sem o Home Assistant, a de exemplo."""
     entity = requests.photo_entity() if files else requests.chat_entity()
-    simulated = requests.simulado(entity)
+    simulated = requests.mocked(entity)
     with usage.AiCall(kind, "ai_task.simulado" if simulated else entity, prompt, images=len(files)) as call:
         if simulated:
             time.sleep(0.6)
             data = mock
         else:
-            data = (conversation.chat_com_arquivos(prompt, entity, files, task) if files
+            data = (conversation.chat_with_files(prompt, entity, files, task) if files
                     else requests.ai_call_text(task, prompt, entity, timeout=180))
         if data is None:
             call.result = "formato"
@@ -284,34 +284,34 @@ def _ask_about_material(kind: str, task: str, prompt: str, files, mock: dict):
     return data
 
 
-MOCK_LIDO = {"name": "Pasta de polir metais 100 g", "details": "Pasta para polir metais e panelas, com um pano. "
+MOCK_READ = {"name": "Pasta de polir metais 100 g", "details": "Pasta para polir metais e panelas, com um pano. "
              "Pote de 100 g.", "cat": "c-manutencao", "dur": 365, "zone": "", "existing": "", "confidence": "alta"}
 
 
-def ai_ler_consumivel(body: dict) -> dict:
+def ai_read_consumable(body: dict) -> dict:
     """O Substituir de um
-    consumível lê a mensagem colada e as fotos e os PDFs (até 6, os do chat_anexos) e devolve {item: {name, details, cat,
+    consumível lê a mensagem colada e as fotos e os PDFs (até 6, os do chat_attachments) e devolve {item: {name, details, cat,
     dur}}, o produto que entra no lugar. Não grava nada: a pessoa confere e toca em Substituir."""
     requests.need_ai_on()
-    if not enabled.consumiveis_enabled():
+    if not enabled.consumables_enabled():
         raise settings.ApiError(409, "Os consumíveis estão desligados. Ligue em Mais › Configurações › Opções.")
-    texto = clean.text(body.get("texto"), 4000, "mensagem")
-    anexos = conversation.chat_anexos(body)
-    if not texto and not anexos:
+    message = clean.text(body.get("texto"), 4000, "mensagem")
+    attachments = conversation.chat_attachments(body)
+    if not message and not attachments:
         raise settings.ApiError(400, "Cole a mensagem ou escolha uma foto ou um PDF.")
-    antigo = store.STORE.item(body.get("antigo")) if isinstance(body.get("antigo"), str) and body.get("antigo") else None
-    hint = (f"Ele entra no lugar de «{antigo['name']}», que acabou. Use o nome que está no material, não o deste."
-            if antigo and antigo.get("name") else "")
-    prompt = ai_prompt("lido", None, hint, spoken=texto, consumivel=True)
-    data = _ask_about_material("consumivel", "InventarIA: ler o consumível", prompt, anexos, {"items": [MOCK_LIDO]})
+    old = store.STORE.item(body.get("antigo")) if isinstance(body.get("antigo"), str) and body.get("antigo") else None
+    hint = (f"Ele entra no lugar de «{old['name']}», que acabou. Use o nome que está no material, não o deste."
+            if old and old.get("name") else "")
+    prompt = ai_prompt("lido", None, hint, spoken=message, consumable=True)
+    data = _ask_about_material("consumivel", "InventarIA: ler o consumível", prompt, attachments, {"items": [MOCK_READ]})
     try:
         parsed = requests.extract_json(data)
-        items = clean_ai_items(parsed, None, consumivel=True)
+        items = clean_ai_items(parsed, None, consumable=True)
     except settings.ApiError:
         items = []
     if not items:
-        raise settings.ApiError(422, "Não achei um produto " + ("nessas fotos. Tente mais de perto e com boa luz." if anexos and not texto
-                                                      else "nessa mensagem." if not anexos else "no que você mandou."))
+        raise settings.ApiError(422, "Não achei um produto " + ("nessas fotos. Tente mais de perto e com boa luz." if attachments and not message
+                                                      else "nessa mensagem." if not attachments else "no que você mandou."))
     it = items[0]
     return {"item": {"name": it["name"], "details": it["details"], "cat": it["cat"], "dur": it.get("dur") or 0}}
 
@@ -326,12 +326,12 @@ def ai_from_message(body: dict) -> dict:
     requests.need_ai_on()
     message = clean.text(body.get("text"), 4000, "mensagem", required=True)
     room = ai_fixed_room(body)
-    consumable = body.get("consumivel") is True and enabled.consumiveis_enabled()
-    prompt = ai_prompt("lido", room, "", spoken=message, consumivel=consumable)
-    mock = MOCK_LIDO if consumable else dict(MOCK_MESSAGE, arrived=news.news_today().isoformat())
+    consumable = body.get("consumivel") is True and enabled.consumables_enabled()
+    prompt = ai_prompt("lido", room, "", spoken=message, consumable=consumable)
+    mock = MOCK_READ if consumable else dict(MOCK_MESSAGE, arrived=news.news_today().isoformat())
     data = _ask_about_material("mensagem", "InventarIA: ler a mensagem", prompt, (), {"items": [mock]})
     try:
-        items = clean_ai_items(requests.extract_json(data), room, per_item=bool(room), consumivel=consumable, dates=warranty.garantia_enabled())
+        items = clean_ai_items(requests.extract_json(data), room, per_item=bool(room), consumable=consumable, dates=warranty.warranty_enabled())
     except settings.ApiError:
         items = []
     if not items:
@@ -341,7 +341,7 @@ def ai_from_message(body: dict) -> dict:
 
 # Analisa as fotos já guardadas do item (até 4) + uma pergunta/dica opcional e devolve a explicação completa (resumo) junto com nome, detalhes,
 # categoria e valor/duração sugeridos. Nunca altera o item sozinho: a pessoa confere, edita se quiser e toca em Atualizar item (com Desfazer).
-MOCK_IDENTIFICADO = {
+MOCK_IDENTIFIED = {
     "name": "Cafeteira elétrica de vidro 600 ml",
     "brand": "Marca Exemplo",
     "model": "MX-1",
@@ -353,20 +353,20 @@ MOCK_IDENTIFICADO = {
 }
 
 
-def identificar_prompt(it: dict, room: dict | None, hint: str = "", pistas_vision: str = "") -> str:
-    eh_cons = bool(room and room.get("kind") == "consumiveis")
-    eh_bem = bool(room and room.get("kind") == "bens")
-    if eh_cons:
+def identify_prompt(it: dict, room: dict | None, hint: str = "", vision_clues: str = "") -> str:
+    is_cons = bool(room and room.get("kind") == "consumiveis")
+    is_an_asset = bool(room and room.get("kind") == "bens")
+    if is_cons:
         cats = ", ".join(f"{k} ({v})" for k, v in store.STORE.cons_cat_map().items())
-        tipo_txt = "consumível (produto que se gasta e se compra de novo)"
-    elif eh_bem:
+        kind_txt = "consumível (produto que se gasta e se compra de novo)"
+    elif is_an_asset:
         cats = "imoveis (Imóvel), veiculos (Veículo), outros (Outro)"
-        tipo_txt = "bem de patrimônio"
+        kind_txt = "bem de patrimônio"
     else:
         cats = ", ".join(f"{k} ({v})" for k, v in store.STORE.cat_map().items())
-        tipo_txt = "item da casa"
+        kind_txt = "item da casa"
     parts = [
-        f"Você analisa a(s) foto(s) de um {tipo_txt} já cadastrado no inventário de uma casa no Brasil.",
+        f"Você analisa a(s) foto(s) de um {kind_txt} já cadastrado no inventário de uma casa no Brasil.",
         "Identifique com precisão o que aparece na foto: tipo exato de produto, marca e modelo se forem visíveis — ou, se for um modelo padrão (OEM) sem marca aparente vendido no Brasil, diga qual é o tipo exato e cite exemplos comuns de marcas que vendem o mesmo modelo aqui.",
         "Explique de forma útil e prática as características principais (partes, estágios, encaixes, funções ou especificações visíveis) e uma dica breve de uso quando ajudar.",
         f"Cadastro atual: nome «{it.get('name') or ''}»"
@@ -377,14 +377,14 @@ def identificar_prompt(it: dict, room: dict | None, hint: str = "", pistas_visio
     ]
     if hint:
         parts.append(f"Pergunta ou dica da pessoa: {hint}")
-    if pistas_vision:
+    if vision_clues:
         parts.append(
             "Pistas automáticas do Google Cloud Vision (podem estar em inglês, genéricas ou erradas — "
             "confira olhando a foto real, responda sempre em português e ignore tudo que não bater com o objeto da imagem): "
-            + pistas_vision[:350]
+            + vision_clues[:350]
         )
-    extra_campo = ('- "dur": duração estimada em dias (7, 15, 30, 90, 180 ou 365; 0 se não der para estimar).'
-                   if eh_cons else
+    extra_field = ('- "dur": duração estimada em dias (7, 15, 30, 90, 180 ou 365; 0 se não der para estimar).'
+                   if is_cons else
                    '- "value": estimativa realista do valor de mercado no Brasil em reais (número inteiro; 0 se não der para estimar).')
     parts.append(
         'Responda SOMENTE com um objeto JSON válido, sem texto fora dele e sem blocos de código markdown:\n'
@@ -395,100 +395,100 @@ def identificar_prompt(it: dict, room: dict | None, hint: str = "", pistas_visio
         '- "model": código ou nome do modelo (ex.: "SF100", "L530E"; máximo 60 caracteres; nunca número de série ou IMEI; "" se não der para identificar).\n'
         '- "details": texto pronto para salvar no campo Detalhes do item: o que é, marca/modelo ou padrão OEM, principais características/partes e dica rápida de uso (até 1200 caracteres; pode usar quebras de linha simples \\n; sem **, # ou markdown; sem preço nem dados pessoais).\n'
         f'- "cat": uma destas chaves: {cats}.\n'
-        f'{extra_campo}\n'
+        f'{extra_field}\n'
         '- "resumo": explicação clara e completa para mostrar à pessoa (o que é o item da foto, marcas/nomes pelos quais é encontrado no Brasil, como funcionam as partes/estágios visíveis e dica de uso; texto limpo com quebras de linha simples \\n, sem ** nem #).'
     )
     return "\n\n".join(parts)
 
 
-def identificar_clean(parsed, eh_cons: bool = False, eh_bem: bool = False) -> dict:
+def identify_clean(parsed, is_cons: bool = False, is_an_asset: bool = False) -> dict:
     obj = parsed
     if isinstance(obj, dict) and isinstance(obj.get("items"), list) and obj["items"] and isinstance(obj["items"][0], dict):
         obj = obj["items"][0]
     if not isinstance(obj, dict):
-        raise settings.ApiError(502, "A IA não respondeu no formato esperado. Tente de novo.")
-    name = text.sem_ids(" ".join(str(obj.get("name") or "").split()))[:200]
-    brand = "" if eh_cons else " ".join(str(obj.get("brand") or "").split())[:60]
-    model = "" if eh_cons else " ".join(str(obj.get("model") or "").split())[:60]
-    details = re.sub(r"\n{3,}", "\n\n", text.sem_ids(str(obj.get("details") or "").replace("\r\n", "\n"))).strip()[:4000]
-    resumo = re.sub(r"\n{3,}", "\n\n", text.sem_ids(str(obj.get("resumo") or "").replace("\r\n", "\n"))).strip()[:4000]
-    if not name and not details and not resumo:
+        raise settings.ApiError(502, "Não deu para ler a resposta da IA. Tente de novo.")
+    name = text.without_ids(" ".join(str(obj.get("name") or "").split()))[:200]
+    brand = "" if is_cons else " ".join(str(obj.get("brand") or "").split())[:60]
+    model = "" if is_cons else " ".join(str(obj.get("model") or "").split())[:60]
+    details = re.sub(r"\n{3,}", "\n\n", text.without_ids(str(obj.get("details") or "").replace("\r\n", "\n"))).strip()[:4000]
+    summary = re.sub(r"\n{3,}", "\n\n", text.without_ids(str(obj.get("resumo") or "").replace("\r\n", "\n"))).strip()[:4000]
+    if not name and not details and not summary:
         raise settings.ApiError(422, "Não consegui identificar este item pela foto. Tente enviar uma foto mais nítida ou escreva uma dica.")
     raw_cat = str(obj.get("cat") or "").strip().lower()
-    if eh_cons:
+    if is_cons:
         valid = store.STORE.cons_cat_map()
         cat = raw_cat if raw_cat in valid else "c-outros"
-    elif eh_bem:
+    elif is_an_asset:
         cat = raw_cat if raw_cat in ("imoveis", "veiculos", "outros") else "outros"
     else:
         valid = store.STORE.cat_map()
         cat = raw_cat if raw_cat in valid else "outros"
     val = 0.0
-    if not eh_cons:
+    if not is_cons:
         try:
             v = float(obj.get("value") or 0)
             if v > 0 and v <= 1e9:
                 val = round(v, 2)
         except (TypeError, ValueError):
             val = 0.0
-    dur = clean.clean_dur(obj.get("dur")) if eh_cons else 0
+    dur = clean.clean_dur(obj.get("dur")) if is_cons else 0
     return {
         "name": name,
         "brand": brand,
         "model": model,
-        "details": details or resumo[:1200],
+        "details": details or summary[:1200],
         "cat": cat,
         "value": val,
         "dur": dur,
-        "resumo": resumo or details,
+        "resumo": summary or details,
     }
 
 
-def ai_identificar_item(body: dict) -> dict:
+def ai_identify_item(body: dict) -> dict:
     iid = str((body or {}).get("item") or "").strip()
     it = store.STORE.item(iid)
     if not it:
         raise settings.ApiError(404, "Item não encontrado.")
-    fotos = [f for f in (it.get("photos") or []) if clean.photo_exists(f)][:4]
-    if not fotos:
+    photos = [f for f in (it.get("photos") or []) if clean.photo_exists(f)][:4]
+    if not photos:
         raise settings.ApiError(400, "Adicione uma foto ao item antes de identificar.")
     hint = clean.text((body or {}).get("hint"), 400, "dica")
     room = store.STORE.room(it.get("room"))
-    eh_cons = bool(room and room.get("kind") == "consumiveis")
-    eh_bem = bool(room and room.get("kind") == "bens")
-    pistas_vision = ""
-    if image_search.vision_chave():
-        with open(os.path.join(settings.PHOTOS_DIR, fotos[0]), "rb") as fh:
+    is_cons = bool(room and room.get("kind") == "consumiveis")
+    is_an_asset = bool(room and room.get("kind") == "bens")
+    vision_clues = ""
+    if image_search.vision_key():
+        with open(os.path.join(settings.PHOTOS_DIR, photos[0]), "rb") as fh:
             img = fh.read()
         if not requests.ai_enabled():
-            achado = image_search.vision_identificar(img, eh_cons, eh_bem)
-            if achado:
-                return {"item": achado, "entity": "Google Cloud Vision", "via": "vision"}
+            found = image_search.vision_identify(img, is_cons, is_an_asset)
+            if found:
+                return {"item": found, "entity": "Google Cloud Vision", "via": "vision"}
             raise settings.ApiError(422, "O Google Cloud Vision não conseguiu identificar este item pela foto.")
         # Com a IA ligada, o Cloud Vision entra só como pista auxiliar (nunca substitui a IA por etiquetas em inglês)
         try:
-            pistas_vision = image_search.vision_pistas(img)
+            vision_clues = image_search.vision_clues(img)
         except settings.ApiError:
-            pistas_vision = ""
+            vision_clues = ""
     requests.need_ai_on()
-    prompt = identificar_prompt(it, room, hint, pistas_vision=pistas_vision)
+    prompt = identify_prompt(it, room, hint, vision_clues=vision_clues)
     entity = requests.photo_entity()
-    if requests.simulado(entity):
-        with usage.AiCall("identificar", "ai_task.simulado", prompt, images=len(fotos)) as call:
+    if requests.mocked(entity):
+        with usage.AiCall("identificar", "ai_task.simulado", prompt, images=len(photos)) as call:
             time.sleep(0.6)
-            res = dict(MOCK_IDENTIFICADO)
-            if eh_cons:
+            res = dict(MOCK_IDENTIFIED)
+            if is_cons:
                 res.update({"cat": "c-manutencao", "value": 0, "dur": 180})
             call.answer(res)
-        return {"item": identificar_clean(res, eh_cons, eh_bem), "entity": "ai_task.simulado", "example": True}
-    if not os.path.isdir(settings.MEDIA_ROOT) and not central_ai.eh_central(entity):
-        raise settings.ApiError(500, restore.SEM_MIDIA)
-    arquivos = []
-    for f in fotos:
+        return {"item": identify_clean(res, is_cons, is_an_asset), "entity": "ai_task.simulado", "example": True}
+    if not os.path.isdir(settings.MEDIA_ROOT) and not central_ai.is_central(entity):
+        raise settings.ApiError(500, restore.NO_MEDIA)
+    files = []
+    for f in photos:
         with open(os.path.join(settings.PHOTOS_DIR, f), "rb") as fh:
-            arquivos.append((fh.read(), "image/jpeg"))
-    with usage.AiCall("identificar", entity, prompt, images=len(fotos)) as call:
-        data = requests.ia_gerar("InventarIA: identificar item", prompt, entity, arquivos)
+            files.append((fh.read(), "image/jpeg"))
+    with usage.AiCall("identificar", entity, prompt, images=len(photos)) as call:
+        data = requests.ai_generate("InventarIA: identificar item", prompt, entity, files)
         if data is None:
             call.result = "formato"
             raise settings.ApiError(502, "A IA não devolveu resposta. Tente de novo.")
@@ -498,4 +498,4 @@ def ai_identificar_item(body: dict) -> dict:
         except settings.ApiError:
             call.result = "formato"
             raise
-    return {"item": identificar_clean(parsed, eh_cons, eh_bem), "entity": entity or "padrão do Home Assistant"}
+    return {"item": identify_clean(parsed, is_cons, is_an_asset), "entity": entity or "padrão do Home Assistant"}

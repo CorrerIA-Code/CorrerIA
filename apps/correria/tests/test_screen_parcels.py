@@ -5,49 +5,49 @@ import unittest
 from datetime import timedelta
 import unittest.mock as mock
 
-from tests.test_parcels import diz, loja
-from tests.test_screen_last_backup import TELAS
-from tests.test_screen_email_events import DaTela as Da176
+from tests.test_parcels import says, store
+from tests.test_screen_last_backup import SCREEN_LIST
+from tests.test_screen_email_events import FromScreen as Da176
 from tests.test_screen_states import S
 
 
-class DaTela(Da176):
+class FromScreen(Da176):
     def setUp(self):
         super().setUp()
-        self.diz_loja = {}
-        p = mock.patch.object(S, "ia_da_encomenda", lambda pedido: next((v for k, v in self.diz_loja.items() if k in pedido), None))
+        self.says_store = {}
+        p = mock.patch.object(S, "parcel_ai", lambda request: next((v for k, v in self.says_store.items() if k in request), None))
         p.start()
         self.addCleanup(p.stop)
 
-    def com_lojas(self):
-        self.com_emails(entrar=not self.conta.publico()["conectado"])
-        S.EMAILS.mudar({"entregas_on": True})
-        S.EMAILS.mudar({"entregas": "lojasol.exemplo", "marca": True})
+    def with_stores(self):
+        self.with_emails(enter=not self.account.public_item()["conectado"])
+        S.EMAILS.do_change({"entregas_on": True})
+        S.EMAILS.do_change({"entregas": "lojasol.exemplo", "marca": True})
 
-    def tres(self):
+    def three_items(self):
         """Uma que chega hoje, uma a caminho, uma atrasada e uma sem nome."""
-        hoje = S.EMAILS.hoje()
-        br, iso = (lambda n: (hoje + timedelta(days=n)).strftime("%d/%m/%Y")), (lambda n: (hoje + timedelta(days=n)).isoformat())
-        for mid, nome, k, texto in (("a", "Ração do Rex", {"situacao": "saiu", "hora": "18:00"}, "chega até as 18h"), ("b", "Tênis da Ana", {"data": iso(3)}, f"chega em {br(3)}"),
+        today = S.EMAILS.today()
+        br, iso = (lambda n: (today + timedelta(days=n)).strftime("%d/%m/%Y")), (lambda n: (today + timedelta(days=n)).isoformat())
+        for mid, name, k, text in (("a", "Ração do Rex", {"situacao": "saiu", "hora": "18:00"}, "chega até as 18h"), ("b", "Tênis da Ana", {"data": iso(3)}, f"chega em {br(3)}"),
                                     ("c", "Prateleira de madeira para o quarto do Davi", {"data": iso(-1)}, f"chega em {br(-1)}"), ("d", "", {}, "código 998877")):
-            self.diz_loja[f"Pedido {mid}"] = diz(produto=nome, **k)
-            self.chega(mid, **loja(f"Pedido {mid} foi enviado", f"{nome} {texto}"))
-        S.EMAILS.conferir()
+            self.says_store[f"Pedido {mid}"] = says(produto=name, **k)
+            self.arrives(mid, **store(f"Pedido {mid} foi enviado", f"{name} {text}"))
+        S.EMAILS.check()
 
-    def vai(self, larg, alt, tema):
-        self.abrir(largura=larg, altura=alt)
-        self.pg.emulate_media(color_scheme=tema)
+    def goes(self, wid, alt, theme_name):
+        self.open_(width=wid, height=alt)
+        self.pg.emulate_media(color_scheme=theme_name)
         self.pg.evaluate("() => { const b = document.createElement('button'); b.dataset.a = 'tela-encomendas'; document.body.appendChild(b); b.click(); b.remove(); }")
         self.pg.wait_for_selector("#enc-hoje")
 
 
-class AsLojas(DaTela):
+class TheStores(FromScreen):
     def test_a_chave_as_lojas_e_a_hora(self):
-        for larg, alt, tema in TELAS:
-            with self.subTest(largura=larg):
-                S.EMAILS._gravar({})
-                self.com_emails(entrar=not self.conta.publico()["conectado"])
-                self.tema(larg, alt, tema)
+        for wid, alt, theme_name in SCREEN_LIST:
+            with self.subTest(largura=wid):
+                S.EMAILS._write({})
+                self.with_emails(enter=not self.account.public_item()["conectado"])
+                self.theme_name(wid, alt, theme_name)
                 sw = '[data-a="entregas-ligar"]'
                 self.pg.wait_for_selector(sw)
                 self.assertEqual((self.pg.get_attribute(sw, "aria-checked"), self.pg.locator("#entregas-de").count()), ("false", 0), "de início, desligada")
@@ -55,71 +55,71 @@ class AsLojas(DaTela):
                 self.assertEqual(self.pg.locator('[data-a="tela-encomendas"]').count(), 0, "desligada, some do Mais")
                 self.pg.evaluate("CORRERIA_TESTE.S.tela = 'opcoes'; CORRERIA_TESTE.render()")
                 self.pg.click(sw)
-                self.aviso("Encomendas por e-mail ligadas")
-                with mock.patch.object(S.EMAILS, "lojas", lambda: [{"dominio": "lojasol.exemplo", "nome": "Loja Sol", "n": 3}, {"dominio": "lojalua.exemplo", "nome": "Loja Lua", "n": 1}]):
+                self.notice("Encomendas por e-mail ligadas")
+                with mock.patch.object(S.EMAILS, "stores", lambda: [{"dominio": "lojasol.exemplo", "nome": "Loja Sol", "n": 3}, {"dominio": "lojalua.exemplo", "nome": "Loja Lua", "n": 1}]):
                     self.pg.click("#entregas-lojas")
                     self.pg.wait_for_selector('[data-a="entregas-de"][data-v="lojalua.exemplo"]')
-                self.assertEqual(self.grupo("De quais lojas"), [["lojasol.exemplo", False], ["lojalua.exemplo", False], ["Outro", False]])
+                self.assertEqual(self.group("De quais lojas"), [["lojasol.exemplo", False], ["lojalua.exemplo", False], ["Outro", False]])
                 self.pg.click('[data-a="entregas-de"][data-v="lojasol.exemplo"]')
-                self.espera(entregas=["lojasol.exemplo"])
+                self.waits(entregas=["lojasol.exemplo"])
                 self.pg.click('[data-a="entregas-outro"]')
                 self.pg.click("#entregas-de-ok")
-                self.aviso("Escreva um endereço, ou só o que vem depois do @.")
+                self.notice("Escreva um endereço, ou só o que vem depois do @.")
                 self.pg.fill("#f-entregas-de", "@Transporta.exemplo")
                 self.pg.press("#f-entregas-de", "Enter")
-                self.espera(entregas=["lojasol.exemplo", "transporta.exemplo"])
+                self.waits(entregas=["lojasol.exemplo", "transporta.exemplo"])
                 self.pg.wait_for_selector("#f-entregas-de", state="detached")
                 for b in ('[data-a="entregas-de"]', '[data-a="entregas-outro"]', "#entregas-lojas", "#entregas-hora"):
-                    self.assertGreaterEqual(self.altura(b), 50, b)
-                self.cabe()
-                self.foto_de("#entregas-de", f"186-lojas-{larg}")
-                self.contraste("#entregas-chave span", "#entregas-de .chip.on")
+                    self.assertGreaterEqual(self.height(b), 50, b)
+                self.fits()
+                self.photo_of("#entregas-de", f"186-lojas-{wid}")
+                self.contrast("#entregas-chave span", "#entregas-de .chip.on")
                 self.pg.click('[data-a="entregas-de"][data-v="transporta.exemplo"]')
-                self.aviso("Sem as encomendas de transporta.exemplo")
-                self.espera(entregas=["lojasol.exemplo"])
+                self.notice("Sem as encomendas de transporta.exemplo")
+                self.waits(entregas=["lojasol.exemplo"])
                 self.assertEqual(self.pg.get_attribute('[data-a="entregas-de"][data-v="transporta.exemplo"]', "aria-pressed"), "false", "a que saiu fica à vista")
                 self.pg.click("#toast .toast-a")
-                self.espera(entregas=["lojasol.exemplo", "transporta.exemplo"])
+                self.waits(entregas=["lojasol.exemplo", "transporta.exemplo"])
                 self.pg.wait_for_selector('[data-a="entregas-de"][data-v="transporta.exemplo"][aria-pressed="true"]')
-                vao = self.pg.evaluate("document.querySelector('#entregas-lojas').getBoundingClientRect().top - document.querySelector('[data-a=\"entregas-outro\"]').getBoundingClientRect().bottom")
-                self.assertGreaterEqual(round(vao), 12, "o Procurar não encosta no Outro")
+                gap = self.pg.evaluate("document.querySelector('#entregas-lojas').getBoundingClientRect().top - document.querySelector('[data-a=\"entregas-outro\"]').getBoundingClientRect().bottom")
+                self.assertGreaterEqual(round(gap), 12, "o Procurar não encosta no Outro")
                 self.pg.select_option("#entregas-hora", "")
-                self.espera(entregas_hora="")
+                self.waits(entregas_hora="")
                 self.pg.evaluate("CORRERIA_TESTE.S.lojasG = null")
-                S.EMAILS.esquecer()
+                S.EMAILS.forget()
 
     def test_nenhuma_loja_e_o_erro(self):
-        self.com_emails()
-        S.EMAILS.mudar({"entregas_on": True})
-        self.cartao(largura=390, altura=800)
-        with mock.patch.object(S.EMAILS, "lojas", lambda: []):
+        self.with_emails()
+        S.EMAILS.do_change({"entregas_on": True})
+        self.card(width=390, height=800)
+        with mock.patch.object(S.EMAILS, "stores", lambda: []):
             self.pg.click("#entregas-lojas")
-            self.ve("#entregas-de", "Nenhuma outra loja nos e-mails dos últimos 3 meses.")
+            self.sees("#entregas-de", "Nenhuma outra loja nos e-mails dos últimos 3 meses.")
 
-        def cai():
+        def falls():
             raise ValueError("O Google não respondeu.")
-        with mock.patch.object(S.EMAILS, "lojas", cai):
+        with mock.patch.object(S.EMAILS, "stores", falls):
             self.pg.click("#entregas-lojas")
-            self.aviso("O Google não respondeu.")
+            self.notice("O Google não respondeu.")
         self.pg.wait_for_selector("#entregas-lojas:not([disabled])")
 
 
-class ALista(DaTela):
+class TheList(FromScreen):
     def test_a_lista_e_os_botoes(self):
-        self.com_lojas()
-        self.tres()
-        for larg, alt, tema in TELAS:
-            with self.subTest(largura=larg):
-                self.vai(larg, alt, tema)
-                self.ve("#enc-hoje", "Chega hoje", "Ração do Rex", "Saiu para entrega hoje, até as 18h", "Loja Sol (envios.lojasol.exemplo)")
-                self.ve("#enc-atrasada", "Prateleira de madeira para o quarto do Davi", "Era para chegar até")
-                self.ve("#enc-caminho", "Tênis da Ana", "Encomenda", "A caminho")
+        self.with_stores()
+        self.three_items()
+        for wid, alt, theme_name in SCREEN_LIST:
+            with self.subTest(largura=wid):
+                self.goes(wid, alt, theme_name)
+                self.sees("#enc-hoje", "Chega hoje", "Ração do Rex", "Saiu para entrega hoje, até as 18h", "Loja Sol (envios.lojasol.exemplo)")
+                self.sees("#enc-atrasada", "Prateleira de madeira para o quarto do Davi", "Era para chegar até")
+                self.sees("#enc-caminho", "Tênis da Ana", "Encomenda", "A caminho")
                 self.assertEqual(self.pg.locator("#enc-chegou").count(), 0)
-                self.cabe()
-                self.foto(f"186-lista-{larg}")
-                self.contraste("#enc-hoje small", "#enc-atrasada small.erro")
+                self.fits()
+                self.photo(f"186-lista-{wid}")
+                self.contrast("#enc-hoje small", "#enc-atrasada small.erro")
                 self.pg.click('[data-enc="b"] [data-a="enc-chegou"]')
-                self.aviso("Chegou")
+                self.notice("Chegou")
                 self.pg.wait_for_selector('#enc-chegou [data-enc="b"]')
                 self.assertEqual(self.pg.locator("#janela").count(), 0, "sem o InventarIA, nada a guardar")
                 self.pg.click("#toast .toast-a")
@@ -130,38 +130,38 @@ class ALista(DaTela):
                 self.pg.wait_for_selector('#enc-caminho [data-enc="d"]')
 
     def test_guardar_no_inventaria(self):
-        self.com_lojas()
-        self.tres()
-        pedidos, comodos = [], [{"id": "sala", "nome": "Sala"}, {"id": "cozinha", "nome": "Cozinha"}, {"id": "Consumíveis", "nome": "Consumíveis"}]
-        for k, v in (("_tem_inventaria", lambda: True), ("comodos_do_inventaria", lambda pessoa=None: comodos),
-                     ("guardar_encomenda", lambda eid, nome, comodo, pessoa: pedidos.append((eid, nome, comodo)) or S.EMAILS.mudar_encomenda(eid, guardado="sal-1") and "ok")):
+        self.with_stores()
+        self.three_items()
+        requests, rooms = [], [{"id": "sala", "nome": "Sala"}, {"id": "cozinha", "nome": "Cozinha"}, {"id": "Consumíveis", "nome": "Consumíveis"}]
+        for k, v in (("_tem_inventaria", lambda: True), ("comodos_do_inventaria", lambda person=None: rooms),
+                     ("store_parcel", lambda eid, name, room, person: requests.append((eid, name, room)) or S.EMAILS.change_parcel(eid, guardado="sal-1") and "ok")):
             p = mock.patch.object(S, k, v)
             p.start()
             self.addCleanup(p.stop)
-        for larg, alt, tema in TELAS:
-            with self.subTest(largura=larg):
-                self.vai(larg, alt, tema)
+        for wid, alt, theme_name in SCREEN_LIST:
+            with self.subTest(largura=wid):
+                self.goes(wid, alt, theme_name)
                 self.pg.click('[data-enc="b"] [data-a="enc-chegou"]')
                 self.pg.wait_for_selector("#enc-comodos .chip")
                 self.pg.wait_for_function("(id) => document.activeElement.id === id", arg="f-enc-nome")  # com o mouse, o cursor já está no campo
                 self.assertEqual(self.pg.input_value("#f-enc-nome"), "Tênis da Ana")
                 self.pg.click('[data-a="enc-guardar-ok"]')
-                self.aviso("Escolha o cômodo.")
+                self.notice("Escolha o cômodo.")
                 self.pg.click('[data-a="enc-comodo"][data-v="sala"]')
                 self.pg.fill("#f-enc-nome", "Tênis azul")
-                self.foto(f"186-guardar-{larg}")
+                self.photo(f"186-guardar-{wid}")
                 self.pg.click('[data-a="enc-guardar-ok"]')
-                self.aviso("Guardado no InventarIA")
+                self.notice("Guardado no InventarIA")
                 self.pg.wait_for_selector("#janela", state="detached")
-                self.assertEqual(pedidos[-1], ("b", "Tênis azul", "sala"))
-                self.ve("#enc-chegou", "No InventarIA")
-                self.foto(f"186-chegou-{larg}")
-                S.EMAILS.mudar_encomenda("b", guardado="", chegou="")
+                self.assertEqual(requests[-1], ("b", "Tênis azul", "sala"))
+                self.sees("#enc-chegou", "No InventarIA")
+                self.photo(f"186-chegou-{wid}")
+                S.EMAILS.change_parcel("b", guardado="", chegou="")
 
     def test_vazia(self):
-        self.com_emails()
-        S.EMAILS.mudar({"entregas_on": True})
-        self.abrir(largura=390, altura=800)
+        self.with_emails()
+        S.EMAILS.do_change({"entregas_on": True})
+        self.open_(width=390, height=800)
         self.pg.evaluate("CORRERIA_TESTE.S.tela = 'mais'; CORRERIA_TESTE.render()")
         self.pg.click('[data-a="tela-encomendas"]')
         self.pg.wait_for_function("document.querySelector('#app').innerText.includes('Nenhuma encomenda a caminho.')")

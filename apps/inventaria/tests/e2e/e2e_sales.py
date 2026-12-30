@@ -11,33 +11,33 @@ from http.server import ThreadingHTTPServer
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "unit"))
 from e2e_lib import OVERFLOW, main  # noqa: E402
 
-BOTOES = "[...document.querySelectorAll('dialog.sheet .ivenda .venda-b .btn')].map(b => b.textContent.trim())"
+BUTTONS = "[...document.querySelectorAll('dialog.sheet .ivenda .venda-b .btn')].map(b => b.textContent.trim())"
 
 
 async def body(r, p):
     from http.server import BaseHTTPRequestHandler
 
     class Gerencia(BaseHTTPRequestHandler):
-        pedidos = []
+        requests = []
 
         def log_message(self, *a):
             pass
 
         def do_POST(self):
-            corpo = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
-            Gerencia.pedidos.append(corpo)
-            dado = json.dumps({"ok": True, "id": "l-1", "rev": 2}).encode()
+            body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
+            Gerencia.requests.append(body)
+            datum = json.dumps({"ok": True, "id": "l-1", "rev": 2}).encode()
             self.send_response(200)
-            self.send_header("Content-Length", str(len(dado)))
+            self.send_header("Content-Length", str(len(datum)))
             self.end_headers()
-            self.wfile.write(dado)
+            self.wfile.write(datum)
 
     ger = ThreadingHTTPServer(("127.0.0.1", 0), Gerencia)
     threading.Thread(target=ger.serve_forever, daemon=True).start()
-    arq = os.path.join(tempfile.mkdtemp(prefix="inv-ger-"), "integracao.json")
-    with open(arq, "w", encoding="utf-8") as f:
+    file = os.path.join(tempfile.mkdtemp(prefix="inv-ger-"), "integracao.json")
+    with open(file, "w", encoding="utf-8") as f:
         json.dump({"app": "gerencia", "url": f"http://127.0.0.1:{ger.server_address[1]}", "chave": "segredo-de-teste", "recebimentos": "/api/integracao/nova"}, f)
-    r.start(env={"INV_GERENCIA": arq})
+    r.start(env={"INV_GERENCIA": file})
     b = await r.browser(p)
     ctx, pg = await r.page(b, "cel", "dark", accent="coral")
     await r.open(pg, "#/mais", ".menu-list")
@@ -49,12 +49,12 @@ async def body(r, p):
     # O Pôr à venda da lista vazia e o +
     r.eq((await pg.get_attribute(".tabbar .tab-add", "aria-label"), await pg.get_attribute(".tabbar .tab-add", "title")), ("Adicionar: item à venda", "Pôr à venda"),
          "1.123.0: em Vendas, o + põe à venda (1.186.0: sempre Adicionar)")
-    nome3 = next(i for i in r.data()["items"] if i["id"] == "sal-003")["name"]
+    name3 = next(i for i in r.data()["items"] if i["id"] == "sal-003")["name"]
     await pg.click('.mscreen .empty [data-act="venda-escolher"]')
     await pg.wait_for_selector("dialog.modal .venda-esc")
-    await pg.fill("dialog.modal [data-vq]", nome3[:6].upper())
+    await pg.fill("dialog.modal [data-vq]", name3[:6].upper())
     vis = await pg.evaluate("[...document.querySelectorAll('dialog.modal .venda-esc > li:not([hidden]) b')].map(b => b.textContent)")
-    r.check(vis and all(nome3[:6].lower() in v.lower() for v in vis), f"1.123.0: a busca da janela filtra, sem maiúscula ({vis})")
+    r.check(vis and all(name3[:6].lower() in v.lower() for v in vis), f"1.123.0: a busca da janela filtra, sem maiúscula ({vis})")
     await pg.click('dialog.modal [data-vid="sal-003"]')
     await pg.wait_for_selector("#vp-preco")
     # O preço pedido começa no valor do item; apagado, fica sem preço (opcional, como antes)
@@ -71,7 +71,7 @@ async def body(r, p):
 
     # a ficha: Pôr à venda e Vendido, lado a lado
     await r.open(pg, "#/i/sal-001", "dialog.sheet .ivenda")
-    r.eq(await pg.evaluate(BOTOES), ["Pôr à venda", "Vendido"], "fora da venda, os dois botões")
+    r.eq(await pg.evaluate(BUTTONS), ["Pôr à venda", "Vendido"], "fora da venda, os dois botões")
     hs = await pg.evaluate("[...document.querySelectorAll('dialog.sheet .ivenda .venda-b .btn')].map(b => [Math.round(b.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().height), b.querySelectorAll('svg').length])")
     r.check(abs(hs[0][0] - hs[1][0]) <= 1 and hs[0][1] == hs[1][1] == 50 and all(h[2] == 1 for h in hs), f"do mesmo tamanho, com 50 px e ícone ({hs})")
     await pg.click('dialog.sheet [data-act="venda-por"]')
@@ -85,7 +85,7 @@ async def body(r, p):
     await pg.click("dialog.modal [data-ok]")
     await pg.wait_for_selector('[data-slot="venda-l"]')
     r.eq(" ".join((await pg.text_content('[data-slot="venda-l"]')).split()), "À venda · pedindo R$ 1.500 · Com as capas", "a ficha diz o preço pedido e a observação")
-    r.eq(await pg.evaluate(BOTOES), ["Vendido", "Alterar venda", "Tirar da venda"], "à venda, os três botões (1.216.0: Alterar venda, como na lista)")
+    r.eq(await pg.evaluate(BUTTONS), ["Vendido", "Alterar venda", "Tirar da venda"], "à venda, os três botões (1.216.0: Alterar venda, como na lista)")
     it = next(i for i in r.data()["items"] if i["id"] == "sal-001")
     r.eq((it["sale"]["price"], it["sale"]["note"]), (1500, "Com as capas"), "gravado no item")
     await pg.locator("dialog.sheet .ivenda").scroll_into_view_if_needed()
@@ -105,7 +105,7 @@ async def body(r, p):
     # A busca no alto filtra as linhas
     await pg.fill("#busca-vendas", "zzz-nada")
     await pg.wait_for_selector('[data-busca-nada="vendas"]:not([hidden])')
-    await pg.fill("#busca-vendas", nome3)
+    await pg.fill("#busca-vendas", name3)
     r.eq(await pg.evaluate("document.querySelectorAll('.vendas .ilist > li:not([hidden])').length"), 1, "1.123.0: só o que casa")
     await pg.click(".vendas .busca-rapida .busca-x")
     await r.open(pg, "#/buscar", ".sbar")
@@ -131,7 +131,7 @@ async def body(r, p):
     d = r.data()
     r.check(all(i["id"] != "sal-001" for i in d["items"]), "o item saiu do inventário")
     r.eq([(v["id"], v["soldValue"], v.get("soldReceived")) for v in d["sold"]], [("sal-001", 1400, "gerencia")], "está nos vendidos, com o recebimento no GerencIA")
-    r.eq((Gerencia.pedidos[-1]["tipo"], Gerencia.pedidos[-1]["valor"], Gerencia.pedidos[-1]["pago"]), ("receita", 1400, True), "o GerencIA recebeu o recebimento")
+    r.eq((Gerencia.requests[-1]["tipo"], Gerencia.requests[-1]["valor"], Gerencia.requests[-1]["pago"]), ("receita", 1400, True), "o GerencIA recebeu o recebimento")
 
     # os Vendidos, recolhidos no fim, com o Desfazer
     await r.open(pg, "#/vendas", ".mscreen.vendas .vendidos")
@@ -184,8 +184,8 @@ async def body(r, p):
     # um consumível não tem o bloco
     r.api("PUT", "api/settings", {"consumiveis": True})
     r.api("POST", "api/rooms", {"kind": "consumiveis"})
-    creme = r.api("POST", "api/items", {"room": "consumiveis", "name": "Creme de mãos", "dur": 180})["item"]
-    await r.open(pg, f"#/i/{creme['id']}", "dialog.sheet h1")
+    cream = r.api("POST", "api/items", {"room": "consumiveis", "name": "Creme de mãos", "dur": 180})["item"]
+    await r.open(pg, f"#/i/{cream['id']}", "dialog.sheet h1")
     r.eq(await pg.locator("dialog.sheet .ivenda").count(), 0, "um consumível não vai à venda")
     await ctx.close()
 

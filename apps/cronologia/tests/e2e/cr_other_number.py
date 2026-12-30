@@ -12,7 +12,7 @@ today = datetime.date.today()
 D = lambda n: (today + datetime.timedelta(days=n)).isoformat()
 
 # a linha do Outro: em quantas linhas ela fica, a altura do que se toca, o que passa da borda e o nome cortado
-LINHA = """(el, sel) => { const o = el.shadowRoot.querySelector(sel + ' .outro-row');
+ROW = """(el, sel) => { const o = el.shadowRoot.querySelector(sel + ' .outro-row');
   if (!o) return null;
   const c = [...o.children].map((e) => e.getBoundingClientRect()), d = o.getBoundingClientRect(), t = [...o.querySelectorAll('input, button')];
   const meios = c.map((b) => (b.top + b.bottom) / 2);
@@ -20,7 +20,7 @@ LINHA = """(el, sel) => { const o = el.shadowRoot.querySelector(sel + ' .outro-r
     alturas: [...new Set(t.map((e) => Math.round(e.getBoundingClientRect().height)))], fora: c.filter((b) => b.right > d.right + 1 || b.left < d.left - 1).length,
     cortados: t.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent.trim()), tela: document.documentElement.scrollWidth - innerWidth }; }"""
 # o nome da coisa: sem a seta e sem fechar; os campos da janela, na ordem
-CAMPOS = """(el) => { const s = el.shadowRoot.querySelector('.sheet'), n = s.querySelector('.field:has(.ev-title-input)');
+FIELDS = """(el) => { const s = el.shadowRoot.querySelector('.sheet'), n = s.querySelector('.field:has(.ev-title-input)');
   n.querySelector('.flabel').click();
   return { seta: !!n.querySelector(':scope > .flabel[aria-expanded]'), aberto: !n.classList.contains('shut') && n.querySelector('.ev-title-input').getClientRects().length > 0,
     campos: [...s.querySelectorAll('.field')].filter((f) => f.getClientRects().length && f.querySelector(':scope > .flabel')).map((f) => (f.querySelector(':scope > .flabel').firstElementChild ? f.querySelector(':scope > .flabel').textContent : f.querySelector(':scope > .flabel').textContent).trim()) }; }"""
@@ -31,9 +31,9 @@ async def main():
     try:
         async with async_playwright() as p:
             b = await p.chromium.launch()
-            for w, h, tema in ((390, 844, "light"), (1280, 900, "dark")):
-                largo = w >= 1000
-                ctx = await b.new_context(viewport={"width": w, "height": h}, timezone_id="America/Sao_Paulo", locale="pt-BR", color_scheme=tema)
+            for w, h, theme_name in ((390, 844, "light"), (1280, 900, "dark")):
+                wide = w >= 1000
+                ctx = await b.new_context(viewport={"width": w, "height": h}, timezone_id="America/Sao_Paulo", locale="pt-BR", color_scheme=theme_name)
                 ctx.set_default_timeout(8000)
                 pg = await ctx.new_page()
                 errs = []
@@ -43,46 +43,46 @@ async def main():
                 sheet = a.locator(".sheet")
                 app = lambda: st.stored()["app"]
 
-                def criado(nome):
+                def created(name):
                     """O último compromisso criado com esse nome, como foi para o Home Assistant."""
-                    ls = [x for x in st.fake_log().splitlines() if x.startswith("event created ") and json.dumps(nome, ensure_ascii=False) in x]
+                    ls = [x for x in st.fake_log().splitlines() if x.startswith("event created ") and json.dumps(name, ensure_ascii=False) in x]
                     return json.loads(ls[-1].split(" ", 3)[3]) if ls else None
 
-                async def linha(sel, dito, linhas):
-                    m = await a.evaluate(LINHA, sel)
-                    check(m and m["linhas"] <= linhas and m["alturas"] == [50] and not m["fora"] and not m["cortados"] and m["tela"] <= 0, f"{w} px › {dito}: a linha do Outro cabe, com 50 px de altura, sem nome cortado ({m})")
+                async def row(sel, spoken, rows):
+                    m = await a.evaluate(ROW, sel)
+                    check(m and m["linhas"] <= rows and m["alturas"] == [50] and not m["fora"] and not m["cortados"] and m["tela"] <= 0, f"{w} px › {spoken}: a linha do Outro cabe, com 50 px de altura, sem nome cortado ({m})")
 
-                async def adicionar(tipo, nome):
-                    nova = a.locator(".top-acts .btn.nova", has_text="Adicionar")
-                    await (nova if await nova.count() and await nova.is_visible() else a.locator(".tab.fab")).click(); await pg.wait_for_timeout(500)
-                    if tipo: await sheet.locator(".model", has_text=tipo).click(); await pg.wait_for_timeout(500)
-                    await sheet.locator(".ev-title-input").fill(nome)
-                    c = await a.evaluate(CAMPOS)
-                    check(not c["seta"] and c["aberto"], f"{w} px › {tipo or 'Evento'}: o nome fica sempre aberto, sem a seta")
+                async def add(kind, name):
+                    new_one = a.locator(".top-acts .btn.nova", has_text="Adicionar")
+                    await (new_one if await new_one.count() and await new_one.is_visible() else a.locator(".tab.fab")).click(); await pg.wait_for_timeout(500)
+                    if kind: await sheet.locator(".model", has_text=kind).click(); await pg.wait_for_timeout(500)
+                    await sheet.locator(".ev-title-input").fill(name)
+                    c = await a.evaluate(FIELDS)
+                    check(not c["seta"] and c["aberto"], f"{w} px › {kind or 'Evento'}: o nome fica sempre aberto, sem a seta")
                     return c["campos"]
 
-                async def guardar(nome, tem, dito):
+                async def stash(name, has, spoken):
                     await sheet.locator(".btn.primary", has_text="Adicionar").click()
-                    await wait_for(lambda: criado(nome) is not None and tem(criado(nome)), f"{w} px › {dito} ({nome})")
+                    await wait_for(lambda: created(name) is not None and has(created(name)), f"{w} px › {spoken} ({name})")
                     await pg.wait_for_timeout(500)
 
                 # ---- Configurações › Opções › Placar: O placar fecha
                 await open_more(a, "Opções"); await pg.wait_for_timeout(500)
-                placar = a.locator("#placar")
-                await placar.locator(".seg button", has_text="Outro").click(); await pg.wait_for_timeout(400)
-                num = placar.locator(".outro-row .num-input")
+                scoreboard = a.locator("#placar")
+                await scoreboard.locator(".seg button", has_text="Outro").click(); await pg.wait_for_timeout(400)
+                num = scoreboard.locator(".outro-row .num-input")
                 check(await num.input_value() == "7", f"{w} px › O placar fecha: o Outro abre com o que valia (a semana, 7 dias)")
                 await num.fill("10")
                 await wait_for(lambda: app()["score"]["period"] == "outro" and app()["score"]["every"] == {"n": 10, "unit": "dias"}, f"{w} px › O placar fecha a cada 10 dias, guardado")
-                await linha("#placar", "O placar fecha", 2)  # no computador, o cartão tem meia largura
-                await placar.locator(".outro-row .seg button", has_text="semanas").click()
+                await row("#placar", "O placar fecha", 2)  # no computador, o cartão tem meia largura
+                await scoreboard.locator(".outro-row .seg button", has_text="semanas").click()
                 await wait_for(lambda: app()["score"]["every"] == {"n": 10, "unit": "semanas"}, f"{w} px › a cada 10 semanas")
                 await num.fill("99"); await pg.wait_for_timeout(1100)
-                check("De 1 a 52 semanas." in await placar.inner_text() and await num.get_attribute("aria-invalid") == "true" and app()["score"]["every"] == {"n": 10, "unit": "semanas"}, f"{w} px › 99 semanas: a faixa embaixo, e nada se grava")
-                await placar.scroll_into_view_if_needed(); await pg.screenshot(path=f"{SP}/shots/croutro-{w}-placar.png")
-                await placar.locator(".seg button", has_text="Semanal").click()
+                check("De 1 a 52 semanas." in await scoreboard.inner_text() and await num.get_attribute("aria-invalid") == "true" and app()["score"]["every"] == {"n": 10, "unit": "semanas"}, f"{w} px › 99 semanas: a faixa embaixo, e nada se grava")
+                await scoreboard.scroll_into_view_if_needed(); await pg.screenshot(path=f"{SP}/shots/croutro-{w}-placar.png")
+                await scoreboard.locator(".seg button", has_text="Semanal").click()
                 await wait_for(lambda: app()["score"]["period"] == "semana", f"{w} px › de volta ao Semanal")
-                check(await placar.locator(".outro-row").count() == 0, f"{w} px › e a linha do Outro fecha")
+                check(await scoreboard.locator(".outro-row").count() == 0, f"{w} px › e a linha do Outro fecha")
 
                 # ---- Avisos de remédio no celular: Avisar de novo se não tomar
                 av = a.locator("#avisos")
@@ -92,7 +92,7 @@ async def main():
                 await av.locator(".outro-row .seg button", has_text="horas").click()
                 await num.fill("2")
                 await wait_for(lambda: app()["alerts"]["late"] == 120, f"{w} px › Avisar de novo depois de 2 horas, guardado (120 min)")
-                await linha("#avisos", "Avisar de novo", 2)
+                await row("#avisos", "Avisar de novo", 2)
                 await pg.reload(); await pg.wait_for_timeout(1500)
                 await open_more(a, "Opções"); await pg.wait_for_timeout(500)
                 check((await av.locator(".pick.on").first.inner_text()).strip() == "Outro" and await num.input_value() == "2" and await av.locator(".outro-row .seg button.on").inner_text() == "horas",
@@ -101,52 +101,52 @@ async def main():
                 await wait_for(lambda: app()["alerts"]["late"] == 30, f"{w} px › de volta aos 30 min")
 
                 # ---- Evento: Repete
-                nome = f"Encontro {w}"
-                await adicionar(None, nome)
+                name = f"Encontro {w}"
+                await add(None, name)
                 await sheet.locator(".rep-seg button", has_text="Outro").click(); await pg.wait_for_timeout(400)
                 num = sheet.locator(".outro-row .num-input")
-                await linha(".sheet", "Evento", 3 if not largo else 1)
+                await row(".sheet", "Evento", 3 if not wide else 1)
                 await sheet.locator(".outro-row .seg button", has_text="dias").click()
                 await num.fill("999"); await pg.wait_for_timeout(300)
                 check("De 1 a 365 dias." in await sheet.inner_text() and await num.get_attribute("aria-invalid") == "true", f"{w} px › Evento: 999 dias, a faixa embaixo")
                 await sheet.locator(".btn.primary", has_text="Adicionar").click(); await pg.wait_for_timeout(700)
-                check(criado(nome) is None and await sheet.locator(".ev-title-input").count() == 1, f"{w} px › Evento: fora da faixa não salva, e a janela fica")
+                check(created(name) is None and await sheet.locator(".ev-title-input").count() == 1, f"{w} px › Evento: fora da faixa não salva, e a janela fica")
                 await num.fill("10")
                 await sheet.locator(".rep-seg").scroll_into_view_if_needed(); await pg.screenshot(path=f"{SP}/shots/croutro-{w}-evento.png")
-                await guardar(nome, lambda e: e.get("rrule") == "FREQ=DAILY;INTERVAL=10", "Evento a cada 10 dias")
+                await stash(name, lambda e: e.get("rrule") == "FREQ=DAILY;INTERVAL=10", "Evento a cada 10 dias")
                 # ao editar, o Outro volta marcado, com o número
                 await a.evaluate("(el) => el._go('/')"); await pg.wait_for_timeout(700)
-                await a.locator(".ev-row", has_text=nome).first.click(); await pg.wait_for_timeout(500)
+                await a.locator(".ev-row", has_text=name).first.click(); await pg.wait_for_timeout(500)
                 await sheet.locator(".btn", has_text="Editar").click(); await pg.wait_for_timeout(500)
                 check(await sheet.locator(".rep-seg button.on").inner_text() == "Outro" and await sheet.locator(".outro-row .num-input").input_value() == "10", f"{w} px › Evento: ao editar, o Outro com os 10 dias")
                 await sheet.locator('.sheet-head [aria-label="Fechar"]').click(); await pg.wait_for_timeout(500)
 
                 # ---- Conta
-                nome = f"Seguro {w}"
-                await adicionar("Conta", nome)
+                name = f"Seguro {w}"
+                await add("Conta", name)
                 await sheet.locator(".money input").fill("650,00")
                 await sheet.locator(".chip-row .pick", has_text="Outro").first.click(); await pg.wait_for_timeout(400)
                 await sheet.locator(".outro-row .seg button", has_text="meses").click()
                 await sheet.locator(".outro-row .num-input").fill("6")
-                await linha(".sheet", "Conta", 3 if not largo else 1)
-                await guardar(nome, lambda e: e.get("rrule", "").startswith("FREQ=MONTHLY;INTERVAL=6"), "Conta a cada 6 meses")
+                await row(".sheet", "Conta", 3 if not wide else 1)
+                await stash(name, lambda e: e.get("rrule", "").startswith("FREQ=MONTHLY;INTERVAL=6"), "Conta a cada 6 meses")
 
                 # ---- Manutenção: A cada e Mostrar na tela inicial, antes da data
-                nome = f"Revisar o telhado {w}"
-                await adicionar("Manutenção", nome)
+                name = f"Revisar o telhado {w}"
+                await add("Manutenção", name)
                 await sheet.locator(".chip-row.cinco .pick", has_text="Outro").click(); await pg.wait_for_timeout(300)
                 await sheet.locator(".outro-row .seg button", has_text="dias").click()
                 await sheet.locator(".outro-row .num-input").first.fill("45")
-                await linha(".sheet", "Manutenção", 3 if not largo else 1)
+                await row(".sheet", "Manutenção", 3 if not wide else 1)
                 await sheet.locator(".seg.seis button", has_text="Outro").click(); await pg.wait_for_timeout(300)
                 await sheet.locator(".outro-row .num-input").last.fill("20")
                 check("dias antes" in await sheet.locator(".outro-row").last.inner_text(), f"{w} px › Manutenção: 20 dias antes")
-                await guardar(nome, lambda e: "A cada: 45 dias" in e.get("description", "") and "Avisar: 20 dias antes" in e.get("description", ""), "Manutenção a cada 45 dias, na tela 20 dias antes")
+                await stash(name, lambda e: "A cada: 45 dias" in e.get("description", "") and "Avisar: 20 dias antes" in e.get("description", ""), "Manutenção a cada 45 dias, na tela 20 dias antes")
 
                 # ---- Rotina: o A cada de sempre, com a unidade em botões; o Pular feriados no Opções, o último campo
-                nome = f"Regar as plantas {w}"
-                campos = await adicionar("Rotina", nome)
-                check(campos and campos[-1] == "Opções", f"{w} px › Rotina: o Opções é o último campo ({campos})")
+                name = f"Regar as plantas {w}"
+                fields = await add("Rotina", name)
+                check(fields and fields[-1] == "Opções", f"{w} px › Rotina: o Opções é o último campo ({fields})")
                 op = sheet.locator(".field[data-f=opcoes]")
                 check(await op.locator("input[aria-label='Pular feriados']").count() == 1 and await sheet.locator("input[aria-label='Pular feriados']").count() == 1, f"{w} px › Rotina: o Pular feriados dentro do Opções")
                 await op.locator(":scope > .flabel").click(); await pg.wait_for_timeout(300)
@@ -154,9 +154,9 @@ async def main():
                 await sheet.locator(".seg-grid button", has_text="A cada").click(); await pg.wait_for_timeout(300)
                 await sheet.locator(".outro-row .seg button", has_text="semanas").click()
                 await sheet.locator(".outro-row .num-input").fill("3")
-                await linha(".sheet", "Rotina", 3 if not largo else 1)
+                await row(".sheet", "Rotina", 3 if not wide else 1)
                 await sheet.locator(".outro-row").scroll_into_view_if_needed(); await pg.screenshot(path=f"{SP}/shots/croutro-{w}-rotina.png")
-                await guardar(nome, lambda e: e.get("rrule", "").startswith("FREQ=WEEKLY;INTERVAL=3"), "Rotina a cada 3 semanas")
+                await stash(name, lambda e: e.get("rrule", "").startswith("FREQ=WEEKLY;INTERVAL=3"), "Rotina a cada 3 semanas")
 
                 # ---- Exportar agenda: o Outro do período
                 await a.evaluate("(el) => el._openExport()"); await pg.wait_for_timeout(600)

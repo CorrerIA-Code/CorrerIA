@@ -15,11 +15,11 @@ export const FONT_DISPLAY = `"${APP.letra} Barlow Condensed", ${FALLBACK}`;
 export const FONT_HAND = `"${APP.letra} Caveat", "Segoe Print", "Bradley Hand", cursive`;
 
 /** mais: the other faces of the app, [name, file, weight]. */
-export function ensureFonts(mais = []) {
+export function ensureFonts(more = []) {
   const id = `${APP.chave}-fonts`;
   if (document.getElementById(id)) return;
-  const face = ([nome, src, weight]) =>
-    `@font-face{font-family:"${APP.letra} ${nome}";src:url(${JSON.stringify(src)}) format("woff2");font-weight:${weight};font-style:normal;font-display:swap}`;
+  const face = ([name, src, weight]) =>
+    `@font-face{font-family:"${APP.letra} ${name}";src:url(${JSON.stringify(src)}) format("woff2");font-weight:${weight};font-style:normal;font-display:swap}`;
   const style = document.createElement("style");
   style.id = id;
   style.textContent = [
@@ -29,7 +29,7 @@ export function ensureFonts(mais = []) {
     ["Barlow Condensed", cond500, 500],
     ["Barlow Condensed", cond600, 600],
     ["Barlow Condensed", cond700, "700 900"],
-    ...mais,
+    ...more,
   ]
     .map(face)
     .join("\n");

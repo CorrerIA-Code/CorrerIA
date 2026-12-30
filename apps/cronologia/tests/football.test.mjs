@@ -7,7 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { Football, NAMES, cleanChoice, cleanLeagues, cleanMatch } from "../rootfs/app/integrations/football.js";
 import { footballText, matchText } from "../rootfs/app/ai/outside-tools.js";
-import { lista } from "../rootfs/app/ai/tools.js";
+import { itemList } from "../rootfs/app/ai/tools.js";
 
 const KEY = "0123456789abcdef0123456789abcdef";
 const HOUR = 3600000;
@@ -187,7 +187,7 @@ describe("a ferramenta jogos_do_time", () => {
   it("desligado, some da lista e diz onde ligar", () => {
     assert.throws(() => footballText({ on: false, jogos: [] }), /Integrações › Futebol/);
     assert.throws(() => footballText(null), /desligados/);
-    const has = (on) => lista(on).some((f) => f.nome === "jogos_do_time");
+    const has = (on) => itemList(on).some((f) => f.nome === "jogos_do_time");
     assert.deepEqual([has({ futebol: true }), has({ futebol: false })], [true, false]);
   });
 });

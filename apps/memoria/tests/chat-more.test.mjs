@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { chatInstructions, parseChatActions, sheetText } from "../rootfs/app/ai/chat.js";
 
-const contexto = () => ({
+const context = () => ({
   eu: "Ana",
   tela: "Blocos",
   blocos: [
@@ -15,7 +15,7 @@ const contexto = () => ({
 });
 
 test("o que a IA lê: de quem é cada bloco, o arquivado, o aberto na tela, o sem folhas e a conversa dos dois lados", () => {
-  const t = chatInstructions({ messages: [{ role: "user", text: "o que tem no mercado?" }, { role: "ia", text: "Pão." }, { role: "user", text: "e mais?" }], context: contexto() }, new Date(2026, 10, 8, 10, 30));
+  const t = chatInstructions({ messages: [{ role: "user", text: "o que tem no mercado?" }, { role: "ia", text: "Pão." }, { role: "user", text: "e mais?" }], context: context() }, new Date(2026, 10, 8, 10, 30));
   assert.match(t, /• Bloco "Mercado" \(categoria Casa\) \(de Ana\), abre de manhã \(05:00\) — aberto na tela: 1 folha/);
   assert.match(t, /• Bloco "Antigo" \(arquivado\): nenhuma folha/);
   assert.match(t, /Um bloco arquivado não recebe folhas novas/);
@@ -24,7 +24,7 @@ test("o que a IA lê: de quem é cada bloco, o arquivado, o aberto na tela, o se
 });
 
 test("ações: sem o nome do bloco, num arquivado, com o texto vazio ou repetidas, ficam de fora", () => {
-  const ctx = contexto();
+  const ctx = context();
   const out = parseChatActions(
     ["criar |  | Recado", "criar | Antigo | Recado", "criar | Mercado |   ", "criar | Mercado | Café", "criar | mercado | café", "acrescentar | Mercado | 1 | - leite", "acrescentar | Mercado | 1 | - leite", "apagar | Mercado | 1", null],
     ctx,

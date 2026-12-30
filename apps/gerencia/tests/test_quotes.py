@@ -7,207 +7,207 @@ import unittest
 from datetime import date, datetime
 import unittest.mock as mock
 
-from tests.base import ServidorFalso, importar_servidor
-S = importar_servidor()
-from tests.test_integration import dados as dados_base  # noqa: E402
+from tests.base import FakeServer, import_server
+S = import_server()
+from tests.test_integration import data as dados_base  # noqa: E402
 from integrations import stock_quotes as C  # noqa: E402
 from ai import tools_gerencia as F  # noqa: E402
 from assistant import definitions_gerencia as definitions  # noqa: E402
 
-CHAVE = "chave-de-teste-abcd"
+KEY = "chave-de-teste-abcd"
 
 
-def papel(iid, ticker, qtd, valor=0):
-    return {"id": iid, "nome": ticker, "banco": "", "tipo": "acoes", "valor": valor, "data_valor": "2026-01-01", "indexador": "estimado", "taxa": 10,
-            "liquidez": "diaria", "titular": "meu", "ticker": ticker, "qtd": qtd}
+def role(iid, ticker, qty_count, value=0):
+    return {"id": iid, "nome": ticker, "banco": "", "tipo": "acoes", "valor": value, "data_valor": "2026-01-01", "indexador": "estimado", "taxa": 10,
+            "liquidez": "diaria", "titular": "meu", "ticker": ticker, "qtd": qty_count}
 
 
 class Base(unittest.TestCase):
     def setUp(self):
-        self.precos = {"BOLA3": 10.5, "CASA11": 100}
+        self.price_values = {"BOLA3": 10.5, "CASA11": 100}
         self.status, self.used = {}, 0
 
-        def rota(t):
-            def f(h, corpo):
-                if h.headers.get("Authorization") != f"Bearer {CHAVE}":
+        def route(t):
+            def f(h, body):
+                if h.headers.get("Authorization") != f"Bearer {KEY}":
                     return 401, {"error": True}
                 if t in self.status:
                     return self.status[t], {"error": True}
                 self.used += 1
                 end, quota = h.end_headers, {"RateLimit-Limit": "1000", "RateLimit-Remaining": str(1000 - self.used), "RateLimit-Reset": str(20 * 86400)}
                 h.end_headers = lambda: ([h.send_header(k, v) for k, v in quota.items()], end())
-                return 200, {"results": [{"symbol": t, "longName": f"Empresa {t}", "regularMarketPrice": self.precos[t], "regularMarketTime": "2026-11-13T20:07:00.000Z"}]}
+                return 200, {"results": [{"symbol": t, "longName": f"Empresa {t}", "regularMarketPrice": self.price_values[t], "regularMarketTime": "2026-11-13T20:07:00.000Z"}]}
             return f
-        self.brapi = ServidorFalso({f"/quote/{t}": rota(t) for t in ("BOLA3", "CASA11", "BBAS3", "RUIM3")})
-        self.addCleanup(self.brapi.fechar)
-        self.precos.update(BBAS3=20, RUIM3="x")
+        self.brapi = FakeServer({f"/quote/{t}": route(t) for t in ("BOLA3", "CASA11", "BBAS3", "RUIM3")})
+        self.addCleanup(self.brapi.close)
+        self.price_values.update(BBAS3=20, RUIM3="x")
         p = mock.patch.object(C, "BASE", self.brapi.url)
         p.start()
         self.addCleanup(p.stop)
-        if os.path.exists(S.BRAPI_ARQ):
-            os.remove(S.BRAPI_ARQ)
-        self.addCleanup(lambda: os.path.exists(S.BRAPI_ARQ) and os.remove(S.BRAPI_ARQ))
-        antes = S.ler()  # o servidor é um só para todos os testes: no fim, os dados voltam a ser os de antes
-        self.addCleanup(lambda: S.salvar(antes, versao=False))
+        if os.path.exists(S.BRAPI_FILE):
+            os.remove(S.BRAPI_FILE)
+        self.addCleanup(lambda: os.path.exists(S.BRAPI_FILE) and os.remove(S.BRAPI_FILE))
+        before = S.load()  # o servidor é um só para todos os testes: no fim, os dados voltam a ser os de antes
+        self.addCleanup(lambda: S.save(before, version=False))
         d = dados_base()
-        d["investimentos"] = [papel("i1", "BOLA3", 100), papel("i2", "casa11", "2,5", 7), papel("i3", "BOLA3", 1),
+        d["investimentos"] = [role("i1", "BOLA3", 100), role("i2", "casa11", "2,5", 7), role("i3", "BOLA3", 1),
                               {"id": "i4", "nome": "CDB", "tipo": "cdb", "valor": 500, "data_valor": "2026-01-01", "indexador": "cdi_pct", "taxa": 100}]
-        S.salvar(d, versao=False)
+        S.save(d, version=False)
 
 
-class TestModulo(Base):
+class TestModule(Base):
     def test_codigo_e_quantidade(self):
-        self.assertEqual([C.limpar_ticker(x) for x in (" petr4 ", "MXRF11", "PETR4F", "bova-11", "AAPL34", "oi", "1234", "", None, "TOOLONGXX1")],
+        self.assertEqual([C.clean_ticker(x) for x in (" petr4 ", "MXRF11", "PETR4F", "bova-11", "AAPL34", "oi", "1234", "", None, "TOOLONGXX1")],
                          ["PETR4", "MXRF11", "PETR4", "BOVA11", "AAPL34", "", "", "", "", ""])
-        self.assertEqual([C.quantidade(x) for x in (10, "2,5", "3.25", 0, -1, "x", None, True, 1e12)], [10.0, 2.5, 3.25, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+        self.assertEqual([C.quantity(x) for x in (10, "2,5", "3.25", 0, -1, "x", None, True, 1e12)], [10.0, 2.5, 3.25, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
 
     def test_cotacao_e_os_erros(self):
-        self.assertEqual(C.cotacao("bola3", CHAVE), {"preco": 10.5, "em": "2026-11-13T20:07:00", "nome": "Empresa BOLA3"})
-        self.assertEqual(self.brapi.pedidos[-1][1], "/quote/BOLA3", "a chave não vai no endereço")
-        for t, tok, status, frase, fatal in (("BOLA3", "errada", None, "recusou a chave", True), ("BOLA3", CHAVE, 429, "limite de consultas", True),
-                                             ("BOLA3", CHAVE, 404, "não foi encontrado", False), ("BOLA3", CHAVE, 500, "erro (500)", False),
-                                             ("RUIM3", CHAVE, None, "não trouxe o preço", False), ("??", CHAVE, None, "não parece um código", False)):
+        self.assertEqual(C.quote("bola3", KEY), {"preco": 10.5, "em": "2026-11-13T20:07:00", "nome": "Empresa BOLA3"})
+        self.assertEqual(self.brapi.requests[-1][1], "/quote/BOLA3", "a chave não vai no endereço")
+        for t, tok, status, sentence, fatal in (("BOLA3", "errada", None, "recusou a chave", True), ("BOLA3", KEY, 429, "limite de consultas", True),
+                                             ("BOLA3", KEY, 404, "não foi encontrado", False), ("BOLA3", KEY, 500, "erro (500)", False),
+                                             ("RUIM3", KEY, None, "não trouxe o preço", False), ("??", KEY, None, "não parece um código", False)):
             self.status = {t: status} if status else {}
-            with self.assertRaises(C.Erro) as cm:
-                C.cotacao(t, tok)
-            self.assertIn(frase, str(cm.exception))
-            self.assertEqual(cm.exception.fatal, fatal, frase)
-        with self.assertRaises(C.Erro) as cm:
-            C.cotacao("BOLA3", CHAVE, base="http://127.0.0.1:9/brapi", timeout=2)
+            with self.assertRaises(C.Err) as cm:
+                C.quote(t, tok)
+            self.assertIn(sentence, str(cm.exception))
+            self.assertEqual(cm.exception.fatal, fatal, sentence)
+        with self.assertRaises(C.Err) as cm:
+            C.quote("BOLA3", KEY, base="http://127.0.0.1:9/brapi", timeout=2)
         self.assertEqual((str(cm.exception), cm.exception.fatal), ("Sem resposta da brapi.", True))
 
     def test_papeis_e_aplicar(self):
-        d = S.ler()
-        self.assertEqual([(i["id"], t, q) for i, t, q in C.papeis(d)], [("i1", "BOLA3", 100.0), ("i2", "CASA11", 2.5), ("i3", "BOLA3", 1.0)])
-        with mock.patch.object(C, "MAX_PAPEIS", 1):
-            self.assertEqual([i["id"] for i, _, _ in C.papeis(d)], ["i1", "i3"], "passou do limite de códigos: o mesmo código ainda entra")
-        self.assertEqual(C.aplicar(d, {"BOLA3": {"preco": 10.5, "em": "x"}}, "2026-11-15"), 2)
+        d = S.load()
+        self.assertEqual([(i["id"], t, q) for i, t, q in C.papers(d)], [("i1", "BOLA3", 100.0), ("i2", "CASA11", 2.5), ("i3", "BOLA3", 1.0)])
+        with mock.patch.object(C, "MAX_TICKERS", 1):
+            self.assertEqual([i["id"] for i, _, _ in C.papers(d)], ["i1", "i3"], "passou do limite de códigos: o mesmo código ainda entra")
+        self.assertEqual(C.apply(d, {"BOLA3": {"preco": 10.5, "em": "x"}}, "2026-11-15"), 2)
         i1, i2 = d["investimentos"][0], d["investimentos"][1]
         self.assertEqual((i1["valor"], i1["data_valor"], i1["cotacao"]), (1050.0, "2026-11-15", {"preco": 10.5, "em": "x"}))
         self.assertEqual((i2["valor"], i2["data_valor"]), (7, "2026-01-01"), "sem o preço dele, fica como estava")
-        self.assertEqual(C.aplicar(d, {"BOLA3": {"preco": 10.5, "em": "x"}}, "2026-11-15"), 0, "nada mudou: nada a gravar")
+        self.assertEqual(C.apply(d, {"BOLA3": {"preco": 10.5, "em": "x"}}, "2026-11-15"), 0, "nada mudou: nada a gravar")
 
 
-class TestServidor(Base):
+class TestServer(Base):
     def test_sem_chave(self):
-        self.assertEqual(S.cotacoes_estado(), {"tem": False, "fim": "", "atualizado_em": "", "erro": "", "papeis": 3})
-        self.assertFalse(S.cotacoes_na_hora())
+        self.assertEqual(S.quotes_state(), {"tem": False, "fim": "", "atualizado_em": "", "erro": "", "papeis": 3})
+        self.assertFalse(S.live_quotes())
         with self.assertRaisesRegex(ValueError, "Ponha a chave"):
-            S.atualizar_cotacoes()
+            S.refresh_quotes()
         for tok in ("", "curta", "com espaço no meio", "x" * 201):
             with self.assertRaisesRegex(ValueError, "Cole a chave"):
-                S.cotacoes_mudar({"token": tok})
+                S.change_quotes({"token": tok})
         with self.assertRaisesRegex(ValueError, "recusou a chave. A chave não foi guardada"):
-            S.cotacoes_mudar({"token": "chave-errada-1234"})
-        self.assertFalse(os.path.exists(S.BRAPI_ARQ))
+            S.change_quotes({"token": "chave-errada-1234"})
+        self.assertFalse(os.path.exists(S.BRAPI_FILE))
 
     def test_guardar_a_chave_atualiza_os_papeis(self):
-        rev = S.ler()["rev"]
-        e = S.cotacoes_mudar({"token": f" {CHAVE} "})
+        rev = S.load()["rev"]
+        e = S.change_quotes({"token": f" {KEY} "})
         self.assertEqual((e["tem"], e["fim"], e["erro"], e["papeis"]), (True, "••••abcd", "", 3))
         self.assertTrue(e["atualizado_em"])
-        self.assertNotIn(CHAVE, json.dumps(e), "a chave não volta para a tela")
+        self.assertNotIn(KEY, json.dumps(e), "a chave não volta para a tela")
         if os.name != "nt":  # o Windows não guarda o 600
-            self.assertEqual(stat.S_IMODE(os.stat(S.BRAPI_ARQ).st_mode), 0o600)
-        d = S.ler()
-        hoje = date.today().isoformat()
-        self.assertEqual([(i["valor"], i["data_valor"]) for i in d["investimentos"]], [(1050.0, hoje), (250.0, hoje), (10.5, hoje), (500, "2026-01-01")])
+            self.assertEqual(stat.S_IMODE(os.stat(S.BRAPI_FILE).st_mode), 0o600)
+        d = S.load()
+        today = date.today().isoformat()
+        self.assertEqual([(i["valor"], i["data_valor"]) for i in d["investimentos"]], [(1050.0, today), (250.0, today), (10.5, today), (500, "2026-01-01")])
         self.assertGreater(d["rev"], rev, "a tela vê a mudança pelo /api/rev")
-        self.assertNotIn(CHAVE, json.dumps(d), "a chave fica fora dos dados (e das exportações)")
-        self.assertEqual(len([p for p in self.brapi.pedidos if p[1] == "/quote/BOLA3"]), 2, "um pedido por código (a conferência e a atualização)")
+        self.assertNotIn(KEY, json.dumps(d), "a chave fica fora dos dados (e das exportações)")
+        self.assertEqual(len([p for p in self.brapi.requests if p[1] == "/quote/BOLA3"]), 2, "um pedido por código (a conferência e a atualização)")
         # um papel que a bolsa não conhece não para os outros; a chave recusada ou o limite, sim
         self.status = {"BOLA3": 404}
-        self.precos["CASA11"] = 110
-        e = S.cotacoes_mudar({"atualizar": True})
+        self.price_values["CASA11"] = 110
+        e = S.change_quotes({"atualizar": True})
         self.assertEqual(e["erro"], "BOLA3 não foi encontrado na B3.")
-        self.assertEqual(S.ler()["investimentos"][1]["valor"], 275.0)
+        self.assertEqual(S.load()["investimentos"][1]["valor"], 275.0)
         self.status = {"BOLA3": 429}
-        self.precos["CASA11"] = 120
-        self.assertIn("limite de consultas", S.atualizar_cotacoes()["erro"])
-        self.assertEqual(S.ler()["investimentos"][1]["valor"], 275.0, "parou no limite: o resto fica para a próxima")
-        self.assertEqual(S.cotacoes_mudar({"apagar": True})["tem"], False)
+        self.price_values["CASA11"] = 120
+        self.assertIn("limite de consultas", S.refresh_quotes()["erro"])
+        self.assertEqual(S.load()["investimentos"][1]["valor"], 275.0, "parou no limite: o resto fica para a próxima")
+        self.assertEqual(S.change_quotes({"apagar": True})["tem"], False)
 
     def test_na_hora_de_6_em_6_horas_nos_dias_de_semana(self):
-        S._brapi_gravar({"token": CHAVE})
-        sexta, sabado = datetime(2026, 11, 13, 12, 0), datetime(2026, 11, 14, 12, 0)
-        self.assertTrue(S.cotacoes_na_hora(sabado), "nunca atualizou: atualiza, mesmo no sábado")
-        S._brapi_gravar({"token": CHAVE, "em": "2026-11-13T07:00:00"})
-        self.assertFalse(S.cotacoes_na_hora(sexta), "há 5 horas")
-        self.assertTrue(S.cotacoes_na_hora(datetime(2026, 11, 13, 13, 1)))
-        self.assertFalse(S.cotacoes_na_hora(sabado), "fim de semana: a bolsa está fechada")
-        d = S.ler()
+        S._brapi_write({"token": KEY})
+        friday, saturday = datetime(2026, 11, 13, 12, 0), datetime(2026, 11, 14, 12, 0)
+        self.assertTrue(S.live_quotes(saturday), "nunca atualizou: atualiza, mesmo no sábado")
+        S._brapi_write({"token": KEY, "em": "2026-11-13T07:00:00"})
+        self.assertFalse(S.live_quotes(friday), "há 5 horas")
+        self.assertTrue(S.live_quotes(datetime(2026, 11, 13, 13, 1)))
+        self.assertFalse(S.live_quotes(saturday), "fim de semana: a bolsa está fechada")
+        d = S.load()
         d["investimentos"] = d["investimentos"][3:]
-        S.salvar(d, versao=False)
-        self.assertFalse(S.cotacoes_na_hora(datetime(2026, 11, 13, 13, 1)), "sem papel com código, nada a buscar")
-        S.cotacoes_mudar({"token": CHAVE})
-        self.assertEqual([p[1] for p in self.brapi.pedidos], ["/quote/BBAS3"], "sem papel da casa, a conferência usa um qualquer; nada a atualizar")
-        with open(S.BRAPI_ARQ, "w", encoding="utf-8") as f:
+        S.save(d, version=False)
+        self.assertFalse(S.live_quotes(datetime(2026, 11, 13, 13, 1)), "sem papel com código, nada a buscar")
+        S.change_quotes({"token": KEY})
+        self.assertEqual([p[1] for p in self.brapi.requests], ["/quote/BBAS3"], "sem papel da casa, a conferência usa um qualquer; nada a atualizar")
+        with open(S.BRAPI_FILE, "w", encoding="utf-8") as f:
             f.write("[1]")
-        self.assertEqual(S._brapi_ler(), {})
-        with mock.patch.object(S, "atualizar_cotacoes", side_effect=RuntimeError("x")):
-            S.cotacoes_sem_erro()
+        self.assertEqual(S._brapi_read(), {})
+        with mock.patch.object(S, "refresh_quotes", side_effect=RuntimeError("x")):
+            S.quotes_without_error()
 
     def test_rotas(self):
-        from tests.base import Servidor
-        s = Servidor(env={"GERENCIA_BRAPI": self.brapi.url})
-        self.addCleanup(s.parar)
+        from tests.base import Server
+        s = Server(env={"GERENCIA_BRAPI": self.brapi.url})
+        self.addCleanup(s.stop)
         self.assertEqual(s.get("/api/cotacoes")[2]["tem"], False)
         st, _, r = s.post("/api/cotacoes", {"token": "x"})
         self.assertEqual((st, r), (400, {"erro": "Cole a chave da brapi (o token do painel dela)."}))
-        st, _, r = s.post("/api/cotacoes", {"token": CHAVE})
+        st, _, r = s.post("/api/cotacoes", {"token": KEY})
         self.assertEqual((st, r["fim"]), (200, "••••abcd"))
 
 
-class TestFerramentas(Base):
+class TestTools(Base):
     def test_cadastrar_e_mudar_a_quantidade(self):
-        d = S.ler()
-        hoje = date(2026, 11, 15)
-        t, mudou = F.chamar("novo_investimento", {"nome": "Bola", "tipo": "acoes", "codigo": "bola3", "quantidade": 50}, d, hoje)
-        self.assertTrue(mudou)
+        d = S.load()
+        today = date(2026, 11, 15)
+        t, changed = F.call_fn("novo_investimento", {"nome": "Bola", "tipo": "acoes", "codigo": "bola3", "quantidade": 50}, d, today)
+        self.assertTrue(changed)
         self.assertIn("50 de BOLA3 (o valor acompanha a cotação", t)
-        novo = d["investimentos"][-1]
-        self.assertEqual((novo["ticker"], novo["qtd"], novo["valor"]), ("BOLA3", 50.0, 0))
-        for args, erro in (({"nome": "x", "tipo": "acoes", "codigo": "??", "quantidade": 1}, "codigo:"), ({"nome": "x", "tipo": "acoes", "codigo": "BOLA3"}, "juntos"),
+        new_item = d["investimentos"][-1]
+        self.assertEqual((new_item["ticker"], new_item["qtd"], new_item["valor"]), ("BOLA3", 50.0, 0))
+        for args, error in (({"nome": "x", "tipo": "acoes", "codigo": "??", "quantidade": 1}, "codigo:"), ({"nome": "x", "tipo": "acoes", "codigo": "BOLA3"}, "juntos"),
                            ({"nome": "x", "tipo": "acoes", "quantidade": 3}, "juntos"), ({"nome": "x", "tipo": "cdb"}, "Falta o valor")):
-            with self.assertRaisesRegex(definitions.ErroFerramenta, erro):
-                F.chamar("novo_investimento", args, d, hoje)
-        self.assertIn("O valor entra na próxima atualização", F.chamar("atualizar_investimento", {"id": novo["id"], "quantidade": 60}, d, hoje)[0])
-        C.aplicar(d, {"BOLA3": {"preco": 10.5, "em": "x"}}, hoje.isoformat())
-        t = F.chamar("atualizar_investimento", {"id": novo["id"], "quantidade": 80}, d, hoje)[0]
+            with self.assertRaisesRegex(definitions.ToolError, error):
+                F.call_fn("novo_investimento", args, d, today)
+        self.assertIn("O valor entra na próxima atualização", F.call_fn("atualizar_investimento", {"id": new_item["id"], "quantidade": 60}, d, today)[0])
+        C.apply(d, {"BOLA3": {"preco": 10.5, "em": "x"}}, today.isoformat())
+        t = F.call_fn("atualizar_investimento", {"id": new_item["id"], "quantidade": 80}, d, today)[0]
         self.assertEqual(t, "Atualizado: Bola: 80 de BOLA3 a R$ 10,50 = R$ 840,00 (antes R$ 630,00).")
-        self.assertEqual((novo["qtd"], novo["valor"]), (80.0, 840.0))
-        for args, erro in (({"id": "i4", "quantidade": 2}, "não tem código"), ({"id": novo["id"], "quantidade": 0}, "maior que zero"),
-                           ({"id": novo["id"], "quantidade": 2, "saldo": 1}, "Mande um só")):
-            with self.assertRaisesRegex(definitions.ErroFerramenta, erro):
-                F.chamar("atualizar_investimento", args, d, hoje)
-        lista = json.loads(F.chamar("investimentos", {}, d, hoje)[0])["investimentos"]
-        it = next(x for x in lista if x["id"] == novo["id"])
+        self.assertEqual((new_item["qtd"], new_item["valor"]), (80.0, 840.0))
+        for args, error in (({"id": "i4", "quantidade": 2}, "não tem código"), ({"id": new_item["id"], "quantidade": 0}, "maior que zero"),
+                           ({"id": new_item["id"], "quantidade": 2, "saldo": 1}, "Mande um só")):
+            with self.assertRaisesRegex(definitions.ToolError, error):
+                F.call_fn("atualizar_investimento", args, d, today)
+        item_list = json.loads(F.call_fn("investimentos", {}, d, today)[0])["investimentos"]
+        it = next(x for x in item_list if x["id"] == new_item["id"])
         self.assertEqual((it["codigo"], it["quantidade"], it["cotacao"]), ("BOLA3", 80.0, 10.5))
-        self.assertNotIn("codigo", next(x for x in lista if x["id"] == "i4"))
+        self.assertNotIn("codigo", next(x for x in item_list if x["id"] == "i4"))
 
     def test_pelo_correria_o_papel_novo_ja_busca_a_cotacao(self):
-        S._brapi_gravar({"token": CHAVE})
-        idos = []
-        with mock.patch.object(S.threading, "Thread", lambda *a, **k: mock.Mock(start=lambda: k.get("target") is S.cotacoes_sem_erro and idos.append(k["target"]))):
-            S.usar_ferramenta({"nome": "novo_investimento", "argumentos": {"nome": "Casa", "tipo": "acoes", "codigo": "CASA11", "quantidade": 3}, "cliente": "Claude"})
-            S.usar_ferramenta({"nome": "investimentos", "argumentos": {}, "cliente": "Claude"})
-        self.assertEqual(idos, [S.cotacoes_sem_erro])
+        S._brapi_write({"token": KEY})
+        sent_posts = []
+        with mock.patch.object(S.threading, "Thread", lambda *a, **k: mock.Mock(start=lambda: k.get("target") is S.quotes_without_error and sent_posts.append(k["target"]))):
+            S.use_tool({"nome": "novo_investimento", "argumentos": {"nome": "Casa", "tipo": "acoes", "codigo": "CASA11", "quantidade": 3}, "cliente": "Claude"})
+            S.use_tool({"nome": "investimentos", "argumentos": {}, "cliente": "Claude"})
+        self.assertEqual(sent_posts, [S.quotes_without_error])
 
     def test_ferramenta_cotas_expoe_b3_para_correria(self):
-        sem = json.loads(S.usar_ferramenta({"nome": "cotas", "argumentos": {}, "cliente": "CorrerIA"})["texto"])
-        self.assertEqual(sem, {"app": "GerencIA", "apis": []})
-        S.cotacoes_mudar({"token": CHAVE})
-        com = json.loads(S.usar_ferramenta({"nome": "cotas", "argumentos": {}, "cliente": "CorrerIA"})["texto"])
-        self.assertEqual(com["app"], "GerencIA")
-        self.assertEqual(len(com["apis"]), 1)
-        api_b3 = com["apis"][0]
+        without = json.loads(S.use_tool({"nome": "cotas", "argumentos": {}, "cliente": "CorrerIA"})["texto"])
+        self.assertEqual(without, {"app": "GerencIA", "apis": []})
+        S.change_quotes({"token": KEY})
+        with_ = json.loads(S.use_tool({"nome": "cotas", "argumentos": {}, "cliente": "CorrerIA"})["texto"])
+        self.assertEqual(with_["app"], "GerencIA")
+        self.assertEqual(len(with_["apis"]), 1)
+        api_b3 = with_["apis"][0]
         self.assertIn("B3", api_b3["nome"])
         self.assertEqual(api_b3["periodo"], "mes")
         self.assertGreaterEqual(api_b3["usadas"], 1)
         self.assertEqual((api_b3["limite"], api_b3["restam"], api_b3["real"]), (1000, 1000 - api_b3["usadas"], True))
         with mock.patch.object(C, "read_quota", lambda headers, now=None: {}):
-            S.cotacoes_mudar({"token": CHAVE})
-        self.assertEqual(json.loads(S.usar_ferramenta({"nome": "cotas", "argumentos": {}, "cliente": "CorrerIA"})["texto"])["apis"], [], "sem o limite dito pela brapi, nenhum número inventado")
+            S.change_quotes({"token": KEY})
+        self.assertEqual(json.loads(S.use_tool({"nome": "cotas", "argumentos": {}, "cliente": "CorrerIA"})["texto"])["apis"], [], "sem o limite dito pela brapi, nenhum número inventado")
 
 
 class TestQuota(unittest.TestCase):
@@ -232,7 +232,7 @@ class TestQuota(unittest.TestCase):
         self.assertIn("pediu um tempo", C._over({"limite": 1000, "restam": 500, "renova": ""}))
 
     def quota(self, **plan):
-        return S._brapi_cota({"plano": {"limite": 1000, "restam": 400, "renova": "2027-01-15T10:00:00", **plan}, "cota": {"mes": S.agora_iso()[:7], "usadas": 9}}, self.NOW)
+        return S._brapi_quota({"plano": {"limite": 1000, "restam": 400, "renova": "2027-01-15T10:00:00", **plan}, "cota": {"mes": S.now_iso()[:7], "usadas": 9}}, self.NOW)
 
     def test_the_quota_on_the_screen(self):
         self.assertEqual(self.quota(), {"usadas": 600, "limite": 1000, "restam": 400, "renova": "2027-01-15T10:00:00", "real": True})
@@ -243,7 +243,7 @@ class TestQuota(unittest.TestCase):
     def test_a_short_quota_slows_down(self):
         pause = lambda codes, **plan: S._pause({"plano": {"limite": 1000, "restam": 1000, "renova": "2027-02-04T10:00:00", **plan}}, codes, self.NOW).total_seconds() / 3600  # noqa: E731
         self.assertEqual((pause(5), pause(0)), (6, 6))
-        self.assertEqual(pause(20), 15, "30 dias para 49 voltas")
+        self.assertAlmostEqual(pause(20), 30 * 24 / 49, msg="30 dias para 49 voltas")
         self.assertEqual(pause(20, restam=30), 720, "não dá nem uma volta: espera a cota")
         self.assertEqual((pause(20, renova=""), S._pause({}, 40, self.NOW).total_seconds() / 3600), (6, 6))
 

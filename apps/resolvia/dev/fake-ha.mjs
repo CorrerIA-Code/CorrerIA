@@ -5,7 +5,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { acceptUpgrade } from "../rootfs/app/shared/ws.js";
-import { tarefa } from "../rootfs/app/ai/ai.js";
+import { task } from "../rootfs/app/ai/ai.js";
 
 const PORT = Number(process.env.FAKE_HA_PORT || 8123);
 const TOKEN = process.env.FAKE_HA_TOKEN || "dev";
@@ -125,7 +125,7 @@ const stateOf = (id) => {
 };
 
 // as pessoas da casa, os lugares do mapa e a localização de cada celular; POST /dev/state muda
-const pessoas = new Map(
+const peopleList = new Map(
   [
     { entity_id: "person.ana", state: "home", attributes: { friendly_name: "Ana", user_id: "u-ana", device_trackers: ["device_tracker.celular_ana"] } },
     { entity_id: "person.beto", state: "home", attributes: { friendly_name: "Beto", user_id: "u-beto", device_trackers: ["device_tracker.celular_do_beto"] } },
@@ -233,29 +233,29 @@ function fakeAI(msg) {
     if (process.env.FAKE_AI_CHAT_FAIL) fail("home_assistant_error", "IA fora do ar");
     const last = ((d.instructions || "").match(/Pessoa: (.*)$/) || [])[1] || "";
     let m;
-    const acoes = [];
-    let resposta;
+    const actions = [];
+    let response;
     if ((m = /adiciona (.+?) na lista (.+?)$/i.exec(last))) {
-      for (const it of m[1].split(/,| e /).map((x) => x.trim()).filter(Boolean)) acoes.push(`adicionar | ${m[2]} | ${it} |`);
-      resposta = `Posso adicionar ${m[1]} em ${m[2]}.`;
+      for (const it of m[1].split(/,| e /).map((x) => x.trim()).filter(Boolean)) actions.push(`adicionar | ${m[2]} | ${it} |`);
+      response = `Posso adicionar ${m[1]} em ${m[2]}.`;
     } else if ((m = /conclu[ia] (.+?) em (.+?)$/i.exec(last))) {
-      acoes.push(`concluir | ${m[2]} | ${m[1]}`);
-      resposta = `Posso concluir ${m[1]}.`;
+      actions.push(`concluir | ${m[2]} | ${m[1]}`);
+      response = `Posso concluir ${m[1]}.`;
     } else if (/atrasad/i.test(last)) {
       const late = (d.instructions || "").split("\n").filter((r) => /\(.*atrasado/.test(r)).map((r) => r.replace(/^\s*-\s*/, "").replace(/\s*\(.*$/, ""));
-      resposta = late.length ? `Atrasados: ${late.join(", ")}.` : "Nada atrasado.";
+      response = late.length ? `Atrasados: ${late.join(", ")}.` : "Nada atrasado.";
     } else if ((m = /Manual do \w+:\n([\s\S]*)/.exec(d.instructions || ""))) {
       // «Como faço para…?»: a primeira tela que os trechos do manual dizem
-      const onde = /\*\*((?:Mais|Configurações) › [^*]+)\*\*/.exec(m[1]);
-      resposta = onde ? `Ligue em ${onde[1]}.` : "Não achei isso no manual.";
+      const where = /\*\*((?:Mais|Configurações) › [^*]+)\*\*/.exec(m[1]);
+      response = where ? `Ligue em ${where[1]}.` : "Não achei isso no manual.";
     } else {
-      const tela = ((d.instructions || "").match(/A pessoa está na tela: (.*)\./) || [])[1] || "?";
-      resposta = `Resposta de teste para "${last}" (tela: ${tela}).`;
+      const screen = ((d.instructions || "").match(/A pessoa está na tela: (.*)\./) || [])[1] || "?";
+      response = `Resposta de teste para "${last}" (tela: ${screen}).`;
     }
-    return { context: { id: "ctx" }, response: { conversation_id: "c1", data: { resposta, acoes } } };
+    return { context: { id: "ctx" }, response: { conversation_id: "c1", data: { resposta: response, acoes: actions } } };
   }
   // Ler com a IA um anexo: a conta de luz inventada, com um IMEI, um CPF e um número de série que o app tira
-  if (d.task_name === tarefa("anexo")) { // O nome do Uso da IA (TAREFAS, no ai/ai.js)
+  if (d.task_name === task("anexo")) { // O nome do Uso da IA (TAREFAS, no ai/ai.js)
     const sent = (d.attachments || []).map((a) => {
       const p = path.join(MEDIA_DIR, String(a.media_content_id || "").replace("media-source://media_source/local/", ""));
       if (!fs.existsSync(p)) fail("service_validation_error", `attachment not found: ${p}`);
@@ -278,12 +278,12 @@ function fakeAI(msg) {
   aiCalls.push({ entity_id: d.entity_id, files });
   console.log("fake AI call", JSON.stringify({ entity_id: d.entity_id, files }));
   let items;
-  if (d.task_name === tarefa("sugestao")) {
+  if (d.task_name === task("sugestao")) {
     // Sugestões › Pedir à IA: the first 3 items, with a reason (a shopping list is a list like the others)
     const rows = ((d.instructions || "").split('"""')[1] || "").split("\n").filter((r) => /^\d+ \|/.test(r));
     items = rows.slice(0, 3).map((r, k) => `${r.split(" | ")[0]} | Motivo de teste ${k + 1}`);
     if (process.env.FAKE_AI_SUGGEST_BAD) items = ["não sei"];
-  } else if (d.task_name === tarefa("tempo")) {
+  } else if (d.task_name === task("tempo")) {
     // Agora › Quanto tempo você tem?: 10, 45, 10, 45…
     const rows = ((d.instructions || "").split('"""')[1] || "").split("\n").filter((r) => /^\d+ \|/.test(r));
     items = rows.map((r, k) => `${r.split(" | ")[0]} | ${k % 2 ? 45 : 10}`);
@@ -356,7 +356,7 @@ class Conn {
         case "get_states":
           return ok([
             ...Object.keys(lists).map(stateOf),
-            ...pessoas.values(),
+            ...peopleList.values(),
             { entity_id: "light.sala", state: "on", attributes: {} },
             // Falar: the speech-to-text engines (Home Assistant Cloud, and a local Whisper that names Portuguese "pt")
             ...(process.env.FAKE_NO_STT
@@ -563,9 +563,9 @@ const server = http.createServer((req, res) => {
       const send = (code, obj) => res.writeHead(code, { "content-type": "application/json" }).end(JSON.stringify(obj));
       if (!cf[1]) {
         if (b.handler !== "local_todo") return send(400, { message: "Invalid handler specified" });
-        const flow_id = `f${seq++}`;
-        flows.add(flow_id);
-        return send(200, { type: "form", flow_id, handler: "local_todo", step_id: "user" });
+        const flowId = `f${seq++}`;
+        flows.add(flowId);
+        return send(200, { type: "form", flow_id: flowId, handler: "local_todo", step_id: "user" });
       }
       if (!flows.delete(cf[1])) return send(404, { message: "Invalid flow specified" });
       if (process.env.FAKE_FLOW_ABORT === "1") return send(200, { type: "abort", flow_id: cf[1], reason: "already_configured" });
@@ -600,10 +600,10 @@ const server = http.createServer((req, res) => {
     req.on("data", (c) => (body += c));
     req.on("end", () => {
       const { entity_id, state, attributes } = JSON.parse(body);
-      const era = pessoas.get(entity_id);
-      if (state === null) pessoas.delete(entity_id);
-      else pessoas.set(entity_id, { entity_id, state, attributes: { ...((era && era.attributes) || {}), ...(attributes || {}) } });
-      for (const c of conns) for (const [sid, sub] of c.subs) if (sub.type === "state") c.event(sid, { event_type: "state_changed", data: { entity_id, new_state: pessoas.get(entity_id) || null } });
+      const was = peopleList.get(entity_id);
+      if (state === null) peopleList.delete(entity_id);
+      else peopleList.set(entity_id, { entity_id, state, attributes: { ...((was && was.attributes) || {}), ...(attributes || {}) } });
+      for (const c of conns) for (const [sid, sub] of c.subs) if (sub.type === "state") c.event(sid, { event_type: "state_changed", data: { entity_id, new_state: peopleList.get(entity_id) || null } });
       res.writeHead(200, { "content-type": "application/json" });
       res.end("{}");
     });

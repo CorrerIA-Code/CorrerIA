@@ -15,209 +15,209 @@ from services import investment_offers, promotions, savings_tips
 
 # O relatório de benefícios e oportunidades, na página e no PDF: os benefícios com o que resta, as milhas e o Para ganhar mais; as taxas do
 # Tesouro e dos bancos, as assinaturas em promoção e as dicas de economia.
-MOSTRAR_OB = {"tudo": "Tudo", "beneficios": "Benefícios", "oportunidades": "Oportunidades"}
+SHOW_OB = {"tudo": "Tudo", "beneficios": "Benefícios", "oportunidades": "Oportunidades"}
 SUB_OB = {"tudo": "", "beneficios": "Só os benefícios · ", "oportunidades": "Só as oportunidades · "}
-NOME_GRUPO_OB = {"pos": "Pós-fixado", "pre": "Prefixado", "ipca": "IPCA+"}
-IC_GRUPO_OB = {"pos": "percent", "pre": "calendar", "ipca": "trend"}
-MAX_OFERTAS_OB = 12  # de cada família, as melhores
-MSG_SEM_META_OB = {"origem": "Diga de onde vem", "cartao": "A conta não tem esse cartão", "faturas": "Sem gastos nos últimos 3 meses"}
+GROUP_NAME_OB = {"pos": "Pós-fixado", "pre": "Prefixado", "ipca": "IPCA+"}
+IC_GROUP_OB = {"pos": "percent", "pre": "calendar", "ipca": "trend"}
+MAX_OFFERS_OB = 12  # de cada família, as melhores
+MSG_NO_GOAL_OB = {"origem": "Diga de onde vem", "cartao": "A conta não tem esse cartão", "faturas": "Sem gastos nos últimos 3 meses"}
 
 
-def nome_relatorio_ob(mostrar):
+def report_name_ob(show):
     """oportunidades-AAAA-MM-DD.pdf (tudo) ou com -beneficios / -oportunidades; outra coisa no pedido vale como tudo."""
-    return f"oportunidades-{date.today().isoformat()}" + (f"-{mostrar}" if mostrar in ("beneficios", "oportunidades") else "") + ".pdf"
+    return f"oportunidades-{date.today().isoformat()}" + (f"-{show}" if show in ("beneficios", "oportunidades") else "") + ".pdf"
 
 
-def insumos_ob(d):
+def opportunity_inputs(d):
     """O que o relatório lê fora do gerencia.json, como a tela: as oportunidades de investimento de agora, avaliadas, o
     dia das taxas do Tesouro, as assinaturas em promoção e as dicas de economia (essas duas, só com a IA ligada)."""
-    c = investment_offers.oport_ler()
-    ia = usage.ia_ligada(d)
-    return {"avaliadas": rate_opportunities.avaliar(investment_offers.oport_todas(d, c), d) if investment_offers.oport_on(d) else [], "tesouro_dia": str((c.get("tesouro") or {}).get("dia") or ""),
-            "promos": (promotions.promos_estado(d, disparar=False).get("promocoes") or []) if promotions.promos_on(d) else [],
-            "dicas": savings_tips.dicas_que_valem(d) if ia and d["ajustes"].get("dicas") is not False else [], "ia": ia}
+    c = investment_offers.oport_read()
+    ia = usage.is_ai_enabled(d)
+    return {"avaliadas": rate_opportunities.rate(investment_offers.oport_all(d, c), d) if investment_offers.oport_on(d) else [], "tesouro_dia": str((c.get("tesouro") or {}).get("dia") or ""),
+            "promos": (promotions.promos_state(d, fire=False).get("promocoes") or []) if promotions.promos_on(d) else [],
+            "dicas": savings_tips.valid_tips(d) if ia and d["ajustes"].get("dicas") is not False else [], "ia": ia}
 
 
-def _data_br(s):
+def _br_date(s):
     x = calc.parse_data(s)
     return x.strftime("%d/%m/%Y") if x else ""
 
 
-def _qtd_ben(b, v):
-    """10 · R$ 50 · US$ 12,50: o que um benefício tem (o qtdBen da tela)."""
+def _qty_ben(b, v):
+    """10 · R$ 50 · US$ 12,50: o que um benefício tem (o qty_ben da tela)."""
     if b.get("tipo") == "saldo":
         t = calc.fmt_num(v, 2)
         return f"{'US$' if b.get('moeda') == 'USD' else 'R$'} {t[:-3] if t.endswith(',00') else t}"
     return calc.fmt_num(v, 0)
 
 
-def _nome_milhas(b):
+def _miles_name(b):
     return str(b.get("nome") or "Milhas") + (f" · {b['pessoa']}" if b.get("pessoa") else "")
 
 
-def _cond_meta(m, p, mil):
-    """Como se ganha (o condMeta da tela)."""
+def _cond_goal(m, p, thousand):
+    """Como se ganha (o cond_goal da tela)."""
     if m.get("tipo") == "investido":
-        cart = calc.nome_cartoes(m.get("cartoes")) if m.get("cartoes") else ""
+        cart = calc.card_names(m.get("cartoes")) if m.get("cartoes") else ""
         return f"com {calc.fmt_brl(p['pede'], 0)} investidos" + (f" · {cart}" if cart else "")
     if m.get("tipo") == "gasto":
-        return f"gastando {calc.fmt_brl(p['pede'], 0)} por mês {calc.no_cartoes(m.get('cartoes'))}".strip()
+        return f"gastando {calc.fmt_brl(p['pede'], 0)} por mês {calc.on_cards(m.get('cartoes'))}".strip()
     if m.get("tipo") == "milhas":
-        pr = calc.milhas_de(mil, None)["proximo"] if mil else None
+        pr = calc.miles_of(thousand, None)["proximo"] if thousand else None
         return f"com {calc.fmt_num(p['pede'], 0)} {pr['unidade'] if pr else 'milhas'} qualificáveis"
     return f"{(str(m.get('plano') or '') + ' ').lstrip()}por {calc.fmt_brl(p['pede'])} por mês"
 
 
-def dados_relatorio_ob(d, mostrar="tudo", agora=None, insumos=None):
-    """O que vai no relatório. mostrar: tudo, beneficios ou oportunidades. insumos: o que insumos_ob lê. Cada seção tem quatro colunas: o
+def ob_report_data(d, show="tudo", now=None, inputs_data=None):
+    """O que vai no relatório. mostrar: tudo, beneficios ou oportunidades. insumos: o que opportunity_inputs lê. Cada seção tem quatro colunas: o
     nome (com uma linha embaixo), duas no meio e o valor à direita; pct desenha a barra (o que já foi usado, o que já tem)."""
-    mostrar = mostrar if mostrar in MOSTRAR_OB else "tudo"
-    agora = agora or datetime.now()
-    hoje = agora.date()
-    ins = insumos if insumos is not None else insumos_ob(d)
-    ben, opo = mostrar in ("tudo", "beneficios"), mostrar in ("tudo", "oportunidades")
-    secoes, resumo, notas, conta = [], [], [], []  # notas: (os cartões dela, a frase)
+    show = show if show in SHOW_OB else "tudo"
+    now = now or datetime.now()
+    today = now.date()
+    ins = inputs_data if inputs_data is not None else opportunity_inputs(d)
+    ben, opo = show in ("tudo", "beneficios"), show in ("tudo", "oportunidades")
+    sections, summary, notes_list, account = [], [], [], []  # notas: (os cartões dela, a frase)
     bs = [b for b in d.get("beneficios") or [] if isinstance(b, dict)]
-    mil = [b for b in bs if b.get("tipo") == "milhas"]
+    thousand = [b for b in bs if b.get("tipo") == "milhas"]
     if ben:
-        def encerrado(b):
-            return calc.ciclo_beneficio(b, hoje)["vencido"] or (bool(b.get("origem")) and not calc.origem_beneficio(b, d, hoje)["ativa"])
-        valendo = [b for b in bs if b.get("tipo") != "milhas" and not encerrado(b)]
-        fora = sum(1 for b in bs if b.get("tipo") != "milhas" and encerrado(b))
-        linhas, saldo = [], 0.0
-        for b in valendo:
-            c, o = calc.ciclo_beneficio(b, hoje), calc.origem_beneficio(b, d, hoje)
+        def ended(b):
+            return calc.benefit_cycle(b, today)["vencido"] or (bool(b.get("origem")) and not calc.source_of_benefit(b, d, today)["ativa"])
+        counting = [b for b in bs if b.get("tipo") != "milhas" and not ended(b)]
+        outside = sum(1 for b in bs if b.get("tipo") != "milhas" and ended(b))
+        rows, balance = [], 0.0
+        for b in counting:
+            c, o = calc.benefit_cycle(b, today), calc.source_of_benefit(b, d, today)
             total = calc.num(b.get("total"))
-            conta_b = c["restante"] is not None
-            quando = (f"renova em {_data_br(c['fim'])}" if c.get("fim")
-                      else f"vale até {_data_br(c['ate'])}" if c.get("ate") else "")
-            per = " ".join(x for x in (_qtd_ben(b, total), calc.por_tempo(calc.renova_txt(b))) if x) if conta_b else "Vantagem"
+            account_b = c["restante"] is not None
+            when = (f"renova em {_br_date(c['fim'])}" if c.get("fim")
+                      else f"vale até {_br_date(c['ate'])}" if c.get("ate") else "")
+            per = " ".join(x for x in (_qty_ben(b, total), calc.by_time(calc.renewal_txt(b))) if x) if account_b else "Vantagem"
             if b.get("tipo") == "saldo" and b.get("moeda", "BRL") != "USD":
-                saldo += c["restante"] or 0
-            linhas.append({"nome": str(b.get("nome") or ""), "sub": " ".join(str(b.get("descricao") or "").split())[:160],
-                           "c1": o["nome"] or "Sem origem", "c2": " · ".join(x for x in (per, quando) if x),
-                           "valor": ("restam " + _qtd_ben(b, c["restante"]) if c["restante"] > 0 else "acabou") if conta_b else "Vantagem",
-                           "valor_sub": f"de {_qtd_ben(b, total)}" if conta_b else "",
-                           "pct": min(100.0, c["usado"] / total * 100) if conta_b and total > 0 else None, "_o": o["nome"] or "~"})
-        linhas.sort(key=lambda l: (calc._sem_acento(l.pop("_o")), calc._sem_acento(l["nome"])))
-        if linhas:
-            secoes.append({"id": "beneficios", "titulo": "Benefícios", "ic": "gift", "total": str(len(linhas)),
-                           "colunas": ["Benefício", "De onde", "Período", "O que resta"], "linhas": linhas})
-        if valendo:
-            resumo.append(("Benefícios", str(len(valendo))))
-            conta.append(f"{len(valendo)} {'benefício' if len(valendo) == 1 else 'benefícios'}")
-        if saldo > 0:
-            resumo.append(("Saldo para usar", calc.fmt_brl(saldo)))
-        if fora:
-            notas.append((("o_resumo", "beneficios"), f"{fora} {'benefício encerrado ficou' if fora == 1 else 'benefícios encerrados ficaram'} de fora: {'vencido' if fora == 1 else 'vencidos'}, de um fixo que acabou ou de uma conta que saiu."))
-        if linhas:
-            notas.append((("beneficios",), "Benefícios: o que resta no período de agora; a barra mostra o que já foi usado."))
-        if mil:
-            lm, soma = [], 0
-            for b in mil:
-                m = calc.milhas_de(b, hoje)
-                soma += m["saldo"]
+                balance += c["restante"] or 0
+            rows.append({"nome": str(b.get("nome") or ""), "sub": " ".join(str(b.get("descricao") or "").split())[:160],
+                           "c1": o["nome"] or "Sem origem", "c2": " · ".join(x for x in (per, when) if x),
+                           "valor": ("restam " + _qty_ben(b, c["restante"]) if c["restante"] > 0 else "acabou") if account_b else "Vantagem",
+                           "valor_sub": f"de {_qty_ben(b, total)}" if account_b else "",
+                           "pct": min(100.0, c["usado"] / total * 100) if account_b and total > 0 else None, "_o": o["nome"] or "~"})
+        rows.sort(key=lambda l: (calc._strip_accent(l.pop("_o")), calc._strip_accent(l["nome"])))
+        if rows:
+            sections.append({"id": "beneficios", "titulo": "Benefícios", "ic": "gift", "total": str(len(rows)),
+                           "colunas": ["Benefício", "De onde", "Período", "O que resta"], "linhas": rows})
+        if counting:
+            summary.append(("Benefícios", str(len(counting))))
+            account.append(f"{len(counting)} {'benefício' if len(counting) == 1 else 'benefícios'}")
+        if balance > 0:
+            summary.append(("Saldo para usar", calc.fmt_brl(balance)))
+        if outside:
+            notes_list.append((("o_resumo", "beneficios"), f"{outside} {'benefício encerrado ficou' if outside == 1 else 'benefícios encerrados ficaram'} de fora: {'vencido' if outside == 1 else 'vencidos'}, de um fixo que acabou ou de uma conta que saiu."))
+        if rows:
+            notes_list.append((("beneficios",), "Benefícios: o que resta no período de agora; a barra mostra o que já foi usado."))
+        if thousand:
+            lm, grand_total = [], 0
+            for b in thousand:
+                m = calc.miles_of(b, today)
+                grand_total += m["saldo"]
                 pr = m["proximo"]
-                lm.append({"nome": _nome_milhas(b), "sub": (f"{pr['nivel']}: já dá" if pr["ja"] else f"{pr['nivel']}: faltam {calc.fmt_num(pr['falta'], 0)} {pr['unidade']}") if pr else "",
+                lm.append({"nome": _miles_name(b), "sub": (f"{pr['nivel']}: já dá" if pr["ja"] else f"{pr['nivel']}: faltam {calc.fmt_num(pr['falta'], 0)} {pr['unidade']}") if pr else "",
                            "c1": str(b.get("nivel") or "") or "—",
-                           "c2": f"{calc.fmt_num(m['vence']['qtd'], 0)} em {_data_br(m['vence']['data'])}" if m["vence"] else "—",
+                           "c2": f"{calc.fmt_num(m['vence']['qtd'], 0)} em {_br_date(m['vence']['data'])}" if m["vence"] else "—",
                            "valor": calc.fmt_num(m["saldo"], 0), "valor_sub": "milhas", "pct": pr["pct"] if pr else None})
-            secoes.append({"id": "milhas", "titulo": "Milhas", "ic": "plane", "total": f"{calc.fmt_num(soma, 0)} milhas",
+            sections.append({"id": "milhas", "titulo": "Milhas", "ic": "plane", "total": f"{calc.fmt_num(grand_total, 0)} milhas",
                            "colunas": ["Programa", "Nível", "Vencem", "Saldo"], "linhas": lm})
-            resumo.append(("Milhas", calc.fmt_num(soma, 0)))
-            conta.append(f"{len(mil)} {'programa' if len(mil) == 1 else 'programas'} de milhas")
-        metas = [m for m in d.get("metas") or [] if isinstance(m, dict)] + calc.metas_conta(d) + calc.metas_milhas(d, hoje)
-        if metas:
-            por_id = {b.get("id"): b for b in mil}
-            ps = [(m, calc.progresso_meta(m, d, hoje)) for m in metas]
+            summary.append(("Milhas", calc.fmt_num(grand_total, 0)))
+            account.append(f"{len(thousand)} {'programa' if len(thousand) == 1 else 'programas'} de milhas")
+        goals = [m for m in d.get("metas") or [] if isinstance(m, dict)] + calc.goals_account(d) + calc.miles_goals(d, today)
+        if goals:
+            by_id = {b.get("id"): b for b in thousand}
+            ps = [(m, calc.goal_progress(m, d, today)) for m in goals]
             ps.sort(key=lambda x: (2 if x[1]["ja"] else 1 if x[1]["sem"] else 0, -(x[1]["pct"] or 0), x[1]["falta"] or 0))
             lt = []
             for m, p in ps:
-                mb = por_id.get(m.get("milhas")) if m.get("tipo") == "milhas" else None
-                pede_milhas = m.get("tipo") == "milhas"
-                tem = (f"tem {calc.fmt_num(p['tem'] or 0, 0)}" if pede_milhas else f"média {calc.fmt_brl(p['tem'] or 0, 0)}" if m.get("tipo") == "gasto"
+                mb = by_id.get(m.get("milhas")) if m.get("tipo") == "milhas" else None
+                asks_miles = m.get("tipo") == "milhas"
+                has = (f"tem {calc.fmt_num(p['tem'] or 0, 0)}" if asks_miles else f"média {calc.fmt_brl(p['tem'] or 0, 0)}" if m.get("tipo") == "gasto"
                        else "" if m.get("tipo") == "plano" else f"tem {calc.fmt_brl(p['tem'] or 0, 0)}")
-                valor = ("Sem como saber" if p["sem"] else "Já dá" if p["ja"]
+                value = ("Sem como saber" if p["sem"] else "Já dá" if p["ja"]
                          else f"+{calc.fmt_brl(p['falta'])} por mês" if m.get("tipo") == "plano"
-                         else f"faltam {calc.fmt_num(p['falta'], 0)}" if pede_milhas else f"faltam {calc.fmt_brl(p['falta'], 0)}")
-                lt.append({"nome": ("Nível " if m.get("nivel") or pede_milhas else "") + str(m.get("ganha") or ""), "sub": _cond_meta(m, p, mb),
-                           "c1": _nome_milhas(mb) if mb else calc.origem_beneficio(m, d, hoje)["nome"] or "Sem origem",
-                           "c2": "", "valor": valor, "valor_sub": MSG_SEM_META_OB.get(p["sem"], "") if p["sem"] else tem,
+                         else f"faltam {calc.fmt_num(p['falta'], 0)}" if asks_miles else f"faltam {calc.fmt_brl(p['falta'], 0)}")
+                lt.append({"nome": ("Nível " if m.get("nivel") or asks_miles else "") + str(m.get("ganha") or ""), "sub": _cond_goal(m, p, mb),
+                           "c1": _miles_name(mb) if mb else calc.source_of_benefit(m, d, today)["nome"] or "Sem origem",
+                           "c2": "", "valor": value, "valor_sub": MSG_NO_GOAL_OB.get(p["sem"], "") if p["sem"] else has,
                            "pct": p["pct"] if p["tem"] is not None and m.get("tipo") != "plano" and not p["sem"] else None, "ja": bool(p["ja"])})
-            ja = sum(1 for _, p in ps if p["ja"])
-            secoes.append({"id": "metas", "titulo": "Para ganhar mais", "ic": "trend", "total": f"{ja} de {len(ps)} já dão" if ja else str(len(ps)),
+            already = sum(1 for _, p in ps if p["ja"])
+            sections.append({"id": "metas", "titulo": "Para ganhar mais", "ic": "trend", "total": f"{already} de {len(ps)} já dão" if already else str(len(ps)),
                            "colunas": ["O que ganha", "De onde", "", "Situação"], "linhas": lt})
-            resumo.append(("Metas que já dão", f"{ja} de {len(ps)}"))
-            conta.append(f"{len(ps)} {'meta' if len(ps) == 1 else 'metas'}")
+            summary.append(("Metas que já dão", f"{already} de {len(ps)}"))
+            account.append(f"{len(ps)} {'meta' if len(ps) == 1 else 'metas'}")
     if opo:
         ind, aj = d.get("indices") or {}, d.get("ajustes") or {}
-        simular = calc.num(aj.get("op_simular")) or 10000
+        simulate = calc.num(aj.get("op_simular")) or 10000
         av = ins.get("avaliadas") or []
-        passam = 0
+        they_pass = 0
         for g in ("pos", "pre", "ipca"):
-            lista = [x for x in av if x["eq"]["grupo"] == g][:MAX_OFERTAS_OB]
-            if not lista:
+            item_list = [x for x in av if x["eq"]["grupo"] == g][:MAX_OFFERS_OB]
+            if not item_list:
                 continue
             lo = []
-            for x in lista:
+            for x in item_list:
                 eq, m = x["eq"], x.get("meus")
-                onde = ("Tesouro Direto" if x.get("origem") == "tesouro" else f"{x.get('banco') or ''} · vista em {x.get('fonte') or ''}".strip(" ·")
+                where = ("Tesouro Direto" if x.get("origem") == "tesouro" else f"{x.get('banco') or ''} · vista em {x.get('fonte') or ''}".strip(" ·")
                         if x.get("origem") == "busca" else str(x.get("fonte") or ""))
-                extra = (f"como CDB de {rate_opportunities.valor_txt(g, eq['valor'])}" if investment_tax.is_special(x)
-                         else rate_opportunities.valor_txt("pos", eq["valor"]) if x.get("indexador") in ("selic_mais", "cdi_mais") else "")
-                ganho = calc.rende_um_ano(g, eq["valor"], simular, ind)
-                dif = ganho - calc.rende_um_ano(g, m["melhor"]["valor"], simular, ind) if m else 0
-                passa = x.get("passa")
-                passam += 1 if passa else 0
-                lo.append({"nome": str(x.get("nome") or ""), "sub": " · ".join(t for t in (onde, f"vence {_data_br(x['vencimento'])}" if x.get("vencimento") else "",
+                extra = (f"como CDB de {rate_opportunities.value_txt(g, eq['valor'])}" if investment_tax.is_special(x)
+                         else rate_opportunities.value_txt("pos", eq["valor"]) if x.get("indexador") in ("selic_mais", "cdi_mais") else "")
+                gain = calc.yields_in_a_year(g, eq["valor"], simulate, ind)
+                diff = gain - calc.yields_in_a_year(g, m["melhor"]["valor"], simulate, ind) if m else 0
+                passes = x.get("passa")
+                they_pass += 1 if passes else 0
+                lo.append({"nome": str(x.get("nome") or ""), "sub": " · ".join(t for t in (where, f"vence {_br_date(x['vencimento'])}" if x.get("vencimento") else "",
                                                                                      "liquidez diária" if x.get("origem") != "tesouro" and x.get("liquidez") == "diaria" else "",
                                                                                      str(x.get("condicao") or "")) if t),
-                           "c1": rate_opportunities.taxa_txt(x), "c2": extra, "valor": f"+{calc.fmt_brl(ganho, 0)}",
-                           "valor_sub": (f"{calc.fmt_brl(abs(dif), 0)} {'a mais' if dif > 0 else 'a menos'} que o seu melhor" if m and abs(dif) >= 1 else ""),
-                           "tag": ("No alvo" if passa == "alvo" else "Melhor que os seus" if passa == "meus" else ""), "pct": None})
+                           "c1": rate_opportunities.rate_txt(x), "c2": extra, "valor": f"+{calc.fmt_brl(gain, 0)}",
+                           "valor_sub": (f"{calc.fmt_brl(abs(diff), 0)} {'a mais' if diff > 0 else 'a menos'} que o seu melhor" if m and abs(diff) >= 1 else ""),
+                           "tag": ("No alvo" if passes == "alvo" else "Melhor que os seus" if passes == "meus" else ""), "pct": None})
             n = sum(1 for x in av if x["eq"]["grupo"] == g)
-            secoes.append({"id": g, "titulo": NOME_GRUPO_OB[g], "ic": IC_GRUPO_OB[g], "total": f"{n} {'oferta' if n == 1 else 'ofertas'}",
+            sections.append({"id": g, "titulo": GROUP_NAME_OB[g], "ic": IC_GROUP_OB[g], "total": f"{n} {'oferta' if n == 1 else 'ofertas'}",
                            "colunas": ["Oferta", "Taxa", "Equivale a", "Em 1 ano"], "linhas": lo})
         if av:
-            resumo.append(("Investimentos no alvo", str(passam)))
-            conta.append(f"{len(av)} {'oferta' if len(av) == 1 else 'ofertas'} de investimento")
-            notas.append((("pos", "pre", "ipca"), f"Em 1 ano: quanto {calc.fmt_brl(simular, 0)} rendem em um ano, já sem o imposto de renda, com as taxas de hoje "
+            summary.append(("Investimentos no alvo", str(they_pass)))
+            account.append(f"{len(av)} {'oferta' if len(av) == 1 else 'ofertas'} de investimento")
+            notes_list.append((("pos", "pre", "ipca"), f"Em 1 ano: quanto {calc.fmt_brl(simulate, 0)} rendem em um ano, já sem o imposto de renda, com as taxas de hoje "
                          f"(CDI {calc.fmt_pct(calc.num(ind.get('cdi')))}% a.a., IPCA {calc.fmt_pct(calc.num(ind.get('ipca')))}% em 12 meses)."
-                         + (f" Tesouro Direto: taxas de {_data_br(ins['tesouro_dia'])}." if ins.get("tesouro_dia") else "")
-                         + (f" De cada tipo, as {MAX_OFERTAS_OB} melhores." if any(sum(1 for x in av if x['eq']['grupo'] == g) > MAX_OFERTAS_OB for g in ("pos", "pre", "ipca")) else "")))
+                         + (f" Tesouro Direto: taxas de {_br_date(ins['tesouro_dia'])}." if ins.get("tesouro_dia") else "")
+                         + (f" De cada tipo, as {MAX_OFFERS_OB} melhores." if any(sum(1 for x in av if x['eq']['grupo'] == g) > MAX_OFFERS_OB for g in ("pos", "pre", "ipca")) else "")))
         promos = ins.get("promos") or []
         if promos:
             lp = []
             for x in promos:
-                meses = int(x.get("meses") or 0)
+                months = int(x.get("meses") or 0)
                 lp.append({"nome": str(x.get("nome") or ""), "sub": " · ".join(t for t in (str(x.get("plano") or ""), f"em {x['onde']}" if x.get("onde") else "",
-                                                                                     f"até {_data_br(x['ate'])}" if x.get("ate") else "") if t),
-                           "c1": f"por {meses} {'mês' if meses == 1 else 'meses'}" if meses else "—",
+                                                                                     f"até {_br_date(x['ate'])}" if x.get("ate") else "") if t),
+                           "c1": f"por {months} {'mês' if months == 1 else 'meses'}" if months else "—",
                            "c2": f"{calc.fmt_brl(x['normal'])} por mês" if x.get("normal") else "",
                            "valor": calc.fmt_brl(calc.num(x.get("preco"))), "valor_sub": "por mês", "pct": None})
-            secoes.append({"id": "promos", "titulo": "Assinaturas em promoção", "ic": "percent", "total": str(len(lp)),
+            sections.append({"id": "promos", "titulo": "Assinaturas em promoção", "ic": "percent", "total": str(len(lp)),
                            "colunas": ["Assinatura", "Por quanto tempo", "Depois", "Preço"], "linhas": lp})
-            resumo.append(("Promoções", str(len(lp))))
-            conta.append(f"{len(lp)} {'promoção' if len(lp) == 1 else 'promoções'}")
-        dicas = ins.get("dicas") or []
-        if dicas:
-            ld = [{"nome": str(x.get("nome") or ""), "sub": f"preço conferido em {_data_br(str(x['conferido'])[:10])}" if x.get("conferido") else "",
+            summary.append(("Promoções", str(len(lp))))
+            account.append(f"{len(lp)} {'promoção' if len(lp) == 1 else 'promoções'}")
+        tips = ins.get("dicas") or []
+        if tips:
+            ld = [{"nome": str(x.get("nome") or ""), "sub": f"preço conferido em {_br_date(str(x['conferido'])[:10])}" if x.get("conferido") else "",
                    "c1": f"{calc.fmt_brl(calc.num(x.get('valor')))} por mês", "c2": f"{calc.fmt_brl(calc.num(x.get('preco_anual')))} por ano",
-                   "valor": calc.fmt_brl(calc.num(x.get("real")), 0), "valor_sub": "por ano", "pct": None} for x in dicas]
-            soma = sum(calc.num(x.get("real")) for x in dicas)
-            secoes.append({"id": "dicas", "titulo": "Dicas de economia", "ic": "wallet", "total": f"{calc.fmt_brl(soma, 0)} por ano",
+                   "valor": calc.fmt_brl(calc.num(x.get("real")), 0), "valor_sub": "por ano", "pct": None} for x in tips]
+            grand_total = sum(calc.num(x.get("real")) for x in tips)
+            sections.append({"id": "dicas", "titulo": "Dicas de economia", "ic": "wallet", "total": f"{calc.fmt_brl(grand_total, 0)} por ano",
                            "colunas": ["Assinatura", "Paga hoje", "Plano anual", "Sobra"], "linhas": ld})
-            resumo.append(("Sobra com as dicas", f"{calc.fmt_brl(soma, 0)} por ano"))
-            notas.append((("dicas",), "Dicas de economia: pagar o plano anual; a sobra já desconta o que o dinheiro renderia guardado."))
+            summary.append(("Sobra com as dicas", f"{calc.fmt_brl(grand_total, 0)} por ano"))
+            notes_list.append((("dicas",), "Dicas de economia: pagar o plano anual; a sobra já desconta o que o dinheiro renderia guardado."))
         if not ins.get("ia"):
-            notas.append(((), "Com a IA desligada, ficam de fora as ofertas dos bancos, as assinaturas em promoção e as dicas de economia."))
-    vazio = {"tudo": "Nenhum benefício nem oportunidade. Cadastre em Mais › Benefícios.", "beneficios": "Nenhum benefício. Cadastre em Mais › Benefícios.",
-             "oportunidades": "Nenhuma oportunidade. Cadastre em Mais › Benefícios."}[mostrar]
-    rel = wealth.cartoes_rel(d, "ob", {*(["o_resumo"] if resumo else []), *(s["id"] for s in secoes)})
+            notes_list.append(((), "Com a IA desligada, ficam de fora as ofertas dos bancos, as assinaturas em promoção e as dicas de economia."))
+    empty = {"tudo": "Nenhum benefício nem oportunidade. Cadastre em Mais › Benefícios.", "beneficios": "Nenhum benefício. Cadastre em Mais › Benefícios.",
+             "oportunidades": "Nenhuma oportunidade. Cadastre em Mais › Benefícios."}[show]
+    rel = wealth.rel_cards(d, "ob", {*(["o_resumo"] if summary else []), *(s["id"] for s in sections)})
     # A nota sai com o cartão dela; com tudo escondido, nenhuma
-    notas = [n for de, n in notas if (not de or set(de) & set(rel["ordem"])) and (rel["ordem"] or not rel["cartoes"])]
-    return {"mostrar": mostrar, "gerado": agora.strftime("%d/%m/%Y às %H:%M"), "secoes": secoes, "resumo": resumo,
-            "notas": notas, "contagem": " · ".join(conta), **calc.cores(d["ajustes"]), "vazio": vazio, **rel}
+    notes_list = [n for src, n in notes_list if (not src or set(src) & set(rel["ordem"])) and (rel["ordem"] or not rel["cartoes"])]
+    return {"mostrar": show, "gerado": now.strftime("%d/%m/%Y às %H:%M"), "secoes": sections, "resumo": summary,
+            "notas": notes_list, "contagem": " · ".join(account), **calc.colors(d["ajustes"]), "vazio": empty, **rel}
 
 
 # o que só este relatório tem: a barra embaixo do nome, a etiqueta do que passa e, no celular, a 3ª coluna embaixo do nome
@@ -229,66 +229,66 @@ tr.ja td:first-child{opacity:.75}
 @media (max-width:600px){.ob .c1,.ob .c2{display:none}}"""
 
 
-def _parte_ob(r, e):
+def _part_ob(r, e):
     """Os números, as seções, as notas e a marca: o mesmo na página e na tela do app. No celular, as duas colunas do meio vão
     para a linha embaixo do nome (.bm): fica o nome e o valor."""
-    por = {"o_resumo": "".join(common.quadro_resumo(n, v) for n, v in r["resumo"])}
+    by = {"o_resumo": "".join(common.board_summary(n, v) for n, v in r["resumo"])}
     for s in r["secoes"]:
-        tem3 = any(l["c2"] for l in s["linhas"])
-        def meio(l):
+        has3 = any(l["c2"] for l in s["linhas"])
+        def middle(l):
             t = " · ".join(x for x in (l["c1"], l["c2"]) if x and x != "—")
             return f'<span class=bm>{" · " if l["sub"] and t else ""}{e(t)}</span>' if t else ""
-        linhas = "".join(
+        rows = "".join(
             '<tr{}><td>{}{}{}</td><td class=c1>{}</td>{}<td class=n>{}{}{}</td></tr>'.format(
                 ' class=ja' if l.get("ja") else "", e(l["nome"]),
-                f'<small>{e(l["sub"])}{meio(l)}</small>' if l["sub"] or meio(l) else "",
+                f'<small>{e(l["sub"])}{middle(l)}</small>' if l["sub"] or middle(l) else "",
                 f'<span class=obar aria-hidden=true><i style="width:{max(0.0, min(100.0, l["pct"])):.1f}%"></i></span>' if l.get("pct") is not None else "",
-                e(l["c1"]), f"<td class=c2>{e(l['c2'])}</td>" if tem3 else "", e(l["valor"]),
+                e(l["c1"]), f"<td class=c2>{e(l['c2'])}</td>" if has3 else "", e(l["valor"]),
                 f'<small>{e(l["valor_sub"])}</small>' if l["valor_sub"] else "",
                 f'<span class=otag>{e(l["tag"])}</span>' if l.get("tag") else "")
             for l in s["linhas"])
-        cab = f"<th>{e(s['colunas'][0])}</th><th class=c1>{e(s['colunas'][1])}</th>" + (f"<th class=c2>{e(s['colunas'][2])}</th>" if tem3 else "")
-        por[s["id"]] = (f"<section><h2><span><span class=hic>{common.svg_rel(s['ic'])}</span>{e(s['titulo'])}</span><b>{e(s['total'])}</b></h2>"
-                        f"<table class=ob><thead><tr>{cab}<th class=n>{e(s['colunas'][3])}</th></tr></thead><tbody>{linhas}</tbody></table></section>")
-    corpo = wealth.cartoes_html(r, por, grade=False)
+        hdr = f"<th>{e(s['colunas'][0])}</th><th class=c1>{e(s['colunas'][1])}</th>" + (f"<th class=c2>{e(s['colunas'][2])}</th>" if has3 else "")
+        by[s["id"]] = (f"<section><h2><span><span class=hic>{common.svg_rel(s['ic'])}</span>{e(s['titulo'])}</span><b>{e(s['total'])}</b></h2>"
+                        f"<table class=ob><thead><tr>{hdr}<th class=n>{e(s['colunas'][3])}</th></tr></thead><tbody>{rows}</tbody></table></section>")
+    body = wealth.cards_html(r, by, grid=False)
     if not r["secoes"] and (r["ordem"] or not r["cartoes"]):
-        corpo += f'\n<p class="vazio">{e(r["vazio"])}</p>'
-    notas = "".join(f"<p>{e(n)}</p>" for n in r["notas"])
-    return corpo + (f'\n<div class="notas">{notas}</div>' if notas else "") + f"\n{common.MARCA}"
+        body += f'\n<p class="vazio">{e(r["vazio"])}</p>'
+    notes_list = "".join(f"<p>{e(n)}</p>" for n in r["notas"])
+    return body + (f'\n<div class="notas">{notes_list}</div>' if notes_list else "") + f"\n{common.BRAND}"
 
 
-@common.valor_junto
-def gerar_relatorio_ob(d, tema=None, mostrar="tudo", parte=False, insumos=None):
-    """O Relatório de oportunidades e benefícios em HTML (como o gerar_relatorio): a página para ver, ou a parte que vai
+@common.value_together
+def generate_ob_report(d, theme_name=None, show="tudo", part=False, inputs_data=None):
+    """O Relatório de oportunidades e benefícios em HTML (como o generate_report): a página para ver, ou a parte que vai
     dentro da tela do app (parte), com as escolhas em data-escolhas."""
-    tema = tema if tema in ("claro", "escuro") else d["ajustes"].get("tema") if d["ajustes"].get("tema") in ("claro", "escuro") else None
-    r = dados_relatorio_ob(d, mostrar, insumos=insumos)
+    theme_name = theme_name if theme_name in ("claro", "escuro") else d["ajustes"].get("tema") if d["ajustes"].get("tema") in ("claro", "escuro") else None
+    r = ob_report_data(d, show, inputs_data=inputs_data)
     e = html.escape
-    q_tema = f"&tema={tema}" if tema else ""
-    cabecalho = (f'<header class="cab">{common.ICONE_SVG}<div><div class="app"><span class="wm">Gerenc<b>IA</b></span> · finanças</div>'
+    q_theme = f"&tema={theme_name}" if theme_name else ""
+    header = (f'<header class="cab">{common.SVG_ICON}<div><div class="app"><span class="wm">Gerenc<b>IA</b></span> · finanças</div>'
                  f'<h1>Relatório</h1><p>{SUB_OB[r["mostrar"]]}{e(r["contagem"]) + " · " if r["contagem"] else ""}{r["gerado"]}</p></div></header>')
-    claro = f"--at:{r['cor_letra']};" "--bg:var(--ha-bg-light,#fafafa);--card:var(--ha-card-light,#fff);--fg:#141a22;--mut:#5b6573;--linha:#e3e7ec;--linha2:#eef1f4;--borda:#d6dbe2;--seg:#e9edf1"
-    escuro = "--at:var(--a);--bg:var(--ha-bg-dark,#111111);--card:var(--ha-card-dark,#1c1c1c);--fg:#e8edf3;--mut:#9aa6b4;--linha:#2a3340;--linha2:#1f2732;--borda:#334051;--seg:#0b0f14"
-    corpo = cabecalho + "\n" + _parte_ob(r, e)
-    if parte:
-        escolhas = {"mostrar": r["mostrar"], "pdf": nome_relatorio_ob(r["mostrar"]), "cartoes": r["cartoes"]}
-        return (f'<style>:host{{display:block;--a:{r["cor"]};{escuro if tema == "escuro" else claro};color:var(--fg);'
+    light = f"--at:{r['cor_letra']};" "--bg:var(--ha-bg-light,#fafafa);--card:var(--ha-card-light,#fff);--fg:#141a22;--mut:#5b6573;--linha:#e3e7ec;--linha2:#eef1f4;--borda:#d6dbe2;--seg:#e9edf1"
+    dark_tone = "--at:var(--a);--bg:var(--ha-bg-dark,#111111);--card:var(--ha-card-dark,#1c1c1c);--fg:#e8edf3;--mut:#9aa6b4;--linha:#2a3340;--linha2:#1f2732;--borda:#334051;--seg:#0b0f14"
+    body = header + "\n" + _part_ob(r, e)
+    if part:
+        choices = {"mostrar": r["mostrar"], "pdf": report_name_ob(r["mostrar"]), "cartoes": r["cartoes"]}
+        return (f'<style>:host{{display:block;--a:{r["cor"]};{dark_tone if theme_name == "escuro" else light};color:var(--fg);'
                 f'font:15px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}}\n*{{box-sizing:border-box}}\n'
-                f'{wealth.CSS_RELATORIO}\n{CSS_OB}</style><div class="relatorio" data-escolhas="{e(json.dumps(escolhas, ensure_ascii=False))}">'
-                f'{corpo}\n</div>').encode("utf-8")
-    filtro = "".join(f'<a href="relatorio-oportunidades?mostrar={k}{q_tema}" onclick="location.replace(this.href);return false"'
-                     f'{" class=on aria-current=page" if k == r["mostrar"] else ""}>{n}</a>' for k, n in MOSTRAR_OB.items())
-    script_tema = "" if tema else """<script>try{var h=parent!==window?parent.document.querySelector('home-assistant'):null,m=h&&h.hass&&h.hass.themes?h.hass.themes.darkMode:null;
+                f'{wealth.CSS_REPORT}\n{CSS_OB}</style><div class="relatorio" data-escolhas="{e(json.dumps(choices, ensure_ascii=False))}">'
+                f'{body}\n</div>').encode("utf-8")
+    filter_sel = "".join(f'<a href="relatorio-oportunidades?mostrar={k}{q_theme}" onclick="location.replace(this.href);return false"'
+                     f'{" class=on aria-current=page" if k == r["mostrar"] else ""}>{n}</a>' for k, n in SHOW_OB.items())
+    theme_script = "" if theme_name else """<script>try{var h=parent!==window?parent.document.querySelector('home-assistant'):null,m=h&&h.hass&&h.hass.themes?h.hass.themes.darkMode:null;
 if(typeof m==='boolean')document.documentElement.setAttribute('data-theme',m?'dark':'light')}catch(e){}</script>"""
-    attr_tema = {"claro": ' data-theme="light"', "escuro": ' data-theme="dark"'}.get(tema, "")
-    return f"""<!doctype html><html lang="pt-BR"{attr_tema}><head><meta charset="utf-8">
+    theme_attr = {"claro": ' data-theme="light"', "escuro": ' data-theme="dark"'}.get(theme_name, "")
+    return f"""<!doctype html><html lang="pt-BR"{theme_attr}><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Relatório · GerencIA</title>{script_tema}<script src="ha-theme.js"></script>
+<title>Relatório · GerencIA</title>{theme_script}<script src="ha-theme.js"></script>
 <style>
-:root{{--a:{r['cor']};{claro};color-scheme:light}}
-:root[data-theme="dark"]{{{escuro};color-scheme:dark}}
-@media (prefers-color-scheme:dark){{:root:not([data-theme="light"]){{{escuro};color-scheme:dark}}}}
+:root{{--a:{r['cor']};{light};color-scheme:light}}
+:root[data-theme="dark"]{{{dark_tone};color-scheme:dark}}
+@media (prefers-color-scheme:dark){{:root:not([data-theme="light"]){{{dark_tone};color-scheme:dark}}}}
 @font-face{{font-family:Barlow;font-weight:400;src:url(fonts/barlow-400.woff2) format("woff2")}}
 @font-face{{font-family:Barlow;font-weight:600;src:url(fonts/barlow-600.woff2) format("woff2")}}
 @font-face{{font-family:"Barlow Condensed";font-weight:700;src:url(fonts/barlow-condensed-700.woff2) format("woff2")}}
@@ -302,143 +302,143 @@ main{{max-width:860px;margin:0 auto}}
 .barra{{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}}
 .barra a{{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font:inherit;font-size:14px;font-weight:600;padding:8px 10px;border-radius:12px;border:1px solid var(--borda);background:var(--card);color:var(--fg);text-decoration:none}}
 .barra a.pri{{background:var(--a);border-color:transparent;color:#0b0f14}}
-{wealth.CSS_RELATORIO}
+{wealth.CSS_REPORT}
 {CSS_OB}
-@media print{{:root,:root[data-theme],:root:not([data-theme="light"]){{{claro};--bg:#fff;color-scheme:light}} .barra,.filtro{{display:none}} body{{padding:0}} section,.marca{{break-inside:avoid-page}} .cab,section,.resumo div{{border-color:#d6dbe2}} .raio{{box-shadow:none}}}}
+@media print{{:root,:root[data-theme],:root:not([data-theme="light"]){{{light};--bg:#fff;color-scheme:light}} .barra,.filtro{{display:none}} body{{padding:0}} section,.marca{{break-inside:avoid-page}} .cab,section,.resumo div{{border-color:#d6dbe2}} .raio{{box-shadow:none}}}}
 </style></head><body><main>
-<nav class="filtro" aria-label="Mostrar">{filtro}</nav>
-<div class="barra"><a href="./" onclick="if(history.length>1){{history.back();return false}}">{common.svg_rel("back")}<span>Voltar</span></a><a class="pri" href="relatorio-oportunidades.pdf?mostrar={r['mostrar']}" download="{nome_relatorio_ob(r['mostrar'])}" onclick="{common.BAIXAR}">{common.svg_rel("download")}<span>Baixar PDF</span></a></div>
-{corpo}
+<nav class="filtro" aria-label="Mostrar">{filter_sel}</nav>
+<div class="barra"><a href="./" onclick="if(history.length>1){{history.back();return false}}">{common.svg_rel("back")}<span>Voltar</span></a><a class="pri" href="relatorio-oportunidades.pdf?mostrar={r['mostrar']}" download="{report_name_ob(r['mostrar'])}" onclick="{common.DOWNLOAD}">{common.svg_rel("download")}<span>Baixar PDF</span></a></div>
+{body}
 </main></body></html>""".encode("utf-8")
 
 
-def gerar_relatorio_ob_pdf(d, mostrar="tudo", insumos=None):
+def generate_ob_report_pdf(d, show="tudo", inputs_data=None):
     """O mesmo relatório em PDF (A4 deitada, sempre claro): o cabeçalho dos relatórios, os números, cada seção numa
     tabela de quatro colunas (com a barra do que já foi usado ou do que já tem) e, no pé de cada página, a marca."""
-    r = dados_relatorio_ob(d, mostrar, insumos=insumos)
-    doc = pdf.Documento("Relatório · GerencIA", deitada=True)
-    TXT, MUT, LIN, LIN2 = common.PDF_TXT, common.PDF_MUT, common.PDF_LIN, common.PDF_LIN2
-    COR, LETRA = pdf.cor_rgb(r["cor"]), pdf.cor_rgb(r["cor_letra"])
+    r = ob_report_data(d, show, inputs_data=inputs_data)
+    doc = pdf.Document("Relatório · GerencIA", horizontal=True)
+    TXT, MUT, LIN, LIN2 = common.PDF_TXT, common.PDF_MUTED, common.PDF_LIN, common.PDF_LIN2
+    COLOR, FONT = pdf.rgb_color(r["cor"]), pdf.rgb_color(r["cor_letra"])
 
-    def tom(a):
-        return tuple(1 - a * (1 - c) for c in COR)
+    def hue(a):
+        return tuple(1 - a * (1 - c) for c in COLOR)
 
-    M, W, FIM = 36, doc.largura_pagina - 72, doc.altura_pagina - 62
+    M, W, END = 36, doc.page_width - 72, doc.page_height - 62
     DIR = M + W
     COLS = [(M + 6, 262), (M + 278, 150), (M + 438, 196)]  # o nome, a 2ª e a 3ª coluna: (x, largura)
     y = [0]
 
-    def topo(continua=None):
+    def top(continues=None):
         with doc.artifact():
-            doc.texto(M, 42, "Relatório · GerencIA", 9, False, MUT)
-            if continua:
-                doc.texto(M, 68, continua + " (continuação)", 11, True, MUT)
+            doc.text(M, 42, "Relatório · GerencIA", 9, False, MUT)
+            if continues:
+                doc.text(M, 68, continues + " (continuação)", 11, True, MUT)
         y[0] = 68
-        if continua:
+        if continues:
             y[0] += 18
 
-    def cabeca(s):
-        doc.retangulo(M, y[0] - 12, W, 19, fundo=(0.955, 0.962, 0.972), raio=3)
+    def head(s):
+        doc.rectangle(M, y[0] - 12, W, 19, background=(0.955, 0.962, 0.972), radius=3)
         with doc.tag("TR", cell="TH"):
             for (x, _), t in zip(COLS, s["colunas"][:3]):
-                doc.texto(x, y[0], t, 8, True, MUT)
-            doc.texto(DIR - 6, y[0], s["colunas"][3], 8, True, MUT, "direita")
+                doc.text(x, y[0], t, 8, True, MUT)
+            doc.text(DIR - 6, y[0], s["colunas"][3], 8, True, MUT, "direita")
         y[0] += 21
 
-    def cabe(altura, s=None):
-        if y[0] + altura > FIM:
-            doc.nova_pagina()
-            topo(s["titulo"] if s else None)
+    def fits(height, s=None):
+        if y[0] + height > END:
+            doc.add_new_page()
+            top(s["titulo"] if s else None)
             if s:
                 with doc.artifact():  # as colunas de novo são só para os olhos
-                    cabeca(s)
+                    head(s)
 
-    y[0] = common._pdf_cartao(doc, M, W, COR, LETRA, "Relatório", f"{SUB_OB[r['mostrar']]}{r['contagem'] + ' · ' if r['contagem'] else ''}{r['gerado']}")
-    notas = [t for n in r["notas"] for t in pdf.quebrar(n, W, 8)]
-    alto_notas = 12 + 11 * len(notas) if notas else 0
-    ultimo = r["ordem"][-1] if r["ordem"] else ""
+    y[0] = common._pdf_card(doc, M, W, COLOR, FONT, "Relatório", f"{SUB_OB[r['mostrar']]}{r['contagem'] + ' · ' if r['contagem'] else ''}{r['gerado']}")
+    notes_list = [t for n in r["notas"] for t in pdf.break_text(n, W, 8)]
+    notes_top = 12 + 11 * len(notes_list) if notes_list else 0
+    last = r["ordem"][-1] if r["ordem"] else ""
 
-    def numeros():
-        cabe(74 * math.ceil(len(r["resumo"]) / 4) + (alto_notas if ultimo == "o_resumo" else 0))
+    def numbers():
+        fits(74 * math.ceil(len(r["resumo"]) / 4) + (notes_top if last == "o_resumo" else 0))
         for i in range(0, len(r["resumo"]), 4):  # os números, até 4 por linha
-            linha = r["resumo"][i:i + 4]
-            larg = (W - 10 * 3) / 4
-            for k, (n, v) in enumerate(linha):
-                x = M + k * (larg + 10)
+            row = r["resumo"][i:i + 4]
+            wid = (W - 10 * 3) / 4
+            for k, (n, v) in enumerate(row):
+                x = M + k * (wid + 10)
                 if i == 0 and k == 0:
-                    doc.retangulo(x, y[0], larg, 62, borda=tom(0.45), fundo=tom(0.12), raio=8)
+                    doc.rectangle(x, y[0], wid, 62, border=hue(0.45), background=hue(0.12), radius=8)
                 else:
-                    doc.retangulo(x, y[0], larg, 62, borda=LIN, raio=8)
-                # O ícone da tela (o IC_RESUMO) num quadrado na cor do app, o nome ao lado
-                doc.icone_quadro(x + 12, y[0] + 9, 17, common.ICONES_REL[common.IC_RESUMO.get(n, "trend")], LETRA, tom(0.24 if i == 0 and k == 0 else 0.14))
+                    doc.rectangle(x, y[0], wid, 62, border=LIN, radius=8)
+                # O ícone da tela (o IC_SUMMARY) num quadrado na cor do app, o nome ao lado
+                doc.board_icon(x + 12, y[0] + 9, 17, common.REPORT_ICONS[common.IC_SUMMARY.get(n, "trend")], FONT, hue(0.24 if i == 0 and k == 0 else 0.14))
                 with doc.tag("P"):
-                    doc.texto(x + 35, y[0] + 21, pdf.cortar(n, larg - 47, 8.5), 8.5, False, MUT)
-                    doc.texto(x + 12, y[0] + 49, pdf.cortar(v, larg - 24, 15, True), 15, True, TXT)
+                    doc.text(x + 35, y[0] + 21, pdf.cut(n, wid - 47, 8.5), 8.5, False, MUT)
+                    doc.text(x + 12, y[0] + 49, pdf.cut(v, wid - 24, 15, True), 15, True, TXT)
             y[0] += 74
         y[0] += 14
 
-    def alto(s, k):  # a linha; a última do relatório vai com as notas (nem o nome da seção nem as notas sozinhos na folha)
+    def top_edge(s, k):  # a linha; a última do relatório vai com as notas (nem o nome da seção nem as notas sozinhos na folha)
         l = s["linhas"][k]
         return (26 + (10 if l["sub"] else 0) + (8 if l.get("pct") is not None else 0)
-                + (alto_notas if s["id"] == ultimo and k == len(s["linhas"]) - 1 else 0))
+                + (notes_top if s["id"] == last and k == len(s["linhas"]) - 1 else 0))
 
-    por = {s["id"]: s for s in r["secoes"]}
-    for i, cartao in enumerate(r["ordem"]):  # Na ordem da casa e sem os escondidos, como na tela
-        if cartao == "o_resumo":
+    by = {s["id"]: s for s in r["secoes"]}
+    for i, card in enumerate(r["ordem"]):  # Na ordem da casa e sem os escondidos, como na tela
+        if card == "o_resumo":
             y[0] -= 10 if i else 0
-            numeros()
+            numbers()
             continue
         y[0] += 0 if i else 14
-        s = por[cartao]
-        cabe(45 + (alto(s, 0) if s["linhas"] else 0))
-        doc.icone_quadro(M, y[0] - 13, 18, common.ICONES_REL.get(s["ic"], common.ICONES_REL["trend"]), LETRA, tom(0.14))  # O da tela
-        doc.texto(M + 25, y[0], s["titulo"], 12.5, True, TXT, tag="H2")
-        doc.texto(DIR, y[0], s["total"], 12.5, True, TXT, "direita")
+        s = by[card]
+        fits(45 + (top_edge(s, 0) if s["linhas"] else 0))
+        doc.board_icon(M, y[0] - 13, 18, common.REPORT_ICONS.get(s["ic"], common.REPORT_ICONS["trend"]), FONT, hue(0.14))  # O da tela
+        doc.text(M + 25, y[0], s["titulo"], 12.5, True, TXT, tag="H2")
+        doc.text(DIR, y[0], s["total"], 12.5, True, TXT, "direita")
         y[0] += 6
-        doc.linha(M, y[0], DIR, y[0], COR, 1.6)
+        doc.row(M, y[0], DIR, y[0], COLOR, 1.6)
         y[0] += 18
         doc.begin("Table")
-        cabeca(s)
+        head(s)
         for k, l in enumerate(s["linhas"]):
-            cabe(alto(s, k), s)
+            fits(top_edge(s, k), s)
             yy = y[0] + (11 if l["sub"] else 0)
             doc.begin("TR", "TD")
-            doc.texto(COLS[0][0], y[0], pdf.cortar(l["nome"], COLS[0][1], 9.5), 9.5, bool(l.get("tag")), TXT)
+            doc.text(COLS[0][0], y[0], pdf.cut(l["nome"], COLS[0][1], 9.5), 9.5, bool(l.get("tag")), TXT)
             if l["sub"]:
-                doc.texto(COLS[0][0], yy, pdf.cortar(l["sub"], COLS[0][1], 7.5), 7.5, False, MUT)
+                doc.text(COLS[0][0], yy, pdf.cut(l["sub"], COLS[0][1], 7.5), 7.5, False, MUT)
             doc.end()
             with doc.tag("TD"):
-                doc.texto(COLS[1][0], y[0], pdf.cortar(l["c1"], COLS[1][1], 9), 9, False, TXT)
+                doc.text(COLS[1][0], y[0], pdf.cut(l["c1"], COLS[1][1], 9), 9, False, TXT)
                 if l.get("tag"):  # No alvo, Melhor que os seus: embaixo da taxa
-                    doc.texto(COLS[1][0], y[0] + 11, pdf.cortar(l["tag"], COLS[1][1], 7.5, True), 7.5, True, LETRA)
-            doc.texto(COLS[2][0], y[0], pdf.cortar(l["c2"], COLS[2][1], 9), 9, False, TXT)
+                    doc.text(COLS[1][0], y[0] + 11, pdf.cut(l["tag"], COLS[1][1], 7.5, True), 7.5, True, FONT)
+            doc.text(COLS[2][0], y[0], pdf.cut(l["c2"], COLS[2][1], 9), 9, False, TXT)
             with doc.tag("TD"):
-                doc.texto(DIR - 6, y[0], pdf.cortar(l["valor"], 110, 9.5, True), 9.5, True, TXT, "direita")
+                doc.text(DIR - 6, y[0], pdf.cut(l["valor"], 110, 9.5, True), 9.5, True, TXT, "direita")
                 if l["valor_sub"]:
-                    doc.texto(DIR - 6, y[0] + 11, pdf.cortar(l["valor_sub"], 190, 7.5), 7.5, False, MUT, "direita")
+                    doc.text(DIR - 6, y[0] + 11, pdf.cut(l["valor_sub"], 190, 7.5), 7.5, False, MUT, "direita")
             doc.end()
             if l.get("pct") is not None:
                 yy += 7
-                doc.retangulo(COLS[0][0], yy, 180, 5, fundo=LIN2, raio=2.5)
+                doc.rectangle(COLS[0][0], yy, 180, 5, background=LIN2, radius=2.5)
                 p = max(0.0, min(100.0, l["pct"]))
                 if p > 0:
-                    doc.retangulo(COLS[0][0], yy, max(5, 180 * p / 100), 5, fundo=COR, raio=2.5)
+                    doc.rectangle(COLS[0][0], yy, max(5, 180 * p / 100), 5, background=COLOR, radius=2.5)
                 yy += 5
             y[0] = max(yy, y[0] + 11) + 4
-            doc.linha(M, y[0], DIR, y[0], LIN2, 0.5)
+            doc.row(M, y[0], DIR, y[0], LIN2, 0.5)
             y[0] += 13
         doc.end()
         y[0] += 12
     if not r["ordem"]:
         y[0] += 14
     if not r["secoes"] or not r["ordem"]:
-        doc.texto(M, y[0], wealth.SEM_CARTOES if r["cartoes"] and not r["ordem"] else r["vazio"], 10.5, False, MUT)
+        doc.text(M, y[0], wealth.NO_CARDS if r["cartoes"] and not r["ordem"] else r["vazio"], 10.5, False, MUT)
         y[0] += 20
     y[0] += 10
     doc.begin("P")
-    for t in notas:
-        doc.texto(M, y[0], t, 8, False, MUT)
+    for t in notes_list:
+        doc.text(M, y[0], t, 8, False, MUT)
         y[0] += 11
     doc.end()
-    pdf_parts.pe(doc, M, DIR, COR, LETRA, 30)
+    pdf_parts.foot(doc, M, DIR, COLOR, FONT, 30)
     return doc.bytes()

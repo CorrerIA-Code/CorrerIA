@@ -1,7 +1,7 @@
 /* O Colar mensagem: a janela em que a pessoa cola um texto para a IA ler. */
 import { $, ic } from "../helpers/format.js";
 import { html, valorVivo } from "../shared/lit.js";
-import { recusar } from "../shared/refuse-field.js";
+import { refuse } from "../shared/refuse-field.js";
 import { openDialog, requestClose } from "./dialog.js";
 import { dlgT } from "./item-row.js";
 import { finalizeThen } from "./viewer.js";
@@ -18,7 +18,7 @@ export function pasteMessage(onRead, draft = "") {
   const field = $("#paste-text", entry.dlg);
   const read = () => {
     const message = field.value.trim();
-    if (!message) { recusar(field); return; }
+    if (!message) { refuse(field); return; }
     finalizeThen(entry, () => onRead(message));
   };
   entry.dlg.addEventListener("click", (e) => { if (e.target.closest("[data-x]")) requestClose(entry, { force: true }); if (e.target.closest("[data-ok]")) read(); });

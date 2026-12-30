@@ -20,12 +20,12 @@ async def body(r, p):
     await r.open(pg, "#/relatorio", ".report")
     nav = await pg.evaluate("[...document.querySelectorAll('#side .nav a')].map(a => a.getAttribute('href'))")
     r.eq(nav[nav.index("#/relatorio") - 1] if "#/relatorio" in nav else None, "#/graficos", f"computador: os Gráficos logo acima do Relatório ({nav})")
-    for hash_, nome in (("#/relatorio", "Relatório"), ("#/graficos", "Gráficos"), ("#/itens", "Itens"), ("#/bens", "Bens"), ("#/consumiveis", "Consumíveis")):
+    for hash_, name in (("#/relatorio", "Relatório"), ("#/graficos", "Gráficos"), ("#/itens", "Itens"), ("#/bens", "Bens"), ("#/consumiveis", "Consumíveis")):
         await r.open(pg, hash_)
         await pg.wait_for_timeout(200)
-        r.check(await pg.locator(f'#side .nav a[href="{hash_}"]').count() == 1, f"computador: {nome} na barra lateral")
-        r.eq(await pg.locator("#topbar .uplink:visible").count(), 0, f"computador: {nome} sem o ‹ Mais")
-        r.check(await pg.locator("#topbar .page-title").is_visible(), f"computador: {nome} com o título")
+        r.check(await pg.locator(f'#side .nav a[href="{hash_}"]').count() == 1, f"computador: {name} na barra lateral")
+        r.eq(await pg.locator("#topbar .uplink:visible").count(), 0, f"computador: {name} sem o ‹ Mais")
+        r.check(await pg.locator("#topbar .page-title").is_visible(), f"computador: {name} com o título")
     await r.shot(pg, "relatorio-pc")
     # o que não está na barra lateral continua com o ‹ Mais (também os Cômodos, que ficam no Mais)
     await r.open(pg, "#/comodos", ".ilist.rooms")

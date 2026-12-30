@@ -5,7 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { LiveTables } from "../rootfs/app/shared/live-tables.js";
-import { calendarVersion, checkCalendar, conhecida, dosesDe, nomeDe, useCalendar } from "../rootfs/app/services/vaccine-rules.js";
+import { calendarVersion, checkCalendar, known, dosesOf, nameOf, useCalendar } from "../rootfs/app/services/vaccine-rules.js";
 
 const HOUR = 3600000;
 const NOW = Date.parse("2026-12-29T15:00:00Z");
@@ -70,7 +70,7 @@ describe("as tabelas que mudam por fora", () => {
 });
 
 describe("o calendário de vacinas da tabela", () => {
-  const on = (nasc, vac, day) => dosesDe({ nasc, vac }, day).filter((d) => d.grupo !== "feitas").map((d) => `${d.id} ${d.quando}`);
+  const on = (birth, vac, day) => dosesOf({ nasc: birth, vac }, day).filter((d) => d.grupo !== "feitas").map((d) => `${d.id} ${d.quando}`);
   it("a poliomielite tem dois reforços, aos 15 meses e aos 4 anos, com 6 meses entre eles", () => {
     const three = { "vip:1": "2022-03-01", "vip:2": "2022-05-01", "vip:3": "2022-07-01" };
     const polio = (vac, day) => on("2022-01-01", { ...three, ...vac }, day).filter((d) => d.startsWith("vip"));
@@ -78,12 +78,12 @@ describe("o calendário de vacinas da tabela", () => {
     assert.deepEqual(polio({ "vip:4": "2025-12-10" }, "2025-12-29"), ["vip:5 2026-06-11"], "o 1º atrasado empurra o 2º por 6 meses");
     assert.deepEqual(polio({ "vip:4": "2023-04-01", "vip:5": "2026-01-10" }, "2026-02-01"), []);
     assert.deepEqual(polio({ "vip:4": "2023-04-01" }, "2027-01-01"), [], "depois dos 5 anos, não se dá mais");
-    assert.equal(nomeDe("vip:5"), "Poliomielite (VIP), 2º reforço");
+    assert.equal(nameOf("vip:5"), "Poliomielite (VIP), 2º reforço");
   });
   it("o 2º reforço da tríplice bacteriana espera 6 meses do 1º; aos 85 anos, a pneumocócica 20", () => {
     const dtp = on("2022-01-01", { "penta:3": "2022-07-01", "dtp:1": "2025-10-01" }, "2025-12-29").filter((d) => d.startsWith("dtp"));
     assert.deepEqual(dtp, ["dtp:2 2026-04-02"]);
-    const pneumo = (nasc) => on(nasc, {}, "2026-12-29").filter((d) => d.startsWith("pneumo20"));
+    const pneumo = (birth) => on(birth, {}, "2026-12-29").filter((d) => d.startsWith("pneumo20"));
     assert.deepEqual([pneumo("1941-06-01"), pneumo("1950-06-01"), pneumo("1985-06-01")], [["pneumo20:1 2026-06-01"], ["pneumo20:1 2035-06-01"], []]);
   });
   it("a que veio confere, e trocar o calendário troca as contas", () => {
@@ -95,11 +95,11 @@ describe("o calendário de vacinas da tabela", () => {
     checkCalendar(next);
     useCalendar(next);
     try {
-      assert.deepEqual([calendarVersion(), conhecida("nova:1")], ["março de 2027", true]);
+      assert.deepEqual([calendarVersion(), known("nova:1")], ["março de 2027", true]);
     } finally {
       useCalendar(bundled.data);
     }
-    assert.equal(conhecida("nova:1"), false);
+    assert.equal(known("nova:1"), false);
   });
   it("um calendário estragado é recusado", () => {
     const bad = {

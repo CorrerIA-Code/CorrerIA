@@ -12,63 +12,63 @@ from services import stores
 import settings
 
 # ---------------------------------------------------------------- O aviso no dia em que sai algo da lista
-SAI_ARQ = os.path.join(settings.DATA_DIR, "sai.json")  # o dia do último aviso: um por dia, também depois de reiniciar
-SAI_LINHA = {"filme": "estreia do filme", "jogo": "lançamento do jogo"}
+EXITS_FILE = os.path.join(settings.DATA_DIR, "sai.json")  # o dia do último aviso: um por dia, também depois de reiniciar
+LEAVES_ROW = {"filme": "estreia do filme", "jogo": "lançamento do jogo"}
 
 
-def sai_texto(itens):
+def leaves_text(items):
     """O aviso, com uma linha por título: [(nome, tipo, o episódio)]."""
-    linhas = [f"{nome}: {ep or SAI_LINHA[tipo]}" for nome, tipo, ep in itens]
-    mais = [f"e mais {len(linhas) - 6}"] if len(linhas) > 7 else []
-    return {"title": "🎬 Sai hoje" if len(linhas) == 1 else f"🎬 Saem hoje {len(linhas)} títulos", "message": "\n".join(linhas[:6] + mais if mais else linhas)}
+    rows = [f"{name}: {ep or LEAVES_ROW[kind]}" for name, kind, ep in items]
+    more = [f"e mais {len(rows) - 6}"] if len(rows) > 7 else []
+    return {"title": "🎬 Sai hoje" if len(rows) == 1 else f"🎬 Saem hoje {len(rows)} títulos", "message": "\n".join(rows[:6] + more if more else rows)}
 
 
-def sai_volta(agora=None):
+def leave_return(now=None):
     """Uma passada: ligado, a partir do Horário, com algo que sai hoje, um aviso por pessoa de Quem recebe, com o que está marcado
     para ela e o que é de todos. Se nenhum celular recebeu (o Home Assistant reiniciando), a próxima passada tenta de novo."""
-    d, agora = store.ler(), agora or news.nov_agora()
-    a, hoje = d["ajustes"], agora.date().isoformat()
-    if not a["sai_aviso"] or not a["sai_para"] or agora.strftime("%H:%M") < a["sai_hora"] or sai_dia() == hoje:
+    d, now = store.read(), now or news.news_now()
+    a, today = d["ajustes"], now.date().isoformat()
+    if not a["sai_aviso"] or not a["sai_para"] or now.strftime("%H:%M") < a["sai_hora"] or leaves_day() == today:
         return 0
-    itens = [t for _, t in R.saem(d, hoje)]
-    if not itens:
+    items = [t for _, t in R.they_leave(d, today)]
+    if not items:
         return 0
     try:
-        ps = {p["id"]: p for p in news.AVISOS.pessoas()}
-    except (*covers.ERROS, IA.ErroIA, ValueError, TypeError) as e:
+        ps = {p["id"]: p for p in news.NOTICES.people_list()}
+    except (*covers.ERRORS, IA.AiError, ValueError, TypeError) as e:
         settings.log("Avisos: sem as pessoas do Home Assistant:", e)
         return 0
     n = 0
     for pid in a["sai_para"]:
-        meus = [(t["nome"], t["tipo"], sensors.ep_de(t, hoje)) for t in itens if not a["quem"] or not t["quem"] or pid in t["quem"]]
+        mine_list = [(t["nome"], t["tipo"], sensors.ep_of(t, today)) for t in items if not a["quem"] or not t["quem"] or pid in t["quem"]]
         cels = (ps.get(pid) or {}).get("celulares") or []
-        if meus and cels:
-            n += news.AVISOS.enviar(cels, sai_texto(meus), "odisseia-sai", caminho="/", canal="O que sai hoje")
+        if mine_list and cels:
+            n += news.NOTICES.submit(cels, leaves_text(mine_list), "odisseia-sai", full_path="/", channel="O que sai hoje")
     if n:
-        stores._gravar_json(SAI_ARQ, {"dia": hoje})
+        stores._write_json(EXITS_FILE, {"dia": today})
     return n
 
 
-def sai_dia():
+def leaves_day():
     try:
-        with open(SAI_ARQ, encoding="utf-8") as f:
+        with open(EXITS_FILE, encoding="utf-8") as f:
             return str(json.load(f).get("dia") or "")
     except (OSError, ValueError, AttributeError):
         return ""
 
 
-def eu_com_celular(usuario):
+def me_with_phone(user_id):
     """Testar no meu celular: a pessoa que está na tela, com o celular dela; sem um dos dois, o erro diz o que fazer."""
-    eu_ = next((p for p in news.AVISOS.pessoas() if usuario and p["user_id"] == usuario), None)
-    if not eu_:
+    me_ = next((p for p in news.NOTICES.people_list() if user_id and p["user_id"] == user_id), None)
+    if not me_:
         raise ValueError("Sua conta não está ligada a uma pessoa no Home Assistant (Configurações › Pessoas).")
-    if not eu_["celulares"]:
+    if not me_["celulares"]:
         raise ValueError("Nenhum celular ligado a você.")
-    return eu_
+    return me_
 
 
-def sai_testar(usuario):
-    n = news.AVISOS.enviar(eu_com_celular(usuario)["celulares"], sai_texto([("Série de exemplo", "serie", "T1 E2"), ("Filme de exemplo", "filme", "")]), "odisseia-teste", caminho="/", canal="O que sai hoje")
+def leave_test(user_id):
+    n = news.NOTICES.submit(me_with_phone(user_id)["celulares"], leaves_text([("Série de exemplo", "serie", "T1 E2"), ("Filme de exemplo", "filme", "")]), "odisseia-teste", full_path="/", channel="O que sai hoje")
     if not n:
         raise ValueError("O Home Assistant não aceitou o aviso.")
     return {"celulares": n}

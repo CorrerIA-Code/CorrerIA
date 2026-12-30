@@ -4,17 +4,17 @@
 // Like the other apps, a copy goes to /data/versoes every 10 minutes of use (the 3 most recent, the PADROES.md)
 // and before importing, restoring or erasing.
 import crypto from "node:crypto";
-import { bancoDoApp } from "./tables.js";
-import { Guardados } from "./kept.js";
-import { lerTextos } from "../services/text-files.js";
-import { comOsDosOutros } from "../services/private.js";
+import { appDatabase } from "./tables.js";
+import { Stored } from "./kept.js";
+import { readTexts } from "../services/text-files.js";
+import { withOthers } from "../services/private.js";
 import { DEFAULT_PERIODS, PAPERS, PERIODS, durOk, normTime, ownerName } from "../services/schedule.js";
-import { juntar } from "./merge.js";
-import { diaOk, menuIn, mudaMenu } from "../services/week-menu.js";
-import { FOI, linhaFoi } from "../ai/conversation-page.js";
-import { MAX_TEXT, dobrado, freeColor, setCheck } from "../helpers/writing.js";
-import { erroDoWifi, limpaWifi, wifiDe } from "../services/wifi.js";
-import { ditoLimpo, ditosDe, fotosDe } from "../helpers/links.js";
+import { doMerge } from "./merge.js";
+import { dayOk, menuIn, changeMenu } from "../services/week-menu.js";
+import { WENT, rowWent } from "../ai/conversation-page.js";
+import { MAX_TEXT, folded, freeColor, setCheck } from "../helpers/writing.js";
+import { wifiError, cleanWifi, wifiOf } from "../services/wifi.js";
+import { cleanSpoken, spokenOf, photosOf } from "../helpers/links.js";
 import { StoreBase } from "../shared/store-base.js";
 export { stamp } from "../shared/store-base.js";
 
@@ -124,7 +124,7 @@ function normCategories(list, now) {
 }
 
 /** Uma lista de ids curtos (a ordem dos Gráficos e os escondidos), sem repetir; vazia ou inválida, nada. */
-export function listaIds(v) {
+export function listIdList(v) {
   if (!Array.isArray(v)) return undefined;
   const ids = [...new Set(v.filter((x) => typeof x === "string" && /^[a-z][a-z0-9-]{0,29}$/.test(x)))].slice(0, 30);
   return ids.length ? ids : undefined;
@@ -186,7 +186,7 @@ export function normalize(raw, current = {}) {
       text: typeof p.text === "string" ? p.text.slice(0, MAX_TEXT) : "",
       times: looseTimes(p.times),
       ...durIn(p.dur),
-      ...(p.fotos ? { fotos: ditosDe(p) } : {}),
+      ...(p.fotos ? { fotos: spokenOf(p) } : {}),
       created,
       updated: when(p.updated, created),
     });
@@ -214,10 +214,10 @@ export function normalize(raw, current = {}) {
   if (a.gravar_on === true) app.gravar_on = true;
   if (a.receita_on === true) app.receita_on = true;
   for (const k of ["fotos_ia", "fotos_ate"]) if (Number.isFinite(a[k]) && a[k] > 0) app[k] = a[k];
-  if (listaIds(a.charts_order)) app.charts_order = listaIds(a.charts_order);
-  if (listaIds(a.charts_hidden)) app.charts_hidden = listaIds(a.charts_hidden);
-  if (listaIds(a.relatorio_ordem)) app.relatorio_ordem = listaIds(a.relatorio_ordem); // A do Relatório
-  if (listaIds(a.relatorio_ocultos)) app.relatorio_ocultos = listaIds(a.relatorio_ocultos);
+  if (listIdList(a.charts_order)) app.charts_order = listIdList(a.charts_order);
+  if (listIdList(a.charts_hidden)) app.charts_hidden = listIdList(a.charts_hidden);
+  if (listIdList(a.relatorio_ordem)) app.relatorio_ordem = listIdList(a.relatorio_ordem); // A do Relatório
+  if (listIdList(a.relatorio_ocultos)) app.relatorio_ocultos = listIdList(a.relatorio_ocultos);
   // The AI and the speech-to-text belong to this Home Assistant, not to the file.
   if (current.ai_entity) app.ai_entity = current.ai_entity;
   if (current.ai_photos) app.ai_photos = current.ai_photos;
@@ -226,7 +226,7 @@ export function normalize(raw, current = {}) {
   if (current.correria === true) app.correria = true;
   // Um backup de antes não muda o Criar backup sozinho (guarda só o desligado)
   if (current.backup_auto === false) app.backup_auto = false;
-  return { version: 1, periods, app, categories, blocks, pages, marks: cleanMarks(raw.marks, pageIds, now), wifi: limpaWifi(raw.wifi, pageIds) };
+  return { version: 1, periods, app, categories, blocks, pages, marks: cleanMarks(raw.marks, pageIds, now), wifi: cleanWifi(raw.wifi, pageIds) };
 }
 
 function sample(now) {
@@ -247,25 +247,25 @@ export class Store extends StoreBase {
   constructor(dir, log) {
     super();
     // O histórico dos Gráficos (data/history.js) fica sabendo de cada folha escrita (onText(folha, antes, quem)) e de cada bloco usado no Agora
-    // (onMark(bloco)); autor é quem está escrevendo agora (comAutor)
+    // (onMark(bloco)); autor é quem está escrevendo agora (withAuthor)
     this.onText = null;
     this.onMark = null;
     this.autor = "";
-    const aberto = this._abre(dir, log, "memoria", bancoDoApp);
-    const { nova: first, porque: why, ocupado } = aberto;
-    let raw = aberto.raw;
+    const isOpen = this._opens(dir, log, "memoria", appDatabase);
+    const { nova: first, porque: why, ocupado: busy } = isOpen;
+    let raw = isOpen.raw;
     // Só a casa sem os dados é casa nova (o exemplo e o De início, o básico). Os que não abrem (cortados, sem permissão) ficam
     // guardados ao lado, e a casa abre com a versão anterior mais nova que abre; sem nenhuma, vazia e sem gravar nada por cima.
-    let voltou = false;
+    let cameBack = false;
     if (why) {
-      const v = ocupado ? null : this._lastGoodVersion();
+      const v = busy ? null : this._lastGoodVersion();
       raw = v ? v.data : null;
-      voltou = this.arquivo.estragou(why, v);
+      cameBack = this.arquivo.broke(why, v);
       if (v) this.arquivo.gravar(raw); // já, antes de abrir o resto, que também estava no que não abre
     } else if (!first) {
-      this._conferirBanco(() => this.arquivo.gravar(raw)); // os dados abriram, mas um pedaço do banco pode não prestar
+      this._checkDatabase(() => this.arquivo.gravar(raw)); // os dados abriram, mas um pedaço do banco pode não prestar
     }
-    this.guardados = new Guardados(this.banco, log); // Os apagados dos últimos 30 dias e as versões de cada folha
+    this.guardados = new Stored(this.banco, log); // Os apagados dos últimos 30 dias e as versões de cada folha
     const now = Date.now();
     const seed = first ? sample(now) : null;
     this.data = {
@@ -277,8 +277,8 @@ export class Store extends StoreBase {
       pages: (raw && Array.isArray(raw.pages) && raw.pages) || (seed ? seed.pages : []),
     };
     this.data.marks = cleanMarks(raw && raw.marks, new Set(this.data.pages.map((p) => p.id)), now);
-    for (const p of this.data.pages) if (p.fotos) p.fotos = ditosDe(p); // A foto que saiu da folha leva a descrição
-    this.data.wifi = limpaWifi(raw && raw.wifi, new Set(this.data.pages.map((p) => p.id))); // O Wi-Fi da visita
+    for (const p of this.data.pages) if (p.fotos) p.fotos = spokenOf(p); // A foto que saiu da folha leva a descrição
+    this.data.wifi = cleanWifi(raw && raw.wifi, new Set(this.data.pages.map((p) => p.id))); // O Wi-Fi da visita
     // the palette of the family: a color of before (Framboesa) goes to the nearest one, once
     let moved = false;
     const fix = (o, key, fallback) => {
@@ -301,7 +301,7 @@ export class Store extends StoreBase {
     if (first) Object.assign(this.data.app, { sensor: false, owners_off: true, full_off: true });
     if (!this.arquivo.naoAbriu) this.guardados.limpa(this.data);
     // a versão que abriu no lugar do que não abre já é a de agora (o ruim está guardado ao lado)
-    if (voltou || this.arquivo.ruim) this.flush({ version: false });
+    if (cameBack || this.arquivo.ruim) this.flush({ version: false });
     else if (!why && (first || moved)) this.save();
   }
 
@@ -311,21 +311,21 @@ export class Store extends StoreBase {
   save() {
     super.save(500);
   }
-  _antesDeGravar() {
+  _beforeWrite() {
     this.guardados.gravar();
   }
-  _gravou() {
+  _wrote() {
     return this.guardados.limpa(this.data);
   }
 
   /** Swaps everything for `raw` (import, restore), keeping a copy of what was there. */
   /** `uid`: o login de quem trocou; os Só eu vejo das outras pessoas que o arquivo não tem ficam. */
   replaceAll(raw, reason, uid = null) {
-    const novo = normalize(raw, this.data.app);
-    const next = uid === null ? novo : comOsDosOutros(novo, this.data, uid);
+    const newItem = normalize(raw, this.data.app);
+    const next = uid === null ? newItem : withOthers(newItem, this.data, uid);
     if (this.timer) this.flush({ version: false });
     this.version(reason, true);
-    this.arquivo.trocados();
+    this.arquivo.swappedItems();
     this.data = next;
     this.flush({ version: false });
     return this.data;
@@ -347,7 +347,7 @@ export class Store extends StoreBase {
   }
 
   /** Cabe mais um bloco? A recusa diz o limite, que conta os arquivados, e o que fazer (dizia só «blocos demais»). */
-  _cabeBloco() {
+  _fitsBlock() {
     if (this.data.blocks.length < MAX_BLOCKS) return;
     fail(`Você já tem ${MAX_BLOCKS} blocos, o máximo. Apague um ${this.data.blocks.some((b) => b.archived) ? "arquivado " : ""}para criar outro.`, "limite");
   }
@@ -358,7 +358,7 @@ export class Store extends StoreBase {
     const existing = input.id ? this.block(input.id) : null;
     // Apagado em outro aparelho com os ajustes dele abertos aqui (antes, nascia um «Novo bloco» no lugar)
     if (input.id && !existing) fail("Este bloco foi apagado em outro aparelho", "gone");
-    if (!existing) this._cabeBloco();
+    if (!existing) this._fitsBlock();
     const b = existing ? { ...existing } : { id: newId(), created: now, order: this.data.blocks.length };
     if ("name" in input || !existing) b.name = str(input.name || "Novo bloco", 60, "nome").trim() || "Sem nome";
     if ("color" in input || !existing) b.color = paletteColor(input.color, "lilas");
@@ -475,9 +475,9 @@ export class Store extends StoreBase {
   removeCategory(id) {
     const c = this.category(id);
     if (!c) fail("categoria não existe");
-    const em = this.data.blocks.filter((b) => b.category === id).length;
-    if (!em) return { inativa: false, blocks: this.deleteCategory(id) };
-    return { inativa: true, category: this.saveCategory({ id, inactive: true }), blocks: em };
+    const at = this.data.blocks.filter((b) => b.category === id).length;
+    if (!at) return { inativa: false, blocks: this.deleteCategory(id) };
+    return { inativa: true, category: this.saveCategory({ id, inactive: true }), blocks: at };
   }
 
   /** Deletes a category; its blocks stay, without a category. Returns those blocks. */
@@ -507,7 +507,7 @@ export class Store extends StoreBase {
     this.data.pages = this.data.pages.filter((p) => p.block !== id);
     if (this.data.marks) for (const pid of removed) delete this.data.marks[pid];
     for (const pid of removed) delete this.data.wifi[pid]; // a senha do Wi-Fi sai com a folha, e não vai para os Apagados
-    this.guardados.apagou("bloco", block, pages, marks); // Em Dados › Apagados, por 30 dias
+    this.guardados.didDelete("bloco", block, pages, marks); // Em Dados › Apagados, por 30 dias
     this.save();
     return removed;
   }
@@ -522,11 +522,11 @@ export class Store extends StoreBase {
     let block = this.block(x.bloco.id);
     if (!block) {
       if (x.tipo === "folha" && this.guardados.acha(x.bloco.id, this.data)) fail(`O bloco “${x.bloco.name}” também foi apagado. Traga o bloco de volta antes.`);
-      this._cabeBloco();
+      this._fitsBlock();
     }
-    const tem = new Set(this.data.pages.map((p) => p.id));
-    const pages = x.folhas.filter((p) => !tem.has(p.id)).map((p) => ({ ...p, block: x.bloco.id }));
-    this._cabemFolhas(pages.length);
+    const has = new Set(this.data.pages.map((p) => p.id));
+    const pages = x.folhas.filter((p) => !has.has(p.id)).map((p) => ({ ...p, block: x.bloco.id }));
+    this._sheetsFit(pages.length);
     if (!block) {
       block = { ...x.bloco };
       if (block.category && !this.category(block.category)) delete block.category;
@@ -540,7 +540,7 @@ export class Store extends StoreBase {
   }
 
   /** Cabem mais `n` folhas? */
-  _cabemFolhas(n) {
+  _sheetsFit(n) {
     if (this.data.pages.length + n > MAX_PAGES) fail(`Você já tem ${MAX_PAGES / 1000} mil folhas, o máximo. Apague uma para criar outra.`, "limite");
   }
 
@@ -548,17 +548,17 @@ export class Store extends StoreBase {
    * Importar arquivos de texto ([{nome, texto}]; text-files.js): um bloco para cada um, com as folhas dele, ao lado do que já
    * existe: [{block, pages, marks}]. A categoria escrita no arquivo vale quando a casa tem uma com o mesmo nome.
    */
-  trazerTextos(textos) {
-    const lidos = lerTextos(Array.isArray(textos) ? textos : [], this.data);
-    if (!lidos.length) fail("Nenhum texto nesses arquivos.");
-    const cabem = MAX_BLOCKS - this.data.blocks.length;
-    if (lidos.length > cabem) fail(cabem > 0 ? `São ${lidos.length} blocos, e cabem mais ${cabem}. Escolha menos arquivos.` : `Você já tem ${MAX_BLOCKS} blocos, o máximo. Apague um para criar outro.`, "limite");
-    this._cabemFolhas(lidos.reduce((n, b) => n + b.folhas.length, 0));
+  bringTexts(texts) {
+    const readSet = readTexts(Array.isArray(texts) ? texts : [], this.data);
+    if (!readSet.length) fail("Nenhum texto nesses arquivos.");
+    const theyFit = MAX_BLOCKS - this.data.blocks.length;
+    if (readSet.length > theyFit) fail(theyFit > 0 ? `São ${readSet.length} blocos, e cabem mais ${theyFit}. Escolha menos arquivos.` : `Você já tem ${MAX_BLOCKS} blocos, o máximo. Apague um para criar outro.`, "limite");
+    this._sheetsFit(readSet.reduce((n, b) => n + b.folhas.length, 0));
     if (this.timer) this.flush({ version: false });
     this.version("antes-de-importar", true);
     const now = Date.now();
-    const out = lidos.map((b) => {
-      const cat = b.categoria && this.data.categories.find((c) => dobrado(c.name) === dobrado(b.categoria));
+    const out = readSet.map((b) => {
+      const cat = b.categoria && this.data.categories.find((c) => folded(c.name) === folded(b.categoria));
       const block = {
         id: newId(),
         name: b.nome,
@@ -573,10 +573,10 @@ export class Store extends StoreBase {
         created: now,
         updated: now,
       };
-      let ultima = 0; // na ordem do arquivo, também as escritas no mesmo minuto
+      let last = 0; // na ordem do arquivo, também as escritas no mesmo minuto
       const pages = b.folhas.map((f, i) => {
-        ultima = Math.max(f.criada && f.criada <= now ? f.criada : now - b.folhas.length + i, ultima + 1);
-        return { id: newId(), block: block.id, text: f.texto, times: times(f.horarios), created: ultima, updated: ultima };
+        last = Math.max(f.criada && f.criada <= now ? f.criada : now - b.folhas.length + i, last + 1);
+        return { id: newId(), block: block.id, text: f.texto, times: times(f.horarios), created: last, updated: last };
       });
       this.data.blocks.push(block);
       this.data.pages.push(...pages);
@@ -587,18 +587,18 @@ export class Store extends StoreBase {
   }
 
   /** Roda fn com autor = pessoa (quem escreve, para o histórico) e volta ao de antes. */
-  comAutor(pessoa, fn) {
-    const antes = this.autor;
-    this.autor = pessoa || "";
+  withAuthor(person, fn) {
+    const before = this.autor;
+    this.autor = person || "";
     try {
       return fn();
     } finally {
-      this.autor = antes;
+      this.autor = before;
     }
   }
 
   /** Avisa o histórico sem nunca derrubar quem salvou. */
-  _avisar(fn, ...args) {
+  _notify(fn, ...args) {
     if (!fn) return;
     try {
       fn(...args);
@@ -613,7 +613,7 @@ export class Store extends StoreBase {
     const existing = input.id ? this.page(input.id) : null;
     // `antes` é o texto que a tela tinha do servidor: a folha existia e foi apagada em outro aparelho (ela não volta sozinha)
     if (!existing && typeof input.antes === "string") fail("A folha foi apagada em outro aparelho", "gone");
-    if (!existing) this._cabemFolhas(1);
+    if (!existing) this._sheetsFit(1);
     const blockId = "block" in input ? input.block : existing && existing.block;
     if (!this.block(blockId)) fail("bloco não existe");
     // Keep the client's id for new pages, so the device that created it can follow it.
@@ -623,7 +623,7 @@ export class Store extends StoreBase {
     // duas folhas novas no mesmo instante (um texto repartido, com o relógio do aparelho adiantado): na ordem em que chegaram
     if (!existing && created === now) while (this.data.pages.some((x) => x.block === blockId && x.created === created)) created++;
     const p = existing ? { ...existing } : { id, created, text: "", times: [] };
-    if (!existing && input.fotos) p.fotos = ditosDe(input); // A folha que volta
+    if (!existing && input.fotos) p.fotos = spokenOf(input); // A folha que volta
     p.block = blockId;
     if ("text" in input) {
       // grande demais: recusada, como nas ferramentas (antes, cortada calada em 50000)
@@ -639,22 +639,22 @@ export class Store extends StoreBase {
     // Last write wins, but never let an older edit overwrite a newer one. Outra pessoa mudou a folha no meio: linhas diferentes se juntam
     // (merge.js); a mesma linha é um conflito, e a tela guarda as duas versões
     if (existing && Number.isFinite(input.base) && input.base < existing.updated && "text" in input && input.text !== existing.text) {
-      const junto = typeof input.antes === "string" ? juntar(input.antes, p.text, existing.text) : null;
-      if (junto == null || junto.length > MAX_TEXT) fail("Esta página mudou em outro aparelho", "conflict", existing);
-      p.text = junto;
+      const together = typeof input.antes === "string" ? doMerge(input.antes, p.text, existing.text) : null;
+      if (together == null || together.length > MAX_TEXT) fail("Esta folha mudou em outro aparelho", "conflict", existing);
+      p.text = together;
     }
     // updated é a hora do texto (a «Editada em» e a base dos conflitos): só os horários, o tempo ou o bloco não mudam,
     // e quem está escrevendo a folha em outro aparelho não leva um conflito falso (o texto dele virava folha nova)
-    const escreveu = !existing || p.text !== existing.text;
-    if (escreveu) p.updated = existing ? Math.max(now, existing.updated + 1) : now; // sempre maior que a de antes: é por ela que se sabe quem mudou primeiro
-    const antes = existing ? { text: existing.text, updated: existing.updated } : null;
-    if (existing && escreveu) this.guardados.vaiMudar(existing); // O ⋯ da folha › Versões desta folha
+    const wroteOut = !existing || p.text !== existing.text;
+    if (wroteOut) p.updated = existing ? Math.max(now, existing.updated + 1) : now; // sempre maior que a de antes: é por ela que se sabe quem mudou primeiro
+    const before = existing ? { text: existing.text, updated: existing.updated } : null;
+    if (existing && wroteOut) this.guardados.willChange(existing); // O ⋯ da folha › Versões desta folha
     if (existing) {
       if (!("dur" in p)) delete existing.dur;
       Object.assign(existing, p);
     } else this.data.pages.push(p);
     this.save();
-    if (escreveu) this._avisar(this.onText, existing || p, antes, this.autor);
+    if (wroteOut) this._notify(this.onText, existing || p, before, this.autor);
     return existing || p;
   }
 
@@ -662,12 +662,12 @@ export class Store extends StoreBase {
    * Marcar uma caixa da folha (a tela, fora da escrita): só a linha, sobre o texto que está aqui, como o markLine do Agora; duas
    * pessoas marcando a mesma lista não se atropelam. `n` é a linha na tela de quem tocou e `texto`, o que ela dizia lá.
    */
-  checkLine(pageId, n, texto, done = true, foi = "") {
+  checkLine(pageId, n, message, done = true, wasDone = "") {
     const p = this.page(pageId);
     if (!p) fail("A folha foi apagada em outro aparelho", "gone");
-    if (!Number.isInteger(n) || typeof texto !== "string") fail("linha inválida");
+    if (!Number.isInteger(n) || typeof message !== "string") fail("linha inválida");
     // A linha do O que fazer que foi para a agenda, os remédios ou as tarefas (ai/conversation-page.js)
-    const text = done && Object.hasOwn(FOI, foi) ? linhaFoi(p.text, n, texto, foi) : setCheck(p.text, n, texto, done);
+    const text = done && Object.hasOwn(WENT, wasDone) ? rowWent(p.text, n, message, wasDone) : setCheck(p.text, n, message, done);
     if (text == null) fail("Esta linha mudou em outro aparelho. Marque de novo.", "changed", p);
     return this.savePage({ id: pageId, text });
   }
@@ -686,7 +686,7 @@ export class Store extends StoreBase {
     if (clean.length) all[pageId] = { at, lines: clean };
     this.data.marks = all;
     this.save();
-    if (clean.length) this._avisar(this.onMark, this.page(pageId).block);
+    if (clean.length) this._notify(this.onMark, this.page(pageId).block);
     return all[pageId] || null;
   }
 
@@ -705,11 +705,11 @@ export class Store extends StoreBase {
   }
 
   /** O que há numa foto da folha, escrito pela IA (ai/look-at-photos.js) ou corrigido pela pessoa; o texto da folha não muda. */
-  saveFoto(pageId, foto, texto) {
+  saveFoto(pageId, photo, text) {
     const p = this.page(pageId);
     if (!p) fail("Esta folha foi apagada em outro aparelho", "gone");
-    if (!fotosDe(p.text).includes(foto)) fail("Esta foto não está mais na folha", "gone");
-    p.fotos = { ...p.fotos, [foto]: ditoLimpo(texto) };
+    if (!photosOf(p.text).includes(photo)) fail("Esta foto não está mais na folha", "gone");
+    p.fotos = { ...p.fotos, [photo]: cleanSpoken(text) };
     this.save();
     return p;
   }
@@ -718,21 +718,21 @@ export class Store extends StoreBase {
   saveWifi(pageId, x) {
     if (!this.page(pageId)) fail("Esta folha foi apagada em outro aparelho", "gone");
     if (x) {
-      const erro = erroDoWifi({ ...x, aberta: !x.senha });
-      if (erro) fail(erro.texto);
-      this.data.wifi[pageId] = wifiDe(x);
+      const error = wifiError({ ...x, aberta: !x.senha });
+      if (error) fail(error.texto);
+      this.data.wifi[pageId] = wifiOf(x);
     } else delete this.data.wifi[pageId];
     this.save();
     return this.data.wifi[pageId] || null;
   }
 
   /** O que vai num dia do cardápio do bloco (x: {page}, {txt} ou null, que tira). */
-  saveCardapio(blockId, dia, x, hoje = new Date()) {
+  saveCardapio(blockId, day, x, today = new Date()) {
     const b = this.block(blockId);
     if (!b) fail("Este bloco foi apagado em outro aparelho", "gone");
-    if (!diaOk(dia)) fail("dia inválido");
+    if (!dayOk(day)) fail("dia inválido");
     if (x && x.page && !this.page(x.page)) fail("Esta folha foi apagada em outro aparelho", "gone");
-    const menu = mudaMenu(b.menu, dia, x, hoje);
+    const menu = changeMenu(b.menu, day, x, today);
     if (menu) b.menu = menu;
     else delete b.menu;
     b.updated = Date.now();
@@ -743,8 +743,8 @@ export class Store extends StoreBase {
   deletePage(id) {
     const page = this.page(id);
     if (!page) return false;
-    const marca = (this.data.marks || {})[id];
-    this.guardados.apagou("folha", this.block(page.block), [page], marca ? { [id]: marca } : {}); // Em Dados › Apagados
+    const brand = (this.data.marks || {})[id];
+    this.guardados.didDelete("folha", this.block(page.block), [page], brand ? { [id]: brand } : {}); // Em Dados › Apagados
     this.data.pages = this.data.pages.filter((p) => p !== page);
     if (this.data.marks) delete this.data.marks[id];
     delete this.data.wifi[id]; // a senha do Wi-Fi sai com a folha, e não vai para os Apagados
@@ -760,11 +760,11 @@ export class Store extends StoreBase {
   }
 
   /** A folha volta ao texto de uma versão (`em`), e só o texto. O de agora fica guardado antes, para dar para voltar a ele. */
-  voltarFolha(id, em) {
-    const versao = this.versoesDaFolha(id).find((v) => v.em === em);
-    if (!versao) fail("Essa versão não existe mais.", "not_found");
-    this.guardados.vaiMudar(this.page(id), true);
-    return this.savePage({ id, text: versao.text });
+  voltarFolha(id, at) {
+    const version = this.versoesDaFolha(id).find((v) => v.em === at);
+    if (!version) fail("Essa versão não existe mais.", "not_found");
+    this.guardados.willChange(this.page(id), true);
+    return this.savePage({ id, text: version.text });
   }
 
   saveSettings({ periods, app }) {
@@ -820,11 +820,11 @@ export class Store extends StoreBase {
       // Dados › Criar backup sozinho (ligado de início)
       if ("backup_auto" in app) next.backup_auto = app.backup_auto === false ? false : undefined;
       // A ordem dos cartões dos Gráficos e os escondidos (Gráficos › Ordem dos cartões) (os ids de frontend/src/screens/charts.js)
-      if ("charts_order" in app) next.charts_order = listaIds(app.charts_order);
-      if ("charts_hidden" in app) next.charts_hidden = listaIds(app.charts_hidden);
+      if ("charts_order" in app) next.charts_order = listIdList(app.charts_order);
+      if ("charts_hidden" in app) next.charts_hidden = listIdList(app.charts_hidden);
       // A do Relatório, à parte
-      if ("relatorio_ordem" in app) next.relatorio_ordem = listaIds(app.relatorio_ordem);
-      if ("relatorio_ocultos" in app) next.relatorio_ocultos = listaIds(app.relatorio_ocultos);
+      if ("relatorio_ordem" in app) next.relatorio_ordem = listIdList(app.relatorio_ordem);
+      if ("relatorio_ocultos" in app) next.relatorio_ocultos = listIdList(app.relatorio_ocultos);
       this.data.app = Object.fromEntries(Object.entries(next).filter(([, v]) => v !== undefined));
     }
     this.save();

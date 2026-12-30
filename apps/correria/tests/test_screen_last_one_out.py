@@ -4,123 +4,123 @@ import unittest
 import unittest.mock as mock
 
 from tests.base import no_site
-from tests.test_last_one_out import CASA
-from tests.test_screen_last_backup import TELAS, CasaEmDia, S
+from tests.test_last_one_out import HOME
+from tests.test_screen_last_backup import SCREEN_LIST, HomeUpToDate, S
 
 
-class Saiu(CasaEmDia):
-    GENTE = {"pessoas": [{"id": "person.ana", "nome": "Ana", "celular": True, "eu": True, "cor": "azul"}, {"id": "person.beto", "nome": "Beto", "celular": True, "eu": False}]}
-    CAIXA = "#saiu-aviso"
+class HasLeft(HomeUpToDate):
+    FOLKS = {"pessoas": [{"id": "person.ana", "nome": "Ana", "celular": True, "eu": True, "cor": "azul"}, {"id": "person.beto", "nome": "Beto", "celular": True, "eu": False}]}
+    CASH = "#saiu-aviso"
 
     def setUp(self):
         super().setUp()
-        self.quem = {"em": ["Ana"], "fora": ["Beto"], "mudas": [], "sem": []}
+        self.who = {"em": ["Ana"], "fora": ["Beto"], "mudas": [], "sem": []}
         self.testes = []
-        for onde, nome, v in ((S, "pessoas_do_aviso", lambda u: self.GENTE), (S, "quadro_estados", lambda: (self.estados, {})), (S, "TOKEN", ""), (S.SAIDA, "volta", lambda *a: None),
+        for where, name, v in ((S, "people_of_notice", lambda u: self.FOLKS), (S, "board_states", lambda: (self.states, {})), (S, "TOKEN", ""), (S.EXIT, "back", lambda *a: None),
                               (S, "testar_saiu", lambda u: self.testes.append(u) or {"ok": True, "celulares": 1})):
-            p = mock.patch.object(onde, nome, v)
+            p = mock.patch.object(where, name, v)
             p.start()
             self.addCleanup(p.stop)
-        self.estados = CASA
+        self.states = HOME
         # a tela pergunta quem está em casa só com o Home Assistant; aqui, o dele é o self.quem
-        de = S.saiu_tela
-        p = mock.patch.object(S, "saiu_tela", lambda: {**de(), "sem": self.quem["sem"], "mudas": self.quem["mudas"], "ninguem": not any(self.quem[k] for k in ("em", "fora", "mudas"))})
+        src = S.screen_left
+        p = mock.patch.object(S, "screen_left", lambda: {**src(), "sem": self.who["sem"], "mudas": self.who["mudas"], "ninguem": not any(self.who[k] for k in ("em", "fora", "mudas"))})
         p.start()
         self.addCleanup(p.stop)
 
-    def opcoes(self):
+    def options(self):
         self.pg.evaluate("() => { const C = CORRERIA_TESTE; C.S.tela = 'opcoes'; C.S.aba = 'opcoes'; C.S.saiuPedido = false; C.render(); }")
 
-    def chips(self, qual):
-        return self.pg.locator(f'{self.CAIXA} [data-a="{qual}"]').evaluate_all("b => b.map(x => [x.innerText.trim(), x.getAttribute('aria-pressed')])")
+    def chips(self, which):
+        return self.pg.locator(f'{self.CASH} [data-a="{which}"]').evaluate_all("b => b.map(x => [x.innerText.trim(), x.getAttribute('aria-pressed')])")
 
-    def espera_config(self, chave, v):
+    def wait_config(self, key, v):
         for _ in range(200):
-            if S.ler_config()[chave] == v:
+            if S.load_config()[key] == v:
                 return
             self.pg.wait_for_timeout(20)
-        self.assertEqual(S.ler_config()[chave], v)
+        self.assertEqual(S.load_config()[key], v)
 
     def test_as_escolhas(self):
-        for larg, alt, tema in TELAS:
-            with self.subTest(largura=larg):
-                S.salvar_config({"saiu_aviso": False, "saiu_conta": list(S.last_one_out.TIPOS), "saiu_para": [], "saiu_fora": []})
-                self.abrir(largura=larg, altura=alt)
-                self.pg.emulate_media(color_scheme=tema)
-                self.opcoes()
+        for wid, alt, theme_name in SCREEN_LIST:
+            with self.subTest(largura=wid):
+                S.save_config({"saiu_aviso": False, "saiu_conta": list(S.last_one_out.KINDS), "saiu_para": [], "saiu_fora": []})
+                self.open_(width=wid, height=alt)
+                self.pg.emulate_media(color_scheme=theme_name)
+                self.options()
                 sw = '#avisos [data-a="aviso-saiu"]'
                 self.assertEqual(self.pg.get_attribute(sw, "aria-checked"), "false", "de início, desligada")
-                self.assertEqual(self.pg.locator(self.CAIXA).count(), 0)
+                self.assertEqual(self.pg.locator(self.CASH).count(), 0)
                 self.pg.click(sw)
-                self.pg.wait_for_selector(f'{self.CAIXA} [data-a="saiu-fora"]')
-                self.assertEqual((S.ler_config()["saiu_aviso"], S.ler_config()["saiu_para"]), (True, ["person.ana"]), "começa com quem está na tela")
+                self.pg.wait_for_selector(f'{self.CASH} [data-a="saiu-fora"]')
+                self.assertEqual((S.load_config()["saiu_aviso"], S.load_config()["saiu_para"]), (True, ["person.ana"]), "começa com quem está na tela")
                 self.assertEqual(self.chips("saiu-conta"), [["Luzes", "true"], ["Ar e ventilador", "true"], ["Portas e janelas", "true"], ["TV e som", "true"], ["Chuva com janela aberta", "true"]])
                 self.assertEqual(self.chips("saiu-fora"), [["Luz da sala", "true"], ["Ar do quarto", "true"], ["Janela da sala", "true"]])
-                self.assertEqual(self.pg.locator(f"{self.CAIXA} .ronda-sem-aviso").count(), 0, "todos com localização: nada a dizer")
-                for b in (f'{self.CAIXA} [data-a="saiu-conta"]', f'{self.CAIXA} [data-a="saiu-fora"]', f'{self.CAIXA} [data-a="saiu-testar"]'):
-                    self.assertGreaterEqual(self.altura(b), 50)
-                self.cabe()
+                self.assertEqual(self.pg.locator(f"{self.CASH} .ronda-sem-aviso").count(), 0, "todos com localização: nada a dizer")
+                for b in (f'{self.CASH} [data-a="saiu-conta"]', f'{self.CASH} [data-a="saiu-fora"]', f'{self.CASH} [data-a="saiu-testar"]'):
+                    self.assertGreaterEqual(self.height(b), 50)
+                self.fits()
                 self.pg.wait_for_timeout(2600)  # o aviso de «ligado» sai de cima
-                self.pg.locator(self.CAIXA).scroll_into_view_if_needed()
-                self.foto(f"174-opcoes-{larg}")
-                self.pg.click(f'{self.CAIXA} [data-a="saiu-fora"] >> text=Luz da sala')
-                self.espera_config("saiu_fora", ["light.sala"])
-                self.pg.click(f'{self.CAIXA} [data-a="saiu-conta"] >> text=Ar e ventilador')
-                self.espera_config("saiu_conta", ["luzes", "aberturas", "tv", "chuva"])
-                self.pg.wait_for_function(f"() => document.querySelectorAll('{self.CAIXA} [data-a=\"saiu-fora\"]').length === 2")
+                self.pg.locator(self.CASH).scroll_into_view_if_needed()
+                self.photo(f"174-opcoes-{wid}")
+                self.pg.click(f'{self.CASH} [data-a="saiu-fora"] >> text=Luz da sala')
+                self.wait_config("saiu_fora", ["light.sala"])
+                self.pg.click(f'{self.CASH} [data-a="saiu-conta"] >> text=Ar e ventilador')
+                self.wait_config("saiu_conta", ["luzes", "aberturas", "tv", "chuva"])
+                self.pg.wait_for_function(f"() => document.querySelectorAll('{self.CASH} [data-a=\"saiu-fora\"]').length === 2")
                 self.assertEqual(self.chips("saiu-fora"), [["Luz da sala", "false"], ["Janela da sala", "true"]])
-                self.pg.click(f'{self.CAIXA} [data-a="saiu-fora"] >> text=Luz da sala')
-                self.espera_config("saiu_fora", [])
-        self.contraste(f"{self.CAIXA} .chip.on", f"{self.CAIXA} .dica")
-        self.pg.click(f'{self.CAIXA} [data-a="saiu-pessoa"] >> text=Ana')
-        self.espera_config("saiu_para", [])
-        self.ve(self.CAIXA, "Escolha quem recebe.")
-        self.pg.click(f'{self.CAIXA} [data-a="saiu-testar"]')
-        self.viu("Aviso enviado para o seu celular.")
+                self.pg.click(f'{self.CASH} [data-a="saiu-fora"] >> text=Luz da sala')
+                self.wait_config("saiu_fora", [])
+        self.contrast(f"{self.CASH} .chip.on", f"{self.CASH} .dica")
+        self.pg.click(f'{self.CASH} [data-a="saiu-pessoa"] >> text=Ana')
+        self.wait_config("saiu_para", [])
+        self.sees(self.CASH, "Escolha quem recebe.")
+        self.pg.click(f'{self.CASH} [data-a="saiu-testar"]')
+        self.saw("Aviso enviado para o seu celular.")
         self.assertEqual(len(self.testes), 1)
         self.pg.click(sw)
-        self.viu("Aviso ao sair de casa desligado")
-        self.assertEqual(self.pg.locator(self.CAIXA).count(), 0)
+        self.saw("Aviso ao sair de casa desligado")
+        self.assertEqual(self.pg.locator(self.CASH).count(), 0)
 
     def test_quem_esta_sem_localizacao(self):
-        S.salvar_config({"saiu_aviso": True, "saiu_para": ["person.ana"]})
-        self.abrir(largura=320, altura=700)
-        for muda, frase in (({"sem": ["Davi"]}, "Davi não tem localização: sem mais ninguém em casa, o CorrerIA acha que ela está vazia."),
+        S.save_config({"saiu_aviso": True, "saiu_para": ["person.ana"]})
+        self.open_(width=320, height=700)
+        for change, sentence in (({"sem": ["Davi"]}, "Davi não tem localização: sem mais ninguém em casa, o CorrerIA acha que ela está vazia."),
                             ({"sem": ["Carla", "Davi"]}, "Carla e Davi não têm localização: sem mais ninguém em casa, o CorrerIA acha que ela está vazia."),
                             ({"mudas": ["Beto"], "sem": ["Davi"]}, "Sem notícia de Beto agora. Enquanto isso, o aviso não sai."),
                             ({"em": [], "fora": [], "mudas": [], "sem": ["Ana"]}, "Falta a localização: ligue no app do Home Assistant de cada celular.")):
-            self.quem = {"em": ["Ana"], "fora": [], "mudas": [], "sem": [], **muda}
-            self.opcoes()
-            self.pg.wait_for_function("t => (document.querySelector('#saiu-aviso .ronda-sem-aviso') || {}).textContent === t", arg=frase)
+            self.who = {"em": ["Ana"], "fora": [], "mudas": [], "sem": [], **change}
+            self.options()
+            self.pg.wait_for_function("t => (document.querySelector('#saiu-aviso .ronda-sem-aviso') || {}).textContent === t", arg=sentence)
             self.pg.wait_for_timeout(300)  # a tela acabou de entrar
-            self.cabe()
-        no_site(self.pg, aparelhos=True)  # Sem o Home Assistant, a localização vem do aplicativo do site
+            self.fits()
+        no_site(self.pg, devices=True)  # Sem o Home Assistant, a localização vem do aplicativo do site
         self.assertEqual(self.pg.inner_text("#saiu-aviso .ronda-sem-aviso").strip(), "Falta a localização. No celular Android, no aplicativo CorrerIA, abra A sua conta › Este celular › Escolher o que os módulos usam e ligue Localização.")
-        self.cabe()
-        self.pg.locator(self.CAIXA).scroll_into_view_if_needed()
-        self.foto("174-sem-320")
+        self.fits()
+        self.pg.locator(self.CASH).scroll_into_view_if_needed()
+        self.photo("174-sem-320")
 
     def test_nada_ligado_e_sem_resposta(self):
-        S.salvar_config({"saiu_aviso": True, "saiu_para": ["person.ana"]})
-        self.estados = [x for x in CASA if x["state"] == "off"]
-        self.abrir()
-        self.opcoes()
+        S.save_config({"saiu_aviso": True, "saiu_para": ["person.ana"]})
+        self.states = [x for x in HOME if x["state"] == "off"]
+        self.open_()
+        self.options()
         self.pg.wait_for_function("() => /Nada\\./.test(document.querySelector('#saiu-agora').textContent)")
-        self.estados = []
-        self.opcoes()
+        self.states = []
+        self.options()
         self.pg.wait_for_selector('#saiu-agora [data-a="tentar"], #saiu-agora .dados-acoes button')
-        self.ve("#saiu-agora", "O Home Assistant não respondeu.")
-        self.estados = CASA
+        self.sees("#saiu-agora", "O Home Assistant não respondeu.")
+        self.states = HOME
         self.pg.click("#saiu-agora .dados-acoes button")
         self.pg.wait_for_selector('#saiu-agora [data-a="saiu-fora"]')
-        S.salvar_config({"saiu_conta": []})
-        self.recarregar()
-        self.opcoes()
-        self.pg.wait_for_selector(f'{self.CAIXA} [data-a="saiu-conta"]')
+        S.save_config({"saiu_conta": []})
+        self.reload()
+        self.options()
+        self.pg.wait_for_selector(f'{self.CASH} [data-a="saiu-conta"]')
         self.assertEqual(self.pg.locator("#saiu-agora").count(), 0, "sem nada que conte, não há o que olhar")
 
 
-del CasaEmDia
+del HomeUpToDate
 
 if __name__ == "__main__":
     unittest.main()

@@ -2,7 +2,7 @@
 import contextlib
 import os as _os
 from pathlib import Path
-from database_lib import guardado
+from database_lib import kept
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -21,15 +21,15 @@ def check(c, label):
     else: failed.append(label)
 data = f"{SP}/crd-data"; shutil.rmtree(data, ignore_errors=True)
 os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share"); os.makedirs(f"{SP}/shots", exist_ok=True)
-with open(f"{data}/fake.log", "w") as saida:
-    procs = [subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=saida, stderr=subprocess.STDOUT)]
+with open(f"{data}/fake.log", "w") as exit_:
+    procs = [subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=exit_, stderr=subprocess.STDOUT)]
 time.sleep(0.6)
 aenv = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-with open(f"{data}/app.log", "w") as saida:
-    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT))
+with open(f"{data}/app.log", "w") as exit_:
+    procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=exit_, stderr=subprocess.STDOUT))
 time.sleep(1.2)
 def fake_log(): return Path(f"{data}/fake.log").read_text()
-def stored(): return guardado(data)
+def stored(): return kept(data)
 async def wait_for(fn, label, tries=40):
     for _ in range(tries):
         with contextlib.suppress(Exception):
@@ -53,11 +53,11 @@ async def main():
         await a.locator(".tab.fab").click(); await A.wait_for_timeout(400)
         labels = [t.strip() for t in await sheet.locator(".flabel").all_inner_texts()]
         check("Local" not in labels and "Observações" not in labels, f"off by default: no Local or Observações ({labels})")
-        seg = sheet.locator(".seg.rep-seg button")
-        texts = [t.strip() for t in await seg.all_inner_texts()]
+        sec = sheet.locator(".seg.rep-seg button")
+        texts = [t.strip() for t in await sec.all_inner_texts()]
         check(texts == ["Não", "Todo dia", "Toda semana", "Todo mês", "Todo ano", "Outro"], f"Repete: the choices with the words of the routine, and Outro ({texts})")
         # Com o Outro: 3 em cima, 3 embaixo, da altura das outras escolhas
-        bx = [await seg.nth(k).bounding_box() for k in range(6)]
+        bx = [await sec.nth(k).bounding_box() for k in range(6)]
         tops = [round(x["y"]) for x in bx]
         check(len(set(tops[:3])) == 1 and len(set(tops[3:])) == 1 and tops[3] > tops[0], f"Repete in two lines at 360 px: 3 + 3 ({tops})")
         check(all(round(x["height"]) >= 50 for x in bx) and max(x["width"] for x in bx) - min(x["width"] for x in bx) < 1
@@ -66,7 +66,7 @@ async def main():
         check(fits, "every choice fits its button")
         check(await sheet.locator(".seg.rep-seg button.on").inner_text() == "Não", "Não chosen by default")
         await sheet.locator(".ev-title-input").fill("Aula de violão")
-        await seg.filter(has_text="Toda semana").click(); await A.wait_for_timeout(200)
+        await sec.filter(has_text="Toda semana").click(); await A.wait_for_timeout(200)
         check(await sheet.locator(".seg.rep-seg button[aria-checked='true']").inner_text() == "Toda semana", "Toda semana chosen")
         await A.screenshot(path=f"{SP}/shots/crd-form.png")
         await sheet.locator(".btn.primary", has_text="Adicionar").click()

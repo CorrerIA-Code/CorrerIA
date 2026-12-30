@@ -10,9 +10,9 @@ def txt(s):
 async def body(r, p):
     r.start(search=False)
     r.api("PUT", "api/settings", {"bens": True})
-    _st, _, bens = r.app.request("POST", "api/rooms", {"kind": "bens"})
-    r.app.request("POST", "api/items", {"room": bens["room"]["id"], "name": "Carro do Beto", "cat": "veiculos", "value": 30000})
-    casa = [i for i in r.data()["items"] if i["room"] != bens["room"]["id"]]
+    _st, _, assets = r.app.request("POST", "api/rooms", {"kind": "bens"})
+    r.app.request("POST", "api/items", {"room": assets["room"]["id"], "name": "Carro do Beto", "cat": "veiculos", "value": 30000})
+    home = [i for i in r.data()["items"] if i["room"] != assets["room"]["id"]]
     b = await r.browser(p)
     ctx, pg = await r.page(b, "cel", "light", user="Ana")
     await r.open(pg, "#/", ".tag")
@@ -27,17 +27,17 @@ async def body(r, p):
     r.eq(await pg.locator('[data-input="search-tipo"]').count(), 0, "sem o filtro do tipo")
     r.eq(await pg.locator('[data-input="search-room"]').count(), 1, "com o filtro do cômodo")
     r.eq(await pg.locator("#results .irow", has_text="Carro do Beto").count(), 0, "só os itens da casa: o bem fica fora")
-    r.check(await pg.locator("#results .irow").count() > 0 and len(casa) > 0, "os itens da casa aparecem")
+    r.check(await pg.locator("#results .irow").count() > 0 and len(home) > 0, "os itens da casa aparecem")
     r.check(await pg.evaluate(OVERFLOW), "sem rolagem para o lado")
     await r.shot(pg, "itens-cel")
     # o filtro do cômodo fica na tela Itens
-    sala = next(x for x in r.data()["rooms"] if x["id"] == "sala")
-    await pg.select_option('[data-input="search-room"]', sala["id"])
+    living_room = next(x for x in r.data()["rooms"] if x["id"] == "sala")
+    await pg.select_option('[data-input="search-room"]', living_room["id"])
     await pg.wait_for_timeout(300)
     r.check(pg.url.split("#")[1].startswith("/itens") and "room=sala" in pg.url, f"o filtro fica no endereço dos Itens ({pg.url.split('#')[1]})")
-    r.check("tipo=" not in pg.url, "sem o tipo no endereço")
-    nomes = {txt(t) for t in await pg.locator("#results .irow .nm").all_inner_texts()}
-    r.check(nomes and nomes <= {i["name"] for i in casa if i["room"] == "sala"}, f"só os da Sala ({sorted(nomes)[:3]})")
+    r.check("kind=" not in pg.url, "sem o tipo no endereço")
+    names = {txt(t) for t in await pg.locator("#results .irow .nm").all_inner_texts()}
+    r.check(names and names <= {i["name"] for i in home if i["room"] == "sala"}, f"só os da Sala ({sorted(names)[:3]})")
     # o Buscar continua com o tipo
     await r.open(pg, "#/buscar", ".sbar")
     r.eq(await pg.locator('[data-input="search-tipo"]').count(), 1, "o Buscar continua com o filtro do tipo")
@@ -66,18 +66,18 @@ async def body(r, p):
     # deixava a tela em branco, e o leitor de tela lia só até as aspas
     r.api("PUT", "api/settings", {"consumiveis": True})
     r.api("POST", "api/rooms", {"kind": "consumiveis"})
-    nomes = {"sala": 'Estante 24" <style>*{display:none}</style>', bens["room"]["id"]: 'Moto "<b>azul</b>" & prata', "consumiveis": "Creme 'A' < 20 <i>x</i>"}
-    for sala, nome in nomes.items():
-        r.api("POST", "api/items", {"room": sala, "name": nome, "value": 10})
+    names = {"sala": 'Estante 24" <style>*{display:none}</style>', assets["room"]["id"]: 'Moto "<b>azul</b>" & prata', "consumiveis": "Creme 'A' < 20 <i>x</i>"}
+    for living_room, name in names.items():
+        r.api("POST", "api/items", {"room": living_room, "name": name, "value": 10})
     for size in ("cel", "pc"):
         ctx, pg = await r.page(b, size, "light", user="Ana")
-        for tela, onde in (("#/buscar", list(nomes)), ("#/itens", ["sala"]), ("#/c/sala", ["sala"]), ("#/consumiveis", ["consumiveis"]), ("#/bens", [bens["room"]["id"]])):
-            await r.open(pg, tela, "#view .irow")
-            lapis = await pg.evaluate("[...document.querySelectorAll('#view [data-act=\"item-edit\"]')].map((x) => [x.getAttribute('aria-label'), x.title])")
-            for sala in onde:
-                r.check([f"Editar {nomes[sala]}"] * 2 in lapis, f"[{size}] {tela}: o lápis com o nome inteiro ({nomes[sala]})")
-                r.check(await pg.locator("#view .nm", has_text=nomes[sala]).first.is_visible(), f"[{size}] {tela}: a linha aparece, com o nome como texto")
-            r.eq(await pg.evaluate("document.querySelectorAll('#view style, #view .ia-t *').length"), 0, f"[{size}] {tela}: nada do nome entra como código")
+        for screen, where in (("#/buscar", list(names)), ("#/itens", ["sala"]), ("#/c/sala", ["sala"]), ("#/consumiveis", ["consumiveis"]), ("#/bens", [assets["room"]["id"]])):
+            await r.open(pg, screen, "#view .irow")
+            pencil = await pg.evaluate("[...document.querySelectorAll('#view [data-act=\"item-edit\"]')].map((x) => [x.getAttribute('aria-label'), x.title])")
+            for living_room in where:
+                r.check([f"Editar {names[living_room]}"] * 2 in pencil, f"[{size}] {screen}: o lápis com o nome inteiro ({names[living_room]})")
+                r.check(await pg.locator("#view .nm", has_text=names[living_room]).first.is_visible(), f"[{size}] {screen}: a linha aparece, com o nome como texto")
+            r.eq(await pg.evaluate("document.querySelectorAll('#view style, #view .ia-t *').length"), 0, f"[{size}] {screen}: nada do nome entra como código")
         await ctx.close()
     await b.close()
 

@@ -11,7 +11,7 @@ pé os botões não estão no fim da janela, na largura dela e com o fundo dela
 
 Quem usa é o teste de cada app, que diz a página e como abrir cada janela:
 
-erros = Pe(url, [("Novo item", " => …")], janela=".sheet", pe=".sheet-actions", pronto="main").medir
+erros = Foot(url, [("Novo item", " => …")], janela=".sheet", pe=".sheet-actions", pronto="main").medir
 
 PE_FOTOS=<pasta> guarda a foto de cada janela. Em cada uma, também o que o leitor de tela e o teclado encontram e onde está o cursor (screen_reader.py);
 SCREEN_READER=only mede só isso."""
@@ -26,9 +26,9 @@ try:
 except ImportError:  # nos apps em que tests é um pacote
     from tests import screen_reader
 
-TELAS = ((390, 844), (320, 568), (1280, 720))
+SCREEN_LIST = ((390, 844), (320, 568), (1280, 720))
 
-MEDE = r"""async ([janela, pe]) => {
+MEASURE_JS = r"""async ([janela, pe]) => {
   const todos = []; const anda = (r) => { for (const e of r.querySelectorAll('*')) { todos.push(e); if (e.shadowRoot) anda(e.shadowRoot); } }; anda(document);
   const visto = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden', quadro = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   const j = todos.filter((e) => e.matches(janela) && visto(e)).pop(); if (!j) return { sem: 'a janela não abriu' };
@@ -50,58 +50,58 @@ MEDE = r"""async ([janela, pe]) => {
   return { erros, vao, alto, sombra, em: a ? a.className || a.tagName : '' }; }"""
 
 
-class Pe:
-    def __init__(self, url, janelas, *, janela=".sheet", pe=".sheet-actions", pronto="main", antes=None, vao=(8, 22), soltos=(), touched=(), telas=TELAS, espera=450, contexto=None):
-        self.url, self.janelas, self.janela, self.pe, self.pronto, self.antes, self.vao = url, janelas, janela, pe, pronto, antes, vao
-        self.soltos, self.telas, self.espera, self.contexto = [(re.compile(a), b) for a, b in soltos], telas, espera, contexto or {}
+class Foot:
+    def __init__(self, url, dialogs, *, dialog=".sheet", foot=".sheet-actions", is_ready="main", before=None, gap=(8, 22), loose=(), touched=(), screen_list=SCREEN_LIST, waits=450, context=None):
+        self.url, self.dialogs, self.dialog, self.foot, self.is_ready, self.before, self.gap = url, dialogs, dialog, foot, is_ready, before, gap
+        self.loose, self.screen_list, self.waits, self.context = [(re.compile(a), b) for a, b in loose], screen_list, waits, context or {}
         self.touched = touched  # as janelas em que o teste já mexeu depois de abrir: o cursor fica onde ele o deixou
-        self.vistos = {}
+        self.seen_items = {}
 
-    def _erros(self, r):
+    def _errors(self, r):
         if r.get("sem"):
             return [r["sem"]]
         e = list(r["erros"])
-        if r["vao"] is not None and not self.vao[0] <= r["vao"] <= self.vao[1]:
+        if r["vao"] is not None and not self.gap[0] <= r["vao"] <= self.gap[1]:
             e.append(f"vão: {r['vao']} px até os botões, depois de {r['em']}")
         if r["alto"] > 60 and r["sombra"][0] == r["sombra"][-1]:
             e.append("linha: a mesma sombra no começo e no fim da rolagem")
         return e
 
-    def medir(self):
-        erros, fotos, gaps, read = [], os.environ.get("PE_FOTOS"), [re.compile(x) for x in screen_reader.known_gaps()], {}
+    def measure(self):
+        errors, photos, gaps, read = [], os.environ.get("PE_FOTOS"), [re.compile(x) for x in screen_reader.known_gaps()], {}
         with sync_playwright() as p:
             b = p.chromium.launch()
-            for largura, altura in (self.telas if not screen_reader.ONLY else self.telas[:1] + self.telas[-1:]):
-                ctx = b.new_context(viewport={"width": largura, "height": altura}, has_touch=largura < 700, is_mobile=largura < 700, locale="pt-BR", **{"timezone_id": "America/Sao_Paulo", **self.contexto})
+            for width, height in (self.screen_list if not screen_reader.ONLY else self.screen_list[:1] + self.screen_list[-1:]):
+                ctx = b.new_context(viewport={"width": width, "height": height}, has_touch=width < 700, is_mobile=width < 700, locale="pt-BR", **{"timezone_id": "America/Sao_Paulo", **self.context})
                 pg = ctx.new_page()
                 pg.goto(self.url, timeout=30000)
-                pg.wait_for_selector(self.pronto, timeout=30000)
+                pg.wait_for_selector(self.is_ready, timeout=30000)
                 pg.set_default_timeout(9000)
                 pg.wait_for_timeout(700)
-                if self.antes:
-                    self.antes(pg)
-                for nome, abre in self.janelas:
+                if self.before:
+                    self.before(pg)
+                for name, opens in self.dialogs:
                     try:
-                        pg.evaluate(abre) if isinstance(abre, str) else abre(pg)
-                        pg.wait_for_timeout(self.espera)
-                        r = {"erros": [], "vao": 18, "alto": 99, "sombra": "ab"} if screen_reader.ONLY else pg.evaluate(MEDE, [self.janela, self.pe])  # só o leitor: nada do pé
-                        for tipo, elemento, texto in screen_reader.check(pg, self.janela, tab=largura > 1000, where=nome, fresh=nome not in self.touched) if largura != 320 else screen_reader.cursor(pg, self.janela, nome):
-                            if not any(q.search(f"{tipo}: {elemento} «{texto}»") for q in gaps):
-                                read.setdefault(f"{tipo}: {elemento} «{texto}»", []).append(f"{nome} {largura}")
+                        pg.evaluate(opens) if isinstance(opens, str) else opens(pg)
+                        pg.wait_for_timeout(self.waits)
+                        r = {"erros": [], "vao": 18, "alto": 99, "sombra": "ab"} if screen_reader.ONLY else pg.evaluate(MEASURE_JS, [self.dialog, self.foot])  # só o leitor: nada do pé
+                        for kind, element, text in screen_reader.check(pg, self.dialog, tab=width > 1000, where=name, fresh=name not in self.touched) if width != 320 else screen_reader.cursor(pg, self.dialog, name):
+                            if not any(q.search(f"{kind}: {element} «{text}»") for q in gaps):
+                                read.setdefault(f"{kind}: {element} «{text}»", []).append(f"{name} {width}")
                     except Exception as e:  # noqa: BLE001
                         r = {"sem": "não abri: " + str(e).splitlines()[0][:160]}
-                    for w in [largura] if not screen_reader.ONLY else [w for w, _ in self.telas]:
-                        self.vistos[(nome, w)] = r
-                    if fotos:
-                        pg.screenshot(path=os.path.join(fotos, re.sub(r"\W+", "-", nome) + f"-{largura}.png"))
-                    for x in self._erros(r):
-                        t = f"{nome} ({largura} px): {x}"
-                        if not any(q.search(t) for q, _ in self.soltos) and t not in erros:
-                            erros.append(t)
+                    for w in [width] if not screen_reader.ONLY else [w for w, _ in self.screen_list]:
+                        self.seen_items[(name, w)] = r
+                    if photos:
+                        pg.screenshot(path=os.path.join(photos, re.sub(r"\W+", "-", name) + f"-{width}.png"))
+                    for x in self._errors(r):
+                        t = f"{name} ({width} px): {x}"
+                        if not any(q.search(t) for q, _ in self.loose) and t not in errors:
+                            errors.append(t)
                 ctx.close()
             b.close()
-        return erros + [f"Leitor de tela | {x} | {', '.join(onde)}" for x, onde in read.items()]
+        return errors + [f"Leitor de tela | {x} | {', '.join(where)}" for x, where in read.items()]
 
 
 if __name__ == "__main__":
-    print(json.dumps({"telas": TELAS}))
+    print(json.dumps({"telas": SCREEN_LIST}))

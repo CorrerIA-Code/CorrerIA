@@ -6,10 +6,10 @@ import assert from "node:assert/strict";
 import fs from "../_source.mjs";
 import path from "node:path";
 import { Stack, waitFor, items, rawPost, APP_VERSION } from "./_harness.mjs";
-import { TIPOS } from "../../frontend/src/core/window-only.js";
+import { KINDS } from "../../frontend/src/core/window-only.js";
 
 const ROUTE = "/api/integracao/ferramentas";
-const CASA = "todo.casa";
+const HOME = "todo.casa";
 const SHOP = "todo.notas_da_assistente_shopping_list";
 const ANA = { id: "person.ana", nome: "Ana" };
 const pad = (n) => String(n).padStart(2, "0");
@@ -26,17 +26,17 @@ const file = () => path.join(stack.dirs.share, "resolvia", "correria.json");
 const conn = () => JSON.parse(fs.readFileSync(file(), "utf8"));
 const auth = (key = conn().chave) => ({ authorization: `Bearer ${key}`, "x-app": "CorrerIA" });
 const list = (key) => fetch(`${stack.appUrl}${ROUTE}`, { headers: auth(key) });
-async function call(nome, argumentos = {}, { pessoa = ANA, cliente = "Claude", key, raw } = {}) {
-  const res = await fetch(`${stack.appUrl}${ROUTE}`, { method: "POST", headers: { ...auth(key), "content-type": "application/json" }, body: raw ?? JSON.stringify({ nome, argumentos, pessoa, cliente }) });
+async function call(name, arguments_ = {}, { pessoa: person = ANA, cliente: client = "Claude", key, raw } = {}) {
+  const res = await fetch(`${stack.appUrl}${ROUTE}`, { method: "POST", headers: { ...auth(key), "content-type": "application/json" }, body: raw ?? JSON.stringify({ nome: name, argumentos: arguments_, pessoa: person, cliente: client }) });
   return { status: res.status, body: await res.json() };
 }
-const ok = async (nome, args, opts) => {
-  const r = await call(nome, args, opts);
+const ok = async (name, args, opts) => {
+  const r = await call(name, args, opts);
   assert.equal(r.status, 200, JSON.stringify(r.body));
   return r.body.texto;
 };
 // Each one takes the id of its recado (app-messages.test.mjs)
-const events = async () => (await stack.firedEvents("cronologia_pontos")).map(({ data: { recado, ...data } }) => ({ data }));
+const events = async () => (await stack.firedEvents("cronologia_pontos")).map(({ data: { recado: messageLeft, ...data } }) => ({ data }));
 
 before(async () => {
   stack = new Stack({ appEnv: { RESOLVIA_URL_INTERNA: "http://resolvia.local:8099/" } });
@@ -108,28 +108,28 @@ describe("CorrerIA on", () => {
     const m = /^Criada em Casa: Comprar pilhas · prazo (\S+) · repete toda semana · 10 pontos\. id: (todo\.casa:u\d+)$/.exec(txt);
     assert.ok(m, txt);
     assert.equal(m[1], inDays(1));
-    const item = (await items(c, CASA)).find((i) => i.summary === "Comprar pilhas");
+    const item = (await items(c, HOME)).find((i) => i.summary === "Comprar pilhas");
     assert.equal(`todo.casa:${item.uid}`, m[2]);
     assert.equal(item.due, inDays(1));
-    assert.equal((await c.call("resolvia/points/get")).points[CASA]["comprar pilhas"], 10);
+    assert.equal((await c.call("resolvia/points/get")).points[HOME]["comprar pilhas"], 10);
     const sub = await c.subscribe("resolvia/recurring/subscribe");
     const { rules } = await waitFor(() => sub.events[0], { what: "the rules" });
-    assert.ok(rules.some((r) => r.entity_id === CASA && r.uid === item.uid && r.days === 7));
+    assert.ok(rules.some((r) => r.entity_id === HOME && r.uid === item.uid && r.days === 7));
     // the CronologIA learns the points of the new task
-    await waitFor(() => stack.presence().pontos[CASA] && stack.presence().pontos[CASA]["comprar pilhas"] === 10, { what: "points in integracao.json" });
+    await waitFor(() => stack.presence().pontos[HOME] && stack.presence().pontos[HOME]["comprar pilhas"] === 10, { what: "points in integracao.json" });
     assert.ok(stack.app.lines.some((l) => /CorrerIA: Claude \(Ana\) criar_tarefa → Criada em Casa: Comprar pilhas/.test(l)));
   });
 
   it("concluir_tarefa: done in Home Assistant, the points go to the person talking; concluida false undoes it", async () => {
     const before = (await events()).length;
     assert.equal(await ok("concluir_tarefa", { id: "Comprar pilhas" }), `Concluída: Comprar pilhas (Casa). +10 pontos para Ana. Repete toda semana: volta sozinha em ${inDays(7)}.`);
-    assert.equal((await items(c, CASA)).find((i) => i.summary === "Comprar pilhas").status, "completed");
+    assert.equal((await items(c, HOME)).find((i) => i.summary === "Comprar pilhas").status, "completed");
     const got = await waitFor(async () => ((await events()).length > before ? (await events()).at(-1).data : null), { what: "points event" });
     assert.deepEqual({ ...got, chave: "k" }, { acao: "somar", chave: "k", quem: "Ana", pontos: 10, titulo: "Comprar pilhas", origem: "ResolvIA" });
     assert.match(got.chave, /^resolvia\|todo\.casa\|u\d+\|\d{4}-\d{2}-\d{2}$/);
     assert.equal(await ok("concluir_tarefa", { id: "Comprar pilhas", concluida: false }), "Voltou para pendente: Comprar pilhas (Casa). Os pontos de hoje saíram.");
     assert.deepEqual((await events()).at(-1).data, { acao: "desfazer", chave: got.chave, origem: "ResolvIA" });
-    assert.equal((await items(c, CASA)).find((i) => i.summary === "Comprar pilhas").status, "needs_action");
+    assert.equal((await items(c, HOME)).find((i) => i.summary === "Comprar pilhas").status, "needs_action");
     // someone the scoreboard does not know (by the user or the name) is asked who did it
     const who = await call("concluir_tarefa", { id: "Comprar pilhas" }, { pessoa: { id: "person.beto", nome: "Bia" } });
     assert.equal(who.status, 400);
@@ -139,9 +139,9 @@ describe("CorrerIA on", () => {
   it("editar_tarefa renames it in Home Assistant (the points go along); tarefas, repeticoes and pontos see it", async () => {
     const txt = await ok("editar_tarefa", { id: "Comprar pilhas", texto: "Comprar pilhas AA", prazo: "" });
     assert.match(txt, /^Alterada em Casa: Comprar pilhas AA · repete toda semana · 10 pontos\. Antes: Comprar pilhas · prazo \S+ · repete toda semana · 10 pontos\. id: todo\.casa:u\d+$/);
-    const item = (await items(c, CASA)).find((i) => i.summary === "Comprar pilhas AA");
+    const item = (await items(c, HOME)).find((i) => i.summary === "Comprar pilhas AA");
     assert.equal(item.due, undefined);
-    assert.deepEqual((await c.call("resolvia/points/get")).points[CASA], { "comprar pilhas aa": 10 });
+    assert.deepEqual((await c.call("resolvia/points/get")).points[HOME], { "comprar pilhas aa": 10 });
     const t = JSON.parse(await ok("tarefas", { lista: "todo.casa", busca: "pilhas" }));
     assert.deepEqual(t, { encontradas: 1, mostrando: 1, tarefas: [{ id: `todo.casa:${item.uid}`, lista: "Casa", texto: "Comprar pilhas AA", situacao: "pendente", repete: "toda semana", pontos: 10 }] });
     const r = JSON.parse(await ok("repeticoes"));
@@ -153,16 +153,16 @@ describe("CorrerIA on", () => {
 
   it("2.82.0: anexar_foto: the photo the CorrerIA sends along goes to the task, as a file of the photos", async () => {
     const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(400, 4), Buffer.from([0xff, 0xd9])]);
-    const anexo = { tipo: "image/jpeg", nome: "foto.jpg", b64: `data:image/jpeg;base64,${jpg.toString("base64")}` };
+    const attachment = { tipo: "image/jpeg", nome: "foto.jpg", b64: `data:image/jpeg;base64,${jpg.toString("base64")}` };
     const first = (await ok("tarefas", {}));
-    const alvo = JSON.parse(first).tarefas[0];
+    const target = JSON.parse(first).tarefas[0];
     const post = async (body) => {
       const res = await fetch(`${stack.appUrl}${ROUTE}`, { method: "POST", headers: { ...auth(), "content-type": "application/json" }, body: JSON.stringify(body) });
       return [res.status, await res.json()];
     };
-    let [st, out] = await post({ nome: "anexar_foto", argumentos: { id: alvo.id }, pessoa: ANA, cliente: "WhatsApp" });
+    let [st, out] = await post({ nome: "anexar_foto", argumentos: { id: target.id }, pessoa: ANA, cliente: "WhatsApp" });
     assert.deepEqual([st, /Falta a foto/.test(out.erro)], [400, true], "without the photo: it says what is missing");
-    [st, out] = await post({ nome: "anexar_foto", argumentos: { id: alvo.id }, pessoa: ANA, cliente: "WhatsApp", anexo });
+    [st, out] = await post({ nome: "anexar_foto", argumentos: { id: target.id }, pessoa: ANA, cliente: "WhatsApp", anexo: attachment });
     assert.equal(st, 200, JSON.stringify(out));
     assert.match(out.texto, /^Foto guardada em .+: agora tem 1 foto\.$/);
     const c2 = await stack.client();
@@ -170,16 +170,16 @@ describe("CorrerIA on", () => {
     const file = Object.values(Object.values(photos)[0])[0][0];
     const got = await fetch(`${stack.appUrl}/api/photo/${file}`);
     assert.deepEqual([got.status, Buffer.from(await got.arrayBuffer()).equals(jpg)], [200, true]);
-    assert.equal(JSON.parse(await ok("tarefas", {})).tarefas.find((t) => t.id === alvo.id).fotos, 1);
-    await c2.call("resolvia/photos/set", { entity_id: Object.keys(photos)[0], summary: alvo.texto || alvo.tarefa || alvo.nome, photos: [] });
+    assert.equal(JSON.parse(await ok("tarefas", {})).tarefas.find((t) => t.id === target.id).fotos, 1);
+    await c2.call("resolvia/photos/set", { entity_id: Object.keys(photos)[0], summary: target.texto || target.tarefa || target.nome, photos: [] });
   });
 
   it("moves a task to another list, and apagar_tarefa deletes it (with its repetition)", async () => {
     assert.match(await ok("editar_tarefa", { id: "Café", mover_para: "Casa" }), /^Movida de Shopping list para Casa: Café\. id: todo\.casa:u\d+$/);
     assert.ok(!(await items(c, SHOP)).some((i) => i.summary === "Café"));
-    assert.ok((await items(c, CASA)).some((i) => i.summary === "Café"));
+    assert.ok((await items(c, HOME)).some((i) => i.summary === "Café"));
     assert.match(await ok("apagar_tarefa", { id: "Comprar pilhas AA", lista: "Casa" }), /^Apagada: Comprar pilhas AA \(Casa\)\. Não se repete mais\. Para desfazer: resolvia_trazer_de_volta, id [0-9a-f]+\.$/);
-    assert.ok(!(await items(c, CASA)).some((i) => i.summary === "Comprar pilhas AA"));
+    assert.ok(!(await items(c, HOME)).some((i) => i.summary === "Comprar pilhas AA"));
     assert.deepEqual(JSON.parse(await ok("repeticoes")).repeticoes, []);
   });
 
@@ -205,11 +205,11 @@ describe("CorrerIA on", () => {
     assert.equal((await c.call("resolvia/prefs/get")).app.show_done, true, "saved as the screen does");
     await ok("mudar_opcoes", { concluidos_abertos: false });
     const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(400, 5), Buffer.from([0xff, 0xd9])]);
-    const alvo = JSON.parse(await ok("tarefas", {})).tarefas[0];
-    const res = await fetch(`${stack.appUrl}${ROUTE}`, { method: "POST", headers: { ...auth(), "content-type": "application/json" }, body: JSON.stringify({ nome: "anexar_foto", argumentos: { id: alvo.id }, anexo: { tipo: "image/jpeg", nome: "f.jpg", b64: jpg.toString("base64") } }) });
+    const target = JSON.parse(await ok("tarefas", {})).tarefas[0];
+    const res = await fetch(`${stack.appUrl}${ROUTE}`, { method: "POST", headers: { ...auth(), "content-type": "application/json" }, body: JSON.stringify({ nome: "anexar_foto", argumentos: { id: target.id }, anexo: { tipo: "image/jpeg", nome: "f.jpg", b64: jpg.toString("base64") } }) });
     assert.equal(res.status, 200);
-    assert.match(await ok("tirar_fotos", { id: alvo.id, todas: true }), /^1 foto tirada de /);
-    assert.equal(JSON.parse(await ok("tarefas", {})).tarefas.find((t) => t.id === alvo.id).fotos, undefined);
+    assert.match(await ok("tirar_fotos", { id: target.id, todas: true }), /^1 foto tirada de /);
+    assert.equal(JSON.parse(await ok("tarefas", {})).tarefas.find((t) => t.id === target.id).fotos, undefined);
     assert.match(await ok("apagar_repeticoes"), /^(Não havia repetições\.|\d+ repetiç)/);
     assert.match(await ok("fazer_backup"), /^Backup salvo em share\/resolvia\/resolvia-.+\.zip\.$/);
     const r = await call("comece_por_aqui", { de_novo: true });
@@ -257,38 +257,38 @@ describe("CorrerIA on", () => {
 
 // O correria.json diz a tela do app no navegador (o X-Ingress-Path) e o que o + daqui cria pela janela.
 describe("2.126.0: o Adicionar do CorrerIA (a tela e os novos no correria.json)", () => {
-  const TELA = "/api/hassio_ingress/Tk3n-Ab_12345678";
-  const OUTRA = "/api/hassio_ingress/Zz9-novoToken_0001";
+  const SCREEN = "/api/hassio_ingress/Tk3n-Ab_12345678";
+  const ANOTHER = "/api/hassio_ingress/Zz9-novoToken_0001";
   // E a Lista (a janela Nova lista), com o acesso ao Home Assistant
   const ITEM = [{ tipo: "item", nome: "Item", ic: "list-checks" }, { tipo: "lista", nome: "Lista", ic: "list-plus" }];
-  const telaTxt = () => path.join(stack.dirs.data, "tela.txt");
+  const screenTxt = () => path.join(stack.dirs.data, "tela.txt");
   before(() => c.call("resolvia/prefs/set_app", { prefs: { correria_on: true } }));
 
   it("novos: o Item e a Lista (os mesmos tipos que a janela da tela abre); a tela fica de fora enquanto o app não foi aberto pelo ingress", async () => {
     const j = await waitFor(() => fs.existsSync(file()) && conn(), { what: "correria.json" });
     assert.deepEqual(j.novos, ITEM);
-    assert.deepEqual(j.novos.map((n) => n.tipo), TIPOS);
+    assert.deepEqual(j.novos.map((n) => n.tipo), KINDS);
     assert.equal("tela" in j, false);
-    assert.equal(fs.existsSync(telaTxt()), false);
+    assert.equal(fs.existsSync(screenTxt()), false);
   });
 
   it("a tela: o X-Ingress-Path dos pedidos da tela, guardado em /data/tela.txt (600); mudou, o arquivo é gravado de novo", async () => {
-    assert.equal((await fetch(`${stack.appUrl}/`, { headers: { "x-ingress-path": `${TELA}/` } })).status, 200);
-    const j = await waitFor(() => conn().tela === TELA && conn(), { what: "a tela no correria.json" });
+    assert.equal((await fetch(`${stack.appUrl}/`, { headers: { "x-ingress-path": `${SCREEN}/` } })).status, 200);
+    const j = await waitFor(() => conn().tela === SCREEN && conn(), { what: "a tela no correria.json" });
     assert.deepEqual(Object.keys(j), ["app", "nome", "assunto", "url", "ip_url", "tela", "novos", "recursos", "chave", "versao", "ferramentas", "gravado_em"]);
     assert.deepEqual(j.novos, ITEM);
-    assert.equal(fs.readFileSync(telaTxt(), "utf8"), TELA);
-    if (process.platform !== "win32") assert.equal(fs.statSync(telaTxt()).mode & 0o777, 0o600);
+    assert.equal(fs.readFileSync(screenTxt(), "utf8"), SCREEN);
+    if (process.platform !== "win32") assert.equal(fs.statSync(screenTxt()).mode & 0o777, 0o600);
     // o ingress trocou o endereço (um token novo): o novo, por qualquer pedido da tela
-    await fetch(`${stack.appUrl}/resolvia.js`, { headers: { "x-ingress-path": OUTRA } });
-    await waitFor(() => conn().tela === OUTRA, { what: "o endereço novo" });
-    assert.equal(fs.readFileSync(telaTxt(), "utf8"), OUTRA);
+    await fetch(`${stack.appUrl}/resolvia.js`, { headers: { "x-ingress-path": ANOTHER } });
+    await waitFor(() => conn().tela === ANOTHER, { what: "o endereço novo" });
+    assert.equal(fs.readFileSync(screenTxt(), "utf8"), ANOTHER);
     // o que não é um endereço do ingress, e um pedido sem o cabeçalho, não mudam nada
     await fetch(`${stack.appUrl}/`, { headers: { "x-ingress-path": "/outra/coisa" } });
     await fetch(`${stack.appUrl}/`, { headers: { "x-ingress-path": "/api/hassio_ingress/../../etc" } });
     await fetch(`${stack.appUrl}/`);
-    assert.equal(conn().tela, OUTRA);
-    assert.equal(fs.readFileSync(telaTxt(), "utf8"), OUTRA);
+    assert.equal(conn().tela, ANOTHER);
+    assert.equal(fs.readFileSync(screenTxt(), "utf8"), ANOTHER);
   });
 
   it("com as opções desligadas ou ligadas, o Item e a Lista continuam (não dependem de opção); desligado, o arquivo sai; ligado de novo, a tela e os novos voltam", async () => {
@@ -296,11 +296,11 @@ describe("2.126.0: o Adicionar do CorrerIA (a tela e os novos no correria.json)"
     await c.call("resolvia/prefs/set_app", { prefs: { correria_on: null } });
     assert.equal(fs.existsSync(file()), false);
     await c.call("resolvia/prefs/set_app", { prefs: { correria_on: true } });
-    assert.deepEqual([conn().tela, conn().novos], [OUTRA, ITEM]);
+    assert.deepEqual([conn().tela, conn().novos], [ANOTHER, ITEM]);
     await c.call("resolvia/prefs/set_app", { prefs: { due_off: null, points_on: true, repeat_on: true, rooms_on: true, equips_on: true, ai_off: null } });
     await c.call("resolvia/prefs/set_app", { prefs: { correria_on: null } });
     await c.call("resolvia/prefs/set_app", { prefs: { correria_on: true } });
-    assert.deepEqual([conn().tela, conn().novos], [OUTRA, ITEM]);
+    assert.deepEqual([conn().tela, conn().novos], [ANOTHER, ITEM]);
   });
 
   it("depois de reiniciar, a tela guardada vai no arquivo antes de a tela ser aberta de novo", async () => {
@@ -309,24 +309,24 @@ describe("2.126.0: o Adicionar do CorrerIA (a tela e os novos no correria.json)"
     await stack.restartApp();
     c = await stack.client();
     const j = await waitFor(() => fs.existsSync(file()) && conn(), { what: "correria.json depois de reiniciar" });
-    assert.deepEqual([j.tela, j.novos], [OUTRA, ITEM]);
+    assert.deepEqual([j.tela, j.novos], [ANOTHER, ITEM]);
   });
 });
 
 // A janela Nova lista cria a Lista de tarefas local pelo resolvia/lists/create, a mesma nova_lista das ferramentas, só para quem administra o Home
 // Assistant.
 describe("2.128.0: Nova lista (resolvia/lists/create)", () => {
-  const prefsDe = async (id) => ((await c.call("resolvia/prefs/get")).lists || {})[id] || {};
+  const prefsOf = async (id) => ((await c.call("resolvia/prefs/get")).lists || {})[id] || {};
 
   it("cria a lista no Home Assistant (o config flow do local_todo), com a cor", async () => {
     const r = await c.call("resolvia/lists/create", { name: "Viagem de Exemplo", color: "turquesa" });
     assert.deepEqual(r, { texto: "Lista criada: Viagem de Exemplo, turquesa. id: todo.viagem_de_exemplo" });
-    assert.equal((await prefsDe("todo.viagem_de_exemplo")).color, "turquesa");
+    assert.equal((await prefsOf("todo.viagem_de_exemplo")).color, "turquesa");
   });
 
   it("sem cor, a lista fica com a cor de sempre; o nome repetido (sem o id da lista), vazio ou a cor fora da paleta dizem o que fazer", async () => {
     assert.deepEqual(await c.call("resolvia/lists/create", { name: "Jardim de Exemplo" }), { texto: "Lista criada: Jardim de Exemplo. id: todo.jardim_de_exemplo" });
-    assert.equal((await prefsDe("todo.jardim_de_exemplo")).color, undefined);
+    assert.equal((await prefsOf("todo.jardim_de_exemplo")).color, undefined);
     await assert.rejects(c.call("resolvia/lists/create", { name: "viagem de exemplo" }), { message: "Já existe a lista Viagem de Exemplo." });
     await assert.rejects(c.call("resolvia/lists/create", { name: "   " }), { message: "Falta o nome da lista." });
     await assert.rejects(c.call("resolvia/lists/create", { name: "Mais uma", color: "roxo" }), { message: /^cor: vermelho, / });
@@ -335,8 +335,8 @@ describe("2.128.0: Nova lista (resolvia/lists/create)", () => {
   it("só quem administra: o Beto não cria; a Ana cria", async () => {
     const beto = await stack.client({ "x-remote-user-id": "u-beto" });
     await assert.rejects(beto.call("resolvia/lists/create", { name: "Do Beto" }), { code: "unauthorized", message: "Só quem administra cria listas." });
-    const quem = await stack.client({ "x-remote-user-id": "u-quem" });
-    await assert.rejects(quem.call("resolvia/lists/create", { name: "De ninguém" }), { code: "unauthorized" });
+    const who = await stack.client({ "x-remote-user-id": "u-quem" });
+    await assert.rejects(who.call("resolvia/lists/create", { name: "De ninguém" }), { code: "unauthorized" });
     const ana = await stack.client({ "x-remote-user-id": "u-ana" });
     assert.deepEqual(await ana.call("resolvia/lists/create", { name: "Da Ana" }), { texto: "Lista criada: Da Ana. id: todo.da_ana" });
   });

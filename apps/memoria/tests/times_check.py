@@ -104,10 +104,10 @@ with sync_playwright() as p:
         on = pg.locator(".ss-wrap.in .ss-opt.on")
         check(on.count() == 1 and on.inner_text().strip() == "18:00", f"{tag}: the current one marked")
         # The long list has the Procurar; the keyboard opens only with the tap on it
-        busca = pg.locator(".ss-wrap.in .ss-busca input")
-        check(busca.count() == 1 and busca.get_attribute("aria-label") == "Procurar em Começo da Noite" and not busca.evaluate("(b) => document.activeElement === b"), f"{tag}: the Procurar, the keyboard closed")
-        busca.tap()
-        busca.fill("19")
+        search = pg.locator(".ss-wrap.in .ss-busca input")
+        check(search.count() == 1 and search.get_attribute("aria-label") == "Procurar em Começo da Noite" and not search.evaluate("(b) => document.activeElement === b"), f"{tag}: the Procurar, the keyboard closed")
+        search.tap()
+        search.fill("19")
         vis = [x.strip() for x in pg.locator(".ss-wrap.in .ss-opt:not([hidden])").all_inner_texts()]
         check(vis == ["19:00", "19:30"], f"{tag}: the Procurar filters ({vis})")
         tap(pg, pg.locator(".ss-wrap.in .ss-limpa"))
@@ -192,8 +192,8 @@ with sync_playwright() as p:
         pg.screenshot(path=str(SHOTS / f"horarios-{scheme}-{w}-bloco.png"))
         tap(pg, a.locator(".sheet .sheet-actions .btn.primary"))
         pg.wait_for_timeout(600)
-        salvo = a.evaluate("(el) => el._block('ideias00001').times")
-        check(salvo == ["06:30", "21:15"], f"{tag}: saved with the block ({salvo})")
+        was_saved = a.evaluate("(el) => el._block('ideias00001').times")
+        check(was_saved == ["06:30", "21:15"], f"{tag}: saved with the block ({was_saved})")
 
         # ---- Escolher horário in the ⋯ of a sheet
         a.evaluate("(el) => el._openPage('ideias00001')")

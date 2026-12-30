@@ -7,7 +7,7 @@ from e2e_lib import OVERFLOW, SIZES, TMP, helpers, main
 
 SIZES.update(c390=(390, 844, True))
 # os botões de um vazio: [o texto, a largura, a altura, a linha]
-BOTOES = "(raiz) => [...document.querySelectorAll(raiz + ' :is(.acts, .comeco-acts) > .btn')].map((b) => { const q = b.getBoundingClientRect(); return [b.textContent.trim(), Math.round(q.width), Math.round(q.height), Math.round(q.top)]; })"
+BUTTONS = "(raiz) => [...document.querySelectorAll(raiz + ' :is(.acts, .comeco-acts) > .btn')].map((b) => { const q = b.getBoundingClientRect(); return [b.textContent.trim(), Math.round(q.width), Math.round(q.height), Math.round(q.top)]; })"
 
 
 def txt(s):
@@ -25,13 +25,13 @@ def backup_zip() -> str:
     return path
 
 
-async def vazios(r, b):
+async def empties(r, b):
     """Com cômodos e sem itens, cada tela diz o que cadastrar, com o botão para isso, em vez de números zerados, filtros e «Nenhum item com esses
     filtros»."""
     r.start(seed=False, search=False)
     ctx, pg = await r.page(b, "c390", "dark")
     await r.open(pg, "#/itens", "#view .empty")
-    r.eq(await pg.evaluate(BOTOES, "#view .empty"), [["Criar o primeiro cômodo", 318, 50, (await pg.evaluate(BOTOES, "#view .empty"))[0][3]]], "sem cômodos, os Itens começam pelo cômodo, com o botão na largura toda")
+    r.eq(await pg.evaluate(BUTTONS, "#view .empty"), [["Criar o primeiro cômodo", 318, 50, (await pg.evaluate(BUTTONS, "#view .empty"))[0][3]]], "sem cômodos, os Itens começam pelo cômodo, com o botão na largura toda")
     r.api("POST", "api/rooms", {"name": "Sala"})
     r.api("POST", "api/rooms", {"name": "Cozinha"})
     await ctx.close()
@@ -41,13 +41,13 @@ async def vazios(r, b):
         r.eq(txt(await pg.text_content(".home-primeiro h2")), "Cadastre o primeiro item", f"[{size}] Agora: o convite")
         r.check("Basta o nome" in txt(await pg.text_content(".home-primeiro p")), f"[{size}] e o que é preciso para cadastrar")
         r.eq(await pg.locator("#home-resumo").count(), 0, f"[{size}] sem o Resumo zerado")
-        bs = await pg.evaluate(BOTOES, ".home-primeiro")
+        bs = await pg.evaluate(BUTTONS, ".home-primeiro")
         r.check([x[0] for x in bs] == ["Adicionar item", "Catalogar itens com IA"] and len({x[1] for x in bs}) == 1 and {x[2] for x in bs} == {50}, f"[{size}] os dois botões do mesmo tamanho ({bs})")
-        for tela in ("#/itens", "#/buscar"):
-            await r.open(pg, tela, "#view .empty")
-            r.eq([txt(await pg.text_content("#view .empty h2")), await pg.locator(".sbar, .alto-lista, #results").count()], ["Nenhum item ainda", 0], f"[{size}] {tela}: o convite, sem a busca e os filtros")
-            bs = await pg.evaluate(BOTOES, "#view .empty")
-            r.check([x[0] for x in bs] == ["Adicionar item", "Catalogar itens com IA"] and len({x[1] for x in bs}) == 1, f"[{size}] {tela}: os botões do mesmo tamanho ({bs})")
+        for screen in ("#/itens", "#/buscar"):
+            await r.open(pg, screen, "#view .empty")
+            r.eq([txt(await pg.text_content("#view .empty h2")), await pg.locator(".sbar, .alto-lista, #results").count()], ["Nenhum item ainda", 0], f"[{size}] {screen}: o convite, sem a busca e os filtros")
+            bs = await pg.evaluate(BUTTONS, "#view .empty")
+            r.check([x[0] for x in bs] == ["Adicionar item", "Catalogar itens com IA"] and len({x[1] for x in bs}) == 1, f"[{size}] {screen}: os botões do mesmo tamanho ({bs})")
         await r.shot(pg, f"vazio-buscar-{size}")
         await r.open(pg, "#/graficos", "#view .empty")
         r.check("Cadastre itens com valor para ver os gráficos." in txt(await pg.text_content("#view .empty")) and await pg.locator("#view .empty svg").count() >= 1, f"[{size}] Gráficos: o desenho, a frase e o botão")
@@ -84,7 +84,7 @@ async def body(r, p):
         r.eq([(await pg.text_content("#comeco h2")).strip(), await pg.locator("#comeco.dobra").count()], ["Vamos começar", 0], f"[{size}] boas-vindas, num cartão que não dobra")
         acts = await pg.evaluate("[...document.querySelectorAll('.welcome .comeco-acts .btn')].map(b => b.textContent.trim())")
         r.eq(acts, ["Criar o primeiro cômodo", "Importar backup"], f"[{size}] criar o primeiro cômodo ou importar")
-        bs = await pg.evaluate(BOTOES, ".welcome")
+        bs = await pg.evaluate(BUTTONS, ".welcome")
         r.check(len({x[1] for x in bs}) == 1, f"[{size}] os dois do mesmo tamanho ({bs})")
         r.check(not await pg.locator(".welcome .bk-dica").is_visible(), f"[{size}] a frase do backup em partes não aparece a quem começa")
         r.check(await pg.evaluate(OVERFLOW), f"[{size}] sem rolagem para o lado")
@@ -148,20 +148,20 @@ async def body(r, p):
     # falava de 39 itens, e o Buscar só achava 38)
     r.app.stop()
     r.start(seed=False, search=False)
-    casa = helpers.fixture_data()
-    casa["rooms"].append({"id": "consumiveis", "name": "Consumíveis", "kind": "consumiveis", "order": 9})
-    casa["items"][0].update(warranty="2099-01-10", anexos=[{"file": "a" * 24 + ".pdf", "nome": "Nota da TV", "tipo": "application/pdf", "tam": 10, "em": "2026-11-01"}])
-    casa["items"].append({"id": "con-001", "room": "consumiveis", "seq": 1, "name": "Café em grãos", "dur": 30})
-    completo = os.path.join(TMP, "completo.json")
-    with open(completo, "w", encoding="utf-8") as f:
-        json.dump(casa, f)
+    home = helpers.fixture_data()
+    home["rooms"].append({"id": "consumiveis", "name": "Consumíveis", "kind": "consumiveis", "order": 9})
+    home["items"][0].update(warranty="2099-01-10", anexos=[{"file": "a" * 24 + ".pdf", "nome": "Nota da TV", "tipo": "application/pdf", "tam": 10, "em": "2026-11-01"}])
+    home["items"].append({"id": "con-001", "room": "consumiveis", "seq": 1, "name": "Café em grãos", "dur": 30})
+    complete = os.path.join(TMP, "completo.json")
+    with open(complete, "w", encoding="utf-8") as f:
+        json.dump(home, f)
     for size in ("cel", "pc"):
         ctx, pg = await r.page(b, size, "dark")
         if size == "cel":
             await r.open(pg, "#/", ".welcome")
             async with pg.expect_file_chooser() as fc:
                 await pg.click('.welcome [data-act="import-file"]')
-            await (await fc.value).set_files(completo)
+            await (await fc.value).set_files(complete)
             t = pg.locator(".toast", has_text="Inventário importado")
             await t.wait_for(timeout=20000)
             r.eq((await t.locator(".tmsg").inner_text()).strip(),
@@ -171,11 +171,11 @@ async def body(r, p):
         await r.open(pg, "#/buscar?q=graos", "#results .irow")
         r.eq(await pg.locator("#results .irow .nm").all_inner_texts(), ["Café em grãos"], f"[{size}] o consumível importado aparece na busca")
         await r.open(pg, "#/i/sal-001", "dialog.sheet h1")
-        ficha = await pg.inner_text("dialog.sheet")
-        r.check("10/01/2099" in ficha and "Nota da TV" in ficha, f"[{size}] a ficha mostra a garantia e o anexo")
+        info_card = await pg.inner_text("dialog.sheet")
+        r.check("10/01/2099" in info_card and "Nota da TV" in info_card, f"[{size}] a ficha mostra a garantia e o anexo")
         await ctx.close()
     r.app.stop()
-    await vazios(r, b)
+    await empties(r, b)
     await b.close()
 
 

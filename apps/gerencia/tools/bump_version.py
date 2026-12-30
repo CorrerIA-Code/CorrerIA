@@ -12,57 +12,57 @@ import os
 import re
 import sys
 
-RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LUGARES = (
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ALL_PLACES = (
     ("config.yaml", r'^(version: ")([^"]+)(")'),
-    (os.path.join("app", "settings.py"), r'^(VERSAO = ")([^"]+)(")'),
-    (os.path.join("web", "core", "constants.js"), r"^((?:export )?const VERSAO = ')([^']+)(';)"),
+    (os.path.join("app", "settings.py"), r'^(VERSION = ")([^"]+)(")'),
+    (os.path.join("web", "core", "constants.js"), r"^((?:export )?const VERSION = ')([^']+)(';)"),
 )
-VERSAO_RE = re.compile(r"^\d+\.\d+\.\d+$")
+VERSION_RE = re.compile(r"^\d+\.\d+\.\d+$")
 
 
-def ler(raiz=RAIZ):
+def read(root=ROOT):
     """{arquivo: versão} de cada lugar (None se não achou)."""
     out = {}
-    for rel, padrao in LUGARES:
-        with open(os.path.join(raiz, rel), encoding="utf-8") as f:
-            m = re.search(padrao, f.read(), re.M)
+    for rel, default_value in ALL_PLACES:
+        with open(os.path.join(root, rel), encoding="utf-8") as f:
+            m = re.search(default_value, f.read(), re.M)
         out[rel] = m.group(2) if m else None
     return out
 
 
-def seguinte(atual, tipo):
-    a, b, c = (int(x) for x in atual.split("."))
-    return f"{a}.{b}.{c + 1}" if tipo == "patch" else f"{a}.{b + 1}.0"
+def following(current, kind):
+    a, b, c = (int(x) for x in current.split("."))
+    return f"{a}.{b}.{c + 1}" if kind == "patch" else f"{a}.{b + 1}.0"
 
 
-def gravar(nova, raiz=RAIZ):
-    if not VERSAO_RE.match(nova):
-        raise ValueError(f"versão inválida: {nova} (use 1.2.3)")
-    for rel, padrao in LUGARES:
-        caminho = os.path.join(raiz, rel)
-        with open(caminho, encoding="utf-8") as f:
-            texto = f.read()
-        texto, n = re.subn(padrao, lambda m: m.group(1) + nova + m.group(3), texto, count=1, flags=re.M)
+def write(new_one, root=ROOT):
+    if not VERSION_RE.match(new_one):
+        raise ValueError(f"versão inválida: {new_one} (use 1.2.3)")
+    for rel, default_value in ALL_PLACES:
+        full_path = os.path.join(root, rel)
+        with open(full_path, encoding="utf-8") as f:
+            text = f.read()
+        text, n = re.subn(default_value, lambda m: m.group(1) + new_one + m.group(3), text, count=1, flags=re.M)
         if n != 1:
             raise ValueError(f"não achei a versão em {rel}")
-        with open(caminho, "w", encoding="utf-8", newline="\n") as f:
-            f.write(texto)
+        with open(full_path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
 
 
 def main(args):
-    atuais = ler()
+    current = read()
     if not args:
-        for rel, v in atuais.items():
+        for rel, v in current.items():
             print(f"{v or '?':10} {rel}")
-        return 0 if len(set(atuais.values())) == 1 else 1
-    vs = set(atuais.values())
+        return 0 if len(set(current.values())) == 1 else 1
+    vs = set(current.values())
     if len(vs) != 1 and args[0] in ("patch", "minor"):
         print("As versões não estão iguais; diga a nova versão inteira (ex.: 1.50.0).")
         return 1
-    nova = seguinte(vs.pop(), args[0]) if args[0] in ("patch", "minor") else args[0]
-    gravar(nova)
-    print(f"{nova} em {', '.join(rel for rel, _ in LUGARES)}. Falta a seção dela no topo do CHANGELOG.md.")
+    new_one = following(vs.pop(), args[0]) if args[0] in ("patch", "minor") else args[0]
+    write(new_one)
+    print(f"{new_one} em {', '.join(rel for rel, _ in ALL_PLACES)}. Falta a seção dela no topo do CHANGELOG.md.")
     return 0
 
 

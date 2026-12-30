@@ -5,25 +5,25 @@ import fs from "node:fs";
 import path from "node:path";
 import { foldText } from "../services/kinds.js";
 
-const coded = (code, message, mais) => Object.assign(new Error(message), { code }, mais);
-export const NAO_COMPARTILHA = "O EconomIA não está compartilhando. Lá, ligue Mais › Configurações › Opções › Reposição › Remédios do CronologIA.";
-const CALADO = "O EconomIA não respondeu.";
-export const VALE = 10 * 60 * 1000;
+const coded = (code, message, more) => Object.assign(new Error(message), { code }, more);
+export const DOES_NOT_SHARE = "O EconomIA não está compartilhando. Lá, ligue Mais › Configurações › Opções › Reposição › Remédios do CronologIA.";
+const SILENCED = "O EconomIA não respondeu.";
+export const IS_VALID = 10 * 60 * 1000;
 
-export class Compras {
-  constructor({ shareDir, log, onChange = () => {}, prazo = 8000 }) {
+export class Shopping {
+  constructor({ shareDir, log, onChange = () => {}, prazo: dueDate = 8000 }) {
     this.file = path.join(shareDir, "economia", "integracao.json");
     this.log = log;
     this.onChange = onChange;
-    this.prazo = prazo;
+    this.prazo = dueDate;
     this.sabe = new Map(); // nome → {em, na}
     this.busy = null;
     this.dito = "";
-    this.recusa = NAO_COMPARTILHA;
+    this.recusa = DOES_NOT_SHARE;
   }
 
   /** O que tem de estar no arquivo de lá para pedir. A Hora de sair olha outro campo (services/leave-notice.js). */
-  aceita(j) {
+  isAccepted(j) {
     return String(j.compras || "").startsWith("/api/") && Array.isArray(j.compras_de) && j.compras_de.includes("CronologIA");
   }
 
@@ -35,7 +35,7 @@ export class Compras {
   info() {
     try {
       const j = JSON.parse(fs.readFileSync(this.file, "utf8"));
-      return j && j.chave && (j.url || j.ip_url) && this.aceita(j) ? j : null;
+      return j && j.chave && (j.url || j.ip_url) && this.isAccepted(j) ? j : null;
     } catch {
       return null;
     }
@@ -61,39 +61,39 @@ export class Compras {
       if (res.status === 401 || res.status === 403) throw coded("economia_off", this.recusa);
       throw coded("economia_error", res.status === 400 && out && out.erro ? String(out.erro).slice(0, 300) : "O EconomIA não aceitou o pedido. Atualize o EconomIA.");
     }
-    throw coded("economia_error", CALADO);
+    throw coded("economia_error", SILENCED);
   }
 
   /** Se o remédio está na lista de lá, pelo que ele disse por último. */
-  naLista(nome) {
-    return (this.sabe.get(foldText(nome)) || {}).na === true;
+  naLista(name) {
+    return (this.sabe.get(foldText(name)) || {}).na === true;
   }
 
-  guarda(nome, na) {
-    const mudou = this.naLista(nome) !== na;
-    this.sabe.set(foldText(nome), { em: Date.now(), na });
-    return mudou;
+  guarda(name, na) {
+    const changed = this.naLista(name) !== na;
+    this.sabe.set(foldText(name), { em: Date.now(), na });
+    return changed;
   }
 
   /** Pergunta de cada nome que não sabe, ou que soube há mais de 10 minutos (quem compra dá baixa por lá). Uma volta por vez. */
-  olha(nomes) {
+  olha(names) {
     if (this.busy) return this.busy;
-    const faltam = [...new Set(nomes)].filter((n) => !(Date.now() - (this.sabe.get(foldText(n)) || { em: 0 }).em < VALE));
-    if (!faltam.length || !this.info()) return Promise.resolve();
+    const stillMissing = [...new Set(names)].filter((n) => !(Date.now() - (this.sabe.get(foldText(n)) || { em: 0 }).em < IS_VALID));
+    if (!stillMissing.length || !this.info()) return Promise.resolve();
     this.busy = (async () => {
-      let mudou = false;
-      for (const nome of faltam) {
-        let na = this.naLista(nome);
+      let changed = false;
+      for (const name of stillMissing) {
+        let na = this.naLista(name);
         try {
-          na = (await this.pedir("GET", `?nome=${encodeURIComponent(nome)}`)).na_lista === true;
+          na = (await this.pedir("GET", `?nome=${encodeURIComponent(name)}`)).na_lista === true;
           this.dito = "";
         } catch (err) {
           if (this.dito !== err.message) this.log.warn(`EconomIA: ${err.message}`);
           this.dito = err.message;
         }
-        if (this.guarda(nome, na)) mudou = true;
+        if (this.guarda(name, na)) changed = true;
       }
-      if (mudou) this.onChange();
+      if (changed) this.onChange();
     })().finally(() => {
       this.busy = null;
     });
@@ -104,10 +104,10 @@ export class Compras {
    * O Pôr na lista e o Tirar da lista: {na_lista, texto} (o texto é o de lá, com o nome da lista). Desfazer, no Pôr do Desfazer: o item que acabou
    * de sair volta como era (a quantidade, o setor e as listas). Um EconomIA de antes não conhece.
    */
-  async muda(nome, por, desfazer = false) {
-    const out = await this.pedir("POST", "", { nome, acao: por ? "lista" : "tirar_lista", ...(por && desfazer ? { desfazer: true } : {}) });
+  async muda(name, by, undo = false) {
+    const out = await this.pedir("POST", "", { nome: name, acao: by ? "lista" : "tirar_lista", ...(by && undo ? { desfazer: true } : {}) });
     const na = out.na_lista === true;
-    if (this.guarda(nome, na)) this.onChange();
+    if (this.guarda(name, na)) this.onChange();
     return { na_lista: na, texto: typeof out.texto === "string" ? out.texto.slice(0, 300) : "" };
   }
 }

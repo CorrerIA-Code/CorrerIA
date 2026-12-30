@@ -2,7 +2,7 @@
 cômodo, a versão), sem a barra de abas; os botões no alto alinhados à direita; o Início em duas colunas; o conteúdo
 com largura máxima e centralizado; as janelas no meio da tela; a ficha do item à direita; o visualizador com o painel
 ao lado; e o cursor já na busca ao abrir Buscar pelo menu."""
-from e2e_lib import SIZES, adicionar, main
+from e2e_lib import SIZES, add, main
 
 SIZES.setdefault("pc-grande", (1920, 1080, False))  # só neste teste
 
@@ -55,9 +55,9 @@ async def body(r, p):
                 and near(top[0]["r"], m["topbar"]["r"] - m["padR"]), f"{tag} Adicionar item no alto, à direita ({top})")
 
         # -- 1.216.0: o Procurar e o Fechar tudo numa linha inteira; embaixo, a etiqueta e o Resumo lado a lado, da mesma altura
-        busca, etiqueta, resumo = await pg.evaluate("['.home-busca', '.tagwrap', '#home-resumo'].map(s => { const r = document.querySelector('.hero ' + s).getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom].map(Math.round); })")
-        r.check(busca[3] < min(etiqueta[2], resumo[2]) and near(busca[0], etiqueta[0]) and near(busca[1], resumo[1]), f"{tag} o Procurar em cima, na largura toda ({busca})")
-        r.check(etiqueta[1] < resumo[0] and near(etiqueta[2], resumo[2]) and near(etiqueta[3], resumo[3]), f"{tag} a etiqueta e o Resumo lado a lado, da mesma altura ({etiqueta}, {resumo})")
+        search, tag_label, summary = await pg.evaluate("['.home-busca', '.tagwrap', '#home-resumo'].map(s => { const r = document.querySelector('.hero ' + s).getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom].map(Math.round); })")
+        r.check(search[3] < min(tag_label[2], summary[2]) and near(search[0], tag_label[0]) and near(search[1], summary[1]), f"{tag} o Procurar em cima, na largura toda ({search})")
+        r.check(tag_label[1] < summary[0] and near(tag_label[2], summary[2]) and near(tag_label[3], summary[3]), f"{tag} a etiqueta e o Resumo lado a lado, da mesma altura ({tag_label}, {summary})")
         secs = await pg.evaluate("[...document.querySelectorAll('#view .sec:not(.home-resumo)')].map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; })")
         r.check(len(secs) == 2 and all(s == secs[0] for s in secs), f"{tag} Cômodos e Cadastrados recentemente na largura toda ({secs})")
         if w == 1920:
@@ -78,19 +78,19 @@ async def body(r, p):
         r.eq(await pg.evaluate("document.activeElement.dataset.input"), "search-q", f"{tag} Buscar pelo menu: o cursor já na busca")
 
         # -- janelas no meio da tela
-        await adicionar(pg)
+        await add(pg)
         await pg.wait_for_selector("#f-name")
         await pg.wait_for_timeout(300)
         g = await pg.evaluate(DLG)
-        larga = min(1280, w - 272 - 48)  # Até 1280 px, sem passar da tela ao lado da barra
-        r.check(abs(g["w"] - larga) <= 1 and centered(g), f"{tag} Novo item no meio da tela, larga, com {larga} px ({g})")
+        broad = min(1280, w - 272 - 48)  # Até 1280 px, sem passar da tela ao lado da barra
+        r.check(abs(g["w"] - broad) <= 1 and centered(g), f"{tag} Novo item no meio da tela, larga, com {broad} px ({g})")
         await r.shot(pg, f"janela-item-{w}")
         await pg.click('[data-ed="cancel"]')
         await pg.click('.side [data-act="room-new"]')
         await pg.wait_for_selector("#rn-name")
         await pg.wait_for_timeout(300)
         g = await pg.evaluate(DLG)
-        r.check(abs(g["w"] - larga) <= 1 and centered(g), f"{tag} Novo cômodo, pela barra lateral: a janela de adicionar também larga, no meio ({g})")
+        r.check(abs(g["w"] - broad) <= 1 and centered(g), f"{tag} Novo cômodo, pela barra lateral: a janela de adicionar também larga, no meio ({g})")
         await pg.click("dialog [data-x]")
 
         # -- a ficha do item à direita, com a página atrás
@@ -113,32 +113,32 @@ async def body(r, p):
 
         # --: os cartões de cada aba das Configurações em linhas de dois: as colunas, no máximo dois por linha, os dois de cada linha (abertos)
         # terminando juntos e uma linha de dois
-        mede = """() => { const g = document.querySelector('#mp.cfg-pares'), cs = [...g.children].filter(c => c.getClientRects().length)
+        measures = """() => { const g = document.querySelector('#mp.cfg-pares'), cs = [...g.children].filter(c => c.getClientRects().length)
             .map(c => ({r: c.getBoundingClientRect(), f: c.classList.contains('fechada')}));
           const xs = new Set(cs.map(c => Math.round(c.r.left))).size, ls = {};
           cs.forEach(c => (ls[Math.round(c.r.top)] = ls[Math.round(c.r.top)] || []).push(c));
           const ps = Object.values(ls).filter(l => l.length === 2);
           return [xs, Object.values(ls).every(l => l.length <= 2), ps.filter(l => !l[0].f && !l[1].f).every(l => Math.abs(l[0].r.bottom - l[1].r.bottom) <= 1), ps.length > 0]; }"""
         # no cartão de meia largura, nenhum botão passa da borda dele (o Criar backup, os Baixar)
-        fora = """() => [...document.querySelectorAll('#mp.cfg-pares > .panel')].flatMap(p => { const c = p.getBoundingClientRect();
+        outside = """() => [...document.querySelectorAll('#mp.cfg-pares > .panel')].flatMap(p => { const c = p.getBoundingClientRect();
           return [...p.querySelectorAll('.btn')].filter(b => b.getClientRects().length).map(b => b.getBoundingClientRect())
             .filter(r => r.left < c.left - 1 || r.right > c.right + 1).map(() => p.id); })"""
-        for aba in ("dados", "integracoes", "opcoes"):
-            await r.open(pg, f"#/config/{aba}", "#mp")
+        for tab in ("dados", "integracoes", "opcoes"):
+            await r.open(pg, f"#/config/{tab}", "#mp")
             await pg.wait_for_timeout(600)
-            mos = await pg.evaluate(mede)
-            r.check(mos == [2, True, True, True], f"{tag} Configurações › {aba}: em linhas de dois, cada par terminando junto ({mos})")
-            saem = await pg.evaluate(fora)
-            r.check(not saem, f"{tag} Configurações › {aba}: os botões dentro do cartão ({saem})")
-            await r.shot(pg, f"config-{aba}-{w}")
+            mos = await pg.evaluate(measures)
+            r.check(mos == [2, True, True, True], f"{tag} Configurações › {tab}: em linhas de dois, cada par terminando junto ({mos})")
+            they_leave = await pg.evaluate(outside)
+            r.check(not they_leave, f"{tag} Configurações › {tab}: os botões dentro do cartão ({they_leave})")
+            await r.shot(pg, f"config-{tab}-{w}")
         # Todos fechados, cada linha com a altura do cartão e o vão de 18 px (antes, a grade esticava as linhas até a altura da tela)
         await r.open(pg, "#/config/integracoes", "#mp")
         await pg.click("#view .dobrar-tudo")
         await pg.wait_for_timeout(400)
-        vaos = await pg.evaluate("""() => { const cs = [...document.querySelectorAll('#mp.cfg-pares > *')].filter(c => c.getClientRects().length)
+        gaps = await pg.evaluate("""() => { const cs = [...document.querySelectorAll('#mp.cfg-pares > *')].filter(c => c.getClientRects().length)
             .map(c => c.getBoundingClientRect()), ls = [...new Set(cs.map(r => Math.round(r.top)))].sort((a, b) => a - b);
           return ls.slice(1).map((t, i) => t - Math.round(Math.max(...cs.filter(r => Math.round(r.top) === ls[i]).map(r => r.bottom)))); }""")
-        r.check(len(vaos) >= 1 and all(17 <= v <= 19 for v in vaos), f"{tag} Configurações fechadas: 18 px entre as linhas ({vaos})")
+        r.check(len(gaps) >= 1 and all(17 <= v <= 19 for v in gaps), f"{tag} Configurações fechadas: 18 px entre as linhas ({gaps})")
         await pg.click("#view .dobrar-tudo")
         await ctx.close()
     await b.close()

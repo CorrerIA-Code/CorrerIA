@@ -1,7 +1,7 @@
 """Os números dos Gráficos."""
 import os
 
-from services import charts_economia as graficos
+from services import charts_economia as charts
 from data import config, export, files as data_files
 from helpers import dates, money, text_economia as text
 from services import ethanol, fuel, price_history, restock, spending
@@ -11,83 +11,83 @@ from shared import safe_files
 
 # O preço médio do combustível por mês, na cidade da casa, de cada leitura da ANP: {versao, cidade, uf, meses: {AAAA-MM: {produto: [média,
 # postos]}}}, 36 meses. De um mês lido duas vezes fica a leitura com mais postos; outra cidade começa de novo.
-COMB_MES = os.path.join(settings.DATA, "combustivel_mes.json")
-COMB_MESES = 36
+COMB_MONTH = os.path.join(settings.DATA, "combustivel_mes.json")
+COMB_MONTHS = 36
 
 
-def comb_mes_registrar(cidade, uf, linhas):
+def comb_month_record(city, uf, rows):
     try:
-        por = {}
-        for x in linhas or []:
-            p, d, v = x.get("produto"), str(x.get("data") or ""), money.numero(x.get("preco"))
+        by = {}
+        for x in rows or []:
+            p, d, v = x.get("produto"), str(x.get("data") or ""), money.number(x.get("preco"))
             if p in ("gasolina", "etanol") and dates.data_ok(d) and v:
-                por.setdefault(d[:7], {}).setdefault(p, []).append(v)
-        if not por:
+                by.setdefault(d[:7], {}).setdefault(p, []).append(v)
+        if not by:
             return
-        with safe_files.trava(COMB_MES):
-            s = data_files.ler_json(COMB_MES, {}) or {}
-            ms = s.get("meses") if isinstance(s, dict) and s.get("cidade") == cidade and s.get("uf") == uf and isinstance(s.get("meses"), dict) else {}
-            for m, ps in por.items():
+        with safe_files.lock(COMB_MONTH):
+            s = data_files.read_json(COMB_MONTH, {}) or {}
+            ms = s.get("meses") if isinstance(s, dict) and s.get("cidade") == city and s.get("uf") == uf and isinstance(s.get("meses"), dict) else {}
+            for m, ps in by.items():
                 for p, vs in ps.items():
-                    velho = (ms.get(m) or {}).get(p)
-                    if not (isinstance(velho, list) and len(velho) > 1 and money.numero(velho[1]) and velho[1] > len(vs)):
+                    stale = (ms.get(m) or {}).get(p)
+                    if not (isinstance(stale, list) and len(stale) > 1 and money.number(stale[1]) and stale[1] > len(vs)):
                         ms.setdefault(m, {})[p] = [round(sum(vs) / len(vs), 3), len(vs)]
-            data_files.gravar_json(COMB_MES, {"versao": 1, "cidade": cidade, "uf": uf, "meses": {m: ms[m] for m in sorted(ms)[-COMB_MESES:]}}, modo=0o600)
+            data_files.write_json(COMB_MONTH, {"versao": 1, "cidade": city, "uf": uf, "meses": {m: ms[m] for m in sorted(ms)[-COMB_MONTHS:]}}, mode=0o600)
     except Exception as e:  # noqa: BLE001
         settings.log(f"combustível do mês: {type(e).__name__}: {e}")
 
 
-def dados_graficos(cfg=None, of=None, hoje=None):
+def charts_data(cfg=None, of=None, today=None):
     """Tudo dos Gráficos, do Relatório e dos indicadores (graficos.dados), do que está em /data: os preços pagos, o histórico de
     preços, os gastos, a Reposição com as compras da lista e do histórico e, com os Postos ligados, o combustível do mês."""
-    cfg = config.ler_config() if cfg is None else cfg
-    hoje = hoje or dates.hoje_br()
-    compras = {}
+    cfg = config.load_config() if cfg is None else cfg
+    today = today or dates.today_br()
+    purchases = {}
     for i in list(cfg.get("lista") or []) + list(cfg.get("historico") or []):
-        if isinstance(i, dict) and config.nome_item(i):
-            compras.setdefault(text.norm(config.nome_item(i)), set()).update(c for c in i.get("compras") or [] if dates.data_ok(c))
-    itens, _ = export.dados_lista(cfg, of)
-    na_lista = {text.norm(i["produto"]) for i in itens}
-    hora = sum(1 for r in restock.itens_reposicao(cfg) if restock.repor_proxima(r) <= hoje and text.norm(r["nome"]) not in na_lista)
-    vez = sum(1 for r in restock.itens_reposicao(cfg) if restock.repor_no_agora(r, hoje))  # Os do Para repor do Agora, para o Relatório
-    lista = [{"produto": i["produto"], **({k: i["mais_barato"][k] for k in ("loja", "preco", "visto") if i["mais_barato"].get(k)} if i.get("mais_barato") else {})}
-             for i in itens]
-    pagos, precos = data_files.ler_json(spending.PAGOS, {}) or {}, data_files.ler_json(price_history.PRECOS_DIA, {}) or {}
-    comb = (data_files.ler_json(COMB_MES, {}) or {}) if fuel.postos_on(cfg) else None
-    return graficos.dados(pagos if isinstance(pagos, dict) else {}, precos if isinstance(precos, dict) else {}, spending.gastos_ler(hoje), restock.itens_reposicao(cfg),
-                          {k: sorted(v) for k, v in compras.items()}, hoje, comb=comb if comb is None or isinstance(comb, dict) else {},
-                          lista=lista, hora_de_repor=hora, tipo_da_loja=tipo_da_loja(cfg, of), para_repor=vez,
+        if isinstance(i, dict) and config.name_of_item(i):
+            purchases.setdefault(text.norm(config.name_of_item(i)), set()).update(c for c in i.get("compras") or [] if dates.data_ok(c))
+    items, _ = export.list_data(cfg, of)
+    in_list = {text.norm(i["produto"]) for i in items}
+    time = sum(1 for r in restock.restock_items(cfg) if restock.restock_next(r) <= today and text.norm(r["nome"]) not in in_list)
+    occasion = sum(1 for r in restock.restock_items(cfg) if restock.restock_in_now(r, today))  # Os do Para repor do Agora, para o Relatório
+    item_list = [{"produto": i["produto"], **({k: i["mais_barato"][k] for k in ("loja", "preco", "visto") if i["mais_barato"].get(k)} if i.get("mais_barato") else {})}
+             for i in items]
+    paid_items, price_values = data_files.read_json(spending.PAID_ALL, {}) or {}, data_files.read_json(price_history.DAY_PRICES, {}) or {}
+    comb = (data_files.read_json(COMB_MONTH, {}) or {}) if fuel.gas_stations_on(cfg) else None
+    return charts.data(paid_items if isinstance(paid_items, dict) else {}, price_values if isinstance(price_values, dict) else {}, spending.expenses_read(today), restock.restock_items(cfg),
+                          {k: sorted(v) for k, v in purchases.items()}, today, comb=comb if comb is None or isinstance(comb, dict) else {},
+                          item_list=item_list, restock_time=time, store_kind=store_kind(cfg, of), to_restock=occasion,
                           ethanol_limit=ethanol.ethanol_limit(cfg))
 
 
 # O gasto de cada mês por tipo de loja (`mercado`, `farmacia`, `petshop` no `mensal` do indicadores), para o Orçamento × realizado do CorrerIA.
-TIPO_DA_CAT = {"mercados": "mercado", "farmacias": "farmacia", "petshops": "petshop"}
-PALAVRAS_DA_LOJA = (("farmacia", ("farmacia", "farmacias", "drogaria", "drogarias", "droga", "drogas", "farma")),
+CAT_KIND = {"mercados": "mercado", "farmacias": "farmacia", "petshops": "petshop"}
+STORE_OWN_WORDS = (("farmacia", ("farmacia", "farmacias", "drogaria", "drogarias", "droga", "drogas", "farma")),
                     ("petshop", ("pet", "petshop", "agropet", "veterinaria", "racoes")),
                     ("mercado", ("mercado", "supermercado", "supermercados", "hipermercado", "minimercado", "atacadao", "atacadista",
                                  "atacarejo", "mercearia", "acougue", "hortifruti", "sacolao", "padaria", "emporio", "quitanda")))
 
 
-def tipo_da_loja(cfg, of=None):
+def store_kind(cfg, of=None):
     """O tipo da loja de um gasto (o nome que a pessoa disse ou o da nota): «mercado», «farmacia», «petshop» ou None (fica só no total).
     Primeiro a loja que o app conhece, pelo nome igual ou um dentro do outro («Lume» e «Supermercado Lume Ltda»; a online e o
     marketplace, nenhum tipo); depois as palavras do nome (farmácia, drogaria; pet; mercado, atacadão…)."""
-    of = (data_files.ler_json(settings.OFERTAS, {}) or {}) if of is None else of
-    info, _ = export.redes_acompanhadas(cfg or {}, of or {})
-    conhecidas = sorted(((text.norm(i["nome"]), TIPO_DA_CAT.get(i["cat"]) or ("mercado" if i.get("regional") else None))
+    of = (data_files.read_json(settings.OFFERS, {}) or {}) if of is None else of
+    info, _ = export.followed_networks(cfg or {}, of or {})
+    known = sorted(((text.norm(i["nome"]), CAT_KIND.get(i["cat"]) or ("mercado" if i.get("regional") else None))
                          for i in info.values() if len(text.norm(i["nome"])) >= 3), key=lambda x: -len(x[0]))
 
-    genericas = {w for _, pals in PALAVRAS_DA_LOJA for w in pals}
+    generic = {w for _, wds in STORE_OWN_WORDS for w in wds}
 
-    def tipo(nome):
-        n = text.norm(nome)
+    def kind(name):
+        n = text.norm(name)
         if not n:
             return None
         ws = set(n.split())
-        for k, t in conhecidas:  # o nome só de palavras gerais («Mercado») não é o de uma loja conhecida («Mercado Livre»)
-            if f" {k} " in f" {n} " or (not ws <= genericas and f" {n} " in f" {k} "):
+        for k, t in known:  # o nome só de palavras gerais («Mercado») não é o de uma loja conhecida («Mercado Livre»)
+            if f" {k} " in f" {n} " or (not ws <= generic and f" {n} " in f" {k} "):
                 return t
-        if names.mkt_id(nome):
+        if names.mkt_id(name):
             return None
-        return next((t for t, pals in PALAVRAS_DA_LOJA if ws & set(pals)), None)
-    return tipo
+        return next((t for t, wds in STORE_OWN_WORDS if ws & set(wds)), None)
+    return kind

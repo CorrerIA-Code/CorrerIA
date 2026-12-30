@@ -1,13 +1,13 @@
 // In-memory stand-in for the MemorIA server, used by the preview page.
 // Mirrors the server's rules (ids, times, conflicts) closely enough for the UI.
 import { DEFAULT_PERIODS, PAPERS, PERIODS, durOk, normTime, ownerName } from "../../rootfs/app/services/schedule.js";
-import { juntar } from "../../rootfs/app/data/merge.js";
+import { doMerge } from "../../rootfs/app/data/merge.js";
 import { MAX_TEXT, setCheck } from "../../rootfs/app/helpers/writing.js";
-import { linhaFoi, montarFolha } from "../../rootfs/app/ai/conversation-page.js";
-import { mudaMenu } from "../../rootfs/app/services/week-menu.js";
-import { lerTextos } from "../../rootfs/app/services/text-files.js";
-import { wifiDe } from "../../rootfs/app/services/wifi.js";
-import { ditoLimpo, fotosDe } from "../../rootfs/app/helpers/links.js";
+import { rowWent, buildSheet } from "../../rootfs/app/ai/conversation-page.js";
+import { changeMenu } from "../../rootfs/app/services/week-menu.js";
+import { readTexts } from "../../rootfs/app/services/text-files.js";
+import { wifiOf } from "../../rootfs/app/services/wifi.js";
+import { cleanSpoken, photosOf } from "../../rootfs/app/helpers/links.js";
 
 const COLORS = ["vermelho", "coral", "laranja", "ouro", "verde", "menta", "turquesa", "azul", "indigo", "lilas", "rosa", "grafite"];
 const id = () => Math.random().toString(16).slice(2, 14).padEnd(12, "0");
@@ -47,7 +47,7 @@ function sample() {
 }
 
 // As pessoas e os pets da CronologIA com a cor de cada um (o pessoas do integracao.json de lá)
-const PESSOAS = [{ nome: "Ana", pet: false, cor: "rosa" }, { nome: "Beto", pet: false, cor: "menta" }, { nome: "Rex", pet: true, cor: "ouro" }];
+const PEOPLE_LIST = [{ nome: "Ana", pet: false, cor: "rosa" }, { nome: "Beto", pet: false, cor: "menta" }, { nome: "Rex", pet: true, cor: "ouro" }];
 
 // Um InventarIA inventado para a prévia (Integrações › InventarIA), lido só com as opções ligadas
 const INV = {
@@ -68,7 +68,7 @@ const INV = {
 };
 const invIds = (list, max) => (Array.isArray(list) ? [...new Set(list.filter((x) => typeof x === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(x)))].slice(0, max) : []);
 
-const CONVERSA = montarFolha({
+const CONVERSATION = buildSheet({
   titulo: "Consulta da Ana com a pediatra",
   resumo: "- A garganta está inflamada, sem infecção.\n- O xarope é por 7 dias, depois das refeições.\n- Se a febre passar de 38,5 °C, é para ligar para o consultório.",
   fazer: [
@@ -90,45 +90,45 @@ export class MockApi {
 
   // 1.136.0, o Gravar conversa (inventado): el.api.grava.gravacoes são as gravações; el.api.semRede = true, a rede caiu. O texto da
   // folha sai pronto um pouco depois do Pronto
-  emitGravar() {
+  emitWrite() {
     this.emit({ kind: "gravacoes", ...clone(this.grava) });
   }
-  async gravarComecar(bloco) {
+  async gravarComecar(block) {
     await wait(40);
-    const g = { id: id(), bloco, uid: "u-ana", quem: "Ana", em: Date.now(), estado: "gravando", segundos: 0 };
+    const g = { id: id(), bloco: block, uid: "u-ana", quem: "Ana", em: Date.now(), estado: "gravando", segundos: 0 };
     this.grava.gravacoes.push(g);
-    this.emitGravar();
+    this.emitWrite();
     return { id: g.id };
   }
-  _gravacao(id) {
+  _recording(id) {
     const g = this.grava.gravacoes.find((x) => x.id === id);
     if (!g) throw Object.assign(new Error("Esta gravação não existe mais."), { code: "gone" });
     return g;
   }
-  async gravarSom(id, pos, som) {
+  async gravarSom(id, pos, sound) {
     await wait(20);
     if (this.semRede) throw Object.assign(new Error("Sem conexão."), { code: "disconnected" });
-    const g = this._gravacao(id);
-    this.som = Math.max(this.som || 0, pos + som.length);
+    const g = this._recording(id);
+    this.som = Math.max(this.som || 0, pos + sound.length);
     g.segundos = Math.floor(this.som / 32000);
     return { tem: this.som };
   }
   async gravarEscrever(id) {
     await wait(30);
-    const g = this._gravacao(id);
+    const g = this._recording(id);
     Object.assign(g, { estado: "escrevendo", parte: 0, partes: 1 });
-    this.emitGravar();
+    this.emitWrite();
     setTimeout(async () => {
-      const page = await this.savePage({ block: g.bloco, text: CONVERSA });
-      Object.assign(g, { estado: "pronta", page: page.id, nome: CONVERSA.split("\n")[0] });
-      this.emitGravar();
+      const page = await this.savePage({ block: g.bloco, text: CONVERSATION });
+      Object.assign(g, { estado: "pronta", page: page.id, nome: CONVERSATION.split("\n")[0] });
+      this.emitWrite();
     }, 900);
   }
   async gravarApagar(id) {
     await wait(30);
-    this._gravacao(id);
+    this._recording(id);
     this.grava.gravacoes = this.grava.gravacoes.filter((x) => x.id !== id);
-    this.emitGravar();
+    this.emitWrite();
   }
 
   /** 1.86.0: os cômodos e os equipamentos do InventarIA inventado, como o servidor manda. */
@@ -137,8 +137,8 @@ export class MockApi {
     const eon = this.data.app.equips_on === true;
     if (!on && !eon) return { encontrado: true, comodos: [], itens: [], erro: null, versao: null, at: null };
     const bon = this.data.app.bens_on === true;
-    const fora = (x) => bon || (x.tipo !== "bens" && x.comodo !== "bens");
-    return { encontrado: true, comodos: clone(INV.comodos).filter(fora), itens: eon ? clone(INV.itens).filter(fora) : [], erro: null, versao: "1.153.0", at: new Date().toISOString(), bens: true };
+    const outside = (x) => bon || (x.tipo !== "bens" && x.comodo !== "bens");
+    return { encontrado: true, comodos: clone(INV.comodos).filter(outside), itens: eon ? clone(INV.itens).filter(outside) : [], erro: null, versao: "1.153.0", at: new Date().toISOString(), bens: true };
   }
 
   async rooms() {
@@ -168,22 +168,22 @@ export class MockApi {
   }
 
   // 1.130.0, a lista de compras do EconomIA (inventada): el.api.lista é o que está nela, e o Café foi comprado ontem
-  async comprasSaber(nomes) {
+  async comprasSaber(names) {
     await wait(120);
-    const ontem = new Date(Date.now() - 86400000);
-    const ymd = `${ontem.getFullYear()}-${String(ontem.getMonth() + 1).padStart(2, "0")}-${String(ontem.getDate()).padStart(2, "0")}`;
-    return { itens: nomes.map((nome) => ({ nome, item: nome, na_lista: this.lista.has(nome), ultima: /^(café|carvão)$/i.test(nome) ? ymd : "" })) };
+    const yesterday = new Date(Date.now() - 86400000);
+    const ymd = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, "0")}-${String(yesterday.getDate()).padStart(2, "0")}`;
+    return { itens: names.map((name) => ({ nome: name, item: name, na_lista: this.lista.has(name), ultima: /^(café|carvão)$/i.test(name) ? ymd : "" })) };
   }
-  async comprasPor(nomes) {
+  async comprasPor(names) {
     await wait(120);
-    const postos = nomes.filter((n) => !this.lista.has(n));
-    for (const n of postos) this.lista.add(n);
-    return { postos, novos: postos, lista: "" };
+    const gasStations = names.filter((n) => !this.lista.has(n));
+    for (const n of gasStations) this.lista.add(n);
+    return { postos: gasStations, novos: gasStations, lista: "" };
   }
-  async comprasTirar(nomes) {
+  async comprasTirar(names) {
     await wait(60);
-    for (const n of nomes) this.lista.delete(n);
-    return { tirados: nomes };
+    for (const n of names) this.lista.delete(n);
+    return { tirados: names };
   }
 
   onStatus() {}
@@ -200,14 +200,14 @@ export class MockApi {
   async bootstrap() {
     await wait(60);
     // atalho: no path in the preview (outside Home Assistant); ?atalho=/app/... shows the card (the visual checks)
-    const atalho = (typeof location !== "undefined" && new URLSearchParams(location.search).get("atalho")) || null;
-    return { version: typeof __MEMORIA_VERSION__ === "string" ? __MEMORIA_VERSION__ : "dev", atalho, user: { name: "Ana Souza", person: "Ana", login: true }, people: ["Ana", "Beto"], pessoas: PESSOAS, ai: await this.aiStatus(), data: clone(this.data), correria: { ultimo: null }, rooms: this.roomsState(), notebook: this.notebookState(), compras: this.compras, gravar: clone(this.grava) };
+    const shortcut = (typeof location !== "undefined" && new URLSearchParams(location.search).get("atalho")) || null;
+    return { version: typeof __MEMORIA_VERSION__ === "string" ? __MEMORIA_VERSION__ : "dev", atalho: shortcut, user: { name: "Ana Souza", person: "Ana", login: true }, people: ["Ana", "Beto"], pessoas: PEOPLE_LIST, ai: await this.aiStatus(), data: clone(this.data), correria: { ultimo: null }, rooms: this.roomsState(), notebook: this.notebookState(), compras: this.compras, gravar: clone(this.grava) };
   }
 
   // De quem é: the people of the house (Ana uses the preview)
   async people() {
     await wait(40);
-    return { people: ["Ana", "Beto"], person: "Ana", pessoas: PESSOAS };
+    return { people: ["Ana", "Beto"], person: "Ana", pessoas: PEOPLE_LIST };
   }
 
   async aiStatus() {
@@ -252,19 +252,19 @@ export class MockApi {
     if (!d.blocks.some((b) => b.id === block)) throw Object.assign(new Error("bloco não existe"), { code: "invalid_format" });
     if (p && Number.isFinite(input.base) && input.base < p.updated && "text" in input && input.text !== p.text) {
       // como o servidor: linhas diferentes se juntam
-      const junto = typeof input.antes === "string" ? juntar(input.antes, String(input.text), p.text) : null;
-      if (junto == null) throw Object.assign(new Error("Esta página mudou em outro aparelho"), { code: "conflict", page: clone(p) });
-      input = { ...input, text: junto };
+      const together = typeof input.antes === "string" ? doMerge(input.antes, String(input.text), p.text) : null;
+      if (together == null) throw Object.assign(new Error("Esta folha mudou em outro aparelho"), { code: "conflict", page: clone(p) });
+      input = { ...input, text: together };
     }
     // como o servidor: grande demais é recusada, e o updated é a hora do texto (os horários e o bloco não mudam)
     if ("text" in input && String(input.text).length > MAX_TEXT) throw Object.assign(new Error("A folha ficaria grande demais."), { code: "invalid_format" });
-    const novo = !p;
+    const newItem = !p;
     if (!p) {
       const created = Number.isFinite(input.created) && input.created <= now ? input.created : now;
       p = { id: /^[a-z0-9]{6,32}$/i.test(input.id || "") ? input.id : id(), block, text: "", times: [], created };
       d.pages.push(p);
     }
-    const antes = p.text;
+    const before = p.text;
     p.block = block;
     if ("text" in input) p.text = String(input.text);
     if ("times" in input) p.times = times(input.times);
@@ -272,8 +272,8 @@ export class MockApi {
       if (durOk(input.dur)) p.dur = input.dur;
       else delete p.dur;
     }
-    if (novo || p.text !== antes) p.updated = Math.max(now, (p.updated || 0) + 1);
-    this.emit({ kind: "page", page: p, ...(novo || p.text !== antes ? { quem: "Ana" } : {}) });
+    if (newItem || p.text !== before) p.updated = Math.max(now, (p.updated || 0) + 1);
+    this.emit({ kind: "page", page: p, ...(newItem || p.text !== before ? { quem: "Ana" } : {}) });
     return clone(p);
   }
 
@@ -295,7 +295,7 @@ export class MockApi {
     const d = this.data;
     if (!d.pages.some((p) => p.id === pid)) throw Object.assign(new Error("Esta folha foi apagada em outro aparelho"), { code: "gone" });
     d.wifi = { ...(d.wifi || {}) };
-    if (wifi) d.wifi[pid] = wifiDe(wifi);
+    if (wifi) d.wifi[pid] = wifiOf(wifi);
     else delete d.wifi[pid];
     this.emit({ kind: "wifi", id: pid, wifi: d.wifi[pid] || null });
     return clone(d.wifi[pid] || null);
@@ -311,18 +311,18 @@ export class MockApi {
   }
 
   /** Marcar uma caixa da folha, só a linha (como o servidor). */
-  async checkLine(pid, n, text, done, foi = "") {
+  async checkLine(pid, n, text, done, wasDone = "") {
     const p = this.data.pages.find((x) => x.id === pid);
     if (!p) throw Object.assign(new Error("A folha foi apagada em outro aparelho"), { code: "gone" });
-    const novo = foi ? linhaFoi(p.text, n, text, foi) : setCheck(p.text, n, text, done);
-    if (novo == null) throw Object.assign(new Error("Esta linha mudou em outro aparelho. Marque de novo."), { code: "changed", page: clone(p) });
-    return this.savePage({ id: pid, text: novo });
+    const newItem = wasDone ? rowWent(p.text, n, text, wasDone) : setCheck(p.text, n, text, done);
+    if (newItem == null) throw Object.assign(new Error("Esta linha mudou em outro aparelho. Marque de novo."), { code: "changed", page: clone(p) });
+    return this.savePage({ id: pid, text: newItem });
   }
 
   async deletePage(pid) {
     await wait(30);
     const page = this.data.pages.find((p) => p.id === pid);
-    if (page && page.text.trim()) this._apagou("folha", this.data.blocks.find((b) => b.id === page.block), [page]);
+    if (page && page.text.trim()) this._didDelete("folha", this.data.blocks.find((b) => b.id === page.block), [page]);
     this.data.pages = this.data.pages.filter((p) => p.id !== pid);
     if (this.data.wifi) delete this.data.wifi[pid];
     this.emit({ kind: "page_deleted", id: pid });
@@ -335,11 +335,11 @@ export class MockApi {
     await wait(40);
     return { itens: clone(this.vencendo || []) };
   }
-  async cardapioDia(blockId, dia, escolha) {
+  async cardapioDia(blockId, day, choice) {
     await wait(120);
     if (this.semConexao) throw new Error("Sem conexão com o Home Assistant. Tente de novo.");
     const b = this.data.blocks.find((x) => x.id === blockId);
-    const menu = mudaMenu(b.menu, dia, escolha, new Date());
+    const menu = changeMenu(b.menu, day, choice, new Date());
     if (menu) b.menu = menu;
     else delete b.menu;
     return structuredClone(b);
@@ -462,7 +462,7 @@ export class MockApi {
     const d = this.data;
     const pages = d.pages.filter((p) => p.block === bid).map((p) => p.id);
     const block = d.blocks.find((b) => b.id === bid);
-    this._apagou("bloco", block, d.pages.filter((p) => p.block === bid));
+    this._didDelete("bloco", block, d.pages.filter((p) => p.block === bid));
     d.blocks = d.blocks.filter((b) => b.id !== bid);
     d.pages = d.pages.filter((p) => p.block !== bid);
     for (const pid of pages) if (d.wifi) delete d.wifi[pid];
@@ -476,9 +476,9 @@ export class MockApi {
   }
 
   /** 1.128.0: Dados › Apagados (como o servidor). */
-  _apagou(tipo, block, pages) {
+  _didDelete(kind, block, pages) {
     const marks = Object.fromEntries(Object.entries(this.data.marks || {}).filter(([k]) => pages.some((p) => p.id === k)));
-    this.lixo = [{ id: tipo === "bloco" ? block.id : pages[0].id, tipo, em: Date.now(), block, pages, marks }, ...(this.lixo || [])];
+    this.lixo = [{ id: kind === "bloco" ? block.id : pages[0].id, tipo: kind, em: Date.now(), block, pages, marks }, ...(this.lixo || [])];
   }
 
   async apagados() {
@@ -494,9 +494,9 @@ export class MockApi {
     if (!this.data.blocks.some((b) => b.id === x.block.id)) this.data.blocks.push(x.block);
     this.data.pages.push(...x.pages);
     this.data.marks = { ...(this.data.marks || {}), ...x.marks };
-    const volta = { block: x.block, pages: x.pages, marks: x.marks };
-    this.emit({ kind: "block_restored", ...clone(volta) });
-    return clone(volta);
+    const back = { block: x.block, pages: x.pages, marks: x.marks };
+    this.emit({ kind: "block_restored", ...clone(back) });
+    return clone(back);
   }
 
   /** 1.128.0: Versões desta folha: duas de exemplo. */
@@ -508,24 +508,24 @@ export class MockApi {
     return clone((this.versoes[id] || []).filter((v) => v.text !== p.text));
   }
 
-  async voltarFolha(id, em) {
-    const v = (await this.versoesDaFolha(id)).find((x) => x.em === em);
+  async voltarFolha(id, at) {
+    const v = (await this.versoesDaFolha(id)).find((x) => x.em === at);
     return this.savePage({ id, text: v.text });
   }
 
   /** 1.128.0: Importar arquivos de texto (text-files.js), como o servidor. */
-  async importTexts(textos) {
+  async importTexts(texts) {
     await wait(150);
     const now = Date.now();
-    const lidos = lerTextos(textos, this.data);
-    for (const [i, b] of lidos.entries()) {
+    const readSet = readTexts(texts, this.data);
+    for (const [i, b] of readSet.entries()) {
       const block = { id: id(), name: b.nome, color: COLORS[(this.data.blocks.length + 2) % COLORS.length], paper: "pautado", periods: b.periodos, times: b.horarios, order: this.data.blocks.length, created: now + i, updated: now + i };
       const pages = b.folhas.map((f, n) => ({ id: id(), block: block.id, text: f.texto, times: f.horarios, created: f.criada || now + n, updated: f.criada || now + n }));
       this.data.blocks.push(block);
       this.data.pages.push(...pages);
       this.emit({ kind: "block_restored", block: clone(block), pages: clone(pages), marks: {} });
     }
-    return { blocks: lidos.length, pages: lidos.reduce((n, b) => n + b.folhas.length, 0) };
+    return { blocks: readSet.length, pages: readSet.reduce((n, b) => n + b.folhas.length, 0) };
   }
 
   async saveSettings({ periods, app }) {
@@ -535,7 +535,7 @@ export class MockApi {
     if (app) {
       d.app = { ...d.app, ...app };
       if (!d.app.ai_entity) delete d.app.ai_entity;
-      if (app.fotos_ia === "antes") this.leFotos(); // 1.139.0
+      if (app.fotos_ia === "antes") this.readPhotos(); // 1.139.0
       for (const k of Object.keys(d.app)) if (d.app[k] == null) delete d.app[k];
     }
     const res = { periods: clone(d.periods), app: clone(d.app) };
@@ -546,37 +546,37 @@ export class MockApi {
 
   // Uso da IA, invented: a few calls in the last days
   /** Memória da IA: na prévia, uma lista inventada que vive só nesta página. */
-  async memoriaIa(acao, p = {}) {
+  async memoriaIa(action, p = {}) {
     const m = (this._memIa = this._memIa || [{ id: "m1", texto: "O café é sempre o da marca azul", em: "2026-11-02T09:30:00-0300", app: "MemorIA", quem: "Ana" }]);
-    if (acao === "add") {
-      const texto = String(p.texto || "").replace(/\s+/g, " ").trim().slice(0, 240);
-      if (texto.length < 3) throw new Error("Escreva o que é para lembrar.");
-      m.push({ id: `m${m.length + 1}${Date.now()}`, texto, em: "2026-11-04T10:00:00-0300", app: "MemorIA", quem: "Ana" });
-    } else if (acao === "del") this._memIa = m.filter((x) => x.id !== p.frase);
+    if (action === "add") {
+      const text = String(p.texto || "").replace(/\s+/g, " ").trim().slice(0, 240);
+      if (text.length < 3) throw new Error("Escreva o que é para lembrar.");
+      m.push({ id: `m${m.length + 1}${Date.now()}`, texto: text, em: "2026-11-04T10:00:00-0300", app: "MemorIA", quem: "Ana" });
+    } else if (action === "del") this._memIa = m.filter((x) => x.id !== p.frase);
     return { lista: this._memIa.map((x) => ({ ...x })), max: 60 };
   }
 
   /** Quem abre este app: na prévia, a Ana administra. */
-  async acesso(corpo) {
-    this._quemAbre = { todos: true, quem: [], ...this._quemAbre, ...corpo };
-    const { todos, quem } = this._quemAbre;
-    return { administra: true, todos, logins: [["u-ana", "Ana", true], ["u-beto", "Beto", false], ["u-tablet", "Tablet da sala", false]].map(([id, nome, admin]) => ({ id, nome, admin, pode: admin || quem.includes(id) })) };
+  async acesso(body) {
+    this._quemAbre = { todos: true, quem: [], ...this._quemAbre, ...body };
+    const { todos: allItems, quem: who } = this._quemAbre;
+    return { administra: true, todos: allItems, logins: [["u-ana", "Ana", true], ["u-beto", "Beto", false], ["u-tablet", "Tablet da sala", false]].map(([id, name, admin]) => ({ id, nome: name, admin, pode: admin || who.includes(id) })) };
   }
 
   // O histórico dos Gráficos, inventado: Ana no Diário e Beto no Treino nos últimos 40 dias
   async historico() {
     await wait(30);
     const now = new Date();
-    const dia = (k) => {
+    const day = (k) => {
       const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - k);
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     };
-    const edicoes = [];
+    const editions = [];
     for (let k = 40; k >= 0; k--) {
-      if (k % 3 !== 1) edicoes.push([dia(k), "diario00001", "Ana", 1 + (k % 2)]);
-      if (k % 4 === 0) edicoes.push([dia(k), "treino00001", "Beto", 1]);
+      if (k % 3 !== 1) editions.push([day(k), "diario00001", "Ana", 1 + (k % 2)]);
+      if (k % 4 === 0) editions.push([day(k), "treino00001", "Beto", 1]);
     }
-    return { desde: dia(40), edicoes, marcas: [[dia(1), "trabalho001"]], checks: {} };
+    return { desde: day(40), edicoes: editions, marcas: [[day(1), "trabalho001"]], checks: {} };
   }
 
   async aiUsage() {
@@ -584,20 +584,20 @@ export class MockApi {
     const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     const now = new Date();
     const counts = [2, 0, 4, 1, 0, 3, 2];
-    const dias = counts.map((n, i) => ({ dia: ymd(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6 + i)), chamadas: n, erros: i === 2 ? 1 : 0, cota: 0 }));
+    const days = counts.map((n, i) => ({ dia: ymd(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6 + i)), chamadas: n, erros: i === 2 ? 1 : 0, cota: 0 }));
     const total = (n) => ({ chamadas: n, erros: 1, cota: 0, tokens: n * 900, imagens: 3, segundos: n * 4, tipos: { mensagem: 5, fotos: 3, conversa: n - 8 }, ias: { "ai_task.google_ai_task": n } });
     const ago = (m) => new Date(now.getTime() - m * 60000).toISOString();
     return {
       hoje: { ...total(2), erros: 0, tipos: { conversa: 2 } },
       semana: total(12),
       mes: total(19),
-      dias,
+      dias: days,
       ultimas: [
         { quando: ago(25), tipo: "conversa", ia: "ai_task.google_ai_task", resultado: "ok", segundos: 3.1, tokens: 820, imagens: 0 },
         { quando: ago(70), tipo: "conversa", ia: "ai_task.google_ai_task", resultado: "ok", segundos: 2.4, tokens: 640, imagens: 0 },
         { quando: ago(60 * 26), tipo: "fotos", ia: "ai_task.google_ai_task", resultado: "ok", segundos: 6.8, tokens: 1300, imagens: 2 },
       ],
-      desde: dias[0].dia,
+      desde: days[0].dia,
       sensor: "sensor.memoria_ia_hoje",
       sensor_on: this.data.app.sensor_ia === true,
     };
@@ -697,24 +697,24 @@ export class MockApi {
   async mandaFoto(blob) {
     await wait(120);
     const bmp = await createImageBitmap(blob);
-    const forma = bmp.width > bmp.height * 1.12 ? "h" : bmp.height > bmp.width * 1.12 ? "v" : "q";
-    const id = `${Math.random().toString(16).slice(2).padEnd(7, "0").slice(0, 7)}${forma}`;
+    const shape = bmp.width > bmp.height * 1.12 ? "h" : bmp.height > bmp.width * 1.12 ? "v" : "q";
+    const id = `${Math.random().toString(16).slice(2).padEnd(7, "0").slice(0, 7)}${shape}`;
     (this.fotos ||= {})[id] = URL.createObjectURL(blob);
     return { id };
   }
 
   /** 1.139.0: o que há numa foto da folha; e a leitura das de antes, uma inventada para cada. */
-  async descreveFoto(id, foto, texto) {
+  async descreveFoto(id, photo, text) {
     await wait(60);
     const p = this.data.pages.find((x) => x.id === id);
     if (!p) throw Object.assign(new Error("Esta folha foi apagada em outro aparelho"), { code: "gone" });
-    p.fotos = { ...p.fotos, [foto]: ditoLimpo(texto) };
+    p.fotos = { ...p.fotos, [photo]: cleanSpoken(text) };
     this.emit({ kind: "page", page: p });
     return clone(p);
   }
-  async leFotos() {
+  async readPhotos() {
     for (const p of this.data.pages) {
-      for (const f of fotosDe(p.text).filter((x) => !(x in (p.fotos || {})))) {
+      for (const f of photosOf(p.text).filter((x) => !(x in (p.fotos || {})))) {
         await wait(150);
         await this.descreveFoto(p.id, f, "Quadro de luz com os nomes dos disjuntores. Escrito: Chuveiro, Cozinha, Sala");
       }
@@ -729,10 +729,10 @@ export class MockApi {
   async receita(url) {
     await wait(700);
     if (/erro/.test(url)) throw Object.assign(new Error("Este site não deixa o MemorIA ler a página. Copie o texto da receita e use Colar mensagem."), { code: "barrou" });
-    const passos = /sem-passos/.test(url) ? [] : ["", "**Modo de preparo**", "1. Bata a cenoura, os ovos e o óleo no liquidificador.", "2. Misture o açúcar, a farinha e o fermento.", "3. Asse em forno médio por 40 minutos."];
+    const steps = /sem-passos/.test(url) ? [] : ["", "**Modo de preparo**", "1. Bata a cenoura, os ovos e o óleo no liquidificador.", "2. Misture o açúcar, a farinha e o fermento.", "3. Asse em forno médio por 40 minutos."];
     return {
-      titulo: "Bolo de cenoura", site: "receitas.exemplo", passos: passos.length ? 3 : 0,
-      texto: ["Bolo de cenoura", "Rende 8 porções · 1 h", "", "**Ingredientes**", "- 3 cenouras médias", "- 4 ovos", "- 1 xícara de óleo", "- 2 xícaras de açúcar", "- 2 xícaras de farinha", ...passos, "", `[Receita do site receitas.exemplo](${url})`].join("\n"),
+      titulo: "Bolo de cenoura", site: "receitas.exemplo", passos: steps.length ? 3 : 0,
+      texto: ["Bolo de cenoura", "Rende 8 porções · 1 h", "", "**Ingredientes**", "- 3 cenouras médias", "- 4 ovos", "- 1 xícara de óleo", "- 2 xícaras de açúcar", "- 2 xícaras de farinha", ...steps, "", `[Receita do site receitas.exemplo](${url})`].join("\n"),
       foto: /sem-foto/.test(url) ? null : { mime: "image/png", data: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==" },
       ...(/ia/.test(url) ? { provider: "Google AI Task" } : {}),
     };

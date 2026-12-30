@@ -1,54 +1,54 @@
 /* O cartão da IA, a Memória da IA e o Falar nas Configurações. */
-import { FALTA, faltaCartao, faltou } from "../api/server.js";
+import { MISSING, missingCard, wasMissing } from "../api/server.js";
 import { DEMO } from "../core/constants.js";
 import { render } from "../core/render.js";
 import { api } from "../core/save.js";
 import { S } from "../core/state.js";
-import { subOpcoes } from "../screens/settings.js";
+import { subOptions } from "../screens/settings.js";
 import { site } from "../shared/ai-usage.js";
-import { daCasa } from "../shared/house.js";
-import { emTexto, html, live, pedacos } from "../shared/lit.js";
-import { nomeIA } from "./ai-usage.js";
+import { ofHome } from "../shared/house.js";
+import { asText, html, live, chunks } from "../shared/lit.js";
+import { aiName } from "./ai-usage.js";
 import { ic } from "./date-field.js";
-import { campoBusca, iaOn, linhaChave, maisCab, maisLead } from "./search.js";
-import { FOLHA } from "./sheet.js";
+import { searchField, iaOn, keyRow, moreHeader, moreLead } from "./search.js";
+import { TOP_SHEET } from "./sheet.js";
 
-const passosDe = l => pedacos(l.map(p => html`<li>${p}</li>`));
-export function cardIA() {
+const stepsOf = l => chunks(l.map(p => html`<li>${p}</li>`));
+export function iaCard() {
   const on = iaOn();
-  const chaveIA = linhaChave('ia', on, 'Usar IA', 'A IA lê as faturas e os recibos, ouve você, conversa e atualiza os saldos e os preços das dicas.');
-  const cab = html`${maisCab('ia', 'IA')}
-    ${maisLead(daCasa().ha ? 'Usa a IA do Home Assistant ou o Claude, o Gemini e o ChatGPT pelo CorrerIA.' : daCasa().ia)}
-    ${chaveIA}`;
-  if (!on) return html`<section class="card" id="ia">${cab}</section>`;
+  const aiKey = keyRow('ia', on, 'Usar IA', 'A IA lê as faturas e os recibos, ouve você, conversa e atualiza os saldos e os preços das dicas.');
+  const hdr = html`${moreHeader('ia', 'IA')}
+    ${moreLead(ofHome().ha ? 'Usa a IA do Home Assistant ou o Claude, o Gemini e o ChatGPT pelo CorrerIA.' : ofHome().ia)}
+    ${aiKey}`;
+  if (!on) return html`<section class="card" id="ia">${hdr}</section>`;
   const s = S.ia;
   let st;
   if (DEMO) st = ['', 'Na prévia, a leitura por IA é simulada.'];
-  else if (!s) st = FALTA.has('ia') ? ['erro', FALTA.get('ia').texto] : ['manual', 'Verificando a IA do Home Assistant…'];
+  else if (!s) st = MISSING.has('ia') ? ['erro', MISSING.get('ia').texto] : ['manual', 'Verificando a IA do Home Assistant…'];
   else if (s.pronta) st = ['', `Pronta. Usando ${s.selecionada ? (s.entidades.find(e => e.id === s.selecionada) || {}).nome || s.selecionada : 'a IA padrão do Home Assistant'}.`];
-  else st = ['erro', !daCasa().ha && s.sem_ia ? `Nenhuma IA escolhida. ${(s.entidades || []).length ? 'Escolha uma na lista abaixo.' : 'Siga os passos abaixo.'}` : s.motivo || 'A IA não está pronta.'];
+  else st = ['erro', !ofHome().ha && s.sem_ia ? `Nenhuma IA escolhida. ${(s.entidades || []).length ? 'Escolha uma na lista abaixo.' : 'Siga os passos abaixo.'}` : s.motivo || 'A IA não está pronta.'];
   const ents = (s && s.entidades) || [];
   // A IA de cada uso, como nos outros apps (a de fotos e a de pesquisar vazias são a de conversar). Com o CorrerIA ligado, o Claude e o
   // Gemini de lá também; a escolhida que saiu fica na caixa e a IA fica sem uso até escolher outra. Na caixa, só o nome da que saiu (o
   // «(não encontrada)» cortava o nome a 390 px); o porquê fica no alto do cartão: na de pesquisar, o Claude e o Gemini de lá só com o
   // CorrerIA que pesquisa (o pesquisar das entidades, do central.json); com o CorrerIA antigo, que não busca na web, ficam fora dela
-  const aj = S.d.ajustes, opIA = (k, primeira, soImagem, pesquisa) => {
-    const lista = pesquisa ? ents.filter(e => !e.central || e.pesquisar) : ents, sel = aj[k] || '';
-    return html`<option value="">${primeira}</option>${lista.map(e => html`<option value="${e.id}" .selected=${live(e.id === sel)} ?disabled=${soImagem && !e.imagens}>${e.nome}${soImagem && !e.imagens ? ' (só texto)' : ''}</option>`)}${
-      sel && !lista.some(e => e.id === sel) ? html`<option value="${sel}" selected>${nomeIA(sel)}</option>` : ''}`;
+  const aj = S.d.ajustes, opIA = (k, first, imageOnly, researchTask) => {
+    const itemList = researchTask ? ents.filter(e => !e.central || e.pesquisar) : ents, sel = aj[k] || '';
+    return html`<option value="">${first}</option>${itemList.map(e => html`<option value="${e.id}" .selected=${live(e.id === sel)} ?disabled=${imageOnly && !e.imagens}>${e.nome}${imageOnly && !e.imagens ? ' (só texto)' : ''}</option>`)}${
+      sel && !itemList.some(e => e.id === sel) ? html`<option value="${sel}" selected>${aiName(sel)}</option>` : ''}`;
   };
   // sem nenhuma IA no Home Assistant, o Como configurar dos outros apps
-  const como = !DEMO && s && s.sem_ia ? html`<div class="passos-box"><b>Como configurar</b><ol class="passos">${!daCasa().ha ? passosDe(daCasa().passosIa) : html`
+  const how = !DEMO && s && s.sem_ia ? html`<div class="passos-box"><b>Como configurar</b><ol class="passos">${!ofHome().ha ? stepsOf(ofHome().passosIa) : html`
       <li>No Home Assistant, abra Configurações › Dispositivos e serviços › Adicionar integração.</li>
       <li>Escolha a IA: Anthropic para o Claude, OpenAI, Google Gemini ou Ollama, que roda em casa e é de graça. Cole a chave quando o Home Assistant pedir.</li>
       <li>Na integração, adicione uma tarefa de IA. Para ler fotos, escolha um modelo que entenda imagens.</li>
       <li>Volte aqui, toque em Verificar de novo e escolha essa IA na lista.</li>`}</ol></div>` : '';
   // Tudo o que depende de Usar IA fica no quadro recuado, logo abaixo dela
-  return html`<section class="card" id="ia">${cab}${subOpcoes(html`<div class="status ${st[0]}">${st[1]}</div>${como}
-    ${!daCasa().ha && !ents.length ? '' : html`<div class="campo"><label class="lbl" for="ia-ent">${ic('chat', 'ic-s')}Para conversar</label><select id="ia-ent" class="inp" data-ajuste-sel="ia_entidade" aria-label="IA para conversar">${opIA('ia_entidade', daCasa().ha ? 'Padrão do Home Assistant' : 'Escolha uma')}</select></div>
+  return html`<section class="card" id="ia">${hdr}${subOptions(html`<div class="status ${st[0]}">${st[1]}</div>${how}
+    ${!ofHome().ha && !ents.length ? '' : html`<div class="campo"><label class="lbl" for="ia-ent">${ic('chat', 'ic-s')}Para conversar</label><select id="ia-ent" class="inp" data-ajuste-sel="ia_entidade" aria-label="IA para conversar">${opIA('ia_entidade', ofHome().ha ? 'Padrão do Home Assistant' : 'Escolha uma')}</select></div>
     <div class="campo"><label class="lbl" for="ia-fotos">${ic('scan', 'ic-s')}Para ler fotos e PDFs</label><select id="ia-fotos" class="inp" data-ajuste-sel="ia_fotos" aria-label="IA para ler fotos e PDFs">${opIA('ia_fotos', 'Igual à de conversar', true)}</select></div>
     <div class="campo"><label class="lbl" for="ia-pesquisa">${ic('search', 'ic-s')}Para pesquisar na internet</label><select id="ia-pesquisa" class="inp" data-ajuste-sel="ia_pesquisa" aria-label="IA para pesquisar na internet">${opIA('ia_pesquisa', 'Igual à de conversar', false, true)}</select></div>
-    ${!daCasa().ha ? '' : html`<p class="nota solta">${ents.some(e => e.central && e.pesquisar) ? 'Para pesquisar, as IAs do Home Assistant precisam da busca na web ligada lá.' : 'Para pesquisar, a IA precisa da busca na web ligada no Home Assistant.'}</p>`}`}`)}<button
+    ${!ofHome().ha ? '' : html`<p class="nota solta">${ents.some(e => e.central && e.pesquisar) ? 'Para pesquisar, as IAs do Home Assistant precisam da busca na web ligada lá.' : 'Para pesquisar, a IA precisa da busca na web ligada no Home Assistant.'}</p>`}`}`)}<button
     class="btn out pe" data-a="ia-verificar">${// O Verificar de novo fora do quadro recuado, como os outros botões
     ic('refresh')}Verificar de novo</button></section>`;
 }
@@ -57,39 +57,39 @@ export function cardIA() {
    para escolher e o Verificar de novo */
 // A Memória da IA (Integrações, depois do IA): uma lista só, da casa, compartilhada por todos os apps (fica na pasta share); escrever uma frase, ver
 // a lista, apagar
-function carregarMemoria() {
-  api.memoria().then(r => { S.mem = r; }, e => faltou('mem', e, carregarMemoria)).then(() => { if (!FOLHA) render(); });
+function loadMemory() {
+  api.memoria().then(r => { S.mem = r; }, e => wasMissing('mem', e, loadMemory)).then(() => { if (!TOP_SHEET) render(); });
 }
-export function cardMemoria() {
-  if (!S.mem && !S.memPedida) { S.memPedida = true; carregarMemoria(); }
-  const m = S.mem, lista = (m && m.lista) || [];
-  const quando = x => { const t = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(x.em || ''); return [t ? `${t[3]}/${t[2]}/${t[1]} ${t[4]}:${t[5]}` : '', x.app, x.quem].filter(Boolean).join(' · '); };
-  return html`<section class="card" id="memoria-ia">${maisCab('ia', 'Memória da IA')}
-    ${maisLead('O que você escreve aqui a IA lembra em toda conversa, em todos os módulos.')}
+export function memoryCard() {
+  if (!S.mem && !S.memPedida) { S.memPedida = true; loadMemory(); }
+  const m = S.mem, itemList = (m && m.lista) || [];
+  const when = x => { const t = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(x.em || ''); return [t ? `${t[3]}/${t[2]}/${t[1]} ${t[4]}:${t[5]}` : '', x.app, x.quem].filter(Boolean).join(' · '); };
+  return html`<section class="card" id="memoria-ia">${moreHeader('ia', 'Memória da IA')}
+    ${moreLead('O que você escreve aqui a IA lembra em toda conversa, em todos os módulos.')}
     <div class="campo"><label class="lbl" for="mem-texto">${ic('edit', 'ic-s')}O que lembrar</label>
       <textarea id="mem-texto" class="inp" rows="1" maxlength="240" placeholder="Padaria é sempre Alimentação"></textarea></div>
     <button class="btn nova larga mem-salvar" data-a="mem-add">${ic('plus', 'ic-s')}Adicionar na memória</button>
-    ${lista.length > 1 ? campoBusca('mem', 'Procurar na memória') : ''}
-    ${!m ? faltaCartao('mem') || html`<p class="painel-lead mem-vazio">Carregando…</p>` : lista.length ? html`<div class="mem-lista">${lista.map(x => html`<div class="senha-l"><span><b>${x.texto}</b><small>${quando(x)}</small></span>
+    ${itemList.length > 1 ? searchField('mem', 'Procurar na memória') : ''}
+    ${!m ? missingCard('mem') || html`<p class="painel-lead mem-vazio">Carregando…</p>` : itemList.length ? html`<div class="mem-lista">${itemList.map(x => html`<div class="senha-l"><span><b>${x.texto}</b><small>${when(x)}</small></span>
       <button class="icbtn" data-a="mem-del" data-v="${x.id}" tabindex="-1" aria-label="Apagar">${ic('trash')}</button></div>`)}</div>` : ''}
   </section>`;
 }
-export function cardFalar() {
-  const v = S.voz, s = S.ia, falas = (v && v.opcoes) || [], motor = S.d.ajustes.voz_motor || '';
-  // o microfone só aparece com a IA pronta (vozPronta): com ela fora do ar, não diz que está pronto
-  const st = DEMO ? ['', 'Pronto para ouvir', 'Na prévia, a fala é simulada.'] : !v ? (FALTA.has('voz') ? ['erro', FALTA.get('voz').texto, ''] : ['manual', 'Verificando…', ''])
+export function speakCard() {
+  const v = S.voz, s = S.ia, speeches = (v && v.opcoes) || [], engine = S.d.ajustes.voz_motor || '';
+  // o microfone só aparece com a IA pronta (readyVoice): com ela fora do ar, não diz que está pronto
+  const st = DEMO ? ['', 'Pronto para ouvir', 'Na prévia, a fala é simulada.'] : !v ? (MISSING.has('voz') ? ['erro', MISSING.get('voz').texto, ''] : ['manual', 'Verificando…', ''])
     : v.pronta && s && s.pronta === false ? ['manual', 'Sem fala para texto', 'Só com a IA pronta.']
-    : v.pronta ? ['', 'Pronto para ouvir', `Transcreve com ${emTexto(v.nome || 'a fala para texto do Home Assistant')}.${v.escolha_sumiu ? ' O escolhido não foi encontrado: usando o automático.' : ''}`]
-    : ['erro', 'Sem fala para texto', daCasa().ha ? v.motivo || '' : 'Veja abaixo como ligar.'];
-  const notice = (falas.find(o => o.id === motor) || {}).aviso;  // para onde o áudio vai, nas do CorrerIA
-  const auto = !motor && v && v.pronta && v.nome ? `: ${emTexto(v.nome)}` : '';
-  return html`<section class="card" id="falar">${maisCab('mic', 'Falar')}
-    ${maisLead('Quem transforma a sua fala em texto, na Conversa.')}
+    : v.pronta ? ['', 'Pronto para ouvir', `Transcreve com ${asText(v.nome || 'a fala para texto do Home Assistant')}.${v.escolha_sumiu ? ' O escolhido não foi encontrado: usando o automático.' : ''}`]
+    : ['erro', 'Sem fala para texto', ofHome().ha ? v.motivo || '' : 'Veja abaixo como ligar.'];
+  const notice = (speeches.find(o => o.id === engine) || {}).aviso;  // para onde o áudio vai, nas do CorrerIA
+  const auto = !engine && v && v.pronta && v.nome ? `: ${asText(v.nome)}` : '';
+  return html`<section class="card" id="falar">${moreHeader('mic', 'Falar')}
+    ${moreLead('Quem transforma a sua fala em texto, na Conversa.')}
     <div class="status ${st[0]}"><span><b>${st[1]}</b>${st[2] ? ` · ${st[2]}` : ''}</span></div>
-    ${falas.length ? html`<div class="campo"><label class="lbl" for="voz-motor">${ic('mic', 'ic-s')}Fala para texto</label><select id="voz-motor" class="inp" data-ajuste-sel="voz_motor" aria-label="Fala para texto">
-      <option value="">Automático${auto}</option>${falas.map(o => html`<option value="${o.id}" .selected=${live(o.id === motor)}>${o.nome}</option>`)}</select>${notice && !v.escolha_sumiu ? html`<p class="ajuda">${notice}</p>` : ''}</div>` : ''}
+    ${speeches.length ? html`<div class="campo"><label class="lbl" for="voz-motor">${ic('mic', 'ic-s')}Fala para texto</label><select id="voz-motor" class="inp" data-ajuste-sel="voz_motor" aria-label="Fala para texto">
+      <option value="">Automático${auto}</option>${speeches.map(o => html`<option value="${o.id}" .selected=${live(o.id === engine)}>${o.nome}</option>`)}</select>${notice && !v.escolha_sumiu ? html`<p class="ajuda">${notice}</p>` : ''}</div>` : ''}
     ${DEMO ? '' : html`<button class="btn out" data-a="voz-verificar">${ic('refresh')}Verificar de novo</button>`}
-    ${v && !v.pronta && !v.fora && !DEMO ? html`<div class="passos-box"><b>Como configurar</b><ol class="passos">${!daCasa().ha ? passosDe(daCasa().passosFala) : html`
+    ${v && !v.pronta && !v.fora && !DEMO ? html`<div class="passos-box"><b>Como configurar</b><ol class="passos">${!ofHome().ha ? stepsOf(ofHome().passosFala) : html`
       <li>Com o ${site('https://www.nabucasa.com/', 'Home Assistant Cloud')}, a fala para texto já vem pronta.</li>
       <li>Sem ele, instale o app Whisper e aceite a integração que o Home Assistant oferecer. Ele é de graça e roda em casa.</li>
       <li>Volte aqui, toque em Verificar de novo e escolha o motor na lista.</li>`}</ol></div>` : ''}

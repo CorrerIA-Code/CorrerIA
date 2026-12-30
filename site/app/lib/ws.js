@@ -4,21 +4,21 @@ import crypto from "node:crypto";
 import { EventEmitter } from "node:events";
 
 const GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
-const MAXIMO = 64 * 1024 * 1024;
+const MAXIMUM = 64 * 1024 * 1024;
 
 /** Aceita o pedido de WebSocket; null (e o 400) quando o pedido não presta. */
-export function aceitar(req, socket, head) {
-  const chave = req.headers["sec-websocket-key"];
-  if (String(req.headers.upgrade || "").toLowerCase() !== "websocket" || !chave || req.headers["sec-websocket-version"] !== "13") {
+export function accept(req, socket, head) {
+  const key = req.headers["sec-websocket-key"];
+  if (String(req.headers.upgrade || "").toLowerCase() !== "websocket" || !key || req.headers["sec-websocket-version"] !== "13") {
     socket.end("HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n");
     return null;
   }
-  const aceite = crypto.createHash("sha1").update(chave + GUID).digest("base64");
-  socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${aceite}\r\n\r\n`);
-  return new Ligacao(socket, head);
+  const acceptance = crypto.createHash("sha1").update(key + GUID).digest("base64");
+  socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${acceptance}\r\n\r\n`);
+  return new Connection(socket, head);
 }
 
-export class Ligacao extends EventEmitter {
+export class Connection extends EventEmitter {
   constructor(socket, head) {
     super();
     this.socket = socket;
@@ -30,20 +30,20 @@ export class Ligacao extends EventEmitter {
     this.sem = 0;
     socket.setNoDelay(true);
     socket.on("data", (d) => this._chegou(d));
-    socket.on("close", () => this._fim());
-    socket.on("error", () => this._fim());
+    socket.on("close", () => this._end());
+    socket.on("error", () => this._end());
     if (this.buffer.length) setImmediate(() => this._chegou(Buffer.alloc(0)));
     this.pulso = setInterval(() => {
       if (++this.sem > 3) {
         socket.destroy();
-        return this._fim();
+        return this._end();
       }
-      this._quadro(0x9, Buffer.alloc(0));
+      this._board(0x9, Buffer.alloc(0));
     }, 25000);
     this.pulso.unref();
   }
 
-  _fim() {
+  _end() {
     if (this.fechada) return;
     this.fechada = true;
     clearInterval(this.pulso);
@@ -67,64 +67,64 @@ export class Ligacao extends EventEmitter {
         i = 10;
       }
       if (!(b[1] & 0x80)) return this.fechar(1002); // quem chama tem de mascarar
-      if (n > MAXIMO) return this.fechar(1009);
+      if (n > MAXIMUM) return this.fechar(1009);
       if (b.length < i + 4 + n) return;
-      const mascara = b.subarray(i, i + 4), dados = Buffer.from(b.subarray(i + 4, i + 4 + n));
-      for (let k = 0; k < n; k++) dados[k] ^= mascara[k & 3];
+      const mask = b.subarray(i, i + 4), data = Buffer.from(b.subarray(i + 4, i + 4 + n));
+      for (let k = 0; k < n; k++) data[k] ^= mask[k & 3];
       this.buffer = b.subarray(i + 4 + n);
-      this._recebeu((b[0] & 0x80) !== 0, b[0] & 0x0f, dados);
+      this._received((b[0] & 0x80) !== 0, b[0] & 0x0f, data);
     }
   }
 
-  _recebeu(fim, tipo, dados) {
+  _received(end, kind, data) {
     this.sem = 0;
-    if (tipo === 0x8) {
-      this._quadro(0x8, dados.subarray(0, 2));
+    if (kind === 0x8) {
+      this._board(0x8, data.subarray(0, 2));
       this.socket.end();
-      return this._fim();
+      return this._end();
     }
-    if (tipo === 0x9) return this._quadro(0xa, dados);
-    if (tipo > 0x2) return;
-    if (tipo) this.binario = tipo === 0x2;
-    this.partes.push(dados);
-    this.tamanho += dados.length;
-    if (this.tamanho > MAXIMO) return this.fechar(1009);
-    if (!fim) return;
-    const tudo = this.partes.length === 1 ? this.partes[0] : Buffer.concat(this.partes);
+    if (kind === 0x9) return this._board(0xa, data);
+    if (kind > 0x2) return;
+    if (kind) this.binario = kind === 0x2;
+    this.partes.push(data);
+    this.tamanho += data.length;
+    if (this.tamanho > MAXIMUM) return this.fechar(1009);
+    if (!end) return;
+    const everything = this.partes.length === 1 ? this.partes[0] : Buffer.concat(this.partes);
     this.partes = [];
     this.tamanho = 0;
-    this.emit("mensagem", this.binario ? tudo : tudo.toString("utf8"));
+    this.emit("mensagem", this.binario ? everything : everything.toString("utf8"));
   }
 
-  _quadro(tipo, dados) {
+  _board(kind, data) {
     if (this.fechada || this.socket.destroyed) return;
-    const n = dados.length;
-    let alto;
-    if (n < 126) alto = Buffer.from([0x80 | tipo, n]);
+    const n = data.length;
+    let topEdge;
+    if (n < 126) topEdge = Buffer.from([0x80 | kind, n]);
     else if (n < 65536) {
-      alto = Buffer.alloc(4);
-      alto[1] = 126;
-      alto.writeUInt16BE(n, 2);
+      topEdge = Buffer.alloc(4);
+      topEdge[1] = 126;
+      topEdge.writeUInt16BE(n, 2);
     } else {
-      alto = Buffer.alloc(10);
-      alto[1] = 127;
-      alto.writeBigUInt64BE(BigInt(n), 2);
+      topEdge = Buffer.alloc(10);
+      topEdge[1] = 127;
+      topEdge.writeBigUInt64BE(BigInt(n), 2);
     }
-    alto[0] = 0x80 | tipo;
-    this.socket.write(Buffer.concat([alto, dados]));
+    topEdge[0] = 0x80 | kind;
+    this.socket.write(Buffer.concat([topEdge, data]));
   }
 
   enviar(m) {
-    if (typeof m === "string") this._quadro(0x1, Buffer.from(m, "utf8"));
-    else this._quadro(0x2, Buffer.from(m));
+    if (typeof m === "string") this._board(0x1, Buffer.from(m, "utf8"));
+    else this._board(0x2, Buffer.from(m));
   }
 
-  fechar(codigo = 1000) {
+  fechar(code = 1000) {
     if (this.fechada) return;
     const b = Buffer.alloc(2);
-    b.writeUInt16BE(codigo, 0);
-    this._quadro(0x8, b);
+    b.writeUInt16BE(code, 0);
+    this._board(0x8, b);
     this.socket.end();
-    this._fim();
+    this._end();
   }
 }

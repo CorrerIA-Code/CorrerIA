@@ -16,8 +16,8 @@ for d in (DATA, SHARE):
     shutil.rmtree(d, ignore_errors=True)
 os.makedirs(f"{SHARE}/cronologia")
 env = dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123", TZ="America/Sao_Paulo")
-with open(f"{SP}/rvm_fake.log", "w") as saida:
-    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rvm_fake.log", "w") as exit_:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(0.6)
 # the uid of "Passar pano na casa" straight from the fake Home Assistant
 js = """const ws = new WebSocket('ws://127.0.0.1:8123/api/websocket'); ws.onmessage = (e) => { const m = JSON.parse(e.data);
@@ -25,15 +25,15 @@ js = """const ws = new WebSocket('ws://127.0.0.1:8123/api/websocket'); ws.onmess
  else if (m.type === 'auth_ok') ws.send(JSON.stringify({id:1, type:'todo/item/list', entity_id:'todo.casa'}));
  else if (m.id === 1) { console.log(JSON.stringify(m.result.items)); ws.close(); } };"""
 items = json.loads(subprocess.check_output(["node", "-e", js]).decode())
-pano = next(i for i in items if i["summary"] == "Passar pano na casa")
+cloth = next(i for i in items if i["summary"] == "Passar pano na casa")
 now_z = datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z")
-Path(f"{SHARE}/cronologia/integracao.json").write_text(json.dumps({"app": "CronologIA", "versao": "1.10.0", "gravado_em": now_z, "placar": {"ativo": True, "periodo": "semana", "participantes": ["Davi", "Aurora"], "usuarios": {"u-davi": "Davi"}}, "espelho": {"todo.casa": {pano["uid"]: {"pontos": 10, "tipo": "rotina"}}}}))
+Path(f"{SHARE}/cronologia/integracao.json").write_text(json.dumps({"app": "CronologIA", "versao": "1.10.0", "gravado_em": now_z, "placar": {"ativo": True, "periodo": "semana", "participantes": ["Davi", "Aurora"], "usuarios": {"u-davi": "Davi"}}, "espelho": {"todo.casa": {cloth["uid"]: {"pontos": 10, "tipo": "rotina"}}}}))
 appenv = dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", RESOLVIA_DEV_USER_ID="u-davi", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099")
-with open(f"{SP}/rvm_app.log", "w") as saida:
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=appenv, stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rvm_app.log", "w") as exit_:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=appenv, stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.0)
 URL = "http://127.0.0.1:8099/"
-LISTAS = URL + "?aba=listas"  # The app opens on Sugestões; these checks start on Listas
+ALL_LISTS = URL + "?aba=listas"  # The app opens on Sugestões; these checks start on Listas
 passed, failed = 0, []
 def check(c, label):
     global passed
@@ -48,7 +48,7 @@ async def wait_for(fn, label, tries=40):
         await asyncio.sleep(0.25)
     check(False, label)
     return None
-KEY = f"espelho|todo.casa|{pano['uid']}"
+KEY = f"espelho|todo.casa|{cloth['uid']}"
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
@@ -57,8 +57,8 @@ async def main():
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
         # the CronologIA writes the marker in the notes
-        await pg.goto(LISTAS); await pg.wait_for_timeout(1200)
-        await pg.evaluate("""(uid) => new Promise((res) => { const ws = new WebSocket(location.origin.replace('http','ws') + '/ws'); ws.onopen = () => ws.send(JSON.stringify({id: 1, type: 'call_service', domain: 'todo', service: 'update_item', service_data: {item: uid, description: 'Rotina da casa do CronologIA · +10 pontos [cr:1a2b3c4d]'}, target: {entity_id: 'todo.casa'}})); ws.onmessage = () => { ws.close(); res(); }; })""", pano["uid"])
+        await pg.goto(ALL_LISTS); await pg.wait_for_timeout(1200)
+        await pg.evaluate("""(uid) => new Promise((res) => { const ws = new WebSocket(location.origin.replace('http','ws') + '/ws'); ws.onopen = () => ws.send(JSON.stringify({id: 1, type: 'call_service', domain: 'todo', service: 'update_item', service_data: {item: uid, description: 'Rotina da casa do CronologIA · +10 pontos [cr:1a2b3c4d]'}, target: {entity_id: 'todo.casa'}})); ws.onmessage = () => { ws.close(); res(); }; })""", cloth["uid"])
         # Recompensas off: no points promised anywhere (the CronologIA marks it done, with no one's points)
         await pg.locator(".list-card", has_text="Casa").click(); await pg.wait_for_timeout(700)
         row = pg.locator(".items .item", has_text="Passar pano")
@@ -70,7 +70,7 @@ async def main():
         await pg.locator(".sheet .btn.primary", has_text="Fechar").click(); await pg.wait_for_timeout(400)
         # Recompensas on (ResolvIA 2.13.0: off by default, and then no points at all)
         await pg.evaluate("""() => new Promise((res) => { const ws = new WebSocket(location.origin.replace('http','ws') + '/ws'); ws.onopen = () => ws.send(JSON.stringify({id: 1, type: 'resolvia/prefs/set_app', prefs: {points_on: true}})); ws.onmessage = () => { ws.close(); res(); }; })""")
-        await pg.goto(LISTAS); await pg.wait_for_timeout(1200)
+        await pg.goto(ALL_LISTS); await pg.wait_for_timeout(1200)
         await pg.locator(".list-card", has_text="Casa").click(); await pg.wait_for_timeout(700)
         row = pg.locator(".items .item", has_text="Passar pano")
         check((await row.locator(":scope > .pts").inner_text()).strip() == "+10", "CronologIA task shows its points beside the name (Recompensas on; 2.125.1)")
@@ -85,7 +85,7 @@ async def main():
         check(await pg.locator(".sheet .btn.danger").count() == 1, "can still be deleted")
         await pg.screenshot(path=f"{SP}/shots/rvm-sheet.png")
         await pg.locator(".sheet .btn.primary", has_text="Fechar").click(); await pg.wait_for_timeout(500)
-        after = next(i for i in json.loads(subprocess.check_output(["node", "-e", js]).decode()) if i["uid"] == pano["uid"])
+        after = next(i for i in json.loads(subprocess.check_output(["node", "-e", js]).decode()) if i["uid"] == cloth["uid"])
         check(after.get("description", "").endswith("[cr:1a2b3c4d]"), "closing leaves the item as it was")
         # complete: Davi (this user) gets the points through the CronologIA
         await row.locator(".check").click()

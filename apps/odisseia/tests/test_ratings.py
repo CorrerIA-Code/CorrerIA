@@ -6,8 +6,8 @@ import unittest
 import unittest.mock as mock
 
 from tests import support
-from tests.support import S, pedir
-from tests.fakes import ServidorFalso, porta_fechada
+from tests.support import S, ask_for
+from tests.fakes import FakeServer, closed_port
 
 from integrations import omdb  # noqa: E402
 from services import ratings  # noqa: E402
@@ -20,14 +20,14 @@ def answer(imdb="8.1", rotten="87%", metacritic="74", votes="12,345"):
     return {"Title": "Rio Lua", "Ratings": [{"Source": s, "Value": v} for s, v in rates if "N/A" not in v], "Metascore": metacritic, "imdbRating": imdb, "imdbVotes": votes, "imdbID": "tt0000101", "Response": "True"}
 
 
-class FakeOmdb(ServidorFalso):
+class FakeOmdb(FakeServer):
     def __init__(self):
         self.reply = (200, answer())
         super().__init__({"/": lambda h, body: self.reply})
 
     @property
     def asked(self):
-        return [path for _, path, _, _ in self.pedidos]
+        return [path for _, path, _, _ in self.requests]
 
 
 def movie(i=1, tmdb=101, **more):
@@ -36,13 +36,13 @@ def movie(i=1, tmdb=101, **more):
 
 class Base(unittest.TestCase):
     def setUp(self):
-        support.limpar()
-        support.fixar_hoje(self)  # 2026-11-24, 10:00
+        support.clear()
+        support.pin_today(self)  # 2026-11-24, 10:00
         self.api = FakeOmdb()
-        self.addCleanup(self.api.fechar)
+        self.addCleanup(self.api.close)
         self.put(S, "OMDB_API", self.api.url)
         self.put(support.TMDB, "imdb", {"101": "tt0000101", "202": "tt0000202"})
-        S.guardar_chave(support.CHAVE)
+        S.store_key(support.KEY)
         self.titles(movie())
 
     def put(self, target, name, value):
@@ -51,16 +51,16 @@ class Base(unittest.TestCase):
         self.addCleanup(p.stop)
 
     def titles(self, *titles):
-        d = S.ler()
+        d = S.read()
         d["titulos"] = list(titles)
-        S.salvar_titulos(d)
-        return S.ler()["titulos"]
+        S.save_titles(d)
+        return S.read()["titulos"]
 
     def at(self, now):
-        self.put(S, "agora_iso", lambda: now)
+        self.put(S, "now_iso", lambda: now)
 
     def read(self):
-        return ratings.read(S.ler()["titulos"][0])
+        return ratings.read(S.read()["titulos"][0])
 
 
 class Client(unittest.TestCase):
@@ -81,11 +81,11 @@ class Key(Base):
         self.api.reply = (200, answer())
         card = ratings.save_key({"chave": f" {KEY}\n"})
         self.assertEqual((card["chave"], card["fim"], card["cota"]), (True, "••••c3d4", {"usadas": 1, "limite": 1000, "restam": 999, "padrao": 1000, "gratis": 1000}))
-        self.assertNotIn(KEY, json.dumps(S.estado()), "a chave inteira nunca volta para a tela")
+        self.assertNotIn(KEY, json.dumps(S.options_state()), "a chave inteira nunca volta para a tela")
         if os.name != "nt":
-            self.assertEqual(os.stat(S.SEGREDOS_ARQ).st_mode & 0o777, 0o600)
+            self.assertEqual(os.stat(S.SECRETS_PATH).st_mode & 0o777, 0o600)
         self.assertEqual(ratings.save_key({"chave": ""}), {"chave": False, "fim": "", "erro": ""})
-        self.assertEqual(S.segredos().get("tmdb"), support.CHAVE, "as outras chaves ficam")
+        self.assertEqual(S.secrets().get("tmdb"), support.KEY, "as outras chaves ficam")
 
     def test_the_limit_the_person_writes(self):
         self.api.reply = (200, answer())
@@ -99,18 +99,18 @@ class Key(Base):
         ratings.save_key({"limite": 1})
         self.assertEqual((self.read(), len(self.api.asked)), ({"notas": [], "erro": omdb.LIMIT}, 1), "no limite, a OMDb não é perguntada")
         ratings.save_key({"chave": ""})
-        self.assertNotIn("omdb_limite", S.segredos())
+        self.assertNotIn("omdb_limite", S.secrets())
 
     def test_only_who_administers(self):
-        self.put(S, "recusa_dados", lambda path, user: (403, "Só quem administra.") if path in S.SO_ADMIN else None)
-        self.assertEqual(pedir(support.Servidor.subir(), "POST", "/api/omdb", {"chave": KEY})[0], 403)
+        self.put(S, "refuse_data", lambda path, user: (403, "Só quem administra.") if path in S.ADMIN_ONLY else None)
+        self.assertEqual(ask_for(support.Server.do_upload(), "POST", "/api/omdb", {"chave": KEY})[0], 403)
 
 
 class Ratings(Base):
     def setUp(self):
         super().setUp()
         ratings.save_key({"chave": KEY})
-        self.api.pedidos.clear()
+        self.api.requests.clear()
 
     def test_the_three_with_the_links(self):
         r = self.read()
@@ -125,7 +125,7 @@ class Ratings(Base):
         self.at("2026-12-01T11:00:00")
         self.api.reply = (200, answer("8.3"))
         self.assertEqual((self.read()["notas"][0]["valor"], len(self.api.asked)), ("8,3 de 10", 2))
-        self.assertEqual(sum(p[0].endswith("external_ids") for p in support.TMDB.pedidos[-3:]), 1, "o código do IMDb não se pergunta de novo")
+        self.assertEqual(sum(p[0].endswith("external_ids") for p in support.TMDB.requests[-3:]), 1, "o código do IMDb não se pergunta de novo")
 
     def test_silent_keeps_the_ones_of_before(self):
         self.read()
@@ -138,7 +138,7 @@ class Ratings(Base):
         self.at("2026-12-05T10:16:00")
         self.api.reply = (200, answer("7.0"))
         self.assertEqual(self.read(), dict(self.read(), erro=""))
-        self.put(S, "OMDB_API", f"http://127.0.0.1:{porta_fechada()}")
+        self.put(S, "OMDB_API", f"http://127.0.0.1:{closed_port()}")
         self.at("2026-12-20T10:00:00")
         self.assertEqual((self.read()["erro"], ratings.card()["erro"]), (omdb.SILENT, omdb.SILENT))
 
@@ -151,7 +151,7 @@ class Ratings(Base):
         self.at("2026-11-25T00:05:00")
         self.api.reply = (200, answer())
         self.assertEqual((len(self.read()["notas"]), ratings.quota()["usadas"]), (3, 1))
-        ratings.stores._gravar_json(ratings.CACHE, {"titles": {}, "day": "2026-11-25", "used": 1000})
+        ratings.stores._write_json(ratings.CACHE, {"titles": {}, "day": "2026-11-25", "used": 1000})
         self.assertEqual((self.read(), len(self.api.asked)), ({"notas": [], "erro": omdb.LIMIT}, 2), "a conta daqui também para")
 
     def test_unknown_and_without_code(self):
@@ -163,15 +163,15 @@ class Ratings(Base):
         self.assertIsNone(self.read())
 
     def test_routes_and_tools(self):
-        base = support.Servidor.subir()
-        self.assertEqual(pedir(base, "GET", "/api/ratings?id=t0000f001")[1]["notas"][1]["valor"], "87%")
-        self.assertEqual(pedir(base, "GET", "/api/ratings?id=x")[0], 400)
-        text = S.usar_ferramenta({"nome": "ver", "argumentos": {"titulo": "Rio Lua"}})["texto"]
+        base = support.Server.do_upload()
+        self.assertEqual(ask_for(base, "GET", "/api/ratings?id=t0000f001")[1]["notas"][1]["valor"], "87%")
+        self.assertEqual(ask_for(base, "GET", "/api/ratings?id=x")[0], 400)
+        text = S.use_tool({"nome": "ver", "argumentos": {"titulo": "Rio Lua"}})["texto"]
         self.assertIn("Notas do público e da crítica: IMDb 8,1 de 10 (12.345 votos); Rotten Tomatoes 87%; Metacritic 74 de 100.", text)
-        self.assertIn({"nome": "OMDb", "periodo": "dia", "usadas": 2, "limite": 1000, "restam": 998, "real": False}, json.loads(S.usar_ferramenta({"nome": "cotas"})["texto"])["apis"])
+        self.assertIn({"nome": "OMDb", "periodo": "dia", "usadas": 2, "limite": 1000, "restam": 998, "padrao": 1000, "gratis": 1000, "real": False}, json.loads(S.use_tool({"nome": "cotas"})["texto"])["apis"])
         ratings.save_key({"chave": ""})
-        self.assertNotIn("Notas do público e da crítica", S.usar_ferramenta({"nome": "ver", "argumentos": {"titulo": "Rio Lua"}})["texto"], "desligada, some")
-        self.assertEqual(pedir(base, "GET", "/api/ratings?id=t0000f001")[1], {"notas": [], "erro": ""})
+        self.assertNotIn("Notas do público e da crítica", S.use_tool({"nome": "ver", "argumentos": {"titulo": "Rio Lua"}})["texto"], "desligada, some")
+        self.assertEqual(ask_for(base, "GET", "/api/ratings?id=t0000f001")[1], {"notas": [], "erro": ""})
 
 
 if __name__ == "__main__":

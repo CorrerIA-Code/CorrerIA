@@ -10,12 +10,12 @@ Ligue **Controlar garantia** em **Mais › Configurações › Opções › Gara
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/devolver.webp" width="260" alt="Comprei pela internet"></p>
 
-O que foi comprado pela internet ou pelo telefone pode ser devolvido sem motivo em **7 dias**, contados do dia em que chegou, com o dinheiro de volta (Código de Defesa do Consumidor, art. 49). O dia da chegada não conta: chegou em 26/12, dá para devolver até 02/01.
+O que foi comprado pela internet ou pelo telefone pode ser devolvido sem motivo, com o dinheiro de volta (Código de Defesa do Consumidor, art. 49). O prazo conta do dia em que chegou, sem esse dia, e a ficha mostra até quando vai.
 
 1. No item, abra **Comprei pela internet** e diga o dia em que chegou.
 2. A ficha mostra **Devolver até**, e o Agora ganha o cartão **Dá para devolver**.
 
-- Passados os 7 dias, a ficha mostra **Reclamar de defeito até**: 90 dias para um produto durável (art. 26). Com a **Garantia até** preenchida, os 90 dias contam depois dela, porque a garantia da loja soma com a da lei (art. 50). Se o termo diz que os 90 dias já estão dentro dela, vale a data do termo.
+- Passado o prazo de devolver, a ficha mostra **Reclamar de defeito até**: o prazo da lei para um produto durável (art. 26). Com a **Garantia até** preenchida, ele conta depois dela, porque a garantia da loja soma com a da lei (art. 50). Se o termo diz que o prazo da lei já está dentro dela, vale a data do termo.
 - **Avisar o prazo de devolver** (desligado de início) manda uma mensagem quando faltam 2 dias, no mesmo **Horário** e para as mesmas pessoas do aviso da garantia.
 - Na loja física, a troca de um produto sem defeito depende da regra da loja.
 - Os prazos vêm da tabela **Prazos do Código do Consumidor**, que o InventarIA busca todo dia. O dia e a fonte ficam em **Mais › Configurações › Dados › Tabelas**, com o **Atualizar agora**.

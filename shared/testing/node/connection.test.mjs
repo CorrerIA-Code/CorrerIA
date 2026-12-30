@@ -29,7 +29,7 @@ describe("os pedidos", () => {
     const api = new ApiBase();
     assert.equal(ws.url, "wss://casa.exemplo/api/hassio_ingress/xyz/ws");
     ws.onopen();
-    const casos = [
+    const cases = [
       [() => api.bootstrap(), "bootstrap"],
       [() => api.dadosEntendi(), "dados/entendi"],
       [() => api.memoriaIa("add", { texto: "A Ana acorda às 6" }), "memoria_ia/add", { texto: "A Ana acorda às 6" }],
@@ -45,47 +45,47 @@ describe("os pedidos", () => {
       [() => api.createBackup(), "backups/create"],
       [() => api.restoreBackup("b.zip"), "backups/restore", { name: "b.zip" }],
     ];
-    for (const [pede, tipo, dados = {}] of casos) {
-      const vem = pede();
+    for (const [asks, kind, data = {}] of cases) {
+      const comes = asks();
       const { id, ...msg } = ws.mandados.at(-1);
-      assert.deepEqual(msg, { type: `${APP.chave}/${tipo}`, ...dados });
-      ws.diz({ type: "result", id, success: true, result: { veio: tipo } });
-      assert.deepEqual(await vem, { veio: tipo });
+      assert.deepEqual(msg, { type: `${APP.chave}/${kind}`, ...data });
+      ws.diz({ type: "result", id, success: true, result: { veio: kind } });
+      assert.deepEqual(await comes, { veio: kind });
     }
   });
 
   it("o Quem abre este app vai por HTTP: sem nada, só lê; com o que mudou, grava", async () => {
-    const pedidos = [];
-    mock.method(globalThis, "fetch", async (url, o) => (pedidos.push([String(url), o.method || "GET", o.body]), { ok: true, json: async () => ({ todos: true }) }));
+    const requests = [];
+    mock.method(globalThis, "fetch", async (url, o) => (requests.push([String(url), o.method || "GET", o.body]), { ok: true, json: async () => ({ todos: true }) }));
     const api = new ApiBase();
     assert.deepEqual(await api.acesso(), { todos: true });
     await api.acesso({ todos: false });
     mock.restoreAll();
-    const onde = "https://casa.exemplo/api/hassio_ingress/xyz/api/acesso";
-    assert.deepEqual(pedidos, [[onde, "GET", undefined], [onde, "POST", '{"todos":false}']]);
+    const where = "https://casa.exemplo/api/hassio_ingress/xyz/api/acesso";
+    assert.deepEqual(requests, [[where, "GET", undefined], [where, "POST", '{"todos":false}']]);
   });
 
   it("o que a pessoa largou antes de a conexão abrir não vai depois; o resto vai", async () => {
     const api = new ApiBase();
-    const salvar = api.call("salvar", { nome: "Casa" });
-    const ler = api.call("ler");
+    const save = api.call("salvar", { nome: "Casa" });
+    const read = api.call("ler");
     api.conn.larga(["salvar"]);
-    await assert.rejects(salvar, { code: "largado" });
+    await assert.rejects(save, { code: "largado" });
     ws.onopen();
     assert.deepEqual(ws.mandados.map((m) => m.type), ["ler"]);
     ws.diz({ type: "result", id: ws.mandados[0].id, success: true, result: 1 });
-    assert.equal(await ler, 1);
+    assert.equal(await read, 1);
   });
 });
 
 it("quem ouve a conexão: caiu, voltou, o Home Assistant que sai e volta, e os dados que não abriram", () => {
   mock.method(globalThis, "fetch", async () => ({ ok: true, json: async () => ({}) }));
   const api = new ApiBase();
-  const ouviu = [];
-  api.onStatus((s) => ouviu.push(["conexão", s]));
-  api.onHa((s) => ouviu.push(["casa", s]));
-  api.onDados((d) => ouviu.push(["dados", d]));
-  api.onReconnect(() => ouviu.push(["voltou"]));
+  const heard = [];
+  api.onStatus((s) => heard.push(["conexão", s]));
+  api.onHa((s) => heard.push(["casa", s]));
+  api.onDados((d) => heard.push(["dados", d]));
+  api.onReconnect(() => heard.push(["voltou"]));
   ws.onopen();
   ws.diz({ type: "dados", nao_abriu: "2026-11-20", falha: false });
   ws.diz({ type: "ha", up: false });
@@ -95,7 +95,7 @@ it("quem ouve a conexão: caiu, voltou, o Home Assistant que sai e volta, e os d
   mock.timers.tick(1000);
   ws.onopen();
   mock.restoreAll();
-  assert.deepEqual(ouviu, [
+  assert.deepEqual(heard, [
     ["dados", null],
     ["conexão", true],
     ["dados", { voltou: undefined, nao_abriu: "2026-11-20", falha: false }],

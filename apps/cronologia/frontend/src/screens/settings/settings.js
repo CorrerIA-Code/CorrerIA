@@ -1,7 +1,7 @@
 // Mais e Configurações: o menu, a aparência, as opções e o atalho no celular. Mixed into <cronologia-app>.
 import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { themePicker, colorPicker } from "../../shared/look.js";
-import { temTudo } from "../../shared/search.js";
+import { hasAll } from "../../shared/search.js";
 import { aboutPage } from "../../shared/about.js";
 import { MENU, CONFIG_TABS, pathOf, moreTitle } from "../../core/routes.js";
 import { PALETTE, plural } from "../../helpers/util.js";
@@ -44,12 +44,12 @@ export const SettingsScreen = (Base) => class extends Base {
     const tab = v.tab;
     let body;
     let status = null;
-    // Com algo escrito no campo, os cartões de todas as abas, um embaixo do outro, sem as abas (o _buscaConfig esconde os que não casam)
-    const busca = v.config && this._buscando("config");
-    const integracoes = () => html`${this._renderGerenciaPanel()} ${this._renderTodosSettings()} ${this._renderMemoriaSettings()} ${this._renderOdisseiaPanel()} ${this._renderSonoPanel()} ${this._renderCorreriaPanel()} ${this._renderTempoPanel()} ${this._renderSairPanel()} ${this._renderAirLabsPanel()} ${this._renderFootballPanel()} ${this._renderAiPanel()} ${this._aiOn() && this.api.memoriaIa ? this._renderMemoriaIa() : nothing} ${this._aiOn() && this.api.voiceStatus ? this._renderVoicePanel() : nothing} ${this._aiOn() ? this._renderUsage() : nothing} ${this._renderSensorsPanel()}`;
-    if (busca || (v.config && this._cfgTodas)) body = html`${integracoes()} ${this._renderDataPanel()} ${this._renderAppearance()} ${this._renderOptions()}`;
+    // Com algo escrito no campo, os cartões de todas as abas, um embaixo do outro, sem as abas (o _searchConfig esconde os que não casam)
+    const search = v.config && this._searching("config");
+    const integrations = () => html`${this._renderGerenciaPanel()} ${this._renderTodosSettings()} ${this._renderMemorySettings()} ${this._renderOdisseiaPanel()} ${this._renderSleepPanel()} ${this._renderCorreriaPanel()} ${this._renderWeatherPanel()} ${this._renderLeavePanel()} ${this._renderAirLabsPanel()} ${this._renderFootballPanel()} ${this._renderAiPanel()} ${this._aiOn() && this.api.memoriaIa ? this._renderAiMemory() : nothing} ${this._aiOn() && this.api.voiceStatus ? this._renderVoicePanel() : nothing} ${this._aiOn() ? this._renderUsage() : nothing} ${this._renderSensorsPanel()}`;
+    if (search || (v.config && this._cfgTodas)) body = html`${integrations()} ${this._renderDataPanel()} ${this._renderAppearance()} ${this._renderOptions()}`;
     else if (v.config) {
-      if (tab === "integracoes") body = html`${this._renderGerenciaPanel()} ${this._renderTodosSettings()} ${this._renderMemoriaSettings()} ${this._renderOdisseiaPanel()} ${this._renderSonoPanel()} ${this._renderCorreriaPanel()} ${this._renderTempoPanel()} ${this._renderSairPanel()} ${this._renderAirLabsPanel()} ${this._renderFootballPanel()} ${this._renderAiPanel()} ${this._aiOn() && this.api.memoriaIa ? this._renderMemoriaIa() : nothing} ${this._aiOn() && this.api.voiceStatus ? this._renderVoicePanel() : nothing} ${this._aiOn() ? this._renderUsage() : nothing} ${this._renderSensorsPanel()}`;
+      if (tab === "integracoes") body = html`${this._renderGerenciaPanel()} ${this._renderTodosSettings()} ${this._renderMemorySettings()} ${this._renderOdisseiaPanel()} ${this._renderSleepPanel()} ${this._renderCorreriaPanel()} ${this._renderWeatherPanel()} ${this._renderLeavePanel()} ${this._renderAirLabsPanel()} ${this._renderFootballPanel()} ${this._renderAiPanel()} ${this._aiOn() && this.api.memoriaIa ? this._renderAiMemory() : nothing} ${this._aiOn() && this.api.voiceStatus ? this._renderVoicePanel() : nothing} ${this._aiOn() ? this._renderUsage() : nothing} ${this._renderSensorsPanel()}`;
       else if (tab === "dados") body = this._renderDataPanel();
       else if (tab === "aparencia") body = this._renderAppearance();
       else body = this._renderOptions();
@@ -57,9 +57,9 @@ export const SettingsScreen = (Base) => class extends Base {
       body = this._renderCatalog();
       const n = this._catalogCount();
       status = { text: n ? `${plural(n, "cadastro", "cadastros")}` : "Nada cadastrado" };
-    } else if (tab === "recompensas") body = this._renderRewardsMais(html`<button type="button" class="dobrar-tudo" data-cabecas=".panel.dobra > .fold-head" data-escopo=".page" data-min="1" hidden></button>`);
-    else if (tab === "avisos") body = html`${this._renderAlertsPanel("pessoas")} ${this._renderVacinasPainel()} ${this._renderMedidasPainel()} ${this._renderDocumentosPainel()} ${this._renderCarrosPainel()} ${this._renderAwayOptions("tela")}`;
-    else if (tab === "sobre") body = aboutPage({ app: "CronologIA", version: this._version, novidades: this._novidades });
+    } else if (tab === "recompensas") body = this._renderMoreRewards(html`<button type="button" class="dobrar-tudo" data-cabecas=".panel.dobra > .fold-head" data-escopo=".page" data-min="1" hidden></button>`);
+    else if (tab === "avisos") body = html`${this._renderAlertsPanel("pessoas")} ${this._renderVaccinesPanel()} ${this._renderMeasuresPanel()} ${this._renderDocumentsPanel()} ${this._renderCarsPanel()} ${this._renderAwayOptions("tela")}`;
+    else if (tab === "sobre") body = aboutPage({ app: "CronologIA", version: this._version, novidades: this._newsItems });
     else {
       // O Procurar no alto, com o Abrir tudo ao lado
       body = this._renderCalendarsTab(html`<button type="button" class="dobrar-tudo" data-cabecas=".panel.dobra > .fold-head" data-escopo=".page" data-min="1" hidden></button>`);
@@ -68,8 +68,8 @@ export const SettingsScreen = (Base) => class extends Base {
       status = { text: cals.length ? `${plural(cals.length, "calendário", "calendários")} · ${editable ? plural(editable, "com edição", "com edição") : "só leitura"}` : "Nenhum calendário" };
     }
     // Sem busca, no fim de uma linha fina; nas Rotinas, na linha da contagem
-    const dobrar = tab === "sobre" || tab === "rotinas" || tab === "calendarios" || tab === "recompensas" ? nothing : html`<div class="dobrar-linha"><button type="button" class="dobrar-tudo" data-cabecas=".panel.dobra > .fold-head" data-escopo=".page" data-min="1" hidden></button></div>`;
-    if (!v.config) return html`<section class="page more-page">${this._renderHead(moreTitle(v), status, nothing, true)} ${dobrar} ${body}</section>`;
+    const fold = tab === "sobre" || tab === "rotinas" || tab === "calendarios" || tab === "recompensas" ? nothing : html`<div class="dobrar-linha"><button type="button" class="dobrar-tudo" data-cabecas=".panel.dobra > .fold-head" data-escopo=".page" data-min="1" hidden></button></div>`;
+    if (!v.config) return html`<section class="page more-page">${this._renderHead(moreTitle(v), status, nothing, true)} ${fold} ${body}</section>`;
     const go = (k) => {
       if (k === tab) return;
       this._haptic("light");
@@ -77,8 +77,8 @@ export const SettingsScreen = (Base) => class extends Base {
     };
     return html`<section class="page more-page config-page">
       ${this._renderHead("Configurações", status, nothing, true)}
-      ${this._buscaCampo("config", "Procurar", false, html`<button type="button" class="dobrar-tudo" data-cabecas=".panel > .fold-head" data-escopo=".page" data-todas hidden></button>`)}${this._buscaNada("config", "config-nada")}
-      ${busca
+      ${this._searchField("config", "Procurar", false, html`<button type="button" class="dobrar-tudo" data-cabecas=".panel > .fold-head" data-escopo=".page" data-todas hidden></button>`)}${this._searchNothing("config", "config-nada")}
+      ${search
         ? html`<div class="config-tudo cfg-pares">${body}</div>`
         : html`<div class="tabs-wrap"><div class="seg compact more-tabs" role="tablist" aria-label="Seções de Configurações" @scroll=${() => this._markTabs()}>
         ${CONFIG_TABS.map(([k, label, ic]) => html`<button class=${tab === k ? "on" : ""} role="tab" aria-selected=${tab === k ? "true" : "false"} @click=${() => go(k)}>${icon(ic)}<span>${label}</span></button>`)}
@@ -88,22 +88,22 @@ export const SettingsScreen = (Base) => class extends Base {
   }
 
   /** A busca nas Configurações esconde os cartões que não casam (e diz quando nenhum casou). */
-  _buscaConfig() {
-    const raiz = this.renderRoot && this.renderRoot.querySelector(".config-page .config-tudo");
-    const nada = this.renderRoot && this.renderRoot.querySelector("#config-nada");
+  _searchConfig() {
+    const root = this.renderRoot && this.renderRoot.querySelector(".config-page .config-tudo");
+    const nothingVal = this.renderRoot && this.renderRoot.querySelector("#config-nada");
     // sem nada escrito não há a caixa dos resultados: a frase do que não achou sai junto
-    const algum = !raiz || this._buscaCartoes(raiz, "config");
+    const someOne = !root || this._searchCards(root, "config");
     // O cartão que tem a palavra no nome vem primeiro (no celular, a caixa vira coluna para a ordem valer)
-    if (raiz && raiz.style) {
-      const coluna = this._buscando("config") && !this._desk;
-      raiz.style.display = coluna ? "flex" : "";
-      raiz.style.flexDirection = coluna ? "column" : "";
+    if (root && root.style) {
+      const column = this._searching("config") && !this._desk;
+      root.style.display = column ? "flex" : "";
+      root.style.flexDirection = column ? "column" : "";
     }
-    for (const c of raiz && raiz.querySelectorAll ? raiz.querySelectorAll(".panel") : []) {
-      const nome = c.querySelector("h2");
-      c.style.order = this._buscando("config") && nome && temTudo(nome.textContent, this._busca.config) ? "-1" : "";
+    for (const c of root && root.querySelectorAll ? root.querySelectorAll(".panel") : []) {
+      const name = c.querySelector("h2");
+      c.style.order = this._searching("config") && name && hasAll(name.textContent, this._search.config) ? "-1" : "";
     }
-    if (nada) nada.hidden = algum || !this._buscando("config");
+    if (nothingVal) nothingVal.hidden = someOne || !this._searching("config");
   }
 
   _renderAppearance() {
@@ -136,7 +136,7 @@ export const SettingsScreen = (Base) => class extends Base {
           <div class="grow"><div class="label">Local e observações</div><div class="hint" style="white-space:normal">Mostra os campos Local e Observações ao adicionar um evento.</div></div>
           <label class="switch"><input type="checkbox" switch role="switch" .checked=${details} @change=${(e) => this._saveAppPrefs({ event_details: e.target.checked ? true : null })} aria-label="Local e observações" /><span class="track"></span></label>
         </div>
-        ${this._renderCombinarOpcoes()}
+        ${this._renderAgreeOptions()}
       </div>
       ${'' /* Ligado de início; desligado, nenhum pedido à BrasilAPI e nenhum feriado no Agora, no Calendário e no Pular feriados das rotinas */}
       <div class="panel">
@@ -166,11 +166,11 @@ export const SettingsScreen = (Base) => class extends Base {
       ${'' /* O Placar (Usar recompensas e os ajustes) nas Opções; o Mais › Recompensas fica com os deméritos e o que vale pontos */}
       ${'' /* O aviso de remédio no celular */}
       ${this._renderAlertsPanel("aviso")}
-      ${this._renderAgendaAvisos()}
-      ${this._renderSaudeOpcoes()}
-      ${this._renderDiaristaOpcoes()}
+      ${this._renderCalendarNotices()}
+      ${this._renderHealthOptions()}
+      ${this._renderCleanerOptions()}
       ${this._renderScoreSettings()}
-      ${this._renderAcesso()}
+      ${this._renderAccess()}
       ${this._renderShortcut()}
     `;
   }

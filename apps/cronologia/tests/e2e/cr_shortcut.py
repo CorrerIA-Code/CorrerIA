@@ -21,11 +21,11 @@ def start(host):
     env = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
     env.pop("CRONOLOGIA_HOST", None)
     if host: env["CRONOLOGIA_HOST"] = host
-    with open(f"{SP}/cra_app.log", "w") as saida:
-        pr = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=saida, stderr=subprocess.STDOUT)
+    with open(f"{SP}/cra_app.log", "w") as exit_:
+        pr = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=exit_, stderr=subprocess.STDOUT)
     time.sleep(1.3)
     return pr
-async def opcoes(pg, w):
+async def options(pg, w):
     more = pg.locator("nav .tab", has_text="Mais") if w < 1000 else pg.locator(".side-link", has_text="Mais")
     await more.first.click(); await pg.wait_for_timeout(400)
     await pg.locator('.menu-row[data-k="config"]').click(); await pg.wait_for_timeout(400)
@@ -44,7 +44,7 @@ async def main():
             errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)))
             await pg.goto("http://127.0.0.1:8099/"); await pg.wait_for_timeout(1800)
-            await opcoes(pg, w)
+            await options(pg, w)
             card = pg.locator("cronologia-app .panel.shortcut")
             check(await card.count() == 1, f"{w} px: Atalho no celular in Opções")
             txt = " ".join((await card.inner_text()).split())
@@ -67,7 +67,7 @@ async def main():
         pg = await b.new_page(viewport={"width": 390, "height": 844})
         pg.set_default_timeout(8000)
         await pg.goto("http://127.0.0.1:8099/"); await pg.wait_for_timeout(1800)
-        await opcoes(pg, 390)
+        await options(pg, 390)
         check(await pg.locator("cronologia-app .panel.shortcut").count() == (1 if _platform.node().endswith("-cronologia") else 0), "outside Home Assistant: no Atalho no celular")
         await b.close()
 try: asyncio.run(main())

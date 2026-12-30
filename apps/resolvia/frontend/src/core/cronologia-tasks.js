@@ -6,68 +6,68 @@
 // _openEdit(list, item, semCrono).
 import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
-import { clip, alturaDentro } from "../helpers/util.js";
+import { clip, visibleHeight } from "../helpers/util.js";
 
 const icon = (name, cls = "") =>
   html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS.star || "")}</svg>`;
 
 /** O endereço do Editar de uma tarefa espelhada na CronologIA, ou "" sem como abrir. */
-export function enderecoCrono(tela, m) {
-  if (!tela || !m || !m.cal || !m.ev) return "";
-  return `${tela}/?editar=${encodeURIComponent(`${m.cal}|${m.ev}`)}&janela=1`;
+export function chronoAddress(screen, m) {
+  if (!screen || !m || !m.cal || !m.ev) return "";
+  return `${screen}/?editar=${encodeURIComponent(`${m.cal}|${m.ev}`)}&janela=1`;
 }
 
-export const CronoMixin = (Base) =>
+export const ChronoMixin = (Base) =>
   class extends Base {
     /** O toque numa tarefa espelhada: o Editar na CronologIA; false sem como abrir (fica a janela de só ver). */
-    _abrirCrono(list, item) {
+    _openCrono(list, item) {
       const m = this._mirrored(list.id, item.uid);
-      const tela = this._pts && this._pts.placar && this._pts.placar.tela;
-      const url = enderecoCrono(tela, m);
-      if (!url || this._janela) return false;
+      const screen = this._pts && this._pts.placar && this._pts.placar.tela;
+      const url = chronoAddress(screen, m);
+      if (!url || this._dialog) return false;
       const q = { url, nome: item.summary, pronto: false, fim: false };
       this._cq = q;
       if (this._cqOuvir) window.removeEventListener("message", this._cqOuvir);
       this._cqOuvir = (e) => {
-        const quadro = this.renderRoot && this.renderRoot.querySelector(".sheet-cr iframe");
-        if (this._cq !== q || !quadro || e.source !== quadro.contentWindow || e.origin !== location.origin || !e.data || typeof e.data.novo !== "string") return;
+        const board = this.renderRoot && this.renderRoot.querySelector(".sheet-cr iframe");
+        if (this._cq !== q || !board || e.source !== board.contentWindow || e.origin !== location.origin || !e.data || typeof e.data.novo !== "string") return;
         if (e.data.novo === "pronto") {
           q.pronto = true;
           this.requestUpdate();
           clearInterval(q.mede);
-          q.mede = setInterval(() => this._cronoMedir(q), 250);
-          this._cronoMedir(q);
-        } else if (e.data.novo === "salvo") this._cronoFim(q, typeof e.data.nome === "string" ? e.data.nome.slice(0, 120) || item.summary : item.summary);
-        else if (e.data.novo === "fechou") this._cronoFim(q, null);
+          q.mede = setInterval(() => this._chronoMeasure(q), 250);
+          this._chronoMeasure(q);
+        } else if (e.data.novo === "salvo") this._chronoEnd(q, typeof e.data.nome === "string" ? e.data.nome.slice(0, 120) || item.summary : item.summary);
+        else if (e.data.novo === "fechou") this._chronoEnd(q, null);
       };
       window.addEventListener("message", this._cqOuvir);
       q.tempo = setTimeout(() => {
         if (q.pronto || q.fim) return;
         // fechada antes (o Voltar), não abre outra
-        if (this._sheet !== "crono" || this._cq !== q) return void this._cronoFim(q, null);
+        if (this._sheet !== "crono" || this._cq !== q) return void this._chronoEnd(q, null);
         this._showToast("O CronologIA não abriu.");
-        this._cronoFim(q, null).then(() => this._openEdit(list, item, true));
+        this._chronoEnd(q, null).then(() => this._openEdit(list, item, true));
       }, 10000);
       this._openSheet("crono", null);
       return true;
     }
 
     /** O fim da janela da CronologIA: fecha aqui; salvo (o nome), o aviso. */
-    _cronoFim(q, salvo) {
+    _chronoEnd(q, wasSaved) {
       if (q.fim) return Promise.resolve();
       q.fim = true;
       clearTimeout(q.tempo);
       clearInterval(q.mede);
       if (this._cqOuvir) window.removeEventListener("message", this._cqOuvir);
       this._cqOuvir = null;
-      if (salvo) this._showToast(`Salvo no CronologIA: ${clip(salvo, 40)}`);
+      if (wasSaved) this._showToast(`Salvo no CronologIA: ${clip(wasSaved, 40)}`);
       return Promise.resolve(this._sheet === "crono" ? this._closeSheet() : undefined);
     }
 
-    /** A altura de dentro da janela da CronologIA (o alturaDentro), a cada 250 ms depois do pronto. */
-    _cronoMedir(q) {
-      const quadro = this.renderRoot && this.renderRoot.querySelector(".sheet-cr iframe");
-      const h = alturaDentro(quadro);
+    /** A altura de dentro da janela da CronologIA (o visibleHeight), a cada 250 ms depois do pronto. */
+    _chronoMeasure(q) {
+      const board = this.renderRoot && this.renderRoot.querySelector(".sheet-cr iframe");
+      const h = visibleHeight(board);
       if (h && h !== q.alt) {
         q.alt = h;
         this.requestUpdate();
@@ -75,22 +75,22 @@ export const CronoMixin = (Base) =>
     }
 
     /** O X, o toque fora, o Esc e o Voltar: pede à janela da CronologIA (ela fecha e avisa); antes do pronto, fecha direto. */
-    _cronoFechar() {
+    _chronoClose() {
       const q = this._cq;
-      if (!q || q.fim || !q.pronto) return this._cronoFim(q || { fim: false }, null);
-      const quadro = this.renderRoot && this.renderRoot.querySelector(".sheet-cr iframe");
-      if (!quadro || !quadro.contentWindow) return this._cronoFim(q, null);
-      quadro.contentWindow.postMessage({ novo: "fechar" }, location.origin);
+      if (!q || q.fim || !q.pronto) return this._chronoEnd(q || { fim: false }, null);
+      const board = this.renderRoot && this.renderRoot.querySelector(".sheet-cr iframe");
+      if (!board || !board.contentWindow) return this._chronoEnd(q, null);
+      board.contentWindow.postMessage({ novo: "fechar" }, location.origin);
       return Promise.resolve();
     }
 
     /** O Voltar com a janela da CronologIA pronta: devolve a entrada dela e pede o fechar a ela (que pode perguntar). */
-    _guardaPop() {
+    _storesPop() {
       const q = this._cq;
       if (this._sheet === "crono" && q && q.pronto && !q.fim && !this._guardaPula) {
         this._guardaPula = true;
         history.forward();
-        this._cronoFechar();
+        this._chronoClose();
         setTimeout(() => {
           if (this._guardaPula) {
             this._guardaPula = false;
@@ -99,11 +99,11 @@ export const CronoMixin = (Base) =>
         }, 800);
         return true;
       }
-      return super._guardaPop();
+      return super._storesPop();
     }
 
     /** O estilo da janela: a altura de dentro, depois de medida. */
-    _cronoAltura() {
+    _chronoHeight() {
       return this._sheet === "crono" && this._cq && this._cq.alt ? `height:${this._cq.alt}px;` : "";
     }
 
@@ -115,7 +115,7 @@ export const CronoMixin = (Base) =>
   };
 
 /** A janela do quadro da CronologIA: a janela de lá tem o título e o X; até o pronto, o «Abrindo a CronologIA…». */
-export const cronoStyles = `
+export const chronoStyles = `
   .sheet.sheet-cr { height: min(860px, 94dvh); max-height: 94dvh; padding: 0; overflow: hidden; }
   .sheet-cr > iframe { display: block; width: 100%; height: 100%; border: 0; background: transparent; opacity: 0; }
   .sheet-cr.pronto > iframe { opacity: 1; }

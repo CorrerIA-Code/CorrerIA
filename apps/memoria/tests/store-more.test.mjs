@@ -6,28 +6,28 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { Store, normalize, MAX_TEXT } from "../rootfs/app/data/store.js";
-import { casa } from "./fixtures/home.mjs";
-import { tmpDir, fakeLog, guardado } from "./_helpers.mjs";
+import { home } from "./fixtures/home.mjs";
+import { tmpDir, fakeLog, kept } from "./_helpers.mjs";
 
-function house(mexe) {
+function house(touches) {
   const dir = tmpDir("memoria-store-");
-  const data = casa();
-  if (mexe) mexe(data);
+  const data = home();
+  if (touches) touches(data);
   fs.writeFileSync(path.join(dir, "memoria.json"), JSON.stringify(data));
   const log = fakeLog();
   const store = new Store(dir, log);
   return { dir, store, log };
 }
 /** O limite: a frase inteira, com o código dela (a tela mostra a frase sozinha). */
-const cheio = (fn, msg) => assert.throws(fn, { code: "limite", message: msg });
-const recusa = (fn, msg) => assert.throws(fn, (e) => e.code === "invalid_format" && (msg instanceof RegExp ? msg.test(e.message) : e.message === msg));
+const full = (fn, msg) => assert.throws(fn, { code: "limite", message: msg });
+const refusal = (fn, msg) => assert.throws(fn, (e) => e.code === "invalid_format" && (msg instanceof RegExp ? msg.test(e.message) : e.message === msg));
 
 test("blocos: o que o Store recusa (e a mensagem), o nome vazio, a ordem e o tempo do Fica no Agora", () => {
   const { store } = house();
-  recusa(() => store.saveBlock(null), "bloco inválido");
-  recusa(() => store.saveBlock({ name: 7 }), "nome precisa ser texto");
-  recusa(() => store.saveBlock({ name: "Remédios", times: "07:00" }), "horários inválidos");
-  recusa(() => store.saveBlock({ name: "Remédios", times: ["25:99"] }), "horário inválido: 25:99");
+  refusal(() => store.saveBlock(null), "bloco inválido");
+  refusal(() => store.saveBlock({ name: 7 }), "nome precisa ser texto");
+  refusal(() => store.saveBlock({ name: "Remédios", times: "07:00" }), "horários inválidos");
+  refusal(() => store.saveBlock({ name: "Remédios", times: ["25:99"] }), "horário inválido: 25:99");
   const b = store.saveBlock({ name: "   ", times: ["19:00", "07:00", "07:00"], order: 7, dur: 60 });
   assert.equal(b.name, "Sem nome");
   assert.deepEqual(b.times, ["07:00", "19:00"]);
@@ -35,7 +35,7 @@ test("blocos: o que o Store recusa (e a mensagem), o nome vazio, a ordem e o tem
   assert.equal(b.dur, 60);
   store.saveBlock({ id: b.id, order: 1.5 });
   assert.equal(store.block(b.id).order, 7, "uma ordem que não é inteira fica como estava");
-  recusa(() => store.deleteBlock("naoexiste01"), "bloco não existe");
+  refusal(() => store.deleteBlock("naoexiste01"), "bloco não existe");
   // Os ajustes de um bloco que outro aparelho apagou (antes, nascia um «Novo bloco»)
   const n = store.data.blocks.length;
   assert.throws(() => store.saveBlock({ id: "naoexiste01", color: "azul" }), (e) => e.code === "gone" && e.message === "Este bloco foi apagado em outro aparelho");
@@ -48,18 +48,18 @@ test("blocos demais: o 201º é recusado", () => {
   });
   assert.equal(store.data.blocks.length, 200);
   // Diz o limite (os arquivados contam) e o que fazer; dizia só «blocos demais»
-  cheio(() => store.saveBlock({ name: "Mais um da Ana" }), "Você já tem 200 blocos, o máximo. Apague um para criar outro.");
+  full(() => store.saveBlock({ name: "Mais um da Ana" }), "Você já tem 200 blocos, o máximo. Apague um para criar outro.");
   store.saveBlock({ id: "bloco000150", archived: true });
-  cheio(() => store.saveBlock({ name: "Mais um da Ana" }), "Você já tem 200 blocos, o máximo. Apague um arquivado para criar outro.");
+  full(() => store.saveBlock({ name: "Mais um da Ana" }), "Você já tem 200 blocos, o máximo. Apague um arquivado para criar outro.");
   store.deleteBlock("bloco000150");
   assert.equal(store.saveBlock({ name: "Mais um da Ana" }).name, "Mais um da Ana");
 });
 
 test("categorias: inválida, sem nome, a ordem", () => {
   const { store } = house();
-  recusa(() => store.saveCategory(null), "categoria inválida");
-  recusa(() => store.saveCategory({}), "Dê um nome à categoria.");
-  recusa(() => store.saveCategory({ name: null }), "Dê um nome à categoria.");
+  refusal(() => store.saveCategory(null), "categoria inválida");
+  refusal(() => store.saveCategory({}), "Dê um nome à categoria.");
+  refusal(() => store.saveCategory({ name: null }), "Dê um nome à categoria.");
   const c = store.saveCategory({ name: "Saúde", order: 5 });
   assert.equal(c.order, 5);
   assert.equal(c.color, "grafite");
@@ -70,13 +70,13 @@ test("categorias: inválida, sem nome, a ordem", () => {
 
 test("folhas: inválida, de um bloco que não existe, o id e a hora que o aparelho manda, e a mudança mais velha recusada", () => {
   const { store } = house();
-  recusa(() => store.savePage(null), "folha inválida");
-  recusa(() => store.savePage({ block: "naoexiste01", text: "x" }), "bloco não existe");
-  recusa(() => store.savePage({ id: "pg000000001", block: "naoexiste01" }), "bloco não existe");
-  const antes = Date.now() - 3600000;
-  const p = store.savePage({ id: "doaparelho01", block: "mercado0001", text: "Feira da Ana", created: antes });
+  refusal(() => store.savePage(null), "folha inválida");
+  refusal(() => store.savePage({ block: "naoexiste01", text: "x" }), "bloco não existe");
+  refusal(() => store.savePage({ id: "pg000000001", block: "naoexiste01" }), "bloco não existe");
+  const before = Date.now() - 3600000;
+  const p = store.savePage({ id: "doaparelho01", block: "mercado0001", text: "Feira da Ana", created: before });
   assert.equal(p.id, "doaparelho01");
-  assert.equal(p.created, antes);
+  assert.equal(p.created, before);
   const q = store.savePage({ id: "x", block: "mercado0001", text: "Feira do Beto", created: Date.now() + 864e5 });
   assert.match(q.id, /^[0-9a-f]{12}$/, "um id que não serve: um novo");
   assert.ok(q.created <= Date.now(), "a hora do futuro não vale");
@@ -96,9 +96,9 @@ test("revisão: só os horários, o tempo ou o bloco não mudam a hora do texto;
     assert.equal(store.savePage({ id: p.id, times: ["08:00"], dur: 30 }).updated, base);
     assert.equal(store.savePage({ id: p.id, block: "ideias00001" }).updated, base);
     // a tela que estava escrevendo, com a base de antes: salva, sem conflito (antes, o texto dela virava folha nova)
-    const salva = store.savePage({ id: p.id, block: "ideias00001", text: "Feira da Ana e do Beto", base });
-    assert.equal(salva.text, "Feira da Ana e do Beto");
-    assert.deepEqual([salva.times, salva.dur, salva.updated], [["08:00"], 30, base + 60000], "os horários ficam; o texto mudou: a hora nova");
+    const saves = store.savePage({ id: p.id, block: "ideias00001", text: "Feira da Ana e do Beto", base });
+    assert.equal(saves.text, "Feira da Ana e do Beto");
+    assert.deepEqual([saves.times, saves.dur, saves.updated], [["08:00"], 30, base + 60000], "os horários ficam; o texto mudou: a hora nova");
     // e o texto mudado em outro aparelho continua sendo conflito
     assert.throws(() => store.savePage({ id: p.id, text: "versão velha", base }), (e) => e.code === "conflict");
   } finally {
@@ -109,20 +109,20 @@ test("revisão: só os horários, o tempo ou o bloco não mudam a hora do texto;
 test("1.119.0: duas pessoas na mesma folha: linhas diferentes se juntam; a mesma linha é conflito; apagada no meio, a tela fica sabendo", () => {
   const { store } = house();
   const p = store.savePage({ block: "mercado0001", text: "Feira\n☐ Pão\n☐ Leite" });
-  const [base, antes] = [p.updated, p.text];
-  const ana = store.savePage({ id: p.id, text: "Feira da Ana\n☐ Pão\n☐ Leite", base, antes }).updated;
+  const [base, before] = [p.updated, p.text];
+  const ana = store.savePage({ id: p.id, text: "Feira da Ana\n☐ Pão\n☐ Leite", base, antes: before }).updated;
   assert.ok(ana > base, "a versão é sempre maior que a de antes, também no mesmo instante");
-  assert.equal(store.savePage({ id: p.id, text: "Feira\n☐ Pão\n☐ Leite integral", base, antes }).text, "Feira da Ana\n☐ Pão\n☐ Leite integral");
-  const conflito = (e) => e.code === "conflict" && e.page.id === p.id;
-  assert.throws(() => store.savePage({ id: p.id, text: "Feira do Beto\n☐ Pão\n☐ Leite", base, antes }), conflito);
-  assert.throws(() => store.savePage({ id: p.id, text: "Feira\n☐ Pão\n☐ Leite\nx", base }), conflito, "uma tela aberta antes da atualização não diz de onde partiu");
-  store.savePage({ id: p.id, text: `${antes}\n${"x".repeat(MAX_TEXT - 100)}`, base, antes });
-  assert.throws(() => store.savePage({ id: p.id, text: `${"y".repeat(100)}\n${antes}`, base, antes }), conflito, "as duas juntas não cabem numa folha");
+  assert.equal(store.savePage({ id: p.id, text: "Feira\n☐ Pão\n☐ Leite integral", base, antes: before }).text, "Feira da Ana\n☐ Pão\n☐ Leite integral");
+  const conflict = (e) => e.code === "conflict" && e.page.id === p.id;
+  assert.throws(() => store.savePage({ id: p.id, text: "Feira do Beto\n☐ Pão\n☐ Leite", base, antes: before }), conflict);
+  assert.throws(() => store.savePage({ id: p.id, text: "Feira\n☐ Pão\n☐ Leite\nx", base }), conflict, "uma tela aberta antes da atualização não diz de onde partiu");
+  store.savePage({ id: p.id, text: `${before}\n${"x".repeat(MAX_TEXT - 100)}`, base, antes: before });
+  assert.throws(() => store.savePage({ id: p.id, text: `${"y".repeat(100)}\n${before}`, base, antes: before }), conflict, "as duas juntas não cabem numa folha");
   store.deletePage(p.id);
-  assert.throws(() => store.savePage({ id: p.id, block: "mercado0001", text: "x", base, antes }), (e) => e.code === "gone");
+  assert.throws(() => store.savePage({ id: p.id, block: "mercado0001", text: "x", base, antes: before }), (e) => e.code === "gone");
   // o Desfazer (sem o antes) cria de novo, com o mesmo id e tudo o que a tela tinha
-  const volta = store.savePage({ id: p.id, block: "mercado0001", text: antes, created: p.created, times: ["07:00"], dur: 60 });
-  assert.deepEqual([volta.id, volta.created, volta.times, volta.dur], [p.id, p.created, ["07:00"], 60]);
+  const back = store.savePage({ id: p.id, block: "mercado0001", text: before, created: p.created, times: ["07:00"], dur: 60 });
+  assert.deepEqual([back.id, back.created, back.times, back.dur], [p.id, p.created, ["07:00"], 60]);
 });
 
 test("1.119.0: as partes de um texto repartido ficam em ordem, também com o relógio do aparelho adiantado", () => {
@@ -130,8 +130,8 @@ test("1.119.0: as partes de um texto repartido ficam em ordem, também com o rel
   const t0 = Date.now;
   Date.now = () => 1800000000000;
   try {
-    const partes = ["a", "b", "c"].map((text, i) => store.savePage({ block: "mercado0001", text, created: 1800000000500 + i }));
-    assert.deepEqual(partes.map((p) => p.created), [1800000000000, 1800000000001, 1800000000002]);
+    const parts = ["a", "b", "c"].map((text, i) => store.savePage({ block: "mercado0001", text, created: 1800000000500 + i }));
+    assert.deepEqual(parts.map((p) => p.created), [1800000000000, 1800000000001, 1800000000002]);
   } finally {
     Date.now = t0;
   }
@@ -143,12 +143,12 @@ test("1.119.0: marcar uma caixa da folha: só a linha, sobre o texto daqui", () 
   store.savePage({ id: p.id, text: "Feira\n☐ Pão\n☑ Leite" }); // outra pessoa, no meio
   assert.equal(store.checkLine(p.id, 0, "Pão", true).text, "Feira\n☑ Pão\n☑ Leite");
   assert.equal(store.checkLine(p.id, 1, "Leite", false).text, "Feira\n☑ Pão\n☐ Leite");
-  const antes = store.page(p.id).updated;
-  assert.equal(store.checkLine(p.id, 1, "Pão", true).updated, antes, "já estava marcada");
+  const before = store.page(p.id).updated;
+  assert.equal(store.checkLine(p.id, 1, "Pão", true).updated, before, "já estava marcada");
   assert.throws(() => store.checkLine(p.id, 1, "Bolo", true), (e) => e.code === "changed" && e.page.id === p.id && e.message === "Esta linha mudou em outro aparelho. Marque de novo.");
   assert.throws(() => store.checkLine("naoexiste01", 0, "Pão"), (e) => e.code === "gone");
-  recusa(() => store.checkLine(p.id, "0", "Pão"), "linha inválida");
-  recusa(() => store.checkLine(p.id, 0, null), "linha inválida");
+  refusal(() => store.checkLine(p.id, "0", "Pão"), "linha inválida");
+  refusal(() => store.checkLine(p.id, 0, null), "linha inválida");
 });
 
 test("1.119.0: o Desfazer do Apagar bloco: ele volta com as folhas e as marcas do Agora", () => {
@@ -157,37 +157,37 @@ test("1.119.0: o Desfazer do Apagar bloco: ele volta com as folhas e as marcas d
   const b = store.saveBlock({ name: "Festa da Ana", category: cat.id, periods: ["noite"] });
   const p = store.savePage({ block: b.id, text: "☐ Bolo", times: ["18:00"], dur: 60 });
   store.saveMarks(p.id, "2026-11-08T18:00", ["Bolo"]);
-  const [bloco, folha] = JSON.parse(JSON.stringify([b, p]));
+  const [block, sheet] = JSON.parse(JSON.stringify([b, p]));
   store.deleteBlock(b.id);
   assert.deepEqual([store.block(b.id), store.page(p.id), (store.data.marks || {})[p.id]], [undefined, undefined, undefined]);
-  const volta = store.restaurar(b.id);
-  assert.deepEqual([volta.block, volta.pages, volta.marks], [bloco, [folha], { [p.id]: { at: "2026-11-08T18:00", lines: ["Bolo"] } }]);
-  assert.deepEqual([store.block(b.id), store.page(p.id), store.data.marks[p.id].lines], [bloco, folha, ["Bolo"]]);
-  recusa(() => store.restaurar(b.id), /^Não dá mais para trazer de volta/);
+  const back = store.restaurar(b.id);
+  assert.deepEqual([back.block, back.pages, back.marks], [block, [sheet], { [p.id]: { at: "2026-11-08T18:00", lines: ["Bolo"] } }]);
+  assert.deepEqual([store.block(b.id), store.page(p.id), store.data.marks[p.id].lines], [block, sheet, ["Bolo"]]);
+  refusal(() => store.restaurar(b.id), /^Não dá mais para trazer de volta/);
   // a categoria apagada no meio: volta sem ela; sem nenhuma marca, nada muda nas outras
   store.saveMarks(p.id, "2026-11-08T18:00", []);
   store.deleteBlock(b.id);
   store.deleteCategory(cat.id);
   assert.equal("category" in store.restaurar(b.id).block, false);
   // Todos os dos últimos 30 dias (kept.test.mjs), também depois de um backup; com o Começar do zero, nenhum
-  const seis = Array.from({ length: 6 }, (_, i) => store.saveBlock({ name: `Bloco ${i}` }).id);
-  for (const id of seis) store.deleteBlock(id);
-  assert.equal(store.restaurar(seis[0]).block.name, "Bloco 0");
+  const sixItems = Array.from({ length: 6 }, (_, i) => store.saveBlock({ name: `Bloco ${i}` }).id);
+  for (const id of sixItems) store.deleteBlock(id);
+  assert.equal(store.restaurar(sixItems[0]).block.name, "Bloco 0");
   for (let i = store.data.blocks.length; i < 200; i++) store.saveBlock({ name: `Cheio ${i}` });
-  cheio(() => store.restaurar(seis[1]), "Você já tem 200 blocos, o máximo. Apague um para criar outro.");
-  store.replaceAll(casa());
-  assert.equal(store.restaurar(seis[5]).block.name, "Bloco 5");
+  full(() => store.restaurar(sixItems[1]), "Você já tem 200 blocos, o máximo. Apague um para criar outro.");
+  store.replaceAll(home());
+  assert.equal(store.restaurar(sixItems[5]).block.name, "Bloco 5");
   store.erase();
-  recusa(() => store.restaurar(seis[4]), /^Não dá mais/);
+  refusal(() => store.restaurar(sixItems[4]), /^Não dá mais/);
 });
 
 test("revisão: a folha grande demais é recusada com o porquê, e não cortada calada", () => {
   const { store } = house();
   const p = store.savePage({ block: "mercado0001", text: "x".repeat(MAX_TEXT) });
   assert.equal(p.text.length, MAX_TEXT, "o máximo cabe");
-  recusa(() => store.savePage({ id: p.id, text: "y".repeat(MAX_TEXT + 1) }), `A folha ficaria grande demais (${MAX_TEXT + 1} letras; o máximo é ${MAX_TEXT}). Crie outra folha.`);
+  refusal(() => store.savePage({ id: p.id, text: "y".repeat(MAX_TEXT + 1) }), `A folha ficaria grande demais (${MAX_TEXT + 1} letras; o máximo é ${MAX_TEXT}). Crie outra folha.`);
   assert.equal(store.page(p.id).text, "x".repeat(MAX_TEXT), "a de antes fica");
-  recusa(() => store.savePage({ block: "mercado0001", text: "z".repeat(MAX_TEXT + 5) }), /grande demais/);
+  refusal(() => store.savePage({ block: "mercado0001", text: "z".repeat(MAX_TEXT + 5) }), /grande demais/);
 });
 
 test("revisão: Marcar no Agora, uma linha sobre as marcas daqui (a da ferramenta, posta no meio, fica)", () => {
@@ -201,8 +201,8 @@ test("revisão: Marcar no Agora, uma linha sobre as marcas daqui (a da ferrament
   // outro horário da folha começa limpo
   store.markLine("pg000000002", at, "Carvão");
   assert.deepEqual(store.markLine("pg000000002", "2026-11-09T09:00", "Pão"), { at: "2026-11-09T09:00", lines: ["Pão"] });
-  recusa(() => store.markLine("pg000000002", at, 3), "linha inválida");
-  recusa(() => store.markLine("naoexiste01", at, "Pão"), "a folha não existe mais");
+  refusal(() => store.markLine("pg000000002", at, 3), "linha inválida");
+  refusal(() => store.markLine("naoexiste01", at, "Pão"), "a folha não existe mais");
   clearTimeout(store.timer);
 });
 
@@ -210,15 +210,15 @@ test("folhas demais: a de número 20001 é recusada", () => {
   const { store } = house();
   const extra = Array.from({ length: 20000 - store.data.pages.length }, (_, i) => ({ id: `p${i}`, block: "mercado0001", text: "", times: [] }));
   store.data.pages.push(...extra);
-  cheio(() => store.savePage({ block: "mercado0001", text: "Mais uma" }), "Você já tem 20 mil folhas, o máximo. Apague uma para criar outra.");
+  full(() => store.savePage({ block: "mercado0001", text: "Mais uma" }), "Você já tem 20 mil folhas, o máximo. Apague uma para criar outra.");
 });
 
 test("marcas do Agora: o horário e as linhas que não servem", () => {
   const { store } = house();
-  recusa(() => store.saveMarks("naoexiste01", "2026-11-08T09:00", []), "a folha não existe mais");
-  recusa(() => store.saveMarks("pg000000002", "amanhã", ["Carvão"]), "horário inválido");
-  recusa(() => store.saveMarks("pg000000002", null, ["Carvão"]), "horário inválido");
-  recusa(() => store.saveMarks("pg000000002", "2026-11-08T09:00", "Carvão"), "linhas inválidas");
+  refusal(() => store.saveMarks("naoexiste01", "2026-11-08T09:00", []), "a folha não existe mais");
+  refusal(() => store.saveMarks("pg000000002", "amanhã", ["Carvão"]), "horário inválido");
+  refusal(() => store.saveMarks("pg000000002", null, ["Carvão"]), "horário inválido");
+  refusal(() => store.saveMarks("pg000000002", "2026-11-08T09:00", "Carvão"), "linhas inválidas");
 });
 
 test("a IA de fotos: um nome de entidade que não é de IA não fica", () => {
@@ -232,8 +232,8 @@ test("a IA de fotos: um nome de entidade que não é de IA não fica", () => {
 });
 
 test("importar: um arquivo que não é backup; um backup com lixo, ids repetidos, nomes que não são texto e blocos demais", () => {
-  recusa(() => normalize(null), "Esse arquivo não parece um backup do MemorIA.");
-  recusa(() => normalize({ blocks: [] }), /não parece um backup/);
+  refusal(() => normalize(null), "Esse arquivo não parece um backup do MemorIA.");
+  refusal(() => normalize({ blocks: [] }), /não parece um backup/);
   const raw = {
     blocks: [
       null,
@@ -257,7 +257,7 @@ test("importar: um arquivo que não é backup; um backup com lixo, ids repetidos
 });
 
 /** Os arquivos da pasta: os nomes, sem o memoria.json.ilegivel-<data> nem o memoria.db.ruim-<data> (a data muda), que viram «ilegivel» e «ruim». */
-const arquivos = (dir) => fs.readdirSync(dir).map((f) => f.replace(/^memoria\.(?:json\.(ilegivel)|db\.(ruim))-\d{8}-\d{6}$/, "$1$2")).sort();
+const files = (dir) => fs.readdirSync(dir).map((f) => f.replace(/^memoria\.(?:json\.(ilegivel)|db\.(ruim))-\d{8}-\d{6}$/, "$1$2")).sort();
 
 test("revisão: o arquivo que não abre nunca vira a casa de exemplo; sem versão boa, a casa abre vazia e nada é gravado por cima", () => {
   const dir = tmpDir("memoria-store-");
@@ -269,13 +269,13 @@ test("revisão: o arquivo que não abre nunca vira a casa de exemplo; sem versã
   assert.deepEqual(s.data.app, {}, "nem as opções de uma casa nova (sensor, controle por pessoa, Tela cheia)");
   s.saveBlock({ name: "Ana" });
   s.flush();
-  assert.deepEqual(arquivos(dir), ["memoria.json"]);
+  assert.deepEqual(files(dir), ["memoria.json"]);
   assert.equal(fs.readFileSync(path.join(dir, "memoria.json"), "utf8"), '{"blocks": [{"id": "cortado', "o arquivo ruim, inteiro");
   // Restaurar um backup: a casa dele entra, e o arquivo ruim fica guardado ao lado
-  s.replaceAll(casa(), "antes-de-restaurar");
-  assert.deepEqual(arquivos(dir), ["ilegivel", "memoria.json"], "nem virou versão");
-  const guardado = fs.readdirSync(dir).find((f) => f.startsWith("memoria.json.ilegivel-"));
-  assert.equal(fs.readFileSync(path.join(dir, guardado), "utf8"), '{"blocks": [{"id": "cortado', "inteiro");
+  s.replaceAll(home(), "antes-de-restaurar");
+  assert.deepEqual(files(dir), ["ilegivel", "memoria.json"], "nem virou versão");
+  const kept = fs.readdirSync(dir).find((f) => f.startsWith("memoria.json.ilegivel-"));
+  assert.equal(fs.readFileSync(path.join(dir, kept), "utf8"), '{"blocks": [{"id": "cortado', "inteiro");
   // abre de novo: a casa do backup, sem aviso
   const log2 = fakeLog();
   assert.equal(new Store(dir, log2).data.blocks.length, 4);
@@ -287,10 +287,10 @@ test("revisão: o Começar do zero no arquivo que não abre: o app recomeça e v
   fs.writeFileSync(path.join(dir, "memoria.json"), "{ estragado");
   const s = new Store(dir, fakeLog());
   s.erase();
-  assert.deepEqual(arquivos(dir), ["ilegivel", "memoria.json"]);
+  assert.deepEqual(files(dir), ["ilegivel", "memoria.json"]);
   s.saveBlock({ name: "Ana" });
   s.flush({ version: false });
-  assert.deepEqual(guardado(dir).blocks.map((b) => b.name), ["Ana"]);
+  assert.deepEqual(kept(dir).blocks.map((b) => b.name), ["Ana"]);
 });
 
 test("revisão: o arquivo que não abre: a casa volta pela versão anterior mais nova que abre", () => {
@@ -298,11 +298,11 @@ test("revisão: o arquivo que não abre: a casa volta pela versão anterior mais
   store.flush({ version: false });
   const vdir = path.join(dir, "versoes");
   fs.mkdirSync(vdir);
-  const velha = casa();
-  velha.blocks = velha.blocks.slice(0, 1);
-  velha.app = { hand: true, owners_off: true };
-  fs.writeFileSync(path.join(vdir, "memoria-20261101-100000-auto.json"), JSON.stringify(velha));
-  fs.writeFileSync(path.join(vdir, "memoria-20261102-100000-auto.json"), JSON.stringify(casa()));
+  const stale = home();
+  stale.blocks = stale.blocks.slice(0, 1);
+  stale.app = { hand: true, owners_off: true };
+  fs.writeFileSync(path.join(vdir, "memoria-20261101-100000-auto.json"), JSON.stringify(stale));
+  fs.writeFileSync(path.join(vdir, "memoria-20261102-100000-auto.json"), JSON.stringify(home()));
   fs.writeFileSync(path.join(vdir, "memoria-20261103-100000-auto.json"), "{ também estragada");
   fs.writeFileSync(path.join(vdir, "memoria-20261104-100000-auto.json"), "{}");
   fs.writeFileSync(path.join(dir, "memoria.db"), "");
@@ -312,7 +312,7 @@ test("revisão: o arquivo que não abre: a casa volta pela versão anterior mais
   assert.deepEqual(s.data.blocks.map((b) => b.name), ["Mercado", "Reforma da cozinha", "Inglês", "Ideias soltas"]);
   assert.equal(s.data.pages.length, 6);
   assert.equal("sensor" in s.data.app, false, "a casa de antes, sem as opções de casa nova");
-  assert.deepEqual(guardado(dir).blocks.length, 4, "já salva");
+  assert.deepEqual(kept(dir).blocks.length, 4, "já salva");
   assert.equal(fs.readdirSync(vdir).length, 4, "o arquivo ruim não virou versão (tiraria uma boa)");
   // nenhuma versão abre: a casa vazia
   const d2 = tmpDir("memoria-store-");
@@ -325,14 +325,14 @@ test("revisão: o arquivo que não abre: a casa volta pela versão anterior mais
 });
 
 test("revisão: só a casa sem o arquivo é casa nova; um arquivo que não é o do MemorIA ou sem os blocos não derruba", () => {
-  for (const ruim of ["null", "42", '"texto"', "[1, 2]"]) {
+  for (const bad of ["null", "42", '"texto"', "[1, 2]"]) {
     const dir = tmpDir("memoria-store-");
-    fs.writeFileSync(path.join(dir, "memoria.json"), ruim);
+    fs.writeFileSync(path.join(dir, "memoria.json"), bad);
     const log = fakeLog();
     const s = new Store(dir, log);
-    assert.match(log.of("warn")[0], /: o memoria\.json não tem os dados do módulo\./, ruim);
-    assert.deepEqual(s.data.blocks, [], ruim);
-    assert.deepEqual(arquivos(dir), ["memoria.json"], ruim);
+    assert.match(log.of("warn")[0], /: o memoria\.json não tem os dados do módulo\./, bad);
+    assert.deepEqual(s.data.blocks, [], bad);
+    assert.deepEqual(files(dir), ["memoria.json"], bad);
   }
   // um objeto sem os blocos (antes: TypeError em seed.blocks, e o app caía ao abrir)
   const d2 = tmpDir("memoria-store-");
@@ -353,8 +353,8 @@ test("revisão: sem conseguir guardar o arquivo que não abre, nada é salvo por
   const dir = tmpDir("memoria-store-");
   fs.writeFileSync(path.join(dir, "memoria.json"), "{ estragado");
   fs.mkdirSync(path.join(dir, "versoes"));
-  fs.writeFileSync(path.join(dir, "versoes", "memoria-20261101-100000-auto.json"), JSON.stringify({ ...casa(), blocks: [], pages: [] }));
-  const copia = fs.copyFileSync;
+  fs.writeFileSync(path.join(dir, "versoes", "memoria-20261101-100000-auto.json"), JSON.stringify({ ...home(), blocks: [], pages: [] }));
+  const backup = fs.copyFileSync;
   const move = fs.renameSync;
   fs.copyFileSync = () => {
     throw Object.assign(new Error("sem permissão"), { code: "EACCES" });
@@ -374,14 +374,14 @@ test("revisão: sem conseguir guardar o arquivo que não abre, nada é salvo por
     assert.equal(fs.readFileSync(path.join(dir, "memoria.json"), "utf8"), "{ estragado", "o ruim continua lá, inteiro");
     assert.equal(s.version("teste", true), null, "nem vira versão");
   } finally {
-    fs.copyFileSync = copia;
+    fs.copyFileSync = backup;
     fs.renameSync = move;
   }
   // deu para guardar: agora salva
   s.flush();
   assert.equal(s.timer, null);
-  assert.deepEqual(arquivos(dir), ["ilegivel", "memoria.json", "versoes", "voltou.json"]);
-  assert.deepEqual(guardado(dir).blocks.map((b) => b.name), ["Ana"]);
+  assert.deepEqual(files(dir), ["ilegivel", "memoria.json", "versoes", "voltou.json"]);
+  assert.deepEqual(kept(dir).blocks.map((b) => b.name), ["Ana"]);
 });
 
 test("a cor do app que não é mais da paleta e não tem uma perto sai do arquivo", () => {
@@ -394,7 +394,7 @@ test("a cor do app que não é mais da paleta e não tem uma perto sai do arquiv
 
 test("gravar: sem conseguir (o cartão falhou) avisa no log e não derruba o app", () => {
   const { store, log } = house();
-  store.banco._junto = () => {
+  store.banco._together = () => {
     throw Object.assign(new Error("EIO: de mentira"), { code: "EIO" });
   };
   store.flush({ version: false });
@@ -407,14 +407,14 @@ test("revisão: uma pasta no lugar do memoria.json (não abre, nem dá para copi
   fs.mkdirSync(path.join(dir, "memoria.json"));
   fs.writeFileSync(path.join(dir, "memoria.json", "dentro.txt"), "da Ana");
   fs.mkdirSync(path.join(dir, "versoes"));
-  fs.writeFileSync(path.join(dir, "versoes", "memoria-20261101-100000-auto.json"), JSON.stringify(casa()));
+  fs.writeFileSync(path.join(dir, "versoes", "memoria-20261101-100000-auto.json"), JSON.stringify(home()));
   const log = fakeLog();
   const s = new Store(dir, log);
   assert.match(log.of("warn")[0], /^Não consegui ler .*memoria\.json: .*Ele ficou guardado em memoria\.json\.ilegivel-/);
   assert.equal(s.data.blocks.length, 4);
-  assert.deepEqual(arquivos(dir), ["ilegivel", "memoria.db", "versoes", "voltou.json"]);
-  const guardada = fs.readdirSync(dir).find((f) => f.startsWith("memoria.json.ilegivel-"));
-  assert.equal(fs.readFileSync(path.join(dir, guardada, "dentro.txt"), "utf8"), "da Ana");
+  assert.deepEqual(files(dir), ["ilegivel", "memoria.db", "versoes", "voltou.json"]);
+  const stored = fs.readdirSync(dir).find((f) => f.startsWith("memoria.json.ilegivel-"));
+  assert.equal(fs.readFileSync(path.join(dir, stored, "dentro.txt"), "utf8"), "da Ana");
 });
 
 test("versões anteriores: ficam as 3 automáticas e as 3 de antes (o PADROES.md); sem a pasta, avisa e segue", () => {
@@ -426,26 +426,26 @@ test("versões anteriores: ficam as 3 automáticas e as 3 de antes (o PADROES.md
   for (const [i, m] of ["antes-de-apagar", "antes-de-importar", "antes-de-restaurar", "antes-de-importar"].entries()) {
     fs.writeFileSync(path.join(vdir, `memoria-2020010${i + 2}-120000-${m}.json`), "{}");
   }
-  const nome = store.version("teste", true);
-  const todas = fs.readdirSync(vdir).sort();
-  const autos = todas.filter((f) => f.endsWith("-auto.json"));
+  const name = store.version("teste", true);
+  const everyOne = fs.readdirSync(vdir).sort();
+  const autos = everyOne.filter((f) => f.endsWith("-auto.json"));
   assert.deepEqual(autos, ["memoria-20200101-000059-auto.json", "memoria-20200101-000060-auto.json", "memoria-20200101-000061-auto.json"],
     "das automáticas, as 3 mais novas");
-  assert.deepEqual(todas.filter((f) => !f.endsWith("-auto.json")),
-    ["memoria-20200104-120000-antes-de-restaurar.json", "memoria-20200105-120000-antes-de-importar.json", nome],
+  assert.deepEqual(everyOne.filter((f) => !f.endsWith("-auto.json")),
+    ["memoria-20200104-120000-antes-de-restaurar.json", "memoria-20200105-120000-antes-de-importar.json", name],
     "das de antes, as 3 mais novas; a nova entra");
   store.lastVersion = 0;
   const auto = store.version("auto");
-  const depois = fs.readdirSync(vdir).sort();
-  assert.ok(depois.includes(auto));
-  assert.equal(depois.filter((f) => !f.endsWith("-auto.json")).length, 3, "uma automática nunca tira a de antes");
-  assert.equal(depois.filter((f) => f.endsWith("-auto.json")).length, 3);
+  const after = fs.readdirSync(vdir).sort();
+  assert.ok(after.includes(auto));
+  assert.equal(after.filter((f) => !f.endsWith("-auto.json")).length, 3, "uma automática nunca tira a de antes");
+  assert.equal(after.filter((f) => f.endsWith("-auto.json")).length, 3);
   assert.equal(store.version("auto"), null, "menos de 10 minutos depois: nada");
 
-  const outra = house();
-  fs.writeFileSync(path.join(outra.dir, "versoes"), "um arquivo no lugar da pasta");
-  outra.store.flush({ version: false });
-  assert.equal(outra.store.version("teste", true), null);
-  assert.match(outra.log.of("warn").at(-1), /^Não consegui guardar uma versão: /);
+  const another = house();
+  fs.writeFileSync(path.join(another.dir, "versoes"), "um arquivo no lugar da pasta");
+  another.store.flush({ version: false });
+  assert.equal(another.store.version("teste", true), null);
+  assert.match(another.log.of("warn").at(-1), /^Não consegui guardar uma versão: /);
   assert.deepEqual(log.of("error"), []);
 });

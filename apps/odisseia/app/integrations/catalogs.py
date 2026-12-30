@@ -17,258 +17,258 @@ from shared import google_limits, safe_files
 
 # ---------------------------------------------------------------- a chave do TMDB e a conta do IGDB (só em /data, nunca na tela)
 
-def segredos():
+def secrets():
     try:
-        with open(settings.SEGREDOS_ARQ, encoding="utf-8") as f:
+        with open(settings.SECRETS_PATH, encoding="utf-8") as f:
             s = json.load(f)
         return s if isinstance(s, dict) else {}
     except (OSError, ValueError):
         return {}
 
 
-def chave_tmdb():
-    return str(segredos().get("tmdb") or "")
+def tmdb_key():
+    return str(secrets().get("tmdb") or "")
 
 
-def guardar_chave(chave):
-    s = segredos()
-    if chave:
-        s["tmdb"] = chave
+def store_key(key):
+    s = secrets()
+    if key:
+        s["tmdb"] = key
     else:
         s.pop("tmdb", None)
-    safe_files.gravar(settings.SEGREDOS_ARQ, json.dumps(s), 0o600)
+    safe_files.write(settings.SECRETS_PATH, json.dumps(s), 0o600)
 
 
-def cliente():
-    return T.TMDB(chave_tmdb(), settings.TMDB_API, settings.TMDB_IMG)
+def client():
+    return T.TMDB(tmdb_key(), settings.TMDB_API, settings.TMDB_IMG)
 
 
-ESTADO_TMDB = {"erro": "", "em": ""}  # o último erro do TMDB (some no próximo pedido que dá certo)
+TMDB_STATE = {"erro": "", "em": ""}  # o último erro do TMDB (some no próximo pedido que dá certo)
 
 
-def tmdb_fez(fn, *args):
+def tmdb_did(fn, *args):
     """Chama o TMDB e lembra o último erro, para a tela mostrar no cartão."""
     try:
         r = fn(*args)
-        ESTADO_TMDB.update(erro="", em=settings.agora_iso())
+        TMDB_STATE.update(erro="", em=settings.now_iso())
         return r
-    except T.ErroTMDB as e:
-        ESTADO_TMDB.update(erro=str(e), em=settings.agora_iso())
+    except T.TmdbError as e:
+        TMDB_STATE.update(erro=str(e), em=settings.now_iso())
         raise
 
 
-def estado_tmdb():
-    c = chave_tmdb()
-    return {"chave": bool(c), "fim": ("••••" + c[-4:]) if c else "", "erro": ESTADO_TMDB["erro"] if c else ""}
+def tmdb_state():
+    c = tmdb_key()
+    return {"chave": bool(c), "fim": ("••••" + c[-4:]) if c else "", "erro": TMDB_STATE["erro"] if c else ""}
 
 
-def conta_igdb():
+def igdb_account():
     """(Client ID, Client Secret) do app da casa no Twitch Developers, ou ("", "")."""
-    s = segredos()
+    s = secrets()
     return str(s.get("igdb_id") or ""), str(s.get("igdb_segredo") or "")
 
 
-def guardar_igdb(cid, segredo):
-    s = segredos()
-    if cid and segredo:
-        s.update(igdb_id=cid, igdb_segredo=segredo)
+def store_igdb(cid, secret):
+    s = secrets()
+    if cid and secret:
+        s.update(igdb_id=cid, igdb_segredo=secret)
     else:
         s.pop("igdb_id", None)
         s.pop("igdb_segredo", None)
-    safe_files.gravar(settings.SEGREDOS_ARQ, json.dumps(s), 0o600)
+    safe_files.write(settings.SECRETS_PATH, json.dumps(s), 0o600)
 
 
 POPULARITY_TYPES = igdb_popularity.PopularityTypes(os.path.join(settings.DATA_DIR, "igdb_popularidade.json"), settings.log)
 
 
-def cliente_igdb():
-    return G.IGDB(*conta_igdb(), settings.IGDB_API, settings.IGDB_TOKEN, settings.IGDB_IMG, popularity=POPULARITY_TYPES)
+def igdb_client():
+    return G.IGDB(*igdb_account(), settings.IGDB_API, settings.IGDB_TOKEN, settings.IGDB_IMG, popularity=POPULARITY_TYPES)
 
 
-ESTADO_IGDB = {"erro": "", "em": ""}
+IGDB_STATE = {"erro": "", "em": ""}
 
 
-def igdb_fez(fn, *args):
+def igdb_did(fn, *args):
     try:
         r = fn(*args)
-        ESTADO_IGDB.update(erro="", em=settings.agora_iso())
+        IGDB_STATE.update(erro="", em=settings.now_iso())
         return r
-    except G.ErroIGDB as e:
-        ESTADO_IGDB.update(erro=str(e), em=settings.agora_iso())
+    except G.IgdbError as e:
+        IGDB_STATE.update(erro=str(e), em=settings.now_iso())
         raise
 
 
-def estado_igdb():
-    c = conta_igdb()[0]
-    return {"chave": bool(c), "fim": ("••••" + c[-4:]) if c else "", "erro": ESTADO_IGDB["erro"] if c else ""}
+def igdb_state():
+    c = igdb_account()[0]
+    return {"chave": bool(c), "fim": ("••••" + c[-4:]) if c else "", "erro": IGDB_STATE["erro"] if c else ""}
 
 
-def cliente_livros():
-    return L.Livros(settings.OL_API, settings.OL_IMG, intervalo=settings.OL_INTERVALO)
+def books_client():
+    return L.Books(settings.OL_API, settings.OL_IMG, interval=settings.OL_INTERVAL)
 
 
 # A chave do Google Books é opcional (sem ela, a cota sem chave, dividida com todo mundo); fica em /data, como a do TMDB, e a tela só vê o fim
-def chave_gb():
-    return str(segredos().get("google_books") or "")
+def gb_key():
+    return str(secrets().get("google_books") or "")
 
 
-def guardar_gb(chave):
-    s = segredos()
-    if chave:
-        s["google_books"] = chave
+def store_gb(key):
+    s = secrets()
+    if key:
+        s["google_books"] = key
     else:
         s.pop("google_books", None)
-    safe_files.gravar(settings.SEGREDOS_ARQ, json.dumps(s), 0o600)
+    safe_files.write(settings.SECRETS_PATH, json.dumps(s), 0o600)
 
 
-def cliente_gb():
-    return L.GoogleBooks(chave_gb(), settings.GB_API, settings.GB_IMG)
+def gb_client():
+    return L.GoogleBooks(gb_key(), settings.GB_API, settings.GB_IMG)
 
 
-ESTADO_GB = {"erro": "", "em": ""}
-GB_PAUSA = {"ate": 0.0}  # a cota sem chave acabou: a busca pelo nome vai direto à Open Library por meia hora
+GB_STATE = {"erro": "", "em": ""}
+GB_PAUSE = {"ate": 0.0}  # a cota sem chave acabou: a busca pelo nome vai direto à Open Library por meia hora
 GB_ENDED = "As buscas de livros no Google chegaram ao limite do dia. Amanhã voltam."
-_GB_COTA_TRAVA = threading.Lock()
+_GB_QUOTA_LOCK = threading.Lock()
 
 
-def _gb_cota_arq():
+def _gb_quota_file():
     return os.path.join(settings.DATA_DIR, "gb_cota.json")
 
 
-def gb_cota():
-    dia = settings.agora_iso()[:10]
+def gb_quota():
+    day = settings.now_iso()[:10]
     try:
-        with open(_gb_cota_arq(), encoding="utf-8") as f:
+        with open(_gb_quota_file(), encoding="utf-8") as f:
             d = json.load(f)
     except (OSError, ValueError):
         d = {}
-    usadas = int(d.get("usadas") or 0) if isinstance(d, dict) and d.get("dia") == dia else 0
-    return tables.LIMITS.quota(usadas, segredos().get("google_books_limite"))
+    used = int(d.get("usadas") or 0) if isinstance(d, dict) and d.get("dia") == day else 0
+    return tables.LIMITS.quota(used, secrets().get("google_books_limite"))
 
 
-def _gb_contar():
-    dia = settings.agora_iso()[:10]
-    with _GB_COTA_TRAVA:
-        c = gb_cota()
-        safe_files.gravar(_gb_cota_arq(), json.dumps({"dia": dia, "usadas": c["usadas"] + 1}), 0o600)
+def _gb_count():
+    day = settings.now_iso()[:10]
+    with _GB_QUOTA_LOCK:
+        c = gb_quota()
+        safe_files.write(_gb_quota_file(), json.dumps({"dia": day, "usadas": c["usadas"] + 1}), 0o600)
 
 
-def gb_fez(fn, *args):
+def gb_did(fn, *args):
     """O pedido ao Google Books, contado no dia; com a chave da casa, no limite, nem pergunta."""
-    if chave_gb() and not gb_cota()["restam"]:
-        raise L.ErroLivros(GB_ENDED)
+    if gb_key() and not gb_quota()["restam"]:
+        raise L.BooksError(GB_ENDED)
     try:
         r = fn(*args)
-        _gb_contar()
-        ESTADO_GB.update(erro="", em=settings.agora_iso())
+        _gb_count()
+        GB_STATE.update(erro="", em=settings.now_iso())
         return r
-    except L.ErroLivros as e:
-        ESTADO_GB.update(erro=str(e), em=settings.agora_iso())
+    except L.BooksError as e:
+        GB_STATE.update(erro=str(e), em=settings.now_iso())
         raise
 
 
-def estado_gb():
-    c = chave_gb()
-    return dict({"chave": bool(c), "fim": ("••••" + c[-4:]) if c else "", "erro": ESTADO_GB["erro"]},
-                **({"cota": gb_cota()} if c else {}))
+def gb_state():
+    c = gb_key()
+    return dict({"chave": bool(c), "fim": ("••••" + c[-4:]) if c else "", "erro": GB_STATE["erro"]},
+                **({"cota": gb_quota()} if c else {}))
 
 
 def keep_limit(name, value):
     """O limite que a pessoa pôs no lugar do da tabela; None volta ao dela."""
     if value is not None and not google_limits.own_limit(value):
         raise ValueError(google_limits.TOO_FAR)
-    safe_files.gravar(settings.SEGREDOS_ARQ, json.dumps({k: v for k, v in {**segredos(), name: value}.items() if v is not None}), 0o600)
+    safe_files.write(settings.SECRETS_PATH, json.dumps({k: v for k, v in {**secrets(), name: value}.items() if v is not None}), 0o600)
 
 
-def salvar_gb(corpo):
+def save_gb(body):
     """A chave do Google Books (testada antes de guardar); vazia, apaga (volta a cota sem chave). Com {"limite"}, só o limite de buscas por dia que a pessoa pôs
     (None: o da tabela)."""
-    if "limite" in corpo:
-        keep_limit("google_books_limite", corpo["limite"])
-        return estado_gb()
-    chave = " ".join(str(corpo.get("chave") or "").split())
-    if not chave:
-        guardar_gb("")
-        ESTADO_GB.update(erro="", em="")
-        return estado_gb()
-    if not re.match(r"^[A-Za-z0-9_-]{20,80}$", chave):
+    if "limite" in body:
+        keep_limit("google_books_limite", body["limite"])
+        return gb_state()
+    key = " ".join(str(body.get("chave") or "").split())
+    if not key:
+        store_gb("")
+        GB_STATE.update(erro="", em="")
+        return gb_state()
+    if not re.match(r"^[A-Za-z0-9_-]{20,80}$", key):
         raise ValueError("Essa chave não parece do Google. Copie a «Chave de API» do Google Cloud, que começa com AIza.")
-    L.GoogleBooks(chave, settings.GB_API, settings.GB_IMG).testar()
-    guardar_gb(chave)
-    ESTADO_GB.update(erro="", em=settings.agora_iso())
-    GB_PAUSA["ate"] = 0.0
-    return estado_gb()
+    L.GoogleBooks(key, settings.GB_API, settings.GB_IMG).testar()
+    store_gb(key)
+    GB_STATE.update(erro="", em=settings.now_iso())
+    GB_PAUSE["ate"] = 0.0
+    return gb_state()
 
 
-LIVROS_VISTOS = {}  # o ref → o livro que a busca trouxe: sem resposta da fonte no Adicionar (a cota), vale o da busca
+SEEN_BOOKS = {}  # o ref → o livro que a busca trouxe: sem resposta da fonte no Adicionar (a cota), vale o da busca
 
 
-def vi_livros(rs):
+def vi_books(rs):
     for r in rs:
-        if len(LIVROS_VISTOS) > 500:
-            LIVROS_VISTOS.clear()
-        LIVROS_VISTOS[R.ref(r)] = dict(r)
+        if len(SEEN_BOOKS) > 500:
+            SEEN_BOOKS.clear()
+        SEEN_BOOKS[R.ref(r)] = dict(r)
     return rs
 
 
-def livro_do_isbn(isbn):
+def book_from_isbn(isbn):
     """O livro de um ISBN: a BrasilAPI (as editoras do Brasil); se ela não conhece, o Google Books; depois a Open Library."""
     i13 = L.isbn13(isbn)
     if not i13:
-        raise L.ErroLivros("Esse número não é um ISBN: confira os dígitos.")
-    erro = None
+        raise L.BooksError("Esse número não é um ISBN: confira os dígitos.")
+    error = None
     try:
-        r = L.BrasilAPI(settings.BRASILAPI).isbn(i13)
+        r = L.BrasilAPI(settings.BRASILAPI or tables.address("brasilapi")).isbn(i13)
         if r:
             return r
-    except L.ErroLivros as e:
-        erro = e
-    for fn in (lambda: gb_fez(cliente_gb().buscar, i13), lambda: cliente_livros().buscar(i13)):
+    except L.BooksError as e:
+        error = e
+    for fn in (lambda: gb_did(gb_client().fetch, i13), lambda: books_client().fetch(i13)):
         try:
             rs = fn()
             if rs:
                 return rs[0]
-        except L.ErroLivros as e:
-            erro = erro or e
-    if erro:
-        raise erro
-    raise L.ErroLivros("Nenhuma fonte conhece esse ISBN: procure pelo nome.")
+        except L.BooksError as e:
+            error = error or e
+    if error:
+        raise error
+    raise L.BooksError("Nenhuma fonte conhece esse ISBN: procure pelo nome.")
 
 
-def buscar_livros(q):
+def search_books(q):
     """A busca dos livros: pelo ISBN (o código de barras), a BrasilAPI na frente; pelo nome, o Google Books, com os em
     português primeiro. Sem o Google Books (a cota, a internet) ou sem nada lá, a Open Library."""
-    if L.isbn_de(q):
-        r = livro_do_isbn(q)
-        if str(r.get("capa") or "").startswith("isbn-") and not covers.capa_da_busca("ol_M", r["capa"]):
+    if L.isbn_of(q):
+        r = book_from_isbn(q)
+        if str(r.get("capa") or "").startswith("isbn-") and not covers.search_cover("ol_M", r["capa"]):
             r["capa"] = ""  # nenhuma fonte tem a capa desse ISBN: a busca mostra sem
-        return vi_livros([r])
+        return vi_books([r])
     rs = []
-    if chave_gb() or time.time() >= GB_PAUSA["ate"]:
+    if gb_key() or time.time() >= GB_PAUSE["ate"]:
         try:
-            rs = gb_fez(cliente_gb().buscar, q)
-        except L.ErroLivros as e:
-            if "cota" in str(e) and not chave_gb():
-                GB_PAUSA["ate"] = time.time() + 1800
-    return vi_livros(rs or cliente_livros().buscar(q))
+            rs = gb_did(gb_client().fetch, q)
+        except L.BooksError as e:
+            if isinstance(e, L.BooksLimit) and not gb_key():
+                GB_PAUSE["ate"] = time.time() + 1800
+    return vi_books(rs or books_client().fetch(q))
 
 
-def detalhes_livro(n):
+def book_details(n):
     try:
         if isinstance(n, int):
-            return cliente_livros().detalhes(n)
+            return books_client().details(n)
         k, _, v = n.partition(":")
-        return gb_fez(cliente_gb().detalhes, v) if k == "gb" else livro_do_isbn(v)
-    except L.ErroLivros:
-        if n in LIVROS_VISTOS:
-            return dict(LIVROS_VISTOS[n])
+        return gb_did(gb_client().details, v) if k == "gb" else book_from_isbn(v)
+    except L.BooksError:
+        if n in SEEN_BOOKS:
+            return dict(SEEN_BOOKS[n])
         raise
 
 
-def imagem_livro(capa, tamanho="ol_M"):
+def book_image(capa, dimension="ol_M"):
     """A capa de um livro: a da Open Library (o número), a do Google Books (gb-<id>) ou a do ISBN (isbn-<n>: a Open Library
     e, sem ela, o Google Books)."""
     if capa.startswith("gb-"):
-        return cliente_gb().imagem(capa[3:])
-    dado = cliente_livros().imagem(capa, tamanho)
-    return dado or (cliente_gb().imagem_isbn(capa[5:]) if capa.startswith("isbn-") else None)
+        return gb_client().image(capa[3:])
+    datum = books_client().image(capa, dimension)
+    return datum or (gb_client().isbn_image(capa[5:]) if capa.startswith("isbn-") else None)

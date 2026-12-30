@@ -35,11 +35,11 @@ async def body(r, p):
     await r.open(pg, "#/comodos", ".ilist.rooms")
 
     # a ordem: a alça de cada linha (sem o Organizar); Arrastar e soltar, no lugar das setas
-    await r.arrastar(pg, '.ilist.rooms li[data-id="sala"] .grip', '.ilist.rooms li[data-id="cozinha"]', acima=False)
+    await r.drag(pg, '.ilist.rooms li[data-id="sala"] .grip', '.ilist.rooms li[data-id="cozinha"]', above=False)
     await pg.wait_for_timeout(500)
     r.eq([x["id"] for x in r.data()["rooms"]][:2], ["cozinha", "sala"], "arrastar muda a ordem e grava")
     await r.shot(pg, "organizar")
-    await r.arrastar(pg, '.ilist.rooms li[data-id="sala"] .grip', '.ilist.rooms li[data-id="cozinha"]')
+    await r.drag(pg, '.ilist.rooms li[data-id="sala"] .grip', '.ilist.rooms li[data-id="cozinha"]')
     await pg.wait_for_timeout(500)
     r.eq(r.data()["rooms"][0]["id"], "sala", "e volta")
 
@@ -122,8 +122,8 @@ async def body(r, p):
     await r.open(pg, "#/c/sala", ".rhead")
     await pg.click('#view .agrupar-seg [data-v="zona"]')
     await pg.wait_for_timeout(250)
-    zonas = await pg.evaluate("[...document.querySelectorAll('#view .zone-h h3')].map(e => e.textContent.trim())")
-    r.check(len(zonas) >= 3 and "Sofá" in zonas, f"zonas ligadas: itens separados por zona ({zonas})")
+    zone_list = await pg.evaluate("[...document.querySelectorAll('#view .zone-h h3')].map(e => e.textContent.trim())")
+    r.check(len(zone_list) >= 3 and "Sofá" in zone_list, f"zonas ligadas: itens separados por zona ({zone_list})")
     await r.shot(pg, "sala-zonas")
     await pg.click(".tabbar .tab-add")  # No celular, o Adicionar item é o + da barra
     await pg.click('dialog [data-go="item"]')

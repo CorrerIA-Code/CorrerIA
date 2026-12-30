@@ -46,7 +46,7 @@ class GoogleAlbumTest(unittest.TestCase):
     def test_the_module_reads_the_album_the_same_way(self):
         with open(os.path.join(ROOT, "apps", "correria", "app", "integrations", "photo_album.py"), encoding="utf-8") as f:
             module = f.read()
-        for same in ("76647426", "snAcKc", "/u/0/_/PhotosUi/data/batchexecute", "json.dumps([album, prox, None, chave])"):
+        for same in ("76647426", "snAcKc", "/u/0/_/PhotosUi/data/batchexecute", "json.dumps([album, nxt, None, key])"):
             self.assertIn(same, module)
 
 

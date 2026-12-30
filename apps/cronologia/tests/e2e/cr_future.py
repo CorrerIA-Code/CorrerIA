@@ -2,7 +2,7 @@
 import contextlib
 import os as _os
 from pathlib import Path
-from database_lib import guardado
+from database_lib import kept
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -23,12 +23,12 @@ data = f"{SP}/crfu-data"; shutil.rmtree(data, ignore_errors=True)
 os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share")
 Path(f"{data}/cronologia.json").write_text(json.dumps({"app": {"score": {"enabled": True, "participants": ["Davi", "Aurora"], "period": "semana"}}}))
 env = dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media")
-with open(f"{data}/fake.log", "w") as saida:
-    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{data}/fake.log", "w") as exit_:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(0.6)
 aenv = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share")
-with open(f"{data}/app.log", "w") as saida:
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{data}/app.log", "w") as exit_:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 today = datetime.date.today()
 D = lambda n: (today + datetime.timedelta(days=n)).isoformat()
@@ -40,7 +40,7 @@ JS = """const [cal, a, b] = process.argv.slice(1); const ws = new WebSocket('ws:
 def events(name, cal="calendar.casa"):
     out = json.loads(subprocess.check_output(["node", "-e", JS, cal, f"{D(-30)}T00:00:00-03:00", f"{D(60)}T00:00:00-03:00"], timeout=20).decode())
     return [e for e in out if e.get("summary") == name]
-def stored(): return guardado(data)
+def stored(): return kept(data)
 def entries(): return stored()["score"]["entries"]
 def post(path, body): urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:8123{path}", data=json.dumps(body).encode(), method="POST")).read()
 async def wait_for(fn, label, tries=48):
@@ -101,8 +101,8 @@ async def main():
         await A.screenshot(path=f"{SP}/shots/crfu-rew.png", full_page=True)
         print("panels:", await a.locator(".page .panel").evaluate_all("els => els.map(e => e.className)"))
         check(await panel.count() == 1 and (await panel.inner_text()).strip().startswith("Rotinas futuras"), f"Rotinas futuras, um cartão ({(await panel.inner_text())[:60] if await panel.count() else ''!r})")
-        ordem = await a.locator(".panel.score-today, #rotinas-futuras").evaluate_all("els => els.map(e => e.id || 'hoje')")
-        check(ordem == ["hoje", "rotinas-futuras"], f"logo depois do Para pontuar hoje ({ordem})")
+        order = await a.locator(".panel.score-today, #rotinas-futuras").evaluate_all("els => els.map(e => e.id || 'hoje')")
+        check(order == ["hoje", "rotinas-futuras"], f"logo depois do Para pontuar hoje ({order})")
         check(await a.locator(".panel.score-today .future-fold").count() == 0 and "Próximas rotinas" not in await a.locator(".panel.score-today").inner_text(), "fora do Para pontuar hoje")
         rows = panel.locator(".chore.future")
         names = [t.split("\n")[0] for t in await rows.locator(".chore-tx b").all_inner_texts()]
@@ -110,8 +110,8 @@ async def main():
         check(names[:1] == ["Limpar o banheiro"] and "Lavar o carro" in names, "the next ones with points, soonest first")
         sub = await rows.filter(has_text="Limpar o banheiro").locator("small").inner_text()
         # The day is the title of its group (.future-dia), the line keeps the points and when it comes back
-        dia = await panel.locator(".future-dia").first.inner_text()
-        check("amanhã" in dia.lower() and "+10" in sub and "volta 2 dias depois" in sub, f"the day above, points and when it comes back ({dia!r}, {sub!r})")
+        day = await panel.locator(".future-dia").first.inner_text()
+        check("amanhã" in day.lower() and "+10" in sub and "volta 2 dias depois" in sub, f"the day above, points and when it comes back ({day!r}, {sub!r})")
         check("Fez antes do dia" in await panel.locator(".future-note").inner_text(), "says it can be marked before the day")
         await A.screenshot(path=f"{SP}/shots/crfu-open.png", full_page=True)
         # done today by Davi: moves to today + 2 (not tomorrow + 2), +10 now

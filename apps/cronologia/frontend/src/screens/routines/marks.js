@@ -1,10 +1,10 @@
 // Feito, pular, deixar para amanhã, desfazer e pagar; e de quem é cada item do índice da casa. Mixed into <cronologia-app>.
-import { addEvery, foldText, afterStuck, outraVez, ondeDe, parseKind } from "../../../../rootfs/app/services/kinds.js";
-import { dizQuem, idDaVez, vezNoDia } from "../../../../rootfs/app/services/take-turns.js";
+import { addEvery, foldText, afterStuck, oneMoreTime, whereOf, parseKind } from "../../../../rootfs/app/services/kinds.js";
+import { saysWho, currentId, timeOfDay } from "../../../../rootfs/app/services/take-turns.js";
 import { toEvent } from "../../core/events.js";
-import { plural, clip, ymd, fromYmd, startOfDay, addDays, dayLabel, naoDeu } from "../../helpers/util.js";
+import { plural, clip, ymd, fromYmd, startOfDay, addDays, dayLabel, failedMsg } from "../../helpers/util.js";
 import { calLabel } from "../family/calendar-owners.js";
-import { KIND_UI, pagarTxt, anel, agoraAtencao, isShowOnly } from "./labels.js";
+import { KIND_UI, payTxt, ring, nowAttention, isShowOnly } from "./labels.js";
 
 export const MarksMixin = (Base) =>
   class extends Base {
@@ -18,19 +18,19 @@ export const MarksMixin = (Base) =>
      * Quantos itens no Agora precisam de atenção (badge vermelho na barra lateral e na barra de baixo). O cartão que a pessoa escondeu na Ordem dos
      * cartões não conta.
      */
-    _agoraAtencao() {
+    _nowAttention() {
       const ix = this._ix();
-      const fora = this._nowHidden ? this._nowHidden() : new Set();
-      const de = (card, list) => (fora.has(card) ? [] : list || []);
-      return agoraAtencao({
-        meds: de("meds", ix.meds),
-        acabando: de("meds", this._acabando ? this._acabando() : []),
-        bills: de("bills", this._billsList()),
-        routines: de("home", ix.routines),
-        maint: de("home", ix.maint),
-        vacinas: de("vacinas", this._vacPendentes ? this._vacPendentes() : []),
-        documentos: de("documentos", this._docPendentes ? this._docPendentes() : []),
-        preparos: de("preparos", this._prepOrfaos ? this._prepOrfaos() : []),
+      const outside = this._nowHidden ? this._nowHidden() : new Set();
+      const src = (card, list) => (outside.has(card) ? [] : list || []);
+      return nowAttention({
+        meds: src("meds", ix.meds),
+        acabando: src("meds", this._runningOut ? this._runningOut() : []),
+        bills: src("bills", this._billsList()),
+        routines: src("home", ix.routines),
+        maint: src("home", ix.maint),
+        vacinas: src("vacinas", this._vacPending ? this._vacPending() : []),
+        documentos: src("documentos", this._docPending ? this._docPending() : []),
+        preparos: src("preparos", this._prepOrphans ? this._prepOrphans() : []),
         away: !!(this._awayNow && this._awayNow()),
         now: new Date(this._now),
       });
@@ -57,32 +57,32 @@ export const MarksMixin = (Base) =>
       return Object.values(this._ix().checks || {}).some((c) => {
         const m = c && c.kind !== "manutencao" && c.moved;
         if (!m || m.cal !== e.cal || m.start !== e.raw.start || (k.history || []).includes(m.day)) return false;
-        return m.uid === e.uid || (!!m.recreated && m.summary === e.summary && (m.who === undefined || m.who === (k.who || "")) && (m.onde === undefined || m.onde === ondeDe(k)));
+        return m.uid === e.uid || (!!m.recreated && m.summary === e.summary && (m.who === undefined || m.who === (k.who || "")) && (m.onde === undefined || m.onde === whereOf(k)));
       });
     }
 
     /** The line of Agora of a routine that comes back N days after done: by its event, or by its name and person (e os cômodos e equipamentos). */
-    _linhaDela(e, ok = () => true) {
+    _itsRow(e, ok = () => true) {
       const rs = (this._ix().routines || []).filter((x) => x.after && x.cal === e.cal && ok(x));
       const k = e.kind || {};
-      return (e.uid && rs.find((x) => x.uid === e.uid)) || rs.find((x) => x.summary === e.summary && (x.reveza ? "" : x.who || "") === (k.who || "") && ondeDe(parseKind(x.description) || {}) === ondeDe(k)) || null;
+      return (e.uid && rs.find((x) => x.uid === e.uid)) || rs.find((x) => x.summary === e.summary && (x.reveza ? "" : x.who || "") === (k.who || "") && whereOf(parseKind(x.description) || {}) === whereOf(k)) || null;
     }
 
     /** That routine's Feito: today's (and its key, for Desfazer), or the day of its history; null for any other. */
     _afterDone(e) {
       const day = this._afterDoneOn(e);
       if (!day) return null;
-      const r = this._linhaDela(e, (x) => x.done);
+      const r = this._itsRow(e, (x) => x.done);
       return r ? { chk: r.done, key: r.key } : { chk: { at: null, by: "", day }, key: null };
     }
 
     /** Quem faz, numa linha da agenda: a pessoa ou, na rotina que reveza, «vez de Davi» no dia dela (a feita, de quem era). */
-    _quemDe(e) {
+    _whoOf(e) {
       const k = e.kind || {};
-      if (!k.reveza || k.who) return dizQuem(k);
+      if (!k.reveza || k.who) return saysWho(k);
       const c = this._checkOf(e);
-      const feita = !!c && !c.skipped && !c.part;
-      return dizQuem({ who: feita ? (c.vez || {}).nome : vezNoDia((this._ix().vezes || {})[idDaVez(e.cal, e)], ymd(e.start)), reveza: k.reveza });
+      const done = !!c && !c.skipped && !c.part;
+      return saysWho({ who: done ? (c.vez || {}).nome : timeOfDay((this._ix().vezes || {})[currentId(e.cal, e)], ymd(e.start)), reveza: k.reveza });
     }
 
     /**
@@ -93,14 +93,14 @@ export const MarksMixin = (Base) =>
       const k = e && e.kind;
       if (!k || k.kind !== "rotina") return null;
       if (e.movedDone) return (e.movedDone.item && e.movedDone.item.part) || null;
-      const r = (this._ix().routines || []).find((x) => x.key === e.key) || (k.after && !e.rrule ? this._linhaDela(e) : null);
+      const r = (this._ix().routines || []).find((x) => x.key === e.key) || (k.after && !e.rrule ? this._itsRow(e) : null);
       return (r && r.part) || null;
     }
 
     _checkOf(e) {
       // The day a routine stuck on the day it was done is due again: as Agora has it (to do, or done today)
       if (e.afterDue) {
-        const r = this._linhaDela(e);
+        const r = this._itsRow(e);
         return (r && r.done) || null;
       }
       if (e.gerencia) return e.gerencia.pago ? { at: null, by: "" } : null;
@@ -109,8 +109,8 @@ export const MarksMixin = (Base) =>
       const c = this._ix().checks[e.key];
       const k = typeof e.kind === "string" ? e : e.kind; // (a line of the catalog says it on itself)
       // A routine that comes back N days after done, on the same date again (done early): the mark is of the other time
-      const outra = c && c.moved && k && k.after && !e.rrule && !this._afterDoneOn(e) && (outraVez(c, this._now) || (k.history || []).includes(c.moved.day));
-      if (c && !outra) return c;
+      const another = c && c.moved && k && k.after && !e.rrule && !this._afterDoneOn(e) && (oneMoreTime(c, this._now) || (k.history || []).includes(c.moved.day));
+      if (c && !another) return c;
       const a = this._afterDone(e);
       return a ? a.chk : null;
     }
@@ -135,16 +135,16 @@ export const MarksMixin = (Base) =>
     _gerenciaEvents(start, end) {
       const g = this._home && this._home.gerencia;
       if (!g || !g.ligado || this._app("gerencia_hidden", false)) return [];
-      // A conta ainda não paga, com o dia em que vou pagar (o _pagarEm: hoje ou depois), fica nesse dia, não no vencimento
-      const hoje = ymd(startOfDay(new Date(this._now)));
-      const plano = JSON.stringify(this._app("pagar_em", {}) || {});
-      if (!this._gEvCache || this._gEvCache.g !== g || this._gEvCache.plano !== plano || this._gEvCache.hoje !== hoje) {
+      // A conta ainda não paga, com o dia em que vou pagar (o _payOn: hoje ou depois), fica nesse dia, não no vencimento
+      const today = ymd(startOfDay(new Date(this._now)));
+      const planData = JSON.stringify(this._app("pagar_em", {}) || {});
+      if (!this._gEvCache || this._gEvCache.g !== g || this._gEvCache.plano !== planData || this._gEvCache.hoje !== today) {
         this._gEvCache = {
           g,
-          plano,
-          hoje,
+          plano: planData,
+          hoje: today,
           list: (g.contas || []).map((c) => {
-            const s = fromYmd((!c.pago && this._pagarEm(c.id, hoje)) || c.vencimento);
+            const s = fromYmd((!c.pago && this._payOn(c.id, today)) || c.vencimento);
             return { key: `gerencia|${c.id}`, cal: "gerencia", uid: null, rid: null, rrule: null, summary: c.descricao, description: "", location: "", allDay: true, start: s, end: addDays(s, 1), raw: {}, kind: { kind: "conta", value: c.valor }, gerencia: c };
           }),
         };
@@ -230,11 +230,11 @@ export const MarksMixin = (Base) =>
      * on the day it was done). byQuery(from, to): the events.
      */
     _afterDueEvents(start, end, byQuery) {
-      return byQuery(addDays(start, -62), end).map((e) => this._noDiaQueVence(e)).filter((e) => e && startOfDay(e.start) < end && addDays(startOfDay(e.start), 1) > start);
+      return byQuery(addDays(start, -62), end).map((e) => this._onDueDay(e)).filter((e) => e && startOfDay(e.start) < end && addDays(startOfDay(e.start), 1) > start);
     }
 
     /** That event on the day it is due again; null for any other. */
-    _noDiaQueVence(e) {
+    _onDueDay(e) {
       const doneOn = this._afterDoneOn(e);
       if (!doneOn) return null;
       const due = startOfDay(addEvery(fromYmd(doneOn), e.kind.after));
@@ -255,7 +255,7 @@ export const MarksMixin = (Base) =>
         const paidHere = this._paidNow && this._paidNow.has(c.id);
         if (open ? !(c.atrasada || c.vencimento <= lim) : !paidHere && !(c.vencimento >= back && c.vencimento <= lim)) continue;
         // O dia em que vou pagar (o Hoje e o Amanhã da ficha), só o de hoje em diante
-        const plan = open ? this._pagarEm(c.id, t) : null;
+        const plan = open ? this._payOn(c.id, t) : null;
         out.push({ id: c.id, source: "gerencia", title: c.descricao, value: c.valor, due: c.vencimento, paid: !!c.pago, overdue: open && (c.atrasada || c.vencimento < t), sub: c.tipo === "fatura" ? plural(c.itens || 0, "compra", "compras") : c.categoria || "", ...(plan ? { plan } : {}), c });
       }
       for (const b of ix.bills || []) {
@@ -266,31 +266,31 @@ export const MarksMixin = (Base) =>
     }
 
     /** O dia em que vou pagar a conta do GerencIA (hoje ou depois; o de antes já passou). */
-    _pagarEm(id, hoje = ymd(startOfDay(new Date(this._now)))) {
-      const dia = (this._app("pagar_em", {}) || {})[id];
-      return dia && dia >= hoje ? dia : null;
+    _payOn(id, today = ymd(startOfDay(new Date(this._now)))) {
+      const day = (this._app("pagar_em", {}) || {})[id];
+      return day && day >= today ? day : null;
     }
 
     /**
      * Guarda o dia aqui (o vencimento no GerencIA fica); o mesmo de novo tira. Os dias que já passaram saem junto. Dia («2026-12-30»), também o
      * escolhido no Outro dia.
      */
-    async _pagarQuando(b, dia) {
-      const agora = new Date(this._now);
-      const hoje = ymd(startOfDay(agora));
-      const antes = this._app("pagar_em", {}) || {};
-      const mapa = Object.fromEntries(Object.entries(antes).filter(([, d]) => d >= hoje));
-      const era = mapa[b.id] || null;
-      if (era !== dia) mapa[b.id] = dia;
-      else delete mapa[b.id];
-      if ((await this._saveAppPrefs({ pagar_em: Object.keys(mapa).length ? mapa : null })) === false) return;
-      this._showToast(`${clip(b.title || "", 26)}: ${pagarTxt(mapa[b.id], agora) || "sem dia para pagar"}`, {
+    async _payWhen(b, day) {
+      const now = new Date(this._now);
+      const today = ymd(startOfDay(now));
+      const before = this._app("pagar_em", {}) || {};
+      const mapData = Object.fromEntries(Object.entries(before).filter(([, d]) => d >= today));
+      const was = mapData[b.id] || null;
+      if (was !== day) mapData[b.id] = day;
+      else delete mapData[b.id];
+      if ((await this._saveAppPrefs({ pagar_em: Object.keys(mapData).length ? mapData : null })) === false) return;
+      this._showToast(`${clip(b.title || "", 26)}: ${payTxt(mapData[b.id], now) || "sem dia para pagar"}`, {
         label: "Desfazer",
         run: () => {
-          const de = { ...(this._app("pagar_em", {}) || {}) };
-          if (era) de[b.id] = era;
-          else delete de[b.id];
-          return this._saveAppPrefs({ pagar_em: Object.keys(de).length ? de : null });
+          const src = { ...(this._app("pagar_em", {}) || {}) };
+          if (was) src[b.id] = was;
+          else delete src[b.id];
+          return this._saveAppPrefs({ pagar_em: Object.keys(src).length ? src : null });
         },
       });
     }
@@ -302,7 +302,7 @@ export const MarksMixin = (Base) =>
     _openIndexItem(it) {
       const e = this._eventOfItem(it);
       // To do on Agora, though the calendar left it on the day it was done: on the day it is due, with the Feito
-      this._openEvent((it.done === null && this._noDiaQueVence(e)) || e);
+      this._openEvent((it.done === null && this._onDueDay(e)) || e);
     }
 
     // ------------------------------------------------------------ actions
@@ -316,9 +316,9 @@ export const MarksMixin = (Base) =>
         const ui = KIND_UI[kind];
         this._showToast(`${clip(it.summary, 26)}: ${ui.done}`, { label: "Desfazer", run: () => this.api.setCheck(key, false, kind).catch((err) => this._showToast(err.message)) });
         // Depois do Paguei, anexar o comprovante? (dá para pular)
-        if (kind === "conta" && this._pedirComprovante) this._pedirComprovante(it);
+        if (kind === "conta" && this._requestReceipt) this._requestReceipt(it);
       } catch (err) {
-        this._showToast(naoDeu("Não consegui marcar", err));
+        this._showToast(failedMsg("Não consegui marcar", err));
       }
     }
 
@@ -330,28 +330,28 @@ export const MarksMixin = (Base) =>
         const next = r && r.next ? dayLabel(fromYmd(r.next), new Date(this._now), { long: false, cap: false }) : "";
         this._showToast(`${clip(it.summary, 24)}: ${kind === "remedio" ? "pulado" : "pulada"}${next ? `, volta ${next}` : ""}`, { label: "Desfazer", run: () => this.api.setCheck(it.key, false, kind).catch(() => {}) });
       } catch (err) {
-        this._showToast(naoDeu("Não consegui", err));
+        this._showToast(failedMsg("Não consegui", err));
       }
     }
 
     /** Amanhã: this time goes to tomorrow, not done, no points; Desfazer puts it back. */
-    async _toTomorrow(e, hoje = false) {
+    async _toTomorrow(e, today = false) {
       if (this._sheet) await this._closeSheet();
       try {
         // Fazer hoje numa que a agenda repete leva só esta vez (o rid); O Amanhã também
         const { rid } = e; // Também na que já foi mudada de dia (o rid sem a regra)
-        const r = await (rid ? this.api.toTomorrow(e.cal, e.uid, hoje, rid) : hoje ? this.api.toTomorrow(e.cal, e.uid, true) : this.api.toTomorrow(e.cal, e.uid));
+        const r = await (rid ? this.api.toTomorrow(e.cal, e.uid, today, rid) : today ? this.api.toTomorrow(e.cal, e.uid, true) : this.api.toTomorrow(e.cal, e.uid));
         this._haptic("light");
-        this._showToast(`${clip(e.summary, 24)}: fica para ${hoje ? "hoje" : "amanhã"}`, r && r.undo ? { label: "Desfazer", run: () => this.api.maintUndo(e.cal, e.uid).catch((err) => this._showToast(err.message)) } : null);
+        this._showToast(`${clip(e.summary, 24)}: fica para ${today ? "hoje" : "amanhã"}`, r && r.undo ? { label: "Desfazer", run: () => this.api.maintUndo(e.cal, e.uid).catch((err) => this._showToast(err.message)) } : null);
       } catch (err) {
-        this._showToast(naoDeu("Não consegui", err));
+        this._showToast(failedMsg("Não consegui", err));
       }
     }
 
     /** Outra vez da mesma série (o cal, o uid, outro rid) cai no dia d: levar esta vez para lá daria duas. */
-    _serieNoDia(e, d) {
-      const dia = ymd(d);
-      return this._store.query(startOfDay(d), addDays(startOfDay(d), 1)).some((x) => x.cal === e.cal && x.uid === e.uid && x.rid !== e.rid && ymd(x.start) === dia);
+    _seriesOnDay(e, d) {
+      const day = ymd(d);
+      return this._store.query(startOfDay(d), addDays(startOfDay(d), 1)).some((x) => x.cal === e.cal && x.uid === e.uid && x.rid !== e.rid && ymd(x.start) === day);
     }
 
     async _undoCheck(it, kind) {
@@ -360,26 +360,26 @@ export const MarksMixin = (Base) =>
         await this.api.setCheck(it.key, false, kind);
         this._haptic("light");
         // Refazer puts back what it was: Pular, the part, or done by the same person
-        const refaz = () => (c.skipped ? this.api.skipCheck(it.key) : c.part ? this.api.checkPart(it.key, c.part.frac, c.by) : c.by ? this.api.setCheck(it.key, true, kind, c.by, c.frac) : this.api.setCheck(it.key, true, kind));
-        this._showToast(`${clip(it.summary, 26)}: desmarcado`, { label: "Refazer", run: () => refaz().catch(() => {}) });
+        const redoes = () => (c.skipped ? this.api.skipCheck(it.key) : c.part ? this.api.checkPart(it.key, c.part.frac, c.by) : c.by ? this.api.setCheck(it.key, true, kind, c.by, c.frac) : this.api.setCheck(it.key, true, kind));
+        this._showToast(`${clip(it.summary, 26)}: desmarcado`, { label: "Refazer", run: () => redoes().catch(() => {}) });
       } catch (err) {
-        this._showToast(naoDeu("Não consegui", err));
+        this._showToast(failedMsg("Não consegui", err));
       }
     }
 
     /** dia: a conta do GerencIA foi paga num dia que já passou; sem ele, hoje. */
-    async _pay(b, dia = "") {
+    async _pay(b, day = "") {
       if (b.source === "cal") return this._check(b.item, "conta");
       try {
         b.busy = true;
         this.requestUpdate();
-        await (dia ? this.api.payBill(b.id, 0, dia) : this.api.payBill(b.id));
+        await (day ? this.api.payBill(b.id, 0, day) : this.api.payBill(b.id));
         (this._paidNow || (this._paidNow = new Set())).add(b.id);
         this._haptic("success");
-        const quando = dia ? dayLabel(fromYmd(dia), new Date(this._now), { long: false, cap: false }) : "no GerencIA";
-        this._showToast(`${clip(b.title, 26)}: paga ${quando}`, { label: "Desfazer", run: () => this.api.unpayBill(b.id).catch((err) => this._showToast(err.message)) });
+        const when = day ? dayLabel(fromYmd(day), new Date(this._now), { long: false, cap: false }) : "no GerencIA";
+        this._showToast(`${clip(b.title, 26)}: paga ${when}`, { label: "Desfazer", run: () => this.api.unpayBill(b.id).catch((err) => this._showToast(err.message)) });
       } catch (err) {
-        this._showToast(naoDeu("O GerencIA não deu baixa", err));
+        this._showToast(failedMsg("O GerencIA não deu baixa", err));
       }
     }
 
@@ -389,7 +389,7 @@ export const MarksMixin = (Base) =>
         await this.api.unpayBill(b.id);
         this._showToast(`${clip(b.title, 26)}: volta para a pagar`);
       } catch (err) {
-        this._showToast(naoDeu("Não consegui", err));
+        this._showToast(failedMsg("Não consegui", err));
       }
     }
 
@@ -398,7 +398,7 @@ export const MarksMixin = (Base) =>
         await this.api.testAlert(person);
         this._showToast(`Aviso de teste enviado para ${mine ? "o seu celular" : `o celular de ${this._phoneOwner(person) || person}`}. Toque em Tomei no aviso para conferir o botão.`);
       } catch (err) {
-        this._showToast(naoDeu("Não consegui enviar o aviso", err));
+        this._showToast(failedMsg("Não consegui enviar o aviso", err));
       }
     }
 
@@ -415,6 +415,6 @@ export const MarksMixin = (Base) =>
 
     /** Progress ring (0..1). */
     _ring(p, tone, label = null, inner = null) {
-      return anel(p, tone, label, inner);
+      return ring(p, tone, label, inner);
     }
   };

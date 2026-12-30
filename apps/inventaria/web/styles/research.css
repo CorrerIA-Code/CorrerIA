@@ -108,6 +108,7 @@
    Verificar de novo fica como estava */
 .ia-campos { display: grid; gap: 12px; margin-top: 12px; }
 .ia-campos + .opts { margin-top: 14px; }
+@media (max-width: 340px) { .ia-campos .select { padding-right: 32px; background-position: right 10px center; } } /* «Padrão do Home Assistant» inteiro */
 .vida-campos { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; align-items: start; }
 .vida-campos .vp-outro { margin-top: 0; }
 .vida-volta { width: 100%; margin-top: 8px; }

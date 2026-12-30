@@ -13,9 +13,9 @@ from pathlib import Path
 from tests.support import fonte_da_tela
 
 WWW = Path(__file__).resolve().parent.parent / "app" / "www"
-ler = lambda nome: (WWW / nome).read_text(encoding="utf-8").replace("\r\n", "\n")
+read = lambda name: (WWW / name).read_text(encoding="utf-8").replace("\r\n", "\n")
 
-PODE = {"cursor", "text-decoration", "text-decoration-line", "text-underline-offset", "opacity"}
+CAN = {"cursor", "text-decoration", "text-decoration-line", "text-underline-offset", "opacity"}
 LATERAL = re.compile(r"^\.side-link:hover(, \.side-list:hover)?$")  # As Categorias também são linhas da barra do lado
 
 
@@ -30,41 +30,41 @@ def hovers(css):
         yield sel, [p.split(":")[0].strip() for p in css[b + 1:c].split(";") if ":" in p]
 
 
-class Foco(unittest.TestCase):
+class Focus(unittest.TestCase):
     def test_o_teclas_marca_o_jeito_da_ultima_mexida(self):
-        t = ler("keyboard-keys.js")
-        self.assertIn('window.addEventListener("pointerdown", () => marcarFoco("ponteiro"), true);', t)
-        self.assertIn('if (e.key === "Tab" || (/^(Arrow|Page)|^(Home|End)$/.test(e.key) && !escrevendo(ativo()))) marcarFoco("teclado");', t)
+        t = read("keyboard-keys.js")
+        self.assertIn('window.addEventListener("pointerdown", () => markFocus("ponteiro"), true);', t)
+        self.assertIn('if (e.key === "Tab" || (/^(Arrow|Page)|^(Home|End)$/.test(e.key) && !isWriting(active()))) markFocus("teclado");', t)
 
     def test_o_contorno_so_com_o_teclado(self):
-        css = ler("styles.css")
+        css = read("styles.css")
         self.assertIn(":focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }", css)
         self.assertIn('html:not([data-foco="teclado"]) :focus-visible,\nhtml:not([data-foco="teclado"]) :has(> input:focus-visible) { outline: none !important; }', css)
         self.assertIn(".linha:focus-visible, .side-link:focus-visible, .menu-row:focus-visible, .linha-tit > .tit:focus-visible { outline-offset: -2px; }", css)
-        self.assertIn('html[data-foco="teclado"] .ss-opt:focus-visible{background:var(--ss-soft2)}', ler("select-sheet.js"))
+        self.assertIn('html[data-foco="teclado"] .ss-opt:focus-visible{background:var(--ss-soft2)}', read("select-sheet.js"))
 
 
 class Mouse(unittest.TestCase):
     def test_passar_o_mouse_nao_pinta_nada(self):
-        for nome in ("styles.css", "select-sheet.js"):
-            for sel, props in hovers(ler(nome)):
+        for name in ("styles.css", "select-sheet.js"):
+            for sel, props in hovers(read(name)):
                 if "@media (hover" in sel or LATERAL.search(sel):
                     continue
-                with self.subTest(arquivo=nome, sel=sel):
-                    self.assertEqual([p for p in props if p not in PODE], [])
+                with self.subTest(arquivo=name, sel=sel):
+                    self.assertEqual([p for p in props if p not in CAN], [])
 
 
-class Escolhas(unittest.TestCase):
+class Choices(unittest.TestCase):
     def test_a_busca_que_nao_acha_diz_a_frase_da_familia(self):
-        self.assertIn('nada.textContent = "Nada com esse nome. Tente outra palavra.";', ler("select-sheet.js"))
+        self.assertIn('nothingVal.textContent = "Nada com esse nome. Tente outra palavra.";', read("select-sheet.js"))
 
 
-class Agora(unittest.TestCase):
+class Now(unittest.TestCase):
     def test_o_abrir_tudo_dos_cartoes(self):
         app = fonte_da_tela()
-        agora = app[app.index("function telaAgora()"):app.index("/* ---------- Buscar */")]
-        self.assertIn("""h = juntar(h, html`<div class="dobrar-linha agora-dobrar"><button type="button" class="dobrar-tudo" data-cabecas=".card > .rot" data-escopo="#app" data-min="1" hidden></button></div>`);""", agora)
-        self.assertLess(agora.index("agora-dobrar"), agora.index('<div class="g-mosaico">${corpo}'), "antes dos cartões")
+        now = app[app.index("function screenNow()"):app.index("/* ---------- Buscar */")]
+        self.assertIn("""h = doMerge(h, html`<div class="dobrar-linha agora-dobrar"><button type="button" class="dobrar-tudo" data-cabecas=".card > .rot" data-escopo="#app" data-min="1" hidden></button></div>`);""", now)
+        self.assertLess(now.index("agora-dobrar"), now.index('<div class="g-mosaico">${body}'), "antes dos cartões")
 
 
 if __name__ == "__main__":

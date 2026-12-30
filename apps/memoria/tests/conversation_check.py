@@ -203,11 +203,11 @@ with sync_playwright() as p:
         check(sheet.locator(".chat-file .chat-pdf").count() == 1 and sheet.locator(".chat-file-n").inner_text().strip() == "ata.pdf", f"{tag}: the PDF chosen, before sending")
         sheet.locator(".chat-send").click()
         pg.wait_for_timeout(1300)
-        arq = [t.strip() for t in sheet.locator(".chat-msg.me .chat-arq").all_inner_texts()]
-        check(arq == ["ata.pdf"] and sheet.locator(".chat-file").count() == 0, f"{tag}: the PDF goes with the message, its name in it ({arq})")
+        file = [t.strip() for t in sheet.locator(".chat-msg.me .chat-arq").all_inner_texts()]
+        check(file == ["ata.pdf"] and sheet.locator(".chat-file").count() == 0, f"{tag}: the PDF goes with the message, its name in it ({file})")
         check("o arquivo" in sheet.locator(".chat-msg.ia .chat-bubble").last.inner_text(), f"{tag}: and the AI answers about it")
         # Ctrl+V: a photo or a PDF in the clipboard goes like the clip; a text goes to the box
-        COLAR = """async (tipos) => {
+        PASTE = """async (tipos) => {
           const c = document.createElement('canvas'); c.width = c.height = 8; c.getContext('2d').fillRect(0, 0, 8, 8);
           const jpg = await new Promise((r) => c.toBlob(r, 'image/jpeg'));
           const dt = new DataTransfer();
@@ -218,8 +218,8 @@ with sync_playwright() as p:
           const ev = new ClipboardEvent('paste', {clipboardData: dt, bubbles: true, cancelable: true});
           document.dispatchEvent(ev);
           return ev.defaultPrevented; }"""
-        check(not pg.evaluate(COLAR, ["texto"]) and sheet.locator(".chat-file").count() == 0, f"{tag}: Ctrl+V with a text: it goes to the box")
-        check(pg.evaluate(COLAR, ["foto", "pdf"]), f"{tag}: Ctrl+V with a photo and a PDF: the app takes them")
+        check(not pg.evaluate(PASTE, ["texto"]) and sheet.locator(".chat-file").count() == 0, f"{tag}: Ctrl+V with a text: it goes to the box")
+        check(pg.evaluate(PASTE, ["foto", "pdf"]), f"{tag}: Ctrl+V with a photo and a PDF: the app takes them")
         for _ in range(40):  # the photo becomes a JPG first (slower on GitHub)
             if sheet.locator(".chat-file").count() == 2:
                 break
@@ -229,12 +229,12 @@ with sync_playwright() as p:
         for _ in range(2):
             sheet.locator(".chat-file .icon-btn").first.click()
             pg.wait_for_timeout(200)
-        nova = sheet.locator(".chat-head .text-btn")
-        check(nova.get_attribute("aria-label") == "Nova conversa" and nova.inner_text().strip() == ("" if w < 340 else "Nova conversa"), f"{tag}: Nova conversa, like the other apps (only the + at 320 px)")
+        new_one = sheet.locator(".chat-head .text-btn")
+        check(new_one.get_attribute("aria-label") == "Nova conversa" and new_one.inner_text().strip() == ("" if w < 340 else "Nova conversa"), f"{tag}: Nova conversa, like the other apps (only the + at 320 px)")
         kids = a.evaluate("""(el) => { const h = el.renderRoot.querySelector('.chat-head'); const r = h.getBoundingClientRect();
           return [...h.children].map((x) => { const b = x.getBoundingClientRect(); return [Math.round(b.height), b.left >= r.left - 1 && b.right <= r.right + 1]; }); }""")
         check(all(ok for _, ok in kids) and kids[1][0] <= 44, f"{tag}: the head in one line ({kids})")
-        nova.click()
+        new_one.click()
         pg.wait_for_timeout(300)
         check(sheet.locator(".chat-msg").count() == 0, f"{tag}: Nova conversa clears it")
         sheet.locator(".chat-head .icon-btn[aria-label=Fechar]").click()

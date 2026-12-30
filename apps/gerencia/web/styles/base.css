@@ -10,7 +10,7 @@
 /* Layout: coluna única de celular; o comprovante do caixa eletrônico abre o Início. */
 :root {
   --accent: #62B5FF;
-  --accent-ink: #0B67A8;  /* a cor da letra no tema claro: a do lado, na CORES_APP (o app.js troca as duas juntas) */
+  --accent-ink: #0B67A8;  /* a cor da letra no tema claro: a do lado, na APP_COLORS (o app.js troca as duas juntas) */
   --on-accent: #0b0f14;
   --font: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-d: "Barlow Condensed", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -166,7 +166,7 @@ body {
   100% { transform: none; opacity: 1; }
 }
 /* os três da mesma largura; o que não cabe (a 1000 px, os milhões passavam por cima do valor do lado) fica com a largura que precisa, o nome com as
-   letras mais juntas no painel estreito, e a letra dos três valores encolhe se ainda faltar (o ajustarTextos) */
+   letras mais juntas no painel estreito, e a letra dos três valores encolhe se ainda faltar (o adjustTexts) */
 .placar-cols { container-type: inline-size; display: grid; grid-template-columns: repeat(3, minmax(max-content, 1fr)); margin-top: 14px; border-top: 1px solid color-mix(in srgb, var(--pk) 20%, transparent); }
 .placar-cols > div { padding: 11px 6px 2px; min-width: 0; }
 .placar-cols > div + div { border-left: 1px solid color-mix(in srgb, var(--pk) 20%, transparent); padding-left: 11px; }

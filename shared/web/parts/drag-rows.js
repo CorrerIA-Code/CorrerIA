@@ -1,67 +1,67 @@
 /* Arrastar uma linha para mudar a ordem. */
-export const moverEm = (lista, de, para) => { const [x] = lista.splice(de, 1); lista.splice(para, 0, x); return lista; };
+export const moveAt = (itemList, src, to) => { const [x] = itemList.splice(src, 1); itemList.splice(to, 0, x); return itemList; };
 // o que rola em volta de um elemento: um painel, uma janela ou a página
-export const rolaPagina = () => document.scrollingElement || document.documentElement;
-export function rolante(el) {
+export const scrollPage = () => document.scrollingElement || document.documentElement;
+export function scrollable(el) {
   for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
     const o = getComputedStyle(p).overflowY;
     if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight) return p;
   }
-  return rolaPagina();
+  return scrollPage();
 }
 /* O PADROES.md, «Mudar a ordem é arrastar e soltar»: a alça (o .grip com o data-arrasta) leva a linha, as outras abrem o espaço
    dela e o soltar grava a ordem nova. Pelo ponteiro (o dedo e o mouse), como o _cardDragStart do ResolvIA. Perto da borda, a
    janela (ou a página) rola sozinha, só para o lado em que a linha foi: pegar a que já está na borda não rola nada.
-   linhas: as que trocam de lugar; soltou(de, para), nas posições delas. rola: o que rola; borda e passo: a distância da borda e o
+   linhas: as que trocam de lugar; dropped(de, para), nas posições delas. rola: o que rola; borda e passo: a distância da borda e o
    máximo de cada passo; pe: os botões presos no pé, onde a borda de baixo começa; presa: a linha não passa das pontas da lista;
    fim(mudou): sempre, no soltar. Pelo teclado (o «row-move» do accessibility.js, Alt com as setas), uma posição por vez, sem arrastar */
-export const FIM_ALCA = ['pointerup', 'pointercancel', 'lostpointercapture'];
-export function levarLinha(ev, grip, linhas, soltou, { rola = rolante(grip), borda = 48, passo = 10, pe = null, presa = false, fim = () => {} } = {}) {
-  const linha = linhas.find(x => x.contains(grip)), de = linhas.indexOf(linha);
-  if (ev.button > 0 || de < 0 || linhas.length < 2) return false;
-  if (ev.type === 'row-move') { const to = de + ev.detail.step; if (linhas[to]) soltou(de, to); return false; }
+export const END_HANDLE = ['pointerup', 'pointercancel', 'lostpointercapture'];
+export function moveRow(ev, grip, rows, dropped, { rola: scrolls = scrollable(grip), borda: border = 48, passo: step = 10, pe: foot = null, presa: stuck = false, fim: end = () => {} } = {}) {
+  const row = rows.find(x => x.contains(grip)), src = rows.indexOf(row);
+  if (ev.button > 0 || src < 0 || rows.length < 2) return false;
+  if (ev.type === 'row-move') { const to = src + ev.detail.step; if (rows[to]) dropped(src, to); return false; }
   ev.preventDefault();
-  const pagina = rola === rolaPagina(), rola0 = rola.scrollTop;
-  const maximo = rola.scrollHeight - rola.clientHeight;  // medido antes: a linha que passa do pé faria a janela crescer
-  const rects = linhas.map(r => r.getBoundingClientRect()), meios = rects.map(r => r.top + r.height / 2);
-  const cima = Math.min(...rects.map(r => r.top)) - rects[de].top, baixo = Math.max(...rects.map(r => r.bottom)) - rects[de].bottom;
+  const page = scrolls === scrollPage(), scroll0 = scrolls.scrollTop;
+  const maximum = scrolls.scrollHeight - scrolls.clientHeight;  // medido antes: a linha que passa do pé faria a janela crescer
+  const rects = rows.map(r => r.getBoundingClientRect()), middles = rects.map(r => r.top + r.height / 2);
+  const upward = Math.min(...rects.map(r => r.top)) - rects[src].top, low = Math.max(...rects.map(r => r.bottom)) - rects[src].bottom;
   // o espaço que se abre é o da linha levada (com o vão), não o das outras: um nome de duas linhas encostava
-  const espaco = rects[de].height + Math.max(0, rects[1].top - rects[0].bottom);
+  const space = rects[src].height + Math.max(0, rects[1].top - rects[0].bottom);
   const y0 = ev.clientY;
-  let y = y0, alvo = de, raf = 0;
+  let y = y0, target = src, raf = 0;
   try { grip.setPointerCapture(ev.pointerId); } catch { /* sem captura */ }
-  linha.classList.add('arrastando');
-  linhas.forEach((r, i) => i !== de && r.classList.add('abrindo'));
+  row.classList.add('arrastando');
+  rows.forEach((r, i) => i !== src && r.classList.add('abrindo'));
   const pos = () => {
-    const d = y - y0 + rola.scrollTop - rola0;
-    linha.style.transform = `translateY(${presa ? Math.max(cima, Math.min(baixo, d)) : d}px)`;
-    alvo = linhas.filter((r, i) => i !== de && meios[i] < meios[de] + d).length;
-    linhas.forEach((r, i) => {
-      if (i === de) return;
-      const vai = de < alvo && i > de && i <= alvo ? -1 : alvo < de && i >= alvo && i < de ? 1 : 0;
-      r.style.transform = vai ? `translateY(${vai * espaco}px)` : '';
+    const d = y - y0 + scrolls.scrollTop - scroll0;
+    row.style.transform = `translateY(${stuck ? Math.max(upward, Math.min(low, d)) : d}px)`;
+    target = rows.filter((r, i) => i !== src && middles[i] < middles[src] + d).length;
+    rows.forEach((r, i) => {
+      if (i === src) return;
+      const goes = src < target && i > src && i <= target ? -1 : target < src && i >= target && i < src ? 1 : 0;
+      r.style.transform = goes ? `translateY(${goes * space}px)` : '';
     });
   };
-  const rolar = () => {
-    const c = pagina ? { top: 0, bottom: innerHeight } : rola.getBoundingClientRect(), fundo = pe ? Math.min(c.bottom, pe.getBoundingClientRect().top) : c.bottom;
-    const alto = c.top + borda, baixa = fundo - borda, falta = y < Math.min(y0, alto) ? y - alto : y > Math.max(y0, baixa) ? y - baixa : 0;
-    const vai = Math.max(0, Math.min(maximo, rola.scrollTop + Math.sign(falta) * Math.min(passo, Math.ceil(Math.abs(falta) / 6))));
-    if (falta && vai !== rola.scrollTop) { rola.scrollTop = vai; pos(); }
-    raf = requestAnimationFrame(rolar);
+  const scroll = () => {
+    const c = page ? { top: 0, bottom: innerHeight } : scrolls.getBoundingClientRect(), background = foot ? Math.min(c.bottom, foot.getBoundingClientRect().top) : c.bottom;
+    const topEdge = c.top + border, lowers = background - border, missing = y < Math.min(y0, topEdge) ? y - topEdge : y > Math.max(y0, lowers) ? y - lowers : 0;
+    const goes = Math.max(0, Math.min(maximum, scrolls.scrollTop + Math.sign(missing) * Math.min(step, Math.ceil(Math.abs(missing) / 6))));
+    if (missing && goes !== scrolls.scrollTop) { scrolls.scrollTop = goes; pos(); }
+    raf = requestAnimationFrame(scroll);
   };
-  raf = requestAnimationFrame(rolar);
-  const mover = e => { y = e.clientY; pos(); };
-  const soltar = () => {
+  raf = requestAnimationFrame(scroll);
+  const move = e => { y = e.clientY; pos(); };
+  const drop = () => {
     cancelAnimationFrame(raf);
-    grip.removeEventListener('pointermove', mover);
-    for (const t of FIM_ALCA) grip.removeEventListener(t, soltar);
-    linhas.forEach(r => { r.style.transform = ''; r.classList.remove('arrastando', 'abrindo'); });
-    fim(alvo !== de);
-    if (alvo !== de) soltou(de, alvo);
+    grip.removeEventListener('pointermove', move);
+    for (const t of END_HANDLE) grip.removeEventListener(t, drop);
+    rows.forEach(r => { r.style.transform = ''; r.classList.remove('arrastando', 'abrindo'); });
+    end(target !== src);
+    if (target !== src) dropped(src, target);
   };
-  grip.addEventListener('pointermove', mover);
-  for (const t of FIM_ALCA) grip.addEventListener(t, soltar);
+  grip.addEventListener('pointermove', move);
+  for (const t of END_HANDLE) grip.addEventListener(t, drop);
   return true;
 }
-export const linhasIrmas = (linha, qual) => (linha ? [...linha.parentElement.children].filter(x => x.matches(qual)) : []);
-export const aoPegarAlca = pegar => { for (const type of ['pointerdown', 'row-move']) document.addEventListener(type, ev => { const g = ev.target && ev.target.closest && ev.target.closest('.grip[data-arrasta]'); if (g) pegar(ev, g); }); };
+export const siblingRows = (row, which) => (row ? [...row.parentElement.children].filter(x => x.matches(which)) : []);
+export const onGrabHandle = getItem => { for (const type of ['pointerdown', 'row-move']) document.addEventListener(type, ev => { const g = ev.target && ev.target.closest && ev.target.closest('.grip[data-arrasta]'); if (g) getItem(ev, g); }); };

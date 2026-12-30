@@ -6,8 +6,8 @@ import { text, click, fire, labels, controls, render, fakeHass, hostOf } from ".
 import { PointsMixin, POINT_PICKS, stripMark, markOf } from "../frontend/src/screens/points.js";
 
 const Panel = hostOf(PointsMixin);
-const PLACAR = { ativo: true, participantes: ["Ana", "Beto"], periodo: "quinzena", versao: "1.37.2", eu: "Ana" };
-const pts = (over = {}) => ({ on: true, placar: PLACAR, points: { "todo.casa": { "lavar louca": 10, "tirar o lixo": 5 } }, espelho: { "todo.casa": { u9: { pontos: 30, tipo: "rotina" } } }, ...over });
+const SCOREBOARD = { ativo: true, participantes: ["Ana", "Beto"], periodo: "quinzena", versao: "1.37.2", eu: "Ana" };
+const pts = (over = {}) => ({ on: true, placar: SCOREBOARD, points: { "todo.casa": { "lavar louca": 10, "tirar o lixo": 5 } }, espelho: { "todo.casa": { u9: { pontos: 30, tipo: "rotina" } } }, ...over });
 const panel = (p = pts(), answers = {}) => {
   const x = new Panel(fakeHass(answers));
   x._pts = p;
@@ -34,7 +34,7 @@ describe("points: what a task is worth", () => {
   it("active only with points on and the scoreboard on", () => {
     assert.equal(panel()._ptsActive(), true);
     assert.equal(panel(pts({ on: false }))._ptsActive(), false);
-    assert.equal(panel(pts({ placar: { ...PLACAR, ativo: false } }))._ptsActive(), false);
+    assert.equal(panel(pts({ placar: { ...SCOREBOARD, ativo: false } }))._ptsActive(), false);
     assert.equal(panel(pts({ placar: null }))._ptsActive(), false);
     assert.equal(panel(null)._ptsActive(), false);
   });
@@ -49,7 +49,7 @@ describe("points: what a task is worth", () => {
     assert.deepEqual(panel()._mirrored("todo.casa", "u9"), { pontos: 30, tipo: "rotina" });
     assert.equal(panel()._mirrored("todo.casa", null), null);
     assert.equal(panel()._pointsOf("todo.casa", "qualquer", "u9"), 30);
-    assert.equal(panel(pts({ placar: { ...PLACAR, ativo: false } }))._pointsOf("todo.casa", "qualquer", "u9"), 0);
+    assert.equal(panel(pts({ placar: { ...SCOREBOARD, ativo: false } }))._pointsOf("todo.casa", "qualquer", "u9"), 0);
     assert.equal(panel()._pointsOf("todo.casa", "Lavar louça", "u1"), 10);
     assert.equal(panel(pts({ on: false }))._pointsOf("todo.casa", "Lavar louça"), 0);
   });
@@ -172,7 +172,7 @@ describe("points: on the screen", () => {
     assert.equal(text(panel()._renderPointsTag("todo.casa", { summary: "qualquer", uid: "u9" })), "+30");
     // Recompensas off, or the scoreboard of the CronologIA off: nothing on the row
     assert.equal(render(panel(pts({ on: false }))._renderPointsTag("todo.casa", { summary: "Tirar o lixo" })).html, "");
-    assert.equal(render(panel(pts({ placar: { ...PLACAR, ativo: false } }))._renderPointsTag("todo.casa", { summary: "qualquer", uid: "u9" })).html, "");
+    assert.equal(render(panel(pts({ placar: { ...SCOREBOARD, ativo: false } }))._renderPointsTag("todo.casa", { summary: "qualquer", uid: "u9" })).html, "");
   });
   it("the item sheet field: hidden for tasks of the CronologIA and with points off", () => {
     assert.equal(text(panel()._renderPointsField({ mirrored: true })), "");
@@ -201,12 +201,12 @@ describe("points: on the screen", () => {
     p._form = { points: 0 };
     click(p._renderPointsField(p._form), "Outro");
     assert.equal(p._form.points, 15);
-    const outro = controls(p._renderPointsField({ points: 7 })).find((c) => c.text === "Outro");
-    assert.match(outro.attrs, /class="pick on"/);
+    const other = controls(p._renderPointsField({ points: 7 })).find((c) => c.text === "Outro");
+    assert.match(other.attrs, /class="pick on"/);
   });
   it("2.127.0: with the points not reaching the scoreboard (placar off, integration off in the CronologIA, no CronologIA), no field", () => {
     // com o aviso «A integração com o ResolvIA está desligada no CronologIA»: os pontos não valem, então nem aparecem
-    for (const placar of [{ ...PLACAR, ativo: false }, { desligado: true }, null]) assert.equal(text(panel(pts({ placar }))._renderPointsField({ points: 5 })), "");
+    for (const scoreboard of [{ ...SCOREBOARD, ativo: false }, { desligado: true }, null]) assert.equal(text(panel(pts({ placar: scoreboard }))._renderPointsField({ points: 5 })), "");
   });
 });
 
@@ -221,14 +221,14 @@ describe("points: Mais › Configurações › Integrações › Recompensas", (
     assert.deepEqual(p.prefs, [{ points_on: true }]);
   });
   it("2.127.0: off, and the scoreboard can't take the points: the switch is locked, saying what to turn on first", () => {
-    const casos = [
+    const cases = [
       [{ desligado: true, versao: "1.30" }, /Ligue antes em CronologIA › Mais › Configurações › Integrações › Tarefas do ResolvIA\./],
-      [{ ...PLACAR, ativo: false }, /Ligue antes o placar em CronologIA › Recompensas\./],
+      [{ ...SCOREBOARD, ativo: false }, /Ligue antes o placar em CronologIA › Recompensas\./],
       [null, /Precisa do CronologIA no mesmo Home Assistant/],
     ];
-    for (const [placar, frase] of casos) {
-      const v = panel(pts({ on: false, placar }))._renderRewardsPanel();
-      assert.match(text(v), frase);
+    for (const [scoreboard, sentence] of cases) {
+      const v = panel(pts({ on: false, placar: scoreboard }))._renderRewardsPanel();
+      assert.match(text(v), sentence);
       assert.match(controls(v).find((c) => /Usar recompensas/.test(c.attrs || "") || c.text === "Usar recompensas").attrs, /disabled/);
     }
     // ligada, a chave continua solta (para desligar)
@@ -237,9 +237,9 @@ describe("points: Mais › Configurações › Integrações › Recompensas", (
   it("on: how many tasks are worth points, and the state of the scoreboard", () => {
     assert.match(text(panel()._renderRewardsPanel()), /2 itens valem pontos\. Conectado ao placar do CronologIA 1\.37\.2 Ana × Beto · fecha a cada 15 dias\. Para você, os pontos vão para Ana\./);
     assert.match(text(panel(pts({ points: {} }))._renderRewardsPanel()), /Abra um item e escolha “Pontos para quem concluir”\./);
-    assert.match(text(panel(pts({ points: { a: { x: 1 } }, placar: { ...PLACAR, eu: null, periodo: "?" } }))._renderRewardsPanel()), /1 item vale pontos\..*fecha toda semana\. Você não está no placar/);
+    assert.match(text(panel(pts({ points: { a: { x: 1 } }, placar: { ...SCOREBOARD, eu: null, periodo: "?" } }))._renderRewardsPanel()), /1 item vale pontos\..*fecha toda semana\. Você não está no placar/);
     // O Outro do O placar fecha (o CronologIA 1.219.0)
-    assert.match(text(panel(pts({ placar: { ...PLACAR, periodo: "outro", cada: "10 dias" } }))._renderRewardsPanel()), /Ana × Beto · fecha a cada 10 dias\. Para você/);
+    assert.match(text(panel(pts({ placar: { ...SCOREBOARD, periodo: "outro", cada: "10 dias" } }))._renderRewardsPanel()), /Ana × Beto · fecha a cada 10 dias\. Para você/);
     assert.match(text(panel(pts({ placar: null }))._renderRewardsPanel()), /CronologIA não encontrado/);
     assert.match(text(panel(pts({ placar: { desligado: true, versao: "1.30" } }))._renderRewardsPanel()), /Integração desligada no CronologIA 1\.30 Ligue em CronologIA › Mais › Configurações › Integrações › Tarefas do ResolvIA › Usar a integração/);
     assert.match(text(panel(pts({ placar: { ativo: false, versao: "" } }))._renderRewardsPanel()), /Placar desligado no CronologIA Ligue o placar/);

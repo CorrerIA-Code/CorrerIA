@@ -1,13 +1,13 @@
 // Todo o CSS do app, na ordem em que vale: primeiro o que é igual nos apps em Lit, depois o deste app.
 import { aboutStyles } from "../shared/about.js";
-import { acessoStyles } from "../shared/access.js";
-import { memoriaIaStyles } from "../shared/ai-memory.js";
-import { buscaStyles } from "../shared/search.js";
-import { guardaStyles } from "../shared/unsaved-changes.js";
-import { dadosAvisoStyles } from "../shared/data-notice.js";
-import { comecoStyles } from "../shared/first-steps.js";
-import { cronoStyles } from "../core/cronologia-tasks.js";
-import { comoSeFazStyles } from "../shared/how-to.js";
+import { accessStyles } from "../shared/access.js";
+import { aiMemoryStyles } from "../shared/ai-memory.js";
+import { searchStyles } from "../shared/search.js";
+import { storeStyles } from "../shared/unsaved-changes.js";
+import { noticeDataStyles } from "../shared/data-notice.js";
+import { beginningStyles } from "../shared/first-steps.js";
+import { chronoStyles } from "../core/cronologia-tasks.js";
+import { howToStyles } from "../shared/how-to.js";
 import { usageStyles } from "../shared/usage-panel.js";
 import { equipPickerStyles } from "../shared/equip-picker.js";
 import { lookStyles } from "../shared/look.js";
@@ -15,7 +15,7 @@ import { unsafeCSS } from "../../vendor/lit-all.min.js";
 import { chartStyles } from "../screens/charts.js";
 import { chatStyles } from "../shared/chat.js";
 import { calendarStyles } from "../shared/calendar.js";
-import { estilosMarca } from "../shared/date-in-name.js";
+import { brandStyles } from "../shared/date-in-name.js";
 import { tonesStyles } from "../shared/styles/tones.js";
 import { baseStyles } from "../shared/styles/base.js";
 import { shellStyles } from "../shared/styles/shell.js";
@@ -59,13 +59,13 @@ export const appStyles = [
   unsafeCSS(chatStyles),
   unsafeCSS(chartStyles),
   unsafeCSS(calendarStyles),
-  unsafeCSS(estilosMarca({ cor: "var(--rv-accent-soft)", fundo: "var(--rv-bg)", canto: "var(--rv-r-ctl)" })),
-  unsafeCSS(memoriaIaStyles),
-  unsafeCSS(acessoStyles),
-  unsafeCSS(buscaStyles),
-  unsafeCSS(guardaStyles),
-  unsafeCSS(dadosAvisoStyles),
-  unsafeCSS(comecoStyles),
-  unsafeCSS(cronoStyles),
-  unsafeCSS(comoSeFazStyles),
+  unsafeCSS(brandStyles({ cor: "var(--rv-accent-soft)", fundo: "var(--rv-bg)", canto: "var(--rv-r-ctl)" })),
+  unsafeCSS(aiMemoryStyles),
+  unsafeCSS(accessStyles),
+  unsafeCSS(searchStyles),
+  unsafeCSS(storeStyles),
+  unsafeCSS(noticeDataStyles),
+  unsafeCSS(beginningStyles),
+  unsafeCSS(chronoStyles),
+  unsafeCSS(howToStyles),
 ];

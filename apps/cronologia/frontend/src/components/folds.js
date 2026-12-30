@@ -34,7 +34,7 @@ const svgNode = (name, cls) => {
 const FOLD_KEY = "cronologia-fechadas";
 const FIELD_KEY = "cronologia-campos";
 // O campo que mudou de nome (a chave dele, pela fieldKeyOf) continua fechado em quem o fechou
-const CAMPO_ERA = { Repetir: "Repete", "Frequência": "Repete", Nota: "Observaçõe", "Observação": "Observaçõe", Quando: "Começa", Data: "Começa" };
+const FIELD_WAS = { Repetir: "Repete", "Frequência": "Repete", Nota: "Observaçõe", "Observação": "Observaçõe", Quando: "Começa", Data: "Começa" };
 const keptSet = (key) => {
   try {
     return new Set(JSON.parse(localStorage.getItem(key) || "[]"));
@@ -71,7 +71,7 @@ export const FoldsMixin = (Base) => class extends Base {
     const root = this.renderRoot;
     if (!root || !root.querySelectorAll) return;
     this._fechadas = this._fechadas || keptSet(FOLD_KEY);
-    this._camposFechados = this._camposFechados || new Set([...keptSet(FIELD_KEY)].map((k) => CAMPO_ERA[k] || k));
+    this._camposFechados = this._camposFechados || new Set([...keptSet(FIELD_KEY)].map((k) => FIELD_WAS[k] || k));
     for (const card of root.querySelectorAll(".panel")) {
       // Os cartões do Relatório ficam sempre abertos, sem a seta
       if (card.closest(".relatorio-tela")) continue;
@@ -126,11 +126,11 @@ export const FoldsMixin = (Base) => class extends Base {
       this._segura = { el, y0: el.getBoundingClientRect().top, ate: performance.now() + 1000 };
       this._seguraLote = true;
       queueMicrotask(() => (this._seguraLote = false));
-      // No fim do 1 s, solta o título e tira a folga que sobrou (o _aparaFolga espera o título ser solto)
+      // No fim do 1 s, solta o título e tira a folga que sobrou (o _trimSlack espera o título ser solto)
       clearTimeout(this._soltaT);
-      this._soltaT = setTimeout(() => this._semPular(), 1050);
+      this._soltaT = setTimeout(() => this._noSkip(), 1050);
     }
     this._applyFolds();
-    this._mosaicoDepois(); // Um cartão fechado ou aberto muda o mosaico
+    this._mosaicAfter(); // Um cartão fechado ou aberto muda o mosaico
   }
 };

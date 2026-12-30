@@ -141,15 +141,15 @@ function house(app, { items = new Map([["todo.casa", [item("Trocar filtro", "202
       return {};
     },
   };
-  const da = new DueAlert({ ha, store, lists, items, log: { info() {}, warn() {} } });
-  return { da, calls, sent, ha, notes: () => calls.filter((c) => c.domain === "notify") };
+  const ofIt = new DueAlert({ ha, store, lists, items, log: { info() {}, warn() {} } });
+  return { da: ofIt, calls, sent, ha, notes: () => calls.filter((c) => c.domain === "notify") };
 }
 const at = (h, m) => new Date(2026, 10, 6, h, m);
 
 describe("DueAlert", () => {
   it("recipients: each person of Home Assistant with the phones tied to them there (only the mobile apps)", async () => {
-    const { da } = house({});
-    assert.deepEqual(await da.recipients(), [
+    const { da: ofIt } = house({});
+    assert.deepEqual(await ofIt.recipients(), [
       { id: "person.ana", name: "Ana", user_id: "u-ana", phones: ["mobile_app_celular_da_ana"] },
       { id: "person.beto", name: "Beto", user_id: "u-beto", phones: ["mobile_app_celular_do_beto", "mobile_app_tablet"] },
       { id: "person.cida", name: "Cida", user_id: "u-cida", phones: [] },
@@ -157,26 +157,26 @@ describe("DueAlert", () => {
   });
 
   it("at the time (up to 2 h after), once a day, to every person with a phone (the list is everyone's)", async () => {
-    const { da, notes, sent } = house({ due_alert: true, due_alert_time: "08:00" });
-    assert.equal(await da.tick(at(7, 59)), false, "before the time");
-    assert.equal(await da.tick(at(10, 1)), false, "more than 2 h after");
+    const { da: ofIt, notes, sent } = house({ due_alert: true, due_alert_time: "08:00" });
+    assert.equal(await ofIt.tick(at(7, 59)), false, "before the time");
+    assert.equal(await ofIt.tick(at(10, 1)), false, "more than 2 h after");
     assert.equal(notes().length, 0);
-    assert.equal(await da.tick(at(8, 0)), true);
+    assert.equal(await ofIt.tick(at(8, 0)), true);
     assert.deepEqual(notes().map((n) => n.service).sort(), ["mobile_app_celular_da_ana", "mobile_app_celular_do_beto", "mobile_app_tablet"], "every phone of each person; not a phone of nobody");
     assert.equal(notes()[0].service_data.title, "ResolvIA · 📅 Vence hoje", "the name of the app first, as in every app of the family");
     assert.equal(notes()[0].service_data.data.notification_icon, "mdi:checkbox-marked-circle-outline", "the icon of the app");
     assert.equal(notes()[0].service_data.message, "• Trocar filtro");
     assert.equal(notes()[0].service_data.data.tag, "resolvia-prazos");
     assert.equal(sent.prazos, ymd(at(8, 0)));
-    assert.equal(await da.tick(at(8, 1)), false, "once a day");
+    assert.equal(await ofIt.tick(at(8, 1)), false, "once a day");
     assert.equal(notes().length, 3);
   });
 
   it("2.54.0: Quem recebe: only the persons chosen get it; Testar still goes to mine", async () => {
-    const { da, notes } = house({ due_alert: true, due_alert_people: ["person.ana"] });
-    assert.equal(await da.tick(at(8, 0)), true);
+    const { da: ofIt, notes } = house({ due_alert: true, due_alert_people: ["person.ana"] });
+    assert.equal(await ofIt.tick(at(8, 0)), true);
     assert.deepEqual(notes().map((n) => n.service), ["mobile_app_celular_da_ana"], "only Ana's phone");
-    assert.deepEqual(await da.test("u-beto", at(20, 0)), { sent: 2, today: 1, soon: 0 }, "Beto tests on his phones even when not chosen");
+    assert.deepEqual(await ofIt.test("u-beto", at(20, 0)), { sent: 2, today: 1, soon: 0 }, "Beto tests on his phones even when not chosen");
     const nobody = house({ due_alert: true, due_alert_people: [] });
     assert.equal(await nobody.da.tick(at(8, 0)), false);
     assert.equal(nobody.notes().length, 0, "nobody chosen: nothing goes");
@@ -195,13 +195,13 @@ describe("DueAlert", () => {
   });
 
   it("Testar: on the phones of the one using the app; nothing due: says so; not a person or no phone: says why", async () => {
-    const { da, notes } = house({});
-    assert.deepEqual(await da.test("u-beto", at(20, 0)), { sent: 2, today: 1, soon: 0 });
+    const { da: ofIt, notes } = house({});
+    assert.deepEqual(await ofIt.test("u-beto", at(20, 0)), { sent: 2, today: 1, soon: 0 });
     assert.deepEqual(notes().map((n) => n.service), ["mobile_app_celular_do_beto", "mobile_app_tablet"]);
     assert.equal(notes().at(-1).service_data.data.tag, "resolvia-prazos-teste");
-    await assert.rejects(da.test(null), /não está ligada a uma pessoa/);
-    await assert.rejects(da.test("u-visita"), /não está ligada a uma pessoa/);
-    await assert.rejects(da.test("u-cida"), /Nenhum celular ligado a você/);
+    await assert.rejects(ofIt.test(null), /não está ligada a uma pessoa/);
+    await assert.rejects(ofIt.test("u-visita"), /não está ligada a uma pessoa/);
+    await assert.rejects(ofIt.test("u-cida"), /Nenhum celular ligado a você/);
     const broken = house({}, { fail: "mobile_app_celular_da_ana" });
     await assert.rejects(broken.da.test("u-ana"), /não chegou/);
     const none = house({}, { items: new Map() });
@@ -233,15 +233,15 @@ describe("De quem é (2.42.0): the alert of a list with an owner goes only to th
 
   it("tick and Testar: each person gets their lists and everyone's; a phone of two people gets both", async () => {
     const duda = { entity_id: "person.duda", attributes: { friendly_name: "Duda", user_id: "u-duda", device_trackers: ["device_tracker.celular_da_ana"] } };
-    const { da, notes } = house({ due_alert: true }, { lists, items, states: [...HOUSE, duda] });
-    assert.equal(await da.tick(new Date(2026, 10, 6, 8, 0)), true);
+    const { da: ofIt, notes } = house({ due_alert: true }, { lists, items, states: [...HOUSE, duda] });
+    assert.equal(await ofIt.tick(new Date(2026, 10, 6, 8, 0)), true);
     const by = Object.fromEntries(notes().map((c) => [c.service, c.service_data.message]));
     assert.deepEqual(by, {
       mobile_app_celular_da_ana: "• Dentista\n• Lixo\nE 1 atrasado.",
       mobile_app_celular_do_beto: "• Lixo\n• Revisão do carro",
       mobile_app_tablet: "• Lixo\n• Revisão do carro",
     }, "Ana and Duda share the phone: one alert, with what is theirs");
-    assert.deepEqual(await da.test("u-beto", new Date(2026, 10, 6, 20, 0)), { sent: 2, today: 2, soon: 0 });
+    assert.deepEqual(await ofIt.test("u-beto", new Date(2026, 10, 6, 20, 0)), { sent: 2, today: 2, soon: 0 });
     assert.match(notes().at(-1).service_data.message, /Revisão do carro/);
   });
 

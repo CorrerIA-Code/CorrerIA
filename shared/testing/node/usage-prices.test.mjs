@@ -28,12 +28,12 @@ describe("Uso da IA: o mês dos preços do CorrerIA", () => {
 
   it("a tela: os quadros do custo sem a nota embaixo, com o mês ou sem ele", () => {
     const u = { hoje: { chamadas: 1, custo_usd: 0.5 }, semana: { chamadas: 1, custo_usd: 0.5 }, mes: { chamadas: 1, custo_usd: 0.5, precos_de: "2026-11" }, dias: [], ultimas: [] };
-    const com = text(usagePanel({ u, head: "" }));
-    assert.match(com, /Custo pelo CorrerIA Hoje US\$ 0,50 7 dias US\$ 0,50 Este mês US\$ 0,50/, "o custo continua");
-    assert.doesNotMatch(com, /estima o custo|preços de|deste mês\./, "sem a nota");
-    const sem = text(usagePanel({ u: { ...u, mes: { chamadas: 1, custo_usd: 0.5 } }, head: "" }));
-    assert.doesNotMatch(sem, /estima o custo/, "sem o mês, também sem a nota");
-    const nada = text(usagePanel({ u: { ...u, mes: { chamadas: 1, custo_usd: 0 } }, head: "" }));
-    assert.doesNotMatch(nada, /Custo pelo CorrerIA|estima o custo/, "sem custo, sem os quadros");
+    const with_ = text(usagePanel({ u, head: "" }));
+    assert.match(with_, /Custo pelo CorrerIA Hoje US\$ 0,50 7 dias US\$ 0,50 Este mês US\$ 0,50/, "o custo continua");
+    assert.doesNotMatch(with_, /estima o custo|preços de|deste mês\./, "sem a nota");
+    const without = text(usagePanel({ u: { ...u, mes: { chamadas: 1, custo_usd: 0.5 } }, head: "" }));
+    assert.doesNotMatch(without, /estima o custo/, "sem o mês, também sem a nota");
+    const nothingVal = text(usagePanel({ u: { ...u, mes: { chamadas: 1, custo_usd: 0 } }, head: "" }));
+    assert.doesNotMatch(nothingVal, /Custo pelo CorrerIA|estima o custo/, "sem custo, sem os quadros");
   });
 });

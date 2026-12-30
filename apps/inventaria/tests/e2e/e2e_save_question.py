@@ -6,7 +6,7 @@ from e2e_lib import SIZES, main
 SIZES.setdefault("cel390", (390, 844, True))
 
 
-async def pergunta(pg):
+async def question(pg):
     await pg.wait_for_selector("dialog.sair [data-r]", timeout=4000)
     return " ".join((await pg.text_content("dialog.sair h2")).split())
 
@@ -22,7 +22,7 @@ async def body(r, p):
     await pg.wait_for_selector("#f-name")
     await pg.fill("#f-name", "Quadro da sala da Ana")
     await pg.keyboard.press("Escape")
-    r.eq(await pergunta(pg), "Salvar as mudanças?", "Esc com o nome mudado: a pergunta")
+    r.eq(await question(pg), "Salvar as mudanças?", "Esc com o nome mudado: a pergunta")
     await pg.click('dialog.sair [data-r="salvar"]')
     await pg.wait_for_selector("#f-name", state="detached", timeout=6000)
     r.eq(r.item_named("Quadro da sala da Ana") and r.item_named("Quadro da sala da Ana")["id"], "sal-005", "Salvar grava o nome novo e fecha o Editar item")
@@ -31,17 +31,17 @@ async def body(r, p):
     await r.open(pg, "#/i/sal-006", "dialog.sheet h1")
     await pg.click('dialog.sheet [data-act="item-edit"].primary')
     await pg.wait_for_selector("#f-name")
-    antes = r.data()["rev"] if "rev" in r.data() else None
+    before = r.data()["rev"] if "rev" in r.data() else None
     await pg.fill("#f-name", "Tapete que não fica")
     await pg.go_back()
-    r.eq(await pergunta(pg), "Salvar as mudanças?", "o Voltar com o nome mudado: a pergunta")
+    r.eq(await question(pg), "Salvar as mudanças?", "o Voltar com o nome mudado: a pergunta")
     await pg.go_back()
     await pg.wait_for_selector("#f-name", state="detached", timeout=4000)
     r.check(await pg.locator("dialog.sair").count() == 0, "o Voltar de novo fecha a pergunta e a janela")
     r.check(r.item_named("Tapete que não fica") is None and r.item_named("Tapete listrado") is not None, "sem salvar: o nome continua o de antes")
     r.check(await pg.locator("dialog.sheet h1").count() == 1, "a ficha continua aberta embaixo (o Voltar fechou só o Editar item)")
-    if antes is not None:
-        r.eq(r.data()["rev"], antes, "nada foi gravado")
+    if before is not None:
+        r.eq(r.data()["rev"], before, "nada foi gravado")
 
     # -- Pôr à venda: o preço mudado, o X, Salvar
     await r.open(pg, "#/i/sal-008", "dialog.sheet h1")
@@ -49,7 +49,7 @@ async def body(r, p):
     await pg.wait_for_selector("#vp-preco")
     await pg.fill("#vp-preco", "390")
     await pg.click("dialog.modal .dlg-h [data-x]")
-    r.eq(await pergunta(pg), "Salvar as mudanças?", "o X com o preço mudado: a pergunta")
+    r.eq(await question(pg), "Salvar as mudanças?", "o X com o preço mudado: a pergunta")
     await pg.click('dialog.sair [data-r="salvar"]')
     await pg.wait_for_selector("#vp-preco", state="detached", timeout=6000)
     r.eq((r.item_named("Rack de madeira com três portas").get("sale") or {}).get("price"), 390, "Salvar põe à venda com o preço escrito")
@@ -73,7 +73,7 @@ async def body(r, p):
     # O Vendido também pergunta; Descartar fecha sem vender
     await pg.fill("#vd-valor", "390")
     await pg.click("dialog.modal .dlg-h [data-x]")
-    r.eq(await pergunta(pg), "Salvar as mudanças?", "o X do Vendido com o valor mudado: a pergunta")
+    r.eq(await question(pg), "Salvar as mudanças?", "o X do Vendido com o valor mudado: a pergunta")
     await pg.click('dialog.sair [data-r="descartar"]')
     await pg.wait_for_selector("#vd-valor", state="detached", timeout=4000)
     r.eq(r.data().get("sold") or [], [], "Descartar não vende")
@@ -87,13 +87,13 @@ async def body(r, p):
 
     # -- 1.226.4: o Novo cômodo pergunta; com ele vazio, ou logo depois do Adicionar e abrir outro, fecha direto
     await r.open(pg, "#/comodos", "#view")
-    novo = "() => window.INV_T ? window.INV_T.openRoomNew() : document.querySelector('[data-act=\"room-new\"]').click()"
-    await pg.evaluate(novo)
+    new_item = "() => window.INV_T ? window.INV_T.openRoomNew() : document.querySelector('[data-act=\"room-new\"]').click()"
+    await pg.evaluate(new_item)
     await pg.wait_for_selector("#rn-name")
     await pg.click("dialog.modal .dlg-h [data-x]")
     await pg.wait_for_selector("#rn-name", state="detached", timeout=4000)
     r.eq(await pg.locator("dialog.sair").count(), 0, "o Novo cômodo vazio fecha sem perguntar")
-    await pg.evaluate(novo)
+    await pg.evaluate(new_item)
     await pg.wait_for_selector("#rn-name")
     await pg.fill("#rn-name", "Varanda Exemplo")
     await pg.click("dialog.modal [data-outro]")
@@ -101,15 +101,15 @@ async def body(r, p):
     await pg.click("dialog.modal .dlg-h [data-x]")
     await pg.wait_for_selector("#rn-name", state="detached", timeout=4000)
     r.eq(await pg.locator("dialog.sair").count(), 0, "depois do Adicionar e abrir outro, a janela limpa fecha sem perguntar")
-    await pg.evaluate(novo)
+    await pg.evaluate(new_item)
     await pg.wait_for_selector("#rn-name")
     await pg.fill("#rn-name", "Sótão Exemplo")
     await pg.click("dialog.modal .dlg-h [data-x]")
-    r.eq(await pergunta(pg), "Salvar as mudanças?", "o X do Novo cômodo com o nome escrito: a pergunta")
+    r.eq(await question(pg), "Salvar as mudanças?", "o X do Novo cômodo com o nome escrito: a pergunta")
     await pg.click('dialog.sair [data-r="salvar"]')
     await pg.wait_for_selector("#rn-name", state="detached", timeout=6000)
-    nomes = [x["name"] for x in r.data()["rooms"]]
-    r.eq([n in nomes for n in ("Varanda Exemplo", "Sótão Exemplo")], [True, True], "Salvar cria o cômodo")
+    names = [x["name"] for x in r.data()["rooms"]]
+    r.eq([n in names for n in ("Varanda Exemplo", "Sótão Exemplo")], [True, True], "Salvar cria o cômodo")
     await b.close()
 
 

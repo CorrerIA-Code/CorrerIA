@@ -8,12 +8,12 @@ from e2e_lib import INV_FAKE, main
 async def body(r, p):
     r.start(search=False)
     r.api("PUT", "api/settings", {"consumiveis": True, "garantia": True})
-    bens = r.api("POST", "api/rooms", {"kind": "bens"})["room"]["id"]
-    ids = {n: r.api("POST", "api/items", {"room": bens, "name": f"{n} Exemplo", "cat": c, "value": v})["item"]["id"]
+    assets = r.api("POST", "api/rooms", {"kind": "bens"})["room"]["id"]
+    ids = {n: r.api("POST", "api/items", {"room": assets, "name": f"{n} Exemplo", "cat": c, "value": v})["item"]["id"]
            for n, c, v in (("Carro", "veiculos", 50000), ("Moto", "veiculos", 9000), ("Terreno", "imoveis", 80000), ("Barco", "outros", 100))}
     b = await r.browser(p)
-    ctx, pg = await r.page(b, "pc", "dark", sem_csp=True)
-    await r.por_dentro(pg, "#/", "#view")
+    ctx, pg = await r.page(b, "pc", "dark", without_csp=True)
+    await r.on_the_inside(pg, "#/", "#view")
     r.check(await pg.evaluate(INV_FAKE), "a API trocada por dentro")
 
     async def js(expr, arg=None):
@@ -48,7 +48,7 @@ async def body(r, p):
         its[0].lentTo = 'Beto'; T.renderView(false); res.push(/Emprestados/.test(tela())); delete its[0].lentTo; await vai('#/c/nao-ha/conferir'); res.push(/Cômodo não encontrado/.test(tela()));
         // as marcas guardadas no aparelho: as de mais de um dia não entram; o cômodo que não existe é esquecido
         T.LS.set('conferir-fila', { cozinha: { em: Date.now() - 2 * 864e5, marcas: { 'coz-001': 'aqui' } }, sumiu: { em: Date.now(), marcas: { a: 'aqui' } }, quarto: { em: Date.now(), nova: false, marcas: { 'qua-001': 'aqui' } }, lavanderia: { em: Date.now(), marcas: {} } });
-        limpaAviso(); T.confVolta(); res.push(ultimo()); await ate(() => (T.D.roomById.get('quarto').conf || {}).aqui); res.push(T.D.roomById.get('quarto').conf.aqui, T.LS.get('conferir-fila', {}).cozinha || null);
+        limpaAviso(); T.confReturn(); res.push(ultimo()); await ate(() => (T.D.roomById.get('quarto').conf || {}).aqui); res.push(T.D.roomById.get('quarto').conf.aqui, T.LS.get('conferir-fila', {}).cozinha || null);
         // terminada noutro aparelho: a tela mostra o fim
         await vai('#/c/quarto/conferir'); F('POST', '/conferir$', () => ({ rev: T.S.rev + 5, room: { conf: { fim: '2026-03-02', n: 1, nao: [] } } })); const rev = T.S.rev; await toca('[data-act="conf-marca"][data-id="qua-002"][data-v="aqui"]', 100); res.push(tx('#conf-fim .lead'), T.S.rev === rev); Flimpa();
         T.D.roomById.get('quarto').conf = { fim: '2026-03-02', n: 0, nao: [] }; T.renderView(false); res.push(tx('#conf-fim .lead')); await T.loadData(); return res"""),
@@ -58,46 +58,46 @@ async def body(r, p):
     # -- o cômodo e as zonas
     r.eq(await js("""const res = []; T.S.settings.zones = true; await vai('#/c/lavanderia'); res.push(/3 zonas/.test(tela())); const its = T.D.byRoom.get('lavanderia'), z = its.map((i) => i.zone); its.forEach((i) => { i.zone = 'Canto'; }); T.renderView(false); res.push(/1 zona(?!s)/.test(tela())); its.forEach((i, k) => { i.zone = z[k]; });
         const c = its[0].cat; its[0].cat = 'nao-existe'; T.LS.set('comodo-agrupar', 'cat'); T.renderView(false); res.push([...document.querySelectorAll('#zones .zone')].some((x) => /Outros/.test(x.textContent))); its[0].cat = c;
-        T.SEL = new Set(['lav-001', 'sumiu']); T.SEL_TELA = 'room'; T.SEL_ROOM = 'lavanderia'; T.renderView(false); res.push([...T.SEL]); T.SEL = null; T.S.settings.zones = false; const casa = T.D.houseTotal; await vai('#/c/lavanderia?zona=' + encodeURIComponent('Máquina')); res.push(tx('#view h1')); return res"""),
+        T.SEL = new Set(['lav-001', 'sumiu']); T.SEL_SCREEN = 'room'; T.SEL_ROOM = 'lavanderia'; T.renderView(false); res.push([...T.SEL]); T.SEL = null; T.S.settings.zones = false; const casa = T.D.houseTotal; await vai('#/c/lavanderia?zona=' + encodeURIComponent('Máquina')); res.push(tx('#view h1')); return res"""),
          [True, True, True, ["lav-001"], "Máquina"], "o cômodo: uma zona, a categoria que não existe e o selecionado que sumiu")
 
     # -- Mais › Bens
-    r.eq(await js("""const res = []; const g = { Carro: T.diaMais(200), Moto: T.diaMais(-3), Terreno: '', Barco: T.diaMais(20) }; Object.entries(g).forEach(([n, d]) => { IT(n).warranty = d; }); T.LS.set('bens-agrupar', 'garantia'); await vai('#/bens'); const gr = () => [...document.querySelectorAll('#view .bens .zone')].map((z) => z.textContent.replace(/\\s+/g, ' ').trim().slice(0, 30));
-        res.push(document.querySelectorAll('#view .bens .zone').length, !!document.querySelector('#view .bens .zone.acabou')); IT('Moto').warranty = T.diaMais(300); T.renderView(false); res.push([...document.querySelectorAll('#view .bens .irow .nm')].map((x) => x.textContent));
+    r.eq(await js("""const res = []; const g = { Carro: T.dayPlus(200), Moto: T.dayPlus(-3), Terreno: '', Barco: T.dayPlus(20) }; Object.entries(g).forEach(([n, d]) => { IT(n).warranty = d; }); T.LS.set('bens-agrupar', 'garantia'); await vai('#/bens'); const gr = () => [...document.querySelectorAll('#view .bens .zone')].map((z) => z.textContent.replace(/\\s+/g, ' ').trim().slice(0, 30));
+        res.push(document.querySelectorAll('#view .bens .zone').length, !!document.querySelector('#view .bens .zone.acabou')); IT('Moto').warranty = T.dayPlus(300); T.renderView(false); res.push([...document.querySelectorAll('#view .bens .irow .nm')].map((x) => x.textContent));
         T.LS.set('bens-agrupar', ''); T.renderView(false); res.push(document.querySelectorAll('#view .bens .zone').length); T.LS.set('bens-agrupar', 'nao-ha'); T.renderView(false); res.push(document.querySelectorAll('#view .bens .zone').length);
-        T.SEL = new Set([ID.Carro, 'sumiu']); T.SEL_TELA = 'bens'; T.renderView(false); res.push([...T.SEL].length); T.SEL = null; T.renderView(false); T.LS.set('bens-agrupar', 'tipo'); return res"""),
+        T.SEL = new Set([ID.Carro, 'sumiu']); T.SEL_SCREEN = 'bens'; T.renderView(false); res.push([...T.SEL].length); T.SEL = null; T.renderView(false); T.LS.set('bens-agrupar', 'tipo'); return res"""),
          [4, True, ["Barco Exemplo", "Carro Exemplo", "Moto Exemplo", "Terreno Exemplo"], 1, 3, 1], "Bens: pela garantia, sem grupo e o selecionado que sumiu")
 
     # -- a garantia do cartão, na ficha
-    r.eq(await js("""const res = []; T.S.settings.garantia_cartao = true; T.S.settings.anexos = true; const it = { ...IT('sal-009'), warranty: T.diaMais(30), card: { id: 'c1', nome: 'Cartão Exemplo', ate: T.diaMais(395) } }; const html = (x) => { const d = document.createElement('div'); T.desenhar(T.cartaoHtml(x), d); return d; };
+    r.eq(await js("""const res = []; T.S.settings.garantia_cartao = true; T.S.settings.anexos = true; const it = { ...IT('sal-009'), warranty: T.dayPlus(30), card: { id: 'c1', nome: 'Cartão Exemplo', ate: T.dayPlus(395) } }; const html = (x) => { const d = document.createElement('div'); T.draw(T.cardHtml(x), d); return d; };
         res.push(html(it).querySelectorAll('[data-act="cartao-doc"]').length, /Emita o bilhete/.test(html(it).textContent), html({ ...it, anexos: [{ file: 'a', nome: 'Fatura do cartão.pdf' }, { file: 'b' }] }).querySelectorAll('[data-act="anexo-baixar"]').length);
-        T.S.settings.anexos = false; res.push(html(it).querySelectorAll('.car-docs').length); res.push(html({ ...it, card: { ...it.card, ate: T.diaMais(-1) } }).children.length, /acabou em/.test(html({ ...it, warranty: T.diaMais(-5) }).textContent));
+        T.S.settings.anexos = false; res.push(html(it).querySelectorAll('.car-docs').length); res.push(html({ ...it, card: { ...it.card, ate: T.dayPlus(-1) } }).children.length, /acabou em/.test(html({ ...it, warranty: T.dayPlus(-5) }).textContent));
         // Já emiti o bilhete: sem rede, e com o Desfazer
-        const x = IT('sal-009'); x.card = { id: 'c1' }; F('PUT', '^api/items/', { __erro: 'Sem rede.' }); await T.marcarBilhete(x); res.push(ultimo()); let foi = []; F('PUT', '^api/items/', (b) => { foi.push(b.card.bilhete); return { rev: T.S.rev, item: { ...x, card: b.card } }; }); await T.marcarBilhete(IT('sal-009')); await aviso('Bilhete emitido'); await acao(); await T.marcarBilhete({ ...x, card: { id: 'c1', bilhete: true } }); res.push(foi, ultimo()); Flimpa();
-        res.push(T.cartoesDe({ card: { id: 'velho' } }).length, T.mesesTxt(12), T.mesesTxt(18), T.mesesTxt(1)); T.S.settings.garantia_cartao = false; await T.loadData(); return res"""),
+        const x = IT('sal-009'); x.card = { id: 'c1' }; F('PUT', '^api/items/', { __erro: 'Sem rede.' }); await T.markTicket(x); res.push(ultimo()); let foi = []; F('PUT', '^api/items/', (b) => { foi.push(b.card.bilhete); return { rev: T.S.rev, item: { ...x, card: b.card } }; }); await T.markTicket(IT('sal-009')); await aviso('Bilhete emitido'); await acao(); await T.markTicket({ ...x, card: { id: 'c1', bilhete: true } }); res.push(foi, ultimo()); Flimpa();
+        res.push(T.cardsOf({ card: { id: 'velho' } }).length, T.monthsTxt(12), T.monthsTxt(18), T.monthsTxt(1)); T.S.settings.garantia_cartao = false; await T.loadData(); return res"""),
          [3, True, 1, 0, 0, True, "Sem rede.", [True, "", False], "Bilhete desmarcado", 1, "1 ano", "18 meses", "1 mês"], "a garantia do cartão: o bilhete, os documentos e o cartão que saiu do GerencIA")
 
     # -- o Agora: os cartões que chegam depois, no lugar deles
     r.eq(await js("""const res = []; const soCasa = () => [...document.querySelectorAll('#view section[id^="home-"]')].map((s) => s.id.slice(5)); for (const i of T.D.pat) delete i.warranty; await vai('#/'); res.push(soCasa().includes('garantias'));
-        IT('sal-009').warranty = T.diaMais(1); T.pintaAgora(); res.push(soCasa().includes('garantias')); IT('sal-007').warranty = T.diaMais(1); T.pintaAgora(); res.push([...document.querySelectorAll('#home-garantias .nm')].map((x) => x.textContent));
-        delete IT('sal-009').warranty; delete IT('sal-007').warranty; T.pintaAgora(); res.push(soCasa().includes('garantias'));
+        IT('sal-009').warranty = T.dayPlus(1); T.renderNow(); res.push(soCasa().includes('garantias')); IT('sal-007').warranty = T.dayPlus(1); T.renderNow(); res.push([...document.querySelectorAll('#home-garantias .nm')].map((x) => x.textContent));
+        delete IT('sal-009').warranty; delete IT('sal-007').warranty; T.renderNow(); res.push(soCasa().includes('garantias'));
         // a novidade de um item: a linha sai quando alguém abre
-        T.S.novas = [{ id: 'sal-009', nome: 'Soundbar', tipo: 'item', itens: ['sal-009'], n: 1 }, { id: 'app.exemplo', tipo: 'app', nome: 'App Exemplo' }]; T.novaLida({ item: 'nao-ha' }); res.push(T.S.novas.length); T.S.settings.news_apps = true; T.abrirNova('app.exemplo'); await dorme(80); res.push(tx('h2', topo())); await clica('[data-x]', 200); T.novaLida({ item: 'sal-009' }); T.novaLida({ pacote: 'app.exemplo' }); res.push(T.S.novas.length);
+        T.S.novas = [{ id: 'sal-009', nome: 'Soundbar', tipo: 'item', itens: ['sal-009'], n: 1 }, { id: 'app.exemplo', tipo: 'app', nome: 'App Exemplo' }]; T.newRead({ item: 'nao-ha' }); res.push(T.S.novas.length); T.S.settings.news_apps = true; T.openNew('app.exemplo'); await dorme(80); res.push(tx('h2', topo())); await clica('[data-x]', 200); T.newRead({ item: 'sal-009' }); T.newRead({ pacote: 'app.exemplo' }); res.push(T.S.novas.length);
         // as notas por lançar: dispensar, desfazer e o erro
-        F('POST', 'nfce/dispensar$', { __erro: 'Sem rede.' }); await T.dispensarNota('n1'); res.push(ultimo()); F('POST', 'nfce/dispensar$', { pendentes: [] }); T.S.notas = [{ chave: 'n1', emitente: 'Mercado Exemplo' }]; await T.dispensarNota('n1'); res.push(ultimo()); await acao(); await T.dispensarNota('n2'); res.push(ultimo()); Flimpa();
+        F('POST', 'nfce/dispensar$', { __erro: 'Sem rede.' }); await T.dismissNote('n1'); res.push(ultimo()); F('POST', 'nfce/dispensar$', { pendentes: [] }); T.S.notas = [{ chave: 'n1', emitente: 'Mercado Exemplo' }]; await T.dismissNote('n1'); res.push(ultimo()); await acao(); await T.dismissNote('n2'); res.push(ultimo()); Flimpa();
         // todos os cartões escondidos
-        res.push(/Todos os cartões estão escondidos/.test(toMarkup(T.cartoesAgora({}))), T.cartoesAgora({ total: '' }) !== null); const oc = T.S.settings.agora_ocultos; T.S.settings.agora_ocultos = [...T.AGORA_IDS]; T.renderView(false); res.push(/Todos os cartões estão escondidos/.test(tela())); T.S.settings.agora_ocultos = oc; T.renderView(false); return res"""),
+        res.push(/Todos os cartões estão escondidos/.test(toMarkup(T.cardsNow({}))), T.cardsNow({ total: '' }) !== null); const oc = T.S.settings.agora_ocultos; T.S.settings.agora_ocultos = [...T.NOW_IDS]; T.renderView(false); res.push(/Todos os cartões estão escondidos/.test(tela())); T.S.settings.agora_ocultos = oc; T.renderView(false); return res"""),
          [False, True, ["Smart TV 55 polegadas", "Soundbar"], False, 2, "Novidades", 0, "Sem rede.", "Nota dispensada: Mercado Exemplo", "Nota dispensada", False, True, True], "o Agora: os cartões que chegam depois, as notas dispensadas e tudo escondido")
-    r.eq(await js("""const res = []; const s = { ...T.S.settings }, r0 = T.D.rooms; const c = () => { const x = T.primeiroItem(); return [x.nome, /catalog/.test(toMarkup(x.acts))]; };
-        res.push(c()); T.S.settings.ai = false; res.push(c()); T.D.rooms = []; res.push(toMarkup(T.primeiroItem().acts).includes('room-new')); T.D.rooms = r0; T.S.settings.itens = false; res.push(c()); T.S.settings.bens = false; res.push(c()); T.S.settings = s; return res"""),
+    r.eq(await js("""const res = []; const s = { ...T.S.settings }, r0 = T.D.rooms; const c = () => { const x = T.firstItem(); return [x.nome, /catalog/.test(toMarkup(x.acts))]; };
+        res.push(c()); T.S.settings.ai = false; res.push(c()); T.D.rooms = []; res.push(toMarkup(T.firstItem().acts).includes('room-new')); T.D.rooms = r0; T.S.settings.itens = false; res.push(c()); T.S.settings.bens = false; res.push(c()); T.S.settings = s; return res"""),
          [["item", True], ["item", False], True, ["bem", False], ["consumível", False]], "o convite para o primeiro: o item, o bem e o consumível")
 
     # -- o Gasto de luz e a lista de compras: o que não veio fica como estava
-    r.eq(await js("""const res = []; Object.assign(T.S.settings, { aparelhos: true, luz: true }); const frase = (x) => { T.S.luz = x; return T.luzEstado()[0]; };
+    r.eq(await js("""const res = []; Object.assign(T.S.settings, { aparelhos: true, luz: true }); const frase = (x) => { T.S.luz = x; return T.lightState()[0]; };
         res.push(frase(null), frase({ gastos: [], medidores: [], erro: 'Não consegui ler.' }), frase({ gastos: [], medidores: [] }), frase({ gastos: [], medidores: [{ id: 'm' }] }), frase({ gastos: [{}], medidores: [{ id: 'm' }] }), frase({ gastos: [{}], medidores: [{ id: 'm' }], preco: 0.9 }));
-        T.S.luz = { gastos: [], medidores: [{ id: 'm1', nome: 'Tomada' }] }; res.push(T.medidoresDe({ id: 'x', medidor: 'm9' }).map((m) => m.nome)); IT('sal-009').medidor = 'm1'; res.push(T.medidoresDe({ id: 'x' }).length);
-        T.luzPedida = ''; F('GET', '^api/luz$', { __erro: 'Sem rede.' }); T.conferirLuz(); await dorme(40); res.push(T.S.luz.medidores.length); T.luzPedida = ''; F('GET', '^api/luz$', { gastos: [], medidores: [], erro: 'x' }); T.conferirLuz(); await dorme(40); res.push(T.S.luz.medidores.length); T.luzPedida = ''; F('GET', '^api/luz$', {}); T.conferirLuz(); await dorme(40); res.push(T.S.luz.medidores.length);
-        IT('sal-009').ha = ['d1']; T.pilhasDe = ''; F('GET', '^api/pilhas$', {}); T.conferirPilhas(); await dorme(40); T.pilhasDe = ''; F('GET', '^api/pilhas$', { __erro: 'x' }); T.conferirPilhas(); await dorme(40); res.push((T.S.pilhas || []).length); T.S.economia = true; T.listaDe = 'outra'; T.S.items.push({ id: 'c1', room: 'cons', name: 'Sabão' }); T.D.consItems = [{ id: 'c1', name: 'Sabão' }]; F('GET', 'na-lista$', { __erro: 'x' }); T.conferirLista(); await dorme(60); res.push(T.listaPedida, Fviu('na-lista')); T.S.items.pop(); Flimpa(); await T.loadData(); return res"""),
+        T.S.luz = { gastos: [], medidores: [{ id: 'm1', nome: 'Tomada' }] }; res.push(T.metersOf({ id: 'x', medidor: 'm9' }).map((m) => m.nome)); IT('sal-009').medidor = 'm1'; res.push(T.metersOf({ id: 'x' }).length);
+        T.requestedLight = ''; F('GET', '^api/luz$', { __erro: 'Sem rede.' }); T.checkElectricity(); await dorme(40); res.push(T.S.luz.medidores.length); T.requestedLight = ''; F('GET', '^api/luz$', { gastos: [], medidores: [], erro: 'x' }); T.checkElectricity(); await dorme(40); res.push(T.S.luz.medidores.length); T.requestedLight = ''; F('GET', '^api/luz$', {}); T.checkElectricity(); await dorme(40); res.push(T.S.luz.medidores.length);
+        IT('sal-009').ha = ['d1']; T.batteriesOf = ''; F('GET', '^api/pilhas$', {}); T.checkBatteries(); await dorme(40); T.batteriesOf = ''; F('GET', '^api/pilhas$', { __erro: 'x' }); T.checkBatteries(); await dorme(40); res.push((T.S.pilhas || []).length); T.S.economia = true; T.listOf = 'outra'; T.S.items.push({ id: 'c1', room: 'cons', name: 'Sabão' }); T.D.consItems = [{ id: 'c1', name: 'Sabão' }]; F('GET', 'na-lista$', { __erro: 'x' }); T.checkList(); await dorme(60); res.push(T.requestedList, Fviu('na-lista')); T.S.items.pop(); Flimpa(); await T.loadData(); return res"""),
          ["Lendo os medidores…", "Não consegui ler.", "O Home Assistant não tem nenhum medidor de energia.", "Nenhum item tem medidor. Escolha o Medidor de luz no Editar do item.",
           "Falta o preço do kWh. Escreva no GerencIA, em Integrações › Conta de luz.", "1 item com medidor, com o kWh a R$\xa00,90.", ["Tomada", "m9"], 0, 1, 1, 1, 0, False, True], "o Gasto de luz, as pilhas e a lista de compras sem resposta ficam como estavam")
     await ctx.close()

@@ -12,82 +12,82 @@ from services import config
 import settings
 
 # ---------- As Alexas sem o Home Assistant (alexa.py e echo_devices.py) ----------
-def endereco_publico():
+def public_address():
     """O endereço da casa na internet que está em uso, ou "" (sem o conector nem o WhatsApp ligados, ninguém de fora chega aqui)."""
-    c = config.ler_config()
-    return (c["endereco_mcp"] if c["mcp"] or c["tunel"] else "") or (c["endereco"] if config.wa_ligado(c) else "")
+    c = config.load_config()
+    return (c["endereco_mcp"] if c["mcp"] or c["tunel"] else "") or (c["endereco"] if config.wa_enabled(c) else "")
 
 
-def _alexa_usar(app_id, nome, args):
+def _alexa_use(app_id, name, args):
     """Uma ferramenta de um app, inteira, como o próprio CorrerIA; LookupError sem o app."""
-    with apps.da_casa():
-        a = next((a for a in context.APPS.lista() if a["app"] == app_id and a.get("ferramentas")), None)
+    with apps.of_home():
+        a = next((a for a in context.APPS.item_list() if a["app"] == app_id and a.get("ferramentas")), None)
     if not a:
         raise LookupError(app_id)
-    return context.APPS.usar(a, nome, args, {"nome": "Alexa"}, "CorrerIA", timeout=20, maximo=None)
+    return context.APPS.use(a, name, args, {"nome": "Alexa"}, "CorrerIA", timeout=20, maximum=None)
 
 
-def _alexa_compras(texto):
+def _alexa_shopping(text):
     """[(o item, se já foi comprado)] do economia_lista; ValueError numa resposta que não é a lista."""
-    t = chat_apps.compras(texto, datetime.now().date(), lambda *a: True)
-    itens = [(re.sub(r"^\d+ × ", "", i["nome"]), i["feito"]) for g in t["grupos"] for i in g["itens"]]
-    if not itens and "está vazia" not in texto:
+    t = chat_apps.purchases(text, datetime.now().date(), lambda *a: True)
+    items = [(re.sub(r"^\d+ × ", "", i["nome"]), i["feito"]) for g in t["grupos"] for i in g["itens"]]
+    if not items and "está vazia" not in text:
         raise ValueError("não é a lista")
-    return itens
+    return items
 
 
-ALEXA = echo_devices.Casa(settings.DATA_DIR, lambda: {"compras": config.ler_config()["alexa_compras"], "tarefas": config.ler_config()["alexa_tarefas"]}, _alexa_usar, endereco_publico, _alexa_compras, settings.log)
+ALEXA = echo_devices.Home(settings.DATA_DIR, lambda: {"compras": config.load_config()["alexa_compras"], "tarefas": config.load_config()["alexa_tarefas"]}, _alexa_use, public_address, _alexa_shopping, settings.log)
 
 
 def alexa_post(p, c):
-    """O que a tela pede às Alexas; entrar, sair e escolher as listas, só quem administra (SO_ADMIN_DAQUI)."""
+    """O que a tela pede às Alexas; entrar, sair e escolher as listas, só quem administra (LOCAL_ADMIN_ONLY)."""
     ids = c.get("onde")
     if ids is not None and (not isinstance(ids, list) or len(ids) > 60 or not all(isinstance(i, str) for i in ids)):
         raise ValueError("Escolha uma Alexa.")
     if p == "/api/alexa/comecar":
-        return {"url": ALEXA.conta.endereco_de_entrada()}
+        return {"url": ALEXA.account.inbound_address()}
     if p == "/api/alexa/entrar":
-        ALEXA.conta.entrar(str(c.get("endereco") or "")[:4000])
-        return {"alexa": ALEXA.resumo()}
+        ALEXA.account.enter(str(c.get("endereco") or "")[:4000])
+        return {"alexa": ALEXA.summary()}
     if p == "/api/alexa/sair":
-        r = ALEXA.conta.sair()
-        config.salvar_config({"alexa_compras": False, "alexa_tarefas": ""})
-        return {"alexa": ALEXA.resumo(), **r}
+        r = ALEXA.account.leave()
+        config.save_config({"alexa_compras": False, "alexa_tarefas": ""})
+        return {"alexa": ALEXA.summary(), **r}
     if p == "/api/alexa/listas":
         try:
-            r = json.loads(_alexa_usar("resolvia", "resumo", {}))
+            r = json.loads(_alexa_use("resolvia", "resumo", {}))
         except LookupError:
             return {"listas": []}
         return {"listas": [{"id": x["id"], "nome": x["nome"]} for x in r["listas"]]}
     if p == "/api/alexa/mandar":
-        return {"dito": ALEXA.dizer(str(c.get("texto") or ""), ids, c.get("sino") is True)}
+        return {"dito": ALEXA.say(str(c.get("texto") or ""), ids, c.get("sino") is True)}
     if p == "/api/alexa/audio":
         try:
             pcm = base64.b64decode(str(c.get("pcm") or ""), validate=True)
         except ValueError:
             raise ValueError("Pedido inválido.") from None
-        return {"dito": ALEXA.gravado(pcm, ids)}
+        return {"dito": ALEXA.written(pcm, ids)}
     if p == "/api/alexa/alarme":
-        return {"dito": alexa_alarme(ids[0] if ids else "", c.get("hora"), c.get("dias") or []), **ALEXA.tela()}
+        return {"dito": alexa_alarm(ids[0] if ids else "", c.get("hora"), c.get("dias") or []), **ALEXA.screen()}
     if p == "/api/alexa/apagar-alarme":
-        ALEXA.conta.apagar_aviso(str(c.get("id") or ""))
-        return ALEXA.tela()
+        ALEXA.account.delete_notice(str(c.get("id") or ""))
+        return ALEXA.screen()
     return None
 
 
-def alexa_alarme(onde, hora, dias, dia=""):
+def alexa_alarm(where, time, days, day=""):
     """Cria o alarme na próxima vez dessa hora (ou no dia dito) e devolve a frase."""
-    if not onde:
+    if not where:
         raise ValueError("Escolha uma Alexa.")
-    if not isinstance(dias, list) or any(isinstance(d, bool) or d not in range(7) for d in dias):
+    if not isinstance(days, list) or any(isinstance(d, bool) or d not in range(7) for d in days):
         raise ValueError("Escolha o dia e a hora do alarme.")
-    h, m = echo_devices.hora_de(hora)
-    agora = datetime.now()
+    h, m = echo_devices.time_of(time)
+    now = datetime.now()
     try:
-        q = (datetime.strptime(dia, "%Y-%m-%d") if dia else agora).replace(hour=h, minute=m, second=0, microsecond=0)
+        q = (datetime.strptime(day, "%Y-%m-%d") if day else now).replace(hour=h, minute=m, second=0, microsecond=0)
     except ValueError:
         raise ValueError("O dia do alarme: AAAA-MM-DD.") from None
-    if not dia and not dias and q <= agora:
+    if not day and not days and q <= now:
         q += timedelta(days=1)
-    ALEXA.conta.criar_alarme(onde, q, dias)
-    return f"Alarme às {h:02d}:{m:02d}" + (", " + echo_devices.quando({"repete": sorted(set(dias)), "quando": None, "hora": ""}) if dias else f", {q:%d/%m}") + f", em {echo_devices.junta(ALEXA.nomes([onde]))}"
+    ALEXA.account.create_alarm(where, q, days)
+    return f"Alarme às {h:02d}:{m:02d}" + (", " + echo_devices.when({"repete": sorted(set(days)), "quando": None, "hora": ""}) if days else f", {q:%d/%m}") + f", em {echo_devices.merge(ALEXA.names([where]))}"

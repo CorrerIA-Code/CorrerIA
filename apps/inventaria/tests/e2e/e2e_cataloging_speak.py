@@ -3,14 +3,14 @@
 com a IA desligada, o Falar some."""
 import os
 
-from e2e_lib import OVERFLOW, adicionar, helpers, main
+from e2e_lib import OVERFLOW, add, helpers, main
 
 SPEECH = "Sofá cinza de três lugares, uns dois mil reais. Televisão preta de 55 polegadas, três mil. E duas luminárias de chão."
 
 
 async def body(r, p):
     r.start(search=False)
-    foto = os.path.join(helpers.FIXTURE, "photos", "escritorio-1.jpg")
+    photo = os.path.join(helpers.FIXTURE, "photos", "escritorio-1.jpg")
     b = await r.browser(p, mic=True)
 
     # -- Catalogar, no computador (envia arquivo)
@@ -18,7 +18,7 @@ async def body(r, p):
     await r.open(pg, "#/c/escritorio", ".rhead")
     room_photos = len(next(x for x in r.data()["rooms"] if x["id"] == "escritorio")["photos"])
     n_items = len(r.data()["items"])
-    await adicionar(pg, "catalog")
+    await add(pg, "catalog")
     await pg.wait_for_selector('[data-ct="upload"]')
     r.check(await pg.is_disabled('[data-ct="read"]'), "Catalogar desligado até escolher a foto")
     r.eq(await pg.input_value("#c-room"), "escritorio", "o cômodo de onde abriu já vem escolhido")
@@ -30,7 +30,7 @@ async def body(r, p):
     await pg.locator("dialog[open] [data-ct-pick]", has_text="Escritório").click(); await pg.wait_for_timeout(200)
     async with pg.expect_file_chooser() as fc:
         await pg.click('[data-ct="upload"]')
-    await (await fc.value).set_files(foto)
+    await (await fc.value).set_files(photo)
     await pg.wait_for_selector(".cat-photo img", timeout=10000)
     r.check(await pg.is_enabled('[data-ct="read"]'), "com a foto, o Catalogar liga")
     await pg.fill("#c-hint", "itens da mesa")
@@ -71,7 +71,7 @@ async def body(r, p):
     r.check("#/c/escritorio" in pg.url, "Ver leva ao cômodo")
 
     # foto do cômodo: não guarda de novo
-    await adicionar(pg, "catalog")
+    await add(pg, "catalog")
     await pg.wait_for_selector('[data-ct="roomphoto"]')
     await pg.click('[data-ct="roomphoto"]')
     await pg.wait_for_selector(".pick label")
@@ -83,14 +83,14 @@ async def body(r, p):
     await pg.wait_for_selector(".found li", timeout=15000)
     r.eq(await pg.locator('[data-ct-in="keep"]').count(), 0, "foto que já é do cômodo: sem Guardar esta foto")
     # Na revisão do Catalogar, só Adicionar e abrir outro e Adicionar, do mesmo tamanho
-    pe = await pg.evaluate("[...document.querySelectorAll('dialog[open] .dlg-f .btn')].map(b => [b.dataset.ct, b.textContent.trim(), b.getAttribute('aria-label'), Math.round(b.getBoundingClientRect().width)])")
-    r.check([x[:2] for x in pe] == [["outro", "Adicionar e abrir outro"], ["add", pe[1][1]]] and abs(pe[0][3] - pe[1][3]) <= 1,
-            f"Adicionar e abrir outro e Adicionar do mesmo tamanho, sem botão voltar ({pe})")
-    n0, marcados = len(r.data()["items"]), await pg.locator(".found .fcheck:checked").count()
+    foot = await pg.evaluate("[...document.querySelectorAll('dialog[open] .dlg-f .btn')].map(b => [b.dataset.ct, b.textContent.trim(), b.getAttribute('aria-label'), Math.round(b.getBoundingClientRect().width)])")
+    r.check([x[:2] for x in foot] == [["outro", "Adicionar e abrir outro"], ["add", foot[1][1]]] and abs(foot[0][3] - foot[1][3]) <= 1,
+            f"Adicionar e abrir outro e Adicionar do mesmo tamanho, sem botão voltar ({foot})")
+    n0, marked_items = len(r.data()["items"]), await pg.locator(".found .fcheck:checked").count()
     await pg.click('[data-ct="outro"]')
     await pg.locator(".toast", has_text="Adicionado. Pode adicionar o próximo.").wait_for(timeout=6000)
     await pg.wait_for_selector('[data-ct="roomphoto"]')
-    r.check(marcados > 0 and len(r.data()["items"]) == n0 + marcados and await pg.input_value("#c-room") == "escritorio" and await pg.locator(".found li").count() == 0,
+    r.check(marked_items > 0 and len(r.data()["items"]) == n0 + marked_items and await pg.input_value("#c-room") == "escritorio" and await pg.locator(".found li").count() == 0,
             "gravou os marcados e a janela fica, de novo na foto, no mesmo cômodo")
     await pg.click('.dlg-h [data-ct="cancel"]')
     await pg.wait_for_selector("dialog[open] .dlg-h", state="detached", timeout=4000)
@@ -99,11 +99,11 @@ async def body(r, p):
     # -- Catalogar, celular estreito: o aviso de pouca certeza quebra dentro da borda
     ctx, pg = await r.page(b, "estreito", "dark", accent="coral")
     await r.open(pg, "#/c/quarto", ".rhead")
-    await adicionar(pg, "catalog")
+    await add(pg, "catalog")
     await pg.wait_for_selector('[data-ct="upload"]')
     async with pg.expect_file_chooser() as fc:
         await pg.click('[data-ct="upload"]')
-    await (await fc.value).set_files(foto)
+    await (await fc.value).set_files(photo)
     await pg.wait_for_selector(".cat-photo img", timeout=10000)
     await pg.click('[data-ct="read"]')
     await pg.wait_for_selector(".found li", timeout=15000)
@@ -139,7 +139,7 @@ async def body(r, p):
     r.eq((await pg.text_content("#c-room option:checked")).strip(), "A IA escolhe", "a IA escolhe o cômodo")
     async with pg.expect_file_chooser() as fc:
         await pg.click('[data-ct="upload"]')
-    await (await fc.value).set_files(foto)
+    await (await fc.value).set_files(photo)
     await pg.wait_for_selector(".cat-photo img", timeout=10000)
     await pg.click('[data-ct="read"]')
     await pg.wait_for_selector(".found li", timeout=15000)
@@ -198,10 +198,10 @@ async def body(r, p):
     await pg.wait_for_timeout(200)
     await pg.click('[data-ct="add"]')
     await pg.locator(".toast", has_text="3 itens adicionados em 2 cômodos").wait_for(timeout=6000)
-    voz = [i for i in r.data()["items"] if i.get("source") == "voz"]
-    r.eq(sorted((i["name"], i["room"]) for i in voz), [("Luminária de chão", "quarto"), ("Sofá cinza de três lugares", "sala"), ("Televisão preta 55 polegadas", "sala")],
+    speech_voice = [i for i in r.data()["items"] if i.get("source") == "voz"]
+    r.eq(sorted((i["name"], i["room"]) for i in speech_voice), [("Luminária de chão", "quarto"), ("Sofá cinza de três lugares", "sala"), ("Televisão preta 55 polegadas", "sala")],
          "cada item falado no seu cômodo")
-    r.check(all(not i["photos"] for i in voz), "sem foto")
+    r.check(all(not i["photos"] for i in speech_voice), "sem foto")
     # Falar de novo
     await pg.click(".mic-top")
     await pg.wait_for_selector(".voice.on", timeout=8000)
@@ -225,18 +225,18 @@ async def body(r, p):
     # Na tela de uma zona, o item que fica no cômodo dela já vem na zona, à vista na revisão; o que a IA pôs noutro cômodo, não
     r.api("PUT", "api/settings", {"zones": True})
     ctx, pg = await r.page(b, "cel", "light", perms=["microphone"])
-    for abre in ("mais", "alto"):
-        antes = {i["id"] for i in r.data()["items"]}
+    for opens in ("mais", "alto"):
+        before = {i["id"] for i in r.data()["items"]}
         await r.open(pg, "#/c/cozinha?zona=Geladeira", ".rhead h1:has-text('Geladeira')")
-        await (adicionar(pg, "voice") if abre == "mais" else pg.click(".mic-top"))
+        await (add(pg, "voice") if opens == "mais" else pg.click(".mic-top"))
         await pg.wait_for_selector(".voice.on", timeout=8000)
         await pg.wait_for_timeout(700)
         await pg.click('[data-ct="done"]')
         await pg.wait_for_selector(".found li", timeout=15000)
-        r.eq(await pg.evaluate("[...document.querySelectorAll('.found [data-rf=zone]')].map(i => i.value)"), ["", "Eletrônicos", "Geladeira"], f"{abre}: a zona na revisão (a do meio a IA disse)")
+        r.eq(await pg.evaluate("[...document.querySelectorAll('.found [data-rf=zone]')].map(i => i.value)"), ["", "Eletrônicos", "Geladeira"], f"{opens}: a zona na revisão (a do meio a IA disse)")
         await pg.click('[data-ct="add"]')
         await pg.locator(".toast", has_text="3 itens adicionados em 2 cômodos").wait_for(timeout=6000)
-        r.eq(sorted((i["room"], i.get("zone", "")) for i in r.data()["items"] if i["id"] not in antes), [("cozinha", "Geladeira"), ("sala", ""), ("sala", "Eletrônicos")], f"{abre}: cada um no seu lugar")
+        r.eq(sorted((i["room"], i.get("zone", "")) for i in r.data()["items"] if i["id"] not in before), [("cozinha", "Geladeira"), ("sala", ""), ("sala", "Eletrônicos")], f"{opens}: cada um no seu lugar")
     await ctx.close()
     r.api("PUT", "api/settings", {"zones": False})
 

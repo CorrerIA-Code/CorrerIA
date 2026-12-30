@@ -5,7 +5,7 @@ from datetime import date
 
 from services import calc
 from ai import chat
-from services import charts_gerencia as graficos
+from services import charts_gerencia as charts
 from services import rate_opportunities
 from services import promotion_search
 from ai import prompts, reading, requests_gerencia as requests, usage
@@ -16,103 +16,103 @@ import settings
 
 # ---------------------------------------------------------------- conversar com a IA (o balão ao lado do microfone)
 
-CHAT = chat.Conversa(lambda: store.BANCO.ler("conversa"), lambda c: store.BANCO.gravar("conversa", c))
+CHAT = chat.Conversation(lambda: store.DATABASE.read("conversa"), lambda c: store.DATABASE.write("conversa", c))
 
 
-def chat_estado():
-    return {"mensagens": CHAT.ler()}
+def chat_state():
+    return {"mensagens": CHAT.read()}
 
 
-def chat_acoes(cruas, d):
+def chat_actions(raw, d):
     """As ações que a IA propôs, limpas com as mesmas regras da leitura por IA (só fica o que o app consegue mostrar)."""
     a = {
-        "lancamentos": prompts.ia_limpar_caixa({"itens": cruas.get("lancamentos") or []}, d)[:30],
-        "investimentos": prompts._aporte_sem_saldo(prompts.ia_limpar({"itens": cruas.get("investimentos") or []}, d))[:20],
-        "pagar": chat.limpar_pagar(cruas.get("pagar"), d),
+        "lancamentos": prompts.ai_clean_cash({"itens": raw.get("lancamentos") or []}, d)[:30],
+        "investimentos": prompts._contribution_without_balance(prompts.ai_clean({"itens": raw.get("investimentos") or []}, d))[:20],
+        "pagar": chat.clear_payable(raw.get("pagar"), d),
     }
     # um investimento novo sem nome nem valor não é ação
     a["investimentos"] = [i for i in a["investimentos"] if i["existente"] or i["valor"] > 0 or i["aporte"] > 0]
     return {k: v for k, v in a.items() if v}
 
 
-CHAT_MAX_ARQ = 6
+CHAT_MAX_FILE = 6
 
 
 # Com a resposta perdida no caminho (o celular bloqueou com a IA pensando, a rede trocou), a tela manda de novo com o mesmo número, e a mensagem não
 # entra em dobro na conversa nem vai duas vezes à IA
-CHAT_UMA_VEZ = only_once.UmaVez()
+CHAT_ONE_TIME = only_once.Once()
 
 
-def chat_enviar(corpo, usuario=None):
-    return CHAT_UMA_VEZ.fazer("chat", corpo.get("pedido"), lambda: _chat_enviar(corpo, usuario), lambda: {"mensagens": CHAT.ler()})
+def chat_send(body, user_id=None):
+    return CHAT_ONE_TIME.make("chat", body.get("pedido"), lambda: _chat_send(body, user_id), lambda: {"mensagens": CHAT.read()})
 
 
-def _chat_enviar(corpo, usuario):
-    d = store.ler_certo()
-    if not usage.ia_ligada(d):
+def _chat_send(body, user_id):
+    d = store.read_correctly()
+    if not usage.is_ai_enabled(d):
         raise ValueError("A IA está desligada. Para usar, ligue em Mais › Configurações › Integrações.")
-    texto = str(corpo.get("texto") or "").strip()[:chat.MAX_TEXTO]
+    text = str(body.get("texto") or "").strip()[:chat.MAX_TEXT]
     # Fotos e PDF junto (Tirar foto, Escolher fotos, Escolher arquivo), como no Ler com IA (o PDF com senha abre com as cadastradas); só o nome fica
     # na conversa
-    arquivos = reading._anexos(corpo, CHAT_MAX_ARQ, varios_pdf=True)
-    if not texto and not arquivos:
+    files = reading._attachments(body, CHAT_MAX_FILE, several_pdf=True)
+    if not text and not files:
         raise ValueError("Escreva uma mensagem.")
-    eu = {"id": chat.uid(), "papel": "eu", "texto": texto, "em": chat.agora()}
-    if corpo.get("fala"):
-        eu["fala"] = True
-    if arquivos:
-        crus = corpo.get("anexos") if isinstance(corpo.get("anexos"), list) else [corpo.get("anexo") or {}]
-        nomes = [str(a.get("nome") or "").strip()[:80] for a in crus if isinstance(a, dict) and a.get("b64")]
-        eu["anexos"] = [n or ("arquivo.pdf" if m == "application/pdf" else "foto.jpg") for n, (_, m) in zip(nomes + [""] * len(arquivos), arquivos)]
-    historico = [*CHAT.ler(), eu]
-    manual = chat.do_manual(historico, lambda: apps.o_que_esta_ligado(d))  # «Como faço para…?»; nas outras perguntas, nada
+    me = {"id": chat.uid(), "papel": "eu", "texto": text, "em": chat.now()}
+    if body.get("fala"):
+        me["fala"] = True
+    if files:
+        raws = body.get("anexos") if isinstance(body.get("anexos"), list) else [body.get("anexo") or {}]
+        names = [str(a.get("nome") or "").strip()[:80] for a in raws if isinstance(a, dict) and a.get("b64")]
+        me["anexos"] = [n or ("arquivo.pdf" if m == "application/pdf" else "foto.jpg") for n, (_, m) in zip(names + [""] * len(files), files)]
+    history_log = [*CHAT.read(), me]
+    manual = chat.of_manual(history_log, lambda: apps.what_is_enabled(d))  # «Como faço para…?»; nas outras perguntas, nada
     if settings.IA_MOCK:
         time.sleep(0.6)
-        usage.registrar_uso("chat", "ai_task.simulada", 2000, 300, len(arquivos), 0.6, "ok")
-        bruto = chat.simulado(texto, d, anexos=len(arquivos))
-    elif arquivos:
-        instr = chat.instrucoes(d, historico, corpo.get("tela"), corpo.get("aba"), usuario, anexos=len(arquivos), bens=apps.bens_estado(d), extras=chat_extras(d), do_manual=manual)
+        usage.record_usage("chat", "ai_task.simulada", 2000, 300, len(files), 0.6, "ok")
+        raw = chat.mocked(text, d, attachments=len(files))
+    elif files:
+        instr = chat.instructions(d, history_log, body.get("tela"), body.get("aba"), user_id, attachments=len(files), assets=apps.assets_state(d), extras=chat_extras(d), of_manual=manual)
         try:
-            bruto = reading.ia_tarefa(d, "chat", "GerencIA: Conversa por chat", instr, arquivos, timeout=180)
-        except home_assistant.ErroHA as e:
+            raw = reading.ai_task(d, "chat", "GerencIA: Conversa por chat", instr, files, timeout=180)
+        except home_assistant.HaError as e:
             raise ValueError(str(e)) from None
     else:
         payload = {"task_name": "GerencIA: Conversa por chat",
-                   "instructions": chat.instrucoes(d, historico, corpo.get("tela"), corpo.get("aba"), usuario, bens=apps.bens_estado(d), extras=chat_extras(d), do_manual=manual)}
-        ent = requests.ia_ent(d)
+                   "instructions": chat.instructions(d, history_log, body.get("tela"), body.get("aba"), user_id, assets=apps.assets_state(d), extras=chat_extras(d), of_manual=manual)}
+        ent = requests.ai_entity(d)
         if ent:
             payload["entity_id"] = ent
         try:
-            res = requests.ia_chamar("chat", payload, 0, timeout=120)
-        except home_assistant.ErroHA as e:
+            res = requests.ai_call("chat", payload, 0, timeout=120)
+        except home_assistant.HaError as e:
             raise ValueError(str(e)) from None
-        bruto = ((res or {}).get("service_response") or {}).get("data")
-        if bruto is None:
+        raw = ((res or {}).get("service_response") or {}).get("data")
+        if raw is None:
             raise ValueError("A IA não devolveu resposta.")
-        if isinstance(bruto, str):
+        if isinstance(raw, str):
             try:
-                bruto = prompts.extrair_json(bruto)
+                raw = prompts.extract_json(raw)
             except ValueError:
                 pass  # respondeu só com texto: vale como resposta
-    resposta, cruas = chat.separar(bruto)
-    acoes = chat_acoes(cruas, d) if cruas else {}
-    ia = {"id": chat.uid(), "papel": "ia", "texto": resposta or ("Confira e confirme." if acoes else "Não entendi. Pode dizer de outro jeito?"),
-          "em": chat.agora()}
-    if acoes:
-        ia["acoes"] = acoes
-    caminhos = chat.MANUAL.caminhos(ia["texto"]) if manual else []  # as telas que a resposta diz: o botão Abrir
-    if caminhos:
-        ia["caminhos"] = caminhos
-    return {"mensagens": CHAT.acrescentar(eu, ia)}
+    response, raw_ones = chat.separate(raw)
+    actions = chat_actions(raw_ones, d) if raw_ones else {}
+    ia = {"id": chat.uid(), "papel": "ia", "texto": response or ("Confira e confirme." if actions else "Não entendi. Pode dizer de outro jeito?"),
+          "em": chat.now()}
+    if actions:
+        ia["acoes"] = actions
+    paths = chat.MANUAL.paths(ia["texto"]) if manual else []  # as telas que a resposta diz: o botão Abrir
+    if paths:
+        ia["caminhos"] = paths
+    return {"mensagens": CHAT.append(me, ia)}
 
 
-def sinais_graficos(d, hoje=None):
+def chart_signals(d, today=None):
     """Os sinais vermelhos dos Gráficos, para o agora (o Hoje do CorrerIA) e o resumo (as rondas e a Conversa); sem
     lançamentos no Caixa, nenhum."""
     if not d.get("lancamentos") and not d.get("recorrencias"):
         return []
     try:
-        return graficos.sinais(d, hoje or date.today())
+        return charts.signals(d, today or date.today())
     except Exception as e:  # noqa: BLE001
         settings.log("Sinais dos gráficos:", e)
         return []
@@ -124,40 +124,40 @@ def chat_extras(d):
     L = []
     try:
         if d["ajustes"].get("dicas") is not False:
-            ds = savings_tips.dicas_que_valem(d)
+            ds = savings_tips.valid_tips(d)
             if ds:
                 L.append("Dicas de economia (pagar o plano anual; o quanto sobra por ano, já com o que o dinheiro renderia):")
                 L += [f"- {x['nome']}: uns {calc.fmt_brl(x['real'])} por ano" for x in ds[:10]]
     except Exception as e:  # noqa: BLE001
         settings.log("Conversa (dicas):", e)
     try:
-        av = rate_opportunities.avaliar(investment_offers.oport_todas(d, investment_offers.oport_ler()), d) if investment_offers.oport_on(d) else []
+        av = rate_opportunities.rate(investment_offers.oport_all(d, investment_offers.oport_read()), d) if investment_offers.oport_on(d) else []
         if av:
-            un = {"pos": "% do CDI", "pre": "% ao ano", "ipca": "IPCA +"}
+            unit = {"pos": "% do CDI", "pre": "% ao ano", "ipca": "IPCA +"}
             L.append("Oportunidades de investimento (o rendimento como o de um CDB, antes do IR; * passa do que a pessoa quer):")
             for x in av[:12]:
                 e = x["eq"]
-                taxa = f"IPCA + {calc.fmt_pct(e['valor'])}%" if e["grupo"] == "ipca" else f"{calc.fmt_pct(e['valor'])}{un[e['grupo']]}"
-                L.append(f"- {x.get('nome', '')}{' (' + x['fonte'] + ')' if x.get('fonte') else ''}: {taxa}"
+                rate = f"IPCA + {calc.fmt_pct(e['valor'])}%" if e["grupo"] == "ipca" else f"{calc.fmt_pct(e['valor'])}{unit[e['grupo']]}"
+                L.append(f"- {x.get('nome', '')}{' (' + x['fonte'] + ')' if x.get('fonte') else ''}: {rate}"
                          + (f", vence {x['vencimento']}" if x.get("vencimento") else "") + (" *" if x.get("passa") else ""))
     except Exception as e:  # noqa: BLE001
         settings.log("Conversa (oportunidades):", e)
     try:
         if promotions.promos_on(d):
-            ps = promotions.promos_estado(d, disparar=False).get("promocoes") or []
+            ps = promotions.promos_state(d, fire=False).get("promocoes") or []
             if ps:
                 L.append("Assinaturas em promoção nos aparelhos da casa:")
-                L += ["- " + promotion_search.linha(x["nome"], x) + (f", até {x['ate']}" if x.get("ate") else "") for x in ps[:10]]
+                L += ["- " + promotion_search.row(x["nome"], x) + (f", até {x['ate']}" if x.get("ate") else "") for x in ps[:10]]
     except Exception as e:  # noqa: BLE001
         settings.log("Conversa (promoções):", e)
     try:  # Os sinais vermelhos dos Gráficos (a renda comprometida, o mês no vermelho, o cartão no limite)
-        t = graficos.texto_sinais(sinais_graficos(d))
+        t = charts.signals_text(chart_signals(d))
         if t:
             L.append(t)
     except Exception as e:  # noqa: BLE001
         settings.log("Conversa (gráficos):", e)
     try:  # O aviso Fatura do e-mail para conferir da Agora
-        es = bill_emails.emails_pendentes(d)
+        es = bill_emails.pending_emails(d)
         if es:
             L.append(f"Faturas do e-mail esperando a conferência: {len(es)} ("
                      + "; ".join(str(x.get("de") or x.get("endereco") or "e-mail") for x in es[:5]) + ").")

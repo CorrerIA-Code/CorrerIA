@@ -47,7 +47,7 @@ Só de um app: `board` (CorrerIA: os quadros), `flyers`, `matching`, `search` e 
 busca e as lojas) e `chrome/`, ao lado do `app/` (CorrerIA: o Chrome virtual, com o `Dockerfile.amd64`).
 
 Nos apps em Node, um pedido do WebSocket é um método com o nome dele (`"resolvia/versions/list"(id, type, msg)`, com a sessão no `this`), reunidos no
-`ROTAS` do `routes/session.js`; os endereços HTTP da tela estão no `daTela` do `routes/http.js`, depois da barreira de quem abre. O que vai para o
+`ROUTE_LIST` do `routes/session.js`; os endereços HTTP da tela estão no `fromScreen` do `routes/http.js`, depois da barreira de quem abre. O que vai para o
 banco está no `data/tables.js`.
 
 ## A tela

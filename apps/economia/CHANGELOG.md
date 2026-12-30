@@ -1,5 +1,27 @@
 # Mudanças
 
+## 1.195.5
+
+- **Brave**: o cartão não diz mais um valor de crédito, que muda. Quanto é e quanto resta, o site do Brave mostra.
+- **Mapa, caminhos e CEP**: se o Google mudar a versão, ou o ViaCEP e a BrasilAPI o endereço, o EconomIA segue sem esperar uma versão nova.
+- **Comprei pelo CorrerIA**: a compra dita no WhatsApp ou na Conversa volta a avisar o InventarIA na hora, e desfazer a compra também desfaz lá. Desde a 1.195.2, ele não ficava sabendo.
+- **IA**: quando ela recusa um pedido, a tela mostra o que ela disse também se a resposta for comprida, e não mostra mais como dela uma recusa do Home Assistant.
+- **Combustíveis**: se a página da ANP chega pela metade, os preços vêm dos arquivos da última leitura.
+- **Por dentro**: o tipo de cada rede de farmácia e de pet shop vem da tabela das lojas.
+
+## 1.195.4
+
+- **Por dentro**: o exemplo do cartão **Tabelas** mostra o dia e a fonte de verdade. Nada muda para quem já usa.
+
+## 1.195.3
+
+- **Textos**: muitas frases ficaram mais curtas e dizem o que fazer. O cartão **Cotas das integrações** agora se chama **Limites das integrações**, e **Baixar banco** virou **Baixar banco de dados**.
+- **Lojas**: o selo **Preço pela API** agora diz **Preço direto da loja**.
+
+## 1.195.2
+
+- **Por dentro**: os nomes do código passaram para o inglês. Nada muda na tela nem no que está guardado.
+
 ## 1.195.1
 
 - **Telas**: os cartões que aparecem em mais de um módulo, como **IA**, **Falar** e **Exportar**, ficaram com a mesma letra, os mesmos campos e a mesma cor de fundo nos oito.

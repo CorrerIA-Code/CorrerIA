@@ -7,16 +7,16 @@ import unittest
 
 WWW = os.path.join(os.path.dirname(os.path.abspath(__file__)), *['..', 'app', 'www'])
 # toda palavra que começa por «ad-», menos a ação `ad-novo`
-CLASSE = re.compile(r"(?<![\w-])ad-(?!novo\b)[\w-]+")
+CLASS_NAME = re.compile(r"(?<![\w-])ad-(?!novo\b)[\w-]+")
 
 
-class SemClassesDeAnuncio(unittest.TestCase):
+class NoAdClasses(unittest.TestCase):
     def test_nenhuma_classe_ou_id_com_ad(self):
-        for nome in ("app.js", "styles.css", "index.html"):
-            with open(os.path.join(WWW, nome), encoding="utf-8") as f:
+        for name in ("app.js", "styles.css", "index.html"):
+            with open(os.path.join(WWW, name), encoding="utf-8") as f:
                 s = f.read()
-            achados = sorted(set(m.group(0) for m in CLASSE.finditer(s)))
-            self.assertEqual(achados, [], f"{nome}: classes ou ids com «ad-», que os bloqueadores de anúncio escondem")
+            findings = sorted(set(m.group(0) for m in CLASS_NAME.finditer(s)))
+            self.assertEqual(findings, [], f"{name}: classes ou ids com «ad-», que os bloqueadores de anúncio escondem")
 
     def test_o_menu_usa_nv(self):
         with open(os.path.join(WWW, "app.js"), encoding="utf-8") as f:

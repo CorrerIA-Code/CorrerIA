@@ -4,15 +4,15 @@ import "./_lit.mjs";
 import { after, before, describe, it, mock } from "node:test";
 import assert from "node:assert/strict";
 import { html } from "../frontend/vendor/lit-all.min.js";
-import { achaData, fundoMarcado, rolaFundo, estilosMarca } from "../frontend/src/shared/date-in-name.js";
+import { findDate, markedBackground, scrollBackground, brandStyles } from "../frontend/src/shared/date-in-name.js";
 import { render, text } from "./_lit.mjs";
-import { duracaoDe, diaSemFrase, TituloDataMixin } from "../frontend/src/screens/calendar/title-date.js";
+import { durationOf, dayNoSentence, TitleDateMixin } from "../frontend/src/screens/calendar/title-date.js";
 import { at as local } from "./helpers.mjs";
 
 const now = local(2026, 12, 26, 9);
-const acha = (t, o = {}) => achaData(t, { now, ...o });
+const finds = (t, o = {}) => findDate(t, { now, ...o });
 
-const SIM = [
+const YES = [
   ["Ligar para o dentista sexta às 10h", "2027-01-01", "10:00", "Ligar para o dentista"],
   ["Pagar o boleto até sexta", "2027-01-01", null, "Pagar o boleto"],
   ["Amanhã ligar para a Ana", "2026-12-27", null, "Ligar para a Ana"],
@@ -49,7 +49,7 @@ const SIM = [
   ["Consulta às 10h de quinta", "2026-12-31", "10:00", "Consulta"],
   ["Pagar a luz, amanhã.", "2026-12-27", null, "Pagar a luz."],
 ];
-const NAO = [
+const NO = [
   "Pão de segunda",
   "Segunda via do boleto",
   "Pagar a segunda parcela",
@@ -85,157 +85,157 @@ const NAO = [
 ];
 
 describe("a data escrita no nome", () => {
-  for (const [t, date, time, nome] of SIM) {
+  for (const [t, date, time, name] of YES) {
     it(`«${t}»`, () => {
-      const a = acha(t);
-      assert.deepEqual(a && [a.date, a.time, a.nome], [date, time, nome]);
+      const a = finds(t);
+      assert.deepEqual(a && [a.date, a.time, a.nome], [date, time, name]);
       assert.equal(t.slice(a.ini, a.fim), a.trecho, "o trecho marcado é o do texto da pessoa");
     });
   }
   it("o que é do nome fica no nome", () => {
-    for (const t of NAO) assert.equal(acha(t), null, t);
+    for (const t of NO) assert.equal(finds(t), null, t);
   });
   it("na sexta, «sexta» é a da outra semana; a data que já passou é a do ano que vem", () => {
-    const sexta = local(2027, 1, 1, 9);
-    assert.equal(acha("Ligar sexta", { now: sexta }).date, "2027-01-08");
-    assert.equal(acha("Ligar 20/12", { now: sexta }).date, "2027-12-20");
-    assert.equal(acha("Festa 29/02", { now: sexta }).date, "2028-02-29");
-    assert.equal(acha("Pagar dia 31", { now: local(2027, 2, 3) }).date, "2027-03-31", "o próximo mês que tem o dia 31");
-    assert.equal(acha("Revisar daqui a um mês", { now: local(2027, 1, 31) }).date, "2027-02-28");
-    assert.equal(acha("Lavar o carro no fim de semana", { now: local(2027, 1, 3) }).date, "2027-01-03", "no domingo, é hoje");
-    for (const t of ["Ligar 31/02", "Ligar 10/13", "Ligar dia 45", "Ligar daqui a 0 dias"]) assert.equal(acha(t), null, t);
+    const friday = local(2027, 1, 1, 9);
+    assert.equal(finds("Ligar sexta", { now: friday }).date, "2027-01-08");
+    assert.equal(finds("Ligar 20/12", { now: friday }).date, "2027-12-20");
+    assert.equal(finds("Festa 29/02", { now: friday }).date, "2028-02-29");
+    assert.equal(finds("Pagar dia 31", { now: local(2027, 2, 3) }).date, "2027-03-31", "o próximo mês que tem o dia 31");
+    assert.equal(finds("Revisar daqui a um mês", { now: local(2027, 1, 31) }).date, "2027-02-28");
+    assert.equal(finds("Lavar o carro no fim de semana", { now: local(2027, 1, 3) }).date, "2027-01-03", "no domingo, é hoje");
+    for (const t of ["Ligar 31/02", "Ligar 10/13", "Ligar dia 45", "Ligar daqui a 0 dias"]) assert.equal(finds(t), null, t);
   });
   it("a hora: a de tarde sem dizer, a madrugada escrita, e o que não é hora", () => {
-    const h = (t) => (acha(t) || {}).time;
+    const h = (t) => (finds(t) || {}).time;
     assert.deepEqual([h("Ligar hoje às 3"), h("Ligar hoje às 03:00"), h("Ligar hoje às 3 da manhã"), h("Ligar hoje às 9 e meia")], ["15:00", "03:00", "03:00", "09:30"]);
-    assert.equal(acha("Ligar hoje às 27h").time, null);
-    assert.equal(acha("Ligar às 25h"), null);
+    assert.equal(finds("Ligar hoje às 27h").time, null);
+    assert.equal(finds("Ligar às 25h"), null);
   });
   it("com duas datas, vale a última; uma lista sem hora fica com ela no nome", () => {
-    assert.equal(acha("Amanhã confirmar o dentista para sexta").date, "2027-01-01");
-    const a = acha("Dentista sexta às 10h", { hora: false });
+    assert.equal(finds("Amanhã confirmar o dentista para sexta").date, "2027-01-01");
+    const a = finds("Dentista sexta às 10h", { hora: false });
     assert.deepEqual([a.date, a.time, a.nome], ["2027-01-01", null, "Dentista às 10h"]);
-    assert.equal(acha("Remédio às 10h", { hora: false }), null);
+    assert.equal(finds("Remédio às 10h", { hora: false }), null);
   });
   it("o trecho desfeito não volta, nem mais comprido", () => {
-    assert.equal(acha("Filme Sexta", { nao: "Sexta" }), null);
-    assert.equal(acha("Filme Sexta às 10h", { nao: "Sexta" }), null);
-    assert.equal(acha("Filme Sexta amanhã", { nao: "Sexta" }).date, "2026-12-27", "outra data, sim");
-    for (const t of ["", null, undefined]) assert.equal(acha(t), null);
+    assert.equal(finds("Filme Sexta", { nao: "Sexta" }), null);
+    assert.equal(finds("Filme Sexta às 10h", { nao: "Sexta" }), null);
+    assert.equal(finds("Filme Sexta amanhã", { nao: "Sexta" }).date, "2026-12-27", "outra data, sim");
+    for (const t of ["", null, undefined]) assert.equal(finds(t), null);
   });
   it("o fundo do campo: o mesmo texto, com o trecho pintado", () => {
     const t = "Ligar sexta às 10h";
-    const v = render(fundoMarcado(html, t, acha(t))).html;
+    const v = render(markedBackground(html, t, finds(t))).html;
     assert.match(v, /Ligar <mark>sexta às 10h<\/mark>/);
-    assert.equal(text(fundoMarcado(html, t, null)), "");
-    const fundo = { scrollTop: 0 };
-    rolaFundo({ target: { scrollTop: 12, previousElementSibling: fundo } });
-    rolaFundo({ target: { scrollTop: 12, previousElementSibling: null } });
-    assert.equal(fundo.scrollTop, 12);
-    assert.match(estilosMarca({ cor: "red", fundo: "blue", canto: "3px" }), /mark \{[^}]*background: red/);
+    assert.equal(text(markedBackground(html, t, null)), "");
+    const background = { scrollTop: 0 };
+    scrollBackground({ target: { scrollTop: 12, previousElementSibling: background } });
+    scrollBackground({ target: { scrollTop: 12, previousElementSibling: null } });
+    assert.equal(background.scrollTop, 12);
+    assert.match(brandStyles({ cor: "red", fundo: "blue", canto: "3px" }), /mark \{[^}]*background: red/);
   });
 });
 
 describe("o Adicionar com a data no nome", () => {
-  const abre = (f, prazo = { hora: true }) => {
-    const p = new (TituloDataMixin(class {}))();
-    p._prazoDaLista = () => prazo;
+  const opens = (f, dueDate = { hora: true }) => {
+    const p = new (TitleDateMixin(class {}))();
+    p._listDueDate = () => dueDate;
     p._setForm = (c) => (p._form = { ...p._form, ...c });
-    p._form = p._comInicio({ mode: "add", title: "", ...f });
-    p.escreve = (t) => (p._setForm(p._dataDoTitulo(t)), p._form);
+    p._form = p._withStart({ mode: "add", title: "", ...f });
+    p.writesText = (t) => (p._setForm(p._dateFromTitle(t)), p._form);
     return p;
   };
-  const evento = (mais = {}) => abre({ date: "2026-12-26", endDate: "", start: "10:00", end: "11:30", allDay: false, ...mais });
-  const tarefa = (prazo) => abre({ kind: "tarefa", list: "todo.casa", date: "2026-12-26", noDue: false, timed: false, time: "09:00" }, prazo);
-  const pega = (f, ...c) => c.map((k) => f[k]);
+  const event = (more = {}) => opens({ date: "2026-12-26", endDate: "", start: "10:00", end: "11:30", allDay: false, ...more });
+  const task = (dueDate) => opens({ kind: "tarefa", list: "todo.casa", date: "2026-12-26", noDue: false, timed: false, time: "09:00" }, dueDate);
+  const grab = (f, ...c) => c.map((k) => f[k]);
   before(() => mock.timers.enable({ apis: ["Date"], now }));
   after(() => mock.timers.reset());
 
   it("aberto depois das 22h, o evento novo vai das 23:00 às 23:59: a hora do nome ganha 1 hora, não 59 minutos", () => {
-    const p = evento({ start: "23:00", end: "23:59" });
-    p.escreve("Dentista amanhã às 15h");
-    assert.deepEqual(pega(p._form, "date", "start", "end"), ["2026-12-27", "15:00", "16:00"]);
-    assert.deepEqual([duracaoDe("22:00", "23:59"), duracaoDe("23:00", "00:30"), duracaoDe("10:00", "10:00"), duracaoDe("10:00", "10:45")], [120, 90, 60, 45]);
+    const p = event({ start: "23:00", end: "23:59" });
+    p.writesText("Dentista amanhã às 15h");
+    assert.deepEqual(grab(p._form, "date", "start", "end"), ["2026-12-27", "15:00", "16:00"]);
+    assert.deepEqual([durationOf("22:00", "23:59"), durationOf("23:00", "00:30"), durationOf("10:00", "10:00"), durationOf("10:00", "10:45")], [120, 90, 60, 45]);
   });
   it("no evento, o dia e a hora, com a duração que ele tinha", () => {
-    const p = evento();
-    p.escreve("Dentista sexta");
-    assert.deepEqual(pega(p._form, "date", "start", "end"), ["2027-01-01", "10:00", "11:30"], "só o dia: as horas ficam");
-    p.escreve("Dentista sexta às 15h");
-    assert.deepEqual(pega(p._form, "date", "start", "end", "allDay"), ["2027-01-01", "15:00", "16:30", false]);
-    assert.match(text(p._campoTitulo("Título", "Ex.")), /Começa: sexta, 1 de jan de 2027, 15:00/);
-    assert.equal(diaSemFrase(p._form), "2026-12-26", "o dia que segue para o próximo é o de antes");
-    p._tiraFrase();
-    assert.deepEqual(pega(p._form, "title", "date", "start"), ["Dentista", "2027-01-01", "15:00"]);
-    assert.equal(p._tiraFrase().title, "Dentista", "de novo, nada muda");
+    const p = event();
+    p.writesText("Dentista sexta");
+    assert.deepEqual(grab(p._form, "date", "start", "end"), ["2027-01-01", "10:00", "11:30"], "só o dia: as horas ficam");
+    p.writesText("Dentista sexta às 15h");
+    assert.deepEqual(grab(p._form, "date", "start", "end", "allDay"), ["2027-01-01", "15:00", "16:30", false]);
+    assert.match(text(p._titleField("Título", "Ex.")), /Começa: sexta, 1 de jan de 2027, 15:00/);
+    assert.equal(dayNoSentence(p._form), "2026-12-26", "o dia que segue para o próximo é o de antes");
+    p._stripSentence();
+    assert.deepEqual(grab(p._form, "title", "date", "start"), ["Dentista", "2027-01-01", "15:00"]);
+    assert.equal(p._stripSentence().title, "Dentista", "de novo, nada muda");
   });
   it("de dia todo, a hora do nome tira o Dia todo e dura 1 hora; tarde da noite, passa da meia-noite", () => {
-    assert.deepEqual(pega(evento({ allDay: true, endDate: "2026-12-28" }).escreve("Festa amanhã às 20h"), "allDay", "endDate", "start", "end"), [false, "", "20:00", "21:00"]);
-    assert.deepEqual(pega(evento().escreve("Festa amanhã às 23h"), "start", "end"), ["23:00", "00:30"]);
+    assert.deepEqual(grab(event({ allDay: true, endDate: "2026-12-28" }).writesText("Festa amanhã às 20h"), "allDay", "endDate", "start", "end"), [false, "", "20:00", "21:00"]);
+    assert.deepEqual(grab(event().writesText("Festa amanhã às 23h"), "start", "end"), ["23:00", "00:30"]);
   });
   it("aberto num dia do calendário, só a hora fica nesse dia; o dia escrito vale mais", () => {
-    assert.deepEqual(pega(evento({ date: "2027-01-20" }).escreve("Dentista às 15h"), "date", "start"), ["2027-01-20", "15:00"]);
-    assert.equal(evento({ date: "2027-01-20" }).escreve("Dentista amanhã às 15h").date, "2026-12-27");
-    assert.equal(evento().escreve("Dentista às 8h").date, "2026-12-27", "hoje, a hora que já passou é a de amanhã");
+    assert.deepEqual(grab(event({ date: "2027-01-20" }).writesText("Dentista às 15h"), "date", "start"), ["2027-01-20", "15:00"]);
+    assert.equal(event({ date: "2027-01-20" }).writesText("Dentista amanhã às 15h").date, "2026-12-27");
+    assert.equal(event().writesText("Dentista às 8h").date, "2026-12-27", "hoje, a hora que já passou é a de amanhã");
   });
   it("o dia que a pessoa escolheu nos botões não muda; editar e duplicar, também não", () => {
-    const p = evento();
+    const p = event();
     p._setForm({ date: "2027-02-02" });
-    assert.equal(p.escreve("Dentista sexta").date, "2027-02-02");
-    assert.equal(p._fraseDe(p._form), null);
-    const e = evento();
+    assert.equal(p.writesText("Dentista sexta").date, "2027-02-02");
+    assert.equal(p._sentenceFor(p._form), null);
+    const e = event();
     e._form = { ...e._form, mode: "edit" };
-    assert.equal(e.escreve("Dentista sexta").date, "2026-12-26");
-    const d = evento();
-    delete d._form.inicio; // o Duplicar não passa pelo _comInicio
-    assert.equal(d.escreve("Dentista sexta").date, "2026-12-26");
+    assert.equal(e.writesText("Dentista sexta").date, "2026-12-26");
+    const d = event();
+    delete d._form.inicio; // o Duplicar não passa pelo _withStart
+    assert.equal(d.writesText("Dentista sexta").date, "2026-12-26");
   });
   it("apagada do nome, a data volta à de antes; trocada nos botões, fica a trocada", () => {
-    const p = evento();
-    p.escreve("Dentista sexta às 15h");
-    p.escreve("Dentista s");
-    assert.deepEqual(pega(p._form, "date", "start", "frase", "title"), ["2026-12-26", "10:00", null, "Dentista s"]);
-    p.escreve("Dentista sexta");
+    const p = event();
+    p.writesText("Dentista sexta às 15h");
+    p.writesText("Dentista s");
+    assert.deepEqual(grab(p._form, "date", "start", "frase", "title"), ["2026-12-26", "10:00", null, "Dentista s"]);
+    p.writesText("Dentista sexta");
     p._setForm({ date: "2027-01-02" });
-    assert.equal(p.escreve("Dentista sexta!").date, "2027-01-02", "o mesmo trecho não desfaz a troca");
-    assert.equal(p.escreve("Dentista").date, "2027-01-02");
+    assert.equal(p.writesText("Dentista sexta!").date, "2027-01-02", "o mesmo trecho não desfaz a troca");
+    assert.equal(p.writesText("Dentista").date, "2027-01-02");
   });
   it("um toque no que o app entendeu desfaz, e a data fica no nome", () => {
-    const p = evento();
-    p.escreve("Filme Sexta");
-    const v = render(p._campoTitulo("Título", "Ex.")); // os toques do campo: rolar, escrever, teclar, desfazer
+    const p = event();
+    p.writesText("Filme Sexta");
+    const v = render(p._titleField("Título", "Ex.")); // os toques do campo: rolar, escrever, teclar, desfazer
     assert.match(v.html, /<mark>Sexta<\/mark>/);
     v.fns.at(-1)({ preventDefault() {} });
-    assert.deepEqual(pega(p._form, "date", "frase", "title"), ["2026-12-26", null, "Filme Sexta"]);
-    assert.equal(p.escreve("Filme Sexta 2").date, "2026-12-26", "desfeito, não volta");
-    assert.equal(p._tiraFrase().title, "Filme Sexta 2");
+    assert.deepEqual(grab(p._form, "date", "frase", "title"), ["2026-12-26", null, "Filme Sexta"]);
+    assert.equal(p.writesText("Filme Sexta 2").date, "2026-12-26", "desfeito, não volta");
+    assert.equal(p._stripSentence().title, "Filme Sexta 2");
   });
   it("na tarefa, o prazo que a lista guarda: com hora, sem hora ou nenhum", () => {
-    assert.deepEqual(pega(tarefa().escreve("Ligar amanhã às 10h"), "date", "timed", "time"), ["2026-12-27", true, "10:00"]);
-    assert.deepEqual(pega(tarefa().escreve("Ligar amanhã"), "date", "timed", "time"), ["2026-12-27", false, "09:00"]);
-    const s = tarefa({ hora: false });
-    s.escreve("Ligar amanhã às 10h");
-    assert.deepEqual([s._form.date, s._form.timed, s._tiraFrase().title], ["2026-12-27", false, "Ligar às 10h"]);
-    assert.equal(tarefa(null).escreve("Ligar amanhã").frase, undefined);
-    const p = tarefa();
-    p.escreve("Ligar amanhã às 10h");
-    assert.match(text(p._campoTitulo("Tarefa", "Ex.")), /Prazo: amanhã, 10:00/);
+    assert.deepEqual(grab(task().writesText("Ligar amanhã às 10h"), "date", "timed", "time"), ["2026-12-27", true, "10:00"]);
+    assert.deepEqual(grab(task().writesText("Ligar amanhã"), "date", "timed", "time"), ["2026-12-27", false, "09:00"]);
+    const s = task({ hora: false });
+    s.writesText("Ligar amanhã às 10h");
+    assert.deepEqual([s._form.date, s._form.timed, s._stripSentence().title], ["2026-12-27", false, "Ligar às 10h"]);
+    assert.equal(task(null).writesText("Ligar amanhã").frase, undefined);
+    const p = task();
+    p.writesText("Ligar amanhã às 10h");
+    assert.match(text(p._titleField("Tarefa", "Ex.")), /Prazo: amanhã, 10:00/);
     p._setForm({ noDue: true });
-    assert.equal(p._tiraFrase().title, "Ligar amanhã às 10h", "com o Sem prazo, a data é do nome");
+    assert.equal(p._stripSentence().title, "Ligar amanhã às 10h", "com o Sem prazo, a data é do nome");
   });
   it("na conta, o vencimento, sem hora; na rotina e no remédio, nada", () => {
-    const c = abre({ kind: "conta", date: "2026-12-26" });
-    assert.equal(c.escreve("Conta de luz dia 15").date, "2027-01-15");
-    assert.match(text(c._campoTitulo("Conta", "Ex.")), /Vence: sexta, 15 de jan de 2027/);
-    for (const kind of ["rotina", "remedio", "manutencao"]) assert.deepEqual(pega(abre({ kind, date: "2026-12-26" }).escreve("Lavar sexta"), "date", "frase"), ["2026-12-26", undefined]);
+    const c = opens({ kind: "conta", date: "2026-12-26" });
+    assert.equal(c.writesText("Conta de luz dia 15").date, "2027-01-15");
+    assert.match(text(c._titleField("Conta", "Ex.")), /Vence: sexta, 15 de jan de 2027/);
+    for (const kind of ["rotina", "remedio", "manutencao"]) assert.deepEqual(grab(opens({ kind, date: "2026-12-26" }).writesText("Lavar sexta"), "date", "frase"), ["2026-12-26", undefined]);
   });
   it("o Enter salva só onde a janela pede; com o Shift, quebra a linha", () => {
-    const p = evento();
-    let salvou = 0;
-    const tecla = (enter, e) => render(p._campoTitulo("Título", "Ex.", enter)).fns.at(-1)({ key: "Enter", preventDefault() {}, ...e });
-    tecla(() => salvou++, {});
-    tecla(() => salvou++, { shiftKey: true });
-    tecla(null, {});
-    assert.equal(salvou, 1);
+    const p = event();
+    let hasSaved = 0;
+    const keyName = (enter, e) => render(p._titleField("Título", "Ex.", enter)).fns.at(-1)({ key: "Enter", preventDefault() {}, ...e });
+    keyName(() => hasSaved++, {});
+    keyName(() => hasSaved++, { shiftKey: true });
+    keyName(null, {});
+    assert.equal(hasSaved, 1);
   });
 });

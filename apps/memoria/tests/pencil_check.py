@@ -28,7 +28,7 @@ def check(c, label):
 
 # cada caderno: o lápis à vista, dentro da capa, no canto de baixo à direita, centrado na altura dos horários e sem cobrir
 # nenhum deles
-CAPAS = """(el) => [...el.renderRoot.querySelectorAll('.shelf .capa')].map((c) => {
+COVERS = """(el) => [...el.renderRoot.querySelectorAll('.shelf .capa')].map((c) => {
   const cv = c.querySelector('.cover').getBoundingClientRect(), l = c.querySelector('.lapis');
   if (!l) return [c.querySelector('.sticker b').textContent.trim(), 'sem lápis'];
   const r = l.getBoundingClientRect(), cs = getComputedStyle(l);
@@ -41,7 +41,7 @@ CAPAS = """(el) => [...el.renderRoot.querySelectorAll('.shelf .capa')].map((c) =
   return [c.querySelector('.sticker b').textContent.trim(), vista, canto, altura, livre, l.getAttribute('aria-label'), l.tabIndex];
 })"""
 # cada linha (Lista e Buscar): o lápis à vista, dentro da linha, à direita, antes da seta, sem cobrir o nome
-LINHAS = """(el, sel) => [...el.renderRoot.querySelectorAll(sel)].map((w) => {
+ROWS = """(el, sel) => [...el.renderRoot.querySelectorAll(sel)].map((w) => {
   const row = w.querySelector('.block-row'), rr = row.getBoundingClientRect(), l = w.querySelector('.lapis');
   if (!l) return [row.querySelector('.label').textContent.trim(), 'sem lápis'];
   const r = l.getBoundingClientRect(), ch = row.querySelector('.chev').getBoundingClientRect(), g = row.querySelector('.grow').getBoundingClientRect();
@@ -63,8 +63,8 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     for scheme, w, h in (("dark", 390, 844), ("light", 320, 700), ("light", 1280, 900)):
         tag = f"{scheme} {w}px"
-        movel = w < 1000
-        ctx = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=2 if movel else 1, color_scheme=scheme, has_touch=movel, is_mobile=movel)
+        furniture = w < 1000
+        ctx = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=2 if furniture else 1, color_scheme=scheme, has_touch=furniture, is_mobile=furniture)
         # Na primeira vez, no celular, os Filtros, o Agrupar por e o Ver como começam fechados: aqui, abertos
         ctx.add_init_script("try{for(const k of ['blocos.filtros','buscar.filtros','blocos.agrupar-fechado','blocos.ver-fechado','buscar.agrupar.fechado'])if(localStorage.getItem('memoria.'+k)===null)localStorage.setItem('memoria.'+k,'false')}catch(e){}")
         ctx.set_default_timeout(8000)
@@ -83,23 +83,23 @@ with sync_playwright() as p:
         sheet = a.locator(".sheet")
 
         # ---- nos cadernos
-        capas = a.evaluate(CAPAS)
-        nomes = [c[0] for c in capas]
-        check(len(capas) >= 3 and all(c[1:] == [True, True, True, True, "Editar bloco", 0] for c in capas), f"{tag}: o lápis em cada caderno, embaixo à direita, na altura dos horários ({capas})")
+        covers = a.evaluate(COVERS)
+        names = [c[0] for c in covers]
+        check(len(covers) >= 3 and all(c[1:] == [True, True, True, True, "Editar bloco", 0] for c in covers), f"{tag}: o lápis em cada caderno, embaixo à direita, na altura dos horários ({covers})")
         pg.screenshot(path=str(SHOTS / f"lapis-{scheme}-{w}-capas.png"))
-        alvo = nomes[1]
-        a.locator(".shelf .capa", has_text=alvo).locator(".lapis").click()
+        target = names[1]
+        a.locator(".shelf .capa", has_text=target).locator(".lapis").click()
         sheet.wait_for()
         pg.wait_for_timeout(300)
-        titulo = sheet.locator(".sheet-head h3").inner_text().strip()
-        nome = sheet.locator("input[type=text]").first.input_value()
-        check(titulo == "Ajustes do bloco" and nome == alvo, f"{tag}: o lápis abre o Ajustes de {alvo} ({titulo}, {nome})")
+        title = sheet.locator(".sheet-head h3").inner_text().strip()
+        name = sheet.locator("input[type=text]").first.input_value()
+        check(title == "Ajustes do bloco" and name == target, f"{tag}: o lápis abre o Ajustes de {target} ({title}, {name})")
         check(view() == "shelf", f"{tag}: e não abre o bloco ({view()})")
         pg.screenshot(path=str(SHOTS / f"lapis-{scheme}-{w}-ajustes.png"))
         pg.go_back()
         pg.wait_for_timeout(400)
         check(sheet.count() == 0 and view() == "shelf", f"{tag}: o Voltar fecha a janela e fica em Blocos")
-        a.locator(".shelf .capa", has_text=alvo).locator(".cover .sticker").click()
+        a.locator(".shelf .capa", has_text=target).locator(".cover .sticker").click()
         pg.wait_for_timeout(500)
         check(view() == "block", f"{tag}: o toque no caderno continua abrindo o bloco")
         pg.go_back()
@@ -108,46 +108,46 @@ with sync_playwright() as p:
         # ---- na Lista
         a.locator(".agrupar .ver-seg button", has_text="Lista").click()
         pg.wait_for_timeout(400)
-        linhas = a.evaluate(LINHAS, ".shelf-list .bl-linha")
-        check(len(linhas) == len(nomes) and all(l[1:] == [True, True, True, "Editar bloco", 0] for l in linhas), f"{tag}: na Lista, o lápis no fim de cada linha, antes da seta ({linhas})")
-        bordas = a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.shelf-list .bl-linha > .block-row')].map((r) => getComputedStyle(r).borderTopWidth)")
+        rows = a.evaluate(ROWS, ".shelf-list .bl-linha")
+        check(len(rows) == len(names) and all(l[1:] == [True, True, True, "Editar bloco", 0] for l in rows), f"{tag}: na Lista, o lápis no fim de cada linha, antes da seta ({rows})")
+        borders = a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.shelf-list .bl-linha > .block-row')].map((r) => getComputedStyle(r).borderTopWidth)")
         # O Agrupar por Nenhum é um grupo só, e no computador o grupo fica em duas colunas, sem as linhas
         if w >= 1000:
-            check(bordas and all(x == "0px" for x in bordas), f"{tag}: no computador, o grupo em duas colunas, sem as linhas ({bordas})")
+            check(borders and all(x == "0px" for x in borders), f"{tag}: no computador, o grupo em duas colunas, sem as linhas ({borders})")
         else:
-            check(bordas[0] == "0px" and all(x == "1px" for x in bordas[1:]), f"{tag}: a linha fina entre os blocos, sem a de cima ({bordas})")
+            check(borders[0] == "0px" and all(x == "1px" for x in borders[1:]), f"{tag}: a linha fina entre os blocos, sem a de cima ({borders})")
         pg.screenshot(path=str(SHOTS / f"lapis-{scheme}-{w}-lista.png"))
-        a.locator(".shelf-list .bl-linha", has_text=alvo).locator(".lapis").click()
+        a.locator(".shelf-list .bl-linha", has_text=target).locator(".lapis").click()
         sheet.wait_for()
         pg.wait_for_timeout(300)
-        check(sheet.locator("input[type=text]").first.input_value() == alvo and view() == "shelf", f"{tag}: na Lista, o lápis abre o Ajustes, não o bloco")
+        check(sheet.locator("input[type=text]").first.input_value() == target and view() == "shelf", f"{tag}: na Lista, o lápis abre o Ajustes, não o bloco")
         sheet.locator(".sheet-head button[aria-label=Fechar]").click()
         pg.wait_for_timeout(400)
-        a.locator(".shelf-list .bl-linha", has_text=alvo).locator(".block-row .label").click()
+        a.locator(".shelf-list .bl-linha", has_text=target).locator(".block-row .label").click()
         pg.wait_for_timeout(500)
         check(view() == "block", f"{tag}: o toque na linha continua abrindo o bloco")
         pg.go_back()
         pg.wait_for_timeout(500)
-        if not movel:
+        if not furniture:
             # Com o Procurar à vista, a lista sai do Tab; a seta do lado vai da linha para o lápis dela
             a.locator(".shelf-list .bl-linha").first.locator(".block-row").focus()
             pg.keyboard.press("ArrowRight")
-            foco = a.evaluate("(el) => { const f = el.renderRoot.activeElement; return f ? f.className : ''; }")
-            check("lapis" in foco, f"{tag}: a seta do lado vai da linha para o lápis dela ({foco})")
+            focus = a.evaluate("(el) => { const f = el.renderRoot.activeElement; return f ? f.className : ''; }")
+            check("lapis" in focus, f"{tag}: a seta do lado vai da linha para o lápis dela ({focus})")
             pg.keyboard.press("Tab")
-            foco = a.evaluate("(el) => { const f = el.renderRoot.activeElement; return f && f.closest('.bl-linha') ? f.className : ''; }")
-            check(not foco, f"{tag}: e o Tab sai da lista ({foco})")
+            focus = a.evaluate("(el) => { const f = el.renderRoot.activeElement; return f && f.closest('.bl-linha') ? f.className : ''; }")
+            check(not focus, f"{tag}: e o Tab sai da lista ({focus})")
         a.locator(".agrupar .ver-seg button", has_text="Capas").click()
         pg.wait_for_timeout(300)
 
         # ---- em Folhas, sem o lápis (são as folhas); no Selecionar de Blocos, em Lista, também não
-        a.locator("nav .tab", has_text="Folhas").click() if movel else a.evaluate("(el) => el._go('/buscar')")
+        a.locator("nav .tab", has_text="Folhas").click() if furniture else a.evaluate("(el) => el._go('/buscar')")
         pg.wait_for_timeout(500)
         check(a.locator(".folha").count() >= 1 and a.locator(".page .lapis").count() == 0, f"{tag}: em Folhas, sem o lápis")
         a.evaluate("(el) => { el._go('/blocos'); el._setShelfView('lista'); }")
         pg.wait_for_timeout(500)
-        busca = a.evaluate(LINHAS, ".shelf-list .bl-linha")
-        check(len(busca) >= 1 and all(l[1:] == [True, True, True, "Editar bloco", 0] for l in busca), f"{tag}: em Blocos, o lápis em cada linha ({busca})")
+        search = a.evaluate(ROWS, ".shelf-list .bl-linha")
+        check(len(search) >= 1 and all(l[1:] == [True, True, True, "Editar bloco", 0] for l in search), f"{tag}: em Blocos, o lápis em cada linha ({search})")
         if a.locator("[data-sel-start]").count():
             a.locator("[data-sel-start]").click()
             pg.wait_for_timeout(300)

@@ -18,34 +18,36 @@ Uma ronda é um roteiro pronto que passa pelos módulos, **uma pergunta de cada 
 
 Cada uma lê o que há nos módulos e só pergunta o que dá para fazer: com nada para fazer, a pergunta não aparece.
 
+A etapa de uma função opcional, como os **Reembolsos** ou o **Cardápio da semana**, só entra com ela ligada no módulo. Uma ronda que você mudou não ganha as etapas novas sozinha: ponha em **Adicionar etapa**.
+
 **Por cômodo**
 
 - **Ronda da casa**: as tarefas feitas e o que há de novo para arrumar (ResolvIA); a rotina que falta, muda ou sai e a manutenção (CronologIA); os itens novos, descartados, transferidos e sem foto e os consumíveis (InventarIA); o que falta do mercado, da farmácia e do pet shop (EconomIA); o que está ligado ou aberto. No fim, escolha o próximo cômodo: os em dia ficam verdes, com os dias desde a última ronda.
 
 **Do dia e da semana**
 
-- **Ronda do dia**, de manhã: o tempo, a temperatura dos cômodos, a agenda e os remédios de hoje, as tarefas, por onde começar, o que não vai acontecer hoje, o que sai no OdisseIA e o que não responde na casa.
+- **Ronda do dia**, de manhã: os avisos de perigo do CronologIA, o tempo e a qualidade do ar, a temperatura dos cômodos, a agenda e os remédios de hoje, as tarefas, por onde começar, o que não vai acontecer hoje, o que sai no OdisseIA e o que não responde na casa.
 - **Ronda da noite**, antes de dormir: o que ficou ligado ou aberto, as luzes, as portas e as fechaduras, os remédios que faltam, as horas trabalhadas (com o Salário por hora do GerencIA), o que ficou sem marcar e os compromissos de amanhã.
-- **Ronda da semana**: as tarefas de hoje, dos próximos 7 dias e paradas, quem faz o quê, os serviços externos, a agenda, os aniversários, as manutenções, os remédios, o placar e o prêmio, os consumíveis que acabam na semana e as contas atrasadas.
+- **Ronda da semana**: as tarefas de hoje, dos próximos 7 dias e paradas, quem faz o quê, com a opção de dividir as tarefas, os serviços externos, a agenda, os aniversários, as manutenções, os remédios, o placar e o prêmio, os consumíveis que acabam na semana, os dias sem comida no cardápio e as contas atrasadas.
 
 **Do mês**
 
-- **Ronda do mês**: os gastos, as contas, os recebimentos, os fixos, o saldo, as faturas do e-mail, os compromissos, as rotinas, as tarefas atrasadas e as paradas há mais de três meses, para apagar de uma vez, os itens que saíram, a reposição, os blocos parados e a Memória da IA.
-- **Revisão do mês**, para o começo do mês: a saúde da casa, o que piorou, o caixa dos próximos 14 dias, a renda comprometida, o cartão, o que mais subiu, as tarefas e as rotinas esquecidas, os remédios com atraso, o diário parado e o que acaba em 14 dias. Para o lembrete, ponha 30 dias.
-- **Ronda das finanças**: as faturas do e-mail para conferir, as contas atrasadas, os lançamentos e os recebimentos, as horas que faltam lançar, o saldo, a projeção, os benefícios, as milhas, as dicas de economia e as **assinaturas em uso**: cada uma com quantos títulos da lista do OdisseIA há nela.
+- **Ronda do mês**: os gastos, as contas, os recebimentos, os fixos, o saldo, o que espera a conferência no GerencIA, os compromissos, as rotinas, as vacinas, os quilômetros dos carros, os documentos que vencem, as tarefas atrasadas e as paradas há mais de três meses, para apagar de uma vez, os itens que saíram, a reposição, os blocos parados e a Memória da IA.
+- **Revisão do mês**, para o começo do mês: a saúde da casa, o que piorou, o caixa dos próximos 14 dias, a renda comprometida, o cartão, o que mais subiu, os gastos de cada categoria, com o **Limite por mês** do GerencIA, as tarefas e as rotinas esquecidas, os remédios com atraso, o diário parado e o que acaba em 14 dias. Para o lembrete, ponha 30 dias.
+- **Ronda das finanças**: as faturas do e-mail, as compras do cartão e o extrato para conferir, as contas atrasadas, os lançamentos, os recebimentos e os reembolsos que faltam cair, as horas que faltam lançar, o saldo, a projeção, os benefícios, as milhas, as dicas de economia e as **assinaturas em uso**: cada uma com quantos títulos da lista do OdisseIA há nela.
 - **Ronda do patrimônio**: os investimentos e os que vencem, as oportunidades, as milhas, os bens, os itens mais valiosos, sem valor e sem foto, as garantias vencendo, as novidades e os recursos dos equipamentos.
 
 **Das compras**
 
-- **Ronda de compras**, antes de sair: a lista, o que está na hora de repor, os consumíveis acabando, os amados, as ofertas, os cupons e a loja em que a lista sai mais em conta, com o carrinho simulado no site dela. Os odiados nunca entram.
-- **Ronda da chegada das compras**: o que foi comprado e quanto vai durar, o que veio fora da lista, os consumíveis e os itens para cadastrar e o gasto para lançar no GerencIA.
+- **Ronda de compras**, antes de sair: a lista, o que está na hora de repor, os ingredientes do cardápio, os consumíveis acabando, os amados, as ofertas, os cupons e a loja em que a lista sai mais em conta, com o carrinho simulado no site dela. Os odiados nunca entram.
+- **Ronda da chegada das compras**: as encomendas a caminho, o que foi comprado e quanto vai durar, o que veio fora da lista, os consumíveis e os itens para cadastrar e o gasto para lançar no GerencIA.
 
 **Outras**
 
-- **Ronda do lazer** (OdisseIA): os episódios vistos, o que vai sair, o que se quer ver e jogar, o que está em alta e as assinaturas em uso.
+- **Ronda do lazer** (OdisseIA): os episódios vistos, os livros em andamento, o que vai sair, o que se quer ver, jogar e ler, o que está em alta, as coleções, as continuações e as assinaturas em uso.
 - **Ronda das anotações** (MemorIA): os blocos, as últimas folhas, os horários, os lembretes de hoje e os blocos sem horário, sem categoria, parados há mais de 60 dias e arquivados.
-- **Ronda dos aparelhos**: o que ficou ligado ou aberto, o que gasta energia agora e gastou ontem, as luzes, a temperatura e a umidade, as portas e as fechaduras, as baterias com 20% ou menos, o que o Home Assistant não alcança, o aspirador, as atualizações pendentes e o último backup.
-- **Ronda da viagem**: o modo férias, as contas do período, os remédios para levar, as compras e a casa.
+- **Ronda dos aparelhos**: o que ficou ligado ou aberto, o que gasta energia agora e gastou ontem, as luzes, a temperatura e a umidade, as portas e as fechaduras, as baterias com 20% ou menos e a pilha de cada uma, o que o Home Assistant não alcança, o aspirador, a correção urgente, as atualizações pendentes e o último backup.
+- **Ronda da viagem**: o modo férias, os documentos que vencem, os voos, as contas do período, o câmbio, os remédios para levar, as compras, o combustível e a casa. Com os **Remédios da viagem** ligados no CronologIA, ela diz quantos levar e quantos faltam em casa.
 
 ### Criar e mudar rondas
 

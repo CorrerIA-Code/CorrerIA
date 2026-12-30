@@ -27,8 +27,8 @@ def valid(data):
 
 class LiveTablesTest(unittest.TestCase):
     def setUp(self):
-        internet.REDE_LOCAL_TESTE = True
-        self.addCleanup(setattr, internet, "REDE_LOCAL_TESTE", False)
+        internet.LOCAL_TEST_NETWORK = True
+        self.addCleanup(setattr, internet, "LOCAL_TEST_NETWORK", False)
         self.folder = tempfile.TemporaryDirectory()
         self.addCleanup(self.folder.cleanup)
         self.bundled, self.saved = os.path.join(self.folder.name, "a"), os.path.join(self.folder.name, "b")

@@ -1,17 +1,17 @@
 // Uma lista aberta: os itens, os grupos e as seções por prazo. Mixed into <resolvia-panel>.
 import { html, nothing, repeat } from "../../vendor/lit-all.min.js";
-import { altoFechado } from "../shared/search.js";
-import { rotulo } from "../../../rootfs/app/services/repeat-types.js";
+import { closedTop } from "../shared/search.js";
+import { label } from "../../../rootfs/app/services/repeat-types.js";
 import { stripMark } from "./points.js";
 import { DUE_GROUPS } from "./suggest.js";
-import { F, has, colorVars, fold, plural, clip, dueInfo, splitLinks, keyOf, isDone, haOrdem, marcas, deRede } from "../helpers/util.js";
-import { temHA } from "../shared/basics.js";
+import { F, has, colorVars, fold, plural, clip, dueInfo, splitLinks, keyOf, isDone, hasOrder, brands, fromNet } from "../helpers/util.js";
+import { hasHA } from "../shared/basics.js";
 import { icon, store } from "../core/keys.js";
 
 // Agrupar por dentro de uma lista (a escolha vale para todas as listas; o bloco e os grupos fechados também ficam)
-const LISTA_AGRUPAR_KEY = "resolvia-lista-agrupar";
-const LISTA_AGRUPAR_FECHADO_KEY = "resolvia-lista-agrupar-fechado";
-const LISTA_GRUPOS_KEY = "resolvia-lista-grupos";
+const LIST_GROUP_KEY = "resolvia-lista-agrupar";
+const LIST_GROUP_CLOSED_KEY = "resolvia-lista-agrupar-fechado";
+const LIST_GROUPS_KEY = "resolvia-lista-grupos";
 
 export const ListScreen = (Base) => class extends Base {
   // ------------------------------------------------------------ actions
@@ -36,26 +36,26 @@ export const ListScreen = (Base) => class extends Base {
       this._recent.delete(key);
     }
     // Sem conexão, a marca fica guardada no aparelho e vai quando ela voltar (offline-queue.js)
-    const antes = this._tiraMarca(list.id, key);
+    const before = this._removeMark(list.id, key);
     this._patchItem(list.id, key, { status });
-    if (this._semSinal() && this._marcaNaFila(list, item, status, antes)) return;
-    let guardou = false;
-    const ok = await this._call("update_item", { item: key, status }, list.id, (err) => (guardou = deRede(err) && this._marcaNaFila(list, item, status, antes, err.code === "timeout")));
-    if (guardou) return;
+    if (this._noSignal() && this._markInQueue(list, item, status, before)) return;
+    let didStore = false;
+    const ok = await this._call("update_item", { item: key, status }, list.id, (err) => (didStore = fromNet(err) && this._markInQueue(list, item, status, before, err.code === "timeout")));
+    if (didStore) return;
     if (!ok) {
       this._patchItem(list.id, key, { status: item.status });
       return;
     }
     // os pontos de agora (a IA do CorrerIA pode ter posto ou tirado depois de a tela abrir): com os de antes, a tarefa
     // que ganhou pontos pela IA era concluída sem eles; sem resposta, os de antes
-    const ptsAntes = this._pts;
+    const ptsBefore = this._pts;
     await this._loadPoints();
-    if (!this._pts) this._pts = ptsAntes;
+    if (!this._pts) this._pts = ptsBefore;
     const points = this._pointsOf(list.id, item.summary, item.uid);
     const mirrored = this._mirrored(list.id, item.uid);
     if (completing) {
       const rule = this._ruleFor(list.id, item);
-      const back = rule ? ` · ${this._voltaTexto(rule, item)}` : "";
+      const back = rule ? ` · ${this._restoreText(rule, item)}` : "";
       const undo = {
         label: "Desfazer",
         run: async () => {
@@ -66,7 +66,7 @@ export const ListScreen = (Base) => class extends Base {
       };
       if (points) this._givePoints(list, item, `Concluído: ${clip(item.summary, 18)}`, undo);
       else this._showToast(`Concluído: ${clip(item.summary, rule ? 22 : 30)}${back}${mirrored ? " · volta com a próxima data" : ""}`, undo);
-      this._perguntaConserto(list, item, rule);
+      this._askRepair(list, item, rule);
     } else if (points || mirrored) this._takePoints(list, item);
   }
 
@@ -93,7 +93,7 @@ export const ListScreen = (Base) => class extends Base {
           <div class="empty">
             <div class="em-icon">${icon("circle-alert")}</div>
             <h3>Lista não encontrada</h3>
-            <p>A lista pode ter sido apagada ou renomeada${temHA() ? " no Home Assistant" : ""}.</p>
+            <p>A lista pode ter sido apagada ou renomeada${hasHA() ? " no Home Assistant" : ""}.</p>
           </div>
         </div>
         <button class="btn outline" style="width:100%" @click=${() => this._go("", true)}>${icon("house")}Voltar ao Agora</button>
@@ -104,66 +104,66 @@ export const ListScreen = (Base) => class extends Base {
     const canMove = has(l.features, F.MOVE);
     const canDelete = has(l.features, F.DELETE);
     // O campo no alto filtra os itens pelo nome e pelas notas
-    const items = l.items ? l.items.filter((i) => this._casa("itens", i.summary, stripMark(i.description || ""))) : l.items;
+    const items = l.items ? l.items.filter((i) => this._matches("itens", i.summary, stripMark(i.description || ""))) : l.items;
     // Selecionando, a mesma tela, com os grupos e as etiquetas, como em Tarefas
     const sel = this._selOn(id) && !!l.items && l.items.some((i) => !isDone(i));
     const pending = items ? items.filter((i) => !isDone(i) || (!sel && this._recent.has(keyOf(i)))) : [];
     const done = items && !sel ? items.filter((i) => isDone(i) && !this._recent.has(keyOf(i))) : [];
     const total = l.items ? l.items.length : 0;
     const doneOpen = this._doneOpen[id] !== undefined ? this._doneOpen[id] : this._app("show_done", false);
-    const cor = colorVars(l.color, this._dark);
-    const arrasta = canMove && canUpdate && !this._buscando("itens");
-    const linha = (i, naOrdem = true) =>
+    const color = colorVars(l.color, this._dark);
+    const drags = canMove && canUpdate && !this._searching("itens");
+    const row = (i, inOrder = true) =>
       sel
         ? this._renderItem(l, i, { selecting: true, selected: this._sel.keys.has(keyOf(i)), locked: this._bulkLocked(l, i) })
-        : this._renderItem(l, i, { draggable: arrasta && naOrdem && !isDone(i), selectable: canDelete && !isDone(i) && !this._bulkLocked(l, i) });
-    const fila = sel ? nothing : this._renderFila(id); // O que espera a conexão
-    const dobrar = () => (sel ? nothing : this._dobrarTudo(".grp-h, .fila > .mais-head", false, 1));
+        : this._renderItem(l, i, { draggable: drags && inOrder && !isDone(i), selectable: canDelete && !isDone(i) && !this._bulkLocked(l, i) });
+    const queue = sel ? nothing : this._renderQueue(id); // O que espera a conexão
+    const fold = () => (sel ? nothing : this._foldAll(".grp-h, .fila > .mais-head", false, 1));
 
     return html`
       <section class="page ${sel ? "selecting-page" : ""}">
         <header class="brand-head list-brand">${this._renderBrandRow(((this.hass.user && this.hass.user.name) || "").trim().split(/\s+/)[0], l.id)}</header>
         <div class="detail-head">
           <button class="icon-btn" @click=${() => this._back()} aria-label="Voltar">${icon("chevron-left")}</button>
-          ${l.icon ? html`<span class="mais-ic page-ic" style=${cor} aria-hidden="true">${icon(l.icon)}</span>` : nothing}
+          ${l.icon ? html`<span class="mais-ic page-ic" style=${color} aria-hidden="true">${icon(l.icon)}</span>` : nothing}
           <div class="dh-text">
             ${/* Sem o nome do HA em cima */ ""}
             <h1 class="display">${l.name}</h1>
           </div>
         </div>
         ${/* Só a linha, que aqui é a barra do que já foi resolvido */ ""}
-        <div class="progress" role="img" style=${cor} aria-label=${total ? `${l.done} de ${total} concluídos` : "Nenhum item"}>
+        <div class="progress" role="img" style=${color} aria-label=${total ? `${l.done} de ${total} concluídos` : "Nenhum item"}>
           <span class="bar"><i style="width:${total ? Math.round((l.done / total) * 100) : 0}%"></i></span>
         </div>
         ${/* A busca embaixo do progresso; o item novo pelo Adicionar do meio, que nesta tela é desta lista */ ""}
         ${/* O Abrir tudo e o Fechar tudo dos grupos e dos concluídos saem da linha da busca e vão para a linha da contagem, como no Buscar; já com um grupo */ ""}
         ${/* Com a busca, o Abrir tudo e o Fechar tudo ficam à direita dela; sem a busca (um item só), na linha da contagem */ ""}
-        ${l.items && l.items.length > 1 ? this._buscaCampo("itens", "Procurar item", !!items && !items.length, dobrar()) : nothing}
-        ${fila}
+        ${l.items && l.items.length > 1 ? this._searchField("itens", "Procurar item", !!items && !items.length, fold()) : nothing}
+        ${queue}
         ${l.unavailable
           ? html`<div class="panel"><div class="empty"><div class="em-icon">${icon("circle-alert")}</div><h3>Lista indisponível</h3><p>O Home Assistant não está conseguindo falar com a integração desta lista agora. Confira a integração em Configurações › Dispositivos e serviços do Home Assistant.</p></div></div>`
           : !items
             ? html`<div class="panel">${[70, 52, 84].map((w) => html`<div class="skeleton" style="width:${w}%"></div>`)}</div>`
             : pending.length
-              ? html`${this._renderListAgrupar(l, pending)}
+              ? html`${this._renderListGroupBy(l, pending)}
                   ${sel
                     ? this._renderSelHead(this._sel.keys, pending.filter((i) => !this._bulkLocked(l, i)).map(keyOf), (keys) => (this._sel = { ...this._sel, keys }), () => this._endSelect())
                     : html`<div class="res-head">
                     <p class="page-sub">${plural(pending.filter((i) => !isDone(i)).length, "pendente", "pendentes")}</p>
-                    ${l.items && l.items.length > 1 ? nothing : dobrar()}
+                    ${l.items && l.items.length > 1 ? nothing : fold()}
                     ${canDelete ? html`<button class="text-btn" @click=${() => this._startSelect(l)}>${icon("list-checks")}Selecionar</button>` : nothing}
                   </div>`}${this._listGroupNow(pending)
-                  ? this._renderListGroups(l, pending, linha)
-                  : html`<div class="panel items" data-resultados>${repeat(pending, keyOf, (i) => linha(i, haOrdem(pending)))}</div>`}
+                  ? this._renderListGroups(l, pending, row)
+                  : html`<div class="panel items" data-resultados>${repeat(pending, keyOf, (i) => row(i, hasOrder(pending)))}</div>`}
                   ${sel
-                    ? html`<div class="sel-bar ${["dois", "tres", "dois quatro"][Number(canDelete) + Number(this._dividirOn())]}">
-                        ${canDelete ? this._renderSelApagar() : nothing}
+                    ? html`<div class="sel-bar ${["dois", "tres", "dois quatro"][Number(canDelete) + Number(this._splitOn())]}">
+                        ${canDelete ? this._renderSelDelete() : nothing}
                         <button class="btn outline" ?disabled=${!this._bulkRows().length} @click=${() => this._openSheet("move", { listId: l.id })}>${icon("arrow-right-left")}Mover</button>
-                        ${this._renderSelDividir()}
-                        ${this._renderSelAlterar()}
+                        ${this._renderSelSplit()}
+                        ${this._renderSelUpdate()}
                       </div>`
                     : nothing}`
-              : this._buscando("itens") || (!total && fila !== nothing)
+              : this._searching("itens") || (!total && queue !== nothing)
                 ? nothing
                 : html`<div class="panel">
                   <div class="empty">
@@ -211,28 +211,28 @@ export const ListScreen = (Base) => class extends Base {
     if (rows && !rows.length) return "";
     const ops = this._listGroupOps();
     if (!ops.length) return ""; // Sem o Controlar prazos e sem os outros: a lista sem grupos, na ordem dela
-    const v = store.get(LISTA_AGRUPAR_KEY, "prazo") || "prazo";
+    const v = store.get(LIST_GROUP_KEY, "prazo") || "prazo";
     return ops.some(([k]) => k === v) ? v : ops[0][0];
   }
 
-  _renderListAgrupar(l, rows) {
+  _renderListGroupBy(l, rows) {
     const ops = this._listGroupOps();
     // Com uma escolha só, sem o bloco (os grupos ficam)
     if (!rows.length || ops.length < 2) return nothing;
     const cur = this._listGroupNow(rows);
-    const shut = altoFechado(store.get(LISTA_AGRUPAR_FECHADO_KEY));
-    const nome = (ops.find(([k]) => k === cur) || ops[0])[1];
+    const shut = closedTop(store.get(LIST_GROUP_CLOSED_KEY));
+    const name = (ops.find(([k]) => k === cur) || ops[0])[1];
     const pick = (k) => {
       this._haptic("light");
-      store.set(LISTA_AGRUPAR_KEY, k);
+      store.set(LIST_GROUP_KEY, k);
       this.requestUpdate();
     };
     // Num cartão (.panel.alto-lista), como o Filtros e o Agrupar por do Buscar
     return html`<div class="panel alto-lista"><button type="button" class="filters-label agrupar-l" id="lista-agrupar" tabindex="-1" aria-expanded=${shut ? "false" : "true"} @click=${() => {
         this._haptic("light");
-        store.set(LISTA_AGRUPAR_FECHADO_KEY, !shut);
+        store.set(LIST_GROUP_CLOSED_KEY, !shut);
         this.requestUpdate();
-      }}>${icon("layers", "lbl-ic")}Agrupar por${shut ? html`<span class="filters-val">· ${nome}</span>` : nothing}</button>
+      }}>${icon("layers", "lbl-ic")}Agrupar por${shut ? html`<span class="filters-val">· ${name}</span>` : nothing}</button>
       <div class="incluir ${shut ? "shut" : ""}">
         <div class="seg agrupar-seg" role="radiogroup" aria-labelledby="lista-agrupar" style="--n:${ops.length}">
           ${ops.map(([k, n, ic]) => html`<button type="button" class=${cur === k ? "on" : ""} role="radio" aria-checked=${cur === k ? "true" : "false"} @click=${() => pick(k)}>${icon(ic)}<span>${n}</span></button>`)}
@@ -256,7 +256,7 @@ export const ListScreen = (Base) => class extends Base {
     if (how === "comodo") {
       for (const i of rows) put(this._roomIdOf(l.id, i.summary) || "", i);
       const order = this._roomList().map((c) => c.id).filter((id) => by.has(id));
-      return [...order.map((id) => ({ id: `comodo:${id}`, name: this._roomName(id), icon: this._comodoIc(id), tile: this._comodoCor(id), rows: by.get(id) })), ...(by.has("") ? [{ id: "comodo:", name: "Sem cômodo", icon: "ban", rows: by.get("") }] : [])];
+      return [...order.map((id) => ({ id: `comodo:${id}`, name: this._roomName(id), icon: this._roomIc(id), tile: this._roomColor(id), rows: by.get(id) })), ...(by.has("") ? [{ id: "comodo:", name: "Sem cômodo", icon: "ban", rows: by.get("") }] : [])];
     }
     const names = new Map();
     for (const i of rows) {
@@ -274,50 +274,50 @@ export const ListScreen = (Base) => class extends Base {
   }
 
   /** The groups of a list: each a card with the icon, the name and how many, folding by its title (kept on the device). */
-  _renderListGroups(l, rows, linha) {
-    const shut = new Set(store.get(LISTA_GRUPOS_KEY, []) || []);
+  _renderListGroups(l, rows, row) {
+    const shut = new Set(store.get(LIST_GROUPS_KEY, []) || []);
     const how = this._listGroupNow(rows);
     return this._listGroups(l, rows, how).map((g) => {
       // the order inside a group is the list's (and so it can be dragged), but by Prazo the sooner comes first
-      const inOrder = (how !== "prazo" || g.id === "prazo:none") && haOrdem(g.rows);
+      const inOrder = (how !== "prazo" || g.id === "prazo:none") && hasOrder(g.rows);
       const id = `${l.id}|${g.id}`;
       const off = shut.has(id);
       return html`<div class="panel items search-list list-grp" data-resultados data-group=${g.id}>
         <button type="button" class="grp-h" tabindex="-1" aria-expanded=${off ? "false" : "true"} @click=${() => {
           this._haptic("light");
           off ? shut.delete(id) : shut.add(id);
-          store.set(LISTA_GRUPOS_KEY, [...shut]);
+          store.set(LIST_GROUPS_KEY, [...shut]);
           this.requestUpdate();
         }}><span class="tile" style=${g.tile || ""}>${icon(g.icon)}</span><span class="grp-t"><b>${g.name}</b><span class="grp-n">${plural(g.rows.length, "item", "itens")}</span></span></button>
-        ${off ? nothing : repeat(g.rows, keyOf, (i) => linha(i, inOrder))}
+        ${off ? nothing : repeat(g.rows, keyOf, (i) => row(i, inOrder))}
       </div>`;
     });
   }
 
   _renderText(text, query) {
-    return splitLinks(text).map((seg) =>
-      seg.url
-        ? html`<a class="lnk" href=${seg.url} target="_blank" rel="noopener noreferrer" @click=${(e) => e.stopPropagation()} title=${seg.url}>${icon(seg.icon)}<span>${seg.label}</span></a>`
-        : this._highlight(seg.text, query),
+    return splitLinks(text).map((sec) =>
+      sec.url
+        ? html`<a class="lnk" href=${sec.url} target="_blank" rel="noopener noreferrer" @click=${(e) => e.stopPropagation()} title=${sec.url}>${icon(sec.icon)}<span>${sec.label}</span></a>`
+        : this._highlight(sec.text, query),
     );
   }
 
   _highlight(text, query) {
-    const onde = query ? marcas(text, query) : [];
-    if (!onde.length) return text;
+    const where = query ? brands(text, query) : [];
+    if (!where.length) return text;
     const out = [];
     let from = 0;
-    for (const [de, ate] of onde) {
-      if (de > from) out.push(text.slice(from, de));
-      out.push(html`<mark>${text.slice(de, ate)}</mark>`);
-      from = ate;
+    for (const [src, until] of where) {
+      if (src > from) out.push(text.slice(from, src));
+      out.push(html`<mark>${text.slice(src, until)}</mark>`);
+      from = until;
     }
     if (from < text.length) out.push(text.slice(from));
     return out;
   }
 
   /** Enter e Espaço no que é botão sem ser <button> (o nome da tarefa, que pode ter um link dentro; a linha do Selecionar). */
-  _tecla(e, fn) {
+  _key(e, fn) {
     if (e.target !== e.currentTarget || (e.key !== "Enter" && e.key !== " ")) return;
     e.preventDefault();
     e.stopPropagation();
@@ -332,14 +332,14 @@ export const ListScreen = (Base) => class extends Base {
     const rule = this._ruleFor(l.id, item);
     const rep = rule
       ? done && rule.reopen_at
-        ? html`<span class="tag rep">${icon("repeat")}${this._voltaDe(rule)}</span>`
-        : html`<span class="tag rep">${icon("repeat")}${rotulo(rule)}</span>`
+        ? html`<span class="tag rep">${icon("repeat")}${this._returnOf(rule)}</span>`
+        : html`<span class="tag rep">${icon("repeat")}${label(rule)}</span>`
       : nothing;
-    const etiquetas =
-      due || opts.showList || rule || (this._dividirOn() && this._donoTarefa(l.id, item.summary)) || (this._folhasOn() && this._guardado("folhas", l.id, item.summary)) || this._roomIdOf(l.id, item.summary) || this._equipIdOf(l.id, item.summary) || this._externalOf(l.id, item.summary) || this._photosOf(l.id, item.summary).length || this._chegarOf(l.id, item.summary).length || this._passosOf(l.id, item.summary).length
+    const tags =
+      due || opts.showList || rule || (this._splitOn() && this._taskOwner(l.id, item.summary)) || (this._sheetsOn() && this._stored("folhas", l.id, item.summary)) || this._roomIdOf(l.id, item.summary) || this._equipIdOf(l.id, item.summary) || this._externalOf(l.id, item.summary) || this._photosOf(l.id, item.summary).length || this._arriveOf(l.id, item.summary).length || this._stepsOf(l.id, item.summary).length
         ? html`<div class="chips">
             ${opts.showList ? html`<span class="tag list">${l.icon ? icon(l.icon) : nothing}${l.name}</span>` : nothing}
-            ${this._renderDonoTag(l.id, item)} ${this._renderExternalTag(l.id, item)} ${this._renderRoomTag(l.id, item)} ${this._renderEquipTag(l.id, item)} ${this._renderChegarTag(l.id, item)} ${this._renderPhotoTag(l.id, item)} ${this._renderPassosTag(l.id, item)}${opts.selecting || done ? nothing : this._renderComo(this._guardado("folhas", l.id, item.summary))}
+            ${this._renderOwnerTag(l.id, item)} ${this._renderExternalTag(l.id, item)} ${this._renderRoomTag(l.id, item)} ${this._renderEquipTag(l.id, item)} ${this._renderArriveTag(l.id, item)} ${this._renderPhotoTag(l.id, item)} ${this._renderStepsTag(l.id, item)}${opts.selecting || done ? nothing : this._renderHow(this._stored("folhas", l.id, item.summary))}
             ${due
               ? l.noDue
                 ? html`<span class="tag info" title=${l.canDue ? "Prazos desligados: a data é só informação" : "Data da integração, não é prazo"}>${icon("clock-fading")}${due.text}</span>`
@@ -350,17 +350,17 @@ export const ListScreen = (Base) => class extends Base {
         : nothing;
     if (opts.selecting) {
       const on = !!opts.selected;
-      const marca = () => (opts.locked ? this._showToast(opts.locked) : opts.onToggle ? opts.onToggle() : this._toggleSel(item));
+      const brand = () => (opts.locked ? this._showToast(opts.locked) : opts.onToggle ? opts.onToggle() : this._toggleSel(item));
       return html`
         <div class="item selecting ${on ? "picked" : ""} ${opts.locked ? "locked" : ""}" data-resultado data-key=${keyOf(item)} style=${opts.showList ? colorVars(l.color, this._dark) : ""} title=${opts.locked || ""}
           role="checkbox" tabindex="0" aria-checked=${on ? "true" : "false"} aria-disabled=${opts.locked ? "true" : "false"} aria-label="Selecionar ${item.summary || ""}"
-          @click=${marca} @keydown=${(e) => this._tecla(e, marca)}>
+          @click=${brand} @keydown=${(e) => this._key(e, brand)}>
           <span class="sel-mark ${on ? "on" : ""}" aria-hidden="true">${icon(opts.locked ? "lock" : "check")}</span>
           <div class="it-body">
             ${/* A mesma linha de antes (as notas, sem o link, e todas as etiquetas), só com a marca no lugar do círculo */ ""}
             <div class="it-text">${item.summary || ""}</div>
             ${stripMark(item.description) ? html`<div class="it-desc">${stripMark(item.description)}</div>` : nothing}
-            ${etiquetas}
+            ${tags}
           </div>
           ${this._renderPointsTag(l.id, item)}
         </div>
@@ -368,22 +368,22 @@ export const ListScreen = (Base) => class extends Base {
     }
     // O nome é o botão que abre a tarefa (antes, pelo teclado só se chegava ao círculo de resolver); com um link no nome, que é clicável, ele é um
     // grupo com o mesmo Enter. O toque no resto da linha continua igual
-    const abre = canUpdate ? () => this._abreTarefa(l, item) : null; // Com passos, a janela deles
-    const link = !!abre && splitLinks(item.summary || "").some((s) => s.url);
+    const opens = canUpdate ? () => this._openTask(l, item) : null; // Com passos, a janela deles
+    const link = !!opens && splitLinks(item.summary || "").some((s) => s.url);
     return html`
       <div class="item ${done ? "done" : ""}" data-resultado data-key=${keyOf(item)} ?data-drag=${opts.draggable} style=${opts.showList ? colorVars(l.color, this._dark) : ""} @contextmenu=${opts.onHold ? (e) => (e.preventDefault(), opts.onHold()) : opts.selectable ? (e) => (e.preventDefault(), this._startSelect(l, item)) : null}>
         <button class="check ${done ? "on" : ""}" role="checkbox" aria-checked=${done ? "true" : "false"} aria-label=${done ? "Marcar como pendente" : "Marcar como concluído"} ?disabled=${!canUpdate} @click=${() => this._toggle(l, item)}>
           ${icon("check")}
         </button>
-        <div class="it-body" @click=${() => abre && abre()}>
-          <div class="it-text" ?data-abre=${!!abre} role=${abre ? (link ? "group" : "button") : nothing} tabindex=${abre ? "0" : nothing} aria-label=${link ? `Abrir ${item.summary}` : nothing} @keydown=${(e) => abre && this._tecla(e, abre)}>${this._renderText(item.summary || "", opts.query)}</div>
+        <div class="it-body" @click=${() => opens && opens()}>
+          <div class="it-text" ?data-abre=${!!opens} role=${opens ? (link ? "group" : "button") : nothing} tabindex=${opens ? "0" : nothing} aria-label=${link ? `Abrir ${item.summary}` : nothing} @keydown=${(e) => opens && this._key(e, opens)}>${this._renderText(item.summary || "", opts.query)}</div>
           ${stripMark(item.description) ? html`<div class="it-desc">${this._renderText(stripMark(item.description), opts.query)}</div>` : nothing}
           ${opts.why ? html`<div class="it-why">${icon(opts.whyIcon || "lightbulb")}<span>${opts.why}</span></div>` : nothing}
-          ${etiquetas}
+          ${tags}
         </div>
         ${/* Os pontos do lado do nome, antes da alça, como na CronologIA */ ""}${this._renderPointsTag(l.id, item)}
-        ${opts.adiar && !done && this._podeAdiar(l, item)
-          ? html`<button type="button" class="adiar" aria-label="Adiar ${item.summary || ""}" @click=${() => this._openAdiar(l, item)}>${icon("calendar-clock")}<span>Adiar</span></button>`
+        ${opts.adiar && !done && this._canSnooze(l, item)
+          ? html`<button type="button" class="adiar" aria-label="Adiar ${item.summary || ""}" @click=${() => this._openSnooze(l, item)}>${icon("calendar-clock")}<span>Adiar</span></button>`
           : nothing}
         ${opts.draggable
           ? html`<button class="grip" tabindex="-1" aria-label="Arrastar ${item.summary || ""}" @pointerdown=${(e) => this._dragStart(e, l, item)} @row-move=${(e) => this._dragStart(e, l, item)} @click=${(e) => e.preventDefault()}>${icon("grip-vertical")}</button>`
@@ -461,7 +461,7 @@ export const ListScreen = (Base) => class extends Base {
                       <div class="it-text">${x.r.summary}</div>
                       <div class="chips">
                         <span class="tag list">${x.l.icon ? icon(x.l.icon) : nothing}${x.l.name}</span>
-                        <span class="tag rep">${icon("repeat")}${this._voltaDe(x.r)}</span>
+                        <span class="tag rep">${icon("repeat")}${this._returnOf(x.r)}</span>
                       </div>
                     </div>
                   </div>`,

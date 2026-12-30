@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import fs from "./_source.mjs";
 import path from "node:path";
 import { Ages } from "../rootfs/app/data/ages.js";
-import { bancoDoApp } from "../rootfs/app/data/tables.js";
-import { tmpDir, fakeLog, guarda, guardado } from "./_helpers.mjs";
+import { appDatabase } from "../rootfs/app/data/tables.js";
+import { tmpDir, fakeLog, stashes, kept } from "./_helpers.mjs";
 
 const T0 = Date.UTC(2026, 10, 1, 12, 0, 0);
 const DAY = 86_400_000;
@@ -14,10 +14,10 @@ function ages(t, file) {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const dir = tmpDir("resolvia-ages-");
   if (typeof file === "string") fs.writeFileSync(path.join(dir, "idades.json"), file);
-  else if (file) guarda(dir, "idades", file);
+  else if (file) stashes(dir, "idades", file);
   const log = fakeLog();
-  const banco = bancoDoApp(dir, log);
-  return { a: new Ages({ banco, log }), dir, log, banco, disk: () => guardado(dir, "idades") };
+  const bank = appDatabase(dir, log);
+  return { a: new Ages({ banco: bank, log }), dir, log, banco: bank, disk: () => kept(dir, "idades") };
 }
 
 describe("Ages: since when each pending item is on its list", () => {
@@ -84,8 +84,8 @@ describe("Ages: since when each pending item is on its list", () => {
 
   it("2.201.0: the file of before that doesn't open stays, intact, in antes-do-sqlite", (t) => {
     const { a, dir, log, disk } = ages(t, '{"versao": 1, "itens": {"todo.casa": {"u1": 17');
-    const pasta = path.join(dir, "antes-do-sqlite");
-    assert.equal(fs.readFileSync(path.join(pasta, "idades.json"), "utf8"), '{"versao": 1, "itens": {"todo.casa": {"u1": 17');
+    const folder = path.join(dir, "antes-do-sqlite");
+    assert.equal(fs.readFileSync(path.join(folder, "idades.json"), "utf8"), '{"versao": 1, "itens": {"todo.casa": {"u1": 17');
     assert.match(log.of("warn")[0], /o idades\.json não abriu .* em antes-do-sqlite/);
     a.track("todo.casa", [pending("u1")], T0);
     a.flush();
@@ -93,29 +93,29 @@ describe("Ages: since when each pending item is on its list", () => {
   });
 
   it("2.201.0: what couldn't be read is never written over: it is read and joined before the first save", (t) => {
-    const { banco, log, disk } = ages(t, { versao: 1, inicio: T0 - DAY, itens: { "todo.casa": { u1: T0 - DAY, saiu: T0 - DAY }, "todo.outra": { x: T0 } } });
-    const { ler } = banco;
-    banco.ler = () => {
+    const { banco: bank, log, disk } = ages(t, { versao: 1, inicio: T0 - DAY, itens: { "todo.casa": { u1: T0 - DAY, saiu: T0 - DAY }, "todo.outra": { x: T0 } } });
+    const { ler: read } = bank;
+    bank.ler = () => {
       throw Object.assign(new Error("EIO: de mentira"), { code: "EIO" });
     };
-    const a = new Ages({ banco, log });
+    const a = new Ages({ banco: bank, log });
     assert.match(log.of("warn")[0], /^Não consegui ler as idades: EIO.*Tento de novo antes de gravar\.$/);
     a.track("todo.casa", [pending("u1"), pending("u2")], T0);
     a.flush();
     assert.match(log.of("warn").at(-1), /^Não consegui gravar as idades: EIO/);
     assert.deepEqual(disk().itens["todo.casa"], { u1: T0 - DAY, saiu: T0 - DAY }, "nada por cima");
-    banco.ler = ler;
+    bank.ler = read;
     a.flush();
     assert.deepEqual(disk(), { versao: 1, inicio: T0 - DAY, itens: { "todo.casa": { u1: T0 - DAY, u2: T0 }, "todo.outra": { x: T0 } } });
     // the banco made again gets what is in the memory
-    banco.gravar("idades", {});
-    for (const f of banco.aoRefazer) f();
+    bank.gravar("idades", {});
+    for (const f of bank.aoRefazer) f();
     assert.equal(disk().itens["todo.casa"].u2, T0);
   });
 
   it("warns when it cannot write", (t) => {
-    const { a, banco, log } = ages(t);
-    banco.gravar = () => {
+    const { a, banco: bank, log } = ages(t);
+    bank.gravar = () => {
       throw new Error("ENOSPC");
     };
     a.track("todo.casa", [pending("u1")], T0);

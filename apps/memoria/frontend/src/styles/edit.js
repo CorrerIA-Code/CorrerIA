@@ -1,6 +1,6 @@
 // Editar bloco e folha, Selecionar, os filtros, as categorias e a câmera.
 import { css, unsafeCSS } from "../../vendor/lit-all.min.js";
-import { ESCOLHAS_CSS } from "../helpers/util.js";
+import { CHOICES_CSS } from "../helpers/util.js";
 
 export const editStyles = css`
   .shelf-list {
@@ -258,7 +258,7 @@ export const editStyles = css`
   .chip-row.grid.owner-pick {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  ${unsafeCSS(ESCOLHAS_CSS)}
+  ${unsafeCSS(CHOICES_CSS)}
   .chip-row.grid.sc-linha > .pick,
   .chip-track.sc-linha > .pick {
     grid-column: auto !important;

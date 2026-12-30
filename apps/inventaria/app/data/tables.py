@@ -4,7 +4,7 @@ import os
 
 import settings
 from services import product_codes
-from shared import ai_errors, open_facts, payment_codes, receipt_portals
+from shared import ai_errors, api_versions, open_facts, payment_codes, receipt_portals
 from shared.google_limits import OnlyTable
 from shared.live_tables import check_addresses
 
@@ -20,9 +20,9 @@ def check_law(data):
 
 
 LIMITS = OnlyTable(os.path.join(os.path.dirname(os.path.abspath(settings.__file__)), "tables"), os.path.join(settings.DATA_DIR, "tabelas"), settings.log.info, "fotos",
-                   others={LAW: check_law, receipt_portals.TABLE: receipt_portals.check_table, payment_codes.TABLE: payment_codes.check_table, product_codes.TABLE: product_codes.check_table, ai_errors.TABLE: ai_errors.check_table, ADDRESSES: lambda data: check_addresses(data, DOMAINS), open_facts.LIMITS: open_facts.check_limits},
+                   others={LAW: check_law, api_versions.TABLE: api_versions.check_table, receipt_portals.TABLE: receipt_portals.check_table, payment_codes.TABLE: payment_codes.check_table, product_codes.TABLE: product_codes.check_table, ai_errors.TABLE: ai_errors.check_table, ADDRESSES: lambda data: check_addresses(data, DOMAINS), open_facts.LIMITS: open_facts.check_limits},
                     titles={LAW: "Prazos do Código do Consumidor", receipt_portals.TABLE: receipt_portals.TITLE, payment_codes.TABLE: payment_codes.TITLE, product_codes.TABLE: product_codes.TITLE},
-                   uses={receipt_portals.TABLE: receipt_portals.use_table, payment_codes.TABLE: payment_codes.use_table, product_codes.TABLE: product_codes.use_table, ai_errors.TABLE: ai_errors.use_table})
+                   uses={api_versions.TABLE: api_versions.use_table, receipt_portals.TABLE: receipt_portals.use_table, payment_codes.TABLE: payment_codes.use_table, product_codes.TABLE: product_codes.use_table, ai_errors.TABLE: ai_errors.use_table})
 
 
 def address(name):

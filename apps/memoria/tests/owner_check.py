@@ -47,7 +47,7 @@ def texts(loc):
     return [" ".join(t.split()) for t in loc.all_inner_texts()]
 
 
-def in_agora(a):
+def in_now(a):
     return a.evaluate("(el) => [...new Set(el._schedule().map((e) => el._block(e.block).name))].sort()")
 
 
@@ -85,7 +85,7 @@ with sync_playwright() as p:
 
         # ---- Agora is Ana's: her Diário and everyone's, not Beto's Treino
         check(a.evaluate("(el) => el._me()") == "Ana", f"{tag}: Ana uses the preview")
-        check(in_agora(a) == ["Diário", "Trabalho"], f"{tag}: Agora: Diário and Trabalho, not Treino ({in_agora(a)})")
+        check(in_now(a) == ["Diário", "Trabalho"], f"{tag}: Agora: Diário and Trabalho, not Treino ({in_now(a)})")
         chips = texts(a.locator(".tline .tchip"))
         check(not any("Treino" in c for c in chips), f"{tag}: no Treino in the line of the day ({chips})")
 
@@ -151,8 +151,8 @@ with sync_playwright() as p:
         check(a.locator(".folha").count() == 0, f"{tag}: Ana: not in Beto's Treino")
         bwho.nth(1).click()
         pg.wait_for_timeout(300)
-        metas = texts(a.locator(".folha .onde"))
-        check(len(metas) == 1 and metas[0].startswith("Treino"), f"{tag}: Beto: found in his Treino ({metas})")
+        goals = texts(a.locator(".folha .onde"))
+        check(len(goals) == 1 and goals[0].startswith("Treino"), f"{tag}: Beto: found in his Treino ({goals})")
         bwho.nth(0).click()
         pg.wait_for_timeout(200)
         a.locator(".search-box input").fill("")
@@ -184,14 +184,14 @@ with sync_playwright() as p:
         check(a.locator(".sheet .owner-pick + .field-hint").count() == 0, f"{tag}: Todos: no hint")
         save(a, pg)
         check(a.evaluate("(el) => 'owner' in el._block('treino00001')") is False, f"{tag}: Treino is everyone's now")
-        check("Treino" in in_agora(a), f"{tag}: and opens in Ana's Agora ({in_agora(a)})")
+        check("Treino" in in_now(a), f"{tag}: and opens in Ana's Agora ({in_now(a)})")
 
         # ---- Diário to Beto: it leaves Ana's Agora (and it is still on the shelf)
         open_sheet(a, pg, "Diário")
         a.locator(".sheet .owner-pick .pick", has_text="Beto").click()
         save(a, pg)
         check(a.evaluate("(el) => el._block('diario00001').owner") == "Beto", f"{tag}: Diário is Beto's")
-        check("Diário" not in in_agora(a), f"{tag}: out of Ana's Agora ({in_agora(a)})")
+        check("Diário" not in in_now(a), f"{tag}: out of Ana's Agora ({in_now(a)})")
         a.locator("nav .tab", has_text="Agora").click()
         pg.wait_for_timeout(500)
         cur = a.evaluate("(el) => el._pad && el._block(el._pad.block).name")
@@ -223,7 +223,7 @@ with sync_playwright() as p:
         # ---- a login that is not a person of the house (a shared tablet): every block
         a.evaluate("(el) => { el._user = { name: 'Tablet', person: '' }; el._cache = { ...el._cache, data: null }; el.requestUpdate(); }")
         pg.wait_for_timeout(300)
-        check(in_agora(a) == ["Diário", "Trabalho", "Treino"], f"{tag}: a shared tablet sees every block ({in_agora(a)})")
+        check(in_now(a) == ["Diário", "Trabalho", "Treino"], f"{tag}: a shared tablet sees every block ({in_now(a)})")
 
         check(not errs, f"{tag}: no page errors {errs}")
         ctx.close()

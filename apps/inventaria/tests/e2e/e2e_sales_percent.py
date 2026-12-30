@@ -63,40 +63,40 @@ async def body(r, p):
     await pg.wait_for_selector("[data-vd-cal]:not([hidden]) .tcal-d", timeout=4000)
     await pg.click("dialog.modal [data-ok]")
     r.eq((await pg.text_content("dialog.modal [data-err]")).strip(), "Escolha a data.", "a Outra data sem o dia: a janela pede a data")
-    mes_passado = (date.today().replace(day=1) - timedelta(days=1)).replace(day=15)
+    last_month = (date.today().replace(day=1) - timedelta(days=1)).replace(day=15)
     await pg.click('dialog.modal [data-vd-cal] [data-cal="-1"]')
-    await pg.click(f'dialog.modal [data-vd-cal] .tcal-d[data-day="{mes_passado.isoformat()}"]')
-    r.eq((await pg.text_content("dialog.modal [data-outra-l]")).strip(), mes_passado.strftime("%d/%m/%Y"), "o dia escolhido fica no botão Outra data")
+    await pg.click(f'dialog.modal [data-vd-cal] .tcal-d[data-day="{last_month.isoformat()}"]')
+    r.eq((await pg.text_content("dialog.modal [data-outra-l]")).strip(), last_month.strftime("%d/%m/%Y"), "o dia escolhido fica no botão Outra data")
     r.check(await pg.evaluate("document.querySelector('dialog.modal [data-err]').hidden"), "escolhido o dia, o aviso sai")
     await pg.click("dialog.modal [data-ok]")
     await pg.wait_for_selector("#vd-valor", state="detached")
     vend = r.data().get("sold") or []
-    r.eq([(v["name"], v["soldValue"], v["soldAt"]) for v in vend], [("Smart TV 55 polegadas", 1950, mes_passado.isoformat())],
+    r.eq([(v["name"], v["soldValue"], v["soldAt"]) for v in vend], [("Smart TV 55 polegadas", 1950, last_month.isoformat())],
          "vendida pelo valor escrito, no dia escolhido")
 
     # -- vários à venda pelo Selecionar, cada um pelo seu valor
     await r.open(pg, "#/buscar", ".sbar")
     await pg.click('[data-act="sel-start"]')
-    linhas = pg.locator(".ilist .irow.selr")
-    ids = [await linhas.nth(i).get_attribute("data-id") for i in (0, 1)]
+    rows = pg.locator(".ilist .irow.selr")
+    ids = [await rows.nth(i).get_attribute("data-id") for i in (0, 1)]
     for i in (0, 1):
-        await linhas.nth(i).click()
+        await rows.nth(i).click()
     await pg.click('[data-act="sel-venda"]')
     await pg.wait_for_selector("dialog.modal [data-vp-lista]")
     r.eq((await pg.text_content("dialog.modal h2")).strip(), "Pôr 2 itens à venda", "o título diz quantos")
     await pg.click('dialog.modal label.chip:has(input[name="vp-pct"][value="10"])')
-    valores = {i["id"]: i["value"] for i in r.data()["items"] if i["id"] in ids}
-    precos = await pg.evaluate("[...document.querySelectorAll('dialog.modal .vp-lista .vp-v')].map((s) => s.textContent)")
-    r.check(len(precos) == 2 and all(p.startswith("R$") for p in precos), f"+10%: a lista mostra o preço de cada um ({precos})")
+    values = {i["id"]: i["value"] for i in r.data()["items"] if i["id"] in ids}
+    price_values = await pg.evaluate("[...document.querySelectorAll('dialog.modal .vp-lista .vp-v')].map((s) => s.textContent)")
+    r.check(len(price_values) == 2 and all(p.startswith("R$") for p in price_values), f"+10%: a lista mostra o preço de cada um ({price_values})")
     await pg.fill("#vp-nota", "Na garagem da Ana")
     await pg.click("dialog.modal [data-ok]")
     await pg.wait_for_selector("dialog.modal", state="detached")
-    vendas = {i["id"]: i.get("sale") or {} for i in r.data()["items"] if i["id"] in ids}
-    r.eq({k: (v.get("price"), v.get("note")) for k, v in vendas.items()}, {k: (round(valores[k] * 1.1, 2), "Na garagem da Ana") for k in ids},
+    sales = {i["id"]: i.get("sale") or {} for i in r.data()["items"] if i["id"] in ids}
+    r.eq({k: (v.get("price"), v.get("note")) for k, v in sales.items()}, {k: (round(values[k] * 1.1, 2), "Na garagem da Ana") for k in ids},
          "os dois à venda, cada um com 110% do seu valor e a observação")
-    aviso = pg.locator(".toast", has_text="2 itens à venda")
-    r.check(await aviso.count() == 1, "o aviso diz quantos")
-    await aviso.locator("button").click()
+    notice = pg.locator(".toast", has_text="2 itens à venda")
+    r.check(await notice.count() == 1, "o aviso diz quantos")
+    await notice.locator("button").click()
     await pg.wait_for_timeout(500)
     r.check(not any(i.get("sale") for i in r.data()["items"] if i["id"] in ids), "o Desfazer tira os dois da venda")
     await b.close()

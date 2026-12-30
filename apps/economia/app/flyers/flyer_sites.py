@@ -7,7 +7,7 @@ import urllib.parse
 from shared.live_tables import is_page
 
 TABLE = "flyer-sites"
-AGREGADORES = []
+AGGREGATORS = []
 READERS = {"kimbino", "seusfolhetos", "catalogosofertas"}  # os formatos que o aggregators.py entende
 MAX_SITES = 20
 IDENTIFIER, HOST, FOLDER = re.compile(r"[a-z0-9]{3,30}"), re.compile(r"(?:[a-z0-9-]+\.)+[a-z]{2,}"), re.compile(r"/(?:[A-Za-z0-9_-]+/)+")
@@ -35,12 +35,12 @@ def check_table(data):
 
 
 def use_table(data):
-    AGREGADORES[:] = [{"id": s["id"], "nome": s["nome"], "base": s["site"], "loja": s["loja"], "variantes": s["nomes"], "leitor": s["leitor"], "imagens": s["imagens"], "pasta": s["pasta"], "tamanhos": s.get("tamanhos", [])}
+    AGGREGATORS[:] = [{"id": s["id"], "nome": s["nome"], "base": s["site"], "loja": s["loja"], "variantes": s["nomes"], "leitor": s["leitor"], "imagens": s["imagens"], "pasta": s["pasta"], "tamanhos": s.get("tamanhos", [])}
                       for s in data["sites"] if s["leitor"] in READERS]
 
 
 def for_screen():
-    return [{"nome": a["nome"], "site": a["base"]} for a in AGREGADORES]
+    return [{"nome": a["nome"], "site": a["base"]} for a in AGGREGATORS]
 
 
 def _is_of(host, domain):

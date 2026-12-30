@@ -1,103 +1,103 @@
 /* Gravar a voz e o Falar. */
-import { FALTA, faltou } from "../api/server.js";
+import { MISSING, wasMissing } from "../api/server.js";
 import { $, DEMO } from "../core/constants.js";
 import { render } from "../core/render.js";
 import { api } from "../core/save.js";
 import { S } from "../core/state.js";
-import { iaLer } from "../screens/ai-reader.js";
+import { aiRead } from "../screens/ai-reader.js";
 import { html, live } from "../shared/lit.js";
-import { GravadorSimulado } from "../shared/voice-demo.js";
-import { Gravador, VOZ_MAX_S, VOZ_TAXA, erroMicrofone } from "../shared/voice-recorder.js";
+import { SimulatedRecorder } from "../shared/voice-demo.js";
+import { VoiceRecorder, SPEECH_MAX_S, VOICE_RATE_PT, microphoneError } from "../shared/voice-recorder.js";
 import { usageChartData } from "./ai-usage.js";
 import { ic } from "./date-field.js";
-import { iaOn, maisTela } from "./search.js";
-import { FOLHA, pintarFolha } from "./sheet.js";
+import { iaOn, moreSection } from "./search.js";
+import { TOP_SHEET, renderSheet } from "./sheet.js";
 
 /* --------- leitor por IA (caixa e investimentos) */
-export let IAS = null;
-export function setIAS(v) { return (IAS = v); }
+export let AIS = null;
+export function setAIS(v) { return (AIS = v); }
 
-export const vozPronta = () => iaOn() && !!(S.voz && S.voz.pronta) && (DEMO || !S.ia || S.ia.pronta !== false);
-export function carregarVoz(novo) {
+export const readyVoice = () => iaOn() && !!(S.voz && S.voz.pronta) && (DEMO || !S.ia || S.ia.pronta !== false);
+export function loadVoice(newItem) {
   if (!iaOn()) { S.voz = null; return Promise.resolve({ pronta: false }); }
-  FALTA.delete('voz');
-  return api.vozStatus(novo === true).then(v => (S.voz = v), e => {
+  MISSING.delete('voz');
+  return api.spokenStatus(newItem === true).then(v => (S.voz = v), e => {
     S.voz = null;
-    if (e.semRede) faltou('voz', e, carregarVoz); else S.voz = { pronta: false, fora: true, motivo: e.message };
+    if (e.semRede) wasMissing('voz', e, loadVoice); else S.voz = { pronta: false, fora: true, motivo: e.message };
     return { pronta: false, motivo: e.message };
-  }).then(v => { if (!FOLHA) render(); return v; });
+  }).then(v => { if (!TOP_SHEET) render(); return v; });
 }
 // a situação da IA: pedida ao abrir o Mais e no Verificar de novo (um pedido de cada vez)
-export function carregarIA() {
-  FALTA.delete('ia');
+export function loadIA() {
+  MISSING.delete('ia');
   if (!S.iaPedido) {
-    S.iaPedido = api.iaStatus().then(st => (S.ia = st), e => { faltou('ia', e, carregarIA); return { pronta: false, motivo: e.message }; })
+    S.iaPedido = api.iaStatus().then(st => (S.ia = st), e => { wasMissing('ia', e, loadIA); return { pronta: false, motivo: e.message }; })
       .then(st => { S.iaPedido = null; if (S.ui.tab === 'mais') render(); return st; });
   }
   return S.iaPedido;
 }
 // o Uso da IA, das Configurações e dos Gráficos: de novo depois de 30 s; nos Gráficos, desenha de novo só se o cartão mudou
-export const usoVelho = () => iaOn() && !S.usoPedido && !FALTA.has('uso') && (!S.uso || Date.now() - (S.usoEm || 0) > 30000);
-export function carregarUso() {
-  const antes = maisTela() === 'graficos' ? usageChartData(S.uso) : null;
+export const staleUsage = () => iaOn() && !S.usoPedido && !MISSING.has('uso') && (!S.uso || Date.now() - (S.usoEm || 0) > 30000);
+export function loadUsage() {
+  const before = moreSection() === 'graficos' ? usageChartData(S.uso) : null;
   S.usoPedido = true;
-  api.iaUso().then(u => { S.uso = u; }, e => { if (!S.uso) faltou('uso', e, carregarUso); })
-    .then(() => { S.usoPedido = false; S.usoEm = Date.now(); if (maisTela() === 'graficos' ? usageChartData(S.uso) !== antes : S.ui.tab === 'mais') render(); });
+  api.aiUsage().then(u => { S.uso = u; }, e => { if (!S.uso) wasMissing('uso', e, loadUsage); })
+    .then(() => { S.usoPedido = false; S.usoEm = Date.now(); if (moreSection() === 'graficos' ? usageChartData(S.uso) !== before : S.ui.tab === 'mais') render(); });
 }
-export const botaoFalar = () => vozPronta() ? html`<button class="mic-top" data-a="falar" aria-label="Falar: adicionar lançamento falando" title="Falar">${ic('mic')}<span class="top-lbl">Falar</span></button>` : '';
+export const speakButton = () => readyVoice() ? html`<button class="mic-top" data-a="falar" aria-label="Falar: adicionar lançamento falando" title="Falar">${ic('mic')}<span class="top-lbl">Falar</span></button>` : '';
 
-export let GRAV = null, gravTimer = null, gravNivel = 0;
-export async function comecarFala() {
-  if (GRAV || !IAS) return;
-  Object.assign(IAS, { etapa: 'voz', rec: 'starting', secs: 0, erro: '' });
-  pintarFolha();
-  const g = DEMO && !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? new GravadorSimulado(l => (gravNivel = l)) : new Gravador(l => (gravNivel = l));
-  GRAV = g;
+export let REC = null, recTimer = null, recLevel = 0;
+export async function startSpeech() {
+  if (REC || !AIS) return;
+  Object.assign(AIS, { etapa: 'voz', rec: 'starting', secs: 0, erro: '' });
+  renderSheet();
+  const g = DEMO && !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? new SimulatedRecorder(l => (recLevel = l)) : new VoiceRecorder(l => (recLevel = l));
+  REC = g;
   try { await g.start(); }
   catch (err) {
     g.cancel();
-    if (GRAV === g) GRAV = null;
+    if (REC === g) REC = null;
     if (DEMO) { // na prévia, sem permissão de microfone: segue simulado
-      const sim = new GravadorSimulado(l => (gravNivel = l)); GRAV = sim; await sim.start();
-    } else { if (IAS && IAS.etapa === 'voz') { IAS.rec = 'off'; IAS.erro = erroMicrofone(err); pintarFolha(); } return; }
+      const yes = new SimulatedRecorder(l => (recLevel = l)); REC = yes; await yes.start();
+    } else { if (AIS && AIS.etapa === 'voz') { AIS.rec = 'off'; AIS.erro = microphoneError(err); renderSheet(); } return; }
   }
-  if (!IAS || IAS.etapa !== 'voz') { if (GRAV) GRAV.cancel(); GRAV = null; return; }
-  IAS.rec = 'on'; pintarFolha();
-  clearInterval(gravTimer);
-  gravTimer = setInterval(() => {
-    if (!GRAV) return clearInterval(gravTimer);
-    const secs = GRAV.segundos();
+  if (!AIS || AIS.etapa !== 'voz') { if (REC) REC.cancel(); REC = null; return; }
+  AIS.rec = 'on'; renderSheet();
+  clearInterval(recTimer);
+  recTimer = setInterval(() => {
+    if (!REC) return clearInterval(recTimer);
+    const secs = REC.segundos();
     const m = $('.voz-mic'), t = $('.voz-tempo');
-    if (m) m.style.setProperty('--lvl', gravNivel.toFixed(2));
+    if (m) m.style.setProperty('--lvl', recLevel.toFixed(2));
     if (t) t.textContent = `${Math.floor(secs / 60)}:${String(Math.floor(secs % 60)).padStart(2, '0')}`;
-    if (secs >= VOZ_MAX_S) terminarFala();
+    if (secs >= SPEECH_MAX_S) finishSpeaking();
   }, 120);
 }
-export function pararFala() { clearInterval(gravTimer); if (GRAV) GRAV.cancel(); GRAV = null; }
-export async function terminarFala() {
-  const g = GRAV;
-  if (!g || !IAS) return;
-  clearInterval(gravTimer); GRAV = null;
+export function stopSpeech() { clearInterval(recTimer); if (REC) REC.cancel(); REC = null; }
+export async function finishSpeaking() {
+  const g = REC;
+  if (!g || !AIS) return;
+  clearInterval(recTimer); REC = null;
   const pcm = g.stop();
-  if (pcm.length < VOZ_TAXA * 0.4) { IAS.rec = 'off'; IAS.erro = 'Não ouvi nada. Toque no microfone e fale.'; pintarFolha(); return; }
-  IAS.etapa = 'transcrevendo'; IAS.erro = ''; pintarFolha();
+  if (pcm.length < VOICE_RATE_PT * 0.4) { AIS.rec = 'off'; AIS.erro = 'Não ouvi nada. Toque no microfone e fale.'; renderSheet(); return; }
+  AIS.etapa = 'transcrevendo'; AIS.erro = ''; renderSheet();
   try {
-    const r = await api.vozTexto(pcm);
-    if (!IAS) return;
-    IAS.texto = r.texto; IAS.ouvido = r.texto;
-    iaLer();
+    const r = await api.spokenText(pcm);
+    if (!AIS) return;
+    AIS.texto = r.texto; AIS.ouvido = r.texto;
+    aiRead();
   } catch (e) {
-    if (!IAS) return;
-    Object.assign(IAS, { etapa: 'voz', rec: 'off', erro: e.message || 'Não consegui transcrever.' });
-    pintarFolha();
+    if (!AIS) return;
+    Object.assign(AIS, { etapa: 'voz', rec: 'off', erro: e.message || 'Não consegui transcrever.' });
+    renderSheet();
   }
 }
-export function telaFala() {
-  const s = IAS, on = s.rec === 'on';
+export function speechScreen() {
+  const s = AIS, on = s.rec === 'on';
   const ex = s.dica === 'invest' ? html`<i>“Apliquei 2 mil num CDB do Banco Sol a 110% do CDI, vence em março de 2028”</i> ou <i>“Paguei a luz, 180 reais”</i>`
     : html`<i>“Gastei 45 no mercado hoje no cartão do Banco Lua”</i>, <i>“Tenho que pagar o IPVA dia 10”</i> ou <i>“Apliquei 2 mil no CDB do Banco Sol”</i>`;
   return {
-    titulo: 'Falar', falar: true,  // A janela pequena no computador (o .falar do pintarFolha)
+    titulo: 'Falar', falar: true,  // A janela pequena no computador (o .falar do renderSheet)
     corpo: html`<div class="voz${on ? ' on' : ''}">
         <button class="voz-mic" style=${live('--lvl:0')} data-a="fala-mic" aria-label="${on ? 'Pronto: enviar o que falei' : 'Começar a falar'}"><span class="voz-anel"></span>${ic(on ? 'check' : 'mic')}</button>
         <div class="voz-estado">${on ? html`<b>Ouvindo…</b> <span class="voz-tempo">0:00</span>` : s.rec === 'starting' ? 'Abrindo o microfone…' : 'Toque no microfone e fale'}</div>
@@ -108,4 +108,4 @@ export function telaFala() {
     pe: html`<button class="btn pri" data-a="fala-ok" ?disabled=${!on}>${ic('check', 'ic-s')}Pronto</button>`,
   };
 }
-export const ouvidoHTML = s => s.ouvido ? html`<div class="ouvido">${ic('mic', 'ic-s')}<span>“${s.ouvido}”</span></div>` : '';
+export const heardHTML = s => s.ouvido ? html`<div class="ouvido">${ic('mic', 'ic-s')}<span>“${s.ouvido}”</span></div>` : '';

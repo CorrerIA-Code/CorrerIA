@@ -5,28 +5,28 @@ import unittest
 
 from _boot import helpers
 
-RAIZ = os.path.join(os.path.dirname(__file__), "..", "..")
-WEB = os.path.join(RAIZ, "app", "web")
+ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
+WEB = os.path.join(ROOT, "app", "web")
 
 
-def ler(*partes):
-    with open(os.path.join(*partes), encoding="utf-8") as f:
+def read(*parts):
+    with open(os.path.join(*parts), encoding="utf-8") as f:
         return f.read().replace("\r\n", "\n")
 
 
-class Tela1161(unittest.TestCase):
+class Screen1161(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.js = helpers.screen_source()
-        cls.css = ler(WEB, "style.css")
-        cls.html = ler(WEB, "index.html")
-        cls.prev = ler(RAIZ, "preview", "preview.js")
-        i = cls.js.index("function openSubstituir(it) {")
+        cls.css = read(WEB, "style.css")
+        cls.html = read(WEB, "index.html")
+        cls.prev = read(ROOT, "preview", "preview.js")
+        i = cls.js.index("function openReplace(it) {")
         cls.sb = cls.js[i:cls.js.index("\n/* ", i)]
 
     def test_os_quadrinhos_da_familia_so_com_a_ia(self):
         self.assertIn('${aiOn() ? html`<div class="field imp-field" data-sb-ler><span class="lbl">${oti("scan")}Trazer de mensagem ou foto</span>', self.sb)
-        for t in ('data-sb-imp="texto">${ic("paste")}<span>Colar mensagem</span>', 'data-sb-imp="arquivos">${ic("images")}<span>Escolher fotos ou PDF</span>',
+        for t in ('data-sb-imp="texto">${ic("paste")}<span>Colar mensagem</span>', 'data-sb-imp="arquivos">${ic("image")}<span>Escolher fotos ou PDF</span>',
                   'data-sb-imp="camera"', "<small>Precisa de endereço seguro</small>"):  # O texto da família
             self.assertIn(t, self.sb)
         self.assertNotIn("imp-help", self.sb)
@@ -34,17 +34,17 @@ class Tela1161(unittest.TestCase):
         self.assertIn('<symbol id="i-paste"', self.html)
 
     def test_le_e_preenche_sem_gravar(self):
-        for t in ('API.post("api/ai/consumivel", { texto, antigo: it.id, anexos:', 'form.nome.value = x.name || "";',
+        for t in ('API.post("api/ai/consumivel", { texto: text, antigo: it.id, anexos:', 'form.nome.value = x.name || "";',
                   'input[name="sb-dur"][value="${+x.dur}"]', 'toast("Preenchido pela IA: confira e toque em Substituir")',
-                  'inp.accept = "image/*,application/pdf"; inp.multiple = MULTI_PICK;', 'camera((files) => lerCom({ files }), { max: 6, title: "Digitalizar com IA" })'):
+                  'inp.accept = "image/*,application/pdf"; inp.multiple = MULTI_PICK;', 'camera((files) => readWith({ files }), { max: 6, title: "Digitalizar com IA" })'):
             self.assertIn(t, self.sb)
-        self.assertIn('if (k === "texto") pasteMessage((texto) => lerCom({ texto }));', self.sb, "a mesma janela do Novo item")
-        self.assertIn('if (!message) { recusar(field); return; }', self.js, "a mensagem vazia é recusada")
+        self.assertIn('if (k === "texto") pasteMessage((text) => readWith({ texto: text }));', self.sb, "a mesma janela do Novo item")
+        self.assertIn('if (!message) { refuse(field); return; }', self.js, "a mensagem vazia é recusada")
 
     def test_o_substituir_leva_o_que_a_ia_leu_e_as_fotos(self):
         self.assertIn('if (!id && L.lido) { extra.details = L.lido.details; if (L.lido.cat) extra.cat = L.lido.cat; extra.source = "ia"; }', self.sb)
         self.assertIn("extra.photos.push(await uploadPhoto(", self.sb)
-        self.assertIn('const novas = anexos.filter((a) => a.blob)', self.sb, "as fotos, os PDFs não")
+        self.assertIn('const newList = attachments.filter((a) => a.blob)', self.sb, "as fotos, os PDFs não")
         self.assertIn('data-sb-rm="${i}" tabindex="-1"', self.sb, "o X de cada foto fora do Tab")
 
     def test_o_estilo_e_a_previa(self):

@@ -3,11 +3,11 @@
 // botões de pessoa ficam neutros.
 import fs from "node:fs";
 import path from "node:path";
-import { pessoasDaCronologia } from "../shared/people-colors.js";
+import { peopleOfCronologia } from "../shared/people-colors.js";
 
-const GUARDA_MS = 15000; // a CronologIA grava o arquivo quando a Família muda e a cada 15 minutos
+const STORE_MS = 15000; // a CronologIA grava o arquivo quando a Família muda e a cada 15 minutos
 
-export class PessoasCronologia {
+export class CronologiaPeople {
   constructor({ shareRoot, now = () => Date.now() }) {
     this.file = path.join(shareRoot, "cronologia", "integracao.json");
     this.now = now;
@@ -17,11 +17,11 @@ export class PessoasCronologia {
   /** [{nome, pet, cor}]: as pessoas e os pets de lá, ou [] (lido de novo depois de 15 s). */
   lista() {
     const at = this.now();
-    if (this.cache && at - this.cache.at < GUARDA_MS) return this.cache.value;
+    if (this.cache && at - this.cache.at < STORE_MS) return this.cache.value;
     let value = [];
     try {
       const j = JSON.parse(fs.readFileSync(this.file, "utf8"));
-      if (j && (j.app === "cronologia" || j.app === "CronologIA")) value = pessoasDaCronologia(j);
+      if (j && (j.app === "cronologia" || j.app === "CronologIA")) value = peopleOfCronologia(j);
     } catch {
       /* sem a CronologIA aqui */
     }

@@ -75,13 +75,13 @@ class Gate(socketserver.ThreadingTCPServer):
 
     def connect(self, host, port):
         """A ligação com o site, no IP conferido; ValueError ou OSError no que não é da internet."""
-        if internet.REDE_LOCAL_TESTE:
+        if internet.LOCAL_TEST_NETWORK:
             return socket.create_connection((host, port), timeout=CONNECT_TIME)
         if port not in PORTS or not host:
             raise ValueError("porta que não é de um site")
         with self.lock:
             known = self.pinned.get(host)
-        for ip in [known] if known else [x for x in internet.ips_conferidos(host, port) if ":" not in x][:3]:
+        for ip in [known] if known else [x for x in internet.checked_ips(host, port) if ":" not in x][:3]:
             with contextlib.suppress(OSError):
                 out = socket.create_connection((ip, port), timeout=CONNECT_TIME)
                 with self.lock:

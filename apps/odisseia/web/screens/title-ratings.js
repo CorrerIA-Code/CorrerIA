@@ -2,7 +2,7 @@
 import { lbl } from "../components/header.js";
 import { render } from "../core/render.js";
 import { site } from "../shared/ai-usage.js";
-import { S, api, ehTV } from "../core/state.js";
+import { S, api, isTV } from "../core/state.js";
 import { html } from "../shared/lit.js";
 
 // Pede uma vez por título com o app aberto: o servidor guarda por dias
@@ -15,7 +15,7 @@ function load(id) {
 }
 
 export function ratingsField(t) {
-  if (!(S.e.omdb && S.e.omdb.chave) || !ehTV(t.tipo) || !t.tmdb) return '';
+  if (!(S.e.omdb && S.e.omdb.chave) || !isTV(t.tipo) || !t.tmdb) return '';
   const r = load(t.id), list = r.notas || [];
   const summary = r.waiting ? 'buscando…' : list.map(x => `${x.fonte} ${x.valor}`).join(' · ') || 'sem nota';
   return html`<div class="campo" data-resumo="${summary}">${lbl('star', 'Notas do público e da crítica')}${r.waiting ? html`<p class="vazio">Buscando as notas…</p>`

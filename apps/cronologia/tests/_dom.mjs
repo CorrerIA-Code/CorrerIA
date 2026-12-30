@@ -119,6 +119,7 @@ export function installDom({ css = {}, font = "Inter, sans-serif", readyState = 
   globalThis.HTMLElement ??= class {
     toggleAttribute() {} // O menu do lado recolhido (o lado-curto do elemento)
   };
+  globalThis.screen ??= { width: 1280, height: 800 };
   globalThis.customElements ??= { define() {}, get() {} };
   return { doc, win, hist, state, frames: () => pending.splice(0).forEach((fn) => fn()) };
 }

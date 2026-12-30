@@ -9,65 +9,65 @@ import unicodedata
 from shared import nfce
 
 MAX_EMAILS = 12
-E_NOTA = re.compile(r"\b(nota[a-z]*|nf[ce]{0,2}\d*|danfe\d*|cupo[mn]s?|recibos?|faturas?|comprovantes?|invoice)\b")  # igual ao da tela
+IS_INVOICE = re.compile(r"\b(nota[a-z]*|nf[ce]{0,2}\d*|danfe\d*|cupo[mn]s?|recibos?|faturas?|comprovantes?|invoice)\b")  # igual ao da tela
 
 
-def _liso(t):
+def _plain(t):
     s = "".join(c for c in unicodedata.normalize("NFD", str(t or "").lower()) if not unicodedata.combining(c))
     return " ".join(re.findall(r"[a-z0-9]+", s))
 
 
-def _linha(v, n):
+def _row(v, n):
     return " ".join(re.sub(r"[\x00-\x1f\x7f]+", " ", str(v or "")).split())[:n]
 
 
-def login(quem):
+def login(who):
     """O login como o chrome.json do CorrerIA escreve (a pasta share é de todos os add-ons)."""
-    return hashlib.sha256(str(quem).encode()).hexdigest()[:16] if quem else ""
+    return hashlib.sha256(str(who).encode()).hexdigest()[:16] if who else ""
 
 
-def termos(it):
+def term_list(it):
     """O que se procura de início: o nome, com a marca se ela não está nele."""
-    nome, marca = _linha(it.get("name"), 120), _linha(it.get("brand"), 40)
-    return nome if not marca or _liso(marca) in _liso(nome) else f"{nome} {marca}"
+    name, brand = _row(it.get("name"), 120), _row(it.get("brand"), 40)
+    return name if not brand or _plain(brand) in _plain(name) else f"{name} {brand}"
 
 
-def lista(r):
+def item_list(r):
     """Os e-mails da resposta do CorrerIA, conferidos: [{id, de, assunto, dia, arquivos}]."""
     out = []
     for x in r.get("emails") if isinstance(r, dict) and isinstance(r.get("emails"), list) else []:
         if isinstance(x, dict) and re.fullmatch(r"[\w-]{1,80}", str(x.get("id") or "")):
-            arqs = x.get("arquivos") if isinstance(x.get("arquivos"), list) else []
-            out.append({"id": str(x["id"]), "de": _linha(x.get("de"), 120), "assunto": _linha(x.get("assunto"), 140),
-                        "dia": x["dia"] if re.fullmatch(r"\d{4}-\d\d-\d\d", str(x.get("dia") or "")) else "", "arquivos": [_linha(a, 80) for a in arqs[:3]]})
+            file_list = x.get("arquivos") if isinstance(x.get("arquivos"), list) else []
+            out.append({"id": str(x["id"]), "de": _row(x.get("de"), 120), "assunto": _row(x.get("assunto"), 140),
+                        "dia": x["dia"] if re.fullmatch(r"\d{4}-\d\d-\d\d", str(x.get("dia") or "")) else "", "arquivos": [_row(a, 80) for a in file_list[:3]]})
     return out[:MAX_EMAILS]
 
 
-def arquivos(r, tipo):
+def files(r, kind):
     """[(nome, bytes)] dos arquivos desse tipo (pdf ou xml) na resposta."""
     out = []
     for a in r.get("arquivos") if isinstance(r.get("arquivos"), list) else []:
-        if isinstance(a, dict) and a.get("tipo") == tipo and isinstance(a.get("b64"), str):
+        if isinstance(a, dict) and a.get("tipo") == kind and isinstance(a.get("b64"), str):
             try:
-                out.append((_linha(a.get("nome"), 80), base64.b64decode(a["b64"], validate=True)))
+                out.append((_row(a.get("nome"), 80), base64.b64decode(a["b64"], validate=True)))
             except ValueError:
                 continue
     return out
 
 
-def nome_do_pdf(nome, loja):
+def pdf_name(name, store):
     """Com que nome o PDF fica nos Anexos: diz que é a nota (o filtro Sem nota olha o nome)."""
-    nome = nome or "nota.pdf"
-    if E_NOTA.search(_liso(nome)):
-        return nome
-    return f"Nota fiscal {loja}.pdf"[:80] if loja else f"Nota fiscal {nome}"[:80]
+    name = name or "nota.pdf"
+    if IS_INVOICE.search(_plain(name)):
+        return name
+    return f"Nota fiscal {store}.pdf"[:80] if store else f"Nota fiscal {name}"[:80]
 
 
-def do_xml(dado, it):
+def do_xml(datum, it):
     """O que a nota em XML diz deste item: {comprado_em, loja, valor}. O valor é o da linha que parece com o item (a única, se só há uma);
     sem ela, fica de fora."""
     try:
-        n = nfce.parse_xml(dado.decode("utf-8-sig", "replace"))
+        n = nfce.parse_xml(datum.decode("utf-8-sig", "replace"))
     except ValueError:
         return {}
     out = {}
@@ -76,12 +76,12 @@ def do_xml(dado, it):
         out["comprado_em"] = f"{m[3]}-{m[2]}-{m[1]}"
     if n.get("emitente") and n["emitente"] != "Estabelecimento":
         out["loja"] = n["emitente"]
-    dele = {p for p in _liso(f"{it.get('name') or ''} {it.get('brand') or ''} {it.get('model') or ''}").split() if len(p) > 2}
-    linhas = [(len(dele & set(_liso(f"{x.get('nome') or ''} {x.get('nome_original') or ''}").split())), x) for x in n["itens"]]
-    boa = max(linhas, key=lambda x: x[0])
-    x = boa[1] if boa[0] or len(linhas) == 1 else None
+    dele = {p for p in _plain(f"{it.get('name') or ''} {it.get('brand') or ''} {it.get('model') or ''}").split() if len(p) > 2}
+    rows = [(len(dele & set(_plain(f"{x.get('nome') or ''} {x.get('nome_original') or ''}").split())), x) for x in n["itens"]]
+    good = max(rows, key=lambda x: x[0])
+    x = good[1] if good[0] or len(rows) == 1 else None
     if x:
-        valor = x.get("preco_unit") or (x.get("preco_total") or 0) / (x.get("qtd") or 1)
-        if valor > 0:
-            out["valor"] = round(valor, 2)
+        value = x.get("preco_unit") or (x.get("preco_total") or 0) / (x.get("qtd") or 1)
+        if value > 0:
+            out["valor"] = round(value, 2)
     return out

@@ -2,36 +2,36 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "./_source.mjs";
-import { buildSchedule, abertasAgora } from "../rootfs/app/services/schedule.js";
+import { buildSchedule, openNow } from "../rootfs/app/services/schedule.js";
 
 const at = (h, m = 0) => h * 60 + m;
-const bloco = (id, times, extra = {}) => ({ id, name: id, times, periods: [], ...extra });
-const casa = (blocks, pages = []) => ({ blocks, pages, app: {} });
+const block = (id, times, extra = {}) => ({ id, name: id, times, periods: [], ...extra });
+const home = (blocks, pages = []) => ({ blocks, pages, app: {} });
 const app = readFileSync(new URL("../frontend/src/core/memoria-app.js", import.meta.url), "utf8");
 const css = readFileSync(new URL("../frontend/src/styles/styles.js", import.meta.url), "utf8").replace(/\s+/g, " ");
 
 describe("as anotações abertas agora", () => {
   it("um bloco às 07:00, 11:00 e 19:00; às 19:10, 1 (o das 19:00), não 3", () => {
-    const e = buildSchedule(casa([bloco("alimentacao", ["07:00", "11:00", "19:00"])]));
-    assert.equal(abertasAgora(e, at(19, 10)), 1);
-    assert.equal(abertasAgora(e, at(8)), 1, "sem o Fica no Agora, o das 07:00 vale até o das 11:00");
+    const e = buildSchedule(home([block("alimentacao", ["07:00", "11:00", "19:00"])]));
+    assert.equal(openNow(e, at(19, 10)), 1);
+    assert.equal(openNow(e, at(8)), 1, "sem o Fica no Agora, o das 07:00 vale até o das 11:00");
   });
   it("nada com horário: 0", () => {
-    assert.equal(abertasAgora(buildSchedule(casa([bloco("ideias", [])])), at(19, 10)), 0);
-    assert.equal(abertasAgora([], at(12)), 0);
+    assert.equal(openNow(buildSchedule(home([block("ideias", [])])), at(19, 10)), 0);
+    assert.equal(openNow([], at(12)), 0);
   });
   it("vários no mesmo horário: cada bloco e cada folha conta", () => {
-    const data = casa([bloco("treino", ["19:00"]), bloco("diario", ["19:00"])], [{ id: "f1", block: "diario", times: ["19:00"] }]);
-    assert.equal(abertasAgora(buildSchedule(data), at(19, 5)), 3);
+    const data = home([block("treino", ["19:00"]), block("diario", ["19:00"])], [{ id: "f1", block: "diario", times: ["19:00"] }]);
+    assert.equal(openNow(buildSchedule(data), at(19, 5)), 3);
   });
   it("o que tem Fica no Agora sai no minuto em que acaba", () => {
-    const e = buildSchedule(casa([bloco("remedio", ["19:00"], { dur: 30 })]));
-    assert.equal(abertasAgora(e, at(19, 29)), 1);
-    assert.equal(abertasAgora(e, at(19, 30)), 0);
+    const e = buildSchedule(home([block("remedio", ["19:00"], { dur: 30 })]));
+    assert.equal(openNow(e, at(19, 29)), 1);
+    assert.equal(openNow(e, at(19, 30)), 0);
   });
   it("o de outra pessoa não conta no Agora de quem usa", () => {
-    const data = casa([bloco("treino", ["19:00"], { owner: "Beto" }), bloco("diario", ["19:00"])]);
-    assert.equal(abertasAgora(buildSchedule(data, { person: "Ana" }), at(19, 5)), 1);
+    const data = home([block("treino", ["19:00"], { owner: "Beto" }), block("diario", ["19:00"])]);
+    assert.equal(openNow(buildSchedule(data, { person: "Ana" }), at(19, 5)), 1);
   });
   it("na tela: a pílula vermelha do ResolvIA, 99+ acima de 99, e o nome em palavras", () => {
     assert.equal(app.split('item("now", "", "Agora", "clock", this._openNow())').length - 1, 1, "na barra lateral");

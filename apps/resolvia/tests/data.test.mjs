@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import fs from "./_source.mjs";
 import path from "node:path";
-import { snapshot, toCSV, backupFiles, parseImport, receberArquivo, erroDoDisco, Backups, MAX_BACKUPS, MAX_ANEXO, listVersions, readVersion, fileStamp, VERSION_RE, tipoDoArquivo } from "../rootfs/app/data/data.js";
+import { snapshot, toCSV, backupFiles, parseImport, receiveFile, diskError, Backups, MAX_BACKUPS, MAX_ATTACHMENT, listVersions, readVersion, fileStamp, VERSION_RE, fileKind } from "../rootfs/app/data/data.js";
 import { makeZip, readZip, zipStream } from "../rootfs/app/shared/zip.js";
 import { Store, normalize } from "../rootfs/app/data/store.js";
 import { tmpDir, fakeLog, local } from "./_helpers.mjs";
@@ -59,11 +59,11 @@ describe("snapshot", () => {
   });
 
   it("2.176.0: since when each pending item is on its list, and the history of the charts", () => {
-    const em = Date.UTC(2026, 9, 1, 12);
-    const historico = { em: NOW, inicio: "2026-10-01", dias: {}, feitas: [] };
-    const snap = snapshot(sampleStore(), LISTS, "2.176.0", { idades: { "todo.casa": { u1: em, u2: em } }, historico });
+    const at = Date.UTC(2026, 9, 1, 12);
+    const historyLog = { em: NOW, inicio: "2026-10-01", dias: {}, feitas: [] };
+    const snap = snapshot(sampleStore(), LISTS, "2.176.0", { idades: { "todo.casa": { u1: at, u2: at } }, historico: historyLog });
     assert.deepEqual(snap.lists[0].items.map((i) => i.desde), ["2026-10-01T12:00:00.000Z", undefined, undefined, undefined], "a done one has no age");
-    assert.deepEqual(snap.historico, historico);
+    assert.deepEqual(snap.historico, historyLog);
     assert.equal("historico" in snapshot(sampleStore(), LISTS, "x"), false);
   });
 
@@ -118,8 +118,8 @@ describe("2.82.0: the photos of the tasks in the .zip", () => {
     assert.deepEqual(raw.fotos_do_zip.map((f) => [f.name, f.data.equals(JPG)]), [[A, true]]);
     assert.equal(JSON.stringify(raw).includes("fotos_do_zip"), false, "never written with the data");
     // a file in the folder that is not a JPEG, or with another name, is left out
-    const torto = makeZip([{ name: "resolvia.json", data: JSON.stringify(snap) }, { name: `fotos/${A}`, data: Buffer.from("isto não é foto") }, { name: "fotos/outra.jpg", data: JPG }]);
-    assert.equal(parseImport(torto, "x.zip").fotos_do_zip, undefined);
+    const crooked = makeZip([{ name: "resolvia.json", data: JSON.stringify(snap) }, { name: `fotos/${A}`, data: Buffer.from("isto não é foto") }, { name: "fotos/outra.jpg", data: JPG }]);
+    assert.equal(parseImport(crooked, "x.zip").fotos_do_zip, undefined);
     assert.equal(parseImport(Buffer.from(JSON.stringify(snap)), "x.json").fotos_do_zip, undefined, "a .json has no photos");
   });
 });
@@ -131,19 +131,19 @@ describe("2.161.0: the attachments (PDF, PNG) in the .zip", () => {
   const P = "0123456789abcdef.pdf";
   const N = "fedcba9876543210.png";
   it("the kind by the first bytes", () => {
-    assert.deepEqual([PDF, PNG, Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.from("isto não é nada"), Buffer.from("ab"), "texto"].map(tipoDoArquivo), ["pdf", "png", "jpg", null, null, null]);
+    assert.deepEqual([PDF, PNG, Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.from("isto não é nada"), Buffer.from("ab"), "texto"].map(fileKind), ["pdf", "png", "jpg", null, null, null]);
   });
   it("go and come back; a PDF named .png, or a text named .pdf, is left out; the names of the attachments go in the data", () => {
     const store = new Store(tmpDir(), fakeLog());
     store.setPhotos("todo.casa", "Pagar a luz", [P, N]);
-    store.setAnexoMeta(P, { nome: "conta-de-luz.pdf", em: 1_800_000_000_000 });
+    store.setAttachmentMeta(P, { nome: "conta-de-luz.pdf", em: 1_800_000_000_000 });
     const snap = snapshot(store, [], "2.161.0");
     assert.deepEqual(snap.anexos, { [P]: { nome: "conta-de-luz.pdf", em: 1_800_000_000_000 } });
     const zip = backupZip(snap, "2.161.0", [{ name: P, data: PDF }, { name: N, data: PNG }]);
     assert.deepEqual(readZip(zip).map((f) => f.name).filter((n) => n.startsWith("fotos/")), [`fotos/${P}`, `fotos/${N}`]);
     assert.deepEqual(parseImport(zip, "r.zip").fotos_do_zip.map((f) => f.name), [P, N]);
-    const torto = makeZip([{ name: "resolvia.json", data: JSON.stringify(snap) }, { name: `fotos/${N}`, data: PDF }, { name: `fotos/${P}`, data: Buffer.from("não é PDF") }]);
-    assert.equal(parseImport(torto, "x.zip").fotos_do_zip, undefined);
+    const crooked = makeZip([{ name: "resolvia.json", data: JSON.stringify(snap) }, { name: `fotos/${N}`, data: PDF }, { name: `fotos/${P}`, data: Buffer.from("não é PDF") }]);
+    assert.equal(parseImport(crooked, "x.zip").fotos_do_zip, undefined);
   });
 });
 
@@ -228,10 +228,10 @@ describe("parseImport", () => {
 
   // O arquivo de outro programa era aceito, e os nomes, as cores e os pontos da casa sumiam
   it("2.175.0: refuses a file without the name of the app, or with another one, even with prefs, lists or rules in it", () => {
-    const recusa = { code: "invalid_format", message: "Este arquivo não é um backup do ResolvIA. Escolha o arquivo de um Exportar ou de um backup." };
+    const refusal = { code: "invalid_format", message: "Este arquivo não é um backup do ResolvIA. Escolha o arquivo de um Exportar ou de um backup." };
     for (const raw of [{ prefs: {} }, { app_name: "EconomIA", lists: [], prefs: {} }, { app_name: "", rules: {} }, { app_name: ["ResolvIA"], rules: {} }]) {
-      assert.throws(() => parseImport(Buffer.from(JSON.stringify(raw)), "x.json"), recusa, JSON.stringify(raw));
-      assert.throws(() => parseImport(makeZip([{ name: "resolvia.json", data: JSON.stringify(raw) }]), "x.zip"), recusa, "no .zip também");
+      assert.throws(() => parseImport(Buffer.from(JSON.stringify(raw)), "x.json"), refusal, JSON.stringify(raw));
+      assert.throws(() => parseImport(makeZip([{ name: "resolvia.json", data: JSON.stringify(raw) }]), "x.zip"), refusal, "no .zip também");
     }
   });
 });
@@ -248,8 +248,8 @@ describe("2.175.0: each repetition comes back whole from the backup", () => {
     };
     const store = new Store(tmpDir(), fakeLog());
     store.data.rules = structuredClone(rules);
-    const volta = normalize(parseImport(backupZip(snapshot(store, [], "x"), "x"), "resolvia.zip"), true);
-    assert.deepEqual(volta.rules, rules);
+    const back = normalize(parseImport(backupZip(snapshot(store, [], "x"), "x"), "resolvia.zip"), true);
+    assert.deepEqual(back.rules, rules);
   });
 });
 
@@ -272,34 +272,34 @@ describe("Backups in the share folder", () => {
     const dir = tmpDir("resolvia-share-");
     const b = new Backups({ dir });
     await b.save(zip());
-    const antes = fs.readdirSync(dir);
-    const para = (err) => ({ size: 10, write: async (out) => { await out(Buffer.from("PK")); throw err; } });
-    await assert.rejects(b.save(para(Object.assign(new Error("ENOSPC: no space left on device, write"), { code: "ENOSPC" }))), { code: "no_space", message: "O disco do Home Assistant está cheio. Apague backups antigos em Configurações › Sistema › Backups e tente de novo." });
-    await assert.rejects(b.save(para(new Error("Um anexo mudou"))), /Um anexo mudou/);
-    assert.deepEqual(fs.readdirSync(dir), antes);
+    const before = fs.readdirSync(dir);
+    const to = (err) => ({ size: 10, write: async (out) => { await out(Buffer.from("PK")); throw err; } });
+    await assert.rejects(b.save(to(Object.assign(new Error("ENOSPC: no space left on device, write"), { code: "ENOSPC" }))), { code: "no_space", message: "O disco do Home Assistant está cheio. Apague backups antigos em Configurações › Sistema › Backups e tente de novo." });
+    await assert.rejects(b.save(to(new Error("Um anexo mudou"))), /Um anexo mudou/);
+    assert.deepEqual(fs.readdirSync(dir), before);
     // the power that went in the middle of one: what it left goes at the next start; the backups and the other files stay
     fs.writeFileSync(path.join(dir, ".backup-0a1b2c3d.parte"), "PK");
     fs.writeFileSync(path.join(dir, ".backup-meu.parte"), "x");
     b.limpar();
-    assert.deepEqual(fs.readdirSync(dir).sort(), [".backup-meu.parte", ...antes].sort());
-    new Backups({ dir: path.join(dir, antes[0], "nada") }).limpar(); // no folder to look at: nothing happens
+    assert.deepEqual(fs.readdirSync(dir).sort(), [".backup-meu.parte", ...before].sort());
+    new Backups({ dir: path.join(dir, before[0], "nada") }).limpar(); // no folder to look at: nothing happens
   });
 
   it("revisão: keeps the last 10 (the PADROES.md); the older ones go, the other files stay", async () => {
     const dir = tmpDir("resolvia-share-");
     const b = new Backups({ dir });
     assert.equal(MAX_BACKUPS, 10);
-    const velho = (i) => `resolvia-2026-01-${String(i + 1).padStart(2, "0")}-0900.zip`;
+    const stale = (i) => `resolvia-2026-01-${String(i + 1).padStart(2, "0")}-0900.zip`;
     for (let i = 0; i < 11; i++) {
-      fs.writeFileSync(path.join(dir, velho(i)), "x");
-      fs.utimesSync(path.join(dir, velho(i)), 2000 + i, 2000 + i);
+      fs.writeFileSync(path.join(dir, stale(i)), "x");
+      fs.utimesSync(path.join(dir, stale(i)), 2000 + i, 2000 + i);
     }
     fs.writeFileSync(path.join(dir, "outro.zip"), "x");
     fs.mkdirSync(path.join(dir, "resolvia-pasta.zip")); // the oldest, and it can't go (a folder): it stays, without an error
     fs.utimesSync(path.join(dir, "resolvia-pasta.zip"), 1000, 1000);
-    const novo = (await b.save(zip())).name;
-    const ficou = b.list().backups.map((x) => x.name);
-    assert.deepEqual(ficou, [novo, ...[10, 9, 8, 7, 6, 5, 4, 3, 2].map(velho), "resolvia-pasta.zip"]);
+    const newItem = (await b.save(zip())).name;
+    const stayed = b.list().backups.map((x) => x.name);
+    assert.deepEqual(stayed, [newItem, ...[10, 9, 8, 7, 6, 5, 4, 3, 2].map(stale), "resolvia-pasta.zip"]);
     assert.ok(fs.existsSync(path.join(dir, "outro.zip")), "not a backup of the app: stays");
   });
 
@@ -320,18 +320,18 @@ describe("Backups in the share folder", () => {
 
   it("2.185.0: less than 2 GB free in the folder: sem_espaco, for the Criar backup sozinho to wait; the button still works", async () => {
     const dir = tmpDir("resolvia-share-");
-    let livre = 1.9e9;
-    const b = new Backups({ dir, livre: (d) => (assert.equal(d, dir), livre) });
+    let free = 1.9e9;
+    const b = new Backups({ dir, livre: (d) => (assert.equal(d, dir), free) });
     assert.deepEqual([b.list().sem_espaco, b.list().available, b.falta()], [true, true, true]);
     await b.save(zip());
     assert.equal(b.list().backups.length, 1);
-    livre = 2e9;
+    free = 2e9;
     assert.equal("sem_espaco" in b.list(), false);
-    const calado = new Backups({ dir, livre: () => { throw new Error("ENOSYS: function not implemented, statfs"); } });
-    assert.equal(calado.semEspaco(), false, "without an answer, there is space");
+    const silenced = new Backups({ dir, livre: () => { throw new Error("ENOSYS: function not implemented, statfs"); } });
+    assert.equal(silenced.noSpace(), false, "without an answer, there is space");
     const { bavail, bsize } = fs.statfsSync(dir); // the real question to the system, about the disk of the test
-    assert.equal(new Backups({ dir }).semEspaco(), bavail * bsize < 2e9);
-    assert.equal(new Backups({ dir: path.join(dir, "nada") }).semEspaco(), false);
+    assert.equal(new Backups({ dir }).noSpace(), bavail * bsize < 2e9);
+    assert.equal(new Backups({ dir: path.join(dir, "nada") }).noSpace(), false);
   });
 
   it("reads a backup back, refusing names outside the folder", () => {
@@ -363,7 +363,7 @@ describe("Backups in the share folder", () => {
 // Três manuais em PDF saíam no Exportar (36 MB) e não voltavam: o arquivo do Importar vai direto para o disco
 describe("2.175.0: receberArquivo (the file of Importar goes to the disk piece by piece)", () => {
   /** A request: its pieces, how many were read and whether it was closed. */
-  const pedido = (n, bytes = 1000) => {
+  const request = (n, bytes = 1000) => {
     const req = { lidos: 0, fechado: false, destroy() { this.fechado = true; } };
     req[Symbol.asyncIterator] = async function* () {
       for (let i = 0; i < n && !req.fechado; i++) {
@@ -376,25 +376,25 @@ describe("2.175.0: receberArquivo (the file of Importar goes to the disk piece b
 
   it("keeps the whole file, in order", async () => {
     const f = path.join(tmpDir(), "a.tmp");
-    assert.equal(await receberArquivo(pedido(5), f, 5000), 5000);
+    assert.equal(await receiveFile(request(5), f, 5000), 5000);
     assert.ok(fs.readFileSync(f).equals(Buffer.concat([0, 1, 2, 3, 4].map((i) => Buffer.alloc(1000, i)))));
   });
 
   it("past the limit nothing else is written, but it is read to the end (the answer reaches the browser); far past it, closed", async () => {
     const f = path.join(tmpDir(), "a.tmp");
-    const req = pedido(7);
-    assert.equal(await receberArquivo(req, f, 2000), 7000);
+    const req = request(7);
+    assert.equal(await receiveFile(req, f, 2000), 7000);
     assert.deepEqual([fs.statSync(f).size, req.lidos, req.fechado], [2000, 7, false]);
-    const enorme = pedido(100);
-    await receberArquivo(enorme, f, 2000);
-    assert.deepEqual([enorme.lidos, enorme.fechado], [9, true]);
+    const huge = request(100);
+    await receiveFile(huge, f, 2000);
+    assert.deepEqual([huge.lidos, huge.fechado], [9, true]);
   });
 
   it("the disk that does not take it: read to the end too, and then what went wrong; the full one says what to do", async () => {
-    const req = pedido(4);
-    await assert.rejects(receberArquivo(req, path.join(tmpDir(), "não", "existe.tmp"), 9000), { code: "ENOENT" });
+    const req = request(4);
+    await assert.rejects(receiveFile(req, path.join(tmpDir(), "não", "existe.tmp"), 9000), { code: "ENOENT" });
     assert.equal(req.lidos, 4);
-    assert.match(erroDoDisco({ code: "EDQUOT" }).message, /^O disco do Home Assistant está cheio\. Apague backups antigos em Configurações › Sistema › Backups e tente de novo\.$/);
+    assert.match(diskError({ code: "EDQUOT" }).message, /^O disco do Home Assistant está cheio\. Apague backups antigos em Configurações › Sistema › Backups e tente de novo\.$/);
   });
 
   it("parseImport reads from the disk: the attachments one at a time, only when each one is put back; bigger than 15 MB stay out", () => {
@@ -402,7 +402,7 @@ describe("2.175.0: receberArquivo (the file of Importar goes to the disk piece b
     const snap = { app_name: "ResolvIA", prefs: {}, lists: [], rules: {} };
     const jpg = (n) => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(n, 7)]);
     const f = path.join(dir, "resolvia.zip");
-    fs.writeFileSync(f, makeZip([{ name: "resolvia.json", data: JSON.stringify(snap) }, { name: "fotos/0123456789abcdef.jpg", data: jpg(500) }, { name: "fotos/1123456789abcdef.jpg", data: jpg(MAX_ANEXO) }]));
+    fs.writeFileSync(f, makeZip([{ name: "resolvia.json", data: JSON.stringify(snap) }, { name: "fotos/0123456789abcdef.jpg", data: jpg(500) }, { name: "fotos/1123456789abcdef.jpg", data: jpg(MAX_ATTACHMENT) }]));
     const raw = parseImport(f, "x.zip");
     assert.deepEqual(raw, snap);
     assert.deepEqual(raw.fotos_do_zip.map((p) => p.name), ["0123456789abcdef.jpg"]);

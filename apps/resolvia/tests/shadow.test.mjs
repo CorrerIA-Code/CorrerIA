@@ -11,19 +11,19 @@ const DIR = new URL("../frontend/src/", import.meta.url);
 const SRC = readdirSync(DIR).filter((f) => f.endsWith(".js") && !/connection|app-hass/.test(f));
 
 test("2.124.1: nenhuma propriedade da tela toma o lugar de um método", () => {
-  const metodos = new Map();
+  const methods = new Map();
   const props = new Map();
   for (const f of SRC) {
     const s = readFileSync(new URL(f, DIR), "utf8");
     for (const m of s.matchAll(/^ {2}(?: {2})?(?:async |static )?([A-Za-z_$][\w$]*)\s*\([^)]*\)\s*\{/gm)) {
-      if (m[1] !== "constructor") metodos.set(m[1], f);
+      if (m[1] !== "constructor") methods.set(m[1], f);
     }
     for (const m of s.matchAll(/this\.([A-Za-z_$][\w$]*)\s*=(?![=>])\s*(this\.([A-Za-z_$][\w$]*)\.bind\(this\))?/g)) {
       if (m[2] && m[3] === m[1]) continue;
       props.set(m[1], f);
     }
   }
-  const ruins = [...props.keys()].filter((n) => metodos.has(n)).map((n) => `${n} (${props.get(n)} e ${metodos.get(n)})`);
-  assert.deepEqual(ruins, []);
-  assert.ok(metodos.has("_repKey") && props.has("_repChave"));
+  const bad = [...props.keys()].filter((n) => methods.has(n)).map((n) => `${n} (${props.get(n)} e ${methods.get(n)})`);
+  assert.deepEqual(bad, []);
+  assert.ok(methods.has("_repKey") && props.has("_repChave"));
 });

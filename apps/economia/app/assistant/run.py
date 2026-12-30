@@ -10,90 +10,90 @@ import settings
 import state
 from stores import find
 from assistant import schema
-from shared.late_call import depois
+from shared.late_call import after
 
-FERR_IMPL = {"cep": store_tools._ferr_cep, "carrinho": price_tools._ferr_carrinho, "roteiro": store_tools._ferr_roteiro, "lista": list_tools._ferr_lista, "agora": depois(restock_tools, "_ferr_agora"), "preco": price_tools._ferr_preco,
-             "indicadores": depois(price_tools, "_ferr_indicadores"),
-             "cotas": depois(price_tools, "_ferr_cotas"),
-             "escolher_marca": depois(price_tools, "_ferr_marcas"), "avaliar_produto": depois(price_tools, "_ferr_avaliar"), "historico_precos": price_tools._ferr_historico_precos, "preco_bom": price_tools._ferr_preco_bom, "combustivel": price_tools._ferr_combustivel, "ofertas": price_tools._ferr_ofertas, "promocoes": price_tools._ferr_promocoes, "cupons": store_tools._ferr_cupons,
-             "por_na_lista": list_tools._ferr_por, "por_acabando": list_tools._ferr_por_acabando, "tirar_da_lista": list_tools._ferr_tirar, "comprei": list_tools._ferr_comprei,
-             "reposicao": restock_tools._ferr_reposicao, "repor": restock_tools._ferr_repor, "repor_dias": restock_tools._ferr_repor_dias, "reposto": restock_tools._ferr_reposto,
-             "mudar_item": list_tools._ferr_mudar, "nova_lista": list_tools._ferr_nova_lista, "guardar_cupom": store_tools._ferr_guardar_cupom,
-             "lojas": store_tools._ferr_lojas, "mudar_loja": store_tools._ferr_mudar_loja, "buscar_agora": None,  # A busca roda pelo buscar_agora_correria
-             "ler_arquivo": None,  # Recebe o arquivo; roda pelo ler_arquivo_correria
-             "como_usar": depois(option_tools, "_ferr_como_usar"),
-             "opcoes": depois(option_tools, "_ferr_opcoes"), "mudar_opcoes": depois(option_tools, "_ferr_mudar_opcoes"),
-             "esconder_oferta": depois(option_tools, "_ferr_esconder"), "nunca_mostrar": depois(price_tools, "_ferr_nunca"),
-             "clube": depois(store_tools, "_ferr_clube"), "desconto_loja": depois(store_tools, "_ferr_desconto"),
-             "escolher_loja": depois(list_tools, "_ferr_escolher"),
-             "apagar_cupom": depois(store_tools, "_ferr_apagar_cupom"), "tirar_da_reposicao": depois(restock_tools, "_ferr_tirar_rep"),
-             "editar_lista": depois(list_tools, "_ferr_editar_lista"), "fazer_backup": None,
-             "reclame_aqui": store_tools._ferr_reclame, "site_da_loja": store_tools._ferr_site}
+TOOL_IMPL = {"cep": store_tools._tool_cep, "carrinho": price_tools._tool_cart, "roteiro": store_tools._tool_itinerary, "lista": list_tools._tool_list, "agora": after(restock_tools, "_tool_now"), "preco": price_tools._tool_price,
+             "indicadores": after(price_tools, "_tool_indices"),
+             "cotas": after(price_tools, "_tool_quotas"),
+             "escolher_marca": after(price_tools, "_tool_brands"), "avaliar_produto": after(price_tools, "_tool_rate"), "historico_precos": price_tools._tool_price_history, "preco_bom": price_tools._tool_good_price, "combustivel": price_tools._tool_fuel, "ofertas": price_tools._tool_offers, "promocoes": price_tools._tool_promotions, "cupons": store_tools._tool_coupons,
+             "por_na_lista": list_tools._tool_put, "por_acabando": list_tools._tool_put_running_low, "tirar_da_lista": list_tools._tool_remove, "comprei": list_tools._tool_i_bought,
+             "reposicao": restock_tools._tool_restocking, "repor": restock_tools._tool_restock, "repor_dias": restock_tools._tool_restock_days, "reposto": restock_tools._tool_restocked,
+             "mudar_item": list_tools._tool_change, "nova_lista": list_tools._tool_new_list, "guardar_cupom": store_tools._tool_store_coupon,
+             "lojas": store_tools._tool_stores, "mudar_loja": store_tools._tool_change_store, "buscar_agora": None,  # A busca roda pelo fetch_correria_now
+             "ler_arquivo": None,  # Recebe o arquivo; roda pelo read_correria_file
+             "como_usar": after(option_tools, "_tool_how_to_use"),
+             "opcoes": after(option_tools, "_tool_options"), "mudar_opcoes": after(option_tools, "_tool_change_options"),
+             "esconder_oferta": after(option_tools, "_tool_hide"), "nunca_mostrar": after(price_tools, "_tool_never"),
+             "clube": after(store_tools, "_tool_club"), "desconto_loja": after(store_tools, "_tool_discount"),
+             "escolher_loja": after(list_tools, "_tool_choose"),
+             "apagar_cupom": after(store_tools, "_tool_delete_coupon"), "tirar_da_reposicao": after(restock_tools, "_tool_remove_restock"),
+             "editar_lista": after(list_tools, "_tool_edit_list"), "fazer_backup": None,
+             "reclame_aqui": store_tools._tool_complaints, "site_da_loja": store_tools._tool_site}
 
 
-def conferir_argumentos(nome, a):
+def check_arguments(name, a):
     """Um campo que a ferramenta não tem é recusado, com os que valem, para a IA corrigir na hora: ignorado, ela diria que fez, e o campo se
     perderia."""
-    campos = next(f["entrada"]["properties"] for f in definitions.FERRAMENTAS_CORRERIA if f["nome"] == nome)
-    sobra = sorted(str(k) for k in a if k not in campos)
-    if sobra:
-        raise schema.ErroFerramenta(f"Argumento desconhecido: {', '.join(sobra)}. Valem: {', '.join(campos) or 'nenhum'}.")
+    fields = next(f["entrada"]["properties"] for f in definitions.CORRERIA_TOOLS if f["nome"] == name)
+    leftover = sorted(str(k) for k in a if k not in fields)
+    if leftover:
+        raise schema.ToolError(f"Argumento desconhecido: {', '.join(leftover)}. Valem: {', '.join(fields) or 'nenhum'}.")
 
 
-def usar_ferramenta(nome, argumentos, cliente="CorrerIA", anexo=None, anexos=None):
+def use_tool(name, arguments, client="CorrerIA", attachment=None, attachments=None):
     """Uma ferramenta chamada pelo CorrerIA. As de gravar mudam a lista com a revisão nova e entram no diário, para a página aberta com a
     revisão anterior juntar ao gravar."""
-    a = argumentos if isinstance(argumentos, dict) else {}
-    conferir_argumentos(nome, a)
-    if nome == "ler_arquivo":
-        return assistant_files.ler_arquivo_correria(a, anexo, anexos)
-    if nome == "fazer_backup":  # O Backup de Mais › Configurações › Dados
+    a = arguments if isinstance(arguments, dict) else {}
+    check_arguments(name, a)
+    if name == "ler_arquivo":
+        return assistant_files.read_correria_file(a, attachment, attachments)
+    if name == "fazer_backup":  # O Backup de Mais › Configurações › Dados
         try:
-            backup.criar_backup()
-        except settings.ErroBusca as e:
-            raise schema.ErroFerramenta(str(e)) from None
-        b = (backup.listar_backups() or [{}])[0]
-        settings.log(f"CorrerIA ({cliente}): fazer_backup")
+            backup.create_backup()
+        except settings.SearchError as e:
+            raise schema.ToolError(str(e)) from None
+        b = (backup.list_backups() or [{}])[0]
+        settings.log(f"CorrerIA ({client}): fazer_backup")
         return f"Backup salvo em share/economia/{b.get('nome') or b.get('arquivo') or ''}.".replace("/.", ".")
-    if nome == "buscar_agora":
-        texto = price_tools.buscar_agora_correria(a)
-        settings.log(f"CorrerIA ({cliente}): buscar_agora")
-        return texto
-    gravar = next(f["grava"] for f in definitions.FERRAMENTAS_CORRERIA if f["nome"] == nome)
-    of = tastes.sem_odiados(data_files.ler_json(settings.OFERTAS, {}) or {})  # A IA também nunca sugere um odiado
-    if not gravar:
-        return FERR_IMPL[nome](a, config.ler_config(), of)
-    fora = {}
-    if nome == "por_na_lista":  # os itens do InventarIA lidos fora da cfg_trava
-        at_home.em_casa()
-    if nome == "comprei":  # o InventarIA (até 6 s por endereço) fora da cfg_trava, antes e depois
-        fora = {"cons": list_sync._consumiveis_fora(a), "avisar": []}
-    if nome == "por_acabando":  # os consumíveis do InventarIA lidos fora da cfg_trava
-        fora = {"cons": inventory.consumiveis_inventaria()["itens"] if restock.repor_ligado(config.ler_config(), "inventario") and a.get("de") not in ("reposicao",) else []}
-    with state.cfg_trava:
-        cfg = config.ler_config()
-        lista_antes = list_sync._lista_que_o_ha_ve(cfg)
-        texto, mudanca = FERR_IMPL[nome](a, cfg, of, **fora)
-        if mudanca:
+    if name == "buscar_agora":
+        text = price_tools.fetch_correria_now(a)
+        settings.log(f"CorrerIA ({client}): buscar_agora")
+        return text
+    write = next(f["grava"] for f in definitions.CORRERIA_TOOLS if f["nome"] == name)
+    of = tastes.without_disliked(data_files.read_json(settings.OFFERS, {}) or {})  # A IA também nunca sugere um odiado
+    if not write:
+        return TOOL_IMPL[name](a, config.load_config(), of)
+    outside = {}
+    if name == "por_na_lista":  # os itens do InventarIA lidos fora da cfg_lock
+        at_home.at_home()
+    if name == "comprei":  # o InventarIA (até 6 s por endereço) fora da cfg_lock, antes e depois
+        outside = {"cons": list_sync._outside_consumables(a), "notify": []}
+    if name == "por_acabando":  # os consumíveis do InventarIA lidos fora da cfg_lock
+        outside = {"cons": inventory.consumiveis_inventaria()["itens"] if restock.restock_enabled(config.load_config(), "inventario") and a.get("de") not in ("reposicao",) else []}
+    with state.cfg_lock:
+        cfg = config.load_config()
+        list_before = list_sync._list_ha_sees(cfg)
+        text, change_info = TOOL_IMPL[name](a, cfg, of, **outside)
+        if change_info:
             try:
-                versions.guardar_versao("auto")
+                versions.store_version("auto")
             except OSError as e:
                 settings.log(f"versão anterior: {e}")
-            rev = config.gravar_config(cfg, por="CorrerIA")["rev"]
-            muds = mudanca if isinstance(mudanca, list) else [mudanca]  # O comprei de vários itens devolve um de cada
-            journal._no_diario(muds, rev)
-            settings.log(f"CorrerIA ({cliente}): {nome} {'; '.join(m['produto'] for m in muds)}")
-    avisos = fora.get("avisar") or []
-    for _, con, ate in [x for x in avisos if x[0] == "desfazer" and len(x) == 3]:
-        inventory.inventaria_desfazer(con, ate)
-    texto += list_tools._inv_soube([inventory.inventaria_comprado(*x) for x in avisos if len(x) == 2])  # todos avisados, uma frase só
-    if gravar and mudanca and nome == "mudar_opcoes" and "sensores" in a:  # O que o PUT /api/config põe para andar
-        threading.Thread(target=usage.publica_sensor_uso, daemon=True).start()
-    if mudanca and nome == "mudar_opcoes" and ("mercados_que_entregam" in a or "distancia_entrega_km" in a):
-        threading.Thread(target=find._regiao_logo, daemon=True).start()  # Lê os mercados da distância nova, como a tela
-    if gravar and mudanca and list_sync.sync_ligado(cfg) and list_sync._lista_que_o_ha_ve(cfg) != lista_antes:
+            rev = config.write_config(cfg, by="CorrerIA")["rev"]
+            changes_list = change_info if isinstance(change_info, list) else [change_info]  # O comprei de vários itens devolve um de cada
+            journal._in_journal(changes_list, rev)
+            settings.log(f"CorrerIA ({client}): {name} {'; '.join(m['produto'] for m in changes_list)}")
+    notices = outside.get("notify") or []
+    for _, con, until in [x for x in notices if x[0] == "desfazer" and len(x) == 3]:
+        inventory.inventaria_desfazer(con, until)
+    text += list_tools._inv_learned([inventory.inventaria_comprado(*x) for x in notices if len(x) == 2])  # todos avisados, uma frase só
+    if write and change_info and name == "mudar_opcoes" and "sensores" in a:  # O que o PUT /api/config põe para andar
+        threading.Thread(target=usage.publishes_usage_sensor, daemon=True).start()
+    if change_info and name == "mudar_opcoes" and ("mercados_que_entregam" in a or "distancia_entrega_km" in a):
+        threading.Thread(target=find._region_logo, daemon=True).start()  # Lê os mercados da distância nova, como a tela
+    if write and change_info and list_sync.sync_enabled(cfg) and list_sync._list_ha_sees(cfg) != list_before:
         # Com a Lista do Home Assistant ligada, vai para lá na hora, sem esperar a volta de cada minuto. Só quando a lista mudou (guardar um
         # cupom ou deixar uma loja não conta)
-        list_sync._sincronizar_logo()
-        texto += " A lista do Home Assistant acompanha."
-    return texto
+        list_sync._sync_soon()
+        text += " A lista do Home Assistant acompanha."
+    return text

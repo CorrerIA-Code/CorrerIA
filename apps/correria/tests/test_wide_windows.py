@@ -6,18 +6,18 @@ from pathlib import Path
 
 from tests.base import screen_source
 
-RAIZ = Path(__file__).resolve().parent.parent
-CSS = re.sub(r"\s+", " ", (RAIZ / "app/www/styles.css").read_text(encoding="utf-8"))
+ROOT = Path(__file__).resolve().parent.parent
+CSS = re.sub(r"\s+", " ", (ROOT / "app/www/styles.css").read_text(encoding="utf-8"))
 JS = screen_source()
-LARGA = "max-width: min(1280px, calc(100vw - var(--side-w, 0px) - 48px));"
+WIDE = "max-width: min(1280px, calc(100vw - var(--side-w, 0px) - 48px));"
 
 
-class TestJanelasLargas(unittest.TestCase):
+class TestWideDialogs(unittest.TestCase):
     def test_a_regra_so_no_computador(self):
         i = CSS.index(".janela.larga {")
         ini = CSS.rindex("@media (min-width: 1000px) {", 0, i)
         self.assertNotIn("} }", CSS[ini:i], "dentro do bloco de 1000 px")
-        self.assertIn(".janela.larga { " + LARGA + " }", CSS)
+        self.assertIn(".janela.larga { " + WIDE + " }", CSS)
         self.assertIn(".janela { width: 100%; max-width: 640px;", CSS)
 
     def test_a_janela_do_quadro_com_a_previa_tambem(self):
@@ -28,7 +28,7 @@ class TestJanelasLargas(unittest.TestCase):
 
     def test_so_as_de_editar_sao_largas(self):
         self.assertIn("class=\"janela${j.larga ? ' larga' : ''}\"", JS)
-        self.assertEqual(JS.count("return { larga: true, titulo:"), 2)
+        self.assertEqual(JS.count("return { larga: true, titulo:"), 3, "a ronda, o quadro e o assunto acompanhado")
         self.assertIn("if (S.tela === 'ronda-editor' && S.ed) return { larga: true,", JS)
         self.assertIn("if (S.qd && S.tela === 'quadros') return { larga: true,", JS)
         self.assertIn("if (S.janela === 'backups') return { titulo:", JS)

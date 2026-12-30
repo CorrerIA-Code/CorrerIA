@@ -10,29 +10,29 @@ from _boot import helpers
 WEB = os.path.join(os.path.dirname(__file__), "..", "..", "app", "web")
 
 
-def ler(nome):
-    with open(os.path.join(WEB, nome), encoding="utf-8") as f:
+def read(name):
+    with open(os.path.join(WEB, name), encoding="utf-8") as f:
         return f.read().replace("\r\n", "\n")
 
 
-class Tela1191(unittest.TestCase):
+class Screen1191(unittest.TestCase):
     def setUp(self):
         self.js = helpers.screen_source()
-        self.css = ler("style.css")
+        self.css = read("style.css")
 
     def test_pesquisas_so_com_todos_e_os_que_faltam(self):
-        self.assertIn('<div class="oa lote-dois"><button type="button" class="btn" ${attrs(todos)}>${ic("checks")}Todos</button>'
-                      '<button type="button" class="btn" ${attrs(faltam)}>${ic(ia ? "spark" : "search")}Os que faltam</button></div>', self.js)
+        self.assertIn('<div class="oa lote-dois"><button type="button" class="btn" ${attrs(allItems)}>${ic("checks")}Todos</button>'
+                      '<button type="button" class="btn" ${attrs(stillMissing)}>${ic(ia ? "spark" : "search")}Os que faltam</button></div>', self.js)
         # Os dois de contorno
         self.assertNotIn('class="btn primary" ${attrs(faltam)}', self.js)
-        for par in ("loteHtml({ 'data-act': 'news-all', 'data-so': '', 'data-todos': '1' }, { 'data-act': 'news-all', 'data-so': '' }",
-                    "loteHtml({ 'data-act': 'news-all', 'data-so': 'recursos', 'data-todos': '1' }, { 'data-act': 'news-all', 'data-so': 'recursos' }",
-                    "loteHtml({ 'data-act': 'par-todos' }, { 'data-act': 'par-faltam' }",
-                    "loteHtml({ 'data-act': 'merc-todos' }, { 'data-act': 'merc-faltam' }",
-                    "loteHtml({ 'data-act': 'man-todos' }, { 'data-act': 'man-faltam' }"):
-            self.assertIn(par, self.js)
-        for velho in ("Escolher quais", "Todas as novidades", "Conferir todos"):
-            self.assertIsNone(re.search(r"\}" + velho + r"</button>", self.js), velho)
+        for pair in ("batchHtml({ 'data-act': 'news-all', 'data-so': '', 'data-todos': '1' }, { 'data-act': 'news-all', 'data-so': '' }",
+                    "batchHtml({ 'data-act': 'news-all', 'data-so': 'recursos', 'data-todos': '1' }, { 'data-act': 'news-all', 'data-so': 'recursos' }",
+                    "batchHtml({ 'data-act': 'par-todos' }, { 'data-act': 'par-faltam' }",
+                    "batchHtml({ 'data-act': 'merc-todos' }, { 'data-act': 'merc-faltam' }",
+                    "batchHtml({ 'data-act': 'man-todos' }, { 'data-act': 'man-faltam' }"):
+            self.assertIn(pair, self.js)
+        for stale in ("Escolher quais", "Todas as novidades", "Conferir todos"):
+            self.assertIsNone(re.search(r"\}" + stale + r"</button>", self.js), stale)
         self.assertIsNone(re.search(r"function escolher(Recursos|Pc|Pareceres|Mercado|Manual)\b", self.js))
         # do mesmo tamanho: duas colunas iguais; 1.193.0:
         # na largura toda também no computador, sem os 280 px de antes
@@ -40,13 +40,13 @@ class Tela1191(unittest.TestCase):
         self.assertNotIn("repeat(2, 280px)", self.css)
 
     def test_apps_do_computador_e_do_celular(self):
-        i = self.js.index("const pcBotoes = (cel = false) =>")
+        i = self.js.index("const pcButtons = (cel = false) =>")
         bot = self.js[i:i + 400]
         self.assertIn('class="btn" data-act="${cel ? "apps-novo" : "pc-novo"}">${ic("plus")}Novo app', bot)
         self.assertIn('class="btn" data-act="${cel ? "apps-ia" : "pc-ia"}">${ic("spark")}Encontrar com IA', bot)
         self.assertNotIn("nova", bot, "o Novo app na cor normal")
         # a janela do Novo app dos apps do celular: o ícone e o exemplo do celular
-        j = self.js.index("function openPcNovo(cel = false)")
+        j = self.js.index("function openNewPc(cel = false)")
         jan = self.js[j:j + 1500]
         self.assertIn('dlgT(cel ? "phone" : "monitor", "Novo app")', jan)
         self.assertIn('placeholder="${cel ? "Ex.: Rádio da Cidade" : "Ex.: Editor Fácil"}"', jan)
@@ -61,8 +61,8 @@ class Tela1191(unittest.TestCase):
 
     def test_as_datas_da_depreciacao_sem_encavalar(self):
         # uma data a cada 60 px no mínimo, e a última sempre, sem uma colada nela
-        self.assertIn("const passo = (W - L - R) / (series.length - 1), every = Math.max(1, Math.ceil(60 / passo));", self.js)
-        self.assertIn("i === series.length - 1 || (i % every === 0 && (series.length - 1 - i) * passo >= 60)", self.js)
+        self.assertIn("const step = (W - L - R) / (seriesList.length - 1), every = Math.max(1, Math.ceil(60 / step));", self.js)
+        self.assertIn("i === seriesList.length - 1 || (i % every === 0 && (seriesList.length - 1 - i) * step >= 60)", self.js)
 
     def test_os_cartoes_do_relatorio_com_borda(self):
         self.assertIn(".report .rep-graf > .rep-g, .report .rep-valor .valor-parte { min-width: 0; padding: 4px 16px 12px; "

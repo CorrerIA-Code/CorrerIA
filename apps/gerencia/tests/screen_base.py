@@ -2,7 +2,7 @@
 
 A página abre com window.GERENCIA_DEMO = true (a "prévia": os dados ficam na memória, em apiDemo) e
 window.GERENCIA_TESTE = true, que entrega qualquer função ou variável de dentro do app.js pelo nome:
-T.totais(...), T.S (o estado da tela), T.api, T.FOLHA, T.LF (o formulário de lançamento aberto)...
+T.totalsList(...), T.S (o estado da tela), T.api, T.TOP_SHEET (a janela de cima), T.LF (o formulário de lançamento aberto)...
 
 O relógio fica parado em 02/11/2026 10:00 (segunda-feira), no fuso de São Paulo, e a tela tem 390 px (celular).
 Precisa do playwright (pip install playwright; playwright install chromium); sem ele, os testes são pulados.
@@ -16,22 +16,22 @@ import unittest
 from pathlib import Path
 from datetime import date
 
-from tests.base import RAIZ, INDICES, iniciar_playwright
+from tests.base import ROOT, INDICES, start_playwright
 
 try:
     from playwright.sync_api import sync_playwright
 except ImportError:  # pragma: no cover
     sync_playwright = None
 
-HOJE = date(2026, 11, 2)
-INDEX = "file://" + os.path.join(RAIZ, "app", "www", "index.html")
+TODAY = date(2026, 11, 2)
+INDEX = "file://" + os.path.join(ROOT, "app", "www", "index.html")
 
 
-# As funções do app devolvem marcação do Lit; o teste, que as chama pelo nome (T.linhaLanc(...)), a recebe em texto, como a página a mostra, também dentro
-# do que um aviso devolve ({ n, html }). As montar* (as janelas) ficam como são, porque o teste as entrega ao app (T.abrirFolha(T.montarIA)).
+# As funções do app devolvem marcação do Lit; o teste, que as chama pelo nome (T.entryRow(...)), a recebe em texto, como a página a mostra, também dentro
+# do que um aviso devolve ({ n, html }). As build* (as janelas) ficam como são, porque o teste as entrega ao app (T.openSheet(T.buildAI)).
 AS_TEXT = """(() => {
   const app = window.GERENCIA_TESTE, isMarkup = x => !!x && (x._$litType$ != null || x._$litDirective$ != null || (Array.isArray(x) && x.some(isMarkup)));
-  const markupText = x => { const box = document.createElement('div'); app.desenhar(x, box);
+  const markupText = x => { const box = document.createElement('div'); app.draw(x, box);
     for (const e of box.querySelectorAll('option, input')) { if (e.selected) e.setAttribute('selected', ''); if (e.checked) e.setAttribute('checked', ''); }
     return box.innerHTML.replace(/<!--[^>]*-->/g, '').replaceAll('&nbsp;', '\\u00a0').replace(/ (disabled|hidden|selected|checked|open|readonly)=""/g, ' $1'); };
   const isPlain = x => !!x && typeof x === 'object' && Object.getPrototypeOf(x) === Object.prototype;
@@ -39,22 +39,22 @@ AS_TEXT = """(() => {
     : isPlain(x) && Object.values(x).some(isMarkup) ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, asText(v)])) : x;
   const wrapped = new WeakMap();
   const wrap = f => { if (!wrapped.has(f)) wrapped.set(f, new Proxy(f, { apply: (_, self, args) => asText(Reflect.apply(f, self, args)) })); return wrapped.get(f); };
-  window.__T = new Proxy(app, { get: (_, k) => { const v = app[k]; return typeof v === 'function' && !/^(desenhar$|montar)/.test(String(k)) ? wrap(v) : v; } });
+  window.__T = new Proxy(app, { get: (_, k) => { const v = app[k]; return typeof v === 'function' && !/^(draw$|build)/.test(String(k)) ? wrap(v) : v; } });
   window.__asText = asText;
 })()"""
 
 
-def _servir_www():
+def _serve_www():
     """A mesma pasta www por http, num servidor local numa porta livre (só para a medida da tela)."""
     import functools
     import http.server
     import threading
 
-    class Calado(http.server.SimpleHTTPRequestHandler):
+    class Silenced(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a):
             pass
 
-    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Calado, directory=os.path.join(RAIZ, "app", "www")))
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Silenced, directory=os.path.join(ROOT, "app", "www")))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return f"http://127.0.0.1:{srv.server_address[1]}/index.html"
 
@@ -62,17 +62,17 @@ def _servir_www():
 if os.environ.get("COBERTURA_TELA"):
     # a medida da tela (tools/screen_coverage.py, pelo tests/screen_coverage.py) só conta os scripts que vêm por http:
     # com ela ligada, a página abre pelo servidor local; sem ela, direto do arquivo, como sempre
-    INDEX = _servir_www()
+    INDEX = _serve_www()
 
 
-def base(**mais):
+def base(**more):
     """Dados mínimos (como o servidor guarda), com os índices de exemplo."""
     d = {"indices": dict(INDICES), "ajustes": {"corrigir": True}, "bancos": [], "investimentos": [], "lancamentos": [], "recorrencias": []}
-    d.update(mais)
+    d.update(more)
     return d
 
 
-BANCOS = [
+BANKS = [
     {"id": "b-azul", "nome": "Banco Azul", "cor": "#56AEFF", "contas": [
         {"id": "k-ana", "pessoa": "Ana", "cartao": True, "fechamento": 5, "vencimento": 12},
         {"id": "k-beto", "pessoa": "Beto", "cartao": True, "fechamento": 25, "vencimento": 5}]},
@@ -83,7 +83,7 @@ BANCOS = [
 # A régua, os vãos e a largura da skill padroes-tela (medidas.md), para os testes de tela: REGUA % (novo, referência) devolve [] quando o elemento
 # novo tem as medidas da referência do mesmo papel; VAOS % (cartão, título, conteúdo) devolve {titulo, cima, baixo}; LARGURA, com a janela em 390 e
 # 320 px, {passa: False, fora: [], cortados: []}
-REGUA = """((novo, ref) => {
+RULER = """((novo, ref) => {
   const acha = (s, r = document) => { const e = r.querySelector(s); if (e) return e;
     for (const h of r.querySelectorAll('*')) if (h.shadowRoot) { const x = acha(s, h.shadowRoot); if (x) return x; }
     return null; };
@@ -97,7 +97,7 @@ REGUA = """((novo, ref) => {
   const A = med(a), B = med(b);
   return Object.keys(A).filter(k => A[k] !== B[k]).map(k => `${k}: ${A[k]} ≠ ${B[k]} (referência)`);
 })(%r, %r)"""
-VAOS = """((cartao, titulo, conteudo) => {
+GAPS = """((cartao, titulo, conteudo) => {
   const acha = (s, r = document) => { const e = r.querySelector(s); if (e) return e;
     for (const h of r.querySelectorAll('*')) if (h.shadowRoot) { const x = acha(s, h.shadowRoot); if (x) return x; }
     return null; };
@@ -110,7 +110,7 @@ VAOS = """((cartao, titulo, conteudo) => {
   return { titulo: t && k ? Math.round(k.getBoundingClientRect().top - t.getBoundingClientRect().bottom) : null,
     cima: Math.round(topo - R.top), baixo: Math.round(R.bottom - fim) };
 })(%r, %r, %r)"""
-LARGURA = """(() => {
+WIDTH = """(() => {
   const W = document.documentElement.clientWidth, fora = [], cortados = [];
   const rola = (e) => { for (let p = e.parentElement; p; p = p.parentElement || p.getRootNode().host)
     if (/(auto|scroll|hidden)/.test(getComputedStyle(p).overflowX)) return true; return false; };
@@ -124,34 +124,34 @@ LARGURA = """(() => {
 })()"""
 
 # Na tela, o espaço do «R$ 5», o de «50 mil», o de antes do « ·» e o de «parcela 8/10» não quebram a linha (são o \xa0). Para o teste ler como a
-# pessoa lê, js, texto, textos, tela, folha_texto e aviso o devolvem como o espaço comum; os outros \xa0 e o dados ficam crus (o que é guardado não
+# pessoa lê, js, texto, textos, tela, sheet_text e aviso o devolvem como o espaço comum; os outros \xa0 e o dados ficam crus (o que é guardado não
 # pode ter esse espaço).
 _NBSP = re.compile(r"(?<=\$)\xa0|\xa0(?=·)|(?<=parcela)\xa0|(?<=vence)\xa0|(?<=dia)\xa0|(?<=\d)\xa0(?=(?:compras?|estornos?|mil|mi|bi)\b)")
 
 
-def espacos(x):
+def spaces(x):
     """O espaço que não quebra dos valores e do « ·» como o espaço comum (em textos, listas e objetos)."""
     if isinstance(x, str):
         return _NBSP.sub(" ", x)
     if isinstance(x, list):
-        return [espacos(i) for i in x]
+        return [spaces(i) for i in x]
     if isinstance(x, dict):
-        return {k: espacos(v) for k, v in x.items()}
+        return {k: spaces(v) for k, v in x.items()}
     return x
 
 
-_ABRIR = """async (a) => {
+_OPEN = """async (a) => {
   const T = window.GERENCIA_TESTE;
-  T.fecharFolha(true);
-  if (T.CAM) T.fecharCamera(true);
+  T.closeSheet(true);
+  if (T.CAM) T.closeCamera(true);
   // o que um teste deixou agendado (as dicas 1,2 s depois de salvar, as conferências) redesenhava a tela no meio do próximo
-  for (const t of [T.dicasAgenda, T.dicasTimer, T.oportTimer, T.promosTimer, T.S.emailsTimer, T.enT]) clearTimeout(t);
-  for (const p of [T.dicasPedido, T.oportPedido, T.promosPedido, T.S.emailsPedido, T.enPedido]) { try { await p; } catch (e) { /* ok */ } }  // e o que já estava a caminho
+  for (const t of [T.tipsSchedule, T.tipsTimer, T.oportTimer, T.promosTimer, T.S.emailsTimer, T.enT]) clearTimeout(t);
+  for (const p of [T.tipsRequest, T.oportRequest, T.promosRequest, T.S.emailsPedido, T.enRequest]) { try { await p; } catch (e) { /* ok */ } }  // e o que já estava a caminho
   try { for (const k of ['tema', 'agrupar', 'agrupar-fechado', 'cx-grupos', 'inv-grupos']) localStorage.removeItem('gerencia.' + k); } catch (e) { /* o que é de cada aparelho (o tema, o Agrupar por): um teste não passa o seu para o próximo */ }
   // 1.192.0: no celular, o Filtros e o Agrupar por começam fechados na primeira vez; nos testes, o aparelho é de quem já abriu os dois
   // (a primeira vez é do test_screen_colors_and_layout)
   try { for (const k of ['agrupar-fechado', 'filtros-fechado']) localStorage.setItem('gerencia.' + k, JSON.stringify(Object.fromEntries(['relatorio', 'relob', 'relgr', 'invest', 'caixa', 'fluxo', 'graficos', 'categorias'].map(x => [x, false])))); } catch (e) { /* ok */ }
-  T.FALTA.clear(); T.SEM_REDE.fazer.clear();  // 1.192.0: o que não chegou num teste não fica no próximo
+  T.MISSING.clear(); T.NO_NETWORK.fazer.clear();  // 1.192.0: o que não chegou num teste não fica no próximo
   T.S.usoAberto = false;  // 1.171.0: os Últimos pedidos abertos num teste não abrem no próximo
   let rev = 0;
   try { await T.api.save({ rev: -1 }); } catch (e) { rev = e.d.rev; }
@@ -159,37 +159,37 @@ _ABRIR = """async (a) => {
   // 1.176.0: as oportunidades também (as de um teste apareciam no próximo)
   // 1.188.0: as horas também (as do teste do horário apareciam no próximo)
   let r = await T.api.save(Object.assign({ bancos: [], investimentos: [], lancamentos: [], horas: [], recorrencias: [], beneficios: [], metas: [], ajustes: {}, exemplo: false,
-    categorias: T.clone(T.CATEGORIAS_PADRAO) }, d, { rev, substituir_historico: true, historico: d.historico || [] }));
+    categorias: T.clone(T.DEFAULT_CATEGORIES) }, d, { rev, substituir_historico: true, historico: d.historico || [] }));
   if (d.indices) r = await T.api.indices({ cdi: d.indices.cdi, selic: d.indices.selic, ipca: d.indices.ipca, tr: d.indices.tr });
   const u0 = JSON.parse(window.__UI0);
   for (const k of Object.keys(T.S.ui)) if (!(k in u0)) delete T.S.ui[k]; // o que um teste deixou (ex.: descAberto) não passa para o próximo
   Object.assign(T.S.ui, u0, a.ui || {});
   Object.assign(T.S, { lsel: null, oculto: false, bens: a.bens === undefined ? null : a.bens, promos: a.promos === undefined ? null : a.promos, dicas: null, ia: null, uso: null, backups: null, senhas: undefined, senhasPedido: null, oport: undefined, novidades: null, novAntes: false });
-  T.OP_TODAS = false;
-  T.api._senhas = [];  // as senhas dos PDFs da prévia (na memória)
-  T.S.d = T.normalizar(r);
+  T.OP_ALL = false;
+  T.api._passwords = [];  // as senhas dos PDFs da prévia (na memória)
+  T.S.d = T.normalize(r);
   const t = document.getElementById('toast'); if (t) { t.classList.remove('on'); t.textContent = ''; }
   // o histórico começa sem janelas nem telas de Mais; uma tela de Mais aberta aqui ganha a entrada dela (o Voltar volta ao menu)
   try { history.replaceState(null, ''); } catch (e) { /* ok */ }
-  T.TELA_VISTA = ''; T.TELA_DE = null;
+  T.SCREEN_VIEW = ''; T.SCREEN_OF = null;
   T.render();
   return true;
 }"""
 
 
 @unittest.skipUnless(sync_playwright, "precisa do playwright")
-class Tela(unittest.TestCase):
-    LARGURA, ALTURA = 390, 844
+class Screen(unittest.TestCase):
+    WIDTH, HEIGHT = 390, 844
 
     @classmethod
     def setUpClass(cls):
-        cls.pw = iniciar_playwright()
+        cls.pw = start_playwright()
         cls.b = cls.pw.chromium.launch()
-        cls.ctx = cls.b.new_context(timezone_id="America/Sao_Paulo", locale="pt-BR", viewport={"width": cls.LARGURA, "height": cls.ALTURA})
+        cls.ctx = cls.b.new_context(timezone_id="America/Sao_Paulo", locale="pt-BR", viewport={"width": cls.WIDTH, "height": cls.HEIGHT})
         cls.ctx.set_default_timeout(8000)  # um clique ou uma leitura que não acha o que procura desiste em 8 s, não nos 30 s do Playwright
         cls.pg = cls.ctx.new_page()
-        cls.erros = []
-        cls.pg.on("pageerror", lambda e: cls.erros.append(str(e)))
+        cls.errors = []
+        cls.pg.on("pageerror", lambda e: cls.errors.append(str(e)))
         cls.pg.clock.set_fixed_time("2026-11-02T10:00:00-03:00")
         cls.pg.add_init_script("window.GERENCIA_DEMO = true; window.GERENCIA_TESTE = true;")
         cls.pg.goto(INDEX)
@@ -202,125 +202,125 @@ class Tela(unittest.TestCase):
         cls.pw.stop()
 
     def tearDown(self):
-        erros, self.erros[:] = list(self.erros), []
-        self.assertEqual(erros, [], "nenhum erro na página")
+        errors, self.errors[:] = list(self.errors), []
+        self.assertEqual(errors, [], "nenhum erro na página")
 
     # ---- funções do app
     def js(self, expr, arg=None):
         """Roda uma expressão com T (as funções do app) e a (o argumento); devolve o resultado (espera Promises)."""
-        return espacos(self._cru(expr, arg))
+        return spaces(self._raw(expr, arg))
 
-    def _cru(self, expr, arg=None):
+    def _raw(self, expr, arg=None):
         return self.pg.evaluate(f"async (a) => {{ if (!window.__T) {{ {AS_TEXT}; }} const T = window.__T; return ({expr}); }}", arg)
 
-    def usar(self, d):
+    def use(self, d):
         """Só troca os dados (para testar cálculos; não salva nem redesenha)."""
-        self.js("(T.S.d = T.normalizar(a), T.S.bens = null, T.S.oculto = false, true)", d)
+        self.js("(T.S.d = T.normalize(a), T.S.bens = null, T.S.oculto = false, true)", d)
 
     # ---- a tela
-    def abrir(self, d=None, ui=None, bens=None, promos=None):
+    def open_(self, d=None, ui=None, assets=None, promos=None):
         """Abre o app com estes dados (gravados na prévia, como se viessem do servidor), na tela Início, sem janelas.
         promos: o que /api/promocoes devolve (sem ele, nenhuma promoção de assinatura)."""
-        self.pg.evaluate(_ABRIR, {"d": d if d is not None else base(), "ui": ui or {}, "bens": bens, "promos": promos})
-        self.esperar()
+        self.pg.evaluate(_OPEN, {"d": d if d is not None else base(), "ui": ui or {}, "bens": assets, "promos": promos})
+        self.wait()
 
-    def esperar(self):
+    def wait(self):
         """Espera o que foi salvo voltar e a tela se redesenhar."""
-        self.pg.evaluate("() => window.GERENCIA_TESTE.fila")
+        self.pg.evaluate("() => window.GERENCIA_TESTE.queue")
         self.pg.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
 
-    def ir(self, aba):
+    def go_to(self, tab):
         """Vai para uma aba: inicio, caixa, investimentos ou mais (o menu)."""
-        self.pg.click(f'#nav [data-a="tab"][data-v="{aba}"]')
-        self.esperar()
+        self.pg.click(f'#nav [data-a="tab"][data-v="{tab}"]')
+        self.wait()
 
-    def ir_mais(self, tela, aba=None):
+    def go_to_more(self, screen, tab=None):
         """Pelo menu de Mais, abre uma tela (bancos, caixa, invest ou config) e, em Configurações, uma aba
         (integracoes, dados, aparencia ou opcoes), como a pessoa faz."""
-        self.ir("mais")
-        self.pg.click(f'#app .menu-row[data-v="{tela}"]')
-        self.esperar()
-        if aba:
-            self.pg.click(f'#app .mais-abas [data-a="mais-aba"][data-v="{aba}"]')
-            self.esperar()
+        self.go_to("mais")
+        self.pg.click(f'#app .menu-row[data-v="{screen}"]')
+        self.wait()
+        if tab:
+            self.pg.click(f'#app .mais-abas [data-a="mais-aba"][data-v="{tab}"]')
+            self.wait()
 
-    def clicar(self, sel, n=0):
+    def click(self, sel, n=0):
         self.pg.locator(sel).nth(n).click()
-        self.esperar()
+        self.wait()
 
-    def abrir_descontos(self):
+    def open_discounts(self):
         """Abre o Descontos na fonte do recebimento (um campo que fecha pelo título; vazio, começa fechado; Só na categoria Salário, que este passo
         escolhe quando o campo ainda não está lá)."""
-        if not self.conta('#folhas .desc-sec'):
-            self.clicar('#folhas [data-a="lf-set"][data-k="categoria"][data-v="c-salario"]')
-        if self.conta('#folhas .desc-sec.shut'):
-            self.clicar('#folhas .desc-sec.shut > .lbl')
+        if not self.account('#folhas .desc-sec'):
+            self.click('#folhas [data-a="lf-set"][data-k="categoria"][data-v="c-salario"]')
+        if self.account('#folhas .desc-sec.shut'):
+            self.click('#folhas .desc-sec.shut > .lbl')
 
-    def digitar(self, sel, texto):
+    def type_in(self, sel, text):
         """Clica no campo, apaga e digita (nos campos de dinheiro, os números entram como centavos: 5990 = 59,90)."""
         el = self.pg.locator(sel).first
         el.click()
         el.press("Control+a")
         el.press("Backspace")
-        if texto:
-            self.pg.keyboard.type(str(texto))
-        self.esperar()
+        if text:
+            self.pg.keyboard.type(str(text))
+        self.wait()
 
-    def preencher(self, sel, texto):
+    def fill_in(self, sel, text):
         if self.pg.locator(sel).first.evaluate("e => e.hasAttribute('data-dcv')"):
-            self.escolher_data(sel, texto)
+            self.choose_date(sel, text)
             return
-        self.pg.fill(sel, str(texto))
+        self.pg.fill(sel, str(text))
         self.pg.locator(sel).first.dispatch_event("input")
-        self.esperar()
+        self.wait()
 
-    def escolher_data(self, sel, iso):
+    def choose_date(self, sel, iso):
         """Uma data no campo de data (os atalhos e o Outra data): pela escolha do campo, como um toque num dia do mês
         (os testes das datas, em test_screen_dates.py, tocam nos botões de verdade)."""
-        self.pg.locator(sel).first.evaluate("(e, v) => window.GERENCIA_TESTE.dcEscolher(e.id, v)", str(iso))
-        self.esperar()
+        self.pg.locator(sel).first.evaluate("(e, v) => window.GERENCIA_TESTE.dcChoose(e.id, v)", str(iso))
+        self.wait()
 
-    def texto(self, sel):
+    def text(self, sel):
         loc = self.pg.locator(sel)
-        return espacos(loc.first.inner_text()) if loc.count() else None
+        return spaces(loc.first.inner_text()) if loc.count() else None
 
     def markup_of(self, sel):
         """O que há dentro do primeiro que casa, em HTML, sem os comentários que o Lit deixa."""
         return re.sub(r"<!--.*?-->", "", self.pg.locator(sel).first.inner_html(), flags=re.S)
 
-    def textos(self, sel):
-        return espacos(self.pg.locator(sel).all_inner_texts())
+    def texts(self, sel):
+        return spaces(self.pg.locator(sel).all_inner_texts())
 
-    def conta(self, sel):
+    def account(self, sel):
         return self.pg.locator(sel).count()
 
-    def tela(self):
+    def screen(self):
         """O texto da tela principal (sem as janelas)."""
-        return espacos(self.pg.inner_text("#app"))
+        return spaces(self.pg.inner_text("#app"))
 
-    def folha(self):
+    def sheet(self):
         """Título da janela de cima, ou None (sem janela aberta, mesmo que a animação de fechar ainda esteja na tela)."""
-        return self.js("T.FOLHA ? document.querySelector('#folhas .folha-cab h2').innerText : null")
+        return self.js("T.TOP_SHEET ? document.querySelector('#folhas .folha-cab h2').innerText : null")
 
-    def folha_texto(self):
+    def sheet_text(self):
         """O texto da janela de cima ('' sem janela)."""
-        return self.js("T.FOLHA ? document.querySelector('#folhas .folha').innerText : ''")
+        return self.js("T.TOP_SHEET ? document.querySelector('#folhas .folha').innerText : ''")
 
-    def niveis(self):
+    def levels_list(self):
         """Quantas janelas abertas (a de cima e as de baixo dela)."""
-        return self.js("T.FOLHA ? T.PILHA.length + 1 : 0")
+        return self.js("T.TOP_SHEET ? T.STACK.length + 1 : 0")
 
-    def voltar(self):
+    def go_back(self):
         """O Voltar do celular."""
         self.pg.go_back()
         self.pg.wait_for_timeout(50)
-        self.esperar()
+        self.wait()
 
-    def dados(self):
+    def data(self):
         """Os dados como estão salvos agora (cópia, com cada texto como foi guardado)."""
-        return self._cru("JSON.parse(JSON.stringify(T.S.d))")
+        return self._raw("JSON.parse(JSON.stringify(T.S.d))")
 
-    def aviso(self):
+    def notice(self):
         """O aviso que está na tela (embaixo, some sozinho), ou None."""
         return self.js("(e => e && e.classList.contains('on') ? (e.querySelector('.toast-t') || e).textContent : null)(document.getElementById('toast'))")
 

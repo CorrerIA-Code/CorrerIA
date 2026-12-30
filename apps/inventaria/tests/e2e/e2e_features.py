@@ -28,8 +28,8 @@ async def body(r, p):
     await btn.click()
     await pg.wait_for_selector("dialog.sheet .rec-list li", timeout=8000)
     r.eq(await sec.locator(".inews-h").count(), 1, "o título não repete")
-    itens = [t.split("\n")[0] for t in await pg.locator("dialog.sheet .rec-list li").all_inner_texts()]
-    r.eq(itens, ["Wi-Fi", "Modo econômico", "Timer"], "os recursos que a IA disse")
+    items = [t.split("\n")[0] for t in await pg.locator("dialog.sheet .rec-list li").all_inner_texts()]
+    r.eq(items, ["Wi-Fi", "Modo econômico", "Timer"], "os recursos que a IA disse")
     r.eq([await pg.locator("dialog.sheet .man-fontes-h").inner_text(), [t.strip() for t in await pg.locator("dialog.sheet .man-fontes a").all_inner_texts()]], ["Fonte", ["exemplo.com.br"]],
          "1.216.0: a fonte embaixo, na lista, como em toda pesquisa")
     r.eq((await pg.locator('dialog.sheet [data-act="item-rec"]').inner_text()).strip(), "Buscar de novo", "e Buscar de novo")
@@ -76,20 +76,20 @@ async def body(r, p):
     r.eq(await pg.locator('#p-news-rec .btn').count(), 0, "sem botão na lista: a busca fica em Buscar recursos")
     await r.shot(pg, "eletronicos")
     # A busca do cartão saiu; o Procurar do alto das Pesquisas da IA acha os eletrônicos
-    busca = "#busca-pesq"
+    search = "#busca-pesq"
     r.api("POST", "api/items", {"room": "sala", "name": "Caixa de som Bluetooth", "cat": "eletronicos", "value": 120})
     await r.open(pg, "#/pesquisas/recursos", "#p-news-rec")
     await pg.wait_for_selector("#p-news-rec .nlist .nrow", timeout=8000)
     r.eq(await pg.locator("#p-news-rec [data-busca-de]").count(), 0, "sem a busca dentro do cartão")
-    await pg.fill(busca, "smart tv")
+    await pg.fill(search, "smart tv")
     await pg.wait_for_selector("#pp.pesq-tudo #p-news-rec .nlist", timeout=8000)
     r.eq(await pg.evaluate("[...document.querySelectorAll('#p-news-rec .nlist > li:not([hidden]) .nb b')].map(b => b.textContent)"), [tv[0]], "pelo nome")
-    sala = await pg.evaluate("[...document.querySelectorAll('#p-news-rec .nlist > li')].filter(li => /Sala/.test(li.dataset.busca)).length")
-    await pg.fill(busca, "sala")
-    r.eq(await pg.locator("#p-news-rec .nlist > li:not([hidden])").count(), sala, "pelo cômodo")
-    await pg.fill(busca, "zzz")
+    living_room = await pg.evaluate("[...document.querySelectorAll('#p-news-rec .nlist > li')].filter(li => /Sala/.test(li.dataset.busca)).length")
+    await pg.fill(search, "sala")
+    r.eq(await pg.locator("#p-news-rec .nlist > li:not([hidden])").count(), living_room, "pelo cômodo")
+    await pg.fill(search, "zzz")
     r.check(await pg.locator('[data-busca-nada="pesq"]').is_visible(), "nada: o aviso")
-    await pg.fill(busca, "")
+    await pg.fill(search, "")
     await pg.wait_for_selector("#p-rec", timeout=8000)
     # Buscar recursos › Vários de uma vez, o Todos e o Os que faltam, do mesmo tamanho, lado a lado (o Escolher quais saiu)
     bts = await pg.evaluate("""[...document.querySelectorAll('#p-rec .oa .btn')].map((b) => { const q = b.getBoundingClientRect();
@@ -99,32 +99,32 @@ async def body(r, p):
     # Os dois de contorno, na cor normal
     r.eq([x[5] for x in bts], [False, False], "o Todos e o Os que faltam de contorno, sem o verde")
     r.eq(await pg.locator("#p-rec [data-act='rec-escolher']").count(), 0, "sem o Escolher quais")
-    FALTAM, TODOS = '#p-rec [data-act="news-all"][data-so="recursos"]:not([data-todos])', '#p-rec [data-act="news-all"][data-so="recursos"][data-todos]'
+    STILL_MISSING, ALL = '#p-rec [data-act="news-all"][data-so="recursos"]:not([data-todos])', '#p-rec [data-act="news-all"][data-so="recursos"][data-todos]'
     # Os que faltam (Só eletrônicos): os recursos dos que ainda não têm; o Conferido das novidades fica
-    corpos = []
-    pg.on("request", lambda q: corpos.append(q.post_data) if q.url.endswith("/api/news/all") else None)
-    await pg.click(FALTAM)
+    bodies = []
+    pg.on("request", lambda q: bodies.append(q.post_data) if q.url.endswith("/api/news/all") else None)
+    await pg.click(STILL_MISSING)
     await pg.wait_for_selector('#p-rec [data-act="news-cancel"]', timeout=6000)
-    r.check(await pg.is_disabled(FALTAM) and await pg.is_disabled(TODOS), "buscando, o Todos e o Os que faltam ficam inativos")
+    r.check(await pg.is_disabled(STILL_MISSING) and await pg.is_disabled(ALL), "buscando, o Todos e o Os que faltam ficam inativos")
     await pg.locator(".toast", has_text="Recursos de").wait_for(timeout=20000)
     await pg.wait_for_timeout(400)
-    r.eq(corpos, ['{"so":"recursos"}'], "Os que faltam: pede só os recursos")
-    r.check(not await pg.is_disabled(FALTAM) and not await pg.is_disabled(TODOS), "acabada a busca, os dois voltam")
+    r.eq(bodies, ['{"so":"recursos"}'], "Os que faltam: pede só os recursos")
+    r.check(not await pg.is_disabled(STILL_MISSING) and not await pg.is_disabled(ALL), "acabada a busca, os dois voltam")
     rows = await pg.evaluate(ROWS)
     r.check(all(" recursos · hoje" in x[1] and x[2] == ["3"] for x in rows), f"Os que faltam: cada eletrônico com os recursos ({rows[:2]})")
     r.eq(r.api("GET", "api/news")["ultima"], None, "e não conta como conferência das novidades")
-    await pg.click(FALTAM)
+    await pg.click(STILL_MISSING)
     await pg.locator(".toast", has_text="Todos os eletrônicos já têm os recursos").wait_for(timeout=10000)
     r.check(True, "de novo: nada a buscar")
     # o Todos: busca de novo todos os eletrônicos, também os que já têm (os ids de todos, um por linha da lista)
-    corpos.clear()
-    await pg.click(TODOS)
+    bodies.clear()
+    await pg.click(ALL)
     await pg.wait_for_selector('#p-rec [data-act="news-cancel"]', timeout=6000)
-    r.check(await pg.is_disabled(FALTAM) and await pg.is_disabled(TODOS), "no Todos também")
+    r.check(await pg.is_disabled(STILL_MISSING) and await pg.is_disabled(ALL), "no Todos também")
     await pg.wait_for_selector('#p-rec [data-act="news-cancel"]', state="detached", timeout=30000)
-    pedido = json.loads(corpos[0]) if len(corpos) == 1 else {}
-    r.eq((pedido.get("so"), len(pedido.get("itens") or []), "todos" in pedido), ("recursos", len(rows), False),
-         f"Todos: manda os ids de todos os eletrônicos ({corpos})")
+    request = json.loads(bodies[0]) if len(bodies) == 1 else {}
+    r.eq((request.get("so"), len(request.get("itens") or []), "todos" in request), ("recursos", len(rows), False),
+         f"Todos: manda os ids de todos os eletrônicos ({bodies})")
     r.eq((await pg.locator("#toasts .tmsg").last.inner_text()).strip(), f"Recursos de {len(rows)} eletrônicos.", "e busca de novo todos, mesmo os que já tinham")
     await r.shot(pg, "buscar-recursos")
     # um toque abre os recursos, guardados, com Buscar de novo, Apagar e Ver item
@@ -135,18 +135,18 @@ async def body(r, p):
     r.eq([t.strip() for t in await pg.locator("dialog.modal .dlg-f .btn:visible").all_inner_texts()], ["Buscar de novo", "Apagar", "Ver item"], "Buscar de novo, Apagar e Ver item")
     await r.shot(pg, "eletronicos-janela")
     # Apagar, com a confirmação; a lista diz Ainda não buscado
-    nome = (await pg.text_content("dialog.modal .news-of")).strip()
+    name = (await pg.text_content("dialog.modal .news-of")).strip()
     await pg.click("dialog.modal [data-apagar]")
     await pg.locator("dialog[open] [data-r=\"1\"]").last.click()
     await pg.locator(".toast", has_text="Recursos apagados").wait_for(timeout=6000)
     r.check("Recursos apagados" in await pg.text_content("dialog.modal [data-slot=rec]") and await pg.locator("dialog.modal [data-apagar]").is_hidden(), "a janela diz que apagou")
     await pg.wait_for_timeout(500)
-    r.check(any(x[0] == nome and x[1].endswith("Ainda não buscado") for x in await pg.evaluate(ROWS)), "e a lista também")
+    r.check(any(x[0] == name and x[1].endswith("Ainda não buscado") for x in await pg.evaluate(ROWS)), "e a lista também")
     # O X da janela dos recursos fecha
     await pg.click("dialog.modal .dlg-h [data-x]")
     await pg.wait_for_timeout(300)
     r.eq(await pg.locator("dialog[open] [data-slot=rec]").count(), 0, "o X da janela dos recursos fecha")
-    await pg.locator("#p-news-rec .nrow", has_text=nome).first.click()
+    await pg.locator("#p-news-rec .nrow", has_text=name).first.click()
     await pg.wait_for_selector("dialog.modal [data-slot=rec]", timeout=6000)
     await pg.click("dialog.modal [data-item]")
     await pg.wait_for_selector("dialog.sheet .ihead", timeout=6000)

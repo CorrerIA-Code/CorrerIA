@@ -3,56 +3,56 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { text, click, labels } from "./_lit.mjs";
-import { com } from "./_screen.mjs";
+import { with_ } from "./_screen.mjs";
 
-const { LembrarMixin } = await import("../frontend/src/components/remind.js");
+const { RememberMixin } = await import("../frontend/src/components/remind.js");
 const { keyOf } = await import("../frontend/src/helpers/util.js");
 const ANA = { id: "person.ana", name: "Ana", phone: true, me: true };
 const BETO = { id: "person.beto", name: "Beto", phone: true };
-const LIXO = { uid: "u1", summary: "Tirar o lixo", status: "needs_action" };
+const GARBAGE = { uid: "u1", summary: "Tirar o lixo", status: "needs_action" };
 
-class Tela extends com(LembrarMixin) {
-  constructor(resposta, gente = [ANA, BETO]) {
-    super({ "resolvia/lembrar": resposta });
-    this.gente = gente;
+class Screen extends with_(RememberMixin) {
+  constructor(response, folks = [ANA, BETO]) {
+    super({ "resolvia/lembrar": response });
+    this.gente = folks;
     this.leituras = 0;
     this._prefsRemote = true;
-    this._form = { mode: "edit", listId: "todo.casa", key: keyOf(LIXO) };
+    this._form = { mode: "edit", listId: "todo.casa", key: keyOf(GARBAGE) };
     this._openSubSheet = (n, f) => this._openSheet(n, f);
-    this._fechar = () => this._closeSheet();
+    this._requestClose = () => this._closeSheet();
   }
   _list(id) {
-    return id === "todo.casa" ? { id, items: [LIXO, { ...LIXO, uid: "u2", summary: "Varrer", status: "completed" }] } : null;
+    return id === "todo.casa" ? { id, items: [GARBAGE, { ...GARBAGE, uid: "u2", summary: "Varrer", status: "completed" }] } : null;
   }
   _loadAlertPeople() {
     this.leituras++;
     this._alertPeople = this.gente;
   }
-  _pessoaCor() {
+  _personColor() {
     return "";
   }
   get botao() {
-    return labels(this._botaoLembrar(this._form));
+    return labels(this._rememberButton(this._form));
   }
 }
 /** Com a janela aberta pelo botão do item. */
-const aberta = (...a) => {
-  const t = new Tela(...a);
-  click(t._botaoLembrar(t._form), "Lembrar alguém");
+const opened = (...a) => {
+  const t = new Screen(...a);
+  click(t._rememberButton(t._form), "Lembrar alguém");
   return t;
 };
 
 describe("o botão, na janela do item", () => {
   it("só num item que ainda falta, e com o servidor do app", () => {
-    const t = new Tela();
+    const t = new Screen();
     assert.deepEqual(t.botao, ["Lembrar alguém"]);
     t._form = { ...t._form, key: keyOf({ uid: "u2", summary: "Varrer" }) };
     assert.deepEqual(t.botao, [], "o já feito");
-    t._abreLembrar();
+    t._openRemember();
     assert.deepEqual(t.sheets, [], "concluído em outro aparelho com a janela aberta: não abre");
     t._form = { mode: "add", listId: "todo.casa" };
     assert.deepEqual(t.botao, [], "um item novo");
-    t._form = { mode: "edit", listId: "todo.casa", key: keyOf(LIXO) };
+    t._form = { mode: "edit", listId: "todo.casa", key: keyOf(GARBAGE) };
     t._prefsRemote = false;
     assert.deepEqual(t.botao, []);
   });
@@ -60,46 +60,46 @@ describe("o botão, na janela do item", () => {
 
 describe("a janela", () => {
   it("cada pessoa com celular; um toque manda e fecha", async () => {
-    const t = aberta({});
-    assert.match(text(t._renderLembrar()), /^Lembrar alguém Tirar o lixo A Ana B Beto$/);
-    await click(t._renderLembrar(), "B Beto");
+    const t = opened({});
+    assert.match(text(t._renderRemember()), /^Lembrar alguém Tirar o lixo A Ana B Beto$/);
+    await click(t._renderRemember(), "B Beto");
     assert.deepEqual(t.pedidos, [["resolvia/lembrar", { entity_id: "todo.casa", uid: "u1", para: "person.beto" }]]);
     assert.deepEqual([t.toasts, t._sheet], [["O lembrete foi para o celular de Beto."], null]);
-    const eu = aberta({});
-    await click(eu._renderLembrar(), "A Ana");
-    assert.deepEqual(eu.toasts, ["O lembrete foi para o seu celular."]);
+    const me = opened({});
+    await click(me._renderRemember(), "A Ana");
+    assert.deepEqual(me.toasts, ["O lembrete foi para o seu celular."]);
   });
 
   it("dois toques seguidos mandam um só", async () => {
-    const t = aberta({});
-    const vai = t._lembra(BETO);
-    await t._lembra(ANA);
-    await vai;
+    const t = opened({});
+    const goes = t._remember(BETO);
+    await t._remember(ANA);
+    await goes;
     assert.equal(t.pedidos.length, 1);
   });
 
   it("não foi: o porquê na própria janela, e dá para tentar de novo", async () => {
-    const t = aberta(new Error("Beto recebeu este lembrete às 10:05. Outro, só depois das 11:05."));
-    await click(t._renderLembrar(), "B Beto");
-    assert.match(text(t._renderLembrar()), /Outro, só depois das 11:05\.$/);
+    const t = opened(new Error("Beto recebeu este lembrete às 10:05. Outro, só depois das 11:05."));
+    await click(t._renderRemember(), "B Beto");
+    assert.match(text(t._renderRemember()), /Outro, só depois das 11:05\.$/);
     assert.deepEqual([t._sheet, t._form.indo, t.toasts], ["lembrar", "", []]);
-    const f = aberta(new Error("tarde"));
-    const vai = f._lembra(BETO);
+    const f = opened(new Error("tarde"));
+    const goes = f._remember(BETO);
     f._closeSheet();
     f._form = null;
-    await vai;
+    await goes;
     assert.equal(f._form, null, "fechada no meio, nada volta");
   });
 
   it("procurando; sem resposta, o Tentar de novo; quem não tem celular, e como ligar", () => {
-    const t = aberta({}, undefined);
+    const t = opened({}, undefined);
     t._alertPeople = undefined;
-    assert.match(text(t._renderLembrar()), /Procurando as pessoas da casa…$/);
+    assert.match(text(t._renderRemember()), /Procurando as pessoas da casa…$/);
     t._alertPeople = null;
-    click(t._renderLembrar(), "Tentar de novo");
+    click(t._renderRemember(), "Tentar de novo");
     assert.equal(t.leituras, 2);
-    const s = aberta({}, [ANA, { ...BETO, phone: false }]);
-    assert.match(text(s._renderLembrar()), /Sem celular para Beto: ligue o celular à pessoa no Home Assistant\.$/);
-    assert.doesNotMatch(text(s._renderLembrar()), /B Beto/);
+    const s = opened({}, [ANA, { ...BETO, phone: false }]);
+    assert.match(text(s._renderRemember()), /Sem celular para Beto: ligue o celular à pessoa no Home Assistant\.$/);
+    assert.doesNotMatch(text(s._renderRemember()), /B Beto/);
   });
 });

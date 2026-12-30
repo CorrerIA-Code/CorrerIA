@@ -38,7 +38,7 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
 
   _go(path, replace = false, extra = null) {
     if (this._sheet) this._closeSheet(true);
-    this._buscaSaiu(); // A busca é da tela de onde se saiu
+    this._searchLeft(); // A busca é da tela de onde se saiu
     // leaving a screen while selecting: the new screen takes the place of the entry of the selection
     if (history.state && history.state.rvSel && !this._sheet) {
       this._sel = null;
@@ -132,17 +132,17 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
   }
 
   /** A busca nas Configurações esconde os cartões que não casam (e diz quando nenhum casou). */
-  _buscaConfig() {
-    const raiz = this.renderRoot && this.renderRoot.querySelector(".config-page .config-tudo");
-    const nada = this.renderRoot && this.renderRoot.querySelector("#config-nada");
+  _searchConfig() {
+    const root = this.renderRoot && this.renderRoot.querySelector(".config-page .config-tudo");
+    const nothingVal = this.renderRoot && this.renderRoot.querySelector("#config-nada");
     // sem nada escrito não há a caixa dos resultados: a frase do que não achou sai junto
-    const algum = !raiz || this._buscaCartoes(raiz, "config");
-    if (nada) nada.hidden = algum || !this._buscando("config");
+    const someOne = !root || this._searchCards(root, "config");
+    if (nothingVal) nothingVal.hidden = someOne || !this._searching("config");
   }
 
   _onPopState() {
-    if (this._fotoPop()) return; // A foto grande tem a entrada dela: o Voltar fecha só ela
-    this._sobra = false; // A entrada que sobrou da câmera saiu (o Voltar na escolha da foto)
+    if (this._photoPop()) return; // A foto grande tem a entrada dela: o Voltar fecha só ela
+    this._leftover = false; // A entrada que sobrou da câmera saiu (o Voltar na escolha da foto)
     // o PADROES.md: a gravação e o menu do clipe (ou as perguntas prontas) da Conversa têm a entrada deles (_overSync); o Voltar que a tira só para
     // a gravação ou fecha o menu, e a janela continua aberta
     if (this._overPop) {
@@ -150,8 +150,8 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
       return;
     }
     // Saiu a entrada do passo do Ler com IA (o Colar mensagem, as fotos): volta para as opções
-    if (this._passo && !(history.state && history.state.rvStep)) {
-      this._passo = false;
+    if (this._step && !(history.state && history.state.rvStep)) {
+      this._step = false;
       if (this._sheet === "import" && history.state && history.state.rvSheet && !this._cam) {
         this._stopVoice();
         this._importToken = 0;
@@ -160,29 +160,29 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
       }
     }
     if (this._sheet && history.state && history.state.rvSheet && !history.state.rvOver && !this._cam && this._overWant()) {
-      const voz = !!this._rec;
-      if (voz) this._stopVoice();
+      const speechVoice = !!this._rec;
+      if (speechVoice) this._stopVoice();
       if (this._chatRec) this._chatMicCancel();
       chatFresh();
-      if (voz && this._form && this._form.step === "voice") this._setForm({ rec: "off" });
+      if (speechVoice && this._form && this._form.step === "voice") this._setForm({ rec: "off" });
       this.requestUpdate();
       return;
     }
     // A janela aberta de dentro de outra (_openSubSheet) volta para ela
     if (this._parentSheet && !(history.state && history.state.rvSub) && !this._cam) {
-      const pai = this._parentSheet;
+      const parent = this._parentSheet;
       this._parentSheet = null;
       if (this._sheet && history.state && history.state.rvSheet) {
         this._stopVoice();
-        this._sheet = pai.sheet;
-        this._form = pai.form;
-        this._guarda = pai.guarda;
-        this._sair = false;
+        this._sheet = parent.sheet;
+        this._form = parent.form;
+        this._stores = parent.guarda;
+        this._leaving = false;
         return;
       }
     }
     // O Voltar numa janela com mudança
-    if (this._sheet && (this._guardaPula || !(history.state && history.state.rvSheet)) && !this._cam && this._guardaPop()) return;
+    if (this._sheet && (this._guardaPula || !(history.state && history.state.rvSheet)) && !this._cam && this._storesPop()) return;
     if (this._selPopAfter && !(history.state && history.state.rvSheet)) {
       this._selPopAfter = false;
       if (this._sheet) {
@@ -221,43 +221,43 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
     this._stopVoice();
     this._chatStop();
     const sub = !!this._parentSheet && !!(history.state && history.state.rvSub);
-    const passo = !!(history.state && history.state.rvStep);
-    const sobra = this._sobra && !passo && !sub;
-    this._sobra = false;
+    const step = !!(history.state && history.state.rvStep);
+    const leftover = this._leftover && !step && !sub;
+    this._leftover = false;
     this._parentSheet = null;
-    this._passo = false;
+    this._step = false;
     this._sheet = null;
     this._form = null;
     if (history.state && history.state.rvSheet) {
       if (silent) history.replaceState({ ...history.state, rvSheet: false, rvSub: false, rvStep: false, rvOver: false }, "");
-      else history.go(-((sub ? 2 : 1) + (passo || sobra ? 1 : 0) + (history.state.rvOver ? 1 : 0))); // the entry of the microphone or of the clip goes too
+      else history.go(-((sub ? 2 : 1) + (step || leftover ? 1 : 0) + (history.state.rvOver ? 1 : 0))); // the entry of the microphone or of the clip goes too
     }
   }
 
   /** As fotos e a câmera do Novo item: o Ler com IA abre por cima dele (o Voltar volta); fora dele, o de sempre. */
-  _importDaqui(troca = false) {
+  _importFromHere(swap = false) {
     const f = this._form;
-    if (this._sheet === "item" && f && f.mode === "add") return this._openImport(f.target, "pick", true, troca);
+    if (this._sheet === "item" && f && f.mode === "add") return this._openImport(f.target, "pick", true, swap);
     return this._openImport(null, "pick");
   }
 
   /** O X, o Cancelar, o toque fora e o Esc: numa janela aberta de dentro de outra, volta para ela; senão, o de sempre. */
-  _fechar() {
-    if (this._sheet === "crono") return this._cronoFechar(); // A janela da CronologIA fecha por ela
-    if (this._parentSheet && history.state && history.state.rvSub && !this._mudou()) {
-      const pai = this._parentSheet;
+  _requestClose() {
+    if (this._sheet === "crono") return this._chronoClose(); // A janela da CronologIA fecha por ela
+    if (this._parentSheet && history.state && history.state.rvSub && !this._hasChanged()) {
+      const parent = this._parentSheet;
       const over = !!history.state.rvOver;
       this._stopVoice();
       this._chatStop();
       this._parentSheet = null;
-      this._sheet = pai.sheet;
-      this._form = pai.form;
-      this._guarda = pai.guarda;
+      this._sheet = parent.sheet;
+      this._form = parent.form;
+      this._stores = parent.guarda;
       if (over) this._overPop = true; // o popstate do go(-2) não fecha mais nada
       history.go(over ? -2 : -1);
       return;
     }
-    return super._fechar();
+    return super._requestClose();
   }
 
   _goAiSettings() {
@@ -286,13 +286,13 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
   }
 
   /** As telas do Mais e as abas das Configurações pelo nome, para o open-path.js. */
-  _mapaTelas() {
+  _screenMap() {
     return {
-      telas: this._moreRows().map(([path, , nome]) => [path, nome]),
+      telas: this._moreRows().map(([path, , name]) => [path, name]),
       abas: this._configTabs(),
       config: "/config",
-      abre: async (tela, aba) => {
-        this._go(aba ? this._configPath(aba) : tela);
+      abre: async (screen, tab) => {
+        this._go(tab ? this._configPath(tab) : screen);
         await this.updateComplete;
       },
       raiz: () => this.renderRoot,
@@ -309,7 +309,7 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
       ["/listas", "list-checks", "Listas", "Nome, cor, ícone e quais aparecem."],
       ["/graficos", "chart-column", "Gráficos", this._chartsLine()],
       ["/relatorio", "clipboard-list", "Relatório", "O que falta fazer, para imprimir ou salvar em PDF."],
-      ...(this._consertosOn() ? [["/consertos", "wrench", "Consertos", "Quem consertou, quanto cobrou e até quando vai a garantia."]] : []),
+      ...(this._repairsOn() ? [["/consertos", "wrench", "Consertos", "Quem consertou, quanto cobrou e até quando vai a garantia."]] : []),
       ["/config", "settings-2", "Configurações", cfg[0].toUpperCase() + cfg.slice(1)],
       ["/sobre", "info", "Sobre", "CorrerIA Code, os módulos e o GitHub."],
     ];

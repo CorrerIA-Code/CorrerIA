@@ -40,7 +40,7 @@ class Panel extends hostOf(ChatMixin) {
   _scoreOn() {
     return !!this.o.scoreOn;
   }
-  _todos() {
+  _all() {
     return { items: this.o.todos };
   }
   _away() {
@@ -160,14 +160,14 @@ describe("chat context: the same as the screen", () => {
   });
 
   it("the pending tasks of the ResolvIA, also without a deadline, with how many there are", () => {
-    const todos = [
+    const allItems = [
       { summary: "Pagar o IPVA", listName: "Casa", due: "2026-11-20T00:00", overdue: false },
       { summary: "Lavar o carro", listName: "Casa" },
       { summary: "Sem data", listName: "Casa", due: "2026-11-25", undated: true },
       { summary: "Feita", done: true },
       ...Array.from({ length: 70 }, (_, i) => ({ summary: `Tarefa ${i}` })),
     ];
-    const c = new Panel({ todos })._chatContext();
+    const c = new Panel({ todos: allItems })._chatContext();
     assert.deepEqual(c.tarefas.slice(0, 3), [
       { nome: "Pagar o IPVA", lista: "Casa", prazo: "2026-11-20", atrasada: false },
       { nome: "Lavar o carro", lista: "Casa", prazo: null, atrasada: false },
@@ -359,24 +359,24 @@ describe("chat: the button, the window and what is kept", () => {
     const p = ready();
     const added = [];
     p._chatAddFiles = (l) => added.push(l.map((f) => f.name));
-    const ouvidos = [];
+    const heard = [];
     const add = globalThis.document.addEventListener;
-    globalThis.document.addEventListener = (tipo, fn) => ouvidos.push([tipo, fn]);
+    globalThis.document.addEventListener = (kind, fn) => heard.push([kind, fn]);
     try {
       p._openChat();
       p._openChat();
     } finally {
       globalThis.document.addEventListener = add;
     }
-    assert.deepEqual(ouvidos.map((o) => o[0]), ["paste", "keydown"], "one of each, once");
+    assert.deepEqual(heard.map((o) => o[0]), ["paste", "keydown"], "one of each, once");
     // o F3 de novo fecha a Conversa, pelo mesmo _closeSheet do X
-    let fechou = 0;
-    const fechar = p._closeSheet;
-    p._closeSheet = () => fechou++;
+    let didClose = 0;
+    const close = p._closeSheet;
+    p._closeSheet = () => didClose++;
     const f3 = (o = {}) => { const e = { key: "F3", n: 0, preventDefault() { this.n++; }, stopPropagation() { this.n++; }, ...o }; p._f3(e); return e.n; };
     assert.deepEqual([{ key: "F2" }, { shiftKey: true }, { ctrlKey: true }, { altKey: true }, { metaKey: true }, { repeat: true }, { defaultPrevented: true }].map(f3), [0, 0, 0, 0, 0, 0, 0]);
-    assert.deepEqual([f3(), fechou], [2, 1], "open: closes, like its X");
-    p._closeSheet = fechar;
+    assert.deepEqual([f3(), didClose], [2, 1], "open: closes, like its X");
+    p._closeSheet = close;
     const ev = () => ({ clipboardData: { files: [{ name: "image.png", type: "image/png" }] }, preventDefault() {} });
     p._colar(ev());
     assert.deepEqual(added, [["image.png"]]);
@@ -388,7 +388,7 @@ describe("chat: the button, the window and what is kept", () => {
     p._colar({ clipboardData: { files: [] }, preventDefault() {} });
     p._sheet = null;
     p._colar(ev());
-    assert.deepEqual([f3(), fechou], [0, 1], "closed: the F3 is the keyboard-keys.js's (it opens the Conversa)");
+    assert.deepEqual([f3(), didClose], [0, 1], "closed: the F3 is the keyboard-keys.js's (it opens the Conversa)");
     assert.equal(added.length, 1, "busy, listening, only a text or the Conversa closed: nothing");
   });
 
@@ -659,13 +659,13 @@ describe("chat: every case of what goes to the AI", () => {
   });
 
   it("with files, by POST, the names in the conversation; failing, the files come back to send again", async () => {
-    const enviados = [];
-    const api = fakeApi({ chat: (b) => (enviados.push(b), Promise.reject(new Error(""))) });
+    const sent = [];
+    const api = fakeApi({ chat: (b) => (sent.push(b), Promise.reject(new Error(""))) });
     const p = new Panel({ api });
     p._setChat({ files: [{ nome: "conta.pdf", data: "AAA", mime: "application/pdf" }] });
     await p._chatSend("Quanto é?");
-    assert.deepEqual(enviados[0].files, [{ data: "AAA", mime: "application/pdf", nome: "conta.pdf" }]);
-    assert.deepEqual(enviados[0].messages.at(-1), { role: "user", text: "Quanto é?", anexos: ["conta.pdf"] });
+    assert.deepEqual(sent[0].files, [{ data: "AAA", mime: "application/pdf", nome: "conta.pdf" }]);
+    assert.deepEqual(sent[0].messages.at(-1), { role: "user", text: "Quanto é?", anexos: ["conta.pdf"] });
     const st = p._chatState();
     assert.equal(st.error, "A IA não respondeu. Tente de novo.");
     assert.equal(st.files.length, 1, "the file comes back");
@@ -674,7 +674,7 @@ describe("chat: every case of what goes to the AI", () => {
 });
 
 describe("what goes to the AI from a screen that has little", () => {
-  class Pouco extends hostOf(ChatMixin) {
+  class Little extends hostOf(ChatMixin) {
     constructor(o = {}) {
       super(fakeApi());
       this.o = o;
@@ -697,7 +697,7 @@ describe("what goes to the AI from a screen that has little", () => {
     }
   }
   it("no score, no tasks, no bills, no lists of the index: empty, not errors", () => {
-    const c = new Pouco()._chatContext();
+    const c = new Little()._chatContext();
     assert.deepEqual([c.agenda, c.rotinas, c.remedios, c.contas, c.manutencao, c.placar, c.recompensas, c.cadastros, c.pessoas, c.tarefas, c.eu, c.criar], [[], [], [], [], [], [], null, [], [], [], "", false]);
     assert.match(c.tela, /^Agora/);
   });
@@ -708,7 +708,7 @@ describe("what goes to the AI from a screen that has little", () => {
       catalog: [{ summary: "Sem tipo" }, { kind: "rotina", summary: "Cama", after: { n: 2, unit: "dias" }, period: "manha" }, { kind: "rotina", summary: "Pilates", rrule: "FREQ=WEEKLY", value: 10 }],
       people: [{ name: "Rex", pet: true }],
     };
-    const c = new Pouco({ ix, events: [{ summary: "", start: at(18, 10), end: at(18, 11), allDay: true, cal: "calendar.x", description: "a\n  b" }] })._chatContext();
+    const c = new Little({ ix, events: [{ summary: "", start: at(18, 10), end: at(18, 11), allDay: true, cal: "calendar.x", description: "a\n  b" }] })._chatContext();
     assert.deepEqual(c.rotinas[0], { id: "r", nome: "Louça", feito: true, pulada: true, periodo: "", hora: null, quem: "", pontos: 0, atrasada: false });
     assert.deepEqual(c.remedios[0], { id: "m", nome: "Lecitina", hora: null, quem: "", dose: "", estado: "" });
     assert.deepEqual(c.cadastros.map((x) => [x.tipo, x.quando, x.repete, x.valor]), [["", "", "uma vez", null], ["rotina", "Manhã", "volta 2 dias depois de feita", null], ["rotina", "", c.cadastros[2].repete, 10]]);

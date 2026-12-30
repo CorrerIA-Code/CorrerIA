@@ -63,20 +63,20 @@ describe("sensors: what they say", () => {
   });
   // SE-RE1: com o De quem é, de quem é cada tarefa e quantas atrasadas cada um tem (as das listas de todos, sem dono)
   it("2.164.0: De quem é on: quem in each task and por_pessoa in the late ones; off: neither", () => {
-    const donos = new Map([...LISTS].map(([id, l]) => [id, id === "todo.casa" ? { ...l, prefs: { owner: " Ana " } } : l]));
-    const s = sensorStates(donos, ITEMS, { now: NOW, ownersOn: true });
+    const owners = new Map([...LISTS].map(([id, l]) => [id, id === "todo.casa" ? { ...l, prefs: { owner: " Ana " } } : l]));
+    const s = sensorStates(owners, ITEMS, { now: NOW, ownersOn: true });
     assert.deepEqual(s["sensor.resolvia_atrasados"].attributes.tarefas, [{ tarefa: "Pagar a luz", lista: "Casa", prazo: "2026-11-04", quem: "Ana" }, { tarefa: "Pão", lista: "Mercado", prazo: "2026-11-05", quem: null }]);
     assert.deepEqual(s["sensor.resolvia_atrasados"].attributes.por_pessoa, { Ana: 1 });
     assert.deepEqual(s["sensor.resolvia_vence_hoje"].attributes.tarefas.map((t) => t.quem), ["Ana", "Ana"]);
-    const off = sensorStates(donos, ITEMS, { now: NOW });
+    const off = sensorStates(owners, ITEMS, { now: NOW });
     assert.equal(off["sensor.resolvia_atrasados"].attributes.por_pessoa, undefined);
     assert.ok(off["sensor.resolvia_atrasados"].attributes.tarefas.every((t) => !("quem" in t)));
   });
   // SE-RE2: as paradas há mais de 30 dias (as dos Gráficos), da mais velha; as escondidas e as feitas ficam de fora
   it("2.164.0: paradas: pending for more than 30 days, the oldest first, also with Controlar prazos off", () => {
-    const dias = (n) => NOW.getTime() - n * 86400000;
-    const idades = { "todo.casa": { "Pagar a luz": dias(31), Varrer: dias(45), "Sem prazo": dias(30), Feito: dias(90) }, "todo.mercado": { Leite: dias(200) }, "todo.escondida": { Escondido: dias(99) } };
-    const p = sensorStates(LISTS, ITEMS, { now: NOW, idades })["sensor.resolvia_paradas"];
+    const days = (n) => NOW.getTime() - n * 86400000;
+    const ages = { "todo.casa": { "Pagar a luz": days(31), Varrer: days(45), "Sem prazo": days(30), Feito: days(90) }, "todo.mercado": { Leite: days(200) }, "todo.escondida": { Escondido: days(99) } };
+    const p = sensorStates(LISTS, ITEMS, { now: NOW, idades: ages })["sensor.resolvia_paradas"];
     assert.equal(p.state, 3);
     assert.deepEqual(p.attributes.itens, [
       { tarefa: "Leite", lista: "Mercado", desde: "2026-04-20" },
@@ -84,7 +84,7 @@ describe("sensors: what they say", () => {
       { tarefa: "Pagar a luz", lista: "Casa", desde: "2026-10-06" },
     ]);
     assert.deepEqual([p.attributes.unit_of_measurement, p.attributes.friendly_name], ["tarefas", "ResolvIA: paradas"]);
-    assert.deepEqual(Object.keys(sensorStates(LISTS, ITEMS, { now: NOW, idades, dueOn: false })), ["sensor.resolvia_paradas", "binary_sensor.resolvia_compras"]);
+    assert.deepEqual(Object.keys(sensorStates(LISTS, ITEMS, { now: NOW, idades: ages, dueOn: false })), ["sensor.resolvia_paradas", "binary_sensor.resolvia_compras"]);
   });
   // Desligado, o sensor sai, não fica em 0
   it("Controlar prazos off: no sensor of deadlines (the shopping stays)", () => {

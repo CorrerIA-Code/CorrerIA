@@ -1,7 +1,7 @@
 """As linhas de produtos das marcas mais vendidas no Brasil, por fabricante: o que a pessoa digita para achar
 o produto ("Biscoito Passatempo", "Leite condensado Moça"). Usado por tools/common_items.py."""
 
-ALIMENTOS = {
+FOODS = {
     "Nestlé": """Leite condensado Moça | Leite condensado Moça lata | Leite condensado Moça caixinha | Moça Fiesta | Creme de leite Nestlé |
         Creme de leite Nestlé lata | Leite em pó Ninho | Leite em pó Ninho integral | Leite em pó Ninho Forti+ | Ninho Fases 1+ | Ninho Fases 3+ |
         Leite Ninho Zero Lactose | Leite Molico | Leite em pó Molico | Nescau | Achocolatado Nescau | Nescau 2.0 | Nescau Light | Nescau pronto para beber |
@@ -150,7 +150,7 @@ ALIMENTOS = {
         Margarina Sadia | Creme vegetal Becel | Margarina Deline | Deline | Margarina Soya | Margarina Mila | Margarina Coamo""",
 }
 
-CARNES_PAES_CONGELADOS = {
+MEATS_BREADS_FROZEN = {
     "BRF": """Sadia | Presunto Sadia | Mortadela Sadia | Salsicha Sadia | Linguiça Sadia | Linguiça toscana Sadia | Linguiça calabresa Sadia |
         Peito de peru Sadia | Salame Sadia | Bacon Sadia | Hambúrguer Sadia | Nuggets Sadia | Empanado Sadia | Steak Sadia | Lasanha Sadia |
         Pizza Sadia | Frango Sadia | Peito de frango Sadia | Coxinha da asa Sadia | Sassami Sadia | Chester Sadia | Peru Sadia | Lombo Sadia |
@@ -196,7 +196,7 @@ CARNES_PAES_CONGELADOS = {
         Peixe empanado Sadia | Camarão empanado Sadia | Waffle Forno de Minas | Gelo Polar | Gelo em cubo""",
 }
 
-BEBIDAS = {
+DRINKS = {
     "Coca-Cola": """Coca-Cola | Coca-Cola Zero | Coca-Cola sem açúcar | Coca-Cola lata | Coca-Cola 2 litros | Coca-Cola 600 ml | Coca-Cola Café |
         Refrigerante Coca-Cola | Fanta | Fanta Laranja | Fanta Uva | Fanta Guaraná | Fanta Maracujá | Fanta Zero | Sprite | Sprite Zero | Kuat |
         Guaraná Kuat | Schweppes | Água tônica Schweppes | Schweppes Citrus | Del Valle | Suco Del Valle | Del Valle Frut | Néctar Del Valle |
@@ -285,7 +285,7 @@ BEBIDAS = {
         Licor Stock | Licor de cacau Stock | Licor Bols | Bitter Campari | Underberg | Fernet Branca | Malibu""",
 }
 
-CASA = {
+HOME = {
     "Ypê": """Ypê | Detergente Ypê | Detergente Ypê neutro | Detergente Ypê limão | Detergente Ypê coco | Detergente Ypê clear | Lava-louças Ypê |
         Lava-louças Ypê Concentrado | Lava-roupas Ypê | Lava-roupas líquido Ypê | Lava-roupas Ypê Power Act | Ypê Power Act | Sabão em pó Tixan Ypê |
         Tixan Ypê | Tixan | Lava-roupas Tixan Ypê | Amaciante Ypê | Amaciante Ypê concentrado | Amaciante Ypê Essencial | Desinfetante Ypê |
@@ -335,7 +335,7 @@ CASA = {
         Fita adesiva Durex 3M | Durex 3M | Super Bonder | Cola Super Bonder | Cola Tenaz | Tenaz | Cola Pritt | Fita isolante 3M""",
 }
 
-HIGIENE = {
+HYGIENE = {
     "Unilever (higiene)": """Dove | Sabonete Dove | Sabonete líquido Dove | Desodorante Dove | Desodorante Dove Men+Care | Dove Men+Care | Shampoo Dove |
         Condicionador Dove | Creme para pentear Dove | Hidratante Dove | Creme Dove | Rexona | Desodorante Rexona | Rexona Men | Rexona Clinical |
         Rexona aerossol | Rexona roll-on | Sabonete Rexona | Axe | Desodorante Axe | Axe Black | Axe Dark Temptation | Body spray Axe | Lux | Sabonete Lux |
@@ -395,7 +395,7 @@ HIGIENE = {
         Protetor labial Carmed | Bepantol | Bepantol Derma | Hipoglós | Dermacyd | Sabonete íntimo Dermacyd | Lucretin | Nivea Men Sensitive""",
 }
 
-BEBE_PET = {
+BABY_PET = {
     "Bebê": """Pampers | Fralda Pampers | Pampers Confort Sec | Pampers Premium Care | Pampers Pants | Pampers Ajuste Total | Lenço umedecido Pampers |
         Huggies | Fralda Huggies | Huggies Tripla Proteção | Huggies Supreme Care | Huggies Natural Care | Huggies Roupinha | Lenço umedecido Huggies |
         MamyPoko | Fralda MamyPoko | MamyPoko Pants | Turma da Mônica | Fralda Turma da Mônica | Babysec | Fralda Babysec | Personal Baby |
@@ -425,7 +425,7 @@ BEBE_PET = {
         Ração Zee.Dog | Zee.Dog | Alpiste Zootekna | Ração Alcon | Alcon | Ração Tetra | Ração Nutrópica | Nutrópica | Ração Megazoo | Megazoo""",
 }
 
-FARMACIA = {
+PHARMACY = {
     "Analgésicos, gripe e estômago": """Dorflex | Dorflex comprimido | Dorflex gotas | Neosaldina | Tylenol | Tylenol 750 | Tylenol gotas | Novalgina |
         Novalgina gotas | Anador | Lisador | Doril | Torsilax | Buscopan | Buscopan Composto | Buscofem | Advil | Alivium | Aspirina | AAS | AAS Infantil |
         Cataflam | Cataflam gel | Voltaren | Voltaren gel | Gelol | Salonpas | Calminex | Mioflex | Miosan | Benegrip | Cimegripe | Resfenol |
@@ -447,4 +447,4 @@ FARMACIA = {
         Medley | EMS | Neo Química | Eurofarma | Prati-Donaduzzi | Cimed | Germed | Sanofi | Bayer""",
 }
 
-TODOS = [ALIMENTOS, CARNES_PAES_CONGELADOS, BEBIDAS, CASA, HIGIENE, BEBE_PET, FARMACIA]
+ALL = [FOODS, MEATS_BREADS_FROZEN, DRINKS, HOME, HYGIENE, BABY_PET, PHARMACY]

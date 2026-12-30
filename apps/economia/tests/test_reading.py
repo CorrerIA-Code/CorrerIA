@@ -1,241 +1,241 @@
-"""Ler com IA: a lista por foto ou mensagem colada (ler_lista, comeca_leitura), o Falar (origem "fala"), os cupons do
-app (ler_cupons), o encarte mandado pelo morador (comeca_encarte → ofertas.json) e o encarte do site da loja
-(ler_encarte: PDF, imagem, página com imagens, só texto, vencido). As fotos ficam na pasta de mídia só durante a
+"""Ler com IA: a lista por foto ou mensagem colada (read_list, reading_starts), o Falar (origem "fala"), os cupons do
+app (read_coupons), o encarte mandado pelo morador (flyer_starts → ofertas.json) e o encarte do site da loja
+(read_flyer: PDF, imagem, página com imagens, só texto, vencido). As fotos ficam na pasta de mídia só durante a
 leitura e vão como media-source."""
 import base64
 import os
 import time
 
-from support import Cenario, categoria
-from fake_ha import Erro
+from support import Scenario, category
+from fake_ha import Err
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"\0" * 64
 JPG = b"\xff\xd8\xff\xe0" + b"\0" * 64
 
 
-def data_url(dado, tipo="image/png"):
-    return f"data:{tipo};base64," + base64.b64encode(dado).decode()
+def data_url(datum, kind="image/png"):
+    return f"data:{kind};base64," + base64.b64encode(datum).decode()
 
 
-class LerLista(Cenario):
-    def ler(self, dado):
-        job = self.S.comeca_leitura(dado)
+class ReadList(Scenario):
+    def read(self, datum):
+        job = self.S.reading_starts(datum)
         self.assertTrue(job)
-        return self.espera(lambda: self.S.LEITURAS[job] if self.S.LEITURAS[job]["status"] != "lendo" else None, msg="a leitura não terminou")
+        return self.waits(lambda: self.S.READINGS[job] if self.S.READINGS[job]["status"] != "lendo" else None, msg="a leitura não terminou")
 
     def test_mensagem_colada(self):
         ha = self.ha
         self.config(lista=[{"produto": "Leite integral 1 L"}, {"produto": "Café Pilão 500 g"}])
-        ha.responde_ia("foto ou mensagem", {"itens": [{"produto": "leite integral 1 l", "quantidade": "2"}, {"produto": "Detergente Ypê", "obs": "neutro"},
+        ha.ai_answers("foto ou mensagem", {"itens": [{"produto": "leite integral 1 l", "quantidade": "2"}, {"produto": "Detergente Ypê", "obs": "neutro"},
                                                {"produto": "Detergente Ypê"}, {"produto": "x"}, "lixo", {"quantidade": "3"}]})
-        r = self.ler({"texto": "Amor, compra 2 leites integrais e detergente Ypê neutro. Bjs"})
+        r = self.read({"texto": "Amor, compra 2 leites integrais e detergente Ypê neutro. Bjs"})
         self.assertEqual(r["status"], "pronto")
         self.assertEqual(r["itens"], [{"produto": "Leite integral 1 L", "ja_na_lista": True, "quantidade": "2"},
                                       {"produto": "Detergente Ypê", "ja_na_lista": False, "obs": "neutro"}],
                          "o nome que já está na lista, sem repetidos e sem lixo")
-        corpo = ha.chamadas_ia[-1]
-        self.assertEqual(corpo["task_name"], "EconomIA: Ler a lista de uma foto ou mensagem")
-        self.assertNotIn("attachments", corpo)
-        self.assertIn('"""Amor, compra 2 leites integrais', corpo["instructions"])
-        self.assertIn("Itens que já estão na lista: Leite integral 1 L; Café Pilão 500 g", corpo["instructions"])
-        self.assertIn("provavelmente pelo WhatsApp", corpo["instructions"])
+        body = ha.ai_calls[-1]
+        self.assertEqual(body["task_name"], "EconomIA: Ler a lista de uma foto ou mensagem")
+        self.assertNotIn("attachments", body)
+        self.assertIn('"""Amor, compra 2 leites integrais', body["instructions"])
+        self.assertIn("Itens que já estão na lista: Leite integral 1 L; Café Pilão 500 g", body["instructions"])
+        self.assertIn("provavelmente pelo WhatsApp", body["instructions"])
 
     def test_fotos_vao_como_anexo_e_sao_apagadas(self):
         S, ha = self.S, self.ha
-        ha.tarefa_ia("ai_task.claude", "Claude")
+        ha.task_ai("ai_task.claude", "Claude")
         self.config(ia={"fotos": "ai_task.claude"})
-        pasta = os.path.join(S.MEDIA, "economia")
-        vistos = {}
+        folder = os.path.join(S.MEDIA, "economia")
+        seen_items = {}
 
-        def resp(corpo):
-            vistos["arquivos"] = sorted(os.listdir(pasta))
-            vistos["anexos"] = corpo["attachments"]
+        def resp(body):
+            seen_items["arquivos"] = sorted(os.listdir(folder))
+            seen_items["anexos"] = body["attachments"]
             return {"itens": [{"produto": "Arroz 5 kg"}]}
-        ha.responde_ia("foto ou mensagem", resp)
-        r = self.ler({"imagens": [data_url(PNG), data_url(JPG, "image/jpeg"), "data:text/html;base64,PGI+", "não é imagem",
+        ha.ai_answers("foto ou mensagem", resp)
+        r = self.read({"imagens": [data_url(PNG), data_url(JPG, "image/jpeg"), "data:text/html;base64,PGI+", "não é imagem",
                                   data_url(b"", "image/png")]})
         self.assertEqual(r["itens"], [{"produto": "Arroz 5 kg", "ja_na_lista": False}])
-        self.assertEqual(len(vistos["arquivos"]), 2, "só as imagens de verdade")
-        self.assertEqual([a["media_content_type"] for a in vistos["anexos"]], ["image/png", "image/jpeg"])
-        self.assertTrue(all(a["media_content_id"].startswith("media-source://media_source/local/economia/lista-") for a in vistos["anexos"]))
-        self.assertEqual(ha.chamadas_ia[-1]["entity_id"], "ai_task.claude", "a IA de fotos")
-        self.assertIn("2 imagem(ns) em anexo", ha.chamadas_ia[-1]["instructions"])
-        self.assertEqual(os.listdir(pasta), [], "as fotos saem da pasta de mídia depois da leitura")
+        self.assertEqual(len(seen_items["arquivos"]), 2, "só as imagens de verdade")
+        self.assertEqual([a["media_content_type"] for a in seen_items["anexos"]], ["image/png", "image/jpeg"])
+        self.assertTrue(all(a["media_content_id"].startswith("media-source://media_source/local/economia/lista-") for a in seen_items["anexos"]))
+        self.assertEqual(ha.ai_calls[-1]["entity_id"], "ai_task.claude", "a IA de fotos")
+        self.assertIn("2 imagem(ns) em anexo", ha.ai_calls[-1]["instructions"])
+        self.assertEqual(os.listdir(folder), [], "as fotos saem da pasta de mídia depois da leitura")
 
     def test_fala_e_erros(self):
         S, ha = self.S, self.ha
         self.config()
-        ha.responde_ia("lista de compras falada", {"itens": [{"produto": "Leite integral", "quantidade": "dois"}]})
-        r = self.ler({"texto": "compra dois leites integrais", "origem": "fala"})
+        ha.ai_answers("lista de compras falada", {"itens": [{"produto": "Leite integral", "quantidade": "dois"}]})
+        r = self.read({"texto": "compra dois leites integrais", "origem": "fala"})
         self.assertEqual(r["itens"], [{"produto": "Leite integral", "ja_na_lista": False, "quantidade": "dois"}])
-        self.assertEqual(ha.chamadas_ia[-1]["task_name"], "EconomIA: Ler a lista de compras falada")
-        self.assertIn("a fala para texto do Home Assistant transcreveu", ha.chamadas_ia[-1]["instructions"])
-        self.assertEqual(S.uso_resumo()["hoje"]["tipos"], {"fala": 1})
-        ha.responde_ia("foto ou mensagem", Erro(400, "attachments are not supported"), vezes=1)
-        r = self.ler({"imagens": [data_url(PNG)]})
+        self.assertEqual(ha.ai_calls[-1]["task_name"], "EconomIA: Ler a lista de compras falada")
+        self.assertIn("a fala para texto do Home Assistant transcreveu", ha.ai_calls[-1]["instructions"])
+        self.assertEqual(S.usage_summary()["hoje"]["tipos"], {"fala": 1})
+        ha.ai_answers("foto ou mensagem", Err(400, "attachments are not supported"), times=1)
+        r = self.read({"imagens": [data_url(PNG)]})
         self.assertEqual((r["status"], r["erro"]), ("erro", "A IA escolhida no Home Assistant não lê imagens. Use uma que leia, como a Anthropic, "
                                                              "ou cole o texto da mensagem."))
-        ha.responde_ia("foto ou mensagem", "Não vejo itens.", vezes=1)
-        r = self.ler({"texto": "oi"})
+        ha.ai_answers("foto ou mensagem", "Não vejo itens.", times=1)
+        r = self.read({"texto": "oi"})
         self.assertEqual(r["status"], "erro")
-        self.assertIn("A IA respondeu fora do formato esperado.", r["erro"])
-        self.assertIsNone(S.comeca_leitura({"texto": "   "}), "sem foto e sem texto: nada")
-        self.assertIsNone(S.comeca_leitura({"imagens": ["data:image/png;base64,"]}))
+        self.assertIn("Não deu para ler a resposta da IA. Tente de novo.", r["erro"])
+        self.assertIsNone(S.reading_starts({"texto": "   "}), "sem foto e sem texto: nada")
+        self.assertIsNone(S.reading_starts({"imagens": ["data:image/png;base64,"]}))
 
     def test_guarda_so_as_ultimas_leituras(self):
         S, ha = self.S, self.ha
         self.config()
-        ha.responde_ia("foto ou mensagem", {"itens": []})
+        ha.ai_answers("foto ou mensagem", {"itens": []})
         for i in range(25):
-            S.LEITURAS[f"0000{i:02d}-x"] = {"status": "pronto", "itens": [], "erro": None}
-        r = self.ler({"texto": "nada"})
+            S.READINGS[f"0000{i:02d}-x"] = {"status": "pronto", "itens": [], "erro": None}
+        r = self.read({"texto": "nada"})
         self.assertEqual(r["itens"], [])
-        self.assertLessEqual(len(S.LEITURAS), 21)
+        self.assertLessEqual(len(S.READINGS), 21)
 
 
-class LeituraBordas(Cenario):
+class ReadingEdges(Scenario):
     """A pasta de mídia que não dá para usar, o erro inesperado ao ler (lista e encarte) e fotos que não são base64."""
 
-    def espera_job(self, job):
-        return self.espera(lambda: self.S.LEITURAS[job] if self.S.LEITURAS[job]["status"] != "lendo" else None, msg="a leitura não terminou")
+    def wait_job(self, job):
+        return self.waits(lambda: self.S.READINGS[job] if self.S.READINGS[job]["status"] != "lendo" else None, msg="a leitura não terminou")
 
     def test_pasta_de_midia_que_nao_da_para_usar(self):
         S = self.S
         self.config()
-        arq = os.path.join(S.DATA, "nao-e-pasta")
-        open(arq, "w").close()
-        S.MEDIA = arq
-        r = self.espera_job(S.comeca_leitura({"imagens": [data_url(PNG)]}))
-        self.assertEqual((r["status"], r["erro"]), ("erro", S.MIDIA_FORA))
-        self.assertEqual(self.ha.chamadas_ia, [], "nem chega à IA")
+        file = os.path.join(S.DATA, "nao-e-pasta")
+        open(file, "w").close()
+        S.MEDIA = file
+        r = self.wait_job(S.reading_starts({"imagens": [data_url(PNG)]}))
+        self.assertEqual((r["status"], r["erro"]), ("erro", S.MEDIA_EXCLUDED))
+        self.assertEqual(self.ha.ai_calls, [], "nem chega à IA")
 
     def test_erro_inesperado_ao_ler(self):
         S, ha = self.S, self.ha
         self.config()
-        ha.responde_ia("foto ou mensagem", {"itens": [{"produto": "Leite integral"}]})
-        S.texto = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("texto quebrou"))
-        r = self.espera_job(S.comeca_leitura({"texto": "leite"}))
+        ha.ai_answers("foto ou mensagem", {"itens": [{"produto": "Leite integral"}]})
+        S.clipped_text = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("texto quebrou"))
+        r = self.wait_job(S.reading_starts({"texto": "leite"}))
         self.assertEqual((r["status"], r["erro"]), ("erro", "A leitura falhou. Tente de novo."))
         self.assertIn("A leitura falhou. Tente de novo. (texto quebrou)", self.log, "1.144.0: o texto do programa só no Registro")
 
     def test_erro_inesperado_no_encarte(self):
         S, ha = self.S, self.ha
         self.config()
-        ha.responde_ia("Ler os encartes", {"ofertas": [{"produto": "Café", "preco": 9}]})
-        S.mesclar_resultado = lambda *a, **k: (_ for _ in ()).throw(KeyError("lista"))
-        r = self.espera_job(S.comeca_encarte({"imagens": [data_url(JPG, "image/jpeg")], "loja": "Mercado Sol"}))
+        ha.ai_answers("Ler os encartes", {"ofertas": [{"produto": "Café", "preco": 9}]})
+        S.blend_result = lambda *a, **k: (_ for _ in ()).throw(KeyError("lista"))
+        r = self.wait_job(S.flyer_starts({"imagens": [data_url(JPG, "image/jpeg")], "loja": "Mercado Sol"}))
         self.assertEqual((r["status"], r["erro"]), ("erro", "A leitura falhou. Tente de novo."))
-        pasta, fim = os.path.join(S.MEDIA, "economia"), time.time() + 3
-        while os.listdir(pasta) and time.time() < fim:  # o finally apaga logo depois de marcar o erro
+        folder, end = os.path.join(S.MEDIA, "economia"), time.time() + 3
+        while os.listdir(folder) and time.time() < end:  # o finally apaga logo depois de marcar o erro
             time.sleep(0.02)
-        self.assertEqual(os.listdir(pasta), [], "a foto é apagada mesmo assim")
+        self.assertEqual(os.listdir(folder), [], "a foto é apagada mesmo assim")
 
     def test_guarda_so_os_ultimos_encartes(self):
         S, ha = self.S, self.ha
         self.config()
-        ha.responde_ia("Ler os encartes", {"ofertas": []})
+        ha.ai_answers("Ler os encartes", {"ofertas": []})
         for i in range(25):
-            S.LEITURAS[f"0000{i:02d}-x"] = {"status": "pronto", "itens": [], "erro": None}
-        self.espera_job(S.comeca_encarte({"imagens": [data_url(JPG, "image/jpeg")], "loja": "Mercado Sol"}))
-        self.assertLessEqual(len(S.LEITURAS), 21)
-        self.assertNotIn("000000-x", S.LEITURAS, "as mais antigas saem")
+            S.READINGS[f"0000{i:02d}-x"] = {"status": "pronto", "itens": [], "erro": None}
+        self.wait_job(S.flyer_starts({"imagens": [data_url(JPG, "image/jpeg")], "loja": "Mercado Sol"}))
+        self.assertLessEqual(len(S.READINGS), 21)
+        self.assertNotIn("000000-x", S.READINGS, "as mais antigas saem")
 
     def test_depois_da_meia_noite_a_leitura_que_roda_fica(self):
         """A revisão: o id começa pela hora (HHMMSS), que volta a 000000 à meia-noite; cortar pelo id em ordem tirava a
         leitura que acabou de começar. Agora saem as que chegaram antes."""
         S, ha = self.S, self.ha
         self.config()
-        ha.responde_ia("Ler os encartes", {"ofertas": []})
+        ha.ai_answers("Ler os encartes", {"ofertas": []})
         for i in range(20):
-            S.LEITURAS[f"2359{i:02d}-aaaaaa"] = {"status": "pronto", "itens": [], "erro": None}
-        S.LEITURAS["000001-bbbbbb"] = {"status": "lendo", "itens": [], "erro": None}  # começou depois da meia-noite
-        self.espera_job(S.comeca_encarte({"imagens": [data_url(JPG, "image/jpeg")], "loja": "Mercado Sol"}))
-        self.assertIn("000001-bbbbbb", S.LEITURAS, "a que ainda roda fica")
-        self.assertNotIn("235900-aaaaaa", S.LEITURAS, "sai a que chegou primeiro")
+            S.READINGS[f"2359{i:02d}-aaaaaa"] = {"status": "pronto", "itens": [], "erro": None}
+        S.READINGS["000001-bbbbbb"] = {"status": "lendo", "itens": [], "erro": None}  # começou depois da meia-noite
+        self.wait_job(S.flyer_starts({"imagens": [data_url(JPG, "image/jpeg")], "loja": "Mercado Sol"}))
+        self.assertIn("000001-bbbbbb", S.READINGS, "a que ainda roda fica")
+        self.assertNotIn("235900-aaaaaa", S.READINGS, "sai a que chegou primeiro")
 
     def test_fotos_que_nao_sao_base64(self):
         S = self.S
         self.config()
-        ruins = ["data:image/png;base64,abc", "data:image/gif;base64," + base64.b64encode(PNG).decode(), "http://x/foto.png"]
-        self.assertIsNone(S.comeca_leitura({"imagens": ruins}))
-        self.assertIsNone(S.comeca_encarte({"imagens": ruins, "loja": "Mercado Sol"}))
+        bad = ["data:image/png;base64,abc", "data:image/gif;base64," + base64.b64encode(PNG).decode(), "http://x/foto.png"]
+        self.assertIsNone(S.reading_starts({"imagens": bad}))
+        self.assertIsNone(S.flyer_starts({"imagens": bad, "loja": "Mercado Sol"}))
 
 
-class Cupons(Cenario):
+class Coupons(Scenario):
     def test_cupons_do_app(self):
         S, ha = self.S, self.ha
         self.config()
-        self.ofertas({"categorias": [categoria("farmacias", [("farm-farmacia-azul", "Farmácia Azul", 1.0)])]})
-        ha.responde_ia("cupons de desconto", {"cupons": [
+        self.offers({"categorias": [category("farmacias", [("farm-farmacia-azul", "Farmácia Azul", 1.0)])]})
+        ha.ai_answers("cupons de desconto", {"cupons": [
             {"loja": "farmácia azul", "codigo": None, "beneficio": "20% em Colgate", "condicao": "Ativado no app", "valido_ate": "2026-11-30", "produto": "Colgate"},
             {"loja": "Farmácia Azul", "beneficio": "20% em Colgate"}, {"loja": "Outra", "beneficio": "R$ 10 acima de R$ 80", "valido_ate": "30/11"},
             {"loja": "Sem benefício"}]})
-        job = S.comeca_leitura({"tipo": "cupons", "imagens": [data_url(PNG)], "texto": "ignorado"})
-        r = self.espera(lambda: S.LEITURAS[job] if S.LEITURAS[job]["status"] != "lendo" else None)
+        job = S.reading_starts({"tipo": "cupons", "imagens": [data_url(PNG)], "texto": "ignorado"})
+        r = self.waits(lambda: S.READINGS[job] if S.READINGS[job]["status"] != "lendo" else None)
         self.assertEqual(r["cupons"], [
             {"loja": "farmácia azul", "beneficio": "20% em Colgate", "rede": "farm-farmacia-azul", "condicao": "Ativado no app", "produto": "Colgate", "valido_ate": "2026-11-30"},
             {"loja": "Outra", "beneficio": "R$ 10 acima de R$ 80", "rede": None}], "repetido e sem benefício saem; data fora do formato também")
-        self.assertIn("Lojas que o morador acompanha: Farmácia Azul", ha.chamadas_ia[-1]["instructions"])
-        self.assertEqual(S.uso_resumo()["hoje"]["tipos"], {"cupons": 1})
-        self.assertIsNone(S.comeca_leitura({"tipo": "cupons", "texto": "só texto não vale para cupons"}))
+        self.assertIn("Lojas que o morador acompanha: Farmácia Azul", ha.ai_calls[-1]["instructions"])
+        self.assertEqual(S.usage_summary()["hoje"]["tipos"], {"cupons": 1})
+        self.assertIsNone(S.reading_starts({"tipo": "cupons", "texto": "só texto não vale para cupons"}))
 
 
-class EncarteDoMorador(Cenario):
+class ResidentFlyer(Scenario):
     def test_fotos_do_encarte_entram_no_resultado(self):
         S, ha = self.S, self.ha
         self.config(lista=[{"produto": "Café Pilão 500 g"}, {"produto": "Leite"}])
-        self.ofertas({"categorias": [categoria("mercados", [("merc-mercado-sol", "Mercado Sol", 1.0)])],
+        self.offers({"categorias": [category("mercados", [("merc-mercado-sol", "Mercado Sol", 1.0)])],
                       "lista": [{"produto": "Leite", "precos": {"merc-mercado-sol": 4.89}}]})
-        ha.responde_ia(("Ler os encartes", "Mercado Solaris"), {"validade": "2099-01-10", "ofertas": [
+        ha.ai_answers(("Ler os encartes", "Mercado Solaris"), {"validade": "2099-01-10", "ofertas": [
             {"produto": "Café Pilão 500 g", "preco": 15.98, "tamanho": {"quantidade": 500, "unidade": "g"}, "tags": ["cafe"]},
             {"produto": "Picanha kg", "preco": 59.9, "unidade": "kg", "tipo": "clube", "condicao": "clube"}],
             "lista": [{"item": 1, "base": {"quantidade": 500, "unidade": "g"}, "precos": [{"preco": 15.98}]}]})
-        job = S.comeca_encarte({"imagens": [data_url(JPG, "image/jpeg")], "loja": "Mercado Solaris", "categoria": "online"})
-        r = self.espera(lambda: S.LEITURAS[job] if S.LEITURAS[job]["status"] != "lendo" else None)
+        job = S.flyer_starts({"imagens": [data_url(JPG, "image/jpeg")], "loja": "Mercado Solaris", "categoria": "online"})
+        r = self.waits(lambda: S.READINGS[job] if S.READINGS[job]["status"] != "lendo" else None)
         self.assertEqual(r["status"], "pronto")
         self.assertEqual((r["loja"], r["ofertas"], r["precos"]), ("Mercado Solaris", 2, ["Café Pilão 500 g"]))
         self.assertEqual(r["itens"], [{"produto": "Café Pilão 500 g", "preco": 15.98}, {"produto": "Picanha kg", "preco": 59.9}])
-        self.assertIn("fotos ou prints do encarte, do app ou da gôndola, mandados pelo morador", ha.chamadas_ia[-1]["instructions"])
-        of = S.ler_json(S.OFERTAS)
-        merc = next(c for c in of["categorias"] if c["id"] == "mercados")
-        self.assertEqual(sorted(r["nome"] for r in merc["redes"]), ["Mercado Sol", "Mercado Solaris"], "online vira mercados")
-        loja = next(l for l in merc["lojas"] if l["rede"] == "merc-mercado-solaris")
-        self.assertEqual(loja["fontes"], ["Encarte"])
-        oferta = next(o for o in merc["ofertas"] if o["produto"] == "Café Pilão 500 g")
-        self.assertEqual((oferta["tipo"], oferta["encarte"], oferta["valido_ate"], oferta["fonte"]), ("encarte", True, "2099-01-10", None))
-        lista = {i["produto"]: i for i in of["lista"]}
-        self.assertEqual(lista["Café Pilão 500 g"]["precos"], {"merc-mercado-solaris": 15.98})
-        self.assertEqual(lista["Leite"]["precos"], {"merc-mercado-sol": 4.89}, "o que já estava fica")
-        self.assertIsNone(S.comeca_encarte({"imagens": [data_url(PNG)]}), "sem a loja: não lê")
-        self.assertIsNone(S.comeca_encarte({"loja": "X", "imagens": []}))
+        self.assertIn("fotos ou prints do encarte, do app ou da gôndola, mandados pelo morador", ha.ai_calls[-1]["instructions"])
+        of = S.read_json(S.OFFERS)
+        market = next(c for c in of["categorias"] if c["id"] == "mercados")
+        self.assertEqual(sorted(r["nome"] for r in market["redes"]), ["Mercado Sol", "Mercado Solaris"], "online vira mercados")
+        store = next(l for l in market["lojas"] if l["rede"] == "merc-mercado-solaris")
+        self.assertEqual(store["fontes"], ["Encarte"])
+        offer = next(o for o in market["ofertas"] if o["produto"] == "Café Pilão 500 g")
+        self.assertEqual((offer["tipo"], offer["encarte"], offer["valido_ate"], offer["fonte"]), ("encarte", True, "2099-01-10", None))
+        item_list = {i["produto"]: i for i in of["lista"]}
+        self.assertEqual(item_list["Café Pilão 500 g"]["precos"], {"merc-mercado-solaris": 15.98})
+        self.assertEqual(item_list["Leite"]["precos"], {"merc-mercado-sol": 4.89}, "o que já estava fica")
+        self.assertIsNone(S.flyer_starts({"imagens": [data_url(PNG)]}), "sem a loja: não lê")
+        self.assertIsNone(S.flyer_starts({"loja": "X", "imagens": []}))
 
     def test_erro_na_leitura(self):
         S, ha = self.S, self.ha
         self.config()
-        ha.responde_ia("Ler os encartes", Erro(429, "quota"))
-        job = S.comeca_encarte({"imagens": [data_url(PNG)], "loja": "Mercado Sol"})
-        r = self.espera(lambda: S.LEITURAS[job] if S.LEITURAS[job]["status"] != "lendo" else None)
+        ha.ai_answers("Ler os encartes", Err(429, "quota"))
+        job = S.flyer_starts({"imagens": [data_url(PNG)], "loja": "Mercado Sol"})
+        r = self.waits(lambda: S.READINGS[job] if S.READINGS[job]["status"] != "lendo" else None)
         self.assertEqual(r["status"], "erro")
         self.assertIn("A IA chegou ao limite de uso por agora. Tente de novo mais tarde.", r["erro"])
-        self.assertIsNone(S.ler_json(S.OFERTAS), "nada gravado")
+        self.assertIsNone(S.read_json(S.OFFERS), "nada gravado")
 
 
-class EncarteDoSite(Cenario):
-    def loja(self, caminho, cat="mercados"):
-        return {"nome": "Mercado do Bairro", "site": self.lojas.base + caminho, "categoria": cat}
+class SiteFlyer(Scenario):
+    def store(self, full_path, cat="mercados"):
+        return {"nome": "Mercado do Bairro", "site": self.stores.base + full_path, "categoria": cat}
 
     def test_pagina_com_imagens(self):
-        S, ha, lj = self.S, self.ha, self.lojas
+        S, ha, lj = self.S, self.ha, self.stores
         self.config(lista=[{"produto": "Arroz 5 kg"}])
-        grande = b"\xff\xd8" + b"\1" * 50000
-        lj.paginas["/mb/ofertas"] = (200, """<html><head><style>.x{}</style><script>var a=1</script></head><body>
+        big = b"\xff\xd8" + b"\1" * 50000
+        lj.pages["/mb/ofertas"] = (200, """<html><head><style>.x{}</style><script>var a=1</script></head><body>
             <h1>Ofertas &amp; promoções</h1><img src="/mb/favicon.png"><img srcset="/mb/p1.jpg 1x, /mb/p1-2x.jpg 2x">
             <a href="/mb/encarte.pdf">Encarte em PDF</a><img src="data:image/png;base64,AAA"><img src="/mb/p1.jpg">
             <img src="https://static.wixstatic.com/media/abc_123~mv2.jpg/v1/fill/w_300/abc.jpg"></body></html>""", "text/html")
-        lj.paginas["/mb/p1.jpg"] = (200, grande, "image/jpeg")
-        lj.paginas["/mb/p1-2x.jpg"] = (200, b"\xff\xd8pequena", "image/jpeg")
-        lj.paginas["/mb/encarte.pdf"] = (200, b"%PDF-1.4 x", "application/pdf")
-        self.assertEqual(S.candidatos_encarte(lj.paginas["/mb/ofertas"][1], lj.base + "/mb/ofertas"),
+        lj.pages["/mb/p1.jpg"] = (200, big, "image/jpeg")
+        lj.pages["/mb/p1-2x.jpg"] = (200, b"\xff\xd8pequena", "image/jpeg")
+        lj.pages["/mb/encarte.pdf"] = (200, b"%PDF-1.4 x", "application/pdf")
+        self.assertEqual(S.flyer_candidates(lj.pages["/mb/ofertas"][1], lj.base + "/mb/ofertas"),
                          [lj.base + "/mb/p1.jpg", lj.base + "/mb/p1-2x.jpg", lj.base + "/mb/encarte.pdf",
                           "https://static.wixstatic.com/media/abc_123~mv2.jpg/v1/fit/w_1600,h_3200,q_85/encarte.jpg"],
                          "sem ícone, sem data:, sem repetido; Wix em 1600 px")
@@ -243,106 +243,106 @@ class EncarteDoSite(Cenario):
         html_wix = (f'<img src="{wix}/v1/fill/w_400,h_600,al_c,q_80,enc_auto/def.png" '
                     f'srcset="{wix}/v1/fill/w_400,h_600,al_c/def.png 1x, {wix}/v1/fill/w_800,h_1200,al_c/def.png 2x">'
                     '<img srcset="/mb/a.jpg 480w,/mb/b.jpg 960w">')
-        self.assertEqual(S.candidatos_encarte(html_wix, lj.base + "/mb/ofertas"),
+        self.assertEqual(S.flyer_candidates(html_wix, lj.base + "/mb/ofertas"),
                          [wix + "/v1/fit/w_1600,h_3200,q_85/encarte.jpg", lj.base + "/mb/a.jpg", lj.base + "/mb/b.jpg"],
                          "o endereço do Wix com vírgulas não vira pedaços; srcset sem espaço depois da vírgula também separa")
-        texto_pag = S.texto_da_pagina(lj.paginas["/mb/ofertas"][1])
-        self.assertTrue(texto_pag.startswith("Ofertas & promoções Encarte em PDF"), texto_pag)
-        ha.responde_ia("Ler os encartes", {"validade": None, "ofertas": [{"produto": "Arroz Tio João 5 kg", "preco": 24.9, "preco_normal": 29.9}],
+        pag_text = S.page_text(lj.pages["/mb/ofertas"][1])
+        self.assertTrue(pag_text.startswith("Ofertas & promoções Encarte em PDF"), pag_text)
+        ha.ai_answers("Ler os encartes", {"validade": None, "ofertas": [{"produto": "Arroz Tio João 5 kg", "preco": 24.9, "preco_normal": 29.9}],
                                    "lista": [{"item": 1, "precos": [{"preco": 24.9}]}]})
-        cat, parcial = S.ler_encarte(self.loja("/mb/ofertas"), S.ler_config())
-        anexos = ha.chamadas_ia[-1]["attachments"]
-        self.assertEqual([a["media_content_type"] for a in anexos], ["image/jpeg", "application/pdf"], "a miniatura e o Wix (fora do ar) ficam de fora")
-        self.assertIn('do site da loja "Mercado do Bairro"', ha.chamadas_ia[-1]["instructions"])
-        self.assertIn("Texto da página: \"\"\"Ofertas & promoções", ha.chamadas_ia[-1]["instructions"])
+        cat, partial = S.read_flyer(self.store("/mb/ofertas"), S.load_config())
+        attachments = ha.ai_calls[-1]["attachments"]
+        self.assertEqual([a["media_content_type"] for a in attachments], ["image/jpeg", "application/pdf"], "a miniatura e o Wix (fora do ar) ficam de fora")
+        self.assertIn('do site da loja "Mercado do Bairro"', ha.ai_calls[-1]["instructions"])
+        self.assertIn("Texto da página: \"\"\"Ofertas & promoções", ha.ai_calls[-1]["instructions"])
         self.assertEqual(cat["ofertas"][0]["tipo"], "promo")
         self.assertEqual(cat["lojas"][0]["fontes"], ["Site", "Encarte"])
-        self.assertEqual(parcial["Arroz 5 kg"]["precos"], {"merc-mercado-do-bairro": 24.9})
-        self.assertEqual(parcial["Arroz 5 kg"]["links"], {"merc-mercado-do-bairro": lj.base + "/mb/ofertas"})
+        self.assertEqual(partial["Arroz 5 kg"]["precos"], {"merc-mercado-do-bairro": 24.9})
+        self.assertEqual(partial["Arroz 5 kg"]["links"], {"merc-mercado-do-bairro": lj.base + "/mb/ofertas"})
 
     def test_pdf_imagem_texto_e_erros(self):
-        S, ha, lj = self.S, self.ha, self.lojas
+        S, ha, lj = self.S, self.ha, self.stores
         self.config()
-        ha.responde_ia("Ler os encartes", {"ofertas": []})
-        lj.paginas["/mb/encarte"] = (200, b"%PDF-1.7 tudo", "application/octet-stream")
-        S.ler_encarte(self.loja("/mb/encarte"), {})
-        self.assertEqual([a["media_content_type"] for a in ha.chamadas_ia[-1]["attachments"]], ["application/pdf"])
-        lj.paginas["/mb/encarte.png"] = (200, PNG, "image/png")
-        S.ler_encarte(self.loja("/mb/encarte.png"), {})
-        self.assertEqual([a["media_content_type"] for a in ha.chamadas_ia[-1]["attachments"]], ["image/png"])
-        lj.paginas["/mb/texto"] = (200, "<p>" + "Leite integral R$ 4,99. " * 20 + "</p>", "text/html")
-        S.ler_encarte(self.loja("/mb/texto"), {})
-        self.assertNotIn("attachments", ha.chamadas_ia[-1], "só o texto da página")
-        self.assertIn("o texto da página de ofertas", ha.chamadas_ia[-1]["instructions"])
-        lj.paginas["/mb/vazia"] = (200, "<p>Em breve</p>", "text/html")
-        n = len(ha.chamadas_ia)
-        with self.assertRaisesRegex(S.ErroBusca, "não achei encarte nem ofertas no site"):
-            S.ler_encarte(self.loja("/mb/vazia"), {})
-        with self.assertRaisesRegex(S.ErroBusca, "^não consegui abrir o site$"):
-            S.ler_encarte(self.loja("/mb/nao-existe"), {})
+        ha.ai_answers("Ler os encartes", {"ofertas": []})
+        lj.pages["/mb/encarte"] = (200, b"%PDF-1.7 tudo", "application/octet-stream")
+        S.read_flyer(self.store("/mb/encarte"), {})
+        self.assertEqual([a["media_content_type"] for a in ha.ai_calls[-1]["attachments"]], ["application/pdf"])
+        lj.pages["/mb/encarte.png"] = (200, PNG, "image/png")
+        S.read_flyer(self.store("/mb/encarte.png"), {})
+        self.assertEqual([a["media_content_type"] for a in ha.ai_calls[-1]["attachments"]], ["image/png"])
+        lj.pages["/mb/texto"] = (200, "<p>" + "Leite integral R$ 4,99. " * 20 + "</p>", "text/html")
+        S.read_flyer(self.store("/mb/texto"), {})
+        self.assertNotIn("attachments", ha.ai_calls[-1], "só o texto da página")
+        self.assertIn("o texto da página de ofertas", ha.ai_calls[-1]["instructions"])
+        lj.pages["/mb/vazia"] = (200, "<p>Em breve</p>", "text/html")
+        n = len(ha.ai_calls)
+        with self.assertRaisesRegex(S.SearchError, "não achei encarte nem ofertas no site"):
+            S.read_flyer(self.store("/mb/vazia"), {})
+        with self.assertRaisesRegex(S.SearchError, "^não consegui abrir o site$"):
+            S.read_flyer(self.store("/mb/nao-existe"), {})
         self.assertTrue(any("HTTP Error 404" in str(m) for m in self.log), "1.144.0: o porquê, em inglês, só no Registro")
-        self.assertEqual(len(ha.chamadas_ia), n, "sem encarte: não gasta IA")
-        ha.regras_ia.clear()
-        ha.responde_ia("Ler os encartes", {"validade": "2020-01-01", "ofertas": [{"produto": "Café", "preco": 9}]})
-        with self.assertRaisesRegex(S.ErroBusca, "o encarte do site é antigo: venceu em 01/01/2020"):
-            S.ler_encarte(self.loja("/mb/encarte"), {})
+        self.assertEqual(len(ha.ai_calls), n, "sem encarte: não gasta IA")
+        ha.ai_rules.clear()
+        ha.ai_answers("Ler os encartes", {"validade": "2020-01-01", "ofertas": [{"produto": "Café", "preco": 9}]})
+        with self.assertRaisesRegex(S.SearchError, "o encarte do site é antigo: venceu em 01/01/2020"):
+            S.read_flyer(self.store("/mb/encarte"), {})
 
     def test_robots_e_ai_input_do_site(self):
         """A revisão (AGENTS.md: respeitar o robots.txt e o Content-Signal: ai-input=no): o encarte do site vai para a IA, então
         o site precisa deixar, e o servidor das imagens também; um endereço que não é da internet (file:) fica de fora."""
-        S, ha, lj = self.S, self.ha, self.lojas
+        S, ha, lj = self.S, self.ha, self.stores
         self.config()
-        ha.responde_ia("Ler os encartes", {"ofertas": []})
-        texto = "<p>" + "Leite integral R$ 4,99. " * 20 + "</p>"
-        lj.paginas["/bloq/robots.txt"] = (200, "User-agent: *\nDisallow: /ofertas\n", "text/plain")
-        lj.paginas["/bloq/ofertas"] = (200, texto, "text/html")
-        lj.paginas["/semia/robots.txt"] = (200, "User-agent: *\nContent-Signal: search=yes, ai-input=no\nAllow: /\n", "text/plain")
-        lj.paginas["/semia/ofertas"] = (200, texto, "text/html")
-        n = len(ha.chamadas_ia)
-        with self.assertRaisesRegex(S.ErroBusca, "^o robots.txt do site não deixa$"):
-            S.ler_encarte(self.loja("/bloq/ofertas"), {})
-        with self.assertRaisesRegex(S.ErroBusca, r"ai-input=no"):
-            S.ler_encarte(self.loja("/semia/ofertas"), {})
-        self.assertEqual(len(ha.chamadas_ia), n, "nada foi para a IA")
-        self.assertEqual(lj.pedidos_de("/bloq/ofertas") + lj.pedidos_de("/semia/ofertas"), [], "as páginas nem foram abertas")
-        grande = b"\xff\xd8" + b"\1" * 50000
-        lj.paginas["/mb/fotos"] = (200, '<img src="/fotos/a.jpg"><img src="file:///config/encarte.jpg"><img src="/mb/b.jpg">', "text/html")
-        lj.paginas["/fotos/robots.txt"] = (200, "User-agent: *\nDisallow: /\n", "text/plain")
-        lj.paginas["/fotos/a.jpg"] = (200, grande, "image/jpeg")
-        lj.paginas["/mb/b.jpg"] = (200, grande, "image/jpeg")
-        self.assertNotIn("file:///config/encarte.jpg", S.candidatos_encarte(lj.paginas["/mb/fotos"][1], lj.base + "/mb/fotos"))
-        S.ler_encarte(self.loja("/mb/fotos"), {})
-        self.assertEqual(len(ha.chamadas_ia[-1]["attachments"]), 1, "só a imagem do servidor que deixa")
-        self.assertEqual(lj.pedidos_de("/fotos/a.jpg"), [])
+        ha.ai_answers("Ler os encartes", {"ofertas": []})
+        text = "<p>" + "Leite integral R$ 4,99. " * 20 + "</p>"
+        lj.pages["/bloq/robots.txt"] = (200, "User-agent: *\nDisallow: /ofertas\n", "text/plain")
+        lj.pages["/bloq/ofertas"] = (200, text, "text/html")
+        lj.pages["/semia/robots.txt"] = (200, "User-agent: *\nContent-Signal: search=yes, ai-input=no\nAllow: /\n", "text/plain")
+        lj.pages["/semia/ofertas"] = (200, text, "text/html")
+        n = len(ha.ai_calls)
+        with self.assertRaisesRegex(S.SearchError, "^o site não deixa o EconomIA ler os preços$"):
+            S.read_flyer(self.store("/bloq/ofertas"), {})
+        with self.assertRaisesRegex(S.SearchError, r"ai-input=no"):
+            S.read_flyer(self.store("/semia/ofertas"), {})
+        self.assertEqual(len(ha.ai_calls), n, "nada foi para a IA")
+        self.assertEqual(lj.requests_of("/bloq/ofertas") + lj.requests_of("/semia/ofertas"), [], "as páginas nem foram abertas")
+        big = b"\xff\xd8" + b"\1" * 50000
+        lj.pages["/mb/fotos"] = (200, '<img src="/fotos/a.jpg"><img src="file:///config/encarte.jpg"><img src="/mb/b.jpg">', "text/html")
+        lj.pages["/fotos/robots.txt"] = (200, "User-agent: *\nDisallow: /\n", "text/plain")
+        lj.pages["/fotos/a.jpg"] = (200, big, "image/jpeg")
+        lj.pages["/mb/b.jpg"] = (200, big, "image/jpeg")
+        self.assertNotIn("file:///config/encarte.jpg", S.flyer_candidates(lj.pages["/mb/fotos"][1], lj.base + "/mb/fotos"))
+        S.read_flyer(self.store("/mb/fotos"), {})
+        self.assertEqual(len(ha.ai_calls[-1]["attachments"]), 1, "só a imagem do servidor que deixa")
+        self.assertEqual(lj.requests_of("/fotos/a.jpg"), [])
 
     def test_limites_de_arquivos_e_tamanho(self):
-        S, ha, lj = self.S, self.ha, self.lojas
+        S, ha, lj = self.S, self.ha, self.stores
         self.config()
-        ha.responde_ia("Ler os encartes", {"ofertas": []})
-        grande = b"\xff\xd8" + b"\1" * 50000
+        ha.ai_answers("Ler os encartes", {"ofertas": []})
+        big = b"\xff\xd8" + b"\1" * 50000
         imgs = "".join(f'<img src="/mb/p{i}.jpg">' for i in range(8))
         pdfs = "".join(f'<a href="/mb/e{i}.pdf">PDF</a>' for i in range(3))
-        lj.paginas["/mb/muitas"] = (200, f"<html><body>{pdfs}{imgs}<img src='/mb/enorme.jpg'></body></html>", "text/html")
+        lj.pages["/mb/muitas"] = (200, f"<html><body>{pdfs}{imgs}<img src='/mb/enorme.jpg'></body></html>", "text/html")
         for i in range(8):
-            lj.paginas[f"/mb/p{i}.jpg"] = (200, grande, "image/jpeg")
+            lj.pages[f"/mb/p{i}.jpg"] = (200, big, "image/jpeg")
         for i in range(3):
-            lj.paginas[f"/mb/e{i}.pdf"] = (200, b"%PDF-1.4 " + bytes([48 + i]), "application/pdf")
-        S.ler_encarte(self.loja("/mb/muitas"), {})
-        tipos = [a["media_content_type"] for a in ha.chamadas_ia[-1]["attachments"]]
-        self.assertEqual(tipos, ["application/pdf", "application/pdf", "image/jpeg", "image/jpeg", "image/jpeg", "image/jpeg"],
+            lj.pages[f"/mb/e{i}.pdf"] = (200, b"%PDF-1.4 " + bytes([48 + i]), "application/pdf")
+        S.read_flyer(self.store("/mb/muitas"), {})
+        kinds = [a["media_content_type"] for a in ha.ai_calls[-1]["attachments"]]
+        self.assertEqual(kinds, ["application/pdf", "application/pdf", "image/jpeg", "image/jpeg", "image/jpeg", "image/jpeg"],
                          "até 2 PDFs e 6 arquivos por encarte")
-        lj.paginas["/mb/gigante.pdf"] = (200, b"%PDF-1.4 " + b"0" * (3 * 1024 * 1024), "application/pdf")
-        with self.assertRaisesRegex(S.ErroBusca, "^não consegui abrir o site$"):
-            S.ler_encarte(self.loja("/mb/gigante.pdf"), {})
+        lj.pages["/mb/gigante.pdf"] = (200, b"%PDF-1.4 " + b"0" * (3 * 1024 * 1024), "application/pdf")
+        with self.assertRaisesRegex(S.SearchError, "^não consegui abrir o site$"):
+            S.read_flyer(self.store("/mb/gigante.pdf"), {})
         self.assertTrue(any("gigante.pdf: arquivo grande demais" in str(m) for m in self.log), self.log)
 
     def test_juntar_encarte_a_categoria(self):
         S = self.S
-        dest = categoria("mercados", [("merc-mercado-sol", "Mercado Sol", 1.0)], ofertas=[{"id": "merc-mercado-sol-arroz", "rede": "merc-mercado-sol"}])
-        nova = categoria("mercados", [("merc-mercado-sol", "Mercado Sol", None, {"fontes": ["Encarte"], "folheto": "https://f/1", "folheto_ate": "2099-01-01"}),
+        dest = category("mercados", [("merc-mercado-sol", "Mercado Sol", 1.0)], offers=[{"id": "merc-mercado-sol-arroz", "rede": "merc-mercado-sol"}])
+        new_one = category("mercados", [("merc-mercado-sol", "Mercado Sol", None, {"fontes": ["Encarte"], "folheto": "https://f/1", "folheto_ate": "2099-01-01"}),
                                       ("merc-solaris", "Solaris", None)],
-                         ofertas=[{"id": "merc-mercado-sol-arroz", "rede": "merc-mercado-sol"}, {"id": "merc-solaris-cafe", "rede": "merc-solaris"}])
-        S.juntar_categoria(dest, nova)
+                         offers=[{"id": "merc-mercado-sol-arroz", "rede": "merc-mercado-sol"}, {"id": "merc-solaris-cafe", "rede": "merc-solaris"}])
+        S.merge_category(dest, new_one)
         self.assertEqual([r["id"] for r in dest["redes"]], ["merc-mercado-sol", "merc-solaris"])
         g = dest["lojas"][0]
         self.assertEqual((g["fontes"], g["folheto"], g["folheto_ate"], g["distancia_km"]), (["Encarte", "Mapa"], "https://f/1", "2099-01-01", 1.0))

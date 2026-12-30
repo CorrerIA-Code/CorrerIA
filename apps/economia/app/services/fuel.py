@@ -17,41 +17,41 @@ from stores import map as map_mod, names, routine
 import contextlib
 
 # O levantamento semanal de preços dos postos, dos dados abertos da ANP. Só as linhas da cidade do CEP ficam guardadas (/data/combustivel.json). O
-# arquivo é do país todo (uns 4 MB), então a busca roda em segundo plano, só quando alguém pede e o guardado tem mais de COMB_DIAS dias.
-COMBUSTIVEL = os.path.join(settings.DATA, "combustivel.json")
+# arquivo é do país todo (uns 4 MB), então a busca roda em segundo plano, só quando alguém pede e o guardado tem mais de COMB_DAYS dias.
+FUEL = os.path.join(settings.DATA, "combustivel.json")
 ANP_PAGE = os.environ.get("OFERTAS_ANP", "")  # só para testes, no lugar da página da tabela
-COMB_DIAS = 3
+COMB_DAYS = 3
 STALE_DAYS = 15  # a pesquisa é semanal e sai com uns dias de atraso: mais que isso, a tela diz de quando é
 COMB = {"rodando": False, "erro": "", "erro_mapa": ""}
-_comb_trava = threading.Lock()
+_comb_lock = threading.Lock()
 
 
-def combustivel_cidade(cfg=None):
+def fuel_city(cfg=None):
     """(cidade, UF) da casa pelo CEP de agora (a guardada só vale se é a deste CEP), ou (None, None)."""
-    cfg = cfg if cfg is not None else config.config_cru()
-    return postal_code.cidade_do_cep(cfg["cep"], data_files.ler_json(settings.FOLHETOS, {}) or {}) if cfg.get("cep") else (None, None)
+    cfg = cfg if cfg is not None else config.raw_config()
+    return postal_code.cep_city(cfg["cep"], data_files.read_json(settings.FLYERS, {}) or {}) if cfg.get("cep") else (None, None)
 
 
-def combustivel_buscar(cidade, uf, raio=0, so_mapa=False):
+def fuel_fetch(city, uf, radius=0, map_only=False):
     """Baixa os arquivos da ANP e guarda as linhas da cidade; o erro fica em COMB["erro"]. raio: antes, os postos do mapa no raio
-    (postos_mapa_buscar), e as cidades vizinhas que eles dizem entram na leitura. so_mapa: a ANP guardada está em dia; lê o mapa e só
+    (fetch_map_gas_stations), e as cidades vizinhas que eles dizem entram na leitura. map_only: a ANP guardada está em dia; lê o mapa e só
     baixa a ANP de novo se ele trouxe uma cidade que ela não tem."""
     try:
-        outras = []
-        if raio:
-            m = postos_mapa_buscar(raio, cidade)
-            outras = (m or {}).get("cidades") or []
-            if so_mapa:
-                c = data_files.ler_json(COMBUSTIVEL, {}) or {}
-                if set(outras) <= set((c if isinstance(c, dict) else {}).get("outras") or []):
+        other_ones = []
+        if radius:
+            m = fetch_map_gas_stations(radius, city)
+            other_ones = (m or {}).get("cidades") or []
+            if map_only:
+                c = data_files.read_json(FUEL, {}) or {}
+                if set(other_ones) <= set((c if isinstance(c, dict) else {}).get("outras") or []):
                     return
-        linhas, urls = [], _files()
+        rows, urls = [], _files()
         for url in urls:
-            linhas += anp.baixar(_allowed(url), cidade, uf, outras=outras)
-        data_files.gravar_json(COMBUSTIVEL, {"cidade": cidade, "uf": uf, "outras": outras, "buscado_em": dates.agora(), "linhas": linhas, "arquivos": urls})
-        numbers.comb_mes_registrar(cidade, uf, linhas)
-        COMB["erro"] = "" if linhas else f"A ANP não tem postos pesquisados em {cidade} nas últimas semanas."
-    except settings.ErroBusca as e:
+            rows += anp.download(_allowed(url), city, uf, other_ones=other_ones)
+        data_files.write_json(FUEL, {"cidade": city, "uf": uf, "outras": other_ones, "buscado_em": dates.now(), "linhas": rows, "arquivos": urls})
+        numbers.comb_month_record(city, uf, rows)
+        COMB["erro"] = "" if rows else f"A ANP não tem postos pesquisados em {city} nas últimas semanas."
+    except settings.SearchError as e:
         COMB["erro"] = str(e)
     except Exception as e:  # noqa: BLE001
         settings.log(f"ANP: {e}")
@@ -65,8 +65,8 @@ def source_page():
 
 
 def _allowed(url):
-    if not aggregators.agreg_permite(url):
-        raise settings.ErroBusca("A ANP não liberou o arquivo dos preços agora. Tente de novo mais tarde.")
+    if not aggregators.aggreg_allows(url):
+        raise settings.SearchError("A ANP não liberou o arquivo dos preços agora. Tente de novo mais tarde.")
     return url
 
 
@@ -75,7 +75,7 @@ def _files():
     try:
         return anp.find_files(_allowed(source_page()))
     except (OSError, ValueError, http.client.HTTPException) as e:
-        saved = data_files.ler_json(COMBUSTIVEL, {}) or {}
+        saved = data_files.read_json(FUEL, {}) or {}
         urls = saved.get("arquivos") if isinstance(saved, dict) else None
         if not urls:
             raise
@@ -91,77 +91,77 @@ def _stale(lines):
     return f"Os preços são de {newest[8:10]}/{newest[5:7]}/{newest[:4]}: não consegui outros mais novos na ANP."
 
 
-def combustivel_estado(buscar=False, esperar=False, mapa=True):
+def fuel_state(fetch=False, wait=False, map_data=True):
     """O que há guardado da cidade da casa: {cidade, uf, buscado_em, buscando, erro, produtos: [{produto, nome, data, media, n, postos}]}.
     buscar: se o guardado está velho (ou é de outra cidade), começa a busca em segundo plano. Com a Distância (`raio_km`), só os postos
     do mapa no raio, cada um com o `km`; `aviso` sem o mapa (a cidade toda)."""
-    cfg = config.ler_config()
-    if not postos_on(cfg):
+    cfg = config.load_config()
+    if not gas_stations_on(cfg):
         return {"cidade": "", "produtos": [], "buscando": False, "desligado": True,
                 "erro": "Os Postos de combustível estão desligados em Configurações › Casa › Onde."}
-    cidade, uf = combustivel_cidade(cfg)
-    if not cidade:
+    city, uf = fuel_city(cfg)
+    if not city:
         # Com o CEP salvo, o que faltou foi a resposta
         return {"cidade": "", "produtos": [], "buscando": False,
                 "erro": "Não consegui achar a cidade do seu CEP. Tente de novo." if cfg.get("cep") else "Falta o CEP da casa, em Configurações › Casa."}
-    raio = comb_raio(cfg)
-    m = postos_mapa_ler(raio) if raio else None
-    c = data_files.ler_json(COMBUSTIVEL, {}) or {}
-    c = c if isinstance(c, dict) and c.get("cidade") == cidade and c.get("uf") == uf else {}
-    velho = True
+    radius = comb_radius(cfg)
+    m = read_map_gas_stations(radius) if radius else None
+    c = data_files.read_json(FUEL, {}) or {}
+    c = c if isinstance(c, dict) and c.get("cidade") == city and c.get("uf") == uf else {}
+    stale = True
     with contextlib.suppress(ValueError, TypeError):
-        velho = datetime.now(timezone.utc) - datetime.fromisoformat(c.get("buscado_em") or "") > timedelta(days=COMB_DIAS)
+        stale = datetime.now(timezone.utc) - datetime.fromisoformat(c.get("buscado_em") or "") > timedelta(days=COMB_DAYS)
     # sem o mapa desta distância (o que não abriu, só no Atualizar da tela: mapa), só o mapa, se a ANP está em dia (a distância do Onde vale para
     # todos, e o mapa fora do ar baixava os 4 MB da ANP a cada toque); uma cidade vizinha que a ANP guardada não tem, tudo de novo
-    so_mapa = bool(raio and m is None and ((buscar and mapa) or not COMB["erro_mapa"]))
-    if raio and m is not None and not set(m.get("cidades") or []) <= set(c.get("outras") or []):
-        velho = True
-    if buscar and (velho or so_mapa):
-        t = _comb_comecar(cidade, uf, raio, so_mapa=not velho)
-        if t and esperar:
+    map_only = bool(radius and m is None and ((fetch and map_data) or not COMB["erro_mapa"]))
+    if radius and m is not None and not set(m.get("cidades") or []) <= set(c.get("outras") or []):
+        stale = True
+    if fetch and (stale or map_only):
+        t = _comb_start(city, uf, radius, map_only=not stale)
+        if t and wait:
             t.join()
-            return combustivel_estado()
-    linhas, erro, aviso = c.get("linhas") or [], COMB["erro"], ""
-    if raio and m is None and COMB["erro_mapa"] and (m := _last_map(raio, cidade)):
-        aviso = "O mapa dos postos não respondeu: aparecem os da última leitura."
-    if raio and m is not None:
-        linhas = postos_no_raio(linhas, m["postos"], raio)
-        if c.get("linhas") and not linhas and not erro:
-            erro = f"Nenhum posto da pesquisa da ANP a até {names._km_txt(raio)} km de casa. Aumente a Distância em Configurações › Casa › Onde."
-    elif raio and not COMB["rodando"] and c.get("linhas"):
-        aviso = COMB["erro_mapa"] or f"Aparecem os postos da cidade toda. Toque em Atualizar para ver só os de até {names._km_txt(raio)} km."
-    velho = _stale(linhas)
-    aviso = " ".join(x for x in (aviso, velho) if x)
-    r = anp.resumo(linhas)
-    ordem = [k for k, _ in anp.PRODUTOS]
-    produtos = [{"produto": p, "nome": anp.nome_produto(p), "data": x["data"], "media": x["media"], "n": x["n"], "postos": x["postos"][:5]}
-                for p, x in sorted(r.items(), key=lambda kv: ordem.index(kv[0]) if kv[0] in ordem else 99)]
-    return {"cidade": cidade, "uf": uf, "buscado_em": c.get("buscado_em") or "", "buscando": COMB["rodando"], "erro": erro, "produtos": produtos,
-            "raio_km": raio if m is not None else 0, "aviso": aviso, "velho": velho, "fonte": source_page()}
+            return fuel_state()
+    rows, error, notice = c.get("linhas") or [], COMB["erro"], ""
+    if radius and m is None and COMB["erro_mapa"] and (m := _last_map(radius, city)):
+        notice = "O mapa dos postos não respondeu: aparecem os da última leitura."
+    if radius and m is not None:
+        rows = gas_stations_in_radius(rows, m["postos"], radius)
+        if c.get("linhas") and not rows and not error:
+            error = f"Nenhum posto da pesquisa da ANP a até {names._km_txt(radius)} km de casa. Aumente a Distância em Configurações › Casa › Onde."
+    elif radius and not COMB["rodando"] and c.get("linhas"):
+        notice = COMB["erro_mapa"] or f"Aparecem os postos da cidade toda. Toque em Atualizar para ver só os de até {names._km_txt(radius)} km."
+    stale = _stale(rows)
+    notice = " ".join(x for x in (notice, stale) if x)
+    r = anp.summary(rows)
+    order = [k for k, _ in anp.PRODUCTS_LIST]
+    products = [{"produto": p, "nome": anp.product_name(p), "data": x["data"], "media": x["media"], "n": x["n"], "postos": x["postos"][:5]}
+                for p, x in sorted(r.items(), key=lambda kv: order.index(kv[0]) if kv[0] in order else 99)]
+    return {"cidade": city, "uf": uf, "buscado_em": c.get("buscado_em") or "", "buscando": COMB["rodando"], "erro": error, "produtos": products,
+            "raio_km": radius if m is not None else 0, "aviso": notice, "velho": stale, "fonte": source_page()}
 
 
-def combustiveis_cfg(cfg):
+def fuels_cfg(cfg):
     """Os combustíveis que a casa quer ver (as chaves do
     anp.PRODUTOS, na ordem dele); sem escolha, ou com uma que não vale, todos."""
     v = cfg.get("combustiveis") if isinstance(cfg, dict) else None
-    sel = [k for k, _ in anp.PRODUTOS if isinstance(v, list) and k in v]
-    return sel or [k for k, _ in anp.PRODUTOS]
+    sel = [k for k, _ in anp.PRODUCTS_LIST if isinstance(v, list) and k in v]
+    return sel or [k for k, _ in anp.PRODUCTS_LIST]
 
 
-# A Distância dos postos (a do Onde, `comb_raio`). A ANP não diz onde fica cada posto: o mapa (OpenStreetMap, os `amenity=fuel` no raio da
-# casa) diz quais existem perto, com a distância, e cada linha da ANP casa com um deles pela rua e o número, ou pelo nome (`posto_do_mapa`).
+# A Distância dos postos (a do Onde, `comb_radius`). A ANP não diz onde fica cada posto: o mapa (OpenStreetMap, os `amenity=fuel` no raio da
+# casa) diz quais existem perto, com a distância, e cada linha da ANP casa com um deles pela rua e o número, ou pelo nome (`map_gas_station`).
 # As cidades vizinhas que o mapa diz entram na leitura.
-POSTOS_MAPA = os.path.join(settings.DATA, "postos_mapa.json")
-COMB_MAPA_DIAS = 7
-TIPO_RUA = {"rua", "r", "avenida", "av", "rodovia", "rod", "estrada", "estr", "travessa", "tv", "alameda", "al", "praca", "servidao",
+MAP_GAS_STATIONS = os.path.join(settings.DATA, "postos_mapa.json")
+COMB_MAP_DAYS = 7
+STREET_KIND = {"rua", "r", "avenida", "av", "rodovia", "rod", "estrada", "estr", "travessa", "tv", "alameda", "al", "praca", "servidao",
             "de", "do", "da", "dos", "das", "e"}
-PALAVRAS_POSTO = {"posto", "postos", "auto", "comercio", "comercial", "combustiveis", "combustivel", "derivados", "derivado", "petroleo",
+GAS_STATION_WORDS = {"posto", "postos", "auto", "comercio", "comercial", "combustiveis", "combustivel", "derivados", "derivado", "petroleo",
                   "ltda", "me", "epp", "eireli", "sa", "de", "do", "da", "dos", "das", "e", "servicos", "servico", "abastecimento",
                   "lubrificantes", "conveniencia", "filial", "rede", "automotivo", "comb", "com", "deriv", "petr", "cia"}
-MARCAS_POSTO = {"ipiranga", "shell", "petrobras", "br", "ale", "raizen", "texaco", "esso", "branca", "bandeira", "vibra", "sim", "atem"}
+STATION_BRANDS = {"ipiranga", "shell", "petrobras", "br", "ale", "raizen", "texaco", "esso", "branca", "bandeira", "vibra", "sim", "atem"}
 
 
-def comb_raio(cfg):
+def comb_radius(cfg):
     """A distância
     dos postos é a do Onde (`raio_km`, a das lojas); o `comb_raio_km` de antes não vale mais."""
     try:
@@ -172,132 +172,132 @@ def comb_raio(cfg):
     return int(v) if v == int(v) else v
 
 
-def postos_on(cfg):
+def gas_stations_on(cfg):
     """Os Postos de combustível, um dos tipos do Onde
     (Configurações › Casa); de início, ligados. Desligados, somem o Combustíveis do Mais, as Opções dele e a ferramenta."""
     return (cfg or {}).get("postos") is not False
 
 
-def comb_cada(cfg):
+def comb_each(cfg):
     """De quantos em quantos dias o
     app busca o preço sozinho (0: Nunca, o de início; só quando alguém pede)."""
-    return routine._cada(cfg, "comb_cada")
+    return routine._each(cfg, "comb_cada")
 
 
-def _comb_comecar(cidade, uf, raio, so_mapa=False):
+def _comb_start(city, uf, radius, map_only=False):
     """Começa a busca em segundo plano (uma de cada vez); devolve a thread, ou None se já havia uma rodando."""
-    with _comb_trava:
+    with _comb_lock:
         if COMB["rodando"]:
             return None
-        COMB.update(rodando=True, erro="" if not so_mapa else COMB["erro"])
-    t = threading.Thread(target=combustivel_buscar, args=(cidade, uf, raio, so_mapa), daemon=True)
+        COMB.update(rodando=True, erro="" if not map_only else COMB["erro"])
+    t = threading.Thread(target=fuel_fetch, args=(city, uf, radius, map_only), daemon=True)
     t.start()
     return t
 
 
-def combustivel_na_hora(agora_=None):
+def fuel_right_away(now_=None):
     """No laço do servidor, com o Buscar o preço a cada, busca sozinho quando o guardado passou do prazo (ou é de
     outra cidade). Devolve True quando começou uma busca."""
-    cfg = config.ler_config()
-    dias = comb_cada(cfg)
-    if not dias or not postos_on(cfg):
+    cfg = config.load_config()
+    days = comb_each(cfg)
+    if not days or not gas_stations_on(cfg):
         return False
-    cidade, uf = combustivel_cidade(cfg)
-    if not cidade:
+    city, uf = fuel_city(cfg)
+    if not city:
         return False
-    c = data_files.ler_json(COMBUSTIVEL, {}) or {}
-    c = c if isinstance(c, dict) and c.get("cidade") == cidade and c.get("uf") == uf else {}
+    c = data_files.read_json(FUEL, {}) or {}
+    c = c if isinstance(c, dict) and c.get("cidade") == city and c.get("uf") == uf else {}
     try:
-        velho = (agora_ or datetime.now(timezone.utc)) - datetime.fromisoformat(c.get("buscado_em") or "") >= timedelta(days=dias)
+        stale = (now_ or datetime.now(timezone.utc)) - datetime.fromisoformat(c.get("buscado_em") or "") >= timedelta(days=days)
     except (ValueError, TypeError):
-        velho = True
-    return bool(velho and _comb_comecar(cidade, uf, comb_raio(cfg)))
+        stale = True
+    return bool(stale and _comb_start(city, uf, comb_radius(cfg)))
 
 
-def chave_rua(s):
+def street_key(s):
     """("rua das flores", "10") de "Rua Das Flores 10"; ("flores", "") de "R. das Flores"."""
     w = text.norm(s).split()
     num = w.pop() if w and re.fullmatch(r"\d+[a-z]?", w[-1]) and len(w) > 1 else ""
-    return " ".join(x for x in w if x not in TIPO_RUA), num
+    return " ".join(x for x in w if x not in STREET_KIND), num
 
 
-def chave_posto(nome):
-    return {x for x in text.norm(nome).split() if len(x) >= 3 and x not in PALAVRAS_POSTO and x not in MARCAS_POSTO}
+def station_key(name):
+    return {x for x in text.norm(name).split() if len(x) >= 3 and x not in GAS_STATION_WORDS and x not in STATION_BRANDS}
 
 
-def posto_do_mapa(linha, postos):
+def map_gas_station(row, gas_stations):
     """O posto do mapa de uma linha da ANP: na mesma rua (com o mesmo número, o mesmo nome ou o único dela) ou, sem a rua,
     o único com o mesmo nome. None sem nenhum."""
-    rua, num = chave_rua(linha.get("rua"))
-    nome = chave_posto(linha.get("posto"))
-    tem_nome = lambda p: bool(nome & chave_posto(" ".join(filter(None, (p.get("nome"), p.get("operador"))))))  # noqa: E731
-    if rua:
-        na_rua = [p for p in postos if p.get("rua") and chave_rua(p["rua"])[0] == rua]
-        for ok in (lambda p: num and p.get("numero") and text.norm(p["numero"]) == num, tem_nome):
-            achou = [p for p in na_rua if ok(p)]
-            if len(achou) == 1:
-                return achou[0]
-        if len(na_rua) == 1:
-            return na_rua[0]
-    achou = [p for p in postos if tem_nome(p)]
-    return achou[0] if len(achou) == 1 else None
+    street, num = street_key(row.get("rua"))
+    name = station_key(row.get("posto"))
+    has_name = lambda p: bool(name & station_key(" ".join(filter(None, (p.get("nome"), p.get("operador"))))))  # noqa: E731
+    if street:
+        on_street = [p for p in gas_stations if p.get("rua") and street_key(p["rua"])[0] == street]
+        for ok in (lambda p: num and p.get("numero") and text.norm(p["numero"]) == num, has_name):
+            did_find = [p for p in on_street if ok(p)]
+            if len(did_find) == 1:
+                return did_find[0]
+        if len(on_street) == 1:
+            return on_street[0]
+    did_find = [p for p in gas_stations if has_name(p)]
+    return did_find[0] if len(did_find) == 1 else None
 
 
-def postos_no_raio(linhas, postos, raio):
+def gas_stations_in_radius(rows, gas_stations, radius):
     """As linhas da ANP dos postos do mapa a até `raio` km, cada uma com o `km`."""
-    out, vistos = [], {}
-    for x in linhas:
+    out, seen_items = [], {}
+    for x in rows:
         k = (x.get("posto"), x.get("rua"))
-        if k not in vistos:
-            vistos[k] = posto_do_mapa(x, postos)
-        p = vistos[k]
-        if p and p["km"] <= raio:
+        if k not in seen_items:
+            seen_items[k] = map_gas_station(x, gas_stations)
+        p = seen_items[k]
+        if p and p["km"] <= radius:
             out.append(dict(x, km=p["km"]))
     return out
 
 
-def osm_postos(lat, lon, raio_m):
+def osm_gas_stations(lat, lon, radius_m):
     """Os postos de combustível do OpenStreetMap no raio: [{nome, operador, rua, numero, cidade, km}]."""
     out = []
-    for e in overpass.ask(f'[out:json][timeout:25];(nwr["amenity"="fuel"]{overpass.around(lat, lon, raio_m)};);out center tags;'):
+    for e in overpass.ask(f'[out:json][timeout:25];(nwr["amenity"="fuel"]{overpass.around(lat, lon, radius_m)};);out center tags;'):
         t = e.get("tags") or {}
         la, lo = e.get("lat") or (e.get("center") or {}).get("lat"), e.get("lon") or (e.get("center") or {}).get("lon")
         if la is None or lo is None:
             continue
-        out.append({"nome": text.texto(t.get("name") or t.get("brand"), 60), "operador": text.texto(t.get("operator"), 60),
-                    "rua": text.texto(t.get("addr:street"), 80), "numero": text.texto(t.get("addr:housenumber"), 12),
-                    "cidade": text.texto(t.get("addr:city"), 60), "km": names.km_entre(lat, lon, float(la), float(lo))})
+        out.append({"nome": text.clipped_text(t.get("name") or t.get("brand"), 60), "operador": text.clipped_text(t.get("operator"), 60),
+                    "rua": text.clipped_text(t.get("addr:street"), 80), "numero": text.clipped_text(t.get("addr:housenumber"), 12),
+                    "cidade": text.clipped_text(t.get("addr:city"), 60), "km": names.km_between(lat, lon, float(la), float(lo))})
     return out
 
 
-def _last_map(raio, cidade):
+def _last_map(radius, city):
     """Os postos da última leitura desta distância e desta cidade, de qualquer dia: valem enquanto o mapa não responde."""
-    m = data_files.ler_json(POSTOS_MAPA, {}) or {}
-    return m if isinstance(m, dict) and m.get("raio_km") == raio and m.get("cidade") == cidade and isinstance(m.get("postos"), list) else None
+    m = data_files.read_json(MAP_GAS_STATIONS, {}) or {}
+    return m if isinstance(m, dict) and m.get("raio_km") == radius and m.get("cidade") == city and isinstance(m.get("postos"), list) else None
 
 
-def postos_mapa_ler(raio):
-    """Os postos do mapa guardados para esta distância, se têm menos de COMB_MAPA_DIAS dias; senão, None."""
-    m = data_files.ler_json(POSTOS_MAPA, {}) or {}
+def read_map_gas_stations(radius):
+    """Os postos do mapa guardados para esta distância, se têm menos de COMB_MAP_DAYS dias; senão, None."""
+    m = data_files.read_json(MAP_GAS_STATIONS, {}) or {}
     try:
-        novo = datetime.now(timezone.utc) - datetime.fromisoformat(m.get("em") or "") <= timedelta(days=COMB_MAPA_DIAS)
+        new_item = datetime.now(timezone.utc) - datetime.fromisoformat(m.get("em") or "") <= timedelta(days=COMB_MAP_DAYS)
     except (ValueError, TypeError, AttributeError):
         return None
-    return m if novo and m.get("raio_km") == raio and isinstance(m.get("postos"), list) else None
+    return m if new_item and m.get("raio_km") == radius and isinstance(m.get("postos"), list) else None
 
 
-def postos_mapa_buscar(raio, cidade):
+def fetch_map_gas_stations(radius, city):
     """Lê o mapa agora (a casa do Home Assistant) e guarda; as `cidades` são as outras que os postos dizem. Sem o mapa, o
     erro fica em COMB["erro_mapa"] e vale a última leitura; sem nenhuma, a tela mostra a cidade toda."""
     try:
-        lat, lon = map_mod.casa()
-        postos = osm_postos(lat, lon, raio * 1000)
+        lat, lon = map_mod.home()
+        gas_stations = osm_gas_stations(lat, lon, radius * 1000)
     except Exception as e:  # noqa: BLE001
         settings.log(f"Mapa dos postos: {e}")
         COMB["erro_mapa"] = "Não consegui abrir o mapa dos postos: aparecem os da cidade toda."
-        return _last_map(raio, cidade)
+        return _last_map(radius, city)
     COMB["erro_mapa"] = ""
-    cidades = sorted({p["cidade"] for p in postos if p.get("cidade") and text.norm(p["cidade"]) != text.norm(cidade)}, key=text.norm)
-    m = {"em": dates.agora(), "raio_km": raio, "cidade": cidade, "postos": postos, "cidades": cidades}
-    data_files.gravar_json(POSTOS_MAPA, m)
+    cities = sorted({p["cidade"] for p in gas_stations if p.get("cidade") and text.norm(p["cidade"]) != text.norm(city)}, key=text.norm)
+    m = {"em": dates.now(), "raio_km": radius, "cidade": city, "postos": gas_stations, "cidades": cities}
+    data_files.write_json(MAP_GAS_STATIONS, m)
     return m

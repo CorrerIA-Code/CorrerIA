@@ -15,12 +15,12 @@ async def body(r, p):
     r.start(search=False)
     r.app.request("PUT", "api/settings", {"consumiveis": True})
     area = r.app.request("POST", "api/rooms", {"kind": "consumiveis"})[2]["room"]
-    pasta = r.app.request("POST", "api/items", {"room": area["id"], "name": "Pasta de polir comum", "dur": 180})[2]["item"]
-    por_id = lambda: {i["id"]: i for i in r.data()["items"]}  # noqa: E731
+    folder = r.app.request("POST", "api/items", {"room": area["id"], "name": "Pasta de polir comum", "dur": 180})[2]["item"]
+    by_id = lambda: {i["id"]: i for i in r.data()["items"]}  # noqa: E731
 
     b = await r.browser(p)
     ctx, pg = await r.page(b, "pc", "light")
-    await r.open(pg, f"#/i/{pasta['id']}", ".iarq")
+    await r.open(pg, f"#/i/{folder['id']}", ".iarq")
     await pg.click('.iarq [data-act="item-substituir"]')
     await pg.wait_for_selector("[data-sb-ler]")
     r.eq(txt(await pg.inner_text("[data-sb-ler] > .lbl")), "Trazer de mensagem ou foto", "o campo dos outros apps")
@@ -61,26 +61,26 @@ async def body(r, p):
 
     await pg.click("[data-sb] ~ .dlg-f [data-ok]")
     await pg.wait_for_selector('.toast:has-text("Pasta de polir metais 100 g no lugar de Pasta de polir comum")')
-    it = por_id()
-    novo = next(i for i in it.values() if i["name"] == "Pasta de polir metais 100 g")
-    r.eq((novo["source"], novo["dur"], novo["cat"], len(novo["photos"])), ("ia", 365, "c-manutencao", 1), "o novo com o que a IA leu e a foto")
-    r.check("Pote de 100 g" in novo["details"], "e os detalhes")
-    r.check(it[pasta["id"]].get("archived") and it[pasta["id"]]["replacedBy"] == novo["id"], "o antigo nos arquivados")
+    it = by_id()
+    new_item = next(i for i in it.values() if i["name"] == "Pasta de polir metais 100 g")
+    r.eq((new_item["source"], new_item["dur"], new_item["cat"], len(new_item["photos"])), ("ia", 365, "c-manutencao", 1), "o novo com o que a IA leu e a foto")
+    r.check("Pote de 100 g" in new_item["details"], "e os detalhes")
+    r.check(it[folder["id"]].get("archived") and it[folder["id"]]["replacedBy"] == new_item["id"], "o antigo nos arquivados")
     await ctx.close()
 
     # no celular estreito, nada passa da largura; sem a IA, sem os quadrinhos
     ctx, pg = await r.page(b, "estreito", "dark")
-    await r.open(pg, f"#/i/{novo['id']}", ".iarq")
+    await r.open(pg, f"#/i/{new_item['id']}", ".iarq")
     await pg.click('.iarq [data-act="item-substituir"]')
     await pg.wait_for_selector("[data-sb-ler]")
     r.check(await pg.evaluate(OVERFLOW), "em 320 px, sem rolagem para o lado")
-    caixas = await pg.evaluate("[...document.querySelectorAll('[data-sb-ler] .imp-tile')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), Math.round(r.top)]; })")
-    r.check(all(len({c[k] for c in caixas}) == 1 for k in range(3)), f"os três do mesmo tamanho, na mesma linha: {caixas}")
+    speakers = await pg.evaluate("[...document.querySelectorAll('[data-sb-ler] .imp-tile')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), Math.round(r.top)]; })")
+    r.check(all(len({c[k] for c in speakers}) == 1 for k in range(3)), f"os três do mesmo tamanho, na mesma linha: {speakers}")
     await r.shot(pg, "substituir-celular")
     await ctx.close()
     r.app.request("PUT", "api/settings", {"ai": False})
     ctx, pg = await r.page(b, "cel", "light")
-    await r.open(pg, f"#/i/{novo['id']}", ".iarq")
+    await r.open(pg, f"#/i/{new_item['id']}", ".iarq")
     await pg.click('.iarq [data-act="item-substituir"]')
     await pg.wait_for_selector("[data-sb]")
     r.eq(await pg.locator("[data-sb-ler]").count(), 0, "sem a IA, sem os quadrinhos")

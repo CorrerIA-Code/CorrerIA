@@ -9,8 +9,8 @@ async def body(r, p):
     r.start(search=False)
     r.api("PUT", "api/settings", {"consumiveis": True, "garantia": True, "news": True, "news_apps": True})
     b = await r.browser(p)
-    ctx, pg = await r.page(b, "pc", "dark", sem_csp=True)
-    await r.por_dentro(pg, "#/config", "#view")
+    ctx, pg = await r.page(b, "pc", "dark", without_csp=True)
+    await r.on_the_inside(pg, "#/config", "#view")
     r.check(await pg.evaluate(INV_FAKE), "a API trocada por dentro")
 
     async def js(expr, arg=None):
@@ -20,7 +20,7 @@ async def body(r, p):
       window.tx = (s, de) => { const e = (de || document).querySelector(s); return e ? e.textContent.trim().replace(/\\s+/g, ' ') : null; };
       window.txs = (s, de) => [...(de || document).querySelectorAll(s)].map((e) => e.textContent.trim().replace(/\\s+/g, ' '));
       window.toca = async (s, ms = 60) => { const e = document.querySelector('#view ' + s); if (e) e.click(); await dorme(ms); return !!e; };
-      window.tudo = (f) => { T.CFG_TODAS = true; T.renderView(false); const v = f(); T.CFG_TODAS = false; return v; }; return true""")
+      window.tudo = (f) => { T.CFG_ALL = true; T.renderView(false); const v = f(); T.CFG_ALL = false; return v; }; return true""")
 
     # -- os cartões dos outros apps: o que aparece depende do que eles mandam
     r.eq(await js("""const res = [], s0 = { ...T.S.settings }, g0 = T.S.gerencia, m0 = T.S.motivos; const ve = (x, st = {}) => { Object.assign(T.S, { gerencia: null, motivos: {}, cartoes: null, separa: null, memoria: null, venda: null, nota: {} }, x); T.S.settings = { ...s0, ...st }; return tudo(() => [txs('#p-gerencia .ot b'), txs('#p-memoria-app .ot > span')]); };
@@ -31,7 +31,7 @@ async def body(r, p):
           [[], ["A ficha de um item mostra os blocos do MemorIA ligados a ele."]], [[], ["Abra o MemorIA uma vez."]], [False, False, False], [False, False, True]],
          "os cartões do GerencIA, do MemorIA e do CorrerIA")
     r.eq(await js("""const res = [], ia = { ready: false, reason: 'no_entity', entities: [{ id: 'ai_task.a', name: 'IA Exemplo' }] }; const pai = window.parent; window.parent = { correriaSite: { base: 'site', aparelhos: false, apps: [], pessoa: 'Ana' } }; // no site do CorrerIA, sem o Home Assistant
-        res.push(tudo(() => [!!document.querySelector('#p-aparelhos'), tx('#p-ai .lead'), !!document.querySelector('#p-sensors')])); T.newsPeople = [{ id: 'p1', name: 'Ana', eu: true }]; res.push(T.newsTestWhy()); T.newsPeople = []; res.push(/Nenhuma pessoa cadastrada no site/.test(toMarkup(T.quemRecebe('news')))); T.newsPeople = null;
+        res.push(tudo(() => [!!document.querySelector('#p-aparelhos'), tx('#p-ai .lead'), !!document.querySelector('#p-sensors')])); T.newsPeople = [{ id: 'p1', name: 'Ana', eu: true }]; res.push(T.newsTestWhy()); T.newsPeople = []; res.push(/Nenhuma pessoa cadastrada no site/.test(toMarkup(T.whoGets('news')))); T.newsPeople = null;
         const sl = document.createElement('div'); T.renderAiPanel(sl, ia); res.push(T.aiReasonText(ia), txs('.ai-como li', sl).length, tx('#ai-chat option', sl), /Home Assistant/.test(sl.textContent)); T.S.voice = { ready: false, engines: [] }; T.renderVoicePanel(sl); res.push(/Veja abaixo como ligar/.test(sl.textContent), txs('.steps li', sl).length);
         window.parent = pai; res.push(tudo(() => !!document.querySelector('#p-aparelhos')), T.aiReasonText(ia)); return res"""),
          [[False, "Usa o Claude, o Gemini, o ChatGPT e o OpenRouter pelo CorrerIA.", False], "Nenhum aparelho seu recebe avisos. Na lista de módulos, toque em A sua conta e ligue.", True,
@@ -40,22 +40,22 @@ async def body(r, p):
 
     # -- o Uso da IA
     r.eq(await js("""const res = [], sl = document.createElement('div'); const u = T.usageExample(); u.days[6].quota = 1; u.today.custo_usd = 0.004; u.week.custo_usd = 1.5; u.month.custo_usd = 3.25;
-        u.month.custo_tipos = { foto: { usd: 1, tokens: 900, chamadas: 1, ias: { claude: { usd: 0.6, tokens: 500, chamadas: 1 }, outra: { usd: 0.2, tokens: 100 } } }, novo: { usd: 2.05, tokens: 100, chamadas: 2 } }; T.usageData = u; T.usageSel = ''; T.LS.set('inv-uso-por', 'nao-ha'); T.usageOndeOpen = true; T.renderUsage(sl);
+        u.month.custo_tipos = { foto: { usd: 1, tokens: 900, chamadas: 1, ias: { claude: { usd: 0.6, tokens: 500, chamadas: 1 }, outra: { usd: 0.2, tokens: 100 } } }, novo: { usd: 2.05, tokens: 100, chamadas: 2 } }; T.usageData = u; T.usageSel = ''; T.LS.set('inv-uso-por', 'nao-ha'); T.usageWhereOpen = true; T.renderUsage(sl);
         res.push(tx('.uso-tile.din .s', sl), txs('.uso-custo b', sl), tx('.uso-cap', sl), !!sl.querySelector('.uso-onde[open]')); u.days[6].quota = 3; u.month.custo_tipos = {}; T.renderUsage(sl); res.push(tx('.uso-cap', sl), !!sl.querySelector('.uso-agrupar'), !!sl.querySelector('.uso-custo'));
-        document.querySelector('#view').append(sl); const d = sl.querySelector('.uso-onde'); d.open = false; await ate(() => T.usageOndeOpen === false); res.push(T.usageOndeOpen); sl.remove(); T.LS.set('inv-uso-por', 'linha'); return res"""),
+        document.querySelector('#view').append(sl); const d = sl.querySelector('.uso-onde'); d.open = false; await ate(() => T.usageWhereOpen === false); res.push(T.usageWhereOpen); sl.remove(); T.LS.set('inv-uso-por', 'linha'); return res"""),
          ["menos de 1 centavo", ["InventarIA: novo", "InventarIA: Digitalizar com IA (Claude)", "InventarIA: Digitalizar com IA (outra)", "InventarIA: Digitalizar com IA"],
           "Hoje: 4 pedidos, 1 recusado pelo limite.", True, "Hoje: 4 pedidos, 3 recusados pelo limite.", False, False, False],
          "o Uso da IA: o custo de cada tipo, os recusados e a dobra que fica")
 
     # -- os apps do computador e do celular
     r.eq(await js("""const res = []; const ov = (x = {}) => ({ items: [], apps: { celulares: ['Celular da Ana'], sensores: 1, lista: [{ pacote: 'br.exemplo.radio', nome: 'Rádio da Cidade', conferir: false, manual: true }], ...x.apps }, pc: { lista: [{ pacote: 'pc:1', nome: 'Editor Fácil', ia: true }], ...x.pc } }); window.ov = ov;
-        T.S.settings.news_pc = true; F('GET', '^api/news$', () => ov()); T.poeNews(ov()); T.CFG_TODAS = true; T.renderView(false); res.push(document.querySelectorAll('#view [data-slot="apps-det"] > details > .app-det-l').length, tx('#view .apps-inativos summary'));
-        const dd = document.querySelector('#view .pc-det'); dd.open = false; await ate(() => T.pcDetAberto === false); T.paintAppsDet(); res.push(document.querySelector('#view .pc-det').open);
+        T.S.settings.news_pc = true; F('GET', '^api/news$', () => ov()); T.putNews(ov()); T.CFG_ALL = true; T.renderView(false); res.push(document.querySelectorAll('#view [data-slot="apps-det"] > details > .app-det-l').length, tx('#view .apps-inativos summary'));
+        const dd = document.querySelector('#view .pc-det'); dd.open = false; await ate(() => T.pcDetOpen === false); T.paintAppsDet(); res.push(document.querySelector('#view .pc-det').open);
         // Novo app: sem o nome, o Enter, o Adicionar e abrir outro, o que já está, e o erro do servidor
         let fica = null; F('POST', '^api/news/pc$', (b) => new Promise((ok) => { fica = () => ok({ ...ov(), id: 'x', nome: b.nome }); })); await toca('[data-act="pc-novo"]', 120); await clica('[data-ok]'); res.push(tx('[data-err]', topo()));
-        topo().querySelector('[name=nome]').value = 'Planilha Lua'; await clica('[data-outro]'); await clica('[data-outro]'); res.push(__H.filter((h) => h === 'POST api/news/pc').length); fica(); await aviso('Adicionado. Pode'); res.push(topo().querySelector('[name=nome]').value, T.pcDetAberto);
+        topo().querySelector('[name=nome]').value = 'Planilha Lua'; await clica('[data-outro]'); await clica('[data-outro]'); res.push(__H.filter((h) => h === 'POST api/news/pc').length); fica(); await aviso('Adicionado. Pode'); res.push(topo().querySelector('[name=nome]').value, T.pcDetOpen);
         topo().querySelector('[name=nome]').value = 'Agenda Sol'; topo().querySelector('form').requestSubmit(); await dorme(40); fica(); await aviso('Agenda Sol adicionado'); res.push(!!topo()); await dorme(150);
-        F('POST', '^api/news/apps/adicionar$', { adicionados: 0 }); T.openPcNovo(true); await dorme(100); topo().querySelector('[name=nome]').value = 'Rádio da Cidade'; await clica('[data-ok]', 100); res.push(tx('[data-err]', topo())); await clica('[data-x]', 80); await resp('descartar', 80); await dorme(200); res.push(!!topo()); return res"""),
+        F('POST', '^api/news/apps/adicionar$', { adicionados: 0 }); T.openNewPc(true); await dorme(100); topo().querySelector('[name=nome]').value = 'Rádio da Cidade'; await clica('[data-ok]', 100); res.push(tx('[data-err]', topo())); await clica('[data-x]', 80); await resp('descartar', 80); await dorme(200); res.push(!!topo()); return res"""),
          [0, "Inativos (1)", False, "Escreva o nome do app.", 1, "", True, False, "Rádio da Cidade já está nos apps do celular.", False],
          "os apps do computador: a dobra, o Novo app e o Adicionar e abrir outro")
     r.eq(await js("""const res = []; const png = await new Promise((ok) => { const c = document.createElement('canvas'); c.width = c.height = 30; c.toBlob(ok, 'image/png'); }); const manda = async (l) => { const d = new DataTransfer(); l.forEach((f) => d.items.add(f)); const i = document.querySelector('#pick-files'); i.files = d.files; i.dispatchEvent(new Event('change', { bubbles: true })); };
@@ -69,16 +69,16 @@ async def body(r, p):
           "Sem rede.", True, "1 app adicionado"],
          "Encontrar com IA: os prints, o que não abre, o limite e os lidos")
     # -- o A cada de um número qualquer, e a busca com fonte que o servidor não grava
-    r.eq(await js("""const res = []; const BU = { modo: 'correria', central: true, recall_every: 15, recall_max: 10, recall_mes: 0, recall_para: [], recall_aviso: true }; T.S.busca = BU; F('GET', '^api/busca$', () => BU); T.CFG_TODAS = true; T.renderView(false); const puts = []; F('PUT', '^api/settings$', (b) => { puts.push(b); Object.assign(BU, b); return {}; });
+    r.eq(await js("""const res = []; const BU = { modo: 'correria', central: true, recall_every: 15, recall_max: 10, recall_mes: 0, recall_para: [], recall_aviso: true }; T.S.busca = BU; F('GET', '^api/busca$', () => BU); T.CFG_ALL = true; T.renderView(false); const puts = []; F('PUT', '^api/settings$', (b) => { puts.push(b); Object.assign(BU, b); return {}; });
         res.push(document.querySelector('#recall-hora').value); await toca('[data-act="cada"][data-k="recall-every"][data-v="outro"]'); const n = (v) => { const e = document.querySelector('#recall-every'); e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }; n('15'); await dorme(60); res.push(puts.length, !!document.querySelector('#recall-every'));
         await toca('[data-act="cada"][data-k="recall-every"][data-v="outro"]'); limpaAviso(); n('1'); await aviso('Conferir'); res.push(ultimo(), puts, document.querySelector('#recall-every').value); limpaAviso();
-        F('PUT', '^api/settings$', { __erro: 'O cartão de memória está cheio.' }); T.newsPeople = null; await toca('[data-act="cada"][data-k="recall-every"][data-v="7"]', 0); await aviso('O cartão'); res.push(ultimo(), document.querySelector('#recall-every').value); limpaAviso(); T.CFG_TODAS = false; return res"""),
+        F('PUT', '^api/settings$', { __erro: 'O cartão de memória está cheio.' }); T.newsPeople = null; await toca('[data-act="cada"][data-k="recall-every"][data-v="7"]', 0); await aviso('O cartão'); res.push(ultimo(), document.querySelector('#recall-every').value); limpaAviso(); T.CFG_ALL = false; return res"""),
          ["10:00", 0, False, "Conferir recalls todo dia", [{"recall_every": 1}], "1", "O cartão de memória está cheio.", "1"],
          "o A cada: o mesmo número não grava, o 1 diz todo dia, e o que o servidor recusa volta")
 
     # -- a nota fiscal, o Nunca controlar: vazio, repetido e o erro
-    r.eq(await js("""const res = []; const puts = []; F('PUT', '^api/settings$', (b) => { puts.push(b.nfce_ignorar); return {}; }); T.CFG_TODAS = true; T.renderView(false); const add = async (v) => { limpaAviso(); document.querySelector('#nfce-ign-in').value = v; await toca('[data-act="nfce-ign-add"]', 80); return ultimo(); };
-        res.push(await add('  '), document.activeElement.id, await add('alface'), txs('#p-nfce .nfce-ign-t'), document.activeElement.id, await add('Alface'), await add('0705.19.00'), puts); F('PUT', '^api/settings$', { __erro: 'Sem rede.' }); res.push(await add('pão'), T.S.settings.nfce_ignorar); T.S.settings.nfce_ignorar = []; T.CFG_TODAS = false; return res"""),
+    r.eq(await js("""const res = []; const puts = []; F('PUT', '^api/settings$', (b) => { puts.push(b.nfce_ignorar); return {}; }); T.CFG_ALL = true; T.renderView(false); const add = async (v) => { limpaAviso(); document.querySelector('#nfce-ign-in').value = v; await toca('[data-act="nfce-ign-add"]', 80); return ultimo(); };
+        res.push(await add('  '), document.activeElement.id, await add('alface'), txs('#p-nfce .nfce-ign-t'), document.activeElement.id, await add('Alface'), await add('0705.19.00'), puts); F('PUT', '^api/settings$', { __erro: 'Sem rede.' }); res.push(await add('pão'), T.S.settings.nfce_ignorar); T.S.settings.nfce_ignorar = []; T.CFG_ALL = false; return res"""),
          ["", "nfce-ign-in", "Adicionado: alface", ["alface"], "nfce-ign-in", "Já está na lista.", "Adicionado: 0705.19.00", [["alface"], ["alface", "0705.19.00"]], "Sem rede.",
           ["alface", "0705.19.00"]],
          "o Nunca controlar: vazio, novo, repetido, o NCM e o erro")

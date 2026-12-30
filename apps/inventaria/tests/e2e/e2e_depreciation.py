@@ -9,13 +9,13 @@ from datetime import date
 from e2e_lib import OVERFLOW, SIZES, TMP, main
 
 SIZES.setdefault("cel390", (390, 844, True))
-TAXAS = {"eletronicos": 20, "moveis": 10, "imoveis": -3, "outros": 10}
+RATES = {"eletronicos": 20, "moveis": 10, "imoveis": -3, "outros": 10}
 
 
-def hoje_de(it, hoje):
+def value_today(it, today):
     v = float(it.get("value") or 0)
     d0 = date.fromisoformat(str(it.get("valueAt") or it.get("createdAt") or "")[:10])
-    return v * (1 - TAXAS.get(it.get("cat") or "outros", 10) / 100) ** (max(0, (hoje - d0).days) / 365.25)
+    return v * (1 - RATES.get(it.get("cat") or "outros", 10) / 100) ** (max(0, (today - d0).days) / 365.25)
 
 
 def num(txt):
@@ -23,10 +23,10 @@ def num(txt):
 
 
 async def body(r, p):
-    arq = os.path.join(TMP, "gerencia-deprec.json")
-    with open(arq, "w", encoding="utf-8") as f:
-        json.dump({"app": "gerencia", "nome": "GerencIA", "depreciacao": TAXAS}, f)
-    r.start(search=False, env={"INV_GERENCIA": arq})
+    file = os.path.join(TMP, "gerencia-deprec.json")
+    with open(file, "w", encoding="utf-8") as f:
+        json.dump({"app": "gerencia", "nome": "GerencIA", "depreciacao": RATES}, f)
+    r.start(search=False, env={"INV_GERENCIA": file})
     # um item eletrônico com o valor de dois anos atrás
     d = r.data()
     tv = next(i for i in d["items"] if float(i.get("value") or 0) > 0)
@@ -34,7 +34,7 @@ async def body(r, p):
     b = await r.browser(p)
     _ctx, pg = await r.page(b, "cel390", "dark")
     await r.open(pg, "#/")
-    gravado = num(await pg.locator(".tag-value").text_content())
+    written = num(await pg.locator(".tag-value").text_content())
     r.eq((await pg.locator(".tag-label").text_content()).strip(), "Patrimônio", "desligado: o patrimônio gravado")
     await r.open(pg, "#/config/integracoes", ".more-tabs")
     ids = await pg.evaluate("[...document.querySelectorAll('#view section.panel')].map(s => s.id)")
@@ -49,22 +49,22 @@ async def body(r, p):
     r.eq(" ".join((await pg.locator("#p-gerencia .ot:has(#deprec-h) > span").text_content()).split()), "Os valores perdem, por ano, a taxa de cada categoria do GerencIA.",
          "diz o que faz, sem «Ligado»")
     # o patrimônio de hoje: a conta do GerencIA
-    hoje = date.today()
+    today = date.today()
     d = r.data()
-    esperado = round(sum(hoje_de(i, hoje) for i in d["items"]))
+    awaited = round(sum(value_today(i, today) for i in d["items"]))
     await r.open(pg, "#/")
     r.eq((await pg.locator(".tag-label").text_content()).strip(), "Patrimônio hoje", "ligado: Patrimônio hoje")
-    agora = num(await pg.locator(".tag-value").text_content())
-    r.check(abs(agora - esperado) <= 1 and agora < gravado, f"o patrimônio de hoje, com a depreciação ({gravado} → {agora}, esperava {esperado})")
+    now = num(await pg.locator(".tag-value").text_content())
+    r.check(abs(now - awaited) <= 1 and now < written, f"o patrimônio de hoje, com a depreciação ({written} → {now}, esperava {awaited})")
     await r.shot(pg, "inicio")
     # a ficha: o valor de hoje, e embaixo o gravado, a data e a taxa
     tv = next(i for i in d["items"] if i["id"] == tv["id"])
     await r.open(pg, f"#/i/{tv['id']}", ".ihead")
-    linha = " ".join((await pg.locator('[data-slot="valor-gravado"]').text_content()).split())
-    dia = date.fromisoformat(str(tv.get("valueAt") or tv.get("createdAt"))[:10])
-    r.check(linha.endswith(f"em {dia:%d/%m/%Y}, −20% ao ano") and linha.startswith("R$"), f"a ficha: o gravado, a data e a taxa ({linha})")
+    row = " ".join((await pg.locator('[data-slot="valor-gravado"]').text_content()).split())
+    day = date.fromisoformat(str(tv.get("valueAt") or tv.get("createdAt"))[:10])
+    r.check(row.endswith(f"em {day:%d/%m/%Y}, −20% ao ano") and row.startswith("R$"), f"a ficha: o gravado, a data e a taxa ({row})")
     big = num(await pg.locator(".ival .big").text_content())
-    r.check(abs(big / 100 - hoje_de(tv, hoje)) < 0.02 or (hoje - dia).days == 0, f"o valor de hoje do item ({big / 100})")
+    r.check(abs(big / 100 - value_today(tv, today)) < 0.02 or (today - day).days == 0, f"o valor de hoje do item ({big / 100})")
     await r.shot(pg, "ficha")
     # o relatório diz
     await r.open(pg, "#/relatorio", ".rhead, .report")
@@ -77,7 +77,7 @@ async def body(r, p):
     await pg.click('label.switch:has([data-input="deprec-on"])')
     await pg.locator(".toast", has_text="Valor de hoje desligado").wait_for(timeout=8000)
     await r.open(pg, "#/")
-    r.eq(num(await pg.locator(".tag-value").text_content()), gravado, "desligado: o patrimônio gravado de volta")
+    r.eq(num(await pg.locator(".tag-value").text_content()), written, "desligado: o patrimônio gravado de volta")
     await b.close()
 
 

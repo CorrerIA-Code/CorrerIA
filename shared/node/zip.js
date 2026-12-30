@@ -21,14 +21,14 @@ export function crc32(buf) {
   return (c ^ 0xffffffff) >>> 0;
 }
 
-function dosTime(date) {
+function ofTeams(date) {
   const time = (date.getHours() << 11) | (date.getMinutes() << 5) | Math.floor(date.getSeconds() / 2);
   const day = ((date.getFullYear() - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate();
   return { time, day };
 }
 
 /** A file of the .zip ({name, data: Buffer|string}), packed when it gets smaller: {name, body, stored, size, rawSize, crc}. */
-function empacotar(f) {
+function pack(f) {
   const raw = Buffer.isBuffer(f.data) ? f.data : Buffer.from(String(f.data), "utf8");
   const packed = zlib.deflateRawSync(raw, { level: 9 });
   const stored = packed.length >= raw.length;
@@ -37,7 +37,7 @@ function empacotar(f) {
 }
 
 /** What comes before each file in the .zip (without its name). */
-function cabeca(e, { time, day }) {
+function head(e, { time, day }) {
   const local = Buffer.alloc(30);
   local.writeUInt32LE(0x04034b50, 0);
   local.writeUInt16LE(20, 4);
@@ -54,10 +54,10 @@ function cabeca(e, { time, day }) {
 }
 
 /** The index at the end of the .zip: each file and where it begins (at). */
-function indiceDe(itens, { time, day }) {
+function indexIn(items, { time, day }) {
   const central = [];
   let offset = 0;
-  for (const e of itens) {
+  for (const e of items) {
     const cen = Buffer.alloc(46);
     cen.writeUInt32LE(0x02014b50, 0);
     cen.writeUInt16LE(20, 4);
@@ -77,8 +77,8 @@ function indiceDe(itens, { time, day }) {
   const cd = Buffer.concat(central);
   const end = Buffer.alloc(22);
   end.writeUInt32LE(0x06054b50, 0);
-  end.writeUInt16LE(itens.length, 8);
-  end.writeUInt16LE(itens.length, 10);
+  end.writeUInt16LE(items.length, 8);
+  end.writeUInt16LE(items.length, 10);
   end.writeUInt32LE(cd.length, 12);
   end.writeUInt32LE(offset, 16);
   return Buffer.concat([cd, end]);
@@ -86,9 +86,9 @@ function indiceDe(itens, { time, day }) {
 
 /** files: [{name, data: Buffer|string}] -> Buffer */
 export function makeZip(files, date = new Date()) {
-  const quando = dosTime(date);
-  const itens = files.map(empacotar);
-  return Buffer.concat([...itens.flatMap((e) => [cabeca(e, quando), e.name, e.body]), indiceDe(itens, quando)]);
+  const when = ofTeams(date);
+  const items = files.map(pack);
+  return Buffer.concat([...items.flatMap((e) => [head(e, when), e.name, e.body]), indexIn(items, when)]);
 }
 
 /**
@@ -97,24 +97,24 @@ export function makeZip(files, date = new Date()) {
  * known before writing (Content-Length), write(out)}; out(bytes) may return a promise (a slow disk or network), waited for.
  */
 export function zipStream(files, date = new Date()) {
-  const quando = dosTime(date);
-  const itens = files.map((f) => (f.path ? { name: Buffer.from(f.name, "utf8"), path: f.path, stored: true, size: f.size, rawSize: f.size, crc: 0 } : empacotar(f)));
-  const size = itens.reduce((n, e) => n + 30 + e.name.length + e.size + 46 + e.name.length, 22);
-  if (size >= 0xffffffff || itens.length >= 0xffff) throw new Error("Os anexos passam de 4 GB, o máximo de um arquivo .zip.");
+  const when = ofTeams(date);
+  const items = files.map((f) => (f.path ? { name: Buffer.from(f.name, "utf8"), path: f.path, stored: true, size: f.size, rawSize: f.size, crc: 0 } : pack(f)));
+  const size = items.reduce((n, e) => n + 30 + e.name.length + e.size + 46 + e.name.length, 22);
+  if (size >= 0xffffffff || items.length >= 0xffff) throw new Error("Os anexos passam de 4 GB, o máximo de um arquivo .zip.");
   return {
     size,
     async write(out) {
-      for (const e of itens) {
+      for (const e of items) {
         let body = e.body;
         if (e.path) {
           body = await fs.promises.readFile(e.path);
           if (body.length !== e.size) throw new Error("Um anexo mudou enquanto o arquivo era montado. Tente de novo.");
           e.crc = crc32(body);
         }
-        await out(Buffer.concat([cabeca(e, quando), e.name]));
+        await out(Buffer.concat([head(e, when), e.name]));
         if (body.length) await out(body);
       }
-      await out(indiceDe(itens, quando));
+      await out(indexIn(items, when));
     },
   };
 }
@@ -122,11 +122,11 @@ export function zipStream(files, date = new Date()) {
 // o mesmo texto do CorrerIA 1.138.1 (textos-familia.md): quanto é o máximo
 const tooBig = (max) => `O arquivo passa de ${Math.round(max / (1024 * 1024))} MB, o máximo para importar.`;
 
-const DANIFICADO = "O arquivo está danificado. Exporte de novo e tente outra vez.";
-const INDICE_MAX = 32 * 1024 * 1024; // o índice de 65 mil arquivos fica em uns 8 MB
+const DAMAGED = "O arquivo está danificado. Exporte de novo e tente outra vez.";
+const INDEX_MAX = 32 * 1024 * 1024; // o índice de 65 mil arquivos fica em uns 8 MB
 
 /** A Buffer, or the path of a file of the disk: {size, ler(at, n) -> the bytes that are there (fewer at the end)}. */
-export function fonte(x) {
+export function source(x) {
   if (Buffer.isBuffer(x)) return { size: x.length, ler: (at, n) => x.subarray(at, at + n) };
   const { size } = fs.statSync(x);
   return {
@@ -151,25 +151,25 @@ export function fonte(x) {
  * maxTotal.
  */
 export function openZip(x, { maxTotal = 200 * 1024 * 1024 } = {}) {
-  const f = fonte(x);
-  const rabo = Math.max(0, f.size - 22 - 65535);
-  const fim = f.ler(rabo, f.size - rabo);
+  const f = source(x);
+  const tail = Math.max(0, f.size - 22 - 65535);
+  const end = f.ler(tail, f.size - tail);
   let eocd = -1;
-  for (let i = fim.length - 22; i >= 0; i--) {
-    if (fim.readUInt32LE(i) === 0x06054b50) {
+  for (let i = end.length - 22; i >= 0; i--) {
+    if (end.readUInt32LE(i) === 0x06054b50) {
       eocd = i;
       break;
     }
   }
   if (eocd < 0) throw new Error("O arquivo está incompleto ou não é um backup. Baixe de novo e tente outra vez.");
-  const count = fim.readUInt16LE(eocd + 10);
-  const cdAt = fim.readUInt32LE(eocd + 16);
-  const cd = f.ler(cdAt, Math.min(Math.max(0, rabo + eocd - cdAt), INDICE_MAX));
+  const count = end.readUInt16LE(eocd + 10);
+  const cdAt = end.readUInt32LE(eocd + 16);
+  const cd = f.ler(cdAt, Math.min(Math.max(0, tail + eocd - cdAt), INDEX_MAX));
   let p = 0;
   const out = [];
   let total = 0;
   for (let n = 0; n < count; n++) {
-    if (p + 46 > cd.length || cd.readUInt32LE(p) !== 0x02014b50) throw new Error(DANIFICADO);
+    if (p + 46 > cd.length || cd.readUInt32LE(p) !== 0x02014b50) throw new Error(DAMAGED);
     const flags = cd.readUInt16LE(p + 8);
     const method = cd.readUInt16LE(p + 10);
     const size = cd.readUInt32LE(p + 20);
@@ -185,9 +185,9 @@ export function openZip(x, { maxTotal = 200 * 1024 * 1024 } = {}) {
     total += rawSize;
     if (total > maxTotal) throw new Error(tooBig(maxTotal));
     /** The first n bytes of the file as it is in the .zip (packed or not). */
-    const corpo = (n) => {
+    const body = (n) => {
       const local = f.ler(localAt, 30);
-      if (local.length < 30) throw new Error(DANIFICADO);
+      if (local.length < 30) throw new Error(DAMAGED);
       return f.ler(localAt + 30 + local.readUInt16LE(26) + local.readUInt16LE(28), n);
     };
     out.push({
@@ -197,21 +197,21 @@ export function openZip(x, { maxTotal = 200 * 1024 * 1024 } = {}) {
         if (method !== 0 && method !== 8) throw new Error("O arquivo foi compactado de um jeito que o módulo não lê. Use o arquivo do Exportar como veio.");
         // guardado: o tamanho é o mesmo (senão, várias entradas no mesmo pedaço passavam do limite); compactado, nunca muito
         // maior que aberto
-        if (method === 0 ? size !== rawSize : size > rawSize + (rawSize >> 8) + 64) throw new Error(DANIFICADO);
-        const body = corpo(size);
-        if (body.length !== size) throw new Error(DANIFICADO);
-        if (method === 0) return Buffer.from(body);
+        if (method === 0 ? size !== rawSize : size > rawSize + (rawSize >> 8) + 64) throw new Error(DAMAGED);
+        const content = body(size);
+        if (content.length !== size) throw new Error(DAMAGED);
+        if (method === 0) return Buffer.from(content);
         // nunca mais que o tamanho que o .zip diz (e a soma deles, até maxTotal): o que diz pouco e abre muito (zip bomb) é recusado
         try {
-          return zlib.inflateRawSync(body, { maxOutputLength: Math.max(1, rawSize) });
+          return zlib.inflateRawSync(content, { maxOutputLength: Math.max(1, rawSize) });
         } catch (err) {
-          throw new Error(err.code === "ERR_BUFFER_TOO_LARGE" ? tooBig(maxTotal) : DANIFICADO);
+          throw new Error(err.code === "ERR_BUFFER_TOO_LARGE" ? tooBig(maxTotal) : DAMAGED);
         }
       },
       comeco(n) {
         try {
-          if (method === 0) return Buffer.from(corpo(Math.min(n, size)));
-          return zlib.inflateRawSync(corpo(Math.min(4096, size)), { finishFlush: zlib.constants.Z_SYNC_FLUSH }).subarray(0, n);
+          if (method === 0) return Buffer.from(body(Math.min(n, size)));
+          return zlib.inflateRawSync(body(Math.min(4096, size)), { finishFlush: zlib.constants.Z_SYNC_FLUSH }).subarray(0, n);
         } catch {
           return Buffer.alloc(0);
         }

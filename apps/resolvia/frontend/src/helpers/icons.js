@@ -1,9 +1,9 @@
 // Icons from Lucide (ISC License, https://lucide.dev), only of this app; the ones of the other apps too are in shared/icons.js.
 import * as icons from "../shared/icon-set.js";
-import { COMUNS } from "../shared/icons.js";
+import { COMMON_ONES } from "../shared/icons.js";
 
 export const ICONS = {
-  ...COMUNS,
+  ...COMMON_ONES,
 "chart-pie": icons.CHART_PIE,
 "calendar-off": icons.CALENDAR_OFF,
 "layout-list": icons.LAYOUT_LIST,

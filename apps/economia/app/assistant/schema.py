@@ -3,22 +3,22 @@
 from shared import manual as manual_do_app
 
 
-CATS_CORRERIA = {"farmacias": "Farmácias", "mercados": "Mercados", "petshops": "Pet shops", "online": "Online"}
-MAX_OFERTAS_CORRERIA = 50
+CORRERIA_CATS = {"farmacias": "Farmácias", "mercados": "Mercados", "petshops": "Pet shops", "online": "Online"}
+MAX_CORRERIA_OFFERS = 50
 # As ordens do Ordenar por do cartão Ofertas, no economia_ofertas, com o que o alto da resposta diz
-ORDEM_OFERTAS = {"desconto": "as de maior desconto primeiro", "preco": "as de menor preço primeiro",
+OFFERS_ORDER = {"desconto": "as de maior desconto primeiro", "preco": "as de menor preço primeiro",
                  "para_voce": "primeiro as da lista e as do gosto da casa"}
 
 
-class ErroFerramenta(ValueError):
+class ToolError(ValueError):
     pass
 
 
-def _obj(props, obrig=()):
-    return {"type": "object", "properties": props, "required": list(obrig), "additionalProperties": False}
+def _obj(props, required=()):
+    return {"type": "object", "properties": props, "required": list(required), "additionalProperties": False}
 
 
-PRODUTO = {"type": "string", "description": "O produto, com marca e tamanho quando fizer sentido, como \"Café Pilão 500 g\"."}
+PRODUCT = {"type": "string", "description": "O produto, com marca e tamanho quando fizer sentido, como \"Café Pilão 500 g\"."}
 DO_ITEM = {"type": "string", "description": "O item, com o nome como está na lista (de economia_lista)."}
 
 

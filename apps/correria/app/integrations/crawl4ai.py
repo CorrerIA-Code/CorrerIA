@@ -1,7 +1,7 @@
 """O Crawl4AI (https://github.com/unclecode/crawl4ai, Apache-2.0): o outro leitor de página, para quem não tem o Chrome na imagem. Dois jeitos:
 
 - em casa, num computador da pessoa: o endereço e a senha do programa (o CRAWL4AI_API_TOKEN dele). Pede uns 4 GB de memória;
-- na nuvem deles: uma chave grátis, com 1.000 créditos por mês e sem cartão. Uma página num navegador gasta 0,8.
+- na nuvem deles: uma chave grátis, com créditos todo mês e sem cartão. Quantos restam, a resposta diz.
 
 Na nuvem, um site que barra programas faz o serviço insistir com outro navegador. Aqui isso não vale: a página que só veio desse jeito é jogada fora.
 https://docs.crawl4ai.com/core/self-hosting/ e https://crawl4ai.com/llms-full.txt"""

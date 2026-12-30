@@ -7,8 +7,8 @@ import { plural } from "../frontend/src/helpers/util.js";
 
 const app = readFileSync(new URL("../frontend/src/core/resolvia-panel.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const card = app.slice(app.indexOf("  _renderListCard(l, showGroup) {"), app.indexOf("    return html`\n      <button class=\"list-card"));
-const corpo = app.slice(app.indexOf("  _listCardLabel(l, showGroup) {") + "  _listCardLabel(l, showGroup) {".length, app.indexOf("  _renderListCard(l, showGroup) {"));
-const label = new Function("plural", `return (l, showGroup) => {${corpo.slice(0, corpo.lastIndexOf("}"))}};`)(plural);
+const body = app.slice(app.indexOf("  _listCardLabel(l, showGroup) {") + "  _listCardLabel(l, showGroup) {".length, app.indexOf("  _renderListCard(l, showGroup) {"));
+const label = new Function("plural", `return (l, showGroup) => {${body.slice(0, body.lastIndexOf("}"))}};`)(plural);
 
 test("o amarelo do que vence hoje também quando há atrasados, cada um com o seu número", () => {
   // O vermelho em palavras («2 atrasados»), como o «3 hoje» ao lado

@@ -2,8 +2,8 @@
 import unittest
 import unittest.mock as mock
 
-from tests.base import importar_servidor
-S = importar_servidor()
+from tests.base import import_server
+S = import_server()
 from assistant import energy  # noqa: E402
 from data import tables  # noqa: E402
 from services import card_iof, subscription_tips  # noqa: E402
@@ -20,7 +20,7 @@ class CardIofTest(unittest.TestCase):
         with mock.patch.object(tables.TABLES, "data", lambda name: {"exterior": [{"desde": "2025-07-17", "aliquota": 3.5}, {"desde": "2026-06-01", "aliquota": 20}]}):
             tables.TABLES.changed(card_iof.TABLE)
         self.assertEqual((energy._iof_txt("2026-05-31"), energy._iof_txt("2026-06-01")), ("3,5%", "20%"))
-        self.assertEqual([subscription_tips.casar(63, [PLAN], 5, day)[0] is not None for day in ("2026-05-31", "2026-06-01")], [False, True], "a mesma cobrança, com o IOF do dia dela")
+        self.assertEqual([subscription_tips.match(63, [PLAN], 5, day)[0] is not None for day in ("2026-05-31", "2026-06-01")], [False, True], "a mesma cobrança, com o IOF do dia dela")
 
     def test_a_bad_table_does_not_enter(self):
         good = {"desde": "2026-01-01", "aliquota": 3.5}

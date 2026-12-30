@@ -3,12 +3,12 @@ import { FoldsBase } from "../shared/folds.js";
 import { fieldKeyOf } from "../core/labels.js";
 
 export const FoldsMixin = (Base) => class extends FoldsBase(Base) {
-  _chaveDoCampo(field) {
+  _fieldKey(field) {
     return fieldKeyOf(field);
   }
 
   /** Também os papéis, os horários, o Equipamento de um só e o Onde. */
-  get _camposQueFecham() {
-    return `${super._camposQueFecham}, :scope > .papers, :scope > .time-list, :scope > .eq-sel, :scope > .seg.where`;
+  get _fieldsThatClose() {
+    return `${super._fieldsThatClose}, :scope > .papers, :scope > .time-list, :scope > .eq-sel, :scope > .seg.where`;
   }
 };

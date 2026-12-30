@@ -4,7 +4,7 @@
 import contextlib
 import asyncio, json, os, shutil, subprocess, time, urllib.request
 from pathlib import Path
-from database_lib import guardado
+from database_lib import kept
 
 REPO = os.environ.get("E2E_CRONOLOGIA", "")
 SP = os.environ["E2E_TMP"]
@@ -41,12 +41,12 @@ class Stack:
         os.makedirs(f"{self.dir}/media"); os.makedirs(f"{self.dir}/share")
         if data is not None: Path(f"{self.dir}/cronologia.json").write_text(json.dumps(data))
         env = dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{self.dir}/media", FAKE_HA_PORT=HA_PORT, **(fake_env or {}))
-        with open(f"{self.dir}/fake.log", "w") as saida:
-            self.fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=saida, stderr=subprocess.STDOUT)
+        with open(f"{self.dir}/fake.log", "w") as exit_:
+            self.fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=exit_, stderr=subprocess.STDOUT)
         time.sleep(0.6)
         aenv = dict(os.environ, TZ="America/Sao_Paulo", PORT=APP_PORT, CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_REST_URL=f"{HA}/api", HA_TOKEN="dev", DATA_DIR=self.dir, MEDIA_DIR=f"{self.dir}/media", SHARE_DIR=f"{self.dir}/share", **(app_env or {}))
-        with open(f"{self.dir}/app.log", "w") as saida:
-            self.app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT)
+        with open(f"{self.dir}/app.log", "w") as exit_:
+            self.app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=exit_, stderr=subprocess.STDOUT)
         for _ in range(60):
             if "calendários encontrados" in self.app_log(): break
             time.sleep(0.1)
@@ -54,7 +54,7 @@ class Stack:
         for p in (self.app, self.fake): p.kill()
     def fake_log(self): return Path(f"{self.dir}/fake.log").read_text()
     def app_log(self): return Path(f"{self.dir}/app.log").read_text()
-    def stored(self): return guardado(self.dir)
+    def stored(self): return kept(self.dir)
     def notifications(self): return json.loads(urllib.request.urlopen(f"{HA}/dev/notifications").read())
     def fire(self, event_type, data):
         urllib.request.urlopen(urllib.request.Request(f"{HA}/dev/fire", data=json.dumps({"event_type": event_type, "data": data}).encode(), method="POST")).read()

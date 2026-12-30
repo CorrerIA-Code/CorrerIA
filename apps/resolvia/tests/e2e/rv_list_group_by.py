@@ -20,12 +20,12 @@ def check(c, label):
     else: failed.append(label)
 fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, TZ="America/Sao_Paulo"), stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-with open(f"{SP}/rvla_app.log", "w") as saida:
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rvla_app.log", "w") as exit_:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 
-GRUPOS = "(el) => [...el.renderRoot.querySelectorAll('.list-grp')].map((g) => [g.querySelector('.grp-h b').textContent.trim(), g.querySelectorAll('.item').length, g.dataset.group])"
-PRAZOS = ["Atrasados", "Hoje", "Amanhã", "Próximos 7 dias", "Mais adiante", "Sem prazo"]
+GROUPS = "(el) => [...el.renderRoot.querySelectorAll('.list-grp')].map((g) => [g.querySelector('.grp-h b').textContent.trim(), g.querySelectorAll('.item').length, g.dataset.group])"
+DUE_DATES = ["Atrasados", "Hoje", "Amanhã", "Próximos 7 dias", "Mais adiante", "Sem prazo"]
 
 
 async def main():
@@ -54,18 +54,18 @@ async def main():
             check(await a.locator(".agrupar-seg button[aria-checked=true]").inner_text() == "Prazo" and await a.locator(".list-grp").count() > 0, f"{w}: Prazo de início")
             cx = await a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.agrupar-seg button')].map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.top)]; })")
             check(len({c[0] for c in cx}) == 1 and len({c[1] for c in cx}) == 1, f"{w}: numa linha, do mesmo tamanho ({cx})")
-            cortados = await a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.agrupar-seg button span')].filter((s) => s.scrollWidth > s.clientWidth + 1).map((s) => s.textContent)")
-            check(not cortados, f"{w}: os nomes inteiros, sem reticências ({cortados})")
+            clipped = await a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.agrupar-seg button span')].filter((s) => s.scrollWidth > s.clientWidth + 1).map((s) => s.textContent)")
+            check(not clipped, f"{w}: os nomes inteiros, sem reticências ({clipped})")
             # Prazo
-            gs = await a.evaluate(GRUPOS)
-            nomes = [g[0] for g in gs]
-            check(gs and all(n in PRAZOS for n in nomes) and nomes == sorted(nomes, key=PRAZOS.index), f"{w}: Prazo: na ordem do Agora ({nomes})")
+            gs = await a.evaluate(GROUPS)
+            names = [g[0] for g in gs]
+            check(gs and all(n in DUE_DATES for n in names) and names == sorted(names, key=DUE_DATES.index), f"{w}: Prazo: na ordem do Agora ({names})")
             check(sum(g[1] for g in gs) == pend, f"{w}: os mesmos {pend} itens, nos grupos")
             nums = [t.strip() for t in await a.locator(".list-grp .grp-h .grp-n").all_inner_texts()]
             check(nums == [f"{g[1]} itens" if g[1] != 1 else "1 item" for g in gs], f"{w}: quantos no título ({nums})")
             check(not await pg.evaluate("() => document.documentElement.scrollWidth > innerWidth"), f"{w}: nada passa da largura")
-            arrasta = await a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.list-grp')].map((g) => [g.dataset.group, g.querySelectorAll('.item[data-drag]').length])")
-            check(all((n == 0) == (gid != "prazo:none") for gid, n in arrasta if gid), f"{w}: por Prazo, arrastar só no Sem prazo, que segue a ordem da lista ({arrasta})")
+            drags = await a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.list-grp')].map((g) => [g.dataset.group, g.querySelectorAll('.item[data-drag]').length])")
+            check(all((n == 0) == (gid != "prazo:none") for gid, n in drags if gid), f"{w}: por Prazo, arrastar só no Sem prazo, que segue a ordem da lista ({drags})")
             await pg.screenshot(path=f"{SP}/shots/rvla-prazo-{w}.png")
             # um grupo fecha pelo título
             g0 = a.locator(".list-grp").first
@@ -73,7 +73,7 @@ async def main():
             check(await g0.locator(".item").count() == 0 and await g0.locator(".grp-h").get_attribute("aria-expanded") == "false", f"{w}: o grupo fecha pelo título")
             # Quem faz
             await a.locator(".agrupar-seg button", has_text="Quem faz").click(); await pg.wait_for_timeout(350)
-            qs = await a.evaluate(GRUPOS)
+            qs = await a.evaluate(GROUPS)
             check(qs and qs[0][0] == "Nós mesmos" and sum(g[1] for g in qs) == pend, f"{w}: Quem faz: Nós mesmos primeiro ({[g[0] for g in qs]})")
             check(await a.locator(".list-grp").first.locator(".item[data-drag]").count() == qs[0][1], f"{w}: Quem faz: arrastar dentro do grupo, na ordem da lista")
             # o bloco fecha pelo título, com o escolhido ao lado; o aparelho lembra
@@ -96,8 +96,8 @@ async def main():
             # Sem o Controlar prazos, nada de Prazo
             await a.evaluate("(el) => { delete el._listGroupOps; el._dueOn = () => false; el.requestUpdate(); }"); await pg.wait_for_timeout(300)
             ops = [t.strip() for t in await a.locator("#lista-agrupar + .incluir .agrupar-seg button").all_inner_texts()] if await a.locator("#lista-agrupar").count() else []
-            gs = [g[0] for g in await a.evaluate(GRUPOS)]
-            check("Prazo" not in ops and not any(g in PRAZOS for g in gs), f"{w}: sem prazos, sem o Prazo ({ops}, {gs})")
+            gs = [g[0] for g in await a.evaluate(GROUPS)]
+            check("Prazo" not in ops and not any(g in DUE_DATES for g in gs), f"{w}: sem prazos, sem o Prazo ({ops}, {gs})")
             await a.evaluate("(el, p) => el._go(p)", "/buscar"); await pg.wait_for_timeout(500)
             if await a.locator("#agrupar-por[aria-expanded=false]").count(): await a.locator("#agrupar-por").click(); await pg.wait_for_timeout(200)
             bops = [t.strip() for t in await a.locator("#agrupar-por + .incluir .agrupar-seg button").all_inner_texts()] if await a.locator("#agrupar-por").count() else []

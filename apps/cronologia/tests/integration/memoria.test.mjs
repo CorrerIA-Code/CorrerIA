@@ -13,7 +13,7 @@ let c;
 let fake;
 const asked = [];
 let key = "segredo";
-const T = (inicio, extra = {}) => ({ inicio, agora: false, ontem: false, amanha: false, bloco: "Diário", bloco_id: "b1", cor: "lilas", folha_id: `f${inicio}`, titulo: "Noite", texto: "Noite\n☐ Ler 20 páginas", tipo: "trecho", outros: 0, ...extra });
+const T = (start, extra = {}) => ({ inicio: start, agora: false, ontem: false, amanha: false, bloco: "Diário", bloco_id: "b1", cor: "lilas", folha_id: `f${start}`, titulo: "Noite", texto: "Noite\n☐ Ler 20 páginas", tipo: "trecho", outros: 0, ...extra });
 
 before(async () => {
   const port = await freePort();

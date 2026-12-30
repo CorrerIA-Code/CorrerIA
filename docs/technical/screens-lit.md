@@ -6,7 +6,7 @@ muda só o que mudou. No DOM comum, com as mesmas classes, ids e `data-*`: o CSS
 | Arquivo | O que é |
 |---|---|
 | `web/main.js` | a entrada: a ordem do que roda ao abrir. Com todas as partes nele (o CorrerIA, o GerencIA e o EconomIA), elas rodam exatamente nessa ordem, mesmo com umas importando as outras em círculo |
-| `web/shared/lit.js` | o Lit e as ajudas: `desenhar`, `renderInto`, `renderAtEnd`, `renderAfter`, `juntar`, `pedacos`, `attrs`, `valorVivo`, `travar`, `markBusy`, `classes`, `keyedRows`, `trechos`, `buildElement`, `renderToText` |
+| `web/shared/lit.js` | o Lit e as ajudas: `draw`, `renderInto`, `renderAtEnd`, `renderAfter`, `doMerge`, `chunks`, `attrs`, `valorVivo`, `travar`, `markBusy`, `classes`, `keyedRows`, `excerpts`, `buildElement`, `renderToText` |
 | `web/shared/*.js` | as partes comuns (`shared/web/parts`): também devolvem `` html`…` `` e recebem de cada app o ícone em `` html`…` `` e os atributos num objeto (`{ 'data-a': 'x' }`) |
 | `web/shared/icon-set.js` | os ícones dos oito módulos (`shared/icons`): `import * as icons` e `icons.TRASH`; na tela, `` svg`…` `` pelo `desenhoSvg`. Só os citados entram no arquivo montado |
 | `tools/build_web.mjs` | junta tudo com o esbuild; o app entra no `LIT` do `tools/build.py` e sai do `web/order.json` (que fica só com o CSS) |
@@ -35,7 +35,7 @@ Só no que é pintado de novo: a janela desenhada uma vez e mexida à mão até 
 2. **`textContent = …` num elemento com `${x}` dentro** apaga as marcas do Lit, e a pintura seguinte dá erro: `<p .textContent=${live(x)}></p>`. No
    elemento que o `desenhar` recebe, pode: ele percebe e começa de novo.
 3. **`replaceWith`, `insertAdjacentHTML`, `replaceChildren`** no que o Lit desenha: guarde no estado e desenhe de novo (a capa que não abre). Para esvaziar,
-   `desenhar(nothing, el)`; para pôr algo no fim de um elemento, `acrescentar(marca, el)`; ao lado dele, `renderAfter(marca, el)`; solto, à mão,
+   `draw(nothing, el)`; para pôr algo no fim de um elemento, `acrescentar(marca, el)`; ao lado dele, `renderAfter(marca, el)`; solto, à mão,
    `el.prepend(buildElement(marca))`. E `.remove()` num pedaço do Lit só com o estado dizendo o mesmo: se o template continua igual, o pedaço não volta.
 4. **`firstChild` e `childNodes`** acham os comentários do Lit, no código e nos testes: use `children`, `querySelector` ou o nó de texto (`nodeType === 3`).
 5. **Marcação não é texto**: `.replace()`, `.includes()`, `===` e guardar o último HTML para comparar não funcionam. Compare os dados.
@@ -57,7 +57,7 @@ Só no que é pintado de novo: a janela desenhada uma vez e mexida à mão até 
 14. **`typeof x === 'string'`** para saber se é marcação, e `outro.innerHTML` para copiar um desenho: compare os dados e copie com `cloneNode`.
 15. **A janela que recebe um pedaço da página** (um formulário que vai e volta): o elemento vai dentro do template, `${el}`, e sai antes de a janela
     esvaziar.
-16. **O aviso igual ao de antes** não muda nada na página, e o leitor de tela não o lê: `desenhar(keyed({}, marca), toast)`.
+16. **O aviso igual ao de antes** não muda nada na página, e o leitor de tela não o lê: `draw(keyed({}, marca), toast)`.
 17. **A `transition` do CSS** agora aparece, porque o elemento é o mesmo; o teste que mede a cor espera o `getAnimations()` acabar.
 18. **O conversor se engana** com uma variável que tem o nome de uma que é marcação (`pathname + search` virou lista): depois dele, veja no diff o que mudou
     fora de um `` html`…` ``.

@@ -34,37 +34,37 @@ const wordmark = (name) => html`<span class="ab-wm">${name.slice(0, -2)}<span>${
 const link = (href, body, cls) => html`<a class=${cls} href=${href} target="_blank" rel="noopener">${body}</a>`;
 
 /** «**Nome**: o que mudou», com o nome em negrito; um ** sem par sai como veio. */
-const rico = (t) => {
+const rich = (t) => {
   const p = String(t).split("**");
   return p.length % 2 ? p.map((x, i) => (i % 2 ? html`<b>${x}</b>` : x)) : t;
 };
-const versaoNova = (v) => html`<h3 class="nov-v">Versão ${v.versao}</h3>
+const newVersion = (v) => html`<h3 class="nov-v">Versão ${v.versao}</h3>
   <ul class="nov-l">
-    ${v.itens.map((t) => html`<li>${rico(t)}</li>`)}
+    ${v.itens.map((t) => html`<li>${rich(t)}</li>`)}
   </ul>`;
-const dobra = (e) => {
-  const fechado = e.currentTarget.parentElement.classList.toggle("fechado");
-  e.currentTarget.setAttribute("aria-expanded", String(!fechado));
+const fold = (e) => {
+  const closed = e.currentTarget.parentElement.classList.toggle("fechado");
+  e.currentTarget.setAttribute("aria-expanded", String(!closed));
 };
 
 /** Novidades da versão: a que está rodando e, numa linha que dobra, as de antes. versoes: [{versao, itens}] (shared/release-notes.js). */
-export function novidadesCard(versoes) {
-  const [esta, ...antes] = versoes || [];
-  if (!esta) return "";
+export function newsItemsCard(versions) {
+  const [thisOne, ...before] = versions || [];
+  if (!thisOne) return "";
   return html`<div class="panel about-nov">
     <div class="mais-head"><span class="mais-ic" aria-hidden="true">${icon("megaphone")}</span><h2>Novidades da versão</h2></div>
-    ${versaoNova(esta)}
-    ${antes.length
+    ${newVersion(thisOne)}
+    ${before.length
       ? html`<div class="nov-antes fechado">
-          <button type="button" class="agrupar-l" tabindex="-1" aria-expanded="false" @click=${dobra}>${icon("archive-restore")}<span>Versões anteriores</span>${icon("chevron-down")}</button>
-          <div class="nov-velhas">${antes.map(versaoNova)}</div>
+          <button type="button" class="agrupar-l" tabindex="-1" aria-expanded="false" @click=${fold}>${icon("archive-restore")}<span>Versões anteriores</span>${icon("chevron-down")}</button>
+          <div class="nov-velhas">${before.map(newVersion)}</div>
         </div>`
       : ""}
   </div>`;
 }
 
 /** The page. app: the name of this app (marked "Este app", with its version); novidades: as versões do CHANGELOG.md. */
-export function aboutPage({ app, version, novidades }) {
+export function aboutPage({ app, version, novidades: newsItems }) {
   return html`<div class="about">
     <div class="dobrar-linha"><button type="button" class="dobrar-tudo" data-cabecas=".panel > .mais-head" data-escopo=".about" data-min="1" hidden></button></div>
     <div class="about-hero">
@@ -74,7 +74,7 @@ export function aboutPage({ app, version, novidades }) {
       <p class="ab-tag">Feito na correria, rodado pela IA.</p>
     </div>
 
-    ${novidadesCard(novidades)}
+    ${newsItemsCard(newsItems)}
 
     <div class="panel about-why">
       <div class="mais-head"><span class="mais-ic" aria-hidden="true">${icon("hourglass")}</span><h2>Por que CorrerIA?</h2></div>

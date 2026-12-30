@@ -4,22 +4,22 @@ E as janelas sem a linha dobrada no alto. A casa de teste."""
 from e2e_lib import main
 
 SEL = ".seg > button, .btn, .chip, .pk"
-CORTADOS = """(sel) => [...document.querySelectorAll(sel)].filter(b => b.offsetParent && b.textContent.trim()
+CLIPPED = """(sel) => [...document.querySelectorAll(sel)].filter(b => b.offsetParent && b.textContent.trim()
   && window.semCorte.corta(b)).map(b => b.textContent.replace(/\\s+/g, ' ').trim())"""
 # uma fileira de escolhas com a letra grande, posta na tela como o app põe (o no-clipping.js vê pela mudança na tela)
-FILEIRA = """() => { const d = document.createElement('div'); d.className = 'seg'; d.id = 'sc-teste';
+LANE = """() => { const d = document.createElement('div'); d.className = 'seg'; d.id = 'sc-teste';
   d.style.cssText = 'display:flex;gap:6px;width:280px;margin:10px';
   d.innerHTML = ['Lançamentos', 'Recebimento', 'Categorias'].map(t => `<button type="button" style="flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;font-size:24px;padding:0 6px;display:flex;align-items:center;gap:5px"><svg width="18" height="18"></svg>${t}</button>`).join('');
   document.querySelector('#view').prepend(d); }"""
-QUADROS = "() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))))"
+BOARDS = "() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))))"
 # Numa grade de escolhas, a última sozinha numa linha vai até a borda; a dos botões de ação, não. E a fileira de três nomes, de 120 a 420 px: com o
 # ícone à vista, a letra nunca fica com menos de 12 px
-GRADE = """(cls) => { const d = document.createElement('div'); d.className = 'seg';
+GRID = """(cls) => { const d = document.createElement('div'); d.className = 'seg';
   d.style.cssText = 'display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:280px;margin:10px;padding:0;border:0';
   d.innerHTML = ['Uma', 'Duas', 'Três', 'Quatro', 'Cinco'].map(n => `<button type="button" class="${cls}">${n}</button>`).join('');
   document.body.prepend(d); window.semCorte.conferir(document);
   const l = [...d.children].map(b => Math.round(b.getBoundingClientRect().width)); d.remove(); return l; }"""
-LETRAS = """() => { const ruins = [], d = document.createElement('div'); d.className = 'seg'; document.body.prepend(d);
+LETTERS = """() => { const ruins = [], d = document.createElement('div'); d.className = 'seg'; document.body.prepend(d);
   for (let w = 120; w <= 420; w += 10) {
     d.style.cssText = `display:flex;flex-wrap:nowrap;gap:6px;width:${w}px;margin:10px`;
     d.innerHTML = ['Lançamentos', 'Recebimento', 'Categorias'].map(t => `<button type="button" style="flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;` +
@@ -38,26 +38,26 @@ async def body(r, p):
     for hash_ in ("#/", "#/busca", "#/consumiveis", "#/config/aparencia"):
         await r.open(pg, hash_)
         await pg.wait_for_timeout(250)
-        r.eq(await pg.evaluate(CORTADOS, SEL), [], f"{hash_}: nenhum botão corta o texto")
+        r.eq(await pg.evaluate(CLIPPED, SEL), [], f"{hash_}: nenhum botão corta o texto")
     await r.open(pg, "#/")
-    await pg.evaluate(FILEIRA)
-    await pg.evaluate(QUADROS)
-    r.eq(await pg.evaluate(CORTADOS, "#sc-teste > button"), [], "a fileira grande: nenhum botão corta")
+    await pg.evaluate(LANE)
+    await pg.evaluate(BOARDS)
+    r.eq(await pg.evaluate(CLIPPED, "#sc-teste > button"), [], "a fileira grande: nenhum botão corta")
     r.eq(await pg.evaluate("() => [...document.querySelectorAll('#sc-teste > button')].every(b => b.classList.contains('sc-sem-ic'))"), True,
          "a fileira toda sem o ícone")
     await r.shot(pg, "fileira")
-    larguras = await pg.evaluate(GRADE, "escolha")
-    r.eq([larguras[4], len(set(larguras[:4]))], [280, 1], f"a última escolha sozinha vai até a borda ({larguras})")
-    larguras = await pg.evaluate(GRADE, "btn")
-    r.eq(larguras[4], larguras[0], f"os botões de ação ficam do mesmo tamanho ({larguras})")
-    r.eq(await pg.evaluate(LETRAS), [], "com o ícone à vista, a letra nunca fica com menos de 12 px")
+    widths = await pg.evaluate(GRID, "escolha")
+    r.eq([widths[4], len(set(widths[:4]))], [280, 1], f"a última escolha sozinha vai até a borda ({widths})")
+    widths = await pg.evaluate(GRID, "btn")
+    r.eq(widths[4], widths[0], f"os botões de ação ficam do mesmo tamanho ({widths})")
+    r.eq(await pg.evaluate(LETTERS), [], "com o ícone à vista, a letra nunca fica com menos de 12 px")
     # a janela: o Abrir tudo no cabeçalho, logo antes do X, e nenhuma linha fina embaixo dele
     await r.open(pg, "#/")
     await pg.evaluate("() => document.querySelector('.tab-add').click()")
     await pg.locator("[data-go=\"item\"]").click()
     await pg.wait_for_selector(".dlg-h > .dobrar-tudo.dt-cab", state="visible")
-    onde = await pg.evaluate("() => { const b = document.querySelector('.dlg-h > .dobrar-tudo.dt-cab'); return [!!b.nextElementSibling && b.nextElementSibling.getAttribute('aria-label') === 'Fechar', document.querySelectorAll('dialog[open] .dt-janela').length]; }")
-    r.eq(onde, [True, 0], "o Abrir tudo no cabeçalho, antes do X, sem a linha fina")
+    where = await pg.evaluate("() => { const b = document.querySelector('.dlg-h > .dobrar-tudo.dt-cab'); return [!!b.nextElementSibling && b.nextElementSibling.getAttribute('aria-label') === 'Fechar', document.querySelectorAll('dialog[open] .dt-janela').length]; }")
+    r.eq(where, [True, 0], "o Abrir tudo no cabeçalho, antes do X, sem a linha fina")
     await r.shot(pg, "janela-alto")
     await ctx.close()
     await b.close()

@@ -16,7 +16,7 @@ PRICE = re.compile(r"R\$\s*\d")
 
 
 def _file():
-    return meaning.CENTRAL_ARQ if requests.correria_pronta() else None
+    return meaning.HUB_FILE if requests.correria_ready() else None
 
 
 def is_on():
@@ -25,7 +25,7 @@ def is_on():
 
 def lacks_price(html):
     """A página abriu, não traz preço nenhum e não diz que o produto acabou: ele pode só aparecer num navegador."""
-    seen = text.sem_tags(re.sub(r"(?is)<(script|style)\b[^>]*>.*?</\1\s*>", " ", html))
+    seen = text.strip_tags(re.sub(r"(?is)<(script|style)\b[^>]*>.*?</\1\s*>", " ", html))
     return not PRICE.search(seen) and not SOLD_OUT.search(seen[:20000])
 
 
@@ -39,7 +39,7 @@ def read(url, simple):
     if not PACE.take():
         return "", None
     try:
-        return rendered_page.read(_file(), correria.correria_chave(), "economia", url, log=settings.log)["html"], {}
+        return rendered_page.read(_file(), correria.correria_key(), "economia", url, log=settings.log)["html"], {}
     except Unread as e:
         settings.log(f"Leitor de página: {url}: {e}")
         return "", None if e.reason in LATER else {}

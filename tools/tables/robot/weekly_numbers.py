@@ -24,11 +24,11 @@ def chrome(download=fetch.download):
 def rates(today, download=fetch.download):
     """{mes, cdi, selic, ipca, tr}, do Banco Central."""
     out = {"mes": today[:7]}
-    for name, series in SERIES.items():
+    for name, series_list in SERIES.items():
         try:
-            value = round(float(str(json.loads(download(BANK.format(series)))[-1]["valor"]).replace(",", ".")), 4)
+            value = round(float(str(json.loads(download(BANK.format(series_list)))[-1]["valor"]).replace(",", ".")), 4)
         except (ValueError, LookupError, TypeError) as e:
-            raise fetch.WrongPage(f"a série {series} ({name}) do Banco Central mudou de forma") from e
+            raise fetch.WrongPage(f"a série {series_list} ({name}) do Banco Central mudou de forma") from e
         least, most = LIMITS[name]
         if not least <= value <= most:
             raise fetch.WrongPage(f"{name} fora do esperado: {value}")

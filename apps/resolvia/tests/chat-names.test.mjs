@@ -8,7 +8,7 @@ const chat = readFileSync(new URL("../frontend/src/shared/chat.js", import.meta.
 
 describe("a barra da Conversa com os nomes, quando larga", () => {
   it("cada botão da barra com o nome", () => {
-    for (const nome of ["Anexar", "Cancelar", "Perguntas prontas", "Enviar"]) assert.ok(chat.includes(`<span class="cb-n">${nome}</span>`), nome);
+    for (const name of ["Anexar", "Cancelar", "Perguntas prontas", "Enviar"]) assert.ok(chat.includes(`<span class="cb-n">${name}</span>`), name);
     assert.ok(chat.includes('<span class="cb-n">${rec ? "Pronto" : "Falar"}</span>'), "o microfone: Falar, e Pronto ouvindo");
   });
   it("o nome só com a barra larga; estreita, só o ícone", () => {

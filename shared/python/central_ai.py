@@ -27,51 +27,51 @@ import urllib.request
 from shared import speech_privacy
 
 # os ids das caixas de seleção e os nomes no Uso da IA (iguais nos 8 apps)
-IAS = {"correria.claude": "Claude pelo CorrerIA", "correria.gemini": "Gemini pelo CorrerIA", "correria.chatgpt": "ChatGPT pelo CorrerIA",
+AIS = {"correria.claude": "Claude pelo CorrerIA", "correria.gemini": "Gemini pelo CorrerIA", "correria.chatgpt": "ChatGPT pelo CorrerIA",
        "correria.openrouter": "OpenRouter pelo CorrerIA"}
 GEMINI, CHATGPT = "correria.gemini", "correria.chatgpt"
-FALAS = (GEMINI, CHATGPT)  # as que passam a fala para texto
+SPEECHES = (GEMINI, CHATGPT)  # as que passam a fala para texto
 # o que vai num pedido: até 5 arquivos, 20 MB ao todo, fotos e PDFs
-MAX_ANEXOS = 5
+MAX_ATTACHMENTS = 5
 MAX_BYTES = 20 * 1024 * 1024
-TIPOS = ("image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf")
-TEMPO = 120  # segundos: a IA pode levar um tempo para ler um PDF
-LIMITE = "Pelo CorrerIA vão até 5 arquivos de cada vez (fotos e PDFs), 20 MB ao todo."
-_FORA, _FORMATO = "{} pelo CorrerIA não respondeu. Tente de novo.", "{} pelo CorrerIA não respondeu no formato esperado. Tente de novo."
-FORA, FORMATO = _FORA.format("A IA"), _FORMATO.format("A IA")
-NEGOU = "O CorrerIA não deixou: confira Chaves para os módulos no CorrerIA."
-_SEM_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # a central fica dentro do Home Assistant
+KINDS = ("image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf")
+TIME = 120  # segundos: a IA pode levar um tempo para ler um PDF
+LIMIT = "Pelo CorrerIA vão até 5 arquivos de cada vez (fotos e PDFs), 20 MB ao todo."
+_OUT, FORMAT = "{} pelo CorrerIA não respondeu. Tente de novo.", "Não deu para ler a resposta da IA. Tente de novo."
+OUT_MARK = _OUT.format("A IA")
+DENIED = "O CorrerIA não deixou: confira Chaves para os módulos no CorrerIA."
+_NO_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # a central fica dentro do Home Assistant
 
 
-class Erro(Exception):
+class Err(Exception):
     """codigo: gone (a escolhida saiu do central.json ou a opção CorrerIA foi desligada), cota (429), central_negou
     (401 e 403), central_recusou (400), central_fora (502, 503, outro status, sem resposta, tempo esgotado), formato
     (200 sem data) e invalid_format (os anexos). reason e said: o motivo e a frase do CorrerIA, quando a resposta traz o motivo (o Leitor de
     página, rendered_page.py)."""
 
-    def __init__(self, codigo, msg, reason="", said=""):
+    def __init__(self, code, msg, reason="", said=""):
         super().__init__(msg)
-        self.codigo, self.reason, self.said = codigo, reason, said
+        self.code, self.reason, self.said = code, reason, said
 
 
-def eh_central(ident):
-    return isinstance(ident, str) and ident in IAS
+def is_central(ident):
+    return isinstance(ident, str) and ident in AIS
 
 
-def arquivo(share_app):
+def file(share_app):
     """share/correria/central.json, ao lado da pasta share do app (share/<app>)."""
     return os.path.join(os.path.dirname(str(share_app).rstrip("/\\")), "correria", "central.json")
 
 
-def saiu(ident):
+def has_left(ident):
     """A escolhida não está mais no central.json (a chave saiu do CorrerIA, ou a opção CorrerIA foi desligada aqui)."""
-    return f"O {IAS.get(ident, 'CorrerIA')} não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os módulos no CorrerIA."
+    return f"O {AIS.get(ident, 'CorrerIA')} não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os módulos no CorrerIA."
 
 
-def espera_texto(segundos):
+def wait_text(seconds):
     """45 s, 12 min, 3 h 20 min: quanto falta para o CorrerIA aceitar de novo (o espera de um 429, em segundos)."""
     try:
-        n = math.ceil(float(segundos))
+        n = math.ceil(float(seconds))
     except (TypeError, ValueError, OverflowError):
         return ""
     if n <= 0:
@@ -88,21 +88,21 @@ def _url(u):
     return u.rstrip("/") if isinstance(u, str) and re.fullmatch(r"https?://\S+", u, re.I) else ""
 
 
-def _rota(x):
+def _route(x):
     r = x.get("rota") if isinstance(x, dict) else None
     return r if isinstance(r, str) and re.fullmatch(r"/[A-Za-z0-9/_-]*", r) else ""
 
 
-def _nome(x, ident):
-    return " ".join(x["nome"].split())[:60] if isinstance(x.get("nome"), str) and x["nome"].strip() else IAS[ident]
+def _name(x, ident):
+    return " ".join(x["nome"].split())[:60] if isinstance(x.get("nome"), str) and x["nome"].strip() else AIS[ident]
 
 
-def ler(arq):
+def read(file):
     """O central.json conferido: {url, ip_url, rota, ia: [{id, nome, modelo, imagens?, pesquisar?}], pesquisar?: True, falas: {id: {rota, nome, escolhe, aviso}}}, ou
     None sem o arquivo (o CorrerIA sem chave nenhuma, ou não instalado). page: a rota do Leitor de página, só com ele ligado. ia: vazia sem gerar ou sem endereço; falas: as que passam a fala
     para texto; escolhe: o pedido diz qual; aviso: para onde o áudio vai. imagens e pesquisar de cada ia só vêm False: o que aquela não faz."""
     try:
-        with open(arq, encoding="utf-8") as f:
+        with open(file, encoding="utf-8") as f:
             c = json.load(f)
     except (OSError, ValueError, TypeError):
         return None
@@ -110,60 +110,60 @@ def ler(arq):
         return None
     url, ip_url = _url(c.get("url")), _url(c.get("ip_url"))
     g = c.get("gerar") if isinstance(c.get("gerar"), dict) else {}
-    rota, t = _rota(g), c.get("transcrever")
+    route, t = _route(g), c.get("transcrever")
     ia = []
-    for x in c.get("ia") if isinstance(c.get("ia"), list) and rota and (url or ip_url) else []:
-        if not isinstance(x, dict) or not eh_central(x.get("id")) or any(y["id"] == x["id"] for y in ia):
+    for x in c.get("ia") if isinstance(c.get("ia"), list) and route and (url or ip_url) else []:
+        if not isinstance(x, dict) or not is_central(x.get("id")) or any(y["id"] == x["id"] for y in ia):
             continue
-        ia.append({"id": x["id"], "nome": _nome(x, x["id"]), "modelo": x["modelo"][:80] if isinstance(x.get("modelo"), str) else "",
+        ia.append({"id": x["id"], "nome": _name(x, x["id"]), "modelo": x["modelo"][:80] if isinstance(x.get("modelo"), str) else "",
                    **{k: False for k in ("imagens", "pesquisar") if x.get(k) is False}})
     f = c.get("falas") if isinstance(c.get("falas"), dict) else {}
-    falas = {}
-    if (url or ip_url) and _rota(f):
-        falas = {x["id"]: {"rota": _rota(f), "nome": _nome(x, x["id"]), "escolhe": True, "aviso": speech_privacy.notice(x["id"], x.get("aviso"))}
-                 for x in (f["ia"] if isinstance(f.get("ia"), list) else []) if isinstance(x, dict) and x.get("id") in FALAS}
-    elif (url or ip_url) and _rota(t):
-        falas = {GEMINI: {"rota": _rota(t), "nome": _nome(t, GEMINI), "escolhe": False, "aviso": speech_privacy.notice(GEMINI, t.get("aviso"))}}
-    page = _rota(c.get("pagina")) if url or ip_url else ""
-    return {"url": url, "ip_url": ip_url, "rota": rota, "ia": ia, "falas": falas, **({"page": page} if page else {}), **({"pesquisar": True} if g.get("pesquisar") is True else {})}
+    speeches = {}
+    if (url or ip_url) and _route(f):
+        speeches = {x["id"]: {"rota": _route(f), "nome": _name(x, x["id"]), "escolhe": True, "aviso": speech_privacy.notice(x["id"], x.get("aviso"))}
+                 for x in (f["ia"] if isinstance(f.get("ia"), list) else []) if isinstance(x, dict) and x.get("id") in SPEECHES}
+    elif (url or ip_url) and _route(t):
+        speeches = {GEMINI: {"rota": _route(t), "nome": _name(t, GEMINI), "escolhe": False, "aviso": speech_privacy.notice(GEMINI, t.get("aviso"))}}
+    page = _route(c.get("pagina")) if url or ip_url else ""
+    return {"url": url, "ip_url": ip_url, "rota": route, "ia": ia, "falas": speeches, **({"page": page} if page else {}), **({"pesquisar": True} if g.get("pesquisar") is True else {})}
 
 
-def opcoes(arq):
+def options(file):
     """As IAs do CorrerIA para as caixas de seleção, ao lado das tarefas de IA do Home Assistant: só o que o central.json lista. Quem chama
     confere antes a opção CorrerIA do app (desligada: arq None, nada). pesquisar: True quando a caixa de pesquisar do app também as
     mostra."""
-    c = ler(arq) if arq else None
+    c = read(file) if file else None
     search = bool((c or {}).get("pesquisar"))
     return [{"id": x["id"], "nome": x["nome"], "imagens": x.get("imagens", True), "central": True, "modelo": x["modelo"], **({"pesquisar": True} if search and x.get("pesquisar", True) else {})}
             for x in (c or {}).get("ia", [])]
 
 
-def anexos(arquivos):
+def attachments(files):
     """Os arquivos de um pedido, [(conteúdo, mime)] ou [(conteúdo, mime, nome)] (o conteúdo em bytes ou em base64, com ou sem o começo
     data:…;base64,), como a central recebe: [{nome, tipo, base64}], conferidos."""
-    lista = list(arquivos or [])
-    if len(lista) > MAX_ANEXOS:
-        raise Erro("invalid_format", LIMITE)
-    saida, total = [], 0
-    for i, a in enumerate(lista):
-        conteudo = a[0]
-        tipo = str(a[1] if len(a) > 1 and a[1] else "image/jpeg").lower()
-        if tipo not in TIPOS:
-            raise Erro("invalid_format", LIMITE)
-        if isinstance(conteudo, (bytes, bytearray)):
-            b64, total = base64.b64encode(bytes(conteudo)).decode("ascii"), total + len(conteudo)
+    item_list = list(files or [])
+    if len(item_list) > MAX_ATTACHMENTS:
+        raise Err("invalid_format", LIMIT)
+    exit_, total = [], 0
+    for i, a in enumerate(item_list):
+        content = a[0]
+        kind = str(a[1] if len(a) > 1 and a[1] else "image/jpeg").lower()
+        if kind not in KINDS:
+            raise Err("invalid_format", LIMIT)
+        if isinstance(content, (bytes, bytearray)):
+            b64, total = base64.b64encode(bytes(content)).decode("ascii"), total + len(content)
         else:
-            b64 = re.sub(r"\s+", "", re.sub(r"^data:[^,]*,", "", str(conteudo or "")))
+            b64 = re.sub(r"\s+", "", re.sub(r"^data:[^,]*,", "", str(content or "")))
             total += len(b64) * 3 // 4
-        ext = "pdf" if tipo == "application/pdf" else tipo[6:].replace("jpeg", "jpg")
-        nome = " ".join(str(a[2] if len(a) > 2 and a[2] else "").split())[:80] or f"arquivo-{i + 1}.{ext}"
-        saida.append({"nome": nome, "tipo": tipo, "base64": b64})
+        ext = "pdf" if kind == "application/pdf" else kind[6:].replace("jpeg", "jpg")
+        name = " ".join(str(a[2] if len(a) > 2 and a[2] else "").split())[:80] or f"arquivo-{i + 1}.{ext}"
+        exit_.append({"nome": name, "tipo": kind, "base64": b64})
     if total > MAX_BYTES:
-        raise Erro("invalid_format", LIMITE)
-    return saida
+        raise Err("invalid_format", LIMIT)
+    return exit_
 
 
-def _numero(v):
+def _number(v):
     try:
         n = float(v)
     except (TypeError, ValueError):
@@ -171,83 +171,83 @@ def _numero(v):
     return n if math.isfinite(n) and n > 0 else 0
 
 
-def _uso(u):
+def _usage(u):
     """{entrada, saida, custo_usd} da resposta, em números (0 quando falta), e o precos_de (o mês da tabela de preços do
      CorrerIA, «2026-11») quando vem e vale."""
     u = u if isinstance(u, dict) else {}
-    out = {"entrada": round(_numero(u.get("entrada"))), "saida": round(_numero(u.get("saida"))), "custo_usd": _numero(u.get("custo_usd"))}
+    out = {"entrada": round(_number(u.get("entrada"))), "saida": round(_number(u.get("saida"))), "custo_usd": _number(u.get("custo_usd"))}
     if isinstance(u.get("precos_de"), str) and re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", u["precos_de"]):
         out["precos_de"] = u["precos_de"]
     return out
 
 
-def _tempo_esgotado(e):
+def _timed_out(e):
     r = getattr(e, "reason", e)
     return isinstance(r, (TimeoutError, socket.timeout)) or "timed out" in str(r)
 
 
-def gerar(arq, ia, chave, app, pedido, arquivos=(), timeout=TEMPO, log=None, pesquisar=False):
+def generate(file, ia, key, app, request, files=(), timeout=TIME, log=None, do_research=False):
     """Um pedido à central -> {data, ia, modelo, uso: {entrada, saida, custo_usd}}. pedido: o mesmo do ai_task.generate_data ({task_name,
     instructions, structure?}); arquivos: os de anexos. arq None: a opção CorrerIA desligada no app. pesquisar: com a busca na web, sem
     os arquivos. Nunca outra IA no lugar da escolhida: o que falha é um Erro, com o texto para a pessoa."""
-    c = ler(arq) if arq else None
-    if not c or not any(x["id"] == ia for x in c["ia"]) or (pesquisar and not c.get("pesquisar")):
-        raise Erro("gone", saiu(ia))
-    corpo = {"ia": ia, "task_name": str(pedido.get("task_name") or ""), "instructions": str(pedido.get("instructions") or "")}
-    if pedido.get("structure"):
-        corpo["structure"] = pedido["structure"]
-    if pesquisar:  # GerencIA: a busca na web do Claude e do ChatGPT ou a Busca do Google do Gemini; anexos não vão junto
-        corpo["pesquisar"] = True
-    lista = [] if pesquisar else anexos(arquivos)
-    if lista:
-        corpo["anexos"] = lista
-    out = _pedir(c, c["rota"], corpo, chave, app, timeout, log)
+    c = read(file) if file else None
+    if not c or not any(x["id"] == ia for x in c["ia"]) or (do_research and not c.get("pesquisar")):
+        raise Err("gone", has_left(ia))
+    body = {"ia": ia, "task_name": str(request.get("task_name") or ""), "instructions": str(request.get("instructions") or "")}
+    if request.get("structure"):
+        body["structure"] = request["structure"]
+    if do_research:  # GerencIA: a busca na web do Claude e do ChatGPT ou a Busca do Google do Gemini; anexos não vão junto
+        body["pesquisar"] = True
+    item_list = [] if do_research else attachments(files)
+    if item_list:
+        body["anexos"] = item_list
+    out = _ask_for(c, c["rota"], body, key, app, timeout, log)
     if "data" not in out:
-        raise Erro("formato", FORMATO)
+        raise Err("formato", FORMAT)
     return {"data": out["data"], "ia": out["ia"] if isinstance(out.get("ia"), str) else ia,
-            "modelo": out["modelo"] if isinstance(out.get("modelo"), str) else "", "uso": _uso(out.get("uso"))}
+            "modelo": out["modelo"] if isinstance(out.get("modelo"), str) else "", "uso": _usage(out.get("uso"))}
 
 
-def fala(arq, ia=GEMINI):
+def speech(file, ia=GEMINI):
     """O nome do Gemini ou do ChatGPT do CorrerIA para a lista da Fala para texto, ou "" sem ele. Quem chama confere antes a
     opção CorrerIA do app (desligada: arq None)."""
-    c = ler(arq) if arq else None
+    c = read(file) if file else None
     return c["falas"][ia]["nome"] if c and ia in c["falas"] else ""
 
 
-def com_aviso(arq, opcoes, campo="aviso"):
+def with_notice(file, options, field="aviso"):
     """A lista da Fala para texto, com a frase de para onde o áudio vai nas que são do CorrerIA."""
-    falas = (ler(arq) or {}).get("falas") or {}
-    return [{**o, campo: falas[o["id"]]["aviso"]} if o["id"] in falas else o for o in opcoes]
+    speeches = (read(file) or {}).get("falas") or {}
+    return [{**o, field: speeches[o["id"]]["aviso"]} if o["id"] in speeches else o for o in options]
 
 
-def transcrever(arq, chave, app, pcm, ia=GEMINI, timeout=TEMPO, log=None):
+def transcribe(file, key, app, pcm, ia=GEMINI, timeout=TIME, log=None):
     """Falar pelo Gemini ou pelo ChatGPT do CorrerIA: o áudio (PCM cru de 16 kHz, 16 bits, mono) em texto -> {texto, modelo, uso}, com o texto ""
     quando não deu para entender. Os erros são os do gerar."""
-    c, quem = ler(arq) if arq else None, "O " + IAS[ia].split()[0]
+    c, who = read(file) if file else None, "O " + AIS[ia].split()[0]
     f = c["falas"].get(ia) if c else None
     if not f:
-        raise Erro("gone", saiu(ia))
-    corpo = {"audio": base64.b64encode(bytes(pcm)).decode("ascii"), **({"ia": ia} if f["escolhe"] else {})}
-    out = _pedir(c, f["rota"], corpo, chave, app, timeout, log, quem)
+        raise Err("gone", has_left(ia))
+    body = {"audio": base64.b64encode(bytes(pcm)).decode("ascii"), **({"ia": ia} if f["escolhe"] else {})}
+    out = _ask_for(c, f["rota"], body, key, app, timeout, log, who)
     if not isinstance(out.get("texto"), str):
-        raise Erro("formato", _FORMATO.format(quem))
-    return {"texto": out["texto"].strip(), "modelo": out["modelo"] if isinstance(out.get("modelo"), str) else "", "uso": _uso(out.get("uso"))}
+        raise Err("formato", FORMAT)
+    return {"texto": out["texto"].strip(), "modelo": out["modelo"] if isinstance(out.get("modelo"), str) else "", "uso": _usage(out.get("uso"))}
 
 
-def _pedir(c, rota, corpo, chave, app, timeout, log, quem="A IA"):
+def _ask_for(c, route, body, key, app, timeout, log, who="A IA"):
     """POST <url><rota> (o ip_url só quando o url não atende; num tempo esgotado, não: o CorrerIA pode já estar gerando) ->
     o que veio com o 200, um dicionário. O log diz o status e o erro do CorrerIA, nunca a chave."""
-    dados = json.dumps(corpo, ensure_ascii=False).encode("utf-8")
-    cab = {"Authorization": "Bearer " + str(chave or ""), "X-App": str(app), "Content-Type": "application/json"}
-    status, resp, depois, falha = None, b"", None, None
+    data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+    hdr = {"Authorization": "Bearer " + str(key or ""), "X-App": str(app), "Content-Type": "application/json"}
+    status, resp, after, failure = None, b"", None, None
     for base in dict.fromkeys(b for b in (c["url"], c["ip_url"]) if b):
         try:
-            with _SEM_PROXY.open(urllib.request.Request(base + rota, data=dados, method="POST", headers=cab), timeout=timeout) as r:
+            with _NO_PROXY.open(urllib.request.Request(base + route, data=data, method="POST", headers=hdr), timeout=timeout) as r:
                 status, resp = r.status, r.read()
             break
         except urllib.error.HTTPError as e:
-            status, depois = e.code, e.headers.get("Retry-After")
+            status, after = e.code, e.headers.get("Retry-After")
             try:
                 resp = e.read()
             except (http.client.HTTPException, OSError):
@@ -256,13 +256,13 @@ def _pedir(c, rota, corpo, chave, app, timeout, log, quem="A IA"):
                 e.close()
             break
         except (urllib.error.URLError, http.client.HTTPException, OSError) as e:
-            falha = e
-            if _tempo_esgotado(e) or isinstance(e, http.client.IncompleteRead):
+            failure = e
+            if _timed_out(e) or isinstance(e, http.client.IncompleteRead):
                 break  # já foi pedido (ou respondido, e a resposta veio cortada): pelo outro endereço, não
     if status is None:
         if log:
-            log(f"CorrerIA: a central não respondeu ({falha})")
-        raise Erro("central_fora", _FORA.format(quem))
+            log(f"CorrerIA: a central não respondeu ({failure})")
+        raise Err("central_fora", _OUT.format(who))
     try:
         out = json.loads(resp.decode("utf-8"))
     except (ValueError, UnicodeDecodeError):
@@ -270,16 +270,16 @@ def _pedir(c, rota, corpo, chave, app, timeout, log, quem="A IA"):
     out = out if isinstance(out, dict) else {}
     if status == 200:
         return out
-    erro = re.sub(r"[.!]+$", "", " ".join(out["erro"].split()))[:200] if isinstance(out.get("erro"), str) else ""
+    error = re.sub(r"[.!]+$", "", " ".join(out["erro"].split()))[:200] if isinstance(out.get("erro"), str) else ""
     if log:
-        log(f"CorrerIA: a central respondeu {status}" + (f" ({erro})" if erro else ""))
+        log(f"CorrerIA: a central respondeu {status}" + (f" ({error})" if error else ""))
     if isinstance(out.get("motivo"), str):
-        raise Erro("page", erro, out["motivo"][:20], erro)
+        raise Err("page", error, out["motivo"][:20], error)
     if status == 429:
-        quando = espera_texto(out["espera"] if out.get("espera") is not None else depois)
-        raise Erro("cota", f"O limite do dia no CorrerIA acabou. Tente de novo {'em ' + quando if quando else 'mais tarde'}.")
+        when = wait_text(out["espera"] if out.get("espera") is not None else after)
+        raise Err("cota", f"O limite do dia no CorrerIA acabou. Tente de novo {'em ' + when if when else 'mais tarde'}.")
     if status in (401, 403):
-        raise Erro("central_negou", NEGOU)
+        raise Err("central_negou", DENIED)
     if status == 400:
-        raise Erro("central_recusou", f"O CorrerIA recusou o pedido{': ' + erro if erro else ''}.")
-    raise Erro("central_fora", _FORA.format(quem))
+        raise Err("central_recusou", f"O CorrerIA recusou o pedido{': ' + error if error else ''}.")
+    raise Err("central_fora", _OUT.format(who))

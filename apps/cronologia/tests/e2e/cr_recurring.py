@@ -33,12 +33,12 @@ async def main():
             await rows(name).nth(i).click(); await A.wait_for_timeout(400)
         async def toast(): return (await a.locator(".toast").inner_text()) if await a.locator(".toast").count() else ""
 
-        async def aviso(texto):
+        async def notice(text):
             """O aviso com este texto, esperado até 5 s (o app mostra o aviso depois de o Home Assistant responder); devolve o texto do aviso que
             está na tela, para a mensagem do check."""
             for _ in range(50):
                 t = await toast()
-                if texto in t:
+                if text in t:
                     return t
                 await A.wait_for_timeout(100)
             return await toast()
@@ -61,7 +61,7 @@ async def main():
         await sheet.locator(".imp-opt", has_text="Este e os próximos").click()
         await wait_for(lambda: re.search(r"event updated calendar\.pessoal \S+ \d{8}T180000 THISANDFUTURE", st.fake_log()), "sent with THISANDFUTURE and the day's recurrence id")
         await wait_for(lambda: [(e["summary"], e["start"][11:16]) for e in evs("Aula de piano")] == [("Aula de piano", "18:00")] * 2 + [("Aula de piano (turma nova)", "19:00")] * 4, "the first two as they were; from the 3rd on, the new name and time")
-        t = await aviso("Este e os próximos foram alterados")
+        t = await notice("Este e os próximos foram alterados")
         check("Este e os próximos foram alterados" in t, f"toast ({t!r})")
         async def listed(): return await rows("turma nova").count() == 4 and await rows("Aula de piano").count() == 6
         await wait_for(listed, "Lista shows it")
@@ -73,7 +73,7 @@ async def main():
         await sheet.locator(".btn.primary", has_text="Salvar").click(); await A.wait_for_timeout(400)
         await sheet.locator(".imp-opt", has_text="Só este evento").click()
         await wait_for(lambda: [e["summary"] for e in evs("Aula de piano")].count("Aula de piano (reposição)") == 1 and [e["summary"] for e in evs("Aula de piano")].count("Aula de piano (turma nova)") == 3, "only that day renamed")
-        t = await aviso("Só este evento foi alterado")
+        t = await notice("Só este evento foi alterado")
         check("Só este evento foi alterado" in t, f"toast ({t!r})")
 
         # 3. Apagar › Só este evento (the 2nd swim)
@@ -91,7 +91,7 @@ async def main():
         await sheet.locator(".btn.danger[aria-label='Apagar']").click(); await A.wait_for_timeout(400)
         await sheet.locator(".imp-opt", has_text="Só este evento").click()
         await wait_for(lambda: days("Natação") == [D(1), D(3), D(4), D(5), D(6)], "only that day left")
-        t = await aviso("Evento apagado")
+        t = await notice("Evento apagado")
         check("Evento apagado" in t, f"toast ({t!r})")
         async def five(): return await rows("Natação").count() == 5
         await wait_for(five, "and it leaves the Lista")
@@ -102,7 +102,7 @@ async def main():
         await sheet.locator(".btn.danger[aria-label='Apagar']").click(); await A.wait_for_timeout(400)
         await sheet.locator(".imp-opt", has_text="Este e os próximos").click()
         await wait_for(lambda: days("Natação") == [D(1), D(3)], "the ones before stay, the rest leave")
-        t = await aviso("Este e os próximos foram apagados")
+        t = await notice("Este e os próximos foram apagados")
         check("Este e os próximos foram apagados" in t, f"toast ({t!r})")
         await wait_for(lambda: re.search(r"event deleted calendar\.pessoal \S+ \d{8}T070000 THISANDFUTURE", st.fake_log()), "sent with THISANDFUTURE")
 
@@ -111,7 +111,7 @@ async def main():
         await sheet.locator(".btn.danger[aria-label='Apagar']").click(); await A.wait_for_timeout(400)
         await sheet.locator(".imp-opt", has_text="Toda a série").click()
         await wait_for(lambda: days("Natação") == [], "the whole series is gone")
-        t = await aviso("A série toda foi apagada")
+        t = await notice("A série toda foi apagada")
         check("A série toda foi apagada" in t, f"toast ({t!r})")
         # O Desfazer traz a série de volta, com os dias que ela tinha; apagada de novo, vai embora
         await a.locator(".toast button", has_text="Desfazer").click()
@@ -139,7 +139,7 @@ async def main():
         await wait_for(lambda: evs("Jantar com amigos") == [], "deleted")
         # O evento sai do Home Assistant antes
         # de o app mostrar o aviso; o teste espera o aviso, até 5 s, em vez de ler uma vez só
-        tt = await aviso("Desfazer")
+        tt = await notice("Desfazer")
         check("Evento apagado" in tt and await a.locator(".toast button", has_text="Desfazer").count() == 1, f"toast with Desfazer ({tt!r})")
         await A.screenshot(path=f"{SP}/shots/crrec-undo.png")
         await a.locator(".toast button", has_text="Desfazer").click()

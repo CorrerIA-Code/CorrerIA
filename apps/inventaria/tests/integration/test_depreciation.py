@@ -9,14 +9,14 @@ import unittest
 from _boot import AppServer
 
 
-class ValorDeHoje(unittest.TestCase):
+class TodayValue(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        pasta = tempfile.mkdtemp(prefix="inv-ger-")
-        cls.arq = os.path.join(pasta, "integracao.json")
-        with open(cls.arq, "w", encoding="utf-8") as f:
+        folder = tempfile.mkdtemp(prefix="inv-ger-")
+        cls.file = os.path.join(folder, "integracao.json")
+        with open(cls.file, "w", encoding="utf-8") as f:
             json.dump({"app": "gerencia", "nome": "GerencIA", "depreciacao": {"eletronicos": 20, "outros": 10}}, f)
-        cls.app = AppServer(env={"INV_GERENCIA": cls.arq})
+        cls.app = AppServer(env={"INV_GERENCIA": cls.file})
 
     @classmethod
     def tearDownClass(cls):
@@ -40,11 +40,11 @@ class ValorDeHoje(unittest.TestCase):
         self.addCleanup(self.app.ok, "PUT", "api/settings", {"deprec": False})
         with open(self.app.path("share", "integracao.json"), encoding="utf-8") as f:
             info = json.load(f)
-        itens = self.app.ok("GET", "api/integracao/itens", headers={"Authorization": f"Bearer {info['chave']}"})["itens"]
-        gravados = {i["id"]: float(i.get("value") or 0) for i in self.app.data()["items"]}
-        self.assertTrue(itens and all(abs(float(i["valor"] or 0) - gravados[i["id"]]) < 0.01 for i in itens), "o GerencIA deprecia sozinho")
+        items = self.app.ok("GET", "api/integracao/itens", headers={"Authorization": f"Bearer {info['chave']}"})["itens"]
+        written = {i["id"]: float(i.get("value") or 0) for i in self.app.data()["items"]}
+        self.assertTrue(items and all(abs(float(i["valor"] or 0) - written[i["id"]]) < 0.01 for i in items), "o GerencIA deprecia sozinho")
 
     def test_sem_o_gerencia(self):
-        app = AppServer(env={"INV_GERENCIA": self.arq + ".nada"})
+        app = AppServer(env={"INV_GERENCIA": self.file + ".nada"})
         self.addCleanup(app.stop)
         self.assertIsNone(app.data()["gerencia"])

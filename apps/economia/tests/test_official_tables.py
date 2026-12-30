@@ -1,20 +1,21 @@
 """As tabelas de Dados › Tabelas (services/official_tables.py): o que confere cada uma, a nova que chega pela internet e vale na hora, e o Atualizar agora. O
 servidor das tabelas é de mentira."""
 import copy
+import os
 from datetime import date, timedelta
 import unittest
 import unittest.mock as mock
 
-from support import Cenario
+from support import Scenario
 from fake_tables import FakeTables, bundled
-from test_api_routes import Rotas
+from test_api_routes import RouteList
 
 
 def rates(states, day="2026-01-01", rate="17"):
     return [{"uf": s, "desde": day, "icms": rate} for s in sorted(states)]
 
 
-class Check(Cenario):
+class Check(Scenario):
     def refuses(self, check, good, changes):
         check(good)
         for change in changes:
@@ -38,6 +39,26 @@ class Check(Cenario):
         self.assertEqual((T.barcode_limit(), self.S.FACTS.per_minute), (bundled("service-limits")["data"]["open_facts"]["por_minuto"], T.barcode_limit() // 3))
         good = bundled("service-addresses")["data"]
         self.refuses(T.check_address_table, good, [lambda d: d.update(open_food_facts=None), lambda d: d.update(open_food_facts="https://openfoodfacts.exemplo.org/api/v3.6")])
+
+    def test_the_address_of_the_postal_code(self):
+        good = bundled("service-addresses")["data"]
+        self.refuses(self.S.official_tables.check_address_table, good, [lambda d: d.update(viacep="https://viacep.com.br.exemplo.org/ws"), lambda d: d.update(brasilapi="http://brasilapi.com.br/api")])
+
+    def test_the_versions_of_google(self):
+        """O Places, o Routes e o Gemini levam a versão de agora, sem reiniciar."""
+        from ai import embeddings
+        from shared import api_versions
+        S, opened = self.S, []
+
+        def opens(req, timeout=0):
+            opened.append(req.full_url)
+            raise OSError("sem rede")
+        with mock.patch.dict(api_versions._now, google_places="v3", google_routes="v4", gemini="v2beta"), mock.patch("urllib.request.urlopen", opens), mock.patch.dict(os.environ, SENTIDO_GEMINI=""):
+            for call in (lambda: S.google_post("https://places.googleapis.com/{v}/places:searchText", {}, "k", "places.id"), lambda: S._routes_post("https://routes.googleapis.com/directions/{v}:computeRoutes", {}, "k", "x"),
+                         lambda: embeddings.via_gemini(["leite"], "k", "gemini-embedding-001")):
+                with self.assertRaises(Exception):
+                    call()
+        self.assertEqual([url.split("/")[3:5] for url in opened], [["v3", "places:searchText"], ["directions", "v4:computeRoutes"], ["v2beta", "models"]])
 
     def test_the_servers_of_the_map(self):
         good = bundled("service-addresses")["data"]
@@ -66,7 +87,7 @@ class Check(Cenario):
             self.assertEqual((S.medicine_icms("ES", "2027-01-01"), S.medicine_icms("", "2027-01-01")), (("17", ""), ("", "")))
 
 
-class Refresh(Rotas):
+class Refresh(RouteList):
     def setUp(self):
         super().setUp()
         self.site = FakeTables()
@@ -77,38 +98,38 @@ class Refresh(Rotas):
         self.addCleanup(patch.stop)
 
     def test_o_atualizar_agora(self):
-        S, day = self.S, self.S.hoje_br()
-        shown = self.pede("GET", "/api/estado")[1]["tabelas"]
-        self.assertIn({"redes": ["pague menos"], "nome": "Cliente Ouro"}, self.pede("GET", "/api/estado")[1]["nomes_dos_clubes"])
+        S, day = self.S, self.S.today_br()
+        shown = self.asks("GET", "/api/estado")[1]["tabelas"]
+        self.assertIn({"redes": ["pague menos"], "nome": "Cliente Ouro"}, self.asks("GET", "/api/estado")[1]["nomes_dos_clubes"])
         self.assertEqual([t["nome"] for t in shown], ["ICMS dos remédios por estado", "Lista da Farmácia Popular", "Alimentos das alergias", "Limites do Google", "Lojas da internet", "Sites de folhetos", "Limites do TomTom"])
         self.assertTrue(all(t["fonte"].startswith("https://www.gov.br/") for t in shown[:3]))
-        self.assertEqual(self.pede("POST", "/api/tabelas", {}), (200, {"changed": [], "failed": len(S.TABLES.valid), "tables": shown}), "sem internet, fica a que estava")
-        self.assertTrue(S.confere("Losartana 50 mg"))
+        self.assertEqual(self.asks("POST", "/api/tabelas", {}), (200, {"changed": [], "failed": len(S.TABLES.valid), "tables": shown}), "sem internet, fica a que estava")
+        self.assertTrue(S.checks("Losartana 50 mg"))
         for name in S.TABLES.valid:
             self.site.tables[name] = bundled(name)
-        self.assertEqual(self.pede("POST", "/api/tabelas", {})[1], {"changed": [], "failed": 0, "tables": shown})
+        self.assertEqual(self.asks("POST", "/api/tabelas", {})[1], {"changed": [], "failed": 0, "tables": shown})
         # os limites relidos com os mesmos números só mudam o dia; com outro número, valem na hora
         google = self.site.tables["google-limits"]
         google["updated"] = day
         for row in google["data"]["servicos"].values():
             row["lido"] = day
-        done = self.pede("POST", "/api/tabelas", {})[1]
+        done = self.asks("POST", "/api/tabelas", {})[1]
         self.assertEqual((done["changed"], done["tables"][3]["conferida"]), ([], day))
         google["updated"] = (date.fromisoformat(day) + timedelta(days=1)).isoformat()
         google["data"]["servicos"]["lojas_texto"]["gratis"] = 500
-        self.assertEqual((self.pede("POST", "/api/tabelas", {})[1]["changed"], S.google_quota.state("lojas")["limite"]), (["Limites do Google"], 450))
+        self.assertEqual((self.asks("POST", "/api/tabelas", {})[1]["changed"], S.google_quota.state("lojas")["limite"]), (["Limites do Google"], 450))
         google["updated"] = (date.fromisoformat(day) + timedelta(days=2)).isoformat()
         google["data"]["servicos"]["tomtom_rotas"]["gratis"] = 2500
-        self.assertEqual((self.pede("POST", "/api/tabelas", {})[1]["changed"], S.google_quota.state("tomtom_rotas")["limite"]), (["Limites do TomTom"], 2250))
+        self.assertEqual((self.asks("POST", "/api/tabelas", {})[1]["changed"], S.google_quota.state("tomtom_rotas")["limite"]), (["Limites do TomTom"], 2250))
         # a lista nova, sem a losartana e com o mês novo, vale na hora, sem reiniciar
         new = self.site.tables["popular-pharmacy"]
         new["updated"] = day
         new["data"].update(mes="2026-12", remedios=[r for r in new["data"]["remedios"] if not r["nome"].startswith("Losartana")])
         new["data"]["remedios"][0]["nome"] = "Remédio de exemplo 7 mg"
-        done = self.pede("POST", "/api/tabelas", {})[1]
+        done = self.asks("POST", "/api/tabelas", {})[1]
         self.assertEqual((done["changed"], done["failed"], done["tables"][1]["conferida"]), (["Lista da Farmácia Popular"], 0, day))
-        self.assertEqual((S.confere("Losartana 50 mg"), S.mes_da_lista(), S.confere("Remédio de exemplo 7 mg")["codigo"]), (None, "dezembro de 2026", False))
-        self.assertEqual(self.pede("GET", "/api/estado")[1]["farmacia_popular"]["lista"], "dezembro de 2026")
+        self.assertEqual((S.checks("Losartana 50 mg"), S.list_month(), S.checks("Remédio de exemplo 7 mg")["codigo"]), (None, "dezembro de 2026", False))
+        self.assertEqual(self.asks("GET", "/api/estado")[1]["farmacia_popular"]["lista"], "dezembro de 2026")
 
     def test_o_laco_segue_depois_de_um_erro(self):
         S, waits = self.S, []

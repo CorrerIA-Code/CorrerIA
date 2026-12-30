@@ -1,16 +1,16 @@
 // Reads items out of a pasted message or photos (handwritten/printed lists, screenshots). Like the other apps (InventarIA, GerencIA, EconomIA), it
 // only uses the AI configured in Home Assistant (ai_task.generate_data) and keeps no API key: the person picks which AI in Mais > Configurações >
 // Integrações > Leitura por IA. Or the Claude or the Gemini of the CorrerIA (the keys stay there; shared/correria.js), in the same selects.
-import { leTempos, tempoInstrucoes, TEMPO_STRUCTURE } from "../services/per-task.js";
+import { readTimes, durationInstructions, DURATION_STRUCTURE } from "../services/per-task.js";
 import { CHAT_STRUCTURE, cleanChat, chatInstructions, parseChatActions, replyOf } from "./chat.js";
 import { MIMES } from "../shared/ai-attachments.js";
-import { AiBase, coded, comLembrancas, SO_MATERIAL, soMaterial } from "../shared/ai-base.js";
+import { AiBase, coded, withMemories, MATERIAL_ONLY, materialOnly } from "../shared/ai-base.js";
 
-export { comLembrancas, SO_MATERIAL, soMaterial };
+export { withMemories, MATERIAL_ONLY, materialOnly };
 
 // O task_name que vai ao Home Assistant e ao CorrerIA é «ResolvIA: » e o nome do tipo no Uso da IA, o mesmo do frontend/src/helpers/usage-names.js (o
 // teste confere). O CorrerIA agrupa o custo por ele e corta depois de 40 letras.
-export const TAREFAS = {
+export const TASKS = {
   mensagem: "Ler mensagem colada",
   fotos: "Ler fotos e PDF",
   anexo: "Ler anexo da tarefa",
@@ -20,10 +20,10 @@ export const TAREFAS = {
   voz: "Passar a fala para texto",
   conversa: "Conversa por chat",
 };
-export const tarefa = (kind) => `ResolvIA: ${TAREFAS[kind] || TAREFAS.mensagem}`;
+export const task = (kind) => `ResolvIA: ${TASKS[kind] || TASKS.mensagem}`;
 
 /** A IA fica do outro lado do Home Assistant: sem ele, a mesma frase das telas, com o que fazer. */
-const SEM_HA = "Sem conexão com o Home Assistant. Tente de novo.";
+const NO_HA = "Sem conexão com o Home Assistant. Tente de novo.";
 const MAX_ITEMS = 150;
 
 const STRUCTURE = {
@@ -36,12 +36,12 @@ const STRUCTURE = {
 
 // Ler com a IA um anexo guardado na tarefa. A IA sugere o nome da tarefa e o vencimento (de um boleto, de uma guia, de uma conta); a pessoa confirma
 // cada um na tela. Nunca um número de série, IMEI, telefone, CPF, cartão, conta de banco ou a linha digitável inteira: o pedido diz, e o servidor
-// tira de novo (sugestoesDoAnexo) o que vier assim.
-const ANEXO_STRUCTURE = {
+// tira de novo (attachmentSuggestions) o que vier assim.
+const ATTACHMENT_STRUCTURE = {
   titulo: { description: "Um nome curto para a tarefa, em português do Brasil (ex.: Pagar a conta de luz de dezembro). Vazio se não der para saber.", required: false, selector: { text: {} } },
   vencimento: { description: "A data de vencimento ou o prazo que está no arquivo, no formato AAAA-MM-DD. Vazio se não houver.", required: false, selector: { text: {} } },
 };
-const ANEXO_INSTRUCOES = [
+const ATTACHMENT_INSTRUCTIONS = [
   "Você recebe um anexo de uma tarefa da casa: uma conta, um boleto, uma guia de imposto, um orçamento, um manual, uma nota fiscal ou uma foto.",
   "Sugira, só com o que está no arquivo:",
   '- titulo: o nome curto da tarefa, começando com letra maiúscula e com um verbo quando for uma conta (ex.: "Pagar a conta de luz de dezembro", "Pagar o IPTU (parcela 3)", "Orçamento da pintura da sala");',
@@ -52,18 +52,18 @@ const ANEXO_INSTRUCOES = [
 
 // a run of 8 digits or more (with dots, dashes, spaces or parentheses between them), or a code with 6 digits or more
 // among letters (a série "AB12345678"), and the label before it, if any
-const ROTULO = "(?:\\b(?:imei|cpf|cnpj|s[ée]rie|serial|sn|s\\/n|tel(?:efone)?|celular|cart[ãa]o|conta|ag[êe]ncia|linha\\s+digit[áa]vel|c[óo]digo\\s+de\\s+barras|n[º°o]\\.?)\\s*[:#º°.-]*\\s*)?";
-const NUMERO_LONGO = new RegExp(`${ROTULO}\\(?\\d[\\d\\s.()-]{6,}\\d`, "giu");
-const CODIGO = new RegExp(`${ROTULO}\\b[A-Za-z0-9-]*\\d[A-Za-z0-9-]*\\b`, "giu");
-const digitos = (m) => m.replace(/\D/g, "").length;
+const LABEL = "(?:\\b(?:imei|cpf|cnpj|s[ée]rie|serial|sn|s\\/n|tel(?:efone)?|celular|cart[ãa]o|conta|ag[êe]ncia|linha\\s+digit[áa]vel|c[óo]digo\\s+de\\s+barras|n[º°o]\\.?)\\s*[:#º°.-]*\\s*)?";
+const LONG_NUMBER = new RegExp(`${LABEL}\\(?\\d[\\d\\s.()-]{6,}\\d`, "giu");
+const CODE = new RegExp(`${LABEL}\\b[A-Za-z0-9-]*\\d[A-Za-z0-9-]*\\b`, "giu");
+const digits = (m) => m.replace(/\D/g, "").length;
 /** The text without long numbers (série, IMEI, CPF, cartão, conta, telefone, linha digitável). */
-export function semNumeros(s) {
+export function stripNumbers(s) {
   return String(s || "")
-    .replace(CODIGO, (m) => {
+    .replace(CODE, (m) => {
       const tok = m.trim().split(/\s+/).pop();
-      return /[A-Za-z]/.test(tok) && digitos(tok) >= 6 ? " " : m;
+      return /[A-Za-z]/.test(tok) && digits(tok) >= 6 ? " " : m;
     })
-    .replace(NUMERO_LONGO, (m) => (digitos(m) >= 8 ? " " : m))
+    .replace(LONG_NUMBER, (m) => (digits(m) >= 8 ? " " : m))
     .replace(/\s+([,.;:)])/g, "$1")
     .replace(/\(\s*\)/g, "")
     .replace(/\s{2,}/g, " ")
@@ -72,11 +72,11 @@ export function semNumeros(s) {
 }
 
 /** What the AI said of an attachment -> {titulo?, prazo?} (prazo "YYYY-MM-DD"); every other key is left behind. */
-export function sugestoesDoAnexo(raw) {
+export function attachmentSuggestions(raw) {
   const out = {};
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
-  const titulo = semNumeros(typeof raw.titulo === "string" ? raw.titulo : "").slice(0, 120);
-  if (titulo.length >= 2) out.titulo = titulo.charAt(0).toUpperCase() + titulo.slice(1);
+  const title = stripNumbers(typeof raw.titulo === "string" ? raw.titulo : "").slice(0, 120);
+  if (title.length >= 2) out.titulo = title.charAt(0).toUpperCase() + title.slice(1);
   const v = typeof raw.vencimento === "string" ? raw.vencimento.trim() : "";
   let m;
   let [y, mo, d] = [0, 0, 0];
@@ -245,12 +245,12 @@ export function cleanSuggestItems(raw) {
   const out = [];
   for (const i of Array.isArray(raw) ? raw.slice(0, 150) : []) {
     if (!i || typeof i.key !== "string" || !/^todo\.[a-z0-9_]+\|.{1,200}$/.test(i.key)) continue;
-    const texto = oneLine(i.texto, 140);
-    if (!texto) continue;
+    const text = oneLine(i.texto, 140);
+    if (!text) continue;
     out.push({
       key: i.key,
       lista: oneLine(i.lista, 60),
-      texto,
+      texto: text,
       dias: Number.isFinite(i.dias) && i.dias >= 0 ? Math.min(Math.round(i.dias), 9999) : null,
       pontos: Number.isFinite(i.pontos) && i.pontos > 0 ? Math.min(Math.round(i.pontos), 999) : 0,
       repete: Number.isFinite(i.repete) && i.repete > 0 ? Math.min(Math.round(i.repete), 365) : 0,
@@ -322,21 +322,21 @@ export function parseSuggestions(raw, count) {
   const seen = new Set();
   for (const v of list) {
     let n = null;
-    let motivo = "";
+    let reason = "";
     if (v && typeof v === "object") {
       n = Number(v.numero ?? v.n ?? v.id);
-      motivo = String(v.motivo || v.reason || "");
+      reason = String(v.motivo || v.reason || "");
     } else if (typeof v === "string") {
       const m = v.match(/^\s*(?:item\s*)?#?(\d{1,3})\s*[|:.)\-–—]\s*(.*)$/i);
       if (m) {
         n = Number(m[1]);
-        motivo = m[2];
+        reason = m[2];
       }
     }
     if (!Number.isInteger(n) || n < 1 || n > count || seen.has(n)) continue;
     seen.add(n);
-    motivo = oneLine(motivo, 120).replace(/^[-–—:]\s*/, "");
-    out.push({ n, motivo: motivo ? motivo.charAt(0).toUpperCase() + motivo.slice(1) : "" });
+    reason = oneLine(reason, 120).replace(/^[-–—:]\s*/, "");
+    out.push({ n, motivo: reason ? reason.charAt(0).toUpperCase() + reason.slice(1) : "" });
     if (out.length >= 5) break;
   }
   return out;
@@ -344,13 +344,13 @@ export function parseSuggestions(raw, count) {
 
 export class AI extends AiBase {
   /** external: Mais › Configurações › Opções › Serviços externos; off, the AI is not told who from outside does a task. */
-  constructor({ external = null, ...mais }) {
-    const conversa = { CHAT_STRUCTURE, chatInstructions, parseChatActions, replyOf, cleanChat: (raw) => this._semDeFora(cleanChat(raw)) };
-    super({ ...mais, app: { nome: "ResolvIA", chave: "resolvia" }, tarefa, conversa, semHa: SEM_HA });
+  constructor({ external = null, ...more }) {
+    const conversation = { CHAT_STRUCTURE, chatInstructions, parseChatActions, replyOf, cleanChat: (raw) => this._noOutsiders(cleanChat(raw)) };
+    super({ ...more, app: { nome: "ResolvIA", chave: "resolvia" }, tarefa: task, conversa: conversation, semHa: NO_HA });
     this.external = external || (() => true);
   }
 
-  _semDeFora(payload) {
+  _noOutsiders(payload) {
     if (!this.external()) for (const l of payload.context.listas) for (const i of l.itens) i.externo = "";
     return payload;
   }
@@ -376,14 +376,14 @@ export class AI extends AiBase {
     const entity = await this._para(images.length);
     const name = typeof listName === "string" ? listName.slice(0, 120) : "";
     kind = kind || (images.length ? "fotos" : "mensagem");
-    return this._pedido(
+    return this._request(
       {
         entity,
         kind,
-        prompt: soMaterial(instructions({ text, images: images.length, listName: name, lists, rooms, equips })),
+        prompt: materialOnly(instructions({ text, images: images.length, listName: name, lists, rooms, equips })),
         structure: structureFor(lists, name, rooms, equips),
         files: images.map((img) => ({ data: img.data, mime: MIMES[img.mime] ? img.mime : "image/jpeg" })),
-        mede: (_, lido) => lido && lido.items,
+        mede: (_, readData) => readData && readData.items,
       },
       (data) => {
         const got = cleanItemsWithLists(data, lists, rooms, equips);
@@ -398,7 +398,7 @@ export class AI extends AiBase {
     const items = cleanSuggestItems(rawItems).map((i) => (ext ? i : { ...i, externo: "" }));
     if (!items.length) return { picks: [], provider: null };
     const entity = await this._para();
-    return this._pedido({ entity, kind: "sugestao", prompt: soMaterial(suggestInstructions(items)), structure: SUGGEST_STRUCTURE }, (out) => {
+    return this._request({ entity, kind: "sugestao", prompt: materialOnly(suggestInstructions(items)), structure: SUGGEST_STRUCTURE }, (out) => {
       const picks = tameExternal(parseSuggestions(out, items.length), items).map((p) => ({ key: items[p.n - 1].key, motivo: p.motivo }));
       if (!picks.length) throw coded("formato", "A IA não conseguiu sugerir agora. Tente de novo.");
       return { picks, provider: entity.name };
@@ -406,21 +406,21 @@ export class AI extends AiBase {
   }
 
   /** 2.193.0 (Tenho um tempinho): quantos minutos leva cada tarefa: [{key, m}], só das que a IA disse. */
-  async tempos(itens) {
+  async tempos(items) {
     const entity = await this._para();
-    return this._pedido({ entity, kind: "tempo", prompt: tempoInstrucoes(itens), structure: TEMPO_STRUCTURE }, (out) => {
-      const achou = leTempos(out, itens.length);
-      if (!achou.size) throw coded("formato", "A IA não conseguiu dizer o tempo agora. Tente de novo.");
-      return [...achou].map(([n, m]) => ({ key: itens[n - 1].key, m }));
+    return this._request({ entity, kind: "tempo", prompt: durationInstructions(items), structure: DURATION_STRUCTURE }, (out) => {
+      const didFind = readTimes(out, items.length);
+      if (!didFind.size) throw coded("formato", "A IA não conseguiu dizer o tempo agora. Tente de novo.");
+      return [...didFind].map(([n, m]) => ({ key: items[n - 1].key, m }));
     });
   }
 
   /** Ler com a IA um anexo da tarefa ({mime, data: Buffer}) -> {sugestoes: {titulo?, prazo?}, provider}. */
-  async lerAnexo({ mime, data }) {
+  async readAttachment({ mime, data }) {
     if (!MIMES[mime] || !Buffer.isBuffer(data)) throw coded("invalid_format", "Esse anexo não é uma foto nem um PDF.");
     const entity = await this._para(1);
     // The attachment apart from the photos of Adicionar (Ler anexo da tarefa in Uso da IA)
-    const pedido = { entity, kind: "anexo", prompt: soMaterial(ANEXO_INSTRUCOES), structure: ANEXO_STRUCTURE, files: [{ mime, data: data.toString("base64") }], mede: (_, lido) => lido && lido.sugestoes };
-    return this._pedido(pedido, (d) => ({ sugestoes: sugestoesDoAnexo(d), provider: entity.name }));
+    const request = { entity, kind: "anexo", prompt: materialOnly(ATTACHMENT_INSTRUCTIONS), structure: ATTACHMENT_STRUCTURE, files: [{ mime, data: data.toString("base64") }], mede: (_, readData) => readData && readData.sugestoes };
+    return this._request(request, (d) => ({ sugestoes: attachmentSuggestions(d), provider: entity.name }));
   }
 }

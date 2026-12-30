@@ -21,13 +21,13 @@ PDF = f"{data}/boleto teste.pdf"
 Path(PDF).write_bytes(b"%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n")
 JPG = f"{data}/comprovante.jpg"
 Path(JPG).write_bytes(bytes([0xFF, 0xD8, 0xFF, 0xE0]) + bytes(64))
-with open(f"{data}/fake.log", "w") as saida:
-    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{data}/fake.log", "w") as exit_:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media"), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-with open(f"{data}/app.log", "w") as saida:
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share"), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{data}/app.log", "w") as exit_:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share"), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.2)
-def indice():
+def index():
     try: return json.loads(Path(f"{data}/anexos/indice.json").read_text())["itens"]
     except Exception: return {}
 async def wait_for(fn, label, tries=40):
@@ -40,20 +40,20 @@ async def wait_for(fn, label, tries=40):
         await asyncio.sleep(0.25)
     check(False, label)
     return None
-async def sem_sobra(A, label):
+async def without_remaining(A, label):
     w = await A.evaluate("""() => { const app = document.querySelector('cronologia-app'); const s = app.shadowRoot.querySelector('.sheet');
       return s ? [s.scrollWidth, s.clientWidth] : [0, 0]; }""")
     check(w[0] <= w[1] + 1, f"{label}: nada passa da largura ({w})")
-async def editar(A, a):
+async def edit(A, a):
     # A janela do item sem os Anexos; eles ficam no Editar
     check(await a.locator(".sheet .anexos").count() == 0, "a janela do item sem os Anexos")
     await a.locator(".sheet .sheet-actions button", has_text="Editar").first.click(); await A.wait_for_timeout(600)
-async def fechar(A, a):
+async def close(A, a):
     # fecha o que estiver aberto: o Voltar, e o Descartar se perguntar «Salvar as mudanças?»
     for _ in range(6):
         if await a.locator(".sheet").count() == 0: return
-        descartar = a.locator(".sair-fundo button", has_text="Descartar")
-        if await descartar.count(): await descartar.first.click()
+        discard = a.locator(".sair-fundo button", has_text="Descartar")
+        if await discard.count(): await discard.first.click()
         else: await a.locator(".scrim").first.click(position={"x": 5, "y": 5})
         await A.wait_for_timeout(350)
 # A linha do anexo pela largura da lista. De 720 px, numa linha só, os botões na direita; de 480 a 719, os botões embaixo do nome, dois por linha e
@@ -67,13 +67,13 @@ GEO = """() => { const app = document.querySelector('cronologia-app'); const ul 
     bts: [...acts.children].map((e) => ({ ...r(e), ic: e.classList.contains('icon-btn') })),
     dentro: li.getBoundingClientRect().right - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth),
     quebra: [...acts.querySelectorAll('span')].some((s) => s.getClientRects().length > 1) }; }"""
-async def linha_anexo(A, a, larg, faixa, nome_print, confirma=False):
+async def attachment_row(A, a, wid, band, print_name, confirms=False):
     g = await A.evaluate(GEO)
-    if not g: return check(False, f"{larg}: a linha do anexo")
+    if not g: return check(False, f"{wid}: a linha do anexo")
     bts, L = g["bts"], g["lista"]
     tops = sorted({round(b["y"] + b["h"] / 2) for b in bts})  # o meio de cada botão: o Apagar redondo é mais alto que os outros
-    tag = f"{larg}{', a pergunta do Apagar' if confirma else ''}: a lista com {L:.0f} px"
-    check({"uma": L >= 720, "duas": 480 <= L < 720, "estreita": L < 480}[faixa], f"{tag}: na faixa {faixa}")
+    tag = f"{wid}{', a pergunta do Apagar' if confirms else ''}: a lista com {L:.0f} px"
+    check({"uma": L >= 720, "duas": 480 <= L < 720, "estreita": L < 480}[band], f"{tag}: na faixa {band}")
     if L >= 720:
         check(len(tops) == 1 and g["acts"]["y"] < g["txt"]["b"] and g["acts"]["b"] > g["txt"]["y"] and abs(g["acts"]["r"] - g["dentro"]) <= 2,
               f"{tag}: os botões na linha do nome, alinhados na direita ({tops}, {g['acts']['r']:.0f}/{g['dentro']:.0f})")
@@ -85,13 +85,13 @@ async def linha_anexo(A, a, larg, faixa, nome_print, confirma=False):
               f"{tag}: embaixo do nome, dois por linha, da mesma largura ({tops}, {[round(b['w']) for b in bts]})")
     else:
         # Também no celular, dois por linha, da mesma largura
-        par = bts if len(bts) % 2 == 0 else bts[:-1]
-        check(g["acts"]["y"] >= g["txt"]["b"] - 1 and len(tops) == (len(bts) + 1) // 2 and max(b["w"] for b in par) - min(b["w"] for b in par) <= 2
+        pair = bts if len(bts) % 2 == 0 else bts[:-1]
+        check(g["acts"]["y"] >= g["txt"]["b"] - 1 and len(tops) == (len(bts) + 1) // 2 and max(b["w"] for b in pair) - min(b["w"] for b in pair) <= 2
               and all(b["h"] >= 38 for b in bts), f"{tag}: os botões embaixo do nome, dois por linha, da mesma largura ({tops}, {[round(b['w']) for b in bts]})")
-    if confirma:
+    if confirms:
         check(g["txt"]["h"] <= (28 if L >= 480 else 50), f"{tag}: «Apagar …? Não volta.» numa linha de texto, não uma palavra embaixo da outra ({g['txt']['h']:.0f})")
-    await a.locator(".sheet .anexos").screenshot(path=f"{SP}/shots/{nome_print}")
-    if PRINTS: await a.locator(".sheet .anexos").screenshot(path=f"{PRINTS}/{nome_print}")
+    await a.locator(".sheet .anexos").screenshot(path=f"{SP}/shots/{print_name}")
+    if PRINTS: await a.locator(".sheet .anexos").screenshot(path=f"{PRINTS}/{print_name}")
     return None
 async def main():
     async with async_playwright() as p:
@@ -104,24 +104,24 @@ async def main():
         a = A.locator("cronologia-app")
         await a.locator(".panel.bills").wait_for(timeout=8000)
         await a.locator(".bill", has_text="Conta de luz").locator(".bill-main").click(); await A.wait_for_timeout(500)
-        await editar(A, a)
+        await edit(A, a)
         sec = a.locator(".sheet .anexos")
         check(await sec.count() == 1 and "Escolher arquivo" in await sec.inner_text(), "o Editar da conta tem os Anexos")
-        rot = [t.strip() for t in await sec.locator(".anx-rotulos button").all_inner_texts()]
-        check(rot == [], f"1.206.5: sem o seletor do que é ({rot})")
+        label_text = [t.strip() for t in await sec.locator(".anx-rotulos button").all_inner_texts()]
+        check(label_text == [], f"1.206.5: sem o seletor do que é ({label_text})")
         await sec.locator("input[type=file][multiple]").set_input_files(PDF)
         await wait_for(lambda: a.locator(".sheet .anx", has_text="boleto teste.pdf").count(), "guardado: na lista")
         meta = " ".join((await a.locator(".sheet .anx .anx-meta").first.inner_text()).split())
         check(meta.startswith("PDF · 1 KB · "), f"o formato, o tamanho e a data ({meta})")
-        check(any(i["tipo"] == "conta" and i["arquivos"][0]["nome"] == "boleto teste.pdf" for i in indice().values()), "no /data/anexos/indice.json")
-        await sem_sobra(A, "390 px, a conta")
+        check(any(i["tipo"] == "conta" and i["arquivos"][0]["nome"] == "boleto teste.pdf" for i in index().values()), "no /data/anexos/indice.json")
+        await without_remaining(A, "390 px, a conta")
         await A.screenshot(path=f"{SP}/shots/cranx-390-conta.png", full_page=True)
         # Baixar: o arquivo como foi guardado
         async with A.expect_download() as dl:
             await a.locator(".sheet .anx a", has_text="Baixar").first.click()
         d = await dl.value
-        caminho = f"{data}/baixado.pdf"; await d.save_as(caminho)
-        check(Path(caminho).read_bytes() == Path(PDF).read_bytes() and d.suggested_filename == "boleto teste.pdf", f"Baixar: o mesmo arquivo ({d.suggested_filename})")
+        full_path = f"{data}/baixado.pdf"; await d.save_as(full_path)
+        check(Path(full_path).read_bytes() == Path(PDF).read_bytes() and d.suggested_filename == "boleto teste.pdf", f"Baixar: o mesmo arquivo ({d.suggested_filename})")
         # Ler com a IA: só sugestões, nada marcado
         await a.locator(".sheet .anx button", has_text="Ler com a IA").first.click()
         await a.locator(".sheet .anx-sug").wait_for(timeout=8000)
@@ -130,55 +130,55 @@ async def main():
         await A.screenshot(path=f"{SP}/shots/cranx-390-sugestoes.png", full_page=True)
         await a.locator(".sheet .anx-sug-l", has_text="Valor").locator("input").check()
         await a.locator(".sheet .anx-sug button", has_text="Usar").click(); await A.wait_for_timeout(500)
-        valor = await a.locator(".sheet input[inputmode='decimal']").first.input_value() if await a.locator(".sheet input[inputmode='decimal']").count() else ""
-        check(await a.locator(".sheet .sheet-head", has_text="Editar conta").count() == 1 and "187,40" in valor, f"Usar: o Editar com o valor, para conferir e salvar ({valor})")
-        check(any(i["tipo"] == "conta" for i in indice().values()), "nada salvo sozinho: o item continua como estava")
-        await fechar(A, a)
+        value = await a.locator(".sheet input[inputmode='decimal']").first.input_value() if await a.locator(".sheet input[inputmode='decimal']").count() else ""
+        check(await a.locator(".sheet .sheet-head", has_text="Editar conta").count() == 1 and "187,40" in value, f"Usar: o Editar com o valor, para conferir e salvar ({value})")
+        check(any(i["tipo"] == "conta" for i in index().values()), "nada salvo sozinho: o item continua como estava")
+        await close(A, a)
         # o Gemini Notebook: sem o CorrerIA conectado, sem o botão; conectado, o arquivo na pasta de entrada
         await a.locator(".bill", has_text="Conta de luz").locator(".bill-main").click(); await A.wait_for_timeout(500)
-        await editar(A, a)
+        await edit(A, a)
         check(await a.locator(".sheet .anx button", has_text="Mandar ao Gemini Notebook").count() == 0, "sem o estado.json do CorrerIA: sem o Mandar")
-        await fechar(A, a)
+        await close(A, a)
         os.makedirs(f"{data}/share/correria/notebook", exist_ok=True)
         Path(f"{data}/share/correria/notebook/estado.json").write_text(json.dumps({"conectado": True, "ultimo": {}}))
         await a.locator(".bill", has_text="Conta de luz").locator(".bill-main").click(); await A.wait_for_timeout(600)
-        await editar(A, a)
+        await edit(A, a)
         await a.locator(".sheet .anx button", has_text="Mandar ao Gemini Notebook").click()
         await wait_for(lambda: a.locator(".sheet .anx-nb", has_text="Na fila do Gemini Notebook").count(), "Mandar: na fila")
-        entrada = f"{data}/share/cronologia/notebook/entrada"
-        fs = sorted(os.listdir(entrada)) if os.path.isdir(entrada) else []
-        meta = json.loads(Path(f"{entrada}/{[f for f in fs if f.endswith('.json')][0]}").read_text()) if fs else {}
+        input_data = f"{data}/share/cronologia/notebook/entrada"
+        fs = sorted(os.listdir(input_data)) if os.path.isdir(input_data) else []
+        meta = json.loads(Path(f"{input_data}/{[f for f in fs if f.endswith('.json')][0]}").read_text()) if fs else {}
         check(len(fs) == 2 and meta.get("app") == "cronologia" and meta.get("titulo") == "Conta de luz · boleto teste.pdf", f"a pasta de entrada: o PDF e o .json ({fs}, {meta})")
-        await linha_anexo(A, a, "390 px", "estreita", "cronologia-anexos-390.png")
+        await attachment_row(A, a, "390 px", "estreita", "cronologia-anexos-390.png")
         # Apagar: pergunta antes
         await a.locator(".sheet .anx-apagar").first.click()
         check("Não volta" in await a.locator(".sheet .anx.confirma").inner_text(), "Apagar pergunta antes")
-        await linha_anexo(A, a, "390 px", "estreita", "cronologia-anexos-390-apagar.png", confirma=True)
+        await attachment_row(A, a, "390 px", "estreita", "cronologia-anexos-390-apagar.png", confirms=True)
         await a.locator(".sheet .anx.confirma button", has_text="Apagar").click()
-        async def apagado():
-            return await a.locator(".sheet .anx").count() == 0 and not any(i["tipo"] == "conta" for i in indice().values())
-        await wait_for(apagado, "apagado: some da lista e do disco")
-        await fechar(A, a)
+        async def deleted():
+            return await a.locator(".sheet .anx").count() == 0 and not any(i["tipo"] == "conta" for i in index().values())
+        await wait_for(deleted, "apagado: some da lista e do disco")
+        await close(A, a)
         # o Paguei: anexar o comprovante? (dá para pular)
         await a.locator(".bill", has_text="Conta de luz").locator(".dose-btn").click(); await A.wait_for_timeout(600)
         check(await a.locator(".sheet .sheet-head", has_text="Comprovante").count() == 1, "o Paguei pergunta do comprovante")
         await A.screenshot(path=f"{SP}/shots/cranx-390-comprovante.png")
         await a.locator(".sheet input[type=file][multiple]").set_input_files(JPG)
-        await wait_for(lambda: any(f.get("rotulo") == "comprovante" for i in indice().values() for f in i["arquivos"]), "o comprovante guardado na conta")
+        await wait_for(lambda: any(f.get("rotulo") == "comprovante" for i in index().values() for f in i["arquivos"]), "o comprovante guardado na conta")
         check(await a.locator(".sheet .sheet-head", has_text="Comprovante").count() == 0, "e a janela fecha")
         # no computador: a manutenção, com os botões numa linha
         await A.set_viewport_size({"width": 1280, "height": 900}); await A.wait_for_timeout(600)
         await a.locator(".maint", has_text="Trocar o filtro de água").first.locator(".maint-main").click(); await A.wait_for_timeout(600)
-        await editar(A, a)
-        rot = [t.strip() for t in await a.locator(".sheet .anexos .anx-rotulos button").all_inner_texts()]
-        check(rot == [], f"a manutenção: 1.206.5, sem o seletor do que é ({rot})")
+        await edit(A, a)
+        label_text = [t.strip() for t in await a.locator(".sheet .anexos .anx-rotulos button").all_inner_texts()]
+        check(label_text == [], f"a manutenção: 1.206.5, sem o seletor do que é ({label_text})")
         await a.locator(".sheet .anexos input[type=file][multiple]").set_input_files(PDF)
         await wait_for(lambda: a.locator(".sheet .anx", has_text="boleto teste.pdf").count(), "1280 px: guardado na manutenção")
         await a.locator(".sheet .anx button", has_text="Ler com a IA").first.click()
         await a.locator(".sheet .anx-sug").wait_for(timeout=8000)
         sug = " ".join((await a.locator(".sheet .anx-sug").inner_text()).split())
         check("Garantia até" in sug and "SN4821377" not in sug and "356938035643809" not in sug and "série" not in sug.lower(), f"a manutenção: a garantia, sem o número de série nem o IMEI ({sug[:160]})")
-        await sem_sobra(A, "1280 px, a manutenção")
+        await without_remaining(A, "1280 px, a manutenção")
         await A.screenshot(path=f"{SP}/shots/cranx-1280-manutencao.png")
         # Os Anexos só no Editar (a janela larga): a lista com 720 px ou mais, numa linha só, os botões na direita
         await a.locator(".sheet .anx-sug button", has_text="Agora não").click(); await A.wait_for_timeout(300)
@@ -186,17 +186,17 @@ async def main():
         await a.locator(".sheet .anx-sug").wait_for(timeout=8000)
         await a.locator(".sheet .anx-sug-l", has_text="A cada").locator("input").check()
         await a.locator(".sheet .anx-sug button", has_text="Usar").click(); await A.wait_for_timeout(800)
-        await linha_anexo(A, a, "1280 px, o Editar", "uma", "cronologia-anexos-1280.png")
+        await attachment_row(A, a, "1280 px, o Editar", "uma", "cronologia-anexos-1280.png")
         await a.locator(".sheet .anx-apagar").first.click(); await A.wait_for_timeout(300)
-        await linha_anexo(A, a, "1280 px, o Editar", "uma", "cronologia-anexos-1280-apagar.png", confirma=True)
+        await attachment_row(A, a, "1280 px, o Editar", "uma", "cronologia-anexos-1280-apagar.png", confirms=True)
         await a.locator(".sheet .anx.confirma button", has_text="Cancelar").click(); await A.wait_for_timeout(300)
         # numa linha de uns 560 px (a janela em 600 px): os botões em duas linhas de dois
         await A.set_viewport_size({"width": 600, "height": 900}); await A.wait_for_timeout(700)
-        await linha_anexo(A, a, "600 px", "duas", "cronologia-anexos-560.png")
+        await attachment_row(A, a, "600 px", "duas", "cronologia-anexos-560.png")
         await a.locator(".sheet .anx-apagar").first.click(); await A.wait_for_timeout(300)
-        await linha_anexo(A, a, "600 px", "duas", "cronologia-anexos-560-apagar.png", confirma=True)
+        await attachment_row(A, a, "600 px", "duas", "cronologia-anexos-560-apagar.png", confirms=True)
         await a.locator(".sheet .anx.confirma button", has_text="Cancelar").click(); await A.wait_for_timeout(300)
-        await sem_sobra(A, "600 px, a manutenção")
+        await without_remaining(A, "600 px, a manutenção")
         check(not errs, f"no page errors {errs}")
         await b.close()
 try:

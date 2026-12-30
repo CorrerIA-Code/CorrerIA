@@ -1,64 +1,64 @@
 // As contas do dia da diarista, sem nada do servidor: as opções, a mensagem do WhatsApp e a guia do eSocial. A tela também usa (o telefone e o que
 // vale como palavra).
-import padrao from "../tables/domestic-worker.json" with { type: "json" };
+import defaultValue from "../tables/domestic-worker.json" with { type: "json" };
 import { foldText, ymdOf } from "./kinds.js";
-import { diaUtil } from "../shared/holidays.js";
+import { businessDay } from "../shared/holidays.js";
 
-export const PALAVRA = "Diarista";
-const VALOR_MAX = 10000;
-const MAX_CONTAS = 60;
+export const WORD = "Diarista";
+const VALUE_MAX = 10000;
+const MAX_ACCOUNTS = 60;
 export const DIA_MAX = 28; // o dia que todo mês tem
 const YMD = /^\d{4}-\d{2}-\d{2}$/;
-const linha = (s, n) => String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, n);
-const minuscula = (s) => (/^.[A-ZÀ-Ý]/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1)); // a sigla fica como está
+const row = (s, n) => String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, n);
+const lowercase = (s) => (/^.[A-ZÀ-Ý]/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1)); // a sigla fica como está
 
 /** O telefone para o wa.me: o país, o DDD e o número, só os dígitos; "" quando não é um telefone do Brasil. */
-export function foneLimpo(s) {
+export function cleanPhone(s) {
   const d = String(s || "").replace(/\D/g, "").replace(/^0+/, "");
   if (/^[1-9]\d{9,10}$/.test(d)) return `55${d}`;
   return /^55[1-9]\d{9,10}$/.test(d) ? d : "";
 }
 
 /** 5551999991234 -> «(51) 99999-1234». */
-export const foneBonito = (d) => (d ? d.replace(/^55(\d{2})(\d{4,5})(\d{4})$/, "($1) $2-$3") : "");
+export const prettyPhone = (d) => (d ? d.replace(/^55(\d{2})(\d{4,5})(\d{4})$/, "($1) $2-$3") : "");
 
 /** As opções guardadas: {on, palavra, fone, avisar, conta, valor, dia? (o vencimento da guia, no lugar do da tabela)}; null: tudo como no começo. */
-export function limpaDiarista(raw) {
+export function cleanCleaner(raw) {
   if (!raw || typeof raw !== "object") return null;
-  const palavra = linha(raw.palavra, 40);
-  const valor = Math.min(VALOR_MAX, Math.max(0, Math.round((Number(raw.valor) || 0) * 100) / 100));
-  const dia = Number.isInteger(raw.dia) && raw.dia >= 1 && raw.dia <= DIA_MAX ? raw.dia : 0;
-  const out = { on: raw.on === true, palavra: /[a-z0-9]/.test(foldText(palavra)) ? palavra : PALAVRA, fone: foneLimpo(raw.fone), avisar: raw.avisar === true, conta: raw.conta === true, valor, ...(dia ? { dia } : {}) };
-  return out.on || out.palavra !== PALAVRA || out.fone || out.avisar || out.conta || out.valor || dia ? out : null;
+  const word = row(raw.palavra, 40);
+  const value = Math.min(VALUE_MAX, Math.max(0, Math.round((Number(raw.valor) || 0) * 100) / 100));
+  const day = Number.isInteger(raw.dia) && raw.dia >= 1 && raw.dia <= DIA_MAX ? raw.dia : 0;
+  const out = { on: raw.on === true, palavra: /[a-z0-9]/.test(foldText(word)) ? word : WORD, fone: cleanPhone(raw.fone), avisar: raw.avisar === true, conta: raw.conta === true, valor: value, ...(day ? { dia: day } : {}) };
+  return out.on || out.palavra !== WORD || out.fone || out.avisar || out.conta || out.valor || day ? out : null;
 }
 
 /** O que já foi feito: guia, o último mês (AAAA-MM) da guia paga; contas, {compromisso: o dia} do que já foi para o GerencIA. */
-export function limpaFaxina(raw) {
+export function cleanCleaning(raw) {
   const r = raw && typeof raw === "object" ? raw : {};
-  const contas = Object.entries(r.contas && typeof r.contas === "object" ? r.contas : {}).filter(([k, v]) => k.length <= 600 && YMD.test(v));
-  return { guia: /^\d{4}-\d{2}$/.test(r.guia || "") ? r.guia : "", contas: Object.fromEntries(contas.slice(-MAX_CONTAS)) };
+  const accounts = Object.entries(r.contas && typeof r.contas === "object" ? r.contas : {}).filter(([k, v]) => k.length <= 600 && YMD.test(v));
+  return { guia: /^\d{4}-\d{2}$/.test(r.guia || "") ? r.guia : "", contas: Object.fromEntries(accounts.slice(-MAX_ACCOUNTS)) };
 }
 
-const palavras = (s) => ` ${foldText(s).replace(/[^a-z0-9]+/g, " ").trim()} `;
+const words = (s) => ` ${foldText(s).replace(/[^a-z0-9]+/g, " ").trim()} `;
 /** «Diarista: Carla» é dela; «Diaristas do bairro», não. */
-export const ehDela = (titulo, palavra) => palavras(titulo).includes(palavras(palavra));
+export const isHers = (title, word) => words(title).includes(words(word));
 
-const lista = (l) => l.map((x) => `- ${x}`).join("\n");
+const itemList = (l) => l.map((x) => `- ${x}`).join("\n");
 
 /** A mensagem pronta. comodos: [{nome, itens: [o que está atrasado]}]; falta: os produtos. */
-export function mensagem({ hoje = false, hora = "", comodos = [], falta = [] }) {
-  const partes = [hoje ? "Oi! Tudo certo para hoje?" : `Oi! Tudo certo para amanhã${hora ? `, às ${hora}` : ""}?`];
-  partes.push(comodos.length ? `Se puder, comece por aqui:\n${lista(comodos.map((c) => `${c.nome}: ${c.itens.map(minuscula).join(", ")}`))}` : "A limpeza é a de sempre.");
-  if (falta.length) partes.push(`Produtos que estão faltando:\n${lista(falta)}`);
-  return partes.join("\n\n");
+export function message({ hoje: today = false, hora: time = "", comodos: rooms = [], falta: missing = [] }) {
+  const parts = [today ? "Oi! Tudo certo para hoje?" : `Oi! Tudo certo para amanhã${time ? `, às ${time}` : ""}?`];
+  parts.push(rooms.length ? `Se puder, comece por aqui:\n${itemList(rooms.map((c) => `${c.nome}: ${c.itens.map(lowercase).join(", ")}`))}` : "A limpeza é a de sempre.");
+  if (missing.length) parts.push(`Produtos que estão faltando:\n${itemList(missing)}`);
+  return parts.join("\n\n");
 }
 
 /** Abre a conversa com a mensagem escrita; sem o telefone, o WhatsApp pergunta para quem. */
-export const linkDoZap = (fone, texto) => `https://wa.me/${fone || ""}?text=${encodeURIComponent(texto)}`;
+export const zapLink = (phoneNum, text) => `https://wa.me/${phoneNum || ""}?text=${encodeURIComponent(text)}`;
 
 // A regra da guia, de uma tabela que muda quando a lei muda (shared/tables/domestic-worker.json): a que veio com o módulo ou a mais nova que o servidor baixou.
 // Cada linha vale desde um mês trabalhado.
-let regras = padrao.data.regras;
+let ruleList = defaultValue.data.regras;
 
 /** A tabela baixada confere? Lança um erro no que não dá para usar. */
 export function checkGuide(data) {
@@ -71,38 +71,38 @@ export function checkGuide(data) {
 
 /** Passa a usar esta tabela. */
 export function useGuide(data) {
-  regras = data.regras;
+  ruleList = data.regras;
 }
 
 /** A regra de um mês trabalhado (AAAA-MM): a mais nova que já começou. */
 export function guideRule(ym) {
-  const rows = [...regras].sort((a, b) => (a.desde < b.desde ? -1 : 1));
+  const rows = [...ruleList].sort((a, b) => (a.desde < b.desde ? -1 : 1));
   return rows.filter((r) => r.desde <= ym).pop() || rows[0];
 }
 
 /** Os números da guia que o manual manda olhar em Tabelas, para a IA que responde por ele. */
 export function guideNumbers(today = new Date()) {
-  const { dia, dia_util: when, mais_de_dias: days } = guideRule(ymdOf(today).slice(0, 7));
-  return `A guia do eSocial vence no dia ${dia} do mês seguinte (se não é dia útil, no dia útil de ${when}). Quem trabalha mais de ${days} dias por semana na mesma casa é empregado doméstico.`;
+  const { dia: day, dia_util: when, mais_de_dias: days } = guideRule(ymdOf(today).slice(0, 7));
+  return `A guia do eSocial vence no dia ${day} do mês seguinte (se não é dia útil, no dia útil de ${when}). Quem trabalha mais de ${days} dias por semana na mesma casa é empregado doméstico.`;
 }
 
 /** O vencimento da guia do mês (AAAA-MM), no mês seguinte: o dia da pessoa ou o da tabela; no fim de semana ou no feriado, o dia útil de antes ou de depois. */
-export function venceGuia(ym, dia = 0) {
+export function dueGuide(ym, day = 0) {
   const [a, m] = ym.split("-").map(Number);
-  const regra = guideRule(ym);
-  const d = new Date(a, m, dia || regra.dia);
-  while (!diaUtil(d)) d.setDate(d.getDate() + (regra.dia_util === "depois" ? 1 : -1));
+  const ruleDef = guideRule(ym);
+  const d = new Date(a, m, day || ruleDef.dia);
+  while (!businessDay(d)) d.setDate(d.getDate() + (ruleDef.dia_util === "depois" ? 1 : -1));
   return ymdOf(d);
 }
 
 /** Vem mais dias por semana do que a lei deixa sem contrato, em pelo menos 2 semanas do mês. dias: AAAA-MM-DD, do mesmo mês. */
-export function temGuia(dias) {
-  const semanas = new Map();
-  for (const dia of new Set(dias)) {
-    const d = new Date(`${dia}T12:00:00`);
+export function hasGuide(days) {
+  const weekList = new Map();
+  for (const day of new Set(days)) {
+    const d = new Date(`${day}T12:00:00`);
     d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); // a segunda-feira
     const k = ymdOf(d);
-    semanas.set(k, (semanas.get(k) || 0) + 1);
+    weekList.set(k, (weekList.get(k) || 0) + 1);
   }
-  return [...semanas.values()].filter((n) => n > guideRule(String([...dias][0]).slice(0, 7)).mais_de_dias).length >= 2;
+  return [...weekList.values()].filter((n) => n > guideRule(String([...days][0]).slice(0, 7)).mais_de_dias).length >= 2;
 }

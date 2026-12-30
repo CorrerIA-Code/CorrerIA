@@ -21,8 +21,8 @@ def read_simple(link):
 def read_in_browser(link):
     """Pelo Leitor de página, no limite do dia do CorrerIA."""
     try:
-        return context.CENTRAL.read_page(central.HERE, link, config.ler_config())
-    except central.Recusa as e:
+        return context.CENTRAL.read_page(central.HERE, link, config.load_config())
+    except central.Refusal as e:
         raise Refused(str(e), "limite") from None
 
 
@@ -33,9 +33,9 @@ def has_browser():
 def explain(page, gone, new):
     """A frase da IA da casa sobre o que mudou, sem ferramenta nenhuma; "" sem IA ou sem resposta: vale a frase pronta."""
     try:
-        said = government_emails.ia_dos_emails(watch_rules.ask_ai(page["olhar"], gone, new), watch_rules.EXPLAIN, "mudanca", "mudança numa página")
-    except ia.ErroIA as e:
-        settings.log(f"{watch_rules.TITLE}: a IA não disse o que mudou:", e.tecnico)
+        said = government_emails.emails_ai(watch_rules.ask_ai(page["olhar"], gone, new), watch_rules.EXPLAIN, "mudanca", "mudança numa página")
+    except ia.AiError as e:
+        settings.log(f"{watch_rules.TITLE}: a IA não disse o que mudou:", e.technical)
         return ""
     return (said or {}).get("frase") or ""
 
@@ -55,15 +55,15 @@ def on_screen():
 
 
 def _test_notice(user_id):
-    me = notices._meu_celular(user_id)
-    if not notices.mandar_aviso(me["celulares"], "🔎 " + watch_rules.TITLE, "Teste: é assim que chega o aviso de uma página que mudou.", "correria-pagina-teste", grupo=GROUP,
-                                canal=watch_rules.TITLE, abrir=OPENS):
+    me = notices._my_phone(user_id)
+    if not notices.send_notice(me["celulares"], "🔎 " + watch_rules.TITLE, "Teste: é assim que chega o aviso de uma página que mudou.", "correria-pagina-teste", group=GROUP,
+                                channel=watch_rules.TITLE, open_=OPENS):
         raise ValueError("O Home Assistant não aceitou o aviso.")
 
 
 def _change(body, person):
     receivers = body.get("recebe")
-    if receivers is not None and (not isinstance(receivers, list) or not all(isinstance(x, str) and settings.PESSOA_RE.match(x) for x in receivers)):
+    if receivers is not None and (not isinstance(receivers, list) or not all(isinstance(x, str) and settings.PERSON_RE.match(x) for x in receivers)):
         raise ValueError("Escolha quem recebe.")
     if body.get("ligado") is True and receivers is None and person["id"] and not context.WATCHED.choices()["recebe"]:  # começa com quem ligou
         receivers = [person["id"]]
@@ -75,7 +75,7 @@ def answer(path, body, person, user_id):
     t, action, page_id = context.WATCHED, path.rsplit("/", 1)[-1], str(body.get("id") or "")
     if action == "mudar":
         _change(body, person)
-        return state.estado(user_id or "_")
+        return state.app_state(user_id or "_")
     if action == "testar":
         _test_notice(user_id)
         return {"ok": True}
@@ -111,11 +111,11 @@ def notify(moment=None):
     due = [p for p in changed if p["avisou"] != today]
     if not due or not tracking.is_awake(moment) or moment.timestamp() < _notice["again"]:
         return
-    phones = list(dict.fromkeys(x for p in notices.pessoas_com_celular(True) if p["id"] in people for x in p["celulares"]))
+    phones = list(dict.fromkeys(x for p in notices.people_with_phone(True) if p["id"] in people for x in p["celulares"]))
     for p in due:
         title, text = watch_rules.notice(p)
-        if phones and not notices.mandar_aviso(phones, title, text, f"correria-pagina-{p['id']}", grupo=GROUP, canal=watch_rules.TITLE, abrir=OPENS):
-            _notice["again"] = moment.timestamp() + notices.DE_NOVO_CADA
+        if phones and not notices.send_notice(phones, title, text, f"correria-pagina-{p['id']}", group=GROUP, channel=watch_rules.TITLE, open_=OPENS):
+            _notice["again"] = moment.timestamp() + notices.AGAIN_EVERY
             return
         t.mark(p["id"], avisar=False, avisou=today)
 

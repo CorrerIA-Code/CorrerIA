@@ -11,8 +11,8 @@ let stack;
 let c;
 let h;
 let ana;
-const espera = (fn, what) => waitFor(fn, { what, timeout: 20000 });
-const oleo = async () => {
+const waits = (fn, what) => waitFor(fn, { what, timeout: 20000 });
+const oil = async () => {
   const { events } = await c.call("cronologia/events/list", { entity_id: CAL, start: `${day(-5)}T00:00:00-03:00`, end: `${day(380)}T00:00:00-03:00` });
   return events.find((e) => e.summary === "Troca de óleo");
 };
@@ -39,41 +39,41 @@ describe("o carro pelos quilômetros", () => {
     await h.wait((y) => (y.maint || []).some((m) => m.summary === "Troca de óleo" && m.por === "km"), "a manutenção");
     const r = await c.call("cronologia/carros/anota", { carro: "ana", km: "49.500", em: day(0) });
     assert.deepEqual([r.leitura.km, r.mudaram.map((m) => m.nome)], [49500, ["Troca de óleo"]]);
-    const perto = (await oleo()).start;
-    assert.ok(perto > day(0) && perto < day(15), perto);
+    const near = (await oil()).start;
+    assert.ok(near > day(0) && near < day(15), near);
     await assert.rejects(c.call("cronologia/carros/anota", { carro: "ana", km: 5, em: day(0) }), /o painel marcava 44\.000/);
     assert.equal((await c.call("cronologia/carros/tira", { carro: "ana", em: day(0) })).leitura.km, 49500);
-    const longe = (await oleo()).start;
-    assert.ok(longe > day(30), longe);
+    const far = (await oil()).start;
+    assert.ok(far > day(30), far);
     await c.call("cronologia/carros/anota", { carro: "ana", km: 49500, em: day(0) });
   });
   it("o Feito guarda os quilômetros e marca a próxima por eles; o Desfazer devolve; o Pular conta de hoje", async () => {
-    const e = await oleo();
+    const e = await oil();
     const r = await c.call("cronologia/maint/done", { entity_id: CAL, uid: e.uid, km: 49900 });
     assert.ok(r.next > day(60) && r.next < day(300), r.next);
-    let agora = await oleo();
-    assert.match(agora.description, /Feita com: 49\.900 km/);
-    assert.equal(agora.start, r.next);
-    await c.call("cronologia/maint/undo", { entity_id: CAL, uid: agora.uid });
-    agora = await oleo();
-    assert.deepEqual([agora.start, /Feita com: 40\.000 km/.test(agora.description)], [e.start, true]);
-    const p = await c.call("cronologia/maint/skip", { entity_id: CAL, uid: agora.uid });
+    let now = await oil();
+    assert.match(now.description, /Feita com: 49\.900 km/);
+    assert.equal(now.start, r.next);
+    await c.call("cronologia/maint/undo", { entity_id: CAL, uid: now.uid });
+    now = await oil();
+    assert.deepEqual([now.start, /Feita com: 40\.000 km/.test(now.description)], [e.start, true]);
+    const p = await c.call("cronologia/maint/skip", { entity_id: CAL, uid: now.uid });
     assert.ok(p.next > day(60) && p.next < day(300), p.next);
-    assert.match((await oleo()).description, /Feita com: 49\.900 km/);
+    assert.match((await oil()).description, /Feita com: 49\.900 km/);
   });
   it("o carro ligado ao Home Assistant lê o painel; apagar e desfazer; o InventarIA recebe tudo", async () => {
     assert.deepEqual((await c.call("cronologia/carros/sensores")).sensores, [{ id: "sensor.solaris_odometer", nome: "Solaris Odometer", km: 18250 }]);
-    const { carro } = await c.call("cronologia/carros/salva", { carro: { nome: "Solaris", sensor: "sensor.solaris_odometer" } });
-    assert.equal(carro.leituras[0].km, 18250);
-    assert.equal((await c.call("cronologia/carros/apaga", { carro: carro.id })).carro.nome, "Solaris");
-    assert.equal((await c.call("cronologia/carros/volta", { carro: carro.id })).carro.nome, "Solaris");
-    const arq = path.join(stack.dirs.share, "cronologia", "integracao.json");
-    const pub = await espera(() => {
-      const x = JSON.parse(fs.readFileSync(arq, "utf8")).carros || [];
+    const { carro: car } = await c.call("cronologia/carros/salva", { carro: { nome: "Solaris", sensor: "sensor.solaris_odometer" } });
+    assert.equal(car.leituras[0].km, 18250);
+    assert.equal((await c.call("cronologia/carros/apaga", { carro: car.id })).carro.nome, "Solaris");
+    assert.equal((await c.call("cronologia/carros/volta", { carro: car.id })).carro.nome, "Solaris");
+    const file = path.join(stack.dirs.share, "cronologia", "integracao.json");
+    const pub = await waits(() => {
+      const x = JSON.parse(fs.readFileSync(file, "utf8")).carros || [];
       return x.length === 2 && x[0].manutencoes.length && x;
     }, "os carros no integracao.json");
     assert.deepEqual([pub[0].nome, pub[0].km, pub[0].manutencoes[0].nome, pub[0].manutencoes[0].cada], ["Carro da Ana", 49900, "Troca de óleo", "1 ano ou 10.000\u00a0km"]);
     await c.call("cronologia/prefs/set_app", { prefs: { carros_on: null } });
-    await espera(() => !(JSON.parse(fs.readFileSync(arq, "utf8")).carros || []).length, "desligado, nada vai");
+    await waits(() => !(JSON.parse(fs.readFileSync(file, "utf8")).carros || []).length, "desligado, nada vai");
   });
 });

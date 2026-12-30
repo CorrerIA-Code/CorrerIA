@@ -144,9 +144,9 @@ with sync_playwright() as p:
         rows = [" ".join(t.split()) for t in sheet.locator(".menu-row .op-txt > b").all_inner_texts()]
         check(rows[:4] == ["Adicionar link", "Copiar texto", "Versões desta folha", "Wi-Fi da visita"], f"{tag}: ⋯ has Adicionar link ({rows})")  # As Versões; O Wi-Fi
         # A frase do que faz, embaixo do nome, menor e em cinza
-        dicas = sheet.locator(".field.page-opts .op-txt").evaluate_all("""(ls) => ls.map((l) => { const b = l.querySelector('b').getBoundingClientRect(),
+        tips = sheet.locator(".field.page-opts .op-txt").evaluate_all("""(ls) => ls.map((l) => { const b = l.querySelector('b').getBoundingClientRect(),
             s = l.querySelector('small'), r = s.getBoundingClientRect(); return [s.textContent.trim().length > 20, r.top >= b.bottom - 1, parseFloat(getComputedStyle(s).fontSize) < 14]; })""")
-        check(len(dicas) == 4 and all(d == [True, True, True] for d in dicas), f"{tag}: cada opção com a frase embaixo ({dicas})")
+        check(len(tips) == 4 and all(d == [True, True, True] for d in tips), f"{tag}: cada opção com a frase embaixo ({tips})")
         # O Opções, o Salvar e o Apagar pequeno
         check(sheet.locator(".field.page-opts > .flabel").inner_text().strip() == "Opções" and sheet.locator(".field.page-opts .menu-row").count() == 4
               and sheet.locator(".sheet-actions .btn.primary").inner_text().strip() == "Salvar" and sheet.locator(".sheet-actions .btn.danger").count() == 1,

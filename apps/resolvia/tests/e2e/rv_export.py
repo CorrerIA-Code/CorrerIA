@@ -8,17 +8,17 @@ INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
 import asyncio, subprocess, os, json, time, shutil, urllib.request, urllib.error
 from playwright.async_api import async_playwright
-from database_lib import guardado
+from database_lib import kept
 SP = _os.environ["E2E_TMP"]
 REPO = RESOLVIA
 DATA, SHARE = f"{SP}/rvx-data", f"{SP}/rvx-share"
 for d in (DATA, SHARE): shutil.rmtree(d, ignore_errors=True)
 os.makedirs(SHARE)
-with open(f"{SP}/rvx_fake.log", "w") as saida:
-    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123"), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rvx_fake.log", "w") as exit_:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT="8123"), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-with open(f"{SP}/rvx_app.log", "w") as saida:
-    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rvx_app.log", "w") as exit_:
+    app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT="8099"), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 passed, failed = 0, []
 def check(c, label):
@@ -26,7 +26,7 @@ def check(c, label):
     print(("PASS " if c else "FAIL ") + label, flush=True)
     if c: passed += 1
     else: failed.append(label)
-def stored(): return guardado(DATA)
+def stored(): return kept(DATA)
 def extract():
     try:
         urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8099/api/extract", data=json.dumps({"text": "leite, ovos"}).encode(), method="POST", headers={"content-type": "application/json"}))
@@ -59,7 +59,7 @@ async def main():
         texts = [t.strip() for t in await rows.locator(".ot span").all_inner_texts()]
         check(len(texts) == 4 and all(len(t) > 20 for t in texts), "each line explains its file")
         btns = [t.strip() for t in await rows.locator("a.btn").all_inner_texts()]
-        check(btns == ["Baixar CSV", "Baixar JSON", "Baixar ZIP", "Baixar banco"], f"a button on each line ({btns})")
+        check(btns == ["Baixar CSV", "Baixar JSON", "Baixar ZIP", "Baixar banco de dados"], f"a button on each line ({btns})")
         # Nenhuma linha entre as opções de um cartão, como no GerencIA
         borders = await panel.locator(".opts, .opts > li").evaluate_all("els => els.map((e) => getComputedStyle(e).borderTopWidth + ' ' + getComputedStyle(e).borderBottomWidth)")
         check(len(borders) == 5 and all(x == "0px 0px" for x in borders), f"no line between the formats ({borders})")

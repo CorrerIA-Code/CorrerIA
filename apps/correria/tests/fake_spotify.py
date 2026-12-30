@@ -3,7 +3,7 @@ import base64
 import hashlib
 import urllib.parse
 
-from tests.base import ServidorFalso
+from tests.base import FakeServer
 
 CLIENT = "0123456789abcdef0123456789abcdef"
 ANA, BETO = {"X-Remote-User-Id": "u-ana", "X-Remote-User-Display-Name": "Ana Exemplo"}, {"X-Remote-User-Id": "u-beto", "X-Remote-User-Display-Name": "Beto Exemplo"}
@@ -29,16 +29,16 @@ PLAYLIST = {"name": "Faxina de sábado", "images": [{"url": f"{COVER}-faxina", "
 CONTENT = ("Café na Janela", "Banda do Quintal", "Dona Inventada", "Discos da Varanda", "Faxina de sábado", "TV da sala", "musicaInv00001", "playlistInv001", "i.scdn.co")
 
 
-class FakeSpotify(ServidorFalso):
+class FakeSpotify(FakeServer):
     """account: quem entra; problem: {rota: (status, corpo[, cabeçalhos])} no lugar da resposta boa. Os acessos dados ficam em tokens."""
 
     def __init__(self):
         super().__init__()
         self.problem, self.codes, self.tokens, self.refresh, self.device, self.track, self.playing, self.count = {}, {}, set(), set(), dict(TV), TRACK, True, 0
-        self.rotas = {"/api/token": self.token, "/me/player": self.player, "/me/player/devices": self.guard(lambda q, c: {"devices": [TV, SPEAKER, {"name": "Celular", "id": None}, {**TV, "id": "travada00001", "is_restricted": True}]}),
+        self.route_list = {"/api/token": self.token, "/me/player": self.player, "/me/player/devices": self.guard(lambda q, c: {"devices": [TV, SPEAKER, {"name": "Celular", "id": None}, {**TV, "id": "travada00001", "is_restricted": True}]}),
                       "/me/playlists": self.guard(lambda q, c: {"items": [PLAYLIST, None, {"uri": "estranho"}], "next": None}), "/search": self.guard(self.search)}
         for name in ("play", "pause", "next", "previous", "volume", "seek"):
-            self.rotas[f"/me/player/{name}"] = self.guard(lambda q, c: None)
+            self.route_list[f"/me/player/{name}"] = self.guard(lambda q, c: None)
 
     def authorize(self, url, allow=True):
         """A pessoa aceita (ou não) na página do Spotify: devolve o endereço em que o navegador dela para."""
@@ -93,5 +93,5 @@ class FakeSpotify(ServidorFalso):
 
     def sent(self, path, method=None):
         """[(método, a busca do endereço, o corpo)] do que chegou nesta rota."""
-        return [(m, {k: v[0] for k, v in urllib.parse.parse_qs(urllib.parse.urlsplit(p).query).items()}, c) for m, p, _, c in self.pedidos
+        return [(m, {k: v[0] for k, v in urllib.parse.parse_qs(urllib.parse.urlsplit(p).query).items()}, c) for m, p, _, c in self.requests
                 if p.split("?")[0] == path and method in (None, m)]

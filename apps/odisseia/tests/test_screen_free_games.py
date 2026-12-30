@@ -12,24 +12,24 @@ from services import free_games, stores  # noqa: E402
 
 @unittest.skipIf(T.sync_playwright is None, "sem o playwright")
 class FreeGames(unittest.TestCase):
-    setUpClass = classmethod(T.TestTela.setUpClass.__func__)
-    tearDownClass = classmethod(T.TestTela.tearDownClass.__func__)
-    casa = I.Ingresso.casa
-    abrir = M.Mais.abrir
+    setUpClass = classmethod(T.TestScreen.setUpClass.__func__)
+    tearDownClass = classmethod(T.TestScreen.tearDownClass.__func__)
+    home = I.Ticket.home
+    open_ = M.More.open_
 
     def setUp(self):
-        I.Ingresso.setUp(self)
+        I.Ticket.setUp(self)
         self.api = D.FakeGamerPower()
-        self.addCleanup(self.api.fechar)
+        self.addCleanup(self.api.close)
         p = mock.patch.object(S, "GAMERPOWER_API", self.api.url)
         p.start()
         self.addCleanup(p.stop)
         self.api.reply = (200, [D.game(1, "Rio Lua (Steam) Giveaway", end="2099-11-30 23:59:00"), D.game(3, "Vento (GOG) Giveaway", "PC, GOG", "N/A")])
-        stores._gravar_json(free_games.STATE_FILE, {})
-        self.casa(I.filme(1, "Rio Lua"))
-        d = S.ler()
+        stores._write_json(free_games.STATE_FILE, {})
+        self.home(I.movie(1, "Rio Lua"))
+        d = S.read()
         d["ajustes"].update(free_games=False, free_stores=[], ia=False)
-        S.salvar_titulos(d)
+        S.save_titles(d)
 
     def photo(self, pg, name, sel):
         if os.environ.get("ODISSEIA_FOTOS"):
@@ -39,10 +39,10 @@ class FreeGames(unittest.TestCase):
     def test_choose_the_stores_and_see_the_games(self):
         for width, theme in ((320, "dark"), (390, "light"), (1280, "dark")):
             with self.subTest(width=width):
-                d = S.ler()
+                d = S.read()
                 d["ajustes"].update(free_games=False, free_stores=[])
-                S.salvar_titulos(d)
-                pg = self.abrir(width, theme)
+                S.save_titles(d)
+                pg = self.open_(width, theme)
                 self.assertEqual(pg.locator("#jogos-gratis").count(), 0, "desligado, some do Agora")
                 pg.click("[data-v=mais] >> visible=true")
                 pg.click("#app [data-a=ir-config]")
@@ -56,7 +56,7 @@ class FreeGames(unittest.TestCase):
                 pg.wait_for_selector("[data-a=free-store][data-v=gog][aria-pressed=true]")
                 pg.click("[data-a=free-store][data-v=steam]")
                 pg.wait_for_selector("[data-a=free-store][data-v=steam][aria-pressed=true]")
-                self.assertEqual(S.ler()["ajustes"]["free_stores"], ["steam", "gog"])
+                self.assertEqual(S.read()["ajustes"]["free_stores"], ["steam", "gog"])
                 self.photo(pg, f"options-{width}", "#novidades")
                 self.assertEqual(pg.evaluate("document.documentElement.scrollWidth - innerWidth"), 0)
                 pg.wait_for_function("() => window.fetch && true")
@@ -70,17 +70,17 @@ class FreeGames(unittest.TestCase):
 
     def test_a_store_that_came_from_the_source(self):
         self.api.reply = (200, [D.game(1, "Rio Lua Giveaway", "PC, Feira dos Jogos"), D.game(3, "Vento (GOG) Giveaway", "PC, GOG", "N/A")])
-        d = S.ler()
+        d = S.read()
         d["ajustes"].update(free_games=True, free_stores=["gog"])
-        S.salvar_titulos(d)
+        S.save_titles(d)
         free_games.refresh()
-        pg = self.abrir(320, "light")
+        pg = self.open_(320, "light")
         pg.click("[data-v=mais] >> visible=true")
         pg.click("#app [data-a=ir-config]")
         pg.click("[data-a=aba][data-v=opcoes]")
         pg.click("[data-a=free-store][data-v='Feira dos Jogos']")
         pg.wait_for_selector("[data-a=free-store][data-v='Feira dos Jogos'][aria-pressed=true]")
-        self.assertEqual(S.ler()["ajustes"]["free_stores"], ["gog", "Feira dos Jogos"])
+        self.assertEqual(S.read()["ajustes"]["free_stores"], ["gog", "Feira dos Jogos"])
         self.assertEqual(pg.evaluate("document.documentElement.scrollWidth - innerWidth"), 0)
 
 

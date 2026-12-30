@@ -6,10 +6,10 @@ import asyncio
 
 from playwright.async_api import async_playwright
 
-from base_e2e import CEP, App, categoria, check, pagina, resumo
-from inside import por_dentro
+from base_e2e import CEP, App, category, check, page, summary
+from inside import on_the_inside
 
-OFERTAS = {"versao": 2, "gerado_em": "2026-11-02T10:00:00-03:00", "categorias": [categoria("mercados", [("merc-azul", "Mercado Azul", 0.8)])],
+OFFERS = {"versao": 2, "gerado_em": "2026-11-02T10:00:00-03:00", "categorias": [category("mercados", [("merc-azul", "Mercado Azul", 0.8)])],
            "lista": [{"produto": "Arroz de Exemplo", "precos": {"merc-azul": 20}}]}
 CFG = {"cep": CEP, "raio_km": 5, "categorias": ["mercados"], "usar_ia": True, "ia": {"entidade": "ai_task.exemplo"}, "lista": [{"produto": "Arroz de Exemplo"}]}
 
@@ -21,25 +21,25 @@ MOCK = """() => { const f0 = window.fetch; window.R = {}; window.CORPOS = [];
 
 
 async def main():
-    with App(CFG, buscar=False, antes=lambda S: S.gravar_json(S.OFERTAS, OFERTAS)) as app:
+    with App(CFG, fetch=False, before=lambda S: S.write_json(S.OFFERS, OFFERS)) as app:
         async with async_playwright() as p:
-            b, pg = await pagina(p, sem_csp=True)
-            erros = []
-            pg.on("pageerror", lambda e: erros.append(str(e)))
+            b, pg = await page(p, without_csp=True)
+            errors = []
+            pg.on("pageerror", lambda e: errors.append(str(e)))
             pg.on("filechooser", lambda fc: None)
-            await por_dentro(pg, app.url)
+            await on_the_inside(pg, app.url)
             await pg.evaluate(MOCK)
 
             r = await pg.evaluate("""async () => { const T = ECO_T, r = [], ult = () => T.CHAT.msgs[T.CHAT.msgs.length - 1] || {};
-              T.abreChat(); await dorme(100); T.CHAT.msgs = [{de: 'eu', texto: 'Oi'}]; T.CHAT.esperando = true; document.getElementById('chatNova').click(); r.push(T.CHAT.msgs.length); T.CHAT.esperando = false;
+              T.opensChat(); await dorme(100); T.CHAT.msgs = [{de: 'eu', texto: 'Oi'}]; T.CHAT.esperando = true; document.getElementById('chatNova').click(); r.push(T.CHAT.msgs.length); T.CHAT.esperando = false;
               R['POST api/chat'] = {ok: true, j: {resposta: 'Vale.'}};
-              T.CHAT.msgs = []; T.avaliaOferta({produto: 'Arroz de Exemplo', preco_oferta: 18, rede: 'merc-azul', frete: 0}); await dorme(100); r.push(T.CHAT.msgs[0].texto);
-              T.avaliaOferta({produto: 'Arroz de Exemplo', preco_oferta: 18, rede: 'merc-azul', frete: 5}); await dorme(100); r.push(T.CHAT.msgs[T.CHAT.msgs.length - 2].texto);
-              const n = T.CHAT.msgs.length; T.enviaChat(null); r.push(T.CHAT.msgs.length === n);
-              T.CHAT.msgs = []; T.pedeChat(); r.push(T.CHAT.esperando);
-              T.CHAT.msgs = [{de: 'ia', texto: 'Olá'}]; R['POST api/chat'] = {ok: true, j: {}}; T.pedeChat(); await dorme(100); r.push(JSON.parse(CORPOS[CORPOS.length - 1]).web, ult().texto);
-              R['POST api/chat'] = {ok: false, j: {erro: 'A IA de exemplo recusou.'}}; T.enviaChat('Oi de novo'); await dorme(100); r.push(ult().de, ult().texto);
-              r.push(T.fmtChat(null)); delete R['POST api/chat']; T.CHAT.msgs = []; T.pintaChat(); return r; }""")
+              T.CHAT.msgs = []; T.ratesOffer({produto: 'Arroz de Exemplo', preco_oferta: 18, rede: 'merc-azul', frete: 0}); await dorme(100); r.push(T.CHAT.msgs[0].texto);
+              T.ratesOffer({produto: 'Arroz de Exemplo', preco_oferta: 18, rede: 'merc-azul', frete: 5}); await dorme(100); r.push(T.CHAT.msgs[T.CHAT.msgs.length - 2].texto);
+              const n = T.CHAT.msgs.length; T.sendsChat(null); r.push(T.CHAT.msgs.length === n);
+              T.CHAT.msgs = []; T.asksChat(); r.push(T.CHAT.esperando);
+              T.CHAT.msgs = [{de: 'ia', texto: 'Olá'}]; R['POST api/chat'] = {ok: true, j: {}}; T.asksChat(); await dorme(100); r.push(JSON.parse(CORPOS[CORPOS.length - 1]).web, ult().texto);
+              R['POST api/chat'] = {ok: false, j: {erro: 'A IA de exemplo recusou.'}}; T.sendsChat('Oi de novo'); await dorme(100); r.push(ult().de, ult().texto);
+              r.push(T.fmtChat(null)); delete R['POST api/chat']; T.CHAT.msgs = []; T.renderChat(); return r; }""")
             check(r[0] == 1, "a Nova conversa esperando a resposta não apaga")
             check(r[1] == "Vale a pena? Arroz de Exemplo, R$ 18,00 no Mercado Azul, frete grátis.", f"o Vale a pena? com o frete grátis ({r[1]})")
             check(r[2] == "Vale a pena? Arroz de Exemplo, R$ 18,00 no Mercado Azul, frete R$ 5,00.", f"com o frete pago ({r[2]})")
@@ -48,22 +48,22 @@ async def main():
 
             # -- os seletores de arquivo, a câmera com o Voltar pendente, a ação feita, o Buscar sem CEP
             r = await pg.evaluate("""async () => { const T = ECO_T, r = [];
-              T.escolheArqChat('camera'); const c = [...document.querySelectorAll('body > input[type=file]')].pop(); r.push(c.getAttribute('capture'), c.accept); c.remove();
-              T.escolheArqChat('fotos'); const f = [...document.querySelectorAll('body > input[type=file]')].pop(); r.push(f.multiple); f.remove();
-              T.OV_VOLTA = true; T.OV_DEPOIS = null; const b = document.createElement('button'); b.dataset.chatOp = 'camera'; document.getElementById('chatMenu').appendChild(b); b.click();
-              r.push(typeof T.OV_DEPOIS); T.OV_VOLTA = false; T.OV_DEPOIS = null; b.remove();
-              T.CHAT.msgs = [{de: 'ia', texto: 'Sugiro:', acoes: [{tipo: 'buscar', produto: 'Arroz de Exemplo'}, {tipo: 'comprei', produto: 'Arroz de Exemplo', feito: true}]}]; T.pintaChat();
+              T.chooseChatFile('camera'); const c = [...document.querySelectorAll('body > input[type=file]')].pop(); r.push(c.getAttribute('capture'), c.accept); c.remove();
+              T.chooseChatFile('fotos'); const f = [...document.querySelectorAll('body > input[type=file]')].pop(); r.push(f.multiple); f.remove();
+              T.OV_BACK = true; T.OV_AFTER = null; const b = document.createElement('button'); b.dataset.chatOp = 'camera'; document.getElementById('chatMenu').appendChild(b); b.click();
+              r.push(typeof T.OV_AFTER); T.OV_BACK = false; T.OV_AFTER = null; b.remove();
+              T.CHAT.msgs = [{de: 'ia', texto: 'Sugiro:', acoes: [{tipo: 'buscar', produto: 'Arroz de Exemplo'}, {tipo: 'comprei', produto: 'Arroz de Exemplo', feito: true}]}]; T.renderChat();
               const bs = document.querySelectorAll('#chatMsgs [data-chat-a]'); r.push(bs.length);
-              const c0 = T.estado.cep; T.estado.cep = ''; bs[0].click(); await dorme(100); r.push(T.CHAT.aberto, T.ui.maisTela); T.estado.cep = c0;
+              const c0 = T.state.cep; T.state.cep = ''; bs[0].click(); await dorme(100); r.push(T.CHAT.aberto, T.ui.maisTela); T.state.cep = c0;
               const fe = document.createElement('button'); fe.dataset.chatA = '1'; fe.dataset.chatM = '0'; document.getElementById('chatMsgs').appendChild(fe); fe.click();
-              T.irPara('lista'); T.CHAT.msgs = []; return r; }""")
+              T.goTo('lista'); T.CHAT.msgs = []; return r; }""")
             check(r[0] == "environment" and r[1] == "image/*" and r[2] is True, f"o Tirar foto e o Escolher fotos pelo seletor ({r[:3]})")
             check(r[3] == "function", f"a câmera espera o Voltar do clipe ({r[3]})")
             check(r[4] >= 1 and r[5] is False, f"o Buscar sem o CEP fecha a Conversa ({r[4:]})")
 
-            check(not erros, f"nenhum erro na tela ({erros})")
+            check(not errors, f"nenhum erro na tela ({errors})")
             await b.close()
 
 
 asyncio.run(main())
-resumo()
+summary()

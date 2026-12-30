@@ -4,8 +4,8 @@ import { at, makeLog, tmpDir } from "./helpers.mjs";
 import { describe, it, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { TIPOS, itemInstructions, cleanItem, AI, PRIVACIDADE, semNumeros } from "../rootfs/app/ai/ai.js";
-import { TIPOS_LIDOS, camposLidos } from "../frontend/src/screens/calendar/read-items.js";
+import { KINDS, itemInstructions, cleanItem, AI, PRIVACY, stripNumbers } from "../rootfs/app/ai/ai.js";
+import { READ_KINDS, readFields } from "../frontend/src/screens/calendar/read-items.js";
 
 const dirs = [];
 afterEach(() => {
@@ -32,18 +32,18 @@ function fakeHA({ answer = null } = {}) {
 
 describe("ai: um item de cada tipo", () => {
   it("os mesmos tipos na tela e no servidor", () => {
-    assert.deepEqual(Object.keys(TIPOS).sort(), Object.keys(TIPOS_LIDOS).sort());
+    assert.deepEqual(Object.keys(KINDS).sort(), Object.keys(READ_KINDS).sort());
   });
   it("a instrução de cada tipo: hoje, o formato e a mensagem", () => {
-    for (const tipo of Object.keys(TIPOS)) {
-      const p = itemInstructions({ tipo, text: "Ana: amanhã", now: at(2026, 11, 2, 9, 5), tz: "America/Sao_Paulo" });
-      assert.match(p, /Hoje é segunda-feira, 02\/11\/2026, 09:05 \(fuso America\/Sao_Paulo\)/, tipo);
+    for (const kind of Object.keys(KINDS)) {
+      const p = itemInstructions({ tipo: kind, text: "Ana: amanhã", now: at(2026, 11, 2, 9, 5), tz: "America/Sao_Paulo" });
+      assert.match(p, /Hoje é segunda-feira, 02\/11\/2026, 09:05 \(fuso America\/Sao_Paulo\)/, kind);
       assert.match(p, /Leia a mensagem abaixo/);
-      assert.ok(p.includes(TIPOS[tipo].modelo), tipo);
+      assert.ok(p.includes(KINDS[kind].modelo), kind);
       assert.match(p, /\{"item":null\}/);
       assert.match(p, /Mensagem:\n"""\nAna: amanhã\n"""/);
       // O que a IA nunca devolve
-      assert.ok(p.includes(PRIVACIDADE), tipo);
+      assert.ok(p.includes(PRIVACY), kind);
     }
     assert.match(itemInstructions({ tipo: "conta", images: 1, now: at(2026, 11, 7) }), /Leia esta foto e encontre uma conta a pagar/);
     const p = itemInstructions({ tipo: "remedio", images: 2, now: at(2026, 11, 7) });
@@ -62,13 +62,13 @@ describe("ai: um item de cada tipo", () => {
     assert.deepEqual(cleanItem({ item: { title: "Filtro", every_n: 6, every_unit: "séculos" } }, "manutencao"), { title: "Filtro", every_n: 0, every_unit: "", last: "", warranty_until: "", notes: "" });
     assert.equal(cleanItem('[{"name":"Lixo"}]', "rotina").title, "Lixo", "uma lista: o primeiro");
     assert.equal(cleanItem({ title: "Sem o item" }, "tarefa").title, "Sem o item");
-    for (const ruim of [null, "nada", '{"item":null}', { item: { title: "  " } }, { item: "x" }]) assert.equal(cleanItem(ruim, "conta"), null);
+    for (const bad of [null, "nada", '{"item":null}', { item: { title: "  " } }, { item: "x" }]) assert.equal(cleanItem(bad, "conta"), null);
     assert.equal(cleanItem({ item: { title: "A" } }, "evento"), null, "tipo desconhecido");
   });
   it("1.193.0: sem número de série, IMEI, telefone, CPF, cartão nem a linha do boleto; a data e o modelo ficam", () => {
-    assert.match(PRIVACIDADE, /número de série, IMEI, telefone, CPF, número de cartão ou de conta bancária/);
-    assert.match(TIPOS.manutencao.campos.join("\n"), /o modelo da peça, sem número de série nem IMEI/);
-    const casos = {
+    assert.match(PRIVACY, /número de série, IMEI, telefone, CPF, número de cartão ou de conta bancária/);
+    assert.match(KINDS.manutencao.campos.join("\n"), /o modelo da peça, sem número de série nem IMEI/);
+    const cases = {
       "Filtro modelo XR-200, série: AB12345678": "Filtro modelo XR-200",
       "Nº de série 7731-AX9 na etiqueta": "na etiqueta",
       "IMEI 356938035643809 do celular": "do celular",
@@ -80,7 +80,7 @@ describe("ai: um item de cada tipo", () => {
       "Ref. 12/2026, código 123456": "Ref. 12/2026, código 123456",
       "Trocar em 2027-01-10 ou 10/01/2027": "Trocar em 2027-01-10 ou 10/01/2027",
     };
-    for (const [de, para] of Object.entries(casos)) assert.equal(semNumeros(de), para, de);
+    for (const [src, to] of Object.entries(cases)) assert.equal(stripNumbers(src), to, src);
     const m = cleanItem({ item: { title: "Ar-condicionado série AB1234567", notes: "Modelo X, IMEI 356938035643809", warranty_until: "2028-01-10", last: "2026-12-01" } }, "manutencao");
     assert.deepEqual([m.title, m.notes, m.warranty_until], ["Ar-condicionado", "Modelo X", "2028-01-10"]);
     const r = cleanItem({ item: { title: "Lecitina", dose: "1 comprimido", valid_until: "2027-03-01", notes: "Dr. Fulano, CRM 123456, tel 11 3333-4444" } }, "remedio");
@@ -105,20 +105,20 @@ describe("ai: um item de cada tipo", () => {
 
 describe("read-items.js: o item vira os campos da janela", () => {
   it("cada tipo, só com o que veio", () => {
-    assert.deepEqual(camposLidos("tarefa", { title: "Revisão", date: "2026-11-10", time: "09:30", notes: "Levar o manual" }), { title: "Revisão", notes: "Levar o manual", date: "2026-11-10", noDue: false, timed: true, time: "09:30" });
-    assert.deepEqual(camposLidos("tarefa", { title: "Revisão", date: "", time: "", notes: "" }), { title: "Revisão" });
-    assert.deepEqual(camposLidos("remedio", { title: "Xarope", dose: "10 ml", times: ["08:00"], date: "2026-11-03", days: 5, notes: "" }), { title: "Xarope", dose: "10 ml", times: ["08:00"], date: "2026-11-03", dur: "dias", days: 5 });
-    assert.deepEqual(camposLidos("remedio", { title: "Xarope", dose: "", times: [], date: "", days: 0 }), { title: "Xarope" });
-    assert.deepEqual(camposLidos("conta", { title: "Luz", value: 187.4, date: "2026-11-10", repeat: "yearly" }), { title: "Luz", value: "187,40", date: "2026-11-10", repeat: "anual" });
-    assert.deepEqual(camposLidos("conta", { title: "Luz", value: 0, date: "", repeat: "" }), { title: "Luz", repeat: "nao" });
-    assert.deepEqual(camposLidos("rotina", { title: "Lixo", time: "20:00", period: "", repeat: "monthly", weekdays: [], date: "2026-11-04" }), { title: "Lixo", allDay: false, times: ["20:00"], period: "", freq: "mensal", date: "2026-11-04" });
-    assert.deepEqual(camposLidos("rotina", { title: "Lixo", time: "", period: "tarde", repeat: "weekly", weekdays: [2] }), { title: "Lixo", allDay: true, period: "tarde", freq: "semana", byday: [2] });
-    assert.deepEqual(camposLidos("rotina", { title: "Lixo", time: "", period: "", repeat: "", weekdays: [] }), { title: "Lixo" });
-    assert.deepEqual(camposLidos("manutencao", { title: "Filtro", every_n: 1, every_unit: "anos", last: "2026-01-02", notes: "Beto" }), { title: "Filtro", notes: "Beto", every: { n: 1, unit: "anos" }, last: "2026-01-02" });
-    assert.deepEqual(camposLidos("manutencao", { title: "", every_n: 0, every_unit: "" }, { title: "Já escrito" }), { title: "Já escrito" });
+    assert.deepEqual(readFields("tarefa", { title: "Revisão", date: "2026-11-10", time: "09:30", notes: "Levar o manual" }), { title: "Revisão", notes: "Levar o manual", date: "2026-11-10", noDue: false, timed: true, time: "09:30" });
+    assert.deepEqual(readFields("tarefa", { title: "Revisão", date: "", time: "", notes: "" }), { title: "Revisão" });
+    assert.deepEqual(readFields("remedio", { title: "Xarope", dose: "10 ml", times: ["08:00"], date: "2026-11-03", days: 5, notes: "" }), { title: "Xarope", dose: "10 ml", times: ["08:00"], date: "2026-11-03", dur: "dias", days: 5 });
+    assert.deepEqual(readFields("remedio", { title: "Xarope", dose: "", times: [], date: "", days: 0 }), { title: "Xarope" });
+    assert.deepEqual(readFields("conta", { title: "Luz", value: 187.4, date: "2026-11-10", repeat: "yearly" }), { title: "Luz", value: "187,40", date: "2026-11-10", repeat: "anual" });
+    assert.deepEqual(readFields("conta", { title: "Luz", value: 0, date: "", repeat: "" }), { title: "Luz", repeat: "nao" });
+    assert.deepEqual(readFields("rotina", { title: "Lixo", time: "20:00", period: "", repeat: "monthly", weekdays: [], date: "2026-11-04" }), { title: "Lixo", allDay: false, times: ["20:00"], period: "", freq: "mensal", date: "2026-11-04" });
+    assert.deepEqual(readFields("rotina", { title: "Lixo", time: "", period: "tarde", repeat: "weekly", weekdays: [2] }), { title: "Lixo", allDay: true, period: "tarde", freq: "semana", byday: [2] });
+    assert.deepEqual(readFields("rotina", { title: "Lixo", time: "", period: "", repeat: "", weekdays: [] }), { title: "Lixo" });
+    assert.deepEqual(readFields("manutencao", { title: "Filtro", every_n: 1, every_unit: "anos", last: "2026-01-02", notes: "Beto" }), { title: "Filtro", notes: "Beto", every: { n: 1, unit: "anos" }, last: "2026-01-02" });
+    assert.deepEqual(readFields("manutencao", { title: "", every_n: 0, every_unit: "" }, { title: "Já escrito" }), { title: "Já escrito" });
   });
   it("nada lido ou um tipo de fora: nada muda", () => {
-    assert.deepEqual(camposLidos("conta", null), {});
-    assert.deepEqual(camposLidos("evento", { title: "A" }), {});
+    assert.deepEqual(readFields("conta", null), {});
+    assert.deepEqual(readFields("evento", { title: "A" }), {});
   });
 });

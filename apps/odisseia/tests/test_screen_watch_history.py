@@ -10,31 +10,31 @@ from tests.support import S
 
 from integrations import tmdb as TM
 
-HISTORICO = ('Title,Date\n"Mar de Estrelas: Temporada 1: À Deriva",21/11/2026\n"Mar de Estrelas: Temporada 1: A Partida",20/11/2026\nA Grande Viagem,25/12/2024\nThe Long Trip 2,24/12/2024\n'
+HISTORY = ('Title,Date\n"Mar de Estrelas: Temporada 1: À Deriva",21/11/2026\n"Mar de Estrelas: Temporada 1: A Partida",20/11/2026\nA Grande Viagem,25/12/2024\nThe Long Trip 2,24/12/2024\n'
              '"Casa no Morro: Temporada 1: Episódio 2",13/01/2024\n"Casa no Morro: Temporada 1: Episódio 1",12/01/2024\nFarol,11/01/2024\nTítulo que Ninguém Conhece,10/01/2024\n')
 # A planilha que o already-seen.js baixa, com as colunas dele
-PLANILHA = ('\ufeff"Título","Tipo","Temporada","Número do episódio","Episódio","Data"\r\n"Mar de Estrelas","Série","1","2","À Deriva","2026-11-21"\r\n'
+SPREADSHEET = ('\ufeff"Título","Tipo","Temporada","Número do episódio","Episódio","Data"\r\n"Mar de Estrelas","Série","1","2","À Deriva","2026-11-21"\r\n'
             '"Mar de Estrelas","Série","1","1","A Partida","2026-11-20"\r\n"A Grande Viagem","Filme","","","","2024-12-25"\r\n')
 
 
 @unittest.skipIf(T.sync_playwright is None, "sem o playwright")
-class Assistidos(unittest.TestCase):
-    setUpClass = classmethod(T.TestTela.setUpClass.__func__)
-    tearDownClass = classmethod(T.TestTela.tearDownClass.__func__)
-    casa = I.Ingresso.casa
-    abrir = M.Mais.abrir
-    padrao = T.TestTela.padrao
+class Watched(unittest.TestCase):
+    setUpClass = classmethod(T.TestScreen.setUpClass.__func__)
+    tearDownClass = classmethod(T.TestScreen.tearDownClass.__func__)
+    home = I.Ticket.home
+    open_ = M.More.open_
+    default_value = T.TestScreen.default_value
 
     def setUp(self):
-        I.Ingresso.setUp(self)
-        S.guardar_chave(support.CHAVE)
-        S.PROCURA["p"] = None
-        S.esquecer_importacao()
-        self.addCleanup(S.PROCURA.update, p=None)
-        self.addCleanup(S.esquecer_importacao)
+        I.Ticket.setUp(self)
+        S.store_key(support.KEY)
+        S.SEARCH["p"] = None
+        S.forget_import()
+        self.addCleanup(S.SEARCH.update, p=None)
+        self.addCleanup(S.forget_import)
 
-    def dados(self, largura=390, tema="light"):
-        pg = self.abrir(largura, tema)
+    def data(self, width=390, theme_name="light"):
+        pg = self.open_(width, theme_name)
         pg.evaluate("localStorage.setItem('odisseia-aba', 'dados')")
         pg.reload()
         pg.click("[data-v=mais] >> visible=true")
@@ -42,34 +42,34 @@ class Assistidos(unittest.TestCase):
         pg.wait_for_selector("#exportar")
         return pg
 
-    def arquivo(self, pg, texto, nome="NetflixViewingHistory.csv"):
+    def file(self, pg, text, name="NetflixViewingHistory.csv"):
         with pg.expect_file_chooser() as f:
             pg.click(".folha [data-a=ass-arquivo]")
-        f.value.set_files({"name": nome, "mimeType": "text/csv", "buffer": texto.encode()})
+        f.value.set_files({"name": name, "mimeType": "text/csv", "buffer": text.encode()})
 
-    def nomes(self):
-        return {t["nome"]: (t["situacao"], t.get("visto_em"), t.get("ep"), t["quem"]) for t in S.ler()["titulos"]}
+    def names(self):
+        return {t["nome"]: (t["situacao"], t.get("visto_em"), t.get("ep"), t["quem"]) for t in S.read()["titulos"]}
 
     def test_da_netflix_ate_o_desfazer(self):
-        for largura, tema in ((390, "light"), (320, "dark"), (1280, "light")):
-            with self.subTest(largura=largura):
-                self.casa(quem=True)
-                pg = self.dados(largura, tema)
+        for width, theme_name in ((390, "light"), (320, "dark"), (1280, "light")):
+            with self.subTest(largura=width):
+                self.home(quem=True)
+                pg = self.data(width, theme_name)
                 self.assertEqual(pg.locator("#assistidos .escolha").all_inner_texts(), ["Netflix", "Prime Video", "Disney+", "HBO Max", "Globoplay", "Apple TV", "Outro"])
-                if largura > 1000:
+                if width > 1000:
                     self.assertEqual(len({round(b["y"]) for b in (x.bounding_box() for x in pg.locator("#assistidos .escolha").all())}), 2, "no computador, quatro e três")
-                self.padrao(pg, "o cartão Importar o que já vi")
+                self.default_value(pg, "o cartão Importar o que já vi")
                 pg.click("#assistidos [data-v=netflix]")
                 self.assertEqual(pg.get_attribute(".folha .passos a", "href"), "https://www.netflix.com/settings/viewed")
                 self.assertEqual(pg.locator(".folha [data-a=ass-quem].on").all_inner_texts(), ["Ana"], "quem está usando já vem marcado")
-                self.arquivo(pg, HISTORICO)
+                self.file(pg, HISTORY)
                 pg.wait_for_selector(".folha [data-a=ass-marcar]")
                 self.assertEqual(pg.locator(".folha [data-a=ass-aba]").all_inner_texts(), ["Certos 4", "Dúvidas 1", "Não achei 1"])
-                linha = pg.inner_text(".folha .tit:has-text('Mar de Estrelas')").split("\n")
-                self.assertEqual([x for x in linha if x], ["Mar de Estrelas", "Série · 2023 · 21/11/2026", "Parou em T1 E2"])
+                row = pg.inner_text(".folha .tit:has-text('Mar de Estrelas')").split("\n")
+                self.assertEqual([x for x in row if x], ["Mar de Estrelas", "Série · 2023 · 21/11/2026", "Parou em T1 E2"])
                 self.assertIn("Série inteira", pg.inner_text(".folha .tit:has-text('Casa no Morro')"))
                 self.assertEqual(pg.inner_text("[data-a=ass-gravar]"), "Importar 4 títulos")
-                self.padrao(pg, "os Certos")
+                self.default_value(pg, "os Certos")
                 pg.click(".folha .tit:has-text('A Grande Viagem 2')")
                 self.assertEqual(pg.inner_text("[data-a=ass-gravar]"), "Importar 3 títulos")
                 pg.click("[data-a=ass-todos]")
@@ -83,40 +83,40 @@ class Assistidos(unittest.TestCase):
                 pg.click("[data-a=ass-opcao]")
                 self.assertEqual(pg.inner_text("[data-a=ass-gravar]"), "Importar 3 títulos", "tocar de novo desmarca")
                 pg.click("[data-a=ass-opcao]")
-                self.padrao(pg, "as Dúvidas")
+                self.default_value(pg, "as Dúvidas")
                 pg.click("[data-a=ass-aba][data-v=nada]")
                 pg.wait_for_selector(".folha .mem-lista li")
                 self.assertIn("Título que Ninguém Conhece", pg.inner_text(".folha .mem-lista"))
-                self.assertEqual(S.ler()["titulos"], [], "nada entrou até aqui")
+                self.assertEqual(S.read()["titulos"], [], "nada entrou até aqui")
                 pg.click("[data-a=ass-gravar]")
                 pg.wait_for_selector(".folha", state="detached")
                 pg.wait_for_selector(".ass-ultima")
                 self.assertIn("24/11/2026: 4 títulos entraram.", pg.inner_text(".ass-ultima"))
-                n = self.nomes()
+                n = self.names()
                 self.assertEqual(n["Mar de Estrelas"], ("quero", None, 2, ["person.ana"]))
                 self.assertEqual((n["Farol Distante"][:2], n["Casa no Morro"][:3]), (("visto", "2024-01-11"), ("visto", "2024-01-13", 2)))
                 self.assertNotIn("A Grande Viagem 2", n)
                 pg.click(".ass-ultima [data-a=conf]")
                 self.assertIn("4 títulos saem da lista", pg.inner_text(".ass-ultima"))
-                self.padrao(pg, "a pergunta do Desfazer")
+                self.default_value(pg, "a pergunta do Desfazer")
                 pg.click("[data-a=ass-desfazer]")
                 pg.wait_for_selector(".ass-ultima", state="detached")
-                self.assertEqual(self.nomes(), {})
+                self.assertEqual(self.names(), {})
                 pg.close()
 
     def test_a_pergunta_da_data_e_o_erro(self):
-        self.casa(quem=False)
-        pg = self.dados()
+        self.home(quem=False)
+        pg = self.data()
         pg.click("#assistidos [data-v=netflix]")
         self.assertEqual(pg.locator(".folha [data-a=ass-quem]").count(), 0, "sem o Marcar quem vê, não pergunta de quem é")
-        self.arquivo(pg, "<!doctype html><p>a página salva")
+        self.file(pg, "<!doctype html><p>a página salva")
         pg.wait_for_selector(".folha .status.erro")
         self.assertIn("Não achei títulos neste arquivo", pg.inner_text(".folha .status.erro"))
-        self.arquivo(pg, "Title,Date\nA Grande Viagem,03/04/2024\n")
+        self.file(pg, "Title,Date\nA Grande Viagem,03/04/2024\n")
         pg.wait_for_selector("[data-a=ass-ordem]")
         self.assertEqual(pg.locator("[data-a=ass-ordem]").all_inner_texts(), ["3 de abril de 2024", "4 de março de 2024"])
         self.assertIn("03/04/2024", pg.inner_text(".folha"))
-        self.padrao(pg, "a pergunta da data")
+        self.default_value(pg, "a pergunta da data")
         pg.click("[data-a=ass-ordem][data-v=dma]")
         pg.wait_for_selector("[data-a=ass-marcar]")
         self.assertIn("03/04/2024", pg.inner_text("[data-a=ass-marcar]"))
@@ -125,16 +125,16 @@ class Assistidos(unittest.TestCase):
         pg.click(".folha-pe [data-v=ass-cancelar]")
         pg.click(".folha-pe [data-v=cancelar]")
         pg.wait_for_selector(".folha .passos")
-        self.assertIsNone(S.PROCURA["p"])
+        self.assertIsNone(S.SEARCH["p"])
         pg.close()
 
     def test_o_prime_e_a_lista_colada(self):
-        d = self.casa(I.filme(1, "A Grande Viagem", tmdb=101, situacao="visto"), I.filme(2, "Farol Distante", tmdb=103, situacao="visto", visto_em="2024-01-01"))
+        d = self.home(I.movie(1, "A Grande Viagem", tmdb=101, situacao="visto"), I.movie(2, "Farol Distante", tmdb=103, situacao="visto", visto_em="2024-01-01"))
         del d
-        pg = self.dados()
+        pg = self.data()
         pg.click("#assistidos [data-v=prime]")
         self.assertEqual(pg.locator(".folha a").evaluate_all("as => as.map(a => a.href)"), ["https://github.com/caret-collective/watch-history-exporter-for-amazon-prime-video", "https://www.primevideo.com/settings/watch-history"])
-        self.padrao(pg, "os passos do Prime Video")
+        self.default_value(pg, "os passos do Prime Video")
         self.assertEqual(pg.evaluate("document.activeElement.id"), "", "nada abre o teclado sozinho")
         pg.click("[data-a=ass-ler]")
         self.assertEqual(pg.get_attribute("#ass-texto", "aria-invalid"), "true")
@@ -148,27 +148,27 @@ class Assistidos(unittest.TestCase):
         pg.click("[data-a=ass-gravar]")
         pg.wait_for_selector(".ass-ultima")
         self.assertIn("1 título entrou e 1 título da lista mudou.", pg.inner_text(".ass-ultima"))
-        self.assertEqual(self.nomes()["A Grande Viagem"][1], "2025-12-25")
+        self.assertEqual(self.names()["A Grande Viagem"][1], "2025-12-25")
         pg.click("#assistidos [data-v=outro]")
         self.assertEqual(pg.input_value("#ass-texto"), "", "o texto de antes não fica")
         pg.close()
 
     def test_a_procura_segue_com_a_janela_fechada(self):
-        self.casa()
-        solta, n = threading.Event(), []
+        self.home()
+        release, n = threading.Event(), []
 
-        def procurar(_s, nome, tipo=""):
-            n.append(nome)
+        def search_for(_s, name, kind=""):
+            n.append(name)
             if len(n) > 70:
-                solta.wait(30)
-            return [{"tmdb": len(n) + 1000, "tipo": "filme", "nome": nome, "original": nome, "ano": 2020, "capa": "", "votos": 5}]
-        with mock.patch.object(TM.TMDB, "procurar", procurar):
-            pg = self.dados()
+                release.wait(30)
+            return [{"tmdb": len(n) + 1000, "tipo": "filme", "nome": name, "original": name, "ano": 2020, "capa": "", "votos": 5}]
+        with mock.patch.object(TM.TMDB, "search_for", search_for):
+            pg = self.data()
             pg.click("#assistidos [data-v=outro]")
             pg.fill("#ass-texto", "\n".join(f"Cidade {i}" for i in range(100)))
             pg.click("[data-a=ass-ler]")
             pg.wait_for_selector(".folha [role=progressbar]")
-            self.padrao(pg, "a procura")
+            self.default_value(pg, "a procura")
             pg.click(".folha [data-a=fechar] >> nth=-1")
             pg.wait_for_selector(".folha", state="detached")
             self.assertRegex(pg.inner_text("#assistidos .status"), r"Procurando… \d+ de 100")
@@ -176,7 +176,7 @@ class Assistidos(unittest.TestCase):
             pg.click("[data-a=ass-ir][data-v=parar]")
             pg.wait_for_selector("[data-a=ass-ir][data-v=continuar]")
             self.assertRegex(pg.inner_text(".folha .status"), r"Parei em \d+ de 100\.")
-            solta.set()
+            release.set()
             pg.click("[data-a=ass-ir][data-v=continuar]")
             pg.wait_for_selector("[data-a=ass-gravar]:has-text('100 títulos')", timeout=20000)
             pg.wait_for_selector("[data-a=ass-mais]")
@@ -184,72 +184,72 @@ class Assistidos(unittest.TestCase):
             pg.click("[data-a=ass-mais]")
             pg.wait_for_function("() => document.querySelectorAll('[data-a=ass-marcar]').length === 100")
             # sem o TMDB na hora de guardar: nada entra, e a tela diz
-            with mock.patch.object(TM.TMDB, "detalhes", side_effect=TM.ErroTMDB("Não consegui falar com o TMDB agora.")):
+            with mock.patch.object(TM.TMDB, "details", side_effect=TM.TmdbError("Não consegui falar com o TMDB agora.")):
                 pg.click("[data-a=ass-gravar]")
                 pg.wait_for_selector(".folha .status.erro")
-            self.assertEqual((pg.inner_text(".folha .status.erro"), self.nomes()), ("Não consegui falar com o TMDB agora.", {}))
+            self.assertEqual((pg.inner_text(".folha .status.erro"), self.names()), ("Não consegui falar com o TMDB agora.", {}))
             pg.close()
 
     def test_quando_o_cartao_aparece(self):
-        self.casa()
-        S.guardar_chave("")
-        pg = self.dados()
+        self.home()
+        S.store_key("")
+        pg = self.data()
         self.assertIn("Falta a chave do TMDB.", pg.inner_text("#assistidos"))
         self.assertEqual(pg.locator("#assistidos .escolha").count(), 0)
         pg.close()
-        self.casa(historico=False)
-        pg = self.dados()
+        self.home(historico=False)
+        pg = self.data()
         self.assertEqual(pg.locator("#assistidos").count(), 0, "sem guardar o que foi concluído, não há onde pôr")
         pg.close()
-        self.casa(tipos={"filme": False, "serie": False, "jogo": True, "livro": True})
-        pg = self.dados()
+        self.home(tipos={"filme": False, "serie": False, "jogo": True, "livro": True})
+        pg = self.data()
         self.assertEqual(pg.locator("#assistidos").count(), 0)
         pg.close()
 
     def test_copiar_o_programa_e_trazer_a_planilha(self):
         """O Disney+, a HBO Max, o Globoplay e a Apple TV, com o Copiar o programa."""
         with open(os.path.join(S.WWW, "already-seen.js"), encoding="utf-8") as f:
-            programa = f.read()
-        for largura, tema in ((390, "light"), (320, "dark"), (1280, "light")):
-            with self.subTest(largura=largura):
-                self.casa(quem=True)
-                pg = self.dados(largura, tema)
+            program = f.read()
+        for width, theme_name in ((390, "light"), (320, "dark"), (1280, "light")):
+            with self.subTest(largura=width):
+                self.home(quem=True)
+                pg = self.data(width, theme_name)
                 if os.environ.get("FOTOS"):
-                    pg.locator("#assistidos").screenshot(path=os.path.join(os.environ["FOTOS"], f"cartao-{largura}.png"))
+                    pg.locator("#assistidos").screenshot(path=os.path.join(os.environ["FOTOS"], f"cartao-{width}.png"))
                 pg.context.grant_permissions(["clipboard-read", "clipboard-write"])
-                for fonte, nome, onde in (("disney", "do Disney+", "www.disneyplus.com"), ("globoplay", "do Globoplay", "globoplay.globo.com"), ("apple", "da Apple TV", "tv.apple.com"),
+                for source, name, where in (("disney", "do Disney+", "www.disneyplus.com"), ("globoplay", "do Globoplay", "globoplay.globo.com"), ("apple", "da Apple TV", "tv.apple.com"),
                                           ("hbo", "da HBO Max", "play.hbomax.com")):
-                    pg.click(f"#assistidos [data-v={fonte}]")
-                    self.assertIn(f"Importar {nome}", pg.inner_text(".folha"))
-                    self.assertEqual(pg.get_attribute(".folha .passos a", "href"), f"https://{onde}/")
-                    if fonte != "hbo":
+                    pg.click(f"#assistidos [data-v={source}]")
+                    self.assertIn(f"Importar {name}", pg.inner_text(".folha"))
+                    self.assertEqual(pg.get_attribute(".folha .passos a", "href"), f"https://{where}/")
+                    if source != "hbo":
                         pg.click(".folha .fechar")
-                self.padrao(pg, "os passos do programa")
+                self.default_value(pg, "os passos do programa")
                 if os.environ.get("FOTOS"):
                     pg.wait_for_timeout(400)
-                    pg.screenshot(path=os.path.join(os.environ["FOTOS"], f"passos-{largura}.png"))
+                    pg.screenshot(path=os.path.join(os.environ["FOTOS"], f"passos-{width}.png"))
                 # os dois na mesma medida: a janela pode estar subindo
-                vao = pg.evaluate("() => document.querySelector('[data-a=ass-programa]').getBoundingClientRect().top - document.querySelector('.folha .passos-box').getBoundingClientRect().bottom")
-                self.assertAlmostEqual(vao, 12, delta=1)
+                gap = pg.evaluate("() => document.querySelector('[data-a=ass-programa]').getBoundingClientRect().top - document.querySelector('.folha .passos-box').getBoundingClientRect().bottom")
+                self.assertAlmostEqual(gap, 12, delta=1)
                 pg.click("[data-a=ass-programa]")
                 pg.wait_for_selector("text=Programa copiado. Cole no Console do site.")
-                self.assertEqual(pg.evaluate("navigator.clipboard.readText()").replace("\r\n", "\n"), programa)
+                self.assertEqual(pg.evaluate("navigator.clipboard.readText()").replace("\r\n", "\n"), program)
                 # no endereço sem https não há clipboard: vai pelo campo escondido
                 pg.evaluate("() => { navigator.clipboard.writeText('nada'); Object.defineProperty(window, 'isSecureContext', { value: false }); }")
                 pg.click("[data-a=ass-programa]")
-                pg.wait_for_function("(n) => navigator.clipboard.readText().then((t) => t.replace(/\\r\\n/g, '\\n').length === n)", arg=len(programa))
+                pg.wait_for_function("(n) => navigator.clipboard.readText().then((t) => t.replace(/\\r\\n/g, '\\n').length === n)", arg=len(program))
                 self.assertEqual(pg.locator("body > textarea").count(), 0)
-                self.arquivo(pg, PLANILHA, "ja-vi-hbomax.csv")
+                self.file(pg, SPREADSHEET, "ja-vi-hbomax.csv")
                 pg.wait_for_selector(".folha [data-a=ass-marcar]")
                 self.assertEqual(pg.inner_text("[data-a=ass-gravar]"), "Importar 2 títulos")
                 pg.click("[data-a=ass-gravar]")
                 pg.wait_for_selector("text=/HBO Max, .* entraram/")
-                self.assertEqual({n: x[:3] for n, x in self.nomes().items() if n in ("Mar de Estrelas", "A Grande Viagem")}, {"Mar de Estrelas": ("quero", None, 2), "A Grande Viagem": ("visto", "2024-12-25", None)})
-                S.esquecer_importacao()
+                self.assertEqual({n: x[:3] for n, x in self.names().items() if n in ("Mar de Estrelas", "A Grande Viagem")}, {"Mar de Estrelas": ("quero", None, 2), "A Grande Viagem": ("visto", "2024-12-25", None)})
+                S.forget_import()
 
     def test_sem_o_programa_avisa(self):
-        self.casa(quem=False)
-        pg = self.dados()
+        self.home(quem=False)
+        pg = self.data()
         pg.click("#assistidos [data-v=hbo]")
         pg.route("**/already-seen.js", lambda r: r.fulfill(status=503, body=""))
         pg.click("[data-a=ass-programa]")

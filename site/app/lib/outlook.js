@@ -4,16 +4,16 @@
 // Só a agenda principal tem o «o que mudou desde a última vez» (event-delta): aqui, de 5 em 5 minutos vão só as marcas dos dias perto de hoje,
 // e a leitura inteira quando uma delas mudou ou passou uma hora. As horas vêm em UTC, que é como o Graph responde sem pedir outra coisa.
 import crypto from "node:crypto";
-import { Agenda, INVALIDO, NAO_ACHEI, chaveDe, ehDia, escrever, limpo, parede, recusa } from "./calendar.js";
-import { SEM_NOME, diferenca, fuso, instante, nada, vezDe } from "./google.js";
-import { lerRegra, vezes } from "./recurrence.js";
+import { Calendar, INVALID, NOT_FOUND, keyOf, isDay, writeOut, cleaned, wall, refusal } from "./calendar.js";
+import { NO_NAME, difference, timezone, instant, nothingVal, insteadOf } from "./google.js";
+import { readRule, times } from "./recurrence.js";
 
-const DIA = 86400000, HORA = 3600000, ANTES = 730 * DIA, DEPOIS = 800 * DIA;
-const SO_LA = "Este compromisso repete de um jeito que só o Outlook muda: mude a hora e a repetição lá.";
-const CAMPOS = "id,type,seriesMasterId,originalStart,subject,body,location,start,end,isAllDay,isCancelled,responseStatus";
-const TEXTO = { prefer: 'outlook.body-content-type="text"' }; // sem isto, a descrição vem com as marcas de página
-const DIAS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"], NOS = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
-const QUAL = { 1: "first", 2: "second", 3: "third", 4: "fourth", "-1": "last" };
+const DAY = 86400000, HOUR = 3600000, BEFORE = 730 * DAY, AFTER = 800 * DAY;
+const THERE_ONLY = "Este compromisso repete de um jeito que só o Outlook muda: mude a hora e a repetição lá.";
+const FIELDS = "id,type,seriesMasterId,originalStart,subject,body,location,start,end,isAllDay,isCancelled,responseStatus";
+const TEXT = { prefer: 'outlook.body-content-type="text"' }; // sem isto, a descrição vem com as marcas de página
+const DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"], NOS = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
+const WHICH = { 1: "first", 2: "second", 3: "third", 4: "fourth", "-1": "last" };
 // os nomes do Windows, que o Exchange sempre conhece (a lista dele da IANA só tem São Paulo); um fuso de fora do Brasil vai com o nome da IANA
 const WINDOWS = {
   "America/Sao_Paulo": "E. South America Standard Time", "America/Bahia": "Bahia Standard Time", "America/Araguaina": "Tocantins Standard Time",
@@ -24,256 +24,256 @@ const WINDOWS = {
 };
 
 // ---- a repetição: a regra daqui (RRULE) e a de lá (patternedRecurrence)
-const naoAceita = () => recusa(INVALIDO, "O Outlook não aceita esta repetição. Escolha outra.");
+const notAccepted = () => refusal(INVALID, "O Outlook não aceita esta repetição. Escolha outra.");
 
 /** O dia do mês que a regra diz: o 31 do Outlook é o último dia nos meses curtos, como o «28, 29, 30 ou 31, o último que houver» do CronologIA. */
-function diaDoMes(r, doInicio) {
-  const l = r.doMes.slice().sort((a, b) => a - b), ultimo = r.pos.length === 1 && r.pos[0] === -1;
-  if (!l.length && !r.pos.length) return doInicio;
-  if (l.length === 1 && l[0] === -1 && (ultimo || !r.pos.length)) return 31;
+function dayOfMonth(r, fromStart) {
+  const l = r.doMes.slice().sort((a, b) => a - b), last = r.pos.length === 1 && r.pos[0] === -1;
+  if (!l.length && !r.pos.length) return fromStart;
+  if (l.length === 1 && l[0] === -1 && (last || !r.pos.length)) return 31;
   if (l.length === 1 && l[0] > 0 && !r.pos.length) return l[0];
-  if (ultimo && l.length > 1 && l.every((d, i) => d === 28 + i)) return l.at(-1);
-  throw naoAceita();
+  if (last && l.length > 1 && l.every((d, i) => d === 28 + i)) return l.at(-1);
+  throw notAccepted();
 }
 
-export function paraLa(regra, inicio) {
-  const r = lerRegra(regra), dia = parede(inicio), p = { interval: r.cada }, semana = r.dias.map((d) => DIAS[d.d]);
+export function toThere(ruleDef, start) {
+  const r = readRule(ruleDef), day = wall(start), p = { interval: r.cada }, week = r.dias.map((d) => DAYS[d.d]);
   if (r.freq === "DAILY" || r.freq === "WEEKLY") {
-    if (r.doMes.length || r.meses.length || r.pos.length || (r.freq === "DAILY" && semana.length && r.cada > 1)) throw naoAceita();
-    if (r.freq === "DAILY" && !semana.length) p.type = "daily";
-    else Object.assign(p, { type: "weekly", daysOfWeek: semana.length ? semana : [DIAS[dia.getUTCDay()]], firstDayOfWeek: DIAS[r.semana] });
+    if (r.doMes.length || r.meses.length || r.pos.length || (r.freq === "DAILY" && week.length && r.cada > 1)) throw notAccepted();
+    if (r.freq === "DAILY" && !week.length) p.type = "daily";
+    else Object.assign(p, { type: "weekly", daysOfWeek: week.length ? week : [DAYS[day.getUTCDay()]], firstDayOfWeek: DAYS[r.semana] });
   } else {
-    if (r.meses.length > (r.freq === "YEARLY" ? 1 : 0)) throw naoAceita();
+    if (r.meses.length > (r.freq === "YEARLY" ? 1 : 0)) throw notAccepted();
     if (r.dias.length) { // «a segunda terça», «o último dia útil»
       const n = r.dias.every((d) => d.n) ? (r.dias.length === 1 && !r.pos.length ? r.dias[0].n : 0) : r.dias.some((d) => d.n) || r.pos.length !== 1 ? 0 : r.pos[0];
-      if (!QUAL[n] || r.doMes.length || (r.freq === "YEARLY" && !r.meses.length)) throw naoAceita();
-      Object.assign(p, { type: "relativeMonthly", daysOfWeek: semana, index: QUAL[n] });
-    } else Object.assign(p, { type: "absoluteMonthly", dayOfMonth: diaDoMes(r, dia.getUTCDate()) });
-    if (r.freq === "YEARLY") Object.assign(p, { type: p.type.replace("Monthly", "Yearly"), month: r.meses[0] || dia.getUTCMonth() + 1 });
+      if (!WHICH[n] || r.doMes.length || (r.freq === "YEARLY" && !r.meses.length)) throw notAccepted();
+      Object.assign(p, { type: "relativeMonthly", daysOfWeek: week, index: WHICH[n] });
+    } else Object.assign(p, { type: "absoluteMonthly", dayOfMonth: dayOfMonth(r, day.getUTCDate()) });
+    if (r.freq === "YEARLY") Object.assign(p, { type: p.type.replace("Monthly", "Yearly"), month: r.meses[0] || day.getUTCMonth() + 1 });
   }
   // o fim daqui tem hora («até as 18:59 do dia 25»); o de lá é o último dia que ainda tem
-  const range = { startDate: inicio.slice(0, 10), recurrenceTimeZone: fusoLa(), type: "noEnd" };
+  const range = { startDate: start.slice(0, 10), recurrenceTimeZone: thereTimezone(), type: "noEnd" };
   if (r.vezes) Object.assign(range, { type: "numbered", numberOfOccurrences: r.vezes });
-  else if (r.ate) Object.assign(range, { type: "endDate", endDate: escrever(new Date(r.ate - (dia % DIA)), true) });
+  else if (r.ate) Object.assign(range, { type: "endDate", endDate: writeOut(new Date(r.ate - (day % DAY)), true) });
   return { pattern: p, range };
 }
 
-export function paraCa({ pattern: p, range: r }, inicio) {
-  const dia = parede(inicio), semana = (p.daysOfWeek || []).map((d) => NOS[DIAS.indexOf(d.toLowerCase())]), tipo = p.type.toLowerCase(), l = [];
-  const freq = tipo === "daily" ? "DAILY" : tipo === "weekly" ? "WEEKLY" : tipo.endsWith("yearly") ? "YEARLY" : "MONTHLY", d = p.dayOfMonth;
+export function toHere({ pattern: p, range: r }, start) {
+  const day = wall(start), week = (p.daysOfWeek || []).map((d) => NOS[DAYS.indexOf(d.toLowerCase())]), kind = p.type.toLowerCase(), l = [];
+  const freq = kind === "daily" ? "DAILY" : kind === "weekly" ? "WEEKLY" : kind.endsWith("yearly") ? "YEARLY" : "MONTHLY", d = p.dayOfMonth;
   l.push(`FREQ=${freq}`);
   if (p.interval > 1) l.push(`INTERVAL=${p.interval}`);
   if (freq === "WEEKLY") {
-    l.push(`BYDAY=${semana.join(",")}`);
-    if (p.interval > 1) l.push(`WKST=${NOS[Math.max(0, DIAS.indexOf(String(p.firstDayOfWeek).toLowerCase()))]}`);
+    l.push(`BYDAY=${week.join(",")}`);
+    if (p.interval > 1) l.push(`WKST=${NOS[Math.max(0, DAYS.indexOf(String(p.firstDayOfWeek).toLowerCase()))]}`);
   }
-  if (tipo.startsWith("relative")) {
-    const n = Object.keys(QUAL).find((k) => QUAL[k] === String(p.index || "first").toLowerCase());
+  if (kind.startsWith("relative")) {
+    const n = Object.keys(WHICH).find((k) => WHICH[k] === String(p.index || "first").toLowerCase());
     if (freq === "YEARLY") l.push(`BYMONTH=${p.month}`);
-    l.push(...(semana.length === 1 ? [`BYDAY=${n}${semana[0]}`] : [`BYDAY=${semana.join(",")}`, `BYSETPOS=${n}`]));
-  } else if (tipo.startsWith("absolute") && (d > 28 || d !== dia.getUTCDate() || (p.month && p.month !== dia.getUTCMonth() + 1))) {
+    l.push(...(week.length === 1 ? [`BYDAY=${n}${week[0]}`] : [`BYDAY=${week.join(",")}`, `BYSETPOS=${n}`]));
+  } else if (kind.startsWith("absolute") && (d > 28 || d !== day.getUTCDate() || (p.month && p.month !== day.getUTCMonth() + 1))) {
     if (freq === "YEARLY") l.push(`BYMONTH=${p.month}`);
     l.push(...(d > 28 ? [`BYMONTHDAY=${[28, 29, 30, 31].filter((x) => x <= d)}`, "BYSETPOS=-1"] : [`BYMONTHDAY=${d}`]));
   }
   if (r.type === "numbered") l.push(`COUNT=${r.numberOfOccurrences}`);
-  if (r.type === "endDate") l.push(`UNTIL=${chaveDe(ehDia(inicio) ? r.endDate : `${r.endDate}T23:59:59`)}`);
+  if (r.type === "endDate") l.push(`UNTIL=${keyOf(isDay(start) ? r.endDate : `${r.endDate}T23:59:59`)}`);
   return l.join(";");
 }
 
 // ---- um compromisso
-const fusoLa = () => WINDOWS[fuso()] || fuso();
-const semSegundos = (p) => p.dateTime.slice(0, 19);
+const thereTimezone = () => WINDOWS[timezone()] || timezone();
+const stripSeconds = (p) => p.dateTime.slice(0, 19);
 /** A hora que veio (UTC) na da casa. O dia todo vem à meia-noite, sem fuso; com hora, é a meia-noite de quem criou. */
-const ponto = (p, dia) => (dia && semSegundos(p).endsWith("T00:00:00") ? p.dateTime.slice(0, 10) : escrever(parede(`${semSegundos(p)}Z`), dia));
-const guardado = (e) => ({
-  inicio: ponto(e.start, e.isAllDay), fim: ponto(e.end, e.isAllDay), summary: e.subject || SEM_NOME,
+const point = (p, day) => (day && stripSeconds(p).endsWith("T00:00:00") ? p.dateTime.slice(0, 10) : writeOut(wall(`${stripSeconds(p)}Z`), day));
+const kept = (e) => ({
+  inicio: point(e.start, e.isAllDay), fim: point(e.end, e.isAllDay), summary: e.subject || NO_NAME,
   description: String((e.body || {}).content || "").replace(/\r\n?/g, "\n").trim(), location: (e.location || {}).displayName || "",
 });
-const naoMostra = (e) => e.isCancelled || (e.responseStatus || {}).response === "declined";
+const doesNotShow = (e) => e.isCancelled || (e.responseStatus || {}).response === "declined";
 /** De que vez da série é: a mudada diz a hora que tinha (originalStart, em UTC). */
-const chaveDaVez = (x, dia) => chaveDe(ponto(x.type === "exception" && x.originalStart ? { dateTime: x.originalStart } : x.start, dia));
+const turnKey = (x, day) => keyOf(point(x.type === "exception" && x.originalStart ? { dateTime: x.originalStart } : x.start, day));
 
-const horario = (e) => {
-  const dia = ehDia(e.inicio), p = (t) => ({ dateTime: dia ? `${t}T00:00:00` : t, timeZone: fusoLa() });
-  return { isAllDay: dia, start: p(e.inicio), end: p(e.fim) };
+const schedule = (e) => {
+  const day = isDay(e.inicio), p = (t) => ({ dateTime: day ? `${t}T00:00:00` : t, timeZone: thereTimezone() });
+  return { isAllDay: day, start: p(e.inicio), end: p(e.fim) };
 };
-const textosLa = (t) => ({
+const textsThere = (t) => ({
   ...(t.summary === undefined ? {} : { subject: t.summary }),
   ...(t.description === undefined ? {} : { body: { contentType: "text", content: t.description } }),
   ...(t.location === undefined ? {} : { location: { displayName: t.location } }),
 });
-const corpo = (m, e) => ({ ...textosLa(m.textos), ...(m.hora ? horario(e) : {}) });
-const inteiro = (e) => ({ ...textosLa({ summary: e.summary, description: e.description || "", location: e.location || "" }), ...horario(e), ...(e.rrule ? { recurrence: paraLa(e.rrule, e.inicio) } : {}) });
+const body = (m, e) => ({ ...textsThere(m.textos), ...(m.hora ? schedule(e) : {}) });
+const integer = (e) => ({ ...textsThere({ summary: e.summary, description: e.description || "", location: e.location || "" }), ...schedule(e), ...(e.rrule ? { recurrence: toThere(e.rrule, e.inicio) } : {}) });
 
-const daAgenda = (c) => `${c.base}/me/calendars/${encodeURIComponent(c.la)}`;
-const doEvento = (c, uid) => `${c.base}/me/events/${encodeURIComponent(uid)}`;
-const janela = (de, ate) => ({ startDateTime: new Date(de).toISOString(), endDateTime: new Date(ate).toISOString() });
-const copiaDe = (uid, e) => new Agenda({ [uid]: structuredClone(e) });
-const jaSaiu = (e) => {
-  if (e.codigo !== NAO_ACHEI) throw e;
+const fromCalendar = (c) => `${c.base}/me/calendars/${encodeURIComponent(c.la)}`;
+const ofEvent = (c, uid) => `${c.base}/me/events/${encodeURIComponent(uid)}`;
+const dialog = (src, until) => ({ startDateTime: new Date(src).toISOString(), endDateTime: new Date(until).toISOString() });
+const copyOf = (uid, e) => new Calendar({ [uid]: structuredClone(e) });
+const alreadyLeft = (e) => {
+  if (e.codigo !== NOT_FOUND) throw e;
 };
 
-async function todas(c, url, q) {
+async function everyOne(c, url, q) {
   const l = [];
   for (let u = `${url}?${new URLSearchParams(q)}`; u; ) {
-    const d = await c.pedir("GET", u, undefined, { cab: TEXTO });
+    const d = await c.pedir("GET", u, undefined, { cab: TEXT });
     l.push(...(d.value || []));
     u = d["@odata.nextLink"];
-    if (u && !u.startsWith(`${c.base}/`)) throw recusa(INVALIDO, "O Outlook respondeu de um jeito que não entendi."); // o acesso só vai para o Graph
+    if (u && !u.startsWith(`${c.base}/`)) throw refusal(INVALID, "O Outlook respondeu de um jeito que não entendi."); // o acesso só vai para o Graph
   }
   return l;
 }
-const instancias = (c, uid, de, ate) => todas(c, `${doEvento(c, uid)}/instances`, { ...janela(de, ate), $top: 250, $select: CAMPOS });
+const instances = (c, uid, src, until) => everyOne(c, `${ofEvent(c, uid)}/instances`, { ...dialog(src, until), $top: 250, $select: FIELDS });
 
 /** A vez de uma série, lá: o id dela. */
-async function acha(c, uid, e, k) {
+async function finds(c, uid, e, k) {
   if (e.mudadas && e.mudadas[k] && e.mudadas[k].la) return e.mudadas[k].la;
-  const d = +instante(c.dentro.desta(e, k).inicio), dia = ehDia(e.inicio);
-  const x = (await instancias(c, uid, d - DIA, d + 2 * DIA)).find((y) => chaveDaVez(y, dia) === k);
-  if (!x) throw recusa(NAO_ACHEI, "Esta vez do compromisso não existe mais.");
+  const d = +instant(c.dentro.ofThisOne(e, k).inicio), day = isDay(e.inicio);
+  const x = (await instances(c, uid, d - DAY, d + 2 * DAY)).find((y) => turnKey(y, day) === k);
+  if (!x) throw refusal(NOT_FOUND, "Esta vez do compromisso não existe mais.");
   return x.id;
 }
 
 /** Os dias tirados e os mudados à mão: quando a repetição ou a hora da série muda, o Outlook pode trazer de volta como eram. Deixa como na cópia. */
-async function refaz(c, uid, e) {
-  const fora = new Set(e.fora || []), mudadas = e.mudadas || {}, dia = ehDia(e.inicio);
-  if (!e.rrule || !(fora.size + Object.keys(mudadas).length)) return;
-  for (const x of await instancias(c, uid, c.agora - ANTES, c.agora + DEPOIS)) {
-    const k = chaveDaVez(x, dia), m = Object.hasOwn(mudadas, k) ? mudadas[k] : null;
-    if (fora.has(k)) await c.pedir("DELETE", doEvento(c, x.id)).catch(jaSaiu);
-    if (!m || fora.has(k)) continue;
+async function redoes(c, uid, e) {
+  const outside = new Set(e.fora || []), changedList = e.mudadas || {}, day = isDay(e.inicio);
+  if (!e.rrule || !(outside.size + Object.keys(changedList).length)) return;
+  for (const x of await instances(c, uid, c.agora - BEFORE, c.agora + AFTER)) {
+    const k = turnKey(x, day), m = Object.hasOwn(changedList, k) ? changedList[k] : null;
+    if (outside.has(k)) await c.pedir("DELETE", ofEvent(c, x.id)).catch(alreadyLeft);
+    if (!m || outside.has(k)) continue;
     m.la = x.id;
-    const dif = { ...diferenca(m, guardado(x)), regra: false };
-    if (!nada(dif)) await c.pedir("PATCH", doEvento(c, x.id), corpo(dif, m)).catch((erro) => c.log(`Outlook: um dia mudado voltou para a hora da série: ${erro.message}`));
+    const diff = { ...difference(m, kept(x)), regra: false };
+    if (!nothingVal(diff)) await c.pedir("PATCH", ofEvent(c, x.id), body(diff, m)).catch((error) => c.log(`Outlook: um dia mudado voltou para a hora da série: ${error.message}`));
   }
 }
 
 /** Cria e devolve o id. O transactionId faz o Outlook não criar dois quando o pedido se repete. */
-async function por(c, o, mais = {}) {
+async function by(c, o, more = {}) {
   const transactionId = crypto.randomUUID();
   try {
-    return (await c.pedir("POST", `${daAgenda(c)}/events`, { ...inteiro(o), ...mais, transactionId }, { repete: true })).id;
+    return (await c.pedir("POST", `${fromCalendar(c)}/events`, { ...integer(o), ...more, transactionId }, { repete: true })).id;
   } catch (e) {
     if (e.mudo) e.message = "O Outlook não respondeu. Veja se o compromisso entrou na agenda antes de criar de novo.";
     if (e.status !== 409) throw e;
-    const d = +instante(o.inicio), x = (await todas(c, `${daAgenda(c)}/calendarView`, { ...janela(d - DIA, d + 40 * DIA), $top: 250, $select: "id,seriesMasterId,transactionId" })).find((y) => y.transactionId === transactionId);
+    const d = +instant(o.inicio), x = (await everyOne(c, `${fromCalendar(c)}/calendarView`, { ...dialog(d - DAY, d + 40 * DAY), $top: 250, $select: "id,seriesMasterId,transactionId" })).find((y) => y.transactionId === transactionId);
     if (!x) throw e;
     return x.seriesMasterId || x.id; // o primeiro pedido tinha chegado
   }
 }
 
 // o que a parte nova de uma série leva da antiga, além do que os apps mostram
-const LEVA = ["attendees", "categories", "importance", "isReminderOn", "reminderMinutesBeforeStart", "sensitivity", "showAs"];
+const BATCH_SIZE = ["attendees", "categories", "importance", "isReminderOn", "reminderMinutesBeforeStart", "sensitivity", "showAs"];
 
-export const agendaOutlook = {
+export const outlookCalendar = {
   /** null: nada mudou perto de hoje, e a leitura inteira é de menos de uma hora. */
   async ler(c) {
-    const hoje = Math.floor(c.agora / DIA) * DIA, perto = await todas(c, `${daAgenda(c)}/calendarView`, { ...janela(hoje - 7 * DIA, hoje + 60 * DIA), $top: 500, $select: "id,changeKey,subject,start,end" });
-    const marca = crypto.createHash("sha256").update(JSON.stringify(perto.map((e) => [e.id, e.changeKey, e.subject, e.start, e.end]))).digest("base64");
-    if (!c.duvida && c.d.marca === marca && c.agora - c.d.inteira < HORA) return null;
-    const de = c.agora - ANTES, ate = c.agora + DEPOIS, eventos = {}, series = new Map();
-    for (const x of await todas(c, `${daAgenda(c)}/calendarView`, { ...janela(de, ate), $top: 250, $select: CAMPOS })) {
+    const today = Math.floor(c.agora / DAY) * DAY, near = await everyOne(c, `${fromCalendar(c)}/calendarView`, { ...dialog(today - 7 * DAY, today + 60 * DAY), $top: 500, $select: "id,changeKey,subject,start,end" });
+    const brand = crypto.createHash("sha256").update(JSON.stringify(near.map((e) => [e.id, e.changeKey, e.subject, e.start, e.end]))).digest("base64");
+    if (!c.duvida && c.d.marca === brand && c.agora - c.d.inteira < HOUR) return null;
+    const src = c.agora - BEFORE, until = c.agora + AFTER, events = {}, seriesList = new Map();
+    for (const x of await everyOne(c, `${fromCalendar(c)}/calendarView`, { ...dialog(src, until), $top: 250, $select: FIELDS })) {
       if (!x.seriesMasterId) {
-        if (!naoMostra(x)) eventos[x.id] = guardado(x);
-      } else series.set(x.seriesMasterId, [...(series.get(x.seriesMasterId) || []), x]);
+        if (!doesNotShow(x)) events[x.id] = kept(x);
+      } else seriesList.set(x.seriesMasterId, [...(seriesList.get(x.seriesMasterId) || []), x]);
     }
-    await Promise.all([...series].map(async ([uid, l]) => {
-      const m = await c.pedir("GET", `${doEvento(c, uid)}?${new URLSearchParams({ $select: `${CAMPOS},recurrence` })}`, undefined, { cab: TEXTO }).catch(jaSaiu);
-      if (m && m.recurrence && !naoMostra(m)) eventos[uid] = this._serie(m, l, de, ate);
+    await Promise.all([...seriesList].map(async ([uid, l]) => {
+      const m = await c.pedir("GET", `${ofEvent(c, uid)}?${new URLSearchParams({ $select: `${FIELDS},recurrence` })}`, undefined, { cab: TEXT }).catch(alreadyLeft);
+      if (m && m.recurrence && !doesNotShow(m)) events[uid] = this._series(m, l, src, until);
     }));
-    return { eventos, marca, inteira: c.agora, tudo: true };
+    return { eventos: events, marca: brand, inteira: c.agora, tudo: true };
   },
 
   /** A série como a calendar.js guarda: a regra, o que foi tirado e o que mudou. so: quando a regra, aqui, daria outros dias, valem os que vieram. */
-  _serie(m, l, de, ate) {
-    const e = guardado(m), dia = ehDia(e.inicio), vieram = new Set(), porRegra = new Set();
-    Object.assign(e, { rrule: paraCa(m.recurrence, e.inicio), fora: [], mudadas: {} });
+  _series(m, l, src, until) {
+    const e = kept(m), day = isDay(e.inicio), cameList = new Set(), byRule = new Set();
+    Object.assign(e, { rrule: toHere(m.recurrence, e.inicio), fora: [], mudadas: {} });
     for (const x of l) {
-      if (naoMostra(x)) continue;
-      const k = chaveDaVez(x, dia);
-      if (x.type === "exception") e.mudadas[k] = { ...guardado(x), la: x.id };
-      else vieram.add(k);
+      if (doesNotShow(x)) continue;
+      const k = turnKey(x, day);
+      if (x.type === "exception") e.mudadas[k] = { ...kept(x), la: x.id };
+      else cameList.add(k);
     }
-    const a = parede(new Date(de).toISOString()), b = parede(new Date(ate).toISOString());
-    for (const v of vezes(parede(e.inicio), e.rrule, +b)) if (+v >= +a) porRegra.add(chaveDe(escrever(v, dia)));
-    if ([...vieram].every((k) => porRegra.has(k))) e.fora = [...porRegra].filter((k) => !vieram.has(k) && !Object.hasOwn(e.mudadas, k));
-    else e.so = [...vieram].sort();
+    const a = wall(new Date(src).toISOString()), b = wall(new Date(until).toISOString());
+    for (const v of times(wall(e.inicio), e.rrule, +b)) if (+v >= +a) byRule.add(keyOf(writeOut(v, day)));
+    if ([...cameList].every((k) => byRule.has(k))) e.fora = [...byRule].filter((k) => !cameList.has(k) && !Object.hasOwn(e.mudadas, k));
+    else e.so = [...cameList].sort();
     return e;
   },
 
   async criar(c, ev) {
-    const o = limpo(ev, true), id = await por(c, o);
+    const o = cleaned(ev, true), id = await by(c, o);
     c.reler = !!o.rrule;
     return c.dentro.criar(ev, id);
   },
 
-  async mudar(c, uid, ev, chave, dali) {
-    const novo = limpo(ev, false), ag = c.dentro, e = ag._um(uid);
-    if (chave) {
-      const { chave: k, quando } = ag._vez(uid, chave);
-      if (!dali) {
-        const m = { ...diferenca(novo, vezDe(ag, e, k)), regra: false };
-        if (nada(m)) return uid;
-        const la = await acha(c, uid, e, k);
-        await c.pedir("PATCH", doEvento(c, la), corpo(m, novo));
+  async mudar(c, uid, ev, key, fromThere) {
+    const newItem = cleaned(ev, false), ag = c.dentro, e = ag._one(uid);
+    if (key) {
+      const { chave: k, quando: when } = ag._turn(uid, key);
+      if (!fromThere) {
+        const m = { ...difference(newItem, insteadOf(ag, e, k)), regra: false };
+        if (nothingVal(m)) return uid;
+        const la = await finds(c, uid, e, k);
+        await c.pedir("PATCH", ofEvent(c, la), body(m, newItem));
         ag.mudar(uid, ev, k);
         e.mudadas[k].la = la;
         return uid;
       }
-      if (+quando > +parede(e.inicio)) return this._dali(c, uid, ev, k);
+      if (+when > +wall(e.inicio)) return this._fromThere(c, uid, ev, k);
     }
-    const m = diferenca(novo, e);
-    if (nada(m)) return uid;
-    if (e.so && (m.hora || m.regra)) throw recusa("not_supported", SO_LA);
-    const cl = copiaDe(uid, e);
+    const m = difference(newItem, e);
+    if (nothingVal(m)) return uid;
+    if (e.so && (m.hora || m.regra)) throw refusal("not_supported", THERE_ONLY);
+    const cl = copyOf(uid, e);
     cl.mudar(uid, ev);
-    const depois = cl.eventos[uid], serie = !!(e.rrule || depois.rrule), outra = serie && (m.hora || m.regra);
-    await c.pedir("PATCH", doEvento(c, uid), { ...corpo(m, depois), ...(outra ? { recurrence: depois.rrule ? paraLa(depois.rrule, depois.inicio) : null } : {}) });
-    ag.eventos[uid] = depois;
-    c.reler = serie;
-    if (outra) await refaz(c, uid, depois);
+    const after = cl.eventos[uid], series = !!(e.rrule || after.rrule), another = series && (m.hora || m.regra);
+    await c.pedir("PATCH", ofEvent(c, uid), { ...body(m, after), ...(another ? { recurrence: after.rrule ? toThere(after.rrule, after.inicio) : null } : {}) });
+    ag.eventos[uid] = after;
+    c.reler = series;
+    if (another) await redoes(c, uid, after);
     return uid;
   },
 
   /** Esta vez e as seguintes: uma série nova, e a de antes acaba na véspera. Se a de antes não aceitar o fim, a nova sai. */
-  async _dali(c, uid, ev, k) {
-    const ag = c.dentro, e = ag._um(uid);
-    if (e.so) throw recusa("not_supported", SO_LA);
-    const cl = copiaDe(uid, e), feito = cl.mudar(uid, ev, k, true), nova = cl.eventos[feito], velha = cl.eventos[uid];
-    const la = await c.pedir("GET", doEvento(c, uid)), leva = Object.fromEntries(LEVA.filter((x) => la[x] !== undefined).map((x) => [x, la[x]]));
-    if (nova.description === e.description && la.body) leva.body = la.body; // a que tem figura ou link continua com eles
-    const id = await por(c, nova, leva);
+  async _fromThere(c, uid, ev, k) {
+    const ag = c.dentro, e = ag._one(uid);
+    if (e.so) throw refusal("not_supported", THERE_ONLY);
+    const cl = copyOf(uid, e), done = cl.mudar(uid, ev, k, true), newOne = cl.eventos[done], stale = cl.eventos[uid];
+    const la = await c.pedir("GET", ofEvent(c, uid)), carry = Object.fromEntries(BATCH_SIZE.filter((x) => la[x] !== undefined).map((x) => [x, la[x]]));
+    if (newOne.description === e.description && la.body) carry.body = la.body; // a que tem figura ou link continua com eles
+    const id = await by(c, newOne, carry);
     try {
-      await c.pedir("PATCH", doEvento(c, uid), { recurrence: paraLa(velha.rrule, velha.inicio) });
+      await c.pedir("PATCH", ofEvent(c, uid), { recurrence: toThere(stale.rrule, stale.inicio) });
     } catch (x) {
-      await c.pedir("DELETE", doEvento(c, id)).catch(() => {});
+      await c.pedir("DELETE", ofEvent(c, id)).catch(() => {});
       throw x;
     }
-    Object.assign(ag.eventos, { [uid]: velha, [id]: nova });
+    Object.assign(ag.eventos, { [uid]: stale, [id]: newOne });
     c.reler = true;
-    await refaz(c, uid, velha);
-    for (const m of Object.values(nova.mudadas || {})) delete m.la; // o id era da série de antes
-    await refaz(c, id, nova);
+    await redoes(c, uid, stale);
+    for (const m of Object.values(newOne.mudadas || {})) delete m.la; // o id era da série de antes
+    await redoes(c, id, newOne);
     return id;
   },
 
-  async apagar(c, uid, chave, dali) {
-    const ag = c.dentro, e = ag._um(uid);
-    const tudo = () => c.pedir("DELETE", doEvento(c, uid)).catch(jaSaiu);
-    if (!chave) return await tudo(), ag.apagar(uid);
-    const { chave: k, quando } = ag._vez(uid, chave);
-    if (dali) {
-      if (+quando <= +parede(e.inicio)) return await tudo(), ag.apagar(uid);
-      const cl = copiaDe(uid, e);
+  async apagar(c, uid, key, fromThere) {
+    const ag = c.dentro, e = ag._one(uid);
+    const everything = () => c.pedir("DELETE", ofEvent(c, uid)).catch(alreadyLeft);
+    if (!key) return await everything(), ag.apagar(uid);
+    const { chave: k, quando: when } = ag._turn(uid, key);
+    if (fromThere) {
+      if (+when <= +wall(e.inicio)) return await everything(), ag.apagar(uid);
+      const cl = copyOf(uid, e);
       cl.apagar(uid, k, true);
-      const fica = cl.eventos[uid];
-      await c.pedir("PATCH", doEvento(c, uid), { recurrence: paraLa(fica.rrule, fica.inicio) });
-      ag.eventos[uid] = fica;
+      const stays = cl.eventos[uid];
+      await c.pedir("PATCH", ofEvent(c, uid), { recurrence: toThere(stays.rrule, stays.inicio) });
+      ag.eventos[uid] = stays;
       c.reler = true;
-      return void (await refaz(c, uid, fica));
+      return void (await redoes(c, uid, stays));
     }
-    await c.pedir("DELETE", doEvento(c, await acha(c, uid, e, k)));
+    await c.pedir("DELETE", ofEvent(c, await finds(c, uid, e, k)));
     ag.apagar(uid, k);
-    if (!Object.hasOwn(ag.eventos, uid)) await tudo(); // era a última
+    if (!Object.hasOwn(ag.eventos, uid)) await everything(); // era a última
   },
 };

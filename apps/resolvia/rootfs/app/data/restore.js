@@ -2,10 +2,10 @@
 // added again, without duplicating what is already there. A backup taken on another Home Assistant finds its lists by name when the entity ids
 // differ. The history of the charts comes back too (data/history.js), and an item that goes back to its list counts from the day it was first
 // there, not as a new one.
-import { CAMPOS } from "../services/per-task.js";
+import { FIELDS } from "../services/per-task.js";
 import { taskKey, LIST_IDS } from "./store.js";
 
-const VOLTA_MS = 30 * 60000; // how long an item put back has to show up in its list
+const RETURN_MS = 30 * 60000; // how long an item put back has to show up in its list
 const F = { CREATE: 1, DUE_DATE: 16, DUE_DATETIME: 32, DESCRIPTION: 64 };
 const has = (features, flag) => ((features || 0) & flag) === flag;
 const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
@@ -32,31 +32,31 @@ function dueFields(features, due) {
 }
 
 /** A deadline to compare: the day, or the moment when it has a time; "" without one. */
-const prazoDe = (due) => (typeof due !== "string" || !due ? "" : /^\d{4}-\d{2}-\d{2}$/.test(due) ? due : String(Date.parse(due)));
+const dueDateOf = (due) => (typeof due !== "string" || !due ? "" : /^\d{4}-\d{2}-\d{2}$/.test(due) ? due : String(Date.parse(due)));
 
 /**
  * The pending items of the file that are not here. Each item here answers for one of the file, so two tasks with the same name («Ligar para a mãe»
  * on the 2nd and on the 9th) are two: the same uid first (also the done ones), then the same name and deadline, then the same name (its deadline
  * changed since).
  */
-export function faltando(doArquivo, daqui) {
-  const livres = [...daqui];
-  const tira = (igual) => {
-    const k = livres.findIndex(igual);
-    if (k >= 0) livres.splice(k, 1);
+export function isMissing(ofFile, fromHere) {
+  const freeList = [...fromHere];
+  const strip = (isEqual) => {
+    const k = freeList.findIndex(isEqual);
+    if (k >= 0) freeList.splice(k, 1);
     return k >= 0;
   };
-  const itens = doArquivo.filter((i) => isObj(i) && typeof i.summary === "string" && i.summary.trim());
-  return itens
-    .filter((i) => !(i.uid && tira((h) => h.uid === i.uid)))
+  const items = ofFile.filter((i) => isObj(i) && typeof i.summary === "string" && i.summary.trim());
+  return items
+    .filter((i) => !(i.uid && strip((h) => h.uid === i.uid)))
     .filter((i) => i.status !== "completed")
-    .filter((i) => !tira((h) => fold(h.summary) === fold(i.summary) && prazoDe(h.due) === prazoDe(i.due)))
-    .filter((i) => !tira((h) => fold(h.summary) === fold(i.summary)));
+    .filter((i) => !strip((h) => fold(h.summary) === fold(i.summary) && dueDateOf(h.due) === dueDateOf(i.due)))
+    .filter((i) => !strip((h) => fold(h.summary) === fold(i.summary)));
 }
 
 export class Restore {
-  constructor({ ha, store, recurring, states, log, historico = null }) {
-    this.historico = historico;
+  constructor({ ha, store, recurring, states, log, historico: historyLog = null }) {
+    this.historico = historyLog;
     this.voltam = []; // the items on their way back: {id, key, desde (ms, 0 when the copy doesn't say), at}
     this.ha = ha;
     this.store = store;
@@ -77,13 +77,13 @@ export class Restore {
   }
 
   /** Which of the items that have just come to a list (not in antes, its items until now) are the ones put back: Map uid → desde. */
-  chegaram(id, antes, agora, now = Date.now()) {
+  arrived(id, before, current, now = Date.now()) {
     const out = new Map();
-    this.voltam = this.voltam.filter((v) => now - v.at < VOLTA_MS);
+    this.voltam = this.voltam.filter((v) => now - v.at < RETURN_MS);
     if (!this.voltam.length) return out;
-    const tinha = new Set((antes || []).map((i) => i.uid));
-    for (const i of agora) {
-      if (!i.uid || tinha.has(i.uid)) continue;
+    const had = new Set((before || []).map((i) => i.uid));
+    for (const i of current) {
+      if (!i.uid || had.has(i.uid)) continue;
       const k = this.voltam.findIndex((v) => v.id === id && v.key === taskKey(i.summary));
       if (k >= 0) out.set(i.uid, this.voltam.splice(k, 1)[0].desde);
     }
@@ -145,8 +145,8 @@ export class Restore {
     const prefs = isObj(raw.prefs) ? raw.prefs : {};
     const { map, missing } = this.mapLists(fileLists, prefs);
     // A previous version of this house, from before a list changed its entity_id: the registry says which one it is now
-    const registro = this.store.data.ids || {};
-    for (const [k, id] of Object.entries(isObj(raw.ids) ? raw.ids : {})) if (registro[k] && registro[k] !== id && !map.has(id)) map.set(id, registro[k]);
+    const log = this.store.data.ids || {};
+    for (const [k, id] of Object.entries(isObj(raw.ids) ? raw.ids : {})) if (log[k] && log[k] !== id && !map.has(id)) map.set(id, log[k]);
     const to = (id) => map.get(id) || id;
 
     // The app data, moved to the lists found here.
@@ -184,27 +184,27 @@ export class Restore {
       const t = to(id);
       if (!dues[t] || id === t) dues[t] = m;
     }
-    const notas = {}; // The notes the app keeps for the lists without notes
+    const notesList = {}; // The notes the app keeps for the lists without notes
     for (const [id, m] of Object.entries(isObj(raw.notas) ? raw.notas : {})) {
       const t = to(id);
-      if (!notas[t] || id === t) notas[t] = m;
+      if (!notesList[t] || id === t) notesList[t] = m;
     }
-    const passos = {};
+    const steps = {};
     for (const [id, m] of Object.entries(isObj(raw.passos) ? raw.passos : {})) {
       const t = to(id);
-      if (!passos[t] || id === t) passos[t] = m;
+      if (!steps[t] || id === t) steps[t] = m;
     }
-    const chegar = {};
+    const arrive = {};
     for (const [id, m] of Object.entries(isObj(raw.chegar) ? raw.chegar : {})) {
       const t = to(id);
-      if (!chegar[t] || id === t) chegar[t] = m;
+      if (!arrive[t] || id === t) arrive[t] = m;
     }
-    const porTarefa = {}; // Quanto tempo leva e o que ficou para depois (per-task.js)
-    for (const campo of Object.keys(CAMPOS)) {
-      porTarefa[campo] = {};
-      for (const [id, m] of Object.entries(isObj(raw[campo]) ? raw[campo] : {})) {
+    const byTask = {}; // Quanto tempo leva e o que ficou para depois (per-task.js)
+    for (const field of Object.keys(FIELDS)) {
+      byTask[field] = {};
+      for (const [id, m] of Object.entries(isObj(raw[field]) ? raw[field] : {})) {
         const t = to(id);
-        if (!porTarefa[campo][t] || id === t) porTarefa[campo][t] = m;
+        if (!byTask[field][t] || id === t) byTask[field][t] = m;
       }
     }
     const photos = {}; // Which photos are of which task (the files are not in the backup: they stay in /data/fotos)
@@ -214,9 +214,9 @@ export class Restore {
     }
     // The name of each attachment (by file, the same in any house) 2.176.0: a file with the history of the charts changes the one here, so the copy
     // of before has it too
-    const comHistorico = !!this.historico && isObj(raw.historico);
-    this.store.replaceAll({ prefs: { lists, app }, rules, points, rooms, equips, ext, dues, notas, passos, chegar, ...porTarefa, consertos: raw.consertos, photos, anexos: isObj(raw.anexos) ? raw.anexos : {} }, reason, comHistorico ? { historico: this.historico.copia() } : null);
-    if (comHistorico) this.historico.restaurar(raw.historico, to);
+    const withHistory = !!this.historico && isObj(raw.historico);
+    this.store.replaceAll({ prefs: { lists, app }, rules, points, rooms, equips, ext, dues, notas: notesList, passos: steps, chegar: arrive, ...byTask, consertos: raw.consertos, photos, anexos: isObj(raw.anexos) ? raw.anexos : {} }, reason, withHistory ? { historico: this.historico.copia() } : null);
+    if (withHistory) this.historico.restaurar(raw.historico, to);
 
     // Repeating tasks whose item isn't here (yet) bind again by name.
     for (const r of Object.values(this.store.rules)) {
@@ -238,20 +238,20 @@ export class Restore {
         if (!id) continue;
         const st = this.states.get(id);
         const features = Number((st && st.attributes && st.attributes.supported_features) || 0);
-        for (const i of faltando(Array.isArray(l.items) ? l.items : [], await this.itemsOf(id))) {
+        for (const i of isMissing(Array.isArray(l.items) ? l.items : [], await this.itemsOf(id))) {
           if (!has(features, F.CREATE) || (st && st.state === "unavailable")) {
             unsupported++;
             continue;
           }
           const data = { item: i.summary.trim().slice(0, 255), ...dueFields(features, i.due) };
           if (typeof i.description === "string" && i.description.trim() && has(features, F.DESCRIPTION)) data.description = i.description.slice(0, 4000);
-          const volta = { id, key: taskKey(data.item), desde: Math.min(Date.parse(i.desde) || 0, Date.now()), at: Date.now() };
-          this.voltam.push(volta); // before asking: Home Assistant sends the list before it answers
+          const back = { id, key: taskKey(data.item), desde: Math.min(Date.parse(i.desde) || 0, Date.now()), at: Date.now() };
+          this.voltam.push(back); // before asking: Home Assistant sends the list before it answers
           try {
             await this.ha.send({ type: "call_service", domain: "todo", service: "add_item", service_data: data, target: { entity_id: id } });
             added++;
           } catch (err) {
-            this.voltam = this.voltam.filter((v) => v !== volta);
+            this.voltam = this.voltam.filter((v) => v !== back);
             failed.push(i.summary);
             this.log.warn(`Não consegui repor "${i.summary}" em ${id}: ${err.message}`);
           }

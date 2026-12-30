@@ -38,7 +38,7 @@ class TestConsumerLaw(UnitBase):
         self.addCleanup(site.server_close)
         self.addCleanup(site.shutdown)
         self.all = tables.LIMITS.tables
-        for target, name, value in ((self.all, "base", f"http://127.0.0.1:{site.server_address[1]}"), (self.all, "clock", lambda: 1830000000), (internet, "REDE_LOCAL_TESTE", True)):
+        for target, name, value in ((self.all, "base", f"http://127.0.0.1:{site.server_address[1]}"), (self.all, "clock", lambda: 1830000000), (internet, "LOCAL_TEST_NETWORK", True)):
             patch = mock.patch.object(target, name, value)
             patch.start()
             self.addCleanup(patch.stop)
@@ -65,10 +65,10 @@ class TestConsumerLaw(UnitBase):
     def test_a_state_that_moved_counts_at_once(self):
         key = "42" + "2612" + "12345678000190" + "65" + "002000012345" + "1000123456"
         portals = copy.deepcopy(self.all.data("receipt-portals"))
-        self.assertEqual(nfce.normalizar_destino(key)["url"], portals["estados"]["SC"]["consulta"])
+        self.assertEqual(nfce.normalize_destination(key)["url"], portals["estados"]["SC"]["consulta"])
         portals["estados"]["SC"]["consulta"] = "https://nota.sef.sc.gov.br/nova"
         self.assertEqual(self.publish(portals, "receipt-portals")["changed"], ["Consulta da nota em cada estado"])
-        self.assertEqual(nfce.normalizar_destino(key)["url"], "https://nota.sef.sc.gov.br/nova")
+        self.assertEqual(nfce.normalize_destination(key)["url"], "https://nota.sef.sc.gov.br/nova")
 
     def test_a_new_payment_code_counts_at_once(self):
         self.assertEqual(payment_codes.read("98")["rotulo"], "Outra forma")
@@ -78,17 +78,17 @@ class TestConsumerLaw(UnitBase):
         self.assertEqual(payment_codes.read("98")["rotulo"], "Moeda nova")
 
     def test_a_new_law_counts_at_once(self):
-        self.assertEqual(return_period.prazo("2026-10-27", "", DAY), ("defeito", "2027-01-25", 82))
+        self.assertEqual(return_period.due_date("2026-10-27", "", DAY), ("defeito", "2027-01-25", 82))
         done = self.publish({**LAW, "desistir": 14, "reclamar_duravel": 120})
-        self.assertEqual((done["changed"], done["failed"], done["tables"][0]["conferida"]), (["Prazos do Código do Consumidor"], 3, "2027-12-01"), "as outras não vieram, e a da lei vale")
-        self.assertEqual(return_period.prazo("2026-10-27", "", DAY), ("devolver", "2026-11-10", 6))
-        self.assertEqual(return_period.prazo("2026-10-01", "", DAY), ("defeito", "2027-01-29", 86))
+        self.assertEqual((done["changed"], done["failed"], done["tables"][0]["conferida"]), (["Prazos do Código do Consumidor"], len(self.all.valid) - 1, "2027-12-01"), "as outras não vieram, e a da lei vale")
+        self.assertEqual(return_period.due_date("2026-10-27", "", DAY), ("devolver", "2026-11-10", 6))
+        self.assertEqual(return_period.due_date("2026-10-01", "", DAY), ("defeito", "2027-01-29", 86))
 
     def test_a_wrong_table_changes_nothing(self):
         for data in ({**LAW, "desistir": 0}, {**LAW, "desistir": "7"}, {**LAW, "reclamar_duravel": True}, {**LAW, "reclamar_duravel": 99999}, {"desistir": 7}, [], None):
             with self.subTest(data=data):
                 done = self.publish(data)
-                self.assertEqual((done["changed"], done["failed"], tables.law()), ([], 4, LAW))
+                self.assertEqual((done["changed"], done["failed"], tables.law()), ([], len(self.all.valid), LAW))
 
 
 if __name__ == "__main__":

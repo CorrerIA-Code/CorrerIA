@@ -3,36 +3,36 @@
 import json, os, sqlite3
 
 # the top keys that are lists; the other tables are {id: value}
-LISTAS = {("dados", "carros"), ("dados", "carros_saidos"), ("apagados", "itens"), ("voos", "voos"), ("uso_ia", "ultimas"),
+ALL_LISTS = {("dados", "carros"), ("dados", "carros_saidos"), ("apagados", "itens"), ("voos", "voos"), ("uso_ia", "ultimas"),
           ("dados", "lancamentos"), ("dados", "recorrencias")}  # the GerencIA beside this one (guardado(pasta, app="gerencia"))
 
 
-def guardado(pasta, doc="dados", app="cronologia"):
-    arq = f"{pasta}/{app}.db"
-    if not os.path.exists(arq):  # an app that keeps files, or that could not make the banco
-        with open(f"{pasta}/{app if doc == 'dados' else doc}.json", encoding="utf-8") as f:
+def kept(folder, doc="dados", app="cronologia"):
+    file = f"{folder}/{app}.db"
+    if not os.path.exists(file):  # an app that keeps files, or that could not make the banco
+        with open(f"{folder}/{app if doc == 'dados' else doc}.json", encoding="utf-8") as f:
             return json.load(f)
-    con = sqlite3.connect(f"file:{arq}?mode=ro", uri=True, timeout=10)
+    con = sqlite3.connect(f"file:{file}?mode=ro", uri=True, timeout=10)
     try:
         con.execute("BEGIN")
         out = {}
-        for chave, dados in con.execute("SELECT chave, dados FROM geral WHERE doc = ? ORDER BY ordem", (doc,)).fetchall():
-            v = json.loads(dados)
-            if chave.startswith("@") and isinstance(v, dict) and set(v) == {"tabela"}:
-                chave = chave[1:]
-                linhas = con.execute(f"SELECT id, dados FROM {v['tabela']} ORDER BY ordem").fetchall()
-                v = [json.loads(d) for _, d in linhas] if (doc, chave) in LISTAS else {i: json.loads(d) for i, d in linhas}
-            out[chave] = v
+        for key, data in con.execute("SELECT chave, dados FROM geral WHERE doc = ? ORDER BY ordem", (doc,)).fetchall():
+            v = json.loads(data)
+            if key.startswith("@") and isinstance(v, dict) and set(v) == {"tabela"}:
+                key = key[1:]
+                rows = con.execute(f"SELECT id, dados FROM {v['tabela']} ORDER BY ordem").fetchall()
+                v = [json.loads(d) for _, d in rows] if (doc, key) in ALL_LISTS else {i: json.loads(d) for i, d in rows}
+            out[key] = v
         if not out:
-            raise FileNotFoundError(f"{doc}: nothing in {arq}")
+            raise FileNotFoundError(f"{doc}: nothing in {file}")
         return out
     finally:
         con.close()
 
 
-def se_ha(pasta, doc="dados"):
+def if_any(folder, doc="dados"):
     """The same, {} while nothing is saved."""
     try:
-        return guardado(pasta, doc)
+        return kept(folder, doc)
     except FileNotFoundError:
         return {}

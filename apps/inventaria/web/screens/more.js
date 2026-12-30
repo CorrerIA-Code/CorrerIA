@@ -1,53 +1,53 @@
 /* O Mais, o Sobre e as Novidades da versão. */
 import { API } from "../api/server.js";
-import { secIc } from "../components/item-row.js";
+import { sectionIcon } from "../components/item-row.js";
 import { renderView } from "../core/render.js";
 import { base } from "../core/router.js";
-import { S, aiOn, anxOn, bensOn, consOn, itensOn, mainTab, pesqDesc, pesqNome, pesqOn } from "../core/state.js";
+import { S, aiOn, attOn, assetsOn, consOn, itemsOn, mainTab, researchDesc, researchName, researchOn } from "../core/state.js";
 import { LS, PREVIEW, ic } from "../helpers/format.js";
-import { GITHUB, SOBRE_PORQUE, problemUrl, sobreApps, versoesHtml } from "../shared/about.js";
-import { emTexto, html, nothing } from "../shared/lit.js";
-import { repItens, repSeguro } from "./report.js";
+import { GITHUB, ABOUT_WHY, problemUrl, aboutApps, versionsHtml } from "../shared/about.js";
+import { asText, html, nothing } from "../shared/lit.js";
+import { repItems, restockSafe } from "./report.js";
 
 // -- Mais: um menu com o que não cabe na barra (Novidades, Relatório), Configurações e, por último, Sobre: as linhas que a barra lateral do
 // computador já tem (os tipos e o Relatório) levam o `.na-lateral`, que o CSS esconde a partir de 1000 px; no celular, o Mais tem tudo: os Gráficos
 // também na barra, logo acima do Relatório, e fora do Mais no computador
-const NA_LATERAL = ["#/itens", "#/bens", "#/consumiveis", "#/graficos", "#/relatorio"]; // Os Cômodos ficam no Mais
+const IN_SIDEBAR = ["#/itens", "#/bens", "#/consumiveis", "#/graficos", "#/relatorio"]; // Os Cômodos ficam no Mais
 export function viewMenu() {
   const rows = [
-    itensOn() && mainTab() !== "itens" && ["#/itens", "package", "Itens", "Os itens da casa, com a busca e os filtros."],
-    itensOn() && ["#/comodos", "rooms", "Cômodos", "Os cômodos e o que há em cada um."], // sempre no Mais
-    bensOn() && mainTab() !== "bens" && ["#/bens", "car", "Bens", "Casa, terreno, carro: o que fica fora de casa."],
+    itemsOn() && mainTab() !== "itens" && ["#/itens", "package", "Itens", "Os itens da casa, com a busca e os filtros."],
+    itemsOn() && ["#/comodos", "rooms", "Cômodos", "Os cômodos e o que há em cada um."], // sempre no Mais
+    assetsOn() && mainTab() !== "bens" && ["#/bens", "car", "Bens", "Casa, terreno, carro: o que fica fora de casa."],
     consOn() && mainTab() !== "cons" && ["#/consumiveis", "drop", "Consumíveis", "Sabão, café, pilhas: o que se gasta."],
     consOn() && ["#/amados", "heart", "Gostos", "O que vocês amam e o que odeiam: consumíveis, marcas e produtos."],
     ["#/vendas", "tag", "Vendas", "O que está à venda e o que já foi vendido."], // A linha diz o que é a tela, não quantos
     ["#/graficos", "bars", "Gráficos", "O que pede atenção e onde está o valor."],
-    pesqOn() && (aiOn() ? ["#/pesquisas", "spark", pesqNome(), pesqDesc()] : ["#/pesquisas", "wallet", pesqNome(), "De itens usados, pelos anúncios da internet."]),
+    researchOn() && (aiOn() ? ["#/pesquisas", "spark", researchName(), researchDesc()] : ["#/pesquisas", "wallet", researchName(), "De itens usados, pelos anúncios da internet."]),
     ["#/categorias", "grid", "Categorias", "Para agrupar os itens, cada uma com a sua cor."],
-    ["#/relatorio", "relatorio", "Relatório", repSeguro() ? `Para o seguro, com as fotos${anxOn() ? " e as notas" : ""}. Baixa em PDF.` : repItens() ? `Por cômodo, com ${LS.get("reportPhotos", true) ? "fotos e " : ""}gráficos. Baixa em PDF.` : "Os números e os gráficos. Baixa em PDF."], // sem Mostrar fotos, não promete fotos; sem Mostrar itens, nem os cômodos
+    ["#/relatorio", "relatorio", "Relatório", restockSafe() ? `Para o seguro, com as fotos${attOn() ? " e as notas" : ""}. Baixa em PDF.` : repItems() ? `Por cômodo, com ${LS.get("reportPhotos", true) ? "fotos e " : ""}gráficos. Baixa em PDF.` : "Os números e os gráficos. Baixa em PDF."], // sem Mostrar fotos, não promete fotos; sem Mostrar itens, nem os cômodos
     ["#/config", "gear", "Configurações", "Integrações, dados e backup, aparência e opções."],
     ["#/sobre", "info", "Sobre", "CorrerIA Code, os módulos e o GitHub."],
   ].filter(Boolean);
-  return html`<nav aria-label="Mais"><ul class="menu-list">${rows.map(([h, i, t, d]) => html`<li class=${NA_LATERAL.includes(h) ? 'na-lateral' : nothing}><a class="menu-row" href="${h}">${secIc(i)}
+  return html`<nav aria-label="Mais"><ul class="menu-list">${rows.map(([h, i, t, d]) => html`<li class=${IN_SIDEBAR.includes(h) ? 'na-lateral' : nothing}><a class="menu-row" href="${h}">${sectionIcon(i)}
         <span class="mb"><b>${t}</b><span>${d}</span></span>${ic("chev", "sm")}</a></li>`)}</ul></nav>
-    <p class="foot"><b>Inventar<span class="ia">IA</span></b><br>${PREVIEW ? "Prévia" : `v${emTexto(S.version)}`} · Itens, garantias, notas, manuais, consumíveis e bens.</p>`;
+    <p class="foot"><b>Inventar<span class="ia">IA</span></b><br>${PREVIEW ? "Prévia" : `v${asText(S.version)}`} · Itens, garantias, notas, manuais, consumíveis e bens.</p>`;
 }
-export const SOBRE = { este: "inventaria", versao: () => S.version, icones: { "calendar-days": "calendar", "list-checks": "checks", "book-open": "book" }, ic: (k) => html`<span class="sec-ic" aria-hidden="true">${ic(k)}</span>`, fora: ic("external", "sm"),
+export const ABOUT = { este: "inventaria", versao: () => S.version, icones: { "calendar-days": "calendar", "list-checks": "checks", "book-open": "book" }, ic: (k) => html`<span class="sec-ic" aria-hidden="true">${ic(k)}</span>`, fora: ic("external", "sm"),
   cl: { marca: "ab-wm", lista: "about-apps", app: "ab-row", este: "here", aqui: "ab-here" } };
 const outLink = (href, body, cls) => html`<a class="${cls}" href="${href}" target="_blank" rel="noopener">${body}</a>`;
-/* Novidades da versão (o novidadesCard do CronologIA): o que o CHANGELOG.md diz da versão que está rodando e, numa linha que dobra, das de antes. O
+/* Novidades da versão (o newsItemsCard do CronologIA): o que o CHANGELOG.md diz da versão que está rodando e, numa linha que dobra, das de antes. O
    servidor manda uma vez, ao abrir o Sobre; sem versões, sem cartão. */
-export let novVersoes = null, novPedido = false, novAntes = false;
-export function setNovAntes(v) { return (novAntes = v); }
-const novidadesCard = (V) => (!V || !V.length ? "" : html`<section class="panel about-nov">
-      <h2>${secIc("megaphone")}Novidades da versão</h2>
-      ${versoesHtml(V, { aberta: novAntes, todas: true, botao: { "data-act": "nov-antes" }, icone: ic("archive-restore", "sm"), seta: ic("chev", "sm seta") })}
+export let newsVersions = null, newsRequest = false, newsBefore = false;
+export function setNewsBefore(v) { return (newsBefore = v); }
+const newsItemsCard = (V) => (!V || !V.length ? "" : html`<section class="panel about-nov">
+      <h2>${sectionIcon("megaphone")}Novidades da versão</h2>
+      ${versionsHtml(V, { aberta: newsBefore, todas: true, botao: { "data-act": "nov-antes" }, icone: ic("archive-restore", "sm"), seta: ic("chev", "sm seta") })}
     </section>`);
-export function loadNovidadesVersao() {
-  if (novVersoes || novPedido) return;
-  novPedido = true;
-  API.get("api/novidades").then((r) => { novVersoes = r.versoes || []; if (base.name === "about") renderView(false); })
-    .catch(() => { /* fora do ar: sem o cartão, e pede de novo ao abrir */ }).finally(() => { novPedido = false; });
+export function loadVersionNews() {
+  if (newsVersions || newsRequest) return;
+  newsRequest = true;
+  API.get("api/novidades").then((r) => { newsVersions = r.versoes || []; if (base.name === "about") renderView(false); })
+    .catch(() => { /* fora do ar: sem o cartão, e pede de novo ao abrir */ }).finally(() => { newsRequest = false; });
 }
 export function viewAbout() {
   return html`<div class="mscreen about">
@@ -58,14 +58,14 @@ export function viewAbout() {
       <p class="ab-what">desenvolvimento de softwares</p>
       <p class="ab-tag">Feito na correria, rodado pela IA.</p>
     </div>
-    ${novidadesCard(novVersoes)}
+    ${newsItemsCard(newsVersions)}
     <section class="panel about-why">
-      <h2>${secIc("hourglass")}Por que CorrerIA?</h2>
-      <p>${SOBRE_PORQUE}</p>
+      <h2>${sectionIcon("hourglass")}Por que CorrerIA?</h2>
+      <p>${ABOUT_WHY}</p>
     </section>
     <section class="panel">
-      <h2>${secIc("layers")}Os módulos</h2>
-      ${sobreApps()}
+      <h2>${sectionIcon("layers")}Os módulos</h2>
+      ${aboutApps()}
     </section>
     ${outLink(problemUrl(), html`${ic("external")}Relatar problema`, "btn ab-report")}
     ${outLink(GITHUB, html`${ic("external")}Meu GitHub`, "btn primary ab-github")}

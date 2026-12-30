@@ -25,7 +25,7 @@ def check(c, label):
 
 
 # a régua da skill padroes-tela (medidas.md): o elemento contra a referência do mesmo papel; [] quando iguais
-REGUA = """(app, [novo, ref]) => {
+RULER = """(app, [novo, ref]) => {
   const r = app.shadowRoot, a = r.querySelector(novo), b = r.querySelector(ref);
   if (!a || !b) return ['não achei ' + (a ? ref : novo)];
   const P = ['font-size', 'font-weight', 'line-height', 'font-family', 'text-transform', 'letter-spacing', 'padding-top',
@@ -37,11 +37,11 @@ REGUA = """(app, [novo, ref]) => {
 }"""
 CSS = "(e, p) => getComputedStyle(e).getPropertyValue(p)"
 VAR = "(e, v) => { const t = document.createElement('span'); t.style.color = `var(${v})`; e.appendChild(t); const c = getComputedStyle(t).color; t.remove(); return c; }"
-LARANJA, ROSA, MENTA = (255, 162, 62), (255, 119, 169), (78, 211, 166)
+ORANGE, PINK, MINT = (255, 162, 62), (255, 119, 169), (78, 211, 166)
 rgb = lambda c: f"rgb({c[0]}, {c[1]}, {c[2]})"
 
 
-def tinto(c, dark):
+def tinted(c, dark):
     return f"rgba({c[0]}, {c[1]}, {c[2]}, {0.17 if dark else 0.15})"
 
 
@@ -65,42 +65,42 @@ with sync_playwright() as p:
         pg.wait_for_timeout(600)
         a.evaluate("(el) => el._go('/blocos')")
         pg.wait_for_timeout(600)
-        acento = a.evaluate("(el) => getComputedStyle(el).getPropertyValue('--rv-accent')")
+        accent_mark = a.evaluate("(el) => getComputedStyle(el).getPropertyValue('--rv-accent')")
         # ---------- Blocos › Filtros › De quem
-        quem = a.locator(".who-filter .pick")
-        ana, beto, todos = quem.filter(has_text="Ana"), quem.filter(has_text="Beto"), quem.filter(has_text="Todos")
-        check(ana.locator(".dot").evaluate(CSS, "background-color") == rgb(ROSA), f"{tag}: De quem, a Ana em rosa")
-        check(beto.locator(".dot").evaluate(CSS, "background-color") == rgb(MENTA), f"{tag}: o Beto em menta")
-        check(todos.locator(".dot").count() == 0 and todos.locator("svg").count() == 1, f"{tag}: Todos neutro, com o ícone")
+        who = a.locator(".who-filter .pick")
+        ana, beto, all_items = who.filter(has_text="Ana"), who.filter(has_text="Beto"), who.filter(has_text="Todos")
+        check(ana.locator(".dot").evaluate(CSS, "background-color") == rgb(PINK), f"{tag}: De quem, a Ana em rosa")
+        check(beto.locator(".dot").evaluate(CSS, "background-color") == rgb(MINT), f"{tag}: o Beto em menta")
+        check(all_items.locator(".dot").count() == 0 and all_items.locator("svg").count() == 1, f"{tag}: Todos neutro, com o ícone")
         # ---------- o Ajustes do bloco: Cômodo e De quem é
         a.evaluate("(el) => el._openBlockSheet(el._data.blocks.find((b) => !b.archived))")
         pg.wait_for_timeout(500)
         sheet = a.locator(".sheet")
         coz = sheet.locator(".room-pick .pick", has_text="Cozinha")
-        check("list" in (coz.get_attribute("class") or "").split() and coz.locator(".dot").evaluate(CSS, "background-color") == rgb(LARANJA), f"{tag}: Cômodo, a Cozinha com o pontinho laranja")
-        semcor = sheet.locator(".room-pick .pick:not(.list):not(.all-rooms)").last
-        check(semcor.locator(".dot").count() == 0 and semcor.locator("svg").count() == 1, f"{tag}: o cômodo sem cor, com a porta")
-        check(coz.evaluate(CSS, "background-color") == semcor.evaluate(CSS, "background-color"), f"{tag}: desmarcada, o fundo de qualquer botão")
-        r = a.evaluate(REGUA, [".sheet .room-pick .pick.list:not(.on)", ".sheet .room-pick .pick:not(.list):not(.on):not(.all-rooms)"])
+        check("list" in (coz.get_attribute("class") or "").split() and coz.locator(".dot").evaluate(CSS, "background-color") == rgb(ORANGE), f"{tag}: Cômodo, a Cozinha com o pontinho laranja")
+        nocolor = sheet.locator(".room-pick .pick:not(.list):not(.all-rooms)").last
+        check(nocolor.locator(".dot").count() == 0 and nocolor.locator("svg").count() == 1, f"{tag}: o cômodo sem cor, com a porta")
+        check(coz.evaluate(CSS, "background-color") == nocolor.evaluate(CSS, "background-color"), f"{tag}: desmarcada, o fundo de qualquer botão")
+        r = a.evaluate(RULER, [".sheet .room-pick .pick.list:not(.on)", ".sheet .room-pick .pick:not(.list):not(.on):not(.all-rooms)"])
         check(r == [], f"{tag}: régua, o cômodo com cor contra o sem cor: {r}")
         check(round(coz.locator(".dot").evaluate("(e) => e.getBoundingClientRect().width")) == 10, f"{tag}: o pontinho de 10 px, como o das categorias")
         btn = sheet.locator(".btn.primary").last
-        antes = (btn.evaluate(CSS, "background-color"), sheet.evaluate(CSS, "background-color"))
+        before = (btn.evaluate(CSS, "background-color"), sheet.evaluate(CSS, "background-color"))
         coz.click()
         pg.wait_for_timeout(200)
         coz = sheet.locator(".room-pick .pick.on", has_text="Cozinha")
-        check(coz.evaluate(CSS, "background-color") == tinto(LARANJA, dark) and coz.evaluate(CSS, "border-top-color") == rgb(LARANJA), f"{tag}: marcada, o fundo tingido e a borda laranja")
+        check(coz.evaluate(CSS, "background-color") == tinted(ORANGE, dark) and coz.evaluate(CSS, "border-top-color") == rgb(ORANGE), f"{tag}: marcada, o fundo tingido e a borda laranja")
         check(coz.evaluate(CSS, "color") == sheet.evaluate(VAR, "--rv-text"), f"{tag}: o texto na cor do texto do tema")
-        dono = sheet.locator(".owner-pick .pick")
-        check(dono.filter(has_text="Ana").locator(".dot").evaluate(CSS, "background-color") == rgb(ROSA), f"{tag}: De quem é, a Ana em rosa")
-        dono.filter(has_text="Beto").click()
+        owner = sheet.locator(".owner-pick .pick")
+        check(owner.filter(has_text="Ana").locator(".dot").evaluate(CSS, "background-color") == rgb(PINK), f"{tag}: De quem é, a Ana em rosa")
+        owner.filter(has_text="Beto").click()
         pg.wait_for_timeout(200)
         b_on = sheet.locator(".owner-pick .pick.on", has_text="Beto")
-        check(b_on.evaluate(CSS, "background-color") == tinto(MENTA, dark) and b_on.evaluate(CSS, "border-top-color") == rgb(MENTA), f"{tag}: o Beto marcado, tingido de menta")
-        r = a.evaluate(REGUA, [".sheet .owner-pick .pick.list:not(.on)", ".sheet .owner-pick .pick:not(.list):not(.on)"])
+        check(b_on.evaluate(CSS, "background-color") == tinted(MINT, dark) and b_on.evaluate(CSS, "border-top-color") == rgb(MINT), f"{tag}: o Beto marcado, tingido de menta")
+        r = a.evaluate(RULER, [".sheet .owner-pick .pick.list:not(.on)", ".sheet .owner-pick .pick:not(.list):not(.on)"])
         check(r == [], f"{tag}: régua, a pessoa com cor contra o Todos: {r}")
-        depois = (btn.evaluate(CSS, "background-color"), sheet.evaluate(CSS, "background-color"))
-        check(antes == depois, f"{tag}: a janela e o botão principal na cor do app ({depois})")
+        after = (btn.evaluate(CSS, "background-color"), sheet.evaluate(CSS, "background-color"))
+        check(before == after, f"{tag}: a janela e o botão principal na cor do app ({after})")
         sheet.screenshot(path=str(SHOTS / f"cores-{scheme}-{w}-bloco.png"))
         btn.click()
         pg.wait_for_timeout(600)
@@ -109,16 +109,16 @@ with sync_playwright() as p:
         pg.wait_for_timeout(300)
         a.locator(".agrupar-seg:not(.ver-seg) button", has_text="Cômodo").click()
         pg.wait_for_timeout(400)
-        t_coz = a.locator(".shelf-grp[data-grupo='comodo:cozinha'] > .grp-h .tile")
-        check(t_coz.count() == 1 and t_coz.evaluate(CSS, "background-color") == tinto(LARANJA, dark), f"{tag}: o grupo da Cozinha com o ícone em laranja")
-        sem = a.locator(".shelf-grp[data-grupo='comodo:-'] > .grp-h .tile")
-        check(sem.count() == 0 or sem.evaluate(CSS, "background-color") != tinto(LARANJA, dark), f"{tag}: Sem cômodo na cor do app")
+        t_kitchen = a.locator(".shelf-grp[data-grupo='comodo:cozinha'] > .grp-h .tile")
+        check(t_kitchen.count() == 1 and t_kitchen.evaluate(CSS, "background-color") == tinted(ORANGE, dark), f"{tag}: o grupo da Cozinha com o ícone em laranja")
+        without = a.locator(".shelf-grp[data-grupo='comodo:-'] > .grp-h .tile")
+        check(without.count() == 0 or without.evaluate(CSS, "background-color") != tinted(ORANGE, dark), f"{tag}: Sem cômodo na cor do app")
         a.locator(".page").first.screenshot(path=str(SHOTS / f"cores-{scheme}-{w}-comodos.png"))
         a.locator(".agrupar-seg:not(.ver-seg) button", has_text="De quem").click()
         pg.wait_for_timeout(400)
         t_beto = a.locator(".shelf-grp[data-grupo='quem:Beto'] > .grp-h .tile")
-        check(t_beto.count() == 1 and t_beto.evaluate(CSS, "background-color") == tinto(MENTA, dark), f"{tag}: o grupo do Beto com o ícone em menta")
-        check(a.evaluate("(el) => getComputedStyle(el).getPropertyValue('--rv-accent')") == acento, f"{tag}: o tema do app igual ({acento.strip()})")
+        check(t_beto.count() == 1 and t_beto.evaluate(CSS, "background-color") == tinted(MINT, dark), f"{tag}: o grupo do Beto com o ícone em menta")
+        check(a.evaluate("(el) => getComputedStyle(el).getPropertyValue('--rv-accent')") == accent_mark, f"{tag}: o tema do app igual ({accent_mark.strip()})")
         check(not errs, f"{tag}: sem erros na página {errs[:2]}")
         ctx.close()
     b.close()

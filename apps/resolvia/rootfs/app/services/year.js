@@ -3,45 +3,45 @@
 // mais: [frase]}.
 import { ymd } from "../data/history.js";
 
-const vezes = (n) => `${n} ${n === 1 ? "vez" : "vezes"}`;
-const tarefas = (n) => `${n} ${n === 1 ? "tarefa" : "tarefas"}`;
+const times = (n) => `${n} ${n === 1 ? "vez" : "vezes"}`;
+const tasks = (n) => `${n} ${n === 1 ? "tarefa" : "tarefas"}`;
 /** O maior de um Map {chave: n}; no empate, o primeiro pela ordem do alfabeto. */
-const maior = (m) => [...m].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]), "pt-BR"))[0] || null;
-const mais1 = (m, k) => m.set(k, (m.get(k) || 0) + 1);
+const larger = (m) => [...m].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]), "pt-BR"))[0] || null;
+const more1 = (m, k) => m.set(k, (m.get(k) || 0) + 1);
 
 /** hist: {inicio, feitas}; ids: as listas que aparecem; nomes: {todo.x: "Casa"}. */
-export function anoDaCasa({ hist, ids = [], nomes = {}, ano, now = Date.now() }) {
+export function homeYear({ hist, ids = [], nomes: names = {}, ano: year, now = Date.now() }) {
   const so = new Set(ids);
-  const hoje = ymd(now);
-  const de = `${ano}-01-01`;
-  const inicio = (hist && hist.inicio) || hoje;
-  const meses = {};
-  const pessoas = new Map();
-  const listas = new Map();
-  const repetidas = new Map();
+  const today = ymd(now);
+  const src = `${year}-01-01`;
+  const start = (hist && hist.inicio) || today;
+  const months = {};
+  const peopleList = new Map();
+  const allLists = new Map();
+  const repeated = new Map();
   let n = 0;
   for (const e of (hist && hist.feitas) || []) {
-    const dia = ymd(e.em);
-    if (!so.has(e.l) || dia.slice(0, 4) !== String(ano)) continue;
+    const day = ymd(e.em);
+    if (!so.has(e.l) || day.slice(0, 4) !== String(year)) continue;
     n++;
-    meses[dia.slice(0, 7)] = (meses[dia.slice(0, 7)] || 0) + 1;
-    if (e.q) mais1(pessoas, e.q);
-    mais1(listas, e.l);
-    if (e.r && e.n) mais1(repetidas, e.n);
+    months[day.slice(0, 7)] = (months[day.slice(0, 7)] || 0) + 1;
+    if (e.q) more1(peopleList, e.q);
+    more1(allLists, e.l);
+    if (e.r && e.n) more1(repeated, e.n);
   }
-  const mais = [];
-  const lista = listas.size > 1 ? maior(listas) : null;
-  if (lista && nomes[lista[0]]) mais.push(`A lista que mais andou foi ${nomes[lista[0]]}, com ${tarefas(lista[1])}.`);
-  const volta = maior(repetidas);
-  if (volta && volta[1] > 1) mais.push(`A que mais voltou foi ${volta[0]}: ${vezes(volta[1])}.`);
+  const more = [];
+  const itemList = allLists.size > 1 ? larger(allLists) : null;
+  if (itemList && names[itemList[0]]) more.push(`A lista que mais andou foi ${names[itemList[0]]}, com ${tasks(itemList[1])}.`);
+  const back = larger(repeated);
+  if (back && back[1] > 1) more.push(`A que mais voltou foi ${back[0]}: ${times(back[1])}.`);
   return {
     app: "resolvia",
-    ano,
-    desde: inicio > de ? inicio : de,
-    ate: hoje.slice(0, 4) === String(ano) ? hoje : `${ano}-12-31`,
+    ano: year,
+    desde: start > src ? start : src,
+    ate: today.slice(0, 4) === String(year) ? today : `${year}-12-31`,
     feito: { n, um: "tarefa feita", muitos: "tarefas feitas" },
-    pessoas: Object.fromEntries(pessoas),
-    meses,
-    mais,
+    pessoas: Object.fromEntries(peopleList),
+    meses: months,
+    mais: more,
   };
 }

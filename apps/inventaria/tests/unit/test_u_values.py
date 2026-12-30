@@ -9,16 +9,16 @@ import unittest.mock as mock
 from _boot import UnitBase, server as S
 
 
-class Relogio(datetime):
+class Clock(datetime):
     """Relógio parado em 07/03/2026 09:05:03,123456 (hora local), para conferir os formatos de data."""
 
     @classmethod
     def now(cls, tz=None):
-        fixo = datetime(2026, 3, 7, 9, 5, 3, 123456)
-        return fixo if tz is None else fixo.astimezone(tz)
+        recurring = datetime(2026, 3, 7, 9, 5, 3, 123456)
+        return recurring if tz is None else recurring.astimezone(tz)
 
 
-class ValorFormatos(UnitBase):
+class ValueFormats(UnitBase):
     def test_espaco_nao_separavel_entre_os_milhares(self):
         self.assertEqual(S.parse_value("1 200,50"), 1200.5, "o espaço que o Excel e o celular põem entre os milhares")
 
@@ -55,7 +55,7 @@ class ValorFormatos(UnitBase):
         self.assertIsInstance(v, int)
 
 
-class ValorArredondamento(UnitBase):
+class ValueRounding(UnitBase):
     def test_arredonda_para_centavos(self):
         self.assertEqual(S.parse_value(0.126), 0.13)
 
@@ -78,7 +78,7 @@ class ValorArredondamento(UnitBase):
         self.assertIsInstance(v, float)
 
 
-class ValorLimites(UnitBase):
+class ValueLimits(UnitBase):
     def test_um_bilhao_e_aceito(self):
         self.assertEqual(S.parse_value(1_000_000_000), 1_000_000_000)
 
@@ -92,9 +92,9 @@ class ValorLimites(UnitBase):
         self.assertApiError(400, S.parse_value, "-5", msg_part="fora do intervalo")
 
     def test_infinito_recusado(self):
-        for ruim in (float("inf"), "inf", "Infinity"):
-            with self.subTest(ruim=ruim):
-                self.assertApiError(400, S.parse_value, ruim)
+        for bad in (float("inf"), "inf", "Infinity"):
+            with self.subTest(ruim=bad):
+                self.assertApiError(400, S.parse_value, bad)
 
     def test_texto_diz_como_escrever(self):
         self.assertApiError(400, S.parse_value, "caro", msg_part="1.200,50")
@@ -103,7 +103,7 @@ class ValorLimites(UnitBase):
         self.assertApiError(400, S.parse_value, 10 ** 400, msg_part="fora do intervalo")
 
 
-class Texto(UnitBase):
+class Text(UnitBase):
     def test_quebra_de_linha_do_meio_fica(self):
         self.assertEqual(S.text("linha 1\nlinha 2", 100, "detalhes"), "linha 1\nlinha 2")
 
@@ -172,18 +172,18 @@ class Fold(UnitBase):
         self.assertEqual(S.fold("Nº 1"), "no 1")
 
 
-class Datas(UnitBase):
+class Dates(UnitBase):
     ISO = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$")
 
     def test_now_iso_tem_fuso_e_segundos(self):
         self.assertRegex(S.now_iso(), self.ISO)
 
     def test_now_iso_e_agora(self):
-        quando = datetime.fromisoformat(S.now_iso())
-        self.assertLess(abs(quando - datetime.now().astimezone()), timedelta(seconds=5))
+        when = datetime.fromisoformat(S.now_iso())
+        self.assertLess(abs(when - datetime.now().astimezone()), timedelta(seconds=5))
 
     def test_now_iso_sem_microssegundos(self):
-        with mock.patch.object(S, "datetime", Relogio):
+        with mock.patch.object(S, "datetime", Clock):
             v = S.now_iso()
         self.assertTrue(v.startswith("2026-03-07T09:05:03"), v)
         self.assertNotIn(".123456", v)
@@ -192,7 +192,7 @@ class Datas(UnitBase):
         self.assertRegex(S.stamp(), r"^\d{4}-\d{2}-\d{2}-\d{4}$")
 
     def test_stamp_com_zeros_a_esquerda(self):
-        with mock.patch.object(S, "datetime", Relogio):
+        with mock.patch.object(S, "datetime", Clock):
             self.assertEqual(S.stamp(), "2026-03-07-0905")
 
 

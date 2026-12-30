@@ -1,5 +1,21 @@
 # Mudanças
 
+## 1.249.6
+
+- **Índices, câmbio, bancos e feriados**: se o Banco Central ou a BrasilAPI mudarem de endereço, o GerencIA segue sem esperar uma versão nova.
+- **IA**: quando a IA do Home Assistant demora demais, o aviso diz que ela não respondeu. Antes, dizia que ela tinha recusado o pedido.
+- **Ler um PDF com o Home Assistant parado**: o aviso diz que ele não respondeu, sem pedir um print da fatura, que não adiantava.
+- **Desfazer uma importação**: a cópia feita antes de importar ou restaurar fica guardada, mesmo que o aparelho já tenha estado com a hora adiantada.
+
+## 1.249.5
+
+- **Textos**: muitas frases ficaram mais curtas e dizem o que fazer. O cartão **Cotas das integrações** agora se chama **Limites das integrações**, e **Baixar banco** virou **Baixar banco de dados**.
+- **Lançamentos**: o botão que salva e já abre outro se chama **Adicionar e abrir outro**, como nas outras janelas.
+
+## 1.249.4
+
+- **Por dentro**: os nomes do código passaram para o inglês. Nada muda na tela nem no que está guardado.
+
 ## 1.249.3
 
 - **Telas**: os cartões que aparecem em mais de um módulo, como **IA**, **Falar** e **Exportar**, ficaram com a mesma letra, os mesmos campos e a mesma cor de fundo nos oito.

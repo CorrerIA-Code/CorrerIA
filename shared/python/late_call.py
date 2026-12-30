@@ -3,8 +3,8 @@ círculo) e para o teste que troca a função depois."""
 import sys
 
 
-def depois(modulo, nome):
+def after(module, name):
     """modulo: o módulo, ou o nome dele (__name__, para uma função que vem mais abaixo no mesmo arquivo)."""
-    def chamar(*args, **opcoes):
-        return getattr(sys.modules[modulo] if isinstance(modulo, str) else modulo, nome)(*args, **opcoes)
-    return chamar
+    def call_fn(*args, **options):
+        return getattr(sys.modules[module] if isinstance(module, str) else module, name)(*args, **options)
+    return call_fn

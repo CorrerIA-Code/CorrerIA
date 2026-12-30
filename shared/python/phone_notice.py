@@ -8,8 +8,8 @@ import socket
 import time
 import unicodedata
 
-PESSOA_RE = re.compile(r"^person\.[a-z0-9_]+$")
-CELULAR_RE = re.compile(r"^mobile_app_[a-z0-9_]+$")
+PERSON_RE = re.compile(r"^person\.[a-z0-9_]+$")
+PHONE_RE = re.compile(r"^mobile_app_[a-z0-9_]+$")
 CACHE_S = 60
 
 
@@ -20,124 +20,124 @@ def slug(s):
     return re.sub(r"[^a-z0-9]+", "_", s).strip("_")
 
 
-def aparelhos(entidades, dispositivos):
+def devices(entities, device_list):
     """O aparelho de cada rastreador, pelos registros: {entity_id: {"nome", "app"} ou None}. app: é um aparelho com
     o app Home Assistant. Sem os registros (None), devolve None."""
-    if not isinstance(entidades, dict) or not isinstance(entidades.get("entities"), list) or not isinstance(dispositivos, list):
+    if not isinstance(entities, dict) or not isinstance(entities.get("entities"), list) or not isinstance(device_list, list):
         return None
-    por_id = {x.get("id"): x for x in dispositivos if isinstance(x, dict)}
+    by_id = {x.get("id"): x for x in device_list if isinstance(x, dict)}
     out = {}
-    for e in entidades["entities"]:
+    for e in entities["entities"]:
         ei = str((e or {}).get("ei") or "")
         if not ei.startswith("device_tracker."):
             continue
-        dv = por_id.get(e.get("di")) if e.get("di") else None
+        dv = by_id.get(e.get("di")) if e.get("di") else None
         out[ei] = {"nome": dv.get("name") or "", "app": any(isinstance(i, list) and i[:1] == ["mobile_app"] for i in dv.get("identifiers") or [])} if dv else None
     return out
 
 
-def celulares(rastreadores, servicos, aparelhos_=None):
+def phones(trackers, service_list, devices_=None):
     """Os serviços de aviso (mobile_app_*, os que existem em notify) destes rastreadores: pelo nome do aparelho do app
     Home Assistant; um rastreador de outro tipo (o roteador, uma câmera) não é celular. Sem os aparelhos, ou um
     rastreador fora deles, pelo id do rastreador (device_tracker.celular_da_ana -> mobile_app_celular_da_ana)."""
     out = []
-    for t in rastreadores if isinstance(rastreadores, list) else []:
+    for t in trackers if isinstance(trackers, list) else []:
         t = str(t)
-        pelo_id = "mobile_app_" + re.sub(r"^device_tracker\.", "", t)
-        cands = [pelo_id]
+        by_the_id = "mobile_app_" + re.sub(r"^device_tracker\.", "", t)
+        cands = [by_the_id]
         # O site do CorrerIA põe os navegadores dele entre os rastreadores, e o Home Assistant não os conhece
-        if aparelhos_ is not None and t in aparelhos_ and not t.startswith("device_tracker.site_"):
-            a = aparelhos_[t]
-            cands = ["mobile_app_" + slug(a["nome"]), pelo_id] if a and a["app"] else []
-        alvo = next((c for c in cands if c in servicos), None)
-        if alvo and alvo not in out:
-            out.append(alvo)
+        if devices_ is not None and t in devices_ and not t.startswith("device_tracker.site_"):
+            a = devices_[t]
+            cands = ["mobile_app_" + slug(a["nome"]), by_the_id] if a and a["app"] else []
+        target = next((c for c in cands if c in service_list), None)
+        if target and target not in out:
+            out.append(target)
     return out
 
 
-def linhas(itens, n=5):
+def rows(items, n=5):
     """Os itens do aviso, um por linha (até n), e quantos ficaram de fora."""
-    return "\n".join([f"• {x}" for x in itens[:n]] + ([f"e mais {len(itens) - n}"] if len(itens) > n else []))
+    return "\n".join([f"• {x}" for x in items[:n]] + ([f"e mais {len(items) - n}"] if len(items) > n else []))
 
 
-def lista(itens, um, varios, n=5):
+def item_list(items, one, several, n=5):
     """{title, message} de um aviso com uma linha por item; varios leva o {n}."""
-    return {"title": um if len(itens) == 1 else varios.format(n=len(itens)), "message": linhas(itens, n)}
+    return {"title": one if len(items) == 1 else several.format(n=len(items)), "message": rows(items, n)}
 
 
-def endereco_app(slug_app, variavel, host=None):
+def app_address(slug_app, variable, host=None):
     """O endereço do app no Home Assistant, para o toque no aviso abrir o app e para o Atalho no celular: /app/<slug>, pelo nome do
     contêiner, que troca os _ por - (a1b2c3d4-gerencia -> /app/a1b2c3d4_gerencia). Fora do Home Assistant, None. A variável de
     ambiente troca o nome do contêiner nos testes."""
-    host = host if host is not None else (os.environ.get(variavel) or socket.gethostname())
+    host = host if host is not None else (os.environ.get(variable) or socket.gethostname())
     return "/app/" + host.replace("-", "_") if re.fullmatch("[a-z0-9]+-" + slug_app, host or "") else None
 
 
-def titulo_do_app(app, titulo):
+def app_title(app, title):
     """O título do aviso com o nome do app na frente (uma vez só)."""
-    t = str(titulo or "").strip()
+    t = str(title or "").strip()
     return t if t.startswith(app + " · ") else f"{app} · {t}" if t else app
 
 
-def corpo(app, icone, titulo, mensagem, tag, url=None, grupo="", canal=""):
+def body(app, icon_name, title, message, tag, url=None, group="", channel=""):
     """O que vai para notify.mobile_app_*: o título com o nome do app (no celular, todos chegam como Home Assistant), o ícone dele e a
     tela que o toque abre. grupo e canal separam os avisos no Android."""
-    return {"title": titulo_do_app(app, titulo), "message": mensagem,
-            "data": {"tag": tag, "group": grupo, "channel": canal, "notification_icon": icone, **({"url": url, "clickAction": url} if url else {})}}
+    return {"title": app_title(app, title), "message": message,
+            "data": {"tag": tag, "group": group, "channel": channel, "notification_icon": icon_name, **({"url": url, "clickAction": url} if url else {})}}
 
 
-def dos_estados(estados, servicos_ha, aparelhos_):
-    """[{"id": "person.ana", "nome", "user_id", "celulares": [...]}], pelo nome. estados: /states; servicos_ha: /services; aparelhos_: o aparelho de
+def of_states(states, ha_services, devices_):
+    """[{"id": "person.ana", "nome", "user_id", "celulares": [...]}], pelo nome. estados: /states; ha_services: /services; devices_: o aparelho de
     cada rastreador (aparelhos), None sem os registros."""
-    servicos = {k for dom in servicos_ha or [] if isinstance(dom, dict) and dom.get("domain") == "notify" for k in dom.get("services") or {} if CELULAR_RE.match(k)}
+    service_list = {k for dom in ha_services or [] if isinstance(dom, dict) and dom.get("domain") == "notify" for k in dom.get("services") or {} if PHONE_RE.match(k)}
     out = []
-    for st in estados if isinstance(estados, list) else []:
+    for st in states if isinstance(states, list) else []:
         ei = str((st or {}).get("entity_id") or "")
-        if PESSOA_RE.match(ei):
+        if PERSON_RE.match(ei):
             a = st.get("attributes") or {}
             out.append({"id": ei, "nome": str(a.get("friendly_name") or ei[7:]), "user_id": str(a.get("user_id") or ""),
-                        "celulares": celulares(a.get("device_trackers"), servicos, aparelhos_)})
+                        "celulares": phones(a.get("device_trackers"), service_list, devices_)})
     return sorted(out, key=lambda p: slug(p["nome"]))
 
 
-class Avisos:
+class Notices:
     """As pessoas da casa e os celulares delas, e o envio do aviso. rest(metodo, caminho, corpo) fala com a API REST do Home Assistant;
     ws(comando) faz uma pergunta à API WebSocket (os registros de entidades e aparelhos); simulado (fora dele): as pessoas de exemplo, e
     o aviso fica em enviados, sem sair."""
-    APP = ICONE = SLUG = VARIAVEL = GRUPO = CANAL = ""  # cada app põe os dele
+    APP = ICON_DEFAULT = SLUG = VARIABLE = GROUP = CHANNEL = ""  # cada app põe os dele
 
-    def __init__(self, rest, ws, log, simulado=None):
-        self.rest, self.ws, self.log, self.simulado = rest, ws, log, simulado
+    def __init__(self, rest, ws, log, mocked=None):
+        self.rest, self.ws, self.log, self.mocked = rest, ws, log, mocked
         self.cache = None  # (quando, pessoas)
-        self.enviados = []  # os do simulado: [(celular, título, mensagem, dados)]
+        self.sent = []  # os do simulado: [(celular, título, mensagem, dados)]
 
-    def pessoas(self, forcar=False):
-        if self.simulado:
-            return [dict(p) for p in self.simulado]
-        if not forcar and self.cache and time.time() - self.cache[0] < CACHE_S:
+    def people_list(self, force=False):
+        if self.mocked:
+            return [dict(p) for p in self.mocked]
+        if not force and self.cache and time.time() - self.cache[0] < CACHE_S:
             return self.cache[1]
-        estados, servicos, ap = self.rest("GET", "/states"), self.rest("GET", "/services"), None
+        states, service_list, ap = self.rest("GET", "/states"), self.rest("GET", "/services"), None
         try:
-            ap = aparelhos(self.ws({"type": "config/entity_registry/list_for_display"}), self.ws({"type": "config/device_registry/list"}))
+            ap = devices(self.ws({"type": "config/entity_registry/list_for_display"}), self.ws({"type": "config/device_registry/list"}))
         except Exception as e:  # noqa: BLE001  (sem os registros: pelo id do rastreador)
             self.log(f"Avisos: sem os registros do Home Assistant: {e}")
-        self.cache = (time.time(), dos_estados(estados, servicos, ap))
+        self.cache = (time.time(), of_states(states, service_list, ap))
         return self.cache[1]
 
-    def enviar(self, alvos, texto, tag, *, grupo="", canal="", caminho=""):
+    def submit(self, targets, text, tag, *, group="", channel="", full_path=""):
         """Manda o aviso ({title, message}) para estes celulares; devolve quantos o Home Assistant aceitou. caminho: a tela que o toque
         abre (/mais/lojas), que a tela recebe do Home Assistant."""
-        url, canal = endereco_app(self.SLUG, self.VARIAVEL), canal or self.CANAL
-        c = corpo(self.APP, self.ICONE, texto["title"], texto["message"], tag, url and url + caminho, grupo or self.GRUPO, canal)
+        url, channel = app_address(self.SLUG, self.VARIABLE), channel or self.CHANNEL
+        c = body(self.APP, self.ICON_DEFAULT, text["title"], text["message"], tag, url and url + full_path, group or self.GROUP, channel)
         n = 0
-        for alvo in alvos:
+        for target in targets:
             try:
-                if self.simulado:
-                    self.enviados.append((alvo, c["title"], c["message"], c["data"]))
+                if self.mocked:
+                    self.sent.append((target, c["title"], c["message"], c["data"]))
                 else:
-                    self.rest("POST", f"/services/notify/{alvo}", c)
+                    self.rest("POST", f"/services/notify/{target}", c)
                 n += 1
-                self.log(f"Aviso ({canal}) para {alvo}")
+                self.log(f"Aviso ({channel}) para {target}")
             except Exception as e:  # noqa: BLE001 (um celular que falha não para os outros)
-                self.log(f"Aviso ({canal}) para {alvo}: {e}")
+                self.log(f"Aviso ({channel}) para {target}: {e}")
         return n

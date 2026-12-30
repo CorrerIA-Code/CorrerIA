@@ -14,76 +14,76 @@ import settings
 # ----------------------------------------------------------------
 # A resposta é montada pelo scam_signs.py, com os fatos conferidos daqui, e não pela IA: ela só lê o print e acha trechos. A mensagem suspeita é
 # dado: não vai para a IA da conversa, nem agora nem nas próximas perguntas (golpe.NA_HISTORIA)
-GOLPE_PEDE, GOLPE_FOTO, GOLPE_SEG = {}, {}, 600  # {chave: quando perguntou sem mandar a mensagem}; {chave: (quando, as fotos)}: só na memória
+SCAM_ASKS, SCAM_PHOTO, SCAM_SEC = {}, {}, 600  # {chave: quando perguntou sem mandar a mensagem}; {chave: (quando, as fotos)}: só na memória
 
 
-def sinais_de_golpe(texto, do_print=False):
+def scam_signals(text, do_print=False):
     """A resposta do scam_signs.py para uma mensagem. Sem a IA, ou se ela não responde, vão os fatos e os sinais achados daqui."""
-    achados = {}
-    if config.ler_config()["ia_on"]:
+    findings = {}
+    if config.load_config()["ia_on"]:
         try:
-            achados = scam_signs.confere(government_emails.ia_dos_emails(scam_signs.instrucoes(texto), scam_signs.ESTRUTURA, "golpe", "é golpe?"), texto)
-        except (ia.ErroIA, provider_apis.ErroProvedor, OSError, ValueError) as e:
+            findings = scam_signs.checks(government_emails.emails_ai(scam_signs.instructions(text), scam_signs.STRUCTURE, "golpe", "é golpe?"), text)
+        except (ia.AiError, provider_apis.ProviderError, OSError, ValueError) as e:
             settings.log("É golpe?: a IA não leu a mensagem:", e)
-    return scam_signs.conferir(texto, da_ia=achados, do_print=do_print, da_lista=context.SAFE_BROWSING.lines(texto))["texto"]
+    return scam_signs.check(text, from_ai=findings, do_print=do_print, of_list=context.SAFE_BROWSING.lines(text))["texto"]
 
 
-def e_golpe(chave, texto, fotos=(), antes="", encaminhada=False):
+def is_scam(key, text, photos=(), before="", forwarded=False):
     """A resposta do «É golpe?», ou None: a mensagem não é sobre isso e segue o caminho dela. fotos: as desta mensagem. antes: a última
     mensagem da pessoa, para o «é golpe?» que vem depois. encaminhada: a que a pessoa encaminhou no WhatsApp vale sem a pergunta, se há um sinal."""
-    agora = time.time()
-    for d in (GOLPE_PEDE, GOLPE_FOTO):
-        for k in [k for k, v in list(d.items()) if agora - (v[0] if isinstance(v, tuple) else v) > GOLPE_SEG]:
+    now = time.time()
+    for d in (SCAM_ASKS, SCAM_PHOTO):
+        for k in [k for k, v in list(d.items()) if now - (v[0] if isinstance(v, tuple) else v) > SCAM_SEC]:
             d.pop(k, None)
-    pediu = GOLPE_PEDE.pop(chave, None) is not None
-    fotos = [f for f in fotos if len(str(f.get("b64") or "")) < 8_000_000][:3]
-    if fotos:
-        while len(GOLPE_FOTO) >= 10:
-            GOLPE_FOTO.pop(next(iter(GOLPE_FOTO)))
-        GOLPE_FOTO[chave] = (agora, fotos)
-    pergunta, msg = scam_signs.separar(texto)
-    tem = scam_signs.tem_o_que_conferir(msg)
-    if fotos and (pergunta or pediu):
-        return _golpe_do_print(chave, fotos, msg if tem else "")
-    if pergunta == "forte" and (tem or len(msg) >= 40) or pergunta == "fraca" and tem or pediu and (tem or encaminhada or len(msg) >= 60):
-        return _golpe_do_texto(chave, msg)
-    if pergunta == "forte":
-        if chave in GOLPE_FOTO:
-            return _golpe_do_print(chave, GOLPE_FOTO[chave][1], "")
-        if antes != scam_signs.NA_HISTORIA and scam_signs.tem_o_que_conferir(antes):
-            return _golpe_do_texto(chave, antes)
-        GOLPE_PEDE[chave] = agora
-        return scam_signs.JA_DISSE if antes == scam_signs.NA_HISTORIA else scam_signs.PEDE
-    if tem:
-        GOLPE_FOTO.pop(chave, None)  # a próxima «é golpe?» é sobre esta mensagem, não sobre a foto de antes
-    if encaminhada and scam_signs.suspeita(msg):
-        return _golpe_do_texto(chave, msg)
+    asked = SCAM_ASKS.pop(key, None) is not None
+    photos = [f for f in photos if len(str(f.get("b64") or "")) < 8_000_000][:3]
+    if photos:
+        while len(SCAM_PHOTO) >= 10:
+            SCAM_PHOTO.pop(next(iter(SCAM_PHOTO)))
+        SCAM_PHOTO[key] = (now, photos)
+    question, msg = scam_signs.separate(text)
+    has = scam_signs.has_something_to_check(msg)
+    if photos and (question or asked):
+        return _screenshot_scam(key, photos, msg if has else "")
+    if question == "forte" and (has or len(msg) >= 40) or question == "fraca" and has or asked and (has or forwarded or len(msg) >= 60):
+        return _text_scam(key, msg)
+    if question == "forte":
+        if key in SCAM_PHOTO:
+            return _screenshot_scam(key, SCAM_PHOTO[key][1], "")
+        if before != scam_signs.IN_STORY and scam_signs.has_something_to_check(before):
+            return _text_scam(key, before)
+        SCAM_ASKS[key] = now
+        return scam_signs.ALREADY_SAID if before == scam_signs.IN_STORY else scam_signs.ASKS
+    if has:
+        SCAM_PHOTO.pop(key, None)  # a próxima «é golpe?» é sobre esta mensagem, não sobre a foto de antes
+    if forwarded and scam_signs.suspicious(msg):
+        return _text_scam(key, msg)
     return None
 
 
-def _golpe_do_texto(chave, msg):
-    answer.PASSOS[chave] = "Conferindo a mensagem…"
-    return sinais_de_golpe(msg)
+def _text_scam(key, msg):
+    answer.STEPS[key] = "Conferindo a mensagem…"
+    return scam_signals(msg)
 
 
-def _golpe_do_print(chave, fotos, msg):
-    answer.PASSOS[chave] = "Lendo o print…"
-    GOLPE_FOTO.pop(chave, None)
+def _screenshot_scam(key, photos, msg):
+    answer.STEPS[key] = "Lendo o print…"
+    SCAM_PHOTO.pop(key, None)
     try:
-        lido = home_ai.ler_arquivo_ia(list(fotos), scam_signs.LER_PRINT)
-    except (ia.ErroIA, provider_apis.ErroProvedor) as e:
-        GOLPE_PEDE[chave] = time.time()  # o texto que vier depois é o da mensagem
+        read_data = home_ai.read_ai_file(list(photos), scam_signs.READ_PRINT)
+    except (ia.AiError, provider_apis.ProviderError) as e:
+        SCAM_ASKS[key] = time.time()  # o texto que vier depois é o da mensagem
         return f"Não consegui ler o print. {e} Cole o texto da mensagem aqui."
-    if len(lido) < 8 or re.match(r"sem texto\b", house_assist.dobrar(lido)):
-        GOLPE_PEDE[chave] = time.time()
+    if len(read_data) < 8 or re.match(r"sem texto\b", house_assist.fold(read_data)):
+        SCAM_ASKS[key] = time.time()
         return "Não achei texto no print. Cole a mensagem aqui."
-    answer.PASSOS[chave] = "Conferindo a mensagem…"
-    return sinais_de_golpe(f"{msg}\n{lido}".strip(), do_print=True)
+    answer.STEPS[key] = "Conferindo a mensagem…"
+    return scam_signals(f"{msg}\n{read_data}".strip(), do_print=True)
 
 
-def texto_e_golpe(args):
+def is_scam_text(args):
     """A correria_e_golpe: a mesma resposta, para a IA contar."""
     msg = str(args.get("mensagem") or "").strip()
     if not msg:
         raise ValueError("mensagem: o texto da mensagem suspeita, como chegou.")
-    return f"{sinais_de_golpe(msg)}\n\n({scam_signs.PARA_IA})"
+    return f"{scam_signals(msg)}\n\n({scam_signs.FOR_AI})"

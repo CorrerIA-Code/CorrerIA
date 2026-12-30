@@ -146,7 +146,7 @@ describe("photos: sending (the browser parts imitated)", () => {
       assert.equal(sent.length, 2, "the picture and the PDF");
       assert.equal(sent[1], pdf);
       assert.deepEqual([p._form.photos, p._form.photosBusy], [[A, A], 0]);
-      assert.deepEqual([p._anexo(A).nome, p._anexo(A).tipo, p._anexo(A).tam], ["conta-de-luz.pdf", "PDF", 2048]);
+      assert.deepEqual([p._attachment(A).nome, p._attachment(A).tipo, p._attachment(A).tam], ["conta-de-luz.pdf", "PDF", 2048]);
       // more than fit: the first ones, and it says so
       p._form = { photos: Array.from({ length: MAX_PHOTOS - 1 }, (_, i) => `${String(i).repeat(16)}.jpg`) };
       p.hass.resolvia.uploadPhoto = async () => B;

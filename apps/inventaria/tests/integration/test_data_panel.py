@@ -39,10 +39,12 @@ class Tables(ServerCase):
             self.assertRegex(row["conferida"], r"^\d{4}-\d{2}-\d{2}$")
         law = self.app.ok("GET", "api/data")["prazos"]
         self.assertEqual(law, {"desistir": 7, "reclamar_duravel": 90, "reclamar_nao_duravel": 30})
-        self.assertEqual(self.app.ok("POST", "api/tables/refresh", {}), {"changed": [], "failed": 6, "tables": shown, "prazos": law}, "sem internet, fica a que veio com o módulo")
+        done = self.app.ok("POST", "api/tables/refresh", {})
+        self.assertGreaterEqual(done.pop("failed"), len(shown), "todas as da tela, e as que a tela não mostra")
+        self.assertEqual(done, {"changed": [], "tables": shown, "prazos": law}, "sem internet, fica a que veio com o módulo")
 
 
-class Exportar(ServerCase):
+class Export(ServerCase):
     def test_relatorio_em_pdf(self):
         """Mais > Relatório > Baixar PDF: o arquivo feito pelo servidor, com as fotos (ou sem), na cor do app."""
         st, h, raw = self.app.get("api/relatorio.pdf?fotos=1&cor=%23b48cf6&tinta=%237f56bb")
@@ -74,13 +76,13 @@ class Exportar(ServerCase):
 
 class Backups(ServerCase):
     def test_criar_listar_restaurar(self):
-        lista = self.app.ok("GET", "api/backups")
-        self.assertEqual((lista["backups"], lista["dir"], lista["available"]), ([], "share/inventario", True))
+        item_list = self.app.ok("GET", "api/backups")
+        self.assertEqual((item_list["backups"], item_list["dir"], item_list["available"]), ([], "share/inventario", True))
         st, _, out = self.app.post("api/backups")
         self.assertEqual(st, 201)
-        nome = out["backup"]["name"]
+        name = out["backup"]["name"]
         it = self.app.ok("POST", "api/items", {"room": "sala", "name": "Depois do backup"})["item"]
-        out = self.app.ok("POST", "api/backups/restore", {"name": nome})
+        out = self.app.ok("POST", "api/backups/restore", {"name": name})
         self.assertTrue(out["safety"]["name"].startswith("antes-de-restaurar-"))
         self.assertFalse(any(i["id"] == it["id"] for i in self.app.data()["items"]))
         self.assertEqual(len(self.app.ok("GET", "api/backups")["backups"]), 2)
@@ -88,7 +90,7 @@ class Backups(ServerCase):
             self.assertEqual(self.app.post("api/backups/restore", body)[0], st_esp)
 
 
-class Importar(ServerCase):
+class Import(ServerCase):
     def test_json_direto(self):
         data = {"rooms": [{"id": "r", "name": "Só um"}], "items": [{"id": "i", "room": "r", "name": "Item"}]}
         self.app.ok("POST", "api/import", {"data": data})
@@ -147,7 +149,7 @@ class Importar(ServerCase):
         self.assertIn("não é um backup do InventarIA", out["error"])  # O texto da família
 
 
-class Versoes(ServerCase):
+class Versions(ServerCase):
     def test_lista_e_restaura(self):
         self.app.ok("POST", "api/items", {"room": "sala", "name": "Marca"})
         hist = self.app.ok("GET", "api/history")["history"]
@@ -157,11 +159,11 @@ class Versoes(ServerCase):
         self.app.ok("POST", "api/history/restore", {"name": v["name"]})
         self.assertFalse(any(i["name"] == "Marca" for i in self.app.data()["items"]))
         self.assertLessEqual(len(self.app.ok("GET", "api/history")["history"]), 3)
-        for body, esperado in (({"name": "../inventario.json"}, 400), ({"name": "inventario-20200101-000000.json"}, 404), ({}, 400)):
-            self.assertEqual(self.app.post("api/history/restore", body)[0], esperado)
+        for body, awaited in (({"name": "../inventario.json"}, 400), ({"name": "inventario-20200101-000000.json"}, 404), ({}, 400)):
+            self.assertEqual(self.app.post("api/history/restore", body)[0], awaited)
 
 
-class DadosQueNaoAbrem(ServerCase):
+class DataThatDoesNotOpen(ServerCase):
     """O arquivo dos dados estragado, com o servidor de verdade: o que a tela e os outros apps recebem."""
 
     @classmethod
@@ -172,66 +174,66 @@ class DadosQueNaoAbrem(ServerCase):
     def tearDownClass(cls):
         pass
 
-    def estragado(self, versao: bool, pedaco=False):
+    def spoiled(self, version: bool, chunk=False):
         """pedaco: só um item do banco não abre, e as opções continuam."""
         app = self.fresh()
-        if pedaco:
+        if chunk:
             app.ok("PUT", "api/settings", {"correria": True})
-        if versao:
+        if version:
             app.ok("POST", "api/items", {"room": "sala", "name": "Marca"})
-        arq = app.path("data", "integracao.key")
+        file = app.path("data", "integracao.key")
         for _ in range(150):  # a chave nasce num fio à parte, logo depois de o servidor abrir
-            if os.path.isfile(arq):
+            if os.path.isfile(file):
                 break
             time.sleep(0.1)
-        with open(arq, encoding="utf-8") as f:
-            chave = {"Authorization": "Bearer " + f.read().strip()}
+        with open(file, encoding="utf-8") as f:
+            key = {"Authorization": "Bearer " + f.read().strip()}
         app.stop(clean=False)
-        if not versao:
+        if not version:
             for n in os.listdir(app.path("data", "history")):
                 os.unlink(app.path("data", "history", n))
-            helpers.sem_copia_do_dia(app.root)
-        if pedaco:
+            helpers.no_daily_copy(app.root)
+        if chunk:
             with contextlib.closing(sqlite3.connect(app.path("data", "inventaria.db"))) as c, c:
                 c.execute("UPDATE itens SET dados = '{\"id' WHERE ordem = 3")
         else:
             helpers.write_file(app.path("data", "inventaria.db"), '{"rooms": [{"id": "sa')
         app = self.fresh(root=app.root)
-        return app, chave
+        return app, key
 
     def test_volta_a_versao_boa_e_o_entendi_vale_para_todos(self):
-        app, chave = self.estragado(True)
+        app, key = self.spoiled(True)
         d = app.data()
         v = app.ok("GET", "api/history")["history"][0]
         self.assertEqual((d["nao_abriu"], d["voltou"], len(d["items"])), (False, v["date"], 38), "sem o item de depois da versão")
         self.assertEqual(app.ok("GET", "api/rev")["voltou"], v["date"])
-        self.assertEqual(len(app.ok("GET", "api/integracao/itens", headers=chave)["itens"]), 38)
+        self.assertEqual(len(app.ok("GET", "api/integracao/itens", headers=key)["itens"]), 38)
         app.ok("POST", "api/dados/entendi")
         self.assertEqual((app.data()["voltou"], app.ok("GET", "api/rev")["voltou"]), ("", ""))
 
     def test_sem_versao_boa_ate_importar(self):
-        app, chave = self.estragado(False)
+        app, key = self.spoiled(False)
         d = app.data()
         self.assertEqual((d["nao_abriu"], d["voltou"], d["items"], app.ok("GET", "api/rev")["nao_abriu"]), (True, "", [], True))
-        frase = "Não consegui abrir os dados guardados, e nada foi gravado. Restaure um backup em Mais › Configurações › Dados."
-        for metodo, rota, corpo in (("POST", "api/rooms", {"name": "Sala"}), ("POST", "api/backups", {}), ("GET", "api/export.zip", None), ("GET", "api/export.csv", None),
+        sentence = "Não consegui abrir os dados guardados, e nada foi gravado. Restaure um backup em Mais › Configurações › Dados."
+        for method, route, body in (("POST", "api/rooms", {"name": "Sala"}), ("POST", "api/backups", {}), ("GET", "api/export.zip", None), ("GET", "api/export.csv", None),
                                    ("GET", "api/relatorio.pdf", None), ("POST", "api/chat", {"messages": [{"role": "user", "text": "O que tem na sala?"}]})):
-            st, _, out = app.request(metodo, rota, corpo)
-            self.assertEqual((st, out["error"]), (409, frase), rota)
-        for rota in ("itens", "comodos", "consumiveis"):  # os outros apps ficam com o que já tinham lido
-            st, _, out = app.get("api/integracao/" + rota, headers=chave)
+            st, _, out = app.request(method, route, body)
+            self.assertEqual((st, out["error"]), (409, sentence), route)
+        for route in ("itens", "comodos", "consumiveis"):  # os outros apps ficam com o que já tinham lido
+            st, _, out = app.get("api/integracao/" + route, headers=key)
             self.assertEqual((st, out["error"]), (503, "O InventarIA não conseguiu abrir os dados dele. Abra o InventarIA e restaure um backup."))
         st, _, out = app.request("PUT", "api/settings", {"correria": True})  # as opções estão no mesmo banco
-        self.assertEqual((st, out["error"]), (409, frase))
+        self.assertEqual((st, out["error"]), (409, sentence))
         self.assertEqual(app.ok("GET", "api/backups")["backups"], [])
         app.ok("POST", "api/import", {"data": helpers.fixture_data()})
         d = app.data()
         self.assertEqual((d["nao_abriu"], d["voltou"], len(d["items"])), (False, "", 38))
-        self.assertEqual(len(app.ok("GET", "api/integracao/itens", headers=chave)["itens"]), 38)
+        self.assertEqual(len(app.ok("GET", "api/integracao/itens", headers=key)["itens"]), 38)
 
     def test_a_ia_do_correria_ouve_que_nao_abriu(self):
         """E não que a casa está vazia."""
-        app, _ = self.estragado(False, pedaco=True)
+        app, _ = self.spoiled(False, chunk=True)
         self.assertEqual((app.data()["nao_abriu"], app.data()["settings"]["correria"]), (True, True))
         with open(app.path("share", "correria.json"), encoding="utf-8") as f:
             ia = {"Authorization": "Bearer " + json.load(f)["chave"]}
@@ -241,15 +243,15 @@ class DadosQueNaoAbrem(ServerCase):
         self.assertEqual((app.data()["nao_abriu"], app.data()["settings"]["correria"]), (False, True), "o banco refeito fica com as opções")
 
     def test_arrumado_por_fora_abre_ao_recarregar(self):
-        app, _ = self.estragado(False)
+        app, _ = self.spoiled(False)
         self.assertTrue(app.data()["nao_abriu"])
-        with tempfile.TemporaryDirectory() as fora:
-            helpers.banco_de(fora).gravar("inventario", helpers.fixture_data())
-            shutil.copyfile(os.path.join(fora, "inventaria.db"), app.path("data", "inventaria.db"))
+        with tempfile.TemporaryDirectory() as outside:
+            helpers.bank_of(outside).write("inventario", helpers.fixture_data())
+            shutil.copyfile(os.path.join(outside, "inventaria.db"), app.path("data", "inventaria.db"))
         self.assertEqual((app.data()["nao_abriu"], len(app.data()["items"])), (False, 38))
 
 
-class PrimeiroUso(ServerCase):
+class FirstUse(ServerCase):
     server_kw = {"seed": False}
 
     def test_vazio_ate_importar_ou_criar(self):

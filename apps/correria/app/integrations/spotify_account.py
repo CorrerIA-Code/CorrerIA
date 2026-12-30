@@ -114,7 +114,7 @@ class SpotifyAccounts:
         return {"client_id": str(data.get("client_id") or ""), "house": str(data.get("house") or ""), "accounts": accounts if isinstance(accounts, dict) else {}}
 
     def _write(self, data):
-        notebook.gravar_so_dono(self.path, json.dumps(data, ensure_ascii=False))
+        notebook.write_owner_only(self.path, json.dumps(data, ensure_ascii=False))
 
     def forget(self):
         """Tudo: o Client ID e o acesso de todos (o Apagar o Client ID e o Começar do zero)."""
@@ -134,7 +134,7 @@ class SpotifyAccounts:
         """O que a tela vê: o fim do Client ID, a conta de quem está na tela e o nome, no CorrerIA, de quem toca na casa. Nenhum acesso."""
         data = self._read()
         mine, playing = data["accounts"].get(login) or {}, data["accounts"].get(self.active(login)) or {}
-        return {"client": notebook.fim(data["client_id"]), "linked": bool(mine), "expired": bool(mine.get("expired")), "house": bool(mine) and data["house"] == login,
+        return {"client": notebook.end(data["client_id"]), "linked": bool(mine), "expired": bool(mine.get("expired")), "house": bool(mine) and data["house"] == login,
                 "house_name": str((data["accounts"].get(data["house"]) or {}).get("name") or ""), "playing_name": str(playing.get("name") or ""), "loopback": LOOPBACK}
 
     def share(self, login, on):

@@ -7,54 +7,54 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const BANCO_JS = new URL("../rootfs/app/shared/database.js", import.meta.url);
-const { Banco, Estragou, colunas } = await import(BANCO_JS);
+const DATABASE_JS = new URL("../rootfs/app/shared/database.js", import.meta.url);
+const { Database, DatabaseDamaged, columns } = await import(DATABASE_JS);
 const { DatabaseSync } = process.getBuiltinModule("node:sqlite");
 
-const DE_FABRICA = Object.fromEntries(["existsSync", "readFileSync", "writeFileSync", "renameSync"].map((k) => [k, fs[k]]));
-const pastas = [];
+const FACTORY_DEFAULT = Object.fromEntries(["existsSync", "readFileSync", "writeFileSync", "renameSync"].map((k) => [k, fs[k]]));
+const folders = [];
 afterEach(() => {
-  Object.assign(fs, DE_FABRICA);
-  Banco.espera = 5000;
-  for (const d of pastas.splice(0)) fs.rmSync(d, { recursive: true, force: true, maxRetries: 5 });
+  Object.assign(fs, FACTORY_DEFAULT);
+  Database.espera = 5000;
+  for (const d of folders.splice(0)) fs.rmSync(d, { recursive: true, force: true, maxRetries: 5 });
 });
-const pasta = (prefixo = "banco-") => {
-  const d = fs.mkdtempSync(path.join(os.tmpdir(), prefixo));
-  pastas.push(d);
+const folder = (prefix = "banco-") => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+  folders.push(d);
   return d;
 };
-const erro = (code) => Object.assign(new Error(`${code}: de mentira`), { code });
+const error = (code) => Object.assign(new Error(`${code}: de mentira`), { code });
 
 const DOCS = {
   dados: { arquivo: "casa.json", principal: true, listas: { itens: "itens", pessoas: "pessoas" }, mapas: { marcas: "marcas" }, nova: (d) => d.nova === true },
   historico: { arquivo: "historico.json", mapas: { dias: "dias" } },
   uso: { arquivo: "uso.json", listas: { ultimas: "pedidos" } },
 };
-const VISOES = { v_itens: colunas("itens", [["nome", "$.nome"], ["preco", "$.preco"], ["caro", "coalesce(json_extract(dados, '$.preco') > 100, 0)"]]), v_dias: colunas("dias", [["dia", "id"], ["folhas", "$.n"]]) };
+const VIEW_MODES = { v_itens: columns("itens", [["nome", "$.nome"], ["preco", "$.preco"], ["caro", "coalesce(json_extract(dados, '$.preco') > 100, 0)"]]), v_dias: columns("dias", [["dia", "id"], ["folhas", "$.n"]]) };
 /** Um banco da casa inventada; os avisos ficam em b.disse e o que perdeu em b.perdidos. */
-function banco(dir, mais = {}) {
-  const disse = [];
-  const perdidos = [];
-  const diz = (m) => disse.push(m);
-  const b = new Banco({ pasta: dir, app: "casa", docs: DOCS, visoes: VISOES, versao: "1.0.0", log: { info: diz, warn: diz, error: diz }, perdeu: (t) => perdidos.push(JSON.parse(t)), ...mais });
-  return Object.assign(b, { disse, perdidos });
+function bank(dir, more = {}) {
+  const said = [];
+  const lostItems = [];
+  const says = (m) => said.push(m);
+  const b = new Database({ pasta: dir, app: "casa", docs: DOCS, visoes: VIEW_MODES, versao: "1.0.0", log: { info: says, warn: says, error: says }, perdeu: (t) => lostItems.push(JSON.parse(t)), ...more });
+  return Object.assign(b, { disse: said, perdidos: lostItems });
 }
-const poe = (dir, arq, d, em = null) => {
-  const alvo = path.join(dir, arq);
-  fs.writeFileSync(alvo, typeof d === "string" ? d : JSON.stringify(d));
-  if (em) fs.utimesSync(alvo, em, em);
+const put = (dir, file, d, at = null) => {
+  const target = path.join(dir, file);
+  fs.writeFileSync(target, typeof d === "string" ? d : JSON.stringify(d));
+  if (at) fs.utimesSync(target, at, at);
 };
-const tem = (dir, sub = "") => fs.readdirSync(path.join(dir, sub)).sort();
-const direto = (arq, sql, ...v) => {
-  const c = new DatabaseSync(arq);
+const has = (dir, sub = "") => fs.readdirSync(path.join(dir, sub)).sort();
+const direct = (file, sql, ...v) => {
+  const c = new DatabaseSync(file);
   try {
     return c.prepare(sql).all(...v).map((r) => ({ ...r }));
   } finally {
     c.close();
   }
 };
-const muda = (arq, sql) => {
-  const c = new DatabaseSync(arq);
+const change = (file, sql) => {
+  const c = new DatabaseSync(file);
   try {
     c.exec(sql);
   } finally {
@@ -62,13 +62,13 @@ const muda = (arq, sql) => {
   }
 };
 /** O disco enche de verdade: o SQLite não pode passar destas páginas. */
-const encher = (b, paginas = 1) => {
-  const junto = b._junto;
-  b._junto = (c, fazer) => (c.exec(`PRAGMA max_page_count=${paginas}`), junto.call(b, c, fazer));
-  return () => (b._junto = junto);
+const fill = (b, pages = 1) => {
+  const together = b._together;
+  b._together = (c, make) => (c.exec(`PRAGMA max_page_count=${pages}`), together.call(b, c, make));
+  return () => (b._together = together);
 };
 
-const DE_TUDO = JSON.parse(`{
+const OF_EVERYTHING = JSON.parse(`{
   "rev": 7, "nome": "Casa da Ana «São João» 🏠", "vazio": null, "sim": true, "0": "chave de número", "@itens": "uma chave que começa com arroba", "@@x": 1,
   "itens": [
     {"id": "a1", "nome": "Açaí\\nda \\"feira\\" \\\\ 100%", "preco": 12.345678901234567, "tags": ["é", "🥑"]},
@@ -82,19 +82,19 @@ const DE_TUDO = JSON.parse(`{
 
 describe("o banco: guardar e devolver", () => {
   it("de tudo entra e volta igual, com a mesma ordem, e cada leitura é um objeto novo", () => {
-    const b = banco(pasta());
-    b.gravar("dados", DE_TUDO);
-    const lido = b.ler("dados");
-    assert.equal(JSON.stringify(lido), JSON.stringify(DE_TUDO));
-    lido.itens.push("a mais");
-    assert.equal(b.ler("dados").itens.length, DE_TUDO.itens.length);
-    assert.deepEqual(direto(b.arquivo, "SELECT id FROM itens ORDER BY ordem").map((r) => r.id), ["a1", "#1", "#2", "7", "#4", "#8", "#6", "#7", "#8#", "#9", "#10", "#11", "#12", "#13", "#14"]);
-    assert.deepEqual(tem(b.pasta), ["casa.db"], "um arquivo só");
+    const b = bank(folder());
+    b.gravar("dados", OF_EVERYTHING);
+    const readData = b.ler("dados");
+    assert.equal(JSON.stringify(readData), JSON.stringify(OF_EVERYTHING));
+    readData.itens.push("a mais");
+    assert.equal(b.ler("dados").itens.length, OF_EVERYTHING.itens.length);
+    assert.deepEqual(direct(b.arquivo, "SELECT id FROM itens ORDER BY ordem").map((r) => r.id), ["a1", "#1", "#2", "7", "#4", "#8", "#6", "#7", "#8#", "#9", "#10", "#11", "#12", "#13", "#14"]);
+    assert.deepEqual(has(b.pasta), ["casa.db"], "um arquivo só");
     if (process.platform !== "win32") assert.equal(fs.statSync(b.arquivo).mode & 0o777, 0o600);
   });
 
   it("uma lista que veio de outro tipo, um mapa que veio lista e um nome que não cabe ficam inteiros", () => {
-    const b = banco(pasta());
+    const b = bank(folder());
     for (const d of [{ itens: { a: 1 }, marcas: [1, 2] }, { itens: "texto", marcas: null }, { itens: [undefined, () => 1], marcas: { a: undefined, b: 1 }, fora: undefined }, { marcas: { "\ud83d": 1 } }, {}]) {
       b.gravar("dados", d);
       assert.equal(JSON.stringify(b.ler("dados")), JSON.stringify(d));
@@ -104,91 +104,91 @@ describe("o banco: guardar e devolver", () => {
   it("o texto cortado no meio de um emoji volta igual, ao gravar, ao repor e vindo de um arquivo de antes, e sai em UTF-8", () => {
     const m = "\ud83d";
     const d = { rev: 1, nome: `Casa ${m}`, [`${m}x`]: m, itens: [{ id: `a${m}`, nome: `Sofá ${m}` }, { id: "b", tags: [m, { [m]: m }] }, `solto ${m}`], pessoas: [], marcas: { "2026-12-27": { n: m } } };
-    const noMapa = { ...d, marcas: { [`a${m}`]: { n: 1 }, b: `${m}` } };
-    const velho = pasta();
-    poe(velho, "casa.json", d);
-    const daAntes = banco(velho);
-    daAntes.ler("dados");
-    assert.deepEqual(tem(velho), ["antes-do-sqlite", "casa.db"], "passou");
-    const gravado = banco(pasta());
-    gravado.gravar("dados", d);
-    const mapa = banco(pasta());
-    mapa.gravar("dados", noMapa);
-    const reposto = banco(pasta());
-    reposto.gravar("dados", { rev: 0 });
-    fs.writeFileSync(reposto.arquivo, "não é um banco");
-    reposto.repor("dados", d);
-    for (const [b, certo] of [[daAntes, d], [gravado, d], [mapa, noMapa], [reposto, d]]) {
-      const deNovo = banco(b.pasta); // o app abriu outra vez
-      assert.deepEqual(deNovo.ler("dados"), certo);
-      const texto = JSON.stringify(deNovo.ler("dados"));
-      assert.equal(texto, JSON.stringify(certo));
-      assert.deepEqual(JSON.parse(Buffer.from(texto, "utf8").toString("utf8")), certo, "na resposta do servidor, igual");
-      assert.equal(deNovo.gravar("dados", certo), 0, "e não há nada a mudar");
-      for (const { dados } of direto(b.arquivo, "SELECT dados FROM itens UNION ALL SELECT dados FROM marcas UNION ALL SELECT dados FROM geral")) assert.ok(dados.isWellFormed(), "no banco, sempre escapado");
-      for (const { id } of direto(b.arquivo, "SELECT id FROM itens UNION ALL SELECT id FROM marcas UNION ALL SELECT chave FROM geral")) assert.ok(id.isWellFormed() && !id.includes("\ufffd"), id);
-      assert.equal(deNovo.conferir(), "");
+    const inMap = { ...d, marcas: { [`a${m}`]: { n: 1 }, b: `${m}` } };
+    const stale = folder();
+    put(stale, "casa.json", d);
+    const fromBefore = bank(stale);
+    fromBefore.ler("dados");
+    assert.deepEqual(has(stale), ["antes-do-sqlite", "casa.db"], "passou");
+    const written = bank(folder());
+    written.gravar("dados", d);
+    const mapData = bank(folder());
+    mapData.gravar("dados", inMap);
+    const restocked = bank(folder());
+    restocked.gravar("dados", { rev: 0 });
+    fs.writeFileSync(restocked.arquivo, "não é um banco");
+    restocked.repor("dados", d);
+    for (const [b, correct] of [[fromBefore, d], [written, d], [mapData, inMap], [restocked, d]]) {
+      const again = bank(b.pasta); // o app abriu outra vez
+      assert.deepEqual(again.ler("dados"), correct);
+      const text = JSON.stringify(again.ler("dados"));
+      assert.equal(text, JSON.stringify(correct));
+      assert.deepEqual(JSON.parse(Buffer.from(text, "utf8").toString("utf8")), correct, "na resposta do servidor, igual");
+      assert.equal(again.gravar("dados", correct), 0, "e não há nada a mudar");
+      for (const { dados: data } of direct(b.arquivo, "SELECT dados FROM itens UNION ALL SELECT dados FROM marcas UNION ALL SELECT dados FROM geral")) assert.ok(data.isWellFormed(), "no banco, sempre escapado");
+      for (const { id } of direct(b.arquivo, "SELECT id FROM itens UNION ALL SELECT id FROM marcas UNION ALL SELECT chave FROM geral")) assert.ok(id.isWellFormed() && !id.includes("\ufffd"), id);
+      assert.equal(again.conferir(), "");
     }
   });
 
   it("uma lista maior que a memória que o SQLite separa para ordenar abre sem usar a pasta temporária, que a proteção do app barra", () => {
-    const b = banco(pasta());
+    const b = bank(folder());
     const d = { itens: Array.from({ length: 4000 }, (_, i) => ({ id: `i${i}`, nome: "x".repeat(1000) })) };
     const { TMP, TEMP } = process.env;
     if (process.platform === "win32") process.env.TMP = process.env.TEMP = path.join(b.pasta, "nao-existe"); // só aqui dá para tirar a pasta dele
     try {
       b.gravar("dados", d);
       assert.equal(JSON.stringify(b.ler("dados")), JSON.stringify(d));
-      assert.equal(b._com(b.arquivo, (c) => c.prepare("PRAGMA temp_store").get().temp_store), 2);
+      assert.equal(b._with(b.arquivo, (c) => c.prepare("PRAGMA temp_store").get().temp_store), 2);
     } finally {
       if (process.platform === "win32") Object.assign(process.env, { TMP, TEMP });
     }
   });
 
   it("gravar só mexe nas linhas que mudaram", () => {
-    const b = banco(pasta());
+    const b = bank(folder());
     const total = [];
-    const junto = b._junto;
-    b._junto = (c, fazer) => {
+    const together = b._together;
+    b._together = (c, make) => {
       const n = () => c.prepare("SELECT total_changes() AS n").get().n;
-      return junto.call(b, c, () => {
-        const antes = n();
-        const r = fazer();
-        total.push(n() - antes);
+      return together.call(b, c, () => {
+        const before = n();
+        const r = make();
+        total.push(n() - before);
         return r;
       });
     };
-    const linhas = (d) => {
+    const rows = (d) => {
       total.length = 0;
-      const mexeu = b.gravar("dados", d);
-      assert.equal(total.at(-1), mexeu + 1, "e a linha do documento");
-      return mexeu;
+      const hasTouched = b.gravar("dados", d);
+      assert.equal(total.at(-1), hasTouched + 1, "e a linha do documento");
+      return hasTouched;
     };
     const d = { rev: 1, itens: Array.from({ length: 50 }, (_, i) => ({ id: `i${i}`, nome: `Item ${i}` })), marcas: { a: 1 } };
-    assert.equal(linhas(d), 54);
-    assert.equal(linhas(d), 0, "nada mudou");
+    assert.equal(rows(d), 54);
+    assert.equal(rows(d), 0, "nada mudou");
     d.itens[7].nome = "Outro";
-    assert.equal(linhas(d), 1);
+    assert.equal(rows(d), 1);
     d.itens.push({ id: "novo" });
-    assert.equal(linhas(d), 1);
+    assert.equal(rows(d), 1);
     d.itens.splice(48, 1);
-    assert.equal(linhas(d), 3, "um sai e dois andam");
+    assert.equal(rows(d), 3, "um sai e dois andam");
     delete d.marcas;
-    assert.equal(linhas(d), 2);
+    assert.equal(rows(d), 2);
     // outro banco aberto na mesma pasta gravou no meio: as marcas da memória não valem mais
-    const outro = banco(b.pasta);
-    outro.gravar("dados", { itens: [] });
+    const other = bank(b.pasta);
+    other.gravar("dados", { itens: [] });
     b.gravar("dados", d);
     assert.deepEqual(b.ler("dados"), d);
   });
 
   it("o que não foi gravado não existe, e perguntar não cria o banco", () => {
-    const b = banco(path.join(pasta(), "nova"));
+    const b = bank(path.join(folder(), "nova"));
     assert.throws(() => b.ler("dados"), { code: "ENOENT" });
     assert.deepEqual(b.lerSe("uso"), {});
     assert.equal(b.conferir(), "");
-    assert.equal(b.copiaBoa(), null);
-    assert.equal(b.copiaDoDia(), false);
+    assert.equal(b.goodBackup(), null);
+    assert.equal(b.dailyBackup(), false);
     assert.ok(!fs.existsSync(b.pasta));
     b.gravar("uso", { a: 1 });
     assert.throws(() => b.ler("dados"), { code: "ENOENT" });
@@ -196,41 +196,41 @@ describe("o banco: guardar e devolver", () => {
   });
 
   it("um nome de tabela ou de visão que não serve é erro de quem escreveu o app", () => {
-    const novo = (docs, visoes = {}) => () => new Banco({ pasta: "x", app: "casa", docs, visoes });
-    assert.throws(novo({ a: { arquivo: "a.json", listas: { x: "docs" } } }), /repetido ou inválido/);
-    assert.throws(novo({ a: { arquivo: "a.json", listas: { x: "t" }, mapas: { y: "t" } } }), /repetido ou inválido/);
-    assert.throws(novo({ a: { arquivo: "a.json", listas: { x: "t; DROP" } } }), /repetido ou inválido/);
-    assert.throws(novo({ a: { arquivo: "a.json" } }, { itens: "SELECT 1" }), /repetido ou inválido/);
+    const newItem = (docs, overviews = {}) => () => new Database({ pasta: "x", app: "casa", docs, visoes: overviews });
+    assert.throws(newItem({ a: { arquivo: "a.json", listas: { x: "docs" } } }), /repetido ou inválido/);
+    assert.throws(newItem({ a: { arquivo: "a.json", listas: { x: "t" }, mapas: { y: "t" } } }), /repetido ou inválido/);
+    assert.throws(newItem({ a: { arquivo: "a.json", listas: { x: "t; DROP" } } }), /repetido ou inválido/);
+    assert.throws(newItem({ a: { arquivo: "a.json" } }, { itens: "SELECT 1" }), /repetido ou inválido/);
   });
 
   it("uma pasta com acento, espaço, # e % não confunde o endereço do arquivo", () => {
-    const d = path.join(pasta(), "São João #1 100% e%20mais");
+    const d = path.join(folder(), "São João #1 100% e%20mais");
     fs.mkdirSync(d);
-    poe(d, "casa.json", DE_TUDO);
-    const b = banco(d);
+    put(d, "casa.json", OF_EVERYTHING);
+    const b = bank(d);
     b.gravar("uso", { a: 1 });
-    assert.equal(b.copiaDoDia(), true);
-    assert.deepEqual(tem(d), ["antes-do-sqlite", "casa-copia.db", "casa.db"]);
+    assert.equal(b.dailyBackup(), true);
+    assert.deepEqual(has(d), ["antes-do-sqlite", "casa-copia.db", "casa.db"]);
     assert.ok(b.baixar().length > 4096);
   });
 
   it("o arquivo que some entre olhar e abrir dá erro, e nenhum banco vazio aparece no lugar", () => {
-    const b = banco(pasta());
+    const b = bank(folder());
     b.gravar("dados", { rev: 1 });
-    const existe = fs.existsSync;
-    fs.existsSync = (f) => existe(f) && (String(f).endsWith("casa.db") && fs.rmSync(f), true);
+    const exists = fs.existsSync;
+    fs.existsSync = (f) => exists(f) && (String(f).endsWith("casa.db") && fs.rmSync(f), true);
     assert.throws(() => b.ler("dados"), { code: "EACCES" });
-    fs.existsSync = existe;
-    assert.deepEqual(tem(b.pasta), []);
+    fs.existsSync = exists;
+    assert.deepEqual(has(b.pasta), []);
     // e agora ele sabe que sumiu: não é uma casa nova, e só recebe dados depois de refeito
     assert.throws(() => b.ler("dados"), { code: "BANCO_RUIM", message: "o banco sumiu" });
-    assert.throws(() => b.gravar("uso", {}), Estragou);
+    assert.throws(() => b.gravar("uso", {}), DatabaseDamaged);
     b.repor("dados", { rev: 1 });
     assert.deepEqual(b.ler("dados"), { rev: 1 });
   });
 
   it("o aviso de «experimental» do node:sqlite não vai para o log; os outros avisos vão", () => {
-    const prog = `await import(${JSON.stringify(BANCO_JS.href)}); process.emitWarning("outro", "ExperimentalWarning"); process.emitWarning("sqlite", "Aviso");`;
+    const prog = `await import(${JSON.stringify(DATABASE_JS.href)}); process.emitWarning("outro", "ExperimentalWarning"); process.emitWarning("sqlite", "Aviso");`;
     const { stderr } = spawnSync(process.execPath, ["--input-type=module", "-e", prog], { encoding: "utf8" });
     assert.match(stderr, /ExperimentalWarning: outro/);
     assert.match(stderr, /Aviso: sqlite/);
@@ -240,289 +240,289 @@ describe("o banco: guardar e devolver", () => {
 
 describe("a primeira abertura", () => {
   it("os arquivos de antes passam, conferidos, e ficam inteiros em antes-do-sqlite", () => {
-    const d = pasta();
-    const original = JSON.stringify(DE_TUDO, null, 2);
-    poe(d, "casa.json", original);
-    poe(d, "historico.json", { dias: { "2026-12-27": { n: 3 } } });
-    poe(d, "casa.db.montando", "o resto de uma tentativa");
-    poe(d, "casa.db-journal", "o de um banco que não existe mais");
-    const b = banco(d);
+    const d = folder();
+    const original = JSON.stringify(OF_EVERYTHING, null, 2);
+    put(d, "casa.json", original);
+    put(d, "historico.json", { dias: { "2026-12-27": { n: 3 } } });
+    put(d, "casa.db.montando", "o resto de uma tentativa");
+    put(d, "casa.db-journal", "o de um banco que não existe mais");
+    const b = bank(d);
     assert.equal(b.caminho(), path.join(d, "casa.json"));
     assert.equal(JSON.stringify(b.ler("dados")), JSON.stringify(JSON.parse(original)));
     assert.equal(b.caminho(), b.arquivo);
-    assert.deepEqual(tem(d), ["antes-do-sqlite", "casa.db"]);
-    assert.deepEqual(tem(d, "antes-do-sqlite"), ["casa.json", "historico.json"]);
+    assert.deepEqual(has(d), ["antes-do-sqlite", "casa.db"]);
+    assert.deepEqual(has(d, "antes-do-sqlite"), ["casa.json", "historico.json"]);
     assert.equal(fs.readFileSync(path.join(d, "antes-do-sqlite", "casa.json"), "utf8"), original);
     assert.deepEqual(b.ler("historico"), { dias: { "2026-12-27": { n: 3 } } });
     assert.match(b.disse[0], /os dados passaram para o casa\.db \(dados, historico\)/);
-    const b2 = banco(d);
+    const b2 = bank(d);
     assert.deepEqual(b2.ler("historico"), b.ler("historico"));
     assert.deepEqual([b2.disse, b2.falhou], [[], ""], "a segunda abertura não tem o que passar");
   });
 
-  for (const [como, quebra, falhou] of [
-    ["o disco enche", (b) => encher(b), "cheio"],
-    ["a comparação não bate", (b) => (b._conferirIgual = () => { throw new Error("diferente"); }), "erro"],
+  for (const [how, lineBreak, failed] of [
+    ["o disco enche", (b) => fill(b), "cheio"],
+    ["a comparação não bate", (b) => (b._checkSame = () => { throw new Error("diferente"); }), "erro"],
     ["o banco novo não confere", (b) => (b.conferir = () => "página 3 solta"), "erro"],
-    ["a troca de nome não vai", () => (fs.renameSync = () => { throw erro("EACCES"); }), "erro"],
+    ["a troca de nome não vai", () => (fs.renameSync = () => { throw error("EACCES"); }), "erro"],
   ])
-    it(`${como}: o módulo segue nos arquivos de antes, inteiros, e passa na próxima abertura`, () => {
-      const d = pasta();
-      poe(d, "casa.json", DE_TUDO);
-      poe(d, "uso.json", { ultimas: [1] });
-      const b = banco(d);
-      const volta = quebra(b);
+    it(`${how}: o módulo segue nos arquivos de antes, inteiros, e passa na próxima abertura`, () => {
+      const d = folder();
+      put(d, "casa.json", OF_EVERYTHING);
+      put(d, "uso.json", { ultimas: [1] });
+      const b = bank(d);
+      const back = lineBreak(b);
       assert.equal(JSON.stringify(b.ler("dados")), JSON.stringify(JSON.parse(fs.readFileSync(path.join(d, "casa.json"), "utf8"))));
-      assert.equal(b.falhou, falhou);
-      Object.assign(fs, DE_FABRICA);
-      if (falhou === "cheio") volta();
-      assert.deepEqual(tem(d), ["casa.json", "uso.json"], "nenhum resto do banco");
+      assert.equal(b.falhou, failed);
+      Object.assign(fs, FACTORY_DEFAULT);
+      if (failed === "cheio") back();
+      assert.deepEqual(has(d), ["casa.json", "uso.json"], "nenhum resto do banco");
       b.gravar("dados", { rev: 8, itens: [] });
       b.gravar("historico", { dias: {} });
       assert.deepEqual(JSON.parse(fs.readFileSync(path.join(d, "casa.json"), "utf8")), { rev: 8, itens: [] });
       assert.deepEqual(b.ler("dados"), { rev: 8, itens: [] });
-      assert.equal(b.copiaDoDia(), false);
-      assert.deepEqual(tem(d), ["casa.json", "historico.json", "uso.json"]);
+      assert.equal(b.dailyBackup(), false);
+      assert.deepEqual(has(d), ["casa.json", "historico.json", "uso.json"]);
       assert.equal(b.disse.length, 1, "dito uma vez");
-      assert.ok(b.baixar().length, "o Baixar banco monta um na hora");
-      const b2 = banco(d);
+      assert.ok(b.baixar().length, "o Baixar banco de dados monta um na hora");
+      const b2 = bank(d);
       assert.deepEqual(b2.ler("dados"), { rev: 8, itens: [] });
-      assert.deepEqual([b2.falhou, tem(d)], ["", ["antes-do-sqlite", "casa.db"]]);
+      assert.deepEqual([b2.falhou, has(d)], ["", ["antes-do-sqlite", "casa.db"]]);
     });
 
   it("sem espaço também no arquivo de antes, o erro sobe e o que estava lá fica", () => {
-    const d = pasta();
-    poe(d, "casa.json", { rev: 1 });
-    const b = banco(d);
-    encher(b);
+    const d = folder();
+    put(d, "casa.json", { rev: 1 });
+    const b = bank(d);
+    fill(b);
     b.ler("dados");
-    fs.writeFileSync = () => { throw erro("ENOSPC"); };
+    fs.writeFileSync = () => { throw error("ENOSPC"); };
     assert.throws(() => b.gravar("dados", { rev: 2 }), { code: "ENOSPC" });
-    Object.assign(fs, DE_FABRICA);
-    assert.deepEqual([b.ler("dados"), tem(d)], [{ rev: 1 }, ["casa.json"]]);
+    Object.assign(fs, FACTORY_DEFAULT);
+    assert.deepEqual([b.ler("dados"), has(d)], [{ rev: 1 }, ["casa.json"]]);
   });
 
   it("um documento secundário que não abre não segura os outros: vai como está para antes-do-sqlite e começa do vazio", () => {
-    const d = pasta();
-    poe(d, "casa.json", { rev: 1 });
-    poe(d, "historico.json", '{"dias": {"2026');
+    const d = folder();
+    put(d, "casa.json", { rev: 1 });
+    put(d, "historico.json", '{"dias": {"2026');
     fs.mkdirSync(path.join(d, "uso.json"));
-    const b = banco(d);
+    const b = bank(d);
     assert.deepEqual([b.ler("dados"), b.lerSe("historico"), b.lerSe("uso")], [{ rev: 1 }, {}, {}]);
     assert.equal(fs.readFileSync(path.join(d, "antes-do-sqlite", "historico.json"), "utf8"), '{"dias": {"2026');
-    assert.deepEqual(tem(d), ["antes-do-sqlite", "casa.db"]);
+    assert.deepEqual(has(d), ["antes-do-sqlite", "casa.db"]);
     assert.equal(b.disse.filter((m) => /não abriu/.test(m)).length, 2);
   });
 
   it("o cartão que não leu um deles segura a passagem: nada começa do vazio", () => {
-    const d = pasta();
-    poe(d, "casa.json", { rev: 1 });
-    poe(d, "historico.json", { dias: { a: { n: 1 } } });
-    const ler = fs.readFileSync;
-    fs.readFileSync = (f, ...r) => { if (String(f).endsWith("historico.json")) throw erro("EIO"); return ler(f, ...r); };
-    const b = banco(d);
+    const d = folder();
+    put(d, "casa.json", { rev: 1 });
+    put(d, "historico.json", { dias: { a: { n: 1 } } });
+    const read = fs.readFileSync;
+    fs.readFileSync = (f, ...r) => { if (String(f).endsWith("historico.json")) throw error("EIO"); return read(f, ...r); };
+    const b = bank(d);
     assert.deepEqual([b.ler("dados"), b.falhou], [{ rev: 1 }, "erro"]);
     assert.throws(() => b.lerSe("historico"), { code: "EIO" });
-    fs.readFileSync = ler;
-    assert.deepEqual(banco(d).ler("historico"), { dias: { a: { n: 1 } } });
+    fs.readFileSync = read;
+    assert.deepEqual(bank(d).ler("historico"), { dias: { a: { n: 1 } } });
   });
 
   it("o principal que não abre espera o app escolher uma versão boa; depois, passa", () => {
-    for (const texto of ['{"rev": 1, "itens": [', "", "null", "[1]"]) {
-      const d = pasta();
-      poe(d, "casa.json", texto);
-      poe(d, "historico.json", "{ cortado");
-      poe(d, "uso.json", { ultimas: [1] });
-      const b = banco(d);
+    for (const text of ['{"rev": 1, "itens": [', "", "null", "[1]"]) {
+      const d = folder();
+      put(d, "casa.json", text);
+      put(d, "historico.json", "{ cortado");
+      put(d, "uso.json", { ultimas: [1] });
+      const b = bank(d);
       assert.throws(() => b.ler("dados"), (e) => e instanceof SyntaxError && e.code === undefined);
       assert.deepEqual([b.ler("uso"), b.lerSe("historico")], [{ ultimas: [1] }, {}]);
-      assert.deepEqual([b.falhou, b.ruim, fs.readFileSync(path.join(d, "casa.json"), "utf8")], ["", "", texto]);
+      assert.deepEqual([b.falhou, b.ruim, fs.readFileSync(path.join(d, "casa.json"), "utf8")], ["", "", text]);
       b.gravar("dados", { rev: 2 }); // o app já guardou o ruim ao lado
-      assert.deepEqual([b.ler("dados"), b.ler("uso"), tem(d)], [{ rev: 2 }, { ultimas: [1] }, ["antes-do-sqlite", "casa.db"]]);
+      assert.deepEqual([b.ler("dados"), b.ler("uso"), has(d)], [{ rev: 2 }, { ultimas: [1] }, ["antes-do-sqlite", "casa.db"]]);
     }
   });
 });
 
 describe("o banco e um arquivo de antes ao mesmo tempo", () => {
-  const ontem = new Date(Date.now() - 86400000);
-  const amanha = new Date(Date.now() + 86400000);
-  const cheia = (n, mais = {}) => ({ ...mais, itens: Array.from({ length: n }, (_, i) => ({ id: `i${i}` })) });
+  const yesterday = new Date(Date.now() - 86400000);
+  const tomorrow = new Date(Date.now() + 86400000);
+  const fullScreen = (n, more = {}) => ({ ...more, itens: Array.from({ length: n }, (_, i) => ({ id: `i${i}` })) });
   /** Uma casa com 10 itens já no banco. */
-  const casa = () => {
-    const d = pasta();
-    poe(d, "casa.json", cheia(10));
-    poe(d, "uso.json", { ultimas: ["do banco"] });
-    banco(d).ler("dados");
+  const home = () => {
+    const d = folder();
+    put(d, "casa.json", fullScreen(10));
+    put(d, "uso.json", { ultimas: ["do banco"] });
+    bank(d).ler("dados");
     return d;
   };
 
   it("o mesmo que já passou (faltou luz antes de tirar dali): só sai do lugar", () => {
-    const d = casa();
+    const d = home();
     fs.copyFileSync(path.join(d, "antes-do-sqlite", "casa.json"), path.join(d, "casa.json"));
-    fs.utimesSync(path.join(d, "casa.json"), amanha, amanha);
-    const b = banco(d);
+    fs.utimesSync(path.join(d, "casa.json"), tomorrow, tomorrow);
+    const b = bank(d);
     assert.equal(b.ler("dados").itens.length, 10);
     assert.deepEqual([b.perdidos, b.disse], [[], []]);
-    assert.equal(tem(d, "antes-do-sqlite").length, 3, "com a data no nome, ao lado do outro");
-    assert.deepEqual(tem(d), ["antes-do-sqlite", "casa.db"]);
+    assert.equal(has(d, "antes-do-sqlite").length, 3, "com a data no nome, ao lado do outro");
+    assert.deepEqual(has(d), ["antes-do-sqlite", "casa.db"]);
   });
 
   it("mais novo e com ao menos metade dos registros: vale o arquivo, e o que estava no banco fica guardado", () => {
-    const d = casa();
-    poe(d, "casa.json", cheia(5, { de: "versão antiga" }), amanha);
-    poe(d, "uso.json", { ultimas: ["da versão antiga"] }, amanha);
-    poe(d, "historico.json", { dias: { a: { n: 1 } } }, amanha);
-    const b = banco(d);
+    const d = home();
+    put(d, "casa.json", fullScreen(5, { de: "versão antiga" }), tomorrow);
+    put(d, "uso.json", { ultimas: ["da versão antiga"] }, tomorrow);
+    put(d, "historico.json", { dias: { a: { n: 1 } } }, tomorrow);
+    const b = bank(d);
     assert.equal(b.ler("dados").de, "versão antiga");
     assert.deepEqual([b.ler("uso"), b.ler("historico")], [{ ultimas: ["da versão antiga"] }, { dias: { a: { n: 1 } } }]);
-    assert.deepEqual(b.perdidos, [cheia(10)]);
-    const antes = tem(d, "antes-do-sqlite").map((f) => JSON.parse(fs.readFileSync(path.join(d, "antes-do-sqlite", f), "utf8")));
-    assert.equal(antes.filter((x) => JSON.stringify(x) === JSON.stringify(cheia(10))).length, 2, "o de antes e o que estava no banco");
-    assert.ok(antes.some((x) => x.ultimas && x.ultimas[0] === "do banco"));
-    assert.deepEqual(banco(d).ler("dados").de, "versão antiga", "e continua valendo");
+    assert.deepEqual(b.perdidos, [fullScreen(10)]);
+    const before = has(d, "antes-do-sqlite").map((f) => JSON.parse(fs.readFileSync(path.join(d, "antes-do-sqlite", f), "utf8")));
+    assert.equal(before.filter((x) => JSON.stringify(x) === JSON.stringify(fullScreen(10))).length, 2, "o de antes e o que estava no banco");
+    assert.ok(before.some((x) => x.ultimas && x.ultimas[0] === "do banco"));
+    assert.deepEqual(bank(d).ler("dados").de, "versão antiga", "e continua valendo");
   });
 
-  for (const [como, d2, em, perdidos] of [
-    ["mais velho", cheia(12), ontem, [cheia(12)]],
-    ["mais novo, mas quase vazio", cheia(4), amanha, [cheia(4)]],
-    ["o de uma casa nova, em que ninguém mexeu", cheia(20, { nova: true }), amanha, []],
-    ["que não abre", '{"itens": [', amanha, []],
+  for (const [how, d2, at, lostItems] of [
+    ["mais velho", fullScreen(12), yesterday, [fullScreen(12)]],
+    ["mais novo, mas quase vazio", fullScreen(4), tomorrow, [fullScreen(4)]],
+    ["o de uma casa nova, em que ninguém mexeu", fullScreen(20, { nova: true }), tomorrow, []],
+    ["que não abre", '{"itens": [', tomorrow, []],
   ])
-    it(`${como}: vale o banco, e o arquivo fica guardado`, () => {
-      const d = casa();
-      poe(d, "casa.json", d2, em);
-      const b = banco(d);
-      assert.deepEqual(b.ler("dados"), cheia(10));
-      assert.deepEqual(b.perdidos, perdidos);
-      assert.deepEqual(tem(d), ["antes-do-sqlite", "casa.db"]);
-      const texto = typeof d2 === "string" ? d2 : JSON.stringify(d2);
-      assert.ok(tem(d, "antes-do-sqlite").some((f) => fs.readFileSync(path.join(d, "antes-do-sqlite", f), "utf8") === texto));
+    it(`${how}: vale o banco, e o arquivo fica guardado`, () => {
+      const d = home();
+      put(d, "casa.json", d2, at);
+      const b = bank(d);
+      assert.deepEqual(b.ler("dados"), fullScreen(10));
+      assert.deepEqual(b.perdidos, lostItems);
+      assert.deepEqual(has(d), ["antes-do-sqlite", "casa.db"]);
+      const text = typeof d2 === "string" ? d2 : JSON.stringify(d2);
+      assert.ok(has(d, "antes-do-sqlite").some((f) => fs.readFileSync(path.join(d, "antes-do-sqlite", f), "utf8") === text));
     });
 
   it("um documento que o banco não tem entra nele (uma versão nova passou a guardar mais um)", () => {
-    const d = casa();
-    poe(d, "historico.json", { dias: { a: { n: 1 } } }, ontem);
-    const b = banco(d);
-    assert.deepEqual([b.ler("historico"), b.ler("dados"), b.perdidos], [{ dias: { a: { n: 1 } } }, cheia(10), []]);
-    assert.deepEqual(tem(d), ["antes-do-sqlite", "casa.db"]);
+    const d = home();
+    put(d, "historico.json", { dias: { a: { n: 1 } } }, yesterday);
+    const b = bank(d);
+    assert.deepEqual([b.ler("historico"), b.ler("dados"), b.perdidos], [{ dias: { a: { n: 1 } } }, fullScreen(10), []]);
+    assert.deepEqual(has(d), ["antes-do-sqlite", "casa.db"]);
   });
 
   it("sem conseguir guardar o que perde, nada muda de lugar até a próxima abertura", () => {
-    const d = casa();
-    poe(d, "casa.json", cheia(9), amanha);
-    const b = banco(d, { perdeu: () => { throw erro("ENOSPC"); } });
-    assert.deepEqual(b.ler("dados"), cheia(10));
+    const d = home();
+    put(d, "casa.json", fullScreen(9), tomorrow);
+    const b = bank(d, { perdeu: () => { throw error("ENOSPC"); } });
+    assert.deepEqual(b.ler("dados"), fullScreen(10));
     assert.match(b.disse[0], /ficou no lugar até reiniciar/);
-    assert.deepEqual(tem(d), ["antes-do-sqlite", "casa.db", "casa.json"]);
-    assert.deepEqual(banco(d).ler("dados"), cheia(9));
+    assert.deepEqual(has(d), ["antes-do-sqlite", "casa.db", "casa.json"]);
+    assert.deepEqual(bank(d).ler("dados"), fullScreen(9));
   });
 
   it("sem conseguir tirar o arquivo dali, o banco já vale, e ele sai na próxima abertura", () => {
-    const d = pasta();
-    poe(d, "casa.json", cheia(3));
-    const b = banco(d);
-    b._lugarEmAntes = () => { throw erro("EACCES"); };
-    assert.deepEqual(b.ler("dados"), cheia(3));
-    b.gravar("dados", cheia(4));
-    assert.deepEqual(tem(d), ["casa.db", "casa.json"]);
-    assert.deepEqual(banco(d).ler("dados"), cheia(4));
-    assert.deepEqual(tem(d), ["antes-do-sqlite", "casa.db"]);
+    const d = folder();
+    put(d, "casa.json", fullScreen(3));
+    const b = bank(d);
+    b._placeInBefore = () => { throw error("EACCES"); };
+    assert.deepEqual(b.ler("dados"), fullScreen(3));
+    b.gravar("dados", fullScreen(4));
+    assert.deepEqual(has(d), ["casa.db", "casa.json"]);
+    assert.deepEqual(bank(d).ler("dados"), fullScreen(4));
+    assert.deepEqual(has(d), ["antes-do-sqlite", "casa.db"]);
   });
 });
 
 describe("o banco que estraga", () => {
-  const grande = { itens: Array.from({ length: 400 }, (_, i) => ({ id: `i${i}`, nome: `Item ${i}`, texto: "x".repeat(200) })), rev: 1 };
-  const casa = () => {
-    const d = pasta();
-    const b = banco(d);
-    b.gravar("dados", grande);
+  const big = { itens: Array.from({ length: 400 }, (_, i) => ({ id: `i${i}`, nome: `Item ${i}`, texto: "x".repeat(200) })), rev: 1 };
+  const home = () => {
+    const d = folder();
+    const b = bank(d);
+    b.gravar("dados", big);
     b.gravar("historico", { dias: { a: { n: 1 } } });
     return b;
   };
-  const JEITOS = {
+  const WAYS = {
     "outra coisa no lugar": (b) => fs.writeFileSync(b.arquivo, "não é um banco, e tem mais de cem letras".repeat(5)),
     "vazio": (b) => fs.writeFileSync(b.arquivo, ""),
     "cortado ao meio": (b) => fs.truncateSync(b.arquivo, 40960),
-    "uma tabela a menos": (b) => muda(b.arquivo, "DROP TABLE itens"),
-    "o texto de uma linha cortado": (b) => muda(b.arquivo, `UPDATE itens SET dados = '{"id": "i3", "no' WHERE id = 'i3'`),
-    "um formato de outra versão": (b) => muda(b.arquivo, "UPDATE meta SET valor = '2' WHERE chave = 'formato'"),
-    "uma chave que este app não conhece": (b) => muda(b.arquivo, "INSERT INTO geral VALUES ('dados', '@festas', 9, '{}')"),
+    "uma tabela a menos": (b) => change(b.arquivo, "DROP TABLE itens"),
+    "o texto de uma linha cortado": (b) => change(b.arquivo, `UPDATE itens SET dados = '{"id": "i3", "no' WHERE id = 'i3'`),
+    "um formato de outra versão": (b) => change(b.arquivo, "UPDATE meta SET valor = '2' WHERE chave = 'formato'"),
+    "uma chave que este app não conhece": (b) => change(b.arquivo, "INSERT INTO geral VALUES ('dados', '@festas', 9, '{}')"),
   };
-  for (const [como, estraga] of Object.entries(JEITOS))
-    it(`${como}: é erro de dado, nada entra nele, e ele é refeito de uma vez`, () => {
-      const b = casa();
-      estraga(b);
-      const b2 = banco(b.pasta);
-      assert.throws(() => b2.ler("dados"), (e) => e instanceof Estragou && e instanceof SyntaxError);
+  for (const [how, spoils] of Object.entries(WAYS))
+    it(`${how}: é erro de dado, nada entra nele, e ele é refeito de uma vez`, () => {
+      const b = home();
+      spoils(b);
+      const b2 = bank(b.pasta);
+      assert.throws(() => b2.ler("dados"), (e) => e instanceof DatabaseDamaged && e instanceof SyntaxError);
       assert.notEqual(b2.ruim, "");
-      const antes = fs.readFileSync(b2.arquivo);
-      assert.throws(() => b2.gravar("uso", { a: 1 }), Estragou);
-      assert.deepEqual(fs.readFileSync(b2.arquivo), antes, "o ruim fica como está");
+      const before = fs.readFileSync(b2.arquivo);
+      assert.throws(() => b2.gravar("uso", { a: 1 }), DatabaseDamaged);
+      assert.deepEqual(fs.readFileSync(b2.arquivo), before, "o ruim fica como está");
       assert.notEqual(b2.conferir(), "");
-      let avisou = 0;
-      b2.aoRefazer.push(() => avisou++);
+      let didNotify = 0;
+      b2.aoRefazer.push(() => didNotify++);
       b2.repor("dados", { rev: 9, itens: [{ id: "bom" }] });
-      assert.deepEqual([b2.ler("dados"), b2.conferir(), b2.ruim, avisou], [{ rev: 9, itens: [{ id: "bom" }] }, "", "", 1]);
+      assert.deepEqual([b2.ler("dados"), b2.conferir(), b2.ruim, didNotify], [{ rev: 9, itens: [{ id: "bom" }] }, "", "", 1]);
       b2.gravar("uso", { a: 1 });
-      assert.deepEqual(tem(b.pasta), ["casa.db"]);
+      assert.deepEqual(has(b.pasta), ["casa.db"]);
     });
 
   it("repor: o banco que só falhou uma vez não é refeito, só recebe o documento; numa casa nova, também", () => {
-    const b = casa();
-    b.copiaDoDia();
+    const b = home();
+    b.dailyBackup();
     b.gravar("historico", { dias: { a: { n: 9 } } });
-    const id = () => direto(b.arquivo, "SELECT valor FROM meta WHERE chave = 'id'")[0].valor;
-    const antes = id();
+    const id = () => direct(b.arquivo, "SELECT valor FROM meta WHERE chave = 'id'")[0].valor;
+    const before = id();
     b.ruim = "falhou uma vez";
     b.aoRefazer.push(() => assert.fail("não era para refazer"));
     b.repor("dados", { rev: 2 });
-    assert.deepEqual([b.ler("dados"), b.ler("historico"), id(), b.ruim], [{ rev: 2 }, { dias: { a: { n: 9 } } }, antes, ""]);
-    const com = b._com;
-    b._com = () => {
-      b._com = com;
+    assert.deepEqual([b.ler("dados"), b.ler("historico"), id(), b.ruim], [{ rev: 2 }, { dias: { a: { n: 9 } } }, before, ""]);
+    const with_ = b._with;
+    b._with = () => {
+      b._with = with_;
       throw Object.assign(new Error("o banco não respondeu (disk I/O error)"), { code: "EIO", syscall: "sqlite" });
     };
     b.repor("dados", { rev: 2 });
-    assert.deepEqual([b._com === com, id(), b.ler("historico"), b.ruim], [true, antes, { dias: { a: { n: 9 } } }, ""], "o cartão não leu uma vez");
-    const nova = banco(pasta());
-    nova.repor("dados", { rev: 1 });
-    assert.deepEqual(nova.ler("dados"), { rev: 1 });
-    const d = pasta();
-    poe(d, "casa.json", { rev: 1 });
-    const seguindo = banco(d);
-    seguindo._conferirIgual = () => { throw new Error("diferente"); };
-    seguindo.repor("dados", { rev: 2 });
-    assert.deepEqual([tem(d), seguindo.ler("dados")], [["casa.json"], { rev: 2 }], "nos arquivos de antes, o mesmo");
+    assert.deepEqual([b._with === with_, id(), b.ler("historico"), b.ruim], [true, before, { dias: { a: { n: 9 } } }, ""], "o cartão não leu uma vez");
+    const newOne = bank(folder());
+    newOne.repor("dados", { rev: 1 });
+    assert.deepEqual(newOne.ler("dados"), { rev: 1 });
+    const d = folder();
+    put(d, "casa.json", { rev: 1 });
+    const isFollowing = bank(d);
+    isFollowing._checkSame = () => { throw new Error("diferente"); };
+    isFollowing.repor("dados", { rev: 2 });
+    assert.deepEqual([has(d), isFollowing.ler("dados")], [["casa.json"], { rev: 2 }], "nos arquivos de antes, o mesmo");
     // e o ocupado não é ruim: o erro sobe, e nada muda
-    Banco.espera = 1;
-    const outro = new DatabaseSync(b.arquivo);
-    outro.exec("BEGIN EXCLUSIVE");
+    Database.espera = 1;
+    const other = new DatabaseSync(b.arquivo);
+    other.exec("BEGIN EXCLUSIVE");
     assert.throws(() => b.repor("dados", { rev: 3 }), { code: "EBUSY" });
-    outro.close();
-    assert.deepEqual([b.ler("dados"), id()], [{ rev: 2 }, antes]);
+    other.close();
+    assert.deepEqual([b.ler("dados"), id()], [{ rev: 2 }, before]);
   });
 
   it("repor: o que se monta também é conferido antes de valer", () => {
-    const b = casa();
-    muda(b.arquivo, "UPDATE dias SET dados = '{'");
-    const antes = fs.readFileSync(b.arquivo);
-    b._conferirIgual = () => { throw new Error("diferente"); };
+    const b = home();
+    change(b.arquivo, "UPDATE dias SET dados = '{'");
+    const before = fs.readFileSync(b.arquivo);
+    b._checkSame = () => { throw new Error("diferente"); };
     assert.throws(() => b.repor("dados", { rev: 2 }), /diferente/);
-    assert.deepEqual([fs.readFileSync(b.arquivo), tem(b.pasta)], [antes, ["casa.db"]]);
+    assert.deepEqual([fs.readFileSync(b.arquivo), has(b.pasta)], [before, ["casa.db"]]);
   });
 
   it("repor: os outros documentos vêm do banco ruim, os que ainda abrem; os que não, da cópia do dia", () => {
-    const b = casa();
+    const b = home();
     b.gravar("uso", { ultimas: ["de ontem"] });
-    assert.equal(b.copiaDoDia(), true);
+    assert.equal(b.dailyBackup(), true);
     b.gravar("historico", { dias: { a: { n: 2 } } });
     b.gravar("uso", { ultimas: ["de hoje"] });
-    muda(b.arquivo, `UPDATE pedidos SET dados = '{' `);
-    const b2 = banco(b.pasta);
-    assert.deepEqual(b2.ler("dados"), grande);
+    change(b.arquivo, `UPDATE pedidos SET dados = '{' `);
+    const b2 = bank(b.pasta);
+    assert.deepEqual(b2.ler("dados"), big);
     assert.match(b2.conferir(), /JSON/);
     b2.repor("dados", b2.ler("dados"));
-    assert.deepEqual([b2.ler("dados"), b2.ler("historico"), b2.ler("uso")], [grande, { dias: { a: { n: 2 } } }, { ultimas: ["de ontem"] }]);
+    assert.deepEqual([b2.ler("dados"), b2.ler("historico"), b2.ler("uso")], [big, { dias: { a: { n: 2 } } }, { ultimas: ["de ontem"] }]);
     // as marcas de antes não servem para o banco novo: gravar o mesmo de novo acerta tudo
     b.ruim = "";
     b.gravar("uso", { ultimas: ["de hoje"] });
@@ -530,221 +530,221 @@ describe("o banco que estraga", () => {
   });
 
   it("repor sem espaço: o erro sobe, e o ruim continua no lugar", () => {
-    const b = casa();
-    muda(b.arquivo, "UPDATE pessoas SET dados = '{'; DELETE FROM meta WHERE chave = 'formato'");
-    const antes = fs.readFileSync(b.arquivo);
-    encher(b, 3);
+    const b = home();
+    change(b.arquivo, "UPDATE pessoas SET dados = '{'; DELETE FROM meta WHERE chave = 'formato'");
+    const before = fs.readFileSync(b.arquivo);
+    fill(b, 3);
     assert.throws(() => b.repor("dados", { rev: 2 }), { code: "ENOSPC" });
-    assert.deepEqual([fs.readFileSync(b.arquivo), tem(b.pasta)], [antes, ["casa.db"]]);
+    assert.deepEqual([fs.readFileSync(b.arquivo), has(b.pasta)], [before, ["casa.db"]]);
   });
 
   it("o banco que sumiu, com a cópia do dia ou os arquivos de antes ali, não é uma casa nova", () => {
-    const b = casa();
-    b.copiaDoDia();
+    const b = home();
+    b.dailyBackup();
     fs.rmSync(b.arquivo);
-    assert.throws(() => banco(b.pasta).ler("dados"), Estragou);
-    const d = pasta();
-    poe(d, "casa.json", { rev: 1 });
-    const b2 = banco(d);
+    assert.throws(() => bank(b.pasta).ler("dados"), DatabaseDamaged);
+    const d = folder();
+    put(d, "casa.json", { rev: 1 });
+    const b2 = bank(d);
     b2.ler("dados");
     fs.rmSync(b2.arquivo);
-    assert.throws(() => banco(d).ler("dados"), Estragou);
+    assert.throws(() => bank(d).ler("dados"), DatabaseDamaged);
   });
 
   it("ocupado por outro programa não é estragado; o disco cheio e o banco só de leitura também não", () => {
-    const b = casa();
-    const com = b._com;
-    Banco.espera = 1;
-    const outro = new DatabaseSync(b.arquivo);
-    outro.exec("BEGIN EXCLUSIVE");
+    const b = home();
+    const with_ = b._with;
+    Database.espera = 1;
+    const other = new DatabaseSync(b.arquivo);
+    other.exec("BEGIN EXCLUSIVE");
     assert.throws(() => b.ler("dados"), { code: "EBUSY" });
     assert.throws(() => b.gravar("dados", {}), { code: "EBUSY" });
     assert.throws(() => b.conferir(), { code: "EBUSY" });
-    outro.close();
+    other.close();
     assert.equal(b.ruim, "");
-    const volta = encher(b);
-    assert.throws(() => b.gravar("dados", { ...grande, mais: "y".repeat(90000) }), { code: "ENOSPC", syscall: "sqlite" });
-    volta();
-    assert.deepEqual([b.ler("dados"), b.conferir()], [grande, ""], "a gravação que não coube voltou inteira");
-    b._com = (arq, fazer) => com.call(b, arq, (c) => (c.exec("PRAGMA query_only=1"), fazer(c)));
+    const back = fill(b);
+    assert.throws(() => b.gravar("dados", { ...big, mais: "y".repeat(90000) }), { code: "ENOSPC", syscall: "sqlite" });
+    back();
+    assert.deepEqual([b.ler("dados"), b.conferir()], [big, ""], "a gravação que não coube voltou inteira");
+    b._with = (file, make) => with_.call(b, file, (c) => (c.exec("PRAGMA query_only=1"), make(c)));
     assert.throws(() => b.gravar("dados", { rev: 3 }), { code: "EROFS" });
-    b._com = () => { throw Object.assign(new Error("disk I/O error"), { code: "EIO" }); };
+    b._with = () => { throw Object.assign(new Error("disk I/O error"), { code: "EIO" }); };
     assert.throws(() => b.gravar("dados", { rev: 3 }), { code: "EIO" });
     assert.equal(b.ruim, "");
   });
 });
 
-describe("a cópia do dia e o Baixar banco", () => {
+describe("a cópia do dia e o Baixar banco de dados", () => {
   it("uma cópia por dia, inteira; o relógio que voltou também conta; a boa nunca dá lugar a uma ruim", () => {
-    const b = banco(pasta());
+    const b = bank(folder());
     b.gravar("dados", { rev: 1, itens: [{ id: "a" }] });
-    assert.equal(b.copiaDoDia(), true);
+    assert.equal(b.dailyBackup(), true);
     b.gravar("dados", { rev: 2 });
-    assert.equal(b.copiaDoDia(), false, "a de hoje já está feita");
-    assert.deepEqual(b.copiaBoa().dados, { rev: 1, itens: [{ id: "a" }] });
-    for (const dias of [-2, 2]) {
-      const em = new Date(Date.now() + dias * 86400000);
-      fs.utimesSync(b.copia, em, em);
-      assert.equal(b.copiaBoa().em, em.toISOString());
-      assert.equal(b.copiaDoDia(), true);
+    assert.equal(b.dailyBackup(), false, "a de hoje já está feita");
+    assert.deepEqual(b.goodBackup().dados, { rev: 1, itens: [{ id: "a" }] });
+    for (const days of [-2, 2]) {
+      const at = new Date(Date.now() + days * 86400000);
+      fs.utimesSync(b.copia, at, at);
+      assert.equal(b.goodBackup().em, at.toISOString());
+      assert.equal(b.dailyBackup(), true);
     }
-    assert.deepEqual([b.copiaBoa().dados, tem(b.pasta)], [{ rev: 2 }, ["casa-copia.db", "casa.db"]]);
+    assert.deepEqual([b.goodBackup().dados, has(b.pasta)], [{ rev: 2 }, ["casa-copia.db", "casa.db"]]);
     if (process.platform !== "win32") assert.equal(fs.statSync(b.copia).mode & 0o777, 0o600);
-    muda(b.arquivo, "UPDATE geral SET dados = '{'");
-    assert.throws(() => b.copiaDoDia(0), Estragou);
-    assert.deepEqual(b.copiaBoa().dados, { rev: 2 });
+    change(b.arquivo, "UPDATE geral SET dados = '{'");
+    assert.throws(() => b.dailyBackup(0), DatabaseDamaged);
+    assert.deepEqual(b.goodBackup().dados, { rev: 2 });
     fs.writeFileSync(b.copia, "não é um banco");
-    assert.equal(b.copiaBoa(), null);
-    const so = banco(pasta());
+    assert.equal(b.goodBackup(), null);
+    const so = bank(folder());
     so.gravar("uso", {});
-    so.copiaDoDia();
-    assert.equal(so.copiaBoa(), null, "sem o documento principal");
+    so.dailyBackup();
+    assert.equal(so.goodBackup(), null, "sem o documento principal");
   });
 
   it("sem espaço para a cópia, a de antes fica", () => {
-    const b = banco(pasta());
+    const b = bank(folder());
     b.gravar("dados", { rev: 1 });
-    b.copiaDoDia();
-    b._copiar = (novo) => { fs.writeFileSync(novo, "metade"); throw erro("ENOSPC"); };
-    assert.throws(() => b.copiaDoDia(0), { code: "ENOSPC" });
-    assert.deepEqual([b.copiaBoa().dados, tem(b.pasta)], [{ rev: 1 }, ["casa-copia.db", "casa.db"]]);
+    b.dailyBackup();
+    b._copy = (newItem) => { fs.writeFileSync(newItem, "metade"); throw error("ENOSPC"); };
+    assert.throws(() => b.dailyBackup(0), { code: "ENOSPC" });
+    assert.deepEqual([b.goodBackup().dados, has(b.pasta)], [{ rev: 1 }, ["casa-copia.db", "casa.db"]]);
   });
 
   it("baixar: uma cópia inteira, ou só o que o filtro deixou, e nada do resto fica nela", () => {
-    const d = pasta();
-    const b = banco(d);
+    const d = folder();
+    const b = bank(d);
     b.gravar("dados", { senha: "segredo-da-ana", itens: [{ id: "a", nome: "Pão", preco: 120 }, { id: "b", nome: "só da Carla" }] });
     b.gravar("uso", { ultimas: [1] });
-    const abre = (bytes, sql) => {
-      const f = path.join(pasta(), "baixado.db");
+    const opens = (bytes, sql) => {
+      const f = path.join(folder(), "baixado.db");
       fs.writeFileSync(f, bytes);
-      return direto(f, sql);
+      return direct(f, sql);
     };
-    assert.deepEqual(abre(b.baixar(), "SELECT nome, preco, caro FROM v_itens"), [{ nome: "Pão", preco: 120, caro: 1 }, { nome: "só da Carla", preco: null, caro: 0 }]);
-    const bytes = b.baixar((doc, { senha, ...x }) => (doc === "uso" ? null : { ...x, itens: x.itens.filter((i) => i.id === "a") }));
-    assert.deepEqual(abre(bytes, "SELECT nome FROM v_itens"), [{ nome: "Pão" }]);
-    assert.deepEqual(abre(bytes, "SELECT doc FROM docs"), [{ doc: "dados" }]);
+    assert.deepEqual(opens(b.baixar(), "SELECT nome, preco, caro FROM v_itens"), [{ nome: "Pão", preco: 120, caro: 1 }, { nome: "só da Carla", preco: null, caro: 0 }]);
+    const bytes = b.baixar((doc, { senha: password, ...x }) => (doc === "uso" ? null : { ...x, itens: x.itens.filter((i) => i.id === "a") }));
+    assert.deepEqual(opens(bytes, "SELECT nome FROM v_itens"), [{ nome: "Pão" }]);
+    assert.deepEqual(opens(bytes, "SELECT doc FROM docs"), [{ doc: "dados" }]);
     assert.ok(!bytes.includes("segredo-da-ana") && !bytes.includes("só da Carla"));
     assert.ok(b.baixar().includes("segredo-da-ana"));
-    assert.deepEqual(tem(d), ["casa.db"]);
-    b._criar = () => { throw erro("ENOSPC"); };
+    assert.deepEqual(has(d), ["casa.db"]);
+    b._create = () => { throw error("ENOSPC"); };
     assert.throws(() => b.baixar((_, x) => x), { code: "ENOSPC" });
     assert.deepEqual(b.ler("uso"), { ultimas: [1] });
   });
 
-  it("o resto de um Baixar banco ou de uma cópia que a falta de luz cortou sai ao abrir", () => {
-    const b = banco(pasta());
+  it("o resto de um Baixar banco de dados ou de uma cópia que a falta de luz cortou sai ao abrir", () => {
+    const b = bank(folder());
     b.gravar("dados", { rev: 1 });
     for (const f of ["casa-baixar.db", "casa-copia.db.montando", "casa.db.montando", "casa.db.montando-journal"]) fs.writeFileSync(path.join(b.pasta, f), "x");
-    banco(b.pasta).ler("dados");
-    assert.deepEqual(tem(b.pasta), ["casa.db"]);
+    bank(b.pasta).ler("dados");
+    assert.deepEqual(has(b.pasta), ["casa.db"]);
   });
 });
 
 describe("as visões e a versão do app", () => {
   it("abrem em outro programa e batem com os dados", () => {
-    const b = banco(pasta());
-    b.gravar("dados", DE_TUDO);
+    const b = bank(folder());
+    b.gravar("dados", OF_EVERYTHING);
     b.gravar("historico", { dias: { "2026-12-26": { n: 2 }, "2026-12-27": { n: 5 } } });
-    assert.deepEqual(direto(b.arquivo, "SELECT * FROM v_dias"), [{ dia: "2026-12-26", folhas: 2 }, { dia: "2026-12-27", folhas: 5 }]);
-    const linhas = direto(b.arquivo, "SELECT * FROM v_itens WHERE nome IS NOT NULL");
-    assert.deepEqual(linhas.map((l) => l.nome), DE_TUDO.itens.filter((x) => x && x.nome).map((x) => x.nome));
-    assert.equal(linhas[0].preco, DE_TUDO.itens[0].preco);
+    assert.deepEqual(direct(b.arquivo, "SELECT * FROM v_dias"), [{ dia: "2026-12-26", folhas: 2 }, { dia: "2026-12-27", folhas: 5 }]);
+    const rows = direct(b.arquivo, "SELECT * FROM v_itens WHERE nome IS NOT NULL");
+    assert.deepEqual(rows.map((l) => l.nome), OF_EVERYTHING.itens.filter((x) => x && x.nome).map((x) => x.nome));
+    assert.equal(rows[0].preco, OF_EVERYTHING.itens[0].preco);
   });
 
   it("outra versão do app: as visões são refeitas, e a tabela que falta entra", () => {
-    const b = banco(pasta());
+    const b = bank(folder());
     b.gravar("dados", { rev: 1, festas: [{ id: "f1", nome: "Natal" }] });
     const docs = { ...DOCS, dados: { ...DOCS.dados, listas: { ...DOCS.dados.listas, festas: "festas" } } };
-    const visoes = { v_festas: colunas("festas", [["nome", "$.nome"]]) };
-    const novo = banco(b.pasta, { docs, visoes, versao: "2.0.0" });
-    const d = novo.ler("dados");
+    const overviews = { v_festas: columns("festas", [["nome", "$.nome"]]) };
+    const newItem = bank(b.pasta, { docs, visoes: overviews, versao: "2.0.0" });
+    const d = newItem.ler("dados");
     assert.deepEqual(d.festas, [{ id: "f1", nome: "Natal" }]);
-    novo.gravar("dados", d);
-    assert.deepEqual(direto(b.arquivo, "SELECT * FROM v_festas"), [{ nome: "Natal" }]);
-    assert.deepEqual(direto(b.arquivo, "SELECT name FROM sqlite_master WHERE type = 'view'"), [{ name: "v_festas" }]);
-    assert.deepEqual(direto(b.arquivo, "SELECT valor FROM meta WHERE chave = 'versao'"), [{ valor: "2.0.0" }]);
-    assert.deepEqual([novo.ler("dados"), novo.conferir()], [d, ""]);
+    newItem.gravar("dados", d);
+    assert.deepEqual(direct(b.arquivo, "SELECT * FROM v_festas"), [{ nome: "Natal" }]);
+    assert.deepEqual(direct(b.arquivo, "SELECT name FROM sqlite_master WHERE type = 'view'"), [{ name: "v_festas" }]);
+    assert.deepEqual(direct(b.arquivo, "SELECT valor FROM meta WHERE chave = 'versao'"), [{ valor: "2.0.0" }]);
+    assert.deepEqual([newItem.ler("dados"), newItem.conferir()], [d, ""]);
   });
 
   it("sem espaço para trocar as visões, ler funciona, e elas entram quando der", () => {
-    const b = banco(pasta());
+    const b = bank(folder());
     b.gravar("dados", { rev: 1 });
-    const novo = banco(b.pasta, { visoes: { v_itens: colunas("itens", [["texto", "$.t"]]) }, versao: "2.0.0" });
-    const volta = encher(novo);
-    const junto = novo._junto;
-    novo._junto = () => { throw erro("ENOSPC"); };
-    assert.deepEqual(novo.ler("dados"), { rev: 1 });
-    assert.match(novo.disse[0], /as visões ficam para depois/);
-    assert.throws(() => novo.gravar("dados", { rev: 2 }), { code: "ENOSPC" });
-    assert.equal(novo.ruim, "");
-    novo._junto = junto;
-    volta();
-    novo.gravar("dados", { rev: 2 });
-    assert.deepEqual(direto(b.arquivo, "SELECT sql LIKE '%texto%' AS sim FROM sqlite_master WHERE type = 'view'"), [{ sim: 1 }]);
+    const newItem = bank(b.pasta, { visoes: { v_itens: columns("itens", [["texto", "$.t"]]) }, versao: "2.0.0" });
+    const back = fill(newItem);
+    const together = newItem._together;
+    newItem._together = () => { throw error("ENOSPC"); };
+    assert.deepEqual(newItem.ler("dados"), { rev: 1 });
+    assert.match(newItem.disse[0], /as visões ficam para depois/);
+    assert.throws(() => newItem.gravar("dados", { rev: 2 }), { code: "ENOSPC" });
+    assert.equal(newItem.ruim, "");
+    newItem._together = together;
+    back();
+    newItem.gravar("dados", { rev: 2 });
+    assert.deepEqual(direct(b.arquivo, "SELECT sql LIKE '%texto%' AS sim FROM sqlite_master WHERE type = 'view'"), [{ sim: 1 }]);
   });
 });
 
 describe("a falta de luz em qualquer ponto", () => {
   // o programa morre de verdade antes do passo N (um pedido ao sistema ou ao SQLite), e o app abre de novo: nada pode faltar
-  const PROGRAMA = `
+  const PROGRAM = `
     import fs from "node:fs";
-    import { Banco } from ${JSON.stringify(BANCO_JS.href)};
-    const [pasta, oQue, ate] = process.argv.slice(2);
+    import { Database } from ${JSON.stringify(DATABASE_JS.href)};
+    const [folder, whatItIs, until] = process.argv.slice(2);
     let n = 0;
-    const passo = () => { if (++n === Number(ate)) process.kill(process.pid, "SIGKILL"); };
-    for (const k of ["openSync", "fsyncSync", "closeSync", "renameSync", "rmSync", "mkdirSync", "copyFileSync", "writeFileSync", "chmodSync"]) { const f = fs[k]; fs[k] = (...a) => (passo(), f(...a)); }
+    const step = () => { if (++n === Number(until)) process.kill(process.pid, "SIGKILL"); };
+    for (const k of ["openSync", "fsyncSync", "closeSync", "renameSync", "rmSync", "mkdirSync", "copyFileSync", "writeFileSync", "chmodSync"]) { const f = fs[k]; fs[k] = (...a) => (step(), f(...a)); }
     const { DatabaseSync, StatementSync } = process.getBuiltinModule("node:sqlite");
-    for (const [c, k] of [[DatabaseSync, "exec"], [StatementSync, "run"]]) { const f = c.prototype[k]; c.prototype[k] = function (...a) { passo(); return f.apply(this, a); }; }
+    for (const [c, k] of [[DatabaseSync, "exec"], [StatementSync, "run"]]) { const f = c.prototype[k]; c.prototype[k] = function (...a) { step(); return f.apply(this, a); }; }
     const log = { info() {}, warn() {}, error() {} };
-    const b = new Banco({ pasta, app: "casa", docs: ${JSON.stringify(DOCS)}, versao: "1", log });
-    const mil = (v) => ({ v, itens: Array.from({ length: 12 }, (_, i) => ({ id: "i" + i, v })) });
-    if (oQue === "passar") b.ler("dados");
-    if (oQue === "gravar") b.gravar("dados", mil(2));
-    if (oQue === "repor") b.repor("dados", mil(2));
-    if (oQue === "copiar") b.copiaDoDia(0);
+    const b = new Database({ pasta: folder, app: "casa", docs: ${JSON.stringify(DOCS)}, versao: "1", log });
+    const thousand = (v) => ({ v, itens: Array.from({ length: 12 }, (_, i) => ({ id: "i" + i, v })) });
+    if (whatItIs === "passar") b.ler("dados");
+    if (whatItIs === "gravar") b.gravar("dados", thousand(2));
+    if (whatItIs === "repor") b.repor("dados", thousand(2));
+    if (whatItIs === "copiar") b.dailyBackup(0);
     console.log("passos:" + n);
   `;
-  const mil = (v) => ({ v, itens: Array.from({ length: 12 }, (_, i) => ({ id: "i" + i, v })) });
-  const USO = { ultimas: ["um", "dois"] };
-  const CASOS = {
-    passar: (d) => (poe(d, "casa.json", mil(1)), poe(d, "uso.json", USO)),
-    gravar: (d) => { const b = banco(d); b.gravar("dados", mil(1)); b.gravar("uso", USO); },
-    repor: (d) => { const b = banco(d); b.gravar("dados", mil(1)); b.gravar("uso", USO); b.gravar("historico", { dias: { a: {} } }); muda(b.arquivo, "UPDATE dias SET dados = '{'"); },
-    copiar: (d) => { const b = banco(d); b.gravar("dados", mil(1)); b.gravar("uso", USO); b.copiaDoDia(); },
+  const thousand = (v) => ({ v, itens: Array.from({ length: 12 }, (_, i) => ({ id: "i" + i, v })) });
+  const USAGE = { ultimas: ["um", "dois"] };
+  const CASES = {
+    passar: (d) => (put(d, "casa.json", thousand(1)), put(d, "uso.json", USAGE)),
+    gravar: (d) => { const b = bank(d); b.gravar("dados", thousand(1)); b.gravar("uso", USAGE); },
+    repor: (d) => { const b = bank(d); b.gravar("dados", thousand(1)); b.gravar("uso", USAGE); b.gravar("historico", { dias: { a: {} } }); change(b.arquivo, "UPDATE dias SET dados = '{'"); },
+    copiar: (d) => { const b = bank(d); b.gravar("dados", thousand(1)); b.gravar("uso", USAGE); b.dailyBackup(); },
   };
-  for (const [oQue, prepara] of Object.entries(CASOS))
-    it(`${oQue}: o app abre de novo com tudo, o de antes ou o de depois, nunca metade`, { timeout: 240000 }, async () => {
-      const raiz = pasta(`queda-${oQue}-`);
-      const prog = path.join(raiz, "prog.mjs");
-      fs.writeFileSync(prog, PROGRAMA);
-      const roda = (n) =>
-        new Promise((ok, nao) => {
-          const d = path.join(raiz, String(n));
+  for (const [whatItIs, prepares] of Object.entries(CASES))
+    it(`${whatItIs}: o app abre de novo com tudo, o de antes ou o de depois, nunca metade`, { timeout: 240000 }, async () => {
+      const root = folder(`queda-${whatItIs}-`);
+      const prog = path.join(root, "prog.mjs");
+      fs.writeFileSync(prog, PROGRAM);
+      const runs = (n) =>
+        new Promise((ok, no) => {
+          const d = path.join(root, String(n));
           fs.mkdirSync(d);
-          prepara(d);
-          const p = spawn(process.execPath, [prog, d, oQue, String(n)], { stdio: ["ignore", "pipe", "pipe"] });
-          let saida = "";
-          for (const s of [p.stdout, p.stderr]) s.on("data", (x) => (saida += x));
-          p.once("error", nao);
-          p.once("close", () => ok({ n, d, saida }));
+          prepares(d);
+          const p = spawn(process.execPath, [prog, d, whatItIs, String(n)], { stdio: ["ignore", "pipe", "pipe"] });
+          let exit = "";
+          for (const s of [p.stdout, p.stderr]) s.on("data", (x) => (exit += x));
+          p.once("error", no);
+          p.once("close", () => ok({ n, d, saida: exit }));
         });
-      const { saida } = await roda(0);
-      const passos = Number(/passos:(\d+)/.exec(saida)?.[1]);
-      assert.ok(passos > 15, saida);
-      for (let i = 1; i <= passos; i += 8) {
-        for (const { n, d, saida: s } of await Promise.all(Array.from({ length: Math.min(8, passos - i + 1) }, (_, k) => roda(i + k)))) {
+      const { saida: exit } = await runs(0);
+      const steps = Number(/passos:(\d+)/.exec(exit)?.[1]);
+      assert.ok(steps > 15, exit);
+      for (let i = 1; i <= steps; i += 8) {
+        for (const { n, d, saida: s } of await Promise.all(Array.from({ length: Math.min(8, steps - i + 1) }, (_, k) => runs(i + k)))) {
           assert.equal(s, "", `morreu no passo ${n}`);
-          const b = banco(d);
-          const dados = b.ler("dados");
-          assert.ok([JSON.stringify(mil(1)), JSON.stringify(mil(2))].includes(JSON.stringify(dados)), `passo ${n}: ${JSON.stringify(dados)}`);
-          assert.deepEqual(b.ler("uso"), USO, `passo ${n}`);
-          if (oQue === "repor" && b.conferir()) b.repor("dados", dados); // o ruim continuava no lugar
-          assert.deepEqual([b.conferir(), b.ler("uso")], ["", USO], `passo ${n}`);
-          if (oQue === "copiar") assert.deepEqual(b.copiaBoa().dados, mil(1), `passo ${n}`);
-          if (oQue === "passar") assert.deepEqual(tem(d), ["antes-do-sqlite", "casa.db"], `passo ${n}`);
-          b.gravar("dados", mil(3));
-          assert.deepEqual(banco(d).ler("dados"), mil(3));
+          const b = bank(d);
+          const data = b.ler("dados");
+          assert.ok([JSON.stringify(thousand(1)), JSON.stringify(thousand(2))].includes(JSON.stringify(data)), `passo ${n}: ${JSON.stringify(data)}`);
+          assert.deepEqual(b.ler("uso"), USAGE, `passo ${n}`);
+          if (whatItIs === "repor" && b.conferir()) b.repor("dados", data); // o ruim continuava no lugar
+          assert.deepEqual([b.conferir(), b.ler("uso")], ["", USAGE], `passo ${n}`);
+          if (whatItIs === "copiar") assert.deepEqual(b.goodBackup().dados, thousand(1), `passo ${n}`);
+          if (whatItIs === "passar") assert.deepEqual(has(d), ["antes-do-sqlite", "casa.db"], `passo ${n}`);
+          b.gravar("dados", thousand(3));
+          assert.deepEqual(bank(d).ler("dados"), thousand(3));
         }
       }
     });

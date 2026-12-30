@@ -114,7 +114,7 @@ input.circle:focus-visible{outline:3px solid var(--accent-text);outline-offset:2
    última fileira */
 .picks:where(:has(> :nth-child(4):last-child)){grid-template-columns:repeat(auto-fit,minmax(max(min(100%,125px),(100% - 25px)/4,min((100% - 9px)/2,(624px - 100%)*99)),1fr))}
 .picks:where(:has(> :nth-child(6):last-child)){grid-template-columns:repeat(auto-fit,minmax(max(min(100%,125px),min(40%,150px),(100% - 17px)/3),1fr))}
-/* Os prazos prontos e, no fim, o Outro (a ligaPrazo). Dois por linha, e o último, sozinho, ocupa a linha; cinco numa linha só quando cabem; nove,
+/* Os prazos prontos e, no fim, o Outro (a enableDueDate). Dois por linha, e o último, sozinho, ocupa a linha; cinco numa linha só quando cabem; nove,
    três por linha. Embaixo, o número e a unidade */
 .prazo{container-type:inline-size}
 .prazo > .picks{grid-template-columns:repeat(2,minmax(0,1fr))}

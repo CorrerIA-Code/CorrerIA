@@ -5,8 +5,8 @@ import os
 import unittest
 from datetime import date
 
-from tests.base import INDICES, RAIZ
-from tests.screen_base import BANCOS, LARGURA, REGUA, Tela, base
+from tests.base import INDICES, ROOT
+from tests.screen_base import BANKS, WIDTH, RULER, Screen, base
 from services import cash_or_installments
 from services import calc
 from data import tables
@@ -14,7 +14,7 @@ from services import investment_tax as tax
 
 SAVE = '[data-a="f-salvar"]:not([data-mais])'
 AFTER = date(2027, 1, 4)
-with open(os.path.join(RAIZ, "app", "tables", "investment-tax.json"), encoding="utf-8") as f:
+with open(os.path.join(ROOT, "app", "tables", "investment-tax.json"), encoding="utf-8") as f:
     BUNDLED = json.load(f)
 
 
@@ -23,8 +23,8 @@ def inv(**more):
             "criado_em": "2026-11-02T10:00:00", **more}
 
 
-class TestSameAsServer(Tela):
-    KINDS = (*calc.TIPOS, "rdb", "lca", "conta", None)
+class TestSameAsServer(Screen):
+    KINDS = (*calc.KINDS, "rdb", "lca", "conta", None)
     DAYS = (0, 180, 181, 360, 361, 720, 721, 5000)
     CASES = ({}, {"aplicado_em": "2026-12-31"}, {"aplicado_em": "2027-01-01"}, {"criado_em": "2026-10-01T10:00:00", "data_valor": "2027-02-01"}, {"data_valor": "2027-02-01"},
              {"aplicado_em": "lixo"}, {"aliquota": 12.5}, {"aliquota": 0}, {"aliquota": "8"}, {"aliquota": 70})
@@ -44,16 +44,16 @@ class TestSameAsServer(Tela):
                 inv(id="c", tipo="cdb", taxa=13, data_valor="2027-01-02", liquidez="diaria", aliquota=10)]
         for some in (invs, invs[1:], invs[2:], invs[:1], []):
             d = base(investimentos=some)
-            self.usar(d)
-            here, there = self.js("T.rendaReserva()"), calc.renda_reserva(d, AFTER)
+            self.use(d)
+            here, there = self.js("T.reserveIncome()"), calc.income_reserve(d, AFTER)
             self.assertAlmostEqual(here["r"], there["r"], places=9)
             self.assertEqual(here["tax"], there["tax"])
-            self.assertAlmostEqual(self.js("T.economiaReal(50, 500).real"), calc.economia_real(50, 500, there)["real"], places=6)
-            self.assertAlmostEqual(self.js("T.comparaCompra(1000, 12, 90).dif"), cash_or_installments.comparar({**d, "categorias": []}, 1000, 12, 90, AFTER)["dif"], places=2)
-        self.usar(base(investimentos=invs))
+            self.assertAlmostEqual(self.js("T.actualEconomia(50, 500).real"), calc.actual_economia(50, 500, there)["real"], places=6)
+            self.assertAlmostEqual(self.js("T.comparesPurchase(1000, 12, 90).dif"), cash_or_installments.compare({**d, "categorias": []}, 1000, 12, 90, AFTER)["dif"], places=2)
+        self.use(base(investimentos=invs))
         for x in (*invs, {"produto": "lca", "indexador": "cdi_pct", "taxa": 95, "vencimento": "2028-05-01"}, {"produto": "cdb", "indexador": "cdi_pct", "taxa": 110}):
-            self.assertEqual(self.js("T.equivalente(a)", x), calc.equivalente(x, INDICES, AFTER), x)
-            self.assertEqual(self.js("T.compararMeus(a)", x), calc.comparar_meus(x, invs, INDICES, AFTER), x)
+            self.assertEqual(self.js("T.equivalent(a)", x), calc.equivalent(x, INDICES, AFTER), x)
+            self.assertEqual(self.js("T.compareMine(a)", x), calc.compare_mine(x, invs, INDICES, AFTER), x)
 
     def test_the_server_table_rules_here_too(self):
         new = json.loads(json.dumps(BUNDLED["data"]))
@@ -63,10 +63,10 @@ class TestSameAsServer(Tela):
         self.assertEqual(self.js("(T.useTaxTable(null), T.taxBands({ tipo: 'fii' }))"), [[None, 20]])
 
 
-class TestProjection(Tela):
-    def last(self, *invs, aporte=0):
-        self.usar(base(investimentos=list(invs)))
-        return self.js(f"T.projetar(T.S.d.investimentos, 1, {aporte}, true).pts.at(-1).valor")
+class TestProjection(Screen):
+    def last(self, *invs, contribution=0):
+        self.use(base(investimentos=list(invs)))
+        return self.js(f"T.projectAhead(T.S.d.investimentos, 1, {contribution}, true).pts.at(-1).valor")
 
     def test_each_one_pays_its_own(self):
         self.assertAlmostEqual(self.last(inv()), 11200, places=4)
@@ -77,150 +77,150 @@ class TestProjection(Tela):
         self.assertAlmostEqual(self.last(inv(tipo="previdencia")), 11200, places=4)
 
     def test_a_future_deposit_follows_the_rule_of_its_day(self):
-        free, bundled = self.last(inv(), aporte=500), BUNDLED["data"]["regressiva"]
+        free, bundled = self.last(inv(), contribution=500), BUNDLED["data"]["regressiva"]
         self.addCleanup(self.js, "T.useTaxTable(null)")
         self.js("(T.useTaxTable({ ...a, regressiva: [...a.regressiva, { desde: '2027-04-01', faixas: [[null, 0]] }] }), true)", {**BUNDLED["data"], "regressiva": bundled})
-        self.assertGreater(self.last(inv(), aporte=500), free, "metade do ano adiante, a regra nova já vale")
+        self.assertGreater(self.last(inv(), contribution=500), free, "metade do ano adiante, a regra nova já vale")
 
 
-class TestForm(Tela):
+class TestForm(Screen):
     def edit(self, *invs, ui=None):
-        self.abrir(base(bancos=BANCOS, investimentos=list(invs)), ui={"tab": "investimentos", **(ui or {})})
-        self.clicar('#app .inv[data-id="i1"]')
-        self.assertEqual(self.folha(), "Editar investimento")
+        self.open_(base(bancos=BANKS, investimentos=list(invs)), ui={"tab": "investimentos", **(ui or {})})
+        self.click('#app .inv[data-id="i1"]')
+        self.assertEqual(self.sheet(), "Editar investimento")
 
     def saved(self):
-        return next(i for i in self.dados()["investimentos"] if i["id"] == "i1")
+        return next(i for i in self.data()["investimentos"] if i["id"] == "i1")
 
     def open_tax(self):
-        if self.conta('.folha [data-dobra="inv-imposto"].shut'):
-            self.clicar('.folha [data-dobra="inv-imposto"] > .lbl')
+        if self.account('.folha [data-dobra="inv-imposto"].shut'):
+            self.click('.folha [data-dobra="inv-imposto"] > .lbl')
 
     def test_the_date_shows_only_where_it_decides(self):
         self.edit(inv(tipo="cdb"))
-        self.assertEqual((self.conta("#f-aplicado"), self.texto("#aj-imposto")), (0, "· 22,5% a 15%"))
+        self.assertEqual((self.account("#f-aplicado"), self.text("#aj-imposto")), (0, "· 22,5% a 15%"))
         for kind, label in (("fii", "· 20%"), ("acoes", "· 15%"), ("previdencia", "· Não desconta"), ("lci", "· Isento")):
-            self.clicar(f'.folha [data-a="f-tipo"][data-v="{kind}"]')
-            self.assertEqual((self.texto("#aj-imposto"), self.conta("#f-aplicado")), (label, int(kind == "lci")), kind)
+            self.click(f'.folha [data-a="f-tipo"][data-v="{kind}"]')
+            self.assertEqual((self.text("#aj-imposto"), self.account("#f-aplicado")), (label, int(kind == "lci")), kind)
         for kind in ("dinheiro", "bens"):
-            self.clicar(f'.folha [data-a="f-tipo"][data-v="{kind}"]')
-            self.assertEqual(self.conta('.folha [data-dobra="inv-imposto"]'), 0, "sem imposto, sem o campo")
+            self.click(f'.folha [data-a="f-tipo"][data-v="{kind}"]')
+            self.assertEqual(self.account('.folha [data-dobra="inv-imposto"]'), 0, "sem imposto, sem o campo")
 
     def test_an_lci_applied_in_2027(self):
         self.pg.clock.set_fixed_time("2027-03-01T10:00:00-03:00")
         self.addCleanup(lambda: self.pg.clock.set_fixed_time("2026-11-02T10:00:00-03:00"))
         self.edit(inv(data_valor="2027-02-01"))
-        self.assertEqual((self.pg.input_value("#f-aplicado"), self.texto("#aj-imposto")), ("2026-11-02", "· Isento"), "o dia do cadastro, e não o do saldo")
-        self.assertIn("Antes de 01/01/2027: isento. A partir de 01/01/2027: 5%.", self.folha_texto())
-        self.preencher("#f-aplicado", "2027-01-15")
-        self.assertEqual(self.texto("#aj-imposto"), "· 5%")
-        self.clicar(SAVE)
+        self.assertEqual((self.pg.input_value("#f-aplicado"), self.text("#aj-imposto")), ("2026-11-02", "· Isento"), "o dia do cadastro, e não o do saldo")
+        self.assertIn("Antes de 01/01/2027: isento. A partir de 01/01/2027: 5%.", self.sheet_text())
+        self.fill_in("#f-aplicado", "2027-01-15")
+        self.assertEqual(self.text("#aj-imposto"), "· 5%")
+        self.click(SAVE)
         self.assertEqual(self.saved()["aplicado_em"], "2027-01-15")
         self.assertNotIn("aliquota", self.saved())
 
     def test_a_new_lci_follows_the_day_of_its_value(self):
         self.pg.clock.set_fixed_time("2027-03-01T10:00:00-03:00")
         self.addCleanup(lambda: self.pg.clock.set_fixed_time("2026-11-02T10:00:00-03:00"))
-        self.abrir(base(bancos=BANCOS), ui={"tab": "investimentos"})
-        self.clicar('#nav [data-a="novo"]')
-        self.clicar('.folha [data-a="f-tipo"][data-v="lci"]')
-        self.assertEqual((self.pg.input_value("#f-aplicado"), self.texto("#aj-imposto")), ("2027-03-01", "· 5%"))
-        self.preencher("#f-data", "2026-12-20")
-        self.assertEqual((self.pg.input_value("#f-aplicado"), self.texto("#aj-imposto")), ("2026-12-20", "· Isento"))
+        self.open_(base(bancos=BANKS), ui={"tab": "investimentos"})
+        self.click('#nav [data-a="novo"]')
+        self.click('.folha [data-a="f-tipo"][data-v="lci"]')
+        self.assertEqual((self.pg.input_value("#f-aplicado"), self.text("#aj-imposto")), ("2027-03-01", "· 5%"))
+        self.fill_in("#f-data", "2026-12-20")
+        self.assertEqual((self.pg.input_value("#f-aplicado"), self.text("#aj-imposto")), ("2026-12-20", "· Isento"))
 
     def test_another_rate(self):
         self.edit(inv(tipo="fii"))
-        self.assertEqual(self.conta('.folha [data-dobra="inv-imposto"].shut'), 1, "fechado: só abre quem precisa")
+        self.assertEqual(self.account('.folha [data-dobra="inv-imposto"].shut'), 1, "fechado: só abre quem precisa")
         self.open_tax()
         self.assertEqual((self.pg.input_value("#f-aliquota"), self.pg.get_attribute("#f-aliquota", "placeholder")), ("", "20"))
-        self.assertIn("Sem um número aqui, vale a alíquota da tabela: 20%.", self.folha_texto())
-        self.preencher("#f-aliquota", "80")
-        self.clicar(SAVE)
-        self.assertEqual(self.textos(".folha .msg-erro"), ["De 0 a 50%."])
-        self.preencher("#f-aliquota", "12,5")
-        self.assertEqual(self.texto("#aj-imposto"), "· 12,5%")
-        self.clicar(SAVE)
+        self.assertIn("Sem um número aqui, vale a alíquota da tabela: 20%.", self.sheet_text())
+        self.fill_in("#f-aliquota", "80")
+        self.click(SAVE)
+        self.assertEqual(self.texts(".folha .msg-erro"), ["De 0 a 50%."])
+        self.fill_in("#f-aliquota", "12,5")
+        self.assertEqual(self.text("#aj-imposto"), "· 12,5%")
+        self.click(SAVE)
         self.assertEqual(self.saved()["aliquota"], 12.5)
-        self.clicar('#app .inv[data-id="i1"]')
+        self.click('#app .inv[data-id="i1"]')
         self.open_tax()
         self.assertEqual(self.pg.input_value("#f-aliquota"), "12,5")
-        self.preencher("#f-aliquota", "")
-        self.assertEqual(self.texto("#aj-imposto"), "· 20%")
-        self.clicar(SAVE)
+        self.fill_in("#f-aliquota", "")
+        self.assertEqual(self.text("#aj-imposto"), "· 20%")
+        self.click(SAVE)
         self.assertNotIn("aliquota", self.saved())
 
     def test_the_field_has_the_measures_of_the_others(self):
         self.edit(inv(tipo="fii"))
         self.open_tax()
-        self.assertEqual(self.pg.evaluate(REGUA % ('[data-dobra="inv-imposto"] .pref', '[data-dobra="inv-rend"] .pref')), [])
-        self.assertEqual(self.pg.evaluate(REGUA % ('[data-dobra="inv-imposto"] > .lbl', '[data-dobra="inv-rend"] > .lbl')), [])
+        self.assertEqual(self.pg.evaluate(RULER % ('[data-dobra="inv-imposto"] .pref', '[data-dobra="inv-rend"] .pref')), [])
+        self.assertEqual(self.pg.evaluate(RULER % ('[data-dobra="inv-imposto"] > .lbl', '[data-dobra="inv-rend"] > .lbl')), [])
         for width in (390, 320):
             self.pg.set_viewport_size({"width": width, "height": 844})
             self.pg.wait_for_timeout(300)  # os botões se ajeitam depois que a largura muda
-            self.assertEqual({**self.pg.evaluate(LARGURA), "cortados": []}, {"passa": False, "fora": [], "cortados": []}, width)  # o Fechar tudo da janela é só o ícone
+            self.assertEqual({**self.pg.evaluate(WIDTH), "cortados": []}, {"passa": False, "fora": [], "cortados": []}, width)  # o Fechar tudo da janela é só o ícone
         self.pg.set_viewport_size({"width": 390, "height": 844})
 
     def test_a_paper_ending_in_11_may_be_a_reit(self):
         self.edit(inv(tipo="acoes", ticker="CASA11", qtd=5, indexador="estimado", taxa=10, cotacao={"preco": 100, "em": "2026-11-02"}))
-        self.assertIn("É um fundo imobiliário? O imposto é outro.", self.texto("#aj-papel"))
-        self.preencher("#f-ticker", "BOLA3")
-        self.assertNotIn("fundo imobiliário", self.texto("#aj-papel"))
-        self.preencher("#f-ticker", "CASA11")
-        self.clicar('#aj-papel [data-a="f-tipo"]')
-        self.assertEqual((self.texto('.folha [data-a="f-tipo"].on'), self.pg.input_value("#f-ticker")), ("Fundo imobiliário", "CASA11"))
-        self.assertNotIn("É um fundo", self.texto("#aj-papel"))
-        self.clicar(SAVE)
+        self.assertIn("É um fundo imobiliário? O imposto é outro.", self.text("#aj-papel"))
+        self.fill_in("#f-ticker", "BOLA3")
+        self.assertNotIn("fundo imobiliário", self.text("#aj-papel"))
+        self.fill_in("#f-ticker", "CASA11")
+        self.click('#aj-papel [data-a="f-tipo"]')
+        self.assertEqual((self.text('.folha [data-a="f-tipo"].on'), self.pg.input_value("#f-ticker")), ("Fundo imobiliário", "CASA11"))
+        self.assertNotIn("É um fundo", self.text("#aj-papel"))
+        self.click(SAVE)
         got = self.saved()
         self.assertEqual((got["tipo"], got["ticker"], got["qtd"], got["cotacao"]["preco"]), ("fii", "CASA11", 5, 100))
 
     def test_who_already_had_it_changes_nothing(self):
         old = inv(tipo="acoes", ticker="CASA11", qtd=5, indexador="estimado", taxa=10)
         self.edit(old)
-        self.clicar(SAVE)
+        self.click(SAVE)
         self.assertEqual((self.saved()["tipo"], self.saved().get("aplicado_em"), self.saved().get("aliquota")), ("acoes", None, None))
 
     def test_without_the_first_day_the_old_one_is_kept(self):
         old = inv(tipo="cdb", data_valor="2026-06-01")
         del old["criado_em"]
         self.edit(old)
-        self.digitar("#f-valor", "1200000")
-        self.clicar(SAVE)
+        self.type_in("#f-valor", "1200000")
+        self.click(SAVE)
         self.assertEqual((self.saved()["data_valor"], self.saved()["aplicado_em"]), ("2026-11-02", "2026-06-01"))
 
     def test_a_deposit_under_another_rule_is_told(self):
         self.pg.clock.set_fixed_time("2027-01-04T10:00:00-03:00")
         self.addCleanup(lambda: self.pg.clock.set_fixed_time("2026-11-02T10:00:00-03:00"))
         self.edit(inv())
-        self.clicar('.folha [data-a="inv-aplicar"]')
+        self.click('.folha [data-a="inv-aplicar"]')
         warning = "Nesta data, o imposto é outro: 5%."
-        self.assertIn(warning, self.folha_texto())
-        self.preencher("#ap-data", "2026-12-30")
-        self.assertNotIn(warning, self.folha_texto())
+        self.assertIn(warning, self.sheet_text())
+        self.fill_in("#ap-data", "2026-12-30")
+        self.assertNotIn(warning, self.sheet_text())
 
     def test_the_split_by_kind_gives_each_its_color(self):
         kinds = ("acoes", "ouro", "fii", "outro")
-        self.abrir(base(bancos=BANCOS, investimentos=[inv(id=k, tipo=k) for k in kinds]), ui={"tab": "investimentos", "gAgrup": "tipo"})
-        colors = self.js("Object.fromEntries(T.grupos(T.S.d.investimentos, 'tipo').map(g => [g.k, [g.nome, g.cor]]))")
+        self.open_(base(bancos=BANKS, investimentos=[inv(id=k, tipo=k) for k in kinds]), ui={"tab": "investimentos", "gAgrup": "tipo"})
+        colors = self.js("Object.fromEntries(T.groups(T.S.d.investimentos, 'tipo').map(g => [g.k, [g.nome, g.cor]]))")
         self.assertEqual(colors, {"acoes": ["Ações", "var(--c7)"], "ouro": ["Ouro", "var(--c8)"], "fii": ["Fundo imobiliário", "var(--c9)"], "outro": ["Outro", "var(--c0)"]})
 
 
-class TestTablesCard(Tela):
+class TestTablesCard(Screen):
     def card(self, reply="{ changed: [], failed: 0, tables: T.S.tables }"):
-        self.abrir(base(bancos=BANCOS, investimentos=[inv()]))
+        self.open_(base(bancos=BANKS, investimentos=[inv()]))
         self.js(f"(T.api.refreshTables = async () => ({reply}), true)")
-        self.ir_mais("config", "dados")
+        self.go_to_more("config", "dados")
 
     def test_what_it_shows(self):
         self.card()
         day = date.fromisoformat(BUNDLED["updated"])
-        rows = self.textos("#tabelas .ot")
+        rows = self.texts("#tabelas .ot")
         self.assertEqual((rows[0], [r.split("\n")[0] for r in rows]), (f"Imposto dos investimentos\nConferida em {day:%d/%m/%Y}. Ver a fonte",
                                                                      list(tables.TITLES.values())))
         self.assertEqual(self.pg.get_attribute("#tabelas .ot a", "href"), BUNDLED["source"])
         for width in (390, 320):
             self.pg.set_viewport_size({"width": width, "height": 844})
             self.pg.wait_for_timeout(300)  # os botões se ajeitam depois que a largura muda
-            self.assertEqual(self.pg.evaluate(LARGURA), {"passa": False, "fora": [], "cortados": []}, width)
+            self.assertEqual(self.pg.evaluate(WIDTH), {"passa": False, "fora": [], "cortados": []}, width)
         self.pg.set_viewport_size({"width": 390, "height": 844})
 
     def test_update_now(self):
@@ -234,18 +234,18 @@ class TestTablesCard(Tela):
                              "Tabela nova: Imposto dos investimentos")):
             with self.subTest(said):
                 self.card(reply)
-                self.clicar('#tabelas [data-a="tables-refresh"]')
-                self.assertEqual(self.aviso(), said)
-        self.assertIn("Conferida em 01/06/2027.", self.texto("#tabelas .ot"))
+                self.click('#tabelas [data-a="tables-refresh"]')
+                self.assertEqual(self.notice(), said)
+        self.assertIn("Conferida em 01/06/2027.", self.text("#tabelas .ot"))
         self.assertEqual(self.js("T.taxBands({ tipo: 'lci' })"), [[None, 7]])
-        self.assertEqual(self.js("[T.feriado('2026-07-02'), T.feriado('2027-07-02')]"), ["", "Feriado novo"])
-        self.assertEqual(self.js("[T.prazoReemb({ a: 'plano' }), T.prazoReemb({ a: 'plano', prazo: 10 }), T.prazoReemb({ a: 'empresa' })]"), [45, 10, 30])
+        self.assertEqual(self.js("[T.holiday('2026-07-02'), T.holiday('2027-07-02')]"), ["", "Feriado novo"])
+        self.assertEqual(self.js("[T.refundDueDate({ a: 'plano' }), T.refundDueDate({ a: 'plano', prazo: 10 }), T.refundDueDate({ a: 'empresa' })]"), [45, 10, 30])
         self.assertEqual(self.js("[T.suggested('milhas'), T.suggested('niveis')]"), [["Milhas Novas"], ["Nível Novo"]])
 
     def test_without_the_network(self):
         self.card("await Promise.reject(new Error('Sem conexão.'))")
-        self.clicar('#tabelas [data-a="tables-refresh"]')
-        self.assertEqual((self.aviso(), self.texto("#tabelas button")), ("Sem conexão.", "Atualizar agora"))
+        self.click('#tabelas [data-a="tables-refresh"]')
+        self.assertEqual((self.notice(), self.text("#tabelas button")), ("Sem conexão.", "Atualizar agora"))
 
 
 if __name__ == "__main__":

@@ -49,12 +49,12 @@ describe("AiUsage.record", () => {
 
   it("keeps the last 40 calls and 120 days", (t) => {
     const { u, dir, disk } = usage(t);
-    const dias = {};
+    const days = {};
     for (let i = 0; i < 130; i++) {
       const d = new Date(2026, 5, 1 + i);
-      dias[`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`] = { chamadas: 1 };
+      days[`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`] = { chamadas: 1 };
     }
-    fs.writeFileSync(path.join(dir, "uso_ia.json"), JSON.stringify({ dias, ultimas: Array.from({ length: 45 }, (_, i) => ({ n: i })) }));
+    fs.writeFileSync(path.join(dir, "uso_ia.json"), JSON.stringify({ dias: days, ultimas: Array.from({ length: 45 }, (_, i) => ({ n: i })) }));
     u.record({ kind: "mensagem", entity: "x" });
     const out = disk();
     assert.equal(Object.keys(out.dias).length, 120);
@@ -79,15 +79,15 @@ describe("AiUsage.record", () => {
 describe("revisão: o uso_ia.json que não abre", () => {
   it("é guardado ao lado antes de gravar por cima (os 120 dias de antes não se perdem)", (t) => {
     const { u, dir, disk } = usage(t);
-    const ruim = '{"dias": {"2026-11-01": {"chamadas": 7}}, "ultimas": [{"tipo": "mens'; // cortado
-    fs.writeFileSync(path.join(dir, "uso_ia.json"), ruim);
+    const bad = '{"dias": {"2026-11-01": {"chamadas": 7}}, "ultimas": [{"tipo": "mens'; // cortado
+    fs.writeFileSync(path.join(dir, "uso_ia.json"), bad);
     assert.deepEqual(u.read(), {}, "a leitura: nada");
-    assert.equal(fs.readFileSync(path.join(dir, "uso_ia.json"), "utf8"), ruim, "só ler não mexe");
+    assert.equal(fs.readFileSync(path.join(dir, "uso_ia.json"), "utf8"), bad, "só ler não mexe");
     u.record({ kind: "mensagem", entity: "x" });
     assert.equal(disk().dias["2026-11-02"].chamadas, 1);
-    const guardados = fs.readdirSync(dir).filter((f) => f.startsWith("uso_ia.json.ilegivel-"));
-    assert.deepEqual(guardados, ["uso_ia.json.ilegivel-2026-11-02-100000"]);
-    assert.equal(fs.readFileSync(path.join(dir, guardados[0]), "utf8"), ruim);
+    const stored = fs.readdirSync(dir).filter((f) => f.startsWith("uso_ia.json.ilegivel-"));
+    assert.deepEqual(stored, ["uso_ia.json.ilegivel-2026-11-02-100000"]);
+    assert.equal(fs.readFileSync(path.join(dir, stored[0]), "utf8"), bad);
     // um que não é o formato (uma lista): também
     fs.writeFileSync(path.join(dir, "uso_ia.json"), "[1, 2]");
     t.mock.timers.tick(1000);

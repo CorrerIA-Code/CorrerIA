@@ -11,7 +11,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { tmpDir } from "../helpers.mjs";
-import { noDiaCerto } from "../../rootfs/app/helpers/recurrence.js";
+import { onRightDay } from "../../rootfs/app/helpers/recurrence.js";
 
 const P = "calendar.pessoal";
 
@@ -25,14 +25,14 @@ describe("a repeating event: Editar and Apagar with each scope", () => {
   after(async () => {
     if (stack) await stack.stop();
   });
-  const series = async (name) => (await stack.events(P, 0, 12)).filter((e) => e.summary.startsWith(name));
+  const seriesList = async (name) => (await stack.events(P, 0, 12)).filter((e) => e.summary.startsWith(name));
 
   it("Só este evento (edit): that day changes, the others stay; the changed one no longer repeats", async () => {
     await c.call("calendar/event/create", { entity_id: P, event: { summary: "Inglês", start: isoAt(1, 18), end: isoAt(1, 19), rrule: "FREQ=DAILY;COUNT=5" } });
-    const occ = await series("Inglês");
+    const occ = await seriesList("Inglês");
     assert.equal(occ.length, 5);
     await c.call("calendar/event/update", { entity_id: P, uid: occ[1].uid, recurrence_id: occ[1].recurrence_id, event: { summary: "Inglês (reposição)", start: isoAt(2, 20), end: isoAt(2, 21) } });
-    const now = await series("Inglês");
+    const now = await seriesList("Inglês");
     assert.deepEqual(
       now.map((e) => [e.summary, e.start]),
       [
@@ -46,10 +46,10 @@ describe("a repeating event: Editar and Apagar with each scope", () => {
     assert.equal(now[1].rrule, undefined, "the one changed is a plain event now");
   });
   it("Este e os próximos (edit): the earlier ones keep the old name, a new series from that day", async () => {
-    const occ = (await series("Inglês")).filter((e) => e.summary === "Inglês");
+    const occ = (await seriesList("Inglês")).filter((e) => e.summary === "Inglês");
     const third = occ.find((e) => e.start === isoAt(3, 18));
     await c.call("calendar/event/update", { entity_id: P, uid: third.uid, recurrence_id: third.recurrence_id, recurrence_range: "THISANDFUTURE", event: { summary: "Inglês avançado", start: isoAt(3, 19), end: isoAt(3, 20), rrule: "FREQ=DAILY;COUNT=3" } });
-    const now = await series("Inglês");
+    const now = await seriesList("Inglês");
     assert.deepEqual(
       now.map((e) => [e.summary, e.start]),
       [
@@ -64,47 +64,47 @@ describe("a repeating event: Editar and Apagar with each scope", () => {
     assert.match(now[0].rrule, /UNTIL=/, "the old one ends the day before");
   });
   it("1.221.0: todo mês no dia 31: a agenda também mostra os meses curtos, no último dia", async () => {
-    const ano = new Date().getFullYear() + 1;
-    await c.call("calendar/event/create", { entity_id: P, event: { summary: "Aluguel", start: `${ano}-01-31`, end: `${ano}-02-01`, description: "#conta\nValor: R$ 900,00", rrule: noDiaCerto("FREQ=MONTHLY", `${ano}-01-31`) } });
-    const { events } = await c.call("cronologia/events/list", { entity_id: P, start: new Date(ano, 0, 1).toISOString(), end: new Date(ano, 6, 1).toISOString() });
-    const ultimo = (m) => `${ano}-${String(m).padStart(2, "0")}-${new Date(ano, m, 0).getDate()}`;
-    assert.deepEqual(events.filter((e) => e.summary === "Aluguel").map((e) => e.start), [1, 2, 3, 4, 5, 6].map(ultimo));
+    const year = new Date().getFullYear() + 1;
+    await c.call("calendar/event/create", { entity_id: P, event: { summary: "Aluguel", start: `${year}-01-31`, end: `${year}-02-01`, description: "#conta\nValor: R$ 900,00", rrule: onRightDay("FREQ=MONTHLY", `${year}-01-31`) } });
+    const { events } = await c.call("cronologia/events/list", { entity_id: P, start: new Date(year, 0, 1).toISOString(), end: new Date(year, 6, 1).toISOString() });
+    const last = (m) => `${year}-${String(m).padStart(2, "0")}-${new Date(year, m, 0).getDate()}`;
+    assert.deepEqual(events.filter((e) => e.summary === "Aluguel").map((e) => e.start), [1, 2, 3, 4, 5, 6].map(last));
   });
   it("Apagar › Só este evento: only that day leaves", async () => {
     await c.call("calendar/event/create", { entity_id: P, event: { summary: "Violão", start: isoAt(1, 7), end: isoAt(1, 8), rrule: "FREQ=DAILY;COUNT=6" } });
-    const occ = await series("Violão");
+    const occ = await seriesList("Violão");
     await c.call("calendar/event/delete", { entity_id: P, uid: occ[2].uid, recurrence_id: occ[2].recurrence_id });
     assert.deepEqual(
-      (await series("Violão")).map((e) => e.start.slice(0, 10)),
+      (await seriesList("Violão")).map((e) => e.start.slice(0, 10)),
       [day(1), day(2), day(4), day(5), day(6)],
     );
   });
   it("Apagar › Este e os próximos: the ones before stay", async () => {
-    const occ = await series("Violão");
+    const occ = await seriesList("Violão");
     const fourth = occ.find((e) => e.start.startsWith(day(4)));
     await c.call("calendar/event/delete", { entity_id: P, uid: fourth.uid, recurrence_id: fourth.recurrence_id, recurrence_range: "THISANDFUTURE" });
     assert.deepEqual(
-      (await series("Violão")).map((e) => e.start.slice(0, 10)),
+      (await seriesList("Violão")).map((e) => e.start.slice(0, 10)),
       [day(1), day(2)],
     );
   });
   it("Apagar › Toda a série: no recurrence id, every repetition goes", async () => {
-    const occ = await series("Violão");
+    const occ = await seriesList("Violão");
     await c.call("calendar/event/delete", { entity_id: P, uid: occ[1].uid });
-    assert.deepEqual(await series("Violão"), []);
+    assert.deepEqual(await seriesList("Violão"), []);
   });
   it("this and the next ones from the first day is the whole series", async () => {
     await c.call("calendar/event/create", { entity_id: P, event: { summary: "Yoga", start: day(1), end: day(2), rrule: "FREQ=WEEKLY" } });
-    const [first] = await series("Yoga");
+    const [first] = await seriesList("Yoga");
     await c.call("calendar/event/delete", { entity_id: P, uid: first.uid, recurrence_id: first.recurrence_id, recurrence_range: "THISANDFUTURE" });
-    assert.deepEqual(await series("Yoga"), []);
+    assert.deepEqual(await seriesList("Yoga"), []);
   });
   it("an occurrence that does not exist is refused (and nothing changes)", async () => {
     await c.call("calendar/event/create", { entity_id: P, event: { summary: "Dança", start: isoAt(1, 21), end: isoAt(1, 22), rrule: "FREQ=DAILY;COUNT=2" } });
-    const [first] = await series("Dança");
+    const [first] = await seriesList("Dança");
     await assert.rejects(c.call("calendar/event/delete", { entity_id: P, uid: first.uid, recurrence_id: "19990101T210000" }), { code: "not_found" });
     await assert.rejects(c.call("calendar/event/delete", { entity_id: P, uid: "nao-existe" }), { code: "not_found" });
-    assert.equal((await series("Dança")).length, 2);
+    assert.equal((await seriesList("Dança")).length, 2);
   });
 });
 
@@ -135,9 +135,9 @@ describe("what each calendar allows (CalDAV, Google, Outlook without editing)", 
   });
   it("Google creates and deletes, but does not update: the app creates the new one and deletes the old one, in one order (1.222.0)", async () => {
     const ev = (await stack.events("calendar.familia", 0, 3)).find((e) => e.summary === "Consulta do Theo");
-    const novo = await c.call("calendar/event/update", { entity_id: "calendar.familia", uid: ev.uid, event: { summary: "Consulta do Theo (pediatra)", start: isoAt(0, 16), end: isoAt(0, 17), description: "Levar a carteirinha" }, antes: ev });
+    const newItem = await c.call("calendar/event/update", { entity_id: "calendar.familia", uid: ev.uid, event: { summary: "Consulta do Theo (pediatra)", start: isoAt(0, 16), end: isoAt(0, 17), description: "Levar a carteirinha" }, antes: ev });
     const now = (await stack.events("calendar.familia", 0, 3)).filter((e) => e.summary.startsWith("Consulta do Theo"));
-    assert.deepEqual([novo, novo.uid === ev.uid], [{ entity_id: "calendar.familia", uid: now[0].uid }, false]);
+    assert.deepEqual([newItem, newItem.uid === ev.uid], [{ entity_id: "calendar.familia", uid: now[0].uid }, false]);
     assert.deepEqual(
       now.map((e) => [e.summary, e.description]),
       [["Consulta do Theo (pediatra)", "Levar a carteirinha"]],
@@ -207,7 +207,7 @@ describe("the server's pushes and guards", () => {
     assert.equal(res.status, 200);
     assert.ok(stack.app.lines.some((l) => /importado de arquivo/.test(l)));
     assert.equal((await c.call("cronologia/bootstrap")).prefs.app.accent, "rosa");
-    const bad = await fetch(`${stack.url}/api/extract`, { method: "POST", body: "{nada" });
+    const bad = await fetch(`${stack.url}/api/extract`, { method: "POST", body: "{nothingVal" });
     assert.equal(bad.status, 400);
   });
 });

@@ -6,8 +6,8 @@ import { nextState, NextSensor, NEXT_ID } from "../rootfs/app/integrations/next-
 import { occurrenceKey } from "../rootfs/app/services/kinds.js";
 
 const NOW = at(2026, 11, 2, 14, 0).getTime();
-const CASA = { id: "calendar.casa", nome: "Casa" };
-const ESCOLA = { id: "calendar.escola", nome: "Escola" };
+const HOME = { id: "calendar.casa", nome: "Casa" };
+const SCHOOL = { id: "calendar.escola", nome: "Escola" };
 const iso = (ms) => {
   const d = new Date(ms);
   const p = (n) => String(n).padStart(2, "0");
@@ -21,7 +21,7 @@ const ev = (cal, summary, h, m, mins = 60, extra = {}) => {
 const day = (cal, summary) => ({ cal, e: { uid: summary, summary, start: "2026-11-02", end: "2026-11-03" }, s: at(2026, 11, 2, 0, 0).getTime(), f: at(2026, 11, 3, 0, 0).getTime() });
 
 describe("proximo: what the sensor says", () => {
-  const list = [day(CASA, "Feriado"), ev(CASA, "Reunião", 13, 30, 60), ev(ESCOLA, "Natação", 16, 0, 45, { location: "Clube" }), ev(CASA, "Dentista", 15, 0, 30)];
+  const list = [day(HOME, "Feriado"), ev(HOME, "Reunião", 13, 30, 60), ev(SCHOOL, "Natação", 16, 0, 45, { location: "Clube" }), ev(HOME, "Dentista", 15, 0, 30)];
   it("the next one that starts, with the title, the end, the place and what is happening now; the whole day stays out", () => {
     const s = nextState(list, {}, NOW);
     assert.equal(s.state, iso(at(2026, 11, 2, 15, 0).getTime()));
@@ -31,19 +31,19 @@ describe("proximo: what the sensor says", () => {
     );
   });
   it("a dose of medicine stays out (it has its own sensor)", () => {
-    const dose = ev(CASA, "Vitamina", 14, 30, 15, { description: "#remédio\nDose: 1 comprimido" });
+    const dose = ev(HOME, "Vitamina", 14, 30, 15, { description: "#remédio\nDose: 1 comprimido" });
     assert.equal(nextState([dose, ...list], {}, NOW).attributes.titulo, "Dentista");
   });
   it("one marked Feito stays out; nothing ahead: unknown", () => {
-    const checks = { [occurrenceKey(CASA.id, list[3].e)]: { by: "Ana" } };
+    const checks = { [occurrenceKey(HOME.id, list[3].e)]: { by: "Ana" } };
     const s = nextState(list, checks, NOW);
     assert.deepEqual([s.attributes.titulo, s.attributes.local, s.attributes.calendario], ["Natação", "Clube", "Escola"]);
-    const none = nextState([day(CASA, "Feriado"), ev(CASA, "Reunião", 13, 30, 60)], {}, NOW);
+    const none = nextState([day(HOME, "Feriado"), ev(HOME, "Reunião", 13, 30, 60)], {}, NOW);
     assert.deepEqual([none.state, none.attributes.titulo, none.attributes.agora], ["unknown", null, "Reunião"]);
     assert.equal(nextState([], {}, NOW).attributes.agora, null);
   });
   it("more than 2 days ahead: not yet", () => {
-    const far = { ...ev(CASA, "Viagem", 9, 0), s: NOW + 3 * 86400000, f: NOW + 3 * 86400000 + 3600000 };
+    const far = { ...ev(HOME, "Viagem", 9, 0), s: NOW + 3 * 86400000, f: NOW + 3 * 86400000 + 3600000 };
     assert.equal(nextState([far], {}, NOW).state, "unknown");
   });
 });
@@ -53,14 +53,14 @@ describe("proximo: publishing", () => {
   afterEach(() => {
     globalThis.fetch = realFetch;
   });
-  const make = (calls, { ok = true, on = true, lista = [ev(CASA, "Dentista", 15, 0, 30)] } = {}) => {
+  const make = (calls, { ok = true, on = true, lista: itemList = [ev(HOME, "Dentista", 15, 0, 30)] } = {}) => {
     const warns = [];
     globalThis.fetch = async (url, opts) => {
       calls.push([opts.method, url.split("/states/")[1], opts.body ? JSON.parse(opts.body) : null]);
       if (ok === "throw") throw new Error("offline");
       return { ok, status: ok ? 200 : 500 };
     };
-    const s = new NextSensor({ rest: "http://ha/api", token: "t", log: { warn: (m) => warns.push(m) }, enabled: () => on, events: async () => ({ lista }), checks: () => ({}) });
+    const s = new NextSensor({ rest: "http://ha/api", token: "t", log: { warn: (m) => warns.push(m) }, enabled: () => on, events: async () => ({ lista: itemList }), checks: () => ({}) });
     return { s, warns };
   };
   it("sends it; the same thing a minute later: not again; 5 minutes later: again (the minutes)", async () => {
@@ -117,7 +117,7 @@ describe("proximo: publishing", () => {
 
 describe("proximo: the edges", () => {
   it("two going on now: the one that started last is the one of now; a publish that fails in the background is let go", (t) => {
-    const s = nextState([ev(CASA, "Plantão", 12, 0, 240), ev(ESCOLA, "Aula", 13, 45, 60), ev(CASA, "Dentista", 15, 0, 30)], {}, NOW);
+    const s = nextState([ev(HOME, "Plantão", 12, 0, 240), ev(SCHOOL, "Aula", 13, 45, 60), ev(HOME, "Dentista", 15, 0, 30)], {}, NOW);
     assert.equal(s.attributes.agora, "Aula");
     t.mock.timers.enable({ apis: ["setTimeout"] });
     const sensor = new NextSensor({ rest: "http://ha/api", token: "t", log: { warn() {} }, enabled: () => true, events: async () => ({ lista: [] }), checks: () => ({}) });

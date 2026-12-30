@@ -9,17 +9,17 @@ import path from "node:path";
 import http from "node:http";
 
 const context = { tela: "Agora" };
-const pedidos = [];
+const requests = [];
 let stack;
 let c;
 let correria;
 
 before(async () => {
   correria = http.createServer((req, res) => {
-    const partes = [];
-    req.on("data", (p) => partes.push(p));
+    const parts = [];
+    req.on("data", (p) => parts.push(p));
     req.on("end", () => {
-      pedidos.push({ url: req.url, headers: req.headers, corpo: JSON.parse(Buffer.concat(partes).toString("utf8")) });
+      requests.push({ url: req.url, headers: req.headers, corpo: JSON.parse(Buffer.concat(parts).toString("utf8")) });
       res.writeHead(200, { "content-type": "application/json" });
       if (req.url === "/api/central/transcrever") return res.end(JSON.stringify({ texto: "Regar as plantas", uso: { entrada: 40, saida: 4, custo_usd: 0.0001 } }));
       res.end(JSON.stringify({ data: { resposta: "Oi, pelo CorrerIA.", acoes: [] }, ia: "correria.claude", modelo: "claude-de-mentira", uso: { entrada: 900, saida: 100, custo_usd: 0.003 } }));
@@ -49,10 +49,10 @@ describe("Central do CorrerIA no servidor", () => {
     assert.deepEqual(st.using, { id: "correria.claude", name: "Claude (pelo CorrerIA)" });
     const out = await c.call("cronologia/ai/chat", { messages: [{ role: "user", text: "Oi" }], context });
     assert.equal(out.reply, "Oi, pelo CorrerIA.");
-    const chave = JSON.parse(fs.readFileSync(path.join(stack.dirs.share, "cronologia", "correria.json"), "utf8")).chave;
-    assert.deepEqual([pedidos.length, pedidos[0].url, pedidos[0].headers.authorization, pedidos[0].headers["x-app"], pedidos[0].corpo.task_name], [1, "/api/central/gerar", `Bearer ${chave}`, "cronologia", "CronologIA: Conversa por chat"]);
-    const uso = await c.call("cronologia/ai/usage");
-    assert.deepEqual([uso.ultimas[0].ia, uso.ultimas[0].tokens, uso.ultimas[0].custo_usd], ["correria.claude", 1000, 0.003]);
+    const key = JSON.parse(fs.readFileSync(path.join(stack.dirs.share, "cronologia", "correria.json"), "utf8")).chave;
+    assert.deepEqual([requests.length, requests[0].url, requests[0].headers.authorization, requests[0].headers["x-app"], requests[0].corpo.task_name], [1, "/api/central/gerar", `Bearer ${key}`, "cronologia", "CronologIA: Conversa por chat"]);
+    const usage = await c.call("cronologia/ai/usage");
+    assert.deepEqual([usage.ultimas[0].ia, usage.ultimas[0].tokens, usage.ultimas[0].custo_usd], ["correria.claude", 1000, 0.003]);
   });
 
   it("o Falar com o Gemini do CorrerIA: a escolha fica guardada, o áudio vai por lá e entra no Uso da IA", async () => {
@@ -62,10 +62,10 @@ describe("Central do CorrerIA no servidor", () => {
     const pcm = Buffer.alloc(32000, 3);
     const r = await fetch(`${stack.url}/api/voice`, { method: "POST", body: pcm });
     assert.deepEqual([r.status, (await r.json()).text], [200, "Regar as plantas"]);
-    const p = pedidos.pop();
+    const p = requests.pop();
     assert.deepEqual([p.url, p.headers["x-app"], p.corpo.audio], ["/api/central/transcrever", "cronologia", pcm.toString("base64")]);
-    const uso = await c.call("cronologia/ai/usage");
-    assert.deepEqual([uso.ultimas[0].tipo, uso.ultimas[0].ia, uso.ultimas[0].tokens, uso.ultimas[0].custo_usd], ["voz", "correria.gemini", 44, 0.0001]);
+    const usage = await c.call("cronologia/ai/usage");
+    assert.deepEqual([usage.ultimas[0].tipo, usage.ultimas[0].ia, usage.ultimas[0].tokens, usage.ultimas[0].custo_usd], ["voz", "correria.gemini", 44, 0.0001]);
     // O ChatGPT (CorrerIA 1.195.0), nas caixas da IA e no Falar: as escolhas ficam guardadas e o pedido diz qual
     const central = JSON.parse(fs.readFileSync(path.join(stack.dirs.share, "correria", "central.json"), "utf8"));
     const chatgpt = { id: "correria.chatgpt", nome: "ChatGPT (pelo CorrerIA)" };
@@ -74,7 +74,7 @@ describe("Central do CorrerIA no servidor", () => {
     assert.deepEqual((await c.call("cronologia/ai/status")).using, { id: "correria.chatgpt", name: "ChatGPT (pelo CorrerIA)" });
     assert.equal((await c.call("cronologia/voice/status", { fresh: true })).name, "ChatGPT (pelo CorrerIA)");
     assert.equal((await fetch(`${stack.url}/api/voice`, { method: "POST", body: pcm })).status, 200);
-    assert.equal(pedidos.pop().corpo.ia, "correria.chatgpt");
+    assert.equal(requests.pop().corpo.ia, "correria.chatgpt");
     assert.equal((await c.call("cronologia/ai/usage")).ultimas[0].ia, "correria.chatgpt");
     await c.call("cronologia/prefs/set_app", { prefs: { ai_entity: "correria.claude", voice_engine: null } });
   });
@@ -85,6 +85,6 @@ describe("Central do CorrerIA no servidor", () => {
     assert.equal(st.ready, false);
     assert.match(st.reason, /^O Claude pelo CorrerIA não está mais disponível/);
     await assert.rejects(c.call("cronologia/ai/chat", { messages: [{ role: "user", text: "Oi" }], context }), /Claude pelo CorrerIA não está mais disponível/);
-    assert.equal(pedidos.length, 1);
+    assert.equal(requests.length, 1);
   });
 });

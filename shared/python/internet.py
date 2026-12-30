@@ -8,10 +8,10 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-REDE_LOCAL_TESTE = False  # só nos testes: as páginas de mentira ficam em 127.0.0.1
+LOCAL_TEST_NETWORK = False  # só nos testes: as páginas de mentira ficam em 127.0.0.1
 
 
-class EnderecoBloqueado(urllib.error.URLError):
+class BlockedAddress(urllib.error.URLError):
     pass
 
 
@@ -29,87 +29,87 @@ def is_public(ip):
     return inner is None or is_public(inner)
 
 
-def ips_conferidos(host, porta):
+def checked_ips(host, port):
     """Os IPs da internet para abrir este nome, na ordem do DNS: todos os endereços dele têm de ser da internet."""
     try:
-        ips = list(dict.fromkeys(i[4][0] for i in socket.getaddrinfo(host, porta, proto=socket.IPPROTO_TCP)))
+        ips = list(dict.fromkeys(i[4][0] for i in socket.getaddrinfo(host, port, proto=socket.IPPROTO_TCP)))
     except (OSError, UnicodeError, ValueError):
-        raise EnderecoBloqueado(f"não achei o endereço de {host}") from None
+        raise BlockedAddress(f"não achei o endereço de {host}") from None
     if not ips or not all(is_public(i) for i in ips):
-        raise EnderecoBloqueado(f"{host} não é um endereço da internet")
+        raise BlockedAddress(f"{host} não é um endereço da internet")
     return ips
 
 
-def _ips_do_pedido(req):
+def _request_ips(req):
     """Os IPs conferidos do pedido (None nos testes, com as páginas de mentira, ou passando por um proxy, que abre ele mesmo)."""
     sp = urllib.parse.urlsplit(req.full_url)
     try:
-        porta = sp.port or (443 if sp.scheme == "https" else 80)
+        port = sp.port or (443 if sp.scheme == "https" else 80)
     except ValueError:
-        raise EnderecoBloqueado("endereço inválido") from None
+        raise BlockedAddress("endereço inválido") from None
     if sp.scheme not in ("http", "https") or not sp.hostname:
-        raise EnderecoBloqueado("só http e https")
-    if REDE_LOCAL_TESTE:
+        raise BlockedAddress("só http e https")
+    if LOCAL_TEST_NETWORK:
         return None
-    ips = ips_conferidos(sp.hostname, porta)
-    proxiado = getattr(req, "_tunnel_host", None) or req.selector.lower().startswith(("http://", "https://"))
-    return None if proxiado else ips
+    ips = checked_ips(sp.hostname, port)
+    proxied = getattr(req, "_tunnel_host", None) or req.selector.lower().startswith(("http://", "https://"))
+    return None if proxied else ips
 
 
-def _ligar(ips, porta, *r):
+def _enable(ips, port, *r):
     """Um endereço de cada vez, como o socket.create_connection faz com os de um nome: o primeiro pode ser IPv6, numa casa sem ele."""
     for ip in ips[:-1]:
         try:
-            return socket.create_connection((ip, porta), *r)
+            return socket.create_connection((ip, port), *r)
         except OSError:
             continue
-    return socket.create_connection((ips[-1], porta), *r)
+    return socket.create_connection((ips[-1], port), *r)
 
 
-def _conexao_nos_ips(base, ips):
-    class Conexao(base):
+def _connection_on_ips(base, ips):
+    class Connection(base):
         def __init__(self, *a, **k):
             super().__init__(*a, **k)
             if ips:  # o nome continua no Host e no certificado; só o IP é o conferido
-                self._create_connection = lambda end, *r: _ligar(ips, end[1], *r)
-    return Conexao
+                self._create_connection = lambda end, *r: _enable(ips, end[1], *r)
+    return Connection
 
 
 class _Http(urllib.request.HTTPHandler):
     def http_open(self, req):
-        return self.do_open(_conexao_nos_ips(http.client.HTTPConnection, _ips_do_pedido(req)), req)
+        return self.do_open(_connection_on_ips(http.client.HTTPConnection, _request_ips(req)), req)
 
 
 class _Https(urllib.request.HTTPSHandler):
     def https_open(self, req):
-        return self.do_open(_conexao_nos_ips(http.client.HTTPSConnection, _ips_do_pedido(req)), req, context=self._context)
+        return self.do_open(_connection_on_ips(http.client.HTTPSConnection, _request_ips(req)), req, context=self._context)
 
 
-class _Redireciona(urllib.request.HTTPRedirectHandler):
+class _Redirects(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         if urllib.parse.urlsplit(newurl).scheme.lower() not in ("http", "https"):
-            raise EnderecoBloqueado("a página mandou para um endereço que não é http nem https")
+            raise BlockedAddress("a página mandou para um endereço que não é http nem https")
         return super().redirect_request(req, fp, code, msg, headers, newurl)  # o IP do novo endereço é conferido ao abrir
 
 
 class _SoWeb(urllib.request.BaseHandler):
     handler_order = 100  # antes dos de sempre: um endereço file, ftp ou data não abre
 
-    def _recusa(self, req):
-        raise EnderecoBloqueado("só http e https")
-    file_open = ftp_open = data_open = _recusa
+    def _refusal(self, req):
+        raise BlockedAddress("só http e https")
+    file_open = ftp_open = data_open = _refusal
 
 
-def abridor(cookies=None):
-    hs = [_SoWeb(), _Http(), _Https(), _Redireciona()]
+def opener(cookies=None):
+    hs = [_SoWeb(), _Http(), _Https(), _Redirects()]
     if cookies is not None:
         hs.append(urllib.request.HTTPCookieProcessor(cookies))
     return urllib.request.build_opener(*hs)
 
 
-_abridor = abridor()
+_opener = opener()
 
 
-def abrir(req, timeout=25):
+def open_(req, timeout=25):
     """Abre o pedido (um endereço ou um urllib.request.Request) só se ele e cada redirecionamento forem da internet."""
-    return _abridor.open(req, timeout=timeout)
+    return _opener.open(req, timeout=timeout)

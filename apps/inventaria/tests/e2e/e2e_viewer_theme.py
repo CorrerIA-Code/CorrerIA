@@ -4,7 +4,7 @@ teste."""
 from e2e_lib import OVERFLOW, main
 
 # a cor de cada coisa e a luminância (0 a 1), e a de um elemento de prova com a variável do tema
-MEDE = """() => {
+MEASURE_JS = """() => {
   const lum = (c) => { const m = c.match(/[\\d.]+/g).map(Number); const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
     return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); };
   const prova = (css) => { const t = document.createElement('button'); t.style.cssText = css; document.querySelector('dialog.viewer').appendChild(t);
@@ -35,7 +35,7 @@ async def body(r, p):
             await pg.click(".strip .ph")
             await pg.wait_for_selector("dialog.viewer .vside .vacts")
             await pg.wait_for_timeout(300)
-            m = await pg.evaluate(MEDE)
+            m = await pg.evaluate(MEASURE_JS)
             r.eq(m["dlg"], m["paper"], f"{tag} o fundo do visor é o da página")
             r.eq(m["side"], m["surface"], f"{tag} o painel é um cartão")
             r.eq(m["borda"], m["line"], f"{tag} com a linha de sempre")

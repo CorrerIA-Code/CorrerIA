@@ -23,104 +23,104 @@ from assistant import values_inventaria as values
 from assistant import overview
 
 
-MAX_LISTA = 200   # itens numa busca
-PADRAO_LISTA = 50
-MAX_LOTE = 30     # itens num cadastro
+MAX_LIST = 200   # itens numa busca
+LIST_DEFAULT = 50
+MAX_BATCH = 30     # itens num cadastro
 # As fotos de um item pelos números, na ordem em que vieram na mensagem
-_FOTOS_NUM = {"type": "array", "maxItems": 6, "items": {"type": "integer", "minimum": 1, "maximum": 6},
+_PHOTOS_NUM = {"type": "array", "maxItems": 6, "items": {"type": "integer", "minimum": 1, "maximum": 6},
               "description": "Quais fotos da mensagem são deste item, pelos números (1 é a primeira), como [2] ou [1, 3]. Sem ele: todas."}
-MAX_MOVER = 60    # itens numa mudança de cômodo
-MAX_RESUMO = 10   # os mais valiosos e os últimos cadastrados no resumo
+MAX_MOVE = 60    # itens numa mudança de cômodo
+MAX_SUMMARY = 10   # os mais valiosos e os últimos cadastrados no resumo
 
 
-def _obj(props, obrig=()):
-    return {"type": "object", "properties": props, "required": list(obrig), "additionalProperties": False}
+def _obj(props, required=()):
+    return {"type": "object", "properties": props, "required": list(required), "additionalProperties": False}
 
 
 MANUAL = manual.Manual("InventarIA")  # O DOCS.md, para o «Como faço para…?»
 _ID = {"type": "string", "description": "O id do item (ex.: sal-003) ou o código que aparece na tela (ex.: SAL-003)."}
-_COMODO = {"type": "string", "description": "O id, o código (ex.: SAL) ou o nome do cômodo; Bens para o que fica fora de casa."}
+_ROOM = {"type": "string", "description": "O id, o código (ex.: SAL) ou o nome do cômodo; Bens para o que fica fora de casa."}
 _IDS_CONF = {"type": "array", "items": {"type": "string"}, "description": "Os ids ou os códigos dos itens deste cômodo."}
-_CATEGORIA = {"type": "string", "description": "O id ou o nome da categoria (veja inventario_resumo). Padrão: Outros."}
-_VALOR = {"type": "number", "minimum": 0, "description": "Em reais: o valor de todas as unidades juntas."}
-_QTD = {"type": "string", "description": "Ex.: 1, 2 ou 3 pares. Padrão: 1."}
+_CATEGORY = {"type": "string", "description": "O id ou o nome da categoria (veja inventario_resumo). Padrão: Outros."}
+_VALUE = {"type": "number", "minimum": 0, "description": "Em reais: o valor de todas as unidades juntas."}
+_QTY = {"type": "string", "description": "Ex.: 1, 2 ou 3 pares. Padrão: 1."}
 # Um consumível não tem quantidade nem valor: tem a duração estimada
-_DURACAO = {"type": "integer", "minimum": 0, "maximum": 3650,
+_DURATION = {"type": "integer", "minimum": 0, "maximum": 3650,
             "description": "Só num consumível: quantos dias uma embalagem costuma durar (os atalhos da tela: 7, 15, 30, 90, 180, 365). 0 tira."}
-_ZONA = {"type": "string", "description": "Parte do cômodo, como Estante ou Rack da TV (só com as zonas ligadas)."}
-_DETALHES = {"type": "string", "description": "Marca, modelo, cor, tamanho e estado."}
-_OBS = {"type": "string", "description": "Algo para lembrar sobre o item (até 200 caracteres)."}
+_ZONE = {"type": "string", "description": "Parte do cômodo, como Estante ou Rack da TV (só com as zonas ligadas)."}
+_DETAILS = {"type": "string", "description": "Marca, modelo, cor, tamanho e estado."}
+_NOTES_FIELD = {"type": "string", "description": "Algo para lembrar sobre o item (até 200 caracteres)."}
 _ITEM = {"type": "string", "description": "O id do item (sal-003) ou o código (SAL-003)."}
 _FIPE = {"type": "string", "description": "Só num veículo (um bem do tipo Veículos): o código da Tabela FIPE e o ano-modelo, como «001234-5 2020» (vazio tira)."}
-_GARANTIA = {"type": "string", "description": "Garantia até: a data em que a garantia acaba, AAAA-MM-DD (num item da casa ou num bem; vazio tira)."}
-_CHEGOU = {"type": "string", "description": "O dia em que chegou, AAAA-MM-DD, só do que foi comprado pela internet: o InventarIA conta o prazo para devolver e, depois, o para reclamar de defeito (num item da casa ou num bem; vazio tira)."}
-_CARTAO = {"type": "string", "description": "O cartão de crédito da compra, quando ele dá garantia a mais (um benefício Garantia estendida no GerencIA): o nome, como «Banco Azul». Vazio tira. Não vale num consumível."}
-_COMPRADO = {"type": "string", "description": "Com o cartão: o dia da compra, AAAA-MM-DD. O cartão dobra a garantia do fabricante, contada desse dia, até o limite dele."}
-_PILHA = {"type": "string", "description": "A pilha ou a bateria que o item usa e quantas, como «CR2032», «2 AA» ou «Recarregável» (vazio tira). Não vale num consumível."}
-_USADO = {"type": "string", "description": "Só num consumível, com Consumíveis por cômodo ligado (opcoes.consumiveis_por_comodo no resumo): "
+_WARRANTY = {"type": "string", "description": "Garantia até: a data em que a garantia acaba, AAAA-MM-DD (num item da casa ou num bem; vazio tira)."}
+_ARRIVED = {"type": "string", "description": "O dia em que chegou, AAAA-MM-DD, só do que foi comprado pela internet: o InventarIA conta o prazo para devolver e, depois, o para reclamar de defeito (num item da casa ou num bem; vazio tira)."}
+_CARD_ITEM = {"type": "string", "description": "O cartão de crédito da compra, quando ele dá garantia a mais (um benefício Garantia estendida no GerencIA): o nome, como «Banco Azul». Vazio tira. Não vale num consumível."}
+_BOUGHT = {"type": "string", "description": "Com o cartão: o dia da compra, AAAA-MM-DD. O cartão dobra a garantia do fabricante, contada desse dia, até o limite dele."}
+_BATTERY = {"type": "string", "description": "A pilha ou a bateria que o item usa e quantas, como «CR2032», «2 AA» ou «Recarregável» (vazio tira). Não vale num consumível."}
+_USED = {"type": "string", "description": "Só num consumível, com Consumíveis por cômodo ligado (opcoes.consumiveis_por_comodo no resumo): "
                                            "o id ou o nome do cômodo onde é usado; mais de um, separados por ponto e vírgula (Cozinha; Lavanderia). Vazio tira."}
 # a validade e o lote da embalagem
-_VALIDADE = {"type": "string", "description": "Só num consumível: a validade escrita na embalagem, AAAA-MM-DD (vazio tira)."}
-_LOTE = {"type": "string", "description": "Só num consumível: o lote escrito na embalagem (vazio tira)."}
-# O Vencimento por semana: os grupos do Vencimento da tela (o VENCE e o venceGrupo da tela), pelo Dura até ou pela validade, o que vem antes (o
-# fim_de do dates.py); a semana vai de segunda a domingo
-VENCE = (("acabou", "Já acabou"), ("esta_semana", "Esta semana"), ("semana_que_vem", "Semana que vem"), ("este_mes", "Este mês"),
+_VALIDITY = {"type": "string", "description": "Só num consumível: a validade escrita na embalagem, AAAA-MM-DD (vazio tira)."}
+_BATCH = {"type": "string", "description": "Só num consumível: o lote escrito na embalagem (vazio tira)."}
+# O Vencimento por semana: os grupos do Vencimento da tela (o VENCE e o due_group da tela), pelo Dura até ou pela validade, o que vem antes (o
+# end_of do dates.py); a semana vai de segunda a domingo
+DUE = (("acabou", "Já acabou"), ("esta_semana", "Esta semana"), ("semana_que_vem", "Semana que vem"), ("este_mes", "Este mês"),
          ("mes_que_vem", "Mês que vem"), ("depois", "Depois"), ("sem_duracao", "Sem duração"))
 # O que falta preencher: o Falta dos Filtros da tela Itens, com a mesma conta. O app não guarda o que é cada anexo: a nota se conhece pelo
 # nome do arquivo, e um nome que não diz nada vale como nota
-FALTA = ("foto", "valor", "nota")
-D_NOTA = r"\b(?:nota fiscal|cupom fiscal|nfc?-?e)\b"  # nos detalhes: o que a leitura de uma nota escreve (e o que escrevia antes)
-E_NOTA = re.compile(r"\b(nota[a-z]*|nf[ce]{0,2}\d*|danfe\d*|cupo[mn]s?|recibos?|faturas?|comprovantes?|invoice)\b")
-E_OUTRO = re.compile(r"\b(garantia|manual|manuais|certificado|seguro|apolice|etiqueta|contrato|escritura|laudo|guia)\b")
+MISSING = ("foto", "valor", "nota")
+D_INVOICE = r"\b(?:nota fiscal|cupom fiscal|nfc?-?e)\b"  # nos detalhes: o que a leitura de uma nota escreve (e o que escrevia antes)
+IS_INVOICE = re.compile(r"\b(nota[a-z]*|nf[ce]{0,2}\d*|danfe\d*|cupo[mn]s?|recibos?|faturas?|comprovantes?|invoice)\b")
+IS_OTHER = re.compile(r"\b(garantia|manual|manuais|certificado|seguro|apolice|etiqueta|contrato|escritura|laudo|guia)\b")
 
 
-def notas_de(it) -> list:
-    """Os anexos do item que são nota (os que entram no Relatório para o seguro; o notasDe da tela)."""
-    anexos = [(x, re.sub(r"[^a-z0-9]+", " ", text.fold(x.get("nome") or ""))) for x in it.get("anexos") or [] if isinstance(x, dict)]
-    return [x for x, n in anexos if E_NOTA.search(n) or not E_OUTRO.search(n)]
+def notes_of(it) -> list:
+    """Os anexos do item que são nota (os que entram no Relatório para o seguro; o notes_of da tela)."""
+    attachment_list = [(x, re.sub(r"[^a-z0-9]+", " ", text.fold(x.get("nome") or ""))) for x in it.get("anexos") or [] if isinstance(x, dict)]
+    return [x for x, n in attachment_list if IS_INVOICE.search(n) or not IS_OTHER.search(n)]
 
 
-def tem_nota(it) -> bool:
+def has_note(it) -> bool:
     """O item tem a nota fiscal: veio da leitura de uma (os detalhes dizem) ou tem o anexo dela."""
-    return bool(re.search(D_NOTA, re.sub("sem (?:a |o )?" + D_NOTA, "", text.fold(it.get("details") or ""))) or notas_de(it))
+    return bool(re.search(D_INVOICE, re.sub("sem (?:a |o )?" + D_INVOICE, "", text.fold(it.get("details") or ""))) or notes_of(it))
 
 
-def falta_no(it) -> set:
+def missing_in(it) -> set:
     """O que falta preencher num item da casa."""
-    return {k for k, tem in (("foto", it.get("photos")), ("valor", values._bruto(it, None) > 0), ("nota", tem_nota(it))) if not tem}
+    return {k for k, has in (("foto", it.get("photos")), ("valor", values._gross(it, None) > 0), ("nota", has_note(it))) if not has}
 
 
-def vence_grupo(fim, hoje) -> str:
+def due_group(end, today) -> str:
     """O grupo do Vencimento de um consumível que dura ou vale até fim (AAAA-MM-DD; vazio: sem duração), contado de hoje: o que já
     passou, esta semana (até o domingo, com o de hoje), a semana que vem, o resto do mês, o mês que vem e depois."""
-    if not fim:
+    if not end:
         return "sem_duracao"
-    d = date.fromisoformat(fim)
-    if d < hoje:
+    d = date.fromisoformat(end)
+    if d < today:
         return "acabou"
-    domingo = hoje + timedelta(days=6 - hoje.weekday())
-    if d <= domingo:
+    sunday = today + timedelta(days=6 - today.weekday())
+    if d <= sunday:
         return "esta_semana"
-    if d <= domingo + timedelta(days=7):
+    if d <= sunday + timedelta(days=7):
         return "semana_que_vem"
-    if (d.year, d.month) == (hoje.year, hoje.month):
+    if (d.year, d.month) == (today.year, today.month):
         return "este_mes"
-    prox = (hoje.replace(day=1) + timedelta(days=32)).replace(day=1)
-    return "mes_que_vem" if (d.year, d.month) == (prox.year, prox.month) else "depois"
+    nxt = (today.replace(day=1) + timedelta(days=32)).replace(day=1)
+    return "mes_que_vem" if (d.year, d.month) == (nxt.year, nxt.month) else "depois"
 
 
 # As descrições que dependem das chaves daqui. Com tudo ligado (TODOS), o texto de sempre (o da lista sem o servidor); com uma chave desligada, sem o
 # que ela liga, como o toolList(on) do ResolvIA.
-TODOS = {k: True for k in ("ia", "areas", "bens", "consumiveis", "patrimonio", "novidades", "zonas", "garantia", "consumiveis_por_comodo",
+ALL = {k: True for k in ("ia", "areas", "bens", "consumiveis", "patrimonio", "novidades", "zonas", "garantia", "consumiveis_por_comodo",
                            "agora", "resolvia", "gerencia", "apps", "pc", "valor_hoje", "anexos", "indicadores", "recalls", "mercado", "aparelhos", "luz", "cartao", "nota", "pecas")}
 
 
-def _e(partes) -> str:
+def _e(parts) -> str:
     """["a", "b", "c"] -> "a, b e c"."""
-    return ", ".join(partes[:-1]) + (" e " if len(partes) > 1 else "") + partes[-1] if partes else ""
+    return ", ".join(parts[:-1]) + (" e " if len(parts) > 1 else "") + parts[-1] if parts else ""
 
 
-def _d_resumo(on) -> str:
+def _d_summary(on) -> str:
     return ("Visão geral: o total, "
             + ("os cômodos (id, código, quantos itens e quanto valem" + ("; com as zonas ligadas, as zonas" if on["zonas"] else "") + "), " if on["areas"] else "")
             + ("os bens (casa, terreno, carro), " if on["bens"] else "")
@@ -129,19 +129,19 @@ def _d_resumo(on) -> str:
             + "as categorias (id e nome), os itens mais valiosos e os últimos cadastrados. Comece por aqui: os ids servem nas outras ferramentas.")
 
 
-def _d_agora(on) -> str:
-    o_que = _e([x for x, tem in (("os consumíveis que acabaram, venceram, acabam ou vencem nesta semana (com na_lista, os que já estão na lista de compras do EconomIA)", on["consumiveis"]),
+def _d_now(on) -> str:
+    the_what = _e([x for x, has in (("os consumíveis que acabaram, venceram, acabam ou vencem nesta semana (com na_lista, os que já estão na lista de compras do EconomIA)", on["consumiveis"]),
                                  ("as garantias que acabam nos próximos 30 dias", on["garantia"]),
                                  ("os itens com o bilhete da garantia do cartão por emitir", on["cartao"]),
                                  ("as notas fiscais lidas que ainda não foram lançadas (notas_por_lancar diz quantas são)", on["areas"] or on["consumiveis"]),
-                                 ("as novidades dos equipamentos e dos apps que ninguém leu ainda (novidades_para_ler diz quantas são)", on["ia"] and on["novidades"])) if tem])
-    return f"Em poucas linhas, o que precisa de atenção agora: {o_que}, os mais urgentes primeiro. Para os detalhes, use inventario_buscar_itens" \
+                                 ("as novidades dos equipamentos e dos apps que ninguém leu ainda (novidades_para_ler diz quantas são)", on["ia"] and on["novidades"])) if has])
+    return f"Em poucas linhas, o que precisa de atenção agora: {the_what}, os mais urgentes primeiro. Para os detalhes, use inventario_buscar_itens" \
         + (" e inventario_novidades." if on["ia"] and on["novidades"] else ".")
 
 
-def _d_indicadores(on) -> str:
+def _d_indices(on) -> str:
     """A fonte das análises do CorrerIA; só o que está ligado."""
-    o_que = _e([x for x, k in (("os consumíveis que já acabaram e os que acabam nos próximos 14 dias, quantos foram comprados este "
+    the_what = _e([x for x, k in (("os consumíveis que já acabaram e os que acabam nos próximos 14 dias, quantos foram comprados este "
                                 "mês (contra a média), os amados e os odiados (e os odiados ainda em uso)", "consumiveis"),
                                ("as garantias que acabam nos próximos 30 e 90 dias", "garantia"),
                                ("os itens da casa de R$ 1 mil ou mais sem foto", "areas"),
@@ -149,12 +149,12 @@ def _d_indicadores(on) -> str:
                                ("os itens com recall aberto (recalls, a conferência de recall pela busca com fonte)", "recalls"))
                 if on[k]])
     return ("A fonte para os pedidos de análise, «como estamos», «o que piorou» e «o que melhorou» no inventário da casa, sem IA, "
-            f"em JSON: os números que importam agora, cada um com o sinal (ruim, bom ou neutro): {o_que}; o mensal (os mesmos "
+            f"em JSON: os números que importam agora, cada um com o sinal (ruim, bom ou neutro): {the_what}; o mensal (os mesmos "
             "números nos últimos 12 meses; o de agora com parcial). Com graficos: true, também os números de cada gráfico da tela Gráficos, com a "
             "frase de cada um, para escrever a análise.")
 
 
-def _d_buscar(on) -> str:
+def _d_find(on) -> str:
     z, c = on["zonas"], on["consumiveis"]
     return ("Busca itens por texto (todas as palavras, sem ligar para acentos, no nome, nos detalhes, na observação, no "
             "código, no cômodo, na categoria" + (" e na zona), cômodo, zona," if z else "), cômodo,") + " categoria e faixa de valor. "
@@ -166,10 +166,10 @@ def _d_buscar(on) -> str:
                "nome e nos detalhes, onde fica o que é e para que serve." if c else ""))
 
 
-def _d_cadastrar(on) -> str:
-    onde = [x for x, k in (("num cômodo", "areas"), ("em Bens: casa, terreno, carro", "bens"),
+def _d_register(on) -> str:
+    where = [x for x, k in (("num cômodo", "areas"), ("em Bens: casa, terreno, carro", "bens"),
                            ("em Consumíveis: o que se gasta e se compra de novo, como sabão em pó e filtro de café", "consumiveis")) if on[k]]
-    return ("Cadastra um ou mais itens " + onde[0] + (" (ou " + "; ou ".join(onde[1:]) + ")" if len(onde) > 1 else "") + ". Cada item ganha o próximo código"
+    return ("Cadastra um ou mais itens " + where[0] + (" (ou " + "; ou ".join(where[1:]) + ")" if len(where) > 1 else "") + ". Cada item ganha o próximo código"
             + (" do cômodo (ex.: SAL-013)" if on["areas"] else "") + "."
             + (" Valor: o de todas as unidades juntas; sem valor, fica 0." if on["patrimonio"] else "")
             + (" Um consumível não tem valor nem quantidade: mande duracao_dias (quanto costuma durar), a categoria dos consumíveis (categorias_consumiveis do "
@@ -177,7 +177,7 @@ def _d_cadastrar(on) -> str:
             + " Com uma foto que a pessoa mandou na conversa, use cadastrar_por_foto.")
 
 
-def _d_editar(on) -> str:
+def _d_edit(on) -> str:
     z = on["zonas"]
     return ("Muda um item (só o que vier): nome, valor, quantidade, categoria, " + ("zona, " if z else "") + "detalhes ou observação"
             + ("; num consumível, duracao_dias, validade e lote no lugar do valor e da quantidade" if on["consumiveis"] else "") + ". Texto vazio "
@@ -185,23 +185,23 @@ def _d_editar(on) -> str:
             + " Para levar a outro cômodo, use inventario_mover_itens.")
 
 
-def _d_mover(on) -> str:
+def _d_move(on) -> str:
     areas = [x for x, k in (("Bens", "bens"), ("Consumíveis", "consumiveis")) if on[k]]
     z = on["zonas"]
     return ("Leva um ou mais itens para outro cômodo" + (" (ou para " + " ou ".join(areas) + ")" if areas else "") + (", ou muda a zona deles" if z else "")
             + ". Num cômodo novo, o item ganha um código novo (o id continua o mesmo)" + (" e fica sem zona, se ela não vier" if z else "") + ".")
 
 
-def _d_alterar(on) -> str:
+def _d_update(on) -> str:
     extra = [x for x, k in (("em consumíveis, também " + ("os cômodos onde são usados e " if on["consumiveis_por_comodo"] else "") + "a duração estimada", "consumiveis"),
                             ("em bens, o tipo" + (" e a garantia" if on["garantia"] else ""), "bens")) if on[k]]
-    lados = [x for x, k in (("só itens da casa", "areas"), ("só consumíveis", "consumiveis"), ("só bens", "bens")) if on[k]]
+    sides = [x for x, k in (("só itens da casa", "areas"), ("só consumíveis", "consumiveis"), ("só bens", "bens")) if on[k]]
     return ("Muda de uma vez a categoria de vários itens" + (" (ou, " + "; ".join(extra) + ")" if extra else "") + ", como o Alterar do Buscar › Selecionar"
-            + (" e dos Bens › Selecionar" if on["bens"] else "") + (": todos do mesmo lado (" + ", ".join(lados[:-1]) + " ou " + lados[-1] + ")" if len(lados) > 1 else "")
+            + (" e dos Bens › Selecionar" if on["bens"] else "") + (": todos do mesmo lado (" + ", ".join(sides[:-1]) + " ou " + sides[-1] + ")" if len(sides) > 1 else "")
             + ". Para levar a outro cômodo, use inventario_mover_itens.")
 
 
-def _d_por_foto(on) -> str:
+def _d_by_photo(on) -> str:
     return ("Cadastra itens a partir das fotos que a pessoa mandou na conversa (até 6), cada item com a foto dele. Use sempre "
             "que a pessoa manda fotos e pede para cadastrar, adicionar ou pôr no inventário" + (" ou nos consumíveis" if on["consumiveis"] else "") + ". Uma coisa só "
             "(ou a mesma coisa em vários ângulos): sem itens, com todas as fotos no item. Coisas diferentes (uma por foto): "
@@ -212,35 +212,35 @@ def _d_por_foto(on) -> str:
                if on["consumiveis"] else ""))
 
 
-def _d_ver(on) -> str:
+def _d_view(on) -> str:
     return ("Tudo de um item: nome, código, cômodo, " + ("zona, " if on["zonas"] else "") + "categoria, quantidade, valor (e o de cada unidade), detalhes, "
             "observação, quantas fotos tem, de onde veio, quando e por quem foi cadastrado e alterado, e desde quando vale "
             "o valor." + (" Num consumível arquivado, desde quando e o que entrou no lugar." if on["consumiveis"] else ""))
 
 
-DESCRICOES = {"resumo": _d_resumo, "agora": _d_agora, "indicadores": _d_indicadores, "buscar_itens": _d_buscar, "cadastrar_itens": _d_cadastrar, "editar_item": _d_editar,
-              "mover_itens": _d_mover, "alterar_itens": _d_alterar, "cadastrar_por_foto": _d_por_foto, "ver_item": _d_ver}
-FERRAMENTAS = [
+DESCRIPTIONS = {"resumo": _d_summary, "agora": _d_now, "indicadores": _d_indices, "buscar_itens": _d_find, "cadastrar_itens": _d_register, "editar_item": _d_edit,
+              "mover_itens": _d_move, "alterar_itens": _d_update, "cadastrar_por_foto": _d_by_photo, "ver_item": _d_view}
+TOOLS = [
     {"nome": "resumo", "titulo": "Resumo do inventário", "grava": False,
-     "descricao": _d_resumo(TODOS),
+     "descricao": _d_summary(ALL),
      "entrada": _obj({})},
     {"nome": "agora", "titulo": "O que vale agora", "grava": False,
-     "descricao": _d_agora(TODOS),
+     "descricao": _d_now(ALL),
      "entrada": _obj({})},
     # o estudo dos gráficos dos apps: o CorrerIA monta os gráficos da casa e analisa a pedido
     {"nome": "indicadores", "titulo": "Indicadores e gráficos", "grava": False,
-     "descricao": _d_indicadores(TODOS),
+     "descricao": _d_indices(ALL),
      "entrada": _obj({"graficos": {"type": "boolean", "description": "true: junta os números de cada gráfico (para uma análise)."},
                       "ano": {"type": "integer", "description": "Só o resumo daquele ano, como 2026."},
                       "dinheiro": {"type": "boolean", "description": "Com o ano: true traz também os valores em reais."}})},
     {"nome": "buscar_itens", "titulo": "Buscar itens", "grava": False,
-     "descricao": _d_buscar(TODOS),
+     "descricao": _d_find(ALL),
      "entrada": _obj({"texto": {"type": "string", "description": "Palavras ou o código (ex.: SAL-003)."},
-                      "comodo": _COMODO, "zona": {"type": "string"}, "categoria": {"type": "string", "description": "O id ou o nome da categoria."},
+                      "comodo": _ROOM, "zona": {"type": "string"}, "categoria": {"type": "string", "description": "O id ou o nome da categoria."},
                       "usado_em": {"type": "string", "description": "Só os consumíveis usados neste cômodo (o id ou o nome; com Consumíveis por cômodo ligado)."},
                       "valor_min": {"type": "number", "minimum": 0}, "valor_max": {"type": "number", "minimum": 0},
                       "sem_foto": {"type": "boolean", "description": "true: só os itens que ainda não têm foto (1.99.0)."},
-                      "falta": {"type": "array", "items": {"type": "string", "enum": list(FALTA)}, "minItems": 1,
+                      "falta": {"type": "array", "items": {"type": "string", "enum": list(MISSING)}, "minItems": 1,
                                 "description": "O que falta preencher (o Falta dos Filtros da tela Itens): só os itens da casa sem foto, sem valor "
                                                "ou sem nota (nem nota fiscal lida nem anexo dela). Com mais de um, os que têm qualquer uma das faltas."},
                       "a_venda": {"type": "boolean", "description": "true: só os itens marcados como À venda (1.115.0)."},
@@ -256,24 +256,24 @@ FERRAMENTAS = [
                                         "description": "Só os consumíveis que acabam até daqui a N dias, pelo Dura até ou pela validade, o que vem antes (0: hoje; 7: esta semana). Os que já acabaram entram."},
                       "acaba_de": {"type": "string", "description": "AAAA-MM-DD. Só os consumíveis que acabam deste dia em diante, pelo Dura até ou pela validade (com acaba_ate, um período qualquer; 1.215.0)."},
                       "acaba_ate": {"type": "string", "description": "AAAA-MM-DD. Só os consumíveis que acabam até este dia, com ele (sozinho, os que já acabaram entram)."},
-                      "vencimento": {"type": "string", "enum": [k for k, _ in VENCE],
+                      "vencimento": {"type": "string", "enum": [k for k, _ in DUE],
                                      "description": "Só os consumíveis deste grupo do Agrupar por Vencimento da tela, pelo Dura até ou pela validade (a semana vai de "
                                                     "segunda a domingo): acabou, esta_semana (até domingo, com o de hoje), semana_que_vem, este_mes "
                                                     "(o resto do mês), mes_que_vem, depois ou sem_duracao. Cada consumível diz o dele em vencimento."},
                       "ordem": {"type": "string", "enum": ["codigo", "valor", "nome", "recentes", "acaba", "garantia"],
                                 "description": "codigo: na ordem dos cômodos (padrão); valor: do maior para o menor; recentes: os últimos cadastrados primeiro; acaba: os consumíveis que acabam antes primeiro (padrão com acaba_em_dias, acaba_de, acaba_ate e vencimento)."},
-                      "limite": {"type": "integer", "minimum": 1, "maximum": MAX_LISTA, "description": f"Padrão: {PADRAO_LISTA}."}})},
+                      "limite": {"type": "integer", "minimum": 1, "maximum": MAX_LIST, "description": f"Padrão: {LIST_DEFAULT}."}})},
     # Só lê o que o app já conferiu e guardou; não procura na internet nem chama a IA
     {"nome": "novidades", "titulo": "Novidades dos equipamentos", "grava": False,
      "descricao": "As novidades já conferidas dos equipamentos da casa (atualização, lançamento, modelo novo, recall, fim de suporte), "
                   "cada uma com o item, o cômodo, o título, o resumo, a data e a fonte. Só lê o que o InventarIA já conferiu e guardou: não "
                   "procura na internet. Filtros: comodo e so_novas (as marcadas Nova: ainda não abertas na tela). conferido_em diz de "
                   "quando são. Só com as Novidades ligadas (opcoes.novidades no resumo).",
-     "entrada": _obj({"comodo": _COMODO,
+     "entrada": _obj({"comodo": _ROOM,
                       "so_novas": {"type": "boolean", "description": "true: só as marcadas Nova (ainda não abertas na tela)."},
                       "limite": {"type": "integer", "minimum": 1, "maximum": 30, "description": "Quantas no máximo (padrão 12)."}})},
     {"nome": "ver_item", "titulo": "Ver item", "grava": False,
-     "descricao": _d_ver(TODOS),
+     "descricao": _d_view(ALL),
      "entrada": _obj({"id": _ID}, ["id"])},
     # O Digitalizar com IA de várias coisas numa foto, pelo CorrerIA (leitura: fica com as outras leituras). Os anexos de um item (só os
     # nomes); o conteúdo nunca sai por aqui
@@ -328,7 +328,7 @@ FERRAMENTAS = [
                   "números, não um diagnóstico do defeito: diga isso à pessoa. O preço de um novo é o da última pesquisa (até 90 dias); sem "
                   "ele, chame antes inventario_preco_mercado com nova: true. Não vale para consumíveis nem para imóveis.",
      "entrada": _obj({"id": _ID, "preco_conserto": {"type": "number", "minimum": 0.01, "description": "Quanto pediram pelo conserto, em reais."}}, ["id", "preco_conserto"])},
-    {"nome": "cotas", "titulo": "Cotas das integrações", "grava": False,
+    {"nome": "cotas", "titulo": "Limites das integrações", "grava": False,
      "descricao": "Quanto da cota gratuita das APIs configuradas no InventarIA já foi usado (Google Cloud Vision e SerpApi).",
      "entrada": _obj({})},
     {"nome": "tarefas_do_item", "titulo": "Tarefas do item", "grava": False,
@@ -366,7 +366,7 @@ FERRAMENTAS = [
      "entrada": _obj({})},
     # O que o manual (o DOCS.md) diz, sem IA
     {"nome": "como_usar", "titulo": "Como usar o InventarIA", "grava": False,
-     "descricao": MANUAL.descricao(),
+     "descricao": MANUAL.description(),
      "entrada": _obj({"pergunta": {"type": "string", "description": "O que a pessoa quer fazer, nas palavras dela."}}, ["pergunta"])},
     {"nome": "buscar_recursos", "titulo": "Buscar os recursos com IA", "grava": True,
      "descricao": "Busca na internet, com a IA do InventarIA, os recursos dos eletrônicos: sem ids, os que ainda não têm (o Os que "
@@ -380,34 +380,34 @@ FERRAMENTAS = [
                   "segundo plano (cerca de um minuto cada) e os pareceres ficam guardados: depois, inventario_pareceres mostra.",
      "entrada": _obj({"ids": {"type": "array", "minItems": 1, "maxItems": 200, "items": _ID, "description": "Os ids ou os códigos dos consumíveis."}})},
     {"nome": "cadastrar_itens", "titulo": "Cadastrar itens", "grava": True,
-     "descricao": _d_cadastrar(TODOS),
-     "entrada": _obj({"comodo": _COMODO,
+     "descricao": _d_register(ALL),
+     "entrada": _obj({"comodo": _ROOM,
                       "zona": {"type": "string", "description": "A zona de todos (só com as zonas ligadas; cada item pode ter a sua)."},
-                      "itens": {"type": "array", "minItems": 1, "maxItems": MAX_LOTE,
+                      "itens": {"type": "array", "minItems": 1, "maxItems": MAX_BATCH,
                                 "items": _obj({"nome": {"type": "string", "description": "Curto, como a pessoa diria."},
-                                               "valor": _VALOR, "quantidade": _QTD, "categoria": _CATEGORIA, "duracao_dias": _DURACAO,
-                                               "usado_em": _USADO, "detalhes": _DETALHES, "observacao": _OBS, "zona": _ZONA, "garantia_ate": _GARANTIA, "chegou_em": _CHEGOU, "cartao": _CARTAO, "comprado_em": _COMPRADO, "fipe": _FIPE,
-                                               "validade": _VALIDADE, "lote": _LOTE}, ["nome"])}},
+                                               "valor": _VALUE, "quantidade": _QTY, "categoria": _CATEGORY, "duracao_dias": _DURATION,
+                                               "usado_em": _USED, "detalhes": _DETAILS, "observacao": _NOTES_FIELD, "zona": _ZONE, "garantia_ate": _WARRANTY, "chegou_em": _ARRIVED, "cartao": _CARD_ITEM, "comprado_em": _BOUGHT, "fipe": _FIPE,
+                                               "validade": _VALIDITY, "lote": _BATCH}, ["nome"])}},
                      ["comodo", "itens"])},
     {"nome": "editar_item", "titulo": "Editar item", "grava": True,
-     "descricao": _d_editar(TODOS),
-     "entrada": _obj({"id": _ID, "nome": {"type": "string"}, "valor": _VALOR, "quantidade": _QTD, "categoria": _CATEGORIA,
-                      "duracao_dias": _DURACAO, "usado_em": _USADO, "zona": _ZONA, "detalhes": _DETALHES, "observacao": _OBS, "garantia_ate": _GARANTIA, "chegou_em": _CHEGOU, "fipe": _FIPE,
-                      "cartao": _CARTAO, "comprado_em": _COMPRADO,
+     "descricao": _d_edit(ALL),
+     "entrada": _obj({"id": _ID, "nome": {"type": "string"}, "valor": _VALUE, "quantidade": _QTY, "categoria": _CATEGORY,
+                      "duracao_dias": _DURATION, "usado_em": _USED, "zona": _ZONE, "detalhes": _DETAILS, "observacao": _NOTES_FIELD, "garantia_ate": _WARRANTY, "chegou_em": _ARRIVED, "fipe": _FIPE,
+                      "cartao": _CARD_ITEM, "comprado_em": _BOUGHT,
                       "bilhete_emitido": {"type": "boolean", "description": "O bilhete da garantia do cartão já foi emitido? Só com ele a garantia do item vai até a do cartão. Pergunte antes: quem emite é a pessoa, no site do cartão."},
-                      "validade": _VALIDADE, "lote": _LOTE,
-                      "pilha": _PILHA,
+                      "validade": _VALIDITY, "lote": _BATCH,
+                      "pilha": _BATTERY,
                       "medidor_de_luz": {"type": "string", "description": "O id do medidor de energia do Home Assistant que mede este item (os do gasto_de_luz com medidores: true). Vazio: o do aparelho associado."},
                       "emprestado_para": {"type": "string", "description": "Com quem o item está (o nome da pessoa); vazio: devolvido. Não vale num consumível (1.224.0)."},
                       "emprestado_desde": {"type": "string", "description": "AAAA-MM-DD, até hoje. Sem ele, hoje."}}, ["id"])},
     {"nome": "mover_itens", "titulo": "Mover itens", "grava": True,
-     "descricao": _d_mover(TODOS),
-     "entrada": _obj({"ids": {"type": "array", "minItems": 1, "maxItems": MAX_MOVER, "items": _ID}, "comodo": _COMODO, "zona": _ZONA},
+     "descricao": _d_move(ALL),
+     "entrada": _obj({"ids": {"type": "array", "minItems": 1, "maxItems": MAX_MOVE, "items": _ID}, "comodo": _ROOM, "zona": _ZONE},
                      ["ids", "comodo"])},
     # O Alterar do Buscar › Selecionar
     {"nome": "alterar_itens", "titulo": "Alterar vários itens", "grava": True,
-     "descricao": _d_alterar(TODOS),
-     "entrada": _obj({"ids": {"type": "array", "minItems": 1, "maxItems": MAX_LISTA, "items": _ID}, "categoria": _CATEGORIA,
+     "descricao": _d_update(ALL),
+     "entrada": _obj({"ids": {"type": "array", "minItems": 1, "maxItems": MAX_LIST, "items": _ID}, "categoria": _CATEGORY,
                       "usado_em": {"type": "string", "description": "Só em consumíveis: os cômodos onde são usados (vários com ponto e vírgula); vazio tira."},
                       "mais_dias": {"type": "integer", "minimum": -3650, "maximum": 3650,
                                     "description": "Só em consumíveis: soma dias à duração estimada de cada um, a partir da duração dele (7 estende uma "
@@ -462,7 +462,7 @@ FERRAMENTAS = [
     {"nome": "comprei", "titulo": "Comprei (consumível)", "grava": True,
      "descricao": "Anota que um consumível foi comprado de novo (ou reposto): o Dura até volta a contar de hoje. Com duracao_dias, "
                   "a duração estimada muda também. A validade e o lote da embalagem antiga saem: mande os da nova, se a pessoa disser.",
-     "entrada": _obj({"id": _ID, "duracao_dias": _DURACAO, "validade": _VALIDADE, "lote": _LOTE}, ["id"])},
+     "entrada": _obj({"id": _ID, "duracao_dias": _DURATION, "validade": _VALIDITY, "lote": _BATCH}, ["id"])},
     # O Substituir e o Arquivar da ficha de um consumível
     {"nome": "substituir_consumivel", "titulo": "Substituir consumível", "grava": True,
      "descricao": "Troca um consumível em uso por outro (comprou outra marca, outro produto): o antigo vai para os arquivados "
@@ -472,14 +472,14 @@ FERRAMENTAS = [
                   "(ou a dele, se já existia). Com uma foto na conversa, use inventario_substituir_por_foto.",
      "entrada": _obj({"antigo": {"type": "string", "description": "O id ou o código do consumível que sai (veja inventario_buscar_itens)."},
                       "novo": {"type": "string", "description": "O nome do produto que entra, ou o id de um consumível (também um arquivado)."},
-                      "duracao_dias": _DURACAO}, ["antigo", "novo"])},
+                      "duracao_dias": _DURATION}, ["antigo", "novo"])},
     {"nome": "substituir_por_foto", "titulo": "Substituir consumível pela foto", "grava": True, "anexo": ["image/jpeg"],
      "descricao": "Como inventario_substituir_consumivel, com a foto que a pessoa mandou na conversa: a foto fica no novo. "
                   "Sem o nome, a IA do InventarIA lê a foto. Se o produto da foto já está nos arquivados (o mesmo nome), ele "
                   "volta a ser usado no lugar do antigo.",
      "entrada": _obj({"antigo": {"type": "string", "description": "O id ou o código do consumível que sai."},
                       "nome": {"type": "string", "description": "Só se a pessoa disse o nome do novo; sem ele, a IA lê a foto."},
-                      "duracao_dias": _DURACAO}, ["antigo"])},
+                      "duracao_dias": _DURATION}, ["antigo"])},
     {"nome": "arquivar_consumivel", "titulo": "Arquivar consumível (ou voltar a usar)", "grava": True,
      "descricao": "Põe um consumível nos arquivados (deixou de usar, sem outro no lugar) ou, com voltar_a_usar, tira dos "
                   "arquivados. Vários de uma vez: ids no lugar do id. O parecer fica guardado. Os arquivados aparecem no "
@@ -507,7 +507,7 @@ FERRAMENTAS = [
     {"nome": "editar_comodo", "titulo": "Renomear ou apagar cômodo", "grava": True, "apaga": True,
      "descricao": "Muda o nome ou o código de um cômodo (o código novo muda o código dos itens dele), ou apaga um cômodo vazio "
                   "(com itens, mova ou apague os itens antes). Bens e Consumíveis não mudam por aqui.",
-     "entrada": _obj({"comodo": _COMODO, "nome": {"type": "string"}, "codigo": {"type": "string", "description": "De 1 a 4 letras ou números."},
+     "entrada": _obj({"comodo": _ROOM, "nome": {"type": "string"}, "codigo": {"type": "string", "description": "De 1 a 4 letras ou números."},
                       "apagar": {"type": "boolean"}}, ["comodo"])},
     {"nome": "categoria", "titulo": "Criar, mudar ou apagar categoria", "grava": True, "apaga": True,
      "descricao": "As categorias da casa (ou, com consumiveis, as dos consumíveis), como em Mais › Categorias: nova (nome e, se "
@@ -521,15 +521,15 @@ FERRAMENTAS = [
     # A foto que a pessoa mandou na conversa vira um item. `anexo` diz ao CorrerIA que esta ferramenta recebe o arquivo (ele manda em `anexo`, fora
     # dos argumentos). Sem o nome, a IA daqui lê a foto, como o Digitalizar com IA da tela.
     {"nome": "cadastrar_por_foto", "titulo": "Cadastrar pela foto", "grava": True, "anexo": ["image/jpeg"],
-     "descricao": _d_por_foto(TODOS),
-     "entrada": _obj({"comodo": _COMODO, "nome": {"type": "string", "description": "Só se a pessoa disse o nome; sem ele, a IA lê a foto."},
-                      "valor": _VALOR, "categoria": _CATEGORIA, "duracao_dias": _DURACAO, "usado_em": _USADO, "detalhes": _DETALHES,
-                      "zona": _ZONA, "fotos": _FOTOS_NUM,
+     "descricao": _d_by_photo(ALL),
+     "entrada": _obj({"comodo": _ROOM, "nome": {"type": "string", "description": "Só se a pessoa disse o nome; sem ele, a IA lê a foto."},
+                      "valor": _VALUE, "categoria": _CATEGORY, "duracao_dias": _DURATION, "usado_em": _USED, "detalhes": _DETAILS,
+                      "zona": _ZONE, "fotos": _PHOTOS_NUM,
                       "itens": {"type": "array", "minItems": 1, "maxItems": 6,
                                 "description": "Coisas diferentes nas fotos: um por coisa, cada um com as fotos dele.",
-                                "items": _obj({"fotos": _FOTOS_NUM, "nome": {"type": "string", "description": "Sem ele, a IA lê a primeira foto do item."},
-                                               "valor": _VALOR, "categoria": _CATEGORIA, "duracao_dias": _DURACAO, "usado_em": _USADO,
-                                               "detalhes": _DETALHES, "zona": _ZONA})}}, ["comodo"])},
+                                "items": _obj({"fotos": _PHOTOS_NUM, "nome": {"type": "string", "description": "Sem ele, a IA lê a primeira foto do item."},
+                                               "valor": _VALUE, "categoria": _CATEGORY, "duracao_dias": _DURATION, "usado_em": _USED,
+                                               "detalhes": _DETAILS, "zona": _ZONE})}}, ["comodo"])},
     {"nome": "nota_no_email", "titulo": "Achar a nota no e-mail", "grava": True,
      "descricao": "Procura no Gmail da pessoa a nota de um item da casa ou de um bem. Sem email: devolve os e-mails achados (id, de quem, assunto, dia, arquivos); "
                   "mostre e pergunte qual é. Com o email que a pessoa escolheu: guarda o PDF nos anexos do item e diz o valor, a data e a loja; mostre e, "
@@ -603,7 +603,7 @@ FERRAMENTAS = [
                   "depois); sem_marca tira a marca. terminar fecha: se ainda há itens sem marca, o_resto diz o que vale para eles "
                   "(pergunte à pessoa). Num cômodo já conferido, de_novo começa outra conferência; sem ele, no mesmo dia as marcas corrigem a última, e depois só entra em aqui o item que não tinha achado. O que não achou pode mudar de cômodo (mover_itens), "
                   "ser vendido (marcar_vendido) ou apagado (apagar_item).",
-     "entrada": _obj({"comodo": _COMODO, "aqui": _IDS_CONF, "nao_achei": _IDS_CONF, "sem_marca": _IDS_CONF,
+     "entrada": _obj({"comodo": _ROOM, "aqui": _IDS_CONF, "nao_achei": _IDS_CONF, "sem_marca": _IDS_CONF,
                       "terminar": {"type": "boolean"}, "o_resto": {"type": "string", "enum": ["aqui", "nao_achei"]},
                       "de_novo": {"type": "boolean", "description": "Começa outra conferência, do zero, num cômodo já conferido. Só na primeira chamada: apaga as marcas da que está andando."}}, ["comodo"])},
     {"nome": "ordenar_comodos", "titulo": "Mudar a ordem dos cômodos", "grava": True,
@@ -643,15 +643,15 @@ FERRAMENTAS = [
 ]
 # O agora do CorrerIA: cada quadro de lá mostra só um tipo, então são até 40 de cada (um limite só para tudo esconderia a garantia vencendo
 # atrás dos consumíveis)
-AGORA_MAX = 40
-AGORA_ACABA = 7
-AGORA_GARANTIA = 30
-AGORA_NOVAS = AGORA_NOTAS = 4  # As linhas das novidades por ler e das notas por lançar, além das AGORA_MAX dos outros
-POR_NOME = {f["nome"]: f for f in FERRAMENTAS}
+NOW_MAX = 40
+NOW_RUNS_OUT = 7
+NOW_WARRANTY = 30
+NOW_NEW = NOW_NOTES = 4  # As linhas das novidades por ler e das notas por lançar, além das NOW_MAX dos outros
+BY_NAME_MAP = {f["nome"]: f for f in TOOLS}
 # PRECISA diz o que cada ferramenta pede ligado (tudo); sem isso, ela sai da lista e, chamada assim mesmo, diz por quê. As que ficam perdem
-# os campos (PODA) e as frases (DESCRICOES) do que está desligado. SO_COM é o recurso do correria.json de que ela depende: o CorrerIA também
+# os campos (PODA) e as frases (DESCRICOES) do que está desligado. ONLY_WITH é o recurso do correria.json de que ela depende: o CorrerIA também
 # a esconde sem ele.
-PRECISA = {
+NEEDS = {
     "novidades": ("ia", "novidades"), "conferir_novidades": ("ia", "novidades"), "apps_novidades": ("ia", "novidades", "apps"),
     "apps_computador": ("ia", "novidades", "pc"), "agora": ("agora",), "indicadores": ("indicadores",),
     "ler_arquivo": ("ia",), "apagar_pesquisa": ("ia",), "recursos": ("ia", "patrimonio"), "buscar_recursos": ("ia", "patrimonio"),
@@ -666,12 +666,12 @@ PRECISA = {
     "anexos": ("anexos",), "nota_no_email": ("nota",), "o_que_ele_usa": ("pecas",), "pilhas": ("aparelhos",), "gasto_de_luz": ("luz",),
     "preco_mercado": ("patrimonio", "mercado"), "consertar_ou_trocar": ("patrimonio",),
 }
-SO_COM = {**dict.fromkeys(("novidades", "conferir_novidades", "apps_novidades", "apps_computador"), "novidades"),
+ONLY_WITH = {**dict.fromkeys(("novidades", "conferir_novidades", "apps_novidades", "apps_computador"), "novidades"),
           **dict.fromkeys(("ler_arquivo", "apagar_pesquisa", "recursos", "buscar_recursos"), "ia"),
           **dict.fromkeys(("avaliar", "pareceres", "avaliar_varios", "amados_e_odiados", "comprei", "substituir_consumivel",
                            "substituir_por_foto", "arquivar_consumivel", "gosto_consumivel", "odiar_marca"), "consumiveis"),
           "fipe": "bens", **dict.fromkeys(("novo_comodo", "editar_comodo", "ordenar_comodos", "conferir_comodo"), "areas"), "anexos": "anexos", "nota_no_email": "anexos", "o_que_ele_usa": "pecas", "pilhas": "aparelhos", "gasto_de_luz": "luz"}
-DESLIGADO = {
+DISABLED = {
     "ia": "A IA do InventarIA está desligada (Mais › Configurações › Integrações › Usar IA). Diga isso à pessoa.",
     "consumiveis": "Os consumíveis estão desligados (Mais › Configurações › Opções › Usar consumíveis). Diga isso à pessoa.",
     "novidades": "As Novidades estão desligadas no InventarIA (Mais › Configurações › Opções › Novidades).",
@@ -683,7 +683,7 @@ DESLIGADO = {
     "apps": "Os apps do celular estão desligados no InventarIA (Mais › Configurações › Opções › Novidades).",
     "pc": "Os apps do computador estão desligados no InventarIA (Mais › Configurações › Opções › Novidades).",
     "resolvia": "Ligue Usar equipamentos no ResolvIA (Mais › Configurações › Integrações › InventarIA) para ver e criar tarefas dos itens.",
-    "gerencia": settings.GERENCIA_NAO_COMPARTILHA,
+    "gerencia": settings.GERENCIA_NOT_SHARED,
     "anexos": "Os anexos estão desligados no InventarIA (Mais › Configurações › Opções › Anexos).",
     "nota": "A procura da nota no e-mail está desligada: precisa do Gmail ligado no CorrerIA e de A nota no e-mail, no InventarIA (Mais › Configurações › Integrações › CorrerIA).",
     "pecas": "O que ele usa está desligado no InventarIA (Mais › Configurações › Opções › O que ele usa). Diga isso à pessoa.",
@@ -692,83 +692,83 @@ DESLIGADO = {
     "mercado": "Ligue o SerpApi (Preço de mercado) ou a IA no InventarIA (Mais › Configurações › Integrações) para pesquisar preços de mercado.",
 }
 # os campos de cada chave: desligada, saem das ferramentas que ficam (o mudar_opcoes fica inteiro: é ele que liga)
-PODA = (("consumiveis", {"duracao_dias", "usado_em", "arquivados", "gosto", "acaba_em_dias", "acaba_de", "acaba_ate", "vencimento", "mais_dias", "consumiveis", "validade", "lote"}),
+PRUNE_RULES = (("consumiveis", {"duracao_dias", "usado_em", "arquivados", "gosto", "acaba_em_dias", "acaba_de", "acaba_ate", "vencimento", "mais_dias", "consumiveis", "validade", "lote"}),
         ("consumiveis_por_comodo", {"usado_em"}), ("garantia", {"garantia_ate", "garantia_em_dias", "garantia", "chegou_em"}),
         ("bens", {"fipe"}), ("zonas", {"zona"}), ("areas", {"falta"}), ("patrimonio", {"emprestados", "emprestado_para", "emprestado_desde"}),
         ("aparelhos", {"pilha"}), ("luz", {"medidor_de_luz"}), ("cartao", {"cartao", "comprado_em", "bilhete_emitido"}))
-PODA_EM = {("bens", "alterar_itens"): {"tipo"}}
-ORDEM_DE = {"acaba": "consumiveis", "garantia": "garantia"}  # as ordens do buscar_itens que dependem de uma chave
+PRUNE_ON = {("bens", "alterar_itens"): {"tipo"}}
+ORDER_OF = {"acaba": "consumiveis", "garantia": "garantia"}  # as ordens do buscar_itens que dependem de uma chave
 
 
-def ligados() -> dict:
+def active() -> dict:
     """O que está ligado agora: as chaves daqui e os outros apps que compartilham (o ResolvIA, o GerencIA)."""
-    itens, bens, cons = enabled.itens_enabled(), enabled.bens_enabled(), enabled.consumiveis_enabled()
-    gar = warranty.garantia_enabled() and (itens or bens)
-    return {"ia": requests.ai_enabled(), "areas": itens, "bens": bens, "consumiveis": cons, "patrimonio": itens or bens,
-            "novidades": news_settings.news_enabled(), "zonas": enabled.zones_enabled() and itens, "garantia": gar,
-            "consumiveis_por_comodo": enabled.cons_comodo_enabled(), "agora": itens or cons or gar or (requests.ai_enabled() and news_settings.news_enabled()), "resolvia": resolvia.resolvia_on(),
-            "gerencia": gerencia.gerencia_recebe() is not None, "apps": phone_apps.apps_enabled(), "pc": computer_apps.pc_enabled(),
-            "valor_hoje": enabled.deprec_enabled(), "anexos": attachments.anexos_enabled(), "recalls": manual_recall.recall_ligado(), "aparelhos": devices.aparelhos_on(), "luz": devices.luz_on(), "cartao": gar and warranty.cartao_on(), "nota": email_receipt.nota_on(), "pecas": devices.pecas_on(),
-            "mercado": requests.ai_enabled() or image_search.serpapi_mercado_on(),
-            "indicadores": itens or cons or gar or (enabled.deprec_enabled() and bens) or manual_recall.recall_ligado()}  # Os valiosos, com os itens
+    items, assets, cons = enabled.items_enabled(), enabled.assets_enabled(), enabled.consumables_enabled()
+    war = warranty.warranty_enabled() and (items or assets)
+    return {"ia": requests.ai_enabled(), "areas": items, "bens": assets, "consumiveis": cons, "patrimonio": items or assets,
+            "novidades": news_settings.news_enabled(), "zonas": enabled.zones_enabled() and items, "garantia": war,
+            "consumiveis_por_comodo": enabled.cons_room_enabled(), "agora": items or cons or war or (requests.ai_enabled() and news_settings.news_enabled()), "resolvia": resolvia.resolvia_on(),
+            "gerencia": gerencia.gerencia_receives() is not None, "apps": phone_apps.apps_enabled(), "pc": computer_apps.pc_enabled(),
+            "valor_hoje": enabled.deprec_enabled(), "anexos": attachments.attachments_enabled(), "recalls": manual_recall.recall_enabled(), "aparelhos": devices.devices_on(), "luz": devices.electricity_on(), "cartao": war and warranty.card_on(), "nota": email_receipt.invoice_on(), "pecas": devices.parts_on(),
+            "mercado": requests.ai_enabled() or image_search.serpapi_grocery_on(),
+            "indicadores": items or cons or war or (enabled.deprec_enabled() and assets) or manual_recall.recall_enabled()}  # Os valiosos, com os itens
 
 
-def _podar(nome, entrada, on) -> dict:
-    fora = set().union(*(campos for k, campos in PODA if not on[k]), *(c for (k, n), c in PODA_EM.items() if n == nome and not on[k]))
-    if nome == "mudar_opcoes" or not fora and all(on[k] for k in ORDEM_DE.values()):
-        return entrada
+def _prune(name, input_data, on) -> dict:
+    outside = set().union(*(fields for k, fields in PRUNE_RULES if not on[k]), *(c for (k, n), c in PRUNE_ON.items() if n == name and not on[k]))
+    if name == "mudar_opcoes" or not outside and all(on[k] for k in ORDER_OF.values()):
+        return input_data
 
-    def poda(sch):
+    def prune(sch):
         props = {}
         for k, v in sch["properties"].items():
-            if k in fora:
+            if k in outside:
                 continue
             if v.get("type") == "array" and isinstance(v.get("items"), dict) and "properties" in v["items"]:
-                v = dict(v, items=poda(v["items"]))
+                v = dict(v, items=prune(v["items"]))
             if k == "ordem" and "enum" in v:
-                v = dict(v, enum=[x for x in v["enum"] if on.get(ORDEM_DE.get(x, ""), True)])
+                v = dict(v, enum=[x for x in v["enum"] if on.get(ORDER_OF.get(x, ""), True)])
             props[k] = v
         return dict(sch, properties=props, required=[r for r in sch.get("required", []) if r in props])
-    return poda(entrada)
+    return prune(input_data)
 
 
-def lista(so_ligadas=False):
+def item_list(only_enabled=False):
     """As ferramentas no formato do contrato. Com o servidor (srv), só as do que está ligado aqui, sem os campos e as frases
     do que está desligado; sem ele, todas (os testes e a documentação)."""
-    on = ligados() if so_ligadas else None
+    on = active() if only_enabled else None
     out = []
-    for f in FERRAMENTAS:
-        if on is not None and not all(on[k] for k in PRECISA.get(f["nome"], ())):
+    for f in TOOLS:
+        if on is not None and not all(on[k] for k in NEEDS.get(f["nome"], ())):
             continue
         g = dict(f, apaga=bool(f.get("apaga")))
-        if f["nome"] in SO_COM:
-            g["so_com"] = SO_COM[f["nome"]]
+        if f["nome"] in ONLY_WITH:
+            g["so_com"] = ONLY_WITH[f["nome"]]
         if on is not None:
-            if f["nome"] in DESCRICOES:
-                g["descricao"] = DESCRICOES[f["nome"]](on)
-            g["entrada"] = _podar(f["nome"], f["entrada"], on)
+            if f["nome"] in DESCRIPTIONS:
+                g["descricao"] = DESCRIPTIONS[f["nome"]](on)
+            g["entrada"] = _prune(f["nome"], f["entrada"], on)
         out.append(g)
     return out
 
 
-def desligada(nome) -> str | None:
+def disabled(name) -> str | None:
     """Por que a ferramenta está fora da lista agora (None: está ligada)."""
-    on = ligados()
-    return next((DESLIGADO[k] for k in PRECISA.get(nome, ()) if not on[k]), None)
+    on = active()
+    return next((DISABLED[k] for k in NEEDS.get(name, ()) if not on[k]), None)
 
 
-def instrucoes() -> str:
+def instructions() -> str:
     """Para a IA: o que é o app e por onde começar (com o que está ligado nesta casa)."""
-    extras = [x for x, on in (("zonas (partes de um cômodo)", enabled.zones_enabled() and enabled.itens_enabled()), ("os bens (casa, terreno, carro)", enabled.bens_enabled()),
-                              ("os consumíveis (o que se gasta e se compra de novo, fora do patrimônio; os detalhes dizem o que é e para que serve)", enabled.consumiveis_enabled())) if on]
-    return ("InventarIA: o inventário da casa: " + ("cômodos, itens com valor, quantidade e categoria" if enabled.itens_enabled() else "sem os itens da casa (desligados)")
+    extras = [x for x, on in (("zonas (partes de um cômodo)", enabled.zones_enabled() and enabled.items_enabled()), ("os bens (casa, terreno, carro)", enabled.assets_enabled()),
+                              ("os consumíveis (o que se gasta e se compra de novo, fora do patrimônio; os detalhes dizem o que é e para que serve)", enabled.consumables_enabled())) if on]
+    return ("InventarIA: o inventário da casa: " + ("cômodos, itens com valor, quantidade e categoria" if enabled.items_enabled() else "sem os itens da casa (desligados)")
             + (", " + " e ".join(extras) if extras else "")
-            + (". Um consumível não tem quantidade nem valor: tem a categoria dos consumíveis e a duração estimada (duracao_dias)" if enabled.consumiveis_enabled() else "")
-            + (" e, com Consumíveis por cômodo ligado, o cômodo onde é usado (usado_em)" if enabled.cons_comodo_enabled() else "")
+            + (". Um consumível não tem quantidade nem valor: tem a categoria dos consumíveis e a duração estimada (duracao_dias)" if enabled.consumables_enabled() else "")
+            + (" e, com Consumíveis por cômodo ligado, o cômodo onde é usado (usado_em)" if enabled.cons_room_enabled() else "")
             + ". Valores em reais, como número; o valor de um item é o de todas "
             "as unidades juntas. Comece por inventario_resumo: os ids dos cômodos e das categorias servem nas outras ferramentas; "
             "um item se acha com inventario_buscar_itens, pelo id (sal-003) ou pelo código (SAL-003). Antes de gravar, diga à "
             "pessoa o que vai ser feito, e não mude um valor que ela não pediu."
             + (" Valor de hoje ligado: o valor de cada item, as somas e os filtros são os de hoje, como na tela (o valor "
                "gravado perde a depreciação do GerencIA desde valor_desde); valor_gravado é o que a pessoa informou, e é o "
-               "que inventario_editar_item muda." if overview._taxas() else ""))
+               "que inventario_editar_item muda." if overview._rates() else ""))

@@ -13,18 +13,18 @@ TZ = "America/Sao_Paulo"
 DATA, SHARE = f"{SP}/rvda-data", f"{SP}/rvda-share"
 for d in (DATA, SHARE): shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
 os.makedirs(f"{SP}/shots", exist_ok=True)
-with open(f"{SP}/rvda_fake.log", "a") as saida:
-    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, FAKE_HA_EXTRA="1", TZ=TZ), stdout=saida, stderr=subprocess.STDOUT)
+with open(f"{SP}/rvda_fake.log", "a") as exit_:
+    fake = subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=dict(os.environ, FAKE_HA_TOKEN="test", FAKE_HA_PORT=HA_PORT, FAKE_HA_EXTRA="1", TZ=TZ), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(0.6)
-def abre_app():
+def open_app():
     global app
-    with open(f"{SP}/rvda_app.log", "a") as saida:
-        app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, RESOLVIA_DEV="1", RESOLVIA_DEV_USER_ID="u-ana", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_REST_URL=f"http://127.0.0.1:{HA_PORT}/api", HA_TOKEN="test", BRASILAPI_URL="http://127.0.0.1:9", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=saida, stderr=subprocess.STDOUT)
+    with open(f"{SP}/rvda_app.log", "a") as exit_:
+        app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ=TZ, RESOLVIA_DEV="1", RESOLVIA_DEV_USER_ID="u-ana", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_REST_URL=f"http://127.0.0.1:{HA_PORT}/api", HA_TOKEN="test", BRASILAPI_URL="http://127.0.0.1:9", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=exit_, stderr=subprocess.STDOUT)
     time.sleep(1.2)
-abre_app()
+open_app()
 URL = f"http://127.0.0.1:{APP_PORT}/"
-def pede(caminho, corpo=None, nome=""):
-    req = urllib.request.Request(URL + caminho, data=corpo, method="POST" if corpo is not None else "GET", headers={"x-file-name": nome} if nome else {})
+def asks(full_path, body=None, name=""):
+    req = urllib.request.Request(URL + full_path, data=body, method="POST" if body is not None else "GET", headers={"x-file-name": name} if name else {})
     try:
         with urllib.request.urlopen(req) as r: return r.status, r.read()
     except urllib.error.HTTPError as e: return e.code, e.read()
@@ -35,12 +35,12 @@ def check(c, label):
     print(("PASS " if c else "FAIL ") + label, flush=True)
     if c: passed += 1
     else: failed.append(label)
-TODOS = ["Exportar", "Backup na pasta share", "Apagados", "Importar", "Versões anteriores", "Onde ficam os dados", "Começar do zero"]
-FORA = "() => document.documentElement.scrollWidth > innerWidth"
+ALL = ["Exportar", "Backup na pasta share", "Apagados", "Importar", "Versões anteriores", "Onde ficam os dados", "Começar do zero"]
+OUT_MARK = "() => document.documentElement.scrollWidth > innerWidth"
 # the only button of the Backup card: [the width inside the card, the width of the button, how far from the right edge]
-SOZINHO = """(el) => { const b = [...el.renderRoot.querySelectorAll('#dados .btn')].find((x) => /Criar backup/.test(x.textContent)), p = b.closest('.panel'), s = getComputedStyle(p), r = p.getBoundingClientRect(), x = b.getBoundingClientRect();
+AUTO = """(el) => { const b = [...el.renderRoot.querySelectorAll('#dados .btn')].find((x) => /Criar backup/.test(x.textContent)), p = b.closest('.panel'), s = getComputedStyle(p), r = p.getBoundingClientRect(), x = b.getBoundingClientRect();
   const dentro = r.width - 2 * (parseFloat(s.paddingLeft) + parseFloat(s.borderLeftWidth)); return [dentro, x.width, r.right - parseFloat(s.paddingRight) - parseFloat(s.borderRightWidth) - x.right].map(Math.round); }"""
-MOLDURA = "<!doctype html><meta name='viewport' content='width=device-width'><body style='margin:0'><script>const h = document.createElement('home-assistant'); h.hass = { user: { name: 'Beto', is_admin: false } }; document.body.appendChild(h);</script><iframe id='q' src='/' style='border:0;width:100vw;height:100vh;display:block'></iframe>"
+FRAME = "<!doctype html><meta name='viewport' content='width=device-width'><body style='margin:0'><script>const h = document.createElement('home-assistant'); h.hass = { user: { name: 'Beto', is_admin: false } }; document.body.appendChild(h);</script><iframe id='q' src='/' style='border:0;width:100vw;height:100vh;display:block'></iframe>"
 
 async def main():
     async with async_playwright() as p:
@@ -50,7 +50,7 @@ async def main():
         ctx.set_default_timeout(9000)
         pg = await ctx.new_page()
         pg.on("pageerror", lambda e: errs.append(str(e)))
-        await pg.route("**/moldura", lambda rota: rota.fulfill(status=200, content_type="text/html; charset=utf-8", body=MOLDURA))
+        await pg.route("**/moldura", lambda route: route.fulfill(status=200, content_type="text/html; charset=utf-8", body=FRAME))
         async def ana():
             await pg.goto(URL); await pg.locator("resolvia-panel .page-title").wait_for(); await pg.wait_for_timeout(500)
             return pg.locator("resolvia-panel")
@@ -59,34 +59,34 @@ async def main():
             await q.locator(".page-title").wait_for(); await pg.wait_for_timeout(500)
             return q
         async def go(a, path): await a.evaluate("(el, p) => el._go(p)", path); await pg.wait_for_timeout(600)
-        lido = lambda t: " ".join(t.split())
-        async def cartoes(a): return [h.split("\n")[0].strip() for h in await a.locator("#dados .panel .mais-head").all_inner_texts()]
-        async def fotos(nome, a, medir=None):
+        read_data = lambda t: " ".join(t.split())
+        async def card_list(a): return [h.split("\n")[0].strip() for h in await a.locator("#dados .panel .mais-head").all_inner_texts()]
+        async def photos(name, a, measure=None):
             for w, h in ((390, 844), (320, 700), (1000, 800), (1280, 860)):
                 await pg.set_viewport_size({"width": w, "height": h}); await pg.wait_for_timeout(300)
-                for cor in ("light", "dark"):
-                    await pg.emulate_media(color_scheme=cor); await pg.wait_for_timeout(200)
-                    await pg.screenshot(path=f"{SP}/shots/rvda-{nome}-{w}-{'claro' if cor == 'light' else 'escuro'}.png")
-                larga = await a.evaluate("(el) => el.ownerDocument.documentElement.scrollWidth > el.ownerDocument.defaultView.innerWidth")
-                check(not larga, f"{nome} {w} px: nothing wider than the screen")
-                if medir: await medir(w)
+                for color in ("light", "dark"):
+                    await pg.emulate_media(color_scheme=color); await pg.wait_for_timeout(200)
+                    await pg.screenshot(path=f"{SP}/shots/rvda-{name}-{w}-{'claro' if color == 'light' else 'escuro'}.png")
+                broad = await a.evaluate("(el) => el.ownerDocument.documentElement.scrollWidth > el.ownerDocument.defaultView.innerWidth")
+                check(not broad, f"{name} {w} px: nothing wider than the screen")
+                if measure: await measure(w)
             await pg.emulate_media(color_scheme="light"); await pg.set_viewport_size({"width": 390, "height": 844}); await pg.wait_for_timeout(300)
 
         # ---- RE-F11: who administers (or the app cannot tell) sees everything; who does not, only what it can do
         a = await ana(); await go(a, "/config/dados")
-        check(await cartoes(a) == TODOS and await a.locator("#dados .btn", has_text="Ver backups").count() == 1, f"without knowing who it is, everything ({await cartoes(a)})")
+        check(await card_list(a) == ALL and await a.locator("#dados .btn", has_text="Ver backups").count() == 1, f"without knowing who it is, everything ({await card_list(a)})")
         await a.locator("#zerar .btn").click(); await pg.wait_for_timeout(400)
-        t = lido(await a.locator(".sheet").inner_text())
+        t = read_data(await a.locator(".sheet").inner_text())
         check("Os itens de Avisos do condomínio e Chamados ficam: essas listas não deixam o ResolvIA apagar e devolver." in t, f"RE-F14: Começar do zero says which lists stay ({t})")
         await a.locator(".sheet .btn", has_text="Cancelar").click(); await pg.wait_for_timeout(300)
         q = await beto(); await go(q, "/config/dados")
-        check(await cartoes(q) == ["Exportar", "Backup na pasta share", "Apagados", "Onde ficam os dados"], f"Beto: only what he can do ({await cartoes(q)})")
-        nomes = [lido(x) for x in await q.locator("#dados .btn").all_inner_texts()]
-        check(nomes == ["Baixar CSV", "Baixar JSON", "Baixar ZIP", "Criar backup", "Ver apagados"], f"and the buttons ({nomes})")
-        async def sozinho(w):
-            dentro, larg, dir_ = await q.evaluate(SOZINHO)
-            check(dir_ == 0 and larg == (dentro if w < 1200 else 280), f"Criar backup alone at {w} px: {larg} of {dentro}, {dir_} px from the edge")
-        await fotos("beto", q, sozinho)
+        check(await card_list(q) == ["Exportar", "Backup na pasta share", "Apagados", "Onde ficam os dados"], f"Beto: only what he can do ({await card_list(q)})")
+        names = [read_data(x) for x in await q.locator("#dados .btn").all_inner_texts()]
+        check(names == ["Baixar CSV", "Baixar JSON", "Baixar ZIP", "Criar backup", "Ver apagados"], f"and the buttons ({names})")
+        async def alone(w):
+            inside, wid, dir_ = await q.evaluate(AUTO)
+            check(dir_ == 0 and wid == (inside if w < 1200 else 280), f"Criar backup alone at {w} px: {wid} of {inside}, {dir_} px from the edge")
+        await photos("beto", q, alone)
         await q.locator(".busca-rapida input").first.fill("zero"); await pg.wait_for_timeout(500)
         check("Nada com esse nome." in await q.locator(".page").inner_text(), "the search of Configurações does not find what he does not see")
 
@@ -96,9 +96,9 @@ async def main():
         for f in ("resolvia.db", "resolvia-copia.db"):
             if os.path.exists(f"{DATA}/{f}"): os.remove(f"{DATA}/{f}")
         Path(f"{DATA}/resolvia.db").write_text("cortado")
-        abre_app()
+        open_app()
         a = await ana()
-        t = lido(await a.locator(".page").inner_text())
+        t = read_data(await a.locator(".page").inner_text())
         check(t.endswith("Os dados não abriram Não consegui abrir os dados guardados. Nada foi apagado. Restaure um backup ou importe um arquivo. Ver backups"), f"the Agora only says what happened ({t})")
         check(await a.locator("nav .badge").count() == 0, "and there is no number for what it does not show")
         await go(a, "/graficos")
@@ -106,22 +106,22 @@ async def main():
         await go(a, "/relatorio")
         check(await a.locator(".rep-tools button.btn.primary[disabled]", has_text="Baixar PDF").count() == 1 and await a.locator("a[download]").count() == 0, "the Relatório: Baixar PDF is off")
         check(await a.locator(".dados-aviso .btn", has_text="Ver backups").count() == 1 and await a.locator("rel-corpo").count() == 0, "with the card in the place of the numbers")
-        async def vao(w):
+        async def gap(w):
             v = await a.evaluate("(el) => { const r = (s) => el.renderRoot.querySelector(s).getBoundingClientRect(); return Math.round(r('.dados-aviso').top - r('.rep-tools').bottom); }")
             check(v == 18, f"18 px between the choices and the card at {w} px ({v})")
-        await fotos("relatorio-ruim", a, vao)
+        await photos("relatorio-ruim", a, gap)
         check(await a.locator("aside .side-badge").count() == 0, "no number in the sidebar either")
         for c in ("relatorio?parte=1", "relatorio.pdf"):
-            st, corpo = pede(c)
-            check(st == 502 and corpo.decode() == "Os dados não abriram. Restaure um backup ou importe um arquivo.", f"the server says it too, in {c} ({st} {corpo[:80]})")
+            st, body = asks(c)
+            check(st == 502 and body.decode() == "Os dados não abriram. Restaure um backup ou importe um arquivo.", f"the server says it too, in {c} ({st} {body[:80]})")
         q = await beto(); await go(q, "/relatorio")
-        t = lido(await q.locator(".dados-aviso").inner_text())
+        t = read_data(await q.locator(".dados-aviso").inner_text())
         check(t == "Os dados não abriram Não consegui abrir os dados guardados. Nada foi apagado. Quem administra pode restaurar uma versão.", f"Beto reads who can restore, without the button ({t})")
-        await fotos("relatorio-beto", q)
+        await photos("relatorio-beto", q)
         # ---- someone imports a good file: the open screen gets the report by itself
         a = await ana(); await go(a, "/relatorio")
-        st, corpo = pede("api/import", json.dumps({"app_name": "ResolvIA", "prefs": {"app": {}, "lists": {"todo.casa": {"name": "Minha Casa"}}}, "rules": {}, "lists": []}).encode(), "casa.json")
-        check(st == 200, f"the import ({st} {corpo[:120]})")
+        st, body = asks("api/import", json.dumps({"app_name": "ResolvIA", "prefs": {"app": {}, "lists": {"todo.casa": {"name": "Minha Casa"}}}, "rules": {}, "lists": []}).encode(), "casa.json")
+        check(st == 200, f"the import ({st} {body[:120]})")
         await a.locator("rel-corpo").wait_for(); await pg.wait_for_timeout(900)
         t = await a.locator("rel-corpo").evaluate("(e) => (e.shadowRoot || e).textContent")
         check("Minha Casa" in t and await a.locator(".rep-tools a.btn.primary[download]").count() == 1 and await a.locator(".dados-aviso").count() == 0, f"the report opens by itself, with Baixar PDF ({len(t)})")

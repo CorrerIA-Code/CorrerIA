@@ -4,11 +4,11 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { Stack, waitFor, items, APP_VERSION } from "./_harness.mjs";
 
-const CASA = "todo.casa";
+const HOME = "todo.casa";
 const SHOP = "todo.notas_da_assistente_shopping_list";
 const TODO = "todo.notas_da_assistente_to_do_list";
 const PROBLEMS = "todo.alertas_dos_aparelhos_problem_list";
-const svc = (service, service_data, entity_id = CASA) => ({ domain: "todo", service, service_data, target: { entity_id } });
+const svc = (service, service_data, entity_id = HOME) => ({ domain: "todo", service, service_data, target: { entity_id } });
 
 let stack;
 let c;
@@ -33,8 +33,8 @@ describe("connection and bootstrap", () => {
     assert.deepEqual(b.user, { id: "user-ana", name: "Ana Souza" });
     assert.equal(b.time_zone, "America/Sao_Paulo", "Home Assistant's time zone, not the process's UTC");
     await stack.app.waitLine(/Fuso horário: America\/Sao_Paulo/);
-    assert.deepEqual(Object.keys(b.states).sort(), [PROBLEMS, CASA, SHOP, TODO].sort());
-    assert.equal(b.states[CASA].attributes.supported_features, 127);
+    assert.deepEqual(Object.keys(b.states).sort(), [PROBLEMS, HOME, SHOP, TODO].sort());
+    assert.equal(b.states[HOME].attributes.supported_features, 127);
     assert.deepEqual(b.entities[SHOP], { entity_id: SHOP, device_id: "dev_alexa", name: "Shopping list" });
     assert.equal(b.entities["light.sala"], undefined, "only to-do entities");
     assert.deepEqual(Object.keys(b.devices).sort(), ["dev_alexa", "dev_analise"], "only the devices of to-do lists");
@@ -63,13 +63,13 @@ describe("connection and bootstrap", () => {
 describe("items through Home Assistant", () => {
   it("adds, completes, renames and removes an item", async () => {
     await c.call("call_service", svc("add_item", { item: "Comprar lâmpadas", due_date: "2026-12-01", description: "LED" }));
-    let it1 = await byName(CASA, "Comprar lâmpadas");
+    let it1 = await byName(HOME, "Comprar lâmpadas");
     assert.deepEqual([it1.status, it1.due, it1.description], ["needs_action", "2026-12-01", "LED"]);
     await c.call("call_service", svc("update_item", { item: it1.uid, status: "completed", rename: "Comprar lâmpadas LED" }));
-    it1 = await byName(CASA, "Comprar lâmpadas LED");
+    it1 = await byName(HOME, "Comprar lâmpadas LED");
     assert.equal(it1.status, "completed");
     await c.call("call_service", svc("remove_item", { item: [it1.uid] }));
-    assert.equal(await byName(CASA, "Comprar lâmpadas LED"), undefined);
+    assert.equal(await byName(HOME, "Comprar lâmpadas LED"), undefined);
   });
 
   it("Home Assistant's errors come back with their code, and the words of the app (2.176.0: the raw ones were in English)", async () => {
@@ -81,7 +81,7 @@ describe("items through Home Assistant", () => {
   it("only manages to-do lists, with the four item services", async () => {
     const refused = [
       { domain: "light", service: "turn_on", target: { entity_id: "light.sala" } },
-      { domain: "todo", service: "get_items", target: { entity_id: CASA } },
+      { domain: "todo", service: "get_items", target: { entity_id: HOME } },
       { domain: "todo", service: "add_item", target: { entity_id: ["todo.casa", "light.sala"] } },
       { domain: "todo", service: "add_item", target: {} },
       { domain: "todo", service: "add_item" },
@@ -123,12 +123,12 @@ describe("items through Home Assistant", () => {
 
 describe("preferences", () => {
   it("list and app preferences are kept and checked", async () => {
-    let p = await c.call("resolvia/prefs/set_list", { entity_id: CASA, prefs: { name: " Minha Casa ", color: "menta", junk: 1 } });
-    assert.deepEqual(p.lists[CASA], { name: "Minha Casa", color: "menta" });
+    let p = await c.call("resolvia/prefs/set_list", { entity_id: HOME, prefs: { name: " Minha Casa ", color: "menta", junk: 1 } });
+    assert.deepEqual(p.lists[HOME], { name: "Minha Casa", color: "menta" });
     p = await c.call("resolvia/prefs/set_app", { prefs: { accent: "azul", ai_entity: "conversation.x", voice_engine: "stt.faster_whisper" } });
     assert.deepEqual(p.app, { accent: "azul", voice_engine: "stt.faster_whisper" });
-    assert.deepEqual((await c.call("resolvia/prefs/get")).lists[CASA], { name: "Minha Casa", color: "menta" });
-    await assert.rejects(c.call("resolvia/prefs/set_list", { entity_id: CASA, prefs: { name: 5 } }), { code: "failed", message: "Não deu certo. Tente de novo." });
+    assert.deepEqual((await c.call("resolvia/prefs/get")).lists[HOME], { name: "Minha Casa", color: "menta" });
+    await assert.rejects(c.call("resolvia/prefs/set_list", { entity_id: HOME, prefs: { name: 5 } }), { code: "failed", message: "Não deu certo. Tente de novo." });
     await assert.rejects(c.call("resolvia/prefs/set_list", { entity_id: "light.x", prefs: {} }), { code: "failed", message: "Não deu certo. Tente de novo." }); // A mensagem do programa vai para o registro
     await c.call("resolvia/prefs/set_app", { prefs: { voice_engine: null } });
   });
@@ -137,7 +137,7 @@ describe("preferences", () => {
     await stack.restartApp();
     c = await stack.client({ "x-remote-user-id": "user-ana" });
     const p = await c.call("resolvia/prefs/get");
-    assert.deepEqual(p.lists[CASA], { name: "Minha Casa", color: "menta" });
+    assert.deepEqual(p.lists[HOME], { name: "Minha Casa", color: "menta" });
     assert.equal(p.app.accent, "azul");
   });
 });
@@ -156,16 +156,16 @@ describe("the integration file (share/resolvia/integracao.json)", () => {
   });
 
   it("follows 'dates are information', 'Controlar prazos' and the points", async () => {
-    await c.call("resolvia/prefs/set_list", { entity_id: CASA, prefs: { dates_info: true } });
-    await waitFor(() => stack.presence().sem_prazo.includes(CASA), { what: "casa sem prazo" });
-    await c.call("resolvia/prefs/set_list", { entity_id: CASA, prefs: { dates_info: null } });
-    await waitFor(() => !stack.presence().sem_prazo.includes(CASA), { what: "casa com prazo" });
+    await c.call("resolvia/prefs/set_list", { entity_id: HOME, prefs: { dates_info: true } });
+    await waitFor(() => stack.presence().sem_prazo.includes(HOME), { what: "casa sem prazo" });
+    await c.call("resolvia/prefs/set_list", { entity_id: HOME, prefs: { dates_info: null } });
+    await waitFor(() => !stack.presence().sem_prazo.includes(HOME), { what: "casa com prazo" });
     await c.call("resolvia/prefs/set_app", { prefs: { due_off: true } });
     await waitFor(() => stack.presence().prazos === false, { what: "prazos off" });
     await c.call("resolvia/prefs/set_app", { prefs: { due_off: false, points_on: true } });
-    await c.call("resolvia/points/set", { entity_id: CASA, summary: "Passar pano na casa", points: 10 });
-    await waitFor(() => stack.presence().pontos[CASA], { what: "points in the file" });
-    assert.deepEqual(stack.presence().pontos, { [CASA]: { "passar pano na casa": 10 } });
+    await c.call("resolvia/points/set", { entity_id: HOME, summary: "Passar pano na casa", points: 10 });
+    await waitFor(() => stack.presence().pontos[HOME], { what: "points in the file" });
+    assert.deepEqual(stack.presence().pontos, { [HOME]: { "passar pano na casa": 10 } });
     assert.equal(stack.presence().prazos, true);
   });
 });
@@ -173,40 +173,40 @@ describe("the integration file (share/resolvia/integracao.json)", () => {
 describe("the lists in the integration file (listas, for the Nova tarefa of the InventarIA)", () => {
   it("the lists that take a new task, with the name and the color of the app and whether they take a deadline", async () => {
     const p = await waitFor(() => stack.presence().listas.find((l) => l.id === SHOP && l.nome === "Shopping list") && stack.presence(), { what: "listas" });
-    const casa = p.listas.find((l) => l.id === CASA);
-    assert.deepEqual(casa, { id: CASA, nome: "Minha Casa", cor: "#4ED3A6", prazo: true });
+    const home = p.listas.find((l) => l.id === HOME);
+    assert.deepEqual(home, { id: HOME, nome: "Minha Casa", cor: "#4ED3A6", prazo: true });
     assert.equal(p.listas.find((l) => l.id === SHOP).prazo, false, "a list without dates takes no deadline");
     assert.ok(p.listas.every((l) => /^todo\./.test(l.id) && l.nome && /^#[0-9A-F]{6}$/i.test(l.cor)));
   });
 
   it("follows Controlar prazos, unmarking a list and its name", async () => {
     await c.call("resolvia/prefs/set_app", { prefs: { due_off: true } });
-    await waitFor(() => stack.presence().listas.find((l) => l.id === CASA).prazo === false, { what: "no deadline with Controlar prazos off" });
+    await waitFor(() => stack.presence().listas.find((l) => l.id === HOME).prazo === false, { what: "no deadline with Controlar prazos off" });
     await c.call("resolvia/prefs/set_app", { prefs: { due_off: false } });
-    await c.call("resolvia/prefs/set_list", { entity_id: CASA, prefs: { hidden: true } });
-    await waitFor(() => !stack.presence().listas.some((l) => l.id === CASA), { what: "an unmarked list goes away" });
+    await c.call("resolvia/prefs/set_list", { entity_id: HOME, prefs: { hidden: true } });
+    await waitFor(() => !stack.presence().listas.some((l) => l.id === HOME), { what: "an unmarked list goes away" });
     // And comes in inativas, so the CronologIA leaves it out too
-    assert.deepEqual(stack.presence().inativas, [CASA]);
-    await c.call("resolvia/prefs/set_list", { entity_id: CASA, prefs: { hidden: null, name: "Casa toda" } });
-    await waitFor(() => (stack.presence().listas.find((l) => l.id === CASA) || {}).nome === "Casa toda", { what: "the new name" });
+    assert.deepEqual(stack.presence().inativas, [HOME]);
+    await c.call("resolvia/prefs/set_list", { entity_id: HOME, prefs: { hidden: null, name: "Casa toda" } });
+    await waitFor(() => (stack.presence().listas.find((l) => l.id === HOME) || {}).nome === "Casa toda", { what: "the new name" });
     assert.deepEqual(stack.presence().inativas, [], "active again: out of inativas");
-    await c.call("resolvia/prefs/set_list", { entity_id: CASA, prefs: { name: "Minha Casa" } });
-    await waitFor(() => stack.presence().listas.find((l) => l.id === CASA).nome === "Minha Casa", { what: "the name back" });
+    await c.call("resolvia/prefs/set_list", { entity_id: HOME, prefs: { name: "Minha Casa" } });
+    await waitFor(() => stack.presence().listas.find((l) => l.id === HOME).nome === "Minha Casa", { what: "the name back" });
   });
 });
 
 describe("repetitions", () => {
   it("a completed task with a rule comes back the next 'day', due today, and the file says how often it repeats", async () => {
-    const task = await byName(CASA, "Passar pano na casa");
+    const task = await byName(HOME, "Passar pano na casa");
     const rules = await c.subscribe("resolvia/recurring/subscribe");
     await waitFor(() => rules.events.length >= 1, { what: "initial rules" });
-    const rule = await c.call("resolvia/recurring/set", { entity_id: CASA, uid: task.uid, summary: task.summary, days: 1 });
+    const rule = await c.call("resolvia/recurring/set", { entity_id: HOME, uid: task.uid, summary: task.summary, days: 1 });
     assert.equal(rule.days, 1);
-    await waitFor(() => (stack.presence().repete[CASA] || {})[task.uid] === 1, { what: "repete in the file" });
+    await waitFor(() => (stack.presence().repete[HOME] || {})[task.uid] === 1, { what: "repete in the file" });
     await c.call("call_service", svc("update_item", { item: task.uid, status: "completed" }));
     await waitFor(() => rules.events.some((e) => e.rules.some((r) => r.id === rule.id && r.reopen_at)), { what: "scheduled comeback" });
     const back = await waitFor(async () => {
-      const i = await byName(CASA, "Passar pano na casa");
+      const i = await byName(HOME, "Passar pano na casa");
       return i && i.status === "needs_action" && i.due ? i : null;
     }, { what: "the task back" });
     assert.match(back.due, /^\d{4}-\d{2}-\d{2}$/);
@@ -217,15 +217,15 @@ describe("repetitions", () => {
 
   it("completed items cleared before their time: created again, and the new item's completion counts too", async () => {
     await c.call("call_service", svc("add_item", { item: "Lavar o quintal" }));
-    const t1 = await byName(CASA, "Lavar o quintal");
+    const t1 = await byName(HOME, "Lavar o quintal");
     const rules = await c.subscribe("resolvia/recurring/subscribe");
-    const rule = await c.call("resolvia/recurring/set", { entity_id: CASA, uid: t1.uid, summary: t1.summary, days: 1 });
+    const rule = await c.call("resolvia/recurring/set", { entity_id: HOME, uid: t1.uid, summary: t1.summary, days: 1 });
     const ruleNow = () => rules.events.at(-1).rules.find((r) => r.id === rule.id);
     await c.call("call_service", svc("update_item", { item: t1.uid, status: "completed" }));
     await c.call("call_service", svc("remove_completed_items", {}));
-    assert.equal(await byName(CASA, "Lavar o quintal"), undefined, "cleared");
+    assert.equal(await byName(HOME, "Lavar o quintal"), undefined, "cleared");
     const t2 = await waitFor(async () => {
-      const i = await byName(CASA, "Lavar o quintal");
+      const i = await byName(HOME, "Lavar o quintal");
       return i && i.status === "needs_action" ? i : null;
     }, { what: "created again" });
     assert.notEqual(t2.uid, t1.uid);
@@ -233,36 +233,36 @@ describe("repetitions", () => {
     await waitFor(() => ruleNow().uid === t2.uid, { what: "rule bound to the new item" });
     await c.call("call_service", svc("update_item", { item: t2.uid, status: "completed" }));
     await waitFor(() => ruleNow().reopen_at, { what: "the new item scheduled" });
-    await waitFor(async () => (await byName(CASA, "Lavar o quintal")).status === "needs_action", { what: "back again" });
-    await c.call("resolvia/recurring/set", { entity_id: CASA, uid: t2.uid, summary: t2.summary, days: 0 });
+    await waitFor(async () => (await byName(HOME, "Lavar o quintal")).status === "needs_action", { what: "back again" });
+    await c.call("resolvia/recurring/set", { entity_id: HOME, uid: t2.uid, summary: t2.summary, days: 0 });
     await c.call("unsubscribe_events", { subscription: rules.id });
   });
 
   it("validation of rules", async () => {
-    await assert.rejects(c.call("resolvia/recurring/set", { entity_id: CASA, uid: "x", days: 400 }), { code: "failed", message: "Não deu certo. Tente de novo." });
+    await assert.rejects(c.call("resolvia/recurring/set", { entity_id: HOME, uid: "x", days: 400 }), { code: "failed", message: "Não deu certo. Tente de novo." });
     await assert.rejects(c.call("resolvia/recurring/set", { entity_id: "light.x", uid: "x", days: 2 }), { code: "failed", message: "Não deu certo. Tente de novo." });
   });
 
   it("2.119.0: a fixed one (toda segunda) comes back the next 'day', already due on its next Monday", async () => {
     // the Mondays to come (a date of the past skips the days that went by: 2.175.0)
-    const segunda = (n) => {
+    const monday = (n) => {
       const d = new Date();
       const t = new Date(d.getFullYear(), d.getMonth(), d.getDate() + ((8 - d.getDay()) % 7 || 7) + n * 7);
       return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
     };
-    await c.call("call_service", svc("add_item", { item: "Lixo reciclável", due_date: segunda(0) }));
-    const t = await byName(CASA, "Lixo reciclável");
-    const rule = await c.call("resolvia/recurring/set", { entity_id: CASA, uid: t.uid, summary: t.summary, tipo: "semana", dias: [1] });
+    await c.call("call_service", svc("add_item", { item: "Lixo reciclável", due_date: monday(0) }));
+    const t = await byName(HOME, "Lixo reciclável");
+    const rule = await c.call("resolvia/recurring/set", { entity_id: HOME, uid: t.uid, summary: t.summary, tipo: "semana", dias: [1] });
     assert.deepEqual([rule.tipo, rule.dias, rule.days], ["semana", [1], null]);
-    await waitFor(() => (stack.presence().repete[CASA] || {})[t.uid] === 7, { what: "about 7 days in the file, for the CronologIA" });
+    await waitFor(() => (stack.presence().repete[HOME] || {})[t.uid] === 7, { what: "about 7 days in the file, for the CronologIA" });
     await c.call("call_service", svc("update_item", { item: t.uid, status: "completed" }));
     const back = await waitFor(async () => {
-      const i = await byName(CASA, "Lixo reciclável");
-      return i && i.status === "needs_action" && i.due === segunda(1) ? i : null;
+      const i = await byName(HOME, "Lixo reciclável");
+      return i && i.status === "needs_action" && i.due === monday(1) ? i : null;
     }, { what: "back, due the next Monday" });
     assert.equal(back.uid, t.uid);
-    await assert.rejects(c.call("resolvia/recurring/set", { entity_id: CASA, uid: t.uid, summary: t.summary, tipo: "semana", dias: [] }), { code: "failed", message: "Não deu certo. Tente de novo." });
-    await c.call("resolvia/recurring/set", { entity_id: CASA, uid: t.uid, summary: t.summary, days: 0 });
+    await assert.rejects(c.call("resolvia/recurring/set", { entity_id: HOME, uid: t.uid, summary: t.summary, tipo: "semana", dias: [] }), { code: "failed", message: "Não deu certo. Tente de novo." });
+    await c.call("resolvia/recurring/set", { entity_id: HOME, uid: t.uid, summary: t.summary, days: 0 });
   });
 
   it("2.81.0: the photos of a task: sent as JPEG, shown, kept by the name of the task, and the file goes when no task has it", async () => {
@@ -286,14 +286,14 @@ describe("repetitions", () => {
     assert.equal((await fetch(`${stack.appUrl}/api/photo/0000000000000000.jpg`)).status, 404);
     assert.equal((await fetch(`${stack.appUrl}/api/photo/..%2Fresolvia.json`)).status, 404, "only a file of the photos");
     // of a task: the ones that exist, by its name; a rename takes them along
-    let r = await c.call("resolvia/photos/set", { entity_id: CASA, summary: "Trocar o chuveiro", photos: [a.file, b.file, "0000000000000000.jpg", "../x"] });
-    assert.deepEqual(r.photos, { [CASA]: { "trocar o chuveiro": [a.file, b.file] } }, "a file that is not there is left out");
-    r = await c.call("resolvia/photos/set", { entity_id: CASA, summary: "Trocar o chuveiro novo", photos: [b.file], previous_summary: "Trocar o chuveiro" });
-    assert.deepEqual(r.photos, { [CASA]: { "trocar o chuveiro novo": [b.file] } });
+    let r = await c.call("resolvia/photos/set", { entity_id: HOME, summary: "Trocar o chuveiro", photos: [a.file, b.file, "0000000000000000.jpg", "../x"] });
+    assert.deepEqual(r.photos, { [HOME]: { "trocar o chuveiro": [a.file, b.file] } }, "a file that is not there is left out");
+    r = await c.call("resolvia/photos/set", { entity_id: HOME, summary: "Trocar o chuveiro novo", photos: [b.file], previous_summary: "Trocar o chuveiro" });
+    assert.deepEqual(r.photos, { [HOME]: { "trocar o chuveiro novo": [b.file] } });
     assert.equal((await fetch(`${stack.appUrl}/api/photo/${a.file}`)).status, 404, "the one taken out: its file goes");
     assert.equal((await fetch(`${stack.appUrl}/api/photo/${b.file}`)).status, 200);
     await assert.rejects(c.call("resolvia/photos/set", { entity_id: "light.x", summary: "a", photos: [] }), { code: "failed", message: "Não deu certo. Tente de novo." });
-    r = await c.call("resolvia/photos/set", { entity_id: CASA, summary: "Trocar o chuveiro novo", photos: [] });
+    r = await c.call("resolvia/photos/set", { entity_id: HOME, summary: "Trocar o chuveiro novo", photos: [] });
     assert.deepEqual(r.photos, {});
     assert.equal((await fetch(`${stack.appUrl}/api/photo/${b.file}`)).status, 404);
   });
@@ -301,64 +301,64 @@ describe("repetitions", () => {
   it("revisão: a photo that came after the screen opened the task (the CorrerIA) is not deleted by the old screen", async () => {
     const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(300, 9), Buffer.from([0xff, 0xd9])]);
     const up = async () => (await (await fetch(`${stack.appUrl}/api/photo`, { method: "POST", body: jpg, headers: { "content-type": "image/jpeg" } })).json()).file;
-    const [a, b, novo] = [await up(), await up(), await up()];
-    const existe = async (f) => (await fetch(`${stack.appUrl}/api/photo/${f}`)).status === 200;
+    const [a, b, newItem] = [await up(), await up(), await up()];
+    const exists = async (f) => (await fetch(`${stack.appUrl}/api/photo/${f}`)).status === 200;
     try {
-      await c.call("resolvia/photos/set", { entity_id: CASA, summary: "Pintar o muro", photos: [a] });
+      await c.call("resolvia/photos/set", { entity_id: HOME, summary: "Pintar o muro", photos: [a] });
       // the screen opens the task with [a]; then the CorrerIA attaches «novo»
-      await c.call("resolvia/photos/set", { entity_id: CASA, summary: "Pintar o muro", photos: [a, novo] });
+      await c.call("resolvia/photos/set", { entity_id: HOME, summary: "Pintar o muro", photos: [a, newItem] });
       // the screen saves what it has: a went out, b came in; «novo» it never saw
-      let r = await c.call("resolvia/photos/set", { entity_id: CASA, summary: "Pintar o muro", photos: [b], antes: [a] });
-      assert.deepEqual(r.photos[CASA]["pintar o muro"], [b, novo]);
-      assert.deepEqual([await existe(a), await existe(b), await existe(novo)], [false, true, true], "only the one the screen took out goes");
+      let r = await c.call("resolvia/photos/set", { entity_id: HOME, summary: "Pintar o muro", photos: [b], antes: [a] });
+      assert.deepEqual(r.photos[HOME]["pintar o muro"], [b, newItem]);
+      assert.deepEqual([await exists(a), await exists(b), await exists(newItem)], [false, true, true], "only the one the screen took out goes");
       // a rename with what the screen saw: the one that came with the old name goes along
-      r = await c.call("resolvia/photos/set", { entity_id: CASA, summary: "Pintar o muro branco", photos: [], previous_summary: "Pintar o muro", antes: [b] });
-      assert.deepEqual(r.photos[CASA], { "pintar o muro branco": [novo] });
-      assert.deepEqual([await existe(b), await existe(novo)], [false, true]);
+      r = await c.call("resolvia/photos/set", { entity_id: HOME, summary: "Pintar o muro branco", photos: [], previous_summary: "Pintar o muro", antes: [b] });
+      assert.deepEqual(r.photos[HOME], { "pintar o muro branco": [newItem] });
+      assert.deepEqual([await exists(b), await exists(newItem)], [false, true]);
     } finally {
-      await c.call("resolvia/photos/set", { entity_id: CASA, summary: "Pintar o muro branco", photos: [] });
-      await c.call("resolvia/photos/set", { entity_id: CASA, summary: "Pintar o muro", photos: [] });
+      await c.call("resolvia/photos/set", { entity_id: HOME, summary: "Pintar o muro branco", photos: [] });
+      await c.call("resolvia/photos/set", { entity_id: HOME, summary: "Pintar o muro", photos: [] });
     }
   });
 
   it("Serviço externo: set, renamed, cleared; the CronologIA taking a task over removes it", async () => {
-    let r = await c.call("resolvia/external/set", { entity_id: CASA, summary: "Trocar o chuveiro", value: "Eletricista" });
-    assert.deepEqual(r.ext, { [CASA]: { "trocar o chuveiro": "Eletricista" } });
-    r = await c.call("resolvia/external/set", { entity_id: CASA, summary: "Trocar o chuveiro novo", value: true, previous_summary: "Trocar o chuveiro" });
-    assert.deepEqual(r.ext, { [CASA]: { "trocar o chuveiro novo": true } });
+    let r = await c.call("resolvia/external/set", { entity_id: HOME, summary: "Trocar o chuveiro", value: "Eletricista" });
+    assert.deepEqual(r.ext, { [HOME]: { "trocar o chuveiro": "Eletricista" } });
+    r = await c.call("resolvia/external/set", { entity_id: HOME, summary: "Trocar o chuveiro novo", value: true, previous_summary: "Trocar o chuveiro" });
+    assert.deepEqual(r.ext, { [HOME]: { "trocar o chuveiro novo": true } });
     assert.deepEqual((await c.call("resolvia/external/get")).ext, r.ext);
-    await stack.fire("resolvia_esquecer", { entity_id: CASA, uids: [], tarefas: ["Trocar o chuveiro novo"], origem: "CronologIA" });
+    await stack.fire("resolvia_esquecer", { entity_id: HOME, uids: [], tarefas: ["Trocar o chuveiro novo"], origem: "CronologIA" });
     await waitFor(async () => !Object.keys((await c.call("resolvia/external/get")).ext).length, { what: "external cleared" });
     await assert.rejects(c.call("resolvia/external/set", { entity_id: "light.x", summary: "a", value: true }), { code: "failed", message: "Não deu certo. Tente de novo." });
   });
 
   it("the CronologIA takes tasks over (resolvia_esquecer): their repetition and points go", async () => {
-    const task = await byName(CASA, "Passar pano na casa");
-    assert.equal((await c.call("resolvia/points/get")).points[CASA]["passar pano na casa"], 10);
-    await stack.fire("resolvia_esquecer", { entity_id: CASA, uids: [task.uid], tarefas: ["Passar pano na casa"], origem: "CronologIA" });
+    const task = await byName(HOME, "Passar pano na casa");
+    assert.equal((await c.call("resolvia/points/get")).points[HOME]["passar pano na casa"], 10);
+    await stack.fire("resolvia_esquecer", { entity_id: HOME, uids: [task.uid], tarefas: ["Passar pano na casa"], origem: "CronologIA" });
     await stack.app.waitLine(/Levadas para o CronologIA: 1 tarefas de todo\.casa \(1 repetições tiradas\)/);
     assert.deepEqual((await c.call("resolvia/points/get")).points, {});
     const rules = await c.subscribe("resolvia/recurring/subscribe");
     await waitFor(() => rules.events.length, { what: "rules" });
     assert.deepEqual(rules.events[0].rules, []);
-    await waitFor(() => !stack.presence().repete[CASA], { what: "repete cleared" });
+    await waitFor(() => !stack.presence().repete[HOME], { what: "repete cleared" });
   });
 
   it("odd task names from the CronologIA (only spaces) are skipped; the others are still forgotten", async () => {
-    await c.call("resolvia/points/set", { entity_id: CASA, summary: "Trocar filtro do ar", points: 5 });
-    await stack.fire("resolvia_esquecer", { entity_id: CASA, uids: [], tarefas: ["   ", "Trocar filtro do ar"], origem: "CronologIA" });
+    await c.call("resolvia/points/set", { entity_id: HOME, summary: "Trocar filtro do ar", points: 5 });
+    await stack.fire("resolvia_esquecer", { entity_id: HOME, uids: [], tarefas: ["   ", "Trocar filtro do ar"], origem: "CronologIA" });
     await stack.app.waitLine(/Levadas para o CronologIA: 2 tarefas de todo\.casa$/);
-    assert.equal(((await c.call("resolvia/points/get")).points[CASA] || {})["trocar filtro do ar"], undefined);
+    assert.equal(((await c.call("resolvia/points/get")).points[HOME] || {})["trocar filtro do ar"], undefined);
     assert.equal(await c.call("ping"), "pong");
   });
 
   it("an item deleted while pending deletes its rule; recurring/clear removes them all", async () => {
     await c.call("call_service", svc("add_item", { item: "Regar a horta" }));
-    const t1 = await byName(CASA, "Regar a horta");
-    await c.call("resolvia/recurring/set", { entity_id: CASA, uid: t1.uid, summary: t1.summary, days: 3 });
+    const t1 = await byName(HOME, "Regar a horta");
+    await c.call("resolvia/recurring/set", { entity_id: HOME, uid: t1.uid, summary: t1.summary, days: 3 });
     await c.call("call_service", svc("remove_item", { item: [t1.uid] }));
     await stack.app.waitLine(/Repetição removida \(item apagado\): "Regar a horta"/);
-    await c.call("resolvia/recurring/set", { entity_id: CASA, summary: "Pagar conta de luz", days: 30 });
+    await c.call("resolvia/recurring/set", { entity_id: HOME, summary: "Pagar conta de luz", days: 30 });
     assert.deepEqual(await c.call("resolvia/recurring/clear"), { removed: 1 });
   });
 });

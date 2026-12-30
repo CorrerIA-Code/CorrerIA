@@ -1,25 +1,25 @@
 /* As listas de compras e a janela delas. */
 import { toast } from "../api/server.js";
 import { IC_PICK, icPick } from "../components/icons.js";
-import { pintaLado } from "../components/nav.js";
+import { renderSide } from "../components/nav.js";
 import { bIc, svgT } from "../components/title-icons.js";
-import { JN, abreJanela, corpoJanela, fechaJanela, fotoJn } from "../components/window.js";
+import { DLG, openDialog, dialogBody, closeDialog, photoJn } from "../components/window.js";
 import { $, arr } from "../core/boot.js";
-import { tudo } from "../core/navigation.js";
-import { salvar } from "../core/save.js";
-import { ICONES_LISTA, NENHUMA, estado, ui } from "../core/state.js";
-import { salvarUI } from "../core/theme.js";
-import { corta, norm } from "../helpers/format.js";
+import { everything } from "../core/navigation.js";
+import { save } from "../core/save.js";
+import { LIST_ICONS, NONE_OF_THEM, state, ui } from "../core/state.js";
+import { saveUI } from "../core/theme.js";
+import { cuts, norm } from "../helpers/format.js";
 import * as icons from "../shared/icon-set.js";
-import { desenhar, desenhoSvg, html, live, nothing, pedacos, valorVivo } from "../shared/lit.js";
-import { recusar } from "../shared/refuse-field.js";
-import { listaDoAdd } from "./item-window.js";
-import { pintaLista, setCOMPRADOS_ABERTO, setRES_ABERTO } from "./list.js";
-import { mandaLista, temParaMandar } from "./shopping.js";
+import { draw, desenhoSvg, html, live, nothing, chunks, valorVivo } from "../shared/lit.js";
+import { refuse } from "../shared/refuse-field.js";
+import { addList } from "./item-window.js";
+import { renderList, setBOUGHTOPEN, setRESOPEN } from "./list.js";
+import { sendList, hasToSend } from "./shopping.js";
 
 // ícone de cada item, para achar o item rolando a lista: pelo tipo de produto; sem tipo conhecido, pelo tipo de loja. Vale a palavra que vem
 // primeiro no nome (começando no mesmo lugar, a regra de cima), e cada fruta e cada verdura tem o desenho dela
-var ICONES_ITEM = [
+var ITEM_ICONS = [
   [/\b(agua de coco|leite de coco)/, '🥥'],
   [/\b(cafe|capsula|nescafe)/, '☕'], [/\b(creme de leite|leite|iogurte|bebida lactea)/, '🥛'], [/\b(queijo|requeijao|mussarela)/, '🧀'], [/\b(manteiga|margarina)/, '🧈'],
   [/\bovo/, '🥚'], [/\b(pao|torrada|bisnaguinha)/, '🍞'], [/\b(bolo|torta|panetone)/, '🍰'], [/\b(biscoito|bolacha|cookie|wafer)/, '🍪'], [/\b(chocolate|achocolatado|nescau|toddy)/, '🍫'],
@@ -42,82 +42,82 @@ var ICONES_ITEM = [
   [/\b(remedio|comprimido|capsulas|mg|gotas|xarope|dipirona|paracetamol|ibuprofeno|losartana|atorvastatina|vitamina|suplemento)\b/, '💊'],
   [/\b(curativo|band aid|gaze|seringa|termometro)/, '🩹'], [/\b(pilha|bateria|lampada)/, '🔋']
 ];
-var ICONE_CAT = {farmacias:'💊', mercados:'🛒', petshops:'🐾', online:'📦'};
-export function iconeItem(produto, cat){
-  var n = norm(produto), ic = '', onde = n.length;
-  ICONES_ITEM.forEach(function(r){ var p = n.search(r[0]); if (p >= 0 && p < onde){ onde = p; ic = r[1]; } });
-  return html`<span class="i-ic" aria-hidden="true">${ic || ICONE_CAT[cat] || '🛒'}</span>`;
+var CAT_ICON = {farmacias:'💊', mercados:'🛒', petshops:'🐾', online:'📦'};
+export function itemIcon(product, cat){
+  var n = norm(product), ic = '', where = n.length;
+  ITEM_ICONS.forEach(function(r){ var p = n.search(r[0]); if (p >= 0 && p < where){ where = p; ic = r[1]; } });
+  return html`<span class="i-ic" aria-hidden="true">${ic || CAT_ICON[cat] || '🛒'}</span>`;
 }
 // ===== Listas prontas (Mais › Configurações › Opções › Listas; desligadas de começo): Compra semanal, Compra mensal… Uma lista só de produtos (os
 // preços e o histórico de cada um); as listas são atalhos no alto da Minha lista, e um item pode estar em mais de uma. A tela toda (a lista, o cupom
 // de economia) segue a lista aberta, que fica no aparelho. Com as listas ligadas não há "Todas": a lista aberta é uma lista pronta ou Nenhuma, os
 // itens que não estão em lista nenhuma ('' em ui.listaAtual; no roteiro, NENHUMA). Com as listas ligadas, todo item fica numa lista: Nenhuma só
 // aparece enquanto tem item (os de antes de ligar, os de uma lista apagada), para passar para uma lista com Mover itens; sem lista aberta, nada
-// entra (podePor).
-export function listasOn(){ return !!estado.opcoes.listas; }
-export function temNenhuma(){ return estado.lista.some(function(it){ return !arr(it.listas).length; }); }
-export function garanteListaPadrao(preferidaId){
-  if (!estado.listas.length) return null;
-  var pad = (preferidaId && listaObj(preferidaId)) || estado.listas.filter(function(l){ return l.padrao === true; })[0] || estado.listas[0];
-  estado.listas.forEach(function(l){ if (l === pad) l.padrao = true; else delete l.padrao; });
+// entra (canPut).
+export function listsOn(){ return !!state.opcoes.listas; }
+export function hasNone(){ return state.lista.some(function(it){ return !arr(it.listas).length; }); }
+export function ensureDefaultList(preferredId){
+  if (!state.listas.length) return null;
+  var pad = (preferredId && listObj(preferredId)) || state.listas.filter(function(l){ return l.padrao === true; })[0] || state.listas[0];
+  state.listas.forEach(function(l){ if (l === pad) l.padrao = true; else delete l.padrao; });
   return pad;
 }
-export function listaPadrao(){ return garanteListaPadrao(); }
-export function listaAtual(){
-  if (!listasOn()) return '';
+export function defaultList(){ return ensureDefaultList(); }
+export function currentList(){
+  if (!listsOn()) return '';
   var id = ui.listaAtual || '';
-  if (estado.listas.some(function(l){ return l.id === id; })) return id;
-  var pad = listaPadrao();
-  return id === '' && temNenhuma() || !pad ? '' : pad.id;
+  if (state.listas.some(function(l){ return l.id === id; })) return id;
+  var pad = defaultList();
+  return id === '' && hasNone() || !pad ? '' : pad.id;
 }
-export function podePor(){ return !listasOn() || !!listaDoAdd(); }
-export function porBloqueado(){ return estado.listas.length ? 'Abra uma lista para pôr itens.' : 'Crie uma lista para pôr itens.'; }
+export function canPut(){ return !listsOn() || !!addList(); }
+export function byBlocked(){ return state.listas.length ? 'Abra uma lista para pôr itens.' : 'Crie uma lista para pôr itens.'; }
 // «A, B e C»
-export function juntaE(ns){ return ns.length > 1 ? ns.slice(0, -1).join(', ') + ' e ' + ns[ns.length - 1] : ns.join(''); }
-export function emLista(it, id){ return id && id !== NENHUMA ? arr(it.listas).indexOf(id) >= 0 : !arr(it.listas).length; }
-export function naListaAtual(it){ return !listasOn() || emLista(it, listaAtual()); }
+export function joinWithAnd(ns){ return ns.length > 1 ? ns.slice(0, -1).join(', ') + ' e ' + ns[ns.length - 1] : ns.join(''); }
+export function asList(it, id){ return id && id !== NONE_OF_THEM ? arr(it.listas).indexOf(id) >= 0 : !arr(it.listas).length; }
+export function inCurrentList(it){ return !listsOn() || asList(it, currentList()); }
 // A lista pronta é fixa; o que já foi comprado nesta rodada fica marcado (lista.comprados) até Começar de novo
-export function listaObj(id){ return estado.listas.filter(function(l){ return l.id === id; })[0] || null; }
-export function idLista(nome){ return (norm(nome).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'lista') + '-' + Date.now().toString(36).slice(-4); }
-export function comprado(it, id){ var l = id && listaObj(id); return !!l && arr(l.comprados).indexOf(norm(it.produto)) >= 0; }
+export function listObj(id){ return state.listas.filter(function(l){ return l.id === id; })[0] || null; }
+export function listId(name){ return (norm(name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'lista') + '-' + Date.now().toString(36).slice(-4); }
+export function bought(it, id){ var l = id && listObj(id); return !!l && arr(l.comprados).indexOf(norm(it.produto)) >= 0; }
 // o que falta comprar na lista aberta: a análise (cupom, oportunidades, roteiro) olha só para isso
-export function paraComprar(it){ return naListaAtual(it) && !comprado(it, listaAtual()); }
-export function nomeLista(id){ var l = estado.listas.filter(function(x){ return x.id === id; })[0]; return l ? l.nome : id === NENHUMA || id === '' ? 'Nenhuma' : ''; }
-// o nome com o ícone na frente, no que está escrito (o campo fechado); num botão, o icLista: o emoji da lista no lugar do ícone
-export function icLista(id){ var l = listaObj(id); return l && l.icone || IC_PICK.lista; }
-function rotuloLista(id){ var l = listaObj(id); return (l && l.icone ? l.icone + ' ' : '') + nomeLista(id); }
-function iconesLista(sel){
-  return html`<div class="lista-icones" role="group" aria-label="Ícone da lista">${ICONES_LISTA.map(function(ic){
+export function toBuy(it){ return inCurrentList(it) && !bought(it, currentList()); }
+export function listName(id){ var l = state.listas.filter(function(x){ return x.id === id; })[0]; return l ? l.nome : id === NONE_OF_THEM || id === '' ? 'Nenhuma' : ''; }
+// o nome com o ícone na frente, no que está escrito (o campo fechado); num botão, o icList: o emoji da lista no lugar do ícone
+export function icList(id){ var l = listObj(id); return l && l.icone || IC_PICK.lista; }
+function listLabel(id){ var l = listObj(id); return (l && l.icone ? l.icone + ' ' : '') + listName(id); }
+function listIcons(sel){
+  return html`<div class="lista-icones" role="group" aria-label="Ícone da lista">${LIST_ICONS.map(function(ic){
     return html`<button type="button" class="pick" data-lic="${ic}" aria-pressed="${ic === sel}">${ic}</button>`;
   })}</div>`;
 }
-var LISTA_ED = null;  // o que está aberto embaixo da barra: {novo: true}, {renomear: id}, {apagar: id} ou {mover: id, alvo, sel}
-export function pintaListas(){
-  var on = listasOn();
-  if (on) garanteListaPadrao();
-  var a = listaAtual();
+var LIST_ED = null;  // o que está aberto embaixo da barra: {novo: true}, {renomear: id}, {apagar: id} ou {mover: id, alvo, sel}
+export function renderLists(){
+  var on = listsOn();
+  if (on) ensureDefaultList();
+  var a = currentList();
   $('listasWrap').hidden = !on;
-  if (!on){ desenhar(nothing, $('listasBar')); desenhar(nothing, $('listasExtra')); return; }
-  var n = function(id){ return estado.lista.filter(function(it){ return emLista(it, id); }).length; };
-  desenhar(pedacos([temNenhuma() ? html`<button type="button" class="pick" data-la="" aria-pressed="${!a}">${icPick(IC_PICK.lista)}<span>Nenhuma</span> <small class="num">${n('')}</small></button>` : '', estado.listas.map(function(l){ return html`<button type="button" class="pick" data-la="${l.id}" aria-pressed="${a === l.id}" title=${l.padrao ? 'Lista padrão' : nothing}>${icPick(icLista(l.id))}<span>${l.nome}</span> <small class="num">${n(l.id)}</small></button>`; }), estado.listas.length < 20 ? html`<button type="button" class="pick lista-nova" data-lnova="1"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.PLUS)}</svg>Nova lista</button>` : '']), $('listasBar'));
-  var ed = LISTA_ED, h = '';
+  if (!on){ draw(nothing, $('listasBar')); draw(nothing, $('listasExtra')); return; }
+  var n = function(id){ return state.lista.filter(function(it){ return asList(it, id); }).length; };
+  draw(chunks([hasNone() ? html`<button type="button" class="pick" data-la="" aria-pressed="${!a}">${icPick(IC_PICK.lista)}<span>Nenhuma</span> <small class="num">${n('')}</small></button>` : '', state.listas.map(function(l){ return html`<button type="button" class="pick" data-la="${l.id}" aria-pressed="${a === l.id}" title=${l.padrao ? 'Lista padrão' : nothing}>${icPick(icList(l.id))}<span>${l.nome}</span> <small class="num">${n(l.id)}</small></button>`; }), state.listas.length < 20 ? html`<button type="button" class="pick lista-nova" data-lnova="1"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.PLUS)}</svg>Nova lista</button>` : '']), $('listasBar'));
+  var ed = LIST_ED, h = '';
   // A Nova lista, o Editar, o Apagar lista e o Mover itens abrem numa janela da família (o título com o ícone, os campos com título que fecham, as
   // escolhas numa grade do mesmo tamanho, o botão verde na largura, sem o Cancelar: o X, o toque fora e o Voltar fecham); embaixo da barra ficam só
   // as ações
-  if (ed && (ed.novo || ed.renomear || ed.apagar || ed.mover != null)) pintaJanelaLista(ed);
-  else if (JN && JN.lista) fechaJanela();
+  if (ed && (ed.novo || ed.renomear || ed.apagar || ed.mover != null)) renderListDialog(ed);
+  else if (DLG && DLG.lista) closeDialog();
   if (!ed){
-    var objA = a ? listaObj(a) : null;
-    var acoes = [];
-    if (a && arr((objA || {}).comprados).length) acoes.push(html`<button type="button" class="ghost big" data-lrecomecar="${a}">${bIc('refresh')}Começar de novo</button>`);
-    if (temParaMandar(a)) acoes.push(html`<button type="button" class="ghost big" data-lmandar="1">${bIc('manda')}Mandar a lista</button>`);
-    if (n(a) && alvosMover(a).length) acoes.push(html`<button type="button" class="ghost big" data-lmover="1">${IC_L.para}Mover itens</button>`);
-    if (objA && !objA.padrao) acoes.push(html`<button type="button" class="ghost big" data-lpadrao="${a}">${IC_L.ok}Definir como padrão</button>`);
-    if (a) acoes.push(html`<button type="button" class="ghost big" data-lren="${a}">${bIc('edit')}Editar</button>`);
-    if (a && estado.listas.length > 1) acoes.push(html`<button type="button" class="ghost big perigo" data-ldel="${a}">${IC_L.lixo}Apagar lista</button>`);
-    if (acoes.length) h = html`<div class="i-botoes listas-acoes">${acoes}</div>`;
+    var objA = a ? listObj(a) : null;
+    var actions = [];
+    if (a && arr((objA || {}).comprados).length) actions.push(html`<button type="button" class="ghost big" data-lrecomecar="${a}">${bIc('refresh')}Começar de novo</button>`);
+    if (hasToSend(a)) actions.push(html`<button type="button" class="ghost big" data-lmandar="1">${bIc('manda')}Mandar a lista</button>`);
+    if (n(a) && moveTargets(a).length) actions.push(html`<button type="button" class="ghost big" data-lmover="1">${IC_L.para}Mover itens</button>`);
+    if (objA && !objA.padrao) actions.push(html`<button type="button" class="ghost big" data-lpadrao="${a}">${IC_L.ok}Definir como padrão</button>`);
+    if (a) actions.push(html`<button type="button" class="ghost big" data-lren="${a}">${bIc('edit')}Editar</button>`);
+    if (a && state.listas.length > 1) actions.push(html`<button type="button" class="ghost big perigo" data-ldel="${a}">${IC_L.lixo}Apagar lista</button>`);
+    if (actions.length) h = html`<div class="i-botoes listas-acoes">${actions}</div>`;
   }
-  desenhar(h, $('listasExtra'));
+  draw(h, $('listasExtra'));
 }
 export var IC_L = {
   tag:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TAG)}</svg>`,
@@ -132,141 +132,141 @@ export var IC_L = {
   opcoes:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TOGGLE_RIGHT)}</svg>`  // o desenho da aba Opções
 };
 // um campo da janela que fecha pelo título; fechado, o escolhido ao lado (o aparelho lembra os fechados)
-function campoLista(k, ic, tit, val, corpo){
+function listField(k, ic, tit, val, body){
   var f = arr(ui.listaFech).indexOf(k) >= 0;
   return html`<div class="jn-campo dobravel${f ? ' fechado' : ''}" data-lcampo="${k}"><div class="jn-tit" role="button" tabindex="-1" aria-expanded="${!f}" data-ldobra="${k}">${
-    ic}${tit}<span class="fl-val" .textContent=${live('· ' + val)}></span>${IC_L.seta}</div>${corpo}</div>`;
+    ic}${tit}<span class="fl-val" .textContent=${live('· ' + val)}></span>${IC_L.seta}</div>${body}</div>`;
 }
-function pintaJanelaLista(ed){
-  var tit, corpo;
+function renderListDialog(ed){
+  var tit, body;
   if (ed.novo || ed.renomear){
     // O nome e o ícone (opcional: tocar de novo tira); a nova com o Adicionar e o Adicionar e abrir outro. Lista padrão (sempre há uma; a
     // atual padrão não desmarca, troca-se marcando outra)
-    if (ed.icone === undefined) ed.icone = ed.renomear ? (listaObj(ed.renomear) || {}).icone || '' : '';
-    if (ed.padrao === undefined) ed.padrao = ed.renomear ? !!(listaObj(ed.renomear) || {}).padrao : !estado.listas.length;
-    var padTrava = !!(ed.renomear && (listaObj(ed.renomear) || {}).padrao) || (ed.novo && !estado.listas.length);
+    if (ed.icone === undefined) ed.icone = ed.renomear ? (listObj(ed.renomear) || {}).icone || '' : '';
+    if (ed.padrao === undefined) ed.padrao = ed.renomear ? !!(listObj(ed.renomear) || {}).padrao : !state.listas.length;
+    var padLock = !!(ed.renomear && (listObj(ed.renomear) || {}).padrao) || (ed.novo && !state.listas.length);
     tit = ed.novo ? 'Nova lista' : 'Editar lista';
-    corpo = html`<form class="jn-form lista-form" id="listaForm" novalidate><div
-      class="jn-campo"><label class="jn-tit" for="listaNome">${IC_L.tag}Nome</label><input class="field" id="listaNome" maxlength="30" aria-required="true" autocomplete="off" enterkeyhint="done" placeholder="Ex.: Compra semanal" .value=${valorVivo(ed.nome != null ? ed.nome : ed.renomear ? nomeLista(ed.renomear) : '')}></div>${
-      campoLista('icone', IC_L.smile, 'Ícone', ed.icone || 'Nenhum', iconesLista(ed.icone))}${
-      campoLista('opcoes', IC_L.opcoes, 'Opções', ed.padrao ? 'Lista padrão' : 'Nenhuma', html`<div class="set-row"><div><h3 class="set-t">${svgT('list')}<label for="listaPadrao">Lista padrão</label></h3><p class="sec-meta">${
-        padTrava ? 'Esta é a lista padrão. Para trocar, marque outra lista como padrão.' : 'Recebe itens quando nenhuma lista é informada (ex.: pelo CorrerIA).'}</p></div><input
-        type="checkbox" class="switch" role="switch" id="listaPadrao" data-lpad-chk="1" .checked=${live(!!ed.padrao)} ?disabled=${padTrava}></div>`)}<div
+    body = html`<form class="jn-form lista-form" id="listaForm" novalidate><div
+      class="jn-campo"><label class="jn-tit" for="listaNome">${IC_L.tag}Nome</label><input class="field" id="listaNome" maxlength="30" aria-required="true" autocomplete="off" enterkeyhint="done" placeholder="Ex.: Compra semanal" .value=${valorVivo(ed.nome != null ? ed.nome : ed.renomear ? listName(ed.renomear) : '')}></div>${
+      listField('icone', IC_L.smile, 'Ícone', ed.icone || 'Nenhum', listIcons(ed.icone))}${
+      listField('opcoes', IC_L.opcoes, 'Opções', ed.padrao ? 'Lista padrão' : 'Nenhuma', html`<div class="set-row"><div><h3 class="set-t">${svgT('list')}<label for="listaPadrao">Lista padrão</label></h3><p class="sec-meta">${
+        padLock ? 'Esta é a lista padrão. Para trocar, marque outra lista como padrão.' : 'Recebe o item quando você não diz a lista, como num pedido pelo CorrerIA.'}</p></div><input
+        type="checkbox" class="switch" role="switch" id="listaPadrao" data-lpad-chk="1" .checked=${live(!!ed.padrao)} ?disabled=${padLock}></div>`)}<div
       class="row-form jn-acoes">${ed.novo ? html`<button type="submit" class="ghost big outro" data-loutro="1">Adicionar e abrir outro</button>` : ''}<button
       class="btn" type="submit">${ed.novo ? IC_L.mais : IC_L.ok}${ed.novo ? 'Adicionar' : 'Salvar'}</button></div></form>`;
   } else if (ed.apagar){
     tit = 'Apagar lista';
-    corpo = html`<div class="jn-form"><p class="hint">Apagar a lista ${nomeLista(ed.apagar)}? Os itens não são apagados.</p><div
+    body = html`<div class="jn-form"><p class="hint">Apagar a lista ${listName(ed.apagar)}? Os itens não são apagados.</p><div
       class="row-form jn-acoes"><button type="button" class="ghost big" data-lx="1">Cancelar</button><button type="button" class="ghost big perigo" data-lapagar="${ed.apagar}">${IC_L.lixo}Apagar</button></div></div>`;
   } else {
     tit = 'Mover itens';
-    var its = estado.lista.filter(function(it){ return emLista(it, ed.mover); }), alvos = alvosMover(ed.mover), k = Object.keys(ed.sel).filter(function(p){ return ed.sel[p]; }).length;
-    corpo = html`<div class="jn-form lista-mover">${
+    var its = state.lista.filter(function(it){ return asList(it, ed.mover); }), targets = moveTargets(ed.mover), k = Object.keys(ed.sel).filter(function(p){ return ed.sel[p]; }).length;
+    body = html`<div class="jn-form lista-mover">${
       // As escolhas da família (.seg.escolhas), 50 px, do mesmo tamanho, a escolhida cheia na cor do app (sem o ✓, como a Lista do Novo item)
-      campoLista('para', IC_L.para, 'Mover para', ed.alvo != null ? rotuloLista(ed.alvo) : 'Nenhuma', html`<div class="seg escolhas lm-alvos" role="group" aria-label="Mover para">${alvos.map(function(id){
-          return html`<button type="button" data-lmalvo="${id}" aria-pressed="${ed.alvo === id}">${icPick(icLista(id))}<span>${nomeLista(id)}</span></button>`;
+      listField('para', IC_L.para, 'Mover para', ed.alvo != null ? listLabel(ed.alvo) : 'Nenhuma', html`<div class="seg escolhas lm-alvos" role="group" aria-label="Mover para">${targets.map(function(id){
+          return html`<button type="button" data-lmalvo="${id}" aria-pressed="${ed.alvo === id}">${icPick(icList(id))}<span>${listName(id)}</span></button>`;
         })}</div>`)}${
-      campoLista('itens', IC_L.lista, 'Itens', k + ' de ' + its.length, html`<div class="seg escolhas lm-todos"><button type="button" data-lmtodos="1" aria-pressed="${k === its.length && k > 0}">${IC_L.todos}Todos</button></div><ul
+      listField('itens', IC_L.lista, 'Itens', k + ' de ' + its.length, html`<div class="seg escolhas lm-todos"><button type="button" data-lmtodos="1" aria-pressed="${k === its.length && k > 0}">${IC_L.todos}Todos</button></div><ul
         class="foto-itens lm-itens">${its.map(function(it){
           var kk = norm(it.produto);
           return html`<li><label class="set-line"><input type="checkbox" class="circle" data-lmit="${kk}" .checked=${live(!!(ed.sel[kk]))}><span>${it.produto}</span></label></li>`;
         })}</ul>`)}<div
       class="row-form jn-acoes lm-fim"><button type="button" class="btn" data-lmok="1" ?disabled=${!(k && ed.alvo != null)}>${IC_L.para}${k ? 'Mover ' + (k > 1 ? k + ' itens' : '1 item') : 'Mover'}</button></div></div>`;
   }
-  if (!JN || !JN.lista){
-    abreJanela(tit, 'listasWrap', corpo, cliqueListas);
-    JN.lista = true;
-    JN.aoFechar = function(){ if (LISTA_ED){ LISTA_ED = null; pintaListas(); } };
-    if (ed.novo || ed.renomear){ JN.foto = fotoJn(); JN.salvar = function(){ var f = $('listaForm'); if (f) f.requestSubmit(); }; }
-  } else { $('jnTitTxt').textContent = tit; corpoJanela(corpo); }
+  if (!DLG || !DLG.lista){
+    openDialog(tit, 'listasWrap', body, listsClick);
+    DLG.lista = true;
+    DLG.aoFechar = function(){ if (LIST_ED){ LIST_ED = null; renderLists(); } };
+    if (ed.novo || ed.renomear){ DLG.foto = photoJn(); DLG.salvar = function(){ var f = $('listaForm'); if (f) f.requestSubmit(); }; }
+  } else { $('jnTitTxt').textContent = tit; dialogBody(body); }
 }
 // Mover itens: da lista aberta (ou de Nenhuma) para outra lista (Nenhuma não é destino)
-function alvosMover(de){ return estado.listas.filter(function(l){ return l.id !== de; }).map(function(l){ return l.id; }); }
-function mudaListas(e){
+function moveTargets(src){ return state.listas.filter(function(l){ return l.id !== src; }).map(function(l){ return l.id; }); }
+function changeLists(e){
   var p = e.target.closest('[data-lpad-chk]');
-  if (p && LISTA_ED){ LISTA_ED.padrao = p.checked; p.closest('.jn-campo').querySelector('.fl-val').textContent = '· ' + (p.checked ? 'Lista padrão' : 'Nenhuma'); return; }
-  var c = e.target.closest('[data-lmit]'); if (!c || !LISTA_ED || LISTA_ED.mover == null) return;
-  LISTA_ED.sel[c.dataset.lmit] = c.checked; pintaListas();
+  if (p && LIST_ED){ LIST_ED.padrao = p.checked; p.closest('.jn-campo').querySelector('.fl-val').textContent = '· ' + (p.checked ? 'Lista padrão' : 'Nenhuma'); return; }
+  var c = e.target.closest('[data-lmit]'); if (!c || !LIST_ED || LIST_ED.mover == null) return;
+  LIST_ED.sel[c.dataset.lmit] = c.checked; renderLists();
 }
-$('listasWrap').addEventListener('change', mudaListas);
-$('janela').addEventListener('change', function(e){ if (JN && JN.lista) mudaListas(e); });
-$('listasWrap').addEventListener('click', cliqueListas);
-function cliqueListas(e){
+$('listasWrap').addEventListener('change', changeLists);
+$('janela').addEventListener('change', function(e){ if (DLG && DLG.lista) changeLists(e); });
+$('listasWrap').addEventListener('click', listsClick);
+function listsClick(e){
   var t = e.target.closest('[data-ldobra]');
   if (t){  // Os campos da janela fecham pelo título; o aparelho lembra
     var cp = t.parentNode, f = !cp.classList.contains('fechado'), l = arr(ui.listaFech).filter(function(x){ return x !== t.dataset.ldobra; });
     cp.classList.toggle('fechado', f); t.setAttribute('aria-expanded', String(!f));
     if (f) l.push(t.dataset.ldobra);
-    ui.listaFech = l; salvarUI(); return;
+    ui.listaFech = l; saveUI(); return;
   }
   var b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.lmandar) return mandaLista();
-  if (b.dataset.lic && LISTA_ED){  // o ícone: o tocado, ou nenhum se já era ele
-    LISTA_ED.nome = $('listaNome').value; LISTA_ED.icone = LISTA_ED.icone === b.dataset.lic ? '' : b.dataset.lic; pintaListas(); return;
+  if (b.dataset.lmandar) return sendList();
+  if (b.dataset.lic && LIST_ED){  // o ícone: o tocado, ou nenhum se já era ele
+    LIST_ED.nome = $('listaNome').value; LIST_ED.icone = LIST_ED.icone === b.dataset.lic ? '' : b.dataset.lic; renderLists(); return;
   }
-  if (b.dataset.lmover){ var al = alvosMover(listaAtual()); LISTA_ED = {mover:listaAtual(), alvo:al.length === 1 ? al[0] : null, sel:{}}; pintaListas(); return; }
-  if (b.dataset.lmalvo != null && LISTA_ED){ LISTA_ED.alvo = b.dataset.lmalvo; pintaListas(); return; }
-  if (b.dataset.lmtodos && LISTA_ED){
-    var de = LISTA_ED.mover, todas = estado.lista.filter(function(it){ return emLista(it, de); }), marcar = todas.some(function(it){ return !LISTA_ED.sel[norm(it.produto)]; });
-    todas.forEach(function(it){ LISTA_ED.sel[norm(it.produto)] = marcar; }); pintaListas(); return;
+  if (b.dataset.lmover){ var al = moveTargets(currentList()); LIST_ED = {mover:currentList(), alvo:al.length === 1 ? al[0] : null, sel:{}}; renderLists(); return; }
+  if (b.dataset.lmalvo != null && LIST_ED){ LIST_ED.alvo = b.dataset.lmalvo; renderLists(); return; }
+  if (b.dataset.lmtodos && LIST_ED){
+    var src = LIST_ED.mover, everyOne = state.lista.filter(function(it){ return asList(it, src); }), mark = everyOne.some(function(it){ return !LIST_ED.sel[norm(it.produto)]; });
+    everyOne.forEach(function(it){ LIST_ED.sel[norm(it.produto)] = mark; }); renderLists(); return;
   }
-  if (b.dataset.lmok && LISTA_ED){
-    var ed = LISTA_ED, movidos = estado.lista.filter(function(it){ return emLista(it, ed.mover) && ed.sel[norm(it.produto)]; });
-    movidos.forEach(function(it){
+  if (b.dataset.lmok && LIST_ED){
+    var ed = LIST_ED, movedItems = state.lista.filter(function(it){ return asList(it, ed.mover) && ed.sel[norm(it.produto)]; });
+    movedItems.forEach(function(it){
       var ls = arr(it.listas).filter(function(id){ return id !== ed.mover; });
       if (ed.alvo && ls.indexOf(ed.alvo) < 0) ls.push(ed.alvo);
       if (ls.length) it.listas = ls; else delete it.listas;
     });
-    LISTA_ED = null; setRES_ABERTO({});
-    salvar((movidos.length > 1 ? movidos.length + ' itens foram' : '"' + movidos[0].produto + '" foi') + ' para ' + nomeLista(ed.alvo)); pintaLista(); return;
+    LIST_ED = null; setRESOPEN({});
+    save((movedItems.length > 1 ? movedItems.length + ' itens foram' : '"' + movedItems[0].produto + '" foi') + ' para ' + listName(ed.alvo)); renderList(); return;
   }
   if (b.dataset.lpadrao){
-    var lp = garanteListaPadrao(b.dataset.lpadrao); if (!lp) return;
-    salvar(lp.nome + ' agora é a lista padrão'); pintaListas(); return;
+    var lp = ensureDefaultList(b.dataset.lpadrao); if (!lp) return;
+    save(lp.nome + ' agora é a lista padrão'); renderLists(); return;
   }
   if (b.dataset.lrecomecar){  // Tudo desmarcado para a próxima compra; nenhum item sai da lista
-    var lr = listaObj(b.dataset.lrecomecar); if (!lr) return;
-    lr.comprados = []; setCOMPRADOS_ABERTO(false);
-    salvar(lr.nome + ': pronta para a próxima compra'); tudo(); return;
+    var lr = listObj(b.dataset.lrecomecar); if (!lr) return;
+    lr.comprados = []; setBOUGHTOPEN(false);
+    save(lr.nome + ': pronta para a próxima compra'); everything(); return;
   }
-  if (b.dataset.la != null){ ui.listaAtual = b.dataset.la; salvarUI(); LISTA_ED = null; setRES_ABERTO({}); pintaLista(); pintaLado(); return; }  // O Para comprar da barra lateral ficava o da outra lista
-  if (b.dataset.lnova){ LISTA_ED = {novo:true}; pintaListas(); return; }
-  if (b.dataset.lren){ LISTA_ED = {renomear:b.dataset.lren}; pintaListas(); return; }
-  if (b.dataset.ldel){ LISTA_ED = {apagar:b.dataset.ldel}; pintaListas(); return; }
-  if (b.dataset.lx){ LISTA_ED = null; pintaListas(); return; }
+  if (b.dataset.la != null){ ui.listaAtual = b.dataset.la; saveUI(); LIST_ED = null; setRESOPEN({}); renderList(); renderSide(); return; }  // O Para comprar da barra lateral ficava o da outra lista
+  if (b.dataset.lnova){ LIST_ED = {novo:true}; renderLists(); return; }
+  if (b.dataset.lren){ LIST_ED = {renomear:b.dataset.lren}; renderLists(); return; }
+  if (b.dataset.ldel){ LIST_ED = {apagar:b.dataset.ldel}; renderLists(); return; }
+  if (b.dataset.lx){ LIST_ED = null; renderLists(); return; }
   if (b.dataset.lapagar){
-    if (estado.listas.length <= 1){ toast('Sempre precisa haver uma lista padrão.'); LISTA_ED = null; pintaListas(); return; }
-    var id = b.dataset.lapagar, nome = nomeLista(id), eraPad = !!(listaObj(id) || {}).padrao;
-    estado.listas = estado.listas.filter(function(l){ return l.id !== id; });
-    var novaPad = garanteListaPadrao();
-    estado.lista.forEach(function(it){ if (it.listas){ it.listas = it.listas.filter(function(x){ return x !== id; }); if (!it.listas.length) delete it.listas; } });
-    estado.roteiro.listas = estado.roteiro.listas.filter(function(x){ return x !== id; });
-    if (ui.listaAtual === id){ ui.listaAtual = novaPad.id; salvarUI(); }
-    LISTA_ED = null; salvar(eraPad ? ('Lista ' + nome + ' apagada · ' + novaPad.nome + ' agora é a padrão') : ('Lista ' + nome + ' apagada')); pintaLista(); return;
+    if (state.listas.length <= 1){ toast('Sempre precisa haver uma lista padrão.'); LIST_ED = null; renderLists(); return; }
+    var id = b.dataset.lapagar, name = listName(id), wasDefault = !!(listObj(id) || {}).padrao;
+    state.listas = state.listas.filter(function(l){ return l.id !== id; });
+    var newPad = ensureDefaultList();
+    state.lista.forEach(function(it){ if (it.listas){ it.listas = it.listas.filter(function(x){ return x !== id; }); if (!it.listas.length) delete it.listas; } });
+    state.roteiro.listas = state.roteiro.listas.filter(function(x){ return x !== id; });
+    if (ui.listaAtual === id){ ui.listaAtual = newPad.id; saveUI(); }
+    LIST_ED = null; save(wasDefault ? ('Lista ' + name + ' apagada · ' + newPad.nome + ' agora é a padrão') : ('Lista ' + name + ' apagada')); renderList(); return;
   }
 }
-$('listasWrap').addEventListener('submit', enviaLista);
-$('janela').addEventListener('submit', function(e){ if (JN && JN.lista) enviaLista(e); });
-function enviaLista(e){
+$('listasWrap').addEventListener('submit', sendsList);
+$('janela').addEventListener('submit', function(e){ if (DLG && DLG.lista) sendsList(e); });
+function sendsList(e){
   if (e.target.id !== 'listaForm') return;
   e.preventDefault();
-  var outro = !!(e.submitter && e.submitter.dataset.loutro);
-  var nome = corta($('listaNome').value.trim(), 30), ed = LISTA_ED || {};
-  var querPad = $('listaPadrao') ? $('listaPadrao').checked : !!ed.padrao;
-  if (!nome){ recusar($('listaNome')); return; }
-  if (estado.listas.some(function(l){ return norm(l.nome) === norm(nome) && l.id !== ed.renomear; })){ toast('Já tem uma lista ' + nome + '.'); return; }
+  var other = !!(e.submitter && e.submitter.dataset.loutro);
+  var name = cuts($('listaNome').value.trim(), 30), ed = LIST_ED || {};
+  var wantsPad = $('listaPadrao') ? $('listaPadrao').checked : !!ed.padrao;
+  if (!name){ refuse($('listaNome')); return; }
+  if (state.listas.some(function(l){ return norm(l.nome) === norm(name) && l.id !== ed.renomear; })){ toast('Já tem uma lista ' + name + '.'); return; }
   if (ed.renomear){
-    estado.listas.forEach(function(l){ if (l.id === ed.renomear){ l.nome = nome; if (ed.icone) l.icone = ed.icone; else delete l.icone; } });
-    garanteListaPadrao(querPad ? ed.renomear : null);
-    LISTA_ED = null; salvar('Lista salva'); pintaLista(); return;
+    state.listas.forEach(function(l){ if (l.id === ed.renomear){ l.nome = name; if (ed.icone) l.icone = ed.icone; else delete l.icone; } });
+    ensureDefaultList(wantsPad ? ed.renomear : null);
+    LIST_ED = null; save('Lista salva'); renderList(); return;
   }
-  var id = idLista(nome);
-  var nova = ed.icone ? {id:id, nome:nome, icone:ed.icone} : {id:id, nome:nome};
-  estado.listas.push(nova);
-  garanteListaPadrao(querPad || estado.listas.length === 1 ? id : null);
-  ui.listaAtual = id; salvarUI();
+  var id = listId(name);
+  var newOne = ed.icone ? {id:id, nome:name, icone:ed.icone} : {id:id, nome:name};
+  state.listas.push(newOne);
+  ensureDefaultList(wantsPad || state.listas.length === 1 ? id : null);
+  ui.listaAtual = id; saveUI();
   // A janela fica aberta, limpa, com o aviso
-  if (outro){ LISTA_ED = {novo:true}; salvar('Adicionado. Pode adicionar o próximo.'); pintaLista(); if (JN) JN.foto = fotoJn(); return; }
-  LISTA_ED = null;
-  salvar('Lista ' + nome + ' criada'); pintaLista();
+  if (other){ LIST_ED = {novo:true}; save('Adicionado. Pode adicionar o próximo.'); renderList(); if (DLG) DLG.foto = photoJn(); return; }
+  LIST_ED = null;
+  save('Lista ' + name + ' criada'); renderList();
 }

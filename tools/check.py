@@ -76,7 +76,7 @@ def versions():
             path = os.path.join(folder, *copy.split("/"))
             if os.path.exists(path):
                 with open(path, encoding="utf-8") as f:
-                    if (found := re.search(r"""\bVERSAO = ["'](\d+\.\d+\.\d+)["']""", f.read())) and found[1] != version:
+                    if (found := re.search(r"""\bVERSION = ["'](\d+\.\d+\.\d+)["']""", f.read())) and found[1] != version:
                         bad.append(f"{os.path.basename(folder)}: o config.yaml diz {version}, e o {copy}, {found[1]}")
     return bad
 

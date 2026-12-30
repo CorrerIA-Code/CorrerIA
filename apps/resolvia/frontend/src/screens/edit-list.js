@@ -1,7 +1,7 @@
 // A lista: Nova lista, Personalizar, de quem é e arrastar os itens para mudar a ordem. Mixed into <resolvia-panel>.
 import { html, nothing } from "../../vendor/lit-all.min.js";
 import { colorPicker } from "../shared/look.js";
-import { PALETTE, colorById, colorVars, fold, guessIcon, LIST_ICONS, ICON_NOMES, NO_COLOR, keyOf } from "../helpers/util.js";
+import { PALETTE, colorById, colorVars, fold, guessIcon, LIST_ICONS, ICON_NAMES, NO_COLOR, keyOf } from "../helpers/util.js";
 import { icon } from "../core/keys.js";
 
 export const EditList = (Base) => class extends Base {
@@ -9,9 +9,9 @@ export const EditList = (Base) => class extends Base {
    * A janela Nova lista (o Nome e a Cor; a nova vem com a cor menos usada), que cria a Lista de tarefas local pelo servidor. Só para quem administra
    * o Home Assistant e com o servidor do app (sem ele, a janela não abre e a janela sozinha diz o porquê).
    */
-  _openNovaLista() {
+  _openNewList() {
     if (!this._canNewList() || !this._prefsRemote) return;
-    this._openSheet("lista", { name: "", color: this._corMenosUsada() });
+    this._openSheet("lista", { name: "", color: this._leastUsedColor() });
   }
 
   /** The color of the Personalizar form: Sem cor, the one chosen, or (Padrão) the list's automatic one. */
@@ -60,7 +60,7 @@ export const EditList = (Base) => class extends Base {
     const mids = rects.map((r) => r.top + r.height / 2 + startScroll);
     const height = rects[index].height;
     // No computador, os itens em duas colunas: o item anda nas duas direções, e cada um que abre espaço vai para o lugar do vizinho
-    const grade = new Set(rects.map((r) => Math.round(r.left))).size > 1;
+    const grid = new Set(rects.map((r) => Math.round(r.left))).size > 1;
     const st = { y: ev.clientY, x: ev.clientX, target: index, raf: 0, lastY: ev.clientY, lastX: ev.clientX };
     try {
       handle.setPointerCapture(ev.pointerId);
@@ -73,10 +73,10 @@ export const EditList = (Base) => class extends Base {
 
     const layout = () => {
       const delta = st.lastY - st.y + (scroller.scrollTop - startScroll);
-      const dx = grade ? st.lastX - st.x : 0;
-      row.style.transform = grade ? `translate(${dx}px, ${delta}px)` : `translateY(${delta}px)`;
+      const dx = grid ? st.lastX - st.x : 0;
+      row.style.transform = grid ? `translate(${dx}px, ${delta}px)` : `translateY(${delta}px)`;
       let t = 0;
-      if (grade) {
+      if (grid) {
         // o lugar mais perto do meio do item
         const cx = rects[index].left + rects[index].width / 2 + dx;
         const cy = mids[index] + delta;
@@ -95,10 +95,10 @@ export const EditList = (Base) => class extends Base {
       }
       rows.forEach((r, i) => {
         if (i === index) return;
-        const vai = index < t && i > index && i <= t ? -1 : t < index && i >= t && i < index ? 1 : 0;
-        if (!vai) r.style.transform = "";
-        else if (grade) r.style.transform = `translate(${rects[i + vai].left - rects[i].left}px, ${rects[i + vai].top - rects[i].top}px)`;
-        else r.style.transform = `translateY(${vai * height}px)`;
+        const goes = index < t && i > index && i <= t ? -1 : t < index && i >= t && i < index ? 1 : 0;
+        if (!goes) r.style.transform = "";
+        else if (grid) r.style.transform = `translate(${rects[i + goes].left - rects[i].left}px, ${rects[i + goes].top - rects[i].top}px)`;
+        else r.style.transform = `translateY(${goes * height}px)`;
       });
     };
     const autoScroll = () => {
@@ -168,7 +168,7 @@ export const EditList = (Base) => class extends Base {
    * do Home Assistant.
    */
   _newList() {
-    if (this._prefsRemote) return this._openNovaLista();
+    if (this._prefsRemote) return this._openNewList();
     this._openInHA("/config/integrations/dashboard/add?domain=local_todo");
   }
 
@@ -178,26 +178,26 @@ export const EditList = (Base) => class extends Base {
   }
 
   /** A janela Nova lista (o Adicionar do CorrerIA e o /novo/lista): o Nome e a Cor, como a de uma categoria. */
-  _renderNovaLista() {
+  _renderNewListForm() {
     const f = this._form;
     return html`
       <div class="sheet-head">
         <h3 class="display">${icon("plus", "sh-ic")}Nova lista</h3>
-        <button class="icon-btn" tabindex="-1" @click=${() => this._fechar()} aria-label="Fechar">${icon("x")}</button>
+        <button class="icon-btn" tabindex="-1" @click=${() => this._requestClose()} aria-label="Fechar">${icon("x")}</button>
       </div>
       <label class="field">
         <span class="flabel">${icon("pencil", "lbl-ic")}Nome</span>
-        <textarea rows="1" data-obrigatorio="name" aria-required="true" aria-invalid=${this._falta === "name" ? "true" : "false"} aria-describedby="falta-name" .value=${f.name} @input=${(e) => ((this._falta = ""), this._setForm({ name: e.target.value }))} @keydown=${(e) => e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229 && (e.preventDefault(), this._saveNovaLista())} placeholder="Nome da lista"></textarea>
-        ${this._oQueFalta("name", "Escreva o nome da lista.")}
+        <textarea rows="1" data-obrigatorio="name" aria-required="true" aria-invalid=${this._missing === "name" ? "true" : "false"} aria-describedby="falta-name" .value=${f.name} @input=${(e) => ((this._missing = ""), this._setForm({ name: e.target.value }))} @keydown=${(e) => e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229 && (e.preventDefault(), this._saveNewList())} placeholder="Nome da lista"></textarea>
+        ${this._whatIsMissing("name", "Escreva o nome da lista.")}
       </label>
       <div class="field">
         <span class="flabel">${icon("palette", "lbl-ic")}Cor</span>
         ${colorPicker({ palette: PALETTE, value: f.color, rotulo: "Cor", onPick: (id) => this._setForm({ color: id }) })}
       </div>
-      ${this._avisoSalvar(f)}
+      ${this._noticeSave(f)}
       <div class="sheet-actions">
-        <button class="btn outline outro" ?disabled=${!!f.busy} @click=${() => this._saveNovaLista(true)}>${this._icSalva(f, "outro", "plus")}Adicionar e abrir outro</button>
-        <button class="btn primary" ?disabled=${!!f.busy} @click=${() => this._saveNovaLista()}>${this._icSalva(f, "salvar", "plus")}Adicionar</button>
+        <button class="btn outline outro" ?disabled=${!!f.busy} @click=${() => this._saveNewList(true)}>${this._icSave(f, "outro", "plus")}Adicionar e abrir outro</button>
+        <button class="btn primary" ?disabled=${!!f.busy} @click=${() => this._saveNewList()}>${this._icSave(f, "salvar", "plus")}Adicionar</button>
       </div>
     `;
   }
@@ -212,7 +212,7 @@ export const EditList = (Base) => class extends Base {
     return html`
       <div class="sheet-head">
         <h3 class="display">${icon("sliders-horizontal", "sh-ic")}Personalizar</h3>
-        <button class="icon-btn" tabindex="-1" @click=${() => this._fechar()} aria-label="Fechar">${icon("x")}</button>
+        <button class="icon-btn" tabindex="-1" @click=${() => this._requestClose()} aria-label="Fechar">${icon("x")}</button>
       </div>
       <label class="field">
         <span class="flabel">${icon("pencil", "lbl-ic")}Nome</span>
@@ -227,7 +227,7 @@ export const EditList = (Base) => class extends Base {
         <span class="flabel">${icon("blocks", "lbl-ic")}Ícone</span>
         <div class="icon-grid" style=${colorVars(color, this._dark)}>
           <button class="ig none ${ic ? "" : "on"}" aria-label="Sem ícone" title="Sem ícone" @click=${() => this._setForm({ icon: "sem" })}>${icon("ban")}</button>
-          ${LIST_ICONS.map((n) => html`<button class="ig ${ic === n ? "on" : ""}" aria-label=${ICON_NOMES[n] || n} title=${ICON_NOMES[n] || n} @click=${() => this._setForm({ icon: n })}>${icon(n)}</button>`)}
+          ${LIST_ICONS.map((n) => html`<button class="ig ${ic === n ? "on" : ""}" aria-label=${ICON_NAMES[n] || n} title=${ICON_NAMES[n] || n} @click=${() => this._setForm({ icon: n })}>${icon(n)}</button>`)}
         </div>
       </div>
       ${this._renderOwnerPick(f)}
@@ -257,10 +257,10 @@ export const EditList = (Base) => class extends Base {
           : nothing}
         </div>
       </div>
-      ${this._avisoSalvar(f)}
+      ${this._noticeSave(f)}
       <div class="sheet-actions">
         <button class="btn outline" @click=${() => this._setForm({ name: "", color: null, icon: null, hidden: false, deadlines: l.canDue, owner: "" })}>${icon("rotate-ccw")}Padrão</button>
-        <button class="btn primary" ?disabled=${!!f.busy} @click=${() => this._saveCustomize()}>${this._icSalva(f, "salvar", "check")}Salvar</button>
+        <button class="btn primary" ?disabled=${!!f.busy} @click=${() => this._saveCustomize()}>${this._icSave(f, "salvar", "check")}Salvar</button>
       </div>
     `;
   }
@@ -280,8 +280,8 @@ export const EditList = (Base) => class extends Base {
       <div class="chip-row grid owner-pick" role="radiogroup" aria-label="De quem é">
         ${["", ...names].map((n) => {
           const on = n ? fold(f.owner || "") === fold(n) : !f.owner;
-          const cor = n ? this._pessoaCor(n) : ""; // A pessoa na cor dela (a da CronologIA), com o pontinho
-          return html`<button class="pick ${cor ? "list" : ""} ${on ? "on" : ""}" style=${cor} role="radio" aria-checked=${on ? "true" : "false"} @click=${() => this._setForm({ owner: n })}>${cor ? html`<span class="dot"></span>` : icon(n ? "user-round" : "users")}<span>${n || "Todos"}</span></button>`;
+          const color = n ? this._personColor(n) : ""; // A pessoa na cor dela (a da CronologIA), com o pontinho
+          return html`<button class="pick ${color ? "list" : ""} ${on ? "on" : ""}" style=${color} role="radio" aria-checked=${on ? "true" : "false"} @click=${() => this._setForm({ owner: n })}>${color ? html`<span class="dot"></span>` : icon(n ? "user-round" : "users")}<span>${n || "Todos"}</span></button>`;
         })}
       </div>
       ${'' /* Sem o aviso */}

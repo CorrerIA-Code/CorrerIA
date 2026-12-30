@@ -31,27 +31,27 @@ COLUMNS = {
 LOW_VOLTAGE, BY_HOUR, ONE_PRICE = "B1", "Branca", "convencional"
 HOME = {"kind": "residencial", "subkind": "residencial", "base": "tarifa de aplicacao", "detail": "nao se aplica"}
 PERIODS = {"ponta": "cara", "intermediario": "meio", "fora ponta": "barata"}
-PONTA_MIN = 180  # a hora mais cara dura sempre 3 horas seguidas
-MESES = 3
-QUASE = 0.02  # até 2% de diferença, dá quase na mesma
-LISTA_DIAS, PRECO_HORAS, TENTAR_HORAS = 7, 24, 3
+PEAK_MIN = 180  # a hora mais cara dura sempre 3 horas seguidas
+MONTHS = 3
+ALMOST = 0.02  # até 2% de diferença, dá quase na mesma
+DAY_LIST, PRICE_HOURS, RETRY_HOURS = 7, 24, 3
 COMPANY_ROWS = 400  # os preços de uma distribuidora, de todas as casas em baixa tensão, nos últimos anos
 
 
-class Erro(Exception):
+class Err(Exception):
     pass
 
 
-class SemPreco(Erro):
+class NoPrice(Err):
     pass
 
 
-class Refused(Erro):
+class Refused(Err):
     """A ANEEL respondeu que não: o arquivo ou a coluna de antes não existe mais."""
 
 
 def _plain(v):
-    return " ".join(calc._sem_acento(str(v or "")).lower().split())
+    return " ".join(calc._strip_accent(str(v or "")).lower().split())
 
 
 def _num(v):
@@ -62,7 +62,7 @@ def _num(v):
         return None
 
 
-def pedir(dataset, action, **k):
+def ask_for(dataset, action, **k):
     """O result de uma pergunta aos dados abertos (package_show ou datastore_search)."""
     base = TEST_SITE or tables.address(dataset).rpartition("/dataset/")[0]
     q = urllib.parse.urlencode({x: json.dumps(v) if isinstance(v, dict) else v for x, v in k.items()})
@@ -74,9 +74,9 @@ def pedir(dataset, action, **k):
             raise ValueError("a resposta veio de outro jeito")
         return result
     except urllib.error.HTTPError as e:
-        raise (Refused if 400 <= e.code < 500 and e.code != 429 else Erro)(f"A ANEEL respondeu {e.code}") from e
+        raise (Refused if 400 <= e.code < 500 and e.code != 429 else Err)(f"A ANEEL respondeu {e.code}") from e
     except (OSError, ValueError, KeyError, TypeError, http.client.HTTPException) as e:
-        raise Erro(f"A ANEEL não respondeu: {e}") from e
+        raise Err(f"A ANEEL não respondeu: {e}") from e
 
 
 def find_columns(names, wanted):
@@ -86,53 +86,53 @@ def find_columns(names, wanted):
     return None if None in found.values() else found
 
 
-def siglas(linhas, hoje):
+def acronyms(rows, today):
     """As distribuidoras com a tarifa branca valendo hoje, pelo nome."""
-    vale = {str(x.get("company") or "") for x in linhas if str(x.get("end") or "") >= hoje.isoformat() and _plain(x.get("company")) not in ("", "nao informado")}
-    return sorted(vale, key=lambda s: calc._sem_acento(peak_hours.name(s)).lower())
+    is_valid = {str(x.get("company") or "") for x in rows if str(x.get("end") or "") >= today.isoformat() and _plain(x.get("company")) not in ("", "nao informado")}
+    return sorted(is_valid, key=lambda s: calc._strip_accent(peak_hours.name(s)).lower())
 
 
-def precos(linhas, hoje):
+def price_values(rows, today):
     """{comum, cara, meio, barata, desde, cnpj, sigla}: os preços de hoje, em reais por kWh, sem os impostos. None se falta algum."""
     out, last = {}, {}
-    valem = [x for x in linhas if str(x.get("start") or "9") <= hoje.isoformat() <= str(x.get("end") or "") and all(_plain(x.get(k)) == v for k, v in HOME.items())]
-    for x in sorted(valem, key=lambda x: str(x["start"])):  # duas valendo no mesmo dia: a mais nova
+    are_valid = [x for x in rows if str(x.get("start") or "9") <= today.isoformat() <= str(x.get("end") or "") and all(_plain(x.get(k)) == v for k, v in HOME.items())]
+    for x in sorted(are_valid, key=lambda x: str(x["start"])):  # duas valendo no mesmo dia: a mais nova
         plan = _plain(x.get("plan"))
-        qual = "comum" if plan == ONE_PRICE else PERIODS.get(_plain(x.get("period"))) if plan == BY_HOUR.lower() else None
-        fio, energia = _num(x.get("wires")), _num(x.get("energy"))
-        if qual and fio is not None and energia is not None and fio + energia > 0:
-            out[qual], last = round((fio + energia) / 1000, 6), x
+        which = "comum" if plan == ONE_PRICE else PERIODS.get(_plain(x.get("period"))) if plan == BY_HOUR.lower() else None
+        thread, energy = _num(x.get("wires")), _num(x.get("energy"))
+        if which and thread is not None and energy is not None and thread + energy > 0:
+            out[which], last = round((thread + energy) / 1000, 6), x
     return {**out, "desde": str(last["start"])[:10], "cnpj": str(last.get("cnpj") or ""), "sigla": str(last.get("company") or "")} if len(out) == 4 else None
 
 
-def bandeira(linhas, hoje):
+def flag(rows, today):
     """{mes, nome, valor}: a deste mês, com os reais a mais por kWh; None se a ANEEL ainda não a pôs nos dados."""
-    x = next((x for x in linhas if str(x.get("month") or "")[:7] == hoje.isoformat()[:7]), None)
+    x = next((x for x in rows if str(x.get("month") or "")[:7] == today.isoformat()[:7]), None)
     v = _num(x.get("extra")) if x else None
-    cor = str(x.get("flag") or "")[:20].lower().replace(" p1", ", patamar 1").replace(" p2", ", patamar 2") if x else ""
-    return {"mes": hoje.isoformat()[:7], "nome": cor, "valor": round(v / 1000, 6)} if v is not None else None
+    color = str(x.get("flag") or "")[:20].lower().replace(" p1", ", patamar 1").replace(" p2", ", patamar 2") if x else ""
+    return {"mes": today.isoformat()[:7], "nome": color, "valor": round(v / 1000, 6)} if v is not None else None
 
 
 # ---- o consumo por hora
 
-def meses_antes(hoje, n=MESES):
+def months_before(today, n=MONTHS):
     """O dia 1 de cada um dos n meses inteiros antes deste, do mais velho ao mais novo."""
-    out, d = [], hoje.replace(day=1)
+    out, d = [], today.replace(day=1)
     for _ in range(n):
         d = (d - timedelta(days=1)).replace(day=1)
         out.insert(0, d)
     return out
 
 
-def pedido(sensor, agora):
+def request(sensor, now):
     """O comando das estatísticas do Home Assistant: quanto o medidor andou em cada hora dos meses da conta, em kWh."""
-    ini = agora.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-    d = meses_antes(agora.date())[0]
+    ini = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    d = months_before(now.date())[0]
     return {"type": "recorder/statistics_during_period", "start_time": ini.replace(year=d.year, month=d.month).isoformat(), "end_time": ini.isoformat(),
             "statistic_ids": [sensor], "period": "hour", "types": ["change"], "units": {"energy": "kWh"}}
 
 
-def horas(r, sensor):
+def hour_list(r, sensor):
     """[(quando a hora começou, kWh)] da resposta."""
     out = []
     for x in (r.get(sensor) if isinstance(r, dict) else None) or []:
@@ -142,50 +142,50 @@ def horas(r, sensor):
     return out
 
 
-def partes(t, ini, antes=peak_hours.BETWEEN, depois=peak_hours.BETWEEN):
+def parts(t, ini, before=peak_hours.BETWEEN, after=peak_hours.BETWEEN):
     """{cara, meio, barata}: quanto da hora que começa em t cai em cada preço (a hora mais cara pode começar às 18h30)."""
-    if not calc.dia_util(t.date()):
+    if not calc.business_day(t.date()):
         return {"cara": 0.0, "meio": 0.0, "barata": 1.0}
     a = t.hour * 60 + t.minute
-    dentro = lambda x, y: max(0, min(a + 60, y) - max(a, x)) / 60  # noqa: E731
-    cara = dentro(ini, ini + PONTA_MIN)
-    lados = dentro(ini - antes, ini) + dentro(ini + PONTA_MIN, ini + PONTA_MIN + depois)
-    return {"cara": cara, "meio": lados, "barata": 1 - cara - lados}
+    inside = lambda x, y: max(0, min(a + 60, y) - max(a, x)) / 60  # noqa: E731
+    face = inside(ini, ini + PEAK_MIN)
+    sides = inside(ini - before, ini) + inside(ini + PEAK_MIN, ini + PEAK_MIN + after)
+    return {"cara": face, "meio": sides, "barata": 1 - face - sides}
 
 
-def comparar(linhas, preco, p, a_mais, quando, hoje):
+def compare(rows, price, p, in_excess, when, today):
     """Os últimos meses inteiros nas duas tarifas. preco: o do kWh que a casa paga; p: os oficiais (precos); a_mais: a bandeira do mês, em reais por
     kWh; quando: (antes, ini, depois), como no peak_hours.hours. {meses, kwh, hoje, hora, cara (% do consumo na hora mais cara)}; None sem um mês com consumo
     em quase todos os dias."""
-    antes, ini, depois = quando
-    fator = preco / (p["comum"] + a_mais)
-    paga = {k: fator * (p[k] + a_mais) for k in ("cara", "meio", "barata")}
-    por = {f"{d:%Y-%m}": {"dias": set(), "kwh": 0.0, "hora": 0.0, "cara": 0.0} for d in meses_antes(hoje)}
-    for t, n in linhas:
-        m = por.get(f"{t:%Y-%m}")
+    before, ini, after = when
+    factor = price / (p["comum"] + in_excess)
+    pays = {k: factor * (p[k] + in_excess) for k in ("cara", "meio", "barata")}
+    by = {f"{d:%Y-%m}": {"dias": set(), "kwh": 0.0, "hora": 0.0, "cara": 0.0} for d in months_before(today)}
+    for t, n in rows:
+        m = by.get(f"{t:%Y-%m}")
         if m:
-            q = partes(t, ini, antes, depois)
+            q = parts(t, ini, before, after)
             m["dias"].add(t.day)
             m["kwh"] += n
-            m["hora"] += n * sum(q[k] * paga[k] for k in paga)
+            m["hora"] += n * sum(q[k] * pays[k] for k in pays)
             m["cara"] += n * q["cara"]
-    inteiros = {k: m for k, m in por.items() if len(m["dias"]) >= 25 and m["kwh"] > 0}
-    if not inteiros:
+    integers = {k: m for k, m in by.items() if len(m["dias"]) >= 25 and m["kwh"] > 0}
+    if not integers:
         return None
-    soma = lambda k: sum(m[k] for m in inteiros.values())  # noqa: E731
-    return {"meses": len(inteiros), "kwh": round(soma("kwh"), 1), "hoje": round(soma("kwh") * preco, 2), "hora": round(soma("hora"), 2),
-            "cara": round(100 * soma("cara") / soma("kwh"))}
+    total = lambda k: sum(m[k] for m in integers.values())  # noqa: E731
+    return {"meses": len(integers), "kwh": round(total("kwh"), 1), "hoje": round(total("kwh") * price, 2), "hora": round(total("hora"), 2),
+            "cara": round(100 * total("cara") / total("kwh"))}
 
 
-def veredito(c):
+def verdict(c):
     """«sim», «nao» ou «igual» (até 2% de diferença): a luz por horário compensa?"""
     d = c["hora"] - c["hoje"]
-    return "igual" if abs(d) <= QUASE * c["hoje"] else "sim" if d < 0 else "nao"
+    return "igual" if abs(d) <= ALMOST * c["hoje"] else "sim" if d < 0 else "nao"
 
 
-def relogio(minutos):
+def clock(minutes_count):
     """1080 em «18h» e 1110 em «18h30»."""
-    h, m = divmod(int(minutos) % 1440, 60)
+    h, m = divmod(int(minutes_count) % 1440, 60)
     return f"{h}h{m:02d}" if m else f"{h}h"
 
 
@@ -194,80 +194,80 @@ def relogio(minutos):
 class Aneel:
     """O que veio da ANEEL, num arquivo: a lista (uma semana), os preços (um dia) e a bandeira do mês. Sem resposta, vale o de antes."""
 
-    def __init__(self, arq, log=print, pedir=pedir, agora=datetime.now):
-        self.arq, self.log, self.pedir, self.agora, self.trava = arq, log, pedir, agora, threading.Lock()
+    def __init__(self, file, log=print, ask_for=ask_for, now=datetime.now):
+        self.file, self.log, self.ask_for, self.now, self.lock = file, log, ask_for, now, threading.Lock()
 
-    def ler(self):
+    def read(self):
         try:
-            with open(self.arq, encoding="utf-8") as f:
+            with open(self.file, encoding="utf-8") as f:
                 d = json.load(f)
             return d if isinstance(d, dict) else {}
         except (OSError, ValueError):
             return {}
 
-    def _velho(self, em, horas_):
+    def _stale(self, at, hours_):
         try:
-            return not timedelta(0) <= self.agora() - datetime.fromisoformat(str(em)) < timedelta(hours=horas_)
+            return not timedelta(0) <= self.now() - datetime.fromisoformat(str(at)) < timedelta(hours=hours_)
         except ValueError:
             return True
 
-    def _guardar(self, **k):
-        with self.trava:
-            d = {**self.ler(), **k}
+    def _store(self, **k):
+        with self.lock:
+            d = {**self.read(), **k}
             try:
-                with open(self.arq + ".tmp", "w", encoding="utf-8") as f:
+                with open(self.file + ".tmp", "w", encoding="utf-8") as f:
                     json.dump(d, f, ensure_ascii=False)
-                os.replace(self.arq + ".tmp", self.arq)
+                os.replace(self.file + ".tmp", self.file)
             except OSError as e:
                 self.log("Luz por horário: não consegui guardar:", e)
 
-    def _novo(self, chave, horas_, buscar, **vem_com):
+    def _new(self, key, hours_, fetch, **comes_with):
         """O guardado, se é novo; senão, busca. A busca que falha não apaga o que havia: sem nada antes, o erro sobe."""
-        d = self.ler()
-        serve = d.get(chave) and all(d.get(k) == v for k, v in vem_com.items())
-        if serve and not self._velho(d.get(chave + "_em"), horas_):
-            return d[chave]
+        d = self.read()
+        serve = d.get(key) and all(d.get(k) == v for k, v in comes_with.items())
+        if serve and not self._stale(d.get(key + "_em"), hours_):
+            return d[key]
         try:
-            v = buscar()
+            v = fetch()
             if not v:
-                raise SemPreco("a resposta veio sem os dados de hoje")
-        except Erro as e:
+                raise NoPrice("a resposta veio sem os dados de hoje")
+        except Err as e:
             if serve:
                 self.log("Luz por horário:", e)
-                return d[chave]
+                return d[key]
             raise
-        self._guardar(**{chave: v, chave + "_em": self.agora().isoformat(timespec="seconds"), **vem_com})
+        self._store(**{key: v, key + "_em": self.now().isoformat(timespec="seconds"), **comes_with})
         return v
 
     def _find_file(self, dataset):
         """{"id", "colunas"}: o arquivo de hoje do conjunto, pela ficha dele. É o que tem todas as colunas que se lê; de dois assim, o que mudou por último."""
         def changed(r):
             return str(r.get("last_modified") or "")
-        card = self.pedir(dataset, "package_show", id=tables.address(dataset).rpartition("/")[2])
+        card = self.ask_for(dataset, "package_show", id=tables.address(dataset).rpartition("/")[2])
         files = [r for r in card.get("resources") or [] if isinstance(r, dict) and r.get("id") and r.get("datastore_active") is True]
         for r in sorted(files, key=changed, reverse=True):
-            names = [str(f.get("id")) for f in self.pedir(dataset, "datastore_search", resource_id=r["id"], limit=0).get("fields") or [] if isinstance(f, dict)]
+            names = [str(f.get("id")) for f in self.ask_for(dataset, "datastore_search", resource_id=r["id"], limit=0).get("fields") or [] if isinstance(f, dict)]
             columns = find_columns(names, COLUMNS[dataset])
             if columns:
                 return {"id": str(r["id"]), "colunas": columns}
-        raise Erro("os dados abertos não têm mais as colunas de sempre")
+        raise Err("os dados abertos não têm mais as colunas de sempre")
 
     def _file(self, dataset, again=False):
         """O arquivo guardado, por uma semana; again: a ANEEL não o conhece mais."""
-        d = self.ler()
+        d = self.read()
         files = d["arquivos"] if isinstance(d.get("arquivos"), dict) else {}
         old = files.get(dataset) if isinstance(files.get(dataset), dict) else None
         serves = bool(old and isinstance(old.get("colunas"), dict) and set(old["colunas"]) == set(COLUMNS[dataset]))
-        if serves and not again and not self._velho(old.get("em"), LISTA_DIAS * 24):
+        if serves and not again and not self._stale(old.get("em"), DAY_LIST * 24):
             return old
         try:
-            new = {**self._find_file(dataset), "em": self.agora().isoformat(timespec="seconds")}
-        except Erro as e:
+            new = {**self._find_file(dataset), "em": self.now().isoformat(timespec="seconds")}
+        except Err as e:
             if not serves or again:
                 raise
             self.log("Dados abertos da ANEEL:", e)
             return old
-        self._guardar(arquivos={**files, dataset: new})
+        self._store(arquivos={**files, dataset: new})
         return new
 
     def _rows(self, dataset, where=None, fields=(), sort="", **k):
@@ -276,38 +276,38 @@ class Aneel:
             names = file["colunas"]
             more = {"filters": {names[x]: v for x, v in where.items()}} if where else {}
             more |= {"fields": ",".join(names[x] for x in fields), "distinct": "true"} if fields else {}
-            found = self.pedir(dataset, "datastore_search", resource_id=file["id"], sort=f"{names[sort]} desc", **more, **k).get("records")
+            found = self.ask_for(dataset, "datastore_search", resource_id=file["id"], sort=f"{names[sort]} desc", **more, **k).get("records")
             return [{x: r.get(name) for x, name in names.items()} for r in found or [] if isinstance(r, dict)]
         try:
             return ask(self._file(dataset))
         except Refused:
             return ask(self._file(dataset, again=True))
 
-    def lista(self):
-        hoje = self.agora().date()
-        return self._novo("lista", LISTA_DIAS * 24, lambda: siglas(self._rows(RATES, {"subgroup": LOW_VOLTAGE, "plan": BY_HOUR}, ("company", "end"), "end", limit=300), hoje))
+    def item_list(self):
+        today = self.now().date()
+        return self._new("lista", DAY_LIST * 24, lambda: acronyms(self._rows(RATES, {"subgroup": LOW_VOLTAGE, "plan": BY_HOUR}, ("company", "end"), "end", limit=300), today))
 
-    def precos(self, sigla):
+    def price_values(self, acronym):
         """Os preços de hoje. A distribuidora que mudou de nome é achada pelo CNPJ da última vez, e a sigla da resposta é a nova."""
-        hoje, before = self.agora().date(), self.ler()
-        cnpj = (before.get("precos") or {}).get("cnpj") if before.get("de") == sigla else None
+        today, before = self.now().date(), self.read()
+        cnpj = (before.get("precos") or {}).get("cnpj") if before.get("de") == acronym else None
 
         def ask(**who):
-            return precos(self._rows(RATES, {"subgroup": LOW_VOLTAGE, **who}, sort="start", limit=COMPANY_ROWS), hoje)
-        return self._novo("precos", PRECO_HORAS, lambda: ask(company=sigla) or (ask(cnpj=cnpj) if cnpj else None), de=sigla)
+            return price_values(self._rows(RATES, {"subgroup": LOW_VOLTAGE, **who}, sort="start", limit=COMPANY_ROWS), today)
+        return self._new("precos", PRICE_HOURS, lambda: ask(company=acronym) or (ask(cnpj=cnpj) if cnpj else None), de=acronym)
 
-    def bandeira(self, buscar=True):
+    def flag(self, fetch=True):
         """A deste mês, ou None. A ANEEL publica no fim do mês de antes ou nos primeiros dias: até lá, tenta de novo a cada 3 horas."""
-        d, mes = self.ler(), self.agora().strftime("%Y-%m")
+        d, month = self.read(), self.now().strftime("%Y-%m")
         b = d.get("bandeira") if isinstance(d.get("bandeira"), dict) else {}
-        if b.get("mes") == mes:
+        if b.get("mes") == month:
             return b
-        if buscar and self._velho(d.get("bandeira_em"), TENTAR_HORAS):
+        if fetch and self._stale(d.get("bandeira_em"), RETRY_HOURS):
             b = None
             try:
-                b = bandeira(self._rows(FLAGS, sort="month", limit=3), self.agora().date())
-            except Erro as e:
+                b = flag(self._rows(FLAGS, sort="month", limit=3), self.now().date())
+            except Err as e:
                 self.log("Bandeira da luz:", e)
-            self._guardar(bandeira=b, bandeira_em=self.agora().isoformat(timespec="seconds"))
+            self._store(bandeira=b, bandeira_em=self.now().isoformat(timespec="seconds"))
             return b
         return None

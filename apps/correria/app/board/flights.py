@@ -3,72 +3,72 @@
 import datetime
 import re
 from data import tables
-from integrations.house_assist import dobrar
+from integrations.house_assist import fold
 from board import house
 from board import lines
 
 
-def _cotas(itens):
-    """Cotas das integrações: junta a ferramenta `cotas` de todos os apps ({app, apis: [{nome, periodo, usadas,
+def _quotas(items):
+    """Limites das integrações: junta a ferramenta `cotas` de todos os apps ({app, apis: [{nome, periodo, usadas,
     limite, restam, real}]}), ordenadas por maior uso (% primeiro) com barra e alerta a partir de 80%. Em frase
     («restam 202 neste mês», «acabou hoje») e o resumo sem repetir o título."""
-    if not isinstance(itens, list):
+    if not isinstance(items, list):
         return []
-    linhas, apps_com, perto = [], set(), 0
-    for bloco in itens:
-        if not isinstance(bloco, dict):
+    rows, apps_with, near = [], set(), 0
+    for block in items:
+        if not isinstance(block, dict):
             continue
-        app_nome = str(bloco.get("app") or "").strip()
-        for a in bloco.get("apis") if isinstance(bloco.get("apis"), list) else []:
+        app_name = str(block.get("app") or "").strip()
+        for a in block.get("apis") if isinstance(block.get("apis"), list) else []:
             if not isinstance(a, dict) or not a.get("nome"):
                 continue
-            nome = str(a["nome"]).strip()
-            rotulo = f"{nome} · {app_nome}" if app_nome else nome
+            name = str(a["nome"]).strip()
+            label = f"{name} · {app_name}" if app_name else name
             total = a.get("periodo") == "total"  # o que não volta com o tempo: as fontes de um notebook
-            quando = "" if total else " hoje" if a.get("periodo") == "dia" else " neste mês"
+            when = "" if total else " hoje" if a.get("periodo") == "dia" else " neste mês"
             us, lim, rest = a.get("usadas"), a.get("limite"), a.get("restam")
-            if app_nome:
-                apps_com.add(app_nome)
+            if app_name:
+                apps_with.add(app_name)
             if isinstance(lim, (int, float)) and lim > 0 and isinstance(us, (int, float)):
                 u, l_ = max(0, int(round(us))), int(round(lim))
                 r = max(0, int(round(rest))) if isinstance(rest, (int, float)) else max(0, l_ - u)
                 pct = u / l_
-                alerta = pct >= 0.8 or r == 0
-                if alerta:
-                    perto += 1
-                resta = f"{'resta' if r == 1 else 'restam'} {lines._num_int(r)}{quando}" if r else "cheio" if total else f"acabou{quando}"
-                linhas.append((pct, {
-                    "nome": rotulo,
-                    "valor": f"{lines._num_int(u)} de {lines._num_int(l_)}{' fontes' if total else ''} · {resta}",
+                alert = pct >= 0.8 or r == 0
+                if alert:
+                    near += 1
+                remains = f"{'resta' if r == 1 else 'restam'} {lines._num_int(r)}{when}" if r else "cheio" if total else f"acabou{when}"
+                rows.append((pct, {
+                    "nome": label,
+                    "valor": f"{lines._num_int(u)} de {lines._num_int(l_)}{' fontes' if total else ''} · {remains}",
                     "n": u, "de": l_,
-                    **({"tom": "atrasado"} if alerta else {}),
-                    "cartao": {"ic": "sensor", "grande": f"{min(100, round(pct * 100))}%", "pequeno": resta[0].upper() + resta[1:]},
+                    **({"tom": "atrasado"} if alert else {}),
+                    "cartao": {"ic": "sensor", "grande": f"{min(100, round(pct * 100))}%", "pequeno": remains[0].upper() + remains[1:]},
                 }))
             elif isinstance(us, (int, float)):
                 u = max(0, int(round(us)))
-                usos = f"{'consulta' if u == 1 else 'consultas'}{quando}"
-                linhas.append((-1.0, {
-                    "nome": rotulo,
-                    "valor": f"{lines._num_int(u)} {usos}",
-                    "cartao": {"ic": "sensor", "grande": lines._num_int(u), "pequeno": usos},
+                usages = f"{'consulta' if u == 1 else 'consultas'}{when}"
+                rows.append((-1.0, {
+                    "nome": label,
+                    "valor": f"{lines._num_int(u)} {usages}",
+                    "cartao": {"ic": "sensor", "grande": lines._num_int(u), "pequeno": usages},
                 }))
             else:
-                linhas.append((-2.0, {
-                    "nome": rotulo,
+                rows.append((-2.0, {
+                    "nome": label,
                     "valor": "Sem consulta ainda",
                     "cartao": {"ic": "sensor", "grande": "—", "pequeno": "sem consulta"},
                 }))
-    if not linhas:
-        return [lines._nada("Nenhuma integração com chave configurada")]
-    linhas.sort(key=lambda x: (-x[0], dobrar(x[1]["nome"])))
-    n_apis, n_apps = len(linhas), len(apps_com)
-    n = perto or n_apis
-    resumo = f"{n} {'integração' if n == 1 else 'integrações'}" + (" perto do limite" if perto else f" em {n_apps} {'módulo' if n_apps == 1 else 'módulos'}" if n_apps else "")
-    hero = {"nome": resumo, "valor": "", "destaque": True, **({"tom": "atrasado"} if perto else {})}
-    return [hero] + [x[1] for x in linhas[:14]]
+    if not rows:
+        return [lines._nothing("Nenhuma integração com chave configurada")]
+    rows.sort(key=lambda x: (-x[0], fold(x[1]["nome"])))
+    n_apis, n_apps = len(rows), len(apps_with)
+    n = near or n_apis
+    summary = f"{n} {'integração' if n == 1 else 'integrações'}" + (" perto do limite" if near else f" em {n_apps} {'módulo' if n_apps == 1 else 'módulos'}" if n_apps else "")
+    hero = {"nome": summary, "valor": "", "destaque": True, **({"tom": "atrasado"} if near else {})}
+    return [hero] + [x[1] for x in rows[:14]]
 
 
-def _dt_voo(s):
+def _flight_dt(s):
     m = re.match(r"^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})", str(s or "").strip())
     if not m:
         return None
@@ -78,7 +78,7 @@ def _dt_voo(s):
         return None
 
 
-def _falta_min(mins):
+def _minutes_left(mins):
     mins = max(0, int(round(mins)))
     if mins < 60:
         return f"Em {mins} min" if mins > 0 else "Agora"
@@ -89,110 +89,110 @@ def _falta_min(mins):
     return "Amanhã" if d == 1 else f"Faltam {d} dias"
 
 
-def _voo(texto, agora=None):
+def _flight(text, now=None):
     """Próximo voo (AirLabs, da ferramenta `voos` da CronologIA): quanto tempo falta, origem → destino, horário,
     terminal, portão e situação, com payload `voo` para o cartão de embarque."""
-    d = house._json_de(texto)
+    d = house._json_of(text)
     if d is None or not isinstance(d.get("voos"), list):
         return []
-    agora = agora or datetime.datetime.now().replace(tzinfo=None)
-    hoje = agora.date()
-    ontem = (hoje - datetime.timedelta(days=1)).isoformat()
-    ativos = []
+    now = now or datetime.datetime.now().replace(tzinfo=None)
+    today = now.date()
+    yesterday = (today - datetime.timedelta(days=1)).isoformat()
+    actives = []
     for v in d["voos"]:
         if not isinstance(v, dict) or not v.get("codigo"):
             continue
         data = str(v.get("data") or "")[:10]
         st = v.get("status") if isinstance(v.get("status"), dict) else {}
-        sit = str(st.get("situacao") or "")
-        if data and data < ontem and sit != "active":
+        status = str(st.get("situacao") or "")
+        if data and data < yesterday and status != "active":
             continue
-        if data and data < hoje.isoformat() and sit == "landed":
+        if data and data < today.isoformat() and status == "landed":
             continue
-        ativos.append(v)
-    if not ativos:
-        return [lines._nada("Nenhum voo acompanhado" if d.get("tem_chave") else "Configure a AirLabs no CronologIA")]
-    ativos.sort(key=lambda v: (
+        actives.append(v)
+    if not actives:
+        return [lines._nothing("Nenhum voo acompanhado" if d.get("tem_chave") else "Configure a AirLabs no CronologIA")]
+    actives.sort(key=lambda v: (
         0 if (v.get("status") or {}).get("situacao") == "active" else 1,
         str(v.get("data") or ""),
         str((v.get("status") or {}).get("partida_prev") or "9999"),
         str(v.get("codigo") or ""),
     ))
     out = []
-    for v in ativos[:4]:
-        cod = str(v.get("codigo") or "").strip().upper()
-        nota = str(v.get("nota") or "").strip()
+    for v in actives[:4]:
+        code_id = str(v.get("codigo") or "").strip().upper()
+        note = str(v.get("nota") or "").strip()
         data = str(v.get("data") or "")[:10]
-        data_br = f"{data[8:10]}/{data[5:7]}" if len(data) == 10 and data[4] == "-" else ""
+        br_date = f"{data[8:10]}/{data[5:7]}" if len(data) == 10 and data[4] == "-" else ""
         st = v.get("status") if isinstance(v.get("status"), dict) else {}
-        sit = str(st.get("situacao") or "")
-        sit_txt = str(st.get("situacao_txt") or "")
+        status = str(st.get("situacao") or "")
+        status_txt = str(st.get("situacao_txt") or "")
         orig = str(st.get("origem") or "").upper()
         dest = str(st.get("destino") or "").upper()
-        orig_nome = tables.airport_city(orig)
-        dest_nome = tables.airport_city(dest)
-        atraso = int(st.get("atraso_min") or 0)
+        orig_name = tables.airport_city(orig)
+        dest_name = tables.airport_city(dest)
+        delay = int(st.get("atraso_min") or 0)
         part_s = st.get("partida_est") or st.get("partida_prev") or ""
-        cheg_s = st.get("chegada_est") or st.get("chegada_prev") or ""
-        part_dt, cheg_dt = _dt_voo(part_s), _dt_voo(cheg_s)
-        hora = part_dt.strftime("%H:%M") if part_dt else ""
-        chegada = cheg_dt.strftime("%H:%M") if cheg_dt else ""
+        arr_s = st.get("chegada_est") or st.get("chegada_prev") or ""
+        part_dt, arr_dt = _flight_dt(part_s), _flight_dt(arr_s)
+        time = part_dt.strftime("%H:%M") if part_dt else ""
+        arrival = arr_dt.strftime("%H:%M") if arr_dt else ""
         term = str(st.get("terminal_partida") or "").strip()
-        portao = str(st.get("portao_partida") or "").strip()
-        tom = ""
-        if sit == "cancelled":
-            falta, tom = "Cancelado", "atrasado"
-        elif sit == "diverted":
-            falta, tom = "Desviado", "atrasado"
-        elif sit == "active":
-            tom = "hoje"
-            falta = f"Pouso {_falta_min((cheg_dt - agora).total_seconds() / 60).lower()}" if cheg_dt and cheg_dt > agora else "Em voo"
-        elif sit == "landed":
-            falta, tom = "Pousou", "hoje"
+        gate = str(st.get("portao_partida") or "").strip()
+        hue = ""
+        if status == "cancelled":
+            missing, hue = "Cancelado", "atrasado"
+        elif status == "diverted":
+            missing, hue = "Desviado", "atrasado"
+        elif status == "active":
+            hue = "hoje"
+            missing = f"Pouso {_minutes_left((arr_dt - now).total_seconds() / 60).lower()}" if arr_dt and arr_dt > now else "Em voo"
+        elif status == "landed":
+            missing, hue = "Pousou", "hoje"
         elif part_dt is not None:
-            mins = (part_dt - agora).total_seconds() / 60
-            if atraso >= 10:
-                tom = "atrasado"
+            mins = (part_dt - now).total_seconds() / 60
+            if delay >= 10:
+                hue = "atrasado"
             elif mins <= 24 * 60:
-                tom = "hoje"
+                hue = "hoje"
             if mins < 0:
-                falta = f"Atrasado {atraso} min" if atraso >= 10 else "Embarcando"
+                missing = f"Atrasado {delay} min" if delay >= 10 else "Embarcando"
             elif mins < 24 * 60:
-                falta = _falta_min(mins)
+                missing = _minutes_left(mins)
             else:
-                dias = (part_dt.date() - hoje).days
-                falta = f"Amanhã · {hora}" if dias == 1 else f"Faltam {dias} dias"
+                days = (part_dt.date() - today).days
+                missing = f"Amanhã · {time}" if days == 1 else f"Faltam {days} dias"
         elif len(data) == 10 and data[4] == "-":
             try:
-                dias = (datetime.date.fromisoformat(data) - hoje).days
+                days = (datetime.date.fromisoformat(data) - today).days
             except ValueError:
-                dias = 0
-            if dias < 0:
-                falta = "Passou"
-            elif dias == 0:
-                falta, tom = "É hoje", "hoje"
-            elif dias == 1:
-                falta, tom = "Amanhã", "hoje"
+                days = 0
+            if days < 0:
+                missing = "Passou"
+            elif days == 0:
+                missing, hue = "É hoje", "hoje"
+            elif days == 1:
+                missing, hue = "Amanhã", "hoje"
             else:
-                falta = f"Faltam {dias} dias"
+                missing = f"Faltam {days} dias"
         else:
-            falta = sit_txt or "Acompanhado"
-        if atraso >= 10 and sit not in ("cancelled", "diverted", "landed"):
-            sit_txt = f"Atrasado {atraso} min"
-            tom = "atrasado"
-        rota = f"{orig} → {dest}" if orig and dest else dest or orig
-        destino_txt = f"{rota} ({dest_nome})" if rota and dest_nome else rota
-        det = [falta, destino_txt, hora, f"Portão {portao}" if portao else "", data_br if not hora and data_br else ""]
+            missing = status_txt or "Acompanhado"
+        if delay >= 10 and status not in ("cancelled", "diverted", "landed"):
+            status_txt = f"Atrasado {delay} min"
+            hue = "atrasado"
+        route = f"{orig} → {dest}" if orig and dest else dest or orig
+        destination_txt = f"{route} ({dest_name})" if route and dest_name else route
+        det = [missing, destination_txt, time, f"Portão {gate}" if gate else "", br_date if not time and br_date else ""]
         out.append({
-            "nome": f"{cod} · {nota}" if nota else cod,
+            "nome": f"{code_id} · {note}" if note else code_id,
             "valor": " · ".join(x for x in det if x),
-            **({"tom": tom} if tom else {}),
-            "cartao": {"ic": "voo", "grande": falta, "titulo": rota or cod, "pequeno": " · ".join(x for x in (dest_nome or data_br, hora, f"Portão {portao}" if portao else "") if x)},
+            **({"tom": hue} if hue else {}),
+            "cartao": {"ic": "voo", "grande": missing, "titulo": route or code_id, "pequeno": " · ".join(x for x in (dest_name or br_date, time, f"Portão {gate}" if gate else "") if x)},
             "voo": {
-                "codigo": cod, "nota": nota, "origem": orig, "origem_nome": orig_nome,
-                "destino": dest, "destino_nome": dest_nome, "falta": falta, "data": data_br,
-                "hora": hora, "chegada": chegada, "terminal": term, "portao": portao,
-                "situacao": sit_txt or ("Em voo" if sit == "active" else "Programado"), "atraso": atraso,
+                "codigo": code_id, "nota": note, "origem": orig, "origem_nome": orig_name,
+                "destino": dest, "destino_nome": dest_name, "falta": missing, "data": br_date,
+                "hora": time, "chegada": arrival, "terminal": term, "portao": gate,
+                "situacao": status_txt or ("Em voo" if status == "active" else "Programado"), "atraso": delay,
             },
         })
     return out

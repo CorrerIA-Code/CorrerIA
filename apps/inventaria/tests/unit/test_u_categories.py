@@ -12,15 +12,15 @@ class Base(UnitBase):
     def ids(self):
         return [c["id"] for c in self.store.cats()]
 
-    def de_cat(self, cid):
+    def of_cat(self, cid):
         return [i for i in self.store.data["items"] if i["cat"] == cid]
 
-    def planilha(self):
+    def spreadsheet(self):
         rows = csv.reader(io.StringIO(S.export_csv_bytes().decode("utf-8-sig")), delimiter=";")
         return {r[0]: r for r in rows}
 
 
-class Padrao(Base):
+class Default(Base):
     def test_cada_chamada_devolve_uma_lista_nova(self):
         a = S.default_cats()
         a[0]["name"] = "Mudou"
@@ -33,11 +33,11 @@ class Padrao(Base):
         self.assertTrue(all(S.SAFE_CAT.fullmatch(i) for i in ids), ids)
 
     def test_nomes_sem_repeticao_ignorando_acento(self):
-        nomes = [S.fold(c["name"]) for c in S.default_cats()]
-        self.assertEqual(len(set(nomes)), len(nomes), "senão a casa não conseguiria renomear nenhuma")
+        names = [S.fold(c["name"]) for c in S.default_cats()]
+        self.assertEqual(len(set(names)), len(names), "senão a casa não conseguiria renomear nenhuma")
 
 
-class Limpar(Base):
+class Clear(Base):
     def test_mantem_a_ordem_recebida(self):
         out = S.clean_cats([{"id": "b", "name": "B"}, {"id": "a", "name": "A"}, {"id": "outros", "name": "Outros"}])
         self.assertEqual([c["id"] for c in out], ["b", "a", "outros"])
@@ -72,7 +72,7 @@ class Limpar(Base):
         self.assertEqual(S.clean_cats([{"id": "outros", "name": "Outros"}]), [{"id": "outros", "name": "Outros", "cor": "grafite"}])
 
 
-class Lista(Base):
+class ItemList(Base):
     def test_gravadas_ruins_voltam_ao_padrao(self):
         self.store.data["cats"] = [{"id": "", "name": ""}, "texto"]
         self.assertEqual(self.store.cats(), S.default_cats())
@@ -87,7 +87,7 @@ class Lista(Base):
         self.assertEqual(list(self.store.cat_map()), self.ids())
 
 
-class NomeDaCategoria(Base):
+class CategoryName(Base):
     def test_sem_acento_igual_a_existente_recusado(self):
         self.assertApiError(400, self.store.create_cat, {"name": "Moveis"}, msg_part="Já existe")
 
@@ -107,14 +107,14 @@ class NomeDaCategoria(Base):
         self.assertApiError(400, self.store.create_cat, {}, msg_part="Preencha o campo nome da categoria")
 
 
-class Criar(Base):
+class Create(Base):
     def test_id_cortado_em_36(self):
         c = self.store.create_cat({"name": "Ferramentas elétricas e manuais da oficina do fundo"})
         self.assertEqual(c["id"], "ferramentas-eletricas-e-manuais-da-o")
 
     def test_terceira_com_o_mesmo_id_ganha_3(self):
-        for nome in ("Áudio & Vídeo", "Áudio/Vídeo"):
-            self.store.create_cat({"name": nome})
+        for name in ("Áudio & Vídeo", "Áudio/Vídeo"):
+            self.store.create_cat({"name": name})
         self.assertEqual(self.store.create_cat({"name": "Áudio - Vídeo"})["id"], "audio-video-3")
 
     def test_nova_fica_antes_de_outros_renomeada(self):
@@ -137,11 +137,11 @@ class Criar(Base):
         self.assertEqual((self.store.data["rev"], "cats" in self.store.data), (rev, False))
 
 
-class Renomear(Base):
+class Rename(Base):
     def test_nao_muda_o_id_nem_os_itens(self):
-        moveis = [i["id"] for i in self.de_cat("moveis")]
+        furniture = [i["id"] for i in self.of_cat("moveis")]
         c = self.store.update_cat("moveis", {"name": "Mobília"})
-        self.assertEqual((c["id"], [i["id"] for i in self.de_cat("moveis")]), ("moveis", moveis))
+        self.assertEqual((c["id"], [i["id"] for i in self.of_cat("moveis")]), ("moveis", furniture))
 
     def test_junta_espacos(self):
         self.assertEqual(self.store.update_cat("moveis", {"name": "  Mobília   da  casa "})["name"], "Mobília da casa")
@@ -156,21 +156,21 @@ class Renomear(Base):
 
     def test_primeira_vez_mantem_as_outras_do_padrao(self):
         self.store.update_cat("moveis", {"name": "Mobília"})
-        esperado = [dict(c, name="Mobília") if c["id"] == "moveis" else c for c in S.default_cats()]
-        self.assertEqual(self.store.data["cats"], esperado)
+        awaited = [dict(c, name="Mobília") if c["id"] == "moveis" else c for c in S.default_cats()]
+        self.assertEqual(self.store.data["cats"], awaited)
 
 
-class Excluir(Base):
+class Exclude(Base):
     def test_itens_de_outras_categorias_nao_mudam_de_data(self):
         sofa = self.item("sal-001")["updatedAt"]
         self.store.delete_cat("plantas")
         self.assertEqual(self.item("sal-001")["updatedAt"], sofa)
 
     def test_movidos_ganham_data_nova_para_os_outros_aparelhos(self):
-        iid = self.de_cat("plantas")[0]["id"]
-        antes = self.item(iid)["updatedAt"]
+        iid = self.of_cat("plantas")[0]["id"]
+        before = self.item(iid)["updatedAt"]
         self.store.delete_cat("plantas")
-        self.assertNotEqual(self.item(iid)["updatedAt"], antes, "quem estava editando vê o conflito")
+        self.assertNotEqual(self.item(iid)["updatedAt"], before, "quem estava editando vê o conflito")
 
     def test_sem_itens_devolve_zero(self):
         self.assertEqual(self.store.delete_cat("pets"), 0)
@@ -198,7 +198,7 @@ class Excluir(Base):
         self.assertEqual(self.store.data["rev"], rev)
 
 
-class Efeitos(Base):
+class Effects(Base):
     def test_public_traz_o_nome_novo(self):
         self.store.update_cat("moveis", {"name": "Mobília"})
         self.assertIn({"id": "moveis", "name": "Mobília", "cor": "coral"}, self.store.public()["cats"])
@@ -207,19 +207,19 @@ class Efeitos(Base):
         self.assertEqual(self.store.public()["cats"], S.default_cats())
 
     def test_planilha_categoria_excluida_vira_outros(self):
-        iid = self.de_cat("plantas")[0]["id"]
+        iid = self.of_cat("plantas")[0]["id"]
         self.store.delete_cat("plantas")
-        self.assertEqual(self.planilha()[self.store.tag(self.item(iid))][7], "Outros")
+        self.assertEqual(self.spreadsheet()[self.store.tag(self.item(iid))][7], "Outros")
 
     def test_planilha_categoria_desconhecida_usa_o_nome_de_outros(self):
         self.store.update_cat("outros", {"name": "Diversos"})
         self.item("sal-001")["cat"] = "sumiu"
-        self.assertEqual(self.planilha()["SAL-001"][7], "Diversos")
+        self.assertEqual(self.spreadsheet()["SAL-001"][7], "Diversos")
 
     def test_planilha_categoria_criada_pela_casa(self):
         self.store.create_cat({"name": "Oficina"})
         self.store.update_item("lav-005", {"cat": "oficina"}, None)
-        self.assertEqual(self.planilha()["LAV-005"][7], "Oficina")
+        self.assertEqual(self.spreadsheet()["LAV-005"][7], "Oficina")
 
     def test_ia_recebe_o_nome_novo(self):
         self.store.update_cat("moveis", {"name": "Mobília"})
@@ -233,8 +233,8 @@ class Efeitos(Base):
 
     def test_ia_recebe_as_categorias_na_ordem_da_casa(self):
         self.store.create_cat({"name": "Oficina"})
-        linha = next(ln for ln in S.ai_prompt("single", None, "").splitlines() if ln.startswith('- "cat"'))
-        self.assertEqual(linha, '- "cat": uma destas chaves: ' + ", ".join(f"{c['id']} ({c['name']})" for c in self.store.cats()) + ".")
+        row = next(ln for ln in S.ai_prompt("single", None, "").splitlines() if ln.startswith('- "cat"'))
+        self.assertEqual(row, '- "cat": uma destas chaves: ' + ", ".join(f"{c['id']} ({c['name']})" for c in self.store.cats()) + ".")
 
     def test_resposta_da_ia_com_categoria_excluida_vai_para_outros(self):
         self.store.delete_cat("plantas")
@@ -247,11 +247,11 @@ class Efeitos(Base):
                 self.out = obj
         self.store.update_cat("moveis", {"name": "Mobília"})
         h = H()
-        S.r_integracao_itens(h, {})
+        S.r_integration_items(h, {})
         self.assertEqual(h.out["categorias"]["moveis"], "Mobília")
 
 
-class EletronicosFicaSempre(UnitBase):
+class ElectronicsAlwaysStays(UnitBase):
     """Eletrônicos é a categoria das novidades: sempre existe, com o mesmo nome."""
 
     def test_lista_guardada_sem_eletronicos_ganha_de_volta(self):
@@ -261,26 +261,26 @@ class EletronicosFicaSempre(UnitBase):
     def test_nao_renomeia_nem_exclui(self):
         # Utilidades e Veículos também são fixas (os Recursos)
         self.store.data["cats"] = S.default_cats() + ([] if any(c["id"] == "veiculos" for c in S.default_cats()) else [{"id": "veiculos", "name": "Veículos"}])
-        for cid, nome in (("eletronicos", "Eletrônicos"), ("utilidades", "Utilidades"), ("veiculos", "Veículos")):
+        for cid, name in (("eletronicos", "Eletrônicos"), ("utilidades", "Utilidades"), ("veiculos", "Veículos")):
             for f, args, msg in ((self.store.update_cat, (cid, {"name": "Aparelhos"}), "renomear"), (self.store.delete_cat, (cid,), "apagar")):
                 with self.assertRaises(S.ApiError) as e:
                     f(*args)
-                self.assertEqual((e.exception.status, e.exception.msg), (400, f"{nome} é uma categoria fixa das novidades e dos recursos. Não dá para {msg}."))
-            self.assertEqual(self.store.cat_map()[cid], nome)
+                self.assertEqual((e.exception.status, e.exception.msg), (400, f"{name} é uma categoria fixa das novidades e dos recursos. Não dá para {msg}."))
+            self.assertEqual(self.store.cat_map()[cid], name)
 
 
 if __name__ == "__main__":
     unittest.main()
 
 
-class Cores(Base):
+class Colors(Base):
     """Cada categoria tem uma cor da paleta da família."""
 
     def test_padrao_na_ordem_da_paleta_e_outros_em_grafite(self):
         cs = S.default_cats()
-        self.assertEqual([c["cor"] for c in cs[:11]], list(S.CORES[:-1]))
+        self.assertEqual([c["cor"] for c in cs[:11]], list(S.COLORS[:-1]))
         self.assertEqual([c["cor"] for c in cs[11:]], ["vermelho", "coral", "laranja", "grafite"], "acabadas, a paleta recomeça; Outros é Grafite")
-        self.assertEqual({c["cor"] for c in self.store.cons_cats()} - set(S.CORES), set())
+        self.assertEqual({c["cor"] for c in self.store.cons_cats()} - set(S.COLORS), set())
 
     def test_a_guardada_fica_e_a_sem_cor_ganha_a_primeira_livre(self):
         cs = S.clean_cats([{"id": "a", "name": "A", "cor": "rosa"}, {"id": "b", "name": "B"}, {"id": "c", "name": "C", "cor": "roxo"}])
@@ -289,10 +289,10 @@ class Cores(Base):
     def test_a_cor_de_cada_uma_para_o_relatorio(self):
         """O PADROES.md ("Categorias com cor"): o PDF do relatório pinta a barra de cada categoria na cor dela."""
         self.store.update_cat("eletronicos", {"cor": "rosa"})
-        cores = self.store.cat_cores()
-        self.assertEqual(cores["eletronicos"], "#ff77a9")
-        self.assertEqual(set(cores), {c["id"] for c in self.store.cats()})
-        self.assertEqual(set(S.CORES_HEX), set(S.CORES), "uma cor para cada uma da paleta")
+        colors = self.store.cat_colors()
+        self.assertEqual(colors["eletronicos"], "#ff77a9")
+        self.assertEqual(set(colors), {c["id"] for c in self.store.cats()})
+        self.assertEqual(set(S.HEX_COLORS), set(S.COLORS), "uma cor para cada uma da paleta")
 
     def test_criar_e_mudar_so_a_cor(self):
         c = self.store.create_cat({"name": "Ferramentas", "cor": "turquesa"})

@@ -6,14 +6,14 @@ import time
 
 from e2e_lib import OVERFLOW, AppServer, FakeHA, main
 
-PALETA = ["vermelho", "coral", "laranja", "ouro", "verde", "menta", "turquesa", "azul", "indigo", "lilas", "rosa", "grafite"]
-DIAS = ["ouro", "verde", "menta", "turquesa", "azul", "indigo", "lilas", "rosa", "vermelho", "coral", "laranja"]  # de 3 a 13 de novembro de 2026
+PALETTE = ["vermelho", "coral", "laranja", "ouro", "verde", "menta", "turquesa", "azul", "indigo", "lilas", "rosa", "grafite"]
+DAYS = ["ouro", "verde", "menta", "turquesa", "azul", "indigo", "lilas", "rosa", "vermelho", "coral", "laranja"]  # de 3 a 13 de novembro de 2026
 ACC = "document.documentElement.dataset.accent || 'ouro'"  # o Ouro é o padrão (sem data-accent)
 CHECKED = "document.querySelector('[data-input=accent]:checked').value"
 
 SENSOR = "sensor.inventaria_ia_hoje"
 RECALL = "binary_sensor.inventaria_recall"
-GARANTIAS = "sensor.inventaria_garantias_30_dias"
+WARRANTIES = "sensor.inventaria_garantias_30_dias"
 
 
 async def tab(pg, k):
@@ -37,15 +37,15 @@ async def body(r, p):
     await pg.wait_for_selector('#p-ai .status.ok', timeout=10000)
     r.eq((await pg.text_content("#p-ai .status")).strip(), "Pronta para ler fotos", "a IA do Home Assistant está pronta")
     # O que depende de Usar IA (o estado, o Verificar de novo e as IAs) fica num quadro recuado, logo abaixo dela
-    caixa = await pg.evaluate("""(() => { const b = document.querySelector('#p-ai .sub-box'), sw = document.querySelector('#p-ai [data-input=ai-on]').closest('li');
+    box_area = await pg.evaluate("""(() => { const b = document.querySelector('#p-ai .sub-box'), sw = document.querySelector('#p-ai [data-input=ai-on]').closest('li');
       return b && [!!b.querySelector('.status'), !!b.querySelector('[data-act=ai-refresh]'), !!b.querySelector('[data-input=ai-entity]'), !!b.querySelector('[data-input=ai-search]'),
         Math.round(b.getBoundingClientRect().left - sw.getBoundingClientRect().left) > 10, b.getBoundingClientRect().top >= sw.getBoundingClientRect().bottom - 1]; })()""")
-    r.eq(caixa, [True, True, True, True, True, True], "Usar IA: o estado, o Verificar de novo e as IAs num quadro recuado embaixo dela")
+    r.eq(box_area, [True, True, True, True, True, True], "Usar IA: o estado, o Verificar de novo e as IAs num quadro recuado embaixo dela")
     # A IA de cada uso, como nos outros apps: Para conversar, Para ler fotos e PDFs e Para pesquisar na internet
     r.eq((await pg.text_content("#p-ai h2")).strip(), "IA", "o cartão se chama só IA")
     # O nome em cima e a caixa embaixo (o e2e_ai_fields confere o lugar e a largura)
-    titulos = await pg.evaluate("[...document.querySelectorAll('#p-ai .ia-campos .field > label')].map(b => b.textContent.trim())")
-    r.eq(titulos, ["Para conversar", "Para ler fotos e PDFs", "Para pesquisar na internet"], "as três IAs, na ordem da família")
+    title_list = await pg.evaluate("[...document.querySelectorAll('#p-ai .ia-campos .field > label')].map(b => b.textContent.trim())")
+    r.eq(title_list, ["Para conversar", "Para ler fotos e PDFs", "Para pesquisar na internet"], "as três IAs, na ordem da família")
     opts = await pg.evaluate("[...document.querySelectorAll('[data-input=ai-chat] option')].map(o => o.textContent)")
     r.eq(opts, ["Padrão do Home Assistant", "Google AI Task", "IA só de texto"], "Para conversar: as tarefas de IA")
     await pg.select_option('[data-input="ai-chat"]', "ai_task.texto_apenas")
@@ -88,11 +88,11 @@ async def body(r, p):
     r.api("POST", "api/ai/identify", {"file": photo, "mode": "single"})
     await r.open(pg, "#/config/integracoes", ".more-tabs")
     await pg.wait_for_selector(".uso-tiles", timeout=10000)
-    hoje = await pg.text_content(".uso-tiles .uso-tile .v")
-    r.eq(hoje.strip(), "1", "Uso da IA: 1 pedido hoje")
+    today = await pg.text_content(".uso-tiles .uso-tile .v")
+    r.eq(today.strip(), "1", "Uso da IA: 1 pedido hoje")
     await pg.click(".uso-ult summary")
-    ult = await pg.text_content(".uso-ult li")
-    r.check("Digitalizar com IA" in ult and "Google AI Task" in ult, f"último pedido, com a IA usada ({' '.join(ult.split())[:60]})")
+    last = await pg.text_content(".uso-ult li")
+    r.check("Digitalizar com IA" in last and "Google AI Task" in last, f"último pedido, com a IA usada ({' '.join(last.split())[:60]})")
     r.check("Google AI Studio" in " ".join(await pg.locator("#p-usage .uso-nota").all_text_contents()), "link do consumo exato do Gemini")
     await pg.locator(".uso-bar").first.click()
     cap = await pg.text_content(".uso-cap")
@@ -119,14 +119,14 @@ async def body(r, p):
     r.check(rc is not None and rc["state"] == "off" and rc["attributes"]["quantidade"] == 0, f"binary_sensor.inventaria_recall criado, desligado sem recall ({rc and rc['state']})")
     r.check("binary_sensor.inventaria_recall" in await pg.text_content("#p-sensors"), "o cartão diz o sensor do recall")
     # Como no ResolvIA, cada sensor numa linha, no quadro embaixo de Criar sensores
-    linhas = await pg.locator("#p-sensors li.sub .sub-box.sensor-list .sensor-row code").all_inner_texts()
-    r.eq(linhas, ["sensor.inventaria_ia_hoje", "binary_sensor.inventaria_recall", GARANTIAS], "os sensores no quadro embaixo da chave")
+    rows = await pg.locator("#p-sensors li.sub .sub-box.sensor-list .sensor-row code").all_inner_texts()
+    r.eq(rows, ["sensor.inventaria_ia_hoje", "binary_sensor.inventaria_recall", WARRANTIES], "os sensores no quadro embaixo da chave")
     # O das garantias, com o Controlar garantia (uma casa de antes, sem a chave gravada, fica ligada)
     for _ in range(30):
-        if ha.state(GARANTIAS):
+        if ha.state(WARRANTIES):
             break
         time.sleep(0.2)
-    g = ha.state(GARANTIAS)
+    g = ha.state(WARRANTIES)
     r.check(g is not None and str(g["state"]) == "0" and g["attributes"]["unit_of_measurement"] == "garantias", f"o das garantias criado ({g and g['state']})")
     # Sem o texto de cima; a frase da chave diz para que servem, e o do uso fala em pedidos e limite
     r.eq([await pg.locator("#p-sensors > .lead").count(), " ".join((await pg.text_content("#p-sensors .ot > span")).split())],
@@ -135,10 +135,10 @@ async def body(r, p):
     await pg.click('label.switch:has([data-input="sensors-on"])')
     await pg.locator(".toast", has_text="Sensores desligados").wait_for(timeout=8000)
     for _ in range(30):  # espera os três saírem (o do recall pode sair um pouco depois)
-        if ha.state(SENSOR) is None and ha.state(RECALL) is None and ha.state(GARANTIAS) is None:
+        if ha.state(SENSOR) is None and ha.state(RECALL) is None and ha.state(WARRANTIES) is None:
             break
         time.sleep(0.2)
-    r.check(ha.state(SENSOR) is None and ha.state(RECALL) is None and ha.state(GARANTIAS) is None, "desligar tira os sensores do Home Assistant")
+    r.check(ha.state(SENSOR) is None and ha.state(RECALL) is None and ha.state(WARRANTIES) is None, "desligar tira os sensores do Home Assistant")
 
     # Usar IA desligada: some o que usa IA, e o Falar junto
     await pg.click('label.switch:has([data-input="ai-on"])')
@@ -166,9 +166,9 @@ async def body(r, p):
     await pg.click('[data-act="voice-refresh"]')
     await pg.wait_for_function("() => (e => e && e.textContent.includes('Sem fala para texto'))(document.querySelector('[data-slot=voice-panel] .status'))", timeout=10000)
     r.check("Assistentes de voz" in await pg.text_content('[data-slot="voice-panel"]'), "sem fala para texto: diz onde configurar")
-    passos = await pg.evaluate("[...document.querySelectorAll('#p-voice .steps-box .steps li')].map(l => l.textContent)")
-    r.check((await pg.text_content("#p-voice .steps-box > b")) == "Como configurar" and len(passos) == 3 and passos[0] == "Com o Home Assistant Cloud, a fala para texto já vem pronta."
-            and await pg.evaluate("[...document.querySelectorAll('#p-voice .steps-box a.site')].map((a) => [a.textContent, a.getAttribute('href'), a.target, a.rel]).join()") == "Home Assistant Cloud,https://www.nabucasa.com/,_blank,noopener noreferrer", f"e o Como configurar dos outros apps ({passos})")
+    steps = await pg.evaluate("[...document.querySelectorAll('#p-voice .steps-box .steps li')].map(l => l.textContent)")
+    r.check((await pg.text_content("#p-voice .steps-box > b")) == "Como configurar" and len(steps) == 3 and steps[0] == "Com o Home Assistant Cloud, a fala para texto já vem pronta."
+            and await pg.evaluate("[...document.querySelectorAll('#p-voice .steps-box a.site')].map((a) => [a.textContent, a.getAttribute('href'), a.target, a.rel]).join()") == "Home Assistant Cloud,https://www.nabucasa.com/,_blank,noopener noreferrer", f"e o Como configurar dos outros apps ({steps})")
     await r.open(pg, "#/", ".tag")
     r.eq(await pg.locator(".mic-top").count(), 0, "e o microfone sai do alto")
     await ctx.close()
@@ -176,17 +176,17 @@ async def body(r, p):
     # -- Aparência (o padrão da família): o tema vale neste aparelho; a cor do app, para a casa toda (gravada no servidor); a paleta da família, 12
     # cores; a Cor do dia vem ligada e é a mesma em todos os apps (as 11 sem o Grafite, pelo número do dia). Numa casa nova (outro servidor), para
     # começar sem cor escolhida.
-    principal = (r.app, r.base)
-    casas = []
+    primary = (r.app, r.base)
+    homes = []
 
-    def casa_nova():
+    def new_home():
         c = AppServer(mock_ai=True)
-        casas.append(c)
+        homes.append(c)
         r.app, r.base = c, c.base
         return c
 
     try:
-        casa_nova()
+        new_home()
         ctx, pg = await r.page(b, "cel", "light", accent=None)
         await ctx.clock.install(time=datetime.datetime(2026, 11, 3, 23, 59, 30))  # hora local
         await r.open(pg, "#/config/aparencia", ".more-tabs")
@@ -220,7 +220,7 @@ async def body(r, p):
         await pg.click('[data-act="theme"][data-theme="dark"]')
         r.eq(await pg.evaluate("document.documentElement.dataset.theme"), "dark", "tema Escuro")
         r.eq(await pg.get_attribute('[data-act="theme"][data-theme="dark"]', "aria-pressed"), "true", "o botão fica marcado")
-        r.eq(await pg.evaluate("[...document.querySelectorAll('.sw')].map(s => s.dataset.accent)"), PALETA, "as 12 cores da família, na ordem")
+        r.eq(await pg.evaluate("[...document.querySelectorAll('.sw')].map(s => s.dataset.accent)"), PALETTE, "as 12 cores da família, na ordem")
         r.eq(await pg.evaluate("[...document.querySelectorAll('.sw span')].map(s => s.textContent)"),
              ["Vermelho", "Coral", "Laranja", "Ouro", "Verde", "Menta", "Turquesa", "Azul", "Índigo", "Lilás", "Rosa", "Grafite"], "com os nomes da família")
         fills = await pg.evaluate("[...document.querySelectorAll('.sw')].map(s => getComputedStyle(s).getPropertyValue('--a').trim().toLowerCase())")
@@ -264,7 +264,7 @@ async def body(r, p):
 
         # primeira vez numa casa sem cor: vale a escolhida neste aparelho, que passa para a casa; uma cor de antes da paleta
         # vira a mais próxima (Kraft: Coral)
-        casa_nova()
+        new_home()
         ctx, pg = await r.page(b, "cel", "dark", accent=None, init="try{if(!sessionStorage.getItem('x')){sessionStorage.setItem('x',1);localStorage.setItem('inv:accent', JSON.stringify('kraft'));localStorage.setItem('inv:accentDaily', 'false')}}catch(e){}")
         await r.open(pg, "#/", ".tag")
         await pg.wait_for_timeout(500)
@@ -273,7 +273,7 @@ async def body(r, p):
         r.eq([st["accent"], st["accent_daily"]], ["coral", False], "e passa para a casa toda, na primeira vez")
         await ctx.close()
         # quem tinha escolhido uma cor antes da Cor do dia passa a ter a Cor do dia; depois da última cor, a primeira
-        casa_nova()
+        new_home()
         ctx, pg = await r.page(b, "cel", "dark", accent=None, init="try{if(!localStorage.getItem('inv:accent'))localStorage.setItem('inv:accent', JSON.stringify('coral'))}catch(e){}")
         await ctx.clock.install(time=datetime.datetime(2026, 11, 13, 23, 59, 0))
         await r.open(pg, "#/", ".tag")
@@ -295,17 +295,17 @@ async def body(r, p):
             await pg.goto("about:blank")
             await pg.goto(r.base + "#/")
             got.append(await pg.evaluate(ACC))
-        r.eq(got, DIAS + ["ouro"], "antes do app.js: a mesma cor do dia, de 3 a 14 de novembro")
-        for guardada, vale in (("azul", "azul"), ("kraft", "coral"), ("amarelo", "ouro"), ("cinza", "grafite")):
-            await pg.evaluate(f"localStorage.setItem('inv:accent', JSON.stringify('{guardada}')); localStorage.setItem('inv:accentDaily', 'false')")
+        r.eq(got, DAYS + ["ouro"], "antes do app.js: a mesma cor do dia, de 3 a 14 de novembro")
+        for stored, is_valid in (("azul", "azul"), ("kraft", "coral"), ("amarelo", "ouro"), ("cinza", "grafite")):
+            await pg.evaluate(f"localStorage.setItem('inv:accent', JSON.stringify('{stored}')); localStorage.setItem('inv:accentDaily', 'false')")
             await pg.reload()
-            r.eq(await pg.evaluate(ACC), vale, f"desligada, a cor guardada ({guardada}: {vale})")
+            r.eq(await pg.evaluate(ACC), is_valid, f"desligada, a cor guardada ({stored}: {is_valid})")
         await ctx.close()
 
         # cada cor, clara e escura, no Início
         for scheme in ("light", "dark"):
             ctx, pg = await r.page(b, "cel", scheme, accent=None)
-            for a in PALETA:
+            for a in PALETTE:
                 r.api("PUT", "api/settings", {"accent": a, "accent_daily": False})
                 await r.open(pg, "#/", ".tag")
                 await pg.wait_for_timeout(200)
@@ -313,8 +313,8 @@ async def body(r, p):
             r.eq(await pg.evaluate(ACC), "grafite", f"{scheme}: a cor da casa vale ao abrir")
             await ctx.close()
     finally:
-        r.app, r.base = principal
-        for c in casas:
+        r.app, r.base = primary
+        for c in homes:
             c.stop()
 
     # -- Opções: zonas; Categorias: tela própria, no menu Mais
@@ -332,8 +332,8 @@ async def body(r, p):
     r.eq((await pg.text_content(".page-title")).strip(), "Categorias", "Categorias numa tela própria")
     r.eq(" ".join((await pg.text_content("#p-cats h2")).split()), "Categorias de itens 15", "1.82.1: o cartão das categorias da casa diz de quê; 1.100.0: com quantas (15 de início)")
     r.eq(await pg.locator("#p-cats .catrow[data-act=cat-open]").count(), 15, "1.100.0: uma linha por categoria, como no OdisseIA")
-    cores = await pg.evaluate("[...document.querySelectorAll('#p-cats .catrow[data-act=cat-open] .cat-tile')].map(t => t.dataset.accent)")
-    r.eq(cores[:4] + cores[-1:], ["vermelho", "coral", "laranja", "ouro", "grafite"], "1.100.0: cada uma com uma cor da paleta, na ordem; Outros em Grafite")
+    colors = await pg.evaluate("[...document.querySelectorAll('#p-cats .catrow[data-act=cat-open] .cat-tile')].map(t => t.dataset.accent)")
+    r.eq(colors[:4] + colors[-1:], ["vermelho", "coral", "laranja", "ouro", "grafite"], "1.100.0: cada uma com uma cor da paleta, na ordem; Outros em Grafite")
     r.check("todos os aparelhos" not in await pg.text_content("#p-cats"), "nem que vale para todos os aparelhos")
     # Outros: muda a cor, não se apaga; Eletrônicos (a das novidades): só a cor
     await pg.click('#p-cats .catrow[data-cat="outros"]')
@@ -374,7 +374,7 @@ async def body(r, p):
     await pg.click("dialog [data-ok]")
     await pg.wait_for_timeout(600)
     r.eq(next(c["name"] for c in r.data()["cats"] if c["id"] == cat["id"]), "Ferramentas e jardim", "renomear")
-    furadeira = r.api("POST", "api/items", {"name": "Furadeira", "room": "lavanderia", "cat": cat["id"], "value": 300})["item"]
+    drill = r.api("POST", "api/items", {"name": "Furadeira", "room": "lavanderia", "cat": cat["id"], "value": 300})["item"]
     await r.open(pg, "#/categorias", "#p-cats")
     await pg.click(f'[data-act="cat-open"][data-cat="{cat["id"]}"]')
     await pg.click("dialog[open] [data-del]")
@@ -384,7 +384,7 @@ async def body(r, p):
     await pg.click('[data-r="1"]')
     await pg.locator(".toast", has_text="apagada").wait_for(timeout=5000)
     r.check(all(c["id"] != cat["id"] for c in r.data()["cats"]), "categoria apagada")
-    r.eq(next(i for i in r.data()["items"] if i["id"] == furadeira["id"])["cat"], "outros", "o item foi para Outros")
+    r.eq(next(i for i in r.data()["items"] if i["id"] == drill["id"])["cat"], "outros", "o item foi para Outros")
     # a categoria renomeada aparece no cadastro e na busca
     await pg.click('[data-act="cat-open"][data-cat="moveis"]')
     await pg.fill("#cn-name", "Mobília")

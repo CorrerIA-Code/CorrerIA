@@ -1,7 +1,7 @@
 import contextlib
 import os as _os
 from pathlib import Path
-from database_lib import guardado
+from database_lib import kept
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -26,12 +26,12 @@ def start(old=False):
     data = f"{SP}/cr-data"; shutil.rmtree(data, ignore_errors=True); os.makedirs(f"{data}/media")
     env = dict(os.environ, TZ="America/Sao_Paulo", FAKE_MEDIA_DIR=f"{data}/media")
     if old: env["FAKE_HA_OLD"] = "1"
-    with open(f"{data}/fake.log", "w") as saida:
-        procs.append(subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=saida, stderr=subprocess.STDOUT))
+    with open(f"{data}/fake.log", "w") as exit_:
+        procs.append(subprocess.Popen(["node", f"{REPO}/dev/fake-ha.mjs"], env=env, stdout=exit_, stderr=subprocess.STDOUT))
     time.sleep(0.5)
     aenv = dict(os.environ, CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media")
-    with open(f"{data}/app.log", "w") as saida:
-        procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=saida, stderr=subprocess.STDOUT))
+    with open(f"{data}/app.log", "w") as exit_:
+        procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=exit_, stderr=subprocess.STDOUT))
     time.sleep(1.0)
     return data
 def fake_log(data): return Path(f"{data}/fake.log").read_text()
@@ -138,7 +138,7 @@ async def main():
         await a.locator(".sheet .pick.list", has_text="Remédios").click()
         await a.locator(".sheet .btn.primary").click()
         await wait_for(lambda: fake_log(data).count("event created calendar.remedios") == 2, "both events created in the chosen calendar")
-        # AI: photo goes through media/cronologia/ia-temp (by shared/ai-attachments.js writeAttachments, the arq-<hex> of the family, through gerarDados; the
+        # AI: photo goes through media/cronologia/ia-temp (by shared/ai-attachments.js writeAttachments, the arq-<hex> of the family, through generate_data; the
         # fake HA fails with «attachment not found» if the file is not there)
         await a.locator(".tab.fab").click(); await A.wait_for_timeout(300)
         await a.locator("#cr-photos").set_input_files(os.path.join(FIX, "note.png"))
@@ -158,8 +158,8 @@ async def main():
         # written with fixed dates, the test broke the day after the wedding
         from datetime import date as _d, timedelta as _td
         _ics = Path(os.path.join(FIX, "cr_test.ics")).read_text(encoding="utf-8")
-        for _de, _dias in (("20261121", 60), ("20261222", 90), ("20270105", 104), ("20261020", -30)):
-            _ics = _ics.replace(_de, (_d.today() + _td(days=_dias)).strftime("%Y%m%d"))
+        for _src, _days in (("20261121", 60), ("20261222", 90), ("20270105", 104), ("20261020", -30)):
+            _ics = _ics.replace(_src, (_d.today() + _td(days=_days)).strftime("%Y%m%d"))
         _ics_path = os.path.join(SP, "cr_test_hoje.ics")
         Path(_ics_path).write_text(_ics, encoding="utf-8")
         await a.locator("#cr-ics").set_input_files(_ics_path)
@@ -186,7 +186,7 @@ async def main():
         await a.locator(".tab", has_text="Mais").click(); await A.wait_for_timeout(400)
         await open_more(a, "Calendários"); await A.wait_for_timeout(400)
         await a.locator(".cal-row", has_text="Giveaways").locator(".switch input").click(); await A.wait_for_timeout(600)  # hidden: to Ocultos
-        prefs = guardado(data)
+        prefs = kept(data)
         check(prefs["calendars"].get("calendar.giveaways", {}).get("hidden") is True, "hiding a calendar is saved")
         await B.wait_for_timeout(500)
         check(await bb.locator(".ad-chip", has_text="Primal").count() == 0, "other screen hides it too")
@@ -194,7 +194,7 @@ async def main():
         await a.locator(".sheet .tsw", has_text="Vermelho").click()
         await a.locator(".sheet input[type=text]").fill("Minha agenda")
         await a.locator(".sheet .btn.primary", has_text="Salvar").click(); await A.wait_for_timeout(600)
-        prefs = guardado(data)
+        prefs = kept(data)
         check(prefs["calendars"]["calendar.pessoal"] == {"name": "Minha agenda", "color": "vermelho"}, f"name and color saved ({prefs['calendars']['calendar.pessoal']})")
         # calendar views render
         await a.locator(".tab").nth(1).click(); await A.wait_for_timeout(500)

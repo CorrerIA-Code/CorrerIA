@@ -10,16 +10,16 @@ from tests.support import fonte_da_tela
 WWW = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "app", "www")
 
 
-def ler(nome):
-    with open(os.path.join(WWW, nome), encoding="utf-8") as f:
+def read(name):
+    with open(os.path.join(WWW, name), encoding="utf-8") as f:
         return re.sub(r"\s+", " ", f.read())
 
 
-CSS = ler("styles.css")
+CSS = read("styles.css")
 APP = re.sub(r"\s+", " ", fonte_da_tela())
 
 
-class TestCabecalhoAjusta(unittest.TestCase):
+class TestHeaderAdjusts(unittest.TestCase):
     def test_os_botoes_numa_caixa(self):
         self.assertIn('</p><div class="top-acts">', APP)
         self.assertIn(".mh-row > .top-acts { display: contents; }", CSS)

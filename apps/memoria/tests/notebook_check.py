@@ -46,7 +46,7 @@ NB = "(el, v) => { el.api.notebookState(); Object.assign(el.api.nb, v); el.api.e
 STATUS = "(el, v) => { el.api.notebookState(); el.api.nb.blocos[v.id] = v.st; el.api.emitNotebook(); }"
 
 
-def abrir(a, bid):
+def open_(a, bid):
     a.evaluate("(el, id) => { el._closeSheet(); el._openBlockSheet(el._block(id)); }", bid)
     a.locator(".sheet .block-opts").wait_for()
 
@@ -71,10 +71,10 @@ with sync_playwright() as p:
         a.locator(".page-title").first.wait_for()
         pg.wait_for_timeout(400)
         bid = a.evaluate("(el) => el._data.blocks.find((b) => !b.archived).id")
-        nome = a.evaluate("(el, id) => el._block(id).name", bid)
+        name = a.evaluate("(el, id) => el._block(id).name", bid)
 
         # ---- desligado: o CorrerIA desligado e nada conectado; só conectado lá, sem o CorrerIA aqui, também não
-        abrir(a, bid)
+        open_(a, bid)
         check(a.locator(".sheet .nb-row").count() == 0 and "Gemini" not in a.locator(".sheet").inner_text(), f"{tag}: sem o CorrerIA nem o notebook, nada do Gemini Notebook")
         a.evaluate(NB, {"conectado": True})
         pg.wait_for_timeout(100)
@@ -90,7 +90,7 @@ with sync_playwright() as p:
         check(a.locator(".sheet .nb-row").count() == 0, f"{tag}: o Novo bloco não tem o Gemini Notebook")
 
         # ---- conectado: a opção Gemini Notebook, uma chave desligada como a do Arquivar, sem botão; desligada, sem o Mandar de novo
-        abrir(a, bid)
+        open_(a, bid)
         row = a.locator(".sheet .nb-row")
         check(row.count() == 1, f"{tag}: conectado: a linha do Gemini Notebook nas Opções")
         nb = a.locator('.sheet input[aria-label="Gemini Notebook"]')
@@ -98,38 +98,38 @@ with sync_playwright() as p:
         sw = a.locator('.sheet input[aria-label="Mandar de novo quando mudar"]')
         check(sw.count() == 0, f"{tag}: desligada: sem o «Mandar de novo quando mudar»")
         check(status(a) == "", f"{tag}: nunca mandado: sem status")
-        LUGAR = "(e) => { const r = e.closest('.switch').getBoundingClientRect(); return [Math.round(r.right), Math.round(r.width), Math.round(r.height)]; }"
+        PLACE = "(e) => { const r = e.closest('.switch').getBoundingClientRect(); return [Math.round(r.right), Math.round(r.width), Math.round(r.height)]; }"
         pg.wait_for_timeout(400)  # a janela termina de abrir
-        g_arq, g_nb = a.locator('.sheet input[aria-label="Arquivar"]').evaluate(LUGAR), nb.evaluate(LUGAR)
-        check(g_arq == g_nb, f"{tag}: a chave no lugar e no tamanho da do Arquivar ({g_arq}, {g_nb})")
-        dica = " ".join(a.locator(".sheet .block-opts").inner_text().split())
+        g_file, g_nb = a.locator('.sheet input[aria-label="Arquivar"]').evaluate(PLACE), nb.evaluate(PLACE)
+        check(g_file == g_nb, f"{tag}: a chave no lugar e no tamanho da do Arquivar ({g_file}, {g_nb})")
+        hint = " ".join(a.locator(".sheet .block-opts").inner_text().split())
         # sem a frase dos servidores do Google
-        check("servidores do Google" not in dica and "Guarda o texto das folhas deste bloco no seu notebook do Google." in dica, f"{tag}: sem a frase dos servidores do Google ({dica!r})")
+        check("servidores do Google" not in hint and "Guarda o texto das folhas deste bloco no seu notebook do Google." in hint, f"{tag}: sem a frase dos servidores do Google ({hint!r})")
         # ligada: aparece o «Mandar de novo quando mudar», desligado, com a frase revista; ainda não vai (vale ao Salvar)
         nb.evaluate("(e) => e.click()")
         pg.wait_for_timeout(150)
         check(sw.count() == 1 and not sw.is_checked(), f"{tag}: ligada: o «Mandar de novo quando mudar», desligado de início")
         # Recuado embaixo do Gemini Notebook, sem a linha entre os dois
-        filha = a.locator(".sheet .nb-row + .row.sub-row")
-        x_pai = a.locator(".sheet .nb-row .label").evaluate("(e) => Math.round(e.getBoundingClientRect().left)")
-        x_filha = filha.locator(".label").evaluate("(e) => Math.round(e.getBoundingClientRect().left)")
-        check(filha.count() == 1 and x_filha > x_pai, f"{tag}: o «Mandar de novo quando mudar» recuado embaixo do Gemini Notebook ({x_pai} → {x_filha})")
-        linha = filha.evaluate("(e) => parseFloat(getComputedStyle(e).borderTopWidth)")
-        check(linha == 0, f"{tag}: sem a linha entre o Gemini Notebook e o «Mandar de novo» ({linha})")
-        chaves = [a.locator(f'.sheet input[aria-label="{n}"]').evaluate("(e) => Math.round(e.closest('.switch').getBoundingClientRect().right)") for n in ("Gemini Notebook", "Mandar de novo quando mudar")]
-        check(chaves[0] == chaves[1], f"{tag}: as duas chaves alinhadas à direita ({chaves})")
-        dica = " ".join(a.locator(".sheet .block-opts").inner_text().split())
-        check("Toda semana, se o bloco mudou, manda o texto de novo. Cada envio entra no notebook como uma cópia nova; as antigas ficam lá até você apagar." in dica and "Quando deixar" not in dica, f"{tag}: a frase revista do Mandar de novo ({dica!r})")
+        child = a.locator(".sheet .nb-row + .row.sub-row")
+        x_parent = a.locator(".sheet .nb-row .label").evaluate("(e) => Math.round(e.getBoundingClientRect().left)")
+        x_child = child.locator(".label").evaluate("(e) => Math.round(e.getBoundingClientRect().left)")
+        check(child.count() == 1 and x_child > x_parent, f"{tag}: o «Mandar de novo quando mudar» recuado embaixo do Gemini Notebook ({x_parent} → {x_child})")
+        line = child.evaluate("(e) => parseFloat(getComputedStyle(e).borderTopWidth)")
+        check(line == 0, f"{tag}: sem a linha entre o Gemini Notebook e o «Mandar de novo» ({line})")
+        keys = [a.locator(f'.sheet input[aria-label="{n}"]').evaluate("(e) => Math.round(e.closest('.switch').getBoundingClientRect().right)") for n in ("Gemini Notebook", "Mandar de novo quando mudar")]
+        check(keys[0] == keys[1], f"{tag}: as duas chaves alinhadas à direita ({keys})")
+        hint = " ".join(a.locator(".sheet .block-opts").inner_text().split())
+        check("Toda semana, se o bloco mudou, manda o texto de novo. Cada envio entra no notebook como uma cópia nova; as antigas ficam lá até você apagar." in hint and "Quando deixar" not in hint, f"{tag}: a frase revista do Mandar de novo ({hint!r})")
         check(a.evaluate("(el, id) => (el.api.nb.blocos[id] || {}).estado || ''", bid) == "", f"{tag}: ligada, ainda não vai (vale ao Salvar)")
         check(a.evaluate(OVER) == [], f"{tag}: nada passa da tela nem da janela ({a.evaluate(OVER)})")
 
         # ---- Salvar: vai ao notebook (na fila, com o aviso), e a chave fica no bloco
         a.locator(".sheet .sheet-actions button", has_text="Salvar").click()
         pg.wait_for_timeout(400)
-        check(a.evaluate("(el, id) => el.api.data.blocks.find((b) => b.id === id).nb", bid) is True, f"{tag}: nb salvo no bloco {nome}")
+        check(a.evaluate("(el, id) => el.api.data.blocks.find((b) => b.id === id).nb", bid) is True, f"{tag}: nb salvo no bloco {name}")
         check(a.evaluate("(el, id) => (el.api.nb.blocos[id] || {}).estado", bid) == "fila", f"{tag}: o pedido chegou ao servidor")
         check("Na fila do CorrerIA" in a.locator(".toast").inner_text(), f"{tag}: o aviso da fila")
-        abrir(a, bid)
+        open_(a, bid)
         check(a.locator('.sheet input[aria-label="Gemini Notebook"]').is_checked() and status(a) == "Na fila do CorrerIA", f"{tag}: aberto de novo, ligada, «Na fila do CorrerIA» ({status(a)})")
         # ---- o CorrerIA diz como foi
         a.evaluate(STATUS, {"id": bid, "st": {"estado": "enviado", "texto": "Enviado ao Gemini Notebook em 13/12"}})
@@ -144,8 +144,8 @@ with sync_playwright() as p:
         a.evaluate(STATUS, {"id": bid, "st": {"estado": "erro", "texto": "Não foi enviado: O notebook chegou ao limite de fontes."}})
         pg.wait_for_timeout(100)
         check(status(a) == "Não foi enviado: O notebook chegou ao limite de fontes." and "bad" in a.locator(".sheet .nb-status").get_attribute("class"), f"{tag}: o motivo do erro em palavras simples, vermelho")
-        cor = a.locator(".sheet .nb-status").evaluate("(e) => getComputedStyle(e).color")
-        check(cor != a.locator(".sheet .nb-row .label").evaluate("(e) => getComputedStyle(e).color"), f"{tag}: o erro em outra cor ({cor})")
+        color = a.locator(".sheet .nb-status").evaluate("(e) => getComputedStyle(e).color")
+        check(color != a.locator(".sheet .nb-row .label").evaluate("(e) => getComputedStyle(e).color"), f"{tag}: o erro em outra cor ({color})")
         a.evaluate(STATUS, {"id": bid, "st": {"estado": "repetido", "texto": "Já estava igual lá"}})
         pg.wait_for_timeout(100)
         check(status(a) == "Já estava igual lá", f"{tag}: «Já estava igual lá»")
@@ -158,29 +158,29 @@ with sync_playwright() as p:
         check(sw.is_checked(), f"{tag}: a chave liga")
         a.locator(".sheet .sheet-actions button", has_text="Salvar").click()
         pg.wait_for_timeout(300)
-        check(a.evaluate("(el, id) => el.api.data.blocks.find((b) => b.id === id).nb_auto", bid) is True, f"{tag}: nb_auto salvo no bloco {nome}")
-        abrir(a, bid)
+        check(a.evaluate("(el, id) => el.api.data.blocks.find((b) => b.id === id).nb_auto", bid) is True, f"{tag}: nb_auto salvo no bloco {name}")
+        open_(a, bid)
         check(a.locator('.sheet input[aria-label="Mandar de novo quando mudar"]').is_checked(), f"{tag}: aberto de novo, a chave ligada")
         # ---- desligada: somem o status e o «Mandar de novo»; salva, nada mais vai (o que já foi fica lá)
-        antes = a.evaluate("(el) => JSON.stringify(el.api.nb.blocos)")
+        before = a.evaluate("(el) => JSON.stringify(el.api.nb.blocos)")
         a.locator('.sheet input[aria-label="Gemini Notebook"]').evaluate("(e) => e.click()")
         pg.wait_for_timeout(150)
         check(sw.count() == 0 and status(a) == "", f"{tag}: desligada: somem o «Mandar de novo» e o status")
         a.locator(".sheet .sheet-actions button", has_text="Salvar").click()
         pg.wait_for_timeout(300)
         check(a.evaluate("(el, id) => ['nb', 'nb_auto'].filter((k) => k in el.api.data.blocks.find((b) => b.id === id))", bid) == [], f"{tag}: desligada, saem o nb e o nb_auto do bloco")
-        check(a.evaluate("(el) => JSON.stringify(el.api.nb.blocos)") == antes, f"{tag}: desligada, nada mais vai")
-        abrir(a, bid)
+        check(a.evaluate("(el) => JSON.stringify(el.api.nb.blocos)") == before, f"{tag}: desligada, nada mais vai")
+        open_(a, bid)
         check(not a.locator('.sheet input[aria-label="Gemini Notebook"]').is_checked(), f"{tag}: aberto de novo, desligada")
 
         # ---- desconectado com a janela aberta: some
-        abrir(a, bid)
+        open_(a, bid)
         check(a.locator(".sheet .nb-row").count() == 1, f"{tag}: ainda conectado")
         a.evaluate(NB, {"conectado": False})
         pg.wait_for_timeout(150)
         check(a.locator(".sheet .nb-row").count() == 0, f"{tag}: desconectado lá: some da janela aberta")
         # e mandar sem estar conectado dá o aviso (a tela velha)
-        a.evaluate("(el, id) => el._nbMandar(id)", bid)
+        a.evaluate("(el, id) => el._nbSend(id)", bid)
         pg.wait_for_timeout(200)
         check("Não consegui mandar: O Gemini Notebook não está conectado no CorrerIA." in a.locator(".toast").inner_text(), f"{tag}: sem conexão, o aviso em palavras simples")
 

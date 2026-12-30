@@ -10,9 +10,9 @@ from shared import safe_files
 import contextlib
 
 
-class Historico:
+class History:
     def snapshot_if_due(self, force=False, reason="auto"):
-        if self.ruim or not store.BANCO.existe("inventario"):  # o que não abre não vira versão
+        if self.bad or not store.DATABASE.exists("inventario"):  # o que não abre não vira versão
             return
         now = time.time()
         if not force and now - self.last_snapshot < settings.HISTORY_EVERY:
@@ -21,17 +21,17 @@ class Historico:
         if force and now - self.last_snapshot < 5 and self.snap_rev is not None and self.snap_rev == self.data.get("rev"):
             return
         try:
-            texto = store.BANCO.texto("inventario")  # em JSON, como as versões de sempre
+            text = store.DATABASE.text("inventario")  # em JSON, como as versões de sempre
         except ValueError:  # o que não abre não vira versão
             return
-        name = store.nome_da_versao()
+        name = store.version_name()
         tmp = os.path.join(settings.HISTORY_DIR, f".{name}.tmp")
         try:
             with open(tmp, "w", encoding="utf-8") as f:  # grava e só depois dá o nome: desligar no meio não deixa uma versão cortada
-                f.write(texto)
+                f.write(text)
             os.replace(tmp, os.path.join(settings.HISTORY_DIR, name))
         except OSError:  # o disco cheio: a cópia pela metade não fica
-            safe_files.apagar(tmp)
+            safe_files.delete(tmp)
             raise
         self.last_snapshot = now
         self.snap_rev = self.data.get("rev")  # fora do save, o rev da memória é o do arquivo (o save sobe e grava junto)
@@ -46,10 +46,10 @@ class Historico:
         # a de antes de importar
         path = os.path.join(settings.HISTORY_DIR, settings.HISTORY_REASONS)
         reasons = files.read_json_ok(path, {}) or {}
-        todas = self.history_list(details=False)
-        for antes in (False, True):
-            grupo = [s for s in todas if (reasons.get(s["name"], "auto") != "auto") == antes]
-            for old in grupo[settings.HISTORY_KEEP:]:
+        every_one = self.history_list(details=False)
+        for before in (False, True):
+            group = [s for s in every_one if (reasons.get(s["name"], "auto") != "auto") == before]
+            for old in group[settings.HISTORY_KEEP:]:
                 with contextlib.suppress(OSError):
                     os.unlink(os.path.join(settings.HISTORY_DIR, old["name"]))
         keep = {k: v for k, v in reasons.items() if os.path.exists(os.path.join(settings.HISTORY_DIR, k))}
